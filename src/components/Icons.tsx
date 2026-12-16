@@ -141,6 +141,20 @@ export const PencilIcon = (p: P) => (
   </S>
 )
 
+/** Deux empreintes de pas : le mode « premier pas ». */
+export const StepsIcon = (p: P) => (
+  <S {...p}>
+    <ellipse cx="16" cy="30" rx="6" ry="9" fill="currentColor" />
+    <circle cx="11" cy="18" r="2.4" fill="currentColor" />
+    <circle cx="16" cy="16.5" r="2.4" fill="currentColor" />
+    <circle cx="21" cy="18" r="2.4" fill="currentColor" />
+    <ellipse cx="32" cy="20" rx="6" ry="9" fill="currentColor" />
+    <circle cx="27" cy="8" r="2.4" fill="currentColor" />
+    <circle cx="32" cy="6.5" r="2.4" fill="currentColor" />
+    <circle cx="37" cy="8" r="2.4" fill="currentColor" />
+  </S>
+)
+
 export const ChestIcon = ({ open = false, ...p }: P & { open?: boolean }) => (
   <S {...p}>
     {open ? (

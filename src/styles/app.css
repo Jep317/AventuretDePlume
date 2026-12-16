@@ -1657,3 +1657,36 @@ button {
   box-shadow: var(--shadow);
   cursor: pointer;
 }
+
+/* ─── Premier pas ─── */
+/* Trois gros boutons sur la page d'une dictée : ils rétrécissent sur petit écran. */
+.level-actions .btn-xl {
+  width: min(150px, 28vw);
+}
+.level-actions {
+  gap: min(24px, 3vw);
+}
+.first-steps-btn {
+  color: var(--teal);
+}
+/* Bonne graphie à recopier, après une erreur : lettre pâle dans le trou. */
+.slot.guide {
+  color: #b9b2a2;
+  font-weight: 600;
+}
+/* Le mot montré en entier avant les trous. */
+.slots-look .slot {
+  background: #fffaf0;
+}
+.first-steps .topbar .word-dots {
+  flex: 1;
+  min-width: 0;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.first-steps .topbar .feather {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+}

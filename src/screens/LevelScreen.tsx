@@ -3,7 +3,7 @@ import type { Go } from '../App'
 import { say } from '../audio/voice'
 import { MASTERY_MAX } from '../engine/scoring'
 import { Btn, Gauge, PlumeSays, Stars, FullscreenBtn } from '../components/ui'
-import { HomeIcon, LockIcon, PencilIcon, TrophyIcon } from '../components/Icons'
+import { HomeIcon, LockIcon, PencilIcon, StepsIcon, TrophyIcon } from '../components/Icons'
 import { progressOf, statsOf, useSave } from '../state/store'
 import { PLACES, placeOf } from '../components/Places'
 import { activityLabel, kindOf } from '../map/activities'
@@ -57,6 +57,9 @@ export function LevelScreen({ go, id }: { go: Go; id: string }) {
       </section>
 
       <div className="level-actions">
+        <Btn label="Premier pas" size="xl" className="first-steps-btn" onClick={() => go({ name: 'firststeps', id })}>
+          <StepsIcon size={60} />
+        </Btn>
         <Btn label="S’entraîner" variant="primary" size="xl" onClick={() => go({ name: 'training', id })}>
           <PencilIcon size={64} />
         </Btn>
