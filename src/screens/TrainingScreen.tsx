@@ -191,7 +191,7 @@ export function TrainingScreen({ go, id }: { go: Go; id: string }) {
         <Btn label="Retour" onClick={() => go({ name: 'level', id })}>
           <BackIcon size={34} />
         </Btn>
-        <Gauge value={gauge} />
+        <Gauge value={gauge} onEnd={() => go({ name: 'challenge', id })} />
         <div className="top-actions">
           <GemCounter bump={gemBump} />
           <FullscreenBtn discreet />

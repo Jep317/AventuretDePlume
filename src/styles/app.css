@@ -1645,3 +1645,15 @@ button {
   opacity: 0.55;
   box-shadow: none;
 }
+
+/* Jauge pleine : la coupe devient un bouton pour lancer le défi. */
+.gauge-go {
+  font-size: 1.9rem;
+  line-height: 1;
+  padding: 4px 8px;
+  border: 3px solid #e0a820;
+  border-radius: 999px;
+  background: #fff3c4;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
