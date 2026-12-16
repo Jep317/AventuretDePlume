@@ -20,7 +20,6 @@ import {
   ChestIcon,
   GemIcon,
   HomeIcon,
-  PencilIcon,
   SpeakerIcon,
 } from '../components/Icons'
 import { recordChallengeEnd, recordChallengeWord, useSave } from '../state/store'
@@ -220,9 +219,6 @@ export function ChallengeScreen({ go, id }: { go: Go; id: string }) {
             </Btn>
             <Btn label="Rejouer le défi" size="lg" variant="primary" onClick={restart}>
               <span className="replay-icon">↻</span>
-            </Btn>
-            <Btn label="S’entraîner" size="lg" onClick={() => go({ name: 'training', id })}>
-              <PencilIcon size={40} />
             </Btn>
           </div>
         </Overlay>

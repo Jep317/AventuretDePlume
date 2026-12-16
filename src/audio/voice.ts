@@ -219,10 +219,19 @@ const LETTER_NAMES: Record<string, string> = {
   y: 'i grec', w: 'double v',
 }
 
+/**
+ * Nom à prononcer pour une lettre. Toujours en minuscule : certaines voix
+ * (Android notamment) lisent une capitale seule « I majuscule ».
+ */
+export function letterName(c: string): string {
+  const k = c.toLowerCase()
+  return LETTER_NAMES[k] ?? k
+}
+
 /** Dit le nom d'une lettre touchée (sans remplacer la dernière consigne à réécouter). */
 export function sayLetter(c: string) {
   if (!getState().settings.sayLetters) return
   const saved = lastSpoken
-  void run([{ text: LETTER_NAMES[c] ?? c.toUpperCase(), rate: 1.1 }])
+  void run([{ text: letterName(c), rate: 1.1 }])
   lastSpoken = saved
 }

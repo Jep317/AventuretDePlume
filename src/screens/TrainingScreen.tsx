@@ -28,7 +28,6 @@ import {
   BroomIcon,
   BulbIcon,
   CheckIcon,
-  PencilIcon,
   SpeakerIcon,
   TrophyIcon,
 } from '../components/Icons'
@@ -248,8 +247,8 @@ export function TrainingScreen({ go, id }: { go: Go; id: string }) {
             <Btn label="Défi final" size="xl" className="gold" onClick={() => go({ name: 'challenge', id })}>
               <TrophyIcon size={64} />
             </Btn>
-            <Btn label="Continuer l’entraînement" variant="primary" size="lg" onClick={() => setGaugeFull(false)}>
-              <PencilIcon size={44} />
+            <Btn label="Réessayer" variant="primary" size="lg" onClick={() => setGaugeFull(false)}>
+              <span className="replay-icon">↻</span>
             </Btn>
           </div>
         </Overlay>
