@@ -29,13 +29,10 @@ export function MapScreen({ go }: { go: Go }) {
   // Chaque île est calculée à part, à partir des seules données (voir map/layout.ts).
   const maps = useMemo(
     () =>
-      ISLANDS.map((isl) => ({
-        isl,
-        L: layoutArchipelago(
-          [isl],
-          dictees.filter((d) => islandOf(d.island).id === isl.id).map(toLayout),
-        ),
-      })),
+      // Une île sans activité n'est pas encore montrée (elle apparaîtra avec son contenu).
+      ISLANDS.map((isl) => ({ isl, acts: dictees.filter((d) => islandOf(d.island).id === isl.id) }))
+        .filter((x, i) => x.acts.length > 0 || i === 0)
+        .map(({ isl, acts }) => ({ isl, L: layoutArchipelago([isl], acts.map(toLayout)) })),
     [dictees],
   )
 
@@ -108,7 +105,7 @@ export function MapScreen({ go }: { go: Go }) {
       <PlumeSays mood="smile" text={text} size={110} />
 
       <div className="map">
-        <div className="archipelago" ref={rowRef}>
+        <div className={`archipelago${maps.length === 1 ? ' single' : ''}`} ref={rowRef}>
           {maps.map(({ isl, L }) => (
             <IslandMap
               key={isl.id}
@@ -120,7 +117,7 @@ export function MapScreen({ go }: { go: Go }) {
           ))}
         </div>
       </div>
-      <IslandNav onPick={showIsland} />
+      {maps.length > 1 && <IslandNav ids={maps.map((m) => m.isl.id)} onPick={showIsland} />}
       <MapArrows />
       {chest && <ChestModal onClose={() => setChest(false)} />}
     </main>
@@ -259,10 +256,10 @@ function IslandMap({ L, current, onOpen, onSign }: { L: MapLayout; current?: str
 }
 
 /** Petits boutons d'île : pour aller directement sur une île de l'archipel. */
-function IslandNav({ onPick }: { onPick: (id: string) => void }) {
+function IslandNav({ ids, onPick }: { ids: string[]; onPick: (id: string) => void }) {
   return (
     <nav className="island-nav" aria-label="Îles">
-      {[...ISLANDS].reverse().map((isl) => (
+      {ISLANDS.filter((i) => ids.includes(i.id)).reverse().map((isl) => (
         <Btn key={isl.id} label={isl.name} onClick={() => onPick(isl.id)}>
           <isl.Emblem />
         </Btn>

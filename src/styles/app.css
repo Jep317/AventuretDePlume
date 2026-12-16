@@ -296,6 +296,13 @@ button {
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
+.archipelago.single {
+  justify-content: center;
+}
+.archipelago.single > .map-inner {
+  flex: 1 1 auto;
+  max-width: 560px;
+}
 .archipelago::-webkit-scrollbar {
   display: none;
 }

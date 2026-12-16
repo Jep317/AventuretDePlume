@@ -196,7 +196,7 @@ rose `#F28482` `#F4A6A6`, lilas `#B79CF0`, soleil `#F7C948`, crème `#FFFDF8`, e
 
 ### Îles (`src/map/islands.tsx`, `src/map/scenes.tsx`, `src/map/scenery.ts`)
 
-Les îles sont **côte à côte**, chacune avec son propre chemin, sans trajet entre elles
+Une île sans activité n'est pas montrée (choix de Jérémie). Les îles sont **côte à côte**, chacune avec son propre chemin, sans trajet entre elles
 (sur téléphone on glisse de l'une à l'autre, l'île voisine dépasse un peu ; dès 900 px on les voit ensemble).
 Chaque île est calculée seule par `layoutArchipelago([île], activités de l'île)`.
 
