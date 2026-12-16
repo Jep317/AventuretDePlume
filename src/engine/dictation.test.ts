@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkPart, earnsBlueStar, expected, hasDictation, parseDictation, plainText, sentenceOf } from './dictation'
+import { adjacentRun, checkPart, earnsBlueStar, spanFor, spanText, expected, hasDictation, parseDictation, plainText, sentenceOf } from './dictation'
 import { DEFAULT_DICTEES } from '../data/dictees'
 import { ALL_KEYS } from '../components/Keyboard'
 import { chars } from './spelling'
@@ -50,5 +50,14 @@ describe('dictée complète', () => {
     expect(checkPart('un garçon arrive vite', 'Un garçon arrive')).toMatchObject({ kind: 'extra', word: 3 })
     expect(checkPart('un garçon arrive vite', 'Un garçon arrive', [3])).toEqual({ kind: 'correct', revealed: [3] })
     expect(checkPart('un garçon', 'Un garçon arrive')).toMatchObject({ kind: 'fix', words: ['un', 'garçon', ''], hole: 2 })
+  })
+  it('l’enfant peut continuer sur le trou suivant s’il est collé', () => {
+    const p = parseDictation('Nélya a une [belle robe] [avec des fleurs]. [Il] part.')
+    expect(adjacentRun(p, 0)).toEqual([2, 5])
+    expect(adjacentRun(p, 2)).toEqual([1])
+    expect(spanFor([2, 5], 2)).toBe(1)
+    expect(spanFor([2, 5], 3)).toBe(2)
+    expect(spanFor([2, 5], 2, 2)).toBe(2)
+    expect(spanText(p, 0, 2)).toBe('belle robe avec des fleurs')
   })
 })

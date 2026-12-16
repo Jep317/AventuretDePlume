@@ -98,7 +98,7 @@ export function Stars({ count, size = 28, max = 3, blue = false }: { count: numb
       {Array.from({ length: max }, (_, i) => (
         <StarIcon key={i} size={size} filled={i < count} />
       ))}
-      {blue && <StarIcon className="blue-star" size={Math.round(size * 1.15)} color="blue" />}
+      {blue && <StarIcon className="blue-star" size={Math.round(size * 1.4)} color="blue" />}
     </span>
   )
 }

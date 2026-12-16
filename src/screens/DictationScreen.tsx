@@ -4,7 +4,7 @@ import { line } from '../data/dialogues'
 import { say, sayParts, sayText } from '../audio/voice'
 import { sfx } from '../audio/sfx'
 import { chars, normalize } from '../engine/spelling'
-import { checkPart, expected, parseDictation, sentenceOf, type DictationPart } from '../engine/dictation'
+import { adjacentRun, checkPart, expected, spanFor, spanText, parseDictation, sentenceOf, type DictationPart } from '../engine/dictation'
 import { Keyboard } from '../components/Keyboard'
 import { Slots } from '../components/Slots'
 import { Plume, type Mood } from '../components/Plume'
@@ -85,7 +85,9 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
   const [end, setEnd] = useState<{ blue: boolean; first: boolean; gems: number } | null>(null)
   const [chest, setChest] = useState(false)
   const blank = blanks[i]
-  const target = blank ? expected(blank.text) : ''
+  /** Nombre de morceaux écrits d'un coup (l'enfant peut continuer sur les morceaux collés suivants). */
+  const [span, setSpan] = useState(1)
+  const target = blank ? expected(spanText(parts, i, span)) : ''
   const needSpace = blanks.some((b) => expected(b.text).includes(' '))
 
   const start = () => {
@@ -117,7 +119,10 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
   const onValidate = () => {
     if (phase === 'ok' || phase === 'miss') return onNext()
     if (phase !== 'typing') return
-    const r = checkPart(input.join(''), blank.text, chk.used, chk.revealed)
+    const nWords = normalize(input.join('')).split(' ').length
+    const sp = spanFor(adjacentRun(parts, i), nWords, span)
+    setSpan(sp)
+    const r = checkPart(input.join(''), spanText(parts, i, sp), chk.used, chk.revealed)
     if (r.kind === 'empty') {
       setText(say('emptyAnswer'))
       return react('surprised')
@@ -126,7 +131,7 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
     setFix(null)
     if (r.kind === 'correct') {
       const clean = r.revealed.length === 0
-      setResults((x) => [...x, clean])
+      setResults((x) => [...x, ...Array(sp).fill(clean)])
       if (!clean) {
         // Des mots ont dû être montrés : le morceau compte comme manqué.
         setPhase('miss')
@@ -137,14 +142,14 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
       sfx('success')
       setPhase('ok')
       react('joy')
-      if (i + 1 >= blanks.length) {
+      if (i + sp >= blanks.length) {
         setText(say('dictationSuccess'))
         return
       }
       // Bravo, puis on enchaîne tout seul sur le morceau suivant.
       const bravo = line('dictationSuccess')
       setText(bravo)
-      goTo(i + 1, [{ text: bravo }, { pause: 250 }])
+      goTo(i + sp, [{ text: bravo }, { pause: 250 }])
       return
     }
     sfx('error')
@@ -170,6 +175,7 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
 
   const goTo = (k: number, before: Speech = []) => {
     setI(k)
+    setSpan(1)
     setInput([])
     setChk({ used: [], revealed: [] })
     setErrorIndex(null)
@@ -182,8 +188,8 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
   }
 
   const onNext = () => {
-    if (i + 1 >= blanks.length) return finish(results)
-    goTo(i + 1)
+    if (i + span >= blanks.length) return finish(results)
+    goTo(i + span)
   }
 
   const restart = () => {
@@ -193,6 +199,7 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
     setErrorIndex(null)
     setFix(null)
     setResults([])
+    setSpan(1)
     setEnd(null)
     setPhase('typing')
     react('smile')

@@ -114,3 +114,39 @@ export function checkPart(answer: string, segment: string, used: number[] = [], 
   }
   return { kind: 'correct', revealed: r }
 }
+
+/**
+ * Morceaux qui se suivent sans rien entre eux (seulement des espaces) à partir du morceau `i` :
+ * si l'enfant continue d'écrire la suite, on accepte et on remplit les trous suivants.
+ * Renvoie le nombre cumulé de mots : [mots du 1er, du 1er + 2e, …].
+ */
+export function adjacentRun(parts: DictationPart[], i: number): number[] {
+  const start = parts.findIndex((p) => p.kind === 'blank' && p.index === i)
+  const cum: number[] = []
+  let total = 0
+  for (let k = start; k < parts.length; k++) {
+    const p = parts[k]
+    if (p.kind === 'given') {
+      if (p.text.trim()) break
+      continue
+    }
+    total += expected(p.text).split(' ').length
+    cum.push(total)
+  }
+  return cum
+}
+
+/** Nombre de morceaux couverts par une réponse de `words` mots (au moins `min`). */
+export function spanFor(cum: number[], words: number, min = 1): number {
+  let m = 1
+  while (m < cum.length && cum[m - 1] < words) m++
+  return Math.max(m, Math.min(min, cum.length))
+}
+
+/** Texte attendu pour les morceaux i … i+span-1 (mis bout à bout). */
+export function spanText(parts: DictationPart[], i: number, span: number): string {
+  return parts
+    .filter((p): p is Extract<DictationPart, { kind: 'blank' }> => p.kind === 'blank' && p.index >= i && p.index < i + span)
+    .map((p) => p.text)
+    .join(' ')
+}
