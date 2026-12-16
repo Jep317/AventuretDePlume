@@ -179,3 +179,13 @@ export const ParentIcon = (p: P) => (
     <path d="M26 40c0-8 4-13 8-13s8 5 8 13z" fill="currentColor" />
   </S>
 )
+
+export const FullscreenIcon = ({ exit, ...p }: P & { exit?: boolean }) => (
+  <S {...p}>
+    {exit ? (
+      <path d="M18 6v12H6M30 6v12h12M18 42V30H6M30 42V30h12" stroke="currentColor" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    ) : (
+      <path d="M6 18V6h12M42 18V6H30M6 30v12h12M42 30v12H30" stroke="currentColor" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    )}
+  </S>
+)

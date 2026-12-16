@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Go } from '../App'
 import { say } from '../audio/voice'
 import { Btn, GemCounter, PlumeSays, StarCounter, Stars } from '../components/ui'
-import { ChestIcon, GearIcon, HangerIcon, LockIcon } from '../components/Icons'
+import { ChestIcon, FullscreenIcon, GearIcon, HangerIcon, LockIcon } from '../components/Icons'
 import { markIntroSeen, progressOf, useSave } from '../state/store'
 import { ChestModal } from './ChestModal'
 import { PLACES, placeOf } from '../components/Places'
@@ -62,6 +62,7 @@ export function MapScreen({ go }: { go: Go }) {
               <span className="badge-count">{pending}</span>
             </Btn>
           )}
+          <FullscreenBtn />
           <Btn label="Collection" onClick={() => go({ name: 'collection' })}>
             <HangerIcon size={36} />
           </Btn>
@@ -126,5 +127,27 @@ export function MapScreen({ go }: { go: Go }) {
       </div>
       {chest && <ChestModal onClose={() => setChest(false)} />}
     </main>
+  )
+}
+
+/** Plein écran (non disponible sur iPhone : y utiliser « Ajouter à l'écran d'accueil »). */
+function FullscreenBtn() {
+  const [on, setOn] = useState(() => !!document.fullscreenElement)
+  useEffect(() => {
+    const h = () => setOn(!!document.fullscreenElement)
+    document.addEventListener('fullscreenchange', h)
+    return () => document.removeEventListener('fullscreenchange', h)
+  }, [])
+  if (!document.fullscreenEnabled) return null
+  return (
+    <Btn
+      label={on ? 'Quitter le plein écran' : 'Plein écran'}
+      onClick={() => {
+        if (document.fullscreenElement) void document.exitFullscreen()
+        else void document.documentElement.requestFullscreen().catch(() => {})
+      }}
+    >
+      <FullscreenIcon size={32} exit={on} />
+    </Btn>
   )
 }
