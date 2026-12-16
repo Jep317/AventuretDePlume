@@ -3,11 +3,11 @@ import type { Go } from '../App'
 import { say, sayText } from '../audio/voice'
 import { sfx } from '../audio/sfx'
 import { BADGES } from '../data/rewards'
-import { COLORS, COLOR_PRICE, ITEMS, SLOTS, itemName, keyOf, type Item, type Slot } from '../data/wardrobe'
-import { Btn, GemCounter, PlumeSays } from '../components/ui'
-import { ChestIcon, GemIcon, HomeIcon, LockIcon } from '../components/Icons'
-import { ItemThumb, type Mood } from '../components/Plume'
-import { buyItem, takeOff, useSave, wear } from '../state/store'
+import { COLORS, COLOR_PRICE, ITEMS, SLOTS, itemName, keyOf, onePerSlot, type Item, type Slot } from '../data/wardrobe'
+import { Btn, GemCounter, Overlay, PlumeSays, RepeatBtn } from '../components/ui'
+import { CheckIcon, ChestIcon, CrossIcon, GemIcon, HomeIcon, LockIcon } from '../components/Icons'
+import { ItemThumb, Plume, type Mood } from '../components/Plume'
+import { buyItem, priceOf, takeOff, useSave, wear } from '../state/store'
 import { announceBadges } from '../state/announce'
 import { ChestModal } from './ChestModal'
 
@@ -30,6 +30,8 @@ export function CollectionScreen({ go }: { go: Go }) {
   const [slot, setSlot] = useState<Slot>('head')
   const [selected, setSelected] = useState<string | null>(null)
   const colorHintSaid = useRef(false)
+  /** Achat en attente de confirmation (clé « id:couleur »). */
+  const [confirm, setConfirm] = useState<string | null>(null)
 
   useEffect(() => {
     setText(say('collectionIntro'))
@@ -56,16 +58,8 @@ export function CollectionScreen({ go }: { go: Go }) {
 
   const tapItem = (item: Item) => {
     if (!hasItem(item)) {
-      if (gems >= item.price) {
-        const key = keyOf(item.id, item.colors[0])
-        const r = buyItem(key)
-        if (r.ok) {
-          sfx('chest')
-          setSelected(item.id)
-          react('joy', say('buyItem', { item: itemName(key) }))
-          announceBadges(r.badges)
-        }
-      } else react('encourage', say('notEnoughGems'))
+      if (gems >= item.price) askBuy(keyOf(item.id, item.colors[0]))
+      else react('encourage', say('notEnoughGems'))
       return
     }
     const worn = wornKey(item)
@@ -84,19 +78,38 @@ export function CollectionScreen({ go }: { go: Go }) {
     } else react('joy', say('wearItem', { item: name }))
   }
 
+  /** Plume demande gentiment de confirmer avant de dépenser des gemmes. */
+  const askBuy = (key: string) => {
+    setConfirm(key)
+    setMood('encourage')
+    setText(say('confirmBuy', { item: itemName(key), g: priceOf(owned, key) }))
+  }
+
+  const confirmBuy = () => {
+    const key = confirm
+    setConfirm(null)
+    if (!key) return
+    const r = buyItem(key)
+    if (r.ok) {
+      sfx('chest')
+      setSelected(key.split(':')[0])
+      react('joy', say('buyItem', { item: itemName(key) }))
+      announceBadges(r.badges)
+    }
+  }
+
+  const cancelBuy = () => {
+    setConfirm(null)
+    react('smile', say('cancelBuy'))
+  }
+
   const tapColor = (item: Item, c: (typeof item.colors)[number]) => {
     const key = keyOf(item.id, c)
     if (owned.includes(key)) {
       wear(key)
       react('joy', say('wearItem', { item: cap(itemName(key)) }))
-    } else if (gems >= COLOR_PRICE) {
-      const r = buyItem(key)
-      if (r.ok) {
-        sfx('chest')
-        react('joy', say('buyItem', { item: itemName(key) }))
-        announceBadges(r.badges)
-      }
-    } else react('encourage', say('colorLocked', { g: COLOR_PRICE }))
+    } else if (gems >= COLOR_PRICE) askBuy(key)
+    else react('encourage', say('colorLocked', { g: COLOR_PRICE }))
   }
 
   const sel = ITEMS.find((i) => i.id === selected)
@@ -226,6 +239,26 @@ export function CollectionScreen({ go }: { go: Go }) {
         })}
       </section>
       {chest && <ChestModal onClose={() => setChest(false)} />}
+      {confirm && (
+        <Overlay onClose={cancelBuy}>
+          <div className="confirm-buy">
+            <Plume mood="encourage" size={150} accessories={onePerSlot([...equipped, confirm])} />
+            <div className="confirm-price" aria-label={`${priceOf(owned, confirm)} gemmes`}>
+              <GemIcon size={44} />
+              <span>{priceOf(owned, confirm)}</span>
+              <RepeatBtn size="sm" />
+            </div>
+            <div className="overlay-actions">
+              <Btn label="Non, je garde mes gemmes" onClick={cancelBuy} size="lg">
+                <CrossIcon size={44} />
+              </Btn>
+              <Btn label="Oui, je l’achète" onClick={confirmBuy} variant="ok" size="lg">
+                <CheckIcon size={44} />
+              </Btn>
+            </div>
+          </div>
+        </Overlay>
+      )}
     </main>
   )
 }

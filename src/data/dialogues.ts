@@ -52,6 +52,10 @@ export const DIALOGUES = {
   badge: ['Nouveau badge : {badge} !'],
   collectionIntro: ['Voici mon vestiaire ! Choisis une famille en haut, puis touche un objet pour me l’essayer.'],
   slotPick: ['{slot} !'],
+  confirmBuy: [
+    'Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
+  ],
+  cancelBuy: ['D’accord, on garde tes gemmes !'],
   buyItem: ['Merci ! J’adore : {item} !'],
   notEnoughGems: ['Il faut encore quelques gemmes. Continue à jouer pour en gagner !'],
   wearItem: ['{item} ! Ça me va bien ?', '{item} ! Je suis toute belle !', '{item} ! J’adore !'],

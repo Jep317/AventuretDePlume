@@ -46,6 +46,12 @@ export const CheckIcon = (p: P) => (
   </S>
 )
 
+export const CrossIcon = (p: P) => (
+  <S {...p}>
+    <path d="M13 13l22 22M35 13L13 35" stroke="currentColor" strokeWidth="6" fill="none" strokeLinecap="round" />
+  </S>
+)
+
 export const BackspaceIcon = (p: P) => (
   <S {...p}>
     <path d="M17 10h23a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H17L4 24z" fill="currentColor" />
