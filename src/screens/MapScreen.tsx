@@ -5,8 +5,10 @@ import { Btn, GemCounter, PlumeSays, StarCounter, Stars } from '../components/ui
 import { ChestIcon, GearIcon, HangerIcon, LockIcon } from '../components/Icons'
 import { markIntroSeen, progressOf, useSave } from '../state/store'
 import { ChestModal } from './ChestModal'
+import { PLACES, placeOf } from '../components/Places'
+import { Plume } from '../components/Plume'
 
-const STEP = 120 // espacement vertical entre deux étapes (px)
+const STEP = 150 // espacement vertical entre deux étapes (px)
 const XS = [30, 70, 38, 66]
 
 export function MapScreen({ go }: { go: Go }) {
@@ -17,12 +19,15 @@ export function MapScreen({ go }: { go: Go }) {
   const [chest, setChest] = useState(false)
   const mapRef = useRef<HTMLDivElement>(null)
 
-  // Centre la carte sur la dictée en cours (commencée, sinon la première sans étoile).
+  // Dictée en cours : commencée sans étoile, sinon la première sans étoile.
+  const ps = dictees.map((d) => progressOf(save, d.id))
+  let current = ps.findIndex((p) => p.gauge > 0 && p.bestStars === 0)
+  if (current < 0) current = ps.findIndex((p) => p.bestStars === 0)
+  if (current < 0) current = 0
+
+  // Centre la carte sur la dictée en cours.
   useEffect(() => {
-    const ps = dictees.map((d) => progressOf(save, d.id))
-    let k = ps.findIndex((p) => p.gauge > 0 && p.bestStars === 0)
-    if (k < 0) k = ps.findIndex((p) => p.bestStars === 0)
-    if (k < 0) k = 0
+    const k = current
     const el = mapRef.current?.querySelector<HTMLElement>(`[data-k="${k}"]`)
     const box = mapRef.current
     if (el && box) box.scrollTop = el.offsetTop - box.clientHeight / 2
@@ -92,7 +97,17 @@ export function MapScreen({ go }: { go: Go }) {
               )
             const p = progressOf(save, n.d.id)
             const started = p.gauge > 0 || p.bestStars > 0
-            return (
+            const place = PLACES[placeOf(n.d, i)]
+            const px = x < 50 ? x + 36 : x - 36
+            return [
+              <div key={n.d.id + '-place'} className="map-place" style={{ left: `${px}%`, top: y }}>
+                <place.Art />
+              </div>,
+              i === current && (
+                <div key="plume" className="map-plume" style={{ left: `${x}%`, top: y }}>
+                  <Plume size={58} mood="smile" talking={false} />
+                </div>
+              ),
               <button
                 key={n.d.id}
                 data-k={i}
@@ -104,8 +119,8 @@ export function MapScreen({ go }: { go: Go }) {
               >
                 <span className="node-num">{n.d.number}</span>
                 <Stars count={p.bestStars} size={20} />
-              </button>
-            )
+              </button>,
+            ]
           })}
         </div>
       </div>

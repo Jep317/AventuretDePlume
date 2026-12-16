@@ -28,6 +28,8 @@ export interface Dictee {
   /** Version orale du titre, ex. « le son keu ». */
   titleSpeech?: string
   words: Word[]
+  /** Lieu de la carte (voir components/Places.tsx). Facultatif. */
+  place?: string
   /** Texte de la dictée complète (affiché seulement dans l'espace parent). */
   text?: string
 }

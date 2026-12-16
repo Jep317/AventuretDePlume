@@ -1234,3 +1234,24 @@ button {
 .map-screen .map {
   min-height: 0;
 }
+/* Lieux de la carte */
+.map-place {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0.95;
+}
+.map-plume {
+  position: absolute;
+  transform: translate(-125%, -70%);
+  pointer-events: none;
+  z-index: 2;
+}
+.map-node {
+  z-index: 1;
+}
+.level-place svg {
+  width: 150px;
+  height: auto;
+  display: block;
+}

@@ -13,7 +13,7 @@ export const DIALOGUES = {
   mapFirstTime: ['Coucou ! Je suis Plume, la chouette. On part à l’aventure ensemble ? Touche la dictée numéro {n} pour commencer.'],
 
   // Écran d'une dictée
-  levelIntro: ['Dictée numéro {n} : {title}. On s’entraîne avec les mots ?'],
+  levelIntro: ['{place} Dictée numéro {n} : {title}. On s’entraîne avec les mots ?'],
   levelChallengeReady: ['Tu es prêt pour le défi ! Touche le trophée. Tu peux aussi t’entraîner encore.'],
   levelChallengeLocked: ['Pour ouvrir le défi, remplis la jauge en t’entraînant.'],
 

@@ -9,6 +9,7 @@ import type { Dictee, Hint, Word } from '../engine/types'
 import { ALL_KEYS } from '../components/Keyboard'
 import { HomeIcon } from '../components/Icons'
 import { Btn } from '../components/ui'
+import { PLACES, placeOf, type PlaceId } from '../components/Places'
 import {
   deleteDictee,
   getState,
@@ -282,6 +283,7 @@ function DicteeEditor({ initial, onDone }: { initial: Dictee; onDone: () => void
   const [title, setTitle] = useState(initial.title)
   const [titleSpeech, setTitleSpeech] = useState(initial.titleSpeech ?? '')
   const [text, setText] = useState(initial.text ?? '')
+  const [place, setPlace] = useState<PlaceId>(() => placeOf(initial, getState().dictees.findIndex((x) => x.id === initial.id)))
   const [words, setWords] = useState<DraftWord[]>(() =>
     initial.words.map((w) => ({ id: w.id, text: w.text, sentence: w.sentence ?? '', say: w.say ?? '', hints: hintsToText(w.hints) })),
   )
@@ -322,6 +324,7 @@ function DicteeEditor({ initial, onDone }: { initial: Dictee; onDone: () => void
       number: Number(number),
       title: title.trim(),
       words: words.map((w) => toWord(w, used)),
+      place,
     }
     if (titleSpeech.trim()) d.titleSpeech = titleSpeech.trim()
     else delete d.titleSpeech
@@ -356,6 +359,16 @@ function DicteeEditor({ initial, onDone }: { initial: Dictee; onDone: () => void
           <label>
             Titre prononcé (facultatif)
             <input value={titleSpeech} placeholder="le son « keu »" onChange={(e) => setTitleSpeech(e.target.value)} />
+          </label>
+          <label>
+            Lieu sur la carte
+            <select value={place} onChange={(e) => setPlace(e.target.value as PlaceId)}>
+              {(Object.keys(PLACES) as PlaceId[]).map((k) => (
+                <option key={k} value={k}>
+                  {PLACES[k].name}
+                </option>
+              ))}
+            </select>
           </label>
         </div>
         <label>

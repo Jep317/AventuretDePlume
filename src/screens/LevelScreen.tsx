@@ -5,21 +5,25 @@ import { MASTERY_MAX } from '../engine/scoring'
 import { Btn, Gauge, PlumeSays, Stars } from '../components/ui'
 import { HomeIcon, LockIcon, PencilIcon, TrophyIcon } from '../components/Icons'
 import { progressOf, statsOf, useSave } from '../state/store'
+import { PLACES, placeOf } from '../components/Places'
 
 /** Page d'une dictée : jauge, entraînement, défi. */
 export function LevelScreen({ go, id }: { go: Go; id: string }) {
   const d = useSave((s) => s.dictees.find((x) => x.id === id))
+  const index = useSave((s) => s.dictees.findIndex((x) => x.id === id))
   const p = useSave((s) => progressOf(s, id))
   const [text, setText] = useState('')
 
   useEffect(() => {
     if (!d) return
-    setText(say('levelIntro', { n: d.number, title: d.titleSpeech ?? d.title }))
+    const place = PLACES[placeOf(d, index)]
+    setText(say('levelIntro', { n: d.number, title: d.titleSpeech ?? d.title, place: place.welcome }))
     if (p.challengeUnlocked) say('levelChallengeReady', {}, { queue: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   if (!d) return null
+  const Place = PLACES[placeOf(d, index)].Art
   return (
     <main className="screen level-screen">
       <header className="topbar">
@@ -36,6 +40,9 @@ export function LevelScreen({ go, id }: { go: Go; id: string }) {
       <PlumeSays mood="smile" text={text} size={130} />
 
       <section className="level-gauge">
+        <div className="level-place">
+          <Place />
+        </div>
         <Gauge value={p.gauge} />
         <div className="word-dots" aria-label="Mots appris">
           {d.words.map((w) => {
