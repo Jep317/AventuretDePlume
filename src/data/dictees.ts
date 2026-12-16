@@ -158,7 +158,11 @@ export const DEFAULT_DICTEES: Dictee[] = [
         id: 'fleur',
         text: 'fleur',
         sentence: 'Une jolie fleur.',
-        hints: [h('Le son [eu] s\u2019écrit eu.', 'Le son « eu » s\u2019écrit E, U.')],
+        hints: [
+          h('Le son [eu] s\u2019écrit avec deux lettres.', 'Le son « eu » s\u2019écrit avec deux lettres.'),
+          h('Le son [eu] s\u2019écrit eu.', 'Le son « eu » s\u2019écrit E, U.'),
+          h('Le mot finit par r, sans e après.', 'Le mot finit par la lettre R, sans E après.'),
+        ],
       },
       {
         id: 'nature',
