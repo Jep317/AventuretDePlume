@@ -29,8 +29,8 @@ Public du jeu : un enfant de CE1 (7 ans) qui apprend à lire et écrire.
 |---|---|---|
 | Plume, ses 6 expressions | `src/components/Plume.tsx` | `0 0 200 230` |
 | Objets du vestiaire (44) et couleurs | `src/data/wardrobe.tsx` | le même que Plume |
-| Lieux de la carte (un par dictée) | `src/components/Places.tsx` | `0 0 120 90` |
-| Îles de l'archipel (couleurs, emblème, décor) | `src/map/islands.tsx` | emblème `0 0 44 44`, décor `0 0 90 80` |
+| Lieux des dictées (page de la dictée) | `src/components/Places.tsx` | `0 0 120 90` |
+| Îles (couleurs, emblème, décor, scènes, lisière) | `src/map/islands.tsx`, `src/map/scenes.tsx` | emblème `0 0 44 44`, décor `0 0 90 80`, scène `0 0 120 90` |
 | Pastilles des activités sur la carte | `src/map/activities.tsx` + CSS `.map-node` | symbole `0 0 40 40` |
 | Pictogrammes des boutons | `src/components/Icons.tsx` | `0 0 48 48`, `fill="currentColor"` |
 | Couleurs de l'interface | `src/styles/app.css` (`:root`) | — |
@@ -183,33 +183,36 @@ demande aussi ses 4 formes d'adjectif pour que Plume la prononce bien) :
 
 ### Lieux (`src/components/Places.tsx`)
 
-Chaque dictée a un petit décor dans `viewBox="0 0 120 90"`, posé à côté de son étape :
-le composant `Svg` ajoute déjà l'ombre au sol (ellipse `cx 60, cy 82`). Le sol est vers y 80.
-Un lieu = `{ name, welcome, Art }` dans `PLACES`, inspiré d'un mot de la dictée
-(ferme de l'âne, petite rue, jardin fleuri, port, plage, niche du chien, montagne…).
+Chaque dictée a un petit décor dans `viewBox="0 0 120 90"`, montré **sur la page de la dictée**
+(plus sur la carte : Jérémie préfère un paysage cohérent sur les îles).
+Le composant `Svg` ajoute déjà l'ombre au sol (ellipse `cx 60, cy 82`). Le sol est vers y 80.
+Un lieu = `{ name, welcome, Art }` dans `PLACES`, inspiré d'un mot de la dictée.
 8 à 15 formes, sans contour, sans personnage détaillé (animaux en quelques ellipses).
 
-Palette des lieux (douce, un peu « crayon de couleur ») :
+Palette des lieux et des paysages (douce, un peu « crayon de couleur ») :
 terre cuite `#E07A5F` / `#B85C46`, sable `#F2CC8F` `#F6DFAE`, bois `#8D6E63`,
-herbe `#8BCF4E` / tige `#5C9E3B`, eau `#8ECAE6`, bleu-gris `#457B9D` `#A8DADC`,
+herbe `#A4D66E` / `#8BCF4E` / `#77B85A` / tige `#5C9E3B`, eau `#8ECAE6` / `#BFE3F0`, bleu-gris `#457B9D` `#A8DADC`,
 rose `#F28482` `#F4A6A6`, lilas `#B79CF0`, soleil `#F7C948`, crème `#FFFDF8`, encre `#2D3047`.
 
-### Îles (`src/map/islands.tsx`)
+### Îles (`src/map/islands.tsx`, `src/map/scenes.tsx`, `src/map/scenery.ts`)
 
-Une île = `{ id, name, welcome, land, ridge, shore, Emblem, Decor, Detail, soon? }` :
-- `land` / `ridge` / `shore` : trois aplats pâles, de l'intérieur vers le rivage (île des dictées
-  `#C9E8B4` / `#B4D99A` / `#F3E3BC`, île des syllabes `#F5DDB0` / `#EBCB94` / `#FBEFD2`).
-  La forme est calculée (`src/map/scenery.ts`) : contour arrondi et irrégulier, propre à chaque île,
-  entouré d'un lagon blanc à 30 %. Les caps débordent vers la mer, la côte ne rentre jamais sur les étapes.
+Les îles sont **côte à côte**, chacune avec son propre chemin, sans trajet entre elles
+(sur téléphone on glisse de l'une à l'autre, l'île voisine dépasse un peu ; dès 900 px on les voit ensemble).
+Chaque île est calculée seule par `layoutArchipelago([île], activités de l'île)`.
+
+Une île = `{ id, name, welcome, land, ridge, shore, Emblem, Decor, scenes, Border, soon? }` :
+- `land` / `ridge` / `shore` : trois aplats pâles, de l'intérieur vers le rivage (dictées
+  `#C9E8B4` / `#B4D99A` / `#F3E3BC`, syllabes `#F5DDB0` / `#EBCB94` / `#FBEFD2`), entourés d'un lagon
+  blanc à 30 %. Contour arrondi et irrégulier propre à chaque île ; la côte ne rentre jamais sur les étapes.
+- `scenes` : scènes de paysage `viewBox 0 0 120 90`, une à côté de chaque étape (là où étaient les lieux),
+  qui se suivent dans l'ordre pour former un paysage continu. Dictées = bocage (bosquet, étang, champ fleuri,
+  colline, verger, haie) ; syllabes = plage (palmeraie, dunes, mare, cubes de lettres, étoile de mer, rochers).
+  Chaque scène pose une tache de sol plus claire (`#D9F0C8` prairie, `#F8E6C2` sable). Agrandies jusqu'à ×1,3 sur grand écran.
+- `Border` : la lisière (arbres et buissons ; palmiers et petites dunes) dessinée en px réels le long des
+  deux rivages, sur un ou deux rangs, en évitant étapes, Plume, chemins, scènes et panneau (`borderOf`).
+- `Decor` : décor des deux coins libres, `viewBox 0 0 90 80`, deux variantes selon `i`.
 - `Emblem` : petit symbole du panneau, `viewBox 0 0 44 44` (plume d'écriture, bulle « ba »).
-- `Decor` : décor des deux coins libres, `viewBox 0 0 90 80`, reçoit `i` pour alterner deux dessins
-  (dictées : arbre en trois boules / buisson fleuri ; syllabes : palmier sur dune / cubes de lettres sur le sable).
-- `Detail` : tout petit détail de paysage, `viewBox 0 0 40 32` (affiché 48 × 38), trois variantes selon `i`
-  (dictées : touffe d'herbe, trois fleurs, petit massif ; syllabes : dune, coquillage, herbes des dunes).
-  Ils sont posés automatiquement dans les coins vraiment libres (loin des pastilles, lieux, chemins,
-  panneau et de Plume), au plus un tous les 240 px environ : le décor reste discret.
-- Vaguelettes blanches : deux dans chaque bras de mer, à l'écart du vol de Plume.
-- Herbes : `#A4D66E` (clair), `#8BCF4E`, `#77B85A` (foncé). Sable : dune `#E7BE85`, crête `#F2CC8F`.
+- Composants réutilisables dans `scenes.tsx` : `Tree`, `Bush`, `Palm` (pied en x, y ; taille `k`).
 
 ### Pastilles des activités
 

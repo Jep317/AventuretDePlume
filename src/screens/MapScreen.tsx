@@ -5,30 +5,39 @@ import { Btn, GemCounter, PlumeSays, StarCounter, Stars } from '../components/ui
 import { BackIcon, ChestIcon, FullscreenIcon, GearIcon, HangerIcon } from '../components/Icons'
 import { markIntroSeen, progressOf, useSave } from '../state/store'
 import { ChestModal } from './ChestModal'
-import { PLACES, placeOf } from '../components/Places'
 import { Plume } from '../components/Plume'
-import { layoutArchipelago } from '../map/layout'
+import { layoutArchipelago, type MapLayout } from '../map/layout'
 import { ISLANDS, islandOf } from '../map/islands'
 import { NodeSymbol, activitySpeech, toLayout } from '../map/activities'
-import { LAYERS, islandShape, sceneryOf, seedOf } from '../map/scenery'
+import { LAYERS, borderOf, islandShape, sceneZoom, sceneryOf, seedOf } from '../map/scenery'
 
-/** Durée du vol de Plume (ms) : courte sur une même île, un peu plus longue au-dessus de la mer. */
-const FLY = { hop: 650, sea: 1200 }
+/** Durée du saut de Plume d'une étape à l'autre (ms). */
+const HOP = 650
 
+/**
+ * La carte : les îles sont côte à côte, chacune avec son propre chemin (pas de trajet entre elles).
+ * Sur téléphone on glisse d'une île à l'autre ; sur grand écran on les voit ensemble.
+ */
 export function MapScreen({ go }: { go: Go }) {
   const dictees = useSave((s) => s.dictees)
   const save = useSave((s) => s)
   const pending = useSave((s) => s.pendingChests)
   const [text, setText] = useState('')
   const [chest, setChest] = useState(false)
-  const mapRef = useRef<HTMLDivElement>(null)
-  const plumeRef = useRef<HTMLDivElement>(null)
-  const flying = useRef(false)
+  const rowRef = useRef<HTMLDivElement>(null)
 
-  // La carte entière est calculée à partir des données (voir map/layout.ts).
-  const L = useMemo(() => layoutArchipelago(ISLANDS, dictees.map(toLayout)), [dictees])
-  const scenery = useMemo(() => sceneryOf(L), [L])
-  const byId = useMemo(() => new Map(dictees.map((d, i) => [d.id, { d, i }])), [dictees])
+  // Chaque île est calculée à part, à partir des seules données (voir map/layout.ts).
+  const maps = useMemo(
+    () =>
+      ISLANDS.map((isl) => ({
+        isl,
+        L: layoutArchipelago(
+          [isl],
+          dictees.filter((d) => islandOf(d.island).id === isl.id).map(toLayout),
+        ),
+      })),
+    [dictees],
+  )
 
   // Activité en cours : commencée sans étoile, sinon la première sans étoile (ordre de l'année).
   const ps = dictees.map((d) => progressOf(save, d.id))
@@ -36,13 +45,14 @@ export function MapScreen({ go }: { go: Go }) {
   if (ci < 0) ci = ps.findIndex((p) => p.bestStars === 0)
   if (ci < 0) ci = 0
   const current = dictees[ci]?.id
-  const [plumeAt, setPlumeAt] = useState(current)
-  const plumeNode = L.nodes.find((n) => n.id === plumeAt) ?? L.nodes[0]
 
-  // Centre la carte sur l'activité en cours.
+  // Montre l'île et l'activité en cours.
   useEffect(() => {
-    const el = mapRef.current?.querySelector<HTMLElement>(`[data-id="${current}"]`)
-    if (el) {
+    const el = rowRef.current?.querySelector<HTMLElement>(`[data-id="${current}"]`)
+    const col = el?.closest<HTMLElement>('.map-inner')
+    const row = rowRef.current
+    if (el && col && row) {
+      row.scrollLeft = col.offsetLeft - (row.clientWidth - col.clientWidth) / 2
       const r = el.getBoundingClientRect()
       window.scrollTo({ top: window.scrollY + r.top - window.innerHeight * 0.55 })
     }
@@ -58,46 +68,17 @@ export function MapScreen({ go }: { go: Go }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  /** Plume s'envole jusqu'à l'étape choisie, puis l'activité s'ouvre. */
-  const open = (id: string) => {
-    if (flying.current) return
-    const to = L.nodes.find((n) => n.id === id)
-    const el = plumeRef.current
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (!to || !el || !plumeNode || to.id === plumeNode.id || reduce || !el.animate) {
-      go({ name: 'level', id })
-      return
-    }
-    flying.current = true
-    const sea = to.island !== plumeNode.island
-    const lift = sea ? 90 : 40
-    const midTop = Math.min(to.y, plumeNode.y) - lift
-    const anim = el.animate(
-      [
-        { left: `${plumeNode.x}%`, top: `${plumeNode.y}px` },
-        { left: `${(plumeNode.x + to.x) / 2}%`, top: `${midTop}px`, offset: 0.5 },
-        { left: `${to.x}%`, top: `${to.y}px` },
-      ],
-      { duration: sea ? FLY.sea : FLY.hop, easing: 'ease-in-out', fill: 'forwards' },
-    )
-    el.classList.add('flying')
-    if (sea) setText(say('mapFly', { island: islandOf(to.island).name }))
-    anim.onfinish = () => {
-      flying.current = false
-      setPlumeAt(id)
-      go({ name: 'level', id })
-    }
-  }
-
   const showIsland = (id: string) => {
-    const isl = L.islands.find((i) => i.id === id)
+    const row = rowRef.current
+    const col = row?.querySelector<HTMLElement>(`[data-island="${id}"]`)
+    const m = maps.find((x) => x.isl.id === id)
     const def = islandOf(id)
-    const el = mapRef.current
-    if (isl && el) {
-      const top = el.getBoundingClientRect().top + window.scrollY
-      window.scrollTo({ top: top + (isl.top + isl.bottom) / 2 - window.innerHeight * 0.55, behavior: 'smooth' })
+    if (row && col) {
+      row.scrollTo({ left: col.offsetLeft - (row.clientWidth - col.clientWidth) / 2, behavior: 'smooth' })
+      const top = col.getBoundingClientRect().top + window.scrollY
+      window.scrollTo({ top: top - 120, behavior: 'smooth' })
     }
-    setText(sayText(isl?.empty && def.soon ? def.soon : def.welcome))
+    setText(sayText(m?.L.islands[0]?.empty && def.soon ? def.soon : def.welcome))
   }
 
   return (
@@ -126,108 +107,154 @@ export function MapScreen({ go }: { go: Go }) {
 
       <PlumeSays mood="smile" text={text} size={110} />
 
-      <div className="map" ref={mapRef}>
-        <div className="map-inner" style={{ height: L.height }}>
-          <svg className="map-bg" viewBox={`0 0 100 ${L.height}`} preserveAspectRatio="none" aria-hidden="true">
-            {L.islands.map((isl) => {
-              const def = islandOf(isl.id)
-              const s = seedOf(isl.id)
-              return (
-                <g key={isl.id}>
-                  <path d={islandShape(isl.top, isl.bottom, LAYERS.lagoon, s, 30)} className="map-lagoon" />
-                  <path d={islandShape(isl.top, isl.bottom, LAYERS.shore, s, 10)} fill={def.shore} />
-                  <path d={islandShape(isl.top, isl.bottom, LAYERS.ridge, s)} fill={def.ridge} />
-                  <path d={islandShape(isl.top, isl.bottom, LAYERS.land, s, -6)} fill={def.land} />
-                </g>
-              )
-            })}
-            {L.paths.map((p, i) => (
-              <path
-                key={i}
-                d={p.d}
-                className={`map-path ${p.kind}`}
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                vectorEffect="non-scaling-stroke"
-              />
-            ))}
-          </svg>
-
-          {scenery.waves.map((w, k) => (
-            <svg key={`wave-${k}`} className="map-wave" style={{ left: `${w.x}%`, top: w.y }} viewBox="0 0 44 14" width={44} height={14} aria-hidden="true">
-              <path d="M3 9 Q8 3 13 9 Q18 14 23 9 Q28 3 33 9 Q37 13 41 9" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
-            </svg>
+      <div className="map">
+        <div className="archipelago" ref={rowRef}>
+          {maps.map(({ isl, L }) => (
+            <IslandMap
+              key={isl.id}
+              L={L}
+              current={current}
+              onOpen={(id) => go({ name: 'level', id })}
+              onSign={() => showIsland(isl.id)}
+            />
           ))}
-          {scenery.details.map((d) => {
-            const def = islandOf(d.island)
-            return (
-              <div key={`${d.island}-detail-${d.i}`} className="map-detail" style={{ left: `${d.x}%`, top: d.y }}>
-                <def.Detail i={d.i} />
-              </div>
-            )
-          })}
-
-          {L.islands.map((isl) => {
-            const def = islandOf(isl.id)
-            return [
-              ...isl.decor.map((p, k) => (
-                <div key={`${isl.id}-decor-${k}`} className="map-decor" style={{ left: `${p.x}%`, top: p.y }}>
-                  <def.Decor i={k} />
-                </div>
-              )),
-              <button
-                key={`${isl.id}-sign`}
-                type="button"
-                className="map-sign"
-                style={{ left: `${isl.sign.x}%`, top: isl.sign.y }}
-                aria-label={def.name}
-                onClick={() => showIsland(isl.id)}
-              >
-                <def.Emblem />
-              </button>,
-            ]
-          })}
-
-          {L.nodes.map((n) => {
-            const e = byId.get(n.id)
-            if (!e) return null
-            const { d, i } = e
-            const p = progressOf(save, d.id)
-            const started = p.gauge > 0 || p.bestStars > 0
-            const place = PLACES[placeOf(d, i)]
-            return [
-              n.art && (
-                <div key={d.id + '-place'} className="map-place" style={{ left: `${n.art.x}%`, top: n.art.y }}>
-                  <place.Art />
-                </div>
-              ),
-              <button
-                key={d.id}
-                data-id={d.id}
-                type="button"
-                className={`map-node ${n.role} ${p.bestStars > 0 ? 'done' : started ? 'current' : 'new'}`}
-                style={{ left: `${n.x}%`, top: n.y }}
-                aria-label={activitySpeech(d)}
-                onClick={() => open(d.id)}
-              >
-                <NodeSymbol d={d} />
-                <Stars count={p.bestStars} size={n.role === 'branch' ? 16 : 20} />
-              </button>,
-            ]
-          })}
-
-          {plumeNode && (
-            <div ref={plumeRef} className="map-plume" style={{ left: `${plumeNode.x}%`, top: plumeNode.y }}>
-              <Plume size={58} mood="smile" talking={false} />
-            </div>
-          )}
         </div>
       </div>
       <IslandNav onPick={showIsland} />
       <MapArrows />
       {chest && <ChestModal onClose={() => setChest(false)} />}
     </main>
+  )
+}
+
+/** Une île : terre, lisière, scènes, chemin, étapes, et Plume si elle s'y trouve. */
+function IslandMap({ L, current, onOpen, onSign }: { L: MapLayout; current?: string; onOpen: (id: string) => void; onSign: () => void }) {
+  const dictees = useSave((s) => s.dictees)
+  const save = useSave((s) => s)
+  const isl = L.islands[0]
+  const def = islandOf(isl?.id)
+  const scenery = useMemo(() => sceneryOf(L), [L])
+  const byId = useMemo(() => new Map(dictees.map((d) => [d.id, d])), [dictees])
+  const plumeRef = useRef<HTMLDivElement>(null)
+  const flying = useRef(false)
+  const [plumeAt, setPlumeAt] = useState(current)
+  const plumeNode = L.nodes.find((n) => n.id === plumeAt)
+
+  // Largeur réelle de l'île : la lisière est dessinée en px pour ne pas être déformée.
+  const innerRef = useRef<HTMLDivElement>(null)
+  const [W, setW] = useState(0)
+  useEffect(() => {
+    const el = innerRef.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setW(Math.round(el.clientWidth)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const border = useMemo(() => (W ? borderOf(L, W) : []), [L, W])
+  const zoom = sceneZoom(W)
+
+  /** Plume saute jusqu'à l'étape choisie (sur son île), puis l'activité s'ouvre. */
+  const open = (id: string) => {
+    if (flying.current) return
+    const to = L.nodes.find((n) => n.id === id)
+    const el = plumeRef.current
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (!to || !el || !plumeNode || to.id === plumeNode.id || reduce || !el.animate) {
+      onOpen(id)
+      return
+    }
+    flying.current = true
+    const midTop = Math.min(to.y, plumeNode.y) - 40
+    const anim = el.animate(
+      [
+        { left: `${plumeNode.x}%`, top: `${plumeNode.y}px` },
+        { left: `${(plumeNode.x + to.x) / 2}%`, top: `${midTop}px`, offset: 0.5 },
+        { left: `${to.x}%`, top: `${to.y}px` },
+      ],
+      { duration: HOP, easing: 'ease-in-out', fill: 'forwards' },
+    )
+    el.classList.add('flying')
+    anim.onfinish = () => {
+      flying.current = false
+      setPlumeAt(id)
+      onOpen(id)
+    }
+  }
+
+  if (!isl) return null
+  const s = seedOf(isl.id)
+  return (
+    <div className="map-inner" data-island={isl.id} ref={innerRef} style={{ height: L.height }}>
+      <svg className="map-bg" viewBox={`0 0 100 ${L.height}`} preserveAspectRatio="none" aria-hidden="true">
+        <path d={islandShape(isl.top, isl.bottom, LAYERS.lagoon, s, 30)} className="map-lagoon" />
+        <path d={islandShape(isl.top, isl.bottom, LAYERS.shore, s, 10)} fill={def.shore} />
+        <path d={islandShape(isl.top, isl.bottom, LAYERS.ridge, s)} fill={def.ridge} />
+        <path d={islandShape(isl.top, isl.bottom, LAYERS.land, s, -6)} fill={def.land} />
+        {L.paths.map((p, i) => (
+          <path
+            key={i}
+            d={p.d}
+            className={`map-path ${p.kind}`}
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+      </svg>
+
+      {W > 0 && (
+        <svg className="map-land" viewBox={`0 0 ${W} ${L.height}`} width={W} height={L.height} aria-hidden="true">
+          {border.map((b) => (
+            <def.Border key={b.i} x={b.x} y={b.y} k={b.k} i={b.i} />
+          ))}
+        </svg>
+      )}
+
+      {scenery.scenes.map((c) => {
+        const Scene = def.scenes[c.i % def.scenes.length]
+        return (
+          <div key={`scene-${c.i}`} className="map-place" style={{ left: `${c.x}%`, top: c.y, scale: zoom }}>
+            <Scene />
+          </div>
+        )
+      })}
+      {(isl.empty ? [] : isl.decor).map((p, k) => (
+        <div key={`decor-${k}`} className="map-decor" style={{ left: `${p.x}%`, top: p.y }}>
+          <def.Decor i={k} />
+        </div>
+      ))}
+      <button type="button" className="map-sign" style={{ left: `${isl.sign.x}%`, top: isl.sign.y }} aria-label={def.name} onClick={onSign}>
+        <def.Emblem />
+      </button>
+
+      {L.nodes.map((n) => {
+        const d = byId.get(n.id)
+        if (!d) return null
+        const p = progressOf(save, d.id)
+        const started = p.gauge > 0 || p.bestStars > 0
+        return (
+          <button
+            key={d.id}
+            data-id={d.id}
+            type="button"
+            className={`map-node ${n.role} ${p.bestStars > 0 ? 'done' : started ? 'current' : 'new'}`}
+            style={{ left: `${n.x}%`, top: n.y }}
+            aria-label={activitySpeech(d)}
+            onClick={() => open(d.id)}
+          >
+            <NodeSymbol d={d} />
+            <Stars count={p.bestStars} size={n.role === 'branch' ? 16 : 20} />
+          </button>
+        )
+      })}
+
+      {plumeNode && (
+        <div ref={plumeRef} className="map-plume" style={{ left: `${plumeNode.x}%`, top: plumeNode.y }}>
+          <Plume size={58} mood="smile" talking={false} />
+        </div>
+      )}
+    </div>
   )
 }
 

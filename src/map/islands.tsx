@@ -1,3 +1,5 @@
+import { BEACH_SCENES, BeachBorder, GRASS, MEADOW_SCENES, MeadowBorder, SAND } from './scenes'
+
 /**
  * Les îles de l'archipel, de bas en haut. Pour ajouter une île : ajouter une entrée ici,
  * puis donner `island: '<id>'` aux activités concernées. La carte se recalcule seule.
@@ -15,8 +17,10 @@ export interface Island {
   Emblem: () => React.JSX.Element
   /** Décor discret posé dans les coins libres de l'île (`viewBox 0 0 90 80`). */
   Decor: ((p: { i: number }) => React.JSX.Element)
-  /** Tout petit détail de paysage (`viewBox 0 0 40 32`), quelques-uns par île. */
-  Detail: ((p: { i: number }) => React.JSX.Element)
+  /** Scène de paysage posée à côté de chaque étape (`viewBox 0 0 120 90`), dans l'ordre. */
+  scenes: (() => React.JSX.Element)[]
+  /** Lisière de l'île (arbres, palmiers…), dessinée en px réels, pied en (x, y). */
+  Border: (p: { x: number; y: number; k: number; i: number }) => React.JSX.Element
   /** Phrase quand l'île n'a pas encore d'activité. */
   soon?: string
 }
@@ -32,10 +36,6 @@ const Shadow = ({ cx, cy, rx, ry = 5 }: { cx: number; cy: number; rx: number; ry
   <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="#2D3047" opacity="0.06" />
 )
 
-/** Herbes du paysage (communes aux deux îles). */
-const GRASS = { light: '#A4D66E', mid: '#8BCF4E', dark: '#77B85A' }
-/** Sable (île des syllabes). */
-const SAND = { dune: '#E7BE85', top: '#F2CC8F' }
 
 export const ISLANDS: Island[] = [
   {
@@ -78,27 +78,8 @@ export const ISLANDS: Island[] = [
           </g>
         </S>
       ),
-    Detail: ({ i }) =>
-      [
-        // Touffe d'herbe
-        <S w={40} h={32} key="g">
-          <path d="M12 28 Q11 16 6 10 M20 28 Q20 14 21 6 M28 28 Q29 17 34 12" stroke={GRASS.mid} strokeWidth="4" fill="none" strokeLinecap="round" />
-          <path d="M16 28 Q15 20 12 15 M24 28 Q25 20 28 16" stroke={GRASS.dark} strokeWidth="3.5" fill="none" strokeLinecap="round" />
-        </S>,
-        // Trois fleurs
-        <S w={40} h={32} key="f">
-          <path d="M11 28 V18 M20 28 V13 M29 28 V19" stroke="#5C9E3B" strokeWidth="2.5" strokeLinecap="round" />
-          <circle cx="11" cy="16" r="4.5" fill="#F28482" />
-          <circle cx="20" cy="11" r="5" fill="#F7C948" />
-          <circle cx="29" cy="17" r="4.5" fill="#B79CF0" />
-        </S>,
-        // Petit massif
-        <S w={40} h={32} key="b">
-          <ellipse cx="14" cy="22" rx="10" ry="7" fill={GRASS.mid} />
-          <ellipse cx="25" cy="19" rx="11" ry="9" fill={GRASS.light} />
-          <circle cx="24" cy="14" r="2.5" fill="#F7C948" />
-        </S>,
-      ][i % 3],
+    scenes: MEADOW_SCENES,
+    Border: MeadowBorder,
   },
   {
     id: 'syllabes',
@@ -145,24 +126,8 @@ export const ISLANDS: Island[] = [
           </text>
         </S>
       ),
-    Detail: ({ i }) =>
-      [
-        // Petite dune
-        <S w={40} h={32} key="d">
-          <path d="M3 29 Q9 14 21 14 Q33 15 37 29 Z" fill={SAND.dune} />
-          <ellipse cx="20" cy="15" rx="10" ry="4" fill={SAND.top} />
-        </S>,
-        // Coquillage
-        <S w={40} h={32} key="c">
-          <path d="M8 26 Q8 8 20 8 Q32 8 32 26 Q20 30 8 26 Z" fill="#F4A6A6" />
-          <path d="M14 26 Q14 14 20 10 M20 27 V10 M26 26 Q26 14 20 10" stroke="#F28482" strokeWidth="2" fill="none" strokeLinecap="round" />
-        </S>,
-        // Herbes des dunes
-        <S w={40} h={32} key="h">
-          <path d="M14 29 Q10 18 16 6 Q22 18 19 29 Z" fill={GRASS.mid} />
-          <path d="M18 29 Q22 16 32 14 Q30 24 21 30 Z" fill={GRASS.dark} />
-        </S>,
-      ][i % 3],
+    scenes: BEACH_SCENES,
+    Border: BeachBorder,
   },
 ]
 

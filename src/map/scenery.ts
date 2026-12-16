@@ -7,9 +7,6 @@
  */
 import type { MapLayout } from './layout'
 
-/** Largeur prudente (petit téléphone) pour convertir les % en px dans les tests de place. */
-const W = 340
-const px = (x: number) => (x / 100) * W
 
 /** Petite variation stable propre à chaque île (pour que les deux îles n'aient pas le même contour). */
 export function seedOf(id: string) {
@@ -83,80 +80,96 @@ function smoothClosed(p: [number, number][]) {
 /** Retrait des couches d'une île (%). La terre reste où elle était (5 %) pour ne rien découvrir. */
 export const LAYERS = { lagoon: -1, shore: 2, ridge: 5, land: 6.2 }
 
-export interface Detail {
+/** Emplacement d'une scène de paysage (à côté d'une étape, ou au milieu d'une île encore vide). */
+export interface SceneSlot {
   island: string
   x: number
   y: number
-  /** Variante de dessin (l'île choisit le dessin). */
   i: number
 }
 
-export interface Wave {
-  x: number
-  y: number
-}
 
-type Box = { x: number; y: number; w: number; h: number } // centre (x %, y px), demi-tailles en px
-
-const DETAIL = { w: 26, h: 20 } // demi-taille d'un détail, marge comprise
 
 /**
  * Petits détails de paysage posés dans les coins libres de chaque île, loin des pastilles,
  * des lieux, des chemins, du panneau, des grands décors et de Plume.
  */
-export function sceneryOf(L: MapLayout): { details: Detail[]; waves: Wave[] } {
-  const obstacles: Box[] = []
+export function sceneryOf(L: MapLayout): { scenes: SceneSlot[] } {
+  // Scènes : à la place des décors d'étape ; sur une île vide, deux scènes en haut.
+  const scenes: SceneSlot[] = []
+  for (const isl of L.islands) {
+    if (isl.empty) {
+      scenes.push({ island: isl.id, x: 28, y: isl.top + 92, i: 0 }, { island: isl.id, x: 72, y: isl.top + 104, i: 1 })
+      continue
+    }
+    L.nodes
+      .filter((n) => n.island === isl.id && n.art)
+      .forEach((n, i) => scenes.push({ island: isl.id, x: n.art!.x, y: n.art!.y, i }))
+  }
+  return { scenes }
+}
+
+/** Agrandissement des scènes sur un écran large (elles gardent leur taille sur téléphone). */
+export const sceneZoom = (W: number) => Math.min(1.3, Math.max(1, W / 400))
+
+/** Arbre (ou palmier, dune…) de la lisière d'une île, en px réels. */
+export interface BorderItem {
+  island: string
+  x: number
+  y: number
+  /** Taille relative. */
+  k: number
+  i: number
+}
+
+/**
+ * Lisière : une rangée d'arbres (ou de palmiers et de dunes) qui borde chaque île, à l'intérieur
+ * du rivage, en laissant libres les étapes, Plume, les chemins, les scènes et le panneau.
+ * `W` = largeur réelle de la carte (px) : la lisière s'adapte à l'écran.
+ */
+export function borderOf(L: MapLayout, W: number): BorderItem[] {
+  const kb = Math.min(1.15, Math.max(0.75, W / 450))
+  const step = Math.round(34 * kb)
+  const z = sceneZoom(W)
+  const X = (x: number) => (x / 100) * W
+  const { scenes } = sceneryOf(L)
+  type PxBox = { x: number; y: number; w: number; h: number }
+  const obs: PxBox[] = scenes.map((c) => ({ x: X(c.x), y: c.y, w: 58 * z, h: 44 * z }))
   for (const n of L.nodes) {
-    obstacles.push({ x: n.x, y: n.y, w: 54, h: 58 })
-    // Plume se pose en haut à gauche d'une étape
-    obstacles.push({ x: n.x - 40 / 3.4, y: n.y - 18, w: 34, h: 36 })
-    if (n.art) obstacles.push({ x: n.art.x, y: n.art.y, w: 62, h: 48 })
+    const r = n.role === 'branch' ? 44 : 50
+    obs.push({ x: X(n.x), y: n.y + 3, w: r, h: r + 2 })
+    obs.push({ x: X(n.x) - 40, y: n.y - 18, w: 32, h: 34 }) // Plume
   }
   for (const isl of L.islands) {
-    obstacles.push({ x: isl.sign.x, y: isl.sign.y, w: 38, h: 38 })
-    for (const d of isl.decor) obstacles.push({ x: d.x, y: d.y, w: 46, h: 42 })
+    obs.push({ x: X(isl.sign.x), y: isl.sign.y, w: 36, h: 36 })
+    if (!isl.empty) for (const d of isl.decor) obs.push({ x: X(d.x), y: d.y, w: 44, h: 40 })
   }
-  const pathPts = L.paths.flatMap((p) => p.pts)
-  const hits = (x: number, y: number, w: number, h: number) =>
-    obstacles.some((o) => Math.abs(px(x - o.x)) < o.w + w && Math.abs(y - o.y) < o.h + h) ||
-    pathPts.some(([a, b]) => Math.abs(px(x - a)) < w + 10 && Math.abs(y - b) < h + 10)
+  const pts = L.paths.flatMap((p) => p.pts.map(([a, b]) => [X(a), b] as const))
+  const free = (x: number, y: number, w: number, h: number) =>
+    !obs.some((o) => Math.abs(x - o.x) < o.w + w && Math.abs(y - o.y) < o.h + h) &&
+    !pts.some(([a, b]) => Math.abs(x - a) < w + 9 && Math.abs(y - b) < h + 9)
 
-  const details: Detail[] = []
+  const out: BorderItem[] = []
   for (const isl of L.islands) {
     const s = seedOf(isl.id)
-    const mine: Detail[] = []
-    const max = Math.max(3, Math.round((isl.bottom - isl.top) / 240))
-    const xs = isl.empty ? [14, 30, 70, 86] : [11, 89, 24, 76]
-    for (let y = isl.top + 48; y <= isl.bottom - 40 && mine.length < max; y += 46) {
-      for (const x of xs) {
-        if (mine.length >= max) break
-        const e = edgeAt(y, isl.top, isl.bottom, LAYERS.land, s)
-        if (px(x - e.l) < DETAIL.w + 4 || px(e.r - x) < DETAIL.w + 4) continue
-        if (hits(x, y, DETAIL.w, DETAIL.h)) continue
-        // pas deux détails trop proches : le décor reste discret
-        if (mine.some((d) => Math.abs(d.y - y) < 150 && Math.abs(px(d.x - x)) < 140)) continue
-        mine.push({ island: isl.id, x, y, i: mine.length })
+    let n = 0
+    for (let y = isl.top + 34; y <= isl.bottom - 18; y += step) {
+      const e = edgeAt(y, isl.top, isl.bottom, LAYERS.land, s)
+      for (const side of [0, 1]) {
+        // deux rangs : contre le rivage, puis un peu plus à l'intérieur une fois sur deux
+        for (const row of [0, 1]) {
+          if (row === 1 && (n + side) % 2) continue
+          const j = (Math.sin(y * 0.37 + side * 2 + s) + 1) * 4 // petit décalage naturel
+          const k = kb * (0.8 + 0.3 * ((Math.sin(y * 0.11 + side + row) + 1) / 2))
+          const inward = (14 + j + row * 30) * kb
+          const x = side ? X(e.r) - inward : X(e.l) + inward
+          const hw = 18 * k
+          const cy = y - 22 * k // centre du dessin (le pied est en y)
+          if (!free(x, cy, hw, 24 * k)) continue
+          out.push({ island: isl.id, x, y, k, i: n++ })
+        }
       }
     }
-    details.push(...mine)
   }
-
-  // Deux vaguelettes dans chaque bras de mer, de part et d'autre du vol de Plume.
-  const waves: Wave[] = []
-  const flights = L.paths.filter((p) => p.kind === 'flight').flatMap((p) => p.pts)
-  const byTop = [...L.islands].sort((a, b) => a.top - b.top)
-  for (let k = 0; k + 1 < byTop.length; k++) {
-    const gapTop = byTop[k].bottom
-    const gapBot = byTop[k + 1].top
-    const mid = (gapTop + gapBot) / 2
-    for (const [x, dy] of [
-      [16, -14],
-      [84, 16],
-    ] as const) {
-      const y = mid + dy
-      const near = flights.some(([a, b]) => Math.abs(px(x - a)) < 40 && Math.abs(y - b) < 30)
-      waves.push({ x: near ? 100 - x : x, y })
-    }
-  }
-  return { details, waves }
+  return out.sort((a, b) => a.y - b.y)
 }

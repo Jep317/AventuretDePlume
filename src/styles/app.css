@@ -286,9 +286,35 @@ button {
 .map-inner {
   position: relative;
   min-height: 100%;
-  /* sur grand écran, l'archipel garde des proportions de téléphone, entouré de mer */
-  max-width: 560px;
-  margin: 0 auto;
+}
+/* Les îles côte à côte : on glisse de l'une à l'autre ; l'île voisine dépasse un peu. */
+.archipelago {
+  display: flex;
+  align-items: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.archipelago::-webkit-scrollbar {
+  display: none;
+}
+.archipelago > .map-inner {
+  flex: 0 0 90%;
+  scroll-snap-align: center;
+}
+/* Sur grand écran, les deux îles se voient ensemble. */
+@media (min-width: 900px) {
+  .archipelago {
+    justify-content: center;
+    overflow-x: visible;
+    gap: 28px;
+    padding: 0 20px;
+  }
+  .archipelago > .map-inner {
+    flex: 1 1 0;
+    max-width: 560px;
+  }
 }
 .map-bg {
   position: absolute;
@@ -1301,19 +1327,10 @@ button {
   pointer-events: none;
 }
 /* Habillage des îles : petits détails de paysage et vaguelettes (purement décoratifs) */
-.map-detail,
-.map-wave {
+.map-land {
   position: absolute;
-  transform: translate(-50%, -50%);
+  inset: 0;
   pointer-events: none;
-}
-.map-detail svg {
-  display: block;
-  width: 48px;
-  height: 38px;
-}
-.map-wave {
-  opacity: 0.75;
 }
 .map-lagoon {
   fill: #fff;
