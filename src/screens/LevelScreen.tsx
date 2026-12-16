@@ -6,6 +6,7 @@ import { Btn, Gauge, PlumeSays, Stars } from '../components/ui'
 import { HomeIcon, LockIcon, PencilIcon, TrophyIcon } from '../components/Icons'
 import { progressOf, statsOf, useSave } from '../state/store'
 import { PLACES, placeOf } from '../components/Places'
+import { activityLabel, kindOf } from '../map/activities'
 
 /** Page d'une dictée : jauge, entraînement, défi. */
 export function LevelScreen({ go, id }: { go: Go; id: string }) {
@@ -17,7 +18,7 @@ export function LevelScreen({ go, id }: { go: Go; id: string }) {
   useEffect(() => {
     if (!d) return
     const place = PLACES[placeOf(d, index)]
-    setText(say('levelIntro', { n: d.number, title: d.titleSpeech ?? d.title, place: place.welcome }))
+    setText(say(kindOf(d) === 'liste' ? 'levelIntroList' : 'levelIntro', { n: d.number, title: d.titleSpeech ?? d.title, place: place.welcome }))
     if (p.challengeUnlocked) say('levelChallengeReady', {}, { queue: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -31,7 +32,7 @@ export function LevelScreen({ go, id }: { go: Go; id: string }) {
           <HomeIcon size={36} />
         </Btn>
         <div className="level-title">
-          <span className="level-num">Dictée n°{d.number}</span>
+          <span className="level-num">{kindOf(d) === 'liste' ? `En plus de la dictée n°${d.number}` : activityLabel(d)}</span>
           <span className="level-sound">{d.title}</span>
         </div>
         <Stars count={p.bestStars} size={30} />

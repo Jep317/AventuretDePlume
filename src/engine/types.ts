@@ -30,6 +30,12 @@ export interface Dictee {
   words: Word[]
   /** Lieu de la carte (voir components/Places.tsx). Facultatif. */
   place?: string
+  /** Île de l'archipel (voir map/islands.tsx). Par défaut : l'île des dictées. */
+  island?: string
+  /** Type d'activité : dictée numérotée (par défaut) ou liste de mots en plus. */
+  kind?: 'dictee' | 'liste'
+  /** Activité facultative rattachée à une autre : elle forme une branche depuis celle-ci. */
+  branchOf?: string
   /** Texte de la dictée complète (affiché seulement dans l'espace parent). */
   text?: string
 }

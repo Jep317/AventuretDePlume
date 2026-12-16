@@ -208,5 +208,6 @@ const DEFAULT_PLACES: Record<string, PlaceId> = {
 const FALLBACK: PlaceId[] = ['forest', 'castle', 'island']
 
 export function placeOf(d: Dictee, index: number): PlaceId {
-  return (d.place as PlaceId | undefined) ?? DEFAULT_PLACES[d.id] ?? FALLBACK[index % FALLBACK.length]
+  // Une liste en plus partage le lieu de l'activité dont elle part.
+  return (d.place as PlaceId | undefined) ?? DEFAULT_PLACES[d.id] ?? DEFAULT_PLACES[d.branchOf ?? ''] ?? FALLBACK[index % FALLBACK.length]
 }

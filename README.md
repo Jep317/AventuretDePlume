@@ -52,6 +52,21 @@ React + TypeScript + Vite, sans serveur ni compte. Organisation :
 | `src/state/` | Sauvegarde (localStorage), progression, gemmes, coffres, badges |
 | `src/audio/` | Voix (Web Speech API, remplaçable par des enregistrements via `RECORDINGS` ou le champ `audio` d'un mot) et bruitages |
 | `src/components/` | Plume en SVG (6 expressions, accessoires superposables), clavier, cases, boutons |
+| `src/map/` | Carte de l'archipel : îles (`islands.tsx`), types d'activités (`activities.tsx`), calcul automatique des chemins (`layout.ts`, testé) |
 | `src/screens/` | Écrans du jeu et espace parent |
 
 Ajouter une dictée ne demande pas de modifier le moteur : passer par l'espace parent, ou l'ajouter dans `src/data/dictees.ts`.
+
+## Carte de l'archipel
+
+La carte est calculée à partir des données, sans placement à la main (`src/map/layout.ts`) :
+
+- **Îles** empilées de bas en haut, dans l'ordre de `ISLANDS` (`src/map/islands.tsx`) : l'île des dictées, puis l'île des syllabes.
+- Sur chaque île, un **chemin principal** sinueux, une étape par rangée, dans l'ordre chronologique (`number`).
+  Un ajout se place en haut du chemin : les étapes déjà connues ne bougent pas.
+- Une activité avec `branchOf: '<id>'` forme une **branche facultative** en cul-de-sac depuis cette activité (ex. `d7-plus`, liste de mots en plus de la dictée 7).
+- Aucun cadenas : tout est toujours accessible. Plume vole jusqu'à l'étape touchée, y compris d'une île à l'autre.
+
+Pour ajouter : une dictée → une entrée dans `dictees.ts` ; une liste en plus → `kind: 'liste'`, `branchOf` ; une île → une entrée dans `ISLANDS`
+et `island: '<id>'` sur ses activités ; un nouveau type d'activité → `src/map/activities.tsx` et son écran de jeu.
+Les tests `layout.test.ts` vérifient qu'aucune pastille ne se superpose et qu'aucun chemin n'en croise un autre.

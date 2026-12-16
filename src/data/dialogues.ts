@@ -9,10 +9,13 @@
 export const DIALOGUES = {
   // Accueil
   splash: ['Coucou ! Je suis Plume. Touche le gros bouton pour commencer !'],
-  mapWelcome: ['Coucou ! Choisis une dictée sur la carte.', 'Te revoilà ! Choisis une dictée.'],
+  mapWelcome: ['Coucou ! Choisis une étape sur la carte.', 'Te revoilà ! Où est-ce qu’on va aujourd’hui ?'],
   mapFirstTime: ['Coucou ! Je suis Plume, la chouette. On part à l’aventure ensemble ? Touche la dictée numéro {n} pour commencer.'],
 
+  mapFly: ['En route pour {island} !', 'Je m’envole vers {island} !'],
+
   // Écran d'une dictée
+  levelIntroList: ['{place} Voici des mots en plus, à côté de la dictée numéro {n}. On s’entraîne avec ces mots ?'],
   levelIntro: ['{place} Dictée numéro {n} : {title}. On s’entraîne avec les mots ?'],
   levelChallengeReady: ['Tu es prêt pour le défi ! Touche le trophée. Tu peux aussi t’entraîner encore.'],
   levelChallengeLocked: ['Pour ouvrir le défi, remplis la jauge en t’entraînant.'],

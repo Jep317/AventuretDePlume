@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { DEFAULT_DICTEES } from '../data/dictees'
+import { byOrder } from '../map/activities'
 import { BADGES, CHEST_GEMS, GEMS_PER_STAR } from '../data/rewards'
 import { ALL_KEYS, COLOR_PRICE, ITEMS, keyOf, normalizeKey, onePerSlot, parseKey } from '../data/wardrobe'
 import type { Dictee, DicteeProgress, HistoryEntry, Outcome, WordStats } from '../engine/types'
@@ -87,7 +88,13 @@ export function sanitize(raw: unknown): SaveData {
   for (const d of DEFAULT_DICTEES) {
     if (!dictees.some((x) => x.id === d.id) && !removed.includes(d.id)) dictees.push(structuredClone(d))
   }
-  dictees.sort((a, b) => a.number - b.number)
+  // Place sur la carte des dictées fournies : toujours celle du jeu (île, type, branche).
+  for (const d of dictees) {
+    const def = DEFAULT_DICTEES.find((x) => x.id === d.id)
+    if (def) Object.assign(d, { island: def.island, kind: def.kind, branchOf: def.branchOf })
+    for (const k of ['island', 'kind', 'branchOf'] as const) if (d[k] === undefined) delete d[k]
+  }
+  dictees.sort(byOrder)
   // Vestiaire : les anciennes clés (« hat ») deviennent « hat:violet » (couleur d'origine).
   const owned = [...new Set((Array.isArray(r.owned) ? r.owned : []).map(normalizeKey).filter((k): k is string => !!k))]
   const equipped = onePerSlot(
@@ -348,7 +355,7 @@ export function saveDictee(d: Dictee) {
   setState((s) => {
     const exists = s.dictees.some((x) => x.id === d.id)
     const dictees = exists ? s.dictees.map((x) => (x.id === d.id ? d : x)) : [...s.dictees, d]
-    return { ...s, dictees: dictees.sort((a, b) => a.number - b.number) }
+    return { ...s, dictees: dictees.sort(byOrder) }
   })
 }
 

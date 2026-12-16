@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { activityLabel, kindOf } from '../map/activities'
 import { ALL_KEYS as ALL_ITEM_KEYS, ITEMS } from '../data/wardrobe'
 import type { Go } from '../App'
 import { sayText, sayWord, speechSupported, stopSpeaking, useFrenchVoices } from '../audio/voice'
@@ -152,7 +153,7 @@ function ProgressTab() {
         return (
           <section className="pcard" key={d.id}>
             <h2>
-              Dictée n°{d.number} — {d.title}
+              {kindOf(d) === 'liste' ? `${activityLabel(d)} (dictée n°${d.number})` : `Dictée n°${d.number} — ${d.title}`}
             </h2>
             <p>
               Jauge : <b>{Math.round(p.gauge)} %</b> · Défi {p.challengeUnlocked ? 'débloqué' : 'verrouillé'} · Meilleur résultat :{' '}
@@ -230,7 +231,7 @@ function DicteesTab() {
           {dictees.map((d) => (
             <li key={d.id}>
               <span>
-                <b>n°{d.number}</b> — {d.title} <span className="muted">({d.words.map((w) => w.text).join(', ')})</span>
+                <b>n°{d.number}</b> — {kindOf(d) === 'liste' ? `${d.title} (branche)` : d.title} <span className="muted">({d.words.map((w) => w.text).join(', ')})</span>
               </span>
               <span className="row">
                 <button type="button" className="pbtn" onClick={() => setEditing(structuredClone(d))}>
