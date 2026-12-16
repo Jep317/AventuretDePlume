@@ -88,6 +88,8 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
   /** Nombre de morceaux écrits d'un coup (l'enfant peut continuer sur les morceaux collés suivants). */
   const [span, setSpan] = useState(1)
   const target = blank ? expected(spanText(parts, i, span)) : ''
+  /** Morceau en cours, rallongé des morceaux collés que l'enfant a commencé à écrire. */
+  const current: Blank = blank ? { ...blank, text: spanText(parts, i, span) } : blank
   const needSpace = blanks.some((b) => expected(b.text).includes(' '))
 
   const start = () => {
@@ -259,13 +261,13 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
       <section className="stage">
         <PlumeSays mood={mood} text={text} size={90} bounceKey={bounce} compact />
         <div className="dictation-listen">
-          <Btn label="Écouter le morceau" variant="primary" size="lg" className="listen-btn" onClick={() => sayParts(partSpeech(blank))} silent>
+          <Btn label="Écouter le morceau" variant="primary" size="lg" className="listen-btn" onClick={() => sayParts(partSpeech(current))} silent>
             <SpeakerIcon size={52} />
           </Btn>
           <Btn
             label="Écouter toute la phrase"
             size="lg"
-            onClick={() => sayParts([{ text: sentenceOf(parts, blank.index), rate: 0.8 }, { pause: 500 }, { text: blank.text, rate: 0.7 }])}
+            onClick={() => sayParts([{ text: sentenceOf(parts, blank.index), rate: 0.8 }, { pause: 500 }, { text: current.text, rate: 0.7 }])}
             silent
           >
             <StoryIcon size={46} />
@@ -283,6 +285,7 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
                 {p.text}
               </span>
             )
+          if (j > i && j < i + span && phase === 'typing') return null
           if (j === i && phase === 'typing')
             return (
               <span key={k} className="dict-blank current">
