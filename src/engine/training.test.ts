@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_DICTEES } from '../data/dictees'
 import { diagnose, normalize } from './spelling'
 import { computeStars } from './scoring'
-import { newAttempt, typeChar, validate, eraseLast, nextHelp, validateChallenge, type WordAttempt } from './training'
+import { newAttempt, typeChar, validate, eraseLast, nextHelp, validateChallenge, askHelp, canAskHelp, type WordAttempt } from './training'
 
-const W = Object.fromEntries(DEFAULT_DICTEES.find((d) => d.id === 'd7')!.words.map((w) => [w.id, w]))
+const W = Object.fromEntries(DEFAULT_DICTEES.flatMap((d) => d.words).map((w) => [w.id, w]))
 const typed = (s: string) => Array.from(s).reduce((a, c) => typeChar(a, c), newAttempt())
 
 describe('spelling', () => {
@@ -38,8 +38,14 @@ describe('correction progressive', () => {
     r = validate(a, W.quand)
     expect(r.feedback.type).toBe('hint')
     expect(r.attempt.locked).toBe(1) // « q » conservé
+    // indices suivants : un par essai raté (qu, an, puis la lettre muette en 3 temps)
+    for (let k = 0; k < 3; k++) {
+      r = validate(r.attempt, W.quand)
+      expect(r.feedback.type).toBe('hint')
+    }
+    expect(r.feedback).toMatchObject({ hint: { text: 'La lettre muette est d, t ou s.' } })
     r = validate(r.attempt, W.quand)
-    expect(r.feedback.type).toBe('hint')
+    expect(r.feedback).toMatchObject({ hint: { text: 'La lettre muette est d.' } })
     r = validate(r.attempt, W.quand)
     expect(r.feedback).toMatchObject({ type: 'reveal' })
     expect(r.attempt.input.join('')).toBe('qu')
@@ -64,6 +70,26 @@ describe('correction progressive', () => {
     let s = validate(typed('sacc'), W.sac)
     s = validate(s.attempt, W.sac)
     expect(s.feedback).toMatchObject({ line: 'errorExtra' })
+  })
+})
+
+describe('une seule aide par essai', () => {
+  it('ampoule : un indice, puis il faut réessayer', () => {
+    let r = validate(typed('sa'), W.alors)
+    expect(canAskHelp(r.attempt, W.alors)).toBe(true)
+    r = askHelp(r.attempt, W.alors)
+    expect(r.feedback).toMatchObject({ type: 'hint', hint: { text: 'Il y a une lettre muette à la fin du mot.' } })
+    expect(canAskHelp(r.attempt, W.alors)).toBe(false)
+    // essai raté après une aide demandée : pas d'aide automatique en plus, l'ampoule revient
+    r = validate(typeChar(r.attempt, 'x'), W.alors)
+    expect(r.feedback.type).toBe('locate')
+    r = validate(typeChar(r.attempt, 'x'), W.alors)
+    expect(r.feedback.type).toBe('hint') // pas d'ampoule utilisée à cet essai : aide automatique
+    expect(canAskHelp(r.attempt, W.alors)).toBe(false)
+    // 3e erreur avec l'ampoule utilisée : simple encouragement, puis l'ampoule est de nouveau disponible
+    const b = askHelp(validate(validate(typed('x'), W.alors).attempt, W.alors).attempt, W.alors)
+    const c = validate(typeChar(validate(typeChar(b.attempt, 'x'), W.alors).attempt, 'x'), W.alors)
+    expect(c.feedback.type).toBe('hint')
   })
 })
 

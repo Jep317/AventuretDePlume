@@ -9,7 +9,8 @@ import {
   eraseAll,
   eraseLast,
   newAttempt,
-  nextHelp,
+  askHelp,
+  canAskHelp,
   typeChar,
   validate,
   type Feedback,
@@ -152,7 +153,7 @@ export function TrainingScreen({ go, id }: { go: Go; id: string }) {
   }
 
   const onHelp = () => {
-    const r = nextHelp(attempt, word)
+    const r = askHelp(attempt, word)
     onFeedback(r.feedback, r.attempt)
   }
 
@@ -220,7 +221,7 @@ export function TrainingScreen({ go, id }: { go: Go; id: string }) {
               <BroomIcon size={38} />
             </Btn>
             {attempt.errors > 0 && (
-              <Btn label="Aide" variant="accent" onClick={onHelp} disabled={attempt.locked >= len}>
+              <Btn label="Aide" variant="accent" onClick={onHelp} disabled={!canAskHelp(attempt, word)}>
                 <BulbIcon size={38} />
               </Btn>
             )}

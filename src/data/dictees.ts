@@ -10,6 +10,27 @@ const h = (text: string, speech?: string): Hint => (speech ? { text, speech } : 
  * Les indices sont rédigés à la main et vérifiés : ils décrivent uniquement
  * des faits orthographiques exacts sur le mot.
  */
+/**
+ * Lettres muettes, en trois indices successifs (un par essai raté) :
+ * 1. où se trouve la lettre muette, 2. un choix de lettres, 3. la lettre elle-même.
+ */
+const muette = (letter: string, choices: string[], where = 'à la fin du mot', who = ''): Hint[] => {
+  const up = (c: string) => c.toUpperCase()
+  const list = (cs: string[], f = (c: string) => c) => cs.slice(0, -1).map(f).join(', ') + ' ou ' + f(cs[cs.length - 1])
+  const sub = who ? `Dans « ${who} », il` : 'Il'
+  return [
+    h(`${sub} y a une lettre muette ${where}.`, `${sub} y a une lettre muette, qu\u2019on n\u2019entend pas, ${where}.`),
+    h(`La lettre muette est ${list(choices)}.`, `Est-ce la lettre ${list(choices, up)} ?`),
+    h(`La lettre muette est ${letter}.`, `C\u2019est la lettre ${up(letter)}.`),
+  ]
+}
+/** Deux lettres muettes à la fin du mot, même progression. */
+const muettes2 = (a: string, b: string, choices: string[]): Hint[] => [
+  h('Il y a deux lettres muettes à la fin du mot.', 'Il y a deux lettres muettes, qu\u2019on n\u2019entend pas, à la fin du mot.'),
+  h(`Ce sont deux lettres parmi : ${choices.join(', ')}.`, `Ce sont deux lettres parmi ${choices.map((c) => c.toUpperCase()).join(', ')}.`),
+  h(`Les lettres muettes sont ${a} puis ${b}.`, `Ce sont les lettres ${a.toUpperCase()}, puis ${b.toUpperCase()}.`),
+]
+
 export const DEFAULT_DICTEES: Dictee[] = [
   {
     id: 'd1',
@@ -27,14 +48,14 @@ export const DEFAULT_DICTEES: Dictee[] = [
         id: 'repas',
         text: 'repas',
         sentence: 'Un bon repas.',
-        hints: [h('À la fin, il y a une lettre muette : s.', 'À la fin, il y a une lettre qu\u2019on n\u2019entend pas : la lettre S.')],
+        hints: muette('s', ['s', 't', 'x']),
       },
       { id: 'mardi', text: 'mardi', sentence: 'Mardi, je vais à l\u2019école.' },
       {
         id: 'lit',
         text: 'lit',
         sentence: 'Je dors dans mon lit.',
-        hints: [h('À la fin, il y a une lettre muette : t.', 'À la fin, il y a une lettre qu\u2019on n\u2019entend pas : la lettre T.')],
+        hints: muette('t', ['t', 'd', 's']),
       },
       {
         id: 'ane',
@@ -60,13 +81,13 @@ export const DEFAULT_DICTEES: Dictee[] = [
         id: 'rue',
         text: 'rue',
         sentence: 'La rue est longue.',
-        hints: [h('Le mot finit par une lettre muette : e.', 'Le mot finit par une lettre qu\u2019on n\u2019entend pas : la lettre E.')],
+        hints: muette('e', ['e', 's', 't']),
       },
       {
         id: 'plus',
         text: 'plus',
         sentence: 'Je n\u2019en veux plus.',
-        hints: [h('À la fin, il y a une lettre muette : s.', 'À la fin, il y a une lettre qu\u2019on n\u2019entend pas : la lettre S.')],
+        hints: muette('s', ['s', 't', 'x']),
       },
       {
         id: 'tout-a-coup',
@@ -74,7 +95,9 @@ export const DEFAULT_DICTEES: Dictee[] = [
         sentence: 'Tout à coup, il pleut.',
         hints: [
           h('Ce sont trois mots : tout, à, coup.', 'Ce sont trois mots : tout, à, et coup.'),
-          h('Tout finit par un t muet. À prend un accent grave. Coup finit par un p muet.', 'Tout finit par un T qu\u2019on n\u2019entend pas. À prend un accent grave. Et coup finit par un P qu\u2019on n\u2019entend pas.'),
+          h('À prend un accent grave.', 'Le petit mot à prend un accent grave.'),
+          ...muette('t', ['t', 'd', 's'], 'à la fin', 'tout'),
+          ...muette('p', ['p', 't', 's'], 'à la fin', 'coup'),
         ],
       },
       {
@@ -98,7 +121,8 @@ export const DEFAULT_DICTEES: Dictee[] = [
         sentence: 'Merci beaucoup.',
         hints: [
           h('Le son [o] s\u2019écrit eau.', 'Le son « o » s\u2019écrit avec trois lettres : E, A, U.'),
-          h('Le son [k] s\u2019écrit c, puis ou, et le mot finit par un p muet.', 'Le son « keu » s\u2019écrit C, puis O, U. Et le mot finit par un P qu\u2019on n\u2019entend pas.'),
+          h('Le son [k] s\u2019écrit c, puis ou.', 'Le son « keu » s\u2019écrit C, puis O, U.'),
+          ...muette('p', ['p', 't', 's']),
         ],
       },
     ],
@@ -122,7 +146,7 @@ export const DEFAULT_DICTEES: Dictee[] = [
         id: 'alors',
         text: 'alors',
         sentence: 'Alors, elle le montre à Naël.',
-        hints: [h('À la fin, il y a une lettre muette : s.', 'À la fin, il y a une lettre qu\u2019on n\u2019entend pas : la lettre S.')],
+        hints: muette('s', ['s', 't', 'd']),
       },
       {
         id: 'belle',
@@ -181,7 +205,7 @@ export const DEFAULT_DICTEES: Dictee[] = [
         id: 'trop',
         text: 'trop',
         sentence: 'L\u2019eau coule trop vite.',
-        hints: [h('À la fin, il y a une lettre muette : p.', 'À la fin, il y a une lettre qu\u2019on n\u2019entend pas : la lettre P.')],
+        hints: muette('p', ['p', 't', 's']),
       },
       {
         id: 'bateau',
@@ -199,7 +223,7 @@ export const DEFAULT_DICTEES: Dictee[] = [
         id: 'corps',
         text: 'corps',
         sentence: 'J\u2019ai des boutons sur le corps.',
-        hints: [h('À la fin, il y a deux lettres muettes : p et s.', 'À la fin, il y a deux lettres qu\u2019on n\u2019entend pas : P, puis S.')],
+        hints: muettes2('p', 's', ['p', 's', 't', 'd']),
       },
     ],
   },
@@ -233,7 +257,7 @@ export const DEFAULT_DICTEES: Dictee[] = [
         sentence: 'Le temps est beau.',
         hints: [
           h('Le son [an] s\u2019écrit em.', 'Le son « an » s\u2019écrit E, M.'),
-          h('À la fin, il y a deux lettres muettes : p et s.', 'À la fin, il y a deux lettres qu\u2019on n\u2019entend pas : P, puis S.'),
+          ...muettes2('p', 's', ['p', 's', 't', 'd']),
         ],
       },
       {
@@ -242,7 +266,7 @@ export const DEFAULT_DICTEES: Dictee[] = [
         sentence: 'Un enfant joue.',
         hints: [
           h('Au début, le son [an] s\u2019écrit en. À la fin, il s\u2019écrit an.', 'Au début, le son « an » s\u2019écrit E, N. À la fin, il s\u2019écrit A, N.'),
-          h('Le mot finit par un t muet.', 'Le mot finit par un T qu\u2019on n\u2019entend pas.'),
+          ...muette('t', ['t', 'd', 's']),
         ],
       },
       {
@@ -257,7 +281,7 @@ export const DEFAULT_DICTEES: Dictee[] = [
         sentence: 'Les parents arrivent en auto.',
         hints: [
           h('Le son [an] s\u2019écrit en.', 'Le son « an » s\u2019écrit E, N.'),
-          h('À la fin, il y a deux lettres muettes : t et s.', 'À la fin, il y a deux lettres qu\u2019on n\u2019entend pas : T, puis S.'),
+          ...muettes2('t', 's', ['t', 's', 'd', 'p']),
         ],
       },
     ],
@@ -295,7 +319,7 @@ export const DEFAULT_DICTEES: Dictee[] = [
         sentence: 'Il fait chaud.',
         hints: [
           h('Le son [ch] s\u2019écrit ch. Le son [o] s\u2019écrit au.', 'Le son « che » s\u2019écrit C, H. Le son « o » s\u2019écrit A, U.'),
-          h('Le mot finit par un d muet.', 'Le mot finit par un D qu\u2019on n\u2019entend pas.'),
+          ...muette('d', ['d', 't', 's']),
         ],
       },
       {
@@ -366,10 +390,8 @@ export const DEFAULT_DICTEES: Dictee[] = [
             text: 'Au début, le son [k] s’écrit qu.',
             speech: 'Au début, le son « keu » s’écrit avec deux lettres : Q, U.',
           },
-          {
-            text: 'Le son [an] s’écrit an, et il y a une lettre muette à la fin : d.',
-            speech: 'Le son « an » s’écrit A, N. Et à la fin, il y a une lettre qu’on n’entend pas : la lettre D.',
-          },
+          { text: 'Le son [an] s’écrit an.', speech: 'Le son « an » s’écrit A, N.' },
+          ...muette('d', ['d', 't', 's']),
         ],
       },
       {

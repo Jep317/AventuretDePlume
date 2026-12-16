@@ -8,7 +8,8 @@ import type { LineId } from '../data/dialogues'
  *  2e erreur : position de l'erreur (lettres justes verrouillées en vert, case orange).
  *  3e erreur et suivantes : indices du mot (définis dans les données), puis
  *  écoute lente si le mot n'a pas d'indice, puis révélation lettre par lettre.
- * L'enfant peut donc toujours finir le mot.
+ * Une seule aide par essai : l'aide demandée (ampoule) ou l'aide automatique,
+ * jamais les deux. L'enfant peut donc toujours finir le mot, progressivement.
  */
 export interface WordAttempt {
   input: string[]
@@ -20,6 +21,8 @@ export interface WordAttempt {
   slowGiven: boolean
   revealed: number
   located: boolean
+  /** Aide reçue depuis le dernier essai : aucune, automatique, ou demandée avec l'ampoule. */
+  tryHelp: 'none' | 'auto' | 'asked'
 }
 
 export type Feedback =
@@ -42,6 +45,7 @@ export function newAttempt(): WordAttempt {
     slowGiven: false,
     revealed: 0,
     located: false,
+    tryHelp: 'none',
   }
 }
 
@@ -72,6 +76,17 @@ function lockPrefix(a: WordAttempt, word: Word): WordAttempt {
   const p = Math.max(a.locked, correctPrefix(a.input, word.text))
   const t = chars(word.text)
   return { ...a, locked: p, input: t.slice(0, p), showLength: true }
+}
+
+/** L'ampoule est utilisable une fois par essai, après une première erreur. */
+export function canAskHelp(a: WordAttempt, word: Word): boolean {
+  return a.errors > 0 && a.tryHelp === 'none' && a.locked < chars(word.text).length
+}
+
+/** Aide demandée avec l'ampoule. */
+export function askHelp(a: WordAttempt, word: Word): { attempt: WordAttempt; feedback: Feedback } {
+  const r = nextHelp(a, word)
+  return { ...r, attempt: { ...r.attempt, tryHelp: 'asked' } }
 }
 
 /** Aide suivante : indice, écoute lente ou révélation d'une lettre. */
@@ -105,7 +120,7 @@ export function validate(a: WordAttempt, word: Word): { attempt: WordAttempt; fe
     const line: LineId = outcome === 'perfect' || outcome === 'retry' ? 'success' : outcome === 'revealed' ? 'successRevealed' : 'successAfterHelp'
     return { attempt: { ...a, errorIndex: null }, feedback: { type: 'success', outcome, line } }
   }
-  const b = { ...a, errors: a.errors + 1 }
+  const b: WordAttempt = { ...a, errors: a.errors + 1, tryHelp: 'none' }
   if (b.errors === 1) return { attempt: b, feedback: { type: 'retry', line: 'error1' } }
   if (b.errors === 2) {
     const locked = lockPrefix(b, word)
@@ -117,7 +132,11 @@ export function validate(a: WordAttempt, word: Word): { attempt: WordAttempt; fe
       feedback: { type: 'locate', line, diagnosis: d },
     }
   }
-  return nextHelp(b, word)
+  // L'enfant a déjà demandé une aide pour cet essai : on l'encourage simplement à réessayer
+  // (les bonnes lettres du début restent en place), l'ampoule redevient disponible.
+  if (a.tryHelp === 'asked') return { attempt: lockPrefix(b, word), feedback: { type: 'retry', line: 'error1' } }
+  const r = nextHelp(b, word)
+  return { ...r, attempt: { ...r.attempt, tryHelp: 'auto' } }
 }
 
 // ─── Défi final ─────────────────────────────────────────────────────
