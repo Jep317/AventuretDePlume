@@ -107,7 +107,9 @@ export function Keyboard({ onKey, onBackspace, onEnter, layout, space, disabled 
           </button>
         )}
       </div>
-      {more && <div className="key-row accents more">{MORE.map(key)}</div>}
+      {/* Deux rangées : 9 touches sur une seule débordent d'un téléphone en vertical. */}
+      {more && <div className="key-row accents more">{MORE.slice(0, 5).map(key)}</div>}
+      {more && <div className="key-row accents more">{MORE.slice(5).map(key)}</div>}
       {space && (
         <div className="key-row">
           <button type="button" className="key key-space" aria-label="espace" onClick={() => press(' ')} disabled={disabled}>
