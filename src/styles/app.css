@@ -1832,3 +1832,6 @@ button {
     --k: min(11.5vw, 54px, 5.8dvh);
   }
 }
+.slot.next.error {
+  border-style: dashed;
+}

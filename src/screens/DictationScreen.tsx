@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Go } from '../App'
 import { line } from '../data/dialogues'
 import { say, sayParts } from '../audio/voice'
@@ -73,6 +73,8 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
   const [input, setInput] = useState<string[]>([])
   const [errs, setErrs] = useState(0)
   const [errorIndex, setErrorIndex] = useState<number | null>(null)
+  /** Correction d'un mot faux : il est effacé et on le réécrit à sa place ; [début du mot, position d'écriture]. */
+  const [fix, setFix] = useState<{ from: number; at: number } | null>(null)
   const [results, setResults] = useState<boolean[]>([])
   const [phase, setPhase] = useState<'typing' | 'ok' | 'miss' | 'end'>('typing')
   const [mood, setMood] = useState<Mood>('smile')
@@ -124,6 +126,7 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
       setResults((x) => [...x, true])
       setPhase('ok')
       setErrorIndex(null)
+      setFix(null)
       react('joy')
       if (i + 1 >= blanks.length) {
         setText(say('dictationSuccess'))
@@ -140,13 +143,26 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
       setFlash('wrong')
       setTimeout(() => setFlash('idle'), 500)
       setErrs(1)
-      setErrorIndex(r.index)
-      setText(say('dictationRetry'))
+      if (r.kind === 'wrongAt') {
+        // Le mot faux est vidé : on le réécrit à sa place, les autres mots restent.
+        const p = input[r.index] === ' ' ? r.index - 1 : r.index
+        const from = input.lastIndexOf(' ', p) + 1
+        let to = input.indexOf(' ', p)
+        if (to < 0) to = input.length
+        setInput([...input.slice(0, from), ...input.slice(to)])
+        setFix({ from, at: from })
+        setErrorIndex(null)
+        setText(say('dictationRetryWord'))
+      } else {
+        setErrorIndex(r.index)
+        setText(say(r.kind === 'missing' ? 'dictationRetryMissing' : 'dictationRetryExtra'))
+      }
       return react('sad')
     }
     setResults((x) => [...x, false])
     setPhase('miss')
     setErrorIndex(null)
+    setFix(null)
     react('encourage')
     setText(say('dictationMiss'))
   }
@@ -156,6 +172,7 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
     setInput([])
     setErrs(0)
     setErrorIndex(null)
+    setFix(null)
     setPhase('typing')
     react('smile')
     const sp = arriveSpeech(parts, blanks, k, before)
@@ -173,6 +190,7 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
     setInput([])
     setErrs(0)
     setErrorIndex(null)
+    setFix(null)
     setResults([])
     setEnd(null)
     setPhase('typing')
@@ -180,16 +198,32 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
     start()
   }
 
-  const type = (fn: (x: string[]) => string[]) => {
-    setInput(fn)
+  // Écriture : à la fin, ou à la place du mot en cours de correction.
+  const onKey = (c: string) => {
+    if (phase !== 'typing') return
+    const ch = normalize(c) || c
+    setErrorIndex(null)
+    if (fix) {
+      if (ch === ' ') return
+      setInput((x) => [...x.slice(0, fix.at), ch, ...x.slice(fix.at)])
+      setFix({ ...fix, at: fix.at + 1 })
+    } else setInput((x) => (x.length < 60 ? [...x, ch] : x))
+  }
+  const onBack = () => {
+    if (phase !== 'typing') return
+    setErrorIndex(null)
+    if (fix) {
+      if (fix.at > fix.from) {
+        setInput((x) => [...x.slice(0, fix.at - 1), ...x.slice(fix.at)])
+        setFix({ ...fix, at: fix.at - 1 })
+      }
+    } else setInput((x) => x.slice(0, -1))
+  }
+  const clearAll = () => {
+    setInput([])
+    setFix(null)
     setErrorIndex(null)
   }
-  const onKey = useCallback(
-    (c: string) => phase === 'typing' && type((x) => (x.length < 60 ? [...x, normalize(c) || c] : x)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [phase],
-  )
-  const onBack = useCallback(() => phase === 'typing' && type((x) => x.slice(0, -1)), [phase])
 
   if (!blank && phase !== 'end') return null
   const shown = phase === 'ok' || phase === 'miss' ? chars(target) : input
@@ -255,6 +289,8 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
         input={shown}
         locked={phase === 'ok' ? shown.length : 0}
         errorIndex={errorIndex}
+        cursor={phase === 'typing' && fix ? fix.at : null}
+        fixing={phase === 'typing' && fix ? [fix.from, fix.at] : null}
         length={phase === 'ok' || phase === 'miss' ? shown.length : undefined}
         state={phase === 'ok' ? 'ok' : phase === 'miss' ? 'reveal' : flash}
       />
@@ -262,10 +298,10 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
       {phase === 'typing' ? (
         <>
           <div className="actions">
-            <Btn label="Effacer la dernière lettre" onClick={onBack} disabled={!input.length}>
+            <Btn label="Effacer la dernière lettre" onClick={onBack} disabled={fix ? fix.at === fix.from : !input.length}>
               <BackspaceIcon size={38} />
             </Btn>
-            <Btn label="Tout effacer" onClick={() => type(() => [])} disabled={!input.length}>
+            <Btn label="Tout effacer" onClick={clearAll} disabled={!input.length}>
               <BroomIcon size={38} />
             </Btn>
             <Btn label="Valider" variant="ok" size="lg" className="validate-btn" onClick={onValidate} silent>
