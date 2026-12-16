@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Go } from '../App'
 import { say } from '../audio/voice'
 import { Btn, GemCounter, PlumeSays, StarCounter, Stars } from '../components/ui'
-import { ChestIcon, FullscreenIcon, GearIcon, HangerIcon, LockIcon } from '../components/Icons'
+import { BackIcon, ChestIcon, FullscreenIcon, GearIcon, HangerIcon, LockIcon } from '../components/Icons'
 import { markIntroSeen, progressOf, useSave } from '../state/store'
 import { ChestModal } from './ChestModal'
 import { PLACES, placeOf } from '../components/Places'
@@ -29,8 +29,10 @@ export function MapScreen({ go }: { go: Go }) {
   useEffect(() => {
     const k = current
     const el = mapRef.current?.querySelector<HTMLElement>(`[data-k="${k}"]`)
-    const box = mapRef.current
-    if (el && box) box.scrollTop = el.offsetTop - box.clientHeight / 2
+    if (el) {
+      const r = el.getBoundingClientRect()
+      window.scrollTo({ top: window.scrollY + r.top - window.innerHeight * 0.55 })
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -125,6 +127,7 @@ export function MapScreen({ go }: { go: Go }) {
           })}
         </div>
       </div>
+      <MapArrows />
       {chest && <ChestModal onClose={() => setChest(false)} />}
     </main>
   )
@@ -149,5 +152,40 @@ function FullscreenBtn() {
     >
       <FullscreenIcon size={32} exit={on} />
     </Btn>
+  )
+}
+
+/** Grosses flèches pour monter / descendre sur la carte (en plus du glissement du doigt). */
+function MapArrows() {
+  const [can, setCan] = useState({ up: false, down: false })
+  useEffect(() => {
+    const upd = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      setCan({ up: window.scrollY > 20, down: window.scrollY < max - 20 })
+    }
+    upd()
+    const t = setTimeout(upd, 300)
+    window.addEventListener('scroll', upd, { passive: true })
+    window.addEventListener('resize', upd)
+    return () => {
+      clearTimeout(t)
+      window.removeEventListener('scroll', upd)
+      window.removeEventListener('resize', upd)
+    }
+  }, [])
+  const move = (dir: number) => window.scrollBy({ top: dir * window.innerHeight * 0.5, behavior: 'smooth' })
+  return (
+    <div className="map-arrows">
+      {can.up && (
+        <Btn label="Monter" variant="primary" onClick={() => move(-1)}>
+          <BackIcon size={34} className="rot-up" />
+        </Btn>
+      )}
+      {can.down && (
+        <Btn label="Descendre" variant="primary" onClick={() => move(1)}>
+          <BackIcon size={34} className="rot-down" />
+        </Btn>
+      )}
+    </div>
   )
 }

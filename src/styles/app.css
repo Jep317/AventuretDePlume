@@ -1224,15 +1224,31 @@ button {
     height: 150px;
   }
 }
-/* La carte défile à l'intérieur de l'écran. */
-.route-map {
-  height: 100dvh;
-}
-.map-screen {
-  min-height: 0;
-}
+/* La carte défile avec la page (glisser le doigt), en-tête toujours visible. */
 .map-screen .map {
-  min-height: 0;
+  flex: none;
+  overflow: visible;
+}
+.map-screen > .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 6px 0;
+  background: linear-gradient(180deg, var(--sky) 75%, transparent);
+}
+.map-arrows {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 6;
+}
+.map-arrows .btn {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
 }
 /* Lieux de la carte */
 .map-place {
@@ -1342,4 +1358,10 @@ button {
     height: 84px;
     font-size: 3.2rem;
   }
+}
+.rot-up {
+  transform: rotate(90deg);
+}
+.rot-down {
+  transform: rotate(-90deg);
 }
