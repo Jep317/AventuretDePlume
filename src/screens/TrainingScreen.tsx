@@ -32,7 +32,7 @@ import {
   TrophyIcon,
 } from '../components/Icons'
 import { Plume } from '../components/Plume'
-import { progressOf, recordTrainingError, recordTrainingWord, useSave } from '../state/store'
+import { getState, progressOf, recordTrainingError, recordTrainingWord, resetGauge, useSave } from '../state/store'
 import { announceBadges } from '../state/announce'
 
 /** Ordre d'un tour : mélangé, en évitant de recommencer par le dernier mot vu. */
@@ -66,6 +66,8 @@ export function TrainingScreen({ go, id }: { go: Go; id: string }) {
 
   // Présentation de la mission puis premier mot.
   useEffect(() => {
+    // Recommencer un entraînement fini : la jauge repart de zéro.
+    if (progressOf(getState(), id).gauge >= 100) resetGauge(id)
     const intro = line('trainingIntro')
     setText(intro)
     speakWord(word, intro)
@@ -97,7 +99,7 @@ export function TrainingScreen({ go, id }: { go: Go; id: string }) {
           setGemBump((b) => b + 1)
         }
         announceBadges(g.badges)
-        if (g.gaugeFilled) {
+        if (g.gaugeReached) {
           say('gaugeFull', {}, { queue: true })
           setTimeout(() => {
             sfx('fanfare')
@@ -250,7 +252,10 @@ export function TrainingScreen({ go, id }: { go: Go; id: string }) {
             <Btn label="Défi final" size="xl" className="gold" onClick={() => go({ name: 'challenge', id })}>
               <TrophyIcon size={64} />
             </Btn>
-            <Btn label="Réessayer" variant="primary" size="lg" onClick={() => setGaugeFull(false)}>
+            <Btn label="Réessayer" variant="primary" size="lg" onClick={() => {
+                resetGauge(id)
+                setGaugeFull(false)
+              }}>
               <span className="replay-icon">↻</span>
             </Btn>
           </div>

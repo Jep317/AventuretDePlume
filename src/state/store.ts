@@ -175,6 +175,8 @@ export interface Gains {
   gems: number
   badges: string[]
   gaugeFilled: boolean
+  /** La jauge vient d'atteindre 100 (à chaque tour d'entraînement, pas seulement le premier). */
+  gaugeReached?: boolean
   chest: boolean
 }
 
@@ -201,8 +203,16 @@ function updateWord(p: DicteeProgress, wordId: string, entry: HistoryEntry): Dic
 export function recordTrainingError(dicteeId: string) {
   setState((s) => {
     const p = progressOf(s, dicteeId)
-    if (p.challengeUnlocked) return s
     return { ...s, progress: { ...s.progress, [dicteeId]: { ...p, gauge: clamp(p.gauge + GAUGE_ERROR, 0, 100) } } }
+  })
+}
+
+/** Refaire l'entraînement : la jauge repart de zéro (le défi reste ouvert). */
+export function resetGauge(dicteeId: string) {
+  setState((s) => {
+    const p = progressOf(s, dicteeId)
+    if (p.gauge === 0) return s
+    return { ...s, progress: { ...s.progress, [dicteeId]: { ...p, gauge: 0 } } }
   })
 }
 
@@ -213,6 +223,7 @@ export function recordTrainingWord(dicteeId: string, wordId: string, outcome: Ou
     let p = updateWord(p0, wordId, { t: Date.now(), mode: 'training', outcome, errors, wrong })
     const gauge = clamp(p.gauge + GAUGE_GAIN[outcome], 0, 100)
     const gaugeFilled = gauge >= 100 && !p.challengeUnlocked
+    const gaugeReached = gauge >= 100 && p.gauge < 100
     p = { ...p, gauge, challengeUnlocked: p.challengeUnlocked || gauge >= 100 }
     const gems = GEMS_FOR[outcome]
     const totals = { solved: s0.totals.solved + 1, perfects: s0.totals.perfects + (outcome === 'perfect' ? 1 : 0) }
@@ -230,7 +241,7 @@ export function recordTrainingWord(dicteeId: string, wordId: string, outcome: Ou
     if (totals.solved >= 30) b.push('words-30')
     const r = awardBadges(s, b)
     s = r.s
-    gains = { gems, badges: r.newBadges, gaugeFilled, chest: gaugeFilled }
+    gains = { gems, badges: r.newBadges, gaugeFilled, gaugeReached, chest: gaugeFilled }
     return s
   })
   return gains
