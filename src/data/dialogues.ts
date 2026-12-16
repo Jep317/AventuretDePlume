@@ -40,6 +40,17 @@ export const DIALOGUES = {
   roundDone: ['Tu as écrit tous les mots ! On continue pour remplir la jauge ?'],
 
   // Défi
+  // Dictée complète (étoile bleue)
+  levelDictationReady: ['Tu as fini le défi ! Tu peux essayer la grande dictée pour gagner l’étoile bleue.'],
+  levelDictationLocked: ['La grande dictée s’ouvre après le défi. Touche d’abord le trophée !'],
+  dictationIntro: ['C’est la grande dictée ! Écoute toute l’histoire. Ensuite, j’écris une partie et tu écris les morceaux gris.'],
+  dictationWrite: ['Écris : {part}', 'À toi : {part}', 'Maintenant : {part}'],
+  dictationRetry: ['Presque ! Regarde la case rouge, et corrige.', 'Pas tout à fait. Regarde la case rouge, tu peux corriger.'],
+  dictationMiss: ['Ce n’est pas grave ! Voici comment on l’écrit.'],
+  dictationSuccess: ['Bravo !', 'Juste !', 'Bien écrit !'],
+  dictationBlue: ['Incroyable ! Toute la dictée est juste. Tu gagnes l’étoile bleue !'],
+  dictationBlueAgain: ['Encore toute la dictée juste ! Bravo, champion de l’écriture !'],
+  dictationEnd: ['Tu as fini la grande dictée ! Pour l’étoile bleue, il faut tout juste. Tu y es presque, tu pourras réessayer.'],
   challengeIntro: ['C’est le défi ! Je dis les mots, et tu les écris tout seul. Tu peux réécouter le mot autant que tu veux.'],
   challengeRetry: ['Pas tout à fait. Tu as encore un essai.'],
   challengeMiss: ['Ce n’est pas grave ! Voici comment on l’écrit.'],

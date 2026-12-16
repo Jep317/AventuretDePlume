@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import { DEFAULT_DICTEES } from '../data/dictees'
 import { byOrder } from '../map/activities'
-import { BADGES, CHEST_GEMS, GEMS_PER_STAR } from '../data/rewards'
+import { BADGES, CHEST_GEMS, GEMS_BLUE_STAR, GEMS_PER_DICTATION_PART, GEMS_PER_STAR } from '../data/rewards'
+import { earnsBlueStar, plainText } from '../engine/dictation'
 import { ALL_KEYS, COLOR_PRICE, ITEMS, keyOf, normalizeKey, onePerSlot, parseKey } from '../data/wardrobe'
 import type { Dictee, DicteeProgress, HistoryEntry, Outcome, WordStats } from '../engine/types'
 import { GAUGE_ERROR, GAUGE_GAIN, GEMS_FOR, MASTERY_DELTA, MASTERY_MAX, clamp, emptyStats } from '../engine/scoring'
@@ -66,6 +67,10 @@ export function emptyProgress(): DicteeProgress {
 }
 
 /** Vérifie et complète des données importées ou chargées (tolérant aux versions futures/anciennes). */
+const looseText = (t: string) =>
+  t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim()
+const sameText = (a: string, b: string) => looseText(a) === looseText(b)
+
 export function sanitize(raw: unknown): SaveData {
   const base = defaultSave()
   if (!raw || typeof raw !== 'object') throw new Error('Données invalides')
@@ -92,6 +97,9 @@ export function sanitize(raw: unknown): SaveData {
   for (const d of dictees) {
     const def = DEFAULT_DICTEES.find((x) => x.id === d.id)
     if (def) Object.assign(d, { island: def.island, kind: def.kind, branchOf: def.branchOf })
+    // Dictée complète ajoutée dans une mise à jour : le texte gagne ses crochets s'il n'a pas été modifié.
+    if (def?.text && typeof d.text === 'string' && !d.text.includes('[') && def.text.includes('[') && sameText(d.text, plainText(def.text)))
+      d.text = def.text
     // Indices enrichis dans une mise à jour : on les reprend si ceux de la sauvegarde n'ont pas été modifiés
     // (ils sont tous encore présents dans la nouvelle version du jeu).
     if (def)
@@ -280,6 +288,28 @@ export function recordChallengeEnd(dicteeId: string, stars: number): Gains & { n
     const r = awardBadges(s, b)
     s = r.s
     gains = { gems, badges: r.newBadges, gaugeFilled: false, chest: true, newBest }
+    return s
+  })
+  return gains
+}
+
+/** Fin d'une dictée complète : gemmes pour chaque morceau juste, étoile bleue si tout est juste. */
+export function recordDictationEnd(dicteeId: string, results: boolean[]): Gains & { blue: boolean; firstBlue: boolean } {
+  let gains: Gains & { blue: boolean; firstBlue: boolean } = { gems: 0, badges: [], gaugeFilled: false, chest: false, blue: false, firstBlue: false }
+  setState((s0) => {
+    const p = progressOf(s0, dicteeId)
+    const blue = earnsBlueStar(results)
+    const firstBlue = blue && !p.blueStar
+    const gems = results.filter(Boolean).length * GEMS_PER_DICTATION_PART + (blue ? GEMS_BLUE_STAR : 0)
+    let s: SaveData = {
+      ...s0,
+      gems: s0.gems + gems,
+      pendingChests: s0.pendingChests + (firstBlue ? 1 : 0),
+      progress: { ...s0.progress, [dicteeId]: { ...p, blueStar: p.blueStar || blue, dictationsDone: (p.dictationsDone ?? 0) + 1 } },
+    }
+    const r = awardBadges(s, blue ? ['blue-star'] : [])
+    s = r.s
+    gains = { gems, badges: r.newBadges, gaugeFilled: false, chest: firstBlue, blue, firstBlue }
     return s
   })
   return gains

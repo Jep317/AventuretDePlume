@@ -1,0 +1,287 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { Go } from '../App'
+import { line } from '../data/dialogues'
+import { say, sayParts } from '../audio/voice'
+import { sfx } from '../audio/sfx'
+import { chars, diagnose, normalize } from '../engine/spelling'
+import { expected, parseDictation, plainText, sentenceOf, type DictationPart } from '../engine/dictation'
+import { Keyboard } from '../components/Keyboard'
+import { Slots } from '../components/Slots'
+import { Plume, type Mood } from '../components/Plume'
+import { Btn, Confetti, Overlay, PlumeSays, Stars, FullscreenBtn } from '../components/ui'
+import {
+  ArrowRightIcon,
+  BackIcon,
+  BackspaceIcon,
+  BroomIcon,
+  CheckIcon,
+  ChestIcon,
+  GemIcon,
+  HomeIcon,
+  SpeakerIcon,
+  StarIcon,
+  StoryIcon,
+} from '../components/Icons'
+import { recordDictationEnd, useSave } from '../state/store'
+import { announceBadges } from '../state/announce'
+import { ChestModal } from './ChestModal'
+
+type Blank = Extract<DictationPart, { kind: 'blank' }>
+
+/** Paroles d'un morceau à écrire : la consigne, puis le morceau lentement. */
+function partSpeech(b: Blank, intro?: string) {
+  const parts: Parameters<typeof sayParts>[0] = []
+  if (intro) parts.push({ text: intro }, { pause: 300 })
+  parts.push({ text: line('dictationWrite', { part: '' }).replace(/\s*$/, '') }, { pause: 200 }, { text: b.text, rate: 0.7 })
+  return parts
+}
+
+/**
+ * Dictée complète : toute la dictée de la feuille de l'école.
+ * Le jeu écrit les parties blanches, l'enfant écrit les morceaux gris
+ * (marqués entre crochets dans le texte). Deux essais par morceau,
+ * aucun indice, aucun chronomètre. Tout juste → étoile bleue.
+ */
+export function DictationScreen({ go, id }: { go: Go; id: string }) {
+  const d = useSave((s) => s.dictees.find((x) => x.id === id))!
+  const layout = useSave((s) => s.settings.layout)
+  const pending = useSave((s) => s.pendingChests)
+  const parts = useMemo(() => parseDictation(d.text ?? ''), [d.text])
+  const blanks = useMemo(() => parts.filter((p): p is Blank => p.kind === 'blank'), [parts])
+  const [i, setI] = useState(0)
+  const [input, setInput] = useState<string[]>([])
+  const [errs, setErrs] = useState(0)
+  const [errorIndex, setErrorIndex] = useState<number | null>(null)
+  const [results, setResults] = useState<boolean[]>([])
+  const [phase, setPhase] = useState<'typing' | 'ok' | 'miss' | 'end'>('typing')
+  const [mood, setMood] = useState<Mood>('smile')
+  const [text, setText] = useState('')
+  const [bounce, setBounce] = useState(0)
+  const [flash, setFlash] = useState<'idle' | 'wrong'>('idle')
+  const [end, setEnd] = useState<{ blue: boolean; first: boolean; gems: number } | null>(null)
+  const [chest, setChest] = useState(false)
+  const blank = blanks[i]
+  const target = blank ? expected(blank.text) : ''
+  const needSpace = blanks.some((b) => expected(b.text).includes(' '))
+
+  const start = () => {
+    const intro = line('dictationIntro')
+    setText(intro)
+    sayParts([{ text: intro }, { pause: 400 }, { text: plainText(d.text ?? ''), rate: 0.8 }, { pause: 700 }, ...partSpeech(blanks[0])])
+  }
+
+  useEffect(() => {
+    if (blanks.length) start()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const react = (m: Mood) => {
+    setMood(m)
+    setBounce((b) => b + 1)
+  }
+
+  const finish = (res: boolean[]) => {
+    const g = recordDictationEnd(id, res)
+    setEnd({ blue: g.blue, first: g.firstBlue, gems: g.gems })
+    setPhase('end')
+    sfx('fanfare')
+    setText(say(g.blue ? (g.firstBlue ? 'dictationBlue' : 'dictationBlueAgain') : 'dictationEnd'))
+    announceBadges(g.badges)
+    if (g.chest) say('newChest', {}, { queue: true })
+  }
+
+  const onValidate = () => {
+    if (phase === 'ok' || phase === 'miss') return onNext()
+    if (phase !== 'typing') return
+    const r = diagnose(input, target)
+    if (r.kind === 'empty') {
+      setText(say('emptyAnswer'))
+      return react('surprised')
+    }
+    if (r.kind === 'correct') {
+      sfx('success')
+      setResults((x) => [...x, true])
+      setPhase('ok')
+      setErrorIndex(null)
+      react('joy')
+      setText(say('dictationSuccess'))
+      return
+    }
+    if (errs === 0) {
+      sfx('error')
+      setFlash('wrong')
+      setTimeout(() => setFlash('idle'), 500)
+      setErrs(1)
+      setErrorIndex(r.index)
+      setText(say('dictationRetry'))
+      return react('sad')
+    }
+    setResults((x) => [...x, false])
+    setPhase('miss')
+    setErrorIndex(null)
+    react('encourage')
+    setText(say('dictationMiss'))
+  }
+
+  const onNext = () => {
+    if (i + 1 >= blanks.length) return finish(results)
+    setI(i + 1)
+    setInput([])
+    setErrs(0)
+    setErrorIndex(null)
+    setPhase('typing')
+    react('smile')
+    const intro = line('nextWord')
+    setText(intro)
+    sayParts(partSpeech(blanks[i + 1]))
+  }
+
+  const restart = () => {
+    setI(0)
+    setInput([])
+    setErrs(0)
+    setErrorIndex(null)
+    setResults([])
+    setEnd(null)
+    setPhase('typing')
+    react('smile')
+    start()
+  }
+
+  const type = (fn: (x: string[]) => string[]) => {
+    setInput(fn)
+    setErrorIndex(null)
+  }
+  const onKey = useCallback(
+    (c: string) => phase === 'typing' && type((x) => (x.length < 60 ? [...x, normalize(c) || c] : x)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [phase],
+  )
+  const onBack = useCallback(() => phase === 'typing' && type((x) => x.slice(0, -1)), [phase])
+
+  if (!blank && phase !== 'end') return null
+  const shown = phase === 'ok' || phase === 'miss' ? chars(target) : input
+
+  return (
+    <main className="screen play-screen dictation">
+      <header className="topbar">
+        <Btn label="Retour" onClick={() => go({ name: 'level', id })}>
+          <BackIcon size={34} />
+        </Btn>
+        <div className="challenge-dots" aria-label={`Morceau ${i + 1} sur ${blanks.length}`}>
+          {blanks.map((b, k) => (
+            <span
+              key={b.index}
+              className={`dot ${k === i && phase !== 'end' ? 'current' : ''} ${k < results.length ? (results[k] ? 'ok' : 'miss') : ''}`}
+            />
+          ))}
+        </div>
+        <div className="top-actions">
+          <StarIcon size={34} color="blue" />
+          <FullscreenBtn discreet />
+        </div>
+      </header>
+
+      <section className="stage">
+        <PlumeSays mood={mood} text={text} size={90} bounceKey={bounce} compact />
+        <div className="dictation-listen">
+          <Btn label="Écouter le morceau" variant="primary" size="lg" className="listen-btn" onClick={() => sayParts(partSpeech(blank))} silent>
+            <SpeakerIcon size={52} />
+          </Btn>
+          <Btn
+            label="Écouter toute la phrase"
+            size="lg"
+            onClick={() => sayParts([{ text: sentenceOf(parts, blank.index), rate: 0.8 }, { pause: 500 }, { text: blank.text, rate: 0.7 }])}
+            silent
+          >
+            <StoryIcon size={46} />
+          </Btn>
+        </div>
+      </section>
+
+      <p className="dictation-text" aria-hidden>
+        {parts.map((p, k) => {
+          if (p.kind === 'given') return <span key={k}>{p.text.replace(/ ([?!;:])/g, '\u00a0$1')}</span>
+          const j = p.index
+          if (j < results.length || (j === i && (phase === 'ok' || phase === 'miss')))
+            return (
+              <span key={k} className={`dict-blank ${results[j] === false || (j === i && phase === 'miss') ? 'missed' : 'done'}`}>
+                {p.text}
+              </span>
+            )
+          if (j === i && phase === 'typing')
+            return (
+              <span key={k} className="dict-blank current">
+                {input.join('') || '\u00a0?\u00a0'}
+              </span>
+            )
+          return <span key={k} className="dict-blank todo" style={{ width: `${Math.max(2, p.text.length * 0.55)}em` }} />
+        })}
+      </p>
+
+      <Slots
+        input={shown}
+        locked={phase === 'ok' ? shown.length : 0}
+        errorIndex={errorIndex}
+        length={phase === 'ok' || phase === 'miss' ? shown.length : undefined}
+        state={phase === 'ok' ? 'ok' : phase === 'miss' ? 'reveal' : flash}
+      />
+
+      {phase === 'typing' ? (
+        <>
+          <div className="actions">
+            <Btn label="Effacer la dernière lettre" onClick={onBack} disabled={!input.length}>
+              <BackspaceIcon size={38} />
+            </Btn>
+            <Btn label="Tout effacer" onClick={() => type(() => [])} disabled={!input.length}>
+              <BroomIcon size={38} />
+            </Btn>
+            <Btn label="Valider" variant="ok" size="lg" className="validate-btn" onClick={onValidate} silent>
+              <CheckIcon size={48} />
+            </Btn>
+          </div>
+          <Keyboard onKey={onKey} onBackspace={onBack} onEnter={onValidate} layout={layout} space={needSpace} />
+        </>
+      ) : (
+        <div className="next-zone">
+          <Keyboard onKey={onKey} onBackspace={onBack} onEnter={onValidate} layout={layout} disabled />
+          {phase !== 'end' && (
+            <Btn label="Morceau suivant" variant="ok" size="xl" className="next-btn" onClick={onNext}>
+              <ArrowRightIcon size={64} />
+            </Btn>
+          )}
+        </div>
+      )}
+
+      {end && !chest && (
+        <Overlay>
+          {end.blue && <Confetti count={40} />}
+          <Plume mood={end.blue ? 'joy' : 'encourage'} size={150} bounceKey="end" />
+          <div className="result-stars">
+            {end.blue ? <StarIcon size={80} color="blue" /> : <Stars count={0} max={1} size={64} />}
+          </div>
+          <div className="gem-win small">
+            <GemIcon size={44} />
+            <span>+{end.gems}</span>
+          </div>
+          <div className="overlay-actions">
+            {pending > 0 && (
+              <Btn label="Ouvrir le coffre" variant="accent" size="xl" className="chest-btn" onClick={() => setChest(true)}>
+                <ChestIcon size={64} />
+              </Btn>
+            )}
+          </div>
+          <div className="overlay-actions">
+            <Btn label="Retour à la carte" size="lg" onClick={() => go({ name: 'map' })}>
+              <HomeIcon size={40} />
+            </Btn>
+            <Btn label="Rejouer la dictée" size="lg" variant="primary" onClick={restart}>
+              <span className="replay-icon">↻</span>
+            </Btn>
+          </div>
+        </Overlay>
+      )}
+      {chest && <ChestModal onClose={() => setChest(false)} />}
+    </main>
+  )
+}

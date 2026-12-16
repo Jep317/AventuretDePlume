@@ -133,8 +133,8 @@ export const DEFAULT_DICTEES: Dictee[] = [
     title: 'Sons [l] et [r]',
     titleSpeech: 'les sons « l » et « r »',
     text:
-      'Un garçon arrive à l\u2019école avec son ballon. Eléna a un livre sur la nature. Alors, elle le montre à Naël. ' +
-      'Nélya a une belle robe avec des fleurs.',
+      '[Un garçon arrive] à l\u2019école [avec son ballon]. Éléna a un livre [sur la nature]. Alors, elle le montre à Naël. ' +
+      'Nélya a une [belle robe] [avec des fleurs].',
     words: [
       {
         id: 'ballon',
@@ -190,8 +190,8 @@ export const DEFAULT_DICTEES: Dictee[] = [
     title: 'Sons [o] et [ò]',
     titleSpeech: 'le son « o »',
     text:
-      'Une fille regarde un beau bateau et un garçon regarde une belle auto. L\u2019eau coule beaucoup trop vite dans la rue. ' +
-      'J\u2019ai des boutons sur le corps.',
+      'Une fille regarde [un beau bateau] [et un garçon] regarde une [belle auto]. [L\u2019eau] coule [beaucoup trop vite] [dans la rue]. ' +
+      'J\u2019ai des boutons [sur le corps].',
     words: [
       {
         id: 'auto',
@@ -237,8 +237,8 @@ export const DEFAULT_DICTEES: Dictee[] = [
     title: 'Son [an]',
     titleSpeech: 'le son « an »',
     text:
-      'Le temps est encore beau ; les trente enfants, des garçons et des filles et les parents arrivent en auto ' +
-      'pour trente jours de vacances dans la nature.',
+      '[Le temps] [est encore beau] ; [les trente enfants], des garçons et des filles et [les parents] arrivent en auto ' +
+      'pour [trente jours] [de vacances] [dans la nature].',
     words: [
       {
         id: 'vacances',
@@ -296,8 +296,8 @@ export const DEFAULT_DICTEES: Dictee[] = [
     title: 'Son [ch]',
     titleSpeech: 'le son « che »',
     text:
-      'Karim cherche son chien. Il le retrouve dans la rue. Alice va chez Abdel pour voir son cheval. ' +
-      'Les enfants ont trop chaud pour chanter.',
+      'Karim [cherche son chien]. [Il le retrouve] [dans la rue]. Alice [va chez] Abdel pour voir son [cheval]. ' +
+      '[Les enfants] ont [trop chaud] [pour chanter].',
     words: [
       {
         id: 'chanter',
@@ -367,8 +367,8 @@ export const DEFAULT_DICTEES: Dictee[] = [
     title: 'Son [k]',
     titleSpeech: 'le son « keu »',
     text:
-      'Qui a trop chaud avec un anorak, quand le temps est beau ? Tout le monde ! ' +
-      'Quinze garçons et cinquante filles cherchent le sac de Tom.',
+      '[Qui a trop chaud] [avec un anorak], [quand le temps] [est beau] ? Tout le monde ! ' +
+      '[Quinze garçons] [et cinquante filles] cherchent [le sac] de Tom.',
     words: [
       {
         id: 'anorak',

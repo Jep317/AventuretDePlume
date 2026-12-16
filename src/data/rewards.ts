@@ -13,6 +13,7 @@ export const BADGES: Badge[] = [
   { id: 'gauge-full', name: 'Prêt pour le défi', icon: '🔋', description: 'Remplir une jauge d’entraînement.' },
   { id: 'challenge', name: 'Défi relevé', icon: '🏆', description: 'Terminer un défi final.' },
   { id: 'three-stars', name: 'Trois étoiles', icon: '🌟', description: 'Gagner trois étoiles à un défi.' },
+  { id: 'blue-star', name: 'Étoile bleue', icon: '💙', description: 'Réussir une dictée complète sans faute.' },
   { id: 'words-30', name: 'Grand écrivain', icon: '📜', description: 'Réussir trente mots.' },
   { id: 'rainbow', name: 'Arc-en-ciel', icon: '🌈', description: 'Gagner toutes les couleurs d’un objet du vestiaire.' },
   { id: 'collector', name: 'Collectionneur', icon: '🎒', description: 'Gagner tous les objets du vestiaire de Plume.' },
@@ -21,3 +22,6 @@ export const BADGES: Badge[] = [
 export const CHEST_GEMS = { min: 5, max: 10 }
 /** Gemmes gagnées au défi, par étoile. */
 export const GEMS_PER_STAR = 5
+/** Dictée complète : gemmes par morceau bien écrit, et bonus de l'étoile bleue. */
+export const GEMS_PER_DICTATION_PART = 1
+export const GEMS_BLUE_STAR = 10

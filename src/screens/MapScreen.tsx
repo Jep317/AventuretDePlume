@@ -241,7 +241,7 @@ function IslandMap({ L, current, onOpen, onSign }: { L: MapLayout; current?: str
             onClick={() => open(d.id)}
           >
             <NodeSymbol d={d} />
-            <Stars count={p.bestStars} size={n.role === 'branch' ? 16 : 20} />
+            <Stars count={p.bestStars} size={n.role === 'branch' ? 16 : 20} blue={!!p.blueStar} />
           </button>
         )
       })}

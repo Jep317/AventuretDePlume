@@ -417,6 +417,7 @@ button {
 }
 .level-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 24px;
   margin-top: auto;
@@ -762,6 +763,79 @@ button {
 .stars {
   display: inline-flex;
   gap: 2px;
+  position: relative;
+}
+/* Étoile bleue : au milieu, un peu plus bas, devant les trois étoiles d'or. */
+.stars .blue-star {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+.stars.with-blue {
+  margin-bottom: 0.4em;
+}
+
+/* ─── Dictée complète ─── */
+.dictation-listen {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.dictation-text {
+  margin: 4px auto;
+  max-width: 900px;
+  width: 100%;
+  padding: 10px 16px;
+  background: #fffdf7;
+  border-radius: 18px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.06);
+  font-size: clamp(1.05rem, 2.6vw, 1.5rem);
+  line-height: 1.9;
+  text-align: left;
+}
+.dict-blank {
+  border-radius: 8px;
+  padding: 1px 4px;
+}
+.dict-blank.todo {
+  display: inline-block;
+  height: 1.1em;
+  vertical-align: middle;
+  background: #d9d4c7;
+}
+.dict-blank.current {
+  background: #fff1c9;
+  outline: 3px solid var(--orange);
+  font-weight: 700;
+}
+.dict-blank.done {
+  background: #dff3e4;
+  color: var(--ok-d);
+  font-weight: 700;
+}
+.dict-blank.missed {
+  background: #ffe6d1;
+  color: #b8611c;
+  font-weight: 700;
+}
+.dictation-btn-icon {
+  position: relative;
+  display: inline-flex;
+  color: #2f7fcb;
+}
+.dictation-btn-star {
+  position: absolute;
+  right: -14px;
+  bottom: -8px;
+}
+.btn.dictation-btn {
+  background: #eaf4ff;
+  box-shadow: 0 0 0 4px #5aa9f0, 0 6px 0 4px #2f7fcb;
+}
+.blue-ready {
+  animation: nudge 0.6s ease 2;
 }
 
 .confetti {
@@ -1229,6 +1303,17 @@ button {
     width: 130px;
     height: 120px;
   }
+  .level-actions.three {
+    gap: 10px;
+  }
+  .level-actions.three {
+    flex-wrap: nowrap;
+  }
+  .level-actions.three .btn-xl {
+    width: min(27vw, 116px);
+    min-width: 0;
+    height: 104px;
+  }
   .key-row,
   .keyboard {
     gap: 5px;
@@ -1656,4 +1741,94 @@ button {
   background: #fff3c4;
   box-shadow: var(--shadow);
   cursor: pointer;
+}
+
+/* Grande dictée : le texte prend de la place, le reste se fait plus petit pour tout voir sans défiler. */
+.play-screen.dictation {
+  gap: 6px;
+}
+.dictation .stage .plume-says .bubble p {
+  -webkit-line-clamp: 2;
+}
+.dictation .stage .plume {
+  width: 64px;
+  height: 74px;
+}
+.dictation .listen-btn {
+  width: 76px;
+  height: 76px;
+}
+.dictation .dictation-listen .btn-lg:not(.listen-btn) {
+  min-height: 64px;
+  min-width: 64px;
+}
+.dictation .slots {
+  --sw0: clamp(30px, 8vw, 48px);
+  --sh0: clamp(42px, 10.5vw, 58px);
+  --sf0: clamp(1.6rem, 5.5vw, 2.2rem);
+  min-height: 0;
+  padding: 2px 0;
+}
+.dictation .key {
+  --k: min(11.5vw, 60px, 6.1dvh);
+}
+.dictation.layout-azerty .key,
+.layout-azerty .dictation .key {
+  --k: min(8.6vw, 56px, 6dvh);
+}
+.dictation .actions .btn-lg {
+  min-height: 56px;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .play-screen.dictation > .dictation-text {
+    grid-column: 1;
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+  .play-screen.dictation .key {
+    --k: min(6.4vw, 10dvh, 52px);
+  }
+}
+.dictation .dictation-text {
+  line-height: 1.75;
+}
+/* Petit téléphone : Plume parle sans bulle (tout est dit à voix haute), le texte se resserre. */
+@media (max-width: 420px), (max-height: 700px) {
+  .dictation .stage {
+    justify-content: space-between;
+  }
+  .dictation .stage .plume-says {
+    flex: none;
+  }
+  .dictation .stage .plume-says .bubble {
+    display: none;
+  }
+  .dictation .topbar .top-actions > svg {
+    display: none;
+  }
+}
+@media (max-height: 700px) {
+  .dictation .dictation-text {
+    font-size: 0.98rem;
+    line-height: 1.6;
+    padding: 6px 12px;
+  }
+  .dictation .stage .plume {
+    width: 52px;
+    height: 60px;
+  }
+  .dictation .listen-btn {
+    width: 62px;
+    height: 62px;
+  }
+  .dictation .dictation-listen .btn-lg:not(.listen-btn) {
+    min-height: 56px;
+    min-width: 56px;
+  }
+  .dictation .slots {
+    --sh0: 44px;
+  }
+  .dictation .key {
+    --k: min(11.5vw, 54px, 5.8dvh);
+  }
 }
