@@ -20,7 +20,7 @@ import type { Outcome, Word } from '../engine/types'
 import { Keyboard } from '../components/Keyboard'
 import { Slots } from '../components/Slots'
 import type { Mood } from '../components/Plume'
-import { Btn, Confetti, Gauge, GemCounter, Overlay, PlumeSays } from '../components/ui'
+import { Btn, Confetti, Gauge, GemCounter, Overlay, PlumeSays, FullscreenBtn } from '../components/ui'
 import {
   ArrowRightIcon,
   BackIcon,
@@ -192,7 +192,10 @@ export function TrainingScreen({ go, id }: { go: Go; id: string }) {
           <BackIcon size={34} />
         </Btn>
         <Gauge value={gauge} />
-        <GemCounter bump={gemBump} />
+        <div className="top-actions">
+          <GemCounter bump={gemBump} />
+          <FullscreenBtn discreet />
+        </div>
       </header>
 
       <section className="stage">

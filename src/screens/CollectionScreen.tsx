@@ -4,7 +4,7 @@ import { say, sayText } from '../audio/voice'
 import { sfx } from '../audio/sfx'
 import { BADGES } from '../data/rewards'
 import { COLORS, COLOR_PRICE, ITEMS, SLOTS, itemName, keyOf, onePerSlot, type Item, type Slot } from '../data/wardrobe'
-import { Btn, GemCounter, Overlay, PlumeSays, RepeatBtn } from '../components/ui'
+import { Btn, GemCounter, Overlay, PlumeSays, RepeatBtn, FullscreenBtn } from '../components/ui'
 import { CheckIcon, ChestIcon, CrossIcon, GemIcon, HomeIcon, LockIcon } from '../components/Icons'
 import { ItemThumb, Plume, type Mood } from '../components/Plume'
 import { buyItem, priceOf, takeOff, useSave, wear } from '../state/store'
@@ -130,6 +130,7 @@ export function CollectionScreen({ go }: { go: Go }) {
             </Btn>
           )}
           <GemCounter />
+          <FullscreenBtn discreet />
         </div>
       </header>
 

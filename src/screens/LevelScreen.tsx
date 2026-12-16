@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Go } from '../App'
 import { say } from '../audio/voice'
 import { MASTERY_MAX } from '../engine/scoring'
-import { Btn, Gauge, PlumeSays, Stars } from '../components/ui'
+import { Btn, Gauge, PlumeSays, Stars, FullscreenBtn } from '../components/ui'
 import { HomeIcon, LockIcon, PencilIcon, TrophyIcon } from '../components/Icons'
 import { progressOf, statsOf, useSave } from '../state/store'
 import { PLACES, placeOf } from '../components/Places'
@@ -35,7 +35,10 @@ export function LevelScreen({ go, id }: { go: Go; id: string }) {
           <span className="level-num">{kindOf(d) === 'liste' ? `En plus de la dictée n°${d.number}` : activityLabel(d)}</span>
           <span className="level-sound">{d.title}</span>
         </div>
-        <Stars count={p.bestStars} size={30} />
+        <div className="top-actions">
+          <Stars count={p.bestStars} size={30} />
+          <FullscreenBtn discreet />
+        </div>
       </header>
 
       <PlumeSays mood="smile" text={text} size={130} />

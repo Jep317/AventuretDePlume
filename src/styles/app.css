@@ -1634,3 +1634,9 @@ button {
 .confirm-buy .overlay-actions {
   gap: 28px;
 }
+
+/* Bouton plein écran discret (tous les écrans sauf la carte) */
+.btn.fs-discreet {
+  opacity: 0.55;
+  box-shadow: none;
+}

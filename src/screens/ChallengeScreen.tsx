@@ -10,7 +10,7 @@ import type { Outcome, Word } from '../engine/types'
 import { Keyboard } from '../components/Keyboard'
 import { Slots } from '../components/Slots'
 import { Plume, type Mood } from '../components/Plume'
-import { Btn, Confetti, Overlay, PlumeSays, Stars } from '../components/ui'
+import { Btn, Confetti, Overlay, PlumeSays, Stars, FullscreenBtn } from '../components/ui'
 import {
   ArrowRightIcon,
   BackIcon,
@@ -152,7 +152,10 @@ export function ChallengeScreen({ go, id }: { go: Go; id: string }) {
             />
           ))}
         </div>
-        <span className="trophy-mini">🏆</span>
+        <div className="top-actions">
+          <span className="trophy-mini">🏆</span>
+          <FullscreenBtn discreet />
+        </div>
       </header>
 
       <section className="stage">

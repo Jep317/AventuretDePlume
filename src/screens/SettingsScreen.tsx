@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Go } from '../App'
 import { say } from '../audio/voice'
 import { sfx } from '../audio/sfx'
-import { Btn, PlumeSays } from '../components/ui'
+import { Btn, PlumeSays, FullscreenBtn } from '../components/ui'
 import { HomeIcon, MusicIcon, ParentIcon, SpeakerIcon, VolumeLowIcon } from '../components/Icons'
 import { updateSettings, useSave } from '../state/store'
 
@@ -21,6 +21,7 @@ export function SettingsScreen({ go }: { go: Go }) {
         <Btn label="Retour à la carte" onClick={() => go({ name: 'map' })}>
           <HomeIcon size={36} />
         </Btn>
+        <FullscreenBtn discreet />
       </header>
       <PlumeSays mood="smile" text={text} size={120} />
 

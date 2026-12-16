@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Go } from '../App'
 import { say, sayText } from '../audio/voice'
-import { Btn, GemCounter, PlumeSays, StarCounter, Stars } from '../components/ui'
-import { BackIcon, ChestIcon, FullscreenIcon, GearIcon, HangerIcon } from '../components/Icons'
+import { Btn, FullscreenBtn, GemCounter, PlumeSays, StarCounter, Stars } from '../components/ui'
+import { BackIcon, ChestIcon, GearIcon, HangerIcon } from '../components/Icons'
 import { markIntroSeen, progressOf, useSave } from '../state/store'
 import { ChestModal } from './ChestModal'
 import { Plume } from '../components/Plume'
@@ -265,28 +265,6 @@ function IslandNav({ ids, onPick }: { ids: string[]; onPick: (id: string) => voi
         </Btn>
       ))}
     </nav>
-  )
-}
-
-/** Plein écran (non disponible sur iPhone : y utiliser « Ajouter à l'écran d'accueil »). */
-function FullscreenBtn() {
-  const [on, setOn] = useState(() => !!document.fullscreenElement)
-  useEffect(() => {
-    const h = () => setOn(!!document.fullscreenElement)
-    document.addEventListener('fullscreenchange', h)
-    return () => document.removeEventListener('fullscreenchange', h)
-  }, [])
-  if (!document.fullscreenEnabled) return null
-  return (
-    <Btn
-      label={on ? 'Quitter le plein écran' : 'Plein écran'}
-      onClick={() => {
-        if (document.fullscreenElement) void document.exitFullscreen()
-        else void document.documentElement.requestFullscreen().catch(() => {})
-      }}
-    >
-      <FullscreenIcon size={32} exit={on} />
-    </Btn>
   )
 }
 

@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { sfx } from '../audio/sfx'
 import { repeatLast } from '../audio/voice'
 import { useSave } from '../state/store'
-import { EarIcon, GemIcon, StarIcon } from './Icons'
+import { EarIcon, FullscreenIcon, GemIcon, StarIcon } from './Icons'
 import { Plume, type Mood } from './Plume'
 
 type BtnProps = {
@@ -147,5 +147,30 @@ export function Confetti({ count = 24 }: { count?: number }) {
         <i key={i} style={{ left: `${p.left}%`, animationDelay: `${p.delay}s`, background: p.color, rotate: `${p.rot}deg` }} />
       ))}
     </div>
+  )
+}
+
+/** Plein écran (non disponible sur iPhone : y utiliser « Ajouter à l'écran d'accueil »). */
+export function FullscreenBtn({ discreet }: { discreet?: boolean }) {
+  const [on, setOn] = useState(() => !!document.fullscreenElement)
+  useEffect(() => {
+    const h = () => setOn(!!document.fullscreenElement)
+    document.addEventListener('fullscreenchange', h)
+    return () => document.removeEventListener('fullscreenchange', h)
+  }, [])
+  if (!document.fullscreenEnabled) return null
+  return (
+    <Btn
+      variant={discreet ? 'ghost' : 'soft'}
+      size={discreet ? 'sm' : 'md'}
+      className={discreet ? 'fs-discreet' : ''}
+      label={on ? 'Quitter le plein écran' : 'Plein écran'}
+      onClick={() => {
+        if (document.fullscreenElement) void document.exitFullscreen()
+        else void document.documentElement.requestFullscreen().catch(() => {})
+      }}
+    >
+      <FullscreenIcon size={discreet ? 24 : 32} exit={on} />
+    </Btn>
   )
 }
