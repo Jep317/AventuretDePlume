@@ -1,0 +1,15 @@
+/* Andika : police conçue par SIL pour les lecteurs débutants (a et g « scolaires »). Incluse dans le fichier, donc hors ligne. */
+@font-face {
+  font-family: 'Andika';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/andika/files/andika-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Andika';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('@fontsource/andika/files/andika-latin-700-normal.woff2') format('woff2');
+}

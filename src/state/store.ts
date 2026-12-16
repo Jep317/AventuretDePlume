@@ -1,0 +1,333 @@
+import { useSyncExternalStore } from 'react'
+import { DEFAULT_DICTEES } from '../data/dictees'
+import { ACCESSORIES, BADGES, CHEST_GEMS, GEMS_PER_STAR, type AccessoryId } from '../data/rewards'
+import type { Dictee, DicteeProgress, HistoryEntry, Outcome, WordStats } from '../engine/types'
+import { GAUGE_ERROR, GAUGE_GAIN, GEMS_FOR, MASTERY_DELTA, MASTERY_MAX, clamp, emptyStats } from '../engine/scoring'
+
+/**
+ * Sauvegarde persistante (localStorage). Une seule clé, un format versionné,
+ * exportable / importable en JSON depuis l'espace parent.
+ */
+export const SAVE_KEY = 'plume.save'
+export const SAVE_VERSION = 1
+
+export interface Settings {
+  volume: number // 0..1, voix et effets
+  sfx: boolean // effets sonores (la voix reste active)
+  voiceURI: string | null
+  rate: number // vitesse de la voix
+  sayContext: boolean // dire une phrase d'exemple après le mot
+  layout: 'abc' | 'azerty'
+  showBubbles: boolean // afficher le texte des bulles (la voix dit toujours tout)
+  sayLetters: boolean // dire le nom de la lettre touchée
+}
+
+export interface SaveData {
+  version: number
+  dictees: Dictee[]
+  progress: Record<string, DicteeProgress>
+  gems: number
+  pendingChests: number
+  chestsOpened: number
+  owned: AccessoryId[]
+  equipped: AccessoryId[]
+  badges: string[]
+  totals: { solved: number; perfects: number }
+  settings: Settings
+  seenIntro: boolean
+}
+
+export function defaultSave(): SaveData {
+  return {
+    version: SAVE_VERSION,
+    dictees: structuredClone(DEFAULT_DICTEES),
+    progress: {},
+    gems: 0,
+    pendingChests: 0,
+    chestsOpened: 0,
+    owned: [],
+    equipped: [],
+    badges: [],
+    totals: { solved: 0, perfects: 0 },
+    settings: { volume: 0.9, sfx: true, voiceURI: null, rate: 0.9, sayContext: true, layout: 'abc', showBubbles: true, sayLetters: true },
+    seenIntro: false,
+  }
+}
+
+export function emptyProgress(): DicteeProgress {
+  return { gauge: 0, challengeUnlocked: false, bestStars: 0, challengesDone: 0, words: {} }
+}
+
+/** Vérifie et complète des données importées ou chargées (tolérant aux versions futures/anciennes). */
+export function sanitize(raw: unknown): SaveData {
+  const base = defaultSave()
+  if (!raw || typeof raw !== 'object') throw new Error('Données invalides')
+  const r = raw as Partial<SaveData>
+  if (r.dictees !== undefined && !Array.isArray(r.dictees)) throw new Error('Liste de dictées invalide')
+  const dictees = (r.dictees ?? base.dictees).map((d) => {
+    if (!d || typeof d.id !== 'string' || !Array.isArray(d.words)) throw new Error('Dictée invalide')
+    return {
+      ...d,
+      number: Number(d.number) || 0,
+      title: String(d.title ?? ''),
+      words: d.words.map((w) => {
+        if (!w || typeof w.id !== 'string' || typeof w.text !== 'string') throw new Error('Mot invalide')
+        return { ...w, hints: Array.isArray(w.hints) ? w.hints.filter((h) => h && typeof h.text === 'string') : [] }
+      }),
+    }
+  })
+  const validAcc = new Set(ACCESSORIES.map((a) => a.id))
+  return {
+    ...base,
+    ...r,
+    version: SAVE_VERSION,
+    dictees,
+    progress: typeof r.progress === 'object' && r.progress ? r.progress : {},
+    gems: Math.max(0, Number(r.gems) || 0),
+    pendingChests: Math.max(0, Number(r.pendingChests) || 0),
+    owned: (r.owned ?? []).filter((a) => validAcc.has(a)),
+    equipped: (r.equipped ?? []).filter((a) => validAcc.has(a)),
+    badges: Array.isArray(r.badges) ? r.badges : [],
+    totals: { ...base.totals, ...(r.totals ?? {}) },
+    settings: { ...base.settings, ...(r.settings ?? {}) },
+  }
+}
+
+function load(): SaveData {
+  try {
+    const s = localStorage.getItem(SAVE_KEY)
+    if (s) return sanitize(JSON.parse(s))
+  } catch (e) {
+    console.warn('Sauvegarde illisible, nouvelle partie', e)
+  }
+  return defaultSave()
+}
+
+// ─── Store minimal ─────────────────────────────────────────────────
+let state: SaveData = load()
+const listeners = new Set<() => void>()
+
+function persist() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state))
+  } catch (e) {
+    console.warn('Impossible d’enregistrer', e)
+  }
+}
+
+export function getState() {
+  return state
+}
+
+export function setState(fn: (s: SaveData) => SaveData) {
+  state = fn(state)
+  persist()
+  listeners.forEach((l) => l())
+}
+
+export function useSave<T>(sel: (s: SaveData) => T): T {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l)
+      return () => listeners.delete(l)
+    },
+    () => sel(state),
+  )
+}
+
+const EMPTY_PROGRESS: DicteeProgress = Object.freeze(emptyProgress()) as DicteeProgress
+
+/** Progression d'une dictée (objet stable si absente : indispensable pour les sélecteurs React). */
+export function progressOf(s: SaveData, dicteeId: string): DicteeProgress {
+  return s.progress[dicteeId] ?? EMPTY_PROGRESS
+}
+
+export function statsOf(p: DicteeProgress, wordId: string): WordStats {
+  return p.words[wordId] ?? emptyStats()
+}
+
+// ─── Actions de jeu ────────────────────────────────────────────────
+export interface Gains {
+  gems: number
+  badges: string[]
+  gaugeFilled: boolean
+  chest: boolean
+}
+
+function awardBadges(s: SaveData, ids: string[]): { s: SaveData; newBadges: string[] } {
+  const newBadges = ids.filter((id) => !s.badges.includes(id) && BADGES.some((b) => b.id === id))
+  return { s: newBadges.length ? { ...s, badges: [...s.badges, ...newBadges] } : s, newBadges }
+}
+
+function updateWord(p: DicteeProgress, wordId: string, entry: HistoryEntry): DicteeProgress {
+  const w = statsOf(p, wordId)
+  const success = entry.outcome !== 'failed'
+  const nw: WordStats = {
+    mastery: clamp(w.mastery + MASTERY_DELTA[entry.outcome], 0, MASTERY_MAX),
+    attempts: w.attempts + 1,
+    successes: w.successes + (success ? 1 : 0),
+    perfects: w.perfects + (entry.outcome === 'perfect' ? 1 : 0),
+    errors: w.errors + entry.errors,
+    history: [...w.history, entry].slice(-30),
+  }
+  return { ...p, words: { ...p.words, [wordId]: nw } }
+}
+
+/** Une validation fausse en entraînement : petite baisse de la jauge (jamais sous 0). */
+export function recordTrainingError(dicteeId: string) {
+  setState((s) => {
+    const p = progressOf(s, dicteeId)
+    if (p.challengeUnlocked) return s
+    return { ...s, progress: { ...s.progress, [dicteeId]: { ...p, gauge: clamp(p.gauge + GAUGE_ERROR, 0, 100) } } }
+  })
+}
+
+export function recordTrainingWord(dicteeId: string, wordId: string, outcome: Outcome, errors: number, wrong?: string): Gains {
+  let gains: Gains = { gems: 0, badges: [], gaugeFilled: false, chest: false }
+  setState((s0) => {
+    const p0 = progressOf(s0, dicteeId)
+    let p = updateWord(p0, wordId, { t: Date.now(), mode: 'training', outcome, errors, wrong })
+    const gauge = clamp(p.gauge + GAUGE_GAIN[outcome], 0, 100)
+    const gaugeFilled = gauge >= 100 && !p.challengeUnlocked
+    p = { ...p, gauge, challengeUnlocked: p.challengeUnlocked || gauge >= 100 }
+    const gems = GEMS_FOR[outcome]
+    const totals = { solved: s0.totals.solved + 1, perfects: s0.totals.perfects + (outcome === 'perfect' ? 1 : 0) }
+    let s: SaveData = {
+      ...s0,
+      progress: { ...s0.progress, [dicteeId]: p },
+      gems: s0.gems + gems,
+      totals,
+      pendingChests: s0.pendingChests + (gaugeFilled ? 1 : 0),
+    }
+    const b: string[] = ['first-word']
+    if (totals.perfects >= 5) b.push('perfect-5')
+    if (errors >= 3 && outcome !== 'revealed') b.push('persevere')
+    if (gaugeFilled) b.push('gauge-full')
+    if (totals.solved >= 30) b.push('words-30')
+    const r = awardBadges(s, b)
+    s = r.s
+    gains = { gems, badges: r.newBadges, gaugeFilled, chest: gaugeFilled }
+    return s
+  })
+  return gains
+}
+
+export function recordChallengeWord(dicteeId: string, wordId: string, outcome: Outcome, errors: number, wrong?: string) {
+  setState((s) => {
+    const p = updateWord(progressOf(s, dicteeId), wordId, { t: Date.now(), mode: 'challenge', outcome, errors, wrong })
+    return { ...s, progress: { ...s.progress, [dicteeId]: p } }
+  })
+}
+
+export function recordChallengeEnd(dicteeId: string, stars: number): Gains & { newBest: boolean } {
+  let gains: Gains & { newBest: boolean } = { gems: 0, badges: [], gaugeFilled: false, chest: true, newBest: false }
+  setState((s0) => {
+    const p = progressOf(s0, dicteeId)
+    const newBest = stars > p.bestStars
+    const gems = stars * GEMS_PER_STAR
+    let s: SaveData = {
+      ...s0,
+      gems: s0.gems + gems,
+      pendingChests: s0.pendingChests + 1,
+      progress: { ...s0.progress, [dicteeId]: { ...p, bestStars: Math.max(p.bestStars, stars), challengesDone: p.challengesDone + 1 } },
+    }
+    const b = ['challenge']
+    if (stars === 3) b.push('three-stars')
+    const r = awardBadges(s, b)
+    s = r.s
+    gains = { gems, badges: r.newBadges, gaugeFilled: false, chest: true, newBest }
+    return s
+  })
+  return gains
+}
+
+export type ChestContent = { kind: 'item'; id: AccessoryId } | { kind: 'gems'; amount: number }
+
+export function openChest(): { content: ChestContent; badges: string[] } | null {
+  let result: { content: ChestContent; badges: string[] } | null = null
+  setState((s0) => {
+    if (s0.pendingChests <= 0) return s0
+    const unowned = ACCESSORIES.filter((a) => !s0.owned.includes(a.id))
+    // Le premier coffre contient toujours un accessoire, ensuite une chance sur deux.
+    const giveItem = unowned.length > 0 && (s0.chestsOpened === 0 || Math.random() < 0.5)
+    let s: SaveData = { ...s0, pendingChests: s0.pendingChests - 1, chestsOpened: s0.chestsOpened + 1 }
+    let content: ChestContent
+    if (giveItem) {
+      const item = unowned[Math.floor(Math.random() * unowned.length)]
+      content = { kind: 'item', id: item.id }
+      s = { ...s, owned: [...s.owned, item.id], equipped: [...s.equipped, item.id] }
+    } else {
+      const amount = CHEST_GEMS.min + Math.floor(Math.random() * (CHEST_GEMS.max - CHEST_GEMS.min + 1))
+      content = { kind: 'gems', amount }
+      s = { ...s, gems: s.gems + amount }
+    }
+    const r = awardBadges(s, s.owned.length >= ACCESSORIES.length ? ['collector'] : [])
+    result = { content, badges: r.newBadges }
+    return r.s
+  })
+  return result
+}
+
+export function buyAccessory(id: AccessoryId): { ok: boolean; badges: string[] } {
+  const acc = ACCESSORIES.find((a) => a.id === id)!
+  let res = { ok: false, badges: [] as string[] }
+  setState((s0) => {
+    if (s0.owned.includes(id) || s0.gems < acc.price) return s0
+    const s: SaveData = { ...s0, gems: s0.gems - acc.price, owned: [...s0.owned, id], equipped: [...s0.equipped, id] }
+    const r = awardBadges(s, s.owned.length >= ACCESSORIES.length ? ['collector'] : [])
+    res = { ok: true, badges: r.newBadges }
+    return r.s
+  })
+  return res
+}
+
+export function toggleEquip(id: AccessoryId) {
+  setState((s) => ({
+    ...s,
+    equipped: s.equipped.includes(id) ? s.equipped.filter((e) => e !== id) : [...s.equipped, id],
+  }))
+}
+
+export function updateSettings(patch: Partial<Settings>) {
+  setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }))
+}
+
+// ─── Espace parent ─────────────────────────────────────────────────
+export function saveDictee(d: Dictee) {
+  setState((s) => {
+    const exists = s.dictees.some((x) => x.id === d.id)
+    const dictees = exists ? s.dictees.map((x) => (x.id === d.id ? d : x)) : [...s.dictees, d]
+    return { ...s, dictees: dictees.sort((a, b) => a.number - b.number) }
+  })
+}
+
+export function deleteDictee(id: string) {
+  setState((s) => {
+    const progress = { ...s.progress }
+    delete progress[id]
+    return { ...s, dictees: s.dictees.filter((d) => d.id !== id), progress }
+  })
+}
+
+export function resetDictee(id: string) {
+  setState((s) => {
+    const progress = { ...s.progress }
+    delete progress[id]
+    return { ...s, progress }
+  })
+}
+
+export function resetAll(keepDictees: boolean) {
+  setState((s) => {
+    const fresh = defaultSave()
+    return keepDictees ? { ...fresh, dictees: s.dictees, settings: s.settings } : fresh
+  })
+}
+
+export function replaceAll(data: SaveData) {
+  setState(() => data)
+}
+
+export function markIntroSeen() {
+  setState((s) => (s.seenIntro ? s : { ...s, seenIntro: true }))
+}

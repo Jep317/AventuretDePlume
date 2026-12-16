@@ -1,0 +1,79 @@
+import { useState } from 'react'
+import { BADGES } from './data/rewards'
+import { useToasts } from './state/announce'
+import { SplashScreen } from './screens/SplashScreen'
+import { MapScreen } from './screens/MapScreen'
+import { LevelScreen } from './screens/LevelScreen'
+import { TrainingScreen } from './screens/TrainingScreen'
+import { ChallengeScreen } from './screens/ChallengeScreen'
+import { CollectionScreen } from './screens/CollectionScreen'
+import { SettingsScreen } from './screens/SettingsScreen'
+import { ParentScreen } from './screens/ParentScreen'
+import { stopSpeaking } from './audio/voice'
+
+export type Route =
+  | { name: 'splash' }
+  | { name: 'map' }
+  | { name: 'level'; id: string }
+  | { name: 'training'; id: string }
+  | { name: 'challenge'; id: string }
+  | { name: 'collection' }
+  | { name: 'settings' }
+  | { name: 'parent' }
+
+export type Go = (r: Route) => void
+
+export default function App() {
+  const [route, setRoute] = useState<Route>({ name: 'splash' })
+  const go: Go = (r) => {
+    stopSpeaking()
+    setRoute(r)
+    window.scrollTo(0, 0)
+  }
+  const toasts = useToasts()
+
+  let screen
+  switch (route.name) {
+    case 'splash':
+      screen = <SplashScreen go={go} />
+      break
+    case 'map':
+      screen = <MapScreen go={go} />
+      break
+    case 'level':
+      screen = <LevelScreen go={go} id={route.id} key={route.id} />
+      break
+    case 'training':
+      screen = <TrainingScreen go={go} id={route.id} key={route.id} />
+      break
+    case 'challenge':
+      screen = <ChallengeScreen go={go} id={route.id} key={route.id} />
+      break
+    case 'collection':
+      screen = <CollectionScreen go={go} />
+      break
+    case 'settings':
+      screen = <SettingsScreen go={go} />
+      break
+    case 'parent':
+      screen = <ParentScreen go={go} />
+      break
+  }
+
+  return (
+    <div className={`app route-${route.name}`}>
+      {screen}
+      <div className="toasts" aria-live="polite">
+        {toasts.map((t) => {
+          const b = BADGES.find((x) => x.id === t.id)!
+          return (
+            <div className="toast" key={t.key}>
+              <span className="toast-icon">{b.icon}</span>
+              <span>{b.name}</span>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}

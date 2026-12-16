@@ -1,0 +1,151 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import { sfx } from '../audio/sfx'
+import { repeatLast } from '../audio/voice'
+import { useSave } from '../state/store'
+import { EarIcon, GemIcon, StarIcon } from './Icons'
+import { Plume, type Mood } from './Plume'
+
+type BtnProps = {
+  onClick: () => void
+  label: string // pour l'accessibilité (lecteur d'écran) et l'info-bulle
+  children: ReactNode
+  variant?: 'primary' | 'ok' | 'soft' | 'warn' | 'ghost' | 'accent'
+  size?: 'sm' | 'md' | 'lg' | 'xl'
+  disabled?: boolean
+  className?: string
+  silent?: boolean
+}
+
+/** Gros bouton tactile. */
+export function Btn({ onClick, label, children, variant = 'soft', size = 'md', disabled, className = '', silent }: BtnProps) {
+  return (
+    <button
+      type="button"
+      className={`btn btn-${variant} btn-${size} ${className}`}
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={() => {
+        if (!silent) sfx('tap')
+        onClick()
+      }}
+    >
+      {children}
+    </button>
+  )
+}
+
+/** Bouton « réécouter la consigne » (oreille). */
+export function RepeatBtn({ size = 'md' }: { size?: 'sm' | 'md' }) {
+  return (
+    <Btn label="Réécouter la consigne" onClick={repeatLast} size={size} variant="ghost" className="repeat-btn" silent>
+      <EarIcon size={size === 'sm' ? 26 : 34} />
+    </Btn>
+  )
+}
+
+/** Plume avec une bulle de dialogue (la bulle n'est jamais indispensable : tout est dit à voix haute). */
+export function PlumeSays({
+  mood,
+  text,
+  size = 120,
+  bounceKey,
+  compact,
+}: {
+  mood: Mood
+  text?: string
+  size?: number
+  bounceKey?: number | string
+  compact?: boolean
+}) {
+  const showText = useSave((s) => s.settings.showBubbles)
+  return (
+    <div className={`plume-says ${compact ? 'compact' : ''}`}>
+      <Plume mood={mood} size={size} bounceKey={bounceKey} />
+      {text && (
+        <div className="bubble">
+          {showText && <p>{text}</p>}
+          <RepeatBtn size="sm" />
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function Gauge({ value, label = 'Jauge d’entraînement' }: { value: number; label?: string }) {
+  const full = value >= 100
+  return (
+    <div className={`gauge ${full ? 'full' : ''}`} role="progressbar" aria-label={label} aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
+      <div className="gauge-track">
+        <div className="gauge-fill" style={{ width: `${Math.max(4, value)}%` }} />
+      </div>
+      <span className="gauge-end">🏆</span>
+    </div>
+  )
+}
+
+export function Stars({ count, size = 28, max = 3 }: { count: number; size?: number; max?: number }) {
+  return (
+    <span className="stars" aria-label={`${count} étoile${count > 1 ? 's' : ''} sur ${max}`}>
+      {Array.from({ length: max }, (_, i) => (
+        <StarIcon key={i} size={size} filled={i < count} />
+      ))}
+    </span>
+  )
+}
+
+export function GemCounter({ bump }: { bump?: number }) {
+  const gems = useSave((s) => s.gems)
+  return (
+    <div className="counter" aria-label={`${gems} gemmes`}>
+      <GemIcon size={30} />
+      <span key={bump} className={bump ? 'pop' : ''}>
+        {gems}
+      </span>
+    </div>
+  )
+}
+
+export function StarCounter() {
+  const total = useSave((s) => Object.values(s.progress).reduce((n, p) => n + (p.bestStars || 0), 0))
+  return (
+    <div className="counter" aria-label={`${total} étoiles`}>
+      <StarIcon size={30} />
+      <span>{total}</span>
+    </div>
+  )
+}
+
+/** Fenêtre au premier plan (célébrations, coffres…). */
+export function Overlay({ children, onClose }: { children: ReactNode; onClose?: () => void }) {
+  return (
+    <div className="overlay" onClick={(e) => e.target === e.currentTarget && onClose?.()}>
+      <div className="overlay-card">{children}</div>
+    </div>
+  )
+}
+
+/** Quelques confettis doux, une seule fois (pas d'animation permanente). */
+export function Confetti({ count = 24 }: { count?: number }) {
+  const [pieces] = useState(() =>
+    Array.from({ length: count }, (_, i) => ({
+      left: Math.random() * 100,
+      delay: Math.random() * 0.4,
+      color: ['#F7C948', '#5BC8E8', '#8BCF4E', '#F7A4A0', '#B79CF0'][i % 5],
+      rot: Math.random() * 360,
+    })),
+  )
+  const [done, setDone] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setDone(true), 2200)
+    return () => clearTimeout(t)
+  }, [])
+  if (done) return null
+  return (
+    <div className="confetti" aria-hidden="true">
+      {pieces.map((p, i) => (
+        <i key={i} style={{ left: `${p.left}%`, animationDelay: `${p.delay}s`, background: p.color, rotate: `${p.rot}deg` }} />
+      ))}
+    </div>
+  )
+}

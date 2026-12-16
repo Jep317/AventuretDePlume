@@ -1,0 +1,638 @@
+import { useMemo, useRef, useState } from 'react'
+import type { Go } from '../App'
+import { sayText, sayWord, speechSupported, stopSpeaking, useFrenchVoices } from '../audio/voice'
+import { line } from '../data/dialogues'
+import { BADGES } from '../data/rewards'
+import { difficulty, MASTERY_MAX } from '../engine/scoring'
+import { chars } from '../engine/spelling'
+import type { Dictee, Hint, Word } from '../engine/types'
+import { ALL_KEYS } from '../components/Keyboard'
+import { HomeIcon } from '../components/Icons'
+import { Btn } from '../components/ui'
+import {
+  deleteDictee,
+  getState,
+  progressOf,
+  replaceAll,
+  resetAll,
+  resetDictee,
+  sanitize,
+  saveDictee,
+  statsOf,
+  updateSettings,
+  useSave,
+} from '../state/store'
+
+type Tab = 'progress' | 'dictees' | 'voice' | 'data'
+
+/** Espace parent : protégé par une petite multiplication, inaccessible à un enfant de CE1. */
+export function ParentScreen({ go }: { go: Go }) {
+  const [ok, setOk] = useState(false)
+  const [tab, setTab] = useState<Tab>('progress')
+  if (!ok) return <Gate onOk={() => setOk(true)} onCancel={() => go({ name: 'map' })} />
+  return (
+    <main className="screen parent-screen">
+      <header className="parent-header">
+        <Btn label="Retour au jeu" onClick={() => go({ name: 'map' })}>
+          <HomeIcon size={30} />
+        </Btn>
+        <h1>Espace parent</h1>
+      </header>
+      <nav className="tabs">
+        {(
+          [
+            ['progress', 'Progrès'],
+            ['dictees', 'Dictées'],
+            ['voice', 'Voix et affichage'],
+            ['data', 'Sauvegarde'],
+          ] as [Tab, string][]
+        ).map(([t, l]) => (
+          <button key={t} type="button" className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
+            {l}
+          </button>
+        ))}
+      </nav>
+      <div className="parent-body">
+        {tab === 'progress' && <ProgressTab />}
+        {tab === 'dictees' && <DicteesTab />}
+        {tab === 'voice' && <VoiceTab />}
+        {tab === 'data' && <DataTab />}
+      </div>
+    </main>
+  )
+}
+
+function Gate({ onOk, onCancel }: { onOk: () => void; onCancel: () => void }) {
+  const [q] = useState(() => {
+    const a = 6 + Math.floor(Math.random() * 4)
+    const b = 6 + Math.floor(Math.random() * 4)
+    return { a, b }
+  })
+  const [v, setV] = useState('')
+  const [err, setErr] = useState(false)
+  return (
+    <main className="screen parent-screen gate">
+      <form
+        className="gate-card"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (Number(v) === q.a * q.b) onOk()
+          else {
+            setErr(true)
+            setV('')
+          }
+        }}
+      >
+        <h1>Espace parent</h1>
+        <p>Pour entrer, répondez à la question :</p>
+        <label className="gate-q">
+          {q.a} × {q.b} =
+          <input autoFocus inputMode="numeric" value={v} onChange={(e) => setV(e.target.value.replace(/\D/g, ''))} aria-label="Réponse" />
+        </label>
+        {err && <p className="error-text">Ce n’est pas la bonne réponse.</p>}
+        <div className="row">
+          <button type="button" className="pbtn" onClick={onCancel}>
+            Retour au jeu
+          </button>
+          <button type="submit" className="pbtn primary">
+            Entrer
+          </button>
+        </div>
+      </form>
+    </main>
+  )
+}
+
+// ─── Progrès ───────────────────────────────────────────────────────
+function ProgressTab() {
+  const s = useSave((x) => x)
+  const all = s.dictees.flatMap((d) => d.words.map((w) => ({ d, w, st: statsOf(progressOf(s, d.id), w.id) })))
+  const hard = all.filter((x) => x.st.attempts > 0 && difficulty(x.st) >= 0.45).sort((a, b) => difficulty(b.st) - difficulty(a.st))
+  return (
+    <div className="ptab">
+      <section className="pcard">
+        <h2>Vue d’ensemble</h2>
+        <p>
+          Mots réussis : <b>{s.totals.solved}</b> · dont sans erreur : <b>{s.totals.perfects}</b> · gemmes : <b>{s.gems}</b> · badges :{' '}
+          <b>
+            {s.badges.length}/{BADGES.length}
+          </b>{' '}
+          · accessoires : <b>{s.owned.length}/4</b>
+        </p>
+      </section>
+      <section className="pcard">
+        <h2>Mots difficiles</h2>
+        {hard.length === 0 ? (
+          <p className="muted">Aucun mot ne pose de difficulté particulière pour l’instant.</p>
+        ) : (
+          <ul className="hard-list">
+            {hard.slice(0, 10).map(({ d, w, st }) => (
+              <li key={d.id + w.id}>
+                <b>{w.text}</b> (dictée {d.number}) : {st.errors} erreur{st.errors > 1 ? 's' : ''} en {st.attempts} essai
+                {st.attempts > 1 ? 's' : ''}
+                {lastWrong(st) && (
+                  <>
+                    {' '}
+                    · dernière erreur : <i>{lastWrong(st)}</i>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      {s.dictees.map((d) => {
+        const p = progressOf(s, d.id)
+        return (
+          <section className="pcard" key={d.id}>
+            <h2>
+              Dictée n°{d.number} — {d.title}
+            </h2>
+            <p>
+              Jauge : <b>{Math.round(p.gauge)} %</b> · Défi {p.challengeUnlocked ? 'débloqué' : 'verrouillé'} · Meilleur résultat :{' '}
+              <b>{'★'.repeat(p.bestStars) || '—'}</b> · Défis joués : {p.challengesDone}
+            </p>
+            <table className="ptable">
+              <thead>
+                <tr>
+                  <th>Mot</th>
+                  <th>Maîtrise</th>
+                  <th>Réussis / essais</th>
+                  <th>Sans erreur</th>
+                  <th>Erreurs</th>
+                  <th>Dernière erreur</th>
+                </tr>
+              </thead>
+              <tbody>
+                {d.words.map((w) => {
+                  const st = statsOf(p, w.id)
+                  return (
+                    <tr key={w.id}>
+                      <td>
+                        <b>{w.text}</b>
+                      </td>
+                      <td>
+                        <meter min={0} max={MASTERY_MAX} value={st.mastery} /> {st.mastery}/{MASTERY_MAX}
+                      </td>
+                      <td>
+                        {st.successes} / {st.attempts}
+                      </td>
+                      <td>{st.perfects}</td>
+                      <td>{st.errors}</td>
+                      <td>
+                        <i>{lastWrong(st) ?? ''}</i>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+            <button
+              type="button"
+              className="pbtn danger"
+              onClick={() => confirm(`Remettre à zéro la progression de la dictée n°${d.number} ?`) && resetDictee(d.id)}
+            >
+              Réinitialiser cette dictée
+            </button>
+          </section>
+        )
+      })}
+    </div>
+  )
+}
+
+function lastWrong(st: { history: { wrong?: string }[] }) {
+  for (let i = st.history.length - 1; i >= 0; i--) if (st.history[i].wrong) return st.history[i].wrong
+  return undefined
+}
+
+// ─── Dictées ───────────────────────────────────────────────────────
+function DicteesTab() {
+  const dictees = useSave((s) => s.dictees)
+  const [editing, setEditing] = useState<Dictee | null>(null)
+  if (editing) return <DicteeEditor initial={editing} onDone={() => setEditing(null)} />
+  const nextNum = Math.max(0, ...dictees.map((d) => d.number)) + 1
+  return (
+    <div className="ptab">
+      <section className="pcard">
+        <h2>Dictées</h2>
+        <p className="muted">
+          Les dictées ajoutées ici apparaissent sur la carte, dans l’ordre de leur numéro. Le jeu n’affiche jamais l’orthographe d’un mot avant
+          qu’il soit trouvé.
+        </p>
+        <ul className="dictee-list">
+          {dictees.map((d) => (
+            <li key={d.id}>
+              <span>
+                <b>n°{d.number}</b> — {d.title} <span className="muted">({d.words.map((w) => w.text).join(', ')})</span>
+              </span>
+              <span className="row">
+                <button type="button" className="pbtn" onClick={() => setEditing(structuredClone(d))}>
+                  Modifier
+                </button>
+                <button
+                  type="button"
+                  className="pbtn danger"
+                  onClick={() => confirm(`Supprimer la dictée n°${d.number} et sa progression ?`) && deleteDictee(d.id)}
+                >
+                  Supprimer
+                </button>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          className="pbtn primary"
+          onClick={() => setEditing({ id: `d${Date.now().toString(36)}`, number: nextNum, title: '', words: [] })}
+        >
+          + Ajouter une dictée
+        </button>
+      </section>
+    </div>
+  )
+}
+
+const hintsToText = (h?: Hint[]) => (h ?? []).map((x) => (x.speech ? `${x.text} | ${x.speech}` : x.text)).join('\n')
+const textToHints = (s: string): Hint[] =>
+  s
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => {
+      const [text, speech] = l.split('|').map((x) => x.trim())
+      return speech ? { text, speech } : { text }
+    })
+
+function slug(s: string) {
+  return (
+    s
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'mot'
+  )
+}
+
+type DraftWord = { id: string; text: string; sentence: string; say: string; hints: string }
+
+function DicteeEditor({ initial, onDone }: { initial: Dictee; onDone: () => void }) {
+  const [number, setNumber] = useState(String(initial.number))
+  const [title, setTitle] = useState(initial.title)
+  const [titleSpeech, setTitleSpeech] = useState(initial.titleSpeech ?? '')
+  const [text, setText] = useState(initial.text ?? '')
+  const [words, setWords] = useState<DraftWord[]>(() =>
+    initial.words.map((w) => ({ id: w.id, text: w.text, sentence: w.sentence ?? '', say: w.say ?? '', hints: hintsToText(w.hints) })),
+  )
+  const [quick, setQuick] = useState('')
+
+  const problems = useMemo(() => {
+    const p: string[] = []
+    if (!Number(number)) p.push('Indiquez un numéro de dictée.')
+    if (!title.trim()) p.push('Indiquez un titre (par exemple « Son [k] »).')
+    if (words.length === 0) p.push('Ajoutez au moins un mot.')
+    words.forEach((w, i) => {
+      const t = w.text.trim()
+      if (!t) p.push(`Le mot n°${i + 1} est vide.`)
+      const bad = chars(t).filter((c) => !ALL_KEYS.has(c))
+      if (bad.length) p.push(`« ${t} » contient des caractères absents du clavier : ${[...new Set(bad)].join(' ')}`)
+    })
+    return p
+  }, [number, title, words])
+
+  const upd = (i: number, patch: Partial<DraftWord>) => setWords((ws) => ws.map((w, k) => (k === i ? { ...w, ...patch } : w)))
+
+  const toWord = (w: DraftWord, used: Set<string>): Word => {
+    let id = w.id || slug(w.text)
+    while (used.has(id)) id += '-2'
+    used.add(id)
+    const out: Word = { id, text: w.text.trim().toLocaleLowerCase('fr-FR') }
+    if (w.sentence.trim()) out.sentence = w.sentence.trim()
+    if (w.say.trim()) out.say = w.say.trim()
+    const h = textToHints(w.hints)
+    if (h.length) out.hints = h
+    return out
+  }
+
+  const save = () => {
+    const used = new Set<string>()
+    const d: Dictee = {
+      ...initial,
+      number: Number(number),
+      title: title.trim(),
+      words: words.map((w) => toWord(w, used)),
+    }
+    if (titleSpeech.trim()) d.titleSpeech = titleSpeech.trim()
+    else delete d.titleSpeech
+    if (text.trim()) d.text = text.trim()
+    else delete d.text
+    saveDictee(d)
+    onDone()
+  }
+
+  const addQuick = () => {
+    const list = quick
+      .split(/[,;\n–—]+/)
+      .map((x) => x.trim())
+      .filter(Boolean)
+    setWords((ws) => [...ws, ...list.map((t) => ({ id: '', text: t, sentence: '', say: '', hints: '' }))])
+    setQuick('')
+  }
+
+  return (
+    <div className="ptab">
+      <section className="pcard editor">
+        <h2>{initial.words.length ? `Modifier la dictée n°${initial.number}` : 'Nouvelle dictée'}</h2>
+        <div className="grid2">
+          <label>
+            Numéro
+            <input inputMode="numeric" value={number} onChange={(e) => setNumber(e.target.value.replace(/\D/g, ''))} />
+          </label>
+          <label>
+            Titre affiché
+            <input value={title} placeholder="Son [k]" onChange={(e) => setTitle(e.target.value)} />
+          </label>
+          <label>
+            Titre prononcé (facultatif)
+            <input value={titleSpeech} placeholder="le son « keu »" onChange={(e) => setTitleSpeech(e.target.value)} />
+          </label>
+        </div>
+        <label>
+          Texte de la dictée (facultatif, pour mémoire)
+          <textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} />
+        </label>
+
+        <h3>Mots</h3>
+        <p className="muted">
+          Écrivez les mots en minuscules, avec leurs accents. Les apostrophes, traits d’union et espaces sont acceptés (une touche espace apparaît
+          alors sur le clavier). La <b>phrase d’exemple</b> est lue après le mot pour éviter les confusions (« quand » / « camp »). Les{' '}
+          <b>indices</b> sont donnés à partir de la 3ᵉ erreur, un par ligne, du plus léger au plus explicite ; pour une version orale différente,
+          ajoutez-la après une barre : <code>texte affiché | texte prononcé</code>. Sans indice, Plume fait réécouter le mot lentement puis révèle
+          les lettres une à une.
+        </p>
+        {words.map((w, i) => (
+          <div className="word-edit" key={i}>
+            <div className="grid2">
+              <label>
+                Mot n°{i + 1}
+                <input value={w.text} onChange={(e) => upd(i, { text: e.target.value })} />
+              </label>
+              <label>
+                Phrase d’exemple
+                <input value={w.sentence} onChange={(e) => upd(i, { sentence: e.target.value })} />
+              </label>
+              <label>
+                Prononciation spéciale (facultatif)
+                <input value={w.say} placeholder="si la voix lit mal le mot" onChange={(e) => upd(i, { say: e.target.value })} />
+              </label>
+            </div>
+            <label>
+              Indices (un par ligne)
+              <textarea rows={2} value={w.hints} onChange={(e) => upd(i, { hints: e.target.value })} />
+            </label>
+            <div className="row">
+              <button
+                type="button"
+                className="pbtn"
+                onClick={() => sayWord({ id: 'test', text: w.text, sentence: w.sentence || undefined, say: w.say || undefined })}
+              >
+                🔊 Écouter
+              </button>
+              {textToHints(w.hints).length > 0 && (
+                <button
+                  type="button"
+                  className="pbtn"
+                  onClick={() => {
+                    const h = textToHints(w.hints)
+                    sayText(h.map((x) => x.speech ?? x.text).join(' '))
+                  }}
+                >
+                  🔊 Indices
+                </button>
+              )}
+              <button type="button" className="pbtn" disabled={i === 0} onClick={() => setWords((ws) => swap(ws, i, i - 1))}>
+                ↑
+              </button>
+              <button type="button" className="pbtn" disabled={i === words.length - 1} onClick={() => setWords((ws) => swap(ws, i, i + 1))}>
+                ↓
+              </button>
+              <button type="button" className="pbtn danger" onClick={() => setWords((ws) => ws.filter((_, k) => k !== i))}>
+                Retirer
+              </button>
+            </div>
+          </div>
+        ))}
+        <div className="quick-add">
+          <label>
+            Ajout rapide (mots séparés par des virgules ou des tirets)
+            <input value={quick} placeholder="chanter – chercher – chaud" onChange={(e) => setQuick(e.target.value)} />
+          </label>
+          <button type="button" className="pbtn" onClick={addQuick} disabled={!quick.trim()}>
+            Ajouter
+          </button>
+          <button
+            type="button"
+            className="pbtn"
+            onClick={() => setWords((ws) => [...ws, { id: '', text: '', sentence: '', say: '', hints: '' }])}
+          >
+            + Un mot
+          </button>
+        </div>
+        {problems.length > 0 && (
+          <ul className="error-text">
+            {problems.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        )}
+        <div className="row">
+          <button
+            type="button"
+            className="pbtn"
+            onClick={() => {
+              stopSpeaking()
+              onDone()
+            }}
+          >
+            Annuler
+          </button>
+          <button type="button" className="pbtn primary" disabled={problems.length > 0} onClick={save}>
+            Enregistrer
+          </button>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function swap<T>(a: T[], i: number, j: number) {
+  const b = a.slice()
+  ;[b[i], b[j]] = [b[j], b[i]]
+  return b
+}
+
+// ─── Voix et affichage ─────────────────────────────────────────────
+function VoiceTab() {
+  const settings = useSave((s) => s.settings)
+  const voices = useFrenchVoices()
+  const frFR = voices.filter((v) => v.lang.toLowerCase().replace('_', '-') === 'fr-fr')
+  return (
+    <div className="ptab">
+      <section className="pcard">
+        <h2>Voix de Plume</h2>
+        {!speechSupported ? (
+          <p className="warn">
+            Ce navigateur ne permet pas la synthèse vocale. Le jeu a besoin de la voix : utilisez Chrome, Edge ou Safari récents.
+          </p>
+        ) : voices.length === 0 ? (
+          <p className="warn">
+            Aucune voix française n’est disponible sur cet appareil. Le jeu reste jouable mais Plume ne pourra pas parler en français.
+            <br />
+            Sous Windows : Paramètres › Heure et langue › Voix › ajouter une voix « Français (France) ». Sur Android : Paramètres › Synthèse
+            vocale › moteur Google, langue française. Microsoft Edge propose aussi des voix naturelles en ligne.
+          </p>
+        ) : (
+          <>
+            {frFR.length === 0 && <p className="warn">Aucune voix « français de France » trouvée ; une autre voix française est utilisée.</p>}
+            <label>
+              Voix
+              <select value={settings.voiceURI ?? ''} onChange={(e) => updateSettings({ voiceURI: e.target.value || null })}>
+                <option value="">Automatique (meilleure voix française)</option>
+                {voices.map((v) => (
+                  <option key={v.voiceURI} value={v.voiceURI}>
+                    {v.name} ({v.lang})
+                  </option>
+                ))}
+              </select>
+            </label>
+          </>
+        )}
+        <label>
+          Vitesse de la voix : {settings.rate.toFixed(2)}
+          <input type="range" min={0.6} max={1.2} step={0.05} value={settings.rate} onChange={(e) => updateSettings({ rate: Number(e.target.value) })} />
+        </label>
+        <label>
+          Volume : {Math.round(settings.volume * 100)} %
+          <input type="range" min={0} max={1} step={0.05} value={settings.volume} onChange={(e) => updateSettings({ volume: Number(e.target.value) })} />
+        </label>
+        <button type="button" className="pbtn" onClick={() => sayText(line('voiceTest'))}>
+          🔊 Tester la voix
+        </button>
+      </section>
+      <section className="pcard">
+        <h2>Options</h2>
+        <Toggle checked={settings.sayContext} onChange={(v) => updateSettings({ sayContext: v })}>
+          Lire une phrase d’exemple après chaque mot
+        </Toggle>
+        <Toggle checked={settings.sayLetters} onChange={(v) => updateSettings({ sayLetters: v })}>
+          Dire le nom de chaque lettre touchée
+        </Toggle>
+        <Toggle checked={settings.sfx} onChange={(v) => updateSettings({ sfx: v })}>
+          Petits bruitages (la voix reste active)
+        </Toggle>
+        <Toggle checked={settings.showBubbles} onChange={(v) => updateSettings({ showBubbles: v })}>
+          Afficher le texte des bulles de Plume
+        </Toggle>
+        <label>
+          Disposition du clavier
+          <select value={settings.layout} onChange={(e) => updateSettings({ layout: e.target.value as 'abc' | 'azerty' })}>
+            <option value="abc">Ordre alphabétique (recommandé en CE1)</option>
+            <option value="azerty">AZERTY (comme un ordinateur)</option>
+          </select>
+        </label>
+      </section>
+    </div>
+  )
+}
+
+function Toggle({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) {
+  return (
+    <label className="toggle">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span>{children}</span>
+    </label>
+  )
+}
+
+// ─── Sauvegarde ────────────────────────────────────────────────────
+function DataTab() {
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+
+  const exportJson = () => {
+    const data = JSON.stringify(getState(), null, 2)
+    const blob = new Blob([data], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `plume-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    setMsg({ ok: true, text: 'Fichier de sauvegarde téléchargé.' })
+  }
+
+  const importJson = async (f: File) => {
+    try {
+      const data = sanitize(JSON.parse(await f.text()))
+      if (!confirm(`Remplacer les données actuelles par celles du fichier (${data.dictees.length} dictée(s)) ?`)) return
+      replaceAll(data)
+      setMsg({ ok: true, text: 'Données importées.' })
+    } catch (e) {
+      setMsg({ ok: false, text: `Import impossible : ${(e as Error).message}` })
+    }
+  }
+
+  return (
+    <div className="ptab">
+      <section className="pcard">
+        <h2>Sauvegarde</h2>
+        <p className="muted">
+          La progression est enregistrée automatiquement dans ce navigateur, sur cet appareil. Pour la transférer sur un autre appareil ou la
+          mettre à l’abri, exportez-la en fichier JSON.
+        </p>
+        <div className="row">
+          <button type="button" className="pbtn primary" onClick={exportJson}>
+            Exporter (JSON)
+          </button>
+          <button type="button" className="pbtn" onClick={() => fileRef.current?.click()}>
+            Importer un fichier…
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0]
+              if (f) void importJson(f)
+              e.target.value = ''
+            }}
+          />
+        </div>
+        {msg && <p className={msg.ok ? 'ok-text' : 'error-text'}>{msg.text}</p>}
+      </section>
+      <section className="pcard">
+        <h2>Réinitialiser</h2>
+        <div className="row">
+          <button
+            type="button"
+            className="pbtn danger"
+            onClick={() => confirm('Effacer toute la progression (gemmes, étoiles, badges, accessoires) en gardant les dictées ?') && resetAll(true)}
+          >
+            Effacer la progression
+          </button>
+          <button
+            type="button"
+            className="pbtn danger"
+            onClick={() => confirm('Tout effacer, y compris les dictées ajoutées ?') && resetAll(false)}
+          >
+            Tout effacer
+          </button>
+        </div>
+      </section>
+    </div>
+  )
+}

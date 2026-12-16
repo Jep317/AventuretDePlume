@@ -1,0 +1,70 @@
+/**
+ * Toutes les paroles de Plume sont ici, pour pouvoir les modifier facilement.
+ * Chaque réplique peut avoir plusieurs variantes : l'une est choisie au hasard.
+ * Pour remplacer la synthèse vocale par un enregistrement, ajouter l'URL du
+ * fichier audio dans `RECORDINGS` avec le même identifiant (voir audio/voice.ts).
+ *
+ * Les marqueurs {x} sont remplacés à l'exécution.
+ */
+export const DIALOGUES = {
+  // Accueil
+  splash: ['Coucou ! Je suis Plume. Touche le gros bouton pour commencer !'],
+  mapWelcome: ['Coucou ! Choisis une dictée sur la carte.', 'Te revoilà ! Choisis une dictée.'],
+  mapFirstTime: ['Coucou ! Je suis Plume, la chouette. On part à l’aventure ensemble ? Touche la dictée numéro {n} pour commencer.'],
+
+  // Écran d'une dictée
+  levelIntro: ['Dictée numéro {n} : {title}. On s’entraîne avec les mots ?'],
+  levelChallengeReady: ['Tu es prêt pour le défi ! Touche le trophée. Tu peux aussi t’entraîner encore.'],
+  levelChallengeLocked: ['Pour ouvrir le défi, remplis la jauge en t’entraînant.'],
+
+  // Entraînement
+  trainingIntro: ['On apprend les mots ! Écoute bien, puis écris le mot avec les lettres. Pour le réécouter, touche le haut-parleur.'],
+  nextWord: ['Écoute bien !', 'Voici un nouveau mot.', 'On continue ! Écoute bien.'],
+  emptyAnswer: ['Touche les lettres pour écrire le mot.'],
+  success: ['Bravo ! Tu as trouvé !', 'Super ! C’est juste !', 'Génial ! Bien écrit !', 'Oui ! Bravo !'],
+  successAfterHelp: ['Bravo ! Tu as réussi !', 'C’est juste ! Tu as bien persévéré.'],
+  successRevealed: ['Voilà le mot ! On le retrouvera plus tard pour s’entraîner.'],
+  error1: ['Presque ! Tu peux essayer encore.', 'Pas tout à fait. Essaie encore !'],
+  errorAt: ['Le début est juste ! Regarde la case orange : c’est là qu’il faut changer.'],
+  errorFirst: ['Regarde la case orange : la première lettre n’est pas la bonne.'],
+  errorMissing: ['Le début est juste ! Il manque des lettres à la fin.'],
+  errorExtra: ['Tout est juste, mais il y a trop de lettres à la fin.'],
+  hintIntro: ['Je t’aide un peu.'],
+  slowListen: ['Écoute bien chaque son.'],
+  reveal: ['Je te montre une lettre. À toi de continuer !'],
+  revealAll: ['Regarde bien comment on l’écrit, puis touche Valider.'],
+  gaugeFull: ['Super ! On est prêts pour le défi !'],
+  roundDone: ['Tu as écrit tous les mots ! On continue pour remplir la jauge ?'],
+
+  // Défi
+  challengeIntro: ['C’est le défi ! Je dis les mots, et tu les écris tout seul. Tu peux réécouter le mot autant que tu veux.'],
+  challengeRetry: ['Pas tout à fait. Tu as encore un essai.'],
+  challengeMiss: ['Ce n’est pas grave ! Voici comment on l’écrit.'],
+  challengeSuccess: ['Bravo !', 'Juste !', 'Bien joué !'],
+  result1: ['Défi terminé ! Tu gagnes une étoile. On peut réessayer pour en gagner plus.'],
+  result2: ['Très bien ! Tu gagnes deux étoiles !'],
+  result3: ['Incroyable ! Tous les mots sans faute ! Trois étoiles !'],
+  newChest: ['Oh ! Un coffre ! Touche-le pour l’ouvrir.'],
+
+  // Récompenses
+  chestGems: ['Tu gagnes {g} gemmes !'],
+  chestItem: ['Tu as trouvé : {item} ! Tu peux me le mettre dans la collection.'],
+  badge: ['Nouveau badge : {badge} !'],
+  collectionIntro: ['Voici ma collection. Touche un objet pour me le mettre ou me l’enlever.'],
+  buyItem: ['Merci ! J’adore : {item} !'],
+  notEnoughGems: ['Il faut encore quelques gemmes. Continue à jouer pour en gagner !'],
+  wearItem: ['Ça me va bien ?', 'Je suis toute belle !'],
+  removeItem: ['D’accord, je l’enlève.'],
+
+  // Réglages
+  settingsIntro: ['Ici, tu peux changer le volume.'],
+  voiceTest: ['Bonjour ! Je suis Plume. Tu m’entends bien ?'],
+} as const satisfies Record<string, readonly string[]>
+
+export type LineId = keyof typeof DIALOGUES
+
+export function line(id: LineId, vars: Record<string, string | number> = {}): string {
+  const variants = DIALOGUES[id]
+  const raw = variants[Math.floor(Math.random() * variants.length)]
+  return raw.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''))
+}
