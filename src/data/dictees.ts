@@ -448,4 +448,93 @@ export const DEFAULT_DICTEES: Dictee[] = [
       },
     ],
   },
+  {
+    // Liste de mots donnée en plus par la maîtresse : branche facultative depuis la dictée 7.
+    id: 'd7-plus',
+    number: 7,
+    kind: 'liste',
+    branchOf: 'd7',
+    title: 'Mots en plus',
+    titleSpeech: 'la liste de mots en plus',
+    words: [
+      {
+        id: 'beau',
+        text: 'beau',
+        sentence: 'Il fait beau aujourd’hui.',
+        hints: [h('Le son [o] s’écrit eau.', 'Le son « o » s’écrit avec trois lettres : E, A, U.')],
+      },
+      {
+        id: 'tableaux',
+        text: 'tableaux',
+        say: 'les tableaux',
+        sentence: 'Les tableaux sont accrochés au mur.',
+        hints: [
+          h('À la fin, le son [o] s’écrit eau.', 'À la fin, le son « o » s’écrit avec trois lettres : E, A, U.'),
+          ...muette('x', ['s', 'x', 't']),
+        ],
+      },
+      {
+        id: 'chambre',
+        text: 'chambre',
+        sentence: 'Je range ma chambre.',
+        hints: [
+          h('Au début, le son [ch] s’écrit ch.', 'Au début, le son « che » s’écrit avec deux lettres : C, H.'),
+          h('Le son [an] s’écrit am, car il y a un b juste après.', 'Le son « an » s’écrit A, M, parce qu’il y a un B juste après.'),
+        ],
+      },
+      {
+        id: 'beaucoup',
+        text: 'beaucoup',
+        sentence: 'J’aime beaucoup les gâteaux.',
+        hints: [
+          h('Le son [o] s’écrit eau.', 'Le son « o » s’écrit avec trois lettres : E, A, U.'),
+          h('Le son [ou] s’écrit ou.', 'Le son « ou » s’écrit O, U.'),
+          ...muette('p', ['p', 't', 's']),
+        ],
+      },
+      {
+        id: 'bien',
+        text: 'bien',
+        sentence: 'Tu as bien travaillé.',
+        hints: [h('À la fin, on entend [in] : ça s’écrit i, e, n.', 'À la fin, on entend « iin » : ça s’écrit I, E, N.')],
+      },
+      {
+        id: 'jardin',
+        text: 'jardin',
+        sentence: 'Les fleurs poussent dans le jardin.',
+        hints: [h('À la fin, le son [in] s’écrit in.', 'À la fin, le son « in » s’écrit I, N.')],
+      },
+      {
+        id: 'cadeau',
+        text: 'cadeau',
+        sentence: 'J’ai reçu un cadeau.',
+        hints: [
+          h('Au début, le son [k] s’écrit c.', 'Au début, le son « keu » s’écrit avec la lettre C.'),
+          h('À la fin, le son [o] s’écrit eau.', 'À la fin, le son « o » s’écrit avec trois lettres : E, A, U.'),
+        ],
+      },
+      {
+        id: 'dessus',
+        text: 'dessus',
+        sentence: 'Le chat monte dessus.',
+        hints: [h('Au milieu, le son [s] s’écrit avec deux s.', 'Au milieu, le son « sss » s’écrit avec deux lettres S.'), ...muette('s', ['s', 't', 'x'])],
+      },
+      {
+        id: 'dehors',
+        text: 'dehors',
+        sentence: 'On joue dehors.',
+        hints: [
+          h('Il y a deux lettres muettes : une au milieu du mot, une à la fin.', 'Il y a deux lettres muettes, qu’on n’entend pas : une au milieu du mot, et une à la fin.'),
+          h('Au milieu, la lettre muette est h.', 'Au milieu, c’est la lettre H.'),
+          h('À la fin, la lettre muette est s.', 'À la fin, c’est la lettre S.'),
+        ],
+      },
+      {
+        id: 'devant',
+        text: 'devant',
+        sentence: 'Je me mets devant la porte.',
+        hints: [h('Le son [an] s’écrit an.', 'Le son « an » s’écrit A, N.'), ...muette('t', ['t', 'd', 's'])],
+      },
+    ],
+  },
 ]
