@@ -1678,15 +1678,17 @@ button {
 .slots-look .slot {
   background: #fffaf0;
 }
-.first-steps .topbar .word-dots {
+.fs-progress {
   flex: 1;
-  min-width: 0;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 4px;
+  height: 14px;
+  margin: 0 12px;
+  border-radius: 7px;
+  background: #e6e0d2;
+  overflow: hidden;
 }
-.first-steps .topbar .feather {
-  width: 16px;
-  height: 16px;
-  border-width: 2px;
+.fs-progress span {
+  display: block;
+  height: 100%;
+  background: var(--ok);
+  transition: width 0.3s;
 }

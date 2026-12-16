@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_DICTEES } from '../data/dictees'
-import { GAP_TEMPLATES, gapLabel, gapsOf, parseGaps } from './gaps'
+import { GAP_TEMPLATES, gapLabel, gapsOf, mixGaps, parseGaps } from './gaps'
 import { chars } from './spelling'
 
 describe('premier pas : mots à trous', () => {
@@ -39,5 +39,16 @@ describe('premier pas : mots à trous', () => {
 
   it('un mot inconnu n’a pas de trou', () => {
     expect(gapsOf('maison')).toEqual([])
+  })
+})
+
+describe('premier pas : mélange des trous', () => {
+  it('garde chaque trou une fois et évite deux trous du même mot à la suite', () => {
+    const list = ['chaud', 'chanter', 'chez', 'chien'].map((w) => ({ word: w, gaps: gapsOf(w) }))
+    for (let s = 0; s < 20; s++) {
+      const mix = mixGaps(list)
+      expect(mix.length).toBe(list.reduce((n, x) => n + x.gaps.length, 0))
+      for (let i = 1; i < mix.length; i++) expect(mix[i].word).not.toBe(mix[i - 1].word)
+    }
   })
 })

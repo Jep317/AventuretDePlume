@@ -22,11 +22,10 @@ export const DIALOGUES = {
 
   // Entraînement
   // Premier pas : montrer, lire, puis compléter les trous
-  firstStepsIntro: ['Premier pas ! Je te montre chaque mot et je le lis. Ensuite, tu complètes les trous.'],
+  firstStepsIntro: ['Premier pas ! Je te montre tous les mots et je les lis. Ensuite, tu complètes des trous.'],
   firstStepsLook: ['Regarde bien ce mot.', 'Voici le mot suivant. Regarde bien.'],
-  firstStepsYourTurn: ['À toi ! Complète le trou.'],
-  firstStepsGapOk: ['Oui !', 'Bien !', 'C’est ça !'],
-  firstStepsWordOk: ['Bravo, tu as complété le mot !', 'Super ! Le mot est complet.', 'Bien joué !'],
+  firstStepsYourTurn: ['À toi ! Écoute le mot et complète le trou.'],
+  firstStepsGapOk: ['Oui !', 'Bravo !', 'C’est ça !', 'Super !'],
   firstStepsWrong: ['Presque ! Regarde, ça s’écrit comme ça : {letters}. Recopie-le.'],
   firstStepsEnd: ['Tu as vu tous les mots ! On passe à l’entraînement ?'],
   trainingIntro: ['On apprend les mots ! Écoute bien, puis écris le mot avec les lettres. Pour le réécouter, touche le haut-parleur.'],

@@ -165,3 +165,32 @@ const BY_WORD = new Map(GAP_TEMPLATES.map((t) => {
 export function gapsOf(wordText: string): Gap[] {
   return BY_WORD.get(normalize(wordText)) ?? []
 }
+
+export interface GapItem<W> {
+  word: W
+  gap: Gap
+}
+
+/**
+ * Toutes les difficultés de tous les mots, mélangées, en évitant deux trous
+ * du même mot à la suite quand c'est possible.
+ */
+export function mixGaps<W>(list: { word: W; gaps: Gap[] }[], rand: () => number = Math.random): GapItem<W>[] {
+  const pool = list.flatMap((x) => x.gaps.map((gap) => ({ word: x.word, gap })))
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1))
+    ;[pool[i], pool[j]] = [pool[j], pool[i]]
+  }
+  const out: GapItem<W>[] = []
+  while (pool.length) {
+    // Le mot qui a le plus de trous restants passe d'abord (sinon on finit bloqué sur un seul mot).
+    const prev = out[out.length - 1]?.word
+    const left = (w: W) => pool.filter((x) => x.word === w).length
+    let k = -1
+    pool.forEach((x, i) => {
+      if (x.word !== prev && (k < 0 || left(x.word) > left(pool[k].word))) k = i
+    })
+    out.push(pool.splice(k < 0 ? 0 : k, 1)[0])
+  }
+  return out
+}
