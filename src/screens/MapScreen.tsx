@@ -10,6 +10,7 @@ import { Plume } from '../components/Plume'
 import { layoutArchipelago } from '../map/layout'
 import { ISLANDS, islandOf } from '../map/islands'
 import { NodeSymbol, activitySpeech, toLayout } from '../map/activities'
+import { LAYERS, islandShape, sceneryOf, seedOf } from '../map/scenery'
 
 /** Durée du vol de Plume (ms) : courte sur une même île, un peu plus longue au-dessus de la mer. */
 const FLY = { hop: 650, sea: 1200 }
@@ -26,6 +27,7 @@ export function MapScreen({ go }: { go: Go }) {
 
   // La carte entière est calculée à partir des données (voir map/layout.ts).
   const L = useMemo(() => layoutArchipelago(ISLANDS, dictees.map(toLayout)), [dictees])
+  const scenery = useMemo(() => sceneryOf(L), [L])
   const byId = useMemo(() => new Map(dictees.map((d, i) => [d.id, { d, i }])), [dictees])
 
   // Activité en cours : commencée sans étoile, sinon la première sans étoile (ordre de l'année).
@@ -129,10 +131,13 @@ export function MapScreen({ go }: { go: Go }) {
           <svg className="map-bg" viewBox={`0 0 100 ${L.height}`} preserveAspectRatio="none" aria-hidden="true">
             {L.islands.map((isl) => {
               const def = islandOf(isl.id)
+              const s = seedOf(isl.id)
               return (
                 <g key={isl.id}>
-                  <path d={islandShape(isl.top - 10, isl.bottom + 10, 2)} fill={def.shore} />
-                  <path d={islandShape(isl.top, isl.bottom, 5)} fill={def.land} />
+                  <path d={islandShape(isl.top, isl.bottom, LAYERS.lagoon, s, 30)} className="map-lagoon" />
+                  <path d={islandShape(isl.top, isl.bottom, LAYERS.shore, s, 10)} fill={def.shore} />
+                  <path d={islandShape(isl.top, isl.bottom, LAYERS.ridge, s)} fill={def.ridge} />
+                  <path d={islandShape(isl.top, isl.bottom, LAYERS.land, s, -6)} fill={def.land} />
                 </g>
               )
             })}
@@ -148,6 +153,20 @@ export function MapScreen({ go }: { go: Go }) {
               />
             ))}
           </svg>
+
+          {scenery.waves.map((w, k) => (
+            <svg key={`wave-${k}`} className="map-wave" style={{ left: `${w.x}%`, top: w.y }} viewBox="0 0 44 14" width={44} height={14} aria-hidden="true">
+              <path d="M3 9 Q8 3 13 9 Q18 14 23 9 Q28 3 33 9 Q37 13 41 9" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+            </svg>
+          ))}
+          {scenery.details.map((d) => {
+            const def = islandOf(d.island)
+            return (
+              <div key={`${d.island}-detail-${d.i}`} className="map-detail" style={{ left: `${d.x}%`, top: d.y }}>
+                <def.Detail i={d.i} />
+              </div>
+            )
+          })}
 
           {L.islands.map((isl) => {
             const def = islandOf(isl.id)
@@ -210,33 +229,6 @@ export function MapScreen({ go }: { go: Go }) {
       {chest && <ChestModal onClose={() => setChest(false)} />}
     </main>
   )
-}
-
-/** Contour doux d'une île (coordonnées : x en %, y en px). Les bords ondulent légèrement. */
-function islandShape(top: number, bottom: number, inset: number) {
-  const l = inset
-  const r = 100 - inset
-  const R = 70
-  let d = `M50,${top} C${r - 10},${top} ${r},${top + 10} ${r},${top + R}`
-  // bord droit ondulé
-  let y = top + R
-  let k = 0
-  while (y + 220 < bottom - R) {
-    const w = k++ % 2 ? 0 : 2.5
-    d += ` C${r},${y + 50} ${r - w},${y + 60} ${r - w},${y + 110} C${r - w},${y + 160} ${r},${y + 170} ${r},${y + 220}`
-    y += 220
-  }
-  d += ` L${r},${bottom - R} C${r},${bottom - 10} ${r - 10},${bottom} 50,${bottom}`
-  d += ` C${l + 10},${bottom} ${l},${bottom - 10} ${l},${bottom - R}`
-  y = bottom - R
-  k = 0
-  while (y - 220 > top + R) {
-    const w = k++ % 2 ? 0 : 2.5
-    d += ` C${l},${y - 50} ${l + w},${y - 60} ${l + w},${y - 110} C${l + w},${y - 160} ${l},${y - 170} ${l},${y - 220}`
-    y -= 220
-  }
-  d += ` L${l},${top + R} C${l},${top + 10} ${l + 10},${top} 50,${top} Z`
-  return d
 }
 
 /** Petits boutons d'île : pour aller directement sur une île de l'archipel. */

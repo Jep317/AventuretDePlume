@@ -1300,6 +1300,25 @@ button {
 .map-decor {
   pointer-events: none;
 }
+/* Habillage des îles : petits détails de paysage et vaguelettes (purement décoratifs) */
+.map-detail,
+.map-wave {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.map-detail svg {
+  display: block;
+  width: 48px;
+  height: 38px;
+}
+.map-wave {
+  opacity: 0.75;
+}
+.map-lagoon {
+  fill: #fff;
+  opacity: 0.3;
+}
 .map-sign {
   width: 64px;
   height: 64px;

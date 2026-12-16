@@ -196,10 +196,20 @@ rose `#F28482` `#F4A6A6`, lilas `#B79CF0`, soleil `#F7C948`, crème `#FFFDF8`, e
 
 ### Îles (`src/map/islands.tsx`)
 
-Une île = `{ id, name, welcome, land, shore, Emblem, Decor, soon? }` :
-- `land` / `shore` : deux aplats pâles (ex. île des dictées `#C9E8B4` / `#F3E3BC`, île des syllabes `#F5DDB0` / `#FBEFD2`). La forme de l'île est calculée.
+Une île = `{ id, name, welcome, land, ridge, shore, Emblem, Decor, Detail, soon? }` :
+- `land` / `ridge` / `shore` : trois aplats pâles, de l'intérieur vers le rivage (île des dictées
+  `#C9E8B4` / `#B4D99A` / `#F3E3BC`, île des syllabes `#F5DDB0` / `#EBCB94` / `#FBEFD2`).
+  La forme est calculée (`src/map/scenery.ts`) : contour arrondi et irrégulier, propre à chaque île,
+  entouré d'un lagon blanc à 30 %. Les caps débordent vers la mer, la côte ne rentre jamais sur les étapes.
 - `Emblem` : petit symbole du panneau, `viewBox 0 0 44 44` (plume d'écriture, bulle « ba »).
-- `Decor` : décor discret pour les coins libres, `viewBox 0 0 90 80`, reçoit `i` pour alterner deux dessins (arbre / buisson, palmier / cubes de lettres). Ombre au sol en ellipse à 6 %.
+- `Decor` : décor des deux coins libres, `viewBox 0 0 90 80`, reçoit `i` pour alterner deux dessins
+  (dictées : arbre en trois boules / buisson fleuri ; syllabes : palmier sur dune / cubes de lettres sur le sable).
+- `Detail` : tout petit détail de paysage, `viewBox 0 0 40 32` (affiché 48 × 38), trois variantes selon `i`
+  (dictées : touffe d'herbe, trois fleurs, petit massif ; syllabes : dune, coquillage, herbes des dunes).
+  Ils sont posés automatiquement dans les coins vraiment libres (loin des pastilles, lieux, chemins,
+  panneau et de Plume), au plus un tous les 240 px environ : le décor reste discret.
+- Vaguelettes blanches : deux dans chaque bras de mer, à l'écart du vol de Plume.
+- Herbes : `#A4D66E` (clair), `#8BCF4E`, `#77B85A` (foncé). Sable : dune `#E7BE85`, crête `#F2CC8F`.
 
 ### Pastilles des activités
 
