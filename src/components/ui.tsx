@@ -72,14 +72,21 @@ export function PlumeSays({
   )
 }
 
-export function Gauge({ value, label = 'Jauge d’entraînement' }: { value: number; label?: string }) {
+/** `onEnd` : quand la jauge est pleine, la coupe au bout devient un bouton (lancer le défi). */
+export function Gauge({ value, label = 'Jauge d’entraînement', onEnd }: { value: number; label?: string; onEnd?: () => void }) {
   const full = value >= 100
   return (
     <div className={`gauge ${full ? 'full' : ''}`} role="progressbar" aria-label={label} aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
       <div className="gauge-track">
         <div className="gauge-fill" style={{ width: `${Math.max(4, value)}%` }} />
       </div>
-      <span className="gauge-end">🏆</span>
+      {full && onEnd ? (
+        <button type="button" className="gauge-end gauge-go" aria-label="Défi final" onClick={() => { sfx('tap'); onEnd() }}>
+          🏆
+        </button>
+      ) : (
+        <span className="gauge-end">🏆</span>
+      )}
     </div>
   )
 }
