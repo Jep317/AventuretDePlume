@@ -36,7 +36,10 @@ export interface Dictee {
   kind?: 'dictee' | 'liste'
   /** Activité facultative rattachée à une autre : elle forme une branche depuis celle-ci. */
   branchOf?: string
-  /** Texte de la dictée complète (affiché seulement dans l'espace parent). */
+  /**
+   * Texte de la dictée complète. Entre crochets : ce que l'enfant écrit seul (surligné en gris sur la feuille).
+   * S'il y a des crochets, la dictée complète (étoile bleue) est jouable après le défi.
+   */
   text?: string
 }
 
@@ -68,5 +71,9 @@ export interface DicteeProgress {
   challengeUnlocked: boolean
   bestStars: number // 0 à 3
   challengesDone: number
+  /** Étoile bleue gagnée à la dictée complète. */
+  blueStar?: boolean
+  /** Nombre de dictées complètes jouées jusqu'au bout. */
+  dictationsDone?: number
   words: Record<string, WordStats>
 }

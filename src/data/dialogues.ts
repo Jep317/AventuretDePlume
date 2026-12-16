@@ -47,6 +47,22 @@ export const DIALOGUES = {
   roundDone: ['Tu as écrit tous les mots ! On continue pour remplir la jauge ?'],
 
   // Défi
+  // Dictée complète (étoile bleue)
+  levelDictationReady: ['Tu as fini le défi ! Tu peux essayer la grande dictée pour gagner l’étoile bleue.'],
+  levelDictationLocked: ['La grande dictée s’ouvre après le défi. Touche d’abord le trophée !'],
+  dictationIntro: ['C’est la grande dictée ! J’écris une partie, et toi, tu écris les morceaux gris. Écoute bien la phrase.'],
+  dictationListen: ['Écoute la phrase.', 'Nouvelle phrase. Écoute bien.'],
+  dictationStart: ['Commence par écrire : {part}'],
+  dictationContinue: ['Continue avec : {part}'],
+  dictationWrite: ['Écris : {part}'],
+  dictationRetryWord: ['Un mot n’est pas juste. Je l’ai effacé : réécris-le dans la case orange.', 'Réécris le mot de la case orange.'],
+  dictationRetryExtra: ['Il y a un mot en trop à la fin, dans la case orange. Efface-le.'],
+  dictationShowWord: ['Ce mot-là, je te montre comment il s’écrit.'],
+  dictationMiss: ['Ce n’est pas grave ! Voici comment on l’écrit.'],
+  dictationSuccess: ['Bravo !', 'Juste !', 'Bien écrit !'],
+  dictationBlue: ['Incroyable ! Toute la dictée est juste. Tu gagnes l’étoile bleue !'],
+  dictationBlueAgain: ['Encore toute la dictée juste ! Bravo, champion de l’écriture !'],
+  dictationEnd: ['Tu as fini la grande dictée ! Pour l’étoile bleue, il faut tout juste. Tu y es presque, tu pourras réessayer.'],
   challengeIntro: ['C’est le défi ! Je dis les mots, et tu les écris tout seul. Tu peux réécouter le mot autant que tu veux.'],
   challengeRetry: ['Pas tout à fait. Tu as encore un essai.'],
   challengeMiss: ['Ce n’est pas grave ! Voici comment on l’écrit.'],

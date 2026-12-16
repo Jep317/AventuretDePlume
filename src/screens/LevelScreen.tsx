@@ -3,7 +3,8 @@ import type { Go } from '../App'
 import { say } from '../audio/voice'
 import { MASTERY_MAX } from '../engine/scoring'
 import { Btn, Gauge, PlumeSays, Stars, FullscreenBtn } from '../components/ui'
-import { HomeIcon, LockIcon, PencilIcon, StepsIcon, TrophyIcon } from '../components/Icons'
+import { HomeIcon, LockIcon, PencilIcon, StarIcon, StepsIcon, StoryIcon, TrophyIcon } from '../components/Icons'
+import { hasDictation } from '../engine/dictation'
 import { progressOf, statsOf, useSave } from '../state/store'
 import { PLACES, placeOf } from '../components/Places'
 import { activityLabel, kindOf } from '../map/activities'
@@ -19,7 +20,8 @@ export function LevelScreen({ go, id }: { go: Go; id: string }) {
     if (!d) return
     const place = PLACES[placeOf(d, index)]
     setText(say(kindOf(d) === 'liste' ? 'levelIntroList' : 'levelIntro', { n: d.number, title: d.titleSpeech ?? d.title, place: place.welcome }))
-    if (p.challengeUnlocked) say('levelChallengeReady', {}, { queue: true })
+    if (hasDictation(d.text) && p.bestStars > 0 && !p.blueStar) say('levelDictationReady', {}, { queue: true })
+    else if (p.challengeUnlocked && p.bestStars === 0) say('levelChallengeReady', {}, { queue: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -36,7 +38,7 @@ export function LevelScreen({ go, id }: { go: Go; id: string }) {
           <span className="level-sound">{d.title}</span>
         </div>
         <div className="top-actions">
-          <Stars count={p.bestStars} size={30} />
+          <Stars count={p.bestStars} size={30} blue={!!p.blueStar} />
           <FullscreenBtn discreet />
         </div>
       </header>
@@ -56,7 +58,7 @@ export function LevelScreen({ go, id }: { go: Go; id: string }) {
         </div>
       </section>
 
-      <div className="level-actions">
+      <div className={`level-actions${hasDictation(d.text) ? ' four' : ''}`}>
         <Btn label="Premier pas" size="xl" className="first-steps-btn" onClick={() => go({ name: 'firststeps', id })}>
           <StepsIcon size={60} />
         </Btn>
@@ -80,6 +82,28 @@ export function LevelScreen({ go, id }: { go: Go; id: string }) {
             </span>
           )}
         </Btn>
+        {hasDictation(d.text) && (
+          <Btn
+            label={p.bestStars > 0 ? 'Grande dictée' : 'Grande dictée (fermée)'}
+            variant={p.bestStars > 0 ? 'soft' : 'ghost'}
+            size="xl"
+            className={p.bestStars > 0 ? `dictation-btn${p.blueStar ? '' : ' blue-ready'}` : 'challenge-locked'}
+            onClick={() => {
+              if (p.bestStars > 0) go({ name: 'dictation', id })
+              else setText(say('levelDictationLocked'))
+            }}
+          >
+            <span className="dictation-btn-icon">
+              <StoryIcon size={58} />
+              <StarIcon size={30} color="blue" filled={p.bestStars > 0} className="dictation-btn-star" />
+            </span>
+            {p.bestStars === 0 && (
+              <span className="lock-badge">
+                <LockIcon size={28} />
+              </span>
+            )}
+          </Btn>
+        )}
       </div>
     </main>
   )

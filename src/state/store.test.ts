@@ -22,4 +22,21 @@ describe('sauvegarde', () => {
     expect(s.dictees.at(-1)).toMatchObject({ id: 'd7-plus', kind: 'liste', branchOf: 'd7' })
     expect(s.dictees.find((d) => d.id === 'd7')?.kind).toBeUndefined()
   })
+
+  it('ajoute les crochets de la dictée complète à un texte non modifié, garde un texte modifié', () => {
+    const base = defaultSave()
+    const old = {
+      ...base,
+      dictees: base.dictees.map((d) =>
+        d.id === 'd3'
+          ? { ...d, text: 'Un garçon arrive à l\u2019école avec son ballon. Eléna a un livre sur la nature. Alors, elle le montre à Naël. Nélya a une belle robe avec des fleurs.' }
+          : d.id === 'd4'
+            ? { ...d, text: 'Mon texte à moi.' }
+            : d,
+      ),
+    }
+    const s = sanitize(JSON.parse(JSON.stringify(old)))
+    expect(s.dictees.find((d) => d.id === 'd3')?.text).toContain('[Un garçon arrive]')
+    expect(s.dictees.find((d) => d.id === 'd4')?.text).toBe('Mon texte à moi.')
+  })
 })

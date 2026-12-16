@@ -7,6 +7,7 @@ import { LevelScreen } from './screens/LevelScreen'
 import { FirstStepsScreen } from './screens/FirstStepsScreen'
 import { TrainingScreen } from './screens/TrainingScreen'
 import { ChallengeScreen } from './screens/ChallengeScreen'
+import { DictationScreen } from './screens/DictationScreen'
 import { CollectionScreen } from './screens/CollectionScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { ParentScreen } from './screens/ParentScreen'
@@ -19,6 +20,7 @@ export type Route =
   | { name: 'firststeps'; id: string }
   | { name: 'training'; id: string }
   | { name: 'challenge'; id: string }
+  | { name: 'dictation'; id: string }
   | { name: 'collection' }
   | { name: 'settings' }
   | { name: 'parent' }
@@ -53,6 +55,9 @@ export default function App() {
       break
     case 'challenge':
       screen = <ChallengeScreen go={go} id={route.id} key={route.id} />
+      break
+    case 'dictation':
+      screen = <DictationScreen go={go} id={route.id} key={route.id} />
       break
     case 'collection':
       screen = <CollectionScreen go={go} />

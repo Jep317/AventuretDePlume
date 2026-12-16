@@ -93,12 +93,13 @@ export const GemIcon = (p: P) => (
   </S>
 )
 
-export const StarIcon = ({ filled = true, ...p }: P & { filled?: boolean }) => (
+const STAR_COLORS = { gold: ['#F7C948', '#E0A82E'], blue: ['#5AA9F0', '#2F7FCB'] }
+export const StarIcon = ({ filled = true, color = 'gold', ...p }: P & { filled?: boolean; color?: 'gold' | 'blue' }) => (
   <S {...p}>
     <path
       d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z"
-      fill={filled ? '#F7C948' : '#E5E1D8'}
-      stroke={filled ? '#E0A82E' : '#CFC9BC'}
+      fill={filled ? STAR_COLORS[color][0] : '#E5E1D8'}
+      stroke={filled ? STAR_COLORS[color][1] : '#CFC9BC'}
       strokeWidth="2.5"
       strokeLinejoin="round"
     />
@@ -207,5 +208,13 @@ export const FullscreenIcon = ({ exit, ...p }: P & { exit?: boolean }) => (
     ) : (
       <path d="M6 18V6h12M42 18V6H30M6 30v12h12M42 30v12H30" stroke="currentColor" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
     )}
+  </S>
+)
+
+/** Une page avec des lignes d'écriture : toute la phrase / toute la dictée. */
+export const StoryIcon = (p: P) => (
+  <S {...p}>
+    <rect x="9" y="6" width="30" height="36" rx="4" fill="#fff" stroke="currentColor" strokeWidth="3.5" />
+    <path d="M15 16h18M15 23h18M15 30h12" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
   </S>
 )

@@ -91,12 +91,14 @@ export function Gauge({ value, label = 'Jauge d’entraînement', onEnd }: { val
   )
 }
 
-export function Stars({ count, size = 28, max = 3 }: { count: number; size?: number; max?: number }) {
+/** Étoiles d'or ; l'étoile bleue (dictée complète) se pose devant, au milieu, un peu plus bas. */
+export function Stars({ count, size = 28, max = 3, blue = false }: { count: number; size?: number; max?: number; blue?: boolean }) {
   return (
-    <span className="stars" aria-label={`${count} étoile${count > 1 ? 's' : ''} sur ${max}`}>
+    <span className={`stars${blue ? ' with-blue' : ''}`} aria-label={`${count} étoile${count > 1 ? 's' : ''} sur ${max}${blue ? ', et l’étoile bleue' : ''}`}>
       {Array.from({ length: max }, (_, i) => (
         <StarIcon key={i} size={size} filled={i < count} />
       ))}
+      {blue && <StarIcon className="blue-star" size={Math.round(size * 1.4)} color="blue" />}
     </span>
   )
 }
@@ -114,7 +116,7 @@ export function GemCounter({ bump }: { bump?: number }) {
 }
 
 export function StarCounter() {
-  const total = useSave((s) => Object.values(s.progress).reduce((n, p) => n + (p.bestStars || 0), 0))
+  const total = useSave((s) => Object.values(s.progress).reduce((n, p) => n + (p.bestStars || 0) + (p.blueStar ? 1 : 0), 0))
   return (
     <div className="counter" aria-label={`${total} étoiles`}>
       <StarIcon size={30} />

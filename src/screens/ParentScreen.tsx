@@ -157,7 +157,7 @@ function ProgressTab() {
             </h2>
             <p>
               Jauge : <b>{Math.round(p.gauge)} %</b> · Défi {p.challengeUnlocked ? 'débloqué' : 'verrouillé'} · Meilleur résultat :{' '}
-              <b>{'★'.repeat(p.bestStars) || '—'}</b> · Défis joués : {p.challengesDone}
+              <b>{'★'.repeat(p.bestStars) || '—'}</b>{p.blueStar ? ' + étoile bleue' : ''} · Défis joués : {p.challengesDone}{p.dictationsDone ? ` · Grandes dictées : ${p.dictationsDone}` : ''}
             </p>
             <table className="ptable">
               <thead>
@@ -378,8 +378,9 @@ function DicteeEditor({ initial, onDone }: { initial: Dictee; onDone: () => void
           </label>
         </div>
         <label>
-          Texte de la dictée (facultatif, pour mémoire)
-          <textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} />
+          Texte de la dictée complète (facultatif). Mettez entre [crochets] ce que l’enfant écrit seul (les parties grisées de la feuille) :
+          la « grande dictée » et son étoile bleue s’ouvrent alors après le défi.
+          <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="[Un garçon arrive] à l’école [avec son ballon]." />
         </label>
 
         <h3>Mots</h3>
