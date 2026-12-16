@@ -4,7 +4,7 @@ import { diagnose, normalize } from './spelling'
 import { computeStars } from './scoring'
 import { newAttempt, typeChar, validate, eraseLast, nextHelp, validateChallenge, type WordAttempt } from './training'
 
-const W = Object.fromEntries(DEFAULT_DICTEES[0].words.map((w) => [w.id, w]))
+const W = Object.fromEntries(DEFAULT_DICTEES.find((d) => d.id === 'd7')!.words.map((w) => [w.id, w]))
 const typed = (s: string) => Array.from(s).reduce((a, c) => typeChar(a, c), newAttempt())
 
 describe('spelling', () => {

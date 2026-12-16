@@ -1,4 +1,7 @@
-import type { Dictee } from '../engine/types'
+import type { Dictee, Hint } from '../engine/types'
+
+/** Raccourci : texte affiché + version orale (lettres en majuscules pour être épelées). */
+const h = (text: string, speech?: string): Hint => (speech ? { text, speech } : { text })
 
 /**
  * Dictées fournies avec le jeu. L'espace parent permet d'en ajouter d'autres :
@@ -8,6 +11,328 @@ import type { Dictee } from '../engine/types'
  * des faits orthographiques exacts sur le mot.
  */
 export const DEFAULT_DICTEES: Dictee[] = [
+  {
+    id: 'd1',
+    number: 1,
+    title: 'Sons [a] et [i]',
+    titleSpeech: 'les sons « a » et « i »',
+    words: [
+      {
+        id: 'il-y-a',
+        text: 'il y a',
+        sentence: 'Il y a un chat dans le jardin.',
+        hints: [h('Ce sont trois petits mots : il, y, a.', 'Ce sont trois petits mots : il, puis la lettre Y, puis la lettre A.')],
+      },
+      {
+        id: 'repas',
+        text: 'repas',
+        sentence: 'Un bon repas.',
+        hints: [h('À la fin, il y a une lettre muette : s.', 'À la fin, il y a une lettre qu\u2019on n\u2019entend pas : la lettre S.')],
+      },
+      { id: 'mardi', text: 'mardi', sentence: 'Mardi, je vais à l\u2019école.' },
+      {
+        id: 'lit',
+        text: 'lit',
+        sentence: 'Je dors dans mon lit.',
+        hints: [h('À la fin, il y a une lettre muette : t.', 'À la fin, il y a une lettre qu\u2019on n\u2019entend pas : la lettre T.')],
+      },
+      {
+        id: 'ane',
+        text: 'âne',
+        sentence: 'Un âne gris.',
+        hints: [h('Le a porte un accent circonflexe : â. Le mot finit par un e.', 'Le A porte un accent circonflexe, comme un petit chapeau. Et le mot finit par la lettre E.')],
+      },
+      {
+        id: 'avec',
+        text: 'avec',
+        sentence: 'Je joue avec toi.',
+        hints: [h('À la fin, le son [k] s\u2019écrit c.', 'À la fin, le son « keu » s\u2019écrit avec la lettre C.')],
+      },
+    ],
+  },
+  {
+    id: 'd2',
+    number: 2,
+    title: 'Sons [u] et [ou]',
+    titleSpeech: 'les sons « u » et « ou »',
+    words: [
+      {
+        id: 'rue',
+        text: 'rue',
+        sentence: 'La rue est longue.',
+        hints: [h('Le mot finit par une lettre muette : e.', 'Le mot finit par une lettre qu\u2019on n\u2019entend pas : la lettre E.')],
+      },
+      {
+        id: 'plus',
+        text: 'plus',
+        sentence: 'Je n\u2019en veux plus.',
+        hints: [h('À la fin, il y a une lettre muette : s.', 'À la fin, il y a une lettre qu\u2019on n\u2019entend pas : la lettre S.')],
+      },
+      {
+        id: 'tout-a-coup',
+        text: 'tout à coup',
+        sentence: 'Tout à coup, il pleut.',
+        hints: [
+          h('Ce sont trois mots : tout, à, coup.', 'Ce sont trois mots : tout, à, et coup.'),
+          h('Tout finit par un t muet. À prend un accent grave. Coup finit par un p muet.', 'Tout finit par un T qu\u2019on n\u2019entend pas. À prend un accent grave. Et coup finit par un P qu\u2019on n\u2019entend pas.'),
+        ],
+      },
+      {
+        id: 'ecouter',
+        text: 'écouter',
+        sentence: 'J\u2019aime écouter des histoires.',
+        hints: [
+          h('Le é du début a un accent aigu. Le son [ou] s\u2019écrit ou.', 'Le É du début a un accent aigu. Le son « ou » s\u2019écrit O, U.'),
+          h('À la fin, le son [é] s\u2019écrit er.', 'À la fin, le son « é » s\u2019écrit E, R.'),
+        ],
+      },
+      {
+        id: 'jour',
+        text: 'jour',
+        sentence: 'Le jour se lève.',
+        hints: [h('Le son [ou] s\u2019écrit ou.', 'Le son « ou » s\u2019écrit O, U.')],
+      },
+      {
+        id: 'beaucoup',
+        text: 'beaucoup',
+        sentence: 'Merci beaucoup.',
+        hints: [
+          h('Le son [o] s\u2019écrit eau.', 'Le son « o » s\u2019écrit avec trois lettres : E, A, U.'),
+          h('Le son [k] s\u2019écrit c, puis ou, et le mot finit par un p muet.', 'Le son « keu » s\u2019écrit C, puis O, U. Et le mot finit par un P qu\u2019on n\u2019entend pas.'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'd3',
+    number: 3,
+    title: 'Sons [l] et [r]',
+    titleSpeech: 'les sons « l » et « r »',
+    text:
+      'Un garçon arrive à l\u2019école avec son ballon. Eléna a un livre sur la nature. Alors, elle le montre à Naël. ' +
+      'Nélya a une belle robe avec des fleurs.',
+    words: [
+      {
+        id: 'ballon',
+        text: 'ballon',
+        sentence: 'Un garçon arrive avec son ballon.',
+        hints: [h('Il y a deux l.', 'Il y a deux L.'), h('Le son [on] s\u2019écrit on.', 'Le son « on » s\u2019écrit O, N.')],
+      },
+      {
+        id: 'alors',
+        text: 'alors',
+        sentence: 'Alors, elle le montre à Naël.',
+        hints: [h('À la fin, il y a une lettre muette : s.', 'À la fin, il y a une lettre qu\u2019on n\u2019entend pas : la lettre S.')],
+      },
+      {
+        id: 'belle',
+        text: 'belle',
+        sentence: 'Une belle robe.',
+        hints: [h('Il y a deux l, et le mot finit par un e.', 'Il y a deux L, et le mot finit par la lettre E.')],
+      },
+      {
+        id: 'fleur',
+        text: 'fleur',
+        sentence: 'Une jolie fleur.',
+        hints: [h('Le son [eu] s\u2019écrit eu.', 'Le son « eu » s\u2019écrit E, U.')],
+      },
+      {
+        id: 'nature',
+        text: 'nature',
+        sentence: 'Un livre sur la nature.',
+        hints: [h('Le mot finit par un e.', 'Le mot finit par la lettre E.')],
+      },
+      {
+        id: 'arriver',
+        text: 'arriver',
+        sentence: 'Il va arriver à l\u2019école.',
+        hints: [h('Il y a deux r.', 'Il y a deux R.'), h('À la fin, le son [é] s\u2019écrit er.', 'À la fin, le son « é » s\u2019écrit E, R.')],
+      },
+      {
+        id: 'garcon',
+        text: 'garçon',
+        sentence: 'Un garçon arrive à l\u2019école.',
+        hints: [h('Le c porte une cédille : ç.', 'Le C porte une cédille, une petite queue en dessous.'), h('Le son [on] s\u2019écrit on.', 'Le son « on » s\u2019écrit O, N.')],
+      },
+    ],
+  },
+  {
+    id: 'd4',
+    number: 4,
+    title: 'Sons [o] et [ò]',
+    titleSpeech: 'le son « o »',
+    text:
+      'Une fille regarde un beau bateau et un garçon regarde une belle auto. L\u2019eau coule beaucoup trop vite dans la rue. ' +
+      'J\u2019ai des boutons sur le corps.',
+    words: [
+      {
+        id: 'auto',
+        text: 'auto',
+        sentence: 'Une belle auto.',
+        hints: [h('Au début, le son [o] s\u2019écrit au. À la fin, il s\u2019écrit o.', 'Au début, le son « o » s\u2019écrit A, U. À la fin, il s\u2019écrit avec la lettre O.')],
+      },
+      {
+        id: 'beau',
+        text: 'beau',
+        sentence: 'Un beau bateau.',
+        hints: [h('Le son [o] s\u2019écrit eau.', 'Le son « o » s\u2019écrit avec trois lettres : E, A, U.')],
+      },
+      {
+        id: 'trop',
+        text: 'trop',
+        sentence: 'L\u2019eau coule trop vite.',
+        hints: [h('À la fin, il y a une lettre muette : p.', 'À la fin, il y a une lettre qu\u2019on n\u2019entend pas : la lettre P.')],
+      },
+      {
+        id: 'bateau',
+        text: 'bateau',
+        sentence: 'Une fille regarde un bateau.',
+        hints: [h('À la fin, le son [o] s\u2019écrit eau.', 'À la fin, le son « o » s\u2019écrit avec trois lettres : E, A, U.')],
+      },
+      {
+        id: 'eau',
+        text: 'eau',
+        sentence: 'L\u2019eau coule dans la rue.',
+        hints: [h('Le son [o] s\u2019écrit avec trois lettres : e, a, u.', 'Le son « o » s\u2019écrit avec trois lettres : E, A, U.')],
+      },
+      {
+        id: 'corps',
+        text: 'corps',
+        sentence: 'J\u2019ai des boutons sur le corps.',
+        hints: [h('À la fin, il y a deux lettres muettes : p et s.', 'À la fin, il y a deux lettres qu\u2019on n\u2019entend pas : P, puis S.')],
+      },
+    ],
+  },
+  {
+    id: 'd5',
+    number: 5,
+    title: 'Son [an]',
+    titleSpeech: 'le son « an »',
+    text:
+      'Le temps est encore beau ; les trente enfants, des garçons et des filles et les parents arrivent en auto ' +
+      'pour trente jours de vacances dans la nature.',
+    words: [
+      {
+        id: 'vacances',
+        text: 'vacances',
+        sentence: 'Trente jours de vacances.',
+        hints: [
+          h('Le son [an] s\u2019écrit an.', 'Le son « an » s\u2019écrit A, N.'),
+          h('Ensuite, le son [s] s\u2019écrit c, et le mot finit par es.', 'Ensuite, le son « sss » s\u2019écrit avec la lettre C. Et le mot finit par E, S.'),
+        ],
+      },
+      {
+        id: 'encore',
+        text: 'encore',
+        sentence: 'Le temps est encore beau.',
+        hints: [h('Le son [an] s\u2019écrit en. Le mot finit par un e.', 'Le son « an » s\u2019écrit E, N. Et le mot finit par la lettre E.')],
+      },
+      {
+        id: 'temps',
+        text: 'temps',
+        sentence: 'Le temps est beau.',
+        hints: [
+          h('Le son [an] s\u2019écrit em.', 'Le son « an » s\u2019écrit E, M.'),
+          h('À la fin, il y a deux lettres muettes : p et s.', 'À la fin, il y a deux lettres qu\u2019on n\u2019entend pas : P, puis S.'),
+        ],
+      },
+      {
+        id: 'enfant',
+        text: 'enfant',
+        sentence: 'Un enfant joue.',
+        hints: [
+          h('Au début, le son [an] s\u2019écrit en. À la fin, il s\u2019écrit an.', 'Au début, le son « an » s\u2019écrit E, N. À la fin, il s\u2019écrit A, N.'),
+          h('Le mot finit par un t muet.', 'Le mot finit par un T qu\u2019on n\u2019entend pas.'),
+        ],
+      },
+      {
+        id: 'trente',
+        text: 'trente',
+        sentence: 'Les trente enfants.',
+        hints: [h('Le son [an] s\u2019écrit en. Le mot finit par te.', 'Le son « an » s\u2019écrit E, N. Et le mot finit par T, E.')],
+      },
+      {
+        id: 'parents',
+        text: 'parents',
+        sentence: 'Les parents arrivent en auto.',
+        hints: [
+          h('Le son [an] s\u2019écrit en.', 'Le son « an » s\u2019écrit E, N.'),
+          h('À la fin, il y a deux lettres muettes : t et s.', 'À la fin, il y a deux lettres qu\u2019on n\u2019entend pas : T, puis S.'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'd6',
+    number: 6,
+    title: 'Son [ch]',
+    titleSpeech: 'le son « che »',
+    text:
+      'Karim cherche son chien. Il le retrouve dans la rue. Alice va chez Abdel pour voir son cheval. ' +
+      'Les enfants ont trop chaud pour chanter.',
+    words: [
+      {
+        id: 'chanter',
+        text: 'chanter',
+        sentence: 'Les enfants aiment chanter.',
+        hints: [
+          h('Le son [ch] s\u2019écrit ch. Le son [an] s\u2019écrit an.', 'Le son « che » s\u2019écrit C, H. Le son « an » s\u2019écrit A, N.'),
+          h('À la fin, le son [é] s\u2019écrit er.', 'À la fin, le son « é » s\u2019écrit E, R.'),
+        ],
+      },
+      {
+        id: 'chercher',
+        text: 'chercher',
+        sentence: 'Karim va chercher son chien.',
+        hints: [
+          h('Le son [ch] s\u2019écrit ch, deux fois.', 'Le son « che » s\u2019écrit C, H, et on l\u2019entend deux fois.'),
+          h('À la fin, le son [é] s\u2019écrit er.', 'À la fin, le son « é » s\u2019écrit E, R.'),
+        ],
+      },
+      {
+        id: 'chaud',
+        text: 'chaud',
+        sentence: 'Il fait chaud.',
+        hints: [
+          h('Le son [ch] s\u2019écrit ch. Le son [o] s\u2019écrit au.', 'Le son « che » s\u2019écrit C, H. Le son « o » s\u2019écrit A, U.'),
+          h('Le mot finit par un d muet.', 'Le mot finit par un D qu\u2019on n\u2019entend pas.'),
+        ],
+      },
+      {
+        id: 'chaude',
+        text: 'chaude',
+        sentence: 'La soupe est chaude.',
+        hints: [
+          h('Le son [ch] s\u2019écrit ch. Le son [o] s\u2019écrit au.', 'Le son « che » s\u2019écrit C, H. Le son « o » s\u2019écrit A, U.'),
+          h('Le mot finit par de.', 'Le mot finit par D, E.'),
+        ],
+      },
+      {
+        id: 'chez',
+        text: 'chez',
+        sentence: 'Alice va chez Abdel.',
+        hints: [h('Le son [ch] s\u2019écrit ch. Le son [é] s\u2019écrit ez.', 'Le son « che » s\u2019écrit C, H. Le son « é » s\u2019écrit E, Z.')],
+      },
+      {
+        id: 'chien',
+        text: 'chien',
+        sentence: 'Karim cherche son chien.',
+        hints: [h('Le son [ch] s\u2019écrit ch. La fin du mot s\u2019écrit ien, comme dans bien.', 'Le son « che » s\u2019écrit C, H. La fin du mot s\u2019écrit I, E, N, comme dans bien.')],
+      },
+      {
+        id: 'chienne',
+        text: 'chienne',
+        sentence: 'La chienne joue dans le jardin.',
+        hints: [h('C\u2019est chien, puis nne à la fin.', 'C\u2019est comme chien, avec N, N, E à la fin.')],
+      },
+      {
+        id: 'cheval',
+        text: 'cheval',
+        sentence: 'Abdel a un cheval.',
+        hints: [h('Le son [ch] s\u2019écrit ch, suivi d\u2019un e.', 'Le son « che » s\u2019écrit C, H, suivi de la lettre E.')],
+      },
+    ],
+  },
   {
     id: 'd7',
     number: 7,

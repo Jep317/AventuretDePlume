@@ -35,6 +35,8 @@ export interface SaveData {
   totals: { solved: number; perfects: number }
   settings: Settings
   seenIntro: boolean
+  /** Dictées fournies avec le jeu que le parent a supprimées (à ne pas réajouter). */
+  removedDefaults: string[]
 }
 
 export function defaultSave(): SaveData {
@@ -51,6 +53,7 @@ export function defaultSave(): SaveData {
     totals: { solved: 0, perfects: 0 },
     settings: { volume: 0.9, sfx: true, voiceURI: null, rate: 0.9, sayContext: true, layout: 'abc', showBubbles: true, sayLetters: true },
     seenIntro: false,
+    removedDefaults: [],
   }
 }
 
@@ -64,7 +67,7 @@ export function sanitize(raw: unknown): SaveData {
   if (!raw || typeof raw !== 'object') throw new Error('Données invalides')
   const r = raw as Partial<SaveData>
   if (r.dictees !== undefined && !Array.isArray(r.dictees)) throw new Error('Liste de dictées invalide')
-  const dictees = (r.dictees ?? base.dictees).map((d) => {
+  const dictees: Dictee[] = (r.dictees ?? base.dictees).map((d) => {
     if (!d || typeof d.id !== 'string' || !Array.isArray(d.words)) throw new Error('Dictée invalide')
     return {
       ...d,
@@ -76,6 +79,12 @@ export function sanitize(raw: unknown): SaveData {
       }),
     }
   })
+  // Nouvelles dictées fournies dans une mise à jour du jeu : on les ajoute à une sauvegarde existante.
+  const removed = Array.isArray(r.removedDefaults) ? r.removedDefaults : []
+  for (const d of DEFAULT_DICTEES) {
+    if (!dictees.some((x) => x.id === d.id) && !removed.includes(d.id)) dictees.push(structuredClone(d))
+  }
+  dictees.sort((a, b) => a.number - b.number)
   const validAcc = new Set(ACCESSORIES.map((a) => a.id))
   return {
     ...base,
@@ -88,6 +97,7 @@ export function sanitize(raw: unknown): SaveData {
     owned: (r.owned ?? []).filter((a) => validAcc.has(a)),
     equipped: (r.equipped ?? []).filter((a) => validAcc.has(a)),
     badges: Array.isArray(r.badges) ? r.badges : [],
+    removedDefaults: removed,
     totals: { ...base.totals, ...(r.totals ?? {}) },
     settings: { ...base.settings, ...(r.settings ?? {}) },
   }
@@ -305,7 +315,13 @@ export function deleteDictee(id: string) {
   setState((s) => {
     const progress = { ...s.progress }
     delete progress[id]
-    return { ...s, dictees: s.dictees.filter((d) => d.id !== id), progress }
+    const isDefault = DEFAULT_DICTEES.some((d) => d.id === id)
+    return {
+      ...s,
+      dictees: s.dictees.filter((d) => d.id !== id),
+      progress,
+      removedDefaults: isDefault ? [...new Set([...(s.removedDefaults ?? []), id])] : s.removedDefaults,
+    }
   })
 }
 
