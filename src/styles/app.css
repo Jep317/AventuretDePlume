@@ -490,30 +490,46 @@ button {
 }
 
 .slots {
+  /* Taille normale des cases (ajustée plus bas selon l'écran). */
+  --sw0: clamp(40px, 10vw, 62px);
+  --sh0: clamp(54px, 13vw, 74px);
+  --sf0: clamp(2rem, 7vw, 2.9rem);
+  --gap: 6px;
+  /* Largeur qui fait tenir tout le mot sur une ligne (100cqw = largeur de la zone). */
+  --fit: max(
+    22px,
+    calc((100cqw - var(--s, 0) * 20px - (var(--n, 1) + var(--s, 0) - 1) * var(--gap)) / var(--n, 1))
+  );
+  container-type: inline-size;
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
+  align-items: center;
+  gap: var(--gap);
   min-height: 74px;
   padding: 6px 0;
 }
+.slot-word {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--gap);
+}
 .slot {
-  width: clamp(40px, 10vw, 62px);
-  height: clamp(54px, 13vw, 74px);
-  border-radius: 14px;
+  width: min(var(--sw0), var(--fit));
+  height: min(var(--sh0), calc(var(--fit) * 1.45));
+  border-radius: min(14px, calc(var(--fit) * 0.3));
   background: #fff;
   border: 3px solid #d9d2c0;
   display: grid;
   place-items: center;
-  font-size: clamp(2rem, 7vw, 2.9rem);
+  font-size: min(var(--sf0), calc(var(--fit) * 0.8));
   font-weight: 700;
   line-height: 1;
+  flex: none;
   transition:
     background 0.2s,
     border-color 0.2s;
-}
-.slots.long .slot {
-  width: clamp(32px, 8vw, 54px);
 }
 .slot.next {
   border-style: dashed;
@@ -525,9 +541,12 @@ button {
   background: rgba(255, 255, 255, 0.4);
 }
 .slot.space {
+  width: 20px;
+}
+/* Un espace reste un vide, même validé ou en erreur. */
+.slots .slot.space {
   border-color: transparent;
   background: transparent;
-  width: 20px;
 }
 .slot.locked {
   background: #e3f5e1;
@@ -542,21 +561,7 @@ button {
 }
 .slots-ok .slot {
   animation: pop 0.4s ease backwards;
-}
-.slots-ok .slot:nth-child(2) {
-  animation-delay: 0.05s;
-}
-.slots-ok .slot:nth-child(3) {
-  animation-delay: 0.1s;
-}
-.slots-ok .slot:nth-child(4) {
-  animation-delay: 0.15s;
-}
-.slots-ok .slot:nth-child(5) {
-  animation-delay: 0.2s;
-}
-.slots-ok .slot:nth-child(n + 6) {
-  animation-delay: 0.25s;
+  animation-delay: calc(var(--i, 0) * 0.05s);
 }
 .slots-wrong {
   animation: shake 0.4s ease;
@@ -1407,8 +1412,8 @@ button {
   .play-screen .plume-says.compact .bubble p {
     -webkit-line-clamp: 3;
   }
-  .play-screen .slot {
-    height: clamp(44px, 8dvh, 64px);
+  .play-screen .slots {
+    --sh0: clamp(44px, 8dvh, 64px);
   }
   .play-screen .slots {
     min-height: 0;
@@ -1450,10 +1455,10 @@ button {
     width: 70px;
     height: 70px;
   }
-  .play-screen .slot {
-    height: 52px;
-    width: 40px;
-    font-size: 2rem;
+  .play-screen .slots {
+    --sw0: 40px;
+    --sh0: 52px;
+    --sf0: 2rem;
   }
   .map-screen > .plume-says .plume {
     width: 70px;
@@ -1464,10 +1469,10 @@ button {
   .key {
     --k: min(11.5vw, 84px, 7.6dvh);
   }
-  .play-screen .slot {
-    width: 70px;
-    height: 84px;
-    font-size: 3.2rem;
+  .play-screen .slots {
+    --sw0: 70px;
+    --sh0: 84px;
+    --sf0: 3.2rem;
   }
 }
 .rot-up {
