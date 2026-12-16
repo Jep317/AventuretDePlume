@@ -4,6 +4,7 @@ import { useToasts } from './state/announce'
 import { SplashScreen } from './screens/SplashScreen'
 import { MapScreen } from './screens/MapScreen'
 import { LevelScreen } from './screens/LevelScreen'
+import { FirstStepsScreen } from './screens/FirstStepsScreen'
 import { TrainingScreen } from './screens/TrainingScreen'
 import { ChallengeScreen } from './screens/ChallengeScreen'
 import { CollectionScreen } from './screens/CollectionScreen'
@@ -15,6 +16,7 @@ export type Route =
   | { name: 'splash' }
   | { name: 'map' }
   | { name: 'level'; id: string }
+  | { name: 'firststeps'; id: string }
   | { name: 'training'; id: string }
   | { name: 'challenge'; id: string }
   | { name: 'collection' }
@@ -42,6 +44,9 @@ export default function App() {
       break
     case 'level':
       screen = <LevelScreen go={go} id={route.id} key={route.id} />
+      break
+    case 'firststeps':
+      screen = <FirstStepsScreen go={go} id={route.id} key={route.id} />
       break
     case 'training':
       screen = <TrainingScreen go={go} id={route.id} key={route.id} />
