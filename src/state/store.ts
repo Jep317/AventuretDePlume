@@ -92,6 +92,15 @@ export function sanitize(raw: unknown): SaveData {
   for (const d of dictees) {
     const def = DEFAULT_DICTEES.find((x) => x.id === d.id)
     if (def) Object.assign(d, { island: def.island, kind: def.kind, branchOf: def.branchOf })
+    // Indices enrichis dans une mise à jour : on les reprend si ceux de la sauvegarde n'ont pas été modifiés
+    // (ils sont tous encore présents dans la nouvelle version du jeu).
+    if (def)
+      for (const w of d.words) {
+        const dw = def.words.find((x) => x.id === w.id && x.text === w.text)
+        const had = w.hints ?? []
+        if (dw?.hints && dw.hints.length > had.length && had.every((h) => dw.hints!.some((n) => n.text === h.text)))
+          w.hints = structuredClone(dw.hints)
+      }
     for (const k of ['island', 'kind', 'branchOf'] as const) if (d[k] === undefined) delete d[k]
   }
   dictees.sort(byOrder)
