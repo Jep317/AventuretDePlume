@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Go } from '../App'
 import { say } from '../audio/voice'
 import { Btn, GemCounter, PlumeSays, StarCounter, Stars } from '../components/ui'
@@ -15,6 +15,19 @@ export function MapScreen({ go }: { go: Go }) {
   const pending = useSave((s) => s.pendingChests)
   const [text, setText] = useState('')
   const [chest, setChest] = useState(false)
+  const mapRef = useRef<HTMLDivElement>(null)
+
+  // Centre la carte sur la dictée en cours (commencée, sinon la première sans étoile).
+  useEffect(() => {
+    const ps = dictees.map((d) => progressOf(save, d.id))
+    let k = ps.findIndex((p) => p.gauge > 0 && p.bestStars === 0)
+    if (k < 0) k = ps.findIndex((p) => p.bestStars === 0)
+    if (k < 0) k = 0
+    const el = mapRef.current?.querySelector<HTMLElement>(`[data-k="${k}"]`)
+    const box = mapRef.current
+    if (el && box) box.scrollTop = el.offsetTop - box.clientHeight / 2
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     const first = dictees[0]
@@ -55,7 +68,7 @@ export function MapScreen({ go }: { go: Go }) {
 
       <PlumeSays mood="smile" text={text} size={110} />
 
-      <div className="map">
+      <div className="map" ref={mapRef}>
         <div className="map-inner" style={{ height: H }}>
           <svg className="map-bg" viewBox={`0 0 100 ${H}`} preserveAspectRatio="none" aria-hidden="true">
             <polyline
@@ -82,6 +95,7 @@ export function MapScreen({ go }: { go: Go }) {
             return (
               <button
                 key={n.d.id}
+                data-k={i}
                 type="button"
                 className={`map-node ${p.bestStars > 0 ? 'done' : started ? 'current' : 'new'}`}
                 style={{ left: `${x}%`, top: y }}

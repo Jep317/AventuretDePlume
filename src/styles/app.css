@@ -1224,3 +1224,13 @@ button {
     height: 150px;
   }
 }
+/* La carte défile à l'intérieur de l'écran. */
+.route-map {
+  height: 100dvh;
+}
+.map-screen {
+  min-height: 0;
+}
+.map-screen .map {
+  min-height: 0;
+}
