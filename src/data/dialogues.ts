@@ -48,12 +48,15 @@ export const DIALOGUES = {
 
   // Récompenses
   chestGems: ['Tu gagnes {g} gemmes !'],
-  chestItem: ['Tu as trouvé : {item} ! Tu peux me le mettre dans la collection.'],
+  chestItem: ['Tu as trouvé : {item} ! Regarde, je l’ai déjà mis !'],
   badge: ['Nouveau badge : {badge} !'],
-  collectionIntro: ['Voici ma collection. Touche un objet pour me le mettre ou me l’enlever.'],
+  collectionIntro: ['Voici mon vestiaire ! Choisis une famille en haut, puis touche un objet pour me l’essayer.'],
+  slotPick: ['{slot} !'],
   buyItem: ['Merci ! J’adore : {item} !'],
   notEnoughGems: ['Il faut encore quelques gemmes. Continue à jouer pour en gagner !'],
-  wearItem: ['Ça me va bien ?', 'Je suis toute belle !'],
+  wearItem: ['{item} ! Ça me va bien ?', '{item} ! Je suis toute belle !', '{item} ! J’adore !'],
+  wearItemColors: ['{item} ! Touche les ronds en bas pour changer la couleur.'],
+  colorLocked: ['Cette couleur coûte {g} gemmes. Tu peux aussi la trouver dans un coffre !'],
   removeItem: ['D’accord, je l’enlève.'],
 
   // Réglages

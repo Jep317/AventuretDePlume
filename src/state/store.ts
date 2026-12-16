@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { DEFAULT_DICTEES } from '../data/dictees'
-import { ACCESSORIES, BADGES, CHEST_GEMS, GEMS_PER_STAR, type AccessoryId } from '../data/rewards'
+import { BADGES, CHEST_GEMS, GEMS_PER_STAR } from '../data/rewards'
+import { ALL_KEYS, COLOR_PRICE, ITEMS, keyOf, normalizeKey, onePerSlot, parseKey } from '../data/wardrobe'
 import type { Dictee, DicteeProgress, HistoryEntry, Outcome, WordStats } from '../engine/types'
 import { GAUGE_ERROR, GAUGE_GAIN, GEMS_FOR, MASTERY_DELTA, MASTERY_MAX, clamp, emptyStats } from '../engine/scoring'
 
@@ -9,7 +10,7 @@ import { GAUGE_ERROR, GAUGE_GAIN, GEMS_FOR, MASTERY_DELTA, MASTERY_MAX, clamp, e
  * exportable / importable en JSON depuis l'espace parent.
  */
 export const SAVE_KEY = 'plume.save'
-export const SAVE_VERSION = 1
+export const SAVE_VERSION = 2
 
 export interface Settings {
   volume: number // 0..1, voix et effets
@@ -29,8 +30,10 @@ export interface SaveData {
   gems: number
   pendingChests: number
   chestsOpened: number
-  owned: AccessoryId[]
-  equipped: AccessoryId[]
+  /** Objets gagnés, une clé « id:couleur » par couleur (version 1 : « hat », « scarf »…). */
+  owned: string[]
+  /** Objets portés (clés « id:couleur »), un par emplacement. */
+  equipped: string[]
   badges: string[]
   totals: { solved: number; perfects: number }
   settings: Settings
@@ -85,7 +88,11 @@ export function sanitize(raw: unknown): SaveData {
     if (!dictees.some((x) => x.id === d.id) && !removed.includes(d.id)) dictees.push(structuredClone(d))
   }
   dictees.sort((a, b) => a.number - b.number)
-  const validAcc = new Set(ACCESSORIES.map((a) => a.id))
+  // Vestiaire : les anciennes clés (« hat ») deviennent « hat:violet » (couleur d'origine).
+  const owned = [...new Set((Array.isArray(r.owned) ? r.owned : []).map(normalizeKey).filter((k): k is string => !!k))]
+  const equipped = onePerSlot(
+    (Array.isArray(r.equipped) ? r.equipped : []).map(normalizeKey).filter((k): k is string => !!k && owned.includes(k)),
+  )
   return {
     ...base,
     ...r,
@@ -94,8 +101,8 @@ export function sanitize(raw: unknown): SaveData {
     progress: typeof r.progress === 'object' && r.progress ? r.progress : {},
     gems: Math.max(0, Number(r.gems) || 0),
     pendingChests: Math.max(0, Number(r.pendingChests) || 0),
-    owned: (r.owned ?? []).filter((a) => validAcc.has(a)),
-    equipped: (r.equipped ?? []).filter((a) => validAcc.has(a)),
+    owned,
+    equipped,
     badges: Array.isArray(r.badges) ? r.badges : [],
     removedDefaults: removed,
     totals: { ...base.totals, ...(r.totals ?? {}) },
@@ -251,51 +258,85 @@ export function recordChallengeEnd(dicteeId: string, stars: number): Gains & { n
   return gains
 }
 
-export type ChestContent = { kind: 'item'; id: AccessoryId } | { kind: 'gems'; amount: number }
+export type ChestContent = { kind: 'item'; key: string } | { kind: 'gems'; amount: number }
+
+/** Badges du vestiaire : tous les objets, ou toutes les couleurs d'un objet. */
+function wardrobeBadges(owned: string[]): string[] {
+  const b: string[] = []
+  if (ITEMS.every((i) => i.colors.some((c) => owned.includes(keyOf(i.id, c))))) b.push('collector')
+  if (ITEMS.some((i) => i.colors.every((c) => owned.includes(keyOf(i.id, c))))) b.push('rainbow')
+  return b
+}
+
+const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
+
+/** Ajoute un objet gagné et le met tout de suite à Plume (à la place de celui du même emplacement). */
+function gain(s: SaveData, key: string): SaveData {
+  return { ...s, owned: [...s.owned, key], equipped: onePerSlot([...s.equipped, key]) }
+}
 
 export function openChest(): { content: ChestContent; badges: string[] } | null {
   let result: { content: ChestContent; badges: string[] } | null = null
   setState((s0) => {
     if (s0.pendingChests <= 0) return s0
-    const unowned = ACCESSORIES.filter((a) => !s0.owned.includes(a.id))
-    // Le premier coffre contient toujours un accessoire, ensuite une chance sur deux.
-    const giveItem = unowned.length > 0 && (s0.chestsOpened === 0 || Math.random() < 0.5)
+    const missing = ALL_KEYS.filter((k) => !s0.owned.includes(k))
+    // Le premier coffre contient toujours un objet, ensuite sept fois sur dix.
+    const giveItem = missing.length > 0 && (s0.chestsOpened === 0 || Math.random() < 0.7)
     let s: SaveData = { ...s0, pendingChests: s0.pendingChests - 1, chestsOpened: s0.chestsOpened + 1 }
     let content: ChestContent
     if (giveItem) {
-      const item = unowned[Math.floor(Math.random() * unowned.length)]
-      content = { kind: 'item', id: item.id }
-      s = { ...s, owned: [...s.owned, item.id], equipped: [...s.equipped, item.id] }
+      const has = (id: string) => s0.owned.some((k) => k.startsWith(id + ':'))
+      const newItems = ITEMS.filter((i) => !has(i.id))
+      const newColors = missing.filter((k) => has(parseKey(k)!.item.id))
+      // Une fois sur deux une nouvelle couleur d'un objet déjà gagné, sinon un nouvel objet.
+      const key =
+        newColors.length && (!newItems.length || Math.random() < 0.5)
+          ? pick(newColors)
+          : (() => {
+              const it = pick(newItems)
+              return keyOf(it.id, it.colors[0])
+            })()
+      content = { kind: 'item', key }
+      s = gain(s, key)
     } else {
       const amount = CHEST_GEMS.min + Math.floor(Math.random() * (CHEST_GEMS.max - CHEST_GEMS.min + 1))
       content = { kind: 'gems', amount }
       s = { ...s, gems: s.gems + amount }
     }
-    const r = awardBadges(s, s.owned.length >= ACCESSORIES.length ? ['collector'] : [])
+    const r = awardBadges(s, wardrobeBadges(s.owned))
     result = { content, badges: r.newBadges }
     return r.s
   })
   return result
 }
 
-export function buyAccessory(id: AccessoryId): { ok: boolean; badges: string[] } {
-  const acc = ACCESSORIES.find((a) => a.id === id)!
+/** Prix d'un objet dans une couleur : prix de l'objet, ou d'une couleur en plus s'il est déjà gagné. */
+export function priceOf(owned: string[], key: string): number {
+  const p = parseKey(key)!
+  return owned.some((k) => k.startsWith(p.item.id + ':')) ? COLOR_PRICE : p.item.price
+}
+
+export function buyItem(key: string): { ok: boolean; badges: string[] } {
   let res = { ok: false, badges: [] as string[] }
   setState((s0) => {
-    if (s0.owned.includes(id) || s0.gems < acc.price) return s0
-    const s: SaveData = { ...s0, gems: s0.gems - acc.price, owned: [...s0.owned, id], equipped: [...s0.equipped, id] }
-    const r = awardBadges(s, s.owned.length >= ACCESSORIES.length ? ['collector'] : [])
+    const price = priceOf(s0.owned, key)
+    if (s0.owned.includes(key) || s0.gems < price) return s0
+    const s = gain({ ...s0, gems: s0.gems - price }, key)
+    const r = awardBadges(s, wardrobeBadges(s.owned))
     res = { ok: true, badges: r.newBadges }
     return r.s
   })
   return res
 }
 
-export function toggleEquip(id: AccessoryId) {
-  setState((s) => ({
-    ...s,
-    equipped: s.equipped.includes(id) ? s.equipped.filter((e) => e !== id) : [...s.equipped, id],
-  }))
+/** Met un objet gagné à Plume (remplace celui du même emplacement). */
+export function wear(key: string) {
+  setState((s) => (s.owned.includes(key) ? { ...s, equipped: onePerSlot([...s.equipped, key]) } : s))
+}
+
+/** Enlève l'objet porté (toutes couleurs). */
+export function takeOff(itemId: string) {
+  setState((s) => ({ ...s, equipped: s.equipped.filter((k) => !k.startsWith(itemId + ':')) }))
 }
 
 export function updateSettings(patch: Partial<Settings>) {

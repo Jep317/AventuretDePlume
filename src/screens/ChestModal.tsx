@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { say } from '../audio/voice'
 import { sfx } from '../audio/sfx'
-import { ACCESSORIES } from '../data/rewards'
+import { itemName } from '../data/wardrobe'
 import { ChestIcon, GemIcon, CheckIcon } from '../components/Icons'
 import { Plume } from '../components/Plume'
 import { Btn, Confetti, Overlay } from '../components/ui'
@@ -21,8 +21,7 @@ export function ChestModal({ onClose }: { onClose: () => void }) {
     sfx('chest')
     setContent(r.content)
     if (r.content.kind === 'item') {
-      const item = ACCESSORIES.find((a) => a.id === (r.content as { id: string }).id)!
-      say('chestItem', { item: item.name })
+      say('chestItem', { item: itemName(r.content.key) })
     } else say('chestGems', { g: r.content.amount })
     announceBadges(r.badges)
   }
@@ -37,7 +36,7 @@ export function ChestModal({ onClose }: { onClose: () => void }) {
         <div className="chest-content">
           <Confetti />
           {content.kind === 'item' ? (
-            <Plume mood="joy" size={170} accessories={[content.id]} bounceKey="chest" />
+            <Plume mood="joy" size={170} accessories={[content.key]} bounceKey="chest" />
           ) : (
             <div className="gem-win">
               <GemIcon size={90} />

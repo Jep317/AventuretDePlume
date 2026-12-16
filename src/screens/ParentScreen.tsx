@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { ALL_KEYS as ALL_ITEM_KEYS, ITEMS } from '../data/wardrobe'
 import type { Go } from '../App'
 import { sayText, sayWord, speechSupported, stopSpeaking, useFrenchVoices } from '../audio/voice'
 import { line } from '../data/dialogues'
@@ -118,7 +119,11 @@ function ProgressTab() {
           <b>
             {s.badges.length}/{BADGES.length}
           </b>{' '}
-          · accessoires : <b>{s.owned.length}/4</b>
+          · vestiaire : <b>{new Set(s.owned.map((k) => k.split(':')[0])).size}/{ITEMS.length}</b> objets,{' '}
+          <b>
+            {s.owned.length}/{ALL_ITEM_KEYS.length}
+          </b>{' '}
+          couleurs
         </p>
       </section>
       <section className="pcard">

@@ -1,19 +1,4 @@
-/** Accessoires de Plume : tous gratuits, débloqués avec les gemmes gagnées en jouant ou trouvés dans les coffres. */
-export interface Accessory {
-  id: AccessoryId
-  name: string // affiché et prononcé : « le chapeau »
-  price: number
-  slot: 'head' | 'neck' | 'eyes' | 'back'
-}
-export type AccessoryId = 'hat' | 'scarf' | 'glasses' | 'bag'
-
-export const ACCESSORIES: Accessory[] = [
-  { id: 'hat', name: 'le chapeau', price: 15, slot: 'head' },
-  { id: 'scarf', name: 'l’écharpe', price: 20, slot: 'neck' },
-  { id: 'glasses', name: 'les lunettes', price: 25, slot: 'eyes' },
-  { id: 'bag', name: 'le sac à dos', price: 30, slot: 'back' },
-]
-
+/** Récompenses : badges et gemmes. Les objets du vestiaire sont dans wardrobe.tsx. */
 export interface Badge {
   id: string
   name: string
@@ -29,7 +14,8 @@ export const BADGES: Badge[] = [
   { id: 'challenge', name: 'Défi relevé', icon: '🏆', description: 'Terminer un défi final.' },
   { id: 'three-stars', name: 'Trois étoiles', icon: '🌟', description: 'Gagner trois étoiles à un défi.' },
   { id: 'words-30', name: 'Grand écrivain', icon: '📜', description: 'Réussir trente mots.' },
-  { id: 'collector', name: 'Collectionneur', icon: '🎒', description: 'Débloquer tous les accessoires de Plume.' },
+  { id: 'rainbow', name: 'Arc-en-ciel', icon: '🌈', description: 'Gagner toutes les couleurs d’un objet du vestiaire.' },
+  { id: 'collector', name: 'Collectionneur', icon: '🎒', description: 'Gagner tous les objets du vestiaire de Plume.' },
 ]
 
 export const CHEST_GEMS = { min: 5, max: 10 }

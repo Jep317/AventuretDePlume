@@ -1,16 +1,22 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Go } from '../App'
 import { say, sayText } from '../audio/voice'
 import { sfx } from '../audio/sfx'
-import { ACCESSORIES, BADGES } from '../data/rewards'
+import { BADGES } from '../data/rewards'
+import { COLORS, COLOR_PRICE, ITEMS, SLOTS, itemName, keyOf, type Item, type Slot } from '../data/wardrobe'
 import { Btn, GemCounter, PlumeSays } from '../components/ui'
 import { ChestIcon, GemIcon, HomeIcon, LockIcon } from '../components/Icons'
-import { Plume, type Mood } from '../components/Plume'
-import { buyAccessory, toggleEquip, useSave } from '../state/store'
+import { ItemThumb, type Mood } from '../components/Plume'
+import { buyItem, takeOff, useSave, wear } from '../state/store'
 import { announceBadges } from '../state/announce'
 import { ChestModal } from './ChestModal'
 
-/** Collection : accessoires de Plume et badges. */
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
+
+/**
+ * Vestiaire de Plume : une rangée de familles (chapeaux, lunettes…), les objets de
+ * la famille choisie, et en bas les couleurs de l'objet touché.
+ */
 export function CollectionScreen({ go }: { go: Go }) {
   const owned = useSave((s) => s.owned)
   const equipped = useSave((s) => s.equipped)
@@ -21,34 +27,81 @@ export function CollectionScreen({ go }: { go: Go }) {
   const [mood, setMood] = useState<Mood>('smile')
   const [bounce, setBounce] = useState(0)
   const [chest, setChest] = useState(false)
+  const [slot, setSlot] = useState<Slot>('head')
+  const [selected, setSelected] = useState<string | null>(null)
+  const colorHintSaid = useRef(false)
 
   useEffect(() => {
     setText(say('collectionIntro'))
   }, [])
 
-  const tapItem = (id: (typeof ACCESSORIES)[number]['id']) => {
-    const a = ACCESSORIES.find((x) => x.id === id)!
+  const hasColor = (item: Item, c: string) => owned.includes(`${item.id}:${c}`)
+  const hasItem = (item: Item) => item.colors.some((c) => hasColor(item, c))
+  const wornKey = (item: Item) => equipped.find((k) => k.startsWith(item.id + ':'))
+  /** Couleur montrée sur la vignette : celle portée, sinon la première gagnée, sinon celle de départ. */
+  const shownKey = (item: Item) =>
+    wornKey(item) ?? keyOf(item.id, item.colors.find((c) => hasColor(item, c)) ?? item.colors[0])
+
+  const react = (m: Mood, t: string) => {
+    setMood(m)
+    setText(t)
     setBounce((b) => b + 1)
-    if (owned.includes(id)) {
-      const wearing = equipped.includes(id)
-      toggleEquip(id)
-      setMood(wearing ? 'smile' : 'joy')
-      setText(say(wearing ? 'removeItem' : 'wearItem'))
+  }
+
+  const pickSlot = (s: Slot) => {
+    setSlot(s)
+    setSelected(null)
+    setText(say('slotPick', { slot: SLOTS.find((x) => x.id === s)!.name }))
+  }
+
+  const tapItem = (item: Item) => {
+    if (!hasItem(item)) {
+      if (gems >= item.price) {
+        const key = keyOf(item.id, item.colors[0])
+        const r = buyItem(key)
+        if (r.ok) {
+          sfx('chest')
+          setSelected(item.id)
+          react('joy', say('buyItem', { item: itemName(key) }))
+          announceBadges(r.badges)
+        }
+      } else react('encourage', say('notEnoughGems'))
       return
     }
-    if (gems >= a.price) {
-      const r = buyAccessory(id)
+    const worn = wornKey(item)
+    if (worn && selected === item.id) {
+      takeOff(item.id)
+      react('smile', say('removeItem'))
+      return
+    }
+    const key = shownKey(item)
+    wear(key)
+    setSelected(item.id)
+    const name = cap(itemName(key))
+    if (item.colors.length > 1 && !colorHintSaid.current) {
+      colorHintSaid.current = true
+      react('joy', say('wearItemColors', { item: name }))
+    } else react('joy', say('wearItem', { item: name }))
+  }
+
+  const tapColor = (item: Item, c: (typeof item.colors)[number]) => {
+    const key = keyOf(item.id, c)
+    if (owned.includes(key)) {
+      wear(key)
+      react('joy', say('wearItem', { item: cap(itemName(key)) }))
+    } else if (gems >= COLOR_PRICE) {
+      const r = buyItem(key)
       if (r.ok) {
         sfx('chest')
-        setMood('joy')
-        setText(say('buyItem', { item: a.name }))
+        react('joy', say('buyItem', { item: itemName(key) }))
         announceBadges(r.badges)
       }
-    } else {
-      setMood('encourage')
-      setText(say('notEnoughGems'))
-    }
+    } else react('encourage', say('colorLocked', { g: COLOR_PRICE }))
   }
+
+  const sel = ITEMS.find((i) => i.id === selected)
+  const selItem = sel && hasItem(sel) && sel.slot === slot ? sel : undefined
+  const items = ITEMS.filter((i) => i.slot === slot)
 
   return (
     <main className="screen collection-screen">
@@ -67,32 +120,89 @@ export function CollectionScreen({ go }: { go: Go }) {
         </div>
       </header>
 
-      <PlumeSays mood={mood} text={text} size={150} bounceKey={bounce} />
+      <div className="wardrobe-stage">
+        <PlumeSays mood={mood} text={text} size={130} bounceKey={bounce} />
+        <nav className="slot-tabs" aria-label="Familles d’objets">
+          {SLOTS.map((s) => {
+            const icon = ITEMS.find((i) => i.id === s.icon)!
+            return (
+              <button
+                key={s.id}
+                type="button"
+                className={`slot-tab ${slot === s.id ? 'active' : ''}`}
+                aria-label={s.name}
+                aria-pressed={slot === s.id}
+                onClick={() => {
+                  sfx('tap')
+                  pickSlot(s.id)
+                }}
+              >
+                <ItemThumb itemKey={keyOf(icon.id, icon.colors[0])} slot={s.id} size={46} ghost={s.id === 'body'} />
+              </button>
+            )
+          })}
+        </nav>
+      </div>
 
       <section className="items">
-        {ACCESSORIES.map((a) => {
-          const has = owned.includes(a.id)
-          const on = equipped.includes(a.id)
-          const can = gems >= a.price
+        {items.map((item) => {
+          const has = hasItem(item)
+          const on = !!wornKey(item)
+          const can = gems >= item.price
           return (
             <button
-              key={a.id}
+              key={item.id}
               type="button"
-              className={`item ${has ? 'owned' : 'locked'} ${on ? 'on' : ''} ${!has && can ? 'affordable' : ''}`}
-              aria-label={has ? a.name : `${a.name}, ${a.price} gemmes`}
-              onClick={() => tapItem(a.id)}
+              className={`item ${has ? 'owned' : 'locked'} ${on ? 'on' : ''} ${!has && can ? 'affordable' : ''} ${selItem?.id === item.id ? 'selected' : ''}`}
+              aria-label={has ? item.name : `${item.name}, ${item.price} gemmes`}
+              onClick={() => tapItem(item)}
             >
-              <Plume size={78} accessories={[a.id]} mood="neutral" talking={false} className={has ? '' : 'silhouette'} />
-              {!has && (
+              <span className={has ? '' : 'silhouette'}>
+                <ItemThumb itemKey={shownKey(item)} slot={item.slot} size={76} ghost={item.slot === 'body'} />
+              </span>
+              {has ? (
+                <span className="color-dots" aria-hidden="true">
+                  {item.colors.map((c) => (
+                    <i key={c} className={hasColor(item, c) ? 'got' : ''} style={hasColor(item, c) ? { background: COLORS[c].hex } : undefined} />
+                  ))}
+                </span>
+              ) : (
                 <span className="price">
                   {can ? <GemIcon size={22} /> : <LockIcon size={18} />}
-                  {a.price}
+                  {item.price}
                 </span>
               )}
             </button>
           )
         })}
       </section>
+
+      {selItem && (
+        <div className="color-bar" key={selItem.id}>
+          {selItem.colors.map((c) => {
+            const key = keyOf(selItem.id, c)
+            const got = owned.includes(key)
+            const on = equipped.includes(key)
+            return (
+              <button
+                key={c}
+                type="button"
+                className={`swatch ${got ? 'got' : 'locked'} ${on ? 'on' : ''} ${!got && gems >= COLOR_PRICE ? 'affordable' : ''}`}
+                style={{ '--sw': COLORS[c].hex } as React.CSSProperties}
+                aria-label={got ? itemName(key) : `${itemName(key)}, ${COLOR_PRICE} gemmes`}
+                onClick={() => tapColor(selItem, c)}
+              >
+                {!got && (
+                  <span className="swatch-price">
+                    {gems >= COLOR_PRICE ? <GemIcon size={16} /> : <LockIcon size={14} />}
+                    {COLOR_PRICE}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+      )}
 
       <h2 className="section-title" aria-label="Badges">
         🏅

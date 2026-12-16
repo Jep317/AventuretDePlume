@@ -1,4 +1,5 @@
-import type { AccessoryId } from '../data/rewards'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { SLOTS, renderLayer, type Slot } from '../data/wardrobe'
 import { useSave } from '../state/store'
 import { useSpeaking } from '../audio/voice'
 
@@ -7,8 +8,8 @@ export type Mood = 'neutral' | 'smile' | 'joy' | 'encourage' | 'surprised' | 'sa
 interface Props {
   mood?: Mood
   size?: number
-  /** Accessoires à afficher ; par défaut ceux que l'enfant a équipés. */
-  accessories?: AccessoryId[]
+  /** Objets portés (clés « id:couleur ») ; par défaut ceux que l'enfant a choisis. */
+  accessories?: string[]
   /** Petit rebond (à changer de valeur pour rejouer l'animation). */
   bounceKey?: number | string
   className?: string
@@ -41,7 +42,8 @@ export function Plume({ mood = 'neutral', size = 160, accessories, bounceKey, cl
   const acc = accessories ?? equipped
   const speaking = useSpeaking()
   const isTalking = talking ?? speaking
-  const has = (a: AccessoryId) => acc.includes(a)
+  const clipId = `plume-body-${useId().replace(/:/g, '')}`
+  const clip = `url(#${clipId})`
   const wingsUp = mood === 'joy'
   const oneWingUp = mood === 'encourage'
 
@@ -55,14 +57,13 @@ export function Plume({ mood = 'neutral', size = 160, accessories, bounceKey, cl
       role="img"
       aria-label="Plume la chouette"
     >
-      {/* Sac à dos (derrière) */}
-      {has('bag') && (
-        <g>
-          <rect x="138" y="118" width="38" height="54" rx="12" fill="#D9423E" />
-          <rect x="143" y="140" width="28" height="22" rx="6" fill="#B8322F" />
-          <rect x="154" y="146" width="7" height="6" rx="1.5" fill="#F3D27A" />
-        </g>
-      )}
+      <defs>
+        <clipPath id={clipId}>
+          <ellipse cx="100" cy="132" rx="64" ry="78" />
+        </clipPath>
+      </defs>
+      {/* Objets portés derrière Plume (sac, cape…) */}
+      {renderLayer('back', acc, clip)}
 
       {/* Aigrettes */}
       <path d="M54 72 L44 38 Q64 44 80 60 Z" fill={C.tuft} />
@@ -95,13 +96,8 @@ export function Plume({ mood = 'neutral', size = 160, accessories, bounceKey, cl
         <path d="M100 186 q6 6 12 0" />
       </g>
 
-      {/* Bretelles du sac */}
-      {has('bag') && (
-        <g fill="#D9423E">
-          <path d="M138 96 Q150 100 152 124 L146 176 L138 174 L143 126 Q140 108 132 102 Z" />
-          <rect x="140" y="140" width="10" height="8" rx="2" fill="#C9CBD2" />
-        </g>
-      )}
+      {/* Habits (manteau, pull…) et bretelles */}
+      {renderLayer('body', acc, clip)}
 
       {/* Masque du visage */}
       <path
@@ -122,41 +118,16 @@ export function Plume({ mood = 'neutral', size = 160, accessories, bounceKey, cl
       {/* Bec */}
       <Beak mood={mood} talking={isTalking} />
 
-      {/* Écharpe */}
-      {has('scarf') && (
-        <g>
-          <path d="M50 128 Q100 150 150 128 L152 142 Q100 166 48 142 Z" fill="#E8505B" />
-          <path d="M66 136 l4 16 M84 141 l2 17 M104 143 l0 17 M124 140 l-2 17" stroke="#F7C948" strokeWidth="5" />
-          <path d="M120 146 L132 188 L118 190 L110 150 Z" fill="#E8505B" />
-          <path d="M118 182 h15 M116 172 h13" stroke="#F7C948" strokeWidth="4" />
-        </g>
-      )}
-
-      {/* Lunettes */}
-      {has('glasses') && (
-        <g fill="rgba(255,255,255,0.18)" stroke="#3D3F8F" strokeWidth="5">
-          <circle cx="74" cy="96" r="26" />
-          <circle cx="126" cy="96" r="26" />
-          <path d="M98 92 Q100 88 102 92" fill="none" />
-          <path d="M48 92 L38 88 M152 92 L162 88" />
-        </g>
-      )}
-
-      {/* Chapeau de magicien */}
-      {has('hat') && (
-        <g transform="rotate(-8 100 60)">
-          <path d="M66 62 Q100 -14 112 2 Q118 30 136 62 Z" fill="#7B5CC4" />
-          <ellipse cx="100" cy="62" rx="46" ry="10" fill="#6346AE" />
-          <path d="M70 56 Q100 64 132 56 L134 62 Q100 70 68 62 Z" fill="#F7C948" />
-          <path d="M104 22 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#F7C948" />
-        </g>
-      )}
+      {renderLayer('neck', acc, clip)}
+      {renderLayer('eyes', acc, clip)}
+      {renderLayer('head', acc, clip)}
 
       {/* Pattes */}
       <g fill={C.feet}>
         <path d="M74 204 q-8 10 -2 14 q4 -6 8 -4 q2 -6 8 -2 q4 -8 -4 -10 Z" />
         <path d="M126 204 q8 10 2 14 q-4 -6 -8 -4 q-2 -6 -8 -2 q-4 -8 4 -10 Z" />
       </g>
+      {renderLayer('feet', acc, clip)}
     </svg>
   )
 }
@@ -226,5 +197,46 @@ function Beak({ mood, talking }: { mood: Mood; talking: boolean }) {
       <path d="M89 110 Q100 102 111 110 Q106 122 100 128 Q94 122 89 110 Z" fill={C.beak} />
       <path d="M94 112 Q100 108 106 112" stroke={C.beakDark} strokeWidth="2" fill="none" strokeLinecap="round" />
     </g>
+  )
+}
+
+/**
+ * Vignette d'un objet seul, cadrée automatiquement sur le dessin
+ * (avec, en option, l'ombre de Plume en fond pour montrer où il se porte).
+ */
+export function ItemThumb({ itemKey, slot, size = 64, ghost = false }: { itemKey: string; slot: Slot; size?: number; ghost?: boolean }) {
+  const clipId = `thumb-body-${useId().replace(/:/g, '')}`
+  const clip = `url(#${clipId})`
+  const art = useRef<SVGGElement>(null)
+  const [view, setView] = useState(() => SLOTS.find((s) => s.id === slot)!.view)
+  useLayoutEffect(() => {
+    try {
+      const b = art.current?.getBBox()
+      if (!b || !b.width) return
+      const side = Math.max(b.width, b.height) + 8
+      const v = `${(b.x + b.width / 2 - side / 2).toFixed(1)} ${(b.y + b.height / 2 - side / 2).toFixed(1)} ${side.toFixed(1)} ${side.toFixed(1)}`
+      setView((old) => (old === v ? old : v))
+    } catch {
+      /* getBBox indisponible : on garde le cadrage de l'emplacement */
+    }
+  }, [itemKey])
+  return (
+    <svg viewBox={view} width={size} height={size} className="item-thumb" aria-hidden="true">
+      <defs>
+        <clipPath id={clipId}>
+          <ellipse cx="100" cy="132" rx="64" ry="78" />
+        </clipPath>
+      </defs>
+      {ghost && (
+        <g fill="#2B2B3A" opacity="0.07">
+          <ellipse cx="100" cy="132" rx="64" ry="78" />
+        </g>
+      )}
+      <g ref={art}>
+        {(['back', 'body', 'neck', 'eyes', 'head', 'feet'] as const).map((l) => (
+          <g key={l}>{renderLayer(l, [itemKey], clip)}</g>
+        ))}
+      </g>
+    </svg>
   )
 }
