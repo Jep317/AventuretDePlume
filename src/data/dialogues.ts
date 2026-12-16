@@ -43,8 +43,11 @@ export const DIALOGUES = {
   // Dictée complète (étoile bleue)
   levelDictationReady: ['Tu as fini le défi ! Tu peux essayer la grande dictée pour gagner l’étoile bleue.'],
   levelDictationLocked: ['La grande dictée s’ouvre après le défi. Touche d’abord le trophée !'],
-  dictationIntro: ['C’est la grande dictée ! Écoute toute l’histoire. Ensuite, j’écris une partie et tu écris les morceaux gris.'],
-  dictationWrite: ['Écris : {part}', 'À toi : {part}', 'Maintenant : {part}'],
+  dictationIntro: ['C’est la grande dictée ! J’écris une partie, et toi, tu écris les morceaux gris. Écoute bien la phrase.'],
+  dictationListen: ['Écoute la phrase.', 'Nouvelle phrase. Écoute bien.'],
+  dictationStart: ['Commence par écrire : {part}'],
+  dictationContinue: ['Continue avec : {part}'],
+  dictationWrite: ['Écris : {part}'],
   dictationRetry: ['Presque ! Regarde la case rouge, et corrige.', 'Pas tout à fait. Regarde la case rouge, tu peux corriger.'],
   dictationMiss: ['Ce n’est pas grave ! Voici comment on l’écrit.'],
   dictationSuccess: ['Bravo !', 'Juste !', 'Bien écrit !'],

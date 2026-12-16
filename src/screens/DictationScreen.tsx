@@ -4,7 +4,7 @@ import { line } from '../data/dialogues'
 import { say, sayParts } from '../audio/voice'
 import { sfx } from '../audio/sfx'
 import { chars, diagnose, normalize } from '../engine/spelling'
-import { expected, parseDictation, plainText, sentenceOf, type DictationPart } from '../engine/dictation'
+import { expected, parseDictation, sentenceOf, type DictationPart } from '../engine/dictation'
 import { Keyboard } from '../components/Keyboard'
 import { Slots } from '../components/Slots'
 import { Plume, type Mood } from '../components/Plume'
@@ -28,12 +28,33 @@ import { ChestModal } from './ChestModal'
 
 type Blank = Extract<DictationPart, { kind: 'blank' }>
 
-/** Paroles d'un morceau à écrire : la consigne, puis le morceau lentement. */
-function partSpeech(b: Blank, intro?: string) {
-  const parts: Parameters<typeof sayParts>[0] = []
-  if (intro) parts.push({ text: intro }, { pause: 300 })
-  parts.push({ text: line('dictationWrite', { part: '' }).replace(/\s*$/, '') }, { pause: 200 }, { text: b.text, rate: 0.7 })
-  return parts
+type Speech = Parameters<typeof sayParts>[0]
+const slow = (b: Blank): Speech => [{ pause: 200 }, { text: b.text, rate: 0.7 }]
+
+/** Le morceau seul (bouton haut-parleur). */
+function partSpeech(b: Blank): Speech {
+  return [{ text: line('dictationWrite', { part: '' }).trim() }, ...slow(b)]
+}
+
+/**
+ * Consigne quand on arrive sur un morceau :
+ *  - nouvelle phrase : Plume lit la phrase entière, puis « Commence par écrire : … » ;
+ *  - même phrase : « Bravo ! Continue avec : … ».
+ */
+function arriveSpeech(parts: DictationPart[], blanks: Blank[], k: number, before: Speech = []): Speech {
+  const b = blanks[k]
+  const sentence = sentenceOf(parts, b.index)
+  const sameSentence = k > 0 && sentenceOf(parts, blanks[k - 1].index) === sentence
+  if (sameSentence) return [...before, { text: line('dictationContinue', { part: '' }).trim() }, ...slow(b)]
+  return [
+    ...before,
+    { text: line('dictationListen') },
+    { pause: 300 },
+    { text: sentence, rate: 0.8 },
+    { pause: 600 },
+    { text: line('dictationStart', { part: '' }).trim() },
+    ...slow(b),
+  ]
 }
 
 /**
@@ -67,7 +88,7 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
   const start = () => {
     const intro = line('dictationIntro')
     setText(intro)
-    sayParts([{ text: intro }, { pause: 400 }, { text: plainText(d.text ?? ''), rate: 0.8 }, { pause: 700 }, ...partSpeech(blanks[0])])
+    sayParts(arriveSpeech(parts, blanks, 0, [{ text: intro }, { pause: 400 }]))
   }
 
   useEffect(() => {
@@ -104,7 +125,14 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
       setPhase('ok')
       setErrorIndex(null)
       react('joy')
-      setText(say('dictationSuccess'))
+      if (i + 1 >= blanks.length) {
+        setText(say('dictationSuccess'))
+        return
+      }
+      // Bravo, puis on enchaîne tout seul sur le morceau suivant.
+      const bravo = line('dictationSuccess')
+      setText(bravo)
+      goTo(i + 1, [{ text: bravo }, { pause: 250 }])
       return
     }
     if (errs === 0) {
@@ -123,17 +151,21 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
     setText(say('dictationMiss'))
   }
 
-  const onNext = () => {
-    if (i + 1 >= blanks.length) return finish(results)
-    setI(i + 1)
+  const goTo = (k: number, before: Speech = []) => {
+    setI(k)
     setInput([])
     setErrs(0)
     setErrorIndex(null)
     setPhase('typing')
     react('smile')
-    const intro = line('nextWord')
-    setText(intro)
-    sayParts(partSpeech(blanks[i + 1]))
+    const sp = arriveSpeech(parts, blanks, k, before)
+    setText(sp.map((x) => ('text' in x ? x.text : '')).filter(Boolean).slice(-2).join(' '))
+    sayParts(sp)
+  }
+
+  const onNext = () => {
+    if (i + 1 >= blanks.length) return finish(results)
+    goTo(i + 1)
   }
 
   const restart = () => {
