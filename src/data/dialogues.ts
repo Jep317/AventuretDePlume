@@ -53,7 +53,12 @@ export const DIALOGUES = {
   collectionIntro: ['Voici mon vestiaire ! Choisis une famille en haut, puis touche un objet pour me l’essayer.'],
   slotPick: ['{slot} !'],
   confirmBuy: [
-    'Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
+    'Regarde comme je suis élégante avec ça ! Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
+    'Waouh ! Je suis la plus belle chouette de la forêt ! Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
+    'Hi hi ! Ça me va à merveille, non ? Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
+    'Oh là là, quelle classe ! On dirait une star ! Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
+    'Tu as vu ? Même le hibou du voisin va être jaloux ! Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
+    'Je me trouve trop jolie comme ça ! Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
   ],
   cancelBuy: ['D’accord, on garde tes gemmes !'],
   buyItem: ['Merci ! J’adore : {item} !'],

@@ -81,7 +81,7 @@ export function CollectionScreen({ go }: { go: Go }) {
   /** Plume demande gentiment de confirmer avant de dépenser des gemmes. */
   const askBuy = (key: string) => {
     setConfirm(key)
-    setMood('encourage')
+    setMood('joy')
     setText(say('confirmBuy', { item: itemName(key), g: priceOf(owned, key) }))
   }
 
@@ -242,7 +242,7 @@ export function CollectionScreen({ go }: { go: Go }) {
       {confirm && (
         <Overlay onClose={cancelBuy}>
           <div className="confirm-buy">
-            <Plume mood="encourage" size={150} accessories={onePerSlot([...equipped, confirm])} />
+            <Plume mood="joy" size={170} bounceKey={confirm} accessories={onePerSlot([...equipped, confirm])} />
             <div className="confirm-price" aria-label={`${priceOf(owned, confirm)} gemmes`}>
               <GemIcon size={44} />
               <span>{priceOf(owned, confirm)}</span>
