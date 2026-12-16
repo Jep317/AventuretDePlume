@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { earnsBlueStar, expected, hasDictation, parseDictation, plainText, sentenceOf } from './dictation'
+import { checkPart, earnsBlueStar, expected, hasDictation, parseDictation, plainText, sentenceOf } from './dictation'
 import { DEFAULT_DICTEES } from '../data/dictees'
 import { ALL_KEYS } from '../components/Keyboard'
 import { chars } from './spelling'
@@ -32,5 +32,23 @@ describe('dictée complète', () => {
     for (const d of withText)
       for (const p of parseDictation(d.text!))
         if (p.kind === 'blank') for (const c of chars(expected(p.text))) expect(ALL_KEYS.has(c), `${d.id} « ${c} »`).toBe(true)
+  })
+  it('correction mot par mot : une chance par mot faux', () => {
+    let c = checkPart('un garcon arive', 'Un garçon arrive')
+    expect(c).toMatchObject({ kind: 'fix', words: ['un', '', 'arive'], hole: 1, used: [1] })
+    // garçon corrigé : arrive a encore sa chance
+    c = checkPart('un garçon arive', 'Un garçon arrive', [1])
+    expect(c).toMatchObject({ kind: 'fix', words: ['un', 'garçon', ''], hole: 2, used: [1, 2], revealed: [] })
+    // garçon toujours faux après sa chance : montré, puis arrive vidé
+    c = checkPart('un garsson arive', 'Un garçon arrive', [1])
+    expect(c).toMatchObject({ kind: 'fix', words: ['un', 'garçon', ''], hole: 2, revealed: [1], newlyRevealed: [1] })
+    // tout juste
+    expect(checkPart('un garçon arrive', 'Un garçon arrive', [1, 2], [1])).toEqual({ kind: 'correct', revealed: [1] })
+  })
+  it('mot oublié, mot en trop', () => {
+    expect(checkPart('un arrive', 'Un garçon arrive')).toMatchObject({ kind: 'fix', words: ['un', '', 'arrive'], hole: 1 })
+    expect(checkPart('un garçon arrive vite', 'Un garçon arrive')).toMatchObject({ kind: 'extra', word: 3 })
+    expect(checkPart('un garçon arrive vite', 'Un garçon arrive', [3])).toEqual({ kind: 'correct', revealed: [3] })
+    expect(checkPart('un garçon', 'Un garçon arrive')).toMatchObject({ kind: 'fix', words: ['un', 'garçon', ''], hole: 2 })
   })
 })

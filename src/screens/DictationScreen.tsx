@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Go } from '../App'
 import { line } from '../data/dialogues'
-import { say, sayParts } from '../audio/voice'
+import { say, sayParts, sayText } from '../audio/voice'
 import { sfx } from '../audio/sfx'
-import { chars, diagnose, normalize } from '../engine/spelling'
-import { expected, parseDictation, sentenceOf, type DictationPart } from '../engine/dictation'
+import { chars, normalize } from '../engine/spelling'
+import { checkPart, expected, parseDictation, sentenceOf, type DictationPart } from '../engine/dictation'
 import { Keyboard } from '../components/Keyboard'
 import { Slots } from '../components/Slots'
 import { Plume, type Mood } from '../components/Plume'
@@ -71,7 +71,8 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
   const blanks = useMemo(() => parts.filter((p): p is Blank => p.kind === 'blank'), [parts])
   const [i, setI] = useState(0)
   const [input, setInput] = useState<string[]>([])
-  const [errs, setErrs] = useState(0)
+  /** Mots qui ont déjà eu leur chance de correction, et mots montrés par Plume (par position). */
+  const [chk, setChk] = useState<{ used: number[]; revealed: number[] }>({ used: [], revealed: [] })
   const [errorIndex, setErrorIndex] = useState<number | null>(null)
   /** Correction d'un mot faux : il est effacé et on le réécrit à sa place ; [début du mot, position d'écriture]. */
   const [fix, setFix] = useState<{ from: number; at: number } | null>(null)
@@ -116,17 +117,25 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
   const onValidate = () => {
     if (phase === 'ok' || phase === 'miss') return onNext()
     if (phase !== 'typing') return
-    const r = diagnose(input, target)
+    const r = checkPart(input.join(''), blank.text, chk.used, chk.revealed)
     if (r.kind === 'empty') {
       setText(say('emptyAnswer'))
       return react('surprised')
     }
+    setErrorIndex(null)
+    setFix(null)
     if (r.kind === 'correct') {
+      const clean = r.revealed.length === 0
+      setResults((x) => [...x, clean])
+      if (!clean) {
+        // Des mots ont dû être montrés : le morceau compte comme manqué.
+        setPhase('miss')
+        react('encourage')
+        setText(say('dictationMiss'))
+        return
+      }
       sfx('success')
-      setResults((x) => [...x, true])
       setPhase('ok')
-      setErrorIndex(null)
-      setFix(null)
       react('joy')
       if (i + 1 >= blanks.length) {
         setText(say('dictationSuccess'))
@@ -138,39 +147,31 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
       goTo(i + 1, [{ text: bravo }, { pause: 250 }])
       return
     }
-    if (errs === 0) {
-      sfx('error')
-      setFlash('wrong')
-      setTimeout(() => setFlash('idle'), 500)
-      setErrs(1)
-      if (r.kind === 'wrongAt') {
-        // Le mot faux est vidé : on le réécrit à sa place, les autres mots restent.
-        const p = input[r.index] === ' ' ? r.index - 1 : r.index
-        const from = input.lastIndexOf(' ', p) + 1
-        let to = input.indexOf(' ', p)
-        if (to < 0) to = input.length
-        setInput([...input.slice(0, from), ...input.slice(to)])
-        setFix({ from, at: from })
-        setErrorIndex(null)
-        setText(say('dictationRetryWord'))
-      } else {
-        setErrorIndex(r.index)
-        setText(say(r.kind === 'missing' ? 'dictationRetryMissing' : 'dictationRetryExtra'))
-      }
-      return react('sad')
+    sfx('error')
+    setFlash('wrong')
+    setTimeout(() => setFlash('idle'), 500)
+    setChk({ used: r.used, revealed: r.revealed })
+    react(r.newlyRevealed.length ? 'encourage' : 'sad')
+    const shownFirst = r.newlyRevealed.length ? line('dictationShowWord') + ' ' : ''
+    if (r.kind === 'extra') {
+      // Mot en trop : case orange sur son début, l'enfant l'efface.
+      const at = input.join('').split(' ').slice(0, r.word).join(' ').length + 1
+      setErrorIndex(at)
+      setText(sayText(shownFirst + line('dictationRetryExtra')))
+      return
     }
-    setResults((x) => [...x, false])
-    setPhase('miss')
-    setErrorIndex(null)
-    setFix(null)
-    react('encourage')
-    setText(say('dictationMiss'))
+    // Le mot faux est vidé : une case orange à sa place, les autres mots restent.
+    const before = r.words.slice(0, r.hole).join(' ')
+    const from = r.hole > 0 ? before.length + 1 : 0
+    setInput(Array.from(r.words.join(' ')))
+    setFix({ from, at: from })
+    setText(sayText(shownFirst + line('dictationRetryWord')))
   }
 
   const goTo = (k: number, before: Speech = []) => {
     setI(k)
     setInput([])
-    setErrs(0)
+    setChk({ used: [], revealed: [] })
     setErrorIndex(null)
     setFix(null)
     setPhase('typing')
@@ -188,7 +189,7 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
   const restart = () => {
     setI(0)
     setInput([])
-    setErrs(0)
+    setChk({ used: [], revealed: [] })
     setErrorIndex(null)
     setFix(null)
     setResults([])

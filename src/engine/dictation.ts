@@ -61,3 +61,56 @@ export function sentenceOf(parts: DictationPart[], blank: number): string {
 export function earnsBlueStar(results: boolean[]): boolean {
   return results.length > 0 && results.every(Boolean)
 }
+
+/**
+ * Correction d'un morceau, mot par mot : chaque mot faux a UNE chance d'être corrigé.
+ *  - premier mot faux pas encore corrigé : il est vidé (case orange) et l'enfant le réécrit ;
+ *  - mot déjà corrigé une fois et encore faux : Plume le montre (révélé), on passe au suivant.
+ * `used` : mots (par position dans la réponse attendue) qui ont déjà eu leur chance.
+ */
+export type PartCheck =
+  | { kind: 'empty' }
+  | { kind: 'correct'; revealed: number[] }
+  | { kind: 'fix'; words: string[]; hole: number; used: number[]; revealed: number[]; newlyRevealed: number[] }
+  /** Mot(s) en trop à la fin : l'enfant les efface lui-même (case orange sur le premier). */
+  | { kind: 'extra'; word: number; used: number[]; revealed: number[]; newlyRevealed: number[] }
+
+export function checkPart(answer: string, segment: string, used: number[] = [], revealed: number[] = []): PartCheck {
+  const target = expected(segment).split(' ')
+  const a = normalize(answer)
+  if (!a) return { kind: 'empty' }
+  const words = a.split(' ')
+  const u = [...used]
+  const r = [...revealed]
+  const newly: number[] = []
+  for (let guard = 0; guard <= target.length + words.length; guard++) {
+    let k = 0
+    while (k < target.length && k < words.length && words[k] === target[k]) k++
+    if (k === target.length && k === words.length) return { kind: 'correct', revealed: r }
+    // Mots en trop à la fin : une chance de les effacer, sinon on les retire.
+    if (k === target.length) {
+      if (!u.includes(k)) {
+        u.push(k)
+        return { kind: 'extra', word: k, used: u, revealed: r, newlyRevealed: newly }
+      }
+      words.splice(k)
+      r.push(k)
+      newly.push(k)
+      continue
+    }
+    // Même nombre de mots : on corrige le mot k. Sinon, mot manquant ou fusionné : on corrige à la position k.
+    const missing = words.length < target.length && (k >= words.length || words[k + 0] === target[k + 1])
+    if (!u.includes(k)) {
+      u.push(k)
+      if (missing) words.splice(k, 0, '')
+      else words[k] = ''
+      return { kind: 'fix', words, hole: k, used: u, revealed: r, newlyRevealed: newly }
+    }
+    // Déjà corrigé une fois : on montre le mot.
+    if (missing) words.splice(k, 0, target[k])
+    else words[k] = target[k]
+    r.push(k)
+    newly.push(k)
+  }
+  return { kind: 'correct', revealed: r }
+}
