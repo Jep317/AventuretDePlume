@@ -12,6 +12,16 @@ import { ISLANDS, islandOf } from '../map/islands'
 import { LECTURE_ACTIVITIES, NodeSymbol, activitySpeech, kindOf, toLayout } from '../map/activities'
 import { LAYERS, borderOf, islandShape, sceneZoom, sceneryOf, seedOf } from '../map/scenery'
 
+/** Dernière activité ouverte : au retour sur la carte, Plume s'y trouve (et son île est montrée). */
+const LAST_KEY = 'plume.lastActivity'
+let lastOpened: string | undefined = (() => {
+  try {
+    return localStorage.getItem(LAST_KEY) ?? undefined
+  } catch {
+    return undefined
+  }
+})()
+
 /** Durée du saut de Plume d'une étape à l'autre (ms). */
 const HOP = 650
 
@@ -43,7 +53,7 @@ export function MapScreen({ go }: { go: Go }) {
   let ci = ps.findIndex((p) => p.gauge > 0 && p.bestStars === 0)
   if (ci < 0) ci = ps.findIndex((p) => p.bestStars === 0)
   if (ci < 0) ci = 0
-  const current = saved[ci]?.id
+  const current = lastOpened && dictees.some((d) => d.id === lastOpened) ? lastOpened : saved[ci]?.id
 
   // Montre l'île et l'activité en cours.
   useEffect(() => {
@@ -114,7 +124,15 @@ export function MapScreen({ go }: { go: Go }) {
               L={L}
               current={current}
               all={dictees}
-              onOpen={(id) => go(LECTURE_ACTIVITIES.some((a) => a.id === id) ? { name: 'reading', id } : { name: 'level', id })}
+              onOpen={(id) => {
+                lastOpened = id
+                try {
+                  localStorage.setItem(LAST_KEY, id)
+                } catch {
+                  /* sans importance */
+                }
+                go(LECTURE_ACTIVITIES.some((a) => a.id === id) ? { name: 'reading', id } : { name: 'level', id })
+              }}
               onSign={() => showIsland(isl.id)}
             />
           ))}
