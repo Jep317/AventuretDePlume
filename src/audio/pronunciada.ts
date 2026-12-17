@@ -125,7 +125,8 @@ export interface WordVerdict {
   /** Détail par son attendu (prob de chaque son). */
   phones: { ipa: string; prob: number }[]
   /** Erreur proche qui explique mieux l'enregistrement que le mot attendu (le mot est alors refusé). */
-  rival?: { label: string; prob: number }
+  /** Erreur proche jugée plus probable ; `heard` = note du son ajouté (lettre muette prononcée). */
+  rival?: { label: string; prob: number; heard?: number }
 }
 
 /** Résumé lisible pour l'adulte : note, détail par son, décision et erreur proche éventuelle. */
@@ -134,7 +135,9 @@ export function verdictText(v: WordVerdict, word: string): string {
   const why = v.omitted
     ? 'mot non entendu'
     : v.rival
-      ? `refusé : « ${v.rival.label} » obtient ${Math.round(v.rival.prob * 100)} %`
+      ? v.rival.heard !== undefined
+        ? `refusé : « ${v.rival.label} » (son ajouté entendu à ${Math.round(v.rival.heard * 100)} %)`
+        : `refusé : « ${v.rival.label} » obtient ${Math.round(v.rival.prob * 100)} %`
       : v.ok
         ? 'accepté'
         : 'refusé (sous le seuil)'
@@ -170,11 +173,11 @@ const SILENT: Record<string, string> = { s: 's', x: 's', z: 'z', t: 't', d: 'd',
 
 const phoneOf = (ipa: string): Phone => ({ ipa, nucleus: false, alts: [], tense: null, length: null })
 
-export function rivalsOf(word: string, target: object): { label: string; target: object }[] {
+export function rivalsOf(word: string, target: object): { label: string; target: object; silent?: boolean }[] {
   const t = target as Target
   const w = t.words?.[0]
   if (!w) return []
-  const out: { label: string; target: object }[] = []
+  const out: { label: string; target: object; silent?: boolean }[] = []
   const all = w.syllables.flatMap((sy, si) => sy.phones.map((ph, pi) => ({ ph, si, pi })))
   // Lettre muette finale prononcée
   const last = word
@@ -185,7 +188,7 @@ export function rivalsOf(word: string, target: object): { label: string; target:
   if (extra && all.length && all[all.length - 1].ph.ipa !== extra) {
     const c = structuredClone(t)
     c.words[0].syllables[c.words[0].syllables.length - 1].phones.push(phoneOf(extra))
-    out.push({ label: `${word} avec le ${last} prononcé`, target: c })
+    out.push({ label: `${word} avec le ${last} prononcé`, target: c, silent: true })
   }
   // Consonnes confondues
   for (const { ph, si, pi } of all)
@@ -216,10 +219,18 @@ export function scoreWord(samples: Float32Array, word: string): WordVerdict | nu
   // Erreurs proches : seulement si le mot passe (inutile de noter le reste).
   if (v.ok && comparing())
     for (const rv of rivalsOf(word, t)) {
-      const rw = scorer.score(samples, rv.target).words[0]
-      if (rw && !rw.omitted && rw.prob > w.prob) {
+      const rw = scorer.score(samples, rv.target).words[0] as (WordScore & { phones?: { prob: number }[] }) | undefined
+      if (!rw || rw.omitted) continue
+      if (rw.prob > w.prob) {
         v.rival = { label: rv.label, prob: rw.prob }
         break // une erreur plus probable suffit à refuser
+      }
+      // Lettre muette : la note globale bouge peu pour un son de plus, on regarde
+      // directement si ce son ajouté a été entendu.
+      const added = rv.silent ? rw.phones?.[rw.phones.length - 1]?.prob : undefined
+      if (added !== undefined && added >= passProb()) {
+        v.rival = { label: rv.label, prob: rw.prob, heard: added }
+        break
       }
     }
   if (v.rival) v.ok = false
