@@ -117,7 +117,10 @@ function MicSettings() {
       void loadPronunciada()
       test.current = listenPronunciada((samples) => {
         const v = scoreWord(samples, TEST_WORD)
-        if (v) setHeard(`« ${TEST_WORD} » : ${Math.round(v.prob * 100)} % → ${v.ok ? 'accepté' : 'refusé'}${v.omitted ? ' (mot non entendu)' : ''}`)
+        if (v)
+          setHeard(
+            `« ${TEST_WORD} » : ${Math.round(v.prob * 100)} % → ${v.ok ? 'accepté' : 'refusé'}${v.omitted ? ' (mot non entendu)' : ''}`,
+          )
         else setHeard('Son capté, mais le modèle n’est pas encore prêt.')
       }, setState)
     } else {

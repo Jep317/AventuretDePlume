@@ -360,15 +360,19 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
         // Pour l'adulte : état du moteur expérimental et dernier score (jamais lu à l'enfant).
         <p className="engine-info">
           Pronunciada (expérimental) :{' '}
-          {pStatus.state === 'ready'
-            ? lastProb === null
-              ? 'prêt, j’écoute.'
-              : `dernier mot ${Math.round(lastProb * 100)} % (accepté à partir de ${PASS_PROB * 100} %)`
-            : pStatus.state === 'loading'
-              ? `chargement du modèle… ${pStatus.percent} % (une seule fois, environ 70 Mo)`
-              : pStatus.state === 'error'
-                ? `${pStatus.message} Le bouton vert permet de continuer.`
-                : 'en attente.'}
+          {mic === 'denied'
+            ? 'le micro est refusé par le navigateur. Le bouton vert permet de continuer.'
+            : mic === 'unsupported'
+              ? 'pas de micro disponible ici. Le bouton vert permet de continuer.'
+              : pStatus.state === 'ready'
+                ? lastProb === null
+                  ? 'prêt, j’écoute.'
+                  : `dernier mot ${Math.round(lastProb * 100)} % (accepté à partir de ${PASS_PROB * 100} %)`
+                : pStatus.state === 'loading'
+                  ? `chargement du modèle… ${pStatus.percent} % (une seule fois, environ 70 Mo)`
+                  : pStatus.state === 'error'
+                    ? `${pStatus.message} Le bouton vert permet de continuer.`
+                    : 'en attente.'}
         </p>
       )}
 
