@@ -2130,5 +2130,7 @@ button {
   padding-inline: 1px;
 }
 .reading-board .board-label {
-  flex-basis: 2.7em;
+  flex-basis: 2.9em;
+  white-space: nowrap;
+  font-size: clamp(0.7rem, 3vw, 1rem);
 }
