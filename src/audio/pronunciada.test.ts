@@ -22,3 +22,11 @@ describe('Pronunciada : erreurs proches', () => {
     expect(rivalsOf('ogre', targetOf('ogre')!).some((x) => x.label.includes('prononcé'))).toBe(false)
   })
 })
+
+describe('Pronunciada : mots pièges', () => {
+  it('PIEGES et autre mot de la paire', () => {
+    expect(rivalsOf('trou', targetOf('trou')!).map((x) => x.label)).toContain('trois')
+    expect(rivalsOf('poule', targetOf('poule')!).map((x) => x.label)).toContain('boule')
+    expect(targetOf('treize')).toBeTruthy()
+  })
+})

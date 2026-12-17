@@ -3,6 +3,7 @@ import { getState } from '../state/store'
 import { isSpeaking } from './voice'
 import type { Listener, MicState } from './listen'
 import TARGETS from '../data/pronunciada-targets.json'
+import { piegesOf } from '../data/lectures'
 
 /**
  * Moteur expérimental Pronunciada (https://github.com/moglearn/pronunciada, Apache 2.0 ;
@@ -190,6 +191,12 @@ export function rivalsOf(word: string, target: object): { label: string; target:
     c.words[0].syllables[c.words[0].syllables.length - 1].phones.push(phoneOf(extra))
     out.push({ label: `${word} avec le ${last} prononcé`, target: c, silent: true })
   }
+  // Mots pièges (PIEGES + autre mot de la paire) : toujours testés.
+  for (const p of piegesOf(word)) {
+    const pt = targetOf(p)
+    if (pt) out.push({ label: p, target: pt })
+  }
+  const keep = Math.max(out.length, MAX_RIVALS)
   // Consonnes confondues
   for (const { ph, si, pi } of all)
     for (const to of SWAPS[ph.ipa] ?? []) {
@@ -197,7 +204,7 @@ export function rivalsOf(word: string, target: object): { label: string; target:
       c.words[0].syllables[si].phones[pi] = { ...phoneOf(to), nucleus: ph.nucleus }
       out.push({ label: `/${ph.ipa}/ dit /${to}/`, target: c })
     }
-  return out.slice(0, MAX_RIVALS)
+  return out.slice(0, keep)
 }
 
 const comparing = () => getState().settings.pronCompare !== false
