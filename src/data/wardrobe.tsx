@@ -114,6 +114,21 @@ const scallops = (x0: number, x1: number, y: number, n: number, d: number) => {
   return s
 }
 
+/** Barbe (haut caché sous le masque du visage). */
+const beard = (c: string) => (
+  <g>
+    <path
+      d="M46 100 H154 Q158 136 147 158 Q143 172 132 176 Q128 187 114 186 Q108 195 100 194 Q92 195 86 186 Q72 187 68 176 Q57 172 53 158 Q42 136 46 100 Z"
+      fill={c}
+      stroke={edge(c)}
+      strokeWidth="2"
+    />
+    <path d="M82 146 q4 12 0 24 M100 148 q4 14 0 30 M118 146 q-4 12 0 24 M66 140 q2 10 -2 18 M134 140 q-2 10 2 18" stroke={shade(c, -0.12)} strokeWidth="3" fill="none" strokeLinecap="round" />
+    <path d="M100 128 Q86 122 72 130 Q70 140 82 141 Q94 141 100 134 Z" fill={c} stroke={edge(c)} strokeWidth="2" />
+    <path d="M100 128 Q114 122 128 130 Q130 140 118 141 Q106 141 100 134 Z" fill={c} stroke={edge(c)} strokeWidth="2" />
+  </g>
+)
+
 export const ITEMS: Item[] = [
   // ─── Tête ───
   {
@@ -964,6 +979,140 @@ export const ITEMS: Item[] = [
             <rect x="18" y="150" width="24" height="7" fill={shade(c, -0.25)} />
           </g>,
         ),
+    },
+  },
+  // ─── Noël (rouge d'abord, pour le Père Noël) ───
+  {
+    id: 'santahat',
+    name: 'le bonnet de Noël',
+    g: 'm',
+    slot: 'head',
+    price: 15,
+    colors: ['rouge', 'vert', 'bleu', 'rose', 'violet'],
+    parts: {
+      head: ({ c }) => (
+        <g>
+          <path d="M58 66 Q58 22 100 20 Q134 20 152 40 Q166 58 166 78 L154 76 Q150 56 136 48 Q142 58 142 66 Z" fill={c} />
+          <path d="M120 26 Q146 36 156 70" stroke={shade(c, -0.15)} strokeWidth="3" fill="none" />
+          <rect x="52" y="56" width="96" height="18" rx="9" fill="#fff" stroke="#e4e0d6" strokeWidth="2" />
+          <circle cx="162" cy="80" r="11" fill="#fff" stroke="#e4e0d6" strokeWidth="2" />
+        </g>
+      ),
+    },
+  },
+  {
+    id: 'antlers',
+    name: 'le serre-tête de renne',
+    g: 'm',
+    slot: 'head',
+    price: 20,
+    colors: ['rouge', 'vert', 'dore', 'rose', 'bleu'],
+    parts: {
+      head: ({ c }) => {
+        const antler = (
+          <g stroke="#9A5B2E" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill="none">
+            <path d="M82 52 Q72 32 60 22" />
+            <path d="M76 42 Q64 40 54 44" />
+            <path d="M70 34 Q74 24 70 14" />
+          </g>
+        )
+        return (
+          <g>
+            {antler}
+            <g transform="translate(200 0) scale(-1 1)">{antler}</g>
+            <ellipse cx="66" cy="56" rx="10" ry="6" fill="#B87A4B" transform="rotate(-30 66 56)" />
+            <ellipse cx="134" cy="56" rx="10" ry="6" fill="#B87A4B" transform="rotate(30 134 56)" />
+            <path d="M58 66 Q100 34 142 66" stroke={c} strokeWidth="7" fill="none" strokeLinecap="round" />
+          </g>
+        )
+      },
+    },
+  },
+  {
+    id: 'beard',
+    name: 'la barbe du Père Noël',
+    g: 'f',
+    slot: 'neck',
+    price: 20,
+    colors: ['blanc', 'argent', 'marron', 'noir'],
+    // Dessinée sous le masque du visage : elle épouse le menton. Le bas est
+    // redessiné au-dessus des chaussures pour tomber par-dessus les bottes.
+    parts: {
+      body: ({ c }) => beard(c),
+      feet: ({ c }) => (
+        <g>
+          <defs>
+            <clipPath id="beard-low">
+              <rect x="0" y="168" width="200" height="60" />
+            </clipPath>
+          </defs>
+          <g clipPath="url(#beard-low)">{beard(c)}</g>
+        </g>
+      ),
+    },
+  },
+  {
+    id: 'santacoat',
+    name: 'le manteau de Noël',
+    g: 'm',
+    slot: 'body',
+    price: 25,
+    colors: ['rouge', 'vert', 'bleu', 'violet'],
+    parts: {
+      body: ({ c, clip }) => (
+        <g>
+          {coatPanels(c, '#fff')}
+          <path d="M80 126 Q74 168 90 210 M120 126 Q126 168 110 210" stroke="#fff" strokeWidth="9" fill="none" />
+          <g clipPath={clip}>
+            <rect x="20" y="158" width="160" height="12" fill="#3A3D52" />
+          </g>
+          <rect x="90" y="156" width="20" height="16" rx="3" fill="none" stroke={GOLD} strokeWidth="4" />
+          <path d="M60 120 Q100 140 140 120 L142 132 Q100 152 58 132 Z" fill="#fff" stroke="#e4e0d6" strokeWidth="2" />
+        </g>
+      ),
+    },
+  },
+  {
+    id: 'santaboots',
+    name: 'les bottes de Noël',
+    g: 'fp',
+    slot: 'feet',
+    price: 18,
+    colors: ['rouge', 'vert', 'bleu', 'noir'],
+    parts: {
+      feet: ({ c }) =>
+        pair(
+          <g>
+            <path d="M64 186 H88 V214 Q88 222 80 222 H52 Q46 222 46 216 Q46 208 56 206 L64 205 Z" fill={c} stroke={edge(c)} strokeWidth="2" />
+            <rect x="45" y="219" width="44" height="5" rx="2.5" fill="#3A3D52" />
+            <rect x="59" y="178" width="34" height="13" rx="6" fill="#fff" stroke="#e4e0d6" strokeWidth="2" />
+          </g>,
+        ),
+    },
+  },
+  {
+    id: 'hotte',
+    name: 'la hotte de cadeaux',
+    g: 'f',
+    slot: 'back',
+    price: 30,
+    colors: ['rouge', 'marron', 'vert', 'dore'],
+    parts: {
+      back: ({ c }) => (
+        <g>
+          <rect x="144" y="66" width="22" height="22" rx="2" fill="#2FA36B" />
+          <path d="M155 66 V88 M144 77 H166" stroke={GOLD} strokeWidth="3" />
+          <rect x="164" y="58" width="16" height="28" rx="2" fill="#2E86DE" />
+          <path d="M172 58 V86" stroke="#F28AB2" strokeWidth="3" />
+          <path d="M136 88 Q128 140 142 174 Q166 186 190 170 Q198 130 186 86 Q160 78 136 88 Z" fill={c} stroke={edge(c)} strokeWidth="2" />
+          <path d="M138 94 Q162 102 186 92" stroke={GOLD} strokeWidth="4" fill="none" strokeLinecap="round" />
+        </g>
+      ),
+      body: ({ c }) => (
+        <g fill={shade(c, -0.2)}>
+          <path d="M138 96 Q150 100 152 124 L146 176 L138 174 L143 126 Q140 108 132 102 Z" />
+        </g>
+      ),
     },
   },
 ]
