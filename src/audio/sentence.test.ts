@@ -115,3 +115,11 @@ describe('partie cherchée', () => {
     expect(chooseRange(M, new Set(), 'blabla')).toEqual([0, 10])
   })
 })
+
+describe('mots voisins relus avec', () => {
+  it('« dans le » : on cherche les deux', () => {
+    const B = 'Mon ballon est dans le jardin de Colin, à côté du sapin.'
+    const ok = new Set([0, 1, 2, 4, 5, 6, 7, 8, 9, 10])
+    expect(chooseRange(B, ok, 'dans le')).toEqual([3, 5])
+  })
+})

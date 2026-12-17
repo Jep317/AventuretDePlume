@@ -126,7 +126,15 @@ export function chooseRange(sentence: string, ok: Set<number>, heard: string): [
       }
     }
     // Un seul groupe de mots manquants entendu : on cherche seulement ces mots-là.
-    if (best) return best
+    if (best) {
+      // Les mots voisins que l'enfant a relus avec (« dans le ») sont ajoutés à la recherche,
+      // sinon ils gênent l'alignement. Déjà validés, ils ne sont pas jugés de nouveau.
+      let [a, b] = best
+      const said = (k: number) => plainTok(t.words[k].text).some((x) => got.has(x))
+      for (let m = 0; m < 2 && a > 0 && said(a - 1); m++) a--
+      for (let m = 0; m < 2 && b < n && said(b); m++) b++
+      return [a, b]
+    }
   }
   // Pas d'indice : s'il ne reste qu'un groupe, on le cherche seul ; sinon toute la suite.
   return runs.length === 1 ? runs[0] : [first, n]

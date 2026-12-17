@@ -373,7 +373,9 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     }
     if (st.current.index !== i || st.current.busy || pr.current !== p) return
     p.heard = 0
-    for (const v of vs) {
+    const fresh = vs.filter((v) => !p.ok.has(v.index))
+    for (const v of fresh) {
+      // déjà validé : un mot vert le reste
       if (v.ok) {
         p.ok.add(v.index)
         p.retry.delete(v.index)
@@ -393,11 +395,11 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
       .words.slice(from, to)
       .map((w) => w.text)
       .join(' ')
-    setLast(`cherché : « ${sought} »${heardNow ? ' (guidé par le navigateur)' : ''} · ${sentenceDiag(vs)}`)
+    setLast(`cherché : « ${sought} »${heardNow ? ' (guidé par le navigateur)' : ''} · ${sentenceDiag(fresh)}`)
     showStates()
     const n = sentenceTarget(items[i].text)?.words.length ?? 0
     if (n && p.ok.size >= n) return success()
-    if (vs.some((v) => !v.ok)) setMood('encourage')
+    if (fresh.some((v) => !v.ok)) setMood('encourage')
     armNudge()
   }
 
