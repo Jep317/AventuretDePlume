@@ -1014,6 +1014,29 @@ export const ITEMS: Item[] = [
     },
   },
   {
+    id: 'beard',
+    name: 'la barbe du Père Noël',
+    g: 'f',
+    slot: 'neck',
+    price: 20,
+    colors: ['blanc', 'argent', 'marron', 'noir'],
+    parts: {
+      neck: ({ c }) => (
+        <g>
+          <path
+            d="M60 112 Q64 126 80 127 Q92 133 100 133 Q108 133 120 127 Q136 126 140 112 Q150 136 143 156 Q142 170 131 174 Q127 185 114 184 Q108 193 100 192 Q92 193 86 184 Q73 185 69 174 Q58 170 57 156 Q50 136 60 112 Z"
+            fill={c}
+            stroke={edge(c)}
+            strokeWidth="2"
+          />
+          <path d="M82 142 q4 12 0 24 M100 144 q4 14 0 30 M118 142 q-4 12 0 24 M68 138 q2 10 -2 18 M132 138 q-2 10 2 18" stroke={shade(c, -0.12)} strokeWidth="3" fill="none" strokeLinecap="round" />
+          <path d="M100 128 Q88 118 74 126 Q70 134 80 136 Q92 138 100 132 Z" fill={c} stroke={edge(c)} strokeWidth="2" />
+          <path d="M100 128 Q112 118 126 126 Q130 134 120 136 Q108 138 100 132 Z" fill={c} stroke={edge(c)} strokeWidth="2" />
+        </g>
+      ),
+    },
+  },
+  {
     id: 'santacoat',
     name: 'le manteau de Noël',
     g: 'm',
