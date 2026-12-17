@@ -2004,6 +2004,18 @@ button {
 .reading-sentence .heard {
   color: var(--ok-d);
 }
+/* Pronunciada : mot reconnu pendant la lecture (pas encore contrôlé), mot à relire */
+.reading-sentence .pending {
+  color: #6fb98a;
+}
+.reading-sentence .retry {
+  text-decoration: underline 4px #f0a14a;
+  text-underline-offset: 6px;
+}
+.engine-info .eng-google {
+  display: block;
+  opacity: 0.85;
+}
 .reading-actions {
   display: flex;
   justify-content: center;

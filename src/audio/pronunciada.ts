@@ -28,13 +28,27 @@ export const passProb = () => {
   return Number.isFinite(t) && t > 0 && t < 1 ? t : PASS_PROB
 }
 
-interface WordScore {
+export interface PhoneScore {
+  ipa: string
+  prob: number
+  start?: number
+  end?: number
+}
+export interface WordScore {
   text: string
   prob: number
   omitted?: boolean
+  /** Début et fin du mot dans l'enregistrement (secondes). */
+  start?: number
+  end?: number
+  phones?: PhoneScore[]
+}
+export interface SentenceScore {
+  prob: number
+  words: WordScore[]
 }
 interface Scorer {
-  score(samples: Float32Array, target: object): { prob: number; words: WordScore[] }
+  score(samples: Float32Array, target: object): SentenceScore
 }
 interface Pkg {
   createScorer(o: { lang: string; onProgress?: (p: { url: string; loaded: number; total: number }) => void }): Promise<Scorer>
@@ -78,44 +92,123 @@ export function usePronunciadaStatus() {
 }
 
 let pkg: Pkg | null = null
-let scorer: Scorer | null = null
-let loading: Promise<Scorer | null> | null = null
+/** Seulement pour les tests navigateur (window.__pronMainThread) : modèle sur la page même. */
+let mainScorer: Scorer | null = null
+let worker: Worker | null = null
+let ready = false
+let loading: Promise<boolean> | null = null
+let lastMs = 0
+/** Durée de la dernière analyse (ms), pour régler le rythme et l'afficher au parent. */
+export const lastAnalysisMs = () => lastMs
+
+/**
+ * Le modèle tourne dans un « worker » (un fil à part) : une analyse ne bloque ni l'écran
+ * ni l'écoute du micro, ce qui permet d'analyser une phrase pendant que l'enfant la lit.
+ */
+const WORKER_CODE = `
+let scorer = null
+onmessage = async (e) => {
+  const m = e.data
+  try {
+    if (m.type === 'load') {
+      const P = await import(m.url)
+      scorer = await P.createScorer({ lang: 'fr', onProgress: (p) => postMessage({ type: 'progress', url: p.url, loaded: p.loaded, total: p.total }) })
+      postMessage({ type: 'ready' })
+    } else if (m.type === 'score') {
+      const t0 = performance.now()
+      const out = m.targets.map((t) => scorer.score(m.samples, t))
+      postMessage({ type: 'result', id: m.id, out, ms: performance.now() - t0 })
+    }
+  } catch (err) {
+    postMessage({ type: m.type === 'load' ? 'load-error' : 'error', id: m.id, message: String((err && err.message) || err) })
+  }
+}`
+
+let nextId = 1
+const waiting = new Map<number, { ok: (r: SentenceScore[]) => void; ko: (e: Error) => void }>()
 
 /** Charge Pronunciada (sans effet si c'est déjà fait ou en cours). */
-export function loadPronunciada(): Promise<Scorer | null> {
+export function loadPronunciada(): Promise<boolean> {
   if (!pronunciadaSupported) {
     setStatus({ state: 'error', message: 'Ce navigateur ne permet pas d’utiliser Pronunciada ici.' })
-    return Promise.resolve(null)
+    return Promise.resolve(false)
   }
   if (loading) return loading
   const progress = new Map<string, [number, number]>()
+  const onProgress = ({ url, loaded, total }: { url: string; loaded: number; total: number }) => {
+    progress.set(url, [loaded, total || 0])
+    let l = 0
+    let t = 0
+    progress.forEach(([a, b]) => {
+      l += a
+      t += b
+    })
+    if (t > 0) setStatus({ state: 'loading', percent: Math.min(99, Math.round((100 * l) / t)) })
+  }
   setStatus({ state: 'loading', percent: 0 })
+  const fail = (e: unknown) => {
+    loading = null
+    worker?.terminate()
+    worker = null
+    const msg = e instanceof Error ? e.message : String(e)
+    setStatus({ state: 'error', message: `Pronunciada n’a pas pu se charger (${msg}).` })
+    return false
+  }
   loading = (async () => {
     try {
+      // Sur la page : seulement la conversion du son en 16 kHz (le modèle n'y est pas chargé).
       pkg = (await import(/* @vite-ignore */ PKG)) as Pkg
-      scorer = await pkg.createScorer({
-        lang: 'fr',
-        onProgress: ({ url, loaded, total }) => {
-          progress.set(url, [loaded, total || 0])
-          let l = 0
-          let t = 0
-          progress.forEach(([a, b]) => {
-            l += a
-            t += b
-          })
-          if (t > 0) setStatus({ state: 'loading', percent: Math.min(99, Math.round((100 * l) / t)) })
-        },
-      })
+      if ((window as unknown as { __pronMainThread?: boolean }).__pronMainThread) {
+        mainScorer = await pkg.createScorer({ lang: 'fr', onProgress })
+      } else {
+        const url = URL.createObjectURL(new Blob([WORKER_CODE], { type: 'text/javascript' }))
+        const w = new Worker(url, { type: 'module' })
+        worker = w
+        await new Promise<void>((resolve, reject) => {
+          w.onerror = (e) => reject(new Error(e.message || 'worker'))
+          w.onmessage = (e) => {
+            const m = e.data
+            if (m.type === 'progress') onProgress(m)
+            else if (m.type === 'ready') resolve()
+            else if (m.type === 'load-error') reject(new Error(m.message))
+            else if (m.type === 'result' || m.type === 'error') {
+              const p = waiting.get(m.id)
+              waiting.delete(m.id)
+              if (m.type === 'result') {
+                lastMs = Math.round(m.ms)
+                p?.ok(m.out)
+              } else p?.ko(new Error(m.message))
+            }
+          }
+          w.postMessage({ type: 'load', url: PKG })
+        })
+      }
+      ready = true
       setStatus({ state: 'ready' })
-      return scorer
+      return true
     } catch (e) {
-      loading = null
-      const msg = e instanceof Error ? e.message : String(e)
-      setStatus({ state: 'error', message: `Pronunciada n’a pas pu se charger (${msg}).` })
-      return null
+      return fail(e)
     }
   })()
   return loading
+}
+
+export const pronunciadaReady = () => ready
+
+/** Note un enregistrement (mono 16 kHz) par rapport à une ou plusieurs cibles, l'une après l'autre. */
+export function scoreAll(samples: Float32Array, targets: object[]): Promise<SentenceScore[]> {
+  if (!ready) return Promise.reject(new Error('Pronunciada n’est pas chargé'))
+  if (mainScorer) {
+    const t0 = performance.now()
+    const out = targets.map((t) => mainScorer!.score(samples, t))
+    lastMs = Math.round(performance.now() - t0)
+    return Promise.resolve(out)
+  }
+  const id = nextId++
+  return new Promise((ok, ko) => {
+    waiting.set(id, { ok, ko })
+    worker!.postMessage({ type: 'score', id, samples, targets })
+  })
 }
 
 export interface WordVerdict {
@@ -153,12 +246,13 @@ export function verdictText(v: WordVerdict, word: string): string {
  * de la prononciation attendue : lettre muette finale prononcée, et consonnes souvent confondues.
  * Si une erreur obtient une meilleure note que le mot attendu, le mot est refusé.
  */
-type Phone = { ipa: string; nucleus?: boolean; alts?: unknown[]; tense?: null; length?: null }
-type Target = { text: string; words: { text: string; syllables: { phones: Phone[] }[] }[] }
+export type Phone = { ipa: string; nucleus?: boolean; alts?: unknown[]; tense?: null; length?: null }
+export type TWord = { text: string; char_span?: [number, number]; syllables: { phones: Phone[] }[] }
+export type Target = { text: string; words: TWord[] }
 
 /**
  * Consonnes que les jeunes lecteurs confondent (dans les deux sens). Liste courte exprès :
- * chaque erreur testée relance le modèle (~1,5 s), d'où aussi le plafond MAX_RIVALS.
+ * chaque erreur testée relance le modèle, d'où aussi le plafond MAX_RIVALS.
  */
 const SWAPS: Record<string, string[]> = {
   b: ['v', 'p', 'd'],
@@ -173,48 +267,68 @@ const MAX_RIVALS = 4
 const SILENT: Record<string, string> = { s: 's', x: 's', z: 'z', t: 't', d: 'd', p: 'p', g: 'g' }
 
 const phoneOf = (ipa: string): Phone => ({ ipa, nucleus: false, alts: [], tense: null, length: null })
+const plain = (w: string) =>
+  w
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/^.*[’']/, '') // « d’Idrissa » -> « idrissa »
+
+export type WordRival = { label: string; word: TWord; silent?: boolean; trap?: boolean }
+
+/** Erreurs proches d'un mot : lettre muette prononcée, puis mots pièges, puis consonnes confondues. */
+export function wordRivals(text: string, w: TWord): WordRival[] {
+  const out: WordRival[] = []
+  const all = w.syllables.flatMap((sy, si) => sy.phones.map((ph, pi) => ({ ph, si, pi })))
+  const name = plain(text)
+  const last = name.slice(-1)
+  const extra = SILENT[last]
+  if (extra && all.length && all[all.length - 1].ph.ipa !== extra) {
+    const c = structuredClone(w)
+    c.syllables[c.syllables.length - 1].phones.push(phoneOf(extra))
+    out.push({ label: `${name} avec le ${last} prononcé`, word: c, silent: true })
+  }
+  // Mots pièges (PIEGES + autre mot de la paire) : toujours testés.
+  for (const p of piegesOf(name)) {
+    const pw = (targetOf(p) as Target | undefined)?.words?.[0]
+    if (pw) out.push({ label: p, word: { ...structuredClone(pw), text: w.text }, trap: true })
+  }
+  const keep = Math.max(out.length, MAX_RIVALS)
+  for (const { ph, si, pi } of all)
+    for (const to of SWAPS[ph.ipa] ?? []) {
+      const c = structuredClone(w)
+      c.syllables[si].phones[pi] = { ...phoneOf(to), nucleus: ph.nucleus }
+      out.push({ label: `${name} : /${ph.ipa}/ dit /${to}/`, word: c })
+    }
+  return out.slice(0, keep)
+}
+
+/** Cible faite de ces mots (texte et positions recalculés). */
+export function buildTarget(base: object, words: TWord[]): Target {
+  let at = 0
+  const ws = words.map((w) => {
+    const span: [number, number] = [at, at + w.text.length]
+    at += w.text.length + 1
+    return { ...w, char_span: span }
+  })
+  return { ...(base as Target), text: ws.map((w) => w.text).join(' '), words: ws }
+}
 
 export function rivalsOf(word: string, target: object): { label: string; target: object; silent?: boolean }[] {
   const t = target as Target
   const w = t.words?.[0]
   if (!w) return []
-  const out: { label: string; target: object; silent?: boolean }[] = []
-  const all = w.syllables.flatMap((sy, si) => sy.phones.map((ph, pi) => ({ ph, si, pi })))
-  // Lettre muette finale prononcée
-  const last = word
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .slice(-1)
-  const extra = SILENT[last]
-  if (extra && all.length && all[all.length - 1].ph.ipa !== extra) {
-    const c = structuredClone(t)
-    c.words[0].syllables[c.words[0].syllables.length - 1].phones.push(phoneOf(extra))
-    out.push({ label: `${word} avec le ${last} prononcé`, target: c, silent: true })
-  }
-  // Mots pièges (PIEGES + autre mot de la paire) : toujours testés.
-  for (const p of piegesOf(word)) {
-    const pt = targetOf(p)
-    if (pt) out.push({ label: p, target: pt })
-  }
-  const keep = Math.max(out.length, MAX_RIVALS)
-  // Consonnes confondues
-  for (const { ph, si, pi } of all)
-    for (const to of SWAPS[ph.ipa] ?? []) {
-      const c = structuredClone(t)
-      c.words[0].syllables[si].phones[pi] = { ...phoneOf(to), nucleus: ph.nucleus }
-      out.push({ label: `/${ph.ipa}/ dit /${to}/`, target: c })
-    }
-  return out.slice(0, keep)
+  return wordRivals(word, w).map((r) => ({ label: r.label, silent: r.silent, target: buildTarget(t, [r.word]) }))
 }
 
-const comparing = () => getState().settings.pronCompare !== false
+export const comparing = () => getState().settings.pronCompare !== false
 
 /** Évalue un enregistrement (mono 16 kHz) par rapport au mot attendu. */
-export function scoreWord(samples: Float32Array, word: string): WordVerdict | null {
+export async function scoreWord(samples: Float32Array, word: string): Promise<WordVerdict | null> {
   const t = targetOf(word)
-  if (!scorer || !t) return null
-  const r = scorer.score(samples, t)
-  const w = r.words[0] as WordScore & { phones?: { ipa: string; prob: number }[] }
+  if (!ready || !t) return null
+  const [r] = await scoreAll(samples, [t])
+  const w = r.words[0]
   if (!w) return null
   const omitted = !!w.omitted
   const v: WordVerdict = {
@@ -226,7 +340,8 @@ export function scoreWord(samples: Float32Array, word: string): WordVerdict | nu
   // Erreurs proches : seulement si le mot passe (inutile de noter le reste).
   if (v.ok && comparing())
     for (const rv of rivalsOf(word, t)) {
-      const rw = scorer.score(samples, rv.target).words[0] as (WordScore & { phones?: { prob: number }[] }) | undefined
+      const [rr] = await scoreAll(samples, [rv.target])
+      const rw = rr.words[0]
       if (!rw || rw.omitted) continue
       if (rw.prob > w.prob) {
         v.rival = { label: rv.label, prob: rw.prob }
@@ -250,7 +365,28 @@ export function scoreWord(samples: Float32Array, word: string): WordVerdict | nu
  * entre deux silences), passés à `onSegment` en mono 16 kHz. Rien n'est enregistré
  * pendant que Plume parle. Les morceaux trop courts (bruit) sont ignorés.
  */
-export function listenPronunciada(onSegment: (samples16k: Float32Array) => void, onState: (s: MicState) => void): Listener {
+export interface ListenOptions {
+  /** Silence (s) qui termine un morceau : court pour un mot, plus long pour une phrase. */
+  endSilence?: number
+  /** Durée maximale d'un morceau (s). */
+  maxSec?: number
+  /** Appelé pendant la lecture avec tout le morceau en cours (analyse progressive d'une phrase). */
+  onPartial?: (samples16k: Float32Array) => void
+  /** Intervalle minimal entre deux appels de onPartial (s). */
+  partialEvery?: number
+  /** Une voix commence (nouveau morceau). */
+  onStart?: () => void
+}
+
+export function listenPronunciada(
+  onSegment: (samples16k: Float32Array) => void,
+  onState: (s: MicState) => void,
+  opts: ListenOptions = {},
+): Listener {
+  const END = opts.endSilence ?? 0.6
+  const MAX = opts.maxSec ?? 4
+  const EVERY = opts.partialEvery ?? 1
+  let lastPartial = 0
   let active = true
   let enabled = true
   let stream: MediaStream | null = null
@@ -305,6 +441,8 @@ export function listenPronunciada(onSegment: (samples16k: Float32Array) => void,
           frames = [...pre]
           quiet = 0
           voiced = 1
+          lastPartial = frames.length
+          opts.onStart?.()
         }
         return
       }
@@ -313,8 +451,12 @@ export function listenPronunciada(onSegment: (samples16k: Float32Array) => void,
         voiced++
         quiet = 0
       } else quiet++
-      const long = frames.length * frameSec > 4
-      if (quiet * frameSec > 0.6 || long) {
+      const long = frames.length * frameSec > MAX
+      if (opts.onPartial && quiet === 0 && (frames.length - lastPartial) * frameSec >= EVERY) {
+        lastPartial = frames.length
+        void emit(frames.slice(), rate, opts.onPartial)
+      }
+      if (quiet * frameSec > END || long) {
         const segment = frames
         speaking = false
         frames = []
@@ -328,7 +470,7 @@ export function listenPronunciada(onSegment: (samples16k: Float32Array) => void,
     onState(ctx.state === 'running' ? 'listening' : 'tap')
   }
 
-  async function emit(segment: Float32Array[], rate: number) {
+  async function emit(segment: Float32Array[], rate: number, to = onSegment) {
     if (!pkg || !ctx) return
     const len = segment.reduce((n, f) => n + f.length, 0)
     const buf = ctx.createBuffer(1, len, rate)
@@ -338,7 +480,7 @@ export function listenPronunciada(onSegment: (samples16k: Float32Array) => void,
       ch.set(f, o)
       o += f.length
     }
-    onSegment(await pkg.to16k(buf))
+    to(await pkg.to16k(buf))
   }
 
   function stopAudio() {

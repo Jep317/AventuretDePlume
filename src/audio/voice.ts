@@ -223,10 +223,26 @@ export function setLast(fn: () => void) {
 }
 
 const LETTER_NAMES: Record<string, string> = {
-  a: 'a', e: 'e', é: 'é', è: 'è', ê: 'e accent circonflexe', ë: 'e tréma', à: 'a accent grave', â: 'a accent circonflexe',
-  ç: 'c cédille', ù: 'u accent grave', û: 'u accent circonflexe', î: 'i accent circonflexe', ï: 'i tréma',
-  ô: 'o accent circonflexe', œ: 'o e collés', "'": 'apostrophe', '-': 'trait d’union', ' ': 'espace',
-  y: 'i grec', w: 'double v',
+  a: 'a',
+  e: 'e',
+  é: 'é',
+  è: 'è',
+  ê: 'e accent circonflexe',
+  ë: 'e tréma',
+  à: 'a accent grave',
+  â: 'a accent circonflexe',
+  ç: 'c cédille',
+  ù: 'u accent grave',
+  û: 'u accent circonflexe',
+  î: 'i accent circonflexe',
+  ï: 'i tréma',
+  ô: 'o accent circonflexe',
+  œ: 'o e collés',
+  "'": 'apostrophe',
+  '-': 'trait d’union',
+  ' ': 'espace',
+  y: 'i grec',
+  w: 'double v',
 }
 
 /**

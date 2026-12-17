@@ -27,6 +27,7 @@ export interface Settings {
   micId: string | null // micro choisi (null : celui du système)
   readingExact: boolean // lecture : mot exact (true) ou indulgence du jeu en plus de celle du micro
   pronThreshold: number // Pronunciada : score minimal (0 à 1) pour accepter un mot ; 0,5 = seuil de sa documentation
+  pronGoogle: boolean // Pronunciada, phrases : reconnaissance du navigateur en plus, pour signaler mots ajoutés / désordre au parent
   pronCompare: boolean // Pronunciada : refuser si une erreur proche (lettre muette, b/v…) obtient une meilleure note
   engine: 'web' | 'pronunciada' // moteur d'écoute des mots : reconnaissance du navigateur, ou Pronunciada (expérimental)
 }
@@ -77,6 +78,7 @@ export function defaultSave(): SaveData {
       engine: 'web',
       pronThreshold: 0.5,
       pronCompare: true,
+      pronGoogle: true,
     },
     seenIntro: false,
     removedDefaults: [],

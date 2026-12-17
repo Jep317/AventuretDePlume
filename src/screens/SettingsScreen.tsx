@@ -80,7 +80,7 @@ export function SettingsScreen({ go }: { go: Go }) {
  * Le résultat de l'essai s'affiche pour l'adulte, qui voit ainsi si l'écoute fonctionne bien.
  */
 function MicSettings() {
-  const { micOn, micId, readingExact, engine, pronThreshold, pronCompare } = useSave((s) => s.settings)
+  const { micOn, micId, readingExact, engine, pronThreshold, pronCompare, pronGoogle } = useSave((s) => s.settings)
   const thr = pronThreshold ?? 0.5
   const pStatus = usePronunciadaStatus()
   const [mics, setMics] = useState<MediaDeviceInfo[]>([])
@@ -124,9 +124,10 @@ function MicSettings() {
       sayText('Dis le mot : bras.')
       void loadPronunciada()
       test.current = listenPronunciada((samples) => {
-        const v = scoreWord(samples, TEST_WORD)
-        if (v) setHeard(verdictText(v, TEST_WORD))
-        else setHeard('Son capté, mais le modèle n’est pas encore prêt.')
+        void scoreWord(samples, TEST_WORD).then((v) => {
+          if (v) setHeard(verdictText(v, TEST_WORD))
+          else setHeard('Son capté, mais le modèle n’est pas encore prêt.')
+        })
       }, setState)
     } else {
       say('micTest')
@@ -172,7 +173,7 @@ function MicSettings() {
           {pron && (
             <p className="mic-note">
               {pStatus.state === 'ready'
-                ? 'Modèle chargé. Pronunciada note la prononciation de chaque mot attendu, dans le téléphone (rien n’est envoyé). Les phrases gardent le moteur actuel.'
+                ? 'Modèle chargé. Pronunciada note la prononciation de chaque mot attendu, dans le téléphone (rien n’est envoyé). Les phrases sont notées mot par mot, au fil de la lecture.'
                 : pStatus.state === 'loading'
                   ? `Chargement du modèle… ${pStatus.percent} % (environ 70 Mo, une seule fois).`
                   : pStatus.state === 'error'
@@ -207,8 +208,15 @@ function MicSettings() {
           {pron && (
             <label className="mic-exact">
               <input type="checkbox" checked={pronCompare !== false} onChange={(e) => updateSettings({ pronCompare: e.target.checked })} />
-              Comparer avec les erreurs proches (lettre muette prononcée, b/v/p/d, d/t, f/v) : refusé si une erreur obtient une
-              meilleure note
+              Comparer avec les erreurs proches (lettre muette prononcée, b/v/p/d, d/t, f/v) : refusé si une erreur obtient une meilleure
+              note
+            </label>
+          )}
+          {pron && (
+            <label className="mic-exact">
+              <input type="checkbox" checked={pronGoogle !== false} onChange={(e) => updateSettings({ pronGoogle: e.target.checked })} />
+              Phrases : la reconnaissance du navigateur signale aussi les mots ajoutés ou dans le désordre (pour toi seulement, elle ne
+              valide ni ne refuse aucun mot)
             </label>
           )}
           {!engineOk && !pron && (
