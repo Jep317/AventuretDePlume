@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { sfx } from '../audio/sfx'
-import { repeatLast, sayText } from '../audio/voice'
-import { line } from '../data/dialogues'
+import { repeatLast } from '../audio/voice'
 import { useSave } from '../state/store'
 import { EarIcon, FullscreenIcon, GemIcon, StarIcon } from './Icons'
 import { Plume, type Mood } from './Plume'
@@ -185,18 +184,3 @@ export function FullscreenBtn({ discreet }: { discreet?: boolean }) {
   )
 }
 
-/**
- * Petit repère « plusieurs » posé sur le bouton Écouter quand le mot de la liste est déjà au pluriel
- * (trois petits ronds = il y en a plusieurs). Ne montre aucune lettre. Le toucher redit l'avertissement.
- */
-export function PluralTag() {
-  return (
-    <button type="button" className="plural-tag" aria-label="Mot au pluriel" title="Mot au pluriel" onClick={() => sayText(line('plural'))}>
-      <svg viewBox="0 0 40 28" width="34" height="24" aria-hidden="true">
-        <circle cx="10" cy="18" r="7" fill="#f4a261" />
-        <circle cx="30" cy="18" r="7" fill="#7cb7e8" />
-        <circle cx="20" cy="9" r="7" fill="#9bd08f" />
-      </svg>
-    </button>
-  )
-}

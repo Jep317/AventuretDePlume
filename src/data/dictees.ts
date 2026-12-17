@@ -243,7 +243,6 @@ export const DEFAULT_DICTEES: Dictee[] = [
       {
         id: 'vacances',
         text: 'vacances',
-        plural: true,
         sentence: 'Trente jours de vacances.',
         hints: [
           h('Le son [an] s\u2019écrit an.', 'Le son « an » s\u2019écrit A, N.'),

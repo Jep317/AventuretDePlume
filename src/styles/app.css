@@ -483,24 +483,6 @@ button {
   flex: 1;
   min-width: 0;
 }
-.listen-wrap {
-  position: relative;
-  flex: none;
-  display: inline-flex;
-}
-/* Repère « plusieurs » : mot de la liste déjà au pluriel (voir PluralTag). */
-.plural-tag {
-  position: absolute;
-  top: -6px;
-  right: -4px;
-  padding: 3px 4px 1px;
-  border: 2px solid #e3d6b8;
-  border-radius: 999px;
-  background: #fffaf0;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
-  cursor: pointer;
-  line-height: 0;
-}
 .listen-btn {
   width: 96px;
   height: 96px;

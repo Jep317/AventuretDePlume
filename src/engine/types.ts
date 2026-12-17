@@ -20,7 +20,7 @@ export interface Word {
   audio?: string
   /**
    * Mot déjà au pluriel dans la liste (« parents », « tableaux ») : Plume le dit à l'oral
-   * et un petit repère « plusieurs » s'affiche. `false` = décoché par le parent.
+   * à chaque écoute. `false` = décoché par le parent.
    */
   plural?: boolean
 }
