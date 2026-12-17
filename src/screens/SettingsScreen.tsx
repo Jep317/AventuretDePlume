@@ -73,7 +73,8 @@ export function SettingsScreen({ go }: { go: Go }) {
  * Le résultat de l'essai s'affiche pour l'adulte, qui voit ainsi si l'écoute fonctionne bien.
  */
 function MicSettings() {
-  const { micOn, micId, readingExact, engine } = useSave((s) => s.settings)
+  const { micOn, micId, readingExact, engine, pronThreshold } = useSave((s) => s.settings)
+  const thr = pronThreshold ?? 0.5
   const pStatus = usePronunciadaStatus()
   const [mics, setMics] = useState<MediaDeviceInfo[]>([])
   const [heard, setHeard] = useState('')
@@ -167,7 +168,7 @@ function MicSettings() {
           {pron && (
             <p className="mic-note">
               {pStatus.state === 'ready'
-                ? 'Modèle chargé. Pronunciada note la prononciation de chaque mot attendu, dans le téléphone (rien n’est envoyé). Mot accepté à partir de 50 %, seuil de sa documentation. Les phrases gardent le moteur actuel.'
+                ? 'Modèle chargé. Pronunciada note la prononciation de chaque mot attendu, dans le téléphone (rien n’est envoyé). Les phrases gardent le moteur actuel.'
                 : pStatus.state === 'loading'
                   ? `Chargement du modèle… ${pStatus.percent} % (environ 70 Mo, une seule fois).`
                   : pStatus.state === 'error'
@@ -176,6 +177,28 @@ function MicSettings() {
                       ? 'Pronunciada ne peut pas fonctionner ici (aperçu claude.ai ou navigateur trop ancien). Utilise le lien de test dans Chrome.'
                       : 'Le modèle se chargera à la première lecture.'}
             </p>
+          )}
+          {pron && (
+            <label className="pron-threshold">
+              <span>
+                Mot accepté à partir de <b>{Math.round(thr * 100)} %</b>
+                {thr === 0.5 ? ' (seuil conseillé par Pronunciada)' : thr < 0.5 ? ' (plus indulgent)' : ' (plus exigeant)'}
+              </span>
+              <input
+                type="range"
+                min={0.1}
+                max={0.95}
+                step={0.05}
+                value={thr}
+                aria-label="Seuil d’acceptation des mots"
+                onChange={(e) => updateSettings({ pronThreshold: Math.round(Number(e.target.value) * 100) / 100 })}
+              />
+              {thr !== 0.5 && (
+                <button type="button" className="pbtn" onClick={() => updateSettings({ pronThreshold: 0.5 })}>
+                  Revenir à 50 %
+                </button>
+              )}
+            </label>
           )}
           {!engineOk && !pron && (
             <p className="mic-note">Ce navigateur ne sait pas écouter avec le moteur actuel : la lecture se fait avec le bouton vert.</p>

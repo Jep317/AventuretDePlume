@@ -5,7 +5,7 @@ import { itemsOf, lectureOf, lectureRef, type Lecture } from '../data/lectures'
 import { say, sayParts, sayText } from '../audio/voice'
 import { sfx } from '../audio/sfx'
 import { listen, type Listener, type MicState } from '../audio/listen'
-import { PASS_PROB, listenPronunciada, loadPronunciada, scoreWord, usePronunciadaStatus } from '../audio/pronunciada'
+import { listenPronunciada, loadPronunciada, scoreWord, usePronunciadaStatus } from '../audio/pronunciada'
 import { heardInSentence, heardWord, readingStars, sentenceDone, sentenceWords, tokens } from '../engine/reading'
 import { Plume, type Mood } from '../components/Plume'
 import { Btn, Confetti, Overlay, PlumeSays, Stars, FullscreenBtn } from '../components/ui'
@@ -31,6 +31,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   const micOn = useSave((s) => s.settings.micOn)
   const exact = useSave((s) => s.settings.readingExact)
   const engineSetting = useSave((s) => s.settings.engine)
+  const threshold = useSave((s) => s.settings.pronThreshold ?? 0.5)
   /** Pronunciada (expérimental) ne sert qu'aux mots ; les phrases gardent le moteur actuel. */
   const engine = engineSetting === 'pronunciada' && l.kind !== 'phrases' ? 'pronunciada' : 'web'
   const pStatus = usePronunciadaStatus()
@@ -367,7 +368,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
               : pStatus.state === 'ready'
                 ? lastProb === null
                   ? 'prêt, j’écoute.'
-                  : `dernier mot ${Math.round(lastProb * 100)} % (accepté à partir de ${PASS_PROB * 100} %)`
+                  : `dernier mot ${Math.round(lastProb * 100)} % (accepté à partir de ${Math.round(threshold * 100)} %)`
                 : pStatus.state === 'loading'
                   ? `chargement du modèle… ${pStatus.percent} % (une seule fois, environ 70 Mo)`
                   : pStatus.state === 'error'

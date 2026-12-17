@@ -2184,3 +2184,18 @@ button {
   font-size: 0.8rem;
   font-weight: 700;
 }
+.pron-threshold {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 0.95rem;
+}
+.pron-threshold span {
+  flex-basis: 100%;
+}
+.pron-threshold input {
+  flex: 1;
+  min-width: 160px;
+}

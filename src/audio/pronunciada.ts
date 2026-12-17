@@ -20,8 +20,12 @@ import TARGETS from '../data/pronunciada-targets.json'
  */
 export const PRONUNCIADA_VERSION = '1.4.0'
 const PKG = `https://cdn.jsdelivr.net/npm/pronunciada@${PRONUNCIADA_VERSION}/index.mjs`
-/** Seuil de la documentation : un mot est marqué faux quand son prob est sous 0,5. */
+/** Seuil de la documentation : un mot est marqué faux quand son prob est sous 0,5 (réglable par le parent). */
 export const PASS_PROB = 0.5
+export const passProb = () => {
+  const t = Number(getState().settings.pronThreshold)
+  return Number.isFinite(t) && t > 0 && t < 1 ? t : PASS_PROB
+}
 
 interface WordScore {
   text: string
@@ -128,7 +132,7 @@ export function scoreWord(samples: Float32Array, word: string): WordVerdict | nu
   const w = r.words[0]
   if (!w) return null
   const omitted = !!w.omitted
-  return { ok: !omitted && w.prob >= PASS_PROB, prob: w.prob, omitted }
+  return { ok: !omitted && w.prob >= passProb(), prob: w.prob, omitted }
 }
 
 // ─── Enregistrement mot par mot ────────────────────────────────────
