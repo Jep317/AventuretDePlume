@@ -794,6 +794,44 @@ button {
   .chest-slot { min-width: 0; }
   .chest-row.n3 svg { max-width: 28vw; height: auto; }
 }
+/* Plus de 3 coffres : pile « +N » à côté de la rangée, gains déjà vus en bas */
+.chest-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.chest-pile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0.85;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--teal-d);
+}
+.chest-gains {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+}
+.chest-gain {
+  animation: pop 0.4s ease;
+  display: flex;
+  align-items: center;
+}
+.gem-win.tiny {
+  font-size: 1.1rem;
+  flex-direction: row;
+  gap: 2px;
+}
+@media (max-width: 420px) {
+  .chest-area { gap: 4px; }
+  .chest-row.n3 svg { max-width: 24vw; }
+  .chest-pile svg { max-width: 9vw; height: auto; }
+}
 .chest-content {
   display: flex;
   flex-direction: column;
