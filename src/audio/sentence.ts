@@ -1,0 +1,274 @@
+import { tokens } from '../engine/reading'
+import {
+  buildTarget,
+  comparing,
+  passProb,
+  scoreAll,
+  targetOf,
+  wordRivals,
+  type SentenceScore,
+  type Target,
+  type TWord,
+  type WordScore,
+} from './pronunciada'
+
+/**
+ * Phrases notées par Pronunciada (expérimental).
+ *
+ * - Décision mot par mot, jamais sur la note globale de la phrase.
+ * - Pendant la lecture, le début du morceau est renoté régulièrement : un mot s'allume
+ *   (vert pâle) quand il passe, que ceux d'avant sont lus et qu'il est fini depuis un instant.
+ * - Après un silence, contrôle final du morceau : mots refusés (orange) et erreurs proches.
+ *   Les erreurs proches de tous les mots sont testées en 2 analyses en tout (pas une par mot) :
+ *   une version de la phrase avec les lettres muettes prononcées, une avec un piège ou une
+ *   consonne confondue par mot.
+ * - Un mot validé le reste. La lecture suivante ne porte que sur la suite de la phrase.
+ * - Prénoms (majuscule en milieu de phrase) : jamais refusés, ni comparés.
+ */
+
+/** Temps après la fin d'un mot avant de l'allumer (l'enfant peut être en train de le finir). */
+const SETTLE = 0.4
+const VOWELS = new Set(['a', 'e', 'i', 'o', 'u', 'y', 'ɛ', 'ɔ', 'ə', 'ø', 'œ', 'ɑ', 'ɑ̃', 'ɛ̃', 'ɔ̃', 'œ̃'])
+
+export type WordState = 'todo' | 'heard' | 'ok' | 'retry'
+
+export interface SentenceWordVerdict {
+  /** Position dans la phrase entière. */
+  index: number
+  text: string
+  ok: boolean
+  prob: number
+  omitted: boolean
+  /** Son le plus faible (diagnostic parent). */
+  low?: { ipa: string; prob: number }
+  rival?: { label: string; prob: number; heard?: number }
+}
+
+export const sentenceTarget = (sentence: string) => targetOf(sentence) as Target | undefined
+
+/** Mots de la phrase tels que Pronunciada les découpe, avec leur place dans le texte (pour l'affichage). */
+export function sentenceParts(sentence: string): { text: string; word?: number }[] {
+  const t = sentenceTarget(sentence)
+  if (!t) return [{ text: sentence }]
+  const out: { text: string; word?: number }[] = []
+  let at = 0
+  t.words.forEach((w, i) => {
+    const [a, b] = w.char_span ?? [sentence.indexOf(w.text, at), sentence.indexOf(w.text, at) + w.text.length]
+    if (a > at) out.push({ text: sentence.slice(at, a) })
+    out.push({ text: sentence.slice(a, b), word: i })
+    at = b
+  })
+  if (at < sentence.length) out.push({ text: sentence.slice(at) })
+  return out
+}
+
+/** Prénom : majuscule ailleurs qu'en début de phrase (« Tara », « Colin »). */
+export function isName(t: Target, i: number) {
+  const w = t.words[i].text.replace(/^.*[’']/, '')
+  return i > 0 && /^\p{Lu}/u.test(w)
+}
+
+const passes = (w: WordScore | undefined) => !!w && !w.omitted && w.prob >= passProb()
+
+/**
+ * Analyse en cours de lecture : combien de mots, à partir de `from`, peuvent déjà s'allumer.
+ * Seulement des mots qui passent, à la suite, et finis depuis un instant. Jamais de refus ici.
+ */
+export function heardPrefix(t: Target, from: number, r: SentenceScore, duration: number): number {
+  let n = 0
+  for (let k = 0; k < r.words.length; k++) {
+    const w = r.words[k]
+    if (!(passes(w) || (isName(t, from + k) && !w.omitted))) break
+    if (w.end !== undefined && w.end > duration - SETTLE) break
+    n++
+  }
+  return n
+}
+
+/** Cible de la suite de la phrase, à partir du mot `from`. */
+export function restOf(t: Target, from: number, to = t.words.length): Target {
+  return from === 0 && to >= t.words.length ? t : buildTarget(t, t.words.slice(from, to))
+}
+
+const plainTok = (w: string) =>
+  tokens(w)
+    .map((x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
+    .filter(Boolean)
+
+/**
+ * Partie de la phrase à chercher dans un nouveau morceau : un groupe de mots pas encore validés.
+ * Le navigateur (Google) sert de guide : on prend le groupe qui contient les mots qu'il a
+ * entendus (« histoire » relu seul). Sans indice, le premier groupe et toute la suite.
+ * Le navigateur ne fait que choisir où chercher : c'est toujours Pronunciada qui valide.
+ */
+export function chooseRange(sentence: string, ok: Set<number>, heard: string): [number, number] {
+  const t = sentenceTarget(sentence)
+  if (!t) return [0, 0]
+  const n = t.words.length
+  const runs: [number, number][] = []
+  for (let k = 0; k < n; k++) {
+    if (ok.has(k)) continue
+    const a = k
+    while (k < n && !ok.has(k)) k++
+    runs.push([a, k])
+  }
+  if (!runs.length) return [n, n]
+  const first = runs[0][0]
+  const got = new Set(plainTok(heard))
+  if (got.size) {
+    let best: [number, number] | null = null
+    let bestHits = 0
+    for (const [a, b] of runs) {
+      const hits = t.words.slice(a, b).filter((w) => plainTok(w.text).some((x) => got.has(x))).length
+      if (hits > bestHits) {
+        best = [a, b]
+        bestHits = hits
+      }
+    }
+    // Un seul groupe de mots manquants entendu : on cherche seulement ces mots-là.
+    if (best) {
+      // Les mots voisins que l'enfant a relus avec (« dans le ») sont ajoutés à la recherche,
+      // sinon ils gênent l'alignement. Déjà validés, ils ne sont pas jugés de nouveau.
+      let [a, b] = best
+      const said = (k: number) => plainTok(t.words[k].text).some((x) => got.has(x))
+      for (let m = 0; m < 2 && a > 0 && said(a - 1); m++) a--
+      for (let m = 0; m < 2 && b < n && said(b); m++) b++
+      return [a, b]
+    }
+  }
+  // Pas d'indice : s'il ne reste qu'un groupe, on le cherche seul ; sinon toute la suite.
+  return runs.length === 1 ? runs[0] : [first, n]
+}
+
+/** Note en cours de lecture (sans erreurs proches). */
+export async function scorePartial(sentence: string, from: number, samples: Float32Array) {
+  const t = sentenceTarget(sentence)
+  if (!t) return 0
+  const [r] = await scoreAll(samples, [restOf(t, from)])
+  return heardPrefix(t, from, r, samples.length / 16000)
+}
+
+/**
+ * Contrôle final d'un morceau, sur les mots `from` à `to` (exclu ; par défaut la fin).
+ * Renvoie un verdict pour les mots jugés ; les mots après le dernier mot reconnu n'en ont
+ * pas (pas encore lus), sauf si rien n'a été reconnu : le premier mot est alors à relire.
+ */
+export async function scoreFinal(sentence: string, from: number, samples: Float32Array, to?: number): Promise<SentenceWordVerdict[]> {
+  const t = sentenceTarget(sentence)
+  if (!t) return []
+  const rest = restOf(t, from, to)
+  const [r] = await scoreAll(samples, [rest])
+  const n = r.words.length
+  const name = (k: number) => isName(t, from + k)
+  let lastPass = -1
+  for (let k = 0; k < n; k++) if (passes(r.words[k]) || (name(k) && !r.words[k].omitted)) lastPass = k
+  const judged = lastPass >= 0 ? lastPass + 1 : r.words[0] && !r.words[0].omitted ? 1 : 0
+  const out: SentenceWordVerdict[] = []
+  for (let k = 0; k < judged; k++) {
+    const w = r.words[k]
+    const low = (w.phones ?? []).reduce<{ ipa: string; prob: number } | undefined>(
+      (m, p) => (!m || p.prob < m.prob ? { ipa: p.ipa, prob: p.prob } : m),
+      undefined,
+    )
+    out.push({ index: from + k, text: w.text, ok: passes(w) || name(k), prob: w.prob, omitted: !!w.omitted, low })
+  }
+
+  // Erreurs proches, groupées : 2 analyses au plus pour toute la phrase.
+  if (comparing()) {
+    const silentWords: TWord[] = rest.words.map((w) => w)
+    const otherWords: TWord[] = rest.words.map((w) => w)
+    const silentAt = new Map<number, string>()
+    const otherAt = new Map<number, string>()
+    out.forEach((v, k) => {
+      if (!v.ok || name(k)) return
+      const rv = wordRivals(rest.words[k].text, rest.words[k])
+      const next = t.words[from + k + 1]?.syllables[0]?.phones[0]?.ipa
+      // Liaison possible (« gros‿enfants ») : la lettre muette peut s'entendre, on ne la teste pas.
+      const silent = next && VOWELS.has(next) ? undefined : rv.find((x) => x.silent)
+      if (silent) {
+        silentWords[k] = silent.word
+        silentAt.set(k, silent.label)
+      }
+      // Petits mots (« de », « le ») : pas de consonne échangée, le modèle y est moins sûr.
+      const small = rest.words[k].text.replace(/^.*[’']/, '').length <= 2
+      const other = rv.find((x) => x.trap) ?? (small ? undefined : rv.find((x) => !x.silent && !x.trap))
+      if (other) {
+        otherWords[k] = other.word
+        otherAt.set(k, other.label)
+      }
+    })
+    const variants: { at: Map<number, string>; target: Target; silent: boolean }[] = []
+    if (silentAt.size) variants.push({ at: silentAt, target: buildTarget(rest, silentWords), silent: true })
+    if (otherAt.size) variants.push({ at: otherAt, target: buildTarget(rest, otherWords), silent: false })
+    if (variants.length) {
+      const rs = await scoreAll(
+        samples,
+        variants.map((v) => v.target),
+      )
+      variants.forEach((v, j) => {
+        v.at.forEach((label, k) => {
+          const vw = rs[j].words[k]
+          const verdict = out[k]
+          if (!vw || vw.omitted || !verdict.ok) return
+          if (vw.prob > verdict.prob) verdict.rival = { label, prob: vw.prob }
+          else if (v.silent) {
+            const added = vw.phones?.[vw.phones.length - 1]?.prob
+            if (added !== undefined && added >= passProb()) verdict.rival = { label, prob: vw.prob, heard: added }
+          }
+          if (verdict.rival) verdict.ok = false
+        })
+      })
+    }
+  }
+  return out
+}
+
+/** Détail lisible pour le parent : seulement les mots refusés, avec la raison. */
+export function sentenceDiag(vs: SentenceWordVerdict[]): string {
+  const bad = vs.filter((v) => !v.ok)
+  if (!bad.length) return vs.length ? `${vs.length} mot${vs.length > 1 ? 's' : ''} validé${vs.length > 1 ? 's' : ''}` : 'rien de reconnu'
+  return bad
+    .map((v) => {
+      const pc = (x: number) => `${Math.round(x * 100)} %`
+      if (v.rival)
+        return v.rival.heard !== undefined
+          ? `« ${v.text} » refusé : « ${v.rival.label} » (son ajouté entendu à ${pc(v.rival.heard)})`
+          : `« ${v.text} » refusé : « ${v.rival.label} » obtient ${pc(v.rival.prob)} (le mot ${pc(v.prob)})`
+      return `« ${v.text} » ${pc(v.prob)}${v.low ? `, son le plus faible /${v.low.ipa}/ ${pc(v.low.prob)}` : ''}`
+    })
+    .join(' · ')
+}
+
+/**
+ * Complément de la reconnaissance du navigateur (Google sur Android) : mots ajoutés et mots
+ * dans le désordre, que Pronunciada ne voit pas. Pour le parent seulement : elle ne valide
+ * ni ne refuse aucun mot (elle corrige souvent seule ce qu'elle entend).
+ */
+export function orderCheck(sentence: string, heard: string): { extra: string[]; swapped: string[] } {
+  const exp = tokens(sentence)
+  const got = tokens(heard)
+  // Plus longue suite commune (mots dans le bon ordre).
+  const L = Array.from({ length: exp.length + 1 }, () => new Array<number>(got.length + 1).fill(0))
+  for (let i = exp.length - 1; i >= 0; i--)
+    for (let j = got.length - 1; j >= 0; j--) L[i][j] = exp[i] === got[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1])
+  const inOrder = new Set<number>()
+  const usedExp = new Set<number>()
+  for (let i = 0, j = 0; i < exp.length && j < got.length; ) {
+    if (exp[i] === got[j]) {
+      inOrder.add(j)
+      usedExp.add(i)
+      i++
+      j++
+    } else if (L[i + 1][j] >= L[i][j + 1]) i++
+    else j++
+  }
+  const extra: string[] = []
+  const swapped: string[] = []
+  got.forEach((g, j) => {
+    if (inOrder.has(j)) return
+    // Mot de la phrase, mais pas à sa place : désordre. Sinon : mot ajouté.
+    if (exp.some((e, i) => e === g && !usedExp.has(i))) swapped.push(g)
+    else extra.push(g)
+  })
+  return { extra, swapped }
+}

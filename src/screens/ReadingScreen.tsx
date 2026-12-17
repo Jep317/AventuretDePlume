@@ -1,0 +1,695 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import type { Go } from '../App'
+import { line } from '../data/dialogues'
+import { itemsOf, lectureOf, lectureRef, type Lecture } from '../data/lectures'
+import { say, sayParts, sayText } from '../audio/voice'
+import { sfx } from '../audio/sfx'
+import { listen, type Listener, type MicState } from '../audio/listen'
+import { lastAnalysisMs, listenPronunciada, loadPronunciada, scoreWord, usePronunciadaStatus, verdictText } from '../audio/pronunciada'
+import {
+  chooseRange,
+  orderCheck,
+  scoreFinal,
+  scorePartial,
+  sentenceDiag,
+  sentenceParts,
+  sentenceTarget,
+  type WordState,
+} from '../audio/sentence'
+import { heardInSentence, heardWord, readingStars, sentenceDone, sentenceWords, tokens } from '../engine/reading'
+import { Plume, type Mood } from '../components/Plume'
+import { Btn, Confetti, Overlay, PlumeSays, Stars, FullscreenBtn } from '../components/ui'
+import { ChestIcon, CheckIcon, GemIcon, HomeIcon, MicIcon, SpeakerIcon } from '../components/Icons'
+import { recordReadingEnd, updateSettings, useSave } from '../state/store'
+import { announceBadges } from '../state/announce'
+import { ChestModal } from './ChestModal'
+
+/** Temps sans lecture reconnue avant que Plume propose (une seule fois) son aide. */
+const NUDGE_MS = { word: 15000, sentence: 25000 }
+
+/**
+ * Lecture à voix haute : l'enfant lit, Plume écoute avec le micro.
+ * Fluide : un mot reconnu passe tout seul au suivant, sans parole de Plume.
+ * Jamais punitif : ce que le micro entend d'autre est ignoré (l'enfant peut réfléchir
+ * tout haut ou parler à quelqu'un) ; le bouton vert permet toujours de passer
+ * (micro absent, refusé ou qui comprend mal). Seule l'aide de Plume (haut-parleur)
+ * compte pour les étoiles.
+ */
+export function ReadingScreen({ go, id }: { go: Go; id: string }) {
+  const l = lectureOf(id)!
+  const items = useMemo(() => itemsOf(l), [l])
+  const micOn = useSave((s) => s.settings.micOn)
+  const exact = useSave((s) => s.settings.readingExact)
+  const engineSetting = useSave((s) => s.settings.engine)
+  const threshold = useSave((s) => s.settings.pronThreshold ?? 0.5)
+  const pronGoogle = useSave((s) => s.settings.pronGoogle !== false)
+  /** Pronunciada (expérimental) : mots et phrases (phrases notées mot par mot). */
+  const engine = engineSetting === 'pronunciada' ? 'pronunciada' : 'web'
+  const pStatus = usePronunciadaStatus()
+  const [last, setLast] = useState<string | null>(null)
+  const pending = useSave((s) => s.pendingChests)
+  const sentences = l.kind === 'phrases'
+
+  const [index, setIndex] = useState(0)
+  const [helped, setHelped] = useState<boolean[]>([])
+  const [done, setDone] = useState<boolean[]>([])
+  const [found, setFound] = useState<Set<number>>(new Set())
+  const [ok, setOk] = useState(false)
+  const [mic, setMic] = useState<MicState>('off')
+  const [text, setText] = useState('')
+  const [mood, setMood] = useState<Mood>('smile')
+  const [bounce, setBounce] = useState(0)
+  const [end, setEnd] = useState<{ stars: number; gems: number } | null>(null)
+  const [chest, setChest] = useState(false)
+  // Phrases avec Pronunciada : état de chaque mot, analyse en cours, ce qu'a écrit le navigateur.
+  const [wordStates, setWordStates] = useState<WordState[]>([])
+  const [analyzing, setAnalyzing] = useState(false)
+  const [google, setGoogle] = useState<string | null>(null)
+
+  // Références pour le micro (son rappel est créé une seule fois).
+  const st = useRef({
+    index: 0,
+    busy: false,
+    found: new Set<number>(),
+    warned: new Set<number>(),
+    nudged: false,
+    tapAsked: false,
+  })
+  const consumed = useRef(new Map<string, string>())
+  const lastIdx = useRef('')
+  const lastText = useRef('')
+  const listener = useRef<Listener | null>(null)
+  const googleListener = useRef<Listener | null>(null)
+  const googleHeard = useRef(new Map<string, string>())
+  /** Phrases : mots validés (jamais retirés), numéro du morceau en cours, analyse progressive en cours. */
+  const pr = useRef({ ok: new Set<number>(), seq: 0, partialBusy: false, retry: new Set<number>(), heard: 0 })
+  const nudgeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  const item = items[index]
+  const helpedRef = useRef<boolean[]>([])
+  helpedRef.current = helped
+
+  const armNudge = () => {
+    clearTimeout(nudgeTimer.current)
+    if (st.current.nudged) return
+    nudgeTimer.current = setTimeout(
+      () => {
+        if (st.current.busy || st.current.nudged) return
+        st.current.nudged = true
+        setMood('encourage')
+        setText(say('readingNudge'))
+      },
+      sentences ? NUDGE_MS.sentence : NUDGE_MS.word,
+    )
+  }
+
+  const resetSentence = () => {
+    pr.current = { ok: new Set(), seq: pr.current.seq + 1, partialBusy: false, retry: new Set(), heard: 0 }
+    googleHeard.current.clear()
+    setWordStates([])
+    setGoogle(null)
+    setLast(null)
+  }
+
+  const finish = (h: boolean[]) => {
+    clearTimeout(nudgeTimer.current)
+    listener.current?.stop()
+    listener.current = null
+    googleListener.current?.stop()
+    googleListener.current = null
+    const stars = readingStars(h.filter(Boolean).length, items.length)
+    const g = recordReadingEnd(id, stars)
+    announceBadges(g.badges)
+    sfx('fanfare')
+    setMood('joy')
+    setText(say('readingEnd'))
+    setEnd({ stars, gems: g.gems })
+  }
+
+  /** Élément lu : on le marque et on passe au suivant, sans attendre. */
+  const success = () => {
+    const s = st.current
+    if (s.busy) return
+    s.busy = true
+    // Ce qui a déjà été entendu ne doit pas compter pour l'élément suivant.
+    if (lastIdx.current) consumed.current.set(lastIdx.current, lastText.current)
+    const i = s.index
+    setOk(true)
+    setDone((d) => Object.assign([...d], { [i]: true }))
+    sfx('success')
+    setMood('joy')
+    setBounce((b) => b + 1)
+    setTimeout(() => {
+      setOk(false)
+      if (i + 1 >= items.length) {
+        finish(helpedRef.current)
+        return
+      }
+      s.index = i + 1
+      s.found = new Set()
+      s.busy = false
+      resetSentence()
+      setFound(new Set())
+      setIndex(i + 1)
+      setMood('smile')
+      armNudge()
+    }, 550)
+  }
+
+  /** Ce que le micro a entendu (plusieurs transcriptions possibles). */
+  const onHeard = (alts: string[], final: boolean, resultKey: string) => {
+    const s = st.current
+    if (s.busy) return
+    // Mode exact : on attend la transcription définitive. Les provisoires arrivent pendant que
+    // l'enfant parle encore (« gris » avant « grisse ») et feraient passer une erreur.
+    if (exact && !final) return
+    lastIdx.current = resultKey
+    lastText.current = tokens(alts[0] ?? '').join(' ')
+    // On retire seulement le début déjà lu (si le micro le répète). Si sa transcription
+    // repart de zéro sous le même numéro (fréquent sur Android), on garde tout.
+    const done = consumed.current.get(resultKey) ?? ''
+    const heard = alts
+      .map((a) => {
+        const t = tokens(a).join(' ')
+        return done && (t === done || t.startsWith(done + ' ')) ? t.slice(done.length).trim() : t
+      })
+      .filter(Boolean)
+      // Mode exact : seule la meilleure transcription du micro compte (pas ses 4 autres hypothèses).
+      .slice(0, exact ? 1 : undefined)
+    if (!heard.length) return
+    const it = items[s.index]
+    if (sentences) {
+      const f = heardInSentence(it.text, heard, s.found, exact)
+      if (f.size !== s.found.size) {
+        s.found = f
+        setFound(f)
+        armNudge()
+      }
+      if (sentenceDone(it.text, f, exact)) success()
+      return
+    }
+    const strict = l.kind === 'paires'
+    if (heardWord(it.text, heard, { strict, exact })) return success()
+    // Paires : l'enfant a lu l'autre mot de la paire. Un seul petit rappel, sans son d'erreur.
+    if (strict && !s.warned.has(s.index)) {
+      const partner = l.rows[it.row].items[1 - it.col]
+      if (partner && heardWord(partner, heard, { strict, exact })) {
+        s.warned.add(s.index)
+        setMood('encourage')
+        setText(say('readingPairWatch'))
+      }
+    }
+  }
+  const heardRef = useRef(onHeard)
+  heardRef.current = onHeard
+
+  // Consigne, puis écoute.
+  useEffect(() => {
+    const intro = !micOn
+      ? 'readingIntroNoMic'
+      : l.kind === 'paires'
+        ? 'readingIntroPairs'
+        : l.kind === 'familles'
+          ? 'readingIntroFamilies'
+          : sentences
+            ? 'readingIntroSentences'
+            : 'readingIntroWords'
+    setText(say(intro))
+    return () => {
+      clearTimeout(nudgeTimer.current)
+      listener.current?.stop()
+      listener.current = null
+      googleListener.current?.stop()
+      googleListener.current = null
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Micro allumé / éteint, et moteur choisi (réglages gardés dans la sauvegarde).
+  // Un seul moteur écoute à la fois : changer de moteur arrête l'autre aussitôt.
+  const listenerEngine = useRef<string>('')
+  useEffect(() => {
+    if (end) return
+    if (listener.current && (!micOn || listenerEngine.current !== engine)) {
+      listener.current.stop()
+      listener.current = null
+      googleListener.current?.stop()
+      googleListener.current = null
+      setMic('off')
+      clearTimeout(nudgeTimer.current)
+    }
+    if (micOn && !listener.current) {
+      const onState = (m: MicState) => {
+        setMic(m)
+        if (m === 'tap' && !st.current.tapAsked) {
+          st.current.tapAsked = true
+          say('readingTapMic', {}, { queue: true })
+        }
+        if (m === 'denied' || m === 'unsupported') clearTimeout(nudgeTimer.current)
+      }
+      listenerEngine.current = engine
+      if (engine === 'pronunciada') {
+        void loadPronunciada()
+        listener.current = sentences
+          ? listenPronunciada((samples) => segmentRef.current(samples), onState, {
+              endSilence: 1.2,
+              maxSec: 20,
+              partialEvery: 1,
+              onPartial: (samples) => partialRef.current(samples),
+              onStart: () => (pr.current.seq += 1),
+            })
+          : listenPronunciada((samples) => segmentRef.current(samples), onState)
+      } else listener.current = listen((a, f, i) => heardRef.current(a, f, i), onState)
+      armNudge()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [micOn, end, engine])
+
+  // Phrases avec Pronunciada : la reconnaissance du navigateur écoute en plus (si le réglage le permet),
+  // seulement pour signaler au parent des mots ajoutés ou dans le désordre.
+  useEffect(() => {
+    const want = micOn && !end && engine === 'pronunciada' && sentences && pronGoogle
+    if (!want) {
+      googleListener.current?.stop()
+      googleListener.current = null
+      return
+    }
+    if (!googleListener.current)
+      googleListener.current = listen(
+        (alts, final, key) => {
+          if (final && alts[0]) googleHeard.current.set(key, alts[0])
+        },
+        (m) => (m === 'denied' || m === 'unsupported') && setGoogle('indisponible ici'),
+      )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [micOn, end, engine, pronGoogle])
+
+  /** Pronunciada : un morceau enregistré est évalué par rapport au mot attendu, sans rien ajouter. */
+  const onSegment = async (samples: Float32Array) => {
+    const s = st.current
+    if (s.busy) return
+    const i = s.index
+    const it = items[i]
+    if (sentences) return sentenceSegment(samples, i)
+    const v = await scoreWord(samples, it.text)
+    if (!v || st.current.index !== i || st.current.busy) return
+    setLast(verdictText(v, it.text))
+    if (v.ok) return success()
+    armNudge()
+    // Paires : même petit rappel que le moteur actuel si c'est l'autre mot de la paire qui est accepté.
+    if (l.kind === 'paires' && !s.warned.has(i)) {
+      const partner = l.rows[it.row].items[1 - it.col]
+      const pv = partner ? await scoreWord(samples, partner) : null
+      if (pv?.ok && st.current.index === i) {
+        s.warned.add(i)
+        setMood('encourage')
+        setText(say('readingPairWatch'))
+      }
+    }
+  }
+
+  /** Premier mot de la phrase pas encore validé (la suite de la lecture part de là). */
+  const firstTodo = () => {
+    const n = sentenceTarget(items[st.current.index].text)?.words.length ?? 0
+    let k = 0
+    while (k < n && pr.current.ok.has(k)) k++
+    return k
+  }
+  const showStates = () => {
+    const n = sentenceTarget(items[st.current.index].text)?.words.length ?? 0
+    const from = firstTodo()
+    setWordStates(
+      Array.from({ length: n }, (_, k) =>
+        pr.current.ok.has(k) ? 'ok' : pr.current.retry.has(k) ? 'retry' : k >= from && k < from + pr.current.heard ? 'heard' : 'todo',
+      ),
+    )
+  }
+
+  /** Pendant la lecture : les mots déjà bien lus s'allument, sans attendre la fin. */
+  const onPartial = async (samples: Float32Array) => {
+    const p = pr.current
+    if (!sentences || st.current.busy || p.partialBusy) return
+    // Relecture de mots isolés (d'autres mots déjà validés après) : pas d'analyse en cours de route.
+    if (p.ok.size && [...p.ok].some((k) => k > firstTodo())) return
+    const i = st.current.index
+    const seq = p.seq
+    p.partialBusy = true
+    setAnalyzing(true)
+    try {
+      const n = await scorePartial(items[i].text, firstTodo(), samples)
+      if (st.current.index !== i || pr.current !== p || p.seq !== seq) return
+      if (n > p.heard) {
+        p.heard = n
+        showStates()
+        armNudge()
+      }
+    } catch {
+      // analyse manquée : la suivante la remplacera
+    } finally {
+      p.partialBusy = false
+      setAnalyzing(false)
+    }
+  }
+  const partialRef = useRef(onPartial)
+  partialRef.current = onPartial
+
+  /** Après un silence : contrôle complet du morceau (erreurs proches comprises). */
+  const sentenceSegment = async (samples: Float32Array, i: number) => {
+    const p = pr.current
+    // Le navigateur rend souvent sa transcription juste après le silence : on l'attend un peu,
+    // pour savoir quels mots de la phrase l'enfant vient de (re)lire.
+    if (pronGoogle && googleListener.current && !googleHeard.current.size)
+      for (let w = 0; w < 10 && !googleHeard.current.size; w++) await new Promise((r) => setTimeout(r, 100))
+    const heardNow = [...googleHeard.current.values()].join(' ')
+    const [from, to] = chooseRange(items[i].text, p.ok, heardNow)
+    setAnalyzing(true)
+    let vs
+    try {
+      vs = await scoreFinal(items[i].text, from, samples, to)
+    } catch {
+      return
+    } finally {
+      setAnalyzing(false)
+    }
+    if (st.current.index !== i || st.current.busy || pr.current !== p) return
+    p.heard = 0
+    const fresh = vs.filter((v) => !p.ok.has(v.index))
+    for (const v of fresh) {
+      // déjà validé : un mot vert le reste
+      if (v.ok) {
+        p.ok.add(v.index)
+        p.retry.delete(v.index)
+      } else p.retry.add(v.index)
+    }
+    const heardText = [...googleHeard.current.values()].join(' ') || heardNow
+    googleHeard.current.clear()
+    if (pronGoogle && heardText) {
+      const o = orderCheck(items[i].text, heardText)
+      setGoogle(
+        `« ${heardText} »` +
+          (o.extra.length ? ` · ajouté ou répété : ${o.extra.join(', ')}` : '') +
+          (o.swapped.length ? ` · pas à sa place : ${o.swapped.join(', ')}` : ''),
+      )
+    }
+    const sought = sentenceTarget(items[i].text)!
+      .words.slice(from, to)
+      .map((w) => w.text)
+      .join(' ')
+    setLast(`cherché : « ${sought} »${heardNow ? ' (guidé par le navigateur)' : ''} · ${sentenceDiag(fresh)}`)
+    showStates()
+    const n = sentenceTarget(items[i].text)?.words.length ?? 0
+    if (n && p.ok.size >= n) return success()
+    if (fresh.some((v) => !v.ok)) setMood('encourage')
+    armNudge()
+  }
+
+  const segmentRef = useRef(onSegment)
+  segmentRef.current = onSegment
+
+  /** Plume lit l'élément : c'est une aide (compte pour les étoiles). */
+  const help = () => {
+    if (st.current.busy) return
+    const h = Object.assign([...helped], { [index]: true })
+    helpedRef.current = h
+    setHelped(h)
+    st.current.nudged = true
+    clearTimeout(nudgeTimer.current)
+    setMood('smile')
+    const t = item.text
+    setText(t)
+    sayParts([
+      { text: t, rate: sentences ? 0.85 : 0.75 },
+      { pause: 300 },
+      { text: micOn ? 'À toi !' : 'À toi ! Puis touche le bouton vert.' },
+    ])
+  }
+
+  const restart = () => {
+    st.current = {
+      ...st.current,
+      index: 0,
+      busy: false,
+      found: new Set(),
+      warned: new Set(),
+      nudged: false,
+    }
+    consumed.current.clear()
+    resetSentence()
+    setIndex(0)
+    setHelped([])
+    setDone([])
+    setFound(new Set())
+    setEnd(null)
+    setMood('smile')
+    setText(sayText(line(micOn ? 'readingIntroWords' : 'readingIntroNoMic')))
+  }
+
+  const micLabel =
+    mic === 'denied'
+      ? 'Micro refusé par le navigateur'
+      : mic === 'unsupported'
+        ? 'Micro non disponible sur cet appareil'
+        : micOn && mic === 'tap'
+          ? 'Touche pour que Plume t’écoute'
+          : micOn
+            ? 'Couper le micro'
+            : 'Allumer le micro'
+  const micBroken = mic === 'denied' || mic === 'unsupported'
+
+  return (
+    <main className="screen play-screen reading-screen">
+      <header className="topbar">
+        <Btn label="Retour à la carte" onClick={() => go({ name: 'map' })}>
+          <HomeIcon size={34} />
+        </Btn>
+        <div className="reading-head">
+          {/* Repère du cahier et consigne, pour l'adulte */}
+          <span className="reading-ref">{lectureRef(l)}</span>
+          <span className="reading-title">{l.title}</span>
+          <div className="fs-progress" aria-label={`${index + 1} sur ${items.length}`}>
+            <span
+              style={{
+                width: `${(100 * done.filter(Boolean).length) / items.length}%`,
+              }}
+            />
+          </div>
+        </div>
+        <div className="top-actions">
+          <FullscreenBtn discreet />
+        </div>
+      </header>
+
+      <PlumeSays mood={mood} text={text} size={96} bounceKey={bounce} compact />
+
+      <section className={`reading-card ${ok ? 'ok' : ''} ${sentences ? 'sentence' : ''}`} aria-live="polite">
+        {sentences && engine === 'pronunciada' && sentenceTarget(item.text) ? (
+          <p className="reading-sentence">
+            {sentenceParts(item.text).map((part, k) => (
+              <span
+                key={k}
+                className={
+                  part.word === undefined
+                    ? ''
+                    : ({ ok: 'heard', heard: 'pending', retry: 'retry', todo: '' } as const)[wordStates[part.word] ?? 'todo']
+                }
+              >
+                {part.text}
+              </span>
+            ))}
+          </p>
+        ) : sentences ? (
+          <p className="reading-sentence">
+            {sentenceWords(item.text, exact).map((w, i) => (
+              <span key={i} className={found.has(i) ? 'heard' : ''}>
+                {w.text}{' '}
+              </span>
+            ))}
+          </p>
+        ) : (
+          <span className="reading-word">{withAffix(item.text, item.label)}</span>
+        )}
+      </section>
+
+      <div className="reading-actions">
+        <Btn label="Écouter Plume le lire" variant="primary" size="lg" onClick={help} silent>
+          <SpeakerIcon size={44} />
+        </Btn>
+        <button
+          type="button"
+          className={`mic-chip ${micBroken ? 'broken' : micOn ? mic : 'off'}`}
+          aria-label={micLabel}
+          title={micLabel}
+          onClick={() => {
+            if (micBroken) return
+            if (micOn && mic === 'tap') listener.current?.tap()
+            else updateSettings({ micOn: !micOn })
+          }}
+        >
+          <MicIcon size={34} off={!micOn || micBroken} />
+        </button>
+        <Btn label="J’ai lu, on passe à la suite" variant="ok" size="lg" onClick={success}>
+          <CheckIcon size={44} />
+        </Btn>
+      </div>
+
+      {micOn && engine === 'pronunciada' && (
+        // Pour l'adulte : état du moteur expérimental et dernier score (jamais lu à l'enfant).
+        <p className="engine-info">
+          Pronunciada (expérimental) :{' '}
+          {mic === 'denied'
+            ? 'le micro est refusé par le navigateur. Le bouton vert permet de continuer.'
+            : mic === 'unsupported'
+              ? 'pas de micro disponible ici. Le bouton vert permet de continuer.'
+              : pStatus.state === 'ready'
+                ? sentences
+                  ? `${analyzing ? 'analyse… ' : ''}${wordStates.filter((w) => w === 'ok').length}/${
+                      sentenceTarget(item.text)?.words.length ?? 0
+                    } mots validés${last ? ` · ${last}` : ''} (seuil ${Math.round(threshold * 100)} %${
+                      lastAnalysisMs() ? `, dernière analyse ${lastAnalysisMs()} ms` : ''
+                    })`
+                  : last === null
+                    ? 'prêt, j’écoute.'
+                    : `${last} (seuil ${Math.round(threshold * 100)} %)`
+                : pStatus.state === 'loading'
+                  ? `chargement du modèle… ${pStatus.percent} % (une seule fois, environ 70 Mo)`
+                  : pStatus.state === 'error'
+                    ? `${pStatus.message} Le bouton vert permet de continuer.`
+                    : 'en attente.'}
+          {sentences && pronGoogle && google && <span className="eng-google">Navigateur : {google}</span>}
+        </p>
+      )}
+
+      <Board l={l} index={index} done={done} />
+
+      {end && !chest && (
+        <Overlay>
+          {end.stars >= 2 && <Confetti count={end.stars === 3 ? 40 : 24} />}
+          <Plume mood="joy" size={150} bounceKey="end" />
+          <div className="result-stars">
+            <Stars count={end.stars} size={64} />
+          </div>
+          <div className="gem-win small">
+            <GemIcon size={44} />
+            <span>+{end.gems}</span>
+          </div>
+          {pending > 0 && (
+            <div className="overlay-actions">
+              <Btn
+                label={pending > 1 ? 'Ouvrir les coffres' : 'Ouvrir le coffre'}
+                variant="accent"
+                size="xl"
+                className="chest-btn"
+                onClick={() => setChest(true)}
+              >
+                <ChestIcon size={64} />
+                {pending > 1 && <span className="badge-count">{pending}</span>}
+              </Btn>
+            </div>
+          )}
+          <div className="overlay-actions">
+            <Btn label="Retour à la carte" size="lg" onClick={() => go({ name: 'map' })}>
+              <HomeIcon size={40} />
+            </Btn>
+            <Btn label="Relire" size="lg" variant="primary" onClick={restart}>
+              <span className="replay-icon">↻</span>
+            </Btn>
+          </div>
+        </Overlay>
+      )}
+      {chest && <ChestModal onClose={() => setChest(false)} />}
+    </main>
+  )
+}
+
+/** Mot avec la partie commune colorée (« im-poli », « heur-eux »). */
+function withAffix(word: string, label?: string): ReactNode {
+  if (!label) return word
+  const core = label.replace(/-/g, '')
+  if (label.endsWith('-') && word.startsWith(core))
+    return (
+      <>
+        <b className="affix">{core}</b>
+        {word.slice(core.length)}
+      </>
+    )
+  if (label.startsWith('-') && word.endsWith(core))
+    return (
+      <>
+        {word.slice(0, word.length - core.length)}
+        <b className="affix">{core}</b>
+      </>
+    )
+  return word
+}
+
+/**
+ * Un mot du tableau ne passe jamais à la ligne : si le plus long ne tient pas
+ * dans sa case (téléphone étroit), toute la grille prend une police un peu plus
+ * petite, la même pour toutes les cases.
+ */
+function useFitBoard(l: Lecture) {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const board = ref.current
+    if (!board || l.kind === 'phrases') return
+    const fit = () => {
+      board.style.removeProperty('--board-scale')
+      let scale = 1
+      board.querySelectorAll<HTMLElement>('.board-cell').forEach((c) => {
+        const t = c.querySelector<HTMLElement>('.cell-text')
+        if (!t) return
+        const cs = getComputedStyle(c)
+        const room = c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 1
+        const need = t.getBoundingClientRect().width
+        if (need > room && need > 0) scale = Math.min(scale, room / need)
+      })
+      if (scale < 1) board.style.setProperty('--board-scale', String(Math.max(0.5, scale * 0.98)))
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(board)
+    document.fonts?.ready.then(fit)
+    return () => ro.disconnect()
+  }, [l])
+  return ref
+}
+
+/** Le tableau du cahier, en petit : ce qui est lu en vert, l'élément en cours entouré. */
+function Board({ l, index, done }: { l: Lecture; index: number; done: boolean[] }) {
+  const ref = useFitBoard(l)
+  let k = 0
+  const cell = (text: string, label?: string) => {
+    const i = k++
+    return (
+      <span key={i} className={`board-cell${done[i] ? ' done' : ''}${i === index ? ' current' : ''}`}>
+        <span className="cell-text">{withAffix(text, label)}</span>
+      </span>
+    )
+  }
+  if (l.kind === 'phrases')
+    return (
+      <div ref={ref} className="reading-board phrases" aria-hidden="true">
+        {l.rows.map((r) => cell(r.items[0]))}
+      </div>
+    )
+  if (l.kind === 'paires')
+    return (
+      <div ref={ref} className="reading-board pairs" aria-hidden="true">
+        {l.rows.map((r, ri) => (
+          <span key={ri} className="board-pair">
+            {r.items.map((t) => cell(t))}
+          </span>
+        ))}
+      </div>
+    )
+  return (
+    <div ref={ref} className="reading-board" aria-hidden="true">
+      {l.rows.map((r, ri) => (
+        <div key={ri} className="board-row">
+          {r.label && <span className="board-label">{r.label}</span>}
+          {r.items.map((t) => cell(t, r.label))}
+        </div>
+      ))}
+    </div>
+  )
+}

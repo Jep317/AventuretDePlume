@@ -74,6 +74,16 @@ function setSpeaking(v: boolean) {
   speaking = v
   speakListeners.forEach((l) => l())
 }
+/** Être prévenu quand Plume commence ou arrête de parler (le micro se met en pause pendant ce temps). */
+export function onSpeakingChange(l: (speaking: boolean) => void) {
+  const f = () => l(speaking)
+  speakListeners.add(f)
+  return () => {
+    speakListeners.delete(f)
+  }
+}
+export const isSpeaking = () => speaking
+
 export function useSpeaking() {
   return useSyncExternalStore(
     (l) => {
@@ -213,10 +223,26 @@ export function setLast(fn: () => void) {
 }
 
 const LETTER_NAMES: Record<string, string> = {
-  a: 'a', e: 'e', é: 'é', è: 'è', ê: 'e accent circonflexe', ë: 'e tréma', à: 'a accent grave', â: 'a accent circonflexe',
-  ç: 'c cédille', ù: 'u accent grave', û: 'u accent circonflexe', î: 'i accent circonflexe', ï: 'i tréma',
-  ô: 'o accent circonflexe', œ: 'o e collés', "'": 'apostrophe', '-': 'trait d’union', ' ': 'espace',
-  y: 'i grec', w: 'double v',
+  a: 'a',
+  e: 'e',
+  é: 'é',
+  è: 'è',
+  ê: 'e accent circonflexe',
+  ë: 'e tréma',
+  à: 'a accent grave',
+  â: 'a accent circonflexe',
+  ç: 'c cédille',
+  ù: 'u accent grave',
+  û: 'u accent circonflexe',
+  î: 'i accent circonflexe',
+  ï: 'i tréma',
+  ô: 'o accent circonflexe',
+  œ: 'o e collés',
+  "'": 'apostrophe',
+  '-': 'trait d’union',
+  ' ': 'espace',
+  y: 'i grec',
+  w: 'double v',
 }
 
 /**

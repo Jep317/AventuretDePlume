@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { activityLabel, kindOf } from '../map/activities'
+import { LECTURES, lectureRef } from '../data/lectures'
 import { ALL_KEYS as ALL_ITEM_KEYS, ITEMS } from '../data/wardrobe'
 import type { Go } from '../App'
 import { sayText, sayWord, speechSupported, stopSpeaking, useFrenchVoices } from '../audio/voice'
@@ -120,7 +121,11 @@ function ProgressTab() {
           <b>
             {s.badges.length}/{BADGES.length}
           </b>{' '}
-          · vestiaire : <b>{new Set(s.owned.map((k) => k.split(':')[0])).size}/{ITEMS.length}</b> objets,{' '}
+          · vestiaire :{' '}
+          <b>
+            {new Set(s.owned.map((k) => k.split(':')[0])).size}/{ITEMS.length}
+          </b>{' '}
+          objets,{' '}
           <b>
             {s.owned.length}/{ALL_ITEM_KEYS.length}
           </b>{' '}
@@ -152,12 +157,12 @@ function ProgressTab() {
         const p = progressOf(s, d.id)
         return (
           <section className="pcard" key={d.id}>
-            <h2>
-              {kindOf(d) === 'liste' ? `${activityLabel(d)} (dictée n°${d.number})` : `Dictée n°${d.number} — ${d.title}`}
-            </h2>
+            <h2>{kindOf(d) === 'liste' ? `${activityLabel(d)} (dictée n°${d.number})` : `Dictée n°${d.number} — ${d.title}`}</h2>
             <p>
               Jauge : <b>{Math.round(p.gauge)} %</b> · Défi {p.challengeUnlocked ? 'débloqué' : 'verrouillé'} · Meilleur résultat :{' '}
-              <b>{'★'.repeat(p.bestStars) || '—'}</b>{p.blueStar ? ' + étoile bleue' : ''} · Défis joués : {p.challengesDone}{p.dictationsDone ? ` · Grandes dictées : ${p.dictationsDone}` : ''}
+              <b>{'★'.repeat(p.bestStars) || '—'}</b>
+              {p.blueStar ? ' + étoile bleue' : ''} · Défis joués : {p.challengesDone}
+              {p.dictationsDone ? ` · Grandes dictées : ${p.dictationsDone}` : ''}
             </p>
             <table className="ptable">
               <thead>
@@ -204,6 +209,21 @@ function ProgressTab() {
           </section>
         )
       })}
+      <section className="pcard">
+        <h2>Lecture à voix haute</h2>
+        <p>Étoiles : 3 si l’enfant a presque tout lu seul, moins s’il a souvent demandé à Plume de lire.</p>
+        <ul className="plist">
+          {LECTURES.map((l) => {
+            const p = progressOf(s, l.id)
+            return (
+              <li key={l.id}>
+                <b>{lectureRef(l)}</b> — {l.title} :{' '}
+                {p.challengesDone ? `${'★'.repeat(p.bestStars)} (lu ${p.challengesDone} fois)` : 'pas encore lu'}
+              </li>
+            )
+          })}
+        </ul>
+      </section>
     </div>
   )
 }
@@ -224,14 +244,15 @@ function DicteesTab() {
       <section className="pcard">
         <h2>Dictées</h2>
         <p className="muted">
-          Les dictées ajoutées ici apparaissent sur la carte, dans l’ordre de leur numéro. Le jeu n’affiche jamais l’orthographe d’un mot avant
-          qu’il soit trouvé.
+          Les dictées ajoutées ici apparaissent sur la carte, dans l’ordre de leur numéro. Le jeu n’affiche jamais l’orthographe d’un mot
+          avant qu’il soit trouvé.
         </p>
         <ul className="dictee-list">
           {dictees.map((d) => (
             <li key={d.id}>
               <span>
-                <b>n°{d.number}</b> — {kindOf(d) === 'liste' ? `${d.title} (branche)` : d.title} <span className="muted">({d.words.map((w) => w.text).join(', ')})</span>
+                <b>n°{d.number}</b> — {kindOf(d) === 'liste' ? `${d.title} (branche)` : d.title}{' '}
+                <span className="muted">({d.words.map((w) => w.text).join(', ')})</span>
               </span>
               <span className="row">
                 <button type="button" className="pbtn" onClick={() => setEditing(structuredClone(d))}>
@@ -289,7 +310,12 @@ function DicteeEditor({ initial, onDone }: { initial: Dictee; onDone: () => void
   const [title, setTitle] = useState(initial.title)
   const [titleSpeech, setTitleSpeech] = useState(initial.titleSpeech ?? '')
   const [text, setText] = useState(initial.text ?? '')
-  const [place, setPlace] = useState<PlaceId>(() => placeOf(initial, getState().dictees.findIndex((x) => x.id === initial.id)))
+  const [place, setPlace] = useState<PlaceId>(() =>
+    placeOf(
+      initial,
+      getState().dictees.findIndex((x) => x.id === initial.id),
+    ),
+  )
   const [words, setWords] = useState<DraftWord[]>(() =>
     initial.words.map((w) => ({ id: w.id, text: w.text, sentence: w.sentence ?? '', say: w.say ?? '', hints: hintsToText(w.hints) })),
   )
@@ -380,16 +406,21 @@ function DicteeEditor({ initial, onDone }: { initial: Dictee; onDone: () => void
         <label>
           Texte de la dictée complète (facultatif). Mettez entre [crochets] ce que l’enfant écrit seul (les parties grisées de la feuille) :
           la « grande dictée » et son étoile bleue s’ouvrent alors après le défi.
-          <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="[Un garçon arrive] à l’école [avec son ballon]." />
+          <textarea
+            rows={4}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="[Un garçon arrive] à l’école [avec son ballon]."
+          />
         </label>
 
         <h3>Mots</h3>
         <p className="muted">
-          Écrivez les mots en minuscules, avec leurs accents. Les apostrophes, traits d’union et espaces sont acceptés (une touche espace apparaît
-          alors sur le clavier). La <b>phrase d’exemple</b> est lue après le mot pour éviter les confusions (« quand » / « camp »). Les{' '}
-          <b>indices</b> sont donnés à partir de la 3ᵉ erreur, un par ligne, du plus léger au plus explicite ; pour une version orale différente,
-          ajoutez-la après une barre : <code>texte affiché | texte prononcé</code>. Sans indice, Plume fait réécouter le mot lentement puis révèle
-          les lettres une à une.
+          Écrivez les mots en minuscules, avec leurs accents. Les apostrophes, traits d’union et espaces sont acceptés (une touche espace
+          apparaît alors sur le clavier). La <b>phrase d’exemple</b> est lue après le mot pour éviter les confusions (« quand » / « camp »).
+          Les <b>indices</b> sont donnés à partir de la 3ᵉ erreur, un par ligne, du plus léger au plus explicite ; pour une version orale
+          différente, ajoutez-la après une barre : <code>texte affiché | texte prononcé</code>. Sans indice, Plume fait réécouter le mot
+          lentement puis révèle les lettres une à une.
         </p>
         {words.map((w, i) => (
           <div className="word-edit" key={i}>
@@ -514,7 +545,9 @@ function VoiceTab() {
           </p>
         ) : (
           <>
-            {frFR.length === 0 && <p className="warn">Aucune voix « français de France » trouvée ; une autre voix française est utilisée.</p>}
+            {frFR.length === 0 && (
+              <p className="warn">Aucune voix « français de France » trouvée ; une autre voix française est utilisée.</p>
+            )}
             <label>
               Voix
               <select value={settings.voiceURI ?? ''} onChange={(e) => updateSettings({ voiceURI: e.target.value || null })}>
@@ -530,11 +563,25 @@ function VoiceTab() {
         )}
         <label>
           Vitesse de la voix : {settings.rate.toFixed(2)}
-          <input type="range" min={0.6} max={1.2} step={0.05} value={settings.rate} onChange={(e) => updateSettings({ rate: Number(e.target.value) })} />
+          <input
+            type="range"
+            min={0.6}
+            max={1.2}
+            step={0.05}
+            value={settings.rate}
+            onChange={(e) => updateSettings({ rate: Number(e.target.value) })}
+          />
         </label>
         <label>
           Volume : {Math.round(settings.volume * 100)} %
-          <input type="range" min={0} max={1} step={0.05} value={settings.volume} onChange={(e) => updateSettings({ volume: Number(e.target.value) })} />
+          <input
+            type="range"
+            min={0}
+            max={1}
+            step={0.05}
+            value={settings.volume}
+            onChange={(e) => updateSettings({ volume: Number(e.target.value) })}
+          />
         </label>
         <button type="button" className="pbtn" onClick={() => sayText(line('voiceTest'))}>
           🔊 Tester la voix
@@ -610,8 +657,8 @@ function DataTab() {
       <section className="pcard">
         <h2>Sauvegarde</h2>
         <p className="muted">
-          La progression est enregistrée automatiquement dans ce navigateur, sur cet appareil. Pour la transférer sur un autre appareil ou la
-          mettre à l’abri, exportez-la en fichier JSON.
+          La progression est enregistrée automatiquement dans ce navigateur, sur cet appareil. Pour la transférer sur un autre appareil ou
+          la mettre à l’abri, exportez-la en fichier JSON.
         </p>
         <div className="row">
           <button type="button" className="pbtn primary" onClick={exportJson}>
@@ -640,7 +687,9 @@ function DataTab() {
           <button
             type="button"
             className="pbtn danger"
-            onClick={() => confirm('Effacer toute la progression (gemmes, étoiles, badges, accessoires) en gardant les dictées ?') && resetAll(true)}
+            onClick={() =>
+              confirm('Effacer toute la progression (gemmes, étoiles, badges, accessoires) en gardant les dictées ?') && resetAll(true)
+            }
           >
             Effacer la progression
           </button>
