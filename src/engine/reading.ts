@@ -97,8 +97,12 @@ export function distance(a: string, b: string): number {
   return d[m][n]
 }
 
-/** Écart toléré selon la longueur de la clé (souple : utile car le micro se trompe). */
-const tolerance = (key: string, strict: boolean) => (strict || key.length <= 3 ? 0 : key.length <= 6 ? 1 : 2)
+/**
+ * Écart toléré selon la longueur de la clé : aucun pour les mots courts (maman / mamie,
+ * beaucoup / beaucoupe sont refusés), une lettre pour les mots moyens, deux pour les longs.
+ * Le début du mot doit toujours être le même.
+ */
+const tolerance = (key: string, strict: boolean) => (strict || key.length <= 4 ? 0 : key.length <= 7 ? 1 : 2)
 
 /** Le mot attendu se trouve-t-il dans ce qui a été entendu ? */
 export function heardWord(target: string, heard: string[], opts: { strict?: boolean } = {}): boolean {
@@ -111,7 +115,7 @@ export function heardWord(target: string, heard: string[], opts: { strict?: bool
     for (let i = 0; i < t.length; i++)
       for (let len = 1; len <= 3 && i + len <= t.length; len++) {
         const k = soundKey(t.slice(i, i + len).join(''))
-        if (k === want || (tol > 0 && Math.abs(k.length - want.length) <= tol && distance(k, want) <= tol)) return true
+        if (k === want || (tol > 0 && k[0] === want[0] && Math.abs(k.length - want.length) <= tol && distance(k, want) <= tol)) return true
       }
   }
   return false

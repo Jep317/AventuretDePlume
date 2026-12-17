@@ -19,6 +19,9 @@ describe('lecture à voix haute', () => {
   it('ignore ce qui n’a rien à voir', () => {
     expect(heardWord('tigre', ['maman je veux un gâteau'])).toBe(false)
     expect(heardWord('cri', ['gris'])).toBe(false)
+    expect(heardWord('maman', ['mamie'])).toBe(false)
+    expect(heardWord('beaucoup', ['beaucoupe'])).toBe(false)
+    expect(heardWord('tigre', ['tigré'])).toBe(false)
   })
   it('paires : exige le bon mot', () => {
     expect(heardWord('poule', ['boule'], { strict: true })).toBe(false)
