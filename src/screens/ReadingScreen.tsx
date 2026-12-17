@@ -5,7 +5,7 @@ import { itemsOf, lectureOf, lectureRef, type Lecture } from '../data/lectures'
 import { say, sayParts, sayText } from '../audio/voice'
 import { sfx } from '../audio/sfx'
 import { listen, type Listener, type MicState } from '../audio/listen'
-import { listenPronunciada, loadPronunciada, scoreWord, usePronunciadaStatus } from '../audio/pronunciada'
+import { listenPronunciada, loadPronunciada, scoreWord, usePronunciadaStatus, verdictText } from '../audio/pronunciada'
 import { heardInSentence, heardWord, readingStars, sentenceDone, sentenceWords, tokens } from '../engine/reading'
 import { Plume, type Mood } from '../components/Plume'
 import { Btn, Confetti, Overlay, PlumeSays, Stars, FullscreenBtn } from '../components/ui'
@@ -35,7 +35,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   /** Pronunciada (expérimental) ne sert qu'aux mots ; les phrases gardent le moteur actuel. */
   const engine = engineSetting === 'pronunciada' && l.kind !== 'phrases' ? 'pronunciada' : 'web'
   const pStatus = usePronunciadaStatus()
-  const [lastProb, setLastProb] = useState<number | null>(null)
+  const [last, setLast] = useState<string | null>(null)
   const pending = useSave((s) => s.pendingChests)
   const sentences = l.kind === 'phrases'
 
@@ -230,7 +230,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     const it = items[s.index]
     const v = scoreWord(samples, it.text)
     if (!v) return
-    setLastProb(v.prob)
+    setLast(verdictText(v, it.text))
     if (v.ok) return success()
     armNudge()
     // Paires : même petit rappel que le moteur actuel si c'est l'autre mot de la paire qui est accepté.
@@ -366,9 +366,9 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
             : mic === 'unsupported'
               ? 'pas de micro disponible ici. Le bouton vert permet de continuer.'
               : pStatus.state === 'ready'
-                ? lastProb === null
+                ? last === null
                   ? 'prêt, j’écoute.'
-                  : `dernier mot ${Math.round(lastProb * 100)} % (accepté à partir de ${Math.round(threshold * 100)} %)`
+                  : `${last} (seuil ${Math.round(threshold * 100)} %)`
                 : pStatus.state === 'loading'
                   ? `chargement du modèle… ${pStatus.percent} % (une seule fois, environ 70 Mo)`
                   : pStatus.state === 'error'

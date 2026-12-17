@@ -27,6 +27,7 @@ export interface Settings {
   micId: string | null // micro choisi (null : celui du système)
   readingExact: boolean // lecture : mot exact (true) ou indulgence du jeu en plus de celle du micro
   pronThreshold: number // Pronunciada : score minimal (0 à 1) pour accepter un mot ; 0,5 = seuil de sa documentation
+  pronCompare: boolean // Pronunciada : refuser si une erreur proche (lettre muette, b/v…) obtient une meilleure note
   engine: 'web' | 'pronunciada' // moteur d'écoute des mots : reconnaissance du navigateur, ou Pronunciada (expérimental)
 }
 
@@ -61,7 +62,22 @@ export function defaultSave(): SaveData {
     equipped: [],
     badges: [],
     totals: { solved: 0, perfects: 0 },
-    settings: { volume: 0.9, sfx: true, voiceURI: null, rate: 0.9, sayContext: true, layout: 'abc', showBubbles: true, sayLetters: true, micOn: true, micId: null, readingExact: true, engine: 'web', pronThreshold: 0.5 },
+    settings: {
+      volume: 0.9,
+      sfx: true,
+      voiceURI: null,
+      rate: 0.9,
+      sayContext: true,
+      layout: 'abc',
+      showBubbles: true,
+      sayLetters: true,
+      micOn: true,
+      micId: null,
+      readingExact: true,
+      engine: 'web',
+      pronThreshold: 0.5,
+      pronCompare: true,
+    },
     seenIntro: false,
     removedDefaults: [],
   }
@@ -73,7 +89,12 @@ export function emptyProgress(): DicteeProgress {
 
 /** Vérifie et complète des données importées ou chargées (tolérant aux versions futures/anciennes). */
 const looseText = (t: string) =>
-  t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim()
+  t
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[’‘]/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim()
 const sameText = (a: string, b: string) => looseText(a) === looseText(b)
 
 export function sanitize(raw: unknown): SaveData {
@@ -300,7 +321,14 @@ export function recordChallengeEnd(dicteeId: string, stars: number): Gains & { n
 
 /** Fin d'une dictée complète : gemmes pour chaque morceau juste, étoile bleue si tout est juste. */
 export function recordDictationEnd(dicteeId: string, results: boolean[]): Gains & { blue: boolean; firstBlue: boolean } {
-  let gains: Gains & { blue: boolean; firstBlue: boolean } = { gems: 0, badges: [], gaugeFilled: false, chest: false, blue: false, firstBlue: false }
+  let gains: Gains & { blue: boolean; firstBlue: boolean } = {
+    gems: 0,
+    badges: [],
+    gaugeFilled: false,
+    chest: false,
+    blue: false,
+    firstBlue: false,
+  }
   setState((s0) => {
     const p = progressOf(s0, dicteeId)
     const blue = earnsBlueStar(results)
@@ -354,7 +382,7 @@ function wardrobeBadges(owned: string[]): string[] {
   return b
 }
 
-const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
+const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)]
 
 /** Ajoute un objet gagné et le met tout de suite à Plume (à la place de celui du même emplacement). */
 function gain(s: SaveData, key: string): SaveData {

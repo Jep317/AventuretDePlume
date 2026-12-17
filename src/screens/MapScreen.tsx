@@ -99,7 +99,12 @@ export function MapScreen({ go }: { go: Go }) {
         </div>
         <div className="top-actions">
           {pending > 0 && (
-            <Btn label={pending > 1 ? 'Ouvrir les coffres' : 'Ouvrir le coffre'} onClick={() => setChest(true)} variant="accent" className="chest-btn">
+            <Btn
+              label={pending > 1 ? 'Ouvrir les coffres' : 'Ouvrir le coffre'}
+              onClick={() => setChest(true)}
+              variant="accent"
+              className="chest-btn"
+            >
               <ChestIcon size={40} />
               <span className="badge-count">{pending}</span>
             </Btn>
@@ -291,11 +296,13 @@ function IslandMap({
 function IslandNav({ ids, onPick }: { ids: string[]; onPick: (id: string) => void }) {
   return (
     <nav className="island-nav" aria-label="Îles">
-      {ISLANDS.filter((i) => ids.includes(i.id)).reverse().map((isl) => (
-        <Btn key={isl.id} label={isl.name} onClick={() => onPick(isl.id)}>
-          <isl.Emblem />
-        </Btn>
-      ))}
+      {ISLANDS.filter((i) => ids.includes(i.id))
+        .reverse()
+        .map((isl) => (
+          <Btn key={isl.id} label={isl.name} onClick={() => onPick(isl.id)}>
+            <isl.Emblem />
+          </Btn>
+        ))}
     </nav>
   )
 }

@@ -5,7 +5,14 @@ import { sfx } from '../audio/sfx'
 import { Btn, PlumeSays, FullscreenBtn } from '../components/ui'
 import { EarIcon, HomeIcon, MicIcon, MusicIcon, ParentIcon, SpeakerIcon, VolumeLowIcon } from '../components/Icons'
 import { listen, micChoiceSupported, microphones, recognitionSupported, type Listener, type MicState } from '../audio/listen'
-import { listenPronunciada, loadPronunciada, pronunciadaSupported, scoreWord, usePronunciadaStatus } from '../audio/pronunciada'
+import {
+  listenPronunciada,
+  loadPronunciada,
+  pronunciadaSupported,
+  scoreWord,
+  usePronunciadaStatus,
+  verdictText,
+} from '../audio/pronunciada'
 import { updateSettings, useSave } from '../state/store'
 
 /** Réglages côté enfant : volume, effets sonores. Accès à l'espace parent (protégé). */
@@ -73,7 +80,7 @@ export function SettingsScreen({ go }: { go: Go }) {
  * Le résultat de l'essai s'affiche pour l'adulte, qui voit ainsi si l'écoute fonctionne bien.
  */
 function MicSettings() {
-  const { micOn, micId, readingExact, engine, pronThreshold } = useSave((s) => s.settings)
+  const { micOn, micId, readingExact, engine, pronThreshold, pronCompare } = useSave((s) => s.settings)
   const thr = pronThreshold ?? 0.5
   const pStatus = usePronunciadaStatus()
   const [mics, setMics] = useState<MediaDeviceInfo[]>([])
@@ -118,10 +125,7 @@ function MicSettings() {
       void loadPronunciada()
       test.current = listenPronunciada((samples) => {
         const v = scoreWord(samples, TEST_WORD)
-        if (v)
-          setHeard(
-            `« ${TEST_WORD} » : ${Math.round(v.prob * 100)} % → ${v.ok ? 'accepté' : 'refusé'}${v.omitted ? ' (mot non entendu)' : ''}`,
-          )
+        if (v) setHeard(verdictText(v, TEST_WORD))
         else setHeard('Son capté, mais le modèle n’est pas encore prêt.')
       }, setState)
     } else {
@@ -198,6 +202,13 @@ function MicSettings() {
                   Revenir à 50 %
                 </button>
               )}
+            </label>
+          )}
+          {pron && (
+            <label className="mic-exact">
+              <input type="checkbox" checked={pronCompare !== false} onChange={(e) => updateSettings({ pronCompare: e.target.checked })} />
+              Comparer avec les erreurs proches (lettre muette prononcée, b/v/p/d, d/t, f/v) : refusé si une erreur obtient une
+              meilleure note
             </label>
           )}
           {!engineOk && !pron && (

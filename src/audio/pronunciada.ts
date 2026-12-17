@@ -122,17 +122,108 @@ export interface WordVerdict {
   /** prob du mot, 0 à 1 (affiché pour l'adulte). */
   prob: number
   omitted: boolean
+  /** Détail par son attendu (prob de chaque son). */
+  phones: { ipa: string; prob: number }[]
+  /** Erreur proche qui explique mieux l'enregistrement que le mot attendu (le mot est alors refusé). */
+  rival?: { label: string; prob: number }
 }
+
+/** Résumé lisible pour l'adulte : note, détail par son, décision et erreur proche éventuelle. */
+export function verdictText(v: WordVerdict, word: string): string {
+  const sons = v.phones.map((p) => `${p.ipa} ${Math.round(p.prob * 100)}`).join(' · ')
+  const why = v.omitted
+    ? 'mot non entendu'
+    : v.rival
+      ? `refusé : « ${v.rival.label} » obtient ${Math.round(v.rival.prob * 100)} %`
+      : v.ok
+        ? 'accepté'
+        : 'refusé (sous le seuil)'
+  return `« ${word} » ${Math.round(v.prob * 100)} % [${sons}] → ${why}`
+}
+
+// ─── Erreurs proches ───────────────────────────────────────────────
+/**
+ * La version navigateur de Pronunciada note les sons attendus, mais ne dit pas quel son a été dit
+ * à la place, et un son en trop (« loupe » pour « loup ») ne fait presque pas baisser la note.
+ * On fait donc noter le même enregistrement par rapport à des erreurs proches, construites à partir
+ * de la prononciation attendue : lettre muette finale prononcée, et consonnes souvent confondues.
+ * Si une erreur obtient une meilleure note que le mot attendu, le mot est refusé.
+ */
+type Phone = { ipa: string; nucleus?: boolean; alts?: unknown[]; tense?: null; length?: null }
+type Target = { text: string; words: { text: string; syllables: { phones: Phone[] }[] }[] }
+
+/**
+ * Consonnes que les jeunes lecteurs confondent (dans les deux sens). Liste courte exprès :
+ * chaque erreur testée relance le modèle (~1,5 s), d'où aussi le plafond MAX_RIVALS.
+ */
+const SWAPS: Record<string, string[]> = {
+  b: ['v', 'p', 'd'],
+  v: ['b', 'f'],
+  p: ['b'],
+  d: ['b', 't'],
+  f: ['v'],
+  t: ['d'],
+}
+const MAX_RIVALS = 4
+/** Son d'une lettre muette finale si l'enfant la prononce. */
+const SILENT: Record<string, string> = { s: 's', x: 's', z: 'z', t: 't', d: 'd', p: 'p', g: 'g' }
+
+const phoneOf = (ipa: string): Phone => ({ ipa, nucleus: false, alts: [], tense: null, length: null })
+
+export function rivalsOf(word: string, target: object): { label: string; target: object }[] {
+  const t = target as Target
+  const w = t.words?.[0]
+  if (!w) return []
+  const out: { label: string; target: object }[] = []
+  const all = w.syllables.flatMap((sy, si) => sy.phones.map((ph, pi) => ({ ph, si, pi })))
+  // Lettre muette finale prononcée
+  const last = word
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .slice(-1)
+  const extra = SILENT[last]
+  if (extra && all.length && all[all.length - 1].ph.ipa !== extra) {
+    const c = structuredClone(t)
+    c.words[0].syllables[c.words[0].syllables.length - 1].phones.push(phoneOf(extra))
+    out.push({ label: `${word} avec le ${last} prononcé`, target: c })
+  }
+  // Consonnes confondues
+  for (const { ph, si, pi } of all)
+    for (const to of SWAPS[ph.ipa] ?? []) {
+      const c = structuredClone(t)
+      c.words[0].syllables[si].phones[pi] = { ...phoneOf(to), nucleus: ph.nucleus }
+      out.push({ label: `/${ph.ipa}/ dit /${to}/`, target: c })
+    }
+  return out.slice(0, MAX_RIVALS)
+}
+
+const comparing = () => getState().settings.pronCompare !== false
 
 /** Évalue un enregistrement (mono 16 kHz) par rapport au mot attendu. */
 export function scoreWord(samples: Float32Array, word: string): WordVerdict | null {
   const t = targetOf(word)
   if (!scorer || !t) return null
   const r = scorer.score(samples, t)
-  const w = r.words[0]
+  const w = r.words[0] as WordScore & { phones?: { ipa: string; prob: number }[] }
   if (!w) return null
   const omitted = !!w.omitted
-  return { ok: !omitted && w.prob >= passProb(), prob: w.prob, omitted }
+  const v: WordVerdict = {
+    ok: !omitted && w.prob >= passProb(),
+    prob: w.prob,
+    omitted,
+    phones: (w.phones ?? []).map((p) => ({ ipa: p.ipa, prob: p.prob })),
+  }
+  // Erreurs proches : seulement si le mot passe (inutile de noter le reste).
+  if (v.ok && comparing())
+    for (const rv of rivalsOf(word, t)) {
+      const rw = scorer.score(samples, rv.target).words[0]
+      if (rw && !rw.omitted && rw.prob > w.prob) {
+        v.rival = { label: rv.label, prob: rw.prob }
+        break // une erreur plus probable suffit à refuser
+      }
+    }
+  if (v.rival) v.ok = false
+  return v
 }
 
 // ─── Enregistrement mot par mot ────────────────────────────────────

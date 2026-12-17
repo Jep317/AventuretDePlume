@@ -185,7 +185,13 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
     setPhase('typing')
     react('smile')
     const sp = arriveSpeech(parts, blanks, k, before)
-    setText(sp.map((x) => ('text' in x ? x.text : '')).filter(Boolean).slice(-2).join(' '))
+    setText(
+      sp
+        .map((x) => ('text' in x ? x.text : ''))
+        .filter(Boolean)
+        .slice(-2)
+        .join(' '),
+    )
     sayParts(sp)
   }
 
@@ -261,13 +267,22 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
       <section className="stage">
         <PlumeSays mood={mood} text={text} size={90} bounceKey={bounce} compact />
         <div className="dictation-listen">
-          <Btn label="Écouter le morceau" variant="primary" size="lg" className="listen-btn" onClick={() => sayParts(partSpeech(current))} silent>
+          <Btn
+            label="Écouter le morceau"
+            variant="primary"
+            size="lg"
+            className="listen-btn"
+            onClick={() => sayParts(partSpeech(current))}
+            silent
+          >
             <SpeakerIcon size={52} />
           </Btn>
           <Btn
             label="Écouter toute la phrase"
             size="lg"
-            onClick={() => sayParts([{ text: sentenceOf(parts, blank.index), rate: 0.8 }, { pause: 500 }, { text: current.text, rate: 0.7 }])}
+            onClick={() =>
+              sayParts([{ text: sentenceOf(parts, blank.index), rate: 0.8 }, { pause: 500 }, { text: current.text, rate: 0.7 }])
+            }
             silent
           >
             <StoryIcon size={46} />
@@ -336,16 +351,20 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
         <Overlay>
           {end.blue && <Confetti count={40} />}
           <Plume mood={end.blue ? 'joy' : 'encourage'} size={150} bounceKey="end" />
-          <div className="result-stars">
-            {end.blue ? <StarIcon size={80} color="blue" /> : <Stars count={0} max={1} size={64} />}
-          </div>
+          <div className="result-stars">{end.blue ? <StarIcon size={80} color="blue" /> : <Stars count={0} max={1} size={64} />}</div>
           <div className="gem-win small">
             <GemIcon size={44} />
             <span>+{end.gems}</span>
           </div>
           <div className="overlay-actions">
             {pending > 0 && (
-              <Btn label={pending > 1 ? 'Ouvrir les coffres' : 'Ouvrir le coffre'} variant="accent" size="xl" className="chest-btn" onClick={() => setChest(true)}>
+              <Btn
+                label={pending > 1 ? 'Ouvrir les coffres' : 'Ouvrir le coffre'}
+                variant="accent"
+                size="xl"
+                className="chest-btn"
+                onClick={() => setChest(true)}
+              >
                 <ChestIcon size={64} />
                 {pending > 1 && <span className="badge-count">{pending}</span>}
               </Btn>
