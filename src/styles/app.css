@@ -2134,3 +2134,9 @@ button {
   white-space: nowrap;
   font-size: clamp(0.7rem, 3vw, 1rem);
 }
+.mic-chip.tap {
+  color: var(--lilac);
+  border-color: var(--lilac);
+  background: #f3edff;
+  box-shadow: 0 0 0 5px rgba(183, 156, 240, 0.4);
+}
