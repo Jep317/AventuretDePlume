@@ -1143,6 +1143,12 @@ export function itemName(key: string): string {
   return `${p.item.name} ${COLORS[p.color].words[idx]}`
 }
 
+/** Pronom complément pour parler de l'objet : « le », « la », « les ». */
+export function itemPronoun(key: string): string {
+  const g = parseKey(key)?.item.g
+  return g === 'f' ? 'la' : g === 'mp' || g === 'fp' ? 'les' : 'le'
+}
+
 /** Tous les objets et toutes les couleurs (pour les coffres et les statistiques). */
 export const ALL_KEYS = ITEMS.flatMap((i) => i.colors.map((c) => keyOf(i.id, c)))
 

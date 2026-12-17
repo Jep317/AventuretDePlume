@@ -794,6 +794,26 @@ button {
   .chest-slot { min-width: 0; }
   .chest-row.n3 svg { max-width: 28vw; height: auto; }
 }
+/* Deuxième objet d'une famille : « Mettre » ou « Plus tard » */
+.chest-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  animation: pop 0.4s ease;
+}
+.chest-choice .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.chest-big.blocked {
+  opacity: 0.5;
+  animation: none;
+}
 /* Plus de 3 coffres : pile « +N » à côté de la rangée, gains déjà vus en bas */
 .chest-area {
   display: flex;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { defaultSave, sanitize } from './store'
+import { defaultSave, gainFromChest, sanitize } from './store'
+import { ITEMS, keyOf } from '../data/wardrobe'
 
 describe('sauvegarde', () => {
   it('ajoute les nouvelles dictées fournies à une ancienne sauvegarde, sauf celles supprimées', () => {
@@ -38,5 +39,33 @@ describe('sauvegarde', () => {
     const s = sanitize(JSON.parse(JSON.stringify(old)))
     expect(s.dictees.find((d) => d.id === 'd3')?.text).toContain('[Un garçon arrive]')
     expect(s.dictees.find((d) => d.id === 'd4')?.text).toBe('Mon texte à moi.')
+  })
+})
+
+describe('objet trouvé dans un coffre', () => {
+  const [a, b] = ITEMS.filter((i) => i.slot === ITEMS[0].slot)
+  const other = ITEMS.find((i) => i.slot !== a.slot)!
+
+  it('met d’office le premier objet d’une famille', () => {
+    const r = gainFromChest(defaultSave(), keyOf(a.id, a.colors[0]))
+    expect(r.equipped).toBe(true)
+    expect(r.s.equipped).toEqual([keyOf(a.id, a.colors[0])])
+  })
+
+  it('ne met pas d’office un deuxième objet ou une autre couleur de la même famille', () => {
+    const s0 = { ...defaultSave(), owned: [keyOf(a.id, a.colors[0])], equipped: [] as string[] }
+    for (const key of [keyOf(b.id, b.colors[0]), keyOf(a.id, a.colors[1])]) {
+      const r = gainFromChest(s0, key)
+      expect(r.equipped).toBe(false)
+      expect(r.s.owned).toContain(key)
+      expect(r.s.equipped).toEqual([])
+    }
+  })
+
+  it('le premier objet d’une autre famille est mis sans enlever le reste', () => {
+    const s0 = { ...defaultSave(), owned: [keyOf(a.id, a.colors[0])], equipped: [keyOf(a.id, a.colors[0])] }
+    const r = gainFromChest(s0, keyOf(other.id, other.colors[0]))
+    expect(r.equipped).toBe(true)
+    expect(r.s.equipped).toEqual([keyOf(a.id, a.colors[0]), keyOf(other.id, other.colors[0])])
   })
 })

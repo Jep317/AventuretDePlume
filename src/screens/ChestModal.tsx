@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { say } from '../audio/voice'
 import { sfx } from '../audio/sfx'
-import { itemName } from '../data/wardrobe'
-import { ChestIcon, GemIcon, CheckIcon } from '../components/Icons'
+import { itemName, itemPronoun } from '../data/wardrobe'
+import { ChestIcon, GemIcon, CheckIcon, HangerIcon } from '../components/Icons'
 import { Plume } from '../components/Plume'
 import { Btn, Confetti, Overlay } from '../components/ui'
-import { getState, openChest, type ChestContent } from '../state/store'
+import { getState, openChest, wear, type ChestContent } from '../state/store'
 import { announceBadges } from '../state/announce'
 
 /** Nombre maximum de coffres montrés côte à côte. */
@@ -50,9 +50,49 @@ export function ChestModal({ onClose }: { onClose: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  /** Coffre dont l'objet attend la réponse « mettre maintenant / plus tard ». */
+  const [choosing, setChoosing] = useState<{ id: number; key: string } | null>(null)
+  const slotsRef = useRef(slots)
+  slotsRef.current = slots
+
+  /** Après le gain (et le choix éventuel) : dit ce qui reste, et libère la place si la pile attend. */
+  const afterGain = (id: number, content: ChestContent) => {
+    const left =
+      slotsRef.current.filter((x) => x.id !== id && x.state === 'closed').length + reserveRef.current + swapsRef.current
+    if (left === 1) say('chestOneLeft', {}, { queue: true })
+    else if (left > 1) say('chestManyLeft', { n: left }, { queue: true })
+    else if (initial > 1) say('chestAllOpen', {}, { queue: true })
+    // S'il reste des coffres dans la pile, celui-ci laisse sa place.
+    if (reserveRef.current > 0) {
+      reserveRef.current -= 1
+      swapsRef.current += 1
+      timers.current.push(
+        window.setTimeout(() => {
+          swapsRef.current -= 1
+          setReserve((n) => n - 1)
+          setGains((g) => [...g, { id, content }])
+          setSlots((s) => s.map((x) => (x.id === id ? { state: 'closed', id: nextId.current++ } : x)))
+        }, SWAP_MS),
+      )
+    }
+  }
+
+  const choose = (now: boolean) => {
+    if (!choosing) return
+    const { id, key } = choosing
+    const pronoun = itemPronoun(key)
+    if (now) {
+      wear(key)
+      say('chestItemWorn', { pronoun })
+    } else say('chestItemLater', { pronoun })
+    setChoosing(null)
+    const slot = slotsRef.current.find((x) => x.id === id)
+    if (slot?.state === 'open') afterGain(id, slot.content)
+  }
+
   const open = (i: number) => {
     const slot = slots[i]
-    if (slot.state !== 'closed' || slots.some((s) => s.state === 'opening')) return
+    if (choosing || slot.state !== 'closed' || slots.some((s) => s.state === 'opening')) return
     const r = openChest()
     if (!r) return onClose()
     const content = r.content
@@ -62,32 +102,22 @@ export function ChestModal({ onClose }: { onClose: () => void }) {
       window.setTimeout(() => {
         sfx('chest')
         setSlots((s) => s.map((x) => (x.id === id ? { state: 'open', id, content } : x)))
+        announceBadges(r.badges)
+        if (content.kind === 'item' && !content.equipped) {
+          // Déjà un objet de cette famille : on demande avant de le mettre.
+          say('chestItemChoice', { item: itemName(content.key), pronoun: itemPronoun(content.key) })
+          setChoosing({ id, key: content.key })
+          return
+        }
         if (content.kind === 'item') say('chestItem', { item: itemName(content.key) })
         else say('chestGems', { g: content.amount })
-        announceBadges(r.badges)
-        const left = slots.filter((x) => x.id !== id && x.state === 'closed').length + reserveRef.current + swapsRef.current
-        if (left === 1) say('chestOneLeft', {}, { queue: true })
-        else if (left > 1) say('chestManyLeft', { n: left }, { queue: true })
-        else if (initial > 1) say('chestAllOpen', {}, { queue: true })
-        // S'il reste des coffres dans la pile, celui-ci laisse sa place.
-        if (reserveRef.current > 0) {
-          reserveRef.current -= 1
-          swapsRef.current += 1
-          timers.current.push(
-            window.setTimeout(() => {
-              swapsRef.current -= 1
-              setReserve((n) => n - 1)
-              setGains((g) => [...g, { id, content }])
-              setSlots((s) => s.map((x) => (x.id === id ? { state: 'closed', id: nextId.current++ } : x)))
-            }, SWAP_MS),
-          )
-        }
+        afterGain(id, content)
       }, OPEN_MS),
     )
   }
 
   const left = slots.filter((s) => s.state !== 'open').length + reserve
-  const lastOpened = slots.some((s) => s.state === 'open')
+  const lastOpened = slots.some((s) => s.state === 'open') && !choosing
 
   return (
     <Overlay>
@@ -104,11 +134,22 @@ export function ChestModal({ onClose }: { onClose: () => void }) {
                   <div className="chest-prize">
                     <Prize content={s.content} size={shown > 1 ? 120 : 170} bounceKey={`chest${s.id}`} />
                   </div>
+                  {choosing?.id === s.id && (
+                    <div className="chest-choice">
+                      <Btn label="Le mettre maintenant" onClick={() => choose(true)} variant="ok" size="lg">
+                        <HangerIcon size={36} />
+                        <span>Mettre</span>
+                      </Btn>
+                      <Btn label="Plus tard" onClick={() => choose(false)} size="lg">
+                        <span>Plus tard</span>
+                      </Btn>
+                    </div>
+                  )}
                 </>
               ) : (
                 <button
                   type="button"
-                  className={`chest-big${s.state === 'opening' ? ' opening' : ''}${lastOpened ? ' waiting' : ''}`}
+                  className={`chest-big${s.state === 'opening' ? ' opening' : ''}${lastOpened ? ' waiting' : ''}${choosing ? ' blocked' : ''}`}
                   aria-label="Ouvrir le coffre"
                   onClick={() => open(i)}
                 >
@@ -139,7 +180,7 @@ export function ChestModal({ onClose }: { onClose: () => void }) {
           ))}
         </div>
       )}
-      {left === 0 && (
+      {left === 0 && !choosing && (
         <Btn label="Fermer" onClick={onClose} variant="ok" size="lg">
           <CheckIcon size={44} />
         </Btn>

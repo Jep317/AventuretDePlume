@@ -315,7 +315,8 @@ export function recordDictationEnd(dicteeId: string, results: boolean[]): Gains 
   return gains
 }
 
-export type ChestContent = { kind: 'item'; key: string } | { kind: 'gems'; amount: number }
+/** Objet d'un coffre : `equipped` dit s'il a été mis à Plume d'office (premier de sa famille). */
+export type ChestContent = { kind: 'item'; key: string; equipped: boolean } | { kind: 'gems'; amount: number }
 
 /** Badges du vestiaire : tous les objets, ou toutes les couleurs d'un objet. */
 function wardrobeBadges(owned: string[]): string[] {
@@ -330,6 +331,18 @@ const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
 /** Ajoute un objet gagné et le met tout de suite à Plume (à la place de celui du même emplacement). */
 function gain(s: SaveData, key: string): SaveData {
   return { ...s, owned: [...s.owned, key], equipped: onePerSlot([...s.equipped, key]) }
+}
+
+/**
+ * Objet trouvé dans un coffre : le premier objet d'une famille (chapeaux,
+ * lunettes…) est mis à Plume tout de suite pour le montrer ; les suivants
+ * rejoignent seulement le vestiaire, l'enfant choisit de les mettre ou non.
+ */
+export function gainFromChest(s: SaveData, key: string): { s: SaveData; equipped: boolean } {
+  const slot = parseKey(key)?.item.slot
+  const firstOfFamily = !s.owned.some((k) => parseKey(k)?.item.slot === slot)
+  if (firstOfFamily) return { s: gain(s, key), equipped: true }
+  return { s: { ...s, owned: [...s.owned, key] }, equipped: false }
 }
 
 export function openChest(): { content: ChestContent; badges: string[] } | null {
@@ -353,8 +366,9 @@ export function openChest(): { content: ChestContent; badges: string[] } | null 
               const it = pick(newItems)
               return keyOf(it.id, it.colors[0])
             })()
-      content = { kind: 'item', key }
-      s = gain(s, key)
+      const g = gainFromChest(s, key)
+      s = g.s
+      content = { kind: 'item', key, equipped: g.equipped }
     } else {
       const amount = CHEST_GEMS.min + Math.floor(Math.random() * (CHEST_GEMS.max - CHEST_GEMS.min + 1))
       content = { kind: 'gems', amount }
