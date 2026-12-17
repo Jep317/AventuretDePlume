@@ -6,7 +6,16 @@ import { say, sayParts, sayText } from '../audio/voice'
 import { sfx } from '../audio/sfx'
 import { listen, type Listener, type MicState } from '../audio/listen'
 import { lastAnalysisMs, listenPronunciada, loadPronunciada, scoreWord, usePronunciadaStatus, verdictText } from '../audio/pronunciada'
-import { orderCheck, scoreFinal, scorePartial, sentenceDiag, sentenceParts, sentenceTarget, type WordState } from '../audio/sentence'
+import {
+  chooseRange,
+  orderCheck,
+  scoreFinal,
+  scorePartial,
+  sentenceDiag,
+  sentenceParts,
+  sentenceTarget,
+  type WordState,
+} from '../audio/sentence'
 import { heardInSentence, heardWord, readingStars, sentenceDone, sentenceWords, tokens } from '../engine/reading'
 import { Plume, type Mood } from '../components/Plume'
 import { Btn, Confetti, Overlay, PlumeSays, Stars, FullscreenBtn } from '../components/ui'
@@ -320,6 +329,8 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   const onPartial = async (samples: Float32Array) => {
     const p = pr.current
     if (!sentences || st.current.busy || p.partialBusy) return
+    // Relecture de mots isolés (d'autres mots déjà validés après) : pas d'analyse en cours de route.
+    if (p.ok.size && [...p.ok].some((k) => k > firstTodo())) return
     const i = st.current.index
     const seq = p.seq
     p.partialBusy = true
@@ -345,11 +356,16 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   /** Après un silence : contrôle complet du morceau (erreurs proches comprises). */
   const sentenceSegment = async (samples: Float32Array, i: number) => {
     const p = pr.current
-    const from = firstTodo()
+    // Le navigateur rend souvent sa transcription juste après le silence : on l'attend un peu,
+    // pour savoir quels mots de la phrase l'enfant vient de (re)lire.
+    if (pronGoogle && googleListener.current && !googleHeard.current.size)
+      for (let w = 0; w < 10 && !googleHeard.current.size; w++) await new Promise((r) => setTimeout(r, 100))
+    const heardNow = [...googleHeard.current.values()].join(' ')
+    const [from, to] = chooseRange(items[i].text, p.ok, heardNow)
     setAnalyzing(true)
     let vs
     try {
-      vs = await scoreFinal(items[i].text, from, samples)
+      vs = await scoreFinal(items[i].text, from, samples, to)
     } catch {
       return
     } finally {
@@ -363,7 +379,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
         p.retry.delete(v.index)
       } else p.retry.add(v.index)
     }
-    const heardText = [...googleHeard.current.values()].join(' ')
+    const heardText = [...googleHeard.current.values()].join(' ') || heardNow
     googleHeard.current.clear()
     if (pronGoogle && heardText) {
       const o = orderCheck(items[i].text, heardText)
@@ -373,7 +389,11 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
           (o.swapped.length ? ` · pas à sa place : ${o.swapped.join(', ')}` : ''),
       )
     }
-    setLast(sentenceDiag(vs))
+    const sought = sentenceTarget(items[i].text)!
+      .words.slice(from, to)
+      .map((w) => w.text)
+      .join(' ')
+    setLast(`cherché : « ${sought} »${heardNow ? ' (guidé par le navigateur)' : ''} · ${sentenceDiag(vs)}`)
     showStates()
     const n = sentenceTarget(items[i].text)?.words.length ?? 0
     if (n && p.ok.size >= n) return success()

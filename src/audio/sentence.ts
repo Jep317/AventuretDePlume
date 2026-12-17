@@ -86,8 +86,50 @@ export function heardPrefix(t: Target, from: number, r: SentenceScore, duration:
 }
 
 /** Cible de la suite de la phrase, à partir du mot `from`. */
-export function restOf(t: Target, from: number): Target {
-  return from === 0 ? t : buildTarget(t, t.words.slice(from))
+export function restOf(t: Target, from: number, to = t.words.length): Target {
+  return from === 0 && to >= t.words.length ? t : buildTarget(t, t.words.slice(from, to))
+}
+
+const plainTok = (w: string) =>
+  tokens(w)
+    .map((x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
+    .filter(Boolean)
+
+/**
+ * Partie de la phrase à chercher dans un nouveau morceau : un groupe de mots pas encore validés.
+ * Le navigateur (Google) sert de guide : on prend le groupe qui contient les mots qu'il a
+ * entendus (« histoire » relu seul). Sans indice, le premier groupe et toute la suite.
+ * Le navigateur ne fait que choisir où chercher : c'est toujours Pronunciada qui valide.
+ */
+export function chooseRange(sentence: string, ok: Set<number>, heard: string): [number, number] {
+  const t = sentenceTarget(sentence)
+  if (!t) return [0, 0]
+  const n = t.words.length
+  const runs: [number, number][] = []
+  for (let k = 0; k < n; k++) {
+    if (ok.has(k)) continue
+    const a = k
+    while (k < n && !ok.has(k)) k++
+    runs.push([a, k])
+  }
+  if (!runs.length) return [n, n]
+  const first = runs[0][0]
+  const got = new Set(plainTok(heard))
+  if (got.size) {
+    let best: [number, number] | null = null
+    let bestHits = 0
+    for (const [a, b] of runs) {
+      const hits = t.words.slice(a, b).filter((w) => plainTok(w.text).some((x) => got.has(x))).length
+      if (hits > bestHits) {
+        best = [a, b]
+        bestHits = hits
+      }
+    }
+    // Un seul groupe de mots manquants entendu : on cherche seulement ces mots-là.
+    if (best) return best
+  }
+  // Pas d'indice : s'il ne reste qu'un groupe, on le cherche seul ; sinon toute la suite.
+  return runs.length === 1 ? runs[0] : [first, n]
 }
 
 /** Note en cours de lecture (sans erreurs proches). */
@@ -99,14 +141,14 @@ export async function scorePartial(sentence: string, from: number, samples: Floa
 }
 
 /**
- * Contrôle final d'un morceau, à partir du mot `from`.
+ * Contrôle final d'un morceau, sur les mots `from` à `to` (exclu ; par défaut la fin).
  * Renvoie un verdict pour les mots jugés ; les mots après le dernier mot reconnu n'en ont
  * pas (pas encore lus), sauf si rien n'a été reconnu : le premier mot est alors à relire.
  */
-export async function scoreFinal(sentence: string, from: number, samples: Float32Array): Promise<SentenceWordVerdict[]> {
+export async function scoreFinal(sentence: string, from: number, samples: Float32Array, to?: number): Promise<SentenceWordVerdict[]> {
   const t = sentenceTarget(sentence)
   if (!t) return []
-  const rest = restOf(t, from)
+  const rest = restOf(t, from, to)
   const [r] = await scoreAll(samples, [rest])
   const n = r.words.length
   const name = (k: number) => isName(t, from + k)
@@ -132,7 +174,7 @@ export async function scoreFinal(sentence: string, from: number, samples: Float3
     out.forEach((v, k) => {
       if (!v.ok || name(k)) return
       const rv = wordRivals(rest.words[k].text, rest.words[k])
-      const next = rest.words[k + 1]?.syllables[0]?.phones[0]?.ipa
+      const next = t.words[from + k + 1]?.syllables[0]?.phones[0]?.ipa
       // Liaison possible (« gros‿enfants ») : la lettre muette peut s'entendre, on ne la teste pas.
       const silent = next && VOWELS.has(next) ? undefined : rv.find((x) => x.silent)
       if (silent) {

@@ -12,7 +12,7 @@ vi.mock('./pronunciada', async (orig) => {
     },
   }
 })
-const { heardPrefix, orderCheck, scoreFinal, sentenceParts, sentenceTarget, isName } = await import('./sentence')
+const { chooseRange, heardPrefix, orderCheck, scoreFinal, sentenceParts, sentenceTarget, isName } = await import('./sentence')
 
 const S = 'J’ai dégusté une gaufre au sucre et trois gros bonbons.'
 const T = 'Le frère de Tara adore les fruits.'
@@ -99,5 +99,19 @@ describe('phrases Pronunciada', () => {
     expect(orderCheck('le chat dort', 'le chat dort')).toEqual({ extra: [], swapped: [] })
     expect(orderCheck('le chat dort', 'le gros chat dort').extra).toEqual(['gros'])
     expect(orderCheck('le chat dort', 'le dort chat').swapped.length).toBe(1)
+  })
+})
+
+describe('partie cherchée', () => {
+  const M = 'Le soir, maman me lit une histoire sous les étoiles.'
+  const okBut = (...miss: number[]) => new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter((k) => !miss.includes(k)))
+  it('le navigateur indique le mot relu', () => {
+    expect(chooseRange(M, okBut(2, 6), 'histoire')).toEqual([6, 7])
+    expect(chooseRange(M, okBut(2, 6), 'maman')).toEqual([2, 3])
+  })
+  it('sans indice', () => {
+    expect(chooseRange(M, okBut(6), '')).toEqual([6, 7])
+    expect(chooseRange(M, okBut(2, 6), '')).toEqual([2, 10])
+    expect(chooseRange(M, new Set(), 'blabla')).toEqual([0, 10])
   })
 })
