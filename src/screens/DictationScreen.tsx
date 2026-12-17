@@ -22,7 +22,7 @@ import {
   StarIcon,
   StoryIcon,
 } from '../components/Icons'
-import { recordDictationEnd, useSave } from '../state/store'
+import { getState, recordDictationEnd, useSave } from '../state/store'
 import { announceBadges } from '../state/announce'
 import { ChestModal } from './ChestModal'
 
@@ -115,7 +115,7 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
     sfx('fanfare')
     setText(say(g.blue ? (g.firstBlue ? 'dictationBlue' : 'dictationBlueAgain') : 'dictationEnd'))
     announceBadges(g.badges)
-    if (g.chest) say('newChest', {}, { queue: true })
+    if (g.chest) say(getState().pendingChests > 1 ? 'newChestsWon' : 'newChest', { n: getState().pendingChests }, { queue: true })
   }
 
   const onValidate = () => {
@@ -345,8 +345,9 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
           </div>
           <div className="overlay-actions">
             {pending > 0 && (
-              <Btn label="Ouvrir le coffre" variant="accent" size="xl" className="chest-btn" onClick={() => setChest(true)}>
+              <Btn label={pending > 1 ? 'Ouvrir les coffres' : 'Ouvrir le coffre'} variant="accent" size="xl" className="chest-btn" onClick={() => setChest(true)}>
                 <ChestIcon size={64} />
+                {pending > 1 && <span className="badge-count">{pending}</span>}
               </Btn>
             )}
           </div>
