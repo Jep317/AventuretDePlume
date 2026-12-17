@@ -120,9 +120,12 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   }
 
   /** Ce que le micro a entendu (plusieurs transcriptions possibles). */
-  const onHeard = (alts: string[], _final: boolean, resultKey: string) => {
+  const onHeard = (alts: string[], final: boolean, resultKey: string) => {
     const s = st.current
     if (s.busy) return
+    // Mode exact : on attend la transcription définitive. Les provisoires arrivent pendant que
+    // l'enfant parle encore (« gris » avant « grisse ») et feraient passer une erreur.
+    if (exact && !final) return
     lastIdx.current = resultKey
     lastText.current = tokens(alts[0] ?? '').join(' ')
     // On retire seulement le début déjà lu (si le micro le répète). Si sa transcription
