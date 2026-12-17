@@ -134,6 +134,8 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
         return done && (t === done || t.startsWith(done + ' ')) ? t.slice(done.length).trim() : t
       })
       .filter(Boolean)
+      // Mode exact : seule la meilleure transcription du micro compte (pas ses 4 autres hypothèses).
+      .slice(0, exact ? 1 : undefined)
     if (!heard.length) return
     const it = items[s.index]
     if (sentences) {
