@@ -996,18 +996,18 @@ export const ITEMS: Item[] = [
       head: ({ c }) => {
         const antler = (
           <g stroke="#9A5B2E" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill="none">
-            <path d="M74 32 Q64 14 52 4" />
-            <path d="M68 22 Q56 20 46 24" />
-            <path d="M62 14 Q66 4 62 -6" />
+            <path d="M82 52 Q72 32 60 22" />
+            <path d="M76 42 Q64 40 54 44" />
+            <path d="M70 34 Q74 24 70 14" />
           </g>
         )
         return (
           <g>
             {antler}
             <g transform="translate(200 0) scale(-1 1)">{antler}</g>
-            <path d="M60 66 Q60 24 100 22 Q140 24 140 66" stroke={c} strokeWidth="8" fill="none" strokeLinecap="round" />
-            <ellipse cx="64" cy="40" rx="10" ry="6" fill="#B87A4B" transform="rotate(-35 64 40)" />
-            <ellipse cx="136" cy="40" rx="10" ry="6" fill="#B87A4B" transform="rotate(35 136 40)" />
+            <ellipse cx="66" cy="56" rx="10" ry="6" fill="#B87A4B" transform="rotate(-30 66 56)" />
+            <ellipse cx="134" cy="56" rx="10" ry="6" fill="#B87A4B" transform="rotate(30 134 56)" />
+            <path d="M58 66 Q100 34 142 66" stroke={c} strokeWidth="7" fill="none" strokeLinecap="round" />
           </g>
         )
       },
