@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Go } from '../App'
-import { say } from '../audio/voice'
+import { say, sayText } from '../audio/voice'
 import { sfx } from '../audio/sfx'
 import { Btn, PlumeSays, FullscreenBtn } from '../components/ui'
 import { EarIcon, HomeIcon, MicIcon, MusicIcon, ParentIcon, SpeakerIcon, VolumeLowIcon } from '../components/Icons'
 import { listen, micChoiceSupported, microphones, recognitionSupported, type Listener, type MicState } from '../audio/listen'
+import { listenPronunciada, loadPronunciada, pronunciadaSupported, scoreWord, usePronunciadaStatus } from '../audio/pronunciada'
 import { updateSettings, useSave } from '../state/store'
 
 /** Réglages côté enfant : volume, effets sonores. Accès à l'espace parent (protégé). */
@@ -68,52 +69,67 @@ export function SettingsScreen({ go }: { go: Go }) {
 }
 
 /**
- * Micro (lecture à voix haute) : allumer / couper, choisir le micro, l'essayer.
- * Le texte entendu s'affiche pour l'adulte, qui voit ainsi si le micro comprend bien.
+ * Micro (lecture à voix haute) : allumer / couper, choisir le moteur d'écoute et le micro, l'essayer.
+ * Le résultat de l'essai s'affiche pour l'adulte, qui voit ainsi si l'écoute fonctionne bien.
  */
 function MicSettings() {
-  const { micOn, micId, readingExact } = useSave((s) => s.settings)
+  const { micOn, micId, readingExact, engine } = useSave((s) => s.settings)
+  const pStatus = usePronunciadaStatus()
   const [mics, setMics] = useState<MediaDeviceInfo[]>([])
   const [heard, setHeard] = useState('')
   const [state, setState] = useState<MicState>('off')
   const test = useRef<Listener | null>(null)
   const stopTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const pron = engine === 'pronunciada'
+  const canChoose = pron ? pronunciadaSupported : micChoiceSupported
 
   useEffect(() => {
-    if (micChoiceSupported) void microphones().then(setMics)
-    return () => {
+    if (canChoose) void microphones().then(setMics)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine])
+  useEffect(() => {
+    // Le moteur choisi se prépare tout de suite (téléchargement unique du modèle).
+    if (pron && micOn) void loadPronunciada()
+  }, [pron, micOn])
+  useEffect(
+    () => () => {
       clearTimeout(stopTimer.current)
       test.current?.stop()
-    }
-  }, [])
+    },
+    [],
+  )
+
+  const stopTest = () => {
+    clearTimeout(stopTimer.current)
+    test.current?.stop()
+    test.current = null
+    setState('off')
+  }
 
   const refresh = async () => setMics(await microphones(true))
 
   const tryMic = () => {
-    test.current?.stop()
-    clearTimeout(stopTimer.current)
+    stopTest()
     setHeard('')
-    say('micTest')
-    test.current = listen((alts) => setHeard(alts[0] ?? ''), setState)
+    if (pron) {
+      // Pronunciada n'écrit pas ce qu'il entend : il note un mot attendu.
+      sayText('Dis le mot : bras.')
+      void loadPronunciada()
+      test.current = listenPronunciada((samples) => {
+        const v = scoreWord(samples, TEST_WORD)
+        if (v) setHeard(`« ${TEST_WORD} » : ${Math.round(v.prob * 100)} % → ${v.ok ? 'accepté' : 'refusé'}${v.omitted ? ' (mot non entendu)' : ''}`)
+        else setHeard('Son capté, mais le modèle n’est pas encore prêt.')
+      }, setState)
+    } else {
+      say('micTest')
+      test.current = listen((alts) => setHeard(`Entendu : « ${alts[0] ?? ''} »`), setState)
+    }
     test.current.tap()
-    if (micChoiceSupported) void refresh()
-    stopTimer.current = setTimeout(() => {
-      test.current?.stop()
-      test.current = null
-      setState('off')
-    }, 12000)
+    if (canChoose) void refresh()
+    stopTimer.current = setTimeout(stopTest, 15000)
   }
 
-  if (!recognitionSupported)
-    return (
-      <section className="setting-row mic-settings">
-        <MicIcon size={40} off />
-        <p className="mic-note">
-          Ce navigateur ne sait pas écouter : la lecture se fait avec le bouton vert. (Chrome sur Android ou ordinateur le permet.)
-        </p>
-      </section>
-    )
-
+  const engineOk = pron ? pronunciadaSupported : recognitionSupported
   const named = mics.filter((m) => m.deviceId && m.deviceId !== 'default' && m.deviceId !== 'communications')
   return (
     <section className="setting-row mic-settings">
@@ -127,7 +143,41 @@ function MicSettings() {
       </Btn>
       {micOn && (
         <div className="mic-choice">
-          {micChoiceSupported && (
+          <label>
+            Moteur
+            <select
+              value={engine}
+              onChange={(e) => {
+                stopTest()
+                setHeard('')
+                updateSettings({ engine: e.target.value as 'web' | 'pronunciada' })
+              }}
+            >
+              <option value="web">Moteur actuel (reconnaissance du navigateur)</option>
+              <option value="pronunciada">Pronunciada (expérimental)</option>
+            </select>
+          </label>
+          <p className="engine-current">
+            Moteur utilisé : <b>{pron ? 'Pronunciada' : 'moteur actuel'}</b>
+            {pron && <span className="tag-exp">expérimental</span>}
+          </p>
+          {pron && (
+            <p className="mic-note">
+              {pStatus.state === 'ready'
+                ? 'Modèle chargé. Pronunciada note la prononciation de chaque mot attendu, dans le téléphone (rien n’est envoyé). Mot accepté à partir de 50 %, seuil de sa documentation. Les phrases gardent le moteur actuel.'
+                : pStatus.state === 'loading'
+                  ? `Chargement du modèle… ${pStatus.percent} % (environ 70 Mo, une seule fois).`
+                  : pStatus.state === 'error'
+                    ? pStatus.message
+                    : !pronunciadaSupported
+                      ? 'Pronunciada ne peut pas fonctionner ici (aperçu claude.ai ou navigateur trop ancien). Utilise le lien de test dans Chrome.'
+                      : 'Le modèle se chargera à la première lecture.'}
+            </p>
+          )}
+          {!engineOk && !pron && (
+            <p className="mic-note">Ce navigateur ne sait pas écouter avec le moteur actuel : la lecture se fait avec le bouton vert.</p>
+          )}
+          {canChoose && (
             <label>
               Micro
               <select
@@ -144,23 +194,29 @@ function MicSettings() {
               </select>
             </label>
           )}
-          <label className="mic-exact">
-            <input type="checkbox" checked={!readingExact} onChange={(e) => updateSettings({ readingExact: !e.target.checked })} />
-            Plume plus indulgente (accepte un mot proche)
-          </label>
-          <Btn label="Essayer le micro" onClick={tryMic} variant={state === 'listening' ? 'accent' : 'soft'}>
-            <EarIcon size={34} />
-          </Btn>
+          {!pron && (
+            <label className="mic-exact">
+              <input type="checkbox" checked={!readingExact} onChange={(e) => updateSettings({ readingExact: !e.target.checked })} />
+              Plume plus indulgente (accepte un mot proche)
+            </label>
+          )}
+          {engineOk && (
+            <Btn label="Essayer le micro" onClick={tryMic} variant={state === 'listening' ? 'accent' : 'soft'}>
+              <EarIcon size={34} />
+            </Btn>
+          )}
           {(state !== 'off' || heard) && (
             <p className="mic-heard" aria-live="polite">
               {state === 'denied'
                 ? 'Le micro est refusé : autorisez-le dans les réglages du navigateur (cadenas à côté de l’adresse).'
                 : heard
-                  ? `Entendu : « ${heard} »`
+                  ? heard
                   : state === 'unsupported'
                     ? 'Le micro n’est pas disponible ici.'
                     : state === 'listening'
-                      ? 'J’écoute…'
+                      ? pron
+                        ? 'J’écoute : dis « bras ».'
+                        : 'J’écoute…'
                       : '…'}
             </p>
           )}
@@ -169,3 +225,5 @@ function MicSettings() {
     </section>
   )
 }
+
+const TEST_WORD = 'bras'

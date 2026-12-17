@@ -1,0 +1,262 @@
+import { useSyncExternalStore } from 'react'
+import { getState } from '../state/store'
+import { isSpeaking } from './voice'
+import type { Listener, MicState } from './listen'
+import TARGETS from '../data/pronunciada-targets.json'
+
+/**
+ * Moteur expérimental Pronunciada (https://github.com/moglearn/pronunciada, Apache 2.0 ;
+ * modèle ZIPA, CC BY 4.0, Zhu et al.). Il ne transcrit pas : il évalue la prononciation
+ * d'un enregistrement par rapport au mot attendu, entièrement dans le navigateur.
+ *
+ * - Le paquet navigateur (WebAssembly, 13 Mo) est chargé depuis jsDelivr, seulement quand
+ *   ce moteur est choisi. Le modèle (52 Mo) et le fichier du français sont téléchargés une fois
+ *   depuis le dépôt Hugging Face du projet, puis gardés par le navigateur.
+ * - La prononciation attendue de chaque mot est préparée à l'avance avec le paquet Python
+ *   officiel (scripts/pronunciada-targets.py), comme le demande sa documentation.
+ * - Décision : le `prob` du mot (probabilité qu'un correcteur accepte la prononciation),
+ *   au seuil 0,5 et à la sévérité par défaut, comme le recommande la documentation (SCORES.md).
+ *   Aucune tolérance n'est ajoutée par le jeu.
+ */
+export const PRONUNCIADA_VERSION = '1.4.0'
+const PKG = `https://cdn.jsdelivr.net/npm/pronunciada@${PRONUNCIADA_VERSION}/index.mjs`
+/** Seuil de la documentation : un mot est marqué faux quand son prob est sous 0,5. */
+export const PASS_PROB = 0.5
+
+interface WordScore {
+  text: string
+  prob: number
+  omitted?: boolean
+}
+interface Scorer {
+  score(samples: Float32Array, target: object): { prob: number; words: WordScore[] }
+}
+interface Pkg {
+  createScorer(o: { lang: string; onProgress?: (p: { url: string; loaded: number; total: number }) => void }): Promise<Scorer>
+  to16k(b: AudioBuffer): Promise<Float32Array>
+}
+
+const targets = (TARGETS as { targets: Record<string, object> }).targets
+export const targetOf = (word: string): object | undefined => targets[word]
+
+/** Page servie dans l'aperçu claude.ai : micro et téléchargements extérieurs y sont refusés. */
+const inArtifact = typeof window !== 'undefined' && !!(window as unknown as { claude?: { use?: unknown } }).claude?.use
+
+export const pronunciadaSupported =
+  typeof window !== 'undefined' &&
+  !inArtifact &&
+  typeof WebAssembly === 'object' &&
+  !!navigator.mediaDevices?.getUserMedia &&
+  typeof AudioContext !== 'undefined'
+
+// ─── Chargement (une seule fois, état partagé) ─────────────────────
+export type EngineStatus =
+  | { state: 'idle' }
+  | { state: 'loading'; percent: number }
+  | { state: 'ready' }
+  | { state: 'error'; message: string }
+
+let status: EngineStatus = { state: 'idle' }
+const statusListeners = new Set<() => void>()
+function setStatus(s: EngineStatus) {
+  status = s
+  statusListeners.forEach((l) => l())
+}
+export function usePronunciadaStatus() {
+  return useSyncExternalStore(
+    (l) => {
+      statusListeners.add(l)
+      return () => statusListeners.delete(l)
+    },
+    () => status,
+  )
+}
+
+let pkg: Pkg | null = null
+let scorer: Scorer | null = null
+let loading: Promise<Scorer | null> | null = null
+
+/** Charge Pronunciada (sans effet si c'est déjà fait ou en cours). */
+export function loadPronunciada(): Promise<Scorer | null> {
+  if (!pronunciadaSupported) {
+    setStatus({ state: 'error', message: 'Ce navigateur ne permet pas d’utiliser Pronunciada ici.' })
+    return Promise.resolve(null)
+  }
+  if (loading) return loading
+  const progress = new Map<string, [number, number]>()
+  setStatus({ state: 'loading', percent: 0 })
+  loading = (async () => {
+    try {
+      pkg = (await import(/* @vite-ignore */ PKG)) as Pkg
+      scorer = await pkg.createScorer({
+        lang: 'fr',
+        onProgress: ({ url, loaded, total }) => {
+          progress.set(url, [loaded, total || 0])
+          let l = 0
+          let t = 0
+          progress.forEach(([a, b]) => {
+            l += a
+            t += b
+          })
+          if (t > 0) setStatus({ state: 'loading', percent: Math.min(99, Math.round((100 * l) / t)) })
+        },
+      })
+      setStatus({ state: 'ready' })
+      return scorer
+    } catch (e) {
+      loading = null
+      const msg = e instanceof Error ? e.message : String(e)
+      setStatus({ state: 'error', message: `Pronunciada n’a pas pu se charger (${msg}).` })
+      return null
+    }
+  })()
+  return loading
+}
+
+export interface WordVerdict {
+  ok: boolean
+  /** prob du mot, 0 à 1 (affiché pour l'adulte). */
+  prob: number
+  omitted: boolean
+}
+
+/** Évalue un enregistrement (mono 16 kHz) par rapport au mot attendu. */
+export function scoreWord(samples: Float32Array, word: string): WordVerdict | null {
+  const t = targetOf(word)
+  if (!scorer || !t) return null
+  const r = scorer.score(samples, t)
+  const w = r.words[0]
+  if (!w) return null
+  const omitted = !!w.omitted
+  return { ok: !omitted && w.prob >= PASS_PROB, prob: w.prob, omitted }
+}
+
+// ─── Enregistrement mot par mot ────────────────────────────────────
+/**
+ * Écoute le micro et découpe ce que dit l'enfant en morceaux (un morceau = de la voix
+ * entre deux silences), passés à `onSegment` en mono 16 kHz. Rien n'est enregistré
+ * pendant que Plume parle. Les morceaux trop courts (bruit) sont ignorés.
+ */
+export function listenPronunciada(onSegment: (samples16k: Float32Array) => void, onState: (s: MicState) => void): Listener {
+  let active = true
+  let enabled = true
+  let stream: MediaStream | null = null
+  let ctx: AudioContext | null = null
+  let node: ScriptProcessorNode | null = null
+
+  // Détection de la voix : niveau d'énergie au-dessus du bruit de fond.
+  const FRAME = 2048
+  let noise = 0.01
+  let speaking = false
+  let frames: Float32Array[] = []
+  const pre: Float32Array[] = []
+  let quiet = 0
+  let voiced = 0
+
+  async function start() {
+    if (!active || !enabled || ctx) return
+    onState('starting')
+    try {
+      const id = getState().settings.micId
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { ...(id ? { deviceId: { exact: id } } : {}), echoCancellation: true, noiseSuppression: true, channelCount: 1 },
+      })
+    } catch (e) {
+      onState((e as { name?: string })?.name === 'NotAllowedError' ? 'denied' : 'unsupported')
+      return
+    }
+    if (!active || !enabled) return stopAudio()
+    ctx = new AudioContext()
+    const src = ctx.createMediaStreamSource(stream)
+    node = ctx.createScriptProcessor(FRAME, 1, 1)
+    const rate = ctx.sampleRate
+    const frameSec = FRAME / rate
+    node.onaudioprocess = (e) => {
+      const x = new Float32Array(e.inputBuffer.getChannelData(0))
+      if (isSpeaking()) {
+        speaking = false
+        frames = []
+        pre.length = 0
+        return
+      }
+      let sum = 0
+      for (let i = 0; i < x.length; i++) sum += x[i] * x[i]
+      const rms = Math.sqrt(sum / x.length)
+      const thr = Math.max(0.012, noise * 3)
+      if (!speaking) {
+        noise = noise * 0.95 + Math.min(rms, 0.05) * 0.05
+        pre.push(x)
+        if (pre.length > 4) pre.shift()
+        if (rms > thr) {
+          speaking = true
+          frames = [...pre]
+          quiet = 0
+          voiced = 1
+        }
+        return
+      }
+      frames.push(x)
+      if (rms > thr) {
+        voiced++
+        quiet = 0
+      } else quiet++
+      const long = frames.length * frameSec > 4
+      if (quiet * frameSec > 0.6 || long) {
+        const segment = frames
+        speaking = false
+        frames = []
+        pre.length = 0
+        if (voiced * frameSec >= 0.15) void emit(segment, rate)
+      }
+    }
+    src.connect(node)
+    node.connect(ctx.destination)
+    if (ctx.state === 'suspended') await ctx.resume().catch(() => {})
+    onState(ctx.state === 'running' ? 'listening' : 'tap')
+  }
+
+  async function emit(segment: Float32Array[], rate: number) {
+    if (!pkg || !ctx) return
+    const len = segment.reduce((n, f) => n + f.length, 0)
+    const buf = ctx.createBuffer(1, len, rate)
+    const ch = buf.getChannelData(0)
+    let o = 0
+    for (const f of segment) {
+      ch.set(f, o)
+      o += f.length
+    }
+    onSegment(await pkg.to16k(buf))
+  }
+
+  function stopAudio() {
+    node?.disconnect()
+    node = null
+    void ctx?.close().catch(() => {})
+    ctx = null
+    stream?.getTracks().forEach((t) => t.stop())
+    stream = null
+    speaking = false
+    frames = []
+  }
+
+  void start()
+  return {
+    stop() {
+      active = false
+      stopAudio()
+    },
+    setEnabled(on) {
+      enabled = on
+      if (on) void start()
+      else {
+        stopAudio()
+        onState('off')
+      }
+    },
+    tap() {
+      // Certains navigateurs n'ouvrent le son qu'après un toucher.
+      if (ctx?.state === 'suspended') void ctx.resume().then(() => onState('listening'))
+      else void start()
+    },
+  }
+}

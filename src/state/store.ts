@@ -26,6 +26,7 @@ export interface Settings {
   micOn: boolean // lecture à voix haute : Plume écoute avec le micro
   micId: string | null // micro choisi (null : celui du système)
   readingExact: boolean // lecture : mot exact (true) ou indulgence du jeu en plus de celle du micro
+  engine: 'web' | 'pronunciada' // moteur d'écoute des mots : reconnaissance du navigateur, ou Pronunciada (expérimental)
 }
 
 export interface SaveData {
@@ -59,7 +60,7 @@ export function defaultSave(): SaveData {
     equipped: [],
     badges: [],
     totals: { solved: 0, perfects: 0 },
-    settings: { volume: 0.9, sfx: true, voiceURI: null, rate: 0.9, sayContext: true, layout: 'abc', showBubbles: true, sayLetters: true, micOn: true, micId: null, readingExact: true },
+    settings: { volume: 0.9, sfx: true, voiceURI: null, rate: 0.9, sayContext: true, layout: 'abc', showBubbles: true, sayLetters: true, micOn: true, micId: null, readingExact: true, engine: 'web' },
     seenIntro: false,
     removedDefaults: [],
   }

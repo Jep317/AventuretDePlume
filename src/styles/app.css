@@ -2152,3 +2152,24 @@ button {
   width: 22px;
   height: 22px;
 }
+.engine-info {
+  text-align: center;
+  margin: 0 auto 6px;
+  width: min(94%, 560px);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.engine-current {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.95rem;
+}
+.tag-exp {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: #fff3e2;
+  color: #b8661b;
+  font-size: 0.8rem;
+  font-weight: 700;
+}

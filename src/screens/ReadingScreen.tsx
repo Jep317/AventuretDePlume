@@ -5,6 +5,7 @@ import { itemsOf, lectureOf, lectureRef, type Lecture } from '../data/lectures'
 import { say, sayParts, sayText } from '../audio/voice'
 import { sfx } from '../audio/sfx'
 import { listen, type Listener, type MicState } from '../audio/listen'
+import { PASS_PROB, listenPronunciada, loadPronunciada, scoreWord, usePronunciadaStatus } from '../audio/pronunciada'
 import { heardInSentence, heardWord, readingStars, sentenceDone, sentenceWords, tokens } from '../engine/reading'
 import { Plume, type Mood } from '../components/Plume'
 import { Btn, Confetti, Overlay, PlumeSays, Stars, FullscreenBtn } from '../components/ui'
@@ -29,6 +30,11 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   const items = useMemo(() => itemsOf(l), [l])
   const micOn = useSave((s) => s.settings.micOn)
   const exact = useSave((s) => s.settings.readingExact)
+  const engineSetting = useSave((s) => s.settings.engine)
+  /** Pronunciada (expérimental) ne sert qu'aux mots ; les phrases gardent le moteur actuel. */
+  const engine = engineSetting === 'pronunciada' && l.kind !== 'phrases' ? 'pronunciada' : 'web'
+  const pStatus = usePronunciadaStatus()
+  const [lastProb, setLastProb] = useState<number | null>(null)
   const pending = useSave((s) => s.pendingChests)
   const sentences = l.kind === 'phrases'
 
@@ -186,30 +192,59 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Micro allumé / éteint (réglage gardé dans la sauvegarde).
+  // Micro allumé / éteint, et moteur choisi (réglages gardés dans la sauvegarde).
+  // Un seul moteur écoute à la fois : changer de moteur arrête l'autre aussitôt.
+  const listenerEngine = useRef<string>('')
   useEffect(() => {
     if (end) return
-    if (micOn && !listener.current) {
-      listener.current = listen(
-        (a, f, i) => heardRef.current(a, f, i),
-        (m) => {
-          setMic(m)
-          if (m === 'tap' && !st.current.tapAsked) {
-            st.current.tapAsked = true
-            say('readingTapMic', {}, { queue: true })
-          }
-          if (m === 'denied' || m === 'unsupported') clearTimeout(nudgeTimer.current)
-        },
-      )
-      armNudge()
-    } else if (!micOn && listener.current) {
+    if (listener.current && (!micOn || listenerEngine.current !== engine)) {
       listener.current.stop()
       listener.current = null
       setMic('off')
       clearTimeout(nudgeTimer.current)
     }
+    if (micOn && !listener.current) {
+      const onState = (m: MicState) => {
+        setMic(m)
+        if (m === 'tap' && !st.current.tapAsked) {
+          st.current.tapAsked = true
+          say('readingTapMic', {}, { queue: true })
+        }
+        if (m === 'denied' || m === 'unsupported') clearTimeout(nudgeTimer.current)
+      }
+      listenerEngine.current = engine
+      if (engine === 'pronunciada') {
+        void loadPronunciada()
+        listener.current = listenPronunciada((samples) => segmentRef.current(samples), onState)
+      } else listener.current = listen((a, f, i) => heardRef.current(a, f, i), onState)
+      armNudge()
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [micOn, end])
+  }, [micOn, end, engine])
+
+  /** Pronunciada : un morceau enregistré est évalué par rapport au mot attendu, sans rien ajouter. */
+  const onSegment = (samples: Float32Array) => {
+    const s = st.current
+    if (s.busy) return
+    const it = items[s.index]
+    const v = scoreWord(samples, it.text)
+    if (!v) return
+    setLastProb(v.prob)
+    if (v.ok) return success()
+    armNudge()
+    // Paires : même petit rappel que le moteur actuel si c'est l'autre mot de la paire qui est accepté.
+    if (l.kind === 'paires' && !s.warned.has(s.index)) {
+      const partner = l.rows[it.row].items[1 - it.col]
+      const pv = partner ? scoreWord(samples, partner) : null
+      if (pv?.ok) {
+        s.warned.add(s.index)
+        setMood('encourage')
+        setText(say('readingPairWatch'))
+      }
+    }
+  }
+  const segmentRef = useRef(onSegment)
+  segmentRef.current = onSegment
 
   /** Plume lit l'élément : c'est une aide (compte pour les étoiles). */
   const help = () => {
@@ -320,6 +355,22 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
           <CheckIcon size={44} />
         </Btn>
       </div>
+
+      {micOn && engine === 'pronunciada' && (
+        // Pour l'adulte : état du moteur expérimental et dernier score (jamais lu à l'enfant).
+        <p className="engine-info">
+          Pronunciada (expérimental) :{' '}
+          {pStatus.state === 'ready'
+            ? lastProb === null
+              ? 'prêt, j’écoute.'
+              : `dernier mot ${Math.round(lastProb * 100)} % (accepté à partir de ${PASS_PROB * 100} %)`
+            : pStatus.state === 'loading'
+              ? `chargement du modèle… ${pStatus.percent} % (une seule fois, environ 70 Mo)`
+              : pStatus.state === 'error'
+                ? `${pStatus.message} Le bouton vert permet de continuer.`
+                : 'en attente.'}
+        </p>
+      )}
 
       <Board l={l} index={index} done={done} />
 
