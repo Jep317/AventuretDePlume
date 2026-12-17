@@ -966,6 +966,109 @@ export const ITEMS: Item[] = [
         ),
     },
   },
+  // ─── Noël (rouge d'abord, pour le Père Noël) ───
+  {
+    id: 'santahat',
+    name: 'le bonnet de Noël',
+    g: 'm',
+    slot: 'head',
+    price: 15,
+    colors: ['rouge', 'vert', 'bleu', 'rose', 'violet'],
+    parts: {
+      head: ({ c }) => (
+        <g>
+          <path d="M58 66 Q58 22 100 20 Q134 20 152 40 Q166 58 166 78 L154 76 Q150 56 136 48 Q142 58 142 66 Z" fill={c} />
+          <path d="M120 26 Q146 36 156 70" stroke={shade(c, -0.15)} strokeWidth="3" fill="none" />
+          <rect x="52" y="56" width="96" height="18" rx="9" fill="#fff" stroke="#e4e0d6" strokeWidth="2" />
+          <circle cx="162" cy="80" r="11" fill="#fff" stroke="#e4e0d6" strokeWidth="2" />
+        </g>
+      ),
+    },
+  },
+  {
+    id: 'tiara',
+    name: 'le serre-tête de reine',
+    g: 'm',
+    slot: 'head',
+    price: 25,
+    colors: ['rouge', 'rose', 'violet', 'bleu', 'argent'],
+    parts: {
+      head: ({ c }) => (
+        <g>
+          <path d="M60 66 Q60 24 100 22 Q140 24 140 66" stroke={c} strokeWidth="7" fill="none" strokeLinecap="round" />
+          <path d="M76 30 L78 10 L89 21 L100 2 L111 21 L122 10 L124 30 Q100 22 76 30 Z" fill={GOLD} stroke={edge(GOLD)} strokeWidth="2" strokeLinejoin="round" />
+          <circle cx="100" cy="20" r="5" fill={c} stroke="#fff" strokeWidth="1.5" />
+          <circle cx="78" cy="10" r="3" fill="#fff" />
+          <circle cx="100" cy="3" r="3" fill="#fff" />
+          <circle cx="122" cy="10" r="3" fill="#fff" />
+        </g>
+      ),
+    },
+  },
+  {
+    id: 'santacoat',
+    name: 'le manteau de Noël',
+    g: 'm',
+    slot: 'body',
+    price: 25,
+    colors: ['rouge', 'vert', 'bleu', 'violet'],
+    parts: {
+      body: ({ c, clip }) => (
+        <g>
+          {coatPanels(c, '#fff')}
+          <path d="M80 126 Q74 168 90 210 M120 126 Q126 168 110 210" stroke="#fff" strokeWidth="9" fill="none" />
+          <g clipPath={clip}>
+            <rect x="20" y="158" width="160" height="12" fill="#3A3D52" />
+          </g>
+          <rect x="90" y="156" width="20" height="16" rx="3" fill="none" stroke={GOLD} strokeWidth="4" />
+          <path d="M60 120 Q100 140 140 120 L142 132 Q100 152 58 132 Z" fill="#fff" stroke="#e4e0d6" strokeWidth="2" />
+        </g>
+      ),
+    },
+  },
+  {
+    id: 'santaboots',
+    name: 'les bottes de Noël',
+    g: 'fp',
+    slot: 'feet',
+    price: 18,
+    colors: ['rouge', 'vert', 'bleu', 'noir'],
+    parts: {
+      feet: ({ c }) =>
+        pair(
+          <g>
+            <path d="M64 186 H88 V214 Q88 222 80 222 H52 Q46 222 46 216 Q46 208 56 206 L64 205 Z" fill={c} stroke={edge(c)} strokeWidth="2" />
+            <rect x="45" y="219" width="44" height="5" rx="2.5" fill="#3A3D52" />
+            <rect x="59" y="178" width="34" height="13" rx="6" fill="#fff" stroke="#e4e0d6" strokeWidth="2" />
+          </g>,
+        ),
+    },
+  },
+  {
+    id: 'hotte',
+    name: 'la hotte de cadeaux',
+    g: 'f',
+    slot: 'back',
+    price: 30,
+    colors: ['rouge', 'marron', 'vert', 'dore'],
+    parts: {
+      back: ({ c }) => (
+        <g>
+          <rect x="144" y="66" width="22" height="22" rx="2" fill="#2FA36B" />
+          <path d="M155 66 V88 M144 77 H166" stroke={GOLD} strokeWidth="3" />
+          <rect x="164" y="58" width="16" height="28" rx="2" fill="#2E86DE" />
+          <path d="M172 58 V86" stroke="#F28AB2" strokeWidth="3" />
+          <path d="M136 88 Q128 140 142 174 Q166 186 190 170 Q198 130 186 86 Q160 78 136 88 Z" fill={c} stroke={edge(c)} strokeWidth="2" />
+          <path d="M138 94 Q162 102 186 92" stroke={GOLD} strokeWidth="4" fill="none" strokeLinecap="round" />
+        </g>
+      ),
+      body: ({ c }) => (
+        <g fill={shade(c, -0.2)}>
+          <path d="M138 96 Q150 100 152 124 L146 176 L138 174 L143 126 Q140 108 132 102 Z" />
+        </g>
+      ),
+    },
+  },
 ]
 
 export const ITEM_BY_ID: Record<string, Item> = Object.fromEntries(ITEMS.map((i) => [i.id, i]))
