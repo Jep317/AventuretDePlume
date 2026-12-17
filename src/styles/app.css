@@ -2062,6 +2062,17 @@ button {
   border: 2px solid transparent;
   overflow-wrap: anywhere;
 }
+/* Mots du tableau : jamais coupés (police ajustée par useFitBoard). */
+.reading-board:not(.phrases) .board-cell {
+  overflow-wrap: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  padding-inline: 1px;
+}
+.reading-board:not(.phrases) .cell-text {
+  display: inline-block;
+  font-size: calc(1em * var(--board-scale, 1));
+}
 .board-row:nth-child(odd) .board-cell {
   background: #e9dfca;
 }
