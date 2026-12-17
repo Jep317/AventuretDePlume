@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest'
+import { heardInSentence, heardWord, readingStars, sentenceDone, soundKey } from './reading'
+import { LECTURES, itemsOf } from '../data/lectures'
+
+describe('lecture à voix haute', () => {
+  it('reconnaît le mot lu, même mal transcrit', () => {
+    expect(heardWord('lait', ['les'])).toBe(true)
+    expect(heardWord('nez', ['né'])).toBe(true)
+    expect(heardWord('seize', ['16'])).toBe(true)
+    expect(heardWord('antivol', ['anti vol'])).toBe(true)
+    expect(heardWord('bateau', ['le bato'])).toBe(true)
+    expect(heardWord('important', ['importants'])).toBe(true)
+    expect(heardWord('chanter', ['chanté'])).toBe(true)
+    expect(heardWord('frite', ['frites'])).toBe(true)
+    expect(heardWord('ânon', ['anon'])).toBe(true)
+    expect(heardWord('poisson', ['poissons'])).toBe(true)
+    expect(heardWord('apprendre', ['euh apprendre'])).toBe(true)
+  })
+  it('ignore ce qui n’a rien à voir', () => {
+    expect(heardWord('tigre', ['maman je veux un gâteau'])).toBe(false)
+    expect(heardWord('cri', ['gris'])).toBe(false)
+  })
+  it('paires : exige le bon mot', () => {
+    expect(heardWord('poule', ['boule'], { strict: true })).toBe(false)
+    expect(heardWord('boule', ['boule'], { strict: true })).toBe(true)
+    expect(heardWord('poisson', ['boisson'], { strict: true })).toBe(false)
+    expect(heardWord('mouche', ['mousse'], { strict: true })).toBe(false)
+    expect(heardWord('chaud', ['seau'], { strict: true })).toBe(false)
+    expect(heardWord('chaud', ['chaud'], { strict: true })).toBe(true)
+    expect(heardWord('gant', ['camp'], { strict: true })).toBe(false)
+  })
+  it('les deux mots de chaque paire ont des clés différentes', () => {
+    const pairs = LECTURES.find((l) => l.kind === 'paires')!.rows
+    for (const p of pairs) expect(soundKey(p.items[0]), p.items.join('/')).not.toBe(soundKey(p.items[1]))
+  })
+  it('chaque mot se reconnaît lui-même', () => {
+    for (const l of LECTURES) for (const it of itemsOf(l)) if (l.kind !== 'phrases') expect(heardWord(it.text, [it.text]), it.text).toBe(true)
+  })
+  it('phrase : validée avec la plupart des mots', () => {
+    const s = 'Le frère de Tara adore les fruits.'
+    const found = heardInSentence(s, ['le frère'])
+    expect(sentenceDone(s, found)).toBe(false)
+    const more = heardInSentence(s, ['adore les fruits'], found)
+    expect(sentenceDone(s, more)).toBe(true)
+    expect(sentenceDone(s, heardInSentence(s, ['le frère de Sarah adore les fruits']))).toBe(true)
+  })
+  it('chaque phrase se reconnaît elle-même', () => {
+    for (const l of LECTURES) for (const it of itemsOf(l)) if (l.kind === 'phrases') expect(sentenceDone(it.text, heardInSentence(it.text, [it.text])), it.text).toBe(true)
+  })
+  it('étoiles jamais à zéro', () => {
+    expect(readingStars(0, 15)).toBe(3)
+    expect(readingStars(4, 15)).toBe(2)
+    expect(readingStars(15, 15)).toBe(1)
+  })
+})

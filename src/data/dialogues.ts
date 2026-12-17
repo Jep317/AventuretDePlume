@@ -99,8 +99,20 @@ export const DIALOGUES = {
   colorLocked: ['Cette couleur coûte {g} gemmes. Tu peux aussi la trouver dans un coffre !'],
   removeItem: ['D’accord, je l’enlève.'],
 
+  // Lecture à voix haute (île de la lecture)
+  readingIntroWords: ['À toi de lire ! Lis chaque mot à voix haute, je t’écoute. Si tu bloques, touche le haut-parleur.'],
+  readingIntroPairs: ['Ces mots se ressemblent beaucoup. Lis-les bien, lettre par lettre, je t’écoute !'],
+  readingIntroFamilies: ['Ces mots se ressemblent : regarde la partie en couleur. Lis-les à voix haute, je t’écoute !'],
+  readingIntroSentences: ['À toi de lire ! Lis chaque phrase à voix haute, je t’écoute. Si tu bloques, touche le haut-parleur.'],
+  readingIntroNoMic: ['À toi de lire ! Lis à voix haute, puis touche le bouton vert pour passer à la suite.'],
+  readingNudge: ['Prends ton temps. Si tu veux, je peux t’aider : touche le haut-parleur.'],
+  readingPairWatch: ['Attention, regarde bien toutes les lettres, et relis-le.'],
+  readingCheer: ['Bravo !', 'Super !', 'Tu lis très bien !', 'Continue comme ça !'],
+  readingEnd: ['Bravo, tu as tout lu !', 'Bravo ! Quelle belle lecture !'],
+  micTest: ['Dis quelque chose, je t’écoute !'],
+
   // Réglages
-  settingsIntro: ['Ici, tu peux changer le volume.'],
+  settingsIntro: ['Ici, tu peux changer le volume et le micro.'],
   voiceTest: ['Bonjour ! Je suis Plume. Tu m’entends bien ?'],
 } as const satisfies Record<string, readonly string[]>
 

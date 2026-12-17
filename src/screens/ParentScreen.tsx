@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { activityLabel, kindOf } from '../map/activities'
+import { LECTURES, lectureRef } from '../data/lectures'
 import { ALL_KEYS as ALL_ITEM_KEYS, ITEMS } from '../data/wardrobe'
 import type { Go } from '../App'
 import { sayText, sayWord, speechSupported, stopSpeaking, useFrenchVoices } from '../audio/voice'
@@ -204,6 +205,20 @@ function ProgressTab() {
           </section>
         )
       })}
+      <section className="pcard">
+        <h2>Lecture à voix haute</h2>
+        <p>Étoiles : 3 si l’enfant a presque tout lu seul, moins s’il a souvent demandé à Plume de lire.</p>
+        <ul className="plist">
+          {LECTURES.map((l) => {
+            const p = progressOf(s, l.id)
+            return (
+              <li key={l.id}>
+                <b>{lectureRef(l)}</b> — {l.title} : {p.challengesDone ? `${'★'.repeat(p.bestStars)} (lu ${p.challengesDone} fois)` : 'pas encore lu'}
+              </li>
+            )
+          })}
+        </ul>
+      </section>
     </div>
   )
 }

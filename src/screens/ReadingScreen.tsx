@@ -1,0 +1,368 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import type { Go } from '../App'
+import { line } from '../data/dialogues'
+import { itemsOf, lectureOf, lectureRef, type Lecture } from '../data/lectures'
+import { say, sayParts, sayText } from '../audio/voice'
+import { sfx } from '../audio/sfx'
+import { listen, type Listener, type MicState } from '../audio/listen'
+import { heardInSentence, heardWord, readingStars, sentenceDone, sentenceWords, tokens } from '../engine/reading'
+import { Plume, type Mood } from '../components/Plume'
+import { Btn, Confetti, Overlay, PlumeSays, Stars, FullscreenBtn } from '../components/ui'
+import { ChestIcon, CheckIcon, GemIcon, HomeIcon, MicIcon, SpeakerIcon } from '../components/Icons'
+import { recordReadingEnd, updateSettings, useSave } from '../state/store'
+import { announceBadges } from '../state/announce'
+import { ChestModal } from './ChestModal'
+
+/** Temps sans lecture reconnue avant que Plume propose (une seule fois) son aide. */
+const NUDGE_MS = { word: 15000, sentence: 25000 }
+
+/**
+ * Lecture à voix haute : l'enfant lit, Plume écoute avec le micro.
+ * Fluide : un mot reconnu passe tout seul au suivant, sans parole de Plume.
+ * Jamais punitif : ce que le micro entend d'autre est ignoré (l'enfant peut réfléchir
+ * tout haut ou parler à quelqu'un) ; le bouton vert permet toujours de passer
+ * (micro absent, refusé ou qui comprend mal). Seule l'aide de Plume (haut-parleur)
+ * compte pour les étoiles.
+ */
+export function ReadingScreen({ go, id }: { go: Go; id: string }) {
+  const l = lectureOf(id)!
+  const items = useMemo(() => itemsOf(l), [l])
+  const micOn = useSave((s) => s.settings.micOn)
+  const pending = useSave((s) => s.pendingChests)
+  const sentences = l.kind === 'phrases'
+
+  const [index, setIndex] = useState(0)
+  const [helped, setHelped] = useState<boolean[]>([])
+  const [done, setDone] = useState<boolean[]>([])
+  const [found, setFound] = useState<Set<number>>(new Set())
+  const [ok, setOk] = useState(false)
+  const [mic, setMic] = useState<MicState>('off')
+  const [text, setText] = useState('')
+  const [mood, setMood] = useState<Mood>('smile')
+  const [bounce, setBounce] = useState(0)
+  const [end, setEnd] = useState<{ stars: number; gems: number } | null>(null)
+  const [chest, setChest] = useState(false)
+
+  // Références pour le micro (son rappel est créé une seule fois).
+  const st = useRef({ index: 0, busy: false, found: new Set<number>(), warned: new Set<number>(), nudged: false })
+  const consumed = useRef(new Map<string, number>())
+  const lastIdx = useRef('')
+  const lastLen = useRef(0)
+  const listener = useRef<Listener | null>(null)
+  const nudgeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  const item = items[index]
+  const helpedRef = useRef<boolean[]>([])
+  helpedRef.current = helped
+
+  const armNudge = () => {
+    clearTimeout(nudgeTimer.current)
+    if (st.current.nudged) return
+    nudgeTimer.current = setTimeout(() => {
+      if (st.current.busy || st.current.nudged) return
+      st.current.nudged = true
+      setMood('encourage')
+      setText(say('readingNudge'))
+    }, sentences ? NUDGE_MS.sentence : NUDGE_MS.word)
+  }
+
+  const finish = (h: boolean[]) => {
+    clearTimeout(nudgeTimer.current)
+    listener.current?.stop()
+    listener.current = null
+    const stars = readingStars(h.filter(Boolean).length, items.length)
+    const g = recordReadingEnd(id, stars)
+    announceBadges(g.badges)
+    sfx('fanfare')
+    setMood('joy')
+    setText(say('readingEnd'))
+    setEnd({ stars, gems: g.gems })
+  }
+
+  /** Élément lu : on le marque et on passe au suivant, sans attendre. */
+  const success = () => {
+    const s = st.current
+    if (s.busy) return
+    s.busy = true
+    // Ce qui a déjà été entendu ne doit pas compter pour l'élément suivant.
+    if (lastIdx.current) consumed.current.set(lastIdx.current, lastLen.current)
+    const i = s.index
+    setOk(true)
+    setDone((d) => Object.assign([...d], { [i]: true }))
+    sfx('success')
+    setMood('joy')
+    setBounce((b) => b + 1)
+    setTimeout(() => {
+      setOk(false)
+      if (i + 1 >= items.length) {
+        finish(helpedRef.current)
+        return
+      }
+      s.index = i + 1
+      s.found = new Set()
+      s.busy = false
+      setFound(new Set())
+      setIndex(i + 1)
+      setMood('smile')
+      armNudge()
+    }, 550)
+  }
+
+  /** Ce que le micro a entendu (plusieurs transcriptions possibles). */
+  const onHeard = (alts: string[], _final: boolean, resultKey: string) => {
+    const s = st.current
+    if (s.busy) return
+    lastIdx.current = resultKey
+    lastLen.current = tokens(alts[0] ?? '').length
+    const skip = consumed.current.get(resultKey) ?? 0
+    const heard = alts.map((a) => tokens(a).slice(skip).join(' ')).filter(Boolean)
+    if (!heard.length) return
+    const it = items[s.index]
+    if (sentences) {
+      const f = heardInSentence(it.text, heard, s.found)
+      if (f.size !== s.found.size) {
+        s.found = f
+        setFound(f)
+        armNudge()
+      }
+      if (sentenceDone(it.text, f)) success()
+      return
+    }
+    const strict = l.kind === 'paires'
+    if (heardWord(it.text, heard, { strict })) return success()
+    // Paires : l'enfant a lu l'autre mot de la paire. Un seul petit rappel, sans son d'erreur.
+    if (strict && !s.warned.has(s.index)) {
+      const partner = l.rows[it.row].items[1 - it.col]
+      if (partner && heardWord(partner, heard, { strict })) {
+        s.warned.add(s.index)
+        setMood('encourage')
+        setText(say('readingPairWatch'))
+      }
+    }
+  }
+  const heardRef = useRef(onHeard)
+  heardRef.current = onHeard
+
+  // Consigne, puis écoute.
+  useEffect(() => {
+    const intro = !micOn
+      ? 'readingIntroNoMic'
+      : l.kind === 'paires'
+        ? 'readingIntroPairs'
+        : l.kind === 'familles'
+          ? 'readingIntroFamilies'
+          : sentences
+            ? 'readingIntroSentences'
+            : 'readingIntroWords'
+    setText(say(intro))
+    return () => {
+      clearTimeout(nudgeTimer.current)
+      listener.current?.stop()
+      listener.current = null
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Micro allumé / éteint (réglage gardé dans la sauvegarde).
+  useEffect(() => {
+    if (end) return
+    if (micOn && !listener.current) {
+      listener.current = listen((a, f, i) => heardRef.current(a, f, i), (m) => {
+        setMic(m)
+        if (m === 'denied' || m === 'unsupported') clearTimeout(nudgeTimer.current)
+      })
+      armNudge()
+    } else if (!micOn && listener.current) {
+      listener.current.stop()
+      listener.current = null
+      setMic('off')
+      clearTimeout(nudgeTimer.current)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [micOn, end])
+
+  /** Plume lit l'élément : c'est une aide (compte pour les étoiles). */
+  const help = () => {
+    if (st.current.busy) return
+    const h = Object.assign([...helped], { [index]: true })
+    helpedRef.current = h
+    setHelped(h)
+    st.current.nudged = true
+    clearTimeout(nudgeTimer.current)
+    setMood('smile')
+    const t = item.text
+    setText(t)
+    sayParts([{ text: t, rate: sentences ? 0.85 : 0.75 }, { pause: 300 }, { text: micOn ? 'À toi !' : 'À toi ! Puis touche le bouton vert.' }])
+  }
+
+  const restart = () => {
+    st.current = { index: 0, busy: false, found: new Set(), warned: new Set(), nudged: false }
+    consumed.current.clear()
+    setIndex(0)
+    setHelped([])
+    setDone([])
+    setFound(new Set())
+    setEnd(null)
+    setMood('smile')
+    setText(sayText(line(micOn ? 'readingIntroWords' : 'readingIntroNoMic')))
+  }
+
+  const micLabel =
+    mic === 'denied'
+      ? 'Micro refusé par le navigateur'
+      : mic === 'unsupported'
+        ? 'Micro non disponible sur cet appareil'
+        : micOn
+          ? 'Couper le micro'
+          : 'Allumer le micro'
+  const micBroken = mic === 'denied' || mic === 'unsupported'
+
+  return (
+    <main className="screen play-screen reading-screen">
+      <header className="topbar">
+        <Btn label="Retour à la carte" onClick={() => go({ name: 'map' })}>
+          <HomeIcon size={34} />
+        </Btn>
+        <div className="reading-head">
+          {/* Repère du cahier et consigne, pour l'adulte */}
+          <span className="reading-ref">{lectureRef(l)}</span>
+          <span className="reading-title">{l.title}</span>
+          <div className="fs-progress" aria-label={`${index + 1} sur ${items.length}`}>
+            <span style={{ width: `${(100 * done.filter(Boolean).length) / items.length}%` }} />
+          </div>
+        </div>
+        <div className="top-actions">
+          <FullscreenBtn discreet />
+        </div>
+      </header>
+
+      <PlumeSays mood={mood} text={text} size={96} bounceKey={bounce} compact />
+
+      <section className={`reading-card ${ok ? 'ok' : ''} ${sentences ? 'sentence' : ''}`} aria-live="polite">
+        {sentences ? (
+          <p className="reading-sentence">
+            {sentenceWords(item.text).map((w, i) => (
+              <span key={i} className={found.has(i) ? 'heard' : ''}>
+                {w.text}{' '}
+              </span>
+            ))}
+          </p>
+        ) : (
+          <span className="reading-word">{withAffix(item.text, item.label)}</span>
+        )}
+      </section>
+
+      <div className="reading-actions">
+        <Btn label="Écouter Plume le lire" variant="primary" size="lg" onClick={help} silent>
+          <SpeakerIcon size={44} />
+        </Btn>
+        <button
+          type="button"
+          className={`mic-chip ${micBroken ? 'broken' : micOn ? mic : 'off'}`}
+          aria-label={micLabel}
+          title={micLabel}
+          onClick={() => !micBroken && updateSettings({ micOn: !micOn })}
+        >
+          <MicIcon size={34} off={!micOn || micBroken} />
+        </button>
+        <Btn label="J’ai lu, on passe à la suite" variant="ok" size="lg" onClick={success}>
+          <CheckIcon size={44} />
+        </Btn>
+      </div>
+
+      <Board l={l} index={index} done={done} />
+
+      {end && !chest && (
+        <Overlay>
+          {end.stars >= 2 && <Confetti count={end.stars === 3 ? 40 : 24} />}
+          <Plume mood="joy" size={150} bounceKey="end" />
+          <div className="result-stars">
+            <Stars count={end.stars} size={64} />
+          </div>
+          <div className="gem-win small">
+            <GemIcon size={44} />
+            <span>+{end.gems}</span>
+          </div>
+          {pending > 0 && (
+            <div className="overlay-actions">
+              <Btn label={pending > 1 ? 'Ouvrir les coffres' : 'Ouvrir le coffre'} variant="accent" size="xl" className="chest-btn" onClick={() => setChest(true)}>
+                <ChestIcon size={64} />
+                {pending > 1 && <span className="badge-count">{pending}</span>}
+              </Btn>
+            </div>
+          )}
+          <div className="overlay-actions">
+            <Btn label="Retour à la carte" size="lg" onClick={() => go({ name: 'map' })}>
+              <HomeIcon size={40} />
+            </Btn>
+            <Btn label="Relire" size="lg" variant="primary" onClick={restart}>
+              <span className="replay-icon">↻</span>
+            </Btn>
+          </div>
+        </Overlay>
+      )}
+      {chest && <ChestModal onClose={() => setChest(false)} />}
+    </main>
+  )
+}
+
+/** Mot avec la partie commune colorée (« im-poli », « heur-eux »). */
+function withAffix(word: string, label?: string): ReactNode {
+  if (!label) return word
+  const core = label.replace(/-/g, '')
+  if (label.endsWith('-') && word.startsWith(core))
+    return (
+      <>
+        <b className="affix">{core}</b>
+        {word.slice(core.length)}
+      </>
+    )
+  if (label.startsWith('-') && word.endsWith(core))
+    return (
+      <>
+        {word.slice(0, word.length - core.length)}
+        <b className="affix">{core}</b>
+      </>
+    )
+  return word
+}
+
+/** Le tableau du cahier, en petit : ce qui est lu en vert, l'élément en cours entouré. */
+function Board({ l, index, done }: { l: Lecture; index: number; done: boolean[] }) {
+  let k = 0
+  const cell = (text: string, label?: string) => {
+    const i = k++
+    return (
+      <span key={i} className={`board-cell${done[i] ? ' done' : ''}${i === index ? ' current' : ''}`}>
+        {withAffix(text, label)}
+      </span>
+    )
+  }
+  if (l.kind === 'phrases')
+    return (
+      <div className="reading-board phrases" aria-hidden="true">
+        {l.rows.map((r) => cell(r.items[0]))}
+      </div>
+    )
+  if (l.kind === 'paires')
+    return (
+      <div className="reading-board pairs" aria-hidden="true">
+        {l.rows.map((r, ri) => (
+          <span key={ri} className="board-pair">
+            {r.items.map((t) => cell(t))}
+          </span>
+        ))}
+      </div>
+    )
+  return (
+    <div className="reading-board" aria-hidden="true">
+      {l.rows.map((r, ri) => (
+        <div key={ri} className="board-row">
+          {r.label && <span className="board-label">{r.label}</span>}
+          {r.items.map((t) => cell(t, r.label))}
+        </div>
+      ))}
+    </div>
+  )
+}
+

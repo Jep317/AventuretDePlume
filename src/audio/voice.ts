@@ -74,6 +74,16 @@ function setSpeaking(v: boolean) {
   speaking = v
   speakListeners.forEach((l) => l())
 }
+/** Être prévenu quand Plume commence ou arrête de parler (le micro se met en pause pendant ce temps). */
+export function onSpeakingChange(l: (speaking: boolean) => void) {
+  const f = () => l(speaking)
+  speakListeners.add(f)
+  return () => {
+    speakListeners.delete(f)
+  }
+}
+export const isSpeaking = () => speaking
+
 export function useSpeaking() {
   return useSyncExternalStore(
     (l) => {

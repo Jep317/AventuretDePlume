@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { Dictee } from '../engine/types'
 import type { Go } from '../App'
 import { say, sayText } from '../audio/voice'
 import { Btn, FullscreenBtn, GemCounter, PlumeSays, StarCounter, Stars } from '../components/ui'
@@ -8,7 +9,7 @@ import { ChestModal } from './ChestModal'
 import { Plume } from '../components/Plume'
 import { layoutArchipelago, type MapLayout } from '../map/layout'
 import { ISLANDS, islandOf } from '../map/islands'
-import { NodeSymbol, activitySpeech, toLayout } from '../map/activities'
+import { LECTURE_ACTIVITIES, NodeSymbol, activitySpeech, kindOf, toLayout } from '../map/activities'
 import { LAYERS, borderOf, islandShape, sceneZoom, sceneryOf, seedOf } from '../map/scenery'
 
 /** Durée du saut de Plume d'une étape à l'autre (ms). */
@@ -19,7 +20,8 @@ const HOP = 650
  * Sur téléphone on glisse d'une île à l'autre ; sur grand écran on les voit ensemble.
  */
 export function MapScreen({ go }: { go: Go }) {
-  const dictees = useSave((s) => s.dictees)
+  const saved = useSave((s) => s.dictees)
+  const dictees = useMemo(() => [...saved, ...LECTURE_ACTIVITIES], [saved])
   const save = useSave((s) => s)
   const pending = useSave((s) => s.pendingChests)
   const [text, setText] = useState('')
@@ -37,11 +39,11 @@ export function MapScreen({ go }: { go: Go }) {
   )
 
   // Activité en cours : commencée sans étoile, sinon la première sans étoile (ordre de l'année).
-  const ps = dictees.map((d) => progressOf(save, d.id))
+  const ps = saved.map((d) => progressOf(save, d.id))
   let ci = ps.findIndex((p) => p.gauge > 0 && p.bestStars === 0)
   if (ci < 0) ci = ps.findIndex((p) => p.bestStars === 0)
   if (ci < 0) ci = 0
-  const current = dictees[ci]?.id
+  const current = saved[ci]?.id
 
   // Montre l'île et l'activité en cours.
   useEffect(() => {
@@ -111,7 +113,8 @@ export function MapScreen({ go }: { go: Go }) {
               key={isl.id}
               L={L}
               current={current}
-              onOpen={(id) => go({ name: 'level', id })}
+              all={dictees}
+              onOpen={(id) => go(LECTURE_ACTIVITIES.some((a) => a.id === id) ? { name: 'reading', id } : { name: 'level', id })}
               onSign={() => showIsland(isl.id)}
             />
           ))}
@@ -125,8 +128,19 @@ export function MapScreen({ go }: { go: Go }) {
 }
 
 /** Une île : terre, lisière, scènes, chemin, étapes, et Plume si elle s'y trouve. */
-function IslandMap({ L, current, onOpen, onSign }: { L: MapLayout; current?: string; onOpen: (id: string) => void; onSign: () => void }) {
-  const dictees = useSave((s) => s.dictees)
+function IslandMap({
+  L,
+  all: dictees,
+  current,
+  onOpen,
+  onSign,
+}: {
+  L: MapLayout
+  all: Dictee[]
+  current?: string
+  onOpen: (id: string) => void
+  onSign: () => void
+}) {
   const save = useSave((s) => s)
   const isl = L.islands[0]
   const def = islandOf(isl?.id)
@@ -235,7 +249,7 @@ function IslandMap({ L, current, onOpen, onSign }: { L: MapLayout; current?: str
             key={d.id}
             data-id={d.id}
             type="button"
-            className={`map-node ${n.role} ${p.bestStars > 0 ? 'done' : started ? 'current' : 'new'}`}
+            className={`map-node ${n.role} kind-${kindOf(d)} ${p.bestStars > 0 ? 'done' : started ? 'current' : 'new'}`}
             style={{ left: `${n.x}%`, top: n.y }}
             aria-label={activitySpeech(d)}
             onClick={() => open(d.id)}

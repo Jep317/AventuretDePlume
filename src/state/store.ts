@@ -23,6 +23,8 @@ export interface Settings {
   layout: 'abc' | 'azerty'
   showBubbles: boolean // afficher le texte des bulles (la voix dit toujours tout)
   sayLetters: boolean // dire le nom de la lettre touchée
+  micOn: boolean // lecture à voix haute : Plume écoute avec le micro
+  micId: string | null // micro choisi (null : celui du système)
 }
 
 export interface SaveData {
@@ -56,7 +58,7 @@ export function defaultSave(): SaveData {
     equipped: [],
     badges: [],
     totals: { solved: 0, perfects: 0 },
-    settings: { volume: 0.9, sfx: true, voiceURI: null, rate: 0.9, sayContext: true, layout: 'abc', showBubbles: true, sayLetters: true },
+    settings: { volume: 0.9, sfx: true, voiceURI: null, rate: 0.9, sayContext: true, layout: 'abc', showBubbles: true, sayLetters: true, micOn: true, micId: null },
     seenIntro: false,
     removedDefaults: [],
   }
@@ -310,6 +312,30 @@ export function recordDictationEnd(dicteeId: string, results: boolean[]): Gains 
     const r = awardBadges(s, blue ? ['blue-star'] : [])
     s = r.s
     gains = { gems, badges: r.newBadges, gaugeFilled: false, chest: firstBlue, blue, firstBlue }
+    return s
+  })
+  return gains
+}
+
+/**
+ * Fin d'une lecture à voix haute : étoiles (selon l'aide de Plume), gemmes,
+ * et un coffre la première fois que la lecture est terminée.
+ */
+export function recordReadingEnd(id: string, stars: number): Gains & { newBest: boolean } {
+  let gains: Gains & { newBest: boolean } = { gems: 0, badges: [], gaugeFilled: false, chest: false, newBest: false }
+  setState((s0) => {
+    const p = progressOf(s0, id)
+    const first = p.challengesDone === 0
+    const gems = stars * GEMS_PER_STAR
+    let s: SaveData = {
+      ...s0,
+      gems: s0.gems + gems,
+      pendingChests: s0.pendingChests + (first ? 1 : 0),
+      progress: { ...s0.progress, [id]: { ...p, bestStars: Math.max(p.bestStars, stars), challengesDone: p.challengesDone + 1 } },
+    }
+    const r = awardBadges(s, ['reader'])
+    s = r.s
+    gains = { gems, badges: r.newBadges, gaugeFilled: false, chest: first, newBest: stars > p.bestStars }
     return s
   })
   return gains
