@@ -114,6 +114,21 @@ const scallops = (x0: number, x1: number, y: number, n: number, d: number) => {
   return s
 }
 
+/** Barbe (haut caché sous le masque du visage). */
+const beard = (c: string) => (
+  <g>
+    <path
+      d="M46 100 H154 Q158 136 147 158 Q143 172 132 176 Q128 187 114 186 Q108 195 100 194 Q92 195 86 186 Q72 187 68 176 Q57 172 53 158 Q42 136 46 100 Z"
+      fill={c}
+      stroke={edge(c)}
+      strokeWidth="2"
+    />
+    <path d="M82 146 q4 12 0 24 M100 148 q4 14 0 30 M118 146 q-4 12 0 24 M66 140 q2 10 -2 18 M134 140 q-2 10 2 18" stroke={shade(c, -0.12)} strokeWidth="3" fill="none" strokeLinecap="round" />
+    <path d="M100 128 Q86 122 72 130 Q70 140 82 141 Q94 141 100 134 Z" fill={c} stroke={edge(c)} strokeWidth="2" />
+    <path d="M100 128 Q114 122 128 130 Q130 140 118 141 Q106 141 100 134 Z" fill={c} stroke={edge(c)} strokeWidth="2" />
+  </g>
+)
+
 export const ITEMS: Item[] = [
   // ─── Tête ───
   {
@@ -1020,18 +1035,18 @@ export const ITEMS: Item[] = [
     slot: 'neck',
     price: 20,
     colors: ['blanc', 'argent', 'marron', 'noir'],
+    // Dessinée sous le masque du visage : elle épouse le menton. Le bas est
+    // redessiné au-dessus des chaussures pour tomber par-dessus les bottes.
     parts: {
-      neck: ({ c }) => (
+      body: ({ c }) => beard(c),
+      feet: ({ c }) => (
         <g>
-          <path
-            d="M60 112 Q64 126 80 127 Q92 133 100 133 Q108 133 120 127 Q136 126 140 112 Q150 136 143 156 Q142 170 131 174 Q127 185 114 184 Q108 193 100 192 Q92 193 86 184 Q73 185 69 174 Q58 170 57 156 Q50 136 60 112 Z"
-            fill={c}
-            stroke={edge(c)}
-            strokeWidth="2"
-          />
-          <path d="M82 142 q4 12 0 24 M100 144 q4 14 0 30 M118 142 q-4 12 0 24 M68 138 q2 10 -2 18 M132 138 q-2 10 2 18" stroke={shade(c, -0.12)} strokeWidth="3" fill="none" strokeLinecap="round" />
-          <path d="M100 128 Q88 118 74 126 Q70 134 80 136 Q92 138 100 132 Z" fill={c} stroke={edge(c)} strokeWidth="2" />
-          <path d="M100 128 Q112 118 126 126 Q130 134 120 136 Q108 138 100 132 Z" fill={c} stroke={edge(c)} strokeWidth="2" />
+          <defs>
+            <clipPath id="beard-low">
+              <rect x="0" y="168" width="200" height="60" />
+            </clipPath>
+          </defs>
+          <g clipPath="url(#beard-low)">{beard(c)}</g>
         </g>
       ),
     },
