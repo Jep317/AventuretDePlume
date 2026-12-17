@@ -41,16 +41,18 @@ export function emptyStats(): WordStats {
 }
 
 /**
- * Étoiles du défi final :
- *  3 ★ : tous les mots réussis du premier coup, sans indice ;
- *  2 ★ : plus de la moitié des mots réussis (au 1er ou 2e essai) ;
- *  1 ★ : défi terminé.
- * La vitesse n'intervient pas.
+ * Étoiles du défi final, selon les seuls mots manqués (points orange) :
+ *  3 ★ : aucun mot manqué (un mot réussi au 2e essai compte comme réussi) ;
+ *  2 ★ : un seul mot manqué ;
+ *  1 ★ : plus d'un mot manqué ;
+ *  0 ★ : tous les mots manqués.
+ * Aucun chronomètre, la vitesse n'intervient pas.
  */
-export function computeStars(results: Outcome[]): 1 | 2 | 3 {
-  if (results.length > 0 && results.every((r) => r === 'perfect')) return 3
-  const ok = results.filter((r) => r === 'perfect' || r === 'retry').length
-  if (ok * 2 > results.length) return 2
+export function computeStars(results: Outcome[]): 0 | 1 | 2 | 3 {
+  const missed = results.filter((r) => r === 'failed').length
+  if (results.length > 0 && missed === results.length) return 0
+  if (missed === 0) return 3
+  if (missed === 1) return 2
   return 1
 }
 
