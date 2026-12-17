@@ -41,6 +41,7 @@ export const DIALOGUES = {
   errorExtra: ['Tout est juste, mais il y a trop de lettres à la fin.'],
   hintIntro: ['Je t’aide un peu.'],
   slowListen: ['Écoute bien chaque son.'],
+  plural: ['Attention : ce mot est au pluriel.'],
   reveal: ['Je te montre une lettre. À toi de continuer !'],
   revealAll: ['Regarde bien comment on l’écrit, puis touche Valider.'],
   gaugeFull: ['Super ! On est prêts pour le défi !'],

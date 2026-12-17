@@ -10,7 +10,7 @@ import type { Outcome, Word } from '../engine/types'
 import { Keyboard } from '../components/Keyboard'
 import { Slots } from '../components/Slots'
 import { Plume, type Mood } from '../components/Plume'
-import { Btn, Confetti, Overlay, PlumeSays, Stars, FullscreenBtn } from '../components/ui'
+import { Btn, Confetti, Overlay, PlumeSays, Stars, FullscreenBtn, PluralTag } from '../components/ui'
 import {
   ArrowRightIcon,
   BackIcon,
@@ -160,9 +160,12 @@ export function ChallengeScreen({ go, id }: { go: Go; id: string }) {
 
       <section className="stage">
         <PlumeSays mood={mood} text={text} size={104} bounceKey={bounce} compact />
-        <Btn label="Écouter le mot" variant="primary" size="lg" className="listen-btn" onClick={() => sayWord(word)} silent>
-          <SpeakerIcon size={56} />
-        </Btn>
+        <span className="listen-wrap">
+          <Btn label="Écouter le mot" variant="primary" size="lg" className="listen-btn" onClick={() => sayWord(word)} silent>
+            <SpeakerIcon size={56} />
+          </Btn>
+          {word.plural && <PluralTag />}
+        </span>
       </section>
 
       <Slots

@@ -282,7 +282,7 @@ function slug(s: string) {
   )
 }
 
-type DraftWord = { id: string; text: string; sentence: string; say: string; hints: string }
+type DraftWord = { id: string; text: string; sentence: string; say: string; hints: string; plural: boolean; wasPlural: boolean }
 
 function DicteeEditor({ initial, onDone }: { initial: Dictee; onDone: () => void }) {
   const [number, setNumber] = useState(String(initial.number))
@@ -291,7 +291,10 @@ function DicteeEditor({ initial, onDone }: { initial: Dictee; onDone: () => void
   const [text, setText] = useState(initial.text ?? '')
   const [place, setPlace] = useState<PlaceId>(() => placeOf(initial, getState().dictees.findIndex((x) => x.id === initial.id)))
   const [words, setWords] = useState<DraftWord[]>(() =>
-    initial.words.map((w) => ({ id: w.id, text: w.text, sentence: w.sentence ?? '', say: w.say ?? '', hints: hintsToText(w.hints) })),
+    initial.words.map((w) => ({
+      id: w.id, text: w.text, sentence: w.sentence ?? '', say: w.say ?? '', hints: hintsToText(w.hints),
+      plural: w.plural === true, wasPlural: w.plural === true,
+    })),
   )
   const [quick, setQuick] = useState('')
 
@@ -320,6 +323,9 @@ function DicteeEditor({ initial, onDone }: { initial: Dictee; onDone: () => void
     if (w.say.trim()) out.say = w.say.trim()
     const h = textToHints(w.hints)
     if (h.length) out.hints = h
+    // Décoché alors qu'il était coché : on garde « false » pour qu'une mise à jour du jeu ne le recoche pas.
+    if (w.plural) out.plural = true
+    else if (w.wasPlural) out.plural = false
     return out
   }
 
@@ -345,7 +351,7 @@ function DicteeEditor({ initial, onDone }: { initial: Dictee; onDone: () => void
       .split(/[,;\n–—]+/)
       .map((x) => x.trim())
       .filter(Boolean)
-    setWords((ws) => [...ws, ...list.map((t) => ({ id: '', text: t, sentence: '', say: '', hints: '' }))])
+    setWords((ws) => [...ws, ...list.map((t) => ({ id: '', text: t, sentence: '', say: '', hints: '', plural: false, wasPlural: false }))])
     setQuick('')
   }
 
@@ -411,11 +417,14 @@ function DicteeEditor({ initial, onDone }: { initial: Dictee; onDone: () => void
               Indices (un par ligne)
               <textarea rows={2} value={w.hints} onChange={(e) => upd(i, { hints: e.target.value })} />
             </label>
+            <Toggle checked={w.plural} onChange={(v) => upd(i, { plural: v })}>
+              Mot déjà au pluriel (Plume le dit à l’enfant)
+            </Toggle>
             <div className="row">
               <button
                 type="button"
                 className="pbtn"
-                onClick={() => sayWord({ id: 'test', text: w.text, sentence: w.sentence || undefined, say: w.say || undefined })}
+                onClick={() => sayWord({ id: 'test', text: w.text, sentence: w.sentence || undefined, say: w.say || undefined, plural: w.plural })}
               >
                 🔊 Écouter
               </button>
@@ -454,7 +463,7 @@ function DicteeEditor({ initial, onDone }: { initial: Dictee; onDone: () => void
           <button
             type="button"
             className="pbtn"
-            onClick={() => setWords((ws) => [...ws, { id: '', text: '', sentence: '', say: '', hints: '' }])}
+            onClick={() => setWords((ws) => [...ws, { id: '', text: '', sentence: '', say: '', hints: '', plural: false, wasPlural: false }])}
           >
             + Un mot
           </button>

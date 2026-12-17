@@ -243,6 +243,7 @@ export const DEFAULT_DICTEES: Dictee[] = [
       {
         id: 'vacances',
         text: 'vacances',
+        plural: true,
         sentence: 'Trente jours de vacances.',
         hints: [
           h('Le son [an] s\u2019écrit an.', 'Le son « an » s\u2019écrit A, N.'),
@@ -282,6 +283,7 @@ export const DEFAULT_DICTEES: Dictee[] = [
       {
         id: 'parents',
         text: 'parents',
+        plural: true,
         sentence: 'Les parents arrivent en auto.',
         hints: [
           h('Le son [an] s\u2019écrit en.', 'Le son « an » s\u2019écrit E, N.'),
@@ -470,6 +472,7 @@ export const DEFAULT_DICTEES: Dictee[] = [
       {
         id: 'tableaux',
         text: 'tableaux',
+        plural: true,
         say: 'les tableaux',
         sentence: 'Les tableaux sont accrochés au mur.',
         hints: [
