@@ -68,6 +68,7 @@ export const DIALOGUES = {
   challengeRetry: ['Pas tout à fait. Tu as encore un essai.'],
   challengeMiss: ['Ce n’est pas grave ! Voici comment on l’écrit.'],
   challengeSuccess: ['Bravo !', 'Juste !', 'Bien joué !'],
+  result0: ['Défi terminé ! Ces mots sont difficiles. On s’entraîne encore un peu et on réessaie ?'],
   result1: ['Défi terminé ! Tu gagnes une étoile. On peut réessayer pour en gagner plus.'],
   result2: ['Très bien ! Tu gagnes deux étoiles !'],
   result3: ['Incroyable ! Tous les mots sans faute ! Trois étoiles !'],
@@ -78,6 +79,9 @@ export const DIALOGUES = {
   // Récompenses
   chestGems: ['Tu gagnes {g} gemmes !'],
   chestItem: ['Tu as trouvé : {item} ! Regarde, je l’ai déjà mis !'],
+  chestItemChoice: ['Tu as trouvé : {item} ! Tu veux que je {pronoun} mette tout de suite ? Touche le bouton vert pour {pronoun} mettre, ou « plus tard » pour {pronoun} garder dans le vestiaire.'],
+  chestItemWorn: ['Et voilà, je {pronoun} porte !'],
+  chestItemLater: ['D’accord, je {pronoun} range dans le vestiaire. Tu pourras {pronoun} mettre quand tu veux.'],
   chestOneLeft: ['Il te reste encore un coffre ! Touche-le pour l’ouvrir.'],
   chestManyLeft: ['Il te reste encore {n} coffres à ouvrir !'],
   chestAllOpen: ['Tu as ouvert tous les coffres !'],

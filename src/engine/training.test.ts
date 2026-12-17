@@ -102,7 +102,11 @@ describe('défi et étoiles', () => {
   })
   it('attribue les étoiles', () => {
     expect(computeStars(['perfect', 'perfect', 'perfect', 'perfect', 'perfect', 'perfect'])).toBe(3)
-    expect(computeStars(['perfect', 'retry', 'perfect', 'perfect', 'failed', 'failed'])).toBe(2)
-    expect(computeStars(['perfect', 'retry', 'perfect', 'failed', 'failed', 'failed'])).toBe(1)
+    // Réussi au 2e essai = point vert : ne coûte pas d'étoile.
+    expect(computeStars(['perfect', 'retry', 'retry', 'perfect', 'retry', 'perfect'])).toBe(3)
+    expect(computeStars(['perfect', 'retry', 'perfect', 'perfect', 'failed', 'perfect'])).toBe(2)
+    expect(computeStars(['perfect', 'retry', 'perfect', 'perfect', 'failed', 'failed'])).toBe(1)
+    expect(computeStars(['failed', 'retry', 'failed', 'failed', 'failed', 'failed'])).toBe(1)
+    expect(computeStars(['failed', 'failed', 'failed', 'failed', 'failed', 'failed'])).toBe(0)
   })
 })
