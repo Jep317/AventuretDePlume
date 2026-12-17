@@ -64,6 +64,20 @@ describe('lecture à voix haute', () => {
   it('chaque phrase se reconnaît elle-même', () => {
     for (const l of LECTURES) for (const it of itemsOf(l)) if (l.kind === 'phrases') expect(sentenceDone(it.text, heardInSentence(it.text, [it.text])), it.text).toBe(true)
   })
+  it('mode exact : seul le bon mot passe', () => {
+    expect(heardWord('sous', ['sous'], { exact: true })).toBe(true)
+    expect(heardWord('fraiche', ['fraîche'], { exact: true })).toBe(true)
+    expect(heardWord('antivol', ['anti vol'], { exact: true })).toBe(true)
+    expect(heardWord('seize', ['16'], { exact: true })).toBe(true)
+    expect(heardWord('une', ['un'], { exact: true })).toBe(false)
+    expect(heardWord('frite', ['frites'], { exact: true })).toBe(false)
+    const s = 'Le soir, maman me lit une histoire sous les étoiles.'
+    expect(sentenceDone(s, heardInSentence(s, ['le soir maman me lit un histoire sous les étoiles'], new Set(), true), true)).toBe(false)
+    expect(sentenceDone(s, heardInSentence(s, ['le soir maman me lit une histoire sous les étoiles'], new Set(), true), true)).toBe(true)
+  })
+  it('mode exact : chaque phrase se reconnaît elle-même', () => {
+    for (const l of LECTURES) for (const it of itemsOf(l)) if (l.kind === 'phrases') expect(sentenceDone(it.text, heardInSentence(it.text, [it.text], new Set(), true), true), it.text).toBe(true)
+  })
   it('étoiles jamais à zéro', () => {
     expect(readingStars(0, 15)).toBe(3)
     expect(readingStars(4, 15)).toBe(2)

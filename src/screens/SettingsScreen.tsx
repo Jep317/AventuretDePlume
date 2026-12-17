@@ -72,7 +72,7 @@ export function SettingsScreen({ go }: { go: Go }) {
  * Le texte entendu s'affiche pour l'adulte, qui voit ainsi si le micro comprend bien.
  */
 function MicSettings() {
-  const { micOn, micId } = useSave((s) => s.settings)
+  const { micOn, micId, readingExact } = useSave((s) => s.settings)
   const [mics, setMics] = useState<MediaDeviceInfo[]>([])
   const [heard, setHeard] = useState('')
   const [state, setState] = useState<MicState>('off')
@@ -144,6 +144,10 @@ function MicSettings() {
               </select>
             </label>
           )}
+          <label className="mic-exact">
+            <input type="checkbox" checked={!readingExact} onChange={(e) => updateSettings({ readingExact: !e.target.checked })} />
+            Plume plus indulgente (accepte un mot proche)
+          </label>
           <Btn label="Essayer le micro" onClick={tryMic} variant={state === 'listening' ? 'accent' : 'soft'}>
             <EarIcon size={34} />
           </Btn>

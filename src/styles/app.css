@@ -2140,3 +2140,15 @@ button {
   background: #f3edff;
   box-shadow: 0 0 0 5px rgba(183, 156, 240, 0.4);
 }
+.mic-exact {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.mic-exact input {
+  width: 22px;
+  height: 22px;
+}

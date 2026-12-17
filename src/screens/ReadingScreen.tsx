@@ -28,6 +28,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   const l = lectureOf(id)!
   const items = useMemo(() => itemsOf(l), [l])
   const micOn = useSave((s) => s.settings.micOn)
+  const exact = useSave((s) => s.settings.readingExact)
   const pending = useSave((s) => s.pendingChests)
   const sentences = l.kind === 'phrases'
 
@@ -136,21 +137,21 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     if (!heard.length) return
     const it = items[s.index]
     if (sentences) {
-      const f = heardInSentence(it.text, heard, s.found)
+      const f = heardInSentence(it.text, heard, s.found, exact)
       if (f.size !== s.found.size) {
         s.found = f
         setFound(f)
         armNudge()
       }
-      if (sentenceDone(it.text, f)) success()
+      if (sentenceDone(it.text, f, exact)) success()
       return
     }
     const strict = l.kind === 'paires'
-    if (heardWord(it.text, heard, { strict })) return success()
+    if (heardWord(it.text, heard, { strict, exact })) return success()
     // Paires : l'enfant a lu l'autre mot de la paire. Un seul petit rappel, sans son d'erreur.
     if (strict && !s.warned.has(s.index)) {
       const partner = l.rows[it.row].items[1 - it.col]
-      if (partner && heardWord(partner, heard, { strict })) {
+      if (partner && heardWord(partner, heard, { strict, exact })) {
         s.warned.add(s.index)
         setMood('encourage')
         setText(say('readingPairWatch'))
@@ -282,7 +283,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
       <section className={`reading-card ${ok ? 'ok' : ''} ${sentences ? 'sentence' : ''}`} aria-live="polite">
         {sentences ? (
           <p className="reading-sentence">
-            {sentenceWords(item.text).map((w, i) => (
+            {sentenceWords(item.text, exact).map((w, i) => (
               <span key={i} className={found.has(i) ? 'heard' : ''}>
                 {w.text}{' '}
               </span>

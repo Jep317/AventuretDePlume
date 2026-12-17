@@ -105,8 +105,25 @@ export function distance(a: string, b: string): number {
 const tolerance = (key: string, strict: boolean) => (strict || key.length <= 4 ? 0 : key.length <= 7 ? 1 : 2)
 
 /** Le mot attendu se trouve-t-il dans ce qui a été entendu ? */
-export function heardWord(target: string, heard: string[], opts: { strict?: boolean } = {}): boolean {
+/** Mot écrit sans accents (le micro choisit lui-même « fraîche » ou « fraiche »). */
+const plain = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe')
+
+/**
+ * `exact` : aucune indulgence ajoutée par le jeu. Le mot écrit par le micro doit être
+ * exactement le mot attendu (seuls les accents sont ignorés). Le micro a sa propre
+ * indulgence : il écrit toujours un vrai mot (« souse » devient « sous »).
+ */
+export function heardWord(target: string, heard: string[], opts: { strict?: boolean; exact?: boolean } = {}): boolean {
   const tk = tokens(target)
+  if (opts.exact) {
+    const want = plain(tk.join(''))
+    return heard.some((h) => {
+      const t = tokens(h).map(plain)
+      for (let i = 0; i < t.length; i++)
+        for (let len = 1; len <= 3 && i + len <= t.length; len++) if (t.slice(i, i + len).join('') === want) return true
+      return false
+    })
+  }
   const want = soundKey(tk.join(''))
   if (!want) return false
   const tol = tolerance(want, !!opts.strict)
@@ -129,7 +146,7 @@ const SMALL = new Set(['le', 'la', 'les', 'l', 'de', 'des', 'd', 'du', 'un', 'un
  * Ne comptent pas : les petits mots (souvent mal entendus) et les prénoms
  * (majuscule au milieu de la phrase : le micro les écrit rarement bien).
  */
-export function sentenceWords(sentence: string): { text: string; key: string; counts: boolean }[] {
+export function sentenceWords(sentence: string, exact = false): { text: string; key: string; counts: boolean }[] {
   return sentence
     .split(/\s+/)
     .filter(Boolean)
@@ -138,15 +155,15 @@ export function sentenceWords(sentence: string): { text: string; key: string; co
       const main = parts[parts.length - 1] ?? ''
       const raw = w.replace(/^.*['’]/, '')
       const name = i > 0 && /^[A-ZÀ-Ý]/.test(raw)
-      return { text: w, key: main, counts: !!main && !SMALL.has(main) && !name }
+      return { text: w, key: main, counts: !!main && (exact || !SMALL.has(main)) && !name }
     })
 }
 
 /** Mots de la phrase reconnus dans ce qui a été entendu (indices), en gardant ceux déjà trouvés. */
-export function heardInSentence(sentence: string, heard: string[], already: Set<number> = new Set()): Set<number> {
+export function heardInSentence(sentence: string, heard: string[], already: Set<number> = new Set(), exact = false): Set<number> {
   const out = new Set(already)
-  sentenceWords(sentence).forEach((w, i) => {
-    if (!out.has(i) && w.key && heardWord(w.key, heard)) out.add(i)
+  sentenceWords(sentence, exact).forEach((w, i) => {
+    if (!out.has(i) && w.key && heardWord(w.key, heard, { exact })) out.add(i)
   })
   return out
 }
@@ -156,13 +173,13 @@ export function heardInSentence(sentence: string, heard: string[], already: Set<
  * (on ne valide pas une phrase à moitié lue). Pour une longue phrase (6 mots qui comptent
  * ou plus), un seul mot peut manquer, jamais le dernier : le micro en rate parfois un.
  */
-export function sentenceDone(sentence: string, found: Set<number>): boolean {
-  const ws = sentenceWords(sentence)
+export function sentenceDone(sentence: string, found: Set<number>, exact = false): boolean {
+  const ws = sentenceWords(sentence, exact)
   const counting = ws.map((w, i) => (w.counts ? i : -1)).filter((i) => i >= 0)
   if (counting.length === 0) return found.size > 0
   if (!found.has(counting[counting.length - 1])) return false
   const missing = counting.filter((i) => !found.has(i)).length
-  return missing <= (counting.length >= 6 ? 1 : 0)
+  return missing <= (!exact && counting.length >= 6 ? 1 : 0)
 }
 
 /** Étoiles d'une lecture : selon la part d'éléments lus sans l'aide de Plume (jamais zéro). */
