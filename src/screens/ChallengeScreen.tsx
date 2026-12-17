@@ -21,8 +21,11 @@ import {
   GemIcon,
   HomeIcon,
   SpeakerIcon,
+  StarIcon,
+  StoryIcon,
 } from '../components/Icons'
-import { getState, recordChallengeEnd, recordChallengeWord, useSave } from '../state/store'
+import { hasDictation } from '../engine/dictation'
+import { getState, progressOf, recordChallengeEnd, recordChallengeWord, useSave } from '../state/store'
 import { announceBadges } from '../state/announce'
 import { ChestModal } from './ChestModal'
 
@@ -34,6 +37,7 @@ export function ChallengeScreen({ go, id }: { go: Go; id: string }) {
   const d = useSave((s) => s.dictees.find((x) => x.id === id))!
   const layout = useSave((s) => s.settings.layout)
   const pending = useSave((s) => s.pendingChests)
+  const p = useSave((s) => progressOf(s, id))
   const [order, setOrder] = useState<Word[]>(() => shuffle(d.words))
   const [i, setI] = useState(0)
   const [input, setInput] = useState<string[]>([])
@@ -67,8 +71,11 @@ export function ChallengeScreen({ go, id }: { go: Go; id: string }) {
     setEnd({ stars, gems: g.gems })
     setPhase('end')
     sfx('fanfare')
-    say(stars === 3 ? 'result3' : stars === 2 ? 'result2' : 'result1')
+    say(stars === 3 ? 'result3' : stars === 2 ? 'result2' : stars === 1 ? 'result1' : 'result0')
     announceBadges(g.badges)
+    // Grande dictée ouverte (au moins une étoile) et étoile bleue pas encore gagnée : on la propose.
+    if (hasDictation(d.text) && getState().progress[id]?.bestStars > 0 && !getState().progress[id]?.blueStar)
+      say('levelDictationReady', {}, { queue: true })
     say(getState().pendingChests > 1 ? 'newChestsWon' : 'newChest', { n: getState().pendingChests }, { queue: true })
   }
 
@@ -224,6 +231,20 @@ export function ChallengeScreen({ go, id }: { go: Go; id: string }) {
             <Btn label="Rejouer le défi" size="lg" variant="primary" onClick={restart}>
               <span className="replay-icon">↻</span>
             </Btn>
+            {hasDictation(d.text) && p.bestStars > 0 && (
+              <Btn
+                label="Grande dictée"
+                variant="soft"
+                size="lg"
+                className={`dictation-btn${p.blueStar ? '' : ' blue-ready'}`}
+                onClick={() => go({ name: 'dictation', id })}
+              >
+                <span className="dictation-btn-icon">
+                  <StoryIcon size={40} />
+                  <StarIcon size={22} color="blue" filled className="dictation-btn-star" />
+                </span>
+              </Btn>
+            )}
           </div>
         </Overlay>
       )}

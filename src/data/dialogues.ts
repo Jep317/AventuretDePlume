@@ -67,6 +67,7 @@ export const DIALOGUES = {
   challengeRetry: ['Pas tout à fait. Tu as encore un essai.'],
   challengeMiss: ['Ce n’est pas grave ! Voici comment on l’écrit.'],
   challengeSuccess: ['Bravo !', 'Juste !', 'Bien joué !'],
+  result0: ['Défi terminé ! Ces mots sont difficiles. On s’entraîne encore un peu et on réessaie ?'],
   result1: ['Défi terminé ! Tu gagnes une étoile. On peut réessayer pour en gagner plus.'],
   result2: ['Très bien ! Tu gagnes deux étoiles !'],
   result3: ['Incroyable ! Tous les mots sans faute ! Trois étoiles !'],
