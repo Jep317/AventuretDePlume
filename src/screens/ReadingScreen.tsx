@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Go } from '../App'
 import { line } from '../data/dialogues'
 import { itemsOf, lectureOf, lectureRef, type Lecture } from '../data/lectures'
@@ -379,26 +379,59 @@ function withAffix(word: string, label?: string): ReactNode {
   return word
 }
 
+/**
+ * Un mot du tableau ne passe jamais à la ligne : si le plus long ne tient pas
+ * dans sa case (téléphone étroit), toute la grille prend une police un peu plus
+ * petite, la même pour toutes les cases.
+ */
+function useFitBoard(l: Lecture) {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const board = ref.current
+    if (!board || l.kind === 'phrases') return
+    const fit = () => {
+      board.style.removeProperty('--board-scale')
+      let scale = 1
+      board.querySelectorAll<HTMLElement>('.board-cell').forEach((c) => {
+        const t = c.querySelector<HTMLElement>('.cell-text')
+        if (!t) return
+        const cs = getComputedStyle(c)
+        const room = c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 1
+        const need = t.getBoundingClientRect().width
+        if (need > room && need > 0) scale = Math.min(scale, room / need)
+      })
+      if (scale < 1) board.style.setProperty('--board-scale', String(Math.max(0.5, scale * 0.98)))
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(board)
+    document.fonts?.ready.then(fit)
+    return () => ro.disconnect()
+  }, [l])
+  return ref
+}
+
 /** Le tableau du cahier, en petit : ce qui est lu en vert, l'élément en cours entouré. */
 function Board({ l, index, done }: { l: Lecture; index: number; done: boolean[] }) {
+  const ref = useFitBoard(l)
   let k = 0
   const cell = (text: string, label?: string) => {
     const i = k++
     return (
       <span key={i} className={`board-cell${done[i] ? ' done' : ''}${i === index ? ' current' : ''}`}>
-        {withAffix(text, label)}
+        <span className="cell-text">{withAffix(text, label)}</span>
       </span>
     )
   }
   if (l.kind === 'phrases')
     return (
-      <div className="reading-board phrases" aria-hidden="true">
+      <div ref={ref} className="reading-board phrases" aria-hidden="true">
         {l.rows.map((r) => cell(r.items[0]))}
       </div>
     )
   if (l.kind === 'paires')
     return (
-      <div className="reading-board pairs" aria-hidden="true">
+      <div ref={ref} className="reading-board pairs" aria-hidden="true">
         {l.rows.map((r, ri) => (
           <span key={ri} className="board-pair">
             {r.items.map((t) => cell(t))}
@@ -407,7 +440,7 @@ function Board({ l, index, done }: { l: Lecture; index: number; done: boolean[] 
       </div>
     )
   return (
-    <div className="reading-board" aria-hidden="true">
+    <div ref={ref} className="reading-board" aria-hidden="true">
       {l.rows.map((r, ri) => (
         <div key={ri} className="board-row">
           {r.label && <span className="board-label">{r.label}</span>}
