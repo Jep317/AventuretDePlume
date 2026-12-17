@@ -18,6 +18,11 @@ export interface Word {
   say?: string
   /** URL d'un enregistrement audio du mot (remplace la synthèse vocale si présent). */
   audio?: string
+  /**
+   * Mot déjà au pluriel dans la liste (« parents », « tableaux ») : Plume le dit à l'oral
+   * à chaque écoute. `false` = décoché par le parent.
+   */
+  plural?: boolean
 }
 
 export interface Dictee {

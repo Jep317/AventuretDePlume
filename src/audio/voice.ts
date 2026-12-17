@@ -200,6 +200,8 @@ export function sayWord(word: Word, opts: { slow?: boolean; intro?: string } = {
   if (getState().settings.sayContext && word.sentence && !opts.slow) {
     parts.push({ pause: 450 }, { text: word.sentence }, { pause: 450 }, { text: spoken, rate: r, audio: word.audio })
   }
+  // Mot déjà au pluriel dans la liste : on le dit à chaque écoute (ce n'est pas un indice, c'est le mot demandé).
+  if (word.plural) parts.push({ pause: 350 }, { text: line('plural') })
   void remember(parts)
 }
 

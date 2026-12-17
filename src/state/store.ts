@@ -108,6 +108,8 @@ export function sanitize(raw: unknown): SaveData {
         const had = w.hints ?? []
         if (dw?.hints && dw.hints.length > had.length && had.every((h) => dw.hints!.some((n) => n.text === h.text)))
           w.hints = structuredClone(dw.hints)
+        // Mot marqué « déjà au pluriel » dans une mise à jour : repris tant que le parent n'a pas choisi (false = décoché).
+        if (dw?.plural && w.plural === undefined) w.plural = true
       }
     for (const k of ['island', 'kind', 'branchOf'] as const) if (d[k] === undefined) delete d[k]
   }
