@@ -22,7 +22,7 @@ import {
   HomeIcon,
   SpeakerIcon,
 } from '../components/Icons'
-import { recordChallengeEnd, recordChallengeWord, useSave } from '../state/store'
+import { getState, recordChallengeEnd, recordChallengeWord, useSave } from '../state/store'
 import { announceBadges } from '../state/announce'
 import { ChestModal } from './ChestModal'
 
@@ -69,7 +69,7 @@ export function ChallengeScreen({ go, id }: { go: Go; id: string }) {
     sfx('fanfare')
     say(stars === 3 ? 'result3' : stars === 2 ? 'result2' : 'result1')
     announceBadges(g.badges)
-    say('newChest', {}, { queue: true })
+    say(getState().pendingChests > 1 ? 'newChestsWon' : 'newChest', { n: getState().pendingChests }, { queue: true })
   }
 
   const onValidate = () => {
@@ -211,8 +211,9 @@ export function ChallengeScreen({ go, id }: { go: Go; id: string }) {
           </div>
           <div className="overlay-actions">
             {pending > 0 && (
-              <Btn label="Ouvrir le coffre" variant="accent" size="xl" className="chest-btn" onClick={() => setChest(true)}>
+              <Btn label={pending > 1 ? 'Ouvrir les coffres' : 'Ouvrir le coffre'} variant="accent" size="xl" className="chest-btn" onClick={() => setChest(true)}>
                 <ChestIcon size={64} />
+                {pending > 1 && <span className="badge-count">{pending}</span>}
               </Btn>
             )}
           </div>

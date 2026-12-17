@@ -71,10 +71,15 @@ export const DIALOGUES = {
   result2: ['Très bien ! Tu gagnes deux étoiles !'],
   result3: ['Incroyable ! Tous les mots sans faute ! Trois étoiles !'],
   newChest: ['Oh ! Un coffre ! Touche-le pour l’ouvrir.'],
+  newChestsWon: ['Oh ! Tu as {n} coffres à ouvrir !'],
+  newChests: ['Oh ! {n} coffres ! Touche-les un par un pour les ouvrir.'],
 
   // Récompenses
   chestGems: ['Tu gagnes {g} gemmes !'],
   chestItem: ['Tu as trouvé : {item} ! Regarde, je l’ai déjà mis !'],
+  chestOneLeft: ['Il te reste encore un coffre ! Touche-le pour l’ouvrir.'],
+  chestManyLeft: ['Il te reste encore {n} coffres à ouvrir !'],
+  chestAllOpen: ['Tu as ouvert tous les coffres !'],
   badge: ['Nouveau badge : {badge} !'],
   collectionIntro: ['Voici mon vestiaire ! Choisis une famille en haut, puis touche un objet pour me l’essayer.'],
   slotPick: ['{slot} !'],

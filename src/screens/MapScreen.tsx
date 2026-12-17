@@ -87,7 +87,7 @@ export function MapScreen({ go }: { go: Go }) {
         </div>
         <div className="top-actions">
           {pending > 0 && (
-            <Btn label="Ouvrir un coffre" onClick={() => setChest(true)} variant="accent" className="chest-btn">
+            <Btn label={pending > 1 ? 'Ouvrir les coffres' : 'Ouvrir le coffre'} onClick={() => setChest(true)} variant="accent" className="chest-btn">
               <ChestIcon size={40} />
               <span className="badge-count">{pending}</span>
             </Btn>

@@ -749,6 +749,51 @@ button {
   animation: nudge 0.8s ease 2;
   padding: 0;
 }
+/* Coffres côte à côte : chacun s'ouvre et reste ouvert */
+.chest-row {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 18px;
+}
+.chest-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 120px;
+}
+.chest-big.waiting {
+  animation: nudge 0.8s ease 0.6s 3;
+}
+.chest-big.opening {
+  animation: chest-open 0.65s ease forwards;
+  pointer-events: none;
+}
+.chest-opened {
+  animation: pop 0.4s ease;
+}
+.chest-prize {
+  animation: pop 0.5s ease 0.15s backwards;
+}
+.chest-left {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--teal-d);
+  text-align: center;
+}
+@keyframes chest-open {
+  0% { transform: scale(1) rotate(0); }
+  20% { transform: scale(1.05) rotate(-5deg); }
+  40% { transform: scale(1.05) rotate(5deg); }
+  60% { transform: scale(1.1) rotate(-3deg); }
+  100% { transform: scale(1.2) rotate(0); opacity: 0.6; }
+}
+@media (max-width: 420px) {
+  .chest-row { gap: 8px; }
+  .chest-slot { min-width: 0; }
+  .chest-row.n3 svg { max-width: 28vw; height: auto; }
+}
 .chest-content {
   display: flex;
   flex-direction: column;
