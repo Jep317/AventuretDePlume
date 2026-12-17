@@ -120,22 +120,25 @@ export function heardWord(target: string, heard: string[], opts: { strict?: bool
 /** Petits mots qu'on ne compte pas pour valider une phrase (souvent mal entendus). */
 const SMALL = new Set(['le', 'la', 'les', 'l', 'de', 'des', 'd', 'du', 'un', 'une', 'j', 'a', 'à', 'au', 'aux', 'et', 'me', 'sa', 'il', 'y', 'en', 'je', 'mon', 'ils'])
 
-/** Mots d'une phrase, avec ceux qui comptent pour la valider. */
+/**
+ * Mots d'une phrase, avec ceux qui comptent pour la valider.
+ * Ne comptent pas : les petits mots (souvent mal entendus) et les prénoms
+ * (majuscule au milieu de la phrase : le micro les écrit rarement bien).
+ */
 export function sentenceWords(sentence: string): { text: string; key: string; counts: boolean }[] {
   return sentence
     .split(/\s+/)
     .filter(Boolean)
-    .map((w) => {
+    .map((w, i) => {
       const parts = tokens(w)
       const main = parts[parts.length - 1] ?? ''
-      return { text: w, key: main, counts: !!main && !SMALL.has(main) }
+      const raw = w.replace(/^.*['’]/, '')
+      const name = i > 0 && /^[A-ZÀ-Ý]/.test(raw)
+      return { text: w, key: main, counts: !!main && !SMALL.has(main) && !name }
     })
 }
 
-/**
- * Mots de la phrase reconnus dans ce qui a été entendu (indices), en gardant ceux déjà trouvés.
- * Une phrase est lue quand au moins 70 % des mots qui comptent ont été entendus.
- */
+/** Mots de la phrase reconnus dans ce qui a été entendu (indices), en gardant ceux déjà trouvés. */
 export function heardInSentence(sentence: string, heard: string[], already: Set<number> = new Set()): Set<number> {
   const out = new Set(already)
   sentenceWords(sentence).forEach((w, i) => {
@@ -144,12 +147,18 @@ export function heardInSentence(sentence: string, heard: string[], already: Set<
   return out
 }
 
+/**
+ * Une phrase est lue quand tous les mots qui comptent ont été entendus, jusqu'au dernier
+ * (on ne valide pas une phrase à moitié lue). Pour une longue phrase (6 mots qui comptent
+ * ou plus), un seul mot peut manquer, jamais le dernier : le micro en rate parfois un.
+ */
 export function sentenceDone(sentence: string, found: Set<number>): boolean {
   const ws = sentenceWords(sentence)
   const counting = ws.map((w, i) => (w.counts ? i : -1)).filter((i) => i >= 0)
   if (counting.length === 0) return found.size > 0
-  const got = counting.filter((i) => found.has(i)).length
-  return got / counting.length >= 0.7
+  if (!found.has(counting[counting.length - 1])) return false
+  const missing = counting.filter((i) => !found.has(i)).length
+  return missing <= (counting.length >= 6 ? 1 : 0)
 }
 
 /** Étoiles d'une lecture : selon la part d'éléments lus sans l'aide de Plume (jamais zéro). */

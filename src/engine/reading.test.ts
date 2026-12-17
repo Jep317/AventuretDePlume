@@ -42,7 +42,21 @@ describe('lecture à voix haute', () => {
     expect(sentenceDone(s, found)).toBe(false)
     const more = heardInSentence(s, ['adore les fruits'], found)
     expect(sentenceDone(s, more)).toBe(true)
-    expect(sentenceDone(s, heardInSentence(s, ['le frère de Sarah adore les fruits']))).toBe(true)
+  })
+  it('phrase : pas validée tant que la fin n’est pas lue', () => {
+    const s = 'L’animal préféré de Briac est le tigre.'
+    let f = heardInSentence(s, ['l’animal préféré de Briac i'])
+    f = heardInSentence(s, ['est'], f)
+    expect(sentenceDone(s, f)).toBe(false)
+    f = heardInSentence(s, ['le tigre'], f)
+    expect(sentenceDone(s, f)).toBe(true)
+    // Le prénom mal compris ne bloque pas
+    expect(sentenceDone(s, heardInSentence(s, ['l’animal préféré de Brillant est le tigre']))).toBe(true)
+  })
+  it('longue phrase : un mot raté au milieu est pardonné', () => {
+    const s = 'J’ai dégusté une gaufre au sucre et trois gros bonbons.'
+    expect(sentenceDone(s, heardInSentence(s, ['j’ai dégoûté une gaufre au sucre et trois gros bonbons']))).toBe(true)
+    expect(sentenceDone(s, heardInSentence(s, ['j’ai dégusté une gaufre au sucre et trois gros']))).toBe(false)
   })
   it('chaque phrase se reconnaît elle-même', () => {
     for (const l of LECTURES) for (const it of itemsOf(l)) if (l.kind === 'phrases') expect(sentenceDone(it.text, heardInSentence(it.text, [it.text])), it.text).toBe(true)
