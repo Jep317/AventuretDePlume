@@ -986,23 +986,31 @@ export const ITEMS: Item[] = [
     },
   },
   {
-    id: 'tiara',
-    name: 'le serre-tête de reine',
+    id: 'antlers',
+    name: 'le serre-tête de renne',
     g: 'm',
     slot: 'head',
-    price: 25,
-    colors: ['rouge', 'rose', 'violet', 'bleu', 'argent'],
+    price: 20,
+    colors: ['rouge', 'vert', 'dore', 'rose', 'bleu'],
     parts: {
-      head: ({ c }) => (
-        <g>
-          <path d="M60 66 Q60 24 100 22 Q140 24 140 66" stroke={c} strokeWidth="7" fill="none" strokeLinecap="round" />
-          <path d="M76 30 L78 10 L89 21 L100 2 L111 21 L122 10 L124 30 Q100 22 76 30 Z" fill={GOLD} stroke={edge(GOLD)} strokeWidth="2" strokeLinejoin="round" />
-          <circle cx="100" cy="20" r="5" fill={c} stroke="#fff" strokeWidth="1.5" />
-          <circle cx="78" cy="10" r="3" fill="#fff" />
-          <circle cx="100" cy="3" r="3" fill="#fff" />
-          <circle cx="122" cy="10" r="3" fill="#fff" />
-        </g>
-      ),
+      head: ({ c }) => {
+        const antler = (
+          <g stroke="#9A5B2E" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill="none">
+            <path d="M74 32 Q64 14 52 4" />
+            <path d="M68 22 Q56 20 46 24" />
+            <path d="M62 14 Q66 4 62 -6" />
+          </g>
+        )
+        return (
+          <g>
+            {antler}
+            <g transform="translate(200 0) scale(-1 1)">{antler}</g>
+            <path d="M60 66 Q60 24 100 22 Q140 24 140 66" stroke={c} strokeWidth="8" fill="none" strokeLinecap="round" />
+            <ellipse cx="64" cy="40" rx="10" ry="6" fill="#B87A4B" transform="rotate(-35 64 40)" />
+            <ellipse cx="136" cy="40" rx="10" ry="6" fill="#B87A4B" transform="rotate(35 136 40)" />
+          </g>
+        )
+      },
     },
   },
   {
