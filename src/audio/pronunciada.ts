@@ -295,6 +295,9 @@ const SWAPS: Record<string, string[]> = {
   d: ['b', 't'],
   f: ['v'],
   t: ['d'],
+  // s entre deux voyelles lu « z » (boison pour boisson), et l'inverse.
+  s: ['z'],
+  z: ['s'],
 }
 const MAX_RIVALS = 4
 /** Son d'une lettre muette finale si l'enfant la prononce. */
