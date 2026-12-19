@@ -1,4 +1,4 @@
-import { CompanionFrame, SimpleMouth, type CompanionArt, type CompanionProps } from './CompanionKit'
+import { CompanionFrame, paletteArt, SimpleMouth, type CompanionArt, type CompanionProps } from './CompanionKit'
 
 /**
  * Pistache, le petit dragon. À la place des aigrettes : deux cornes et une crête ;
@@ -18,8 +18,9 @@ const D = {
   hornDark: '#E6CF95',
   spike: '#F4956A',
 }
+const BASE = D
 
-const ART: CompanionArt = {
+const make = (D: typeof BASE): CompanionArt => ({
   id: 'dragon',
   body: D.body,
   eyes: { outline: '#2B2B3A', iris: '#C77D1A', pupil: '#22160F', brow: D.bodyDark, face: D.face },
@@ -78,6 +79,14 @@ const ART: CompanionArt = {
       </g>
     </g>
   ),
+})
+
+/** Couleurs en plus (15 gemmes chacune) : seules les teintes qui changent. */
+const VARIANTS: Record<string, Partial<typeof BASE>> = {
+  bleu: { body: '#6FA8E8', bodyDark: '#4D86C9', face: '#C5DDF7', snout: '#DCEBFB', nostril: '#3C6AA0' },
+  rouge: { body: '#EE6B6B', bodyDark: '#C94D4D', face: '#F8C4C0', snout: '#FBD9D6', nostril: '#A83E3E', spike: '#F7C948' },
+  violet: { body: '#A88BE0', bodyDark: '#8466C7', face: '#DDD0F7', snout: '#EAE2FB', nostril: '#6A4FA8', spike: '#7FD3C4' },
 }
 
-export const Dragon = (p: CompanionProps) => <CompanionFrame art={ART} {...p} />
+const artOf = paletteArt(BASE, VARIANTS, make)
+export const Dragon = ({ color, ...p }: CompanionProps) => <CompanionFrame art={artOf(color)} {...p} />

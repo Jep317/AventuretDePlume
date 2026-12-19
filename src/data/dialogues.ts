@@ -108,7 +108,10 @@ export const DIALOGUES = {
   companionConfirm: ['Tu veux adopter {name}, {kind}, pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non. Tu pourras toujours revenir avec moi.'],
   companionBought: ['Bonjour ! Je suis {name}, {kind} ! Merci de m’avoir adopté{e} ! Tu peux m’habiller dans le vestiaire.'],
   companionTooExpensive: ['{name} coûte {g} gemmes. Continue à jouer pour en gagner !'],
-  companionCurrent: ['C’est moi, {name} ! Je suis déjà avec toi.'],
+  companionCurrent: ['C’est moi, {name} ! Touche les ronds en bas pour changer ma couleur.'],
+  companionColorConfirm: ['Tu veux me mettre en {color} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.'],
+  companionColorWear: ['Me voici en {color} ! Ça me va bien ?', 'Tadam ! {name} en {color} !'],
+  companionColorLocked: ['Cette couleur coûte {g} gemmes. Continue à jouer pour en gagner !'],
 
   // Réglages
   settingsIntro: ['Ici, tu peux changer le volume.'],

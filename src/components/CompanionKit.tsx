@@ -17,6 +17,8 @@ export interface CompanionProps {
   bounceKey?: number | string
   className?: string
   talking?: boolean
+  /** Couleur du compagnon (id de CompanionColor) ; absente = couleur d'origine. */
+  color?: string
 }
 
 export interface CompanionArt {
@@ -38,8 +40,8 @@ export interface CompanionArt {
   feet: ReactNode
   /**
    * Ce qui dépasse en haut de la tête et passerait à travers un chapeau (antenne) :
-   * caché quand le compagnon porte un objet de tête commun à tous
-   * (gardé avec un objet de tête qui lui est réservé, comme l'étoile d'antenne).
+   * caché quand le compagnon porte un objet de tête (une autre antenne la remplace),
+   * sauf un objet marqué `keepTop` (l'étoile se pose sur l'antenne).
    */
   top?: ReactNode
   /** Petit détail par-dessus le visage, sous les objets (taches, boulons…). */
@@ -77,7 +79,7 @@ export function CompanionFrame({ art, mood = 'neutral', size = 160, accessories 
   const c = COMPANION_BY_ID[art.id]
   const hatOn = acc.some((k) => {
     const p = parseKey(k)
-    return p?.item.slot === 'head' && !p.item.only
+    return p?.item.slot === 'head' && !p.item.keepTop
   })
   const layer = (l: Parameters<typeof renderLayer>[0]) => renderLayer(l, acc, clip, art.id)
 
@@ -120,4 +122,18 @@ export function CompanionFrame({ art, mood = 'neutral', size = 160, accessories 
       {layer('feet')}
     </svg>
   )
+}
+
+/**
+ * Dessin d'un compagnon dans une de ses couleurs : la palette d'origine,
+ * complétée par les teintes de la variante. Calculé une fois par couleur.
+ */
+export function paletteArt<P extends object>(base: P, variants: Record<string, Partial<P>>, make: (p: P) => CompanionArt) {
+  const cache = new Map<string, CompanionArt>()
+  return (color?: string) => {
+    const k = color && variants[color] ? color : ''
+    let a = cache.get(k)
+    if (!a) cache.set(k, (a = make({ ...base, ...(k ? variants[k] : {}) })))
+    return a
+  }
 }

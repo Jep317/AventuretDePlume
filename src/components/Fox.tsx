@@ -1,4 +1,4 @@
-import { CompanionFrame, SimpleMouth, mirror, type CompanionArt, type CompanionProps } from './CompanionKit'
+import { CompanionFrame, paletteArt, SimpleMouth, mirror, type CompanionArt, type CompanionProps } from './CompanionKit'
 
 /**
  * Roussette, la petite renarde. Grandes oreilles à bout sombre, masque crème,
@@ -12,8 +12,9 @@ const F = {
   paw: '#5A3A2A',
   nose: '#3A2A22',
 }
+const BASE = F
 
-const ear = (
+const ear = (F: typeof BASE) => (
   <g>
     <path d="M52 86 L46 26 Q72 38 88 64 Z" fill={F.body} />
     <path d="M58 76 L54 42 Q68 50 78 64 Z" fill={F.cream} />
@@ -21,7 +22,7 @@ const ear = (
   </g>
 )
 
-const ART: CompanionArt = {
+const make = (F: typeof BASE): CompanionArt => ({
   id: 'fox',
   body: F.body,
   eyes: { outline: '#2B2B3A', iris: '#C77D1A', pupil: '#22160F', brow: F.dark, face: F.cream },
@@ -29,8 +30,8 @@ const ART: CompanionArt = {
     <g>
       <path d="M136 204 Q198 210 190 150 Q186 124 168 134 Q178 170 138 186 Z" fill={F.body} />
       <path d="M190 150 Q186 124 168 134 Q172 148 184 156 Z" fill={F.cream} />
-      {ear}
-      {mirror(ear)}
+      {ear(F)}
+      {mirror(ear(F))}
     </g>
   ),
   arm: (
@@ -58,6 +59,14 @@ const ART: CompanionArt = {
       <ellipse cx="126" cy="212" rx="14" ry="8" />
     </g>
   ),
+})
+
+/** Couleurs en plus (15 gemmes chacune) : seules les teintes qui changent. */
+const VARIANTS: Record<string, Partial<typeof BASE>> = {
+  blanc: { body: '#F4F1EC', dark: '#D8D2C8', cream: '#FFFFFF', paw: '#8A8F9E' },
+  gris: { body: '#9AA0B0', dark: '#787E90', cream: '#EEF0F5', paw: '#3D4152' },
+  rouge: { body: '#D9603A', dark: '#B04A2A', paw: '#4A2A1E' },
 }
 
-export const Fox = (p: CompanionProps) => <CompanionFrame art={ART} {...p} />
+const artOf = paletteArt(BASE, VARIANTS, make)
+export const Fox = ({ color, ...p }: CompanionProps) => <CompanionFrame art={artOf(color)} {...p} />
