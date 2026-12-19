@@ -205,7 +205,7 @@ queue à droite, bout de queue `(182,146)`).
 
 Autres compagnons (19/12) : Rubis le petit rouge-gorge (`Robin.tsx`, dos `#9A6B4A`, poitrine `#F26B4A`), Caramel le petit lapin (`Rabbit.tsx`, `#E2C9A6`, oreilles qui dépassent des chapeaux), Paillette la petite licorne (`Unicorn.tsx`, `#F7F2FB`, crinière et queue arc-en-ciel, corne dans `top` donc cachée sous un chapeau).
 
-Objets de Paillette (`items/unicorn.tsx`, 23) : 5 pour la tête (3 cornes qui remplacent la sienne, couronne de fleurs et anneaux de corne en `keepTop`), 4 yeux, 3 cou, 4 habits, 4 sabots, 3 sur le dos (ailes de pégase ; barrettes de crinière et étoiles de queue dessinées dans le calque `head` pour passer devant la crinière et la queue). Ids préfixés `uni` (uniques tous compagnons confondus). Petits outils locaux : `flower`, `crescent`, `cloud`, `bow`.
+Objets de Paillette (`items/unicorn.tsx`, 21) : règle de Jérémie, sauf pour le robot aucun objet ne remplace ni ne modifie une partie du corps (corne, yeux, cils, pelage, sabots) : seulement des accessoires. Tête : chapeau de fée (cache la corne comme tout chapeau), nœud, diadème, couronne de fleurs, anneaux (`keepTop`). Ailes de pégase = costume avec bretelles. Barrettes de crinière et étoiles de queue dessinées dans le calque `head` pour passer devant la crinière et la queue. Ids préfixés `uni`. Outils locaux : `flower`, `crescent`, `cloud`, `bow` (couleurs en #rrggbb pour `shade`/`edge`).
 
 Pistache, le petit dragon : corps `#7CC35A`, ailes `#5A9E43` à bout corail `#F4956A`, visage `#C4E8A6`,
 ventre rayé `#FBE29A` / `#E7B85C`, cornes crème `#FFF1CC`. Repères des objets du dragon : bout des

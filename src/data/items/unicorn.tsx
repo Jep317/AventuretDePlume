@@ -1,10 +1,12 @@
-import { edge, GOLD, pair, scallops, shade, star, type Item } from '../wardrobeKit'
+import { coatPanels, edge, GOLD, pair, scallops, shade, star, type Item } from '../wardrobeKit'
 
 /**
  * Objets réservés à la licorne (`only: 'unicorn'`) : ils ne s'affichent au vestiaire et
  * ne sortent des coffres que pour Paillette. Ils vont avec sa nature : la corne (que
- * certains remplacent, d'autres décorent avec `keepTop`), la crinière, la queue, les
+ * qu'un chapeau cache ou qu'une parure entoure avec `keepTop`), la crinière, la queue, les
  * sabots, la magie, les étoiles, les nuages et l'arc-en-ciel.
+ * Règle de Jérémie : contrairement au robot, aucun objet ne remplace ni ne modifie une
+ * partie de son corps (corne, yeux, cils, pelage, sabots…) : seulement des accessoires.
  * Repères de Paillette (components/Unicorn.tsx) : corne (92–108, 22–62), oreilles
  * (58–80, 38–70) et leur reflet, crinière à gauche (28–102, 56–134), queue à droite
  * (146–194, 160–214), museau (100, 120), sabots (58–88 et 112–142, 202–218).
@@ -50,58 +52,65 @@ const bow = (x: number, y: number, c: string) => (
 )
 
 export const UNICORN_ITEMS: Item[] = [
-  // ─── Cornes (elles remplacent la corne dorée) et parures de corne ───
+  // ─── Tête (rien ne remplace la corne : chapeau par-dessus, ou parure autour) ───
   {
-    id: 'unitwistedhorn',
-    name: 'la corne torsadée',
-    g: 'f',
+    id: 'unifairyhat',
+    name: 'le chapeau de fée',
+    g: 'm',
+    slot: 'head',
+    price: 18,
+    colors: ['rose', 'violet', 'ciel', 'dore', 'blanc'],
+    only: 'unicorn',
+    parts: {
+      head: ({ c }) => (
+        <g>
+          <path d="M100 4 Q138 14 148 44 Q154 64 146 84 Q138 56 114 36 Z" fill="#fff" opacity="0.8" stroke="#E3D6F2" strokeWidth="2" />
+          <path d="M72 66 L100 2 L128 66 Z" fill={c} stroke={edge(c)} strokeWidth="2" strokeLinejoin="round" />
+          <rect x="66" y="58" width="68" height="11" rx="5.5" fill={shade(c, -0.2)} />
+          {star(98, 34, 5, GOLD)}
+          {star(108, 50, 4, GOLD)}
+          {star(88, 50, 3.5, '#fff')}
+        </g>
+      ),
+    },
+  },
+  {
+    id: 'unihornbow',
+    name: 'le nœud de corne',
+    g: 'm',
     slot: 'head',
     price: 15,
-    colors: ['rose', 'ciel', 'violet', 'dore', 'blanc'],
+    colors: ['rose', 'violet', 'ciel', 'rouge', 'jaune'],
     only: 'unicorn',
+    keepTop: true,
     parts: {
       head: ({ c }) => (
         <g>
-          <path d="M90 64 L100 16 L110 64 Z" fill={c} stroke={edge(c)} strokeWidth="2" strokeLinejoin="round" />
-          <path d="M92 57 L108 50 M94 46 L106 40 M96 36 L104 31 M98 27 L101.5 25" stroke={shade(c, -0.25)} strokeWidth="3" strokeLinecap="round" />
+          <path d="M98 58 Q90 72 84 78 M102 58 Q110 72 116 78" stroke={shade(c, -0.15)} strokeWidth="4" fill="none" strokeLinecap="round" />
+          <path d="M100 56 L82 44 Q78 56 82 66 Z" fill={c} stroke={edge(c)} strokeWidth="2" strokeLinejoin="round" />
+          <path d="M100 56 L118 44 Q122 56 118 66 Z" fill={c} stroke={edge(c)} strokeWidth="2" strokeLinejoin="round" />
+          <circle cx="100" cy="56" r="5" fill={shade(c, -0.2)} />
         </g>
       ),
     },
   },
   {
-    id: 'unicrystalhorn',
-    name: 'la corne de cristal',
-    g: 'f',
+    id: 'unimoontiara',
+    name: 'le diadème de lune',
+    g: 'm',
     slot: 'head',
     price: 18,
-    colors: ['ciel', 'rose', 'violet', 'blanc'],
+    colors: ['ciel', 'rose', 'violet', 'argent'],
     only: 'unicorn',
+    keepTop: true,
     parts: {
       head: ({ c }) => (
         <g>
-          <path d="M90 64 L100 12 L110 64 Z" fill={c} stroke={edge(c)} strokeWidth="2" strokeLinejoin="round" />
-          <path d="M100 12 L110 64 L100 64 Z" fill={shade(c, -0.15)} />
-          <path d="M95 56 L99 30" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.8" />
-          {star(118, 22, 6, '#fff', { stroke: edge(c), strokeWidth: 1.5 })}
-          {star(82, 36, 4, '#fff', { stroke: edge(c), strokeWidth: 1.2 })}
-        </g>
-      ),
-    },
-  },
-  {
-    id: 'unimoonhorn',
-    name: 'la corne de lune',
-    g: 'f',
-    slot: 'head',
-    price: 18,
-    colors: ['jaune', 'argent', 'rose', 'ciel'],
-    only: 'unicorn',
-    parts: {
-      head: ({ c }) => (
-        <g>
-          <path d="M92 64 L100 26 L108 64 Z" fill={GOLD} />
-          <path d="M94 54 L106 50 M96 44 L104 40" stroke="#E3AE2B" strokeWidth="3" strokeLinecap="round" />
-          {crescent(98, 14, 12, c)}
+          <path d="M60 72 Q100 54 140 72" stroke={GOLD} strokeWidth="4" fill="none" strokeLinecap="round" />
+          {crescent(78, 58, 8, c)}
+          {star(122, 58, 8, c, { stroke: edge(c), strokeWidth: 1.5 })}
+          <circle cx="66" cy="68" r="3" fill={c} />
+          <circle cx="134" cy="68" r="3" fill={c} />
         </g>
       ),
     },
@@ -151,22 +160,50 @@ export const UNICORN_ITEMS: Item[] = [
   },
   // ─── Yeux ───
   {
-    id: 'unistarryeyes',
-    name: 'les yeux étoilés',
-    g: 'mp',
+    id: 'unicloudglasses',
+    name: 'les lunettes nuages',
+    g: 'fp',
     slot: 'eyes',
-    price: 15,
-    colors: ['violet', 'rose', 'ciel', 'jaune'],
+    price: 16,
+    colors: ['ciel', 'rose', 'violet', 'blanc'],
     only: 'unicorn',
     parts: {
-      eyes: ({ c }) =>
-        pair(
-          <g>
-            <circle cx="74" cy="96" r="22" fill="#fff" stroke="#2B2B3A" strokeWidth="4" />
-            {star(74, 97, 15, c, { stroke: edge(c), strokeWidth: 2 })}
-            <circle cx="68" cy="90" r="3" fill="#fff" />
-          </g>,
-        ),
+      eyes: ({ c }) => (
+        <g>
+          <path d="M96 92 Q100 88 104 92" stroke={edge(c)} strokeWidth="4" fill="none" strokeLinecap="round" />
+          {pair(
+            <g>
+              <circle cx="74" cy="96" r="22" fill={shade(c, 0.6)} opacity="0.35" />
+              <g fill={c} stroke={edge(c)} strokeWidth="1.5">
+                {Array.from({ length: 8 }, (_, i) => {
+                  const a = (Math.PI * 2 * i) / 8
+                  return <circle key={i} cx={+(74 + 24 * Math.cos(a)).toFixed(1)} cy={+(96 + 24 * Math.sin(a)).toFixed(1)} r="8" />
+                })}
+              </g>
+            </g>,
+          )}
+        </g>
+      ),
+    },
+  },
+  {
+    id: 'unimoonglasses',
+    name: 'les lunettes lune',
+    g: 'fp',
+    slot: 'eyes',
+    price: 15,
+    colors: ['violet', 'rose', 'ciel', 'dore'],
+    only: 'unicorn',
+    parts: {
+      eyes: ({ c }) => (
+        <g>
+          <path d="M98 92 Q100 88 102 92" stroke={c} strokeWidth="4" fill="none" />
+          <path d="M38 90 L50 92 M162 90 L150 92" stroke={c} strokeWidth="4" strokeLinecap="round" />
+          {pair(<circle cx="74" cy="96" r="25" fill={shade(c, 0.6)} fillOpacity="0.3" stroke={c} strokeWidth="5" />)}
+          {crescent(52, 74, 8, GOLD)}
+          {star(148, 74, 8, GOLD)}
+        </g>
+      ),
     },
   },
   {
@@ -194,46 +231,6 @@ export const UNICORN_ITEMS: Item[] = [
           <circle cx="100" cy="96" r="4" fill={GOLD} />
         </g>
       ),
-    },
-  },
-  {
-    id: 'unilonglashes',
-    name: 'les grands cils',
-    g: 'mp',
-    slot: 'eyes',
-    price: 15,
-    colors: ['violet', 'rose', 'noir', 'ciel', 'dore'],
-    only: 'unicorn',
-    parts: {
-      eyes: ({ c }) =>
-        pair(
-          <g stroke={c} strokeWidth="4" fill="none" strokeLinecap="round">
-            <path d="M57 84 Q46 78 42 66" />
-            <path d="M63 78 Q56 68 56 56" />
-            <path d="M71 75 Q68 64 72 52" />
-            <path d="M54 90 Q74 68 96 88" stroke={shade(c, 0.45)} strokeWidth="5" />
-          </g>,
-        ),
-    },
-  },
-  {
-    id: 'uniglittercheeks',
-    name: 'les paillettes de joues',
-    g: 'fp',
-    slot: 'eyes',
-    price: 15,
-    colors: ['dore', 'rose', 'ciel', 'violet', 'argent'],
-    only: 'unicorn',
-    parts: {
-      eyes: ({ c }) =>
-        pair(
-          <g>
-            {star(50, 120, 6.5, c, { stroke: edge(c), strokeWidth: 1.2 })}
-            {star(62, 128, 4, c, { stroke: edge(c), strokeWidth: 1 })}
-            <circle cx="60" cy="116" r="2" fill={c} />
-            <circle cx="46" cy="130" r="1.8" fill={c} />
-          </g>,
-        ),
     },
   },
   // ─── Autour du cou ───
@@ -302,70 +299,50 @@ export const UNICORN_ITEMS: Item[] = [
   // ─── Habits ───
   {
     id: 'unistarcoat',
-    name: 'le pelage étoilé',
+    name: 'le manteau étoilé',
     g: 'm',
     slot: 'body',
     price: 20,
     colors: ['marine', 'violet', 'ciel', 'rose'],
     only: 'unicorn',
     parts: {
+      body: ({ c }) => (
+        <g>
+          {coatPanels(c, shade(c, -0.25))}
+          <path d="M44 124 Q60 116 80 126 M156 124 Q140 116 120 126" stroke={shade(c, 0.35)} strokeWidth="8" fill="none" strokeLinecap="round" />
+          {star(58, 152, 5, GOLD)}
+          {star(66, 186, 4, '#fff')}
+          {star(142, 156, 5, '#fff')}
+          {crescent(136, 188, 6, GOLD)}
+          <circle cx="84" cy="150" r="3" fill={GOLD} />
+          <circle cx="116" cy="150" r="3" fill={GOLD} />
+        </g>
+      ),
+    },
+  },
+  {
+    id: 'unirainbowshirt',
+    name: 'le tee-shirt arc-en-ciel',
+    g: 'm',
+    slot: 'body',
+    price: 18,
+    colors: ['ciel', 'blanc', 'rose', 'violet', 'jaune'],
+    only: 'unicorn',
+    parts: {
       body: ({ c, clip }) => (
         <g>
           <g clipPath={clip}>
-            <rect x="30" y="126" width="140" height="100" fill={c} />
-            <ellipse cx="100" cy="166" rx="40" ry="40" fill={shade(c, 0.3)} />
+            <rect x="30" y="128" width="140" height="98" fill={c} stroke={edge(c)} strokeWidth="3" />
           </g>
-          {star(60, 150, 6, GOLD)}
-          {star(142, 158, 7, GOLD)}
-          {star(84, 182, 5, '#fff')}
-          {star(118, 150, 5, '#fff')}
-          {star(104, 196, 6, GOLD)}
-          {star(72, 202, 4, '#fff')}
-          {crescent(132, 184, 7, '#fff')}
-        </g>
-      ),
-    },
-  },
-  {
-    id: 'unirainbowbelly',
-    name: 'le ventre arc-en-ciel',
-    g: 'm',
-    slot: 'body',
-    price: 18,
-    colors: ['ciel', 'blanc', 'rose', 'violet'],
-    only: 'unicorn',
-    parts: {
-      body: ({ c }) => (
-        <g>
-          <g fill="none" strokeWidth="7">
-            <path d="M68 190 A32 32 0 0 1 132 190" stroke="#F28AB2" />
-            <path d="M75 190 A25 25 0 0 1 125 190" stroke="#F7D038" />
-            <path d="M82 190 A18 18 0 0 1 118 190" stroke="#A4D66E" />
-            <path d="M89 190 A11 11 0 0 1 111 190" stroke="#8FD3F4" />
+          <path d="M80 131 Q100 142 120 131" stroke={shade(c, -0.18)} strokeWidth="5" fill="none" strokeLinecap="round" />
+          <g fill="none" strokeWidth="6">
+            <path d="M74 186 A26 26 0 0 1 126 186" stroke="#F28AB2" />
+            <path d="M80 186 A20 20 0 0 1 120 186" stroke="#F7D038" />
+            <path d="M86 186 A14 14 0 0 1 114 186" stroke="#A4D66E" />
+            <path d="M92 186 A8 8 0 0 1 108 186" stroke="#8FD3F4" />
           </g>
-          {cloud(70, 192, 1, c)}
-          {cloud(130, 192, 1, c)}
-        </g>
-      ),
-    },
-  },
-  {
-    id: 'unichestgem',
-    name: 'le cristal du cœur',
-    g: 'm',
-    slot: 'body',
-    price: 18,
-    colors: ['rose', 'violet', 'ciel', 'rouge', 'vert'],
-    only: 'unicorn',
-    parts: {
-      body: ({ c }) => (
-        <g>
-          <circle cx="100" cy="166" r="22" fill={GOLD} />
-          <path d="M100 182 Q80 168 84 156 Q90 146 100 156 Q110 146 116 156 Q120 168 100 182 Z" fill={c} stroke={edge(c)} strokeWidth="2" strokeLinejoin="round" />
-          <path d="M100 156 L100 182 M84 158 L100 166 L116 158" stroke={shade(c, -0.2)} strokeWidth="1.5" fill="none" />
-          <path d="M88 158 Q90 152 95 154" stroke="#fff" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-          {star(128, 146, 5, '#fff', { stroke: shade(c, -0.1), strokeWidth: 1 })}
-          {star(72, 186, 4, '#fff', { stroke: shade(c, -0.1), strokeWidth: 1 })}
+          {cloud(74, 188, 0.85, '#FFFFFF')}
+          {cloud(126, 188, 0.85, '#FFFFFF')}
         </g>
       ),
     },
@@ -394,7 +371,7 @@ export const UNICORN_ITEMS: Item[] = [
       ),
     },
   },
-  // ─── Sabots ───
+  // ─── Chaussures (portées par-dessus les sabots) ───
   {
     id: 'unihorseshoes',
     name: 'les fers à cheval',
@@ -418,8 +395,8 @@ export const UNICORN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'unicrystalhooves',
-    name: 'les sabots de cristal',
+    id: 'unicrystalshoes',
+    name: 'les souliers de cristal',
     g: 'mp',
     slot: 'feet',
     price: 18,
@@ -437,8 +414,8 @@ export const UNICORN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'unicloudhooves',
-    name: 'les sabots nuages',
+    id: 'unicloudslippers',
+    name: 'les chaussons nuages',
     g: 'mp',
     slot: 'feet',
     price: 16,
@@ -457,8 +434,8 @@ export const UNICORN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'uniwingedhooves',
-    name: 'les sabots ailés',
+    id: 'uniwingedanklets',
+    name: 'les bracelets ailés',
     g: 'mp',
     slot: 'feet',
     price: 18,
@@ -497,6 +474,13 @@ export const UNICORN_ITEMS: Item[] = [
             <path d="M58 116 Q40 86 16 78 M54 122 Q38 104 22 98 M52 128 Q42 118 32 114" stroke={shade(c, -0.15)} strokeWidth="2.5" fill="none" strokeLinecap="round" />
           </g>,
         ),
+      // Bretelles : c'est un costume d'ailes, pas de vraies ailes.
+      body: ({ c }) => (
+        <g stroke={shade(c, -0.3)} strokeWidth="6" fill="none" strokeLinecap="round">
+          <path d="M58 122 Q66 154 60 186" />
+          <path d="M142 122 Q134 154 140 186" />
+        </g>
+      ),
     },
   },
   {
