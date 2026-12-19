@@ -263,6 +263,8 @@ export interface Defi {
   versions: { P1?: VersionTexte; P3?: VersionTexte; P5?: VersionTexte }
   /** Mots qui portent l'attendu : présents dans chaque version (les mêmes faits partout). */
   constantes?: string[]
+  /** Mots qui servent à agir : chacun est contrôlé avec le socle d'écritures. */
+  mots?: string[]
   /** Mots hors du socle, dits ou lus avec l'héroïne. */
   horsSocle?: string[]
   erreurs?: string[]
@@ -364,6 +366,8 @@ export interface Contexte {
   portes: string[]
   /** Outils possédés (ils comptent dès qu'on les a). */
   outils: string[]
+  /** Version des textes qui va avec le palier de lecture de l'enfant (par défaut : la courte). */
+  version?: 'P1' | 'P3' | 'P5'
 }
 
 export type Action =

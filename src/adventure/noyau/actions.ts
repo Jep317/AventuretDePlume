@@ -1,4 +1,5 @@
 import { carryLimit, evalCondition, factValue, indexOf } from './etat'
+import { freezeText } from './textes'
 import type { Action, Changement, Contexte, Effet, Entree, Etat, Histoire, Moment, Pas } from './types'
 
 /**
@@ -147,6 +148,9 @@ function run(h: Histoire, etat: Etat, ctx: Contexte, m: Moment, branches: string
   let fini = true
   for (const p of m.pas as Pas[]) {
     if (p.t === 'effets') applyEffects(h, etat, ctx, p.effets, entree)
+    // Un texte montré garde sa version : il ne changera plus.
+    if (p.t === 'defi') freezeText(h, etat, p.defi, ctx.version ?? 'P1')
+    if (p.t === 'geste' && p.defi) freezeText(h, etat, p.defi, ctx.version ?? 'P1', p.objet)
     if (p.t !== 'geste' && p.t !== 'choix') continue
     const options = p.t === 'geste' ? p.issues : p.options
     const o = options.find((x) => x.id === branches[b])
