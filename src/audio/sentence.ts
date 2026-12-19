@@ -39,6 +39,8 @@ const LIAISON = new Set(
     'beaux gros grand grands petit petits bons mauvais vieux nouveaux joli jolis autres certains plusieurs'
   ).split(' '),
 )
+/** Pause maximale (s) entre deux mots liés. */
+const LIAISON_GAP = 0.25
 const plainWord = (w: string) =>
   w
     .toLowerCase()
@@ -252,7 +254,10 @@ export async function scoreFinal(
       const next = t.words[from + k + 1]?.syllables[0]?.phones[0]?.ipa
       // Liaison obligatoire (« les‿étoiles », « beaux‿animaux ») : la lettre muette peut
       // s'entendre, on ne la teste pas. Liaison facultative (« lit une ») : testée (choix de Jérémie).
-      const liaison = next && VOWELS.has(next) && LIAISON.has(plainWord(rest.words[k].text))
+      // Et seulement si le mot suivant est dit juste après (pas de pause, pas relu seul).
+      const nw = r.words[k + 1]
+      const linked = !!nw && !nw.omitted && nw.start - r.words[k].end < LIAISON_GAP
+      const liaison = next && VOWELS.has(next) && linked && LIAISON.has(plainWord(rest.words[k].text))
       const silent = liaison ? undefined : rv.find((x) => x.silent)
       if (silent) {
         silentWords[k] = silent.word

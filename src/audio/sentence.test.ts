@@ -103,6 +103,23 @@ describe('phrases Pronunciada', () => {
     expect(seen.lit).toBe('lit')
     expect(seen.les).toBe('lez')
   })
+  it('liaison seulement si le mot suivant est dit juste après', async () => {
+    const B = 'Au zoo, j’ai vu beaucoup de beaux animaux.'
+    const seen: Record<string, string> = {}
+    const run = async (gap: number) => {
+      calls.length = 0
+      fake = (t, j) => {
+        if (calls.length === 2 && j === 0)
+          for (const w of t.words as unknown as { text: string; syllables: { phones: { ipa: string }[] }[] }[])
+            seen[w.text] = w.syllables.flatMap((s) => s.phones.map((p) => p.ipa)).join('')
+        return { prob: 0.9, words: t.words.map((w, k) => word(w.text, 0.9, { start: k, end: k + 1 - (w.text === 'beaux' ? gap : 0) })) }
+      }
+      await scoreFinal(B, 0, new Float32Array(16000))
+      return seen.beaux
+    }
+    expect(await run(0)).toBe('bo')
+    expect(await run(0.6)).toBe('boz')
+  })
   it('suite de la phrase seulement', async () => {
     fake = (t) => ({ prob: 0.9, words: t.words.map((w) => word(w.text, 0.9)) })
     await scoreFinal(S, 7, new Float32Array(16000))
