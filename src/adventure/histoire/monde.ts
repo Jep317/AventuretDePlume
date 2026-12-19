@@ -196,8 +196,8 @@ export const OBJETS: Objet[] = [
 export const CAPACITES: Capacite[] = [
   { id: 'porter-lourd', libelle: 'porter lourd', donnePar: [{ compagnon: 'dino' }, { porte: 'bag', achat: true }] },
   { id: 'guide-dans-le-noir', libelle: 'être guidée dans le noir', donnePar: [{ avec: 'mamie-berenice' }] },
-  // Les fiches disent « la lampe frontale de Roussette » ; dans le vestiaire, la lampe frontale est celle de Plume.
-  { id: 'eclairer', libelle: 'éclairer', donnePar: [{ compagnon: 'dragon' }, { porte: 'owlheadlamp', achat: true }] },
+  // La lampe frontale de Plume (owlheadlamp) n'est pas citée dans les fiches : à trancher.
+  { id: 'eclairer', libelle: 'éclairer', donnePar: [{ compagnon: 'dragon' }, { porte: 'foxHeadlamp', achat: true }] },
   { id: 'petit-vol', libelle: 'petit vol', donnePar: [{ toujours: true }] },
 ]
 
