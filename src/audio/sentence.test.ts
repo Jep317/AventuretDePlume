@@ -78,7 +78,7 @@ describe('phrases Pronunciada', () => {
             ? word(w.text, 0.85, {
                 phones: [
                   { ipa: 't', prob: 0.9 },
-                  { ipa: 's', prob: 0.8 },
+                  { ipa: 's', prob: 0.8, llr_del: 4 },
                 ],
               })
             : word(w.text, 0.3),

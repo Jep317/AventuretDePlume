@@ -31,6 +31,8 @@ export const passProb = () => {
 export interface PhoneScore {
   ipa: string
   prob: number
+  /** Indice « son présent plutôt qu'absent » (log-vraisemblance). */
+  llr_del?: number
   start?: number
   end?: number
 }
@@ -219,8 +221,11 @@ export interface WordVerdict {
   /** Détail par son attendu (prob de chaque son). */
   phones: { ipa: string; prob: number }[]
   /** Erreur proche qui explique mieux l'enregistrement que le mot attendu (le mot est alors refusé). */
-  /** Erreur proche jugée plus probable ; `heard` = note du son ajouté (lettre muette prononcée). */
-  rival?: { label: string; prob: number; heard?: number }
+  /**
+   * Erreur proche qui explique mieux l'enregistrement. `llr` (lettre muette) : indice que le son
+   * ajouté est bien là (positif = entendu, négatif = absent), donné par Pronunciada (llr_del).
+   */
+  rival?: { label: string; prob: number; llr?: number }
 }
 
 /** Résumé lisible pour l'adulte : note, détail par son, décision et erreur proche éventuelle. */
@@ -229,8 +234,8 @@ export function verdictText(v: WordVerdict, word: string): string {
   const why = v.omitted
     ? 'mot non entendu'
     : v.rival
-      ? v.rival.heard !== undefined
-        ? `refusé : « ${v.rival.label} » (son ajouté entendu à ${Math.round(v.rival.heard * 100)} %)`
+      ? v.rival.llr !== undefined
+        ? `refusé : « ${v.rival.label} » (son ajouté entendu, indice ${fmtLlr(v.rival.llr)})`
         : `refusé : « ${v.rival.label} » obtient ${Math.round(v.rival.prob * 100)} %`
       : v.ok
         ? 'accepté'
@@ -323,9 +328,46 @@ export function rivalsOf(word: string, target: object): { label: string; target:
 
 export const comparing = () => getState().settings.pronCompare !== false
 
-/** Évalue un enregistrement (mono 16 kHz) par rapport au mot attendu. */
+export const fmtLlr = (x: number) => (x > 0 ? '+' : '') + x.toFixed(1).replace('.', ',')
+
+/**
+ * Seuils pour la lettre muette prononcée, réglés sur de vrais enregistrements (Lingua Libre :
+ * loup/loupe, trop/trope, bras/brasse, gris) : indice du son ajouté (llr_del).
+ * - « en tandem » (morceau répété, une analyse rapide) : ≥ 3 = entendu ; entre -1 et 3 = douteux,
+ *   on vérifie avec une analyse du mot seul ;
+ * - mot seul : ≥ -2 = entendu (bonnes lectures entre -9 et -3, erreurs entre -1 et +6).
+ */
+const SILENT_SURE = 3
+const SILENT_DOUBT = -1
+const SILENT_ALONE = -2
+/** Seuil pour les phrases (même calcul qu'en tandem, sans vérification de plus). */
+export const SILENT_SENTENCE = 1
+
+/**
+ * Le morceau répété n fois, séparé par de courts silences. Noté contre « mot, erreur 1, erreur 2… »,
+ * chaque copie est comparée à une version différente en UNE analyse rapide : au-delà de 1,2 s de
+ * voix, Pronunciada ne fait qu'un passage (~0,3 s sur PC) au lieu de six pour un mot court (~2 s).
+ */
+export function tandem(samples: Float32Array, n: number): Float32Array {
+  const gap = Math.round(16000 * 0.35)
+  const out = new Float32Array((samples.length + gap) * n)
+  for (let i = 0; i < n; i++) out.set(samples, i * (samples.length + gap))
+  return out
+}
+
+const lastLlr = (w: WordScore | undefined) => {
+  const p = w?.phones?.[w.phones.length - 1]
+  return typeof p?.llr_del === 'number' ? p.llr_del : undefined
+}
+
+/**
+ * Évalue un enregistrement (mono 16 kHz) par rapport au mot attendu.
+ * 1. le mot seul (décision au seuil, comme le conseille la documentation) ;
+ * 2. s'il passe : toutes les erreurs proches en une analyse « tandem » ;
+ * 3. lettre muette douteuse seulement : une analyse de plus pour trancher.
+ */
 export async function scoreWord(samples: Float32Array, word: string): Promise<WordVerdict | null> {
-  const t = targetOf(word)
+  const t = targetOf(word) as Target | undefined
   if (!ready || !t) return null
   const [r] = await scoreAll(samples, [t])
   const w = r.words[0]
@@ -337,24 +379,28 @@ export async function scoreWord(samples: Float32Array, word: string): Promise<Wo
     omitted,
     phones: (w.phones ?? []).map((p) => ({ ipa: p.ipa, prob: p.prob })),
   }
-  // Erreurs proches : seulement si le mot passe (inutile de noter le reste).
-  if (v.ok && comparing())
-    for (const rv of rivalsOf(word, t)) {
-      const [rr] = await scoreAll(samples, [rv.target])
-      const rw = rr.words[0]
-      if (!rw || rw.omitted) continue
-      if (rw.prob > w.prob) {
-        v.rival = { label: rv.label, prob: rw.prob }
-        break // une erreur plus probable suffit à refuser
+  if (!v.ok || !comparing()) return v
+  const rivals = rivalsOf(word, t)
+  if (!rivals.length) return v
+  const words = [t.words[0], ...rivals.map((x) => (x.target as Target).words[0])]
+  const [tr] = await scoreAll(tandem(samples, words.length), [buildTarget(t, words)])
+  const mainProb = tr.words[0]?.prob ?? w.prob
+  for (let j = 0; j < rivals.length && !v.rival; j++) {
+    const rv = rivals[j]
+    const rw = tr.words[j + 1]
+    if (!rw || rw.omitted) continue
+    if (rv.silent) {
+      let llr = lastLlr(rw)
+      if (llr === undefined || llr < SILENT_DOUBT) continue
+      if (llr < SILENT_SURE) {
+        // Douteux : on vérifie sur le mot seul (plus fiable, plus lent).
+        const [alone] = await scoreAll(samples, [rv.target])
+        llr = lastLlr(alone.words[0])
+        if (llr === undefined || llr < SILENT_ALONE) continue
       }
-      // Lettre muette : la note globale bouge peu pour un son de plus, on regarde
-      // directement si ce son ajouté a été entendu.
-      const added = rv.silent ? rw.phones?.[rw.phones.length - 1]?.prob : undefined
-      if (added !== undefined && added >= passProb()) {
-        v.rival = { label: rv.label, prob: rw.prob, heard: added }
-        break
-      }
-    }
+      v.rival = { label: rv.label, prob: rw.prob, llr }
+    } else if (rw.prob > mainProb) v.rival = { label: rv.label, prob: rw.prob }
+  }
   if (v.rival) v.ok = false
   return v
 }

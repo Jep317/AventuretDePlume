@@ -30,3 +30,12 @@ describe('Pronunciada : mots pièges', () => {
     expect(targetOf('treize')).toBeTruthy()
   })
 })
+
+describe('tandem', () => {
+  it('répète le morceau avec des silences', async () => {
+    const { tandem } = await import('./pronunciada')
+    const x = tandem(new Float32Array([1, 2]), 3)
+    expect(x.length).toBe((2 + 5600) * 3)
+    expect(x[5602]).toBe(1)
+  })
+})

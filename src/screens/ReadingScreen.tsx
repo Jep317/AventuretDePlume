@@ -24,6 +24,7 @@ import { ChestIcon, CheckIcon, GemIcon, HomeIcon, MicIcon, SpeakerIcon } from '.
 import { recordReadingEnd, updateSettings, useSave } from '../state/store'
 import { announceBadges } from '../state/announce'
 import { ChestModal } from './ChestModal'
+import { AnalysisWand, type Seek } from '../components/AnalysisWand'
 
 /** Temps sans lecture reconnue avant que Plume propose (une seule fois) son aide. */
 const NUDGE_MS = { word: 15000, sentence: 25000 }
@@ -66,6 +67,21 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   const [wordStates, setWordStates] = useState<WordState[]>([])
   const [analyzing, setAnalyzing] = useState(false)
   const [google, setGoogle] = useState<string | null>(null)
+  // Baguette de Plume pendant une analyse après un silence (durée estimée d'après les précédentes).
+  const [seek, setSeek] = useState<Seek | null>(null)
+  const est = useRef({ word: 2500, sentence: 1200 })
+  const cardRef = useRef<HTMLElement>(null)
+  const startSeek = (from?: number, to?: number) => {
+    const s = { from, to, start: performance.now(), est: sentences ? est.current.sentence : est.current.word }
+    setSeek(s)
+    return s
+  }
+  const endSeek = (s: Seek) => {
+    const ms = performance.now() - s.start
+    const k = sentences ? 'sentence' : 'word'
+    est.current[k] = Math.round(est.current[k] * 0.5 + ms * 0.5)
+    setSeek((cur) => (cur === s ? null : cur))
+  }
 
   // Références pour le micro (son rappel est créé une seule fois).
   const st = useRef({
@@ -253,7 +269,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
         void loadPronunciada()
         listener.current = sentences
           ? listenPronunciada((samples) => segmentRef.current(samples), onState, {
-              endSilence: 1.2,
+              endSilence: 1.0,
               maxSec: 20,
               partialEvery: 1,
               onPartial: (samples) => partialRef.current(samples),
@@ -292,7 +308,8 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     const i = s.index
     const it = items[i]
     if (sentences) return sentenceSegment(samples, i)
-    const v = await scoreWord(samples, it.text)
+    const sk = startSeek()
+    const v = await scoreWord(samples, it.text).finally(() => endSeek(sk))
     if (!v || st.current.index !== i || st.current.busy) return
     setLast(verdictText(v, it.text))
     if (v.ok) return success()
@@ -360,7 +377,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     // Le navigateur rend souvent sa transcription juste après le silence : on l'attend un peu,
     // pour savoir quels mots de la phrase l'enfant vient de (re)lire.
     if (pronGoogle && googleListener.current && !googleHeard.current.size)
-      for (let w = 0; w < 15 && !googleHeard.current.size; w++) await new Promise((r) => setTimeout(r, 100))
+      for (let w = 0; w < 6 && !googleHeard.current.size; w++) await new Promise((r) => setTimeout(r, 100))
     const heardNow = [...googleHeard.current.values()].join(' ')
     const ranges = chooseRange(items[i].text, p.ok, heardNow)
     setAnalyzing(true)
@@ -368,9 +385,15 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     let from = 0
     let to = 0
     try {
-      const pick = await pickRange(items[i].text, ranges, samples)
-      ;[from, to] = pick.range
-      vs = await scoreFinal(items[i].text, from, samples, to, pick.pre)
+      const sk = startSeek(ranges[0]?.[0], Math.max(...ranges.map((r) => r[1])))
+      try {
+        const pick = await pickRange(items[i].text, ranges, samples)
+        ;[from, to] = pick.range
+        setSeek((cur) => (cur === sk ? { ...sk, from, to } : cur))
+        vs = await scoreFinal(items[i].text, from, samples, to, pick.pre)
+      } finally {
+        endSeek(sk)
+      }
     } catch {
       return
     } finally {
@@ -489,12 +512,14 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
 
       <PlumeSays mood={mood} text={text} size={96} bounceKey={bounce} compact />
 
-      <section className={`reading-card ${ok ? 'ok' : ''} ${sentences ? 'sentence' : ''}`} aria-live="polite">
+      <section ref={cardRef} className={`reading-card ${ok ? 'ok' : ''} ${sentences ? 'sentence' : ''}`} aria-live="polite">
+        {engine === 'pronunciada' && micOn && <AnalysisWand card={cardRef} seek={seek} />}
         {sentences && engine === 'pronunciada' && sentenceTarget(item.text) ? (
           <p className="reading-sentence">
             {sentenceParts(item.text).map((part, k) => (
               <span
                 key={k}
+                data-w={part.word}
                 className={
                   part.word === undefined
                     ? ''

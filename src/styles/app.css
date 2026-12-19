@@ -2211,3 +2211,59 @@ button {
   flex: 1;
   min-width: 160px;
 }
+
+/* Plume et sa baguette pendant l'analyse (Pronunciada) */
+.reading-card {
+  position: relative;
+}
+.wand-seek {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  transform: translate(-100%, -88%);
+  transition: left 0.35s ease, top 0.35s ease;
+  pointer-events: none;
+}
+.wand-seek .wand {
+  margin-left: -6px;
+  animation: wand-wave 0.9s ease-in-out infinite alternate;
+  transform-origin: 6px 6px;
+}
+.wand-seek .wand-star {
+  transform-origin: 30px 32px;
+  animation: wand-star 0.6s ease-in-out infinite alternate;
+}
+@keyframes wand-wave {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+@keyframes wand-star {
+  from {
+    transform: scale(0.85);
+  }
+  to {
+    transform: scale(1.15);
+  }
+}
+.wand-gauge {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: #ece6f7;
+  overflow: hidden;
+}
+.wand-gauge span {
+  display: block;
+  height: 100%;
+  background: #b79ce8;
+  border-radius: 3px;
+  transition: width 0.2s linear;
+}

@@ -2,6 +2,8 @@ import { tokens } from '../engine/reading'
 import {
   buildTarget,
   comparing,
+  fmtLlr,
+  SILENT_SENTENCE,
   passProb,
   scoreAll,
   targetOf,
@@ -41,7 +43,7 @@ export interface SentenceWordVerdict {
   omitted: boolean
   /** Son le plus faible (diagnostic parent). */
   low?: { ipa: string; prob: number }
-  rival?: { label: string; prob: number; heard?: number }
+  rival?: { label: string; prob: number; llr?: number }
 }
 
 export const sentenceTarget = (sentence: string) => targetOf(sentence) as Target | undefined
@@ -244,11 +246,11 @@ export async function scoreFinal(
           const vw = rs[j].words[k]
           const verdict = out[k]
           if (!vw || vw.omitted || !verdict.ok) return
-          if (vw.prob > verdict.prob) verdict.rival = { label, prob: vw.prob }
-          else if (v.silent) {
-            const added = vw.phones?.[vw.phones.length - 1]?.prob
-            if (added !== undefined && added >= passProb()) verdict.rival = { label, prob: vw.prob, heard: added }
-          }
+          if (v.silent) {
+            // Lettre muette : indice que le son ajouté est là (voir SILENT_SENTENCE).
+            const llr = vw.phones?.[vw.phones.length - 1]?.llr_del
+            if (typeof llr === 'number' && llr >= SILENT_SENTENCE) verdict.rival = { label, prob: vw.prob, llr }
+          } else if (vw.prob > verdict.prob) verdict.rival = { label, prob: vw.prob }
           if (verdict.rival) verdict.ok = false
         })
       })
@@ -265,8 +267,8 @@ export function sentenceDiag(vs: SentenceWordVerdict[]): string {
     .map((v) => {
       const pc = (x: number) => `${Math.round(x * 100)} %`
       if (v.rival)
-        return v.rival.heard !== undefined
-          ? `« ${v.text} » refusé : « ${v.rival.label} » (son ajouté entendu à ${pc(v.rival.heard)})`
+        return v.rival.llr !== undefined
+          ? `« ${v.text} » refusé : « ${v.rival.label} » (son ajouté entendu, indice ${fmtLlr(v.rival.llr)})`
           : `« ${v.text} » refusé : « ${v.rival.label} » obtient ${pc(v.rival.prob)} (le mot ${pc(v.prob)})`
       return `« ${v.text} » ${pc(v.prob)}${v.low ? `, son le plus faible /${v.low.ipa}/ ${pc(v.low.prob)}` : ''}`
     })
