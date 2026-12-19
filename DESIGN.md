@@ -208,6 +208,9 @@ Autres compagnons (19/12) : Rubis le petit rouge-gorge (`Robin.tsx`, dos `#9A6B4
 Pistache, le petit dragon : corps `#7CC35A`, ailes `#5A9E43` à bout corail `#F4956A`, visage `#C4E8A6`,
 ventre rayé `#FBE29A` / `#E7B85C`, cornes crème `#FFF1CC`. Repères des objets du dragon : bout des
 cornes `(57,32)` et `(143,32)`, queue qui passe par `(176,196)` (dessiner les objets de queue dans le calque `feet`).
+Pièces de dragon (`items/dragon.tsx`, 19/12) : les cornes et la crête sont dans `behind`, donc **jamais cachées** par un objet de tête ;
+une pièce de tête qui remplace les cornes doit donc les recouvrir entièrement (corne gauche de x 50 à 78, y 28 à 72 ; crête de x 72 à 128, y 40 à 66).
+Grandes ailes dans le calque `back` (derrière les petites, x ≥ 2) ; bout de queue (x 176 à 198, y 164 à 190) dans le calque `feet`, emplacement `back`.
 
 ## 5. Carte : lieux et îles
 
