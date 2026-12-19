@@ -85,6 +85,27 @@ const LIKES: Record<CompanionId, { prefer: Activity[]; food: string; foodWord: s
     ball: 'Je saute très haut !',
     special: { icon: '🐚', label: 'Chercher un trésor', line: 'J’ai creusé… et j’ai trouvé un joli coquillage !' },
   },
+  robin: {
+    prefer: ['window', 'swing'],
+    food: '🫐',
+    foodWord: 'Des baies toutes rondes, cui cui, merci !',
+    ball: 'Je la renvoie d’un coup d’aile !',
+    special: { icon: '🎵', label: 'Chanter une chanson', line: 'Cui cui cui ! Je te chante ma plus jolie chanson.' },
+  },
+  rabbit: {
+    prefer: ['water', 'snack'],
+    food: '🥕',
+    foodWord: 'Une carotte bien croquante, mon régal !',
+    ball: 'Je bondis pour l’attraper !',
+    special: { icon: '🐾', label: 'Faire de grands bonds', line: 'Boing, boing ! Regarde comme je saute haut !' },
+  },
+  unicorn: {
+    prefer: ['bubbles', 'pond'],
+    food: '🍓',
+    foodWord: 'Des fraises sucrées, merci !',
+    ball: 'Je la fais rebondir avec ma corne !',
+    special: { icon: '🌈', label: 'Faire un arc-en-ciel', line: 'Et hop, des paillettes… et voilà un arc-en-ciel !' },
+  },
 }
 
 type ActionKind = 'feed' | 'ball' | 'hug' | 'special'
