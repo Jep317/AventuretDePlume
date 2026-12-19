@@ -1,0 +1,366 @@
+/**
+ * Format des fiches de l'aventure et de l'état d'une partie.
+ *
+ * Le noyau ne connaît rien de l'histoire : il lit des fiches (une `Histoire`).
+ * Les mots des fiches sont ceux du document de conception : si, effets, temps,
+ * geste, fait, vue, événement.
+ *
+ * Trois règles tenues par ce format :
+ * - un FAIT est écrit par un effet et gardé dans la partie ; une VUE est
+ *   calculée à partir des faits et n'est jamais enregistrée ;
+ * - le temps n'avance que par un choix (dormir, attendre) ;
+ * - les identifiants sont stables et sans accent (ils vont dans la sauvegarde).
+ */
+
+export type Valeur = string | number | boolean
+
+// ─── Conditions ─────────────────────────────────────────────────────
+export type Condition =
+  | { tous: Condition[] }
+  | { un: Condition[] }
+  | { non: Condition }
+  /** Valeur actuelle d'un fait. Sans `vaut` ni `parmi` : le fait vaut `true`. `depuisNuits` : sans changer depuis au moins N nuits. */
+  | { fait: string; vaut?: Valeur; parmi?: Valeur[]; min?: number; max?: number; depuisNuits?: number }
+  /** Le fait a gardé cette valeur pendant au moins N nuits, maintenant ou dans le passé. */
+  | { aDure: string; vaut: Valeur; nuits: number }
+  /** Deux faits ont la même valeur (deux personnages au même poste). */
+  | { egaux: [string, string] }
+  | { vue: string; vaut?: Valeur; parmi?: Valeur[] }
+  /** Nombre d'événements de ce nom (par défaut : au moins 1). `aujourdhui` : seulement ceux du jour en cours. */
+  | { evenement: string; avec?: Record<string, string>; min?: number; max?: number; egal?: number; aujourdhui?: boolean }
+  /** Ce moment a déjà été joué jusqu'au bout. */
+  | { joue: string }
+  | { sait: string }
+  | { possede: string }
+  /** L'objet est porté dans les ailes (objet encombrant). */
+  | { porte: string }
+  /** Il reste de la place dans les ailes. */
+  | { mainsLibres: true }
+  | { capacite: string }
+  /** Ce personnage accompagne l'héroïne. */
+  | { avec: string }
+  | { lieu: string }
+  | { moment: string[] }
+  /** Un repère du temps est en cours (la marée haute). */
+  | { repere: string }
+  | { jourMin: number }
+
+// ─── Effets ─────────────────────────────────────────────────────────
+export type Effet =
+  | { mettre: string; a: Valeur }
+  | { ajouter: string; de: number }
+  | { evenement: string; avec?: Record<string, string>; public?: boolean }
+  | { apprendre: string }
+  /** Dans la sacoche. */
+  | { donner: string }
+  | { retirer: string }
+  /** Dans les ailes. */
+  | { prendre: string }
+  | { poser: string }
+  | { recompense: string }
+  | { aller: string }
+  | { accompagne: string | null }
+  | { dormir: true }
+  /** Jusqu'à un repère ou un moment de la journée. */
+  | { attendre: string }
+  | { si: Condition; alors: Effet[]; sinon?: Effet[] }
+
+// ─── Le monde ───────────────────────────────────────────────────────
+export interface FaitDef {
+  id: string
+  /** Valeurs permises, ou 'nombre', ou 'oui-non' (fait nommé). */
+  valeurs: Valeur[] | 'nombre' | 'oui-non'
+  depart: Valeur
+  /** Une fois dans une de ces valeurs, le fait n'en sort plus (un passage ouvert ne se referme pas). */
+  definitif?: Valeur[]
+  /** Fait nommé : la phrase qu'un personnage peut dire (« Plume a aidé Firmin pour ses fagots »). */
+  libelle?: string
+}
+
+export interface VueDef {
+  id: string
+  valeurs: Valeur[] | 'oui-non'
+  /** La première règle vraie donne la valeur ; sinon `defaut`. */
+  regles: { si: Condition; vaut: Valeur }[]
+  defaut: Valeur
+}
+
+export interface Sortie {
+  vers: string
+  si?: Condition
+  /** Comment on passe (pour l'écran) : « en bateau », « en radeau ». */
+  par?: string
+  /** Sortie sans retour par le même chemin (à justifier : l'enfant ne doit jamais être coincé). */
+  sensUnique?: boolean
+}
+
+export interface Lieu {
+  id: string
+  region: string
+  sorties: Sortie[]
+  tranche: number
+}
+
+export interface Element {
+  id: string
+  lieu: string
+  /** États visibles, chacun relié à un dessin. Le premier dont la condition est vraie est montré ; le dernier n'a pas de condition. */
+  etats: { id: string; si?: Condition }[]
+  emplacements?: string
+  gestes?: string
+}
+
+export interface Personnage {
+  id: string
+  nom: string
+  espece: string
+  /** Où il se trouve à chaque moment de la journée (absent = pas dans un lieu fixe). */
+  ou?: Record<string, string | null>
+  veut?: string
+  parle?: string
+}
+
+export interface Objet {
+  id: string
+  nom: string
+  encombrant: boolean
+  usage?: string
+}
+
+/** Ce qui donne une capacité. `achat` : vient d'un objet acheté, donc jamais nécessaire. */
+export type SourceCapacite =
+  | { toujours: true }
+  | { compagnon: string }
+  | { porte: string; achat: true }
+  | { outil: string }
+  | { avec: string }
+
+export interface Capacite {
+  id: string
+  libelle: string
+  donnePar: SourceCapacite[]
+}
+
+export interface Recompense {
+  id: string
+  gemmes?: number
+  coffres?: number
+  objets?: string[]
+  /** Donnée une seule fois, toutes parties confondues. Sinon : plafond par jour réel. */
+  uneFois: boolean
+  parJourReel?: number
+}
+
+export interface Repere {
+  id: string
+  /** Moment de la journée pendant lequel le repère est en cours. */
+  moment: string
+  /** Pour le bouton : « Attendre jusqu'à la prochaine marée haute ». */
+  bouton: string
+}
+
+export interface Temps {
+  /** Les moments de la journée, dans l'ordre. */
+  moments: string[]
+  /** Libellé du bouton d'attente de chaque moment : « Attendre le soir ». */
+  boutons: Record<string, string>
+  boutonDormir: string
+  reperes: Repere[]
+  /** Noms des jours, le jour 1 est le premier. */
+  jours: string[]
+}
+
+// ─── Moments ────────────────────────────────────────────────────────
+export type TypeGeste = 'toucher' | 'glisser' | 'maintenir' | 'tourner'
+
+export interface Issue {
+  id: string
+  /** Sans condition : toujours possible. */
+  si?: Condition
+  /** Ce qu'on voit (description pour l'écran). */
+  montre?: string
+  dit?: { qui: string; texte: string }
+  effets?: Effet[]
+  /** L'issue mène à l'aide suivante du défi (jamais une punition). */
+  aide?: boolean
+}
+
+export type Pas =
+  /** Une action visible : ce que l'écran montre. */
+  | { t: 'temps'; montre: string }
+  /** Une réplique dite à voix haute. `parceQue` : elle explique une conséquence. */
+  | { t: 'dit'; qui: string; texte: string; parceQue?: boolean }
+  | { t: 'defi'; defi: string }
+  /** Un geste de l'enfant. Chaque geste glissé a un équivalent en deux touchers. */
+  | { t: 'geste'; geste: TypeGeste; sur: string; objet?: string; defi?: string; issues: Issue[] }
+  | { t: 'choix'; options: { id: string; bouton: string; si?: Condition; effets?: Effet[] }[] }
+  | { t: 'effets'; effets: Effet[] }
+  /** Une réplique ou un texte qui reste à écrire : le vérificateur le liste, personne ne l'invente. */
+  | { t: 'a-ecrire'; quoi: string }
+
+export interface Moment {
+  id: string
+  /** Tranche de livraison : 1 prologue, 2 pont (solutions A et B), 3 pont (C, D, E). */
+  tranche: number
+  /** Séquence à laquelle le moment appartient. */
+  groupe?: string
+  /** Absent : partout. */
+  lieu?: string | string[]
+  si?: Condition
+  /** Le moment devient possible à ce repère ou à ce moment de la journée : le jeu propose d'attendre, il ne refuse pas. */
+  quand?: { repere: string } | { moment: string[] }
+  fois: 'une' | 'repetable'
+  /** Joué tout seul dès que ses conditions sont vraies (une arrivée, une scène qui montre une conséquence). */
+  auto?: boolean
+  /** Scène qui montre une conséquence : elle ne change rien au monde et porte une phrase « parce que ». */
+  scene?: boolean
+  pas: Pas[]
+}
+
+// ─── Défis de lecture ───────────────────────────────────────────────
+export type Ecriture = 'attachee' | 'imprimerie' | 'dite' | 'gravee'
+export type Reponse = 'geste' | 'image' | 'aiguilles' | 'etiquette-imprimerie' | 'etiquette-attachee' | 'ecrite' | 'aucune'
+
+export type Attendu =
+  | { type: 'ordre'; elements: string[] }
+  | { type: 'choisir'; parmi: string[]; bons: string[]; combien: number }
+  | { type: 'un'; parmi: string[]; bon: string }
+  | { type: 'nombre'; valeur: number }
+  | { type: 'heure'; valeur: string }
+  | { type: 'lieu'; valeur: string[] }
+  /** Lu avec Plume, sans piège. */
+  | { type: 'accompagne' }
+  /** Un mot dicté, pris dans les dictées réussies à deux étoiles. */
+  | { type: 'ecrire-mot-dicte' }
+  /** Dépend de l'objet (une enveloppe et sa boîte). */
+  | { type: 'par-objet'; reponses: Record<string, string> }
+
+export interface VersionTexte {
+  /** Texte montré. Absent : à écrire (jamais inventé pendant le développement). */
+  texte?: string
+  /** Un texte par objet (les enveloppes). */
+  parObjet?: Record<string, string>
+  /** Ce qui manque encore, en clair. */
+  aEcrire?: string
+}
+
+export interface Defi {
+  id: string
+  tranche: number
+  /** Ce que l'enfant doit faire. */
+  but: string
+  attendu: Attendu
+  consigne: Ecriture
+  reponse: Reponse
+  /** Trois versions qui disent les mêmes faits. */
+  versions: { P1?: VersionTexte; P3?: VersionTexte; P5?: VersionTexte }
+  /** Mots qui portent l'attendu : présents dans chaque version (les mêmes faits partout). */
+  constantes?: string[]
+  /** Mots hors du socle, dits ou lus avec Plume. */
+  horsSocle?: string[]
+  erreurs?: string[]
+  facultatif?: boolean
+}
+
+// ─── L'histoire ─────────────────────────────────────────────────────
+/** Promesse vérifiée à chaque modification des fiches. */
+export type Garantie =
+  /** Après ce moment (joué depuis le départ), la condition est vraie. */
+  | { type: 'ouvre'; moment: string; alors: Condition; libelle: string }
+  /** Seul ce moment écrit cet événement. */
+  | { type: 'seul-auteur'; evenement: string; moment: string; libelle: string }
+
+export interface Melange {
+  id: string
+  /** Éléments mélangés une fois par partie ; l'ordre est gardé dans la sauvegarde. */
+  elements: string[]
+}
+
+export interface Histoire {
+  id: string
+  depart: { lieu: string; jour: number; moment: string }
+  temps: Temps
+  /** Objets encombrants portés à la fois : 1, ou plus avec une capacité. */
+  portage: { max: number; avec?: { capacite: string; max: number } }
+  faits: FaitDef[]
+  vues: VueDef[]
+  lieux: Lieu[]
+  elements: Element[]
+  personnages: Personnage[]
+  objets: Objet[]
+  connaissances: string[]
+  capacites: Capacite[]
+  recompenses: Recompense[]
+  melanges: Melange[]
+  moments: Moment[]
+  defis: Defi[]
+  garanties: Garantie[]
+}
+
+// ─── L'état d'une partie ────────────────────────────────────────────
+export type Changement =
+  | { fait: string; de: Valeur; a: Valeur }
+  | { sait: string }
+  | { donne: string }
+  | { retire: string }
+  | { recompense: string }
+
+/** Une ligne du journal : ce qui s'est passé et ce que cela a changé, figé pour toujours. */
+export interface Entree {
+  n: number
+  jour: number
+  moment: string
+  /** Moment joué (ou 'temps' pour une attente). */
+  source: string
+  evenements: { id: string; avec?: Record<string, string>; public?: boolean }[]
+  change: Changement[]
+}
+
+/** Action commencée : on reprend exactement là. */
+export interface EnCours {
+  moment: string
+  /** Rang du pas en cours. */
+  pas: number
+  /** Aides déjà données pour le défi en cours. */
+  aides: number
+}
+
+export interface Etat {
+  /** Compagnon qui accompagne l'héroïne dans cette partie. */
+  compagnon: string
+  /** Graine du hasard de la partie : rien n'est tiré en cachette. */
+  graine: number
+  jour: number
+  moment: string
+  lieu: string
+  faits: Record<string, Valeur>
+  /** Jour du dernier changement de chaque fait modifié. */
+  depuis: Record<string, number>
+  sait: string[]
+  sacoche: string[]
+  mains: string[]
+  avec: string | null
+  /** Nombre de fois où chaque moment a été joué. */
+  joues: Record<string, number>
+  journal: Entree[]
+  /** Version montrée la première fois de chaque texte (elle ne change plus). */
+  textes: Record<string, string>
+  /** Ordre des éléments mélangés. */
+  melanges: Record<string, string[]>
+  enCours: EnCours | null
+}
+
+/** Ce qui appartient à l'enfant, pas au monde : lu, jamais modifié par le noyau. */
+export interface Contexte {
+  compagnon: string
+  /** Objets du vestiaire portés en ce moment. */
+  portes: string[]
+  /** Outils possédés (ils comptent dès qu'on les a). */
+  outils: string[]
+}
+
+export type Action =
+  | { type: 'jouer'; moment: string; branches: string[] }
+  | { type: 'aller'; vers: string }
+  | { type: 'dormir' }
+  | { type: 'attendre'; jusqua: string }
