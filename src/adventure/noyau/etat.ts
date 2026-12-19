@@ -62,6 +62,27 @@ export function newGame(h: Histoire, compagnon: string, graine: number): Etat {
   }
 }
 
+/**
+ * Copie d'une partie, prête à être modifiée. Les lignes du journal et les
+ * mélanges sont partagés avec l'original : une fois écrits, ils ne changent
+ * plus jamais (le passé est figé).
+ */
+export function cloneGame(e: Etat): Etat {
+  const c = e.enCours
+  return {
+    ...e,
+    faits: { ...e.faits },
+    depuis: { ...e.depuis },
+    sait: [...e.sait],
+    sacoche: [...e.sacoche],
+    mains: [...e.mains],
+    joues: { ...e.joues },
+    journal: [...e.journal],
+    textes: { ...e.textes },
+    enCours: c && { ...c, entree: { ...c.entree, evenements: [...c.entree.evenements], change: [...c.entree.change] }, ...(c.auto ? { auto: { avant: c.auto.avant, sansEffet: [...c.auto.sansEffet] } } : {}) },
+  }
+}
+
 const sameSet = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join('\n') === [...b].sort().join('\n')
 
 /**
@@ -75,10 +96,17 @@ export function repairGame(h: Histoire, etat: Etat): { etat: Etat; corrections: 
   const ix = indexOf(h)
   const e = structuredClone(etat)
   const corrections: string[] = []
+  // Un moment commencé qui s'arrête là : ce qu'il avait déjà écrit entre au journal (le passé est gardé).
+  const stopMoment = () => {
+    if (!e.enCours) return
+    const { entree } = e.enCours
+    if (entree.evenements.length || entree.change.length) e.journal.push({ ...entree, n: e.journal.length + 1 })
+    e.enCours = null
+  }
   if (!ix.lieux.has(e.lieu)) {
     corrections.push(`lieu inconnu : ${e.lieu}`)
     e.lieu = h.depart.lieu
-    e.enCours = null
+    stopMoment()
   }
   if (!h.temps.moments.includes(e.moment)) {
     corrections.push(`moment de la journée inconnu : ${e.moment}`)
@@ -100,9 +128,10 @@ export function repairGame(h: Histoire, etat: Etat): { etat: Etat; corrections: 
     if (e.melanges[m.id]) corrections.push(`mélange retiré : ${m.id}`)
     e.melanges[m.id] = shuffle(m.elements, e.graine, m.id)
   }
-  if (e.enCours && !ix.moments.has(e.enCours.moment)) {
+  // Un moment commencé qui n'existe plus, ou qui a raccourci.
+  if (e.enCours && (ix.moments.get(e.enCours.moment)?.pas.length ?? 0) <= e.enCours.pas) {
     corrections.push(`action commencée inconnue : ${e.enCours.moment}`)
-    e.enCours = null
+    stopMoment()
   }
   return { etat: e, corrections }
 }

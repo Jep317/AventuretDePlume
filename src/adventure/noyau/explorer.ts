@@ -1,6 +1,6 @@
 import { listActions, play, start } from './actions'
 import { newGame } from './etat'
-import type { Action, Condition, Contexte, Effet, Etat, Histoire, Pas } from './types'
+import type { Action, Condition, Contexte, Effet, Entree, Etat, Histoire, Pas } from './types'
 
 /**
  * Parcours de toutes les parties possibles d'une petite histoire.
@@ -13,29 +13,45 @@ import type { Action, Condition, Contexte, Effet, Etat, Histoire, Pas } from './
  * - `cap` : au-delà de ce nombre, compter un événement de plus ne change plus
  *   aucune condition (sinon un moment répétable ferait un parcours sans fin) ;
  * - `dure` : faits cités par « a duré » (leur histoire compte) ;
- * - `nuits` : faits cités avec « depuis N nuits », et le plus grand N.
+ * - `nuits` : faits cités avec « depuis N nuits », et le plus grand N ;
+ * - `duJour` : événements dont les fiches comptent ceux « d'aujourd'hui » ;
+ * - `capacites` : capacités dont dépend ce qui est possible.
  */
 export interface Resume {
   cap: number
   dure: Set<string>
   nuits: Map<string, number>
+  duJour: Set<string>
+  capacites: Set<string>
 }
 
 export function summaryOf(h: Histoire): Resume {
-  const r: Resume = { cap: 1, dure: new Set(), nuits: new Map() }
-  const visit = (c: Condition | undefined) => {
+  const r: Resume = { cap: 1, dure: new Set(), nuits: new Map(), duJour: new Set(), capacites: new Set() }
+  // Porter plus d'un objet encombrant ne compte que si les fiches font porter quelque chose.
+  const portage = () => { if (h.portage.avec) r.capacites.add(h.portage.avec.capacite) }
+  // `decor` : la condition ne fait que choisir un dessin. Ce qui s'est passé « aujourd'hui » n'y change rien à la suite.
+  const visit = (c: Condition | undefined, decor = false) => {
     if (!c) return
-    if ('tous' in c) c.tous.forEach(visit)
-    else if ('un' in c) c.un.forEach(visit)
-    else if ('non' in c) visit(c.non)
-    else if ('evenement' in c) r.cap = Math.max(r.cap, c.min ?? 0, c.max ?? 0, c.egal ?? 0)
+    if ('tous' in c) c.tous.forEach((x) => visit(x, decor))
+    else if ('un' in c) c.un.forEach((x) => visit(x, decor))
+    else if ('non' in c) visit(c.non, decor)
+    else if ('evenement' in c) {
+      r.cap = Math.max(r.cap, c.min ?? 0, c.max ?? 0, c.egal ?? 0)
+      if (c.aujourdhui && !decor) r.duJour.add(c.evenement)
+    }
+    else if ('capacite' in c) r.capacites.add(c.capacite)
+    else if ('mainsLibres' in c) portage()
     else if ('aDure' in c) r.dure.add(c.aDure)
     else if ('fait' in c && c.depuisNuits !== undefined) r.nuits.set(c.fait, Math.max(r.nuits.get(c.fait) ?? 0, c.depuisNuits))
   }
   const visitEffets = (effets: Effet[] | undefined) => {
-    for (const e of effets ?? []) if ('si' in e) { visit(e.si); visitEffets(e.alors); visitEffets(e.sinon) }
+    for (const e of effets ?? []) {
+      if ('si' in e) { visit(e.si); visitEffets(e.alors); visitEffets(e.sinon) }
+      else if ('prendre' in e) portage()
+    }
   }
   const visitPas = (p: Pas) => {
+    if (p.t === 'temps' || p.t === 'dit') visit(p.si, true)
     if (p.t === 'effets') visitEffets(p.effets)
     if (p.t === 'geste') p.issues.forEach((o) => { visit(o.si); visitEffets(o.effets) })
     if (p.t === 'choix') p.options.forEach((o) => { visit(o.si); visitEffets(o.effets) })
@@ -43,16 +59,28 @@ export function summaryOf(h: Histoire): Resume {
   for (const m of h.moments) { visit(m.si); m.pas.forEach(visitPas) }
   for (const v of h.vues) v.regles.forEach((x) => visit(x.si))
   for (const l of h.lieux) l.sorties.forEach((x) => visit(x.si))
-  for (const e of h.elements) e.etats.forEach((x) => visit(x.si))
+  for (const e of h.elements) e.etats.forEach((x) => visit(x.si, true))
   r.cap += 1
   return r
+}
+
+/** Nom complet de chaque événement d'une ligne du journal (calculé une fois : une ligne écrite ne change plus). */
+const eventNames = new WeakMap<Entree, string[]>()
+function namesOf(j: Entree): string[] {
+  let noms = eventNames.get(j)
+  if (!noms) {
+    noms = j.evenements.map((ev) => ev.id + (ev.avec ? JSON.stringify(Object.entries(ev.avec).sort()) : ''))
+    eventNames.set(j, noms)
+  }
+  return noms
 }
 
 /**
  * Ce qui distingue deux états pour la suite du jeu (l'ordre du journal ne compte pas).
  * Sans résumé, tout compte. Avec un résumé : le nombre de parties d'un moment ne
  * compte pas (les conditions disent seulement « déjà joué »), les comptes
- * d'événements sont plafonnés, et seules comptent les dates des faits dont les
+ * d'événements sont plafonnés, les événements du jour ne sont comptés à part que
+ * si les fiches le demandent, et seules comptent les dates des faits dont les
  * fiches regardent la durée.
  */
 export function stateKey(e: Etat, r?: Resume): string {
@@ -61,11 +89,14 @@ export function stateKey(e: Etat, r?: Resume): string {
   const today: Record<string, number> = {}
   const history: string[] = []
   for (const j of e.journal) {
-    for (const ev of j.evenements) {
-      const k = ev.id + (ev.avec ? JSON.stringify(Object.entries(ev.avec).sort()) : '')
-      events[k] = Math.min(cap, (events[k] ?? 0) + 1)
-      if (j.jour === e.jour) today[k] = Math.min(cap, (today[k] ?? 0) + 1)
+    const noms = namesOf(j)
+    for (let i = 0; i < noms.length; i++) {
+      const k = noms[i]
+      const n = events[k] ?? 0
+      if (n < cap) events[k] = n + 1
+      if (j.jour === e.jour && (!r || r.duJour.has(j.evenements[i].id))) today[k] = Math.min(cap, (today[k] ?? 0) + 1)
     }
+    if (r && !r.dure.size) continue
     for (const c of j.change) {
       if (!('fait' in c) || (r && !r.dure.has(c.fait))) continue
       // Pour « a duré », seule compte la dernière valeur de chaque jour.
@@ -75,7 +106,7 @@ export function stateKey(e: Etat, r?: Resume): string {
       history.push(mark + String(c.a))
     }
   }
-  const sorted = (o: Record<string, unknown>) => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1))
+  const sorted = (o: Record<string, unknown>) => Object.keys(o).sort().map((k) => [k, o[k]])
   const depuis = r ? Object.fromEntries([...r.nuits].map(([f, n]) => [f, f in e.depuis ? Math.min(n, e.jour - e.depuis[f]) : 'jamais'])) : e.depuis
   const joues = r ? Object.keys(e.joues).filter((k) => e.joues[k] > 0).sort() : sorted(e.joues)
   return JSON.stringify([
@@ -102,10 +133,12 @@ export interface Options {
   limite?: number
   /** Actions laissées de côté (par exemple les mauvaises issues, qui ne changent rien). */
   garder?: (a: Action, etat: Etat) => boolean
+  /** Partie d'où l'on part (par défaut : une partie neuve). */
+  depuis?: Etat
 }
 
 export function explore(h: Histoire, ctx: Contexte, o: Options): Exploration {
-  const first = start(h, newGame(h, o.compagnon ?? ctx.compagnon, o.graine ?? 1), ctx)
+  const first = start(h, o.depuis ?? newGame(h, o.compagnon ?? ctx.compagnon, o.graine ?? 1), ctx)
   const resume = summaryOf(h)
   const depart = stateKey(first, resume)
   const etats = new Map<string, Etat>([[depart, first]])
@@ -161,4 +194,42 @@ export function outcomes<T>(x: Exploration, quand: (e: Etat) => boolean, lire: (
   const out = new Set<string>()
   for (const e of x.etats.values()) if (quand(e)) out.add(JSON.stringify(lire(e)))
   return out
+}
+
+/**
+ * Compagnons que rien ne distingue dans cette histoire : ils donnent exactement
+ * les mêmes capacités, parmi celles dont dépend ce qui est possible. Un parcours
+ * complet fait avec l'un vaut pour tous ceux de son groupe.
+ */
+export function companionClasses(h: Histoire, compagnons: string[]): string[][] {
+  const utiles = summaryOf(h).capacites
+  const groupes = new Map<string, string[]>()
+  for (const c of compagnons) {
+    const signature = h.capacites.filter((x) => utiles.has(x.id) && x.donnePar.some((s) => 'compagnon' in s && s.compagnon === c)).map((x) => x.id).sort().join(' ')
+    groupes.set(signature, [...(groupes.get(signature) ?? []), c])
+  }
+  return [...groupes.values()]
+}
+
+/** Les plus courts chemins depuis le départ d'un parcours : `vers(but)` rend les actions qui mènent à l'état le plus proche qui satisfait `but`. */
+export function routes(x: Exploration): { vers: (but: (e: Etat) => boolean) => Action[] | null } {
+  const venu = new Map<string, { de: string; action: Action } | null>([[x.depart, null]])
+  const file = [x.depart]
+  for (let i = 0; i < file.length; i++) {
+    for (const s of x.suites.get(file[i]) ?? []) {
+      if (venu.has(s.vers)) continue
+      venu.set(s.vers, { de: file[i], action: s.action })
+      file.push(s.vers)
+    }
+  }
+  return {
+    vers: (but) => {
+      // `file` est dans l'ordre des distances : le premier état trouvé est le plus proche.
+      const k = file.find((id) => but(x.etats.get(id) as Etat))
+      if (k === undefined) return null
+      const out: Action[] = []
+      for (let c = venu.get(k); c; c = venu.get(c.de)) out.unshift(c.action)
+      return out
+    },
+  }
 }

@@ -374,7 +374,11 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
         }
       }
     })
-    if (m.auto && m.pas.some((p) => p.t === 'defi')) err(ou, 'un moment automatique ne porte pas de défi')
+    // Un moment qui se lance tout seul ne demande rien à l'enfant : au plus une lecture accompagnée, sans piège.
+    for (const p of m.pas) {
+      if (!m.auto || p.t !== 'defi') continue
+      if (h.defis.find((d) => d.id === p.defi)?.attendu.type !== 'accompagne') err(ou, `un moment automatique ne porte pas de défi à réussir (${p.defi})`)
+    }
     if (m.scene && !parceQue) err(ou, 'une conséquence montrée doit porter sa phrase « parce que »')
   }
 

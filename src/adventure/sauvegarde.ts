@@ -64,15 +64,30 @@ export function sanitizeGame(raw: unknown): Etat | null {
   if (typeof r.jour !== 'number' || !Number.isInteger(r.jour) || r.jour < 1) return null
   if (!isRecord(r.faits) || !Object.values(r.faits).every(isValue)) return null
   if (!Array.isArray(r.journal)) return null
+  type Ligne = Etat['journal'][number]
+  const isEntry = (e: unknown): e is Ligne =>
+    isRecord(e) && typeof e.jour === 'number' && typeof e.moment === 'string' && typeof e.source === 'string' &&
+    Array.isArray(e.evenements) && Array.isArray(e.change) &&
+    e.evenements.every((x) => isRecord(x) && typeof x.id === 'string') && e.change.every(isRecord)
   const journal: Etat['journal'] = []
   for (const e of r.journal) {
-    if (!isRecord(e) || typeof e.jour !== 'number' || typeof e.moment !== 'string' || typeof e.source !== 'string') return null
-    if (!Array.isArray(e.evenements) || !Array.isArray(e.change)) return null
-    if (!e.evenements.every((x) => isRecord(x) && typeof x.id === 'string') || !e.change.every(isRecord)) return null
-    journal.push({ ...(e as unknown as Etat['journal'][number]), n: journal.length + 1 })
+    if (!isEntry(e)) return null
+    journal.push({ ...e, n: journal.length + 1 })
   }
   const numbers = (v: unknown) => (isRecord(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => typeof x === 'number')) : {}) as Record<string, number>
-  const enCours = isRecord(r.enCours) && typeof r.enCours.moment === 'string' ? { moment: r.enCours.moment, pas: count(r.enCours.pas), aides: count(r.enCours.aides) } : null
+  // Un moment commencé : on reprend au même pas. Sa ligne de journal en attente est gardée ; illisible, elle repart vide.
+  const c = r.enCours
+  const enCours: Etat['enCours'] =
+    isRecord(c) && typeof c.moment === 'string'
+      ? {
+          moment: c.moment,
+          pas: count(c.pas),
+          aides: count(c.aides),
+          entree: isEntry(c.entree) ? { ...c.entree, n: journal.length + 1 } : { n: journal.length + 1, jour: r.jour, moment: r.moment, source: c.moment, evenements: [], change: [] },
+          engage: c.engage === true,
+          ...(isRecord(c.auto) && typeof c.auto.avant === 'string' ? { auto: { avant: c.auto.avant, sansEffet: strings(c.auto.sansEffet) } } : {}),
+        }
+      : null
   return {
     compagnon: r.compagnon,
     graine: typeof r.graine === 'number' ? r.graine : 1,

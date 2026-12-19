@@ -35,6 +35,7 @@ describe('fiches du prologue et du pont : le vérificateur', () => {
     ['un pont réparé qui se défait', (x) => { moment(x, 'passerelle-des-castors').pas.push({ t: 'effets', effets: [{ mettre: 'pont.etat', a: 'emporte' }] }) }, /ne se défait jamais/],
     ['la voix qui lit la notice', (x) => { moment(x, 'lire-la-notice').pas.unshift({ t: 'dit', qui: 'augustin', texte: 'D’abord la planche de Léo. Puis celle de Lola. Ensuite Lili, puis Lino. Lulu va en dernier.' }) }, /dit à voix haute/],
     ['une version qui change les faits', (x) => { const d = x.defis.find((y) => y.id === 'notice-du-pont'); if (d) d.versions.P3 = { texte: 'D’abord la planche de Léo. Puis celle de Lola. Ensuite Lili. Lulu va en dernier.' } }, /mêmes faits/],
+    ['une arrivée qui demande de réussir un défi', (x) => { moment(x, 'arrivee').pas.unshift({ t: 'defi', defi: 'indices-de-margot' }) }, /défi à réussir/],
     ['le prologue qui dépend du pont', (x) => { moment(x, 'fin-du-prologue').si = { evenement: 'castors.passerelle' } }, /tranche suivante/],
     ['la scène du moulin sans « parce que »', (x) => { const m = moment(x, 'le-moulin-ralentit'); m.pas = m.pas.map((p) => (p.t === 'dit' ? { ...p, parceQue: false } : p)) }, /parce que/],
     ['une passerelle qui ne s’ouvre pas', (x) => { const m = moment(x, 'passerelle-des-castors'); m.pas = m.pas.map((p) => (p.t === 'effets' ? { ...p, effets: p.effets.filter((e) => !('mettre' in e && e.mettre === 'passerelle')) } : p)) }, /pas tenue|ne prend jamais/],
@@ -57,7 +58,6 @@ const va = (...lieux: string[]): Action[] => lieux.map((vers) => ({ type: 'aller
 const livrees = (e: Etat) => e.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').length
 
 const PROLOGUE: Action[] = [
-  j('arrivee'),
   ...va('village.place', 'village.poste'),
   j('la-sacoche', 'prise'),
   j('trier.l1', 'bonne-case'),
@@ -87,7 +87,7 @@ describe('parties types, jouées par le moteur', () => {
   })
 
   it('une lettre mise dans la mauvaise boîte n’est jamais perdue', () => {
-    const avant = suivre(start(h, newGame(h, 'owl', 1), ctx), PROLOGUE.slice(0, 11))
+    const avant = suivre(start(h, newGame(h, 'owl', 1), ctx), PROLOGUE.slice(0, 10))
     const apres = suivre(avant, [j('livrer.l1', 'mauvaise-boite')])
     expect(apres.sacoche).toContain('lettre.l1')
     expect(listActions(h, apres, ctx)).toContainEqual(j('livrer.l1', 'bonne-boite'))

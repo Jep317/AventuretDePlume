@@ -332,6 +332,12 @@ export interface EnCours {
   pas: number
   /** Aides déjà données pour le défi en cours. */
   aides: number
+  /** Ce que le moment a déjà écrit : sa ligne entre au journal quand il finit (une seule ligne par moment). */
+  entree: Entree
+  /** Le moment a déjà changé quelque chose : il se joue jusqu'au bout, on ne le quitte plus. */
+  engage: boolean
+  /** Moment lancé tout seul : l'empreinte du monde avant lui, et les moments automatiques déjà joués sans effet. */
+  auto?: { avant: string; sansEffet: string[] }
 }
 
 export interface Etat {

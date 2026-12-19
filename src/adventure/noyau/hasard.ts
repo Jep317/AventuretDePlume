@@ -11,6 +11,9 @@ function hash(text: string): number {
   return h >>> 0
 }
 
+/** Empreinte courte d'un texte (pour comparer deux états sans les garder en entier). */
+export const fingerprint = (text: string): string => hash(text).toString(36) + text.length.toString(36)
+
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0
   return () => {
@@ -32,3 +35,6 @@ export function shuffle<T>(items: readonly T[], graine: number, nom: string): T[
   }
   return out
 }
+
+/** Suite de nombres entre 0 et 1, toujours la même pour une graine (le robot-joueur se rejoue à l'identique). */
+export const randomOf = (graine: number): (() => number) => mulberry32(graine)

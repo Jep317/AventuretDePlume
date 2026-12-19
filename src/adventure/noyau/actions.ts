@@ -1,6 +1,7 @@
-import { carryLimit, evalCondition, factValue, indexOf } from './etat'
+import { carryLimit, cloneGame, evalCondition, factValue, indexOf } from './etat'
 import { freezeText } from './textes'
-import type { Action, Changement, Contexte, Effet, Entree, Etat, Histoire, Moment, Pas } from './types'
+import { fingerprint } from './hasard'
+import type { Action, Changement, Condition, Contexte, Effet, EnCours, Entree, Etat, Histoire, Moment, Pas } from './types'
 
 /**
  * Le cœur du moteur : ce qui est possible dans un état, et ce qu'un geste change.
@@ -129,7 +130,7 @@ function paths(h: Histoire, etat: Etat, ctx: Contexte, m: Moment): Path[] {
           out.push({ branches: [...branches, o.id], inacheve: true })
           continue
         }
-        const next = structuredClone(draft)
+        const next = cloneGame(draft)
         applyEffects(h, next, ctx, o.effets, newEntry(next, m.id))
         walk(next, i + 1, [...branches, o.id])
       }
@@ -137,54 +138,141 @@ function paths(h: Histoire, etat: Etat, ctx: Contexte, m: Moment): Path[] {
     }
     out.push({ branches, inacheve: false })
   }
-  walk(structuredClone(etat), 0, [])
+  walk(cloneGame(etat), 0, [])
   return out
 }
 
-/** Joue un moment en suivant les branches données. Modifie `etat`. */
-function run(h: Histoire, etat: Etat, ctx: Contexte, m: Moment, branches: string[]) {
-  const entree = newEntry(etat, m.id)
-  let b = 0
-  let fini = true
-  for (const p of m.pas as Pas[]) {
-    if (p.t === 'effets') applyEffects(h, etat, ctx, p.effets, entree)
+// ─── Un moment, pas à pas ───────────────────────────────────────────
+/** Ce qu'un moment peut changer dans le monde (sans le compte de ses parties). */
+const worldOf = (e: Etat) => fingerprint(JSON.stringify([e.jour, e.moment, e.lieu, e.avec, e.faits, e.sait, e.sacoche, e.mains, e.journal.length]))
+
+const cursor = (etat: Etat): EnCours => {
+  if (!etat.enCours) throw new Error('Aucun moment en cours')
+  return etat.enCours
+}
+
+const momentOf = (h: Histoire, id: string): Moment => {
+  const m = indexOf(h).moments.get(id)
+  if (!m) throw new Error(`Moment inconnu : ${id}`)
+  return m
+}
+
+/** Un pas que l'écran montre (les effets se font sans rien montrer ; une réplique peut dépendre d'une condition). */
+function shown(h: Histoire, etat: Etat, ctx: Contexte, p: Pas): boolean {
+  if (p.t === 'effets') return false
+  if ((p.t === 'temps' || p.t === 'dit') && p.si) return evalCondition(h, etat, ctx, p.si)
+  return true
+}
+
+/** Effets d'un moment en cours : ils vont dans sa ligne de journal, et le moment est alors engagé. */
+function applyInMoment(h: Histoire, etat: Etat, ctx: Contexte, effets: Effet[] | undefined) {
+  const c = cursor(etat)
+  if (!effets?.length) return
+  c.engage = true
+  applyEffects(h, etat, ctx, effets, c.entree)
+}
+
+/** Commence un moment : le curseur est posé avant son premier pas. */
+function openMoment(etat: Etat, m: Moment, auto?: EnCours['auto']) {
+  etat.enCours = { moment: m.id, pas: 0, aides: 0, entree: newEntry(etat, m.id), engage: false, ...(auto ? { auto } : {}) }
+}
+
+/**
+ * Avance jusqu'au prochain pas à montrer, en appliquant les effets rencontrés.
+ * Au bout du moment : il est compté comme joué, sa ligne entre au journal.
+ * Rend `false` quand le moment est fini.
+ */
+function advance(h: Histoire, etat: Etat, ctx: Contexte, m: Moment): boolean {
+  const c = cursor(etat)
+  for (; c.pas < m.pas.length; c.pas++) {
+    const p = m.pas[c.pas]
+    if (p.t === 'effets') applyInMoment(h, etat, ctx, p.effets)
+    if (!shown(h, etat, ctx, p)) continue
     // Un texte montré garde sa version : il ne changera plus.
     if (p.t === 'defi') freezeText(h, etat, p.defi, ctx.version ?? 'P1')
     if (p.t === 'geste' && p.defi) freezeText(h, etat, p.defi, ctx.version ?? 'P1', p.objet)
-    if (p.t !== 'geste' && p.t !== 'choix') continue
-    const options = p.t === 'geste' ? p.issues : p.options
-    const o = options.find((x) => x.id === branches[b])
-    if (!o || (o.si && !evalCondition(h, etat, ctx, o.si))) throw new Error(`Branche impossible dans ${m.id} : ${branches[b]}`)
-    b++
-    applyEffects(h, etat, ctx, o.effets, entree)
-    if ('aide' in o && o.aide) {
-      fini = false
-      break
-    }
+    return true
   }
-  if (fini) etat.joues[m.id] = (etat.joues[m.id] ?? 0) + 1
-  closeEntry(etat, entree)
+  etat.joues[m.id] = (etat.joues[m.id] ?? 0) + 1
+  closeEntry(etat, c.entree)
+  etat.enCours = null
+  return false
 }
 
-/** Ce qu'un moment automatique peut changer (sans le compte de ses parties). */
-const worldOf = (e: Etat) => JSON.stringify([e.jour, e.moment, e.lieu, e.avec, e.faits, e.sait, e.sacoche, e.mains, e.journal.length])
+type Suite = 'suite' | 'aide' | 'fini'
 
-/** Joue les moments automatiques tant qu'il y en a (une arrivée, une scène qui montre une conséquence). */
-function settle(h: Histoire, etat: Etat, ctx: Contexte) {
+/** Répond au pas en cours (l'issue d'un geste, l'option d'un choix, ou rien pour un pas seulement montré), puis avance. */
+function answer(h: Histoire, etat: Etat, ctx: Contexte, m: Moment, reponse?: string): Suite {
+  const c = cursor(etat)
+  const p = m.pas[c.pas]
+  if (p.t === 'geste' || p.t === 'choix') {
+    const options: { id: string; si?: Condition; effets?: Effet[]; aide?: boolean }[] = p.t === 'geste' ? p.issues : p.options
+    const o = options.find((x) => x.id === reponse)
+    if (!o || (o.si && !evalCondition(h, etat, ctx, o.si))) throw new Error(`Branche impossible dans ${m.id} : ${reponse}`)
+    applyInMoment(h, etat, ctx, o.effets)
+    if (o.aide) {
+      // L'aide suivante : l'enfant reste au même geste, rien n'est perdu.
+      c.aides += 1
+      return 'aide'
+    }
+    c.aides = 0
+  }
+  c.pas += 1
+  return advance(h, etat, ctx, m) ? 'suite' : 'fini'
+}
+
+/** Arrête un moment sans le finir : il n'est pas compté comme joué. */
+function drop(etat: Etat) {
+  closeEntry(etat, cursor(etat).entree)
+  etat.enCours = null
+}
+
+/** Joue un moment d'un seul trait en suivant les branches données. Modifie `etat`. */
+function run(h: Histoire, etat: Etat, ctx: Contexte, m: Moment, branches: string[]) {
+  openMoment(etat, m)
+  let b = 0
+  let suite: Suite = advance(h, etat, ctx, m) ? 'suite' : 'fini'
+  while (suite === 'suite') {
+    const p = m.pas[cursor(etat).pas]
+    suite = answer(h, etat, ctx, m, p.t === 'geste' || p.t === 'choix' ? branches[b++] : undefined)
+  }
+  // D'un seul trait, une aide demandée arrête le moment : il reste à jouer.
+  if (suite === 'aide') drop(etat)
+}
+
+/**
+ * Lance les moments automatiques tant qu'il y en a (une arrivée, une scène qui
+ * montre une conséquence). `dUnTrait` : ils sont joués jusqu'au bout sans rien
+ * montrer ; sinon le premier qui a quelque chose à montrer reste en cours, et
+ * la suite viendra quand l'écran l'aura déroulé.
+ */
+function settle(h: Histoire, etat: Etat, ctx: Contexte, dUnTrait: boolean, deja: string[] = []) {
   // Un moment automatique répétable qui ne change rien tournerait sans fin : il n'est joué qu'une fois par action.
-  const sansEffet = new Set<string>()
+  const sansEffet = new Set(deja)
   for (let garde = 0; garde < 100; garde++) {
     const m = h.moments.find((x) => x.auto && !sansEffet.has(x.id) && rightTime(h, etat, x) && eligible(h, etat, ctx, x))
     if (!m) return
     const avant = worldOf(etat)
-    run(h, etat, ctx, m, [])
+    openMoment(etat, m, { avant, sansEffet: [...sansEffet] })
+    let suite: Suite = advance(h, etat, ctx, m) ? 'suite' : 'fini'
+    while (dUnTrait && suite === 'suite') suite = answer(h, etat, ctx, m)
+    if (suite !== 'fini') return
     if (worldOf(etat) === avant) sansEffet.add(m.id)
   }
   throw new Error('Moments automatiques en boucle')
 }
 
+/** Après la fin d'un moment déroulé pas à pas : les moments automatiques suivants. */
+function afterMoment(h: Histoire, etat: Etat, ctx: Contexte, fini: EnCours) {
+  const deja = [...(fini.auto?.sansEffet ?? [])]
+  if (fini.auto && worldOf(etat) === fini.auto.avant) deja.push(fini.moment)
+  settle(h, etat, ctx, false, deja)
+}
+
 /** Ce que l'enfant peut faire maintenant. */
 export function listActions(h: Histoire, etat: Etat, ctx: Contexte): Action[] {
+  // Un moment est en cours : l'enfant le déroule, ou le quitte (voir `waiting` et `leave`).
+  if (etat.enCours) return []
   const out: Action[] = []
   const waits = new Set<string>()
   for (const m of h.moments) {
@@ -213,31 +301,110 @@ export function waitLabel(h: Histoire, a: Action): string {
   return indexOf(h).reperes.get(a.jusqua)?.bouton ?? h.temps.boutons[a.jusqua] ?? ''
 }
 
-/** Applique une action. Ne modifie pas `etat` : rend l'état suivant. */
-export function play(h: Histoire, etat: Etat, ctx: Contexte, action: Action): Etat {
-  const next = structuredClone(etat)
+/** Fait une action libre. Modifie `etat`. `dUnTrait` : le moment choisi est joué jusqu'au bout avec ses branches. */
+function act(h: Histoire, etat: Etat, ctx: Contexte, action: Action, dUnTrait: boolean): boolean {
+  if (etat.enCours) throw new Error(`Un moment est en cours : ${etat.enCours.moment}`)
   if (action.type === 'jouer') {
-    const m = indexOf(h).moments.get(action.moment)
-    if (!m) throw new Error(`Moment inconnu : ${action.moment}`)
-    if (!eligible(h, next, ctx, m) || !rightTime(h, next, m)) throw new Error(`Moment pas jouable : ${m.id}`)
-    run(h, next, ctx, m, action.branches)
+    const m = momentOf(h, action.moment)
+    if (m.auto || !eligible(h, etat, ctx, m) || !rightTime(h, etat, m)) throw new Error(`Moment pas jouable : ${m.id}`)
+    if (dUnTrait) run(h, etat, ctx, m, action.branches)
+    else {
+      openMoment(etat, m)
+      if (advance(h, etat, ctx, m)) return false
+    }
   } else if (action.type === 'aller') {
-    const s = indexOf(h).lieux.get(next.lieu)?.sorties.find((x) => x.vers === action.vers)
-    if (!s || (s.si && !evalCondition(h, next, ctx, s.si))) throw new Error(`Sortie fermée : ${next.lieu} → ${action.vers}`)
-    next.lieu = action.vers
+    const s = indexOf(h).lieux.get(etat.lieu)?.sorties.find((x) => x.vers === action.vers)
+    if (!s || (s.si && !evalCondition(h, etat, ctx, s.si))) throw new Error(`Sortie fermée : ${etat.lieu} → ${action.vers}`)
+    etat.lieu = action.vers
   } else if (action.type === 'dormir') {
-    sleep(h, next)
+    sleep(h, etat)
   } else {
-    waitUntil(h, next, action.jusqua)
+    waitUntil(h, etat, action.jusqua)
   }
-  settle(h, next, ctx)
+  return true
+}
+
+// ─── D'un seul trait (robot-joueur, vérification, tests) ────────────
+/** Applique une action jusqu'au bout. Ne modifie pas `etat` : rend l'état suivant. */
+export function play(h: Histoire, etat: Etat, ctx: Contexte, action: Action): Etat {
+  const next = cloneGame(etat)
+  act(h, next, ctx, action, true)
+  settle(h, next, ctx, true)
   return next
 }
 
 /** Une partie neuve peut déjà avoir des moments automatiques à jouer. */
 export function start(h: Histoire, etat: Etat, ctx: Contexte): Etat {
-  const next = structuredClone(etat)
-  settle(h, next, ctx)
+  const next = cloneGame(etat)
+  settle(h, next, ctx, true)
+  return next
+}
+
+// ─── Pas à pas (le jeu à l'écran) ───────────────────────────────────
+/** Ce que l'écran doit montrer maintenant, quand un moment est en cours. */
+export interface Attente {
+  moment: Moment
+  /** Rang du pas en cours dans le moment. */
+  rang: number
+  pas: Pas
+  /** Pour un geste ou un choix : les issues possibles maintenant. Sinon : vide, il suffit de continuer. */
+  reponses: string[]
+  /** Aides déjà données pour ce geste. */
+  aides: number
+  /** L'enfant peut encore quitter le moment sans rien perdre. */
+  quittable: boolean
+}
+
+export function waiting(h: Histoire, etat: Etat, ctx: Contexte): Attente | null {
+  const c = etat.enCours
+  if (!c) return null
+  const m = momentOf(h, c.moment)
+  const p = m.pas[c.pas]
+  const options: { id: string; si?: Condition }[] = p.t === 'geste' ? p.issues : p.t === 'choix' ? p.options : []
+  return {
+    moment: m,
+    rang: c.pas,
+    pas: p,
+    reponses: options.filter((o) => !o.si || evalCondition(h, etat, ctx, o.si)).map((o) => o.id),
+    aides: c.aides,
+    quittable: !m.auto && !c.engage,
+  }
+}
+
+/**
+ * Ouvre une partie à l'écran (neuve ou rechargée) : s'il n'y a rien en cours,
+ * les moments automatiques se lancent ; le premier qui a quelque chose à
+ * montrer attend l'enfant.
+ */
+export function open(h: Histoire, etat: Etat, ctx: Contexte): Etat {
+  const next = cloneGame(etat)
+  if (!next.enCours) settle(h, next, ctx, false)
+  return next
+}
+
+/**
+ * Commence une action libre. Un moment choisi s'arrête à son premier pas à
+ * montrer (les branches de l'action ne servent pas : l'enfant répondra pas à pas).
+ */
+export function begin(h: Histoire, etat: Etat, ctx: Contexte, action: Action): Etat {
+  const next = cloneGame(etat)
+  if (act(h, next, ctx, action, false)) settle(h, next, ctx, false)
+  return next
+}
+
+/** Passe au pas suivant du moment en cours, avec la réponse de l'enfant s'il y a un geste ou un choix. */
+export function step(h: Histoire, etat: Etat, ctx: Contexte, reponse?: string): Etat {
+  const next = cloneGame(etat)
+  const c = cursor(next)
+  if (answer(h, next, ctx, momentOf(h, c.moment), reponse) === 'fini') afterMoment(h, next, ctx, c)
+  return next
+}
+
+/** Quitte le moment en cours sans le finir. Possible tant qu'il n'a rien changé ; il se rejouera depuis le début. */
+export function leave(h: Histoire, etat: Etat, ctx: Contexte): Etat {
+  if (!waiting(h, etat, ctx)?.quittable) throw new Error('Ce moment ne se quitte pas')
+  const next = cloneGame(etat)
+  drop(next)
   return next
 }
 
@@ -245,7 +412,7 @@ export function start(h: Histoire, etat: Etat, ctx: Contexte): Etat {
 export function forceMoment(h: Histoire, etat: Etat, ctx: Contexte, id: string): Etat {
   const m = indexOf(h).moments.get(id)
   if (!m) throw new Error(`Moment inconnu : ${id}`)
-  const next = structuredClone(etat)
+  const next = cloneGame(etat)
   const entree = newEntry(next, m.id)
   for (const p of m.pas) {
     if (p.t === 'effets') applyEffects(h, next, ctx, p.effets, entree)

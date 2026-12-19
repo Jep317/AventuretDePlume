@@ -227,7 +227,7 @@ describe('noyau : une partie rechargée après un changement des fiches', () => 
 
   it('un lieu disparu ne laisse pas l’enfant coincé : retour au départ, le passé est gardé', () => {
     const h = petiteHistoire()
-    const e = { ...play(h, partie(h), ctx, jouer('ouvrir', ['bon'])), lieu: 'cave', moment: 'aube', avec: 'fantome', enCours: { moment: 'ouvrir', pas: 0, aides: 1 } }
+    const e = { ...play(h, partie(h), ctx, jouer('ouvrir', ['bon'])), lieu: 'cave', moment: 'aube', avec: 'fantome', enCours: { moment: 'ouvrir', pas: 0, aides: 1, entree: { n: 9, jour: 1, moment: 'matin', source: 'ouvrir', evenements: [], change: [] }, engage: false } }
     expect(listActions(h, e, ctx).filter((a) => a.type === 'aller')).toEqual([])
     const r = repairGame(h, e)
     expect([r.etat.lieu, r.etat.moment, r.etat.avec, r.etat.enCours]).toEqual(['a', 'matin', null, null])

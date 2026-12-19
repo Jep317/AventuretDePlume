@@ -78,6 +78,8 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     tranche: T,
     lieu: 'port.quai',
     fois: 'une',
+    // La partie commence par là : l'arrivée se lance toute seule, l'enfant la suit avant de choisir quoi faire.
+    auto: true,
     pas: [
       { t: 'temps', montre: 'le bateau des loutres accoste ; Plume saute sur le quai, regarde autour d’elle' },
       { t: 'dit', qui: 'margot', texte: 'Une nouvelle ! Une nouvelle !' },
