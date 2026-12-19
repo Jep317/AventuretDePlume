@@ -187,6 +187,15 @@ ancrages** (corps `cx 100, cy 132, rx 64, ry 78`, yeux en `(74,96)` et `(126,96)
 donc tous les objets lui vont. Même style que Plume : aplats, pas de contour sauf les yeux, mêmes yeux
 (`Eyes` avec une palette `EyePalette`). Un objet réservé à un compagnon porte `only: 'dragon'`.
 
+**Ajouter un compagnon** : un fichier `src/components/<Nom>.tsx` qui décrit ses morceaux (`CompanionArt` :
+`behind` queue/oreilles/cornes, `arm` bras gauche, `belly`, `face`, `mouth`, `feet`) et les passe à
+`CompanionFrame` (`src/components/CompanionKit.tsx`), qui pose les calques des objets, les bras qui se lèvent,
+les joues et les yeux. Puis l'ajouter à `ART_OF` dans `Plume.tsx` et à `COMPANIONS`. Modèle le plus simple : `Robot.tsx`.
+
+Compagnons d'essai (19/12) : Boulon le petit robot (`#9FB8CF`, antenne `(100,26)`), Gribouille le petit
+dinosaure (`#9C8BE0`, plaques jaunes, queue à gauche), Roussette la petite renarde (`#EE8A3E`, masque crème,
+queue à droite, bout de queue `(182,146)`).
+
 Pistache, le petit dragon : corps `#7CC35A`, ailes `#5A9E43` à bout corail `#F4956A`, visage `#C4E8A6`,
 ventre rayé `#FBE29A` / `#E7B85C`, cornes crème `#FFF1CC`. Repères des objets du dragon : bout des
 cornes `(57,32)` et `(143,32)`, queue qui passe par `(176,196)` (dessiner les objets de queue dans le calque `feet`).

@@ -106,7 +106,7 @@ export const DIALOGUES = {
   companionsPick: ['Les compagnons ! Touche un ami pour jouer avec lui.'],
   companionSwitch: ['Coucou ! C’est moi, {name}, {kind} ! On continue l’aventure ensemble ?'],
   companionConfirm: ['Tu veux adopter {name}, {kind}, pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non. Tu pourras toujours revenir avec moi.'],
-  companionBought: ['Bonjour ! Je suis {name}, {kind} ! Merci de m’avoir adopté ! Tu peux m’habiller dans le vestiaire.'],
+  companionBought: ['Bonjour ! Je suis {name}, {kind} ! Merci de m’avoir adopté{e} ! Tu peux m’habiller dans le vestiaire.'],
   companionTooExpensive: ['{name} coûte {g} gemmes. Continue à jouer pour en gagner !'],
   companionCurrent: ['C’est moi, {name} ! Je suis déjà avec toi.'],
 
@@ -124,17 +124,23 @@ export type LineId = keyof typeof DIALOGUES
 const MASCULINE: Partial<Record<LineId, readonly string[]>> = {
   confirmBuy: [
     'Regarde comme je suis élégant avec ça ! Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
-    'Waouh ! Je suis le plus beau dragon de la montagne ! Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
+    'Waouh ! Je suis le plus beau de tous ! Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
     'Hi hi ! Ça me va à merveille, non ? Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
     'Oh là là, quelle classe ! On dirait une star ! Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
-    'Tu as vu ? Même les autres dragons vont être jaloux ! Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
+    'Tu as vu ? Mes copains vont être jaloux ! Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
     'Je me trouve trop beau comme ça ! Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
   ],
   wearItem: ['{item} ! Ça me va bien ?', '{item} ! Je suis tout beau !', '{item} ! J’adore !'],
 }
 
-export function line(id: LineId, vars: Record<string, string | number> = {}, g: 'm' | 'f' = 'f'): string {
-  const variants = (g === 'm' && MASCULINE[id]) || DIALOGUES[id]
+/** Répliques d'une autre compagne que Plume (la renarde) : sans « chouette » ni « hibou ». */
+const FEMININE: Partial<Record<LineId, readonly string[]>> = {
+  confirmBuy: DIALOGUES.confirmBuy.filter((t) => !/chouette|hibou/.test(t)),
+}
+
+/** `g` : genre du compagnon ; `owl` : c'est Plume (ses répliques d'origine). */
+export function line(id: LineId, vars: Record<string, string | number> = {}, g: 'm' | 'f' = 'f', owl = true): string {
+  const variants = (g === 'm' ? MASCULINE[id] : owl ? undefined : FEMININE[id]) || DIALOGUES[id]
   const raw = variants[Math.floor(Math.random() * variants.length)]
   return raw.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''))
 }

@@ -8,7 +8,7 @@
  * Sauvegarde : `companion` (porté), `companions` (achetés), `outfits` (tenue
  * gardée de chaque compagnon quand il n'est pas choisi). Ne jamais changer un `id`.
  */
-export type CompanionId = 'owl' | 'dragon'
+export type CompanionId = 'owl' | 'dragon' | 'robot' | 'dino' | 'fox'
 
 export interface Companion {
   id: CompanionId
@@ -25,6 +25,9 @@ export interface Companion {
 export const COMPANIONS: Companion[] = [
   { id: 'owl', name: 'Plume', kind: 'la chouette', g: 'f', price: 0 },
   { id: 'dragon', name: 'Pistache', kind: 'le petit dragon', g: 'm', price: 50 },
+  { id: 'robot', name: 'Boulon', kind: 'le petit robot', g: 'm', price: 50 },
+  { id: 'dino', name: 'Gribouille', kind: 'le petit tricératops', g: 'm', price: 50 },
+  { id: 'fox', name: 'Roussette', kind: 'la petite renarde', g: 'f', price: 50 },
 ]
 
 export const DEFAULT_COMPANION: CompanionId = 'owl'
