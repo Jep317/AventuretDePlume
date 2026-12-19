@@ -1677,7 +1677,7 @@ button {
 }
 .slot-tabs {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(7, 1fr);
   gap: 8px;
 }
 .slot-tab {
@@ -1978,4 +1978,18 @@ button {
     width: 100%;
     height: 112px;
   }
+}
+
+/* Compagnons (vestiaire) */
+.friends-tab .plume {
+  margin: -4px auto 0;
+}
+.item.companion .companion-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.friends-tab .plume {
+  width: 100%;
+  height: 100%;
+  max-width: 60px;
 }

@@ -2,6 +2,8 @@ import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { SLOTS, renderLayer, type Slot } from '../data/wardrobe'
 import { useSave } from '../state/store'
 import { useSpeaking } from '../audio/voice'
+import { COMPANION_BY_ID, type CompanionId } from '../data/companions'
+import { Dragon } from './Dragon'
 
 export type Mood = 'neutral' | 'smile' | 'joy' | 'encourage' | 'surprised' | 'sad'
 
@@ -14,6 +16,18 @@ interface Props {
   bounceKey?: number | string
   className?: string
   talking?: boolean
+  /** Compagnon à dessiner ; par défaut celui que l'enfant a choisi. */
+  companion?: CompanionId
+}
+
+/** Couleurs des yeux et des sourcils (chaque compagnon a les siennes). */
+export interface EyePalette {
+  outline: string
+  iris: string
+  pupil: string
+  brow: string
+  /** Couleur du visage autour des yeux (paupières tristes). */
+  face: string
 }
 
 const C = {
@@ -34,12 +48,25 @@ const C = {
 }
 
 /**
+ * Le compagnon de l'enfant : Plume la chouette, ou celui choisi au vestiaire.
+ * Tous les écrans passent par ce composant, le compagnon choisi apparaît donc partout.
+ */
+export function Plume(props: Props) {
+  const chosen = useSave((s) => s.companion)
+  const equipped = useSave((s) => s.equipped)
+  const outfits = useSave((s) => s.outfits)
+  const who = props.companion ?? chosen
+  // Tenue : celle portée si c'est le compagnon choisi, sinon celle qu'il garde de côté.
+  const accessories = props.accessories ?? (who === chosen ? equipped : (outfits[who] ?? NONE))
+  return who === 'dragon' ? <Dragon {...props} accessories={accessories} /> : <Owl {...props} accessories={accessories} />
+}
+
+/**
  * Plume, la chouette. Un seul dessin SVG, identique sur tous les écrans ;
  * seules les expressions (yeux, sourcils, bec, ailes) et les accessoires changent.
  */
-export function Plume({ mood = 'neutral', size = 160, accessories, bounceKey, className = '', talking }: Props) {
-  const equipped = useSave((s) => s.equipped)
-  const acc = accessories ?? equipped
+function Owl({ mood = 'neutral', size = 160, accessories, bounceKey, className = '', talking }: Props) {
+  const acc = accessories ?? NONE
   const speaking = useSpeaking()
   const isTalking = talking ?? speaking
   const clipId = `plume-body-${useId().replace(/:/g, '')}`
@@ -55,7 +82,7 @@ export function Plume({ mood = 'neutral', size = 160, accessories, bounceKey, cl
       width={size}
       height={size * 1.15}
       role="img"
-      aria-label="Plume la chouette"
+      aria-label={`${COMPANION_BY_ID.owl.name} ${COMPANION_BY_ID.owl.kind}`}
     >
       <defs>
         <clipPath id={clipId}>
@@ -63,7 +90,7 @@ export function Plume({ mood = 'neutral', size = 160, accessories, bounceKey, cl
         </clipPath>
       </defs>
       {/* Objets portés derrière Plume (sac, cape…) */}
-      {renderLayer('back', acc, clip)}
+      {renderLayer('back', acc, clip, 'owl')}
 
       {/* Aigrettes */}
       <path d="M54 72 L44 38 Q64 44 80 60 Z" fill={C.tuft} />
@@ -97,7 +124,7 @@ export function Plume({ mood = 'neutral', size = 160, accessories, bounceKey, cl
       </g>
 
       {/* Habits (manteau, pull…) et bretelles */}
-      {renderLayer('body', acc, clip)}
+      {renderLayer('body', acc, clip, 'owl')}
 
       {/* Masque du visage */}
       <path
@@ -113,26 +140,31 @@ export function Plume({ mood = 'neutral', size = 160, accessories, bounceKey, cl
         </g>
       )}
 
-      <Eyes mood={mood} />
+      <Eyes mood={mood} pal={OWL_EYES} />
 
       {/* Bec */}
       <Beak mood={mood} talking={isTalking} />
 
-      {renderLayer('neck', acc, clip)}
-      {renderLayer('eyes', acc, clip)}
-      {renderLayer('head', acc, clip)}
+      {renderLayer('neck', acc, clip, 'owl')}
+      {renderLayer('eyes', acc, clip, 'owl')}
+      {renderLayer('head', acc, clip, 'owl')}
 
       {/* Pattes */}
       <g fill={C.feet}>
         <path d="M74 204 q-8 10 -2 14 q4 -6 8 -4 q2 -6 8 -2 q4 -8 -4 -10 Z" />
         <path d="M126 204 q8 10 2 14 q-4 -6 -8 -4 q-2 -6 -8 -2 q-4 -8 4 -10 Z" />
       </g>
-      {renderLayer('feet', acc, clip)}
+      {renderLayer('feet', acc, clip, 'owl')}
     </svg>
   )
 }
 
-function Eyes({ mood }: { mood: Mood }) {
+const NONE: string[] = []
+
+const OWL_EYES: EyePalette = { outline: C.outline, iris: C.iris, pupil: C.pupil, brow: C.tuft, face: C.face }
+
+export function Eyes({ mood, pal }: { mood: Mood; pal: EyePalette }) {
+  const C = { outline: pal.outline, iris: pal.iris, pupil: pal.pupil, tuft: pal.brow, face: pal.face }
   if (mood === 'joy') {
     return (
       <g stroke={C.outline} strokeWidth="6" fill="none" strokeLinecap="round">

@@ -3,11 +3,12 @@ import type { Go } from '../App'
 import { say, sayText } from '../audio/voice'
 import { sfx } from '../audio/sfx'
 import { BADGES } from '../data/rewards'
-import { COLORS, COLOR_PRICE, ITEMS, SLOTS, itemName, keyOf, onePerSlot, type Item, type Slot } from '../data/wardrobe'
+import { COLORS, COLOR_PRICE, ITEMS, SLOTS, fits, itemName, keyOf, onePerSlot, type Item, type Slot } from '../data/wardrobe'
+import { COMPANIONS, COMPANION_BY_ID, type CompanionId } from '../data/companions'
 import { Btn, GemCounter, Overlay, PlumeSays, RepeatBtn, FullscreenBtn } from '../components/ui'
 import { CheckIcon, ChestIcon, CrossIcon, GemIcon, HomeIcon, LockIcon } from '../components/Icons'
 import { ItemThumb, Plume, type Mood } from '../components/Plume'
-import { buyItem, priceOf, takeOff, useSave, wear } from '../state/store'
+import { buyCompanion, buyItem, chooseCompanion, priceOf, takeOff, useSave, wear } from '../state/store'
 import { announceBadges } from '../state/announce'
 import { ChestModal } from './ChestModal'
 
@@ -23,11 +24,15 @@ export function CollectionScreen({ go }: { go: Go }) {
   const gems = useSave((s) => s.gems)
   const badges = useSave((s) => s.badges)
   const pending = useSave((s) => s.pendingChests)
+  const companion = useSave((s) => s.companion)
+  const companions = useSave((s) => s.companions)
   const [text, setText] = useState('')
   const [mood, setMood] = useState<Mood>('smile')
   const [bounce, setBounce] = useState(0)
   const [chest, setChest] = useState(false)
-  const [slot, setSlot] = useState<Slot>('head')
+  const [slot, setSlot] = useState<Slot | 'friends'>('head')
+  /** Compagnon en attente de confirmation d'achat. */
+  const [adopt, setAdopt] = useState<CompanionId | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const colorHintSaid = useRef(false)
   /** Achat en attente de confirmation (clé « id:couleur »). */
@@ -112,9 +117,38 @@ export function CollectionScreen({ go }: { go: Go }) {
     else react('encourage', say('colorLocked', { g: COLOR_PRICE }))
   }
 
+  const tapCompanion = (id: CompanionId) => {
+    const c = COMPANION_BY_ID[id]
+    const vars = { name: c.name, kind: c.kind, g: c.price }
+    if (id === companion) return react('smile', say('companionCurrent'))
+    if (companions.includes(id)) {
+      chooseCompanion(id)
+      return react('joy', say('companionSwitch'))
+    }
+    if (gems < c.price) return react('encourage', say('companionTooExpensive', vars))
+    setAdopt(id)
+    setMood('joy')
+    setText(say('companionConfirm', vars))
+  }
+
+  const confirmAdopt = () => {
+    const id = adopt
+    setAdopt(null)
+    if (id && buyCompanion(id)) {
+      sfx('chest')
+      react('joy', say('companionBought'))
+    }
+  }
+
+  const cancelAdopt = () => {
+    setAdopt(null)
+    react('smile', say('cancelBuy'))
+  }
+
   const sel = ITEMS.find((i) => i.id === selected)
   const selItem = sel && hasItem(sel) && sel.slot === slot ? sel : undefined
-  const items = ITEMS.filter((i) => i.slot === slot)
+  // Les objets réservés à un autre compagnon ne sont pas montrés.
+  const items = ITEMS.filter((i) => i.slot === slot && fits(i, companion))
 
   return (
     <main className="screen collection-screen">
@@ -155,10 +189,54 @@ export function CollectionScreen({ go }: { go: Go }) {
               </button>
             )
           })}
+          <button
+            type="button"
+            className={`slot-tab friends-tab ${slot === 'friends' ? 'active' : ''}`}
+            aria-label="Les compagnons"
+            aria-pressed={slot === 'friends'}
+            onClick={() => {
+              sfx('tap')
+              setSlot('friends')
+              setSelected(null)
+              setText(say('companionsPick'))
+            }}
+          >
+            <Plume companion={companion === 'owl' ? 'dragon' : 'owl'} accessories={[]} size={40} talking={false} mood="smile" />
+          </button>
         </nav>
       </div>
 
-      <section className="items">
+      {slot === 'friends' && (
+        <section className="items companions">
+          {COMPANIONS.map((c) => {
+            const has = companions.includes(c.id)
+            const can = gems >= c.price
+            return (
+              <button
+                key={c.id}
+                type="button"
+                className={`item companion ${has ? 'owned' : 'locked'} ${c.id === companion ? 'on' : ''} ${!has && can ? 'affordable' : ''}`}
+                aria-label={has ? `${c.name} ${c.kind}` : `${c.name} ${c.kind}, ${c.price} gemmes`}
+                onClick={() => tapCompanion(c.id)}
+              >
+                <span className={has ? '' : 'silhouette'}>
+                  <Plume companion={c.id} size={76} mood="smile" talking={false} />
+                </span>
+                {has ? (
+                  <span className="companion-name">{c.name}</span>
+                ) : (
+                  <span className="price">
+                    {can ? <GemIcon size={22} /> : <LockIcon size={18} />}
+                    {c.price}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </section>
+      )}
+
+      <section className="items" hidden={slot === 'friends'}>
         {items.map((item) => {
           const has = hasItem(item)
           const on = !!wornKey(item)
@@ -240,6 +318,26 @@ export function CollectionScreen({ go }: { go: Go }) {
         })}
       </section>
       {chest && <ChestModal onClose={() => setChest(false)} />}
+      {adopt && (
+        <Overlay onClose={cancelAdopt}>
+          <div className="confirm-buy">
+            <Plume companion={adopt} mood="joy" size={170} bounceKey={adopt} accessories={[]} />
+            <div className="confirm-price" aria-label={`${COMPANION_BY_ID[adopt].price} gemmes`}>
+              <GemIcon size={44} />
+              <span>{COMPANION_BY_ID[adopt].price}</span>
+              <RepeatBtn size="sm" />
+            </div>
+            <div className="overlay-actions">
+              <Btn label="Non, je garde mes gemmes" onClick={cancelAdopt} size="lg">
+                <CrossIcon size={44} />
+              </Btn>
+              <Btn label="Oui, je l’adopte" onClick={confirmAdopt} variant="ok" size="lg">
+                <CheckIcon size={44} />
+              </Btn>
+            </div>
+          </div>
+        </Overlay>
+      )}
       {confirm && (
         <Overlay onClose={cancelBuy}>
           <div className="confirm-buy">

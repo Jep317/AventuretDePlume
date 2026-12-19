@@ -8,9 +8,9 @@
  */
 export const DIALOGUES = {
   // Accueil
-  splash: ['Coucou ! Je suis Plume. Touche le gros bouton pour commencer !'],
+  splash: ['Coucou ! Je suis {name}. Touche le gros bouton pour commencer !'],
   mapWelcome: ['Coucou ! Choisis une étape sur la carte.', 'Te revoilà ! Où est-ce qu’on va aujourd’hui ?'],
-  mapFirstTime: ['Coucou ! Je suis Plume, la chouette. On part à l’aventure ensemble ? Touche la dictée numéro {n} pour commencer.'],
+  mapFirstTime: ['Coucou ! Je suis {name}, {kind}. On part à l’aventure ensemble ? Touche la dictée numéro {n} pour commencer.'],
 
   mapFly: ['En route pour {island} !', 'Je m’envole vers {island} !'],
 
@@ -103,16 +103,38 @@ export const DIALOGUES = {
   wearItemColors: ['{item} ! Touche les ronds en bas pour changer la couleur.'],
   colorLocked: ['Cette couleur coûte {g} gemmes. Tu peux aussi la trouver dans un coffre !'],
   removeItem: ['D’accord, je l’enlève.'],
+  companionsPick: ['Les compagnons ! Touche un ami pour jouer avec lui.'],
+  companionSwitch: ['Coucou ! C’est moi, {name}, {kind} ! On continue l’aventure ensemble ?'],
+  companionConfirm: ['Tu veux adopter {name}, {kind}, pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non. Tu pourras toujours revenir avec moi.'],
+  companionBought: ['Bonjour ! Je suis {name}, {kind} ! Merci de m’avoir adopté ! Tu peux m’habiller dans le vestiaire.'],
+  companionTooExpensive: ['{name} coûte {g} gemmes. Continue à jouer pour en gagner !'],
+  companionCurrent: ['C’est moi, {name} ! Je suis déjà avec toi.'],
 
   // Réglages
   settingsIntro: ['Ici, tu peux changer le volume.'],
-  voiceTest: ['Bonjour ! Je suis Plume. Tu m’entends bien ?'],
+  voiceTest: ['Bonjour ! Je suis {name}. Tu m’entends bien ?'],
 } as const satisfies Record<string, readonly string[]>
 
 export type LineId = keyof typeof DIALOGUES
 
-export function line(id: LineId, vars: Record<string, string | number> = {}): string {
-  const variants = DIALOGUES[id]
+/**
+ * Répliques d'un compagnon au masculin (le dragon) : elles remplacent celles de
+ * Plume qui sont accordées au féminin (« toute belle », « la plus belle chouette »).
+ */
+const MASCULINE: Partial<Record<LineId, readonly string[]>> = {
+  confirmBuy: [
+    'Regarde comme je suis élégant avec ça ! Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
+    'Waouh ! Je suis le plus beau dragon de la montagne ! Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
+    'Hi hi ! Ça me va à merveille, non ? Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
+    'Oh là là, quelle classe ! On dirait une star ! Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
+    'Tu as vu ? Même les autres dragons vont être jaloux ! Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
+    'Je me trouve trop beau comme ça ! Tu veux m’acheter {item} pour {g} gemmes ? Touche le bouton vert pour dire oui, ou la croix pour dire non.',
+  ],
+  wearItem: ['{item} ! Ça me va bien ?', '{item} ! Je suis tout beau !', '{item} ! J’adore !'],
+}
+
+export function line(id: LineId, vars: Record<string, string | number> = {}, g: 'm' | 'f' = 'f'): string {
+  const variants = (g === 'm' && MASCULINE[id]) || DIALOGUES[id]
   const raw = variants[Math.floor(Math.random() * variants.length)]
   return raw.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''))
 }
