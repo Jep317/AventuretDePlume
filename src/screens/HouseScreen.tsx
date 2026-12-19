@@ -203,7 +203,7 @@ function HouseScene({ who, places, deco, night, doing = {}, selected, onTouch, b
         const d = doing[c]
         const body = (
           <g
-            className={`resident act-${a} ${d ? `doing doing-${d.kind}` : ''} ${selected === c ? 'is-selected' : ''}`}
+            className={`resident who-${c} act-${a} ${d ? `doing doing-${d.kind}` : ''} ${selected === c ? 'is-selected' : ''}`}
             key={d?.key ?? 'idle'}
             onClick={onTouch ? () => onTouch(c) : undefined}
           >
