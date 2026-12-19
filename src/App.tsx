@@ -11,6 +11,7 @@ import { DictationScreen } from './screens/DictationScreen'
 import { CollectionScreen } from './screens/CollectionScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { ParentScreen } from './screens/ParentScreen'
+import { HouseScreen } from './screens/HouseScreen'
 import { stopSpeaking } from './audio/voice'
 
 export type Route =
@@ -24,11 +25,12 @@ export type Route =
   | { name: 'collection' }
   | { name: 'settings' }
   | { name: 'parent' }
+  | { name: 'house' }
 
 export type Go = (r: Route) => void
 
 export default function App() {
-  const [route, setRoute] = useState<Route>({ name: 'splash' })
+  const [route, setRoute] = useState<Route>(import.meta.env.VITE_HOUSE_PREVIEW ? { name: 'house' } : { name: 'splash' })
   const go: Go = (r) => {
     stopSpeaking()
     setRoute(r)
@@ -67,6 +69,9 @@ export default function App() {
       break
     case 'parent':
       screen = <ParentScreen go={go} />
+      break
+    case 'house':
+      screen = <HouseScreen go={go} />
       break
   }
 

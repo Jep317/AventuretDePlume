@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react'
 import { DEFAULT_DICTEES } from '../data/dictees'
 import { byOrder } from '../map/activities'
-import { BADGES, CHEST_GEMS, GEMS_BLUE_STAR, GEMS_PER_DICTATION_PART, GEMS_PER_STAR } from '../data/rewards'
+import { BADGES, CHEST_GEMS, GEMS_BLUE_STAR, GEMS_PER_DICTATION_PART, GEMS_PER_STAR, HEARTS_BLUE_STAR, HEARTS_CHALLENGE, HEARTS_MAX, HEARTS_TRAINING } from '../data/rewards'
 import { earnsBlueStar, plainText } from '../engine/dictation'
 import { ALL_KEYS, COLOR_PRICE, ITEMS, SHARED_ITEMS, fits, keyOf, normalizeKey, onePerSlot, parseKey } from '../data/wardrobe'
 import { COMPANION_BY_ID, COMPANION_COLOR_PRICE, DEFAULT_COMPANION, baseColor, colorKey, isCompanion, isCompanionColor, type CompanionId } from '../data/companions'
+import { FURNITURE_BY_ID, houseKey, housePrice, isHouseKey, ownsHouse, type FurnitureId } from '../house/catalog'
 import type { Dictee, DicteeProgress, HistoryEntry, Outcome, WordStats } from '../engine/types'
 import { GAUGE_ERROR, GAUGE_GAIN, GEMS_FOR, MASTERY_DELTA, MASTERY_MAX, clamp, emptyStats } from '../engine/scoring'
 
@@ -53,6 +54,28 @@ export interface SaveData {
   seenIntro: boolean
   /** Dictées fournies avec le jeu que le parent a supprimées (à ne pas réajouter). */
   removedDefaults: string[]
+  /** Cœurs de la maison des compagnons (0 à HEARTS_MAX). */
+  hearts: number
+  /** Maison : activité de chaque compagnon à la dernière visite (pour en changer). */
+  houseLast: Record<string, string>
+  /** Objets de maison achetés : « meuble:modèle:couleur ». */
+  houseOwned: string[]
+  /** Modèle choisi pour chaque meuble : meuble → « modèle:couleur » (absent = celui d'origine). */
+  houseChosen: Record<string, string>
+  /** Nombre de visites de la maison (le jardin pousse d'un cran par visite). */
+  houseVisits: number
+  /** Plante du jardin magique : espèce et visite où elle a été semée. */
+  garden: { kind: string; planted: number } | null
+  harvests: number
+  /** Photos de groupe (12 au plus) : places des compagnons, nuit, décor du moment. */
+  photos: HousePhoto[]
+}
+
+export interface HousePhoto {
+  t: number
+  places: Record<string, string>
+  night: boolean
+  deco: Record<string, string>
 }
 
 export function defaultSave(): SaveData {
@@ -75,6 +98,14 @@ export function defaultSave(): SaveData {
     settings: { volume: 0.9, sfx: true, voiceURI: null, rate: 0.9, sayContext: true, layout: 'abc', showBubbles: true, sayLetters: true },
     seenIntro: false,
     removedDefaults: [],
+    hearts: 0,
+    houseLast: {},
+    houseOwned: [],
+    houseChosen: {},
+    houseVisits: 0,
+    garden: null,
+    harvests: 0,
+    photos: [],
   }
 }
 
@@ -178,6 +209,22 @@ export function sanitize(raw: unknown): SaveData {
     colorOf,
     badges: Array.isArray(r.badges) ? r.badges : [],
     removedDefaults: removed,
+    hearts: clamp(Math.floor(Number(r.hearts) || 0), 0, HEARTS_MAX),
+    houseOwned: Array.isArray(r.houseOwned) ? [...new Set((r.houseOwned as unknown[]).filter(isHouseKey))] : [],
+    houseChosen: cleanChosen(r.houseChosen, Array.isArray(r.houseOwned) ? (r.houseOwned as unknown[]).filter(isHouseKey) : []),
+    houseVisits: Math.max(0, Math.floor(Number(r.houseVisits) || 0)),
+    garden:
+      r.garden && typeof r.garden === 'object' && typeof (r.garden as { kind?: unknown }).kind === 'string'
+        ? { kind: (r.garden as { kind: string }).kind, planted: Math.max(0, Number((r.garden as { planted?: unknown }).planted) || 0) }
+        : null,
+    harvests: Math.max(0, Math.floor(Number(r.harvests) || 0)),
+    photos: Array.isArray(r.photos)
+      ? (r.photos as HousePhoto[])
+          .filter((p) => p && typeof p === 'object' && typeof p.places === 'object' && p.places)
+          .map((p) => ({ t: Number(p.t) || 0, places: p.places, night: !!p.night, deco: typeof p.deco === 'object' && p.deco ? p.deco : {} }))
+          .slice(-12)
+      : [],
+    houseLast: typeof r.houseLast === 'object' && r.houseLast && !Array.isArray(r.houseLast) ? (r.houseLast as Record<string, string>) : {},
     totals: { ...base.totals, ...(r.totals ?? {}) },
     settings: { ...base.settings, ...(r.settings ?? {}) },
   }
@@ -244,6 +291,92 @@ export interface Gains {
   /** La jauge vient d'atteindre 100 (à chaque tour d'entraînement, pas seulement le premier). */
   gaugeReached?: boolean
   chest: boolean
+  /** Cœurs réellement ajoutés (0 si la réserve est pleine). */
+  hearts?: number
+  /** Cœurs mérités mais pas ajoutés car la réserve est pleine. */
+  heartsFull?: boolean
+}
+
+/** Ajoute des cœurs sans dépasser la réserve. */
+function addHearts(s: SaveData, n: number): { s: SaveData; hearts: number; heartsFull: boolean } {
+  const hearts = Math.max(0, Math.min(n, HEARTS_MAX - s.hearts))
+  return { s: hearts ? { ...s, hearts: s.hearts + hearts } : s, hearts, heartsFull: n > 0 && hearts < n }
+}
+
+/** Garde seulement les choix valides et possédés. */
+function cleanChosen(raw: unknown, owned: string[]): Record<string, string> {
+  const out: Record<string, string> = {}
+  if (!raw || typeof raw !== 'object') return out
+  for (const [f, v] of Object.entries(raw as Record<string, unknown>)) {
+    const furn = FURNITURE_BY_ID[f as FurnitureId]
+    if (!furn || typeof v !== 'string') continue
+    const [m, c] = v.split(':')
+    if (ownsHouse(owned, furn, m, c)) out[f] = v
+  }
+  return out
+}
+
+/** Acheter un objet de maison (et le mettre). Renvoie false s'il manque des gemmes. */
+export function buyHouseItem(f: FurnitureId, model: string, color: string): boolean {
+  let ok = false
+  setState((s) => {
+    const furn = FURNITURE_BY_ID[f]
+    const m = furn?.models.find((x) => x.id === model)
+    const c = m?.colors.find((x) => x.id === color)
+    if (!furn || !m || !c) return s
+    const price = housePrice(s.houseOwned, furn, m, c)
+    if (s.gems < price) return s
+    ok = true
+    const owned = price > 0 ? [...s.houseOwned, houseKey(f, model, color)] : s.houseOwned
+    return { ...s, gems: s.gems - price, houseOwned: owned, houseChosen: { ...s.houseChosen, [f]: `${model}:${color}` } }
+  })
+  return ok
+}
+
+/** Mettre un objet de maison déjà possédé. */
+export function chooseHouseItem(f: FurnitureId, model: string, color: string) {
+  setState((s) => {
+    const furn = FURNITURE_BY_ID[f]
+    if (!furn || !ownsHouse(s.houseOwned, furn, model, color)) return s
+    return { ...s, houseChosen: { ...s.houseChosen, [f]: `${model}:${color}` } }
+  })
+}
+
+/** Nouvelle visite de la maison : renvoie son numéro. */
+export function startHouseVisit(): number {
+  let n = 0
+  setState((s) => {
+    n = s.houseVisits + 1
+    return { ...s, houseVisits: n }
+  })
+  return n
+}
+
+export function plantSeed(kind: string) {
+  setState((s) => (s.garden ? s : { ...s, garden: { kind, planted: s.houseVisits } }))
+}
+
+export function harvest() {
+  setState((s) => (s.garden ? { ...s, garden: null, harvests: s.harvests + 1 } : s))
+}
+
+export function addPhoto(p: HousePhoto) {
+  setState((s) => ({ ...s, photos: [...s.photos, p].slice(-12) }))
+}
+
+/** Une action dans la maison : 1 cœur. Renvoie false s'il n'y en a plus. */
+export function spendHeart(): boolean {
+  let ok = false
+  setState((s) => {
+    if (s.hearts <= 0) return s
+    ok = true
+    return { ...s, hearts: s.hearts - 1 }
+  })
+  return ok
+}
+
+export function setHouseLast(places: Record<string, string>) {
+  setState((s) => ({ ...s, houseLast: places }))
 }
 
 function awardBadges(s: SaveData, ids: string[]): { s: SaveData; newBadges: string[] } {
@@ -307,7 +440,9 @@ export function recordTrainingWord(dicteeId: string, wordId: string, outcome: Ou
     if (totals.solved >= 30) b.push('words-30')
     const r = awardBadges(s, b)
     s = r.s
-    gains = { gems, badges: r.newBadges, gaugeFilled, gaugeReached, chest: gaugeFilled }
+    const h = addHearts(s, gaugeReached ? HEARTS_TRAINING : 0)
+    s = h.s
+    gains = { gems, badges: r.newBadges, gaugeFilled, gaugeReached, chest: gaugeFilled, hearts: h.hearts, heartsFull: h.heartsFull }
     return s
   })
   return gains
@@ -336,7 +471,9 @@ export function recordChallengeEnd(dicteeId: string, stars: number): Gains & { n
     if (stars === 3) b.push('three-stars')
     const r = awardBadges(s, b)
     s = r.s
-    gains = { gems, badges: r.newBadges, gaugeFilled: false, chest: true, newBest }
+    const h = addHearts(s, HEARTS_CHALLENGE)
+    s = h.s
+    gains = { gems, badges: r.newBadges, gaugeFilled: false, chest: true, newBest, hearts: h.hearts, heartsFull: h.heartsFull }
     return s
   })
   return gains
@@ -358,7 +495,9 @@ export function recordDictationEnd(dicteeId: string, results: boolean[]): Gains 
     }
     const r = awardBadges(s, blue ? ['blue-star'] : [])
     s = r.s
-    gains = { gems, badges: r.newBadges, gaugeFilled: false, chest: firstBlue, blue, firstBlue }
+    const h = addHearts(s, blue ? HEARTS_BLUE_STAR : 0)
+    s = h.s
+    gains = { gems, badges: r.newBadges, gaugeFilled: false, chest: firstBlue, blue, firstBlue, hearts: h.hearts, heartsFull: h.heartsFull }
     return s
   })
   return gains
