@@ -298,6 +298,13 @@ const SWAPS: Record<string, string[]> = {
   // s entre deux voyelles lu « z » (boison pour boisson), et l'inverse.
   s: ['z'],
   z: ['s'],
+  // Autres paires sourde/sonore et sons proches : c/g (gadeau), ch/j, m/n.
+  k: ['g'],
+  g: ['k'],
+  ʃ: ['ʒ'],
+  ʒ: ['ʃ'],
+  m: ['n'],
+  n: ['m'],
 }
 const MAX_RIVALS = 4
 /** Son d'une lettre muette finale si l'enfant la prononce. */
