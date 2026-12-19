@@ -44,6 +44,7 @@ const SONS: Record<string, [string, string]> = {
   k: ['[k]', '« keu »'],
   s: ['[s]', '« sss »'],
   ch: ['[ch]', '« che »'],
+  f: ['[f]', '« fff »'],
   r: ['[r]', '« rrr »'],
 }
 
@@ -160,6 +161,19 @@ export const GAP_TEMPLATES: string[] = [
   'd[en|an][t|muette]',
   'te[rr|double][e|efin]',
   'dem[an|an]d[er|é]',
+  // Dictée 9 : sons [p] et [b] (« chambre » : voir plus haut)
+  'bra[s|muette]',
+  'a[pp|double]ort[er|é]',
+  'apr[è|accent][s|muette]',
+  'p[en|an]d[an|an][t|muette]',
+  'br[an|an][ch|ch][e|efin]',
+  // Dictée 10 : son [é]
+  't[é|accent]l[é|accent][ph|f]on[e|efin]',
+  '[en|an]tr[er|é]',
+  'n[ez|é]',
+  'ca[h|muette]i[er|é]',
+  'j[ou|ou]rn[é|accent][e|efin]',
+  'a[nn|double][é|accent][e|efin]',
 ]
 
 const BY_WORD = new Map(GAP_TEMPLATES.map((t) => {
