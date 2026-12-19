@@ -1,5 +1,4 @@
-import type { JSX } from 'react'
-import { edge, GOLD, pair, shade, type Item } from '../wardrobeKit'
+import { edge, GOLD, pair, shade, star, type Item } from '../wardrobeKit'
 
 /**
  * Objets réservés au tricératops (`only: 'dino'`) : ils ne s'affichent au vestiaire et ne
@@ -7,28 +6,13 @@ import { edge, GOLD, pair, shade, type Item } from '../wardrobeKit'
  * repères propres à Gribouille (components/Dino.tsx) :
  * - cornes du front : base (70, 74) → pointe (62, 42) et son reflet ; corne du nez (100, 110) → (100, 94) ;
  * - collerette : ellipse (100, 88) rx 70 ry 58 derrière la tête (festons r 11 sur son bord) ;
- *   un objet « sur la collerette » se dessine dans le calque `body` HORS du corps (outsideBody)
- *   ou dans le calque `back` s'il dépasse de la collerette ;
+ *   un objet posé sur la collerette se dessine dans le calque `body`, hors de l'ellipse du corps ;
  * - queue à GAUCHE, bout vers (20, 200) : objets de queue dans le calque `feet` ;
  * - pieds : rectangles (58, 198) et (110, 198) de 32 × 20, griffes à y 215.
+ * Règle de Jérémie : seul le robot change de pièces ; Gribouille ne porte que des ACCESSOIRES,
+ * aucun objet ne remplace ni ne modifie une partie de son corps (cornes, collerette, yeux, griffes, queue).
  * Ne jamais renommer un `id` (il est dans la sauvegarde).
  */
-
-/** Ne garde du dessin que ce qui est hors du corps (pour redessiner la collerette). */
-const outsideBody = (clip: string, el: JSX.Element) => {
-  const id = `${clip.slice(5, -1)}-dino-out`
-  return (
-    <g>
-      <defs>
-        <mask id={id}>
-          <rect x="0" y="0" width="200" height="230" fill="#fff" />
-          <ellipse cx="100" cy="132" rx="64" ry="78" fill="#000" />
-        </mask>
-      </defs>
-      <g mask={`url(#${id})`}>{el}</g>
-    </g>
-  )
-}
 
 /** Point de la collerette à l'angle a (degrés), à r fois son rayon. */
 const onFrill = (a: number, r = 1) => {
@@ -125,29 +109,27 @@ export const DINO_ITEMS: Item[] = [
     },
   },
   {
-    id: 'crystalhorns',
-    name: 'les cornes de cristal',
-    g: 'fp',
+    id: 'hornrings',
+    name: 'les anneaux de cornes',
+    g: 'mp',
     slot: 'head',
-    price: 18,
-    colors: ['ciel', 'rose', 'violet', 'vert', 'dore'],
+    price: 15,
+    colors: ['dore', 'argent', 'rose', 'ciel', 'vert'],
     only: 'dino',
     parts: {
+      // Glissés sur ses trois cornes (elles restent les siennes).
       head: ({ c }) => (
-        <g strokeLinejoin="round">
+        <g fill={c} stroke={edge(c)} strokeWidth="1.5">
           {pair(
             <g>
-              <polygon points="59,77 55,54 60,33 71,50 81,75" fill={c} stroke={edge(c)} strokeWidth="2" />
-              <polygon points="60,33 71,50 66,74 59,77 55,54" fill={shade(c, 0.45)} />
-              <polygon points="60,33 71,50 81,75 66,74" fill={c} />
+              <ellipse cx="66.5" cy="62" rx="7.5" ry="3.2" />
+              <ellipse cx="64.5" cy="52" rx="5.8" ry="2.6" />
             </g>,
           )}
-          <polygon points="91,112 95,98 100,86 105,98 109,112" fill={c} stroke={edge(c)} strokeWidth="2" />
-          <polygon points="100,86 105,98 109,112 100,112" fill={shade(c, 0.45)} />
-          <g fill="#fff">
-            <circle cx="62" cy="48" r="2" />
-            <circle cx="138" cy="48" r="2" />
-            <circle cx="102" cy="100" r="1.6" />
+          <ellipse cx="100" cy="104" rx="5.5" ry="2.4" />
+          <g fill="#fff" stroke="none" opacity="0.8">
+            <circle cx="63" cy="61" r="1.3" />
+            <circle cx="133" cy="61" r="1.3" />
           </g>
         </g>
       ),
@@ -382,25 +364,6 @@ export const DINO_ITEMS: Item[] = [
   },
   // ─── Aux pieds ───
   {
-    id: 'bigclaws',
-    name: 'les grosses griffes',
-    g: 'fp',
-    slot: 'feet',
-    price: 15,
-    colors: ['blanc', 'argent', 'noir', 'dore'],
-    only: 'dino',
-    parts: {
-      feet: ({ c }) =>
-        pair(
-          <g fill={c} stroke={edge(c)} strokeWidth="1.5" strokeLinejoin="round">
-            {[64, 74, 84].map((x) => (
-              <path key={x} d={`M${x - 5} 212 Q${x} 210 ${x + 5} 212 Q${x + 3} 222 ${x - 2} 227 Q${x - 4} 220 ${x - 5} 212 Z`} />
-            ))}
-          </g>,
-        ),
-    },
-  },
-  {
     id: 'eggslippers',
     name: 'les chaussons coquilles',
     g: 'mp',
@@ -483,20 +446,20 @@ export const DINO_ITEMS: Item[] = [
   },
   // ─── Collerette et queue ───
   {
-    id: 'frillspikes',
-    name: 'les pointes de collerette',
+    id: 'frillclips',
+    name: 'les barrettes étoiles',
     g: 'fp',
     slot: 'back',
-    price: 18,
-    colors: ['jaune', 'rouge', 'violet', 'ciel', 'vert'],
+    price: 15,
+    colors: ['jaune', 'rose', 'ciel', 'violet', 'blanc'],
     only: 'dino',
     parts: {
-      // Derrière la collerette : seules les pointes dépassent.
-      back: ({ c }) => (
-        <g stroke={edge(c)} strokeWidth="2" strokeLinejoin="round">
-          {[196, 218, 244, 270, 296, 322, 344].map((a) => {
-            const big = a === 244 || a === 270 || a === 296
-            return <path key={a} d={`M${pt(onFrill(a - 7, 0.9))} L${pt(onFrill(a, big ? 1.48 : 1.36))} L${pt(onFrill(a + 7, 0.9))} Z`} fill={c} />
+      // Pincées sur le bord de la collerette.
+      body: ({ c }) => (
+        <g>
+          {[200, 228, 256, 284, 312, 340].map((a) => {
+            const p = onFrill(a, 0.96)
+            return <g key={a}>{star(p.x, p.y, 8, c, { stroke: edge(c), strokeWidth: 1.5 })}</g>
           })}
         </g>
       ),
@@ -522,30 +485,24 @@ export const DINO_ITEMS: Item[] = [
     },
   },
   {
-    id: 'fanfrill',
-    name: 'la collerette éventail',
-    g: 'f',
+    id: 'frillbow',
+    name: 'le nœud de collerette',
+    g: 'm',
     slot: 'back',
-    price: 20,
-    colors: ['bleu', 'rouge', 'violet', 'vert', 'dore'],
+    price: 15,
+    colors: ['rose', 'rouge', 'violet', 'bleu', 'jaune'],
     only: 'dino',
     parts: {
-      // Remplace la collerette : redessinée par-dessus, hors du corps.
-      body: ({ c, clip }) =>
-        outsideBody(
-          clip,
-          <g>
-            {Array.from({ length: 11 }, (_, i) => {
-              const a = 186 + i * 16.8
-              return <path key={a} d={`M100 88 L${pt(onFrill(a - 8.4, 1.12))} Q${pt(onFrill(a, 1.28))} ${pt(onFrill(a + 8.4, 1.12))} Z`} fill={i % 2 ? shade(c, 0.3) : c} stroke={edge(c)} strokeWidth="1.5" strokeLinejoin="round" />
-            })}
-            <g stroke={shade(c, -0.3)} strokeWidth="2">
-              {Array.from({ length: 12 }, (_, i) => (
-                <path key={i} d={`M100 88 L${pt(onFrill(186 + (i - 0.5) * 16.8, 1.12))}`} />
-              ))}
-            </g>
-          </g>,
-        ),
+      // Noué en haut de la collerette, à gauche.
+      body: ({ c }) => (
+        <g transform="translate(66 44) rotate(-28)" stroke={edge(c)} strokeWidth="2" strokeLinejoin="round">
+          <path d="M-4 2 L-10 20 L-4 17 L-1 23 Z" fill={shade(c, -0.12)} />
+          <path d="M4 2 L10 20 L4 17 L1 23 Z" fill={shade(c, -0.12)} />
+          <path d="M-3 0 Q-22 -16 -24 -2 Q-22 12 -3 2 Z" fill={c} />
+          <path d="M3 0 Q22 -16 24 -2 Q22 12 3 2 Z" fill={c} />
+          <ellipse cx="0" cy="1" rx="5" ry="5.5" fill={shade(c, -0.1)} />
+        </g>
+      ),
     },
   },
   {
@@ -580,25 +537,21 @@ export const DINO_ITEMS: Item[] = [
     },
   },
   {
-    id: 'tailclub',
-    name: 'la massue de queue',
-    g: 'f',
+    id: 'tailbell',
+    name: 'le grelot de queue',
+    g: 'm',
     slot: 'back',
-    price: 18,
-    colors: ['marron', 'argent', 'vert', 'violet'],
+    price: 15,
+    colors: ['rouge', 'vert', 'bleu', 'violet'],
     only: 'dino',
     parts: {
-      // Au bout de la queue (à gauche), dessinée dans le calque des pieds.
+      // Ruban noué près du bout de la queue (à gauche), dans le calque des pieds.
       feet: ({ c }) => (
         <g>
-          <ellipse cx="20" cy="200" rx="17" ry="13" fill={c} stroke={edge(c)} strokeWidth="2.5" />
-          <g fill={shade(c, 0.22)} stroke={edge(c)} strokeWidth="1.5">
-            <circle cx="9" cy="192" r="6" />
-            <circle cx="9" cy="208" r="6" />
-            <circle cx="24" cy="188" r="5" />
-            <circle cx="24" cy="212" r="5" />
-          </g>
-          <circle cx="18" cy="200" r="4" fill={shade(c, -0.2)} />
+          <rect x="25" y="194" width="8" height="19" rx="3" fill={c} stroke={edge(c)} strokeWidth="1.5" transform="rotate(19 29 204)" />
+                    <path d="M27 221 Q27 211 33 211 Q39 211 39 221 Z" fill={GOLD} stroke={shade(GOLD, -0.3)} strokeWidth="1.5" />
+          <rect x="25" y="220" width="16" height="3" rx="1.5" fill={shade(GOLD, -0.2)} />
+          <circle cx="33" cy="224.5" r="1.8" fill={shade(GOLD, -0.4)} />
         </g>
       ),
     },
