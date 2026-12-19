@@ -162,23 +162,27 @@ export const FOX_ITEMS: Item[] = [
   },
   // Yeux et visage
   {
-    id: 'foxFreckles',
-    name: 'les taches de rousseur',
+    id: 'foxMushroomglasses',
+    name: 'les lunettes champignons',
     g: 'fp',
     slot: 'eyes',
     price: 15,
-    colors: ['marron', 'orange', 'rose', 'dore'],
+    colors: ['rouge', 'orange', 'violet', 'marron'],
     only: 'fox',
     parts: {
-      eyes: ({ c }) =>
-        pair(
-          <g fill={c}>
-            <circle cx="50" cy="114" r="2.8" />
-            <circle cx="58" cy="120" r="2.8" />
-            <circle cx="60" cy="111" r="2.8" />
-            <circle cx="68" cy="118" r="2.8" />
-          </g>,
-        ),
+      eyes: ({ c }) => (
+        <g>
+          <path d="M97 92 Q100 88 103 92" stroke="#8D6E63" strokeWidth="5" fill="none" strokeLinecap="round" />
+          {pair(
+            <g>
+              <circle cx="74" cy="96" r="25" fill="rgba(255,255,255,0.18)" stroke="#8D6E63" strokeWidth="5" />
+              <path d="M50 78 Q52 58 74 58 Q96 58 98 78 Q74 72 50 78 Z" fill={c} stroke={edge(c)} strokeWidth="2" strokeLinejoin="round" />
+              <circle cx="64" cy="68" r="3" fill="#fff" />
+              <circle cx="80" cy="65" r="2.5" fill="#fff" />
+            </g>,
+          )}
+        </g>
+      ),
     },
   },
   {
@@ -259,18 +263,24 @@ export const FOX_ITEMS: Item[] = [
   },
   // Habits
   {
-    id: 'foxHeartpatch',
-    name: 'la tache cœur',
-    g: 'f',
+    id: 'foxAcornsweater',
+    name: 'le pull à gland',
+    g: 'm',
     slot: 'body',
     price: 18,
-    colors: ['rose', 'blanc', 'jaune', 'ciel'],
+    colors: ['vert', 'jaune', 'ciel', 'rose', 'rouge'],
     only: 'fox',
     parts: {
-      body: ({ c }) => (
+      body: ({ c, clip }) => (
         <g>
-          <path d="M100 204 Q44 172 62 142 Q80 120 100 144 Q120 120 138 142 Q156 172 100 204 Z" fill={c} stroke={edge(c)} strokeWidth="2" strokeLinejoin="round" />
-          <path d="M72 150 Q78 140 88 142" stroke={shade(c, 0.6)} strokeWidth="5" fill="none" strokeLinecap="round" />
+          <g clipPath={clip}>
+            <rect x="30" y="118" width="140" height="104" fill={c} />
+            <rect x="30" y="198" width="140" height="10" fill={shade(c, -0.2)} />
+          </g>
+          <path d="M60 124 Q100 140 140 124" stroke={shade(c, -0.2)} strokeWidth="8" fill="none" strokeLinecap="round" />
+          <path d="M86 166 Q86 188 100 192 Q114 188 114 166 Z" fill="#C98B4E" />
+          <path d="M82 168 Q82 152 100 152 Q118 152 118 168 Z" fill="#8D5A34" />
+          <path d="M100 152 V146" stroke="#8D5A34" strokeWidth="4" strokeLinecap="round" />
         </g>
       ),
     },
@@ -427,30 +437,27 @@ export const FOX_ITEMS: Item[] = [
     },
   },
   {
-    id: 'foxVelvetpaws',
-    name: 'les pattes de velours',
-    g: 'fp',
+    id: 'foxSlippers',
+    name: 'les chaussons de laine',
+    g: 'mp',
     slot: 'feet',
     price: 15,
-    colors: ['rose', 'blanc', 'noir', 'marron'],
+    colors: ['rose', 'blanc', 'ciel', 'violet'],
     only: 'fox',
     parts: {
       feet: ({ c }) =>
         pair(
           <g>
-            <ellipse cx="74" cy="212" rx="16" ry="10" fill={c} stroke={edge(c)} strokeWidth="2" />
-            <ellipse cx="74" cy="214" rx="6" ry="4.5" fill={shade(c, -0.25)} />
-            <circle cx="64" cy="207" r="3" fill={shade(c, -0.25)} />
-            <circle cx="74" cy="205" r="3" fill={shade(c, -0.25)} />
-            <circle cx="84" cy="207" r="3" fill={shade(c, -0.25)} />
+            <path d="M56 218 Q56 198 74 198 Q92 198 92 218 Z" fill={c} stroke={edge(c)} strokeWidth="2" strokeLinejoin="round" />
+            <path d="M60 206 Q74 200 88 206" stroke={shade(c, -0.15)} strokeWidth="3" fill="none" strokeLinecap="round" />
+            <circle cx="74" cy="198" r="6" fill={shade(c, 0.5)} stroke={edge(c)} strokeWidth="1.5" />
           </g>,
         ),
     },
   },
-  // Queue et dos
   {
-    id: 'foxTailstars',
-    name: 'les étoiles de queue',
+    id: 'foxStarclips',
+    name: 'les barrettes étoiles',
     g: 'fp',
     slot: 'back',
     price: 15,
@@ -459,9 +466,9 @@ export const FOX_ITEMS: Item[] = [
     parts: {
       feet: ({ c }) => (
         <g>
+          <path d="M164 176 H184 M150 198 H166" stroke={shade(c, -0.35)} strokeWidth="4" strokeLinecap="round" />
           {star(174, 176, 11, c, { stroke: edge(c), strokeWidth: 2 })}
           {star(158, 198, 8, c, { stroke: edge(c), strokeWidth: 2 })}
-          {star(182, 196, 6, c, { stroke: edge(c), strokeWidth: 2 })}
         </g>
       ),
     },
