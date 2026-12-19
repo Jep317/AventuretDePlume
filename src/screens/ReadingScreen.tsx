@@ -123,6 +123,12 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   // un texte arrivé avant (celui de l'essai précédent, souvent en retard) ne guide pas Plume.
   const googleAt = useRef(new Map<string, number>())
   const segStartAt = useRef(0)
+  // Dernier texte (même provisoire) du navigateur. Sans aucun mot écrit depuis le début du
+  // morceau, rien n'est validé : le clavier et les bruits n'écrivent rien (choix de Jérémie).
+  // Le navigateur ne valide toujours rien lui-même.
+  const googleAnyAt = useRef(0)
+  const googleDown = useRef(false)
+  const googleGate = () => pronGoogle && !!googleListener.current && !googleDown.current
   /** Phrases : mots validés (jamais retirés), numéro du morceau en cours, analyse progressive en cours. */
   const pr = useRef({ ok: new Set<number>(), seq: 0, partialBusy: false, retry: new Set<number>(), heard: 0 })
   const nudgeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -325,12 +331,18 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     if (!googleListener.current)
       googleListener.current = listen(
         (alts, final, key) => {
+          if (alts[0]) googleAnyAt.current = performance.now()
           if (final && alts[0]) {
             googleHeard.current.set(key, alts[0])
             googleAt.current.set(key, performance.now())
           }
         },
-        (m) => (m === 'denied' || m === 'unsupported') && setGoogle('indisponible ici'),
+        (m) => {
+          if (m === 'denied' || m === 'unsupported') {
+            googleDown.current = true
+            setGoogle('indisponible ici')
+          }
+        },
       )
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [micOn, end, engine, pronGoogle])
@@ -385,6 +397,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     if (!sentences || st.current.busy || p.partialBusy) return
     // Relecture de mots isolés (d'autres mots déjà validés après) : pas d'analyse en cours de route.
     if (p.ok.size && [...p.ok].some((k) => k > firstTodo())) return
+    if (googleGate() && googleAnyAt.current < segStartAt.current) return
     const i = st.current.index
     const seq = p.seq
     p.partialBusy = true
@@ -419,6 +432,13 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
       }
     if (pronGoogle && googleListener.current && !googleHeard.current.size)
       for (let w = 0; w < 6 && !googleHeard.current.size; w++) await new Promise((r) => setTimeout(r, 100))
+    // Rien écrit du tout pendant ce morceau : on attend encore un peu, puis on l'ignore.
+    if (googleGate() && !googleHeard.current.size && googleAnyAt.current < segStartAt.current)
+      for (let w = 0; w < 10 && !googleHeard.current.size; w++) await new Promise((r) => setTimeout(r, 100))
+    if (googleGate() && !googleHeard.current.size && googleAnyAt.current < segStartAt.current) {
+      setLast('morceau ignoré : le navigateur n’y a entendu aucun mot (bruit, clavier ?)')
+      return
+    }
     const heardNow = [...googleHeard.current.values()].join(' ')
     const ranges = chooseRange(items[i].text, p.ok, heardNow)
     setAnalyzing(true)
