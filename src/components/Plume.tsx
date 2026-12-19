@@ -21,6 +21,8 @@ interface Props {
   talking?: boolean
   /** Compagnon à dessiner ; par défaut celui que l'enfant a choisi. */
   companion?: CompanionId
+  /** Couleur du compagnon ; par défaut celle choisie par l'enfant. */
+  color?: string
 }
 
 /** Couleurs des yeux et des sourcils (chaque compagnon a les siennes). */
@@ -58,18 +60,29 @@ export function Plume(props: Props) {
   const chosen = useSave((s) => s.companion)
   const equipped = useSave((s) => s.equipped)
   const outfits = useSave((s) => s.outfits)
+  const colorOf = useSave((s) => s.colorOf)
   const who = props.companion ?? chosen
   // Tenue : celle portée si c'est le compagnon choisi, sinon celle qu'il garde de côté.
   const accessories = props.accessories ?? (who === chosen ? equipped : (outfits[who] ?? NONE))
   const Art = ART_OF[who] ?? Owl
-  return <Art {...props} accessories={accessories} />
+  const color = props.color ?? colorOf[who]
+  return <Art {...props} accessories={accessories} color={color} />
 }
 
 /**
  * Plume, la chouette. Un seul dessin SVG, identique sur tous les écrans ;
  * seules les expressions (yeux, sourcils, bec, ailes) et les accessoires changent.
  */
-function Owl({ mood = 'neutral', size = 160, accessories, bounceKey, className = '', talking }: Props) {
+/** Couleurs en plus de Plume (15 gemmes chacune) : seules les plumes changent. */
+const OWL_VARIANTS: Record<string, Partial<typeof BASE_C>> = {
+  rose: { body: '#F28AB2', bodyDark: '#D9668F', tuft: '#B04D78', wingTip: '#FBC4D8' },
+  violet: { body: '#9C86E0', bodyDark: '#7A63C7', tuft: '#5B45A8', wingTip: '#C9B8F5' },
+  orange: { body: '#F5A45A', bodyDark: '#D9823A', tuft: '#B5602A', wingTip: '#F7D038' },
+}
+
+function Owl({ mood = 'neutral', size = 160, accessories, bounceKey, className = '', talking, color }: Props) {
+  const C = { ...BASE_C, ...(color ? OWL_VARIANTS[color] : undefined) }
+  const eyePal: EyePalette = { ...OWL_EYES, brow: C.tuft }
   const acc = accessories ?? NONE
   const speaking = useSpeaking()
   const isTalking = talking ?? speaking
@@ -144,7 +157,7 @@ function Owl({ mood = 'neutral', size = 160, accessories, bounceKey, className =
         </g>
       )}
 
-      <Eyes mood={mood} pal={OWL_EYES} />
+      <Eyes mood={mood} pal={eyePal} />
 
       {/* Bec */}
       <Beak mood={mood} talking={isTalking} />
@@ -168,6 +181,7 @@ const NONE: string[] = []
 /** Dessin de chaque compagnon (ajouter ici un nouveau compagnon). */
 const ART_OF: Record<CompanionId, (p: Props) => JSX.Element> = { owl: Owl, dragon: Dragon, robot: Robot, dino: Dino, fox: Fox }
 
+const BASE_C = C
 const OWL_EYES: EyePalette = { outline: C.outline, iris: C.iris, pupil: C.pupil, brow: C.tuft, face: C.face }
 
 export function Eyes({ mood, pal }: { mood: Mood; pal: EyePalette }) {

@@ -4,7 +4,7 @@ import { byOrder } from '../map/activities'
 import { BADGES, CHEST_GEMS, GEMS_BLUE_STAR, GEMS_PER_DICTATION_PART, GEMS_PER_STAR } from '../data/rewards'
 import { earnsBlueStar, plainText } from '../engine/dictation'
 import { ALL_KEYS, COLOR_PRICE, ITEMS, SHARED_ITEMS, fits, keyOf, normalizeKey, onePerSlot, parseKey } from '../data/wardrobe'
-import { COMPANION_BY_ID, DEFAULT_COMPANION, isCompanion, type CompanionId } from '../data/companions'
+import { COMPANION_BY_ID, COMPANION_COLOR_PRICE, DEFAULT_COMPANION, baseColor, colorKey, isCompanion, isCompanionColor, type CompanionId } from '../data/companions'
 import type { Dictee, DicteeProgress, HistoryEntry, Outcome, WordStats } from '../engine/types'
 import { GAUGE_ERROR, GAUGE_GAIN, GEMS_FOR, MASTERY_DELTA, MASTERY_MAX, clamp, emptyStats } from '../engine/scoring'
 
@@ -43,6 +43,10 @@ export interface SaveData {
   companions: CompanionId[]
   /** Tenue gardée de côté par chaque compagnon qui n'est pas choisi. */
   outfits: Partial<Record<CompanionId, string[]>>
+  /** Couleurs de compagnon achetées (« dragon:bleu ») ; la couleur d'origine est toujours là. */
+  companionColors: string[]
+  /** Couleur choisie pour chaque compagnon (absente = couleur d'origine). */
+  colorOf: Partial<Record<CompanionId, string>>
   badges: string[]
   totals: { solved: number; perfects: number }
   settings: Settings
@@ -64,6 +68,8 @@ export function defaultSave(): SaveData {
     companion: DEFAULT_COMPANION,
     companions: [DEFAULT_COMPANION],
     outfits: {},
+    companionColors: [],
+    colorOf: {},
     badges: [],
     totals: { solved: 0, perfects: 0 },
     settings: { volume: 0.9, sfx: true, voiceURI: null, rate: 0.9, sayContext: true, layout: 'abc', showBubbles: true, sayLetters: true },
@@ -139,6 +145,22 @@ export function sanitize(raw: unknown): SaveData {
   const rawOutfits = (r.outfits && typeof r.outfits === 'object' ? r.outfits : {}) as Record<string, unknown>
   const outfits: SaveData['outfits'] = {}
   for (const who of companions) if (who !== companion && rawOutfits[who]) outfits[who] = outfitOf(who, rawOutfits[who])
+  // Couleurs des compagnons (ajoutées le 19/12).
+  const companionColors = [
+    ...new Set(
+      (Array.isArray(r.companionColors) ? r.companionColors : []).filter((k): k is string => {
+        if (typeof k !== 'string') return false
+        const [who, c] = k.split(':')
+        return isCompanion(who) && isCompanionColor(who, c) && c !== baseColor(who)
+      }),
+    ),
+  ]
+  const rawColorOf = (r.colorOf && typeof r.colorOf === 'object' ? r.colorOf : {}) as Record<string, unknown>
+  const colorOf: SaveData['colorOf'] = {}
+  for (const who of companions) {
+    const c = rawColorOf[who]
+    if (typeof c === 'string' && companionColors.includes(colorKey(who, c))) colorOf[who] = c
+  }
   return {
     ...base,
     ...r,
@@ -152,6 +174,8 @@ export function sanitize(raw: unknown): SaveData {
     companion,
     companions,
     outfits,
+    companionColors,
+    colorOf,
     badges: Array.isArray(r.badges) ? r.badges : [],
     removedDefaults: removed,
     totals: { ...base.totals, ...(r.totals ?? {}) },
@@ -452,6 +476,35 @@ export function chooseCompanion(id: CompanionId) {
     delete outfits[id]
     return { ...s, companion: id, equipped, outfits }
   })
+}
+
+/** Le compagnon a-t-il cette couleur ? (la couleur d'origine est toujours à lui) */
+export function hasCompanionColor(s: SaveData, who: CompanionId, color: string) {
+  return color === baseColor(who) || s.companionColors.includes(colorKey(who, color))
+}
+
+/** Met une couleur déjà achetée au compagnon. */
+export function chooseCompanionColor(who: CompanionId, color: string) {
+  setState((s) => {
+    if (!hasCompanionColor(s, who, color)) return s
+    const colorOf = { ...s.colorOf }
+    if (color === baseColor(who)) delete colorOf[who]
+    else colorOf[who] = color
+    return { ...s, colorOf }
+  })
+}
+
+/** Achète une couleur de compagnon (15 gemmes) et la lui met tout de suite. */
+export function buyCompanionColor(who: CompanionId, color: string): boolean {
+  let ok = false
+  setState((s) => {
+    if (!s.companions.includes(who) || !isCompanionColor(who, color) || hasCompanionColor(s, who, color) || s.gems < COMPANION_COLOR_PRICE)
+      return s
+    ok = true
+    return { ...s, gems: s.gems - COMPANION_COLOR_PRICE, companionColors: [...s.companionColors, colorKey(who, color)] }
+  })
+  if (ok) chooseCompanionColor(who, color)
+  return ok
 }
 
 /** Achète un compagnon avec des gemmes et le choisit tout de suite. */

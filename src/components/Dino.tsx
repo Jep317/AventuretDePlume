@@ -1,4 +1,4 @@
-import { CompanionFrame, SimpleMouth, type CompanionArt, type CompanionProps } from './CompanionKit'
+import { CompanionFrame, paletteArt, SimpleMouth, type CompanionArt, type CompanionProps } from './CompanionKit'
 
 /**
  * Gribouille, le petit tricératops. Pour ne pas ressembler au dragon :
@@ -17,6 +17,7 @@ const K = {
   horn: '#FFF1CC',
   nail: '#FFF1CC',
 }
+const BASE = K
 
 /** Corne en cône, base (x, y) de largeur w, pointe (tx, ty). */
 const horn = (x: number, y: number, w: number, tx: number, ty: number) => (
@@ -28,7 +29,7 @@ const frillScallops = Array.from({ length: 9 }, (_, i) => {
   return { x: 100 + 70 * Math.cos(a), y: 86 + 58 * Math.sin(a) }
 })
 
-const ART: CompanionArt = {
+const make = (K: typeof BASE): CompanionArt => ({
   id: 'dino',
   body: K.body,
   eyes: { outline: '#2B2B3A', iris: '#3E9A47', pupil: '#1C2A16', brow: K.dark, face: K.body },
@@ -83,6 +84,14 @@ const ART: CompanionArt = {
       </g>
     </g>
   ),
+})
+
+/** Couleurs en plus (15 gemmes chacune) : seules les teintes qui changent. */
+const VARIANTS: Record<string, Partial<typeof BASE>> = {
+  vert: { body: '#8CCB6E', dark: '#679F4F', belly: '#DDF2CF', snout: '#B6E0A0', frill: '#F7C948', frillEdge: '#E6B030', dot: '#FFF3D6' },
+  bleu: { body: '#7FB2E8', dark: '#5A8FC9', belly: '#D5E6FA', snout: '#B2D1F3' },
+  rose: { body: '#F2A0B8', dark: '#CF7894', belly: '#FBE0E8', snout: '#F7C4D3', frill: '#B79CF0', frillEdge: '#9A7FE0', dot: '#FFF1CC' },
 }
 
-export const Dino = (p: CompanionProps) => <CompanionFrame art={ART} {...p} />
+const artOf = paletteArt(BASE, VARIANTS, make)
+export const Dino = ({ color, ...p }: CompanionProps) => <CompanionFrame art={artOf(color)} {...p} />

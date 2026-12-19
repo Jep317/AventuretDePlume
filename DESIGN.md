@@ -192,6 +192,11 @@ donc tous les objets lui vont. Même style que Plume : aplats, pas de contour sa
 `CompanionFrame` (`src/components/CompanionKit.tsx`), qui pose les calques des objets, les bras qui se lèvent,
 les joues et les yeux. Puis l'ajouter à `ART_OF` dans `Plume.tsx` et à `COMPANIONS`. Modèle le plus simple : `Robot.tsx`.
 
+**Couleurs des compagnons** (19/12, 15 gemmes chacune) : liste `colors` dans `COMPANIONS` (la 1re est
+celle d'origine), et dans le fichier du dessin un objet `VARIANTS` qui ne donne que les teintes qui changent
+(corps, ombre, visage…) ; `paletteArt` assemble la palette. Plume : `OWL_VARIANTS` dans `Plume.tsx`.
+Garder les yeux, le ventre crème et les détails clairs identiques pour que le personnage reste reconnaissable.
+
 Compagnons d'essai (19/12) : Boulon le petit robot (`#9FB8CF`, antenne `(100,26)`), Gribouille le petit
 dinosaure (`#9C8BE0`, plaques jaunes, queue à gauche), Roussette la petite renarde (`#EE8A3E`, masque crème,
 queue à droite, bout de queue `(182,146)`).

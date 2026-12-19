@@ -60,3 +60,23 @@ describe('autres compagnons', () => {
     expect(getState().equipped).toEqual(['tailribbon:rose'])
   })
 })
+
+describe('couleurs des compagnons', () => {
+  it('acheter une couleur (15 gemmes), changer, revenir à la couleur d’origine', async () => {
+    const { buyCompanionColor, chooseCompanionColor } = await import('./store')
+    replaceAll({ ...defaultSave(), gems: 40 })
+    expect(buyCompanionColor('owl', 'rose')).toBe(true)
+    expect(getState()).toMatchObject({ gems: 25, colorOf: { owl: 'rose' }, companionColors: ['owl:rose'] })
+    chooseCompanionColor('owl', 'turquoise')
+    expect(getState().colorOf.owl).toBeUndefined()
+    chooseCompanionColor('owl', 'violet') // pas achetée
+    expect(getState().colorOf.owl).toBeUndefined()
+    expect(buyCompanionColor('dragon', 'bleu')).toBe(false) // dragon pas adopté
+  })
+
+  it('sanitize écarte les couleurs inconnues et garde les bonnes', () => {
+    const s = sanitize({ ...defaultSave(), companionColors: ['owl:rose', 'owl:licorne', 'owl:turquoise', 'chat:noir'], colorOf: { owl: 'rose', dragon: 'bleu' } })
+    expect(s.companionColors).toEqual(['owl:rose'])
+    expect(s.colorOf).toEqual({ owl: 'rose' })
+  })
+})

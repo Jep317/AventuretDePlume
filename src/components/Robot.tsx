@@ -1,4 +1,4 @@
-import { CompanionFrame, SimpleMouth, type CompanionArt, type CompanionProps } from './CompanionKit'
+import { CompanionFrame, paletteArt, SimpleMouth, type CompanionArt, type CompanionProps } from './CompanionKit'
 
 /**
  * Boulon, le petit robot. Antenne et boulons d'oreilles derrière la tête,
@@ -13,8 +13,9 @@ const R = {
   yellow: '#F7C948',
   green: '#8BCF4E',
 }
+const BASE = R
 
-const ART: CompanionArt = {
+const make = (R: typeof BASE): CompanionArt => ({
   id: 'robot',
   body: R.body,
   eyes: { outline: '#2B2B3A', iris: '#2E86DE', pupil: '#1A2333', brow: R.dark, face: R.visor },
@@ -59,6 +60,14 @@ const ART: CompanionArt = {
       <rect x="110" y="204" width="34" height="15" rx="7" />
     </g>
   ),
+})
+
+/** Couleurs en plus (15 gemmes chacune) : seules les teintes qui changent. */
+const VARIANTS: Record<string, Partial<typeof BASE>> = {
+  dore: { body: '#E3B95A', dark: '#B98D2E', visor: '#FFF3D6' },
+  rose: { body: '#F0A3BE', dark: '#C97A96', visor: '#FDE7EF', coral: '#B79CF0' },
+  vert: { body: '#8CCB9B', dark: '#5FA06F', visor: '#E3F5E7' },
 }
 
-export const Robot = (p: CompanionProps) => <CompanionFrame art={ART} {...p} />
+const artOf = paletteArt(BASE, VARIANTS, make)
+export const Robot = ({ color, ...p }: CompanionProps) => <CompanionFrame art={artOf(color)} {...p} />

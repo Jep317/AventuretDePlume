@@ -4,11 +4,11 @@ import { say, sayText } from '../audio/voice'
 import { sfx } from '../audio/sfx'
 import { BADGES } from '../data/rewards'
 import { COLORS, COLOR_PRICE, ITEMS, SLOTS, fits, itemName, keyOf, onePerSlot, type Item, type Slot } from '../data/wardrobe'
-import { COMPANIONS, COMPANION_BY_ID, type CompanionId } from '../data/companions'
+import { COMPANIONS, COMPANION_BY_ID, COMPANION_COLOR_PRICE, baseColor, colorKey, type CompanionId } from '../data/companions'
 import { Btn, GemCounter, Overlay, PlumeSays, RepeatBtn, FullscreenBtn } from '../components/ui'
 import { CheckIcon, ChestIcon, CrossIcon, GemIcon, HomeIcon, LockIcon } from '../components/Icons'
 import { ItemThumb, Plume, type Mood } from '../components/Plume'
-import { buyCompanion, buyItem, chooseCompanion, priceOf, takeOff, useSave, wear } from '../state/store'
+import { buyCompanion, buyCompanionColor, buyItem, chooseCompanion, chooseCompanionColor, priceOf, takeOff, useSave, wear } from '../state/store'
 import { announceBadges } from '../state/announce'
 import { ChestModal } from './ChestModal'
 
@@ -26,6 +26,8 @@ export function CollectionScreen({ go }: { go: Go }) {
   const pending = useSave((s) => s.pendingChests)
   const companion = useSave((s) => s.companion)
   const companions = useSave((s) => s.companions)
+  const companionColors = useSave((s) => s.companionColors)
+  const colorOf = useSave((s) => s.colorOf)
   const [text, setText] = useState('')
   const [mood, setMood] = useState<Mood>('smile')
   const [bounce, setBounce] = useState(0)
@@ -33,6 +35,8 @@ export function CollectionScreen({ go }: { go: Go }) {
   const [slot, setSlot] = useState<Slot | 'friends'>('head')
   /** Compagnon en attente de confirmation d'achat. */
   const [adopt, setAdopt] = useState<CompanionId | null>(null)
+  /** Couleur de compagnon en attente de confirmation d'achat. */
+  const [repaint, setRepaint] = useState<string | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const colorHintSaid = useRef(false)
   /** Achat en attente de confirmation (clé « id:couleur »). */
@@ -140,6 +144,36 @@ export function CollectionScreen({ go }: { go: Go }) {
     }
   }
 
+  const cur = COMPANION_BY_ID[companion]
+  const curColor = colorOf[companion] ?? baseColor(companion)
+  const ownsColor = (c: string) => c === baseColor(companion) || companionColors.includes(colorKey(companion, c))
+  const colorWord = (c: string) => cur.colors.find((x) => x.id === c)?.word ?? ''
+
+  const tapCompanionColor = (c: string) => {
+    if (ownsColor(c)) {
+      chooseCompanionColor(companion, c)
+      return react('joy', say('companionColorWear', { color: colorWord(c) }))
+    }
+    if (gems < COMPANION_COLOR_PRICE) return react('encourage', say('companionColorLocked', { g: COMPANION_COLOR_PRICE }))
+    setRepaint(c)
+    setMood('joy')
+    setText(say('companionColorConfirm', { color: colorWord(c), g: COMPANION_COLOR_PRICE }))
+  }
+
+  const confirmRepaint = () => {
+    const c = repaint
+    setRepaint(null)
+    if (c && buyCompanionColor(companion, c)) {
+      sfx('chest')
+      react('joy', say('companionColorWear', { color: colorWord(c) }))
+    }
+  }
+
+  const cancelRepaint = () => {
+    setRepaint(null)
+    react('smile', say('cancelBuy'))
+  }
+
   const cancelAdopt = () => {
     setAdopt(null)
     react('smile', say('cancelBuy'))
@@ -236,6 +270,31 @@ export function CollectionScreen({ go }: { go: Go }) {
         </section>
       )}
 
+      {slot === 'friends' && (
+        <div className="color-bar" key={companion}>
+          {cur.colors.map((c) => {
+            const got = ownsColor(c.id)
+            return (
+              <button
+                key={c.id}
+                type="button"
+                className={`swatch ${got ? 'got' : 'locked'} ${c.id === curColor ? 'on' : ''} ${!got && gems >= COMPANION_COLOR_PRICE ? 'affordable' : ''}`}
+                style={{ '--sw': c.hex } as React.CSSProperties}
+                aria-label={got ? `${cur.name} en ${c.word}` : `${cur.name} en ${c.word}, ${COMPANION_COLOR_PRICE} gemmes`}
+                onClick={() => tapCompanionColor(c.id)}
+              >
+                {!got && (
+                  <span className="swatch-price">
+                    {gems >= COMPANION_COLOR_PRICE ? <GemIcon size={16} /> : <LockIcon size={14} />}
+                    {COMPANION_COLOR_PRICE}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+      )}
+
       <section className="items" hidden={slot === 'friends'}>
         {items.map((item) => {
           const has = hasItem(item)
@@ -318,6 +377,26 @@ export function CollectionScreen({ go }: { go: Go }) {
         })}
       </section>
       {chest && <ChestModal onClose={() => setChest(false)} />}
+      {repaint && (
+        <Overlay onClose={cancelRepaint}>
+          <div className="confirm-buy">
+            <Plume color={repaint} mood="joy" size={170} bounceKey={repaint} />
+            <div className="confirm-price" aria-label={`${COMPANION_COLOR_PRICE} gemmes`}>
+              <GemIcon size={44} />
+              <span>{COMPANION_COLOR_PRICE}</span>
+              <RepeatBtn size="sm" />
+            </div>
+            <div className="overlay-actions">
+              <Btn label="Non, je garde mes gemmes" onClick={cancelRepaint} size="lg">
+                <CrossIcon size={44} />
+              </Btn>
+              <Btn label="Oui, je l’achète" onClick={confirmRepaint} variant="ok" size="lg">
+                <CheckIcon size={44} />
+              </Btn>
+            </div>
+          </div>
+        </Overlay>
+      )}
       {adopt && (
         <Overlay onClose={cancelAdopt}>
           <div className="confirm-buy">

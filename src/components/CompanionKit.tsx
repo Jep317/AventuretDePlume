@@ -17,6 +17,8 @@ export interface CompanionProps {
   bounceKey?: number | string
   className?: string
   talking?: boolean
+  /** Couleur du compagnon (id de CompanionColor) ; absente = couleur d'origine. */
+  color?: string
 }
 
 export interface CompanionArt {
@@ -120,4 +122,18 @@ export function CompanionFrame({ art, mood = 'neutral', size = 160, accessories 
       {layer('feet')}
     </svg>
   )
+}
+
+/**
+ * Dessin d'un compagnon dans une de ses couleurs : la palette d'origine,
+ * complétée par les teintes de la variante. Calculé une fois par couleur.
+ */
+export function paletteArt<P extends object>(base: P, variants: Record<string, Partial<P>>, make: (p: P) => CompanionArt) {
+  const cache = new Map<string, CompanionArt>()
+  return (color?: string) => {
+    const k = color && variants[color] ? color : ''
+    let a = cache.get(k)
+    if (!a) cache.set(k, (a = make({ ...base, ...(k ? variants[k] : {}) })))
+    return a
+  }
 }
