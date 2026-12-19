@@ -7,6 +7,9 @@ import { Dragon } from './Dragon'
 import { Robot } from './Robot'
 import { Dino } from './Dino'
 import { Fox } from './Fox'
+import { Robin } from './Robin'
+import { Rabbit } from './Rabbit'
+import { Unicorn } from './Unicorn'
 
 export type Mood = 'neutral' | 'smile' | 'joy' | 'encourage' | 'surprised' | 'sad'
 
@@ -179,7 +182,7 @@ function Owl({ mood = 'neutral', size = 160, accessories, bounceKey, className =
 const NONE: string[] = []
 
 /** Dessin de chaque compagnon (ajouter ici un nouveau compagnon). */
-const ART_OF: Record<CompanionId, (p: Props) => JSX.Element> = { owl: Owl, dragon: Dragon, robot: Robot, dino: Dino, fox: Fox }
+const ART_OF: Record<CompanionId, (p: Props) => JSX.Element> = { owl: Owl, dragon: Dragon, robot: Robot, dino: Dino, fox: Fox, robin: Robin, rabbit: Rabbit, unicorn: Unicorn }
 
 const BASE_C = C
 const OWL_EYES: EyePalette = { outline: C.outline, iris: C.iris, pupil: C.pupil, brow: C.tuft, face: C.face }
