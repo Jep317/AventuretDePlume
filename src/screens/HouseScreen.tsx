@@ -209,7 +209,7 @@ function HouseScene({ who, places, deco, night, doing = {}, selected, onTouch, b
           >
             <g transform={`translate(${s.x - SIZE / 2} ${s.y - H})`}>
               <g className="resident-body">
-                <Plume companion={c} size={SIZE} mood={d || party ? 'joy' : (s.mood ?? 'neutral')} talking={false} />
+                <Plume companion={c} size={SIZE} mood={d?.kind === 'ball' ? 'smile' : d || party ? 'joy' : (s.mood ?? 'neutral')} talking={false} />
                 {!d && !party && <HandProp a={a} />}
               </g>
               {d && <ActionFx kind={d.kind} who={c} />}
@@ -985,9 +985,20 @@ function ActionFx({ kind, who }: { kind: ActionKind; who: CompanionId }) {
       )
     case 'ball':
       return (
-        <g className="fx-ball">
-          <circle cx="0" cy="0" r="16" fill="#fff" stroke="#2D3047" strokeWidth="3" />
-          <path d="M-6 -6 l6 -4 l6 4 l-2 7 h-8 z" fill="#2D3047" />
+        <g>
+          {/* ombre au sol qui suit la balle */}
+          <ellipse className="fx-ball-shadow" cx={SIZE / 2} cy={H - 4} rx="26" ry="7" fill="#2D3047" opacity="0.18" />
+          <g className="fx-ball">
+            <g className="fx-ball-spin">
+              <circle r="26" fill="#fff" />
+              <path d="M0 0 L0 -26 A26 26 0 0 1 22.5 -13 Z" fill="#EE6B6B" />
+              <path d="M0 0 L22.5 13 A26 26 0 0 1 0 26 Z" fill="#F7C948" />
+              <path d="M0 0 L-22.5 13 A26 26 0 0 1 -22.5 -13 Z" fill="#6FA8E8" />
+              <circle r="6" fill="#fff" />
+              <circle r="26" fill="none" stroke="#2D3047" strokeWidth="2.5" opacity="0.5" />
+              <ellipse cx="-9" cy="-12" rx="7" ry="4" fill="#fff" opacity="0.7" transform="rotate(-30 -9 -12)" />
+            </g>
+          </g>
         </g>
       )
     case 'hug':
