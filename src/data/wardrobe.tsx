@@ -769,6 +769,29 @@ export const ITEMS: Item[] = [
     },
   },
 
+  {
+    id: 'jersey',
+    name: 'le maillot de foot',
+    g: 'm',
+    slot: 'body',
+    price: 20,
+    colors: ['bleu', 'rouge', 'vert', 'jaune', 'blanc'],
+    parts: {
+      body: ({ c, clip }) => (
+        <g>
+          <g clipPath={clip}>
+            <rect x="20" y="116" width="160" height="106" fill={c} />
+            <rect x="20" y="116" width="22" height="106" fill={shade(c, -0.18)} />
+            <rect x="158" y="116" width="22" height="106" fill={shade(c, -0.18)} />
+            <rect x="20" y="206" width="160" height="16" fill={shade(c, -0.12)} />
+          </g>
+          <path d="M70 122 L100 146 L130 122" stroke="#fff" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <text x="100" y="190" textAnchor="middle" fontSize="34" fontWeight="900" fontFamily="Arial, sans-serif" fill={c === '#FFFFFF' || c === '#F7D038' ? '#3D3F8F' : '#fff'}>10</text>
+        </g>
+      ),
+    },
+  },
+
   // ─── Chaussures ───
   {
     id: 'boots',
@@ -848,7 +871,7 @@ export const ITEMS: Item[] = [
     g: 'fp',
     slot: 'feet',
     price: 15,
-    colors: ['jaune', 'bleu', 'vert', 'orange'],
+    colors: ['jaune', 'bleu', 'vert', 'orange', 'rose', 'noir'],
     parts: {
       feet: ({ c }) =>
         pair(
@@ -876,6 +899,29 @@ export const ITEMS: Item[] = [
             <rect x="44" y="213" width="46" height="5" rx="2" fill="#9A9DAB" />
             <circle cx="54" cy="222" r="5" fill="#3A3D52" />
             <circle cx="80" cy="222" r="5" fill="#3A3D52" />
+          </g>,
+        ),
+    },
+  },
+
+  {
+    id: 'cleats',
+    name: 'les chaussures à crampons',
+    g: 'fp',
+    slot: 'feet',
+    price: 20,
+    colors: ['noir', 'rouge', 'bleu', 'orange', 'blanc'],
+    parts: {
+      feet: ({ c }) =>
+        pair(
+          <g>
+            {[46, 58, 70, 82].map((x) => (
+              <rect key={x} x={x} y="216" width="6" height="8" rx="2" fill="#5A5D72" />
+            ))}
+            <path d="M60 198 Q74 192 88 198 V214 H50 Q42 214 42 208 Q42 202 52 202 Z" fill={c} stroke={edge(c)} strokeWidth="2" />
+            <rect x="40" y="212" width="50" height="6" rx="3" fill="#3A3D52" />
+            <path d="M56 206 Q70 200 86 206" stroke={c === '#3A3D52' ? '#F7D038' : c === '#FFFFFF' ? '#E8505B' : '#fff'} strokeWidth="3.5" fill="none" strokeLinecap="round" />
+            <path d="M68 200 l8 3 M72 196 l8 3" stroke={c === '#FFFFFF' ? '#C9CBD2' : '#fff'} strokeWidth="2.5" strokeLinecap="round" />
           </g>,
         ),
     },
@@ -979,6 +1025,31 @@ export const ITEMS: Item[] = [
             <rect x="18" y="150" width="24" height="7" fill={shade(c, -0.25)} />
           </g>,
         ),
+    },
+  },
+  {
+    id: 'tank',
+    name: 'la bouteille de plongée',
+    g: 'f',
+    slot: 'back',
+    price: 30,
+    colors: ['jaune', 'orange', 'argent', 'rouge', 'bleu'],
+    parts: {
+      back: ({ c }) => (
+        <g>
+          <rect x="164" y="76" width="10" height="12" rx="2" fill="#5A5D72" />
+          <rect x="158" y="70" width="22" height="8" rx="3" fill="#3A3D52" />
+          <rect x="146" y="86" width="40" height="104" rx="20" fill={c} stroke={edge(c)} strokeWidth="2" />
+          <rect x="152" y="94" width="8" height="84" rx="4" fill="#fff" opacity="0.35" />
+          <rect x="146" y="120" width="40" height="8" fill={shade(c, -0.25)} />
+        </g>
+      ),
+      body: () => (
+        <g>
+          <path d="M140 100 Q150 104 152 126 L146 176 L138 174 L143 128 Q140 110 132 104 Z" fill="#3A3D52" />
+          <path d="M162 76 Q150 60 138 76 Q130 88 140 98" stroke="#3A3D52" strokeWidth="5" fill="none" strokeLinecap="round" />
+        </g>
+      ),
     },
   },
   // ─── Noël (rouge d'abord, pour le Père Noël) ───
