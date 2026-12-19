@@ -8,6 +8,7 @@ import { ChestModal } from './ChestModal'
 import { Plume } from '../components/Plume'
 import { layoutArchipelago, type MapLayout } from '../map/layout'
 import { ISLANDS, islandOf } from '../map/islands'
+import { HomeIsland, HouseEmblem } from '../map/HomeIsland'
 import { NodeSymbol, activitySpeech, toLayout } from '../map/activities'
 import { LAYERS, borderOf, islandShape, sceneZoom, sceneryOf, seedOf } from '../map/scenery'
 
@@ -68,6 +69,14 @@ export function MapScreen({ go }: { go: Go }) {
   const showIsland = (id: string) => {
     const row = rowRef.current
     const col = row?.querySelector<HTMLElement>(`[data-island="${id}"]`)
+    if (id === 'home') {
+      if (row && col) {
+        row.scrollTo({ left: col.offsetLeft - (row.clientWidth - col.clientWidth) / 2, behavior: 'smooth' })
+        window.scrollTo({ top: col.getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' })
+      }
+      setText(sayText('Voici l’île de Plume, avec la maison des compagnons !'))
+      return
+    }
     const m = maps.find((x) => x.isl.id === id)
     const def = islandOf(id)
     if (row && col) {
@@ -93,9 +102,6 @@ export function MapScreen({ go }: { go: Go }) {
             </Btn>
           )}
           <FullscreenBtn />
-          <Btn label="La maison des compagnons" onClick={() => go({ name: 'house' })}>
-            <span style={{ fontSize: 30, lineHeight: 1 }}>🏠</span>
-          </Btn>
           <Btn label="Collection" onClick={() => go({ name: 'collection' })}>
             <HangerIcon size={36} />
           </Btn>
@@ -108,7 +114,7 @@ export function MapScreen({ go }: { go: Go }) {
       <PlumeSays mood="smile" text={text} size={110} />
 
       <div className="map">
-        <div className={`archipelago${maps.length === 1 ? ' single' : ''}`} ref={rowRef}>
+        <div className="archipelago" ref={rowRef}>
           {maps.map(({ isl, L }) => (
             <IslandMap
               key={isl.id}
@@ -118,9 +124,10 @@ export function MapScreen({ go }: { go: Go }) {
               onSign={() => showIsland(isl.id)}
             />
           ))}
+          <HomeIsland onOpen={() => go({ name: 'house' })} />
         </div>
       </div>
-      {maps.length > 1 && <IslandNav ids={maps.map((m) => m.isl.id)} onPick={showIsland} />}
+      <IslandNav ids={maps.map((m) => m.isl.id)} onPick={showIsland} />
       <MapArrows />
       {chest && <ChestModal onClose={() => setChest(false)} />}
     </main>
@@ -262,6 +269,9 @@ function IslandMap({ L, current, onOpen, onSign }: { L: MapLayout; current?: str
 function IslandNav({ ids, onPick }: { ids: string[]; onPick: (id: string) => void }) {
   return (
     <nav className="island-nav" aria-label="Îles">
+      <Btn label="l’île de Plume" onClick={() => onPick('home')}>
+        <HouseEmblem />
+      </Btn>
       {ISLANDS.filter((i) => ids.includes(i.id)).reverse().map((isl) => (
         <Btn key={isl.id} label={isl.name} onClick={() => onPick(isl.id)}>
           <isl.Emblem />

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { DEFAULT_DICTEES } from '../data/dictees'
 import { byOrder } from '../map/activities'
-import { BADGES, CHEST_GEMS, GEMS_BLUE_STAR, GEMS_PER_DICTATION_PART, GEMS_PER_STAR } from '../data/rewards'
+import { BADGES, CHEST_GEMS, GEMS_BLUE_STAR, GEMS_PER_DICTATION_PART, GEMS_PER_STAR, HEARTS_BLUE_STAR, HEARTS_CHALLENGE, HEARTS_MAX, HEARTS_TRAINING } from '../data/rewards'
 import { earnsBlueStar, plainText } from '../engine/dictation'
 import { ALL_KEYS, COLOR_PRICE, ITEMS, SHARED_ITEMS, fits, keyOf, normalizeKey, onePerSlot, parseKey } from '../data/wardrobe'
 import { COMPANION_BY_ID, COMPANION_COLOR_PRICE, DEFAULT_COMPANION, baseColor, colorKey, isCompanion, isCompanionColor, type CompanionId } from '../data/companions'
@@ -53,6 +53,10 @@ export interface SaveData {
   seenIntro: boolean
   /** Dictées fournies avec le jeu que le parent a supprimées (à ne pas réajouter). */
   removedDefaults: string[]
+  /** Cœurs de la maison des compagnons (0 à HEARTS_MAX). */
+  hearts: number
+  /** Maison : activité de chaque compagnon à la dernière visite (pour en changer). */
+  houseLast: Record<string, string>
 }
 
 export function defaultSave(): SaveData {
@@ -75,6 +79,8 @@ export function defaultSave(): SaveData {
     settings: { volume: 0.9, sfx: true, voiceURI: null, rate: 0.9, sayContext: true, layout: 'abc', showBubbles: true, sayLetters: true },
     seenIntro: false,
     removedDefaults: [],
+    hearts: 0,
+    houseLast: {},
   }
 }
 
@@ -178,6 +184,8 @@ export function sanitize(raw: unknown): SaveData {
     colorOf,
     badges: Array.isArray(r.badges) ? r.badges : [],
     removedDefaults: removed,
+    hearts: clamp(Math.floor(Number(r.hearts) || 0), 0, HEARTS_MAX),
+    houseLast: typeof r.houseLast === 'object' && r.houseLast && !Array.isArray(r.houseLast) ? (r.houseLast as Record<string, string>) : {},
     totals: { ...base.totals, ...(r.totals ?? {}) },
     settings: { ...base.settings, ...(r.settings ?? {}) },
   }
@@ -244,6 +252,31 @@ export interface Gains {
   /** La jauge vient d'atteindre 100 (à chaque tour d'entraînement, pas seulement le premier). */
   gaugeReached?: boolean
   chest: boolean
+  /** Cœurs réellement ajoutés (0 si la réserve est pleine). */
+  hearts?: number
+  /** Cœurs mérités mais pas ajoutés car la réserve est pleine. */
+  heartsFull?: boolean
+}
+
+/** Ajoute des cœurs sans dépasser la réserve. */
+function addHearts(s: SaveData, n: number): { s: SaveData; hearts: number; heartsFull: boolean } {
+  const hearts = Math.max(0, Math.min(n, HEARTS_MAX - s.hearts))
+  return { s: hearts ? { ...s, hearts: s.hearts + hearts } : s, hearts, heartsFull: n > 0 && hearts < n }
+}
+
+/** Une action dans la maison : 1 cœur. Renvoie false s'il n'y en a plus. */
+export function spendHeart(): boolean {
+  let ok = false
+  setState((s) => {
+    if (s.hearts <= 0) return s
+    ok = true
+    return { ...s, hearts: s.hearts - 1 }
+  })
+  return ok
+}
+
+export function setHouseLast(places: Record<string, string>) {
+  setState((s) => ({ ...s, houseLast: places }))
 }
 
 function awardBadges(s: SaveData, ids: string[]): { s: SaveData; newBadges: string[] } {
@@ -307,7 +340,9 @@ export function recordTrainingWord(dicteeId: string, wordId: string, outcome: Ou
     if (totals.solved >= 30) b.push('words-30')
     const r = awardBadges(s, b)
     s = r.s
-    gains = { gems, badges: r.newBadges, gaugeFilled, gaugeReached, chest: gaugeFilled }
+    const h = addHearts(s, gaugeReached ? HEARTS_TRAINING : 0)
+    s = h.s
+    gains = { gems, badges: r.newBadges, gaugeFilled, gaugeReached, chest: gaugeFilled, hearts: h.hearts, heartsFull: h.heartsFull }
     return s
   })
   return gains
@@ -336,7 +371,9 @@ export function recordChallengeEnd(dicteeId: string, stars: number): Gains & { n
     if (stars === 3) b.push('three-stars')
     const r = awardBadges(s, b)
     s = r.s
-    gains = { gems, badges: r.newBadges, gaugeFilled: false, chest: true, newBest }
+    const h = addHearts(s, HEARTS_CHALLENGE)
+    s = h.s
+    gains = { gems, badges: r.newBadges, gaugeFilled: false, chest: true, newBest, hearts: h.hearts, heartsFull: h.heartsFull }
     return s
   })
   return gains
@@ -358,7 +395,9 @@ export function recordDictationEnd(dicteeId: string, results: boolean[]): Gains 
     }
     const r = awardBadges(s, blue ? ['blue-star'] : [])
     s = r.s
-    gains = { gems, badges: r.newBadges, gaugeFilled: false, chest: firstBlue, blue, firstBlue }
+    const h = addHearts(s, blue ? HEARTS_BLUE_STAR : 0)
+    s = h.s
+    gains = { gems, badges: r.newBadges, gaugeFilled: false, chest: firstBlue, blue, firstBlue, hearts: h.hearts, heartsFull: h.heartsFull }
     return s
   })
   return gains

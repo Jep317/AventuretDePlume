@@ -1,0 +1,99 @@
+import { Plume } from '../components/Plume'
+import { useSave } from '../state/store'
+import { Tree, Bush } from './scenes'
+import { LAYERS, islandShape, seedOf } from './scenery'
+
+/** Hauteur de l'île de Plume sur la carte (px). */
+const HOME_H = 560
+const TOP = 40
+const BOTTOM = HOME_H - 40
+
+/** Petite maison vue de face, emblème et dessin de l'île de Plume. */
+export const HouseEmblem = ({ size = 44 }: { size?: number }) => (
+  <svg viewBox="0 0 44 44" width={size} height={size} aria-hidden="true">
+    <path d="M6 20 L22 6 L38 20 Z" fill="#D9603A" />
+    <rect x="10" y="19" width="24" height="19" rx="2" fill="#FCEBCF" />
+    <rect x="19" y="27" width="7" height="11" rx="3" fill="#C98F55" />
+    <path d="M14 26 h3 v3 h-3 z" fill="#2FB3C2" />
+    <path d="M31 25 c-2 -3 -6 -1 -4 2 l4 4 l4 -4 c2 -3 -2 -5 -4 -2 z" fill="#F0628F" />
+  </svg>
+)
+
+function HouseFacade() {
+  return (
+    <svg viewBox="0 0 240 230" width="240" height="230" aria-hidden="true">
+      <ellipse cx="120" cy="222" rx="110" ry="9" fill="#2D3047" opacity="0.08" />
+      <rect x="166" y="34" width="24" height="44" fill="#BBA894" />
+      <rect x="162" y="28" width="32" height="9" rx="3" fill="#9E8C78" />
+      <circle cx="184" cy="16" r="8" fill="#fff" opacity="0.8" />
+      <circle cx="194" cy="4" r="6" fill="#fff" opacity="0.6" />
+      <rect x="34" y="96" width="172" height="124" rx="4" fill="#FCEBCF" />
+      <rect x="34" y="210" width="172" height="12" fill="#BBA894" />
+      <path d="M18 104 L120 22 L222 104 Z" fill="#D9603A" />
+      <path d="M14 106 L120 18 L226 106" stroke="#A8402A" strokeWidth="9" fill="none" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx="120" cy="72" r="15" fill="#F4ECDD" />
+      <circle cx="120" cy="72" r="11" fill="#BFE6F3" />
+      {/* fenêtres avec volets */}
+      {[58, 146].map((x) => (
+        <g key={x}>
+          <rect x={x - 10} y="118" width="10" height="34" fill="#2FB3C2" />
+          <rect x={x + 36} y="118" width="10" height="34" fill="#2FB3C2" />
+          <rect x={x} y="118" width="36" height="34" fill="#BFE6F3" stroke="#F4ECDD" strokeWidth="4" />
+          <path d={`M${x + 18} 118 v34 M${x} 135 h36`} stroke="#F4ECDD" strokeWidth="3" />
+          <rect x={x - 4} y="154" width="44" height="7" rx="3" fill="#E07A4E" />
+          <circle cx={x + 6} cy="152" r="4" fill="#F28AB2" />
+          <circle cx={x + 18} cy="151" r="4" fill="#F7C948" />
+          <circle cx={x + 30} cy="152" r="4" fill="#B79CF0" />
+        </g>
+      ))}
+      {/* porte */}
+      <path d="M102 220 V176 q0 -18 18 -18 q18 0 18 18 V220 z" fill="#C98F55" />
+      <circle cx="130" cy="192" r="3" fill="#F7C948" />
+      <path d="M114 172 c-3 -4 -9 -1 -6 3 l6 6 l6 -6 c3 -4 -3 -7 -6 -3 z" fill="#F0628F" />
+      {/* marche */}
+      <rect x="96" y="218" width="48" height="6" rx="3" fill="#E8DFCF" />
+    </svg>
+  )
+}
+
+/** L'île de Plume : la maison des compagnons. Toucher la maison l'ouvre. */
+export function HomeIsland({ onOpen }: { onOpen: () => void }) {
+  const hearts = useSave((s) => s.hearts)
+  const owned = useSave((s) => s.companions)
+  const s = seedOf('home')
+  const shown = owned.slice(0, 5)
+  return (
+    <div className="map-inner home-island" data-island="home" style={{ height: HOME_H }}>
+      <svg className="map-bg" viewBox={`0 0 100 ${HOME_H}`} preserveAspectRatio="none" aria-hidden="true">
+        <path d={islandShape(TOP, BOTTOM, LAYERS.lagoon, s, 30)} className="map-lagoon" />
+        <path d={islandShape(TOP, BOTTOM, LAYERS.shore, s, 10)} fill="#F3E3BC" />
+        <path d={islandShape(TOP, BOTTOM, LAYERS.ridge, s)} fill="#B4D99A" />
+        <path d={islandShape(TOP, BOTTOM, LAYERS.land, s, -6)} fill="#C9E8B4" />
+      </svg>
+      <div className="home-decor" style={{ left: '20%', top: 130 }}>
+        <svg viewBox="0 0 120 150" width="110" height="138" aria-hidden="true">
+          <Tree x={60} y={140} k={2.2} fruit="#EE5A5A" />
+        </svg>
+      </div>
+      <div className="home-decor" style={{ left: '82%', top: 380 }}>
+        <svg viewBox="0 0 120 90" width="100" height="75" aria-hidden="true">
+          <Bush x={60} y={80} k={2} flower="#F28AB2" />
+        </svg>
+      </div>
+      <button type="button" className="home-house" onClick={onOpen} aria-label="La maison des compagnons">
+        <HouseFacade />
+        <span className={`home-hearts ${hearts ? '' : 'empty'}`}>
+          <span>♥</span> {hearts}
+        </span>
+      </button>
+      <div className="home-friends" aria-hidden="true">
+        {shown.map((c) => (
+          <Plume key={c} companion={c} size={shown.length > 3 ? 44 : 54} mood="smile" talking={false} />
+        ))}
+      </div>
+      <div className="home-sign" aria-hidden="true">
+        <HouseEmblem size={38} />
+      </div>
+    </div>
+  )
+}

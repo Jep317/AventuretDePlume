@@ -21,6 +21,7 @@ import { Keyboard } from '../components/Keyboard'
 import { Slots } from '../components/Slots'
 import type { Mood } from '../components/Plume'
 import { Btn, Confetti, Gauge, GemCounter, Overlay, PlumeSays, FullscreenBtn } from '../components/ui'
+import { HeartWin } from '../components/ui'
 import {
   ArrowRightIcon,
   BackIcon,
@@ -58,6 +59,7 @@ export function TrainingScreen({ go, id }: { go: Go; id: string }) {
   const [gemBump, setGemBump] = useState(0)
   const [flash, setFlash] = useState<'idle' | 'wrong'>('idle')
   const [gaugeFull, setGaugeFull] = useState(false)
+  const [heartWin, setHeartWin] = useState<{ n?: number; full?: boolean }>({})
   const lastWrong = useRef<string | undefined>(undefined)
   const needSpace = charsNeeded(d.words.map((w) => w.text)).has(' ')
 
@@ -101,6 +103,7 @@ export function TrainingScreen({ go, id }: { go: Go; id: string }) {
         }
         announceBadges(g.badges)
         if (g.gaugeReached) {
+          setHeartWin({ n: g.hearts, full: g.heartsFull })
           say('gaugeFull', {}, { queue: true })
           setTimeout(() => {
             sfx('fanfare')
@@ -249,6 +252,7 @@ export function TrainingScreen({ go, id }: { go: Go; id: string }) {
         <Overlay>
           <Confetti />
           <Plume mood="joy" size={160} bounceKey="full" />
+          <HeartWin n={heartWin.n} full={heartWin.full} />
           <div className="overlay-actions">
             <Btn label="Défi final" size="xl" className="gold" onClick={() => go({ name: 'challenge', id })}>
               <TrophyIcon size={64} />

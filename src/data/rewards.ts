@@ -25,3 +25,12 @@ export const GEMS_PER_STAR = 5
 /** Dictée complète : gemmes par morceau bien écrit, et bonus de l'étoile bleue. */
 export const GEMS_PER_DICTATION_PART = 1
 export const GEMS_BLUE_STAR = 10
+
+/**
+ * Cœurs de la maison des compagnons (choix de Jérémie, 19/12) : 1 cœur = 1 action
+ * (nourrir, balle, action spéciale ; le câlin est gratuit). Gagnés seulement en fin d'exercice.
+ */
+export const HEARTS_MAX = 20
+export const HEARTS_TRAINING = 1 // jauge d'entraînement remplie (à chaque tour)
+export const HEARTS_CHALLENGE = 2 // défi terminé
+export const HEARTS_BLUE_STAR = 5 // grande dictée entièrement réussie

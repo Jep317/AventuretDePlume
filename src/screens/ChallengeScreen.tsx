@@ -11,6 +11,7 @@ import { Keyboard } from '../components/Keyboard'
 import { Slots } from '../components/Slots'
 import { Plume, type Mood } from '../components/Plume'
 import { Btn, Confetti, Overlay, PlumeSays, Stars, FullscreenBtn } from '../components/ui'
+import { HeartWin } from '../components/ui'
 import {
   ArrowRightIcon,
   BackIcon,
@@ -48,7 +49,7 @@ export function ChallengeScreen({ go, id }: { go: Go; id: string }) {
   const [text, setText] = useState('')
   const [bounce, setBounce] = useState(0)
   const [flash, setFlash] = useState<'idle' | 'wrong'>('idle')
-  const [end, setEnd] = useState<{ stars: number; gems: number } | null>(null)
+  const [end, setEnd] = useState<{ stars: number; gems: number; hearts?: number; heartsFull?: boolean } | null>(null)
   const [chest, setChest] = useState(false)
   const word = order[i]
   const needSpace = charsNeeded(d.words.map((w) => w.text)).has(' ')
@@ -68,7 +69,7 @@ export function ChallengeScreen({ go, id }: { go: Go; id: string }) {
   const finish = (res: Outcome[]) => {
     const stars = computeStars(res)
     const g = recordChallengeEnd(id, stars)
-    setEnd({ stars, gems: g.gems })
+    setEnd({ stars, gems: g.gems, hearts: g.hearts, heartsFull: g.heartsFull })
     setPhase('end')
     sfx('fanfare')
     say(stars === 3 ? 'result3' : stars === 2 ? 'result2' : stars === 1 ? 'result1' : 'result0')
@@ -216,6 +217,7 @@ export function ChallengeScreen({ go, id }: { go: Go; id: string }) {
             <GemIcon size={44} />
             <span>+{end.gems}</span>
           </div>
+          <HeartWin n={end.hearts} full={end.heartsFull} />
           <div className="overlay-actions">
             {pending > 0 && (
               <Btn label={pending > 1 ? 'Ouvrir les coffres' : 'Ouvrir le coffre'} variant="accent" size="xl" className="chest-btn" onClick={() => setChest(true)}>

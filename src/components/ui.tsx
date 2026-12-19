@@ -184,3 +184,14 @@ export function FullscreenBtn({ discreet }: { discreet?: boolean }) {
   )
 }
 
+
+/** Cœurs gagnés pour la maison des compagnons (ou réserve pleine). */
+export function HeartWin({ n, full }: { n?: number; full?: boolean }) {
+  if (!n && !full) return null
+  return (
+    <div className="heart-win" aria-label={n ? `${n} cœurs gagnés` : 'Réserve de cœurs pleine'}>
+      <span className="heart-win-icon">♥</span>
+      <span>{n ? `+${n}` : 'plein !'}</span>
+    </div>
+  )
+}

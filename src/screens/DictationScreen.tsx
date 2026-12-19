@@ -9,6 +9,7 @@ import { Keyboard } from '../components/Keyboard'
 import { Slots } from '../components/Slots'
 import { Plume, type Mood } from '../components/Plume'
 import { Btn, Confetti, Overlay, PlumeSays, Stars, FullscreenBtn } from '../components/ui'
+import { HeartWin } from '../components/ui'
 import {
   ArrowRightIcon,
   BackIcon,
@@ -82,7 +83,7 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
   const [text, setText] = useState('')
   const [bounce, setBounce] = useState(0)
   const [flash, setFlash] = useState<'idle' | 'wrong'>('idle')
-  const [end, setEnd] = useState<{ blue: boolean; first: boolean; gems: number } | null>(null)
+  const [end, setEnd] = useState<{ blue: boolean; first: boolean; gems: number; hearts?: number; heartsFull?: boolean } | null>(null)
   const [chest, setChest] = useState(false)
   const blank = blanks[i]
   /** Nombre de morceaux écrits d'un coup (l'enfant peut continuer sur les morceaux collés suivants). */
@@ -110,7 +111,7 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
 
   const finish = (res: boolean[]) => {
     const g = recordDictationEnd(id, res)
-    setEnd({ blue: g.blue, first: g.firstBlue, gems: g.gems })
+    setEnd({ blue: g.blue, first: g.firstBlue, gems: g.gems, hearts: g.hearts, heartsFull: g.heartsFull })
     setPhase('end')
     sfx('fanfare')
     setText(say(g.blue ? (g.firstBlue ? 'dictationBlue' : 'dictationBlueAgain') : 'dictationEnd'))
@@ -343,6 +344,7 @@ export function DictationScreen({ go, id }: { go: Go; id: string }) {
             <GemIcon size={44} />
             <span>+{end.gems}</span>
           </div>
+          <HeartWin n={end.hearts} full={end.heartsFull} />
           <div className="overlay-actions">
             {pending > 0 && (
               <Btn label={pending > 1 ? 'Ouvrir les coffres' : 'Ouvrir le coffre'} variant="accent" size="xl" className="chest-btn" onClick={() => setChest(true)}>
