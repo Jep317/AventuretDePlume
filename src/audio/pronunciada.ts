@@ -1,4 +1,4 @@
-import { MIN_VOICED, voicedSeconds } from './voicing'
+import { isVoice, voicing } from './voicing'
 import { useSyncExternalStore } from 'react'
 import { getState } from '../state/store'
 import { isSpeaking } from './voice'
@@ -298,12 +298,12 @@ const SWAPS: Record<string, string[]> = {
   // s entre deux voyelles lu « z » (boison pour boisson), et l'inverse.
   s: ['z'],
   z: ['s'],
-  // Autres paires sourde/sonore et sons proches : c/g (gadeau), ch/j, m/n.
+  // Autres paires sourde/sonore et sons proches : c/g (gadeau), ch/j, m/b (bouche pour mouche), m/n.
   k: ['g'],
   g: ['k'],
   ʃ: ['ʒ'],
   ʒ: ['ʃ'],
-  m: ['n'],
+  m: ['b', 'n'],
   n: ['m'],
 }
 const MAX_RIVALS = 4
@@ -514,7 +514,7 @@ export interface ListenOptions {
   /** Intervalle minimal entre deux appels de onPartial (s). */
   partialEvery?: number
   /** Voix trouvée dans un morceau fini (s) ; `ignored` : pas assez de voix, rien n'est analysé. */
-  onVoice?: (sec: number, ignored: boolean) => void
+  onVoice?: (v: { total: number; run: number }, ignored: boolean) => void
   /** Une voix commence (nouveau morceau). */
   onStart?: () => void
 }
@@ -623,9 +623,9 @@ export function listenPronunciada(
     }
     const x = await pkg.to16k(buf)
     // Pas de vraie voix (clavier, chocs, souffle) : rien n'est analysé.
-    const sec = voicedSeconds(x)
-    if (to === onSegment) opts.onVoice?.(sec, sec < MIN_VOICED)
-    if (sec < MIN_VOICED) return
+    const v = voicing(x)
+    if (to === onSegment) opts.onVoice?.(v, !isVoice(v))
+    if (!isVoice(v)) return
     to(x)
   }
 
