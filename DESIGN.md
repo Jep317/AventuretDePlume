@@ -201,9 +201,19 @@ Compagnons d'essai (19/12) : Boulon le petit robot (`#9FB8CF`, antenne `(100,26)
 dinosaure (`#9C8BE0`, plaques jaunes, queue à gauche), Roussette la petite renarde (`#EE8A3E`, masque crème,
 queue à droite, bout de queue `(182,146)`).
 
+**Objets réservés à un compagnon** : un fichier par compagnon dans `src/data/items/<id>.tsx` (`only: '<id>'`), outils de dessin dans `src/data/wardrobeKit.tsx` (shade, edge, GOLD, star, pair, coatPanels, scallops). Modèle : `items/robot.tsx` (22 pièces : antennes, yeux, corps, pieds qui remplacent une partie de lui).
+Règle de Jérémie (19/12) : seul le robot change de pièces ; les autres compagnons ne portent que des accessoires, aucun objet ne remplace ni ne modifie une partie de leur corps. Gribouille (`items/dino.tsx`, 21 objets) : objets posés sur la collerette dans le calque `body`, hors de l'ellipse du corps ; objets de queue (bout vers `(20,200)`, à gauche) dans le calque `feet`. Plume (`items/owl.tsx`, 23 accessoires : nuit, savoir, perchoir ; ids préfixés `owl` pour rester uniques entre compagnons).
+Renarde : `items/fox.tsx` (24 accessoires sur deux thèmes, la forêt d'automne et la petite détective rusée ; objets de queue dans le calque `feet`, en bas de la queue vers (174, 180) car le bras levé passe devant le bout de la queue).
+
+Autres compagnons (19/12) : Rubis le petit rouge-gorge (`Robin.tsx`, dos `#9A6B4A`, poitrine `#F26B4A` ; 21 accessoires réservés dans `items/robin.tsx`, jamais de partie du corps : champignon, nid, houx, gland, feuille ; masque, lunettes cerises, gouttes de rosée, jumelles ; ver copain, collier de baies ; pull à flocons, tablier, manteau de feuilles, plastron ; perchoir, raquettes, coquilles de noix, bagues ; sac de graines, cabane ; ids préfixés `robin`), Caramel le petit lapin (`Rabbit.tsx`, `#E2C9A6`, oreilles qui dépassent des chapeaux) ; ses 23 objets réservés (`items/rabbit.tsx` : potager, terrier, bonds, œufs de Pâques) se calent sur l'oreille gauche (de (74, 70) à la pointe (66, 4), large de 62 à 88 vers y 36), les pieds crème (72, 212) / (128, 212) et la queue pompon (154, 196) ; les habits pleins commencent à y 112 pour ne pas dépasser au-dessus de la tête, Paillette la petite licorne (`Unicorn.tsx`, `#F7F2FB`, crinière et queue arc-en-ciel, corne dans `top` donc cachée sous un chapeau).
+
+Objets de Paillette (`items/unicorn.tsx`, 21) : règle de Jérémie, sauf pour le robot aucun objet ne remplace ni ne modifie une partie du corps (corne, yeux, cils, pelage, sabots) : seulement des accessoires. Tête : chapeau de fée (cache la corne comme tout chapeau), nœud, diadème, couronne de fleurs, anneaux (`keepTop`). Ailes de pégase = costume avec bretelles. Barrettes de crinière et étoiles de queue dessinées dans le calque `head` pour passer devant la crinière et la queue. Ids préfixés `uni`. Outils locaux : `flower`, `crescent`, `cloud`, `bow` (couleurs en #rrggbb pour `shade`/`edge`).
+
 Pistache, le petit dragon : corps `#7CC35A`, ailes `#5A9E43` à bout corail `#F4956A`, visage `#C4E8A6`,
 ventre rayé `#FBE29A` / `#E7B85C`, cornes crème `#FFF1CC`. Repères des objets du dragon : bout des
 cornes `(57,32)` et `(143,32)`, queue qui passe par `(176,196)` (dessiner les objets de queue dans le calque `feet`).
+**Règle de Jérémie (19/12) : on ne change aucune partie du corps d'un compagnon** (cornes, yeux, ventre, pattes, ailes, queue) ;
+ses objets réservés sont des accessoires qui vont à sa nature (posés sur les cornes, autour du cou, au bout de la queue…). Le robot est l'exception : ses pièces remplacent une partie de lui.
 
 ## 5. Carte : lieux et îles
 

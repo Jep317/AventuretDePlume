@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Go } from '../App'
-import { line } from '../data/dialogues'
-import { say, sayWord } from '../audio/voice'
+import { say, sayWord, line } from '../audio/voice'
 import { sfx } from '../audio/sfx'
 import { chars, charsNeeded, normalize } from '../engine/spelling'
 import { computeStars, shuffle } from '../engine/scoring'

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { Go } from '../App'
-import { line } from '../data/dialogues'
-import { letterName, sayParts, sayWord, say } from '../audio/voice'
+import { letterName, sayParts, sayWord, say, line } from '../audio/voice'
 import { sfx } from '../audio/sfx'
 import { chars, charsNeeded, normalize } from '../engine/spelling'
 import { gapLabel, gapsOf, mixGaps, type GapItem } from '../engine/gaps'
