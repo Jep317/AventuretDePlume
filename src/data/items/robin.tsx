@@ -7,7 +7,7 @@ import { edge, GOLD, pair, shade, type Item } from '../wardrobeKit'
  * Repères de Rubis (components/Robin.tsx) : visage orange de x 46 à 154 et de y 62 à 134,
  * bec de (92,106) à (108,122), poitrine (100,150) rx 50 ry 46, queue à droite vers (190,204),
  * pattes fines en x 76 et 124, de y 200 à 214, doigts jusqu'à y 222.
- * Ne jamais renommer un `id` (il est dans la sauvegarde).
+ * Ids préfixés par « robin » (uniques tous compagnons confondus). Ne jamais renommer un `id` (il est dans la sauvegarde).
  */
 
 /** Point d'une courbe quadratique (début, contrôle, fin) à t entre 0 et 1. */
@@ -57,7 +57,7 @@ export const ROBIN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'nesthat',
+    id: 'robinNesthat',
     name: 'le chapeau nid',
     g: 'm',
     slot: 'head',
@@ -84,7 +84,7 @@ export const ROBIN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'hollysprig',
+    id: 'robinHollysprig',
     name: 'le brin de houx',
     g: 'm',
     slot: 'head',
@@ -116,7 +116,7 @@ export const ROBIN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'acorncap',
+    id: 'robinAcorncap',
     name: 'le chapeau gland',
     g: 'm',
     slot: 'head',
@@ -138,7 +138,7 @@ export const ROBIN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'leafbrella',
+    id: 'robinLeafbrella',
     name: 'la feuille parapluie',
     g: 'f',
     slot: 'head',
@@ -161,7 +161,7 @@ export const ROBIN_ITEMS: Item[] = [
   },
   // ─── Autour des yeux ───
   {
-    id: 'feathermask',
+    id: 'robinFeathermask',
     name: 'le masque à plumes',
     g: 'm',
     slot: 'eyes',
@@ -186,7 +186,7 @@ export const ROBIN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'cherryglasses',
+    id: 'robinCherryglasses',
     name: 'les lunettes cerises',
     g: 'fp',
     slot: 'eyes',
@@ -208,7 +208,7 @@ export const ROBIN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'featherbrows',
+    id: 'robinFeatherbrows',
     name: 'les sourcils de plumes',
     g: 'mp',
     slot: 'eyes',
@@ -226,7 +226,7 @@ export const ROBIN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'binoculars',
+    id: 'robinBinoculars',
     name: 'les jumelles',
     g: 'fp',
     slot: 'eyes',
@@ -251,7 +251,7 @@ export const ROBIN_ITEMS: Item[] = [
   },
   // ─── Autour du cou ───
   {
-    id: 'wormfriend',
+    id: 'robinWormfriend',
     name: 'le ver copain',
     g: 'm',
     slot: 'neck',
@@ -278,7 +278,7 @@ export const ROBIN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'berrynecklace',
+    id: 'robinBerrynecklace',
     name: 'le collier de baies',
     g: 'm',
     slot: 'neck',
@@ -306,7 +306,7 @@ export const ROBIN_ITEMS: Item[] = [
   },
   // ─── Plumage ───
   {
-    id: 'speckled',
+    id: 'robinSpeckled',
     name: 'le plumage tacheté',
     g: 'm',
     slot: 'body',
@@ -327,7 +327,7 @@ export const ROBIN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'featherheart',
+    id: 'robinFeatherheart',
     name: 'le cœur de plumes',
     g: 'm',
     slot: 'body',
@@ -349,7 +349,7 @@ export const ROBIN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'leafcoat',
+    id: 'robinLeafcoat',
     name: 'le manteau de feuilles',
     g: 'm',
     slot: 'body',
@@ -377,7 +377,7 @@ export const ROBIN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'songbib',
+    id: 'robinSongbib',
     name: 'le plastron à notes',
     g: 'm',
     slot: 'body',
@@ -397,7 +397,7 @@ export const ROBIN_ITEMS: Item[] = [
   },
   // ─── Pattes ───
   {
-    id: 'perch',
+    id: 'robinPerch',
     name: 'la branche perchoir',
     g: 'f',
     slot: 'feet',
@@ -421,7 +421,7 @@ export const ROBIN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'snowshoes',
+    id: 'robinSnowshoes',
     name: 'les raquettes à neige',
     g: 'fp',
     slot: 'feet',
@@ -440,7 +440,7 @@ export const ROBIN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'nutboots',
+    id: 'robinNutboots',
     name: 'les bottes coquilles de noix',
     g: 'fp',
     slot: 'feet',
@@ -460,7 +460,7 @@ export const ROBIN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'legrings',
+    id: 'robinLegrings',
     name: 'les bagues de pattes',
     g: 'fp',
     slot: 'feet',
@@ -479,7 +479,7 @@ export const ROBIN_ITEMS: Item[] = [
   },
   // ─── Sur le dos ───
   {
-    id: 'fantail',
+    id: 'robinFantail',
     name: 'la roue de plumes',
     g: 'f',
     slot: 'back',
@@ -501,7 +501,7 @@ export const ROBIN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'birdhouse',
+    id: 'robinBirdhouse',
     name: 'la cabane à oiseaux',
     g: 'f',
     slot: 'back',
