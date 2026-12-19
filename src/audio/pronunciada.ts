@@ -33,6 +33,8 @@ export interface PhoneScore {
   prob: number
   /** Indice « son présent plutôt qu'absent » (log-vraisemblance). */
   llr_del?: number
+  /** Indice « ce son plutôt que le meilleur autre son » (0 = c'est bien lui, très négatif = un autre). */
+  llr_sub?: number
   start?: number
   end?: number
 }
@@ -225,7 +227,7 @@ export interface WordVerdict {
    * Erreur proche qui explique mieux l'enregistrement. `llr` (lettre muette) : indice que le son
    * ajouté est bien là (positif = entendu, négatif = absent), donné par Pronunciada (llr_del).
    */
-  rival?: { label: string; prob: number; llr?: number }
+  rival?: { label: string; prob: number; llr?: number; sub?: { exp: string; got: string; a: number; b: number } }
 }
 
 /** Résumé lisible pour l'adulte : note, détail par son, décision et erreur proche éventuelle. */
@@ -236,7 +238,9 @@ export function verdictText(v: WordVerdict, word: string): string {
     : v.rival
       ? v.rival.llr !== undefined
         ? `refusé : « ${v.rival.label} » (son ajouté entendu, indice ${fmtLlr(v.rival.llr)})`
-        : `refusé : « ${v.rival.label} » obtient ${Math.round(v.rival.prob * 100)} %`
+        : v.rival.sub
+          ? `refusé : plus proche de « ${v.rival.label} » (/${v.rival.sub.exp}/ ${fmtLlr(v.rival.sub.a)} contre /${v.rival.sub.got}/ ${fmtLlr(v.rival.sub.b)})`
+          : `refusé : « ${v.rival.label} » obtient ${Math.round(v.rival.prob * 100)} %`
       : v.ok
         ? 'accepté'
         : 'refusé (sous le seuil)'
@@ -328,6 +332,37 @@ export function rivalsOf(word: string, target: object): { label: string; target:
 
 export const comparing = () => getState().settings.pronCompare !== false
 
+const ipas = (w: TWord) => w.syllables.flatMap((sy) => sy.phones.map((p) => p.ipa))
+
+/**
+ * Le mot dit ressemble-t-il plus à l'erreur qu'au mot attendu ?
+ * Quand les deux ne diffèrent que par des sons (poule / boule), on compare l'indice
+ * « ce son plutôt qu'un autre » (llr_sub) de ces sons-là : la note du mot entier ne voit
+ * presque pas la différence entre /p/ et /b/ (réglé sur Lingua Libre : 30 erreurs sur 32
+ * refusées, 30 bonnes lectures sur 32 acceptées, les 4 ratés venant de 2 enregistrements ambigus).
+ * Sinon (trou / trois, longueurs différentes) : la note du mot.
+ */
+export function rivalWins(
+  exp: TWord,
+  riv: TWord,
+  main: WordScore,
+  other: WordScore,
+): false | { sub?: { exp: string; got: string; a: number; b: number } } {
+  const a = ipas(exp)
+  const b = ipas(riv)
+  if (a.length === b.length && main.phones?.length === a.length && other.phones?.length === b.length) {
+    const d = a.map((x, i) => (x !== b[i] ? i : -1)).filter((i) => i >= 0)
+    const la = d.map((i) => main.phones![i].llr_sub)
+    const lb = d.map((i) => other.phones![i].llr_sub)
+    if (d.length && [...la, ...lb].every((x) => typeof x === 'number')) {
+      const sa = la.reduce((x, y) => x! + y!, 0)!
+      const sb = lb.reduce((x, y) => x! + y!, 0)!
+      return sb > sa ? { sub: { exp: d.map((i) => a[i]).join(''), got: d.map((i) => b[i]).join(''), a: sa, b: sb } } : false
+    }
+  }
+  return other.prob > main.prob ? {} : false
+}
+
 export const fmtLlr = (x: number) => (x > 0 ? '+' : '') + x.toFixed(1).replace('.', ',')
 
 /**
@@ -384,7 +419,6 @@ export async function scoreWord(samples: Float32Array, word: string): Promise<Wo
   if (!rivals.length) return v
   const words = [t.words[0], ...rivals.map((x) => (x.target as Target).words[0])]
   const [tr] = await scoreAll(tandem(samples, words.length), [buildTarget(t, words)])
-  const mainProb = tr.words[0]?.prob ?? w.prob
   for (let j = 0; j < rivals.length && !v.rival; j++) {
     const rv = rivals[j]
     const rw = tr.words[j + 1]
@@ -399,7 +433,10 @@ export async function scoreWord(samples: Float32Array, word: string): Promise<Wo
         if (llr === undefined || llr < SILENT_ALONE) continue
       }
       v.rival = { label: rv.label, prob: rw.prob, llr }
-    } else if (rw.prob > mainProb) v.rival = { label: rv.label, prob: rw.prob }
+    } else {
+      const win = tr.words[0] && rivalWins(t.words[0], (rv.target as Target).words[0], tr.words[0], rw)
+      if (win) v.rival = { label: rv.label, prob: rw.prob, ...win }
+    }
   }
   if (v.rival) v.ok = false
   return v
