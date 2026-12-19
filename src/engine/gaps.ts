@@ -154,6 +154,12 @@ export const GAP_TEMPLATES: string[] = [
   'de[ss|double]u[s|muette]',
   'de[h|muette]or[s|muette]',
   'dev[an|an][t|muette]',
+  // Dictée 8 : sons [d] et [t] (« dehors » : voir plus haut)
+  'a[tt|double]rap[er|é]',
+  'lune[tt|double]e[s|muette]',
+  'd[en|an][t|muette]',
+  'te[rr|double][e|efin]',
+  'dem[an|an]d[er|é]',
 ]
 
 const BY_WORD = new Map(GAP_TEMPLATES.map((t) => {

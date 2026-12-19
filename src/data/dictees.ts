@@ -543,4 +543,70 @@ export const DEFAULT_DICTEES: Dictee[] = [
       },
     ],
   },
+  {
+    id: 'd8',
+    number: 8,
+    title: 'Sons [d] et [t]',
+    titleSpeech: 'les sons « de » et « te »',
+    text:
+      '[Sur la Terre] [dans la nature], [dehors], le chat [attrape] les souris. ' +
+      'Jules [demande] : J’ai trente-deux [dents] ?',
+    words: [
+      {
+        id: 'attraper',
+        text: 'attraper',
+        sentence: 'Le chat veut attraper la souris.',
+        hints: [
+          h('Il y a une lettre double.', 'Il y a une lettre double : deux fois la même lettre.'),
+          h('La lettre double est t : on écrit tt.', 'La lettre double, c’est le T : on écrit deux T.'),
+          h('À la fin, le son [é] s’écrit er.', 'À la fin, le son « é » s’écrit E, R.'),
+        ],
+      },
+      {
+        id: 'lunettes',
+        text: 'lunettes',
+        sentence: 'Je mets mes lunettes pour lire.',
+        hints: [
+          h('Il y a une lettre double.', 'Il y a une lettre double : deux fois la même lettre.'),
+          h('La lettre double est t : on écrit tt.', 'La lettre double, c’est le T : on écrit deux T.'),
+          ...muette('s', ['s', 't', 'x']),
+        ],
+      },
+      {
+        id: 'dent',
+        text: 'dent',
+        sentence: 'J’ai mal à une dent.',
+        hints: [h('Le son [an] s’écrit en.', 'Le son « an » s’écrit E, N.'), ...muette('t', ['t', 'd', 's'])],
+      },
+      {
+        id: 'terre',
+        text: 'terre',
+        sentence: 'Le ver de terre vit dans la terre.',
+        hints: [
+          h('Il y a une lettre double.', 'Il y a une lettre double : deux fois la même lettre.'),
+          h('La lettre double est r : on écrit rr.', 'La lettre double, c’est le R : on écrit deux R.'),
+          h('Le mot finit par un e qu’on n’entend pas.', 'Le mot finit par la lettre E, qu’on n’entend pas.'),
+        ],
+      },
+      {
+        id: 'dehors',
+        text: 'dehors',
+        sentence: 'Le chat joue dehors.',
+        hints: [
+          h('Il y a deux lettres muettes : une au milieu du mot, une à la fin.', 'Il y a deux lettres muettes, qu’on n’entend pas : une au milieu du mot, et une à la fin.'),
+          h('Au milieu, la lettre muette est h.', 'Au milieu, c’est la lettre H.'),
+          h('À la fin, la lettre muette est s.', 'À la fin, c’est la lettre S.'),
+        ],
+      },
+      {
+        id: 'demander',
+        text: 'demander',
+        sentence: 'Jules va demander à sa maman.',
+        hints: [
+          h('Le son [an] s’écrit an.', 'Le son « an » s’écrit A, N.'),
+          h('À la fin, le son [é] s’écrit er.', 'À la fin, le son « é » s’écrit E, R.'),
+        ],
+      },
+    ],
+  },
 ]
