@@ -31,6 +31,21 @@ import {
 
 /** Temps après la fin d'un mot avant de l'allumer (l'enfant peut être en train de le finir). */
 const SETTLE = 0.4
+/** Mots suivis d'une liaison obligatoire devant une voyelle (déterminants, pronoms, prépositions, adjectifs avant le nom). */
+const LIAISON = new Set(
+  (
+    'les des ces mes tes ses nos vos leurs aux un deux trois six dix vingt cent quels quelles ' +
+    'nous vous ils elles on en dont chez dans sans sous très plus bien tout tous toutes quand ' +
+    'beaux gros grand grands petit petits bons mauvais vieux nouveaux joli jolis autres certains plusieurs'
+  ).split(' '),
+)
+const plainWord = (w: string) =>
+  w
+    .toLowerCase()
+    .replace(/^.*[’']/, '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z]/g, '')
 const VOWELS = new Set(['a', 'e', 'i', 'o', 'u', 'y', 'ɛ', 'ɔ', 'ə', 'ø', 'œ', 'ɑ', 'ɑ̃', 'ɛ̃', 'ɔ̃', 'œ̃'])
 
 export type WordState = 'todo' | 'heard' | 'ok' | 'retry'
@@ -235,8 +250,10 @@ export async function scoreFinal(
       if (!v.ok || name(k)) return
       const rv = wordRivals(rest.words[k].text, rest.words[k])
       const next = t.words[from + k + 1]?.syllables[0]?.phones[0]?.ipa
-      // Liaison possible (« gros‿enfants ») : la lettre muette peut s'entendre, on ne la teste pas.
-      const silent = next && VOWELS.has(next) ? undefined : rv.find((x) => x.silent)
+      // Liaison obligatoire (« les‿étoiles », « beaux‿animaux ») : la lettre muette peut
+      // s'entendre, on ne la teste pas. Liaison facultative (« lit une ») : testée (choix de Jérémie).
+      const liaison = next && VOWELS.has(next) && LIAISON.has(plainWord(rest.words[k].text))
+      const silent = liaison ? undefined : rv.find((x) => x.silent)
       if (silent) {
         silentWords[k] = silent.word
         silentAt.set(k, silent.label)

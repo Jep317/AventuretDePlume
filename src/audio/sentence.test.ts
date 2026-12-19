@@ -90,6 +90,19 @@ describe('phrases Pronunciada', () => {
     expect(vs[7].rival?.label).toContain('trois avec le s')
     expect(vs.filter((v) => !v.ok).length).toBe(1)
   })
+  it('liaison facultative testée (« lit une »), obligatoire non (« les étoiles »)', async () => {
+    const L = 'Le soir, maman me lit une histoire sous les étoiles.'
+    const seen: Record<string, string> = {}
+    fake = (t, j) => {
+      if (calls.length === 2 && j === 0)
+        for (const w of t.words as unknown as { text: string; syllables: { phones: { ipa: string }[] }[] }[])
+          seen[w.text] = w.syllables.flatMap((s) => s.phones.map((p) => p.ipa)).join('')
+      return { prob: 0.9, words: t.words.map((w) => word(w.text, 0.9)) }
+    }
+    await scoreFinal(L, 0, new Float32Array(16000))
+    expect(seen.lit).toBe('lit')
+    expect(seen.les).toBe('lez')
+  })
   it('suite de la phrase seulement', async () => {
     fake = (t) => ({ prob: 0.9, words: t.words.map((w) => word(w.text, 0.9)) })
     await scoreFinal(S, 7, new Float32Array(16000))
