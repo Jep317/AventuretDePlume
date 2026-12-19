@@ -56,7 +56,7 @@ export const FOX_ITEMS: Item[] = [
   // ─── Objets de renarde : la forêt d'automne et la petite détective ───
   // Tête
   {
-    id: 'leafcrown',
+    id: 'foxLeafcrown',
     name: 'la couronne de feuilles',
     g: 'f',
     slot: 'head',
@@ -79,7 +79,7 @@ export const FOX_ITEMS: Item[] = [
     },
   },
   {
-    id: 'deerstalker',
+    id: 'foxDeerstalker',
     name: 'le chapeau de détective',
     g: 'm',
     slot: 'head',
@@ -99,7 +99,7 @@ export const FOX_ITEMS: Item[] = [
     },
   },
   {
-    id: 'earmuffs',
+    id: 'foxEarmuffs',
     name: 'les cache-oreilles',
     g: 'mp',
     slot: 'head',
@@ -121,7 +121,7 @@ export const FOX_ITEMS: Item[] = [
     },
   },
   {
-    id: 'acorncap',
+    id: 'foxAcorncap',
     name: 'le chapeau gland',
     g: 'm',
     slot: 'head',
@@ -142,7 +142,7 @@ export const FOX_ITEMS: Item[] = [
     },
   },
   {
-    id: 'headlamp',
+    id: 'foxHeadlamp',
     name: 'la lampe frontale',
     g: 'f',
     slot: 'head',
@@ -162,7 +162,7 @@ export const FOX_ITEMS: Item[] = [
   },
   // Yeux et visage
   {
-    id: 'freckles',
+    id: 'foxFreckles',
     name: 'les taches de rousseur',
     g: 'fp',
     slot: 'eyes',
@@ -182,7 +182,7 @@ export const FOX_ITEMS: Item[] = [
     },
   },
   {
-    id: 'magnifier',
+    id: 'foxMagnifier',
     name: 'la loupe',
     g: 'f',
     slot: 'eyes',
@@ -200,7 +200,7 @@ export const FOX_ITEMS: Item[] = [
     },
   },
   {
-    id: 'moonglasses',
+    id: 'foxMoonglasses',
     name: 'les lunettes de lune',
     g: 'fp',
     slot: 'eyes',
@@ -222,7 +222,7 @@ export const FOX_ITEMS: Item[] = [
     },
   },
   {
-    id: 'leafglasses',
+    id: 'foxLeafglasses',
     name: 'les lunettes feuilles',
     g: 'fp',
     slot: 'eyes',
@@ -241,7 +241,7 @@ export const FOX_ITEMS: Item[] = [
   },
   // Cou
   {
-    id: 'furruff',
+    id: 'foxFurruff',
     name: 'la collerette de fourrure',
     g: 'f',
     slot: 'neck',
@@ -259,7 +259,7 @@ export const FOX_ITEMS: Item[] = [
   },
   // Habits
   {
-    id: 'heartpatch',
+    id: 'foxHeartpatch',
     name: 'la tache cœur',
     g: 'f',
     slot: 'body',
@@ -276,7 +276,7 @@ export const FOX_ITEMS: Item[] = [
     },
   },
   {
-    id: 'leafcoat',
+    id: 'foxLeafcoat',
     name: 'le manteau de feuilles',
     g: 'm',
     slot: 'body',
@@ -301,7 +301,7 @@ export const FOX_ITEMS: Item[] = [
     },
   },
   {
-    id: 'berryapron',
+    id: 'foxBerryapron',
     name: 'le tablier de cueillette',
     g: 'm',
     slot: 'body',
@@ -322,7 +322,7 @@ export const FOX_ITEMS: Item[] = [
     },
   },
   {
-    id: 'explorervest',
+    id: 'foxExplorervest',
     name: 'le gilet d’exploratrice',
     g: 'm',
     slot: 'body',
@@ -345,7 +345,7 @@ export const FOX_ITEMS: Item[] = [
     },
   },
   {
-    id: 'trenchcoat',
+    id: 'foxTrenchcoat',
     name: 'l’imperméable de détective',
     g: 'm',
     slot: 'body',
@@ -388,7 +388,7 @@ export const FOX_ITEMS: Item[] = [
     },
   },
   {
-    id: 'snowshoes',
+    id: 'foxSnowshoes',
     name: 'les raquettes',
     g: 'fp',
     slot: 'feet',
@@ -406,7 +406,7 @@ export const FOX_ITEMS: Item[] = [
     },
   },
   {
-    id: 'mushroomboots',
+    id: 'foxMushroomboots',
     name: 'les bottes champignons',
     g: 'fp',
     slot: 'feet',
@@ -427,7 +427,7 @@ export const FOX_ITEMS: Item[] = [
     },
   },
   {
-    id: 'velvetpaws',
+    id: 'foxVelvetpaws',
     name: 'les pattes de velours',
     g: 'fp',
     slot: 'feet',
@@ -449,7 +449,7 @@ export const FOX_ITEMS: Item[] = [
   },
   // Queue et dos
   {
-    id: 'tailstars',
+    id: 'foxTailstars',
     name: 'les étoiles de queue',
     g: 'fp',
     slot: 'back',
@@ -467,7 +467,7 @@ export const FOX_ITEMS: Item[] = [
     },
   },
   {
-    id: 'tailbell',
+    id: 'foxTailbell',
     name: 'le grelot de queue',
     g: 'm',
     slot: 'back',
@@ -487,7 +487,7 @@ export const FOX_ITEMS: Item[] = [
     },
   },
   {
-    id: 'tailflowers',
+    id: 'foxTailflowers',
     name: 'les fleurs de queue',
     g: 'fp',
     slot: 'back',
@@ -505,7 +505,7 @@ export const FOX_ITEMS: Item[] = [
     },
   },
   {
-    id: 'berrybasket',
+    id: 'foxBerrybasket',
     name: 'le panier de baies',
     g: 'm',
     slot: 'back',
