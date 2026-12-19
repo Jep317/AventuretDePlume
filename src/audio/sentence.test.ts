@@ -103,6 +103,17 @@ describe('phrases Pronunciada', () => {
     expect(seen.lit).toBe('lit')
     expect(seen.les).toBe('lez')
   })
+  it('« les » relu seul : liaison retirée de la cible, puis testée', async () => {
+    const L = 'Le soir, maman me lit une histoire sous les étoiles.'
+    const seen: string[] = []
+    fake = (t, j) => {
+      for (const w of t.words as unknown as { text: string; syllables: { phones: { ipa: string }[] }[] }[])
+        if (w.text === 'les') seen.push(calls.length + ':' + j + ':' + w.syllables.flatMap((s) => s.phones.map((p) => p.ipa)).join(''))
+      return { prob: 0.9, words: t.words.map((w) => word(w.text, 0.9)) }
+    }
+    await scoreFinal(L, 8, new Float32Array(16000), 9)
+    expect(seen).toEqual(['1:0:le', '2:0:lez'])
+  })
   it('liaison seulement si le mot suivant est dit juste après', async () => {
     const B = 'Au zoo, j’ai vu beaucoup de beaux animaux.'
     const seen: Record<string, string> = {}

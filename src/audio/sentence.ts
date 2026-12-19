@@ -39,6 +39,8 @@ const LIAISON = new Set(
     'beaux gros grand grands petit petits bons mauvais vieux nouveaux joli jolis autres certains plusieurs'
   ).split(' '),
 )
+const LIAISON_PHONES = new Set(['z', 't', 'n', 'p'])
+const phoneCount = (w: TWord) => w.syllables.reduce((x, sy) => x + sy.phones.length, 0)
 /** Pause maximale (s) entre deux mots liés. */
 const LIAISON_GAP = 0.25
 const plainWord = (w: string) =>
@@ -107,7 +109,23 @@ export function heardPrefix(t: Target, from: number, r: SentenceScore, duration:
 
 /** Cible de la suite de la phrase, à partir du mot `from`. */
 export function restOf(t: Target, from: number, to = t.words.length): Target {
-  return from === 0 && to >= t.words.length ? t : buildTarget(t, t.words.slice(from, to))
+  if (from === 0 && to >= t.words.length) return t
+  const ws = t.words.slice(from, to)
+  // Dernier mot relu sans le suivant (« les » seul) : la liaison du dictionnaire (« lez ») est retirée.
+  if (to < t.words.length && ws.length) ws[ws.length - 1] = withoutLiaison(t, to - 1)
+  return buildTarget(t, ws)
+}
+
+/** Le mot k sans le son de liaison que le dictionnaire a mis à la fin (« les » : lez → le). */
+export function withoutLiaison(t: Target, k: number): TWord {
+  const w = t.words[k]
+  const next = t.words[k + 1]?.syllables[0]?.phones[0]?.ipa
+  const sy = w.syllables[w.syllables.length - 1]
+  const last = sy?.phones[sy.phones.length - 1]?.ipa
+  if (!next || !VOWELS.has(next) || !LIAISON.has(plainWord(w.text)) || !LIAISON_PHONES.has(last ?? '') || sy.phones.length < 2) return w
+  const c = structuredClone(w)
+  c.syllables[c.syllables.length - 1].phones.pop()
+  return c
 }
 
 // Mots comparés par le son : le navigateur écrit souvent un homophone (« chant » pour « champ »).
@@ -258,7 +276,14 @@ export async function scoreFinal(
       const nw = r.words[k + 1]
       const linked = !!nw && !nw.omitted && (nw.start ?? 0) - (r.words[k].end ?? 0) < LIAISON_GAP
       const liaison = next && VOWELS.has(next) && linked && LIAISON.has(plainWord(rest.words[k].text))
-      const silent = liaison ? undefined : rv.find((x) => x.silent)
+      // Liaison du dictionnaire retirée (mot relu sans le suivant) : on vérifie que le son n'y est pas.
+      const full = t.words[from + k]
+      const stripped = !linked && phoneCount(full) > phoneCount(rest.words[k])
+      const silent = liaison
+        ? undefined
+        : stripped
+          ? { label: `${plainWord(full.text)} avec la liaison, sans le mot suivant`, word: full }
+          : rv.find((x) => x.silent)
       if (silent) {
         silentWords[k] = silent.word
         silentAt.set(k, silent.label)

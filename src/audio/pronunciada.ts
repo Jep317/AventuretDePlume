@@ -1,3 +1,4 @@
+import { MIN_VOICED, voicedSeconds } from './voicing'
 import { useSyncExternalStore } from 'react'
 import { getState } from '../state/store'
 import { isSpeaking } from './voice'
@@ -575,7 +576,10 @@ export function listenPronunciada(
       ch.set(f, o)
       o += f.length
     }
-    to(await pkg.to16k(buf))
+    const x = await pkg.to16k(buf)
+    // Pas de vraie voix (clavier, chocs, souffle) : rien n'est analysé.
+    if (voicedSeconds(x) < MIN_VOICED) return
+    to(x)
   }
 
   function stopAudio() {
