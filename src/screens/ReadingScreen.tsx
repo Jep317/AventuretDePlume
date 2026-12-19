@@ -121,6 +121,10 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   const listener = useRef<Listener | null>(null)
   const googleListener = useRef<Listener | null>(null)
   const googleHeard = useRef(new Map<string, string>())
+  // Heure d'arrivée de chaque texte du navigateur, et début de la voix du morceau en cours :
+  // un texte arrivé avant (celui de l'essai précédent, souvent en retard) ne guide pas Plume.
+  const googleAt = useRef(new Map<string, number>())
+  const segStartAt = useRef(0)
   /** Phrases : mots validés (jamais retirés), numéro du morceau en cours, analyse progressive en cours. */
   const pr = useRef({ ok: new Set<number>(), seq: 0, partialBusy: false, retry: new Set<number>(), heard: 0 })
   const nudgeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -146,6 +150,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   const resetSentence = () => {
     pr.current = { ok: new Set(), seq: pr.current.seq + 1, partialBusy: false, retry: new Set(), heard: 0 }
     googleHeard.current.clear()
+    googleAt.current.clear()
     setWordStates([])
     setGoogle(null)
     setLast(null)
@@ -298,7 +303,10 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
               maxSec: 20,
               partialEvery: 1,
               onPartial: (samples) => partialRef.current(samples),
-              onStart: () => (pr.current.seq += 1),
+              onStart: () => {
+                pr.current.seq += 1
+                segStartAt.current = performance.now()
+              },
               onVoice: (v, ignored) => setVoice({ ...v, ignored }),
             })
           : listenPronunciada((samples) => segmentRef.current(samples), onState, { onVoice: (v, ignored) => setVoice({ ...v, ignored }) })
@@ -320,7 +328,10 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     if (!googleListener.current)
       googleListener.current = listen(
         (alts, final, key) => {
-          if (final && alts[0]) googleHeard.current.set(key, alts[0])
+          if (final && alts[0]) {
+            googleHeard.current.set(key, alts[0])
+            googleAt.current.set(key, performance.now())
+          }
         },
         (m) => (m === 'denied' || m === 'unsupported') && setGoogle('indisponible ici'),
       )
@@ -404,6 +415,11 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     const p = pr.current
     // Le navigateur rend souvent sa transcription juste après le silence : on l'attend un peu,
     // pour savoir quels mots de la phrase l'enfant vient de (re)lire.
+    for (const [k, at] of googleAt.current)
+      if (at < segStartAt.current) {
+        googleHeard.current.delete(k)
+        googleAt.current.delete(k)
+      }
     if (pronGoogle && googleListener.current && !googleHeard.current.size)
       for (let w = 0; w < 6 && !googleHeard.current.size; w++) await new Promise((r) => setTimeout(r, 100))
     const heardNow = [...googleHeard.current.values()].join(' ')
@@ -439,6 +455,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     }
     const heardText = [...googleHeard.current.values()].join(' ') || heardNow
     googleHeard.current.clear()
+    googleAt.current.clear()
     if (pronGoogle && !heardText) setGoogle('rien écrit pour ce morceau')
     if (pronGoogle && heardText) {
       const o = orderCheck(items[i].text, heardText)
