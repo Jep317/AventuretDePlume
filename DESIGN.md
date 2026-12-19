@@ -203,7 +203,7 @@ queue à droite, bout de queue `(182,146)`).
 
 **Objets réservés à un compagnon** : un fichier par compagnon dans `src/data/items/<id>.tsx` (`only: '<id>'`), outils de dessin dans `src/data/wardrobeKit.tsx` (shade, edge, GOLD, star, pair, coatPanels, scallops). Modèle : `items/robot.tsx` (22 pièces : antennes, yeux, corps, pieds qui remplacent une partie de lui).
 
-Autres compagnons (19/12) : Rubis le petit rouge-gorge (`Robin.tsx`, dos `#9A6B4A`, poitrine `#F26B4A`), Caramel le petit lapin (`Rabbit.tsx`, `#E2C9A6`, oreilles qui dépassent des chapeaux), Paillette la petite licorne (`Unicorn.tsx`, `#F7F2FB`, crinière et queue arc-en-ciel, corne dans `top` donc cachée sous un chapeau).
+Autres compagnons (19/12) : Rubis le petit rouge-gorge (`Robin.tsx`, dos `#9A6B4A`, poitrine `#F26B4A` ; 21 objets réservés dans `items/robin.tsx` : huppe, nid, houx, gland, feuille ; masque, lunettes cerises, sourcils, jumelles ; ver copain, collier de baies ; plumages ; perchoir, raquettes, coquilles de noix, bagues ; roue de plumes, cabane), Caramel le petit lapin (`Rabbit.tsx`, `#E2C9A6`, oreilles qui dépassent des chapeaux), Paillette la petite licorne (`Unicorn.tsx`, `#F7F2FB`, crinière et queue arc-en-ciel, corne dans `top` donc cachée sous un chapeau).
 
 Pistache, le petit dragon : corps `#7CC35A`, ailes `#5A9E43` à bout corail `#F4956A`, visage `#C4E8A6`,
 ventre rayé `#FBE29A` / `#E7B85C`, cornes crème `#FFF1CC`. Repères des objets du dragon : bout des
