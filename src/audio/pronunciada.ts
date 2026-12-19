@@ -228,7 +228,7 @@ export interface WordVerdict {
    * Erreur proche qui explique mieux l'enregistrement. `llr` (lettre muette) : indice que le son
    * ajouté est bien là (positif = entendu, négatif = absent), donné par Pronunciada (llr_del).
    */
-  rival?: { label: string; prob: number; llr?: number; sub?: { exp: string; got: string; a: number; b: number } }
+  rival?: { label: string; prob: number; llr?: number; sub?: { exp: string; got: string; a: number; b: number }; fault?: boolean }
 }
 
 /** Résumé lisible pour l'adulte : note, détail par son, décision et erreur proche éventuelle. */
@@ -237,15 +237,39 @@ export function verdictText(v: WordVerdict, word: string): string {
   const why = v.omitted
     ? 'mot non entendu'
     : v.rival
-      ? v.rival.llr !== undefined
-        ? `refusé : « ${v.rival.label} » (son ajouté entendu, indice ${fmtLlr(v.rival.llr)})`
-        : v.rival.sub
-          ? `refusé : plus proche de « ${v.rival.label} » (/${v.rival.sub.exp}/ ${fmtLlr(v.rival.sub.a)} contre /${v.rival.sub.got}/ ${fmtLlr(v.rival.sub.b)})`
-          : `refusé : « ${v.rival.label} » obtient ${Math.round(v.rival.prob * 100)} %`
+      ? v.rival.fault
+        ? `refusé : ${v.rival.label}`
+        : v.rival.llr !== undefined
+          ? `refusé : « ${v.rival.label} » (son ajouté entendu, indice ${fmtLlr(v.rival.llr)})`
+          : v.rival.sub
+            ? `refusé : plus proche de « ${v.rival.label} » (/${v.rival.sub.exp}/ ${fmtLlr(v.rival.sub.a)} contre /${v.rival.sub.got}/ ${fmtLlr(v.rival.sub.b)})`
+            : `refusé : « ${v.rival.label} » obtient ${Math.round(v.rival.prob * 100)} %`
       : v.ok
         ? 'accepté'
         : 'refusé (sous le seuil)'
   return `« ${word} » ${Math.round(v.prob * 100)} % [${sons}] → ${why}`
+}
+
+// ─── Son oublié ou voyelle changée ─────────────────────────────────
+const VOWEL_IPA = new Set(['a', 'e', 'i', 'o', 'u', 'y', 'ɛ', 'ɔ', 'ə', 'ø', 'œ', 'ɑ', 'ɑ̃', 'ɛ̃', 'ɔ̃', 'œ̃'])
+/**
+ * Seuils réglés sur les bonnes lectures de Lingua Libre (120 enregistrements d'adultes) :
+ * consonne présente : llr_del ≥ -0,9 ; voyelle : llr_sub ≥ -2,4, une fois -4,3 (é final des verbes : jusqu’à -4,9,
+ * exclu). En dessous, avec de la marge : son oublié (« abrio ») ou voyelle changée (« grou »).
+ */
+export const MISSING_DEL = -3
+export const VOWEL_SUB = -5
+export function phoneFault(w: WordScore): { label: string; llr: number } | null {
+  const ph = w.phones ?? []
+  for (let i = 0; i < ph.length; i++) {
+    const p = ph[i]
+    const last = i === ph.length - 1
+    if (!VOWEL_IPA.has(p.ipa) && typeof p.llr_del === 'number' && p.llr_del < MISSING_DEL)
+      return { label: `son /${p.ipa}/ pas entendu (indice ${fmtLlr(p.llr_del)})`, llr: p.llr_del }
+    if (VOWEL_IPA.has(p.ipa) && !(last && 'eɛə'.includes(p.ipa)) && typeof p.llr_sub === 'number' && p.llr_sub < VOWEL_SUB)
+      return { label: `voyelle /${p.ipa}/ pas reconnue (indice ${fmtLlr(p.llr_sub)})`, llr: p.llr_sub }
+  }
+  return null
 }
 
 // ─── Erreurs proches ───────────────────────────────────────────────
@@ -431,6 +455,12 @@ export async function scoreWord(samples: Float32Array, word: string): Promise<Wo
     phones: (w.phones ?? []).map((p) => ({ ipa: p.ipa, prob: p.prob })),
   }
   if (!v.ok || !comparing()) return v
+  const fault = phoneFault(w)
+  if (fault) {
+    v.rival = { label: fault.label, prob: w.prob, fault: true }
+    v.ok = false
+    return v
+  }
   const rivals = rivalsOf(word, t)
   if (!rivals.length) return v
   const words = [t.words[0], ...rivals.map((x) => (x.target as Target).words[0])]

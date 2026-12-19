@@ -1,5 +1,6 @@
 import { soundKey, tokens } from '../engine/reading'
 import {
+  phoneFault,
   buildTarget,
   comparing,
   fmtLlr,
@@ -65,7 +66,7 @@ export interface SentenceWordVerdict {
   omitted: boolean
   /** Son le plus faible (diagnostic parent). */
   low?: { ipa: string; prob: number }
-  rival?: { label: string; prob: number; llr?: number; sub?: { exp: string; got: string; a: number; b: number } }
+  rival?: { label: string; prob: number; llr?: number; sub?: { exp: string; got: string; a: number; b: number }; fault?: boolean }
 }
 
 export const sentenceTarget = (sentence: string) => targetOf(sentence) as Target | undefined
@@ -264,6 +265,15 @@ export async function scoreFinal(
 
   // Erreurs proches, groupées : 2 analyses au plus pour toute la phrase.
   if (comparing()) {
+    // Son oublié (« abrio ») ou voyelle changée (« grou ») : vu directement sur les sons attendus.
+    out.forEach((v, k) => {
+      if (!v.ok || name(k)) return
+      const fault = phoneFault(r.words[k])
+      if (fault) {
+        v.rival = { label: fault.label, prob: v.prob, fault: true }
+        v.ok = false
+      }
+    })
     const silentWords: TWord[] = rest.words.map((w) => w)
     // Erreurs proches (consonnes, voyelles, pièges) : toutes testées, la n-ième de chaque mot
     // dans la n-ième analyse (4 au plus).
@@ -353,11 +363,13 @@ export function sentenceDiag(vs: SentenceWordVerdict[]): string {
     .map((v) => {
       const pc = (x: number) => `${Math.round(x * 100)} %`
       if (v.rival)
-        return v.rival.llr !== undefined
-          ? `« ${v.text} » refusé : « ${v.rival.label} » (son ajouté entendu, indice ${fmtLlr(v.rival.llr)})`
-          : v.rival.sub
-            ? `« ${v.text} » refusé : plus proche de « ${v.rival.label} » (/${v.rival.sub.exp}/ ${fmtLlr(v.rival.sub.a)} contre /${v.rival.sub.got}/ ${fmtLlr(v.rival.sub.b)})`
-            : `« ${v.text} » refusé : « ${v.rival.label} » obtient ${pc(v.rival.prob)} (le mot ${pc(v.prob)})`
+        return v.rival.fault
+          ? `« ${v.text} » refusé : ${v.rival.label}`
+          : v.rival.llr !== undefined
+            ? `« ${v.text} » refusé : « ${v.rival.label} » (son ajouté entendu, indice ${fmtLlr(v.rival.llr)})`
+            : v.rival.sub
+              ? `« ${v.text} » refusé : plus proche de « ${v.rival.label} » (/${v.rival.sub.exp}/ ${fmtLlr(v.rival.sub.a)} contre /${v.rival.sub.got}/ ${fmtLlr(v.rival.sub.b)})`
+              : `« ${v.text} » refusé : « ${v.rival.label} » obtient ${pc(v.rival.prob)} (le mot ${pc(v.prob)})`
       return `« ${v.text} » ${pc(v.prob)}${v.low ? `, son le plus faible /${v.low.ipa}/ ${pc(v.low.prob)}` : ''}`
     })
     .join(' · ')

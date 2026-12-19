@@ -2114,6 +2114,10 @@ button {
   flex-direction: column;
   gap: 2px;
 }
+/* En colonne, « flex: 1 1 0 » écrasait la hauteur des cases (mots cachés). */
+.board-pair .board-cell {
+  flex: 0 0 auto;
+}
 .reading-board.phrases .board-cell {
   text-align: left;
   padding: 5px 10px;
