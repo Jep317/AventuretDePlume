@@ -316,7 +316,7 @@ export async function scoreFinal(
       others.forEach((o, k) => o[n] && at.set(k, o[n].label))
       if (!at.size) break
       const words = rest.words.map((w, k) => others[k][n]?.word ?? w)
-      at.forEach((label, k) => otherWord.set(`${n}:${k}`, words[k]))
+      at.forEach((_, k) => otherWord.set(`${n}:${k}`, words[k]))
       variants.push({ at, target: buildTarget(rest, words), silent: false, n })
     }
     if (variants.length) {
