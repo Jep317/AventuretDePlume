@@ -28,6 +28,7 @@ import {
   BroomIcon,
   BulbIcon,
   CheckIcon,
+  HomeIcon,
   SpeakerIcon,
   TrophyIcon,
 } from '../components/Icons'
@@ -257,6 +258,9 @@ export function TrainingScreen({ go, id }: { go: Go; id: string }) {
                 setGaugeFull(false)
               }}>
               <span className="replay-icon">↻</span>
+            </Btn>
+            <Btn label="Retour à la carte" size="lg" onClick={() => go({ name: 'map' })}>
+              <HomeIcon size={40} />
             </Btn>
           </div>
         </Overlay>
