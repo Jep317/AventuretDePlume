@@ -763,3 +763,100 @@
   align-items: center;
   justify-content: center;
 }
+
+/* ─── Boutique de la maison ─── */
+.house-shop {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+.shop-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 4px 2px 8px;
+  scrollbar-width: thin;
+}
+.shop-furniture {
+  align-self: stretch;
+}
+.shop-tile {
+  flex: none;
+  position: relative;
+  border: 3px solid transparent;
+  border-radius: 16px;
+  background: #fff4dc;
+  box-shadow: 0 3px 0 #e7d3a8;
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.shop-tile svg {
+  display: block;
+  border-radius: 10px;
+  background: #eaf6f8;
+}
+.shop-tile.is-on {
+  border-color: var(--teal);
+  background: #e0f5f7;
+}
+.shop-tile.big {
+  padding: 6px 6px 22px;
+}
+.shop-price {
+  position: absolute;
+  bottom: 3px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--teal-d);
+}
+.shop-colors {
+  gap: 12px;
+}
+.shop-dot {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 2px var(--line);
+  cursor: pointer;
+  color: #fff;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.shop-dot.is-on {
+  box-shadow: 0 0 0 4px var(--teal);
+}
+.shop-buy {
+  border: none;
+  border-radius: 18px;
+  background: var(--ok);
+  box-shadow: 0 4px 0 var(--ok-d);
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 700;
+  padding: 10px 22px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.shop-buy.is-short {
+  background: #c9c2b4;
+  box-shadow: 0 4px 0 #a9a294;
+}

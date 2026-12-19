@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Go } from '../App'
-import { Btn, FullscreenBtn } from '../components/ui'
+import { Btn, GemCounter } from '../components/ui'
 import { BackIcon } from '../components/Icons'
 import { Plume, type Mood } from '../components/Plume'
 import { COMPANIONS, COMPANION_BY_ID, type CompanionId } from '../data/companions'
 import { sayText, stopSpeaking } from '../audio/voice'
 import { sfx } from '../audio/sfx'
 import { getState, setHouseLast, setState, spendHeart, useSave } from '../state/store'
+import { HouseShop } from '../house/Shop'
+import { decoOf, type FurnitureId } from '../house/catalog'
 import { HouseBack, HouseFront, SwingRopes } from '../house/art'
 
 /**
@@ -135,7 +137,7 @@ export function HouseScreen({ go }: { go: Go }) {
   const hearts = useSave((s) => s.hearts)
   const who = PREVIEW ? COMPANIONS.map((c) => c.id) : owned
   useEffect(() => {
-    if (PREVIEW && getState().hearts < 10) setState((s) => ({ ...s, hearts: 10 }))
+    if (PREVIEW && getState().hearts < 10) setState((s) => ({ ...s, hearts: 10, gems: Math.max(s.gems, 300) }))
   }, [])
   const [night, setNight] = useState(() => {
     const h = new Date().getHours()
@@ -148,6 +150,16 @@ export function HouseScreen({ go }: { go: Go }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visit, night])
   useEffect(() => setHouseLast(places), [places])
+  const chosen = useSave((s) => s.houseChosen)
+  const [shop, setShop] = useState(false)
+  const [tryOn, setTry] = useState<{ f: FurnitureId; v: string } | null>(null)
+  const deco = useMemo(() => decoOf(tryOn ? { ...chosen, [tryOn.f]: tryOn.v } : chosen), [chosen, tryOn])
+  const toggleShop = () => {
+    setShop((v) => !v)
+    setTry(null)
+    setSelected(null)
+    if (!shop) sayText('Choisis ce que tu veux changer dans la maison.')
+  }
   const [selected, setSelected] = useState<CompanionId | null>(null)
   const [doing, setDoing] = useState<Partial<Record<CompanionId, Doing>>>({})
   const timers = useRef<number[]>([])
@@ -202,12 +214,15 @@ export function HouseScreen({ go }: { go: Go }) {
           <span className="on">♥</span>
           <span className="house-hearts-n">{hearts}</span>
         </div>
-        <FullscreenBtn discreet />
+        {shop && <GemCounter />}
+        <Btn label={shop ? 'Fermer la boutique' : 'Décorer la maison'} variant={shop ? 'primary' : 'soft'} onClick={toggleShop}>
+          <BrushIcon />
+        </Btn>
       </header>
 
       <div className="house-wrap">
         <svg className="house" viewBox="0 0 1100 1110" role="img" aria-label="La maison des compagnons">
-          <HouseBack night={night} swingFree={!occupied.has('swing')} fire={occupied.has('fire')} />
+          <HouseBack deco={deco} night={night} swingFree={!occupied.has('swing')} fire={occupied.has('fire')} />
           {drawn.map((c) => {
             const a = places[c]
             const s = SPOT_BY_ID[a]
@@ -231,8 +246,9 @@ export function HouseScreen({ go }: { go: Go }) {
               <g key={c}>
                 {a === 'swing' ? (
                   <g className="swinging">
-                    <SwingRopes />
+                    <SwingRopes deco={deco} part="back" />
                     {body}
+                    <SwingRopes deco={deco} part="front" />
                   </g>
                 ) : (
                   body
@@ -241,10 +257,13 @@ export function HouseScreen({ go }: { go: Go }) {
               </g>
             )
           })}
-          <HouseFront night={night} blocksFree={!occupied.has('blocks')} fire={occupied.has('fire')} />
+          <HouseFront deco={deco} night={night} blocksFree={!occupied.has('blocks')} fire={occupied.has('fire')} />
         </svg>
       </div>
 
+      {shop ? (
+        <HouseShop deco={deco} onTry={setTry} />
+      ) : (
       <div className="house-panel">
         {selected ? (
           <>
@@ -262,6 +281,7 @@ export function HouseScreen({ go }: { go: Go }) {
           <div className="house-who">Touche un compagnon.</div>
         )}
       </div>
+      )}
 
       {PREVIEW && <div className="house-proto">
         <span>Aperçu :</span>
@@ -278,6 +298,14 @@ export function HouseScreen({ go }: { go: Go }) {
     </main>
   )
 }
+
+const BrushIcon = () => (
+  <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+    <path d="M26 4 l10 10 l-14 14 l-10 -10 z" fill="#2FB3C2" />
+    <path d="M22 28 l-10 -10 l-4 4 l10 10 z" fill="#9AA6B3" />
+    <path d="M8 22 q-6 2 -4 10 q-2 4 -2 6 q8 0 12 -6 z" fill="#F28AB2" />
+  </svg>
+)
 
 function ActionBtn({ icon, label, onClick, off, free }: { icon: string; label: string; onClick: () => void; off: boolean; free?: boolean }) {
   return (

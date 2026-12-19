@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import type { Deco } from './catalog'
+import { Armchair, Bed, Fireplace, Pond, Roof, Sofa, Stove, Swing, Table, Tree, Wallpaper, WOOD } from './furniture'
 
 /**
  * Dessin de la maison des compagnons (repère 1100 × 1110), en coupe : jardin à gauche
@@ -19,8 +21,6 @@ export const ROOMS = {
   stairs: { x0: 690, x1: 770 },
 }
 
-const WOOD = { light: '#E2B47E', mid: '#C98F55', dark: '#A8703F', deep: '#7F5230' }
-const WALL = '#8A6A50'
 
 /* ─── Motifs ─── */
 function Patterns({ night }: { night: boolean }) {
@@ -51,28 +51,6 @@ function Patterns({ night }: { night: boolean }) {
         <stop offset="0" stopColor="#FFB45A" stopOpacity="0.55" />
         <stop offset="1" stopColor="#FFB45A" stopOpacity="0" />
       </radialGradient>
-      {/* Chambre : petits pois */}
-      <pattern id="wp-dots" width="34" height="34" patternUnits="userSpaceOnUse">
-        <rect width="34" height="34" fill="#F9E1E8" />
-        <circle cx="8" cy="8" r="3" fill="#F3C7D4" />
-        <circle cx="25" cy="25" r="3" fill="#F3C7D4" />
-      </pattern>
-      {/* Salle de jeux : rayures */}
-      <pattern id="wp-stripes" width="36" height="36" patternUnits="userSpaceOnUse">
-        <rect width="36" height="36" fill="#E2F1D6" />
-        <rect width="12" height="36" fill="#D3E9C2" />
-      </pattern>
-      {/* Salon : petites feuilles */}
-      <pattern id="wp-leaves" width="48" height="48" patternUnits="userSpaceOnUse">
-        <rect width="48" height="48" fill="#FCEBCF" />
-        <path d="M12 16 q6 -10 12 0 q-6 6 -12 0 z" fill="#F2D6A8" />
-        <path d="M36 40 q6 -10 12 0 q-6 6 -12 0 z" fill="#F2D6A8" />
-      </pattern>
-      {/* Cuisine : carreaux */}
-      <pattern id="wp-tiles" width="28" height="28" patternUnits="userSpaceOnUse">
-        <rect width="28" height="28" fill="#DCEBF6" />
-        <rect x="1" y="1" width="26" height="26" rx="3" fill="#E9F3FA" />
-      </pattern>
       <pattern id="floor-planks" width="90" height="18" patternUnits="userSpaceOnUse">
         <rect width="90" height="18" fill={WOOD.mid} />
         <rect y="0" width="90" height="2" fill={WOOD.dark} />
@@ -82,11 +60,6 @@ function Patterns({ night }: { night: boolean }) {
         <rect width="36" height="18" fill="#F4EFE6" />
         <rect width="18" height="18" fill="#C9D6E3" />
       </pattern>
-      <pattern id="roof-tiles" width="40" height="26" patternUnits="userSpaceOnUse">
-        <rect width="40" height="26" fill="#D9603A" />
-        <path d="M0 26 q10 -16 20 0 q10 -16 20 0" fill="#E57048" />
-        <path d="M0 26 q10 -16 20 0 q10 -16 20 0" fill="none" stroke="#B5482A" strokeWidth="2" />
-      </pattern>
       <pattern id="stone" width="60" height="30" patternUnits="userSpaceOnUse">
         <rect width="60" height="30" fill="#BBA894" />
         <rect x="2" y="2" width="26" height="12" rx="3" fill="#CDBBA6" />
@@ -94,17 +67,6 @@ function Patterns({ night }: { night: boolean }) {
         <rect x="-12" y="17" width="26" height="12" rx="3" fill="#C4B19C" />
         <rect x="17" y="17" width="26" height="12" rx="3" fill="#CDBBA6" />
         <rect x="47" y="17" width="26" height="12" rx="3" fill="#CDBBA6" />
-      </pattern>
-      <pattern id="quilt" width="26" height="26" patternUnits="userSpaceOnUse">
-        <rect width="26" height="26" fill="#B79CF0" />
-        <rect width="13" height="13" fill="#C9B4F5" />
-        <rect x="13" y="13" width="13" height="13" fill="#C9B4F5" />
-        <circle cx="19.5" cy="6.5" r="2" fill="#fff" opacity="0.6" />
-      </pattern>
-      <pattern id="cloth" width="20" height="20" patternUnits="userSpaceOnUse">
-        <rect width="20" height="20" fill="#fff" />
-        <rect width="10" height="10" fill="#F28A8A" opacity="0.7" />
-        <rect x="10" y="10" width="10" height="10" fill="#F28A8A" opacity="0.7" />
       </pattern>
       <clipPath id="house-in">
         <rect x="348" y="312" width="734" height="514" />
@@ -180,7 +142,7 @@ const Window = ({ x, y, w, h, night, curtain }: { x: number; y: number; w: numbe
 )
 
 /* ─── Jardin ─── */
-function Garden({ night, swingFree }: { night: boolean; swingFree: boolean }) {
+function Garden({ night, swingFree, deco }: { night: boolean; swingFree: boolean; deco: Deco }) {
   const leaf = night ? ['#335E3D', '#3F6E48', '#4C7D52'] : ['#5BA35A', '#6DB36A', '#86C877']
   return (
     <g>
@@ -216,35 +178,8 @@ function Garden({ night, swingFree }: { night: boolean; swingFree: boolean }) {
         ))}
       </g>
 
-      {/* arbre */}
-      <path d="M108 830 q10 -150 6 -300 q-2 -40 12 -80 h28 q8 60 4 120 q-6 140 14 260 z" fill="#9A6B45" />
-      <path d="M126 600 q-10 60 -4 200" stroke="#7F5230" strokeWidth="4" fill="none" opacity="0.6" />
-      <path d="M140 828 q-30 -4 -48 4 M150 828 q24 -4 40 4" stroke="#9A6B45" strokeWidth="12" strokeLinecap="round" />
-      <path d="M150 480 Q240 452 330 462" stroke="#9A6B45" strokeWidth="20" strokeLinecap="round" fill="none" />
-      <path d="M160 474 Q240 452 326 458" stroke="#B48159" strokeWidth="5" strokeLinecap="round" fill="none" />
-      <g>
-        <circle cx="60" cy="410" r="72" fill={leaf[0]} />
-        <circle cx="210" cy="400" r="80" fill={leaf[0]} />
-        <circle cx="130" cy="330" r="118" fill={leaf[1]} />
-        <circle cx="70" cy="300" r="62" fill={leaf[2]} />
-        <circle cx="190" cy="270" r="66" fill={leaf[2]} />
-        <circle cx="130" cy="230" r="50" fill={leaf[2]} opacity="0.8" />
-        {[
-          [80, 350],
-          [170, 320],
-          [110, 270],
-          [220, 380],
-          [50, 400],
-          [150, 400],
-        ].map(([x, y], i) => (
-          <g key={i}>
-            <circle cx={x} cy={y} r="11" fill="#EE5A5A" />
-            <circle cx={x - 3} cy={y - 3} r="3" fill="#fff" opacity="0.6" />
-            <path d={`M${x} ${y - 10} q3 -6 8 -6`} stroke="#5C3D22" strokeWidth="2" fill="none" />
-          </g>
-        ))}
-      </g>
-      {swingFree && <SwingRopes />}
+      <Tree ch={deco.tree} night={night} />
+      {swingFree && <SwingRopes deco={deco} />}
 
       {/* boîte aux lettres */}
       <g transform="translate(655 935)">
@@ -289,30 +224,7 @@ function Garden({ night, swingFree }: { night: boolean; swingFree: boolean }) {
         <ellipse cx="450" cy="950" rx="32" ry="11" />
       </g>
 
-      {/* bassin */}
-      <g>
-        <ellipse cx="910" cy="1012" rx="178" ry="56" fill={night ? '#6F7A70' : '#C9C2B4'} />
-        <ellipse cx="910" cy="1008" rx="164" ry="46" fill="url(#pond)" />
-        <path d="M780 1000 q20 -8 40 0 M960 990 q16 -6 32 0" stroke="#fff" strokeOpacity="0.6" strokeWidth="3" fill="none" />
-        <g fill="#6DB36A">
-          <path d="M840 1024 a16 8 0 1 0 1 0 l-1 6 z" />
-          <path d="M990 1018 a14 7 0 1 0 1 0 l-1 6 z" />
-        </g>
-        <circle cx="992" cy="1012" r="5" fill="#F28AB2" />
-        {/* roseaux */}
-        <g stroke="#4E9A4A" strokeWidth="4" strokeLinecap="round">
-          <path d="M1060 1000 q4 -40 0 -70" />
-          <path d="M1072 1004 q-2 -30 6 -56" />
-          <path d="M1048 1006 q-6 -26 -2 -46" />
-        </g>
-        <g fill="#8A5A36">
-          <rect x="1056" y="926" width="8" height="24" rx="4" />
-          <rect x="1074" y="944" width="8" height="22" rx="4" />
-        </g>
-        {/* pierres */}
-        <ellipse cx="740" cy="1040" rx="18" ry="9" fill={night ? '#7D8079' : '#B9B2A4'} />
-        <ellipse cx="1078" cy="1046" rx="16" ry="8" fill={night ? '#7D8079' : '#B9B2A4'} />
-      </g>
+      <Pond ch={deco.pond} night={night} />
 
       {/* buissons et fleurs devant */}
       <g>
@@ -329,21 +241,18 @@ function Garden({ night, swingFree }: { night: boolean; swingFree: boolean }) {
   )
 }
 
-export function SwingRopes() {
+/** Balançoire : `part` back = cordes et siège derrière le compagnon, front = devant lui. */
+export function SwingRopes({ deco, part }: { deco: Deco; part?: 'back' | 'front' }) {
   return (
     <g>
-      <path d="M200 470 v278" stroke="#8A6A50" strokeWidth="5" />
-      <path d="M300 470 v278" stroke="#8A6A50" strokeWidth="5" />
-      <circle cx="200" cy="472" r="7" fill="#6E5440" />
-      <circle cx="300" cy="472" r="7" fill="#6E5440" />
-      <rect x="182" y="742" width="136" height="16" rx="7" fill={WOOD.mid} />
-      <rect x="182" y="742" width="136" height="5" rx="2.5" fill={WOOD.light} />
+      {part !== 'front' && <Swing.back ch={deco.swing} />}
+      {part !== 'back' && <Swing.front ch={deco.swing} />}
     </g>
   )
 }
 
 /* ─── Toit et murs ─── */
-function Shell({ night }: { night: boolean }) {
+function Shell({ night, deco }: { night: boolean; deco: Deco }) {
   return (
     <g>
       {/* cheminée sur le toit */}
@@ -354,9 +263,7 @@ function Shell({ night }: { night: boolean }) {
         <circle cx="934" cy="90" r="18" />
         <circle cx="958" cy="64" r="22" />
       </g>
-      {/* toit */}
-      <path d="M312 314 L716 104 L1118 314 Z" fill="url(#roof-tiles)" />
-      <path d="M300 320 L716 98 L1130 320" stroke="#A8402A" strokeWidth="16" fill="none" strokeLinejoin="round" strokeLinecap="round" />
+      <Roof ch={deco.roof} />
       {/* grenier : fenêtre ronde */}
       <circle cx="716" cy="226" r="46" fill="#F4ECDD" />
       <circle cx="716" cy="226" r="36" fill={night ? '#FFE7A0' : '#BFE6F3'} />
@@ -368,11 +275,11 @@ function Shell({ night }: { night: boolean }) {
 }
 
 /* ─── Chambre ─── */
-function Bedroom({ night }: { night: boolean }) {
+function Bedroom({ night, deco }: { night: boolean; deco: Deco }) {
   const R = ROOMS.bedroom
   return (
     <g>
-      <rect x={R.x0} y={R.y0} width={R.x1 - R.x0} height={R.y1 - R.y0} fill="url(#wp-dots)" />
+      <Wallpaper ch={deco['wp-bedroom']} x={R.x0} y={R.y0} w={R.x1 - R.x0} h={R.y1 - R.y0} />
       <rect x={R.x0} y={R.y1 - 22} width={R.x1 - R.x0} height="22" fill="url(#floor-planks)" />
       <rect x={R.x0} y={R.y1 - 30} width={R.x1 - R.x0} height="8" fill="#FFF8EA" />
       {/* tapis */}
@@ -396,21 +303,14 @@ function Bedroom({ night }: { night: boolean }) {
         <circle cx="-3" cy="-16" r="1.6" fill="#2D3047" />
         <circle cx="3" cy="-16" r="1.6" fill="#2D3047" />
       </g>
-      {/* lit : tête de lit et oreiller */}
-      <path d="M356 556 V452 q0 -22 22 -22 h8 q22 0 22 22 V556 z" fill={WOOD.mid} />
-      <path d="M366 552 V458 q0 -16 16 -16 h0 q16 0 16 16 V552 z" fill={WOOD.light} />
-      <circle cx="382" cy="470" r="6" fill="#F7C948" />
-      <rect x="380" y="500" width="160" height="34" rx="8" fill="#fff" />
-      <path d="M392 492 q30 -20 64 0 q-32 14 -64 0 z" fill="#fff" stroke="#E7E0CF" strokeWidth="3" />
+      <Bed.back ch={deco.bed} />
       {/* applique au-dessus du lit */}
       <g transform="translate(548 440)">
         <rect x="-3" y="0" width="6" height="18" rx="2" fill="#9AA6B3" />
         <path d="M-14 0 l5 -20 h18 l5 20 z" fill="#F7C948" />
         {night && <circle cx="0" cy="-6" r="80" fill="url(#lamp)" clipPath="url(#house-in)" />}
       </g>
-      {/* fauteuil de lecture (dos et assise) */}
-      <path d="M580 556 V454 q0 -26 26 -26 h44 q26 0 26 26 V556 z" fill="#F39C4A" transform="translate(-8 0)" />
-      <path d="M586 556 V470 q0 -18 18 -18 h40 q18 0 18 18 V556 z" fill="#F5AE68" transform="translate(-8 0)" />
+      <Armchair.back ch={deco.armchair} />
       {/* chaussons */}
       <g fill="#F28AB2">
         <ellipse cx="560" cy="552" rx="13" ry="6" />
@@ -421,11 +321,11 @@ function Bedroom({ night }: { night: boolean }) {
 }
 
 /* ─── Salle de jeux ─── */
-function Playroom({ night }: { night: boolean }) {
+function Playroom({ night, deco }: { night: boolean; deco: Deco }) {
   const R = ROOMS.playroom
   return (
     <g>
-      <rect x={R.x0} y={R.y0} width={R.x1 - R.x0} height={R.y1 - R.y0} fill="url(#wp-stripes)" />
+      <Wallpaper ch={deco['wp-playroom']} x={R.x0} y={R.y0} w={R.x1 - R.x0} h={R.y1 - R.y0} />
       <rect x={R.x0} y={R.y1 - 22} width={R.x1 - R.x0} height="22" fill="url(#floor-planks)" />
       <rect x={R.x0} y={R.y1 - 30} width={R.x1 - R.x0} height="8" fill="#FFF8EA" />
       {/* tapis rond */}
@@ -469,11 +369,11 @@ function Playroom({ night }: { night: boolean }) {
 }
 
 /* ─── Salon ─── */
-function Living({ night, fire }: { night: boolean; fire: boolean }) {
+function Living({ night, fire, deco }: { night: boolean; fire: boolean; deco: Deco }) {
   const R = ROOMS.living
   return (
     <g>
-      <rect x={R.x0} y={R.y0} width={R.x1 - R.x0} height={R.y1 - R.y0} fill="url(#wp-leaves)" />
+      <Wallpaper ch={deco['wp-living']} x={R.x0} y={R.y0} w={R.x1 - R.x0} h={R.y1 - R.y0} />
       <rect x={R.x0} y={R.y1 - 22} width={R.x1 - R.x0} height="22" fill="url(#floor-planks)" />
       <rect x={R.x0} y={R.y1 - 30} width={R.x1 - R.x0} height="8" fill="#FFF8EA" />
       {/* tapis */}
@@ -492,47 +392,24 @@ function Living({ night, fire }: { night: boolean; fire: boolean }) {
         <path d="M350 668 l8 -34 h18 l8 34 z" fill="#FBE29A" />
         {night && <circle cx="367" cy="660" r="110" fill="url(#lamp)" clipPath="url(#house-in)" />}
       </g>
-      {/* cheminée en pierre */}
-      <g>
-        <rect x="592" y="660" width="94" height="166" fill="url(#stone)" />
-        <rect x="582" y="650" width="114" height="18" rx="4" fill={WOOD.dark} />
-        <path d="M610 826 V752 q0 -28 29 -28 q29 0 29 28 V826 z" fill="#3B2F2A" />
-        <rect x="612" y="812" width="54" height="8" rx="3" fill="#7A4A2A" />
-        <rect x="620" y="804" width="40" height="8" rx="3" fill="#8F5A34" transform="rotate(-6 640 808)" />
-        {fire && <circle cx="639" cy="790" r="90" fill="url(#fireglow)" clipPath="url(#house-in)" />}
-        {/* sur la cheminée : horloge, bougie, cadre */}
-        <g transform="translate(606 650)">
-          <rect x="0" y="-30" width="26" height="30" rx="6" fill="#F4ECDD" />
-          <circle cx="13" cy="-17" r="9" fill="#fff" stroke={WOOD.deep} strokeWidth="2" />
-          <path d="M13 -17 v-6 M13 -17 h5" stroke="#2D3047" strokeWidth="2" />
-          <rect x="40" y="-22" width="7" height="22" rx="2" fill="#fff" />
-          <path d="M43.5 -22 q-4 -6 0 -10 q4 4 0 10" fill="#F7C948" />
-          <rect x="58" y="-26" width="20" height="26" rx="2" fill={WOOD.mid} />
-          <circle cx="68" cy="-13" r="6" fill="#2FB3C2" />
-        </g>
-      </g>
+      <Fireplace.back ch={deco.fireplace} busy={fire} />
       {/* panier à bûches */}
       <g transform="translate(560 826)">
         <path d="M-20 0 l-4 -24 h48 l-4 24 z" fill="#C9A46E" />
         <rect x="-18" y="-34" width="36" height="10" rx="5" fill="#8F5A34" />
         <rect x="-12" y="-42" width="30" height="10" rx="5" fill="#A8703F" />
       </g>
-      {/* canapé : dossier et coussins */}
-      <rect x="356" y="700" width="194" height="76" rx="22" fill="#6FA8E8" />
-      <rect x="372" y="712" width="76" height="52" rx="14" fill="#86B7EE" />
-      <rect x="458" y="712" width="76" height="52" rx="14" fill="#86B7EE" />
-      <rect x="380" y="730" width="34" height="30" rx="8" fill="#F7C948" transform="rotate(-10 397 745)" />
-      <rect x="500" y="730" width="34" height="30" rx="8" fill="#F28AB2" transform="rotate(8 517 745)" />
+      <Sofa.back ch={deco.sofa} />
     </g>
   )
 }
 
 /* ─── Cuisine ─── */
-function Kitchen({ night }: { night: boolean }) {
+function Kitchen({ night, deco }: { night: boolean; deco: Deco }) {
   const R = ROOMS.kitchen
   return (
     <g>
-      <rect x={R.x0} y={R.y0} width={R.x1 - R.x0} height={R.y1 - R.y0} fill="#EAF3FA" />
+      <Wallpaper ch={deco['wp-kitchen']} x={R.x0} y={R.y0} w={R.x1 - R.x0} h={R.y1 - R.y0} />
       <rect x={R.x0} y={R.y0 + 96} width={R.x1 - R.x0} height="110" fill="url(#wp-tiles)" />
       <rect x={R.x0} y={R.y1 - 22} width={R.x1 - R.x0} height="22" fill="url(#floor-check)" />
       {/* horloge */}
@@ -559,16 +436,7 @@ function Kitchen({ night }: { night: boolean }) {
         <path d="M1046 605 v34" />
       </g>
       <ellipse cx="1046" cy="646" rx="8" ry="10" fill="#7B8794" />
-      {/* cuisinière */}
-      <g>
-        <rect x="992" y="720" width="84" height="106" rx="6" fill="#F4ECDD" />
-        <rect x="988" y="712" width="92" height="12" rx="4" fill="#D9CDB7" />
-        <rect x="1002" y="756" width="64" height="50" rx="6" fill="#3B2F2A" />
-        <rect x="1008" y="762" width="52" height="30" rx="4" fill={night ? '#5A4A40' : '#6B5A50'} />
-        {[1004, 1022, 1040, 1058].map((x) => (
-          <circle key={x} cx={x + 4} cy="738" r="5" fill="#EE6B6B" />
-        ))}
-      </g>
+      <Stove.back ch={deco.stove} night={night} />
       {/* lampe suspendue */}
       <path d="M860 574 v40" stroke="#6E8399" strokeWidth="3" />
       <path d="M840 630 q20 -26 40 0 z" fill="#2FB3C2" />
@@ -613,7 +481,8 @@ function Stairs() {
   )
 }
 
-export function HouseBack({ night, swingFree, fire }: { night: boolean; swingFree: boolean; fire: boolean }) {
+export function HouseBack({ night, swingFree, fire, deco }: { night: boolean; swingFree: boolean; fire: boolean; deco: Deco }) {
+  const WALL = deco.walls.color.main
   return (
     <g>
       <Patterns night={night} />
@@ -653,18 +522,18 @@ export function HouseBack({ night, swingFree, fire }: { night: boolean; swingFre
           <path d="M560 160 q8 -8 16 0 q8 -8 16 0 M600 140 q6 -6 12 0 q6 -6 12 0" stroke="#2D3047" strokeWidth="2.5" fill="none" strokeLinecap="round" />
         </g>
       )}
-      <Garden night={night} swingFree={swingFree} />
-      <Shell night={night} />
+      <Garden night={night} swingFree={swingFree} deco={deco} />
+      <Shell night={night} deco={deco} />
       {/* soubassement en pierre */}
       <rect x="334" y="826" width="762" height="22" fill="url(#stone)" />
-      <Bedroom night={night} />
-      <Playroom night={night} />
-      <Living night={night} fire={fire} />
-      <Kitchen night={night} />
+      <Bedroom night={night} deco={deco} />
+      <Playroom night={night} deco={deco} />
+      <Living night={night} fire={fire} deco={deco} />
+      <Kitchen night={night} deco={deco} />
       <Stairs />
       {/* murs coupés et planchers */}
       <rect x={348} y="556" width={734} height="18" fill={WALL} />
-      <rect x={350} y="560" width={730} height="4" fill="#A88468" />
+      <rect x={350} y="560" width={730} height="4" fill={deco.walls.color.light} />
       {/* nuit : pièces un peu plus sombres */}
       {night && (
         <g fill="#1A2050" opacity="0.18" pointerEvents="none">
@@ -675,18 +544,12 @@ export function HouseBack({ night, swingFree, fire }: { night: boolean; swingFre
   )
 }
 
-export function HouseFront({ night, blocksFree, fire }: { night: boolean; blocksFree: boolean; fire: boolean }) {
+export function HouseFront({ night, blocksFree, fire, deco }: { night: boolean; blocksFree: boolean; fire: boolean; deco: Deco }) {
+  const WALL = deco.walls.color.main
   return (
     <g pointerEvents="none">
-      {/* couverture en patchwork */}
-      <path d="M392 506 H544 q8 0 8 8 V548 q0 8 -8 8 H392 Z" fill="url(#quilt)" />
-      <path d="M392 506 H552" stroke="#9C86E0" strokeWidth="7" strokeLinecap="round" />
-      <path d="M356 556 v-50 h18 v50 z" fill={WOOD.mid} />
-      <rect x="538" y="520" width="14" height="36" fill={WOOD.mid} />
-      {/* accoudoirs du fauteuil */}
-      <rect x="566" y="494" width="24" height="62" rx="11" fill="#D9823A" />
-      <rect x="660" y="494" width="24" height="62" rx="11" fill="#D9823A" />
-      <rect x="580" y="530" width="94" height="26" rx="10" fill="#E8913F" />
+      <Bed.front ch={deco.bed} />
+      <Armchair.front ch={deco.armchair} />
       {/* tour de cubes, au repos */}
       {blocksFree && (
         <g transform="translate(900 556)">
@@ -695,40 +558,10 @@ export function HouseFront({ night, blocksFree, fire }: { night: boolean; blocks
           <rect x="0" y="-66" width="34" height="34" rx="5" fill="#7CC35A" />
         </g>
       )}
-      {/* canapé : assise et accoudoirs */}
-      <rect x="362" y="768" width="182" height="34" rx="12" fill="#5B93D6" />
-      <rect x="370" y="770" width="166" height="8" rx="4" fill="#86B7EE" opacity="0.6" />
-      <rect x="346" y="728" width="32" height="80" rx="15" fill="#4F86C6" />
-      <rect x="528" y="728" width="32" height="80" rx="15" fill="#4F86C6" />
-      <rect x="372" y="802" width="10" height="20" rx="3" fill={WOOD.deep} />
-      <rect x="524" y="802" width="10" height="20" rx="3" fill={WOOD.deep} />
-      {/* plaid */}
-      <path d="M500 732 q20 -4 28 4 v60 q-14 6 -28 0 z" fill="#F7C948" opacity="0.9" />
-      {/* feu éteint : bûches */}
-      {!fire && <rect x="624" y="798" width="30" height="8" rx="4" fill="#8F5A34" />}
-      {/* table de cuisine avec nappe et chaises */}
-      <g>
-        <rect x="790" y="756" width="8" height="70" fill={WOOD.dark} />
-        <rect x="790" y="760" width="34" height="8" rx="3" fill={WOOD.dark} />
-        <path d="M800 756 h124 l8 30 h-140 z" fill="url(#cloth)" />
-        <rect x="796" y="752" width="132" height="8" rx="3" fill={WOOD.light} />
-        <rect x="808" y="786" width="10" height="40" fill={WOOD.mid} />
-        <rect x="910" y="786" width="10" height="40" fill={WOOD.mid} />
-        {/* coupe de fruits */}
-        <path d="M890 752 q14 14 28 0 z" fill="#2FB3C2" />
-        <circle cx="898" cy="744" r="7" fill="#EE5A5A" />
-        <circle cx="910" cy="745" r="7" fill="#F7C948" />
-        <circle cx="904" cy="737" r="6" fill="#7CC35A" />
-        {/* pot de fleurs */}
-        <rect x="820" y="738" width="14" height="14" rx="3" fill="#E07A4E" />
-        <circle cx="827" cy="732" r="7" fill="#F28AB2" />
-      </g>
-      {/* casserole sur la cuisinière */}
-      <g>
-        <rect x="1012" y="694" width="46" height="24" rx="7" fill="#4F5B6B" />
-        <rect x="1008" y="692" width="54" height="7" rx="3" fill="#6E7A8A" />
-        <rect x="1058" y="698" width="18" height="5" rx="2" fill="#4F5B6B" />
-      </g>
+      <Sofa.front ch={deco.sofa} />
+      <Fireplace.front ch={deco.fireplace} busy={fire} />
+      <Table.front ch={deco.table} />
+      <Stove.front ch={deco.stove} />
       {/* murs extérieurs */}
       <rect x="341" y="308" width="748" height="525" fill="none" stroke={WALL} strokeWidth="14" />
       {night && <rect x="0" y="0" width="1100" height="1110" fill="#1A2050" opacity="0.06" />}

@@ -1,5 +1,6 @@
 import { Plume } from '../components/Plume'
 import { useSave } from '../state/store'
+import { decoOf } from '../house/catalog'
 import { Tree, Bush } from './scenes'
 import { LAYERS, islandShape, seedOf } from './scenery'
 
@@ -19,7 +20,7 @@ export const HouseEmblem = ({ size = 44 }: { size?: number }) => (
   </svg>
 )
 
-function HouseFacade() {
+function HouseFacade({ roof, dark }: { roof: string; dark: string }) {
   return (
     <svg viewBox="0 0 240 230" width="240" height="230" aria-hidden="true">
       <ellipse cx="120" cy="222" rx="110" ry="9" fill="#2D3047" opacity="0.08" />
@@ -29,8 +30,8 @@ function HouseFacade() {
       <circle cx="194" cy="4" r="6" fill="#fff" opacity="0.6" />
       <rect x="34" y="96" width="172" height="124" rx="4" fill="#FCEBCF" />
       <rect x="34" y="210" width="172" height="12" fill="#BBA894" />
-      <path d="M18 104 L120 22 L222 104 Z" fill="#D9603A" />
-      <path d="M14 106 L120 18 L226 106" stroke="#A8402A" strokeWidth="9" fill="none" strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M18 104 L120 22 L222 104 Z" fill={roof} />
+      <path d="M14 106 L120 18 L226 106" stroke={dark} strokeWidth="9" fill="none" strokeLinejoin="round" strokeLinecap="round" />
       <circle cx="120" cy="72" r="15" fill="#F4ECDD" />
       <circle cx="120" cy="72" r="11" fill="#BFE6F3" />
       {/* fenêtres avec volets */}
@@ -59,6 +60,7 @@ function HouseFacade() {
 /** L'île de Plume : la maison des compagnons. Toucher la maison l'ouvre. */
 export function HomeIsland({ onOpen }: { onOpen: () => void }) {
   const hearts = useSave((s) => s.hearts)
+  const roof = decoOf(useSave((s) => s.houseChosen)).roof.color
   const owned = useSave((s) => s.companions)
   const s = seedOf('home')
   const shown = owned.slice(0, 5)
@@ -81,7 +83,7 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
         </svg>
       </div>
       <button type="button" className="home-house" onClick={onOpen} aria-label="La maison des compagnons">
-        <HouseFacade />
+        <HouseFacade roof={roof.main} dark={roof.dark} />
         <span className={`home-hearts ${hearts ? '' : 'empty'}`}>
           <span>♥</span> {hearts}
         </span>

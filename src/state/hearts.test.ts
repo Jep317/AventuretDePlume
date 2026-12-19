@@ -34,3 +34,21 @@ describe('cœurs de la maison', () => {
     expect(spendHeart()).toBe(false)
   })
 })
+
+describe('boutique de la maison', () => {
+  it('acheter un modèle, puis une autre couleur moins chère', async () => {
+    const { buyHouseItem } = await import('./store')
+    replaceAll({ ...defaultSave(), gems: 40 })
+    expect(buyHouseItem('sofa', 'nuage', 'rose')).toBe(true)
+    expect(getState().gems).toBe(10)
+    expect(getState().houseChosen.sofa).toBe('nuage:rose')
+    expect(buyHouseItem('sofa', 'nuage', 'bleu')).toBe(true)
+    expect(getState().gems).toBe(4)
+    expect(buyHouseItem('bed', 'bateau', 'bleu')).toBe(false)
+  })
+  it('sanitize écarte les objets inconnus et les choix non achetés', () => {
+    const s = sanitize({ ...defaultSave(), houseOwned: ['sofa:nuage:rose', 'sofa:licorne:rose'], houseChosen: { sofa: 'nuage:rose', bed: 'bateau:bleu', chat: 'x:y' } })
+    expect(s.houseOwned).toEqual(['sofa:nuage:rose'])
+    expect(s.houseChosen).toEqual({ sofa: 'nuage:rose' })
+  })
+})

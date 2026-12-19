@@ -5,6 +5,7 @@ import { BADGES, CHEST_GEMS, GEMS_BLUE_STAR, GEMS_PER_DICTATION_PART, GEMS_PER_S
 import { earnsBlueStar, plainText } from '../engine/dictation'
 import { ALL_KEYS, COLOR_PRICE, ITEMS, SHARED_ITEMS, fits, keyOf, normalizeKey, onePerSlot, parseKey } from '../data/wardrobe'
 import { COMPANION_BY_ID, COMPANION_COLOR_PRICE, DEFAULT_COMPANION, baseColor, colorKey, isCompanion, isCompanionColor, type CompanionId } from '../data/companions'
+import { FURNITURE_BY_ID, houseKey, housePrice, isHouseKey, ownsHouse, type FurnitureId } from '../house/catalog'
 import type { Dictee, DicteeProgress, HistoryEntry, Outcome, WordStats } from '../engine/types'
 import { GAUGE_ERROR, GAUGE_GAIN, GEMS_FOR, MASTERY_DELTA, MASTERY_MAX, clamp, emptyStats } from '../engine/scoring'
 
@@ -57,6 +58,10 @@ export interface SaveData {
   hearts: number
   /** Maison : activité de chaque compagnon à la dernière visite (pour en changer). */
   houseLast: Record<string, string>
+  /** Objets de maison achetés : « meuble:modèle:couleur ». */
+  houseOwned: string[]
+  /** Modèle choisi pour chaque meuble : meuble → « modèle:couleur » (absent = celui d'origine). */
+  houseChosen: Record<string, string>
 }
 
 export function defaultSave(): SaveData {
@@ -81,6 +86,8 @@ export function defaultSave(): SaveData {
     removedDefaults: [],
     hearts: 0,
     houseLast: {},
+    houseOwned: [],
+    houseChosen: {},
   }
 }
 
@@ -185,6 +192,8 @@ export function sanitize(raw: unknown): SaveData {
     badges: Array.isArray(r.badges) ? r.badges : [],
     removedDefaults: removed,
     hearts: clamp(Math.floor(Number(r.hearts) || 0), 0, HEARTS_MAX),
+    houseOwned: Array.isArray(r.houseOwned) ? [...new Set((r.houseOwned as unknown[]).filter(isHouseKey))] : [],
+    houseChosen: cleanChosen(r.houseChosen, Array.isArray(r.houseOwned) ? (r.houseOwned as unknown[]).filter(isHouseKey) : []),
     houseLast: typeof r.houseLast === 'object' && r.houseLast && !Array.isArray(r.houseLast) ? (r.houseLast as Record<string, string>) : {},
     totals: { ...base.totals, ...(r.totals ?? {}) },
     settings: { ...base.settings, ...(r.settings ?? {}) },
@@ -262,6 +271,45 @@ export interface Gains {
 function addHearts(s: SaveData, n: number): { s: SaveData; hearts: number; heartsFull: boolean } {
   const hearts = Math.max(0, Math.min(n, HEARTS_MAX - s.hearts))
   return { s: hearts ? { ...s, hearts: s.hearts + hearts } : s, hearts, heartsFull: n > 0 && hearts < n }
+}
+
+/** Garde seulement les choix valides et possédés. */
+function cleanChosen(raw: unknown, owned: string[]): Record<string, string> {
+  const out: Record<string, string> = {}
+  if (!raw || typeof raw !== 'object') return out
+  for (const [f, v] of Object.entries(raw as Record<string, unknown>)) {
+    const furn = FURNITURE_BY_ID[f as FurnitureId]
+    if (!furn || typeof v !== 'string') continue
+    const [m, c] = v.split(':')
+    if (ownsHouse(owned, furn, m, c)) out[f] = v
+  }
+  return out
+}
+
+/** Acheter un objet de maison (et le mettre). Renvoie false s'il manque des gemmes. */
+export function buyHouseItem(f: FurnitureId, model: string, color: string): boolean {
+  let ok = false
+  setState((s) => {
+    const furn = FURNITURE_BY_ID[f]
+    const m = furn?.models.find((x) => x.id === model)
+    const c = m?.colors.find((x) => x.id === color)
+    if (!furn || !m || !c) return s
+    const price = housePrice(s.houseOwned, furn, m, c)
+    if (s.gems < price) return s
+    ok = true
+    const owned = price > 0 ? [...s.houseOwned, houseKey(f, model, color)] : s.houseOwned
+    return { ...s, gems: s.gems - price, houseOwned: owned, houseChosen: { ...s.houseChosen, [f]: `${model}:${color}` } }
+  })
+  return ok
+}
+
+/** Mettre un objet de maison déjà possédé. */
+export function chooseHouseItem(f: FurnitureId, model: string, color: string) {
+  setState((s) => {
+    const furn = FURNITURE_BY_ID[f]
+    if (!furn || !ownsHouse(s.houseOwned, furn, model, color)) return s
+    return { ...s, houseChosen: { ...s.houseChosen, [f]: `${model}:${color}` } }
+  })
 }
 
 /** Une action dans la maison : 1 cœur. Renvoie false s'il n'y en a plus. */
