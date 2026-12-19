@@ -142,9 +142,8 @@ export function evalCondition(h: Histoire, etat: Etat, ctx: Contexte, c: Conditi
       if (typeof v !== 'number') return false
       if (c.min !== undefined && v < c.min) return false
       if (c.max !== undefined && v > c.max) return false
-      if (c.vaut === undefined && !c.parmi) return true
-    }
-    if (!matches(v, c)) return false
+      if ((c.vaut !== undefined || c.parmi) && !matches(v, c)) return false
+    } else if (!matches(v, c)) return false
     if (c.depuisNuits !== undefined) return etat.jour - (etat.depuis[c.fait] ?? h.depart.jour) >= c.depuisNuits
     return true
   }

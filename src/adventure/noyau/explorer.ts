@@ -1,6 +1,6 @@
 import { listActions, play, start } from './actions'
 import { newGame } from './etat'
-import type { Action, Condition, Contexte, Etat, Histoire, Pas } from './types'
+import type { Action, Condition, Contexte, Effet, Etat, Histoire, Pas } from './types'
 
 /**
  * Parcours de toutes les parties possibles d'une petite histoire.
@@ -9,36 +9,54 @@ import type { Action, Condition, Contexte, Etat, Histoire, Pas } from './types'
  */
 
 /**
- * Au-delà de ce nombre, compter un événement de plus ne change plus aucune
- * condition des fiches : le parcours peut s'arrêter de compter (sinon un
- * moment répétable ferait un parcours sans fin).
+ * Ce qui, dans une partie, peut encore changer la suite, d'après les fiches.
+ * - `cap` : au-delà de ce nombre, compter un événement de plus ne change plus
+ *   aucune condition (sinon un moment répétable ferait un parcours sans fin) ;
+ * - `dure` : faits cités par « a duré » (leur histoire compte) ;
+ * - `nuits` : faits cités avec « depuis N nuits », et le plus grand N.
  */
-export function eventCap(h: Histoire): number {
-  let cap = 1
+export interface Resume {
+  cap: number
+  dure: Set<string>
+  nuits: Map<string, number>
+}
+
+export function summaryOf(h: Histoire): Resume {
+  const r: Resume = { cap: 1, dure: new Set(), nuits: new Map() }
   const visit = (c: Condition | undefined) => {
     if (!c) return
     if ('tous' in c) c.tous.forEach(visit)
     else if ('un' in c) c.un.forEach(visit)
     else if ('non' in c) visit(c.non)
-    else if ('evenement' in c) cap = Math.max(cap, c.min ?? 0, c.max ?? 0, c.egal ?? 0)
+    else if ('evenement' in c) r.cap = Math.max(r.cap, c.min ?? 0, c.max ?? 0, c.egal ?? 0)
+    else if ('aDure' in c) r.dure.add(c.aDure)
+    else if ('fait' in c && c.depuisNuits !== undefined) r.nuits.set(c.fait, Math.max(r.nuits.get(c.fait) ?? 0, c.depuisNuits))
+  }
+  const visitEffets = (effets: Effet[] | undefined) => {
+    for (const e of effets ?? []) if ('si' in e) { visit(e.si); visitEffets(e.alors); visitEffets(e.sinon) }
   }
   const visitPas = (p: Pas) => {
-    if (p.t === 'geste') p.issues.forEach((o) => visit(o.si))
-    if (p.t === 'choix') p.options.forEach((o) => visit(o.si))
+    if (p.t === 'effets') visitEffets(p.effets)
+    if (p.t === 'geste') p.issues.forEach((o) => { visit(o.si); visitEffets(o.effets) })
+    if (p.t === 'choix') p.options.forEach((o) => { visit(o.si); visitEffets(o.effets) })
   }
   for (const m of h.moments) { visit(m.si); m.pas.forEach(visitPas) }
-  for (const v of h.vues) v.regles.forEach((r) => visit(r.si))
-  for (const l of h.lieux) l.sorties.forEach((s) => visit(s.si))
-  for (const e of h.elements) e.etats.forEach((s) => visit(s.si))
-  return cap + 1
+  for (const v of h.vues) v.regles.forEach((x) => visit(x.si))
+  for (const l of h.lieux) l.sorties.forEach((x) => visit(x.si))
+  for (const e of h.elements) e.etats.forEach((x) => visit(x.si))
+  r.cap += 1
+  return r
 }
 
 /**
  * Ce qui distingue deux états pour la suite du jeu (l'ordre du journal ne compte pas).
- * Le nombre de parties d'un moment ne compte pas (les conditions disent seulement
- * « déjà joué ») ; les comptes d'événements sont plafonnés à `cap`.
+ * Sans résumé, tout compte. Avec un résumé : le nombre de parties d'un moment ne
+ * compte pas (les conditions disent seulement « déjà joué »), les comptes
+ * d'événements sont plafonnés, et seules comptent les dates des faits dont les
+ * fiches regardent la durée.
  */
-export function stateKey(e: Etat, cap = Infinity): string {
+export function stateKey(e: Etat, r?: Resume): string {
+  const cap = r?.cap ?? Infinity
   const events: Record<string, number> = {}
   const today: Record<string, number> = {}
   const history: string[] = []
@@ -49,7 +67,7 @@ export function stateKey(e: Etat, cap = Infinity): string {
       if (j.jour === e.jour) today[k] = Math.min(cap, (today[k] ?? 0) + 1)
     }
     for (const c of j.change) {
-      if (!('fait' in c)) continue
+      if (!('fait' in c) || (r && !r.dure.has(c.fait))) continue
       // Pour « a duré », seule compte la dernière valeur de chaque jour.
       const mark = `${c.fait}@${j.jour}:`
       const last = history.findLastIndex((x) => x.startsWith(mark))
@@ -58,10 +76,12 @@ export function stateKey(e: Etat, cap = Infinity): string {
     }
   }
   const sorted = (o: Record<string, unknown>) => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1))
+  const depuis = r ? Object.fromEntries([...r.nuits].map(([f, n]) => [f, f in e.depuis ? Math.min(n, e.jour - e.depuis[f]) : 'jamais'])) : e.depuis
+  const joues = r ? Object.keys(e.joues).filter((k) => e.joues[k] > 0).sort() : sorted(e.joues)
   return JSON.stringify([
     e.jour, e.moment, e.lieu, e.avec,
-    sorted(e.faits), sorted(e.depuis), [...e.sait].sort(), [...e.sacoche].sort(), [...e.mains].sort(),
-    Object.keys(e.joues).filter((k) => e.joues[k] > 0).sort(), sorted(events), sorted(today), history,
+    sorted(e.faits), sorted(depuis), [...e.sait].sort(), [...e.sacoche].sort(), [...e.mains].sort(),
+    joues, sorted(events), sorted(today), history,
   ])
 }
 
@@ -86,8 +106,8 @@ export interface Options {
 
 export function explore(h: Histoire, ctx: Contexte, o: Options): Exploration {
   const first = start(h, newGame(h, o.compagnon ?? ctx.compagnon, o.graine ?? 1), ctx)
-  const cap = eventCap(h)
-  const depart = stateKey(first, cap)
+  const resume = summaryOf(h)
+  const depart = stateKey(first, resume)
   const etats = new Map<string, Etat>([[depart, first]])
   const suites = new Map<string, { vers: string; action: Action }[]>()
   const todo = [depart]
@@ -101,7 +121,7 @@ export function explore(h: Histoire, ctx: Contexte, o: Options): Exploration {
       if (o.garder && !o.garder(a, e)) continue
       const n = play(h, e, ctx, a)
       if (n.jour > o.jourMax) continue
-      const nk = stateKey(n, cap)
+      const nk = stateKey(n, resume)
       out.push({ vers: nk, action: a })
       if (!etats.has(nk)) {
         if (etats.size >= limite) {
