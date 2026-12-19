@@ -62,8 +62,10 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
   const hearts = useSave((s) => s.hearts)
   const roof = decoOf(useSave((s) => s.houseChosen)).roof.color
   const owned = useSave((s) => s.companions)
+  const current = useSave((s) => s.companion)
   const s = seedOf('home')
-  const shown = owned.slice(0, 5)
+  // Le compagnon choisi se promène déjà sur la carte : on ne le montre pas une 2e fois ici.
+  const shown = owned.filter((c) => c !== current).slice(0, 5)
   return (
     <div className="map-inner home-island" data-island="home" style={{ height: HOME_H }}>
       <svg className="map-bg" viewBox={`0 0 100 ${HOME_H}`} preserveAspectRatio="none" aria-hidden="true">
@@ -88,11 +90,11 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
           <span>♥</span> {hearts}
         </span>
       </button>
-      <div className="home-friends" aria-hidden="true">
+      {shown.length > 0 && <div className="home-friends" aria-hidden="true">
         {shown.map((c) => (
           <Plume key={c} companion={c} size={shown.length > 3 ? 44 : 54} mood="smile" talking={false} />
         ))}
-      </div>
+      </div>}
       <div className="home-sign" aria-hidden="true">
         <HouseEmblem size={38} />
       </div>
