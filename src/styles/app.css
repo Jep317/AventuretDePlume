@@ -815,6 +815,10 @@ button {
   animation: none;
 }
 /* Plus de 3 coffres : pile « +N » à côté de la rangée, gains déjà vus en bas */
+.chest-close {
+  align-self: flex-end;
+  margin: -12px -12px -14px 0;
+}
 .chest-area {
   display: flex;
   align-items: center;
