@@ -1,6 +1,7 @@
 import { COMPANION_BY_ID } from '../data/companions'
 import { useSyncExternalStore } from 'react'
-import { line, type LineId } from '../data/dialogues'
+import { CRY_LINES, line as pickLine, type LineId } from '../data/dialogues'
+import { cry } from './sfx'
 import type { Word } from '../engine/types'
 import { getState } from '../state/store'
 
@@ -173,13 +174,26 @@ function remember(parts: Part[], queue = false) {
   return run(parts, queue)
 }
 
+/** Le compagnon choisi (Plume par défaut). */
+function current() {
+  return COMPANION_BY_ID[getState().companion] ?? COMPANION_BY_ID.owl
+}
+
+/** Une réplique dite par le compagnon choisi : ses variantes, son nom, ses accords. */
+export function line(id: LineId, vars?: Record<string, string | number>): string {
+  const who = current()
+  return pickLine(id, { name: who.name, kind: who.kind, ...vars }, who.id, who.g)
+}
+
 /** Fait parler Plume avec une réplique centralisée. Renvoie le texte (pour la bulle). */
 export function say(id: LineId, vars?: Record<string, string | number>, opts: { queue?: boolean } = {}): string {
   // Le compagnon choisi dit son nom et accorde ses répliques (enregistrements : seulement pour Plume).
-  const who = COMPANION_BY_ID[getState().companion] ?? COMPANION_BY_ID.owl
-  const text = line(id, { name: who.name, kind: who.kind, e: who.g === 'f' ? 'e' : '', ...vars }, who.g, who.id === 'owl')
+  const who = current()
+  const text = line(id, vars)
   const rec = who.id === 'owl' ? RECORDINGS[id] : undefined
-  void remember([{ text, audio: rec }], opts.queue)
+  // Petit cri du compagnon avant certaines répliques (saluts, grandes joies).
+  const withCry = !opts.queue && CRY_LINES.has(id) && cry(who.id)
+  void remember(withCry ? [{ pause: 550 }, { text, audio: rec }] : [{ text, audio: rec }], opts.queue)
   return text
 }
 
