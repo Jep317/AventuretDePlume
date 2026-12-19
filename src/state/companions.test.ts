@@ -46,3 +46,17 @@ describe('compagnons', () => {
     expect(g.s.equipped).toEqual([])
   })
 })
+
+describe('autres compagnons', () => {
+  it('chaque compagnon a ses objets réservés', () => {
+    replaceAll({ ...defaultSave(), gems: 200, owned: ['antennastar:jaune', 'tailribbon:rose'] })
+    buyCompanion('robot')
+    wear('tailribbon:rose')
+    wear('antennastar:jaune')
+    expect(getState().equipped).toEqual(['antennastar:jaune'])
+    buyCompanion('fox')
+    expect(getState()).toMatchObject({ companion: 'fox', equipped: [], gems: 100 })
+    wear('tailribbon:rose')
+    expect(getState().equipped).toEqual(['tailribbon:rose'])
+  })
+})

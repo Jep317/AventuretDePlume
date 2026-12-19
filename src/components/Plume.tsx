@@ -1,9 +1,12 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type JSX } from 'react'
 import { SLOTS, renderLayer, type Slot } from '../data/wardrobe'
 import { useSave } from '../state/store'
 import { useSpeaking } from '../audio/voice'
 import { COMPANION_BY_ID, type CompanionId } from '../data/companions'
 import { Dragon } from './Dragon'
+import { Robot } from './Robot'
+import { Dino } from './Dino'
+import { Fox } from './Fox'
 
 export type Mood = 'neutral' | 'smile' | 'joy' | 'encourage' | 'surprised' | 'sad'
 
@@ -58,7 +61,8 @@ export function Plume(props: Props) {
   const who = props.companion ?? chosen
   // Tenue : celle portée si c'est le compagnon choisi, sinon celle qu'il garde de côté.
   const accessories = props.accessories ?? (who === chosen ? equipped : (outfits[who] ?? NONE))
-  return who === 'dragon' ? <Dragon {...props} accessories={accessories} /> : <Owl {...props} accessories={accessories} />
+  const Art = ART_OF[who] ?? Owl
+  return <Art {...props} accessories={accessories} />
 }
 
 /**
@@ -160,6 +164,9 @@ function Owl({ mood = 'neutral', size = 160, accessories, bounceKey, className =
 }
 
 const NONE: string[] = []
+
+/** Dessin de chaque compagnon (ajouter ici un nouveau compagnon). */
+const ART_OF: Record<CompanionId, (p: Props) => JSX.Element> = { owl: Owl, dragon: Dragon, robot: Robot, dino: Dino, fox: Fox }
 
 const OWL_EYES: EyePalette = { outline: C.outline, iris: C.iris, pupil: C.pupil, brow: C.tuft, face: C.face }
 
