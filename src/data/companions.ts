@@ -8,7 +8,7 @@
  * Sauvegarde : `companion` (porté), `companions` (achetés), `outfits` (tenue
  * gardée de chaque compagnon quand il n'est pas choisi). Ne jamais changer un `id`.
  */
-export type CompanionId = 'owl' | 'dragon' | 'robot' | 'dino' | 'fox'
+export type CompanionId = 'owl' | 'dragon' | 'robot' | 'dino' | 'fox' | 'robin' | 'rabbit' | 'unicorn'
 
 export interface Companion {
   id: CompanionId
@@ -42,6 +42,9 @@ export const COMPANIONS: Companion[] = [
   { id: 'robot', name: 'Boulon', kind: 'le petit robot', g: 'm', price: 50, colors: [{ id: 'gris', word: 'gris', hex: '#9FB8CF' }, { id: 'dore', word: 'doré', hex: '#E3B95A' }, { id: 'rose', word: 'rose', hex: '#F0A3BE' }, { id: 'vert', word: 'vert', hex: '#8CCB9B' }] },
   { id: 'dino', name: 'Gribouille', kind: 'le petit tricératops', g: 'm', price: 50, colors: [{ id: 'violet', word: 'violet', hex: '#9C8BE0' }, { id: 'vert', word: 'vert', hex: '#8CCB6E' }, { id: 'bleu', word: 'bleu', hex: '#7FB2E8' }, { id: 'rose', word: 'rose', hex: '#F2A0B8' }] },
   { id: 'fox', name: 'Roussette', kind: 'la petite renarde', g: 'f', price: 50, colors: [{ id: 'roux', word: 'roux', hex: '#EE8A3E' }, { id: 'blanc', word: 'blanc', hex: '#F4F1EC' }, { id: 'gris', word: 'gris', hex: '#9AA0B0' }, { id: 'rouge', word: 'rouge', hex: '#D9603A' }] },
+  { id: 'robin', name: 'Rubis', kind: 'le petit rouge-gorge', g: 'm', price: 50, colors: [{ id: 'brun', word: 'brun', hex: '#9A6B4A' }, { id: 'bleu', word: 'bleu', hex: '#6F95C9' }, { id: 'jaune', word: 'jaune', hex: '#F7C948' }, { id: 'rose', word: 'rose', hex: '#F28AB2' }] },
+  { id: 'rabbit', name: 'Caramel', kind: 'le petit lapin', g: 'm', price: 50, colors: [{ id: 'caramel', word: 'caramel', hex: '#E2C9A6' }, { id: 'blanc', word: 'blanc', hex: '#F6F4F0' }, { id: 'gris', word: 'gris', hex: '#B9BDC8' }, { id: 'chocolat', word: 'chocolat', hex: '#9A6B4A' }] },
+  { id: 'unicorn', name: 'Paillette', kind: 'la petite licorne', g: 'f', price: 50, colors: [{ id: 'blanc', word: 'blanc', hex: '#F7F2FB' }, { id: 'rose', word: 'rose', hex: '#F9D3E3' }, { id: 'bleu', word: 'bleu', hex: '#D3E6F9' }, { id: 'violet', word: 'violet', hex: '#DCCFF5' }] },
 ]
 
 export const DEFAULT_COMPANION: CompanionId = 'owl'
