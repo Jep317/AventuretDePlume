@@ -34,4 +34,4 @@ export function voicedSeconds(x: Float32Array, rate = 16000): number {
 }
 
 /** Assez de voix pour être analysé. */
-export const MIN_VOICED = 0.06
+export const MIN_VOICED = 0.08

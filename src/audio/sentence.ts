@@ -39,6 +39,8 @@ const LIAISON = new Set(
     'beaux gros grand grands petit petits bons mauvais vieux nouveaux joli jolis autres certains plusieurs'
   ).split(' '),
 )
+/** Erreurs proches testées par mot dans une phrase (une analyse de plus chacune). */
+const MAX_OTHER = 4
 const LIAISON_PHONES = new Set(['z', 't', 'n', 'p'])
 const phoneCount = (w: TWord) => w.syllables.reduce((x, sy) => x + sy.phones.length, 0)
 /** Pause maximale (s) entre deux mots liés. */
@@ -263,9 +265,10 @@ export async function scoreFinal(
   // Erreurs proches, groupées : 2 analyses au plus pour toute la phrase.
   if (comparing()) {
     const silentWords: TWord[] = rest.words.map((w) => w)
-    const otherWords: TWord[] = rest.words.map((w) => w)
+    // Erreurs proches (consonnes, voyelles, pièges) : toutes testées, la n-ième de chaque mot
+    // dans la n-ième analyse (4 au plus).
+    const others: { word: TWord; label: string }[][] = rest.words.map(() => [])
     const silentAt = new Map<number, string>()
-    const otherAt = new Map<number, string>()
     out.forEach((v, k) => {
       if (!v.ok || name(k)) return
       const rv = wordRivals(rest.words[k].text, rest.words[k])
@@ -290,13 +293,9 @@ export async function scoreFinal(
       }
       // Petits mots (« de », « le ») : pas de consonne échangée, le modèle y est moins sûr.
       const small = rest.words[k].text.replace(/^.*[’']/, '').length <= 2
-      const other = rv.find((x) => x.trap) ?? (small ? undefined : rv.find((x) => !x.silent && !x.trap))
-      if (other) {
-        otherWords[k] = other.word
-        otherAt.set(k, other.label)
-      }
+      others[k] = [...rv.filter((x) => x.trap), ...(small ? [] : rv.filter((x) => !x.silent && !x.trap))].slice(0, MAX_OTHER)
     })
-    const variants: { at: Map<number, string>; target: Target; silent: boolean }[] = []
+    const variants: { at: Map<number, string>; target: Target; silent: boolean; n?: number }[] = []
     // Lettres muettes : un mot sur deux par analyse. Deux mots voisins avec chacun un son ajouté
     // (« trois‿s gros‿s ») se gênaient : le s entendu après « trois » était donné à « gros ».
     for (const par of [0, 1]) {
@@ -311,7 +310,15 @@ export async function scoreFinal(
           silent: true,
         })
     }
-    if (otherAt.size) variants.push({ at: otherAt, target: buildTarget(rest, otherWords), silent: false })
+    const otherWord = new Map<string, TWord>()
+    for (let n = 0; n < MAX_OTHER; n++) {
+      const at = new Map<number, string>()
+      others.forEach((o, k) => o[n] && at.set(k, o[n].label))
+      if (!at.size) break
+      const words = rest.words.map((w, k) => others[k][n]?.word ?? w)
+      at.forEach((label, k) => otherWord.set(`${n}:${k}`, words[k]))
+      variants.push({ at, target: buildTarget(rest, words), silent: false, n })
+    }
     if (variants.length) {
       const rs = await scoreAll(
         samples,
@@ -327,7 +334,7 @@ export async function scoreFinal(
             const llr = vw.phones?.[vw.phones.length - 1]?.llr_del
             if (typeof llr === 'number' && llr >= SILENT_SENTENCE) verdict.rival = { label, prob: vw.prob, llr }
           } else {
-            const win = rivalWins(rest.words[k], otherWords[k], r.words[k], vw)
+            const win = rivalWins(rest.words[k], otherWord.get(`${v.n}:${k}`)!, r.words[k], vw)
             if (win) verdict.rival = { label, prob: vw.prob, ...win }
           }
           if (verdict.rival) verdict.ok = false

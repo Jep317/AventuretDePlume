@@ -3,7 +3,7 @@ import { Plume } from './Plume'
 
 /**
  * Pendant que Pronunciada analyse (après un silence), une petite Plume tient une baguette
- * magique au-dessus du mot en cours d'examen, et une jauge se remplit sous la carte.
+ * magique au-dessus de la carte, en face du mot en cours d'examen (surligné), et une jauge se remplit sous la carte.
  * Le modèle ne dit pas où il en est : la baguette avance au rythme estimé d'après les
  * analyses précédentes, puis attend sur le dernier mot. Rien ne s'affiche si l'analyse est
  * courte (moins de 0,3 s), pour ne pas faire clignoter l'écran.
@@ -27,6 +27,7 @@ const TIP = { x: 228, y: 196 }
 export function AnalysisWand({ card, seek }: { card: RefObject<HTMLElement | null>; seek: Seek | null }) {
   const [pos, setPos] = useState<{ x: number; y: number; p: number } | null>(null)
   const raf = useRef(0)
+  const lit = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
     if (!seek) {
@@ -47,19 +48,30 @@ export function AnalysisWand({ card, seek }: { card: RefObject<HTMLElement | nul
         if (target) {
           const c = el.getBoundingClientRect()
           const r = target.getBoundingClientRect()
-          setPos({ x: r.left - c.left + r.width / 2, y: r.top - c.top, p })
+          // Plume reste au-dessus de la carte (jamais sur une ligne du texte) ; le mot examiné
+          // est surligné doucement.
+          if (lit.current !== target) {
+            lit.current?.classList.remove('wand-lit')
+            target.classList.add('wand-lit')
+            lit.current = target
+          }
+          setPos({ x: r.left - c.left + r.width / 2, y: 0, p })
         }
       }
       raf.current = requestAnimationFrame(tick)
     }
     raf.current = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf.current)
+    return () => {
+      cancelAnimationFrame(raf.current)
+      lit.current?.classList.remove('wand-lit')
+      lit.current = null
+    }
   }, [seek, card])
 
   if (!seek || !pos) return null
   return (
     <>
-      {/* Le bout de la baguette (point TIP du dessin) se pose juste au-dessus du mot. */}
+      {/* Le bout de la baguette (point TIP du dessin) touche le haut de la carte, au-dessus du mot. */}
       <div className="wand-seek" style={{ left: pos.x - TIP.x * K, top: pos.y - TIP.y * K - 2 }} aria-hidden="true">
         <Plume mood="smile" size={SIZE} talking={false} wand />
       </div>

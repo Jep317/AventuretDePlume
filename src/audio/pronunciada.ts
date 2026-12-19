@@ -271,6 +271,14 @@ const SWAPS: Record<string, string[]> = {
   d: ['b', 't'],
   f: ['v'],
   t: ['d'],
+  // Voyelles souvent confondues en lisant : o/ou, ou/u, u/i, on/an.
+  o: ['u'],
+  ɔ: ['u'],
+  u: ['o', 'y'],
+  y: ['u', 'i'],
+  i: ['y'],
+  ɔ̃: ['ɑ̃'],
+  ɑ̃: ['ɔ̃'],
 }
 const MAX_RIVALS = 4
 /** Son d'une lettre muette finale si l'enfant la prononce. */
@@ -313,8 +321,11 @@ export function wordRivals(text: string, w: TWord): WordRival[] {
     if (pw) out.push({ label: p, word: { ...structuredClone(pw), text: w.text }, trap: true })
   }
   const keep = Math.max(out.length, MAX_RIVALS)
-  for (const { ph, si, pi } of all)
-    for (const to of SWAPS[ph.ipa] ?? []) {
+  // Une erreur par son d'abord (bravo : b→v, v→b, o→ou), puis les suivantes.
+  for (let rank = 0; rank < 3; rank++)
+    for (const { ph, si, pi } of all) {
+      const to = SWAPS[ph.ipa]?.[rank]
+      if (!to) continue
       const c = structuredClone(w)
       c.syllables[si].phones[pi] = { ...phoneOf(to), nucleus: ph.nucleus }
       out.push({ label: `${name} : /${ph.ipa}/ dit /${to}/`, word: c })
@@ -470,6 +481,8 @@ export interface ListenOptions {
   onPartial?: (samples16k: Float32Array) => void
   /** Intervalle minimal entre deux appels de onPartial (s). */
   partialEvery?: number
+  /** Voix trouvée dans un morceau fini (s) ; `ignored` : pas assez de voix, rien n'est analysé. */
+  onVoice?: (sec: number, ignored: boolean) => void
   /** Une voix commence (nouveau morceau). */
   onStart?: () => void
 }
@@ -578,7 +591,9 @@ export function listenPronunciada(
     }
     const x = await pkg.to16k(buf)
     // Pas de vraie voix (clavier, chocs, souffle) : rien n'est analysé.
-    if (voicedSeconds(x) < MIN_VOICED) return
+    const sec = voicedSeconds(x)
+    if (to === onSegment) opts.onVoice?.(sec, sec < MIN_VOICED)
+    if (sec < MIN_VOICED) return
     to(x)
   }
 

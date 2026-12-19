@@ -63,9 +63,9 @@ describe('phrases Pronunciada', () => {
         : { prob: 0.5, words: t.words.map((w) => word(w.text, 0.1)) }
     const vs = await scoreFinal(S, 0, new Float32Array(16000))
     expect(vs.map((v) => v.ok)).toEqual([true, true, false, true, true, true])
-    // une seule analyse de plus pour les variantes (les deux groupées dans le même envoi)
+    // une seule analyse groupée de plus pour toutes les variantes (un envoi)
     expect(calls.length).toBe(2)
-    expect(calls[1].length).toBeLessThanOrEqual(2)
+    expect(calls[1].length).toBeLessThanOrEqual(6)
   })
   it('lettre muette prononcée dans la phrase : refusée', async () => {
     fake = (t, j) => {

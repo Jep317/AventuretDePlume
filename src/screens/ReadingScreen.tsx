@@ -67,6 +67,8 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   const [wordStates, setWordStates] = useState<WordState[]>([])
   const [analyzing, setAnalyzing] = useState(false)
   const [google, setGoogle] = useState<string | null>(null)
+  // Pour le parent : voix trouvée dans le dernier morceau (clavier, bruits : ignorés).
+  const [voice, setVoice] = useState<{ sec: number; ignored: boolean } | null>(null)
   // Baguette de Plume pendant une analyse après un silence (durée estimée d'après les précédentes).
   const [seek, setSeek] = useState<Seek | null>(null)
   const est = useRef({ word: 2500, sentence: 1200 })
@@ -274,8 +276,9 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
               partialEvery: 1,
               onPartial: (samples) => partialRef.current(samples),
               onStart: () => (pr.current.seq += 1),
+              onVoice: (sec, ignored) => setVoice({ sec, ignored }),
             })
-          : listenPronunciada((samples) => segmentRef.current(samples), onState)
+          : listenPronunciada((samples) => segmentRef.current(samples), onState, { onVoice: (sec, ignored) => setVoice({ sec, ignored }) })
       } else listener.current = listen((a, f, i) => heardRef.current(a, f, i), onState)
       armNudge()
     }
@@ -588,6 +591,13 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
                   : pStatus.state === 'error'
                     ? `${pStatus.message} Le bouton vert permet de continuer.`
                     : 'en attente.'}
+          {voice && (
+            <span className="eng-google">
+              {voice.ignored
+                ? `Dernier bruit ignoré : pas une voix (${voice.sec.toFixed(2).replace('.', ',')} s de voix)`
+                : `Voix entendue : ${voice.sec.toFixed(2).replace('.', ',')} s`}
+            </span>
+          )}
           {sentences && pronGoogle && google && <span className="eng-google">Navigateur : {google}</span>}
         </p>
       )}
