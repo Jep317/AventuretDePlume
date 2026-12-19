@@ -1,6 +1,6 @@
 import { listActions, play, start } from './actions'
 import { newGame } from './etat'
-import type { Action, Contexte, Etat, Histoire } from './types'
+import type { Action, Condition, Contexte, Etat, Histoire, Pas } from './types'
 
 /**
  * Parcours de toutes les parties possibles d'une petite histoire.
@@ -8,24 +8,60 @@ import type { Action, Contexte, Etat, Histoire } from './types'
  * un but toujours atteignable, des issues vraiment différentes.
  */
 
-/** Ce qui distingue deux états pour la suite du jeu (l'ordre du journal ne compte pas). */
-export function stateKey(e: Etat): string {
+/**
+ * Au-delà de ce nombre, compter un événement de plus ne change plus aucune
+ * condition des fiches : le parcours peut s'arrêter de compter (sinon un
+ * moment répétable ferait un parcours sans fin).
+ */
+export function eventCap(h: Histoire): number {
+  let cap = 1
+  const visit = (c: Condition | undefined) => {
+    if (!c) return
+    if ('tous' in c) c.tous.forEach(visit)
+    else if ('un' in c) c.un.forEach(visit)
+    else if ('non' in c) visit(c.non)
+    else if ('evenement' in c) cap = Math.max(cap, c.min ?? 0, c.max ?? 0, c.egal ?? 0)
+  }
+  const visitPas = (p: Pas) => {
+    if (p.t === 'geste') p.issues.forEach((o) => visit(o.si))
+    if (p.t === 'choix') p.options.forEach((o) => visit(o.si))
+  }
+  for (const m of h.moments) { visit(m.si); m.pas.forEach(visitPas) }
+  for (const v of h.vues) v.regles.forEach((r) => visit(r.si))
+  for (const l of h.lieux) l.sorties.forEach((s) => visit(s.si))
+  for (const e of h.elements) e.etats.forEach((s) => visit(s.si))
+  return cap + 1
+}
+
+/**
+ * Ce qui distingue deux états pour la suite du jeu (l'ordre du journal ne compte pas).
+ * Le nombre de parties d'un moment ne compte pas (les conditions disent seulement
+ * « déjà joué ») ; les comptes d'événements sont plafonnés à `cap`.
+ */
+export function stateKey(e: Etat, cap = Infinity): string {
   const events: Record<string, number> = {}
   const today: Record<string, number> = {}
   const history: string[] = []
   for (const j of e.journal) {
     for (const ev of j.evenements) {
       const k = ev.id + (ev.avec ? JSON.stringify(Object.entries(ev.avec).sort()) : '')
-      events[k] = (events[k] ?? 0) + 1
-      if (j.jour === e.jour) today[k] = (today[k] ?? 0) + 1
+      events[k] = Math.min(cap, (events[k] ?? 0) + 1)
+      if (j.jour === e.jour) today[k] = Math.min(cap, (today[k] ?? 0) + 1)
     }
-    for (const c of j.change) if ('fait' in c) history.push(`${c.fait}:${String(c.a)}@${j.jour}`)
+    for (const c of j.change) {
+      if (!('fait' in c)) continue
+      // Pour « a duré », seule compte la dernière valeur de chaque jour.
+      const mark = `${c.fait}@${j.jour}:`
+      const last = history.findLastIndex((x) => x.startsWith(mark))
+      if (last >= 0) history.splice(last, 1)
+      history.push(mark + String(c.a))
+    }
   }
   const sorted = (o: Record<string, unknown>) => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1))
   return JSON.stringify([
     e.jour, e.moment, e.lieu, e.avec,
     sorted(e.faits), sorted(e.depuis), [...e.sait].sort(), [...e.sacoche].sort(), [...e.mains].sort(),
-    sorted(e.joues), sorted(events), sorted(today), history,
+    Object.keys(e.joues).filter((k) => e.joues[k] > 0).sort(), sorted(events), sorted(today), history,
   ])
 }
 
@@ -50,7 +86,8 @@ export interface Options {
 
 export function explore(h: Histoire, ctx: Contexte, o: Options): Exploration {
   const first = start(h, newGame(h, o.compagnon ?? ctx.compagnon, o.graine ?? 1), ctx)
-  const depart = stateKey(first)
+  const cap = eventCap(h)
+  const depart = stateKey(first, cap)
   const etats = new Map<string, Etat>([[depart, first]])
   const suites = new Map<string, { vers: string; action: Action }[]>()
   const todo = [depart]
@@ -64,7 +101,7 @@ export function explore(h: Histoire, ctx: Contexte, o: Options): Exploration {
       if (o.garder && !o.garder(a, e)) continue
       const n = play(h, e, ctx, a)
       if (n.jour > o.jourMax) continue
-      const nk = stateKey(n)
+      const nk = stateKey(n, cap)
       out.push({ vers: nk, action: a })
       if (!etats.has(nk)) {
         if (etats.size >= limite) {

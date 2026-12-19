@@ -7,7 +7,7 @@ import type { Action, Changement, Contexte, Effet, Entree, Etat, Histoire, Momen
  */
 
 // ─── Le temps ───────────────────────────────────────────────────────
-/** Moment de la journée visé par une attente : un repère (« maree-haute ») ou un moment (« soir »). */
+/** Moment de la journée visé par une attente : un repère ou un moment de la journée. */
 function targetMoment(h: Histoire, cible: string): string {
   const m = indexOf(h).reperes.get(cible)?.moment ?? cible
   if (!h.temps.moments.includes(m)) throw new Error(`Attente inconnue : ${cible}`)

@@ -41,7 +41,7 @@ export type Condition =
   | { avec: string }
   | { lieu: string }
   | { moment: string[] }
-  /** Un repère du temps est en cours (la marée haute). */
+  /** Un repère du temps est en cours. */
   | { repere: string }
   | { jourMin: number }
 
@@ -73,7 +73,7 @@ export interface FaitDef {
   depart: Valeur
   /** Une fois dans une de ces valeurs, le fait n'en sort plus (un passage ouvert ne se referme pas). */
   definitif?: Valeur[]
-  /** Fait nommé : la phrase qu'un personnage peut dire (« Plume a aidé Firmin pour ses fagots »). */
+  /** Fait nommé : la phrase qu'un personnage peut dire. */
   libelle?: string
 }
 
@@ -88,7 +88,7 @@ export interface VueDef {
 export interface Sortie {
   vers: string
   si?: Condition
-  /** Comment on passe (pour l'écran) : « en bateau », « en radeau ». */
+  /** Comment on passe, pour l'écran. */
   par?: string
   /** Sortie sans retour par le même chemin (à justifier : l'enfant ne doit jamais être coincé). */
   sensUnique?: boolean
@@ -155,7 +155,7 @@ export interface Repere {
   id: string
   /** Moment de la journée pendant lequel le repère est en cours. */
   moment: string
-  /** Pour le bouton : « Attendre jusqu'à la prochaine marée haute ». */
+  /** Libellé du bouton d'attente, qui nomme le repère visé. */
   bouton: string
 }
 
@@ -200,7 +200,7 @@ export type Pas =
 
 export interface Moment {
   id: string
-  /** Tranche de livraison : 1 prologue, 2 pont (solutions A et B), 3 pont (C, D, E). */
+  /** Tranche de livraison (1 = la première livrée). */
   tranche: number
   /** Séquence à laquelle le moment appartient. */
   groupe?: string
@@ -228,17 +228,17 @@ export type Attendu =
   | { type: 'nombre'; valeur: number }
   | { type: 'heure'; valeur: string }
   | { type: 'lieu'; valeur: string[] }
-  /** Lu avec Plume, sans piège. */
+  /** Lu avec l'héroïne, sans piège. */
   | { type: 'accompagne' }
   /** Un mot dicté, pris dans les dictées réussies à deux étoiles. */
   | { type: 'ecrire-mot-dicte' }
-  /** Dépend de l'objet (une enveloppe et sa boîte). */
+  /** La réponse dépend de l'objet tenu. */
   | { type: 'par-objet'; reponses: Record<string, string> }
 
 export interface VersionTexte {
   /** Texte montré. Absent : à écrire (jamais inventé pendant le développement). */
   texte?: string
-  /** Un texte par objet (les enveloppes). */
+  /** Un texte par objet. */
   parObjet?: Record<string, string>
   /** Ce qui manque encore, en clair. */
   aEcrire?: string
@@ -256,7 +256,7 @@ export interface Defi {
   versions: { P1?: VersionTexte; P3?: VersionTexte; P5?: VersionTexte }
   /** Mots qui portent l'attendu : présents dans chaque version (les mêmes faits partout). */
   constantes?: string[]
-  /** Mots hors du socle, dits ou lus avec Plume. */
+  /** Mots hors du socle, dits ou lus avec l'héroïne. */
   horsSocle?: string[]
   erreurs?: string[]
   facultatif?: boolean
