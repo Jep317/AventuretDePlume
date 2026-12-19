@@ -116,7 +116,10 @@ describe('partie cherchée', () => {
       [6, 7],
       [2, 10],
     ])
-    expect(chooseRange(M, new Set(), 'blabla')).toEqual([[0, 10]])
+    expect(chooseRange(M, new Set(), 'blabla')).toEqual([
+      [0, 10],
+      [0, 1],
+    ])
   })
 })
 
@@ -125,6 +128,25 @@ describe('mots voisins relus avec', () => {
     const B = 'Mon ballon est dans le jardin de Colin, à côté du sapin.'
     const ok = new Set([0, 1, 2, 4, 5, 6, 7, 8, 9, 10])
     expect(chooseRange(B, ok, 'dans le')).toEqual([[3, 5]])
+  })
+})
+
+describe('premier mot relu seul', () => {
+  const D = 'Dimanche, ils ont campé dans un joli champ.'
+  it('« Dimanche » entendu : on essaie aussi le mot seul', () => {
+    expect(chooseRange(D, new Set(), 'dimanche')).toEqual([
+      [0, 1],
+      [0, 2],
+      [0, 8],
+    ])
+  })
+  it('« Dimanche » seul gagne contre toute la phrase', async () => {
+    fake = (t) => ({
+      prob: 0.5,
+      words: t.words.map((w) => word(w.text, t.words.length === 1 ? 0.9 : 0.15, { omitted: t.words.length > 1 && w.text !== 'Dimanche' })),
+    })
+    const r = await pickRange(D, chooseRange(D, new Set(), 'dimanche'), new Float32Array(16000))
+    expect(r.range).toEqual([0, 1])
   })
 })
 

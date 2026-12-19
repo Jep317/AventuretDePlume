@@ -135,13 +135,30 @@ export function chooseRange(sentence: string, ok: Set<number>, heard: string): [
       const said = (k: number) => plainTok(t.words[k].text).some((x) => got.has(x))
       for (let m = 0; m < 2 && a > 0 && said(a - 1); m++) a--
       for (let m = 0; m < 2 && b < n && said(b); m++) b++
-      return [[a, b]]
+      // Un groupe long (rien encore validé) : l'enfant n'en a peut-être relu qu'un bout
+      // (« Dimanche » seul). On essaie aussi juste les mots entendus, et ce bout plus le mot
+      // suivant (le navigateur en rate souvent un) ; la meilleure partie est gardée.
+      const hit = Array.from({ length: b - a }, (_, j) => a + j).filter(said)
+      const out: [number, number][] = []
+      const add = (x: number, y: number) => {
+        if (x < y && !out.some(([p, q]) => p === x && q === y)) out.push([x, y])
+      }
+      if (hit.length) {
+        const lo = hit[0]
+        const hi = hit[hit.length - 1] + 1
+        add(lo, hi)
+        add(lo, Math.min(b, hi + 1))
+      }
+      add(a, b)
+      return out
     }
   }
   // Pas d'indice : chaque groupe manquant seul, plus toute la suite (relecture de la fin).
   // Le morceau est noté contre chacun et on garde celui qui lui correspond le mieux.
   const out = [...runs]
   if (runs.length > 1) out.push([first, n])
+  // Rien encore validé au début : l'enfant a peut-être relu seulement le premier mot.
+  if (runs[0][1] - first > 1) out.push([first, first + 1])
   return out
 }
 
