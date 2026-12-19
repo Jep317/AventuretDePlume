@@ -202,6 +202,7 @@ dinosaure (`#9C8BE0`, plaques jaunes, queue à gauche), Roussette la petite rena
 queue à droite, bout de queue `(182,146)`).
 
 **Objets réservés à un compagnon** : un fichier par compagnon dans `src/data/items/<id>.tsx` (`only: '<id>'`), outils de dessin dans `src/data/wardrobeKit.tsx` (shade, edge, GOLD, star, pair, coatPanels, scallops). Modèle : `items/robot.tsx` (22 pièces : antennes, yeux, corps, pieds qui remplacent une partie de lui).
+Renarde : `items/fox.tsx` (24 objets sur deux thèmes, la forêt d'automne et la petite détective rusée ; objets de queue dans le calque `feet`, en bas de la queue vers (174, 180) car le bras levé passe devant le bout de la queue).
 
 Autres compagnons (19/12) : Rubis le petit rouge-gorge (`Robin.tsx`, dos `#9A6B4A`, poitrine `#F26B4A`), Caramel le petit lapin (`Rabbit.tsx`, `#E2C9A6`, oreilles qui dépassent des chapeaux), Paillette la petite licorne (`Unicorn.tsx`, `#F7F2FB`, crinière et queue arc-en-ciel, corne dans `top` donc cachée sous un chapeau).
 
