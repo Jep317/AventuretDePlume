@@ -211,6 +211,8 @@ Objets de Paillette (`items/unicorn.tsx`, 21) : règle de Jérémie, sauf pour l
 Pistache, le petit dragon : corps `#7CC35A`, ailes `#5A9E43` à bout corail `#F4956A`, visage `#C4E8A6`,
 ventre rayé `#FBE29A` / `#E7B85C`, cornes crème `#FFF1CC`. Repères des objets du dragon : bout des
 cornes `(57,32)` et `(143,32)`, queue qui passe par `(176,196)` (dessiner les objets de queue dans le calque `feet`).
+**Règle de Jérémie (19/12) : on ne change aucune partie du corps d'un compagnon** (cornes, yeux, ventre, pattes, ailes, queue) ;
+ses objets réservés sont des accessoires qui vont à sa nature (posés sur les cornes, autour du cou, au bout de la queue…). Le robot est l'exception : ses pièces remplacent une partie de lui.
 
 ## 5. Carte : lieux et îles
 
