@@ -1,5 +1,6 @@
 import type { Hint, Outcome, Word } from './types'
 import { chars, correctPrefix, diagnose, type Diagnosis } from './spelling'
+import { chooseHint } from './hintFocus'
 import type { LineId } from '../data/dialogues'
 
 /**
@@ -18,6 +19,10 @@ export interface WordAttempt {
   showLength: boolean
   errors: number
   hintsGiven: number
+  /** Indices déjà donnés (index dans word.hints) : ils ne sont plus forcément dans l'ordre. */
+  hintsUsed: number[]
+  /** Dernière réponse fausse validée : sert à choisir l'indice sur ce qui manque. */
+  lastAnswer: string[]
   slowGiven: boolean
   revealed: number
   located: boolean
@@ -42,6 +47,8 @@ export function newAttempt(): WordAttempt {
     showLength: false,
     errors: 0,
     hintsGiven: 0,
+    hintsUsed: [],
+    lastAnswer: [],
     slowGiven: false,
     revealed: 0,
     located: false,
@@ -93,10 +100,14 @@ export function askHelp(a: WordAttempt, word: Word): { attempt: WordAttempt; fee
 export function nextHelp(a0: WordAttempt, word: Word): { attempt: WordAttempt; feedback: Feedback } {
   const a = lockPrefix(a0, word)
   const hints = word.hints ?? []
-  if (a.hintsGiven < hints.length) {
+  // Réponse de l'enfant : ce qu'il a écrit, ou sa dernière réponse validée s'il a tout effacé.
+  const answer = a0.input.length > a0.locked ? a0.input : a0.lastAnswer
+  const used = a.hintsUsed ?? []
+  const k = chooseHint(word, used, answer)
+  if (k !== null) {
     return {
-      attempt: { ...a, hintsGiven: a.hintsGiven + 1, errorIndex: null },
-      feedback: { type: 'hint', line: 'hintIntro', hint: hints[a.hintsGiven] },
+      attempt: { ...a, hintsGiven: a.hintsGiven + 1, hintsUsed: [...used, k], errorIndex: null },
+      feedback: { type: 'hint', line: 'hintIntro', hint: hints[k] },
     }
   }
   if (hints.length === 0 && !a.slowGiven) {
@@ -120,7 +131,7 @@ export function validate(a: WordAttempt, word: Word): { attempt: WordAttempt; fe
     const line: LineId = outcome === 'perfect' || outcome === 'retry' ? 'success' : outcome === 'revealed' ? 'successRevealed' : 'successAfterHelp'
     return { attempt: { ...a, errorIndex: null }, feedback: { type: 'success', outcome, line } }
   }
-  const b: WordAttempt = { ...a, errors: a.errors + 1, tryHelp: 'none' }
+  const b: WordAttempt = { ...a, errors: a.errors + 1, tryHelp: 'none', lastAnswer: a.input }
   if (b.errors === 1) return { attempt: b, feedback: { type: 'retry', line: 'error1' } }
   if (b.errors === 2) {
     const locked = lockPrefix(b, word)
