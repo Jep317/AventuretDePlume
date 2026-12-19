@@ -52,6 +52,7 @@ export const CHECK_CASES: CheckCase[] = [
   ...ok('trou', 'Poslovitch', 'WikiLucas00'),
   ...ok('trois', 'Aemines2', 'Aemines6'),
   ...ok('seize', 'Aemines3', 'Lepticed7'),
+  ...ok('chambre', 'Justforoc', 'Aemines2'),
   ...ok('gronder', 'Guilhelma', 'X-Javier'),
   ...ok('chanter', 'GrandCelinien', 'Lepticed7'),
   ...ok('tomber', 'Lepticed7', 'Poslovitch'),
