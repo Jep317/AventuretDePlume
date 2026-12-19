@@ -871,7 +871,7 @@ export const ITEMS: Item[] = [
     g: 'fp',
     slot: 'feet',
     price: 15,
-    colors: ['jaune', 'bleu', 'vert', 'orange'],
+    colors: ['jaune', 'bleu', 'vert', 'orange', 'rose', 'noir'],
     parts: {
       feet: ({ c }) =>
         pair(
