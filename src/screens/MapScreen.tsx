@@ -93,6 +93,9 @@ export function MapScreen({ go }: { go: Go }) {
             </Btn>
           )}
           <FullscreenBtn />
+          <Btn label="La maison des compagnons" onClick={() => go({ name: 'house' })}>
+            <span style={{ fontSize: 30, lineHeight: 1 }}>🏠</span>
+          </Btn>
           <Btn label="Collection" onClick={() => go({ name: 'collection' })}>
             <HangerIcon size={36} />
           </Btn>
