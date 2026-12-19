@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Go } from '../App'
-import { line } from '../data/dialogues'
-import { say, sayParts, sayText } from '../audio/voice'
+import { say, sayParts, sayText, line } from '../audio/voice'
 import { sfx } from '../audio/sfx'
 import { chars, normalize } from '../engine/spelling'
 import { adjacentRun, checkPart, expected, spanFor, spanText, parseDictation, sentenceOf, type DictationPart } from '../engine/dictation'
