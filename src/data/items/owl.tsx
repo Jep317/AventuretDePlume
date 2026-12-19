@@ -3,9 +3,10 @@ import { coatPanels, edge, GOLD, pair, shade, star, type Item } from '../wardrob
 /**
  * Objets réservés à Plume la chouette (`only: 'owl'`) : ils ne s'affichent au vestiaire et
  * ne sortent des coffres que pour elle. Tous parlent de sa nature : oiseau de nuit (lune,
- * étoiles, lunettes de nuit), savante (livre, chapeau de savant, monocle, plume à écrire),
- * plumes, serres et branche. Plusieurs remplacent une partie d'elle (aigrettes, yeux,
- * plastron, plumage, pattes). Repère 200 × 230 de Plume (voir DESIGN.md).
+ * étoiles, lunettes de nuit, pyjama), savante (livre, chapeau de savant, monocle, plume à
+ * écrire), oiseau perché (branche, nid, bagues). Règle de Jérémie : seul le robot change de
+ * pièces ; pour les autres compagnons, des accessoires portés, jamais une partie du corps
+ * (yeux, aigrettes, plumage, pattes, ailes). Repère 200 × 230 de Plume (voir DESIGN.md).
  * Ne jamais renommer un `id` (il est dans la sauvegarde) ; préfixe « owl » pour ne pas croiser les objets des autres compagnons.
  */
 
@@ -29,22 +30,22 @@ const BARK = '#8A5A33'
 export const OWL_ITEMS: Item[] = [
   // ─── Tête ───
   {
-    id: 'owltufts',
-    name: 'les grandes aigrettes',
-    g: 'fp',
+    id: 'owlheadlamp',
+    name: 'la lampe frontale',
+    g: 'f',
     slot: 'head',
     price: 15,
-    colors: ['violet', 'marine', 'marron', 'rose', 'dore'],
+    colors: ['rouge', 'jaune', 'vert', 'bleu'],
     only: 'owl',
     parts: {
-      head: ({ c }) =>
-        pair(
-          <g>
-            <path d="M50 80 Q30 44 24 8 Q50 22 68 40 Q80 52 86 62 Z" fill={c} stroke={edge(c)} strokeWidth="2" strokeLinejoin="round" />
-            <path d="M56 72 Q42 46 32 20" stroke={shade(c, 0.4)} strokeWidth="3" fill="none" strokeLinecap="round" />
-            <path d="M64 64 Q56 50 46 36" stroke={shade(c, 0.4)} strokeWidth="3" fill="none" strokeLinecap="round" />
-          </g>,
-        ),
+      head: ({ c }) => (
+        <g>
+          <path d="M54 70 Q100 50 146 70" stroke={shade(c, -0.25)} strokeWidth="9" fill="none" strokeLinecap="round" />
+          <path d="M88 44 L76 26 M100 42 V22 M112 44 L124 26" stroke={GOLD} strokeWidth="4" strokeLinecap="round" />
+          <rect x="84" y="46" width="32" height="24" rx="7" fill={c} stroke={edge(c)} strokeWidth="2" />
+          <circle cx="100" cy="58" r="8" fill="#FFF6C8" stroke={GOLD} strokeWidth="3" />
+        </g>
+      ),
     },
   },
   {
@@ -174,46 +175,45 @@ export const OWL_ITEMS: Item[] = [
     },
   },
   {
-    id: 'owlstareyes',
-    name: 'les yeux étoilés',
-    g: 'mp',
+    id: 'owlmoonglasses',
+    name: 'les lunettes lunes',
+    g: 'fp',
     slot: 'eyes',
     price: 15,
-    colors: ['jaune', 'rose', 'ciel', 'violet', 'dore'],
+    colors: ['violet', 'marine', 'argent', 'rose'],
     only: 'owl',
     parts: {
       eyes: ({ c }) => (
         <g>
+          <path d="M98 94 Q100 88 102 94" stroke={c} strokeWidth="5" fill="none" strokeLinecap="round" />
           {[74, 126].map((x) => (
-            <g key={x}>
-              <circle cx={x} cy="96" r="21" fill="#fff" stroke={INK} strokeWidth="4" />
-              {star(x, 98, 16, c, { stroke: edge(c), strokeWidth: 2 })}
-              <circle cx={x - 3} cy="93" r="3" fill="#fff" />
-            </g>
+            <circle key={x} cx={x} cy="96" r="24" fill="#fff" fillOpacity="0.2" stroke={c} strokeWidth="5" />
           ))}
+          {crescent(48, 78, 8, GOLD)}
+          {star(154, 76, 6, GOLD)}
         </g>
       ),
     },
   },
   {
-    id: 'owlbrows',
-    name: 'les sourcils de grand-duc',
-    g: 'mp',
+    id: 'owlspyglass',
+    name: 'la longue-vue',
+    g: 'f',
     slot: 'eyes',
-    price: 15,
-    colors: ['marron', 'noir', 'orange', 'blanc'],
+    price: 18,
+    colors: ['marron', 'dore', 'marine', 'rouge'],
     only: 'owl',
     parts: {
-      eyes: ({ c }) =>
-        pair(
-          <path
-            d="M44 84 Q50 62 92 68 L98 78 Q86 72 80 77 Q72 72 64 78 Q56 75 44 84 Z"
-            fill={c}
-            stroke={edge(c)}
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />,
-        ),
+      eyes: ({ c }) => (
+        <g transform="rotate(-18 126 96)">
+          <rect x="144" y="83" width="20" height="26" rx="3" fill={c} stroke={edge(c)} strokeWidth="2" />
+          <rect x="162" y="86" width="18" height="20" rx="3" fill={shade(c, -0.15)} stroke={edge(c)} strokeWidth="2" />
+          <rect x="178" y="89" width="14" height="14" rx="3" fill={c} stroke={edge(c)} strokeWidth="2" />
+          <path d="M146 86 V106 M164 88 V104" stroke={GOLD} strokeWidth="3" />
+          <circle cx="126" cy="96" r="25" fill="none" stroke={GOLD} strokeWidth="5" />
+          <path d="M150 96 H146" stroke={GOLD} strokeWidth="6" />
+        </g>
+      ),
     },
   },
 
@@ -274,70 +274,55 @@ export const OWL_ITEMS: Item[] = [
 
   // ─── Corps ───
   {
-    id: 'owlfeatherbelly',
-    name: 'le plastron de plumes',
+    id: 'owlvest',
+    name: 'le gilet de savant',
     g: 'm',
     slot: 'body',
     price: 18,
-    colors: ['blanc', 'rose', 'ciel', 'dore', 'orange'],
+    colors: ['vert', 'rouge', 'marine', 'marron', 'violet'],
     only: 'owl',
     parts: {
       body: ({ c }) => (
         <g>
-          <ellipse cx="100" cy="164" rx="43" ry="43" fill={c} />
-          <g stroke={shade(c, -0.25)} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round">
-            {[
-              [84, 144],
-              [104, 144],
-              [74, 162],
-              [94, 162],
-              [114, 162],
-              [74, 180],
-              [94, 180],
-              [114, 180],
-              [84, 196],
-              [104, 196],
-            ].map(([x, y]) => (
-              <path key={`${x}-${y}`} d={`M${x} ${y} l6 6 l6 -6`} />
-            ))}
+          {pair(<path d="M42 122 Q36 172 64 200 L90 202 Q78 166 84 126 Z" fill={c} stroke={edge(c)} strokeWidth="2" strokeLinejoin="round" />)}
+          <g fill={GOLD}>
+            <circle cx="84" cy="146" r="3.5" />
+            <circle cx="83" cy="164" r="3.5" />
+            <circle cx="84" cy="182" r="3.5" />
           </g>
+          <path d="M120 160 Q132 170 140 168" stroke={GOLD} strokeWidth="2.5" strokeDasharray="3 2" fill="none" strokeLinecap="round" />
+          <circle cx="146" cy="170" r="8" fill={GOLD} stroke="#E0A82E" strokeWidth="2" />
+          <path d="M146 166 V170 H149" stroke="#8A5426" strokeWidth="1.5" fill="none" strokeLinecap="round" />
         </g>
       ),
     },
   },
   {
-    id: 'owlsnowyplumage',
-    name: 'le plumage moucheté',
+    id: 'owlpajamas',
+    name: 'le pyjama étoilé',
     g: 'm',
     slot: 'body',
     price: 18,
-    colors: ['blanc', 'dore', 'argent', 'ciel'],
+    colors: ['ciel', 'rose', 'violet', 'marine'],
     only: 'owl',
     parts: {
       body: ({ c, clip }) => (
         <g>
           <g clipPath={clip}>
-            <rect x="30" y="50" width="140" height="170" fill={c} />
+            <rect x="30" y="112" width="140" height="110" fill={c} />
           </g>
-          <ellipse cx="100" cy="164" rx="42" ry="42" fill={shade(c, 0.45)} />
-          <g fill={shade(c, -0.45)}>
-            {[
-              [52, 140],
-              [148, 140],
-              [60, 166],
-              [140, 166],
-              [56, 190],
-              [144, 190],
-              [86, 154],
-              [114, 154],
-              [100, 172],
-              [80, 186],
-              [120, 186],
-              [100, 198],
-            ].map(([x, y]) => (
-              <path key={`${x}-${y}`} d={`M${x - 5} ${y} q5 5 10 0 q-5 2 -10 0 Z`} stroke={shade(c, -0.45)} strokeWidth="3" strokeLinejoin="round" />
-            ))}
+          <path d="M100 124 V206" stroke={shade(c, -0.2)} strokeWidth="3" />
+          <g fill="#fff">
+            <circle cx="106" cy="146" r="3" />
+            <circle cx="106" cy="166" r="3" />
+            <circle cx="106" cy="186" r="3" />
           </g>
+          {star(62, 150, 6, GOLD)}
+          {star(138, 146, 5, '#fff')}
+          {star(80, 182, 5, '#fff')}
+          {star(130, 190, 6, GOLD)}
+          {crescent(60, 186, 6, '#fff')}
+          {crescent(142, 168, 6, GOLD)}
         </g>
       ),
     },
@@ -434,48 +419,32 @@ export const OWL_ITEMS: Item[] = [
     },
   },
   {
-    id: 'owltalons',
-    name: 'les grandes serres',
+    id: 'owllegrings',
+    name: 'les bagues de patte',
     g: 'fp',
     slot: 'feet',
     price: 15,
-    colors: ['dore', 'argent', 'noir', 'rose'],
+    colors: ['rouge', 'vert', 'bleu', 'jaune', 'dore'],
     only: 'owl',
     parts: {
-      feet: ({ c }) =>
-        pair(
-          <g fill={c} stroke={edge(c)} strokeWidth="1.5" strokeLinejoin="round">
-            <path d="M68 216 Q64 226 72 228 Q69 223 75 219 Z" />
-            <path d="M77 212 Q74 222 81 224 Q78 219 83 215 Z" />
-            <path d="M86 210 Q84 220 91 221 Q88 216 92 212 Z" />
-          </g>,
-        ),
+      feet: ({ c }) => pair(<rect x="70" y="199" width="18" height="9" rx="3" fill={c} stroke={edge(c)} strokeWidth="2" />),
     },
   },
   {
-    id: 'owlfeatherfeet',
-    name: 'les chaussettes de plumes',
+    id: 'owlstarsocks',
+    name: 'les chaussettes à étoiles',
     g: 'fp',
     slot: 'feet',
     price: 15,
-    colors: ['blanc', 'ciel', 'rose', 'dore'],
+    colors: ['rose', 'ciel', 'jaune', 'violet'],
     only: 'owl',
     parts: {
       feet: ({ c }) =>
         pair(
           <g>
-            <g fill={FEET}>
-              <ellipse cx="70" cy="219" rx="4" ry="3.5" />
-              <ellipse cx="79" cy="220" rx="4" ry="3.5" />
-              <ellipse cx="88" cy="218" rx="4" ry="3.5" />
-            </g>
-            <g fill={c} stroke={edge(c)} strokeWidth="1.5">
-              <circle cx="68" cy="203" r="8" />
-              <circle cx="88" cy="203" r="8" />
-              <circle cx="78" cy="198" r="8" />
-              <circle cx="72" cy="211" r="8" />
-              <circle cx="85" cy="211" r="8" />
-            </g>
+            <path d="M68 192 H88 V212 Q88 220 80 220 H62 Q56 220 56 214 Q56 208 64 206 L68 205 Z" fill={c} stroke={edge(c)} strokeWidth="2" strokeLinejoin="round" />
+            <rect x="66" y="189" width="24" height="7" rx="3" fill="#fff" stroke={edge(c)} strokeWidth="1.5" />
+            {star(78, 206, 5, '#fff')}
           </g>,
         ),
     },
@@ -506,27 +475,24 @@ export const OWL_ITEMS: Item[] = [
 
   // ─── Dos ───
   {
-    id: 'owlbigwings',
-    name: 'les grandes ailes',
-    g: 'fp',
+    id: 'owlsatchel',
+    name: 'le cartable de savant',
+    g: 'm',
     slot: 'back',
     price: 20,
-    colors: ['marron', 'blanc', 'dore', 'marine', 'violet'],
+    colors: ['marron', 'rouge', 'vert', 'marine', 'violet'],
     only: 'owl',
     parts: {
-      back: ({ c }) =>
-        pair(
-          <g strokeLinejoin="round">
-            <path
-              d="M64 116 Q30 66 6 88 Q-2 120 10 146 Q4 160 18 168 Q14 182 30 186 Q32 200 48 194 Q60 170 66 150 Z"
-              fill={c}
-              stroke={edge(c)}
-              strokeWidth="2"
-            />
-            <path d="M10 146 Q36 142 60 134 M18 168 Q42 160 62 146 M30 186 Q48 174 64 154" stroke={shade(c, -0.22)} strokeWidth="3" fill="none" strokeLinecap="round" />
-            <path d="M18 98 Q36 88 56 108" stroke={shade(c, 0.4)} strokeWidth="4" fill="none" strokeLinecap="round" />
-          </g>,
-        ),
+      back: ({ c }) => (
+        <g>
+          <rect x="150" y="124" width="12" height="34" rx="5" fill={PAGE} stroke="#d8cfb8" strokeWidth="1.5" transform="rotate(14 156 140)" />
+          <rect x="164" y="128" width="12" height="30" rx="5" fill={PAGE} stroke="#d8cfb8" strokeWidth="1.5" transform="rotate(26 170 142)" />
+          <rect x="140" y="146" width="48" height="42" rx="9" fill={c} stroke={edge(c)} strokeWidth="2" />
+          <path d="M140 156 H188 V170 Q164 176 140 170 Z" fill={shade(c, -0.18)} />
+          <rect x="160" y="166" width="9" height="8" rx="2" fill={GOLD} />
+        </g>
+      ),
+      neck: ({ c }) => <path d="M58 128 Q104 146 150 166" stroke={shade(c, -0.2)} strokeWidth="6" fill="none" strokeLinecap="round" />,
     },
   },
   {
