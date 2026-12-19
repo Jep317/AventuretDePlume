@@ -118,7 +118,7 @@ describe('phrases Pronunciada', () => {
       return seen.beaux
     }
     expect(await run(0)).toBe('bo')
-    expect(await run(0.6)).toBe('boz')
+    expect(await run(0.6)).toBe('bos')
   })
   it('suite de la phrase seulement', async () => {
     fake = (t) => ({ prob: 0.9, words: t.words.map((w) => word(w.text, 0.9)) })

@@ -256,7 +256,7 @@ export async function scoreFinal(
       // s'entendre, on ne la teste pas. Liaison facultative (« lit une ») : testée (choix de Jérémie).
       // Et seulement si le mot suivant est dit juste après (pas de pause, pas relu seul).
       const nw = r.words[k + 1]
-      const linked = !!nw && !nw.omitted && nw.start - r.words[k].end < LIAISON_GAP
+      const linked = !!nw && !nw.omitted && (nw.start ?? 0) - (r.words[k].end ?? 0) < LIAISON_GAP
       const liaison = next && VOWELS.has(next) && linked && LIAISON.has(plainWord(rest.words[k].text))
       const silent = liaison ? undefined : rv.find((x) => x.silent)
       if (silent) {
