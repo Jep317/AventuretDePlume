@@ -38,8 +38,10 @@ export function AnalysisWand({ card, seek }: { card: RefObject<HTMLElement | nul
       const el = card.current
       const elapsed = performance.now() - seek.start
       if (el && elapsed >= SHOW_AFTER) {
-        // Progression : rapide au début, ralentit et ne finit jamais seule (95 % au plus).
-        const p = Math.min(0.95, elapsed / Math.max(400, seek.est))
+        // Progression régulière jusqu'à 80 % à la durée estimée, puis de plus en plus lente
+        // (jamais bloquée, jamais finie seule).
+        const x = elapsed / Math.max(400, seek.est)
+        const p = Math.min(0.97, x < 1 ? 0.8 * x : 1 - 0.2 * Math.exp(-(x - 1) * 1.5))
         let target: HTMLElement | null = null
         if (seek.from !== undefined && seek.to !== undefined && seek.to > seek.from) {
           const k = Math.min(seek.to - 1, seek.from + Math.floor(p * (seek.to - seek.from)))

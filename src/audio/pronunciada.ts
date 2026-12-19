@@ -271,14 +271,6 @@ const SWAPS: Record<string, string[]> = {
   d: ['b', 't'],
   f: ['v'],
   t: ['d'],
-  // Voyelles souvent confondues en lisant : o/ou, ou/u, u/i, on/an.
-  o: ['u'],
-  ɔ: ['u'],
-  u: ['o', 'y'],
-  y: ['u', 'i'],
-  i: ['y'],
-  ɔ̃: ['ɑ̃'],
-  ɑ̃: ['ɔ̃'],
 }
 const MAX_RIVALS = 4
 /** Son d'une lettre muette finale si l'enfant la prononce. */

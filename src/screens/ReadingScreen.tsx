@@ -71,17 +71,38 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   const [voice, setVoice] = useState<{ sec: number; ignored: boolean } | null>(null)
   // Baguette de Plume pendant une analyse après un silence (durée estimée d'après les précédentes).
   const [seek, setSeek] = useState<Seek | null>(null)
-  const est = useRef({ word: 2500, sentence: 1200 })
+  // Durée estimée : mot = durée fixe (petits morceaux) ; phrase = ms par seconde de voix,
+  // car l'analyse dure d'autant plus que le morceau est long. Gardée d'une partie à l'autre.
+  const est = useRef<{ word: number; sentence: number }>(
+    (() => {
+      try {
+        return { word: 2500, sentence: 700, ...JSON.parse(localStorage.getItem('plume.pronEst') ?? '{}') }
+      } catch {
+        return { word: 2500, sentence: 700 }
+      }
+    })(),
+  )
   const cardRef = useRef<HTMLElement>(null)
-  const startSeek = (from?: number, to?: number) => {
-    const s = { from, to, start: performance.now(), est: sentences ? est.current.sentence : est.current.word }
+  const startSeek = (from?: number, to?: number, audioSec = 1) => {
+    const s = {
+      from,
+      to,
+      start: performance.now(),
+      est: sentences ? est.current.sentence * Math.max(0.5, audioSec) : est.current.word,
+      audioSec,
+    }
     setSeek(s)
     return s
   }
-  const endSeek = (s: Seek) => {
+  const endSeek = (s: Seek & { audioSec?: number }) => {
     const ms = performance.now() - s.start
-    const k = sentences ? 'sentence' : 'word'
-    est.current[k] = Math.round(est.current[k] * 0.5 + ms * 0.5)
+    if (sentences) est.current.sentence = Math.round(est.current.sentence * 0.5 + (ms / Math.max(0.5, s.audioSec ?? 1)) * 0.5)
+    else est.current.word = Math.round(est.current.word * 0.5 + ms * 0.5)
+    try {
+      localStorage.setItem('plume.pronEst', JSON.stringify(est.current))
+    } catch {
+      /* rien */
+    }
     setSeek((cur) => (cur === s ? null : cur))
   }
 
@@ -388,7 +409,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     let from = 0
     let to = 0
     try {
-      const sk = startSeek(ranges[0]?.[0], Math.max(...ranges.map((r) => r[1])))
+      const sk = startSeek(ranges[0]?.[0], Math.max(...ranges.map((r) => r[1])), samples.length / 16000)
       try {
         const pick = await pickRange(items[i].text, ranges, samples)
         ;[from, to] = pick.range
