@@ -67,7 +67,7 @@ const leaf = (x: number, y: number, w: number, h: number, c: string, rot = 0) =>
 export const DINO_ITEMS: Item[] = [
   // ─── Sur la tête ───
   {
-    id: 'eggshell',
+    id: 'dinoeggshell',
     name: 'la coquille d’œuf',
     g: 'f',
     slot: 'head',
@@ -89,7 +89,7 @@ export const DINO_ITEMS: Item[] = [
     },
   },
   {
-    id: 'ferncrown',
+    id: 'dinoferncrown',
     name: 'la couronne de fougères',
     g: 'f',
     slot: 'head',
@@ -109,7 +109,7 @@ export const DINO_ITEMS: Item[] = [
     },
   },
   {
-    id: 'hornrings',
+    id: 'dinohornrings',
     name: 'les anneaux de cornes',
     g: 'mp',
     slot: 'head',
@@ -136,7 +136,7 @@ export const DINO_ITEMS: Item[] = [
     },
   },
   {
-    id: 'leafhat',
+    id: 'dinoleafhat',
     name: 'la feuille parapluie',
     g: 'f',
     slot: 'head',
@@ -164,7 +164,7 @@ export const DINO_ITEMS: Item[] = [
   },
   // ─── Sur les yeux ───
   {
-    id: 'amberglasses',
+    id: 'dinoamberglasses',
     name: 'les lunettes d’ambre',
     g: 'fp',
     slot: 'eyes',
@@ -189,7 +189,7 @@ export const DINO_ITEMS: Item[] = [
     },
   },
   {
-    id: 'fossilloupe',
+    id: 'dinofossilloupe',
     name: 'la loupe de fouilles',
     g: 'f',
     slot: 'eyes',
@@ -210,7 +210,7 @@ export const DINO_ITEMS: Item[] = [
     },
   },
   {
-    id: 'leafglasses',
+    id: 'dinoleafglasses',
     name: 'les lunettes feuilles',
     g: 'fp',
     slot: 'eyes',
@@ -233,7 +233,7 @@ export const DINO_ITEMS: Item[] = [
     },
   },
   {
-    id: 'boneglasses',
+    id: 'dinoboneglasses',
     name: 'les lunettes en os',
     g: 'fp',
     slot: 'eyes',
@@ -259,7 +259,7 @@ export const DINO_ITEMS: Item[] = [
   },
   // ─── Sur le corps ───
   {
-    id: 'knobarmor',
+    id: 'dinoknobarmor',
     name: 'la cuirasse à bosses',
     g: 'f',
     slot: 'body',
@@ -286,7 +286,7 @@ export const DINO_ITEMS: Item[] = [
     },
   },
   {
-    id: 'skeletonpj',
+    id: 'dinoskeletonpj',
     name: 'le pyjama squelette',
     g: 'm',
     slot: 'body',
@@ -316,7 +316,7 @@ export const DINO_ITEMS: Item[] = [
     },
   },
   {
-    id: 'gardenapron',
+    id: 'dinogardenapron',
     name: 'le tablier de jardinier',
     g: 'm',
     slot: 'body',
@@ -342,7 +342,7 @@ export const DINO_ITEMS: Item[] = [
     },
   },
   {
-    id: 'leafskirt',
+    id: 'dinoleafskirt',
     name: 'le pagne de feuilles',
     g: 'm',
     slot: 'body',
@@ -364,7 +364,7 @@ export const DINO_ITEMS: Item[] = [
   },
   // ─── Aux pieds ───
   {
-    id: 'eggslippers',
+    id: 'dinoeggslippers',
     name: 'les chaussons coquilles',
     g: 'mp',
     slot: 'feet',
@@ -383,7 +383,7 @@ export const DINO_ITEMS: Item[] = [
     },
   },
   {
-    id: 'rockshoes',
+    id: 'dinorockshoes',
     name: 'les chaussures de pierre',
     g: 'fp',
     slot: 'feet',
@@ -403,7 +403,7 @@ export const DINO_ITEMS: Item[] = [
     },
   },
   {
-    id: 'nailpolish',
+    id: 'dinonailpolish',
     name: 'le vernis à griffes',
     g: 'm',
     slot: 'feet',
@@ -425,7 +425,7 @@ export const DINO_ITEMS: Item[] = [
     },
   },
   {
-    id: 'leafanklets',
+    id: 'dinoleafanklets',
     name: 'les bracelets de feuilles',
     g: 'mp',
     slot: 'feet',
@@ -446,7 +446,7 @@ export const DINO_ITEMS: Item[] = [
   },
   // ─── Collerette et queue ───
   {
-    id: 'frillclips',
+    id: 'dinofrillclips',
     name: 'les barrettes étoiles',
     g: 'fp',
     slot: 'back',
@@ -466,7 +466,7 @@ export const DINO_ITEMS: Item[] = [
     },
   },
   {
-    id: 'frillflowers',
+    id: 'dinofrillflowers',
     name: 'les fleurs de collerette',
     g: 'fp',
     slot: 'back',
@@ -485,7 +485,7 @@ export const DINO_ITEMS: Item[] = [
     },
   },
   {
-    id: 'frillbow',
+    id: 'dinofrillbow',
     name: 'le nœud de collerette',
     g: 'm',
     slot: 'back',
@@ -506,7 +506,7 @@ export const DINO_ITEMS: Item[] = [
     },
   },
   {
-    id: 'frillgarland',
+    id: 'dinofrillgarland',
     name: 'la guirlande de collerette',
     g: 'f',
     slot: 'back',
@@ -537,7 +537,7 @@ export const DINO_ITEMS: Item[] = [
     },
   },
   {
-    id: 'tailbell',
+    id: 'dinotailbell',
     name: 'le grelot de queue',
     g: 'm',
     slot: 'back',
