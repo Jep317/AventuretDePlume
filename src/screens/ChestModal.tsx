@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { say } from '../audio/voice'
+import { say, stopSpeaking } from '../audio/voice'
 import { sfx } from '../audio/sfx'
 import { itemName, itemPronoun } from '../data/wardrobe'
-import { ChestIcon, GemIcon, CheckIcon, HangerIcon } from '../components/Icons'
+import { ChestIcon, GemIcon, CheckIcon, CrossIcon, HangerIcon } from '../components/Icons'
 import { Plume } from '../components/Plume'
 import { Btn, Confetti, Overlay } from '../components/ui'
 import { getState, openChest, wear, type ChestContent } from '../state/store'
@@ -122,6 +122,18 @@ export function ChestModal({ onClose }: { onClose: () => void }) {
   return (
     <Overlay>
       {left === 0 && <Confetti />}
+      {/* Croix : on peut fermer à tout moment, les coffres pas ouverts restent pour plus tard. */}
+      <Btn
+        label="Fermer"
+        onClick={() => {
+          stopSpeaking()
+          onClose()
+        }}
+        size="sm"
+        className="chest-close"
+      >
+        <CrossIcon size={28} />
+      </Btn>
       <div className="chest-area">
         <div className={`chest-row n${shown}`}>
           {slots.map((s, i) => (
