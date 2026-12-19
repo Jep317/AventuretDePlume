@@ -24,7 +24,7 @@ export interface Companion {
 
 export const COMPANIONS: Companion[] = [
   { id: 'owl', name: 'Plume', kind: 'la chouette', g: 'f', price: 0 },
-  { id: 'dragon', name: 'Pistache', kind: 'le petit dragon', g: 'm', price: 40 },
+  { id: 'dragon', name: 'Pistache', kind: 'le petit dragon', g: 'm', price: 50 },
 ]
 
 export const DEFAULT_COMPANION: CompanionId = 'owl'

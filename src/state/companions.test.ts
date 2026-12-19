@@ -18,7 +18,7 @@ describe('compagnons', () => {
   })
 
   it('acheter le dragon, l’habiller, revenir à Plume : chacun garde sa tenue', () => {
-    replaceAll({ ...defaultSave(), gems: 50, owned: ['beanie:rouge', 'scarf:bleu', 'tailbow:rouge'], equipped: ['beanie:rouge'] })
+    replaceAll({ ...defaultSave(), gems: 60, owned: ['beanie:rouge', 'scarf:bleu', 'tailbow:rouge'], equipped: ['beanie:rouge'] })
     expect(buyCompanion('dragon')).toBe(true)
     expect(getState()).toMatchObject({ companion: 'dragon', gems: 10, equipped: [] })
     wear('scarf:bleu')
