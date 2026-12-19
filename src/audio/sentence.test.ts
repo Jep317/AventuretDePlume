@@ -140,6 +140,11 @@ describe('premier mot relu seul', () => {
       [0, 8],
     ])
   })
+  it('homophone écrit par le navigateur : « chant » compte pour « champ »', () => {
+    const ok = new Set([0, 1, 2, 3, 4])
+    expect(chooseRange(D, ok, 'un joli chant')).toEqual([[5, 8]])
+    expect(orderCheck(D, 'dimanche ils ont campé dans un joli chant').extra).toEqual([])
+  })
   it('« Dimanche » seul gagne contre toute la phrase', async () => {
     fake = (t) => ({
       prob: 0.5,

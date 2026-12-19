@@ -1,4 +1,4 @@
-import { tokens } from '../engine/reading'
+import { soundKey, tokens } from '../engine/reading'
 import {
   buildTarget,
   comparing,
@@ -93,10 +93,8 @@ export function restOf(t: Target, from: number, to = t.words.length): Target {
   return from === 0 && to >= t.words.length ? t : buildTarget(t, t.words.slice(from, to))
 }
 
-const plainTok = (w: string) =>
-  tokens(w)
-    .map((x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
-    .filter(Boolean)
+// Mots comparés par le son : le navigateur écrit souvent un homophone (« chant » pour « champ »).
+const plainTok = (w: string) => tokens(w).map(soundKey).filter(Boolean)
 
 /**
  * Partie de la phrase à chercher dans un nouveau morceau : un groupe de mots pas encore validés.
@@ -304,8 +302,9 @@ export function sentenceDiag(vs: SentenceWordVerdict[]): string {
  * ni ne refuse aucun mot (elle corrige souvent seule ce qu'elle entend).
  */
 export function orderCheck(sentence: string, heard: string): { extra: string[]; swapped: string[] } {
-  const exp = tokens(sentence)
-  const got = tokens(heard)
+  const exp = tokens(sentence).map(soundKey)
+  const gotText = tokens(heard)
+  const got = gotText.map(soundKey)
   // Plus longue suite commune (mots dans le bon ordre).
   const L = Array.from({ length: exp.length + 1 }, () => new Array<number>(got.length + 1).fill(0))
   for (let i = exp.length - 1; i >= 0; i--)
@@ -326,8 +325,8 @@ export function orderCheck(sentence: string, heard: string): { extra: string[]; 
   got.forEach((g, j) => {
     if (inOrder.has(j)) return
     // Mot de la phrase, mais pas à sa place : désordre. Sinon : mot ajouté.
-    if (exp.some((e, i) => e === g && !usedExp.has(i))) swapped.push(g)
-    else extra.push(g)
+    if (exp.some((e, i) => e === g && !usedExp.has(i))) swapped.push(gotText[j])
+    else extra.push(gotText[j])
   })
   return { extra, swapped }
 }
