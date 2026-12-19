@@ -52,7 +52,7 @@ const bow = (x: number, y: number, c: string) => (
 export const UNICORN_ITEMS: Item[] = [
   // ─── Cornes (elles remplacent la corne dorée) et parures de corne ───
   {
-    id: 'twistedhorn',
+    id: 'unitwistedhorn',
     name: 'la corne torsadée',
     g: 'f',
     slot: 'head',
@@ -69,7 +69,7 @@ export const UNICORN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'crystalhorn',
+    id: 'unicrystalhorn',
     name: 'la corne de cristal',
     g: 'f',
     slot: 'head',
@@ -89,7 +89,7 @@ export const UNICORN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'moonhorn',
+    id: 'unimoonhorn',
     name: 'la corne de lune',
     g: 'f',
     slot: 'head',
@@ -107,7 +107,7 @@ export const UNICORN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'flowercrown',
+    id: 'uniflowercrown',
     name: 'la couronne de fleurs',
     g: 'f',
     slot: 'head',
@@ -130,7 +130,7 @@ export const UNICORN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'hornrings',
+    id: 'unihornrings',
     name: 'les anneaux de corne',
     g: 'mp',
     slot: 'head',
@@ -151,7 +151,7 @@ export const UNICORN_ITEMS: Item[] = [
   },
   // ─── Yeux ───
   {
-    id: 'starryeyes',
+    id: 'unistarryeyes',
     name: 'les yeux étoilés',
     g: 'mp',
     slot: 'eyes',
@@ -170,7 +170,7 @@ export const UNICORN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'ballmask',
+    id: 'uniballmask',
     name: 'le masque de bal',
     g: 'm',
     slot: 'eyes',
@@ -197,7 +197,7 @@ export const UNICORN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'longlashes',
+    id: 'unilonglashes',
     name: 'les grands cils',
     g: 'mp',
     slot: 'eyes',
@@ -217,7 +217,7 @@ export const UNICORN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'glittercheeks',
+    id: 'uniglittercheeks',
     name: 'les paillettes de joues',
     g: 'fp',
     slot: 'eyes',
@@ -238,7 +238,7 @@ export const UNICORN_ITEMS: Item[] = [
   },
   // ─── Autour du cou ───
   {
-    id: 'flowergarland',
+    id: 'uniflowergarland',
     name: 'la guirlande de fleurs',
     g: 'f',
     slot: 'neck',
@@ -259,7 +259,7 @@ export const UNICORN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'moonpendant',
+    id: 'unimoonpendant',
     name: 'le pendentif lune',
     g: 'm',
     slot: 'neck',
@@ -278,7 +278,7 @@ export const UNICORN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'cloudcollar',
+    id: 'unicloudcollar',
     name: 'la collerette nuage',
     g: 'f',
     slot: 'neck',
@@ -301,7 +301,7 @@ export const UNICORN_ITEMS: Item[] = [
   },
   // ─── Habits ───
   {
-    id: 'starcoat',
+    id: 'unistarcoat',
     name: 'le pelage étoilé',
     g: 'm',
     slot: 'body',
@@ -327,7 +327,7 @@ export const UNICORN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'rainbowbelly',
+    id: 'unirainbowbelly',
     name: 'le ventre arc-en-ciel',
     g: 'm',
     slot: 'body',
@@ -350,7 +350,7 @@ export const UNICORN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'chestgem',
+    id: 'unichestgem',
     name: 'le cristal du cœur',
     g: 'm',
     slot: 'body',
@@ -371,7 +371,7 @@ export const UNICORN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'ballgown',
+    id: 'uniballgown',
     name: 'la robe de bal',
     g: 'f',
     slot: 'body',
@@ -396,7 +396,7 @@ export const UNICORN_ITEMS: Item[] = [
   },
   // ─── Sabots ───
   {
-    id: 'horseshoes',
+    id: 'unihorseshoes',
     name: 'les fers à cheval',
     g: 'mp',
     slot: 'feet',
@@ -418,7 +418,7 @@ export const UNICORN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'crystalhooves',
+    id: 'unicrystalhooves',
     name: 'les sabots de cristal',
     g: 'mp',
     slot: 'feet',
@@ -437,7 +437,7 @@ export const UNICORN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'cloudhooves',
+    id: 'unicloudhooves',
     name: 'les sabots nuages',
     g: 'mp',
     slot: 'feet',
@@ -457,7 +457,7 @@ export const UNICORN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'wingedhooves',
+    id: 'uniwingedhooves',
     name: 'les sabots ailés',
     g: 'mp',
     slot: 'feet',
@@ -476,7 +476,7 @@ export const UNICORN_ITEMS: Item[] = [
   },
   // ─── Sur le dos (ailes, crinière, queue) ───
   {
-    id: 'pegasuswings',
+    id: 'unipegasuswings',
     name: 'les ailes de pégase',
     g: 'fp',
     slot: 'back',
@@ -500,7 +500,7 @@ export const UNICORN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'manebows',
+    id: 'unimanebows',
     name: 'les barrettes de crinière',
     g: 'fp',
     slot: 'back',
@@ -518,7 +518,7 @@ export const UNICORN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'tailstars',
+    id: 'unitailstars',
     name: 'les étoiles de queue',
     g: 'fp',
     slot: 'back',
