@@ -70,11 +70,11 @@ describe('phrases Pronunciada', () => {
   it('lettre muette prononcée dans la phrase : refusée', async () => {
     fake = (t, j) => {
       if (calls.length === 1) return { prob: 0.9, words: t.words.map((w) => word(w.text, 0.9)) }
-      // variante « lettres muettes » : le s de « trois » est entendu
+      // variante « lettres muettes » (mots impairs : 2e envoi) : le s de « trois » est entendu
       return {
         prob: 0.5,
         words: t.words.map((w, k) =>
-          j === 0 && k === 7
+          j === 1 && k === 7
             ? word(w.text, 0.85, {
                 phones: [
                   { ipa: 't', prob: 0.9 },

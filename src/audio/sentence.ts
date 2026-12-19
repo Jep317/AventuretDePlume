@@ -297,7 +297,20 @@ export async function scoreFinal(
       }
     })
     const variants: { at: Map<number, string>; target: Target; silent: boolean }[] = []
-    if (silentAt.size) variants.push({ at: silentAt, target: buildTarget(rest, silentWords), silent: true })
+    // Lettres muettes : un mot sur deux par analyse. Deux mots voisins avec chacun un son ajouté
+    // (« trois‿s gros‿s ») se gênaient : le s entendu après « trois » était donné à « gros ».
+    for (const par of [0, 1]) {
+      const at = new Map([...silentAt].filter(([k]) => k % 2 === par))
+      if (at.size)
+        variants.push({
+          at,
+          target: buildTarget(
+            rest,
+            rest.words.map((w, k) => (at.has(k) ? silentWords[k] : w)),
+          ),
+          silent: true,
+        })
+    }
     if (otherAt.size) variants.push({ at: otherAt, target: buildTarget(rest, otherWords), silent: false })
     if (variants.length) {
       const rs = await scoreAll(
