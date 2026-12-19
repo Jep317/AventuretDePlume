@@ -4,7 +4,7 @@ import type { Dictee } from '../engine/types'
  * Lieux de la carte : chaque dictée est un endroit visité par Plume,
  * inspiré d'un mot de la liste. Dessins volontairement simples (aplats doux).
  */
-export type PlaceId = 'farm' | 'street' | 'garden' | 'harbor' | 'beach' | 'kennel' | 'mountain' | 'forest' | 'castle' | 'island'
+export type PlaceId = 'farm' | 'street' | 'garden' | 'harbor' | 'beach' | 'kennel' | 'mountain' | 'forest' | 'castle' | 'island' | 'bedroom' | 'school'
 
 interface Place {
   name: string // prononcé par Plume : « Bienvenue à la ferme de l'âne ! »
@@ -193,6 +193,41 @@ export const PLACES: Record<PlaceId, Place> = {
       </Svg>
     ),
   },
+  bedroom: {
+    name: 'la chambre',
+    welcome: 'Bienvenue dans la chambre ! Le chien y apporte une branche.',
+    Art: () => (
+      <Svg>
+        {/* lit */}
+        <rect x="10" y="34" width="8" height="46" rx="2" fill="#A9652E" />
+        <rect x="16" y="52" width="72" height="18" rx="3" fill="#5B8DD6" />
+        <rect x="20" y="44" width="20" height="10" rx="4" fill="#fff" />
+        <rect x="86" y="46" width="6" height="34" rx="2" fill="#A9652E" />
+        <rect x="18" y="70" width="4" height="10" fill="#8D6E63" />
+        <rect x="82" y="70" width="4" height="10" fill="#8D6E63" />
+        {/* branche */}
+        <path d="M96 78 L114 62 M106 70 l6 4 M102 74 l-2 -7" stroke="#8D6E63" strokeWidth="3" fill="none" strokeLinecap="round" />
+        <ellipse cx="113" cy="76" rx="3" ry="2" fill="#5C9E3B" />
+        <ellipse cx="100" cy="66" rx="3" ry="2" fill="#5C9E3B" />
+      </Svg>
+    ),
+  },
+  school: {
+    name: 'l’école',
+    welcome: 'Bienvenue à l’école ! On entre dans la classe.',
+    Art: () => (
+      <Svg>
+        <rect x="22" y="36" width="76" height="44" fill="#F2D7A6" />
+        <path d="M16 38 L60 14 L104 38 Z" fill="#C0392B" />
+        <circle cx="60" cy="28" r="5" fill="#fff" stroke="#2D3047" strokeWidth="1.5" />
+        <path d="M60 25 V28 H62" stroke="#2D3047" strokeWidth="1.2" fill="none" />
+        <rect x="52" y="58" width="16" height="22" fill="#5D4037" />
+        {[30, 76].map((x) => (
+          <rect key={x} x={x} y="46" width="14" height="12" fill="#BFE3F2" stroke="#fff" strokeWidth="2" />
+        ))}
+      </Svg>
+    ),
+  },
 }
 
 /** Lieux des dictées fournies avec le jeu. */
@@ -205,6 +240,8 @@ const DEFAULT_PLACES: Record<string, PlaceId> = {
   d6: 'kennel',
   d7: 'mountain',
   d8: 'forest',
+  d9: 'bedroom',
+  d10: 'school',
 }
 const FALLBACK: PlaceId[] = ['forest', 'castle', 'island']
 

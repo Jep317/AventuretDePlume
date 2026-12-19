@@ -18,7 +18,7 @@ describe('dictées fournies', () => {
         expect(w.sentence, w.text).toBeTruthy()
       }
     }
-    expect(DEFAULT_DICTEES.filter((d) => !d.branchOf).map((d) => d.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+    expect(DEFAULT_DICTEES.filter((d) => !d.branchOf).map((d) => d.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
     // Les listes en plus sont rattachées à une dictée existante.
     for (const d of DEFAULT_DICTEES.filter((x) => x.branchOf)) expect(DEFAULT_DICTEES.some((x) => x.id === d.branchOf)).toBe(true)
   })

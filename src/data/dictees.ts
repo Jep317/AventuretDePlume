@@ -609,4 +609,138 @@ export const DEFAULT_DICTEES: Dictee[] = [
       },
     ],
   },
+  {
+    id: 'd9',
+    number: 9,
+    title: 'Sons [p] et [b]',
+    titleSpeech: 'les sons « pe » et « be »',
+    text:
+      'Nous avons deux [bras]. [Pendant] le repas tu ne chantes pas, tu chantes [après]. ' +
+      'Le chien [apporte une branche] [dans la chambre].',
+    words: [
+      {
+        id: 'bras',
+        text: 'bras',
+        sentence: 'Nous avons deux bras.',
+        hints: muette('s', ['s', 't', 'd']),
+      },
+      {
+        id: 'apporter',
+        text: 'apporter',
+        sentence: 'Le chien va apporter une branche.',
+        hints: [
+          h('Il y a une lettre double.', 'Il y a une lettre double : deux fois la même lettre.'),
+          h('La lettre double est p : on écrit pp.', 'La lettre double, c’est le P : on écrit deux P.'),
+          h('À la fin, le son [é] s’écrit er.', 'À la fin, le son « é » s’écrit E, R.'),
+        ],
+      },
+      {
+        id: 'apres',
+        text: 'après',
+        sentence: 'Tu chantes après le repas.',
+        hints: [
+          h('Le son [è] s’écrit è, avec un accent grave.', 'Le son « è » s’écrit avec la lettre E et un accent grave.'),
+          ...muette('s', ['s', 't', 'x']),
+        ],
+      },
+      {
+        id: 'pendant',
+        text: 'pendant',
+        sentence: 'Pendant le repas, on ne chante pas.',
+        hints: [
+          h('On entend deux fois [an], mais il s’écrit de deux façons.', 'On entend deux fois « an », mais il s’écrit de deux façons différentes.'),
+          h('Le premier [an] s’écrit en, le deuxième an.', 'Le premier « an » s’écrit E, N. Le deuxième s’écrit A, N.'),
+          ...muette('t', ['t', 'd', 's']),
+        ],
+      },
+      {
+        id: 'chambre',
+        text: 'chambre',
+        sentence: 'Le chien entre dans la chambre.',
+        hints: [
+          h('Au début, le son [ch] s’écrit ch.', 'Au début, le son « che » s’écrit avec deux lettres : C, H.'),
+          h('Le son [an] s’écrit am, car il y a un b juste après.', 'Le son « an » s’écrit A, M, parce qu’il y a un B juste après.'),
+        ],
+      },
+      {
+        id: 'branche',
+        text: 'branche',
+        sentence: 'Le chien apporte une branche.',
+        hints: [
+          h('Le son [an] s’écrit an.', 'Le son « an » s’écrit A, N.'),
+          h('Le son [ch] s’écrit ch.', 'Le son « che » s’écrit avec deux lettres : C, H.'),
+          h('Le mot finit par un e qu’on n’entend pas.', 'Le mot finit par la lettre E, qu’on n’entend pas.'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'd10',
+    number: 10,
+    title: 'Son [é]',
+    titleSpeech: 'le son « é »',
+    text:
+      'Vous arrivez à l’école et [vous entrez] [dans la classe]. [Pour la journée], ' +
+      'vous avez quatre [cahiers] dans votre sac mais [pas de téléphone].',
+    words: [
+      {
+        id: 'telephone',
+        text: 'téléphone',
+        sentence: 'Je n’ai pas de téléphone dans mon sac.',
+        hints: [
+          h('Les deux sons [é] s’écrivent é, avec un accent aigu.', 'Les deux sons « é » s’écrivent avec la lettre E et un accent aigu.'),
+          h('Le son [f] s’écrit ph.', 'Le son « fff » s’écrit avec deux lettres : P, H.'),
+          h('Le mot finit par un e qu’on n’entend pas.', 'Le mot finit par la lettre E, qu’on n’entend pas.'),
+        ],
+      },
+      {
+        id: 'entrer',
+        text: 'entrer',
+        sentence: 'Vous allez entrer dans la classe.',
+        hints: [
+          h('Au début, le son [an] s’écrit en.', 'Au début, le son « an » s’écrit E, N.'),
+          h('À la fin, le son [é] s’écrit er.', 'À la fin, le son « é » s’écrit E, R.'),
+        ],
+      },
+      {
+        id: 'nez',
+        text: 'nez',
+        sentence: 'J’ai un nez au milieu du visage.',
+        hints: [
+          h('Le son [é] s’écrit avec deux lettres, sans accent.', 'Le son « é » s’écrit avec deux lettres, sans accent.'),
+          h('Le son [é] s’écrit ez.', 'Le son « é » s’écrit E, Z.'),
+        ],
+      },
+      {
+        id: 'cahier',
+        text: 'cahier',
+        sentence: 'J’écris dans mon cahier.',
+        hints: [
+          ...muette('h', ['h', 's', 't'], 'au milieu du mot').slice(0, 1),
+          h('La lettre muette du milieu est h.', 'C’est la lettre H.'),
+          h('À la fin, le son [é] s’écrit er.', 'À la fin, le son « é » s’écrit E, R.'),
+        ],
+      },
+      {
+        id: 'journee',
+        text: 'journée',
+        sentence: 'Pour la journée, j’ai mon sac.',
+        hints: [
+          h('Le son [ou] s’écrit ou.', 'Le son « ou » s’écrit O, U.'),
+          h('À la fin, le son [é] s’écrit é, avec un accent aigu.', 'À la fin, le son « é » s’écrit avec la lettre E et un accent aigu.'),
+          h('Après le é, il y a un e qu’on n’entend pas.', 'Après le É, il y a encore un E, qu’on n’entend pas.'),
+        ],
+      },
+      {
+        id: 'annee',
+        text: 'année',
+        sentence: 'Bonne année !',
+        hints: [
+          h('Il y a une lettre double.', 'Il y a une lettre double : deux fois la même lettre.'),
+          h('La lettre double est n : on écrit nn.', 'La lettre double, c’est le N : on écrit deux N.'),
+          h('À la fin : é, puis un e qu’on n’entend pas.', 'À la fin, il y a É avec un accent aigu, puis un E qu’on n’entend pas.'),
+        ],
+      },
+    ],
+  },
 ]

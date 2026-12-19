@@ -6,7 +6,7 @@ describe('sauvegarde', () => {
   it('ajoute les nouvelles dictées fournies à une ancienne sauvegarde, sauf celles supprimées', () => {
     const old = { ...defaultSave(), dictees: defaultSave().dictees.filter((d) => d.id === 'd7'), removedDefaults: ['d3'] }
     const s = sanitize(JSON.parse(JSON.stringify(old)))
-    expect(s.dictees.map((d) => d.id)).toEqual(['d1', 'd2', 'd4', 'd5', 'd6', 'd7', 'd7-plus', 'd8'])
+    expect(s.dictees.map((d) => d.id)).toEqual(['d1', 'd2', 'd4', 'd5', 'd6', 'd7', 'd7-plus', 'd8', 'd9', 'd10'])
   })
 
   it('migre une sauvegarde d’avant l’archipel : progression gardée, liste en plus ajoutée en branche', () => {
