@@ -40,8 +40,8 @@ export interface CompanionArt {
   feet: ReactNode
   /**
    * Ce qui dépasse en haut de la tête et passerait à travers un chapeau (antenne) :
-   * caché quand le compagnon porte un objet de tête commun à tous
-   * (gardé avec un objet de tête qui lui est réservé, comme l'étoile d'antenne).
+   * caché quand le compagnon porte un objet de tête (une autre antenne la remplace),
+   * sauf un objet marqué `keepTop` (l'étoile se pose sur l'antenne).
    */
   top?: ReactNode
   /** Petit détail par-dessus le visage, sous les objets (taches, boulons…). */
@@ -79,7 +79,7 @@ export function CompanionFrame({ art, mood = 'neutral', size = 160, accessories 
   const c = COMPANION_BY_ID[art.id]
   const hatOn = acc.some((k) => {
     const p = parseKey(k)
-    return p?.item.slot === 'head' && !p.item.only
+    return p?.item.slot === 'head' && !p.item.keepTop
   })
   const layer = (l: Parameters<typeof renderLayer>[0]) => renderLayer(l, acc, clip, art.id)
 

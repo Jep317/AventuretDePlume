@@ -67,6 +67,8 @@ export interface Item {
   parts: Partial<Record<Layer, (k: Ctx) => JSX.Element>>
   /** Objet réservé à un compagnon (ex. 'dragon' : il se pose sur les cornes ou la queue). */
   only?: CompanionId
+  /** Objet de tête qui garde ce qui dépasse du crâne (l'étoile se pose SUR l'antenne du robot). */
+  keepTop?: boolean
 }
 
 /** L'objet peut-il être porté par ce compagnon ? */
@@ -1243,8 +1245,192 @@ export const ITEMS: Item[] = [
     price: 12,
     colors: ['jaune', 'rose', 'ciel', 'rouge', 'dore'],
     only: 'robot',
+    keepTop: true,
     parts: {
       head: ({ c }) => <g>{star(100, 24, 15, c, { stroke: edge(c), strokeWidth: 2 })}</g>,
+    },
+  },
+  // ─── Pièces de robot (réservées au robot : elles remplacent une partie de lui) ───
+  {
+    id: 'radar',
+    name: 'l’antenne radar',
+    g: 'f',
+    slot: 'head',
+    price: 15,
+    colors: ['argent', 'rouge', 'bleu', 'jaune'],
+    only: 'robot',
+    parts: {
+      head: ({ c }) => (
+        <g>
+          <path d="M100 62 V36" stroke={shade(c, -0.35)} strokeWidth="5" strokeLinecap="round" />
+          <path d="M74 18 Q100 50 126 18 Q100 28 74 18 Z" fill={c} stroke={edge(c)} strokeWidth="2" strokeLinejoin="round" />
+          <path d="M100 30 V16" stroke={shade(c, -0.35)} strokeWidth="3" strokeLinecap="round" />
+          <circle cx="100" cy="14" r="4" fill={GOLD} />
+        </g>
+      ),
+    },
+  },
+  {
+    id: 'springantenna',
+    name: 'l’antenne ressort',
+    g: 'f',
+    slot: 'head',
+    price: 15,
+    colors: ['rose', 'vert', 'jaune', 'violet', 'rouge'],
+    only: 'robot',
+    parts: {
+      head: ({ c }) => (
+        <g>
+          <path d="M100 62 L91 56 L109 50 L91 44 L109 38 L91 32 L100 28" stroke="#6F8BA6" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="100" cy="20" r="10" fill={c} />
+          <circle cx="96" cy="16" r="3.5" fill={shade(c, 0.55)} />
+        </g>
+      ),
+    },
+  },
+  {
+    id: 'propeller',
+    name: 'l’hélice',
+    g: 'f',
+    slot: 'head',
+    price: 18,
+    colors: ['rouge', 'jaune', 'bleu', 'vert'],
+    only: 'robot',
+    parts: {
+      head: ({ c }) => (
+        <g>
+          <path d="M100 62 V38" stroke="#6F8BA6" strokeWidth="5" strokeLinecap="round" />
+          <ellipse cx="78" cy="34" rx="22" ry="6" fill={c} />
+          <ellipse cx="122" cy="34" rx="22" ry="6" fill={shade(c, -0.15)} />
+          <circle cx="100" cy="34" r="6" fill={GOLD} />
+        </g>
+      ),
+    },
+  },
+  {
+    id: 'ledvisor',
+    name: 'la visière lumineuse',
+    g: 'f',
+    slot: 'eyes',
+    price: 15,
+    colors: ['ciel', 'vert', 'rose', 'jaune', 'rouge'],
+    only: 'robot',
+    parts: {
+      eyes: ({ c }) => (
+        <g>
+          <rect x="42" y="72" width="116" height="48" rx="24" fill="#2D3047" />
+          <path d="M60 102 Q74 82 88 102" stroke={c} strokeWidth="8" fill="none" strokeLinecap="round" />
+          <path d="M112 102 Q126 82 140 102" stroke={c} strokeWidth="8" fill="none" strokeLinecap="round" />
+        </g>
+      ),
+    },
+  },
+  {
+    id: 'hearteyes',
+    name: 'les yeux cœur',
+    g: 'mp',
+    slot: 'eyes',
+    price: 15,
+    colors: ['rose', 'rouge', 'violet', 'ciel'],
+    only: 'robot',
+    parts: {
+      eyes: ({ c }) => (
+        <g>
+          <circle cx="74" cy="96" r="24" fill="#2D3047" />
+          <circle cx="126" cy="96" r="24" fill="#2D3047" />
+          <path d="M74 106 Q57 95 64 87 Q70 82 74 90 Q78 82 84 87 Q91 95 74 106 Z" fill={c} />
+          <path d="M126 106 Q109 95 116 87 Q122 82 126 90 Q130 82 136 87 Q143 95 126 106 Z" fill={c} />
+        </g>
+      ),
+    },
+  },
+  {
+    id: 'chassis',
+    name: 'la carrosserie',
+    g: 'f',
+    slot: 'body',
+    price: 20,
+    colors: ['argent', 'dore', 'rouge', 'bleu', 'vert'],
+    only: 'robot',
+    parts: {
+      body: ({ c, clip }) => (
+        <g>
+          <g clipPath={clip}>
+            <rect x="30" y="56" width="140" height="160" fill={c} />
+            <path d="M36 150 H164" stroke={shade(c, -0.18)} strokeWidth="4" />
+          </g>
+          <g fill={shade(c, -0.3)}>
+            <circle cx="52" cy="140" r="3.5" />
+            <circle cx="148" cy="140" r="3.5" />
+            <circle cx="58" cy="188" r="3.5" />
+            <circle cx="142" cy="188" r="3.5" />
+          </g>
+          <circle cx="100" cy="174" r="16" fill="#fff" stroke={shade(c, -0.3)} strokeWidth="4" />
+          <path d="M100 174 L109 166" stroke="#E8505B" strokeWidth="3.5" strokeLinecap="round" />
+          <circle cx="100" cy="174" r="3" fill="#2D3047" />
+        </g>
+      ),
+    },
+  },
+  {
+    id: 'tvbody',
+    name: 'le corps télé',
+    g: 'm',
+    slot: 'body',
+    price: 20,
+    colors: ['rouge', 'bleu', 'violet', 'orange'],
+    only: 'robot',
+    parts: {
+      body: ({ c, clip }) => (
+        <g>
+          <g clipPath={clip}>
+            <rect x="30" y="56" width="140" height="160" fill={c} />
+          </g>
+          <rect x="64" y="140" width="72" height="50" rx="12" fill="#2D3047" stroke={shade(c, -0.3)} strokeWidth="4" />
+          {star(100, 165, 13, GOLD)}
+          <circle cx="86" cy="200" r="4.5" fill={shade(c, -0.35)} />
+          <circle cx="114" cy="200" r="4.5" fill={shade(c, -0.35)} />
+        </g>
+      ),
+    },
+  },
+  {
+    id: 'wheels',
+    name: 'les roues',
+    g: 'fp',
+    slot: 'feet',
+    price: 18,
+    colors: ['rouge', 'jaune', 'bleu', 'vert'],
+    only: 'robot',
+    parts: {
+      feet: ({ c }) =>
+        pair(
+          <g>
+            <circle cx="73" cy="211" r="16" fill="#3A3D52" />
+            <circle cx="73" cy="211" r="8" fill={c} />
+            <circle cx="73" cy="211" r="3" fill="#fff" />
+          </g>,
+        ),
+    },
+  },
+  {
+    id: 'rocketfeet',
+    name: 'les pieds fusées',
+    g: 'mp',
+    slot: 'feet',
+    price: 18,
+    colors: ['argent', 'rouge', 'bleu', 'dore'],
+    only: 'robot',
+    parts: {
+      feet: ({ c }) =>
+        pair(
+          <g>
+            <path d="M61 216 Q73 238 85 216 Z" fill="#F39C4A" />
+            <path d="M66 216 Q73 230 80 216 Z" fill={GOLD} />
+            <rect x="56" y="198" width="34" height="20" rx="9" fill={c} stroke={edge(c)} strokeWidth="2" />
+            <path d="M62 204 H84" stroke={shade(c, -0.25)} strokeWidth="3" strokeLinecap="round" />
+          </g>,
+        ),
     },
   },
   // ─── Réservés à la renarde ───
