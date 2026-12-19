@@ -2,8 +2,8 @@ import { edge, GOLD, pair, shade, type Item } from '../wardrobeKit'
 
 /**
  * Objets réservés au rouge-gorge (`only: 'robin'`) : des choses d'oiseau du jardin
- * (plumes, nid, baies, branches, feuilles, chant, hiver). Comme les pièces du robot,
- * certains remplacent une partie de lui (huppe, sourcils de plumes, plumage, queue).
+ * (nid, baies, branches, feuilles, graines, chant, hiver). Choix de Jérémie : seulement
+ * des accessoires portés, aucun objet ne remplace une partie de son corps (contrairement au robot).
  * Repères de Rubis (components/Robin.tsx) : visage orange de x 46 à 154 et de y 62 à 134,
  * bec de (92,106) à (108,122), poitrine (100,150) rx 50 ry 46, queue à droite vers (190,204),
  * pattes fines en x 76 et 124, de y 200 à 214, doigts jusqu'à y 222.
@@ -38,20 +38,25 @@ const note = (x: number, y: number, fill: string) => (
 export const ROBIN_ITEMS: Item[] = [
   // ─── Sur la tête ───
   {
-    id: 'robincrest',
-    name: 'la huppe',
-    g: 'f',
+    id: 'robinMushroom',
+    name: 'le chapeau champignon',
+    g: 'm',
     slot: 'head',
     price: 15,
-    colors: ['rouge', 'orange', 'bleu', 'violet', 'jaune'],
+    colors: ['rouge', 'orange', 'marron', 'violet'],
     only: 'robin',
     parts: {
       head: ({ c }) => (
         <g>
-          <path d="M96 64 Q66 52 58 26 Q82 34 102 60 Z" fill={shade(c, -0.18)} />
-          <path d="M104 64 Q134 52 142 26 Q118 34 98 60 Z" fill={shade(c, -0.18)} />
-          <path d="M100 66 Q82 40 100 8 Q118 40 100 66 Z" fill={c} />
-          <path d="M100 60 Q96 38 100 18" stroke={shade(c, 0.4)} strokeWidth="3" fill="none" strokeLinecap="round" />
+          <path d="M60 70 Q100 78 140 70 L138 62 Q100 70 62 62 Z" fill="#FFF3E2" />
+          <path d="M48 64 Q50 18 100 16 Q150 18 152 64 Q100 74 48 64 Z" fill={c} />
+          <g fill="#fff">
+            <circle cx="78" cy="38" r="7" />
+            <circle cx="112" cy="30" r="8" />
+            <circle cx="134" cy="50" r="5" />
+            <circle cx="64" cy="56" r="4.5" />
+            <circle cx="100" cy="54" r="5" />
+          </g>
         </g>
       ),
     },
@@ -208,21 +213,26 @@ export const ROBIN_ITEMS: Item[] = [
     },
   },
   {
-    id: 'robinFeatherbrows',
-    name: 'les sourcils de plumes',
-    g: 'mp',
+    id: 'robinDewglasses',
+    name: 'les lunettes gouttes de rosée',
+    g: 'fp',
     slot: 'eyes',
     price: 15,
-    colors: ['blanc', 'jaune', 'noir', 'ciel'],
+    colors: ['ciel', 'bleu', 'vert', 'violet'],
     only: 'robin',
     parts: {
-      eyes: ({ c }) =>
-        pair(
-          <g>
-            <path d="M94 70 Q72 58 48 66 Q38 66 30 60 Q36 72 46 74 Q70 66 94 76 Z" fill={c} stroke={edge(c)} strokeWidth="1.5" strokeLinejoin="round" />
-            <path d="M46 70 Q38 70 33 64" stroke={shade(c, -0.25)} strokeWidth="2" fill="none" strokeLinecap="round" />
-          </g>,
-        ),
+      eyes: ({ c }) => (
+        <g>
+          {[74, 126].map((x) => (
+            <g key={x}>
+              <path d={`M${x} 64 Q${x - 18} 84 ${x - 23} 100 A23 23 0 0 0 ${x + 23} 100 Q${x + 18} 84 ${x} 64 Z`} fill="rgba(255,255,255,0.18)" stroke={c} strokeWidth="5" strokeLinejoin="round" />
+              <path d={`M${x - 12} 92 Q${x - 10} 84 ${x - 5} 78`} stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" />
+            </g>
+          ))}
+          <path d="M97 98 Q100 92 103 98" stroke={c} strokeWidth="4" fill="none" strokeLinecap="round" />
+          <path d="M51 96 L38 92 M149 96 L162 92" stroke={shade(c, -0.25)} strokeWidth="4" strokeLinecap="round" />
+        </g>
+      ),
     },
   },
   {
@@ -306,44 +316,56 @@ export const ROBIN_ITEMS: Item[] = [
   },
   // ─── Plumage ───
   {
-    id: 'robinSpeckled',
-    name: 'le plumage tacheté',
+    id: 'robinSnowsweater',
+    name: 'le pull à flocons',
     g: 'm',
     slot: 'body',
-    price: 18,
-    colors: ['marron', 'noir', 'dore', 'blanc'],
+    price: 20,
+    colors: ['rouge', 'vert', 'bleu', 'marine'],
     only: 'robin',
     parts: {
       body: ({ c, clip }) => (
-        <g clipPath={clip}>
-          {[
-            [80, 140], [100, 134], [120, 140], [68, 158], [90, 156], [110, 156], [132, 158],
-            [78, 176], [100, 174], [122, 176], [88, 194], [112, 194], [60, 178], [140, 178],
-          ].map(([x, y]) => (
-            <path key={`${x}-${y}`} d={`M${x} ${y - 6} Q${x + 5} ${y + 2} ${x} ${y + 5} Q${x - 5} ${y + 2} ${x} ${y - 6} Z`} fill={c} stroke={edge(c)} strokeWidth="1" />
-          ))}
+        <g>
+          <g clipPath={clip}>
+            <rect x="30" y="122" width="140" height="100" fill={c} />
+            <rect x="30" y="192" width="140" height="10" fill={shade(c, -0.2)} />
+            <g fill="#fff">
+              {[50, 70, 90, 110, 130, 150].map((x) => (
+                <circle key={x} cx={x} cy="197" r="2.5" />
+              ))}
+            </g>
+            <g stroke="#fff" strokeWidth="2.5" strokeLinecap="round">
+              {[
+                [76, 150, 9], [124, 150, 9], [100, 172, 11], [58, 176, 7], [142, 176, 7],
+              ].map(([x, y, r]) => (
+                <path key={`${x}-${y}`} d={`M${x - r} ${y} H${x + r} M${x - r * 0.5} ${y - r * 0.87} L${x + r * 0.5} ${y + r * 0.87} M${x + r * 0.5} ${y - r * 0.87} L${x - r * 0.5} ${y + r * 0.87}`} />
+              ))}
+            </g>
+          </g>
+          <path d="M44 124 Q100 142 156 124" stroke={shade(c, -0.2)} strokeWidth="8" fill="none" strokeLinecap="round" />
         </g>
       ),
     },
   },
   {
-    id: 'robinFeatherheart',
-    name: 'le cœur de plumes',
+    id: 'robinApron',
+    name: 'le tablier de jardinier',
     g: 'm',
     slot: 'body',
     price: 18,
-    colors: ['rouge', 'rose', 'violet', 'dore'],
+    colors: ['vert', 'bleu', 'orange', 'jaune'],
     only: 'robin',
     parts: {
       body: ({ c }) => (
         <g>
-          <path d="M100 196 Q60 170 62 146 Q64 126 82 126 Q94 126 100 140 Q106 126 118 126 Q136 126 138 146 Q140 170 100 196 Z" fill={c} />
-          <g stroke={shade(c, -0.22)} strokeWidth="2.5" fill="none" strokeLinecap="round">
-            <path d="M74 150 q6 6 12 0 q6 6 12 0 q6 6 12 0 q6 6 12 0" />
-            <path d="M80 166 q5 5 10 0 q5 5 10 0 q5 5 10 0 q5 5 10 0" />
-            <path d="M90 180 q5 5 10 0 q5 5 10 0" />
-          </g>
-          <path d="M74 136 Q80 130 88 132" stroke={shade(c, 0.5)} strokeWidth="3.5" fill="none" strokeLinecap="round" />
+          <path d="M74 128 Q100 112 126 128" stroke={shade(c, -0.25)} strokeWidth="4" fill="none" strokeLinecap="round" />
+          <path d="M44 156 Q72 162 74 156 M156 156 Q128 162 126 156" stroke={shade(c, -0.25)} strokeWidth="4" fill="none" strokeLinecap="round" />
+          <path d="M74 128 H126 V154 Q132 156 134 164 L130 204 Q100 212 70 204 L66 164 Q68 156 74 154 Z" fill={c} />
+          <rect x="88" y="152" width="13" height="18" rx="2" fill="#FFF3E2" transform="rotate(-8 94 161)" />
+          <circle cx="94" cy="158" r="3" fill="#F28AB2" />
+          <path d="M94 161 V166" stroke="#5C9E3B" strokeWidth="1.5" />
+          <rect x="80" y="164" width="40" height="24" rx="5" fill={shade(c, -0.18)} />
+          <path d="M84 170 H116" stroke={shade(c, 0.35)} strokeWidth="2" strokeDasharray="3 3" />
         </g>
       ),
     },
@@ -479,23 +501,32 @@ export const ROBIN_ITEMS: Item[] = [
   },
   // ─── Sur le dos ───
   {
-    id: 'robinFantail',
-    name: 'la roue de plumes',
-    g: 'f',
+    id: 'robinSeedbag',
+    name: 'le sac de graines',
+    g: 'm',
     slot: 'back',
-    price: 20,
-    colors: ['marron', 'rouge', 'bleu', 'vert', 'dore'],
+    price: 18,
+    colors: ['marron', 'dore', 'vert', 'rouge'],
     only: 'robin',
     parts: {
       back: ({ c }) => (
-        <g>
-          {[-60, -45, -30, -15, 0, 15, 30, 45, 60].map((a, i) => (
-            <g key={a} transform={`rotate(${a} 100 150)`}>
-              <path d="M100 150 Q66 92 100 32 Q134 92 100 150 Z" fill={i % 2 ? shade(c, -0.15) : c} />
-              <circle cx="100" cy="54" r="10" fill={shade(c, 0.45)} />
-              <circle cx="100" cy="54" r="5" fill={GOLD} />
-            </g>
-          ))}
+        <g transform="translate(10 -40)">
+          <g fill="#3A2A22">
+            <ellipse cx="156" cy="104" rx="4" ry="6" transform="rotate(-20 156 104)" />
+            <ellipse cx="166" cy="100" rx="4" ry="6" transform="rotate(10 166 100)" />
+            <ellipse cx="176" cy="106" rx="4" ry="6" transform="rotate(30 176 106)" />
+          </g>
+          <path d="M162 98 V104 M172 102 L170 108" stroke="#fff" strokeWidth="1.2" />
+          <path d="M146 118 Q132 168 152 178 Q170 186 186 174 Q196 142 178 116 Q166 108 146 118 Z" fill={c} />
+          <path d="M146 118 Q162 126 178 116" stroke={shade(c, -0.3)} strokeWidth="5" fill="none" strokeLinecap="round" />
+          <path d="M150 140 Q162 144 180 138 M148 158 Q164 162 184 156" stroke={shade(c, -0.15)} strokeWidth="2" fill="none" strokeLinecap="round" />
+          <circle cx="166" cy="150" r="7" fill={GOLD} />
+          <circle cx="166" cy="150" r="3" fill="#5A3A2A" />
+        </g>
+      ),
+      body: ({ c }) => (
+        <g fill={shade(c, -0.25)}>
+          <path d="M138 96 Q150 100 152 124 L146 176 L138 174 L143 126 Q140 108 132 102 Z" />
         </g>
       ),
     },
