@@ -2219,35 +2219,60 @@ button {
 .wand-seek {
   position: absolute;
   z-index: 3;
-  display: flex;
-  align-items: flex-end;
-  transform: translate(-100%, -88%);
   transition: left 0.35s ease, top 0.35s ease;
   pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(60, 40, 90, 0.18));
 }
-.wand-seek .wand {
-  margin-left: -6px;
-  animation: wand-wave 0.9s ease-in-out infinite alternate;
-  transform-origin: 6px 6px;
+.wand-seek .plume {
+  animation: wand-hop 0.9s ease-in-out infinite alternate;
 }
-.wand-seek .wand-star {
-  transform-origin: 30px 32px;
-  animation: wand-star 0.6s ease-in-out infinite alternate;
+.plume .wing-wand {
+  transform-origin: 152px 128px;
+  animation: wand-wave 0.55s ease-in-out infinite alternate;
+}
+.plume .wand-star {
+  animation: wand-star 0.4s ease-in-out infinite alternate;
+}
+.plume .wand-sparks circle {
+  animation: wand-spark 0.8s ease-in-out infinite;
+}
+.plume .wand-sparks circle:nth-child(2) {
+  animation-delay: 0.27s;
+}
+.plume .wand-sparks circle:nth-child(3) {
+  animation-delay: 0.53s;
 }
 @keyframes wand-wave {
   from {
-    transform: rotate(-6deg);
+    transform: rotate(-30deg);
   }
   to {
-    transform: rotate(6deg);
+    transform: rotate(-48deg);
   }
 }
 @keyframes wand-star {
   from {
-    transform: scale(0.85);
+    transform: scale(0.8) rotate(-12deg);
   }
   to {
-    transform: scale(1.15);
+    transform: scale(1.2) rotate(12deg);
+  }
+}
+@keyframes wand-spark {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes wand-hop {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-3px);
   }
 }
 .wand-gauge {
@@ -2266,4 +2291,32 @@ button {
   background: #b79ce8;
   border-radius: 3px;
   transition: width 0.2s linear;
+}
+
+/* Vérification de Pronunciada sur de vraies voix (réglages, parent) */
+.pron-check {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 6px 0;
+}
+.pron-check-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.pron-check-table th,
+.pron-check-table td {
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.pron-check-table tr.bad td {
+  background: #fdeedd;
+}
+.pron-check-table small {
+  display: block;
+  opacity: 0.7;
+  font-size: 0.75rem;
 }

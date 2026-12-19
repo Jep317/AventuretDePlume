@@ -18,6 +18,11 @@ export interface Seek {
 }
 
 const SHOW_AFTER = 300
+const SIZE = 64
+/** Échelle du dessin de Plume (repère 200 de large). */
+const K = SIZE / 200
+/** Bout de la baguette dans le repère de Plume, aile levée au milieu de son mouvement. */
+const TIP = { x: 228, y: 196 }
 
 export function AnalysisWand({ card, seek }: { card: RefObject<HTMLElement | null>; seek: Seek | null }) {
   const [pos, setPos] = useState<{ x: number; y: number; p: number } | null>(null)
@@ -54,18 +59,9 @@ export function AnalysisWand({ card, seek }: { card: RefObject<HTMLElement | nul
   if (!seek || !pos) return null
   return (
     <>
-      <div className="wand-seek" style={{ left: pos.x, top: pos.y }} aria-hidden="true">
-        <Plume mood="smile" size={56} talking={false} />
-        <svg className="wand" viewBox="0 0 40 40" width="42" height="42">
-          <line x1="6" y1="6" x2="28" y2="30" stroke="#7a4f2a" strokeWidth="3.5" strokeLinecap="round" />
-          <path
-            className="wand-star"
-            d="M30 24 l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"
-            fill="#ffd23f"
-            stroke="#e0a800"
-            strokeWidth="1"
-          />
-        </svg>
+      {/* Le bout de la baguette (point TIP du dessin) se pose juste au-dessus du mot. */}
+      <div className="wand-seek" style={{ left: pos.x - TIP.x * K, top: pos.y - TIP.y * K - 2 }} aria-hidden="true">
+        <Plume mood="smile" size={SIZE} talking={false} wand />
       </div>
       <div className="wand-gauge" aria-hidden="true">
         <span style={{ width: `${Math.round(pos.p * 100)}%` }} />

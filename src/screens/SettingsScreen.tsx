@@ -13,6 +13,7 @@ import {
   usePronunciadaStatus,
   verdictText,
 } from '../audio/pronunciada'
+import { CHECK_CASES, runCheck, type CheckResult } from '../audio/pronCheck'
 import { updateSettings, useSave } from '../state/store'
 
 /** Réglages côté enfant : volume, effets sonores. Accès à l'espace parent (protégé). */
@@ -219,6 +220,7 @@ function MicSettings() {
               valide ni ne refuse aucun mot)
             </label>
           )}
+          {pron && <PronCheckPanel />}
           {!engineOk && !pron && (
             <p className="mic-note">Ce navigateur ne sait pas écouter avec le moteur actuel : la lecture se fait avec le bouton vert.</p>
           )}
@@ -272,3 +274,82 @@ function MicSettings() {
 }
 
 const TEST_WORD = 'bras'
+
+/**
+ * Pour le parent : Pronunciada noté sur de vraies voix (Lingua Libre), bonnes lectures
+ * et erreurs faites exprès (« loupe » pour « loup », « boule » pour « poule »…).
+ */
+function PronCheckPanel() {
+  const [rows, setRows] = useState<CheckResult[]>([])
+  const [running, setRunning] = useState(false)
+  const [onlyBad, setOnlyBad] = useState(false)
+  const stopRef = useRef(false)
+  useEffect(() => () => void (stopRef.current = true), [])
+  const start = async () => {
+    stopRef.current = false
+    setRows([])
+    setRunning(true)
+    if (await loadPronunciada())
+      await runCheck(
+        (r) => setRows((x) => [...x, r]),
+        CHECK_CASES,
+        () => stopRef.current,
+      )
+    setRunning(false)
+  }
+  const good = rows.filter((r) => r.good).length
+  const okRows = rows.filter((r) => r.expected === 'accepté')
+  const errRows = rows.filter((r) => r.expected === 'refusé')
+  const avg = rows.length ? Math.round(rows.reduce((a, r) => a + r.ms, 0) / rows.length) : 0
+  return (
+    <div className="pron-check">
+      <button type="button" className="pbtn" disabled={running} onClick={() => void start()}>
+        {running ? `Vérification… ${rows.length}/${CHECK_CASES.length}` : 'Vérifier sur de vraies voix (bonnes lectures et erreurs exprès)'}
+      </button>
+      {running && (
+        <button type="button" className="pbtn" onClick={() => (stopRef.current = true)}>
+          Arrêter
+        </button>
+      )}
+      {rows.length > 0 && (
+        <>
+          <p className="mic-note">
+            {good}/{rows.length} bien jugés · bonnes lectures acceptées : {okRows.filter((r) => r.good).length}/{okRows.length} · erreurs
+            refusées : {errRows.filter((r) => r.good).length}/{errRows.length} · {avg} ms par mot en moyenne. Enregistrements d’adultes de
+            Lingua Libre (Wikimedia Commons), avec tes réglages actuels.
+          </p>
+          <label className="mic-exact">
+            <input type="checkbox" checked={onlyBad} onChange={(e) => setOnlyBad(e.target.checked)} />
+            Seulement les mauvais jugements
+          </label>
+          <table className="pron-check-table">
+            <thead>
+              <tr>
+                <th>Mot</th>
+                <th>Dit</th>
+                <th>Attendu</th>
+                <th>Résultat</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows
+                .filter((r) => !onlyBad || !r.good)
+                .map((r, i) => (
+                  <tr key={i} className={r.good ? 'good' : 'bad'} title={`${r.speaker} · ${r.detail} · ${r.ms} ms`}>
+                    <td>{r.word}</td>
+                    <td>{r.said === r.word ? '—' : r.said}</td>
+                    <td>{r.expected}</td>
+                    <td>
+                      {r.good ? '✓ ' : '✗ '}
+                      {r.got}
+                      <small>{r.detail}</small>
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </>
+      )}
+    </div>
+  )
+}
