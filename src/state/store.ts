@@ -3,7 +3,8 @@ import { DEFAULT_DICTEES } from '../data/dictees'
 import { byOrder } from '../map/activities'
 import { BADGES, CHEST_GEMS, GEMS_BLUE_STAR, GEMS_PER_DICTATION_PART, GEMS_PER_STAR } from '../data/rewards'
 import { earnsBlueStar, plainText } from '../engine/dictation'
-import { ALL_KEYS, COLOR_PRICE, ITEMS, keyOf, normalizeKey, onePerSlot, parseKey } from '../data/wardrobe'
+import { ALL_KEYS, COLOR_PRICE, ITEMS, SHARED_ITEMS, fits, keyOf, normalizeKey, onePerSlot, parseKey } from '../data/wardrobe'
+import { COMPANION_BY_ID, DEFAULT_COMPANION, isCompanion, type CompanionId } from '../data/companions'
 import type { Dictee, DicteeProgress, HistoryEntry, Outcome, WordStats } from '../engine/types'
 import { GAUGE_ERROR, GAUGE_GAIN, GEMS_FOR, MASTERY_DELTA, MASTERY_MAX, clamp, emptyStats } from '../engine/scoring'
 
@@ -34,8 +35,14 @@ export interface SaveData {
   chestsOpened: number
   /** Objets gagnés, une clé « id:couleur » par couleur (version 1 : « hat », « scarf »…). */
   owned: string[]
-  /** Objets portés (clés « id:couleur »), un par emplacement. */
+  /** Objets portés par le compagnon choisi (clés « id:couleur »), un par emplacement. */
   equipped: string[]
+  /** Compagnon choisi (Plume la chouette au départ). */
+  companion: CompanionId
+  /** Compagnons achetés (la chouette est toujours là). */
+  companions: CompanionId[]
+  /** Tenue gardée de côté par chaque compagnon qui n'est pas choisi. */
+  outfits: Partial<Record<CompanionId, string[]>>
   badges: string[]
   totals: { solved: number; perfects: number }
   settings: Settings
@@ -54,6 +61,9 @@ export function defaultSave(): SaveData {
     chestsOpened: 0,
     owned: [],
     equipped: [],
+    companion: DEFAULT_COMPANION,
+    companions: [DEFAULT_COMPANION],
+    outfits: {},
     badges: [],
     totals: { solved: 0, perfects: 0 },
     settings: { volume: 0.9, sfx: true, voiceURI: null, rate: 0.9, sayContext: true, layout: 'abc', showBubbles: true, sayLetters: true },
@@ -116,9 +126,19 @@ export function sanitize(raw: unknown): SaveData {
   dictees.sort(byOrder)
   // Vestiaire : les anciennes clés (« hat ») deviennent « hat:violet » (couleur d'origine).
   const owned = [...new Set((Array.isArray(r.owned) ? r.owned : []).map(normalizeKey).filter((k): k is string => !!k))]
-  const equipped = onePerSlot(
-    (Array.isArray(r.equipped) ? r.equipped : []).map(normalizeKey).filter((k): k is string => !!k && owned.includes(k)),
-  )
+  // Compagnons (ajoutés le 19/12) : une ancienne sauvegarde garde Plume, avec sa tenue.
+  const companions = [...new Set([DEFAULT_COMPANION, ...(Array.isArray(r.companions) ? r.companions.filter(isCompanion) : [])])]
+  const companion = isCompanion(r.companion) && companions.includes(r.companion) ? r.companion : DEFAULT_COMPANION
+  const outfitOf = (who: CompanionId, keys: unknown) =>
+    onePerSlot(
+      (Array.isArray(keys) ? keys : [])
+        .map(normalizeKey)
+        .filter((k): k is string => !!k && owned.includes(k) && fits(parseKey(k)!.item, who)),
+    )
+  const equipped = outfitOf(companion, r.equipped)
+  const rawOutfits = (r.outfits && typeof r.outfits === 'object' ? r.outfits : {}) as Record<string, unknown>
+  const outfits: SaveData['outfits'] = {}
+  for (const who of companions) if (who !== companion && rawOutfits[who]) outfits[who] = outfitOf(who, rawOutfits[who])
   return {
     ...base,
     ...r,
@@ -129,6 +149,9 @@ export function sanitize(raw: unknown): SaveData {
     pendingChests: Math.max(0, Number(r.pendingChests) || 0),
     owned,
     equipped,
+    companion,
+    companions,
+    outfits,
     badges: Array.isArray(r.badges) ? r.badges : [],
     removedDefaults: removed,
     totals: { ...base.totals, ...(r.totals ?? {}) },
@@ -323,16 +346,23 @@ export type ChestContent = { kind: 'item'; key: string; equipped: boolean } | { 
 /** Badges du vestiaire : tous les objets, ou toutes les couleurs d'un objet. */
 function wardrobeBadges(owned: string[]): string[] {
   const b: string[] = []
-  if (ITEMS.every((i) => i.colors.some((c) => owned.includes(keyOf(i.id, c))))) b.push('collector')
+  if (SHARED_ITEMS.every((i) => i.colors.some((c) => owned.includes(keyOf(i.id, c))))) b.push('collector')
   if (ITEMS.some((i) => i.colors.every((c) => owned.includes(keyOf(i.id, c))))) b.push('rainbow')
   return b
 }
 
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
 
-/** Ajoute un objet gagné et le met tout de suite à Plume (à la place de celui du même emplacement). */
+/** L'objet va-t-il au compagnon choisi ? (un objet réservé au dragon ne se met pas à la chouette) */
+export function fitsCurrent(s: SaveData, key: string) {
+  const p = parseKey(key)
+  return !!p && fits(p.item, s.companion)
+}
+
+/** Ajoute un objet gagné et le met tout de suite au compagnon (à la place de celui du même emplacement). */
 function gain(s: SaveData, key: string): SaveData {
-  return { ...s, owned: [...s.owned, key], equipped: onePerSlot([...s.equipped, key]) }
+  const owned = [...s.owned, key]
+  return fitsCurrent(s, key) ? { ...s, owned, equipped: onePerSlot([...s.equipped, key]) } : { ...s, owned }
 }
 
 /**
@@ -343,7 +373,7 @@ function gain(s: SaveData, key: string): SaveData {
 export function gainFromChest(s: SaveData, key: string): { s: SaveData; equipped: boolean } {
   const slot = parseKey(key)?.item.slot
   const firstOfFamily = !s.owned.some((k) => parseKey(k)?.item.slot === slot)
-  if (firstOfFamily) return { s: gain(s, key), equipped: true }
+  if (firstOfFamily && fitsCurrent(s, key)) return { s: gain(s, key), equipped: true }
   return { s: { ...s, owned: [...s.owned, key] }, equipped: false }
 }
 
@@ -351,14 +381,19 @@ export function openChest(): { content: ChestContent; badges: string[] } | null 
   let result: { content: ChestContent; badges: string[] } | null = null
   setState((s0) => {
     if (s0.pendingChests <= 0) return s0
-    const missing = ALL_KEYS.filter((k) => !s0.owned.includes(k))
+    // Seulement des objets qui vont à un compagnon déjà acheté.
+    const usable = (k: string) => {
+      const only = parseKey(k)?.item.only
+      return !only || s0.companions.includes(only)
+    }
+    const missing = ALL_KEYS.filter((k) => !s0.owned.includes(k) && usable(k))
     // Le premier coffre contient toujours un objet, ensuite sept fois sur dix.
     const giveItem = missing.length > 0 && (s0.chestsOpened === 0 || Math.random() < 0.7)
     let s: SaveData = { ...s0, pendingChests: s0.pendingChests - 1, chestsOpened: s0.chestsOpened + 1 }
     let content: ChestContent
     if (giveItem) {
       const has = (id: string) => s0.owned.some((k) => k.startsWith(id + ':'))
-      const newItems = ITEMS.filter((i) => !has(i.id))
+      const newItems = ITEMS.filter((i) => !has(i.id) && (!i.only || s0.companions.includes(i.only)))
       const newColors = missing.filter((k) => has(parseKey(k)!.item.id))
       // Une fois sur deux une nouvelle couleur d'un objet déjà gagné, sinon un nouvel objet.
       const key =
@@ -402,9 +437,34 @@ export function buyItem(key: string): { ok: boolean; badges: string[] } {
   return res
 }
 
-/** Met un objet gagné à Plume (remplace celui du même emplacement). */
+/** Met un objet gagné au compagnon (remplace celui du même emplacement). */
 export function wear(key: string) {
-  setState((s) => (s.owned.includes(key) ? { ...s, equipped: onePerSlot([...s.equipped, key]) } : s))
+  setState((s) => (s.owned.includes(key) && fitsCurrent(s, key) ? { ...s, equipped: onePerSlot([...s.equipped, key]) } : s))
+}
+
+// ─── Compagnons ────────────────────────────────────────────────────
+/** Change de compagnon : chacun garde sa propre tenue. */
+export function chooseCompanion(id: CompanionId) {
+  setState((s) => {
+    if (s.companion === id || !s.companions.includes(id)) return s
+    const outfits = { ...s.outfits, [s.companion]: s.equipped }
+    const equipped = outfits[id] ?? []
+    delete outfits[id]
+    return { ...s, companion: id, equipped, outfits }
+  })
+}
+
+/** Achète un compagnon avec des gemmes et le choisit tout de suite. */
+export function buyCompanion(id: CompanionId): boolean {
+  let ok = false
+  setState((s) => {
+    const price = COMPANION_BY_ID[id].price
+    if (s.companions.includes(id) || s.gems < price) return s
+    ok = true
+    return { ...s, gems: s.gems - price, companions: [...s.companions, id] }
+  })
+  if (ok) chooseCompanion(id)
+  return ok
 }
 
 /** Enlève l'objet porté (toutes couleurs). */

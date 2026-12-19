@@ -1,3 +1,4 @@
+import { COMPANION_BY_ID } from '../data/companions'
 import { useSyncExternalStore } from 'react'
 import { line, type LineId } from '../data/dialogues'
 import type { Word } from '../engine/types'
@@ -174,8 +175,10 @@ function remember(parts: Part[], queue = false) {
 
 /** Fait parler Plume avec une réplique centralisée. Renvoie le texte (pour la bulle). */
 export function say(id: LineId, vars?: Record<string, string | number>, opts: { queue?: boolean } = {}): string {
-  const text = line(id, vars)
-  const rec = RECORDINGS[id]
+  // Le compagnon choisi dit son nom et accorde ses répliques (enregistrements : seulement pour Plume).
+  const who = COMPANION_BY_ID[getState().companion] ?? COMPANION_BY_ID.owl
+  const text = line(id, { name: who.name, kind: who.kind, ...vars }, who.g)
+  const rec = who.id === 'owl' ? RECORDINGS[id] : undefined
   void remember([{ text, audio: rec }], opts.queue)
   return text
 }

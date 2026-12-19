@@ -2,8 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { activityLabel, kindOf } from '../map/activities'
 import { ALL_KEYS as ALL_ITEM_KEYS, ITEMS } from '../data/wardrobe'
 import type { Go } from '../App'
-import { sayText, sayWord, speechSupported, stopSpeaking, useFrenchVoices } from '../audio/voice'
-import { line } from '../data/dialogues'
+import { say, sayText, sayWord, speechSupported, stopSpeaking, useFrenchVoices } from '../audio/voice'
 import { BADGES } from '../data/rewards'
 import { difficulty, MASTERY_MAX } from '../engine/scoring'
 import { chars } from '../engine/spelling'
@@ -545,7 +544,7 @@ function VoiceTab() {
           Volume : {Math.round(settings.volume * 100)} %
           <input type="range" min={0} max={1} step={0.05} value={settings.volume} onChange={(e) => updateSettings({ volume: Number(e.target.value) })} />
         </label>
-        <button type="button" className="pbtn" onClick={() => sayText(line('voiceTest'))}>
+        <button type="button" className="pbtn" onClick={() => say('voiceTest')}>
           🔊 Tester la voix
         </button>
       </section>

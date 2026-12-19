@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { say, stopSpeaking } from '../audio/voice'
 import { sfx } from '../audio/sfx'
-import { itemName, itemPronoun } from '../data/wardrobe'
+import { itemName, itemPronoun, parseKey } from '../data/wardrobe'
 import { ChestIcon, GemIcon, CheckIcon, CrossIcon, HangerIcon } from '../components/Icons'
 import { Plume } from '../components/Plume'
 import { Btn, Confetti, Overlay } from '../components/ui'
-import { getState, openChest, wear, type ChestContent } from '../state/store'
+import { fitsCurrent, getState, openChest, wear, type ChestContent } from '../state/store'
 import { announceBadges } from '../state/announce'
 
 /** Nombre maximum de coffres montrés côte à côte. */
@@ -103,7 +103,7 @@ export function ChestModal({ onClose }: { onClose: () => void }) {
         sfx('chest')
         setSlots((s) => s.map((x) => (x.id === id ? { state: 'open', id, content } : x)))
         announceBadges(r.badges)
-        if (content.kind === 'item' && !content.equipped) {
+        if (content.kind === 'item' && !content.equipped && fitsCurrent(getState(), content.key)) {
           // Déjà un objet de cette famille : on demande avant de le mettre.
           say('chestItemChoice', { item: itemName(content.key), pronoun: itemPronoun(content.key) })
           setChoosing({ id, key: content.key })
@@ -204,7 +204,8 @@ export function ChestModal({ onClose }: { onClose: () => void }) {
 /** Contenu d'un coffre : Plume avec l'objet gagné, ou les gemmes. */
 function Prize({ content, size, bounceKey, small }: { content: ChestContent; size: number; bounceKey?: string; small?: boolean }) {
   if (content.kind === 'item')
-    return <Plume mood="joy" size={size} accessories={[content.key]} bounceKey={bounceKey} />
+    // Un objet réservé à un compagnon est montré sur lui (ex. le nœud de queue sur le dragon).
+    return <Plume mood="joy" size={size} accessories={[content.key]} bounceKey={bounceKey} companion={parseKey(content.key)?.item.only} />
   return (
     <div className={`gem-win${small ? ' tiny' : ''}`}>
       <GemIcon size={small ? 30 : size > 130 ? 90 : 64} />

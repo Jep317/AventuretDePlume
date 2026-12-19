@@ -179,6 +179,18 @@ demande aussi ses 4 formes d'adjectif pour que Plume la prononce bien) :
 - Pas de gants (choix de Jérémie). Pas d'armes, rien d'effrayant.
 - Ne jamais renommer ni supprimer un `id` ou une couleur existants : la sauvegarde de l'enfant les contient (`« id:couleur »`, ex. `beanie:rouge`).
 
+### Compagnons (`src/data/companions.ts`, `src/components/Dragon.tsx`)
+
+Un compagnon acheté au vestiaire (onglet « Les compagnons ») remplace Plume partout : le composant
+`Plume` dessine le compagnon choisi. Chaque compagnon reprend **le même repère et les mêmes
+ancrages** (corps `cx 100, cy 132, rx 64, ry 78`, yeux en `(74,96)` et `(126,96)`, cou, pattes),
+donc tous les objets lui vont. Même style que Plume : aplats, pas de contour sauf les yeux, mêmes yeux
+(`Eyes` avec une palette `EyePalette`). Un objet réservé à un compagnon porte `only: 'dragon'`.
+
+Pistache, le petit dragon : corps `#7CC35A`, ailes `#5A9E43` à bout corail `#F4956A`, visage `#C4E8A6`,
+ventre rayé `#FBE29A` / `#E7B85C`, cornes crème `#FFF1CC`. Repères des objets du dragon : bout des
+cornes `(57,32)` et `(143,32)`, queue qui passe par `(176,196)` (dessiner les objets de queue dans le calque `feet`).
+
 ## 5. Carte : lieux et îles
 
 ### Lieux (`src/components/Places.tsx`)

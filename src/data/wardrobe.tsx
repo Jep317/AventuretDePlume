@@ -1,4 +1,5 @@
 import type { JSX } from 'react'
+import type { CompanionId } from './companions'
 
 /**
  * Vestiaire de Plume : chaque objet est un petit dessin SVG superposé à la chouette
@@ -64,7 +65,12 @@ export interface Item {
   price: number // en gemmes, pour la première couleur
   colors: ColorId[] // la première est la couleur de départ
   parts: Partial<Record<Layer, (k: Ctx) => JSX.Element>>
+  /** Objet réservé à un compagnon (ex. 'dragon' : il se pose sur les cornes ou la queue). */
+  only?: CompanionId
 }
+
+/** L'objet peut-il être porté par ce compagnon ? */
+export const fits = (item: Item, companion: CompanionId) => !item.only || item.only === companion
 
 /** Prix d'une couleur supplémentaire d'un objet déjà gagné. */
 export const COLOR_PRICE = 8
@@ -1186,6 +1192,48 @@ export const ITEMS: Item[] = [
       ),
     },
   },
+  // ─── Réservés au dragon (cornes, queue : voir components/Dragon.tsx) ───
+  {
+    id: 'hornpompoms',
+    name: 'les pompons de cornes',
+    g: 'mp',
+    slot: 'head',
+    price: 12,
+    colors: ['rose', 'jaune', 'ciel', 'violet', 'blanc'],
+    only: 'dragon',
+    parts: {
+      head: ({ c }) => (
+        <g>
+          {pair(
+            <g>
+              <path d="M58 44 Q54 52 60 58" stroke={shade(c, -0.25)} strokeWidth="4" fill="none" strokeLinecap="round" />
+              <circle cx="57" cy="32" r="11" fill={c} stroke={edge(c)} strokeWidth="2" />
+              <circle cx="53" cy="28" r="3.5" fill={shade(c, 0.55)} />
+            </g>,
+          )}
+        </g>
+      ),
+    },
+  },
+  {
+    id: 'tailbow',
+    name: 'le nœud de queue',
+    g: 'm',
+    slot: 'back',
+    price: 12,
+    colors: ['rouge', 'rose', 'bleu', 'jaune', 'violet'],
+    only: 'dragon',
+    parts: {
+      feet: ({ c }) => (
+        <g>
+          <path d="M176 196 L162 186 Q158 196 162 206 Z" fill={c} stroke={edge(c)} strokeWidth="2" strokeLinejoin="round" />
+          <path d="M176 196 L190 186 Q194 196 190 206 Z" fill={c} stroke={edge(c)} strokeWidth="2" strokeLinejoin="round" />
+          <path d="M174 198 L168 214 M178 198 L184 214" stroke={shade(c, -0.2)} strokeWidth="4" strokeLinecap="round" />
+          <circle cx="176" cy="196" r="5" fill={shade(c, -0.2)} />
+        </g>
+      ),
+    },
+  },
 ]
 
 export const ITEM_BY_ID: Record<string, Item> = Object.fromEntries(ITEMS.map((i) => [i.id, i]))
@@ -1223,6 +1271,9 @@ export function itemPronoun(key: string): string {
 /** Tous les objets et toutes les couleurs (pour les coffres et les statistiques). */
 export const ALL_KEYS = ITEMS.flatMap((i) => i.colors.map((c) => keyOf(i.id, c)))
 
+/** Objets « pour tous » (sans compagnon réservé) : le badge Collectionneur ne compte qu'eux. */
+export const SHARED_ITEMS = ITEMS.filter((i) => !i.only)
+
 /** Garde une seule chose portée par emplacement (la dernière gagne). */
 export function onePerSlot(keys: string[]): string[] {
   const bySlot = new Map<Slot, string>()
@@ -1235,8 +1286,10 @@ export function onePerSlot(keys: string[]): string[] {
 
 // ─── Dessin ────────────────────────────────────────────────────────
 /** Dessine un calque pour les objets portés (clés « id:couleur »). */
-export function renderLayer(layer: Layer, keys: string[], clip: string) {
-  const parsed = keys.map(parseKey).filter((p): p is NonNullable<typeof p> => !!p)
+export function renderLayer(layer: Layer, keys: string[], clip: string, companion?: CompanionId) {
+  const parsed = keys
+    .map(parseKey)
+    .filter((p): p is NonNullable<typeof p> => !!p && (!companion || fits(p.item, companion)))
   parsed.sort((a, b) => SLOT_ORDER.indexOf(a.item.slot) - SLOT_ORDER.indexOf(b.item.slot))
   return parsed.map(({ item, color }) => {
     const draw = item.parts[layer]
