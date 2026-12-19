@@ -18,10 +18,14 @@ const ART: CompanionArt = {
   id: 'robot',
   body: R.body,
   eyes: { outline: '#2B2B3A', iris: '#2E86DE', pupil: '#1A2333', brow: R.dark, face: R.visor },
-  behind: (
+  top: (
     <g>
       <path d="M100 60 V32" stroke={R.dark} strokeWidth="5" strokeLinecap="round" />
       <circle cx="100" cy="26" r="8" fill={R.coral} />
+    </g>
+  ),
+  behind: (
+    <g>
       <rect x="28" y="84" width="18" height="30" rx="7" fill={R.dark} />
       <rect x="154" y="84" width="18" height="30" rx="7" fill={R.dark} />
     </g>

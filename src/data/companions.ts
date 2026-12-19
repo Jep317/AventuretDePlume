@@ -26,7 +26,7 @@ export const COMPANIONS: Companion[] = [
   { id: 'owl', name: 'Plume', kind: 'la chouette', g: 'f', price: 0 },
   { id: 'dragon', name: 'Pistache', kind: 'le petit dragon', g: 'm', price: 50 },
   { id: 'robot', name: 'Boulon', kind: 'le petit robot', g: 'm', price: 50 },
-  { id: 'dino', name: 'Gribouille', kind: 'le petit dinosaure', g: 'm', price: 50 },
+  { id: 'dino', name: 'Gribouille', kind: 'le petit tricératops', g: 'm', price: 50 },
   { id: 'fox', name: 'Roussette', kind: 'la petite renarde', g: 'f', price: 50 },
 ]
 

@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react'
-import { renderLayer } from '../data/wardrobe'
+import { parseKey, renderLayer } from '../data/wardrobe'
 import { COMPANION_BY_ID, type CompanionId } from '../data/companions'
 import { useSpeaking } from '../audio/voice'
 import { Eyes, type EyePalette, type Mood } from './Plume'
@@ -36,6 +36,12 @@ export interface CompanionArt {
   mouth: (mood: Mood, talking: boolean) => ReactNode
   /** Pattes ou pieds (vers (74, 204–218) et (126, 204–218)). */
   feet: ReactNode
+  /**
+   * Ce qui dépasse en haut de la tête et passerait à travers un chapeau (antenne) :
+   * caché quand le compagnon porte un objet de tête commun à tous
+   * (gardé avec un objet de tête qui lui est réservé, comme l'étoile d'antenne).
+   */
+  top?: ReactNode
   /** Petit détail par-dessus le visage, sous les objets (taches, boulons…). */
   overFace?: ReactNode
 }
@@ -69,6 +75,10 @@ export function CompanionFrame({ art, mood = 'neutral', size = 160, accessories 
   const wingsUp = mood === 'joy'
   const oneWingUp = mood === 'encourage'
   const c = COMPANION_BY_ID[art.id]
+  const hatOn = acc.some((k) => {
+    const p = parseKey(k)
+    return p?.item.slot === 'head' && !p.item.only
+  })
   const layer = (l: Parameters<typeof renderLayer>[0]) => renderLayer(l, acc, clip, art.id)
 
   return (
@@ -87,6 +97,7 @@ export function CompanionFrame({ art, mood = 'neutral', size = 160, accessories 
         </clipPath>
       </defs>
       {layer('back')}
+      {!hatOn && art.top}
       {art.behind}
       <g className="wing wing-left" style={{ transformOrigin: '48px 128px', transform: wingsUp ? 'rotate(35deg)' : 'none' }}>
         {art.arm}
