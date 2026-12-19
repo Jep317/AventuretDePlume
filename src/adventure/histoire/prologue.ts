@@ -291,8 +291,9 @@ export const DEFIS_PROLOGUE: Defi[] = [
     attendu: { type: 'par-objet', reponses: { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hector', 'lettre.l4': 'milo', 'lettre.l5': 'lucie' } },
     consigne: 'attachee',
     reponse: 'etiquette-imprimerie',
-    horsSocle: ['Lucie', 'Lucien'],
-    erreurs: ['confusion de lettre finale (Lucie/Lucien)', 'confusion de voyelle (Mila/Milo, la piste occitane du « o »)'],
+    // Décidé le 19/12 : Rosalie, Lucie et Lucien sont dits par un personnage ou lus avec Plume, jamais à déchiffrer seul.
+    horsSocle: ['Lucie', 'Lucien', 'Rosalie'],
+    erreurs: ['confusion de voyelle (Mila/Milo, la piste occitane du « o »)'],
     versions: {
       P1: { parObjet: { 'lettre.l1': 'Mila', 'lettre.l2': 'Lucien', 'lettre.l3': 'Hector', 'lettre.l4': 'Milo', 'lettre.l5': 'Lucie' } },
       P3: { parObjet: { 'lettre.l2': 'Lucien Loir, 4 rue de Mirabou' }, aEcrire: 'nom et adresse des enveloppes de Mila, Hector, Milo et Lucie (seule celle de Lucien est écrite)' },
