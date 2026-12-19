@@ -8,7 +8,7 @@ import { edge, GOLD, pair, shade, star, type Item } from '../wardrobeKit'
  * large de 62 à 88 vers y 36 (la droite est son reflet) ; pieds (72, 212) et (128, 212),
  * crème `#FFF6EA` à coussinet rose `#F4A6B8` (mêmes teintes dans toutes les couleurs) ;
  * queue pompon (154, 196), rayon 15.
- * Ne jamais renommer un `id` (il est dans la sauvegarde).
+ * Ids préfixés par « rabbit » (uniques tous compagnons confondus). Ne jamais renommer un `id` (il est dans la sauvegarde).
  */
 
 const CARROT = '#F39C4A'
@@ -61,7 +61,7 @@ const foot = <g><ellipse cx="72" cy="212" rx="19" ry="9" fill={FOOT} /><ellipse 
 export const RABBIT_ITEMS: Item[] = [
   // ─── Sur les oreilles et la tête ───
   {
-    id: 'earsocks',
+    id: 'rabbitEarsocks',
     name: 'les chaussettes d’oreilles',
     g: 'fp',
     slot: 'head',
@@ -81,7 +81,7 @@ export const RABBIT_ITEMS: Item[] = [
     },
   },
   {
-    id: 'earbows',
+    id: 'rabbitEarbows',
     name: 'les nœuds d’oreilles',
     g: 'mp',
     slot: 'head',
@@ -101,7 +101,7 @@ export const RABBIT_ITEMS: Item[] = [
     },
   },
   {
-    id: 'daisycrown',
+    id: 'rabbitDaisycrown',
     name: 'la couronne de pâquerettes',
     g: 'f',
     slot: 'head',
@@ -122,7 +122,7 @@ export const RABBIT_ITEMS: Item[] = [
     },
   },
   {
-    id: 'carrotband',
+    id: 'rabbitCarrotband',
     name: 'le serre-tête carotte',
     g: 'm',
     slot: 'head',
@@ -140,7 +140,7 @@ export const RABBIT_ITEMS: Item[] = [
     },
   },
   {
-    id: 'cabbageleaf',
+    id: 'rabbitCabbageleaf',
     name: 'la feuille de chou',
     g: 'f',
     slot: 'head',
@@ -166,7 +166,7 @@ export const RABBIT_ITEMS: Item[] = [
 
   // ─── Lunettes ───
   {
-    id: 'carrotglasses',
+    id: 'rabbitCarrotglasses',
     name: 'les lunettes carottes',
     g: 'fp',
     slot: 'eyes',
@@ -190,7 +190,7 @@ export const RABBIT_ITEMS: Item[] = [
     },
   },
   {
-    id: 'cloverglasses',
+    id: 'rabbitCloverglasses',
     name: 'les lunettes trèfles',
     g: 'fp',
     slot: 'eyes',
@@ -210,7 +210,7 @@ export const RABBIT_ITEMS: Item[] = [
     },
   },
   {
-    id: 'burrowgoggles',
+    id: 'rabbitBurrowgoggles',
     name: 'les lunettes de terrier',
     g: 'fp',
     slot: 'eyes',
@@ -235,7 +235,7 @@ export const RABBIT_ITEMS: Item[] = [
     },
   },
   {
-    id: 'eggglasses',
+    id: 'rabbitEggglasses',
     name: 'les lunettes œufs de Pâques',
     g: 'fp',
     slot: 'eyes',
@@ -259,7 +259,7 @@ export const RABBIT_ITEMS: Item[] = [
     },
   },
   {
-    id: 'sleepmask',
+    id: 'rabbitSleepmask',
     name: 'le masque de nuit',
     g: 'm',
     slot: 'eyes',
@@ -284,7 +284,7 @@ export const RABBIT_ITEMS: Item[] = [
 
   // ─── Autour du cou ───
   {
-    id: 'bell',
+    id: 'rabbitBell',
     name: 'la clochette',
     g: 'f',
     slot: 'neck',
@@ -304,7 +304,7 @@ export const RABBIT_ITEMS: Item[] = [
     },
   },
   {
-    id: 'clovernecklace',
+    id: 'rabbitClovernecklace',
     name: 'le collier de trèfles',
     g: 'm',
     slot: 'neck',
@@ -326,7 +326,7 @@ export const RABBIT_ITEMS: Item[] = [
 
   // ─── Habits ───
   {
-    id: 'gardenapron',
+    id: 'rabbitGardenapron',
     name: 'le tablier de jardinier',
     g: 'm',
     slot: 'body',
@@ -349,7 +349,7 @@ export const RABBIT_ITEMS: Item[] = [
     },
   },
   {
-    id: 'carrotsweater',
+    id: 'rabbitCarrotsweater',
     name: 'le pull carotte',
     g: 'm',
     slot: 'body',
@@ -370,7 +370,7 @@ export const RABBIT_ITEMS: Item[] = [
     },
   },
   {
-    id: 'eggshell',
+    id: 'rabbitEggshell',
     name: 'la coquille d’œuf',
     g: 'f',
     slot: 'body',
@@ -396,7 +396,7 @@ export const RABBIT_ITEMS: Item[] = [
     },
   },
   {
-    id: 'watchvest',
+    id: 'rabbitWatchvest',
     name: 'le gilet à montre',
     g: 'm',
     slot: 'body',
@@ -424,7 +424,7 @@ export const RABBIT_ITEMS: Item[] = [
     },
   },
   {
-    id: 'starpyjama',
+    id: 'rabbitStarpyjama',
     name: 'le pyjama étoilé',
     g: 'm',
     slot: 'body',
@@ -459,7 +459,7 @@ export const RABBIT_ITEMS: Item[] = [
 
   // ─── Aux pieds ───
   {
-    id: 'hopsprings',
+    id: 'rabbitHopsprings',
     name: 'les ressorts de saut',
     g: 'mp',
     slot: 'feet',
@@ -478,7 +478,7 @@ export const RABBIT_ITEMS: Item[] = [
     },
   },
   {
-    id: 'carrotslippers',
+    id: 'rabbitCarrotslippers',
     name: 'les chaussons carottes',
     g: 'mp',
     slot: 'feet',
@@ -497,7 +497,7 @@ export const RABBIT_ITEMS: Item[] = [
     },
   },
   {
-    id: 'gardenclogs',
+    id: 'rabbitGardenclogs',
     name: 'les sabots de jardin',
     g: 'mp',
     slot: 'feet',
@@ -516,7 +516,7 @@ export const RABBIT_ITEMS: Item[] = [
     },
   },
   {
-    id: 'snowshoes',
+    id: 'rabbitSnowshoes',
     name: 'les raquettes à neige',
     g: 'fp',
     slot: 'feet',
@@ -538,7 +538,7 @@ export const RABBIT_ITEMS: Item[] = [
 
   // ─── Sur le dos ───
   {
-    id: 'carrotbasket',
+    id: 'rabbitCarrotbasket',
     name: 'la hotte de carottes',
     g: 'f',
     slot: 'back',
@@ -565,7 +565,7 @@ export const RABBIT_ITEMS: Item[] = [
     },
   },
   {
-    id: 'pomponribbon',
+    id: 'rabbitPomponribbon',
     name: 'le ruban de pompon',
     g: 'm',
     slot: 'back',
