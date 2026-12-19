@@ -62,6 +62,51 @@ export function newGame(h: Histoire, compagnon: string, graine: number): Etat {
   }
 }
 
+const sameSet = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join('\n') === [...b].sort().join('\n')
+
+/**
+ * Remet une partie rechargée d'aplomb avec les fiches d'aujourd'hui. Les fiches
+ * grandissent pendant l'année : une partie enregistrée avant ne doit jamais
+ * laisser l'enfant coincé. Rien n'est retiré du journal ni des faits (le passé
+ * reste figé) ; seul ce qui n'existe plus est remplacé par une valeur sûre.
+ * Rend aussi la liste de ce qui a été corrigé (vide si la partie était saine).
+ */
+export function repairGame(h: Histoire, etat: Etat): { etat: Etat; corrections: string[] } {
+  const ix = indexOf(h)
+  const e = structuredClone(etat)
+  const corrections: string[] = []
+  if (!ix.lieux.has(e.lieu)) {
+    corrections.push(`lieu inconnu : ${e.lieu}`)
+    e.lieu = h.depart.lieu
+    e.enCours = null
+  }
+  if (!h.temps.moments.includes(e.moment)) {
+    corrections.push(`moment de la journée inconnu : ${e.moment}`)
+    e.moment = h.temps.moments[0]
+  }
+  if (e.avec !== null && !ix.personnages.has(e.avec)) {
+    corrections.push(`personnage inconnu : ${e.avec}`)
+    e.avec = null
+  }
+  for (const zone of ['sacoche', 'mains'] as const) {
+    const connus = e[zone].filter((o) => ix.objets.has(o))
+    if (connus.length !== e[zone].length) corrections.push(`objet inconnu retiré : ${e[zone].filter((o) => !ix.objets.has(o)).join(', ')}`)
+    e[zone] = connus
+  }
+  // Un fait ajouté depuis prend sa valeur de départ ; un mélange ajouté ou changé est tiré d'après la graine de la partie.
+  for (const f of h.faits) if (!(f.id in e.faits)) e.faits[f.id] = f.depart
+  for (const m of h.melanges) {
+    if (e.melanges[m.id] && sameSet(e.melanges[m.id], m.elements)) continue
+    if (e.melanges[m.id]) corrections.push(`mélange retiré : ${m.id}`)
+    e.melanges[m.id] = shuffle(m.elements, e.graine, m.id)
+  }
+  if (e.enCours && !ix.moments.has(e.enCours.moment)) {
+    corrections.push(`action commencée inconnue : ${e.enCours.moment}`)
+    e.enCours = null
+  }
+  return { etat: e, corrections }
+}
+
 /** Valeur d'un fait (celle de départ si la partie date d'avant son ajout). */
 export function factValue(h: Histoire, etat: Etat, id: string): Valeur {
   if (id in etat.faits) return etat.faits[id]

@@ -301,7 +301,8 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
   const said: { ou: string; texte: string }[] = []
   for (const m of h.moments) {
     const ou = `moment ${m.id}`
-    for (const l of m.lieu === undefined ? [] : Array.isArray(m.lieu) ? m.lieu : [m.lieu]) {
+    const lieux = m.lieu === undefined ? [] : Array.isArray(m.lieu) ? m.lieu : [m.lieu]
+    for (const l of lieux) {
       if (!sets.lieux.has(l)) err(ou, `lieu inconnu : ${l}`)
       else if ((lieuTranche.get(l) ?? 0) > m.tranche) err(ou, `se passe dans ${l}, un lieu d\u2019une tranche suivante`)
     }
@@ -317,6 +318,10 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
         if (!sets.personnages.has(p.qui)) err(ou, `personnage inconnu : ${p.qui}`)
         if (p.parceQue) parceQue = true
         said.push({ ou, texte: p.texte })
+      }
+      if (p.t === 'defi' || (p.t === 'geste' && p.defi)) {
+        const d = h.defis.find((x) => x.id === p.defi)
+        if (d && d.tranche > m.tranche) err(ou, `utilise le défi ${p.defi}, d\u2019une tranche suivante`)
       }
       if (p.t === 'defi') {
         if (!sets.defis.has(p.defi)) err(ou, `défi inconnu : ${p.defi}`)
@@ -342,11 +347,30 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
         }
       }
       if (p.t === 'geste') {
-        if (!sets.elements.has(p.sur)) err(ou, `élément inconnu : ${p.sur}`)
+        // Ce que l'enfant touche doit être sous ses yeux, dans chaque lieu où le moment se joue.
+        const element = h.elements.find((e) => e.id === p.sur)
+        const personne = h.personnages.find((x) => x.id === p.sur)
+        if (!element && !personne) err(ou, `élément ou personnage inconnu : ${p.sur}`)
+        if (element && !lieux.length) err(ou, `le geste vise ${p.sur}, mais le moment n\u2019a pas de lieu`)
+        for (const l of lieux) {
+          if (element && element.lieu !== l) err(ou, `le geste vise ${p.sur}, qui n\u2019est pas dans ${l}`)
+          if (!element && personne?.ou && !Object.values(personne.ou).includes(l)) err(ou, `le geste vise ${p.sur}, qui ne vient jamais dans ${l}`)
+        }
         if (p.objet && !sets.objets.has(p.objet)) err(ou, `objet inconnu : ${p.objet}`)
+        for (const o of p.issues) if (o.aide && o.effets?.length) err(ou, `l\u2019issue ${o.id} demande une aide : elle ne change rien au monde (jamais de punition)`)
         if (p.defi) {
-          if (!sets.defis.has(p.defi)) err(ou, `défi inconnu : ${p.defi}`)
+          const d = h.defis.find((x) => x.id === p.defi)
+          if (!d) err(ou, `défi inconnu : ${p.defi}`)
           usedDefis.add(p.defi)
+          // Le geste et son défi disent la même chose : mêmes réponses, même bonne réponse.
+          const a = d?.attendu
+          if (a?.type === 'un') {
+            const ids = p.issues.map((o) => o.id)
+            if (ids.length !== a.parmi.length || a.parmi.some((x) => !ids.includes(x))) err(ou, `les issues du geste ne sont pas les réponses du défi ${p.defi}`)
+            const bonnes = p.issues.filter((o) => !o.aide).map((o) => o.id)
+            if (bonnes.length !== 1 || bonnes[0] !== a.bon) err(ou, `l\u2019issue qui fait avancer n\u2019est pas la bonne réponse du défi ${p.defi}`)
+          }
+          if (a?.type === 'par-objet' && p.objet && !(p.objet in a.reponses)) err(ou, `le défi ${p.defi} n\u2019a pas de réponse pour ${p.objet}`)
         }
       }
     })

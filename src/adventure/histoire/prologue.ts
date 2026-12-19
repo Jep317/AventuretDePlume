@@ -184,7 +184,8 @@ export const MOMENTS_PROLOGUE: Moment[] = [
       {
         t: 'geste',
         geste: 'glisser',
-        sur: 'comptoir',
+        // En main propre : Rosalie est à la boulangerie le jour, sur la place le soir.
+        sur: 'rosalie',
         objet: 'lettre-recette',
         issues: [
           {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { listActions, play, start, waitLabel } from './actions'
-import { evalCondition, hasCapacity, newGame, viewValue, visibleState } from './etat'
+import { evalCondition, hasCapacity, newGame, repairGame, viewValue, visibleState } from './etat'
 import { deadEnds, explore } from './explorer'
 import { shuffle } from './hasard'
 import { petiteHistoire } from '../epreuves/petite-histoire'
@@ -23,6 +23,14 @@ describe('noyau : départ et moments automatiques', () => {
     expect(e.journal[0].evenements.map((x) => x.id)).toEqual(['arrive'])
     const e2 = play(h, e, ctx, { type: 'dormir' })
     expect(e2.joues.arrivee).toBe(1)
+  })
+
+  it('un moment automatique répétable qui ne change rien ne tourne pas sans fin', () => {
+    const h = petiteHistoire()
+    h.moments.push({ id: 'echo', tranche: 1, lieu: 'a', fois: 'repetable', auto: true, pas: [{ t: 'dit', qui: 'x', texte: 'Coucou.' }] })
+    const e = partie(h)
+    expect(e.joues.echo).toBe(1)
+    expect(play(h, e, ctx, { type: 'dormir' }).joues.echo).toBe(2)
   })
 
   it('ne modifie jamais l’état reçu', () => {
@@ -207,5 +215,46 @@ describe('noyau : parcours de toutes les parties', () => {
     h.moments.push({ id: 'voleur', tranche: 1, lieu: 'a', fois: 'une', pas: [{ t: 'effets', effets: [{ retirer: 'cle' }] }] })
     const x = explore(h, ctx, { jourMax: 2 })
     expect(deadEnds(x, (e) => e.faits.porte === 'ouverte', 1).length).toBeGreaterThan(0)
+  })
+})
+
+describe('noyau : une partie rechargée après un changement des fiches', () => {
+  it('une partie saine n’est pas touchée', () => {
+    const h = petiteHistoire()
+    const e = play(h, partie(h), ctx, jouer('ouvrir', ['bon']))
+    expect(repairGame(h, e)).toEqual({ etat: e, corrections: [] })
+  })
+
+  it('un lieu disparu ne laisse pas l’enfant coincé : retour au départ, le passé est gardé', () => {
+    const h = petiteHistoire()
+    const e = { ...play(h, partie(h), ctx, jouer('ouvrir', ['bon'])), lieu: 'cave', moment: 'aube', avec: 'fantome', enCours: { moment: 'ouvrir', pas: 0, aides: 1 } }
+    expect(listActions(h, e, ctx).filter((a) => a.type === 'aller')).toEqual([])
+    const r = repairGame(h, e)
+    expect([r.etat.lieu, r.etat.moment, r.etat.avec, r.etat.enCours]).toEqual(['a', 'matin', null, null])
+    expect(r.corrections).toHaveLength(3)
+    expect(r.etat.journal).toEqual(e.journal)
+    expect(r.etat.faits.porte).toBe('ouverte')
+    expect(listActions(h, r.etat, ctx)).toContainEqual({ type: 'aller', vers: 'b' })
+  })
+
+  it('un fait et un mélange ajoutés depuis sont complétés, d’après la graine de la partie', () => {
+    const h = petiteHistoire()
+    const e = partie(h)
+    h.faits.push({ id: 'lampe', valeurs: 'oui-non', depart: false })
+    h.melanges.push({ id: 'boites', elements: ['x', 'y', 'z'] })
+    h.melanges[0].elements.push('u')
+    const r = repairGame(h, e).etat
+    expect(r.faits.lampe).toBe(false)
+    expect(r.melanges.boites).toEqual(shuffle(['x', 'y', 'z'], 7, 'boites'))
+    expect([...r.melanges.tas].sort()).toEqual(['p', 'q', 'r', 's', 't', 'u'])
+    expect(repairGame(h, r).etat.melanges).toEqual(r.melanges)
+  })
+
+  it('un objet qui n’existe plus est retiré, les autres restent', () => {
+    const h = petiteHistoire()
+    const e = { ...partie(h), sacoche: ['cle', 'vieux-truc'], mains: ['bloc', 'machin'] }
+    const r = repairGame(h, e)
+    expect([r.etat.sacoche, r.etat.mains]).toEqual([['cle'], ['bloc']])
+    expect(r.corrections).toHaveLength(2)
   })
 })

@@ -162,15 +162,19 @@ function run(h: Histoire, etat: Etat, ctx: Contexte, m: Moment, branches: string
   closeEntry(etat, entree)
 }
 
+/** Ce qu'un moment automatique peut changer (sans le compte de ses parties). */
+const worldOf = (e: Etat) => JSON.stringify([e.jour, e.moment, e.lieu, e.avec, e.faits, e.sait, e.sacoche, e.mains, e.journal.length])
+
 /** Joue les moments automatiques tant qu'il y en a (une arrivée, une scène qui montre une conséquence). */
 function settle(h: Histoire, etat: Etat, ctx: Contexte) {
+  // Un moment automatique répétable qui ne change rien tournerait sans fin : il n'est joué qu'une fois par action.
+  const sansEffet = new Set<string>()
   for (let garde = 0; garde < 100; garde++) {
-    const m = h.moments.find((x) => x.auto && rightTime(h, etat, x) && eligible(h, etat, ctx, x))
+    const m = h.moments.find((x) => x.auto && !sansEffet.has(x.id) && rightTime(h, etat, x) && eligible(h, etat, ctx, x))
     if (!m) return
-    const avant = etat.joues[m.id] ?? 0
+    const avant = worldOf(etat)
     run(h, etat, ctx, m, [])
-    // Un moment automatique répétable qui ne change rien tournerait sans fin.
-    if (m.fois === 'repetable' && (etat.joues[m.id] ?? 0) === avant) return
+    if (worldOf(etat) === avant) sansEffet.add(m.id)
   }
   throw new Error('Moments automatiques en boucle')
 }

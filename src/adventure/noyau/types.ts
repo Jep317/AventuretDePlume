@@ -183,7 +183,7 @@ export interface Issue {
   montre?: string
   dit?: { qui: string; texte: string }
   effets?: Effet[]
-  /** L'issue mène à l'aide suivante du défi (jamais une punition). */
+  /** L'issue mène à l'aide suivante du défi. Jamais une punition : elle ne change rien au monde. */
   aide?: boolean
 }
 
@@ -193,7 +193,10 @@ export type Pas =
   /** Une réplique dite à voix haute. `parceQue` : elle explique une conséquence. `si` : dite seulement dans ce cas. */
   | { t: 'dit'; qui: string; texte: string; parceQue?: boolean; si?: Condition }
   | { t: 'defi'; defi: string }
-  /** Un geste de l'enfant. Chaque geste glissé a un équivalent en deux touchers. */
+  /**
+   * Un geste de l'enfant. Chaque geste glissé a un équivalent en deux touchers.
+   * `sur` : un élément du décor, ou un personnage (remettre en main propre, là où il se trouve).
+   */
   | { t: 'geste'; geste: TypeGeste; sur: string; objet?: string; defi?: string; issues: Issue[] }
   | { t: 'choix'; options: { id: string; bouton: string; si?: Condition; effets?: Effet[] }[] }
   | { t: 'effets'; effets: Effet[] }
