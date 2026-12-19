@@ -277,6 +277,7 @@ export const DEFIS_PROLOGUE: Defi[] = [
     attendu: { type: 'accompagne' },
     consigne: 'attachee',
     reponse: 'aucune',
+    mots: ['Mirabou'],
     constantes: ['Mirabou', 'besoin'],
     horsSocle: ['Viens', 'besoin'],
     versions: {
@@ -292,6 +293,7 @@ export const DEFIS_PROLOGUE: Defi[] = [
     attendu: { type: 'par-objet', reponses: { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hector', 'lettre.l4': 'milo', 'lettre.l5': 'lucie' } },
     consigne: 'attachee',
     reponse: 'etiquette-imprimerie',
+    mots: ['Mila', 'Milo', 'Hector', 'Lucie', 'Lucien', 'Rosalie', 'Augustin', 'Firmin'],
     // Décidé le 19/12 : Rosalie, Lucie et Lucien sont dits par un personnage ou lus avec Plume, jamais à déchiffrer seul.
     horsSocle: ['Lucie', 'Lucien', 'Rosalie'],
     erreurs: ['confusion de voyelle (Mila/Milo, la piste occitane du « o »)'],
@@ -308,6 +310,7 @@ export const DEFIS_PROLOGUE: Defi[] = [
     attendu: { type: 'lieu', valeur: ['village.place'] },
     consigne: 'imprimerie',
     reponse: 'geste',
+    mots: ['lettre', 'sous', 'banc', 'place', 'grand', 'arbre', 'rue', 'port', 'sacs'],
     constantes: ['sous le banc'],
     erreurs: ['négation (« pas sous celui du port »)', 'lieu mal lu'],
     versions: {

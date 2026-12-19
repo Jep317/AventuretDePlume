@@ -1,0 +1,83 @@
+import type { Decoupage } from '../socle/ecritures'
+
+/**
+ * Les mots qui servent à agir dans le prologue et le pont, découpés à la main.
+ * Source : tableau des seuils du « Socle d'écritures de l'aventure de Plume ».
+ * Un mot ajouté dans un texte de défi doit être ajouté ici (le vérificateur le réclame).
+ *
+ * Une lettre entre parenthèses est affichée en gris (lettre muette inconnue du socle).
+ * Rosalie, Lucie et Lucien portent une écriture qu'aucune source n'apporte :
+ * ils sont dits par un personnage ou lus avec Plume, jamais à déchiffrer seul.
+ */
+export const MOTS_D_ACTION: Record<string, Decoupage> = {
+  // Lettres simples, e + consonne
+  Mila: 'm i l a',
+  Lili: 'l i l i',
+  lac: 'l a c-k',
+  midi: 'm i d i',
+  demie: 'd e m i muet-e',
+  Mets: 'm e-ouvert muet-t muet-s',
+  // u, ou, eau, é, b, t
+  Lulu: 'l u l u',
+  rue: 'r u muet-e',
+  arbre: 'a r b r muet-e',
+  Mirabou: 'm i r a b ou',
+  bouleau: 'b ou l eau',
+  radeau: 'r a d eau',
+  trou: 't r ou',
+  mur: 'm u r',
+  Tire: 't i r muet-e',
+  marée: 'm a r e-aigu muet-e',
+  // o, f, g dur, eu
+  Milo: 'm i l o',
+  Lola: 'l o l a',
+  Léo: 'l e-aigu o',
+  Lino: 'l i n o',
+  port: 'p o r muet-t',
+  fagots: 'f a g-dur o muet-t muet-s',
+  corde: 'c-k o r d muet-e',
+  FEU: 'f eu',
+  // on
+  troncs: 't r on (c) muet-s',
+  // c qui fait [s] devant e
+  place: 'p l a c-s-e muet-e',
+  // an
+  banc: 'b an (c)',
+  // ch
+  planches: 'p l an ch muet-e muet-s',
+  cloche: 'c-k l o ch muet-e',
+  // d muet
+  grand: 'g-dur r an muet-d',
+  // s qui fait [s]
+  saule: 's au l muet-e',
+  sureau: 's u r eau',
+  sacs: 's a c-k muet-s',
+  sortie: 's o r t i muet-e',
+  salle: 's a ll muet-e',
+  sous: 's ou muet-s',
+  // in
+  matin: 'm a t in',
+  Augustin: 'au g-dur u s t in',
+  Firmin: 'f i r m in',
+  // ss
+  passe: 'p a ss muet-e',
+  basse: 'b a ss muet-e',
+  Pousse: 'p ou ss muet-e',
+  // x muet
+  cristaux: 'c-k r i s t au muet-x',
+  // h
+  haut: 'muet-h au muet-t',
+  haute: 'muet-h au t muet-e',
+  heures: 'muet-h eu r muet-e muet-s',
+  Hector: 'muet-h e-ouvert c-k t o r',
+  // tt
+  Attache: 'a tt a ch muet-e',
+  lettre: 'l e-ouvert tt r muet-e',
+  // è, ê
+  après: 'a p r e-grave muet-s',
+  forêt: 'f o r e-circ muet-t',
+  // Prénoms particuliers
+  Rosalie: 'r o s-z a l i muet-e',
+  Lucie: 'l u c-s-i i muet-e',
+  Lucien: 'l u c-s-i ien',
+}

@@ -462,6 +462,7 @@ export const DEFIS_PONT: Defi[] = [
     attendu: { type: 'ordre', elements: ['leo', 'lola', 'lili', 'lino', 'lulu'] },
     consigne: 'imprimerie',
     reponse: 'etiquette-attachee',
+    mots: ['Mets', 'planches', 'Léo', 'Lola', 'Lili', 'Lino', 'Lulu'],
     constantes: ['Léo', 'Lola', 'Lili', 'Lino', 'Lulu'],
     erreurs: ['confusion de voyelle (Lola/Lulu, Lino/Lili)', 'ordre mal compris (« pas avant Lola », « juste après Lili »)'],
     versions: {
@@ -477,6 +478,7 @@ export const DEFIS_PONT: Defi[] = [
     attendu: { type: 'choisir', parmi: ['saule-1', 'saule-2', 'saule-3', 'sureau-1', 'sureau-2', 'bouleau-1'], bons: ['saule-1', 'saule-2', 'saule-3'], combien: 3 },
     consigne: 'attachee',
     reponse: 'etiquette-imprimerie',
+    mots: ['fagots', 'saule', 'sureau', 'bouleau'],
     constantes: ['3', 'saule', 'sureau'],
     erreurs: ['négation', 'confusion saule/sureau (même début)', 'pronoms « en » et « les » (version longue)'],
     versions: {
@@ -492,6 +494,7 @@ export const DEFIS_PONT: Defi[] = [
     attendu: { type: 'un', parmi: ['une-passe', 'un-trou', 'un-mur'], bon: 'une-passe' },
     consigne: 'imprimerie',
     reponse: 'etiquette-attachee',
+    mots: ['passe', 'trou', 'mur'],
     constantes: ['passe'],
     versions: {
       P1: { aEcrire: 'version courte du vieux plan' },
@@ -506,8 +509,8 @@ export const DEFIS_PONT: Defi[] = [
     attendu: { type: 'ordre', elements: ['troncs', 'attacher', 'pousser'] },
     consigne: 'imprimerie',
     reponse: 'geste',
+    mots: ['Mets', 'troncs', 'Attache', 'corde', 'Pousse', 'radeau'],
     constantes: ['troncs', 'attache', 'pousse'],
-    horsSocle: ['troncs'],
     erreurs: ['ordre', 'quantité (deux tours)', 'condition (version longue)'],
     versions: {
       P1: { texte: '1. Mets les troncs. 2. Attache-les. 3. Pousse le radeau.' },
@@ -522,6 +525,7 @@ export const DEFIS_PONT: Defi[] = [
     attendu: { type: 'nombre', valeur: 3 },
     consigne: 'gravee',
     reponse: 'geste',
+    mots: ['Tire', 'FEU'],
     constantes: ['tire'],
     versions: {
       P1: { texte: 'Tire 3 fois.' },
@@ -536,6 +540,7 @@ export const DEFIS_PONT: Defi[] = [
     attendu: { type: 'un', parmi: ['sortie', 'salle'], bon: 'sortie' },
     consigne: 'gravee',
     reponse: 'geste',
+    mots: ['sortie', 'salle', 'haut', 'cristaux', 'forêt', 'lac'],
     versions: {
       P1: { parObjet: { sortie: 'sortie', salle: 'salle' } },
       P3: { parObjet: { sortie: 'Sortie du haut', salle: 'Salle des cristaux' } },
@@ -549,6 +554,7 @@ export const DEFIS_PONT: Defi[] = [
     attendu: { type: 'heure', valeur: '16:00' },
     consigne: 'imprimerie',
     reponse: 'aiguilles',
+    mots: ['marée', 'haute', 'basse', 'heures', 'matin', 'après', 'midi', 'demie'],
     constantes: ['4 heures'],
     erreurs: ['lecture de l’heure (petite et grande aiguille)', 'mauvaise ligne du tableau'],
     versions: {
