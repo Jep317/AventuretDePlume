@@ -62,6 +62,20 @@ export interface SaveData {
   houseOwned: string[]
   /** Modèle choisi pour chaque meuble : meuble → « modèle:couleur » (absent = celui d'origine). */
   houseChosen: Record<string, string>
+  /** Nombre de visites de la maison (le jardin pousse d'un cran par visite). */
+  houseVisits: number
+  /** Plante du jardin magique : espèce et visite où elle a été semée. */
+  garden: { kind: string; planted: number } | null
+  harvests: number
+  /** Photos de groupe (12 au plus) : places des compagnons, nuit, décor du moment. */
+  photos: HousePhoto[]
+}
+
+export interface HousePhoto {
+  t: number
+  places: Record<string, string>
+  night: boolean
+  deco: Record<string, string>
 }
 
 export function defaultSave(): SaveData {
@@ -88,6 +102,10 @@ export function defaultSave(): SaveData {
     houseLast: {},
     houseOwned: [],
     houseChosen: {},
+    houseVisits: 0,
+    garden: null,
+    harvests: 0,
+    photos: [],
   }
 }
 
@@ -194,6 +212,18 @@ export function sanitize(raw: unknown): SaveData {
     hearts: clamp(Math.floor(Number(r.hearts) || 0), 0, HEARTS_MAX),
     houseOwned: Array.isArray(r.houseOwned) ? [...new Set((r.houseOwned as unknown[]).filter(isHouseKey))] : [],
     houseChosen: cleanChosen(r.houseChosen, Array.isArray(r.houseOwned) ? (r.houseOwned as unknown[]).filter(isHouseKey) : []),
+    houseVisits: Math.max(0, Math.floor(Number(r.houseVisits) || 0)),
+    garden:
+      r.garden && typeof r.garden === 'object' && typeof (r.garden as { kind?: unknown }).kind === 'string'
+        ? { kind: (r.garden as { kind: string }).kind, planted: Math.max(0, Number((r.garden as { planted?: unknown }).planted) || 0) }
+        : null,
+    harvests: Math.max(0, Math.floor(Number(r.harvests) || 0)),
+    photos: Array.isArray(r.photos)
+      ? (r.photos as HousePhoto[])
+          .filter((p) => p && typeof p === 'object' && typeof p.places === 'object' && p.places)
+          .map((p) => ({ t: Number(p.t) || 0, places: p.places, night: !!p.night, deco: typeof p.deco === 'object' && p.deco ? p.deco : {} }))
+          .slice(-12)
+      : [],
     houseLast: typeof r.houseLast === 'object' && r.houseLast && !Array.isArray(r.houseLast) ? (r.houseLast as Record<string, string>) : {},
     totals: { ...base.totals, ...(r.totals ?? {}) },
     settings: { ...base.settings, ...(r.settings ?? {}) },
@@ -310,6 +340,28 @@ export function chooseHouseItem(f: FurnitureId, model: string, color: string) {
     if (!furn || !ownsHouse(s.houseOwned, furn, model, color)) return s
     return { ...s, houseChosen: { ...s.houseChosen, [f]: `${model}:${color}` } }
   })
+}
+
+/** Nouvelle visite de la maison : renvoie son numéro. */
+export function startHouseVisit(): number {
+  let n = 0
+  setState((s) => {
+    n = s.houseVisits + 1
+    return { ...s, houseVisits: n }
+  })
+  return n
+}
+
+export function plantSeed(kind: string) {
+  setState((s) => (s.garden ? s : { ...s, garden: { kind, planted: s.houseVisits } }))
+}
+
+export function harvest() {
+  setState((s) => (s.garden ? { ...s, garden: null, harvests: s.harvests + 1 } : s))
+}
+
+export function addPhoto(p: HousePhoto) {
+  setState((s) => ({ ...s, photos: [...s.photos, p].slice(-12) }))
 }
 
 /** Une action dans la maison : 1 cœur. Renvoie false s'il n'y en a plus. */

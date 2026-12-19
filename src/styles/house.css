@@ -860,3 +860,286 @@
   background: #c9c2b4;
   box-shadow: 0 4px 0 #a9a294;
 }
+
+/* ─── Activités de la maison ─── */
+.house-wrap {
+  position: relative;
+}
+.house.still *,
+.house.still {
+  animation: none !important;
+}
+.emoji-ico {
+  font-size: 1.7rem;
+  line-height: 1;
+}
+.house-act.big {
+  width: 96px;
+  height: 96px;
+}
+.house-act.big .house-act-icon {
+  font-size: 2.8rem;
+}
+.house-actions .house-act {
+  width: 70px;
+  height: 74px;
+}
+@media (max-width: 420px) {
+  .house-actions {
+    gap: 6px;
+  }
+  .house-actions .house-act {
+    width: 60px;
+    height: 66px;
+  }
+  .house-act-icon {
+    font-size: 1.8rem;
+  }
+}
+
+/* Actions selon l’endroit */
+.boost-swing .swinging {
+  animation: h-swing-high 2s ease-in-out 2;
+}
+@keyframes h-swing-high {
+  0%,
+  100% {
+    transform: rotate(-24deg);
+  }
+  50% {
+    transform: rotate(24deg);
+  }
+}
+.boost-fire .flames path {
+  animation: h-flame-big 0.8s ease-in-out 5 alternate;
+}
+@keyframes h-flame-big {
+  from {
+    transform: scale(1.2, 1.3);
+  }
+  to {
+    transform: scale(1.4, 1.7);
+  }
+}
+.boost-window .act-window .wing-right {
+  animation: h-wave 0.5s ease-in-out 8 alternate;
+}
+@keyframes h-wave {
+  from {
+    transform: rotate(-60deg);
+  }
+  to {
+    transform: rotate(-100deg);
+  }
+}
+.boost-sofa .act-sofa .hand .lift,
+.boost-snack .act-snack .hand .lift,
+.boost-cook .act-cook .resident-body {
+  animation-duration: 1.6s;
+}
+.boost-read .act-read .hand .page {
+  animation-duration: 1.2s;
+}
+.boost-sleep .act-sleep .resident-body {
+  animation: h-breathe 2s ease-in-out infinite;
+}
+.boost-water .act-water .hand .tilt,
+.boost-water .drop {
+  animation-duration: 1.6s;
+}
+.house .note {
+  opacity: 0;
+  transform-box: fill-box;
+  animation: h-rise 2.4s ease-out 2;
+}
+.house .note.n1 {
+  animation-delay: 0.4s;
+}
+.house .note.n2 {
+  animation-delay: 0.8s;
+}
+.house .crumb {
+  transform-box: fill-box;
+  animation: h-crumb 1.2s ease-in forwards;
+}
+.house .crumb.c1 { animation-delay: 0.1s; }
+.house .crumb.c2 { animation-delay: 0.2s; }
+.house .crumb.c3 { animation-delay: 0.15s; }
+.house .crumb.c4 { animation-delay: 0.25s; }
+.house .crumb.c5 { animation-delay: 0.05s; }
+@keyframes h-crumb {
+  to {
+    transform: translateY(70px);
+    opacity: 0;
+  }
+}
+.house .fish-big {
+  opacity: 0;
+  transform-box: fill-box;
+  animation: h-fish-big 1.4s ease-in-out 1.2s 2;
+}
+.house .fish-big.f1 { animation-delay: 1.6s; }
+.house .fish-big.f2 { animation-delay: 2s; }
+@keyframes h-fish-big {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0); }
+  15% { opacity: 1; }
+  50% { opacity: 1; transform: translate(-20px, -60px) rotate(-30deg); }
+  90% { opacity: 1; transform: translate(-40px, 0) rotate(20deg); }
+  100% { opacity: 0; transform: translate(-42px, 4px); }
+}
+.house .giant-bubble {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: h-giant 4.5s ease-out forwards;
+}
+@keyframes h-giant {
+  0% { transform: scale(0.2); opacity: 0; }
+  20% { transform: scale(1); opacity: 1; }
+  90% { transform: translate(40px, -640px) scale(1.4); opacity: 1; }
+  100% { transform: translate(44px, -660px) scale(1.8); opacity: 0; }
+}
+.house .cube-extra {
+  opacity: 0;
+  transform-box: fill-box;
+  animation: h-pop-in 0.4s ease-out forwards;
+}
+.house .cube-extra.e0 { animation-delay: 0.3s; }
+.house .cube-extra.e1 { animation-delay: 1s; }
+.house .cube-extra.e2 { animation-delay: 1.7s; }
+@keyframes h-pop-in {
+  from { opacity: 0; transform: translateY(-30px); }
+  to { opacity: 1; transform: none; }
+}
+.house .sparkle {
+  opacity: 0;
+  transform-box: fill-box;
+  animation: h-rise 1.6s ease-out 0.6s 2;
+}
+
+/* Fête */
+.party .resident-body {
+  animation: h-dance 0.8s ease-in-out infinite !important;
+}
+@keyframes h-dance {
+  0%, 100% { transform: rotate(-8deg) translateY(0); }
+  50% { transform: rotate(8deg) translateY(-14px); }
+}
+.party .plume .wing {
+  animation: h-wave 0.4s ease-in-out infinite alternate !important;
+}
+
+/* Cache-cache */
+.hide-spot {
+  fill: transparent;
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.hide-spot.wrong {
+  fill: rgba(238, 107, 107, 0.18);
+  animation: shake 0.4s ease;
+}
+.house .peek path {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: h-peek 2.4s ease-in-out infinite;
+}
+@keyframes h-peek {
+  0%, 70%, 100% { transform: rotate(0); }
+  80% { transform: rotate(-14deg); }
+  90% { transform: rotate(14deg); }
+}
+.house .found {
+  animation: pop 0.5s ease-out;
+  transform-box: fill-box;
+}
+
+/* Photo */
+.photo-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  border-radius: var(--radius);
+  pointer-events: none;
+  animation: h-flash 0.7s ease-out forwards;
+}
+@keyframes h-flash {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.house-album {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 12px;
+}
+.album-photo {
+  margin: 0;
+  background: #fff;
+  padding: 6px 6px 4px;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(45, 48, 71, 0.18);
+  transform: rotate(-1.5deg);
+}
+.album-photo:nth-child(2n) {
+  transform: rotate(1.5deg);
+}
+.album-photo .house {
+  max-height: none;
+  width: 100%;
+  pointer-events: none;
+}
+.album-photo figcaption {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* Gâteau */
+.cake-maker {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: rgba(45, 48, 71, 0.35);
+  border-radius: var(--radius);
+}
+.cake-maker svg {
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.2));
+}
+.cake-maker .grain {
+  opacity: 0;
+}
+.cake-step-1 .grain {
+  animation: h-crumb 0.9s ease-in 3;
+}
+.cake-step-1 .g1 { animation-delay: 0.2s; }
+.cake-step-1 .g2 { animation-delay: 0.4s; }
+.cake-step-1 .g3 { animation-delay: 0.6s; }
+.cake-maker .spoon2 {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.cake-step-2 .spoon2 {
+  animation: h-spoon 0.6s ease-in-out infinite;
+}
+.cake-maker .oven-glow {
+  animation: h-steam 1s ease-in-out infinite;
+}
+.house .cake-on-table {
+  animation: pop 0.5s ease-out;
+  transform-box: fill-box;
+}
+
+/* Jardin magique */
+.house .grown {
+  animation: pop 0.6s ease-out;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
