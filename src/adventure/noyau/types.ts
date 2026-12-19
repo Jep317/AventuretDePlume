@@ -39,6 +39,8 @@ export type Condition =
   | { capacite: string }
   /** Ce personnage accompagne l'héroïne. */
   | { avec: string }
+  /** Ce personnage est dans le lieu de l'héroïne à ce moment de la journée (d'après sa fiche). */
+  | { present: string }
   | { lieu: string }
   | { moment: string[] }
   /** Un repère du temps est en cours. */
@@ -186,10 +188,10 @@ export interface Issue {
 }
 
 export type Pas =
-  /** Une action visible : ce que l'écran montre. */
-  | { t: 'temps'; montre: string }
-  /** Une réplique dite à voix haute. `parceQue` : elle explique une conséquence. */
-  | { t: 'dit'; qui: string; texte: string; parceQue?: boolean }
+  /** Une action visible : ce que l'écran montre. `si` : montrée seulement dans ce cas. */
+  | { t: 'temps'; montre: string; si?: Condition }
+  /** Une réplique dite à voix haute. `parceQue` : elle explique une conséquence. `si` : dite seulement dans ce cas. */
+  | { t: 'dit'; qui: string; texte: string; parceQue?: boolean; si?: Condition }
   | { t: 'defi'; defi: string }
   /** Un geste de l'enfant. Chaque geste glissé a un équivalent en deux touchers. */
   | { t: 'geste'; geste: TypeGeste; sur: string; objet?: string; defi?: string; issues: Issue[] }
@@ -232,6 +234,8 @@ export type Attendu =
   | { type: 'accompagne' }
   /** Un mot dicté, pris dans les dictées réussies à deux étoiles. */
   | { type: 'ecrire-mot-dicte' }
+  /** Ce qu'on demande à l'enfant n'est pas encore écrit (jamais inventé pendant le développement). */
+  | { type: 'a-ecrire'; quoi: string }
   /** La réponse dépend de l'objet tenu. */
   | { type: 'par-objet'; reponses: Record<string, string> }
 

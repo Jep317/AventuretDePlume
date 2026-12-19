@@ -171,6 +171,12 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
     if ('mainsLibres' in c) return
     if ('capacite' in c) { if (!sets.capacites.has(c.capacite)) err(ou, `capacité inconnue : ${c.capacite}`); return }
     if ('avec' in c) { if (!sets.personnages.has(c.avec)) err(ou, `personnage inconnu : ${c.avec}`); return }
+    if ('present' in c) {
+      const p = h.personnages.find((x) => x.id === c.present)
+      if (!p) err(ou, `personnage inconnu : ${c.present}`)
+      else if (!Object.values(p.ou ?? {}).some((l) => l)) err(ou, `${c.present} n\u2019est jamais dans un lieu fixe`)
+      return
+    }
     if ('lieu' in c) { if (!sets.lieux.has(c.lieu)) err(ou, `lieu inconnu : ${c.lieu}`); return }
     if ('moment' in c) { for (const m of c.moment) if (!moments.includes(m)) err(ou, `moment de la journée inconnu : ${m}`); return }
     if ('repere' in c) { if (!sets.reperes.has(c.repere)) err(ou, `repère inconnu : ${c.repere}`); return }
@@ -306,6 +312,7 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
     let parceQue = false
     m.pas.forEach((p, i) => {
       if (p.t === 'a-ecrire') manques.push({ ou: `${ou} (tranche ${m.tranche})`, quoi: p.quoi })
+      if ((p.t === 'dit' || p.t === 'temps') && p.si) checkCondition(ou, p.si, m.tranche)
       if (p.t === 'dit') {
         if (!sets.personnages.has(p.qui)) err(ou, `personnage inconnu : ${p.qui}`)
         if (p.parceQue) parceQue = true
@@ -357,6 +364,9 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
     const a = d.attendu
     if (a.type === 'choisir' && (a.bons.some((b) => !a.parmi.includes(b)) || a.combien > a.parmi.filter((x) => a.bons.includes(x)).length)) err(ou, 'les bons éléments ne sont pas tous dans le tas')
     if (a.type === 'un' && !a.parmi.includes(a.bon)) err(ou, 'la bonne réponse n\u2019est pas proposée')
+    if (a.type === 'a-ecrire') manques.push({ ou: `${ou} (tranche ${d.tranche})`, quoi: a.quoi })
+    // Un mot dicté n'a pas de texte à lire : la consigne est dite.
+    if (a.type === 'ecrire-mot-dicte' && d.consigne === 'dite') continue
     for (const palier of ['P1', 'P3', 'P5'] as const) {
       const v: VersionTexte | undefined = d.versions[palier]
       const tag = `${ou} ${palier} (tranche ${d.tranche})`

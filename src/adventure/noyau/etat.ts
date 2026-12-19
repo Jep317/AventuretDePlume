@@ -163,6 +163,7 @@ export function evalCondition(h: Histoire, etat: Etat, ctx: Contexte, c: Conditi
   if ('mainsLibres' in c) return etat.mains.length < carryLimit(h, etat, ctx)
   if ('capacite' in c) return hasCapacity(h, etat, ctx, c.capacite)
   if ('avec' in c) return etat.avec === c.avec
+  if ('present' in c) return indexOf(h).personnages.get(c.present)?.ou?.[etat.moment] === etat.lieu
   if ('lieu' in c) return etat.lieu === c.lieu
   if ('moment' in c) return c.moment.includes(etat.moment)
   if ('repere' in c) return indexOf(h).reperes.get(c.repere)?.moment === etat.moment

@@ -1,0 +1,344 @@
+import type { Defi, Moment, Pas } from '../noyau/types'
+import { LETTRES } from './monde'
+
+/**
+ * Prologue : le courrier envolé (tranche 1). Jour 1, du matin au soir.
+ * Textes repris mot pour mot des fiches ; ce qui n'y est pas est « à écrire ».
+ */
+const T = 1
+
+const nom: Record<string, string> = { mila: 'Mila', lucien: 'Lucien', hector: 'Hector', milo: 'Milo', lucie: 'Lucie' }
+
+/** Tri au casier : Barnabé dit le prénom, l'enfant lit les cases (noms très différents). */
+const trier = (n: number, lettre: string, avant?: string): Moment => ({
+  id: `trier.l${n}`,
+  tranche: T,
+  lieu: 'village.poste',
+  fois: 'une',
+  si: avant ? { joue: avant } : { evenement: 'sacoche.recue' },
+  pas: [
+    ...(n === 1 ? [{ t: 'temps', montre: 'trois lettres sur le bureau ; le casier a six cases : Mila, Hector, Lucien, Rosalie, Augustin, Firmin' } as Pas] : []),
+    { t: 'dit', qui: 'barnabe', texte: `Celle-ci est pour ${nom[LETTRES[lettre]]}.` },
+    {
+      t: 'geste',
+      geste: 'glisser',
+      sur: 'casier-de-tri',
+      objet: lettre,
+      defi: 'nom-sur-enveloppe',
+      issues: [
+        { id: 'bonne-case', montre: 'la lettre se range, petit bruit de papier', effets: [{ evenement: 'lettre.triee', avec: { lettre } }] },
+        { id: 'mauvaise-case', aide: true, dit: { qui: 'barnabe', texte: 'Hmpf. Regarde bien.' } },
+      ],
+    },
+  ],
+})
+
+/** Livrer une lettre dans la rue : enveloppe en lettres attachées, boîtes en lettres d'imprimerie. */
+const livrer = (lettre: string, apres: Pas[] = [], recompense?: string): Moment => ({
+  id: `livrer.${lettre.slice(-2)}`,
+  tranche: T,
+  lieu: 'village.rue-de-mirabou',
+  fois: 'une',
+  si: { possede: lettre },
+  pas: [
+    {
+      t: 'geste',
+      geste: 'glisser',
+      sur: 'boites-aux-lettres',
+      objet: lettre,
+      defi: 'nom-sur-enveloppe',
+      issues: [
+        {
+          id: 'bonne-boite',
+          montre: 'le drapeau se lève ; l’habitant sort',
+          effets: [{ retirer: lettre }, { evenement: 'lettre.livree', avec: { lettre, habitant: LETTRES[lettre] } }, ...(recompense ? [{ recompense }] : [])],
+        },
+        // La lettre n'est jamais perdue : elle revient dans la sacoche.
+        { id: 'mauvaise-boite', aide: true, montre: 'l’habitant ouvre la fenêtre : « Ce n’est pas pour moi, c’est pour… » ; la lettre revient dans la sacoche ; aide de lecture (comparer les deux noms)' },
+      ],
+    },
+    { t: 'a-ecrire', quoi: `réplique de ${nom[LETTRES[lettre]]} quand sa lettre arrive` },
+    ...apres,
+  ],
+})
+
+/** Trouver une lettre envolée. */
+const trouver = (id: string, lieu: string, sur: string, lettre: string, montre: string, si = { evenement: 'sacoche.recue' }): Moment => ({
+  id,
+  tranche: T,
+  lieu,
+  fois: 'une',
+  si,
+  pas: [{ t: 'geste', geste: 'toucher', sur, issues: [{ id: 'trouvee', montre, effets: [{ donner: lettre }] }] }],
+})
+
+export const MOMENTS_PROLOGUE: Moment[] = [
+  {
+    id: 'arrivee',
+    tranche: T,
+    lieu: 'port.quai',
+    fois: 'une',
+    pas: [
+      { t: 'temps', montre: 'le bateau des loutres accoste ; Plume saute sur le quai, regarde autour d’elle' },
+      { t: 'dit', qui: 'margot', texte: 'Une nouvelle ! Une nouvelle !' },
+      { t: 'temps', montre: 'Plume sort de sa poche la lettre violette' },
+      { t: 'defi', defi: 'lettre-violette-1' },
+      { t: 'dit', qui: 'margot', texte: 'Mirabou ? Tu y es ! Va voir Barnabé à la poste, il a des ennuis.' },
+      { t: 'effets', effets: [{ evenement: 'arrivee' }, { apprendre: 'indice.encre-violette' }, { apprendre: 'indice.grosses-lettres' }] },
+    ],
+  },
+  {
+    id: 'la-sacoche',
+    tranche: T,
+    lieu: 'village.poste',
+    fois: 'une',
+    si: { evenement: 'arrivee' },
+    pas: [
+      { t: 'temps', montre: 'Barnabé assis, la patte bandée sur un tabouret ; il grogne' },
+      { t: 'dit', qui: 'barnabe', texte: 'Hmpf. Une chouette facteur ? … Bon. On n’a pas le choix.' },
+      { t: 'temps', montre: 'il tend la sacoche' },
+      {
+        t: 'geste',
+        geste: 'toucher',
+        sur: 'bureau',
+        issues: [{ id: 'prise', montre: 'Plume met la sacoche en bandoulière', effets: [{ donner: 'sacoche' }, { donner: 'carnet-de-la-fete' }, { evenement: 'sacoche.recue' }] }],
+      },
+      { t: 'dit', qui: 'barnabe', texte: 'La Grande Lanterne est fendue. Pour la fête, il faudra une lumière, un gâteau, de la musique et des invités.' },
+      { t: 'temps', montre: 'il ouvre le carnet de la fête : quatre cases vides' },
+    ],
+  },
+  trier(1, 'lettre.l1'),
+  trier(2, 'lettre.l2', 'trier.l1'),
+  trier(3, 'lettre.l3', 'trier.l2'),
+  {
+    id: 'fin-du-tri',
+    tranche: T,
+    lieu: 'village.poste',
+    fois: 'une',
+    si: { joue: 'trier.l3' },
+    pas: [
+      { t: 'dit', qui: 'barnabe', texte: 'Pas mal. Le vent a emporté les autres. Margot sait où.' },
+      { t: 'temps', montre: 'Margot glisse un petit mot sous la porte' },
+      { t: 'defi', defi: 'indices-de-margot' },
+      { t: 'effets', effets: [{ donner: 'lettre.l1' }, { donner: 'lettre.l2' }, { donner: 'lettre.l3' }, { apprendre: 'indices-de-margot.lus' }] },
+    ],
+  },
+  {
+    id: 'colis-de-milo',
+    tranche: T,
+    lieu: 'village.poste',
+    fois: 'une',
+    si: { evenement: 'sacoche.recue' },
+    pas: [
+      { t: 'temps', montre: 'Barnabé dicte le mot à écrire sur l’étiquette du colis (« Écris : ballon »)' },
+      { t: 'defi', defi: 'colis-de-milo' },
+      { t: 'a-ecrire', quoi: 'ce que devient le colis de Milo une fois l’étiquette écrite' },
+      { t: 'effets', effets: [{ evenement: 'colis.etiquete' }] },
+    ],
+  },
+  // Les lettres envolées.
+  {
+    id: 'lettre-sous-le-banc',
+    tranche: T,
+    lieu: 'village.place',
+    fois: 'une',
+    // Le banc devient touchable quand l'enfant a lu l'indice.
+    si: { sait: 'indices-de-margot.lus' },
+    pas: [
+      {
+        t: 'geste',
+        geste: 'toucher',
+        sur: 'banc',
+        issues: [
+          { id: 'dessous', montre: 'Plume se penche, regarde dessous, attrape la lettre', effets: [{ donner: 'lettre.l4' }] },
+          { id: 'ailleurs', aide: true, montre: 'Plume regarde derrière le banc ou la fontaine : rien', dit: { qui: 'plume', texte: 'Relis le mot de Margot.' } },
+        ],
+      },
+    ],
+  },
+  { ...trouver('lettre-du-tilleul', 'village.rue-de-mirabou', 'tilleul', 'lettre.l5', 'Plume fait un petit vol et attrape la lettre coincée'), si: { tous: [{ evenement: 'sacoche.recue' }, { capacite: 'petit-vol' }] } },
+  trouver('lettre-de-la-fenetre', 'village.boulangerie', 'fenetre', 'lettre-recette', 'Plume prend la lettre posée sur le rebord de la fenêtre'),
+  // Les fiches disent « entre les caisses » ici, et « entre les sacs du port » dans l'indice de Margot.
+  trouver('lettre-des-caisses', 'port.quai', 'caisses', 'lettre.l7', 'Plume trouve une lettre entre les caisses du quai'),
+  trouver('lettre-du-filet', 'port.bout-du-quai', 'filet-de-peche', 'lettre.l8', 'Plume dégage la lettre prise dans le filet'),
+  // Livrer dans la rue.
+  livrer('lettre.l1', [], 'merci.l1'),
+  livrer('lettre.l2', [], 'merci.l2'),
+  livrer('lettre.l3', [], 'merci.l3'),
+  livrer('lettre.l4', [{ t: 'temps', montre: 'Milo raconte que Mila l’a cherchée partout' }]),
+  {
+    ...livrer('lettre.l5'),
+    // Lucie offre une pomme (elle servira à attirer Chevrette, plus tard).
+    pas: livrer('lettre.l5').pas.map((p) =>
+      p.t === 'geste' ? { ...p, issues: p.issues.map((o) => (o.id === 'bonne-boite' ? { ...o, effets: [...(o.effets ?? []), { donner: 'pomme' }] } : o)) } : p,
+    ),
+  },
+  // En main propre.
+  {
+    id: 'remettre.recette',
+    tranche: T,
+    lieu: ['village.boulangerie', 'village.place'],
+    fois: 'une',
+    si: { tous: [{ possede: 'lettre-recette' }, { present: 'rosalie' }] },
+    pas: [
+      {
+        t: 'geste',
+        geste: 'glisser',
+        sur: 'comptoir',
+        objet: 'lettre-recette',
+        issues: [
+          {
+            id: 'donnee',
+            montre: 'la recette de sa grand-mère',
+            effets: [{ retirer: 'lettre-recette' }, { mettre: 'rosalie.a-retrouve-sa-recette', a: true }, { evenement: 'recette.rendue' }, { evenement: 'lettre.livree', avec: { lettre: 'lettre-recette', habitant: 'rosalie' } }],
+          },
+        ],
+      },
+      { t: 'a-ecrire', quoi: 'réplique de Rosalie quand elle retrouve sa recette' },
+    ],
+  },
+  {
+    id: 'remettre.l7',
+    tranche: T,
+    lieu: 'village.poste',
+    fois: 'une',
+    si: { possede: 'lettre.l7' },
+    pas: [
+      { t: 'geste', geste: 'glisser', sur: 'bureau', objet: 'lettre.l7', issues: [{ id: 'donnee', montre: 'une invitation de sa sœur : Barnabé sourit pour la première fois', effets: [{ retirer: 'lettre.l7' }, { evenement: 'lettre.livree', avec: { lettre: 'lettre.l7', habitant: 'barnabe' } }] }] },
+      { t: 'a-ecrire', quoi: 'réplique de Barnabé quand il lit l’invitation de sa sœur' },
+    ],
+  },
+  {
+    id: 'remettre.l8',
+    tranche: T,
+    lieu: 'port.bout-du-quai',
+    fois: 'une',
+    si: { possede: 'lettre.l8' },
+    pas: [
+      {
+        t: 'geste',
+        geste: 'glisser',
+        sur: 'banc-du-capitaine',
+        objet: 'lettre.l8',
+        issues: [
+          {
+            id: 'donnee',
+            montre: 'des nouvelles de son vieil ami ; il donne une corde',
+            effets: [{ retirer: 'lettre.l8' }, { mettre: 'capitaine.a-des-nouvelles', a: true }, { donner: 'corde' }, { evenement: 'lettre.livree', avec: { lettre: 'lettre.l8', habitant: 'capitaine' } }],
+          },
+        ],
+      },
+      { t: 'a-ecrire', quoi: 'réplique du capitaine quand il reçoit des nouvelles de son ami' },
+    ],
+  },
+  {
+    id: 'fin-du-prologue',
+    tranche: T,
+    lieu: 'village.poste',
+    fois: 'une',
+    si: { evenement: 'lettre.livree', min: 5 },
+    pas: [
+      { t: 'temps', montre: 'Barnabé se lève à moitié, sort une vieille casquette d’un tiroir' },
+      { t: 'dit', qui: 'barnabe', texte: 'Elle est un peu grande. Tu grandiras dedans.' },
+      { t: 'dit', qui: 'barnabe', texte: 'Demain, il y a du courrier pour l’autre rive… mais le pont est tombé.' },
+      {
+        t: 'choix',
+        options: [
+          { id: 'dormir', bouton: 'Aller dormir à l’auberge', effets: [{ recompense: 'fin-du-prologue' }, { mettre: 'prologue', a: 'fini' }, { evenement: 'prologue.fini', public: true }, { dormir: true }] },
+          { id: 'se-promener', bouton: 'Continuer à se promener', effets: [{ recompense: 'fin-du-prologue' }, { mettre: 'prologue', a: 'fini' }, { evenement: 'prologue.fini', public: true }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'gazette-1',
+    tranche: T,
+    lieu: 'village.place',
+    fois: 'une',
+    // Le matin qui suit la fin du prologue (ou plus tard).
+    si: { fait: 'prologue', vaut: 'fini', depuisNuits: 1 },
+    pas: [
+      { t: 'temps', montre: 'la première gazette de Margot est affichée ; Plume s’approche, la regarde' },
+      { t: 'defi', defi: 'gazette-1' },
+      { t: 'effets', effets: [{ evenement: 'gazette.lue', avec: { numero: '1' } }, { apprendre: 'piste.bateau' }, { apprendre: 'piste.radeau' }] },
+    ],
+  },
+]
+
+const P3_VIOLETTE = 'Viens vite à Mirabou. On a besoin de quelqu’un qui sait lire et qui a bon cœur.'
+const P3_GAZETTE = 'Grande nouvelle : une chouette porte le courrier ! Elle a déjà rendu le sourire à Barnabé. Mauvaise nouvelle : le pont du moulin est tombé. Augustin est très triste.'
+
+export const DEFIS_PROLOGUE: Defi[] = [
+  {
+    id: 'lettre-violette-1',
+    tranche: T,
+    but: 'lecture d’accroche, sans piège : Plume la lit avec l’enfant, mot à mot',
+    attendu: { type: 'accompagne' },
+    consigne: 'attachee',
+    reponse: 'aucune',
+    constantes: ['Mirabou', 'besoin'],
+    horsSocle: ['Viens', 'besoin'],
+    versions: {
+      P1: { texte: 'Viens à Mirabou. On a besoin de toi.' },
+      P3: { texte: P3_VIOLETTE },
+      P5: { texte: `${P3_VIOLETTE} Ne cherche pas qui je suis. Pas encore.` },
+    },
+  },
+  {
+    id: 'nom-sur-enveloppe',
+    tranche: T,
+    but: 'mettre chaque lettre au bon endroit, sans jamais comparer deux écritures identiques',
+    attendu: { type: 'par-objet', reponses: { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hector', 'lettre.l4': 'milo', 'lettre.l5': 'lucie' } },
+    consigne: 'attachee',
+    reponse: 'etiquette-imprimerie',
+    horsSocle: ['Lucie', 'Lucien'],
+    erreurs: ['confusion de lettre finale (Lucie/Lucien)', 'confusion de voyelle (Mila/Milo, la piste occitane du « o »)'],
+    versions: {
+      P1: { parObjet: { 'lettre.l1': 'Mila', 'lettre.l2': 'Lucien', 'lettre.l3': 'Hector', 'lettre.l4': 'Milo', 'lettre.l5': 'Lucie' } },
+      P3: { parObjet: { 'lettre.l2': 'Lucien Loir, 4 rue de Mirabou' }, aEcrire: 'nom et adresse des enveloppes de Mila, Hector, Milo et Lucie (seule celle de Lucien est écrite)' },
+      P5: { parObjet: { 'lettre.l2': 'Pour le frère de Lucie', 'lettre.l1': 'Pour la sœur jumelle de Milo' }, aEcrire: 'enveloppes à déduction pour Hector, Milo et Lucie (seules celles de Lucien et Mila sont écrites)' },
+    },
+  },
+  {
+    id: 'indices-de-margot',
+    tranche: T,
+    but: 'trouver les lettres envolées (à partir du palier 2, remettre d’abord les morceaux du mot dans l’ordre)',
+    attendu: { type: 'lieu', valeur: ['village.place'] },
+    consigne: 'imprimerie',
+    reponse: 'geste',
+    constantes: ['sous le banc'],
+    erreurs: ['négation (« pas sous celui du port »)', 'lieu mal lu'],
+    versions: {
+      P1: { texte: 'Une lettre est sous le banc.' },
+      P3: { texte: 'Une lettre est sous le banc de la place. Une autre est dans le grand arbre de la rue.' },
+      P5: { texte: 'La lettre de Milo est sous le banc de la place, pas sous celui du port. Celle de Lucie s’est envolée dans le grand arbre de la rue. Et une lettre pour toi, Barnabé, est tombée entre les sacs du port.' },
+    },
+  },
+  {
+    id: 'colis-de-milo',
+    tranche: T,
+    but: 'écrire sur l’étiquette le mot dicté par Barnabé (un mot d’une dictée réussie à deux étoiles, les moins sûrs d’abord)',
+    attendu: { type: 'ecrire-mot-dicte' },
+    consigne: 'dite',
+    reponse: 'ecrite',
+    facultatif: true,
+    versions: {},
+  },
+  {
+    id: 'gazette-1',
+    tranche: T,
+    but: 'lire le premier journal de Margot, qui parle de Plume et donne les pistes pour traverser',
+    attendu: { type: 'a-ecrire', quoi: 'la question de compréhension posée après la lecture de la gazette' },
+    consigne: 'imprimerie',
+    reponse: 'image',
+    constantes: ['chouette', 'pont'],
+    versions: {
+      P1: { texte: 'Une chouette est arrivée. Elle porte le courrier. Le pont est tombé !' },
+      P3: { texte: P3_GAZETTE },
+      P5: {
+        texte: `${P3_GAZETTE} Les castors disent qu’ils peuvent tout réparer. Les écureuils dessinent un radeau. Et Ondine répète que son bateau peut faire le tour par la mer, à marée haute. Mais qui écoutera Ondine ?`,
+        aEcrire: 'la fin de la version longue (environ 10 lignes en tout)',
+      },
+    },
+  },
+]
