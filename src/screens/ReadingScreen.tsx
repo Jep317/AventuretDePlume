@@ -67,8 +67,6 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   const [wordStates, setWordStates] = useState<WordState[]>([])
   const [analyzing, setAnalyzing] = useState(false)
   const [google, setGoogle] = useState<string | null>(null)
-  // Pour le parent : voix trouvée dans le dernier morceau (clavier, bruits : ignorés).
-  const [voice, setVoice] = useState<{ total: number; run: number; ignored: boolean } | null>(null)
   // Baguette de Plume pendant une analyse après un silence (durée estimée d'après les précédentes).
   const [seek, setSeek] = useState<Seek | null>(null)
   // Durée estimée : mot = durée fixe (petits morceaux) ; phrase = ms par seconde de voix,
@@ -307,9 +305,8 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
                 pr.current.seq += 1
                 segStartAt.current = performance.now()
               },
-              onVoice: (v, ignored) => setVoice({ ...v, ignored }),
             })
-          : listenPronunciada((samples) => segmentRef.current(samples), onState, { onVoice: (v, ignored) => setVoice({ ...v, ignored }) })
+          : listenPronunciada((samples) => segmentRef.current(samples), onState)
       } else listener.current = listen((a, f, i) => heardRef.current(a, f, i), onState)
       armNudge()
     }
@@ -633,11 +630,6 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
                   : pStatus.state === 'error'
                     ? `${pStatus.message} Le bouton vert permet de continuer.`
                     : 'en attente.'}
-          {voice && (
-            <span className="eng-google">
-              {`${voice.ignored ? 'Dernier bruit ignoré, pas une voix' : 'Voix entendue'} : ${fmtS(voice.total)} s, la plus longue ${fmtS(voice.run)} s`}
-            </span>
-          )}
           {sentences && pronGoogle && google && <span className="eng-google">Navigateur : {google}</span>}
         </p>
       )}
@@ -710,8 +702,6 @@ function withAffix(word: string, label?: string): ReactNode {
  * dans sa case (téléphone étroit), toute la grille prend une police un peu plus
  * petite, la même pour toutes les cases.
  */
-const fmtS = (x: number) => x.toFixed(2).replace('.', ',')
-
 function useFitBoard(l: Lecture) {
   const ref = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {

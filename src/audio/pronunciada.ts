@@ -1,4 +1,3 @@
-import { isVoice, voicing } from './voicing'
 import { useSyncExternalStore } from 'react'
 import { getState } from '../state/store'
 import { isSpeaking } from './voice'
@@ -513,8 +512,6 @@ export interface ListenOptions {
   onPartial?: (samples16k: Float32Array) => void
   /** Intervalle minimal entre deux appels de onPartial (s). */
   partialEvery?: number
-  /** Voix trouvée dans un morceau fini (s) ; `ignored` : pas assez de voix, rien n'est analysé. */
-  onVoice?: (v: { total: number; run: number }, ignored: boolean) => void
   /** Une voix commence (nouveau morceau). */
   onStart?: () => void
 }
@@ -623,9 +620,6 @@ export function listenPronunciada(
     }
     const x = await pkg.to16k(buf)
     // Pas de vraie voix (clavier, chocs, souffle) : rien n'est analysé.
-    const v = voicing(x)
-    if (to === onSegment) opts.onVoice?.(v, !isVoice(v))
-    if (!isVoice(v)) return
     to(x)
   }
 
