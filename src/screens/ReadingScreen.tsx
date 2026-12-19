@@ -51,6 +51,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   const [last, setLast] = useState<string | null>(null)
   /** Mots seuls : la ligne d'avant reste visible (pour comparer une erreur et la relecture qui suit). */
   const [prevLast, setPrevLast] = useState<string | null>(null)
+  const lastRef = useRef<string | null>(null)
   const pending = useSave((s) => s.pendingChests)
   const sentences = l.kind === 'phrases'
 
@@ -160,7 +161,9 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     setWordStates([])
     setGoogle(null)
     setLast(null)
-    setPrevLast(null)
+    // Mots seuls : la ligne du mot accepté reste visible sur le mot suivant.
+    setPrevLast(sentences ? null : lastRef.current)
+    lastRef.current = null
   }
 
   const finish = (h: boolean[]) => {
@@ -361,8 +364,9 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     const v = await scoreWord(samples, it.text).finally(() => endSeek(sk))
     if (!v || st.current.index !== i || st.current.busy) return
     const secs = (samples.length / 16000).toFixed(1).replace('.', ',')
-    setPrevLast(last)
-    setLast(`${verdictText(v, it.text)} · morceau ${secs} s`)
+    setPrevLast(lastRef.current)
+    lastRef.current = `${verdictText(v, it.text)} · morceau ${secs} s`
+    setLast(lastRef.current)
     if (v.ok) return success()
     armNudge()
     // Paires : même petit rappel que le moteur actuel si c'est l'autre mot de la paire qui est accepté.
@@ -648,7 +652,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
                       lastAnalysisMs() ? `, dernière analyse ${lastAnalysisMs()} ms` : ''
                     })`
                   : last === null
-                    ? 'prêt, j’écoute.'
+                    ? `prêt, j’écoute.${prevLast ? ` · avant : ${prevLast}` : ''}`
                     : `${last} (seuil ${Math.round(threshold * 100)} %)${prevLast ? ` · avant : ${prevLast}` : ''}`
                 : pStatus.state === 'loading'
                   ? `chargement du modèle… ${pStatus.percent} % (une seule fois, environ 70 Mo)`

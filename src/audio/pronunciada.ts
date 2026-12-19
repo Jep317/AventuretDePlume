@@ -228,6 +228,8 @@ export interface WordVerdict {
    * ajouté est bien là (positif = entendu, négatif = absent), donné par Pronunciada (llr_del).
    */
   rival?: { label: string; prob: number; llr?: number; sub?: { exp: string; got: string; a: number; b: number }; fault?: boolean }
+  /** Erreur de voyelle la plus proche, quand le mot est accepté (pour l'adulte, réglage de la marge). */
+  nearVowel?: { label: string; exp: string; got: string; a: number; b: number }
 }
 
 /** Résumé lisible pour l'adulte : note, détail par son, décision et erreur proche éventuelle. */
@@ -246,7 +248,11 @@ export function verdictText(v: WordVerdict, word: string): string {
       : v.ok
         ? 'accepté'
         : 'refusé (sous le seuil)'
-  return `« ${word} » ${Math.round(v.prob * 100)} % [${sons}] → ${why}`
+  const near =
+    v.ok && v.nearVowel
+      ? ` · voyelle la plus proche : /${v.nearVowel.got}/ ${fmtLlr(v.nearVowel.b)} contre /${v.nearVowel.exp}/ ${fmtLlr(v.nearVowel.a)}`
+      : ''
+  return `« ${word} » ${Math.round(v.prob * 100)} % [${sons}] → ${why}${near}`
 }
 
 // ─── Son oublié ou voyelle changée ─────────────────────────────────
@@ -305,6 +311,16 @@ const SWAPS: Record<string, string[]> = {
   m: ['b', 'n'],
   n: ['m'],
 }
+/**
+ * Voyelles confondues (lo ou lu pour loup) : mots seuls seulement, avec une marge plus grande
+ * (des voyelles bien lues ressemblaient parfois à une autre, loup/chaud).
+ */
+const VOWEL_SWAPS: Record<string, string[]> = {
+  u: ['o', 'y'],
+  o: ['u'],
+  y: ['u', 'i'],
+  i: ['y'],
+}
 const MAX_RIVALS = 4
 /** Son d'une lettre muette finale si l'enfant la prononce. */
 const SILENT: Record<string, string> = { s: 's', x: 's', z: 'z', t: 't', d: 'd', p: 'p', g: 'g' }
@@ -320,7 +336,7 @@ const plain = (w: string) =>
 export type WordRival = { label: string; word: TWord; silent?: boolean; trap?: boolean }
 
 /** Erreurs proches d'un mot : lettre muette prononcée, puis mots pièges, puis consonnes confondues. */
-export function wordRivals(text: string, w: TWord): WordRival[] {
+export function wordRivals(text: string, w: TWord, vowels = false): WordRival[] {
   const out: WordRival[] = []
   const all = w.syllables.flatMap((sy, si) => sy.phones.map((ph, pi) => ({ ph, si, pi })))
   const name = plain(text)
@@ -355,7 +371,21 @@ export function wordRivals(text: string, w: TWord): WordRival[] {
       c.syllables[si].phones[pi] = { ...phoneOf(to), nucleus: ph.nucleus }
       out.push({ label: `${name} : /${ph.ipa}/ dit /${to}/`, word: c })
     }
-  return out.slice(0, keep)
+  const res = out.slice(0, keep)
+  // Voyelles en plus (sans compter dans le plafond des consonnes) : une erreur par voyelle, 2 au plus.
+  if (vowels) {
+    let n = 0
+    for (let rank = 0; rank < 2 && n < 2; rank++)
+      for (const { ph, si, pi } of all) {
+        const to = VOWEL_SWAPS[ph.ipa]?.[rank]
+        if (!to || n >= 2) continue
+        const c = structuredClone(w)
+        c.syllables[si].phones[pi] = { ...ph, ipa: to, alts: [] }
+        res.push({ label: `${name} : /${ph.ipa}/ dit /${to}/`, word: c })
+        n++
+      }
+  }
+  return res
 }
 
 /** Cible faite de ces mots (texte et positions recalculés). */
@@ -373,7 +403,7 @@ export function rivalsOf(word: string, target: object): { label: string; target:
   const t = target as Target
   const w = t.words?.[0]
   if (!w) return []
-  return wordRivals(word, w).map((r) => ({ label: r.label, silent: r.silent, target: buildTarget(t, [r.word]) }))
+  return wordRivals(word, w, true).map((r) => ({ label: r.label, silent: r.silent, target: buildTarget(t, [r.word]) }))
 }
 
 export const comparing = () => getState().settings.pronCompare !== false
@@ -390,6 +420,27 @@ const ipas = (w: TWord) => w.syllables.flatMap((sy) => sy.phones.map((p) => p.ip
  */
 /** Écart minimal (llr) : sous ce seuil, trop proche pour refuser (chaud/seau à -2,2 contre -1,8). Erreurs réelles : écart ≥ 4. */
 const SUB_MARGIN = 2
+/** Voyelles : marge plus grande, à régler sur les essais de Jérémie (ligne grise « voyelle la plus proche »). */
+export const VOWEL_MARGIN = 4
+const isVowel = (ipa: string) => VOWEL_IPA.has(ipa)
+
+/** Somme des llr_sub des sons qui diffèrent (mot attendu, erreur), si les deux mots ont la même longueur. */
+export function subScores(exp: TWord, riv: TWord, main: WordScore, other: WordScore) {
+  const a = ipas(exp)
+  const b = ipas(riv)
+  if (a.length !== b.length || main.phones?.length !== a.length || other.phones?.length !== b.length) return null
+  const d = a.map((x, i) => (x !== b[i] ? i : -1)).filter((i) => i >= 0)
+  const la = d.map((i) => main.phones![i].llr_sub)
+  const lb = d.map((i) => other.phones![i].llr_sub)
+  if (!d.length || ![...la, ...lb].every((x) => typeof x === 'number')) return null
+  return {
+    exp: d.map((i) => a[i]).join(''),
+    got: d.map((i) => b[i]).join(''),
+    a: la.reduce((x, y) => x! + y!, 0)!,
+    b: lb.reduce((x, y) => x! + y!, 0)!,
+    vowel: d.some((i) => isVowel(a[i])),
+  }
+}
 
 export function rivalWins(
   exp: TWord,
@@ -397,17 +448,10 @@ export function rivalWins(
   main: WordScore,
   other: WordScore,
 ): false | { sub?: { exp: string; got: string; a: number; b: number } } {
-  const a = ipas(exp)
-  const b = ipas(riv)
-  if (a.length === b.length && main.phones?.length === a.length && other.phones?.length === b.length) {
-    const d = a.map((x, i) => (x !== b[i] ? i : -1)).filter((i) => i >= 0)
-    const la = d.map((i) => main.phones![i].llr_sub)
-    const lb = d.map((i) => other.phones![i].llr_sub)
-    if (d.length && [...la, ...lb].every((x) => typeof x === 'number')) {
-      const sa = la.reduce((x, y) => x! + y!, 0)!
-      const sb = lb.reduce((x, y) => x! + y!, 0)!
-      return sb > sa + SUB_MARGIN ? { sub: { exp: d.map((i) => a[i]).join(''), got: d.map((i) => b[i]).join(''), a: sa, b: sb } } : false
-    }
+  const sc = subScores(exp, riv, main, other)
+  if (sc) {
+    const { vowel, ...sub } = sc
+    return sc.b > sc.a + (vowel ? VOWEL_MARGIN : SUB_MARGIN) ? { sub } : false
   }
   return other.prob > main.prob ? {} : false
 }
@@ -489,8 +533,15 @@ export async function scoreWord(samples: Float32Array, word: string): Promise<Wo
       }
       v.rival = { label: rv.label, prob: rw.prob, llr }
     } else {
-      const win = tr.words[0] && rivalWins(t.words[0], (rv.target as Target).words[0], tr.words[0], rw)
+      const rt = (rv.target as Target).words[0]
+      const win = tr.words[0] && rivalWins(t.words[0], rt, tr.words[0], rw)
       if (win) v.rival = { label: rv.label, prob: rw.prob, ...win }
+      else if (tr.words[0]) {
+        // Pour régler la marge des voyelles : la plus proche des erreurs de voyelle, affichée à l'adulte.
+        const sc = subScores(t.words[0], rt, tr.words[0], rw)
+        if (sc?.vowel && (!v.nearVowel || sc.b - sc.a > v.nearVowel.b - v.nearVowel.a))
+          v.nearVowel = { label: rv.label, exp: sc.exp, got: sc.got, a: sc.a, b: sc.b }
+      }
     }
   }
   if (v.rival) v.ok = false
