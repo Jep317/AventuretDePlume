@@ -9,6 +9,7 @@ import { lastAnalysisMs, listenPronunciada, loadPronunciada, scoreWord, usePronu
 import {
   chooseRange,
   orderCheck,
+  pickRange,
   scoreFinal,
   scorePartial,
   sentenceDiag,
@@ -359,13 +360,17 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     // Le navigateur rend souvent sa transcription juste après le silence : on l'attend un peu,
     // pour savoir quels mots de la phrase l'enfant vient de (re)lire.
     if (pronGoogle && googleListener.current && !googleHeard.current.size)
-      for (let w = 0; w < 10 && !googleHeard.current.size; w++) await new Promise((r) => setTimeout(r, 100))
+      for (let w = 0; w < 15 && !googleHeard.current.size; w++) await new Promise((r) => setTimeout(r, 100))
     const heardNow = [...googleHeard.current.values()].join(' ')
-    const [from, to] = chooseRange(items[i].text, p.ok, heardNow)
+    const ranges = chooseRange(items[i].text, p.ok, heardNow)
     setAnalyzing(true)
     let vs
+    let from = 0
+    let to = 0
     try {
-      vs = await scoreFinal(items[i].text, from, samples, to)
+      const pick = await pickRange(items[i].text, ranges, samples)
+      ;[from, to] = pick.range
+      vs = await scoreFinal(items[i].text, from, samples, to, pick.pre)
     } catch {
       return
     } finally {
@@ -383,6 +388,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     }
     const heardText = [...googleHeard.current.values()].join(' ') || heardNow
     googleHeard.current.clear()
+    if (pronGoogle && !heardText) setGoogle('rien écrit pour ce morceau')
     if (pronGoogle && heardText) {
       const o = orderCheck(items[i].text, heardText)
       setGoogle(
@@ -395,7 +401,9 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
       .words.slice(from, to)
       .map((w) => w.text)
       .join(' ')
-    setLast(`cherché : « ${sought} »${heardNow ? ' (guidé par le navigateur)' : ''} · ${sentenceDiag(fresh)}`)
+    setLast(
+      `cherché : « ${sought} »${heardNow ? ' (guidé par le navigateur)' : ranges.length > 1 ? ` (meilleure de ${ranges.length} parties essayées)` : ''} · ${sentenceDiag(fresh)}`,
+    )
     showStates()
     const n = sentenceTarget(items[i].text)?.words.length ?? 0
     if (n && p.ok.size >= n) return success()

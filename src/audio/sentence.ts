@@ -101,9 +101,9 @@ const plainTok = (w: string) =>
  * entendus (« histoire » relu seul). Sans indice, le premier groupe et toute la suite.
  * Le navigateur ne fait que choisir où chercher : c'est toujours Pronunciada qui valide.
  */
-export function chooseRange(sentence: string, ok: Set<number>, heard: string): [number, number] {
+export function chooseRange(sentence: string, ok: Set<number>, heard: string): [number, number][] {
   const t = sentenceTarget(sentence)
-  if (!t) return [0, 0]
+  if (!t) return []
   const n = t.words.length
   const runs: [number, number][] = []
   for (let k = 0; k < n; k++) {
@@ -112,7 +112,7 @@ export function chooseRange(sentence: string, ok: Set<number>, heard: string): [
     while (k < n && !ok.has(k)) k++
     runs.push([a, k])
   }
-  if (!runs.length) return [n, n]
+  if (!runs.length) return []
   const first = runs[0][0]
   const got = new Set(plainTok(heard))
   if (got.size) {
@@ -125,7 +125,6 @@ export function chooseRange(sentence: string, ok: Set<number>, heard: string): [
         bestHits = hits
       }
     }
-    // Un seul groupe de mots manquants entendu : on cherche seulement ces mots-là.
     if (best) {
       // Les mots voisins que l'enfant a relus avec (« dans le ») sont ajoutés à la recherche,
       // sinon ils gênent l'alignement. Déjà validés, ils ne sont pas jugés de nouveau.
@@ -133,11 +132,40 @@ export function chooseRange(sentence: string, ok: Set<number>, heard: string): [
       const said = (k: number) => plainTok(t.words[k].text).some((x) => got.has(x))
       for (let m = 0; m < 2 && a > 0 && said(a - 1); m++) a--
       for (let m = 0; m < 2 && b < n && said(b); m++) b++
-      return [a, b]
+      return [[a, b]]
     }
   }
-  // Pas d'indice : s'il ne reste qu'un groupe, on le cherche seul ; sinon toute la suite.
-  return runs.length === 1 ? runs[0] : [first, n]
+  // Pas d'indice : chaque groupe manquant seul, plus toute la suite (relecture de la fin).
+  // Le morceau est noté contre chacun et on garde celui qui lui correspond le mieux.
+  const out = [...runs]
+  if (runs.length > 1) out.push([first, n])
+  return out
+}
+
+/** Parmi plusieurs parties possibles, celle qui correspond le mieux au morceau (une seule analyse groupée). */
+export async function pickRange(
+  sentence: string,
+  ranges: [number, number][],
+  samples: Float32Array,
+): Promise<{ range: [number, number]; pre?: SentenceScore }> {
+  const t = sentenceTarget(sentence)
+  if (!t || ranges.length <= 1) return { range: ranges[0] ?? [0, 0] }
+  const rs = await scoreAll(
+    samples,
+    ranges.map(([a, b]) => restOf(t, a, b)),
+  )
+  // Le plus de mots qui passent, puis la meilleure note moyenne des mots entendus.
+  const rank = (r: SentenceScore) => {
+    const said = r.words.filter((w) => !w.omitted)
+    return [r.words.filter(passes).length, said.length ? said.reduce((x, w) => x + w.prob, 0) / said.length : 0]
+  }
+  let best = 0
+  ranges.forEach((_, j) => {
+    const [p, q] = rank(rs[j])
+    const [bp, bq] = rank(rs[best])
+    if (p > bp || (p === bp && q > bq)) best = j
+  })
+  return { range: ranges[best], pre: rs[best] }
 }
 
 /** Note en cours de lecture (sans erreurs proches). */
@@ -153,11 +181,17 @@ export async function scorePartial(sentence: string, from: number, samples: Floa
  * Renvoie un verdict pour les mots jugés ; les mots après le dernier mot reconnu n'en ont
  * pas (pas encore lus), sauf si rien n'a été reconnu : le premier mot est alors à relire.
  */
-export async function scoreFinal(sentence: string, from: number, samples: Float32Array, to?: number): Promise<SentenceWordVerdict[]> {
+export async function scoreFinal(
+  sentence: string,
+  from: number,
+  samples: Float32Array,
+  to?: number,
+  pre?: SentenceScore,
+): Promise<SentenceWordVerdict[]> {
   const t = sentenceTarget(sentence)
   if (!t) return []
   const rest = restOf(t, from, to)
-  const [r] = await scoreAll(samples, [rest])
+  const r = pre ?? (await scoreAll(samples, [rest]))[0]
   const n = r.words.length
   const name = (k: number) => isName(t, from + k)
   let lastPass = -1

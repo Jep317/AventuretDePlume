@@ -12,7 +12,7 @@ vi.mock('./pronunciada', async (orig) => {
     },
   }
 })
-const { chooseRange, heardPrefix, orderCheck, scoreFinal, sentenceParts, sentenceTarget, isName } = await import('./sentence')
+const { chooseRange, pickRange, heardPrefix, orderCheck, scoreFinal, sentenceParts, sentenceTarget, isName } = await import('./sentence')
 
 const S = 'J’ai dégusté une gaufre au sucre et trois gros bonbons.'
 const T = 'Le frère de Tara adore les fruits.'
@@ -106,13 +106,17 @@ describe('partie cherchée', () => {
   const M = 'Le soir, maman me lit une histoire sous les étoiles.'
   const okBut = (...miss: number[]) => new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter((k) => !miss.includes(k)))
   it('le navigateur indique le mot relu', () => {
-    expect(chooseRange(M, okBut(2, 6), 'histoire')).toEqual([6, 7])
-    expect(chooseRange(M, okBut(2, 6), 'maman')).toEqual([2, 3])
+    expect(chooseRange(M, okBut(2, 6), 'histoire')).toEqual([[6, 7]])
+    expect(chooseRange(M, okBut(2, 6), 'maman')).toEqual([[2, 3]])
   })
   it('sans indice', () => {
-    expect(chooseRange(M, okBut(6), '')).toEqual([6, 7])
-    expect(chooseRange(M, okBut(2, 6), '')).toEqual([2, 10])
-    expect(chooseRange(M, new Set(), 'blabla')).toEqual([0, 10])
+    expect(chooseRange(M, okBut(6), '')).toEqual([[6, 7]])
+    expect(chooseRange(M, okBut(2, 6), '')).toEqual([
+      [2, 3],
+      [6, 7],
+      [2, 10],
+    ])
+    expect(chooseRange(M, new Set(), 'blabla')).toEqual([[0, 10]])
   })
 })
 
@@ -120,6 +124,21 @@ describe('mots voisins relus avec', () => {
   it('« dans le » : on cherche les deux', () => {
     const B = 'Mon ballon est dans le jardin de Colin, à côté du sapin.'
     const ok = new Set([0, 1, 2, 4, 5, 6, 7, 8, 9, 10])
-    expect(chooseRange(B, ok, 'dans le')).toEqual([3, 5])
+    expect(chooseRange(B, ok, 'dans le')).toEqual([[3, 5]])
+  })
+})
+
+describe('sans indice du navigateur', () => {
+  it('« dans » relu seul : la bonne partie est choisie, une seule analyse groupée', async () => {
+    const B = 'Mon ballon est dans le jardin de Colin, à côté du sapin.'
+    const ok = new Set([0, 1, 2, 4, 5, 6, 7, 8, 9, 10])
+    const ranges = chooseRange(B, ok, '')
+    fake = (t) => ({
+      prob: 0.5,
+      words: t.words.map((w) => word(w.text, w.text === 'dans' && t.words.length === 1 ? 0.8 : 0.1, { omitted: w.text !== 'dans' })),
+    })
+    const r = await pickRange(B, ranges, new Float32Array(16000))
+    expect(r.range).toEqual([3, 4])
+    expect(calls.length).toBe(1)
   })
 })
