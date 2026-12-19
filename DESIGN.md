@@ -202,6 +202,7 @@ dinosaure (`#9C8BE0`, plaques jaunes, queue à gauche), Roussette la petite rena
 queue à droite, bout de queue `(182,146)`).
 
 **Objets réservés à un compagnon** : un fichier par compagnon dans `src/data/items/<id>.tsx` (`only: '<id>'`), outils de dessin dans `src/data/wardrobeKit.tsx` (shade, edge, GOLD, star, pair, coatPanels, scallops). Modèle : `items/robot.tsx` (22 pièces : antennes, yeux, corps, pieds qui remplacent une partie de lui).
+Gribouille (`items/dino.tsx`, 22 objets) : objets « collerette » dessinés dans le calque `body` hors du corps (helper `outsideBody`, masque inverse de l'ellipse du corps) ou dans `back` s'ils dépassent de la collerette ; objets de queue (bout vers `(20,200)`, à gauche) dans le calque `feet`.
 
 Autres compagnons (19/12) : Rubis le petit rouge-gorge (`Robin.tsx`, dos `#9A6B4A`, poitrine `#F26B4A`), Caramel le petit lapin (`Rabbit.tsx`, `#E2C9A6`, oreilles qui dépassent des chapeaux), Paillette la petite licorne (`Unicorn.tsx`, `#F7F2FB`, crinière et queue arc-en-ciel, corne dans `top` donc cachée sous un chapeau).
 
