@@ -26,9 +26,9 @@ describe('dictée complète', () => {
     expect(earnsBlueStar([true, false])).toBe(false)
     expect(earnsBlueStar([])).toBe(false)
   })
-  it('les dictées 3 à 7 ont une dictée complète écrivable au clavier', () => {
+  it('les dictées 3 à 8 ont une dictée complète écrivable au clavier', () => {
     const withText = DEFAULT_DICTEES.filter((d) => hasDictation(d.text))
-    expect(withText.map((d) => d.number)).toEqual([3, 4, 5, 6, 7])
+    expect(withText.map((d) => d.number)).toEqual([3, 4, 5, 6, 7, 8])
     for (const d of withText)
       for (const p of parseDictation(d.text!))
         if (p.kind === 'blank') for (const c of chars(expected(p.text))) expect(ALL_KEYS.has(c), `${d.id} « ${c} »`).toBe(true)

@@ -151,7 +151,7 @@ export const PLACES: Record<PlaceId, Place> = {
   },
   forest: {
     name: 'la forêt',
-    welcome: 'Bienvenue dans la forêt !',
+    welcome: 'Bienvenue dans la forêt ! On joue dehors, dans la nature.',
     Art: () => (
       <Svg>
         {[
@@ -204,6 +204,7 @@ const DEFAULT_PLACES: Record<string, PlaceId> = {
   d5: 'beach',
   d6: 'kennel',
   d7: 'mountain',
+  d8: 'forest',
 }
 const FALLBACK: PlaceId[] = ['forest', 'castle', 'island']
 
