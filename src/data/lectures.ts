@@ -206,6 +206,8 @@ export const PIEGES: Record<string, string[]> = {
   trois: ['trou'],
   seize: ['treize'],
   fruit: ['frite'],
+  livre: ['vivre'],
+  vivre: ['livre'],
 }
 
 /** Pièges d'un mot : ceux de PIEGES, plus l'autre mot de sa paire. */

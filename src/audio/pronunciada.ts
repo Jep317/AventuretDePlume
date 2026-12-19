@@ -342,6 +342,9 @@ const ipas = (w: TWord) => w.syllables.flatMap((sy) => sy.phones.map((p) => p.ip
  * refusées, 30 bonnes lectures sur 32 acceptées, les 4 ratés venant de 2 enregistrements ambigus).
  * Sinon (trou / trois, longueurs différentes) : la note du mot.
  */
+/** Écart minimal (llr) : sous ce seuil, trop proche pour refuser (chaud/seau à -2,2 contre -1,8). Erreurs réelles : écart ≥ 4. */
+const SUB_MARGIN = 2
+
 export function rivalWins(
   exp: TWord,
   riv: TWord,
@@ -357,7 +360,7 @@ export function rivalWins(
     if (d.length && [...la, ...lb].every((x) => typeof x === 'number')) {
       const sa = la.reduce((x, y) => x! + y!, 0)!
       const sb = lb.reduce((x, y) => x! + y!, 0)!
-      return sb > sa ? { sub: { exp: d.map((i) => a[i]).join(''), got: d.map((i) => b[i]).join(''), a: sa, b: sb } } : false
+      return sb > sa + SUB_MARGIN ? { sub: { exp: d.map((i) => a[i]).join(''), got: d.map((i) => b[i]).join(''), a: sa, b: sb } } : false
     }
   }
   return other.prob > main.prob ? {} : false
