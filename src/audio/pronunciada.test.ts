@@ -46,8 +46,24 @@ describe('erreur proche : comparaison du son qui change', () => {
     type W = Parameters<typeof rivalWins>[0]
     const exp = (targetOf('poule') as { words: W[] }).words[0]
     const riv = (targetOf('boule') as { words: W[] }).words[0]
-    const sc = (l: number) => ({ text: 'poule', prob: 0.9, phones: [{ ipa: 'x', prob: 0.9, llr_sub: l }, { ipa: 'u', prob: 0.9, llr_sub: 0 }, { ipa: 'l', prob: 0.9, llr_sub: 0 }] })
+    const sc = (l: number) => ({
+      text: 'poule',
+      prob: 0.9,
+      phones: [
+        { ipa: 'x', prob: 0.9, llr_sub: l },
+        { ipa: 'u', prob: 0.9, llr_sub: 0 },
+        { ipa: 'l', prob: 0.9, llr_sub: 0 },
+      ],
+    })
     expect(rivalWins(exp, riv, sc(-9.9), sc(0))).toBeTruthy() // « boule » dit
     expect(rivalWins(exp, riv, sc(0), sc(-9.1))).toBe(false) // « poule » dit
+  })
+})
+
+describe('« -er » lu « ère »', () => {
+  it('gronder → grondère', () => {
+    const r = rivalsOf('gronder', targetOf('gronder')!)
+    expect(r.map((x) => ipa(x.target))).toContain('gʁɔ̃dɛʁ')
+    expect(r.find((x) => x.label.includes('grondère'))?.silent).toBe(true)
   })
 })

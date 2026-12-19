@@ -297,6 +297,15 @@ export function wordRivals(text: string, w: TWord): WordRival[] {
     c.syllables[c.syllables.length - 1].phones.push(phoneOf(extra))
     out.push({ label: `${name} avec le ${last} prononcé`, word: c, silent: true })
   }
+  // Verbe ou mot en « -er » lu « ère » (gronder → « grondère », premier → « première ») :
+  // le /e/ final devient /ɛʁ/. Jugé comme une lettre muette prononcée (le /ʁ/ ajouté est-il là ?).
+  if (!extra && name.endsWith('er') && all.length && all[all.length - 1].ph.ipa === 'e') {
+    const c = structuredClone(w)
+    const sy = c.syllables[c.syllables.length - 1]
+    sy.phones[sy.phones.length - 1] = { ...sy.phones[sy.phones.length - 1], ipa: 'ɛ', alts: [] }
+    sy.phones.push(phoneOf('ʁ'))
+    out.push({ label: `${name} lu « ${name.slice(0, -2)}ère »`, word: c, silent: true })
+  }
   // Mots pièges (PIEGES + autre mot de la paire) : toujours testés.
   for (const p of piegesOf(name)) {
     const pw = (targetOf(p) as Target | undefined)?.words?.[0]
