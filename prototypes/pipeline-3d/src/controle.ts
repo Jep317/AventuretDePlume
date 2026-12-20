@@ -266,6 +266,8 @@ export class Controle {
     const note = (quoi: string, d: number) => { if (d > (pire.get(quoi) ?? 0)) pire.set(quoi, d) }
     for (const c of this.corps) {
       const actives = seulement ? c.parties.map(seulement) : null
+      // À plusieurs, chaque défaut dit de qui est la peau.
+      const qui = this.corps.length > 1 ? `${c.id} : ` : ''
       c.peaux.forEach((s, si) => {
         this.replacer(s)
         const repos = c.repos[si]
@@ -274,19 +276,19 @@ export class Controle {
           const x = s.W[i * 3], y = s.W[i * 3 + 1], z = s.W[i * 3 + 2]
           const pi = s.PI[i]
           if (actives && !actives[pi]) continue
-          if (-y > SEUIL) note(`peau (${c.parties[pi]}) × sol`, -y)
+          if (-y > SEUIL) note(`${qui}peau (${c.parties[pi]}) × sol`, -y)
           for (const j of c.autres) {
             const d = -this.sdf(j, x, y, z)
-            if (d > SEUIL) note(`peau (${c.parties[pi]}) × ${desc[j].genre === 'meuble' || desc[j].genre === 'objet' ? desc[j].qui + (tenus.has(desc[j].qui) ? ' (tenu)' : '') : desc[j].id}`, d)
+            if (d > SEUIL) note(`${qui}peau (${c.parties[pi]}) × ${desc[j].genre === 'meuble' || desc[j].genre === 'objet' ? desc[j].qui + (tenus.has(desc[j].qui) ? ' (tenu)' : '') : desc[j].id}`, d)
           }
           for (const j of c.propres) {
             const v = c.VOIS[pi * this.NV + j]
             if (v === 2 || (v === 1 && !loin[i * this.NV + j])) continue
             let d = -this.sdf(j, x, y, z)
             if (d <= SEUIL) continue
-            if (v === 1) { note(`${PLIURE} (${c.parties[pi]}) × ${desc[j].id.split('.').slice(1).join('.')}`, d); continue }
+            if (v === 1) { note(`${PLIURE} ${qui}(${c.parties[pi]}) × ${desc[j].id.split('.').slice(1).join('.')}`, d); continue }
             d -= repos.get(i * this.NV + j) ?? 0
-            if (d > SEUIL) note(`peau (${c.parties[pi]}) × ${desc[j].id.split('.').slice(1).join('.')}`, d)
+            if (d > SEUIL) note(`${qui}peau (${c.parties[pi]}) × ${desc[j].id.split('.').slice(1).join('.')}`, d)
           }
         }
       })

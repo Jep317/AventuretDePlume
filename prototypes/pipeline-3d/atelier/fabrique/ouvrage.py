@@ -153,7 +153,13 @@ class Personnage(Ouvrage):
         th = style['thumb']
         tb = wr + th['y'] * d + th['x'] * Zf + th['z'] * Zp
         t0 = unit((d * math.cos(0.75) + Zf * math.sin(0.75)) * math.cos(0.15) + Zp * math.sin(0.15))
-        t1 = unit(d * math.cos(1.5) + Zp * math.sin(1.5))
+        # Le pouce se ferme EN FACE du doigt le plus proche (vers le tiers de sa première phalange, côté
+        # paume) : c'est ce qui permet de prendre une chose plate du bout des doigts (pince : lettre,
+        # carte, poignée). Avant le tableau de la poste, il se fermait en travers de la paume et ne
+        # rencontrait aucun doigt (2 cm d'air au mieux) : on ne pouvait rien pincer.
+        k = int(np.argmax([x for x in style['xs']]))
+        voisin = chaine[k]
+        t1 = unit(voisin['base'] + 0.35 * style['len'][0] * voisin['dir'] + 0.6 * style['r'] * Zp - tb)
         self.os('thumb' + nom, tb, tb + th['len'] * t0, 'hand' + nom)
         self.charniere('thumb' + nom, np.cross(t0, t1), 0.0, math.acos(float(t0 @ t1)))
         fk = dict(plat=plat, face=Zp) if plat != 1.0 else {}

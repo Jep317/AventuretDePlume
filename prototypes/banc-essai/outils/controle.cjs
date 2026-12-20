@@ -189,8 +189,12 @@ for (let f = 0; f < R.n; f++) {
     return v
   }
   const tenus = new Set(R.images[f].prises.map((k) => `${k.acteur}.hand${k.main}|${k.objet}`))
+  // Un objet qui entre dans un meuble par une ouverture (une lettre dans la fente d'une boîte) : ses
+  // volumes ne montrent pas l'ouverture, la paire n'est pas jugée tant que le geste le dit.
+  const passages = new Set((R.images[f].passages || []).map((k) => `${k.objet}|${k.meuble}`))
   for (const [i, j, r, meme] of paires) {
     const a = V[i], b = V[j]
+    if (passages.has(`${a.qui}|${b.qui}`) || passages.has(`${b.qui}|${a.qui}`)) continue
     let enMain = false
     if (!meme) {
       if (b.genre === 'objet' && a.partie.startsWith('hand') && tenus.has(`${a.qui}.${a.partie}|${b.qui}`)) enMain = true

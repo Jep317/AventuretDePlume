@@ -1,0 +1,63 @@
+{
+  "nom": "À la poste : Barnabé tend une lettre à Plume, qui la glisse dans la boîte aux lettres",
+  "unite": "mètre (x vers la droite de l'image, y vers le haut, z vers le spectateur) ; lacet : 0 = tourné vers le spectateur",
+  "meubles": [
+    {
+      "id": "decor",
+      "objet": "poste",
+      "en": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "boite",
+      "objet": "boite_lettres",
+      "en": [
+        -0.19,
+        -0.29
+      ],
+      "lacet": 1.051
+    }
+  ],
+  "objets": [
+    {
+      "id": "lettre",
+      "objet": "lettre",
+      "en": [
+        0,
+        0
+      ]
+    }
+  ],
+  "personnages": [
+    {
+      "id": "barnabe",
+      "modele": "barnabe",
+      "en": [
+        -0.552,
+        0.3
+      ],
+      "lacet": 1.892
+    },
+    {
+      "id": "plume",
+      "modele": "plume",
+      "en": [
+        0.35,
+        0.0
+      ],
+      "lacet": -0.9
+    }
+  ],
+  "geste": {
+    "qui": "barnabe",
+    "fait": "donner-glisser",
+    "objet": "lettre",
+    "main": "L",
+    "a": "plume",
+    "mainA": "R",
+    "dans": "boite"
+  },
+  "jeu": 0.002
+}

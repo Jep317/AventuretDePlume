@@ -17,13 +17,14 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { Controle } from '../src/controle'
 import { choisir, juger, type Jugement, type Recherche } from '../src/juger'
+import { DonnerGlisser } from '../src/donner'
 import { PLAN, PrendreMontrer, type Plan } from '../src/prise'
 import { Releve, Tableau, type DefTableau } from '../src/tableau'
 import { disque, racine } from './ressources'
 
 export interface Bilan extends Omit<Jugement, 'bin' | 'releve'> {
   nom: string
-  choix: PrendreMontrer['choix']
+  choix: PrendreMontrer['choix'] | DonnerGlisser['choix']
   recherche: Recherche | null
   volumes: { figes: number; endroitsFiges: number; stricts: number; endroitsStricts: number }
   saut: number
@@ -48,23 +49,28 @@ export async function controler(def: DefTableau, o: { plan?: Plan; dir?: string;
   const t0 = performance.now()
   const T = await Tableau.monter(def, disque, true)
   const controle = new Controle(T, new Releve(T))
-  const geste = new PrendreMontrer(T)
+  const deux = def.geste?.fait === 'donner-glisser'
+  // Le geste à plusieurs n'a pas encore de plan à chercher : tout s'y déduit des fiches (voir src/donner.ts).
+  const geste: PrendreMontrer | DonnerGlisser = deux ? new DonnerGlisser(T) : new PrendreMontrer(T)
   let recherche: Recherche | null = null
-  let plan = o.plan
-  if (!plan) {
+  let plan = o.plan ?? (deux ? PLAN : undefined)
+  if (!plan && geste instanceof PrendreMontrer) {
     recherche = choisir(geste, controle, o.suivi ? dire : undefined, plansConnus())
     plan = recherche.plan
     dire(recherche.trouve
       ? `Plan retenu après ${recherche.essayes} façons de faire essayées (${recherche.secondes} s) : ${JSON.stringify(plan)}`
       : `AUCUN plan propre après ${recherche.essayes} façons de faire essayées (${recherche.secondes} s). Le moins mauvais est joué : ${JSON.stringify(plan)}`)
   }
-  const j = juger(geste, controle, plan)
+  plan ??= PLAN
+  if (geste instanceof PrendreMontrer) geste.regler(plan)
+  const j = juger(geste, controle)
   writeFileSync(`${dir}/releve.bin`, Buffer.from(j.bin.buffer))
   writeFileSync(`${dir}/releve.json`, JSON.stringify(j.releve))
   const ch = geste.choix
   dire(def.nom)
   dire(`Tableau rejoué : ${j.images} images, ${j.points} points de peau, ${controle.NV} volumes (${((performance.now() - t0) / 1000).toFixed(1)} s de calcul, sans navigateur).`)
-  dire(`Décidé par le geste : penché à ${Math.round(ch.penche * 100)} %, bras déplié à ${Math.round(ch.portee * 100)} %, doigts fermés à ${ch.fermeture.doigts.map((g) => Math.round(g * 100)).join(', ')} %, pouce à ${Math.round(ch.fermeture.pouce * 100)} %${plan.avance ? `, personnage ${plan.avance > 0 ? 'avancé' : 'reculé'} de ${cm(Math.abs(plan.avance))}` : ''}.`)
+  if (ch && 'penche' in ch) dire(`Décidé par le geste : penché à ${Math.round(ch.penche * 100)} %, bras déplié à ${Math.round(ch.portee * 100)} %, doigts fermés à ${ch.fermeture.doigts.map((g) => Math.round(g * 100)).join(', ')} %, pouce à ${Math.round(ch.fermeture.pouce * 100)} %${plan.avance ? `, personnage ${plan.avance > 0 ? 'avancé' : 'reculé'} de ${cm(Math.abs(plan.avance))}` : ''}.`)
+  else dire(`Décidé par le geste : ${JSON.stringify(ch)}`)
   dire('\n── 1. Les volumes, jugés par le contrôle commun du banc d\'essai ──')
   let sortie = ''
   try {
@@ -87,9 +93,16 @@ export async function controler(def: DefTableau, o: { plan?: Plan; dir?: string;
   const plats = new Set(controle.releve.desc.filter((d) => d.plein).map((d) => d.id))
   const memeCorps = (t: { a: string; b: string }) => t.a.split('.')[0] === t.b.split('.')[0] && T.persos.has(t.a.split('.')[0])
   const jointe = (t: { a: string; b: string }) => controle.paireJointe.has(`${partieDe(t.a)}|${partieDe(t.b)}`) || (memeCorps(t) && (plats.has(t.a) || plats.has(t.b)))
-  const strictes = ((rv.strict?.liste ?? []) as { a: string; b: string }[]).filter((t) => !jointe(t))
+  // Une main et l'objet qu'elle tient ou touche pour le prendre : le contrôle commun les lit par la paume en œuf, bien
+  // plus grosse que les doigts d'une pince ; c'est la peau, point par point, qui juge si la main entre dans l'objet.
+  // Même chose pour un membre aplati (l'aile) contre un objet : le contrôle commun le lit rond.
+  const objets = new Set([...T.objets.keys()])
+  const tenuOuPlat = (t: { a: string; b: string; enMain?: boolean }) => !!t.enMain || ((plats.has(t.a) || plats.has(t.b)) && (objets.has(t.a.split('.')[0]) || objets.has(t.b.split('.')[0])))
+  const parLaPeau = ((rv.strict?.liste ?? []) as { a: string; b: string; enMain?: boolean }[]).filter((t) => !jointe(t) && tenuOuPlat(t)).length
+  const strictes = ((rv.strict?.liste ?? []) as { a: string; b: string; enMain?: boolean }[]).filter((t) => !jointe(t) && !tenuOuPlat(t))
   const figees = ((rv.traversees?.liste ?? []) as { a: string; b: string }[]).filter((t) => !jointe(t))
-  const ecartees = (rv.strict?.traversees ?? 0) - strictes.length
+  const ecartees = (rv.strict?.traversees ?? 0) - strictes.length - parLaPeau
+  if (parLaPeau) dire(`${parLaPeau} lectures strictes des volumes entre une main et l'objet qu'elle tient ou touche, ou entre une aile et un objet, ne sont pas comptées : la peau les juge.`)
   if (controle.jointes.length || ecartees) dire(`Parties jointes par construction : ${controle.jointes.join(' ; ') || 'aucune'}.${ecartees ? ` ${ecartees} lectures strictes des volumes ne sont pas comptées (parties jointes, ou membre aplati que le contrôle commun lit rond) : la peau les juge.` : ''}`)
   const endroits = (l: { a: string; b: string }[]) => new Set(l.map((t) => [partieDe(t.a), partieDe(t.b)].sort().join('|'))).size
   const volumes = { figes: figees.length, endroitsFiges: endroits(figees), stricts: strictes.length, endroitsStricts: endroits(strictes) }
@@ -110,7 +123,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const range = existsSync(fichierPlan) && !opt('--plan') ? ({ ...PLAN, ...JSON.parse(readFileSync(fichierPlan, 'utf8')).plan } as Plan) : undefined
   const bilan = await controler(def, { plan: range, dir: val('--sortie'), detail: opt('--detail'), suivi: opt('--suivi'), dire: (s) => console.log(s) })
   if (opt('--ecrire')) {
-    writeFileSync(fichierPlan, JSON.stringify({ plan: bilan.choix.plan, choisiPar: bilan.recherche ? 'le contrôle' : 'plan déjà rangé', propre: bilan.propre }, null, 1) + '\n')
+    if ('plan' in bilan.choix) writeFileSync(fichierPlan, JSON.stringify({ plan: bilan.choix.plan, choisiPar: bilan.recherche ? 'le contrôle' : 'plan déjà rangé', propre: bilan.propre }, null, 1) + '\n')
     writeFileSync(fichier.replace(/\.json$/, '.controle.json'), JSON.stringify(bilan, null, 1) + '\n')
   }
   process.exit(bilan.propre ? 0 : 1)

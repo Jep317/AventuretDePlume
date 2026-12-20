@@ -8,6 +8,7 @@
 // reprendre (objet trop loin, meuble trop haut), pas à maquiller.
 import { Vector3 } from 'three'
 import { Controle, PLIURE, quiComptent, Suites } from './controle'
+import type { Geste } from './gestes'
 import { PLAN, REGLAGES, type Plan, type PrendreMontrer } from './prise'
 
 export const FPS = 60
@@ -118,9 +119,9 @@ export interface Jugement {
   releve: { piste: string; duree: number; volumes: unknown; fps: number; n: number; largeur: number; images: unknown[] }
 }
 
-/** Rejoue le geste en entier, à 60 images par seconde, et rend le jugement complet. */
-export function juger(geste: PrendreMontrer, controle: Controle, plan: Plan): Jugement {
-  geste.regler(plan)
+/** Rejoue un geste en entier, à 60 images par seconde, et rend le jugement complet. Tout geste
+ *  (src/gestes.ts, Geste) : un ou plusieurs personnages, une ou plusieurs mains qui tiennent. */
+export function juger(geste: Geste, controle: Controle): Jugement {
   const N = Math.floor(geste.duree * FPS)
   const NV = controle.NV
   const suites = new Suites()
@@ -129,28 +130,28 @@ export function juger(geste: PrendreMontrer, controle: Controle, plan: Plan): Ju
   const images: unknown[] = []
   const pied0: Record<string, Vector3> = {}
   let glisse = 0, prise = 0, horsPortee = 0, poignet = 0
-  const b = geste.b
-  const cheville = { L: b.fiche.pieds.L.os[2], R: b.fiche.pieds.R.os[2] }
-  const h = b.fiche.pieds.L.cheville[1]
+  const acteurs = geste.acteurs.map((id) => ({ id, b: controle.T.persos.get(id)! }))
   for (let f = 0; f < N; f++) {
-    const e = geste.poser(f / FPS)
-    const vus = controle.image(e.tenu ? new Set([geste.objet.id]) : new Set())
+    const e = geste.jouer(f / FPS)
+    const vus = controle.image(e.tenus)
     suites.noter(f, quiComptent(vus))
     plis.noter(f, vus.filter((d) => d.quoi.startsWith(PLIURE)))
     bin.set(controle.D, f * NV * 10)
     // ce que le contrôle commun attend : prises, pieds, bras
-    const pieds = (['L', 'R'] as const).map((c) => {
-      const p = new Vector3().setFromMatrixPosition(b.os[cheville[c]].matrixWorld)
-      p.y -= h
-      pied0[c] ??= p.clone()
-      glisse = Math.max(glisse, Math.hypot(p.x - pied0[c].x, p.z - pied0[c].z))
-      return { acteur: geste.qui, pied: c, pos: p.toArray(), pose: true, tendu: c === 'L' ? b.manque.piedL : b.manque.piedR }
-    })
-    horsPortee = Math.max(horsPortee, b.manque.L, b.manque.R, b.manque.piedL, b.manque.piedR)
+    const pieds = acteurs.flatMap(({ id, b }) => (['L', 'R'] as const).map((c) => {
+      const p = new Vector3().setFromMatrixPosition(b.os[b.fiche.pieds[c].os[2]].matrixWorld)
+      p.y -= b.fiche.pieds.L.cheville[1]
+      pied0[id + c] ??= p.clone()
+      glisse = Math.max(glisse, Math.hypot(p.x - pied0[id + c].x, p.z - pied0[id + c].z))
+      return { acteur: id, pied: c, pos: p.toArray(), pose: true, tendu: c === 'L' ? b.manque.piedL : b.manque.piedR }
+    }))
+    for (const { b } of acteurs) horsPortee = Math.max(horsPortee, b.manque.L, b.manque.R, b.manque.piedL, b.manque.piedR)
     poignet = Math.max(poignet, e.poignet)
-    const prises = e.tenu ? [{ acteur: geste.qui, main: geste.main, objet: geste.objet.id, paume: e.paume.toArray(), point: e.prise.toArray(), tenu: true }] : []
-    if (e.tenu) prise = Math.max(prise, e.paume.distanceTo(e.prise))
-    images.push({ prises, pieds, bras: [{ L: b.manque.L, R: b.manque.R }] })
+    for (const k of e.prises) if (k.mesure !== false) prise = Math.max(prise, k.ou.distanceTo(k.voulu))
+    images.push({
+      prises: e.prises.map((k) => ({ acteur: k.qui, main: k.main, objet: k.objet, paume: k.ou.toArray(), point: k.voulu.toArray(), tenu: k.mesure !== false })),
+      pieds, bras: acteurs.map(({ b }) => ({ L: b.manque.L, R: b.manque.R })), passages: e.passages ?? [],
+    })
   }
   const liste = suites.bilan(FPS)
   return {

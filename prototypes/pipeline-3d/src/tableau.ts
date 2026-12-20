@@ -15,9 +15,25 @@ export interface FicheObjet {
   genre: 'objet'
   images: Record<string, string>
   volumes: FicheVolume[]
-  prises: { nom: string; genre: 'paume'; rayon: number; centre: V3 }[]
+  prises: FichePrise[]
   appuis: { nom: string; hauteur: number; largeur: number; profondeur: number; centre: [number, number] }[]
   pose: { hauteur: number }
+}
+
+/** Comment une main prend un objet (déclaré par l'atelier, atelier/objets/*.py). Selon le genre :
+ *  paume (rayon) ; pince (axe de serrage, épaisseur, profondeur, approche) ; fente (entrée, largeur, hauteur). */
+export interface FichePrise {
+  nom: string
+  genre: 'paume' | 'pince' | 'fente' | 'deux-mains'
+  centre: V3
+  rayon?: number
+  axe?: V3
+  epaisseur?: number
+  profondeur?: number
+  approche?: V3
+  entree?: V3
+  largeur?: number
+  hauteur?: number
 }
 
 /** D'où viennent les fichiers : du disque pour le contrôle, de la page pour l'affichage. */
@@ -29,9 +45,13 @@ export interface Ressources {
 export interface DefTableau {
   nom: string
   meubles: { id: string; objet: string; en: [number, number]; lacet?: number }[]
-  objets: { id: string; objet: string; sur: string; en: [number, number]; echelle?: number }[]
-  personnages: { id: string; modele: string; tenue?: string; porte?: string[]; devant?: string; recul?: number; decale?: number }[]
-  geste?: { qui: string; fait: 'prendre-montrer-reposer'; objet: string; main: 'L' | 'R' }
+  /** `sur` : le meuble où l'objet est posé ; sans `sur`, il est au sol en `en` (ou dans une main : c'est le geste qui le dit). */
+  objets: { id: string; objet: string; sur?: string; en: [number, number]; echelle?: number }[]
+  /** Placé `devant` un meuble (tourné vers lui), ou `en` un point du sol, tourné de `lacet` (0 : il regarde vers le spectateur). */
+  personnages: { id: string; modele: string; tenue?: string; porte?: string[]; devant?: string; recul?: number; decale?: number; en?: [number, number]; lacet?: number }[]
+  /** Le geste joué. `prendre-montrer-reposer` : qui, objet, main. `donner-glisser` (src/donner.ts) : qui donne `objet`
+   *  de sa `main` à `a`, qui le prend de sa `mainA` et le glisse dans la fente du meuble `dans`. */
+  geste?: { qui: string; fait: 'prendre-montrer-reposer' | 'donner-glisser'; objet: string; main: 'L' | 'R'; a?: string; mainA?: 'L' | 'R'; dans?: string }
   /** Jeu laissé entre la peau et l'objet, pour que rien n'entre dans rien. */
   jeu: number
 }
@@ -55,7 +75,16 @@ export class Objet {
   prise(genre = 'paume') {
     const p = this.fiche.prises.find((x) => x.genre === genre)
     if (!p) throw new Error(`« ${this.id} » n'a pas de prise « ${genre} ».`)
-    return { ...p, rayon: p.rayon * this.echelle }
+    return { ...p, rayon: (p.rayon ?? 0) * this.echelle }
+  }
+
+  /** Une prise par son nom, avec son point et ses directions dans le monde (là où est l'objet maintenant). */
+  priseMonde(nom: string): { fiche: FichePrise; centre: Vector3; axe: Vector3; approche: Vector3; entree: Vector3 } {
+    const f = this.fiche.prises.find((x) => x.nom === nom)
+    if (!f) throw new Error(`« ${this.id} » n'a pas de prise nommée « ${nom} ».`)
+    this.racine.updateMatrixWorld(true)
+    const dir = (v?: V3) => new Vector3(...(v ?? [0, 0, 0])).applyQuaternion(this.tour)
+    return { fiche: f, centre: new Vector3(...f.centre).applyMatrix4(this.racine.matrixWorld), axe: dir(f.axe), approche: dir(f.approche), entree: dir(f.entree) }
   }
 }
 
@@ -107,6 +136,7 @@ export class Tableau {
   pose(id: string): Vector3 {
     const d = this.def.objets.find((o) => o.id === id)!
     const o = this.objets.get(id)!
+    if (!d.sur) return new Vector3(d.en[0], o.fiche.pose.hauteur * o.echelle, d.en[1])
     const m = this.meubles.get(d.sur)!
     const a = m.appui()
     return new Vector3(m.position.x + d.en[0], a.hauteur + o.fiche.pose.hauteur * o.echelle, m.position.z + d.en[1])
@@ -117,6 +147,12 @@ export class Tableau {
     const d = this.def.personnages.find((p) => p.id === id)!
     const p = this.persos.get(id)!
     const m = d.devant ? this.meubles.get(d.devant) : undefined
+    if (d.en) {
+      p.racine.position.set(d.en[0], 0, d.en[1] + avance)
+      p.racine.rotation.y = d.lacet ?? 0
+      p.racine.updateMatrixWorld(true)
+      return
+    }
     if (m) {
       const bord = m.position.z + m.appui().profondeur / 2
       p.racine.position.set(m.position.x + (d.decale ?? 0), 0, bord + (d.recul ?? 0.3) - avance)

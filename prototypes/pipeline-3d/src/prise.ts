@@ -14,6 +14,7 @@
 // main est posée dessus à chaque image.
 import { Quaternion, Vector3 } from 'three'
 import type { Cote, Fermeture, Personnage, V3 } from './personnage'
+import type { Geste, ImageGeste } from './gestes'
 import type { Objet, Tableau } from './tableau'
 
 export interface Plan {
@@ -69,8 +70,11 @@ const mix = (a: number, b: number, k: number) => a + (b - a) * k
 const T = { regarde: 0.5, part: 1.0, devant: 2.3, pose: 2.9, serre: 3.25, leve: 3.4, montre: 4.9, redescend: 6.9, repose: 8.4, lache: 8.75, recule: 9.3, fin: 10.6, boucle: 11.6 }
 const POLES: [number, number, number][] = [[0.9, -0.35, -0.3], [0.5, -0.85, -0.15], [0.45, -0.3, -0.85]]
 
-export class PrendreMontrer {
+export class PrendreMontrer implements Geste {
   readonly duree = T.boucle
+  get acteurs(): string[] {
+    return [this.qui]
+  }
   readonly qui: string
   readonly b: Personnage
   readonly objet: Objet
@@ -97,7 +101,7 @@ export class PrendreMontrer {
     this.main = g.main
     this.r = this.objet.prise('paume').rayon
     this.jeu = tableau.def.jeu
-    const sur = tableau.def.objets.find((o) => o.id === g.objet)!.sur
+    const sur = tableau.def.objets.find((o) => o.id === g.objet)!.sur!
     this.dessus = tableau.meubles.get(sur)!.appui().hauteur
     this.L = this.b.longueurBras
     this.regler(plan)
@@ -183,6 +187,12 @@ export class PrendreMontrer {
     this.pole = new Vector3(s * P[0], P[1], P[2])
     const appui = { doigts: dPrise, paume: n, hauteur: centre.y, dessus: this.dessus }
     this.choix = { plan, penche, fermeture: b.fermeturePour(c, this.r, this.jeu, appui), ecartPaume: this.ecart, portee }
+  }
+
+  /** La même image, dite comme tout geste la dit au contrôle (src/gestes.ts). */
+  jouer(t: number): ImageGeste {
+    const e = this.poser(t)
+    return { tenus: new Set(e.tenu ? [this.objet.id] : []), prises: e.tenu ? [{ qui: this.qui, main: this.main, objet: this.objet.id, ou: e.paume, voulu: e.prise }] : [], poignet: e.poignet }
   }
 
   /** Met le personnage et l'objet dans leur pose de l'instant t. */

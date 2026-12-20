@@ -5,11 +5,20 @@ import numpy as np
 from fabrique.base import Bo, C, E, V
 from fabrique.ouvrage import Objet
 
-FENTE = 0.78                     # hauteur de la fente : à portée d'un personnage d'environ 1,2 m
+# Hauteur de la fente : à portée du plus petit personnage qui s'en sert. À 0,78 m elle était hors de
+# portée de Plume (épaule à 0,48 m) ; à 0,62 m elle était à hauteur de sa grosse tête, et son bras la
+# traversait pour y arriver. 0,52 m : juste au-dessus de son épaule.
+FENTE = 0.52
 
 
 def decrire():
-    o = Objet('boite_lettres', 'Boîte aux lettres', image=256, mode='assemble', lisse=False)
+    return faire('boite_lettres', 'Boîte aux lettres', FENTE)
+
+
+def faire(ident, nom, fente):
+    """La même boîte à une autre hauteur de fente (comme `table.faire` pour la table basse)."""
+    FENTE = fente
+    o = Objet(ident, nom, image=256, mode='assemble', lisse=False)
     K = o.couleurs(boite='#3E7CB1', bord='#2F6290', fente='#1E2430', poteau='#7A5A3A', drapeau='#D9483B', metal='#C9C3B4')
     lx, ly, lz = 0.17, 0.13, 0.12                      # demi-côtés de la boîte
     cy = FENTE - 0.02                                  # la fente est en haut de la face avant

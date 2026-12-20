@@ -29,5 +29,10 @@ def decrire():
     # axe : direction dans laquelle les doigts se serrent ; approche : d'où arrive la main.
     o.prise('bord', 'pince', centre=[0, e, lz - 0.015], axe=[0, 1, 0], epaisseur=EPAISSEUR, profondeur=0.015,
             approche=[0, 0, 1], largeur=LARGEUR, hauteur=HAUTEUR)
+    # Les deux petits côtés, pour la passer d'une main à l'autre : chacun la tient par un bout, les mains
+    # restent loin l'une de l'autre (13 cm entre les deux pinces).
+    for nom, sx in (('gauche', 1), ('droite', -1)):
+        o.prise(nom, 'pince', centre=[sx * (lx - 0.015), e, 0], axe=[0, 1, 0], epaisseur=EPAISSEUR, profondeur=0.015,
+                approche=[sx, 0, 0], largeur=HAUTEUR, hauteur=LARGEUR)
     o.info['pose'] = dict(hauteur=0.0)
     return o

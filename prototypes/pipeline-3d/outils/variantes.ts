@@ -3,6 +3,7 @@
 // contrôle choisit lui-même le plan (src/juger.ts). Sert à savoir si ce qui marche sur un tableau
 // tient ailleurs, ou seulement sur celui qui a servi à régler.
 // Usage : npx tsx outils/variantes.ts [scene/pomme.json]      -> écrit scene/<nom>.variantes.json
+import type { PrendreMontrer } from '../src/prise'
 import { readFileSync, writeFileSync } from 'node:fs'
 import type { DefTableau } from '../src/tableau'
 import { controler } from './controle'
@@ -29,10 +30,11 @@ for (const [nom, change] of V) {
   change(d)
   const r = await controler(d, { dir: '/tmp/pipeline-3d/variantes' })
   const pire = r.endroits[0]
-  const pl = r.choix.plan
+  const ch = r.choix as PrendreMontrer['choix']   // les variantes ne rejouent que le geste de la pomme
+  const pl = ch.plan
   if (r.propre) propres++
-  console.log(`${r.propre ? 'propre  ' : 'DÉFAUTS '} ${nom.padEnd(32)} volumes : ${r.volumes.figes} figées, ${r.volumes.stricts} strictes ; peau : ${r.traversees} en ${r.endroits.length} endroits${pire ? ` (pire ${(pire.max * 100).toFixed(1)} cm, ${pire.quoi})` : ''} ; ${r.recherche!.essayes} essais, ${r.recherche!.secondes} s ; penché ${Math.round(r.choix.penche * 100)} %${pl.avance ? `, déplacé de ${Math.round(pl.avance * 100)} cm` : ''} ; hors de portée ${(r.horsPortee * 100).toFixed(1)} cm`)
-  lignes.push({ nom, propre: r.propre, figees: r.volumes.figes, strictes: r.volumes.stricts, peau: r.traversees, endroitsPeau: r.endroits.length, pire: pire ? { cm: Math.round(pire.max * 1000) / 10, quoi: pire.quoi } : null, plan: pl, penche: r.choix.penche, horsPortee: r.horsPortee, essais: r.recherche!.essayes, secondes: r.recherche!.secondes })
+  console.log(`${r.propre ? 'propre  ' : 'DÉFAUTS '} ${nom.padEnd(32)} volumes : ${r.volumes.figes} figées, ${r.volumes.stricts} strictes ; peau : ${r.traversees} en ${r.endroits.length} endroits${pire ? ` (pire ${(pire.max * 100).toFixed(1)} cm, ${pire.quoi})` : ''} ; ${r.recherche!.essayes} essais, ${r.recherche!.secondes} s ; penché ${Math.round(ch.penche * 100)} %${pl.avance ? `, déplacé de ${Math.round(pl.avance * 100)} cm` : ''} ; hors de portée ${(r.horsPortee * 100).toFixed(1)} cm`)
+  lignes.push({ nom, propre: r.propre, figees: r.volumes.figes, strictes: r.volumes.stricts, peau: r.traversees, endroitsPeau: r.endroits.length, pire: pire ? { cm: Math.round(pire.max * 1000) / 10, quoi: pire.quoi } : null, plan: pl, penche: ch.penche, horsPortee: r.horsPortee, essais: r.recherche!.essayes, secondes: r.recherche!.secondes })
 }
 console.log(`${propres} variantes propres sur ${V.length}.`)
 writeFileSync(fichier.replace(/\.json$/, '.variantes.json'), JSON.stringify(lignes, null, 1) + '\n')

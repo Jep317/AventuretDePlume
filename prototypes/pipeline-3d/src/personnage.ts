@@ -488,6 +488,17 @@ export class Personnage {
     this.orienter(this.os[m.os], tour.multiply(this.repos[m.os]))
   }
 
+  /** Le repère à donner à `poserMain` pour que la main ait tourné de `tour` depuis le repos (repère du personnage). */
+  repereDepuisTour(cote: Cote, tour: Quaternion): Quaternion {
+    return tour.clone().multiply(_q.copy(this.mainRepos[cote]).invert())
+  }
+
+  /** Où est maintenant un point porté par un os, donné tel qu'il est au repos (repère du personnage). */
+  pointPorte(nom: string, auRepos: Vector3): Vector3 {
+    const t = v3(this.ficheOs(nom).tete)
+    return auRepos.clone().sub(t).applyQuaternion(this.tour(nom)).add(this.position(nom))
+  }
+
   /** L'angle du poignet, là, maintenant : entre l'avant-bras et les doigts (0 : la main prolonge le bras). */
   poignet(cote: Cote): number {
     const br = this.fiche.bras[cote]

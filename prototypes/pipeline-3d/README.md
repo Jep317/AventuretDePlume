@@ -37,10 +37,11 @@ sont donc faites par three.js dans Chromium (`outils/vues.cjs`).
 | fabriquer un objet ou un meuble | `~/bpyenv/bin/python atelier/fabriquer.py objet pomme` | 1 s |
 | tout refaire | `~/bpyenv/bin/python atelier/fabriquer.py tout` | 3 min |
 | essayer un personnage seul | `npx tsx outils/personnage.ts barnabe [pièces\|aucune] [--detail]` : sans précision il porte sa tenue d'habitude (`p.pieces` de sa description) ; pour essayer une pièce du vestiaire, la nommer (`barnabe sacoche`) | 30 à 45 s |
-| contrôler un tableau | `npx tsx outils/controle.ts scene/pomme.json [--plan] [--ecrire] [--detail]` | 30 s |
+| contrôler un tableau | `npx tsx outils/controle.ts scene/pomme.json [--plan] [--ecrire] [--detail]` | 30 à 45 s |
 | rejouer les variantes d'un tableau | `npx tsx outils/variantes.ts scene/pomme.json` | 6 min |
 | vérifier les types | `npx tsc --noEmit` | 5 s |
 | construire la page d'aperçu | `npx vite build` (un seul fichier, `dist/index.html`) | 3 s |
+| construire la page d'un tableau | `PAGE=poste npx vite build` (`dist-poste/poste.html`, seulement les fichiers du tableau) | 3 s |
 | prendre des images de la page | `node outils/vues.cjs dist/index.html /tmp/vues face 1.5` (voir l'en-tête du fichier) | 10 s |
 
 Chaque fabrication finit par un **contrôle de fabrication** et sort avec le code 1 s'il trouve une
@@ -159,7 +160,7 @@ sont jamais dans un mouvement : elles sont posées ensuite par cinématique inve
 Ce qui compte est dans la fiche :
 
 - `o.prise('paume', 'paume', rayon=, centre=)` : par où et comment une main le prend ;
-  genres déclarés (seul `paume` est joué par le jeu aujourd'hui) : `pince` (centre, axe de serrage,
+  genres déclarés (`paume`, `pince` et `fente` sont joués ; `deux-mains` pas encore) : `pince` (centre, axe de serrage,
   épaisseur, profondeur, approche : lettre, poignée), `deux-mains` (centre, écart, et pour chaque
   main son point et la direction de sa paume : colis), `fente` (centre, entrée, largeur, hauteur :
   boîte aux lettres) ;
@@ -233,6 +234,66 @@ await b.porter(await Piece.lire(res, 'barnabe', 'bonnet_nuit')); b.retirer('bonn
 À chaque image, dans cet ordre : `mouvoir`, le geste s'il y en a un (`geste.poser(t)`),
 `poserPieds`, `exprimer`, `yeux`, `pendre`. `src/main.ts` est l'exemple complet (la page d'aperçu).
 La page d'aperçu a deux modes. **Scène** : le geste de la pomme, avec le vestiaire à mettre ou enlever (non contrôlé hors de la tenue de nuit). **Atelier** : les 17 mouvements (un par un ou « Tous à la suite »), le vestiaire d'essai, les objets posés à côté (vue « Large »), expressions et tenues. Les objets ne sont pas manipulés : seul le geste de la pomme existe.
+
+## 8. Les gestes à plusieurs et la pince (premier tableau réel : la poste)
+
+`src/gestes.ts` rassemble ce qui sert à tous les gestes : l'interface `Geste` (un geste dit, à chaque
+image, quelles mains tiennent quoi, et les objets qui passent par une ouverture) que juge
+`src/juger.ts`, la **pince** (`Pince`), `atteindre` (de combien se pencher), `chemin` (la courbe d'une
+main libre) et les fonctions de temps. `src/donner.ts` est le geste « donner, glisser » : un
+personnage tend un objet plat tenu en pince, un autre le prend par l'autre bout et le glisse dans une
+fente. Le tableau `scene/poste.json` le joue ; sa page est `poste.html`.
+
+- **La pince** se calcule une fois par main et par épaisseur, au repos, depuis la fiche : la chose
+  plate est serrée entre le bout du pouce et le côté du doigt le plus proche (une main de dessin
+  animé n'a pas de bouts qui se rejoignent). `Pince.main(point, axe, entre)` dit où poser la paume ;
+  `Pince.serre()` relit où les doigts serrent vraiment (c'est ce que le contrôle compare à la prise).
+  `Pince.depasse` : de combien les doigts dépassent le point serré (pour s'arrêter avant une paroi).
+- **Placer un personnage** sans meuble : `"en": [x, z], "lacet": a` (0 : tourné vers le spectateur).
+- **Une fente** : `o.prise('fente', 'fente', centre=, entree=)`. L'objet y entre selon l'entrée ; tant
+  qu'il y est, le geste le dit (`passages`) et la paire objet-meuble n'est pas jugée par les volumes
+  (l'ouverture n'existe pas dans les volumes du meuble).
+- **Passer un objet** demande deux prises en pince : on prend les deux plus éloignées (13 cm sur la
+  lettre), sinon les mains se cognent.
+- **À plusieurs**, chaque défaut du contrôle dit de qui est la peau (`plume : peau (handR) × boite`).
+- Le contrôle de la peau juge seul ce que le contrôle commun du banc lit trop gros : une main contre
+  l'objet qu'elle tient (la paume en œuf englobe la pince) et une aile contre un objet (lue ronde).
+
+**Mettre en scène** (ce qui a coûté le plus) : personne ne pivote ni ne marche, donc tout doit être
+à portée de bras depuis la place de chacun, et à la portée du plus petit. Pour Plume (épaule à
+0,48 m, bras de 0,31 m, grosse tête basse) : ce qu'elle prend et la fente doivent être sur le côté
+de la main qui sert, un peu devant, juste au-dessus de l'épaule ; plus haut, son bras passe devant
+son visage. Méthode qui a marché : placer le personnage le plus contraint, puis les meubles et
+l'autre personnage par rapport à son épaule (« à droite de 20 cm, devant de 18 cm »), et faire
+juger chaque placement par le contrôle rapide (une image sur quatre, 10 s) avant le contrôle entier.
+Le donneur tend de la main qui est du côté du receveur (Barnabé, à gauche de Plume, tend de la main
+gauche).
+
+## Carnet : ce que chaque tableau a appris
+
+**Tableau 1, la poste (20 décembre)**. Propre : peau 0 traversée sur 612 images, pince sur la prise
+0,0 cm, rien hors de portée ; les tableaux de la pomme et les 25 essais de Barnabé et de Plume
+restent propres après les corrections communes.
+
+- *Généralisé* (resservira) : la pince, pour tout objet plat et toute poignée ; le pouce qui se ferme
+  face à l'index, dans la fabrique (`ouvrage.py`, `main`), pour tous les personnages ; l'interface
+  `Geste` et le jugement de plusieurs personnages ; la fente et les passages ; la place libre d'un
+  personnage (`en`, `lacet`) ; la page d'un seul tableau (`PAGE=…`).
+- *Propre à la scène* : le déroulé et les réglages de `donner.ts` (où l'objet est tenu au départ, où
+  il est regardé, hauteurs et retraits des mains) : à rendre communs quand un deuxième geste à deux
+  en aura besoin (« généraliser à la deuxième fois ») ; le placement de `poste.json`.
+- *Faiblesse de structure trouvée et corrigée* : les mains ne pouvaient rien pincer (le pouce se
+  fermait en travers de la paume, 2 cm d'air au mieux). Corrigé à la source.
+- *Défauts ponctuels* : la boîte aux lettres était trop haute pour Plume, deux fois (0,78 puis
+  0,62 m) ; elle a maintenant `faire(…, fente)` comme la table (deuxième meuble taillé pour un petit
+  personnage). Une deuxième fois, le même besoin : la prochaine fois qu'un meuble doit servir à Plume,
+  le tailler d'abord à sa hauteur d'épaule.
+- *Ce qui a coûté le plus* : la mise en scène (cinq placements avant d'en trouver un lisible où le
+  donneur, la remise et la fente se voient), puis les trajets des mains (une main qui arrive passe
+  par l'autre main ou par le ventre).
+- *Limites connues* : Barnabé est vu de profil (personne ne pivote) ; ses doigts restent ouverts
+  quand il pince ; la lettre réapparaît dans sa main quand la boucle recommence ; le geste n'a pas de
+  plan cherché par le contrôle (il n'en a pas eu besoin ici).
 
 ## Ce qui est commun, ce qui est propre à un personnage
 
