@@ -168,6 +168,7 @@ def decrire():
         p.amplitude('upperArm' + nom, Zf, -s * 0.5, s * 1.6)
         p.amplitude('upperArm' + nom, Xl, -1.5, 0.6)
         p.amplitude('hand' + nom, p.info['bras'][nom]['charniere'], -0.7, 0.7)
+    p.aisance.update(etirer_haut=0.75)                             # la grosse tête : les bras s'étirent en V plus ouvert
     p.tenues['pyjama'] = pyjama
     p.tenue_de_base = 'pyjama'
     p.pieces = ['pyjama_relief', 'bonnet_nuit']
