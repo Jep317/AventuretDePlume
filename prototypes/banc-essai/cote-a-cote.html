@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banc d'essai : les mêmes gestes côte à côte</title>
+<meta name="claude:search" content="Page de comparaison du banc d'essai des personnages. Elle montre cinq gestes de la scène d'épreuve (s'asseoir, ramasser, poser, prendre, tendre) image par image sur trois pistes : pantin 2D, 3D légère et Godot. On choisit un geste, on avance au ralenti ou image par image, et on saute aux défauts comptés par le contrôle automatique.">
+<style>
+  :root {
+    --fond: #f6eee1; --carte: #fffaf1; --encre: #3b2f2a; --doux: #7a6a5f; --trait: #e2d3bd;
+    --accent: #b9713f; --accent-fonce: #96562a; --alerte: #c0392b; --alerte-fond: #fbe6e1;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--fond); color: var(--encre); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 18px 14px 120px; }
+  h1 { font-size: 1.45rem; line-height: 1.2; margin: 0 0 6px; text-wrap: balance; }
+  .chapo { margin: 0 0 14px; color: var(--doux); max-width: 70ch; }
+  .gestes { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--trait); background: var(--carte); border-radius: 9px; padding: 8px 12px; min-height: 40px; }
+  button:hover { border-color: var(--accent); }
+  button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent-fonce); color: #fff; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--accent-fonce); outline-offset: 2px; }
+  .grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 720px) { .grille { grid-template-columns: minmax(0, 1fr); } }
+  /* Sur un très grand écran, les quatre images tiennent sur une ligne. */
+  @media (min-width: 1500px) { main, .lecteur > div { max-width: 1760px; } .grille { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  figure { margin: 0; background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; overflow: hidden; min-width: 0; }
+  figure.grand { grid-column: 1 / -1; }
+  .image { display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: #eadcc6; min-height: 0; cursor: zoom-in; }
+  figure.grand .image { cursor: zoom-out; }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 640 / 324; }
+  figcaption { padding: 8px 12px 10px; }
+  .titre { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .titre strong { font-size: 1rem; }
+  .titre .vue { color: var(--doux); font-size: .88rem; }
+  .temps { font-variant-numeric: tabular-nums; color: var(--doux); font-size: .9rem; white-space: nowrap; }
+  .ici { margin: 6px 0 0; padding: 5px 8px; border-radius: 7px; font-size: .88rem; background: var(--alerte-fond); color: #8a231a; min-height: 2.2em; }
+  .ici.rien { background: transparent; color: var(--doux); padding-left: 0; }
+  .liste { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+  .liste button { font-size: .8rem; padding: 4px 8px; min-height: 30px; border-radius: 7px; text-align: left; }
+  .liste .fige { border-color: var(--alerte); }
+  .liste .fige::before { content: "● "; color: var(--alerte); }
+  .liste .strict::before { content: "○ "; color: var(--alerte); }
+  .aucun { margin: 6px 0 0; font-size: .85rem; color: var(--doux); }
+  .lecteur { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255, 250, 241, .97); border-top: 1px solid var(--trait); padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .lecteur > div { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .lecteur input[type=range] { flex: 1 1 180px; min-width: 120px; accent-color: var(--accent); height: 32px; }
+  .lecteur .rang { font-variant-numeric: tabular-nums; color: var(--doux); font-size: .9rem; min-width: 5.5em; text-align: right; }
+  .vitesses, .pas { display: flex; gap: 4px; }
+  .pas { gap: 8px; }
+  @media (max-width: 720px) {
+    /* Sur un écran étroit : la réglette sur une ligne, les boutons sur la suivante. */
+    .lecteur > div { gap: 6px; }
+    .lecteur input[type=range] { order: -2; flex: 1 1 calc(100% - 6em); margin: 0; }
+    .lecteur .rang { order: -1; min-width: 4em; }
+    .lecteur button { padding: 6px 9px; font-size: .88rem; min-height: 38px; }
+    .vitesses { margin-left: auto; }
+  }
+  .notes { margin: 18px 0 0; padding: 12px 14px; background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; color: var(--doux); font-size: .92rem; max-width: 90ch; }
+  .notes p { margin: 0 0 8px; } .notes p:last-child { margin: 0; }
+  .legende span { white-space: nowrap; }
+  .legende .p { color: var(--alerte); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Les mêmes gestes, côte à côte</h1>
+  <p class="chapo">Cinq gestes de la scène d'épreuve, image par image, sur les trois pistes du banc d'essai. Choisis un geste, puis avance au ralenti ou image par image. Touche une image pour l'agrandir.</p>
+  <div class="gestes" id="gestes" role="group" aria-label="Geste à regarder"></div>
+  <div class="grille" id="grille"></div>
+  <div class="notes">
+    <p><strong>Comment lire cette page.</strong> Les images sont alignées sur les étapes du geste, pas sur l'horloge : chaque piste joue la scène à son rythme (33 s en pantin 2D, 49 s en 3D). L'instant réel de chaque piste est écrit sous son image.</p>
+    <p class="legende">Sous chaque image, les boutons mènent aux défauts que le contrôle automatique a comptés pendant ce geste. <span><span class="p">●</span> compté aux seuils figés</span>, <span><span class="p">○</span> compté seulement en lecture stricte</span>. Le contrôle ne voit pas tout : c'est ton œil qui juge ce qui se voit.</p>
+    <p>La quatrième image montre la piste 3D avec une caméra de côté, parce que la vue de l'aperçu cache parfois le geste derrière le personnage. Dans Godot, les personnages sont des mannequins faits de volumes simples : leur dessin n'y est pas porté.</p>
+  </div>
+</main>
+<div class="lecteur"><div>
+  <span class="pas">
+    <button id="avant" aria-label="Image précédente">◀</button>
+    <button id="jouer">Lecture</button>
+    <button id="apres" aria-label="Image suivante">▶</button>
+  </span>
+  <input id="fil" type="range" min="0" max="39" step="1" value="0" aria-label="Avancement du geste">
+  <span class="rang" id="rang">1 / 40</span>
+  <span class="vitesses" role="group" aria-label="Vitesse">
+    <button data-v="3">Très lent</button><button data-v="6" aria-pressed="true">Lent</button><button data-v="12">Normal</button>
+  </span>
+</div></div>
+<script>
+const $ = (id) => document.getElementById(id)
+const fr = (x, n = 2) => x.toFixed(n).replace('.', ',')
+let D, geste, image = 0, enLecture = false, vitesse = 6, horloge = 0
+const planches = {} // « geste-colonne » → Image chargée
+const cases = {}    // colonne → éléments de sa case
+
+function planche(g, c) {
+  const cle = g.id + '-' + c.id
+  if (!planches[cle]) {
+    const im = new Image()
+    im.onload = () => { im.pret = true; if (geste === g) dessiner() }
+    im.src = cle + '.jpg'
+    planches[cle] = im
+  }
+  return planches[cle]
+}
+
+// Les défauts d'une colonne : la vue de côté montre la même piste 3D.
+const defauts = (g, c) => g.defauts[c.id === 'cote' ? 'p3d' : c.id] || []
+
+// L'image la plus proche d'un instant, sur une piste.
+function imageA(g, c, t) {
+  let mieux = 0
+  g.t[c.id].forEach((x, i) => { if (Math.abs(x - t) < Math.abs(g.t[c.id][mieux] - t)) mieux = i })
+  return mieux
+}
+
+function construire() {
+  D.gestes.forEach((g) => {
+    const b = document.createElement('button')
+    b.textContent = g.nom
+    b.dataset.id = g.id
+    b.onclick = () => choisir(g, true)
+    $('gestes').append(b)
+  })
+  D.colonnes.forEach((c) => {
+    const f = document.createElement('figure')
+    f.innerHTML = '<button class="image" aria-label="Agrandir ou réduire cette image"><canvas width="' + D.l + '" height="' + D.h + '"></canvas></button>' +
+      '<figcaption><div class="titre"><span><strong></strong> <span class="vue"></span></span><span class="temps"></span></div>' +
+      '<p class="ici rien"></p><ul class="liste"></ul></figcaption>'
+    f.querySelector('strong').textContent = c.nom
+    f.querySelector('.vue').textContent = '· ' + c.vue
+    f.querySelector('.image').onclick = () => f.classList.toggle('grand')
+    $('grille').append(f)
+    cases[c.id] = { f, cv: f.querySelector('canvas'), temps: f.querySelector('.temps'), ici: f.querySelector('.ici'), liste: f.querySelector('.liste') }
+  })
+}
+
+function choisir(g, parClic) {
+  geste = g
+  image = 0
+  arreter()
+  $('fil').max = g.n - 1
+  document.querySelectorAll('#gestes button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === g.id))
+  D.colonnes.forEach((c) => {
+    planche(g, c)
+    const k = cases[c.id]
+    k.liste.textContent = ''
+    const ds = defauts(g, c)
+    ds.forEach((d) => {
+      const li = document.createElement('li'), b = document.createElement('button')
+      b.className = d.fige ? 'fige' : 'strict'
+      b.textContent = fr(d.t) + ' s : ' + d.quoi + ' (' + d.de + ')'
+      b.onclick = () => { arreter(); image = imageA(g, c, d.t); dessiner() }
+      li.append(b)
+      k.liste.append(li)
+    })
+    if (!ds.length) {
+      const li = document.createElement('li')
+      li.className = 'aucun'
+      li.textContent = 'Aucun défaut compté par le contrôle pendant ce geste.'
+      k.liste.append(li)
+    }
+  })
+  if (parClic) { try { history.replaceState(null, '', '#' + g.id) } catch (e) { /* cadre sans historique */ } }
+  dessiner()
+}
+
+function dessiner() {
+  const g = geste
+  $('fil').value = image
+  $('rang').textContent = (image + 1) + ' / ' + g.n
+  D.colonnes.forEach((c) => {
+    const k = cases[c.id], im = planche(g, c), x = k.cv.getContext('2d'), t = g.t[c.id][image]
+    if (im.pret) x.drawImage(im, (image % D.cols) * D.l, Math.floor(image / D.cols) * D.h, D.l, D.h, 0, 0, D.l, D.h)
+    else { x.fillStyle = '#eadcc6'; x.fillRect(0, 0, D.l, D.h); x.fillStyle = '#7a6a5f'; x.font = '20px system-ui, sans-serif'; x.fillText('Chargement des images…', 24, 44) }
+    k.temps.textContent = 'à ' + fr(t) + ' s'
+    // Un défaut compté tout près de cette image (un dixième de seconde).
+    const pres = defauts(g, c).filter((d) => Math.abs(d.t - t) <= 0.1)
+    k.ici.classList.toggle('rien', !pres.length)
+    k.ici.textContent = pres.length ? 'Défaut compté ici : ' + pres.map((d) => d.quoi + ' (' + d.de + ')').join(' ; ') : ''
+  })
+}
+
+function pas(n) { image = (image + n + geste.n) % geste.n; dessiner() }
+function arreter() { enLecture = false; cancelAnimationFrame(horloge); $('jouer').textContent = 'Lecture' }
+function jouer() {
+  enLecture = true
+  $('jouer').textContent = 'Pause'
+  let avant = performance.now()
+  const tour = (m) => {
+    if (!enLecture) return
+    if (m - avant >= 1000 / vitesse) { avant = m; pas(1) }
+    horloge = requestAnimationFrame(tour)
+  }
+  horloge = requestAnimationFrame(tour)
+}
+
+$('jouer').onclick = () => (enLecture ? arreter() : jouer())
+$('avant').onclick = () => { arreter(); pas(-1) }
+$('apres').onclick = () => { arreter(); pas(1) }
+$('fil').oninput = (e) => { arreter(); image = Number(e.target.value); dessiner() }
+document.querySelectorAll('.vitesses button').forEach((b) => {
+  b.onclick = () => {
+    vitesse = Number(b.dataset.v)
+    document.querySelectorAll('.vitesses button').forEach((o) => o.setAttribute('aria-pressed', o === b))
+  }
+})
+addEventListener('keydown', (e) => {
+  if (e.target.matches('input')) return // la réglette a ses propres flèches
+  if (e.key === 'ArrowLeft') { arreter(); pas(-1) }
+  if (e.key === 'ArrowRight') { arreter(); pas(1) }
+  if (e.key === ' ' && !e.target.matches('button')) { e.preventDefault(); enLecture ? arreter() : jouer() }
+})
+addEventListener('hashchange', () => { const g = D && D.gestes.find((x) => '#' + x.id === location.hash); if (g && g !== geste) choisir(g) })
+
+fetch('donnees.json').then((r) => r.json()).then((d) => {
+  D = d
+  construire()
+  choisir(D.gestes.find((x) => '#' + x.id === location.hash) || D.gestes.find((x) => x.id === 'poser') || D.gestes[0])
+}).catch(() => { $('grille').textContent = 'Les images ne se sont pas chargées.' })
+</script>
+</body>
+</html>
