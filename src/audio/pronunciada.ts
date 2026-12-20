@@ -279,7 +279,7 @@ export interface WordVerdict {
   prob: number
   omitted: boolean
   /** Détail par son attendu : note, et écart « confusion contre son attendu » (voir decide.ts). */
-  phones: { ipa: string; prob: number; gain?: number }[]
+  phones: { ipa: string; prob: number; gain?: number; del?: number; other?: number; versus?: string }[]
   /** Erreur trouvée (le mot est alors refusé) : son oublié, confondu, lettre muette prononcée, mot piège. */
   fault?: Fault
   /** Mot piège reconnu à la place (autre mot de la paire : « boule » lu pour « poule »). */
@@ -292,7 +292,7 @@ export interface WordVerdict {
 
 /** Résumé lisible pour l'adulte : note, détail par son, décision et erreur éventuelle. */
 export function verdictText(v: WordVerdict, word: string): string {
-  const sons = v.phones.map((p) => `${p.ipa} ${Math.round(p.prob * 100)}${p.gain !== undefined && p.gain >= 1 ? ` (écart ${fmtLlr(p.gain)})` : ''}`).join(' · ')
+  const sons = v.phones.map((p) => `${p.ipa} ${Math.round(p.prob * 100)}${p.gain === undefined ? '' : p.versus ? (p.gain >= -2.5 ? ` (contre ${p.versus} ${fmtLlr(p.gain)})` : '') : p.gain >= 1 ? ` (écart ${fmtLlr(p.gain)})` : ''}`).join(' · ')
   const why = v.omitted ? 'mot non entendu' : v.fault ? `refusé : ${v.fault.label}` : v.ok ? 'accepté' : 'refusé (sous le seuil)'
   const extra = v.extra !== undefined && !v.fault ? ` · lettre muette ${fmtLlr(v.extra)}` : ''
   return `« ${word} » ${Math.round(v.prob * 100)} % [${sons}] → ${why}${extra}`
@@ -366,14 +366,15 @@ export const MIN_HELD = 0.055
 /** Son net en dehors du mot reconnu : au-delà (s), le morceau contient surtout autre chose. */
 export const MAX_OUTSIDE = 0.7
 /**
- * Mot très bien noté : le garde-fou « bruit sec » ne s'applique plus. Deux vraies voix sur 90 ont un
- * son tenu très court (« frite » 0,03 s, « important » 0,05 s) avec une note de 98-99 % ; les bruits
- * qui ressemblent à un mot plafonnent vers 80 %.
+ * Mot très bien noté : le garde-fou « bruit sec » est desserré (0,025 s au lieu de 0,055 s). Deux
+ * vraies voix sur 90 ont un son tenu très court (« frite » 0,03 s, « important » 0,05 s) avec une note
+ * de 98-99 % ; les bruits qui ressemblent à un mot plafonnent vers 80-87 %.
  */
 export const SURE_PROB = 0.9
+export const MIN_HELD_SURE = 0.025
 export function noiseFault(m: { word: number; outside: number; held: number }, phones: number, prob = 0): string | null {
   const s = (x: number) => x.toFixed(2).replace('.', ',')
-  if (m.held < MIN_HELD && prob < SURE_PROB) return `bruit sec, pas de voix tenue (${s(m.held)} s)`
+  if (m.held < (prob < SURE_PROB ? MIN_HELD : MIN_HELD_SURE)) return `bruit sec, pas de voix tenue (${s(m.held)} s)`
   if (m.outside > Math.max(MAX_OUTSIDE, 1.5 * m.word)) return `autre chose dans le morceau (${s(m.outside)} s de son hors du mot)`
   if (m.word > 0.9 * phones + 0.5) return `mot bien trop long (${s(m.word)} s)`
   return null
@@ -418,7 +419,7 @@ export async function scoreWord(samples: Float32Array, word: string): Promise<Wo
   const w = t.words[0]
   const x = trimSilence(samples)
   const cmp = comparing()
-  const { cf, same, other } = confuseWord(word, w)
+  const { cf, same, other } = confuseWord(word, w, { contrast: true })
   const more = cmp ? [buildTarget(t, [cf.word]), ...other.map((o) => buildTarget(t, [{ ...structuredClone(o.word), text: w.text }]))] : []
   let rs: SentenceScore[]
   if (analysisThreads() >= 2 || !more.length) rs = await scoreAll(x, [t, ...more])
@@ -435,7 +436,14 @@ export async function scoreWord(samples: Float32Array, word: string): Promise<Wo
     ok: !omitted && a.prob >= passProb(),
     prob: a.prob,
     omitted,
-    phones: (a.phones ?? []).map((p) => ({ ipa: p.ipa, prob: p.prob })),
+    phones: (a.phones ?? []).map((p) => ({ ipa: p.ipa, prob: p.prob, del: p.llr_del })),
+  }
+  const b = cmp ? rs[1]?.words[0] : undefined
+  if (b) {
+    const g = gains(a, b)
+    v.phones.forEach((p, i) => ((p.gain = g[i]), (p.other = b.phones?.[i]?.llr_sub), cf.contrast[i] && (p.versus = cf.confusions[i][0])))
+    const ex = b.phones?.[v.phones.length]?.llr_del
+    if (cf.extra && typeof ex === 'number') v.extra = ex
   }
   // Bruit ou autre chose : pas de son tenu (clavier, chocs), ou beaucoup de son en dehors du mot reconnu.
   if (!omitted && typeof a.start === 'number' && typeof a.end === 'number') {
@@ -448,13 +456,6 @@ export async function scoreWord(samples: Float32Array, word: string): Promise<Wo
     }
   }
   if (!cmp) return v
-  const b = rs[1]?.words[0]
-  if (b) {
-    const g = gains(a, b)
-    v.phones.forEach((p, i) => (p.gain = g[i]))
-    const ex = b.phones?.[v.phones.length]?.llr_del
-    if (cf.extra && typeof ex === 'number') v.extra = ex
-  }
   // Le mot de la paire est-il mieux reconnu ? (rappel « regarde bien », même si le mot est sous le seuil)
   const fault = omitted ? null : findFault(a, b, cf, LIMITS.word)
   if (fault) {

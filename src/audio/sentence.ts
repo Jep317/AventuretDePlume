@@ -42,10 +42,12 @@ const LIAISON = new Set(
   ).split(' '),
 )
 const LIAISON_PHONES = new Set(['z', 't', 'n', 'p'])
-/** Consonnes proches : la lettre muette n'est pas jugée si le mot suivant commence par le même son ou son voisin (« est très », « trois sacs »). */
-const NEAR: Record<string, string> = { s: 'sz', z: 'sz', t: 'td', d: 'td', p: 'pb', g: 'gk', 'ʁ': 'ʁ' }
+/** Consonnes proches : la lettre muette n'est pas jugée si le mot suivant commence par le même son ou son voisin (« est très », « trois sacs », « beaucoup de »). */
+const NEAR: Record<string, string> = { s: 'sz', z: 'sz', t: 'td', d: 'td', p: 'pbdt', g: 'gk', 'ʁ': 'ʁ' }
 /** Part minimale du son du morceau que les mots validés doivent expliquer (sinon : bruit, autre chose). */
 export const COVER_MIN = 0.35
+/** … et seulement s'il reste plus que ça (s) de son inexpliqué : un petit mot relu seul (« les ») dure 0,1 s dans un morceau de 0,3 s. */
+export const COVER_SLACK = 0.7
 /**
  * Son tenu le plus court d'une phrase lue (s). Plus bas que pour un mot seul (MIN_HELD) : dans une
  * phrase, un clic ou un « p » fort au milieu des mots fausse la mesure. 240 vraies phrases : 0,05 s
@@ -237,8 +239,14 @@ export async function pickRange(
 export async function scorePartial(sentence: string, from: number, samples: Float32Array) {
   const t = sentenceTarget(sentence)
   if (!t) return 0
+  // Clavier, chocs : pas de son tenu, rien ne s'allume (même garde-fou que le contrôle final).
+  if (sustained(samples)[1] < SENT_MIN_HELD) return 0
   const [r] = await scoreAll(samples, [restOf(t, from)])
-  return heardPrefix(t, from, r, samples.length / 16000)
+  const n = heardPrefix(t, from, r, samples.length / 16000)
+  // Un petit mot trouvé dans beaucoup de bruit : on attend le contrôle final.
+  const explained = r.words.slice(0, n).reduce((x, w) => x + Math.max(0, (w.end ?? 0) - (w.start ?? 0)), 0)
+  const sound = netSound(samples)
+  return sound > 0 && explained / sound < COVER_MIN / 2 && sound - explained > COVER_SLACK ? 0 : n
 }
 
 /**
@@ -291,7 +299,7 @@ export async function scoreFinal(
   }
   // Sauf si deux vrais mots (3 sons ou plus) sont passés : un bruit ne valide que des petits mots.
   const solid = out.filter((v, k) => v.ok && !name(k) && passes(r.words[k]) && (r.words[k].phones?.length ?? 0) >= 3).length
-  if (out.some((v) => v.ok) && cover < COVER_MIN && solid < 2) {
+  if (out.some((v) => v.ok) && cover < COVER_MIN && solid < 2 && sound - explained > COVER_SLACK) {
     if (diag) diag.ignored = `les mots reconnus n’expliquent que ${Math.round(cover * 100)} % du son`
     if (!diag || !(globalThis as { __benchNoGuard?: boolean }).__benchNoGuard) return []
   }

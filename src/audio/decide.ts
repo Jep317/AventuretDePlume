@@ -27,6 +27,8 @@ export interface Limits {
   /** Son attendu absent : indice (llr_del) sous lequel le mot est refusé, pour une consonne et pour une voyelle. */
   del: number
   delV: number
+  /** Son jugé contre un autre (confusions.ts, CONTRAST : « ou » dit pour « o ») : écart à partir duquel c'est l'autre. */
+  contrast: number
   /** Ni le son attendu ni une confusion connue (autre chose a été dit) : llr_sub de B sous cette limite. */
   other: number
   /** Le e final (« é » des verbes, e ouvert ou fermé) n'est pas jugé par `other` (phrases : souvent avalé). */
@@ -34,14 +36,15 @@ export interface Limits {
 }
 
 export const LIMITS: { word: Limits; sentence: Limits } = {
-  // Mots seuls. Réglé sur les vraies voix de Lingua Libre (66 bonnes lectures : écart de confusion
-  // au plus 1,7 ; consonne présente au moins -4,2 ; voyelle au moins -0,8 ; « autre » au moins -3,5)
-  // et sur 183 bonnes lectures de synthèse (voix d'enfant comprises), avec de la marge.
-  word: { gainC: 2.5, gainV: 2.5, extra: 0.8, del: -4.5, delV: -4.5, other: -5, skipFinalE: false },
+  // Mots seuls. Réglé sur 988 enregistrements de vraies voix (Lingua Libre, 301 bonnes lectures) :
+  // 296 bonnes lectures acceptées ; refusés : 95 % des consonnes confondues, 82 % des voyelles,
+  // 91 % des sons oubliés, les 12 lettres muettes dites. Plus serré (2,0 partout) : 5 bonnes lectures
+  // refusées de plus pour 3 erreurs trouvées. Vérifié aussi sur 183 bonnes lectures de synthèse.
+  word: { gainC: 2.2, gainV: 2.5, contrast: -0.85, extra: 0.8, del: -3.6, delV: -4.5, other: -5, skipFinalE: false },
   // Réglé sur 300 phrases de vraies voix (Common Voice, 2 219 mots bien lus, erreurs fabriquées en
   // changeant le mot attendu) : 3 % de mots bien lus refusés (2,1 % par le seuil seul), erreurs
   // refusées : consonne confondue 97 %, voyelle 94 %, son oublié 98 %, lettre muette dite 80 %.
-  sentence: { gainC: 4, gainV: 4, extra: 0.8, del: -5, delV: -99, other: -8, skipFinalE: true },
+  sentence: { gainC: 4, gainV: 4, contrast: 99, extra: 0.9, del: -5, delV: -99, other: -8, skipFinalE: true },
 }
 
 export type FaultKind = 'oubli' | 'confusion' | 'ajout' | 'autre' | 'piege' | 'bruit'
@@ -96,20 +99,24 @@ export function findFault(a: WordScore, b: WordScore | undefined, cf: Confused |
   if (!b) return null
   // Son confondu (« bouche » pour « mouche », « lo » pour « loup ») : le plus net d'abord.
   const g = gains(a, b)
+  const versus = (i: number) => !!cf?.contrast?.[i]
+  const limit = (i: number) => (versus(i) ? lim.contrast : isVowel(pa[i].ipa) ? lim.gainV : lim.gainC)
   let worst = -1
   for (let i = 0; i < n; i++) {
-    const over = g[i] - (isVowel(pa[i].ipa) ? lim.gainV : lim.gainC)
-    if (over >= 0 && (worst < 0 || over > g[worst] - (isVowel(pa[worst].ipa) ? lim.gainV : lim.gainC))) worst = i
+    const over = g[i] - limit(i)
+    if (over >= 0 && (worst < 0 || over > g[worst] - limit(worst))) worst = i
   }
   if (worst >= 0) {
     const p = pa[worst]
     const others = cf?.confusions[worst]?.join(', ')
+    if (versus(worst)) return { kind: 'confusion', label: `/${others}/ dit à la place de /${p.ipa}/ (écart ${fmtLlr(g[worst])})`, llr: g[worst], slot: worst }
     return { kind: 'confusion', label: `/${p.ipa}/ dit autrement${others ? ` (${others} ?)` : ''}, écart ${fmtLlr(g[worst])}`, llr: g[worst], slot: worst }
   }
   // Autre chose : ni le son attendu ni une confusion connue.
   const pb = b.phones ?? []
   for (let i = 0; i < n; i++) {
-    const p = pb[i]
+    // Son jugé contre un autre : B n'a pas le son attendu à cette place, c'est la note de A qui compte.
+    const p = versus(i) ? pa[i] : pb[i]
     const last = i === n - 1
     if (!p || typeof p.llr_sub !== 'number') continue
     if (lim.skipFinalE && last && 'eɛə'.includes(pa[i].ipa)) continue

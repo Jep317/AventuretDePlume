@@ -43,14 +43,14 @@ const errorThenGood = (gap, flags) => ({
   name: `mot faux puis bonne lecture ${gap} s après${flags ? ' (un seul fil d’analyse)' : ''}`,
   lecture: 'l26-1b',
   flags,
-  audio: [s(3), bad('loup', 'lo'), s(gap), good('loup'), s(4), good('avoir'), s(3)],
+  audio: [s(3), bad('loup', 'lu'), s(gap), good('loup'), s(4), good('avoir'), s(3)],
   check: (r) => {
     const out = []
     const tGood = at(r, '« loup » bien lu')
     const v0 = r.validatedAt(0)
     if (v0 === undefined) out.push('« loup » bien lu après une erreur : jamais validé')
-    else if (v0 < tGood + 1) out.push(`« loup » validé à ${v0.toFixed(1)} s, avant la bonne lecture (${tGood.toFixed(1)} s) : l’erreur « lo » a été acceptée`)
-    else if (v0 - tGood > 7) out.push(`« loup » validé ${(v0 - tGood).toFixed(1)} s après le début de la bonne lecture (trop lent)`)
+    else if (v0 < tGood + 1.6) out.push(`« loup » validé à ${v0.toFixed(1)} s, trop tôt pour la bonne lecture (dite à ${tGood.toFixed(1)} s) : l’erreur « lu » a été acceptée`)
+    else if (v0 - tGood > (flags ? 11 : 7)) out.push(`« loup » validé ${(v0 - tGood).toFixed(1)} s après le début de la bonne lecture (trop lent)`)
     if (r.validatedAt(1) === undefined) out.push('« avoir » lu ensuite : pas validé')
     return out
   },
@@ -77,6 +77,28 @@ export const scenarios = [
     lecture: 'l26-1b',
     audio: [s(3), sound('keyboard typing', 0), s(1), sound('keyboard typing', 1), s(1), sound('mouse click', 0), s(1), sound('door or wood knock', 0), s(1), sound('keyboard typing', 2), s(3)],
     check: (r) => (r.validatedAt(0) !== undefined ? ['un mot a été validé sans parler'] : []),
+  },
+  {
+    name: 'mots courts dits doucement (vraies voix, niveau divisé par 3) : cri, trop, bras, près, gris',
+    lecture: 'l26-1a',
+    tail: 10,
+    audio: [s(3), ...['cri', 'trop', 'bras', 'près', 'gris'].flatMap((w) => [{ ...good(w), gain: 0.33 }, s(1.3)]), s(4)],
+    check: (r) => [0, 1, 2, 3, 4].filter((i) => r.validatedAt(i) === undefined).map((i) => `mot court ${i + 1} pas validé`),
+  },
+  {
+    name: 'lettre muette dite (« grosse » pour « gros »), puis « gros », « bravo », « ogre »',
+    lecture: 'l26-2',
+    tail: 10,
+    audio: [s(3), bad('gros', 'grosse'), s(1.5), good('gros'), s(1.2), good('bravo'), s(1.2), good('ogre'), s(4)],
+    check: (r) => {
+      const out = []
+      const tGood = at(r, '« gros » bien lu')
+      const v0 = r.validatedAt(0)
+      if (v0 === undefined) out.push('« gros » bien lu après « grosse » : jamais validé')
+      else if (v0 < tGood + 0.5) out.push('« grosse » accepté pour « gros »')
+      ;[1, 2].forEach((i) => r.validatedAt(i) === undefined && out.push(`mot ${i + 1} lu ensuite : pas validé`))
+      return out
+    },
   },
   {
     name: 'paire : « boule » lu pour « poule », puis « poule »',

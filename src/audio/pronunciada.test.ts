@@ -83,6 +83,22 @@ describe('décision sur un mot', () => {
     const a = score([['l', -6, -7], ['u', -0.5, 6]])
     expect(findFault(a, undefined, null, LIMITS.word)?.kind).toBe('oubli')
   })
+  it('« grou » pour « gros » : le « o » est jugé contre « ou », noté à sa place', () => {
+    const g = confused(wordOf('gros'), { contrast: true })
+    expect(phones(g.word).map((p) => p.ipa)).toEqual(['g', 'ʁ', 'u', 's'])
+    expect(g.contrast).toEqual([false, false, true])
+    // Sans l'option (phrases) : le « o » reste, « ou » est seulement accepté en plus.
+    expect(phones(confused(wordOf('gros')).word)[2].ipa).toBe('o')
+    const a = score([['g', -0.2, 5], ['ʁ', -0.1, 6], ['o', -0.4, 4]])
+    // Bien lu : « ou » est nettement moins bon que « o ».
+    expect(findFault(a, score([['g', -0.2, 5], ['ʁ', -0.1, 6], ['u', -4.5, 1], ['s', -1, 0]]), g, LIMITS.word)).toBeNull()
+    // « grou » : « ou » est presque aussi bon.
+    const f = findFault(a, score([['g', -0.2, 5], ['ʁ', -0.1, 6], ['u', -0.9, 3], ['s', -1, 0]]), g, LIMITS.word)
+    expect(f?.kind).toBe('confusion')
+    expect(f?.slot).toBe(2)
+    // Dans une phrase, ce jugement n'est pas fait.
+    expect(findFault(a, score([['g', -0.2, 5], ['ʁ', -0.1, 6], ['u', -0.9, 3], ['s', -1, 0]]), g, LIMITS.sentence)).toBeNull()
+  })
 })
 
 describe('silences retirés', () => {

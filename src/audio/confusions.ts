@@ -43,6 +43,15 @@ export const CONFUSIONS: Record<string, string[]> = {
   œ: ['u', 'ɛ', 'ɔ'],
 }
 
+/**
+ * Sons jugés « l'un contre l'autre » : dans le mot avec confusions, le son attendu est REMPLACÉ par
+ * celui-ci (au lieu de l'accepter en plus). Le modèle note un vrai « ou » comme un bon /o/ (« trou »
+ * dit pour « trop » : /o/ 98 %) : accepter « ou » en plus ne montre aucun écart. Noté à part, « ou »
+ * reste nettement moins bon que /o/ quand c'est bien un « o » qui est dit (40 vraies voix : écart
+ * de -8,3 à -1,0) et presque aussi bon quand c'est un « ou » (5 vraies voix : -1,0 à -0,3).
+ */
+export const CONTRAST: Record<string, string> = { o: 'u', ɔ: 'u' }
+
 /** Son d'une lettre muette finale si l'enfant la prononce. */
 export const SILENT_LETTER: Record<string, string> = { s: 's', x: 's', z: 'z', t: 't', d: 'd', p: 'p', g: 'g' }
 
@@ -62,6 +71,8 @@ export interface Confused {
   extraLabels: string[]
   /** Pour chaque son du mot, les sons acceptés à sa place dans cette version (pour l'adulte). */
   confusions: string[][]
+  /** Sons jugés « l'un contre l'autre » (CONTRAST) : le son attendu n'est pas dans cette version. */
+  contrast: boolean[]
 }
 
 export interface ConfuseOptions {
@@ -75,6 +86,8 @@ export interface ConfuseOptions {
   traps?: TWord[]
   /** Seulement la lettre muette, pas de confusions de sons (petits mots). */
   silentOnly?: boolean
+  /** Juger « l'un contre l'autre » les sons de CONTRAST (mots seuls ; pas réglé pour les phrases). */
+  contrast?: boolean
 }
 
 const flat = (w: TWord) => w.syllables.flatMap((sy) => sy.phones)
@@ -91,7 +104,18 @@ export function confused(w: TWord, opts: ConfuseOptions = {}): Confused {
   const n = phones.length
   const traps = (opts.traps ?? []).map(flat).filter((t) => t.length === n)
   const confusions: string[][] = []
+  const contrast: boolean[] = []
   phones.forEach((ph, i) => {
+    // Son jugé contre un autre (« o » contre « ou ») : seul l'autre son reste à cette place.
+    const versus = opts.contrast && !opts.silentOnly ? CONTRAST[ph.ipa] : undefined
+    if (versus && traps.every((t) => t[i].ipa === ph.ipa)) {
+      ph.ipa = versus
+      ph.alts = []
+      confusions.push([versus])
+      contrast.push(true)
+      return
+    }
+    contrast.push(false)
     const have = new Set([ph.ipa, ...((ph.alts ?? []) as [string, number][]).map((a) => a[0])])
     const more: string[] = []
     const add = (x: string) => {
@@ -121,5 +145,5 @@ export function confused(w: TWord, opts: ConfuseOptions = {}): Confused {
     // Verbe ou mot en « -er » lu « ère » (gronder → « grondère ») : un r final en plus.
     else if (!sound && name.endsWith('er') && last.ipa === 'e') add('ʁ', `r de « ${name} »`)
   }
-  return { word: c, extra: extraLabels.length, extraLabels, confusions }
+  return { word: c, extra: extraLabels.length, extraLabels, confusions, contrast }
 }

@@ -14,6 +14,10 @@ lecteur débutant dit à sa place et où la lettre muette finale est un son facu
 Les phrases font pareil pour tous leurs mots à la fois (2 analyses au lieu de 7 ou 8).
 Les limites (`LIMITS` dans `decide.ts`) ont été réglées avec ce banc.
 
+Contre les bruits (clavier, souris, chocs) : `src/audio/voicing.ts` mesure le plus long son « tenu »
+(une voyelle dure, un clic non), le son en dehors du mot reconnu et, pour une phrase, la part du son
+que les mots reconnus expliquent. Un morceau qui échoue n'est ni validé ni compté comme une erreur.
+
 ## Mise en place
 
 ```bash
@@ -52,6 +56,10 @@ npx tsx bench/report.ts avant apres            # tableau par famille, avant / ap
 npx tsx bench/report.ts apres --liste          # détail des cas ratés
 ```
 
+Chaque résultat de mot garde les mesures brutes par son (`ph` : son, écart de confusion, indice
+« son oublié », indice « autre chose ») : on peut essayer d'autres limites sans rien recalculer.
+`--sans-garde` (phrases) note quand même les morceaux que les garde-fous contre le bruit ignorent.
+
 `--seuil 0.65` (défaut) est le seuil de Jérémie. Les notes du modèle sont gardées dans
 `bench/cache` : relancer après un changement de limites ne recalcule rien.
 
@@ -65,7 +73,7 @@ Exploration (pour régler les limites, pas pour juger) : `features2.ts` (mots : 
 
 `bench/e2e/run.mjs` ouvre le jeu construit dans Chromium sans écran, remplace le micro par une piste
 faite d'enregistrements du banc, et suit l'écran : erreur puis bonne lecture, mots enchaînés, mot
-répété, clavier sans parler, paire, phrase. Tout y est réel : découpage du micro, modèle téléchargé,
+répété, clavier sans parler, mots courts dits doucement, lettre muette dite, paire, phrase. Tout y est réel : découpage du micro, modèle téléchargé,
 fils d'analyse.
 
 ```bash
