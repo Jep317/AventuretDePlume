@@ -8,8 +8,10 @@ from fabrique.base import Bo, E, V
 from fabrique.ouvrage import Objet
 
 LARGEUR, HAUTEUR, PROFONDEUR = 0.11, 0.10, 0.06      # le sac
-DEPASSE, BANDE, EPAISSEUR = 0.06, 0.024, 0.004         # la sangle : ce qui dépasse de chaque côté, sa largeur, son épaisseur
-JOUR = 0.08                                           # l'air entre la sangle tenue et le sac : les doigts qui pincent n'entrent pas dans le sac
+DEPASSE, BANDE, EPAISSEUR = 0.03, 0.024, 0.004         # la sangle : ce qui dépasse de chaque côté, sa largeur, son épaisseur
+JOUR = 0.14                                           # l'air entre la sangle tenue et le sac : les doigts qui pincent n'entrent pas dans le sac
+# Réglés au contrôle (scene/sacoche.json) : sangle plus longue (prises à plus de 13 cm), le bras de Plume
+# passe dans sa tête et celui de Barnabé dans son ventre à la remise ; sac plus haut, les doigts y entrent.
 
 
 def decrire():
