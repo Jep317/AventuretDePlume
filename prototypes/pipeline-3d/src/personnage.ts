@@ -607,6 +607,22 @@ export class Personnage {
     }
   }
 
+  /**
+   * L'ouverture de la bouche de quelqu'un qui parle, à l'instant t (0 fermée, 1 grande ouverte) :
+   * des syllabes d'environ un cinquième de seconde, d'ouvertures inégales, et une courte pause
+   * toutes les deux secondes environ. Commun à tous les personnages : chacun l'ouvre selon sa
+   * propre charnière (fiche.charnieres.jaw), on n'y règle rien par personnage.
+   */
+  static parole(t: number): number {
+    const phrase = t % 2.4
+    if (phrase > 2.0) return 0                                            // la respiration
+    const s = Math.floor(t * 4.6)                                           // la syllabe
+    const u = t * 4.6 - s
+    const ouverture = 0.55 + 0.45 * Math.abs(Math.sin(s * 12.9898) * 43758.5453 % 1)
+    const fin = Math.min(1, (2.0 - phrase) / 0.12)                           // la dernière se referme
+    return ouverture * Math.sin(Math.PI * u) ** 2 * fin
+  }
+
   /** La mâchoire : 0 fermée, 1 ouverte en grand. */
   machoire(k: number): void {
     const h = this.fiche.charnieres.jaw
@@ -657,26 +673,32 @@ export class Personnage {
     for (const [n, k] of Object.entries(r)) this.retouche(n, k)
   }
 
-  /** Les yeux se tournent vers un point (repère du personnage), dans la limite de ce que l'œil peut montrer. */
+  /**
+   * Les yeux se tournent vers un point (repère du personnage), ENSEMBLE : une seule direction est
+   * calculée depuis le milieu des deux yeux, dans le repère de la tête, puis bornée doucement
+   * (côté et haut/bas séparément) à ce que l'œil le moins libre peut montrer. Les deux yeux font
+   * ensuite la même rotation à partir de leur repos : ils ne louchent pas et ne divergent jamais,
+   * même quand leurs axes s'écartent (yeux de chouette, d'oiseau) ou que la cible est trop loin.
+   */
   yeux(cible: Vector3 | null, poids = 1): void {
+    const Y = this.fiche.yeux
+    const cotes = (['L', 'R'] as const).filter((c) => Y[c] && this.os[Y[c].os])
+    if (!cible || poids <= 0) { for (const c of cotes) this.os[Y[c].os].quaternion.copy(this.reposLocal[Y[c].os]); return }
     const tete = this.tour('head')
     const inv = tete.clone().invert()
-    for (const c of ['L', 'R'] as const) {
-      const y = this.fiche.yeux[c]
-      const b = this.os[y.os]
-      if (!b) continue
-      if (!cible || poids <= 0) { b.quaternion.copy(this.reposLocal[y.os]); continue }
-      // Dans le repère de la tête au repos : de l'axe de l'œil vers la cible.
-      const pivot = this.position(y.os)
-      const vers = cible.clone().sub(pivot).normalize().applyQuaternion(inv)
-      const axe = v3(y.regard)
-      const q = new Quaternion().setFromUnitVectors(axe, vers)
-      const angle = 2 * Math.acos(Math.min(1, Math.abs(q.w)))
-      const max = y.libre * poids
-      if (angle > max) q.copy(UN).slerp(new Quaternion().setFromUnitVectors(axe, vers), max / angle)
-      else if (poids < 1) q.copy(UN).slerp(new Quaternion().setFromUnitVectors(axe, vers), poids)
-      this.orienter(b, tete.clone().multiply(q).multiply(this.repos[y.os]))
-    }
+    const milieu = new Vector3()
+    for (const c of cotes) milieu.add(this.position(Y[c].os))
+    milieu.divideScalar(Math.max(cotes.length, 1))
+    const vers = cible.clone().sub(milieu).applyQuaternion(inv)
+    if (vers.z < 0.05 * vers.length()) vers.z = 0.05 * vers.length()      // jamais vers l'arrière
+    // Les limites : un œil de dessin animé reste près du centre. Côté : au plus `libre` ;
+    // haut et bas : moins (les paupières et le masque cachent vite le bas de l'iris).
+    const libre = Math.min(...cotes.map((c) => Y[c].libre), 0.4) * poids
+    const doux = (x: number, m: number) => (m > 0 ? m * Math.tanh(x / m) : 0)
+    const lacet = doux(Math.atan2(vers.x, vers.z), libre)
+    const tangage = doux(Math.atan2(vers.y, Math.hypot(vers.x, vers.z)), libre * 0.6)
+    const q = new Quaternion().setFromAxisAngle(_v.set(0, 1, 0), lacet).multiply(new Quaternion().setFromAxisAngle(_v2.set(1, 0, 0), -tangage))
+    for (const c of cotes) this.orienter(this.os[Y[c].os], tete.clone().multiply(q).multiply(this.repos[Y[c].os]))
   }
 
   /**

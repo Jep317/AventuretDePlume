@@ -3,13 +3,15 @@
  "pieces": [
   "bonnet_nuit"
  ],
- "points": 24036,
+ "points": 24132,
  "jointes": [
+  "plume : hips et upperArmL",
+  "plume : hips et upperArmR",
   "plume : hips et head",
-  "plume : upperArmL et hips",
   "plume : shinL et hips",
-  "plume : upperArmR et hips",
-  "plume : shinR et hips"
+  "plume : shinR et hips",
+  "plume : head et upperArmL",
+  "plume : head et upperArmR"
  ],
  "lignes": [
   {
@@ -34,7 +36,7 @@
    "quoi": "mouvement « oui »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.009151908905171409
+   "pliure": 0.00947707794947287
   },
   {
    "quoi": "mouvement « non »",
@@ -52,7 +54,7 @@
    "quoi": "mouvement « triste »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.013944775213077335
+   "pliure": 0.013466219501235025
   },
   {
    "quoi": "expression « neutre »",
@@ -94,7 +96,7 @@
    "quoi": "bouche grande ouverte, tête baissée",
    "propre": true,
    "endroits": [],
-   "pliure": 0.035264867907573334
+   "pliure": 0.0345462210277309
   },
   {
    "quoi": "regard au bout de sa course",
@@ -145,7 +147,7 @@
    "axe": "z",
    "de": -0.5,
    "a": 1.6,
-   "propreDe": -0.225,
+   "propreDe": -0.25,
    "propreA": 1.6,
    "bute": "peau (hips) × foreArmL.avantbrasL"
   },
@@ -181,7 +183,7 @@
    "axe": "z",
    "de": 0.5,
    "a": -1.6,
-   "propreDe": 0.225,
+   "propreDe": 0.2375,
    "propreA": -1.6,
    "bute": "peau (hips) × foreArmR.avantbrasR"
   },

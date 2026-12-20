@@ -8,7 +8,7 @@ import {
   PCFSoftShadowMap, PerspectiveCamera, Scene as Scene3, SkeletonHelper, SkinnedMesh, SphereGeometry, SRGBColorSpace, Texture, Vector3, WebGLRenderer,
 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { Piece, type Fiche, type FichePiece, type Personnage } from './personnage'
+import { Piece, type Fiche, type FichePiece, Personnage } from './personnage'
 import { PLAN, PrendreMontrer, type Plan } from './prise'
 import { Releve, Tableau, type DefTableau, type Ressources } from './tableau'
 import './page.css'
@@ -205,7 +205,7 @@ function cadrer(nom: string): void {
   const k = H / 1.3
   const seul = mode === 'seul'
   const V: Record<string, number[]> = seul
-    ? { face: [C.x + 0.5 * k, H * 0.75, C.z - 3.3 * k, C.x, H * 0.5, C.z], cote: [C.x + 3.3 * k, H * 0.7, C.z - 0.3, C.x, H * 0.5, C.z], main: [C.x + 0.9 * k, H * 0.75, C.z - 1.3 * k, C.x - 0.2 * k, H * 0.45, C.z - 0.1], visage: [C.x + 0.25 * k, H * 0.9, C.z - 1.5 * k, C.x, H * 0.8, C.z] }
+    ? { face: [C.x + 0.5 * k, H * 0.75, C.z - 3.3 * k, C.x, H * 0.5, C.z], cote: [C.x + 3.3 * k, H * 0.7, C.z - 0.3, C.x, H * 0.5, C.z], main: [C.x + 0.9 * k, H * 0.75, C.z - 1.3 * k, C.x - 0.2 * k, H * 0.45, C.z - 0.1], visage: [C.x + 0.25 * Math.max(k, 0.8), H * 0.9, C.z - 1.5 * Math.max(k, 0.8), C.x, H * 0.8, C.z], profil: [C.x + 1.3 * Math.max(k, 0.8), H * 0.8, C.z - 0.3 * k, C.x, H * 0.8, C.z - 0.3 * k] }
     : { face: [C.x + 1.5, 1.25, C.z - 3.4, C.x - 0.05, 0.66 * Math.max(k, 0.85), C.z - 0.15], cote: [C.x + 3.6, 1.0, C.z - 0.35, C.x, 0.6, C.z - 0.25], main: [C.x + 0.85, 1.05, C.z - 1.25, C.x - 0.13, 0.62, C.z - 0.38], visage: [C.x + 0.35 * k, H * 0.92, C.z - 1.55 * k, C.x, H * 0.8, C.z] }
   const v = V[nom] ?? V.face
   camera.position.set(v[0], v[1], v[2])
@@ -298,6 +298,19 @@ function duree(): number {
   return m.genre === 'boucle' ? m.duree * 2 : m.genre === 'pose' ? m.duree * 2 + 2 : m.duree + 1
 }
 const lisse = (x: number) => { const k = Math.min(Math.max(x, 0), 1); return k * k * (3 - 2 * k) }
+// « Suit du regard » : comme quelqu'un qui regarde autour de lui. Le regard saute d'un point à
+// l'autre (en un quart de seconde), s'y pose un moment, et les points restent à distance de
+// conversation (2 tailles devant), un peu à gauche, à droite, en haut, en bas.
+const POINTS_REGARD: [number, number][] = [[0, 0], [0.5, 0.1], [0.5, -0.15], [0, 0], [-0.5, 0.05], [-0.3, 0.25], [0.2, -0.2], [0, 0]]
+function regardAtelier(t: number, hauteurYeux: number, H: number): Vector3 {
+  const tenue = 1.3
+  const i = Math.floor(t / tenue)
+  const a = POINTS_REGARD[((i - 1) % POINTS_REGARD.length + POINTS_REGARD.length) % POINTS_REGARD.length]
+  const b = POINTS_REGARD[i % POINTS_REGARD.length]
+  const k = lisse((t - i * tenue) / 0.25)
+  const x = a[0] + (b[0] - a[0]) * k, y = a[1] + (b[1] - a[1]) * k
+  return new Vector3(x * H, hauteurYeux + y * H, 2 * H)
+}
 function poserSeul(): void {
   const b = P.b
   const m = b.fiche.mouvements.find((x) => x.nom === atelier.mouvement)!
@@ -305,9 +318,9 @@ function poserSeul(): void {
   b.mouvoir(t, couches)
   b.poserPieds()
   const clin = Math.max(0, 1 - Math.abs((t % 3.1) - 0.4) / 0.09)
-  b.exprimer({ [atelier.expression]: 1 }, { paupieres: clin * 0.92, machoire: atelier.parle ? 0.5 * Math.abs(Math.sin(t * 9)) * (0.5 + 0.5 * Math.sin(t * 2.3) ** 2) : 0 })
+  b.exprimer({ [atelier.expression]: 1 }, { paupieres: clin * 0.92, machoire: atelier.parle ? Personnage.parole(t) : 0 })
   const H = b.fiche.taille
-  b.yeux(atelier.regard ? new Vector3(0.6 * H * Math.sin(t * 1.1), H * (0.8 + 0.25 * Math.sin(t * 0.7)), 1.2 * H) : null)
+  b.yeux(atelier.regard ? regardAtelier(t, b.fiche.yeux.L.centre[1], H) : null)
   b.pendre()
   b.racine.updateMatrixWorld(true)
 }

@@ -134,19 +134,21 @@ def decrire():
         p.oeil(nom, s, oeil_c[nom], oeil_r[nom], (HEADC, HEADR), rayon=0.079, visible=VISIBLE, aplati=0.5, iris=(0.008, 0.0),
                couleurs=dict(blanc=K['face'], iris=K['iris'], irisClair=K['irisLight'], pupille=K['pupil']), paupiere=dict(couleur=K['body'], repos=0.05, ferme=0.075))
     p.forme(E('menton', 'head', on(0, -0.2, 0.86), V(0.1, 0.075, 0.04), R=Rx(0.2), paint=paint_masque), T_)       # le bas du masque, sous le bec
-    # Le bec : petit, large et bombé, la pointe vers le bas. Le bas du bec est la mâchoire.
+    # Le bec : petit, large et bombé, la pointe vers le bas. Le bas du bec est la mâchoire : il est
+    # posé SOUS la pointe du haut et dirigé vers l'avant, pour que, de face, on le voie s'abaisser
+    # et l'intérieur sombre apparaître quand elle parle (sinon il recule derrière la pointe).
     BK = on(0, -0.02, 0.975)
-    du, dbas = unit(V(0, -0.8, 0.6)), unit(V(0, -0.78, 0.62))
+    du, dbas = unit(V(0, -0.72, 0.7)), unit(V(0, -0.5, 0.87))
 
     def paint_bec(P):
         col = np.tile(K['beak'], (len(P), 1))
         col[ellipse(P, BK + V(-0.006, 0.022, 0.034), Rx(-0.55), 0.02, 0.007, 0.02)] = K['beakLight']     # le reflet
         return col
-    p.forme(E('bec', 'head', BK + V(0, 0.004, 0.004), V(0.0475, 0.03, 0.04), paint=paint_bec, proxy='corps'), T_)
-    p.forme(C('becPointe', 'head', BK + V(0, 0.0, 0.006), BK + V(0, 0.0, 0.006) + du * 0.05, 0.04, 0.006, plat=0.8, face=Zf, paint=paint_bec), T_)
-    JB = BK + V(0, -0.02, -0.006)
-    p.machoire(BK + V(0, -0.012, -0.03), JB + dbas * 0.04, 0.6,
-               [C('machoire', 'jaw', JB, JB + dbas * 0.04, 0.03, 0.006, plat=0.7, face=Zf, couleur=K['beakDark'], proxy='corps', partie='head')], tris=600)
+    p.forme(E('bec', 'head', BK + V(0, 0.006, 0.006), V(0.0475, 0.03, 0.04), paint=paint_bec, proxy='corps'), T_)
+    p.forme(C('becPointe', 'head', BK + V(0, 0.002, 0.008), BK + V(0, 0.002, 0.008) + du * 0.042, 0.038, 0.006, plat=0.8, face=Zf, paint=paint_bec), T_)
+    JB = BK + V(0, -0.022, 0.012)
+    p.machoire(BK + V(0, -0.012, -0.02), JB + dbas * 0.03, 0.5,
+               [C('machoire', 'jaw', JB, JB + dbas * 0.03, 0.028, 0.008, plat=0.7, face=Zf, couleur=K['beakDark'], proxy='corps', partie='head')], tris=600)
     p.sourcils(haut=0.02, penche=0.42)
 
     # Les retouches de forme et les expressions : elle n'a pas de lèvres, ce sont les joues qui sourient.
