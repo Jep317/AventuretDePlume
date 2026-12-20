@@ -15,11 +15,23 @@ export interface VolDesc {
   genre: 'corps' | 'membre' | 'doigt' | 'souple' | 'objet' | 'meuble'
   /** e : œuf (centre, orientation, rayons) ; c : boudin (deux bouts, rayon) ; b : boîte ; y : cylindre debout. */
   k: 'e' | 'c' | 'b' | 'y'
+  /** La couleur de la forme affichée (pour une piste qui rejoue ce relevé avec ses propres formes). */
+  couleur?: number
 }
 
 export const LARGEUR = 10
 
 type Ecrit = (out: Float32Array, o: number) => void
+
+/** La couleur de la première forme affichée sous ce nœud. */
+function couleurDe(o: Object3D): number | undefined {
+  let c: number | undefined
+  o.traverse((x) => {
+    const m = (x as Mesh).material as { color?: { getHex(): number } } | undefined
+    if (c === undefined && (x as Mesh).isMesh && m && m.color) c = m.color.getHex()
+  })
+  return c
+}
 
 const _p = new Vector3()
 const _q = new Quaternion()
@@ -69,9 +81,10 @@ export class Releve {
       if (main && gros < 0.012) return
       const genre: VolDesc['genre'] = partie === 'souple' ? 'souple' : main && v.k === 'c' ? 'doigt' : 'corps'
       const id = `${qui}.${partie}.${n++}`
+      const couleur = couleurDe(o)
       if (v.k === 'e') {
         const r = v.r as number[]
-        this.add({ id, qui, partie, genre, k: 'e' }, (out, i) => {
+        this.add({ id, qui, partie, genre, k: 'e', couleur }, (out, i) => {
           o.matrixWorld.decompose(_p, _q, _s)
           out.set([_p.x, _p.y, _p.z, _q.x, _q.y, _q.z, _q.w, r[0] * _s.x, r[1] * _s.y, r[2] * _s.z], i)
         })
@@ -79,7 +92,7 @@ export class Releve {
         const r = v.r as number
         const len = v.len ?? 0
         const y0 = v.inset ? Math.min(r, len / 2) : 0
-        this.add({ id, qui, partie, genre, k: 'c' }, (out, i) => {
+        this.add({ id, qui, partie, genre, k: 'c', couleur }, (out, i) => {
           o.matrixWorld.decompose(_p, _q, _s)
           _a.set(0, y0, 0).applyMatrix4(o.matrixWorld)
           _b.set(0, len - y0, 0).applyMatrix4(o.matrixWorld)
@@ -87,7 +100,7 @@ export class Releve {
         })
       } else {
         const h = v.h!
-        this.add({ id, qui, partie, genre, k: 'b' }, (out, i) => {
+        this.add({ id, qui, partie, genre, k: 'b', couleur }, (out, i) => {
           o.matrixWorld.decompose(_p, _q, _s)
           out.set([_p.x, _p.y, _p.z, _q.x, _q.y, _q.z, _q.w, h[0] * _s.x, h[1] * _s.y, h[2] * _s.z], i)
         })
@@ -98,7 +111,7 @@ export class Releve {
     c.volumes().forEach((vol, idx) => {
       const partie = noms[vol.n]
       if (!partie) return
-      this.add({ id: `${qui}.${partie}.membre`, qui, partie, genre: 'membre', k: 'c' }, (out, i) => {
+      this.add({ id: `${qui}.${partie}.membre`, qui, partie, genre: 'membre', k: 'c', couleur: couleurDe(c.parts[partie as keyof typeof c.parts]) }, (out, i) => {
         const w = c.volumes()[idx]
         out.set([w.a.x, w.a.y, w.a.z, w.b.x, w.b.y, w.b.z, w.r, 0, 0, 0], i)
       })
@@ -107,7 +120,7 @@ export class Releve {
 
   /** Une boîte ou une boule qui suit un objet affiché. */
   objet(qui: string, o: Object3D, taille: [number, number, number], rond: boolean): void {
-    this.add({ id: qui, qui, partie: 'objet', genre: 'objet', k: rond ? 'e' : 'b' }, (out, i) => {
+    this.add({ id: qui, qui, partie: 'objet', genre: 'objet', k: rond ? 'e' : 'b', couleur: couleurDe(o) }, (out, i) => {
       o.updateMatrixWorld(true)
       o.matrixWorld.decompose(_p, _q, _s)
       out.set([_p.x, _p.y, _p.z, _q.x, _q.y, _q.z, _q.w, taille[0] / 2, taille[1] / 2, taille[2] / 2], i)

@@ -121,24 +121,28 @@ function choses(sc: Scene2, m: Moment2): Chose[] {
   return out
 }
 
-interface Suivi { genre: string; a: string; b: string; t0: number; t1: number; pire: number; tPire: number; images: number }
+export interface Suivi { genre: string; a: string; b: string; t0: number; t1: number; pire: number; tPire: number; images: number }
 
-function main(): void {
-  const args = process.argv.slice(2)
-  const detail = args.includes('--detail')
-  const nomScene = args.find((a) => !a.startsWith('--')) ?? 'scene-a'
-  const banc = JSON.parse(readFileSync(new URL('../commun/banc.json', import.meta.url), 'utf8')) as BancDef
-  const scene = JSON.parse(readFileSync(new URL(`../commun/${nomScene}.json`, import.meta.url), 'utf8')) as SceneDef
-  let sc: Scene2
-  try {
-    sc = planifier2(banc, scene, TROUPE_2D)
-  } catch (e) {
-    if (e instanceof Refus) {
-      console.log('SCÈNE REFUSÉE :', e.message)
-      return
-    }
-    throw e
-  }
+export interface Rapport {
+  images: number
+  fige: Suivi[]
+  strict: Suivi[]
+  ecartMax: number
+  ecartT: number
+  horsPortee: number
+  glisseMax: number
+  glisseT: number
+  etireMax: number
+  courtMin: number
+  courtT: number
+  sautMax: number
+  sautQuoi: string
+}
+const duree = (s: Suivi) => s.images / IPS
+export const endroits = (l: Suivi[]) => new Set(l.map((s) => `${s.genre}|${s.a}|${s.b}`)).size
+
+/** Contrôle une scène planifiée, image par image. */
+export function controler(sc: Scene2): Rapport {
   const N = Math.round(sc.duree * IPS)
   const ouverts = new Map<string, Suivi>()
   const finis: Suivi[] = []
@@ -296,12 +300,30 @@ function main(): void {
   }
   finis.push(...ouverts.values())
 
-  const duree = (s: Suivi) => s.images / IPS
   const fige = finis.filter((s) => s.genre !== 'saute de couche' && s.pire > FIGE.profondeur && duree(s) > FIGE.duree)
   const strict = finis.filter((s) => s.pire > STRICT.profondeur)
-  const endroits = (l: Suivi[]) => new Set(l.map((s) => `${s.genre}|${s.a}|${s.b}`)).size
+  return { images: N + 1, fige, strict, ecartMax, ecartT, horsPortee, glisseMax, glisseT, etireMax, courtMin, courtT, sautMax, sautQuoi }
+}
+
+function main(): void {
+  const args = process.argv.slice(2)
+  const detail = args.includes('--detail')
+  const nomScene = args.find((a) => !a.startsWith('--')) ?? 'scene-a'
+  const banc = JSON.parse(readFileSync(new URL('../commun/banc.json', import.meta.url), 'utf8')) as BancDef
+  const scene = JSON.parse(readFileSync(new URL(`../commun/${nomScene}.json`, import.meta.url), 'utf8')) as SceneDef
+  let sc: Scene2
+  try {
+    sc = planifier2(banc, scene, TROUPE_2D)
+  } catch (e) {
+    if (e instanceof Refus) {
+      console.log('SCÈNE REFUSÉE :', e.message)
+      return
+    }
+    throw e
+  }
+  const { images, fige, strict, ecartMax, ecartT, horsPortee, glisseMax, glisseT, etireMax, courtMin, courtT, sautMax, sautQuoi } = controler(sc)
   const cm = (v: number) => (v * 100).toFixed(1) + ' cm'
-  console.log(`Piste pantin 2D, ${scene.nom} : ${sc.duree.toFixed(1)} s, ${N + 1} images.`)
+  console.log(`Piste pantin 2D, ${scene.nom} : ${sc.duree.toFixed(1)} s, ${images} images.`)
   console.log(`Seuils figés (plus de 1 cm, plus de 0,1 s) : ${fige.length} défauts en ${endroits(fige)} endroits.`)
   console.log(`Lecture stricte (plus de 3 mm, même une image) : ${strict.length} défauts en ${endroits(strict)} endroits.`)
   for (const g of ['traversée', 'ordre faux', 'saute de couche', 'devant un œil']) console.log(`  ${g} : ${strict.filter((s) => s.genre === g).length} (figés : ${fige.filter((s) => s.genre === g).length})`)
@@ -316,4 +338,4 @@ function main(): void {
   const sortie = args.find((a) => a.startsWith('--json='))
   if (sortie) writeFileSync(sortie.slice(7), JSON.stringify({ scene: scene.nom, duree: sc.duree, fige: { defauts: fige.length, endroits: endroits(fige) }, strict: { defauts: strict.length, endroits: endroits(strict), liste: strict }, ecartMax, horsPortee, glisseMax, etireMax, courtMin, sautMax, sautQuoi }, null, 1))
 }
-main()
+if (process.argv[1]?.endsWith('controle2d.ts')) main()
