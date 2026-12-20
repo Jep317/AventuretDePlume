@@ -1,0 +1,43 @@
+{
+  "petitsMots": ["un", "une", "le", "la", "les", "des", "de", "à", "a", "et", "est", "dans", "sur", "pour", "il", "elle", "je", "tu", "me", "ne", "pas", "en", "va", "mon", "y"],
+  "lexique": {
+    "Plume": "p l u m muet-e",
+    "ta": "t a",
+    "ton": "t on",
+    "te": "t e",
+    "toi": "t oi",
+    "moi": "m oi",
+    "es": "e-ouvert muet-s",
+    "au": "au",
+    "poste": "p o s t muet-e",
+    "frère": "f r e-grave r muet-e",
+    "ferme": "f e-ouvert r m muet-e",
+    "arrive": "a rr i v muet-e",
+    "voir": "v oi r",
+    "soir": "s oi r",
+    "bruit": "b r ui muet-t",
+    "écris": "e-aigu c-k r i muet-s",
+    "parti": "p a r t i",
+    "dors": "d o r muet-s",
+    "tôt": "t o-circ muet-t",
+    "fontaine": "f on t ai n muet-e",
+    "aider": "ai d er-final",
+    "bon": "b on",
+    "donne": "d o nn muet-e",
+    "sacoche": "s a c-k o ch muet-e",
+    "vas": "v a muet-s",
+    "lettres": "l e-ouvert tt r muet-e muet-s"
+  },
+  "lettres": [
+    {"id": "d1-1", "genre": "petit mot", "de": "rosalie", "fait": "être sur la place un mardi soir", "dictees": ["d1"], "mots": [{"dictee": "d1", "mot": "mardi"}, {"dictee": "d1", "mot": "il-y-a"}, {"dictee": "d1", "mot": "repas"}], "texte": "Plume, mardi, il y a un repas à la fontaine. Passe le soir !"},
+    {"id": "d1-2", "genre": "à porter", "de": "la sœur de Barnabé", "fait": "porter la lettre à Barnabé", "dictees": ["d1"], "mots": [{"dictee": "d1", "mot": "il-y-a"}, {"dictee": "d1", "mot": "lit"}, {"dictee": "d1", "mot": "mardi"}, {"dictee": "d1", "mot": "avec"}], "texte": "Mon frère, il y a un lit pour toi chez moi. Ferme la poste et arrive mardi avec ton sac."},
+    {"id": "d1-3", "genre": "petit mot", "de": "margot", "fait": "aller au port un mardi", "dictees": ["d1"], "mots": [{"dictee": "d1", "mot": "mardi"}, {"dictee": "d1", "mot": "ane"}, {"dictee": "d1", "mot": "avec"}], "texte": "Plume, mardi, un âne arrive au port avec un sac. Va le voir !"},
+    {"id": "d2-1", "genre": "petit mot", "de": "margot", "fait": "aller dans la rue de Mirabou", "dictees": ["d2"], "mots": [{"dictee": "d2", "mot": "ecouter"}, {"dictee": "d2", "mot": "beaucoup"}, {"dictee": "d2", "mot": "rue"}], "texte": "Plume, va écouter : il y a beaucoup de bruit dans la rue !"},
+    {"id": "d2-2", "genre": "à porter", "de": "le vieil ami du capitaine", "fait": "porter la lettre au capitaine", "dictees": ["d2"], "mots": [{"dictee": "d2", "mot": "jour"}, {"dictee": "d2", "mot": "tout-a-coup"}, {"dictee": "d2", "mot": "plus"}], "texte": "Un jour, tout à coup, tu es parti sur ton bateau. Tu ne m’écris plus ?"},
+    {"id": "d2-3", "genre": "petit mot", "de": "lucien", "fait": "aller dans la rue de Mirabou le soir", "dictees": ["d2"], "mots": [{"dictee": "d2", "mot": "jour"}, {"dictee": "d2", "mot": "beaucoup"}, {"dictee": "d2", "mot": "plus"}], "texte": "Plume, le jour, je dors beaucoup. Passe le soir, pas plus tôt !"},
+    {"id": "d3-1", "genre": "petit mot", "de": "milo", "fait": "aller sur la place et toucher la fontaine", "dictees": ["d3"], "mots": [{"dictee": "d3", "mot": "ballon"}, {"dictee": "d3", "mot": "alors"}], "texte": "Plume, mon ballon est dans la fontaine ! Alors, tu vas m’aider ?"},
+    {"id": "d3-2", "genre": "à porter", "de": "un ami", "fait": "porter la lettre à Milo", "dictees": ["d3"], "mots": [{"dictee": "d3", "mot": "garcon"}, {"dictee": "d3", "mot": "belle"}, {"dictee": "d3", "mot": "fleur"}], "texte": "Tu es un bon garçon. Je te donne une belle fleur pour Mila."},
+    {"id": "d3-3", "genre": "petit mot", "de": "hector", "fait": "aller au port le matin", "dictees": ["d3"], "mots": [{"dictee": "d3", "mot": "nature"}, {"dictee": "d3", "mot": "belle"}, {"dictee": "d3", "mot": "arriver"}], "texte": "Plume, la nature est belle le matin. Passe au port : un bateau va arriver !"},
+    {"id": "m-123-1", "genre": "petit mot", "de": "barnabe", "fait": "aller à la poste un mardi matin", "dictees": ["d1", "d2", "d3"], "mots": [{"dictee": "d1", "mot": "mardi"}, {"dictee": "d1", "mot": "il-y-a"}, {"dictee": "d1", "mot": "avec"}, {"dictee": "d2", "mot": "beaucoup"}, {"dictee": "d3", "mot": "alors"}], "texte": "Mardi, il y a beaucoup de lettres. Alors passe à la poste avec ta sacoche, le matin !"}
+  ]
+}

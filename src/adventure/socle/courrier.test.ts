@@ -147,6 +147,11 @@ describe('courrier du jour : ce que l’enfant peut lire seul, d’après le soc
     expect(lire('Un hippopotame.', { d1: 2 }, ['un'])).toEqual({ un: 'petit-mot', hippopotame: 'sans-decoupage' })
   })
 
+  it('les mots appris à plusieurs se lisent d’un bloc', () => {
+    const r = lire('Tout à coup, il y a un âne. Il y a tout !', { d1: 2, d2: 2 }, ['un'])
+    expect(r).toEqual({ 'tout à coup': 'seul', 'il y a': 'seul', un: 'petit-mot', âne: 'seul', tout: 'sans-decoupage' })
+  })
+
   it('une élision se lit en deux temps, et chaque mot n’est rendu qu’une fois', () => {
     const r = readingOf('L’âne, l’âne !', lexique, buildSocle({ etoiles: { d1: 2 } }), ['le'])
     expect(r.map((m) => `${m.mot} ${m.lecture}`)).toEqual(["l' petit-mot", 'âne seul'])

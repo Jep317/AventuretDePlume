@@ -132,13 +132,17 @@ export interface MotLu {
  */
 export function readingOf(texte: string, lexique: Record<string, Decoupage>, socle: Socle, petitsMots: readonly string[] = []): MotLu[] {
   const parMot = new Map(Object.entries(lexique).map(([mot, d]) => [plain(mot), d]))
+  // Les mots appris à plusieurs (« il y a », « tout à coup ») se lisent d'un bloc : les plus longs d'abord.
+  const groupes = Object.keys(lexique)
+    .map(words)
+    .filter((g) => g.length > 1)
+    .sort((a, b) => b.length - a.length)
   const entiers = new Set(petitsMots.map(plain))
   const vus = new Set<string>()
   const out: MotLu[] = []
-  // Une élision se lit en deux temps : « l'âne » donne « l' » puis « âne ».
-  for (const brut of words(texte).flatMap((w) => (w.includes("'") ? [w.slice(0, w.indexOf("'") + 1), w.slice(w.indexOf("'") + 1)] : [w])).filter(Boolean)) {
+  const lire = (brut: string) => {
     const cle = plain(brut) || brut
-    if (vus.has(brut)) continue
+    if (vus.has(brut)) return
     vus.add(brut)
     const d = parMot.get(cle)
     if (entiers.has(cle) || (brut.endsWith("'") && entiers.has(plain(brut.slice(0, -1) + 'e')))) out.push({ mot: brut, lecture: 'petit-mot', manquent: [] })
@@ -147,6 +151,18 @@ export function readingOf(texte: string, lexique: Record<string, Decoupage>, soc
       const r = readability(d, socle)
       out.push({ mot: brut, lecture: r.seul ? 'seul' : 'avec-aide', manquent: r.manquent })
     }
+  }
+  const mots = words(texte)
+  for (let i = 0; i < mots.length; ) {
+    const groupe = groupes.find((g) => g.every((m, j) => mots[i + j] === m))
+    if (groupe) {
+      lire(groupe.join(' '))
+      i += groupe.length
+      continue
+    }
+    // Une élision se lit en deux temps : « l'âne » donne « l' » puis « âne ».
+    const w = mots[i++]
+    for (const brut of w.includes("'") ? [w.slice(0, w.indexOf("'") + 1), w.slice(w.indexOf("'") + 1)] : [w]) if (brut) lire(brut)
   }
   return out
 }
