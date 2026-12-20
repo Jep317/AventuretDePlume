@@ -29,3 +29,5 @@ bench/models
 bench/cache
 bench/results
 bench/__pycache__
+bench/e2e/.profil
+bench/e2e/.piste.wav

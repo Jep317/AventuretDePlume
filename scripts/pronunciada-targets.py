@@ -15,7 +15,11 @@ from pronunciada.core import phones_for
 
 # Erreurs du dictionnaire français de Pronunciada (vérifiées à l'oreille) : mot -> sons corrects.
 # « est » y est lu /ɛst/ (le point cardinal) et « un » /yn/ : on remet /ɛ/ et /ɛ̃/.
-FIX = {"est": ["ɛ"], "un": ["ɛ̃"]}
+# Mais le modèle a appris avec ce dictionnaire : sur de vraies voix (Common Voice), il entend
+# « un » comme /yn/ presque à chaque fois (note 1 % avec /ɛ̃/ seul). /yn/ reste donc accepté pour
+# « un » (le modèle ne sépare pas « un » de « une »). Pour « est », /ɛ/ marche bien ; le t muet
+# n'y est pas jugé (sentence.ts), le modèle l'« entend » même quand il n'est pas dit.
+FIX = {"est": [["ɛ", []]], "un": [["ɛ̃", [["yn", 0.0]]]]}
 
 
 def fix(target):
@@ -23,7 +27,7 @@ def fix(target):
         ipa = FIX.get(w["text"].lower())
         if ipa:
             w["syllables"] = [{**w["syllables"][0], "phones": [
-                {"ipa": x, "nucleus": i == 0, "alts": [], "tense": None, "length": None} for i, x in enumerate(ipa)]}]
+                {"ipa": x, "nucleus": i == 0, "alts": alts, "tense": None, "length": None} for i, (x, alts) in enumerate(ipa)]}]
     return target
 
 

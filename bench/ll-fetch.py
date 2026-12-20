@@ -46,10 +46,12 @@ def http(url, tries=6):
             if e.code == 404:
                 return None
             wait = int(e.headers.get("retry-after") or 5)
+            print(f"  HTTP {e.code}, attente {wait} s : {url[-60:]}", file=sys.stderr, flush=True)
             if wait > 120:
                 raise SystemExit(f"Wikimedia demande d'attendre {wait} s : arrêt, à relancer plus tard.")
             time.sleep(wait + 1 + k)
-        except Exception:
+        except Exception as e:
+            print(f"  {type(e).__name__} : {url[-60:]}", file=sys.stderr, flush=True)
             time.sleep(3 + 2 * k)
     return None
 
@@ -86,10 +88,25 @@ def fetch(sp, w, url, state):
         return
     name = url.rsplit("/", 1)[1]
     mp3 = url.replace("/commons/", "/commons/transcoded/") + "/" + name + ".mp3"
-    data = http(mp3)
-    time.sleep(1)
-    if not data:
-        state["files"][key] = ""
+    # Un MP3 pas encore préparé par Wikimedia répond 429 (« réessayez dans 10 s ») : on attend ce délai,
+    # puis on passe au fichier suivant ; celui-ci sera redemandé à un passage suivant.
+    try:
+        with urllib.request.urlopen(urllib.request.Request(mp3, headers=UA), timeout=60) as r:
+            data = r.read()
+        time.sleep(1)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            state["files"][key] = ""
+            time.sleep(1)
+            return
+        wait = int(e.headers.get("retry-after") or 10)
+        if wait > 120:
+            raise SystemExit(f"Wikimedia demande d'attendre {wait} s : arrêt, à relancer plus tard.")
+        state.setdefault("later", {})[key] = state.get("later", {}).get(key, 0) + 1
+        time.sleep(wait + 1)
+        return
+    except Exception:
+        time.sleep(5)
         return
     h = hashlib.sha1(key.encode()).hexdigest()[:12]
     wav = os.path.join(OUT, f"{h}.wav")
@@ -131,15 +148,28 @@ def main():
     discover([(sp, w) for w in game for sp in SPEAKERS[:20]], state)
     discover([(sp, w) for w in neigh for sp in SPEAKERS[:6]], state)
     have = lambda w: [(sp, state["known"].get(f"{sp}|{w}")) for sp in SPEAKERS if state["known"].get(f"{sp}|{w}")]
+    # Ordre : mots signalés par Jérémie d'abord ; pour chaque mot, 3 voix puis ses voisins (erreurs
+    # réelles), et à la fin les voix restantes. Le banc peut ainsi servir avant la fin du téléchargement.
+    first = "loup gros trois bravo ogre abricot jardin cadeau mouche mousse boisson premier gronder bonbons poule boule une les sous".split()
+    order = [w for w in first if w in game] + [w for w in game if w not in first]
     jobs = []
-    for w in game:
-        jobs += [(sp, w, u) for sp, u in have(w)[:PER_GAME_WORD]]
-    for w in neigh:
-        jobs += [(sp, w, u) for sp, u in have(w)[:1]]
+    seen = set()
+    for w in order:
+        jobs += [(sp, w, u) for sp, u in have(w)[:3]]
+        for n in state["neighbours"].get(w, []):
+            if n[0] not in seen:
+                seen.add(n[0])
+                jobs += [(sp, n[0], u) for sp, u in have(n[0])[:1]]
+    for w in order:
+        jobs += [(sp, w, u) for sp, u in have(w)[3:PER_GAME_WORD]]
+    jobs = [j for j in jobs if f"{j[0]}|{j[1]}" not in state["files"]]
+    # Fichiers déjà refusés (pas prêts) : après les autres.
+    late = state.get("later", {})
+    jobs.sort(key=lambda j: late.get(f"{j[0]}|{j[1]}", 0))
     print(f"{len(jobs)} enregistrements à récupérer", file=sys.stderr, flush=True)
     for k, (sp, w, u) in enumerate(jobs):
         fetch(sp, w, u, state)
-        if k % 25 == 0:
+        if k % 4 == 0:
             json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False)
             print(f"{k}/{len(jobs)} · {sum(1 for v in state['files'].values() if v)} fichiers", file=sys.stderr, flush=True)
     json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False)

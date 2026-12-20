@@ -19,6 +19,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !imp
 }
 
 // Outils de diagnostic (console) : analyse d'enregistrements par Claude, sans effet sur le jeu.
-void Promise.all([import('./audio/pronunciada'), import('./audio/sentence'), import('./audio/pronCheck')]).then(([p, s, c]) => {
-  ;(window as unknown as { __plumeDebug: object }).__plumeDebug = { ...p, ...s, ...c }
+void Promise.all([import('./audio/pronunciada'), import('./audio/sentence'), import('./audio/pronCheck'), import('./state/store')]).then(([p, s, c, st]) => {
+  ;(window as unknown as { __plumeDebug: object }).__plumeDebug = { ...p, ...s, ...c, updateSettings: st.updateSettings, getState: st.getState }
 })

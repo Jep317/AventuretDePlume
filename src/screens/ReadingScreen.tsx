@@ -168,6 +168,8 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
 
   const finish = (h: boolean[]) => {
     clearTimeout(nudgeTimer.current)
+    over.current = true
+    queue.current = []
     listener.current?.stop()
     listener.current = null
     googleListener.current?.stop()
@@ -272,8 +274,10 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
             ? 'readingIntroSentences'
             : 'readingIntroWords'
     setText(say(intro))
+    over.current = false
     return () => {
       clearTimeout(nudgeTimer.current)
+      over.current = true
       listener.current?.stop()
       listener.current = null
       googleListener.current?.stop()
@@ -318,7 +322,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
                 segStartAt.current = performance.now()
               },
             })
-          : listenPronunciada((samples) => segmentRef.current(samples), onState)
+          : listenPronunciada((samples) => segmentRef.current(samples), onState, { onStart: () => (segStartAt.current = performance.now()) })
       } else listener.current = listen((a, f, i) => heardRef.current(a, f, i), onState)
       armNudge()
     }
@@ -353,13 +357,49 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [micOn, end, engine, pronGoogle])
 
-  /** Pronunciada : un morceau enregistré est évalué par rapport au mot attendu, sans rien ajouter. */
-  const onSegment = async (samples: Float32Array) => {
+  /**
+   * Pronunciada : les morceaux enregistrés sont jugés un par un, dans l'ordre. Chacun est comparé au
+   * mot affiché quand son tour arrive : après une erreur, la bonne lecture qui suit n'attend pas
+   * derrière une autre analyse ; et un mot lu pendant que le précédent s'allume compte pour le suivant.
+   */
+  const queue = useRef<{ samples: Float32Array; startAt: number }[]>([])
+  const draining = useRef(false)
+  const over = useRef(false)
+  const onSegment = (samples: Float32Array) => {
+    if (over.current) return
+    queue.current.push({ samples, startAt: segStartAt.current })
+    // Appareil lent : on ne garde que les deux derniers morceaux.
+    while (queue.current.length > 2) queue.current.shift()
+    void drain()
+  }
+  const drain = async () => {
+    if (draining.current) return
+    draining.current = true
+    try {
+      while (queue.current.length && !over.current) {
+        // Un mot vient d'être validé : on attend que le suivant soit affiché.
+        if (st.current.busy) {
+          await new Promise((r) => setTimeout(r, 60))
+          continue
+        }
+        const seg = queue.current.shift()!
+        try {
+          if (sentences) await sentenceSegment(seg.samples, st.current.index, seg.startAt)
+          else await wordSegment(seg.samples)
+        } catch {
+          // analyse manquée : le morceau suivant la remplace
+        }
+      }
+    } finally {
+      draining.current = false
+    }
+  }
+
+  /** Un morceau évalué par rapport au mot attendu, sans rien ajouter. */
+  const wordSegment = async (samples: Float32Array) => {
     const s = st.current
-    if (s.busy) return
     const i = s.index
     const it = items[i]
-    if (sentences) return sentenceSegment(samples, i)
     const sk = startSeek()
     const v = await scoreWord(samples, it.text).finally(() => endSeek(sk))
     if (!v || st.current.index !== i || st.current.busy) return
@@ -368,12 +408,13 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     lastRef.current = `${verdictText(v, it.text)} · morceau ${secs} s`
     setLast(lastRef.current)
     if (v.ok) return success()
+    // Un autre morceau attend déjà (l'enfant a relu) : pas de réaction à celui-ci.
+    if (queue.current.length) return
     armNudge()
-    // Paires : même petit rappel que le moteur actuel si c'est l'autre mot de la paire qui est accepté.
+    // Paires : même petit rappel que le moteur actuel si c'est l'autre mot de la paire qui est reconnu.
     if (l.kind === 'paires' && !s.warned.has(i)) {
       const partner = l.rows[it.row].items[1 - it.col]
-      const pv = partner ? await scoreWord(samples, partner) : null
-      if (pv?.ok && st.current.index === i) {
+      if (partner && v.trap === partner) {
         // Dit une seule fois par exercice (Jérémie : énervant à chaque paire) ; ensuite Plume encourage sans parler.
         const first = s.warned.size === 0
         s.warned.add(i)
@@ -430,21 +471,21 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   partialRef.current = onPartial
 
   /** Après un silence : contrôle complet du morceau (erreurs proches comprises). */
-  const sentenceSegment = async (samples: Float32Array, i: number) => {
+  const sentenceSegment = async (samples: Float32Array, i: number, startAt: number) => {
     const p = pr.current
     // Le navigateur rend souvent sa transcription juste après le silence : on l'attend un peu,
     // pour savoir quels mots de la phrase l'enfant vient de (re)lire.
     for (const [k, at] of googleAt.current)
-      if (at < segStartAt.current) {
+      if (at < startAt) {
         googleHeard.current.delete(k)
         googleAt.current.delete(k)
       }
     if (pronGoogle && googleListener.current && !googleHeard.current.size)
       for (let w = 0; w < 6 && !googleHeard.current.size; w++) await new Promise((r) => setTimeout(r, 100))
     // Rien écrit du tout pendant ce morceau : on attend encore un peu, puis on l'ignore.
-    if (googleGate() && !googleHeard.current.size && googleAnyAt.current < segStartAt.current)
+    if (googleGate() && !googleHeard.current.size && googleAnyAt.current < startAt)
       for (let w = 0; w < 10 && !googleHeard.current.size; w++) await new Promise((r) => setTimeout(r, 100))
-    if (googleGate() && !googleHeard.current.size && googleAnyAt.current < segStartAt.current) {
+    if (googleGate() && !googleHeard.current.size && googleAnyAt.current < startAt) {
       setLast('morceau ignoré : le navigateur n’y a entendu aucun mot (bruit, clavier ?)')
       return
     }
@@ -527,6 +568,8 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   }
 
   const restart = () => {
+    over.current = false
+    queue.current = []
     st.current = {
       ...st.current,
       index: 0,
@@ -653,7 +696,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
                     })`
                   : last === null
                     ? `prêt, j’écoute.${prevLast ? ` · avant : ${prevLast}` : ''}`
-                    : `${last} (seuil ${Math.round(threshold * 100)} %)${prevLast ? ` · avant : ${prevLast}` : ''}`
+                    : `${last} (seuil ${Math.round(threshold * 100)} %${lastAnalysisMs() ? `, analyse ${lastAnalysisMs()} ms` : ''})${prevLast ? ` · avant : ${prevLast}` : ''}`
                 : pStatus.state === 'loading'
                   ? `chargement du modèle… ${pStatus.percent} % (une seule fois, environ 70 Mo)`
                   : pStatus.state === 'error'

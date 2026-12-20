@@ -1,15 +1,15 @@
 /**
  * Exploration (2) : mot exact (A) et mot « avec confusions » (B) notés sur le même son, de plusieurs
  * façons de présenter un mot court au modèle : seul (6 passages internes), après une phrase porteuse,
- * ou répété. Sert à choisir la façon la plus rapide qui garde la justesse, puis les seuils.
+ * Sert à choisir la façon la plus rapide qui garde la justesse, puis les seuils.
  *
- *   npx tsx bench/features2.ts --set synth --shard 0/2 --max 600 --out f2 --modes single,c1,c2,tan
+ *   npx tsx bench/features2.ts --set synth --shard 0/2 --max 600 --out f2 --modes single,c1,c2
  */
 import './lib/node-env.ts'
 import fs from 'node:fs'
 import path from 'node:path'
 import { BENCH, readWav, startEngine, stats } from './lib/engine.ts'
-import { addBenchTargets, buildTarget, scoreAll, tandem, targetOf, type Target, type TWord } from '../src/audio/pronunciada.ts'
+import { addBenchTargets, buildTarget, scoreAll, targetOf, type Target, type TWord } from '../src/audio/pronunciada.ts'
 import { confused } from '../src/audio/confusions.ts'
 
 const arg = (name: string, def?: string) => {
@@ -81,10 +81,6 @@ for (const c of cases) {
       const cw = carriers[m].words
       const [a, b] = await scoreAll(x, [A([...cw, w]), A([...cw, cf.word])])
       rec[m] = { A: slim(a.words[cw.length] as W), B: slim(b.words[cw.length] as W), car: Math.min(...a.words.slice(0, cw.length).map((q) => q.prob)) }
-    } else if (m === 'tan') {
-      const x = tandem(samples, 2)
-      const [a, b, ab] = await scoreAll(x, [A([w, w]), A([cf.word, cf.word]), A([w, cf.word])])
-      rec[m] = { A: slim(a.words[0] as W), B: slim(b.words[0] as W), A2: slim(a.words[1] as W), B2: slim(b.words[1] as W), mixA: slim(ab.words[0] as W), mixB: slim(ab.words[1] as W) }
     }
   }
   fs.writeSync(fd, JSON.stringify(rec) + '\n')

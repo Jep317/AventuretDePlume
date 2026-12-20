@@ -1,20 +1,19 @@
 import { soundKey, tokens } from '../engine/reading'
 import {
-  phoneFault,
   buildTarget,
   comparing,
-  fmtLlr,
-  rivalWins,
-  SILENT_SENTENCE,
+  confuseWord,
   passProb,
   scoreAll,
   targetOf,
-  wordRivals,
+  trapAt,
+  TRAP_MARGIN,
   type SentenceScore,
   type Target,
   type TWord,
   type WordScore,
 } from './pronunciada'
+import { findFault, LIMITS, type Fault } from './decide'
 
 /**
  * Phrases notées par Pronunciada (expérimental).
@@ -23,9 +22,8 @@ import {
  * - Pendant la lecture, le début du morceau est renoté régulièrement : un mot s'allume
  *   (vert pâle) quand il passe, que ceux d'avant sont lus et qu'il est fini depuis un instant.
  * - Après un silence, contrôle final du morceau : mots refusés (orange) et erreurs proches.
- *   Les erreurs proches de tous les mots sont testées en 2 analyses en tout (pas une par mot) :
- *   une version de la phrase avec les lettres muettes prononcées, une avec un piège ou une
- *   consonne confondue par mot.
+ *   Deux analyses pour tous les mots : la phrase exacte, et la phrase « avec confusions »
+ *   (confusions.ts, decide.ts) : sons confondus, oubliés, lettres muettes prononcées.
  * - Un mot validé le reste. La lecture suivante ne porte que sur la suite de la phrase.
  * - Prénoms (majuscule en milieu de phrase) : jamais refusés, ni comparés.
  */
@@ -37,13 +35,14 @@ const LIAISON = new Set(
   (
     'les des ces mes tes ses nos vos leurs aux un deux trois six dix vingt cent quels quelles ' +
     'nous vous ils elles on en dont chez dans sans sous très plus bien tout tous toutes quand ' +
-    'beaux gros grand grands petit petits bons mauvais vieux nouveaux joli jolis autres certains plusieurs'
+    'beaux gros grand grands petit petits bons mauvais vieux nouveaux joli jolis autres certains plusieurs ' +
+    // Liaisons facultatives mais très courantes (« il est‿arrivé », « pas‿encore ») : acceptées aussi.
+    'est sont ont etait pas trop mais'
   ).split(' '),
 )
-/** Erreurs proches testées par mot dans une phrase (une analyse de plus chacune). */
-const MAX_OTHER = 4
 const LIAISON_PHONES = new Set(['z', 't', 'n', 'p'])
-const phoneCount = (w: TWord) => w.syllables.reduce((x, sy) => x + sy.phones.length, 0)
+/** Consonnes proches : la lettre muette n'est pas jugée si le mot suivant commence par le même son ou son voisin (« est très », « trois sacs »). */
+const NEAR: Record<string, string> = { s: 'sz', z: 'sz', t: 'td', d: 'td', p: 'pb', g: 'gk', 'ʁ': 'ʁ' }
 /** Pause maximale (s) entre deux mots liés. */
 const LIAISON_GAP = 0.25
 const plainWord = (w: string) =>
@@ -66,7 +65,8 @@ export interface SentenceWordVerdict {
   omitted: boolean
   /** Son le plus faible (diagnostic parent). */
   low?: { ipa: string; prob: number }
-  rival?: { label: string; prob: number; llr?: number; sub?: { exp: string; got: string; a: number; b: number }; fault?: boolean }
+  /** Erreur trouvée : son confondu, oublié, lettre muette prononcée, mot piège (voir decide.ts). */
+  fault?: Fault
 }
 
 export const sentenceTarget = (sentence: string) => targetOf(sentence) as Target | undefined
@@ -263,94 +263,63 @@ export async function scoreFinal(
     out.push({ index: from + k, text: w.text, ok: passes(w) || name(k), prob: w.prob, omitted: !!w.omitted, low })
   }
 
-  // Erreurs proches, groupées : 2 analyses au plus pour toute la phrase.
-  if (comparing()) {
-    // Son oublié (« abrio ») ou voyelle changée (« grou ») : vu directement sur les sons attendus.
-    out.forEach((v, k) => {
-      if (!v.ok || name(k)) return
-      const fault = phoneFault(r.words[k])
-      if (fault) {
-        v.rival = { label: fault.label, prob: v.prob, fault: true }
-        v.ok = false
-      }
+  // Erreurs proches de tous les mots : une seule analyse de plus, la phrase « avec confusions ».
+  if (comparing() && out.some((v, k) => v.ok && !name(k))) {
+    const cw = rest.words.map((w, k) => {
+      if (name(k)) return null
+      // Petits mots (« de », « le ») : seulement la lettre muette, le modèle y est moins sûr des sons.
+      const small = plainWord(w.text).length <= 2
+      return { small, ...confuseWord(w.text, w, { silentOnly: small }) }
     })
-    const silentWords: TWord[] = rest.words.map((w) => w)
-    // Erreurs proches (consonnes, voyelles, pièges) : toutes testées, la n-ième de chaque mot
-    // dans la n-ième analyse (4 au plus).
-    const others: { word: TWord; label: string }[][] = rest.words.map(() => [])
-    const silentAt = new Map<number, string>()
-    out.forEach((v, k) => {
-      if (!v.ok || name(k)) return
-      const rv = wordRivals(rest.words[k].text, rest.words[k])
-      const next = t.words[from + k + 1]?.syllables[0]?.phones[0]?.ipa
-      // Liaison obligatoire (« les‿étoiles », « beaux‿animaux ») : la lettre muette peut
-      // s'entendre, on ne la teste pas. Liaison facultative (« lit une ») : testée (choix de Jérémie).
-      // Et seulement si le mot suivant est dit juste après (pas de pause, pas relu seul).
-      const nw = r.words[k + 1]
-      const linked = !!nw && !nw.omitted && (nw.start ?? 0) - (r.words[k].end ?? 0) < LIAISON_GAP
-      const liaison = next && VOWELS.has(next) && linked && LIAISON.has(plainWord(rest.words[k].text))
-      // Liaison du dictionnaire retirée (mot relu sans le suivant) : on vérifie que le son n'y est pas.
-      const full = t.words[from + k]
-      const stripped = !linked && phoneCount(full) > phoneCount(rest.words[k])
-      const silent = liaison
-        ? undefined
-        : stripped
-          ? { label: `${plainWord(full.text)} avec la liaison, sans le mot suivant`, word: full }
-          : rv.find((x) => x.silent)
-      if (silent) {
-        silentWords[k] = silent.word
-        silentAt.set(k, silent.label)
-      }
-      // Petits mots (« de », « le ») : pas de consonne échangée, le modèle y est moins sûr.
-      const small = rest.words[k].text.replace(/^.*[’']/, '').length <= 2
-      others[k] = [...rv.filter((x) => x.trap), ...(small ? [] : rv.filter((x) => !x.silent && !x.trap))].slice(0, MAX_OTHER)
-    })
-    const variants: { at: Map<number, string>; target: Target; silent: boolean; n?: number }[] = []
-    // Lettres muettes : un mot sur deux par analyse. Deux mots voisins avec chacun un son ajouté
-    // (« trois‿s gros‿s ») se gênaient : le s entendu après « trois » était donné à « gros ».
-    for (const par of [0, 1]) {
-      const at = new Map([...silentAt].filter(([k]) => k % 2 === par))
-      if (at.size)
-        variants.push({
-          at,
-          target: buildTarget(
+    const traps: { k: number; label: string; at: number }[] = []
+    const extraTargets: Target[] = []
+    cw.forEach((c, k) =>
+      c?.other.forEach((o) => {
+        traps.push({ k, label: o.label, at: extraTargets.length })
+        extraTargets.push(
+          buildTarget(
             rest,
-            rest.words.map((w, k) => (at.has(k) ? silentWords[k] : w)),
+            rest.words.map((w, j) => (j === k ? { ...structuredClone(o.word), text: w.text } : w)),
           ),
-          silent: true,
-        })
-    }
-    const otherWord = new Map<string, TWord>()
-    for (let n = 0; n < MAX_OTHER; n++) {
-      const at = new Map<number, string>()
-      others.forEach((o, k) => o[n] && at.set(k, o[n].label))
-      if (!at.size) break
-      const words = rest.words.map((w, k) => others[k][n]?.word ?? w)
-      at.forEach((_, k) => otherWord.set(`${n}:${k}`, words[k]))
-      variants.push({ at, target: buildTarget(rest, words), silent: false, n })
-    }
-    if (variants.length) {
-      const rs = await scoreAll(
-        samples,
-        variants.map((v) => v.target),
-      )
-      variants.forEach((v, j) => {
-        v.at.forEach((label, k) => {
-          const vw = rs[j].words[k]
-          const verdict = out[k]
-          if (!vw || vw.omitted || !verdict.ok) return
-          if (v.silent) {
-            // Lettre muette : indice que le son ajouté est là (voir SILENT_SENTENCE).
-            const llr = vw.phones?.[vw.phones.length - 1]?.llr_del
-            if (typeof llr === 'number' && llr >= SILENT_SENTENCE) verdict.rival = { label, prob: vw.prob, llr }
-          } else {
-            const win = rivalWins(rest.words[k], otherWord.get(`${v.n}:${k}`)!, r.words[k], vw)
-            if (win) verdict.rival = { label, prob: vw.prob, ...win }
-          }
-          if (verdict.rival) verdict.ok = false
-        })
-      })
-    }
+        )
+      }),
+    )
+    const judgedTraps = traps.filter((x) => out[x.k]?.ok)
+    const [rb, ...rt] = await scoreAll(samples, [
+      buildTarget(
+        rest,
+        rest.words.map((w, k) => cw[k]?.cf.word ?? w),
+      ),
+      ...judgedTraps.map((x) => extraTargets[x.at]),
+    ])
+    out.forEach((v, k) => {
+      const c = cw[k]
+      if (!v.ok || !c) return
+      const a = r.words[k]
+      const next = t.words[from + k + 1]?.syllables[0]?.phones[0]?.ipa
+      // Liaison (« les‿étoiles », « beaux‿animaux ») : la lettre muette peut s'entendre, mais seulement
+      // si le mot suivant est dit juste après (pas de pause, pas relu seul). Les autres (« lit une ») :
+      // lettre muette refusée (choix de Jérémie).
+      const nw = r.words[k + 1]
+      const linked = !!nw && !nw.omitted && (nw.start ?? 0) - (a.end ?? 0) < LIAISON_GAP
+      const liaison = !!next && VOWELS.has(next) && linked && LIAISON.has(plainWord(rest.words[k].text))
+      const added = c.cf.extra ? c.cf.word.syllables[c.cf.word.syllables.length - 1].phones.slice(-1)[0].ipa : ''
+      const hidden = !!next && linked && (NEAR[added] ?? added).includes(next)
+      // « est » : le modèle a appris ce mot avec son t (dictionnaire d'origine) et l'« entend » même muet.
+      const noSilent = plainWord(rest.words[k].text) === 'est'
+      const fault = findFault(a, rb?.words[k], c.cf, LIMITS.sentence, { skipExtra: liaison || hidden || noSilent, small: c.small })
+      if (!fault) return
+      const trap = fault.kind === 'confusion' ? trapAt(rest.words[k], c.same, fault.slot) : undefined
+      v.fault = trap ? { ...fault, kind: 'piege', label: `plus proche de « ${trap} » (${fault.label})` } : fault
+      v.ok = false
+    })
+    judgedTraps.forEach((x, j) => {
+      const v = out[x.k]
+      const ow = rt[j]?.words[x.k]
+      if (!v.ok || !ow || ow.omitted || ow.prob <= v.prob + TRAP_MARGIN) return
+      v.fault = { kind: 'piege', label: `plus proche de « ${x.label} » (${Math.round(ow.prob * 100)} %)`, llr: ow.prob - v.prob }
+      v.ok = false
+    })
   }
   return out
 }
@@ -382,14 +351,7 @@ export function sentenceDiag(vs: SentenceWordVerdict[]): string {
   return bad
     .map((v) => {
       const pc = (x: number) => `${Math.round(x * 100)} %`
-      if (v.rival)
-        return v.rival.fault
-          ? `« ${v.text} » refusé : ${v.rival.label}`
-          : v.rival.llr !== undefined
-            ? `« ${v.text} » refusé : « ${v.rival.label} » (son ajouté entendu, indice ${fmtLlr(v.rival.llr)})`
-            : v.rival.sub
-              ? `« ${v.text} » refusé : plus proche de « ${v.rival.label} » (/${v.rival.sub.exp}/ ${fmtLlr(v.rival.sub.a)} contre /${v.rival.sub.got}/ ${fmtLlr(v.rival.sub.b)})`
-              : `« ${v.text} » refusé : « ${v.rival.label} » obtient ${pc(v.rival.prob)} (le mot ${pc(v.prob)})`
+      if (v.fault) return `« ${v.text} » refusé : ${v.fault.label}`
       return `« ${v.text} » ${pc(v.prob)}${v.low ? `, son le plus faible /${v.low.ipa}/ ${pc(v.low.prob)}` : ''}`
     })
     .join(' · ')

@@ -1,0 +1,113 @@
+import type { Confused } from './confusions'
+import type { WordScore } from './pronunciada'
+
+/**
+ * Décision sur un mot à partir de deux notes du même enregistrement :
+ *  - A : le mot exact (ce que donne Pronunciada d'habitude) ;
+ *  - B : le mot « avec confusions » (confusions.ts), où chaque son accepte aussi les sons qu'un
+ *    lecteur débutant dit à sa place, et où la lettre muette finale est un son facultatif.
+ *
+ * Pronunciada donne pour chaque son deux indices (log-vraisemblances) :
+ *  - llr_sub : « le son attendu plutôt que n'importe quel autre » (0 = c'est lui, négatif = un autre) ;
+ *  - llr_del : « le son est là plutôt qu'absent ».
+ * Comme A et B portent sur le même son entendu, llr_sub(B) − llr_sub(A) mesure exactement de combien
+ * une confusion explique mieux l'enregistrement que le son attendu. Et llr_del du son facultatif de B
+ * dit si la lettre muette a été prononcée. Deux analyses suffisent donc pour toutes les erreurs
+ * proches d'un mot (ou de tous les mots d'une phrase), au lieu d'une analyse par erreur.
+ *
+ * Les limites ont été réglées sur le banc d'essai (bench/) : vraies voix (Lingua Libre, Common
+ * Voice) d'abord, voix de synthèse ensuite. Voir bench/README.md.
+ */
+export interface Limits {
+  /** Confusion d'une consonne, d'une voyelle : écart à partir duquel le mot est refusé. */
+  gainC: number
+  gainV: number
+  /** Lettre muette prononcée : indice du son ajouté à partir duquel le mot est refusé. */
+  extra: number
+  /** Son attendu absent : indice (llr_del) sous lequel le mot est refusé. Consonnes seulement. */
+  del: number
+  /** Ni le son attendu ni une confusion connue (autre chose a été dit) : llr_sub de B sous cette limite. */
+  other: number
+}
+
+export const LIMITS: { word: Limits; sentence: Limits } = {
+  word: { gainC: 2.5, gainV: 3, extra: 1, del: -3, other: -6 },
+  // Réglé sur 300 phrases de vraies voix (Common Voice, 2 219 mots bien lus, erreurs fabriquées en
+  // changeant le mot attendu) : 3 % de mots bien lus refusés (2,1 % par le seuil seul), erreurs
+  // refusées : consonne confondue 97 %, voyelle 94 %, son oublié 98 %, lettre muette dite 80 %.
+  sentence: { gainC: 4, gainV: 4, extra: 0.8, del: -5, other: -8 },
+}
+
+export type FaultKind = 'oubli' | 'confusion' | 'ajout' | 'autre' | 'piege'
+export interface Fault {
+  kind: FaultKind
+  /** Explication pour l'adulte. */
+  label: string
+  /** Indice qui a déclenché le refus. */
+  llr: number
+  /** Place du son en cause dans le mot (confusion, oubli, autre). */
+  slot?: number
+}
+
+const VOWELS = new Set(['a', 'e', 'i', 'o', 'u', 'y', 'ɛ', 'ɔ', 'ə', 'ø', 'œ', 'ɑ', 'ɑ̃', 'ɛ̃', 'ɔ̃', 'œ̃'])
+export const isVowel = (ipa: string) => VOWELS.has(ipa)
+export const fmtLlr = (x: number) => (x > 0 ? '+' : '') + x.toFixed(1).replace('.', ',')
+
+export interface FaultOptions {
+  /** Ne pas juger la lettre muette (liaison permise avec le mot suivant). */
+  skipExtra?: boolean
+  /** Petit mot (« de », « le ») : seulement la lettre muette, le modèle y est moins sûr des sons. */
+  small?: boolean
+}
+
+/** Écart « confusion contre son attendu » pour chaque son du mot. */
+export function gains(a: WordScore, b: WordScore): number[] {
+  const pa = a.phones ?? []
+  const pb = b.phones ?? []
+  return pa.map((p, i) => (typeof p.llr_sub === 'number' && typeof pb[i]?.llr_sub === 'number' ? pb[i].llr_sub! - p.llr_sub : 0))
+}
+
+/** Première erreur trouvée dans le mot, ou null s'il est bien lu. */
+export function findFault(a: WordScore, b: WordScore | undefined, cf: Confused | null, lim: Limits, opts: FaultOptions = {}): Fault | null {
+  const pa = a.phones ?? []
+  const n = pa.length
+  // Lettre muette prononcée : le son facultatif ajouté à la fin de B est entendu.
+  if (b && cf && cf.extra && !opts.skipExtra) {
+    const pb = b.phones ?? []
+    for (let j = 0; j < cf.extra; j++) {
+      const p = pb[n + j]
+      if (p && typeof p.llr_del === 'number' && p.llr_del >= lim.extra)
+        return { kind: 'ajout', label: `${cf.extraLabels[j]} prononcé (indice ${fmtLlr(p.llr_del)})`, llr: p.llr_del }
+    }
+  }
+  if (opts.small) return null
+  // Son oublié (« abrio ») : une consonne attendue manque.
+  for (let i = 0; i < n; i++) {
+    const p = pa[i]
+    if (!isVowel(p.ipa) && typeof p.llr_del === 'number' && p.llr_del < lim.del)
+      return { kind: 'oubli', label: `son /${p.ipa}/ pas entendu (indice ${fmtLlr(p.llr_del)})`, llr: p.llr_del, slot: i }
+  }
+  if (!b) return null
+  // Son confondu (« bouche » pour « mouche », « lo » pour « loup ») : le plus net d'abord.
+  const g = gains(a, b)
+  let worst = -1
+  for (let i = 0; i < n; i++) {
+    const over = g[i] - (isVowel(pa[i].ipa) ? lim.gainV : lim.gainC)
+    if (over >= 0 && (worst < 0 || over > g[worst] - (isVowel(pa[worst].ipa) ? lim.gainV : lim.gainC))) worst = i
+  }
+  if (worst >= 0) {
+    const p = pa[worst]
+    const others = cf?.confusions[worst]?.join(', ')
+    return { kind: 'confusion', label: `/${p.ipa}/ dit autrement${others ? ` (${others} ?)` : ''}, écart ${fmtLlr(g[worst])}`, llr: g[worst], slot: worst }
+  }
+  // Autre chose : ni le son attendu ni une confusion connue (sauf e final, souvent avalé ou ouvert).
+  const pb = b.phones ?? []
+  for (let i = 0; i < n; i++) {
+    const p = pb[i]
+    const last = i === n - 1
+    if (!p || typeof p.llr_sub !== 'number') continue
+    if (last && 'eɛə'.includes(pa[i].ipa)) continue
+    if (p.llr_sub < lim.other) return { kind: 'autre', label: `son /${pa[i].ipa}/ pas reconnu (indice ${fmtLlr(p.llr_sub)})`, llr: p.llr_sub, slot: i }
+  }
+  return null
+}

@@ -22,7 +22,7 @@ from pronunciada.core import phones_for
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CV = os.path.join(ROOT, "corpus", "cv")
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 600
-FIX = {"est": ["ɛ"], "un": ["ɛ̃"]}  # mêmes corrections du dictionnaire que scripts/pronunciada-targets.py
+FIX = {"est": [["ɛ", []]], "un": [["ɛ̃", [["yn", 0.0]]]]}  # mêmes corrections du dictionnaire que scripts/pronunciada-targets.py
 
 
 def fix(target):
@@ -30,7 +30,7 @@ def fix(target):
         ipa = FIX.get(w["text"].lower())
         if ipa:
             w["syllables"] = [{**w["syllables"][0], "phones": [
-                {"ipa": x, "nucleus": i == 0, "alts": [], "tense": None, "length": None} for i, x in enumerate(ipa)]}]
+                {"ipa": x, "nucleus": i == 0, "alts": alts, "tense": None, "length": None} for i, (x, alts) in enumerate(ipa)]}]
     return target
 
 

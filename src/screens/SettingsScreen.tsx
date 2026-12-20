@@ -209,8 +209,8 @@ function MicSettings() {
           {pron && (
             <label className="mic-exact">
               <input type="checkbox" checked={pronCompare !== false} onChange={(e) => updateSettings({ pronCompare: e.target.checked })} />
-              Comparer avec les erreurs proches (lettre muette prononcée, b/v/p/d, d/t, f/v) : refusé si une erreur obtient une meilleure
-              note
+              Chercher les erreurs proches : lettre muette prononcée, son oublié, sons confondus (b/p, d/t, f/v, ou/o/u…). Le mot est
+              refusé si une de ces erreurs explique mieux ce qui a été dit
             </label>
           )}
           {pron && (

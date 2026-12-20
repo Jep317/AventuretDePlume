@@ -67,69 +67,91 @@ describe('phrases Pronunciada', () => {
     expect(calls.length).toBe(2)
     expect(calls[1].length).toBeLessThanOrEqual(6)
   })
-  it('lettre muette prononcée dans la phrase : refusée', async () => {
-    fake = (t, j) => {
-      if (calls.length === 1) return { prob: 0.9, words: t.words.map((w) => word(w.text, 0.9)) }
-      // variante « lettres muettes » (mots impairs : 2e envoi) : le s de « trois » est entendu
+  // Deuxième envoi = la phrase « avec confusions » : le son facultatif ajouté à `text` est entendu (indice 4).
+  const heardExtra = (text: string, timing: (w: string, k: number) => object = () => ({})) => {
+    fake = (t) => ({
+      prob: 0.9,
+      words: t.words.map((w, k) =>
+        calls.length === 2 && w.text === text
+          ? word(w.text, 0.9, {
+              ...timing(w.text, k),
+              phones: [
+                { ipa: 'a', prob: 0.9 },
+                { ipa: 's', prob: 0.8, llr_del: 4 },
+              ],
+            })
+          : word(w.text, 0.9, timing(w.text, k)),
+      ),
+    })
+  }
+  const sounds = (t: unknown, text: string) =>
+    (t as { words: { text: string; syllables: { phones: { ipa: string; alts: [string, number][] }[] }[] }[] }).words
+      .find((w) => w.text === text)!
+      .syllables.flatMap((sy) => sy.phones)
+  it('lettre muette prononcée dans la phrase : refusée, en une seule analyse de plus', async () => {
+    heardExtra('trois')
+    const vs = await scoreFinal(S, 0, new Float32Array(16000))
+    expect(vs[7].ok).toBe(false)
+    expect(vs[7].fault?.kind).toBe('ajout')
+    expect(vs[7].fault?.label).toContain('s de « trois »')
+    expect(vs.filter((v) => !v.ok).length).toBe(1)
+    expect(calls.length).toBe(2)
+    // la phrase avec confusions, plus le piège « trou » de « trois » (longueur différente)
+    expect(calls[1].length).toBe(2)
+  })
+  it('liaison facultative refusée (« lit une »), obligatoire acceptée (« les étoiles »)', async () => {
+    const L = 'Le soir, maman me lit une histoire sous les étoiles.'
+    heardExtra('lit')
+    let vs = await scoreFinal(L, 0, new Float32Array(16000))
+    expect(vs.find((v) => v.text === 'lit')?.fault?.label).toContain('t de « lit »')
+    calls.length = 0
+    heardExtra('les')
+    vs = await scoreFinal(L, 0, new Float32Array(16000))
+    expect(vs.every((v) => v.ok)).toBe(true)
+  })
+  it('« les » relu seul : liaison retirée de la cible, et refusée si elle est dite', async () => {
+    const L = 'Le soir, maman me lit une histoire sous les étoiles.'
+    const seen: string[] = []
+    fake = (t) => {
+      seen.push(
+        sounds(t, 'les')
+          .map((p) => p.ipa)
+          .join(''),
+      )
       return {
-        prob: 0.5,
-        words: t.words.map((w, k) =>
-          j === 1 && k === 7
-            ? word(w.text, 0.85, {
-                phones: [
-                  { ipa: 't', prob: 0.9 },
-                  { ipa: 's', prob: 0.8, llr_del: 4 },
-                ],
-              })
-            : word(w.text, 0.3),
+        prob: 0.9,
+        words: t.words.map((w) =>
+          word(w.text, 0.9, {
+            phones: [
+              { ipa: 'l', prob: 0.9 },
+              { ipa: 'e', prob: 0.9 },
+              ...(calls.length === 2 ? [{ ipa: 's', prob: 0.8, llr_del: 4 }] : []),
+            ],
+          }),
         ),
       }
     }
-    const vs = await scoreFinal(S, 0, new Float32Array(16000))
-    expect(vs[7].ok).toBe(false)
-    expect(vs[7].rival?.label).toContain('trois avec le s')
-    expect(vs.filter((v) => !v.ok).length).toBe(1)
-  })
-  it('liaison facultative testée (« lit une »), obligatoire non (« les étoiles »)', async () => {
-    const L = 'Le soir, maman me lit une histoire sous les étoiles.'
-    const seen: Record<string, string> = {}
-    fake = (t, j) => {
-      if (calls.length === 2 && j === 0)
-        for (const w of t.words as unknown as { text: string; syllables: { phones: { ipa: string }[] }[] }[])
-          seen[w.text] = w.syllables.flatMap((s) => s.phones.map((p) => p.ipa)).join('')
-      return { prob: 0.9, words: t.words.map((w) => word(w.text, 0.9)) }
-    }
-    await scoreFinal(L, 0, new Float32Array(16000))
-    expect(seen.lit).toBe('lit')
-    expect(seen.les).toBe('lez')
-  })
-  it('« les » relu seul : liaison retirée de la cible, puis testée', async () => {
-    const L = 'Le soir, maman me lit une histoire sous les étoiles.'
-    const seen: string[] = []
-    fake = (t, j) => {
-      for (const w of t.words as unknown as { text: string; syllables: { phones: { ipa: string }[] }[] }[])
-        if (w.text === 'les') seen.push(calls.length + ':' + j + ':' + w.syllables.flatMap((s) => s.phones.map((p) => p.ipa)).join(''))
-      return { prob: 0.9, words: t.words.map((w) => word(w.text, 0.9)) }
-    }
-    await scoreFinal(L, 8, new Float32Array(16000), 9)
-    expect(seen).toEqual(['1:0:le', '2:0:lez'])
+    const vs = await scoreFinal(L, 8, new Float32Array(16000), 9)
+    // mot exact sans la liaison, puis le même avec un s (ou z) facultatif
+    expect(seen).toEqual(['le', 'les'])
+    expect(vs[0].ok).toBe(false)
   })
   it('liaison seulement si le mot suivant est dit juste après', async () => {
     const B = 'Au zoo, j’ai vu beaucoup de beaux animaux.'
-    const seen: Record<string, string> = {}
     const run = async (gap: number) => {
       calls.length = 0
-      fake = (t, j) => {
-        if (calls.length === 2 && j === 0)
-          for (const w of t.words as unknown as { text: string; syllables: { phones: { ipa: string }[] }[] }[])
-            seen[w.text] = w.syllables.flatMap((s) => s.phones.map((p) => p.ipa)).join('')
-        return { prob: 0.9, words: t.words.map((w, k) => word(w.text, 0.9, { start: k, end: k + 1 - (w.text === 'beaux' ? gap : 0) })) }
-      }
-      await scoreFinal(B, 0, new Float32Array(16000))
-      return seen.beaux
+      heardExtra('beaux', (w, k) => ({ start: k, end: k + 1 - (w === 'beaux' ? gap : 0) }))
+      const vs = await scoreFinal(B, 0, new Float32Array(16000))
+      return vs.find((v) => v.text === 'beaux')!.ok
     }
-    expect(await run(0)).toBe('bo')
-    expect(await run(0.6)).toBe('bos')
+    expect(await run(0)).toBe(true)
+    expect(await run(0.6)).toBe(false)
+  })
+  it('lettre muette pas jugée devant le même son (« trois sacs ») ni pour « est »', async () => {
+    const E = 'Le livre d’Idrissa est près de la fenêtre.'
+    heardExtra('est')
+    const vs = await scoreFinal(E, 0, new Float32Array(16000))
+    expect(vs.every((v) => v.ok)).toBe(true)
   })
   it('suite de la phrase seulement', async () => {
     fake = (t) => ({ prob: 0.9, words: t.words.map((w) => word(w.text, 0.9)) })

@@ -37,6 +37,8 @@ export default function App() {
     window.scrollTo(0, 0)
   }
   const toasts = useToasts()
+  // Tests automatiques dans un navigateur (bench/e2e) : aller droit à un écran.
+  ;(window as unknown as { __plumeGo?: Go }).__plumeGo = go
 
   let screen
   switch (route.name) {

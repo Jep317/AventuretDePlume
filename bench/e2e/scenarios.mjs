@@ -1,0 +1,104 @@
+/**
+ * Scénarios joués dans le navigateur (voir run.mjs). Chaque scénario : un exercice du jeu, une piste
+ * de micro (silences et enregistrements du banc), et une vérification du journal de l'écran.
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const BENCH = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
+const load = (name) => {
+  const f = path.join(BENCH, 'corpus', `${name}.json`)
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : []
+}
+const synth = load('synth')
+const ll = load('ll')
+const noise = load('noise')
+/** Bonne lecture d'un mot : vraie voix si on en a une, sinon voix de synthèse. */
+const good = (item, voice = 'fr4') => {
+  const c = ll.find((x) => x.ok && x.item === item) ?? synth.find((x) => x.kind === 'word' && x.ok && x.item === item && x.voice === voice && x.variant === 'adulte')
+  if (!c) throw new Error(`pas de bonne lecture de « ${item} »`)
+  return { wav: c.wav, label: `« ${item} » bien lu (${c.source} ${c.voice})` }
+}
+/** Erreur remontée par Jérémie (voix de synthèse) ou mot voisin dit par une vraie voix. */
+const bad = (item, label, voice = 'fr4') => {
+  const c = ll.find((x) => !x.ok && x.item === item && x.said === label) ?? synth.find((x) => x.kind === 'word' && !x.ok && x.item === item && x.label === label && x.voice === voice)
+  if (!c) throw new Error(`pas d'erreur « ${label} » pour « ${item} »`)
+  return { wav: c.wav, label: `« ${label} » dit pour « ${item} » (${c.source} ${c.voice})` }
+}
+const sentence = (item, voice = 'fr4', cls = 'ok') => {
+  const c = synth.find((x) => x.kind === 'sentence' && x.item === item && x.voice === voice && x.cls === cls)
+  if (!c) throw new Error(`pas de phrase « ${item} » (${cls})`)
+  return { wav: c.wav, label: `phrase ${cls === 'ok' ? 'bien lue' : 'avec erreur ' + (c.label ?? cls)} (${c.voice})`, bad: c.bad }
+}
+const sound = (label, k = 0) => {
+  const c = noise.filter((x) => x.label === label)[k]
+  if (!c) throw new Error(`pas de bruit « ${label} »`)
+  return { wav: c.wav, label: `bruit : ${label}` }
+}
+const s = (silence) => ({ silence })
+const at = (r, label) => r.marks.find((m) => m.label.includes(label))?.at ?? 0
+
+const errorThenGood = (gap, flags) => ({
+  name: `mot faux puis bonne lecture ${gap} s après${flags ? ' (un seul fil d’analyse)' : ''}`,
+  lecture: 'l26-1b',
+  flags,
+  audio: [s(3), bad('loup', 'lo'), s(gap), good('loup'), s(4), good('avoir'), s(3)],
+  check: (r) => {
+    const out = []
+    const tGood = at(r, '« loup » bien lu')
+    const v0 = r.validatedAt(0)
+    if (v0 === undefined) out.push('« loup » bien lu après une erreur : jamais validé')
+    else if (v0 < tGood + 1) out.push(`« loup » validé à ${v0.toFixed(1)} s, avant la bonne lecture (${tGood.toFixed(1)} s) : l’erreur « lo » a été acceptée`)
+    else if (v0 - tGood > 7) out.push(`« loup » validé ${(v0 - tGood).toFixed(1)} s après le début de la bonne lecture (trop lent)`)
+    if (r.validatedAt(1) === undefined) out.push('« avoir » lu ensuite : pas validé')
+    return out
+  },
+})
+
+export const scenarios = [
+  errorThenGood(1.5),
+  errorThenGood(0.8),
+  errorThenGood(1.5, { __pronOneThread: true }),
+  {
+    name: 'trois mots lus à la suite, une seconde entre chaque',
+    lecture: 'l26-1b',
+    audio: [s(3), good('loup'), s(1), good('avoir'), s(1), good('ballon'), s(4)],
+    check: (r) => [0, 1, 2].filter((i) => r.validatedAt(i) === undefined).map((i) => `mot ${i + 1} pas validé`),
+  },
+  {
+    name: 'le même mot dit deux fois : le mot suivant ne doit pas être validé',
+    lecture: 'l26-1b',
+    audio: [s(3), good('loup'), s(1.2), good('loup'), s(5)],
+    check: (r) => (r.validatedAt(0) === undefined ? ['« loup » pas validé'] : r.validatedAt(1) !== undefined ? ['« avoir » validé alors que « loup » a été répété'] : []),
+  },
+  {
+    name: 'clavier, souris et coups sur la table sans parler : rien ne doit être validé',
+    lecture: 'l26-1b',
+    audio: [s(3), sound('keyboard typing', 0), s(1), sound('keyboard typing', 1), s(1), sound('mouse click', 0), s(1), sound('door or wood knock', 0), s(1), sound('keyboard typing', 2), s(3)],
+    check: (r) => (r.validatedAt(0) !== undefined ? ['un mot a été validé sans parler'] : []),
+  },
+  {
+    name: 'paire : « boule » lu pour « poule », puis « poule »',
+    lecture: 'l27-3',
+    audio: [s(3), good('boule'), s(1.5), good('poule'), s(4)],
+    check: (r) => {
+      const tGood = at(r, '« poule » bien lu')
+      const v0 = r.validatedAt(0)
+      return v0 === undefined ? ['« poule » jamais validé'] : v0 < tGood + 1 ? ['« boule » accepté pour « poule »'] : []
+    },
+  },
+  {
+    name: 'phrase bien lue : validée en entier',
+    lecture: 'l28-1a',
+    tail: 12,
+    audio: [s(3), sentence('Le frère de Tara adore les fruits.'), s(6)],
+    check: (r) => (r.validatedAt(0) === undefined ? [`phrase pas validée (${r.final.words})`] : []),
+  },
+  {
+    name: 'phrase : clavier sans parler, sans l’aide du navigateur',
+    lecture: 'l28-1a',
+    audio: [s(3), sound('keyboard typing', 3), s(2), sound('keyboard typing', 4), s(3)],
+    check: (r) => (r.events.some((e) => /V/.test(e.words)) ? ['des mots de la phrase se sont allumés sans parler'] : []),
+  },
+]

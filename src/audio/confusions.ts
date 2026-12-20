@@ -60,6 +60,8 @@ export interface Confused {
   extra: number
   /** Étiquette de chaque son ajouté (« s de trois »). */
   extraLabels: string[]
+  /** Pour chaque son du mot, les sons acceptés à sa place dans cette version (pour l'adulte). */
+  confusions: string[][]
 }
 
 export interface ConfuseOptions {
@@ -67,7 +69,15 @@ export interface ConfuseOptions {
   noSilent?: boolean
   /** Table de confusions à utiliser (par défaut CONFUSIONS). */
   table?: Record<string, string[]>
+  /** Son facultatif à ajouter à la fin, quelle que soit l'orthographe (banc d'essai). */
+  extra?: string
+  /** Mots pièges de même longueur (autre mot d'une paire : « boule » pour « poule ») : leurs sons sont acceptés aussi. */
+  traps?: TWord[]
+  /** Seulement la lettre muette, pas de confusions de sons (petits mots). */
+  silentOnly?: boolean
 }
+
+const flat = (w: TWord) => w.syllables.flatMap((sy) => sy.phones)
 
 /**
  * Le mot où chaque son accepte aussi ses confusions, plus la lettre muette finale en son facultatif.
@@ -77,26 +87,39 @@ export function confused(w: TWord, opts: ConfuseOptions = {}): Confused {
   const table = opts.table ?? CONFUSIONS
   const c = structuredClone(w)
   const name = plain(w.text)
-  for (const sy of c.syllables)
-    for (const ph of sy.phones) {
-      const have = new Set([ph.ipa, ...((ph.alts ?? []) as [string, number][]).map((a) => a[0])])
-      const more = (table[ph.ipa] ?? []).filter((x) => !have.has(x))
-      ph.alts = [...((ph.alts ?? []) as [string, number][]), ...more.map((x) => [x, 0] as [string, number])]
+  const phones = flat(c)
+  const n = phones.length
+  const traps = (opts.traps ?? []).map(flat).filter((t) => t.length === n)
+  const confusions: string[][] = []
+  phones.forEach((ph, i) => {
+    const have = new Set([ph.ipa, ...((ph.alts ?? []) as [string, number][]).map((a) => a[0])])
+    const more: string[] = []
+    const add = (x: string) => {
+      if (have.has(x)) return
+      have.add(x)
+      more.push(x)
     }
+    for (const t of traps) add(t[i].ipa)
+    if (!opts.silentOnly) (table[ph.ipa] ?? []).forEach(add)
+    confusions.push(more)
+    ph.alts = [...((ph.alts ?? []) as [string, number][]), ...more.map((x) => [x, 0] as [string, number])]
+  })
   const lastSy = c.syllables[c.syllables.length - 1]
-  const last = lastSy.phones[lastSy.phones.length - 1]
+  const last = phones[n - 1]
   const extraLabels: string[] = []
-  const add = (ipa: string, label: string) => {
-    const p: Phone = { ipa, nucleus: false, alts: [['', 0]], tense: null, length: null }
+  const add = (ipa: string, label: string, also: string[] = []) => {
+    const p: Phone = { ipa, nucleus: false, alts: [['', 0], ...also.map((x) => [x, 0])], tense: null, length: null }
     lastSy.phones.push(p)
     extraLabels.push(label)
   }
-  if (!opts.noSilent) {
+  if (opts.extra) add(opts.extra, `/${opts.extra}/ après « ${name} »`)
+  else if (!opts.noSilent && last) {
     const letter = name.slice(-1)
     const sound = SILENT_LETTER[letter]
-    if (sound && last.ipa !== sound) add(sound, `${letter} de « ${name} »`)
+    // « s » ou « x » final : dit /s/ (« troisse ») ou /z/ (« troize », liaison sans le mot suivant).
+    if (sound && last.ipa !== sound && !(sound === 's' && last.ipa === 'z')) add(sound, `${letter} de « ${name} »`, sound === 's' ? ['z'] : [])
     // Verbe ou mot en « -er » lu « ère » (gronder → « grondère ») : un r final en plus.
     else if (!sound && name.endsWith('er') && last.ipa === 'e') add('ʁ', `r de « ${name} »`)
   }
-  return { word: c, extra: extraLabels.length, extraLabels }
+  return { word: c, extra: extraLabels.length, extraLabels, confusions }
 }

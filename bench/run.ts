@@ -15,6 +15,11 @@ import { BENCH, readWav, startEngine, stats } from './lib/engine.ts'
 import { addBenchTargets, scoreWord, verdictText } from '../src/audio/pronunciada.ts'
 import { judgeSegment, sentenceDiag, sentenceTarget, isName } from '../src/audio/sentence.ts'
 import { updateSettings } from '../src/state/store.ts'
+import { segmentsOf } from '../src/audio/segmenter.ts'
+
+/** Bruits : mots et phrase attendus pendant le bruit (rien ne doit être validé). */
+const NOISE_WORDS = ['loup', 'une', 'gros', 'mouche', 'abricot', 'les', 'chaud', 'ogre']
+const NOISE_SENTENCE = 'Papa a mis trop de crème fraiche dans sa tarte.'
 
 const arg = (name: string, def?: string) => {
   const i = process.argv.indexOf(`--${name}`)
@@ -25,7 +30,7 @@ const has = (name: string) => process.argv.includes(`--${name}`)
 export interface Case {
   id: string
   wav: string
-  kind: 'word' | 'sentence' | 'reread'
+  kind: 'word' | 'sentence' | 'reread' | 'noise'
   item: string
   said: string
   ok: boolean
@@ -54,6 +59,14 @@ let cases: Case[] = set.split(',').flatMap((s) => JSON.parse(fs.readFileSync(pat
 if (only === 'jeremie') cases = cases.filter((c) => c.jeremie)
 else if (only) cases = cases.filter((c) => c.item === only || c.cls === only || c.id === only)
 if (kind) cases = cases.filter((c) => c.kind === kind)
+// --max n : un échantillon régulier de n cas, plus tous les cas remontés par Jérémie.
+const max = Number(arg('max', '0'))
+if (max && cases.length > max) {
+  const j = cases.filter((c) => c.jeremie)
+  const rest = cases.filter((c) => !c.jeremie)
+  const step = rest.length / Math.max(1, max - j.length)
+  cases = [...Array.from({ length: Math.max(0, max - j.length) }, (_, k) => rest[Math.floor(k * step)]), ...j]
+}
 cases = cases.filter((_, i) => i % sn === si)
 if (limit) cases = cases.slice(0, limit)
 
@@ -69,7 +82,30 @@ for (const c of cases) {
   const res: Record<string, unknown> = { id: c.id, kind: c.kind, item: c.item, cls: c.cls, label: c.label, expected: c.ok, voice: c.voice, variant: c.variant, source: c.source, jeremie: c.jeremie, said: c.said }
   const m0 = stats.ms
   try {
-    if (c.kind === 'word') {
+    if (c.kind === 'noise') {
+      // Le bruit passe par le découpage du micro, puis chaque morceau est jugé comme un mot lu.
+      const gain = Number(arg('gain', '1'))
+      const x = gain === 1 ? samples : samples.map((v) => Math.max(-1, Math.min(1, v * gain)))
+      const segs = segmentsOf(x, 16000)
+      const acc: string[] = []
+      const words = [0, 1].map((j) => NOISE_WORDS[(n + j * 3) % NOISE_WORDS.length])
+      for (const sg of segs.slice(0, 3))
+        for (const w of words) {
+          const v = await scoreWord(sg.samples, w)
+          if (v?.ok) acc.push(`${w} ${Math.round(v.prob * 100)} % (${sg.info.voiced.toFixed(2)} s)`)
+        }
+      // Phrase sans l'aide du navigateur : aucun mot ne doit s'allumer.
+      const sent: string[] = []
+      if (has('phrases'))
+        for (const sg of segmentsOf(x, 16000, { endSilence: 1, maxSec: 20 }).slice(0, 2)) {
+          const j = await judgeSegment(NOISE_SENTENCE, new Set(), '', sg.samples)
+          sent.push(...j.verdicts.filter((v) => v.ok).map((v) => v.text))
+        }
+      res.segments = segs.length
+      res.got = acc.length + sent.length > 0
+      res.good = !res.got
+      res.detail = `${segs.length} morceau(x)${acc.length ? ' · validé : ' + acc.join(', ') : ''}${sent.length ? ' · mots de phrase validés : ' + sent.join(' ') : ''}`
+    } else if (c.kind === 'word') {
       const v = await scoreWord(samples, c.item)
       if (!v) throw new Error('mot sans cible')
       res.got = v.ok
