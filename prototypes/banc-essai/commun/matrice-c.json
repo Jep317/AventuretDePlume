@@ -1,0 +1,11 @@
+{
+  "nom": "Preuve C : la même scène avec d'autres noms",
+  "base": "scene-a.json",
+  "variantes": {
+    "objet-pris": ["lettre", "colis", "pomme"],
+    "siege": ["chaise", "tabouret", "banc"],
+    "acteur-a": ["barnabe", "plume", "troisieme"],
+    "destination": ["porte", "fenetre", "coin"]
+  },
+  "note": "Chaque combinaison rejoue la scène de la preuve A en remplaçant un nom. Rien d'autre ne doit être écrit."
+}

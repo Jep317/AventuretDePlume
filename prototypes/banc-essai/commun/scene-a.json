@@ -1,0 +1,20 @@
+{
+  "nom": "Preuve A : les six interactions",
+  "acteurs": { "a": "barnabe", "b": "plume" },
+  "places": { "a": "depart-a", "b": "depart-b" },
+  "actions": [
+    { "qui": "a", "fait": "aller", "vers": "chaise" },
+    { "qui": "a", "fait": "s-asseoir", "sur": "chaise" },
+    { "qui": "a", "fait": "se-lever" },
+    { "qui": "a", "fait": "aller", "vers": "pomme" },
+    { "qui": "a", "fait": "ramasser", "objet": "pomme" },
+    { "qui": "a", "fait": "aller", "vers": "table" },
+    { "qui": "a", "fait": "poser", "objet": "pomme", "sur": "table" },
+    { "qui": "a", "fait": "prendre", "objet": "lettre" },
+    { "qui": "a", "fait": "aller", "vers": "b", "contourne": "coffre" },
+    { "qui": "a", "fait": "tendre", "objet": "lettre", "a": "b" },
+    { "qui": "b", "fait": "saisir", "objet": "lettre", "de": "a" },
+    { "qui": "a", "fait": "lacher", "objet": "lettre" }
+  ],
+  "note": "Aucune coordonnée ici : les positions viennent du banc (meubles, objets, lieux) et du corps de chaque personnage."
+}
