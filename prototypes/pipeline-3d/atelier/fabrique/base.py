@@ -1,0 +1,317 @@
+# Les mathématiques et les formes de base de la fabrique.
+#
+# Repère du jeu partout : x vers la gauche du personnage, y vers le haut, z vers l'avant, en
+# mètres. La conversion vers Blender (z en haut) ne se fait qu'au moment d'écrire.
+import math
+
+import numpy as np
+
+SIDES = (('L', 1.0), ('R', -1.0))
+
+
+def V(*a):
+    return np.array(a, dtype=float)
+
+
+Zf = V(0, 0, 1)
+Yu = V(0, 1, 0)
+Xl = V(1, 0, 0)
+
+
+def unit(v):
+    v = np.asarray(v, dtype=float)
+    return v / np.linalg.norm(v)
+
+
+def Rx(a):
+    c, s = math.cos(a), math.sin(a)
+    return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
+
+
+def Ry(a):
+    c, s = math.cos(a), math.sin(a)
+    return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
+
+
+def Rz(a):
+    c, s = math.cos(a), math.sin(a)
+    return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
+
+
+def euler(x, y, z):
+    """Le même ordre que three.js (XYZ)."""
+    return Rx(x) @ Ry(y) @ Rz(z)
+
+
+def axis_angle(axis, a):
+    x, y, z = unit(axis)
+    c, s = math.cos(a), math.sin(a)
+    C = 1 - c
+    return np.array([[c + x * x * C, x * y * C - z * s, x * z * C + y * s], [y * x * C + z * s, c + y * y * C, y * z * C - x * s], [z * x * C - y * s, z * y * C + x * s, c + z * z * C]])
+
+
+def frame_y(y, hint):
+    """Un repère dont l'axe y est donné, et dont l'axe z est au plus près de `hint`."""
+    y = unit(y)
+    z = unit(np.asarray(hint, dtype=float) - y * np.dot(hint, y))
+    return np.stack([np.cross(y, z), y, z], axis=1)
+
+
+def hexa(h):
+    h = h.lstrip('#')
+    return np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])
+
+
+def B3(p):
+    """Du repère du jeu vers celui de Blender."""
+    p = np.asarray(p, dtype=float)
+    return np.stack([p[..., 0], -p[..., 2], p[..., 1]], axis=-1)
+
+
+def G3(p):
+    """Du repère de Blender vers celui du jeu."""
+    p = np.asarray(p, dtype=float)
+    return np.stack([p[..., 0], p[..., 2], -p[..., 1]], axis=-1)
+
+
+def L(v):
+    """Une liste de nombres arrondis, pour les fiches."""
+    return [round(float(x), 5) for x in np.asarray(v).reshape(-1)]
+
+
+# ─── Maillages de base ────────────────────────────────────────────────────────
+def sphere_mesh(nu=28, nv=14, upto=None):
+    """Sphère de rayon 1, pôle sur +y. `upto` : ne garde que les anneaux jusqu'à cet angle (coque ouverte)."""
+    verts = [(0.0, 1.0, 0.0)]
+    rings = nv - 1 if upto is None else nv
+    for i in range(1, rings + 1):
+        ph = (math.pi if upto is None else upto) * i / nv
+        for j in range(nu):
+            th = 2 * math.pi * j / nu
+            verts.append((math.sin(ph) * math.cos(th), math.cos(ph), math.sin(ph) * math.sin(th)))
+    faces = []
+    for j in range(nu):
+        faces.append((0, 1 + (j + 1) % nu, 1 + j))
+    for i in range(rings - 1):
+        a, b = 1 + i * nu, 1 + (i + 1) * nu
+        for j in range(nu):
+            k = (j + 1) % nu
+            faces.append((a + j, a + k, b + k))
+            faces.append((a + j, b + k, b + j))
+    if upto is None:
+        last = len(verts)
+        verts.append((0.0, -1.0, 0.0))
+        a = 1 + (rings - 1) * nu
+        for j in range(nu):
+            faces.append((last, a + j, a + (j + 1) % nu))
+    return np.array(verts), np.array(faces)
+
+
+def torus_mesh(major, minor, nu=36, nv=12):
+    verts = []
+    for i in range(nu):
+        u = 2 * math.pi * i / nu
+        for j in range(nv):
+            v = 2 * math.pi * j / nv
+            r = major + minor * math.cos(v)
+            verts.append((r * math.cos(u), minor * math.sin(v), r * math.sin(u)))
+    faces = []
+    for i in range(nu):
+        for j in range(nv):
+            a, b, c, d = i * nv + j, ((i + 1) % nu) * nv + j, ((i + 1) % nu) * nv + (j + 1) % nv, i * nv + (j + 1) % nv
+            faces.append((a, c, b))
+            faces.append((a, d, c))
+    return np.array(verts), np.array(faces)
+
+
+def patch_mesh(n_i, n_j, alpha0, alpha1, beta0, beta1):
+    """Un quartier de boule : alpha autour de l'axe x (la charnière), beta en hauteur."""
+    verts, faces = [], []
+    for i in range(n_i + 1):
+        al = alpha0 + (alpha1 - alpha0) * i / n_i
+        for j in range(n_j + 1):
+            be = beta0 + (beta1 - beta0) * j / n_j
+            verts.append((math.cos(al), math.sin(al) * math.sin(be), math.sin(al) * math.cos(be)))
+    for i in range(n_i):
+        for j in range(n_j):
+            a_, b_, c_, d_ = i * (n_j + 1) + j, (i + 1) * (n_j + 1) + j, (i + 1) * (n_j + 1) + j + 1, i * (n_j + 1) + j + 1
+            faces.append((a_, c_, b_))
+            faces.append((a_, d_, c_))
+    return np.array(verts), np.array(faces)
+
+
+def box_mesh():
+    """Cube de demi-côté 1, faces vers l'extérieur."""
+    v = np.array([(x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], dtype=float)
+    q = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+    f = []
+    for a, b, c, d in q:
+        f += [(a, b, c), (a, c, d)]
+    return v, np.array(f)
+
+
+# ─── Les formes ───────────────────────────────────────────────────────────────
+class Part:
+    """Une forme : où elle est, quel os la porte, comment on la peint.
+
+    k = 'e' œuf (centre c, rayons r, orientation R)
+        'c' boudin (bouts a et b, rayons ra et rb ; `plat` l'aplatit le long de `face`)
+        't' anneau (centre c, grand rayon M, petit rayon m, orientation R : l'axe est y)
+        'b' boîte (centre c, demi-côtés r, orientation R)
+    proxy  : genre du volume de contrôle ('corps', 'membre', 'doigt', 'souple', 'objet', 'meuble'),
+             ou None si la forme n'en donne pas.
+    partie : la partie du corps à laquelle elle appartient pour le contrôle (par défaut son os).
+    epouse : pour une pièce portée, la forme suit la peau du personnage qui est dessous au lieu
+             d'un seul os.
+    """
+
+    def __init__(self, nom, os_, k, couleur='#FFFFFF', paint=None, proxy=None, partie=None, sig=None, epouse=False, **kw):
+        self.nom, self.os, self.k = nom, os_, k
+        self.couleur = hexa(couleur) if isinstance(couleur, str) else np.asarray(couleur, float)
+        self.paint = paint
+        self.proxy = proxy
+        self.partie = partie or os_
+        self.epouse = epouse
+        self.plat, self.face, self.maille = 1.0, None, 1.0
+        self.__dict__.update(kw)
+        if k in 'eb':
+            self.c, self.r = np.asarray(self.c, float), np.asarray(self.r, float)
+            self.R = np.asarray(kw.get('R', np.eye(3)), float)
+            self.taille = float(min(self.r))
+        elif k == 'c':
+            self.a, self.b = np.asarray(self.a, float), np.asarray(self.b, float)
+            self.taille = float(min(self.ra, self.rb)) * self.plat
+            if self.plat != 1.0:
+                # repère local : y le long du boudin, z la face aplatie
+                self.F = frame_y(self.b - self.a, self.face if self.face is not None else Zf)
+        else:
+            self.c = np.asarray(self.c, float)
+            self.R = np.asarray(kw.get('R', np.eye(3)), float)
+            self.taille = float(self.m)
+        gros = max(self.ra, self.rb) if k == 'c' else (float(np.mean(self.r)) if k in 'eb' else self.m)
+        self.sig = sig or max(0.08 * gros, 0.0012)
+
+    def sdf(self, P):
+        if self.k == 'e':
+            Lc = (P - self.c) @ self.R
+            k0 = np.linalg.norm(Lc / self.r, axis=1)
+            k1 = np.linalg.norm(Lc / (self.r * self.r), axis=1)
+            return np.where(k1 < 1e-9, -self.taille, k0 * (k0 - 1) / np.maximum(k1, 1e-9))
+        if self.k == 'b':
+            q = np.abs((P - self.c) @ self.R) - self.r
+            return np.linalg.norm(np.maximum(q, 0), axis=1) + np.minimum(q.max(axis=1), 0)
+        if self.k == 'c':
+            if self.plat != 1.0:
+                s = np.array([1, 1, 1 / self.plat])
+                Q = ((P - self.a) @ self.F) * s
+                ab = ((self.b - self.a) @ self.F) * s
+                t = np.clip((Q @ ab) / float(ab @ ab), 0, 1)
+                return (np.linalg.norm(Q - t[:, None] * ab, axis=1) - (self.ra + (self.rb - self.ra) * t)) * self.plat
+            ab = self.b - self.a
+            t = np.clip(((P - self.a) @ ab) / float(ab @ ab), 0, 1)
+            return np.linalg.norm(P - self.a - t[:, None] * ab, axis=1) - (self.ra + (self.rb - self.ra) * t)
+        Lc = (P - self.c) @ self.R
+        return np.hypot(np.hypot(Lc[:, 0], Lc[:, 2]) - self.M, Lc[:, 1]) - self.m
+
+    def mesh(self):
+        q = self.maille
+        if self.k == 'e':
+            v, f = sphere_mesh(max(8, round(32 * q)), max(4, round(16 * q)))
+            return self.c + (v * self.r) @ self.R.T, f
+        if self.k == 'b':
+            v, f = box_mesh()
+            return self.c + (v * self.r) @ self.R.T, f
+        if self.k == 'c':
+            v, f = sphere_mesh(max(8, round(20 * q)), max(4, 2 * round(5 * q)))
+            F = self.F if self.plat != 1.0 else frame_y(self.b - self.a, V(0.0123, 0.31, 1))
+            haut = v[:, 1] >= -1e-9
+            w = np.where(haut[:, None], v * self.rb, v * self.ra) * np.array([1, 1, self.plat])
+            return np.where(haut[:, None], self.b, self.a) + w @ F.T, f
+        v, f = torus_mesh(self.M, self.m, max(10, round(36 * q)), max(6, round(12 * q)))
+        return self.c + v @ self.R.T, f
+
+    def color(self, P):
+        if self.paint:
+            return self.paint(P)
+        return np.tile(self.couleur, (len(P), 1))
+
+    def volume(self, prefixe=''):
+        """Le volume de contrôle de la forme, tel qu'il est écrit dans la fiche."""
+        d = dict(id=prefixe + self.nom, os=self.os, partie=self.partie or 'objet', genre=self.proxy, k=self.k if self.k != 't' else 'e',
+                 couleur=int(round(self.couleur[0] * 255)) << 16 | int(round(self.couleur[1] * 255)) << 8 | int(round(self.couleur[2] * 255)))
+        if self.k in 'eb':
+            d.update(c=L(self.c), r=L(self.r), R=L(self.R))
+        elif self.k == 'c':
+            d.update(a=L(self.a), b=L(self.b), r=round((self.ra + self.rb) / 2 * (1 + self.plat) / 2, 5))
+        else:
+            d.update(c=L(self.c), r=L([self.M + self.m, self.m, self.M + self.m]), R=L(self.R))
+        return d
+
+
+def E(nom, os_, c, r, R=None, **kw):
+    return Part(nom, os_, 'e', c=c, r=r, R=np.eye(3) if R is None else R, **kw)
+
+
+def C(nom, os_, a, b, ra, rb=None, **kw):
+    return Part(nom, os_, 'c', a=a, b=b, ra=ra, rb=ra if rb is None else rb, **kw)
+
+
+def T(nom, os_, c, M, m, R=None, **kw):
+    return Part(nom, os_, 't', c=c, M=M, m=m, R=np.eye(3) if R is None else R, **kw)
+
+
+def Bo(nom, os_, c, r, R=None, **kw):
+    return Part(nom, os_, 'b', c=c, r=r, R=np.eye(3) if R is None else R, **kw)
+
+
+# ─── Motifs de peinture ───────────────────────────────────────────────────────
+def uni(couleur):
+    c = hexa(couleur) if isinstance(couleur, str) else np.asarray(couleur, float)
+    return lambda P: np.tile(c, (len(P), 1))
+
+
+def rayures(origine, axe, ref, n, fond, trait, part=0.125):
+    """n bandes autour d'un axe ; `part` est la demi-largeur du trait dans la bande."""
+    axe, ref = unit(axe), unit(ref)
+    ref = unit(ref - axe * (ref @ axe))
+    cote = np.cross(axe, ref)
+    fond, trait = np.asarray(fond, float), np.asarray(trait, float)
+
+    def f(P):
+        v = P - origine
+        u = (np.arctan2(v @ cote, v @ ref) / (2 * math.pi) * n) % 1.0
+        k = np.clip((part - np.abs(u - 0.5)) / 0.02 + 0.5, 0, 1)   # bord adouci : net sans crénelage
+        return fond + (trait - fond) * k[:, None]
+    return f
+
+
+def ellipse(P, c, R, rx, ry, depth=0.05):
+    """Les points de P qui tombent dans une pastille posée en c (repère R : x, y dans la pastille)."""
+    q = (P - c) @ R
+    return ((q[:, 0] / rx) ** 2 + (q[:, 1] / ry) ** 2 < 1) & (np.abs(q[:, 2]) < depth)
+
+
+def ecailles(centre, rayons, fond, trait, clair=None, pas=(0.42, 0.2), force=0.34):
+    """Un plumage : de petits arcs en quinconce, tracés en longitude et hauteur autour d'un œuf."""
+    centre, rayons = np.asarray(centre, float), np.asarray(rayons, float)
+    fond, trait = np.asarray(fond, float), np.asarray(trait, float)
+    clair = None if clair is None else np.asarray(clair, float)
+
+    def f(P):
+        n = (P - centre) / rayons
+        lon = np.arctan2(n[:, 0], n[:, 2])
+        lat = np.arcsin(np.clip(n[:, 1] / np.maximum(np.linalg.norm(n, axis=1), 1e-9), -1, 1))
+        v = lat / pas[1]
+        rang = np.floor(v)
+        u = lon * np.cos(np.clip(lat, -1.2, 1.2)) / pas[0] + 0.5 * (rang % 2)
+        x, y = (u % 1.0) - 0.5, (v % 1.0)
+        d = np.abs(np.hypot(x, (y - 1.0) * 0.9) - 0.5)          # un arc qui pend sous le haut de la case
+        col = np.tile(fond, (len(P), 1))
+        k = np.clip((0.07 - d) / 0.03, 0, 1) * force
+        col = col + (trait - col) * k[:, None]
+        if clair is not None:
+            d2 = np.abs(np.hypot(x, (y - 0.8) * 0.9) - 0.5)
+            k2 = np.clip((0.045 - d2) / 0.03, 0, 1) * force * 0.6
+            col = col + (clair - col) * k2[:, None]
+        return col
+    return f

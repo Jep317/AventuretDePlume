@@ -1,0 +1,198 @@
+// Un tableau : des meubles, des objets, des personnages, montés à partir d'une description en
+// intentions (scene/*.json). Aucune coordonnée de main n'y figure : on y dit qui se tient devant
+// quoi, quel objet est posé sur quel meuble, qui porte quoi.
+//
+// Tout vient de l'atelier : chaque modèle arrive avec sa fiche (volumes de contrôle, prises,
+// appuis), et c'est la fiche que lisent les gestes et le contrôle. Ce fichier ne dépend pas d'un
+// écran : le contrôle sans navigateur monte le même tableau.
+import { Group, Mesh, Quaternion, Vector3 } from 'three'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { Personnage, Piece, type Fiche, type FichePiece, type FicheVolume, type V3 } from './personnage'
+
+export interface FicheObjet {
+  id: string
+  nom: string
+  genre: 'objet'
+  images: Record<string, string>
+  volumes: FicheVolume[]
+  prises: { nom: string; genre: 'paume'; rayon: number; centre: V3 }[]
+  appuis: { nom: string; hauteur: number; largeur: number; profondeur: number; centre: [number, number] }[]
+  pose: { hauteur: number }
+}
+
+/** D'où viennent les fichiers : du disque pour le contrôle, de la page pour l'affichage. */
+export interface Ressources {
+  glb(chemin: string): Promise<ArrayBuffer>
+  fiche(chemin: string): Promise<unknown>
+}
+
+export interface DefTableau {
+  nom: string
+  meubles: { id: string; objet: string; en: [number, number]; lacet?: number }[]
+  objets: { id: string; objet: string; sur: string; en: [number, number]; echelle?: number }[]
+  personnages: { id: string; modele: string; tenue?: string; porte?: string[]; devant?: string; recul?: number; decale?: number }[]
+  geste?: { qui: string; fait: 'prendre-montrer-reposer'; objet: string; main: 'L' | 'R' }
+  /** Jeu laissé entre la peau et l'objet, pour que rien n'entre dans rien. */
+  jeu: number
+}
+
+/** Un objet ou un meuble en scène. */
+export class Objet {
+  readonly racine = new Group()
+  readonly position = this.racine.position
+  readonly tour = this.racine.quaternion
+  constructor(readonly id: string, readonly fiche: FicheObjet, readonly meuble: boolean, readonly echelle = 1, modele?: Group) {
+    if (modele) this.racine.add(modele)
+    this.racine.scale.setScalar(echelle)
+  }
+
+  appui(nom = 'dessus') {
+    const a = this.fiche.appuis.find((x) => x.nom === nom) ?? this.fiche.appuis[0]
+    if (!a) throw new Error(`« ${this.id} » n'a pas d'appui où poser quelque chose.`)
+    return a
+  }
+
+  prise(genre = 'paume') {
+    const p = this.fiche.prises.find((x) => x.genre === genre)
+    if (!p) throw new Error(`« ${this.id} » n'a pas de prise « ${genre} ».`)
+    return { ...p, rayon: p.rayon * this.echelle }
+  }
+}
+
+export class Tableau {
+  readonly meubles = new Map<string, Objet>()
+  readonly objets = new Map<string, Objet>()
+  readonly persos = new Map<string, Personnage>()
+  /** Les peaux des meubles et des objets, pour que la page y pose ses images. */
+  readonly peaux: { id: string; fiche: FicheObjet; mesh: Mesh }[] = []
+
+  private constructor(readonly def: DefTableau) {}
+
+  /** Charge les modèles et place chaque chose. `sansImage` : le contrôle n'a pas besoin des peaux des objets. */
+  static async monter(def: DefTableau, res: Ressources, sansImage = false): Promise<Tableau> {
+    const T = new Tableau(def)
+    const objet = async (id: string, nom: string, meuble: boolean, echelle = 1) => {
+      const fiche = (await res.fiche(`objets/${nom}.json`)) as FicheObjet
+      let modele: Group | undefined
+      if (!sansImage) {
+        modele = (await new GLTFLoader().parseAsync(await res.glb(`objets/${nom}.glb`), '')).scene
+        modele.traverse((o) => { if ((o as Mesh).isMesh) T.peaux.push({ id, fiche, mesh: o as Mesh }) })
+      }
+      return new Objet(id, fiche, meuble, echelle, modele)
+    }
+    for (const m of def.meubles) {
+      const o = await objet(m.id, m.objet, true)
+      o.position.set(m.en[0], 0, m.en[1])
+      o.racine.rotation.y = m.lacet ?? 0
+      o.racine.updateMatrixWorld(true)
+      T.meubles.set(m.id, o)
+    }
+    for (const d of def.objets) {
+      const o = await objet(d.id, d.objet, false, d.echelle ?? 1)
+      T.objets.set(d.id, o)
+      o.position.copy(T.pose(d.id))
+      o.racine.updateMatrixWorld(true)
+    }
+    for (const d of def.personnages) {
+      const fiche = (await res.fiche(`${d.modele}/${d.modele}.json`)) as Fiche
+      const p = await Personnage.lire(await res.glb(`${d.modele}/${d.modele}.glb`), fiche)
+      for (const nom of d.porte ?? []) p.porter(await Piece.lire(await res.glb(`${d.modele}/${nom}.glb`), (await res.fiche(`${d.modele}/${nom}.json`)) as FichePiece))
+      T.persos.set(d.id, p)
+      T.placer(d.id, 0)
+    }
+    return T
+  }
+
+  /** Où un objet repose sur son meuble (monde). */
+  pose(id: string): Vector3 {
+    const d = this.def.objets.find((o) => o.id === id)!
+    const o = this.objets.get(id)!
+    const m = this.meubles.get(d.sur)!
+    const a = m.appui()
+    return new Vector3(m.position.x + d.en[0], a.hauteur + o.fiche.pose.hauteur * o.echelle, m.position.z + d.en[1])
+  }
+
+  /** Place un personnage devant son meuble, tourné vers lui, avancé de `avance` vers le meuble. */
+  placer(id: string, avance: number): void {
+    const d = this.def.personnages.find((p) => p.id === id)!
+    const p = this.persos.get(id)!
+    const m = d.devant ? this.meubles.get(d.devant) : undefined
+    if (m) {
+      const bord = m.position.z + m.appui().profondeur / 2
+      p.racine.position.set(m.position.x + (d.decale ?? 0), 0, bord + (d.recul ?? 0.3) - avance)
+    } else p.racine.position.set(d.decale ?? 0, 0, 0)
+    p.racine.rotation.y = Math.PI
+    p.racine.updateMatrixWorld(true)
+  }
+}
+
+// ─── Le relevé : tout ce qui est en scène, résumé en volumes simples ───────────────────────────
+// Format commun du banc d'essai (prototypes/banc-essai/README.md) : dix nombres par volume et par
+// image. Le contrôle commun (banc-essai/outils/controle.cjs) le lit tel quel.
+export interface VolDesc {
+  id: string
+  qui: string
+  partie: string
+  genre: 'corps' | 'membre' | 'doigt' | 'souple' | 'objet' | 'meuble'
+  /** e : œuf (centre, orientation, rayons) ; c : boudin (deux bouts, rayon) ; b : boîte. */
+  k: 'e' | 'c' | 'b'
+  couleur?: number
+}
+
+export const LARGEUR = 10
+const _p = new Vector3()
+const _q = new Quaternion()
+const _s = new Vector3()
+const _a = new Vector3()
+
+export class Releve {
+  readonly desc: VolDesc[] = []
+  private readonly ecrits: ((out: Float32Array | number[], o: number) => void)[] = []
+
+  constructor(T: Tableau) {
+    for (const [id, p] of T.persos) {
+      for (const x of p.volumes) {
+        const v = x.v
+        this.desc.push({ id: `${id}.${v.partie}.${v.id}`, qui: id, partie: v.partie, genre: v.genre, k: v.k, couleur: v.couleur })
+        if (v.k !== 'c') {
+          const r = v.r as V3
+          const m = x.local.clone()
+          this.ecrits.push((out, o) => {
+            m.multiplyMatrices(x.os.matrixWorld, x.local).decompose(_p, _q, _s)
+            const w = [_p.x, _p.y, _p.z, _q.x, _q.y, _q.z, _q.w, r[0], r[1], r[2]]
+            for (let i = 0; i < 10; i++) out[o + i] = w[i]
+          })
+        } else {
+          const r = v.r as number
+          this.ecrits.push((out, o) => {
+            _p.copy(x.a).applyMatrix4(x.os.matrixWorld)
+            _a.copy(x.b).applyMatrix4(x.os.matrixWorld)
+            const w = [_p.x, _p.y, _p.z, _a.x, _a.y, _a.z, r, 0, 0, 0]
+            for (let i = 0; i < 10; i++) out[o + i] = w[i]
+          })
+        }
+      }
+    }
+    for (const o of [...T.meubles.values(), ...T.objets.values()]) {
+      o.fiche.volumes.forEach((v) => {
+        const e = o.echelle
+        this.desc.push({ id: `${o.id}.${v.id}`, qui: o.id, partie: o.meuble ? 'meuble' : 'objet', genre: o.meuble ? 'meuble' : 'objet', k: v.k, couleur: v.couleur })
+        const c = new Vector3(...(v.c ?? [0, 0, 0])).multiplyScalar(e)
+        const r = (v.r as V3).map((x) => x * e)
+        this.ecrits.push((out, ou) => {
+          _p.copy(c).applyQuaternion(o.tour).add(o.position)
+          const w = [_p.x, _p.y, _p.z, o.tour.x, o.tour.y, o.tour.z, o.tour.w, r[0], r[1], r[2]]
+          for (let i = 0; i < 10; i++) out[ou + i] = w[i]
+        })
+      })
+    }
+  }
+
+  get taille(): number {
+    return this.desc.length * LARGEUR
+  }
+
+  ecrire(out: Float32Array | number[]): void {
+    for (let i = 0; i < this.ecrits.length; i++) this.ecrits[i](out, i * LARGEUR)
+  }
+}

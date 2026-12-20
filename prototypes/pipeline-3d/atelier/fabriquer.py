@@ -1,0 +1,65 @@
+# La commande de l'atelier.
+#
+#   python atelier/fabriquer.py personnage barnabe            -> modele/barnabe/barnabe.{glb,png,json}
+#   python atelier/fabriquer.py piece bonnet_nuit barnabe     -> modele/barnabe/bonnet_nuit.{glb,png,json}
+#   python atelier/fabriquer.py objet pomme                   -> modele/objets/pomme.{glb,png,json}
+#   python atelier/fabriquer.py tout                          -> tout ce qui est décrit
+#
+# Sort avec le code 1 si le contrôle de fabrication trouve une erreur.
+import importlib
+import os
+import sys
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ICI)
+RACINE = os.path.dirname(ICI)
+
+from fabrique.atelier import fabriquer, log          # noqa: E402
+from fabrique.mouvements import bibliotheque         # noqa: E402
+
+PERSONNAGES = ['barnabe', 'plume']
+
+
+def personnage(nom):
+    return importlib.import_module(f'personnages.{nom}').decrire()
+
+
+def faire(genre, nom, pour=None):
+    if genre == 'personnage':
+        p = personnage(nom)
+        return fabriquer(p, os.path.join(RACINE, 'modele', nom), mouvements=bibliotheque(p))
+    if genre == 'piece':
+        p = personnage(pour)
+        a = importlib.import_module(f'pieces.{nom}').decrire(p)
+        return fabriquer(a, os.path.join(RACINE, 'modele', pour), base=p)
+    if genre == 'objet':
+        return fabriquer(importlib.import_module(f'objets.{nom}').decrire(), os.path.join(RACINE, 'modele', 'objets'))
+    raise SystemExit(f'genre inconnu : {genre}')
+
+
+def existe(dossier, nom):
+    return os.path.exists(os.path.join(ICI, dossier, nom + '.py'))
+
+
+if __name__ == '__main__':
+    args = sys.argv[1:]
+    if not args:
+        raise SystemExit(__doc__ or 'usage : fabriquer.py personnage|piece|objet|tout …')
+    travaux = []
+    if args[0] == 'tout':
+        for n in PERSONNAGES:
+            if existe('personnages', n):
+                travaux.append(('personnage', n, None))
+                for pc in getattr(personnage(n), 'pieces', []):
+                    travaux.append(('piece', pc, n))
+        for f in sorted(os.listdir(os.path.join(ICI, 'objets'))):
+            if f.endswith('.py') and not f.startswith('_'):
+                travaux.append(('objet', f[:-3], None))
+    else:
+        travaux.append((args[0], args[1], args[2] if len(args) > 2 else None))
+    rate = False
+    for g, n, pour in travaux:
+        log(f'── {g} {n}' + (f' pour {pour}' if pour else '') + ' ──')
+        fiche = faire(g, n, pour)
+        rate = rate or bool(fiche['controle']['erreurs'])
+    sys.exit(1 if rate else 0)

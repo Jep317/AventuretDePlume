@@ -1,0 +1,740 @@
+// Un personnage fabriqué par l'atelier (atelier/fabriquer.py), tel que le jeu s'en sert.
+//
+// Ce fichier ne dessine rien et ne connaît aucun personnage en particulier : il lit un modèle
+// (glTF) et sa fiche, puis offre ce dont un tableau a besoin.
+//   - Les mouvements du corps viennent du modèle (la bibliothèque de l'atelier) : `mouvoir`.
+//   - Les contacts sont posés ici, au moment de jouer : une main ou un pied est amené sur un
+//     point par cinématique inverse, les doigts se ferment autour de leurs charnières.
+//   - Le visage : paupières, regard, sourcils, mâchoire, retouches de forme, expressions.
+//   - Les pièces portées (vêtements en relief, accessoires) s'accrochent au squelette : `porter`.
+// Rien ici ne dépend d'un écran : le contrôle sans navigateur s'en sert aussi.
+import { AnimationClip, Bone, Group, Interpolant, Matrix4, Object3D, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+
+export type V3 = [number, number, number]
+export type Cote = 'L' | 'R'
+
+export interface FicheVolume {
+  id: string
+  os: string
+  partie: string
+  genre: 'corps' | 'membre' | 'doigt' | 'souple' | 'objet' | 'meuble'
+  k: 'e' | 'c' | 'b'
+  couleur: number
+  c?: V3
+  r: V3 | number
+  R?: number[]
+  a?: V3
+  b?: V3
+}
+interface FicheDoigt { base: V3; dir: V3; axe: V3; len: [number, number]; r: number; os: [string, string] }
+export interface FicheMain {
+  os: string
+  poignet: V3
+  doigts: V3
+  paume: V3
+  centre: V3
+  demiEpaisseur: number
+  chaine: FicheDoigt[]
+  pouce: { base: V3; dir: V3; len: number; r: number; os: string }
+}
+export interface FicheSouple { nom: string; os: string[]; dir: V3; chutes: number[]; rayons: number[]; evite: string[]; parent: string; bout: number }
+export interface Expression { paupieres?: number; sourcils?: [number, number]; machoire?: number; retouches?: Record<string, number> }
+type FicheOs = Record<string, { tete: V3; bout: V3; parent: string | null }>
+export interface Fiche {
+  id: string
+  nom: string
+  genre: 'personnage'
+  images: Record<string, string>
+  os: FicheOs
+  charnieres: Record<string, { axe: V3; de: number; a: number }>
+  mains: Record<Cote, FicheMain>
+  bras: Record<Cote, { epaule: V3; coude: V3; poignet: V3; charniere: V3; os: [string, string, string] }>
+  pieds: Record<Cote, { cheville: V3; hanche: V3; genou: V3; os: [string, string, string] }>
+  yeux: Record<Cote, { centre: V3; regard: V3; pivot: V3; haut: V3; os: string; libre: number }>
+  visage: { machoire?: { os: string }; sourcils?: { os: [string, string]; haut: number; penche: number; axe: Record<Cote, V3> } }
+  expressions: Record<string, Expression>
+  retouches: string[]
+  ancres: Record<string, { os: string; centre?: V3; rayons?: V3; rayon?: number }>
+  amplitudes: { os: string; axe: V3; de: number; a: number }[]
+  cou: { lacet: number; haut: number; bas: number }
+  souples: FicheSouple[]
+  mouvements: { nom: string; genre: 'boucle' | 'pose' | 'geste'; duree: number; quoi: string }[]
+  volumes: FicheVolume[]
+  brasAuRepos: number
+  taille: number
+  mesures: { points: number; triangles: number; os: number; image: [number, number]; formes: number; blender: string; glb: number; png: number; secondes: number }
+  controle: { erreurs: string[]; avis: string[]; imageRemplie: number }
+}
+export interface FichePiece {
+  id: string
+  nom: string
+  genre: 'piece'
+  images: Record<string, string>
+  pour: string
+  emplacement: string
+  osEnPlus: FicheOs
+  souples: FicheSouple[]
+  volumes: FicheVolume[]
+  mesures: Fiche['mesures']
+  controle: Fiche['controle']
+}
+
+/** Une couche de mouvement posée sur le repos : un geste à son instant t, ou une pose dosée par u (0 à 1). */
+export interface Couche { nom: string; t?: number; u?: number; poids?: number }
+
+const v3 = (a: V3) => new Vector3(a[0], a[1], a[2])
+const _m = new Matrix4()
+const _q = new Quaternion()
+const _q2 = new Quaternion()
+const _v = new Vector3()
+const _v2 = new Vector3()
+const UN = new Quaternion()
+
+/** Le repère (x, y, z = x × y) d'une chaîne : sa charnière, son os. */
+function repere(charniere: Vector3, le_long: Vector3, out: Quaternion): Quaternion {
+  const z = _v.crossVectors(charniere, le_long).normalize()
+  const x = _v2.crossVectors(le_long, z).normalize()
+  return out.setFromRotationMatrix(_m.makeBasis(x, le_long, z))
+}
+
+/** Deux os bout à bout (bras et avant-bras, cuisse et jambe), tels qu'ils sont au repos. */
+interface Chaine {
+  a: Bone
+  b: Bone
+  l1: number
+  l2: number
+  /** L'inverse du repère de chaque os au repos. */
+  fa0: Quaternion
+  fb0: Quaternion
+}
+interface Piste { repos?: Interpolant; depart?: Quaternion }
+interface Clip { duree: number; genre: string; os: Map<string, { val: Interpolant; depart: Quaternion }>; bassin?: { val: Interpolant; depart: Vector3 } }
+export interface Volume { v: FicheVolume; os: Bone; local: Matrix4; a: Vector3; b: Vector3; piece?: string }
+
+interface PiecePortee { peau: SkinnedMesh; fiche: FichePiece; os: Bone[]; parents: Bone[]; reposSource: Map<string, Matrix4> }
+
+/** Une main posée sur un objet : la fermeture de chaque doigt et du pouce (0 ouvert, 1 fermé). */
+export interface Fermeture { doigts: number[]; pouce: number }
+
+/** Une pièce portée, lue de ses fichiers : à donner à `Personnage.porter`. */
+export class Piece {
+  constructor(readonly scene: Group, readonly fiche: FichePiece) {}
+
+  static async lire(glb: ArrayBuffer, fiche: FichePiece): Promise<Piece> {
+    const gltf = await new GLTFLoader().parseAsync(glb, '')
+    return new Piece(gltf.scene, fiche)
+  }
+}
+
+export class Personnage {
+  /** À placer dans la scène : sa position et son orientation sont celles du personnage. */
+  readonly racine = new Group()
+  readonly peau: SkinnedMesh
+  readonly os: Record<string, Bone> = {}
+  readonly fiche: Fiche
+  readonly id: string
+  /** L'orientation de chaque os au repos, dans le repère du personnage. */
+  private readonly repos: Record<string, Quaternion> = {}
+  private readonly reposLocal: Record<string, Quaternion> = {}
+  private readonly reposParent: Record<string, Quaternion> = {}
+  private readonly reposPos: Record<string, Vector3> = {}
+  private readonly clips = new Map<string, Clip>()
+  private readonly pistes: { os: Bone; nom: string }[] = []
+  private readonly bassinBase: Vector3
+  private readonly bras: Record<Cote, Chaine>
+  private readonly jambes: Record<Cote, Chaine>
+  private readonly mainRepos: Record<Cote, Quaternion> = { L: new Quaternion(), R: new Quaternion() }
+  readonly longueurBras: number
+  /** Ce qui a manqué de portée au dernier appel (0 : la cible était atteinte). */
+  manque = { L: 0, R: 0, piedL: 0, piedR: 0 }
+  /** Les volumes de contrôle : les formes d'origine, accrochées chacune à son os (pièces portées comprises). */
+  readonly volumes: Volume[] = []
+  /** Les pièces portées en ce moment. */
+  readonly pieces = new Map<string, PiecePortee>()
+  /** Les pièces retirées, gardées pour être remises. */
+  readonly rangees = new Map<string, PiecePortee>()
+  private souples: (FicheSouple & { ignore: boolean[][] })[] = []
+
+  constructor(scene: Group, clips: AnimationClip[], fiche: Fiche) {
+    this.fiche = fiche
+    this.id = fiche.id
+    this.racine.add(scene)
+    scene.updateMatrixWorld(true)
+    let peau: SkinnedMesh | undefined
+    scene.traverse((o) => {
+      if ((o as Bone).isBone) this.os[o.name] = o as Bone
+      if ((o as SkinnedMesh).isSkinnedMesh) peau = o as SkinnedMesh
+    })
+    if (!peau) throw new Error('Le modèle ne contient pas de peau à squelette.')
+    this.peau = peau
+    this.peau.frustumCulled = false
+    for (const [nom, b] of Object.entries(this.os)) this.noterRepos(nom, b)
+    this.ajouterVolumes(fiche.volumes, (nom) => this.os[nom].matrixWorld)
+    const chaine = (na: string, nb: string, A: V3, B: V3, C: V3, charniere?: V3): Chaine => {
+      const dA = v3(B).sub(v3(A))
+      const dB = v3(C).sub(v3(B))
+      const l1 = dA.length()
+      const l2 = dB.length()
+      dA.normalize()
+      dB.normalize()
+      const h = charniere ? v3(charniere) : new Vector3().crossVectors(dA, dB).normalize()
+      return { a: this.os[na], b: this.os[nb], l1, l2, fa0: repere(h, dA, new Quaternion()).invert(), fb0: repere(h, dB, new Quaternion()).invert() }
+    }
+    const B = fiche.bras
+    const P = fiche.pieds
+    this.bras = { L: chaine(B.L.os[0], B.L.os[1], B.L.epaule, B.L.coude, B.L.poignet, B.L.charniere), R: chaine(B.R.os[0], B.R.os[1], B.R.epaule, B.R.coude, B.R.poignet, B.R.charniere) }
+    this.jambes = { L: chaine(P.L.os[0], P.L.os[1], P.L.hanche, P.L.genou, P.L.cheville), R: chaine(P.R.os[0], P.R.os[1], P.R.hanche, P.R.genou, P.R.cheville) }
+    this.longueurBras = this.bras.R.l1 + this.bras.R.l2
+    for (const c of ['L', 'R'] as const) {
+      const m = fiche.mains[c]
+      this.mainRepos[c] = this.repereMain(v3(m.doigts), v3(m.paume), new Quaternion()).invert()
+    }
+    // Les mouvements du corps. Seuls comptent les tours des os et le déplacement du bassin. Les
+    // poses sont relues à chaque image, sans mémoire : la même heure donne toujours la même pose,
+    // quoi que le tableau ait posé avant.
+    const genre = new Map(fiche.mouvements.map((m) => [m.nom, m.genre]))
+    for (const c of clips) {
+      const clip: Clip = { duree: c.duration, genre: genre.get(c.name) ?? 'geste', os: new Map() }
+      for (const k of c.tracks) {
+        const [nom, quoi] = k.name.split('.')
+        const val = (k as unknown as { createInterpolant(r?: unknown): Interpolant }).createInterpolant(undefined)
+        if (quoi === 'quaternion') clip.os.set(nom, { val, depart: new Quaternion().fromArray(val.evaluate(0) as unknown as number[]).invert() })
+        else if (quoi === 'position' && nom === 'hips') clip.bassin = { val, depart: new Vector3().fromArray(val.evaluate(0) as unknown as number[]) }
+      }
+      this.clips.set(c.name, clip)
+    }
+    for (const [nom, os] of Object.entries(this.os)) this.pistes.push({ os, nom })
+    this.bassinBase = this.os.hips.position.clone()
+    this.ajouterSouples(fiche.souples)
+  }
+
+  private noterRepos(nom: string, b: Bone, monde?: Quaternion, parent?: Quaternion): void {
+    this.repos[nom] = monde ?? b.getWorldQuaternion(new Quaternion())
+    this.reposLocal[nom] = b.quaternion.clone()
+    this.reposParent[nom] = parent ?? b.parent!.getWorldQuaternion(new Quaternion())
+    this.reposPos[nom] = b.position.clone()
+  }
+
+  private ajouterVolumes(liste: FicheVolume[], repos: (os: string) => Matrix4, piece?: string): void {
+    for (const v of liste) {
+      const os = this.os[v.os]
+      const inv = new Matrix4().copy(repos(v.os)).invert()
+      const local = new Matrix4()
+      if (v.k !== 'c') {
+        const R = v.R!
+        local.makeBasis(new Vector3(R[0], R[3], R[6]), new Vector3(R[1], R[4], R[7]), new Vector3(R[2], R[5], R[8])).setPosition(v3(v.c!)).premultiply(inv)
+      }
+      this.volumes.push({ v, os, local, a: v.a ? v3(v.a).applyMatrix4(inv) : new Vector3(), b: v.b ? v3(v.b).applyMatrix4(inv) : new Vector3(), piece })
+    }
+  }
+
+  private ajouterSouples(liste: FicheSouple[]): void {
+    for (const s of liste) {
+      // Un morceau qui part de l'intérieur d'un volume (la pointe sort du bonnet) n'a pas à l'éviter.
+      const ignore = s.os.map((nom) => s.evite.map((id) => {
+        const g = this.fiche.volumes.concat([...this.pieces.values()].flatMap((p) => p.fiche.volumes)).find((v) => v.id === id)
+        if (!g || g.k !== 'e') return true
+        const o = this.ficheOs(nom).tete
+        const r = g.r as V3
+        return Math.hypot((o[0] - g.c![0]) / r[0], (o[1] - g.c![1]) / r[1], (o[2] - g.c![2]) / r[2]) < 1
+      }))
+      this.souples.push({ ...s, ignore })
+    }
+  }
+
+  private ficheOs(nom: string): { tete: V3; bout: V3; parent: string | null } {
+    if (this.fiche.os[nom]) return this.fiche.os[nom]
+    for (const p of this.pieces.values()) if (p.fiche.osEnPlus[nom]) return p.fiche.osEnPlus[nom]
+    throw new Error(`os inconnu : ${nom}`)
+  }
+
+  /** Charge le modèle depuis ses octets (aucune image n'est dedans : la page pose la sienne). */
+  static async lire(glb: ArrayBuffer, fiche: Fiche): Promise<Personnage> {
+    const gltf = await new GLTFLoader().parseAsync(glb, '')
+    return new Personnage(gltf.scene, gltf.animations, fiche)
+  }
+
+  // ─── Les pièces portées ────────────────────────────────────────────────────────────────────
+
+  /**
+   * Accroche une pièce au squelette : sa peau suit les os du personnage, ses os en plus (ce qui
+   * pend) viennent se ranger sous leur parent, ses volumes de contrôle s'ajoutent aux siens.
+   */
+  porter(piece: Piece): SkinnedMesh {
+    const f = piece.fiche
+    if (f.pour !== this.id) throw new Error(`La pièce « ${f.id} » a été taillée pour ${f.pour}, pas pour ${this.id}.`)
+    if (this.pieces.has(f.id)) return this.pieces.get(f.id)!.peau
+    piece.scene.updateMatrixWorld(true)
+    let peau: SkinnedMesh | undefined
+    const source: Record<string, Bone> = {}
+    piece.scene.traverse((o) => {
+      if ((o as Bone).isBone) source[o.name] = o as Bone
+      if ((o as SkinnedMesh).isSkinnedMesh) peau = o as SkinnedMesh
+    })
+    if (!peau) throw new Error(`La pièce « ${f.id} » n'a pas de peau.`)
+    const nouveaux: Bone[] = []
+    const adopter = (nom: string): Bone => {
+      if (this.os[nom]) return this.os[nom]
+      const s = source[nom]
+      const parent = adopter(s.parent!.name)
+      const b = new Bone()
+      b.name = nom
+      b.position.copy(s.position)
+      b.quaternion.copy(s.quaternion)
+      b.scale.copy(s.scale)
+      parent.add(b)
+      this.os[nom] = b
+      this.noterRepos(nom, b, s.getWorldQuaternion(new Quaternion()), s.parent!.getWorldQuaternion(new Quaternion()))
+      this.pistes.push({ os: b, nom })
+      nouveaux.push(b)
+      return b
+    }
+    const sq = peau.skeleton
+    const os = sq.bones.map((b) => adopter(b.name))
+    const reposSource = new Map(Object.entries(source).map(([nom, b]) => [nom, b.matrixWorld.clone()]))
+    peau.removeFromParent()
+    peau.bind(new Skeleton(os, sq.boneInverses), this.peau.bindMatrix)
+    peau.frustumCulled = false
+    peau.name = f.id
+    this.accrocher({ peau, fiche: f, os: nouveaux, parents: nouveaux.map((b) => b.parent as Bone), reposSource })
+    return peau
+  }
+
+  private accrocher(e: PiecePortee): void {
+    e.os.forEach((b, i) => {
+      e.parents[i].add(b)
+      this.os[b.name] = b
+      if (!this.pistes.some((k) => k.os === b)) this.pistes.push({ os: b, nom: b.name })
+    })
+    this.peau.parent!.add(e.peau)
+    e.peau.position.copy(this.peau.position)
+    e.peau.quaternion.copy(this.peau.quaternion)
+    e.peau.scale.copy(this.peau.scale)
+    this.pieces.set(e.fiche.id, e)
+    this.rangees.delete(e.fiche.id)
+    this.ajouterVolumes(e.fiche.volumes, (nom) => e.reposSource.get(nom)!, e.fiche.id)
+    this.ajouterSouples(e.fiche.souples ?? [])
+  }
+
+  /** Retire une pièce portée : elle est rangée, prête à être remise (`remettre`). */
+  retirer(id: string): void {
+    const p = this.pieces.get(id)
+    if (!p) return
+    p.peau.removeFromParent()
+    for (const b of p.os) {
+      b.removeFromParent()
+      delete this.os[b.name]
+      const i = this.pistes.findIndex((k) => k.os === b)
+      if (i >= 0) this.pistes.splice(i, 1)
+    }
+    for (let i = this.volumes.length - 1; i >= 0; i--) if (this.volumes[i].piece === id) this.volumes.splice(i, 1)
+    const noms = new Set((p.fiche.souples ?? []).map((s) => s.nom))
+    this.souples = this.souples.filter((s) => !noms.has(s.nom))
+    this.pieces.delete(id)
+    this.rangees.set(id, p)
+  }
+
+  /** Remet une pièce rangée. */
+  remettre(id: string): void {
+    const p = this.rangees.get(id)
+    if (p) this.accrocher(p)
+  }
+
+  // ─── Les mouvements du corps ───────────────────────────────────────────────────────────────
+
+  /** La durée d'un mouvement de la bibliothèque. */
+  duree(nom: string): number {
+    const c = this.clips.get(nom)
+    if (!c) throw new Error(`${this.fiche.nom} n'a pas le mouvement « ${nom} ».`)
+    return c.duree
+  }
+
+  /**
+   * Met le corps dans sa pose de l'instant t : le mouvement de fond (en boucle), puis les couches
+   * posées par-dessus. Une pose se dose par u (0 à 1), un geste se lit à son instant t.
+   * À appeler avant tout le reste (mains, pieds, visage).
+   */
+  mouvoir(t: number, couches: Couche[] = [], fond = 'repos'): void {
+    const f = this.clips.get(fond)!
+    const tr = ((t % f.duree) + f.duree) % f.duree
+    for (const k of this.pistes) {
+      const p = f.os.get(k.nom)
+      if (p) k.os.quaternion.fromArray(p.val.evaluate(tr) as unknown as number[])
+      else k.os.quaternion.copy(this.reposLocal[k.nom])
+      const r = this.reposPos[k.nom]
+      if (k.os.position.x !== r.x || k.os.position.y !== r.y || k.os.position.z !== r.z) k.os.position.copy(r)
+    }
+    const h = this.os.hips.position
+    if (f.bassin) h.fromArray(f.bassin.val.evaluate(tr) as unknown as number[])
+    else h.copy(this.bassinBase)
+    for (const c of couches) {
+      const clip = this.clips.get(c.nom)
+      if (!clip) throw new Error(`${this.fiche.nom} n'a pas le mouvement « ${c.nom} ».`)
+      const poids = c.poids ?? 1
+      const tc = c.u !== undefined ? Math.min(Math.max(c.u, 0), 1) * clip.duree : Math.min(Math.max(c.t ?? 0, 0), clip.duree)
+      if (tc <= 0 || poids <= 0) continue
+      for (const [nom, p] of clip.os) {
+        const os = this.os[nom]
+        if (!os) continue
+        _q.copy(p.depart).multiply(_q2.fromArray(p.val.evaluate(tc) as unknown as number[]))
+        if (poids < 1) _q.copy(_q2.copy(UN).slerp(_q, poids))
+        os.quaternion.multiply(_q)
+      }
+      if (clip.bassin) h.addScaledVector(_v.fromArray(clip.bassin.val.evaluate(tc) as unknown as number[]).sub(clip.bassin.depart), poids)
+    }
+    this.racine.updateMatrixWorld(true)
+  }
+
+  /** Un point du repère du personnage vers le monde, et l'inverse. */
+  versMonde(p: Vector3): Vector3 {
+    return p.applyMatrix4(this.racine.matrixWorld)
+  }
+
+  duMonde(p: Vector3): Vector3 {
+    return p.applyMatrix4(_m.copy(this.racine.matrixWorld).invert())
+  }
+
+  /** Où est un os, dans le repère du personnage. */
+  position(nom: string, out = new Vector3()): Vector3 {
+    const b = this.os[nom]
+    b.updateWorldMatrix(true, false)
+    return this.duMonde(out.setFromMatrixPosition(b.matrixWorld))
+  }
+
+  /** L'orientation d'un os dans le repère du personnage. */
+  orientation(nom: string, out = new Quaternion()): Quaternion {
+    const b = this.os[nom]
+    b.updateWorldMatrix(true, false)
+    b.matrixWorld.decompose(_v, out, _v2)
+    return out.premultiply(_q.copy(this.racine.quaternion).invert())
+  }
+
+  /** De combien un os a tourné depuis le repos, dans le repère du personnage. */
+  tour(nom: string, out = new Quaternion()): Quaternion {
+    return this.orientation(nom, out).multiply(_q.copy(this.repos[nom]).invert())
+  }
+
+  private orienter(b: Bone, monde: Quaternion): void {
+    // L'orientation voulue dans le repère du personnage, ramenée dans celui du parent.
+    const p = b.parent as Object3D
+    p.updateWorldMatrix(true, false)
+    p.matrixWorld.decompose(_v, _q, _v2)
+    _q.premultiply(_q2.copy(this.racine.quaternion).invert())
+    b.quaternion.copy(_q.invert().multiply(monde))
+  }
+
+  private ik(c: Chaine, cible: Vector3, pole: Vector3): number {
+    const pA = this.position(c.a.name)
+    const v = cible.clone().sub(pA)
+    const loin = v.length()
+    const d = Math.min(Math.max(loin, Math.abs(c.l1 - c.l2) + 1e-4), (c.l1 + c.l2) * 0.9999)
+    const n = v.normalize()
+    const a = (c.l1 * c.l1 + d * d - c.l2 * c.l2) / (2 * d)
+    const h = Math.sqrt(Math.max(c.l1 * c.l1 - a * a, 0))
+    const m = pole.clone().addScaledVector(n, -pole.dot(n)).normalize()
+    const pB = pA.clone().addScaledVector(n, a).addScaledVector(m, h)
+    const dA = pB.clone().sub(pA).normalize()
+    const dB = pA.clone().addScaledVector(n, d).sub(pB).normalize()
+    const H = new Vector3().crossVectors(m, n).normalize()
+    const wa = repere(H, dA, new Quaternion()).multiply(c.fa0).multiply(this.repos[c.a.name])
+    const wb = repere(H, dB, new Quaternion()).multiply(c.fb0).multiply(this.repos[c.b.name])
+    this.orienter(c.a, wa)
+    c.b.quaternion.copy(wa.invert().multiply(wb))
+    return Math.max(0, loin - (c.l1 + c.l2))
+  }
+
+  // ─── Les mains et les pieds ────────────────────────────────────────────────────────────────
+
+  /** Le repère d'une main : ses doigts pointent vers `doigts`, sa paume regarde vers `paume`. */
+  repereMain(doigts: Vector3, paume: Vector3, out = new Quaternion()): Quaternion {
+    const y = doigts.clone().normalize()
+    const z = paume.clone().addScaledVector(y, -paume.dot(y)).normalize()
+    const x = new Vector3().crossVectors(y, z)
+    return out.setFromRotationMatrix(_m.makeBasis(x, y, z))
+  }
+
+  /** Le repère de la main telle que le corps la porte en ce moment (à lire avant de poser la main). */
+  mainLibre(cote: Cote): { centre: Vector3; repere: Quaternion; coude: Vector3 } {
+    const m = this.fiche.mains[cote]
+    const tour = this.tour(m.os)
+    const repere = tour.clone().multiply(_q.copy(this.mainRepos[cote]).invert())
+    const centre = v3(m.centre).sub(v3(m.poignet)).applyQuaternion(tour).add(this.position(m.os))
+    const br = this.fiche.bras[cote]
+    return { centre, repere, coude: this.position(br.os[1]).sub(this.position(br.os[0])).normalize() }
+  }
+
+  /** Où viendrait le poignet si le milieu de la paume était posé en `centre`, tournée selon `repere`. */
+  poignetPour(cote: Cote, centre: Vector3, repere: Quaternion): Vector3 {
+    const m = this.fiche.mains[cote]
+    const tour = repere.clone().multiply(this.mainRepos[cote])
+    return centre.clone().sub(v3(m.centre).sub(v3(m.poignet)).applyQuaternion(tour))
+  }
+
+  /**
+   * Pose une main : le milieu de sa paume vient en `centre`, tournée selon `repere` (voir
+   * repereMain). Le coude part du côté de `pole`. Tout est dans le repère du personnage.
+   */
+  poserMain(cote: Cote, centre: Vector3, repere: Quaternion, pole: Vector3): void {
+    const m = this.fiche.mains[cote]
+    const tour = repere.clone().multiply(this.mainRepos[cote])
+    const poignet = centre.clone().sub(v3(m.centre).sub(v3(m.poignet)).applyQuaternion(tour))
+    this.manque[cote] = this.ik(this.bras[cote], poignet, pole)
+    this.orienter(this.os[m.os], tour.multiply(this.repos[m.os]))
+  }
+
+  /** L'angle du poignet, là, maintenant : entre l'avant-bras et les doigts (0 : la main prolonge le bras). */
+  poignet(cote: Cote): number {
+    const br = this.fiche.bras[cote]
+    const m = this.fiche.mains[cote]
+    const avant = this.position(br.os[2]).sub(this.position(br.os[1])).normalize()
+    const doigts = v3(m.doigts).applyQuaternion(this.tour(m.os))
+    return Math.acos(Math.max(-1, Math.min(1, avant.dot(doigts))))
+  }
+
+  /** Où sont le milieu de la paume et sa normale, là, maintenant (repère du personnage). */
+  paume(cote: Cote): { centre: Vector3; normale: Vector3 } {
+    const m = this.fiche.mains[cote]
+    const tour = this.tour(m.os)
+    return { centre: v3(m.centre).sub(v3(m.poignet)).applyQuaternion(tour).add(this.position(m.os)), normale: v3(m.paume).applyQuaternion(tour) }
+  }
+
+  /** Garde les pieds posés là où ils étaient au repos : la jambe suit le bassin. */
+  poserPieds(): void {
+    for (const c of ['L', 'R'] as const) {
+      const p = this.fiche.pieds[c]
+      const r = this.ik(this.jambes[c], v3(p.cheville), new Vector3(0, 0, 1))
+      if (c === 'L') this.manque.piedL = r
+      else this.manque.piedR = r
+      this.orienter(this.os[p.os[2]], this.repos[p.os[2]])
+    }
+  }
+
+  /** Tourne un os autour d'un axe donné au repos, à partir de sa pose de repos ou de sa pose du moment. */
+  private tourner(nom: string, axe: Vector3, angle: number, depuisRepos: boolean): void {
+    const b = this.os[nom]
+    const p0 = this.reposParent[nom]
+    const d = _q.copy(p0).invert().multiply(_q2.setFromAxisAngle(axe, angle)).multiply(p0)
+    b.quaternion.copy(d.multiply(depuisRepos ? this.reposLocal[nom] : b.quaternion))
+  }
+
+  /** Ajoute un tour à un os, par-dessus le mouvement du corps (axe dans le repère du personnage au repos). */
+  ajouter(nom: string, axe: Vector3, angle: number): void {
+    if (this.os[nom]) this.tourner(nom, axe, angle, false)
+  }
+
+  /** Ferme les doigts d'une main : chaque doigt et le pouce ont leur propre fermeture (0 à 1). */
+  fermer(cote: Cote, f: Fermeture): void {
+    const m = this.fiche.mains[cote]
+    const H = this.fiche.charnieres
+    m.chaine.forEach((d, i) => {
+      for (const nom of d.os) {
+        const h = H[nom]
+        this.tourner(nom, _v.set(h.axe[0], h.axe[1], h.axe[2]), (h.a - h.de) * f.doigts[i], true)
+      }
+    })
+    const h = H[m.pouce.os]
+    this.tourner(m.pouce.os, _v.set(h.axe[0], h.axe[1], h.axe[2]), h.a * f.pouce, true)
+  }
+
+  /**
+   * De combien fermer chaque doigt pour qu'il vienne se poser sur une chose ronde tenue contre la
+   * paume, sans y entrer. Tout se déduit de la forme de la main écrite dans la fiche.
+   */
+  fermeturePour(cote: Cote, rayon: number, jeu: number): Fermeture {
+    const m = this.fiche.mains[cote]
+    const H = this.fiche.charnieres
+    const centre = v3(m.centre).addScaledVector(v3(m.paume), rayon + m.demiEpaisseur + jeu)
+    const seg = (a: Vector3, b: Vector3) => {
+      const ab = b.clone().sub(a)
+      const t = Math.min(Math.max(centre.clone().sub(a).dot(ab) / ab.lengthSq(), 0), 1)
+      return a.clone().addScaledVector(ab, t).distanceTo(centre)
+    }
+    const doigts = m.chaine.map((d) => {
+      const h1 = H[d.os[0]]
+      const h2 = H[d.os[1]]
+      let garde = 0
+      for (let g = 0; g <= 1.0001; g += 0.01) {
+        const a1 = (h1.a - h1.de) * g
+        const a2 = a1 + (h2.a - h2.de) * g
+        const axe = v3(d.axe)
+        // Au repos les doigts sont déjà un peu ouverts : on part de leurs os tels qu'ils sont.
+        const o = this.fiche.os
+        const p0 = v3(o[d.os[0]].tete)
+        const d1 = v3(o[d.os[0]].bout).sub(p0).applyAxisAngle(axe, a1)
+        const p1 = p0.clone().add(d1)
+        const p2 = p1.clone().add(v3(o[d.os[1]].bout).sub(v3(o[d.os[1]].tete)).applyAxisAngle(axe, a2))
+        if (Math.min(seg(p0, p1), seg(p1, p2)) < rayon + d.r + jeu) break
+        garde = g
+      }
+      return garde
+    })
+    const hp = H[m.pouce.os]
+    let pouce = 0
+    for (let g = 0; g <= 1.0001; g += 0.01) {
+      const p0 = v3(m.pouce.base)
+      const p1 = p0.clone().add(v3(m.pouce.dir).multiplyScalar(m.pouce.len).applyAxisAngle(v3(hp.axe), hp.a * g))
+      if (seg(p0, p1) < rayon + m.pouce.r + jeu) break
+      pouce = g
+    }
+    return { doigts, pouce }
+  }
+
+  // ─── Le visage ─────────────────────────────────────────────────────────────────────────────
+
+  /** Les paupières : 0 comme au repos, 1 fermées, en dessous de 0 plus ouvertes. */
+  paupieres(k: number): void {
+    for (const c of ['L', 'R'] as const) {
+      const h = this.fiche.charnieres['lid' + c]
+      if (h) this.tourner('lid' + c, _v.set(h.axe[0], h.axe[1], h.axe[2]), h.a * Math.max(k, -0.6), true)
+    }
+  }
+
+  /** La mâchoire : 0 fermée, 1 ouverte en grand. */
+  machoire(k: number): void {
+    const h = this.fiche.charnieres.jaw
+    if (h) this.tourner('jaw', _v.set(h.axe[0], h.axe[1], h.axe[2]), h.a * Math.min(Math.max(k, 0), 1), true)
+  }
+
+  /** Les sourcils : hauteur (-1 froncés, 1 levés) et penché (1 : l'air triste, -1 : l'air fâché). */
+  sourcils(hauteur: number, penche: number): void {
+    const s = this.fiche.visage.sourcils
+    if (!s) return
+    ;(['L', 'R'] as const).forEach((c, i) => {
+      const nom = s.os[i]
+      const b = this.os[nom]
+      const inv = _q.copy(this.reposParent[nom]).invert()
+      b.position.copy(this.reposPos[nom]).add(_v.set(0, hauteur * s.haut, 0).applyQuaternion(inv))
+      const a = s.axe[c]
+      this.tourner(nom, _v2.set(a[0], a[1], a[2]), (c === 'L' ? 1 : -1) * penche * s.penche, true)
+    })
+  }
+
+  /** Une retouche de forme (sourire, moue…), dosée de 0 à 1. */
+  retouche(nom: string, k: number): void {
+    const i = this.peau.morphTargetDictionary?.[nom]
+    if (i !== undefined && this.peau.morphTargetInfluences) this.peau.morphTargetInfluences[i] = k
+  }
+
+  /**
+   * Le visage : un mélange d'expressions de la fiche (nom -> poids), plus ce qui s'y ajoute sur le
+   * moment (un clin d'œil, la bouche qui parle).
+   */
+  exprimer(melange: Record<string, number>, plus: { paupieres?: number; machoire?: number } = {}): void {
+    let lid = 0, h = 0, a = 0, jaw = 0
+    const r: Record<string, number> = {}
+    for (const n of this.fiche.retouches) r[n] = 0
+    for (const [nom, w] of Object.entries(melange)) {
+      const e = this.fiche.expressions[nom]
+      if (!e || w === 0) continue
+      lid += (e.paupieres ?? 0) * w
+      h += (e.sourcils?.[0] ?? 0) * w
+      a += (e.sourcils?.[1] ?? 0) * w
+      jaw += (e.machoire ?? 0) * w
+      for (const [n, k] of Object.entries(e.retouches ?? {})) r[n] = (r[n] ?? 0) + k * w
+    }
+    const clin = plus.paupieres ?? 0
+    this.paupieres(lid + (1 - lid) * clin)
+    this.sourcils(h, a)
+    this.machoire(Math.max(jaw, plus.machoire ?? 0))
+    for (const [n, k] of Object.entries(r)) this.retouche(n, k)
+  }
+
+  /** Les yeux se tournent vers un point (repère du personnage), dans la limite de ce que l'œil peut montrer. */
+  yeux(cible: Vector3 | null, poids = 1): void {
+    const tete = this.tour('head')
+    const inv = tete.clone().invert()
+    for (const c of ['L', 'R'] as const) {
+      const y = this.fiche.yeux[c]
+      const b = this.os[y.os]
+      if (!b) continue
+      if (!cible || poids <= 0) { b.quaternion.copy(this.reposLocal[y.os]); continue }
+      // Dans le repère de la tête au repos : de l'axe de l'œil vers la cible.
+      const pivot = this.position(y.os)
+      const vers = cible.clone().sub(pivot).normalize().applyQuaternion(inv)
+      const axe = v3(y.regard)
+      const q = new Quaternion().setFromUnitVectors(axe, vers)
+      const angle = 2 * Math.acos(Math.min(1, Math.abs(q.w)))
+      const max = y.libre * poids
+      if (angle > max) q.copy(UN).slerp(new Quaternion().setFromUnitVectors(axe, vers), max / angle)
+      else if (poids < 1) q.copy(UN).slerp(new Quaternion().setFromUnitVectors(axe, vers), poids)
+      this.orienter(b, tete.clone().multiply(q).multiply(this.repos[y.os]))
+    }
+  }
+
+  /**
+   * Tourne la tête vers un point (repère du personnage), dans les limites du cou : elle ne se
+   * baisse pas plus que `bas`, sinon le menton entrerait dans le col.
+   */
+  regarder(cible: Vector3, poids: number, lacetMax = 0.6, haut = 0.3, bas = 0.5): void {
+    const buste = this.tour('chest')
+    const inv = buste.clone().invert()
+    const y = this.fiche.yeux
+    const o = this.fiche.os.head.tete
+    const entre = new Vector3((y.L.centre[0] + y.R.centre[0]) / 2 - o[0], (y.L.centre[1] + y.R.centre[1]) / 2 - o[1], (y.L.centre[2] + y.R.centre[2]) / 2 - o[2])
+    const oeil = entre.multiplyScalar(0.85).applyQuaternion(buste).add(this.position('head'))
+    const vers = cible.clone().sub(oeil).normalize().applyQuaternion(inv)
+    const dev = this.regard().applyQuaternion(inv)
+    const lacet = Math.max(-lacetMax, Math.min(lacetMax, Math.atan2(vers.x, vers.z))) - Math.atan2(dev.x, dev.z)
+    const tangage = Math.max(-haut, Math.min(bas, Math.asin(-vers.y))) - Math.asin(Math.max(-1, Math.min(1, -dev.y)))
+    this.tourner('head', _v.set(1, 0, 0), tangage * poids, false)
+    this.tourner('head', _v.set(0, 1, 0), lacet * poids, false)
+  }
+
+  /** La direction dans laquelle regarde la tête, là, maintenant. */
+  regard(out = new Vector3()): Vector3 {
+    return out.set(0, 0, 1).applyQuaternion(this.tour('head'))
+  }
+
+  // ─── Ce qui pend ───────────────────────────────────────────────────────────────────────────
+
+  /**
+   * Les chaînes souples (pointe de bonnet, pan d'écharpe) : chaque morceau suit l'os qui le porte,
+   * puis penche vers le sol, et s'écarte des volumes qu'il doit éviter plutôt que d'y entrer.
+   * À appeler après avoir posé le corps et la tête.
+   */
+  pendre(): void {
+    for (const S of this.souples) {
+      const tete = this.tour(S.parent)
+      const inv = tete.clone().invert()
+      const cou = this.position(S.parent)
+      const cou0 = v3(this.ficheOs(S.parent).tete)
+      const base = v3(S.dir).applyQuaternion(tete)
+      const gene = S.evite.map((id) => this.volumes.find((v) => v.v.id === id)?.v)
+      S.os.forEach((nom, i) => {
+        const o = this.ficheOs(nom)
+        const long = v3(o.bout).distanceTo(v3(o.tete))
+        const porte = v3(o.bout).sub(v3(o.tete)).normalize().applyQuaternion(tete)
+        const veut = base.clone().add(_v.set(0, -S.chutes[i], 0)).normalize()
+        // Le bout du morceau (et ce qu'il porte pour le dernier), vu dans le repère du parent au repos.
+        const depart = this.position(nom)
+        const gras = S.rayons[i] + 0.007
+        const plus = i === S.os.length - 1 ? S.bout : 0
+        for (let tour = 0; tour < 5; tour++) {
+          const bout = depart.clone().addScaledVector(veut, long + plus).sub(cou).applyQuaternion(inv).add(cou0)
+          let bouge = false
+          gene.forEach((g, j) => {
+            if (!g || g.k !== 'e' || S.ignore[i][j]) return
+            const r = g.r as V3
+            const c = g.c!
+            // un œuf tourné (oreille) est compté comme une boule : c'est plus sûr
+            const droit = !g.R || (Math.abs(g.R[0] - 1) < 1e-6 && Math.abs(g.R[4] - 1) < 0.03)
+            const gros = Math.max(...r) + gras
+            const rx = droit ? r[0] + gras : gros
+            const ry = droit ? r[1] + gras : gros
+            const rz = droit ? r[2] + gras : gros
+            const n = Math.hypot((bout.x - c[0]) / rx, (bout.y - c[1]) / ry, (bout.z - c[2]) / rz)
+            if (n < 1) {
+              bout.set(c[0] + (bout.x - c[0]) / n, c[1] + (bout.y - c[1]) / n, c[2] + (bout.z - c[2]) / n)
+              bouge = true
+            }
+          })
+          if (!bouge) break
+          veut.copy(bout.sub(cou0).applyQuaternion(tete).add(cou).sub(depart).normalize())
+        }
+        const q = new Quaternion().setFromUnitVectors(porte, veut).multiply(tete)
+        this.orienter(this.os[nom], q.multiply(this.repos[nom]))
+      })
+    }
+  }
+}

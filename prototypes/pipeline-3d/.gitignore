@@ -1,2 +1,6 @@
-modele/barnabe.blend
-modele/barnabe.blend1
+node_modules/
+dist/
+*.blend
+*.blend1
+*.npz
+__pycache__/

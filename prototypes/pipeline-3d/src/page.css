@@ -2,16 +2,22 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #f3e7d3; fon
 #vue { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 #barre { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px max(10px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-bottom)); background: rgba(255, 250, 240, 0.88); backdrop-filter: blur(6px); font-size: 14px; }
 #temps { flex: 1 1 160px; min-width: 120px; accent-color: #b9764a; }
-#horloge { font-variant-numeric: tabular-nums; min-width: 88px; }
+#horloge { font-variant-numeric: tabular-nums; min-width: 64px; }
 button { font: inherit; padding: 6px 10px; border: 1px solid #c9a97e; border-radius: 8px; background: #fffaf0; color: inherit; cursor: pointer; }
 button.actif { background: #b9764a; border-color: #b9764a; color: #fff; }
-.groupe { display: inline-flex; gap: 2px; }
+.groupe { display: inline-flex; gap: 2px; flex-wrap: wrap; }
 .groupe button { border-radius: 0; }
 .groupe button:first-child { border-radius: 8px 0 0 8px; }
 .groupe button:last-child { border-radius: 0 8px 8px 0; }
-#quoi { position: fixed; left: max(12px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); padding: 4px 10px; border-radius: 8px; background: rgba(255, 250, 240, 0.82); font-size: 15px; max-width: calc(100% - 24px); }
+#haut { position: fixed; left: max(12px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 14px; max-width: calc(100% - 24px); }
+#quoi { padding: 4px 10px; border-radius: 8px; background: rgba(255, 250, 240, 0.82); font-size: 15px; }
 #quoi:empty { display: none; }
-#mesures { position: fixed; right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); max-width: min(430px, calc(100% - 24px)); max-height: calc(100% - 130px); overflow: auto; padding: 10px 12px; border-radius: 10px; background: rgba(255, 250, 240, 0.95); border: 1px solid #c9a97e; font-size: 13.5px; line-height: 1.4; }
+#atelier { position: fixed; left: max(12px, env(safe-area-inset-left)); top: 58px; width: min(300px, calc(100% - 24px)); max-height: calc(100% - 180px); overflow: auto; padding: 8px 10px; border-radius: 10px; background: rgba(255, 250, 240, 0.92); border: 1px solid #c9a97e; font-size: 13.5px; }
+#atelier h3 { margin: 8px 0 4px; font-size: 13px; font-weight: 600; }
+#atelier h3:first-child { margin-top: 0; }
+#atelier .groupe button { padding: 4px 8px; border-radius: 8px; }
+#atelier p { margin: 4px 0 0; color: #6b5540; }
+#mesures { position: fixed; right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); max-width: min(450px, calc(100% - 24px)); max-height: calc(100% - 130px); overflow: auto; padding: 10px 12px; border-radius: 10px; background: rgba(255, 250, 240, 0.95); border: 1px solid #c9a97e; font-size: 13.5px; line-height: 1.4; }
 #mesures table { border-collapse: collapse; width: 100%; margin: 6px 0; }
 #mesures th, #mesures td { text-align: right; padding: 3px 6px; border-bottom: 1px solid #e6d5b8; font-variant-numeric: tabular-nums; }
 #mesures th:first-child, #mesures td:first-child { text-align: left; }

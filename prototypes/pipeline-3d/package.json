@@ -1,13 +1,15 @@
 {
-  "name": "pipeline-3d-barnabe",
+  "name": "pipeline-3d",
   "private": true,
   "version": "0.0.1",
   "type": "module",
   "scripts": {
-    "modele": "python blender/barnabe.py modele",
+    "fabriquer": "~/bpyenv/bin/python atelier/fabriquer.py",
     "verifier": "tsc --noEmit",
     "construire": "vite build",
-    "controle": "tsx outils/controle.ts"
+    "controle": "tsx outils/controle.ts",
+    "personnage": "tsx outils/personnage.ts",
+    "variantes": "tsx outils/variantes.ts"
   },
   "dependencies": {
     "three": "^0.180.0"

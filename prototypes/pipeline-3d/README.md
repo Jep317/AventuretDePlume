@@ -1,48 +1,226 @@
-# Essai du pipeline 3D : Barnabé en un seul maillage
+# La chaîne de production 3D de l'aventure
 
-Essai court, hors du jeu. Barnabé seul, fabriqué par script avec Blender sans écran, lu par three.js.
-Un mouvement du corps (se pencher), une prise de main posée par IK sur un point de prise déclaré
-(une pomme sur la table), et un contrôle des traversées qui tourne sans navigateur.
+Ce dossier fabrique les personnages, leurs vêtements, les objets et les meubles de l'aventure, les
+contrôle, puis les donne à three.js. Il est indépendant du jeu : rien ici ne touche `src/`, et rien
+n'est branché.
 
-## Ce qu'il y a
+Il y a deux côtés, à ne pas confondre :
 
-- `blender/barnabe.py` : toute la fabrication. 74 formes (les mesures de `personnages-libres/src/characters.ts`)
-  fondues en une peau, dépliées, peintes, pesées sur 39 os, deux mouvements (`repos`, `pencher`).
-- `modele/` : ce que le script écrit. `barnabe.glb` (peau, os, mouvements), `barnabe.png` (couleurs),
-  `barnabe.json` (fiche : os, charnières des doigts, mains, pieds, yeux, bonnet, volumes de contrôle, mesures).
-  `barnabe.blend` est écrit aussi, pour retoucher à la main dans Blender (non suivi par git).
-- `src/barnabe.ts` : le personnage côté three.js (mouvements sans état, IK des bras et des jambes, doigts qui
-  se ferment jusqu'au contact, paupières, regard, bonnet).
-- `src/scene.ts` : la scène jouée à partir de `scene/essai.json` (des intentions, pas de coordonnées de main).
-- `src/main.ts` : la page (lecteur, vues, ancien Barnabé à côté, squelette, volumes, mesures).
-- `outils/controle.ts` : le contrôle sans navigateur. `outils/variantes.ts` : la même scène changée neuf fois.
-- `outils/vues.cjs` : captures de la page avec Playwright.
+- **l'atelier** (`atelier/`, Python + Blender sans écran) : on y DÉCRIT une ressource dans un
+  fichier, et un script la fabrique. Il ne tourne jamais dans le jeu ;
+- **le jeu** (`src/`, TypeScript + three.js) : il lit les fichiers fabriqués, pose les
+  personnages dans un tableau, joue les gestes, et sait se contrôler lui-même.
 
-## Refaire
+Entre les deux, pour chaque ressource, trois fichiers : `nom.glb` (la forme, le squelette, les
+mouvements), `nom.png` (les couleurs) et `nom.json` (la **fiche** : tout ce que le jeu doit savoir
+et qu'un fichier 3D ne dit pas : où sont les mains, où poser un chapeau, par où se prend un objet).
+
+Le bilan (ce qui est acquis, ce qui manque) est dans [BILAN.md](BILAN.md).
+
+## Installer
 
 ```sh
-# une fois : Blender sans écran
-python3 -m venv ~/bpyenv && ~/bpyenv/bin/pip install bpy==5.3.1 numpy pillow
-
-~/bpyenv/bin/python blender/barnabe.py modele     # environ 45 s
-npm install
-npx tsx outils/controle.ts --ecrire               # environ 7 s, écrit scene/controle.json
-npx tsx outils/variantes.ts                       # environ 1 min, écrit scene/variantes.json
-npx tsc --noEmit && npx vite build                # dist/index.html, un seul fichier
+python3 -m venv ~/bpyenv && ~/bpyenv/bin/pip install bpy==5.3.1 numpy pillow   # Blender sans écran (Python 3.13)
+npm install                                                                    # three.js, vite, tsx
 ```
 
-## Ce que le contrôle regarde, et ce qu'il ne voit pas
+La roue `bpy` n'a ni Cycles (pas de rendu d'image), ni Draco, ni Meshopt. Les images de contrôle
+sont donc faites par three.js dans Chromium (`outils/vues.cjs`).
 
-Deux lectures. La première remplit le relevé commun du banc d'essai (volumes simples) et le fait juger par
-`banc-essai/outils/controle.cjs`, aux seuils figés et en lecture stricte. La seconde relit la peau point par
-point : chaque sommet contre la table, la pomme, le sol et les parties du corps qui ne sont pas voisines.
+## Les commandes
 
-Il ne voit pas : les jointures (aisselle, coude, taille), les doigts d'une même main, la paupière contre
-l'œil, ce qui se touche déjà à la première image, ni ce qui passe entre deux sommets.
+| Pour | Commande | Durée |
+|---|---|---|
+| fabriquer un personnage | `~/bpyenv/bin/python atelier/fabriquer.py personnage barnabe` | 1 min |
+| fabriquer une pièce pour un personnage | `~/bpyenv/bin/python atelier/fabriquer.py piece bonnet_nuit barnabe` | 1 s |
+| fabriquer un objet ou un meuble | `~/bpyenv/bin/python atelier/fabriquer.py objet pomme` | 1 s |
+| tout refaire | `~/bpyenv/bin/python atelier/fabriquer.py tout` | 3 min |
+| essayer un personnage seul | `npx tsx outils/personnage.ts barnabe [pièces\|aucune] [--detail]` | 15 s |
+| contrôler un tableau | `npx tsx outils/controle.ts scene/pomme.json [--plan] [--ecrire] [--detail]` | 30 s |
+| rejouer les variantes d'un tableau | `npx tsx outils/variantes.ts scene/pomme.json` | 6 min |
+| vérifier les types | `npx tsc --noEmit` | 5 s |
+| construire la page d'aperçu | `npx vite build` (un seul fichier, `dist/index.html`) | 3 s |
+| prendre des images de la page | `node outils/vues.cjs dist/index.html /tmp/vues face 1.5` (voir l'en-tête du fichier) | 10 s |
 
-## Limites connues
+Chaque fabrication finit par un **contrôle de fabrication** et sort avec le code 1 s'il trouve une
+erreur. Les deux contrôles du jeu sortent avec le code 1 s'il reste une traversée.
 
-- Les réglages ont été trouvés sur une seule scène. `scene/variantes.json` dit ce qui casse quand on la change.
-- La bouche ne s'ouvre pas, le regard est fixe dans la tête, le reflet de la truffe est perdu.
-- Rien n'a été mesuré sur un vrai téléphone.
-- Le modèle n'est pas compressé (quantification essayée à part : 1 308 ko vers 815 ko, non branchée).
+## Les dossiers
+
+```
+atelier/fabrique/      la fabrique commune (ne dépend d'aucun personnage)
+  base.py                formes (œuf, capsule, tore, boîte), peintures (uni, rayures, écailles…)
+  ouvrage.py             ce que l'on décrit : Personnage, Piece, Objet
+  atelier.py             la fabrication : peau, dépliage, peinture, squelette, poids, export
+  mouvements.py          la bibliothèque de mouvements, écrite une fois pour tous
+  verifier.py            le contrôle de fabrication
+atelier/personnages/   une description par personnage (barnabe.py, plume.py)
+atelier/pieces/        une description par vêtement en relief ou accessoire
+atelier/objets/        une description par objet ou meuble
+modele/<personnage>/   ce qui est fabriqué pour lui : lui, ses tenues peintes, ses pièces
+modele/objets/         les objets et les meubles fabriqués
+scene/                 les tableaux (nom.json), leur plan (nom.plan.json), leur contrôle
+src/                   le côté jeu : personnage.ts, tableau.ts, prise.ts, controle.ts, juger.ts
+outils/                les contrôles en ligne de commande et les captures
+```
+
+## 1. Décrire un personnage
+
+Un personnage est un fichier `atelier/personnages/<nom>.py` avec une fonction `decrire()` qui rend
+un `Personnage`. On n'y sculpte rien : on y pose des **mesures** et des **formes simples**, et la
+fabrique les fond en une peau. Lire `barnabe.py` en entier avant d'en écrire un autre.
+
+Dans l'ordre :
+
+1. **Les couleurs** : `K = p.couleurs(poil='#9A9BA8', …)`.
+2. **Le squelette**, par ses mesures en mètres : `p.bipede(cheville=, hanche=(écart, descente),
+   cuisse=, jambe=, taille=, cou=, epaule=(écart, hauteur), bras=, avantbras=)`. Tous les
+   personnages ont LES MÊMES NOMS D'OS (`hips, chest, head, upperArmL, foreArmL, handL,
+   finger1aL…, thumbL, thighL, shinL, footL, jaw, eyeL, lidL, browL, earL, tail`) : c'est ce qui
+   permet de rejouer les mêmes mouvements et le même code sur tous. Des os en plus sont permis
+   (`p.os(nom, tête, bout, parent)`).
+3. **Les formes** : `p.forme(E(nom, os, centre, rayons, …))` pour un œuf, `C(nom, os, a, b, ra, rb)`
+   pour une capsule, `T` pour un tore, `Bo` pour une boîte. Chaque forme dit quel os la porte, sa
+   couleur (`couleur=`) ou sa peinture (`paint=` : une fonction qui reçoit des points et rend des
+   couleurs), et son rôle dans le contrôle :
+   - `proxy='corps' | 'membre' | 'doigt'` : la forme est aussi un **volume** que le contrôle
+     surveille. Sans `proxy`, c'est un détail (une mèche, un bouton) que l'on ne surveille pas ;
+   - `partie=` : à quelle partie du corps elle appartient pour le contrôle (par défaut son os).
+   Les formes d'un même morceau (`'corps'`, `'tete'`, `'machoire'`) sont FONDUES en une seule peau.
+4. **Les mains** : `p.main(côté, style, paume=…, doigts=…)` : trois doigts à deux phalanges et un
+   pouce, décrits par leurs écarts, longueurs et angles ouverts et fermés.
+5. **Le visage** : `p.oeil(…)` (une calotte de boule sur un os : il regarde ; une paupière sur
+   charnière), `p.machoire(pivot, bout, ouverture, formes)` (un morceau à part : la bouche s'ouvre
+   vraiment, l'intérieur est peint tout seul), les os `brow` et `p.sourcils()`, les os `ear`.
+6. **Les retouches et les expressions** : `p.retouche('sourire', [(centre, rayon, déplacement)…])`
+   déplace une zone de la peau ; `p.expression('content', retouches=…, sourcils=(haut, penché),
+   paupieres=, machoire=)` mélange le tout sous un nom. Le jeu mélange ensuite les expressions.
+7. **Les ancres** : `p.ancre('tete' | 'cou' | 'corps' | …, os, centre=, rayons=)` : où une pièce
+   peut se poser. Une pièce se taille sur l'ancre, pas sur le personnage : la même description de
+   bonnet va donc à une autre tête.
+8. **Les amplitudes** : `p.amplitude(os, axe, de, à)` : jusqu'où une articulation tourne.
+   `outils/personnage.ts` mesure ensuite jusqu'où elle reste réellement propre.
+9. **Ce qu'il porte** : `p.tenues['pyjama'] = {forme: peinture}` (voir plus bas),
+   `p.tenue_de_base`, `p.pieces = ['bonnet_nuit', …]`.
+10. **Les réglages de ses mouvements** : `p.repos_bras`, `p.aisance`, `p.cou` (voir plus bas).
+
+Ce que fait la fabrique, sans qu'on s'en occupe : fusion des formes (voxels), allègement,
+dépliage, peinture de l'image (chaque point prend la couleur de la forme la plus proche), poids de
+peau (chaque point suit les os des formes dont il est proche), paupières, intérieur de la bouche,
+mouvements de la bibliothèque, fiche, fichier `.blend` retouchable à la main.
+
+## 2. Vêtements et accessoires
+
+Deux moyens, que l'on combine :
+
+- **la tenue peinte** : `p.tenues['pyjama']` donne, forme par forme, une autre peinture. La
+  fabrique sort une seconde image (`barnabe.pyjama.png`) pour la MÊME peau. Changer de tenue, c'est
+  changer d'image : aucun coût, aucune traversée possible. Bon pour tout ce qui colle au corps
+  (pyjama, maillot, motifs, plumage d'une autre couleur) ;
+- **la pièce portée** : `atelier/pieces/<nom>.py`, fonction `decrire(p)` qui rend une `Piece(nom,
+  p, emplacement)`. C'est un petit modèle à part (son `.glb`, son image, sa fiche), fabriqué POUR
+  un personnage à partir de ses ancres et de ses mesures, qui reprend ses os par leur nom. Le jeu
+  l'accroche au squelette du personnage (`personnage.porter(piece)`) sans refaire le personnage, et
+  l'enlève de même. Bon pour tout ce qui a du relief (bonnet, col, boutons, écharpe, sac).
+  Une pièce peut ajouter ses os (`a.os`) et déclarer une **chaîne souple** (`a.souple`) : la pointe
+  d'un bonnet, un pan d'écharpe, qui pend vers le sol et s'écarte des volumes qu'on lui dit
+  d'éviter. Ses formes marquées `proxy=` sont surveillées par le contrôle comme le corps.
+
+Règle : une pièce se décrit avec les ancres et les mesures du personnage (`p.info['ancres']`,
+`p.mes`, `p.membres`, `p.part('avantbrasL').rb`), jamais avec des nombres recopiés d'un personnage.
+C'est ce qui la rend portable.
+
+## 3. Les mouvements
+
+`atelier/fabrique/mouvements.py` contient la bibliothèque. Un mouvement y est écrit UNE fois, en
+poses sur le squelette commun, à partir des mesures du personnage : il est refait pour chacun à la
+fabrication, pas recopié. Aujourd'hui : `repos` (boucle), `pencher` et `triste` (poses que l'on
+dose de 0 à 1), `saluer`, `oui`, `non`, `joie` (gestes).
+
+Pour en ajouter un : écrire ses poses dans `bibliotheque(p)` (partir de `N()`, la pose debout ;
+tourner les os avec `_ajoute(pose, os, [(axe, angle)…], déplacement)` ; tout ce qui déplace le
+bassin est multiplié par `k`, la longueur des jambes), refabriquer, puis
+`npx tsx outils/personnage.ts <nom>` : le mouvement est joué image par image sur la peau, avec les
+pièces portées, et doit sortir « propre ». Les réglages qui dépendent du corps (un bras court ne se
+lève pas comme un bras long) vont dans `p.aisance`, pas dans le mouvement.
+
+Dans le jeu, `personnage.mouvoir(t, couches)` pose le repos puis ajoute des couches
+(`{nom, t}` pour un geste, `{nom, u}` pour une pose dosée). Les mains qui TOUCHENT quelque chose ne
+sont jamais dans un mouvement : elles sont posées ensuite par cinématique inverse
+(`poserMain`), sur la prise déclarée par l'objet.
+
+## 4. Objets et meubles
+
+`atelier/objets/<nom>.py`, fonction `decrire()` qui rend un `Objet`. Mêmes formes, même peinture.
+Ce qui compte est dans la fiche :
+
+- `o.prise('paume', 'paume', rayon=, centre=)` : par où et comment une main le prend ;
+- `o.appui('dessus', hauteur=, largeur=, profondeur=)` : une surface où poser des choses ;
+- `o.info['pose']` : à quelle hauteur est son origine quand il est posé ;
+- `proxy='objet' | 'meuble'` : les volumes surveillés.
+
+`mode='assemble'` garde les formes telles quelles (arêtes vives d'une table) au lieu de les fondre.
+
+## 5. Les tableaux
+
+Un tableau est un fichier `scene/<nom>.json` : des meubles, des objets posés SUR un appui, des
+personnages placés DEVANT un meuble avec leur tenue et leurs pièces, et un geste.
+
+```json
+{ "meubles": [{ "id": "table", "objet": "table", "en": [0, -0.7] }],
+  "objets": [{ "id": "pomme", "objet": "pomme", "sur": "table", "en": [0.2, 0.11] }],
+  "personnages": [{ "id": "barnabe", "modele": "barnabe", "tenue": "pyjama",
+                    "porte": ["pyjama_relief", "bonnet_nuit"], "devant": "table", "recul": 0.3 }],
+  "geste": { "qui": "barnabe", "fait": "prendre-montrer-reposer", "objet": "pomme", "main": "R" } }
+```
+
+Le geste (`src/prise.ts`) ne contient aucun réglage propre à une scène. Ce qui peut varier d'un
+tableau à l'autre est rassemblé dans un **plan** de huit réglages (hauteur et côté par lesquels la
+main arrive, vrille du poignet, coude, penché en plus, petit pas, part de la tête dans le regard,
+hauteur où il montre). Le plan n'est pas écrit à la main : `--plan` fait essayer des plans au
+contrôle, un réglage à la fois, et garde le premier qui ne traverse rien (« proposer puis
+contrôler », `src/juger.ts`). Le plan retenu est écrit dans `scene/<nom>.plan.json` et rejoué tel
+quel par le jeu. S'il n'existe aucun plan propre, le contrôle le dit : le tableau est à reprendre
+(déplacer l'objet, le personnage, changer de main).
+
+## 6. Les contrôles
+
+| Quand | Quoi | Outil |
+|---|---|---|
+| à la fabrication | morceaux détachés, formes entièrement cachées, points sans os, os sans peau, peaux soudées entre deux os éloignés, image remplie | `fabrique/verifier.py`, dans la fiche (`controle`) |
+| avant de mettre en scène | chaque mouvement, chaque expression, la bouche, le regard ; jusqu'où chaque articulation reste propre | `outils/personnage.ts` |
+| pour chaque tableau | la peau, point par point, à 60 images par seconde, contre les meubles, les objets, le sol, les autres personnages et les autres parties du corps ; la paume sur la prise ; les pieds ; les sauts | `outils/controle.ts` |
+| pour savoir si ça se transporte | le même tableau avec l'objet ailleurs, plus petit, plus gros, l'autre main, le personnage plus loin | `outils/variantes.ts` |
+
+Le seuil est de 3 mm, même pendant une seule image. Le contrôle des tableaux garde aussi la
+lecture commune du banc d'essai (`prototypes/banc-essai/outils/controle.cjs`) sur les volumes.
+
+**Ce que le contrôle ne voit pas**, et qu'il faut regarder à l'œil : les doigts d'une même main
+entre eux ; la paupière contre l'œil ; ce qui passe entre deux points de la peau ; les retouches
+de forme (sourire) ; les **pliures** entre deux parties voisines (aisselle, coude, menton contre le
+buste). Les pliures sont mesurées et signalées « à regarder » au-delà de 3 cm, mais jamais comptées
+comme des traversées : à une articulation les deux peaux se fondent par construction.
+
+## 7. Mettre un personnage dans un tableau du jeu
+
+```ts
+const res: Ressources = …                        // d'où viennent les fichiers (outils/ressources.ts pour le disque)
+const T = await Tableau.monter(def, res)         // lit les .glb, .png, .json ; pose tout le monde
+const b = T.persos.get('barnabe')!
+b.mouvoir(t, [{ nom: 'saluer', t }])             // la bibliothèque
+b.exprimer({ content: 1 }, { machoire: 0.3 })    // le visage, la bouche qui parle
+b.yeux(point)                                    // le regard
+b.poserPieds(); b.pendre()                       // les pieds restent au sol, ce qui pend retombe
+await b.porter(await Piece.lire(res, 'barnabe', 'bonnet_nuit')); b.retirer('bonnet_nuit')
+```
+
+À chaque image, dans cet ordre : `mouvoir`, le geste s'il y en a un (`geste.poser(t)`),
+`poserPieds`, `exprimer`, `yeux`, `pendre`. `src/main.ts` est l'exemple complet (la page d'aperçu).
+
+## Ce qui est commun, ce qui est propre à un personnage
+
+- **Commun** (aucun nom de personnage dedans) : toute la fabrique, la bibliothèque de mouvements,
+  tout `src/`, tous les outils, les pièces et les objets.
+- **Propre à un personnage** : son fichier de description, les réglages `p.aisance`,
+  `p.repos_bras`, `p.cou`, et le plan de chacun de ses tableaux (trouvé par le contrôle).
+- **Pas encore fait** : voir [BILAN.md](BILAN.md).
