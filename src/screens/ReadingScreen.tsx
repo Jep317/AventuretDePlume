@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import type { Go } from '../App'
 import { line } from '../data/dialogues'
 import { itemsOf, lectureOf, lectureRef, type Lecture } from '../data/lectures'
-import { adviceEndedAt, say, sayAdvice, sayParts, sayText, stopAdvice } from '../audio/voice'
+import { adviceEndedAt, isAdvising, say, sayAdvice, sayParts, sayText, stopAdvice } from '../audio/voice'
 import { AdviceBook, adviceFor, type RivalInfo } from '../engine/advice'
 import { sfx } from '../audio/sfx'
 import { listen, type Listener, type MicState } from '../audio/listen'
@@ -211,8 +211,11 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     const s = st.current
     if (s.busy) return
     s.busy = true
-    // L'enfant a relu par-dessus un conseil : Plume se tait.
-    stopAdvice()
+    // L'enfant a relu par-dessus un conseil : Plume se tait (la bulle ne garde pas le conseil).
+    if (isAdvising()) {
+      stopAdvice()
+      setText(line('readingCheer'))
+    }
     // Ce qui a déjà été entendu ne doit pas compter pour l'élément suivant.
     if (lastIdx.current) consumed.current.set(lastIdx.current, lastText.current)
     const i = s.index
