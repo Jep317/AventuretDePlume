@@ -40,7 +40,10 @@ export const LIMITS: { word: Limits; sentence: Limits } = {
   // 296 bonnes lectures acceptées ; refusés : 95 % des consonnes confondues, 82 % des voyelles,
   // 91 % des sons oubliés, les 12 lettres muettes dites. Plus serré (2,0 partout) : 5 bonnes lectures
   // refusées de plus pour 3 erreurs trouvées. Vérifié aussi sur 183 bonnes lectures de synthèse.
-  word: { gainC: 2.2, gainV: 2.5, contrast: -0.85, extra: 0.8, del: -3.6, delV: -4.5, other: -5, skipFinalE: false },
+  // contrast (« ou » dit pour « o ») : -0,85 au banc, mais la voix de Jérémie (20/12, « bateau » bien lu,
+  // bruit de fond) donnait -0,3, autant qu'un vrai « ou » : refus à tort. Coupé (99) en attendant
+  // des enregistrements de son micro ; « trou » pour « trop » n'est plus repéré.
+  word: { gainC: 2.2, gainV: 2.5, contrast: 99, extra: 0.8, del: -3.6, delV: -4.5, other: -5, skipFinalE: false },
   // Réglé sur 300 phrases de vraies voix (Common Voice, 2 219 mots bien lus, erreurs fabriquées en
   // changeant le mot attendu) : 3 % de mots bien lus refusés (2,1 % par le seuil seul), erreurs
   // refusées : consonne confondue 97 %, voyelle 94 %, son oublié 98 %, lettre muette dite 80 %.

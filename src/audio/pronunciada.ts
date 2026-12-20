@@ -372,10 +372,16 @@ export const MAX_OUTSIDE = 0.7
  */
 export const SURE_PROB = 0.9
 export const MIN_HELD_SURE = 0.025
+/**
+ * Mot très bien noté : on tolère plus de son autour (2 s). Jérémie (20/12) : « ballon » lu à 97 %
+ * refusé pour 1,34 s de son hors du mot (bruit de fond, voix autour). Les bruits qui ressemblent
+ * à un mot plafonnent vers 80-87 %, sous SURE_PROB : pour eux la limite reste 0,7 s.
+ */
+export const MAX_OUTSIDE_SURE = 2
 export function noiseFault(m: { word: number; outside: number; held: number }, phones: number, prob = 0): string | null {
   const s = (x: number) => x.toFixed(2).replace('.', ',')
   if (m.held < (prob < SURE_PROB ? MIN_HELD : MIN_HELD_SURE)) return `bruit sec, pas de voix tenue (${s(m.held)} s)`
-  if (m.outside > Math.max(MAX_OUTSIDE, 1.5 * m.word)) return `autre chose dans le morceau (${s(m.outside)} s de son hors du mot)`
+  if (m.outside > Math.max(prob < SURE_PROB ? MAX_OUTSIDE : MAX_OUTSIDE_SURE, 1.5 * m.word)) return `autre chose dans le morceau (${s(m.outside)} s de son hors du mot)`
   if (m.word > 0.9 * phones + 0.5) return `mot bien trop long (${s(m.word)} s)`
   return null
 }

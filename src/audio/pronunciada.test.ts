@@ -93,8 +93,10 @@ describe('décision sur un mot', () => {
     // Bien lu : « ou » est nettement moins bon que « o ».
     expect(findFault(a, score([['g', -0.2, 5], ['ʁ', -0.1, 6], ['u', -4.5, 1], ['s', -1, 0]]), g, LIMITS.word)).toBeNull()
     // « grou » : « ou » est presque aussi bon.
-    const f = findFault(a, score([['g', -0.2, 5], ['ʁ', -0.1, 6], ['u', -0.9, 3], ['s', -1, 0]]), g, LIMITS.word)
+    // (limite du banc, -0,85 ; coupée dans le jeu le 20/12 : refus à tort sur la voix de Jérémie)
+    const f = findFault(a, score([['g', -0.2, 5], ['ʁ', -0.1, 6], ['u', -0.9, 3], ['s', -1, 0]]), g, { ...LIMITS.word, contrast: -0.85 })
     expect(f?.kind).toBe('confusion')
+    expect(findFault(a, score([['g', -0.2, 5], ['ʁ', -0.1, 6], ['u', -0.3, 3], ['s', -1, 0]]), g, LIMITS.word)).toBeNull()
     expect(f?.slot).toBe(2)
     // Dans une phrase, ce jugement n'est pas fait.
     expect(findFault(a, score([['g', -0.2, 5], ['ʁ', -0.1, 6], ['u', -0.9, 3], ['s', -1, 0]]), g, LIMITS.sentence)).toBeNull()
