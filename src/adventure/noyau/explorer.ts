@@ -233,3 +233,40 @@ export function routes(x: Exploration): { vers: (but: (e: Etat) => boolean) => A
     },
   }
 }
+
+export interface Recherche {
+  /** Partie d'où l'on part (aucun moment en cours). */
+  depuis: Etat
+  but: (e: Etat) => boolean
+  /** On ne cherche pas au-delà de ce jour. */
+  jourMax: number
+  limite?: number
+}
+
+/**
+ * Cherche un chemin vers `but` depuis une partie donnée, sans tout parcourir :
+ * à chaque situation, on joue d'abord les moments possibles, puis on se déplace,
+ * puis on attend. Rend les actions du chemin, ou `null` si le but n'a pas été
+ * trouvé dans la limite. Les mauvaises réponses, qui ne changent rien, sont
+ * laissées de côté.
+ */
+export function search(h: Histoire, ctx: Contexte, o: Recherche): Action[] | null {
+  const resume = summaryOf(h)
+  const vus = new Set<string>([stateKey(o.depuis, resume)])
+  const limite = o.limite ?? 50_000
+  const pile: { etat: Etat; chemin: Action[] }[] = [{ etat: o.depuis, chemin: [] }]
+  while (pile.length) {
+    const { etat, chemin } = pile.pop() as { etat: Etat; chemin: Action[] }
+    if (o.but(etat)) return chemin
+    // La dernière action empilée est essayée la première : les moments d'abord.
+    for (const a of listActions(h, etat, ctx).reverse()) {
+      const n = play(h, etat, ctx, a)
+      if (n.jour > o.jourMax) continue
+      const k = stateKey(n, resume)
+      if (vus.has(k) || vus.size >= limite) continue
+      vus.add(k)
+      pile.push({ etat: n, chemin: [...chemin, a] })
+    }
+  }
+  return null
+}

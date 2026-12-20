@@ -35,6 +35,23 @@ export function playOn(h: Histoire, etat: Etat, ctx: Contexte, reponses: string[
   }
 }
 
+/**
+ * Finit ce qui est en cours à l'écran sans connaître les réponses : à chaque
+ * geste ou choix, la première réponse possible qui fait avancer. Sert à
+ * reprendre une partie enregistrée en plein moment.
+ */
+export function finishMoment(h: Histoire, etat: Etat, ctx: Contexte): Etat {
+  let e = etat
+  for (let garde = 0; garde < 1000; garde++) {
+    const w = waiting(h, e, ctx)
+    if (!w) return e
+    const issues = w.pas.t === 'geste' ? w.pas.issues : []
+    const avance = w.reponses.find((r) => !issues.find((o) => o.id === r)?.aide)
+    e = step(h, e, ctx, w.pas.t === 'geste' || w.pas.t === 'choix' ? avance : undefined)
+  }
+  throw new Error('Moment sans fin')
+}
+
 /** Joue une action comme à l'écran : le moment choisi est déroulé pas à pas, avec les branches de l'action pour réponses. */
 export function playByStep(h: Histoire, etat: Etat, ctx: Contexte, action: Action, voir?: (e: Etat) => void): Etat {
   return playOn(h, begin(h, etat, ctx, action), ctx, action.type === 'jouer' ? action.branches : [], voir)
