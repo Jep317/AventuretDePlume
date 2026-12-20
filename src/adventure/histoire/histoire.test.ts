@@ -6,6 +6,8 @@ import { newGame, viewValue } from '../noyau/etat'
 import type { Action, Contexte, Etat, Histoire } from '../noyau/types'
 import { verify, type Jeu } from '../noyau/verificateur'
 import { casesOf, expectedCase, issueAt, type Geste } from '../noyau/gestes'
+import { sceneOf, screenProblems } from '../noyau/scene'
+import { mayBeSpoken } from '../noyau/voix'
 import { AVENTURE } from './index'
 import { LETTRES } from './monde'
 
@@ -206,5 +208,29 @@ describe('le casier et les boîtes aux lettres : des cases à lire', () => {
       }
       expect(() => issueAt(h, p, 'nulle-part')).toThrow()
     }
+  })
+})
+
+describe('prêt pour l’écran : les fiches du prologue et du pont', () => {
+  it('chaque moment que l’enfant choisit commence par quelque chose à toucher, dans son lieu', () => {
+    expect(screenProblems(h)).toEqual([])
+  })
+
+  it('à la poste, après la sacoche : Barnabé, le bureau, le casier et ses six cases', () => {
+    const e = suivre(start(h, newGame(h, 'owl', 1), ctx), PROLOGUE.slice(0, 3))
+    const s = sceneOf(h, e, ctx)
+    expect([s.lieu, s.personnages]).toEqual(['village.poste', ['barnabe']])
+    expect(s.elements.map((x) => [x.id, x.etat, x.cases.length])).toEqual([['casier-de-tri', 'vide', 6], ['bureau', 'range', 0]])
+    expect(s.moments).toEqual([{ id: 'trier.l1', ancre: 'casier-de-tri' }, { id: 'colis-de-milo', ancre: 'barnabe' }])
+    expect(s.sorties).toEqual([{ vers: 'village.place' }])
+  })
+
+  it('aucune réplique ne contient une phrase à lire, et chaque texte à lire est refusé à la voix', () => {
+    const dits = h.moments.flatMap((m) => m.pas.flatMap((p) => (p.t === 'dit' ? [p.texte] : p.t === 'geste' ? p.issues.flatMap((o) => (o.dit ? [o.dit.texte] : [])) : [])))
+    expect(dits.length).toBeGreaterThan(25)
+    expect(dits.filter((t) => !mayBeSpoken(h, t))).toEqual([])
+    const aLire = h.defis.flatMap((d) => Object.values(d.versions).flatMap((v) => (v?.texte ? [v.texte] : []))).filter((t) => t.split(' ').length >= 3)
+    expect(aLire.length).toBeGreaterThan(20)
+    expect(aLire.filter((t) => mayBeSpoken(h, t))).toEqual([])
   })
 })

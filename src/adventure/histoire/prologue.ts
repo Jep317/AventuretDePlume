@@ -130,6 +130,8 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     tranche: T,
     lieu: 'village.poste',
     fois: 'une',
+    // C'est Barnabé qui dicte le mot.
+    ancre: 'barnabe',
     si: { evenement: 'sacoche.recue' },
     pas: [
       { t: 'temps', montre: 'Barnabé dicte le mot à écrire sur l’étiquette du colis (« Écris : ballon »)' },
@@ -258,6 +260,7 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     tranche: T,
     lieu: 'village.place',
     fois: 'une',
+    ancre: 'panneau-d-affichage',
     // Le matin qui suit la fin du prologue (ou plus tard).
     si: { fait: 'prologue', vaut: 'fini', depuisNuits: 1 },
     pas: [

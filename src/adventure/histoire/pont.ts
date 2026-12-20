@@ -46,6 +46,8 @@ export const MOMENTS_PONT: Moment[] = [
     tranche: A,
     lieu: 'riviere.rive-ouest',
     fois: 'une',
+    // La notice est sur le poteau du pont.
+    ancre: 'pont',
     si: { tous: [{ evenement: 'pont.decouvert' }, { fait: 'pont.etat', vaut: 'emporte' }] },
     pas: [
       { t: 'temps', montre: 'Plume s’approche du poteau et regarde la notice' },
@@ -408,6 +410,7 @@ export const MOMENTS_PONT: Moment[] = [
     tranche: C,
     lieu: 'port.ponton',
     fois: 'repetable',
+    ancre: 'bateau-des-loutres',
     si: { tous: [{ joue: 'au-ponton' }, { non: { fait: 'bateau.navette' } }] },
     pas: [{ t: 'choix', options: (['ondine', 'perle'] as const).map((p) => ({ id: p, bouton: p === 'ondine' ? 'Ondine conduit' : 'Perle conduit', si: { non: { fait: 'bateau.conductrice', vaut: p } }, effets: [{ mettre: 'bateau.conductrice', a: p }] })) }],
   },

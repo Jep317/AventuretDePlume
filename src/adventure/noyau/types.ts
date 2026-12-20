@@ -230,6 +230,11 @@ export interface Moment {
   auto?: boolean
   /** Scène qui montre une conséquence : elle ne change rien au monde et porte une phrase « parce que ». */
   scene?: boolean
+  /**
+   * Ce que l'enfant touche pour commencer le moment : un élément du décor ou un
+   * personnage. Absent : la cible du premier geste, sinon celui qui parle le premier.
+   */
+  ancre?: string
   pas: Pas[]
 }
 
