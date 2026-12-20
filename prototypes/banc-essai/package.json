@@ -1,0 +1,21 @@
+{
+  "name": "banc-essai-personnages",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "verifier": "tsc --noEmit",
+    "piste-3d": "vite build --mode piste-3d",
+    "piste-2d": "vite build --mode piste-2d"
+  },
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.180.0",
+    "tsx": "^4.19.0",
+    "typescript": "~5.9.0",
+    "vite": "^7.0.0",
+    "vite-plugin-singlefile": "^2.3.0"
+  }
+}

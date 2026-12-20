@@ -212,6 +212,7 @@ export const BARNABE_SHAPE: Shape = {
     { on: 'head', c: [0, 0.105, 0.165], r: [0.105, 0.082, 0.13] },
   ],
   handR: 0.056, armR: 0.068, legR: 0.082, handOff: 0.06, armOut: 0.125, palm: 0.046, headDown: 0.5,
+  fingers: [0.125, 0.036],
 }
 
 const BARNABE_SIZES: Sizes = {
@@ -493,7 +494,8 @@ export const PLUME_SHAPE: Shape = {
     { on: 'chest', c: [0, 0.05, 0], r: [0.205, 0.15, 0.192] },
     { on: 'head', c: [0, 0.09, 0], r: [0.25, 0.215, 0.222] },
   ],
-  handR: 0.03, armR: 0.03, handOff: 0.05, armOut: 0.075, restPole: [0.12, -0.25, -1], palm: 0.02, headDown: 0.28,
+  handR: 0.03, armR: 0.03, handOff: 0.05, armOut: 0.075, restPole: [0.12, -0.25, -1], palm: 0.02, headDown: 0.16,
+  fingers: [0.105, 0.026],
 }
 
 /** Le plumage : la couleur du corps, avec de petites plumes en écailles un ton plus sombre. */

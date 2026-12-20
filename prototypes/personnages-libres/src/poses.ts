@@ -189,6 +189,8 @@ function footSpot(w: Walk, d: number, side: number, yaw: number, out: Vector3): 
 
 const _from = new Vector3()
 const _to = new Vector3()
+const _fa = new Vector3()
+const _fb = new Vector3()
 /**
  * La pose de marche quand `g` va de 0 (immobile au départ) à `w.steps` (arrivé, pieds joints).
  * Chaque unité de g est un pas : un pied se lève, avance et se repose pendant que l'autre porte.
@@ -247,7 +249,16 @@ export function walkPose(w: Walk, s: Shape, g: number, out: Pose): Pose {
     p.footPitchL = 0
   }
   // Le corps : il monte quand le pied passe, se déporte vers le pied qui porte, se dandine.
-  const move = clamp(far / w.gait.step) * smooth(clamp(gg / 0.7)) * smooth(clamp((n - gg) / 0.7))
+  // L'ampleur du pas précédent se fond dans celle de ce pas : rien ne saute d'un pas à l'autre.
+  const farOf = (k: number) => {
+    if (k < 0) return 0
+    const side = k % 2 === 0 ? firstSide : -firstSide
+    footSpot(w, landOf(k - 2), side, yawOf(k - 2), _fa)
+    footSpot(w, landOf(k), side, yawOf(k), _fb)
+    return _fa.distanceTo(_fb)
+  }
+  const ampl = lerp(clamp(farOf(i - 1) / w.gait.step), clamp(far / w.gait.step), smooth(tau))
+  const move = ampl * smooth(clamp(gg / 0.7)) * smooth(clamp((n - gg) / 0.7))
   const arc = Math.sin(Math.PI * tau)
   p.hip.y = s.stand - 0.032 * move + w.gait.bob * (arc - 0.5) * move
   const sway = w.gait.sway * arc * -moving * move

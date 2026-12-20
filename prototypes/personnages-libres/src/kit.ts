@@ -53,6 +53,8 @@ export function ball(m: M, rx: number, ry = rx, rz = rx, x = 0, y = 0, z = 0, se
   const g = new Mesh(new SphereGeometry(1, q(seg, 8), q(Math.max(12, Math.round(seg * 0.7)), 6)), m)
   g.scale.set(rx, ry, rz)
   g.position.set(x, y, z)
+  // Chaque forme simple dit quel volume elle occupe : c'est ce que relit le contrôle des traversées.
+  g.userData.vol = { k: 'e', r: [1, 1, 1] }
   return g
 }
 
@@ -69,20 +71,26 @@ export function limb(m: M, radius: number, length: number, radiusEnd = radius): 
   const g = new Mesh(geo, m)
   if (Math.abs(radiusEnd - radius) >= 1e-4) {
     g.add(ball(m, radius, radius, radius, 0, 0, 0, 16), ball(m, radiusEnd, radiusEnd, radiusEnd, 0, length, 0, 16))
+    for (const c of g.children) delete c.userData.vol
   }
+  g.userData.vol = { k: 'c', r: (radius + radiusEnd) / 2, len: length }
   return g
 }
 
 export function cone(m: M, radius: number, height: number, seg = 18): Mesh {
   const geo = new ConeGeometry(radius, height, q(seg, 8))
   geo.translate(0, height / 2, 0)
-  return new Mesh(geo, m)
+  const g = new Mesh(geo, m)
+  g.userData.vol = { k: 'c', r: radius * 0.45, len: height * 0.7 }
+  return g
 }
 
 export function tube(m: M, radiusTop: number, radiusBottom: number, height: number, seg = 24, open = false): Mesh {
   const geo = new CylinderGeometry(radiusTop, radiusBottom, height, q(seg, 8), 1, open)
   geo.translate(0, height / 2, 0)
-  return new Mesh(geo, m)
+  const g = new Mesh(geo, m)
+  g.userData.vol = { k: 'c', r: (radiusTop + radiusBottom) / 2, len: height, inset: true }
+  return g
 }
 
 export function ring(m: M, radius: number, thick: number, arc = Math.PI * 2, seg = 28): Mesh {
@@ -93,6 +101,7 @@ export function ring(m: M, radius: number, thick: number, arc = Math.PI * 2, seg
 export function box(m: M, w: number, h: number, d: number, x = 0, y = 0, z = 0): Mesh {
   const g = new Mesh(new BoxGeometry(w, h, d), m)
   g.position.set(x, y, z)
+  g.userData.vol = { k: 'b', h: [w / 2, h / 2, d / 2] }
   return g
 }
 
@@ -104,6 +113,7 @@ export function pill(m: M, w: number, h: number, d: number, x = 0, y = 0, z = 0)
   const g = new Mesh(geo, m)
   g.scale.z = d / h
   g.position.set(x, y, z)
+  g.userData.vol = { k: 'e', r: [w / 2, h / 2, h / 2] }
   return g
 }
 

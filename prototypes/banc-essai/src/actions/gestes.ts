@@ -1,0 +1,307 @@
+// Les briques des gestes : se pencher jusqu'à atteindre, tenir un objet, mener une main.
+//
+// Tout est déduit de ce que déclarent le corps et l'objet. Aucune de ces fonctions ne connaît
+// un meuble, un personnage ou une scène en particulier.
+import { Quaternion, Vector3 } from 'three'
+import { clamp, smooth } from '../../../personnages-libres/src/mathx'
+import { restArms, standing } from '../../../personnages-libres/src/poses'
+import { Frames, type Pose } from '../../../personnages-libres/src/rig'
+import type { Corps, Cote } from './corps'
+import { dansBoite, Refus, type Boite, type ObjetDef } from './monde'
+
+export interface Place {
+  x: number
+  z: number
+  yaw: number
+}
+
+export interface Pose3 {
+  pos: Vector3
+  quat: Quaternion
+}
+
+export type Role = 'donneur' | 'receveur'
+
+export interface PriseDef {
+  cote: Cote
+  /** Où se place le milieu de la main, dans le repère de l'objet tel qu'on le tient. */
+  local: Vector3
+  /** Vers où regarde la paume, dans le même repère. */
+  paume: Vector3
+}
+
+const F = new Frames()
+const Y = new Vector3(0, 1, 0)
+const _v = new Vector3()
+const _w = new Vector3()
+const _q = new Quaternion()
+
+export const cote = (c: Cote) => (c === 'L' ? 1 : -1)
+export const rayonMain = (c: Corps) => c.shape.handR ?? 0.05
+export const epauleY = (c: Corps) => c.shape.stand + c.shape.waist + c.shape.shoulderY
+
+/** La taille de l'objet vu par celui qui le tient : tourné de `tour` quarts de tour. */
+export function tailleVue(o: ObjetDef, tour: number): [number, number, number] {
+  const [w, h, d] = o.taille
+  return tour % 2 === 0 ? [w, h, d] : [d, h, w]
+}
+
+/**
+ * Où vont les mains sur un objet, selon sa prise déclarée et le rôle de celui qui le tient.
+ * Repère : x vers la gauche du porteur, y vers le haut, z devant lui (sauf la pince, où l'axe
+ * long de l'objet part du donneur vers le receveur).
+ */
+export function prisesDe(o: ObjetDef, role: Role, c: Corps, tour: number, main: Cote = c.main): PriseDef[] {
+  const [w, h] = tailleVue(o, tour)
+  const hr = rayonMain(c)
+  const k = hr * 0.75
+  if (o.prise === 'pince') {
+    // La main reste au-delà du bout : seuls les doigts viennent pincer les derniers centimètres.
+    const bout = (role === 'donneur' ? -1 : 1) * (w / 2 + 0.6 * hr)
+    return [{ cote: main, local: new Vector3(bout, h / 2 + 0.85 * hr, 0), paume: new Vector3(0, -1, 0) }]
+  }
+  const haut = new Vector3(0, 1, 0)
+  if (o.prise === 'paume') {
+    if (role === 'receveur') return [{ cote: main, local: new Vector3(0, -(h / 2 + k), 0), paume: haut }]
+    const n = new Vector3(cote(main) * 0.5, 0.85, 0).normalize()
+    return [{ cote: main, local: n.clone().multiplyScalar(Math.abs(n.x) * (w / 2) + Math.abs(n.y) * (h / 2) + k), paume: n.clone().negate() }]
+  }
+  if (role === 'receveur') {
+    return [
+      { cote: 'L', local: new Vector3(w / 4, -(h / 2 + k), 0), paume: haut },
+      { cote: 'R', local: new Vector3(-w / 4, -(h / 2 + k), 0), paume: haut },
+    ]
+  }
+  return [
+    { cote: 'L', local: new Vector3(w / 2 + k, 0, 0), paume: new Vector3(-1, 0, 0) },
+    { cote: 'R', local: new Vector3(-(w / 2 + k), 0, 0), paume: new Vector3(1, 0, 0) },
+  ]
+}
+
+/** L'orientation de l'objet tel qu'on le tient, par rapport au buste du porteur. */
+function quartPrise(o: ObjetDef, role: Role, out: Quaternion): Quaternion {
+  if (o.prise !== 'pince') return out.identity()
+  return out.setFromAxisAngle(Y, role === 'donneur' ? -Math.PI / 2 : Math.PI / 2)
+}
+
+/** Où la main qui porte se tient, dans le repère du buste. */
+function mainPortee(c: Corps, s: number, out: Vector3): Vector3 {
+  const y = c.shape.shoulderY - 0.3 * c.portee
+  const h = epauleY(c) - 0.3 * c.portee
+  const hr = rayonMain(c)
+  const devant = Math.max(c.profil(h - hr), c.profil(h), c.profil(h + hr))
+  return out.set(s * c.shape.shoulderX * 0.85, y, devant + hr + 0.04)
+}
+
+/**
+ * Où est l'objet quand on le porte : devant le ventre, à une distance qui dépend de sa taille.
+ * `out` reçoit sa place dans la pièce ; `tour` dit comment il était tourné quand on l'a pris.
+ */
+export function ancre(c: Corps, o: ObjetDef, role: Role, tour: number, p: Pose, out: Pose3, pr: PriseDef[] = prisesDe(o, role, c, tour)): Pose3 {
+  F.set(p, c.shape)
+  const [, h, d] = tailleVue(o, tour)
+  const q = quartPrise(o, role, _q).premultiply(F.chestQ)
+  if (pr.length === 1) {
+    mainPortee(c, cote(pr[0].cote), _v).applyMatrix4(F.chest)
+    out.pos.copy(_v).sub(_w.copy(pr[0].local).applyQuaternion(q))
+  } else {
+    const y = role === 'donneur' ? c.shape.shoulderY - 0.42 * c.portee : c.shape.shoulderY - 0.5 * c.portee + h / 2
+    F.chestPoint(0, y, c.ventre + d / 2 + 0.04, out.pos)
+  }
+  out.quat.copy(q).multiply(_q.setFromAxisAngle(Y, (-tour * Math.PI) / 2))
+  return out
+}
+
+/** La place d'une prise dans la pièce, pour un objet posé ou tenu en `at`. */
+export function priseMonde(at: Pose3, local: Vector3, tour: number, out: Vector3): Vector3 {
+  return out.copy(local).applyAxisAngle(Y, (tour * Math.PI) / 2).applyQuaternion(at.quat).add(at.pos)
+}
+/** Une direction du repère de la prise, dans la pièce. */
+export function sensMonde(at: Pose3, local: Vector3, tour: number, out: Vector3): Vector3 {
+  return out.copy(local).applyAxisAngle(Y, (tour * Math.PI) / 2).applyQuaternion(at.quat)
+}
+
+/** Dans quel sens prendre l'objet pour le tourner le moins possible en le portant. */
+export function choisirTour(c: Corps, o: ObjetDef, role: Role, repos: Pose3, debout: Pose): number {
+  const tours = o.prise === 'pince' ? (o.taille[0] >= o.taille[2] ? [0, 2] : [1, 3]) : [0, 1, 2, 3]
+  let best = tours[0]
+  let bestA = Infinity
+  const a: Pose3 = { pos: new Vector3(), quat: new Quaternion() }
+  for (const k of tours) {
+    ancre(c, o, role, k, debout, a)
+    const ang = a.quat.angleTo(repos.quat)
+    if (ang < bestA - 1e-6) {
+      bestA = ang
+      best = k
+    }
+  }
+  return best
+}
+
+// ─── Se pencher ──────────────────────────────────────────────────────────────
+
+export function debout(c: Corps, pl: Place, out: Pose): Pose {
+  return standing(c.shape, pl.x, pl.z, pl.yaw, out)
+}
+
+/**
+ * Se pencher depuis la station debout. `e` est l'effort, de 0 à 1 : le buste s'incline, puis
+ * les genoux plient. `bassin` est la part de l'inclinaison prise par le bassin (grande pour
+ * ramasser au sol, petite pour se pencher au-dessus d'une table).
+ */
+export function pencher(c: Corps, pl: Place, e: number, bassin: number, out: Pose): Pose {
+  debout(c, pl, out)
+  if (e <= 0) return out
+  const s = c.shape
+  const angle = 1.45 * e
+  // Au sol, les genoux plient et le bassin recule ; contre une table, on reste droit sur ses jambes.
+  const auSol = bassin > 0.25
+  const k = auSol ? smooth(clamp((e - 0.25) / 0.75)) : 0
+  const plie = Math.min(0.3 * (s.thigh + s.shin), s.stand - c.dessous - 0.04) * k
+  out.pitch = angle * bassin
+  out.bend = 0.04 + angle * (1 - bassin)
+  out.hip.y -= plie
+  // Le bassin recule pour garder l'équilibre.
+  const recul = auSol ? 0.1 * Math.sin(Math.min(angle, 1.57)) + 0.02 * e : 0.02 * e
+  out.hip.x -= Math.sin(pl.yaw) * recul
+  out.hip.z -= Math.cos(pl.yaw) * recul
+  // Un corps rond s'accroupit les genoux écartés : ils passent de part et d'autre du ventre.
+  out.kneeOut = 0.12 + 1.6 * k
+  restArms(out, s)
+  return out
+}
+
+const _p = {} as { pose?: Pose }
+/**
+ * Le plus petit effort qui met toutes les cibles à portée de main. Refuse si aucune façon de
+ * se pencher n'y arrive : la scène est alors signalée, au lieu d'un bras qui s'étire.
+ */
+export function effort(c: Corps, pl: Place, cibles: { cote: Cote; point: Vector3 }[], bassin: number, scratch: Pose, quoi = 'la cible', boites: Boite[] = []): number {
+  const s = c.shape
+  const max = 0.93 * c.portee + (s.handOff ?? 0.05)
+  let pire = 0
+  const buste = (s.body ?? []).filter((e) => e.on === 'chest')
+  for (let e = 0; e <= 1.0001; e += 0.04) {
+    pencher(c, pl, e, bassin, scratch)
+    F.set(scratch, s)
+    // On ne se penche pas jusqu'à coucher le buste dans un meuble.
+    if (e > 0 && buste.some((g) => boites.some((b) => dansBoite(b, F.chestPoint(g.c[0], g.c[1], g.c[2], _v), Math.min(...g.r)) > 0.004))) break
+    pire = 0
+    for (const k of cibles) {
+      F.chestPoint(cote(k.cote) * s.shoulderX, s.shoulderY, 0, _v)
+      pire = Math.max(pire, _v.distanceTo(k.point) - max)
+    }
+    if (pire <= 0) return e
+  }
+  _p.pose = scratch
+  throw new Refus(`${c.id} ne peut pas atteindre ${quoi} d'ici : il manque ${(pire * 100).toFixed(0)} cm.`)
+}
+
+export function aPortee(c: Corps, pl: Place, cibles: { cote: Cote; point: Vector3 }[], bassin: number, scratch: Pose, boites: Boite[] = []): number | null {
+  try {
+    return effort(c, pl, cibles, bassin, scratch, 'la cible', boites)
+  } catch (err) {
+    if (err instanceof Refus) return null
+    throw err
+  }
+}
+
+// ─── Mener une main ──────────────────────────────────────────────────────────
+
+/** Le milieu de la main quand le bras pend (d'après une pose où les bras sont au repos). */
+export function mainAuRepos(c: Corps, p: Pose, k: Cote, out: Vector3): Vector3 {
+  F.set(p, c.shape)
+  const w = k === 'L' ? p.handL : p.handR
+  F.chestPoint(cote(k) * c.shape.shoulderX, c.shape.shoulderY, 0, _v)
+  return out.copy(w).sub(_v).normalize().multiplyScalar(c.shape.handOff ?? 0.05).add(w)
+}
+
+/** Un point de la courbe qui part de a, passe par `via` à mi-chemin et arrive en b. */
+export function courbe(a: Vector3, via: Vector3, b: Vector3, u: number, out: Vector3): Vector3 {
+  const k = clamp(u)
+  // Le point de contrôle qui fait passer la courbe par `via` au milieu.
+  _w.copy(via).multiplyScalar(2).addScaledVector(a, -0.5).addScaledVector(b, -0.5)
+  const i = 1 - k
+  return out.set(0, 0, 0).addScaledVector(a, i * i).addScaledVector(_w, 2 * i * k).addScaledVector(b, k * k)
+}
+
+/**
+ * Par où passer pour aller de a à b sans traverser un meuble : on part du milieu, un peu
+ * relevé, et on le relève tant que la main (une boule de rayon r) touche quelque chose.
+ */
+export function passage(a: Vector3, b: Vector3, r: number, boites: Boite[], leve = 0.05, soi?: { x: number; z: number; r: number }): Vector3 {
+  const via = new Vector3().copy(a).add(b).multiplyScalar(0.5)
+  via.y = Math.max(via.y, Math.min(a.y, b.y) + leve) + leve * 0.5
+  const pt = new Vector3()
+  if (soi) {
+    // La main fait le tour de son propre corps au lieu de passer au travers : on écarte le
+    // milieu du trajet de l'axe du corps tant que le trajet s'en approche trop.
+    for (let essai = 0; essai < 10; essai++) {
+      let manque = 0
+      for (let i = 3; i <= 9; i++) {
+        courbe(a, via, b, i / 12, pt)
+        manque = Math.max(manque, soi.r - Math.hypot(pt.x - soi.x, pt.z - soi.z))
+      }
+      if (manque <= 0) break
+      const d = Math.hypot(via.x - soi.x, via.z - soi.z) || 1e-6
+      via.x += ((via.x - soi.x) / d) * (manque * 1.5 + 0.01)
+      via.z += ((via.z - soi.z) / d) * (manque * 1.5 + 0.01)
+    }
+  }
+  // Ce que le départ ou l'arrivée touchent déjà ne se contourne pas en montant : on ne le
+  // regarde que loin de ce bout-là.
+  const auDepart = boites.map((bo) => dansBoite(bo, a, r + 0.012) > 0)
+  const aLArrivee = boites.map((bo) => dansBoite(bo, b, r + 0.012) > 0)
+  const plafond = Math.max(a.y, b.y) + 0.22
+  for (let essai = 0; essai < 14 && via.y < plafond; essai++) {
+    let touche = false
+    for (let i = 1; i < 12 && !touche; i++) {
+      courbe(a, via, b, i / 12, pt)
+      for (let n = 0; n < boites.length; n++) {
+        if ((auDepart[n] && i <= 4) || (aLArrivee[n] && i >= 8)) continue
+        if (dansBoite(boites[n], pt, r + 0.012) > 0) {
+          touche = true
+          break
+        }
+      }
+    }
+    if (!touche) return via
+    via.y += 0.035
+  }
+  return via
+}
+
+/** Pose une main sur une prise : son milieu y va, les doigts se ferment de `ferme`. */
+export function mainSur(p: Pose, k: Cote, point: Vector3, poids: number, ferme: number, paume?: Vector3, tourne = poids): void {
+  if (k === 'L') {
+    p.palmAtL.copy(point)
+    p.holdL = poids
+    p.gripL = ferme
+    if (paume) p.palmL.copy(paume).normalize().multiplyScalar(tourne)
+  } else {
+    p.palmAtR.copy(point)
+    p.holdR = poids
+    p.gripR = ferme
+    if (paume) p.palmR.copy(paume).normalize().multiplyScalar(tourne)
+  }
+}
+
+/** Si une jambe n'atteint pas son pied, le bassin descend : un pied posé ne décolle jamais. */
+export function garderJambes(c: Corps, p: Pose): void {
+  const s = c.shape
+  const L = (s.thigh + s.shin) * 0.992
+  for (let tour = 0; tour < 3; tour++) {
+    F.set(p, s)
+    let manque = 0
+    for (const [k, foot, hang] of [[1, p.footL, p.hangL], [-1, p.footR, p.hangR]] as const) {
+      if (hang > 0.5) continue
+      F.hipsPoint(k * s.hipX, -s.hipDrop, 0, _v)
+      const dy = _v.y - (foot.y + s.ankle)
+      const dh = Math.hypot(_v.x - foot.x, _v.z - foot.z)
+      const d = Math.hypot(dy, dh)
+      if (d > L && dy > 0) manque = Math.max(manque, dy - Math.sqrt(Math.max(0, L * L - dh * dh)))
+    }
+    if (manque <= 1e-5) return
+    p.hip.y -= Math.min(manque, 0.08)
+  }
+}

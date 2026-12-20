@@ -1,0 +1,14 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #f3e7d3; font-family: system-ui, sans-serif; color: #3a2a1a; }
+#vue { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#barre { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px max(10px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-bottom)); background: rgba(255, 250, 240, 0.86); backdrop-filter: blur(6px); font-size: 14px; }
+#temps { flex: 1 1 160px; min-width: 120px; accent-color: #b9764a; }
+#horloge { font-variant-numeric: tabular-nums; min-width: 96px; }
+button { font: inherit; padding: 6px 10px; border: 1px solid #c9a97e; border-radius: 8px; background: #fffaf0; color: inherit; cursor: pointer; }
+button.actif { background: #b9764a; border-color: #b9764a; color: #fff; }
+.groupe { display: inline-flex; gap: 2px; }
+.groupe button { border-radius: 0; }
+.groupe button:first-child { border-radius: 8px 0 0 8px; }
+.groupe button:last-child { border-radius: 0 8px 8px 0; }
+#quoi { position: fixed; left: 12px; top: 10px; padding: 4px 10px; border-radius: 8px; background: rgba(255, 250, 240, 0.8); font-size: 15px; }
+#quoi:empty { display: none; }
+#refus { position: fixed; left: 12px; right: 12px; top: 48px; padding: 10px 12px; border-radius: 8px; background: #fff0ee; border: 1px solid #d9483b; color: #7a1f16; }
