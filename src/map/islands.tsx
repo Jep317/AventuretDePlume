@@ -82,6 +82,47 @@ export const ISLANDS: Island[] = [
     Border: MeadowBorder,
   },
   {
+    id: 'lecture',
+    name: 'l’île de la lecture',
+    welcome: 'Voici l’île de la lecture ! Ici, tu lis à voix haute, et je t’écoute.',
+    land: '#E2D8F3',
+    ridge: '#D2C3EC',
+    shore: '#F3E3BC',
+    Emblem: () => (
+      // Livre ouvert
+      <S w={44} h={44}>
+        <path d="M22 12 Q13 6 4 9 V34 Q13 32 22 37 Q31 32 40 34 V9 Q31 6 22 12 Z" fill="#9B7FD9" />
+        <path d="M22 12 Q14 9 8 11 V31 Q15 30 22 33 Q29 30 36 31 V11 Q30 9 22 12 Z" fill="#FFFDF8" />
+        <path d="M22 12 V33" stroke="#9B7FD9" strokeWidth="2" />
+        <path d="M11 16 H18 M11 21 H18 M26 16 H33 M26 21 H33" stroke="#C9A878" strokeWidth="2" strokeLinecap="round" />
+      </S>
+    ),
+    Decor: ({ i }) =>
+      i % 2 === 0 ? (
+        // Pile de livres
+        <S h={60}>
+          <Shadow cx={45} cy={55} rx={30} />
+          <rect x="20" y="40" width="50" height="12" rx="3" fill="#F28482" />
+          <rect x="24" y="28" width="44" height="12" rx="3" fill="#8ECAE6" />
+          <rect x="18" y="16" width="48" height="12" rx="3" fill="#F7C948" />
+          <path d="M24 22 H60 M28 34 H62 M26 46 H64" stroke="#fff" strokeWidth="2" opacity="0.6" />
+        </S>
+      ) : (
+        // Arbre rond
+        <S>
+          <g transform="translate(5 -24) scale(0.72)">
+            <Shadow cx={55} cy={137} rx={34} ry={7} />
+            <path d="M49 130 L49 77 L62 77 L62 130 Z" fill="#8D6E63" />
+            <circle cx="43" cy="70" r="24" fill={GRASS.mid} />
+            <circle cx="68" cy="62" r="25" fill={GRASS.light} />
+            <circle cx="64" cy="85" r="19" fill={GRASS.dark} />
+          </g>
+        </S>
+      ),
+    scenes: MEADOW_SCENES,
+    Border: MeadowBorder,
+  },
+  {
     id: 'syllabes',
     name: 'l’île des syllabes',
     welcome: 'Voici l’île des syllabes !',

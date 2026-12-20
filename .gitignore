@@ -22,3 +22,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Banc d’essai du micro : enregistrements, modèle et résultats (refabriqués par les scripts)
+bench/corpus
+bench/models
+bench/cache
+bench/results
+bench/__pycache__
+bench/e2e/.profil
+bench/e2e/.piste.wav

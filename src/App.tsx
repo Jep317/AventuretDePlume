@@ -8,6 +8,7 @@ import { FirstStepsScreen } from './screens/FirstStepsScreen'
 import { TrainingScreen } from './screens/TrainingScreen'
 import { ChallengeScreen } from './screens/ChallengeScreen'
 import { DictationScreen } from './screens/DictationScreen'
+import { ReadingScreen } from './screens/ReadingScreen'
 import { CollectionScreen } from './screens/CollectionScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { ParentScreen } from './screens/ParentScreen'
@@ -22,6 +23,7 @@ export type Route =
   | { name: 'training'; id: string }
   | { name: 'challenge'; id: string }
   | { name: 'dictation'; id: string }
+  | { name: 'reading'; id: string }
   | { name: 'collection' }
   | { name: 'settings' }
   | { name: 'parent' }
@@ -37,6 +39,8 @@ export default function App() {
     window.scrollTo(0, 0)
   }
   const toasts = useToasts()
+  // Tests automatiques dans un navigateur (bench/e2e) : aller droit à un écran.
+  ;(window as unknown as { __plumeGo?: Go }).__plumeGo = go
 
   let screen
   switch (route.name) {
@@ -60,6 +64,9 @@ export default function App() {
       break
     case 'dictation':
       screen = <DictationScreen go={go} id={route.id} key={route.id} />
+      break
+    case 'reading':
+      screen = <ReadingScreen go={go} id={route.id} key={route.id} />
       break
     case 'collection':
       screen = <CollectionScreen go={go} />
