@@ -7,7 +7,7 @@ import { AdviceBook, adviceFor, type FaultInfo } from '../engine/advice'
 import { sfx } from '../audio/sfx'
 import { listen, type Listener, type MicState } from '../audio/listen'
 import { MicHelp } from '../components/MicHelp'
-import { lastAnalysisMs, listenPronunciada, micDiagText, loadPronunciada, scoreWord, usePronunciadaStatus, verdictText } from '../audio/pronunciada'
+import { lastAnalysisMs, listenPronunciada, noiseFault, micDiagText, loadPronunciada, scoreWord, usePronunciadaStatus, verdictText } from '../audio/pronunciada'
 import {
   chooseRange,
   orderCheck,
@@ -39,6 +39,12 @@ const NUDGE_MS = { word: 15000, sentence: 25000 }
  * (micro absent, refusé ou qui comprend mal). Seule l'aide de Plume (haut-parleur)
  * compte pour les étoiles.
  */
+/** Conseil « endroit calme » déjà dit depuis l'ouverture du jeu. */
+let calmSaid = false
+/** Bruit : sur les derniers morceaux, combien de bruits (rien de lu reconnu) avant que Plume le dise. */
+const NOISY_WINDOW = 4
+const NOISY_COUNT = 3
+
 export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   const l = lectureOf(id)!
   const items = useMemo(() => itemsOf(l), [l])
@@ -156,6 +162,24 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     clearTimeout(nudgeTimer.current)
     setMood('encourage')
     setText(sayAdvice(t))
+    armNudge()
+    return true
+  }
+  /**
+   * Trop de bruit autour : si la plupart des derniers morceaux ne sont que du bruit (rien de lu
+   * reconnu, bruit sec, morceau ignoré), Plume le dit gentiment, une fois par exercice, sans couper le micro.
+   */
+  const noisy = useRef({ recent: [] as boolean[], told: false })
+  const noteNoise = (isNoise: boolean): boolean => {
+    const n = noisy.current
+    n.recent.push(isNoise)
+    if (n.recent.length > NOISY_WINDOW) n.recent.shift()
+    if (n.told || n.recent.filter(Boolean).length < NOISY_COUNT || isAdvising() || st.current.busy) return false
+    n.told = true
+    n.recent = []
+    clearTimeout(nudgeTimer.current)
+    setMood('encourage')
+    setText(sayAdvice(line('readingNoisy')))
     armNudge()
     return true
   }
@@ -304,7 +328,11 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
           : sentences
             ? 'readingIntroSentences'
             : 'readingIntroWords'
-    setText(say(intro))
+    // Micro : une fois par visite, Plume rappelle de s'installer au calme (demande de Jérémie, 20/12).
+    if (micOn && !calmSaid) {
+      calmSaid = true
+      setText(sayText(`${line('readingCalm')} ${line(intro)}`))
+    } else setText(say(intro))
     over.current = false
     return () => {
       clearTimeout(nudgeTimer.current)
@@ -442,6 +470,8 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     if (v.ok && !(inAdvice && tokens(it.text).some((w) => adviceWords.current.has(w)))) return success()
     // Commencé pendant un conseil : peut-être la voix de Plume, on ne dit rien de plus.
     if (inAdvice) return
+    // Bruit (rien de lu reconnu) : Plume peut proposer un endroit plus calme.
+    if (noteNoise(!!v.omitted || v.fault?.kind === 'bruit' || (!!v.sound && !!noiseFault(v.sound, v.phones.length, v.prob)))) return
     // Un autre morceau attend déjà (l'enfant a relu) : pas de réaction à celui-ci.
     if (queue.current.length) return
     armNudge()
@@ -523,6 +553,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
       for (let w = 0; w < 10 && !googleHeard.current.size; w++) await new Promise((r) => setTimeout(r, 100))
     if (googleGate() && !googleHeard.current.size && googleAnyAt.current < startAt) {
       setLast('morceau ignoré : le navigateur n’y a entendu aucun mot (bruit, clavier ?)')
+      noteNoise(true)
       return
     }
     const heardNow = [...googleHeard.current.values()].join(' ')
@@ -552,6 +583,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
       p.heard = 0
       showStates()
       setLast(`morceau ignoré : ${diag.ignored}`)
+      noteNoise(true)
       return
     }
     p.heard = 0
@@ -588,6 +620,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     const n = sentenceTarget(items[i].text)?.words.length ?? 0
     if (n && p.ok.size >= n) return success()
     if (inAdvice) return armNudge()
+    if (noteNoise(fresh.length > 0 && fresh.every((v) => v.omitted))) return
     if (fresh.some((v) => !v.ok)) setMood('encourage')
     armNudge()
     // Conseil sur le premier mot refusé dont l'erreur est reconnue.
@@ -616,6 +649,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   }
 
   const restart = () => {
+    noisy.current = { recent: [], told: false }
     over.current = false
     queue.current = []
     st.current = {

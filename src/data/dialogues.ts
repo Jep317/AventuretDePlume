@@ -109,6 +109,10 @@ export const DIALOGUES = {
   readingPairWatch: ['Attention, regarde bien toutes les lettres, et relis-le.'],
   readingCheer: ['Bravo !', 'Super !', 'Tu lis très bien !', 'Continue comme ça !'],
   readingEnd: ['Bravo, tu as tout lu !', 'Bravo ! Quelle belle lecture !'],
+  readingCalm: ['Avant de commencer : installe-toi dans un endroit calme, comme ça je t’entends bien.'],
+  readingNoisy: [
+    'J’entends beaucoup de bruit autour de toi. Si tu peux, va dans un endroit plus calme : je t’entendrai mieux !',
+  ],
   readingTapMic: ['Touche le micro violet pour que je t’écoute.'],
   micTest: ['Dis quelque chose, je t’écoute !'],
 

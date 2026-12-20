@@ -76,7 +76,10 @@ export const scenarios = [
     name: 'clavier, souris et coups sur la table sans parler : rien ne doit être validé',
     lecture: 'l26-1b',
     audio: [s(3), sound('keyboard typing', 0), s(1), sound('keyboard typing', 1), s(1), sound('mouse click', 0), s(1), sound('door or wood knock', 0), s(1), sound('keyboard typing', 2), s(3)],
-    check: (r) => (r.validatedAt(0) !== undefined ? ['un mot a été validé sans parler'] : []),
+    check: (r) => [
+      ...(r.validatedAt(0) !== undefined ? ['un mot a été validé sans parler'] : []),
+      ...(r.events.some((e) => /endroit plus calme/.test(e.bubble)) ? [] : ['Plume n’a pas signalé le bruit']),
+    ],
   },
   {
     name: 'mots courts dits doucement (vraies voix, niveau divisé par 3) : cri, trop, bras, près, gris',
