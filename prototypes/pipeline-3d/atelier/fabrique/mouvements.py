@@ -11,6 +11,7 @@
 #
 # genre : 'boucle' (tourne sans fin), 'pose' (on la dose de 0 à 1), 'geste' (se joue une fois).
 import copy
+import math
 
 from .base import SIDES, V, Xl, Yu, Zf
 
@@ -23,6 +24,24 @@ def _ajoute(pose, os_, rot=None, loc=None):
     if loc is not None:
         e['loc'] = loc
     return pose
+
+
+# Les réglages qui dépendent du corps, par défaut. Un personnage les change dans p.aisance
+# (ex. un ventre rond empêche de s'accroupir aussi bas). Angles en radians, profondeurs en part
+# de la longueur des jambes.
+AISANCE = dict(
+    hausser=0.28,        # de combien les bras s'écartent quand il hausse les épaules
+    etirer_haut=0.95,    # jusqu'où les bras montent quand il s'étire (au-dessus de l'horizontale)
+    sursaut=0.55,        # de combien les bras s'écartent au sursaut
+    incliner=0.38,       # de combien le buste plonge quand il salue en s'inclinant
+    accroupi=0.32,       # de combien le bassin descend, en part de la longueur des jambes
+    accroupi_bras=0.7,   # les bras vont devant pour garder l'équilibre
+    pointer_haut=-0.05,  # le bras tendu qui montre : un peu sous l'horizontale
+    pointer_avant=1.25,  # de combien le bras passe du côté vers l'avant
+    trepigner=0.07,      # de combien le bassin roule d'une jambe sur l'autre en trépignant
+    balancer=0.05,       # de combien le bassin roule d'un pied sur l'autre
+    derriere=1.0,        # de combien il se retourne en tout (bassin, buste, tête) pour regarder derrière lui
+)
 
 
 def bibliotheque(p):
@@ -43,7 +62,7 @@ def bibliotheque(p):
         _ajoute(souffle, 'ear' + n, [(Zf, -s * 0.06)])
     out.append(dict(nom='repos', genre='boucle', quoi='debout, il respire', images=[(0, N()), (45, souffle), (90, N())]))
 
-    aise = p.aisance
+    aise = dict(AISANCE, **p.aisance)
     # pencher : il se penche en avant, le bassin recule pour garder l'équilibre.
     mi, penche = N(), N()
     pb = aise.get('penche_bassin', 1.0)                        # un corps court sur pattes plie moins au bassin, plus au buste
@@ -64,7 +83,6 @@ def bibliotheque(p):
 
     # Lever un bras : on repart du repos de fabrication (bras à 45°), on vrille le bras pour que le
     # coude plie vers le haut, puis on le monte de `haut` au-dessus de l'horizontale.
-    import math
 
     def leve(q, n, s, haut, pli, vrille=1.35, avant=0.0):
         b = p.info['bras'][n]
@@ -119,4 +137,153 @@ def bibliotheque(p):
     for n, s in SIDES:
         _ajoute(t, 'ear' + n, [(Zf, s * 0.16)])
     out.append(dict(nom='triste', genre='pose', quoi='la tête et les épaules tombent', images=[(0, N()), (24, t)]))
+
+    # ── Les mouvements sans contact ajoutés le 20/12 ─────────────────────────────────────────
+
+    def doigts(q, n, ouverts=(1, 2, 3), angle=0.02):
+        """Ouvre les doigts nommés, ferme les autres (charnières de la main)."""
+        for i in (1, 2, 3):
+            for ph in 'ab':
+                h = p.hinges.get(f'finger{i}{ph}{n}')
+                if h:
+                    q[f'finger{i}{ph}{n}'] = dict(rot=[(h['axe'], angle if i in ouverts else h['a'] * 0.9)])
+        return q
+
+    # hausser les épaules : « je ne sais pas ». Les bras s'écartent, les avant-bras s'ouvrent paumes en
+    # l'air, la tête penche et rentre un peu.
+    def hausse(a):
+        q = N()
+        _ajoute(q, 'chest', [(Xl, -0.03 * a)])
+        _ajoute(q, 'head', [(Zf, 0.12 * a), (Xl, 0.06 * a)])
+        for n, s in SIDES:
+            b = p.info['bras'][n]
+            d = (b['coude'] - b['epaule']) / math.dist(b['coude'], b['epaule'])
+            _ajoute(q, 'upperArm' + n, [(Zf, s * aise['hausser'] * a), (Xl, -0.15 * a)])
+            _ajoute(q, 'foreArm' + n, [(ch[n], 0.55 * a), (d, -s * 0.9 * a)])
+            _ajoute(q, 'hand' + n, [(ch[n], -0.35 * a)])
+            _ajoute(q, 'ear' + n, [(Zf, s * 0.08 * a)])
+        return q
+    out.append(dict(nom='hausser', genre='geste', quoi='il hausse les épaules : « je ne sais pas »',
+                    images=[(0, N()), (10, hausse(1.0)), (26, hausse(0.9)), (44, N())]))
+
+    # s'étirer : les deux bras montent au-dessus de la tête, le buste part un peu en arrière.
+    def etire(a):
+        q = N()
+        for n, s in SIDES:
+            leve(q, n, s, aise['etirer_haut'] * a + (1 - a) * 0.3, 0.12 + 0.3 * (1 - a), vrille=1.2)
+            _ajoute(q, 'ear' + n, [(Zf, -s * 0.1)])
+        _ajoute(q, 'hips', [(Xl, -0.03 * a)], (0, 0.004 * k * a, 0))
+        _ajoute(q, 'chest', [(Xl, -0.08 * a)])
+        _ajoute(q, 'head', [(Xl, -0.14 * a)])
+        _ajoute(q, 'tail', [(Xl, -0.3 * a)])
+        return q
+    out.append(dict(nom='etirer', genre='geste', quoi='il s\'étire, les bras au-dessus de la tête',
+                    images=[(0, N()), (18, etire(0.6)), (34, etire(1.0)), (58, etire(1.0)), (84, N())]))
+
+    # sursauter : le corps se rejette en arrière, les bras s'écartent, puis il se remet.
+    def sursaut(a):
+        q = N()
+        _ajoute(q, 'hips', [(Xl, -0.03 * a)], (0, -0.012 * k * a, 0))
+        _ajoute(q, 'chest', [(Xl, -0.1 * a)])
+        _ajoute(q, 'head', [(Xl, -0.12 * a)])
+        _ajoute(q, 'tail', [(Xl, -0.5 * a)])
+        for n, s in SIDES:
+            _ajoute(q, 'upperArm' + n, [(Zf, s * aise['sursaut'] * a), (Xl, -0.2 * a)])
+            _ajoute(q, 'foreArm' + n, [(ch[n], 0.5 * a)])
+            _ajoute(q, 'hand' + n, [(ch[n], -0.4 * a)])
+            _ajoute(q, 'ear' + n, [(Zf, -s * 0.2 * a)])
+            doigts(q, n, angle=-0.05 * a + 0.22 * (1 - a))
+        return q
+    out.append(dict(nom='sursauter', genre='geste', quoi='il sursaute, les bras écartés',
+                    images=[(0, N()), (4, sursaut(1.0)), (12, sursaut(0.85)), (22, sursaut(0.3)), (36, N())]))
+
+    # s'incliner : il salue en courbant le buste, la tête suit, les bras pendent.
+    def incline(a):
+        q = N()
+        _ajoute(q, 'hips', [(Xl, 0.12 * a)], (0, -0.006 * k * a, -0.03 * k * a))
+        _ajoute(q, 'chest', [(Xl, aise['incliner'] * a)])
+        _ajoute(q, 'head', [(Xl, 0.12 * a)])
+        _ajoute(q, 'tail', [(Xl, 0.35 * a)])
+        for n, s in SIDES:
+            _ajoute(q, 'upperArm' + n, [(Xl, 0.25 * a)])       # les bras restent pendants malgré le buste
+            _ajoute(q, 'ear' + n, [(Zf, s * 0.12 * a)])
+        return q
+    out.append(dict(nom='incliner', genre='geste', quoi='il s\'incline pour saluer',
+                    images=[(0, N()), (16, incline(1.0)), (36, incline(1.0)), (56, N())]))
+
+    # s'accroupir : le bassin descend et recule, les genoux plient (les pieds restent posés), le
+    # buste se penche, les bras vont devant pour l'équilibre. Pose dosée : u=1 tout en bas.
+    def accroupi(a):
+        q = N()
+        L = p.mes['cuisse'] + p.mes['jambe']
+        _ajoute(q, 'hips', [(Xl, 0.22 * a)], (0, -aise['accroupi'] * L * a, -0.12 * aise['accroupi'] * L * a))
+        _ajoute(q, 'chest', [(Xl, 0.12 * a)])
+        _ajoute(q, 'head', [(Xl, -0.3 * a)])
+        _ajoute(q, 'tail', [(Xl, -0.2 * a)])
+        for n, s in SIDES:
+            _ajoute(q, 'upperArm' + n, [(Xl, -aise['accroupi_bras'] * a), (Zf, s * 0.12 * a)])
+            _ajoute(q, 'foreArm' + n, [(ch[n], 0.2 * a)])
+        return q
+    out.append(dict(nom='accroupir', genre='pose', quoi='il s\'accroupit, les pieds restent posés',
+                    images=[(0, N()), (12, accroupi(0.5)), (24, accroupi(1.0))]))
+
+    # montrer devant soi : un bras se tend vers l'avant, l'index tendu, le buste et la tête suivent.
+    for n, s in SIDES:
+        def pointe(n=n, s=s):
+            q = leve(N(), n, s, aise['pointer_haut'], 0.08, vrille=1.35, avant=aise['pointer_avant'])
+            doigts(q, n, ouverts=(1,))
+            _ajoute(q, 'chest', [(Yu, s * 0.1)])
+            _ajoute(q, 'head', [(Yu, s * 0.08), (Xl, -0.04)])
+            return q
+        mi = N()
+        _ajoute(mi, 'upperArm' + n, [(Xl, -0.6)])
+        _ajoute(mi, 'foreArm' + n, [(ch[n], 0.5)])
+        out.append(dict(nom='montrer' + n, genre='pose', quoi=f'il montre devant lui de la main {"gauche" if n == "L" else "droite"}',
+                        images=[(0, N()), (10, mi), (22, pointe())]))
+
+    # trépigner : d'impatience, il passe vite d'une jambe sur l'autre, les poings serrés. Les pieds
+    # restent posés (le jeu les garde au sol) : c'est le bassin qui roule et rebondit.
+    def trepigne(c):
+        q = N()
+        r = aise['trepigner']
+        _ajoute(q, 'hips', [(Zf, c * r)], (c * 0.008 * k, -0.018 * k, 0))
+        _ajoute(q, 'chest', [(Zf, -c * r * 0.8), (Xl, 0.05)])
+        _ajoute(q, 'head', [(Zf, c * 0.04), (Xl, 0.06)])
+        _ajoute(q, 'tail', [(Yu, c * 0.25)])
+        for n, s in SIDES:
+            _ajoute(q, 'upperArm' + n, [(Zf, s * 0.08)])        # les bras raides, un peu écartés du ventre
+            _ajoute(q, 'foreArm' + n, [(ch[n], 0.15)])
+            doigts(q, n, ouverts=())
+        return q
+    images = [(0, N())]
+    for i in range(6):
+        images.append((6 + 8 * i, trepigne(1 if i % 2 == 0 else -1)))
+    images.append((60, N()))
+    out.append(dict(nom='trepigner', genre='geste', quoi='il trépigne d\'impatience', images=images))
+
+    # se balancer : d'un pied sur l'autre, sans fin (attendre, rêvasser).
+    def balance(c):
+        q = N()
+        r = aise['balancer']
+        _ajoute(q, 'hips', [(Zf, -c * r)], (c * 0.012 * k, -0.004 * k, 0))
+        _ajoute(q, 'chest', [(Zf, c * r * 1.3)])
+        _ajoute(q, 'head', [(Zf, -c * r * 0.6)])
+        _ajoute(q, 'tail', [(Yu, -c * 0.2)])
+        for n, s in SIDES:
+            _ajoute(q, 'upperArm' + n, [(Zf, -c * 0.04)])
+        return q
+    out.append(dict(nom='balancer', genre='boucle', quoi='il se balance d\'un pied sur l\'autre',
+                    images=[(0, N()), (30, balance(1)), (90, balance(-1)), (120, N())]))
+
+    # regarder derrière soi : par-dessus l'épaule gauche, le bassin, le buste puis la tête tournent.
+    r = aise['derriere']
+    der = N()
+    _ajoute(der, 'hips', [(Yu, 0.15 * r)])
+    _ajoute(der, 'chest', [(Yu, 0.35 * r)])
+    _ajoute(der, 'head', [(Yu, min(p.cou['lacet'], 0.6 * r)), (Xl, -0.05)])
+    _ajoute(der, 'upperArmL', [(Xl, 0.15)])
+    _ajoute(der, 'upperArmR', [(Xl, -0.15)])
+    _ajoute(der, 'tail', [(Yu, -0.3)])
+    out.append(dict(nom='derriere', genre='pose', quoi='il regarde derrière lui, par-dessus l\'épaule gauche',
+                    images=[(0, N()), (10, _ajoute(N(), 'head', [(Yu, 0.3)])), (26, der)]))
     return out
