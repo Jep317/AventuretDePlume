@@ -3,7 +3,7 @@ import {
   Color, DirectionalLight, HemisphereLight, NeutralToneMapping, PCFSoftShadowMap, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { makeBarnabe, makePlume } from './characters'
+import { makeBarnabe, makePlume, type Character } from './characters'
 import { shadows } from './kit'
 import { clamp } from './mathx'
 import { makeRoom } from './room'
@@ -65,6 +65,7 @@ ui.innerHTML = `
     <button class="vitesse" aria-label="Vitesse">×1</button>
     <button class="camera" aria-label="Caméra">Caméra libre</button>
     <button class="plein" aria-label="Plein écran">⛶</button>
+    <button class="mesure" aria-label="Mesurer la fluidité">Mesure</button>
   </div>
   <div class="aide"></div>`
 const playBtn = ui.querySelector('.jouer') as HTMLButtonElement
@@ -180,10 +181,136 @@ function step(dt: number) {
   }
 }
 
+// ─── La mesure : fluidité, chargement et mémoire sur l'appareil qui regarde ──
+//
+// Elle rejoue six secondes de la rencontre dans cinq réglages (2, 4 puis 6 personnages, avec et
+// sans ombres) et note la durée de chaque image. Le résultat s'affiche en clair et se copie.
+const PHASES = [
+  { name: '2 personnages, ombres (le film)', chars: 2, shadow: true },
+  { name: '2 personnages, sans ombres', chars: 2, shadow: false },
+  { name: '4 personnages, ombres', chars: 4, shadow: true },
+  { name: '6 personnages, ombres', chars: 6, shadow: true },
+  { name: '6 personnages, sans ombres', chars: 6, shadow: false },
+]
+const PHASE_TIME = 6
+const WARM = 1.2
+const LOOP = [70.4, 76.0]
+const extras: Character[] = []
+const OFFSETS = [[-0.95, -0.95], [-0.95, -0.95], [0.9, -1.0], [0.9, -1.0]]
+let firstFrame = -1
+let calcMs = 0
+let measure: null | { phase: number; start: number; frames: number[]; calc: number[]; rows: string[][] } = null
+const panel = document.createElement('div')
+panel.className = 'mesure-panneau'
+panel.hidden = true
+document.body.appendChild(panel)
+const mesBtn = ui.querySelector('.mesure') as HTMLButtonElement
+
+function setScene(chars: number, shadow: boolean) {
+  while (extras.length < chars - 2) {
+    const c = extras.length % 2 === 0 ? makeBarnabe() : makePlume()
+    shadows(c.root)
+    c.root.position.set(OFFSETS[extras.length][0], 0, OFFSETS[extras.length][1])
+    scene.add(c.root)
+    extras.push(c)
+  }
+  extras.forEach((c, i) => (c.root.visible = i < chars - 2))
+  sun.castShadow = shadow
+}
+function percentile(sorted: number[], q: number) {
+  return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))]
+}
+function closePhase() {
+  if (!measure) return
+  const f = measure.frames.slice().sort((a, b) => a - b)
+  const mean = f.reduce((a, b) => a + b, 0) / Math.max(1, f.length)
+  const worst = percentile(f, 0.99)
+  const long = f.filter((x) => x > 50).length
+  const calc = measure.calc.reduce((a, b) => a + b, 0) / Math.max(1, measure.calc.length)
+  measure.rows.push([PHASES[measure.phase].name, (1000 / mean).toFixed(0), (1000 / worst).toFixed(0), String(long), calc.toFixed(1)])
+}
+function deviceLines(): string[] {
+  const gl = renderer.getContext()
+  const ext = gl.getExtension('WEBGL_debug_renderer_info')
+  const gpu = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : 'inconnue'
+  const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory
+  const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+  const info = renderer.info
+  return [
+    `Première image : ${(firstFrame / 1000).toFixed(2)} s après l'ouverture`,
+    nav && nav.decodedBodySize ? `Poids de la page : ${(nav.decodedBodySize / 1024).toFixed(0)} ko (${(nav.transferSize / 1024).toFixed(0)} ko transférés)` : 'Poids de la page : non donné par ce navigateur',
+    mem ? `Mémoire du programme : ${(mem.usedJSHeapSize / 1048576).toFixed(0)} Mo` : 'Mémoire du programme : non donnée par ce navigateur',
+    `Formes en mémoire : ${info.memory.geometries}, images : ${info.memory.textures}, triangles dessinés : ${info.render.triangles}`,
+    `Écran : ${window.innerWidth} × ${window.innerHeight}, densité ${window.devicePixelRatio} (utilisée : ${renderer.getPixelRatio()})`,
+    `Carte graphique : ${gpu}`,
+    `Navigateur : ${navigator.userAgent}`,
+  ]
+}
+function showResult() {
+  if (!measure) return
+  const head = ['Réglage', 'Images/s', 'Pire centième', 'Images > 50 ms', 'Calcul (ms)']
+  const text = [head.join(' | '), ...measure.rows.map((r) => r.join(' | ')), '', ...deviceLines()].join('\n')
+  panel.innerHTML = `<h2>Mesure terminée</h2>
+    <table><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr>${measure.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>
+    <p>« Pire centième » : la cadence pendant le pire centième du temps. « Calcul » : le temps passé à poser les personnages, par image.</p>
+    <div class="actions"><button class="copier">Copier le résultat</button><button class="fermer">Fermer</button></div>
+    <textarea readonly rows="7"></textarea>`
+  const area = panel.querySelector('textarea') as HTMLTextAreaElement
+  area.value = text
+  ;(panel.querySelector('.copier') as HTMLButtonElement).addEventListener('click', (e) => {
+    area.select()
+    const done = () => ((e.target as HTMLButtonElement).textContent = 'Copié')
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => document.execCommand('copy') && done())
+    else if (document.execCommand('copy')) done()
+  })
+  ;(panel.querySelector('.fermer') as HTMLButtonElement).addEventListener('click', () => (panel.hidden = true))
+  measure = null
+  setScene(2, true)
+  ui.style.visibility = ''
+  setPlaying(false)
+}
+/** Le bandeau n'est réécrit qu'au changement de réglage, pour ne pas fausser la mesure. */
+function announce(phase: number) {
+  panel.innerHTML = `<p class="cours">Mesure ${phase + 1} sur ${PHASES.length} : ${PHASES[phase].name}<br>Ne touche pas l'écran, cela dure ${PHASES.length * PHASE_TIME} secondes en tout.</p>`
+}
+function startMeasure() {
+  measure = { phase: 0, start: performance.now(), frames: [], calc: [], rows: [] }
+  setFree(false)
+  setScene(PHASES[0].chars, PHASES[0].shadow)
+  ui.style.visibility = 'hidden'
+  panel.hidden = false
+  announce(0)
+  seek(LOOP[0])
+  setPlaying(true)
+}
+mesBtn.addEventListener('click', startMeasure)
+
 let last = performance.now()
 function frame(now: number) {
-  const dt = Math.min(0.05, (now - last) / 1000)
+  const raw = now - last
+  const dt = Math.min(0.05, raw / 1000)
   last = now
+  if (firstFrame < 0) firstFrame = performance.now()
+  if (measure) {
+    const el = (now - measure.start) / 1000
+    if (el > WARM) {
+      measure.frames.push(raw)
+      measure.calc.push(calcMs)
+    }
+    if (el > PHASE_TIME) {
+      closePhase()
+      measure.phase++
+      if (measure.phase >= PHASES.length) showResult()
+      else {
+        measure.start = now
+        measure.frames = []
+        measure.calc = []
+        setScene(PHASES[measure.phase].chars, PHASES[measure.phase].shadow)
+        announce(measure.phase)
+      }
+    }
+    if (time >= LOOP[1]) seek(LOOP[0])
+  }
   if (playing && !scrubbing) {
     time += dt * speed
     if (time >= film.duration) {
@@ -191,7 +318,10 @@ function frame(now: number) {
       setPlaying(false)
     }
   }
+  const c0 = performance.now()
   step(playing ? dt * speed : 0.016)
+  extras.forEach((c, i) => c.root.visible && c.apply(i % 2 === 0 ? film.poses.barnabe : film.poses.plume, dt, false))
+  calcMs = performance.now() - c0
   if (!scrubbing) range.value = String(Math.round((time / film.duration) * 1000))
   renderer.render(scene, camera)
   requestAnimationFrame(frame)
@@ -205,6 +335,7 @@ if (m) {
 }
 if (location.hash.includes('libre')) setFree(true)
 if (location.hash.includes('nu')) ui.style.display = 'none'
+if (location.hash.includes('mesure')) startMeasure()
 const dbg = window as unknown as { film: unknown; seek: (t: number) => void; camera: PerspectiveCamera; barnabe: unknown; plume: unknown; room: unknown }
 dbg.film = film
 dbg.barnabe = barnabe

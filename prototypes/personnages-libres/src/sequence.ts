@@ -5,7 +5,7 @@ import type { Character } from './characters'
 import { BROOM, SLIPPERS } from './layout'
 import { aim, clamp, hash, lerp, pulse, ramp, smoother } from './mathx'
 import { actPlume, letterState } from './plume-acts'
-import { newPose } from './rig'
+import { newPose, type Pose } from './rig'
 import type { Icon, Room } from './room'
 import { CHAPTERS, newProps, T } from './stage'
 
@@ -18,6 +18,8 @@ export interface Film {
   duration: number
   chapters: { t: number; name: string }[]
   update(t: number, dt: number, reset: boolean): Shot
+  /** Les poses de l'instant courant (pour faire jouer la scène à d'autres personnages, en mesure). */
+  poses: { barnabe: Pose; plume: Pose }
   /** Pour relire une animation : les efforts du squelette à l'instant courant. */
   debug(): Record<string, number>
 }
@@ -181,6 +183,7 @@ export function makeFilm(room: Room, barnabe: Character, plume: Character): Film
   return {
     duration: T.end,
     chapters: CHAPTERS,
+    poses: { barnabe: pb, plume: pp },
     update(t0, dt, reset) {
       const t = clamp(t0, 0, T.end)
       actPlume(t, pp, props, head)
