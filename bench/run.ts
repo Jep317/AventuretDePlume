@@ -43,6 +43,9 @@ export interface Case {
   bad?: number[]
   from?: number
   to?: number
+  /** Sons récoltés dans le jeu (harvest-import.ts) : mots déjà validés avant le morceau, texte du navigateur. */
+  okBefore?: number[]
+  heard?: string
 }
 
 const set = arg('set', 'synth')!
@@ -126,13 +129,15 @@ for (const c of cases) {
       const nWords = t.words.length
       const okSet = new Set<number>()
       if (c.kind === 'reread') for (let k = 0; k < nWords; k++) if (k < c.from! || k >= c.to!) okSet.add(k)
-      const heard = google === 'rien' ? '' : c.kind === 'reread' ? t.words.slice(c.from, c.to).map((w) => w.text).join(' ') : c.item
+      for (const k of c.okBefore ?? []) okSet.add(k)
+      const heard = google === 'rien' ? '' : c.heard !== undefined ? c.heard : c.kind === 'reread' ? t.words.slice(c.from, c.to).map((w) => w.text).join(' ') : c.item
       const j = await judgeSegment(c.item, okSet, heard, samples)
       const by = new Map(j.verdicts.map((v) => [v.index, v]))
       const lo = c.kind === 'reread' ? c.from! : 0
       const hi = c.kind === 'reread' ? c.to! : nWords
       const words = []
       for (let k = lo; k < hi; k++) {
+        if (okSet.has(k)) continue
         const v = by.get(k)
         words.push({ k, text: t.words[k].text, ok: !!v?.ok, judged: !!v, expected: !(c.bad ?? []).includes(k), name: isName(t, k) })
       }

@@ -69,6 +69,23 @@ Pour mesurer « avant » : `git worktree add ../avant <commit>`, y lier `node_mo
 Exploration (pour régler les limites, pas pour juger) : `features2.ts` (mots : notes A et B brutes),
 `features3.ts` (phrases de vraies voix, erreurs fabriquées en changeant le mot attendu).
 
+## Sons d'enfant récoltés dans le jeu (`harvest`)
+
+Dans l'espace parent › Sons de lecture, le parent peut activer la récolte (coupée par défaut). Chaque morceau
+jugé par le moteur Pronunciada est gardé sur l'appareil (IndexedDB, `src/audio/harvest.ts`), avec le mot ou
+la phrase attendu, la décision du jeu et ses notes. Le parent réécoute, dit « Bien lu », « Erreur » ou
+« Ignorer », puis exporte un `.zip` (`sons.json` + `sons/<id>.wav`, 16 kHz mono 16 bits). Rien n'est envoyé.
+
+```bash
+npx tsx bench/harvest-import.ts ~/Downloads/plume-sons-*.zip   # → bench/corpus/harvest/ + harvest.json (cumulés)
+npx tsx bench/run.ts --set harvest --out enfant
+npx tsx bench/report.ts enfant --liste
+```
+
+Source `enfant` = avis du parent (la vérité) ; `enf-?` = sans avis, la décision du jeu à l'époque sert de
+référence (on voit ce qui change, pas si c'est juste). Voix d'enfant : ne jamais committer ces fichiers
+(`bench/corpus` est ignoré par git).
+
 ## Essai dans un vrai navigateur
 
 `bench/e2e/run.mjs` ouvre le jeu construit dans Chromium sans écran, remplace le micro par une piste

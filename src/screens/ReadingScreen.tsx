@@ -7,7 +7,8 @@ import { AdviceBook, adviceFor, type FaultInfo } from '../engine/advice'
 import { sfx } from '../audio/sfx'
 import { listen, type Listener, type MicState } from '../audio/listen'
 import { MicHelp } from '../components/MicHelp'
-import { lastAnalysisMs, listenPronunciada, noiseFault, micDiagText, loadPronunciada, scoreWord, usePronunciadaStatus, verdictText } from '../audio/pronunciada'
+import { lastAnalysisMs, listenPronunciada, noiseFault, micDiagText, loadPronunciada, passProb, scoreWord, usePronunciadaStatus, verdictText } from '../audio/pronunciada'
+import { keepClip } from '../audio/harvest'
 import {
   chooseRange,
   orderCheck,
@@ -462,6 +463,8 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     const inAdvice = overAdvice(startAt)
     const sk = startSeek()
     const v = await scoreWord(samples, it.text).finally(() => endSeek(sk))
+    // Récolte des sons (option parent, coupée par défaut) : rien ne sort de l'appareil.
+    if (v) keepClip(samples, { kind: 'word', exercise: l.id, index: i, item: it.text, ok: v.ok, summary: verdictText(v, it.text), verdict: v, inAdvice, threshold: passProb() })
     if (!v || st.current.index !== i || st.current.busy) return
     const secs = (samples.length / 16000).toFixed(1).replace('.', ',')
     setPrevLast(lastRef.current)
@@ -553,6 +556,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
       for (let w = 0; w < 10 && !googleHeard.current.size; w++) await new Promise((r) => setTimeout(r, 100))
     if (googleGate() && !googleHeard.current.size && googleAnyAt.current < startAt) {
       setLast('morceau ignoré : le navigateur n’y a entendu aucun mot (bruit, clavier ?)')
+      keepClip(samples, { kind: 'sentence', exercise: l.id, index: i, item: items[i].text, ok: false, summary: 'ignoré', verdict: null, okBefore: [...p.ok], ignored: 'aucun mot du navigateur', inAdvice })
       noteNoise(true)
       return
     }
@@ -578,6 +582,10 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     } finally {
       setAnalyzing(false)
     }
+    keepClip(samples, {
+      kind: 'sentence', exercise: l.id, index: i, item: items[i].text, ok: !diag.ignored && vs.every((v) => v.ok), summary: diag.ignored ? `ignoré : ${diag.ignored}` : sentenceDiag(vs),
+      verdict: vs, okBefore: [...p.ok], from, to, heard: heardNow, ignored: diag.ignored, inAdvice, threshold: passProb(),
+    })
     if (st.current.index !== i || st.current.busy || pr.current !== p) return
     if (diag.ignored) {
       p.heard = 0

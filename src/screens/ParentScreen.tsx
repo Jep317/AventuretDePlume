@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { HarvestTab } from './HarvestTab'
 import { activityLabel, kindOf } from '../map/activities'
 import { LECTURES, lectureRef } from '../data/lectures'
 import { ALL_KEYS as ALL_ITEM_KEYS, ITEMS } from '../data/wardrobe'
@@ -27,7 +28,7 @@ import {
   useSave,
 } from '../state/store'
 
-type Tab = 'progress' | 'dictees' | 'voice' | 'data'
+type Tab = 'progress' | 'dictees' | 'voice' | 'sons' | 'data'
 
 /** Espace parent : protégé par une petite multiplication, inaccessible à un enfant de CE1. */
 export function ParentScreen({ go }: { go: Go }) {
@@ -48,6 +49,7 @@ export function ParentScreen({ go }: { go: Go }) {
             ['progress', 'Progrès'],
             ['dictees', 'Dictées'],
             ['voice', 'Voix et affichage'],
+            ['sons', 'Sons de lecture'],
             ['data', 'Sauvegarde'],
           ] as [Tab, string][]
         ).map(([t, l]) => (
@@ -60,6 +62,7 @@ export function ParentScreen({ go }: { go: Go }) {
         {tab === 'progress' && <ProgressTab />}
         {tab === 'dictees' && <DicteesTab />}
         {tab === 'voice' && <VoiceTab />}
+        {tab === 'sons' && <HarvestTab />}
         {tab === 'data' && <DataTab />}
       </div>
     </main>

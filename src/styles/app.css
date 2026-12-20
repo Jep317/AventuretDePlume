@@ -2362,3 +2362,33 @@ button {
   text-decoration: none;
   display: inline-flex;
 }
+
+/* Espace parent › Sons de lecture */
+.harvest-list {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.harvest-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #e6e3f0;
+  padding-bottom: 0.5rem;
+}
+.harvest-text {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.harvest-detail {
+  font-size: 0.8em;
+  overflow-wrap: anywhere;
+}
+.harvest-labels {
+  display: flex;
+  gap: 0.3rem;
+}
