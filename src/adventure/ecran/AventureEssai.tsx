@@ -9,7 +9,7 @@ import { textToShow } from '../noyau/textes'
 import type { Action, Case, Ecriture, Etat, Issue } from '../noyau/types'
 import { aidAfter, type Aide } from '../noyau/voix'
 import type { ReglagePalier } from '../socle/palier'
-import { HISTOIRE as H, keep, openSession, restartSession, type Seance } from './partie'
+import { HISTOIRE as H, jumpTo, keep, openSession, restartSession, type Seance } from './partie'
 import { hasTableau, Tableau } from './tableaux'
 import { hush, setVoice, speak, voiceOf, VOIX_DEPART } from './voix'
 import './ecran.css'
@@ -24,6 +24,10 @@ import './ecran.css'
 const ix = indexOf(H)
 const today = () => new Date().toISOString().slice(0, 10)
 const seed = () => Math.floor(Math.random() * 2 ** 31)
+
+/** Essai d'un tableau : l'aperçu construit avec VITE_ADVENTURE_PREVIEW=poste (ou ouvert avec #poste) s'ouvre dans la poste. */
+const DIRECT = import.meta.env.VITE_ADVENTURE_PREVIEW === 'poste' || (typeof location !== 'undefined' && location.hash === '#poste') ? 'village.poste' : null
+const direct = (s: Seance) => (DIRECT && s.etat.lieu !== DIRECT ? jumpTo(localStorage, s, seed(), DIRECT) : s)
 
 /** Nom lisible d'un identifiant des fiches, faute de nom écrit : « village.poste » → « poste ». */
 const plain = (id: string) => (id.split('.').pop() ?? id).replace(/-/g, ' ')
@@ -44,7 +48,7 @@ interface Retour {
 
 export default function AventureEssai() {
   const [reglage, setReglage] = useState<ReglagePalier>('auto')
-  const [seance, setSeance] = useState<Seance>(() => openSession(localStorage, player('auto'), seed()))
+  const [seance, setSeance] = useState<Seance>(() => direct(openSession(localStorage, player('auto'), seed())))
   const [retour, setRetour] = useState<Retour | null>(null)
   const { etat, ctx } = seance
   const attente = waiting(H, etat, ctx)
@@ -92,7 +96,7 @@ export default function AventureEssai() {
         ))}
       </footer>
 
-      <Tools reglage={reglage} version={ctx.version ?? 'P1'} compagnon={ctx.compagnon} onLevel={changeLevel} onRestart={() => setSeance(restartSession(localStorage, seance, seed()))} />
+      <Tools reglage={reglage} version={ctx.version ?? 'P1'} compagnon={ctx.compagnon} onLevel={changeLevel} onRestart={() => setSeance(direct(restartSession(localStorage, seance, seed())))} />
     </div>
   )
 }

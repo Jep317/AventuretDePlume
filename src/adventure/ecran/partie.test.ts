@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { begin, step, waiting } from '../noyau/actions'
 import { ADVENTURE_TRIAL_KEY, type Stockage } from '../sauvegarde'
-import { contextOf, HISTOIRE, keep, openSession, restartSession } from './partie'
+import { contextOf, HISTOIRE, jumpTo, keep, openSession, restartSession } from './partie'
 
 const fakeStorage = (): Stockage & { data: Map<string, string> } => {
   const data = new Map<string, string>()
@@ -61,5 +61,15 @@ describe('la partie d’essai tenue par l’écran', () => {
     const s = openSession(st, joueur, 7)
     expect(s.enregistre).toBe(false)
     expect(waiting(HISTOIRE, s.etat, s.ctx)?.moment.id).toBe('arrivee')
+  })
+
+  it('pour essayer un tableau, une partie neuve va tout droit à la poste, l’arrivée déjà vécue', () => {
+    const st = fakeStorage()
+    const s = jumpTo(st, openSession(st, joueur, 7), 8, 'village.poste')
+    expect(s.etat.lieu).toBe('village.poste')
+    expect(s.etat.joues.arrivee).toBe(1)
+    expect(waiting(HISTOIRE, s.etat, s.ctx)).toBeNull()
+    expect(openSession(st, joueur, 9).etat.lieu).toBe('village.poste')
+    expect(jumpTo(st, s, 8, 'nulle.part')).toBe(s)
   })
 })

@@ -1,5 +1,5 @@
 import { AVENTURE } from '../histoire'
-import { open } from '../noyau/actions'
+import { listActions, open, play, start } from '../noyau/actions'
 import { newGame, repairGame } from '../noyau/etat'
 import { upToTranche } from '../noyau/tranche'
 import type { Contexte, Etat, Recompense } from '../noyau/types'
@@ -66,4 +66,28 @@ export function restartSession(storage: Stockage, s: Seance, graine: number): Se
   const neuve = newGame(HISTOIRE, s.ctx.compagnon, graine)
   const vide: Seance = { ...s, etat: neuve, gagne: [] }
   return keep(storage, vide, open(HISTOIRE, neuve, s.ctx), '')
+}
+
+/**
+ * Pour un essai : une partie neuve menée tout droit jusqu'à un lieu (l'arrivée
+ * jouée d'un trait, puis le chemin le plus court). Rend la séance telle quelle
+ * si le lieu ne s'atteint pas à pied.
+ */
+export function jumpTo(storage: Stockage, s: Seance, graine: number, lieu: string): Seance {
+  const depart = start(HISTOIRE, newGame(HISTOIRE, s.ctx.compagnon, graine), s.ctx)
+  const vus = new Set([depart.lieu])
+  let front = [depart]
+  while (front.length) {
+    const suite: Etat[] = []
+    for (const e of front) {
+      if (e.lieu === lieu) return keep(storage, { ...s, etat: e, gagne: [] }, open(HISTOIRE, e, s.ctx), '')
+      for (const a of listActions(HISTOIRE, e, s.ctx)) {
+        if (a.type !== 'aller' || vus.has(a.vers)) continue
+        vus.add(a.vers)
+        suite.push(play(HISTOIRE, e, s.ctx, a))
+      }
+    }
+    front = suite
+  }
+  return s
 }
