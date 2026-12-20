@@ -265,6 +265,7 @@ export const BARNABE_SHAPE: Shape = {
   ],
   handR: 0.056, armR: 0.068, legR: 0.082, handOff: 0.06, armOut: 0.125, palm: 0.046, headDown: 0.5,
   fingers: [0.125, 0.036],
+  hand: BARNABE_HAND,
   pinch: pinchOf(BARNABE_HAND, 0.06),
   grasp: graspOf(BARNABE_HAND, 0.06, 0.027),
 }
@@ -550,6 +551,7 @@ export const PLUME_SHAPE: Shape = {
   ],
   handR: 0.03, armR: 0.03, handOff: 0.05, armOut: 0.075, restPole: [0.12, -0.25, -1], palm: 0.02, headDown: 0.16,
   fingers: [0.105, 0.026],
+  hand: PLUME_HAND,
   pinch: pinchOf(PLUME_HAND, 0.05),
   grasp: graspOf(PLUME_HAND, 0.05, 0.013),
   bendMax: 0.08,

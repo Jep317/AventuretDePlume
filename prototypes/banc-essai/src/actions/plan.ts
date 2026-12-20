@@ -851,7 +851,7 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
       return autourDe(c, pencher(c, pl, E * smooth(clamp(quand / 0.8)), bas, tmp2), rayonMain(c) + 0.02)
     }
     pencher(c, pl, E, bas, tmp)
-    const vias = cibles.map((k) => passage(mainAuRepos(c, tmp, k.cote, new Vector3()), k.point, rayonMain(c) + 0.03, gene, 0.05, soi))
+    const vias = cibles.map((k) => passage(mainAuRepos(c, tmp, k.cote, new Vector3()), k.point, rayonMain(c) + 0.03, gene, 0.08, soi))
     // L'objet rejoint sa place devant le corps par un chemin fixé d'avance, qui évite meubles et objets.
     const arr = ancre(c, o.def, 'donneur', tn.tour, debout(c, pl, tmp), P3(), tn.prises)
     const viaO = passage(repos.pos, arr.pos, Math.max(...o.def.taille) / 2, gene, 0.04)
@@ -873,7 +873,7 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
       cibles.forEach((k, i) => {
         mainAuRepos(c, p, k.cote, _b)
         courbe(_b, vias[i], k.point, u, _c)
-        const ferme = t < t1 ? lerp(0.3, 0.08, u) : lerp(0.08, k.ferme, smooth((t - t1) / D2))
+        const ferme = t < t1 ? lerp(0.3, 0.08, smooth(clamp(u / 0.5))) : lerp(0.08, k.ferme, smooth((t - t1) / D2))
         mainSur(p, k.cote, _c, smooth(clamp(u / 0.3)), ferme, k.paume, smooth(clamp(u / 0.6)), k.doigts)
         if (u > 0.8) m.prises.push({ acteur: a.id, main: k.cote, objet: id, point: k.point.clone(), tenu: t >= t1 })
       })

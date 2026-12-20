@@ -140,6 +140,20 @@ export function mixPose(a: Pose, b: Pose, k: number, out: Pose): Pose {
 }
 
 /** Les mesures d'un personnage. */
+/** Une main : d'où partent les doigts, leurs deux phalanges, leurs angles ouverts et fermés, le pouce. */
+export interface HandShape {
+  xs: number[]
+  y: number
+  len: [number, number]
+  r: number
+  wide?: number
+  thick?: number
+  open?: [number, number]
+  closed: [number, number]
+  splay?: number
+  thumb: { x: number; y: number; z: number; len: number }
+}
+
 export interface Shape {
   /** Hanche : écart par rapport au centre du bassin, et descente. */
   hipX: number
@@ -171,6 +185,8 @@ export interface Shape {
   palm?: number
   /** Les doigts : où est leur milieu au-delà du poignet, et leur rayon (ils contournent le corps eux aussi). */
   fingers?: [number, number]
+  /** La forme de la main, doigt par doigt : ils contournent le corps eux aussi, ouverts ou fermés. */
+  hand?: HandShape
   /** Pincer une chose plate posée : fermeture des doigts, hauteur du milieu de la main au-dessus d'elle, avancée des bouts de doigts. */
   pinch?: [number, number, number]
   /** Tenir une chose ronde dans la paume : demi-épaisseur de la paume, et fermeture des doigts selon le rayon de la chose. */
@@ -374,8 +390,8 @@ export class Rig {
     f.chestPoint(s.shoulderX, s.shoulderY, 0, this.shoulderL)
     f.chestPoint(-s.shoulderX, s.shoulderY, 0, this.shoulderR)
     // Une main qui tient un objet reste sur lui : c'est à la scène de tenir l'objet hors du corps.
-    this.strain.armL = this.arm(this.shoulderL, p.handL, f.chestDir(p.poleL.x, p.poleL.y, p.poleL.z, _v2), this.elbowL, this.wristL, P.upperArmL, P.foreArmL, p.avoid, 1 - clamp(p.axisL.length()), 'L', p.palmAtL, p.holdL, p.tipL)
-    this.strain.armR = this.arm(this.shoulderR, p.handR, f.chestDir(p.poleR.x, p.poleR.y, p.poleR.z, _v2), this.elbowR, this.wristR, P.upperArmR, P.foreArmR, p.avoid, 1 - clamp(p.axisR.length()), 'R', p.palmAtR, p.holdR, p.tipR)
+    this.strain.armL = this.arm(this.shoulderL, p.handL, f.chestDir(p.poleL.x, p.poleL.y, p.poleL.z, _v2), this.elbowL, this.wristL, P.upperArmL, P.foreArmL, p.avoid, 1 - clamp(p.axisL.length()), 'L', p.palmAtL, p.holdL, p.tipL, P.handL, p.axisL, p.palmL, p.gripL)
+    this.strain.armR = this.arm(this.shoulderR, p.handR, f.chestDir(p.poleR.x, p.poleR.y, p.poleR.z, _v2), this.elbowR, this.wristR, P.upperArmR, P.foreArmR, p.avoid, 1 - clamp(p.axisR.length()), 'R', p.palmAtR, p.holdR, p.tipR, P.handR, p.axisR, p.palmR, p.gripR)
     this.hand(P.handL, this.handDir.L, this.wristL, p.axisL, p.palmL, f, 1)
     this.hand(P.handR, this.handDir.R, this.wristR, p.axisR, p.palmR, f, -1)
   }
@@ -419,7 +435,7 @@ export class Rig {
   }
 
   /** Un bras : la main puis le coude s'écartent du corps s'ils allaient y entrer. */
-  private arm(shoulder: Vector3, target: Vector3, pole: Vector3, joint: Vector3, end: Vector3, upper: Group, lower: Group, avoid: number, free: number, side: 'L' | 'R', palmAt?: Vector3, hold = 0, tip?: Vector3): number {
+  private arm(shoulder: Vector3, target: Vector3, pole: Vector3, joint: Vector3, end: Vector3, upper: Group, lower: Group, avoid: number, free: number, side: 'L' | 'R', palmAt?: Vector3, hold = 0, tip?: Vector3, g?: Group, axis?: Vector3, palm?: Vector3, grip = 0): number {
     const s = this.shape
     const dir = this.handDir[side]
     // La main prolonge l'avant-bras, sauf si l'on demande où pointent les doigts : le poignet plie alors.
@@ -456,13 +472,44 @@ export class Rig {
     const handR = s.handR ?? 0.05
     const armR = s.armR ?? 0.05
     // La main : son milieu est un peu au-delà du poignet, dans le prolongement de l'avant-bras.
-    // Deux passes : une fois la main écartée, l'avant-bras a tourné et les doigts avec lui.
-    for (let pass = 0; pass < 2 && free > 0; pass++) {
+    // Plusieurs passes : une fois la main écartée, l'avant-bras a tourné et les doigts avec lui.
+    const ecarter = (n: number) => {
+    for (let pass = 0; pass < n && free > 0; pass++) {
       _h.copy(dir).multiplyScalar(s.handOff ?? 0.05).add(end)
       _h0.copy(_h)
       this.push(_h, handR)
       _dl.copy(_h).sub(_h0)
-      if (s.fingers) {
+      if (s.hand && g && axis && palm) {
+        // Chaque doigt, et le pouce, là où la main est vraiment tournée et fermée comme elle l'est :
+        // celui qui entre le plus dans le corps écarte la main.
+        const sg = side === 'L' ? 1 : -1
+        const st = s.hand
+        this.hand(g, dir, end, axis, palm, this.frames, sg)
+        const sonde = (x: number, y: number, z: number, r: number) => {
+          _f.set(x, y, z).applyQuaternion(g.quaternion).add(end)
+          _f0.copy(_f)
+          this.push(_f, r)
+          if (_f.sub(_f0).lengthSq() > _dl.lengthSq()) _dl.copy(_f)
+        }
+        const c = clamp(grip)
+        const open = st.open ?? [0.1, 0.08]
+        const a = lerp(open[0], st.closed[0], c)
+        const b = a + lerp(open[1], st.closed[1], c)
+        const r = st.r * (st.wide ?? 1)
+        st.xs.forEach((x, i) => {
+          const phi = -(st.splay ?? 0) * (i - (st.xs.length - 1) / 2)
+          const ux = -Math.sin(phi)
+          const uy = Math.cos(phi)
+          const l1 = st.len[0]
+          sonde(x + ux * Math.cos(a) * l1 * 0.5, st.y + uy * Math.cos(a) * l1 * 0.5, Math.sin(a) * l1 * 0.5, r)
+          const l2 = st.len[1] * 0.6
+          sonde(x + ux * (Math.cos(a) * l1 + Math.cos(b) * l2), st.y + uy * (Math.cos(a) * l1 + Math.cos(b) * l2), Math.sin(a) * l1 + Math.sin(b) * l2, r)
+        })
+        const tx = lerp(0.15, 1.5, c)
+        const tz = lerp(0.75, 0, c)
+        const h = st.thumb.len * 0.6
+        sonde(sg * (st.thumb.x + Math.sin(tz) * h), st.thumb.y + Math.cos(tz) * Math.cos(tx) * h, st.thumb.z + Math.cos(tz) * Math.sin(tx) * h, st.r)
+      } else if (s.fingers) {
         // Les doigts dépassent de la main : s'ils entrent davantage dans le corps, ce sont eux qui écartent.
         _f.copy(dir).multiplyScalar(s.fingers[0]).add(end)
         _f0.copy(_f)
@@ -475,6 +522,8 @@ export class Rig {
       _t.addScaledVector(_dl, avoid * free)
       strain = solve()
     }
+    }
+    ecarter(3)
     // Le coude, et le milieu de l'avant-bras (qui déplace le coude deux fois plus).
     _h.copy(joint)
     this.push(_h, armR)
@@ -491,6 +540,8 @@ export class Rig {
     if (_dl.lengthSq() > 1e-10) {
       _pole.copy(joint).addScaledVector(_dl, avoid).sub(shoulder)
       strain = solve()
+      // Le coude a bougé, la main a tourné avec lui : on la regarde une dernière fois.
+      ecarter(2)
     }
     return strain
   }
