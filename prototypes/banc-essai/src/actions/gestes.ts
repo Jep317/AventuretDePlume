@@ -28,6 +28,10 @@ export interface PriseDef {
   local: Vector3
   /** Vers où regarde la paume, dans le même repère. */
   paume: Vector3
+  /** Vers où pointent les doigts, dans le même repère : le poignet plie pour s'y conformer. */
+  doigts: Vector3
+  /** De combien les doigts se ferment sur l'objet (0 : main à plat, 1 : poing). */
+  ferme: number
 }
 
 const F = new Frames()
@@ -56,25 +60,29 @@ export function prisesDe(o: ObjetDef, role: Role, c: Corps, tour: number, main: 
   const hr = rayonMain(c)
   const k = hr * 0.75
   if (o.prise === 'pince') {
-    // La main reste au-delà du bout : seuls les doigts viennent pincer les derniers centimètres.
-    const bout = (role === 'donneur' ? -1 : 1) * (w / 2 + 0.6 * hr)
-    return [{ cote: main, local: new Vector3(bout, h / 2 + 0.85 * hr, 0), paume: new Vector3(0, -1, 0) }]
+    // La main reste au-delà du bout, à plat au-dessus : seuls les bouts des doigts viennent se
+    // poser sur les derniers centimètres. La hauteur et l'avancée viennent de la forme de la main.
+    const [grip, hautMain, avance] = c.shape.pinch ?? [0.3, 0.85 * hr, 1.2 * hr]
+    const s = role === 'donneur' ? -1 : 1
+    const bout = s * (w / 2 + avance - Math.min(0.03, w / 4))
+    return [{ cote: main, local: new Vector3(bout, h / 2 + hautMain, 0), paume: new Vector3(0, -1, 0), doigts: new Vector3(-s, 0, 0), ferme: grip }]
   }
   const haut = new Vector3(0, 1, 0)
+  const avant = new Vector3(0, 0, 1)
   if (o.prise === 'paume') {
-    if (role === 'receveur') return [{ cote: main, local: new Vector3(0, -(h / 2 + k), 0), paume: haut }]
+    if (role === 'receveur') return [{ cote: main, local: new Vector3(0, -(h / 2 + k), 0), paume: haut, doigts: avant, ferme: 0.5 }]
     const n = new Vector3(cote(main) * 0.5, 0.85, 0).normalize()
-    return [{ cote: main, local: n.clone().multiplyScalar(Math.abs(n.x) * (w / 2) + Math.abs(n.y) * (h / 2) + k), paume: n.clone().negate() }]
+    return [{ cote: main, local: n.clone().multiplyScalar(Math.abs(n.x) * (w / 2) + Math.abs(n.y) * (h / 2) + k), paume: n.clone().negate(), doigts: avant, ferme: 0.82 }]
   }
   if (role === 'receveur') {
     return [
-      { cote: 'L', local: new Vector3(w / 4, -(h / 2 + k), 0), paume: haut },
-      { cote: 'R', local: new Vector3(-w / 4, -(h / 2 + k), 0), paume: haut },
+      { cote: 'L', local: new Vector3(w / 4, -(h / 2 + k), 0), paume: haut, doigts: avant, ferme: 0.2 },
+      { cote: 'R', local: new Vector3(-w / 4, -(h / 2 + k), 0), paume: haut, doigts: avant, ferme: 0.2 },
     ]
   }
   return [
-    { cote: 'L', local: new Vector3(w / 2 + k, 0, 0), paume: new Vector3(-1, 0, 0) },
-    { cote: 'R', local: new Vector3(-(w / 2 + k), 0, 0), paume: new Vector3(1, 0, 0) },
+    { cote: 'L', local: new Vector3(w / 2 + k, 0, 0), paume: new Vector3(-1, 0, 0), doigts: avant, ferme: 0.25 },
+    { cote: 'R', local: new Vector3(-(w / 2 + k), 0, 0), paume: new Vector3(1, 0, 0), doigts: avant, ferme: 0.25 },
   ]
 }
 
@@ -123,7 +131,8 @@ export function sensMonde(at: Pose3, local: Vector3, tour: number, out: Vector3)
 
 /** Dans quel sens prendre l'objet pour le tourner le moins possible en le portant. */
 export function choisirTour(c: Corps, o: ObjetDef, role: Role, repos: Pose3, debout: Pose): number {
-  const tours = o.prise === 'pince' ? (o.taille[0] >= o.taille[2] ? [0, 2] : [1, 3]) : [0, 1, 2, 3]
+  // Tous les sens se valent : on pince le bord qui se présente, sans tordre le poignet.
+  const tours = [0, 1, 2, 3]
   let best = tours[0]
   let bestA = Infinity
   const a: Pose3 = { pos: new Vector3(), quat: new Quaternion() }
@@ -158,8 +167,10 @@ export function pencher(c: Corps, pl: Place, e: number, bassin: number, out: Pos
   const auSol = bassin > 0.25
   const k = auSol ? smooth(clamp((e - 0.25) / 0.75)) : 0
   const plie = Math.min(0.3 * (s.thigh + s.shin), s.stand - c.dessous - 0.04) * k
-  out.pitch = angle * bassin
-  out.bend = 0.04 + angle * (1 - bassin)
+  // Un corps d'une seule pièce ne plie presque pas à la taille : c'est son bassin qui bascule.
+  const plieTaille = Math.min(angle * (1 - bassin), s.bendMax ?? Infinity)
+  out.pitch = angle - plieTaille
+  out.bend = 0.04 + plieTaille
   out.hip.y -= plie
   // Le bassin recule pour garder l'équilibre.
   const recul = auSol ? 0.1 * Math.sin(Math.min(angle, 1.57)) + 0.02 * e : 0.02 * e
@@ -225,11 +236,42 @@ export function courbe(a: Vector3, via: Vector3, b: Vector3, u: number, out: Vec
   return out.set(0, 0, 0).addScaledVector(a, i * i).addScaledVector(_w, 2 * i * k).addScaledVector(b, k * k)
 }
 
+/** Le corps de celui qui bouge la main, vu comme un obstacle : son axe, et de combien un point y entre. */
+export interface Soi {
+  x: number
+  z: number
+  dans(pt: Vector3): number
+}
+
+/** Le corps dans une pose donnée, grossi de `r` : les volumes du bassin et du buste. */
+export function autourDe(c: Corps, p: Pose, r: number): Soi {
+  F.set(p, c.shape)
+  const oeufs = (c.shape.body ?? []).filter((e) => e.on !== 'head').map((e) => {
+    const q = (e.on === 'hips' ? F.hipsQ : F.chestQ).clone()
+    const o = (e.on === 'hips' ? F.hipsPoint(e.c[0], e.c[1], e.c[2]) : F.chestPoint(e.c[0], e.c[1], e.c[2])).clone()
+    return { o, qi: q.invert(), r: e.r }
+  })
+  const l = new Vector3()
+  return {
+    x: p.hip.x,
+    z: p.hip.z,
+    dans(pt) {
+      let m = 0
+      for (const e of oeufs) {
+        l.copy(pt).sub(e.o).applyQuaternion(e.qi)
+        const k = Math.hypot(l.x / (e.r[0] + r), l.y / (e.r[1] + r), l.z / (e.r[2] + r))
+        if (k < 1) m = Math.max(m, (1 - k) * (Math.min(...e.r) + r))
+      }
+      return m
+    },
+  }
+}
+
 /**
  * Par où passer pour aller de a à b sans traverser un meuble : on part du milieu, un peu
  * relevé, et on le relève tant que la main (une boule de rayon r) touche quelque chose.
  */
-export function passage(a: Vector3, b: Vector3, r: number, boites: Boite[], leve = 0.05, soi?: { x: number; z: number; r: number }): Vector3 {
+export function passage(a: Vector3, b: Vector3, r: number, boites: Boite[], leve = 0.05, soi?: Soi): Vector3 {
   const via = new Vector3().copy(a).add(b).multiplyScalar(0.5)
   via.y = Math.max(via.y, Math.min(a.y, b.y) + leve) + leve * 0.5
   const pt = new Vector3()
@@ -238,9 +280,9 @@ export function passage(a: Vector3, b: Vector3, r: number, boites: Boite[], leve
     // milieu du trajet de l'axe du corps tant que le trajet s'en approche trop.
     for (let essai = 0; essai < 10; essai++) {
       let manque = 0
-      for (let i = 3; i <= 9; i++) {
+      for (let i = 2; i <= 10; i++) {
         courbe(a, via, b, i / 12, pt)
-        manque = Math.max(manque, soi.r - Math.hypot(pt.x - soi.x, pt.z - soi.z))
+        manque = Math.max(manque, soi.dans(pt))
       }
       if (manque <= 0) break
       const d = Math.hypot(via.x - soi.x, via.z - soi.z) || 1e-6
@@ -272,17 +314,19 @@ export function passage(a: Vector3, b: Vector3, r: number, boites: Boite[], leve
 }
 
 /** Pose une main sur une prise : son milieu y va, les doigts se ferment de `ferme`. */
-export function mainSur(p: Pose, k: Cote, point: Vector3, poids: number, ferme: number, paume?: Vector3, tourne = poids): void {
+export function mainSur(p: Pose, k: Cote, point: Vector3, poids: number, ferme: number, paume?: Vector3, tourne = poids, doigts?: Vector3): void {
   if (k === 'L') {
     p.palmAtL.copy(point)
     p.holdL = poids
     p.gripL = ferme
     if (paume) p.palmL.copy(paume).normalize().multiplyScalar(tourne)
+    if (doigts) p.tipL.copy(doigts).normalize().multiplyScalar(tourne)
   } else {
     p.palmAtR.copy(point)
     p.holdR = poids
     p.gripR = ferme
     if (paume) p.palmR.copy(paume).normalize().multiplyScalar(tourne)
+    if (doigts) p.tipR.copy(doigts).normalize().multiplyScalar(tourne)
   }
 }
 

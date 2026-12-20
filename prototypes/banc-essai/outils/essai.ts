@@ -46,8 +46,7 @@ for (let t = 0; t <= sc.duree; t += dt) {
     for (const k of m.prises) {
       if (k.acteur !== a.id || !k.tenu) continue
       const w = k.main === 'L' ? r.wristL : r.wristR
-      const e = k.main === 'L' ? r.elbowL : r.elbowR
-      const c = new Vector3().copy(w).sub(e).normalize().multiplyScalar(a.corps.shape.handOff ?? 0.05).add(w)
+      const c = new Vector3().copy(r.handDir[k.main]).multiplyScalar(a.corps.shape.handOff ?? 0.05).add(w)
       note('prise', c.distanceTo(k.point), t, `${a.id} main ${k.main}`)
       note('pousse', r.pushed[k.main], t, `${a.id} main ${k.main}`)
     }

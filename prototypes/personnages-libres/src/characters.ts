@@ -139,6 +139,20 @@ interface HandStyle {
 }
 
 /**
+ * Pincer une chose plate posée sur un meuble : de combien les doigts se ferment, à quelle hauteur
+ * au-dessus d'elle se tient alors le milieu de la main, et jusqu'où avancent les bouts des doigts.
+ * Tout se déduit de la forme de la main.
+ */
+function pinchOf(st: HandStyle, handOff: number, grip = 0.3): [number, number, number] {
+  const open = st.open ?? [0.1, 0.08]
+  const a = lerp(open[0], st.closed[0], grip)
+  const b = a + lerp(open[1], st.closed[1], grip)
+  const drop = st.len[0] * Math.sin(a) + st.len[1] * Math.sin(b)
+  const reach = st.y - handOff + st.len[0] * Math.cos(a) + st.len[1] * Math.cos(b)
+  return [grip, st.r * (st.thick ?? 1) + drop + 0.002, reach]
+}
+
+/**
  * Les doigts d'une main. Fermés, ils font le tour d'un manche tenu DEVANT la paume, et le pouce
  * passe de l'autre côté : rien ne se croise, ni les doigts entre eux, ni le pouce et les doigts.
  */
@@ -188,6 +202,12 @@ function fingers(hand: Group, m: ReturnType<typeof mat>, side: number, st: HandS
 
 // ─── Barnabé ─────────────────────────────────────────────────────────────────
 
+const BARNABE_HAND: HandStyle = { xs: [-0.035, 0, 0.035], y: 0.09, len: [0.04, 0.034], r: 0.017, closed: [1.0, 1.15], thumb: { x: 0.052, y: 0.03, z: 0.006, len: 0.036 } }
+const PLUME_HAND: HandStyle = {
+  xs: [-0.034, 0, 0.034], y: 0.055, len: [0.05, 0.042], r: 0.0165, thick: 0.5, splay: 0.16,
+  open: [0.06, 0.05], closed: [0.85, 0.9], thumb: { x: 0.05, y: 0.02, z: 0.002, len: 0.04 },
+}
+
 const B = {
   fur: '#9A9BA8',
   dark: '#3F3E4B',
@@ -213,6 +233,7 @@ export const BARNABE_SHAPE: Shape = {
   ],
   handR: 0.056, armR: 0.068, legR: 0.082, handOff: 0.06, armOut: 0.125, palm: 0.046, headDown: 0.5,
   fingers: [0.125, 0.036],
+  pinch: pinchOf(BARNABE_HAND, 0.06),
 }
 
 const BARNABE_SIZES: Sizes = {
@@ -304,7 +325,7 @@ export function makeBarnabe(): Character {
     // La patte : une paume plate, des coussinets roses, trois doigts et un pouce.
     hand.add(ball(dark, 0.054, 0.052, 0.027, 0, 0.05, 0))
     hand.add(ball(mat(B.pink), 0.024, 0.02, 0.006, 0, 0.046, 0.023), ball(mat(B.pink), 0.009, 0.009, 0.005, -0.028, 0.08, 0.02), ball(mat(B.pink), 0.009, 0.009, 0.005, 0.028, 0.08, 0.02))
-    hands.push(fingers(hand, dark, side, { xs: [-0.035, 0, 0.035], y: 0.09, len: [0.04, 0.034], r: 0.017, closed: [1.0, 1.15], thumb: { x: 0.052, y: 0.03, z: 0.006, len: 0.036 } }))
+    hands.push(fingers(hand, dark, side, BARNABE_HAND))
   }
   for (const side of [1, -1]) {
     const shin = side > 0 ? parts.shinL : parts.shinR
@@ -496,6 +517,8 @@ export const PLUME_SHAPE: Shape = {
   ],
   handR: 0.03, armR: 0.03, handOff: 0.05, armOut: 0.075, restPole: [0.12, -0.25, -1], palm: 0.02, headDown: 0.16,
   fingers: [0.105, 0.026],
+  pinch: pinchOf(PLUME_HAND, 0.05),
+  bendMax: 0.08,
 }
 
 /** Le plumage : la couleur du corps, avec de petites plumes en écailles un ton plus sombre. */
@@ -614,10 +637,7 @@ export function makePlume(): Character {
     feather(fore, deep, 0.075, 0.1, 0.028, 0.28, 6)
     // Le bout de l'aile : une paume plate et trois grandes plumes qui servent de doigts.
     hand.add(ball(deep, 0.046, 0.036, 0.013, 0, 0.03, 0))
-    hands.push(fingers(hand, deep, side, {
-      xs: [-0.034, 0, 0.034], y: 0.055, len: [0.05, 0.042], r: 0.0165, thick: 0.5, splay: 0.16,
-      open: [0.06, 0.05], closed: [0.85, 0.9], thumb: { x: 0.05, y: 0.02, z: 0.002, len: 0.04 }, tipM: mat(P.tip),
-    }))
+    hands.push(fingers(hand, deep, side, { ...PLUME_HAND, tipM: mat(P.tip) }))
   }
 
   // Les pattes : le haut dans les plumes, le bas orange, trois doigts.

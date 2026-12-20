@@ -11,6 +11,13 @@
 //    avant-bras et main, bassin et cuisse, cuisse et jambe, jambe et pied) : leur raccord se
 //    juge à l'œil ;
 //  - une main et l'objet qu'elle tient ou qu'elle touche pour le prendre ne sont pas comparés.
+//
+// Lecture stricte (ajoutée le 20/12 à la demande de Jérémie : « il ne faut pas que ça se voie »).
+// Les seuils ci-dessus restent calculés pour comparer les relevés entre eux, mais ils ne disent
+// pas qu'une scène est propre. La lecture stricte compte toute traversée de plus de 3 mm, même
+// sur une seule image, et compare aussi une main avec l'objet qu'elle tient. Restent hors du
+// calcul, et donc à regarder en images : les raccords entre parties voisines, et ce qui se
+// recouvre déjà au repos.
 const fs = require('fs')
 const path = require('path')
 
@@ -29,6 +36,7 @@ const NV = V.length
 const W = R.largeur
 const FPS = R.fps
 const SEUIL = { profondeur: 0.01, duree: 0.1, prise: 0.005, glisse: 0.005 }
+const STRICT = { profondeur: 0.003 }
 
 // ─── Géométrie ───────────────────────────────────────────────────────────────
 const rot = (q, v, inv) => {
@@ -165,6 +173,12 @@ function ferme(key, s) {
   traversees.push({ a: V[s.i].id, b: V[s.j].id, debut: s.debut / FPS, duree: (s.fin - s.debut + 1) / FPS, profondeur: s.max, pire: s.quand / FPS })
   suites.delete(key)
 }
+const suitesS = new Map()
+const strictes = []
+function fermeS(key, s) {
+  strictes.push({ a: V[s.i].id, b: V[s.j].id, debut: s.debut / FPS, duree: (s.fin - s.debut + 1) / FPS, profondeur: s.max, pire: s.quand / FPS, enMain: s.enMain })
+  suitesS.delete(key)
+}
 const vol = new Array(NV)
 for (let f = 0; f < R.n; f++) {
   const cache = new Map()
@@ -177,9 +191,10 @@ for (let f = 0; f < R.n; f++) {
   const tenus = new Set(R.images[f].prises.map((k) => `${k.acteur}.hand${k.main}|${k.objet}`))
   for (const [i, j, r, meme] of paires) {
     const a = V[i], b = V[j]
+    let enMain = false
     if (!meme) {
-      if (b.genre === 'objet' && a.partie.startsWith('hand') && tenus.has(`${a.qui}.${a.partie}|${b.qui}`)) continue
-      if (a.genre === 'objet' && b.partie.startsWith('hand') && tenus.has(`${b.qui}.${b.partie}|${a.qui}`)) continue
+      if (b.genre === 'objet' && a.partie.startsWith('hand') && tenus.has(`${a.qui}.${a.partie}|${b.qui}`)) enMain = true
+      if (a.genre === 'objet' && b.partie.startsWith('hand') && tenus.has(`${b.qui}.${b.partie}|${a.qui}`)) enMain = true
     }
     let d = profondeur(get(i, r === 2), get(j, r === 3))
     const key = i * NV + j
@@ -187,6 +202,15 @@ for (let f = 0; f < R.n; f++) {
       if (f === 0) repos.set(key, d)
       d -= repos.get(key) || 0
     }
+    // Lecture stricte : tout ce qui dépasse 3 mm, main et objet tenu compris.
+    const ss = suitesS.get(key)
+    if (d > STRICT.profondeur) {
+      if (ss) {
+        ss.fin = f
+        if (d > ss.max) { ss.max = d; ss.quand = f }
+      } else suitesS.set(key, { i, j, debut: f, fin: f, max: d, quand: f, enMain })
+    } else if (ss) fermeS(key, ss)
+    if (enMain) continue
     const s = suites.get(key)
     if (d > SEUIL.profondeur) {
       if (s) {
@@ -197,6 +221,7 @@ for (let f = 0; f < R.n; f++) {
   }
 }
 for (const [key, s] of [...suites]) ferme(key, s)
+for (const [key, s] of [...suitesS]) fermeS(key, s)
 
 // ─── Prises, pieds, portée, sauts ──────────────────────────────────────────────
 const prises = new Map()
@@ -257,20 +282,35 @@ for (const t of longues) {
   parPaire.set(key, g)
 }
 const groupes = [...parPaire.values()].sort((a, b) => b.profondeur - a.profondeur)
+const parPaireS = new Map()
+for (const t of strictes) {
+  const key = [groupe(t.a), groupe(t.b)].sort().join(' × ')
+  const g = parPaireS.get(key) ?? { paire: key, fois: 0, duree: 0, profondeur: 0, pire: 0, enMain: t.enMain }
+  g.fois++
+  g.duree += t.duree
+  if (t.profondeur > g.profondeur) { g.profondeur = t.profondeur; g.pire = t.pire }
+  parPaireS.set(key, g)
+}
+const groupesS = [...parPaireS.values()].sort((a, b) => b.profondeur - a.profondeur)
 const rapport = {
   piste: R.piste, duree: R.duree, images: R.n, volumes: NV, paires: paires.length, seuils: SEUIL,
   traversees: { longues: longues.length, breves: breves.length, endroits: groupes.length, pire: longues[0]?.profondeur ?? 0, groupes, liste: longues },
+  strict: { seuil: STRICT.profondeur, traversees: strictes.length, endroits: groupesS.length, pire: groupesS[0]?.profondeur ?? 0, groupes: groupesS, liste: strictes },
   prises: { pire: pirePrise, detail: Object.fromEntries(prises) },
   pieds: { glissement: pireGlisse, sousLeSol: sousSol, detail: glisse },
   horsPortee, saut,
   reussi: longues.length === 0 && pirePrise <= SEUIL.prise && pireGlisse <= SEUIL.glisse,
+  propre: strictes.length === 0 && pirePrise <= SEUIL.prise && pireGlisse <= SEUIL.glisse,
 }
 fs.writeFileSync(path.join(dir, 'rapport.json'), JSON.stringify(rapport, null, 1))
 console.log(`Piste ${R.piste} : ${R.n} images, ${NV} volumes, ${paires.length} paires comparées.`)
 console.log(`Traversées de plus de 1 cm pendant plus de 0,1 s : ${longues.length} (en ${groupes.length} endroits). Plus brèves : ${breves.length}.`)
 for (const g of groupes.slice(0, DETAIL ? 200 : 12)) console.log(`  ${cm(g.profondeur).padStart(8)}  ${g.duree.toFixed(2).padStart(5)} s  ${g.paire}  (le pire à ${g.pire.toFixed(2)} s)`)
+console.log(`LECTURE STRICTE (plus de 3 mm, même une seule image, objet tenu compris) : ${strictes.length} traversées en ${groupesS.length} endroits.`)
+for (const g of groupesS.slice(0, DETAIL ? 200 : 12)) console.log(`  ${cm(g.profondeur).padStart(8)}  ${g.duree.toFixed(2).padStart(5)} s  ${g.paire}${g.enMain ? '  (objet tenu)' : ''}  (le pire à ${g.pire.toFixed(2)} s)`)
 console.log(`Écart paume-prise le plus grand : ${cm(pirePrise)} (seuil 0,5 cm).`)
 for (const [k, p] of prises) console.log(`  ${cm(p.max).padStart(8)}  ${k}  (à ${p.quand.toFixed(2)} s, tenu ${(p.images / FPS).toFixed(1)} s)`)
 console.log(`Pied posé qui glisse : ${cm(pireGlisse)} (seuil 0,5 cm). Pied sous le sol : ${cm(Math.max(0, sousSol))}. Main ou pied hors de portée : ${cm(horsPortee)}.`)
 console.log(`Plus grand déplacement d'une image à l'autre : ${cm(saut.d)} (${saut.qui} à ${saut.quand?.toFixed(2)} s).`)
-console.log(rapport.reussi ? 'PREUVE A : réussie selon les seuils.' : 'PREUVE A : non réussie selon les seuils.')
+console.log(rapport.reussi ? 'PREUVE A : réussie selon les seuils figés.' : 'PREUVE A : non réussie selon les seuils figés.')
+console.log(rapport.propre ? 'Lecture stricte : rien ne se traverse dans ce qui est calculé.' : 'Lecture stricte : des traversées restent.')

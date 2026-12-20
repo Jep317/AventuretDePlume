@@ -13,7 +13,7 @@ import { shift } from '../../../personnages-libres/src/stage'
 import { chemin, type Rond } from './chemin'
 import type { Corps, Cote } from './corps'
 import {
-  ancre, aPortee, choisirTour, cote, courbe, debout, effort, epauleY, garderJambes, mainAuRepos, mainSur, passage, pencher, priseMonde, prisesDe, sensMonde, rayonMain, tailleVue,
+  ancre, aPortee, autourDe, choisirTour, cote, courbe, debout, effort, epauleY, garderJambes, mainAuRepos, mainSur, passage, pencher, priseMonde, prisesDe, sensMonde, rayonMain, tailleVue,
   type Place, type Pose3, type PriseDef, type Role,
 } from './gestes'
 import { dansBoite, Monde, Refus, yawQuat, type AssiseDef, type BancDef, type Boite, type MeubleDef } from './monde'
@@ -121,10 +121,12 @@ const _a = new Vector3()
 const _b = new Vector3()
 const _c = new Vector3()
 const _s = new Vector3()
+const _s2 = new Vector3()
 const P3 = (): Pose3 => ({ pos: new Vector3(), quat: new Quaternion() })
 const turn = (a: number, b: number) => lerpAngle(a, b, 1) - a
 
 const TOURNE = 0.75
+const GLISSE = 0.55
 
 export class Scene {
   duree = 0
@@ -196,20 +198,26 @@ export class Scene {
       p.lookEyes = 0
       return
     }
-    const r = a.regards[i]
-    r.f(t, m, p, this.cur)
-    const k = smooth((t - r.t) / 0.55)
-    if (i > 0 && k < 1) {
-      const o = a.regards[i - 1]
-      o.f(t, m, p, this.old)
-      p.look.copy(this.old).lerp(this.cur, k)
-      p.lookHead = lerp(o.tete, r.tete, k)
-      p.lookEyes = lerp(o.yeux, r.yeux, k)
-    } else {
-      p.look.copy(this.cur)
-      p.lookHead = r.tete * (i === 0 ? k : 1)
-      p.lookEyes = r.yeux * (i === 0 ? k : 1)
+    // On repart du dernier regard tout à fait installé, et l'on glisse vers chacun des suivants :
+    // deux regards demandés coup sur coup ne font jamais sauter la tête.
+    let j = i
+    while (j > 0 && t - a.regards[j].t < GLISSE) j--
+    const r0 = a.regards[j]
+    r0.f(t, m, p, this.cur)
+    const k0 = j === 0 ? smooth((t - r0.t) / GLISSE) : 1
+    let tete = r0.tete * k0
+    let yeux = r0.yeux * k0
+    for (let n = j + 1; n <= i; n++) {
+      const r = a.regards[n]
+      const k = smooth((t - r.t) / GLISSE)
+      r.f(t, m, p, this.old)
+      this.cur.lerp(this.old, k)
+      tete = lerp(tete, r.tete, k)
+      yeux = lerp(yeux, r.yeux, k)
     }
+    p.look.copy(this.cur)
+    p.lookHead = tete
+    p.lookEyes = yeux
   }
 }
 
@@ -254,7 +262,7 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
       const at = m.objets[tn.objet]
       for (const pr of tn.prises) {
         priseMonde(at, pr.local, tn.tour, _a)
-        mainSur(p, pr.cote, _a, 1, 0.82, sensMonde(at, pr.paume, tn.tour, _s))
+        mainSur(p, pr.cote, _a, 1, pr.ferme, sensMonde(at, pr.paume, tn.tour, _s), 1, sensMonde(at, pr.doigts, tn.tour, _s2))
         m.prises.push({ acteur: id, main: pr.cote, objet: tn.objet, point: _a.clone(), tenu: true })
       }
     }
@@ -263,6 +271,7 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
   function geste(a: Acteur, duree: number, corpsF: CorpsFn, mains: MainsFn | null, repos: CorpsFn, mainsRepos: MainsFn | null, texte?: string, t0 = T): number {
     const assis = a.siege ? a.siege.meuble.id : null
     a.segs.push({ t0, t1: t0 + duree, corps: corpsF, mains, repos, mainsRepos, assis, assisApres: assis })
+    if (DBG) console.log('seg', a.id, t0.toFixed(2), (t0 + duree).toFixed(2), (new Error().stack ?? '').split('\n').slice(2, 5).map((l) => l.trim().split(' ')[1]).join(' < '))
     if (texte) sc.evenements.push({ t0, t1: t0 + duree, texte })
     return t0 + duree
   }
@@ -296,12 +305,90 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
     a.place = { ...a.place, yaw: a.place.yaw + d }
   }
 
+  // ─── Ce que l'on porte prend de la place ────────────────────────────────────
+  /** Ce que le personnage porte, en boules dans son propre repère (x à sa gauche, z devant lui). */
+  function charge(a: Acteur): { x: number; y: number; z: number; r: number }[] {
+    const tn = a.tient
+    if (!tn) return []
+    const o = monde.objet(tn.objet).def
+    const at = ancre(a.corps, o, tn.role, tn.tour, debout(a.corps, { x: 0, z: 0, yaw: 0 }, tmp), P3(), tn.prises)
+    const out = [{ x: at.pos.x, y: at.pos.y, z: at.pos.z, r: Math.max(...o.taille) / 2 }]
+    for (const pr of tn.prises) {
+      priseMonde(at, pr.local, tn.tour, _a)
+      out.push({ x: _a.x, y: _a.y, z: _a.z, r: rayonMain(a.corps) })
+    }
+    return out
+  }
+  /** La place qu'il faut autour de soi pour marcher et se retourner, charge comprise. */
+  const rayonMarche = (a: Acteur): number => Math.max(a.corps.rayon, ...charge(a).map((b) => Math.abs(b.x) + b.r))
+  /** Debout à cette place, ce que l'on porte ne touche-t-il ni meuble ni objet posé ? */
+  function chargeLibre(a: Acteur, pl: Place, marge = 0.02): boolean {
+    if (!a.tient) return true
+    const gene = [...boites, ...boitesObjets(a.tient.objet)]
+    const cs = Math.cos(pl.yaw)
+    const sn = Math.sin(pl.yaw)
+    return charge(a).every((b) => {
+      _a.set(pl.x + cs * b.x + sn * b.z, b.y, pl.z - sn * b.x + cs * b.z)
+      return !gene.some((g) => dansBoite(g, _a, b.r + marge) > 0)
+    })
+  }
+  const margeDe = (a: Acteur): number => a.corps.rayon + 0.12
+  /** Peut-on se tourner ici de yaw0 à yaw1 sans que ce que l'on porte balaie un meuble ou un objet ? */
+  function tourLibre(a: Acteur, x: number, z: number, yaw0: number, yaw1: number): boolean {
+    if (!a.tient) return true
+    const n = Math.max(1, Math.ceil(Math.abs(yaw1 - yaw0) / 0.3))
+    for (let i = 0; i <= n; i++) if (!chargeLibre(a, { x, z, yaw: yaw0 + ((yaw1 - yaw0) * i) / n })) return false
+    return true
+  }
+  function dedans(x: number, z: number, marge: number): boolean {
+    return monde.emprises(marge).some((e) => {
+      const cs = Math.cos(e.yaw)
+      const sn = Math.sin(e.yaw)
+      return Math.abs((x - e.cx) * cs - (z - e.cz) * sn) < e.hx && Math.abs((x - e.cx) * sn + (z - e.cz) * cs) < e.hz
+    })
+  }
+  /**
+   * On n'arrive pas en marchant jusque contre un meuble, les bras qui balancent : la marche
+   * s'arrête un pas avant, on s'y tourne, et l'on finit à petits pas, droit devant ou à reculons.
+   */
+  function avantDe(a: Acteur, dest: Place): Place | null {
+    const marge = margeDe(a)
+    const libre = (x: number, z: number) => !dedans(x, z, marge) && tourLibre(a, x, z, dest.yaw - Math.PI, dest.yaw + Math.PI)
+    if (libre(dest.x, dest.z)) return null
+    for (const d of [0.12, -0.12, 0.2, -0.2, 0.3, -0.3, 0.4, -0.4, 0.5, -0.5]) {
+      const x = dest.x + Math.sin(dest.yaw) * d
+      const z = dest.z + Math.cos(dest.yaw) * d
+      if (libre(x, z)) return { x, z, yaw: dest.yaw }
+    }
+    return null
+  }
+  function petitsPas(a: Acteur, dest: Place): void {
+    for (let n = 0; n < 8 && Math.hypot(a.place.x - dest.x, a.place.z - dest.z) > 1e-4; n++) {
+      const reste = Math.hypot(dest.x - a.place.x, dest.z - a.place.z)
+      const k = Math.min(1, (a.corps.gait.step * 1.2) / reste)
+      pasVers(a, { x: lerp(a.place.x, dest.x, k), z: lerp(a.place.z, dest.z, k), yaw: dest.yaw })
+    }
+  }
+
   function marcher(a: Acteur, dest: Place, texte?: string): void {
     if (a.siege) seLever(a)
+    const debut = T
+    const dist = Math.hypot(dest.x - a.place.x, dest.z - a.place.z)
+    if (dist < a.corps.gait.step * 1.5) trajet(a, dest)
+    else {
+      degager(a, dest)
+      const pre = avantDe(a, dest)
+      trajet(a, pre ?? dest)
+      if (pre) petitsPas(a, dest)
+    }
+    regarde(a, debut, devant, 0.2, 0.6)
+    if (texte) sc.evenements.push({ t0: debut, t1: T, texte })
+  }
+  /** Un déplacement d'un seul tenant : se tourner, faire deux pas de côté, ou marcher. */
+  function trajet(a: Acteur, dest: Place): void {
     const c = a.corps
     const dist = Math.hypot(dest.x - a.place.x, dest.z - a.place.z)
     const mains = tenirFn(a, a.tient)
-    const debut = T
     if (dist < 0.02) {
       tourner(a, dest.yaw)
     } else if (dist < c.gait.step * 1.5) {
@@ -315,9 +402,14 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
       T = geste(a, d, (t, out) => void restArms(shift(A, B, (t - t0) / d, premier, out, 0.045), c.shape), mains, deboutFn(c, dest), mains)
       a.place = { ...dest }
     } else {
-      degager(a, dest)
-      const pts = chemin(monde, c.rayon, [a.place.x, a.place.z], [dest.x, dest.z], autres(a))
-      const emp = monde.emprises(c.rayon + 0.005)
+      const rayon = rayonMarche(a)
+      // Le chemin passe un peu au large des meubles : on peut alors arrondir ses angles sans les frôler.
+      const pts = chemin(monde, rayon + 0.08, [a.place.x, a.place.z], [dest.x, dest.z], autres(a).map((o) => ({ ...o, r: o.r - 0.08 })))
+      if (DBG) console.log('chemin', a.id, pts.map((q) => q.map((v) => v.toFixed(2)).join(',')).join(' → '))
+      // Près d'un meuble, on se tourne d'abord vers le chemin, sur place et les bras le long du corps.
+      const cap0 = Math.atan2(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1])
+      if (Math.abs(turn(a.place.yaw, cap0)) > 0.5 && dedans(a.place.x, a.place.z, c.rayon + 0.3)) tourner(a, cap0)
+      const emp = monde.emprises(rayon + 0.005)
       let path: Path = makePath(pts, 0)
       for (let rounds = 3; rounds >= 0; rounds--) {
         path = makePath(pts, rounds)
@@ -330,6 +422,7 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
           return Math.abs(x) < e.hx - 0.03 && Math.abs(z) < e.hz - 0.03 && !pres(q, pts)
         }))
         if (ok) break
+        if (DBG) console.log('   arrondi refusé', rounds)
       }
       // On arrive dans le sens de la marche ; s'il faut se retourner, c'est à petits pas, sur place.
       const n = path.pts.length
@@ -338,13 +431,14 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
       const w = planWalk(path, c.gait, a.place.yaw, fin, 'L')
       const t0 = T
       const d = w.steps * c.pas
-      const arrivee = { x: dest.x, z: dest.z, yaw: fin }
+      // Le chemin peut s'arrêter un rien avant le but (quelqu'un s'y tient) : on finit alors d'un pas.
+      const bout = pts[pts.length - 1]
+      const arrivee = { x: bout[0], z: bout[1], yaw: fin }
       T = geste(a, d, (t, out) => void walkPose(w, c.shape, (t - t0) / c.pas, out), mains, deboutFn(c, arrivee), mains)
       a.place = arrivee
-      tourner(a, dest.yaw)
+      if (Math.hypot(bout[0] - dest.x, bout[1] - dest.z) > 0.001) petitsPas(a, dest)
+      else tourner(a, dest.yaw)
     }
-    regarde(a, debut, devant, 0.2, 0.6)
-    if (texte) sc.evenements.push({ t0: debut, t1: T, texte })
   }
   /** Deux pas pour passer d'une place à une place voisine, sans se retourner. */
   function pasVers(a: Acteur, dest: Place): void {
@@ -369,17 +463,14 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
     const c = a.corps
     const cap = Math.atan2(dest.x - a.place.x, dest.z - a.place.z)
     if (Math.abs(turn(a.place.yaw, cap)) < 0.6) return
-    const marge = c.rayon + 0.12
-    const dedans = (x: number, z: number) => monde.emprises(marge).some((e) => {
-      const cs = Math.cos(e.yaw)
-      const sn = Math.sin(e.yaw)
-      return Math.abs((x - e.cx) * cs - (z - e.cz) * sn) < e.hx && Math.abs((x - e.cx) * sn + (z - e.cz) * cs) < e.hz
-    })
-    if (!dedans(a.place.x, a.place.z)) return
-    for (const d of [0.12, -0.12, 0.2, -0.2, 0.3, -0.3, 0.4, -0.4]) {
+    const marge = margeDe(a)
+    const vers = a.place.yaw + turn(a.place.yaw, cap)
+    const libre = (x: number, z: number) => !dedans(x, z, marge) && tourLibre(a, x, z, a.place.yaw, vers)
+    if (libre(a.place.x, a.place.z)) return
+    for (const d of [0.12, -0.12, 0.2, -0.2, 0.3, -0.3, 0.4, -0.4, 0.5, -0.5]) {
       const x = a.place.x + Math.sin(a.place.yaw) * d
       const z = a.place.z + Math.cos(a.place.yaw) * d
-      if (dedans(x, z)) continue
+      if (!libre(x, z)) continue
       for (let reste = Math.abs(d); reste > 1e-6; ) {
         const pas = Math.min(reste, c.gait.step * 1.2)
         reste -= pas
@@ -520,7 +611,19 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
     if (monde.meubles.has(vers)) {
       const m = monde.meuble(vers)
       if (m.appuis.assise) return assise(a, m).avant
-      if (m.appuis.dessus) return placePour(a, { pos: monde.point(m, 0, 0, 0), sur: m.id }, 0)
+      if (m.appuis.dessus) {
+        const base = placePour(a, { pos: monde.point(m, 0, 0, 0), sur: m.id }, 0)
+        // Les mains pleines, on se place là où ce que l'on porte ne heurte rien de ce qui est posé.
+        const demi = Math.max(m.appuis.dessus.largeur, m.appuis.dessus.profondeur) / 2 - 0.08
+        for (const recul of [0, 0.05, 0.1, 0.15, 0.2, 0.3]) {
+          for (const lat of [0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3, 0.4, -0.4]) {
+            if (Math.abs(lat) > demi) continue
+            const pl = { x: base.x + Math.cos(base.yaw) * lat - Math.sin(base.yaw) * recul, z: base.z - Math.sin(base.yaw) * lat - Math.cos(base.yaw) * recul, yaw: base.yaw }
+            if (chargeLibre(a, pl)) return pl
+          }
+        }
+        return base
+      }
       throw new Refus(`« ${vers} » n'offre aucun appui : on ne peut que le contourner.`)
     }
     if (monde.objets.has(vers)) {
@@ -558,7 +661,8 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
     let entre = 0
     if (a.tient) {
       const o = monde.objet(a.tient.objet).def
-      if (o.prise === 'pince') entre = tailleVue(o, a.tient.tour)[0] + 0.6 * (rayonMain(a.corps) + rayonMain(b.corps))
+      // D'une main à l'autre : l'objet, et ce dont chaque main reste au-delà de son bout.
+      if (o.prise === 'pince') entre = Math.abs(a.tient.prises[0].local.x) + Math.abs(prisesDe(o, 'receveur', b.corps, a.tient.tour)[0].local.x)
     }
     return avance(a.corps, h) + entre + avance(b.corps, h)
   }
@@ -587,11 +691,7 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
     const pl = si.devant
     if (Math.hypot(a.place.x - pl.x, a.place.z - pl.z) > 0.02 || Math.abs(turn(a.place.yaw, pl.yaw)) > 0.03) {
       marcher(a, si.avant)
-      for (let n = 0; n < 6 && Math.hypot(a.place.x - pl.x, a.place.z - pl.z) > 1e-4; n++) {
-        const reste = Math.hypot(pl.x - a.place.x, pl.z - a.place.z)
-        const k = Math.min(1, (a.corps.gait.step * 1.2) / reste)
-        pasVers(a, { x: lerp(a.place.x, pl.x, k), z: lerp(a.place.z, pl.z, k), yaw: pl.yaw })
-      }
+      petitsPas(a, pl)
     }
     const c = a.corps
     const mains = tenirFn(a, a.tient)
@@ -671,8 +771,13 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
   }
   const part = (sur: string | null) => (sur && sur !== 'sol' ? 0.15 : 0.3)
 
-  function ciblesDe(at: Pose3, tn: Tenue): { cote: Cote; point: Vector3; paume: Vector3 }[] {
-    return tn.prises.map((pr) => ({ cote: pr.cote, point: priseMonde(at, pr.local, tn.tour, new Vector3()), paume: sensMonde(at, pr.paume, tn.tour, new Vector3()) }))
+  function ciblesDe(at: Pose3, tn: Tenue): { cote: Cote; point: Vector3; paume: Vector3; doigts: Vector3; ferme: number }[] {
+    return tn.prises.map((pr) => ({
+      cote: pr.cote, ferme: pr.ferme,
+      point: priseMonde(at, pr.local, tn.tour, new Vector3()),
+      paume: sensMonde(at, pr.paume, tn.tour, new Vector3()),
+      doigts: sensMonde(at, pr.doigts, tn.tour, new Vector3()),
+    }))
   }
 
   function prendre(a: Acteur, id: string): void {
@@ -720,10 +825,11 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
     // Par où passent les mains : au-dessus de ce qui se trouve entre elles et la prise.
     pencher(c, pl, E, bas, tmp)
     const gene = [...boites, ...boitesObjets(id)]
-    const vias = cibles.map((k) => passage(mainAuRepos(c, tmp, k.cote, new Vector3()), k.point, rayonMain(c) + 0.03, gene))
-    // Un objet plat posé sur un meuble : les doigts ne se referment qu'une fois l'objet soulevé.
-    const plat = o.sur !== 'sol' && o.def.taille[1] < rayonMain(c)
-    const serre = plat ? 0.4 : 0.82
+    const soi = autourDe(c, tmp, rayonMain(c) + 0.02)
+    const vias = cibles.map((k) => passage(mainAuRepos(c, tmp, k.cote, new Vector3()), k.point, rayonMain(c) + 0.03, gene, 0.05, soi))
+    // L'objet rejoint sa place devant le corps par un chemin fixé d'avance, qui évite meubles et objets.
+    const arr = ancre(c, o.def, 'donneur', tn.tour, debout(c, pl, tmp), P3(), tn.prises)
+    const viaO = passage(repos.pos, arr.pos, Math.max(...o.def.taille) / 2, gene, 0.04)
     const D1 = 0.95 + 0.5 * E
     const D2 = 0.3
     const D3 = 0.9 + 0.4 * E
@@ -733,35 +839,26 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
     const t3 = t2 + D3
     // Le corps part le premier et la main le suit ; au retour, l'objet remonte avant que le corps se redresse.
     const corpsF: CorpsFn = (t, out) => {
-      const k = t < t1 ? smooth(clamp((t - t0) / (D1 * 0.8))) : t < t2 ? 1 : 1 - smooth(clamp((t - t2 - D3 * 0.25) / (D3 * 0.75)))
+      const k = t < t1 ? smooth(clamp((t - t0) / (D1 * 0.8))) : t < t2 ? 1 : 1 - smooth(clamp((t - t2 - D3 * 0.15) / (D3 * 0.75)))
       pencher(c, pl, E * k, bas, out)
     }
     const tenir = tenirFn(a, tn)!
     const mains: MainsFn = (t, p, m) => {
-      if (t >= t2) {
-        tenir(t, p, m)
-        const f = lerp(serre, 0.82, smooth(clamp((t - t2) / (D3 * 0.4))))
-        for (const k of cibles) if (k.cote === 'L') p.gripL = f
-        else p.gripR = f
-        return
-      }
+      if (t >= t2) return tenir(t, p, m)
       const u = smooth(clamp((t - t0 - D1 * 0.22) / (D1 * 0.78)))
       cibles.forEach((k, i) => {
         mainAuRepos(c, p, k.cote, _b)
         courbe(_b, vias[i], k.point, u, _c)
-        const ferme = t < t1 ? lerp(0.3, 0.08, u) : lerp(0.08, serre, smooth((t - t1) / D2))
-        mainSur(p, k.cote, _c, smooth(clamp(u / 0.3)), ferme, k.paume, smooth(clamp(u / 0.6)))
+        const ferme = t < t1 ? lerp(0.3, 0.08, u) : lerp(0.08, k.ferme, smooth((t - t1) / D2))
+        mainSur(p, k.cote, _c, smooth(clamp(u / 0.3)), ferme, k.paume, smooth(clamp(u / 0.6)), k.doigts)
         if (u > 0.8) m.prises.push({ acteur: a.id, main: k.cote, objet: id, point: k.point.clone(), tenu: t >= t1 })
       })
     }
     const porte: ObjFn = (_t, m, out) => void ancre(c, o.def, 'donneur', tn.tour, m.poses[a.id], out, tn.prises)
-    const tmpO = P3()
-    sc.objSeg(id, t2, (t, m, out) => {
-      const k = smooth(clamp((t - t2) / (D3 * 0.75)))
-      porte(t, m, tmpO)
-      out.pos.copy(repos.pos).lerp(tmpO.pos, k)
-      out.pos.y += 0.03 * Math.sin(Math.PI * k)
-      out.quat.copy(repos.quat).slerp(tmpO.quat, k)
+    sc.objSeg(id, t2, (t, _m, out) => {
+      const k = smooth(clamp((t - t2) / D3))
+      courbe(repos.pos, viaO, arr.pos, k, out.pos)
+      out.quat.copy(repos.quat).slerp(arr.quat, k)
     })
     sc.objSeg(id, t3, porte)
     regarde(a, t0 - 0.25, versObjet(id), 0.8, 1)
@@ -815,7 +912,7 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
       return best
     }
     let r = cherche(a.place)
-    if (!r || r.e > 0.6) {
+    if (!r || r.e > 0.35) {
       // Rien de commode d'ici : pour chaque endroit libre, où faudrait-il se tenir ? On prend le plus proche.
       const face = destination(a, sur)
       const mainX = tn.prises.length === 1 ? cote(tn.prises[0].cote) * c.shape.shoulderX * 0.7 : 0
@@ -823,9 +920,10 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
       for (const cand of candidats(face)) {
         const g = tn.prises.length === 1 ? ciblesDe(cand.at, tn)[0].point : cand.at.pos
         const pl = placePour(a, { pos: g, sur }, mainX, `« ${sur} »`)
+        if (!chargeLibre(a, pl)) continue
         const rr = cherche(pl, [cand])
         if (!rr) continue
-        const cout = Math.hypot(pl.x - a.place.x, pl.z - a.place.z) + 0.3 * rr.e
+        const cout = Math.hypot(pl.x - a.place.x, pl.z - a.place.z) + 1.2 * rr.e
         if (!mieux || cout < mieux.cout) mieux = { pl, cout }
       }
       if (mieux) {
@@ -849,30 +947,28 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
       const k = t < t1 ? smooth(clamp((t - t0) / (D1 * 0.75))) : t < t2 ? 1 : 1 - smooth(clamp((t - t2 - D3 * 0.3) / (D3 * 0.7)))
       pencher(c, pl, E * k, bas, out)
     }
-    const porte: ObjFn = (_t, m, out) => void ancre(c, o.def, tn.role, tn.tour, m.poses[a.id], out, tn.prises)
-    // L'objet passe au-dessus du bord avant de descendre.
+    // L'objet passe au-dessus du bord avant de descendre, par un chemin fixé d'avance.
     const dep = ancre(c, o.def, tn.role, tn.tour, debout(c, pl, tmp), P3(), tn.prises)
-    const viaO = passage(dep.pos, at.pos, Math.max(...o.def.taille) / 2, boites, 0.04)
-    const tmpO = P3()
-    sc.objSeg(id, t0, (t, m, out) => {
-      const k = smooth(clamp((t - t0 - D1 * 0.25) / (D1 * 0.75)))
-      porte(t, m, tmpO)
-      courbe(tmpO.pos, viaO, at.pos, k, out.pos)
-      out.quat.copy(tmpO.quat).slerp(at.quat, k)
+    const gene = [...boites, ...boitesObjets(id)]
+    const viaO = passage(dep.pos, at.pos, Math.max(...o.def.taille) / 2, gene, 0.04)
+    sc.objSeg(id, t0, (t, _m, out) => {
+      const k = smooth(clamp((t - t0 - D1 * 0.1) / (D1 * 0.9)))
+      courbe(dep.pos, viaO, at.pos, k, out.pos)
+      out.quat.copy(dep.quat).slerp(at.quat, k)
     })
     sc.objSeg(id, t1, (_t, _m, out) => copie(at, out))
     const tenir = tenirFn(a, tn)!
     pencher(c, pl, E, bas, tmp)
-    const gene = [...boites, ...boitesObjets(id)]
-    const vias = cibles.map((k) => passage(k.point, mainAuRepos(c, tmp, k.cote, new Vector3()), rayonMain(c) + 0.03, gene))
+    const soi = autourDe(c, tmp, rayonMain(c) + 0.02)
+    const vias = cibles.map((k) => passage(k.point, mainAuRepos(c, tmp, k.cote, new Vector3()), rayonMain(c) + 0.03, gene, 0.05, soi))
     const mains: MainsFn = (t, p, m) => {
       if (t < t1) return tenir(t, p, m)
       const u = t < t2 ? 0 : smooth(clamp((t - t2) / (D3 * 0.75)))
       cibles.forEach((k, i) => {
         mainAuRepos(c, p, k.cote, _b)
         courbe(k.point, vias[i], _b, u, _c)
-        const ferme = t < t2 ? lerp(0.82, 0.1, smooth((t - t1) / D2)) : lerp(0.1, 0.3, u)
-        mainSur(p, k.cote, _c, 1 - smooth(clamp((u - 0.7) / 0.3)), ferme, k.paume, 1 - smooth(clamp(u / 0.6)))
+        const ferme = t < t2 ? lerp(k.ferme, 0.1, smooth((t - t1) / D2)) : lerp(0.1, 0.3, u)
+        mainSur(p, k.cote, _c, 1 - smooth(clamp((u - 0.7) / 0.3)), ferme, k.paume, 1 - smooth(clamp(u / 0.6)), k.doigts)
         if (u < 0.2) m.prises.push({ acteur: a.id, main: k.cote, objet: id, point: k.point.clone(), tenu: t < t2 })
       })
     }
@@ -913,8 +1009,8 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
     const entre = rayonMain(monde_corps) + 0.005
     const mx = d.largeur / 2 - w / 2 - 0.02
     const mz = d.profondeur / 2 - dp / 2 - 0.02
-    for (let x = -mx; x <= mx + 1e-6; x += 0.05) {
-      for (let z = -mz; z <= mz + 1e-6; z += 0.05) {
+    for (let x = -mx; x <= mx + 1e-6; x += 0.025) {
+      for (let z = -mz; z <= mz + 1e-6; z += 0.025) {
         if (pris.some((p) => Math.abs(p.lx - x) < (p.gw + w) / 2 + entre && Math.abs(p.lz - z) < (p.gd + dp) / 2 + entre)) continue
         out.push({ at: { pos: monde.point(m, x, d.hauteur + h / 2, z), quat: yawQuat(yaw) }, x, z })
       }
@@ -945,7 +1041,8 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
     const q = yawQuat(pl.yaw)
     if (o.def.prise === 'pince') q.multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -Math.PI / 2))
     const z = avance(c, h)
-    const lat = tn.prises.length === 1 ? s * c.shape.shoulderX * 0.2 : 0
+    // Une main seule tend l'objet devant sa propre épaule : le bras ne passe pas en travers du corps.
+    const lat = tn.prises.length === 1 ? s * c.shape.shoulderX * 0.7 : 0
     const main = new Vector3(pl.x + Math.cos(pl.yaw) * lat + Math.sin(pl.yaw) * z, h, pl.z - Math.sin(pl.yaw) * lat + Math.cos(pl.yaw) * z)
     const at = P3()
     if (tn.prises.length === 1) at.pos.copy(main).sub(_a.copy(tn.prises[0].local).applyQuaternion(q))
@@ -990,7 +1087,8 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
     const cibles = ciblesDe(of.at, tn)
     const E = Math.max(0.05, effort(c, pl, cibles, 0.2, tmp, `« ${id} » que tend ${of.a.corps.id}`))
     pencher(c, pl, E, 0.2, tmp)
-    const vias = cibles.map((k) => passage(mainAuRepos(c, tmp, k.cote, new Vector3()), k.point, rayonMain(c), boites, 0.02))
+    const soi = autourDe(c, tmp, rayonMain(c) + 0.02)
+    const vias = cibles.map((k) => passage(mainAuRepos(c, tmp, k.cote, new Vector3()), k.point, rayonMain(c), boites, 0.02, soi))
     const D1 = 0.9
     const D2 = 0.3
     const t0 = T
@@ -1002,8 +1100,8 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
       cibles.forEach((k, i) => {
         mainAuRepos(c, p, k.cote, _b)
         courbe(_b, vias[i], k.point, u, _c)
-        const ferme = t < t1 ? lerp(0.3, 0.08, u) : lerp(0.08, 0.82, smooth((t - t1) / D2))
-        mainSur(p, k.cote, _c, smooth(clamp(u / 0.3)), ferme, k.paume, smooth(clamp(u / 0.6)))
+        const ferme = t < t1 ? lerp(0.3, 0.08, u) : lerp(0.08, k.ferme, smooth((t - t1) / D2))
+        mainSur(p, k.cote, _c, smooth(clamp(u / 0.3)), ferme, k.paume, smooth(clamp(u / 0.6)), k.doigts)
         if (u > 0.8) m.prises.push({ acteur: b.id, main: k.cote, objet: id, point: k.point.clone(), tenu: t >= t1 })
       })
     }
@@ -1029,7 +1127,8 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
     const t1 = t0 + D1
     const cibles = ciblesDe(of.at, tnA)
     pencher(c, of.pl, of.E, 0.2, tmp)
-    const vias = cibles.map((k) => passage(k.point, mainAuRepos(c, tmp, k.cote, new Vector3()), rayonMain(c), boites, 0.02))
+    const soi = autourDe(c, tmp, rayonMain(c) + 0.02)
+    const vias = cibles.map((k) => passage(k.point, mainAuRepos(c, tmp, k.cote, new Vector3()), rayonMain(c), boites, 0.02, soi))
     // Celui qui donne ouvre la main, puis la retire et se redresse.
     const corpsA: CorpsFn = (t, out) => void pencher(c, of.pl, of.E * (1 - smooth(clamp((t - t1 - D2 * 0.3) / (D2 * 0.7)))), 0.2, out)
     const mainsA: MainsFn = (t, p, m) => {
@@ -1037,8 +1136,8 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
       cibles.forEach((k, i) => {
         mainAuRepos(c, p, k.cote, _b)
         courbe(k.point, vias[i], _b, u, _c)
-        const ferme = t < t1 ? lerp(0.82, 0.1, smooth((t - t0) / D1)) : lerp(0.1, 0.3, u)
-        mainSur(p, k.cote, _c, 1 - smooth(clamp((u - 0.7) / 0.3)), ferme, k.paume, 1 - smooth(clamp(u / 0.6)))
+        const ferme = t < t1 ? lerp(k.ferme, 0.1, smooth((t - t0) / D1)) : lerp(0.1, 0.3, u)
+        mainSur(p, k.cote, _c, 1 - smooth(clamp((u - 0.7) / 0.3)), ferme, k.paume, 1 - smooth(clamp(u / 0.6)), k.doigts)
         if (u < 0.2) m.prises.push({ acteur: a.id, main: k.cote, objet: id, point: k.point.clone(), tenu: t < t1 })
       })
     }
