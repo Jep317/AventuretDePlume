@@ -114,6 +114,7 @@ async function runScenario(sc) {
         info: document.querySelector('.engine-info')?.textContent ?? '',
         words: [...document.querySelectorAll('.reading-sentence span[data-w]')].map((s) => (s.className === 'heard' ? 'V' : s.className === 'retry' ? 'O' : s.className === 'pending' ? 'p' : '.')).join(''),
         over: !!document.querySelector('.result-stars'),
+        bubble: document.querySelector('.bubble')?.textContent ?? '',
       }))
       const key = JSON.stringify(snap)
       if (key !== prev) {
@@ -142,7 +143,7 @@ for (const sc of scenarios) {
     for (const p of problems) console.log('   ✗ ' + p)
     if (problems.length || verbose) {
       for (const m of result.marks) console.log(`   son ${m.at.toFixed(1)} s : ${m.label}`)
-      for (const e of result.events) console.log(`   ${e.t.toFixed(1)} s · ${e.progress}${e.words ? ' · ' + e.words : ''} · ${e.info.slice(0, 260)}`)
+      for (const e of result.events) console.log(`   ${e.t.toFixed(1)} s · ${e.progress}${e.words ? ' · ' + e.words : ''} · ${e.info.slice(0, 260)}${e.bubble ? ' · bulle : ' + e.bubble.slice(0, 160) : ''}`)
       for (const l of result.logs) console.log('   ' + l)
     }
     if (problems.length) failed++

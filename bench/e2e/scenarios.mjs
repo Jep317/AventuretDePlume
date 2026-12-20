@@ -101,6 +101,22 @@ export const scenarios = [
     },
   },
   {
+    name: 'conseil de Plume : « loupe » pour « loup » (lettre p muette), puis « loup » relu',
+    lecture: 'l26-1b',
+    tail: 10,
+    audio: [s(3), bad('loup', 'loupe'), s(2.5), good('loup'), s(4)],
+    check: (r) => {
+      const out = []
+      if (!r.events.some((e) => /lettre p/.test(e.bubble) && /muette/.test(e.bubble))) out.push('pas de conseil « lettre p muette »')
+      if (r.events.some((e) => /loup/i.test(e.bubble.replace(/Plume/g, '')) && /lettre p/.test(e.bubble))) out.push('le conseil dit le mot à lire')
+      const tGood = at(r, '« loup » bien lu')
+      const v0 = r.validatedAt(0)
+      if (v0 === undefined) out.push('« loup » relu après le conseil : jamais validé')
+      else if (v0 < tGood + 0.5) out.push('« loupe » accepté pour « loup »')
+      return out
+    },
+  },
+  {
     name: 'paire : « boule » lu pour « poule », puis « poule »',
     lecture: 'l27-3',
     audio: [s(3), good('boule'), s(1.5), good('poule'), s(4)],
