@@ -21,6 +21,12 @@ export interface Rapport {
 export interface Jeu {
   compagnons: string[]
   vestiaire: string[]
+  /**
+   * Quand `h` n'est que le début livré d'une histoire : l'histoire entière.
+   * Le monde est déjà décrit en entier ; ce que la suite écrira (un fait, un
+   * événement) n'est pas une erreur du début.
+   */
+  entiere?: Histoire
 }
 
 const ID = /^[a-z0-9]+([.-][a-z0-9]+)*$/
@@ -101,7 +107,7 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
       else if ('donner' in e) given.add(e.donner)
     }
   }
-  for (const m of h.moments) for (const p of m.pas) {
+  for (const m of (jeu.entiere ?? h).moments) for (const p of m.pas) {
     if (p.t === 'effets') collect(m, p.effets)
     if (p.t === 'geste') for (const o of p.issues) collect(m, o.effets)
     if (p.t === 'choix') for (const o of p.options) collect(m, o.effets)

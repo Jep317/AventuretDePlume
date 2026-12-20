@@ -4,7 +4,7 @@ import { ITEMS } from '../../data/wardrobe'
 import { listActions, open, play, start, waiting } from '../noyau/actions'
 import { newGame, repairGame } from '../noyau/etat'
 import { canReach, companionClasses, deadEnds, explore, routes, stateKey, summaryOf } from '../noyau/explorer'
-import { playByStep, wander } from '../noyau/robot'
+import { playByStep, playOn, wander } from '../noyau/robot'
 import { upToTranche } from '../noyau/tranche'
 import type { Action, Contexte, Etat } from '../noyau/types'
 import { verify } from '../noyau/verificateur'
@@ -41,7 +41,10 @@ const chemins = routes(parcours)
 
 describe('le prologue seul : ce qui est livré en premier se suffit', () => {
   it('le vérificateur passe sur la première tranche prise seule', () => {
-    expect(verify(h, { compagnons: COMPAGNONS, vestiaire: ITEMS.map((i) => i.id) }).erreurs).toEqual([])
+    const jeu = { compagnons: COMPAGNONS, vestiaire: ITEMS.map((i) => i.id) }
+    expect(verify(h, { ...jeu, entiere: AVENTURE }).erreurs).toEqual([])
+    // Sans dire que la suite existe, le début seul parle de faits que personne n'écrit encore (le pont réparé, la passerelle).
+    expect(verify(h, jeu).erreurs.length).toBeGreaterThan(0)
   })
 
   it('huit lettres à porter', () => {
@@ -94,7 +97,7 @@ describe('robot-joueur : chaque compagnon, chaque choix de 5 lettres, joué comm
         let pas = open(h, newGame(h, compagnon, 1), ctx)
         // L'arrivée se lance toute seule : à l'écran, l'enfant la suit jusqu'au bout.
         expect(waiting(h, pas, ctx)?.moment.id).toBe('arrivee')
-        pas = playByStep(h, { ...pas, enCours: null }, ctx, { type: 'attendre', jusqua: pas.moment })
+        pas = playOn(h, pas, ctx)
         for (const a of r.actions ?? []) {
           trait = play(h, trait, ctx, a)
           pas = playByStep(h, pas, ctx, a)
@@ -137,7 +140,7 @@ describe('robot-joueur : au hasard, comme un enfant qui touche à tout', () => {
               expect(repairGame(h, relue)).toEqual({ etat: e, corrections: [] })
             }
             // Entre deux moments, la partie est une des situations du parcours complet, d'où le prologue se finit encore.
-            if (!w) expect(encoreFinissable.has(stateKey(e, resume))).toBe(true)
+            if (!w && e.jour <= JOURS) expect(encoreFinissable.has(stateKey(e, resume))).toBe(true)
           },
         })
         expect(coups).toBe(400)

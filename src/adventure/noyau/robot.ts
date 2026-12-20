@@ -5,7 +5,8 @@ import type { Action, Contexte, Etat, Histoire } from './types'
 
 /**
  * Le robot-joueur : il joue comme l'enfant à l'écran, pas à pas.
- * - `playByStep` suit une action donnée (une partie écrite d'avance, ou un chemin trouvé par le parcours complet) ;
+ * - `playByStep` suit une action donnée (une partie écrite d'avance, ou un chemin trouvé par le parcours complet),
+ *   `playOn` finit ce qui est déjà en cours ;
  * - `wander` joue au hasard, mauvaises réponses et départs en plein moment compris.
  */
 
@@ -13,25 +14,30 @@ import type { Action, Contexte, Etat, Histoire } from './types'
 export type Coup = { type: 'action'; action: Action } | { type: 'suite'; reponse?: string } | { type: 'quitter' }
 
 /**
- * Joue une action comme à l'écran : le moment choisi est déroulé pas à pas,
- * avec les branches de l'action pour réponses, puis les moments automatiques
- * qui suivent. `voir` reçoit chaque état traversé.
+ * Déroule jusqu'au bout ce qui est en cours à l'écran (le moment commencé, puis
+ * les moments automatiques qui suivent), avec `reponses` pour les gestes et les
+ * choix. `voir` reçoit chaque état traversé.
  */
-export function playByStep(h: Histoire, etat: Etat, ctx: Contexte, action: Action, voir?: (e: Etat) => void): Etat {
-  let e = begin(h, etat, ctx, action)
-  const branches = action.type === 'jouer' ? [...action.branches] : []
+export function playOn(h: Histoire, etat: Etat, ctx: Contexte, reponses: string[] = [], voir?: (e: Etat) => void): Etat {
+  let e = etat
+  const reste = [...reponses]
   for (;;) {
     voir?.(e)
     const w = waiting(h, e, ctx)
     if (!w) return e
     const demande = w.pas.t === 'geste' || w.pas.t === 'choix'
-    e = step(h, e, ctx, demande ? branches.shift() : undefined)
-    // Une aide demandée en dernière réponse : l'action s'arrête là, le moment reste à jouer.
-    if (demande && !branches.length && e.enCours?.aides) {
+    e = step(h, e, ctx, demande ? reste.shift() : undefined)
+    // Une aide demandée en dernière réponse : on s'arrête là, le moment reste à jouer.
+    if (demande && !reste.length && e.enCours?.aides) {
       voir?.(e)
       e = leave(h, e, ctx)
     }
   }
+}
+
+/** Joue une action comme à l'écran : le moment choisi est déroulé pas à pas, avec les branches de l'action pour réponses. */
+export function playByStep(h: Histoire, etat: Etat, ctx: Contexte, action: Action, voir?: (e: Etat) => void): Etat {
+  return playOn(h, begin(h, etat, ctx, action), ctx, action.type === 'jouer' ? action.branches : [], voir)
 }
 
 export interface Balade {
@@ -62,9 +68,11 @@ export function wander(h: Histoire, ctx: Contexte, o: Balade): Etat {
     let coup: Coup
     if (w) {
       const demande = w.pas.t === 'geste' || w.pas.t === 'choix'
-      if (w.quittable && hasard() < 0.1) coup = { type: 'quitter' }
+      // Une réponse peut faire dormir (« aller dormir ») : le robot ne dépasse pas le dernier jour, là non plus.
+      const sages = w.reponses.filter((r) => step(h, e, ctx, r).jour <= o.jourMax)
+      if (w.quittable && (hasard() < 0.1 || (demande && w.reponses.length > 0 && !sages.length))) coup = { type: 'quitter' }
       else if (demande && !w.reponses.length) return e
-      else coup = { type: 'suite', ...(demande ? { reponse: choisir(w.reponses) } : {}) }
+      else coup = { type: 'suite', ...(demande ? { reponse: choisir(sages.length ? sages : w.reponses) } : {}) }
     } else {
       // Le robot ne laisse pas passer plus de jours que prévu (dormir, ou attendre un moment déjà passé).
       const actions = listActions(h, e, ctx).filter((a) => a.type === 'jouer' || a.type === 'aller' || begin(h, e, ctx, a).jour <= o.jourMax)
