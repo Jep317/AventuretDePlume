@@ -13,7 +13,7 @@
 import { Quaternion, Vector3 } from 'three'
 import { Pince, atteindre, chemin, entre, lisse, mix, type Geste, type ImageGeste } from './gestes'
 import type { Cote, Personnage } from './personnage'
-import type { Objet, Tableau } from './tableau'
+import type { FichePrise, Objet, Tableau } from './tableau'
 
 // Le déroulé, en secondes. Exporté pour un jeu qui s'arrête en route (l'objet vu, en attendant que l'enfant choisisse).
 export const T = {
@@ -32,7 +32,9 @@ interface Tenue { b: Personnage; c: Cote; pince: Pince; prise: string; signe: nu
 interface Pose { pos: Vector3; q: Quaternion }
 
 export class DonnerGlisser implements Geste {
-  readonly duree = T.fin
+  /** Sans meuble à fente (`dans`), le geste s'arrête quand le receveur tient l'objet devant lui. */
+  readonly duree: number
+  readonly sansFente: boolean
   readonly acteurs: string[]
   readonly objet: Objet
   readonly donneur: Tenue
@@ -48,11 +50,13 @@ export class DonnerGlisser implements Geste {
   private dedans!: Pose
   private penche = { d: 0, rPrendre: 0, rFente: 0 }
 
-  /** `fente` : la case visée quand le meuble en a plusieurs (sinon celle du tableau, ou « fente »). */
-  constructor(readonly tableau: Tableau, fente?: string) {
-    const g = tableau.def.geste!
-    if (!g.a || !g.dans) throw new Error('donner-glisser : il faut « a » (qui reçoit) et « dans » (le meuble à fente).')
-    this.ids = { donneur: g.qui, receveur: g.a, objet: g.objet, meuble: g.dans, fente: fente ?? g.fente ?? 'fente' }
+  /** `autre` : ce qui change du geste du tableau (la case visée, un autre objet) quand une page en joue plusieurs. */
+  constructor(readonly tableau: Tableau, autre: Partial<NonNullable<Tableau['def']['geste']>> = {}) {
+    const g = { ...tableau.def.geste!, ...autre }
+    if (!g.a) throw new Error('donner-glisser : il faut « a » (qui reçoit).')
+    this.sansFente = !g.dans
+    this.duree = this.sansFente ? T.vu + 0.6 : T.fin
+    this.ids = { donneur: g.qui, receveur: g.a, objet: g.objet, meuble: g.dans ?? '', fente: g.fente ?? 'fente' }
     this.acteurs = [g.qui, g.a]
     this.objet = tableau.objets.get(g.objet)!
     // Deux prises en pince : les deux les plus éloignées l'une de l'autre (les mains ne se gênent pas
@@ -76,7 +80,6 @@ export class DonnerGlisser implements Geste {
   /** Les poses clés de l'objet, de combien chacun se penche, dans quel sens chaque main serre. */
   private regler(): void {
     const D = this.donneur, R = this.receveur
-    const haut = new Vector3(0, 1, 0)
     const local = (p: string) => this.objet.fiche.prises.find((x) => x.nom === p)!
     const pR = local(R.prise)
     // L'objet tourné pour que la prise du receveur regarde vers lui (son approche pointe vers lui).
@@ -111,6 +114,14 @@ export class DonnerGlisser implements Geste {
     const qVu = vers(eD, eR).multiply(new Quaternion())
     this.vu = placer(qVu, R.prise, devantVentre(R, 0.5, 0.12, 1.25))
     // 4. La fente : l'objet entre selon l'entrée de la fente (l'inverse de l'approche de la prise du receveur).
+    //    Sans fente, le receveur garde l'objet devant lui.
+    if (this.sansFente) this.devantFente = this.poussee = this.dedans = this.vu
+    else this.reglerFente(pR, R)
+    this.reglerPrises(D, R)
+  }
+
+  private reglerFente(pR: FichePrise, R: Tenue): void {
+    const haut = new Vector3(0, 1, 0)
     const fente = this.tableau.meubles.get(this.ids.meuble)!.priseMonde(this.ids.fente)
     const qFente = new Quaternion().setFromUnitVectors(new Vector3(...pR.approche!).negate(), fente.entree)
     // garder l'objet à plat : son haut reste en haut
@@ -124,6 +135,9 @@ export class DonnerGlisser implements Geste {
     // On pousse jusqu'à ce que le bout des doigts (qui dépassent de la pince) arrive à 1 cm de la fente.
     this.poussee = ici(avant - (pR.profondeur ?? 0.015) - R.pince.depasse - 0.01)
     this.dedans = ici(avant + 0.03)
+  }
+
+  private reglerPrises(D: Tenue, R: Tenue): void {
     // Dans quel sens serrer (pouce dessous ou dessus) : celui qui plie le moins le poignet, à la remise.
     for (const t of [D, R]) {
       let mieux = { s: 1, a: Infinity }
@@ -144,7 +158,7 @@ export class DonnerGlisser implements Geste {
       portee[nom] = r.portee
       return r.penche
     }
-    this.penche = { d: pencher(D, this.remise, 'donneur à la remise'), rPrendre: pencher(R, this.remise, 'receveur à la remise'), rFente: pencher(R, this.poussee, 'receveur à la fente') }
+    this.penche = { d: pencher(D, this.remise, 'donneur à la remise'), rPrendre: pencher(R, this.remise, 'receveur à la remise'), rFente: this.sansFente ? 0 : pencher(R, this.poussee, 'receveur à la fente') }
     this.choix = {
       pencheDonneur: this.penche.d, pencheReceveur: { prendre: this.penche.rPrendre, fente: this.penche.rFente }, portee,
       fermeture: { [this.ids.donneur]: D.pince.fermeture, [this.ids.receveur]: R.pince.fermeture },
@@ -270,7 +284,7 @@ export class DonnerGlisser implements Geste {
     if (t < T.lache2) dire(D, this.ids.donneur, tenuD)
     if (t >= T.devant && t < T.ouvre2) dire(R, this.ids.receveur, tenuR)
     // Le temps où l'objet est dans la fente : il passe par une ouverture que les volumes du meuble ne montrent pas.
-    const passages = t >= T.glisse ? [{ objet: this.ids.objet, meuble: this.ids.meuble }] : []
+    const passages = t >= T.glisse && !this.sansFente ? [{ objet: this.ids.objet, meuble: this.ids.meuble }] : []
     const poignet = Math.max(tenuD ? D.b.poignet(D.c) : 0, tenuR ? R.b.poignet(R.c) : 0)
     return { tenus: new Set(tenuD || tenuR ? [this.ids.objet] : []), prises, poignet, passages }
   }

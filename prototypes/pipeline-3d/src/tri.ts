@@ -51,7 +51,7 @@ const casier = T.meubles.get(DEF.geste!.dans!)!
 const lettre = T.objets.get(DEF.geste!.objet)!
 const fentes = casier.fiche.prises.filter((p) => p.genre === 'fente').map((p) => p.nom)
 // Un geste par case : le même début (tendre, prendre, regarder), une fin par case.
-const gestes = fentes.map((f) => new DonnerGlisser(T, f))
+const gestes = fentes.map((f) => new DonnerGlisser(T, { fente: f }))
 
 // Un texte peint sur une petite plaque (nom d'une case, nom sur l'enveloppe).
 function plaque(texte: string, police: string, l: number, h: number, encre: string, fond: string | null): Mesh {
