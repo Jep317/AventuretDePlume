@@ -96,10 +96,17 @@ l'œil ; ce qui passe entre deux points de la peau ; les retouches de forme.
 - **Plus de mouvements et d'objets** : fil Opus lancé puis mis en pause.
 - **Le poids** : la page d'aperçu fait 6,4 Mo (2,9 Mo compressée) pour deux personnages ; la
   compression des modèles n'est pas branchée.
-- **Le regard et le bec de Plume** : quand elle suit du regard, ses yeux partent chacun de leur côté
-  (vu par Jérémie) ; son bec s'ouvre mais ne se voit presque pas de face. Corrigés dans un fil à
-  part (« Corriger le regard et la bouche de Plume en 3D »), sur une branche partie de celle-ci.
-  Sa caméra « visage » est trop près. Du bruit dans la peinture des plumes de l'aile gauche.
+- Du bruit dans la peinture des plumes de l'aile gauche de Plume.
+- **Corrigé le 20/12 (retour de Jérémie)** : le regard faisait partir les yeux chacun de son côté
+  (chaque œil visait seul puis était borné seul ; les yeux de Plume s'écartent de 20° chacun).
+  `Personnage.yeux()` calcule maintenant UNE direction depuis le milieu des yeux, bornée en douceur
+  (côté au plus la marge de l'œil le moins libre, 0,4 rad maximum ; haut/bas 60 % de cela), et
+  applique la même rotation aux deux yeux. « Suit du regard » saute d'un point à l'autre à distance
+  de conversation au lieu de balayer de près. La bouche qui parle vient de `Personnage.parole(t)`
+  (syllabes inégales, pauses), commune à tous. Le bas du bec de Plume est avancé sous la pointe
+  pour qu'on le voie s'abaisser de face ; la fabrique peint l'intérieur de toute bouche d'un sombre
+  par défaut si la description ne donne pas de couleur `bouche`. Vue « profil » ajoutée, vue
+  « visage » reculée pour les petits personnages.
 - **Aucun essai sur un vrai téléphone.**
 
 ## Ce qui empêcherait encore de commencer la production
