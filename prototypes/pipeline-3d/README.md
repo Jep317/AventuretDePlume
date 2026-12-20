@@ -232,6 +232,7 @@ await b.porter(await Piece.lire(res, 'barnabe', 'bonnet_nuit')); b.retirer('bonn
 
 À chaque image, dans cet ordre : `mouvoir`, le geste s'il y en a un (`geste.poser(t)`),
 `poserPieds`, `exprimer`, `yeux`, `pendre`. `src/main.ts` est l'exemple complet (la page d'aperçu).
+La page d'aperçu a deux modes. **Scène** : le geste de la pomme, avec le vestiaire à mettre ou enlever (non contrôlé hors de la tenue de nuit). **Atelier** : les 17 mouvements (un par un ou « Tous à la suite »), le vestiaire d'essai, les objets posés à côté (vue « Large »), expressions et tenues. Les objets ne sont pas manipulés : seul le geste de la pomme existe.
 
 ## Ce qui est commun, ce qui est propre à un personnage
 

@@ -7,10 +7,11 @@ import {
   AmbientLight, BoxGeometry, CapsuleGeometry, CircleGeometry, Color, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   PCFSoftShadowMap, PerspectiveCamera, Scene as Scene3, SkeletonHelper, SkinnedMesh, SphereGeometry, SRGBColorSpace, Texture, Vector3, WebGLRenderer,
 } from 'three'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { Piece, type Fiche, type FichePiece, Personnage } from './personnage'
 import { PLAN, PrendreMontrer, type Plan } from './prise'
-import { Releve, Tableau, type DefTableau, type Ressources } from './tableau'
+import { Releve, Tableau, type DefTableau, type FicheObjet, type Ressources } from './tableau'
 import './page.css'
 
 // ─── Les fichiers de l'atelier, rangés dans la page ──────────────────────────────────────────────
@@ -148,7 +149,7 @@ async function plateau(id: string): Promise<Plateau> {
 // ─── L'état de la page ───────────────────────────────────────────────────────────────────────
 let P!: Plateau
 let mode: 'scene' | 'seul' = params.get('mode') === 'seul' ? 'seul' : 'scene'
-const atelier = { mouvement: 'repos', expression: 'neutre', parle: false, regard: true }
+const atelier = { mouvement: 'repos', expression: 'neutre', parle: false, regard: true, suite: false }
 let t = 0
 let vitesse = 1
 let joue = !params.has('pause')
@@ -205,7 +206,7 @@ function cadrer(nom: string): void {
   const k = H / 1.3
   const seul = mode === 'seul'
   const V: Record<string, number[]> = seul
-    ? { face: [C.x + 0.5 * k, H * 0.75, C.z - 3.3 * k, C.x, H * 0.5, C.z], cote: [C.x + 3.3 * k, H * 0.7, C.z - 0.3, C.x, H * 0.5, C.z], main: [C.x + 0.9 * k, H * 0.75, C.z - 1.3 * k, C.x - 0.2 * k, H * 0.45, C.z - 0.1], visage: [C.x + 0.25 * Math.max(k, 0.8), H * 0.9, C.z - 1.5 * Math.max(k, 0.8), C.x, H * 0.8, C.z], profil: [C.x + 1.3 * Math.max(k, 0.8), H * 0.8, C.z - 0.3 * k, C.x, H * 0.8, C.z - 0.3 * k] }
+    ? { face: [C.x + 0.5 * k, H * 0.75, C.z - 3.3 * k, C.x, H * 0.5, C.z], large: [C.x - 0.45 * k, H * 1.0, C.z - 4.6 * k, C.x - 0.28 * k, H * 0.45, C.z],  cote: [C.x + 3.3 * k, H * 0.7, C.z - 0.3, C.x, H * 0.5, C.z], main: [C.x + 0.9 * k, H * 0.75, C.z - 1.3 * k, C.x - 0.2 * k, H * 0.45, C.z - 0.1], visage: [C.x + 0.25 * Math.max(k, 0.8), H * 0.9, C.z - 1.5 * Math.max(k, 0.8), C.x, H * 0.8, C.z], profil: [C.x + 1.3 * Math.max(k, 0.8), H * 0.8, C.z - 0.3 * k, C.x, H * 0.8, C.z - 0.3 * k] }
     : { face: [C.x + 1.5, 1.25, C.z - 3.4, C.x - 0.05, 0.66 * Math.max(k, 0.85), C.z - 0.15], cote: [C.x + 3.6, 1.0, C.z - 0.35, C.x, 0.6, C.z - 0.25], main: [C.x + 0.85, 1.05, C.z - 1.25, C.x - 0.13, 0.62, C.z - 0.38], visage: [C.x + 0.35 * k, H * 0.92, C.z - 1.55 * k, C.x, H * 0.8, C.z] }
   const v = V[nom] ?? V.face
   camera.position.set(v[0], v[1], v[2])
@@ -214,28 +215,96 @@ function cadrer(nom: string): void {
   document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((x) => x.classList.toggle('actif', x.dataset.vue === nom))
 }
 
-// ─── L'atelier : mouvements, expressions, tenues, pièces ─────────────────────────────────────────
+// ─── L'atelier : mouvements, expressions, tenues, vestiaire, objets ──────────────────────────────
 const NOMS: Record<string, string> = { '': 'sans vêtement', neutre: 'neutre', content: 'content', surpris: 'surpris', triste: 'triste', fache: 'fâché', endormi: 'endormi' }
+const MVT: Record<string, string> = { repos: 'repos', pencher: 'se pencher', saluer: 'saluer', oui: 'oui', non: 'non', joie: 'joie', triste: 'triste', hausser: 'hausser les épaules', etirer: "s'étirer", sursauter: 'sursauter', incliner: "s'incliner", accroupir: "s'accroupir", montrerL: 'montrer (gauche)', montrerR: 'montrer (droite)', trepigner: 'trépigner', balancer: 'se balancer', derriere: 'regarder derrière' }
+const PREMIERS = ['repos', 'pencher', 'saluer', 'oui', 'non', 'joie', 'triste']
+/** Les six pièces du vestiaire d'essai (les autres sont la tenue de nuit de la scène). */
+const VESTIAIRE = ['casquette', 'lunettes', 'echarpe', 'sac_dos', 'sacoche', 'bottes']
 function panneau(): void {
   const f = P.b.fiche
   const bout = (attr: string, v: string, texte: string, on: boolean) => `<button data-${attr}="${v}" class="${on ? 'actif' : ''}">${texte}</button>`
-  $('#atelier').innerHTML = `
-    <h3>Mouvements (la même bibliothèque pour tous)</h3>
-    <span class="groupe">${f.mouvements.map((m) => bout('mvt', m.nom, m.nom, atelier.mouvement === m.nom)).join('')}</span>
+  const mvts = (liste: string[]) => liste.map((m) => bout('mvt', m, MVT[m] ?? m, atelier.suite ? mouvementSuite(t).m.nom === m : atelier.mouvement === m)).join('')
+  const noms = f.mouvements.map((m) => m.nom)
+  const vest = VESTIAIRE.filter((k) => P.pieces.has(k))
+  const autres = [...P.pieces.keys()].filter((k) => !VESTIAIRE.includes(k))
+  const pieces = (liste: string[]) => liste.map((k) => bout('piece', k, P.pieces.get(k)!.nom, P.b.pieces.has(k))).join('')
+  const vestiaire = `
+    <h3>Vestiaire d'essai</h3>
+    <span class="groupe">${pieces(vest)}</span>
+    <span class="groupe" style="margin-top:4px">${bout('tout', 'mettre', 'Tout mettre', false)}${bout('tout', 'enlever', 'Tout enlever', false)}</span>
+    ${autres.length ? `<h3>Tenue de nuit (pièces)</h3><span class="groupe">${pieces(autres)}</span>` : ''}`
+  if (mode === 'scene') {
+    $('#atelier').innerHTML = `${vestiaire}
+    <p>Le geste de la pomme n'a été contrôlé qu'avec la tenue de nuit : avec d'autres pièces, ce que tu vois n'est pas vérifié.</p>`
+  } else {
+    $('#atelier').innerHTML = `
+    <h3>Mouvements</h3>
+    <span class="groupe">${mvts(noms.filter((m) => PREMIERS.includes(m)))}</span>
+    <h3>Nouveaux mouvements</h3>
+    <span class="groupe">${mvts(noms.filter((m) => !PREMIERS.includes(m)))}</span>
+    <span class="groupe" style="margin-top:4px">${bout('opt', 'suite', 'Tous à la suite', atelier.suite)}</span>
+    ${vestiaire}
+    <h3>Objets</h3>
+    <span class="groupe">${OBJETS.map((o) => bout('objet', o, NOM_OBJET[o], etalage.montres.has(o))).join('')}</span>
+    <p>Posés à côté de lui (vue « Large »). Il ne sait encore prendre que la pomme, en mode Scène : la lettre (pince), le colis (deux mains), la chaise (s'asseoir) et la boîte (glisser dans la fente) attendent leurs gestes.</p>
     <h3>Expressions</h3>
     <span class="groupe">${Object.keys(f.expressions).map((e) => bout('expr', e, NOMS[e] ?? e, atelier.expression === e)).join('')}</span>
     <span class="groupe" style="margin-top:4px">${bout('opt', 'parle', 'Il parle', atelier.parle)}${bout('opt', 'regard', 'Suit du regard', atelier.regard)}</span>
     <h3>Tenue peinte</h3>
     <span class="groupe">${Object.keys(f.images).map((n) => bout('tenue', n, NOMS[n] ?? n, P.tenue === n)).join('')}</span>
-    <h3>Pièces portées</h3>
-    <span class="groupe">${[...P.pieces.values()].map((p) => bout('piece', p.id, p.nom, P.b.pieces.has(p.id))).join('') || '<i>aucune</i>'}</span>
-    <p>${f.mouvements.find((m) => m.nom === atelier.mouvement)?.quoi ?? ''}</p>`
+    <p>${atelier.suite ? `En cours : ${MVT[mouvementSuite(t).m.nom] ?? ''}. ` : f.mouvements.find((m) => m.nom === atelier.mouvement)?.quoi ?? ''}</p>
+`
+  }
   const sur = (attr: string, fn: (v: string) => void | Promise<void>) => $('#atelier').querySelectorAll<HTMLButtonElement>(`[data-${attr}]`).forEach((x) => (x.onclick = async () => { await fn(x.dataset[attr]!); panneau() }))
-  sur('mvt', (v) => { atelier.mouvement = v; t = 0 })
+  sur('mvt', (v) => { atelier.mouvement = v; atelier.suite = false; t = 0 })
   sur('expr', (v) => { atelier.expression = v })
-  sur('opt', (v) => { atelier[v as 'parle' | 'regard'] = !atelier[v as 'parle' | 'regard'] })
+  sur('opt', (v) => { atelier[v as 'parle' | 'regard' | 'suite'] = !atelier[v as 'parle' | 'regard' | 'suite']; if (v === 'suite') t = 0 })
   sur('tenue', (v) => mettreTenue(v))
   sur('piece', (v) => mettrePiece(v, !P.b.pieces.has(v)))
+  sur('tout', (v) => { for (const k of vest) mettrePiece(k, v === 'mettre') })
+  sur('objet', (v) => montrerObjet(v, !etalage.montres.has(v)))
+}
+
+// ─── Les objets à manipuler, posés à côté du personnage dans l'atelier ───────────────────────────
+const OBJETS = ['pomme', 'lettre', 'colis', 'chaise', 'boite_lettres']
+const NOM_OBJET: Record<string, string> = { pomme: 'Pomme', lettre: 'Lettre', colis: 'Colis', chaise: 'Chaise', boite_lettres: 'Boîte aux lettres' }
+/** Où chacun est posé, en tailles du personnage : à sa gauche (x+), à sa droite (x−), devant lui (z−). */
+const PLACE: Record<string, [number, number, number]> = { pomme: [-0.22, -0.5, 0], lettre: [0.16, -0.55, 0.4], colis: [0.45, -0.35, 0.3], chaise: [0.68, 0.3, 0.5], boite_lettres: [1.02, 0, 0.25] }
+const etalage = { groupe: new Group(), montres: new Set<string>(), modeles: new Map<string, { racine: Group; fiche: FicheObjet }>() }
+monde.add(etalage.groupe)
+async function modeleObjet(id: string) {
+  let o = etalage.modeles.get(id)
+  if (!o) {
+    const fiche = FICHES[`../modele/objets/${id}.json`] as FicheObjet
+    const scene = (await new GLTFLoader().parseAsync(octets(GLB[`../modele/objets/${id}.glb`]), '')).scene
+    const mat = new MeshStandardMaterial({ map: await image(`objets/${fiche.images['']}`), roughness: id === 'pomme' ? 0.45 : 0.75 })
+    scene.traverse((x) => { if ((x as Mesh).isMesh) { (x as Mesh).material = mat; x.castShadow = x.receiveShadow = true } })
+    const racine = new Group()
+    racine.add(scene)
+    o = { racine, fiche }
+    etalage.modeles.set(id, o)
+  }
+  return o
+}
+async function montrerObjet(id: string, on: boolean): Promise<void> {
+  const o = await modeleObjet(id)
+  if (on) { etalage.montres.add(id); etalage.groupe.add(o.racine) } else { etalage.montres.delete(id); etalage.groupe.remove(o.racine) }
+  placerObjets()
+}
+/** Pose les objets montrés autour du personnage (repère du personnage : il regarde vers z+ du sien). */
+function placerObjets(): void {
+  etalage.groupe.visible = mode === 'seul'
+  if (!P) return
+  const H = P.b.fiche.taille
+  for (const id of etalage.montres) {
+    const { racine, fiche } = etalage.modeles.get(id)!
+    const [x, z, lacet] = PLACE[id]
+    racine.position.set(x * H, fiche.pose.hauteur, -z * H)
+    racine.quaternion.identity()
+    P.b.versMonde(racine.position)
+    racine.rotation.y = P.b.racine.rotation.y + lacet
+  }
 }
 async function mettreTenue(nom: string): Promise<void> {
   P.tenue = nom
@@ -292,10 +361,22 @@ function ecrireMesures(): void {
 // ─── Le lecteur ──────────────────────────────────────────────────────────────
 const temps = $<HTMLInputElement>('#temps')
 const ETAPES: [number, string][] = [[0, 'regarde la pomme'], [1, 'se penche et avance la main'], [2.9, 'la prend'], [3.4, 'la lève'], [4.9, 'la regarde'], [6.9, 'la repose'], [8.75, 'lâche et se redresse'], [10.6, '']]
+type Mvt = Fiche['mouvements'][number]
+const dureeDe = (m: Mvt) => (m.genre === 'boucle' ? m.duree * 2 : m.genre === 'pose' ? m.duree * 2 + 2 : m.duree + 1)
 function duree(): number {
   if (mode === 'scene') return P.geste.duree
-  const m = P.b.fiche.mouvements.find((x) => x.nom === atelier.mouvement)!
-  return m.genre === 'boucle' ? m.duree * 2 : m.genre === 'pose' ? m.duree * 2 + 2 : m.duree + 1
+  if (atelier.suite) return P.b.fiche.mouvements.reduce((s, m) => s + dureeDe(m), 0)
+  return dureeDe(P.b.fiche.mouvements.find((x) => x.nom === atelier.mouvement)!)
+}
+/** « Tous à la suite » : quel mouvement joue à l'instant t, et depuis quand. */
+function mouvementSuite(t: number): { m: Mvt; t: number } {
+  let reste = t
+  const L = P.b.fiche.mouvements
+  for (const m of L) {
+    if (reste < dureeDe(m)) return { m, t: reste }
+    reste -= dureeDe(m)
+  }
+  return { m: L[L.length - 1], t: dureeDe(L[L.length - 1]) }
 }
 const lisse = (x: number) => { const k = Math.min(Math.max(x, 0), 1); return k * k * (3 - 2 * k) }
 // « Suit du regard » : comme quelqu'un qui regarde autour de lui. Le regard saute d'un point à
@@ -311,11 +392,15 @@ function regardAtelier(t: number, hauteurYeux: number, H: number): Vector3 {
   const x = a[0] + (b[0] - a[0]) * k, y = a[1] + (b[1] - a[1]) * k
   return new Vector3(x * H, hauteurYeux + y * H, 2 * H)
 }
+let dernier = ''
 function poserSeul(): void {
   const b = P.b
-  const m = b.fiche.mouvements.find((x) => x.nom === atelier.mouvement)!
-  const couches = m.genre === 'boucle' ? [] : m.genre === 'pose' ? [{ nom: m.nom, u: lisse(t / m.duree) - lisse((t - m.duree - 1.2) / m.duree) }] : [{ nom: m.nom, t }]
-  b.mouvoir(t, couches)
+  const ici = atelier.suite ? mouvementSuite(t) : { m: b.fiche.mouvements.find((x) => x.nom === atelier.mouvement)!, t }
+  const m = ici.m
+  const tm = ici.t
+  const couches = m.genre === 'boucle' ? [] : m.genre === 'pose' ? [{ nom: m.nom, u: lisse(tm / m.duree) - lisse((tm - m.duree - 1.2) / m.duree) }] : [{ nom: m.nom, t: tm }]
+  b.mouvoir(tm, couches)
+  if (atelier.suite && m.nom !== dernier) { dernier = m.nom; panneau() }
   b.poserPieds()
   const clin = Math.max(0, 1 - Math.abs((t % 3.1) - 0.4) / 0.09)
   b.exprimer({ [atelier.expression]: 1 }, { paupieres: clin * 0.92, machoire: atelier.parle ? Personnage.parole(t) : 0 })
@@ -366,8 +451,9 @@ async function choisir(id: string, m = mode): Promise<void> {
   preparerVolumes()
   t = 0
   temps.max = String(duree())
-  $('#atelier').hidden = mode !== 'seul'
-  if (mode === 'seul') panneau()
+  $('#atelier').hidden = false
+  panneau()
+  placerObjets()
   document.querySelectorAll<HTMLButtonElement>('[data-perso]').forEach((x) => x.classList.toggle('actif', x.dataset.perso === id))
   document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((x) => x.classList.toggle('actif', x.dataset.mode === mode))
   for (const [peau, mat] of P.matieres) peau.material = fil ? filDeFer : mat
@@ -441,7 +527,7 @@ Object.assign(window, {
     voir(temps_: number, vue?: string) { t = temps_; joue = false; if (vue) cadrer(vue); image_() },
     option(nom: string, on: boolean) { voir[nom]?.(on) },
     camera(px: number, py: number, pz: number, tx: number, ty: number, tz: number) { camera.position.set(px, py, pz); orbit.target.set(tx, ty, tz); orbit.update(); image_() },
-    async regler(o: { perso?: string; mode?: 'scene' | 'seul'; mouvement?: string; expression?: string; parle?: boolean; regard?: boolean; tenue?: string; pieces?: Record<string, boolean> }) {
+    async regler(o: { objets?: string[]; suite?: boolean; perso?: string; mode?: 'scene' | 'seul'; mouvement?: string; expression?: string; parle?: boolean; regard?: boolean; tenue?: string; pieces?: Record<string, boolean> }) {
       if (o.perso || o.mode) await choisir(o.perso ?? P.id, o.mode ?? mode)
       if (o.mouvement) atelier.mouvement = o.mouvement
       if (o.expression) atelier.expression = o.expression
@@ -449,7 +535,9 @@ Object.assign(window, {
       if (o.regard !== undefined) atelier.regard = o.regard
       if (o.tenue !== undefined) await mettreTenue(o.tenue)
       for (const [k, on] of Object.entries(o.pieces ?? {})) mettrePiece(k, on)
-      if (mode === 'seul') panneau()
+      for (const id of o.objets ?? []) await montrerObjet(id, true)
+      if (o.suite !== undefined) atelier.suite = o.suite
+      panneau()
       image_()
     },
     compter,
