@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ADVICE_GAP_MS, AdviceBook, adviceFor } from './advice'
+import { ADVICE_GAP_MS, AdviceBook, adviceFor, bubbleOnSuccess } from './advice'
 
 describe('adviceFor', () => {
   it('lettre muette prononcée', () => {
@@ -65,5 +65,21 @@ describe('AdviceBook', () => {
     expect(b.pick(muette, 1, ADVICE_GAP_MS)).toBe(muette!.short)
     b.reset()
     expect(b.pick(muette, 0, 0)).toBe(muette!.text)
+  })
+})
+
+describe('bubbleOnSuccess (bulle quand le mot est bien lu)', () => {
+  it('conseil « Presque ! » déjà fini de dire, puis le mot relu et validé : la bulle félicite', () => {
+    // Capture de Jérémie (« imprudent », avant : « impuni » accepté) : le conseil restait affiché.
+    expect(bubbleOnSuccess({ speaking: false, advising: false, aboutItem: true })).toBe('cheer')
+  })
+  it('conseil pas encore commencé (court délai avant la voix) : remplacé aussi', () => {
+    expect(bubbleOnSuccess({ speaking: false, advising: true, aboutItem: true })).toBe('cheer')
+  })
+  it('lu pendant que Plume parle : la bulle félicite', () => {
+    expect(bubbleOnSuccess({ speaking: true, advising: false, aboutItem: false })).toBe('cheer')
+  })
+  it('bulle neutre (consigne déjà dite) : rien ne change', () => {
+    expect(bubbleOnSuccess({ speaking: false, advising: false, aboutItem: false })).toBe('keep')
   })
 })

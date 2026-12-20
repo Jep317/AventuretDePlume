@@ -2,10 +2,10 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import type { Go } from '../App'
 import { line } from '../data/dialogues'
 import { itemsOf, lectureOf, lectureRef, type Lecture } from '../data/lectures'
-import { say, sayAdvice, sayParts, sayText, stopSpeaking, voiceActive, voiceEndedAt, voiceOverlap } from '../audio/voice'
+import { isAdvising, say, sayAdvice, sayParts, sayText, stopSpeaking, voiceActive, voiceEndedAt, voiceOverlap } from '../audio/voice'
 import { echoState } from '../audio/echo'
 import { netSound } from '../audio/voicing'
-import { AdviceBook, adviceFor, type FaultInfo } from '../engine/advice'
+import { AdviceBook, adviceFor, bubbleOnSuccess, type FaultInfo } from '../engine/advice'
 import { sfx } from '../audio/sfx'
 import { listen, type Listener, type MicState } from '../audio/listen'
 import { MicHelp } from '../components/MicHelp'
@@ -177,6 +177,8 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
    *   vient de dire.
    */
   const advice = useRef(new AdviceBook())
+  /** La bulle parle de l'élément affiché (conseil, rappel) : à remplacer dès qu'il est bien lu. */
+  const bubbleAboutItem = useRef(false)
   /** Ce que Plume a dit pendant un morceau du micro, et s'il faut l'ignorer. */
   const plumeOver = (startAt: number, endAt: number) => {
     const ov = voiceOverlap(startAt, endAt)
@@ -198,6 +200,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     clearTimeout(nudgeTimer.current)
     setMood('encourage')
     setText(sayAdvice(t))
+    bubbleAboutItem.current = true
     armNudge()
     return true
   }
@@ -216,6 +219,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     clearTimeout(nudgeTimer.current)
     setMood('encourage')
     setText(sayAdvice(line('readingNoisy')))
+    bubbleAboutItem.current = true
     armNudge()
     return true
   }
@@ -239,6 +243,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
       st.current.nudged = true
       setMood('encourage')
       setText(say('readingNudge'))
+      bubbleAboutItem.current = true
     }
     nudgeTimer.current = setTimeout(fire, delay)
   }
@@ -278,10 +283,12 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     if (s.busy) return
     s.busy = true
     // L'enfant a lu pendant que Plume parlait (consigne, conseil) : elle se tait, la bulle félicite.
-    if (voiceActive()) {
+    // Un conseil déjà fini de dire (« Presque ! … ») ne doit pas rester affiché sur le mot validé.
+    if (bubbleOnSuccess({ speaking: voiceActive(), advising: isAdvising(), aboutItem: bubbleAboutItem.current }) === 'cheer') {
       stopSpeaking()
       setText(line('readingCheer'))
     }
+    bubbleAboutItem.current = false
     // Ce qui a déjà été entendu ne doit pas compter pour l'élément suivant.
     if (lastIdx.current) consumed.current.set(lastIdx.current, lastText.current)
     const i = s.index
@@ -349,7 +356,10 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
         const first = s.warned.size === 0
         s.warned.add(s.index)
         setMood('encourage')
-        if (first) setText(say('readingPairWatch'))
+        if (first) {
+          setText(say('readingPairWatch'))
+          bubbleAboutItem.current = true
+        }
       }
     }
   }
@@ -533,7 +543,10 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
         const first = s.warned.size === 0
         s.warned.add(i)
         setMood('encourage')
-        if (first) setText(say('readingPairWatch'))
+        if (first) {
+          setText(say('readingPairWatch'))
+          bubbleAboutItem.current = true
+        }
       }
     }
   }

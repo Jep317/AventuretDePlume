@@ -181,3 +181,13 @@ export class AdviceBook {
     this.last = -Infinity
   }
 }
+
+/**
+ * Bulle de Plume quand l'élément vient d'être bien lu. Elle remplace (sans parler) ce qui parlait de
+ * l'élément : conseil (« Presque ! … ») ou rappel, même déjà fini de dire, sinon la bulle le montre
+ * encore sur le mot validé et sur le suivant. `advising` couvre aussi le court délai avant que le
+ * conseil ne commence à être dit.
+ */
+export function bubbleOnSuccess(s: { speaking: boolean; advising: boolean; aboutItem: boolean }): 'cheer' | 'keep' {
+  return s.speaking || s.advising || s.aboutItem ? 'cheer' : 'keep'
+}
