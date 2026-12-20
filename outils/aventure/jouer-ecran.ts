@@ -257,12 +257,21 @@ export async function jouer(adresse: string, o: Options): Promise<number> {
     for (let n = lettres; n >= 5 && !chemin; n--) chemin = search(H, ctx, { depuis: e, but: (x) => fini(x) && livrees(x) >= n, jourMax: 2, limite: 200_000 })
     if (!chemin) throw new Error('Aucun chemin vers la fin du prologue')
     for (const a of chemin) e = await agir(e, a)
-    // Après la fin : ce que l'écran propose encore.
-    const scene = sceneOf(H, e, ctx)
     await coup(e, 'libre, après la fin', '.av', null, async () => {})
     console.log(`Fin du prologue : ${fini(e) ? 'oui' : 'NON'}, ${livrees(e)} lettres livrées, jour ${e.jour} (${e.moment}), ${e.lieu}.`)
-    console.log(`Après la fin, l’écran propose : ${[...scene.moments.map((m) => m.id), ...scene.sorties.map((s) => `aller ${s.vers}`), ...scene.attentes.map((x) => x.bouton)].join(' ; ') || 'rien'}.`)
     if (!fini(e)) code = 1
+    // Après la fin : tout ce qui reste à jouer dans ce qui est livré (le journal du lendemain), tant qu'il reste un moment jamais joué.
+    const joues = (x: Etat) => new Set(x.journal.map((l) => l.source))
+    const restants = (x: Etat) => H.moments.filter((m) => !m.auto && m.fois === 'une' && !joues(x).has(m.id)).map((m) => m.id)
+    for (let garde = 0; garde < 20 && restants(e).length; garde++) {
+      const avant = restants(e).length
+      const suite = search(H, ctx, { depuis: e, but: (x) => restants(x).length < avant, jourMax: e.jour + 2, limite: 50_000 })
+      if (!suite) break
+      for (const a of suite) e = await agir(e, a)
+    }
+    const scene = sceneOf(H, e, ctx)
+    console.log(`Moments jamais joués à la fin : ${restants(e).join(', ') || 'aucun'}. Jour ${e.jour} (${e.moment}), ${e.lieu}.`)
+    console.log(`L’écran propose encore : ${[...scene.moments.map((m) => m.id), ...scene.sorties.map((s) => `aller ${s.vers}`), ...scene.attentes.map((x) => x.bouton)].join(' ; ') || 'rien'}.`)
   } catch (x) {
     console.error(String(x instanceof Error ? x.message : x))
     code = 1

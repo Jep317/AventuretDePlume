@@ -7,7 +7,7 @@ import { indexOf } from '../noyau/etat'
 import { casesOf, expectedCase, issueAt, type Geste } from '../noyau/gestes'
 import { sceneOf, type Scene } from '../noyau/scene'
 import { dictatedWord, textToShow } from '../noyau/textes'
-import type { Action, Case, Ecriture, Etat, Issue } from '../noyau/types'
+import type { Action, Case, Ecriture, Etat, Issue, Recompense } from '../noyau/types'
 import { aidAfter, type Aide } from '../noyau/voix'
 import { compareLetters, cutText, isWord } from '../socle/aides'
 import { dictableWords, type Surete } from '../socle/dictables'
@@ -39,6 +39,9 @@ const MOMENT_DIRECT = typeof location !== 'undefined' && location.hash === '#col
 const plain = (id: string) => (id.split('.').pop() ?? id).replace(/-/g, ' ')
 const nameOf = (id: string) => ix.personnages.get(id)?.nom ?? ix.objets.get(id)?.nom ?? plain(id)
 const fontOf = (e: Ecriture | undefined) => (e === 'attachee' ? 'av-attachee' : 'av-imprimerie')
+
+/** Tout ce qu'une récompense apporte, dit en clair : gemmes, coffres, objets. */
+const prize = (r: Recompense) => [r.gemmes ? `${r.gemmes} gemmes` : '', r.coffres ? (r.coffres > 1 ? `${r.coffres} coffres` : 'un coffre') : '', ...(r.objets ?? []).map(nameOf)].filter(Boolean).join(', ') || plain(r.id)
 
 const NOM_AIDE: Record<Aide, string> = { situer: 'situer', comparer: 'comparer', decouper: 'découper en syllabes', 'lire-ensemble': 'lire ensemble' }
 
@@ -102,7 +105,7 @@ export default function AventureEssai() {
       {hasTableau(scene.lieu) && <p className="av-note av-tourne">Tourne le téléphone : l’image prend tout l’écran.</p>}
 
       {!seance.enregistre && <p className="av-note">Le navigateur refuse d’enregistrer : la partie continue, mais elle ne sera pas gardée.</p>}
-      {seance.gagne.length > 0 && <p className="av-gagne">Gagné : {seance.gagne.map((r) => (r.gemmes ? `${r.gemmes} gemmes` : plain(r.id))).join(', ')}</p>}
+      {seance.gagne.length > 0 && <p className="av-gagne">Gagné : {seance.gagne.map(prize).join(', ')}</p>}
       {retour && <Feedback retour={retour} />}
 
       {attente && hasTableau(scene.lieu) && <Tableau scene={scene} etat={etat} actifs={new Set()} rendu={rendu} />}
