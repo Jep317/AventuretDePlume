@@ -77,7 +77,7 @@ export function makeFilm(room: Room, barnabe: Character, plume: Character): Film
   const head = new Vector3(2, 1, -1)
   let lastWritten = -1
   let lastFold = -100
-  const crumb0 = room.crumbs.map((_, i) => new Vector3(1.08 - i * 0.125 + (hash(i + 40) - 0.5) * 0.05, 0.006, BARNABE_SPOTS.SWEEP_Z + 0.33 + hash(i + 60) * 0.18))
+  const crumb0 = room.crumbs.map((_, i) => new Vector3(1.3 - i * 0.125 + (hash(i + 40) - 0.5) * 0.05, 0.006, BARNABE_SPOTS.SWEEP_Z + 0.3 + hash(i + 60) * 0.24))
 
   const applyProps = (t: number) => {
     const rb = barnabe.rig
@@ -123,18 +123,21 @@ export function makeFilm(room: Room, barnabe: Character, plume: Character): Film
     // Les miettes : chaque coup de balai pousse devant lui celles qu'il rencontre.
     room.crumbs.forEach((c, i) => {
       let x = crumb0[i].x
+      let z = crumb0[i].z
       let pushed = 0
       for (let k = 0; k < T.strokes; k++) {
         const q = props.strokes[k]
         if (q <= 0) continue
-        const xa = BARNABE_SPOTS.sweepX(k)
-        const headX = lerp(xa + 0.36, xa - 0.34, q) - 0.04 - hash(i + 5) * 0.07
-        if (x <= xa + 0.4 && x > headX) {
+        const from = BARNABE_SPOTS.sweepHead(k, 0, _v).x
+        const at = BARNABE_SPOTS.sweepHead(k, q, _v)
+        const headX = at.x - 0.04 - hash(i + 5) * 0.07
+        if (x <= from + 0.03 && x > headX) {
           x = headX
+          z = lerp(z, at.z + (hash(i + 60) - 0.5) * 0.2, clamp(q * 1.5))
           pushed += q
         }
       }
-      c.position.set(x, 0.006, lerp(crumb0[i].z, BARNABE_SPOTS.SWEEP_Z + 0.41, clamp(pushed * 0.35)))
+      c.position.set(x, 0.006, z)
       c.rotation.y = hash(i + 20) * 6 + pushed * 2
     })
     room.puffs.forEach((m, i) => {

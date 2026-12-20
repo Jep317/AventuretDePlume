@@ -102,6 +102,7 @@ export function newProps(): Props {
 const F = new Frames()
 const _d = new Vector3()
 const _s = new Vector3()
+const _c = new Vector3()
 
 /** Un point donné par rapport au bassin, en ne tenant compte que de la direction du corps. */
 export function yawPoint(p: Pose, x: number, yWorld: number, z: number, out = new Vector3()): Vector3 {
@@ -124,6 +125,8 @@ export function hold(p: Pose, shape: Shape, side: 'L' | 'R', grip: Vector3, axis
   _d.normalize()
   const hand = side === 'L' ? p.handL : p.handR
   _s.copy(grip).addScaledVector(_d, -back)
+  // Un manche se tient DEVANT la paume, pas au milieu de la main : le poignet recule d'autant.
+  if (axis && shape.palm) _s.addScaledVector(_c.crossVectors(axis, _d).normalize(), -shape.palm)
   hand.lerp(_s, clamp(w))
   const ax = side === 'L' ? p.axisL : p.axisR
   if (axis) ax.copy(axis).multiplyScalar(clamp(w))

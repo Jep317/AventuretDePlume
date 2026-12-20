@@ -317,6 +317,8 @@ export class Chain {
   damping = 0.9
   /** Vers où regarde le plat d'un ruban (pour une chaîne aplatie). */
   hint = new Vector3(0, 0, 1)
+  /** Les boules que la chaîne contourne (une tête, un ventre) : elle se pose dessus au lieu d'y entrer. */
+  avoid: { c: Vector3; r: number }[] = []
   private started = false
 
   constructor(private n: number, private len: number, m: M, private radius: (i: number) => number, flat = 1, tip?: Object3D) {
@@ -373,6 +375,11 @@ export class Chain {
           const d = v.length() || 1e-6
           b.copy(a).addScaledVector(v, this.len / d)
           if (b.y < this.floor) b.y = this.floor
+          for (const o of this.avoid) {
+            const R = o.r + this.radius(i)
+            const dd = b.distanceTo(o.c)
+            if (dd < R && dd > 1e-6) b.sub(o.c).multiplyScalar(R / dd).add(o.c)
+          }
         }
       }
     }

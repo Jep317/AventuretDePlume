@@ -52,8 +52,18 @@ function stride(w: Walk, t: number, t0: number, t1: number): number {
 }
 
 // ─── Le balai ────────────────────────────────────────────────────────────────
-const GRIP_LOW = 0.6
-const GRIP_TOP = 0.95
+//
+// Barnabé a le ventre rond et les bras courts : le balai se tient EN TRAVERS du corps, la main
+// droite en haut devant l'épaule droite, la main gauche plus bas devant le ventre, la tête du
+// balai posée devant lui sur sa gauche. Rien ne passe alors par la tête ni par le buste.
+const GRIP_LOW = 0.74
+const GRIP_TOP = 1.07
+const GRIP_CARRY = 0.5
+/** Le coup de balai : l'ensemble corps + balai tourne de ±SWEEP_TURN, le bassin se déplace de ±SWEEP_SWAY. */
+const SWEEP_TURN = 0.22
+const SWEEP_SWAY = 0.11
+const HEAD_AT = { x: 0.52, z: 0.52 }
+const TOP_AT = { x: -0.15, y: 0.79, z: 0.3 }
 
 function broomDir(props: Props, out: Vector3): Vector3 {
   return out.copy(props.broomTop).sub(props.broomHead).normalize()
@@ -61,11 +71,11 @@ function broomDir(props: Props, out: Vector3): Vector3 {
 function broomGrip(props: Props, s: number, out: Vector3): Vector3 {
   return out.copy(props.broomHead).addScaledVector(broomDir(props, dir), s)
 }
-/** Le balai porté à la main gauche, comme un bâton de marche. */
+/** Le balai porté de la main gauche, droit le long du corps, la tête juste au-dessus du sol. */
 function carryBroom(p: Pose, props: Props): void {
   const dy = p.hip.y - S.stand
-  yawPoint(p, 0.27, 0.1 + dy, 0.3, props.broomHead)
-  yawPoint(p, 0.24, 1.2 + dy, -0.1, props.broomTop)
+  yawPoint(p, 0.36, 0.05 + dy, 0.2, props.broomHead)
+  yawPoint(p, 0.43, 1.2 + dy, 0.03, props.broomTop)
   props.broomHint.set(Math.cos(p.yaw), 0, -Math.sin(p.yaw))
 }
 function restBroom(props: Props): void {
@@ -73,9 +83,10 @@ function restBroom(props: Props): void {
   props.broomTop.set(BROOM.restTop.x, Math.sqrt(BROOM.length ** 2 - (BROOM.restHead.z - BROOM.restTop.z) ** 2), BROOM.restTop.z)
   props.broomHint.set(1, 0, 0)
 }
-function holdBroom(p: Pose, props: Props, low: number, top: number): void {
+/** `at` : à quelle distance de la tête du balai la main gauche le tient. */
+function holdBroom(p: Pose, props: Props, low: number, top: number, at = GRIP_CARRY): void {
   if (low > 0) {
-    broomGrip(props, GRIP_LOW, v1)
+    broomGrip(props, at, v1)
     hold(p, S, 'L', v1, broomDir(props, v2), low)
     p.gripL = lerp(p.gripL, 1, clamp(low * 1.5 - 0.5))
   }
@@ -85,8 +96,35 @@ function holdBroom(p: Pose, props: Props, low: number, top: number): void {
     p.gripR = lerp(p.gripR, 1, clamp(top * 1.5 - 0.5))
   }
 }
+/** Où est la tête du balai pendant le coup k, à l'avancement q (0 à 1) : sert aussi aux miettes. */
+function sweepHead(k: number, q: number, out: Vector3): Vector3 {
+  const h = 1 - 2 * q
+  const a = SWEEP_TURN * h
+  const c = Math.cos(a)
+  const s = Math.sin(a)
+  return out.set(sweepX(k) + SWEEP_SWAY * h + HEAD_AT.x * c + HEAD_AT.z * s, 0, SWEEP_Z - HEAD_AT.x * s + HEAD_AT.z * c)
+}
+/** Le balai tenu à deux mains : tourné de `a` autour du corps, la tête soulevée de `lift`. */
+function sweepBroom(p: Pose, a: number, lift: number, props: Props): void {
+  const c = Math.cos(p.yaw + a)
+  const s = Math.sin(p.yaw + a)
+  const dy = p.hip.y - S.stand
+  v1.set(p.hip.x + TOP_AT.x * c + TOP_AT.z * s, TOP_AT.y + dy, p.hip.z - TOP_AT.x * s + TOP_AT.z * c)
+  v2.set(p.hip.x + HEAD_AT.x * c + HEAD_AT.z * s, 0.012 + lift, p.hip.z - HEAD_AT.x * s + HEAD_AT.z * c)
+  dir.copy(v1).sub(v2).normalize()
+  props.broomHead.copy(v1).addScaledVector(dir, -GRIP_TOP)
+  props.broomTop.copy(v1).addScaledVector(dir, 0.08)
+  // Les brins s'étalent en travers du geste : dans l'axe qui va du corps à la tête du balai.
+  props.broomHint.set(HEAD_AT.x * c + HEAD_AT.z * s, 0, -HEAD_AT.x * s + HEAD_AT.z * c).normalize()
+}
 
 // ─── Au lit ──────────────────────────────────────────────────────────────────
+
+/** Assis, les mains se posent sur les genoux : devant le ventre, jamais dedans. */
+function onKnees(p: Pose, outL: Vector3, outR: Vector3): void {
+  yawPoint(p, 0.135, p.hip.y + 0.09, 0.3, outL)
+  yawPoint(p, -0.135, p.hip.y + 0.09, 0.3, outR)
+}
 
 function inBed(t: number, p: Pose, props: Props, room: Room): void {
   standing(S, hx, BED.lieZ, HALF, p)
@@ -100,7 +138,7 @@ function inBed(t: number, p: Pose, props: Props, room: Room): void {
   p.headRoll = lerp(-0.14, 0, ramp(t, T.wake + 0.6, T.yawn))
   p.headYaw = 0.25 * pulse(t, T.wake + 1.3, T.wake + 2.0, T.yawn - 0.2, T.yawn + 0.3)
   // Les jambes, allongées sur le matelas.
-  const reach = 0.36 + 0.035 * stretch
+  const reach = 0.385 + 0.012 * stretch
   yawPoint(p, 0.1, BED.top + 0.03, reach, p.footL)
   yawPoint(p, -0.1, BED.top + 0.03, reach, p.footR)
   p.footYawL = p.footYawR = HALF
@@ -114,22 +152,24 @@ function inBed(t: number, p: Pose, props: Props, room: Room): void {
   room.blanket.fold = props.blanketFold
   room.blanket.air = props.blanketAir
 
-  // Les bras : croisés sur le ventre, puis étirés, puis sur les cuisses.
-  // Endormi, les deux mains reposent sur la couverture, à plat sur le ventre.
-  room.blanket.point(hx - 0.2, BED.lieZ - 0.075, p.handL)
-  room.blanket.point(hx - 0.13, BED.lieZ + 0.08, p.handR)
-  p.handL.y += 0.022
-  p.handR.y += 0.022
-  const resting = (1 - ramp(t, T.yawn + 0.3, T.yawn + 0.9)) 
+  // Les bras : posés sur le ventre, puis étirés, puis sur les genoux.
+  // Endormi, les deux mains reposent sur la couverture ; une fois la couverture partie, elles
+  // restent posées SUR le ventre (et ne tombent pas dedans).
+  const f = frameOf(p, S)
+  f.hipsPoint(0.075, 0.2, 0.25, v1)
+  f.hipsPoint(-0.08, 0.13, 0.27, v2)
+  room.blanket.point(v1.x, v1.z, p.handL)
+  room.blanket.point(v2.x, v2.z, p.handR)
+  p.handL.set(v1.x, Math.max(p.handL.y + 0.022, v1.y), v1.z)
+  p.handR.set(v2.x, Math.max(p.handR.y + 0.022, v2.y), v2.z)
+  const resting = (1 - ramp(t, T.yawn + 0.3, T.yawn + 0.9))
   p.palmL.set(0, -resting, 0)
   p.palmR.set(0, -resting, 0)
-  const f = frameOf(p, S)
   f.chestPoint(0.3, 0.6, 0.12, v1)
   f.chestPoint(-0.3, 0.6, 0.12, v2)
   p.handL.lerp(v1, stretch)
   p.handR.lerp(v2, stretch)
-  yawPoint(p, 0.11, p.hip.y + 0.075, 0.17, v1)
-  yawPoint(p, -0.11, p.hip.y + 0.075, 0.17, v2)
+  onKnees(p, v1, v2)
   p.handL.lerp(v1, sit)
   p.handR.lerp(v2, sit)
   const flat = 1 - sit
@@ -141,7 +181,7 @@ function inBed(t: number, p: Pose, props: Props, room: Room): void {
   yawPoint(p, 0.3, BED.top + 0.07, -0.1, v1)
   p.handL.lerp(v1, push)
   // La main droite tient un point précis de la couverture, puis la lâche.
-  const grab = pulse(t, T.sit - 0.15, T.sit + 0.4, T.sit + 1.0, T.sit + 1.3)
+  const grab = pulse(t, T.sit - 0.15, T.sit + 0.4, T.sit + 0.85, T.sit + 1.15)
   if (grab > 0) {
     room.blanket.point(-2.14, -1.4, v1)
     v1.y += 0.02
@@ -155,24 +195,22 @@ function inBed(t: number, p: Pose, props: Props, room: Room): void {
 /** Du lit au bord du lit : il pivote sur les fesses et sort les jambes. u va de 0 à 1. */
 function toEdge(u: number, dangle: number, t: number, p: Pose, props: Props, room: Room): void {
   inBed(T.swing, p, props, room)
-  yawPoint(p, 0.11, p.hip.y + 0.075, 0.17, v1)
   p.yaw = lerp(HALF, 0, u)
   p.pitch = lerp(-0.12, 0.03, u)
   p.hip.set(hx, BED.top + 0.14 + 0.03 * Math.sin(Math.PI * u), lerp(BED.lieZ, BED.edgeZ, u))
   p.bend = lerp(0.22, 0.14, u)
   p.twist = -0.28 * Math.sin(Math.PI * u)
-  const fy = track(u, [[0, BED.top + 0.03], [0.35, BED.top + 0.15], [0.72, BED.top + 0.13], [1, 0.095]])
-  const fwd = lerp(0.36, 0.19, u)
+  const fy = track(u, [[0, BED.top + 0.03], [0.3, BED.top + 0.085], [0.5, BED.top + 0.075], [0.75, BED.top - 0.04], [1, 0.095]])
+  const fwd = track(u, [[0, 0.385], [0.55, 0.35], [1, 0.19]])
   yawPoint(p, 0.1, fy, fwd + dangle * 0.05 * Math.sin(t * 6.5), p.footL)
   yawPoint(p, -0.1, fy, fwd - dangle * 0.05 * Math.sin(t * 6.5), p.footR)
   p.footYawL = p.footYawR = p.yaw
   p.hangL = p.hangR = lerp(1, 0.75, u)
   // Les mains quittent les cuisses et s'appuient sur le matelas de chaque côté.
   const w = ramp(u, 0, 0.3)
-  yawPoint(p, 0.11, p.hip.y + 0.075, 0.17, v1)
-  yawPoint(p, -0.11, p.hip.y + 0.075, 0.17, v2)
-  p.handL.copy(v1).lerp(yawPoint(p, 0.23, BED.top + 0.09, -0.02, v3), w)
-  p.handR.copy(v2).lerp(yawPoint(p, -0.23, BED.top + 0.09, -0.02, v3), w)
+  onKnees(p, v1, v2)
+  p.handL.copy(v1).lerp(yawPoint(p, 0.29, BED.top + 0.1, 0, v3), w)
+  p.handR.copy(v2).lerp(yawPoint(p, -0.29, BED.top + 0.1, 0, v3), w)
   p.poleL.set(0.8, -0.2, -0.6)
   p.poleR.set(-0.8, -0.2, -0.6)
   p.gripL = p.gripR = lerp(0.45, 0.15, w)
@@ -204,9 +242,9 @@ function slideOff(t: number, p: Pose, props: Props, room: Room): void {
   props.slipperL = aL >= 1 ? 1 : 0
   props.slipperR = aR >= 1 ? 1 : 0
   // Les mains poussent sur le bord du matelas, puis lâchent.
-  const hz = lerp(BED.edgeZ - 0.02, -1.33, a)
-  v1.set(hx + 0.23, BED.top + 0.09, hz)
-  v2.set(hx - 0.23, BED.top + 0.09, hz)
+  const hz = lerp(BED.edgeZ, -1.33, a)
+  v1.set(hx + 0.29, BED.top + 0.1, hz)
+  v2.set(hx - 0.29, BED.top + 0.1, hz)
   copyPose(p, A)
   restArms(A, S)
   const release = ramp(t, T.slide + 0.6, T.slide + 1.35)
@@ -269,7 +307,7 @@ const WINDOW = new Vector3(-1.95, 1.6, -2.4)
 const DOORWAY = new Vector3(0, 0.6, -2.4)
 const CAMERA = new Vector3(0.3, 1.4, 5)
 const PAPER = desk(DESK.paper.x, DESK.top, DESK.paper.z)
-const PLUME_HEAD = new Vector3(MEET.plume.x, 0.68, MEET.plume.z)
+const PLUME_HEAD = new Vector3(MEET.plume.x, 0.695, MEET.plume.z)
 const lookOut = new Vector3()
 
 function lookAtKeys(t: number, keys: LookKey[], p: Pose): void {
@@ -285,41 +323,37 @@ function lookAtKeys(t: number, keys: LookKey[], p: Pose): void {
 
 // ─── L'acte complet ──────────────────────────────────────────────────────────
 
-/** Où en est la tête du balai pendant le coup numéro k (tau en secondes depuis son début). */
+/** Le coup de balai numéro k (tau en secondes depuis son début). */
 function stroke(k: number, tau: number, p: Pose, props: Props): void {
   const last = k >= T.strokes - 1
   const xa = sweepX(k)
   const xn = sweepX(k + 1)
   const side = last ? 0 : ramp(tau, 1.0, 1.75)
-  standing(S, xa, SWEEP_Z, 0, K1, 1.2)
-  standing(S, xn, SWEEP_Z, 0, K2, 1.2)
+  standing(S, xa, SWEEP_Z, 0, K1, 1.25)
+  standing(S, xn, SWEEP_Z, 0, K2, 1.25)
   shift(K1, K2, side, 'R', p, 0.04)
-  const xb = p.hip.x
   const q = ramp(tau, 0.3, 0.95)
   const down = ramp(tau, 0, 0.3)
   const up = ramp(tau, 0.95, 1.2)
-  const ret = last ? 0 : ramp(tau, 1.05, 1.75)
-  const head = props.broomHead
-  head.set(lerp(xa + 0.36, xa - 0.34, q), 0, lerp(SWEEP_Z + 0.42, SWEEP_Z + 0.4, q))
-  head.x = lerp(head.x, xn + 0.36, ret)
-  head.z = lerp(head.z, SWEEP_Z + 0.42, ret)
-  head.y = 0.012 + 0.09 * Math.max(1 - down, up)
-  const hs = clamp((head.x - xb) / 0.36, -1, 1)
-  props.broomTop.set(xb + 0.005 + 0.045 * hs, 0.97, SWEEP_Z + 0.12)
-  props.broomHint.set(0.15 * hs, 0, 1).normalize()
+  const ret = last ? 0 : ramp(tau, 1.05, 1.75, smooth)
+  // h : de +1 (balai à gauche, prêt) à -1 (fin du coup), puis retour pendant le pas de côté.
+  const h = lerp(1 - 2 * q, 1, ret)
   props.strokes[k] = q
   props.puff = Math.sin(Math.PI * q) * 0.8
-  props.puffAt.copy(head)
-  // Le corps accompagne : genoux pliés, buste penché, épaules qui tournent avec le balai.
-  p.hip.y -= 0.032
-  p.hip.x += 0.04 * hs
-  p.pitch = 0.07
-  p.bend = 0.25 + 0.07 * Math.sin(Math.PI * q)
-  p.twist = 0.3 * hs
-  p.roll = -0.05 * hs
-  p.headRoll = 0.06 * hs
+  // Le corps accompagne : genoux pliés, buste penché, tout le haut du corps tourne avec le balai.
+  p.hip.y -= 0.04
+  p.hip.x += SWEEP_SWAY * h
+  p.pitch = 0.06
+  p.bend = 0.2 + 0.05 * Math.sin(Math.PI * q)
+  p.twist = SWEEP_TURN * h
+  p.roll = -0.04 * h
+  p.headRoll = 0.05 * h
   restArms(p, S)
-  holdBroom(p, props, 1, 1)
+  sweepBroom(p, SWEEP_TURN * h, 0.09 * Math.max(1 - down, up), props)
+  props.puffAt.copy(props.broomHead)
+  holdBroom(p, props, 1, 1, GRIP_LOW)
+  p.poleL.set(0.9, -0.3, -0.4)
+  p.poleR.set(-0.9, -0.1, -0.5)
 }
 
 export function actBarnabe(t: number, p: Pose, props: Props, room: Room): void {
@@ -362,8 +396,8 @@ export function actBarnabe(t: number, p: Pose, props: Props, room: Room): void {
     p.hip.z += 0.02 * s
     restArms(p, S)
     const f = frameOf(p, S)
-    f.hipsPoint(0.13, 0.13, -0.2, v1)
-    f.hipsPoint(-0.13, 0.13, -0.2, v2)
+    f.hipsPoint(0.17, 0.1, -0.25, v1)
+    f.hipsPoint(-0.17, 0.1, -0.25, v2)
     p.handL.lerp(v1, s)
     p.handR.lerp(v2, s)
     p.poleL.set(lerp(0.7, 0.95, s), lerp(-0.4, -0.05, s), lerp(-0.7, -0.4, s))
@@ -395,7 +429,7 @@ export function actBarnabe(t: number, p: Pose, props: Props, room: Room): void {
     carryBroom(p, props)
     holdBroom(p, props, 1, 0)
   } else if (t < T.sweep) {
-    // Il prend le balai à deux mains et le place.
+    // Il prend le balai à deux mains et le place : le manche passe devant lui, jamais à travers.
     const u = ramp(t, T.ready, T.sweep, smoother)
     standing(S, sweepX(0), SWEEP_Z, 0, A)
     carryBroom(A, props)
@@ -405,14 +439,20 @@ export function actBarnabe(t: number, p: Pose, props: Props, room: Room): void {
     stroke(0, 0, B, props)
     props.strokes[0] = 0
     props.puff = 0
-    restArms(B, S)
     // Les pieds s'écartent en deux petits pas.
     shift(A, B, u, 'L', p, 0.03)
+    p.twist = lerp(A.twist, B.twist, u)
     restArms(p, S)
     props.broomHead.lerpVectors(s1, props.broomHead, u)
     props.broomTop.lerpVectors(s2, props.broomTop, u)
+    // Le haut du manche passe DEVANT le museau, plus bas que les yeux.
+    props.broomTop.z += 0.34 * Math.sin(Math.PI * u)
+    props.broomTop.y -= 0.14 * Math.sin(Math.PI * u)
+    p.bend = lerp(p.bend, 0.04, Math.sin(Math.PI * u))
     props.broomHint.lerpVectors(s3, props.broomHint, u).normalize()
-    holdBroom(p, props, 1, ramp(u, 0.25, 0.8))
+    holdBroom(p, props, 1, ramp(u, 0.45, 0.95), lerp(GRIP_CARRY, GRIP_LOW, ramp(u, 0.1, 0.6)))
+    p.poleL.lerp(B.poleL, u)
+    p.poleR.lerp(B.poleR, u)
   } else if (t < T.sweepEnd) {
     const k = Math.min(T.strokes - 1, Math.floor((t - T.sweep) / T.stroke))
     for (let i = 0; i < k; i++) props.strokes[i] = 1
@@ -431,8 +471,14 @@ export function actBarnabe(t: number, p: Pose, props: Props, room: Room): void {
     carryBroom(B, props)
     props.broomHead.lerpVectors(v1, props.broomHead, u)
     props.broomTop.lerpVectors(v2, props.broomTop, u)
+    // Le haut du manche passe DEVANT le museau, plus bas que les yeux.
+    props.broomTop.z += 0.34 * Math.sin(Math.PI * u)
+    props.broomTop.y -= 0.14 * Math.sin(Math.PI * u)
+    p.bend = lerp(p.bend, 0.04, Math.sin(Math.PI * u))
     props.broomHint.lerpVectors(v3, props.broomHint, u).normalize()
-    holdBroom(p, props, 1, 1 - ramp(u, 0.2, 0.7))
+    holdBroom(p, props, 1, 1 - ramp(u, 0.05, 0.5), lerp(GRIP_LOW, GRIP_CARRY, ramp(u, 0.4, 0.9)))
+    p.poleL.copy(A.poleL).lerp(B.poleL, u)
+    p.poleR.copy(A.poleR).lerp(B.poleR, u)
   } else if (t < T.lean) {
     walkPose(wBack, S, stride(wBack, t, T.back, T.lean), p)
     carryBroom(p, props)
@@ -488,11 +534,14 @@ export function actBarnabe(t: number, p: Pose, props: Props, room: Room): void {
     p.bend = 0.04 + 0.3 * Math.sin(Math.PI * s) + 0.1 * s
     restArms(p, S)
     const w = ramp(s, 0.25, 0.85)
-    p.handL.lerp(desk(0.215, DESK.seat + 0.085, DESK.pulled + 0.03, v1), w)
-    p.handR.lerp(desk(-0.215, DESK.seat + 0.085, DESK.pulled + 0.03, v1), w)
-    p.gripL = p.gripR = lerp(0.3, 0.85, w)
+    onKnees(p, v1, v2)
+    p.handL.lerp(v1, w)
+    p.handR.lerp(v2, w)
+    p.gripL = p.gripR = lerp(0.3, 0.2, w)
+    p.palmL.set(0, -w, 0)
+    p.palmR.set(0, -w, 0)
   } else if (t < T.pen) {
-    // Il rapproche la chaise en deux petits sauts, les mains sur l'assise.
+    // Il rapproche la chaise en deux petits sauts.
     seated(p, props, 0)
     const h0 = ramp(t, T.scoot + 0.1, T.scoot + 0.6)
     const h1 = ramp(t, T.scoot + 0.8, T.scoot + 1.3)
@@ -508,9 +557,13 @@ export function actBarnabe(t: number, p: Pose, props: Props, room: Room): void {
     const fd = ramp(t, T.scoot + 1.0, T.scoot + 1.35)
     desk(0.105, 0.03 * (Math.sin(Math.PI * fa) + Math.sin(Math.PI * fc)), -0.12 + 0.13 * (fa + fc), p.footL)
     desk(-0.105, 0.03 * (Math.sin(Math.PI * fb) + Math.sin(Math.PI * fd)), -0.12 + 0.13 * (fb + fd), p.footR)
-    desk(0.215, DESK.seat + 0.085 + 0.022 * hop, c + 0.03, p.handL)
-    desk(-0.215, DESK.seat + 0.085 + 0.022 * hop, c + 0.03, p.handR)
-    p.gripL = p.gripR = 0.85
+    // Premier saut les mains sur les genoux ; pour le second, il se tire par le bord du bureau.
+    const pullIn = ramp(t, T.scoot + 0.5, T.scoot + 0.85, smooth)
+    onKnees(p, p.handL, p.handR)
+    p.handL.lerp(desk(0.165, DESK.top + 0.055, 0.215, v1), pullIn)
+    p.handR.lerp(desk(-0.17, DESK.top + 0.055, 0.24, v1), pullIn)
+    p.handL.y += 0.05 * Math.sin(Math.PI * pullIn)
+    p.handR.y += 0.05 * Math.sin(Math.PI * pullIn)
   } else if (t < T.rise) {
     atDesk(t, p, props, room)
     life = 0.4
@@ -623,9 +676,15 @@ function seated(p: Pose, props: Props, tucked: number): void {
   p.footYawL = DESK.yaw + 0.12
   p.footYawR = DESK.yaw - 0.12
   restArms(p, S)
-  desk(0.215, DESK.seat + 0.085, c + 0.03, p.handL)
-  desk(-0.215, DESK.seat + 0.085, c + 0.03, p.handR)
-  p.gripL = p.gripR = 0.85
+  // Chaise reculée : les mains sur les genoux. Installé : elles sont déjà sur le bureau.
+  onKnees(p, p.handL, p.handR)
+  if (tucked >= 1) {
+    desk(0.165, DESK.top + 0.055, 0.215, p.handL)
+    desk(-0.17, DESK.top + 0.055, 0.24, p.handR)
+  }
+  p.gripL = p.gripR = 0.2
+  p.palmL.set(0, -1, 0)
+  p.palmR.set(0, -1, 0)
 }
 
 const PEN_GRIP = 0.075
@@ -638,14 +697,14 @@ function atDesk(t: number, p: Pose, props: Props, room: Room): void {
   seated(p, props, 1)
   const settle = ramp(t, T.pen, T.pen + 0.55)
   // Les mains quittent l'assise : la gauche se pose sur la feuille, la droite attend près d'elle.
-  desk(0.115, DESK.top + 0.055, 0.25, v1)
+  desk(0.165, DESK.top + 0.055, 0.215, v1)
   desk(-0.17, DESK.top + 0.055, 0.24, v2)
   p.handL.lerp(v1, settle)
   p.handR.lerp(v2, settle)
-  p.gripL = lerp(0.85, 0.15, settle)
-  p.gripR = lerp(0.85, 0.3, settle)
-  p.palmL.set(0, -1, 0).multiplyScalar(settle)
-  p.palmR.set(0, -1, 0).multiplyScalar(settle)
+  p.gripL = lerp(0.2, 0.15, settle)
+  p.gripR = lerp(0.2, 0.3, settle)
+  p.palmL.set(0, -1, 0)
+  p.palmR.set(0, -1, 0)
 
   // Le stylo : dans le pot, puis en l'air, puis sur la feuille, puis de retour dans le pot.
   const pot = desk(DESK.pot.x, DESK.top + 0.012, DESK.pot.z, new Vector3())
@@ -684,8 +743,8 @@ function atDesk(t: number, p: Pose, props: Props, room: Room): void {
     const ang = Math.PI * fold
     const press = ramp(t, T.fold + 1.5, T.fold + 2.0)
     // Le bord que la main accompagne, puis le pli qu'elle lisse.
-    paperPoint(lerp(-0.03, 0.045, press), 0.012 + Math.sin(ang) * (SHEET.d / 2) + 0.012, lerp(Math.cos(ang) * (SHEET.d / 2), -0.01, press), v1)
-    p.handR.lerp(v1.addScaledVector(deskDir(-0.25, 0.3, -1, v2).normalize(), 0.055), toEdge)
+    paperPoint(lerp(-0.04, -0.005, press), 0.012 + Math.sin(ang) * (SHEET.d / 2) + 0.012, lerp(Math.cos(ang) * (SHEET.d / 2), -0.01, press), v1)
+    p.handR.lerp(v1.addScaledVector(deskDir(-1, 0.35, -0.15, v2).normalize(), 0.055), toEdge)
     p.palmR.set(0, -1, 0)
     p.gripR = lerp(p.gripR, 0.35, toEdge)
     p.bend = Math.max(p.bend, 0.16 + 0.26 * toEdge * (1 - press * 0.4))
@@ -723,19 +782,22 @@ function meeting(t: number, p: Pose): number {
   p.handL.lerp(v1, say1)
   f.chestPoint(0.24, 0.33, 0.4, v1)
   p.handL.lerp(v1, point)
-  // À la fin, les deux mains se rejoignent sur le ventre.
-  f.chestPoint(0.06, -0.06, 0.24, v1)
+  // À la fin, tout fier, il pose les poings sur les hanches.
+  f.chestPoint(0.3, -0.04, 0.05, v1)
   p.handL.lerp(v1, proud)
-  f.chestPoint(-0.06, -0.07, 0.25, v1)
+  f.chestPoint(-0.3, -0.04, 0.05, v1)
   p.handR.lerp(v1, proud)
   const open = Math.max(greet, say1, point)
-  p.gripL = lerp(0.3, 0.05, open)
+  p.gripL = lerp(lerp(0.3, 0.75, proud), 0.05, open)
+  p.gripR = lerp(p.gripR, 0.75, proud)
   if (greet > 0) f.chestDir(0, 0, 1, p.palmL).multiplyScalar(greet)
   if (say1 > 0) p.palmL.set(0, 1, 0).multiplyScalar(say1)
   p.poleL.set(lerp(0.7, 0.9, open), -0.4, lerp(-0.7, -0.3, open))
+  p.poleL.lerp(v1.set(1, 0.1, -0.45), proud)
+  p.poleR.lerp(v1.set(-1, 0.1, -0.45), proud)
   return Math.max(greet * 0.8, say1, say2)
 }
 
 /** Le chemin que suit Barnabé vers le bureau passe derrière la chaise : utile pour la caméra. */
-export const BARNABE_SPOTS = { BROOM_SPOT, SWEEP_Z, sweepX, CHAIR_SIDE, SEAT_FRONT, MEET_YAW }
+export const BARNABE_SPOTS = { BROOM_SPOT, SWEEP_Z, sweepX, sweepHead, CHAIR_SIDE, SEAT_FRONT, MEET_YAW }
 export { handAt, lerpAngle }

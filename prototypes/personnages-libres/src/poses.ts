@@ -7,13 +7,14 @@ const F = new Frames()
 const _v = new Vector3()
 
 /** Laisse pendre les deux bras le long du corps (à appeler une fois le corps placé). */
-export function restArms(p: Pose, s: Shape, swingL = 0, swingR = 0, out = 0.055): Pose {
+export function restArms(p: Pose, s: Shape, swingL = 0, swingR = 0, out = s.armOut ?? 0.055): Pose {
   F.set(p, s)
   const drop = (s.upperArm + s.foreArm) * 0.9
   F.chestPoint(s.shoulderX + out, s.shoulderY - drop * Math.cos(swingL), 0.03 + drop * Math.sin(swingL), p.handL)
   F.chestPoint(-s.shoulderX - out, s.shoulderY - drop * Math.cos(swingR), 0.03 + drop * Math.sin(swingR), p.handR)
-  p.poleL.set(0.7, -0.4, -0.7)
-  p.poleR.set(-0.7, -0.4, -0.7)
+  const [px, py, pz] = s.restPole ?? [0.7, -0.4, -0.7]
+  p.poleL.set(px, py, pz)
+  p.poleR.set(-px, py, pz)
   p.axisL.set(0, 0, 0)
   p.axisR.set(0, 0, 0)
   p.palmL.set(0, 0, 0)
@@ -124,37 +125,66 @@ export interface Gait {
 export interface Walk {
   path: Path
   gait: Gait
-  /** Nombre de pas. */
+  /** Durée de la marche, comptée en pas de marche (un pas pour tourner sur place compte moins). */
   steps: number
-  /** Où chaque pas se pose, en distance le long du chemin. */
+  /** Où chaque pas se pose (distance le long du chemin), vers où il regarde, et quand il commence. */
   land: number[]
+  yaws: number[]
+  start: number[]
   yawStart: number
   yawEnd: number
   firstFoot: 'L' | 'R'
 }
 
-/** Prépare une marche : les pas sont décidés d'avance, donc un pied posé ne glisse jamais. */
+const TURN = 1.05
+const TURN_TIME = 0.62
+const turnTo = (a: number, b: number) => lerpAngle(a, b, 1) - a
+
+/**
+ * Prépare une marche : les pas sont décidés d'avance, donc un pied posé ne glisse jamais.
+ * Si le personnage ne regarde pas dans le sens du chemin, il se tourne d'abord sur place, à
+ * petits pas : ses jambes ne se croisent pas.
+ */
 export function planWalk(path: Path, gait: Gait, yawStart: number, yawEnd: number, firstFoot: 'L' | 'R' = 'L'): Walk {
+  const land: number[] = []
+  const yaws: number[] = []
+  const time: number[] = []
+  const h0 = heading(path, 0.12)
+  const t0 = turnTo(yawStart, h0)
+  const nT = Math.abs(t0) > 0.6 ? Math.ceil(Math.abs(t0) / TURN) : 0
+  for (let k = 1; k <= nT; k++) {
+    land.push(0)
+    yaws.push(yawStart + (t0 * k) / nT)
+    time.push(TURN_TIME)
+  }
+  const from = nT > 0 ? h0 : yawStart
+  const yawOn = (d: number) => {
+    const h = heading(path, d)
+    const a = smooth(clamp(d / Math.min(0.45, path.total / 2)))
+    const b = smooth(clamp((path.total - d) / Math.min(0.45, path.total / 2)))
+    return lerpAngle(lerpAngle(from, h, a), yawEnd, 1 - b)
+  }
   const full = Math.max(1, Math.round(path.total / gait.step))
   const stride = path.total / full
-  const land: number[] = []
-  for (let i = 0; i < full; i++) land.push(Math.min(path.total, (i + 1) * stride))
+  for (let i = 0; i < full; i++) {
+    const d = Math.min(path.total, (i + 1) * stride)
+    land.push(d)
+    yaws.push(yawOn(d))
+    time.push(1)
+  }
   // Un dernier pas ramène l'autre pied à côté du premier.
   land.push(path.total)
-  return { path, gait, steps: land.length, land, yawStart, yawEnd, firstFoot }
+  yaws.push(yawEnd)
+  time.push(1)
+  const start = [0]
+  for (const x of time) start.push(start[start.length - 1] + x)
+  return { path, gait, steps: start[start.length - 1], land, yaws, start, yawStart, yawEnd, firstFoot }
 }
 
 function footSpot(w: Walk, d: number, side: number, yaw: number, out: Vector3): void {
   along(w.path, d, out)
   out.x += Math.cos(yaw) * w.gait.width * side
   out.z -= Math.sin(yaw) * w.gait.width * side
-}
-
-function yawAt(w: Walk, d: number): number {
-  const h = heading(w.path, d)
-  const a = smooth(clamp(d / Math.min(0.45, w.path.total / 2)))
-  const b = smooth(clamp((w.path.total - d) / Math.min(0.45, w.path.total / 2)))
-  return lerpAngle(lerpAngle(w.yawStart, h, a), w.yawEnd, 1 - b)
 }
 
 const _from = new Vector3()
@@ -165,10 +195,14 @@ const _to = new Vector3()
  */
 export function walkPose(w: Walk, s: Shape, g: number, out: Pose): Pose {
   const p = out
-  const n = w.steps
-  const gg = clamp(g, 0, n)
-  const i = Math.min(n - 1, Math.floor(gg))
-  const tau = gg - i
+  const n = w.land.length
+  // Du temps (compté en pas de marche) au numéro du pas et à son avancement.
+  const time = clamp(g, 0, w.steps)
+  let i = 0
+  while (i < n - 1 && w.start[i + 1] <= time) i++
+  const tau = clamp((time - w.start[i]) / (w.start[i + 1] - w.start[i]))
+  const gg = i + tau
+  const yawOf = (k: number) => (k < 0 ? w.yawStart : w.yaws[k])
   // Où sont les pieds avant le pas i, et où va le pied qui bouge.
   const firstSide = w.firstFoot === 'L' ? 1 : -1
   const landOf = (k: number) => (k < 0 ? 0 : w.land[k])
@@ -179,26 +213,27 @@ export function walkPose(w: Walk, s: Shape, g: number, out: Pose): Pose {
     return lerp(body(k), body(k + 1), clamp(x - k))
   }
   const d = (bodyLin(gg - 0.3) + bodyLin(gg) * 2 + bodyLin(gg + 0.3)) / 4
-  const yaw = yawAt(w, d)
+  // Le corps se tourne pendant que le pied avance, un peu en avance sur lui.
+  const yaw = lerpAngle(lerpAngle(yawOf(i - 2), yawOf(i - 1), 0.5), lerpAngle(yawOf(i - 1), yawOf(i), 0.5), smooth(tau))
   along(w.path, d, p.hip)
   const moving = i % 2 === 0 ? firstSide : -firstSide
   // Le pied qui porte.
   const stanceD = landOf(i - 1)
-  const stanceYaw = yawAt(w, stanceD)
+  const stanceYaw = yawOf(i - 1)
   const stance = moving > 0 ? p.footR : p.footL
   footSpot(w, stanceD, -moving, stanceYaw, stance)
   // Le pied qui avance : il part de son dernier appui et se pose au suivant.
   const fromD = landOf(i - 2)
   const toD = landOf(i)
-  footSpot(w, fromD, moving, yawAt(w, fromD), _from)
-  footSpot(w, toD, moving, yawAt(w, toD), _to)
+  footSpot(w, fromD, moving, yawOf(i - 2), _from)
+  footSpot(w, toD, moving, yawOf(i), _to)
   const swingT = smooth(clamp((tau - 0.08) / 0.84))
   const swing = moving > 0 ? p.footL : p.footR
   swing.copy(_from).lerp(_to, swingT)
   const far = _from.distanceTo(_to)
   const lift = Math.sin(Math.PI * swingT) * w.gait.lift * clamp(far / w.gait.step + 0.35)
   swing.y = lift
-  const swingYaw = lerpAngle(yawAt(w, fromD), yawAt(w, toD), swingT)
+  const swingYaw = lerpAngle(yawOf(i - 2), yawOf(i), swingT)
   const pitch = (Math.sin(Math.PI * swingT) * 0.5 - Math.sin(Math.PI * clamp(swingT * 2 - 1)) * 0.35) * clamp(far / w.gait.step)
   if (moving > 0) {
     p.footYawL = swingYaw + 0.12

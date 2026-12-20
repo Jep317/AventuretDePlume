@@ -3,7 +3,7 @@
 // Chaque personnage est fait de volumes accrochés à un squelette : on peut le voir sous
 // n'importe quel angle. Les vêtements sont des pièces portées par une partie du corps
 // (manche sur le bras, col sur le buste) ou des choses souples qui pendent (bonnet, écharpe).
-import { CatmullRomCurve3, Group, Mesh, SphereGeometry, TubeGeometry, Vector3 } from 'three'
+import { CatmullRomCurve3, DoubleSide, Group, Mesh, MeshStandardMaterial, SphereGeometry, TubeGeometry, Vector3 } from 'three'
 import { at, ball, Chain, cone, group, limb, makeEye, mat, paint, ring, Sleeve, textured, tube, type Eye } from './kit'
 import { clamp, lerp } from './mathx'
 import { newParts, Rig, type Face, type Parts, type Pose, type Shape } from './rig'
@@ -16,6 +16,55 @@ export interface Character {
   root: Group
   /** Applique une pose. `dt` fait vivre les choses souples ; `reset` les remet au repos. */
   apply(p: Pose, dt: number, reset?: boolean): void
+  /** Pour relire une animation : le corps résumé en boules et en boudins, dans la pièce. */
+  volumes(): Volume[]
+}
+
+export interface Volume {
+  n: string
+  a: Vector3
+  b: Vector3
+  r: number
+}
+
+interface Sizes {
+  belly: [number, number, number, number]
+  chest: [number, number, number, number]
+  head: [number, number, number, number]
+  arm: number
+  fore: number
+  hand: [number, number]
+  thigh: number
+  shin: number
+  foot: number
+  /** Le museau, s'il dépasse de la tête : centre et rayon. */
+  muzzle?: [number, number, number, number]
+}
+
+/** Le corps d'un personnage, résumé en volumes simples (pour repérer ce qui se traverse). */
+function volumesOf(c: { rig: Rig; parts: Parts }, z: Sizes): Volume[] {
+  const { rig, parts } = c
+  const at3 = (g: Group, x: number, y: number, zz: number) => new Vector3(x, y, zz).applyQuaternion(g.quaternion).add(g.position)
+  const ball1 = (n: string, g: Group, v: [number, number, number, number]): Volume => {
+    const p = at3(g, v[0], v[1], v[2])
+    return { n, a: p, b: p, r: v[3] }
+  }
+  const out: Volume[] = [ball1('ventre', parts.hips, z.belly), ball1('buste', parts.chest, z.chest), ball1('tete', parts.head, z.head)]
+  if (z.muzzle) out.push(ball1('museau', parts.head, z.muzzle))
+  for (const [s, up, fore, hand, wrist, thigh, shin, ankle, foot] of [
+    ['G', parts.upperArmL, parts.foreArmL, parts.handL, rig.wristL, parts.thighL, parts.shinL, rig.ankleL, parts.footL],
+    ['D', parts.upperArmR, parts.foreArmR, parts.handR, rig.wristR, parts.thighR, parts.shinR, rig.ankleR, parts.footR],
+  ] as const) {
+    out.push({ n: 'bras' + s, a: up.position.clone(), b: fore.position.clone(), r: z.arm })
+    out.push({ n: 'avantbras' + s, a: fore.position.clone(), b: wrist.clone(), r: z.fore })
+    const h = at3(hand, 0, z.hand[0], 0)
+    out.push({ n: 'main' + s, a: h, b: h, r: z.hand[1] })
+    out.push({ n: 'cuisse' + s, a: thigh.position.clone(), b: shin.position.clone(), r: z.thigh })
+    out.push({ n: 'jambe' + s, a: shin.position.clone(), b: ankle.clone(), r: z.shin })
+    const f = at3(foot, 0, 0, 0.03)
+    out.push({ n: 'pied' + s, a: f, b: f, r: z.foot })
+  }
+  return out
 }
 
 const _a = new Vector3()
@@ -35,14 +84,17 @@ type Egg = [cx: number, cy: number, cz: number, rx: number, ry: number, rz: numb
  * Une sangle qui épouse le corps : elle fait le tour du buste dans un plan penché, et chaque
  * point est posé sur la surface (le corps est donné comme une réunion d'œufs).
  */
-function strapAround(m: ReturnType<typeof mat>, eggs: Egg[], cy: number, tilt: number, thick: number): Mesh {
+function strapAround(m: ReturnType<typeof mat>, eggs: Egg[], cy: number, tilt: number, thick: number, turn = 0): { mesh: Mesh; low: Vector3 } {
   const pts: Vector3[] = []
   const N = 40
   for (let i = 0; i < N; i++) {
     const th = (i / N) * Math.PI * 2
-    const dx = Math.cos(th) * Math.cos(tilt)
+    // Le plan de la sangle est penché, puis tourné vers l'avant : son point bas tombe devant la hanche.
+    const hx = Math.cos(th) * Math.cos(tilt)
     const dy = -Math.cos(th) * Math.sin(tilt)
-    const dz = Math.sin(th)
+    const hz = Math.sin(th)
+    const dx = hx * Math.cos(turn) - hz * Math.sin(turn)
+    const dz = hx * Math.sin(turn) + hz * Math.cos(turn)
     let far = 0.05
     for (const [ex, ey, ez, rx, ry, rz] of eggs) {
       // Où la demi-droite partie du centre sort de cet œuf.
@@ -61,45 +113,75 @@ function strapAround(m: ReturnType<typeof mat>, eggs: Egg[], cy: number, tilt: n
     const t = far + thick * 0.35
     pts.push(new Vector3(dx * t, cy + dy * t, dz * t))
   }
-  return new Mesh(new TubeGeometry(new CatmullRomCurve3(pts, true), 96, thick, 8, true), m)
+  return { mesh: new Mesh(new TubeGeometry(new CatmullRomCurve3(pts, true), 96, thick, 8, true), m), low: pts[0].clone() }
 }
 
 interface Fingers {
   curl(k: number): void
 }
 
-function fingers(hand: Group, m: ReturnType<typeof mat>, side: number, xs: number[], y: number, len: number, r: number, flat = 1, tipM = m): Fingers {
+interface HandStyle {
+  /** Où partent les doigts (écarts en x, hauteur), leurs deux phalanges, leur rayon. */
+  xs: number[]
+  y: number
+  len: [number, number]
+  r: number
+  /** Aplatissement des doigts : en largeur, en épaisseur (1 : ronds). */
+  wide?: number
+  thick?: number
+  /** Angles des deux phalanges, main ouverte puis main fermée sur un manche. */
+  open?: [number, number]
+  closed: [number, number]
+  /** Les doigts du bord s'écartent un peu, comme les plumes d'une aile. */
+  splay?: number
+  thumb: { x: number; y: number; z: number; len: number }
+  tipM?: ReturnType<typeof mat>
+}
+
+/**
+ * Les doigts d'une main. Fermés, ils font le tour d'un manche tenu DEVANT la paume, et le pouce
+ * passe de l'autre côté : rien ne se croise, ni les doigts entre eux, ni le pouce et les doigts.
+ */
+function fingers(hand: Group, m: ReturnType<typeof mat>, side: number, st: HandStyle): Fingers {
   const list: Group[] = []
-  for (const x of xs) {
+  const wide = st.wide ?? 1
+  const thick = st.thick ?? 1
+  const open = st.open ?? [0.1, 0.08]
+  st.xs.forEach((x, i) => {
     const f = new Group()
-    f.position.set(x, y, 0)
-    const seg = limb(m, r, len)
-    seg.scale.x = flat
-    f.add(seg)
+    f.position.set(x, st.y, 0)
+    f.rotation.z = -(st.splay ?? 0) * (i - (st.xs.length - 1) / 2)
+    const bend = new Group()
+    const seg = limb(m, st.r, st.len[0])
+    seg.scale.set(wide, 1, thick)
+    bend.add(seg)
     const tip = new Group()
-    tip.position.set(0, len, 0)
-    const seg2 = limb(tipM, r * 0.92, len * 0.8)
-    seg2.scale.x = flat
+    tip.position.set(0, st.len[0], 0)
+    const seg2 = limb(st.tipM ?? m, st.r * 0.94, st.len[1])
+    seg2.scale.set(wide, 1, thick)
     tip.add(seg2)
-    f.add(tip)
+    bend.add(tip)
+    f.add(bend)
+    f.userData.bend = bend
     f.userData.tip = tip
     hand.add(f)
     list.push(f)
-  }
+  })
   const thumb = new Group()
-  thumb.position.set(side * (Math.abs(xs[0]) + r * 1.2), y * 0.45, 0.012)
-  const ts = limb(m, r, len * 0.9)
-  ts.scale.x = flat
+  thumb.position.set(side * st.thumb.x, st.thumb.y, st.thumb.z)
+  const ts = limb(st.tipM ?? m, st.r, st.thumb.len)
+  ts.scale.set(wide, 1, thick)
   thumb.add(ts)
   hand.add(thumb)
   return {
     curl(k) {
       const c = clamp(k)
       for (const f of list) {
-        f.rotation.x = lerp(0.12, 1.25, c)
-        ;(f.userData.tip as Group).rotation.x = lerp(0.1, 1.35, c)
+        ;(f.userData.bend as Group).rotation.x = lerp(open[0], st.closed[0], c)
+        ;(f.userData.tip as Group).rotation.x = lerp(open[1], st.closed[1], c)
       }
-      thumb.rotation.set(lerp(0.2, 1.0, c), 0, -side * lerp(0.75, 0.25, c))
+      // Ouvert, le pouce part sur le côté ; fermé, il pointe vers l'avant, sous le manche.
+      thumb.rotation.set(lerp(0.15, 1.5, c), 0, -side * lerp(0.75, 0, c))
     },
   }
 }
@@ -123,6 +205,23 @@ export const BARNABE_SHAPE: Shape = {
   hipX: 0.105, hipDrop: 0.05, thigh: 0.2, shin: 0.2, ankle: 0.05,
   waist: 0.16, neck: 0.28, shoulderX: 0.2, shoulderY: 0.2, upperArm: 0.22, foreArm: 0.22,
   stand: 0.05 + 0.05 + 0.4 * 0.985,
+  body: [
+    { on: 'hips', c: [0, 0.09, 0.012], r: [0.24, 0.235, 0.22] },
+    { on: 'chest', c: [0, 0.12, 0], r: [0.2, 0.19, 0.18] },
+    { on: 'head', c: [0, 0.16, 0], r: [0.225, 0.2, 0.2] },
+    { on: 'head', c: [0, 0.105, 0.165], r: [0.105, 0.082, 0.13] },
+  ],
+  handR: 0.056, armR: 0.068, legR: 0.082, handOff: 0.06, armOut: 0.125, palm: 0.046, headDown: 0.5,
+}
+
+const BARNABE_SIZES: Sizes = {
+  belly: [0, 0.09, 0.012, 0.215], chest: [0, 0.12, 0, 0.18], head: [0, 0.16, 0, 0.2],
+  arm: 0.066, fore: 0.058, hand: [0.06, 0.05], thigh: 0.08, shin: 0.07, foot: 0.05,
+  muzzle: [0, 0.105, 0.2, 0.085],
+}
+const PLUME_SIZES: Sizes = {
+  belly: [0, 0.035, 0, 0.21], chest: [0, 0.05, 0, 0.17], head: [0, 0.09, 0, 0.215],
+  arm: 0.036, fore: 0.034, hand: [0.05, 0.04], thigh: 0.03, shin: 0.02, foot: 0.03,
 }
 
 function stripes(base: string, line: string, n: number) {
@@ -153,13 +252,19 @@ export function makeBarnabe(): Character {
   const white = mat(B.white)
   const cream = mat(B.cream)
 
-  // Le bassin et le ventre.
-  const belly = ball(pyj, 0.235, 0.23, 0.215, 0, 0.09, 0.012, 36)
-  const hem = at(ring(mat(B.pyjDeep), 0.168, 0.03), 0, -0.07, 0.01, Math.PI / 2)
-  hem.scale.set(1, 0.94, 1)
+  // Le bas du corps : le pantalon. La veste vient par-dessus et s'arrête net à la taille,
+  // avec un simple liseré : ni bourrelet ni ceinture.
+  const pants = ball(pyj, 0.229, 0.224, 0.209, 0, 0.09, 0.012, 36)
+  const HEM = 1.78
+  const jacketM = new MeshStandardMaterial({ map: pyj.map, roughness: 0.85, side: DoubleSide })
+  const belly = new Mesh(new SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, HEM), jacketM)
+  belly.scale.set(0.24, 0.235, 0.22)
+  belly.position.set(0, 0.09, 0.012)
+  const piping = at(ring(mat(B.cream), 1, 0.018, Math.PI * 2, 48), 0, 0.09 + 0.235 * Math.cos(HEM), 0.012, Math.PI / 2)
+  piping.scale.set(0.24 * Math.sin(HEM), 0.22 * Math.sin(HEM), 0.2)
   const tail = group(ball(mat(B.fur), 0.06, 0.055, 0.085, 0, 0, -0.05), ball(white, 0.04, 0.036, 0.04, 0, 0.005, -0.115))
   tail.position.set(0, -0.03, -0.17)
-  parts.hips.add(belly, hem, tail)
+  parts.hips.add(pants, belly, piping, tail)
 
   // Le buste.
   const chest = ball(pyj, 0.2, 0.19, 0.18, 0, 0.12, 0, 36)
@@ -191,22 +296,22 @@ export function makeBarnabe(): Character {
   for (const side of [1, -1]) {
     const fore = side > 0 ? parts.foreArmL : parts.foreArmR
     const hand = side > 0 ? parts.handL : parts.handR
-    const arm = new Sleeve(sleeveM, (t) => lerp(0.078, 0.06, t), 1, 1, 18)
+    const arm = new Sleeve(sleeveM, (t) => lerp(0.074, 0.058, t), 1, 1, 18)
     arms.push(arm)
     parts.root.add(arm.mesh)
-    fore.add(at(ring(cream, 0.058, 0.02), 0, shape.foreArm - 0.03, 0, Math.PI / 2))
-    hand.add(ball(dark, 0.058, 0.06, 0.042, 0, 0.045, 0))
-    // Les coussinets roses de la paume.
-    hand.add(ball(mat(B.pink), 0.026, 0.022, 0.008, 0, 0.04, 0.038), ball(mat(B.pink), 0.01, 0.01, 0.006, -0.026, 0.078, 0.034), ball(mat(B.pink), 0.01, 0.01, 0.006, 0.026, 0.078, 0.034))
-    hands.push(fingers(hand, dark, side, [-0.036, 0, 0.036], 0.085, 0.036, 0.021))
+    fore.add(at(ring(cream, 0.054, 0.014), 0, shape.foreArm - 0.02, 0, Math.PI / 2))
+    // La patte : une paume plate, des coussinets roses, trois doigts et un pouce.
+    hand.add(ball(dark, 0.054, 0.052, 0.027, 0, 0.05, 0))
+    hand.add(ball(mat(B.pink), 0.024, 0.02, 0.006, 0, 0.046, 0.023), ball(mat(B.pink), 0.009, 0.009, 0.005, -0.028, 0.08, 0.02), ball(mat(B.pink), 0.009, 0.009, 0.005, 0.028, 0.08, 0.02))
+    hands.push(fingers(hand, dark, side, { xs: [-0.035, 0, 0.035], y: 0.09, len: [0.04, 0.034], r: 0.017, closed: [1.0, 1.15], thumb: { x: 0.052, y: 0.03, z: 0.006, len: 0.036 } }))
   }
   for (const side of [1, -1]) {
     const shin = side > 0 ? parts.shinL : parts.shinR
     const foot = side > 0 ? parts.footL : parts.footR
-    const leg = new Sleeve(legM, (t) => lerp(0.096, 0.074, t), 1, 1, 18)
+    const leg = new Sleeve(legM, (t) => lerp(0.09, 0.072, t), 1, 1, 18)
     legs.push(leg)
     parts.root.add(leg.mesh)
-    shin.add(at(ring(cream, 0.07, 0.021), 0, shape.shin - 0.035, 0, Math.PI / 2))
+    shin.add(at(ring(cream, 0.068, 0.014), 0, shape.shin - 0.03, 0, Math.PI / 2))
     foot.add(ball(dark, 0.068, 0.046, 0.1, 0, -0.004, 0.04), ball(dark, 0.05, 0.045, 0.05, 0, 0, -0.01))
   }
 
@@ -278,20 +383,22 @@ export function makeBarnabe(): Character {
   const ears: Group[] = []
   for (const s of [1, -1]) {
     const e = group(ball(dark, 0.062, 0.062, 0.032), ball(mat(B.pink), 0.036, 0.036, 0.02, 0, 0.002, 0.02))
-    e.position.set(s * 0.165, 0.31, -0.01)
-    e.rotation.set(0, s * 0.3, -s * 0.5)
+    e.position.set(s * 0.2, 0.262, -0.01)
+    e.rotation.set(0, s * 0.3, -s * 0.85)
     e.userData.side = s
     ears.push(e)
     H.add(e)
   }
   // Le bonnet de nuit : un bord, une calotte, puis une pointe souple et son pompon.
   const cap = new Group()
-  cap.position.set(0, 0.29, -0.012)
+  cap.position.set(0, 0.318, -0.02)
   cap.rotation.x = -0.2
-  cap.add(at(ring(white, 0.158, 0.036), 0, 0, 0, Math.PI / 2), ball(mat(B.cap), 0.16, 0.11, 0.158, 0, 0.03, 0))
+  cap.add(at(ring(white, 0.122, 0.034), 0, 0, 0, Math.PI / 2), ball(mat(B.cap), 0.128, 0.1, 0.126, 0, 0.028, 0))
   H.add(cap)
   const pompon = ball(white, 0.05, 0.05, 0.05)
-  const capTip = new Chain(3, 0.085, mat(B.cap), (i) => [0.098, 0.068, 0.045, 0.028][i], 1, pompon)
+  const capTip = new Chain(3, 0.085, mat(B.cap), (i) => [0.08, 0.06, 0.042, 0.028][i], 1, pompon)
+  const headBall = { c: new Vector3(), r: 0.215 }
+  capTip.avoid.push(headBall)
   capTip.gravity = 3.4
   parts.root.add(capTip.group)
 
@@ -318,6 +425,7 @@ export function makeBarnabe(): Character {
 
   return {
     name: 'Barnabé', shape, rig, parts, root: parts.root,
+    volumes: () => volumesOf({ rig, parts }, BARNABE_SIZES),
     apply(p, dt, reset) {
       rig.apply(p)
       dress(arms[0], parts.upperArmL, parts.foreArmL, rig.wristL)
@@ -325,14 +433,15 @@ export function makeBarnabe(): Character {
       dress(legs[0], parts.thighL, parts.shinL, rig.ankleL)
       dress(legs[1], parts.thighR, parts.shinR, rig.ankleR)
       chest.scale.set(0.2 * (1 + p.breath * 0.03), 0.19 * (1 + p.breath * 0.025), 0.18 * (1 + p.breath * 0.07))
-      belly.scale.set(0.235, 0.23, 0.215 * (1 + p.breath * 0.04))
+      belly.scale.set(0.24, 0.235, 0.22 * (1 + p.breath * 0.03))
       hands[0].curl(p.gripL)
       hands[1].curl(p.gripR)
       tail.rotation.set(-0.3 + p.tail * 0.4, Math.sin(p.tail * 3) * 0.2, 0)
-      for (const e of ears) e.rotation.z = -(e.userData.side as number) * (0.5 - p.ears * 0.35)
+      for (const e of ears) e.rotation.z = -(e.userData.side as number) * (0.85 - p.ears * 0.3)
       face(p.face)
       // La pointe du bonnet : accrochée au sommet de la calotte, elle tombe sur le côté.
-      _a.set(0.02, 0.385, -0.06).applyQuaternion(rig.headQ).add(rig.headP)
+      headBall.c.set(0, 0.16, 0).applyQuaternion(rig.headQ).add(rig.headP)
+      _a.set(0.015, 0.41, -0.05).applyQuaternion(rig.headQ).add(rig.headP)
       _d.set(0.55, 0.55, -0.45).normalize().applyQuaternion(rig.headQ)
       if (reset) capTip.reset(_a, _d)
       else capTip.update(_a, _d, dt, 26)
@@ -377,8 +486,14 @@ const P = {
 
 export const PLUME_SHAPE: Shape = {
   hipX: 0.075, hipDrop: 0.085, thigh: 0.09, shin: 0.1, ankle: 0.03,
-  waist: 0.13, neck: 0.15, shoulderX: 0.2, shoulderY: 0.08, upperArm: 0.16, foreArm: 0.15,
+  waist: 0.13, neck: 0.165, shoulderX: 0.2, shoulderY: 0.08, upperArm: 0.16, foreArm: 0.15,
   stand: 0.03 + 0.085 + 0.19 * 0.985,
+  body: [
+    { on: 'hips', c: [0, 0.035, 0], r: [0.24, 0.205, 0.218] },
+    { on: 'chest', c: [0, 0.05, 0], r: [0.205, 0.15, 0.192] },
+    { on: 'head', c: [0, 0.09, 0], r: [0.25, 0.215, 0.222] },
+  ],
+  handR: 0.03, armR: 0.03, handOff: 0.05, armOut: 0.075, restPole: [0.12, -0.25, -1], palm: 0.02, headDown: 0.28,
 }
 
 /** Le plumage : la couleur du corps, avec de petites plumes en écailles un ton plus sombre. */
@@ -458,38 +573,49 @@ export function makePlume(): Character {
   const chestPatch = ball(scallops, 0.14, 0.1, 0.075, 0, 0.03, 0.128, 28)
   parts.chest.add(chest, chestPatch)
 
-  // Les ailes : une seule manche plate de l'épaule au bout, trois rangs de plumes, le bout vert.
+  // Les ailes : une seule manche plate de l'épaule au bout. Les plumes sont de vraies lames
+  // fines, rangées comme des tuiles du côté du coude : un rang clair près de l'épaule, un rang
+  // sombre le long de l'avant-bras, puis les grandes plumes du bout, vertes à la pointe.
   const wingM = textured(paint(8, 64, (c) => {
     const g = c.createLinearGradient(0, 64, 0, 0)
     g.addColorStop(0, P.body)
-    g.addColorStop(0.45, P.dark)
+    g.addColorStop(0.5, P.dark)
     g.addColorStop(1, P.deep)
     c.fillStyle = g
     c.fillRect(0, 0, 8, 64)
   }))
+  const featherGeo = new SphereGeometry(1, 14, 10)
   const hands: Fingers[] = []
   const wings: Sleeve[] = []
   for (const side of [1, -1]) {
     const up = side > 0 ? parts.upperArmL : parts.upperArmR
     const fore = side > 0 ? parts.foreArmL : parts.foreArmR
     const hand = side > 0 ? parts.handL : parts.handR
-    const wing = new Sleeve(wingM, (t) => lerp(0.056, 0.046, t), 0.62, 1.3, 16, 0.5)
+    const wing = new Sleeve(wingM, (t) => lerp(0.05, 0.04, t), 0.5, 1.2, 16, 0.5)
     wings.push(wing)
     parts.root.add(wing.mesh)
-    // Les grandes plumes pendent le long du bras, du côté du coude.
-    const feather = (g: Group, m: ReturnType<typeof mat>, y: number, len: number, w: number, tilt: number, z = 0.03) => {
-      const f = ball(m, 0.017, len / 2, w)
+    /** Une plume : elle part du bras à la hauteur `y`, file vers le bout de l'aile et s'écarte du côté du coude. */
+    const feather = (g: Group, m: ReturnType<typeof mat>, y: number, len: number, w: number, tilt: number, layer: number) => {
+      const f = new Mesh(featherGeo, m)
+      f.scale.set(0.0065, len / 2, w)
       f.rotation.x = tilt
-      f.position.set(0, y + (len / 2) * Math.cos(tilt), z + (len / 2) * Math.sin(tilt))
+      // Chaque rang est posé un rien plus à l'extérieur que le précédent : les plumes se recouvrent sans se couper.
+      f.position.set(side * 0.004 * layer, y + (len / 2) * Math.cos(tilt), 0.018 + (len / 2) * Math.sin(tilt))
       g.add(f)
     }
-    feather(up, dark, 0.045, 0.12, 0.042, 0.2, 0.034)
-    feather(up, bodyPlain, 0.005, 0.1, 0.04, 0.14, 0.03)
-    feather(fore, deep, -0.02, 0.12, 0.042, 0.26, 0.03)
-    feather(fore, dark, 0.03, 0.11, 0.04, 0.22, 0.028)
-    feather(fore, deep, 0.075, 0.09, 0.036, 0.18, 0.024)
-    hand.add(ball(deep, 0.03, 0.045, 0.05, 0, 0.03, 0))
-    hands.push(fingers(hand, deep, side, [-0.03, 0, 0.03], 0.055, 0.05, 0.022, 0.55, mat(P.tip)))
+    feather(up, bodyPlain, 0.0, 0.085, 0.03, 0.34, 0)
+    feather(up, bodyPlain, 0.04, 0.085, 0.03, 0.3, 1)
+    feather(up, bodyPlain, 0.08, 0.08, 0.028, 0.26, 2)
+    feather(fore, dark, -0.03, 0.115, 0.03, 0.46, 3)
+    feather(fore, deep, 0.005, 0.115, 0.03, 0.4, 4)
+    feather(fore, dark, 0.04, 0.11, 0.03, 0.34, 5)
+    feather(fore, deep, 0.075, 0.1, 0.028, 0.28, 6)
+    // Le bout de l'aile : une paume plate et trois grandes plumes qui servent de doigts.
+    hand.add(ball(deep, 0.046, 0.036, 0.013, 0, 0.03, 0))
+    hands.push(fingers(hand, deep, side, {
+      xs: [-0.034, 0, 0.034], y: 0.055, len: [0.05, 0.042], r: 0.0165, thick: 0.5, splay: 0.16,
+      open: [0.06, 0.05], closed: [0.85, 0.9], thumb: { x: 0.05, y: 0.02, z: 0.002, len: 0.04 }, tipM: mat(P.tip),
+    }))
   }
 
   // Les pattes : le haut dans les plumes, le bas orange, trois doigts.
@@ -607,7 +733,7 @@ export function makePlume(): Character {
     c.fillRect(30, 0, 5, 8)
   }, 9, 1))
   const scarfPlain = mat(P.scarf)
-  const neckRing = at(ring(scarfM, 0.2, 0.034, Math.PI * 2, 40), 0, 0.105, 0.004, Math.PI / 2)
+  const neckRing = at(ring(scarfM, 0.198, 0.03, Math.PI * 2, 40), 0, 0.1, 0.004, Math.PI / 2)
   neckRing.scale.set(1, 0.9, 1)
   parts.chest.add(neckRing, ball(scarfPlain, 0.042, 0.038, 0.034, 0.085, 0.1, 0.168))
   const tails = [new Chain(3, 0.046, scarfPlain, () => 0.028, 0.36), new Chain(3, 0.038, scarfPlain, () => 0.026, 0.36)]
@@ -618,8 +744,9 @@ export function makePlume(): Character {
 
   // La sacoche : une sangle en travers du buste et un sac qui se balance à la hanche.
   // (Les œufs sont donnés dans le repère du buste : le buste, puis le ventre.)
-  const strap = strapAround(mat(P.bagDark), [[0, 0.05, 0, 0.205, 0.15, 0.192], [0, 0.035 - shape.waist, 0, 0.24, 0.205, 0.218]], -0.02, 0.78, 0.013)
-  parts.chest.add(strap)
+  const BAG_TURN = 0.95
+  const strap = strapAround(mat(P.bagDark), [[0, 0.05, 0, 0.205, 0.15, 0.192], [0, 0.035 - shape.waist, 0, 0.24, 0.205, 0.218]], -0.02, 0.72, 0.012, BAG_TURN)
+  parts.chest.add(strap.mesh)
   const bag = new Group()
   bag.add(
     ball(mat(P.bag), 0.09, 0.074, 0.042, 0, -0.07, 0),
@@ -633,6 +760,11 @@ export function makePlume(): Character {
   const bagSwing = new Chain(1, 0.05, mat(P.bagDark), () => 0.012)
   bagSwing.gravity = 4
   bagSwing.damping = 0.86
+  // Le sac et l'écharpe se posent sur le ventre au lieu d'y entrer.
+  const bellyBall = { c: new Vector3(), r: 0.262 }
+  bagSwing.avoid.push(bellyBall)
+  const scarfBall = { c: new Vector3(), r: 0.232 }
+  for (const t of tails) t.avoid.push(scarfBall)
   parts.root.add(bagSwing.group)
 
   const face = (f: Face) => {
@@ -655,6 +787,7 @@ export function makePlume(): Character {
 
   return {
     name: 'Plume', shape, rig, parts, root: parts.root,
+    volumes: () => volumesOf({ rig, parts }, PLUME_SIZES),
     apply(p, dt, reset) {
       rig.apply(p)
       dress(wings[0], parts.upperArmL, parts.foreArmL, rig.wristL)
@@ -669,6 +802,7 @@ export function makePlume(): Character {
       const f = rig.frames
       // Les deux pans de l'écharpe partent du nœud, à plat sur le ventre.
       for (const t of tails) f.chestDir(1, 0, 0.25, t.hint)
+      scarfBall.c.copy(f.hipsPoint(0, 0.035, 0, _g))
       f.chestPoint(0.095, 0.085, 0.19, _a)
       f.chestDir(0.25, -1, 0.3, _d).normalize()
       if (reset) tails[0].reset(_a, _d)
@@ -678,15 +812,16 @@ export function makePlume(): Character {
       if (reset) tails[1].reset(_a, _d)
       else tails[1].update(_a, _d, dt, 6)
       // Le sac pend au bas de la sangle, sur la hanche gauche.
-      f.chestPoint(0.2, -0.16, 0.03, _a)
-      f.hipsDir(0.25, -1, 0, _d).normalize()
+      bellyBall.c.copy(f.hipsPoint(0, 0.035, 0, _g))
+      f.chestPoint(strap.low.x, strap.low.y + 0.01, strap.low.z, _a)
+      f.hipsDir(0.2 * Math.cos(BAG_TURN), -1, 0.2 * Math.sin(BAG_TURN), _d).normalize()
       if (reset) bagSwing.reset(_a, _d)
       else bagSwing.update(_a, _d, dt, 10)
       bag.position.copy(bagSwing.pts[1])
       bag.quaternion.copy(f.hipsQ)
-      bag.rotateY(Math.PI / 2 - 0.25)
+      bag.rotateY(Math.PI / 2 - BAG_TURN)
       _d.copy(bagSwing.pts[1]).sub(bagSwing.pts[0]).normalize()
-      bag.rotateX(clamp(-_d.dot(f.hipsDir(1, 0, 0, _g)) * 1.2, -0.6, 0.6))
+      bag.rotateX(clamp(-_d.dot(f.hipsDir(Math.cos(BAG_TURN), 0, Math.sin(BAG_TURN), _g)) * 1.2, -0.5, 0.1))
     },
   }
 }

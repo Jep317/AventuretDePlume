@@ -16,6 +16,7 @@ const PB = newPose()
 const DOOR_SPOT = { x: 0.06, z: -2.8 }
 const PLUME_YAW = 0.98
 const READ_YAW = 0.5
+const GIVE_YAW = 1.4
 const DOOR_OPEN = 1.42
 const wIn = planWalk(makePath([[DOOR_SPOT.x, DOOR_SPOT.z], [0.0, -1.9], [-0.2, -0.7], [MEET.plume.x, MEET.plume.z]]), OWL_GAIT, 0, PLUME_YAW, 'R')
 
@@ -88,9 +89,15 @@ export function actPlume(t: number, p: Pose, props: Props, barnabeHead: Vector3)
     const h3 = ramp(t, T.read + 2.0, T.read + 2.45)
     const h4 = ramp(t, T.read + 2.5, T.read + 2.95)
     // La lettre en main, elle se tourne un peu pour la lire, puis revient d'un saut vers Barnabé.
-    if (t < T.taken + 0.4) standing(S, MEET.plume.x, MEET.plume.z, PLUME_YAW, p)
-    else if (t < T.read + 2.0) {
+    // Pour recevoir la lettre, elle se tourne franchement vers Barnabé : son aile va droit devant
+    // elle au lieu de passer en travers de son buste.
+    if (t < T.give + 0.1) standing(S, MEET.plume.x, MEET.plume.z, PLUME_YAW, p)
+    else if (t < T.taken + 0.4) {
       standing(S, MEET.plume.x, MEET.plume.z, PLUME_YAW, PA)
+      standing(S, MEET.plume.x, MEET.plume.z, GIVE_YAW, PB)
+      shift(PA, PB, ramp(t, T.give + 0.1, T.give + 0.85), 'L', p, 0.025)
+    } else if (t < T.read + 2.0) {
+      standing(S, MEET.plume.x, MEET.plume.z, GIVE_YAW, PA)
       standing(S, MEET.plume.x, MEET.plume.z, READ_YAW, PB)
       shift(PA, PB, ramp(t, T.taken + 0.4, T.read + 0.1), 'R', p, 0.025)
     } else standing(S, MEET.plume.x, MEET.plume.z, lerp(READ_YAW, PLUME_YAW, smoother(h3)), p)
@@ -109,7 +116,7 @@ export function actPlume(t: number, p: Pose, props: Props, barnabeHead: Vector3)
     const reach = ramp(t, T.give + 0.9, T.give + 1.6, smoother) * (1 - ramp(t, T.taken + 0.1, T.read, smoother))
     const reading = ramp(t, T.taken + 0.5, T.read + 0.2, smoother)
     p.bend = 0.04 + 0.08 * listen1 + 0.24 * reach + 0.1 * reading
-    p.twist = 0.2 * reach
+    p.twist = 0.25 * reach
     p.pitch = 0.06 * reach
     p.headRoll = 0.16 * listen1 - 0.2 * ask
     p.headPitch = 0.22 * nod
