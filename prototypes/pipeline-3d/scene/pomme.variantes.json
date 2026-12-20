@@ -19,8 +19,8 @@
   },
   "penche": 0.35,
   "horsPortee": 0,
-  "essais": 23,
-  "secondes": 27.2
+  "essais": 2,
+  "secondes": 17.2
  },
  {
   "nom": "objet plus près du bord",
@@ -42,8 +42,8 @@
   },
   "penche": 0,
   "horsPortee": 0,
-  "essais": 23,
-  "secondes": 29.2
+  "essais": 2,
+  "secondes": 11.9
  },
  {
   "nom": "objet plus loin sur le meuble",
@@ -65,8 +65,8 @@
   },
   "penche": 0.65,
   "horsPortee": 0,
-  "essais": 52,
-  "secondes": 47.3
+  "essais": 3,
+  "secondes": 14.8
  },
  {
   "nom": "objet plus à droite",
@@ -77,8 +77,8 @@
   "endroitsPeau": 0,
   "pire": null,
   "plan": {
-   "elev": 0.87,
-   "azim": 1,
+   "elev": 1.15,
+   "azim": 0,
    "vrille": 0,
    "pole": 0,
    "penchePlus": 0,
@@ -86,10 +86,10 @@
    "tete": 0.6,
    "montre": 0
   },
-  "penche": 0.39999999999999997,
+  "penche": 0.44999999999999996,
   "horsPortee": 0,
-  "essais": 38,
-  "secondes": 40.1
+  "essais": 2,
+  "secondes": 14.8
  },
  {
   "nom": "objet devant lui",
@@ -100,7 +100,7 @@
   "endroitsPeau": 0,
   "pire": null,
   "plan": {
-   "elev": 0.87,
+   "elev": 1.15,
    "azim": 0,
    "vrille": 0,
    "pole": 0,
@@ -111,8 +111,8 @@
   },
   "penche": 0.49999999999999994,
   "horsPortee": 0,
-  "essais": 19,
-  "secondes": 24.4
+  "essais": 2,
+  "secondes": 13.3
  },
  {
   "nom": "petit objet (trois quarts)",
@@ -123,7 +123,7 @@
   "endroitsPeau": 0,
   "pire": null,
   "plan": {
-   "elev": 1.4,
+   "elev": 1.15,
    "azim": 0,
    "vrille": 0,
    "pole": 0,
@@ -134,8 +134,8 @@
   },
   "penche": 0.39999999999999997,
   "horsPortee": 0,
-  "essais": 37,
-  "secondes": 42
+  "essais": 2,
+  "secondes": 15.1
  },
  {
   "nom": "gros objet (un tiers de plus)",
@@ -161,7 +161,7 @@
   "penche": 0,
   "horsPortee": 0,
   "essais": 73,
-  "secondes": 53.9
+  "secondes": 62.4
  },
  {
   "nom": "main gauche, objet à gauche",
@@ -172,7 +172,7 @@
   "endroitsPeau": 0,
   "pire": null,
   "plan": {
-   "elev": 1.15,
+   "elev": 0.87,
    "azim": 0,
    "vrille": 0,
    "pole": 0,
@@ -183,8 +183,8 @@
   },
   "penche": 0.35,
   "horsPortee": 0,
-  "essais": 2,
-  "secondes": 12.5
+  "essais": 1,
+  "secondes": 14.2
  },
  {
   "nom": "personnage plus loin du meuble",
@@ -200,13 +200,13 @@
    "vrille": 0,
    "pole": 0,
    "penchePlus": 0,
-   "avance": 0,
+   "avance": 0.03,
    "tete": 0.6,
    "montre": 0
   },
-  "penche": 0.7000000000000001,
+  "penche": 0.49999999999999994,
   "horsPortee": 0,
-  "essais": 38,
-  "secondes": 40.5
+  "essais": 3,
+  "secondes": 18.4
  }
 ]

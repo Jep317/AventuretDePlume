@@ -179,7 +179,8 @@ tableau à l'autre est rassemblé dans un **plan** de huit réglages (hauteur et
 main arrive, vrille du poignet, coude, penché en plus, petit pas, part de la tête dans le regard,
 hauteur où il montre). Le plan n'est pas écrit à la main : `--plan` fait essayer des plans au
 contrôle, un réglage à la fois, et garde le premier qui ne traverse rien (« proposer puis
-contrôler », `src/juger.ts`). Le plan retenu est écrit dans `scene/<nom>.plan.json` et rejoué tel
+contrôler », `src/juger.ts`). Il essaie d'abord les plans qui ont déjà réussi dans d'autres tableaux
+(`scene/plans-connus.json`, qui s'enrichit tout seul). Le plan retenu est écrit dans `scene/<nom>.plan.json` et rejoué tel
 quel par le jeu. S'il n'existe aucun plan propre, le contrôle le dit : le tableau est à reprendre
 (déplacer l'objet, le personnage, changer de main).
 
