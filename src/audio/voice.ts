@@ -105,6 +105,42 @@ export function stopSpeaking() {
   currentAudio?.pause()
   currentAudio = null
   setSpeaking(false)
+  if (advising) adviceEnd = performance.now()
+  advising = false
+}
+
+/**
+ * Conseil de Plume pendant la lecture : elle parle SANS couper le micro (isSpeaking reste faux),
+ * pour que l'enfant puisse relire par-dessus. Le jeu arrête le conseil si la relecture est bonne.
+ */
+let advising = false
+let adviceToken = -1
+/** Fin du dernier conseil (performance.now) ; Infinity pendant qu'il est dit. */
+let adviceEnd = -Infinity
+export const isAdvising = () => advising
+export const adviceEndedAt = () => (advising ? Infinity : adviceEnd)
+export function sayAdvice(text: string) {
+  stopSpeaking()
+  const my = ++token
+  adviceToken = my
+  advising = true
+  adviceEnd = Infinity
+  lastSpoken = () => run([{ text }])
+  const job = async () => {
+    if (my === token) await sayOne(text, my)
+    if (adviceToken === my) {
+      advising = false
+      adviceEnd = performance.now()
+    }
+  }
+  chain = wait(60).then(job)
+  return text
+}
+/** Arrête le conseil en cours (seulement s'il s'agit bien d'un conseil). */
+export function stopAdvice() {
+  if (!advising) return
+  stopSpeaking()
+  adviceEnd = performance.now()
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
