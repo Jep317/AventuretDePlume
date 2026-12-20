@@ -7,7 +7,7 @@ import { AdviceBook, adviceFor, type RivalInfo } from '../engine/advice'
 import { sfx } from '../audio/sfx'
 import { listen, type Listener, type MicState } from '../audio/listen'
 import { MicHelp } from '../components/MicHelp'
-import { lastAnalysisMs, listenPronunciada, loadPronunciada, scoreWord, usePronunciadaStatus, verdictText } from '../audio/pronunciada'
+import { lastAnalysisMs, listenPronunciada, micDiagText, loadPronunciada, scoreWord, usePronunciadaStatus, verdictText } from '../audio/pronunciada'
 import {
   chooseRange,
   orderCheck,
@@ -603,6 +603,20 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
             ? 'Couper le micro'
             : 'Allumer le micro'
   const micBroken = mic === 'denied' || mic === 'unsupported'
+  // Diagnostic du micro (adulte), rafraîchi deux fois par seconde.
+  const [diag, setDiag] = useState('')
+  useEffect(() => {
+    if (!micOn || engine !== 'pronunciada' || end) return
+    const t = setInterval(() => setDiag(micDiagText()), 500)
+    return () => clearInterval(t)
+  }, [micOn, engine, end])
+  // Son coupé par le téléphone : n'importe quel toucher sur l'écran le rouvre.
+  useEffect(() => {
+    if (mic !== 'tap') return
+    const h = () => listener.current?.tap()
+    document.addEventListener('pointerdown', h)
+    return () => document.removeEventListener('pointerdown', h)
+  }, [mic])
   /** Micro de nouveau autorisé : les écoutes repartent. */
   const retryMic = () => {
     listener.current?.tap()
@@ -715,6 +729,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
                     ? `${pStatus.message} Le bouton vert permet de continuer.`
                     : 'en attente.'}
           {sentences && pronGoogle && google && <span className="eng-google">Navigateur : {google}</span>}
+          {diag && <span className="eng-google">{diag}</span>}
         </p>
       )}
 

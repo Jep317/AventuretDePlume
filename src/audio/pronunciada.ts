@@ -567,6 +567,20 @@ export interface ListenOptions {
   onStart?: () => void
 }
 
+/**
+ * Diagnostic du micro pour l'adulte (téléphone : « rien n'est traité ») : ce que reçoit
+ * vraiment le jeu. Niveau = volume du son reçu, seuil = niveau à dépasser pour une voix.
+ */
+export const micDiag = { state: '', frames: 0, level: 0, peak: 0, thr: 0, segments: 0, short: 0, zero: 0 }
+export function micDiagText(): string {
+  const d = micDiag
+  if (!d.frames) return `micro : aucun son reçu${d.state ? ` (audio ${d.state})` : ''}`
+  const f = (x: number) => x.toFixed(3).replace('.', ',')
+  return `micro : niveau ${f(d.level)} (max ${f(d.peak)}, seuil ${f(d.thr)}) · morceaux ${d.segments}${d.short ? `, trop courts ${d.short}` : ''}${
+    d.zero > 20 && d.peak === 0 ? ' · son muet (micro pris par une autre appli ?)' : ''
+  }`
+}
+
 export function listenPronunciada(
   onSegment: (samples16k: Float32Array) => void,
   onState: (s: MicState) => void,
@@ -609,8 +623,16 @@ export function listenPronunciada(
     node = ctx.createScriptProcessor(FRAME, 1, 1)
     const rate = ctx.sampleRate
     const frameSec = FRAME / rate
+    micDiag.state = ctx.state
+    // Le téléphone peut couper l'audio de la page (appel, autre appli) : on le signale.
+    ctx.onstatechange = () => {
+      if (!ctx) return
+      micDiag.state = ctx.state
+      if (ctx.state === 'suspended' && active && enabled) onState('tap')
+    }
     node.onaudioprocess = (e) => {
       const x = new Float32Array(e.inputBuffer.getChannelData(0))
+      micDiag.frames++
       if (isSpeaking()) {
         speaking = false
         frames = []
@@ -621,6 +643,10 @@ export function listenPronunciada(
       for (let i = 0; i < x.length; i++) sum += x[i] * x[i]
       const rms = Math.sqrt(sum / x.length)
       const thr = Math.max(0.012, noise * 3)
+      micDiag.level = rms
+      micDiag.thr = thr
+      if (rms > micDiag.peak) micDiag.peak = rms
+      if (rms === 0) micDiag.zero++
       if (!speaking) {
         noise = noise * 0.95 + Math.min(rms, 0.05) * 0.05
         pre.push(x)
@@ -650,7 +676,10 @@ export function listenPronunciada(
         speaking = false
         frames = []
         pre.length = 0
-        if (voiced * frameSec >= 0.15) void emit(segment, rate)
+        if (voiced * frameSec >= 0.15) {
+          micDiag.segments++
+          void emit(segment, rate)
+        } else micDiag.short++
       }
     }
     src.connect(node)
