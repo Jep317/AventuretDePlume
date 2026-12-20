@@ -126,7 +126,7 @@ for (const o of banc.objets) {
   shadows(g, Q.ombres !== 'douces', true)
   objets[o.id] = g
   world.add(g)
-  releve.objet(o.id, g, o.taille, o.id === 'pomme')
+  releve.objet(o.id, g, o.taille, o.forme === 'ronde')
 }
 
 // ─── La scène et les personnages ──────────────────────────────────────────────
@@ -306,6 +306,8 @@ const _q = new Quaternion()
 const tampon = new Float32Array(releve.taille)
 ;(window as unknown as Record<string, unknown>).banc = {
   piste: '3d',
+  persos,
+  objets,
   niveau,
   duree: sc.duree,
   refus,

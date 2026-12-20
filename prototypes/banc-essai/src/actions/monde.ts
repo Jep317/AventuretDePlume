@@ -44,6 +44,8 @@ export type Prise = 'pince' | 'paume' | 'deux-mains'
 export interface ObjetDef {
   id: string
   taille: [number, number, number]
+  /** Une boîte, sauf mention contraire. */
+  forme?: 'ronde'
   prise: Prise
   pose: { sur: string; en: [number, number] }
 }

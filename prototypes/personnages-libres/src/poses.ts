@@ -232,6 +232,19 @@ export function walkPose(w: Walk, s: Shape, g: number, out: Pose): Pose {
   const swingT = smooth(clamp((tau - 0.08) / 0.84))
   const swing = moving > 0 ? p.footL : p.footR
   swing.copy(_from).lerp(_to, swingT)
+  // Dans un virage, le pied qui avance couperait la jambe qui porte : il la contourne, à
+  // l'écart qu'ont les deux pieds au repos.
+  const dx = swing.x - stance.x
+  const dz = swing.z - stance.z
+  const dd = Math.hypot(dx, dz)
+  // Seulement en l'air : là où il se pose, le pied ne bouge pas.
+  const ecart = lerp(dd, 2 * w.gait.width * 0.98, Math.sin(Math.PI * swingT))
+  if (dd < ecart) {
+    const ux = dd > 1e-5 ? dx / dd : Math.cos(yaw) * moving
+    const uz = dd > 1e-5 ? dz / dd : -Math.sin(yaw) * moving
+    swing.x = stance.x + ux * ecart
+    swing.z = stance.z + uz * ecart
+  }
   const far = _from.distanceTo(_to)
   const lift = Math.sin(Math.PI * swingT) * w.gait.lift * clamp(far / w.gait.step + 0.35)
   swing.y = lift

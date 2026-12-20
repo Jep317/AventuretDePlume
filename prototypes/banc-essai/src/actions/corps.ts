@@ -12,6 +12,8 @@ export interface Corps {
   pas: number
   /** Place prise au sol (pour contourner les meubles). */
   rayon: number
+  /** Place qu'il faut pour marcher et se retourner, les bras le long du corps. */
+  envergure: number
   /** Du bassin au bas du corps : ce qui repose sur un siège. */
   dessous: number
   /** Avancée du ventre et recul du dos par rapport au bassin. */
@@ -41,6 +43,8 @@ export function corpsDe(id: string, shape: Shape, gait: Gait, pas: number, main:
     ventre = Math.max(ventre, e.c[2] + e.r[2])
     dos = Math.max(dos, e.r[2] - e.c[2])
   }
+  // Les bras pendent à côté du corps et balancent quand on marche : il leur faut de la place aussi.
+  const envergure = Math.max(rayon, shape.shoulderX + (shape.armOut ?? 0.1) + (shape.handR ?? 0.05) + 0.02)
   const socle = { hips: shape.stand, chest: shape.stand + shape.waist, head: shape.stand + shape.waist + shape.neck }
   let teteBas = socle.head
   for (const e of shape.body ?? []) if (e.on === 'head') teteBas = Math.min(teteBas, socle.head + e.c[1] - e.r[1])
@@ -52,5 +56,5 @@ export function corpsDe(id: string, shape: Shape, gait: Gait, pas: number, main:
     }
     return z
   }
-  return { id, shape, gait, pas, rayon, dessous, ventre, dos, portee: shape.upperArm + shape.foreArm, main, teteBas, profil }
+  return { id, shape, gait, pas, rayon, envergure, dessous, ventre, dos, portee: shape.upperArm + shape.foreArm, main, teteBas, profil }
 }

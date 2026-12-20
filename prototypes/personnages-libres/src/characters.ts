@@ -153,6 +153,38 @@ function pinchOf(st: HandStyle, handOff: number, grip = 0.3): [number, number, n
 }
 
 /**
+ * Tenir une chose ronde dans la paume : pour quelques rayons, de combien les doigts se ferment
+ * pour venir se poser dessus sans y entrer. `palm` est la demi-épaisseur de la paume.
+ */
+function graspOf(st: HandStyle, handOff: number, palm: number): { palm: number; wrap: [number, number][] } {
+  const open = st.open ?? [0.1, 0.08]
+  const rf = st.r * (st.thick ?? 1)
+  const seg = (ay: number, az: number, by: number, bz: number, cy: number, cz: number) => {
+    const u = clamp(((cy - ay) * (by - ay) + (cz - az) * (bz - az)) / ((by - ay) ** 2 + (bz - az) ** 2))
+    return Math.hypot(cy - ay - (by - ay) * u, cz - az - (bz - az) * u)
+  }
+  const wrap: [number, number][] = []
+  for (const r of [0.02, 0.03, 0.04, 0.05, 0.065, 0.08, 0.1, 0.13]) {
+    // La chose est contre la paume, devant le milieu de la main.
+    const cz = palm + 0.004 + r
+    let best = 0
+    for (let g = 0; g <= 1.0001; g += 0.02) {
+      const a = lerp(open[0], st.closed[0], g)
+      const b = a + lerp(open[1], st.closed[1], g)
+      const y0 = st.y - handOff
+      const y1 = y0 + st.len[0] * Math.cos(a)
+      const z1 = st.len[0] * Math.sin(a)
+      const y2 = y1 + st.len[1] * Math.cos(b)
+      const z2 = z1 + st.len[1] * Math.sin(b)
+      if (Math.min(seg(y0, 0, y1, z1, 0, cz), seg(y1, z1, y2, z2, 0, cz)) < r + rf + 0.002) break
+      best = g
+    }
+    wrap.push([r, best])
+  }
+  return { palm, wrap }
+}
+
+/**
  * Les doigts d'une main. Fermés, ils font le tour d'un manche tenu DEVANT la paume, et le pouce
  * passe de l'autre côté : rien ne se croise, ni les doigts entre eux, ni le pouce et les doigts.
  */
@@ -234,6 +266,7 @@ export const BARNABE_SHAPE: Shape = {
   handR: 0.056, armR: 0.068, legR: 0.082, handOff: 0.06, armOut: 0.125, palm: 0.046, headDown: 0.5,
   fingers: [0.125, 0.036],
   pinch: pinchOf(BARNABE_HAND, 0.06),
+  grasp: graspOf(BARNABE_HAND, 0.06, 0.027),
 }
 
 const BARNABE_SIZES: Sizes = {
@@ -518,6 +551,7 @@ export const PLUME_SHAPE: Shape = {
   handR: 0.03, armR: 0.03, handOff: 0.05, armOut: 0.075, restPole: [0.12, -0.25, -1], palm: 0.02, headDown: 0.16,
   fingers: [0.105, 0.026],
   pinch: pinchOf(PLUME_HAND, 0.05),
+  grasp: graspOf(PLUME_HAND, 0.05, 0.013),
   bendMax: 0.08,
 }
 

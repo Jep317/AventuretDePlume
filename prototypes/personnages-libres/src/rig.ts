@@ -173,6 +173,8 @@ export interface Shape {
   fingers?: [number, number]
   /** Pincer une chose plate posée : fermeture des doigts, hauteur du milieu de la main au-dessus d'elle, avancée des bouts de doigts. */
   pinch?: [number, number, number]
+  /** Tenir une chose ronde dans la paume : demi-épaisseur de la paume, et fermeture des doigts selon le rayon de la chose. */
+  grasp?: { palm: number; wrap: [number, number][] }
   /** Jusqu'où le buste plie par rapport au bassin (un corps d'une seule pièce ne plie presque pas : c'est le bassin qui bascule). */
   bendMax?: number
   /** Jusqu'où la tête peut se baisser pour regarder (sinon elle entrerait dans le col). */

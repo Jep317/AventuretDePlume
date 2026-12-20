@@ -13,7 +13,7 @@ import { shift } from '../../../personnages-libres/src/stage'
 import { chemin, type Rond } from './chemin'
 import type { Corps, Cote } from './corps'
 import {
-  ancre, aPortee, autourDe, choisirTour, cote, courbe, debout, effort, epauleY, garderJambes, mainAuRepos, mainSur, passage, pencher, priseMonde, prisesDe, sensMonde, rayonMain, tailleVue,
+  ancre, aplomb, aPortee, autourDe, choisirTour, cote, courbe, debout, effort, epauleY, garderJambes, mainAuRepos, mainSur, passage, pencher, priseMonde, prisesDe, sensMonde, rayonMain, tailleVue,
   type Place, type Pose3, type PriseDef, type Role,
 } from './gestes'
 import { dansBoite, Monde, Refus, yawQuat, type AssiseDef, type BancDef, type Boite, type MeubleDef } from './monde'
@@ -320,7 +320,7 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
     return out
   }
   /** La place qu'il faut autour de soi pour marcher et se retourner, charge comprise. */
-  const rayonMarche = (a: Acteur): number => Math.max(a.corps.rayon, ...charge(a).map((b) => Math.abs(b.x) + b.r))
+  const rayonMarche = (a: Acteur): number => Math.max(a.corps.envergure, ...charge(a).map((b) => Math.abs(b.x) + b.r))
   /** Debout à cette place, ce que l'on porte ne touche-t-il ni meuble ni objet posé ? */
   function chargeLibre(a: Acteur, pl: Place, marge = 0.02): boolean {
     if (!a.tient) return true
@@ -332,7 +332,7 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
       return !gene.some((g) => dansBoite(g, _a, b.r + marge) > 0)
     })
   }
-  const margeDe = (a: Acteur): number => a.corps.rayon + 0.12
+  const margeDe = (a: Acteur): number => Math.max(a.corps.rayon + 0.12, a.corps.envergure + 0.03)
   /** Peut-on se tourner ici de yaw0 à yaw1 sans que ce que l'on porte balaie un meuble ou un objet ? */
   function tourLibre(a: Acteur, x: number, z: number, yaw0: number, yaw1: number): boolean {
     if (!a.tient) return true
@@ -404,7 +404,15 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
     } else {
       const rayon = rayonMarche(a)
       // Le chemin passe un peu au large des meubles : on peut alors arrondir ses angles sans les frôler.
-      const pts = chemin(monde, rayon + 0.08, [a.place.x, a.place.z], [dest.x, dest.z], autres(a).map((o) => ({ ...o, r: o.r - 0.08 })))
+      let pts = chemin(monde, rayon + 0.06, [a.place.x, a.place.z], [dest.x, dest.z], autres(a).map((o) => ({ ...o, r: o.r - 0.06 })))
+      // Tout près d'un meuble, le chemin commence ou finit par un tout petit bout pour s'en écarter
+      // ou s'en approcher : il se fait d'un pas de côté, sans se tourner.
+      const court = (i: number) => Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) < c.gait.step * 1.5
+      if (pts.length > 2 && court(0)) {
+        petitsPas(a, { x: pts[1][0], z: pts[1][1], yaw: a.place.yaw })
+        pts = pts.slice(1)
+      }
+      if (pts.length > 2 && court(pts.length - 2)) pts = pts.slice(0, -1)
       if (DBG) console.log('chemin', a.id, pts.map((q) => q.map((v) => v.toFixed(2)).join(',')).join(' → '))
       // Près d'un meuble, on se tourne d'abord vers le chemin, sur place et les bras le long du corps.
       const cap0 = Math.atan2(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1])
@@ -436,8 +444,8 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
       const arrivee = { x: bout[0], z: bout[1], yaw: fin }
       T = geste(a, d, (t, out) => void walkPose(w, c.shape, (t - t0) / c.pas, out), mains, deboutFn(c, arrivee), mains)
       a.place = arrivee
+      tourner(a, dest.yaw)
       if (Math.hypot(bout[0] - dest.x, bout[1] - dest.z) > 0.001) petitsPas(a, dest)
-      else tourner(a, dest.yaw)
     }
   }
   /** Deux pas pour passer d'une place à une place voisine, sans se retourner. */
@@ -589,11 +597,13 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
       return { x: p.x, z: p.z, yaw: yawL + m.tourne }
     }
     // Au sol : on arrive par où l'on vient, et l'on s'arrête juste avant.
-    const emp = monde.emprises(c.rayon)
+    // Accroupi, les genoux s'écartent : il faut la place des bras autour de soi.
+    const emp = monde.emprises(c.envergure)
     const base = Math.atan2(o.pos.x - a.place.x, o.pos.z - a.place.z)
     for (const dev of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4, Math.PI]) {
       const yaw = base + dev
-      const dist = c.ventre + 0.1
+      // Ce qui est au sol se ramasse d'aplomb sous l'épaule, une fois accroupi et penché.
+      const dist = aplomb(c, 0.85, 0.3, tmp) + 0.1
       const x = o.pos.x - Math.sin(yaw) * dist - Math.cos(yaw) * mainX
       const z = o.pos.z - Math.cos(yaw) * dist + Math.sin(yaw) * mainX
       const libre = !emp.some((e) => {
@@ -628,7 +638,7 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
     }
     if (monde.objets.has(vers)) {
       const o = monde.objet(vers)
-      return placePour(a, o, cote(a.corps.main) * a.corps.shape.shoulderX * 0.7, `« ${vers} »`)
+      return placePour(a, o, cote(a.corps.main) * a.corps.shape.shoulderX * lateral(o.sur), `« ${vers} »`)
     }
     const b = sc.acteurs.find((x) => x.id === vers)
     if (b) return faceA(a, b)
@@ -770,6 +780,8 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
     return { pos: o.pos.clone(), quat: yawQuat(o.yaw) }
   }
   const part = (sur: string | null) => (sur && sur !== 'sol' ? 0.15 : 0.3)
+  /** Où se trouve la prise par rapport à l'axe du corps : devant l'épaule sur un meuble, à l'aplomb de l'épaule au sol. */
+  const lateral = (sur: string | null) => (sur && sur !== 'sol' ? 0.7 : 1)
 
   function ciblesDe(at: Pose3, tn: Tenue): { cote: Cote; point: Vector3; paume: Vector3; doigts: Vector3; ferme: number }[] {
     return tn.prises.map((pr) => ({
@@ -801,7 +813,7 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
     const deCote = (x: { tn: Tenue } | null): boolean => !!x && x.tn.prises.length === 1 && (() => {
       const g = priseMonde(repos, x.tn.prises[0].local, x.tn.tour, _a)
       const lx = (g.x - a.place.x) * Math.cos(a.place.yaw) - (g.z - a.place.z) * Math.sin(a.place.yaw)
-      return Math.abs(lx - cote(x.tn.prises[0].cote) * c.shape.shoulderX * 0.7) > 0.16
+      return Math.abs(lx - cote(x.tn.prises[0].cote) * c.shape.shoulderX * lateral(o.sur)) > 0.16
     })()
     if (!r || r.e > 0.5 || face > 0.6 || deCote(r)) {
       const pl0 = placePour(a, o, 0, `« ${id} »`)
@@ -809,7 +821,7 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
       let pl1 = pl0
       if (tn0.prises.length === 1) {
         const g = priseMonde(repos, tn0.prises[0].local, tn0.tour, new Vector3())
-        pl1 = placePour(a, { pos: g, sur: o.sur }, cote(tn0.prises[0].cote) * c.shape.shoulderX * 0.7, `« ${id} »`)
+        pl1 = placePour(a, { pos: g, sur: o.sur }, cote(tn0.prises[0].cote) * c.shape.shoulderX * lateral(o.sur), `« ${id} »`)
       }
       marcher(a, pl1)
       r = essai(a.place)
@@ -823,14 +835,26 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
     const cibles = ciblesDe(repos, tn)
     const E = Math.max(e, 0.06)
     // Par où passent les mains : au-dessus de ce qui se trouve entre elles et la prise.
-    pencher(c, pl, E, bas, tmp)
+    const D1 = 0.95 + 0.5 * E
     const gene = [...boites, ...boitesObjets(id)]
-    const soi = autourDe(c, tmp, rayonMain(c) + 0.02)
+    // Le corps bouge pendant que la main descend : à chaque point de son trajet, on regarde où
+    // sont le ventre et les genoux à ce moment-là.
+    const soi = (u: number) => {
+      let lo = 0
+      let hi = 1
+      for (let n = 0; n < 20; n++) {
+        const mid = (lo + hi) / 2
+        if (smooth(mid) < u) lo = mid
+        else hi = mid
+      }
+      const quand = 0.22 + 0.78 * lo
+      return autourDe(c, pencher(c, pl, E * smooth(clamp(quand / 0.8)), bas, tmp2), rayonMain(c) + 0.02)
+    }
+    pencher(c, pl, E, bas, tmp)
     const vias = cibles.map((k) => passage(mainAuRepos(c, tmp, k.cote, new Vector3()), k.point, rayonMain(c) + 0.03, gene, 0.05, soi))
     // L'objet rejoint sa place devant le corps par un chemin fixé d'avance, qui évite meubles et objets.
     const arr = ancre(c, o.def, 'donneur', tn.tour, debout(c, pl, tmp), P3(), tn.prises)
     const viaO = passage(repos.pos, arr.pos, Math.max(...o.def.taille) / 2, gene, 0.04)
-    const D1 = 0.95 + 0.5 * E
     const D2 = 0.3
     const D3 = 0.9 + 0.4 * E
     const t0 = T
@@ -839,7 +863,7 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
     const t3 = t2 + D3
     // Le corps part le premier et la main le suit ; au retour, l'objet remonte avant que le corps se redresse.
     const corpsF: CorpsFn = (t, out) => {
-      const k = t < t1 ? smooth(clamp((t - t0) / (D1 * 0.8))) : t < t2 ? 1 : 1 - smooth(clamp((t - t2 - D3 * 0.15) / (D3 * 0.75)))
+      const k = t < t1 ? smooth(clamp((t - t0) / (D1 * 0.8))) : t < t2 ? 1 : 1 - smooth(clamp((t - t2 - D3 * 0.25) / (D3 * 0.75)))
       pencher(c, pl, E * k, bas, out)
     }
     const tenir = tenirFn(a, tn)!
@@ -855,13 +879,16 @@ export function planifier(banc: BancDef, def: SceneDef, corps: Record<string, Co
       })
     }
     const porte: ObjFn = (_t, m, out) => void ancre(c, o.def, 'donneur', tn.tour, m.poses[a.id], out, tn.prises)
-    sc.objSeg(id, t2, (t, _m, out) => {
-      const k = smooth(clamp((t - t2) / D3))
-      courbe(repos.pos, viaO, arr.pos, k, out.pos)
-      out.quat.copy(repos.quat).slerp(arr.quat, k)
+    // Il part d'un point fixe et rejoint le corps qui se redresse : son milieu de trajet évite les obstacles.
+    const tmpO = P3()
+    sc.objSeg(id, t2, (t, m, out) => {
+      const k = smooth(clamp((t - t2) / (D3 * 0.75)))
+      porte(t, m, tmpO)
+      courbe(repos.pos, viaO, tmpO.pos, k, out.pos)
+      out.quat.copy(repos.quat).slerp(tmpO.quat, k)
     })
     sc.objSeg(id, t3, porte)
-    regarde(a, t0 - 0.25, versObjet(id), 0.8, 1)
+    regarde(a, t0 - 0.25, versObjet(id), o.sur === 'sol' ? 0.45 : 0.8, 1)
     T = geste(a, t3 - t0, corpsF, mains, deboutFn(c, pl), tenir, `${c.id} ${o.sur === 'sol' ? 'ramasse' : 'prend'} ${id}`)
     regarde(a, T, devant, 0.2, 0.6)
     a.tient = tn

@@ -56,7 +56,7 @@
   "objets": [
     {"id": "lettre", "taille": [0.2, 0.006, 0.13], "prise": "pince", "pose": {"sur": "table", "en": [-0.2, 0.12]}},
     {"id": "colis", "taille": [0.22, 0.16, 0.18], "prise": "deux-mains", "pose": {"sur": "table", "en": [0.22, 0.05]}},
-    {"id": "pomme", "taille": [0.08, 0.08, 0.08], "prise": "paume", "pose": {"sur": "sol", "en": [-0.5, 0.4]}}
+    {"id": "pomme", "taille": [0.08, 0.08, 0.08], "forme": "ronde", "prise": "paume", "pose": {"sur": "sol", "en": [-0.5, 0.4]}}
   ],
   "lieux": {
     "depart-a": {"en": [-2.3, 1.5], "tourne": 0},
