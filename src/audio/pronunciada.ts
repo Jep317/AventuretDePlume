@@ -60,7 +60,10 @@ interface Pkg {
 }
 
 const targets = (TARGETS as { targets: Record<string, object> }).targets
-export const targetOf = (word: string): object | undefined => targets[word]
+/** Cibles en plus pour le banc d'essai (phrases de vraies voix) : jamais dans le jeu. */
+const extraTargets = new Map<string, object>()
+export const addBenchTargets = (more: Record<string, object>) => Object.entries(more).forEach(([k, v]) => extraTargets.set(k, v))
+export const targetOf = (word: string): object | undefined => targets[word] ?? extraTargets.get(word)
 
 /** Page servie dans l'aperçu claude.ai : micro et téléchargements extérieurs y sont refusés. */
 const inArtifact = typeof window !== 'undefined' && !!(window as unknown as { claude?: { use?: unknown } }).claude?.use
@@ -199,9 +202,20 @@ export function loadPronunciada(): Promise<boolean> {
 
 export const pronunciadaReady = () => ready
 
+/**
+ * Banc d'essai (Node, dossier bench/) : le modèle est fourni de l'extérieur, sans navigateur.
+ * Toute la décision du jeu (scoreWord, phrases) tourne alors telle quelle sur des enregistrements.
+ */
+let benchScore: ((samples: Float32Array, targets: object[]) => SentenceScore[] | Promise<SentenceScore[]>) | null = null
+export function useBenchScorer(score: typeof benchScore) {
+  benchScore = score
+  ready = !!score
+}
+
 /** Note un enregistrement (mono 16 kHz) par rapport à une ou plusieurs cibles, l'une après l'autre. */
 export function scoreAll(samples: Float32Array, targets: object[]): Promise<SentenceScore[]> {
   if (!ready) return Promise.reject(new Error('Pronunciada n’est pas chargé'))
+  if (benchScore) return Promise.resolve(benchScore(samples, targets))
   if (mainScorer) {
     const t0 = performance.now()
     const out = targets.map((t) => mainScorer!.score(samples, t))

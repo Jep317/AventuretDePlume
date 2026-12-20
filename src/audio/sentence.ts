@@ -355,6 +355,26 @@ export async function scoreFinal(
   return out
 }
 
+/**
+ * Jugement complet d'un morceau entendu pendant une phrase : où chercher (chooseRange, pickRange),
+ * puis contrôle final (scoreFinal). `ok` = mots déjà validés, `heard` = texte du navigateur (guide).
+ * Utilisé par l'écran de lecture et par le banc d'essai (bench/), pour qu'ils jugent pareil.
+ */
+export async function judgeSegment(
+  sentence: string,
+  ok: Set<number>,
+  heard: string,
+  samples: Float32Array,
+  onRange?: (from: number, to: number) => void,
+): Promise<{ from: number; to: number; ranges: [number, number][]; verdicts: SentenceWordVerdict[] }> {
+  const ranges = chooseRange(sentence, ok, heard)
+  const pick = await pickRange(sentence, ranges, samples)
+  const [from, to] = pick.range
+  onRange?.(from, to)
+  const verdicts = await scoreFinal(sentence, from, samples, to, pick.pre)
+  return { from, to, ranges, verdicts }
+}
+
 /** Détail lisible pour le parent : seulement les mots refusés, avec la raison. */
 export function sentenceDiag(vs: SentenceWordVerdict[]): string {
   const bad = vs.filter((v) => !v.ok)
