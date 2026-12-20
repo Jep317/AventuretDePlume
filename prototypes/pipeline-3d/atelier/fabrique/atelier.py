@@ -485,6 +485,8 @@ def renseignements(o):
         r['osEnPlus'] = {nom: dict(tete=L(b['tete']), bout=L(b['bout']), parent=b['parent']) for nom, b in o.bones.items() if nom not in o.pour.bones}
     if o.genre == 'objet':
         r['prises'], r['appuis'], r['pose'] = i['prises'], i['appuis'], i['pose']
+        if i.get('etiquettes'):
+            r['etiquettes'] = i['etiquettes']
     if 'souples' in i:
         r['souples'] = [dict(nom=s['nom'], os=s['os'], dir=L(s['dir']), chutes=s['chutes'], rayons=s['rayons'], evite=s['evite'], parent=s['parent'], bout=s['bout']) for s in i['souples']]
     return r

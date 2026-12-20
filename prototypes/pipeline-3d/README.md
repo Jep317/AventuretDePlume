@@ -295,6 +295,30 @@ restent propres après les corrections communes.
   quand il pince ; la lettre réapparaît dans sa main quand la boucle recommence ; le geste n'a pas de
   plan cherché par le contrôle (il n'en a pas eu besoin ici).
 
+**Tableau 2, le tri au casier (21 décembre, premier tableau JOUABLE)**. `tri.html`, `src/tri.ts`,
+`scene/tri.json`. Le vrai moteur de l'aventure (`src/adventure`) mène : la page montre chaque pas
+(réplique, « ce qui se passe », geste) et lui renvoie la case touchée ; elle ne décide jamais si c'est
+juste. Robot : `CHROMIUM=… node outils/jouer-tri.cjs [--taille 844x390] [--erreurs 2]` (il touche
+l'écran là où la case est dessinée). Contrôle : les six cases, une par une
+(`npx tsx outils/controle.ts scene/tri.json --fente case.N --ecrire`), toutes propres.
+
+- *Généralisé* : un meuble à plusieurs fentes (une prise `fente` par case, `geste.fente`, et
+  `new DonnerGlisser(T, fente)`) ; les **étiquettes** vierges déclarées par l'atelier
+  (`o.etiquette(...)`, `fiche.etiquettes`) où le jeu écrit un texte des fiches (aucun nom peint) ;
+  `src/rendu.ts`, le rendu commun des pages de tableau (deuxième page : la poste l'avait en double) ;
+  le déroulé du geste exporté (`T`) pour s'arrêter en route (la lettre regardée, en attendant l'enfant).
+- *Propre à la scène* : le casier (`atelier/objets/casier_tri.py`, cases de 13,5 cm, rangées à 0,37 et
+  0,50 m), son placement, les deux caméras (et « de près » au moment de choisir sur un petit écran).
+- *Ce qui a coûté le plus* : encore la mise en scène, avec une contrainte nouvelle : **que l'enfant
+  lise**. Le premier placement était propre mais le casier regardait Plume, et sa grosse tête cachait
+  les noms depuis toute caméra. Tourner le casier vers la caméra (lacet 0,6) mettait des cases hors
+  de portée ou sur le chemin de la remise ; lacet 0,8 et cases plus étroites : les six propres. Règle :
+  **un objet à lire se place d'abord pour la caméra, puis on vérifie la portée** (et pas l'inverse).
+- *Limites* : la lettre rangée est une copie posée à 4,5 cm du bord (le geste la pousse au fond, où
+  on ne la voit pas) ; personne ne pivote ; une mauvaise case ne fait aucun geste (la lettre reste
+  dans la main de Plume) ; le prologue commence à la poste (l'arrivée et la sacoche sont jouées en
+  coulisse par le moteur).
+
 ## Ce qui est commun, ce qui est propre à un personnage
 
 - **Commun** (aucun nom de personnage dedans) : toute la fabrique, la bibliothèque de mouvements,

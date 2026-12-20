@@ -8,7 +8,8 @@
 //        mêmes seuils, même lecture stricte, chiffres comparables à ceux des pistes du banc ;
 //     2. LA PEAU, point par point (src/controle.ts).
 //
-// Usage : npx tsx outils/controle.ts [scene/pomme.json] [--ecrire] [--detail] [--plan] [--suivi] [--sortie dossier]
+// Usage : npx tsx outils/controle.ts [scene/pomme.json] [--ecrire] [--detail] [--plan] [--suivi] [--sortie dossier] [--fente nom]
+//   --fente  : pour un meuble à plusieurs cases, la case visée (le compte rendu devient <nom>.controle.<fente>.json)
 //   --ecrire : range le plan retenu et le compte rendu à côté du tableau (scene/<nom>.plan.json, .controle.json)
 //   --plan   : cherche un plan même si un plan est déjà rangé
 //   --suivi  : raconte chaque façon de faire essayée
@@ -117,14 +118,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2)
   const opt = (n: string) => args.includes(n)
   const val = (n: string) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined)
-  const fichier = args.find((a) => a.endsWith('.json') && a !== val('--sortie')) ?? racine('scene/pomme.json')
+  const fichier = args.find((a) => a.endsWith('.json') && a !== val('--sortie') && a !== val('--fente')) ?? racine('scene/pomme.json')
   const fichierPlan = fichier.replace(/\.json$/, '.plan.json')
   const def = JSON.parse(readFileSync(fichier, 'utf8')) as DefTableau
+  const fente = val('--fente')
+  if (fente && def.geste) def.geste.fente = fente
   const range = existsSync(fichierPlan) && !opt('--plan') ? ({ ...PLAN, ...JSON.parse(readFileSync(fichierPlan, 'utf8')).plan } as Plan) : undefined
   const bilan = await controler(def, { plan: range, dir: val('--sortie'), detail: opt('--detail'), suivi: opt('--suivi'), dire: (s) => console.log(s) })
   if (opt('--ecrire')) {
     if ('plan' in bilan.choix) writeFileSync(fichierPlan, JSON.stringify({ plan: bilan.choix.plan, choisiPar: bilan.recherche ? 'le contrôle' : 'plan déjà rangé', propre: bilan.propre }, null, 1) + '\n')
-    writeFileSync(fichier.replace(/\.json$/, '.controle.json'), JSON.stringify(bilan, null, 1) + '\n')
+    writeFileSync(fichier.replace(/\.json$/, fente ? `.controle.${fente}.json` : '.controle.json'), JSON.stringify(bilan, null, 1) + '\n')
   }
   process.exit(bilan.propre ? 0 : 1)
 }

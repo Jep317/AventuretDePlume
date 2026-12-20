@@ -1,0 +1,60 @@
+// Le robot du tableau jouable du tri : il ouvre la page construite (dist-tri/tri.html) dans un vrai
+// navigateur, attend que la page laisse toucher, et TOUCHE L'ÉCRAN là où la case est dessinée (pas
+// d'appel direct au moteur). Pour chaque lettre : d'abord une mauvaise case (pour voir l'aide), puis
+// la bonne. Il vérifie que le moteur avance comme prévu et prend des captures.
+// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-tri.cjs [--captures dossier] [--taille 1280x720] [--erreurs N]
+const { chromium } = require('playwright')
+const path = require('node:path')
+const fs = require('node:fs')
+
+const args = process.argv.slice(2)
+const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
+const dossier = val('--captures', '/tmp/tri-captures')
+const [w, h] = val('--taille', '1280x720').split('x').map(Number)
+const erreurs = Number(val('--erreurs', '1'))
+fs.mkdirSync(dossier, { recursive: true })
+
+;(async () => {
+  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const p = await b.newPage({ viewport: { width: w, height: h } })
+  const fautes = []
+  p.on('pageerror', (e) => fautes.push(String(e)))
+  await p.goto('file://' + path.resolve(__dirname, '../dist-tri/tri.html') + '#vite&muet')
+  await p.waitForFunction(() => window.tri && window.tri.etat().pret, null, { timeout: 120000 })
+  let n = 0
+  const capture = async (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
+  const toucher = async (id) => {
+    const o = await p.evaluate((x) => window.tri.ou(x), id)
+    await p.mouse.click(o.x, o.y)
+  }
+  const bilan = []
+  for (let lettre = 1; lettre <= 3; lettre++) {
+    await p.waitForFunction(() => window.tri.etat().pret, null, { timeout: 60000 })
+    const bonne = await p.evaluate(() => window.tri.bonne())
+    const cases = await p.evaluate(() => window.tri.cases())
+    await capture(`lettre${lettre}-tenue`)
+    for (let k = 0; k < erreurs; k++) {
+      const fausse = cases.find((c) => c !== bonne && !c.startsWith(bonne.slice(0, 2)))
+      await toucher(fausse)
+      await p.waitForFunction(() => window.tri.etat().pret, null, { timeout: 60000 })
+      const e = await p.evaluate(() => window.tri.etat())
+      bilan.push(`lettre ${lettre} : case « ${fausse} » touchée, aides ${e.aides}`)
+      await capture(`lettre${lettre}-aide${e.aides}`)
+    }
+    await toucher(bonne)
+    await p.waitForTimeout(600)
+    await capture(`lettre${lettre}-glisse`)
+    await p.waitForFunction((k) => window.tri.etat().lettres >= k, lettre, { timeout: 60000 })
+    bilan.push(`lettre ${lettre} : case « ${bonne} » touchée, lettre rangée`)
+  }
+  await p.waitForFunction(() => window.tri.etat().fin, null, { timeout: 60000 })
+  await capture('fin')
+  const fin = await p.evaluate(() => window.tri.etat())
+  console.log(bilan.join('\n'))
+  console.log('moments joués :', Object.keys(fin.joues).join(', '))
+  console.log('erreurs de page :', fautes.length ? fautes : 'aucune')
+  await b.close()
+  const ok = ['trier.l1', 'trier.l2', 'trier.l3'].every((m) => fin.joues[m]) && !fautes.length
+  console.log(ok ? 'TRI JOUÉ DE BOUT EN BOUT' : 'ÉCHEC')
+  process.exit(ok ? 0 : 1)
+})()

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Prologue en 3D : le tri au casier de la poste</title>
+    <meta name="claude:search" content="Premier tableau jouable de l'aventure de Plume en 3D, branché sur le moteur de l'histoire : à la poste, Barnabé le blaireau dit à qui est la lettre et la tend à Plume la chouette ; l'enfant touche la case du casier où le nom est écrit ; Plume y glisse la lettre. Erreurs et aides de lecture comme dans le moteur.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="tri-haut">
+      <div id="bulle" hidden><b id="qui"></b><span id="dit"></span></div>
+      <div id="vois" hidden></div>
+    </div>
+    <div id="tri-bas">
+      <div id="enveloppe" hidden>
+        <small>Plume tient la lettre :</small>
+        <span id="nom-lettre" class="attachee"></span>
+        <div id="aide" hidden></div>
+      </div>
+      <p id="consigne" hidden></p>
+    </div>
+    <div id="fin" hidden>
+      <p id="fin-texte"></p>
+      <button id="encore">Recommencer</button>
+    </div>
+    <div id="barre">
+      <span class="groupe">
+        <button data-vue="tri">Casier</button><button data-vue="pres">De près</button><button data-vue="large">Large</button>
+      </span>
+      <button id="recommencer">Recommencer</button>
+      <button id="journal-btn">Moteur</button>
+    </div>
+    <div id="journal" hidden></div>
+    <script type="module" src="/src/tri.ts"></script>
+  </body>
+</html>

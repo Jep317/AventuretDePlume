@@ -1,0 +1,227 @@
+{
+ "nom": "À la poste : Barnabé tend une lettre à Plume, qui la range dans une case du casier de tri",
+ "images": 612,
+ "points": 42829,
+ "traversees": 0,
+ "endroits": [],
+ "pliures": [
+  {
+   "quoi": "pliure plume : (head) × hips.ventre",
+   "max": 0.03232215276976244,
+   "duree": 7.783333333333333,
+   "quand": 5.8
+  },
+  {
+   "quoi": "pliure plume : (head) × chest.buste",
+   "max": 0.030759440594769327,
+   "duree": 7.616666666666667,
+   "quand": 4.5
+  },
+  {
+   "quoi": "pliure barnabe : (chest) × upperArmL.brasL",
+   "max": 0.028752943801400983,
+   "duree": 3.75,
+   "quand": 1.8833333333333333
+  },
+  {
+   "quoi": "pliure plume : (foreArmR) × handR.paumeR",
+   "max": 0.028681701841062005,
+   "duree": 2.1833333333333336,
+   "quand": 8.416666666666666
+  },
+  {
+   "quoi": "pliure barnabe : (head) × chest.buste",
+   "max": 0.027370745868951798,
+   "duree": 10.05,
+   "quand": 8.433333333333334
+  },
+  {
+   "quoi": "pliure barnabe : (upperArmL) × chest.buste",
+   "max": 0.022920326731522268,
+   "duree": 3.75,
+   "quand": 1.8833333333333333
+  },
+  {
+   "quoi": "pliure barnabe : (chest) × head.tete",
+   "max": 0.021676982716758438,
+   "duree": 10,
+   "quand": 8.433333333333334
+  },
+  {
+   "quoi": "pliure barnabe : (chest) × head.machoire",
+   "max": 0.02081459206947303,
+   "duree": 9.983333333333333,
+   "quand": 8.433333333333334
+  },
+  {
+   "quoi": "pliure plume : (upperArmR) × chest.buste",
+   "max": 0.016865878579684208,
+   "duree": 5.7666666666666675,
+   "quand": 8
+  },
+  {
+   "quoi": "pliure barnabe : (thighR) × hips.ventre",
+   "max": 0.014155675920352174,
+   "duree": 2.816666666666667,
+   "quand": 1.9
+  },
+  {
+   "quoi": "pliure barnabe : (foreArmL) × handL.paumeL",
+   "max": 0.013557847992919633,
+   "duree": 4.3,
+   "quand": 3.8
+  },
+  {
+   "quoi": "pliure barnabe : (thighL) × hips.ventre",
+   "max": 0.012466323675716227,
+   "duree": 2.75,
+   "quand": 1.9
+  },
+  {
+   "quoi": "pliure plume : (upperArmR) × foreArmR.avantbrasR",
+   "max": 0.011350578471762376,
+   "duree": 0.3333333333333333,
+   "quand": 2.15
+  },
+  {
+   "quoi": "pliure barnabe : (handL) × foreArmL.avantbrasL",
+   "max": 0.008697456619366918,
+   "duree": 3.216666666666667,
+   "quand": 3.783333333333333
+  },
+  {
+   "quoi": "pliure plume : (handR) × foreArmR.avantbrasR",
+   "max": 0.008599389054065973,
+   "duree": 1.5666666666666667,
+   "quand": 8.383333333333333
+  },
+  {
+   "quoi": "pliure plume : (hips) × thighR.cuisseR",
+   "max": 0.0075894660745566694,
+   "duree": 2.4,
+   "quand": 6.5
+  },
+  {
+   "quoi": "pliure plume : (foreArmR) × upperArmR.brasR",
+   "max": 0.007079839140994681,
+   "duree": 0.36666666666666664,
+   "quand": 2.15
+  },
+  {
+   "quoi": "pliure barnabe : (upperArmL) × foreArmL.avantbrasL",
+   "max": 0.007054790153020976,
+   "duree": 0.18333333333333332,
+   "quand": 3.85
+  },
+  {
+   "quoi": "pliure plume : (foreArmR) × handR.doigt1aR",
+   "max": 0.006744333405555534,
+   "duree": 0.4833333333333333,
+   "quand": 2
+  },
+  {
+   "quoi": "pliure barnabe : (hips) × thighL.cuisseL",
+   "max": 0.006459437762554671,
+   "duree": 2.1166666666666667,
+   "quand": 1.9
+  },
+  {
+   "quoi": "pliure barnabe : (hips) × thighR.cuisseR",
+   "max": 0.006043125126947282,
+   "duree": 2.0833333333333335,
+   "quand": 1.9
+  },
+  {
+   "quoi": "pliure barnabe : (chest) × head.museau",
+   "max": 0.004415465699257134,
+   "duree": 0.3666666666666667,
+   "quand": 8.433333333333334
+  },
+  {
+   "quoi": "pliure plume : (hips) × shinL.jambeL",
+   "max": 0.0042028120496668785,
+   "duree": 2.1166666666666667,
+   "quand": 6.5
+  },
+  {
+   "quoi": "pliure plume : (chest) × hips.ventre",
+   "max": 0.004010726241690179,
+   "duree": 0.7333333333333333,
+   "quand": 6.366666666666666
+  },
+  {
+   "quoi": "pliure plume : (hips) × thighL.cuisseL",
+   "max": 0.003970165123826225,
+   "duree": 2,
+   "quand": 6.5
+  },
+  {
+   "quoi": "pliure plume : (foreArmR) × handR.doigt2aR",
+   "max": 0.0039430714768629105,
+   "duree": 0.6833333333333333,
+   "quand": 6.316666666666666
+  },
+  {
+   "quoi": "pliure plume : (hips) × shinR.jambeR",
+   "max": 0.003600186257562407,
+   "duree": 1.9666666666666666,
+   "quand": 6.5
+  },
+  {
+   "quoi": "pliure plume : (upperArmL) × hips.ventre",
+   "max": 0.003587940684277038,
+   "duree": 0.6166666666666667,
+   "quand": 6.333333333333333
+  },
+  {
+   "quoi": "pliure plume : (hips) × chest.buste",
+   "max": 0.0032627189659048777,
+   "duree": 0.11666666666666667,
+   "quand": 8
+  }
+ ],
+ "prise": 0.00006054595953918147,
+ "glisse": 6.873011326391577e-7,
+ "horsPortee": 0,
+ "poignet": 1.0113809189474792,
+ "choix": {
+  "pencheDonneur": 0.7000000000000001,
+  "pencheReceveur": {
+   "prendre": 0,
+   "fente": 1
+  },
+  "portee": {
+   "donneur à la remise": 0.9180235794972109,
+   "receveur à la remise": 0.8857790337836986,
+   "receveur à la fente": 0.9719733922932294
+  },
+  "fermeture": {
+   "barnabe": {
+    "doigts": [
+     0.05,
+     0.05,
+     0.05
+    ],
+    "pouce": 0.38000000000000006
+   },
+   "plume": {
+    "doigts": [
+     0.7500000000000003,
+     0.7500000000000003,
+     0.7500000000000003
+    ],
+    "pouce": 0.21999999999999997
+   }
+  }
+ },
+ "recherche": null,
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.11058310796738773,
+ "secondes": 27.5,
+ "propre": true
+}

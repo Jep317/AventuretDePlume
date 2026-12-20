@@ -338,6 +338,11 @@ class Objet(Ouvrage):
         """Comment une main prend l'objet. genre 'paume' : chose ronde tenue contre la paume (rayon, centre)."""
         self.info['prises'].append(dict(nom=nom, genre=genre, **kw))
 
+    def etiquette(self, nom, centre, largeur, hauteur, normale=(0, 0, 1)):
+        """Une place vierge où le jeu écrit un texte (un nom sur une case) : rien n'est peint ici, le
+        texte vient des fiches de l'histoire et passe par la relecture."""
+        self.info.setdefault('etiquettes', []).append(dict(nom=nom, centre=list(centre), largeur=largeur, hauteur=hauteur, normale=list(normale)))
+
     def appui(self, nom, hauteur, largeur, profondeur, centre=(0, 0)):
         """Une surface où l'on pose des choses (dessus de table)."""
         self.info['appuis'].append(dict(nom=nom, hauteur=hauteur, largeur=largeur, profondeur=profondeur, centre=list(centre)))

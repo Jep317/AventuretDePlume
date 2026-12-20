@@ -18,6 +18,8 @@ export interface FicheObjet {
   prises: FichePrise[]
   appuis: { nom: string; hauteur: number; largeur: number; profondeur: number; centre: [number, number] }[]
   pose: { hauteur: number }
+  /** Places vierges où le jeu écrit un texte (un nom sur une case), repère de l'objet. */
+  etiquettes?: { nom: string; centre: [number, number, number]; largeur: number; hauteur: number; normale: [number, number, number] }[]
 }
 
 /** Comment une main prend un objet (déclaré par l'atelier, atelier/objets/*.py). Selon le genre :
@@ -50,8 +52,9 @@ export interface DefTableau {
   /** Placé `devant` un meuble (tourné vers lui), ou `en` un point du sol, tourné de `lacet` (0 : il regarde vers le spectateur). */
   personnages: { id: string; modele: string; tenue?: string; porte?: string[]; devant?: string; recul?: number; decale?: number; en?: [number, number]; lacet?: number }[]
   /** Le geste joué. `prendre-montrer-reposer` : qui, objet, main. `donner-glisser` (src/donner.ts) : qui donne `objet`
-   *  de sa `main` à `a`, qui le prend de sa `mainA` et le glisse dans la fente du meuble `dans`. */
-  geste?: { qui: string; fait: 'prendre-montrer-reposer' | 'donner-glisser'; objet: string; main: 'L' | 'R'; a?: string; mainA?: 'L' | 'R'; dans?: string }
+   *  de sa `main` à `a`, qui le prend de sa `mainA` et le glisse dans la fente du meuble `dans` (la prise `fente`,
+   *  « fente » si rien n'est dit : un meuble à plusieurs cases en a une par case). */
+  geste?: { qui: string; fait: 'prendre-montrer-reposer' | 'donner-glisser'; objet: string; main: 'L' | 'R'; a?: string; mainA?: 'L' | 'R'; dans?: string; fente?: string }
   /** Jeu laissé entre la peau et l'objet, pour que rien n'entre dans rien. */
   jeu: number
 }

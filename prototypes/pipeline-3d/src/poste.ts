@@ -1,13 +1,10 @@
 // La page du premier tableau réel : la poste du village (scene/poste.json). Elle ne décide de rien :
 // les modèles viennent de l'atelier (modele/), le geste de src/donner.ts, le compte rendu du
 // contrôle de scene/poste.controle.json. Seuls les fichiers de ce tableau sont rangés dans la page.
-import {
-  AmbientLight, BoxGeometry, CapsuleGeometry, CircleGeometry, Color, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  PCFSoftShadowMap, PerspectiveCamera, Scene as Scene3, SphereGeometry, SRGBColorSpace, Texture, Vector3, WebGLRenderer,
-} from 'three'
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { BoxGeometry, CapsuleGeometry, Group, Mesh, MeshBasicMaterial, SphereGeometry, Vector3 } from 'three'
 import { DonnerGlisser } from './donner'
 import { Releve, Tableau, type DefTableau, type Ressources } from './tableau'
+import { octets, rendu } from './rendu'
 import './page.css'
 
 const GLB = import.meta.glob(['../modele/barnabe/barnabe.glb', '../modele/plume/plume.glb', '../modele/objets/{lettre,boite_lettres,poste}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -16,73 +13,17 @@ const FICHES = import.meta.glob(['../modele/barnabe/barnabe.json', '../modele/pl
 const DEF = (await import('../scene/poste.json')).default as unknown as DefTableau
 const CONTROLE = import.meta.glob('../scene/poste.controle.json', { import: 'default', eager: true }) as Record<string, ControleRendu>
 interface ControleRendu { images: number; points: number; traversees: number; endroits: { quoi: string; max: number }[]; prise: number; poignet: number; secondes: number; propre: boolean; volumes: { figes: number; stricts: number } }
-const octets = (url: string): ArrayBuffer => {
-  const b = atob(url.slice(url.indexOf(',') + 1))
-  const out = new Uint8Array(b.length)
-  for (let i = 0; i < b.length; i++) out[i] = b.charCodeAt(i)
-  return out.buffer
-}
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const params = new URLSearchParams(location.hash.slice(1))
 
-// ─── Le rendu (la lumière et la caméra sont au jeu ; tout ce qui a une forme vient de l'atelier) ───
+// ─── Le rendu (src/rendu.ts : la lumière et la caméra sont au jeu ; tout ce qui a une forme vient de l'atelier) ───
 const canvas = $<HTMLCanvasElement>('#vue')
-const renderer = new WebGLRenderer({ canvas, antialias: true })
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
-renderer.shadowMap.enabled = true
-renderer.shadowMap.type = PCFSoftShadowMap
-const monde = new Scene3()
-monde.background = new Color('#E9D9BE')
-const camera = new PerspectiveCamera(32, 2, 0.1, 40)
-const orbit = new OrbitControls(camera, canvas)
-orbit.enablePan = false
-orbit.maxPolarAngle = 1.5
-orbit.minDistance = 0.4
-orbit.maxDistance = 7
-monde.add(new HemisphereLight('#FFF6E5', '#B89F7E', 1.0), new AmbientLight('#FFFFFF', 0.22))
-const soleil = new DirectionalLight('#FFEBD0', 2.0)          // la lumière de la fenêtre, à gauche
-soleil.position.set(-2.6, 3.2, 1.8)
-soleil.castShadow = true
-soleil.shadow.mapSize.set(2048, 2048)
-Object.assign(soleil.shadow.camera, { left: -2.2, right: 2.2, top: 2.2, bottom: -1.2, near: 0.5, far: 10 })
-soleil.shadow.bias = -0.0006
-soleil.shadow.normalBias = 0.02
-monde.add(soleil)
-const lampe = new DirectionalLight('#FFF7EA', 0.55)
-lampe.position.set(2, 2.5, 3)
-monde.add(lampe)
-const sol = new Mesh(new CircleGeometry(4, 48), new MeshStandardMaterial({ color: '#C9A274', roughness: 0.95 }))
-sol.rotation.x = -Math.PI / 2
-sol.position.y = -0.001
-sol.receiveShadow = true
-monde.add(sol)
-
-async function image(chemin: string): Promise<Texture> {
-  const img = new Image()
-  img.src = PNG['../modele/' + chemin]
-  await img.decode()
-  const t = new Texture(img)
-  t.colorSpace = SRGBColorSpace
-  t.flipY = false
-  t.anisotropy = renderer.capabilities.getMaxAnisotropy()
-  t.needsUpdate = true
-  return t
-}
+const { renderer, monde, camera, orbit, habiller } = rendu(canvas)
 
 // ─── Le tableau ──────────────────────────────────────────────────────────────
 const T = await Tableau.monter(DEF, res)
-for (const [id, p] of T.persos) {
-  p.peau.material = new MeshStandardMaterial({ map: await image(`${id}/${p.fiche.images['']}`), roughness: 0.82 })
-  p.peau.castShadow = p.peau.receiveShadow = true
-  monde.add(p.racine)
-}
-for (const o of T.peaux) {
-  o.mesh.material = new MeshStandardMaterial({ map: await image(`objets/${o.fiche.images['']}`), roughness: 0.78 })
-  o.mesh.castShadow = o.fiche.id !== 'poste'
-  o.mesh.receiveShadow = true
-}
-for (const o of [...T.meubles.values(), ...T.objets.values()]) monde.add(o.racine)
+await habiller(T, (c) => PNG['../modele/' + c])
 const geste = new DonnerGlisser(T)
 const releve = new Releve(T)
 
@@ -165,14 +106,6 @@ $('#mesures').innerHTML = `
   <p>Gestes : tendre, prendre en pince, glisser dans une fente (src/donner.ts, src/gestes.ts). Barnabé se penche à ${Math.round(ch.pencheDonneur * 100)} %, Plume à ${Math.round(ch.pencheReceveur.prendre * 100)} % pour prendre et ${Math.round(ch.pencheReceveur.fente * 100)} % à la fente.</p>
   ${C ? `<p>Contrôle (${C.images} images, ${C.points} points de peau) : <b>${C.propre ? 'propre' : 'à reprendre'}</b>. Peau : ${C.traversees} traversées en ${C.endroits.length} endroits${C.endroits[0] ? ` (pire ${(C.endroits[0].max * 100).toFixed(1)} cm, ${C.endroits[0].quoi})` : ''}. Volumes : ${C.volumes.stricts} lectures strictes. Pince sur la prise : écart le plus grand ${(C.prise * 1000).toFixed(1)} mm. Poignet plié au plus de ${Math.round(C.poignet * 57.3)}°.</p>` : '<p>Pas encore contrôlé.</p>'}`
 
-function taille(): void {
-  const w = innerWidth, h = innerHeight
-  renderer.setSize(w, h, false)
-  camera.aspect = w / h
-  camera.updateProjectionMatrix()
-}
-addEventListener('resize', taille)
-taille()
 cadrer(params.get('vue') ?? 'face')
 let avant = performance.now()
 renderer.setAnimationLoop(() => {

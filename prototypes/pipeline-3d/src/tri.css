@@ -1,0 +1,27 @@
+/* Le tableau jouable du tri : la bulle, l'enveloppe tenue, les aides, la fin. */
+.attachee { font-family: 'Playwrite FR Trad', cursive; }
+.imprimerie { font-family: 'Andika', system-ui, sans-serif; }
+#tri-haut { position: fixed; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; pointer-events: none; }
+#bulle { padding: 8px 14px; border-radius: 14px; background: #fffaf0; border: 1px solid #c9a97e; font-size: 18px; box-shadow: 0 2px 8px rgba(80, 50, 20, 0.15); max-width: 560px; }
+#vois { padding: 4px 10px; border-radius: 8px; background: rgba(255, 250, 240, 0.8); font-size: 14px; font-style: italic; color: #6b5540; max-width: 560px; }
+#tri-bas { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: 62px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; max-width: calc(100% - 24px); }
+#enveloppe { padding: 8px 14px; border-radius: 10px; background: #f4ebd6; border: 1px solid #d9cbaa; box-shadow: 0 2px 8px rgba(80, 50, 20, 0.15); display: flex; flex-direction: column; gap: 2px; min-width: 180px; }
+#enveloppe small { color: #6b5540; }
+#nom-lettre { font-size: 30px; color: #2b3a8c; line-height: 1.9; }
+#aide { border-top: 1px solid #d9cbaa; padding-top: 6px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+#aide button { align-self: flex-start; }
+.comparer { display: flex; flex-direction: column; gap: 2px; font-size: 24px; letter-spacing: 0.12em; }
+.comparer small { display: inline-block; width: 86px; font-size: 12px; letter-spacing: 0; color: #6b5540; }
+.comparer .autre { background: #ffe066; border-radius: 3px; }
+.syl-a { color: #2f6fd0; }
+.syl-b { color: #d0462f; }
+#consigne { margin: 0; padding: 4px 10px; border-radius: 8px; background: rgba(255, 250, 240, 0.9); font-size: 15px; }
+#fin { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); padding: 16px 20px; border-radius: 14px; background: #fffaf0; border: 1px solid #c9a97e; max-width: min(420px, calc(100% - 40px)); text-align: center; font-size: 16px; box-shadow: 0 4px 16px rgba(80, 50, 20, 0.2); }
+#journal { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: 62px; max-width: min(520px, calc(100% - 24px)); padding: 8px 10px; border-radius: 10px; background: rgba(255, 250, 240, 0.95); border: 1px solid #c9a97e; font: 12px/1.45 ui-monospace, monospace; white-space: pre-wrap; }
+[hidden] { display: none !important; }
+@media (max-height: 500px) {
+  #bulle { font-size: 15px; padding: 5px 10px; }
+  #nom-lettre { font-size: 22px; }
+  .comparer { font-size: 18px; }
+  #enveloppe { padding: 5px 10px; min-width: 140px; }
+}

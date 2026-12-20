@@ -15,8 +15,8 @@ import { Pince, atteindre, chemin, entre, lisse, mix, type Geste, type ImageGest
 import type { Cote, Personnage } from './personnage'
 import type { Objet, Tableau } from './tableau'
 
-// Le déroulé, en secondes.
-const T = {
+// Le déroulé, en secondes. Exporté pour un jeu qui s'arrête en route (l'objet vu, en attendant que l'enfant choisisse).
+export const T = {
   regarde: 0.3, tend: 0.6, tendu: 1.9, // le donneur tend l'objet
   part: 1.7, devant: 2.6, pose: 2.95, serre: 3.15, // le receveur approche sa main et serre
   lache: 3.25, lache2: 3.5, retire: 4.6, // le donneur ouvre et retire sa main
@@ -39,7 +39,7 @@ export class DonnerGlisser implements Geste {
   readonly receveur: Tenue
   /** Ce que le geste a décidé, pour le compte rendu. */
   choix!: { pencheDonneur: number; pencheReceveur: { prendre: number; fente: number }; portee: Record<string, number>; fermeture: Record<string, { doigts: number[]; pouce: number }> }
-  private readonly ids: { donneur: string; receveur: string; objet: string; meuble: string }
+  private readonly ids: { donneur: string; receveur: string; objet: string; meuble: string; fente: string }
   private depart!: Pose
   private remise!: Pose
   private vu!: Pose
@@ -48,10 +48,11 @@ export class DonnerGlisser implements Geste {
   private dedans!: Pose
   private penche = { d: 0, rPrendre: 0, rFente: 0 }
 
-  constructor(readonly tableau: Tableau) {
+  /** `fente` : la case visée quand le meuble en a plusieurs (sinon celle du tableau, ou « fente »). */
+  constructor(readonly tableau: Tableau, fente?: string) {
     const g = tableau.def.geste!
     if (!g.a || !g.dans) throw new Error('donner-glisser : il faut « a » (qui reçoit) et « dans » (le meuble à fente).')
-    this.ids = { donneur: g.qui, receveur: g.a, objet: g.objet, meuble: g.dans }
+    this.ids = { donneur: g.qui, receveur: g.a, objet: g.objet, meuble: g.dans, fente: fente ?? g.fente ?? 'fente' }
     this.acteurs = [g.qui, g.a]
     this.objet = tableau.objets.get(g.objet)!
     // Deux prises en pince : les deux les plus éloignées l'une de l'autre (les mains ne se gênent pas
@@ -110,7 +111,7 @@ export class DonnerGlisser implements Geste {
     const qVu = vers(eD, eR).multiply(new Quaternion())
     this.vu = placer(qVu, R.prise, devantVentre(R, 0.5, 0.12, 1.25))
     // 4. La fente : l'objet entre selon l'entrée de la fente (l'inverse de l'approche de la prise du receveur).
-    const fente = this.tableau.meubles.get(this.ids.meuble)!.priseMonde('fente')
+    const fente = this.tableau.meubles.get(this.ids.meuble)!.priseMonde(this.ids.fente)
     const qFente = new Quaternion().setFromUnitVectors(new Vector3(...pR.approche!).negate(), fente.entree)
     // garder l'objet à plat : son haut reste en haut
     const hautObjet = haut.clone().applyQuaternion(qFente)
