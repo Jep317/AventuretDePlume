@@ -1,10 +1,10 @@
 // Le lecteur : il joue la scène, la met en pause, avance dans le temps et laisse tourner la caméra.
 import {
-  Color, DirectionalLight, HemisphereLight, NeutralToneMapping, PCFSoftShadowMap, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
+  Color, DirectionalLight, HemisphereLight, type Mesh, NeutralToneMapping, PCFSoftShadowMap, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { makeBarnabe, makePlume, type Character } from './characters'
-import { shadows } from './kit'
+import { setDetail, shadows } from './kit'
 import { clamp } from './mathx'
 import { makeRoom } from './room'
 import { makeFilm } from './sequence'
@@ -44,16 +44,48 @@ const fill = new DirectionalLight('#E6EEFF', 0.85)
 fill.position.set(4.6, 2.4, 3.4)
 scene.add(fill)
 
-const room = makeRoom()
-const barnabe = makeBarnabe()
-const plume = makePlume()
-scene.add(room.group, barnabe.root, plume.root)
-shadows(room.group, true, true)
-shadows(barnabe.root)
-shadows(plume.root)
-room.bubbleB.sprite.castShadow = false
+let room = makeRoom()
+let barnabe = makeBarnabe()
+let plume = makePlume()
+let film = makeFilm(room, barnabe, plume)
+const extras: Character[] = []
+let detailNow = 1
 
-const film = makeFilm(room, barnabe, plume)
+function mount() {
+  scene.add(room.group, barnabe.root, plume.root)
+  shadows(room.group, true, true)
+  shadows(barnabe.root)
+  shadows(plume.root)
+  room.bubbleB.sprite.castShadow = false
+}
+mount()
+
+/** Reconstruit toute la scène avec des formes plus ou moins fines (pour la mesure). */
+function build(detail: number) {
+  if (detail === detailNow) return
+  detailNow = detail
+  for (const o of [room.group, barnabe.root, plume.root, ...extras.map((e) => e.root)]) {
+    scene.remove(o)
+    o.traverse((c) => {
+      const m = c as Mesh
+      if (!m.isMesh) return
+      m.geometry.dispose()
+      for (const mm of Array.isArray(m.material) ? m.material : [m.material]) {
+        ;(mm as { map?: { dispose(): void } | null }).map?.dispose()
+        mm.dispose()
+      }
+    })
+  }
+  extras.length = 0
+  setDetail(detail)
+  room = makeRoom()
+  barnabe = makeBarnabe()
+  plume = makePlume()
+  film = makeFilm(room, barnabe, plume)
+  mount()
+  needReset = true
+  Object.assign(window, { film, barnabe, plume, room })
+}
 
 // ─── L'interface ─────────────────────────────────────────────────────────────
 const ui = document.getElementById('ui') as HTMLDivElement
@@ -185,17 +217,22 @@ function step(dt: number) {
 //
 // Elle rejoue six secondes de la rencontre dans cinq réglages (2, 4 puis 6 personnages, avec et
 // sans ombres) et note la durée de chaque image. Le résultat s'affiche en clair et se copie.
-const PHASES = [
-  { name: '2 personnages, ombres (le film)', chars: 2, shadow: true },
-  { name: '2 personnages, sans ombres', chars: 2, shadow: false },
-  { name: '4 personnages, ombres', chars: 4, shadow: true },
-  { name: '6 personnages, ombres', chars: 6, shadow: true },
-  { name: '6 personnages, sans ombres', chars: 6, shadow: false },
+type Shade = 'tout' | 'persos' | 'aucune'
+interface Phase { name: string; chars: number; shade: Shade; ratio: number; detail: number }
+const FULL: Phase = { name: 'Le film tel quel', chars: 2, shade: 'tout', ratio: 2, detail: 1 }
+const LIGHT: Phase = { name: 'Tout allégé', chars: 2, shade: 'persos', ratio: 1.5, detail: 0.5 }
+const PHASES: Phase[] = [
+  FULL,
+  { ...FULL, name: 'Écran moins fin', ratio: 1.5 },
+  { ...FULL, name: 'Ombres des personnages seules', shade: 'persos' },
+  { ...FULL, name: 'Formes simplifiées', detail: 0.5 },
+  LIGHT,
+  { ...LIGHT, name: 'Tout allégé, sans ombre portée', shade: 'aucune' },
+  { ...LIGHT, name: 'Tout allégé, 6 personnages', chars: 6 },
 ]
-const PHASE_TIME = 6
-const WARM = 1.2
+const PHASE_TIME = 5.5
+const WARM = 1.5
 const LOOP = [70.4, 76.0]
-const extras: Character[] = []
 const OFFSETS = [[-0.95, -0.95], [-0.95, -0.95], [0.9, -1.0], [0.9, -1.0]]
 let firstFrame = -1
 let calcMs = 0
@@ -206,16 +243,29 @@ panel.hidden = true
 document.body.appendChild(panel)
 const mesBtn = ui.querySelector('.mesure') as HTMLButtonElement
 
-function setScene(chars: number, shadow: boolean) {
-  while (extras.length < chars - 2) {
+function setScene(ph: Phase) {
+  build(ph.detail)
+  while (extras.length < ph.chars - 2) {
     const c = extras.length % 2 === 0 ? makeBarnabe() : makePlume()
     shadows(c.root)
     c.root.position.set(OFFSETS[extras.length][0], 0, OFFSETS[extras.length][1])
     scene.add(c.root)
     extras.push(c)
   }
-  extras.forEach((c, i) => (c.root.visible = i < chars - 2))
-  sun.castShadow = shadow
+  extras.forEach((c, i) => (c.root.visible = i < ph.chars - 2))
+  // Les ombres : tout le décor en projette, ou seulement les personnages, ou rien (il reste
+  // les ombres douces posées au sol).
+  sun.castShadow = ph.shade !== 'aucune'
+  shadows(room.group, ph.shade === 'tout', true)
+  room.bubbleB.sprite.castShadow = false
+  const size = ph.shade === 'tout' ? 2048 : 1024
+  if (sun.shadow.mapSize.x !== size) {
+    sun.shadow.mapSize.set(size, size)
+    sun.shadow.map?.dispose()
+    sun.shadow.map = null
+  }
+  renderer.setPixelRatio(Math.min(ph.ratio, window.devicePixelRatio))
+  resize()
 }
 function percentile(sorted: number[], q: number) {
   return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))]
@@ -227,7 +277,7 @@ function closePhase() {
   const worst = percentile(f, 0.99)
   const long = f.filter((x) => x > 50).length
   const calc = measure.calc.reduce((a, b) => a + b, 0) / Math.max(1, measure.calc.length)
-  measure.rows.push([PHASES[measure.phase].name, (1000 / mean).toFixed(0), (1000 / worst).toFixed(0), String(long), calc.toFixed(1)])
+  measure.rows.push([PHASES[measure.phase].name, (1000 / mean).toFixed(0), (1000 / worst).toFixed(0), String(long), calc.toFixed(1), String(Math.round(renderer.info.render.triangles / 1000)), String(renderer.info.render.calls)])
 }
 function deviceLines(): string[] {
   const gl = renderer.getContext()
@@ -240,7 +290,7 @@ function deviceLines(): string[] {
     `Première image : ${(firstFrame / 1000).toFixed(2)} s après l'ouverture`,
     nav && nav.decodedBodySize ? `Poids de la page : ${(nav.decodedBodySize / 1024).toFixed(0)} ko (${(nav.transferSize / 1024).toFixed(0)} ko transférés)` : 'Poids de la page : non donné par ce navigateur',
     mem ? `Mémoire du programme : ${(mem.usedJSHeapSize / 1048576).toFixed(0)} Mo` : 'Mémoire du programme : non donnée par ce navigateur',
-    `Formes en mémoire : ${info.memory.geometries}, images : ${info.memory.textures}, triangles dessinés : ${info.render.triangles}`,
+    `Formes en mémoire : ${info.memory.geometries}, images : ${info.memory.textures}`,
     `Écran : ${window.innerWidth} × ${window.innerHeight}, densité ${window.devicePixelRatio} (utilisée : ${renderer.getPixelRatio()})`,
     `Carte graphique : ${gpu}`,
     `Navigateur : ${navigator.userAgent}`,
@@ -248,11 +298,11 @@ function deviceLines(): string[] {
 }
 function showResult() {
   if (!measure) return
-  const head = ['Réglage', 'Images/s', 'Pire centième', 'Images > 50 ms', 'Calcul (ms)']
+  const head = ['Réglage', 'Images/s', 'Pire centième', 'Images > 50 ms', 'Calcul (ms)', 'Triangles (milliers)', 'Tracés']
   const text = [head.join(' | '), ...measure.rows.map((r) => r.join(' | ')), '', ...deviceLines()].join('\n')
   panel.innerHTML = `<h2>Mesure terminée</h2>
     <table><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr>${measure.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>
-    <p>« Pire centième » : la cadence pendant le pire centième du temps. « Calcul » : le temps passé à poser les personnages, par image.</p>
+    <p>« Pire centième » : la cadence pendant le pire centième du temps. « Calcul » : le temps passé à poser les personnages, par image. « Tracés » : le nombre d'objets envoyés à la carte graphique par image.</p>
     <div class="actions"><button class="copier">Copier le résultat</button><button class="fermer">Fermer</button></div>
     <textarea readonly rows="7"></textarea>`
   const area = panel.querySelector('textarea') as HTMLTextAreaElement
@@ -265,7 +315,7 @@ function showResult() {
   })
   ;(panel.querySelector('.fermer') as HTMLButtonElement).addEventListener('click', () => (panel.hidden = true))
   measure = null
-  setScene(2, true)
+  setScene(FULL)
   ui.style.visibility = ''
   setPlaying(false)
 }
@@ -276,7 +326,7 @@ function announce(phase: number) {
 function startMeasure() {
   measure = { phase: 0, start: performance.now(), frames: [], calc: [], rows: [] }
   setFree(false)
-  setScene(PHASES[0].chars, PHASES[0].shadow)
+  setScene(PHASES[0])
   ui.style.visibility = 'hidden'
   panel.hidden = false
   announce(0)
@@ -305,7 +355,7 @@ function frame(now: number) {
         measure.start = now
         measure.frames = []
         measure.calc = []
-        setScene(PHASES[measure.phase].chars, PHASES[measure.phase].shadow)
+        setScene(PHASES[measure.phase])
         announce(measure.phase)
       }
     }

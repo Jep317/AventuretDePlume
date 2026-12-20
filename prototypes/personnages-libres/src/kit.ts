@@ -41,9 +41,16 @@ export function textured(tex: CanvasTexture, rough = 0.85, double = false): Mesh
 
 type M = MeshStandardMaterial
 
+// La finesse des formes : 1 pour le film, moins pour un appareil modeste (moins de facettes).
+let DETAIL = 1
+export function setDetail(k: number): void {
+  DETAIL = k
+}
+const q = (n: number, min = 6) => Math.max(min, Math.round(n * DETAIL))
+
 /** Une boule, éventuellement aplatie. */
 export function ball(m: M, rx: number, ry = rx, rz = rx, x = 0, y = 0, z = 0, seg = 28): Mesh {
-  const g = new Mesh(new SphereGeometry(1, seg, Math.max(12, Math.round(seg * 0.7))), m)
+  const g = new Mesh(new SphereGeometry(1, q(seg, 8), q(Math.max(12, Math.round(seg * 0.7)), 6)), m)
   g.scale.set(rx, ry, rz)
   g.position.set(x, y, z)
   return g
@@ -53,10 +60,10 @@ export function ball(m: M, rx: number, ry = rx, rz = rx, x = 0, y = 0, z = 0, se
 export function limb(m: M, radius: number, length: number, radiusEnd = radius): Mesh {
   let geo: BufferGeometry
   if (Math.abs(radiusEnd - radius) < 1e-4) {
-    geo = new CapsuleGeometry(radius, length, 8, 18)
+    geo = new CapsuleGeometry(radius, length, q(8, 4), q(18, 8))
     geo.translate(0, length / 2, 0)
   } else {
-    geo = new CylinderGeometry(radiusEnd, radius, length, 18, 1)
+    geo = new CylinderGeometry(radiusEnd, radius, length, q(18, 8), 1)
     geo.translate(0, length / 2, 0)
   }
   const g = new Mesh(geo, m)
@@ -67,19 +74,19 @@ export function limb(m: M, radius: number, length: number, radiusEnd = radius): 
 }
 
 export function cone(m: M, radius: number, height: number, seg = 18): Mesh {
-  const geo = new ConeGeometry(radius, height, seg)
+  const geo = new ConeGeometry(radius, height, q(seg, 8))
   geo.translate(0, height / 2, 0)
   return new Mesh(geo, m)
 }
 
 export function tube(m: M, radiusTop: number, radiusBottom: number, height: number, seg = 24, open = false): Mesh {
-  const geo = new CylinderGeometry(radiusTop, radiusBottom, height, seg, 1, open)
+  const geo = new CylinderGeometry(radiusTop, radiusBottom, height, q(seg, 8), 1, open)
   geo.translate(0, height / 2, 0)
   return new Mesh(geo, m)
 }
 
 export function ring(m: M, radius: number, thick: number, arc = Math.PI * 2, seg = 28): Mesh {
-  return new Mesh(new TorusGeometry(radius, thick, 10, seg, arc), m)
+  return new Mesh(new TorusGeometry(radius, thick, q(10, 6), q(seg, 10), arc), m)
 }
 
 /** Une boîte aux arêtes adoucies (les coins sont de petites boules). */
@@ -92,7 +99,7 @@ export function box(m: M, w: number, h: number, d: number, x = 0, y = 0, z = 0):
 /** Une boîte ronde : un boudin couché, pour les coussins et les matelas. */
 export function pill(m: M, w: number, h: number, d: number, x = 0, y = 0, z = 0): Mesh {
   const r = h / 2
-  const geo = new CapsuleGeometry(r, Math.max(0.001, w - h), 8, 16)
+  const geo = new CapsuleGeometry(r, Math.max(0.001, w - h), q(8, 4), q(16, 8))
   geo.rotateZ(Math.PI / 2)
   const g = new Mesh(geo, m)
   g.scale.z = d / h
@@ -218,6 +225,8 @@ export class Sleeve {
    * du coude et dans ce plan. `round` : part de chaque segment prise par l'arrondi du coude.
    */
   constructor(m: M, private radius: (s: number) => number, private fx = 1, private fz = 1, private seg = 16, private round = 0.42, n = 20) {
+    this.seg = seg = q(seg, 8)
+    n = q(n, 10)
     for (const a of [90, 60, 30]) this.rows.push({ s: 0, k: Math.cos((a * Math.PI) / 180), o: -Math.sin((a * Math.PI) / 180) })
     for (let i = 0; i <= n; i++) this.rows.push({ s: i / n, k: 1, o: 0 })
     for (const a of [30, 60, 90]) this.rows.push({ s: 1, k: Math.cos((a * Math.PI) / 180), o: Math.sin((a * Math.PI) / 180) })
