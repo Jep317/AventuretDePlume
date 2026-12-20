@@ -157,7 +157,7 @@ def decrire():
     p.expression('endormi', sourcils=(-0.3, 0.2), paupieres=0.85)
 
     # Où poser des pièces, jusqu'où tournent les articulations --------------------------------
-    p.ancre('tete', 'head', centre=HEADC, rayons=HEADR)
+    p.ancre('tete', 'head', centre=HEADC, rayons=HEADR, evite=['tete', 'oreilleL', 'oreilleR'])
     p.ancre('cou', 'chest', centre=WAIST + V(0, 0.265, 0.005), rayon=0.1)
     p.ancre('corps', 'chest', centre=WAIST + V(0, 0.12, 0), rayons=V(0.2, 0.19, 0.18))
     p.amplitude('head', Xl, -0.3, 0.5)

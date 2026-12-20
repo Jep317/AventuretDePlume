@@ -46,7 +46,7 @@ function jouer(titre: string, duree: number, poser: (t: number) => void): void {
   }
   const endroits = s.bilan(FPS).map((g) => ({ quoi: g.quoi, max: g.max, quand: g.quand }))
   lignes.push({ quoi: titre, propre: endroits.length === 0, endroits, pliure })
-  console.log(`${endroits.length ? 'DÉFAUTS ' : 'propre  '} ${titre.padEnd(34)}${endroits.length ? endroits.slice(0, DETAIL ? 20 : 3).map((e) => `${e.quoi} ${cm(e.max)} à ${e.quand.toFixed(2)} s`).join(' ; ') : ''}${pliure > PLIURE_A_VOIR ? `  (pli de ${cm(pliure)} : à regarder)` : ''}`)
+  console.log(`${endroits.length ? 'DÉFAUTS ' : pliure > PLIURE_A_VOIR ? 'À VOIR  ' : 'propre  '} ${titre.padEnd(36)}${endroits.length ? endroits.slice(0, DETAIL ? 20 : 3).map((e) => `${e.quoi} ${cm(e.max)} à ${e.quand.toFixed(2)} s`).join(' ; ') : ''}${pliure > PLIURE_A_VOIR ? `  (pli de ${cm(pliure)} : à regarder)` : ''}`)
 }
 const corps = (t: number, couches: Parameters<typeof b.mouvoir>[1] = []) => {
   b.mouvoir(t, couches)
@@ -56,6 +56,7 @@ const corps = (t: number, couches: Parameters<typeof b.mouvoir>[1] = []) => {
 }
 
 console.log(`${b.fiche.nom}, avec ${choix.length ? choix.join(', ') : 'aucune pièce'} : ${controle.points} points de peau.`)
+if (controle.jointes.length) console.log(`Parties jointes par construction (elles se touchent déjà au repos ; entre elles on mesure des pliures) : ${controle.jointes.join(' ; ')}.`)
 console.log('\n── 1. Les mouvements de la bibliothèque ──')
 for (const m of b.fiche.mouvements) {
   jouer(`mouvement « ${m.nom} »`, m.genre === 'boucle' ? m.duree : m.duree, (t) => {
@@ -115,5 +116,5 @@ for (const a of b.fiche.amplitudes) {
 }
 const mauvais = lignes.filter((l) => !l.propre)
 console.log(`\n${lignes.length - mauvais.length} essais propres sur ${lignes.length} (mouvements et visage).`)
-writeFileSync(racine(`modele/${nom}/${nom}.essai.json`), JSON.stringify({ personnage: nom, pieces: choix, points: controle.points, lignes, articulations: mesures }, null, 1) + '\n')
+writeFileSync(racine(`modele/${nom}/${nom}.essai.json`), JSON.stringify({ personnage: nom, pieces: choix, points: controle.points, jointes: controle.jointes, lignes, articulations: mesures }, null, 1) + '\n')
 process.exit(mauvais.length ? 1 : 0)

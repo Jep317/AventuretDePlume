@@ -13,7 +13,7 @@
 // (outils/controle.ts). Tant que l'objet est tenu, c'est lui qui mène : il suit son chemin, et la
 // main est posée dessus à chaque image.
 import { Quaternion, Vector3 } from 'three'
-import type { Cote, Fermeture, Personnage } from './personnage'
+import type { Cote, Fermeture, Personnage, V3 } from './personnage'
 import type { Objet, Tableau } from './tableau'
 
 export interface Plan {
@@ -138,20 +138,51 @@ export class PrendreMontrer {
     }
     penche = Math.min(1, penche + plan.penchePlus)
     b.mouvoir(0, [{ nom: 'pencher', u: penche }])
-    this.rePrise = b.repereMain(doigts(b.position(epaule), centre, n, plan.vrille), n)
+    const dPrise = doigts(b.position(epaule), centre, n, plan.vrille)
+    this.rePrise = b.repereMain(dPrise, n)
     // Pour montrer l'objet : la paume vers le haut, devant le buste, à portée de regard.
     const corps = b.fiche.ancres.corps
     const E = b.fiche.bras[c].epaule
     const M = [[0.65, 0.3, 0.45], [0.65, 0.42, 0.55], [1.0, 0.32, 0.42]][plan.montre]
-    this.montre = new Vector3(s * Math.abs(E[0]) * M[0], E[1] - M[1] * this.L, (corps.centre?.[2] ?? 0) + (corps.rayons?.[2] ?? 0.2) + M[2] * this.L)
     const nm = new Vector3(-s * 0.25, 1, -0.2).normalize()
     b.mouvoir(0)
-    const dm = doigts(b.position(epaule), this.montre.clone().addScaledVector(nm, -this.ecart), nm, 0)
-    dm.x += -s * 0.35
-    this.reMontre = b.repereMain(dm, nm)
+    const ep0 = b.position(epaule)
+    // Où le corps s'arrête devant, à cette hauteur et à cet écart du milieu (les œufs du ventre et du buste, grossis de l'objet).
+    const marge = this.r + m.demiEpaisseur + 0.02
+    const devant = (x: number, y: number) => {
+      let z = -1
+      for (const v of b.fiche.volumes) {
+        if (v.k !== 'e' || v.genre !== 'corps' || (v.partie !== 'hips' && v.partie !== 'chest')) continue
+        const c0 = v.c!, r = v.r as V3
+        const q = 1 - ((x - c0[0]) / (r[0] + marge)) ** 2 - ((y - c0[1]) / (r[1] + marge)) ** 2
+        if (q > 0) z = Math.max(z, c0[2] + (r[2] + marge) * Math.sqrt(q))
+      }
+      return z
+    }
+    // Le point voulu, puis, s'il est hors de portée (un bras court devant un corps rond), on le
+    // rapproche du corps, et s'il le faut on l'écarte vers le côté, là où le corps est moins épais.
+    let mx = Math.abs(E[0]) * M[0]
+    // (jamais plus bas que le dessus du meuble d'où il vient : la main qui le porte passe au-dessus)
+    const my = Math.max(E[1] - M[1] * this.L, this.dessus + this.ecart + m.demiEpaisseur + 0.03)
+    let mz = (corps.centre?.[2] ?? 0) + (corps.rayons?.[2] ?? 0.2) + M[2] * this.L
+    const repere = () => {
+      this.montre = new Vector3(s * mx, my, mz)
+      const dm = doigts(ep0, this.montre.clone().addScaledVector(nm, -this.ecart), nm, 0)
+      dm.x += -s * 0.35
+      this.reMontre = b.repereMain(dm, nm)
+      return ep0.distanceTo(b.poignetPour(c, this.montre.clone().addScaledVector(nm, -this.ecart), this.reMontre)) / this.L
+    }
+    let porteeMontre = repere()
+    for (let tour = 0; tour < 40 && porteeMontre > 0.95; tour++) {
+      const zmin = devant(mx, my)
+      if (mz - 0.01 >= zmin) mz -= 0.01
+      else { mx += 0.01; mz = Math.max(devant(mx, my), mz - 0.01) }
+      porteeMontre = repere()
+    }
     const P = POLES[plan.pole]
     this.pole = new Vector3(s * P[0], P[1], P[2])
-    this.choix = { plan, penche, fermeture: b.fermeturePour(c, this.r, this.jeu), ecartPaume: this.ecart, portee }
+    const appui = { doigts: dPrise, paume: n, hauteur: centre.y, dessus: this.dessus }
+    this.choix = { plan, penche, fermeture: b.fermeturePour(c, this.r, this.jeu, appui), ecartPaume: this.ecart, portee }
   }
 
   /** Met le personnage et l'objet dans leur pose de l'instant t. */

@@ -43,15 +43,17 @@ def bibliotheque(p):
         _ajoute(souffle, 'ear' + n, [(Zf, -s * 0.06)])
     out.append(dict(nom='repos', genre='boucle', quoi='debout, il respire', images=[(0, N()), (45, souffle), (90, N())]))
 
+    aise = p.aisance
     # pencher : il se penche en avant, le bassin recule pour garder l'équilibre.
     mi, penche = N(), N()
-    _ajoute(mi, 'hips', [(Xl, 0.15)], (0, -0.006 * k, -0.036 * k))      # le bassin part le premier
-    _ajoute(mi, 'chest', [(Xl, 0.09)])
+    pb = aise.get('penche_bassin', 1.0)                        # un corps court sur pattes plie moins au bassin, plus au buste
+    _ajoute(mi, 'hips', [(Xl, 0.15 * pb)], (0, -0.006 * k, -0.036 * k))      # le bassin part le premier
+    _ajoute(mi, 'chest', [(Xl, 0.09 + 0.15 * (1 - pb))])
     _ajoute(mi, 'head', [(Xl, -0.02)])
     _ajoute(mi, 'tail', [(Xl, 0.3)])
     _ajoute(mi, 'upperArmL', [(Xl, 0.12)])
-    _ajoute(penche, 'hips', [(Xl, 0.26)], (0, -0.014 * k, -0.055 * k))
-    _ajoute(penche, 'chest', [(Xl, 0.24)])
+    _ajoute(penche, 'hips', [(Xl, 0.26 * pb)], (0, -0.014 * k, -0.055 * k))
+    _ajoute(penche, 'chest', [(Xl, 0.24 + 0.26 * (1 - pb))])
     _ajoute(penche, 'head', [(Xl, -0.12)])
     _ajoute(penche, 'tail', [(Xl, 0.4)])
     _ajoute(penche, 'upperArmL', [(Xl, 0.3)])
@@ -62,7 +64,6 @@ def bibliotheque(p):
 
     # Lever un bras : on repart du repos de fabrication (bras à 45°), on vrille le bras pour que le
     # coude plie vers le haut, puis on le monte de `haut` au-dessus de l'horizontale.
-    aise = p.aisance
     import math
 
     def leve(q, n, s, haut, pli, vrille=1.35, avant=0.0):

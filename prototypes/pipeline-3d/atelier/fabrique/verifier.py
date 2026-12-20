@@ -41,10 +41,11 @@ def verifier(o, geo, WEIGHTS, couvert, notes):
 
         def lies(a, b):
             return parent.get(a) == b or parent.get(b) == a or parent.get(parent.get(a)) == b or parent.get(parent.get(b)) == a
+        paires = {}
         ordre = np.argsort(-G, axis=1)[:, :2]
         w2 = np.take_along_axis(G, ordre, axis=1)
-        m = w2[:, 1] > 0.25
-        paires = {}
+        # (une pièce posée sur un seul os n'a qu'une colonne de poids : rien à comparer)
+        m = w2[:, 1] > 0.25 if G.shape[1] > 1 else np.zeros(len(G), bool)
         for a, b in ordre[m]:
             na, nb = sorted((noms[a], noms[b]))
             if not lies(na, nb) and (na, nb) not in getattr(o, 'soudures_admises', ()):

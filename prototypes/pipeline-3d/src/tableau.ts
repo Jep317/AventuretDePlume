@@ -131,6 +131,8 @@ export class Tableau {
 // image. Le contrôle commun (banc-essai/outils/controle.cjs) le lit tel quel.
 export interface VolDesc {
   id: string
+  /** Pour un boudin aplati : son vrai rayon (le relevé porte un rayon moyen). */
+  plein?: number
   qui: string
   partie: string
   genre: 'corps' | 'membre' | 'doigt' | 'souple' | 'objet' | 'meuble'
@@ -153,7 +155,7 @@ export class Releve {
     for (const [id, p] of T.persos) {
       for (const x of p.volumes) {
         const v = x.v
-        this.desc.push({ id: `${id}.${v.partie}.${v.id}`, qui: id, partie: v.partie, genre: v.genre, k: v.k, couleur: v.couleur })
+        this.desc.push({ id: `${id}.${v.partie}.${v.id}`, qui: id, partie: v.partie, genre: v.genre, k: v.k, couleur: v.couleur, plein: v.plat ? v.plein : undefined })
         if (v.k !== 'c') {
           const r = v.r as V3
           const m = x.local.clone()
@@ -168,6 +170,12 @@ export class Releve {
             _p.copy(x.a).applyMatrix4(x.os.matrixWorld)
             _a.copy(x.b).applyMatrix4(x.os.matrixWorld)
             const w = [_p.x, _p.y, _p.z, _a.x, _a.y, _a.z, r, 0, 0, 0]
+            // Un boudin aplati : le sens où il est aplati, long comme son aplatissement. Le contrôle commun
+            // du banc ne lit pas ces trois nombres (il le voit rond, de rayon moyen) ; celui de la peau, si.
+            if (x.f && v.plat) {
+              _s.copy(x.f).applyMatrix4(x.os.matrixWorld).sub(_p).normalize().multiplyScalar(v.plat)
+              w[7] = _s.x; w[8] = _s.y; w[9] = _s.z
+            }
             for (let i = 0; i < 10; i++) out[o + i] = w[i]
           })
         }
