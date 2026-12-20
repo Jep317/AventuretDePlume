@@ -21,7 +21,7 @@ def decrire(p):
     a.forme(E('dessus', 'head', base + CR @ V(0, 0.85 * haut, 0), V(1.22 * r0, 0.18 * haut, 1.22 * r0), R=CR, couleur=K['casquette']))
     a.forme(T('galon', 'head', base + CR @ V(0, 0.18 * haut, 0), 1.06 * r0, 0.05 * rz, R=CR, couleur=K['or_']))
     VR = CR @ Rx(0.12)                                             # la visière pique un peu vers le bas
-    a.forme(E('visiere', 'head', base + CR @ V(0, -0.02 * haut, 0.95 * r0), V(0.9 * r0, 0.05 * haut, 0.55 * r0), R=VR, couleur=K['visiere']))
+    a.forme(E('visiere', 'head', base + CR @ V(0, -0.02 * haut, 1.05 * r0), V(0.9 * r0, 0.05 * haut, 0.7 * r0), R=VR, couleur=K['visiere']))
     devant = base + CR @ V(0, 0.45 * haut, 1.1 * r0)
     a.forme(E('insigne', 'head', devant, V(0.2 * r0, 0.2 * r0, 0.08 * r0), R=CR, couleur=K['or_']))
     a.forme(E('insigneCoeur', 'head', devant + CR @ V(0, 0, 0.06 * r0), V(0.09 * r0, 0.09 * r0, 0.05 * r0), R=CR, couleur=K['rouge']))
