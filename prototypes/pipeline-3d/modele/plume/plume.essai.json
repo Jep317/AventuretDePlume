@@ -5,11 +5,13 @@
  ],
  "points": 24036,
  "jointes": [
+  "plume : hips et upperArmL",
+  "plume : hips et upperArmR",
   "plume : hips et head",
-  "plume : upperArmL et hips",
   "plume : shinL et hips",
-  "plume : upperArmR et hips",
-  "plume : shinR et hips"
+  "plume : shinR et hips",
+  "plume : head et upperArmL",
+  "plume : head et upperArmR"
  ],
  "lignes": [
   {
@@ -145,7 +147,7 @@
    "axe": "z",
    "de": -0.5,
    "a": 1.6,
-   "propreDe": -0.225,
+   "propreDe": -0.25,
    "propreA": 1.6,
    "bute": "peau (hips) × foreArmL.avantbrasL"
   },
@@ -181,7 +183,7 @@
    "axe": "z",
    "de": 0.5,
    "a": -1.6,
-   "propreDe": 0.225,
+   "propreDe": 0.2375,
    "propreA": -1.6,
    "bute": "peau (hips) × foreArmR.avantbrasR"
   },

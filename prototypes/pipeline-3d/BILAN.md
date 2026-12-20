@@ -1,7 +1,8 @@
 # Bilan de la chaîne de production 3D
 
-État au 20 décembre, 20 h 15. Le travail a été **mis en pause par Jérémie** à ce moment : ce bilan
-dit ce qui est fait et vérifié, ce qui est fait mais pas revérifié, et ce qui n'est pas commencé.
+État au 20 décembre, 22 h 30. Ce bilan dit ce qui est fait et vérifié, et ce qui n'est pas commencé.
+La même chose, avec la comparaison des rôles de Blender, est dans le document
+« Chaîne de production 3D : bilan et rôle de Blender » (https://claude.ai/artifact/2wzdK6mKi54RvVx1yevggy).
 
 ## Ce que la chaîne sait produire
 
@@ -39,14 +40,22 @@ Ce que Plume a révélé et qui a été corrigé **dans le code commun** (donc p
 4. des bras courts devant un corps rond : le point où le personnage montre l'objet se rapproche
    jusqu'à être à sa portée, et reste au-dessus du meuble.
 
-Résultats vérifiés : Barnabé seul 15 essais propres sur 15 ; Plume seule 15 sur 15 ; tableau de la
-pomme propre pour Barnabé et pour Plume (0 traversée sur la peau, paume sur la prise à 0,0 cm).
+Résultats vérifiés sur les fabrications finales (20/12, 22 h 15) :
 
-**Pas revérifié après les dernières corrections** (les calculs tournaient quand le travail a été mis
-en pause) : l'essai de Plume seule sur sa fabrication finale (5 mouvements sur 7 relus, propres),
-les deux tableaux sur les fabrications finales, et les variantes. Dernier passage complet des
-variantes de Barnabé, avant ces corrections : 8 propres sur 9. Variantes de Plume : jamais passées.
-Pour tout revérifier : relancer les commandes du README (fabriquer tout, les deux essais seuls, les deux tableaux, les deux jeux de variantes), environ 20 minutes.
+| | Barnabé | Plume |
+|---|---|---|
+| Seul : 7 mouvements, 6 expressions, bouche, regard | 15 essais propres sur 15 | 15 sur 15 |
+| Tableau de la pomme | propre | propre |
+| Neuf variantes du tableau | 8 propres | 7 propres |
+
+Variantes refusées : pour Barnabé la grosse pomme (trop grosse pour une main) ; pour Plume la pomme
+plus loin sur la table et la pomme devant elle (hors de portée de ses ailes courtes devant son corps
+rond). Dans les trois cas le contrôle refuse le tableau, il ne laisse rien passer.
+
+Une correction faite pour Plume avait d'abord cassé une variante de Barnabé (la recherche pas à pas
+du plan, qui dépend de son point de départ, ne retrouvait plus un plan pourtant propre). Depuis, la
+recherche essaie d'abord les plans qui ont déjà réussi ailleurs (`scene/plans-connus.json`, qui
+s'enrichit tout seul) : les variantes de Barnabé se jugent en 12 à 18 s au lieu de 25 à 55 s.
 
 ## Les faiblesses de l'essai Barnabé (5 variantes en défaut sur 9)
 
@@ -73,10 +82,12 @@ l'œil ; ce qui passe entre deux points de la peau ; les retouches de forme.
 
 ## Ce qui reste à construire
 
-- **Le rôle de Blender pour le reste** (décors, mobilier, éclairages) : comparaison des deux
-  architectures PAS ENCORE ÉCRITE. Piste de travail, à confirmer : Blender comme atelier de tout ce
-  qui a une forme (chaque ressource avec sa fiche), three.js pour assembler, éclairer et jouer. La
-  roue Blender utilisée n'a pas de moteur de rendu : pas d'éclairage précalculé par cette voie.
+- **Le rôle de Blender pour le reste** (décors, mobilier, éclairages) : la comparaison est écrite
+  dans le document de bilan. Recommandation, à confirmer par Jérémie : hybride. Tout ce qui est une
+  chose avec une forme (personnages, pièces, objets, meubles, éléments de décor qui se répètent) se
+  fabrique à l'atelier, avec sa fiche ; la mise en scène (placement, sol, ciel, lumières, ombres)
+  reste dans three.js, décrite dans le fichier du tableau. La roue Blender utilisée n'a pas de
+  moteur de rendu : pas d'éclairage précalculé par cette voie. Aucun décor n'a été fabriqué.
 - **D'autres gestes** : seul « prendre, montrer, reposer » existe. Manquent tendre, poser ailleurs,
   prise en pince (lettre), prise à deux mains (colis), s'asseoir, marcher.
 - **Le vestiaire** : deux pièces portées et une tenue peinte existent. Le coût par emplacement
@@ -85,8 +96,10 @@ l'œil ; ce qui passe entre deux points de la peau ; les retouches de forme.
 - **Plus de mouvements et d'objets** : fil Opus lancé puis mis en pause.
 - **Le poids** : la page d'aperçu fait 6,4 Mo (2,9 Mo compressée) pour deux personnages ; la
   compression des modèles n'est pas branchée.
-- **Le bec de Plume** s'ouvre mais ne se voit presque pas de face ; sa caméra « visage » est trop
-  près. Du bruit dans la peinture des plumes de l'aile gauche.
+- **Le regard et le bec de Plume** : quand elle suit du regard, ses yeux partent chacun de leur côté
+  (vu par Jérémie) ; son bec s'ouvre mais ne se voit presque pas de face. Corrigés dans un fil à
+  part (« Corriger le regard et la bouche de Plume en 3D »), sur une branche partie de celle-ci.
+  Sa caméra « visage » est trop près. Du bruit dans la peinture des plumes de l'aile gauche.
 - **Aucun essai sur un vrai téléphone.**
 
 ## Ce qui empêcherait encore de commencer la production

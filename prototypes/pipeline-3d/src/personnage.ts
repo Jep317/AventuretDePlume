@@ -563,7 +563,7 @@ export class Personnage {
     const auDessus = (p: Vector3, r: number) => {
       if (!appui || !T2) return true
       const q = p.clone().sub(c0)
-      return appui.hauteur + q.dot(tr) * T2.y + q.dot(dg) * appui.doigts.y + q.dot(pm) * appui.paume.y - r >= appui.dessus + jeu + 0.001
+      return appui.hauteur + q.dot(tr) * T2.y + q.dot(dg) * appui.doigts.y + q.dot(pm) * appui.paume.y - r >= appui.dessus - 0.001
     }
     const doigts = m.chaine.map((d) => {
       const h1 = H[d.os[0]]

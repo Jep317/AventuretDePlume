@@ -30,6 +30,14 @@ export interface Bilan extends Omit<Jugement, 'bin' | 'releve'> {
   secondes: number
   propre: boolean
 }
+// Les plans qui ont déjà donné un tableau propre : la recherche les essaie d'abord, et s'enrichit toute seule.
+const CONNUS = racine('scene/plans-connus.json')
+const plansConnus = (): Plan[] => (existsSync(CONNUS) ? (JSON.parse(readFileSync(CONNUS, 'utf8')) as Plan[]) : [])
+function retenir(plan: Plan): void {
+  const l = plansConnus()
+  if (l.some((p) => JSON.stringify(p) === JSON.stringify(plan))) return
+  writeFileSync(CONNUS, '[\n' + [...l, plan].map((p) => ' ' + JSON.stringify(p)).join(',\n') + '\n]\n')
+}
 const cm = (x: number) => (x * 100).toFixed(1) + ' cm'
 
 /** Monte un tableau, choisit ou relit son plan, le juge. `dire` : où écrire le compte rendu. */
@@ -44,7 +52,7 @@ export async function controler(def: DefTableau, o: { plan?: Plan; dir?: string;
   let recherche: Recherche | null = null
   let plan = o.plan
   if (!plan) {
-    recherche = choisir(geste, controle, o.suivi ? dire : undefined)
+    recherche = choisir(geste, controle, o.suivi ? dire : undefined, plansConnus())
     plan = recherche.plan
     dire(recherche.trouve
       ? `Plan retenu après ${recherche.essayes} façons de faire essayées (${recherche.secondes} s) : ${JSON.stringify(plan)}`
@@ -87,6 +95,7 @@ export async function controler(def: DefTableau, o: { plan?: Plan; dir?: string;
   const volumes = { figes: figees.length, endroitsFiges: endroits(figees), stricts: strictes.length, endroitsStricts: endroits(strictes) }
   const net = j.endroits.length === 0 && j.horsPortee < 0.001 && j.prise < 0.003 && !volumes.stricts
   dire(net ? '\nTableau PROPRE : rien ne se traverse dans ce qui est calculé.' : '\nTableau À REPRENDRE : des défauts restent.')
+  if (net && recherche?.trouve) retenir(plan)
   const { bin: _b, releve: _r, ...reste } = j
   return { nom: def.nom, ...reste, choix: ch, recherche, volumes, saut: rv.saut?.d ?? 0, secondes: Math.round((performance.now() - t0) / 100) / 10, propre: net }
 }

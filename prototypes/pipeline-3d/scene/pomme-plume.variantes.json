@@ -1,0 +1,215 @@
+[
+ {
+  "nom": "le tableau tel quel",
+  "propre": true,
+  "figees": 0,
+  "strictes": 0,
+  "peau": 0,
+  "endroitsPeau": 0,
+  "pire": null,
+  "plan": {
+   "elev": 0.87,
+   "azim": 0,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0,
+   "tete": 1,
+   "montre": 0
+  },
+  "penche": 0,
+  "horsPortee": 0,
+  "essais": 1,
+  "secondes": 14.6
+ },
+ {
+  "nom": "objet plus près du bord",
+  "propre": true,
+  "figees": 0,
+  "strictes": 0,
+  "peau": 0,
+  "endroitsPeau": 0,
+  "pire": null,
+  "plan": {
+   "elev": 0.87,
+   "azim": 0,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": -0.06,
+   "tete": 1,
+   "montre": 0
+  },
+  "penche": 0,
+  "horsPortee": 0,
+  "essais": 24,
+  "secondes": 43.8
+ },
+ {
+  "nom": "objet plus loin sur le meuble",
+  "propre": false,
+  "figees": 1,
+  "strictes": 7,
+  "peau": 3,
+  "endroitsPeau": 2,
+  "pire": {
+   "cm": 2,
+   "quoi": "peau (handR) × table"
+  },
+  "plan": {
+   "elev": 1.15,
+   "azim": 0,
+   "vrille": -0.35,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0.09,
+   "tete": 1,
+   "montre": 1
+  },
+  "penche": 0,
+  "horsPortee": 0,
+  "essais": 95,
+  "secondes": 68.6
+ },
+ {
+  "nom": "objet plus à droite",
+  "propre": true,
+  "figees": 0,
+  "strictes": 0,
+  "peau": 0,
+  "endroitsPeau": 0,
+  "pire": null,
+  "plan": {
+   "elev": 1.4,
+   "azim": 0,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "penche": 0,
+  "horsPortee": 0,
+  "essais": 6,
+  "secondes": 22
+ },
+ {
+  "nom": "objet devant lui",
+  "propre": false,
+  "figees": 3,
+  "strictes": 14,
+  "peau": 31,
+  "endroitsPeau": 12,
+  "pire": {
+   "cm": 7.1,
+   "quoi": "peau (foreArmR) × hips.ventre"
+  },
+  "plan": {
+   "elev": 0.6,
+   "azim": 0,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0.06,
+   "tete": 1,
+   "montre": 0
+  },
+  "penche": 0,
+  "horsPortee": 0,
+  "essais": 59,
+  "secondes": 40.4
+ },
+ {
+  "nom": "petit objet (trois quarts)",
+  "propre": true,
+  "figees": 0,
+  "strictes": 0,
+  "peau": 0,
+  "endroitsPeau": 0,
+  "pire": null,
+  "plan": {
+   "elev": 0.87,
+   "azim": 0,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0,
+   "tete": 1,
+   "montre": 0
+  },
+  "penche": 0,
+  "horsPortee": 0,
+  "essais": 1,
+  "secondes": 15.3
+ },
+ {
+  "nom": "gros objet (un tiers de plus)",
+  "propre": true,
+  "figees": 0,
+  "strictes": 0,
+  "peau": 0,
+  "endroitsPeau": 0,
+  "pire": null,
+  "plan": {
+   "elev": 0.87,
+   "azim": 0,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0,
+   "tete": 1,
+   "montre": 0
+  },
+  "penche": 0,
+  "horsPortee": 0,
+  "essais": 1,
+  "secondes": 17.3
+ },
+ {
+  "nom": "main gauche, objet à gauche",
+  "propre": true,
+  "figees": 0,
+  "strictes": 0,
+  "peau": 0,
+  "endroitsPeau": 0,
+  "pire": null,
+  "plan": {
+   "elev": 1.15,
+   "azim": 0,
+   "vrille": -0.35,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0,
+   "tete": 1,
+   "montre": 0
+  },
+  "penche": 0,
+  "horsPortee": 0,
+  "essais": 15,
+  "secondes": 43.8
+ },
+ {
+  "nom": "personnage plus loin du meuble",
+  "propre": true,
+  "figees": 0,
+  "strictes": 0,
+  "peau": 0,
+  "endroitsPeau": 0,
+  "pire": null,
+  "plan": {
+   "elev": 0.87,
+   "azim": 0,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0.06,
+   "tete": 1,
+   "montre": 0
+  },
+  "penche": 0,
+  "horsPortee": 0,
+  "essais": 22,
+  "secondes": 16.5
+ }
+]

@@ -42,7 +42,8 @@ const note = (e: Essai) => e.somme + e.horsPortee * 3 + Math.max(0, e.poignet - 
 export interface Recherche { plan: Plan; trouve: boolean; essayes: number; tours: number; secondes: number; reste: string[] }
 
 /** Cherche un plan propre en changeant un réglage à la fois. `suivi` : pour raconter chaque essai. */
-export function choisir(geste: PrendreMontrer, controle: Controle, suivi?: (ligne: string) => void): Recherche {
+/** `connus` : des plans qui ont déjà réussi dans d'autres tableaux, essayés d'abord. */
+export function choisir(geste: PrendreMontrer, controle: Controle, suivi?: (ligne: string) => void, connus: Plan[] = []): Recherche {
   const debut = performance.now()
   const vus = new Map<string, Essai>()
   const refuses = new Set<string>()
@@ -60,9 +61,19 @@ export function choisir(geste: PrendreMontrer, controle: Controle, suivi?: (lign
     }
     return e
   }
-  let ici = jouer(PLAN)
   let tours = 0
   const fin = (plan: Plan, trouve: boolean, reste: string[]): Recherche => ({ plan, trouve, essayes, tours, secondes: Math.round((performance.now() - debut) / 100) / 10, reste })
+  // D'abord ce qui a déjà marché ailleurs : la recherche pas à pas qui suit dépend de son point de
+  // départ et peut passer à côté d'un plan propre ; ces plans-là, on sait qu'ils existent.
+  for (const p of [PLAN, ...connus]) {
+    const e = jouer({ ...PLAN, ...p })
+    if (!propre(e)) continue
+    const entier = essayer(geste, controle, e.plan, 1, true)
+    if (propre(entier)) return fin(e.plan, true, [])
+    refuses.add(JSON.stringify(e.plan))
+    vus.set(JSON.stringify(e.plan), entier)
+  }
+  let ici = jouer(PLAN)
   for (; tours < 8; tours++) {
     if (propre(ici) && !refuses.has(JSON.stringify(ici.plan))) {
       // Confirmation : tout le geste, toute la peau, toutes les images.
