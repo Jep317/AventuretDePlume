@@ -170,6 +170,7 @@ function MicSettings() {
           <p className="engine-current">
             Moteur utilisé : <b>{pron ? 'Pronunciada' : 'moteur actuel'}</b>
             {pron && <span className="tag-exp">expérimental</span>}
+            {pron && typeof __BUILD__ === 'string' && <span className="build-stamp"> · version du {__BUILD__}</span>}
           </p>
           {pron && (
             <p className="mic-note">

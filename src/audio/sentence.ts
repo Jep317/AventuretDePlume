@@ -14,6 +14,7 @@ import {
   type WordScore,
 } from './pronunciada'
 import { findFault, LIMITS, type Fault } from './decide'
+import { netSound, sustained } from './voicing'
 
 /**
  * Phrases notées par Pronunciada (expérimental).
@@ -43,6 +44,14 @@ const LIAISON = new Set(
 const LIAISON_PHONES = new Set(['z', 't', 'n', 'p'])
 /** Consonnes proches : la lettre muette n'est pas jugée si le mot suivant commence par le même son ou son voisin (« est très », « trois sacs »). */
 const NEAR: Record<string, string> = { s: 'sz', z: 'sz', t: 'td', d: 'td', p: 'pb', g: 'gk', 'ʁ': 'ʁ' }
+/** Part minimale du son du morceau que les mots validés doivent expliquer (sinon : bruit, autre chose). */
+export const COVER_MIN = 0.35
+/**
+ * Son tenu le plus court d'une phrase lue (s). Plus bas que pour un mot seul (MIN_HELD) : dans une
+ * phrase, un clic ou un « p » fort au milieu des mots fausse la mesure. 240 vraies phrases : 0,05 s
+ * au moins ; clavier, tic-tac, coups : 0,03 à 0,04 s.
+ */
+export const SENT_MIN_HELD = 0.045
 /** Pause maximale (s) entre deux mots liés. */
 const LIAISON_GAP = 0.25
 const plainWord = (w: string) =>
@@ -243,9 +252,17 @@ export async function scoreFinal(
   samples: Float32Array,
   to?: number,
   pre?: SentenceScore,
+  diag?: { cover?: number; coverAll?: number; held?: number; ignored?: string },
 ): Promise<SentenceWordVerdict[]> {
   const t = sentenceTarget(sentence)
   if (!t) return []
+  // Clics et chocs (clavier, souris) : aucun son tenu comme une voyelle, le morceau est ignoré.
+  const held = sustained(samples)[1]
+  if (diag) diag.held = held
+  if (held < SENT_MIN_HELD) {
+    if (diag) diag.ignored = 'bruit sec, pas de voix'
+    if (!diag || !(globalThis as { __benchNoGuard?: boolean }).__benchNoGuard) return []
+  }
   const rest = restOf(t, from, to)
   const r = pre ?? (await scoreAll(samples, [rest]))[0]
   const n = r.words.length
@@ -263,6 +280,21 @@ export async function scoreFinal(
     out.push({ index: from + k, text: w.text, ok: passes(w) || name(k), prob: w.prob, omitted: !!w.omitted, low })
   }
 
+  // Bruit ou autre chose : les mots reconnus n'expliquent qu'une petite part du son entendu (un « a »
+  // trouvé dans deux secondes de bruit). Rien n'est alors validé ni refusé.
+  const sound = netSound(samples)
+  const explained = out.reduce((x, v, k) => x + (v.ok ? Math.max(0, (r.words[k].end ?? 0) - (r.words[k].start ?? 0)) : 0), 0)
+  const cover = sound > 0 ? explained / sound : 1
+  if (diag) {
+    diag.cover = cover
+    diag.coverAll = sound > 0 ? r.words.reduce((x, w) => x + (w.omitted ? 0 : Math.max(0, (w.end ?? 0) - (w.start ?? 0))), 0) / sound : 1
+  }
+  // Sauf si deux vrais mots (3 sons ou plus) sont passés : un bruit ne valide que des petits mots.
+  const solid = out.filter((v, k) => v.ok && !name(k) && passes(r.words[k]) && (r.words[k].phones?.length ?? 0) >= 3).length
+  if (out.some((v) => v.ok) && cover < COVER_MIN && solid < 2) {
+    if (diag) diag.ignored = `les mots reconnus n’expliquent que ${Math.round(cover * 100)} % du son`
+    if (!diag || !(globalThis as { __benchNoGuard?: boolean }).__benchNoGuard) return []
+  }
   // Erreurs proches de tous les mots : une seule analyse de plus, la phrase « avec confusions ».
   if (comparing() && out.some((v, k) => v.ok && !name(k))) {
     const cw = rest.words.map((w, k) => {
@@ -335,13 +367,14 @@ export async function judgeSegment(
   heard: string,
   samples: Float32Array,
   onRange?: (from: number, to: number) => void,
-): Promise<{ from: number; to: number; ranges: [number, number][]; verdicts: SentenceWordVerdict[] }> {
+): Promise<{ from: number; to: number; ranges: [number, number][]; verdicts: SentenceWordVerdict[]; cover?: number; coverAll?: number; held?: number; ignored?: string }> {
   const ranges = chooseRange(sentence, ok, heard)
   const pick = await pickRange(sentence, ranges, samples)
   const [from, to] = pick.range
   onRange?.(from, to)
-  const verdicts = await scoreFinal(sentence, from, samples, to, pick.pre)
-  return { from, to, ranges, verdicts }
+  const diag: { cover?: number; coverAll?: number; held?: number; ignored?: string } = {}
+  const verdicts = await scoreFinal(sentence, from, samples, to, pick.pre, diag)
+  return { from, to, ranges, verdicts, ...diag }
 }
 
 /** Détail lisible pour le parent : seulement les mots refusés, avec la raison. */

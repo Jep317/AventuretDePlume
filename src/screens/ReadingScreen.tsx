@@ -495,13 +495,14 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     let vs
     let from = 0
     let to = 0
+    const diag: { ignored?: string } = {}
     try {
       const sk = startSeek(ranges[0]?.[0], Math.max(...ranges.map((r) => r[1])), samples.length / 16000)
       try {
         const pick = await pickRange(items[i].text, ranges, samples)
         ;[from, to] = pick.range
         setSeek((cur) => (cur === sk ? { ...sk, from, to } : cur))
-        vs = await scoreFinal(items[i].text, from, samples, to, pick.pre)
+        vs = await scoreFinal(items[i].text, from, samples, to, pick.pre, diag)
       } finally {
         endSeek(sk)
       }
@@ -511,6 +512,12 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
       setAnalyzing(false)
     }
     if (st.current.index !== i || st.current.busy || pr.current !== p) return
+    if (diag.ignored) {
+      p.heard = 0
+      showStates()
+      setLast(`morceau ignoré : ${diag.ignored}`)
+      return
+    }
     p.heard = 0
     const fresh = vs.filter((v) => !p.ok.has(v.index))
     for (const v of fresh) {

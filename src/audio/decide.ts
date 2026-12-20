@@ -24,21 +24,27 @@ export interface Limits {
   gainV: number
   /** Lettre muette prononcée : indice du son ajouté à partir duquel le mot est refusé. */
   extra: number
-  /** Son attendu absent : indice (llr_del) sous lequel le mot est refusé. Consonnes seulement. */
+  /** Son attendu absent : indice (llr_del) sous lequel le mot est refusé, pour une consonne et pour une voyelle. */
   del: number
+  delV: number
   /** Ni le son attendu ni une confusion connue (autre chose a été dit) : llr_sub de B sous cette limite. */
   other: number
+  /** Le e final (« é » des verbes, e ouvert ou fermé) n'est pas jugé par `other` (phrases : souvent avalé). */
+  skipFinalE: boolean
 }
 
 export const LIMITS: { word: Limits; sentence: Limits } = {
-  word: { gainC: 2.5, gainV: 3, extra: 1, del: -3, other: -6 },
+  // Mots seuls. Réglé sur les vraies voix de Lingua Libre (66 bonnes lectures : écart de confusion
+  // au plus 1,7 ; consonne présente au moins -4,2 ; voyelle au moins -0,8 ; « autre » au moins -3,5)
+  // et sur 183 bonnes lectures de synthèse (voix d'enfant comprises), avec de la marge.
+  word: { gainC: 2.5, gainV: 2.5, extra: 0.8, del: -4.5, delV: -4.5, other: -5, skipFinalE: false },
   // Réglé sur 300 phrases de vraies voix (Common Voice, 2 219 mots bien lus, erreurs fabriquées en
   // changeant le mot attendu) : 3 % de mots bien lus refusés (2,1 % par le seuil seul), erreurs
   // refusées : consonne confondue 97 %, voyelle 94 %, son oublié 98 %, lettre muette dite 80 %.
-  sentence: { gainC: 4, gainV: 4, extra: 0.8, del: -5, other: -8 },
+  sentence: { gainC: 4, gainV: 4, extra: 0.8, del: -5, delV: -99, other: -8, skipFinalE: true },
 }
 
-export type FaultKind = 'oubli' | 'confusion' | 'ajout' | 'autre' | 'piege'
+export type FaultKind = 'oubli' | 'confusion' | 'ajout' | 'autre' | 'piege' | 'bruit'
 export interface Fault {
   kind: FaultKind
   /** Explication pour l'adulte. */
@@ -81,10 +87,10 @@ export function findFault(a: WordScore, b: WordScore | undefined, cf: Confused |
     }
   }
   if (opts.small) return null
-  // Son oublié (« abrio ») : une consonne attendue manque.
+  // Son oublié (« abrio », « poule » pour « poulet ») : un son attendu manque.
   for (let i = 0; i < n; i++) {
     const p = pa[i]
-    if (!isVowel(p.ipa) && typeof p.llr_del === 'number' && p.llr_del < lim.del)
+    if (typeof p.llr_del === 'number' && p.llr_del < (isVowel(p.ipa) ? lim.delV : lim.del))
       return { kind: 'oubli', label: `son /${p.ipa}/ pas entendu (indice ${fmtLlr(p.llr_del)})`, llr: p.llr_del, slot: i }
   }
   if (!b) return null
@@ -100,13 +106,13 @@ export function findFault(a: WordScore, b: WordScore | undefined, cf: Confused |
     const others = cf?.confusions[worst]?.join(', ')
     return { kind: 'confusion', label: `/${p.ipa}/ dit autrement${others ? ` (${others} ?)` : ''}, écart ${fmtLlr(g[worst])}`, llr: g[worst], slot: worst }
   }
-  // Autre chose : ni le son attendu ni une confusion connue (sauf e final, souvent avalé ou ouvert).
+  // Autre chose : ni le son attendu ni une confusion connue.
   const pb = b.phones ?? []
   for (let i = 0; i < n; i++) {
     const p = pb[i]
     const last = i === n - 1
     if (!p || typeof p.llr_sub !== 'number') continue
-    if (last && 'eɛə'.includes(pa[i].ipa)) continue
+    if (lim.skipFinalE && last && 'eɛə'.includes(pa[i].ipa)) continue
     if (p.llr_sub < lim.other) return { kind: 'autre', label: `son /${pa[i].ipa}/ pas reconnu (indice ${fmtLlr(p.llr_sub)})`, llr: p.llr_sub, slot: i }
   }
   return null

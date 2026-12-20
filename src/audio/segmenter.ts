@@ -10,6 +10,9 @@ export interface SegmenterOptions {
   maxSec?: number
   /** Intervalle minimal entre deux morceaux provisoires (s) ; 0 = aucun. */
   partialEvery?: number
+  /** Réglages du découpage, pour les essais du banc (par défaut : VOICE_FLOOR, MIN_VOICED). */
+  floor?: number
+  minVoiced?: number
 }
 
 export interface SegmentInfo {
@@ -21,10 +24,15 @@ export interface SegmentInfo {
 }
 
 /** Niveau minimal d'une voix, et rapport au bruit de fond. */
-export const VOICE_FLOOR = 0.012
+export const VOICE_FLOOR = 0.008
 export const VOICE_RATIO = 3
-/** Un morceau dont la voix dure moins que ça (s) est un bruit (clic, choc). */
-export const MIN_VOICED = 0.15
+/**
+ * Un morceau dont la voix dure moins que ça (s) est ignoré. Avec 0,15 s, les mots courts dits
+ * normalement étaient perdus (« cri », « près », « trop » : 4 à 45 % des mots de vraies voix selon
+ * le niveau, bench/vad.ts) ; avec 0,08 s, aucun. Les clics qui passent sont écartés ensuite
+ * (son tenu trop court, voicing.ts).
+ */
+export const MIN_VOICED = 0.08
 /** Trames gardées avant le début de la voix (début du mot non coupé). */
 const PRE_FRAMES = 4
 
@@ -46,6 +54,8 @@ export class Segmenter {
   private readonly end: number
   private readonly max: number
   private readonly every: number
+  private readonly floor: number
+  private readonly minVoiced: number
   private readonly rate: number
   private readonly on: SegmenterEvents
 
@@ -55,6 +65,8 @@ export class Segmenter {
     this.end = opts.endSilence ?? 0.6
     this.max = opts.maxSec ?? 4
     this.every = opts.partialEvery ?? 0
+    this.floor = opts.floor ?? VOICE_FLOOR
+    this.minVoiced = opts.minVoiced ?? MIN_VOICED
   }
 
   /** Plume parle, ou le micro est coupé : ce qui est en cours est jeté. */
@@ -70,7 +82,7 @@ export class Segmenter {
     let sum = 0
     for (let i = 0; i < x.length; i++) sum += x[i] * x[i]
     const rms = Math.sqrt(sum / x.length)
-    const thr = Math.max(VOICE_FLOOR, this.noise * VOICE_RATIO)
+    const thr = Math.max(this.floor, this.noise * VOICE_RATIO)
     if (!this.speaking) {
       this.noise = this.noise * 0.95 + Math.min(rms, 0.05) * 0.05
       this.pre.push(x)
@@ -103,7 +115,7 @@ export class Segmenter {
       this.speaking = false
       this.frames = []
       this.pre.length = 0
-      if (info.voiced >= MIN_VOICED) this.on.segment(segment, info)
+      if (info.voiced >= this.minVoiced) this.on.segment(segment, info)
     }
   }
 }

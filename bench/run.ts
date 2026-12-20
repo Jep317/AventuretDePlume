@@ -53,6 +53,7 @@ const kind = arg('kind')
 const google = arg('google', 'phrase')
 const limit = Number(arg('limit', '0'))
 
+if (has('sans-garde')) (globalThis as { __benchNoGuard?: boolean }).__benchNoGuard = true
 updateSettings({ pronThreshold: Number(arg('seuil', '0.65')), pronCompare: !has('sans-comparaison') })
 
 let cases: Case[] = set.split(',').flatMap((s) => JSON.parse(fs.readFileSync(path.join(BENCH, 'corpus', `${s}.json`), 'utf8')))
@@ -93,6 +94,7 @@ for (const c of cases) {
         for (const w of words) {
           const v = await scoreWord(sg.samples, w)
           if (v?.ok) acc.push(`${w} ${Math.round(v.prob * 100)} % (${sg.info.voiced.toFixed(2)} s)`)
+          if (v && !v.omitted && v.prob >= 0.65) (res.raw ??= [] as unknown[]), (res.raw as unknown[]).push({ w, prob: v.prob, sound: v.sound, fault: v.fault?.kind, dur: sg.samples.length / 16000 })
         }
       // Phrase sans l'aide du navigateur : aucun mot ne doit s'allumer.
       const sent: string[] = []
@@ -100,6 +102,7 @@ for (const c of cases) {
         for (const sg of segmentsOf(x, 16000, { endSilence: 1, maxSec: 20 }).slice(0, 2)) {
           const j = await judgeSegment(NOISE_SENTENCE, new Set(), '', sg.samples)
           sent.push(...j.verdicts.filter((v) => v.ok).map((v) => v.text))
+          ;(res.covers ??= [] as unknown[]), (res.covers as unknown[]).push({ c: j.cover, a: j.coverAll, h: j.held, ign: j.ignored, ok: j.verdicts.filter((v) => v.ok).map((v) => v.text), dur: sg.samples.length / 16000 })
         }
       res.segments = segs.length
       res.got = acc.length + sent.length > 0
@@ -109,6 +112,8 @@ for (const c of cases) {
       const v = await scoreWord(samples, c.item)
       if (!v) throw new Error('mot sans cible')
       res.got = v.ok
+      res.sound = v.sound
+      res.fault = v.fault?.kind
       res.prob = v.prob
       res.detail = verdictText(v, c.item)
       res.good = v.ok === c.ok
@@ -133,7 +138,11 @@ for (const c of cases) {
       res.falseAccepted = words.filter((w) => !w.expected && w.ok).map((w) => w.text)
       res.got = words.every((w) => w.ok)
       res.good = !(res.falseRefused as string[]).length && !(res.falseAccepted as string[]).length
-      res.detail = `cherché ${j.from}-${j.to} · ${sentenceDiag(j.verdicts)}`
+      res.cover = j.cover
+      res.coverAll = j.coverAll
+      res.held = j.held
+      res.ignored = j.ignored
+      res.detail = `cherché ${j.from}-${j.to} · ${j.ignored ? 'ignoré : ' + j.ignored : sentenceDiag(j.verdicts)}`
     }
   } catch (e) {
     res.error = String((e as Error).message ?? e)

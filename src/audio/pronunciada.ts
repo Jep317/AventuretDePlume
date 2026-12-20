@@ -6,6 +6,7 @@ import TARGETS from '../data/pronunciada-targets.json'
 import { piegesOf } from '../data/lectures'
 import { Segmenter, type SegmentInfo } from './segmenter'
 import { confused, type ConfuseOptions } from './confusions'
+import { soundOutside, sustained } from './voicing'
 import { findFault, fmtLlr, gains, LIMITS, type Fault } from './decide'
 
 export { fmtLlr }
@@ -285,6 +286,8 @@ export interface WordVerdict {
   trap?: string
   /** Indice de la lettre muette (son ajouté), même quand le mot est accepté. */
   extra?: number
+  /** Mesures contre le bruit : durée du mot reconnu, son net en dehors du mot, plus long son tenu (s). */
+  sound?: { word: number; outside: number; held: number }
 }
 
 /** Résumé lisible pour l'adulte : note, détail par son, décision et erreur éventuelle. */
@@ -358,6 +361,24 @@ export function trapAt(w: TWord, same: { label: string; word: TWord }[], slot: n
   return same.find((t) => phonesOf(t.word)[slot]?.ipa !== exp)?.label
 }
 
+/** Son tenu minimal (s, à moins de 9 dB du plus fort) : en dessous, clic ou choc plutôt qu'une voix. */
+export const MIN_HELD = 0.055
+/** Son net en dehors du mot reconnu : au-delà (s), le morceau contient surtout autre chose. */
+export const MAX_OUTSIDE = 0.7
+/**
+ * Mot très bien noté : le garde-fou « bruit sec » ne s'applique plus. Deux vraies voix sur 90 ont un
+ * son tenu très court (« frite » 0,03 s, « important » 0,05 s) avec une note de 98-99 % ; les bruits
+ * qui ressemblent à un mot plafonnent vers 80 %.
+ */
+export const SURE_PROB = 0.9
+export function noiseFault(m: { word: number; outside: number; held: number }, phones: number, prob = 0): string | null {
+  const s = (x: number) => x.toFixed(2).replace('.', ',')
+  if (m.held < MIN_HELD && prob < SURE_PROB) return `bruit sec, pas de voix tenue (${s(m.held)} s)`
+  if (m.outside > Math.max(MAX_OUTSIDE, 1.5 * m.word)) return `autre chose dans le morceau (${s(m.outside)} s de son hors du mot)`
+  if (m.word > 0.9 * phones + 0.5) return `mot bien trop long (${s(m.word)} s)`
+  return null
+}
+
 /** Un piège de longueur différente gagne s'il obtient nettement une meilleure note que le mot. */
 export const TRAP_MARGIN = 0.03
 
@@ -415,6 +436,16 @@ export async function scoreWord(samples: Float32Array, word: string): Promise<Wo
     prob: a.prob,
     omitted,
     phones: (a.phones ?? []).map((p) => ({ ipa: p.ipa, prob: p.prob })),
+  }
+  // Bruit ou autre chose : pas de son tenu (clavier, chocs), ou beaucoup de son en dehors du mot reconnu.
+  if (!omitted && typeof a.start === 'number' && typeof a.end === 'number') {
+    v.sound = { word: a.end - a.start, outside: soundOutside(x, a.start, a.end), held: sustained(x)[1] }
+    const why = noiseFault(v.sound, v.phones.length, v.prob)
+    if (v.ok && why) {
+      v.fault = { kind: 'bruit', label: why, llr: 0 }
+      v.ok = false
+      return v
+    }
   }
   if (!cmp) return v
   const b = rs[1]?.words[0]
