@@ -283,6 +283,14 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
       if (!last && !s.si) err(ou, `l\u2019état ${s.id} cache les suivants`)
       if (s.si) checkCondition(ou, s.si)
     })
+    // Les cases : un nom chacune, et une étiquette (sinon elle reste à écrire, personne ne l'invente).
+    const cases = e.cases ?? []
+    if (new Set(cases.map((c) => c.id)).size !== cases.length) err(ou, 'deux cases portent le même nom')
+    for (const c of cases) {
+      if (!ID.test(c.id)) err(ou, `nom de case invalide : ${c.id}`)
+      if (c.etiquette === undefined) manques.push({ ou: `${ou}, case ${c.id}`, quoi: 'étiquette de la case' })
+    }
+    if (cases.length && !e.ecriture) err(ou, 'il faut dire comment les étiquettes des cases sont écrites')
   }
   for (const p of h.personnages) for (const [m, l] of Object.entries(p.ou ?? {})) {
     if (!moments.includes(m)) err(`personnage ${p.id}`, `moment de la journée inconnu : ${m}`)
@@ -377,6 +385,13 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
             if (bonnes.length !== 1 || bonnes[0] !== a.bon) err(ou, `l\u2019issue qui fait avancer n\u2019est pas la bonne réponse du défi ${p.defi}`)
           }
           if (a?.type === 'par-objet' && p.objet && !(p.objet in a.reponses)) err(ou, `le défi ${p.defi} n\u2019a pas de réponse pour ${p.objet}`)
+          if (a?.type === 'par-objet' && p.objet && p.objet in a.reponses) {
+            // L'enfant répond en visant une case : la bonne case existe, et le geste a une issue pour la bonne et une pour les autres.
+            if (!element?.cases?.some((c) => c.id === a.reponses[p.objet as string])) err(ou, `la bonne réponse (${a.reponses[p.objet]}) n\u2019est pas une case de ${p.sur}`)
+            if (p.issues.filter((o) => !o.aide).length !== 1 || !p.issues.some((o) => o.aide)) err(ou, 'il faut une issue pour la bonne case et une issue d\u2019aide pour les autres')
+            // L'écriture de la consigne et celle des cases ne sont jamais les mêmes : sinon il suffit de comparer deux dessins.
+            if (element?.ecriture && d && element.ecriture === d.consigne && d.consigne !== 'dite') err(ou, `la consigne et les cases de ${p.sur} sont écrites de la même façon : l\u2019enfant pourrait comparer sans lire`)
+          }
         }
       }
     })

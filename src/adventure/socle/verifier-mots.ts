@@ -28,6 +28,15 @@ export function verifyWords(h: Histoire, lexique: Record<string, Decoupage>, sou
     }
   }
   if (out.length) return out
+  // Ce qui est écrit sur une case que l'enfant vise sert à agir : c'est un mot d'action du défi.
+  for (const m of h.moments) for (const p of m.pas) {
+    if (p.t !== 'geste' || !p.defi) continue
+    const defi = h.defis.find((d) => d.id === p.defi)
+    const mots = new Set((defi?.mots ?? []).map(plain))
+    for (const c of h.elements.find((e) => e.id === p.sur)?.cases ?? []) {
+      if (c.etiquette !== undefined && !mots.has(plain(c.etiquette))) out.push({ ou: `moment ${m.id}, case ${c.id} de ${p.sur}`, quoi: `« ${c.etiquette} » est à lire pour agir : il manque dans les mots du défi ${p.defi}` })
+    }
+  }
   for (const defi of h.defis) {
     const hors = new Set((defi.horsSocle ?? []).map(plain))
     for (const mot of defi.mots ?? []) {

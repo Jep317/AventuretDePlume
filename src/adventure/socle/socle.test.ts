@@ -343,6 +343,9 @@ describe('les mots d’action des fiches, contrôlés avec le socle', () => {
   it('refuse un mot d’action qui n’est pas découpé', () => {
     expect(abime((h) => defi(h, 'liste-des-fagots').mots?.push('chêne'))).toMatch(/« chêne » : mot d’action sans découpage/)
   })
+  it('refuse une case à lire dont le nom n’est pas un mot d’action du défi', () => {
+    expect(abime((h) => { const e = h.elements.find((x) => x.id === 'casier-de-tri'); if (e?.cases) e.cases[1] = { id: 'hector', etiquette: 'Gaspard' } })).toMatch(/« Gaspard » est à lire pour agir/)
+  })
   it('refuse un découpage qui ne redonne pas son mot', () => {
     expect(abime((_, l) => { l.saule = 's o l muet-e' })).toMatch(/mot saule : le découpage donne « sole »/)
   })

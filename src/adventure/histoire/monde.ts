@@ -76,6 +76,9 @@ export const LIEUX: Lieu[] = [
 ]
 
 // ─── Les éléments qui changent ──────────────────────────────────────
+/** Des cases qui portent chacune un prénom (l'identifiant est le prénom en minuscules). */
+const auNom = (...prenoms: string[]) => prenoms.map((p) => ({ id: p.toLowerCase(), etiquette: p }))
+
 export const ELEMENTS: Element[] = [
   {
     id: 'pont',
@@ -123,8 +126,20 @@ export const ELEMENTS: Element[] = [
     etats: [{ id: 'drapeau-leve', si: { evenement: 'lettre.livree', aujourdhui: true } }, { id: 'fermees' }],
     emplacements: 'une fente par boîte',
     gestes: 'toucher pour ouvrir, glisser l’enveloppe',
+    // Six boîtes identiques, en lettres d'imprimerie. Les fiches ne nomment que cinq habitants de la rue.
+    ecriture: 'imprimerie',
+    cases: [...auNom('Mila', 'Lucien', 'Hector', 'Milo', 'Lucie'), { id: 'sixieme' }],
   },
-  { id: 'casier-de-tri', lieu: 'village.poste', etats: [{ id: 'rempli', si: { joue: 'trier.l3' } }, { id: 'vide' }], emplacements: '6 cases avec un nom écrit', gestes: 'glisser une lettre dans une case' },
+  {
+    id: 'casier-de-tri',
+    lieu: 'village.poste',
+    etats: [{ id: 'rempli', si: { joue: 'trier.l3' } }, { id: 'vide' }],
+    emplacements: '6 cases avec un nom écrit',
+    gestes: 'glisser une lettre dans une case',
+    // Des noms très différents : les pièges proches (Mila et Milo, Lucie et Lucien) n'arrivent que dans la rue.
+    ecriture: 'imprimerie',
+    cases: auNom('Mila', 'Hector', 'Lucien', 'Rosalie', 'Augustin', 'Firmin'),
+  },
   // Ajouts : le bureau (où Barnabé tend la sacoche), la fenêtre de la boulangerie (L6), le comptoir.
   { id: 'bureau', lieu: 'village.poste', etats: [{ id: 'range', si: { joue: 'la-sacoche' } }, { id: 'lettres-en-vrac' }] },
   { id: 'tilleul', lieu: 'village.rue-de-mirabou', etats: [{ id: 'sans-lettre', si: { joue: 'lettre-du-tilleul' } }, { id: 'lettre-coincee' }], gestes: 'toucher : Plume fait un petit vol' },

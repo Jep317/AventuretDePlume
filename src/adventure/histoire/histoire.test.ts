@@ -5,7 +5,9 @@ import { listActions, play, start } from '../noyau/actions'
 import { newGame, viewValue } from '../noyau/etat'
 import type { Action, Contexte, Etat, Histoire } from '../noyau/types'
 import { verify, type Jeu } from '../noyau/verificateur'
+import { casesOf, expectedCase, issueAt, type Geste } from '../noyau/gestes'
 import { AVENTURE } from './index'
+import { LETTRES } from './monde'
 
 const JEU: Jeu = { compagnons: COMPANIONS.map((c) => c.id), vestiaire: ITEMS.map((i) => i.id) }
 const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
@@ -18,7 +20,8 @@ describe('fiches du prologue et du pont : le vérificateur', () => {
 
   it('liste ce qui reste à écrire, sans rien inventer', () => {
     const manques = verify(h, JEU).manques
-    expect(manques.length).toBe(18)
+    // 18 textes, et l'étiquette de la sixième boîte aux lettres de la rue (les fiches ne nomment que cinq habitants).
+    expect(manques.length).toBe(19)
     for (const m of manques) expect(m.quoi.length).toBeGreaterThan(5)
   })
 
@@ -36,6 +39,9 @@ describe('fiches du prologue et du pont : le vérificateur', () => {
     ['la voix qui lit la notice', (x) => { moment(x, 'lire-la-notice').pas.unshift({ t: 'dit', qui: 'augustin', texte: 'D’abord la planche de Léo. Puis celle de Lola. Ensuite Lili, puis Lino. Lulu va en dernier.' }) }, /dit à voix haute/],
     ['une version qui change les faits', (x) => { const d = x.defis.find((y) => y.id === 'notice-du-pont'); if (d) d.versions.P3 = { texte: 'D’abord la planche de Léo. Puis celle de Lola. Ensuite Lili. Lulu va en dernier.' } }, /mêmes faits/],
     ['une arrivée qui demande de réussir un défi', (x) => { moment(x, 'arrivee').pas.unshift({ t: 'defi', defi: 'indices-de-margot' }) }, /défi à réussir/],
+    ['une lettre dont la bonne case n’existe pas', (x) => { const e = x.elements.find((y) => y.id === 'casier-de-tri'); if (e) e.cases = e.cases?.filter((c) => c.id !== 'hector') }, /n’est pas une case de casier-de-tri/],
+    ['des cases écrites comme l’enveloppe', (x) => { const e = x.elements.find((y) => y.id === 'boites-aux-lettres'); if (e) e.ecriture = 'attachee' }, /comparer sans lire/],
+    ['deux cases du même nom', (x) => { const e = x.elements.find((y) => y.id === 'casier-de-tri'); if (e) e.cases = [...(e.cases ?? []), { id: 'mila', etiquette: 'Mila' }] }, /deux cases portent le même nom/],
     ['le prologue qui dépend du pont', (x) => { moment(x, 'fin-du-prologue').si = { evenement: 'castors.passerelle' } }, /tranche suivante/],
     ['la scène du moulin sans « parce que »', (x) => { const m = moment(x, 'le-moulin-ralentit'); m.pas = m.pas.map((p) => (p.t === 'dit' ? { ...p, parceQue: false } : p)) }, /parce que/],
     ['une passerelle qui ne s’ouvre pas', (x) => { const m = moment(x, 'passerelle-des-castors'); m.pas = m.pas.map((p) => (p.t === 'effets' ? { ...p, effets: p.effets.filter((e) => !('mettre' in e && e.mettre === 'passerelle')) } : p)) }, /pas tenue|ne prend jamais/],
@@ -162,5 +168,43 @@ describe('parties types, jouées par le moteur', () => {
     e = suivre(e, [j('attacher-avec-la-corde', 'serre'), j('pousser-le-radeau', 'a-l-eau'), ...va('riviere.rive-est', 'riviere.berge-aux-saules', 'riviere.rive-ouest'), j('lire-la-notice')])
     for (let i = 0; i < 5; i++) e = suivre(e, [j('prendre-une-planche', 'prise'), j('poser-une-planche', 'bonne')])
     expect([e.faits.radeau, e.faits['pont.etat']]).toEqual(['au-ponton', 'repare'])
+  })
+})
+
+describe('le casier et les boîtes aux lettres : des cases à lire', () => {
+  const casesDe = (id: string) => h.elements.find((e) => e.id === id)?.cases ?? []
+  const noms = (id: string) => casesDe(id).map((c) => c.etiquette ?? '')
+  /** Nombre de lettres à changer pour passer d'un mot à l'autre. */
+  const ecart = (a: string, b: string): number => {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array<number>(b.length).fill(0)])
+    for (let k = 1; k <= b.length; k++) d[0][k] = k
+    for (let i = 1; i <= a.length; i++) for (let k = 1; k <= b.length; k++) d[i][k] = Math.min(d[i - 1][k] + 1, d[i][k - 1] + 1, d[i - 1][k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1))
+    return d[a.length][b.length]
+  }
+  const paires = (l: string[]) => l.flatMap((a, i) => l.slice(i + 1).map((b) => [a, b] as const))
+
+  it('six cases au casier, six boîtes dans la rue', () => {
+    expect(noms('casier-de-tri')).toEqual(['Mila', 'Hector', 'Lucien', 'Rosalie', 'Augustin', 'Firmin'])
+    expect(noms('boites-aux-lettres')).toEqual(['Mila', 'Lucien', 'Hector', 'Milo', 'Lucie', ''])
+  })
+
+  it('au casier, les noms sont très différents ; les pièges proches n’arrivent que dans la rue', () => {
+    for (const [a, b] of paires(noms('casier-de-tri'))) expect(ecart(a, b), `${a} / ${b}`).toBeGreaterThanOrEqual(4)
+    const proches = paires(noms('boites-aux-lettres').filter(Boolean)).filter(([a, b]) => ecart(a, b) <= 2).map((p) => p.join('/'))
+    expect(proches).toEqual(['Mila/Milo', 'Lucien/Lucie'])
+  })
+
+  it('pour chaque lettre, seule la bonne case fait avancer, et une autre case n’est jamais punie', () => {
+    const gestes = h.moments.flatMap((m) => m.pas.filter((p): p is Geste => p.t === 'geste' && p.defi === 'nom-sur-enveloppe').map((p) => ({ m, p })))
+    expect(gestes.map((g) => g.m.id)).toEqual(['trier.l1', 'trier.l2', 'trier.l3', 'livrer.l1', 'livrer.l2', 'livrer.l3', 'livrer.l4', 'livrer.l5'])
+    for (const { p } of gestes) {
+      const bonne = expectedCase(h, p)
+      expect(bonne).toBe(LETTRES[p.objet as string])
+      for (const c of casesOf(h, p)) {
+        const issue = p.issues.find((o) => o.id === issueAt(h, p, c.id))
+        expect(Boolean(issue?.aide), `${p.objet} dans ${c.id}`).toBe(c.id !== bonne)
+      }
+      expect(() => issueAt(h, p, 'nulle-part')).toThrow()
+    }
   })
 })

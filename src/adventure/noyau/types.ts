@@ -103,6 +103,13 @@ export interface Lieu {
   tranche: number
 }
 
+/** Un endroit précis d'un élément où l'enfant peut poser quelque chose : une case, une boîte. */
+export interface Case {
+  id: string
+  /** Ce qui est écrit dessus, que l'enfant lit. Absent : à écrire (jamais inventé pendant le développement). */
+  etiquette?: string
+}
+
 export interface Element {
   id: string
   lieu: string
@@ -110,6 +117,10 @@ export interface Element {
   etats: { id: string; si?: Condition }[]
   emplacements?: string
   gestes?: string
+  /** Les cases de l'élément, dans l'ordre où elles sont dessinées. */
+  cases?: Case[]
+  /** Comment les étiquettes des cases sont écrites. */
+  ecriture?: Ecriture
 }
 
 export interface Personnage {
