@@ -11,7 +11,7 @@ import type { Action, Case, Ecriture, Etat, Issue } from '../noyau/types'
 import { aidAfter, type Aide } from '../noyau/voix'
 import type { ReglagePalier } from '../socle/palier'
 import { HISTOIRE as H, jumpTo, keep, openSession, restartSession, type Seance } from './partie'
-import { hasTableau, Tableau } from './tableaux'
+import { hasTableau, Tableau, type Rendu } from './tableaux'
 import { hush, setVoice, speak, voiceOf, VOIX_DEPART } from './voix'
 import './ecran.css'
 
@@ -51,7 +51,7 @@ export default function AventureEssai() {
   const [reglage, setReglage] = useState<ReglagePalier>('auto')
   const [seance, setSeance] = useState<Seance>(() => direct(openSession(localStorage, player('auto'), seed())))
   const [retour, setRetour] = useState<Retour | null>(null)
-  const [riche, setRiche] = useState(true)
+  const [rendu, setRendu] = useState<Rendu>({ riche: true, volume: true })
   const { etat, ctx } = seance
   const attente = waiting(H, etat, ctx)
   const scene = useMemo(() => sceneOf(H, etat, ctx), [etat, ctx])
@@ -83,11 +83,11 @@ export default function AventureEssai() {
       {seance.gagne.length > 0 && <p className="av-gagne">Gagné : {seance.gagne.map((r) => (r.gemmes ? `${r.gemmes} gemmes` : plain(r.id))).join(', ')}</p>}
       {retour && <Feedback retour={retour} />}
 
-      {attente && hasTableau(scene.lieu) && <Tableau scene={scene} etat={etat} actifs={new Set()} riche={riche} />}
+      {attente && hasTableau(scene.lieu) && <Tableau scene={scene} etat={etat} actifs={new Set()} rendu={rendu} />}
       {attente ? (
         <Step key={`${attente.moment.id}/${attente.rang}`} etat={etat} attente={attente} version={ctx.version ?? 'P1'} onStep={(reponse, r) => go(step(H, etat, ctx, reponse), r)} onLeave={() => go(leave(H, etat, ctx))} />
       ) : (
-        <Free scene={scene} etat={etat} riche={riche} onAction={(a) => go(begin(H, etat, ctx, a))} />
+        <Free scene={scene} etat={etat} rendu={rendu} onAction={(a) => go(begin(H, etat, ctx, a))} />
       )}
 
       <footer className="av-sac">
@@ -100,7 +100,7 @@ export default function AventureEssai() {
         ))}
       </footer>
 
-      <Tools riche={riche} onRiche={setRiche} reglage={reglage} version={ctx.version ?? 'P1'} compagnon={ctx.compagnon} onLevel={changeLevel} onRestart={() => setSeance(direct(restartSession(localStorage, seance, seed())))} />
+      <Tools rendu={rendu} onRendu={setRendu} reglage={reglage} version={ctx.version ?? 'P1'} compagnon={ctx.compagnon} onLevel={changeLevel} onRestart={() => setSeance(direct(restartSession(localStorage, seance, seed())))} />
     </div>
   )
 }
@@ -119,7 +119,7 @@ function Feedback({ retour }: { retour: Retour }) {
 }
 
 // ─── Quand l'enfant a la main ───────────────────────────────────────
-function Free({ scene, etat, riche, onAction }: { scene: Scene; etat: Etat; riche: boolean; onAction: (a: Action) => void }) {
+function Free({ scene, etat, rendu, onAction }: { scene: Scene; etat: Etat; rendu: Rendu; onAction: (a: Action) => void }) {
   const [ouvert, setOuvert] = useState<string | null>(null)
   const at = (ancre: string | null) => scene.moments.filter((m) => m.ancre === ancre)
   const touch = (ancre: string) => {
@@ -143,7 +143,7 @@ function Free({ scene, etat, riche, onAction }: { scene: Scene; etat: Etat; rich
     const actifs = new Set([...scene.moments.flatMap((m) => (m.ancre ? [m.ancre] : [])), ...scene.sorties.map((s) => `vers:${s.vers}`)])
     return (
       <main className="av-scene">
-        <Tableau scene={scene} etat={etat} actifs={actifs} riche={riche} onTouch={(id) => (id.startsWith('vers:') ? onAction({ type: 'aller', vers: id.slice(5) }) : touch(id))} />
+        <Tableau scene={scene} etat={etat} actifs={actifs} rendu={rendu} onTouch={(id) => (id.startsWith('vers:') ? onAction({ type: 'aller', vers: id.slice(5) }) : touch(id))} />
         {ouvert && chooser(ouvert)}
         <nav className="av-sorties">
           {scene.sorties.map((s) => (
@@ -428,6 +428,22 @@ function Letter({ texte, ecriture, nom, pris, onTake, onDrop }: { texte?: string
 }
 
 // ─── Outils de l'essai (pour le parent) ─────────────────────────────
+/** Tenues d'essai : des objets du vestiaire, portés seulement dans l'aperçu (la sauvegarde du jeu n'est pas touchée). */
+const TENUES: { nom: string; cles: string[] | undefined }[] = [
+  { nom: 'Celle du jeu', cles: undefined },
+  { nom: 'Facteur', cles: ['cap:bleu', 'scarf:rouge'] },
+  { nom: 'Pluie', cles: ['raincoat:jaune', 'boots:jaune', 'hat:rouge'] },
+  { nom: 'Fête', cles: ['crown:dore', 'bowtie:rouge', 'cape:violet', 'glasses:rouge'] },
+]
+
+function Pick({ on, onClick, label }: { on: boolean; onClick: () => void; label: string }) {
+  return (
+    <button className={`av-btn${on ? ' av-choisi' : ''}`} aria-pressed={on} onClick={onClick}>
+      {label}
+    </button>
+  )
+}
+
 const ESSAIS: { qui: string; texte: string; source: string }[] = [
   { qui: 'plume', texte: 'Relis le mot de Margot.', source: 'réplique des fiches' },
   { qui: 'barnabe', texte: 'Hmpf. Une chouette facteur ? … Bon. On n’a pas le choix.', source: 'réplique des fiches' },
@@ -436,7 +452,7 @@ const ESSAIS: { qui: string; texte: string; source: string }[] = [
   { qui: 'milo', texte: 'Bonjour, je m’appelle Milo.', source: 'phrase d’essai, hors histoire' },
 ]
 
-function Tools({ riche, onRiche, reglage, version, compagnon, onLevel, onRestart }: { riche: boolean; onRiche: (r: boolean) => void; reglage: ReglagePalier; version: string; compagnon: string; onLevel: (r: ReglagePalier) => void; onRestart: () => void }) {
+function Tools({ rendu, onRendu, reglage, version, compagnon, onLevel, onRestart }: { rendu: Rendu; onRendu: (r: Rendu) => void; reglage: ReglagePalier; version: string; compagnon: string; onLevel: (r: ReglagePalier) => void; onRestart: () => void }) {
   const [, redraw] = useState(0)
   const [sur, setSur] = useState(false)
   const paliers: ReglagePalier[] = ['auto', 1, 2, 3, 4, 5]
@@ -444,14 +460,22 @@ function Tools({ riche, onRiche, reglage, version, compagnon, onLevel, onRestart
     <details className="av-outils">
       <summary>Outils de l’essai (parent)</summary>
 
+      <h3>Dessin des personnages</h3>
+      <div className="av-choix">
+        <Pick on={rendu.volume} onClick={() => onRendu({ ...rendu, volume: true })} label="En volume" />
+        <Pick on={!rendu.volume} onClick={() => onRendu({ ...rendu, volume: false })} label="À plat, comme le jeu" />
+      </div>
+      <p className="av-note">Une tenue du vestiaire, pour voir si les objets tiennent toujours :</p>
+      <div className="av-choix">
+        {TENUES.map((t) => (
+          <Pick key={t.nom} on={rendu.tenue === t.cles} onClick={() => onRendu({ ...rendu, tenue: t.cles })} label={t.nom} />
+        ))}
+      </div>
+
       <h3>Dessin du tableau</h3>
       <div className="av-choix">
-        <button className={`av-btn${riche ? ' av-choisi' : ''}`} aria-pressed={riche} onClick={() => onRiche(true)}>
-          Détaillé
-        </button>
-        <button className={`av-btn${riche ? '' : ' av-choisi'}`} aria-pressed={!riche} onClick={() => onRiche(false)}>
-          Premier jet
-        </button>
+        <Pick on={rendu.riche} onClick={() => onRendu({ ...rendu, riche: true })} label="Détaillé" />
+        <Pick on={!rendu.riche} onClick={() => onRendu({ ...rendu, riche: false })} label="Premier jet" />
       </div>
 
       <h3>Essai des voix</h3>

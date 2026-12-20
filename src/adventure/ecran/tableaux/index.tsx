@@ -20,8 +20,15 @@ function sorted(etat: Etat): string[] {
  * Le tableau du lieu, s'il est dessiné. `actifs` : ce que l'enfant peut toucher
  * (un élément, un personnage, ou « vers:lieu » pour une sortie) ; vide pendant un moment.
  */
-export function Tableau({ scene, etat, actifs, onTouch, riche = true }: { scene: Scene; etat: Etat; actifs: Set<string>; onTouch?: (id: string) => void; riche?: boolean }) {
+export interface Rendu {
+  riche: boolean
+  volume: boolean
+  /** Une tenue à essayer sur le compagnon ; absente : celle du jeu. */
+  tenue?: string[]
+}
+
+export function Tableau({ scene, etat, actifs, onTouch, rendu }: { scene: Scene; etat: Etat; actifs: Set<string>; onTouch?: (id: string) => void; rendu: Rendu }) {
   if (scene.lieu !== 'village.poste') return null
   const etatDe = (id: string) => scene.elements.find((e) => e.id === id)
-  return <Poste actifs={actifs} onTouch={onTouch} cases={etatDe('casier-de-tri')?.cases ?? []} rangees={sorted(etat)} enVrac={etatDe('bureau')?.etat === 'lettres-en-vrac'} riche={riche} />
+  return <Poste actifs={actifs} onTouch={onTouch} cases={etatDe('casier-de-tri')?.cases ?? []} rangees={sorted(etat)} enVrac={etatDe('bureau')?.etat === 'lettres-en-vrac'} riche={rendu.riche} volume={rendu.volume} compagnon={etat.compagnon} tenue={rendu.tenue} />
 }

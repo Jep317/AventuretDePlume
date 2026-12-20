@@ -1,6 +1,7 @@
 import type { KeyboardEvent, ReactNode } from 'react'
 import { Eyes, Plume, type EyePalette } from '../../../components/Plume'
 import type { Case } from '../../noyau/types'
+import { BarnabeVolume, PlumeVolume } from './Personnages'
 
 /**
  * Tableau d'essai : l'intérieur de la poste de Mirabou.
@@ -29,6 +30,11 @@ export interface TableauProps {
   enVrac: boolean
   /** Version détaillée (par défaut) ; `false` : le premier jet, plus dépouillé, pour comparer. */
   riche?: boolean
+  /** Personnages en volume (essai) ; `false` : les dessins à plat du jeu. */
+  volume?: boolean
+  /** Le compagnon de l'enfant et sa tenue (clés du vestiaire). */
+  compagnon?: string
+  tenue?: string[]
 }
 
 const VP = { x: 800, y: 300 }
@@ -155,7 +161,7 @@ function Barnabe() {
   )
 }
 
-export function Poste({ actifs, onTouch, cases, rangees, enVrac, riche = true }: TableauProps) {
+export function Poste({ actifs, onTouch, cases, rangees, enVrac, riche = true, volume = true, compagnon = 'owl', tenue }: TableauProps) {
   const zone = { actifs, onTouch }
   // Casier : 3 colonnes × 2 rangées, une plaque sous chaque case.
   const CX = 620
@@ -727,9 +733,7 @@ export function Poste({ actifs, onTouch, cases, rangees, enVrac, riche = true }:
         <rect x="882" y="600" width="38" height="106" rx="16" fill="#9C4F3C" />
         <rect x="676" y="600" width="30" height="20" rx="10" fill="#B85C46" />
         <rect x="886" y="600" width="30" height="20" rx="10" fill="#B85C46" />
-        <g transform="translate(696 474)">
-          <Barnabe />
-        </g>
+        <g transform="translate(696 474)">{volume ? <BarnabeVolume /> : <Barnabe />}</g>
         {/* Tabouret, juste devant lui */}
         <ellipse cx="884" cy="758" rx="60" ry="10" fill={INK} opacity="0.2" />
         <path d="M846 716 L838 754 M922 716 L930 754 M884 718 V760" stroke={WOOD.sombre} strokeWidth="9" strokeLinecap="round" />
@@ -749,10 +753,17 @@ export function Poste({ actifs, onTouch, cases, rangees, enVrac, riche = true }:
       </Zone>
 
       {/* ── Le compagnon de l'enfant ── */}
-      <ellipse cx="1166" cy="800" rx="92" ry="16" fill={INK} opacity="0.22" />
-      <g transform="translate(1054 548)">
-        <Plume size={224} />
-      </g>
+      <ellipse cx="1176" cy="800" rx="104" ry="17" fill={INK} opacity="0.2" />
+      <ellipse cx="1168" cy="798" rx="70" ry="10" fill={INK} opacity="0.2" />
+      {volume && compagnon === 'owl' ? (
+        <g transform="translate(1054 548) scale(1.12)">
+          <PlumeVolume accessoires={tenue} regard={-3} />
+        </g>
+      ) : (
+        <g transform="translate(1054 548)">
+          <Plume size={224} accessories={tenue} />
+        </g>
+      )}
 
       {/* ── Suspension ── */}
       <path d="M600 0 V70" stroke={INK} strokeWidth="5" />

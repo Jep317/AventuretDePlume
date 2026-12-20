@@ -609,3 +609,25 @@
     top: 52px;
   }
 }
+
+/* Personnages en volume : les yeux clignent, de temps en temps seulement. */
+.tp-cligne {
+  transform: scaleY(0);
+  animation: tp-cligne 5.5s infinite;
+}
+@keyframes tp-cligne {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(0);
+  }
+  96%,
+  98% {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp-cligne {
+    animation: none;
+  }
+}
