@@ -134,7 +134,7 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     ancre: 'barnabe',
     si: { evenement: 'sacoche.recue' },
     pas: [
-      { t: 'temps', montre: 'Barnabé dicte le mot à écrire sur l’étiquette du colis (« Écris : ballon »)' },
+      { t: 'temps', montre: 'Barnabé dicte le mot à écrire sur l’étiquette du colis' },
       { t: 'defi', defi: 'colis-de-milo' },
       { t: 'a-ecrire', quoi: 'ce que devient le colis de Milo une fois l’étiquette écrite' },
       { t: 'effets', effets: [{ evenement: 'colis.etiquete' }] },
@@ -153,6 +153,8 @@ export const MOMENTS_PROLOGUE: Moment[] = [
         t: 'geste',
         geste: 'toucher',
         sur: 'banc',
+        // Le geste répond au mot de Margot : il reste sous les yeux (« Relis le mot de Margot »).
+        defi: 'indices-de-margot',
         issues: [
           { id: 'dessous', montre: 'Plume se penche, regarde dessous, attrape la lettre', effets: [{ donner: 'lettre.l4' }] },
           { id: 'ailleurs', aide: true, montre: 'Plume regarde derrière le banc ou la fontaine : rien', dit: { qui: 'plume', texte: 'Relis le mot de Margot.' } },

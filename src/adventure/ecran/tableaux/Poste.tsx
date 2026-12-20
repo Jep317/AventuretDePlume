@@ -54,7 +54,7 @@ function Zone({ id, actifs, onTouch, label, children }: { id: string; actifs: Se
     }
   }
   return (
-    <g className="tp-zone" role="button" tabIndex={0} aria-label={label} onClick={() => onTouch(id)} onKeyDown={key}>
+    <g className="tp-zone" role="button" tabIndex={0} aria-label={label} data-ancre={id} onClick={() => onTouch(id)} onKeyDown={key}>
       {children}
     </g>
   )

@@ -9,6 +9,7 @@ import { sceneOf, type Scene } from '../noyau/scene'
 import { dictatedWord, textToShow } from '../noyau/textes'
 import type { Action, Case, Ecriture, Etat, Issue } from '../noyau/types'
 import { aidAfter, type Aide } from '../noyau/voix'
+import { compareLetters, cutText, isWord } from '../socle/aides'
 import { dictableWords, type Surete } from '../socle/dictables'
 import type { ReglagePalier } from '../socle/palier'
 import { Dictation } from './Dictee'
@@ -71,6 +72,11 @@ export default function AventureEssai() {
   const { etat, ctx } = seance
   const attente = waiting(H, etat, ctx)
   const scene = useMemo(() => sceneOf(H, etat, ctx), [etat, ctx])
+  // Un nouvel écran (un autre lieu, le pas suivant, une aide de plus) se lit depuis le haut : la page ne reste pas là où le doigt l'avait laissée.
+  const vue = `${etat.lieu}/${attente?.moment.id ?? ''}/${attente?.rang ?? ''}/${attente?.aides ?? ''}`
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [vue])
 
   const go = (suivant: Etat, r: Retour | null = null) => {
     hush()
@@ -103,7 +109,7 @@ export default function AventureEssai() {
       {attente ? (
         <Step key={`${attente.moment.id}/${attente.rang}`} etat={etat} attente={attente} version={ctx.version ?? 'P1'} onStep={(reponse, r) => go(step(H, etat, ctx, reponse), r)} onLeave={() => go(leave(H, etat, ctx))} />
       ) : (
-        <Free scene={scene} etat={etat} rendu={rendu} onAction={(a) => go(begin(H, etat, ctx, a))} />
+        <Free scene={scene} etat={etat} rendu={rendu} version={ctx.version ?? 'P1'} onAction={(a) => go(begin(H, etat, ctx, a))} />
       )}
 
       <footer className="av-sac">
@@ -142,7 +148,7 @@ function Feedback({ retour }: { retour: Retour }) {
 }
 
 // ─── Quand l'enfant a la main ───────────────────────────────────────
-function Free({ scene, etat, rendu, onAction }: { scene: Scene; etat: Etat; rendu: Rendu; onAction: (a: Action) => void }) {
+function Free({ scene, etat, rendu, version, onAction }: { scene: Scene; etat: Etat; rendu: Rendu; version: 'P1' | 'P3' | 'P5'; onAction: (a: Action) => void }) {
   const [ouvert, setOuvert] = useState<string | null>(null)
   const at = (ancre: string | null) => scene.moments.filter((m) => m.ancre === ancre)
   const touch = (ancre: string) => {
@@ -152,12 +158,25 @@ function Free({ scene, etat, rendu, onAction }: { scene: Scene; etat: Etat; rend
   }
   const chooser = (ancre: string) =>
     ouvert === ancre && (
-      <div className="av-plusieurs">
-        {at(ancre).map((m) => (
-          <button key={m.id} className="av-btn" onClick={() => onAction({ type: 'jouer', moment: m.id, branches: [] })}>
-            {plain(m.id)}
-          </button>
-        ))}
+      // Le choix s'ouvre sous le doigt : il se montre, même en bas de page.
+      <div className="av-plusieurs" ref={(el) => el?.scrollIntoView({ block: 'nearest' })}>
+        {at(ancre).map((m) => {
+          // Un moment qui commence par un geste avec un objet tenu (une lettre à livrer) : l'enfant choisit l'objet, tel qu'il le voit.
+          const p = ix.moments.get(m.id)?.pas[0]
+          const tenu = p?.t === 'geste' && p.objet ? p : null
+          const texte = tenu?.defi ? textToShow(H, etat, tenu.defi, version, tenu.objet) : null
+          const jouer = () => onAction({ type: 'jouer', moment: m.id, branches: [] })
+          return tenu?.objet ? (
+            <button key={m.id} className="av-lettre av-petite" data-moment={m.id} onClick={jouer}>
+              {texte ? <span className={fontOf(ix.defis.get(tenu.defi ?? '')?.consigne)}>{texte.texte}</span> : <i className="av-manque">enveloppe à écrire</i>}
+              <small>{nameOf(tenu.objet)}</small>
+            </button>
+          ) : (
+            <button key={m.id} className="av-btn" data-moment={m.id} onClick={jouer}>
+              {plain(m.id)}
+            </button>
+          )
+        })}
       </div>
     )
 
@@ -170,7 +189,7 @@ function Free({ scene, etat, rendu, onAction }: { scene: Scene; etat: Etat; rend
         {ouvert && chooser(ouvert)}
         <nav className="av-sorties">
           {scene.sorties.map((s) => (
-            <button key={s.vers} className="av-btn av-aller" onClick={() => onAction({ type: 'aller', vers: s.vers })}>
+            <button key={s.vers} className="av-btn av-aller" data-vers={s.vers} onClick={() => onAction({ type: 'aller', vers: s.vers })}>
               Aller : {plain(s.vers)}
             </button>
           ))}
@@ -189,7 +208,7 @@ function Free({ scene, etat, rendu, onAction }: { scene: Scene; etat: Etat; rend
       <section className="av-lieu">
         {scene.personnages.map((p) => (
           <div key={p}>
-            <button className={`av-perso${at(p).length ? ' av-actif' : ''}`} disabled={!at(p).length} onClick={() => touch(p)}>
+            <button className={`av-perso${at(p).length ? ' av-actif' : ''}`} data-ancre={p} disabled={!at(p).length} onClick={() => touch(p)}>
               <b>{nameOf(p)}</b>
               <small>{ix.personnages.get(p)?.espece}</small>
             </button>
@@ -198,7 +217,7 @@ function Free({ scene, etat, rendu, onAction }: { scene: Scene; etat: Etat; rend
         ))}
         {scene.elements.map((e) => (
           <div key={e.id} className={e.cases.length > 0 ? 'av-large' : undefined}>
-            <button className={`av-element${at(e.id).length ? ' av-actif' : ''}`} disabled={!at(e.id).length} onClick={() => touch(e.id)}>
+            <button className={`av-element${at(e.id).length ? ' av-actif' : ''}`} data-ancre={e.id} disabled={!at(e.id).length} onClick={() => touch(e.id)}>
               <b>{plain(e.id)}</b>
               <small>{plain(e.etat)}</small>
               {e.cases.length > 0 && <Cases cases={e.cases} ecriture={ix.elements.get(e.id)?.ecriture} />}
@@ -207,7 +226,7 @@ function Free({ scene, etat, rendu, onAction }: { scene: Scene; etat: Etat; rend
           </div>
         ))}
         {at(null).map((m) => (
-          <button key={m.id} className="av-btn" onClick={() => onAction({ type: 'jouer', moment: m.id, branches: [] })}>
+          <button key={m.id} className="av-btn" data-moment={m.id} onClick={() => onAction({ type: 'jouer', moment: m.id, branches: [] })}>
             {plain(m.id)}
           </button>
         ))}
@@ -215,7 +234,7 @@ function Free({ scene, etat, rendu, onAction }: { scene: Scene; etat: Etat; rend
 
       <nav className="av-sorties">
         {scene.sorties.map((s) => (
-          <button key={s.vers} className="av-btn av-aller" onClick={() => onAction({ type: 'aller', vers: s.vers })}>
+          <button key={s.vers} className="av-btn av-aller" data-vers={s.vers} onClick={() => onAction({ type: 'aller', vers: s.vers })}>
             Aller : {plain(s.vers)}
             {s.par ? ` (${plain(s.par)})` : ''}
           </button>
@@ -287,7 +306,7 @@ function Step({ etat, attente, version, onStep, onLeave }: StepProps) {
         {pas.options
           .filter((o) => attente.reponses.includes(o.id))
           .map((o) => (
-            <button key={o.id} className="av-btn" onClick={() => onStep(o.id)}>
+            <button key={o.id} className="av-btn" data-issue={o.id} onClick={() => onStep(o.id)}>
               {o.bouton}
             </button>
           ))}
@@ -328,7 +347,12 @@ function Reading({ etat, defi, version }: { etat: Etat; defi: string; version: '
           Lire avec Plume
         </button>
       ) : (
-        d.attendu.type !== 'accompagne' && <p className="av-note">Réponse attendue ({d.attendu.type}) : pas encore à l’écran, « Continuer » passe.</p>
+        d.attendu.type !== 'accompagne' &&
+        (d.attendu.type === 'lieu' ? (
+          <p className="av-note">La réponse se donne sur place, en touchant le bon endroit.</p>
+        ) : (
+          <p className="av-note">Réponse attendue ({d.attendu.type}) : pas encore à l’écran, « Continuer » passe.</p>
+        ))
       )}
     </div>
   )
@@ -340,19 +364,24 @@ function Gesture({ etat, attente, pas, version, onStep }: { etat: Etat; attente:
   const bonne = expectedCase(H, pas)
   const [pris, setPris] = useState(false)
   const [rappel, setRappel] = useState(false)
+  // La dernière case visée à tort : c'est avec elle que l'aide « comparer » met le texte tenu côte à côte.
+  const [fausse, setFausse] = useState<string | null>(null)
   const aide = aidAfter(attente.aides)
   const answer = (issue: Issue | undefined) => issue && onStep(issue.id, issue.montre || issue.dit ? { montre: issue.montre, dit: issue.dit } : null)
 
   // Sans case à viser : l'enfant touche ce que le geste vise (plusieurs issues : une par bouton).
   if (bonne === null) {
     const issues = pas.issues.filter((o) => attente.reponses.includes(o.id))
+    // Le geste répond à un texte déjà lu : il reste sous les yeux (on peut le relire, la voix ne le lit pas).
+    const lu = pas.defi ? textToShow(H, etat, pas.defi, version) : null
     return (
       <div className="av-geste">
+        {lu && <p className={`av-papier ${fontOf(ix.defis.get(pas.defi ?? '')?.consigne)}`}>{lu.texte}</p>}
         <p className="av-note">
           Geste : {pas.geste} sur « {nameOf(pas.sur)} »{pas.objet ? `, avec ${nameOf(pas.objet)}` : ''}
         </p>
         {issues.map((o) => (
-          <button key={o.id} className="av-element av-actif" onClick={() => answer(o)}>
+          <button key={o.id} className="av-element av-actif" data-issue={o.id} onClick={() => answer(o)}>
             <b>{issues.length === 1 ? nameOf(pas.sur) : plain(o.id)}</b>
           </button>
         ))}
@@ -362,7 +391,14 @@ function Gesture({ etat, attente, pas, version, onStep }: { etat: Etat; attente:
 
   const d = pas.defi ? ix.defis.get(pas.defi) : undefined
   const texte = pas.defi ? textToShow(H, etat, pas.defi, version, pas.objet) : null
-  const aim = (id: string) => answer(pas.issues.find((o) => o.id === issueAt(H, pas, id)))
+  const aim = (id: string) => {
+    const issue = pas.issues.find((o) => o.id === issueAt(H, pas, id))
+    if (issue?.aide) setFausse(id)
+    answer(issue)
+  }
+  const visee = cases.find((c) => c.id === fausse)?.etiquette
+  // Les aides s'ajoutent : à partir de « découper », le texte tenu garde ses syllabes en couleurs.
+  const coupe = aide === 'decouper' || aide === 'lire-ensemble'
   // Première aide : on montre où chercher (la moitié des cases où se trouve la bonne).
   const moitie = Math.ceil(cases.length / 2)
   const rang = cases.findIndex((c) => c.id === bonne)
@@ -373,7 +409,7 @@ function Gesture({ etat, attente, pas, version, onStep }: { etat: Etat; attente:
       {aide && (
         <p className="av-aide">
           Aide {attente.aides} : {NOM_AIDE[aide]}
-          {(aide === 'comparer' || aide === 'decouper') && ' (sa forme reste à construire)'}
+          {(aide === 'comparer' || aide === 'decouper') && texte && visee && <Compare tenu={texte.texte} vise={visee} />}
           {aide === 'lire-ensemble' && texte && (
             <button className="av-btn" onClick={() => speak('plume', texte.texte, true)}>
               Lire avec Plume
@@ -381,7 +417,7 @@ function Gesture({ etat, attente, pas, version, onStep }: { etat: Etat; attente:
           )}
         </p>
       )}
-      <Letter texte={texte?.texte} ecriture={d?.consigne} nom={pas.objet ? nameOf(pas.objet) : ''} pris={pris} onTake={() => setPris(!pris)} onDrop={aim} />
+      <Letter texte={texte?.texte} ecriture={d?.consigne} coupe={coupe} nom={pas.objet ? nameOf(pas.objet) : ''} pris={pris} onTake={() => setPris(!pris)} onDrop={aim} />
       <div className="av-element av-cible">
         <b>{plain(pas.sur)}</b>
         <Cases
@@ -400,8 +436,56 @@ function Gesture({ etat, attente, pas, version, onStep }: { etat: Etat; attente:
   )
 }
 
+/**
+ * Aide « comparer » : le texte tenu et l'étiquette de la case visée à tort, l'un sous l'autre, dans la même écriture.
+ * Deux mots seuls sont mis lettre sous lettre, et les lettres qui diffèrent sont repérées.
+ */
+function Compare({ tenu, vise }: { tenu: string; vise: string }) {
+  const lettres = isWord(tenu) && isWord(vise) ? compareLetters(tenu, vise) : null
+  // Deux mots qui n'ont aucune lettre en commun au même rang : rien à repérer, tout diffère.
+  const proches = !!lettres && lettres.a.some((x) => !x.autre)
+  const ligne = (qui: string, mot: string, l?: { c: string; autre: boolean }[]) => (
+    <span className="av-compare-ligne">
+      <small>{qui}</small>
+      {l ? (
+        <span className="av-compare-mot" aria-label={mot}>
+          {l.map((x, i) => (
+            <span key={i} aria-hidden className={x.autre && proches ? 'av-autre' : undefined}>
+              {x.c}
+            </span>
+          ))}
+        </span>
+      ) : (
+        <span>{mot}</span>
+      )}
+    </span>
+  )
+  return (
+    <span className="av-compare av-imprimerie">
+      {ligne('Tu tiens', tenu, lettres?.a)}
+      {ligne('Tu as visé', vise, lettres?.b)}
+    </span>
+  )
+}
+
+/** Aide « découper » : le texte, ses syllabes en deux couleurs qui alternent, dans son écriture. */
+function Syllables({ texte }: { texte: string }) {
+  // Les morceaux à la suite, chaque syllabe avec son rang dans le texte (les couleurs alternent d'un mot à l'autre aussi).
+  const morceaux = cutText(texte).flatMap((m) => (m.syllabes ? m.syllabes.map((t) => ({ t, syllabe: true })) : [{ t: m.autre ?? '', syllabe: false }]))
+  const rang = (i: number) => morceaux.slice(0, i).filter((m) => m.syllabe).length
+  return (
+    <span aria-label={texte}>
+      {morceaux.map((m, i) => (
+        <span key={i} aria-hidden className={m.syllabe ? (rang(i) % 2 ? 'av-syl-b' : 'av-syl-a') : undefined}>
+          {m.t}
+        </span>
+      ))}
+    </span>
+  )
+}
+
 /** La lettre tenue : elle se glisse du doigt, ou se choisit d'un toucher. */
-function Letter({ texte, ecriture, nom, pris, onTake, onDrop }: { texte?: string; ecriture?: Ecriture; nom: string; pris: boolean; onTake: () => void; onDrop: (caseId: string) => void }) {
+function Letter({ texte, ecriture, coupe, nom, pris, onTake, onDrop }: { texte?: string; ecriture?: Ecriture; coupe?: boolean; nom: string; pris: boolean; onTake: () => void; onDrop: (caseId: string) => void }) {
   const ref = useRef<HTMLButtonElement>(null)
   const debut = useRef<{ x: number; y: number; loin: boolean } | null>(null)
   const move = (e: ReactPointerEvent) => {
@@ -448,7 +532,7 @@ function Letter({ texte, ecriture, nom, pris, onTake, onDrop }: { texte?: string
         }
       }}
     >
-      {texte ? <span className={fontOf(ecriture)}>{texte}</span> : <i className="av-manque">enveloppe à écrire</i>}
+      {texte ? <span className={fontOf(ecriture)}>{coupe ? <Syllables texte={texte} /> : texte}</span> : <i className="av-manque">enveloppe à écrire</i>}
       <small>{nom}</small>
     </button>
   )

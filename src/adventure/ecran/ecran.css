@@ -223,6 +223,14 @@
   font-size: 0.75rem;
   color: var(--muted);
 }
+.av-petite {
+  align-self: stretch;
+  min-width: 0;
+  min-height: 64px;
+  padding: 8px 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
 .av-prise {
   outline: 4px solid var(--teal);
   outline-offset: 3px;
@@ -712,4 +720,105 @@
     font-size: 0.95rem;
     white-space: nowrap;
   }
+}
+
+/* Plusieurs lettres à choisir : côte à côte, comme étalées sur la main. */
+.av-plusieurs:has(.av-petite) {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.av-plusieurs .av-petite {
+  flex: 1 1 130px;
+}
+.av-plusieurs {
+  scroll-margin-block: 16px;
+}
+
+/* Téléphone couché, lieu sans tableau : ce qu'il faut toucher tient dans l'écran avec ce qu'il faut lire. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .av:not(.av-plein) .av-retour {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  .av:not(.av-plein) .av-retour > * {
+    flex: 1 1 0;
+    padding: 6px 12px;
+    font-size: 1rem;
+  }
+  .av:not(.av-plein) .av-retour > .av-image {
+    font-size: 0.85rem;
+    line-height: 1.3;
+  }
+  .av:not(.av-plein) .av-tete {
+    padding: 4px 12px;
+  }
+  .av:not(.av-plein) .av-aide {
+    padding: 4px 10px;
+  }
+  .av:not(.av-plein) .av-geste {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: center;
+    gap: 8px 16px;
+  }
+  .av:not(.av-plein) .av-geste > .av-aide,
+  .av:not(.av-plein) .av-geste > .av-note {
+    flex-basis: 100%;
+  }
+  .av:not(.av-plein) .av-geste > .av-papier {
+    flex: 2 1 280px;
+    padding: 10px 14px;
+  }
+  .av:not(.av-plein) .av-geste > button.av-element {
+    flex: 1 1 140px;
+    width: auto;
+  }
+  .av:not(.av-plein) .av-geste > .av-lettre {
+    align-self: center;
+  }
+  .av:not(.av-plein) .av-cible {
+    flex: 1 1 320px;
+  }
+}
+
+/* Aide « comparer » : deux lignes, lettre sous lettre. */
+.av-compare {
+  display: inline-grid;
+  gap: 2px;
+  padding: 6px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+}
+.av-compare-ligne {
+  display: grid;
+  grid-template-columns: 6.5em 1fr;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 1.35rem;
+}
+.av-compare-ligne small {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.av-compare-mot {
+  display: inline-flex;
+}
+.av-compare-mot > span {
+  width: 1.05em;
+  text-align: center;
+  border-radius: 4px;
+}
+.av-compare-mot > .av-autre {
+  background: var(--yellow, #ffd75e);
+  font-weight: 700;
+}
+/* Aide « découper » : les syllabes en deux couleurs qui alternent, comme dans un livre de lecture. */
+.av-syl-a {
+  color: #1d4fc4;
+}
+.av-syl-b {
+  color: #c8321f;
 }
