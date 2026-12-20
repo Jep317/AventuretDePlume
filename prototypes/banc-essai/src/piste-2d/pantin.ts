@@ -28,6 +28,12 @@ export interface PoseP {
   /** 0 : le coude plie de son côté habituel ; 1 : de l'autre. */
   coudeL: number
   coudeR: number
+  /**
+   * Côté du coude imposé pour ce geste : 1 ou -1, à gauche ou à droite de la ligne épaule → main.
+   * Absent : la règle du pôle décide (voir `figure`). Posé par la boucle de reparer.ts.
+   */
+  plieL?: number | null
+  plieR?: number | null
   /** Le meuble au-dessus duquel la main s'est avancée (le bras se dessine alors devant lui). */
   surL: string | null
   surR: string | null
@@ -150,7 +156,8 @@ export function figure(P: Pantin, pose: PoseP): Figure {
     const px = -dy
     const py = dx
     const pole = px * sg * 0.82 + py * -0.57
-    const sens = clamp(pole / 0.3, -1, 1) * (1 - 2 * (k === 'L' ? pose.coudeL : pose.coudeR))
+    const impose = k === 'L' ? pose.plieL : pose.plieR
+    const sens = impose ?? clamp(pole / 0.3, -1, 1) * (1 - 2 * (k === 'L' ? pose.coudeL : pose.coudeR))
     const coude: P2 = [S[0] + dx * a + px * h * sens, S[1] + dy * a + py * h * sens]
     const paume: P2 = [S[0] + dx * d, S[1] + dy * d]
     fig.epaule[k] = S

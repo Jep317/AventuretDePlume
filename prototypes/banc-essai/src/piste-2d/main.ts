@@ -12,6 +12,8 @@ import { TROUPE_2D } from './corps2d'
 import { couches } from './couches'
 import { Tableau, type Cadre } from './dessin'
 import { planifier2, Scene2 } from './plan2d'
+import boucleA from './boucle-scene-a.json'
+import { appliquer, reparer, type Garde } from './reparer'
 import { Monde } from '../actions/monde'
 import '../piste-3d/banc.css'
 
@@ -28,6 +30,18 @@ try {
   refus = e.message
   sc = new Scene2(new Monde(banc))
 }
+// Essai « proposer puis contrôler » : le contrôle choisit le côté des coudes. Pour la scène du
+// banc, ses choix sont calculés d'avance (outils/boucle2d.ts --json) ; pour une autre scène, la
+// boucle tourne ici au premier appui sur le bouton (quelques dizaines de secondes de calcul).
+let gardes: Garde[] | null = (window as unknown as { SCENE?: SceneDef }).SCENE ? null : (boucleA.gardes as Garde[])
+let avecBoucle = false
+function basculerBoucle(actif: boolean): void {
+  if (refus) return
+  if (actif && !gardes) gardes = reparer(sc).gardes
+  avecBoucle = actif
+  appliquer(sc, gardes ?? [], actif)
+}
+if (location.hash.includes('boucle')) basculerBoucle(true)
 const svg = $<SVGSVGElement>('#vue')
 const tableau = new Tableau(svg, sc)
 
@@ -81,6 +95,14 @@ function majBoutons(): void {
   bJouer.textContent = joue ? 'Pause' : 'Lecture'
   document.querySelectorAll<HTMLButtonElement>('[data-v]').forEach((b) => b.classList.toggle('actif', Number(b.dataset.v) === vitesse))
   document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => b.classList.toggle('actif', b.dataset.vue === vue))
+  bBoucle.classList.toggle('actif', avecBoucle)
+  bBoucle.setAttribute('aria-pressed', String(avecBoucle))
+}
+const bBoucle = $<HTMLButtonElement>('#boucle')
+bBoucle.onclick = () => {
+  basculerBoucle(!avecBoucle)
+  majBoutons()
+  image2(0)
 }
 bJouer.onclick = () => {
   joue = !joue
