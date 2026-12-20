@@ -18,7 +18,7 @@ for f in sorted(os.listdir(scenes)):
     r = json.load(open(rj))
     ok = r['reussi']; passe += ok; propre += r['propre']
     for x in r['traversees']['liste']:
-        ou[' × '.join(p.split('.', 1)[-1] if p[:2] in ('a.', 'b.') else p for p in (x['a'], x['b']))] += 1
+        ou[' × '.join('.'.join(p.split('.')[:2]) for p in (x['a'], x['b']))] += 1
     lignes.append(f"{'propre' if r['propre'] else 'passe ' if ok else 'ÉCHEC '}  {n:36} figés {r['traversees']['longues']} en {r['traversees']['endroits']} endroits (pire {r['traversees']['pire']*100:.1f} cm), stricts {r['strict']['traversees']} en {r['strict']['endroits']}, prise {r['prises']['pire']*100:.1f} cm, pied {r['pieds']['glissement']*100:.1f} cm")
 if '--detail' in sys.argv: print('\n'.join(lignes))
 print(f"\nPreuve C, piste 3D : {total} combinaisons.")
