@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { FullscreenBtn } from '../../components/ui'
 import { COMPANION_BY_ID } from '../../data/companions'
 import { getState } from '../../state/store'
 import { begin, leave, step, waiting, type Attente } from '../noyau/actions'
@@ -50,6 +51,7 @@ export default function AventureEssai() {
   const [reglage, setReglage] = useState<ReglagePalier>('auto')
   const [seance, setSeance] = useState<Seance>(() => direct(openSession(localStorage, player('auto'), seed())))
   const [retour, setRetour] = useState<Retour | null>(null)
+  const [riche, setRiche] = useState(true)
   const { etat, ctx } = seance
   const attente = waiting(H, etat, ctx)
   const scene = useMemo(() => sceneOf(H, etat, ctx), [etat, ctx])
@@ -66,24 +68,26 @@ export default function AventureEssai() {
   }
 
   return (
-    <div className="av">
+    <div className={`av${hasTableau(scene.lieu) ? ' av-plein' : ''}`}>
       <header className="av-tete">
         <strong>
           {scene.nomDuJour}, {plain(scene.moment)}
         </strong>
         <span>{plain(scene.lieu)}</span>
         <span className="av-gains">{seance.data.gains.gemmes} gemmes dans l’essai</span>
+        <FullscreenBtn discreet />
       </header>
+      {hasTableau(scene.lieu) && <p className="av-note av-tourne">Tourne le téléphone : l’image prend tout l’écran.</p>}
 
       {!seance.enregistre && <p className="av-note">Le navigateur refuse d’enregistrer : la partie continue, mais elle ne sera pas gardée.</p>}
       {seance.gagne.length > 0 && <p className="av-gagne">Gagné : {seance.gagne.map((r) => (r.gemmes ? `${r.gemmes} gemmes` : plain(r.id))).join(', ')}</p>}
       {retour && <Feedback retour={retour} />}
 
-      {attente && hasTableau(scene.lieu) && <Tableau scene={scene} etat={etat} actifs={new Set()} />}
+      {attente && hasTableau(scene.lieu) && <Tableau scene={scene} etat={etat} actifs={new Set()} riche={riche} />}
       {attente ? (
         <Step key={`${attente.moment.id}/${attente.rang}`} etat={etat} attente={attente} version={ctx.version ?? 'P1'} onStep={(reponse, r) => go(step(H, etat, ctx, reponse), r)} onLeave={() => go(leave(H, etat, ctx))} />
       ) : (
-        <Free scene={scene} etat={etat} onAction={(a) => go(begin(H, etat, ctx, a))} />
+        <Free scene={scene} etat={etat} riche={riche} onAction={(a) => go(begin(H, etat, ctx, a))} />
       )}
 
       <footer className="av-sac">
@@ -96,7 +100,7 @@ export default function AventureEssai() {
         ))}
       </footer>
 
-      <Tools reglage={reglage} version={ctx.version ?? 'P1'} compagnon={ctx.compagnon} onLevel={changeLevel} onRestart={() => setSeance(direct(restartSession(localStorage, seance, seed())))} />
+      <Tools riche={riche} onRiche={setRiche} reglage={reglage} version={ctx.version ?? 'P1'} compagnon={ctx.compagnon} onLevel={changeLevel} onRestart={() => setSeance(direct(restartSession(localStorage, seance, seed())))} />
     </div>
   )
 }
@@ -115,7 +119,7 @@ function Feedback({ retour }: { retour: Retour }) {
 }
 
 // ─── Quand l'enfant a la main ───────────────────────────────────────
-function Free({ scene, etat, onAction }: { scene: Scene; etat: Etat; onAction: (a: Action) => void }) {
+function Free({ scene, etat, riche, onAction }: { scene: Scene; etat: Etat; riche: boolean; onAction: (a: Action) => void }) {
   const [ouvert, setOuvert] = useState<string | null>(null)
   const at = (ancre: string | null) => scene.moments.filter((m) => m.ancre === ancre)
   const touch = (ancre: string) => {
@@ -139,7 +143,7 @@ function Free({ scene, etat, onAction }: { scene: Scene; etat: Etat; onAction: (
     const actifs = new Set([...scene.moments.flatMap((m) => (m.ancre ? [m.ancre] : [])), ...scene.sorties.map((s) => `vers:${s.vers}`)])
     return (
       <main className="av-scene">
-        <Tableau scene={scene} etat={etat} actifs={actifs} onTouch={(id) => (id.startsWith('vers:') ? onAction({ type: 'aller', vers: id.slice(5) }) : touch(id))} />
+        <Tableau scene={scene} etat={etat} actifs={actifs} riche={riche} onTouch={(id) => (id.startsWith('vers:') ? onAction({ type: 'aller', vers: id.slice(5) }) : touch(id))} />
         {ouvert && chooser(ouvert)}
         <nav className="av-sorties">
           {scene.sorties.map((s) => (
@@ -432,13 +436,23 @@ const ESSAIS: { qui: string; texte: string; source: string }[] = [
   { qui: 'milo', texte: 'Bonjour, je m’appelle Milo.', source: 'phrase d’essai, hors histoire' },
 ]
 
-function Tools({ reglage, version, compagnon, onLevel, onRestart }: { reglage: ReglagePalier; version: string; compagnon: string; onLevel: (r: ReglagePalier) => void; onRestart: () => void }) {
+function Tools({ riche, onRiche, reglage, version, compagnon, onLevel, onRestart }: { riche: boolean; onRiche: (r: boolean) => void; reglage: ReglagePalier; version: string; compagnon: string; onLevel: (r: ReglagePalier) => void; onRestart: () => void }) {
   const [, redraw] = useState(0)
   const [sur, setSur] = useState(false)
   const paliers: ReglagePalier[] = ['auto', 1, 2, 3, 4, 5]
   return (
     <details className="av-outils">
       <summary>Outils de l’essai (parent)</summary>
+
+      <h3>Dessin du tableau</h3>
+      <div className="av-choix">
+        <button className={`av-btn${riche ? ' av-choisi' : ''}`} aria-pressed={riche} onClick={() => onRiche(true)}>
+          Détaillé
+        </button>
+        <button className={`av-btn${riche ? '' : ' av-choisi'}`} aria-pressed={!riche} onClick={() => onRiche(false)}>
+          Premier jet
+        </button>
+      </div>
 
       <h3>Essai des voix</h3>
       {ESSAIS.map((e) => {
