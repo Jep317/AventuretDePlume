@@ -1,6 +1,6 @@
-// Le robot du tableau jouable du tri : il ouvre la page construite (dist-tri/tri.html) dans un vrai
+// Le robot du tableau jouable de la sacoche et du tri : il ouvre la page construite (dist-tri/tri.html) dans un vrai
 // navigateur, attend que la page laisse toucher, et TOUCHE L'ÉCRAN là où la case est dessinée (pas
-// d'appel direct au moteur). Pour chaque lettre : d'abord une mauvaise case (pour voir l'aide), puis
+// d'appel direct au moteur). D'abord la sacoche tendue : il la touche et attend qu'elle soit portée. Pour chaque lettre : d'abord une mauvaise case (pour voir l'aide), puis
 // la bonne. Il vérifie que le moteur avance comme prévu et prend des captures.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-tri.cjs [--captures dossier] [--taille 1280x720] [--erreurs N]
 const { chromium } = require('playwright')
@@ -28,6 +28,16 @@ fs.mkdirSync(dossier, { recursive: true })
     await p.mouse.click(o.x, o.y)
   }
   const bilan = []
+  // La sacoche : tendue, touchée, prise, portée.
+  const e0 = await p.evaluate(() => window.tri.etat())
+  if (e0.moment !== 'la-sacoche') throw new Error(`la page commence à « ${e0.moment} », pas à la sacoche`)
+  await capture('sacoche-tendue')
+  await toucher('sacoche')
+  await p.waitForTimeout(150)
+  await capture('sacoche-prise')
+  await p.waitForFunction(() => window.tri.etat().sacochePortee, null, { timeout: 60000 })
+  await capture('sacoche-portee')
+  bilan.push('sacoche touchée, prise, portée')
   for (let lettre = 1; lettre <= 3; lettre++) {
     await p.waitForFunction(() => window.tri.etat().pret, null, { timeout: 60000 })
     const bonne = await p.evaluate(() => window.tri.bonne())
@@ -54,7 +64,7 @@ fs.mkdirSync(dossier, { recursive: true })
   console.log('moments joués :', Object.keys(fin.joues).join(', '))
   console.log('erreurs de page :', fautes.length ? fautes : 'aucune')
   await b.close()
-  const ok = ['trier.l1', 'trier.l2', 'trier.l3'].every((m) => fin.joues[m]) && !fautes.length
-  console.log(ok ? 'TRI JOUÉ DE BOUT EN BOUT' : 'ÉCHEC')
+  const ok = ['la-sacoche', 'trier.l1', 'trier.l2', 'trier.l3'].every((m) => fin.joues[m]) && !fautes.length
+  console.log(ok ? 'SACOCHE ET TRI JOUÉS DE BOUT EN BOUT' : 'ÉCHEC')
   process.exit(ok ? 0 : 1)
 })()

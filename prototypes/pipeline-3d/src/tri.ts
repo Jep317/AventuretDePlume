@@ -1,14 +1,17 @@
-// Le premier tableau JOUABLE du prologue : le tri au casier de la poste (moments trier.l1 à trier.l3).
+// Le premier tableau JOUABLE du prologue : la sacoche puis le tri au casier de la poste (moments la-sacoche,
+// trier.l1 à trier.l3).
 // La page ne décide de rien sur l'histoire : le vrai moteur de l'aventure (src/adventure) dit ce qui se
 // passe, pas à pas ; la page le montre en 3D et lui renvoie la case que l'enfant a touchée.
 //   - « dit » : la bulle du personnage (et sa voix, sauf si la phrase contient un texte à lire) ;
 //   - « temps » : ce qui se passe, écrit en petit, le temps de le voir ;
+//   - « geste » toucher la sacoche (la-sacoche) : Barnabé la tend (src/donner.ts, sans fente), l'enfant la touche,
+//     Plume la prend ; puis elle passe portée en bandoulière (la pièce `sacoche` du vestiaire de Plume) ;
 //   - « geste » (glisser une lettre sur le casier) : Barnabé tend la lettre, Plume la prend (src/donner.ts),
 //     puis l'enfant touche une case ; le moteur dit si c'est la bonne (noyau/gestes.ts, issueAt). Bonne case :
 //     Plume y glisse la lettre. Mauvaise : la réplique du moteur et l'aide suivante (situer, comparer,
 //     découper, lire ensemble), comme sur l'écran d'essai.
 // Les noms des cases et de l'enveloppe viennent des fiches de l'histoire (aucun texte écrit ici).
-import { BoxGeometry, CanvasTexture, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Raycaster, SRGBColorSpace, Vector2, Vector3, type Object3D } from 'three'
+import { Box3, BoxGeometry, CanvasTexture, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Raycaster, SRGBColorSpace, Vector2, Vector3, type Object3D } from 'three'
 import { begin, listActions, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
 import { indexOf } from '../../../src/adventure/noyau/etat'
 import { casesOf, expectedCase, issueAt, type Geste } from '../../../src/adventure/noyau/gestes'
@@ -22,13 +25,17 @@ import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/
 import { DonnerGlisser, T as TEMPS } from './donner'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
+import { Piece, type FichePiece } from './personnage'
 import './page.css'
 import './tri.css'
 
-const GLB = import.meta.glob(['../modele/barnabe/barnabe.glb', '../modele/plume/plume.glb', '../modele/objets/{lettre,casier_tri,poste}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/barnabe/barnabe.png', '../modele/plume/plume.png', '../modele/objets/{lettre,casier_tri,poste}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/barnabe/barnabe.json', '../modele/plume/plume.json', '../modele/objets/{lettre,casier_tri,poste}.json'], { import: 'default', eager: true }) as Record<string, unknown>
-const DEF = (await import('../scene/tri.json')).default as unknown as DefTableau
+const GLB = import.meta.glob(['../modele/barnabe/barnabe.glb', '../modele/plume/plume.glb', '../modele/objets/{lettre,casier_tri,poste,sacoche_main}.glb', '../modele/plume/sacoche.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/barnabe/barnabe.png', '../modele/plume/plume.png', '../modele/objets/{lettre,casier_tri,poste,sacoche_main}.png', '../modele/plume/sacoche.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/barnabe/barnabe.json', '../modele/plume/plume.json', '../modele/objets/{lettre,casier_tri,poste,sacoche_main}.json', '../modele/plume/sacoche.json'], { import: 'default', eager: true }) as Record<string, unknown>
+// Le casier (scene/tri.json) et la sacoche tendue (scene/sacoche.json, même placement, contrôlé à part).
+const DEF = structuredClone((await import('../scene/tri.json')).default) as unknown as DefTableau
+const DEF_SACOCHE = (await import('../scene/sacoche.json')).default as unknown as DefTableau
+DEF.objets.push(DEF_SACOCHE.objets.find((o) => o.id === DEF_SACOCHE.geste!.objet)!)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const params = new URLSearchParams(location.hash.slice(1))
@@ -52,6 +59,30 @@ const lettre = T.objets.get(DEF.geste!.objet)!
 const fentes = casier.fiche.prises.filter((p) => p.genre === 'fente').map((p) => p.nom)
 // Un geste par case : le même début (tendre, prendre, regarder), une fin par case.
 const gestes = fentes.map((f) => new DonnerGlisser(T, { fente: f }))
+// La sacoche : Barnabé la tend, Plume la prend et la garde devant elle (pas de meuble à fente).
+const sacoche = T.objets.get(DEF_SACOCHE.geste!.objet)!
+const donnerSacoche = new DonnerGlisser(T, { ...DEF_SACOCHE.geste!, dans: undefined, fente: undefined })
+// Puis elle la porte en bandoulière : la pièce du vestiaire, chargée d'avance et rangée.
+const plume = T.persos.get(DEF_SACOCHE.geste!.a!)!
+const portee = plume.porter(await Piece.lire(await res.glb('plume/sacoche.glb'), (await res.fiche('plume/sacoche.json')) as FichePiece))
+portee.material = new MeshStandardMaterial({ map: await R.image(PNG['../modele/plume/sacoche.png']), roughness: 0.82 })
+portee.castShadow = portee.receiveShadow = true
+// Ce qu'on touche : toute la sacoche, sangle comprise (une boîte invisible un peu plus grande qu'elle).
+const toucherSacoche = (() => {
+  const b = new Box3().setFromObject(sacoche.racine)
+  sacoche.racine.updateMatrixWorld(true)
+  b.applyMatrix4(sacoche.racine.matrixWorld.clone().invert())
+  const t = b.getSize(new Vector3()).addScalar(0.05)
+  const m = new Mesh(new BoxGeometry(t.x, t.y, t.z), new MeshBasicMaterial({ visible: false }))
+  b.getCenter(m.position)
+  sacoche.racine.add(m)
+  return m
+})()
+function porterSacoche(oui: boolean): void {
+  if (oui) plume.remettre('sacoche')
+  else plume.retirer('sacoche')
+  sacoche.racine.visible = !oui
+}
 
 // Un texte peint sur une petite plaque (nom d'une case, nom sur l'enveloppe).
 function plaque(texte: string, police: string, l: number, h: number, encre: string, fond: string | null): Mesh {
@@ -157,24 +188,30 @@ function noter(s: string): void {
   $('#journal').textContent = journal.slice(-14).join('\n')
 }
 
-/** Une partie neuve menée par le moteur jusqu'au premier tri (l'arrivée et la sacoche jouées en coulisse). */
+/** Une partie neuve menée par le moteur jusqu'à la sacoche (l'arrivée jouée en coulisse). `#tri` : directement au premier tri. */
+const DEPART = params.has('tri') ? 'trier.l1' : 'la-sacoche'
 function commencer(): void {
   memoire.clear()
   const s0 = openSession(stock, { compagnon: 'owl', etoiles: {} }, 7)
-  seance = jumpToMoment(stock, { ...s0, ctx: { ...s0.ctx, version: VERSION } }, 7, 'trier.l1')
+  seance = jumpToMoment(stock, { ...s0, ctx: { ...s0.ctx, version: VERSION } }, 7, DEPART)
   etat = seance.etat
   journal.length = 0
-  noter(`partie neuve, version ${VERSION} ; le moteur a joué l'arrivée et la sacoche, puis commencé « trier.l1 »`)
+  noter(`partie neuve, version ${VERSION} ; le moteur a joué ce qui précède, puis commencé « ${DEPART} »`)
   for (const r of rangees.splice(0)) R.monde.remove(r)
   casesVues.forEach((c) => teinter(c, '#FFFFFF'))
   $('#fin').hidden = true
-  anim = { g: gestes[0], t: 0, jusqua: 0, puis: undefined }
-  gestes[0].jouer(0)
+  const auTri = DEPART !== 'la-sacoche'
+  porterSacoche(auTri)
+  lettre.racine.visible = auTri
+  anim = { g: auTri ? gestes[0] : donnerSacoche, t: 0, jusqua: 0, puis: undefined }
+  anim.g.jouer(0)
   avancer()
 }
 
 let attente: Attente | null = null
-let anim = { g: gestes[0], t: 0, jusqua: 0, puis: undefined as (() => void) | undefined }
+let anim = { g: gestes[0] as { jouer(t: number): unknown }, t: 0, jusqua: 0, puis: undefined as (() => void) | undefined }
+// Entre deux gestes : chacun respire, les mains au repos.
+const repos = { jouer(t: number) { for (const p of T.persos.values()) { p.mouvoir(t); p.poserPieds(); p.racine.updateMatrixWorld(true) } } }
 let pret = false            // l'enfant peut toucher une case
 let fausse: string | null = null
 let minuterie = 0
@@ -214,6 +251,8 @@ function avancer(): void {
   if (moment.id === 'fin-du-tri' && pas.t !== 'dit') return finir()
   if (pas.t === 'temps') {
     vois(pas.montre)
+    // Barnabé tend la sacoche au moment où la fiche le dit : le temps qui précède le geste.
+    if (moment.id === 'la-sacoche' && moment.pas[attente.rang + 1]?.t === 'geste') lancerSacoche()
     return plusTard(2600, () => { vois(null); suite() })
   }
   if (pas.t === 'dit') {
@@ -224,12 +263,54 @@ function avancer(): void {
     return plusTard(Math.max(2200, pas.texte.length * 70), () => suite())
   }
   if (pas.t === 'geste' && pas.sur === 'casier-de-tri') return attendreCase(attente, pas)
+  if (pas.t === 'geste' && moment.id === 'la-sacoche') return attendreSacoche(pas)
   if (pas.t === 'effets') return suite()
   noter(`pas non montré en 3D (${pas.t}) : fin du tableau`)
   finir()
 }
 
+// ─── La sacoche ──────────────────────────────────────────────────────────────
+// Barnabé la tend et la garde tendue (le geste s'arrête avant que Plume avance la main).
+function lancerSacoche(): void {
+  cadrerSeul('tri')
+  anim = { g: donnerSacoche, t: 0, jusqua: TEMPS.part, puis: undefined }
+}
+let toucheSacoche: Geste | null = null
+function attendreSacoche(pas: Geste): void {
+  if (anim.g !== donnerSacoche || anim.jusqua < TEMPS.part) lancerSacoche()
+  const attendre = () => {
+    if (anim.t < TEMPS.part - 0.01) return requestAnimationFrame(attendre)
+    toucheSacoche = pas
+    pret = true
+    $('#consigne').hidden = false
+    $('#consigne').textContent = 'Touche la sacoche.'
+  }
+  attendre()
+}
+/** L'enfant a touché la sacoche : Plume la prend, puis la met en bandoulière. */
+function prendreSacoche(): void {
+  const pas = toucheSacoche
+  if (!pret || !pas) return
+  const issue = pas.issues.find((o) => o.id === issueAt(H, pas, pas.issues.find((x) => !x.aide)!.id))!
+  noter(`l'enfant touche la sacoche : le moteur répond « ${issue.id} »`)
+  pret = false
+  toucheSacoche = null
+  $('#consigne').hidden = true
+  bulle(null)
+  vois(null)
+  anim = {
+    g: donnerSacoche, t: anim.t, jusqua: donnerSacoche.duree - 0.02,
+    puis: () => {
+      if (issue.montre) vois(issue.montre)
+      porterSacoche(true)
+      anim = { g: repos, t: 0, jusqua: 1e9, puis: undefined }
+      plusTard(2000, () => { vois(null); suite(issue.id) })
+    },
+  }
+}
+
 function lancerTendre(): void {
+  lettre.racine.visible = true
   const g = waitingGeste()
   const texte = g?.objet ? textToShow(H, etat, g.defi ?? '', VERSION, g.objet)?.texte ?? '' : ''
   ecrireLettre(texte)
@@ -383,6 +464,10 @@ canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   const r = canvas.getBoundingClientRect()
   rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
+  if (toucheSacoche) {
+    if (rayon.intersectObject(toucherSacoche).length) prendreSacoche()
+    return
+  }
   const touche = rayon.intersectObjects(casesVues.map((c) => c.cible))[0]
   const c = touche && casesVues.find((x) => x.cible === touche.object)
   if (c) viser(c)
@@ -419,13 +504,14 @@ commencer()
 // Pour le robot (outils/jouer-tri.cjs) : ce que la page montre, et où toucher une case à l'écran.
 declare global { interface Window { tri: unknown } }
 window.tri = {
-  etat: () => ({ moment: attente?.moment.id ?? null, pas: attente?.pas.t ?? null, aides: attente?.aides ?? 0, pret, joues: { ...etat.joues }, fin: !$('#fin').hidden, lettres: rangees.length }),
+  etat: () => ({ moment: attente?.moment.id ?? null, pas: attente?.pas.t ?? null, aides: attente?.aides ?? 0, pret, joues: { ...etat.joues }, fin: !$('#fin').hidden, lettres: rangees.length, sacochePortee: plume.pieces.has('sacoche') }),
   cases: () => casesVues.map((c) => c.id),
   ou: (id: string) => {
+    // Toucher au vrai endroit de l'écran : on projette le milieu de la case (ou du sac, pour « sacoche »).
     const c = casesVues.find((x) => x.id === id)
-    if (!c) return false
-    // Toucher au vrai endroit de l'écran : on projette le milieu de la case.
-    const p = c.cible.getWorldPosition(new Vector3()).project(R.camera)
+    const cible = id === 'sacoche' ? toucherSacoche : c?.cible
+    if (!cible) return false
+    const p = cible.getWorldPosition(new Vector3()).project(R.camera)
     const r = canvas.getBoundingClientRect()
     return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height }
   },
