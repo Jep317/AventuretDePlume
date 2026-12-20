@@ -1,0 +1,18 @@
+{
+  "nom": "Barnabé prend la pomme sur la table, la regarde, la repose",
+  "unite": "mètre (x vers la droite de l'image, y vers le haut, z vers le spectateur), comme prototypes/banc-essai/commun/banc.json",
+  "table": {
+    "en": [0, -0.7],
+    "volumes": [
+      {"boite": [0.95, 0.04, 0.5], "centre": [0, 0.53, 0]},
+      {"boite": [0.04, 0.51, 0.04], "centre": [0.43, 0.255, 0.2]},
+      {"boite": [0.04, 0.51, 0.04], "centre": [0.43, 0.255, -0.2]},
+      {"boite": [0.04, 0.51, 0.04], "centre": [-0.43, 0.255, 0.2]},
+      {"boite": [0.04, 0.51, 0.04], "centre": [-0.43, 0.255, -0.2]}
+    ],
+    "dessus": {"hauteur": 0.55, "largeur": 0.95, "profondeur": 0.5}
+  },
+  "pomme": {"rayon": 0.04, "prise": "paume", "sur": "table", "en": [0.2, 0.11]},
+  "barnabe": {"devant": "table", "recul": 0.3, "decale": 0.05, "main": "R"},
+  "jeu": 0.002
+}

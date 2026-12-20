@@ -1,0 +1,23 @@
+{
+  "name": "pipeline-3d-barnabe",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "modele": "python blender/barnabe.py modele",
+    "verifier": "tsc --noEmit",
+    "construire": "vite build",
+    "controle": "tsx outils/controle.ts"
+  },
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/three": "^0.180.0",
+    "tsx": "^4.19.0",
+    "typescript": "~5.9.0",
+    "vite": "^7.0.0",
+    "vite-plugin-singlefile": "^2.3.0"
+  }
+}

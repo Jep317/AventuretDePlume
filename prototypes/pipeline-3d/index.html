@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Essai du pipeline 3D : Barnabé en un seul maillage</title>
+    <meta name="claude:search" content="Essai d'un personnage animé en 3D fabriqué par script avec Blender : un blaireau en pyjama rayé, fait d'un seul maillage à squelette, se penche vers une table, prend une pomme, la regarde et la repose. Un lecteur permet de mettre en pause, de ralentir, de tourner la caméra, de voir le squelette, le fil de fer et les volumes de contrôle, et de comparer avec l'ancien modèle fait de formes assemblées. Un tableau donne le poids, le nombre de tracés et de triangles.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="quoi"></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <button id="jouer">Pause</button>
+      <input id="temps" type="range" min="0" max="1" step="0.01" value="0" aria-label="Instant de la scène" />
+      <span id="horloge"></span>
+      <span class="groupe">
+        <button data-v="0.25">¼</button><button data-v="0.5">½</button><button data-v="1">1×</button>
+      </span>
+      <span class="groupe">
+        <button data-vue="face">Face</button><button data-vue="cote">Côté</button><button data-vue="main">Main</button><button data-vue="visage">Visage</button>
+      </span>
+      <span class="groupe">
+        <button data-voir="ancien">Ancien à côté</button><button data-voir="fil">Fil de fer</button><button data-voir="os">Squelette</button><button data-voir="volumes">Volumes</button>
+      </span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
