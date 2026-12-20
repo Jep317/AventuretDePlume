@@ -342,13 +342,16 @@ la fabrique qu'ils cachaient, un bogue de placement.
   peut pas la prendre plus loin (`fond`), et dit quand elle ne sait pas (`gene`) ; le geste choisit le
   tour de la chose dans la main par le poignet.
 - *Défaut ponctuel* : `Tableau.placer` avec `en` ajoutait l'avance sur z monde (section 8).
-- *Reste, signalé par le contrôle (la poste est « À REPRENDRE »)* : chez Plume, la base du pouce
-  touche le bord de la lettre pendant qu'elle la tient (2 mm) et ses doigts l'effleurent en arrivant
-  (2 à 6 images) : son pouce est court et part de la paume tout près de son doigt, elle ne tient la
-  lettre qu'à 4 mm du bord (`gene` le dit). Allonger le pouce de Plume, ou faire arriver sa main par un
-  autre chemin, est un choix à faire. Barnabé tient la lettre proprement selon la peau, bien que sa
-  pince, calculée sur les formes, se dise gênée (1 mm) : l'estimation sur les formes est prudente,
-  c'est la peau qui tranche.
+- *Défaut de ressource corrigé à la source* : le pouce de Plume était trop court et partait de la paume
+  tout près de son doigt : elle ne pouvait tenir la lettre qu'à 4 mm du bord, et la base du pouce
+  touchait la lettre pendant 4,7 s. Son pouce passe de 4 à 4,8 cm, sa base 1 cm plus près du poignet
+  (`plume.py`, `MAIN`) : la lettre tenue n'est plus touchée. Changement d'aspect discret, choisi la
+  nuit sans Jérémie (image avant/après dans le dossier du projet) : à confirmer ou défaire.
+- *Reste, signalé par le contrôle (la poste est « À REPRENDRE »)* : chez Plume, en arrivant sur la
+  lettre (vers 2,4 s, 0,2 s en tout), ses doigts l'effleurent et son avant-bras frôle sa tête (4 mm).
+  C'est le chemin d'approche de `donner.ts` qui est à reprendre (de plus loin, sa main passe par sa
+  tête). Barnabé tient la lettre proprement selon la peau, bien que sa pince, calculée sur les formes,
+  se dise gênée (1 mm) : l'estimation sur les formes est prudente, c'est la peau qui tranche.
 - *Leçon* : un « 0 traversée » ne vaut que pour ce que le contrôle sait lire. Devant une chose nouvelle
   (plus mince, plus petite, plus souple que tout ce qui a été jugé), vérifier d'abord que le contrôle
   la voit : y enfoncer exprès un doigt et regarder s'il le dit.

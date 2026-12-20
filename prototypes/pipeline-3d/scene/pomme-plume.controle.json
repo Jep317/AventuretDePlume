@@ -1,7 +1,7 @@
 {
  "nom": "Plume prend la pomme sur la table basse, la regarde, la repose",
  "images": 696,
- "points": 24132,
+ "points": 24149,
  "traversees": 0,
  "endroits": [],
  "pliures": [
@@ -125,6 +125,6 @@
   "endroitsStricts": 0
  },
  "saut": 0.009765797334355819,
- "secondes": 14.4,
+ "secondes": 11.9,
  "propre": true
 }
