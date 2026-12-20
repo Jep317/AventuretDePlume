@@ -6,6 +6,7 @@ import { adviceEndedAt, isAdvising, say, sayAdvice, sayParts, sayText, stopAdvic
 import { AdviceBook, adviceFor, type RivalInfo } from '../engine/advice'
 import { sfx } from '../audio/sfx'
 import { listen, type Listener, type MicState } from '../audio/listen'
+import { MicHelp } from '../components/MicHelp'
 import { lastAnalysisMs, listenPronunciada, loadPronunciada, scoreWord, usePronunciadaStatus, verdictText } from '../audio/pronunciada'
 import {
   chooseRange,
@@ -602,6 +603,12 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
             ? 'Couper le micro'
             : 'Allumer le micro'
   const micBroken = mic === 'denied' || mic === 'unsupported'
+  /** Micro de nouveau autorisé : les écoutes repartent. */
+  const retryMic = () => {
+    listener.current?.tap()
+    googleDown.current = false
+    googleListener.current?.tap()
+  }
 
   return (
     <main className="screen play-screen reading-screen">
@@ -659,6 +666,8 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
         )}
       </section>
 
+      {micOn && mic === 'denied' && <MicHelp onAllowed={retryMic} />}
+
       <div className="reading-actions">
         <Btn label="Écouter Plume le lire" variant="primary" size="lg" onClick={help} silent>
           <SpeakerIcon size={44} />
@@ -669,6 +678,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
           aria-label={micLabel}
           title={micLabel}
           onClick={() => {
+            if (mic === 'denied') return retryMic()
             if (micBroken) return
             if (micOn && mic === 'tap') listener.current?.tap()
             else updateSettings({ micOn: !micOn })

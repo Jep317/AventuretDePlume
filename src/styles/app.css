@@ -2329,3 +2329,36 @@ button {
   border-radius: 6px;
   transition: background 0.3s;
 }
+
+/* Micro refusé : aide pour l'adulte (MicHelp) */
+.mic-help {
+  margin: 10px auto 0;
+  max-width: 520px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #fff7e8;
+  border: 2px solid #f0c27a;
+  font-size: 0.95rem;
+  text-align: left;
+}
+.mic-help p {
+  margin: 4px 0;
+}
+.mic-help-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+.mic-help ol {
+  margin: 4px 0 4px 1.3em;
+  padding: 0;
+}
+.mic-help-note {
+  opacity: 0.85;
+}
+.mic-help-btn {
+  margin-top: 6px;
+  text-decoration: none;
+  display: inline-flex;
+}

@@ -257,6 +257,8 @@ export function listen(onHeard: (texts: string[], final: boolean, resultKey: str
       stream = null
     },
     tap() {
+      // Micro refusé puis autorisé (toucher ou réglage du site) : on réessaie.
+      denied = false
       void start()
     },
     setEnabled(on) {
