@@ -1,19 +1,19 @@
 {
  "nom": "Plume prend la pomme sur la table basse, la regarde, la repose",
  "images": 696,
- "points": 24036,
+ "points": 24132,
  "traversees": 0,
  "endroits": [],
  "pliures": [
   {
    "quoi": "pliure (head) × chest.buste",
-   "max": 0.04821491809304757,
+   "max": 0.048620409315260925,
    "duree": 9.3,
    "quand": 6.033333333333333
   },
   {
    "quoi": "pliure (head) × hips.ventre",
-   "max": 0.04630695978683117,
+   "max": 0.04557814120600662,
    "duree": 9.15,
    "quand": 6.033333333333333
   },
@@ -131,7 +131,7 @@
   "trouve": true,
   "essayes": 1,
   "tours": 0,
-  "secondes": 14.8,
+  "secondes": 18.3,
   "reste": []
  },
  "volumes": {
@@ -141,6 +141,6 @@
   "endroitsStricts": 0
  },
  "saut": 0.009765797334355819,
- "secondes": 27.4,
+ "secondes": 33,
  "propre": true
 }
