@@ -4,6 +4,7 @@ import { line } from '../data/dialogues'
 import { itemsOf, lectureOf, lectureRef, type Lecture } from '../data/lectures'
 import { say, sayAdvice, sayParts, sayText, stopSpeaking, voiceActive, voiceEndedAt, voiceOverlap } from '../audio/voice'
 import { echoState } from '../audio/echo'
+import { netSound } from '../audio/voicing'
 import { AdviceBook, adviceFor, type FaultInfo } from '../engine/advice'
 import { sfx } from '../audio/sfx'
 import { listen, type Listener, type MicState } from '../audio/listen'
@@ -133,7 +134,9 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     } catch {
       /* rien */
     }
-    setSeek((cur) => (cur === s ? null : cur))
+    // Comparé par l'heure de début : la baguette a pu être resserrée entre-temps (nouvel objet).
+    // Avant, elle ne s'effaçait alors jamais et la jauge restait pleine (Jérémie, 20/12).
+    setSeek((cur) => (cur?.start === s.start ? null : cur))
   }
 
   // Références pour le micro (son rappel est créé une seule fois).
@@ -609,11 +612,21 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     let to = 0
     const diag: { ignored?: string } = {}
     try {
-      const sk = startSeek(ranges[0]?.[0], Math.max(...ranges.map((r) => r[1])), samples.length / 16000)
+      // La baguette ne parcourt que les mots que l'enfant a pu dire dans ce morceau (environ un mot par
+      // demi-seconde de voix), pas toute la suite de la phrase (Jérémie, 20/12 : « deux mots dits, toute la
+      // phrase parcourue »). Dès que la meilleure partie est trouvée, elle se limite aux mots entendus.
+      const audioSec = samples.length / 16000
+      // Voix nette du morceau (sans les silences avant, entre les mots et après).
+      const words = Math.max(1, Math.round(netSound(samples) / 0.4))
+      const first = ranges[0]?.[0] ?? 0
+      const maxTo = Math.max(...ranges.map((r) => r[1]))
+      const sk = startSeek(first, Math.min(maxTo, first + words), audioSec)
       try {
         const pick = await pickRange(items[i].text, ranges, samples)
         ;[from, to] = pick.range
-        setSeek((cur) => (cur === sk ? { ...sk, from, to } : cur))
+        const said = pick.pre ? pick.pre.words.reduce((n, w, k) => (w.omitted ? n : k + 1), 0) : 0
+        const shown = said ? from + said : Math.min(to, from + words)
+        setSeek((cur) => (cur?.start === sk.start ? { ...cur, from, to: Math.max(from + 1, shown) } : cur))
         vs = await scoreFinal(items[i].text, from, samples, to, pick.pre, diag)
       } finally {
         endSeek(sk)

@@ -138,13 +138,13 @@ export const plumeScenarios = [
     check: (r) => {
       const out = []
       const v0 = r.validatedAt(0)
-      // La consigne entière dure une dizaine de secondes : avant, rien n'était écouté jusque-là.
+      // Les consignes finissent vers 12 s : avant, rien n'était écouté jusque-là. L'analyse prend 2 à 3 s ici.
       if (v0 === undefined) out.push('« loup » lu pendant la consigne : pas validé')
-      else if (v0 > 8.5) out.push(`« loup » validé seulement à ${v0.toFixed(1)} s (il a fallu attendre la fin de la consigne)`)
+      else if (v0 > 11) out.push(`« loup » validé seulement à ${v0.toFixed(1)} s (il a fallu attendre la fin de la consigne, vers 12 s)`)
       if (r.validatedAt(1) === undefined) out.push('« avoir » lu ensuite : pas validé')
       if (!r.events.some((e) => /entend Plume : non/.test(e.info))) out.push('le micro n’a pas vu qu’il n’entend pas Plume')
       const cut = r.voice.find((v) => v.fin && v0 !== undefined && Math.abs(v.t - v0) < 1.5)
-      if (v0 !== undefined && v0 < 8.5 && !cut) out.push('Plume a continué sa consigne après la bonne lecture')
+      if (v0 !== undefined && v0 < 11 && !cut) out.push('Plume a continué sa consigne après la bonne lecture')
       return out
     },
   },
@@ -158,6 +158,26 @@ export const plumeScenarios = [
       const v0 = r.validatedAt(0)
       // Les consignes finissent vers 12 s : avant, rien n'était écouté jusque-là.
       return v0 === undefined ? [`phrase lue pendant la consigne : pas validée (${r.final.words})`] : v0 > 11 ? [`phrase validée seulement à ${v0.toFixed(1)} s`] : []
+    },
+  },
+]
+
+/** Baguette et jauge d'analyse (Jérémie, 20/12) : jamais au-delà des mots dits, et effacées à la fin. */
+export const wandScenarios = [
+  {
+    name: 'baguette : début de phrase lu (« Le soir, maman me lit »), la baguette ne parcourt pas toute la phrase et la jauge s’efface',
+    lecture: 'l28-1b',
+    plume: CASQUE,
+    tail: 8,
+    audio: [s(13), reader('lit-debut-soir', '« Le soir, maman me lit » lu'), s(8)],
+    check: (r) => {
+      const out = []
+      const maxLit = Math.max(-1, ...r.events.flatMap((e) => e.lit))
+      if (maxLit > 5) out.push(`baguette allée jusqu’au mot ${maxLit + 1} alors que 5 mots ont été dits`)
+      if (r.final.gauge) out.push('la jauge d’analyse reste affichée après l’analyse')
+      if (!r.events.some((e) => e.gauge)) out.push('pas de jauge pendant l’analyse (le scénario ne teste rien)')
+      if (!/V/.test(r.final.words)) out.push(`aucun mot validé (${r.final.words})`)
+      return out
     },
   },
 ]
@@ -249,4 +269,5 @@ export const scenarios = [
     check: (r) => (r.events.some((e) => /V/.test(e.words)) ? ['des mots de la phrase se sont allumés sans parler'] : []),
   },
   ...plumeScenarios,
+  ...wandScenarios,
 ]

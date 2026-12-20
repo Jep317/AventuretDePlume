@@ -35,6 +35,7 @@ READ = {
     'lit-phrase-1': "Le livre d’Idrissa est près de la fenêtre.",
     'lit-phrase-2': "Papa a mis trop de crème fraiche dans sa tarte.",
     'lit-phrase-3': "Le frère de Tara adore les fruits.",
+    'lit-debut-soir': "Le soir, maman me lit",
     'lit-mot-loup': "loup",
     'lit-mot-avoir': "avoir",
     'lit-mot-mouche': "mouche",

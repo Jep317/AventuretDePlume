@@ -193,6 +193,8 @@ async function runScenario(sc) {
     ...(CHROME ? { executablePath: CHROME } : {}),
     args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-audio-capture=${wav}%noloop`, '--autoplay-policy=no-user-gesture-required'],
     permissions: ['microphone'],
+    // Sans le service worker du jeu : si le serveur local est arrêté, il servirait en silence un ancien build gardé.
+    serviceWorkers: 'block',
   })
   const page = ctx.pages()[0] ?? (await ctx.newPage())
   const logs = []
@@ -221,7 +223,8 @@ async function runScenario(sc) {
       const base = `http://127.0.0.1:${sounds.address().port}`
       await page.addInitScript(plumeSetup, { echo: !!sc.plume.echo, gain: sc.plume.gain, base, lines: lines.map((l) => ({ ...l, url: base + l.url })) })
     }
-    await page.goto(URL)
+    // Adresse toujours nouvelle : sinon le navigateur de test peut garder un ancien build en cache.
+    await page.goto(URL + (URL.includes('?') ? '&' : '?') + 'banc=' + Date.now())
     await page.waitForFunction(() => window.__plumeDebug && window.__plumeGo, null, { timeout: 30000 })
     await page.evaluate((flags) => Object.assign(window, flags), sc.flags ?? {})
     await page.evaluate((settings) => window.__plumeDebug.updateSettings({ micOn: true, engine: 'pronunciada', pronThreshold: 0.65, pronCompare: true, pronGoogle: false, ...settings }), sc.settings ?? {})
@@ -250,6 +253,8 @@ async function runScenario(sc) {
         words: [...document.querySelectorAll('.reading-sentence span[data-w]')].map((s) => (s.className === 'heard' ? 'V' : s.className === 'retry' ? 'O' : s.className === 'pending' ? 'p' : '.')).join(''),
         over: !!document.querySelector('.result-stars'),
         bubble: document.querySelector('.bubble')?.textContent ?? '',
+        gauge: !!document.querySelector('.wand-gauge'),
+        lit: [...document.querySelectorAll('.reading-sentence span[data-w].wand-lit')].map((x) => Number(x.dataset.w)),
       }))
       const key = JSON.stringify(snap)
       if (key !== prev) {
@@ -270,6 +275,14 @@ async function runScenario(sc) {
   }
 }
 
+// Le jeu doit être servi (npm run build puis http.server dans dist) : sinon on s'arrête tout de suite.
+await fetch(URL).then((r) => {
+  if (!r.ok) throw new Error(`${URL} répond ${r.status}`)
+}).catch((e) => {
+  console.error(`Le jeu n’est pas servi à ${URL} (${e.message}). Lancer : npm run build && (cd dist && python3 -m http.server 4173 &)`)
+  process.exit(2)
+})
+
 let failed = 0
 for (const sc of scenarios) {
   if (only.length && !only.some((o) => sc.name.includes(o))) continue
@@ -280,7 +293,7 @@ for (const sc of scenarios) {
     for (const p of problems) console.log('   ✗ ' + p)
     if (problems.length || verbose) {
       for (const m of result.marks) console.log(`   son ${m.at.toFixed(1)} s : ${m.label}`)
-      for (const e of result.events) console.log(`   ${e.t.toFixed(1)} s · ${e.progress}${e.words ? ' · ' + e.words : ''} · ${e.info.slice(0, 260)}${e.bubble ? ' · bulle : ' + e.bubble.slice(0, 160) : ''}`)
+      for (const e of result.events) console.log(`   ${e.t.toFixed(1)} s · ${e.progress}${e.words ? ' · ' + e.words : ''}${e.gauge ? ' · jauge' : ''}${e.lit?.length ? ' · baguette sur ' + e.lit.join(',') : ''} · ${e.info.slice(0, 260)}${e.bubble ? ' · bulle : ' + e.bubble.slice(0, 160) : ''}`)
       for (const v of result.voice) console.log(`   Plume ${v.t.toFixed(1)} s : ${v.dit ? `dit « ${v.dit}… » (${v.secondes.toFixed(1)} s)` : `se tait (« ${v.fin}… »)`}`)
       for (const l of result.logs) console.log('   ' + l)
     }
