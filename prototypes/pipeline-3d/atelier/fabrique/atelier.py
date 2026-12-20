@@ -487,6 +487,8 @@ def renseignements(o):
         r['prises'], r['appuis'], r['pose'] = i['prises'], i['appuis'], i['pose']
         if i.get('etiquettes'):
             r['etiquettes'] = i['etiquettes']
+        if i.get('decor'):
+            r['decor'] = True
     if 'souples' in i:
         r['souples'] = [dict(nom=s['nom'], os=s['os'], dir=L(s['dir']), chutes=s['chutes'], rayons=s['rayons'], evite=s['evite'], parent=s['parent'], bout=s['bout']) for s in i['souples']]
     return r

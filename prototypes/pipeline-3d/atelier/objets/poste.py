@@ -18,6 +18,7 @@ def decrire():
     K = o.couleurs(papier='#F2E2C2', motif='#E3CDA4', lambris='#B98A5E', joint='#9C6F47', plinthe='#7E5536',
                    bois='#B07A4F', fonce='#5A3B25', tapis='#C8573F', bordure='#EBC37E', sol='#D7B88E',
                    ciel='#BFE0F2', cadre='#8C5E3A')
+    o.decor()
 
     def mur(P, u):
         # papier peint à petits losanges au-dessus, lambris de bois en bas, plinthe.

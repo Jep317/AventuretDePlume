@@ -5,7 +5,7 @@
 // Tout vient de l'atelier : chaque modèle arrive avec sa fiche (volumes de contrôle, prises,
 // appuis), et c'est la fiche que lisent les gestes et le contrôle. Ce fichier ne dépend pas d'un
 // écran : le contrôle sans navigateur monte le même tableau.
-import { Group, Mesh, Quaternion, Vector3 } from 'three'
+import { Group, Matrix3, Matrix4, Mesh, Quaternion, Vector3 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { Personnage, Piece, type Fiche, type FichePiece, type FicheVolume, type V3 } from './personnage'
 
@@ -19,7 +19,9 @@ export interface FicheObjet {
   appuis: { nom: string; hauteur: number; largeur: number; profondeur: number; centre: [number, number] }[]
   pose: { hauteur: number }
   /** Places vierges où le jeu écrit un texte (un nom sur une case), repère de l'objet. */
-  etiquettes?: { nom: string; centre: [number, number, number]; largeur: number; hauteur: number; normale: [number, number, number] }[]
+  etiquettes?: { nom: string; centre: [number, number, number]; largeur: number; hauteur: number; normale: [number, number, number]; haut?: [number, number, number] }[]
+  /** Un décor (un lieu entier) : il reçoit les ombres sans en porter. */
+  decor?: boolean
 }
 
 /** Comment une main prend un objet (déclaré par l'atelier, atelier/objets/*.py). Selon le genre :
@@ -142,7 +144,9 @@ export class Tableau {
     if (!d.sur) return new Vector3(d.en[0], o.fiche.pose.hauteur * o.echelle, d.en[1])
     const m = this.meubles.get(d.sur)!
     const a = m.appui()
-    return new Vector3(m.position.x + d.en[0], a.hauteur + o.fiche.pose.hauteur * o.echelle, m.position.z + d.en[1])
+    // Le milieu de l'appui (déclaré par l'atelier, dans le repère du meuble), puis `en` à partir de là.
+    const c = new Vector3(a.centre?.[0] ?? 0, 0, a.centre?.[1] ?? 0).applyQuaternion(m.tour)
+    return new Vector3(m.position.x + c.x + d.en[0], a.hauteur + o.fiche.pose.hauteur * o.echelle, m.position.z + c.z + d.en[1])
   }
 
   /** Place un personnage devant son meuble, tourné vers lui, avancé de `avance` vers le meuble. */
@@ -224,11 +228,26 @@ export class Releve {
       o.fiche.volumes.forEach((v) => {
         const e = o.echelle
         this.desc.push({ id: `${o.id}.${v.id}`, qui: o.id, partie: o.meuble ? 'meuble' : 'objet', genre: o.meuble ? 'meuble' : 'objet', k: v.k, couleur: v.couleur })
+        if (v.k === 'c') {
+          // Un boudin (pieu, mât, bitte d'amarrage) : ses deux bouts suivent l'objet.
+          const a = new Vector3(...(v.a ?? [0, 0, 0])).multiplyScalar(e), b = new Vector3(...(v.b ?? [0, 0, 0])).multiplyScalar(e)
+          const r = (v.r as number) * e
+          this.ecrits.push((out, ou) => {
+            _p.copy(a).applyQuaternion(o.tour).add(o.position)
+            _a.copy(b).applyQuaternion(o.tour).add(o.position)
+            const w = [_p.x, _p.y, _p.z, _a.x, _a.y, _a.z, r, 0, 0, 0]
+            for (let i = 0; i < 10; i++) out[ou + i] = w[i]
+          })
+          return
+        }
         const c = new Vector3(...(v.c ?? [0, 0, 0])).multiplyScalar(e)
         const r = (v.r as V3).map((x) => x * e)
+        // Une forme tournée dans l'objet (la proue du bateau, la caisse posée de travers) garde son orientation.
+        const qv = v.R ? new Quaternion().setFromRotationMatrix(new Matrix4().setFromMatrix3(new Matrix3().set(...(v.R as [number, number, number, number, number, number, number, number, number])))) : new Quaternion()
         this.ecrits.push((out, ou) => {
           _p.copy(c).applyQuaternion(o.tour).add(o.position)
-          const w = [_p.x, _p.y, _p.z, o.tour.x, o.tour.y, o.tour.z, o.tour.w, r[0], r[1], r[2]]
+          _q.copy(o.tour).multiply(qv)
+          const w = [_p.x, _p.y, _p.z, _q.x, _q.y, _q.z, _q.w, r[0], r[1], r[2]]
           for (let i = 0; i < 10; i++) out[ou + i] = w[i]
         })
       })

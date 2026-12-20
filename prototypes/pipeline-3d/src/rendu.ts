@@ -30,8 +30,8 @@ export interface Rendu {
   cadrer(v: number[]): void
 }
 
-/** Une pièce de la poste : lumière de la fenêtre à gauche, sol de bois. */
-export function rendu(canvas: HTMLCanvasElement): Rendu {
+/** Une pièce de la poste : lumière de la fenêtre à gauche, sol de bois (`sansSol` : le décor apporte le sien). */
+export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
   const renderer = new WebGLRenderer({ canvas, antialias: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   renderer.shadowMap.enabled = true
@@ -60,7 +60,7 @@ export function rendu(canvas: HTMLCanvasElement): Rendu {
   sol.rotation.x = -Math.PI / 2
   sol.position.y = -0.001
   sol.receiveShadow = true
-  monde.add(sol)
+  if (!sansSol) monde.add(sol)          // un décor qui a son propre sol (le quai) s'en passe
 
   async function image(url: string): Promise<Texture> {
     const img = new Image()
@@ -82,7 +82,7 @@ export function rendu(canvas: HTMLCanvasElement): Rendu {
     }
     for (const o of T.peaux) {
       o.mesh.material = new MeshStandardMaterial({ map: await image(png(`objets/${o.fiche.images['']}`)), roughness: 0.78 })
-      o.mesh.castShadow = o.fiche.id !== 'poste'
+      o.mesh.castShadow = !o.fiche.decor
       o.mesh.receiveShadow = true
     }
     for (const o of [...T.meubles.values(), ...T.objets.values()]) monde.add(o.racine)
