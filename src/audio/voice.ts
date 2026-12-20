@@ -94,24 +94,90 @@ export function useSpeaking() {
   )
 }
 
+// ─── Ce que Plume dit, et quand (micro de lecture) ─────────────────
+/**
+ * Le micro de lecture peut rester ouvert pendant que Plume parle (l'enfant n'attend pas la fin de
+ * la consigne), à condition de ne jamais prendre la voix de Plume pour celle de l'enfant. Il lui faut
+ * donc savoir quand elle parle, ce qu'elle dit, et si elle dit l'élément à lire lui-même.
+ */
+export interface VoiceSpan {
+  /** Début et fin (performance.now) ; fin = Infinity tant qu'elle parle. */
+  start: number
+  end: number
+  /** Plume lit l'élément à lire (haut-parleur) : sa voix dit exactement ce qui est attendu. */
+  model: boolean
+  text: string
+}
+const spans: VoiceSpan[] = []
+let openSpan: VoiceSpan | null = null
+let lastVoiceEnd = -Infinity
+function beginSpan(text: string, model: boolean) {
+  endSpan()
+  openSpan = { start: performance.now(), end: Infinity, model, text }
+  spans.push(openSpan)
+  if (spans.length > 12) spans.shift()
+}
+function endSpan() {
+  if (!openSpan) return
+  openSpan.end = lastVoiceEnd = performance.now()
+  openSpan = null
+}
+/** Plume est en train de parler (consigne, rappel, conseil ou lecture de l'élément). */
+export const voiceActive = () => !!openSpan
+/** Fin de sa dernière parole (performance.now ; -Infinity si elle n'a encore rien dit). */
+export const voiceEndedAt = () => lastVoiceEnd
+/** … et elle lit l'élément à lire. */
+export const voiceModel = () => !!openSpan?.model
+/** Reste du son après la fin d'une parole (ms) : retard du haut-parleur, résonance de la pièce. */
+export const VOICE_TAIL_MS = 300
+/**
+ * La voix de Plume peut-elle encore s'entendre ? Vrai pendant qu'elle parle et un instant après ;
+ * et tant que le navigateur dit parler encore (une voix lente peut dépasser la durée prévue).
+ */
+export function voiceAudible(now = performance.now()) {
+  return !!openSpan || now < lastVoiceEnd + VOICE_TAIL_MS || (!!synth?.speaking && now < lastVoiceEnd + 3000)
+}
+/** Ce que Plume a dit entre `from` et `to` (un morceau du micro) : rien, une parole, l'élément à lire. */
+export function voiceOverlap(from: number, to = performance.now()): { any: boolean; model: boolean; text: string } {
+  const hit = spans.filter((s) => s.start < to && s.end > from)
+  return { any: hit.length > 0, model: hit.some((s) => s.model), text: hit.map((s) => s.text).join(' ') }
+}
+
+/** Début et fin réels de chaque parole (le son sort du haut-parleur), pour repérer si le micro l'entend. */
+export type UtteranceEvent = { type: 'start' | 'end'; at: number }
+const uttListeners = new Set<(e: UtteranceEvent) => void>()
+export function onUtterance(l: (e: UtteranceEvent) => void) {
+  uttListeners.add(l)
+  return () => {
+    uttListeners.delete(l)
+  }
+}
+const emitUtt = (type: 'start' | 'end') => uttListeners.forEach((l) => l({ type, at: performance.now() }))
+
 // ─── Lecture ───────────────────────────────────────────────────────
 let token = 0
 let currentAudio: HTMLAudioElement | null = null
 let lastSpoken: (() => Promise<void>) | null = null
 
+/** Fin de la parole en cours (synthèse) : appelée aussi quand on coupe Plume. */
+let finishCurrent: (() => void) | null = null
+
 export function stopSpeaking() {
   token++
   synth?.cancel()
+  finishCurrent?.()
   currentAudio?.pause()
   currentAudio = null
   setSpeaking(false)
+  endSpan()
   if (advising) adviceEnd = performance.now()
   advising = false
 }
 
 /**
- * Conseil de Plume pendant la lecture : elle parle SANS couper le micro (isSpeaking reste faux),
- * pour que l'enfant puisse relire par-dessus. Le jeu arrête le conseil si la relecture est bonne.
+ * Conseil de Plume pendant la lecture : `isSpeaking` reste faux. C'est le micro de lecture qui décide
+ * (voiceAudible, audio/echo.ts) : il reste ouvert si l'appareil n'entend pas la voix de Plume, pour que
+ * l'enfant puisse relire par-dessus. Le jeu arrête le conseil si la relecture est bonne.
  */
 let advising = false
 let adviceToken = -1
@@ -127,7 +193,11 @@ export function sayAdvice(text: string) {
   adviceEnd = Infinity
   lastSpoken = () => run([{ text }])
   const job = async () => {
-    if (my === token) await sayOne(text, my)
+    if (my === token) {
+      beginSpan(text, false)
+      await sayOne(text, my)
+    }
+    if (my === token) endSpan()
     if (adviceToken === my) {
       advising = false
       adviceEnd = performance.now()
@@ -170,11 +240,20 @@ function sayOne(text: string, my: number, rateFactor = 1): Promise<void> {
     u.rate = Math.max(0.4, Math.min(1.5, rate * rateFactor))
     u.pitch = 1.1
     let done = false
+    let started = false
     const finish = () => {
       if (done) return
       done = true
+      if (finishCurrent === finish) finishCurrent = null
+      if (started) emitUtt('end')
       resolve()
     }
+    u.onstart = () => {
+      if (done || started) return
+      started = true
+      emitUtt('start')
+    }
+    finishCurrent = finish
     u.onend = finish
     u.onerror = finish
     // Sécurité : certains navigateurs n'envoient jamais « onend ».
@@ -191,7 +270,7 @@ type Part = { text: string; rate?: number; audio?: string } | { pause: number }
 let chain: Promise<void> = Promise.resolve()
 
 /** Joue une suite de paroles. `queue` : attend la fin de ce qui est en cours au lieu de l'interrompre. */
-function run(parts: Part[], queue = false): Promise<void> {
+function run(parts: Part[], queue = false, model = false): Promise<void> {
   let my: number
   if (!queue) {
     stopSpeaking()
@@ -200,22 +279,26 @@ function run(parts: Part[], queue = false): Promise<void> {
   const job = async () => {
     if (my !== token) return
     setSpeaking(true)
+    beginSpan(parts.map((p) => ('text' in p ? p.text : '')).join(' '), model)
     for (const p of parts) {
       if (my !== token) return
       if ('pause' in p) await wait(p.pause)
       else if (p.audio) await playAudio(p.audio, my)
       else await sayOne(p.text, my, p.rate)
     }
-    if (my === token) setSpeaking(false)
+    if (my === token) {
+      setSpeaking(false)
+      endSpan()
+    }
   }
   // Petite attente : Chrome ignore parfois un speak() juste après cancel().
   chain = (queue ? chain : wait(60)).then(job)
   return chain
 }
 
-function remember(parts: Part[], queue = false) {
-  lastSpoken = () => run(parts)
-  return run(parts, queue)
+function remember(parts: Part[], queue = false, model = false) {
+  lastSpoken = () => run(parts, false, model)
+  return run(parts, queue, model)
 }
 
 /** Fait parler Plume avec une réplique centralisée. Renvoie le texte (pour la bulle). */
@@ -232,8 +315,9 @@ export function sayText(text: string, speech?: string, opts: { queue?: boolean }
   return text
 }
 
-export function sayParts(parts: Part[]) {
-  void remember(parts)
+/** `model` : Plume lit l'élément à lire lui-même (le micro de lecture n'écoute alors jamais). */
+export function sayParts(parts: Part[], opts: { model?: boolean } = {}) {
+  void remember(parts, false, opts.model)
 }
 
 /** Prononce un mot de dictée (avec sa phrase d'exemple si activé). */

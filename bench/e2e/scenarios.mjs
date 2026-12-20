@@ -1,6 +1,8 @@
 /**
  * Scénarios joués dans le navigateur (voir run.mjs). Chaque scénario : un exercice du jeu, une piste
  * de micro (silences et enregistrements du banc), et une vérification du journal de l'écran.
+ *
+ * Un enregistrement absent (jeu de sons pas encore préparé, voir bench/README.md) ne casse que son scénario.
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -17,24 +19,31 @@ const noise = load('noise')
 /** Bonne lecture d'un mot : vraie voix si on en a une, sinon voix de synthèse. */
 const good = (item, voice = 'fr4') => {
   const c = ll.find((x) => x.ok && x.item === item) ?? synth.find((x) => x.kind === 'word' && x.ok && x.item === item && x.voice === voice && x.variant === 'adulte')
-  if (!c) throw new Error(`pas de bonne lecture de « ${item} »`)
+  if (!c) return { missing: `pas de bonne lecture de « ${item} »` }
   return { wav: c.wav, label: `« ${item} » bien lu (${c.source} ${c.voice})` }
 }
 /** Erreur remontée par Jérémie (voix de synthèse) ou mot voisin dit par une vraie voix. */
 const bad = (item, label, voice = 'fr4') => {
   const c = ll.find((x) => !x.ok && x.item === item && x.said === label) ?? synth.find((x) => x.kind === 'word' && !x.ok && x.item === item && x.label === label && x.voice === voice)
-  if (!c) throw new Error(`pas d'erreur « ${label} » pour « ${item} »`)
+  if (!c) return { missing: `pas d'erreur « ${label} » pour « ${item} »` }
   return { wav: c.wav, label: `« ${label} » dit pour « ${item} » (${c.source} ${c.voice})` }
 }
 const sentence = (item, voice = 'fr4', cls = 'ok') => {
   const c = synth.find((x) => x.kind === 'sentence' && x.item === item && x.voice === voice && x.cls === cls)
-  if (!c) throw new Error(`pas de phrase « ${item} » (${cls})`)
+  if (!c) return { missing: `pas de phrase « ${item} » (${cls})` }
   return { wav: c.wav, label: `phrase ${cls === 'ok' ? 'bien lue' : 'avec erreur ' + (c.label ?? cls)} (${c.voice})`, bad: c.bad }
 }
 const sound = (label, k = 0) => {
   const c = noise.filter((x) => x.label === label)[k]
-  if (!c) throw new Error(`pas de bruit « ${label} »`)
+  if (!c) return { missing: `pas de bruit « ${label} »` }
   return { wav: c.wav, label: `bruit : ${label}` }
+}
+/** Lecture par une voix de synthèse naturelle (bench/plume-synth.py), autre que celle de Plume. */
+const plume = load('plume')
+const reader = (key, label, voice = 'fr_FR-tom-medium') => {
+  const c = plume.find((x) => x.line === key && x.voice === voice)
+  if (!c) return { missing: `pas de lecture « ${key} » (python bench/plume-synth.py)` }
+  return { wav: c.wav, label }
 }
 const s = (silence) => ({ silence })
 const at = (r, label) => r.marks.find((m) => m.label.includes(label))?.at ?? 0
@@ -55,6 +64,103 @@ const errorThenGood = (gap, flags) => ({
     return out
   },
 })
+
+const validated = (r) => Math.max(0, ...r.events.map((e) => (e.words.match(/V/g) ?? []).length))
+const ECHO = { echo: true }
+const CASQUE = { echo: false }
+
+/**
+ * La voix de Plume et le micro. Avec écho (haut-parleur repris par le micro) : sa voix ne doit jamais
+ * rien valider. Sans écho (casque) : l'enfant n'attend pas la fin de la consigne.
+ */
+export const plumeScenarios = [
+  {
+    name: 'écho, phrases : personne ne parle, Plume dit ses consignes puis signale du bruit : aucun mot validé',
+    lecture: 'l28-1a',
+    plume: ECHO,
+    tail: 14,
+    audio: [s(12), ...[1, 2, 3, 4, 5, 6].flatMap((k) => [sound('keyboard typing', k), s(1.5)]), s(6)],
+    check: (r) => [
+      ...(validated(r) ? [`${validated(r)} mot(s) de la phrase validés sans que personne lise`] : []),
+      ...(r.validatedAt(0) !== undefined ? ['la phrase a été validée sans que personne lise'] : []),
+      ...(r.events.some((e) => /endroit plus calme/.test(e.bubble)) ? [] : ['Plume n’a pas signalé le bruit (le scénario ne teste pas sa voix pendant un conseil)']),
+      ...(r.events.some((e) => /entend Plume : oui/.test(e.info)) ? [] : ['l’écho de Plume n’a pas été repéré']),
+    ],
+  },
+  {
+    name: 'écho, mots : personne ne parle, Plume dit ses consignes puis signale du bruit : aucun mot validé',
+    lecture: 'l26-1b',
+    plume: ECHO,
+    tail: 14,
+    // Seulement du clavier : ce scénario juge la voix de Plume, pas les bruits (un coup sur la table a obtenu
+    // 67 % pour « loup » dans cet essai, au ras du seuil : limite connue des garde-fous contre le bruit).
+    audio: [s(12), sound('keyboard typing', 0), s(1.5), sound('keyboard typing', 1), s(1.5), sound('keyboard typing', 3), s(1.5), sound('keyboard typing', 2), s(6)],
+    check: (r) => [
+      ...(r.validatedAt(0) !== undefined ? ['un mot a été validé sans que personne lise'] : []),
+      ...(r.events.some((e) => /endroit plus calme/.test(e.bubble)) ? [] : ['Plume n’a pas signalé le bruit (le scénario ne teste pas sa voix pendant un conseil)']),
+    ],
+  },
+  {
+    name: 'écho, phrases : Plume lit la phrase (haut-parleur) : sa lecture ne valide rien',
+    lecture: 'l28-1a',
+    plume: ECHO,
+    tail: 4,
+    actions: [{ at: 12, click: 'button[aria-label="Écouter Plume le lire"]' }],
+    audio: [s(22)],
+    check: (r) => [
+      ...(r.voice.some((v) => /Le frère de Tara/.test(v.dit ?? '')) ? [] : ['Plume n’a pas lu la phrase (geste raté)']),
+      ...(validated(r) || r.validatedAt(0) !== undefined ? [`la lecture de Plume a validé ${validated(r)} mot(s)`] : []),
+    ],
+  },
+  {
+    name: 'casque, phrases : Plume lit la phrase (haut-parleur), puis l’enfant la lit',
+    lecture: 'l28-1a',
+    plume: CASQUE,
+    tail: 10,
+    actions: [{ at: 12, click: 'button[aria-label="Écouter Plume le lire"]' }],
+    audio: [s(19), reader('lit-phrase-3', 'phrase lue par l’enfant'), s(4)],
+    check: (r) => (r.validatedAt(0) === undefined ? [`phrase lue après l’aide de Plume : pas validée (${r.final.words})`] : []),
+  },
+  {
+    name: 'écho, mots : l’enfant lit après la consigne : validé',
+    lecture: 'l26-1b',
+    plume: ECHO,
+    tail: 8,
+    audio: [s(14), good('loup'), s(1.5), good('avoir'), s(4)],
+    check: (r) => [0, 1].filter((i) => r.validatedAt(i) === undefined).map((i) => `mot ${i + 1} lu après la consigne : pas validé`),
+  },
+  {
+    name: 'casque, mots : l’enfant lit pendant la consigne : validé sans attendre, et Plume se tait',
+    lecture: 'l26-1b',
+    plume: CASQUE,
+    tail: 8,
+    audio: [s(4), good('loup'), s(2.5), good('avoir'), s(4)],
+    check: (r) => {
+      const out = []
+      const v0 = r.validatedAt(0)
+      // La consigne entière dure une dizaine de secondes : avant, rien n'était écouté jusque-là.
+      if (v0 === undefined) out.push('« loup » lu pendant la consigne : pas validé')
+      else if (v0 > 8.5) out.push(`« loup » validé seulement à ${v0.toFixed(1)} s (il a fallu attendre la fin de la consigne)`)
+      if (r.validatedAt(1) === undefined) out.push('« avoir » lu ensuite : pas validé')
+      if (!r.events.some((e) => /entend Plume : non/.test(e.info))) out.push('le micro n’a pas vu qu’il n’entend pas Plume')
+      const cut = r.voice.find((v) => v.fin && v0 !== undefined && Math.abs(v.t - v0) < 1.5)
+      if (v0 !== undefined && v0 < 8.5 && !cut) out.push('Plume a continué sa consigne après la bonne lecture')
+      return out
+    },
+  },
+  {
+    name: 'casque, phrases : l’enfant lit pendant la consigne : validé sans attendre',
+    lecture: 'l28-1a',
+    plume: CASQUE,
+    tail: 10,
+    audio: [s(4), reader('lit-phrase-3', 'phrase lue par l’enfant'), s(6)],
+    check: (r) => {
+      const v0 = r.validatedAt(0)
+      // Les consignes finissent vers 12 s : avant, rien n'était écouté jusque-là.
+      return v0 === undefined ? [`phrase lue pendant la consigne : pas validée (${r.final.words})`] : v0 > 11 ? [`phrase validée seulement à ${v0.toFixed(1)} s`] : []
+    },
+  },
+]
 
 export const scenarios = [
   errorThenGood(1.5),
@@ -142,4 +248,5 @@ export const scenarios = [
     audio: [s(3), sound('keyboard typing', 3), s(2), sound('keyboard typing', 4), s(3)],
     check: (r) => (r.events.some((e) => /V/.test(e.words)) ? ['des mots de la phrase se sont allumés sans parler'] : []),
   },
+  ...plumeScenarios,
 ]

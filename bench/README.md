@@ -80,3 +80,26 @@ fils d'analyse.
 npm run build && (cd dist && python3 -m http.server 4173 &)
 node bench/e2e/run.mjs            # tous les scénarios ; --detail pour le journal de l'écran
 ```
+
+## La voix de Plume et le micro
+
+Sur beaucoup d'appareils, le micro reprend la voix de Plume (la synthèse vocale ne passe pas par
+l'annulation d'écho du navigateur). Jugée comme une lecture, elle valide des mots toute seule :
+
+```bash
+pip install piper-tts        # voix : huggingface.co/rhasspy/piper-voices, fr_FR-siwis/upmc/tom-medium (.onnx + .onnx.json)
+python bench/plume-synth.py <dossier des voix>             # répliques de Plume → bench/corpus/plume
+npx tsx bench/plume-voice.ts --shard 0/4 --out plume       # 0/4 … 3/4 ; la décision du jeu sur sa voix seule
+npx tsx bench/plume-voice.ts --bilan plume
+```
+
+Mesure du 20/12 (3 voix, 5 phrases du jeu) : des mots de phrase validés dans 33 répliques sur 39
+(petits mots, prénoms), aucun mot seul. La décision n'y peut rien : c'est l'écran qui écarte ce que le
+micro capte pendant que Plume parle, sauf si le micro ne l'entend pas (`src/audio/echo.ts` : casque,
+écho annulé, mesuré au début de chaque parole).
+
+Les scénarios « écho » et « casque » de `bench/e2e/scenarios.mjs` le vérifient dans le navigateur : la
+synthèse vocale y est remplacée par ces répliques, qui reviennent (ou non) dans un micro fabriqué
+dans la page. `node bench/e2e/run.mjs "écho, " "casque, "`. Sur la version d'avant
+(`PLUME_URL=…`), le premier valide 3 mots sur 7 sans que personne lise.
+

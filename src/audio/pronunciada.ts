@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { getState } from '../state/store'
-import { isSpeaking } from './voice'
+import { onUtterance, voiceAudible, voiceModel } from './voice'
+import { echo, echoState } from './echo'
 import type { Listener, MicState } from './listen'
 import TARGETS from '../data/pronunciada-targets.json'
 import { piegesOf } from '../data/lectures'
@@ -482,8 +483,8 @@ export async function scoreWord(samples: Float32Array, word: string): Promise<Wo
 // ─── Enregistrement mot par mot ────────────────────────────────────
 /**
  * Écoute le micro et découpe ce que dit l'enfant en morceaux (un morceau = de la voix
- * entre deux silences), passés à `onSegment` en mono 16 kHz. Rien n'est enregistré
- * pendant que Plume parle. Les morceaux trop courts (bruit) sont ignorés.
+ * entre deux silences), passés à `onSegment` en mono 16 kHz. Pendant que Plume parle, rien n'est
+ * enregistré si le micro entend sa voix (micWaitsForPlume). Les morceaux trop courts (bruit) sont ignorés.
  */
 export interface ListenOptions {
   /** Silence (s) qui termine un morceau : court pour un mot, plus long pour une phrase. */
@@ -503,17 +504,34 @@ export interface ListenOptions {
  * vraiment le jeu. Niveau = volume du son reçu, seuil = niveau à dépasser pour une voix.
  */
 export const micDiag = { state: '', frames: 0, level: 0, peak: 0, thr: 0, segments: 0, short: 0, zero: 0 }
+const ECHO_TEXT = { unknown: 'pas encore mesuré', yes: 'oui (il attend qu’elle ait fini)', no: 'non (il reste ouvert)' }
+
+/**
+ * Le micro attend-il que Plume se taise ? Oui si elle lit l'élément à lire, ou si le micro entend sa
+ * voix (ou qu'on ne le sait pas encore) : voir echo.ts. Sinon il reste ouvert pendant qu'elle parle.
+ */
+/** Dernier micro ouvert : s'il change, la mesure de l'écho est à refaire. */
+let lastMic: string | undefined
+export const micWaitsForPlume = () => voiceAudible() && (voiceModel() || echoState() !== 'no')
 export function micDiagText(): string {
   const d = micDiag
   if (!d.frames) return `micro : aucun son reçu${d.state ? ` (audio ${d.state})` : ''}`
   const f = (x: number) => x.toFixed(3).replace('.', ',')
   return `micro : niveau ${f(d.level)} (max ${f(d.peak)}, seuil ${f(d.thr)}) · morceaux ${d.segments}${d.short ? `, trop courts ${d.short}` : ''}${
     d.zero > 20 && d.peak === 0 ? ' · son muet (micro pris par une autre appli ?)' : ''
-  }`
+  } · le micro entend Plume : ${ECHO_TEXT[echoState()]}`
+}
+
+/** Le découpage garde un peu de son d'avant la voix (PRE_FRAMES de segmenter.ts, environ 0,17 s). */
+const SEG_LEAD_MS = 200
+/** Début et fin du son d'un morceau (performance.now), pour savoir si Plume parlait pendant ce temps. */
+export interface SegmentTimes {
+  startAt: number
+  endAt: number
 }
 
 export function listenPronunciada(
-  onSegment: (samples16k: Float32Array, info: SegmentInfo) => void,
+  onSegment: (samples16k: Float32Array, info: SegmentInfo, times: SegmentTimes) => void,
   onState: (s: MicState) => void,
   opts: ListenOptions = {},
 ): Listener {
@@ -523,6 +541,11 @@ export function listenPronunciada(
   let ctx: AudioContext | null = null
   let node: ScriptProcessorNode | null = null
   let seg: Segmenter | null = null
+  let segStart = 0
+  /** Dernier instant où le micro attendait Plume : un morceau ne contient aucun son d'avant. */
+  let waitedUntil = 0
+  // Début et fin de chaque parole de Plume : sert à mesurer si le micro l'entend (echo.ts).
+  const unsubVoice = onUtterance((e) => (e.type === 'start' ? echo.utterStart(e.at) : echo.utterEnd(e.at)))
 
   async function start() {
     if (!active || !enabled || ctx) return
@@ -537,6 +560,10 @@ export function listenPronunciada(
       return
     }
     if (!active || !enabled) return stopAudio()
+    // Autre micro que la dernière fois : la mesure de l'écho est à refaire.
+    const micNow = stream.getAudioTracks()[0]?.getSettings?.().deviceId ?? ''
+    if (lastMic !== undefined && lastMic !== micNow) echo.reset()
+    lastMic = micNow
     ctx = new AudioContext()
     const src = ctx.createMediaStreamSource(stream)
     node = ctx.createScriptProcessor(2048, 1, 1)
@@ -552,23 +579,35 @@ export function listenPronunciada(
     seg = new Segmenter(rate, opts, {
       segment: (frames, info) => {
         micDiag.segments++
-        void emit(frames, rate, (x) => onSegment(x, info))
+        // Heures prises ici : la conversion du son est asynchrone, un autre morceau peut commencer entre-temps.
+        const times = { startAt: Math.max(segStart - SEG_LEAD_MS, waitedUntil), endAt: performance.now() }
+        void emit(frames, rate, (x) => onSegment(x, info, times))
       },
       partial: opts.onPartial ? (frames) => void emit(frames, rate, opts.onPartial!) : undefined,
-      start: opts.onStart,
-      frame: (rms, thr) => {
-        micDiag.level = rms
-        micDiag.thr = thr
-        if (rms > micDiag.peak) micDiag.peak = rms
-        if (rms === 0) micDiag.zero++
+      start: () => {
+        segStart = performance.now()
+        opts.onStart?.()
       },
       short: () => void micDiag.short++,
     })
     node.onaudioprocess = (e) => {
       const x = new Float32Array(e.inputBuffer.getChannelData(0))
       micDiag.frames++
-      if (isSpeaking()) seg?.reset()
-      else seg?.push(x)
+      if (!seg) return
+      let sum = 0
+      for (let i = 0; i < x.length; i++) sum += x[i] * x[i]
+      const rms = Math.sqrt(sum / x.length)
+      const thr = seg.threshold()
+      micDiag.level = rms
+      micDiag.thr = thr
+      if (rms > micDiag.peak) micDiag.peak = rms
+      if (rms === 0) micDiag.zero++
+      echo.frame(performance.now(), rms, thr)
+      // Plume parle et le micro l'entend (ou elle lit l'élément) : ce qui est en cours est jeté.
+      if (micWaitsForPlume()) {
+        waitedUntil = performance.now()
+        seg.reset()
+      } else seg.push(x)
     }
     src.connect(node)
     node.connect(ctx.destination)
@@ -603,6 +642,7 @@ export function listenPronunciada(
   return {
     stop() {
       active = false
+      unsubVoice()
       stopAudio()
     },
     setEnabled(on) {

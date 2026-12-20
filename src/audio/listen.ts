@@ -124,7 +124,16 @@ function listenDictation(onHeard: (texts: string[], final: boolean, resultKey: s
  * Démarre l'écoute. `onHeard` reçoit les transcriptions possibles (provisoires comprises),
  * `onState` l'état du micro pour l'affichage.
  */
-export function listen(onHeard: (texts: string[], final: boolean, resultKey: string) => void, onState: (s: MicState) => void): Listener {
+export function listen(
+  onHeard: (texts: string[], final: boolean, resultKey: string) => void,
+  onState: (s: MicState) => void,
+  /**
+   * `throughPlume` : ne pas se mettre en pause quand Plume parle. Seulement pour l'écoute qui guide
+   * Pronunciada dans les phrases (elle ne valide rien) : chaque pause coûte une seconde de reprise,
+   * pendant laquelle une lecture commencée tout de suite n'était pas entendue.
+   */
+  opts: { throughPlume?: boolean } = {},
+): Listener {
   if (artifact) return listenDictation(onHeard, onState)
   if (!Ctor) {
     onState('unsupported')
@@ -139,7 +148,7 @@ export function listen(onHeard: (texts: string[], final: boolean, resultKey: str
   let denied = false
   let session = 0
 
-  const wantRun = () => active && enabled && !denied && !isSpeaking()
+  const wantRun = () => active && enabled && !denied && (opts.throughPlume || !isSpeaking())
 
   async function track(): Promise<MediaStreamTrack | null> {
     const id = getState().settings.micId
@@ -240,6 +249,7 @@ export function listen(onHeard: (texts: string[], final: boolean, resultKey: str
   }
 
   const unsub = onSpeakingChange((sp) => {
+    if (opts.throughPlume) return
     if (sp) {
       halt()
       if (active && enabled && !denied) onState('paused')

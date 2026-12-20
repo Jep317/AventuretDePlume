@@ -104,6 +104,10 @@ export const DIALOGUES = {
   readingIntroPairs: ['Ces mots se ressemblent beaucoup. Lis-les bien, lettre par lettre, je t’écoute !'],
   readingIntroFamilies: ['Ces mots se ressemblent : regarde la partie en couleur. Lis-les à voix haute, je t’écoute !'],
   readingIntroSentences: ['À toi de lire ! Lis chaque phrase à voix haute, je t’écoute. Si tu bloques, touche le haut-parleur.'],
+  // Consignes courtes : dites à la place des consignes entières quand elles ont déjà été entendues.
+  readingIntroShort: ['À toi de lire !'],
+  readingIntroPairsShort: ['Regarde bien toutes les lettres !'],
+  readingIntroFamiliesShort: ['Regarde bien la partie en couleur !'],
   readingIntroNoMic: ['À toi de lire ! Lis à voix haute, puis touche le bouton vert pour passer à la suite.'],
   readingNudge: ['Prends ton temps. Si tu veux, je peux t’aider : touche le haut-parleur.'],
   readingPairWatch: ['Attention, regarde bien toutes les lettres, et relis-le.'],

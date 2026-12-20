@@ -11,6 +11,7 @@
  * Les scénarios sont dans bench/e2e/scenarios.mjs. Le modèle (52 Mo) est gardé dans bench/e2e/.profil.
  */
 import fs from 'node:fs'
+import http from 'node:http'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
@@ -78,7 +79,112 @@ function buildTrack(parts) {
   return { buf, marks, seconds: t }
 }
 
+/**
+ * Scénarios « plume » : la voix de Plume existe vraiment (répliques de bench/plume-synth.py à la place
+ * de la synthèse du navigateur) et, avec `echo`, elle revient dans le micro comme sur un appareil
+ * dont le haut-parleur est repris par le micro. Le micro est alors fabriqué dans la page : la piste
+ * du scénario, plus la voix de Plume au moment où elle parle.
+ */
+function plumeSetup(cfg) {
+  const log = (window.__bancVoix = [])
+  let ac = null
+  let dest = null
+  let t0 = 0
+  const buffers = new Map()
+  const load = async (url) => {
+    if (!buffers.has(url)) buffers.set(url, await ac.decodeAudioData(await (await fetch(url)).arrayBuffer()))
+    return buffers.get(url)
+  }
+  const ready = (async () => {
+    ac = new AudioContext()
+    dest = ac.createMediaStreamDestination()
+    // Un souffle très léger : un vrai micro ne rend jamais un silence parfait.
+    const hiss = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate)
+    const h = hiss.getChannelData(0)
+    for (let i = 0; i < h.length; i++) h[i] = (Math.random() * 2 - 1) * 0.0015
+    const hs = ac.createBufferSource()
+    hs.buffer = hiss
+    hs.loop = true
+    hs.connect(dest)
+    hs.start()
+    await Promise.all([load(cfg.base + '/__banc/piste.wav'), ...cfg.lines.map((l) => load(l.url))])
+  })()
+  navigator.mediaDevices.getUserMedia = async () => {
+    await ready
+    if (!t0) {
+      t0 = performance.now()
+      window.__bancMicAt = t0
+      const src = ac.createBufferSource()
+      src.buffer = buffers.get(cfg.base + '/__banc/piste.wav')
+      src.connect(dest)
+      src.start()
+    }
+    return dest.stream
+  }
+  const norm = (t) => t.replace(/\s+/g, ' ').trim()
+  let cur = null
+  const fake = {
+    speaking: false,
+    pending: false,
+    paused: false,
+    getVoices: () => [],
+    addEventListener() {},
+    removeEventListener() {},
+    cancel() {
+      const c = cur
+      cur = null
+      c?.stop()
+    },
+    speak(u) {
+      const line = cfg.lines.find((l) => norm(l.text) === norm(u.text))
+      const buf = buffers.get((line ?? cfg.lines[0]).url)
+      // Réplique sans enregistrement (variantes) : la voix de la première, coupée à la durée du texte.
+      const seconds = line ? buf.duration : Math.min(buf.duration, 0.3 + u.text.length * 0.065)
+      let over = false
+      let src = null
+      const me = {
+        stop() {
+          if (over) return
+          over = true
+          clearTimeout(timer)
+          try {
+            src?.stop()
+          } catch {
+            /* pas encore lancée */
+          }
+          fake.speaking = false
+          log.push({ t: (performance.now() - t0) / 1000, fin: u.text.slice(0, 40) })
+          u.onend?.({})
+        },
+      }
+      cur?.stop()
+      cur = me
+      fake.speaking = true
+      let timer = setTimeout(() => {
+        if (over) return
+        log.push({ t: (performance.now() - t0) / 1000, dit: u.text.slice(0, 40), secondes: seconds })
+        if (cfg.echo && ac && dest) {
+          src = ac.createBufferSource()
+          src.buffer = buf
+          const g = ac.createGain()
+          g.gain.value = cfg.gain ?? 0.7
+          src.connect(g).connect(dest)
+          src.start(0, 0, seconds)
+        }
+        u.onstart?.({})
+        timer = setTimeout(() => {
+          if (cur === me) cur = null
+          me.stop()
+        }, seconds * 1000)
+      }, 80)
+    },
+  }
+  Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true })
+}
+
 async function runScenario(sc) {
+  const missing = sc.audio.find((p) => p.missing)
+  if (missing) throw new Error(`enregistrement absent : ${missing.missing}`)
   const track = buildTrack(sc.audio)
   const wav = path.join(HERE, '.piste.wav')
   fs.writeFileSync(wav, track.buf)
@@ -90,8 +196,31 @@ async function runScenario(sc) {
   })
   const page = ctx.pages()[0] ?? (await ctx.newPage())
   const logs = []
+  let sounds = null
   page.on('pageerror', (e) => logs.push('ERREUR PAGE ' + e.message))
+  if (process.env.PLUME_DEBUG) {
+    page.on('console', (m) => console.log('   console', m.type(), m.text().slice(0, 300)))
+    page.on('requestfailed', (r) => console.log('   requête ratée', r.url().slice(0, 120), r.failure()?.errorText))
+    page.on('response', (r) => r.status() >= 400 && console.log('   réponse', r.status(), r.url().slice(0, 120)))
+  }
   try {
+    if (sc.plume) {
+      const voice = sc.plume.voice ?? 'fr_FR-siwis-medium'
+      const lines = JSON.parse(fs.readFileSync(path.join(BENCH, 'corpus', 'plume.json'), 'utf8'))
+        .filter((l) => l.voice === voice)
+        .map((l) => ({ text: l.text, url: `/__banc/${l.wav}` }))
+      // Les sons sont servis par un petit serveur à part (le service worker du jeu ne les connaît pas).
+      sounds = http.createServer((req, res) => {
+        const rel = decodeURIComponent(req.url.split('/__banc/')[1] ?? '')
+        const file = path.join(BENCH, 'corpus', rel)
+        const body = rel === 'piste.wav' ? track.buf : rel.startsWith('plume/') && fs.existsSync(file) ? fs.readFileSync(file) : null
+        res.writeHead(body ? 200 : 404, { 'Content-Type': 'audio/wav', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' })
+        res.end(body ?? '')
+      })
+      await new Promise((r) => sounds.listen(0, '127.0.0.1', r))
+      const base = `http://127.0.0.1:${sounds.address().port}`
+      await page.addInitScript(plumeSetup, { echo: !!sc.plume.echo, gain: sc.plume.gain, base, lines: lines.map((l) => ({ ...l, url: base + l.url })) })
+    }
     await page.goto(URL)
     await page.waitForFunction(() => window.__plumeDebug && window.__plumeGo, null, { timeout: 30000 })
     await page.evaluate((flags) => Object.assign(window, flags), sc.flags ?? {})
@@ -108,7 +237,13 @@ async function runScenario(sc) {
     const events = []
     let prev = ''
     const end = t0 + (track.seconds + (sc.tail ?? 8)) * 1000
+    const todo = [...(sc.actions ?? [])]
     while (Date.now() < end) {
+      // Gestes du scénario (toucher un bouton à une heure donnée).
+      while (todo.length && (Date.now() - t0) / 1000 >= todo[0].at) {
+        const a = todo.shift()
+        await page.click(a.click).catch((e) => logs.push('geste raté : ' + e.message.split('\n')[0]))
+      }
       const snap = await page.evaluate(() => ({
         progress: document.querySelector('.fs-progress')?.getAttribute('aria-label') ?? '',
         info: document.querySelector('.engine-info')?.textContent ?? '',
@@ -125,10 +260,12 @@ async function runScenario(sc) {
       await page.waitForTimeout(100)
     }
     const index = (e) => (e.over ? Infinity : Number((e.progress.match(/^(\d+)/) ?? [0, 0])[1]) - 1)
-    const result = { events, marks: track.marks, threads, index, validatedAt: (i) => events.find((e) => index(e) > i)?.t, final: events[events.length - 1], logs }
+    const voice = sc.plume ? await page.evaluate(() => window.__bancVoix) : []
+    const result = { events, marks: track.marks, threads, index, validatedAt: (i) => events.find((e) => index(e) > i)?.t, final: events[events.length - 1], logs, voice }
     const problems = sc.check(result) ?? []
     return { problems, result }
   } finally {
+    sounds?.close()
     await ctx.close()
   }
 }
@@ -144,6 +281,7 @@ for (const sc of scenarios) {
     if (problems.length || verbose) {
       for (const m of result.marks) console.log(`   son ${m.at.toFixed(1)} s : ${m.label}`)
       for (const e of result.events) console.log(`   ${e.t.toFixed(1)} s · ${e.progress}${e.words ? ' · ' + e.words : ''} · ${e.info.slice(0, 260)}${e.bubble ? ' · bulle : ' + e.bubble.slice(0, 160) : ''}`)
+      for (const v of result.voice) console.log(`   Plume ${v.t.toFixed(1)} s : ${v.dit ? `dit « ${v.dit}… » (${v.secondes.toFixed(1)} s)` : `se tait (« ${v.fin}… »)`}`)
       for (const l of result.logs) console.log('   ' + l)
     }
     if (problems.length) failed++

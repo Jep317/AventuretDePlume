@@ -79,13 +79,18 @@ export class Segmenter {
     this.pre.length = 0
   }
 
+  /** Niveau à dépasser pour une voix, à cet instant. */
+  threshold() {
+    return Math.max(this.floor, this.noise * VOICE_RATIO)
+  }
+
   /** Une trame de son (mono, à la fréquence du micro). */
   push(x: Float32Array) {
     const frameSec = x.length / this.rate
     let sum = 0
     for (let i = 0; i < x.length; i++) sum += x[i] * x[i]
     const rms = Math.sqrt(sum / x.length)
-    const thr = Math.max(this.floor, this.noise * VOICE_RATIO)
+    const thr = this.threshold()
     this.on.frame?.(rms, thr)
     if (!this.speaking) {
       this.noise = this.noise * 0.95 + Math.min(rms, 0.05) * 0.05

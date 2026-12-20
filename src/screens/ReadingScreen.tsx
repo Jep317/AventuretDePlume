@@ -2,12 +2,13 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import type { Go } from '../App'
 import { line } from '../data/dialogues'
 import { itemsOf, lectureOf, lectureRef, type Lecture } from '../data/lectures'
-import { adviceEndedAt, isAdvising, say, sayAdvice, sayParts, sayText, stopAdvice } from '../audio/voice'
+import { say, sayAdvice, sayParts, sayText, stopSpeaking, voiceActive, voiceEndedAt, voiceOverlap } from '../audio/voice'
+import { echoState } from '../audio/echo'
 import { AdviceBook, adviceFor, type FaultInfo } from '../engine/advice'
 import { sfx } from '../audio/sfx'
 import { listen, type Listener, type MicState } from '../audio/listen'
 import { MicHelp } from '../components/MicHelp'
-import { lastAnalysisMs, listenPronunciada, noiseFault, micDiagText, loadPronunciada, scoreWord, usePronunciadaStatus, verdictText } from '../audio/pronunciada'
+import { lastAnalysisMs, listenPronunciada, noiseFault, micDiagText, loadPronunciada, scoreWord, usePronunciadaStatus, verdictText, type SegmentTimes } from '../audio/pronunciada'
 import {
   chooseRange,
   orderCheck,
@@ -41,6 +42,26 @@ const NUDGE_MS = { word: 15000, sentence: 25000 }
  */
 /** Conseil « endroit calme » déjà dit depuis l'ouverture du jeu. */
 let calmSaid = false
+/**
+ * Consignes déjà dites en entier depuis l'ouverture du jeu : les fois suivantes, Plume dit seulement
+ * quelques mots (Jérémie, 20/12 : les consignes ralentissent beaucoup le jeu).
+ */
+const introSaid = new Set<string>()
+const INTRO_SHORT = {
+  readingIntroNoMic: 'readingIntroShort',
+  readingIntroWords: 'readingIntroShort',
+  readingIntroSentences: 'readingIntroShort',
+  readingIntroPairs: 'readingIntroPairsShort',
+  readingIntroFamilies: 'readingIntroFamiliesShort',
+} as const
+type IntroId = keyof typeof INTRO_SHORT
+/** La consigne à dire : entière la première fois, courte ensuite. */
+const introLine = (id: IntroId) => {
+  if (introSaid.has(id)) return line(INTRO_SHORT[id])
+  introSaid.add(id)
+  return line(id)
+}
+
 /** Bruit : sur les derniers morceaux, combien de bruits (rien de lu reconnu) avant que Plume le dise. */
 const NOISY_WINDOW = 4
 const NOISY_COUNT = 3
@@ -144,13 +165,26 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   const pr = useRef({ ok: new Set<number>(), seq: 0, partialBusy: false, retry: new Set<number>(), heard: 0 })
   const nudgeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   /**
-   * Conseils de prononciation (Pronunciada) : dits sans couper le micro. Un morceau commencé
-   * pendant un conseil peut valider (l'enfant relit par-dessus : Plume se tait), mais ne déclenche
-   * ni conseil ni mot à relire (ce peut être la voix de Plume elle-même). Les mots que dit le
-   * conseil ne peuvent pas être validés par un tel morceau.
+   * Plume parle (consigne, rappel, conseil) et le micro de Pronunciada :
+   * - si le micro entend sa voix, ou qu'on ne le sait pas encore, ou si elle lit l'élément à lire :
+   *   rien de ce qui est capté pendant ce temps ne compte (sa voix validait des mots toute seule) ;
+   * - si le micro ne l'entend pas (casque, écho annulé : mesuré, audio/echo.ts), il reste ouvert :
+   *   l'enfant peut lire par-dessus, sa lecture est validée et Plume se tait. Un tel morceau ne
+   *   déclenche ni conseil ni mot à relire, et ne valide pas un mot (de 3 lettres ou plus) que Plume
+   *   vient de dire.
    */
   const advice = useRef(new AdviceBook())
-  const adviceWords = useRef(new Set<string>())
+  /** Ce que Plume a dit pendant un morceau du micro, et s'il faut l'ignorer. */
+  const plumeOver = (startAt: number, endAt: number) => {
+    const ov = voiceOverlap(startAt, endAt)
+    return {
+      any: ov.any,
+      ignore: ov.any && (ov.model || echoState() !== 'no'),
+      said: new Set(ov.any ? tokens(ov.text).filter((w) => w.length >= 3) : []),
+    }
+  }
+  const IGNORED_PLUME = 'morceau ignoré : Plume parlait'
+
   const advise = (r: FaultInfo | undefined, where: string) => {
     if (!r) return false
     const a = adviceFor(r, where)
@@ -158,7 +192,6 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     if (!a || (l.kind === 'paires' && a.key === 'piege')) return false
     const t = advice.current.pick(a, st.current.index, performance.now())
     if (!t) return false
-    adviceWords.current = new Set(tokens(t))
     clearTimeout(nudgeTimer.current)
     setMood('encourage')
     setText(sayAdvice(t))
@@ -174,7 +207,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     const n = noisy.current
     n.recent.push(isNoise)
     if (n.recent.length > NOISY_WINDOW) n.recent.shift()
-    if (n.told || n.recent.filter(Boolean).length < NOISY_COUNT || isAdvising() || st.current.busy) return false
+    if (n.told || n.recent.filter(Boolean).length < NOISY_COUNT || voiceActive() || st.current.busy) return false
     n.told = true
     n.recent = []
     clearTimeout(nudgeTimer.current)
@@ -183,9 +216,6 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     armNudge()
     return true
   }
-  /** Le morceau qui a commencé à `start` chevauche-t-il un conseil de Plume ? */
-  const overAdvice = (start: number) => start < adviceEndedAt()
-
   const item = items[index]
   const helpedRef = useRef<boolean[]>([])
   helpedRef.current = helped
@@ -193,15 +223,21 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   const armNudge = () => {
     clearTimeout(nudgeTimer.current)
     if (st.current.nudged) return
-    nudgeTimer.current = setTimeout(
-      () => {
-        if (st.current.busy || st.current.nudged) return
-        st.current.nudged = true
-        setMood('encourage')
-        setText(say('readingNudge'))
-      },
-      sentences ? NUDGE_MS.sentence : NUDGE_MS.word,
-    )
+    const delay = sentences ? NUDGE_MS.sentence : NUDGE_MS.word
+    const fire = () => {
+      if (st.current.busy || st.current.nudged) return
+      // Le délai compte à partir de la fin de la dernière parole de Plume : après une longue consigne,
+      // l'enfant a le même temps pour lire avant qu'elle reparle.
+      const since = voiceActive() ? 0 : performance.now() - voiceEndedAt()
+      if (since < delay) {
+        nudgeTimer.current = setTimeout(fire, delay - since + 50)
+        return
+      }
+      st.current.nudged = true
+      setMood('encourage')
+      setText(say('readingNudge'))
+    }
+    nudgeTimer.current = setTimeout(fire, delay)
   }
 
   const resetSentence = () => {
@@ -238,9 +274,9 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     const s = st.current
     if (s.busy) return
     s.busy = true
-    // L'enfant a relu par-dessus un conseil : Plume se tait (la bulle ne garde pas le conseil).
-    if (isAdvising()) {
-      stopAdvice()
+    // L'enfant a lu pendant que Plume parlait (consigne, conseil) : elle se tait, la bulle félicite.
+    if (voiceActive()) {
+      stopSpeaking()
       setText(line('readingCheer'))
     }
     // Ce qui a déjà été entendu ne doit pas compter pour l'élément suivant.
@@ -329,10 +365,13 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
             ? 'readingIntroSentences'
             : 'readingIntroWords'
     // Micro : une fois par visite, Plume rappelle de s'installer au calme (demande de Jérémie, 20/12).
+    // Deux paroles à la suite : dès la première, le micro sait s'il entend Plume (audio/echo.ts).
     if (micOn && !calmSaid) {
       calmSaid = true
-      setText(sayText(`${line('readingCalm')} ${line(intro)}`))
-    } else setText(say(intro))
+      const parts = [line('readingCalm'), introLine(intro)]
+      setText(parts.join(' '))
+      sayParts(parts.map((text) => ({ text })))
+    } else setText(sayText(introLine(intro)))
     over.current = false
     return () => {
       clearTimeout(nudgeTimer.current)
@@ -371,7 +410,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
       if (engine === 'pronunciada') {
         void loadPronunciada()
         listener.current = sentences
-          ? listenPronunciada((samples) => segmentRef.current(samples), onState, {
+          ? listenPronunciada((samples, _info, times) => segmentRef.current(samples, times), onState, {
               endSilence: 1.0,
               maxSec: 20,
               partialEvery: 1,
@@ -381,7 +420,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
                 segStartAt.current = performance.now()
               },
             })
-          : listenPronunciada((samples) => segmentRef.current(samples), onState, { onStart: () => (segStartAt.current = performance.now()) })
+          : listenPronunciada((samples, _info, times) => segmentRef.current(samples, times), onState, { onStart: () => (segStartAt.current = performance.now()) })
       } else listener.current = listen((a, f, i) => heardRef.current(a, f, i), onState)
       armNudge()
     }
@@ -412,6 +451,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
             setGoogle('indisponible ici')
           }
         },
+        { throughPlume: true },
       )
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [micOn, end, engine, pronGoogle])
@@ -421,12 +461,15 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
    * mot affiché quand son tour arrive : après une erreur, la bonne lecture qui suit n'attend pas
    * derrière une autre analyse ; et un mot lu pendant que le précédent s'allume compte pour le suivant.
    */
-  const queue = useRef<{ samples: Float32Array; startAt: number }[]>([])
+  const queue = useRef<{ samples: Float32Array; startAt: number; endAt: number }[]>([])
   const draining = useRef(false)
   const over = useRef(false)
-  const onSegment = (samples: Float32Array) => {
+  const onSegment = (samples: Float32Array, times: SegmentTimes) => {
     if (over.current) return
-    queue.current.push({ samples, startAt: segStartAt.current })
+    const seg = { samples, ...times }
+    // La voix de Plume (le micro l'entend, ou elle lisait l'élément) : jamais jugée.
+    if (plumeOver(seg.startAt, seg.endAt).ignore) return setLast(IGNORED_PLUME)
+    queue.current.push(seg)
     // Appareil lent : on ne garde que les deux derniers morceaux.
     while (queue.current.length > 2) queue.current.shift()
     void drain()
@@ -443,8 +486,8 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
         }
         const seg = queue.current.shift()!
         try {
-          if (sentences) await sentenceSegment(seg.samples, st.current.index, seg.startAt)
-          else await wordSegment(seg.samples, seg.startAt)
+          if (sentences) await sentenceSegment(seg.samples, st.current.index, seg.startAt, seg.endAt)
+          else await wordSegment(seg.samples, seg.startAt, seg.endAt)
         } catch {
           // analyse manquée : le morceau suivant la remplace
         }
@@ -455,20 +498,23 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   }
 
   /** Un morceau évalué par rapport au mot attendu, sans rien ajouter. */
-  const wordSegment = async (samples: Float32Array, startAt: number) => {
+  const wordSegment = async (samples: Float32Array, startAt: number, endAt: number) => {
     const s = st.current
     const i = s.index
     const it = items[i]
-    const inAdvice = overAdvice(startAt)
     const sk = startSeek()
     const v = await scoreWord(samples, it.text).finally(() => endSeek(sk))
     if (!v || st.current.index !== i || st.current.busy) return
+    // Relu après l'analyse : entre-temps, le micro a pu se rendre compte qu'il entend Plume.
+    const plume = plumeOver(startAt, endAt)
+    if (plume.ignore) return setLast(IGNORED_PLUME)
+    const inAdvice = plume.any
     const secs = (samples.length / 16000).toFixed(1).replace('.', ',')
     setPrevLast(lastRef.current)
-    lastRef.current = `${verdictText(v, it.text)} · morceau ${secs} s${inAdvice ? ' · commencé pendant un conseil de Plume' : ''}`
+    lastRef.current = `${verdictText(v, it.text)} · morceau ${secs} s${inAdvice ? ' · lu pendant que Plume parlait' : ''}`
     setLast(lastRef.current)
-    if (v.ok && !(inAdvice && tokens(it.text).some((w) => adviceWords.current.has(w)))) return success()
-    // Commencé pendant un conseil : peut-être la voix de Plume, on ne dit rien de plus.
+    if (v.ok && !(inAdvice && tokens(it.text).some((w) => plume.said.has(w)))) return success()
+    // Lu pendant que Plume parlait : on ne dit rien de plus.
     if (inAdvice) return
     // Bruit (rien de lu reconnu) : Plume peut proposer un endroit plus calme.
     if (noteNoise(!!v.omitted || v.fault?.kind === 'bruit' || (!!v.sound && !!noiseFault(v.sound, v.phones.length, v.prob)))) return
@@ -536,9 +582,8 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   partialRef.current = onPartial
 
   /** Après un silence : contrôle complet du morceau (erreurs proches comprises). */
-  const sentenceSegment = async (samples: Float32Array, i: number, startAt: number) => {
+  const sentenceSegment = async (samples: Float32Array, i: number, startAt: number, endAt: number) => {
     const p = pr.current
-    const inAdvice = overAdvice(startAt)
     // Le navigateur rend souvent sa transcription juste après le silence : on l'attend un peu,
     // pour savoir quels mots de la phrase l'enfant vient de (re)lire.
     for (const [k, at] of googleAt.current)
@@ -579,6 +624,14 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
       setAnalyzing(false)
     }
     if (st.current.index !== i || st.current.busy || pr.current !== p) return
+    // Relu après l'analyse : entre-temps, le micro a pu se rendre compte qu'il entend Plume.
+    const plume = plumeOver(startAt, endAt)
+    if (plume.ignore) {
+      p.heard = 0
+      showStates()
+      return setLast(IGNORED_PLUME)
+    }
+    const inAdvice = plume.any
     if (diag.ignored) {
       p.heard = 0
       showStates()
@@ -589,8 +642,8 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     p.heard = 0
     const fresh = vs.filter((v) => !p.ok.has(v.index))
     for (const v of fresh) {
-      // Pendant un conseil : les mots que Plume vient de dire ne sont pas validés par ce morceau.
-      if (inAdvice && v.ok && tokens(v.text).some((w) => adviceWords.current.has(w))) v.ok = false
+      // Pendant que Plume parlait : les mots qu'elle vient de dire ne sont pas validés par ce morceau.
+      if (inAdvice && v.ok && tokens(v.text).some((w) => plume.said.has(w))) v.ok = false
       // déjà validé : un mot vert le reste
       if (v.ok) {
         p.ok.add(v.index)
@@ -641,11 +694,15 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     setMood('smile')
     const t = item.text
     setText(t)
-    sayParts([
-      { text: t, rate: sentences ? 0.85 : 0.75 },
-      { pause: 300 },
-      { text: micOn ? 'À toi !' : 'À toi ! Puis touche le bouton vert.' },
-    ])
+    // Plume dit l'élément lui-même : le micro n'écoute jamais pendant ce temps (model).
+    sayParts(
+      [
+        { text: t, rate: sentences ? 0.85 : 0.75 },
+        { pause: 300 },
+        { text: micOn ? 'À toi !' : 'À toi ! Puis touche le bouton vert.' },
+      ],
+      { model: true },
+    )
   }
 
   const restart = () => {
@@ -669,7 +726,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     setFound(new Set())
     setEnd(null)
     setMood('smile')
-    setText(sayText(line(micOn ? 'readingIntroWords' : 'readingIntroNoMic')))
+    setText(sayText(introLine(micOn ? 'readingIntroWords' : 'readingIntroNoMic')))
   }
 
   const micLabel =
