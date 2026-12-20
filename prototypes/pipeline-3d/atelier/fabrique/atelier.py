@@ -173,8 +173,10 @@ def reporter(UV, FACES, W, H):
 
 def cache_bouche(o, pc, Pm, cm):
     """Ce que la tête et la mâchoire se cachent au repos prend la couleur de la bouche."""
-    if 'bouche' not in o.K or 'machoire' not in o.morceaux:
+    if 'machoire' not in o.morceaux:
         return
+    if 'bouche' not in o.K:                      # pas de couleur dite : un intérieur sombre, commun à tous
+        o.K['bouche'] = np.array([0.36, 0.15, 0.16])
     autres = o.parts('machoire') if pc['nom'] == 'tete' else (o.parts('tete') if pc['nom'] == 'machoire' else [])
     if not autres:
         return

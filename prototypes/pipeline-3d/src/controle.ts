@@ -4,6 +4,8 @@
 //   - aux meubles, aux objets, au sol et aux autres personnages ;
 //   - aux parties de son propre corps qui ne sont pas ses voisines (deux parties sont voisines
 //     quand l'os de l'une porte l'os de l'autre) ;
+//     Deux parties emboîtées l'une dans l'autre debout au repos (la tête de Plume coiffe son
+//     corps) sont jointes par construction et comptées comme voisines ;
 //   - aux parties voisines, mais seulement pour la peau qui en était loin au repos : c'est une
 //     « pliure » (le menton dans le buste, l'avant-bras dans le bras), mesurée et rapportée à part,
 //     jamais comptée comme une traversée. Près de l'articulation, les deux peaux se fondent par
@@ -21,7 +23,7 @@ export interface Defaut { quoi: string; d: number }
 export const SEUIL = 0.003
 
 interface Peau { mesh: SkinnedMesh; PA: Float32Array; IA: Uint16Array; WA: Float32Array; PI: Uint8Array; W: Float32Array; n: number }
-interface Corps { id: string; p: Personnage; peaux: Peau[]; parties: string[]; propres: number[]; autres: number[]; VOIS: Uint8Array; repos: Map<number, number>[]; loin: Uint8Array[] }
+interface Corps { id: string; p: Personnage; peaux: Peau[]; parties: string[]; propres: number[]; autres: number[]; VOIS: Uint8Array; repos: Map<number, number>[]; loin: Uint8Array[]; voisines: Set<string> }
 /** Une pliure : la peau d'une partie qui entre dans la partie voisine, alors qu'au repos elle en était à plus de 1,5 cm. */
 export const PLIURE = 'pliure'
 const LOIN = 0.015
@@ -29,6 +31,9 @@ const LOIN = 0.015
  *  levée enfonce de 5 cm la peau du bras dans le buste sans que rien ne se voie. Au-delà de ce seuil, le contrôle dit
  *  seulement « à regarder » : c'est l'œil qui tranche (voir le README, « Ce que le contrôle ne voit pas »). */
 export const PLIURE_A_VOIR = 0.03
+/** De combien un volume doit entrer dans l'autre, au repos, pour que deux parties soient dites jointes par construction. */
+const EMBOITE = 0.005
+const JOINTES = 1
 /** Ne garde, parmi les défauts d'une image, que ceux qui comptent : les traversées. Les pliures sont rapportées à part. */
 export const quiComptent = (l: Defaut[]) => l.filter((d) => !d.quoi.startsWith(PLIURE))
 
@@ -38,9 +43,14 @@ export class Controle {
   private readonly K: string[]
   private readonly ROT: Float32Array
   private readonly BOULE: Float32Array
+  private readonly PLEIN: Float32Array
   private readonly corps: Corps[] = []
   /** Le nombre de points de peau relus à chaque image. */
   points = 0
+  /** Les parties jointes par construction (elles se touchent déjà au repos), pour le compte rendu. */
+  jointes: string[] = []
+  /** Les mêmes, pour demander : « qui.partie|qui.partie ». */
+  paireJointe = new Set<string>()
 
   constructor(readonly T: Tableau, readonly releve: Releve) {
     const desc = releve.desc
@@ -49,6 +59,7 @@ export class Controle {
     this.K = desc.map((d) => d.k)
     this.ROT = new Float32Array(this.NV * 9)
     this.BOULE = new Float32Array(this.NV * 4)
+    this.PLEIN = Float32Array.from(desc.map((d) => d.plein ?? 0))
     for (const [id, p] of T.persos) {
       // À quelle partie du corps appartient chaque os : celle de ses volumes, sinon celle de l'os qui le porte.
       const partieDeLos: Record<string, string> = {}
@@ -89,7 +100,7 @@ export class Controle {
       const autres = desc.map((d, i) => (d.qui !== id ? i : -1)).filter((i) => i >= 0)
       const VOIS = new Uint8Array(parties.length * this.NV)
       parties.forEach((a, ia) => { for (const j of propres) VOIS[ia * this.NV + j] = a === desc[j].partie ? 2 : voisines.has(`${a}|${desc[j].partie}`) ? 1 : 0 })
-      this.corps.push({ id, p, peaux, parties, propres, autres, VOIS, repos: peaux.map(() => new Map()), loin: peaux.map((s) => new Uint8Array(s.n * this.NV)) })
+      this.corps.push({ id, p, peaux, parties, propres, autres, VOIS, voisines, repos: peaux.map(() => new Map()), loin: peaux.map((s) => new Uint8Array(s.n * this.NV)) })
     }
     this.reference()
   }
@@ -104,7 +115,45 @@ export class Controle {
       c.p.racine.updateMatrixWorld(true)
     }
     this.preparer()
+    const desc = this.releve.desc
     for (const c of this.corps) {
+      // Premier passage : quelles parties sont emboîtées l'une dans l'autre, debout au repos ? Elles sont
+      // JOINTES PAR CONSTRUCTION (une tête qui coiffe le corps, le haut d'une patte dans les plumes du
+      // ventre) : entre elles, comme entre deux parties qui se suivent, la peau glisse et l'on mesure
+      // des pliures. On le lit sur les volumes, pas sur la peau : le cœur d'un volume (son axe, son
+      // centre) est à moins de son rayon moins 5 mm de l'autre volume.
+      const compte = new Map<string, number>()
+      const D = this.D
+      const solide = (j: number) => desc[j].genre !== 'doigt' && desc[j].genre !== 'souple' && !desc[j].partie.startsWith('hand')
+      for (const j1 of c.propres) {
+        if (!solide(j1)) continue
+        const o = j1 * LARGEUR
+        const coeur: number[][] = []
+        let r1: number
+        if (this.K[j1] === 'c') {
+          r1 = D[o + 6]
+          for (let t = 0; t <= 4; t++) coeur.push([D[o] + (D[o + 3] - D[o]) * t / 4, D[o + 1] + (D[o + 4] - D[o + 1]) * t / 4, D[o + 2] + (D[o + 5] - D[o + 2]) * t / 4])
+        } else {
+          r1 = Math.min(D[o + 7], D[o + 8], D[o + 9])
+          coeur.push([D[o], D[o + 1], D[o + 2]])
+        }
+        for (const j2 of c.propres) {
+          if (!solide(j2) || desc[j2].partie === desc[j1].partie) continue
+          if (coeur.some((q) => this.sdf(j2, q[0], q[1], q[2], true) < r1 - EMBOITE)) compte.set(`${desc[j1].partie}|${desc[j2].partie}`, JOINTES)
+        }
+      }
+      for (const [k, n] of compte) {
+        if (n < JOINTES) continue
+        const [a, b] = k.split('|')
+        if (c.voisines.has(k)) continue
+        const ia = c.parties.indexOf(a), ib = c.parties.indexOf(b)
+        for (const j of c.propres) {
+          if (desc[j].partie === b && ia >= 0) c.VOIS[ia * this.NV + j] = 1
+          if (desc[j].partie === a && ib >= 0) c.VOIS[ib * this.NV + j] = 1
+        }
+        if (!this.jointes.includes(`${c.id} : ${b} et ${a}`)) this.jointes.push(`${c.id} : ${a} et ${b}`)
+        this.paireJointe.add(`${c.id}.${a}|${c.id}.${b}`).add(`${c.id}.${b}|${c.id}.${a}`)
+      }
       c.peaux.forEach((s, si) => {
         this.replacer(s)
         for (let i = 0; i < s.n; i++) {
@@ -152,7 +201,7 @@ export class Controle {
         BOULE[i * 4] = (D[o] + D[o + 3]) / 2
         BOULE[i * 4 + 1] = (D[o + 1] + D[o + 4]) / 2
         BOULE[i * 4 + 2] = (D[o + 2] + D[o + 5]) / 2
-        BOULE[i * 4 + 3] = Math.hypot(D[o + 3] - D[o], D[o + 4] - D[o + 1], D[o + 5] - D[o + 2]) / 2 + D[o + 6]
+        BOULE[i * 4 + 3] = Math.hypot(D[o + 3] - D[o], D[o + 4] - D[o + 1], D[o + 5] - D[o + 2]) / 2 + Math.max(D[o + 6], this.PLEIN[i])
         continue
       }
       const x = -D[o + 3], y = -D[o + 4], z = -D[o + 5], w = D[o + 6]
@@ -168,18 +217,27 @@ export class Controle {
   }
 
   /** Distance signée d'un point à un volume ; 1 si le point est hors de la boule qui l'entoure. */
-  private sdf(i: number, x: number, y: number, z: number): number {
+  private sdf(i: number, x: number, y: number, z: number, partout = false): number {
     const { D, K, ROT, BOULE } = this
     const q = i * 4
     const ex = x - BOULE[q], ey = y - BOULE[q + 1], ez = z - BOULE[q + 2]
     const R = BOULE[q + 3]
-    if (ex * ex + ey * ey + ez * ez > R * R) return 1
+    if (!partout && ex * ex + ey * ey + ez * ez > R * R) return 1
     const o = i * 10
     if (K[i] === 'c') {
       const ax = D[o], ay = D[o + 1], az = D[o + 2]
       const bx = D[o + 3] - ax, by = D[o + 4] - ay, bz = D[o + 5] - az
       const l2 = bx * bx + by * by + bz * bz
       const t = l2 < 1e-12 ? 0 : Math.max(0, Math.min(1, ((x - ax) * bx + (y - ay) * by + (z - az) * bz) / l2))
+      const fx = D[o + 7], fy = D[o + 8], fz = D[o + 9]
+      const plat = Math.hypot(fx, fy, fz)
+      if (plat > 0) {
+        // Un boudin aplati : on étire l'espace dans le sens de l'aplatissement, on mesure, on revient.
+        let qx = x - ax - bx * t, qy = y - ay - by * t, qz = z - az - bz * t
+        const e = ((qx * fx + qy * fy + qz * fz) / (plat * plat)) * (1 / plat - 1)
+        qx += fx * e; qy += fy * e; qz += fz * e
+        return (Math.hypot(qx, qy, qz) - this.PLEIN[i]) * plat
+      }
       return Math.hypot(x - ax - bx * t, y - ay - by * t, z - az - bz * t) - D[o + 6]
     }
     const r = i * 9

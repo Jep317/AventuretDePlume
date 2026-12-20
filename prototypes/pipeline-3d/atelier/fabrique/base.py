@@ -243,6 +243,8 @@ class Part:
             d.update(c=L(self.c), r=L(self.r), R=L(self.R))
         elif self.k == 'c':
             d.update(a=L(self.a), b=L(self.b), r=round((self.ra + self.rb) / 2 * (1 + self.plat) / 2, 5))
+            if self.plat != 1.0:                                   # un boudin aplati : son vrai rayon, de combien et dans quel sens il est aplati
+                d.update(plein=round((self.ra + self.rb) / 2, 5), plat=self.plat, face=L(self.F[:, 2]))
         else:
             d.update(c=L(self.c), r=L([self.M + self.m, self.m, self.M + self.m]), R=L(self.R))
         return d

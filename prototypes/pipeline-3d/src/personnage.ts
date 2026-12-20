@@ -26,6 +26,10 @@ export interface FicheVolume {
   R?: number[]
   a?: V3
   b?: V3
+  /** Boudin aplati : son vrai rayon, de combien il est aplati (0 à 1) et dans quel sens. */
+  plein?: number
+  plat?: number
+  face?: V3
 }
 interface FicheDoigt { base: V3; dir: V3; axe: V3; len: [number, number]; r: number; os: [string, string] }
 export interface FicheMain {
@@ -33,6 +37,7 @@ export interface FicheMain {
   poignet: V3
   doigts: V3
   paume: V3
+  travers: V3
   centre: V3
   demiEpaisseur: number
   chaine: FicheDoigt[]
@@ -110,7 +115,7 @@ interface Chaine {
 }
 interface Piste { repos?: Interpolant; depart?: Quaternion }
 interface Clip { duree: number; genre: string; os: Map<string, { val: Interpolant; depart: Quaternion }>; bassin?: { val: Interpolant; depart: Vector3 } }
-export interface Volume { v: FicheVolume; os: Bone; local: Matrix4; a: Vector3; b: Vector3; piece?: string }
+export interface Volume { v: FicheVolume; os: Bone; local: Matrix4; a: Vector3; b: Vector3; f?: Vector3; piece?: string }
 
 interface PiecePortee { peau: SkinnedMesh; fiche: FichePiece; os: Bone[]; parents: Bone[]; reposSource: Map<string, Matrix4> }
 
@@ -225,7 +230,7 @@ export class Personnage {
         const R = v.R!
         local.makeBasis(new Vector3(R[0], R[3], R[6]), new Vector3(R[1], R[4], R[7]), new Vector3(R[2], R[5], R[8])).setPosition(v3(v.c!)).premultiply(inv)
       }
-      this.volumes.push({ v, os, local, a: v.a ? v3(v.a).applyMatrix4(inv) : new Vector3(), b: v.b ? v3(v.b).applyMatrix4(inv) : new Vector3(), piece })
+      this.volumes.push({ v, os, local, a: v.a ? v3(v.a).applyMatrix4(inv) : new Vector3(), b: v.b ? v3(v.b).applyMatrix4(inv) : new Vector3(), f: v.a && v.face ? v3(v.a).add(v3(v.face)).applyMatrix4(inv) : undefined, piece })
     }
   }
 
@@ -541,7 +546,7 @@ export class Personnage {
    * De combien fermer chaque doigt pour qu'il vienne se poser sur une chose ronde tenue contre la
    * paume, sans y entrer. Tout se déduit de la forme de la main écrite dans la fiche.
    */
-  fermeturePour(cote: Cote, rayon: number, jeu: number): Fermeture {
+  fermeturePour(cote: Cote, rayon: number, jeu: number, appui?: { doigts: Vector3; paume: Vector3; hauteur: number; dessus: number }): Fermeture {
     const m = this.fiche.mains[cote]
     const H = this.fiche.charnieres
     const centre = v3(m.centre).addScaledVector(v3(m.paume), rayon + m.demiEpaisseur + jeu)
@@ -549,6 +554,16 @@ export class Personnage {
       const ab = b.clone().sub(a)
       const t = Math.min(Math.max(centre.clone().sub(a).dot(ab) / ab.lengthSq(), 0), 1)
       return a.clone().addScaledVector(ab, t).distanceTo(centre)
+    }
+    // Quand l'objet est posé sur un appui, les doigts ne passent pas dessous : à quelle hauteur
+    // au-dessus de l'appui serait ce point de la main (donné au repos), la main étant sur la prise ?
+    const tr = v3(m.travers), dg = v3(m.doigts), pm = v3(m.paume), c0 = v3(m.centre)
+    const droite = tr.clone().dot(dg.clone().cross(pm)) > 0
+    const T2 = appui ? (droite ? appui.doigts.clone().cross(appui.paume) : appui.paume.clone().cross(appui.doigts)) : null
+    const auDessus = (p: Vector3, r: number) => {
+      if (!appui || !T2) return true
+      const q = p.clone().sub(c0)
+      return appui.hauteur + q.dot(tr) * T2.y + q.dot(dg) * appui.doigts.y + q.dot(pm) * appui.paume.y - r >= appui.dessus + jeu + 0.001
     }
     const doigts = m.chaine.map((d) => {
       const h1 = H[d.os[0]]
@@ -565,6 +580,7 @@ export class Personnage {
         const p1 = p0.clone().add(d1)
         const p2 = p1.clone().add(v3(o[d.os[1]].bout).sub(v3(o[d.os[1]].tete)).applyAxisAngle(axe, a2))
         if (Math.min(seg(p0, p1), seg(p1, p2)) < rayon + d.r + jeu) break
+        if (g > 0 && !(auDessus(p1, d.r) && auDessus(p2, d.r))) break
         garde = g
       }
       return garde
@@ -575,6 +591,7 @@ export class Personnage {
       const p0 = v3(m.pouce.base)
       const p1 = p0.clone().add(v3(m.pouce.dir).multiplyScalar(m.pouce.len).applyAxisAngle(v3(hp.axe), hp.a * g))
       if (seg(p0, p1) < rayon + m.pouce.r + jeu) break
+      if (g > 0 && !auDessus(p1, m.pouce.r)) break
       pouce = g
     }
     return { doigts, pouce }
@@ -588,6 +605,22 @@ export class Personnage {
       const h = this.fiche.charnieres['lid' + c]
       if (h) this.tourner('lid' + c, _v.set(h.axe[0], h.axe[1], h.axe[2]), h.a * Math.max(k, -0.6), true)
     }
+  }
+
+  /**
+   * L'ouverture de la bouche de quelqu'un qui parle, à l'instant t (0 fermée, 1 grande ouverte) :
+   * des syllabes d'environ un cinquième de seconde, d'ouvertures inégales, et une courte pause
+   * toutes les deux secondes environ. Commun à tous les personnages : chacun l'ouvre selon sa
+   * propre charnière (fiche.charnieres.jaw), on n'y règle rien par personnage.
+   */
+  static parole(t: number): number {
+    const phrase = t % 2.4
+    if (phrase > 2.0) return 0                                            // la respiration
+    const s = Math.floor(t * 4.6)                                           // la syllabe
+    const u = t * 4.6 - s
+    const ouverture = 0.55 + 0.45 * Math.abs(Math.sin(s * 12.9898) * 43758.5453 % 1)
+    const fin = Math.min(1, (2.0 - phrase) / 0.12)                           // la dernière se referme
+    return ouverture * Math.sin(Math.PI * u) ** 2 * fin
   }
 
   /** La mâchoire : 0 fermée, 1 ouverte en grand. */
@@ -640,26 +673,32 @@ export class Personnage {
     for (const [n, k] of Object.entries(r)) this.retouche(n, k)
   }
 
-  /** Les yeux se tournent vers un point (repère du personnage), dans la limite de ce que l'œil peut montrer. */
+  /**
+   * Les yeux se tournent vers un point (repère du personnage), ENSEMBLE : une seule direction est
+   * calculée depuis le milieu des deux yeux, dans le repère de la tête, puis bornée doucement
+   * (côté et haut/bas séparément) à ce que l'œil le moins libre peut montrer. Les deux yeux font
+   * ensuite la même rotation à partir de leur repos : ils ne louchent pas et ne divergent jamais,
+   * même quand leurs axes s'écartent (yeux de chouette, d'oiseau) ou que la cible est trop loin.
+   */
   yeux(cible: Vector3 | null, poids = 1): void {
+    const Y = this.fiche.yeux
+    const cotes = (['L', 'R'] as const).filter((c) => Y[c] && this.os[Y[c].os])
+    if (!cible || poids <= 0) { for (const c of cotes) this.os[Y[c].os].quaternion.copy(this.reposLocal[Y[c].os]); return }
     const tete = this.tour('head')
     const inv = tete.clone().invert()
-    for (const c of ['L', 'R'] as const) {
-      const y = this.fiche.yeux[c]
-      const b = this.os[y.os]
-      if (!b) continue
-      if (!cible || poids <= 0) { b.quaternion.copy(this.reposLocal[y.os]); continue }
-      // Dans le repère de la tête au repos : de l'axe de l'œil vers la cible.
-      const pivot = this.position(y.os)
-      const vers = cible.clone().sub(pivot).normalize().applyQuaternion(inv)
-      const axe = v3(y.regard)
-      const q = new Quaternion().setFromUnitVectors(axe, vers)
-      const angle = 2 * Math.acos(Math.min(1, Math.abs(q.w)))
-      const max = y.libre * poids
-      if (angle > max) q.copy(UN).slerp(new Quaternion().setFromUnitVectors(axe, vers), max / angle)
-      else if (poids < 1) q.copy(UN).slerp(new Quaternion().setFromUnitVectors(axe, vers), poids)
-      this.orienter(b, tete.clone().multiply(q).multiply(this.repos[y.os]))
-    }
+    const milieu = new Vector3()
+    for (const c of cotes) milieu.add(this.position(Y[c].os))
+    milieu.divideScalar(Math.max(cotes.length, 1))
+    const vers = cible.clone().sub(milieu).applyQuaternion(inv)
+    if (vers.z < 0.05 * vers.length()) vers.z = 0.05 * vers.length()      // jamais vers l'arrière
+    // Les limites : un œil de dessin animé reste près du centre. Côté : au plus `libre` ;
+    // haut et bas : moins (les paupières et le masque cachent vite le bas de l'iris).
+    const libre = Math.min(...cotes.map((c) => Y[c].libre), 0.4) * poids
+    const doux = (x: number, m: number) => (m > 0 ? m * Math.tanh(x / m) : 0)
+    const lacet = doux(Math.atan2(vers.x, vers.z), libre)
+    const tangage = doux(Math.atan2(vers.y, Math.hypot(vers.x, vers.z)), libre * 0.6)
+    const q = new Quaternion().setFromAxisAngle(_v.set(0, 1, 0), lacet).multiply(new Quaternion().setFromAxisAngle(_v2.set(1, 0, 0), -tangage))
+    for (const c of cotes) this.orienter(this.os[Y[c].os], tete.clone().multiply(q).multiply(this.repos[Y[c].os]))
   }
 
   /**

@@ -195,6 +195,13 @@ quel par le jeu. S'il n'existe aucun plan propre, le contrôle le dit : le table
 Le seuil est de 3 mm, même pendant une seule image. Le contrôle des tableaux garde aussi la
 lecture commune du banc d'essai (`prototypes/banc-essai/outils/controle.cjs`) sur les volumes.
 
+Deux parties d'un même corps qui sont emboîtées l'une dans l'autre debout au repos (la tête de
+Plume coiffe son corps) sont dites **jointes par construction** : le contrôle les trouve tout seul,
+les annonce, et mesure entre elles des pliures au lieu de compter des traversées. Les membres
+aplatis (une aile) sont lus à leur vraie forme par le contrôle de la peau ; le contrôle commun du
+banc, lui, les voit ronds, et ce qu'il lit entre deux parties d'un même corps dont l'une est aplatie
+n'est pas compté.
+
 **Ce que le contrôle ne voit pas**, et qu'il faut regarder à l'œil : les doigts d'une même main
 entre eux ; la paupière contre l'œil ; ce qui passe entre deux points de la peau ; les retouches
 de forme (sourire) ; les **pliures** entre deux parties voisines (aisselle, coude, menton contre le

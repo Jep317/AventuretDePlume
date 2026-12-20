@@ -71,7 +71,20 @@ export async function controler(def: DefTableau, o: { plan?: Plan; dir?: string;
   if (j.pliures.length) dire(`Pliures entre parties voisines (mesurées, à juger à l'œil au-delà de 3 cm) : ${j.pliures.slice(0, 4).map((g) => `${g.quoi.replace('pliure ', '')} ${cm(g.max)}`).join(' ; ')}.`)
   dire(`Paume sur la prise : écart le plus grand ${cm(j.prise)}. Pied posé qui glisse : ${cm(j.glisse)}. Main ou pied hors de portée : ${cm(j.horsPortee)}. Poignet plié au plus de ${Math.round((j.poignet * 180) / Math.PI)}°.`)
   const rv = JSON.parse(readFileSync(`${dir}/rapport.json`, 'utf8'))
-  const volumes = { figes: rv.traversees?.longues ?? 0, endroitsFiges: rv.traversees?.endroits ?? 0, stricts: rv.strict?.traversees ?? 0, endroitsStricts: rv.strict?.endroits ?? 0 }
+  // Le contrôle commun ne connaît pas les parties jointes par construction (la tête de Plume coiffe son
+  // corps) : ce qu'il lit entre elles n'est pas compté ici, la peau les mesure comme des pliures.
+  const partieDe = (id: string) => id.split('.').slice(0, 2).join('.')
+  // Il lit aussi les membres aplatis (une aile) comme des boudins ronds : entre deux parties d'un même
+  // corps dont l'une est aplatie, c'est la peau, qui connaît la vraie forme, qui juge.
+  const plats = new Set(controle.releve.desc.filter((d) => d.plein).map((d) => d.id))
+  const memeCorps = (t: { a: string; b: string }) => t.a.split('.')[0] === t.b.split('.')[0] && T.persos.has(t.a.split('.')[0])
+  const jointe = (t: { a: string; b: string }) => controle.paireJointe.has(`${partieDe(t.a)}|${partieDe(t.b)}`) || (memeCorps(t) && (plats.has(t.a) || plats.has(t.b)))
+  const strictes = ((rv.strict?.liste ?? []) as { a: string; b: string }[]).filter((t) => !jointe(t))
+  const figees = ((rv.traversees?.liste ?? []) as { a: string; b: string }[]).filter((t) => !jointe(t))
+  const ecartees = (rv.strict?.traversees ?? 0) - strictes.length
+  if (controle.jointes.length || ecartees) dire(`Parties jointes par construction : ${controle.jointes.join(' ; ') || 'aucune'}.${ecartees ? ` ${ecartees} lectures strictes des volumes ne sont pas comptées (parties jointes, ou membre aplati que le contrôle commun lit rond) : la peau les juge.` : ''}`)
+  const endroits = (l: { a: string; b: string }[]) => new Set(l.map((t) => [partieDe(t.a), partieDe(t.b)].sort().join('|'))).size
+  const volumes = { figes: figees.length, endroitsFiges: endroits(figees), stricts: strictes.length, endroitsStricts: endroits(strictes) }
   const net = j.endroits.length === 0 && j.horsPortee < 0.001 && j.prise < 0.003 && !volumes.stricts
   dire(net ? '\nTableau PROPRE : rien ne se traverse dans ce qui est calculé.' : '\nTableau À REPRENDRE : des défauts restent.')
   const { bin: _b, releve: _r, ...reste } = j
