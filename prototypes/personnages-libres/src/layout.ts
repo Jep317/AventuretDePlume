@@ -52,6 +52,6 @@ export function deskPoint(x: number, y: number, z: number, out = new Vector3()):
 
 /** Là où Barnabé et Plume se retrouvent. */
 export const MEET = {
-  barnabe: new Vector3(0.42, 0, 0.2),
-  plume: new Vector3(-0.2, 0, 0.3),
+  barnabe: new Vector3(0.5, 0, 0.2),
+  plume: new Vector3(-0.28, 0, 0.3),
 }

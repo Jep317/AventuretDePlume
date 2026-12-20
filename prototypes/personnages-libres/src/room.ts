@@ -121,7 +121,7 @@ export interface Paper {
   tip(k: number, out: Vector3): number
 }
 
-export const SHEET = { w: 0.17, d: 0.22 }
+export const SHEET = { w: 0.2, d: 0.26 }
 
 function makePaper(): Paper {
   const W = 256

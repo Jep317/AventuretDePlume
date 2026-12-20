@@ -5,13 +5,17 @@ import { blink, faceAt, FACES, talk, type FaceKey } from './faces'
 import { DESK, DOOR, MEET } from './layout'
 import { clamp, lerp, noise, pulse, ramp, smooth, smoother } from './mathx'
 import { frameOf, makePath, OWL_GAIT, planWalk, restArms, standing, walkPose } from './poses'
-import type { Pose } from './rig'
-import { desk, hold, T, type Props } from './stage'
+import { newPose, type Pose } from './rig'
+import { SHEET } from './room'
+import { desk, hold, shift, T, type Props } from './stage'
 
 const v1 = new Vector3()
 const v2 = new Vector3()
+const PA = newPose()
+const PB = newPose()
 const DOOR_SPOT = { x: 0.06, z: -2.8 }
 const PLUME_YAW = 1.2
+const READ_YAW = 0.7
 const DOOR_OPEN = 1.42
 const wIn = planWalk(makePath([[DOOR_SPOT.x, DOOR_SPOT.z], [0.0, -1.9], [-0.2, -0.7], [MEET.plume.x, MEET.plume.z]]), OWL_GAIT, 0, PLUME_YAW, 'R')
 
@@ -78,13 +82,19 @@ export function actPlume(t: number, p: Pose, props: Props, barnabeHead: Vector3)
     p.lookHead = 0.6
     p.lookEyes = 1
   } else {
-    standing(S, MEET.plume.x, MEET.plume.z, PLUME_YAW, p)
-    const f = frameOf(p, S)
-    // Deux petits sauts de joie pour dire bonjour, et un à la fin.
+    // Deux petits sauts de joie pour dire bonjour, et deux à la fin.
     const h1 = ramp(t, T.talk - 0.05, T.talk + 0.4)
     const h2 = ramp(t, T.talk + 0.45, T.talk + 0.9)
     const h3 = ramp(t, T.read + 2.0, T.read + 2.45)
     const h4 = ramp(t, T.read + 2.5, T.read + 2.95)
+    // La lettre en main, elle se tourne un peu pour la lire, puis revient d'un saut vers Barnabé.
+    if (t < T.taken + 0.4) standing(S, MEET.plume.x, MEET.plume.z, PLUME_YAW, p)
+    else if (t < T.read + 2.0) {
+      standing(S, MEET.plume.x, MEET.plume.z, PLUME_YAW, PA)
+      standing(S, MEET.plume.x, MEET.plume.z, READ_YAW, PB)
+      shift(PA, PB, ramp(t, T.taken + 0.4, T.read + 0.1), 'R', p, 0.025)
+    } else standing(S, MEET.plume.x, MEET.plume.z, lerp(READ_YAW, PLUME_YAW, smoother(h3)), p)
+    const f = frameOf(p, S)
     const hop = Math.sin(Math.PI * h1) + Math.sin(Math.PI * h2) + Math.sin(Math.PI * h3) + Math.sin(Math.PI * h4)
     const crouch = pulse(t, T.talk - 0.3, T.talk - 0.05, T.talk - 0.05, T.talk + 0.1) + pulse(t, T.read + 1.8, T.read + 2.0, T.read + 2.0, T.read + 2.15)
     p.hip.y += 0.075 * hop - 0.02 * crouch
@@ -99,7 +109,7 @@ export function actPlume(t: number, p: Pose, props: Props, barnabeHead: Vector3)
     const reach = ramp(t, T.give + 0.9, T.give + 1.6, smoother) * (1 - ramp(t, T.taken + 0.1, T.read, smoother))
     const reading = ramp(t, T.taken + 0.5, T.read + 0.2, smoother)
     p.bend = 0.04 + 0.08 * listen1 + 0.24 * reach + 0.1 * reading
-    p.twist = -0.3 * reach
+    p.twist = 0.2 * reach
     p.pitch = 0.06 * reach
     p.headRoll = 0.16 * listen1 - 0.2 * ask
     p.headPitch = 0.22 * nod
@@ -139,13 +149,13 @@ const RX = (a: number) => new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0)
 const RY = (a: number) => new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), a)
 const Q_CARRY = RX(1.2)
 const Q_SHOW = RY(Math.PI).multiply(RX(-0.87))
-const Q_PLUME = RY(Math.PI).multiply(RX(0.62))
+const Q_PLUME = RY(Math.PI).multiply(RX(-1.2))
 const centre = new Vector3()
 const quat = new Quaternion()
 const c1 = new Vector3()
 const q1 = new Quaternion()
-const HALF_FOLD = 0.055
-const SHOW_AT = new Vector3(0.06, 0.6, 0.31)
+const HALF_FOLD = SHEET.d / 4
+const SHOW_AT = new Vector3(0.03, 0.57, 0.33)
 
 /**
  * La lettre a quatre places : sur le bureau, dans la main de Barnabé, tendue entre les deux,
@@ -174,7 +184,7 @@ export function letterState(t: number, pb: Pose, pp: Pose, props: Props): void {
   if (toPlume > 0) {
     const f = frameOf(pp, S)
     const hug = ramp(t, T.read + 1.5, T.read + 2.0)
-    f.chestPoint(0, lerp(0.05, 0.0, hug), lerp(0.215, 0.19, hug), c1)
+    f.chestPoint(0, lerp(0.14, 0.1, hug), lerp(0.27, 0.245, hug), c1)
     q1.copy(f.chestQ).multiply(Q_PLUME)
     centre.lerp(c1, toPlume)
     quat.slerp(q1, toPlume)
@@ -185,7 +195,7 @@ export function letterState(t: number, pb: Pose, pp: Pose, props: Props): void {
   // Barnabé tient le bout de la lettre qui est de son côté, jusqu'à ce que Plume l'ait bien en main.
   const holdB = ramp(t, T.take, T.take + 0.4) * (1 - ramp(t, T.taken - 0.45, T.taken - 0.05))
   if (holdB > 0) {
-    v1.set(-0.07, 0, 0).applyQuaternion(quat).add(centre)
+    v1.set(-0.085, 0, 0).applyQuaternion(quat).add(centre)
     hold(pb, BARNABE_SHAPE, 'R', v1, null, holdB, 0.05)
     pb.gripR = lerp(pb.gripR, 0.8, holdB)
     v2.set(0, 1, 0).applyQuaternion(quat)
@@ -194,24 +204,25 @@ export function letterState(t: number, pb: Pose, pp: Pose, props: Props): void {
   // Plume saisit l'autre bout de l'aile droite, puis pose l'aile gauche sur le bout libéré.
   const holdP = ramp(t, T.give + 1.15, T.give + 1.7)
   if (holdP > 0) {
-    v1.set(0.07, 0, 0).applyQuaternion(quat).add(centre)
+    v1.set(0.08, 0, -0.04).applyQuaternion(quat).add(centre)
     hold(pp, S, 'R', v1, null, holdP, 0.06)
     pp.gripR = lerp(pp.gripR, 0.8, holdP)
+    // D'abord posée sur la lettre, l'aile passe derrière elle quand Plume la redresse pour la regarder.
     v2.set(0, 1, 0).applyQuaternion(quat)
-    pp.palmR.copy(v2).multiplyScalar(-holdP)
+    pp.palmR.copy(v2).multiplyScalar(holdP * (2 * toPlume - 1))
   }
   const holdP2 = ramp(t, T.taken + 0.5, T.read + 0.1)
   if (holdP2 > 0) {
-    v1.set(-0.07, 0, 0).applyQuaternion(quat).add(centre)
+    v1.set(-0.08, 0, -0.04).applyQuaternion(quat).add(centre)
     hold(pp, S, 'L', v1, null, holdP2, 0.06)
     pp.gripL = lerp(pp.gripL, 0.8, holdP2)
     v2.set(0, 1, 0).applyQuaternion(quat)
-    pp.palmL.copy(v2).multiplyScalar(-holdP2)
+    pp.palmL.copy(v2).multiplyScalar(holdP2)
   }
   // Plume regarde la lettre, puis relève les yeux vers Barnabé.
   const readW = ramp(t, T.taken + 0.5, T.read + 0.2) * (1 - ramp(t, T.read + 1.5, T.read + 1.9))
   if (readW > 0) {
     pp.look.lerp(centre, readW)
-    pp.lookHead = lerp(pp.lookHead, 0.9, readW)
+    pp.lookHead = lerp(pp.lookHead, 0.55, readW)
   }
 }

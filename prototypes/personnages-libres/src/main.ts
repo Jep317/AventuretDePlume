@@ -20,7 +20,7 @@ renderer.toneMapping = NeutralToneMapping
 renderer.toneMappingExposure = 1.02
 
 const scene = new Scene()
-scene.background = new Color('#2B2230')
+scene.background = new Color('#E9D3B0')
 const camera = new PerspectiveCamera(30, 16 / 9, 0.1, 60)
 
 scene.add(new HemisphereLight('#FFF7EA', '#E2C29C', 1.7))

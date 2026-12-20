@@ -37,6 +37,7 @@ const CHAIR_YAW = DESK.yaw + 0.52
 const SEAT_FRONT = desk(0, 0, -0.12)
 const SEAT_Y = DESK.seat + 0.145
 const MEET_YAW = -1.2
+const GIVE_STEP = 0.08
 
 const wToBroom = planWalk(makePath([[hx, SLIPPERS.z], [-1.25, -0.72], [0.1, -1.05], [BROOM_SPOT.x, BROOM_SPOT.z]]), BADGER_GAIT, 0, Math.PI, 'L')
 const wCarry = planWalk(makePath([[BROOM_SPOT.x, BROOM_SPOT.z], [0.92, -1.4], [sweepX(0), SWEEP_Z]]), BADGER_GAIT, Math.PI, 0, 'R')
@@ -268,6 +269,7 @@ const WINDOW = new Vector3(-1.95, 1.6, -2.4)
 const DOORWAY = new Vector3(0, 0.6, -2.4)
 const CAMERA = new Vector3(0.3, 1.4, 5)
 const PAPER = desk(DESK.paper.x, DESK.top, DESK.paper.z)
+const PLUME_HEAD = new Vector3(MEET.plume.x, 0.74, MEET.plume.z)
 const lookOut = new Vector3()
 
 function lookAtKeys(t: number, keys: LookKey[], p: Pose): void {
@@ -331,7 +333,7 @@ export function actBarnabe(t: number, p: Pose, props: Props, room: Room): void {
   props.puff = 0
   props.chairZ = 0
   props.written = t >= T.writeEnd ? 1 : 0
-  props.paperFold = 0
+  props.paperFold = t >= T.fold + 1.45 ? 1 : 0
   // Le stylo dans son pot.
   const pot = desk(DESK.pot.x, DESK.top + 0.012, DESK.pot.z, v3)
   props.penTip.copy(pot)
@@ -584,28 +586,28 @@ const LOOKS: LookKey[] = [
   [T.chair, new Vector3(2.05, 0.7, -1.0), 0.6, 1],
   [T.sitDown, PAPER, 0.5, 1],
   [T.pen + 0.4, desk(DESK.pot.x, DESK.top + 0.08, DESK.pot.z), 0.7, 1],
-  [T.pen + 1.2, PAPER, 0.42, 1],
-  [T.write + 2.9, PAPER, 0.42, 1],
+  [T.pen + 1.2, PAPER, 0.3, 1],
+  [T.write + 2.9, PAPER, 0.3, 1],
   [T.write + 3.3, new Vector3(-1.5, 2.2, -1.5), 0.6, 1],
   [T.write + 3.9, new Vector3(-1.5, 2.2, -1.5), 0.5, 1],
-  [T.write + 4.2, PAPER, 0.42, 1],
-  [T.fold, PAPER, 0.42, 1],
-  [T.door + 0.6, PAPER, 0.42, 1],
+  [T.write + 4.2, PAPER, 0.3, 1],
+  [T.fold, PAPER, 0.3, 1],
+  [T.door + 0.6, PAPER, 0.3, 1],
   [T.door + 1.0, DOORWAY, 0.75, 1],
   [T.take, DOORWAY, 0.7, 1],
-  [T.take + 0.3, PAPER, 0.42, 1],
+  [T.take + 0.3, PAPER, 0.3, 1],
   [T.rise + 0.4, PAPER, 0.3, 0.8],
-  [T.toPlume + 0.6, new Vector3(-0.2, 0.75, 0.3), 0.6, 1],
-  [T.talk + 1.6, new Vector3(-0.2, 0.75, 0.3), 0.8, 1],
-  [T.talk + 2.1, new Vector3(0.2, 0.7, 0.35), 0.5, 1],
-  [T.talk + 2.9, new Vector3(-0.2, 0.75, 0.3), 0.8, 1],
-  [T.talk + 6.0, new Vector3(-0.2, 0.75, 0.3), 0.8, 1],
-  [T.talk + 6.5, DOORWAY, 0.5, 1],
-  [T.talk + 7.2, new Vector3(-0.2, 0.75, 0.3), 0.8, 1],
-  [T.give + 0.5, new Vector3(0.06, 0.6, 0.3), 0.6, 1],
-  [T.give + 1.4, new Vector3(-0.2, 0.75, 0.3), 0.8, 1],
-  [T.taken + 0.8, new Vector3(-0.15, 0.55, 0.35), 0.7, 1],
-  [T.read + 1.2, new Vector3(-0.2, 0.75, 0.3), 0.8, 1],
+  [T.toPlume + 0.6, PLUME_HEAD, 0.6, 1],
+  [T.talk + 1.6, PLUME_HEAD, 0.8, 1],
+  [T.talk + 2.1, new Vector3(0.3, 0.7, 0.35), 0.5, 1],
+  [T.talk + 2.9, PLUME_HEAD, 0.8, 1],
+  [T.talk + 6.0, PLUME_HEAD, 0.8, 1],
+  [T.talk + 6.5, new Vector3(-3, 1.1, 0.9), 0.55, 1],
+  [T.talk + 7.2, PLUME_HEAD, 0.8, 1],
+  [T.give + 0.5, new Vector3(0, 0.57, 0.33), 0.5, 1],
+  [T.give + 1.4, PLUME_HEAD, 0.8, 1],
+  [T.taken + 0.8, new Vector3(-0.2, 0.62, 0.45), 0.55, 1],
+  [T.read + 1.2, PLUME_HEAD, 0.8, 1],
 ]
 
 /** Assis au bureau. `tucked` : 0 quand la chaise est encore reculée, 1 quand il est installé. */
@@ -667,7 +669,7 @@ function atDesk(t: number, p: Pose, props: Props, room: Room): void {
   const far = clamp((tipLocal.z + SHEET.d / 2) / SHEET.d)
   p.bend = 0.16 + (0.12 + 0.1 * far) * work - 0.12 * think
   p.twist = 0.17 * work + 0.1 * reach * (1 - work)
-  p.headPitch = 0.1 * work
+  p.headPitch = -0.14 * work
   // La main droite tient le stylo.
   v2.copy(props.penTip).addScaledVector(props.penDir, PEN_GRIP)
   hold(p, S, 'R', v2, props.penDir, reach, 0.06)
@@ -693,7 +695,11 @@ function atDesk(t: number, p: Pose, props: Props, room: Room): void {
 
 /** Face à Plume : il salue, parle, écoute, répond. Rend combien il parle (0 à 1). */
 function meeting(t: number, p: Pose): number {
-  standing(S, MEET.barnabe.x, MEET.barnabe.z, MEET_YAW, p)
+  // Pour donner la lettre, il fait un pas vers Plume ; il le refait en arrière ensuite.
+  standing(S, MEET.barnabe.x, MEET.barnabe.z, MEET_YAW, A)
+  standing(S, MEET.barnabe.x + Math.sin(MEET_YAW) * GIVE_STEP, MEET.barnabe.z + Math.cos(MEET_YAW) * GIVE_STEP, MEET_YAW, B)
+  if (t < T.taken + 0.5) shift(A, B, ramp(t, T.give - 0.1, T.give + 0.85), 'L', p, 0.035)
+  else shift(B, A, ramp(t, T.taken + 0.5, T.taken + 1.5), 'R', p, 0.035)
   const f = frameOf(p, S)
   const greet = pulse(t, T.talk - 0.3, T.talk + 0.25, T.talk + 1.0, T.talk + 1.45)
   const say1 = pulse(t, T.talk + 1.5, T.talk + 1.9, T.talk + 3.3, T.talk + 3.7)
@@ -702,20 +708,20 @@ function meeting(t: number, p: Pose): number {
   const lean = ramp(t, T.give, T.give + 1.0, smoother) * (1 - ramp(t, T.taken + 0.2, T.taken + 1.2, smoother))
   const proud = ramp(t, T.taken + 0.6, T.taken + 1.5, smoother)
   const say2 = pulse(t, T.talk + 5.6, T.talk + 5.9, T.talk + 7.1, T.talk + 7.5)
-  p.bend = 0.04 + 0.08 * say1 + 0.3 * lean - 0.06 * proud
+  p.bend = 0.04 + 0.08 * say1 + 0.13 * lean - 0.06 * proud
   p.pitch = 0.08 * lean
-  p.hip.y += 0.012 * greet * Math.abs(Math.sin(t * 7)) - 0.015 * lean
-  p.headPitch = 0.22 * nod
+  p.hip.y += 0.012 * greet * Math.abs(Math.sin(t * 7)) - 0.012 * lean
+  p.headPitch = 0.22 * nod - 0.12 * lean
   p.headRoll = 0.1 * pulse(t, T.talk + 3.7, T.talk + 4.1, T.talk + 4.7, T.talk + 5.0)
-  p.twist = -0.15 * lean
+  p.twist = 0.22 * lean
   restArms(p, S)
   // La main gauche (côté caméra) fait les gestes ; la droite tient la lettre.
   f.set(p, S)
-  f.chestPoint(0.31 + 0.05 * Math.sin(t * 11), 0.44, 0.16, v1)
+  f.chestPoint(0.4 + 0.05 * Math.sin(t * 11), 0.36, 0.2, v1)
   p.handL.lerp(v1, greet)
   f.chestPoint(0.25, 0.1 + 0.035 * Math.sin(t * 8.5), 0.3, v1)
   p.handL.lerp(v1, say1)
-  f.chestPoint(0.36, 0.22, -0.12, v1).add(v2.set(-0.1, 0.06, -0.2))
+  f.chestPoint(0.24, 0.33, 0.4, v1)
   p.handL.lerp(v1, point)
   // À la fin, les deux mains se rejoignent sur le ventre.
   f.chestPoint(0.06, -0.06, 0.24, v1)
