@@ -10,7 +10,7 @@ La même chose, avec la comparaison des rôles de Blender, est dans le document
 
 | Quoi | Comment | Mesure |
 |---|---|---|
-| Un personnage à partir de sa description | `atelier/personnages/<nom>.py`, 190 à 200 lignes | 50 à 60 s, 1,8 à 1,9 Mo, 30 000 triangles, 39 os, un seul tracé |
+| Un personnage à partir de sa description | `atelier/personnages/<nom>.py`, environ 190 lignes | 50 à 60 s, 1,8 à 1,9 Mo, 30 000 triangles, 39 os, un seul tracé |
 | Son visage | yeux qui regardent, paupières, mâchoire qui s'ouvre, sourcils, six expressions nommées | les mêmes noms pour tous |
 | Une tenue peinte | une seconde image sur la même peau (pyjama de Barnabé) | 170 ko, aucune traversée possible |
 | Une pièce portée | `atelier/pieces/<nom>.py`, 20 à 55 lignes, taillée sur les ancres du personnage ; huit existent (bonnet, pyjama en relief, casquette, lunettes, écharpe, sac à dos, sacoche, bottes) | 1 à 3,5 s, 130 à 210 ko |
