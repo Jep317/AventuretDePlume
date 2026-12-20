@@ -72,6 +72,7 @@ class Personnage(Ouvrage):
         # jusqu'où les bras se lèvent dans les mouvements de la bibliothèque (au-dessus de l'horizontale) : à régler par personnage
         self.aisance = dict(salut_haut=0.25, salut_pli=1.15, joie_haut=0.75)
         self.cou = dict(lacet=0.6, haut=0.3, bas=0.5)     # jusqu'où la tête tourne, se lève, se baisse
+        self.parole = dict(rythme=1.0)                    # la vitesse de ses syllabes quand il parle (1 : celle de Barnabé)
         self.mes = {}
 
     # ── Le squelette ────────────────────────────────────────────────────────────

@@ -17,7 +17,7 @@ RACINE = os.path.dirname(ICI)
 from fabrique.atelier import fabriquer, log          # noqa: E402
 from fabrique.mouvements import bibliotheque         # noqa: E402
 
-PERSONNAGES = ['barnabe', 'plume']
+PERSONNAGES = ['barnabe', 'plume', 'margot']
 
 
 def personnage(nom):

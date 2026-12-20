@@ -148,7 +148,8 @@ async function plateau(id: string): Promise<Plateau> {
 
 // ─── L'état de la page ───────────────────────────────────────────────────────────────────────
 let P!: Plateau
-let mode: 'scene' | 'seul' = params.get('mode') === 'seul' ? 'seul' : 'scene'
+// Une page bâtie pour un seul personnage s'ouvre sur lui : VITE_PERSO=margot VITE_MODE=seul npx vite build
+let mode: 'scene' | 'seul' = (params.get('mode') ?? import.meta.env.VITE_MODE) === 'seul' ? 'seul' : 'scene'
 const atelier = { mouvement: 'repos', expression: 'neutre', parle: false, regard: true, suite: false }
 let t = 0
 let vitesse = 1
@@ -217,7 +218,7 @@ function cadrer(nom: string): void {
 
 // ─── L'atelier : mouvements, expressions, tenues, vestiaire, objets ──────────────────────────────
 const NOMS: Record<string, string> = { '': 'sans vêtement', neutre: 'neutre', content: 'content', surpris: 'surpris', triste: 'triste', fache: 'fâché', endormi: 'endormi' }
-const MVT: Record<string, string> = { repos: 'repos', pencher: 'se pencher', saluer: 'saluer', oui: 'oui', non: 'non', joie: 'joie', triste: 'triste', hausser: 'hausser les épaules', etirer: "s'étirer", sursauter: 'sursauter', incliner: "s'incliner", accroupir: "s'accroupir", montrerL: 'montrer (gauche)', montrerR: 'montrer (droite)', trepigner: 'trépigner', balancer: 'se balancer', derriere: 'regarder derrière' }
+const MVT: Record<string, string> = { repos: 'repos', pencher: 'se pencher', saluer: 'saluer', oui: 'oui', non: 'non', joie: 'joie', triste: 'triste', hausser: 'hausser les épaules', etirer: "s'étirer", sursauter: 'sursauter', incliner: "s'incliner", accroupir: "s'accroupir", montrerL: 'montrer (gauche)', montrerR: 'montrer (droite)', trepigner: 'trépigner', balancer: 'se balancer', derriere: 'regarder derrière', battre: 'battre des ailes' }
 const PREMIERS = ['repos', 'pencher', 'saluer', 'oui', 'non', 'joie', 'triste']
 /** Les six pièces du vestiaire d'essai (les autres sont la tenue de nuit de la scène). */
 const VESTIAIRE = ['casquette', 'lunettes', 'echarpe', 'sac_dos', 'sacoche', 'bottes']
@@ -403,7 +404,7 @@ function poserSeul(): void {
   if (atelier.suite && m.nom !== dernier) { dernier = m.nom; panneau() }
   b.poserPieds()
   const clin = Math.max(0, 1 - Math.abs((t % 3.1) - 0.4) / 0.09)
-  b.exprimer({ [atelier.expression]: 1 }, { paupieres: clin * 0.92, machoire: atelier.parle ? Personnage.parole(t) : 0 })
+  b.exprimer({ [atelier.expression]: 1 }, { paupieres: clin * 0.92, machoire: atelier.parle ? Personnage.parole(t, b.fiche.parole?.rythme) : 0 })
   const H = b.fiche.taille
   b.yeux(atelier.regard ? regardAtelier(t, b.fiche.yeux.L.centre[1], H) : null)
   b.pendre()
@@ -463,7 +464,7 @@ async function choisir(id: string, m = mode): Promise<void> {
 $('#persos').innerHTML = PERSOS.map((id) => `<button data-perso="${id}">${(FICHES[`../modele/${id}/${id}.json`] as Fiche).nom}</button>`).join('')
 document.querySelectorAll<HTMLButtonElement>('[data-perso]').forEach((x) => (x.onclick = () => choisir(x.dataset.perso!)))
 document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((x) => (x.onclick = () => choisir(P.id, x.dataset.mode as 'scene' | 'seul')))
-await choisir(params.get('perso') ?? PERSOS[0])
+await choisir(params.get('perso') ?? import.meta.env.VITE_PERSO ?? PERSOS[0])
 
 let avant = performance.now()
 let vues = 0
