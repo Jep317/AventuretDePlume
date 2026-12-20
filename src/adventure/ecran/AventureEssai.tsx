@@ -10,6 +10,7 @@ import type { Action, Case, Ecriture, Etat, Issue } from '../noyau/types'
 import { aidAfter, type Aide } from '../noyau/voix'
 import type { ReglagePalier } from '../socle/palier'
 import { HISTOIRE as H, keep, openSession, restartSession, type Seance } from './partie'
+import { hasTableau, Tableau } from './tableaux'
 import { hush, setVoice, speak, voiceOf, VOIX_DEPART } from './voix'
 import './ecran.css'
 
@@ -74,10 +75,11 @@ export default function AventureEssai() {
       {seance.gagne.length > 0 && <p className="av-gagne">Gagné : {seance.gagne.map((r) => (r.gemmes ? `${r.gemmes} gemmes` : plain(r.id))).join(', ')}</p>}
       {retour && <Feedback retour={retour} />}
 
+      {attente && hasTableau(scene.lieu) && <Tableau scene={scene} etat={etat} actifs={new Set()} />}
       {attente ? (
         <Step key={`${attente.moment.id}/${attente.rang}`} etat={etat} attente={attente} version={ctx.version ?? 'P1'} onStep={(reponse, r) => go(step(H, etat, ctx, reponse), r)} onLeave={() => go(leave(H, etat, ctx))} />
       ) : (
-        <Free scene={scene} onAction={(a) => go(begin(H, etat, ctx, a))} />
+        <Free scene={scene} etat={etat} onAction={(a) => go(begin(H, etat, ctx, a))} />
       )}
 
       <footer className="av-sac">
@@ -109,7 +111,7 @@ function Feedback({ retour }: { retour: Retour }) {
 }
 
 // ─── Quand l'enfant a la main ───────────────────────────────────────
-function Free({ scene, onAction }: { scene: Scene; onAction: (a: Action) => void }) {
+function Free({ scene, etat, onAction }: { scene: Scene; etat: Etat; onAction: (a: Action) => void }) {
   const [ouvert, setOuvert] = useState<string | null>(null)
   const at = (ancre: string | null) => scene.moments.filter((m) => m.ancre === ancre)
   const touch = (ancre: string) => {
@@ -127,6 +129,29 @@ function Free({ scene, onAction }: { scene: Scene; onAction: (a: Action) => void
         ))}
       </div>
     )
+
+  // Un lieu dessiné : l'enfant touche le tableau. Les sorties et les attentes restent en boutons dessous.
+  if (hasTableau(scene.lieu)) {
+    const actifs = new Set([...scene.moments.flatMap((m) => (m.ancre ? [m.ancre] : [])), ...scene.sorties.map((s) => `vers:${s.vers}`)])
+    return (
+      <main className="av-scene">
+        <Tableau scene={scene} etat={etat} actifs={actifs} onTouch={(id) => (id.startsWith('vers:') ? onAction({ type: 'aller', vers: id.slice(5) }) : touch(id))} />
+        {ouvert && chooser(ouvert)}
+        <nav className="av-sorties">
+          {scene.sorties.map((s) => (
+            <button key={s.vers} className="av-btn av-aller" onClick={() => onAction({ type: 'aller', vers: s.vers })}>
+              Aller : {plain(s.vers)}
+            </button>
+          ))}
+          {scene.attentes.map((a) => (
+            <button key={a.bouton} className="av-btn av-temps" onClick={() => onAction(a.action)}>
+              {a.bouton}
+            </button>
+          ))}
+        </nav>
+      </main>
+    )
+  }
 
   return (
     <main className="av-scene">

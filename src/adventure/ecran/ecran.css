@@ -11,6 +11,8 @@
 }
 
 .av {
+  width: 100%;
+  box-sizing: border-box;
   max-width: 720px;
   margin: 0 auto;
   padding: 12px 12px 40px;
@@ -334,4 +336,45 @@
   border-color: var(--teal-d);
   box-shadow: inset 0 0 0 2px var(--teal-d);
   font-weight: 700;
+}
+
+/* Tableaux dessinés */
+.tp {
+  display: block;
+  /* Jamais plus haut que l'écran : en paysage, le tableau se voit en entier. */
+  width: min(100%, calc(84dvh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  height: auto;
+  border-radius: 14px;
+  background: #6b4a36;
+}
+.tp-zone {
+  cursor: pointer;
+  outline: none;
+  animation: tp-appel 2.4s ease-in-out infinite;
+}
+.tp-zone:focus-visible {
+  filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 4px #f7c948);
+}
+@keyframes tp-appel {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 3px rgba(247, 201, 72, 0.5));
+  }
+  50% {
+    filter: drop-shadow(0 0 16px rgba(247, 201, 72, 1));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp-zone {
+    animation: none;
+    filter: drop-shadow(0 0 10px rgba(247, 201, 72, 0.9));
+  }
+}
+/* Écran large : le tableau prend toute la largeur disponible. */
+@media (min-width: 760px) {
+  .av {
+    max-width: min(1100px, 150vh);
+  }
 }
