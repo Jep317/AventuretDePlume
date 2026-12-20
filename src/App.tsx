@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { BADGES } from './data/rewards'
 import { useToasts } from './state/announce'
 import { SplashScreen } from './screens/SplashScreen'
@@ -29,6 +29,12 @@ export type Route =
 
 export type Go = (r: Route) => void
 
+/**
+ * Aperçu de l'aventure (build avec VITE_ADVENTURE_PREVIEW) : l'écran d'essai seul.
+ * Sans cette variable, rien de l'aventure n'entre dans le jeu.
+ */
+const AdventurePreview = import.meta.env.VITE_ADVENTURE_PREVIEW ? lazy(() => import('./adventure/ecran/AventureEssai')) : null
+
 export default function App() {
   const [route, setRoute] = useState<Route>(import.meta.env.VITE_HOUSE_PREVIEW ? { name: 'house' } : { name: 'splash' })
   const go: Go = (r) => {
@@ -37,6 +43,15 @@ export default function App() {
     window.scrollTo(0, 0)
   }
   const toasts = useToasts()
+
+  if (AdventurePreview)
+    return (
+      <div className="app">
+        <Suspense fallback={null}>
+          <AdventurePreview />
+        </Suspense>
+      </div>
+    )
 
   let screen
   switch (route.name) {

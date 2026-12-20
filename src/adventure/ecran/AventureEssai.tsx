@@ -1,0 +1,480 @@
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { COMPANION_BY_ID } from '../../data/companions'
+import { getState } from '../../state/store'
+import { begin, leave, step, waiting, type Attente } from '../noyau/actions'
+import { indexOf } from '../noyau/etat'
+import { casesOf, expectedCase, issueAt, type Geste } from '../noyau/gestes'
+import { sceneOf, type Scene } from '../noyau/scene'
+import { textToShow } from '../noyau/textes'
+import type { Action, Case, Ecriture, Etat, Issue } from '../noyau/types'
+import { aidAfter, type Aide } from '../noyau/voix'
+import type { ReglagePalier } from '../socle/palier'
+import { HISTOIRE as H, keep, openSession, restartSession, type Seance } from './partie'
+import { hush, setVoice, speak, voiceOf, VOIX_DEPART } from './voix'
+import './ecran.css'
+
+/**
+ * Écran d'essai de l'aventure, en formes neutres : des cadres et des
+ * étiquettes, aucun décor ni personnage dessiné (le dessin viendra avec les
+ * directions de Jérémie). Il montre ce que le moteur donne et lui renvoie ce
+ * que l'enfant touche ; il ne décide jamais si un geste est juste.
+ */
+
+const ix = indexOf(H)
+const today = () => new Date().toISOString().slice(0, 10)
+const seed = () => Math.floor(Math.random() * 2 ** 31)
+
+/** Nom lisible d'un identifiant des fiches, faute de nom écrit : « village.poste » → « poste ». */
+const plain = (id: string) => (id.split('.').pop() ?? id).replace(/-/g, ' ')
+const nameOf = (id: string) => ix.personnages.get(id)?.nom ?? ix.objets.get(id)?.nom ?? plain(id)
+const fontOf = (e: Ecriture | undefined) => (e === 'attachee' ? 'av-attachee' : 'av-imprimerie')
+
+const NOM_AIDE: Record<Aide, string> = { situer: 'situer', comparer: 'comparer', decouper: 'découper en syllabes', 'lire-ensemble': 'lire ensemble' }
+
+function player(reglage: ReglagePalier) {
+  const s = getState()
+  return { compagnon: s.companion, etoiles: Object.fromEntries(Object.entries(s.progress).map(([id, p]) => [id, p.bestStars])), reglage }
+}
+
+interface Retour {
+  montre?: string
+  dit?: { qui: string; texte: string }
+}
+
+export default function AventureEssai() {
+  const [reglage, setReglage] = useState<ReglagePalier>('auto')
+  const [seance, setSeance] = useState<Seance>(() => openSession(localStorage, player('auto'), seed()))
+  const [retour, setRetour] = useState<Retour | null>(null)
+  const { etat, ctx } = seance
+  const attente = waiting(H, etat, ctx)
+  const scene = useMemo(() => sceneOf(H, etat, ctx), [etat, ctx])
+
+  const go = (suivant: Etat, r: Retour | null = null) => {
+    hush()
+    setRetour(r)
+    if (r?.dit) speak(r.dit.qui, r.dit.texte)
+    setSeance(keep(localStorage, seance, suivant, today()))
+  }
+  const changeLevel = (r: ReglagePalier) => {
+    setReglage(r)
+    setSeance(openSession(localStorage, player(r), seed()))
+  }
+
+  return (
+    <div className="av">
+      <header className="av-tete">
+        <strong>
+          {scene.nomDuJour}, {plain(scene.moment)}
+        </strong>
+        <span>{plain(scene.lieu)}</span>
+        <span className="av-gains">{seance.data.gains.gemmes} gemmes dans l’essai</span>
+      </header>
+
+      {!seance.enregistre && <p className="av-note">Le navigateur refuse d’enregistrer : la partie continue, mais elle ne sera pas gardée.</p>}
+      {seance.gagne.length > 0 && <p className="av-gagne">Gagné : {seance.gagne.map((r) => (r.gemmes ? `${r.gemmes} gemmes` : plain(r.id))).join(', ')}</p>}
+      {retour && <Feedback retour={retour} />}
+
+      {attente ? (
+        <Step key={`${attente.moment.id}/${attente.rang}`} etat={etat} attente={attente} version={ctx.version ?? 'P1'} onStep={(reponse, r) => go(step(H, etat, ctx, reponse), r)} onLeave={() => go(leave(H, etat, ctx))} />
+      ) : (
+        <Free scene={scene} onAction={(a) => go(begin(H, etat, ctx, a))} />
+      )}
+
+      <footer className="av-sac">
+        <span>Dans la sacoche :</span>
+        {scene.sacoche.length === 0 ? <em>rien</em> : scene.sacoche.map((o) => <span key={o} className="av-objet">{nameOf(o)}</span>)}
+        {scene.mains.map((o) => (
+          <span key={o} className="av-objet av-main">
+            dans les mains : {nameOf(o)}
+          </span>
+        ))}
+      </footer>
+
+      <Tools reglage={reglage} version={ctx.version ?? 'P1'} compagnon={ctx.compagnon} onLevel={changeLevel} onRestart={() => setSeance(restartSession(localStorage, seance, seed()))} />
+    </div>
+  )
+}
+
+function Feedback({ retour }: { retour: Retour }) {
+  return (
+    <div className="av-retour">
+      {retour.montre && <p className="av-image">{retour.montre}</p>}
+      {retour.dit && (
+        <p className="av-bulle">
+          <b>{nameOf(retour.dit.qui)}</b> {retour.dit.texte}
+        </p>
+      )}
+    </div>
+  )
+}
+
+// ─── Quand l'enfant a la main ───────────────────────────────────────
+function Free({ scene, onAction }: { scene: Scene; onAction: (a: Action) => void }) {
+  const [ouvert, setOuvert] = useState<string | null>(null)
+  const at = (ancre: string | null) => scene.moments.filter((m) => m.ancre === ancre)
+  const touch = (ancre: string) => {
+    const ms = at(ancre)
+    if (ms.length === 1) onAction({ type: 'jouer', moment: ms[0].id, branches: [] })
+    else if (ms.length > 1) setOuvert(ouvert === ancre ? null : ancre)
+  }
+  const chooser = (ancre: string) =>
+    ouvert === ancre && (
+      <div className="av-plusieurs">
+        {at(ancre).map((m) => (
+          <button key={m.id} className="av-btn" onClick={() => onAction({ type: 'jouer', moment: m.id, branches: [] })}>
+            {plain(m.id)}
+          </button>
+        ))}
+      </div>
+    )
+
+  return (
+    <main className="av-scene">
+      <section className="av-lieu">
+        {scene.personnages.map((p) => (
+          <div key={p}>
+            <button className={`av-perso${at(p).length ? ' av-actif' : ''}`} disabled={!at(p).length} onClick={() => touch(p)}>
+              <b>{nameOf(p)}</b>
+              <small>{ix.personnages.get(p)?.espece}</small>
+            </button>
+            {chooser(p)}
+          </div>
+        ))}
+        {scene.elements.map((e) => (
+          <div key={e.id} className={e.cases.length > 0 ? 'av-large' : undefined}>
+            <button className={`av-element${at(e.id).length ? ' av-actif' : ''}`} disabled={!at(e.id).length} onClick={() => touch(e.id)}>
+              <b>{plain(e.id)}</b>
+              <small>{plain(e.etat)}</small>
+              {e.cases.length > 0 && <Cases cases={e.cases} ecriture={ix.elements.get(e.id)?.ecriture} />}
+            </button>
+            {chooser(e.id)}
+          </div>
+        ))}
+        {at(null).map((m) => (
+          <button key={m.id} className="av-btn" onClick={() => onAction({ type: 'jouer', moment: m.id, branches: [] })}>
+            {plain(m.id)}
+          </button>
+        ))}
+      </section>
+
+      <nav className="av-sorties">
+        {scene.sorties.map((s) => (
+          <button key={s.vers} className="av-btn av-aller" onClick={() => onAction({ type: 'aller', vers: s.vers })}>
+            Aller : {plain(s.vers)}
+            {s.par ? ` (${plain(s.par)})` : ''}
+          </button>
+        ))}
+        {scene.attentes.map((a) => (
+          <button key={a.bouton} className="av-btn av-temps" onClick={() => onAction(a.action)}>
+            {a.bouton}
+          </button>
+        ))}
+      </nav>
+    </main>
+  )
+}
+
+function Cases({ cases, ecriture, vise, estompees, bonne }: { cases: Case[]; ecriture?: Ecriture; vise?: (id: string) => void; estompees?: Set<string>; bonne?: string | null }) {
+  return (
+    <span className="av-cases">
+      {cases.map((c) => (
+        <span
+          key={c.id}
+          data-case={c.id}
+          role={vise ? 'button' : undefined}
+          className={`av-case ${fontOf(ecriture)}${estompees?.has(c.id) ? ' av-estompe' : ''}${bonne === c.id ? ' av-montree' : ''}`}
+          onClick={vise ? () => vise(c.id) : undefined}
+        >
+          {c.etiquette ?? <i className="av-manque">sans nom</i>}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+// ─── Un moment en cours, pas à pas ──────────────────────────────────
+interface StepProps {
+  etat: Etat
+  attente: Attente
+  version: 'P1' | 'P3' | 'P5'
+  onStep: (reponse?: string, retour?: Retour | null) => void
+  onLeave: () => void
+}
+
+function Step({ etat, attente, version, onStep, onLeave }: StepProps) {
+  const { pas } = attente
+  // Une réplique se dit toute seule quand elle arrive ; un texte à lire, jamais.
+  useEffect(() => {
+    if (pas.t === 'dit') speak(pas.qui, pas.texte)
+  }, [pas])
+
+  let corps
+  if (pas.t === 'temps') corps = <p className="av-image">{pas.montre}</p>
+  else if (pas.t === 'dit')
+    corps = (
+      <p className="av-bulle">
+        <b>{nameOf(pas.qui)}</b> {pas.texte}
+        <button className="av-son" aria-label="Réécouter" onClick={() => speak(pas.qui, pas.texte)}>
+          ♪
+        </button>
+      </p>
+    )
+  else if (pas.t === 'defi') corps = <Reading etat={etat} defi={pas.defi} version={version} />
+  else if (pas.t === 'a-ecrire') corps = <p className="av-a-ecrire">Texte à écrire : {pas.quoi}</p>
+  else if (pas.t === 'choix')
+    corps = (
+      <div className="av-choix">
+        {pas.options
+          .filter((o) => attente.reponses.includes(o.id))
+          .map((o) => (
+            <button key={o.id} className="av-btn" onClick={() => onStep(o.id)}>
+              {o.bouton}
+            </button>
+          ))}
+      </div>
+    )
+  else if (pas.t === 'geste') corps = <Gesture etat={etat} attente={attente} pas={pas} version={version} onStep={onStep} />
+
+  const seul = pas.t !== 'geste' && pas.t !== 'choix'
+  return (
+    <main className="av-pas">
+      {corps}
+      <div className="av-suite">
+        {attente.quittable && (
+          <button className="av-btn av-quitter" onClick={onLeave}>
+            Plus tard
+          </button>
+        )}
+        {seul && (
+          <button className="av-btn av-continuer" onClick={() => onStep()}>
+            Continuer
+          </button>
+        )}
+      </div>
+    </main>
+  )
+}
+
+/** Un texte à lire : sur son papier, dans son écriture. La voix ne le lit pas, sauf s'il se lit avec Plume. */
+function Reading({ etat, defi, version }: { etat: Etat; defi: string; version: 'P1' | 'P3' | 'P5' }) {
+  const d = ix.defis.get(defi)
+  const texte = textToShow(H, etat, defi, version)
+  if (!d) return null
+  return (
+    <div className="av-lecture">
+      {texte ? <p className={`av-papier ${fontOf(d.consigne)}`}>{texte.texte}</p> : <p className="av-a-ecrire">Texte à écrire : {d.versions[version]?.aEcrire ?? d.but}</p>}
+      {d.attendu.type === 'accompagne' && texte ? (
+        <button className="av-btn" onClick={() => speak('plume', texte.texte, true)}>
+          Lire avec Plume
+        </button>
+      ) : (
+        d.attendu.type !== 'accompagne' && <p className="av-note">Réponse attendue ({d.attendu.type}) : pas encore à l’écran, « Continuer » passe.</p>
+      )}
+    </div>
+  )
+}
+
+/** Un geste : glisser l'objet vers une case (ou le toucher, puis toucher la case), ou toucher ce qui est visé. */
+function Gesture({ etat, attente, pas, version, onStep }: { etat: Etat; attente: Attente; pas: Geste; version: 'P1' | 'P3' | 'P5'; onStep: StepProps['onStep'] }) {
+  const cases = casesOf(H, pas)
+  const bonne = expectedCase(H, pas)
+  const [pris, setPris] = useState(false)
+  const [rappel, setRappel] = useState(false)
+  const aide = aidAfter(attente.aides)
+  const answer = (issue: Issue | undefined) => issue && onStep(issue.id, issue.montre || issue.dit ? { montre: issue.montre, dit: issue.dit } : null)
+
+  // Sans case à viser : l'enfant touche ce que le geste vise (plusieurs issues : une par bouton).
+  if (bonne === null) {
+    const issues = pas.issues.filter((o) => attente.reponses.includes(o.id))
+    return (
+      <div className="av-geste">
+        <p className="av-note">
+          Geste : {pas.geste} sur « {nameOf(pas.sur)} »{pas.objet ? `, avec ${nameOf(pas.objet)}` : ''}
+        </p>
+        {issues.map((o) => (
+          <button key={o.id} className="av-element av-actif" onClick={() => answer(o)}>
+            <b>{issues.length === 1 ? nameOf(pas.sur) : plain(o.id)}</b>
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  const d = pas.defi ? ix.defis.get(pas.defi) : undefined
+  const texte = pas.defi ? textToShow(H, etat, pas.defi, version, pas.objet) : null
+  const aim = (id: string) => answer(pas.issues.find((o) => o.id === issueAt(H, pas, id)))
+  // Première aide : on montre où chercher (la moitié des cases où se trouve la bonne).
+  const moitie = Math.ceil(cases.length / 2)
+  const rang = cases.findIndex((c) => c.id === bonne)
+  const estompees = aide ? new Set(cases.filter((_, i) => i < moitie !== rang < moitie).map((c) => c.id)) : undefined
+
+  return (
+    <div className="av-geste">
+      {aide && (
+        <p className="av-aide">
+          Aide {attente.aides} : {NOM_AIDE[aide]}
+          {(aide === 'comparer' || aide === 'decouper') && ' (sa forme reste à construire)'}
+          {aide === 'lire-ensemble' && texte && (
+            <button className="av-btn" onClick={() => speak('plume', texte.texte, true)}>
+              Lire avec Plume
+            </button>
+          )}
+        </p>
+      )}
+      <Letter texte={texte?.texte} ecriture={d?.consigne} nom={pas.objet ? nameOf(pas.objet) : ''} pris={pris} onTake={() => setPris(!pris)} onDrop={aim} />
+      <div className="av-element av-cible">
+        <b>{plain(pas.sur)}</b>
+        <Cases
+          cases={cases}
+          ecriture={ix.elements.get(pas.sur)?.ecriture}
+          estompees={estompees}
+          bonne={aide === 'lire-ensemble' ? bonne : null}
+          vise={(id) => {
+            if (pris) aim(id)
+            else setRappel(true)
+          }}
+        />
+      </div>
+      {rappel && !pris && <p className="av-note">Touche d’abord la lettre, puis la case. Ou fais-la glisser.</p>}
+    </div>
+  )
+}
+
+/** La lettre tenue : elle se glisse du doigt, ou se choisit d'un toucher. */
+function Letter({ texte, ecriture, nom, pris, onTake, onDrop }: { texte?: string; ecriture?: Ecriture; nom: string; pris: boolean; onTake: () => void; onDrop: (caseId: string) => void }) {
+  const ref = useRef<HTMLButtonElement>(null)
+  const debut = useRef<{ x: number; y: number; loin: boolean } | null>(null)
+  const move = (e: ReactPointerEvent) => {
+    const d = debut.current
+    if (!d || !ref.current) return
+    const dx = e.clientX - d.x
+    const dy = e.clientY - d.y
+    if (Math.hypot(dx, dy) > 10) d.loin = true
+    if (d.loin) ref.current.style.transform = `translate(${dx}px, ${dy}px)`
+  }
+  const up = (e: ReactPointerEvent) => {
+    const d = debut.current
+    debut.current = null
+    if (!d || !ref.current) return
+    ref.current.style.transform = ''
+    if (!d.loin) return onTake()
+    // Ce qui se trouve sous le doigt, la lettre mise de côté le temps de regarder.
+    ref.current.style.pointerEvents = 'none'
+    const dessous = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-case]')
+    ref.current.style.pointerEvents = ''
+    const id = dessous?.getAttribute('data-case')
+    if (id) onDrop(id)
+  }
+  return (
+    <button
+      ref={ref}
+      className={`av-lettre${pris ? ' av-prise' : ''}`}
+      aria-pressed={pris}
+      onPointerDown={(e) => {
+        debut.current = { x: e.clientX, y: e.clientY, loin: false }
+        e.currentTarget.setPointerCapture(e.pointerId)
+      }}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={() => {
+        debut.current = null
+        if (ref.current) ref.current.style.transform = ''
+      }}
+      // Au clavier : Entrée ou Espace choisit la lettre, comme un toucher.
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onTake()
+        }
+      }}
+    >
+      {texte ? <span className={fontOf(ecriture)}>{texte}</span> : <i className="av-manque">enveloppe à écrire</i>}
+      <small>{nom}</small>
+    </button>
+  )
+}
+
+// ─── Outils de l'essai (pour le parent) ─────────────────────────────
+const ESSAIS: { qui: string; texte: string; source: string }[] = [
+  { qui: 'plume', texte: 'Relis le mot de Margot.', source: 'réplique des fiches' },
+  { qui: 'barnabe', texte: 'Hmpf. Une chouette facteur ? … Bon. On n’a pas le choix.', source: 'réplique des fiches' },
+  { qui: 'margot', texte: 'Une nouvelle ! Une nouvelle !', source: 'réplique des fiches' },
+  // Milo n'a encore aucune réplique écrite : une phrase d'essai, qui n'est pas un texte de l'histoire.
+  { qui: 'milo', texte: 'Bonjour, je m’appelle Milo.', source: 'phrase d’essai, hors histoire' },
+]
+
+function Tools({ reglage, version, compagnon, onLevel, onRestart }: { reglage: ReglagePalier; version: string; compagnon: string; onLevel: (r: ReglagePalier) => void; onRestart: () => void }) {
+  const [, redraw] = useState(0)
+  const [sur, setSur] = useState(false)
+  const paliers: ReglagePalier[] = ['auto', 1, 2, 3, 4, 5]
+  return (
+    <details className="av-outils">
+      <summary>Outils de l’essai (parent)</summary>
+
+      <h3>Essai des voix</h3>
+      {ESSAIS.map((e) => {
+        const v = voiceOf(e.qui)
+        const set = (pitch: number, rate: number) => {
+          setVoice(e.qui, { pitch, rate })
+          redraw((n) => n + 1)
+        }
+        return (
+          <div key={e.qui} className="av-voix">
+            <p>
+              <b>{nameOf(e.qui)}</b> « {e.texte} » <small>({e.source})</small>
+            </p>
+            <label>
+              Hauteur {v.pitch.toFixed(2)}
+              <input type="range" min={0.3} max={2} step={0.05} value={v.pitch} onChange={(x) => set(Number(x.target.value), v.rate)} />
+            </label>
+            <label>
+              Vitesse {v.rate.toFixed(2)}
+              <input type="range" min={0.6} max={1.4} step={0.05} value={v.rate} onChange={(x) => set(v.pitch, Number(x.target.value))} />
+            </label>
+            <button className="av-btn" onClick={() => speak(e.qui, e.texte)}>
+              Écouter
+            </button>
+            <button className="av-btn av-quitter" onClick={() => set(VOIX_DEPART[e.qui].pitch, VOIX_DEPART[e.qui].rate)}>
+              Revenir au départ
+            </button>
+          </div>
+        )
+      })}
+
+      <h3>Longueur des textes</h3>
+      <p className="av-note">
+        Compagnon : {COMPANION_BY_ID[compagnon as keyof typeof COMPANION_BY_ID]?.name ?? compagnon}. Version montrée : {version}. Un texte déjà lu garde sa version.
+      </p>
+      <div className="av-choix">
+        {paliers.map((p) => (
+          <button key={p} className={`av-btn${p === reglage ? ' av-choisi' : ''}`} aria-pressed={p === reglage} onClick={() => onLevel(p)}>
+            {p === 'auto' ? 'D’après les étoiles' : `Palier ${p}`}
+          </button>
+        ))}
+      </div>
+
+      <h3>Partie d’essai</h3>
+      {sur ? (
+        <div className="av-choix">
+          <button
+            className="av-btn av-continuer"
+            onClick={() => {
+              setSur(false)
+              onRestart()
+            }}
+          >
+            Oui, recommencer cette partie
+          </button>
+          <button className="av-btn" onClick={() => setSur(false)}>
+            Non
+          </button>
+        </div>
+      ) : (
+        <button className="av-btn" onClick={() => setSur(true)}>
+          Recommencer la partie de ce compagnon
+        </button>
+      )}
+      <p className="av-note">L’essai a sa propre sauvegarde : le jeu habituel n’est ni lu ni modifié, sauf les étoiles, qui sont seulement lues.</p>
+    </details>
+  )
+}
