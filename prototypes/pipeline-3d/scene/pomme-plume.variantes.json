@@ -20,7 +20,7 @@
   "penche": 0,
   "horsPortee": 0,
   "essais": 1,
-  "secondes": 19.4
+  "secondes": 12.5
  },
  {
   "nom": "objet plus près du bord",
@@ -43,7 +43,7 @@
   "penche": 0,
   "horsPortee": 0,
   "essais": 9,
-  "secondes": 22.2
+  "secondes": 18.7
  },
  {
   "nom": "objet plus loin sur le meuble",
@@ -69,7 +69,7 @@
   "penche": 0,
   "horsPortee": 0,
   "essais": 95,
-  "secondes": 64.8
+  "secondes": 46.4
  },
  {
   "nom": "objet plus à droite",
@@ -92,7 +92,7 @@
   "penche": 0,
   "horsPortee": 0,
   "essais": 6,
-  "secondes": 21
+  "secondes": 14.9
  },
  {
   "nom": "objet devant lui",
@@ -118,7 +118,7 @@
   "penche": 0,
   "horsPortee": 0,
   "essais": 60,
-  "secondes": 35.4
+  "secondes": 31.6
  },
  {
   "nom": "petit objet (trois quarts)",
@@ -141,7 +141,7 @@
   "penche": 0,
   "horsPortee": 0,
   "essais": 1,
-  "secondes": 16.4
+  "secondes": 11.9
  },
  {
   "nom": "gros objet (un tiers de plus)",
@@ -164,7 +164,7 @@
   "penche": 0,
   "horsPortee": 0,
   "essais": 1,
-  "secondes": 17.1
+  "secondes": 10.7
  },
  {
   "nom": "main gauche, objet à gauche",
@@ -187,7 +187,7 @@
   "penche": 0,
   "horsPortee": 0,
   "essais": 10,
-  "secondes": 26.5
+  "secondes": 18.4
  },
  {
   "nom": "personnage plus loin du meuble",
@@ -210,6 +210,6 @@
   "penche": 0,
   "horsPortee": 0,
   "essais": 11,
-  "secondes": 18.4
+  "secondes": 13.4
  }
 ]
