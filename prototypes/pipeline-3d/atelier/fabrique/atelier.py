@@ -445,6 +445,8 @@ def fabriquer(o, out, base=None, mouvements=None):
         fiche['os'] = {nom: dict(tete=L(b['tete']), bout=L(b['bout']), parent=b['parent']) for nom, b in o.bones.items() if b['deform']}
         fiche['charnieres'] = {nom: dict(axe=L(h['axe']), de=round(h['de'], 4), a=round(h['a'], 4)) for nom, h in o.hinges.items()}
     fiche['volumes'] = volumes
+    if o.genre == 'personnage' and WEIGHTS:
+        rayons_peau(o, VERTS, WEIGHTS)
     fiche.update(renseignements(o))
     if clips:
         fiche['mouvements'] = clips
@@ -461,13 +463,45 @@ def fabriquer(o, out, base=None, mouvements=None):
     return fiche
 
 
+def rayons_peau(o, VERTS, WEIGHTS):
+    """Le vrai rayon de la peau de chaque doigt et du pouce (98 % des points de la peau d'une phalange en
+    sont à moins), écrit dans la fiche (rPeau) à côté du rayon des formes (r). La peau fondue est plus
+    grosse que les formes (1 à 3 mm au bout des doigts) : un geste qui serre une chose mince entre deux
+    doigts doit le savoir, sinon les doigts entrent dans la chose (audit de la poste, 21/12)."""
+    noms = list(WEIGHTS)
+    G = np.zeros((len(VERTS), len(noms)))
+    for j, nom in enumerate(noms):
+        for idx, w in WEIGHTS[nom]:
+            G[idx, j] = w
+    qui = np.argmax(G, axis=1)
+
+    def rayon(os_):
+        r = 0.0
+        for nom in os_:
+            if nom not in noms:
+                continue
+            P = VERTS[qui == noms.index(nom)]
+            if not len(P):
+                continue
+            a, b = o.bones[nom]['tete'], o.bones[nom]['bout']
+            ab = b - a
+            t = np.clip((P - a) @ ab / (ab @ ab), 0, 1)
+            r = max(r, float(np.percentile(np.linalg.norm(P - (a + t[:, None] * ab), axis=1), 98)))
+        return round(r, 5)
+    for m in o.info['mains'].values():
+        for c in m['chaine']:
+            c['rPeau'] = rayon(c['os'])
+        m['pouce']['rPeau'] = rayon([m['pouce']['os']])
+
+
 def renseignements(o):
     """Les renseignements propres à chaque genre d'ouvrage, arrondis pour la fiche."""
     i, r = o.info, {}
     if o.genre == 'personnage':
         r['mains'] = {nom: dict(os=m['os'], poignet=L(m['poignet']), doigts=L(m['doigts']), paume=L(m['paume']), travers=L(m['travers']), centre=L(m['centre']), demiEpaisseur=m['demiEpaisseur'],
-                                chaine=[dict(base=L(c['base']), dir=L(c['dir']), axe=L(c['axe']), len=c['len'], r=round(c['r'], 5), os=c['os']) for c in m['chaine']],
-                                pouce=dict(base=L(m['pouce']['base']), dir=L(m['pouce']['dir']), len=m['pouce']['len'], r=m['pouce']['r'], os=m['pouce']['os'])) for nom, m in i['mains'].items()}
+                                forme=dict(centre=L(m['forme']['centre']), rayons=[round(x, 4) for x in m['forme']['rayons']]),
+                                chaine=[dict(base=L(c['base']), dir=L(c['dir']), axe=L(c['axe']), len=c['len'], r=round(c['r'], 5), rPeau=c.get('rPeau', round(c['r'], 5)), os=c['os']) for c in m['chaine']],
+                                pouce=dict(base=L(m['pouce']['base']), dir=L(m['pouce']['dir']), len=m['pouce']['len'], r=m['pouce']['r'], rPeau=m['pouce'].get('rPeau', m['pouce']['r']), os=m['pouce']['os'])) for nom, m in i['mains'].items()}
         r['bras'] = {nom: dict(epaule=L(b['epaule']), coude=L(b['coude']), poignet=L(b['poignet']), charniere=L(b['charniere']), os=b['os']) for nom, b in i['bras'].items()}
         r['pieds'] = {nom: dict(cheville=L(b['cheville']), hanche=L(b['hanche']), genou=L(b['genou']), os=b['os']) for nom, b in i['pieds'].items()}
         r['yeux'] = {nom: dict(centre=L(b['centre']), regard=L(b['regard']), pivot=L(b['pivot']), haut=L(b['haut']), os=b['os'], libre=b['libre']) for nom, b in i['yeux'].items()}

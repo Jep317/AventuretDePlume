@@ -100,16 +100,15 @@ l'œil ; ce qui passe entre deux points de la peau ; les retouches de forme.
   fabrique à l'atelier, avec sa fiche ; la mise en scène (placement, sol, ciel, lumières, ombres)
   reste dans three.js, décrite dans le fichier du tableau. La roue Blender utilisée n'a pas de
   moteur de rendu : pas d'éclairage précalculé par cette voie. Aucun décor n'a été fabriqué.
-- **D'autres gestes** : seul « prendre, montrer, reposer » existe. Manquent tendre, poser ailleurs,
-  prise en pince (lettre), prise à deux mains (colis), s'asseoir, marcher.
+- **D'autres gestes** : « prendre, montrer, reposer » et, depuis la poste, « donner, glisser » avec la
+  pince (lettre). Manquent poser ailleurs, prise à deux mains (colis), s'asseoir, marcher.
 - **Le vestiaire** : l'essai est fait (six pièces, une par emplacement, `VESTIAIRE-ESSAI.md`). Une
   pièce coûte 30 à 55 lignes et passe d'un personnage à l'autre quand les corps se ressemblent. Il
   reste à enrichir les ancres (place disponible au cou, doigts de pied, ce qui dépasse de la tête),
   à faire éviter un bras aux pièces souples, et à corriger la sacoche de Barnabé sur les deux
   mouvements où elle le traverse. Rien du vestiaire du jeu n'a été converti.
-- **Les gestes avec les nouveaux objets** : la lettre, le colis, la chaise et la boîte aux lettres
-  sont fabriqués avec leurs points de prise déclarés (pince, deux mains, assise, fente), mais aucun
-  geste ne s'en sert encore.
+- **Les gestes avec les nouveaux objets** : la lettre (pince) et la boîte aux lettres (fente) servent
+  à la poste ; le colis (deux mains) et la chaise (assise) attendent leur geste.
 - **Le poids** : la page d'aperçu fait 10,2 Mo (4,3 Mo compressée) parce qu'elle contient tout le
   dossier `modele/`, vestiaire compris. Un allègement des modèles est essayé et mesuré (`POIDS.md` :
   Barnabé 1 807 ko vers 1 195 ko, contrôle identique), pas branché.

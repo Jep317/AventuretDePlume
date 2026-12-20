@@ -22,7 +22,7 @@ import { LARGEUR, type Releve, type Tableau } from './tableau'
 export interface Defaut { quoi: string; d: number }
 export const SEUIL = 0.003
 
-interface Peau { mesh: SkinnedMesh; PA: Float32Array; IA: Uint16Array; WA: Float32Array; PI: Uint8Array; W: Float32Array; n: number }
+interface Peau { mesh: SkinnedMesh; PA: Float32Array; IA: Uint16Array; WA: Float32Array; PI: Uint8Array; W: Float32Array; n: number; aretes: Uint32Array }
 interface Corps { id: string; p: Personnage; peaux: Peau[]; parties: string[]; propres: number[]; autres: number[]; VOIS: Uint8Array; repos: Map<number, number>[]; loin: Uint8Array[]; voisines: Set<string> }
 /** Une pliure : la peau d'une partie qui entre dans la partie voisine, alors qu'au repos elle en était à plus de 1,5 cm. */
 export const PLIURE = 'pliure'
@@ -35,6 +35,28 @@ export const PLIURE_A_VOIR = 0.03
 const EMBOITE = 0.005
 const JOINTES = 1
 /** Ne garde, parmi les défauts d'une image, que ceux qui comptent : les traversées. Les pliures sont rapportées à part. */
+/** Un objet est MINCE quand sa plus petite demi-épaisseur est sous le seuil (la lettre : 2 mm). Un point de peau
+ *  ne peut jamais y être enfoncé de plus de 3 mm : le seuil commun ne le verrait jamais. Il est donc jugé autrement
+ *  (voir `image`) : un point de peau enfoncé de plus de la moitié de sa demi-épaisseur, ou une arête de la peau qui
+ *  passe le plan du milieu de l'objet, à l'intérieur de son contour. */
+export const MINCE = SEUIL
+/** OS=1 dans l'environnement : un objet mince traversé dit aussi par quel os (quel doigt). */
+const OS = typeof process !== 'undefined' && !!process.env?.OS
+/** Les arêtes d'un maillage (chaque paire de points reliés, une fois). */
+function aretes(index: ArrayLike<number> | null, n: number): Uint32Array {
+  const vu = new Set<number>()
+  const out: number[] = []
+  const tri = index ?? Array.from({ length: n }, (_, i) => i)
+  for (let t = 0; t + 2 < tri.length; t += 3) {
+    for (const [a, b] of [[tri[t], tri[t + 1]], [tri[t + 1], tri[t + 2]], [tri[t + 2], tri[t]]]) {
+      const k = a < b ? a * n + b : b * n + a
+      if (vu.has(k)) continue
+      vu.add(k)
+      out.push(a, b)
+    }
+  }
+  return Uint32Array.from(out)
+}
 export const quiComptent = (l: Defaut[]) => l.filter((d) => !d.quoi.startsWith(PLIURE))
 
 export class Controle {
@@ -44,6 +66,10 @@ export class Controle {
   private readonly ROT: Float32Array
   private readonly BOULE: Float32Array
   private readonly PLEIN: Float32Array
+  /** Le seuil de chaque volume : 3 mm, ou la moitié de sa demi-épaisseur pour un objet plus mince. */
+  private readonly SV: Float32Array
+  /** Les objets minces (boîtes), et l'axe de leur épaisseur. */
+  private readonly minces: { j: number; axe: number; h: number }[] = []
   private readonly corps: Corps[] = []
   /** Le nombre de points de peau relus à chaque image. */
   points = 0
@@ -93,7 +119,7 @@ export class Controle {
           if (j < 0) j = parties.push(nom) - 1
           PI[i] = j
         }
-        peaux.push({ mesh, PA: Float32Array.from(g.attributes.position.array as ArrayLike<number>), IA, WA, PI, W: new Float32Array(n * 3), n })
+        peaux.push({ mesh, PA: Float32Array.from(g.attributes.position.array as ArrayLike<number>), IA, WA, PI, W: new Float32Array(n * 3), n, aretes: aretes(g.index?.array ?? null, n) })
         this.points += n
       }
       const propres = desc.map((d, i) => (d.qui === id ? i : -1)).filter((i) => i >= 0)
@@ -102,7 +128,16 @@ export class Controle {
       parties.forEach((a, ia) => { for (const j of propres) VOIS[ia * this.NV + j] = a === desc[j].partie ? 2 : voisines.has(`${a}|${desc[j].partie}`) ? 1 : 0 })
       this.corps.push({ id, p, peaux, parties, propres, autres, VOIS, voisines, repos: peaux.map(() => new Map()), loin: peaux.map((s) => new Uint8Array(s.n * this.NV)) })
     }
+    this.SV = new Float32Array(this.NV).fill(SEUIL)
     this.reference()
+    // Les seuils des objets, d'après leurs mesures (relues au repos : elles ne changent pas).
+    desc.forEach((d, j) => {
+      if (d.genre !== 'objet' && d.genre !== 'meuble') return
+      const o = j * LARGEUR
+      const h = this.K[j] === 'c' ? this.D[o + 6] : Math.min(this.D[o + 7], this.D[o + 8], this.D[o + 9])
+      this.SV[j] = Math.min(SEUIL, h / 2)
+      if (this.K[j] === 'b' && h < MINCE) this.minces.push({ j, axe: [7, 8, 9].findIndex((k) => this.D[o + k] === h), h })
+    })
   }
 
   /** Ce que chaque personnage se recouvre lui-même, debout au repos. */
@@ -216,6 +251,19 @@ export class Controle {
     }
   }
 
+  /** Pour une boîte : rend une fonction qui donne les coordonnées d'un point dans son repère, ou null s'il est loin. */
+  private local(i: number): (x: number, y: number, z: number) => [number, number, number] | null {
+    const { ROT, BOULE } = this
+    const q = i * 4
+    const r = i * 9
+    const R = BOULE[q + 3] + 0.05
+    return (x, y, z) => {
+      const ex = x - BOULE[q], ey = y - BOULE[q + 1], ez = z - BOULE[q + 2]
+      if (ex * ex + ey * ey + ez * ez > R * R) return null
+      return [ROT[r] * ex + ROT[r + 1] * ey + ROT[r + 2] * ez, ROT[r + 3] * ex + ROT[r + 4] * ey + ROT[r + 5] * ez, ROT[r + 6] * ex + ROT[r + 7] * ey + ROT[r + 8] * ez]
+    }
+  }
+
   /** Distance signée d'un point à un volume ; 1 si le point est hors de la boule qui l'entoure. */
   private sdf(i: number, x: number, y: number, z: number, partout = false): number {
     const { D, K, ROT, BOULE } = this
@@ -264,6 +312,7 @@ export class Controle {
     const desc = this.releve.desc
     const pire = new Map<string, number>()
     const note = (quoi: string, d: number) => { if (d > (pire.get(quoi) ?? 0)) pire.set(quoi, d) }
+    const nom = (j: number) => (desc[j].genre === 'meuble' || desc[j].genre === 'objet' ? desc[j].qui + (tenus.has(desc[j].qui) ? ' (tenu)' : '') : desc[j].id)
     for (const c of this.corps) {
       const actives = seulement ? c.parties.map(seulement) : null
       // À plusieurs, chaque défaut dit de qui est la peau.
@@ -279,7 +328,7 @@ export class Controle {
           if (-y > SEUIL) note(`${qui}peau (${c.parties[pi]}) × sol`, -y)
           for (const j of c.autres) {
             const d = -this.sdf(j, x, y, z)
-            if (d > SEUIL) note(`${qui}peau (${c.parties[pi]}) × ${desc[j].genre === 'meuble' || desc[j].genre === 'objet' ? desc[j].qui + (tenus.has(desc[j].qui) ? ' (tenu)' : '') : desc[j].id}`, d)
+            if (d > this.SV[j]) note(`${qui}peau (${c.parties[pi]}) × ${nom(j)}`, d)
           }
           for (const j of c.propres) {
             const v = c.VOIS[pi * this.NV + j]
@@ -289,6 +338,30 @@ export class Controle {
             if (v === 1) { note(`${PLIURE} ${qui}(${c.parties[pi]}) × ${desc[j].id.split('.').slice(1).join('.')}`, d); continue }
             d -= repos.get(i * this.NV + j) ?? 0
             if (d > SEUIL) note(`${qui}peau (${c.parties[pi]}) × ${desc[j].id.split('.').slice(1).join('.')}`, d)
+          }
+        }
+        // Les objets minces : une arête de la peau qui passe le plan du milieu, à l'intérieur du contour,
+        // veut dire que la peau entre jusqu'au cœur de l'objet, ou le traverse (un doigt dans la lettre).
+        // Un pouce dessus et un index dessous, qui pincent sans entrer, n'ont aucune arête qui le passe.
+        for (const { j, axe, h } of this.minces) {
+          if (!c.autres.includes(j)) continue
+          const L = this.local(j)
+          const o = j * LARGEUR
+          const H = [this.D[o + 7], this.D[o + 8], this.D[o + 9]]
+          const A = s.aretes
+          for (let e = 0; e < A.length; e += 2) {
+            const a = A[e], b = A[e + 1]
+            if (actives && !actives[s.PI[a]]) continue
+            const la = L(s.W[a * 3], s.W[a * 3 + 1], s.W[a * 3 + 2])
+            if (!la) continue
+            const lb = L(s.W[b * 3], s.W[b * 3 + 1], s.W[b * 3 + 2])
+            if (!lb) continue
+            const sa = la[axe], sb = lb[axe]
+            if (sa * sb >= 0) continue
+            const t = sa / (sa - sb)
+            let dedans = true
+            for (let k = 0; k < 3; k++) if (k !== axe && Math.abs(la[k] + (lb[k] - la[k]) * t) > H[k]) dedans = false
+            if (dedans) note(`${qui}peau (${c.parties[s.PI[a]]}${OS ? ' ' + s.mesh.skeleton.bones[s.IA[a * 4]].name : ''}) × ${nom(j)} (mince)`, h + Math.min(Math.abs(sa), Math.abs(sb), h))
           }
         }
       })

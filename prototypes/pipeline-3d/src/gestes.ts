@@ -63,11 +63,19 @@ export class Pince {
   readonly fermeture: Fermeture
   /** De combien les bouts serrent : l'écart qui reste entre le bout du doigt et le bout du pouce, moins l'épaisseur (doit être ≥ 0). */
   readonly ecart: number
+  /** Si la main ne sait pas pincer cette chose proprement : pourquoi (sinon vide). */
+  readonly gene: string = ''
+  /** De combien la chose entre vraiment dans la main derrière le point serré : la profondeur de la prise, ou moins
+   *  si la main ne peut pas la prendre si loin sans qu'un doigt ou le pouce passe de l'autre côté. */
+  readonly fond: number
   /** De combien le bout des doigts dépasse le point serré, dans le sens des doigts (pour ne pas cogner ce qui est devant). */
   readonly depasse: number
   private readonly bouts: { doigt: { os: string; bout: Vector3; r: number }; pouce: { os: string; bout: Vector3; r: number } }
 
-  constructor(readonly b: Personnage, readonly cote: Cote, readonly epaisseur: number, readonly jeu: number) {
+  /** `profondeur` : de combien la chose entre dans la main, derrière le point serré (le bord de la lettre).
+   *  `tourne` : de combien la chose est tournée dans la main autour de la mâchoire (0 : elle entre dans le sens du
+   *  doigt qui serre). C'est au geste de le choisir, avec le poignet le moins plié (src/donner.ts). */
+  constructor(readonly b: Personnage, readonly cote: Cote, readonly epaisseur: number, readonly jeu: number, readonly profondeur = 0.015, readonly tourne = 0) {
     const m = b.fiche.mains[cote]
     const H = b.fiche.charnieres
     const o = b.fiche.os
@@ -98,35 +106,99 @@ export class Pince {
     }
     // Une main de dessin animé n'a pas de bouts qui se rejoignent : la chose plate est serrée entre le
     // bout du pouce et le doigt le plus proche (le côté de sa phalange, comme on tient une clé).
-    // On cherche la fermeture la plus douce qui laisse entre eux juste l'épaisseur.
+    // Les rayons sont ceux de la PEAU (rPeau), pas des formes : la peau fondue est plus grosse, et une
+    // lettre de 4 mm serrée aux rayons des formes avait les doigts dedans (audit de la poste, 21/12).
+    const rPeau = (x: { r: number; rPeau?: number }) => x.rPeau ?? x.r
     const voulu = epaisseur + 2 * jeu
-    let mieux = { i: 0, g: 0, gp: 0, note: Infinity, ecart: 0 }
+    // Le côté de la chose où doit rester chaque doigt : à plus de la demi-épaisseur et de son rayon du plan
+    // du milieu (la peau peut toucher la face, pas y entrer) ; le pouce de l'autre côté. Le jeu, lui, est
+    // laissé au point serré.
+    const marge = (r: number) => epaisseur / 2 + r
+    const echantillons = (ph: Vector3[]) => [0, 0.25, 0.5, 0.75, 1].flatMap((t) => [ph[0].clone().lerp(ph[1], t), ph[1].clone().lerp(ph[2], t)])
+    // LE CHOIX, écrit pour être prévisible. Parmi les fermetures qui laissent entre le pouce et le doigt
+    // juste l'épaisseur (à 1 mm près), on garde, dans cet ordre :
+    //   1. celle où la chose ENTRE LE PLUS dans la main sans qu'aucun doigt ni le pouce ne passe de l'autre
+    //      côté (jusqu'à la profondeur de la prise ; moins, si la main le demande : la chose est alors tenue
+    //      plus près de son bord, au moins 5 mm) ;
+    //   2. puis celle qui serre LE PLUS PRÈS DU BOUT DU DOIGT ;
+    //   3. puis la plus douce.
+    // Avant (audit de la poste, 21/12), l'écart passait avant tout, le choix sautait d'un personnage à
+    // l'autre (Barnabé doigts à 5 %, Plume à 75 %) et rien ne vérifiait que les autres doigts et le pouce
+    // restaient de leur côté : chez Plume, deux doigts et le pouce traversaient la lettre.
+    // la paume, par 600 points de sa surface (son œuf)
+    const paume: Vector3[] = []
+    if (m.forme) {
+      const [rt, rd, rp] = m.forme.rayons
+      for (let k = 0; k < 600; k++) {
+        const h = 1 - (2 * (k + 0.5)) / 600, c = Math.sqrt(1 - h * h), a = k * 2.39996
+        paume.push(v3(m.forme.centre).addScaledVector(v3(m.travers), rt * c * Math.cos(a)).addScaledVector(v3(m.doigts), rd * c * Math.sin(a)).addScaledVector(v3(m.paume), rp * h))
+      }
+    }
+    const sens = (ph: Vector3[], mach: Vector3) => {
+      const long = ph[2].clone().sub(v3(m.centre))
+      return long.addScaledVector(mach, -long.dot(mach)).normalize().applyAxisAngle(mach, tourne)
+    }
+    let mieux = { i: -1, g: 0, gp: 0, ecart: Infinity, fond: -Infinity, bout: -1, doux: Infinity, autres: [] as number[] }
+    const rP = rPeau(m.pouce)
+    const base = v3(m.pouce.base)
     for (let i = 0; i < m.chaine.length; i++) {
+      const rD = rPeau(m.chaine[i])
       for (let g = 0.05; g <= 0.9001; g += 0.02) {
         const ph = phalanges(i, g)
         for (let gp = 0; gp <= 1.0001; gp += 0.02) {
           const p = boutPouce(gp)
           const q = proche(ph, p)
-          const ecart = q.d - m.chaine[i].r - m.pouce.r - voulu
-          if (ecart < 0) continue
-          const note = ecart * 10 + g * 0.002 + gp * 0.001
-          if (note < mieux.note) mieux = { i, g, gp, note, ecart }
+          const ecart = q.d - rD - rP - voulu
+          if (ecart < 0 || ecart > 0.001) continue
+          const mach = q.q.clone().sub(p).normalize()
+          const point = p.clone().addScaledVector(mach, rP + jeu + epaisseur / 2)
+          const s = (x: Vector3) => x.clone().sub(point).dot(mach)
+          // le sens des doigts (du milieu de la paume au bout du doigt qui serre, dans le plan de la chose),
+          // tourné de `tourne` autour de la mâchoire : la chose entre dans la main à rebours
+          const dg = sens(ph, mach)
+          const le = (x: Vector3) => x.clone().sub(point).dot(dg)
+          // De combien la chose peut entrer : jusqu'au premier point de la main passé de l'autre côté,
+          // moins 3 mm. Un point passé devant le point serré : la fermeture est refusée.
+          let fond = profondeur
+          const voir = (x: Vector3, mauvais: boolean) => { if (mauvais) fond = Math.min(fond, -le(x) - 0.003) }
+          for (const x of echantillons(ph)) voir(x, s(x) < marge(rD))
+          for (const t of [0, 0.25, 0.5, 0.75, 1]) { const x = base.clone().lerp(p, t); voir(x, s(x) > -marge(rP)) }
+          // la paume ne doit pas toucher la chose (elle est du côté des doigts ou du pouce, peu importe)
+          for (const x of paume) voir(x, Math.abs(s(x)) < epaisseur / 2 + 0.002)
+          // les autres doigts : fermés autant que possible (jusqu'à `g`) sans réduire ce qui reste
+          const autres = m.chaine.map((d, k) => {
+            if (k === i) return g
+            const ok = (gk: number) => echantillons(phalanges(k, gk)).every((x) => s(x) >= marge(rPeau(d)) || -le(x) - 0.003 >= fond)
+            for (let gk = g; gk >= 0.05 - 1e-9; gk -= 0.02) if (ok(gk)) return gk
+            for (const x of echantillons(phalanges(k, 0.05))) voir(x, s(x) < marge(rPeau(d)))
+            return 0.05
+          })
+          const f = Math.round(fond * 1000)
+          const bout = q.k + q.t
+          const doux = g + gp
+          const meilleur = f > mieux.fond || (f === mieux.fond && (bout > mieux.bout + 1e-6 || (Math.abs(bout - mieux.bout) <= 1e-6 && doux < mieux.doux)))
+          if (meilleur) mieux = { i, g, gp, ecart, fond: f, bout, doux, autres }
         }
       }
     }
+    if (mieux.i < 0) throw new Error(`${b.id} : aucune fermeture de la main ${cote} ne laisse ${(epaisseur * 1000).toFixed(0)} mm entre le pouce et un doigt.`)
+    // Moins de 5 mm : la main ne sait pas tenir cette chose sans qu'un doigt, le pouce ou la paume la traverse.
+    // On joue quand même la moins mauvaise, et on le dit : c'est la main qui est à reprendre, pas le geste.
+    if (mieux.fond < 5) this.gene = `la main ${cote} de ${b.id} ne peut pas pincer une chose de ${(epaisseur * 1000).toFixed(0)} mm sans qu'un doigt, le pouce ou la paume la traverse (elle n'entre que de ${mieux.fond} mm)`
+    /** De combien la chose entre vraiment dans la main, derrière le point serré (au plus la profondeur de la prise). */
+    this.fond = Math.max(0.002, mieux.fond / 1000)
     const i = mieux.i
     const ph = phalanges(i, mieux.g)
     const p = boutPouce(mieux.gp)
     const q = proche(ph, p)
-    const rD = m.chaine[i].r, rP = m.pouce.r
+    const rD = rPeau(m.chaine[i])
     this.machoire = q.q.clone().sub(p).normalize()
     this.point = p.clone().addScaledVector(this.machoire, rP + jeu + epaisseur / 2)
-    const long = ph[2].clone().sub(v3(m.centre))
-    this.doigts = long.addScaledVector(this.machoire, -long.dot(this.machoire)).normalize()
-    // Les autres doigts se ferment autant que celui qui serre ; le pouce de ce qu'il faut.
-    this.fermeture = { doigts: m.chaine.map(() => mieux.g), pouce: mieux.gp }
+    this.doigts = sens(ph, this.machoire)
+    // Les autres doigts se ferment autant que celui qui serre, sauf s'ils passeraient de l'autre côté.
+    this.fermeture = { doigts: mieux.autres, pouce: mieux.gp }
     this.ecart = mieux.ecart
-    this.depasse = Math.max(0, ...m.chaine.map((_, k) => phalanges(k, mieux.g)[2].clone().sub(this.point).dot(this.doigts) + m.chaine[k].r))
+    this.depasse = Math.max(0, ...m.chaine.map((_, k) => phalanges(k, mieux.autres[k])[2].clone().sub(this.point).dot(this.doigts) + rPeau(m.chaine[k])))
     // Les deux points qui serrent, tels qu'ils sont portés par leur os au repos (pour les relire en scène).
     const osD = m.chaine[i].os[q.k]
     const teteD = v3(o[osD].tete), boutD = v3(o[osD].bout)

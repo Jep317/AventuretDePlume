@@ -50,6 +50,14 @@ def axis_angle(axis, a):
     return np.array([[c + x * x * C, x * y * C - z * s, x * z * C + y * s], [y * x * C + z * s, c + y * y * C, y * z * C - x * s], [z * x * C - y * s, z * y * C + x * s, c + z * z * C]])
 
 
+def segments(p0, p1, q0, q1):
+    """La plus courte distance entre deux segments (échantillonnés : assez pour des phalanges)."""
+    t = np.linspace(0, 1, 21)[:, None]
+    A = p0 + (p1 - p0) * t
+    B = q0 + (q1 - q0) * t
+    return float(np.min(np.linalg.norm(A[:, None, :] - B[None, :, :], axis=2)))
+
+
 def frame_y(y, hint):
     """Un repère dont l'axe y est donné, et dont l'axe z est au plus près de `hint`."""
     y = unit(y)

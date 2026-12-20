@@ -54,7 +54,18 @@ def verifier(o, geo, WEIGHTS, couvert, notes):
             if c >= 8:
                 avis.append(f'peau soudée entre « {na} » et « {nb} » ({c} points) : elle s\'étirera si l\'un bouge sans l\'autre')
 
-    # 5. L'image : assez remplie pour que le détail soit net.
+    # 5. Le pouce, fermé à fond, ne doit entrer dans aucun doigt de sa main, ouvert, à moitié ou fermé à
+    #    fond (le geste de la pomme ferme tout à 100 %). Le contrôle des tableaux ne compare pas les
+    #    doigts d'une même main entre eux (ils sont voisins par construction) : c'est ici qu'on le voit.
+    for nom, m in o.info.get('mains', {}).items():
+        jeu = pouce_doigts(o, m)
+        for doigt, g, d in jeu:
+            if d < -0.002:
+                erreurs.append(f'main {nom} : le pouce fermé à fond entre de {-d * 1000:.0f} mm dans le doigt {doigt} (doigts fermés à {g * 100:.0f} %)')
+        if jeu:
+            log(f'main {nom} : jeu pouce-doigts à pleine fermeture, au plus serré {min(d for _, _, d in jeu) * 1000:+.1f} mm')
+
+    # 6. L'image : assez remplie pour que le détail soit net.
     if couvert < 0.3:
         avis.append(f'l\'image de couleurs n\'est remplie qu\'à {couvert * 100:.0f} %')
     for e in erreurs:
@@ -64,3 +75,30 @@ def verifier(o, geo, WEIGHTS, couvert, notes):
     if not erreurs and not avis:
         log('contrôle de fabrication : rien à signaler')
     return dict(erreurs=erreurs, avis=avis, imageRemplie=round(couvert, 3))
+
+
+def pouce_doigts(o, m):
+    """Le jeu (peau contre peau, rayons rPeau) entre la moitié du bout du pouce fermé à fond et chaque phalange de chaque doigt,
+    pour des doigts ouverts, à moitié, fermés : [(doigt, fermeture, jeu en mètres)]."""
+    from .base import axis_angle, segments
+    H, B = o.hinges, o.bones
+    p = m['pouce']
+    if p['os'] not in H:
+        return []
+    h = H[p['os']]
+    tb = B[p['os']]['tete']
+    tp = tb + axis_angle(h['axe'], h['a'] - h['de']) @ (B[p['os']]['bout'] - tb)
+    tb = (tb + tp) / 2   # la moitié du bout : la racine du pouce est fondue dans la paume
+    rp = p.get('rPeau', p['r'])
+    out = []
+    for i, c in enumerate(m['chaine']):
+        na, nb = c['os']
+        for g in (0.0, 0.5, 1.0):
+            a1 = (H[na]['a'] - H[na]['de']) * g
+            a2 = a1 + (H[nb]['a'] - H[nb]['de']) * g
+            p0 = B[na]['tete']
+            p1 = p0 + axis_angle(H[na]['axe'], a1) @ (B[na]['bout'] - p0)
+            p2 = p1 + axis_angle(H[nb]['axe'], a2) @ (B[nb]['bout'] - B[nb]['tete'])
+            d = min(segments(tb, tp, p0, p1), segments(tb, tp, p1, p2)) - rp - c.get('rPeau', c['r'])
+            out.append((i + 1, g, d))
+    return out

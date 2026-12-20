@@ -31,7 +31,8 @@ export interface FicheVolume {
   plat?: number
   face?: V3
 }
-interface FicheDoigt { base: V3; dir: V3; axe: V3; len: [number, number]; r: number; os: [string, string] }
+/** r : le rayon des formes ; rPeau : celui de la peau fondue, plus gros de 1 à 3 mm (mesuré par l'atelier). */
+interface FicheDoigt { base: V3; dir: V3; axe: V3; len: [number, number]; r: number; rPeau?: number; os: [string, string] }
 export interface FicheMain {
   os: string
   poignet: V3
@@ -41,7 +42,9 @@ export interface FicheMain {
   centre: V3
   demiEpaisseur: number
   chaine: FicheDoigt[]
-  pouce: { base: V3; dir: V3; len: number; r: number; os: string }
+  /** L'œuf de la paume : son centre et ses rayons le long de travers, doigts, paume. */
+  forme?: { centre: V3; rayons: V3 }
+  pouce: { base: V3; dir: V3; len: number; r: number; rPeau?: number; os: string }
 }
 export interface FicheSouple { nom: string; os: string[]; dir: V3; chutes: number[]; rayons: number[]; evite: string[]; parent: string; bout: number }
 export interface Expression { paupieres?: number; sourcils?: [number, number]; machoire?: number; retouches?: Record<string, number> }
