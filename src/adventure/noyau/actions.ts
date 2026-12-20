@@ -1,5 +1,5 @@
 import { carryLimit, cloneGame, evalCondition, factValue, indexOf } from './etat'
-import { freezeText } from './textes'
+import { canDictate, freezeDictation, freezeText } from './textes'
 import { fingerprint } from './hasard'
 import type { Action, Changement, Condition, Contexte, Effet, EnCours, Entree, Etat, Histoire, Moment, Pas } from './types'
 
@@ -105,6 +105,7 @@ function rightTime(h: Histoire, etat: Etat, m: Moment): boolean {
 function eligible(h: Histoire, etat: Etat, ctx: Contexte, m: Moment): boolean {
   if (m.fois === 'une' && (etat.joues[m.id] ?? 0) > 0) return false
   if (!here(m, etat.lieu)) return false
+  if (!canDictate(h, etat, ctx, m)) return false
   return !m.si || evalCondition(h, etat, ctx, m.si)
 }
 
@@ -189,7 +190,10 @@ function advance(h: Histoire, etat: Etat, ctx: Contexte, m: Moment): boolean {
     if (p.t === 'effets') applyInMoment(h, etat, ctx, p.effets)
     if (!shown(h, etat, ctx, p)) continue
     // Un texte montré garde sa version : il ne changera plus.
-    if (p.t === 'defi') freezeText(h, etat, p.defi, ctx.version ?? 'P1')
+    if (p.t === 'defi') {
+      freezeText(h, etat, p.defi, ctx.version ?? 'P1')
+      freezeDictation(h, etat, ctx, p.defi)
+    }
     if (p.t === 'geste' && p.defi) freezeText(h, etat, p.defi, ctx.version ?? 'P1', p.objet)
     return true
   }

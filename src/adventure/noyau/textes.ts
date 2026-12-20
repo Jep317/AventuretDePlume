@@ -1,5 +1,5 @@
 import { indexOf } from './etat'
-import type { Defi, Etat, Histoire, VersionTexte } from './types'
+import type { Contexte, Defi, Etat, Histoire, Moment, VersionTexte } from './types'
 
 /**
  * Les textes à lire : trois versions (courte, moyenne, longue) qui disent les
@@ -46,4 +46,42 @@ export function freezeText(h: Histoire, etat: Etat, defi: string, preferee: Vers
   if (!d) return
   const montre = textToShow(h, etat, defi, preferee, objet)
   if (montre) etat.textes[textKey(d, objet)] = montre.version
+}
+
+// ─── Le mot dicté ───────────────────────────────────────────────────
+const isDictation = (d: Defi | undefined): d is Defi => d?.attendu.type === 'ecrire-mot-dicte'
+
+/** Les mots déjà dictés dans cette partie. */
+const dictated = (h: Histoire, etat: Etat): string[] => h.defis.filter((d) => isDictation(d) && etat.textes[d.id] !== undefined).map((d) => etat.textes[d.id])
+
+/**
+ * Le mot que ce défi fait écrire : celui déjà dicté dans la partie s'il y en a
+ * un (il ne change plus), sinon le moins sûr des mots de l'enfant qui n'a pas
+ * encore été dicté. `null` : le défi ne dicte rien, ou aucun mot n'est connu.
+ */
+export function wordToDictate(h: Histoire, etat: Etat, ctx: Contexte, defi: string): string | null {
+  const d = indexOf(h).defis.get(defi)
+  if (!isDictation(d)) return null
+  const garde = etat.textes[d.id]
+  if (garde !== undefined) return garde
+  const mots = ctx.dictables ?? []
+  const deja = dictated(h, etat)
+  return mots.find((m) => !deja.includes(m)) ?? mots[0] ?? null
+}
+
+/** Le mot déjà dicté pour ce défi dans cette partie (`null` : aucun). */
+export function dictatedWord(h: Histoire, etat: Etat, defi: string): string | null {
+  return isDictation(indexOf(h).defis.get(defi)) ? (etat.textes[defi] ?? null) : null
+}
+
+/** Note dans la partie le mot dicté (une fois pour toutes). Modifie `etat`. */
+export function freezeDictation(h: Histoire, etat: Etat, ctx: Contexte, defi: string) {
+  const mot = wordToDictate(h, etat, ctx, defi)
+  if (mot !== null) etat.textes[defi] = mot
+}
+
+/** Un moment qui dicte un mot ne se joue que s'il y a un mot à dicter. */
+export function canDictate(h: Histoire, etat: Etat, ctx: Contexte, m: Moment): boolean {
+  if (ctx.dictables === undefined) return true
+  return m.pas.every((p) => p.t !== 'defi' || !isDictation(indexOf(h).defis.get(p.defi)) || wordToDictate(h, etat, ctx, p.defi) !== null)
 }

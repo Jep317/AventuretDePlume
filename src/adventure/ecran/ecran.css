@@ -631,3 +631,85 @@
     animation: none;
   }
 }
+
+/* ─── Un mot dicté : l'étiquette à écrire et le clavier du jeu ─── */
+.av-dictee {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.av-etiquette {
+  background: #fffdf4;
+  border: 2px dashed #c9a36a;
+  border-radius: 12px;
+  padding: 10px 16px;
+  min-width: min(320px, 90%);
+  display: flex;
+  justify-content: center;
+}
+.av-conseil {
+  max-width: 34em;
+  text-align: center;
+}
+.av-dictee .keyboard {
+  width: 100%;
+}
+
+.av-dictee-gauche {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+/* Téléphone couché : l'étiquette à gauche, le clavier à droite, comme dans le jeu. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .av-plein .av-pas > .av-dictee:first-child {
+    flex: 1 1 100%;
+  }
+  .av-plein .av-dictee {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: end;
+    gap: 12px;
+  }
+  .av-plein .av-dictee .key {
+    --k: min(5.2vw, 9.2dvh, 50px);
+  }
+  .av-plein .av-dictee .keyboard,
+  .av-plein .av-dictee .key-row {
+    gap: 5px;
+  }
+  .av-plein .av-dictee .keyboard {
+    padding: 6px;
+  }
+  .av-plein .av-dictee-gauche {
+    gap: 6px;
+  }
+  .av-plein .av-etiquette {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 4px 8px;
+  }
+  .av-plein .av-dictee .av-bulle {
+    padding: 4px 12px;
+  }
+  .av-plein .av-dictee .av-conseil {
+    padding: 4px 10px;
+    font-size: 0.92rem;
+    line-height: 1.25;
+  }
+  .av-plein .av-dictee .av-choix {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .av-plein .av-dictee .av-choix .av-btn {
+    min-height: 40px;
+    padding: 4px 10px;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+}

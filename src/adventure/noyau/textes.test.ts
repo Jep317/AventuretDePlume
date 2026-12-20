@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { petiteHistoire } from '../epreuves/petite-histoire'
-import { play, start } from './actions'
+import { begin, listActions, play, start, step, waiting } from './actions'
 import { newGame } from './etat'
-import { chooseVersion, textKey, textToShow } from './textes'
+import { chooseVersion, textKey, textToShow, wordToDictate } from './textes'
 import type { Contexte, Defi, Histoire } from './types'
 
 const pancarte: Defi = {
@@ -86,5 +86,61 @@ describe('textes : un texte montré ne change plus', () => {
     const h = histoire()
     const e = { ...start(h, newGame(h, 'plain', 1), ctx()), textes: { pancarte: 'P5' } }
     expect(textToShow(h, e, 'pancarte', 'P1')).toEqual({ version: 'P1', texte: 'Court.' })
+  })
+})
+
+describe('textes : le mot dicté', () => {
+  const etiquette = (id: string): Defi => ({ id, tranche: 1, but: 'écrire le mot dicté', attendu: { type: 'ecrire-mot-dicte' }, consigne: 'dite', reponse: 'ecrite', facultatif: true, versions: {} })
+  const avecDictee = (): Histoire => {
+    const h = histoire()
+    h.defis.push(etiquette('etiquette-1'), etiquette('etiquette-2'))
+    h.moments.push({ id: 'ecrire-1', tranche: 1, lieu: 'a', fois: 'une', pas: [{ t: 'defi', defi: 'etiquette-1' }] })
+    h.moments.push({ id: 'ecrire-2', tranche: 1, lieu: 'a', fois: 'une', pas: [{ t: 'defi', defi: 'etiquette-2' }] })
+    return h
+  }
+  const avec = (dictables?: string[]): Contexte => ({ ...ctx(), dictables })
+  const proposes = (h: Histoire, e: ReturnType<typeof start>, c: Contexte) => listActions(h, e, c).flatMap((a) => (a.type === 'jouer' ? [a.moment] : []))
+
+  it('le mot le moins sûr est dicté, et il est gardé dans la partie', () => {
+    const h = avecDictee()
+    const c = avec(['ballon', 'lune'])
+    let e = start(h, newGame(h, 'plain', 1), c)
+    expect(wordToDictate(h, e, c, 'etiquette-1')).toBe('ballon')
+    e = begin(h, e, c, { type: 'jouer', moment: 'ecrire-1', branches: [] })
+    expect(waiting(h, e, c)?.pas).toEqual({ t: 'defi', defi: 'etiquette-1' })
+    expect(e.textes['etiquette-1']).toBe('ballon')
+    // L'enfant a progressé entre-temps : le mot déjà dicté ne change pas.
+    expect(wordToDictate(h, e, avec(['lune', 'ballon']), 'etiquette-1')).toBe('ballon')
+  })
+
+  it('un deuxième défi dicte un autre mot, tant qu’il en reste', () => {
+    const h = avecDictee()
+    const c = avec(['ballon', 'lune'])
+    let e = begin(h, start(h, newGame(h, 'plain', 1), c), c, { type: 'jouer', moment: 'ecrire-1', branches: [] })
+    e = step(h, e, c)
+    expect(wordToDictate(h, e, c, 'etiquette-2')).toBe('lune')
+    expect(wordToDictate(h, e, avec(['ballon']), 'etiquette-2')).toBe('ballon')
+  })
+
+  it('sans aucun mot à dicter, le moment n’est pas proposé', () => {
+    const h = avecDictee()
+    const e = start(h, newGame(h, 'plain', 1), avec([]))
+    expect(proposes(h, e, avec([]))).not.toContain('ecrire-1')
+    expect(proposes(h, e, avec(['ballon']))).toContain('ecrire-1')
+  })
+
+  it('quand on ne sait rien des mots de l’enfant (robot, vérificateur), le moment se joue et rien n’est gardé', () => {
+    const h = avecDictee()
+    const e0 = start(h, newGame(h, 'plain', 1), avec())
+    expect(proposes(h, e0, avec())).toContain('ecrire-1')
+    const e = play(h, e0, avec(), { type: 'jouer', moment: 'ecrire-1', branches: [] })
+    expect(e.textes).toEqual({})
+    expect(wordToDictate(h, e, avec(), 'etiquette-2')).toBeNull()
+  })
+
+  it('un défi qui n’est pas une dictée ne dicte rien', () => {
+    const h = avecDictee()
+    const c = avec(['ballon'])
+    expect(wordToDictate(h, start(h, newGame(h, 'plain', 1), c), c, 'pancarte')).toBeNull()
   })
 })

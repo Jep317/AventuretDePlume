@@ -6,11 +6,13 @@ import { begin, leave, step, waiting, type Attente } from '../noyau/actions'
 import { indexOf } from '../noyau/etat'
 import { casesOf, expectedCase, issueAt, type Geste } from '../noyau/gestes'
 import { sceneOf, type Scene } from '../noyau/scene'
-import { textToShow } from '../noyau/textes'
+import { dictatedWord, textToShow } from '../noyau/textes'
 import type { Action, Case, Ecriture, Etat, Issue } from '../noyau/types'
 import { aidAfter, type Aide } from '../noyau/voix'
+import { dictableWords, type Surete } from '../socle/dictables'
 import type { ReglagePalier } from '../socle/palier'
-import { HISTOIRE as H, jumpTo, keep, openSession, restartSession, type Seance } from './partie'
+import { Dictation } from './Dictee'
+import { HISTOIRE as H, jumpTo, jumpToMoment, keep, openSession, restartSession, type Seance } from './partie'
 import { hasTableau, Tableau, type Rendu } from './tableaux'
 import { hush, setVoice, speak, voiceOf, VOIX_DEPART } from './voix'
 import './ecran.css'
@@ -29,6 +31,8 @@ const seed = () => Math.floor(Math.random() * 2 ** 31)
 /** Essai d'un tableau : l'aperçu construit avec VITE_ADVENTURE_PREVIEW=poste (ou ouvert avec #poste) s'ouvre dans la poste. */
 const DIRECT = import.meta.env.VITE_ADVENTURE_PREVIEW === 'poste' || (typeof location !== 'undefined' && location.hash === '#poste') ? 'village.poste' : null
 const direct = (s: Seance) => (DIRECT && s.etat.lieu !== DIRECT ? jumpTo(localStorage, s, seed(), DIRECT) : s)
+/** Essai d'un moment : ouvert avec #colis, l'aperçu commence au colis de Milo (la dictée de Barnabé). */
+const MOMENT_DIRECT = typeof location !== 'undefined' && location.hash === '#colis' ? 'colis-de-milo' : null
 
 /** Nom lisible d'un identifiant des fiches, faute de nom écrit : « village.poste » → « poste ». */
 const plain = (id: string) => (id.split('.').pop() ?? id).replace(/-/g, ' ')
@@ -37,9 +41,19 @@ const fontOf = (e: Ecriture | undefined) => (e === 'attachee' ? 'av-attachee' : 
 
 const NOM_AIDE: Record<Aide, string> = { situer: 'situer', comparer: 'comparer', decouper: 'découper en syllabes', 'lire-ensemble': 'lire ensemble' }
 
-function player(reglage: ReglagePalier) {
+/**
+ * Ce que le jeu habituel apporte, en lecture seule : le compagnon, les étoiles, et les mots à dicter
+ * (ceux des dictées réussies à deux étoiles, les moins sûrs d'abord).
+ * `motsDEssai` : pour l'outil du parent, si l'enfant n'a encore aucun mot, ceux de la première dictée.
+ */
+function player(reglage: ReglagePalier, motsDEssai = false) {
   const s = getState()
-  return { compagnon: s.companion, etoiles: Object.fromEntries(Object.entries(s.progress).map(([id, p]) => [id, p.bestStars])), reglage }
+  const etoiles = Object.fromEntries(Object.entries(s.progress).map(([id, p]) => [id, p.bestStars]))
+  const surete: Surete = Object.fromEntries(Object.entries(s.progress).map(([id, p]) => [id, Object.fromEntries(Object.entries(p.words).map(([w, x]) => [w, x.mastery]))]))
+  const graine = [...s.companion].reduce((n, c) => n + c.charCodeAt(0), 0)
+  let dictables = dictableWords(s.dictees, etoiles, surete, graine)
+  if (motsDEssai && dictables.length === 0 && s.dictees[0]) dictables = dictableWords(s.dictees, { [s.dictees[0].id]: 2 }, {}, graine)
+  return { compagnon: s.companion, etoiles, reglage, dictables }
 }
 
 interface Retour {
@@ -49,7 +63,9 @@ interface Retour {
 
 export default function AventureEssai() {
   const [reglage, setReglage] = useState<ReglagePalier>('auto')
-  const [seance, setSeance] = useState<Seance>(() => direct(openSession(localStorage, player('auto'), seed())))
+  const [seance, setSeance] = useState<Seance>(() =>
+    MOMENT_DIRECT ? jumpToMoment(localStorage, openSession(localStorage, player('auto', true), seed()), seed(), MOMENT_DIRECT) : direct(openSession(localStorage, player('auto'), seed())),
+  )
   const [retour, setRetour] = useState<Retour | null>(null)
   const [rendu, setRendu] = useState<Rendu>({ riche: true, volume: true })
   const { etat, ctx } = seance
@@ -100,7 +116,14 @@ export default function AventureEssai() {
         ))}
       </footer>
 
-      <Tools rendu={rendu} onRendu={setRendu} reglage={reglage} version={ctx.version ?? 'P1'} compagnon={ctx.compagnon} onLevel={changeLevel} onRestart={() => setSeance(direct(restartSession(localStorage, seance, seed())))} />
+      <Tools rendu={rendu} onRendu={setRendu} reglage={reglage} version={ctx.version ?? 'P1'} compagnon={ctx.compagnon} onLevel={changeLevel} onRestart={() => setSeance(direct(restartSession(localStorage, seance, seed())))}
+        dictables={ctx.dictables ?? []}
+        onDictation={() => {
+          hush()
+          setRetour(null)
+          setSeance(jumpToMoment(localStorage, openSession(localStorage, player(reglage, true), seed()), seed(), 'colis-de-milo'))
+        }}
+      />
     </div>
   )
 }
@@ -236,6 +259,9 @@ interface StepProps {
 
 function Step({ etat, attente, version, onStep, onLeave }: StepProps) {
   const { pas } = attente
+  // Un défi d'écriture : le mot que la partie a gardé pour lui, dicté par le personnage du moment.
+  const mot = pas.t === 'defi' ? dictatedWord(H, etat, pas.defi) : null
+  const dicteur = attente.moment.ancre && ix.personnages.has(attente.moment.ancre) ? attente.moment.ancre : 'plume'
   // Une réplique se dit toute seule quand elle arrive ; un texte à lire, jamais.
   useEffect(() => {
     if (pas.t === 'dit') speak(pas.qui, pas.texte)
@@ -252,6 +278,7 @@ function Step({ etat, attente, version, onStep, onLeave }: StepProps) {
         </button>
       </p>
     )
+  else if (pas.t === 'defi' && mot !== null) corps = <Dictation qui={dicteur} nom={nameOf(dicteur)} mot={mot} onDone={() => onStep()} />
   else if (pas.t === 'defi') corps = <Reading etat={etat} defi={pas.defi} version={version} />
   else if (pas.t === 'a-ecrire') corps = <p className="av-a-ecrire">Texte à écrire : {pas.quoi}</p>
   else if (pas.t === 'choix')
@@ -268,7 +295,7 @@ function Step({ etat, attente, version, onStep, onLeave }: StepProps) {
     )
   else if (pas.t === 'geste') corps = <Gesture etat={etat} attente={attente} pas={pas} version={version} onStep={onStep} />
 
-  const seul = pas.t !== 'geste' && pas.t !== 'choix'
+  const seul = pas.t !== 'geste' && pas.t !== 'choix' && mot === null
   return (
     <main className="av-pas">
       {corps}
@@ -452,7 +479,20 @@ const ESSAIS: { qui: string; texte: string; source: string }[] = [
   { qui: 'milo', texte: 'Bonjour, je m’appelle Milo.', source: 'phrase d’essai, hors histoire' },
 ]
 
-function Tools({ rendu, onRendu, reglage, version, compagnon, onLevel, onRestart }: { rendu: Rendu; onRendu: (r: Rendu) => void; reglage: ReglagePalier; version: string; compagnon: string; onLevel: (r: ReglagePalier) => void; onRestart: () => void }) {
+interface ToolsProps {
+  rendu: Rendu
+  onRendu: (r: Rendu) => void
+  reglage: ReglagePalier
+  version: string
+  compagnon: string
+  onLevel: (r: ReglagePalier) => void
+  onRestart: () => void
+  /** Mots que Barnabé peut dicter, d'après le jeu. */
+  dictables: string[]
+  onDictation: () => void
+}
+
+function Tools({ rendu, onRendu, reglage, version, compagnon, onLevel, onRestart, dictables, onDictation }: ToolsProps) {
   const [, redraw] = useState(0)
   const [sur, setSur] = useState(false)
   const paliers: ReglagePalier[] = ['auto', 1, 2, 3, 4, 5]
@@ -520,6 +560,16 @@ function Tools({ rendu, onRendu, reglage, version, compagnon, onLevel, onRestart
         ))}
       </div>
 
+      <h3>Mot dicté (le colis de Milo)</h3>
+      <p className="av-note">
+        {dictables.length > 0
+          ? `Mots des dictées à deux étoiles, les moins sûrs d’abord : ${dictables.slice(0, 6).join(', ')}${dictables.length > 6 ? `… (${dictables.length} mots)` : ''}.`
+          : 'Aucune dictée à deux étoiles dans le jeu : le colis de Milo n’est pas proposé à l’enfant. Le bouton prend alors les mots de la première dictée, pour l’essai.'}
+      </p>
+      <button className="av-btn" onClick={onDictation}>
+        Essayer la dictée de Barnabé (partie neuve)
+      </button>
+
       <h3>Partie d’essai</h3>
       {sur ? (
         <div className="av-choix">
@@ -541,7 +591,7 @@ function Tools({ rendu, onRendu, reglage, version, compagnon, onLevel, onRestart
           Recommencer la partie de ce compagnon
         </button>
       )}
-      <p className="av-note">L’essai a sa propre sauvegarde : le jeu habituel n’est ni lu ni modifié, sauf les étoiles, qui sont seulement lues.</p>
+      <p className="av-note">L’essai a sa propre sauvegarde : le jeu habituel n’est ni lu ni modifié, sauf les étoiles et la sûreté des mots, qui sont seulement lues.</p>
     </details>
   )
 }

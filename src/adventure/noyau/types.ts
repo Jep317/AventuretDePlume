@@ -374,7 +374,7 @@ export interface Etat {
   /** Nombre de fois où chaque moment a été joué. */
   joues: Record<string, number>
   journal: Entree[]
-  /** Version montrée la première fois de chaque texte (elle ne change plus). */
+  /** Ce qui a été montré la première fois et ne change plus : la version d'un texte, ou le mot dicté d'un défi d'écriture. */
   textes: Record<string, string>
   /** Ordre des éléments mélangés. */
   melanges: Record<string, string[]>
@@ -390,6 +390,12 @@ export interface Contexte {
   outils: string[]
   /** Version des textes qui va avec le palier de lecture de l'enfant (par défaut : la courte). */
   version?: 'P1' | 'P3' | 'P5'
+  /**
+   * Mots que l'enfant peut écrire sous la dictée, les moins sûrs d'abord.
+   * Liste vide : aucun mot, un moment qui en dicte un n'est pas proposé.
+   * Absent : on ne sait pas (robot-joueur, vérificateur), rien n'est retenu.
+   */
+  dictables?: string[]
 }
 
 export type Action =

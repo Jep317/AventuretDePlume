@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { begin, step, waiting } from '../noyau/actions'
 import { ADVENTURE_TRIAL_KEY, type Stockage } from '../sauvegarde'
-import { contextOf, HISTOIRE, jumpTo, keep, openSession, restartSession } from './partie'
+import { dictatedWord } from '../noyau/textes'
+import { contextOf, HISTOIRE, jumpTo, jumpToMoment, keep, openSession, restartSession } from './partie'
 
 const fakeStorage = (): Stockage & { data: Map<string, string> } => {
   const data = new Map<string, string>()
@@ -71,5 +72,26 @@ describe('la partie d’essai tenue par l’écran', () => {
     expect(waiting(HISTOIRE, s.etat, s.ctx)).toBeNull()
     expect(openSession(st, joueur, 9).etat.lieu).toBe('village.poste')
     expect(jumpTo(st, s, 8, 'nulle.part')).toBe(s)
+  })
+
+  it('le colis de Milo : Barnabé dicte le mot le moins sûr de l’enfant, et la partie le garde', () => {
+    const st = fakeStorage()
+    const enfant = { ...joueur, dictables: ['ballon', 'lune'] }
+    const s = jumpToMoment(st, openSession(st, enfant, 7), 8, 'colis-de-milo')
+    expect(waiting(HISTOIRE, s.etat, s.ctx)?.moment.id).toBe('colis-de-milo')
+    // Le premier pas montre Barnabé qui dicte ; le pas suivant est le défi, avec son mot.
+    const defi = keep(st, s, step(HISTOIRE, s.etat, s.ctx), '2026-12-20')
+    expect(waiting(HISTOIRE, defi.etat, defi.ctx)?.pas).toEqual({ t: 'defi', defi: 'colis-de-milo' })
+    expect(dictatedWord(HISTOIRE, defi.etat, 'colis-de-milo')).toBe('ballon')
+    // Rechargée avec d'autres mots (l'enfant a progressé), la partie garde le mot déjà dicté.
+    const repris = openSession(st, { ...joueur, dictables: ['lune'] }, 9)
+    expect(dictatedWord(HISTOIRE, repris.etat, 'colis-de-milo')).toBe('ballon')
+  })
+
+  it('sans dictée réussie à deux étoiles, le colis de Milo n’est pas proposé', () => {
+    const st = fakeStorage()
+    const sans = { ...joueur, dictables: [] }
+    const s = openSession(st, sans, 7)
+    expect(jumpToMoment(st, s, 8, 'colis-de-milo')).toBe(s)
   })
 })

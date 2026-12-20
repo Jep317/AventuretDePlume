@@ -1,6 +1,7 @@
 import { AVENTURE } from '../histoire'
-import { listActions, open, play, start } from '../noyau/actions'
+import { begin, listActions, open, play, start } from '../noyau/actions'
 import { newGame, repairGame } from '../noyau/etat'
+import { stateKey } from '../noyau/explorer'
 import { upToTranche } from '../noyau/tranche'
 import type { Contexte, Etat, Recompense } from '../noyau/types'
 import { loadAdventure, payRewards, rewardsSince, saveAdventure, type SauvegardeAventure, type Stockage } from '../sauvegarde'
@@ -31,6 +32,8 @@ export interface Joueur {
   /** Étoiles des dictées du jeu habituel (lues, jamais écrites). */
   etoiles: Record<string, number>
   reglage?: ReglagePalier
+  /** Mots que l'enfant peut écrire sous la dictée, les moins sûrs d'abord (lus dans le jeu habituel). */
+  dictables?: string[]
 }
 
 export const contextOf = (j: Joueur): Contexte => ({
@@ -39,6 +42,7 @@ export const contextOf = (j: Joueur): Contexte => ({
   portes: [],
   outils: [],
   version: versionOf(readingLevel(j.etoiles, j.reglage ?? 'auto')),
+  dictables: j.dictables,
 })
 
 /** Ouvre la partie du compagnon : celle de l'essai si elle existe (réparée sans rien retirer), sinon une neuve. */
@@ -85,6 +89,35 @@ export function jumpTo(storage: Stockage, s: Seance, graine: number, lieu: strin
         if (a.type !== 'aller' || vus.has(a.vers)) continue
         vus.add(a.vers)
         suite.push(play(HISTOIRE, e, s.ctx, a))
+      }
+    }
+    front = suite
+  }
+  return s
+}
+
+/**
+ * Pour un essai : une partie neuve menée par le plus court chemin jusqu'à ce
+ * qu'un moment soit proposé, puis ce moment commencé. On ne dort pas et on
+ * n'attend pas en route. Rend la séance telle quelle si le moment ne se trouve pas.
+ */
+export function jumpToMoment(storage: Stockage, s: Seance, graine: number, moment: string, limite = 4000): Seance {
+  const depart = start(HISTOIRE, newGame(HISTOIRE, s.ctx.compagnon, graine), s.ctx)
+  const vus = new Set([stateKey(depart)])
+  let front = [depart]
+  while (front.length && vus.size < limite) {
+    const suite: Etat[] = []
+    for (const e of front) {
+      const actions = listActions(HISTOIRE, e, s.ctx)
+      const voulue = actions.find((a) => a.type === 'jouer' && a.moment === moment)
+      if (voulue) return keep(storage, { ...s, etat: e, gagne: [] }, begin(HISTOIRE, e, s.ctx, voulue), '')
+      for (const a of actions) {
+        if (a.type === 'dormir' || a.type === 'attendre') continue
+        const n = play(HISTOIRE, e, s.ctx, a)
+        const k = stateKey(n)
+        if (vus.has(k)) continue
+        vus.add(k)
+        suite.push(n)
       }
     }
     front = suite
