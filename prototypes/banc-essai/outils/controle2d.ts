@@ -10,6 +10,8 @@
 //   - une main qui n'arrive pas sur sa prise, un pied posé qui glisse, une patte trop tirée,
 //     un bras dessiné plus court que lui-même, un morceau qui saute d'une image à l'autre ;
 //   - une main ou un objet qui passe devant un œil.
+// Un bras dessiné à moins de 80 % de sa longueur et un morceau qui bouge de plus de 6 cm en une
+// image comptent comme des défauts (remarque de la revue du 20/12 : ils se voient).
 // Deux lectures, comme pour la piste 3D : les seuils figés (plus de 1 cm pendant plus de 0,1 s)
 // et la lecture stricte (plus de 3 mm, même sur une seule image).
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -23,6 +25,8 @@ import { planifier2, type Boite2, type Moment2, type Scene2 } from '../src/piste
 const FIGE = { profondeur: 0.01, duree: 0.1, ecart: 0.005, glisse: 0.005, etire: 0.03 }
 const STRICT = { profondeur: 0.003 }
 const IPS = 60
+/** Déplacement d'une image à la suivante au-delà duquel un morceau « saute ». */
+const SAUT = 0.06
 
 /** Un rond de l'image, avec sa place dans la pièce. */
 interface Rond { x: number; Y: number; r: number; y: number; z: number }
@@ -240,12 +244,6 @@ export function controler(sc: Scene2): Rapport {
         }
       }
     }
-    for (const [cle, s] of ouverts) {
-      if (!vus.has(cle)) {
-        finis.push(s)
-        ouverts.delete(cle)
-      }
-    }
     // Les mains, les pieds, les segments.
     for (const k of m.prises) {
       if (k.tenu || !k.touche) continue
@@ -267,6 +265,8 @@ export function controler(sc: Scene2): Rapport {
           courtMin = f.bras[k]
           courtT = t
         }
+        // Un bras dessiné nettement plus court que lui-même se voit : c'est un défaut, compté comme les autres.
+        if (f.bras[k] < 0.8) note(t, 'bras raccourci', `${a.id}.bras${k}`, 'sa longueur', (1 - f.bras[k]) * a.P.bras[0])
         const pied = k === 'L' ? p.piedL : p.piedR
         const id = `${a.id}.pied${k}`
         if (pied.y < 1e-4 && !m.assis[a.id]) {
@@ -293,6 +293,14 @@ export function controler(sc: Scene2): Rapport {
           sautMax = d
           sautQuoi = `${id} à ${t.toFixed(2)} s`
         }
+        // Un morceau qui bouge de plus de 6 cm en une image (3,6 m/s) saute aux yeux.
+        if (d > SAUT) note(t, 'saut', id, 'l\u2019image d\u2019avant', d)
+      }
+    }
+    for (const [cle, s] of ouverts) {
+      if (!vus.has(cle)) {
+        finis.push(s)
+        ouverts.delete(cle)
       }
     }
     avantPts = pts
@@ -300,7 +308,7 @@ export function controler(sc: Scene2): Rapport {
   }
   finis.push(...ouverts.values())
 
-  const fige = finis.filter((s) => s.genre !== 'saute de couche' && s.pire > FIGE.profondeur && duree(s) > FIGE.duree)
+  const fige = finis.filter((s) => (s.genre === 'saut' || (s.genre !== 'saute de couche' && duree(s) > FIGE.duree)) && s.pire > FIGE.profondeur)
   const strict = finis.filter((s) => s.pire > STRICT.profondeur)
   return { images: N + 1, fige, strict, ecartMax, ecartT, horsPortee, glisseMax, glisseT, etireMax, courtMin, courtT, sautMax, sautQuoi }
 }
@@ -326,7 +334,7 @@ function main(): void {
   console.log(`Piste pantin 2D, ${scene.nom} : ${sc.duree.toFixed(1)} s, ${images} images.`)
   console.log(`Seuils figés (plus de 1 cm, plus de 0,1 s) : ${fige.length} défauts en ${endroits(fige)} endroits.`)
   console.log(`Lecture stricte (plus de 3 mm, même une image) : ${strict.length} défauts en ${endroits(strict)} endroits.`)
-  for (const g of ['traversée', 'ordre faux', 'saute de couche', 'devant un œil']) console.log(`  ${g} : ${strict.filter((s) => s.genre === g).length} (figés : ${fige.filter((s) => s.genre === g).length})`)
+  for (const g of ['traversée', 'ordre faux', 'saute de couche', 'devant un œil', 'bras raccourci', 'saut']) console.log(`  ${g} : ${strict.filter((s) => s.genre === g).length} (figés : ${fige.filter((s) => s.genre === g).length})`)
   console.log(`Main sur sa prise : écart le plus grand ${cm(ecartMax)} à ${ecartT.toFixed(2)} s (seuil ${cm(FIGE.ecart)}). Cible hors de portée : ${cm(horsPortee)}.`)
   console.log(`Pied posé qui glisse : ${cm(glisseMax)} à ${glisseT.toFixed(2)} s (seuil ${cm(FIGE.glisse)}).`)
   console.log(`Patte tirée au-delà de sa longueur : ${(Math.max(0, etireMax) * 100).toFixed(1)} % (seuil 3 %). Bras dessiné le plus court : ${(courtMin * 100).toFixed(0)} % de sa longueur à ${courtT.toFixed(2)} s.`)
