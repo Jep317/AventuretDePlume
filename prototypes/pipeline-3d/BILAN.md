@@ -1,6 +1,8 @@
 # Bilan de la chaîne de production 3D
 
-État au 20 décembre, 22 h 30. Ce bilan dit ce qui est fait et vérifié, et ce qui n'est pas commencé.
+État au 20 décembre, 23 h. Tout est réuni dans la branche `claude/project-thread-va3m0f` : la chaîne,
+la correction du regard et du bec, le vestiaire d'essai (détail dans `VESTIAIRE-ESSAI.md`), les
+nouveaux mouvements et objets, l'étude du poids (`POIDS.md`). Ce bilan dit ce qui est fait et vérifié, et ce qui n'est pas commencé.
 La même chose, avec la comparaison des rôles de Blender, est dans le document
 « Chaîne de production 3D : bilan et rôle de Blender » (https://claude.ai/artifact/2wzdK6mKi54RvVx1yevggy).
 
@@ -8,12 +10,12 @@ La même chose, avec la comparaison des rôles de Blender, est dans le document
 
 | Quoi | Comment | Mesure |
 |---|---|---|
-| Un personnage à partir de sa description | `atelier/personnages/<nom>.py`, 150 à 175 lignes | 50 à 60 s, 1,5 Mo, 30 000 triangles, 39 os, un seul tracé |
+| Un personnage à partir de sa description | `atelier/personnages/<nom>.py`, 190 à 200 lignes | 50 à 60 s, 1,8 à 1,9 Mo, 30 000 triangles, 39 os, un seul tracé |
 | Son visage | yeux qui regardent, paupières, mâchoire qui s'ouvre, sourcils, six expressions nommées | les mêmes noms pour tous |
 | Une tenue peinte | une seconde image sur la même peau (pyjama de Barnabé) | 170 ko, aucune traversée possible |
-| Une pièce portée | `atelier/pieces/<nom>.py`, 20 à 40 lignes, taillée sur les ancres du personnage | 1 à 2 s, 130 à 140 ko |
-| Un objet ou un meuble | `atelier/objets/<nom>.py`, 20 lignes | moins d'une seconde, 5 à 27 ko |
-| Sept mouvements du corps | écrits une fois, refaits pour chaque personnage | repos, pencher, saluer, oui, non, joie, triste |
+| Une pièce portée | `atelier/pieces/<nom>.py`, 20 à 55 lignes, taillée sur les ancres du personnage ; huit existent (bonnet, pyjama en relief, casquette, lunettes, écharpe, sac à dos, sacoche, bottes) | 1 à 3,5 s, 130 à 210 ko |
+| Un objet ou un meuble | `atelier/objets/<nom>.py`, 20 à 35 lignes ; sept existent (pomme, table, table basse, lettre, colis, chaise, boîte aux lettres) | moins d'une seconde, 2 à 106 ko |
+| Dix-sept mouvements du corps | écrits une fois, refaits pour chaque personnage | repos, pencher, saluer, oui, non, joie, triste, hausser, étirer, sursauter, incliner, accroupir, montrer (gauche, droite), trépigner, balancer, mains derrière |
 | Un geste avec contact | prendre un objet sur un meuble, le montrer, le reposer | le contrôle choisit lui-même la façon de faire en 20 à 50 essais (25 à 60 s) |
 | Un contrôle sans navigateur | fabrication, personnage seul, tableau, variantes | 24 000 points de peau relus 60 fois par seconde de scène |
 
@@ -40,17 +42,27 @@ Ce que Plume a révélé et qui a été corrigé **dans le code commun** (donc p
 4. des bras courts devant un corps rond : le point où le personnage montre l'objet se rapproche
    jusqu'à être à sa portée, et reste au-dessus du meuble.
 
-Résultats vérifiés sur les fabrications finales (20/12, 22 h 15) :
+Résultats vérifiés sur les fabrications finales, tout réuni et tout refabriqué (20/12, 23 h) :
 
 | | Barnabé | Plume |
 |---|---|---|
-| Seul : 7 mouvements, 6 expressions, bouche, regard | 15 essais propres sur 15 | 15 sur 15 |
+| Seul, dans sa tenue d'habitude : 17 mouvements, 6 expressions, bouche, regard | 25 essais propres sur 25 | 25 sur 25 |
+| Seul, avec chaque pièce du vestiaire d'essai | casquette, lunettes, sac à dos, bottes : 25 sur 25 ; écharpe 24 ; sacoche 23 | les six : 25 sur 25 |
 | Tableau de la pomme | propre | propre |
 | Neuf variantes du tableau | 8 propres | 7 propres |
 
 Variantes refusées : pour Barnabé la grosse pomme (trop grosse pour une main) ; pour Plume la pomme
 plus loin sur la table et la pomme devant elle (hors de portée de ses ailes courtes devant son corps
 rond). Dans les trois cas le contrôle refuse le tableau, il ne laisse rien passer.
+
+Les deux pièces en défaut sur Barnabé : l'écharpe, quand il ouvre grand la bouche tête baissée (la
+mâchoire entre de 6,6 cm dans les pans : son menton entre déjà dans son buste sans écharpe) ; la
+sacoche, avec deux des nouveaux mouvements (accroupi, le sac entre de 1,4 cm dans la cuisse ; mains
+derrière le dos, le bras entre de 1,0 cm dans la sangle). Ces deux derniers défauts ne sont apparus
+qu'en réunissant le vestiaire et les nouveaux mouvements, faits séparément : c'est le contrôle du
+personnage seul, rejoué pièce par pièce, qui les a vus. Propre au contrôle ne veut pas dire beau :
+sur Plume, la casquette est traversée par ses aigrettes, l'écharpe est énorme et les bottes sont
+réduites à des bracelets (voir `VESTIAIRE-ESSAI.md`).
 
 Une correction faite pour Plume avait d'abord cassé une variante de Barnabé (la recherche pas à pas
 du plan, qui dépend de son point de départ, ne retrouvait plus un plan pourtant propre). Depuis, la
@@ -90,12 +102,17 @@ l'œil ; ce qui passe entre deux points de la peau ; les retouches de forme.
   moteur de rendu : pas d'éclairage précalculé par cette voie. Aucun décor n'a été fabriqué.
 - **D'autres gestes** : seul « prendre, montrer, reposer » existe. Manquent tendre, poser ailleurs,
   prise en pince (lettre), prise à deux mains (colis), s'asseoir, marcher.
-- **Le vestiaire** : deux pièces portées et une tenue peinte existent. Le coût par emplacement
-  (yeux, cou, dos, pieds) n'est pas mesuré : fil Opus lancé puis mis en pause (branche
-  `claude/project-thread-3cyso1`).
-- **Plus de mouvements et d'objets** : fil Opus lancé puis mis en pause.
-- **Le poids** : la page d'aperçu fait 6,4 Mo (2,9 Mo compressée) pour deux personnages ; la
-  compression des modèles n'est pas branchée.
+- **Le vestiaire** : l'essai est fait (six pièces, une par emplacement, `VESTIAIRE-ESSAI.md`). Une
+  pièce coûte 30 à 55 lignes et passe d'un personnage à l'autre quand les corps se ressemblent. Il
+  reste à enrichir les ancres (place disponible au cou, doigts de pied, ce qui dépasse de la tête),
+  à faire éviter un bras aux pièces souples, et à corriger la sacoche de Barnabé sur les deux
+  mouvements où elle le traverse. Rien du vestiaire du jeu n'a été converti.
+- **Les gestes avec les nouveaux objets** : la lettre, le colis, la chaise et la boîte aux lettres
+  sont fabriqués avec leurs points de prise déclarés (pince, deux mains, assise, fente), mais aucun
+  geste ne s'en sert encore.
+- **Le poids** : la page d'aperçu fait 10,2 Mo (4,3 Mo compressée) parce qu'elle contient tout le
+  dossier `modele/`, vestiaire compris. Un allègement des modèles est essayé et mesuré (`POIDS.md` :
+  Barnabé 1 807 ko vers 1 195 ko, contrôle identique), pas branché.
 - Du bruit dans la peinture des plumes de l'aile gauche de Plume.
 - **Corrigé le 20/12 (retour de Jérémie)** : le regard faisait partir les yeux chacun de son côté
   (chaque œil visait seul puis était borné seul ; les yeux de Plume s'écartent de 20° chacun).
@@ -115,5 +132,5 @@ l'œil ; ce qui passe entre deux points de la peau ; les retouches de forme.
    un travail de conception (une demi-journée à une journée), pas de la saisie.
 2. La décision sur les décors (Blender ou three.js) n'est pas prise.
 3. Rien n'est branché dans le jeu : ni le chargement des modèles, ni le poids sur téléphone.
-4. L'avis de Jérémie sur l'aspect de Plume en un seul maillage (elle n'a encore ni casquette, ni
-   écharpe, ni sacoche).
+4. L'avis de Jérémie sur l'aspect de Plume en un seul maillage, et sur ses accessoires tels que la
+   chaîne les taille aujourd'hui (casquette, écharpe, sacoche sont dans l'aperçu, avec leurs défauts).

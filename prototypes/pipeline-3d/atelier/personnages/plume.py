@@ -96,6 +96,7 @@ def decrire():
     T_ = 'tete'
     yaw = 0.36
     oeil_c = {nom: on(s * yaw, 0.08, 0.985) for nom, s in SIDES}
+    yeux = {}
     oeil_r = {nom: euler(-0.08, s * yaw, 0) for nom, s in SIDES}
     VISIBLE = 0.066
 
@@ -131,8 +132,10 @@ def decrire():
         for j, a in enumerate((-0.45, -0.15, 0.15, 0.45)):
             p.forme(E(f'sourcil{j}{nom}', 'brow' + nom, bc + BR @ V(0.085 * math.sin(a), 0.085 * (math.cos(a) - 1), 0), V(0.018, 0.0105, 0.011), R=BR @ Rz(-a), couleur=K['tuft'], sig=0.004), T_)
         # Les yeux : grands, ronds, bien ouverts.
-        p.oeil(nom, s, oeil_c[nom], oeil_r[nom], (HEADC, HEADR), rayon=0.079, visible=VISIBLE, aplati=0.5, iris=(0.008, 0.0),
+        o = p.oeil(nom, s, oeil_c[nom], oeil_r[nom], (HEADC, HEADR), rayon=0.079, visible=VISIBLE, aplati=0.5, iris=(0.008, 0.0),
                couleurs=dict(blanc=K['face'], iris=K['iris'], irisClair=K['irisLight'], pupille=K['pupil']), paupiere=dict(couleur=K['body'], repos=0.05, ferme=0.075))
+        # pour les lunettes : le sommet de l'œil paupière comprise, où il regarde, son haut, son rayon visible
+        yeux.update({'sommet' + nom: o['Cc'] + o['RHO'] * 1.03 * oeil_r[nom][:, 2], 'regard' + nom: oeil_r[nom][:, 2], 'haut' + nom: oeil_r[nom][:, 1], 'rayon' + nom: VISIBLE})
     p.forme(E('menton', 'head', on(0, -0.2, 0.86), V(0.1, 0.075, 0.04), R=Rx(0.2), paint=paint_masque), T_)       # le bas du masque, sous le bec
     # Le bec : petit, large et bombé, la pointe vers le bas. Le bas du bec est la mâchoire : il est
     # posé SOUS la pointe du haut et dirigé vers l'avant, pour que, de face, on le voie s'abaisser
@@ -165,6 +168,14 @@ def decrire():
     # Où poser des pièces, jusqu'où tournent les articulations --------------------------------
     p.ancre('cou', 'chest', centre=WAIST + V(0, 0.1, 0.004), rayon=0.198)
     p.ancre('corps', 'chest', centre=CHESTC, rayons=CHESTR)
+    p.ancre('yeux', 'head', **yeux)
+    p.ancre('dos', 'chest', centre=CHESTC - Zf * CHESTR[2], normale=-Zf, rayons=CHESTR)   # le milieu du dos, sur le buste, et les rayons du buste
+    pieds = {}
+    for nom, s in SIDES:
+        m = M[nom]
+        pied, jambe = p.part('pied' + nom), p.part('jambe' + nom)
+        pieds.update({'centre' + nom: pied.c, 'rayons' + nom: pied.r, 'cheville' + nom: m['an'], 'genou' + nom: m['kn'], 'jambe' + nom: [jambe.ra, jambe.rb]})
+    p.ancre('pieds', 'foot', **pieds)
     p.amplitude('head', Xl, -0.3, 0.4)
     p.amplitude('head', Yu, -0.7, 0.7)
     p.amplitude('chest', Xl, -0.1, 0.3)

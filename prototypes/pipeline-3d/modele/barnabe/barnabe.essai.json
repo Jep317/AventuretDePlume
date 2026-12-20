@@ -1,8 +1,8 @@
 {
  "personnage": "barnabe",
  "pieces": [
-  "bonnet_nuit",
-  "pyjama_relief"
+  "pyjama_relief",
+  "bonnet_nuit"
  ],
  "points": 24735,
  "jointes": [],

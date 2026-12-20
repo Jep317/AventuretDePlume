@@ -10,20 +10,19 @@
 //
 // Usage : npx tsx outils/personnage.ts barnabe [piece1,piece2 | aucune] [--detail]
 //         -> écrit modele/<nom>/<nom>.essai.json ; sort avec le code 1 s'il reste un défaut en 1 ou 2.
-import { readdirSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { Vector3 } from 'three'
 import { Controle, PLIURE, PLIURE_A_VOIR, quiComptent, Suites } from '../src/controle'
-import type { FichePiece } from '../src/personnage'
 import { Releve, Tableau, type DefTableau } from '../src/tableau'
 import { disque, racine } from './ressources'
 
 const nom = process.argv[2]
 if (!nom) throw new Error('usage : npx tsx outils/personnage.ts <personnage> [pièces]')
 const DETAIL = process.argv.includes('--detail')
-const toutes = readdirSync(racine(`modele/${nom}`)).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5))
-const pieces: string[] = []
-for (const f of toutes) if (((await disque.fiche(`${nom}/${f}.json`)) as FichePiece).genre === 'piece') pieces.push(f)
-const choix = process.argv[3] && !process.argv[3].startsWith('--') ? (process.argv[3] === 'aucune' ? [] : process.argv[3].split(',')) : pieces
+// Sans précision, il porte sa tenue d'habitude (fiche.tenue). Une autre pièce du vestiaire s'essaie en
+// la nommant : « personnage.ts barnabe casquette,echarpe » ; « aucune » pour le corps nu.
+const tenue = ((await disque.fiche(`${nom}/${nom}.json`)) as { tenue?: string[] }).tenue ?? []
+const choix = process.argv[3] && !process.argv[3].startsWith('--') ? (process.argv[3] === 'aucune' ? [] : process.argv[3].split(',')) : tenue
 const def: DefTableau = { nom: `${nom} seul`, meubles: [], objets: [], personnages: [{ id: nom, modele: nom, porte: choix }], jeu: 0.002 }
 const T = await Tableau.monter(def, disque, true)
 const b = T.persos.get(nom)!
@@ -116,5 +115,7 @@ for (const a of b.fiche.amplitudes) {
 }
 const mauvais = lignes.filter((l) => !l.propre)
 console.log(`\n${lignes.length - mauvais.length} essais propres sur ${lignes.length} (mouvements et visage).`)
-writeFileSync(racine(`modele/${nom}/${nom}.essai.json`), JSON.stringify({ personnage: nom, pieces: choix, points: controle.points, jointes: controle.jointes, lignes, articulations: mesures }, null, 1) + '\n')
+// Le relevé gardé est celui de la tenue d'habitude ; l'essai d'une autre pièce a le sien, à côté.
+const suffixe = choix.join() === tenue.join() ? '' : '.' + (choix.join('+') || 'aucune')
+writeFileSync(racine(`modele/${nom}/${nom}.essai${suffixe}.json`), JSON.stringify({ personnage: nom, pieces: choix, points: controle.points, jointes: controle.jointes, lignes, articulations: mesures }, null, 1) + '\n')
 process.exit(mauvais.length ? 1 : 0)

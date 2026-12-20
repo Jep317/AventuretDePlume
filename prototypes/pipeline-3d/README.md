@@ -36,7 +36,7 @@ sont donc faites par three.js dans Chromium (`outils/vues.cjs`).
 | fabriquer une pièce pour un personnage | `~/bpyenv/bin/python atelier/fabriquer.py piece bonnet_nuit barnabe` | 1 s |
 | fabriquer un objet ou un meuble | `~/bpyenv/bin/python atelier/fabriquer.py objet pomme` | 1 s |
 | tout refaire | `~/bpyenv/bin/python atelier/fabriquer.py tout` | 3 min |
-| essayer un personnage seul | `npx tsx outils/personnage.ts barnabe [pièces\|aucune] [--detail]` | 15 s |
+| essayer un personnage seul | `npx tsx outils/personnage.ts barnabe [pièces\|aucune] [--detail]` : sans précision il porte sa tenue d'habitude (`p.pieces` de sa description) ; pour essayer une pièce du vestiaire, la nommer (`barnabe sacoche`) | 30 à 45 s |
 | contrôler un tableau | `npx tsx outils/controle.ts scene/pomme.json [--plan] [--ecrire] [--detail]` | 30 s |
 | rejouer les variantes d'un tableau | `npx tsx outils/variantes.ts scene/pomme.json` | 6 min |
 | vérifier les types | `npx tsc --noEmit` | 5 s |

@@ -478,6 +478,7 @@ def renseignements(o):
         r['amplitudes'] = [dict(os=a['os'], axe=L(a['axe']), de=round(a['de'], 4), a=round(a['a'], 4)) for a in o.amplitudes]
         r['cou'] = o.cou
         r['brasAuRepos'] = round(o.bras_bas(), 4)
+        r['tenue'] = list(getattr(o, 'pieces', []))   # ce qu'il porte d'habitude : le contrôle du personnage seul l'essaie ainsi
         r['taille'] = round(float(max(p.c[1] + p.r[1] for p in o.parts('tete') if p.k == 'e')), 4)
     if o.genre == 'piece':
         r['pour'], r['emplacement'] = o.pour.id, o.emplacement

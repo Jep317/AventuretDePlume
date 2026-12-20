@@ -123,6 +123,7 @@ def decrire():
     p.forme(E('truffe', 'head', NECK + V(0, 0.135, 0.286), V(0.042, 0.032, 0.03), couleur=K['nose']), T_)
     p.machoire(NECK + V(0, 0.05, 0.1), NECK + V(0, 0.035, 0.26), 0.36,
                [E('machoire', 'jaw', NECK + V(0, 0.04, 0.175), V(0.074, 0.03, 0.09), paint=paint_muzzle, proxy='corps', partie='head')])
+    yeux = {}
     for nom, s in SIDES:
         for i, (y, z, r, l, a) in enumerate([(0.158, 0.02, 0.046, 0.066, 1.3), (0.106, 0.035, 0.052, 0.078, 1.62), (0.05, 0.045, 0.048, 0.07, 1.98)]):
             ax = Rz(-s * a) @ Yu                                 # les mèches des joues, pointues
@@ -141,8 +142,11 @@ def decrire():
         p.forme(E('oreille' + nom, 'ear' + nom, ec, V(0.062, 0.062, 0.032), R=ER, couleur=K['dark'], proxy='corps', partie='head'), T_)
         p.forme(E('oreilleRose' + nom, 'ear' + nom, ec + ER @ V(0, 0.002, 0.02), V(0.036, 0.036, 0.02), R=ER, couleur=K['pink']), T_)
         # Les yeux : paupières lourdes, il regarde un peu vers le bas.
-        p.oeil(nom, s, NECK + V(s * 0.094, 0.192, 0.152), euler(-0.12, s * 0.34, 0), (HEADC, HEADR), rayon=0.066, visible=0.055, iris=(0.016, -0.004),
+        EYE_R = euler(-0.12, s * 0.34, 0)
+        o = p.oeil(nom, s, NECK + V(s * 0.094, 0.192, 0.152), EYE_R, (HEADC, HEADR), rayon=0.066, visible=0.055, iris=(0.016, -0.004),
                couleurs=dict(blanc=K['eye'], iris=K['iris'], irisClair=K['irisLight'], pupille=K['pupil']), paupiere=dict(couleur=K['dark'], repos=0.024, ferme=0.064))
+        # pour les lunettes : le sommet de l'œil paupière comprise, où il regarde, son haut, son rayon visible
+        yeux.update({'sommet' + nom: o['Cc'] + o['RHO'] * 1.03 * EYE_R[:, 2], 'regard' + nom: EYE_R[:, 2], 'haut' + nom: EYE_R[:, 1], 'rayon' + nom: 0.055})
     p.sourcils(haut=0.018, penche=0.4)
 
     # Les retouches de forme et les expressions ------------------------------------------
@@ -160,6 +164,15 @@ def decrire():
     p.ancre('tete', 'head', centre=HEADC, rayons=HEADR, evite=['tete', 'oreilleL', 'oreilleR'])
     p.ancre('cou', 'chest', centre=WAIST + V(0, 0.265, 0.005), rayon=0.1)
     p.ancre('corps', 'chest', centre=WAIST + V(0, 0.12, 0), rayons=V(0.2, 0.19, 0.18))
+    p.ancre('yeux', 'head', **yeux)
+    p.ancre('dos', 'chest', centre=WAIST + V(0, 0.12, -0.18), normale=-Zf, rayons=V(0.2, 0.19, 0.18))   # le milieu du dos, sur le buste, et les rayons du buste
+    pieds = {}
+    for nom, s in SIDES:
+        m = M[nom]
+        pied, jambe = p.part('pied' + nom), p.part('jambe' + nom)
+        # le pied (l'œuf qui le fait), la cheville, le genou, et les rayons de la jambe au genou et à la cheville
+        pieds.update({'centre' + nom: pied.c, 'rayons' + nom: pied.r, 'cheville' + nom: m['an'], 'genou' + nom: m['kn'], 'jambe' + nom: [jambe.ra, jambe.rb]})
+    p.ancre('pieds', 'foot', **pieds)
     p.amplitude('head', Xl, -0.3, 0.5)
     p.amplitude('head', Yu, -0.6, 0.6)
     p.amplitude('chest', Xl, -0.1, 0.3)
