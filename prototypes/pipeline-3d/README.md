@@ -319,6 +319,22 @@ l'écran là où la case est dessinée). Contrôle : les six cases, une par une
   dans la main de Plume) ; le prologue commence à la poste (l'arrivée et la sacoche sont jouées en
   coulisse par le moteur).
 
+**Tableau 2 bis, la sacoche (21 décembre)**. La même page commence au moment `la-sacoche` (`#tri` : au
+premier tri) : Barnabé tend sa sacoche (`scene/sacoche.json`, contrôle propre, `--ecrire`), l'enfant
+la touche, Plume la prend, puis elle passe portée (pièce `sacoche` du vestiaire, chargée d'avance et
+rangée, `remettre`). Le robot joue la sacoche puis les trois lettres.
+
+- *Généralisé* : `DonnerGlisser` sans `dans` (le receveur garde l'objet devant lui) et avec un autre
+  objet choisi par la page ; un objet tenu peut devenir une pièce portée (objet caché, pièce remise).
+- *Ce qui a coûté le plus* : la remise d'un objet plus large que la lettre. Régler la remise (hauteur,
+  devant, vers le donneur) ne suffit pas : Barnabé veut la remise haute, Plume basse, chaque essai
+  déplace le défaut de l'un à l'autre. C'est **l'objet** qui s'est réglé : prises à 13 cm l'une de
+  l'autre (sangle qui dépasse de 3 cm) et sac 14 cm sous la sangle (les doigts n'y entrent plus). Règle :
+  **quand la remise coince, retailler d'abord les prises de l'objet** avant de toucher au geste commun.
+- *Limites* : le passage « tenue → portée » est un échange net (pas de geste de bandoulière) ; Barnabé
+  est debout (« assis, la patte bandée » reste un texte montré). Tri avec la sacoche portée : 5 cases
+  sur 6 propres, la case 2 a 4 mm (0,2 s) entre l'avant-bras de Plume et la sangle sur son buste.
+
 ## Ce qui est commun, ce qui est propre à un personnage
 
 - **Commun** (aucun nom de personnage dedans) : toute la fabrique, la bibliothèque de mouvements,
