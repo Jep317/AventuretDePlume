@@ -168,6 +168,7 @@ export function makeFilm(room: Room, barnabe: Character, plume: Character): Film
     const [ip, op] = pick(bP)
     room.bubbleP.show(op > 0 ? ip : null, op, _v.copy(plume.rig.headP).add(_d.set(-0.22, 0.56, 0)))
     room.clock.rotation.z = -t * 0.02
+    room.details.update(t, [pb.hip, pp.hip])
   }
 
   // Le balai commence contre le mur.

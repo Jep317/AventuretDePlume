@@ -269,7 +269,7 @@ const WINDOW = new Vector3(-1.95, 1.6, -2.4)
 const DOORWAY = new Vector3(0, 0.6, -2.4)
 const CAMERA = new Vector3(0.3, 1.4, 5)
 const PAPER = desk(DESK.paper.x, DESK.top, DESK.paper.z)
-const PLUME_HEAD = new Vector3(MEET.plume.x, 0.74, MEET.plume.z)
+const PLUME_HEAD = new Vector3(MEET.plume.x, 0.68, MEET.plume.z)
 const lookOut = new Vector3()
 
 function lookAtKeys(t: number, keys: LookKey[], p: Pose): void {

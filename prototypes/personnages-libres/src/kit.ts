@@ -1,6 +1,6 @@
 // Formes et matières de base : tout est fait de volumes simples et doux.
 import {
-  BoxGeometry, BufferGeometry, CanvasTexture, CapsuleGeometry, Color, ConeGeometry, CylinderGeometry, DoubleSide,
+  BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CapsuleGeometry, Color, ConeGeometry, CylinderGeometry, DoubleSide,
   Group, Matrix4, Mesh, MeshStandardMaterial, Object3D, RepeatWrapping, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector3,
 } from 'three'
 import { aim, clamp, lerp } from './mathx'
@@ -132,22 +132,44 @@ export interface Eye {
 }
 
 const WHITE = '#FFFDF6'
-export function makeEye(radius: number, lidColor: string, irisColor: string, flat = 0.62): Eye {
+/** Une calotte posée sur l'œil, tournée vers +Z : l'iris, la pupille. */
+function capZ(m: M, radius: number, angle: number, from = 0, phi0 = 0, phiLen = Math.PI * 2): Mesh {
+  const geo = new SphereGeometry(radius, 28, 8, phi0, phiLen, from, angle - from)
+  geo.rotateX(Math.PI / 2)
+  return new Mesh(geo, m)
+}
+
+/**
+ * Un œil comme ceux du jeu : un cerne sombre, un grand iris éclairé par le bas, une pupille,
+ * deux reflets, et deux paupières de la couleur du visage.
+ */
+export function makeEye(radius: number, lidColor: string, irisColor: string, flat = 0.62, irisLight = '#C58A4E', lowMax = 0.3): Eye {
   const g = new Group()
   const inner = new Group()
   inner.scale.set(1, 1, flat)
   g.add(inner)
-  inner.add(ball(mat(WHITE, 0.35), radius, radius, radius, 0, 0, 0, 24))
+  inner.add(ball(mat(WHITE, 0.35), radius, radius, radius, 0, 0, 0, 28))
+  // Le cerne : un anneau sombre autour de l'œil, comme le trait du dessin.
+  const rim = ring(mat('#1F2133', 0.6), radius * 1.04, radius * 0.13, Math.PI * 2, 36)
+  rim.position.z = radius * 0.1
+  g.add(rim)
   const pupil = new Group()
-  const iris = ball(mat(irisColor, 0.4), radius * 0.56, radius * 0.56, radius * 0.2)
-  const dark = ball(mat('#1F1612', 0.3), radius * 0.36, radius * 0.36, radius * 0.16, 0, 0, radius * 0.1)
-  const shine = ball(glow('#FFFFFF', 0.9), radius * 0.13, radius * 0.13, radius * 0.06, -radius * 0.17, radius * 0.2, radius * 0.22)
-  const shine2 = ball(glow('#FFFFFF', 0.7), radius * 0.07, radius * 0.07, radius * 0.04, radius * 0.16, -radius * 0.14, radius * 0.22)
-  pupil.add(iris, dark, shine, shine2)
+  const A = 0.8
+  pupil.add(
+    capZ(mat(irisColor, 0.4), radius * 1.012, A),
+    // La moitié basse de l'iris est plus claire : la lumière y entre.
+    capZ(mat(irisLight, 0.4), radius * 1.02, A * 0.9, 0.46, 0.12, Math.PI - 0.24),
+    capZ(mat('#1B1410', 0.3), radius * 1.028, 0.47),
+  )
+  const shine = ball(glow('#FFFFFF', 0.9), radius * 0.2, radius * 0.2, radius * 0.06, -radius * 0.27, radius * 0.33, radius * 0.94)
+  shine.rotation.set(-0.33, -0.27, 0)
+  const shine2 = ball(glow('#FFFFFF', 0.75), radius * 0.09, radius * 0.09, radius * 0.04, radius * 0.3, -radius * 0.28, radius * 0.95)
+  shine2.rotation.set(0.28, 0.3, 0)
+  pupil.add(shine, shine2)
   inner.add(pupil)
   const lidM = mat(lidColor)
-  const top = new Mesh(new SphereGeometry(radius * 1.07, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), lidM)
-  const low = new Mesh(new SphereGeometry(radius * 1.07, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), lidM)
+  const top = new Mesh(new SphereGeometry(radius * 1.075, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), lidM)
+  const low = new Mesh(new SphereGeometry(radius * 1.075, 28, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), lidM)
   inner.add(top, low)
   const tmp = new Vector3()
   const bx = new Vector3()
@@ -157,17 +179,126 @@ export function makeEye(radius: number, lidColor: string, irisColor: string, fla
   return {
     group: g,
     lids(t, l) {
-      top.rotation.x = lerp(-0.62, Math.PI / 2 + 0.05, clamp(t))
-      low.rotation.x = -lerp(-0.75, 1.0, clamp(l))
+      top.rotation.x = lerp(-0.98, Math.PI / 2 + 0.05, clamp(t))
+      // La paupière du bas ne monte qu'un peu : un sourire plisse l'œil sans le fermer.
+      low.rotation.x = -lerp(-1.1, lowMax, clamp(l))
     },
     gaze(dir) {
       tmp.copy(dir).normalize()
-      pupil.position.copy(tmp).multiplyScalar(radius * 0.93)
-      // Le disque de la pupille reste tangent à l'œil.
+      // L'iris glisse sur l'œil : il tourne autour de son centre.
       bx.crossVectors(up, tmp).normalize()
       by.crossVectors(tmp, bx)
       pupil.quaternion.setFromRotationMatrix(bm.makeBasis(bx, by, tmp))
     },
+  }
+}
+
+// ─── Les membres d'un seul tenant ────────────────────────────────────────────
+
+const _u1 = new Vector3()
+const _u2 = new Vector3()
+const _c0 = new Vector3()
+const _c1 = new Vector3()
+const _P = new Vector3()
+const _T = new Vector3()
+const _M = new Vector3()
+
+/**
+ * Une manche : un seul volume souple de l'épaule au poignet (ou de la hanche à la cheville).
+ * Elle se courbe au coude sans montrer d'articulation : ni boule, ni cassure.
+ */
+export class Sleeve {
+  mesh: Mesh
+  private pos: BufferAttribute
+  private nor: BufferAttribute
+  private rows: { s: number; k: number; o: number }[] = []
+
+  /**
+   * `radius(s)` : rayon le long du membre (s de 0 à 1). `fx`, `fz` : aplatissement hors du plan
+   * du coude et dans ce plan. `round` : part de chaque segment prise par l'arrondi du coude.
+   */
+  constructor(m: M, private radius: (s: number) => number, private fx = 1, private fz = 1, private seg = 16, private round = 0.42, n = 20) {
+    for (const a of [90, 60, 30]) this.rows.push({ s: 0, k: Math.cos((a * Math.PI) / 180), o: -Math.sin((a * Math.PI) / 180) })
+    for (let i = 0; i <= n; i++) this.rows.push({ s: i / n, k: 1, o: 0 })
+    for (const a of [30, 60, 90]) this.rows.push({ s: 1, k: Math.cos((a * Math.PI) / 180), o: Math.sin((a * Math.PI) / 180) })
+    const R = this.rows.length
+    const W = seg + 1
+    const geo = new BufferGeometry()
+    this.pos = new BufferAttribute(new Float32Array(R * W * 3), 3)
+    this.nor = new BufferAttribute(new Float32Array(R * W * 3), 3)
+    const uv = new Float32Array(R * W * 2)
+    const idx: number[] = []
+    for (let r = 0; r < R; r++) {
+      for (let i = 0; i < W; i++) {
+        uv[(r * W + i) * 2] = i / seg
+        uv[(r * W + i) * 2 + 1] = this.rows[r].s
+        if (r < R - 1 && i < seg) {
+          const a = r * W + i
+          idx.push(a, a + 1, a + W, a + 1, a + W + 1, a + W)
+        }
+      }
+    }
+    geo.setAttribute('position', this.pos)
+    geo.setAttribute('normal', this.nor)
+    geo.setAttribute('uv', new BufferAttribute(uv, 2))
+    geo.setIndex(idx)
+    this.mesh = new Mesh(geo, m)
+    this.mesh.frustumCulled = false
+  }
+
+  /** `a` : épaule, `j` : coude, `b` : poignet. `n` : la normale au plan du coude. */
+  update(a: Vector3, j: Vector3, b: Vector3, n: Vector3): void {
+    const L1 = _u1.copy(j).sub(a).length() || 1e-6
+    _u1.divideScalar(L1)
+    const L2 = _u2.copy(b).sub(j).length() || 1e-6
+    _u2.divideScalar(L2)
+    const d = this.round * Math.min(L1, L2)
+    _c0.copy(j).addScaledVector(_u1, -d)
+    _c1.copy(j).addScaledVector(_u2, d)
+    const A = L1 - d
+    const B = d * (1.2 + 0.8 * Math.max(0, _u1.dot(_u2)))
+    const C = L2 - d
+    const total = A + B + C
+    const W = this.seg + 1
+    let v = 0
+    for (const row of this.rows) {
+      const x = row.s * total
+      if (x <= A) {
+        _P.copy(a).addScaledVector(_u1, x)
+        _T.copy(_u1)
+      } else if (x < A + B) {
+        const t = (x - A) / B
+        _P.copy(_c0).multiplyScalar((1 - t) * (1 - t)).addScaledVector(j, 2 * t * (1 - t)).addScaledVector(_c1, t * t)
+        _T.copy(_u1).lerp(_u2, t).normalize()
+      } else {
+        _P.copy(_c1).addScaledVector(_u2, x - A - B)
+        _T.copy(_u2)
+      }
+      _M.crossVectors(_T, n).normalize()
+      const r = this.radius(row.s)
+      _P.addScaledVector(_T, row.o * r)
+      for (let i = 0; i < W; i++) {
+        const th = (i / this.seg) * Math.PI * 2
+        const cx = Math.cos(th)
+        const cz = Math.sin(th)
+        const kx = row.k * r * this.fx * cx
+        const kz = row.k * r * this.fz * cz
+        this.pos.setXYZ(v, _P.x + n.x * kx + _M.x * kz, _P.y + n.y * kx + _M.y * kz, _P.z + n.z * kx + _M.z * kz)
+        const nx = (row.k * cx) / this.fx
+        const nz = (row.k * cz) / this.fz
+        let X = n.x * nx + _M.x * nz + _T.x * row.o
+        let Y = n.y * nx + _M.y * nz + _T.y * row.o
+        let Z = n.z * nx + _M.z * nz + _T.z * row.o
+        const l = Math.hypot(X, Y, Z) || 1
+        X /= l
+        Y /= l
+        Z /= l
+        this.nor.setXYZ(v, X, Y, Z)
+        v++
+      }
+    }
+    this.pos.needsUpdate = true
+    this.nor.needsUpdate = true
   }
 }
 
@@ -184,6 +315,8 @@ export class Chain {
   floor = -10
   gravity = 3.2
   damping = 0.9
+  /** Vers où regarde le plat d'un ruban (pour une chaîne aplatie). */
+  hint = new Vector3(0, 0, 1)
   private started = false
 
   constructor(private n: number, private len: number, m: M, private radius: (i: number) => number, flat = 1, tip?: Object3D) {
@@ -248,7 +381,7 @@ export class Chain {
 
   private draw(dir: Vector3): void {
     const d = new Vector3()
-    const hint = new Vector3(0, 0, 1)
+    const hint = this.hint
     for (let i = 0; i < this.n; i++) {
       const s = this.segs[i]
       s.position.copy(this.pts[i])

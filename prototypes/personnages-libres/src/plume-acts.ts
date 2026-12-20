@@ -14,8 +14,8 @@ const v2 = new Vector3()
 const PA = newPose()
 const PB = newPose()
 const DOOR_SPOT = { x: 0.06, z: -2.8 }
-const PLUME_YAW = 1.2
-const READ_YAW = 0.7
+const PLUME_YAW = 0.98
+const READ_YAW = 0.5
 const DOOR_OPEN = 1.42
 const wIn = planWalk(makePath([[DOOR_SPOT.x, DOOR_SPOT.z], [0.0, -1.9], [-0.2, -0.7], [MEET.plume.x, MEET.plume.z]]), OWL_GAIT, 0, PLUME_YAW, 'R')
 
@@ -66,7 +66,7 @@ export function actPlume(t: number, p: Pose, props: Props, barnabeHead: Vector3)
     p.palmL.set(0, 0, 1).multiplyScalar(push)
     p.gripL = lerp(0.3, 0.05, push)
     const f = frameOf(p, S)
-    f.chestPoint(0.3 + 0.05 * Math.sin(t * 12), 0.34, 0.14, v2)
+    f.chestPoint(0.3 + 0.05 * Math.sin(t * 12), 0.3, 0.14, v2)
     p.handL.lerp(v2, wave)
     if (wave > 0) {
       f.chestDir(0, 0, 1, p.palmL).multiplyScalar(wave)
@@ -116,11 +116,11 @@ export function actPlume(t: number, p: Pose, props: Props, barnabeHead: Vector3)
     restArms(p, S)
     f.set(p, S)
     // L'aile droite (côté caméra) salue, questionne, puis touche la casquette.
-    f.chestPoint(-0.3 - 0.05 * Math.sin(t * 12), 0.34, 0.14, v1)
+    f.chestPoint(-0.3 - 0.05 * Math.sin(t * 12), 0.3, 0.14, v1)
     p.handR.lerp(v1, wave)
     f.chestPoint(-0.26, 0.06 + 0.03 * Math.sin(t * 7), 0.25, v1)
     p.handR.lerp(v1, ask)
-    f.chestPoint(-0.2, 0.4, 0.13, v1)
+    f.chestPoint(-0.2, 0.33, 0.16, v1)
     p.handR.lerp(v1, salute)
     const open = Math.max(wave, ask, salute)
     p.gripR = lerp(0.3, 0.04, open)
@@ -184,7 +184,7 @@ export function letterState(t: number, pb: Pose, pp: Pose, props: Props): void {
   if (toPlume > 0) {
     const f = frameOf(pp, S)
     const hug = ramp(t, T.read + 1.5, T.read + 2.0)
-    f.chestPoint(0, lerp(0.14, 0.1, hug), lerp(0.27, 0.245, hug), c1)
+    f.chestPoint(0, lerp(0.06, 0.03, hug), lerp(0.285, 0.26, hug), c1)
     q1.copy(f.chestQ).multiply(Q_PLUME)
     centre.lerp(c1, toPlume)
     quat.slerp(q1, toPlume)

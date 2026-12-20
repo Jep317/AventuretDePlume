@@ -6,6 +6,7 @@ import {
 import { at, ball, box, cone, glow, group, limb, mat, paint, pill, ring, textured, tube } from './kit'
 import { BED, BROOM, DESK, DOOR, ROOM, SLIPPERS } from './layout'
 import { clamp, hash, lerp, smooth } from './mathx'
+import { addDetails, type Details } from './room-details'
 
 const WOOD = '#C98B52'
 const WOOD_DARK = '#A86C3B'
@@ -405,43 +406,119 @@ export interface Room {
   puffs: Mesh[]
   /** L'aiguille des minutes du réveil. */
   clock: Group
+  details: Details
 }
 
 function planks(): CanvasTexture {
-  return paint(512, 512, (c) => {
-    const tones = ['#E2B783', '#DDB07A', '#E6BD8B', '#D9AA73']
+  return paint(1024, 1024, (c) => {
+    const tones = ['#E2B783', '#DDB07A', '#E6BD8B', '#D9AA73', '#E0B47E', '#D6A66E']
     for (let r = 0; r < 8; r++) {
-      const off = (r % 2) * 128 + hash(r) * 60
+      const off = (r % 2) * 256 + hash(r) * 120
       for (let k = -1; k < 3; k++) {
+        const x0 = off + k * 512
+        const y0 = r * 128
         c.fillStyle = tones[(r * 3 + k * 5 + 8) % tones.length]
-        c.fillRect(off + k * 256, r * 64, 256, 64)
-        c.strokeStyle = 'rgba(150,100,55,0.55)'
+        c.fillRect(x0, y0, 512, 128)
+        // Le fil du bois : de longues veines, quelques nœuds.
         c.lineWidth = 2
-        c.strokeRect(off + k * 256, r * 64, 256, 64)
-        c.strokeStyle = 'rgba(160,110,60,0.14)'
-        c.lineWidth = 1.5
-        for (let g = 0; g < 3; g++) {
+        for (let g = 0; g < 6; g++) {
+          c.strokeStyle = g % 2 ? 'rgba(150,100,55,0.16)' : 'rgba(255,240,210,0.2)'
           c.beginPath()
-          const y = r * 64 + 14 + g * 18
-          c.moveTo(off + k * 256 + 10, y)
-          c.bezierCurveTo(off + k * 256 + 90, y + 6, off + k * 256 + 170, y - 6, off + k * 256 + 246, y + 2)
+          const y = y0 + 12 + g * 19 + hash(r * 9 + k * 3 + g) * 8
+          c.moveTo(x0 + 8, y)
+          c.bezierCurveTo(x0 + 170, y + 9 * (hash(g + r) - 0.5) * 2, x0 + 340, y - 9 * (hash(g + k + 5) - 0.5) * 2, x0 + 504, y + 3)
           c.stroke()
+        }
+        if (hash(r * 5 + k * 11) > 0.45) {
+          const kx = x0 + 90 + hash(r + k * 7) * 330
+          const ky = y0 + 36 + hash(r * 3 + k) * 56
+          c.fillStyle = 'rgba(150,96,50,0.5)'
+          c.beginPath()
+          c.ellipse(kx, ky, 11, 7, 0.2, 0, Math.PI * 2)
+          c.fill()
+          c.strokeStyle = 'rgba(150,96,50,0.3)'
+          c.beginPath()
+          c.ellipse(kx, ky, 20, 12, 0.2, 0, Math.PI * 2)
+          c.stroke()
+        }
+        // Les joints entre les lames, et deux clous à chaque bout.
+        c.strokeStyle = 'rgba(128,82,44,0.7)'
+        c.lineWidth = 3.5
+        c.strokeRect(x0, y0, 512, 128)
+        c.strokeStyle = 'rgba(255,238,205,0.35)'
+        c.lineWidth = 2
+        c.beginPath()
+        c.moveTo(x0 + 3, y0 + 4)
+        c.lineTo(x0 + 509, y0 + 4)
+        c.stroke()
+        c.fillStyle = 'rgba(110,70,38,0.75)'
+        for (const nx of [16, 496]) for (const ny of [30, 98]) {
+          c.beginPath()
+          c.arc(x0 + nx, y0 + ny, 4, 0, Math.PI * 2)
+          c.fill()
         }
       }
     }
   }, 2.6, 2.6)
 }
 
+/** Le mur : un papier peint crème à petits motifs en haut, un lambris vert en bas. */
 function wallTexture(): CanvasTexture {
-  return paint(64, 512, (c) => {
-    c.fillStyle = CREAM
-    c.fillRect(0, 0, 64, 512)
-    c.fillStyle = SAGE
-    c.fillRect(0, 512 - 190, 64, 190)
+  const W = 256
+  const Hh = 768
+  return paint(W, Hh, (c) => {
+    const split = Hh - 290
+    const g = c.createLinearGradient(0, 0, 0, split)
+    g.addColorStop(0, '#F3E2C2')
+    g.addColorStop(1, CREAM)
+    c.fillStyle = g
+    c.fillRect(0, 0, W, split)
+    // Les motifs du papier peint : des losanges et des points, en quinconce.
+    for (let row = 0; row < 11; row++) {
+      for (let col = 0; col < 4; col++) {
+        const x = col * 64 + (row % 2 ? 32 : 0) + 16
+        const y = row * 44 + 20
+        if (y > split - 16) continue
+        c.fillStyle = (row + col) % 2 ? 'rgba(232,150,120,0.5)' : 'rgba(150,190,150,0.55)'
+        c.beginPath()
+        c.moveTo(x, y - 9)
+        c.lineTo(x + 7, y)
+        c.lineTo(x, y + 9)
+        c.lineTo(x - 7, y)
+        c.fill()
+        c.fillStyle = 'rgba(237,185,76,0.6)'
+        c.beginPath()
+        c.arc(x + 32, y, 2.6, 0, Math.PI * 2)
+        c.fill()
+      }
+    }
+    // Le lambris : des planches verticales, un creux entre chacune, un haut mouluré.
+    const wg = c.createLinearGradient(0, split, 0, Hh)
+    wg.addColorStop(0, '#BCD0A8')
+    wg.addColorStop(1, '#A6BD92')
+    c.fillStyle = wg
+    c.fillRect(0, split, W, Hh - split)
+    for (let i = 0; i < 4; i++) {
+      const x = i * 64
+      c.fillStyle = 'rgba(96,128,88,0.5)'
+      c.fillRect(x, split + 20, 3, Hh - split - 20)
+      c.fillStyle = 'rgba(255,255,255,0.3)'
+      c.fillRect(x + 3, split + 20, 3, Hh - split - 20)
+      c.strokeStyle = 'rgba(96,128,88,0.18)'
+      c.lineWidth = 1.5
+      for (let k = 0; k < 2; k++) {
+        c.beginPath()
+        c.moveTo(x + 22 + k * 20, split + 34)
+        c.bezierCurveTo(x + 16 + k * 20, split + 120, x + 28 + k * 20, split + 200, x + 22 + k * 20, Hh - 8)
+        c.stroke()
+      }
+    }
     c.fillStyle = '#FFF8E8'
-    c.fillRect(0, 512 - 198, 64, 10)
-    c.fillStyle = 'rgba(255,255,255,0.28)'
-    c.fillRect(30, 512 - 180, 4, 170)
+    c.fillRect(0, split - 6, W, 22)
+    c.fillStyle = 'rgba(160,140,100,0.35)'
+    c.fillRect(0, split + 16, W, 5)
+    c.fillStyle = 'rgba(255,255,255,0.7)'
+    c.fillRect(0, split - 6, W, 4)
   }, 14, 1)
 }
 
@@ -498,7 +575,7 @@ export function makeRoom(): Room {
   const wall = (w: number, h: number, x: number, y: number, z: number, ry = 0) => {
     const m = new Mesh(new PlaneGeometry(w, h), wallM.clone())
     const map = wallM.map!.clone()
-    map.repeat.set(w * 2.2, h / ROOM.height)
+    map.repeat.set(w * 1.15, h / ROOM.height)
     map.offset.set(0, y - h / 2 > 0.01 ? (y - h / 2) / ROOM.height : 0)
     map.needsUpdate = true
     ;(m.material as MeshStandardMaterial).map = map
@@ -522,31 +599,70 @@ export function makeRoom(): Room {
 
   // Dehors, derrière la porte : le ciel, une colline, le chemin.
   const outside = new Mesh(new PlaneGeometry(3.2, 2.5), new MeshBasicMaterial({
-    map: paint(256, 256, (c) => {
-      const sky = c.createLinearGradient(0, 0, 0, 256)
+    map: paint(512, 512, (c) => {
+      const sky = c.createLinearGradient(0, 0, 0, 512)
       sky.addColorStop(0, '#9FD6F2')
       sky.addColorStop(0.6, '#E9F6FB')
       c.fillStyle = sky
-      c.fillRect(0, 0, 256, 256)
+      c.fillRect(0, 0, 512, 512)
       c.fillStyle = '#FFF4C2'
       c.beginPath()
-      c.arc(170, 70, 22, 0, Math.PI * 2)
+      c.arc(350, 120, 40, 0, Math.PI * 2)
       c.fill()
-      c.fillStyle = '#A9D48C'
+      c.fillStyle = 'rgba(255,255,255,0.9)'
+      for (const [x, y, r] of [[120, 110, 30], [160, 100, 38], [200, 114, 28], [400, 200, 22], [432, 194, 28]]) {
+        c.beginPath()
+        c.ellipse(x, y, r * 1.3, r * 0.7, 0, 0, Math.PI * 2)
+        c.fill()
+      }
+      // Les collines, la plus lointaine d'abord.
+      for (const [x, y, rx, ry, col] of [[380, 420, 300, 130, '#BFE0A4'], [150, 440, 330, 140, '#A9D48C'], [440, 480, 250, 120, '#8CC474']] as const) {
+        c.fillStyle = col
+        c.beginPath()
+        c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2)
+        c.fill()
+      }
+      // Une maison du village, son toit rouge, sa cheminée.
+      c.fillStyle = '#FBE9C8'
+      c.fillRect(326, 300, 84, 62)
+      c.fillStyle = '#E8675C'
       c.beginPath()
-      c.ellipse(90, 215, 170, 70, 0, 0, Math.PI * 2)
+      c.moveTo(314, 304)
+      c.lineTo(368, 260)
+      c.lineTo(422, 304)
       c.fill()
-      c.fillStyle = '#8CC474'
-      c.beginPath()
-      c.ellipse(220, 235, 120, 60, 0, 0, Math.PI * 2)
-      c.fill()
+      c.fillRect(392, 262, 12, 26)
+      c.fillStyle = '#7DB3E8'
+      c.fillRect(340, 318, 20, 20)
+      c.fillStyle = '#B7773F'
+      c.fillRect(376, 326, 18, 36)
+      // Deux arbres ronds.
+      for (const [x, y, r] of [[80, 330, 44], [470, 350, 34]]) {
+        c.fillStyle = '#A86C3B'
+        c.fillRect(x - 5, y, 10, 50)
+        c.fillStyle = '#6FA98F'
+        c.beginPath()
+        c.arc(x, y, r, 0, Math.PI * 2)
+        c.fill()
+        c.fillStyle = '#8CC474'
+        c.beginPath()
+        c.arc(x - r * 0.25, y - r * 0.25, r * 0.6, 0, Math.PI * 2)
+        c.fill()
+      }
+      // Le chemin qui serpente jusqu'à la porte, bordé de fleurs.
       c.fillStyle = '#F1DDB0'
       c.beginPath()
-      c.moveTo(108, 256)
-      c.quadraticCurveTo(128, 190, 150, 170)
-      c.lineTo(160, 172)
-      c.quadraticCurveTo(150, 200, 150, 256)
+      c.moveTo(196, 512)
+      c.bezierCurveTo(230, 430, 330, 420, 352, 362)
+      c.lineTo(382, 362)
+      c.bezierCurveTo(360, 440, 320, 450, 320, 512)
       c.fill()
+      for (let i = 0; i < 16; i++) {
+        c.fillStyle = ['#F4A7A0', '#FFF4C2', '#FFFFFF', '#F6C445'][i % 4]
+        c.beginPath()
+        c.arc(40 + hash(i) * 440, 420 + hash(i + 30) * 80, 4.5, 0, Math.PI * 2)
+        c.fill()
+      }
     }),
   }))
   outside.position.set((DOOR.x0 + DOOR.x1) / 2, 1.1, ROOM.zBack - 1.6)
@@ -580,13 +696,29 @@ export function makeRoom(): Room {
   win.add(at(new Mesh(new CircleGeometry(0.5, 24, Math.PI * 0.18, Math.PI * 0.64), glow('#A9D48C', 0.7)), 0.05, -0.56, 0.003))
   win.add(at(ball(glow('#FFFFFF', 0.9), 0.11, 0.05, 0.004), -0.14, 0.16, 0.004), at(ball(glow('#FFFFFF', 0.9), 0.07, 0.04, 0.004), -0.04, 0.2, 0.004))
   g.add(win)
-  // Les rideaux.
+  // Les rideaux : des plis, une embrasse dorée, des anneaux sur la tringle.
   for (const s of [1, -1]) {
-    const c = at(cone(mat(CORAL), 0.2, 1.05, 12), -1.95 + s * 0.6, 1.02, ROOM.zBack + 0.06)
-    c.scale.set(1, 1, 0.3)
-    g.add(c)
+    for (let i = 0; i < 5; i++) {
+      const top = -1.95 + s * (0.5 + i * 0.07)
+      const fold = at(limb(mat(i % 2 ? CORAL : '#D9554B'), 0.045, 0.56), top, 1.52, ROOM.zBack + 0.07 + (i % 2) * 0.012)
+      fold.scale.set(1, 1, 0.5)
+      g.add(fold)
+      // Sous l'embrasse, le rideau s'évase.
+      const low = at(limb(mat(i % 2 ? CORAL : '#D9554B'), 0.045, 0.52), -1.95 + s * 0.62, 1.5, ROOM.zBack + 0.07 + (i % 2) * 0.012, 0, 0, Math.PI + s * (0.2 - i * 0.07))
+      low.scale.set(1, 1, 0.5)
+      g.add(low)
+      g.add(at(ring(mat(MUSTARD, 0.4), 0.026, 0.006), top, 2.12, ROOM.zBack + 0.07, 0, Math.PI / 2))
+    }
+    g.add(at(ring(mat(MUSTARD, 0.4), 0.08, 0.014, Math.PI), -1.95 + s * 0.62, 1.52, ROOM.zBack + 0.06, Math.PI / 2, 0, 0))
+    g.add(ball(woodDark, 0.035, 0.035, 0.035, -1.95 + s * 0.86, 2.12, ROOM.zBack + 0.07))
   }
-  g.add(at(limb(woodDark, 0.018, 1.5), -2.7, 2.1, ROOM.zBack + 0.07, 0, 0, -Math.PI / 2))
+  g.add(at(limb(woodDark, 0.016, 1.7), -2.8, 2.12, ROOM.zBack + 0.07, 0, 0, -Math.PI / 2))
+  // L'appui de fenêtre et son pot de fleurs.
+  g.add(box(mat('#FFF8E8'), 0.8, 0.035, 0.12, -1.95, 1.16, ROOM.zBack + 0.06))
+  g.add(at(tube(mat('#E9A98B'), 0.055, 0.04, 0.08, 14), -1.72, 1.178, ROOM.zBack + 0.07))
+  for (const [dx, dy, col] of [[-0.03, 0.14, CORAL], [0.03, 0.17, '#F4A7A0'], [0, 0.2, MUSTARD]] as const) {
+    g.add(at(limb(mat('#7DB87A'), 0.006, dy - 0.07), -1.72 + dx, 1.25, ROOM.zBack + 0.07, 0, 0, -dx * 4), ball(mat(col), 0.024, 0.024, 0.02, -1.72 + dx * 1.6, 1.19 + dy, ROOM.zBack + 0.075))
+  }
 
   // Le lit.
   const bedW = BED.x1 - BED.x0
@@ -762,7 +894,9 @@ export function makeRoom(): Room {
   const bubbleP = makeBubble(false)
   g.add(bubbleB.sprite, bubbleP.sprite)
 
+  const details = addDetails(g, desk, chair)
+
   slipperL.position.set(SLIPPERS.xL, 0, SLIPPERS.z)
   slipperR.position.set(SLIPPERS.xR, 0, SLIPPERS.z)
-  return { group: g, door, blanket, slipperL, slipperR, broom, crumbs, desk, chair, paper, pen, bubbleB, bubbleP, puffs, clock }
+  return { group: g, door, blanket, slipperL, slipperR, broom, crumbs, desk, chair, paper, pen, bubbleB, bubbleP, puffs, clock, details }
 }
