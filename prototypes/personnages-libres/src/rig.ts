@@ -1,0 +1,387 @@
+// Le squelette commun aux personnages.
+//
+// Un personnage est une pose : où est son bassin, comment son buste se penche, où sont ses
+// mains et ses pieds dans la pièce. Le squelette en déduit les coudes et les genoux. Une main
+// posée sur un objet ou un pied posé au sol y restent donc vraiment, quoi que fasse le corps.
+import { Group, Matrix4, Object3D, Quaternion, Vector3 } from 'three'
+import { aim, clamp, lerp, lerpAngle } from './mathx'
+
+export interface Face {
+  /** Paupières du haut : 0 ouvert, 1 fermé. */
+  lidL: number
+  lidR: number
+  /** Paupières du bas, qui remontent quand le personnage sourit. */
+  lidLow: number
+  /** Sourcils : hauteur (-1 à 1) et inclinaison (-1 décidé, 1 inquiet). */
+  browH: number
+  browA: number
+  /** Bouche : ouverture (0 à 1) et sourire (-1 à 1). */
+  mouth: number
+  smile: number
+  /** Joues roses (0 à 1). */
+  blush: number
+}
+
+export interface Pose {
+  // Le bassin.
+  hip: Vector3
+  yaw: number
+  pitch: number
+  roll: number
+  // Le buste par rapport au bassin.
+  bend: number
+  twist: number
+  side: number
+  // La tête par rapport au buste.
+  headYaw: number
+  headPitch: number
+  headRoll: number
+  /** Ce que le personnage regarde (dans la pièce) et la part de la tête dans ce regard. */
+  look: Vector3
+  lookHead: number
+  lookEyes: number
+  // Les mains : poignets dans la pièce, sens du coude, fermeture des doigts.
+  handL: Vector3
+  handR: Vector3
+  poleL: Vector3
+  poleR: Vector3
+  gripL: number
+  gripR: number
+  /** Axe de ce que tient la main (un manche, par exemple), ou zéro si la main est libre. */
+  axisL: Vector3
+  axisR: Vector3
+  /** Vers où regarde la paume (dans la pièce), ou zéro pour laisser faire le coude. */
+  palmL: Vector3
+  palmR: Vector3
+  // Les pieds : semelles dans la pièce.
+  footL: Vector3
+  footR: Vector3
+  footYawL: number
+  footYawR: number
+  footPitchL: number
+  footPitchR: number
+  /** 0 : le pied est posé à plat ; 1 : il pend au bout de la jambe. */
+  hangL: number
+  hangR: number
+  /** Écart des genoux vers l'extérieur. */
+  kneeOut: number
+  face: Face
+  /** Respiration (gonfle un peu le buste). */
+  breath: number
+  /** Queue, oreilles : petits angles libres. */
+  tail: number
+  ears: number
+}
+
+export const newFace = (): Face => ({ lidL: 0, lidR: 0, lidLow: 0, browH: 0, browA: 0, mouth: 0, smile: 0.2, blush: 0 })
+
+export function newPose(): Pose {
+  return {
+    hip: new Vector3(), yaw: 0, pitch: 0, roll: 0,
+    bend: 0, twist: 0, side: 0,
+    headYaw: 0, headPitch: 0, headRoll: 0,
+    look: new Vector3(0, 1, 5), lookHead: 0, lookEyes: 0,
+    handL: new Vector3(), handR: new Vector3(),
+    poleL: new Vector3(0.7, -0.5, -0.6), poleR: new Vector3(-0.7, -0.5, -0.6),
+    gripL: 0.25, gripR: 0.25,
+    axisL: new Vector3(), axisR: new Vector3(),
+    palmL: new Vector3(), palmR: new Vector3(),
+    footL: new Vector3(), footR: new Vector3(),
+    footYawL: 0, footYawR: 0, footPitchL: 0, footPitchR: 0,
+    hangL: 0, hangR: 0, kneeOut: 0.12,
+    face: newFace(), breath: 0, tail: 0, ears: 0,
+  }
+}
+
+const NUM: (keyof Pose)[] = ['pitch', 'roll', 'bend', 'twist', 'side', 'headYaw', 'headPitch', 'headRoll', 'lookHead', 'lookEyes', 'gripL', 'gripR', 'footPitchL', 'footPitchR', 'hangL', 'hangR', 'kneeOut', 'breath', 'tail', 'ears']
+const ANG: (keyof Pose)[] = ['yaw', 'footYawL', 'footYawR']
+const VEC: (keyof Pose)[] = ['hip', 'look', 'handL', 'handR', 'poleL', 'poleR', 'axisL', 'axisR', 'palmL', 'palmR', 'footL', 'footR']
+const FACE: (keyof Face)[] = ['lidL', 'lidR', 'lidLow', 'browH', 'browA', 'mouth', 'smile', 'blush']
+
+export function copyPose(a: Pose, out: Pose): Pose {
+  const o = out as unknown as Record<string, unknown>
+  const s = a as unknown as Record<string, unknown>
+  for (const k of NUM) o[k] = s[k]
+  for (const k of ANG) o[k] = s[k]
+  for (const k of VEC) (o[k] as Vector3).copy(s[k] as Vector3)
+  for (const k of FACE) out.face[k] = a.face[k]
+  return out
+}
+
+/** Mélange deux poses : k = 0 donne a, k = 1 donne b. Le résultat va dans `out`. */
+export function mixPose(a: Pose, b: Pose, k: number, out: Pose): Pose {
+  if (k <= 0) return copyPose(a, out)
+  if (k >= 1) return copyPose(b, out)
+  const o = out as unknown as Record<string, unknown>
+  const x = a as unknown as Record<string, unknown>
+  const y = b as unknown as Record<string, unknown>
+  for (const key of NUM) o[key] = lerp(x[key] as number, y[key] as number, k)
+  for (const key of ANG) o[key] = lerpAngle(x[key] as number, y[key] as number, k)
+  for (const key of VEC) (o[key] as Vector3).copy(x[key] as Vector3).lerp(y[key] as Vector3, k)
+  for (const key of FACE) out.face[key] = lerp(a.face[key], b.face[key], k)
+  return out
+}
+
+/** Les mesures d'un personnage. */
+export interface Shape {
+  /** Hanche : écart par rapport au centre du bassin, et descente. */
+  hipX: number
+  hipDrop: number
+  thigh: number
+  shin: number
+  /** Hauteur de la cheville au-dessus de la semelle. */
+  ankle: number
+  /** Du bassin au pivot de la taille, de la taille au cou. */
+  waist: number
+  neck: number
+  shoulderX: number
+  shoulderY: number
+  upperArm: number
+  foreArm: number
+  /** Hauteur du bassin quand le personnage est debout, jambes presque tendues. */
+  stand: number
+}
+
+/** Les morceaux à dessiner : chaque personnage y accroche ses formes. */
+export interface Parts {
+  root: Group
+  hips: Group
+  chest: Group
+  head: Group
+  upperArmL: Group
+  upperArmR: Group
+  foreArmL: Group
+  foreArmR: Group
+  handL: Group
+  handR: Group
+  thighL: Group
+  thighR: Group
+  shinL: Group
+  shinR: Group
+  footL: Group
+  footR: Group
+}
+
+export function newParts(): Parts {
+  const root = new Group()
+  const make = () => {
+    const g = new Group()
+    root.add(g)
+    return g
+  }
+  return {
+    root,
+    hips: make(), chest: make(), head: make(),
+    upperArmL: make(), upperArmR: make(), foreArmL: make(), foreArmR: make(), handL: make(), handR: make(),
+    thighL: make(), thighR: make(), shinL: make(), shinR: make(), footL: make(), footR: make(),
+  }
+}
+
+const _q = new Quaternion()
+const _q2 = new Quaternion()
+const _v = new Vector3()
+const _v2 = new Vector3()
+const _v3 = new Vector3()
+const _m = new Matrix4()
+const _la = new Vector3()
+const _lp = new Vector3()
+const _ld = new Vector3()
+const _lt = new Vector3()
+const _lx = new Vector3()
+const X = new Vector3(1, 0, 0)
+const Y = new Vector3(0, 1, 0)
+const Z = new Vector3(0, 0, 1)
+
+/** Repères du bassin et du buste d'une pose (sans rien dessiner). */
+export class Frames {
+  hips = new Matrix4()
+  chest = new Matrix4()
+  hipsQ = new Quaternion()
+  chestQ = new Quaternion()
+  chestP = new Vector3()
+
+  set(p: Pose, s: Shape): this {
+    this.hipsQ.setFromAxisAngle(Y, p.yaw)
+    this.hipsQ.multiply(_q.setFromAxisAngle(X, p.pitch)).multiply(_q.setFromAxisAngle(Z, p.roll))
+    this.hips.compose(p.hip, this.hipsQ, _v.set(1, 1, 1))
+    this.chestQ.copy(this.hipsQ)
+    this.chestQ.multiply(_q.setFromAxisAngle(Y, p.twist)).multiply(_q.setFromAxisAngle(X, p.bend)).multiply(_q.setFromAxisAngle(Z, p.side))
+    this.chestP.set(0, s.waist, 0).applyMatrix4(this.hips)
+    this.chest.compose(this.chestP, this.chestQ, _v.set(1, 1, 1))
+    return this
+  }
+  /** Un point donné dans le repère du buste, placé dans la pièce. */
+  chestPoint(x: number, y: number, z: number, out = new Vector3()): Vector3 {
+    return out.set(x, y, z).applyMatrix4(this.chest)
+  }
+  hipsPoint(x: number, y: number, z: number, out = new Vector3()): Vector3 {
+    return out.set(x, y, z).applyMatrix4(this.hips)
+  }
+  chestDir(x: number, y: number, z: number, out = new Vector3()): Vector3 {
+    return out.set(x, y, z).applyQuaternion(this.chestQ)
+  }
+  hipsDir(x: number, y: number, z: number, out = new Vector3()): Vector3 {
+    return out.set(x, y, z).applyQuaternion(this.hipsQ)
+  }
+}
+
+/** Ce que le squelette a dû corriger : sert à relire une animation. */
+export interface Strain {
+  /** De combien une main ou un pied était hors de portée (0 si tout va bien). */
+  armL: number
+  armR: number
+  legL: number
+  legR: number
+}
+
+export class Rig {
+  frames = new Frames()
+  strain: Strain = { armL: 0, armR: 0, legL: 0, legR: 0 }
+  // Positions calculées, utiles pour accrocher un objet ou vérifier un contact.
+  shoulderL = new Vector3()
+  shoulderR = new Vector3()
+  elbowL = new Vector3()
+  elbowR = new Vector3()
+  wristL = new Vector3()
+  wristR = new Vector3()
+  kneeL = new Vector3()
+  kneeR = new Vector3()
+  ankleL = new Vector3()
+  ankleR = new Vector3()
+  headQ = new Quaternion()
+  headP = new Vector3()
+  /** Direction du regard dans le repère de la tête (pour les pupilles). */
+  gaze = new Vector3(0, 0, 1)
+
+  constructor(readonly shape: Shape, readonly parts: Parts, private readonly eyeHeight = 0.16) {}
+
+  apply(p: Pose): void {
+    const s = this.shape
+    const f = this.frames.set(p, s)
+    const P = this.parts
+    P.hips.position.copy(p.hip)
+    P.hips.quaternion.copy(f.hipsQ)
+    P.chest.position.copy(f.chestP)
+    P.chest.quaternion.copy(f.chestQ)
+
+    // La tête : d'abord sa pose, puis elle se tourne vers ce qu'elle regarde.
+    this.headP.set(0, s.neck, 0).applyMatrix4(f.chest)
+    this.headQ.copy(f.chestQ)
+    let yaw = p.headYaw
+    let pitch = p.headPitch
+    const eye = _v.set(0, this.eyeHeight, 0).applyQuaternion(f.chestQ).add(this.headP)
+    const toLook = _v2.copy(p.look).sub(eye)
+    const local = _v3.copy(toLook).applyQuaternion(_q.copy(f.chestQ).invert())
+    const wantYaw = Math.atan2(local.x, local.z)
+    const wantPitch = -Math.atan2(local.y, Math.hypot(local.x, local.z))
+    if (p.lookHead > 0) {
+      yaw = lerp(yaw, clamp(wantYaw, -1.2, 1.2), p.lookHead)
+      pitch = lerp(pitch, clamp(wantPitch, -0.7, 0.8), p.lookHead)
+    }
+    this.headQ.multiply(_q.setFromAxisAngle(Y, yaw)).multiply(_q.setFromAxisAngle(X, pitch)).multiply(_q.setFromAxisAngle(Z, p.headRoll))
+    P.head.position.copy(this.headP)
+    P.head.quaternion.copy(this.headQ)
+    // Les yeux font le reste du chemin.
+    this.gaze.set(0, 0, 1)
+    if (p.lookEyes > 0) {
+      const g = _v3.copy(toLook).applyQuaternion(_q.copy(this.headQ).invert()).normalize()
+      g.x = clamp(g.x, -0.55, 0.55)
+      g.y = clamp(g.y, -0.4, 0.4)
+      this.gaze.lerp(g, p.lookEyes).normalize()
+    }
+
+    // Les bras.
+    f.chestPoint(s.shoulderX, s.shoulderY, 0, this.shoulderL)
+    f.chestPoint(-s.shoulderX, s.shoulderY, 0, this.shoulderR)
+    this.strain.armL = this.limb(this.shoulderL, p.handL, s.upperArm, s.foreArm, f.chestDir(p.poleL.x, p.poleL.y, p.poleL.z, _v), this.elbowL, this.wristL, P.upperArmL, P.foreArmL)
+    this.strain.armR = this.limb(this.shoulderR, p.handR, s.upperArm, s.foreArm, f.chestDir(p.poleR.x, p.poleR.y, p.poleR.z, _v), this.elbowR, this.wristR, P.upperArmR, P.foreArmR)
+    this.hand(P.handL, this.elbowL, this.wristL, p.axisL, p.palmL, f, 1)
+    this.hand(P.handR, this.elbowR, this.wristR, p.axisR, p.palmR, f, -1)
+
+    // Les jambes : la cheville est au-dessus de la semelle.
+    const hipL = f.hipsPoint(s.hipX, -s.hipDrop, 0, _v2)
+    this.foot(P.footL, p.footL, p.footYawL, p.footPitchL, this.ankleL)
+    this.strain.legL = this.limb(hipL, this.ankleL, s.thigh, s.shin, f.hipsDir(p.kneeOut, 0.15, 1, _v), this.kneeL, this.ankleL, P.thighL, P.shinL)
+    this.hang(P.footL, this.kneeL, this.ankleL, p.hangL, f, p.footYawL, p.footPitchL)
+    const hipR = f.hipsPoint(-s.hipX, -s.hipDrop, 0, _v2)
+    this.foot(P.footR, p.footR, p.footYawR, p.footPitchR, this.ankleR)
+    this.strain.legR = this.limb(hipR, this.ankleR, s.thigh, s.shin, f.hipsDir(-p.kneeOut, 0.15, 1, _v), this.kneeR, this.ankleR, P.thighR, P.shinR)
+    this.hang(P.footR, this.kneeR, this.ankleR, p.hangR, f, p.footYawR, p.footPitchR)
+  }
+
+  /** Un membre en deux segments : trouve le coude ou le genou. Rend le dépassement de portée. */
+  private limb(a0: Vector3, target: Vector3, l1: number, l2: number, pole0: Vector3, joint: Vector3, end: Vector3, upper: Group, lower: Group): number {
+    const a = _la.copy(a0)
+    const pole = _lp.copy(pole0)
+    const along = _ld.copy(target).sub(a)
+    const want = along.length()
+    const max = (l1 + l2) * 0.999
+    const d = clamp(want, Math.abs(l1 - l2) + 1e-4, max)
+    if (want < 1e-6) along.set(0, -1, 0)
+    else along.divideScalar(want)
+    const cos = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1)
+    const sin = Math.sqrt(1 - cos * cos)
+    const perp = pole.addScaledVector(along, -pole.dot(along))
+    if (perp.lengthSq() < 1e-8) perp.set(0, 0, 1).addScaledVector(along, -along.z)
+    perp.normalize()
+    joint.copy(a).addScaledVector(along, l1 * cos).addScaledVector(perp, l1 * sin)
+    const tip = _lt.copy(a).addScaledVector(along, d)
+    upper.position.copy(a)
+    aim(_lx.copy(joint).sub(a), perp, upper.quaternion)
+    lower.position.copy(joint)
+    aim(_lx.copy(tip).sub(joint), perp, lower.quaternion)
+    end.copy(tip)
+    return Math.max(0, want - max)
+  }
+
+  private hand(g: Group, elbow: Vector3, wrist: Vector3, axis: Vector3, palm: Vector3, f: Frames, side: number): void {
+    const fore = _v.copy(wrist).sub(elbow).normalize()
+    g.position.copy(wrist)
+    if (axis.lengthSq() > 1e-6) {
+      // La main tient un manche : ses doigts s'enroulent autour de l'axe donné.
+      const ax = _v2.copy(axis).normalize()
+      const y = _v3.copy(fore).addScaledVector(ax, -fore.dot(ax))
+      if (y.lengthSq() < 1e-6) y.copy(f.chestDir(0, -1, 0, _v3))
+      y.normalize()
+      const z = _v.crossVectors(ax, y)
+      _m.makeBasis(ax, y, z)
+      _q.setFromRotationMatrix(_m)
+      const k = clamp(axis.length())
+      aim(fore.copy(wrist).sub(elbow), f.chestDir(side * 0.2, 0, 1, _v2), _q2)
+      g.quaternion.copy(_q2).slerp(_q, k)
+    } else if (palm.lengthSq() > 1e-6) {
+      // Une paume à moitié demandée (longueur entre 0 et 1) glisse depuis la main libre.
+      aim(fore, f.chestDir(-side * 0.9, 0, 0.45, _v2), _q2)
+      aim(fore, palm, _q)
+      g.quaternion.copy(_q2).slerp(_q, clamp(palm.length()))
+    } else {
+      // Main libre : la paume regarde vers le corps.
+      aim(fore, f.chestDir(-side * 0.9, 0, 0.45, _v2), g.quaternion)
+    }
+  }
+
+  private foot(g: Group, sole: Vector3, yaw: number, pitch: number, ankle: Vector3): void {
+    ankle.copy(sole)
+    ankle.y += this.shape.ankle
+    _q.setFromAxisAngle(Y, yaw).multiply(_q2.setFromAxisAngle(X, pitch))
+    g.quaternion.copy(_q)
+  }
+
+  private hang(g: Group, knee: Vector3, ankle: Vector3, hang: number, f: Frames, _yaw: number, _pitch: number): void {
+    g.position.copy(ankle)
+    if (hang <= 0) return
+    // Le pied pend : il prolonge la jambe, les orteils vers l'avant du bassin.
+    const up = _v.copy(knee).sub(ankle).normalize()
+    const toes = f.hipsDir(0, 0.25, 1, _v2)
+    aim(up, toes, _q)
+    g.quaternion.slerp(_q, clamp(hang))
+  }
+
+  /** Place un objet dans la main : `offset` est donné dans le repère de la main. */
+  inHand(side: 'L' | 'R', obj: Object3D, offset: Vector3, rot?: Quaternion): void {
+    const h = side === 'L' ? this.parts.handL : this.parts.handR
+    obj.position.copy(offset).applyQuaternion(h.quaternion).add(h.position)
+    obj.quaternion.copy(h.quaternion)
+    if (rot) obj.quaternion.multiply(rot)
+  }
+}
