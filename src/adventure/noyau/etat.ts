@@ -1,5 +1,5 @@
 import { shuffle } from './hasard'
-import type { Capacite, Condition, Contexte, Defi, Element, Etat, FaitDef, Histoire, Lieu, Moment, Objet, Personnage, Recompense, Repere, Valeur, VueDef } from './types'
+import type { Arrivage, Capacite, Condition, Contexte, Defi, Element, Entree, Etat, FaitDef, Histoire, Lieu, Moment, Objet, Personnage, Recompense, Repere, Valeur, VueDef } from './types'
 
 /** Accès rapide aux fiches par identifiant (calculé une fois par histoire). */
 export interface Index {
@@ -241,7 +241,34 @@ export function evalCondition(h: Histoire, etat: Etat, ctx: Contexte, c: Conditi
   if ('lieu' in c) return etat.lieu === c.lieu
   if ('moment' in c) return c.moment.includes(etat.moment)
   if ('repere' in c) return indexOf(h).reperes.get(c.repere)?.moment === etat.moment
+  if ('jour' in c) return c.jour.includes(dayName(h, etat.jour))
+  if ('arrivage' in c) return pendingArrivals(h, etat, ctx).length > 0
   return etat.jour >= c.jourMin
+}
+
+// ─── Les arrivages ──────────────────────────────────────────────────
+/** Nom de l'événement écrit à chaque arrivée ; il porte le nom de l'arrivage dans `quoi`. */
+export const ARRIVAGE = 'arrivage'
+
+/**
+ * Les arrivages qui peuvent arriver maintenant, dans l'ordre : ceux qui
+ * attendent l'enfant (tous, si on ne sait pas), moins ceux déjà arrivés dans
+ * cette partie, moins ceux dont la condition n'est pas remplie.
+ * `ecrit` : la ligne de journal en cours d'écriture (ce qui vient d'arriver compte aussi).
+ */
+export function pendingArrivals(h: Histoire, etat: Etat, ctx: Contexte, ecrit?: Entree): Arrivage[] {
+  const tous = h.arrivages ?? []
+  if (!tous.length) return []
+  const deja = new Set<string>()
+  const noter = (e: Entree | undefined) => {
+    for (const ev of e?.evenements ?? []) if (ev.id === ARRIVAGE && ev.avec?.quoi) deja.add(ev.avec.quoi)
+  }
+  etat.journal.forEach(noter)
+  noter(etat.enCours?.entree)
+  noter(ecrit)
+  const parId = new Map(tous.map((a) => [a.id, a]))
+  const ordre = ctx.arrivages ? [...new Set(ctx.arrivages)].flatMap((id) => parId.get(id) ?? []) : tous
+  return ordre.filter((a) => !deja.has(a.id) && (!a.si || evalCondition(h, etat, ctx, a.si)))
 }
 
 /** État visible d'un élément du décor : le premier dont la condition est vraie. */

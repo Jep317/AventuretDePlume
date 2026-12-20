@@ -46,7 +46,8 @@ export function finishMoment(h: Histoire, etat: Etat, ctx: Contexte): Etat {
     const w = waiting(h, e, ctx)
     if (!w) return e
     const issues = w.pas.t === 'geste' ? w.pas.issues : []
-    const avance = w.reponses.find((r) => !issues.find((o) => o.id === r)?.aide)
+    // Rien ne fait avancer ici (un refus) : la seule réponse possible arrête le moment sans rien changer.
+    const avance = w.reponses.find((r) => !issues.find((o) => o.id === r)?.aide) ?? w.reponses[0]
     e = step(h, e, ctx, w.pas.t === 'geste' || w.pas.t === 'choix' ? avance : undefined)
   }
   throw new Error('Moment sans fin')
