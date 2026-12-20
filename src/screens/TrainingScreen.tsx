@@ -256,10 +256,15 @@ export function TrainingScreen({ go, id }: { go: Go; id: string }) {
             <Btn label="Défi final" size="xl" className="gold" onClick={() => go({ name: 'challenge', id })}>
               <TrophyIcon size={64} />
             </Btn>
-            <Btn label="Réessayer" variant="primary" size="lg" onClick={() => {
+            <Btn
+              label="Réessayer"
+              variant="primary"
+              size="lg"
+              onClick={() => {
                 resetGauge(id)
                 setGaugeFull(false)
-              }}>
+              }}
+            >
               <span className="replay-icon">↻</span>
             </Btn>
             <Btn label="Retour à la carte" size="lg" onClick={() => go({ name: 'map' })}>

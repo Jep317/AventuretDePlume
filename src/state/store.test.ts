@@ -3,6 +3,18 @@ import { defaultSave, gainFromChest, sanitize } from './store'
 import { ITEMS, keyOf } from '../data/wardrobe'
 
 describe('sauvegarde', () => {
+  it('ignore les anciens réglages du micro de lecture et garde les autres', () => {
+    const base = defaultSave()
+    const old = {
+      ...base,
+      settings: { ...base.settings, micOn: false, volume: 0.4, engine: 'web', readingExact: false, pronThreshold: 0.8, pronCompare: false, pronGoogle: false },
+      progress: { 'lec-p26-1a': { gauge: 0, challengeUnlocked: false, bestStars: 2, challengesDone: 1, words: {} } },
+    }
+    const s = sanitize(JSON.parse(JSON.stringify(old)))
+    expect(s.settings).toEqual({ ...base.settings, micOn: false, volume: 0.4 })
+    expect(s.progress['lec-p26-1a'].bestStars).toBe(2)
+  })
+
   it('ajoute les nouvelles dictées fournies à une ancienne sauvegarde, sauf celles supprimées', () => {
     const old = { ...defaultSave(), dictees: defaultSave().dictees.filter((d) => d.id === 'd7'), removedDefaults: ['d3'] }
     const s = sanitize(JSON.parse(JSON.stringify(old)))

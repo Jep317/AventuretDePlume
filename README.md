@@ -70,3 +70,7 @@ La carte est calculée à partir des données, sans placement à la main (`src/m
 Pour ajouter : une dictée → une entrée dans `dictees.ts` ; une liste en plus → `kind: 'liste'`, `branchOf` ; une île → une entrée dans `ISLANDS`
 et `island: '<id>'` sur ses activités ; un nouveau type d'activité → `src/map/activities.tsx` et son écran de jeu.
 Les tests `layout.test.ts` vérifient qu'aucune pastille ne se superpose et qu'aucun chemin n'en croise un autre.
+
+## Crédits
+
+- Moteur d'écoute expérimental (réglages, lecture de mots) : [Pronunciada](https://github.com/moglearn/pronunciada) de Moglearn, licence Apache 2.0, chargé depuis jsDelivr. Modèle acoustique ZIPA (Zhu et al., « ZIPA: A family of efficient models for multilingual phone recognition », [lingjzhu/zipa](https://github.com/lingjzhu/zipa)), licence CC BY 4.0, téléchargé depuis le dépôt Hugging Face du projet. Prononciations françaises : ipa-dict (MIT), via `scripts/pronunciada-targets.py`.

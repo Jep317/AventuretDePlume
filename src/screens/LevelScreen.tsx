@@ -19,7 +19,9 @@ export function LevelScreen({ go, id }: { go: Go; id: string }) {
   useEffect(() => {
     if (!d) return
     const place = PLACES[placeOf(d, index)]
-    setText(say(kindOf(d) === 'liste' ? 'levelIntroList' : 'levelIntro', { n: d.number, title: d.titleSpeech ?? d.title, place: place.welcome }))
+    setText(
+      say(kindOf(d) === 'liste' ? 'levelIntroList' : 'levelIntro', { n: d.number, title: d.titleSpeech ?? d.title, place: place.welcome }),
+    )
     if (hasDictation(d.text) && p.bestStars > 0 && !p.blueStar) say('levelDictationReady', {}, { queue: true })
     else if (p.challengeUnlocked && p.bestStars === 0) say('levelChallengeReady', {}, { queue: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps

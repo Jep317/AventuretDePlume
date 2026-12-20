@@ -26,6 +26,8 @@ interface Props {
   companion?: CompanionId
   /** Couleur du compagnon ; par défaut celle choisie par l'enfant. */
   color?: string
+  /** Plume tient une baguette magique dans l'aile droite et l'agite (analyse en cours). Chouette seulement. */
+  wand?: boolean
 }
 
 /** Couleurs des yeux et des sourcils (chaque compagnon a les siennes). */
@@ -83,7 +85,7 @@ const OWL_VARIANTS: Record<string, Partial<typeof BASE_C>> = {
   orange: { body: '#F5A45A', bodyDark: '#D9823A', tuft: '#B5602A', wingTip: '#F7D038' },
 }
 
-function Owl({ mood = 'neutral', size = 160, accessories, bounceKey, className = '', talking, color }: Props) {
+function Owl({ mood = 'neutral', size = 160, accessories, bounceKey, className = '', talking, color, wand }: Props) {
   const C = { ...BASE_C, ...(color ? OWL_VARIANTS[color] : undefined) }
   const eyePal: EyePalette = { ...OWL_EYES, brow: C.tuft }
   const acc = accessories ?? NONE
@@ -121,13 +123,15 @@ function Owl({ mood = 'neutral', size = 160, accessories, bounceKey, className =
         <path d="M44 112 Q18 140 30 186 Q44 178 56 160 Z" fill={C.bodyDark} />
         <path d="M30 186 Q32 168 40 160 Q46 172 44 180 Z" fill={C.wingTip} />
       </g>
-      <g
-        className="wing wing-right"
-        style={{ transformOrigin: '152px 128px', transform: wingsUp || oneWingUp ? 'rotate(-35deg)' : 'none' }}
-      >
-        <path d="M156 112 Q182 140 170 186 Q156 178 144 160 Z" fill={C.bodyDark} />
-        <path d="M170 186 Q168 168 160 160 Q154 172 156 180 Z" fill={C.wingTip} />
-      </g>
+      {!wand && (
+        <g
+          className="wing wing-right"
+          style={{ transformOrigin: '152px 128px', transform: wingsUp || oneWingUp ? 'rotate(-35deg)' : 'none' }}
+        >
+          <path d="M156 112 Q182 140 170 186 Q156 178 144 160 Z" fill={C.bodyDark} />
+          <path d="M170 186 Q168 168 160 160 Q154 172 156 180 Z" fill={C.wingTip} />
+        </g>
+      )}
 
       {/* Corps */}
       <ellipse cx="100" cy="132" rx="64" ry="78" fill={C.body} />
@@ -175,6 +179,33 @@ function Owl({ mood = 'neutral', size = 160, accessories, bounceKey, className =
         <path d="M126 204 q8 10 2 14 q-4 -6 -8 -4 q-2 -6 -8 -2 q-4 -8 4 -10 Z" />
       </g>
       {renderLayer('feet', acc, clip, 'owl')}
+
+      {/* Aile droite levée, devant, qui tient la baguette (le tout s'agite ensemble) */}
+      {wand && (
+        <g className="wing-wand">
+          <g className="wand-stick">
+            <line x1="166" y1="178" x2="184" y2="226" stroke="#6b4423" strokeWidth="7" strokeLinecap="round" />
+            <line x1="167" y1="181" x2="171" y2="191" stroke="#c99a62" strokeWidth="2.5" strokeLinecap="round" />
+            <g className="wand-star" style={{ transformOrigin: '186px 232px' }}>
+              <path
+                d="M186 216 l4.6 9.6 10.4 1.4 -7.6 7.2 1.9 10.4 -9.3 -5 -9.3 5 1.9 -10.4 -7.6 -7.2 10.4 -1.4 z"
+                fill="#ffd23f"
+                stroke="#e09b00"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+            </g>
+            <g className="wand-sparks" fill="#ffe680">
+              <circle cx="206" cy="222" r="3.5" />
+              <circle cx="196" cy="252" r="2.8" />
+              <circle cx="172" cy="246" r="2.2" />
+            </g>
+          </g>
+          <path d="M156 112 Q182 140 170 186 Q156 178 144 160 Z" fill={C.bodyDark} />
+          {/* Bout de l'aile refermé sur le manche */}
+          <path d="M160 172 Q172 168 176 182 Q170 192 160 186 Z" fill={C.wingTip} />
+        </g>
+      )}
     </svg>
   )
 }

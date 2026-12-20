@@ -320,8 +320,28 @@ export const DIALOGUES = {
   companionColorWear: ['Me voici en {color} ! Ça me va bien ?', 'Tadam ! {name} en {color} !', 'En {color} ! Tu me reconnais ?'],
   companionColorLocked: ['Cette couleur coûte {g} gemmes. Continue à jouer pour en gagner !'],
 
+  // Lecture à voix haute (île de la lecture)
+  readingIntroWords: ['À toi de lire ! Lis chaque mot à voix haute, je t’écoute. Si tu bloques, touche le haut-parleur.'],
+  readingIntroPairs: ['Ces mots se ressemblent beaucoup. Lis-les bien, lettre par lettre, je t’écoute !'],
+  readingIntroFamilies: ['Ces mots se ressemblent : regarde la partie en couleur. Lis-les à voix haute, je t’écoute !'],
+  readingIntroSentences: ['À toi de lire ! Lis chaque phrase à voix haute, je t’écoute. Si tu bloques, touche le haut-parleur.'],
+  // Consignes courtes : dites à la place des consignes entières quand elles ont déjà été entendues.
+  readingIntroShort: ['À toi de lire !'],
+  readingIntroPairsShort: ['Regarde bien toutes les lettres !'],
+  readingIntroFamiliesShort: ['Regarde bien la partie en couleur !'],
+  readingIntroNoMic: ['À toi de lire ! Lis à voix haute, puis touche le bouton vert pour passer à la suite.'],
+  readingNudge: ['Prends ton temps. Si tu veux, je peux t’aider : touche le haut-parleur.'],
+  readingPairWatch: ['Attention, regarde bien toutes les lettres, et relis-le.'],
+  readingCheer: ['Bravo !', 'Super !', 'Tu lis très bien !', 'Continue comme ça !'],
+  readingEnd: ['Bravo, tu as tout lu !', 'Bravo ! Quelle belle lecture !'],
+  readingCalm: ['Avant de commencer : installe-toi dans un endroit calme, comme ça je t’entends bien.'],
+  readingNoisy: [
+    'J’entends beaucoup de bruit autour de toi. Si tu peux, va dans un endroit plus calme : je t’entendrai mieux !',
+  ],
+  readingTapMic: ['Touche le micro violet pour que je t’écoute.'],
+
   // Réglages
-  settingsIntro: ['Ici, tu peux changer le volume.'],
+  settingsIntro: ['Ici, tu peux changer le volume et le micro.'],
   voiceTest: ['Bonjour ! Je suis {name}. Tu m’entends bien ?'],
 } as const satisfies Record<string, readonly string[]>
 

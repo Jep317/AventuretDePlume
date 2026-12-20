@@ -219,7 +219,13 @@ export function ChallengeScreen({ go, id }: { go: Go; id: string }) {
           <HeartWin n={end.hearts} full={end.heartsFull} />
           <div className="overlay-actions">
             {pending > 0 && (
-              <Btn label={pending > 1 ? 'Ouvrir les coffres' : 'Ouvrir le coffre'} variant="accent" size="xl" className="chest-btn" onClick={() => setChest(true)}>
+              <Btn
+                label={pending > 1 ? 'Ouvrir les coffres' : 'Ouvrir le coffre'}
+                variant="accent"
+                size="xl"
+                className="chest-btn"
+                onClick={() => setChest(true)}
+              >
                 <ChestIcon size={64} />
                 {pending > 1 && <span className="badge-count">{pending}</span>}
               </Btn>
