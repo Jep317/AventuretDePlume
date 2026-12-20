@@ -2,10 +2,12 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import type { Go } from '../App'
 import { line } from '../data/dialogues'
 import { itemsOf, lectureOf, lectureRef, type Lecture } from '../data/lectures'
-import { say, sayParts, sayText } from '../audio/voice'
+import { adviceEndedAt, isAdvising, say, sayAdvice, sayParts, sayText, stopAdvice } from '../audio/voice'
+import { AdviceBook, adviceFor, type FaultInfo } from '../engine/advice'
 import { sfx } from '../audio/sfx'
 import { listen, type Listener, type MicState } from '../audio/listen'
-import { lastAnalysisMs, listenPronunciada, loadPronunciada, scoreWord, usePronunciadaStatus, verdictText } from '../audio/pronunciada'
+import { MicHelp } from '../components/MicHelp'
+import { lastAnalysisMs, listenPronunciada, micDiagText, loadPronunciada, scoreWord, usePronunciadaStatus, verdictText } from '../audio/pronunciada'
 import {
   chooseRange,
   orderCheck,
@@ -135,6 +137,30 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   /** Phrases : mots validés (jamais retirés), numéro du morceau en cours, analyse progressive en cours. */
   const pr = useRef({ ok: new Set<number>(), seq: 0, partialBusy: false, retry: new Set<number>(), heard: 0 })
   const nudgeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  /**
+   * Conseils de prononciation (Pronunciada) : dits sans couper le micro. Un morceau commencé
+   * pendant un conseil peut valider (l'enfant relit par-dessus : Plume se tait), mais ne déclenche
+   * ni conseil ni mot à relire (ce peut être la voix de Plume elle-même). Les mots que dit le
+   * conseil ne peuvent pas être validés par un tel morceau.
+   */
+  const advice = useRef(new AdviceBook())
+  const adviceWords = useRef(new Set<string>())
+  const advise = (r: FaultInfo | undefined, where: string) => {
+    if (!r) return false
+    const a = adviceFor(r, where)
+    // Paires : le mot piège a déjà son petit rappel (readingPairWatch).
+    if (!a || (l.kind === 'paires' && a.key === 'piege')) return false
+    const t = advice.current.pick(a, st.current.index, performance.now())
+    if (!t) return false
+    adviceWords.current = new Set(tokens(t))
+    clearTimeout(nudgeTimer.current)
+    setMood('encourage')
+    setText(sayAdvice(t))
+    armNudge()
+    return true
+  }
+  /** Le morceau qui a commencé à `start` chevauche-t-il un conseil de Plume ? */
+  const overAdvice = (start: number) => start < adviceEndedAt()
 
   const item = items[index]
   const helpedRef = useRef<boolean[]>([])
@@ -188,6 +214,11 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     const s = st.current
     if (s.busy) return
     s.busy = true
+    // L'enfant a relu par-dessus un conseil : Plume se tait (la bulle ne garde pas le conseil).
+    if (isAdvising()) {
+      stopAdvice()
+      setText(line('readingCheer'))
+    }
     // Ce qui a déjà été entendu ne doit pas compter pour l'élément suivant.
     if (lastIdx.current) consumed.current.set(lastIdx.current, lastText.current)
     const i = s.index
@@ -385,7 +416,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
         const seg = queue.current.shift()!
         try {
           if (sentences) await sentenceSegment(seg.samples, st.current.index, seg.startAt)
-          else await wordSegment(seg.samples)
+          else await wordSegment(seg.samples, seg.startAt)
         } catch {
           // analyse manquée : le morceau suivant la remplace
         }
@@ -396,21 +427,25 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   }
 
   /** Un morceau évalué par rapport au mot attendu, sans rien ajouter. */
-  const wordSegment = async (samples: Float32Array) => {
+  const wordSegment = async (samples: Float32Array, startAt: number) => {
     const s = st.current
     const i = s.index
     const it = items[i]
+    const inAdvice = overAdvice(startAt)
     const sk = startSeek()
     const v = await scoreWord(samples, it.text).finally(() => endSeek(sk))
     if (!v || st.current.index !== i || st.current.busy) return
     const secs = (samples.length / 16000).toFixed(1).replace('.', ',')
     setPrevLast(lastRef.current)
-    lastRef.current = `${verdictText(v, it.text)} · morceau ${secs} s`
+    lastRef.current = `${verdictText(v, it.text)} · morceau ${secs} s${inAdvice ? ' · commencé pendant un conseil de Plume' : ''}`
     setLast(lastRef.current)
-    if (v.ok) return success()
+    if (v.ok && !(inAdvice && tokens(it.text).some((w) => adviceWords.current.has(w)))) return success()
+    // Commencé pendant un conseil : peut-être la voix de Plume, on ne dit rien de plus.
+    if (inAdvice) return
     // Un autre morceau attend déjà (l'enfant a relu) : pas de réaction à celui-ci.
     if (queue.current.length) return
     armNudge()
+    if (advise(v.fault, 'ce mot')) return
     // Paires : même petit rappel que le moteur actuel si c'est l'autre mot de la paire qui est reconnu.
     if (l.kind === 'paires' && !s.warned.has(i)) {
       const partner = l.rows[it.row].items[1 - it.col]
@@ -473,6 +508,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   /** Après un silence : contrôle complet du morceau (erreurs proches comprises). */
   const sentenceSegment = async (samples: Float32Array, i: number, startAt: number) => {
     const p = pr.current
+    const inAdvice = overAdvice(startAt)
     // Le navigateur rend souvent sa transcription juste après le silence : on l'attend un peu,
     // pour savoir quels mots de la phrase l'enfant vient de (re)lire.
     for (const [k, at] of googleAt.current)
@@ -521,11 +557,13 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     p.heard = 0
     const fresh = vs.filter((v) => !p.ok.has(v.index))
     for (const v of fresh) {
+      // Pendant un conseil : les mots que Plume vient de dire ne sont pas validés par ce morceau.
+      if (inAdvice && v.ok && tokens(v.text).some((w) => adviceWords.current.has(w))) v.ok = false
       // déjà validé : un mot vert le reste
       if (v.ok) {
         p.ok.add(v.index)
         p.retry.delete(v.index)
-      } else p.retry.add(v.index)
+      } else if (!inAdvice) p.retry.add(v.index)
     }
     const heardText = [...googleHeard.current.values()].join(' ') || heardNow
     googleHeard.current.clear()
@@ -549,8 +587,11 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     showStates()
     const n = sentenceTarget(items[i].text)?.words.length ?? 0
     if (n && p.ok.size >= n) return success()
+    if (inAdvice) return armNudge()
     if (fresh.some((v) => !v.ok)) setMood('encourage')
     armNudge()
+    // Conseil sur le premier mot refusé dont l'erreur est reconnue.
+    for (const v of fresh) if (!v.ok && advise(v.fault, 'le mot souligné en orange')) break
   }
 
   const segmentRef = useRef(onSegment)
@@ -586,6 +627,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
       nudged: false,
     }
     consumed.current.clear()
+    advice.current.reset()
     resetSentence()
     setIndex(0)
     setHelped([])
@@ -607,6 +649,26 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
             ? 'Couper le micro'
             : 'Allumer le micro'
   const micBroken = mic === 'denied' || mic === 'unsupported'
+  // Diagnostic du micro (adulte), rafraîchi deux fois par seconde.
+  const [diag, setDiag] = useState('')
+  useEffect(() => {
+    if (!micOn || engine !== 'pronunciada' || end) return
+    const t = setInterval(() => setDiag(micDiagText()), 500)
+    return () => clearInterval(t)
+  }, [micOn, engine, end])
+  // Son coupé par le téléphone : n'importe quel toucher sur l'écran le rouvre.
+  useEffect(() => {
+    if (mic !== 'tap') return
+    const h = () => listener.current?.tap()
+    document.addEventListener('pointerdown', h)
+    return () => document.removeEventListener('pointerdown', h)
+  }, [mic])
+  /** Micro de nouveau autorisé : les écoutes repartent. */
+  const retryMic = () => {
+    listener.current?.tap()
+    googleDown.current = false
+    googleListener.current?.tap()
+  }
 
   return (
     <main className="screen play-screen reading-screen">
@@ -664,6 +726,8 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
         )}
       </section>
 
+      {micOn && mic === 'denied' && <MicHelp onAllowed={retryMic} />}
+
       <div className="reading-actions">
         <Btn label="Écouter Plume le lire" variant="primary" size="lg" onClick={help} silent>
           <SpeakerIcon size={44} />
@@ -674,6 +738,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
           aria-label={micLabel}
           title={micLabel}
           onClick={() => {
+            if (mic === 'denied') return retryMic()
             if (micBroken) return
             if (micOn && mic === 'tap') listener.current?.tap()
             else updateSettings({ micOn: !micOn })
@@ -710,6 +775,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
                     ? `${pStatus.message} Le bouton vert permet de continuer.`
                     : 'en attente.'}
           {sentences && pronGoogle && google && <span className="eng-google">Navigateur : {google}</span>}
+          {diag && <span className="eng-google">{diag}</span>}
         </p>
       )}
 

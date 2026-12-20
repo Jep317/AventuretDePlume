@@ -56,6 +56,9 @@ export interface Fault {
   llr: number
   /** Place du son en cause dans le mot (confusion, oubli, autre). */
   slot?: number
+  /** Son attendu en cause (API), et sons connus qui peuvent l'avoir remplacé (conseils de Plume). */
+  ipa?: string
+  others?: string[]
 }
 
 const VOWELS = new Set(['a', 'e', 'i', 'o', 'u', 'y', 'ɛ', 'ɔ', 'ə', 'ø', 'œ', 'ɑ', 'ɑ̃', 'ɛ̃', 'ɔ̃', 'œ̃'])
@@ -94,7 +97,7 @@ export function findFault(a: WordScore, b: WordScore | undefined, cf: Confused |
   for (let i = 0; i < n; i++) {
     const p = pa[i]
     if (typeof p.llr_del === 'number' && p.llr_del < (isVowel(p.ipa) ? lim.delV : lim.del))
-      return { kind: 'oubli', label: `son /${p.ipa}/ pas entendu (indice ${fmtLlr(p.llr_del)})`, llr: p.llr_del, slot: i }
+      return { kind: 'oubli', label: `son /${p.ipa}/ pas entendu (indice ${fmtLlr(p.llr_del)})`, llr: p.llr_del, slot: i, ipa: p.ipa }
   }
   if (!b) return null
   // Son confondu (« bouche » pour « mouche », « lo » pour « loup ») : le plus net d'abord.
@@ -108,9 +111,11 @@ export function findFault(a: WordScore, b: WordScore | undefined, cf: Confused |
   }
   if (worst >= 0) {
     const p = pa[worst]
-    const others = cf?.confusions[worst]?.join(', ')
-    if (versus(worst)) return { kind: 'confusion', label: `/${others}/ dit à la place de /${p.ipa}/ (écart ${fmtLlr(g[worst])})`, llr: g[worst], slot: worst }
-    return { kind: 'confusion', label: `/${p.ipa}/ dit autrement${others ? ` (${others} ?)` : ''}, écart ${fmtLlr(g[worst])}`, llr: g[worst], slot: worst }
+    const list = cf?.confusions[worst] ?? []
+    const others = list.join(', ')
+    const why = { slot: worst, ipa: p.ipa, others: list }
+    if (versus(worst)) return { kind: 'confusion', label: `/${others}/ dit à la place de /${p.ipa}/ (écart ${fmtLlr(g[worst])})`, llr: g[worst], ...why }
+    return { kind: 'confusion', label: `/${p.ipa}/ dit autrement${others ? ` (${others} ?)` : ''}, écart ${fmtLlr(g[worst])}`, llr: g[worst], ...why }
   }
   // Autre chose : ni le son attendu ni une confusion connue.
   const pb = b.phones ?? []
@@ -120,7 +125,7 @@ export function findFault(a: WordScore, b: WordScore | undefined, cf: Confused |
     const last = i === n - 1
     if (!p || typeof p.llr_sub !== 'number') continue
     if (lim.skipFinalE && last && 'eɛə'.includes(pa[i].ipa)) continue
-    if (p.llr_sub < lim.other) return { kind: 'autre', label: `son /${pa[i].ipa}/ pas reconnu (indice ${fmtLlr(p.llr_sub)})`, llr: p.llr_sub, slot: i }
+    if (p.llr_sub < lim.other) return { kind: 'autre', label: `son /${pa[i].ipa}/ pas reconnu (indice ${fmtLlr(p.llr_sub)})`, llr: p.llr_sub, slot: i, ipa: pa[i].ipa }
   }
   return null
 }

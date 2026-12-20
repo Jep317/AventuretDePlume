@@ -40,6 +40,9 @@ export interface SegmenterEvents {
   segment: (frames: Float32Array[], info: SegmentInfo) => void
   partial?: (frames: Float32Array[]) => void
   start?: () => void
+  /** Diagnostic du micro (jeu seulement) : niveau de chaque trame, seuil, morceau trop court. */
+  frame?: (rms: number, thr: number) => void
+  short?: () => void
 }
 
 export class Segmenter {
@@ -83,6 +86,7 @@ export class Segmenter {
     for (let i = 0; i < x.length; i++) sum += x[i] * x[i]
     const rms = Math.sqrt(sum / x.length)
     const thr = Math.max(this.floor, this.noise * VOICE_RATIO)
+    this.on.frame?.(rms, thr)
     if (!this.speaking) {
       this.noise = this.noise * 0.95 + Math.min(rms, 0.05) * 0.05
       this.pre.push(x)
@@ -116,6 +120,7 @@ export class Segmenter {
       this.frames = []
       this.pre.length = 0
       if (info.voiced >= this.minVoiced) this.on.segment(segment, info)
+      else this.on.short?.()
     }
   }
 }

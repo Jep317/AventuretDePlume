@@ -492,6 +492,20 @@ export interface ListenOptions {
   onStart?: () => void
 }
 
+/**
+ * Diagnostic du micro pour l'adulte (téléphone : « rien n'est traité ») : ce que reçoit
+ * vraiment le jeu. Niveau = volume du son reçu, seuil = niveau à dépasser pour une voix.
+ */
+export const micDiag = { state: '', frames: 0, level: 0, peak: 0, thr: 0, segments: 0, short: 0, zero: 0 }
+export function micDiagText(): string {
+  const d = micDiag
+  if (!d.frames) return `micro : aucun son reçu${d.state ? ` (audio ${d.state})` : ''}`
+  const f = (x: number) => x.toFixed(3).replace('.', ',')
+  return `micro : niveau ${f(d.level)} (max ${f(d.peak)}, seuil ${f(d.thr)}) · morceaux ${d.segments}${d.short ? `, trop courts ${d.short}` : ''}${
+    d.zero > 20 && d.peak === 0 ? ' · son muet (micro pris par une autre appli ?)' : ''
+  }`
+}
+
 export function listenPronunciada(
   onSegment: (samples16k: Float32Array, info: SegmentInfo) => void,
   onState: (s: MicState) => void,
@@ -521,14 +535,32 @@ export function listenPronunciada(
     const src = ctx.createMediaStreamSource(stream)
     node = ctx.createScriptProcessor(2048, 1, 1)
     const rate = ctx.sampleRate
+    micDiag.state = ctx.state
+    // Le téléphone peut couper l'audio de la page (appel, autre appli) : on le signale.
+    ctx.onstatechange = () => {
+      if (!ctx) return
+      micDiag.state = ctx.state
+      if (ctx.state === 'suspended' && active && enabled) onState('tap')
+    }
     // Détection de la voix (niveau au-dessus du bruit de fond) : voir segmenter.ts.
     seg = new Segmenter(rate, opts, {
-      segment: (frames, info) => void emit(frames, rate, (x) => onSegment(x, info)),
+      segment: (frames, info) => {
+        micDiag.segments++
+        void emit(frames, rate, (x) => onSegment(x, info))
+      },
       partial: opts.onPartial ? (frames) => void emit(frames, rate, opts.onPartial!) : undefined,
       start: opts.onStart,
+      frame: (rms, thr) => {
+        micDiag.level = rms
+        micDiag.thr = thr
+        if (rms > micDiag.peak) micDiag.peak = rms
+        if (rms === 0) micDiag.zero++
+      },
+      short: () => void micDiag.short++,
     })
     node.onaudioprocess = (e) => {
       const x = new Float32Array(e.inputBuffer.getChannelData(0))
+      micDiag.frames++
       if (isSpeaking()) seg?.reset()
       else seg?.push(x)
     }
