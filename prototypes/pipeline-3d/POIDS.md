@@ -1,0 +1,64 @@
+# Le poids de la page d'aperçu et l'allègement des modèles
+
+Mesuré le 20/12 sur la branche `claude/project-thread-4glcsd` (Barnabé et Plume avec 17 mouvements
+chacun, leurs pièces, six objets).
+
+## Pourquoi la page est si lourde
+
+`dist/index.html` fait **7,5 Mo** (3,2 Mo en gzip). Ce n'est pas un personnage, c'est TOUT le
+dossier `modele/` :
+
+- `src/main.ts` charge `../modele/**/*.glb` et `*.png` avec `import.meta.glob(…, '?inline', eager)` :
+  chaque fichier fabriqué entre dans la page, qu'il soit montré ou non (Barnabé 2,3 Mo, Plume
+  2,6 Mo, objets 0,24 Mo, pièces et tenues comprises) ;
+- et il y entre **en base64**, qui grossit tout d'un tiers : 5,1 Mo de fichiers deviennent 6,8 Mo ;
+- le reste (three.js, le code, les fiches) ne pèse que 0,7 Mo.
+
+Dans un modèle de personnage (`barnabe.glb`, 1,8 Mo), tout est en flottants de 32 bits : poids de
+peau 321 ko, positions 241 ko, normales 241 ko, mouvements 226 ko (17 clips, une clé par image et
+par os), triangles 179 ko, coordonnées d'image 160 ko, os 80 ko. Chaque mouvement de la
+bibliothèque coûte de 3 à 45 ko par personnage.
+
+Dans le jeu, rien de cela ne serait en base64 ni chargé d'avance : chaque tableau ne lirait que
+ses personnages et ses objets, en fichiers servis compressés. Le gros de l'écart est donc propre à
+la page d'aperçu en un seul fichier.
+
+## La quantification (essayée, NON branchée)
+
+Chaîne essayée, avec `@gltf-transform/cli` 4.5.1, SANS `prune` ni `optimize` (ils enlèvent la peau) :
+
+```sh
+L="--vertex-layout separate"
+npx gltf-transform quantize  barnabe.glb   b.q.glb   $L   # flottants → entiers 8 à 16 bits
+npx gltf-transform sparse    b.q.glb       b.qs.glb  $L   # remet les retouches de forme en clairsemé
+npx gltf-transform resample  b.qs.glb      b.qsr.glb $L   # (facultatif) enlève les clés inutiles des mouvements
+```
+
+`sparse` est indispensable : `quantize` seul rend denses les deux retouches de forme (272 points
+chacune) et leur fait passer 0 → 329 ko, ce qui mange la moitié du gain.
+
+| | Barnabé | Plume | en gzip (Barnabé) |
+|---|---|---|---|
+| fabriqué | 1 807 ko | 1 892 ko | 835 ko |
+| quantize | 1 608 ko | 1 676 ko | |
+| quantize + sparse | 1 283 ko | 1 326 ko | 574 ko |
+| quantize + sparse + resample | 1 195 ko | 1 238 ko | 540 ko |
+| page d'aperçu entière | 7,5 Mo → 5,8 Mo | | 3,2 → 2,7 Mo |
+
+**Rien ne change** : `outils/personnage.ts` rejoué sur les deux personnages quantifiés (relus en
+flottants par `gltf-transform dequantize`, voir plus bas) donne 25 essais propres sur 25 comme
+avant, les mêmes amplitudes propres à toutes les articulations, des pliures à 0,3 mm près.
+Écart des points de la peau : 0,06 mm au plus (après le changement d'échelle que la quantification
+reporte sur le squelette), poids de peau 0,005, coordonnées d'image 0,0001.
+
+**Attention** : les outils de contrôle (`src/controle.ts`) lisent les tableaux de la géométrie tels
+quels (`attribute.array`). Sur un fichier quantifié ils se trompent (entiers normalisés) ou
+plantent (données entrelacées, mise en page par défaut de gltf-transform). D'où la relecture en
+flottants pour le contrôle. Si un jour on branche la quantification : contrôler les fichiers
+fabriqués, puis quantifier seulement ce qui part dans la page ou le jeu ; ou bien faire lire la
+géométrie à `controle.ts` par `getX/getY/getZ`. three.js lit ces fichiers sans réglage
+(`KHR_mesh_quantization`).
+
+Ce qui allégerait encore, sans rien perdre : ne mettre dans la page que les modèles montrés, ou les
+charger à la demande (fichiers à côté au lieu de base64) ; c'est un choix pour la page d'aperçu,
+pas pour la chaîne.

@@ -15,7 +15,8 @@ Entre les deux, pour chaque ressource, trois fichiers : `nom.glb` (la forme, le 
 mouvements), `nom.png` (les couleurs) et `nom.json` (la **fiche** : tout ce que le jeu doit savoir
 et qu'un fichier 3D ne dit pas : où sont les mains, où poser un chapeau, par où se prend un objet).
 
-Le bilan (ce qui est acquis, ce qui manque) est dans [BILAN.md](BILAN.md).
+Le bilan (ce qui est acquis, ce qui manque) est dans [BILAN.md](BILAN.md). Le poids de la page et
+l'allègement des modèles : [POIDS.md](POIDS.md).
 
 ## Installer
 
@@ -134,8 +135,11 @@ C'est ce qui la rend portable.
 
 `atelier/fabrique/mouvements.py` contient la bibliothèque. Un mouvement y est écrit UNE fois, en
 poses sur le squelette commun, à partir des mesures du personnage : il est refait pour chacun à la
-fabrication, pas recopié. Aujourd'hui : `repos` (boucle), `pencher` et `triste` (poses que l'on
-dose de 0 à 1), `saluer`, `oui`, `non`, `joie` (gestes).
+fabrication, pas recopié. Aujourd'hui : `repos` et `balancer` (boucles), `pencher`, `triste`,
+`accroupir`, `montrerL`, `montrerR`, `derriere` (poses que l'on dose de 0 à 1), `saluer`, `oui`,
+`non`, `joie`, `hausser`, `etirer`, `sursauter`, `incliner`, `trepigner` (gestes). Leurs réglages
+par défaut sont dans `AISANCE` en tête du fichier ; un personnage les change dans `p.aisance`.
+Les pieds ne quittent jamais le sol (le jeu les y garde) : `trepigner` est donc fait par le bassin.
 
 Pour en ajouter un : écrire ses poses dans `bibliotheque(p)` (partir de `N()`, la pose debout ;
 tourner les os avec `_ajoute(pose, os, [(axe, angle)…], déplacement)` ; tout ce qui déplace le
@@ -155,6 +159,10 @@ sont jamais dans un mouvement : elles sont posées ensuite par cinématique inve
 Ce qui compte est dans la fiche :
 
 - `o.prise('paume', 'paume', rayon=, centre=)` : par où et comment une main le prend ;
+  genres déclarés (seul `paume` est joué par le jeu aujourd'hui) : `pince` (centre, axe de serrage,
+  épaisseur, profondeur, approche : lettre, poignée), `deux-mains` (centre, écart, et pour chaque
+  main son point et la direction de sa paume : colis), `fente` (centre, entrée, largeur, hauteur :
+  boîte aux lettres) ;
 - `o.appui('dessus', hauteur=, largeur=, profondeur=)` : une surface où poser des choses ;
 - `o.info['pose']` : à quelle hauteur est son origine quand il est posé ;
 - `proxy='objet' | 'meuble'` : les volumes surveillés.
