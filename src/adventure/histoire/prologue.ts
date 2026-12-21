@@ -107,6 +107,14 @@ export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; dit: { qui: strin
     si: { un: ['lettre.l1', 'lettre.l2', 'lettre.l3', 'lettre.l4', 'lettre.l5'].map((l) => ({ possede: l })) },
     dit: { qui: 'plume', texte: 'Lis les noms sur les boîtes, et mets chaque lettre dans la bonne.', consigne: true, cle: 'V5' },
   },
+  // V20 (proposée le 21/12 à la demande de Jérémie : « il faut que Plume se demande quoi faire maintenant » ; à relire
+  // en jeu) : la dernière lettre de la rue glissée, Plume revient dans la rue et cherche la suite. Dite aussi en
+  // revenant dans la rue si elle ne l'a pas encore été.
+  {
+    lieu: 'village.rue-de-mirabou',
+    si: { tous: ['l1', 'l2', 'l3', 'l4', 'l5'].map((l) => ({ joue: `livrer.${l}` })) },
+    dit: { qui: 'plume', texte: 'Toutes les lettres de la rue sont dans leur boîte ! Et maintenant, où aller ? Relis le mot de Margot.', consigne: true, cle: 'V20' },
+  },
 ]
 
 export const MOMENTS_PROLOGUE: Moment[] = [
