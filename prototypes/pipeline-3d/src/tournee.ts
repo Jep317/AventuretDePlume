@@ -302,8 +302,10 @@ function touchablesDe(id: string, g: Geste, lettre?: string): Touchable[] {
     return out
   }
   const vers = `jouer:${id}`
+  // Rien à toucher pour cet élément dans l'image (la sacoche, le colis : les tableaux de la poste) : pas proposé ici.
+  if (!CIBLES[g.sur]) return out
   faires.set(vers, { moment: id, issue: bonne, lettre })
-  out.push({ vers, objets: CIBLES[g.sur] ?? [] })
+  out.push({ vers, objets: CIBLES[g.sur] })
   if (aide) for (const l of LEURRES[g.sur] ?? []) {
     faires.set(`${vers}:${l}`, { moment: id, issue: aide, lettre })
     out.push({ vers: `${vers}:${l}`, objets: [l] })
@@ -627,14 +629,15 @@ async function derouler(n: number): Promise<void> {
   }
 }
 
-/** Les moments proposés ici qui ne demandent rien à toucher pour commencer (la fin du tri, la fin du prologue) se
- *  jouent d'eux-mêmes, après les lettres à donner ici ; ceux qui ont une ancre (un personnage, un panneau) attendent
- *  qu'on la touche (plus tard). */
+/** Les moments de la tournée qui ne demandent rien à toucher pour commencer (la fin du tri, la fin du prologue) se
+ *  jouent d'eux-mêmes, après les lettres à donner ici. */
 function aJouerSeul(): Action | null {
   // Une lettre à donner ici d'abord (la lettre de sa sœur à Barnabé, avant la casquette).
   if (aDonnerIci().length) return null
-  return listActions(H, etat, seance.ctx).find((a) => a.type === 'jouer' && !premierGeste(ix.moments.get(a.moment)!) && !ix.moments.get(a.moment)!.ancre) ?? null
+  return listActions(H, etat, seance.ctx).find((a) => a.type === 'jouer' && SEULS.has(a.moment)) ?? null
 }
+/** Ceux de la tournée (l'arrivée, la sacoche et le tri ont leurs pages). */
+const SEULS = new Set(['fin-du-tri', 'fin-du-prologue'])
 const ditsArrivee = new Set<string>()
 async function direArrivee(n: number): Promise<void> {
   for (const a of ARRIVEES_PROLOGUE) {

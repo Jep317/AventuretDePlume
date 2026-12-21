@@ -52,7 +52,7 @@ const TOUR = [
     await p.waitForFunction(() => !window.tournee.etat().pret, null, { timeout: 5000 })
   }
 
-  await p.goto(url)
+  await p.goto(url + '&lieu=village.poste')   // une partie neuve menée à la poste (la tournée jouable commence, elle, par la fin du tri)
   await pret()
   let e = await verifier('village.poste')
   await capture('poste')
