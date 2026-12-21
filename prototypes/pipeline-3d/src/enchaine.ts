@@ -9,8 +9,9 @@ if (ENCHAINE) document.documentElement.classList.add('enchaine')
 
 const vers = (m: Record<string, unknown>) => { if (parent !== window) parent.postMessage({ plume: true, ...m }, '*') }
 
-/** Le tableau est fini : la page qui l'enchaîne passe au suivant. */
-export function signalerFin(): void { vers({ fin: true }) }
+/** Le tableau est fini : la page qui l'enchaîne passe au suivant. `suite` dit comment il a fini (la page qui enchaîne
+ *  choisit le tableau d'après : par exemple le pont dit par où Plume a traversé et la voie de la rivière). */
+export function signalerFin(suite?: Record<string, string>): void { vers({ fin: true, suite }) }
 
 /** Attendre le départ donné par la page qui enchaîne (tout de suite sans `#attendre`). */
 export function depart(): Promise<void> {

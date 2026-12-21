@@ -1,6 +1,6 @@
 {
  "nom": "Décor du ponton du port (lot RP)",
- "regle": "meubles de décor jamais surveillés ; terrain : posé sur le relief (littoral-relief.ts) ; flotte : suit la marée (eau.ts, flotter) ; les modele.* sont plantés par la page",
+ "regle": "meubles de décor jamais surveillés ; terrain : posé sur le relief (littoral-relief.ts) ; flotte : suit la marée (eau.ts, flotter) ; les modele.* sont plantés par la page ; port de nuit (lot TQ) : remise, sa porte, sa barre, son toit, la lentille et sa bâche accrochées à la remise ; bitte du nœud (port_bitte)",
  "decor": [
   {
    "id": "aiguille.heures",
@@ -274,6 +274,73 @@
     4
    ],
    "y": 3.2
+  },
+  {
+   "id": "remise",
+   "objet": "port_remise",
+   "en": [
+    -2.75,
+    -4.2
+   ],
+   "lacet": 1.5708
+  },
+  {
+   "id": "remise.porte",
+   "objet": "port_remise_porte",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "remise",
+   "accroche": "porte"
+  },
+  {
+   "id": "remise.barre",
+   "objet": "port_remise_barre",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "remise",
+   "accroche": "barre"
+  },
+  {
+   "id": "remise.toit",
+   "objet": "port_remise_toit",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "remise",
+   "accroche": "toit"
+  },
+  {
+   "id": "lentille",
+   "objet": "port_lentille",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "remise",
+   "accroche": "lentille"
+  },
+  {
+   "id": "bache",
+   "objet": "port_bache",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "remise",
+   "accroche": "lentille"
+  },
+  {
+   "id": "bitte",
+   "objet": "port_bitte",
+   "en": [
+    3.95,
+    0.48
+   ]
   }
  ]
 }

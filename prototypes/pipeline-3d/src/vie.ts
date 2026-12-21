@@ -6,7 +6,7 @@
 //     depuis le saut du bateau au quai (tableau 3), au deuxième besoin : Margot et Plume sautillent.
 // Rien de propre à un personnage ni à une scène : la page dit qui, où, quand. Les mouvements viennent de la
 // bibliothèque commune (atelier/fabrique/mouvements.py), dosés comme des couches (Personnage.mouvoir).
-import { Vector3 } from 'three'
+import { Quaternion, Vector3 } from 'three'
 import { entre } from './gestes'
 import type { Couche, Personnage } from './personnage'
 
@@ -102,6 +102,9 @@ export class Vivant {
     else this.poses.set(nom, { u: 0, cible: u })
   }
 
+  /** Où en est une pose tenue (0 si elle n'est pas tenue). */
+  dose(nom: string): number { return this.poses.get(nom)?.u ?? 0 }
+
   image(dt: number): void {
     this.horloge += dt
     for (const g of this.gestes) g.t += dt
@@ -174,5 +177,25 @@ export function vivre(b: Personnage, vie: Vivant, o: { t: number; plus?: Couche[
   b.exprimer(o.humeur ?? {}, { paupieres: vie.clin(), machoire: o.bouche ?? 0 })
   b.yeux(cl, 1)
   b.pendre()
+  b.racine.updateMatrixWorld(true)
+}
+
+// ─── Montrer quelque chose ───────────────────────────────────────────────────
+/**
+ * Montrer de la main UNE chose (un tas de lettres…) et pas seulement « devant soi » : à jouer après vivre(), avec la
+ * pose `montrer<cote>` tenue. Le bras de la pose (index tendu, coude, poignet) est tourné d'un bloc autour de
+ * l'épaule pour que la main aille vers `cible` (dans le monde) ; `k` de 0 à 1 dose cette rotation (on lui donne
+ * l'avancée de la pose, pour qu'elle s'installe et s'en aille avec elle). Né à la poste (B4, « le pire, c'est ça »).
+ */
+export function montrerVers(b: Personnage, cote: 'L' | 'R', cible: Vector3, k: number): void {
+  if (k <= 0.001) return
+  const libre = b.mainLibre(cote)
+  const epaule = b.position(b.fiche.bras[cote].os[0])
+  const bras = libre.centre.clone().sub(epaule)
+  const vers = b.duMonde(cible.clone()).sub(epaule).normalize()
+  const q = new Quaternion().slerp(new Quaternion().setFromUnitVectors(bras.clone().normalize(), vers), Math.min(1, k))
+  // le bras se tend un peu plus que dans la pose (la poserMain arrête la main au bout du bras)
+  const tendu = bras.clone().applyQuaternion(q).multiplyScalar(1 + 0.3 * Math.min(1, k))
+  b.poserMain(cote, epaule.clone().add(tendu), q.clone().multiply(libre.repere), libre.coude.clone().applyQuaternion(q))
   b.racine.updateMatrixWorld(true)
 }

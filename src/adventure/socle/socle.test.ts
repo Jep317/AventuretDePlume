@@ -220,11 +220,21 @@ describe('socle : le tableau des seuils du document, mot par mot', () => {
     [['entre', 'devant'], 'd5', 'l26-1b'],
     [['che'], 'd6', 'l26-1b'],
     [['dessus'], 'd7-plus', 'l27-3'],
+    // Rive est (lot RM, 21/12) : bras du poteau, mots du baromètre, le mot du professeur.
+    [['variable'], 'd2', 'l26-1a'],
+    [['beau'], 'd2', 'l26-1b'],
+    [['Margot'], 'd3', 'l26-1a'],
+    [['observatoire', 'tempête'], null, undefined],
+    [['pluie'], null, 'l26-1c'],
+    [['alpage', 'montagne'], null, null],
+    // Nuit de tempête (lot TM, 21/12) : les deux mots d'Augustin et de Firmin.
+    [['eau', 'coule'], 'd2', undefined],
+    [['reste'], 'd7', undefined],
   ]
 
-  it('le tableau couvre les 64 mots du lexique (61 mots d’action et 3 prénoms particuliers)', () => {
+  it('le tableau couvre les 75 mots du lexique (72 mots d’action et 3 prénoms particuliers)', () => {
     expect(tri(tableau.flatMap(([mots]) => mots))).toEqual(tri(Object.keys(MOTS_D_ACTION)))
-    expect(Object.keys(MOTS_D_ACTION)).toHaveLength(64)
+    expect(Object.keys(MOTS_D_ACTION)).toHaveLength(75)
   })
 
   for (const [mots, dictee, lecture] of tableau) {
@@ -270,7 +280,8 @@ describe('socle : le tableau des seuils du document, mot par mot', () => {
 })
 
 describe('socle : le bilan du document', () => {
-  const prenoms = ['Rosalie', 'Lucie', 'Lucien']
+  // Avec les trois prénoms : alpage et montagne (g doux, gn : aucune source), lus avec Plume (rive est, 21/12).
+  const prenoms = ['Rosalie', 'Lucie', 'Lucien', 'alpage', 'montagne']
   const seuls = (etoiles: Record<string, number>, sources = SOURCES) => {
     const s = buildSocle({ etoiles }, sources)
     return Object.keys(MOTS_D_ACTION).filter((m) => readability(MOTS_D_ACTION[m], s).seul)
@@ -286,13 +297,14 @@ describe('socle : le bilan du document', () => {
     expect(tri(seuls({ d1: 2, d5: 2 }))).toEqual(sauf(...prenoms))
   })
 
-  it('sans la dictée 1, il manque le « e + consonne » de Mets, Hector et lettre', () => {
-    expect(tri(seuls({}))).toEqual(sauf('place', 'Mets', 'Hector', 'lettre', ...prenoms))
+  it('sans la dictée 1, il manque le « e + consonne » de Mets, Hector, lettre, observatoire et reste', () => {
+    expect(tri(seuls({}))).toEqual(sauf('place', 'Mets', 'Hector', 'lettre', 'observatoire', 'reste', ...prenoms))
   })
 
   it('sans le cahier, les seuils vont de la dictée 1 à la dictée 9, et « forêt » ne se lit jamais seul', () => {
     const tout = Object.fromEntries(dictees.map((s) => [s.id, 3]))
-    expect(tri(seuls(tout, dictees))).toEqual(sauf('forêt', ...prenoms))
+    // Rive est (21/12) : observatoire (oi), tempête (ê) et pluie (ui) ne viennent aussi que du cahier.
+    expect(tri(seuls(tout, dictees))).toEqual(sauf('forêt', 'observatoire', 'tempête', 'pluie', ...prenoms))
     const rangs = new Set(Object.values(MOTS_D_ACTION).map((d) => thresholdOf(d).dictee))
     expect(rangs).toEqual(new Set(['d1', 'd2', 'd3', 'd5', 'd6', 'd7', 'd7-plus', 'd8', 'd9', null]))
   })
