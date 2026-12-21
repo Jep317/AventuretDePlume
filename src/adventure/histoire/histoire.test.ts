@@ -84,6 +84,7 @@ const PROLOGUE: Action[] = [
   j('lettre-du-tilleul', 'trouvee'),
   j('livrer.l5', 'bonne-boite'),
   ...va('village.place', 'village.poste'),
+  j('tournee-finie', 'fini'),
   j('fin-du-prologue', 'dormir'),
 ]
 
@@ -171,7 +172,7 @@ describe('parties types, jouées par le moteur', () => {
   })
 
   it('solution C : le radeau avec la corde du capitaine, puis le pont réparé quand même', () => {
-    const avecCorde: Action[] = [...PROLOGUE.slice(0, -1), ...va('village.place', 'port.quai', 'port.bout-du-quai'), j('lettre-du-filet', 'trouvee'), j('remettre.l8', 'donnee'), ...va('port.quai', 'village.place', 'village.poste'), j('fin-du-prologue', 'dormir')]
+    const avecCorde: Action[] = [...PROLOGUE.slice(0, -2), ...va('village.place', 'port.quai', 'port.bout-du-quai'), j('lettre-du-filet', 'trouvee'), j('remettre.l8', 'donnee'), ...va('port.quai', 'village.place', 'village.poste'), j('tournee-finie', 'fini'), j('fin-du-prologue', 'dormir')]
     let e = suivre(start(h, newGame(h, 'owl', 1), ctx), avecCorde)
     expect(e.sacoche).toContain('corde')
     e = suivre(e, [...va('village.place', 'riviere.rive-ouest', 'riviere.berge-aux-saules'), j('berge-aux-saules')])

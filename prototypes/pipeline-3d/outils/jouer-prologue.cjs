@@ -76,7 +76,7 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
   await f.waitForFunction(() => window.arrivee && window.arrivee.etat().lecture, null, { timeout: 240000 })
   await rienDEssai(f, 'arrivée')
   await capture('arrivee-lettre')
-  await f.click('#continuer')
+  await f.click('#continuer', { force: true }) // le bouton tapote (animation) après 10 s : jamais « stable »
 
   // 2. La poste : la sacoche, puis les trois lettres au casier (la bonne case).
   f = await partir(1, 'tri')
@@ -155,7 +155,14 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
   await toucher('port.quai')
   await toucher('village.place')
   await toucher('village.poste')
-  const e = await toucher('jouer:remettre.l7')
+  let e = await toucher('jouer:remettre.l7')
+  // « Ta tournée est finie ? » : le bouton écrit « Oui, c'est fini ! » (21/12).
+  verif(e.enCours === 'tournee-finie', `pas de question « tournée finie ? » (${e.enCours})`)
+  await f.waitForSelector('#fin-tournee button[data-option="fini"]', { state: 'visible', timeout: 5000 })
+  await capture('tournee-finie')
+  await f.$eval('#fin-tournee button[data-option="fini"]', (b) => b.click())
+  await f.waitForFunction(() => !window.tournee.etat().pret, null, { timeout: 5000 })
+  e = await pret()
   verif(e.ouverts.includes('option:dormir'), 'pas de choix du soir')
   await toucher('option:dormir', 'tournee-choix-du-soir', true)
   // Le lendemain matin : le pont du moulin (lot PF1). La découverte, Augustin, la notice, les cinq planches dans l'ordre.

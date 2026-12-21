@@ -30,7 +30,7 @@ import { casesOf, issueAt, type Geste } from '../../../src/adventure/noyau/geste
 import { textToShow } from '../../../src/adventure/noyau/textes'
 import { QUI_CASE, type Action, type Etat, type Issue, type Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
-import { ARRIVEES_PROLOGUE } from '../../../src/adventure/histoire/prologue'
+import { ARRIVEES_PROLOGUE, RELANCES_PROLOGUE, type Relance } from '../../../src/adventure/histoire/prologue'
 import { LETTRES } from '../../../src/adventure/histoire/monde'
 import { HISTOIRE as H, jumpTo, jumpToMoment, openSession, type Seance } from '../../../src/adventure/ecran/partie'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
@@ -222,7 +222,19 @@ async function monterDecor(cle: string): Promise<Decor> {
   // Les noms des boîtes, les enseignes, les bras du poteau (fiches).
   ecrire(R.renderer, (id) => T.meubles.get(id))
   ranger(T, g)
+  // La lettre du rebord se voit mieux (retour de Jérémie le 21/12 : introuvable de la place) : plus grande, et son coin
+  // se soulève au vent de temps en temps (rien ne la désigne : ni lueur, ni doigt).
+  const rebord = cle === 'boulangerie' ? parNom(T, poses)('lettre')?.racine : undefined
+  if (rebord) { rebord.scale.multiplyScalar(2.2); auVent = { o: rebord, rx: rebord.rotation.x, rz: rebord.rotation.z } }
   return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T }
+}
+/** La lettre du rebord de la boulangerie, qui frémit au vent (un coup de vent toutes les quelques secondes). */
+let auVent: { o: Object3D; rx: number; rz: number } | null = null
+function venter(t: number): void {
+  if (!auVent) return
+  const rafale = Math.max(0, Math.sin(t * 0.9)) ** 6
+  auVent.o.rotation.x = auVent.rx - rafale * (0.35 + 0.12 * Math.sin(t * 17))
+  auVent.o.rotation.z = auVent.rz + rafale * 0.08 * Math.sin(t * 11)
 }
 async function decorDe(lieu: string): Promise<Decor> {
   const cle = cleDe(lieu)
@@ -394,6 +406,7 @@ function montrerTout(): void {
   sacoche()
   const o = ouverts()
   ouvertsVus = [...o.vers]
+  boutonsDuChoix(w)
   // Une sortie des fiches que le lieu ne montre pas encore : dite au journal (et au robot), pas inventée.
   // (Dormir est toujours permis, mais ne se montre que là où il y a un lit : l'auberge.)
   const manque = [...o.vers].filter((v) => v !== 'dormir' && !v.includes(':') && !ici0.touchables.some((t) => t.vers === v))
@@ -557,6 +570,33 @@ async function partir(n: number, t: Touchable): Promise<void> {
   nav.cacher()
 }
 
+/** Les choix dits par des boutons écrits, pas dans l'image (la fin de la tournée : Jérémie, 21/12). Les options
+ *  viennent du moteur ; un bouton touché vaut un toucher « option:<id> ». */
+const CHOIX_EN_BOUTONS = new Set(['tournee-finie'])
+function boutonsDuChoix(w: ReturnType<typeof waiting>): void {
+  const el = $('#fin-tournee')
+  const choix = w?.pas.t === 'choix' && CHOIX_EN_BOUTONS.has(w.moment.id) ? w.pas : null
+  el.hidden = !choix
+  if (!choix || !w) return el.replaceChildren()
+  // La question reste écrite au-dessus des boutons (la bulle s'efface après la réplique).
+  const question = document.createElement('p')
+  question.textContent = 'Ta tournée est finie ?'
+  el.replaceChildren(question, ...choix.options.filter((op) => w.reponses.includes(op.id)).map((op) => {
+    const b = document.createElement('button')
+    b.textContent = op.bouton
+    b.dataset.option = op.id
+    b.onclick = () => {
+      if (!touche) return
+      const f = touche
+      touche = null
+      pret = false
+      el.hidden = true
+      f({ vers: 'option:' + op.id })
+    }
+    return b
+  }))
+}
+
 // ─── Dire, montrer ───────────────────────────────────────────────────────────
 /** Une réplique : la bulle, la voix, la bouche de celui qui parle ; il fait un petit geste. */
 async function dire(n: number, qui: string, texte: string, consigne = false): Promise<void> {
@@ -718,8 +758,27 @@ function aJouerSeul(): Action | null {
   return listActions(H, etat, seance.ctx).find((a) => a.type === 'jouer' && SEULS.has(a.moment)) ?? null
 }
 /** Ceux de la tournée (l'arrivée, la sacoche et le tri ont leurs pages). */
-const SEULS = new Set(['fin-du-tri', 'fin-du-prologue'])
+const SEULS = new Set(['fin-du-tri', 'tournee-finie', 'fin-du-prologue'])
 const ditsArrivee = new Set<string>()
+/** Les relances (RELANCES_PROLOGUE) : le temps passé à pouvoir toucher pendant que leur condition tient, compté
+ *  chacune ; la première arrivée à son temps est dite (Margot passe au-dessus pour la sienne). */
+const attendues = new Map<string, number>()
+let reveil: ((x: Relance) => void) | null = null
+function guetterRelance(): Promise<Relance> {
+  reveil = null
+  return new Promise((r) => (reveil = r))
+}
+function compterRelances(dt: number): void {
+  if (!reveil || !pret) return
+  for (const r of RELANCES_PROLOGUE) {
+    // `#calme` (robots) : seulement les relances immédiates, pour qu'aucune ne tombe entre deux touches du robot.
+    if (r.apres > 0 && params.has('calme')) continue
+    if (ditsArrivee.has(r.dit.cle) || (r.lieux && !r.lieux.includes(etat.lieu)) || !evalCondition(H, etat, seance.ctx, r.si)) continue
+    const t = (attendues.get(r.dit.cle) ?? 0) + dt
+    attendues.set(r.dit.cle, t)
+    if (t >= r.apres) { ditsArrivee.add(r.dit.cle); const f = reveil; reveil = null; f(r); return }
+  }
+}
 async function direArrivee(n: number): Promise<void> {
   for (const a of ARRIVEES_PROLOGUE) {
     if (a.lieu !== etat.lieu || ditsArrivee.has(a.dit.cle) || !evalCondition(H, etat, seance.ctx, a.si)) continue
@@ -743,8 +802,18 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       await derouler(n)
       continue
     }
-    const t = await attendreToucher()
+    const t = await Promise.race([attendreToucher(), guetterRelance()])
     encore(n)
+    if ('apres' in t) {
+      // Une relance (comment donner une lettre, la lettre du port, le retour à la poste) ; Margot passe au-dessus pour la sienne.
+      pret = false
+      touche = null
+      nav.cacher()
+      const dite = () => dire(n, t.dit.qui, t.dit.texte, true)
+      await (t.survol ? margot.survoler(plume.racine.position, dite) : dite())
+      encore(n)
+      continue
+    }
     pret = false
     touche = null
     $('#mot-btn').classList.remove('attend')
@@ -771,7 +840,14 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     }
     const de = etat.lieu
     noter(`touché : ${t.vers}`)
-    await partir(n, t)
+    if (t.vers === 'option:fini') {
+      // La tournée est finie : on reste à la poste, la suite (la casquette) se joue d'elle-même.
+      etat = step(H, etat, seance.ctx, 'fini')
+      noter('choix : fini')
+      continue
+    }
+    // « Pas encore » : Plume ressort par la porte de la poste.
+    await partir(n, t.vers === 'option:pas-encore' ? (ici.touchables.find((x) => x.vers === 'village.place') ?? t) : t)
     let depuis: string | null = de
     if (t.vers.startsWith('option:')) {
       // Le choix dans l'image : le moteur le reçoit ; « se promener » sort sur la place, « dormir » passe la nuit.
@@ -779,8 +855,9 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       etat = step(H, etat, seance.ctx, id)
       noter(`choix : ${id} ; moteur : jour ${etat.jour}, ${etat.moment}, ${etat.lieu}`)
       // Enchaîné : le prologue s'arrête au choix du soir (la page qui enchaîne dit la fin).
-      if (ENCHAINE) { await attendre(1); encore(n); await fondu(1); return signalerFin() }
-      if (id === 'dormir') { await attendre(1.5); depuis = 'village.place' }
+      if (ENCHAINE && id !== 'pas-encore') { await attendre(1); encore(n); await fondu(1); return signalerFin() }
+      if (id === 'pas-encore') etat = aller(etat, { type: 'aller', vers: 'village.place' })
+      else if (id === 'dormir') { await attendre(1.5); depuis = 'village.place' }
       else etat = aller(etat, { type: 'aller', vers: 'village.place' })
     } else if (t.vers === 'dormir') {
       etat = aller(etat, { type: 'dormir' })
@@ -819,6 +896,7 @@ async function commencer(choix = false): Promise<void> {
   etat = seance.etat
   noter(choix ? 'partie menée jusqu\'au choix de la fin du prologue' : lieu ? `partie neuve menée à ${lieu}` : 'partie neuve : le tri est fini, Plume est à la poste')
   ditsArrivee.clear()
+  attendues.clear()
   prises.clear()
   choisie = null
   vol = null
@@ -910,6 +988,8 @@ function image(dt: number): void {
     if (u >= 1) { plume.racine.position.y = 0; const f = vol.tenir; vol = null; f() }
   }
   margot.image(dt, horloge, tete(plume), voix.bouche('margot', margot.b.fiche.parole?.rythme, Personnage.parole))
+  venter(horloge)
+  compterRelances(dt)
   plume.racine.rotation.y = lacet
   plume.racine.updateMatrixWorld(true)
   // Qui parle est regardé ; sinon Plume regarde où elle va, ou le premier habitant, ou la caméra ; chacun la suit des yeux.
