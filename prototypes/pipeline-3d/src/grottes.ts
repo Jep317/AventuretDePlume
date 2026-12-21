@@ -11,7 +11,7 @@ import { DirectionalLight, type Mesh } from 'three'
 import { Camera } from './camera'
 import { ajouter, lire, placer } from './decor'
 import { monterEntree, monterGalerie } from './grottes-monde'
-import { CHEMINS, cheminCorde, le_long } from './grottes-relief'
+import { CHEMINS, STYLE, cheminCorde, le_long } from './grottes-relief'
 import { ecrire, type Style } from './lire'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
@@ -22,7 +22,10 @@ import './page.css'
 const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,hutte_roseaux,place_papillon}.glb', '../modele/objets/grottes_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,hutte_roseaux,place_papillon}.png', '../modele/objets/grottes_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,hutte_roseaux,place_papillon}.json', '../modele/objets/grottes_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
-const DECOR = [...lire(FICHIER_ENTREE), ...lire(FICHIER_GALERIE)]
+// Le style (bouton « Style ») : « doux » (palette resserrée) ou « detaille » ; il se choisit au chargement (#style=…).
+STYLE.doux = new URLSearchParams(location.hash.slice(1)).get('style') !== 'detaille'
+const DOUBLES = new Set(['grottes_bouche', 'grottes_cloche', 'grottes_carrefour'])
+const DECOR = [...lire(FICHIER_ENTREE), ...lire(FICHIER_GALERIE)].map((d) => (STYLE.doux && DOUBLES.has(d.objet) ? { ...d, objet: d.objet + '_doux' } : d))
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const params = new URLSearchParams(location.hash.slice(1))
@@ -156,6 +159,14 @@ function poser(t: number): void {
 document.querySelectorAll<HTMLButtonElement>('[data-lieu]').forEach((b) => (b.onclick = () => aller(b.dataset.lieu as Lieu)))
 $<HTMLButtonElement>('[data-voir="plume"]').classList.add('actif')
 $<HTMLButtonElement>('[data-voir="plume"]').onclick = (e) => { plume.racine.visible = !plume.racine.visible; (e.target as HTMLElement).classList.toggle('actif', plume.racine.visible) }
+$('#style').textContent = STYLE.doux ? 'Style doux' : 'Style détaillé'
+$('#style').onclick = () => {
+  const p = new URLSearchParams(location.hash.slice(1))
+  p.set('style', STYLE.doux ? 'detaille' : 'doux')
+  p.set('lieu', ici)
+  location.hash = p.toString()
+  location.reload()
+}
 $('#texte').onclick = () => { version = (version + 1) % VERSIONS.length; graver() }
 $('#chiffres').onclick = () => { $('#mesures').hidden = !$('#mesures').hidden }
 type FicheO = { nom: string; mesures: { triangles: number; glb: number; png: number }; controle: { erreurs: unknown[] } }

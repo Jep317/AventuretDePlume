@@ -12,6 +12,13 @@ import { DoubleSide, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, M
 import { bruit, doux } from './relief'
 
 export const BOUCHE_Z = -2.2
+/** Le style des couleurs : « détaillé » (taches, grains, contrastes) ou « doux » (palette resserrée, dégradés continus ;
+ *  Jérémie, 21/12 22 h : « pas forcément harmonieuses »). La page le choisit avant de monter les lieux. */
+export const STYLE = { doux: false }
+// La palette douce, commune au sol, à la roche (atelier/objets/_grottes.py DOUX) et à la galerie.
+export const DOUX = { herbe: '#7EA853', herbe2: '#6C9748', herbeHaut: '#5F8A45', terre: '#B39A72', chemin: '#C4AA80', galet: '#A59B8E', roche: '#8E857A', rocheHaut: '#ABA194', neige: '#F1F3F4', sol: '#5C5247', paroi: '#7A7066', paroiHaut: '#93897D' }
+const _c = new Color(), _d = new Color()
+const melange = (a: string, b: string, t: number) => _c.set(a).lerp(_d.set(b), Math.min(1, Math.max(0, t))).clone()
 
 // ─── L'entrée : la colline ───────────────────────────────────────────────────────────────────────
 /** La vallée de la rivière, en bas à droite : le milieu de l'eau en x pour chaque z, et son niveau. */
@@ -70,7 +77,8 @@ export function hauteur(x: number, z: number): number {
   return y
 }
 /** Les couleurs du terrain. */
-export function teinte(x: number, y: number, z: number, pente: number, b: number): string {
+export function teinte(x: number, y: number, z: number, pente: number, b: number): string | Color {
+  if (STYLE.doux) return teinteDouce(x, y, z, pente, b)
   const [dr] = pres(RUISSEAU, x, z)
   if (dr < 0.45 && x > 2.2) return b > 0.5 ? '#8C877C' : '#A39E92'                     // les galets du ruisseau
   if (Math.abs(x - riviereX(z)) < 5 && y < RIVIERE_Y + 0.5) return b > 0.5 ? '#A99D86' : '#B9AD93'
@@ -87,6 +95,21 @@ export function teinte(x: number, y: number, z: number, pente: number, b: number
   if (fin > 0.72) return '#A3BF63'                                                      // des taches d'herbe claire
   if (fin < 0.22) return '#5E8C3E'                                                      // et d'herbe sombre
   return b > 0.62 ? '#6C9E45' : b < 0.25 ? '#8AB85A' : '#7FAF52'
+}
+
+/** Les couleurs douces : des dégradés continus (hauteur, pente, un bruit large), sans taches. */
+function teinteDouce(x: number, y: number, z: number, pente: number, b: number): Color {
+  const [dr] = pres(RUISSEAU, x, z)
+  if (dr < 0.45 && x > 2.2) return melange(DOUX.galet, DOUX.terre, 0.3)
+  if (Math.abs(x - riviereX(z)) < 5 && y < RIVIERE_Y + 0.5) return melange(DOUX.galet, DOUX.terre, 0.4)
+  if (y > 40) return melange(DOUX.rocheHaut, DOUX.neige, (y - 40) / 12)
+  const roc = Math.min(1, Math.max(0, (pente - 0.8) / 0.6))                          // plus c'est raide, plus c'est de la roche
+  const dc = pres(CHEMIN, x, z)[0]
+  let herbe = melange(DOUX.herbe, DOUX.herbe2, bruit(x, z, 9))
+  herbe = herbe.lerp(_d.set(DOUX.herbeHaut), Math.min(1, Math.max(0, y / 25)))
+  if (dc < 0.75) herbe.lerp(_d.set(DOUX.chemin), Math.min(1, (0.75 - dc) / 0.3))
+  if (z > BOUCHE_Z - 0.2 && z < 2.6 && Math.abs(x) < 3.4) herbe.lerp(_d.set(DOUX.terre), 0.18)
+  return herbe.lerp(melange(DOUX.roche, DOUX.rocheHaut, y / 30), roc)
 }
 
 // ─── La galerie ──────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +165,10 @@ export function galerie(chemin: Vector3[], rayon: (u: number) => number, o: { gr
       pos.set([P.x, P.y, P.z], (i * m + j) * 3)
       const nb = bruit(P.x * 3 + g0, P.z * 3 + P.y * 2, 1)
       const fin = bruit(P.x * 9 + g0, P.z * 9 - P.y * 5, 1)
-      if (y < 0.15) c.set(nb > 0.5 ? '#4E453A' : fin > 0.6 ? '#62574A' : '#5A5044')            // le sol de terre battue, des graviers
+      if (STYLE.doux) {                                                                       // dégradé du sol à la voûte
+        if (y < 0.15) c.set(DOUX.sol).multiplyScalar(0.95 + nb * 0.1)
+        else c.set(DOUX.paroi).lerp(_d.set(DOUX.paroiHaut), Math.min(1, y / 2)).multiplyScalar(0.94 + nb * 0.12)
+      } else if (y < 0.15) c.set(nb > 0.5 ? '#4E453A' : fin > 0.6 ? '#62574A' : '#5A5044')            // le sol de terre battue, des graviers
       else {
         c.copy(base).multiplyScalar(0.72 + nb * 0.4 + fin * 0.15)
         if (Math.abs(Math.sin(P.y * 9 + Math.sin(s) * 0.7)) < 0.08) c.multiplyScalar(0.7)      // les strates

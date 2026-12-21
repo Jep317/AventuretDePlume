@@ -8,15 +8,15 @@ import numpy as np
 
 from fabrique.base import Bo, C, Cy, E, V, Rx, Rz
 from fabrique.ouvrage import Objet
-from objets._grottes import BOUCHE_H, BOUCHE_L, roche
+from objets._grottes import BOUCHE_H, BOUCHE_L, roche, roche_douce
 
 
-def decrire():
-    o = Objet('grottes_bouche', 'La bouche des grottes', image=1024, mode='assemble', lisse=False)
+def decrire(doux=False):
+    o = Objet('grottes_bouche' + ('_doux' if doux else ''), 'La bouche des grottes', image=1024, mode='assemble', lisse=False)
     o.decor()
     K = o.couleurs(roche='#8E877B', clair='#A59E90', sombre='#6B655B', mousse='#5E7F3E', noir='#07060A', gorge='#16131A',
                    racine='#5A4430', bois='#6B5236', bois2='#4E3B27', terre='#6E5A42')
-    R = roche(K['roche'], K['clair'], K['sombre'], K['mousse'], lambda x, z: 2.2 + 0.6 * np.cos(x * 0.6))
+    R = roche_douce(0.0, 3.2, haut_mousse=lambda x, z: 2.3 + 0.5 * np.cos(x * 0.6)) if doux else roche(K['roche'], K['clair'], K['sombre'], K['mousse'], lambda x, z: 2.2 + 0.6 * np.cos(x * 0.6))
     l, h = BOUCHE_L / 2, BOUCHE_H
     g = np.random.default_rng(7)
     # La gorge : un creux noir derrière l'ouverture (deux œufs sombres en enfilade : la galerie qui s'enfonce).
@@ -57,7 +57,7 @@ def decrire():
         o.forme(E(f'seuil{k}', None, V(x, 0.0, 0.25 + g.uniform(-0.06, 0.06)), V(0.18, 0.035, 0.14), paint=R, maille=0.3))
     o.forme(E('terre', None, V(0, -0.02, 0.6), V(l + 0.6, 0.04, 0.5), couleur=K['terre'], maille=0.4))
     # Le lierre : des feuilles sombres qui tombent du haut de l'arc et s'accrochent aux montants.
-    feuille, feuille2 = '#3E6B34', '#4F7E3C'
+    feuille, feuille2 = ('#5E7F45', '#6C8C4E') if doux else ('#3E6B34', '#4F7E3C')
     for k in range(70):
         s = -1 if k % 2 else 1
         u = g.uniform(0, 1)
