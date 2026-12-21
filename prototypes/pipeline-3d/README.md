@@ -859,3 +859,12 @@ moteur : poste, place, quai, bout du quai, ponton, rue, boulangerie, « le choix
 - Robot : `CHROMIUM=… node outils/jouer-tournee.cjs [--taille 844x390 | --pixel7]` : 13 trajets en touchant l'écran,
   vérifie à chaque lieu que ce qui brille = ce que le moteur ouvre, que le doigt vient, puis le choix du soir.
 - *Pour le lot J* : réutiliser `navigation.ts` tel quel dans les tableaux ; chaque tableau garde son fichier de lieu.
+
+### La tournée jouable (lot J de la tournée, 21/12) : bilan
+
+Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de Margot sous la porte) au choix du soir, tout passe par le moteur (`begin`, `step`, `issueAt`, `leave`) ; la page ne fait que la mise en scène. Robot : `outils/jouer-tournee-lettres.cjs [--taille 844x390 | --pixel7]` joue T1 à T6 en touchant l'écran (aide de la fontaine, banc, tilleul, mauvaise boîte, cinq boîtes, boulangerie, caisses, filet, capitaine, Barnabé, promenade).
+
+- Généralisé : `QUI_CASE` (une issue sur une case peut faire parler « l'habitant de la case », vérifié par le vérificateur) ; `src/ecriteaux.ts` (noms des boîtes, enseignes, bras du poteau écrits depuis `monde.ts`, jamais peints : partagé avec `village.ts`) ; `navigation.toucher` : la plus petite zone touchée gagne ; `tableau.ts` : une place debout sans `y` prend la hauteur de l'appui du meuble, sinon le sol ; `rendu.habiller` ne déplace plus un objet déjà accroché ; `ile_reliefs` (montagnes, cascade, collines) à poser au fond de chaque lieu (règle de Jérémie : jamais de grandes plaines plates).
+- Propre à la scène : `CIBLES` (quel objet du décor joue quel moment), leurres, `HABITANTS` (qui se tient où), arrivées dites (`ARRIVEES_PROLOGUE` dans l'histoire, pas en moments automatiques : ils cassaient la reprise des parties-types), mot sous la porte, casquette du soir.
+- Ce qui a coûté : le cadrage de la rue (vue dans les maisons, boîtes cachées l'une par l'autre ou sous la sacoche) ; les tableaux qui démarraient seuls (liste `SEULS` : seulement fin du tri et fin du prologue, et pas avant d'avoir donné les lettres).
+- Limites : page lourde (16,9 Mo, 8,2 en gzip : sept habitants ~1 Mo chacun) ; rue petite à 844x390 ; montagnes peu visibles du quai et de la boulangerie (caméra plongeante) ; enveloppes l7, l8 et recette sans nom ; colis de Milo et gazette pas encore en 3D ; Rosalie seulement à la boulangerie.
