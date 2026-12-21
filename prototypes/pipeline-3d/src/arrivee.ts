@@ -7,8 +7,8 @@
 //      « temps » joué en image (jamais montré à l'enfant : il est au journal), « dit » en voix et bulle,
 //      « defi » la lettre violette lue ensemble ; ce que l'enfant doit FAIRE est dit par Plume (R7), réentendu au
 //      bouton haut-parleur, et le bouton vert s'anime s'il n'a rien fait.
-// Les répliques M1 à M10 et R5 à R12 sont PROPOSÉES, pas relues : elles viennent de scene/repliques-a-relire.json
-// et n'existent que dans cet aperçu (jamais dans src/adventure tant que Jérémie n'a pas dit oui).
+// Les répliques M1 à M10 et R5 à R8 (validées par Jérémie le 21/12) sont dans les fiches (src/adventure, moment
+// « arrivee ») : la page les prend au moteur, dans son ordre, par leur repère (`cle`) ; elle n'écrit aucun texte.
 // Modules communs : src/voix.ts (file de paroles), src/camera.ts (travellings), src/vie.ts (repos vivant, sauts).
 import {
   CapsuleGeometry, Color, CylinderGeometry, Fog, Group, Mesh, MeshStandardMaterial, Quaternion, SphereGeometry, Vector3,
@@ -31,7 +31,6 @@ import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, plac
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { GRAND, PETIT, Sautiller, Vivant, dureeSaut, sauter, type FormeSaut } from './vie'
 import { Voix } from './voix'
-import REPLIQUES from '../scene/repliques-a-relire.json'
 import './page.css'
 import './tri.css'
 import './arrivee.css'
@@ -45,7 +44,6 @@ const DEF0 = (await import('../scene/arrivee.json')).default as unknown as DefTa
 // Le tableau contrôlé (scene/arrivee.json) reste tel quel ; le décor s'ajoute à ses meubles.
 const DEF = ajouterDecor(DEF0, DECOR)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
-const R_ = (REPLIQUES as { repliques: Record<string, { qui: string; texte: string }> }).repliques
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 // Une erreur s'écrit sur la page : sur un téléphone, on n'a pas de console pour la lire.
 const signaler = (m: string) => { const q = document.querySelector('#vois') as HTMLElement | null; if (q) { q.hidden = false; q.textContent = 'Erreur : ' + m } }
@@ -259,7 +257,23 @@ async function dire(qui: string, texte: string, o: { consigne?: boolean } = {}):
   encore(n)
   bulle(null)
 }
-const replique = (id: string, o: { consigne?: boolean } = {}) => dire(R_[id].qui, R_[id].texte, o)
+/**
+ * La réplique `cle` des fiches : le moteur avance jusqu'à elle (les « temps » passés vont au journal : ils sont
+ * joués en image), la dit, et passe au pas suivant. La page ne connaît que le repère, jamais le texte.
+ */
+function replique(cle: string): Promise<void> {
+  for (;;) {
+    const a = waiting(H, etat, seance.ctx)
+    const p = a?.pas
+    if (p?.t === 'dit' && p.cle === cle) {
+      etat = step(H, etat, seance.ctx)
+      return dire(p.qui, p.texte, { consigne: p.consigne })
+    }
+    if (p?.t !== 'temps') throw new Error(`réplique ${cle} : le moteur attend ${p ? (p.t === 'dit' ? `la réplique ${p.cle ?? p.qui}` : `un pas ${p.t}`) : 'rien'}`)
+    noter(`${a!.moment.id}, pas ${a!.rang + 1} : temps (${p.montre})`)
+    etat = step(H, etat, seance.ctx)
+  }
+}
 $('#reentendre').onclick = () => { const c = voix.consigne; if (c) { bulle(c.qui, c.texte); void voix.reentendre() } }
 
 // ─── Ce que l'on voit bouger ─────────────────────────────────────────────────
@@ -608,6 +622,7 @@ async function commencer(): Promise<void> {
   sortirT = -1
   lettre.racine.visible = false
   lecture = false
+  lue = false
   cam.libre = false
   boutonsVue('')
   $('#lecture').hidden = true
@@ -619,6 +634,10 @@ async function commencer(): Promise<void> {
   try {
     etape = 'mer'
     if (!params.has('sansmer')) await ouverture(n)
+    else {
+      // Sans la mer : le moteur passe le dialogue en mer sans le dire (jusqu'à l'accostage).
+      for (let a = waiting(H, etat, seance.ctx); a && !(a.pas.t === 'temps' && a.rang > 0); a = waiting(H, etat, seance.ctx)) etat = step(H, etat, seance.ctx)
+    }
     etape = 'port'
     noter('au port')
     await arriveeAuPort(n)
@@ -640,51 +659,40 @@ function vois(texte: string | null): void {
   $('#vois').textContent = texte ?? ''
 }
 
-/** Le moteur, pas à pas. */
+/** Le moteur, pas à pas (après le port) ; les répliques à repère ont leur mise en scène. */
+let lue = false                 // la lettre a été lue (Margot répond alors « Mirabou ? »)
 async function avancer(n: number): Promise<void> {
   for (;;) {
     encore(n)
     attente = waiting(H, etat, seance.ctx)
     if (!attente || attente.moment.id !== 'arrivee') return finir(n)
     const { moment, pas } = attente
-    noter(`${moment.id}, pas ${attente.rang + 1} : ${pas.t}${pas.t === 'temps' ? ` (${pas.montre})` : ''}`)
+    noter(`${moment.id}, pas ${attente.rang + 1} : ${pas.t}${pas.t === 'temps' ? ` (${pas.montre})` : pas.t === 'dit' && pas.cle ? ` ${pas.cle}` : ''}`)
+    if (pas.t === 'dit' && pas.cle) {
+      await jouerReplique(n, pas.cle, moment.pas.slice(attente.rang + 1))
+      continue                   // replique() a fait avancer le moteur
+    }
     if (pas.t === 'temps') {
-      // Joué en image, jamais écrit pour l'enfant (le texte reste au journal). Le premier (le bateau accoste,
-      // Plume saute) a été joué au port. Avant le défi de la lettre : Plume la sort de sa poche et la montre.
-      if (moment.pas[attente.rang + 1]?.t === 'defi') {
-        tourner(P, lacetQuai)
-        P.regard = () => tete(margot)
-        await replique('R6')
-        encore(n)
-        void cam.aller(vueLettre(), 2.6, { brute: true })
-        sortirT = 0
-        sortirVers = SORTIR.montre
-        await attendre(SORTIR.montre + 0.4)
-        encore(n)
-      }
+      // Joué en image, jamais écrit pour l'enfant (le texte reste au journal).
+    } else if (pas.t === 'dit' && !lue) {
+      // Margot annonce la nouvelle ; Plume va se présenter (R5).
+      await dire(pas.qui, pas.texte)
+      encore(n)
+      void vieMargot.jouer('oui')
+      void viePlume.jouer('incliner')
+      await attendre(0.4)
     } else if (pas.t === 'dit') {
-      if (attente.rang === 1) {
-        // Margot annonce la nouvelle ; Plume se présente.
-        await dire(pas.qui, pas.texte)
-        encore(n)
-        void vieMargot.jouer('oui')
-        void viePlume.jouer('incliner')
-        await attendre(0.4)
-        await replique('R5')
-        encore(n)
-        void vieMargot.jouer('battre', 0.7)
-      } else {
-        // Margot envoie Plume à la poste : elle se tourne et montre le chemin de l'aile (vers la droite).
-        tourner(M, 1.2)
-        await attendre(0.4)
-        vieMargot.tenir('montrerR', 1)
-        await dire(pas.qui, pas.texte)
-        encore(n)
-        vieMargot.tenir('montrerR', 0)
-        tourner(M, lacetMargot)
-      }
+      // Margot envoie Plume à la poste : elle se tourne et montre le chemin de l'aile (vers la droite).
+      tourner(M, 1.2)
+      await attendre(0.4)
+      vieMargot.tenir('montrerR', 1)
+      await dire(pas.qui, pas.texte)
+      encore(n)
+      vieMargot.tenir('montrerR', 0)
+      tourner(M, lacetMargot)
     } else if (pas.t === 'defi') {
-      await lire(n, pas.defi)
+      await attendreLecture(n)
+      lue = true
     } else if (pas.t !== 'effets') {
       noter(`pas non montré en 3D (${pas.t}) : fin du tableau`)
       return finir(n)
@@ -693,18 +701,44 @@ async function avancer(n: number): Promise<void> {
   }
 }
 
-/** Le texte à lire : sur la lettre (3D) et en grand à l'écran. Plume dit quoi faire (R7) ; l'enfant dit quand il a lu. */
-let aLu: (() => void) | null = null
-async function lire(n: number, defi: string): Promise<void> {
-  const texte = textToShow(H, etat, defi, VERSION)?.texte ?? ''
-  ecrireLettre(texte)
-  $('#texte-lettre').textContent = texte
-  $('#lecture').hidden = false
-  lecture = true
-  const fait = new Promise<void>((r) => (aLu = r))
-  await replique('R7', { consigne: true })
+/** Ce qui se joue autour d'une réplique du quai (R5 à R8) ; `ensuite` : les pas qui la suivent. */
+async function jouerReplique(n: number, cle: string, ensuite: readonly { t: string; defi?: string }[]): Promise<void> {
+  if (cle === 'R5') {
+    await replique('R5')
+    encore(n)
+    void vieMargot.jouer('battre', 0.7)
+  } else if (cle === 'R6') {
+    // Plume montre la lettre : elle la sort de sa poche (le geste contrôlé), la caméra vient la voir.
+    tourner(P, lacetQuai)
+    P.regard = () => tete(margot)
+    await replique('R6')
+    encore(n)
+    void cam.aller(vueLettre(), 2.6, { brute: true })
+    sortirT = 0
+    sortirVers = SORTIR.montre
+    await attendre(SORTIR.montre + 0.4)
+  } else if (cle === 'R7') {
+    // Le texte à lire est posé (sur la lettre et en grand), puis Plume dit quoi faire.
+    const defi = ensuite.find((p) => p.t === 'defi')?.defi ?? ''
+    const texte = textToShow(H, etat, defi, VERSION)?.texte ?? ''
+    ecrireLettre(texte)
+    $('#texte-lettre').textContent = texte
+    $('#lecture').hidden = false
+    lecture = true
+    await replique('R7')
+  } else if (cle === 'R8') {
+    await partir(n)
+  } else {
+    await replique(cle)
+  }
   encore(n)
-  // Un signe s'il n'a rien fait : le bouton vert s'anime doucement.
+}
+
+/** L'enfant lit : on attend qu'il touche le bouton vert (qui s'anime s'il n'a rien fait). */
+let aLu: (() => void) | null = null
+async function attendreLecture(n: number): Promise<void> {
+  const fait = new Promise<void>((r) => (aLu = r))
+  if (!lecture) aLu?.()
   const signe = setTimeout(() => $('#lecture').classList.add('attend'), (6000 + 4000) / VITE)
   await fait
   clearTimeout(signe)
@@ -727,11 +761,9 @@ $('#continuer').onclick = () => {
   aLu?.()
 }
 
-/** La fin : Plume remercie et part vers la poste en sautillant ; Margot bat des ailes ; fondu ; la suite. */
-async function finir(n: number): Promise<void> {
+/** Plume remercie et part vers la poste en sautillant (R8) ; Margot bat des ailes ; fondu. */
+async function partir(n: number): Promise<void> {
   etape = 'depart'
-  const ensuite = listActions(H, etat, seance.ctx).map((x) => (x.type === 'jouer' ? x.moment : x.type === 'aller' ? `aller à ${x.vers}` : x.type))
-  noter(`fin du tableau ; moteur : ${Object.keys(etat.joues).join(', ')} ; ensuite : ${ensuite.join(', ')}`)
   P.humeur = { content: 1 }
   void viePlume.jouer('joie')
   await replique('R8')
@@ -745,6 +777,13 @@ async function finir(n: number): Promise<void> {
   encore(n)
   await fondu(1)
   encore(n)
+}
+
+/** La fin : la suite est à la poste. */
+async function finir(n: number): Promise<void> {
+  const ensuite = listActions(H, etat, seance.ctx).map((x) => (x.type === 'jouer' ? x.moment : x.type === 'aller' ? `aller à ${x.vers}` : x.type))
+  noter(`fin du tableau ; moteur : ${Object.keys(etat.joues).join(', ')} ; ensuite : ${ensuite.join(', ')}`)
+  if (noir < 1) { await fondu(1); encore(n) }
   etape = 'fin'
   $('#fin-texte').textContent = "L'arrivée est jouée. La suite est à la poste."
   $<HTMLAnchorElement>('#vers-poste').href = POSTE

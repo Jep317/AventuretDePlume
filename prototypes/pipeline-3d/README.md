@@ -494,7 +494,7 @@ grande mer, et pour l'ouverture `quai_ile`, l'île vue de loin (entrées `"scene
 L'arrivée (`arrivee.html`) s'ouvre en mer : plan large, l'île au loin, Ondine (forme provisoire dans la page,
 en attendant le lot E) mène le bateau et parle avec Plume (M1 à M8) ; au port, le décor du lot A, Margot sur
 sa caisse, au revoir d'Ondine (M9, M10), saut, regard autour, Margot qui sautille, puis le moteur (R5 à R8).
-Répliques : `scene/repliques-a-relire.json` (validées par Jérémie le 21/12, pas encore dans les fiches).
+Répliques : dans les fiches (`src/adventure/histoire/prologue.ts`, repères `cle` M1 à M10, R5 à R12), depuis le lot D ; la page ne les connaît que par leur repère.
 
 - *Généralisé* (quatre communs neufs, chacun appelé par la page avec son horloge `image(dt)`) :
   `src/voix.ts` (file de paroles, promesse tenue à la FIN de la voix avec secours, bouche et « depuis quand »
