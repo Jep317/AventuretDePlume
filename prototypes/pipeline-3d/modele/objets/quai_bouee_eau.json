@@ -1,0 +1,1 @@
+{"id":"quai_bouee_eau","nom":"Bouée sur l'eau","genre":"objet","images":{"":"quai_bouee_eau.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":136,"triangles":260,"os":0,"image":[128,128],"formes":3,"blender":"5.3.1","glb":20168,"png":1071,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.595}}

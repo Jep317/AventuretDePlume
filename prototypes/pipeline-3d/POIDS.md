@@ -62,3 +62,9 @@ géométrie à `controle.ts` par `getX/getY/getZ`. three.js lit ces fichiers san
 Ce qui allégerait encore, sans rien perdre : ne mettre dans la page que les modèles montrés, ou les
 charger à la demande (fichiers à côté au lieu de base64) ; c'est un choix pour la page d'aperçu,
 pas pour la chaîne.
+
+## Le décor du quai (21/12, lot A)
+
+Page `quai.html` : 5,15 Mo avant le décor, 6,85 Mo après (gzip 2,05 → 2,59 Mo), pour 22 objets `quai_*`
+(≈ 1,1 Mo de modèles, 25 ko d'images). Les plus lourds : la bitte, les paniers, les pots (anneaux et
+boules) et l'île (136 ko). La page de l'arrivée prendra à peu près le même ajout quand elle chargera le décor.

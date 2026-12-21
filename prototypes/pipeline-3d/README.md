@@ -463,6 +463,32 @@ mène au tableau de la poste. Construit en réunissant Margot, les objets du qua
 - *Limites* : le saut est une translation en arc avec « accroupir » (pas de vrai saut) ; Plume et Margot ne
   marchent pas ; la poche n'existe pas (la lettre apparaît dans la main) ; aucune loutre.
 
+### Décor du quai et de la mer (lot A du prologue vivant, 21/12)
+
+Le quai n'avait qu'une corde : 22 objets de décor `quai_*` (atelier/objets/quai_*.py), placés par
+`scene/quai.decor.json` (liste `{ objet, en, y?, lacet?, echelle?, scene? }`, la page les ajoute à ses
+meubles avant `Tableau.monter`). Coin du pêcheur (cabane, filet, casiers, tonneaux, seau et canne, ancre,
+bitte), côté poste (réverbère, poteau à pictogrammes, paniers de poissons, fleurs, banc, la rive pavée
+et ses maisons), sur l'eau (barque, bouées), au loin (phare, îlots, voiliers, nuages, mouettes), la
+grande mer, et pour l'ouverture `quai_ile`, l'île vue de loin (entrées `"scene": "mer"`).
+
+- *Généralisé* : le **cylindre à fonds plats** (`Cy`, forme `'y'` de `fabrique/base.py`, tronc de cône
+  si deux rayons) : il manquait pour tout ce qui est tonneau, poteau, seau, pot, phare (le boudin a des
+  bouts ronds). La **maison** à toit à deux pentes (`maison()` de `objets/_quai.py`) : deuxième usage
+  (île puis rive), ses tailles suivent la hauteur des murs, `fenetre` règle la taille des fenêtres.
+  Peintures communes du décor : `lattes`, `douelles`, `mailles`, `bandes` (`objets/_quai.py`, le « _ »
+  le fait sauter par `fabriquer.py tout`).
+- *Règles du décor* : aucune forme surveillée (pas de `proxy`) : le contrôle ne le voit pas ; rien à
+  moins de 0,5 m de la zone de jeu (x de -1,4 à 1,8 pour z de -1 à 1,3), rien sur la route du bateau
+  (z -1,16 à -1,7, il vient de la gauche) ; les choses sur l'eau gardent le repère du bateau (origine
+  au niveau du quai, flottaison à `EAU`) ; le lointain se règle avec la page (brouillard de 20 à 75 m,
+  `camera.far` 150) ; `maille` 0,3 à 0,5 pour les boules et anneaux du décor (une boule pleine coûte
+  1 000 triangles, soit 70 ko).
+- *Ce qui a coûté* : le poids. La page du quai passe de 5,1 à 6,8 Mo (2,0 à 2,6 Mo en gzip) ; les
+  anneaux et les boules en sont la moitié. L'eau du quai et la mer ne se raccordent pas parfaitement
+  (motif plus fin près du quai), peu visible.
+- *Propre à la scène* : les placements, le cadrage « large ».
+
 ## Ce qui est commun, ce qui est propre à un personnage
 
 - **Commun** (aucun nom de personnage dedans) : toute la fabrique, la bibliothèque de mouvements,

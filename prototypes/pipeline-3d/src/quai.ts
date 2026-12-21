@@ -12,10 +12,16 @@ import { octets, rendu } from './rendu'
 import { Releve, Tableau, type DefTableau, type Ressources } from './tableau'
 import './page.css'
 
-const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.glb', '../modele/objets/quai_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.png', '../modele/objets/quai_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.json', '../modele/objets/quai_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const DEF = (await import('../scene/quai.json')).default as unknown as DefTableau
+// Le décor autour de la zone de jeu (scene/quai.decor.json) : des meubles de plus, jamais surveillés
+// (aucun volume de contrôle). Ceux marqués « scene: mer » sont pour l'ouverture en mer.
+type Decor = { objet: string; en: [number, number]; y?: number; lacet?: number; echelle?: number; scene?: string }
+const DECOR = ((await import('../scene/quai.decor.json')).default as unknown as { decor: Decor[] }).decor
+const avant = DEF.meubles.length
+DEF.meubles.push(...DECOR.map((d, i) => ({ id: `decor${i}`, objet: d.objet, en: d.en, lacet: d.lacet })))
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const params = new URLSearchParams(location.hash.slice(1))
@@ -28,9 +34,19 @@ await f.load()
 const canvas = $<HTMLCanvasElement>('#vue')
 const R = rendu(canvas, true)
 R.monde.background = new Color('#CFE7F3')
-R.monde.fog = new Fog('#CFE7F3', 6, 14)
+R.monde.fog = new Fog('#CFE7F3', 20, 75)          // le lointain (phare, îlots, voiliers) est entre 13 et 45 m
+R.camera.far = 150
+R.camera.updateProjectionMatrix()
+R.orbit.maxDistance = 40
 const T = await Tableau.monter(DEF, res)
 await R.habiller(T, (c) => PNG['../modele/' + c])
+const decors = DECOR.map((d, i) => {
+  const o = T.meubles.get(`decor${i}`)!
+  o.position.y += d.y ?? 0
+  o.racine.scale.setScalar(d.echelle ?? 1)
+  return { d, o, y: o.position.y, phase: i * 1.7 }
+})
+const quaiSeul = [...T.meubles.values()].slice(0, avant)
 const plume = T.persos.get('plume')!
 const bateau = T.meubles.get('bateau')!
 const lettre = T.objets.get('lettre')!
@@ -84,12 +100,31 @@ function montrerVolumes(): void {
 
 // ─── Les caméras ─────────────────────────────────────────────────────────────
 const VUES: Record<string, [number[], string]> = {
-  large: [[0.5, 1.9, 3.2, -0.15, 0.0, -0.85], 'Le quai du port, le bateau des loutres amarré'],
+  large: [[0.2, 2.9, 6.2, 0.0, 0.0, -1.2], 'Le quai du port : tout le décor, la mer et le lointain'],
+  jeu: [[0.5, 1.9, 3.2, -0.15, 0.0, -0.85], 'La zone de jeu, cadrée comme le tableau de l\'arrivée'],
+  gauche: [[-0.9, 1.1, 2.0, -2.0, 0.25, -0.2], 'Le coin du pêcheur : cabane, filet, casiers, tonneaux'],
+  droite: [[1.3, 1.4, 3.2, 3.0, 0.4, -0.9], 'Vers la poste : réverbère, poteau indicateur, paniers, banc'],
+  loin: [[0.0, 0.9, 1.5, 0.5, 1.2, -20], 'Le large : phare, îlots, voiliers, nuages'],
+  mer: [[1.4, 0.95, 2.8, 0, 0.7, -28], 'L\'ouverture en mer : l\'île vue de loin'],
   caisses: [[1.15, 0.85, 0.75, 0.75, 0.22, -0.6], 'Les caisses : la lettre violette posée dessus, le jour entre les deux du bas'],
   lettre: [[1.08, 0.72, -0.12, 1.04, 0.28, -0.5], 'La lettre violette : le texte du défi, écrit par le jeu'],
   bateau: [[1.0, 0.45, -3.0, -0.35, -0.1, -1.43], 'Le bateau des loutres (sans les loutres)'],
 }
+let enMer = false
+const fondBateau = { x: bateau.position.x, z: bateau.position.z }
+/** L'ouverture en mer : le quai disparaît, le bateau est au large, l'île au loin. */
+function mer(on: boolean): void {
+  enMer = on
+  for (const o of quaiSeul) if (o !== bateau) o.racine.visible = !on
+  for (const x of decors) x.o.racine.visible = (x.d.scene === 'mer') === on
+  lettre.racine.visible = !on
+  bateau.position.x = on ? 0 : fondBateau.x
+  bateau.position.z = on ? 0 : fondBateau.z
+  if (on) plume.racine.position.set(0.25, -0.1, 0)
+  else plume.racine.position.set(DEF.personnages[0].en![0], 0, DEF.personnages[0].en![1])
+}
 function cadrer(nom: string): void {
+  if ((nom === 'mer') !== enMer) mer(nom === 'mer')
   const [v, quoi] = VUES[nom] ?? VUES.large
   R.cadrer(v)
   $('#quoi').textContent = quoi
@@ -102,6 +137,17 @@ function poser_(t: number): void {
   plume.mouvoir(t)
   bateau.position.y = fond + Math.sin(t * 1.3) * 0.008
   bateau.racine.rotation.x = Math.sin(t * 0.9) * 0.012
+  // Le décor vit un peu : ce qui flotte tangue, les mouettes tournent au loin.
+  for (const { d, o, y, phase } of decors) {
+    if (d.objet === 'quai_barque' || d.objet === 'quai_bouee_eau' || d.objet === 'quai_voilier') {
+      o.position.y = y + Math.sin(t * 1.1 + phase) * 0.012
+      o.racine.rotation.z = Math.sin(t * 0.8 + phase) * 0.03
+    } else if (d.objet === 'quai_mouette_loin') {
+      const a = t * 0.35 + phase
+      o.position.set(d.en[0] + Math.cos(a) * 2.2, y + Math.sin(t * 0.9 + phase) * 0.15, d.en[1] + Math.sin(a) * 1.2)
+      o.racine.rotation.set(Math.sin(a) * 0.25, -a - Math.PI / 2, 0)
+    }
+  }
   if (volumes.visible) montrerVolumes()
 }
 
@@ -118,10 +164,11 @@ const ligne = (id: string) => {
 $('#mesures').innerHTML = `
   <p><b>${DEF.nom}</b></p>
   <table><tr><th>Objet</th><th>Triangles</th><th>Poids</th><th>Fabrication</th><th>Prises, appuis</th></tr>
-  ${['quai', 'caisses', 'bateau_loutres', 'lettre_violette'].map(ligne).join('')}</table>
+  ${['quai', 'caisses', 'bateau_loutres', 'lettre_violette', ...new Set(DECOR.map((d) => d.objet))].map(ligne).join('')}</table>
   <p>Plume (épaule à 0,48 m) est là pour l'échelle. Le texte de la lettre vient des fiches (défi lettre-violette-1), rien n'est peint.</p>`
 
 ecrire()
+mer(false)
 cadrer(params.get('vue') ?? 'large')
 const debut = performance.now()
 R.renderer.setAnimationLoop(() => {
