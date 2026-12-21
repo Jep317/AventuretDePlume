@@ -1349,3 +1349,37 @@ animations cliquables juste pour le plaisir. » Atelier : `atelier/objets/_greni
   et que le puzzle n'a pas bougé.
 - *À généraliser à la troisième fois* : la place, la rue et le grenier ont chacun leurs farces écrites dans leur page ;
   si un quatrième lieu en veut, en faire un commun (liste de farces : objet, durée, pose(k)).
+
+### Le temps qu'il fait : nuit, pluie, vent, éclairs (lot TA de la nuit de tempête, 21/12)
+
+Commun : `src/meteo.ts` (le temps) et `src/lanterne.ts` (la lumière de quelqu'un dans le noir). Essai : la place
+(`village.html`) et le quai (`quai.html`), boutons Jour, Nuit, Pluie, Tempête, Le matin d'après ; `#temps=tempete`.
+
+- **Un seul réglage, six forces de 0 à 1** : nuit, nuages, pluie, vent, éclairs, mouillé. Des temps tout faits
+  (`TEMPS` : jour, gris, nuit, tempete, matin) ; on y va en douceur (`duree`, 3 s). La page crée `new Meteo(R)` APRÈS
+  avoir posé son ciel et sa brume : c'est son « temps clair », que la météo assombrit et rend ensuite à l'identique.
+- **La lumière** : on ne crée pas de nouvelle lumière, on baisse et bleuit celles du rendu (le soleil beaucoup, le ciel
+  moins : il reste une lune) ; le fond et la brume suivent. Le fond (collines, montagne) reste visible même sous la
+  pluie : la brume ne se resserre que de 20 % (règle de Jérémie sur les décors).
+- **La pluie** : une seule liste de 7 000 traits, animée par la carte graphique dans une boîte qui suit la caméra
+  (`mod` dans le shader : chaque goutte garde sa place dans le monde). Le vent la couche ; sa force allume plus ou
+  moins de gouttes. Coût mesuré : un tirage de plus, à peine plus d'une image à l'autre (banc SwiftShader).
+- **Le vent** : un fond et des rafales (sinus lents additionnés) ; `souffle` et `cap` sont donnés à la page pour ce
+  qu'elle anime elle-même (girouette dans le vent, balançoire, bateau qui tangue, `decor.animer(…, agite)`). Ce qui
+  plie (arbres, saule, roseaux, filets qui pendent) : une ligne dans `SOUPLE`, et le shader du matériau déplace chaque
+  point selon sa hauteur dans l'objet (le pied tient, la tête plie, les feuilles frissonnent). Pas d'os, pas d'atelier.
+- **L'eau** (`eau.ts`, champ `agite`) file plus vite sans que le motif saute (le chemin parcouru s'additionne) et fonce.
+- **Les éclairs** : un double coup de lumière de ciel (une HemisphereLight éteinte le reste du temps) et un trait
+  brisé au loin, devant la caméra ; `foudre()` pour en déclencher un (une scène, une capture).
+- **Mouillé** : les matières foncent un peu et brillent plus ; ça reste le matin d'après.
+- **La lanterne** : la lumière qui accompagne (`penombre.ts`, `Accompagne`, née au grenier puis aux grottes) devient
+  une vraie lanterne (`grenier_lanterne` réutilisée) : tenue au bout de l'aile, bras tendu en avant (posé après les
+  mouvements, seulement ce bras), elle pend, se balance quand on bouge et quand le vent souffle, sa vitre luit.
+  `porter(qui, côté)` pour n'importe qui, `poser(p)` pour la laisser sur une table.
+- **Limites connues** : la pluie ne sait pas qu'il y a un toit (ne pas l'allumer dans une page d'intérieur) ; l'ombre
+  d'un arbre ne plie pas ; pas d'éclaboussures, de flaques ni de tonnerre ; la mer du quai (12 triangles) ne fait pas
+  de vagues ; les réverbères ne s'allument pas (à faire au premier lieu qui en a besoin).
+- **Bilan** : généralisé : le temps entier (un commun pour tous les lieux de dehors), la lanterne (deuxième usage de la
+  lumière qui accompagne), `agite` dans l'eau et le décor. Propre aux pages : la girouette et la balançoire qui suivent
+  le vent, les papillons et mouettes qui se cachent. Ce qui a coûté : le bras de Plume pour tenir la lanterne loin du
+  corps (au repos, elle traînait par terre et faisait une tache de lumière au sol).
