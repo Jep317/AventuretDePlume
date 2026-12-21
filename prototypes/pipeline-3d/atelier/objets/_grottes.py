@@ -1,0 +1,37 @@
+# Mesures et peintures communes aux grottes (grottes_*.py, lot RG de la tranche 3, solution D du pont).
+# Le « _ » : ce n'est pas un objet, `fabriquer.py tout` le saute.
+#
+# Deux lieux, deux repères (scene/grottes-entree.decor.json, scene/galerie.decor.json) :
+#  - l'ENTRÉE (grottes.entree) : sur la colline à l'ouest de la rivière. y = 0 la petite terrasse devant la bouche,
+#    où l'on joue ; la bouche est au fond (z = BOUCHE_Z), tournée vers le spectateur (+z) ; la colline monte
+#    derrière ; à droite (+x) la pente descend vers la vallée de la rivière, et au loin la montagne du Grand Sapin.
+#    Le terrain, le ruisseau et le lointain sont faits par la page (src/grottes-relief.ts) ;
+#  - la GALERIE (grottes.galerie) : le tunnel lui-même est tiré par la page (src/grottes-relief.ts, `galerie`), en
+#    pénombre (src/penombre.ts). Les objets de l'atelier y sont posés : la porte de bois fermée, le carrefour aux deux
+#    plaques gravées, les crochets d'entrée et de sortie.
+# Aucun écrit n'est peint : l'inscription de la cloche et les plaques sont des étiquettes vierges (src/lire.ts).
+import numpy as np
+
+BOUCHE_Z = -2.2            # le pied de la façade de la bouche (entrée)
+BOUCHE_L = 1.5             # largeur de l'ouverture
+BOUCHE_H = 1.75            # hauteur de l'ouverture (Mamie Bérénice et Plume y passent debout)
+GALERIE_R = 1.05           # rayon moyen de la galerie (tunnel)
+
+
+def roche(fond, clair, sombre, mousse=None, haut_mousse=None):
+    """Une roche à strates et à taches (façade, pilier du carrefour, encadrement de la porte)."""
+    fond, clair, sombre = (np.asarray(c, float) for c in (fond, clair, sombre))
+    mousse = None if mousse is None else np.asarray(mousse, float)
+
+    def f(P):
+        x, y, z = P[:, 0], P[:, 1], P[:, 2]
+        n = (np.sin(x * 7.1 + np.sin(z * 5.3)) + np.sin(y * 9.3 + x * 2.1) + np.sin(z * 6.7 - y * 3.1)) / 3
+        col = np.tile(fond, (len(P), 1))
+        col[n > 0.35] = clair
+        col[n < -0.6] = sombre
+        strate = np.abs(np.sin(y * 13 + np.sin(x * 2.3) * 0.8)) < 0.06
+        col[strate] = sombre
+        if mousse is not None and haut_mousse is not None:
+            col[(y > haut_mousse(x, z)) & (n > 0.1)] = mousse
+        return col
+    return f

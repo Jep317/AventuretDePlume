@@ -4,8 +4,9 @@
 // (porter un morceau, le poser dans sa case, issue douce) est le travail de la page de jeu (lot J1) : src/porter.ts,
 // src/poser.ts (Emplacements du cadre : prises « place.1 » à « place.6 ») et src/lire.ts (étiquettes « bord.g »,
 // « bord.d » des morceaux, « g.k » et « d.k » du cadre).
-import { Color, DirectionalLight, PointLight, type Object3D } from 'three'
+import { DirectionalLight, PointLight } from 'three'
 import { Lueur } from './lueur'
+import { Penombre } from './penombre'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
 
@@ -17,12 +18,8 @@ export interface MondeGrenier {
 
 /** Monte la lumière et la lueur du grenier (`M` : un meuble du décor par son id). */
 export function monterGrenier(R: Rendu, M: (id: string) => Objet | undefined): MondeGrenier {
-  R.monde.background = new Color('#2E241C')
   // Les lumières du rendu commun sont celles d'une pièce éclairée : ici, la pénombre d'un grenier, plus chaude.
-  R.monde.traverse((o) => {
-    const l = o as Object3D & { isLight?: boolean; intensity: number; isDirectionalLight?: boolean }
-    if (l.isLight) l.intensity *= l.isDirectionalLight ? 0.35 : 0.6
-  })
+  new Penombre(R, { fond: '#2E241C', soleil: 0.35, reste: 0.6 }).mettre(true)
   // Le jour entre par la lucarne (pan gauche, -x) et tombe en biais sur la table.
   const jour = new DirectionalLight('#FFE9C2', 2.2)
   jour.position.set(-3.2, 2.2, -0.6)
