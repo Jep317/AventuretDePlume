@@ -163,8 +163,14 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
   await rienDEssai(g, 'pont')
   const pretPont = () => g.waitForFunction(() => window.pont && window.pont.etat().pret, null, { timeout: 240000 })
   const toucherPont = async (vers) => {
-    await p.waitForTimeout(300)
-    const o = await g.evaluate((x) => window.pont.ou(x), vers)
+    // La caméra peut encore glisser vers la vue du choix : viser quand la cible ne bouge plus à l'écran.
+    let o = null
+    for (let k = 0; k < 40; k++) {
+      await p.waitForTimeout(250)
+      const o2 = await g.evaluate((x) => window.pont.ou(x), vers)
+      if (o && o2 && Math.hypot(o.x - o2.x, o.y - o2.y) < 1) break
+      o = o2
+    }
     verif(o, `pont : « ${vers} » n'est pas dans l'écran`)
     if (args.includes('--pixel7')) await p.touchscreen.tap(o.x, o.y)
     else await p.mouse.click(o.x, o.y)
