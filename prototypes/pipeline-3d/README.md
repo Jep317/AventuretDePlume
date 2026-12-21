@@ -57,7 +57,8 @@ atelier/fabrique/      la fabrique commune (ne dépend d'aucun personnage)
   atelier.py             la fabrication : peau, dépliage, peinture, squelette, poids, export
   mouvements.py          la bibliothèque de mouvements, écrite une fois pour tous
   verifier.py            le contrôle de fabrication
-atelier/personnages/   une description par personnage (barnabe.py, plume.py, margot.py)
+atelier/personnages/   une description par personnage (barnabe.py, plume.py, margot.py, ondine.py ; rongeur.py est une
+                       base commune appelée par mila.py, milo.py, lucie.py, lucien.py)
 atelier/pieces/        une description par vêtement en relief ou accessoire
 atelier/objets/        une description par objet ou meuble
 modele/<personnage>/   ce qui est fabriqué pour lui : lui, ses tenues peintes, ses pièces
@@ -387,6 +388,31 @@ propre (plan trouvé par le contrôle). Aperçu : `VITE_PERSO=margot VITE_MODE=s
 - *Limites* : voler sur place et se poser ne sont pas faits : les pieds ne quittent jamais le sol
   (`poserPieds`). Il faudra une piste de pied côté `src` si le quai en a vraiment besoin ; d'ici là,
   Margot arrive en marchant ou est déjà sur le quai, et bat des ailes.
+
+**Personnages 5 à 8, les souris et les loirs de la rue (21 décembre, lot F)**. Une base commune
+`atelier/personnages/rongeur.py` (partie d'`ondine.py`, réduite par une échelle `k`, tête plus grosse) et quatre
+fichiers de dix lignes : `mila.py`, `milo.py` (souris jumelles, k 0,78), `lucie.py`, `lucien.py` (loirs, k 0,82 et
+0,84). 26 essais propres sur 26 chacun ; tableaux de la pomme `scene/pomme-<nom>.json` propres. Aperçu léger des
+quatre (page à boutons, 5,3 Mo, vérifiée Pixel 7 et 844x390).
+
+- *Généralisé* : la **base d'espèce** : quand deux personnages (ou plus) partagent un corps, une fonction
+  `rongeur(id, nom, espece=, couleurs=, tenue=, chapeau=, k=)` hors de `PERSONNAGES`, et un fichier par personnage
+  qui ne dit que ses variantes (pelage, tenue peinte, accessoire en morceau à part). Les jumeaux se distinguent au
+  premier coup d'œil par la tenue et le chapeau, pas par le corps. Dans la bibliothèque : `pencher_bras` (aisance,
+  0,3 par défaut, inchangé pour les autres) : penché, de combien le bras part en avant.
+- *Propre à eux* : souris (grandes oreilles rondes, museau pointu, truffe rose, queue fine en crochet, parole 1,15) ;
+  loir (cernes sombres peints, paupières de la couleur des cernes, à demi baissées au repos, `repos` 0,024 ×k,
+  panache touffu qui remonte contre le dos, parole 0,8). Tenues `robe`, `salopette`, `pull` ; motifs `pois`,
+  `rayures` ; `col`, `echarpe` ; chapeaux `noeud`, `casquette`, `bonnet_nuit`, `fleur`.
+- *Ce qui a coûté* : (1) la main réduite à l'échelle 0,78 : le pouce fermé entrait de 2 mm dans le doigt voisin
+  (la fusion en voxels de 4 mm ne suit plus ; rapprocher ou raccourcir le pouce n'y fait rien) : **une main ne
+  descend pas sous 0,92 fois celle d'Ondine** (`km`). (2) Avec ces grandes mains et des jambes courtes, « se
+  pencher » mettait la main dans la cuisse : écarter les bras l'aggrave (la tête touche en s'étirant), raccourcir
+  les bras met la main dans le ventre ; c'est le bras qui part plus en avant (`pencher_bras` 0,55) qui règle. (3) Les
+  sourcils de la recette d'Ondine (`Rz(s*0,2)`) donnaient ici un air froncé : sur cette tête, `Rz(-s*0,2)` relève le
+  bout intérieur. Toujours regarder le visage de près.
+- *Limites* : la queue de la souris est en trois segments (un peu anguleuse de profil) ; le chapeau ne bouge pas
+  avec les oreilles ; aucune réplique écrite (lot J, après relecture).
 
 **Objets du quai (21 décembre, avant le tableau 3)**. `atelier/objets/quai.py`, `caisses.py`,
 `bateau_loutres.py`, `lettre_violette.py` ; aperçu `quai.html` (`PAGE=quai`, `scene/quai.json`, objets posés,
