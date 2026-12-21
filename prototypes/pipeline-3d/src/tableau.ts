@@ -34,8 +34,12 @@ export interface FicheObjet {
  *  paume (rayon) ; pince (axe de serrage, épaisseur, profondeur, approche) ; fente (entrée, largeur, hauteur). */
 export interface FichePrise {
   nom: string
-  genre: 'paume' | 'pince' | 'fente' | 'deux-mains'
+  genre: 'paume' | 'pince' | 'fente' | 'deux-mains' | 'porter' | 'place'
   centre: V3
+  /** porter : vers où regarde la paume qui passe sous l'objet (repère de l'objet). */
+  normale?: V3
+  /** place (un emplacement) : la direction de la longueur de la chose qu'on y pose (repère du meuble). */
+  long?: V3
   rayon?: number
   axe?: V3
   epaisseur?: number
@@ -57,7 +61,11 @@ export interface DefTableau {
   /** `y` : de combien le meuble est levé (un bateau à flot dont on met le pont au niveau du sol, pour y tenir debout). */
   meubles: { id: string; objet: string; en: [number, number]; lacet?: number; y?: number }[]
   /** `sur` : le meuble où l'objet est posé ; sans `sur`, il est au sol en `en` (ou dans une main : c'est le geste qui le dit). */
-  objets: { id: string; objet: string; sur?: string; en: [number, number]; echelle?: number }[]
+  objets: { id: string; objet: string; sur?: string; en: [number, number]; echelle?: number
+    /** L'appui nommé du meuble `sur` (un étage du râtelier) : l'objet y repose et suit le lacet du meuble. */
+    appui?: string
+    /** Un emplacement du meuble `sur` (prise `place`, src/porter.ts) : l'objet y est déjà posé, sa longueur selon `long`. */
+    place?: string }[]
   /** Placé `devant` un meuble (tourné vers lui), ou `en` un point du sol, tourné de `lacet` (0 : il regarde vers le spectateur),
    *  ou à une `place` déclarée par un meuble (`sur` : le meuble ; ex. la barreuse du bateau). */
   personnages: { id: string; modele: string; tenue?: string; porte?: string[]; devant?: string; recul?: number; decale?: number; en?: [number, number]; lacet?: number; sur?: string; place?: string
@@ -69,7 +77,9 @@ export interface DefTableau {
    *  qui sort `objet` de sa poche avec sa `main` et le montre (objet sans `sur` : c'est le geste qui le place). `tenir`
    *  (src/tenir.ts) : qui garde sa `main` sur la prise `paume` du meuble `objet` (la barre) pendant que chacun joue ses
    *  mouvements (`joue`), regarde et parle (`parle`). */
-  geste?: { qui: string; fait: 'prendre-montrer-reposer' | 'donner-glisser' | 'sortir-montrer' | 'tenir'; objet: string; main: 'L' | 'R'; a?: string; mainA?: 'L' | 'R'; dans?: string; fente?: string
+  geste?: { qui: string; fait: 'prendre-montrer-reposer' | 'donner-glisser' | 'sortir-montrer' | 'tenir' | 'porter-poser'; objet: string; main: 'L' | 'R'; a?: string; mainA?: 'L' | 'R'; dans?: string; fente?: string
+    /** porter-poser (src/porter.ts) : les points de passage (monde, x z) entre la prise et l'emplacement `fente` du meuble `dans`. */
+    par?: [number, number][]
     duree?: number; joue?: Record<string, { nom: string; de: number; a?: number }[]>; parle?: { qui: string; de: number; a: number; vers?: string }[] }
   /** Jeu laissé entre la peau et l'objet, pour que rien n'entre dans rien. */
   jeu: number
@@ -89,6 +99,20 @@ export class Objet {
     const a = this.fiche.appuis.find((x) => x.nom === nom) ?? this.fiche.appuis[0]
     if (!a) throw new Error(`« ${this.id} » n'a pas d'appui où poser quelque chose.`)
     return a
+  }
+
+  /** Un emplacement (prise `place`) : où repose la chose qu'on y pose (le milieu de son dessous) et son tour, la longueur
+   *  selon `long`, le dessus vers le haut (monde). */
+  emplacement(nom: string): { pos: Vector3; q: Quaternion; long: Vector3 } {
+    const p = this.fiche.prises.find((x) => x.nom === nom && x.genre === 'place')
+    if (!p) throw new Error(`« ${this.id} » n'a pas d'emplacement « ${nom} ».`)
+    this.racine.updateMatrixWorld(true)
+    const pos = new Vector3(...p.centre).applyMatrix4(this.racine.matrixWorld)
+    pos.y += 0.001
+    const long = new Vector3(...(p.long ?? [1, 0, 0])).applyQuaternion(this.tour).setY(0).normalize()
+    const y = new Vector3(0, 1, 0)
+    const q = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(long, y, new Vector3().crossVectors(long, y)))
+    return { pos, q, long }
   }
 
   prise(genre = 'paume') {
@@ -139,6 +163,12 @@ export class Tableau {
       const o = await objet(d.id, d.objet, false, d.echelle ?? 1)
       T.objets.set(d.id, o)
       o.position.copy(T.pose(d.id))
+      if (d.appui && d.sur) o.tour.copy(T.meubles.get(d.sur)!.tour)
+      if (d.place && d.sur) {
+        const p = T.meubles.get(d.sur)!.emplacement(d.place)
+        o.position.copy(p.pos)
+        o.tour.copy(p.q)
+      }
       o.racine.updateMatrixWorld(true)
     }
     for (const d of def.personnages) {
@@ -157,7 +187,7 @@ export class Tableau {
     const o = this.objets.get(id)!
     if (!d.sur) return new Vector3(d.en[0], o.fiche.pose.hauteur * o.echelle, d.en[1])
     const m = this.meubles.get(d.sur)!
-    const a = m.appui()
+    const a = m.appui(d.appui)
     // Le milieu de l'appui (déclaré par l'atelier, dans le repère du meuble), puis `en` à partir de là.
     const c = new Vector3(a.centre?.[0] ?? 0, 0, a.centre?.[1] ?? 0).applyQuaternion(m.tour)
     return new Vector3(m.position.x + c.x + d.en[0], m.position.y + a.hauteur + o.fiche.pose.hauteur * o.echelle, m.position.z + c.z + d.en[1])

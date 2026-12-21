@@ -6,8 +6,9 @@ import type { FicheObjet } from './tableau'
 
 type Etiquette = NonNullable<FicheObjet['etiquettes']>[number]
 
-/** Le texte sur une plaque de l × h mètres. `lignes` : jusqu'à combien de lignes il peut passer (1 : un nom). */
-export function plaque(renderer: WebGLRenderer, texte: string, police: string, l: number, h: number, encre: string, fond: string | null, lignes = 1): Mesh {
+/** Le texte sur une plaque de l × h mètres. `lignes` : jusqu'à combien de lignes il peut passer (1 : un nom). `effet` (lire de
+ *  près, lot PE) : `craie`, un trait poudreux ; `grave`, un creux (le bord clair en bas, l'ombre en haut). */
+export function plaque(renderer: WebGLRenderer, texte: string, police: string, l: number, h: number, encre: string, fond: string | null, lignes = 1, effet?: 'craie' | 'grave'): Mesh {
   const px = lignes > 1 ? 1024 : 512, py = Math.round((px * h) / l)
   const c = document.createElement('canvas')
   c.width = px
@@ -20,6 +21,23 @@ export function plaque(renderer: WebGLRenderer, texte: string, police: string, l
   g.fillStyle = encre
   g.textAlign = 'center'
   g.textBaseline = 'middle'
+  // L'effet : on écrit plusieurs fois le même texte, décalé (gravure) ou par touches légères (craie).
+  const ecrire = (x: string, cx: number, cy: number) => {
+    if (effet === 'grave') {
+      const d = Math.max(1, py * 0.012)
+      g.fillStyle = 'rgba(255,255,255,0.45)'
+      g.fillText(x, cx + d * 0.6, cy + d)
+      g.fillStyle = encre
+      g.fillText(x, cx, cy)
+    } else if (effet === 'craie') {
+      g.fillStyle = encre
+      for (let k = 0; k < 5; k++) {
+        g.globalAlpha = 0.34
+        g.fillText(x, cx + Math.sin(k * 2.1) * py * 0.006, cy + Math.cos(k * 1.7) * py * 0.006)
+      }
+      g.globalAlpha = 1
+    } else g.fillText(x, cx, cy)
+  }
   const bas = police === 'Andika' ? 0.54 : 0.5
   if (lignes <= 1) {
     let taille = py * 0.78
@@ -27,7 +45,7 @@ export function plaque(renderer: WebGLRenderer, texte: string, police: string, l
       g.font = `${taille}px '${police}'`
       taille *= 0.94
     } while (g.measureText(texte).width > px * 0.9)
-    g.fillText(texte, px / 2, py * bas)
+    ecrire(texte, px / 2, py * bas)
   } else {
     // Plusieurs lignes : la plus grande écriture où tous les mots tiennent, coupés entre deux mots.
     const mots = texte.split(/\s+/)
@@ -44,7 +62,7 @@ export function plaque(renderer: WebGLRenderer, texte: string, police: string, l
       if (rangs.length <= lignes && rangs.length * taille * 1.5 <= py * 0.95 && rangs.every((x) => g.measureText(x).width <= px * 0.92)) break
     }
     const pas = taille * 1.5, y0 = py / 2 - ((rangs.length - 1) * pas) / 2
-    rangs.forEach((x, i) => g.fillText(x, px / 2, y0 + i * pas + taille * (bas - 0.5)))
+    rangs.forEach((x, i) => ecrire(x, px / 2, y0 + i * pas + taille * (bas - 0.5)))
   }
   const t = new CanvasTexture(c)
   t.colorSpace = SRGBColorSpace
