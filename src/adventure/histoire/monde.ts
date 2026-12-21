@@ -79,6 +79,20 @@ export const LIEUX: Lieu[] = [
 /** Des cases qui portent chacune un prénom (l'identifiant est le prénom en minuscules). */
 const auNom = (...prenoms: string[]) => prenoms.map((p) => ({ id: p.toLowerCase(), etiquette: p }))
 
+/**
+ * Ce qui est écrit en grand dans le village, que l'enfant lit (mots demandés par Jérémie le 21/12 à 12 h 36) :
+ * l'enseigne d'un lieu, et le bras du poteau indicateur de la place qui y mène. Clé : le lieu (l'auberge n'en est pas
+ * encore un : on y dort).
+ */
+export const ECRITEAUX: Record<string, string> = {
+  'village.poste': 'POSTE',
+  'village.boulangerie': 'BOULANGERIE',
+  auberge: 'AUBERGE',
+  'port.quai': 'PORT',
+  'village.rue-de-mirabou': 'RUE DE MIRABOU',
+  'riviere.rive-ouest': 'MOULIN',
+}
+
 export const ELEMENTS: Element[] = [
   {
     id: 'pont',

@@ -36,6 +36,7 @@ import { HISTOIRE as H, jumpTo, jumpToMoment, openSession, type Seance } from '.
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
+import { ecrire } from './ecriteaux'
 import { ajouter as ajouterDecor, animer as animerDecor, lever, lire as lireDecor, placer as placerDecor, sorties as sortiesDecor, type Decor as DecorDecl, type Pose } from './decor'
 import { arrivee, depart, jalonner, lireLieu, Navigation, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { octets, rendu } from './rendu'
@@ -189,6 +190,8 @@ async function monterDecor(cle: string): Promise<Decor> {
   const T = await Tableau.monter(ajouterDecor({ ...base, objets: cle === 'boulangerie' ? base.objets : [], personnages: habitants(cle) }, DECOR), res)
   const poses = placerDecor(T, DECOR)
   await R.habiller(T, (c) => PNG['../modele/' + c])
+  // Les noms des boîtes, les enseignes, les bras du poteau (fiches).
+  ecrire(R.renderer, (id) => T.meubles.get(id))
   ranger(T, g)
   return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T }
 }

@@ -7,11 +7,11 @@
 // Les noms des boîtes viennent des fiches (monde.ts, boites-aux-lettres) ; les bras du poteau restent vierges
 // tant que les fiches ne nomment pas les lieux. Plume est là pour l'échelle.
 import { Box3, BoxGeometry, Color, Fog, Group, Mesh, MeshBasicMaterial, Raycaster, Vector2, Vector3, type DirectionalLight, type Object3D } from 'three'
-import { ELEMENTS } from '../../../src/adventure/histoire/monde'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
 import { ajouter, animer, lever, lire, placer, sorties, type Pose, type Sortie } from './decor'
-import { plaque, poser as poserPlaque } from './etiquette'
+import { ELEMENTS } from '../../../src/adventure/histoire/monde'
+import { ecrire } from './ecriteaux'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import './page.css'
@@ -74,29 +74,10 @@ async function monter(nom: NomLieu): Promise<Lieu> {
 }
 const LIEUX = { place: await monter('place'), rue: await monter('rue') }
 
-// Les noms des boîtes : ceux des fiches (cases de l'élément boites-aux-lettres), en lettres d'imprimerie.
+// Les noms des boîtes (fiches : cases de boites-aux-lettres), les enseignes et les bras du poteau (fiches : ECRITEAUX,
+// mots demandés par Jérémie le 21/12 à 12 h 36) : src/ecriteaux.ts, commun avec la tournée jouable.
 const boites = ELEMENTS.find((e) => e.id === 'boites-aux-lettres')!
-for (const c of boites.cases ?? []) {
-  const b = LIEUX.rue.T.meubles.get(`boite.${c.id}`)
-  const e = b?.fiche.etiquettes?.find((x) => x.nom === 'nom')
-  if (b && e) b.racine.add(poserPlaque(plaque(R.renderer, c.etiquette ?? '', 'Andika', e.largeur, e.hauteur, '#2A1E14', '#F3E6C8'), e))
-}
-// Les noms des lieux, écrits en grand pour que l'enfant les lise : devantures et bras du poteau. Mots
-// demandés par Jérémie (21/12 12 h 36) ; les lieux n'ont pas encore de nom dans les fiches (monde.ts) :
-// le lot J les y mettra, cette page les reprendra alors.
-const ENSEIGNES: Record<string, [string, string]> = {
-  'facade.poste': ['POSTE', '#3E7DB8'], 'facade.auberge': ['AUBERGE', '#2F6B5A'], 'facade.boulangerie': ['BOULANGERIE', '#7A4A2A'],
-}
-const BRAS: Record<string, string> = { port: 'PORT', rue: 'RUE DE MIRABOU', moulin: 'MOULIN' }
-for (const [id, [mot, fond]] of Object.entries(ENSEIGNES)) {
-  const o = LIEUX.place.T.meubles.get(id), e = o?.fiche.etiquettes?.find((x) => x.nom === 'enseigne')
-  if (o && e) o.racine.add(poserPlaque(plaque(R.renderer, mot, 'Andika', e.largeur, e.hauteur, id === 'facade.boulangerie' ? '#5A3418' : '#FBF6EC', id === 'facade.boulangerie' ? null : fond), e, 0.002))
-}
-const poteau = LIEUX.place.T.meubles.get('poteau')
-for (const e of poteau?.fiche.etiquettes ?? []) {
-  const mot = BRAS[e.nom.split('.')[0]]
-  if (mot) poteau!.racine.add(poserPlaque(plaque(R.renderer, mot, 'Andika', e.largeur, e.hauteur, '#3A2A1A', null), e, 0.002))
-}
+for (const l of Object.values(LIEUX)) ecrire(R.renderer, (id) => l.T.meubles.get(id))
 
 let ici: Lieu = LIEUX.place
 function montrer(l: Lieu): void {
