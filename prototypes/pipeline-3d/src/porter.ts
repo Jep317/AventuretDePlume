@@ -61,6 +61,7 @@ export class PorterPoser implements Geste {
   private readonly lacher: Pose            // d'où il le lâche (monde) : l'arrivée, ou plus haut si les bras n'y arrivent pas
   private readonly chute: number           // de combien il tombe après qu'on l'a lâché
   private readonly ici: { pos: Vector3; lacet: number }
+  private readonly ici0: { pos: Vector3; lacet: number } // sa place avant le recul éventuel (pour `depuis`)
   private readonly recul!: Vector3          // où il est après avoir tiré l'objet vers lui
   private readonly degage!: Vector3         // où il se tourne, un saut plus loin
   private readonly la: { pos: Vector3; lacet: number }
@@ -72,7 +73,9 @@ export class PorterPoser implements Geste {
   choix!: { emplacement: string; recule: number; baisserPrise: number; baisserPose: number; chute: number; sauts: number }
 
   /** `fente` : l'emplacement du meuble `dans` (prise `place`) ; sans meuble, le geste s'arrête l'objet porté. */
-  constructor(readonly tableau: Tableau, o: { fente?: string } = {}) {
+  /** `depuis` : un geste déjà commencé (planche prise) ; celui-ci repart de la même prise et va à un autre emplacement,
+   *  choisi seulement quand l'enfant le touche (rien ne le désigne d'avance). Il est identique jusqu'à `T.part`. */
+  constructor(readonly tableau: Tableau, o: { fente?: string; depuis?: PorterPoser } = {}) {
     const g = tableau.def.geste!
     this.acteurs = [g.qui]
     this.b = tableau.persos.get(g.qui)!
@@ -81,8 +84,15 @@ export class PorterPoser implements Geste {
     this.jeu = tableau.def.jeu
     const b = this.b
     const fente = o.fente ?? g.fente ?? 'place.0'
+    if (o.depuis) {
+      this.b.racine.position.copy(o.depuis.ici0.pos)
+      this.b.racine.rotation.y = o.depuis.ici0.lacet
+      this.objet.racine.position.copy(o.depuis.depart.pos)
+      this.objet.racine.quaternion.copy(o.depuis.depart.q)
+    }
     const ici = this.meuble.emplacement(fente)
     this.ici = { pos: b.racine.position.clone(), lacet: b.racine.rotation.y }
+    this.ici0 = { pos: this.ici.pos.clone(), lacet: this.ici.lacet }
     this.depart = { pos: this.objet.position.clone(), q: this.objet.tour.clone() }
 
     // L'objet porté : devant le ventre, sous les épaules, retourné pour que les prises soient du côté du corps.

@@ -770,8 +770,11 @@ emplacements, poteau à notice, borne gravée), pas le vrai décor de la rive ou
   ailes par le côté (jamais à travers le ventre), petit saut en arrière qui tire l'objet, levé de 6 mm, porté contre
   le ventre, saut de dégagement, petits sauts lents (`Sautiller`, pas de 13 cm), demi-tour, descente (accroupi puis
   penché, dosés par la portée), lâcher : les ailes glissent vers l'extérieur avant que l'objet ne tombe.
-- **Commun, emplacements : `src/poser.ts`.** `Emplacements(meuble)` lit les prises `place`/`fente` : lueurs, numéros
-  (étiquettes du meuble), `suivant()`, `touche()`. `IssueDouce` : la mauvaise pièce bascule, glisse, tombe doucement
+- **Commun, emplacements : `src/poser.ts`.** `Emplacements(meuble)` lit les prises `place`/`fente` : numéros
+  (étiquettes du meuble), `allumer(libres)` (ce qu'on peut toucher), `touche()`, `survol()`. Règle de Jérémie
+  (21/12) : rien ne désigne la réponse. Aucun emplacement ne brille d'avance ; à la souris, celui qu'on survole
+  s'éclaire un peu. L'enfant choisit l'emplacement : le geste part vers le premier libre puis est refait vers celui
+  qu'il touche (`new PorterPoser(T, { fente, depuis })`, identique jusqu'à `T.part`). `IssueDouce` : la mauvaise pièce bascule, glisse, tombe doucement
   et revient à sa place de départ (2,6 s), sans bruit ni rouge. *Pour PF* : le moteur juge (pont.ts), le banc a sa
   propre règle d'ordre. Le casier du tri (`tri.ts`) n'est pas encore passé sur `Emplacements` (genre `fente` prêt).
 - **Commun, lire de près : `src/lire.ts`.** `ecrire(objet, étiquette, texte, { matiere, ecriture })` remplit une

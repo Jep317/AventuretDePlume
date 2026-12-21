@@ -2,7 +2,7 @@
 // emplacement. Ce n'est pas le tableau du pont (lots PC et PF) : des objets d'essai (râtelier, planches, pont d'essai,
 // poteau à notice, borne de pierre) pour régler et contrôler les gestes une fois pour toutes.
 //   - « Jouer » : toucher une planche du râtelier (son prénom est écrit à la craie, en attachée), Plume la porte à deux
-//     ailes en petits sauts lents ; toucher l'emplacement qui brille, elle l'y pose. Règle DU BANC (au jeu, c'est le moteur
+//     ailes en petits sauts lents ; toucher un emplacement (rien ne brille d'avance ; à la souris, celui qu'on survole s'éclaire un peu), elle l'y pose. Règle DU BANC (au jeu, c'est le moteur
 //     qui juge) : l'ordre de la notice. Bonne : la planche reste. Mauvaise : elle glisse doucement à l'eau et revient au
 //     râtelier (src/poser.ts) ;
 //   - « Lire » : la caméra s'approche d'un écrit du décor, le texte des fiches y est écrit (papier, bois à la craie,
@@ -125,20 +125,29 @@ async function revenir(): Promise<void> {
   plume.racine.rotation.y = depart.lacet
 }
 async function prendre(id: string): Promise<void> {
-  const fente = places.suivant()
-  if (!fente || enCours) return
+  const libres = places.places.map((p) => p.nom).filter((n) => !places.occupes.has(n))
+  if (!libres.length || enCours) return
   enCours = true
-  DEF.geste = { ...DEF.geste!, objet: id, fente }
+  // La prise et le recul ne dépendent pas de l'emplacement : on part vers le premier libre, puis on refait le geste
+  // vers celui que l'enfant touche. Rien ne brille d'avance : l'ordre des planches est le défi.
+  DEF.geste = { ...DEF.geste!, objet: id, fente: libres[0] }
   geste = new PorterPoser(T)
   dire(`Plume porte la planche de ${nomPlanche.get(id)}.`)
   await jouerJusqua(geste, 0, geste.T.part)
-  places.allumer([fente])
-  dire('Touche l’emplacement qui brille.')
-  attendPlace = async () => {
+  places.allumer(libres)
+  dire('Touche l’emplacement où poser la planche.')
+  attendPlace = async (fente: string) => {
     places.allumer([])
-    const g = geste!
+    const avant = plume.racine.position.clone()
+    DEF.geste = { ...DEF.geste!, fente }
+    const g = new PorterPoser(T, { fente, depuis: geste! })
+    g.jouer(g.T.part)
+    const ecart = plume.racine.position.distanceTo(avant)
+    if (ecart > 0.001) console.warn(`porter : reprise vers ${fente} (prise vers ${libres[0]}) décalée de ${(ecart * 1000).toFixed(1)} mm`)
+    geste = g
     await jouerJusqua(g, g.T.part, g.duree)
-    const bonne = nomPlanche.get(id) === ORDRE[posees.length]
+    const k = places.places.findIndex((p) => p.nom === fente)
+    const bonne = nomPlanche.get(id) === ORDRE[k]
     if (bonne) {
       places.occupes.add(fente)
       posees.push(id)
@@ -155,7 +164,7 @@ async function prendre(id: string): Promise<void> {
     enCours = false
   }
 }
-let attendPlace: (() => Promise<void>) | null = null
+let attendPlace: ((fente: string) => Promise<void>) | null = null
 
 // ─── Lire de près ────────────────────────────────────────────────────────────
 const lecture = new Lecture(cam, { boite: $('#lecture-pres'), texte: $('#ecrit') })
@@ -189,10 +198,17 @@ $('#recommencer').onclick = () => location.reload()
 
 // ─── Toucher ─────────────────────────────────────────────────────────────────
 const rayon = new Raycaster()
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse' || !attendPlace) return
+  const r = canvas.getBoundingClientRect()
+  rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
+  places.survol(rayon)
+})
 canvas.addEventListener('pointerup', (e) => {
   const r = canvas.getBoundingClientRect()
   rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
-  if (attendPlace && places.touche(rayon)) { const f = attendPlace; attendPlace = null; void f(); return }
+  const fente = attendPlace && places.touche(rayon)
+  if (attendPlace && fente) { const f = attendPlace; attendPlace = null; void f(fente); return }
   if (MODE !== 'jouer' || enCours) return
   const libres = [...nomPlanche.keys()].filter((k) => !posees.includes(k)).map((k) => T.objets.get(k)!.racine)
   const t = rayon.intersectObjects(libres, true)[0]
@@ -235,7 +251,6 @@ R.renderer.setAnimationLoop(() => {
     plume.mouvoir(horloge)
     plume.poserPieds()
   }
-  places.animer(horloge)
   cam.image(dt)
   R.renderer.render(R.monde, R.camera)
 })
@@ -249,7 +264,7 @@ window.essai = {
   regler() {},
   choix: () => geste?.choix,
   prendre: (id: string) => prendre(id),
-  poser: () => { const f = attendPlace; attendPlace = null; return f?.() },
+  poser: (fente: string) => { const f = attendPlace; attendPlace = null; return f?.(fente) },
   lire: (q: string) => lire(q),
   luFini: async () => { await lecture.revenir(); enCours = false },
   etat: () => ({ enCours, attend: !!attendPlace, posees: [...posees], quoi: $('#quoi').textContent }),

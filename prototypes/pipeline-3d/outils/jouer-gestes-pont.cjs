@@ -13,6 +13,7 @@ const fs = require('fs')
   const p = await b.newPage({ viewport: { width: taille[0], height: taille[1] } })
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))
+  p.on('console', (m) => { if ((m.type() === 'warning' || m.type() === 'error') && !m.text().includes('GL Driver')) erreurs.push(m.text()) })
   await p.goto('file://' + path.resolve('dist-gestes-pont/gestes-pont.html') + '#vite')
   await p.waitForFunction(() => window.essai, null, { timeout: 90000 })
   const etat = () => p.evaluate(() => window.essai.etat())
@@ -30,18 +31,20 @@ const fs = require('fs')
   // Les prénoms au râtelier, dans l'ordre mêlé du banc (étage 0 en bas) : Lili, Léo, Lulu, Lola, Lino.
   const parNom = { 'Léo': 'planche.1', 'Lola': 'planche.3', 'Lili': 'planche.0', 'Lino': 'planche.4', 'Lulu': 'planche.2' }
   // Une mauvaise d'abord : Lulu en premier.
-  const jouer = async (id, nom) => {
+  const jouer = async (id, nom, place) => {
     await p.evaluate((id) => { void window.essai.prendre(id) }, id)
     await attendre((e) => e.attend)
     await photo('porte-' + nom)
-    await p.evaluate(() => { void window.essai.poser() })
+    await p.evaluate((f) => { void window.essai.poser(f) }, place)
     await attendre((e) => !e.enCours)
     await photo('pose-' + nom)
     return etat()
   }
-  let e = await jouer(parNom['Lulu'], 'Lulu-mauvaise')
+  let e = await jouer(parNom['Lulu'], 'Lulu-mauvaise', 'place.0')
   if (e.posees.length !== 0) throw new Error('la mauvaise planche est restée')
-  for (const nom of ['Léo', 'Lola', 'Lili', 'Lino', 'Lulu']) e = await jouer(parNom[nom], nom)
+  // Les bonnes, posées d'est en ouest (rien n'impose l'ordre des places) : Lulu en place.4, … Léo en place.0.
+  const ordre = ['Léo', 'Lola', 'Lili', 'Lino', 'Lulu']
+  for (let k = 4; k >= 0; k--) e = await jouer(parNom[ordre[k]], ordre[k], 'place.' + k)
   console.log(JSON.stringify(e))
   if (e.posees.length !== 5) throw new Error('les cinq planches ne sont pas posées')
   if (erreurs.length) throw new Error(erreurs.join(' ; '))

@@ -1,13 +1,13 @@
 // Poser sur un emplacement, côté page (lot PE) : ce que le casier de tri faisait pour ses cases, rendu commun au deuxième
 // besoin (les planches du pont ; ensuite les crans du barrage, les troncs du radeau).
 //   - `Emplacements` : les emplacements d'un meuble (prises `place`, ou `fente` pour un meuble à cases), chacun avec son
-//     étiquette du même nom (le jeu y écrit un numéro ou un nom des fiches), une zone qu'on touche, une lueur qui pulse
-//     sur ceux qu'on peut toucher, et ceux déjà occupés ;
+//     étiquette du même nom (le jeu y écrit un numéro ou un nom des fiches), une zone qu'on touche, une lueur légère
+//     sur celui que la souris survole (rien ne brille d'avance), et ceux déjà occupés ;
 //   - `IssueDouce` : la mauvaise place, sans gronder : l'objet posé bascule, glisse et tombe doucement (à l'eau, au
 //     sol), puis revient à sa place de départ, comme s'il n'était jamais parti (la page dit qui le rapporte).
 // Rien ne décide ici si c'est la bonne place : c'est le moteur de l'aventure (ou, au banc, la règle du banc).
 // Le geste qui porte et pose l'objet est src/porter.ts (contrôlé) ; la page le joue jusqu'au bout dans les deux cas.
-import { AdditiveBlending, BoxGeometry, Mesh, MeshBasicMaterial, Quaternion, Vector3, type Object3D, type Raycaster, type WebGLRenderer } from 'three'
+import { AdditiveBlending, BoxGeometry, Mesh, MeshBasicMaterial, Quaternion, Vector3, type Raycaster, type WebGLRenderer } from 'three'
 import { entre, lisse } from './gestes'
 import { ecrire, type Style } from './lire'
 import type { Objet } from './tableau'
@@ -18,6 +18,7 @@ export class Emplacements {
   readonly places: Place[]
   readonly occupes = new Set<string>()
   private allumes = new Set<string>()
+  private survole: string | null = null
 
   /** `longueur` : la longueur de la chose posée (la zone qu'on touche la couvre) ; `genre` : `place` ou `fente`. */
   constructor(readonly meuble: Objet, longueur = 0.5, genre: 'place' | 'fente' = 'place') {
@@ -53,28 +54,28 @@ export class Emplacements {
     return this.places.find((p) => !this.occupes.has(p.nom))?.nom ?? null
   }
 
-  /** Les emplacements qu'on peut toucher brillent (les autres non). */
+  /** Les emplacements qu'on peut toucher. Rien ne brille d'avance (règle de Jérémie, 21/12 : rien ne désigne la
+   *  réponse) ; seul celui que la souris survole s'éclaire un peu (`survol`). */
   allumer(noms: string[]): void {
     this.allumes = new Set(noms)
-    for (const p of this.places) p.lueur.visible = this.allumes.has(p.nom)
+    this.survole = null
+    for (const p of this.places) p.lueur.visible = false
   }
 
-  /** L'emplacement sous le doigt, parmi ceux qui brillent. */
+  /** L'emplacement sous le doigt, parmi ceux qu'on peut toucher. */
   touche(rayon: Raycaster): string | null {
     const zones = this.places.filter((p) => this.allumes.has(p.nom)).map((p) => p.zone)
     const t = rayon.intersectObjects(zones, false)[0]
     return t ? this.places.find((p) => p.zone === t.object)!.nom : null
   }
 
-  /** Ce que la page vise pour montrer du doigt un emplacement. */
-  cible(nom: string): Object3D | null {
-    return this.places.find((p) => p.nom === nom)?.zone ?? null
-  }
-
-  /** À chaque image : la lueur pulse doucement. */
-  animer(horloge: number): void {
-    const k = 0.35 + 0.25 * Math.sin(horloge * 4)
-    for (const p of this.places) if (p.lueur.visible) (p.lueur.material as MeshBasicMaterial).opacity = k
+  /** Souris seulement : l'emplacement survolé s'éclaire légèrement, sans pulser (`null` : rien). */
+  survol(rayon: Raycaster | null): void {
+    this.survole = rayon ? this.touche(rayon) : null
+    for (const p of this.places) {
+      p.lueur.visible = p.nom === this.survole
+      ;(p.lueur.material as MeshBasicMaterial).opacity = 0.22
+    }
   }
 }
 
