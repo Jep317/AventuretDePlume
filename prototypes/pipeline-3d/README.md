@@ -1244,3 +1244,11 @@ Repère et peinture de roche communs : `atelier/objets/_grottes.py`.
   (sol manquant sous le pilier, corde qui traversait), la caméra relevée par l'orbite. Page : 2,9 Mo (1,3 Mo gzip).
 - *Limites* : Mamie Bérénice pas encore là (places prêtes) ; pas de geste (JD) ; l'éclairage du carrefour est à régler
   avec Mamie dans la scène ; la sortie du haut côté lisière est au lot RE.
+- **Plus de détails, objets naturels et textures** (Jérémie, 21/12 21 h 36). Entrée : fleurs, bouleaux, souches, roseaux le
+  long du ruisseau, papillons, champignons, cailloux, et **`touffes()` dans `src/relief.ts`** (commun : touffes d'herbe
+  haute semées sur le terrain, à reprendre dans tout lieu en plein air) ; le terrain a un second grain (taches d'herbe
+  claire et sombre, terre battue). Roche (`_grottes.roche`, donc bouche, cloche, carrefour) : grain fin, fissures, lichens ;
+  lierre et lianes sur la bouche. Galerie : tube plus fin, ocres, coulures, veines de calcaire ; stalactites, stalagmites,
+  éboulis au pied des parois (`auSol`, `surParoi`), flaques où tombe une goutte (ronds dans l'eau), racines qui percent la
+  voûte. *Piège* : des coussins de mousse en œufs posés sur la façade se lisaient comme des disques flottants : retirés,
+  la mousse reste peinte sur le dessus des roches. Page : 3,5 Mo (1,6 Mo gzip).

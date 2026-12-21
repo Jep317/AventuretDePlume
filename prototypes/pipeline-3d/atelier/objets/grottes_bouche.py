@@ -56,6 +56,20 @@ def decrire():
         x = -l + 0.15 + k * (2 * l - 0.3) / 5
         o.forme(E(f'seuil{k}', None, V(x, 0.0, 0.25 + g.uniform(-0.06, 0.06)), V(0.18, 0.035, 0.14), paint=R, maille=0.3))
     o.forme(E('terre', None, V(0, -0.02, 0.6), V(l + 0.6, 0.04, 0.5), couleur=K['terre'], maille=0.4))
+    # Le lierre : des feuilles sombres qui tombent du haut de l'arc et s'accrochent aux montants.
+    feuille, feuille2 = '#3E6B34', '#4F7E3C'
+    for k in range(70):
+        s = -1 if k % 2 else 1
+        u = g.uniform(0, 1)
+        x = s * (l * 0.55 + u * 1.2) + g.uniform(-0.1, 0.1)
+        y = h + 0.75 - u * (h + 0.55) * g.uniform(0.6, 1.0)
+        z = 0.25 - 0.15 * u + g.uniform(-0.05, 0.05)
+        if abs(x) < l + 0.05 and y < h + 0.05:
+            continue
+        o.forme(E(f'lierre{k}', None, V(x, max(0.1, y), z), V(0.07, 0.05, 0.02), R=Rz(g.uniform(-0.8, 0.8)), couleur=feuille if k % 3 else feuille2, maille=0.25))
+    for k in range(8):
+        x = g.uniform(-l - 0.6, l + 0.6)
+        o.forme(C(f'liane{k}', None, V(x, h + 0.55, 0.22), V(x + g.uniform(-0.1, 0.1), h + 0.05 - g.uniform(0, 0.4), 0.3), 0.008, couleur='#4A5E2C'))
     o.zone('entree', (0, h * 0.45, -0.1), (l * 0.85, h * 0.45, 0.2))
     o.place('plume', (0.15, 1.15), np.pi)
     o.place('mamie', (-0.25, -0.2), 0.0)

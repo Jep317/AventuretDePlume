@@ -31,6 +31,13 @@ def roche(fond, clair, sombre, mousse=None, haut_mousse=None):
         col[n < -0.6] = sombre
         strate = np.abs(np.sin(y * 13 + np.sin(x * 2.3) * 0.8)) < 0.06
         col[strate] = sombre
+        # le grain de la pierre (fin), des fissures, des lichens clairs en petites taches
+        g = (np.sin(x * 61 + z * 17) * np.sin(y * 53 - x * 11) * np.sin(z * 47 + y * 13))
+        col = col * (0.93 + 0.07 * g)[:, None]
+        fis = np.abs(np.sin(x * 4.1 + np.sin(y * 3.3) * 1.6 + z * 2.7)) < 0.025
+        col[fis] = sombre * 0.8
+        lich = (np.sin(x * 13 + np.sin(z * 11) * 2) + np.sin(y * 15 + np.sin(x * 9) * 2)) > 1.86
+        col[lich] = col[lich] * 0.6 + np.array([0.74, 0.72, 0.56]) * 0.4
         if mousse is not None and haut_mousse is not None:
             col[(y > haut_mousse(x, z)) & (n > 0.1)] = mousse
         return col

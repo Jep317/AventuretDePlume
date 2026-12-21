@@ -111,3 +111,34 @@ export function semer(n: number, x0: number, x1: number, z0: number, z1: number,
   }
   return out
 }
+
+/** Des touffes d'herbe haute (quelques brins en cônes fins, une seule forme répétée) en [x, z, taille], posées sur le
+ *  terrain. Né aux grottes (lot RG, « plus de détails, objets naturels ») : à semer dans tout lieu en plein air. */
+export function touffes(liste: [number, number, number][], h: Hauteur, couleurs = ['#6E9E45', '#86B455', '#5C8A3C', '#9DBA5A']): InstancedMesh {
+  const brins: BufferGeometry[] = []
+  for (let k = 0; k < 6; k++) {
+    const g = new ConeGeometry(0.012, 0.22 + (k % 3) * 0.06, 3)
+    g.translate(0, 0.11 + (k % 3) * 0.03, 0)
+    g.rotateZ(((k % 3) - 1) * 0.35)
+    g.rotateY(k * 1.05)
+    g.translate(Math.cos(k * 1.9) * 0.03, 0, Math.sin(k * 1.9) * 0.03)
+    brins.push(g.index ? g.toNonIndexed() : g)
+  }
+  const n = brins.reduce((s, g) => s + g.attributes.position.count, 0)
+  const pos = new Float32Array(n * 3)
+  let o = 0
+  for (const g of brins) { pos.set(g.attributes.position.array as Float32Array, o); o += g.attributes.position.array.length }
+  const geo = new BufferGeometry()
+  geo.setAttribute('position', new BufferAttribute(pos, 3))
+  geo.computeVertexNormals()
+  const m = new InstancedMesh(geo, new MeshStandardMaterial({ color: '#FFFFFF', flatShading: true, roughness: 0.95 }), liste.length)
+  const M = new Matrix4(), q = new Quaternion(), Y = new Vector3(0, 1, 0)
+  liste.forEach(([x, z, t], i) => {
+    q.setFromAxisAngle(Y, h2(i, 21) * 6.28)
+    M.compose(new Vector3(x, h(x, z) - 0.02, z), q, new Vector3(t, t * (0.8 + h2(i, 23) * 0.6), t))
+    m.setMatrixAt(i, M)
+    m.setColorAt(i, new Color(couleurs[i % couleurs.length]).multiplyScalar(0.85 + h2(i, 25) * 0.3))
+  })
+  m.receiveShadow = true
+  return m
+}

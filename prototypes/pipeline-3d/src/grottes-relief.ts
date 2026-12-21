@@ -79,7 +79,13 @@ export function teinte(x: number, y: number, z: number, pente: number, b: number
   if (pente > 1.1) return b > 0.5 ? '#8B8478' : '#7D766A'                              // la roche du flanc de la colline
   if (pente > 0.7) return b > 0.5 ? '#7A6A4E' : '#6E8F44'
   if (pres(CHEMIN, x, z)[0] < 0.55) return b > 0.6 ? '#BFA27A' : '#CFB386'
-  if (z > BOUCHE_Z - 0.2 && z < 2.6 && Math.abs(x) < 3.4) return b > 0.6 ? '#8FA85A' : '#7FAA50'   // la terrasse : herbe rase
+  const fin = bruit(x * 3.1 + 5, z * 3.1 - 2, 1)                                     // un second grain, plus fin
+  if (z > BOUCHE_Z - 0.2 && z < 2.6 && Math.abs(x) < 3.4) {                          // la terrasse : herbe rase, terre battue
+    if (Math.hypot(x * 0.8, z - 0.2) < 1.6 && fin > 0.55) return '#9C8763'
+    return b > 0.6 ? '#8FA85A' : fin > 0.6 ? '#93B45C' : '#7FAA50'
+  }
+  if (fin > 0.72) return '#A3BF63'                                                      // des taches d'herbe claire
+  if (fin < 0.22) return '#5E8C3E'                                                      // et d'herbe sombre
   return b > 0.62 ? '#6C9E45' : b < 0.25 ? '#8AB85A' : '#7FAF52'
 }
 
@@ -115,7 +121,7 @@ export const SORTIE = CHEMINS.sortie[CHEMINS.sortie.length - 1]
 /** Une galerie : un tube de roche le long d'un chemin (sol), creusé de bosses ; `rayon(u)` : son rayon le long (0 à 1). */
 export function galerie(chemin: Vector3[], rayon: (u: number) => number, o: { graine?: number; niche?: boolean; teinte?: string } = {}): Mesh {
   const courbe = new CatmullRomCurve3(chemin)
-  const L = courbe.getLength(), n = Math.max(8, Math.round(L / 0.3)), m = 18
+  const L = courbe.getLength(), n = Math.max(8, Math.round(L / 0.22)), m = 24
   const pos = new Float32Array((n + 1) * m * 3), col = new Float32Array((n + 1) * m * 3)
   const g0 = o.graine ?? 0
   const base = new Color(o.teinte ?? '#6E675D'), c = new Color()
@@ -135,8 +141,15 @@ export function galerie(chemin: Vector3[], rayon: (u: number) => number, o: { gr
       const P = p.clone().addScaledVector(cote, x).addScaledVector(haut, y)
       pos.set([P.x, P.y, P.z], (i * m + j) * 3)
       const nb = bruit(P.x * 3 + g0, P.z * 3 + P.y * 2, 1)
-      if (y < 0.15) c.set(nb > 0.5 ? '#4E453A' : '#5A5044')                                   // le sol de terre battue
-      else { c.copy(base).multiplyScalar(0.75 + nb * 0.5); if (Math.abs(Math.sin(P.y * 9 + Math.sin(s) * 0.7)) < 0.08) c.multiplyScalar(0.7) }
+      const fin = bruit(P.x * 9 + g0, P.z * 9 - P.y * 5, 1)
+      if (y < 0.15) c.set(nb > 0.5 ? '#4E453A' : fin > 0.6 ? '#62574A' : '#5A5044')            // le sol de terre battue, des graviers
+      else {
+        c.copy(base).multiplyScalar(0.72 + nb * 0.4 + fin * 0.15)
+        if (Math.abs(Math.sin(P.y * 9 + Math.sin(s) * 0.7)) < 0.08) c.multiplyScalar(0.7)      // les strates
+        if (bruit(P.x * 2 + 7, P.z * 2 + g0, 1) > 0.7) c.lerp(new Color('#8A6A44'), 0.45)        // des taches d'ocre
+        if (Math.abs(Math.sin(P.x * 5 + P.z * 3 + s * 0.4)) < 0.05 && y > 0.6) c.multiplyScalar(0.55) // des coulures d'eau, sombres
+        if (fin > 0.82 && y > 1.2) c.set('#B9B2A2')                                             // des veines de calcaire
+      }
       col.set([c.r, c.g, c.b], (i * m + j) * 3)
     }
   }
@@ -180,4 +193,15 @@ export function corde(points: Vector3[], rayon = 0.012, couleur = '#C9B386'): Me
   const c = new CatmullRomCurve3(points)
   const geo = new TubeGeometry(c, points.length * 3, rayon, 6, false)
   return new Mesh(geo, new MeshStandardMaterial({ color: couleur, roughness: 0.9 }))
+}
+
+/** Un point sur la paroi d'une galerie : en `u` le long, à l'angle `a` (0 droite, π/2 voûte, π gauche), à la part `k` du rayon. */
+export function surParoi(chemin: Vector3[], rayon: number, u: number, a: number, k = 0.92): Vector3 {
+  const { p, droite } = le_long(chemin, u)
+  return p.clone().addScaledVector(droite, Math.cos(a) * rayon * k).setY(p.y + Math.max(0, 0.95 + Math.sin(a) * rayon * 1.05 * k))
+}
+/** Un point du sol d'une galerie, au pied de la paroi : `cote` -1 gauche, 1 droite ; `k` la part de la demi-largeur. */
+export function auSol(chemin: Vector3[], rayon: number, u: number, cote: number, k = 0.78): Vector3 {
+  const { p, droite } = le_long(chemin, u)
+  return p.clone().addScaledVector(droite, cote * rayon * k)
 }
