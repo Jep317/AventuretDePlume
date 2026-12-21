@@ -1877,6 +1877,35 @@ raccrocher un portrait ; lire un mot d'aide et un appel ; Margot par la fenêtre
 - Poids : page 5,6 Mo. Limites : Plume ne fait pas de geste vers le plan ; Margot vole mais ne dit rien (TJ) ; le matin
   (état « matin ») n'a pas encore d'objet propre.
 
+### Le tableau d'enquête de la poste (lot MQ du chapitre « Là-haut », 22/12)
+
+Page `enquete.html` (`src/enquete.ts`), sans moteur : la poste du tri (Barnabé assis), le grand plan du quartier général
+au matin (sans les portraits) et une couche `scene/enquete.decor.json` posée par-dessus. Robot :
+`node outils/jouer-enquete.cjs [dossier] [--pixel7]` (lire la lettre par terre et l'épingler, déplacer un papier, case
+pleine qui refuse, reposer sur la tablette, lâcher ailleurs, rien qui brille au repos, aucune erreur) : vert à 1280x720 et Pixel 7.
+
+- **Le tableau** (`qg_enquete`, `_enquete.py`) : au mur de gauche, à côté du grand plan, vers l'avant de la pièce. Trois
+  cases séparées par des fils de laine, un carton de titre par case (étiquettes `enquete.qui|comment|pourquoi`, textes
+  proposés dans `scene/enquete.textes.json`), trois places par case (accroches `<case>.1-3`), une zone par case
+  (`case.<case>` : le papier va à la première place libre, l'enfant n'a pas à viser) ; dessous, une tablette (zone
+  `tablette`, accroches `tablette.1-4`) où les papiers pas encore épinglés s'appuient au liège.
+- **Commun, les papiers couchés** (`_enquete.papier`) : une feuille, une étiquette vierge `texte`, un dessin peint (la
+  note de musique du poème, le brin de laine du mot de Gisèle) ; fabriqués couchés comme la lettre violette, le même objet
+  va par terre, sur la tablette ou au tableau. Types : `qg_poeme_bleu`, `qg_mot_attache`, `qg_carte_indice` (une pour
+  toutes les cartes) ; la 2e lettre violette réutilise `lettre_violette`.
+- **Appui d'un papier sur une tablette** : l'accroche est le point d'appui du bas, la page monte chaque papier de sa
+  demi-hauteur le long de « haut » (un seul point pour des papiers de tailles différentes).
+- **Le geste** (propre à la page, en attendant le moteur MM) : toucher un papier le lit de près ; « J'ai lu » : on le
+  tient (il se décolle et se balance) ; toucher une case l'épingle en arc. Un papier tenu touché sur un papier épinglé =
+  sa case (les papiers couvrent leur case). Rien ne décide la bonne case : c'est le moteur.
+- **Le vieux meuble** (`qg_vieux_meuble`) : vieille commode sombre, un pied de travers, sans terre fraîche. Il est dans
+  `enquete.decor.json` sans état ; quand le mystère le fera pousser, le reporter dans `poste.decor.json`.
+- **Piège** : le mur de gauche s'arrête à z = 3 (`AVANT`) ; une vue qui regarde ce mur depuis l'intérieur voit au-delà
+  (le vide crème). Regarder depuis l'avant-droite, vers le fond (vues `enquete`, `meuble`) ; sur Pixel 7 couché, un mince
+  bord reste visible à gauche de la vue `enquete`.
+- Poids : page 3,8 Mo (pas de portraits ni de Margot). Limites : Plume ne fait pas de geste vers le tableau ; textes des
+  papiers « à écrire » ; titres des cases proposés.
+
 ### Le port dans la nuit de tempête (lot TQ de la nuit de tempête, 21/12)
 
 Sur la page du ponton (`ponton.html`, lot RP), sans changer le lieu : `src/port-nuit.ts` (propre au port cette nuit-là),
