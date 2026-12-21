@@ -452,7 +452,7 @@ async function choisir(id: string, m = mode): Promise<void> {
   preparerVolumes()
   t = 0
   temps.max = String(duree())
-  $('#atelier').hidden = false
+  $('#atelier').hidden = replie
   panneau()
   placerObjets()
   document.querySelectorAll<HTMLButtonElement>('[data-perso]').forEach((x) => x.classList.toggle('actif', x.dataset.perso === id))
@@ -464,6 +464,16 @@ async function choisir(id: string, m = mode): Promise<void> {
 $('#persos').innerHTML = PERSOS.map((id) => `<button data-perso="${id}">${(FICHES[`../modele/${id}/${id}.json`] as Fiche).nom}</button>`).join('')
 document.querySelectorAll<HTMLButtonElement>('[data-perso]').forEach((x) => (x.onclick = () => choisir(x.dataset.perso!)))
 document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((x) => (x.onclick = () => choisir(P.id, x.dataset.mode as 'scene' | 'seul')))
+// Le panneau des réglages se replie : sur un téléphone il cachait le personnage, il part donc replié.
+let replie = innerWidth < 700 || innerHeight < 500
+const replier = $<HTMLButtonElement>('#replier')
+replier.classList.toggle('actif', !replie)
+replier.onclick = () => {
+  replie = !replie
+  $('#atelier').hidden = replie
+  replier.classList.toggle('actif', !replie)
+}
+
 await choisir(params.get('perso') ?? import.meta.env.VITE_PERSO ?? PERSOS[0])
 
 let avant = performance.now()
