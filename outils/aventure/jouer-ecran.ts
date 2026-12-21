@@ -1,12 +1,14 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium, type Page } from 'playwright'
-import { contextOf, HISTOIRE as H } from '../../src/adventure/ecran/partie'
-import { begin, step, waiting, waitLabel } from '../../src/adventure/noyau/actions'
+import { COURRIER_D_ESSAI, trialMailOf } from '../../src/adventure/courrier/essai'
+import { mailStatus } from '../../src/adventure/courrier/fiches'
+import { contextOf, ESSAI_COURRIER, HISTOIRE as H } from '../../src/adventure/ecran/partie'
+import { begin, listActions, play, step, waiting, waitLabel } from '../../src/adventure/noyau/actions'
 import { indexOf } from '../../src/adventure/noyau/etat'
 import { search } from '../../src/adventure/noyau/explorer'
 import { casesOf, expectedCase } from '../../src/adventure/noyau/gestes'
 import { sceneOf } from '../../src/adventure/noyau/scene'
-import { dictatedWord } from '../../src/adventure/noyau/textes'
+import { dictatedWord, textToShow } from '../../src/adventure/noyau/textes'
 import type { Action, Contexte, Etat } from '../../src/adventure/noyau/types'
 import { AIDES } from '../../src/adventure/noyau/voix'
 import { ADVENTURE_TRIAL_KEY, sanitizeAdventure } from '../../src/adventure/sauvegarde'
@@ -26,12 +28,19 @@ import { SAVE_KEY, sanitize } from '../../src/state/store'
  * Le chemin : la partie neuve, l'arrivée, puis le plus long tour (toutes les
  * lettres livrées) jusqu'à la fin du prologue. Avec `erreurs`, le robot se
  * trompe d'abord à chaque genre de geste, autant de fois qu'il y a d'aides.
+ *
+ * Avec `courrier` (la page est alors l'essai du courrier du jour) : le robot
+ * reçoit le courrier d'essai, relit chaque lettre dans la sacoche, essaie
+ * chaque refus qu'il croise (mauvais destinataire, mauvais endroit, mauvais
+ * moment), puis fait les sept courriers, mot dicté compris.
  */
 
 export interface Options {
   erreurs?: boolean
   /** Le jeu habituel a une dictée à deux étoiles : Barnabé peut dicter un mot. */
   etoiles?: boolean
+  /** L'essai du courrier du jour au lieu du prologue. */
+  courrier?: boolean
   taille?: string
   json?: string
   captures?: string
@@ -76,14 +85,16 @@ export async function jouer(adresse: string, o: Options): Promise<number> {
   if (o.etoiles) await page.addInitScript(([cle, texte]) => !localStorage.getItem(cle) && localStorage.setItem(cle, texte), [SAVE_KEY, JSON.stringify(jeu)])
   const etoiles = Object.fromEntries(Object.entries(jeu.progress).map(([id, p]) => [id, p.bestStars]))
   const graine = [...jeu.companion].reduce((n, c) => n + c.charCodeAt(0), 0)
-  const ctx: Contexte = contextOf({ compagnon: jeu.companion, etoiles, reglage: 'auto', dictables: dictableWords(jeu.dictees, etoiles, {}, graine) })
+  if (!!o.courrier !== ESSAI_COURRIER) throw new Error('L’option --courrier et la page ne vont pas ensemble.')
+  const ctx: Contexte = contextOf({ compagnon: jeu.companion, etoiles, reglage: 'auto', ...(o.courrier ? trialMailOf(jeu.dictees, etoiles, {}, graine) : { dictables: dictableWords(jeu.dictees, etoiles, {}, graine) }) })
+  const cle = o.courrier ? `${ADVENTURE_TRIAL_KEY}.courrier` : ADVENTURE_TRIAL_KEY
 
   await page.goto(adresse)
   await page.waitForSelector('.av')
   if (o.captures) await mkdir(o.captures, { recursive: true })
 
   const lire = async (): Promise<Etat> => {
-    const brut = await page.evaluate((cle) => localStorage.getItem(cle), ADVENTURE_TRIAL_KEY)
+    const brut = await page.evaluate((k) => localStorage.getItem(k), cle)
     const partie = brut ? sanitizeAdventure(JSON.parse(brut)).parties[ctx.compagnon] : undefined
     if (!partie) throw new Error('La page n’a enregistré aucune partie.')
     return partie
@@ -175,8 +186,11 @@ export async function jouer(adresse: string, o: Options): Promise<number> {
         if (o.erreurs && aide && !dejaTrompe.has(genreDeGeste) && w.aides === 0) {
           dejaTrompe.add(genreDeGeste)
           for (let k = 0; k <= AIDES.length; k++) {
-            if (bonne === null) e = await coup(e, 'erreur', `.av-geste ${att('issue', aide.id)}`, step(H, e, ctx, aide.id))
-            else {
+            if (bonne === null) {
+              e = await coup(e, 'erreur', `.av-geste ${att('issue', aide.id)}`, step(H, e, ctx, aide.id))
+              // Un refus : le moment s'est arrêté là, l'enfant a de nouveau la main.
+              if (!e.enCours) return e
+            } else {
               // La case qui ressemble le plus à la bonne (Mila, Milo) : l'erreur qu'un enfant ferait.
               const toutes = casesOf(H, pas as Extract<typeof pas, { t: 'geste' }>)
               const juste = toutes.find((c) => c.id === bonne)?.etiquette ?? ''
@@ -247,9 +261,60 @@ export async function jouer(adresse: string, o: Options): Promise<number> {
     return derouler(suivant, a.branches)
   }
 
+  // ─── L'essai du courrier du jour ──────────────────────────────────
+  const faits = (x: Etat) => mailStatus(COURRIER_D_ESSAI, x.journal).faits.length
+  const refusEssayes = new Set<string>()
+  const lettresRelues = new Set<string>()
+
+  /** Ce que l'enfant peut essayer ici sans que rien ne change : chaque refus du courrier, une fois. */
+  const essayerLesRefus = async (depart: Etat): Promise<Etat> => {
+    let e = depart
+    for (const a of listActions(H, e, ctx)) {
+      if (a.type !== 'jouer' || refusEssayes.has(a.moment) || !/^(refuser|chercher|suivre)\./.test(a.moment) || !pareil(play(H, e, ctx, a), e)) continue
+      refusEssayes.add(a.moment)
+      e = await agir(e, a)
+      if (!pareil(e, depart)) ecarts.push(`refus ${a.moment} : la partie a changé`)
+      if (!(await page.locator('.av-retour .av-a-ecrire').count())) ecarts.push(`refus ${a.moment} : l’écran ne dit rien après le refus`)
+    }
+    return e
+  }
+
+  /** Chaque lettre de la sacoche se déplie d'un toucher et montre son texte, celui que la partie a gardé. */
+  const relireLaSacoche = async (e: Etat) => {
+    for (const objet of e.sacoche) {
+      const defi = ix.objets.get(objet)?.defi
+      if (!defi || lettresRelues.has(objet)) continue
+      lettresRelues.add(objet)
+      const attendu = textToShow(H, e, defi, ctx.version ?? 'P1')?.texte
+      await coup(e, 'relire une lettre de la sacoche', `.av-sac ${att('objet', objet)}`, e)
+      const montre = await page.locator(att('papier', objet)).innerText().catch(() => null)
+      if (montre?.trim() !== attendu) ecarts.push(`lettre ${objet} : la sacoche montre « ${montre} » au lieu de « ${attendu} »`)
+      if (e.textes[`${defi}#texte`] !== attendu) ecarts.push(`lettre ${objet} : son texte n’est pas gardé dans la partie`)
+      await coup(e, 'replier la lettre', `.av-sac ${att('objet', objet)}`, e)
+    }
+  }
+
+  const jouerLeCourrier = async (): Promise<number> => {
+    // La page s'ouvre devant le courrier du jour.
+    let e = await derouler(await lire(), [])
+    const chemin = search(H, ctx, { depuis: e, but: (x) => faits(x) === COURRIER_D_ESSAI.length, jourMax: e.jour + 2, limite: 300_000 })
+    if (!chemin) throw new Error('Aucun chemin pour faire tout le courrier d’essai')
+    for (const a of chemin) {
+      await relireLaSacoche(e)
+      e = await essayerLesRefus(e)
+      e = await agir(e, a)
+    }
+    await coup(e, 'libre, après le courrier', '.av', null, async () => {})
+    const { arrives, faits: finis } = mailStatus(COURRIER_D_ESSAI, e.journal)
+    console.log(`Courrier d’essai : ${arrives.length} arrivés, ${finis.length} faits sur ${COURRIER_D_ESSAI.length}, jour ${e.jour} (${e.moment}). Lettres relues dans la sacoche : ${lettresRelues.size}. Refus essayés : ${refusEssayes.size} (${[...refusEssayes].join(', ')}).`)
+    return finis.length === COURRIER_D_ESSAI.length ? 0 : 1
+  }
+
   let code = 0
   let e = await lire()
   try {
+    if (o.courrier) code = await jouerLeCourrier()
+    else {
     // L'arrivée (ce qui se lance tout seul), puis le tour le plus long : toutes les lettres, jusqu'à la fin du prologue.
     e = await derouler(e, [])
     const lettres = new Set([...ix.objets.keys()].filter((id) => id.startsWith('lettre'))).size
@@ -272,6 +337,7 @@ export async function jouer(adresse: string, o: Options): Promise<number> {
     const scene = sceneOf(H, e, ctx)
     console.log(`Moments jamais joués à la fin : ${restants(e).join(', ') || 'aucun'}. Jour ${e.jour} (${e.moment}), ${e.lieu}.`)
     console.log(`L’écran propose encore : ${[...scene.moments.map((m) => m.id), ...scene.sorties.map((s) => `aller ${s.vers}`), ...scene.attentes.map((x) => x.bouton)].join(' ; ') || 'rien'}.`)
+    }
   } catch (x) {
     console.error(String(x instanceof Error ? x.message : x))
     code = 1

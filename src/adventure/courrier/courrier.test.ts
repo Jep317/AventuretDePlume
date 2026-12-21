@@ -124,6 +124,12 @@ describe('courrier : l’arrivée du jour', () => {
     expect(jouables(play(h, jour2, ctx, { type: 'dormir' }))).not.toContain(DU_JOUR)
   })
 
+  it('la veille de son jour, le mot daté passe devant ceux qui peuvent attendre', () => {
+    // Rien reçu le lundi : le mardi, cinq courriers attendent et trois arrivent. Le mot du mercredi en fait partie.
+    const mardi = suite(neuve(), [{ type: 'dormir' }, jouer(DU_JOUR)])
+    expect(etat(mardi).arrives).toEqual(['n-bob', 'l-ana', 'n-puits'])
+  })
+
   it('un mot qui dit un jour attend la veille de ce jour', () => {
     const seul = withMail(monde(), [COURRIER[3]], BUREAU, DICTEES)
     const lundi = neuve(ctx, seul)
@@ -187,7 +193,8 @@ describe('courrier : la lettre à porter', () => {
   it('devant un habitant, l’écran propose toutes les lettres tenues, la bonne comme les autres', () => {
     const tout = suite(recu, [{ type: 'dormir' }, jouer(DU_JOUR), aller('cour'), aller('quai')])
     const surBob = sceneOf(h, tout, ctx).moments.filter((m) => m.ancre === 'bob').map((m) => m.id).sort()
-    expect(surBob).toEqual(['porter.l-bob', 'refuser.l-ana.bob'])
+    // Bob est aussi celui que nomme le petit mot du mercredi.
+    expect(surBob).toEqual(['porter.l-bob', 'refuser.l-ana.bob', 'suivre.n-bob'])
   })
 })
 
@@ -292,8 +299,24 @@ describe('courrier : le robot-joueur', () => {
     expect(parcours.coupe).toBe(false)
   })
 
-  it('aucune impasse : jusqu’au mercredi, tout le courrier peut encore être fait', () => {
-    expect(deadEnds(parcours, tousFaits, 3)).toEqual([])
+  it('aucune impasse : jusqu’au mardi soir, tout le courrier peut encore être fait avant jeudi', () => {
+    expect(parcours.etats.size).toBeGreaterThan(1000)
+    expect(deadEnds(parcours, tousFaits, 2)).toEqual([])
+  })
+
+  it('un enfant qui ne passe pas au bureau la veille reçoit le mot daté la semaine suivante : rien n’est perdu', () => {
+    // Lundi : trois courriers. Mardi, pas de passage au bureau. Mercredi : le reste, sauf le mot du mercredi.
+    const mercredi = suite(neuve(), [jouer(DU_JOUR), { type: 'dormir' }, { type: 'dormir' }, jouer(DU_JOUR)])
+    expect(etat(mercredi).arrives).toEqual(['l-ana', 'n-puits', 'c-d1', 'l-bob'])
+    // Du jeudi au lundi suivant : pas de courrier. Le mardi suivant, le mot arrive.
+    let e = mercredi
+    for (let n = 0; n < 5; n++) {
+      e = play(h, e, ctx, { type: 'dormir' })
+      expect(jouables(e)).not.toContain(DU_JOUR)
+    }
+    const mardi = suite(e, [{ type: 'dormir' }, jouer(DU_JOUR)])
+    expect(mardi.jour).toBe(9)
+    expect(etat(mardi).arrives).toContain('n-bob')
   })
 
   it('le chemin le plus court, joué pas à pas comme à l’écran, donne la même partie que d’un seul trait', () => {

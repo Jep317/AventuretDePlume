@@ -253,7 +253,8 @@ export const ARRIVAGE = 'arrivage'
 /**
  * Les arrivages qui peuvent arriver maintenant, dans l'ordre : ceux qui
  * attendent l'enfant (tous, si on ne sait pas), moins ceux déjà arrivés dans
- * cette partie, moins ceux dont la condition n'est pas remplie.
+ * cette partie, moins ceux dont la condition n'est pas remplie. Ceux qui ont
+ * une condition passent les premiers.
  * `ecrit` : la ligne de journal en cours d'écriture (ce qui vient d'arriver compte aussi).
  */
 export function pendingArrivals(h: Histoire, etat: Etat, ctx: Contexte, ecrit?: Entree): Arrivage[] {
@@ -268,7 +269,9 @@ export function pendingArrivals(h: Histoire, etat: Etat, ctx: Contexte, ecrit?: 
   noter(ecrit)
   const parId = new Map(tous.map((a) => [a.id, a]))
   const ordre = ctx.arrivages ? [...new Set(ctx.arrivages)].flatMap((id) => parId.get(id) ?? []) : tous
-  return ordre.filter((a) => !deja.has(a.id) && (!a.si || evalCondition(h, etat, ctx, a.si)))
+  const prets = ordre.filter((a) => !deja.has(a.id) && (!a.si || evalCondition(h, etat, ctx, a.si)))
+  // Celui qui ne peut arriver que dans certains cas passe devant ceux qui peuvent attendre : sinon il manquerait son tour.
+  return [...prets.filter((a) => a.si), ...prets.filter((a) => !a.si)]
 }
 
 /** État visible d'un élément du décor : le premier dont la condition est vraie. */
