@@ -6,7 +6,7 @@ import numpy as np
 from fabrique.base import Bo, E, V
 from fabrique.ouvrage import Objet
 
-L, H = 0.98, 1.39          # l'ouverture de poste.py (1 m × 1,4 m), un peu de jeu
+L, H = 1.1, 1.39           # l'ouverture de poste.py (1,12 m × 1,4 m), un peu de jeu
 
 
 def decrire():

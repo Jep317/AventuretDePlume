@@ -5,7 +5,9 @@
 //   2. elle repart par le chemin de la porte, puis revient (src/navigation.ts : depart, arrivee ; scene/poste.lieu.json) ;
 //   3. Margot entre en volant, reste en l'air, lâche son mot et repart (src/passage-margot.ts) ;
 //   4. Plume va ramasser le mot de Margot sur le plancher (src/tournee.ts, allerVers), puis sort de là par la porte ;
-//   5. à sa place, Plume salue, se réjouit, s'accroupit (ce que les pages lui font faire entre deux gestes jugés).
+//   5. à sa place, Plume salue, se réjouit, s'accroupit (ce que les pages lui font faire entre deux gestes jugés), tournée
+//      vers nous comme les pages le font (tri.ts et tournee.ts, feter : de profil, son aile droite entrait dans le casier).
+//      LACET=-0.9 rejoue l'ancien défaut (de profil, vers Barnabé).
 // La peau, point par point, contre les meubles et le décor (src/controle.ts). Barnabé est assis, Margot hors du
 // tableau quand elle n'est pas en scène. Le sol, les pliures et les parties d'un même corps ne sont pas comptés ici
 // (le contrôle de chaque tableau s'en charge) : seulement ce qui se cogne au décor, aux meubles, aux autres.
@@ -47,7 +49,7 @@ let t = 0
 const suites = new Suites()
 let f = 0
 // Ne compte que ce qui se cogne à un meuble, au décor, ou à un autre personnage.
-const autres = (q: string) => { const c = q.split(' × ')[1]?.replace(/ \(.*$/, '') ?? ''; return T.meubles.has(c) || /^(plume|barnabe|margot)\./.test(c) }
+const autres = (q: string) => { const c = q.split(' × ')[1]?.replace(/ \(.*$/, '') ?? ''; return T.meubles.has(c.split('.')[0]) || T.meubles.has(c) || /^(plume|barnabe|margot)\./.test(c) }
 /** Une image : Barnabé vit assis, puis le contrôle relit la peau. */
 function juger(etape: string): void {
   vieBarnabe.image(DT)
@@ -115,11 +117,11 @@ if (veut('mot')) {
   sautiller(depart(porte, but, 0.36), 'sortie', VIF, 0.03)
   sautiller(arrivee(LIEU, 'village.place', 1.6, 0.36), 'retour', VIF, 0.03)
 }
-// 4. Les gestes de Plume à sa place, tournée vers Barnabé.
+// 4. Les gestes de Plume à sa place, tournée vers nous (feter).
 for (const g of veut('gestes') ? ['saluer', 'joie', 'accroupir'] : []) {
   if (!plume.duree(g)) continue
   void viePlume.jouer(g)
-  rester(plume.duree(g) + 0.2, g, process.env.LACET ? Number(process.env.LACET) : lacetPlace)
+  rester(plume.duree(g) + 0.2, g, process.env.LACET ? Number(process.env.LACET) : -0.1)
 }
 
 const bilan = suites.bilan(60)

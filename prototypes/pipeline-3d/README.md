@@ -38,6 +38,7 @@ sont donc faites par three.js dans Chromium (`outils/vues.cjs`).
 | tout refaire | `~/bpyenv/bin/python atelier/fabriquer.py tout` | 3 min |
 | essayer un personnage seul | `npx tsx outils/personnage.ts barnabe [pièces\|aucune] [--detail]` : sans précision il porte sa tenue d'habitude (`p.pieces` de sa description) ; pour essayer une pièce du vestiaire, la nommer (`barnabe sacoche`) | 30 à 45 s |
 | contrôler un tableau | `npx tsx outils/controle.ts scene/pomme.json [--plan] [--ecrire] [--detail]` | 30 à 45 s |
+| contrôler les trajets dans la poste (porte, Margot, gestes près du casier) | `VOLUME=1 npx tsx outils/trajets.ts [--seulement entree,margot,mot,gestes]` | 4 min (45 s par étape) |
 | rejouer les variantes d'un tableau | `npx tsx outils/variantes.ts scene/pomme.json` | 6 min |
 | vérifier les types | `npx tsc --noEmit` | 5 s |
 | construire la page d'aperçu | `npx vite build` (un seul fichier, `dist/index.html`) | 3 s |
@@ -1594,3 +1595,31 @@ raccrocher un portrait ; lire un mot d'aide et un appel ; Margot par la fenêtre
   la fenêtre, laisse voir le plan, la fenêtre et Barnabé ensemble) et dégager Plume et le fauteuil des vues.
 - Poids : page 5,6 Mo. Limites : Plume ne fait pas de geste vers le plan ; Margot vole mais ne dit rien (TJ) ; le matin
   (état « matin ») n'a pas encore d'objet propre.
+
+### La double porte de la poste et le contrôle des trajets (21/12, « Plume et la mouette rentrent dans la porte »)
+
+Jérémie voyait Plume et Margot cogner la porte de la poste, et la main de Plume dans le meuble des lettres.
+
+- **Ce qui manquait à la chaîne** : le contrôle d'un tableau (`outils/controle.ts`) ne rejoue qu'un geste, à sa place.
+  Personne ne jugeait les DÉPLACEMENTS (passer une porte, voler dans une pièce) ni les gestes de vie joués entre deux
+  gestes jugés (saluer, la joie). `outils/trajets.ts` rejoue, sans navigateur et avec le code des pages (Sautiller,
+  navigation.ts depart/arrivee, PassageMargot, Vivant), l'entrée de Plume, le passage de Margot, le mot ramassé, la
+  sortie et le retour par la porte, et les gestes de Plume à sa place ; la peau contre le décor, les meubles, les
+  autres (src/controle.ts). `VOLUME=1` fait dire au contrôle QUEL volume d'un meuble est touché (« decor.chambranle1 »
+  au lieu de « decor ») : indispensable dès qu'un décor est un seul meuble. Les montants et battants d'une porte
+  doivent être des volumes surveillés (`proxy='meuble'`), sinon rien ne les voit.
+- **Mesuré** : Plume, ailes au repos, fait près de 0,95 m de large en sautillant ; Margot en vol plus d'un mètre. La
+  porte simple (0,6 m, battant ouvert dans le passage) ne pouvait pas passer. Double porte de 1,12 m × 1,4 m
+  (`poste.py`, PORTE), battants ouverts à angle droit vers le dehors, contre les bords ; plante et colis écartés du
+  passage (`poste.decor.json`). Même porte vue de la place : `_village.facade(porte_double=True)` (PORTE_L2), la
+  boîte murale poussée au bord. La porte fermée de la nuit (qg_porte) est double aussi.
+- **Commun : passer un passage étroit en volant** (`voler.ts`, `EnVol.passages`) : près du milieu d'une porte ou
+  d'une fenêtre, l'oiseau replie ses ailes (le battement s'efface, `Vivant.retenue`) et file, puis les rouvre.
+  Deuxième besoin aussitôt : Margot entre par la fenêtre du QG la nuit (`qg.ts`).
+- **Commun : se tourner vers nous avant un grand geste** (`vie.ts`, `tourner`) : de profil vers Barnabé, l'aile
+  droite de Plume entrait de 11 cm dans le casier de tri en saluant et en se réjouissant. Écarter le casier lui
+  faisait perdre la portée des cases du haut (19,5 cm) ; elle se tourne donc vers nous pour saluer et se réjouir
+  (`tri.ts` et `tournee.ts`, `feter`), et le geste suivant attend qu'elle soit revenue de profil (`fete`).
+- Leçon : tout nouveau lieu où l'on entre et sort se juge aussi en trajets, avec la largeur réelle des personnages
+  (ailes comprises) ; une porte se dessine pour le plus large de ceux qui la passent.
+

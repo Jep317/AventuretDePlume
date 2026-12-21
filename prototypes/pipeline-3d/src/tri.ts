@@ -231,7 +231,7 @@ let lacet = lacetPlume
 /** Plume salue et se réjouit tournée vers nous : de profil vers Barnabé, son aile droite entrait de 11 cm dans le casier
  *  de tri (outils/trajets.ts, 21/12). `versLacet` : où elle se tourne, doucement (vie.ts, tourner) ; null : elle reste. */
 let versLacet: number | null = null
-const FACE = 0
+const FACE = -0.1          // vers nous, un peu vers Barnabé : ni le casier (à sa droite) ni le plâtre (devant elle)
 let fete: Promise<void> = Promise.resolve()
 /** Le geste suivant (tendre une lettre, la sacoche) part de sa place de profil : on attend `fete` avant de le lancer. */
 function feter(nom: string, poids = 1): Promise<void> {

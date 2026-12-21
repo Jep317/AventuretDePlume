@@ -86,6 +86,9 @@ export class Vivant {
   private alea: () => number
   /** S'il peut faire de lui-même un geste de son répertoire (la page l'éteint pendant un geste utile). */
   libre = true
+  /** Ce que la page retient d'un geste en cours (0 : rien du geste, 1 : tout) : un oiseau replie ses ailes pour passer une
+   *  porte (voler.ts, EnVol.passages). */
+  readonly retenue = new Map<string, number>()
 
   constructor(readonly b: Personnage, readonly o: { graine?: number; repertoire?: { nom: string; poids?: number }[]; calme?: number } = {}) {
     let s = (o.graine ?? 7) * 9301 + 49297
@@ -144,7 +147,7 @@ export class Vivant {
   couches(plus: Couche[] = []): Couche[] {
     return [
       ...[...this.poses].filter(([, p]) => p.u > 0.001).map(([nom, p]) => ({ nom, u: p.u })),
-      ...this.gestes.map((g) => ({ nom: g.nom, t: g.t, poids: g.poids })),
+      ...this.gestes.map((g) => ({ nom: g.nom, t: g.t, poids: g.poids * (this.retenue.get(g.nom) ?? 1) })),
       ...plus,
     ]
   }

@@ -15,7 +15,7 @@ from fabrique.ouvrage import Objet
 
 FOND, GAUCHE, DROITE = -1.25, -1.6, 1.8   # où sont les trois murs
 AVANT = 3.0                          # le bord des murs de côté, derrière la caméra du plan large
-PORTE = (-0.5, 0.5, 1.4)             # la double porte du mur de droite : de z, à z, hauteur (Plume et Margot, ailes
+PORTE = (-0.56, 0.56, 1.4)            # la double porte du mur de droite : de z, à z, hauteur (Plume et Margot, ailes
                                      # ouvertes, y passent sans frôler : 21/12, une porte simple les cognait)
 FEN = (-0.35, 1.15, 0.33, 0.3)       # la fenêtre du mur de gauche : z, y du milieu, demi-largeur, demi-hauteur
 LARGEUR, HAUTEUR = 3.4, 1.9          # le mur du fond
@@ -103,19 +103,20 @@ def decrire():
     for i, z in enumerate((z0, z1)):
         o.forme(Bo(f'chambranle{i}', None, V(DROITE - 0.01, hp / 2, z), V(0.05, hp / 2 + 0.03, 0.03), couleur=K['cadre'], proxy='meuble', partie='meuble'))
     o.forme(Bo('chambranle_haut', None, V(DROITE - 0.01, hp + 0.03, (z0 + z1) / 2), V(0.05, 0.03, (z1 - z0) / 2 + 0.06), couleur=K['cadre'], proxy='meuble', partie='meuble'))
-    # Les deux battants, ouverts à angle droit vers le dehors, chacun contre le bord de l'ouverture (comme vus de la
-    # place, _village.facade(porte_double=True)) : rien ne dépasse dans le passage.
+    # Les deux battants, ouverts en grand vers le dehors et rabattus à plat contre le mur, de part et d'autre : de
+    # l'intérieur on ne les voit pas (de face, un battant à angle droit se lisait comme une porte fermée) et rien ne
+    # dépasse dans le passage. Vue de la place, la même double porte : _village.facade(porte_double=True).
     larg = (z1 - z0) / 2 - 0.01
     for i, (z, s_) in enumerate(((z0, -1), (z1, 1))):
-        cb = V(DROITE + 0.08 + larg / 2, hp / 2, z + s_ * 0.045)
+        cb = V(DROITE + 0.09, hp / 2, z + s_ * (0.04 + larg / 2))
         def battant(P, cb=cb):
             q = P - cb
             col = np.tile(K['bois'], (len(P), 1))
-            col[((q[:, 0] + larg / 2) / (larg / 3)) % 1 < 0.05] = K['fonce']
+            col[((q[:, 2] + larg / 2) / (larg / 3)) % 1 < 0.05] = K['fonce']
             col[np.abs(np.abs(q[:, 1]) - hp * 0.28) < 0.015] = K['fonce']
             return col
-        o.forme(Bo(f'battant{i}', None, cb, V(larg / 2, hp / 2 - 0.02, 0.02), paint=battant, proxy='meuble', partie='meuble'))
-        o.forme(E(f'poignee{i}', None, cb + V(larg / 2 - 0.07, -0.05, -s_ * 0.03), V(0.018, 0.018, 0.018), couleur=K['laiton']))
+        o.forme(Bo(f'battant{i}', None, cb, V(0.02, hp / 2 - 0.02, larg / 2), paint=battant, proxy='meuble', partie='meuble'))
+        o.forme(E(f'poignee{i}', None, cb + V(0.03, -0.05, s_ * (larg / 2 - 0.07)), V(0.018, 0.018, 0.018), couleur=K['laiton']))
     # Le paillasson devant la porte (trop fin pour être surveillé).
     def natte(P):
         col = np.tile(K['paillasson'], (len(P), 1))

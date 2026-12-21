@@ -284,7 +284,7 @@ function poserPlume(p: Vector3, l: number): void {
 let versLacet: number | null = null
 async function feter(nom: string, poids = 1): Promise<void> {
   if (ici.lieu !== 'village.poste') { await viePlume.jouer(nom, poids); return }
-  versLacet = 0
+  versLacet = -0.1          // comme tri.ts (FACE)
   await attendre(0.3)
   await viePlume.jouer(nom, poids)
 }
