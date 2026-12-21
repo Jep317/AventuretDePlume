@@ -58,20 +58,22 @@ export function placer(T: Tableau, decor: Decor[]): Pose[] {
 const FLOTTE = new Set(['quai_barque', 'quai_bouee_eau', 'quai_voilier'])
 /** Ce qui pend du plafond, et la hauteur où il est accroché (m) : il se balance autour de ce point. */
 const PEND: Record<string, number> = { poste_suspension: 1.9 }
-/** Le décor vit un peu (t : l'horloge de la page) ; `decale` déplace ce qui est sur l'eau (le bateau qui avance). */
-export function animer(liste: Pose[], t: number, decale?: (p: Pose) => [number, number]): void {
+/** Le décor vit un peu (t : l'horloge de la page) ; `decale` déplace ce qui est sur l'eau (le bateau qui avance) ;
+ *  `agite` (0 à 1, le vent de src/meteo.ts) : ce qui flotte tangue plus fort, ce qui pend se balance plus. */
+export function animer(liste: Pose[], t: number, decale?: (p: Pose) => [number, number], agite = 0): void {
+  const fort = 1 + 5 * agite
   for (const p of liste) {
     const { d, o, y, phase } = p
     const [dx, dz] = decale?.(p) ?? [0, 0]
     if (FLOTTE.has(d.objet)) {
-      o.position.set(d.en[0] + dx, y + Math.sin(t * 1.1 + phase) * 0.012, d.en[1] + dz)
-      o.racine.rotation.z = Math.sin(t * 0.8 + phase) * 0.03
+      o.position.set(d.en[0] + dx, y + Math.sin(t * (1.1 + agite) + phase) * 0.012 * fort, d.en[1] + dz)
+      o.racine.rotation.z = Math.sin(t * (0.8 + agite) + phase) * 0.03 * fort
     } else if (d.objet === 'quai_mouette_loin') {
       const a = t * 0.35 + phase
       o.position.set(d.en[0] + dx + Math.cos(a) * 2.2, y + Math.sin(t * 0.9 + phase) * 0.15, d.en[1] + dz + Math.sin(a) * 1.2)
       o.racine.rotation.set(Math.sin(a) * 0.25, -a - Math.PI / 2, 0)
     } else if (PEND[d.objet]) {
-      const h = PEND[d.objet], a = Math.sin(t * 0.8 + phase) * 0.02
+      const h = PEND[d.objet], a = Math.sin(t * (0.8 + 2 * agite) + phase) * 0.02 * fort
       o.racine.rotation.z = a
       o.position.set(d.en[0] + dx + h * Math.sin(a), y + h * (1 - Math.cos(a)), d.en[1] + dz)
     } else if (dx || dz) {
