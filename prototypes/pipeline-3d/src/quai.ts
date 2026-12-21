@@ -125,7 +125,7 @@ ecrire()
 cadrer(params.get('vue') ?? 'large')
 const debut = performance.now()
 R.renderer.setAnimationLoop(() => {
-  poser_((performance.now() - debut) / 1000)
+  poser_(Math.max(0, (performance.now() - debut) / 1000))     // jamais négatif (Android)
   R.renderer.render(R.monde, R.camera)
 })
 

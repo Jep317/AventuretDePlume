@@ -41,6 +41,7 @@ sont donc faites par three.js dans Chromium (`outils/vues.cjs`).
 | rejouer les variantes d'un tableau | `npx tsx outils/variantes.ts scene/pomme.json` | 6 min |
 | vérifier les types | `npx tsc --noEmit` | 5 s |
 | construire la page d'aperçu | `npx vite build` (un seul fichier, `dist/index.html`) | 3 s |
+| jouer un tableau avec le robot | `CHROMIUM=… node outils/jouer-arrivee.cjs` (ou `jouer-tri.cjs`) | 30 s |
 | construire la page d'un tableau | `PAGE=poste npx vite build` (`dist-poste/poste.html`, seulement les fichiers du tableau) | 3 s |
 | prendre des images de la page | `node outils/vues.cjs dist/index.html /tmp/vues face 1.5` (voir l'en-tête du fichier) | 10 s |
 
@@ -437,6 +438,30 @@ la fabrique qu'ils cachaient, un bogue de placement.
 - *Leçon* : un « 0 traversée » ne vaut que pour ce que le contrôle sait lire. Devant une chose nouvelle
   (plus mince, plus petite, plus souple que tout ce qui a été jugé), vérifier d'abord que le contrôle
   la voit : y enfoncer exprès un doigt et regarder s'il le dit.
+
+**Tableau 3, l'arrivée au quai (21 décembre, nuit)**. `arrivee.html`, `src/arrivee.ts`, `scene/arrivee.json`
+(contrôle propre), robot `outils/jouer-arrivee.cjs`. Le moteur ouvre la partie et l'arrivée commence d'elle-même
+(`openSession` puis `waiting`, pas de `jumpToMoment`) : le bateau des loutres accoste (sans loutres), Plume saute
+sur le quai, Margot bat des ailes et parle vite, Plume sort la lettre violette de sa poche et la montre, le texte
+du défi (`lettre-violette-1`, selon la version) est écrit sur l'étiquette de la lettre et en grand à l'écran,
+l'enfant le lit (« Lire avec Plume » pour la voix) et touche « J'ai lu », Margot l'envoie à la poste, puis un lien
+mène au tableau de la poste. Construit en réunissant Margot, les objets du quai et les corrections de l'audit.
+
+- *Généralisé* : le geste `sortir-montrer` (`src/sortir.ts`) : sortir une chose plate d'une poche et la montrer,
+  face au spectateur, aussi loin que le bras atteint sans se tendre ; il sert à toute lettre, carte ou mot qu'un
+  personnage sort pour le lire avec l'enfant. Le contrôle le connaît (`fait: "sortir-montrer"`).
+- *Ce qui a coûté* : une chose « cachée » dans la poche reste là pour le contrôle. Il a fallu : la garder à sa
+  place (pas de saut sous le sol, le contrôle le voit comme un déplacement de 10 m), la tenir hors de la pince
+  pendant que la main arrive, puis la faire entrer dans la pince dans le sens de la prise ; et faire passer la main
+  **du côté d'où elle prend**. Règle : **une main qui arrive sur une chose plate passe par le côté de la prise,
+  et la chose entre dans la pince par son sens d'approche** (pas par le dessus).
+- *Après la réunion* : le contrôle des objets minces et le pouce allongé font voir, sur la poste, le tri et la
+  sacoche, un frôlement de la main de Plume en arrivant sur la chose (0,2 s, 4 mm) ; le tri case 2 (et 1, 4) a aussi
+  l'avant-bras de Plume contre la lettre devant la fente (jusqu'à 1,2 s), la sacoche est effleurée pendant qu'elle
+  est tenue (4 mm, la sangle mince). Le retrait de la main du receveur est enlevé (`donner.ts`) : l'avant-bras ne
+  passe plus dans sa tête. Le reste est à reprendre avec la règle ci-dessus.
+- *Limites* : le saut est une translation en arc avec « accroupir » (pas de vrai saut) ; Plume et Margot ne
+  marchent pas ; la poche n'existe pas (la lettre apparaît dans la main) ; aucune loutre.
 
 ## Ce qui est commun, ce qui est propre à un personnage
 

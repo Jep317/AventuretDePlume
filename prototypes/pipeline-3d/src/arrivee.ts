@@ -33,6 +33,10 @@ const FICHES = import.meta.glob(['../modele/{plume/plume,margot/margot}.json', '
 const DEF = (await import('../scene/arrivee.json')).default as unknown as DefTableau
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
+// Une erreur s'écrit sur la page : sur un téléphone, on n'a pas de console pour la lire.
+const signaler = (m: string) => { const q = document.querySelector('#vois') as HTMLElement | null; if (q) { q.hidden = false; q.textContent = 'Erreur : ' + m } }
+addEventListener('error', (e) => signaler(e.message))
+addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error)?.message ?? e.reason)))
 const params = new URLSearchParams(location.hash.slice(1))
 const ix = indexOf(H)
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? id
@@ -76,7 +80,9 @@ function vueLettre(): number[] {
   lettre.racine.visible = vue
   const c = lettre.racine.getWorldPosition(new Vector3())
   const face = new Vector3(0, 1, 0).applyQuaternion(lettre.racine.getWorldQuaternion(new Quaternion()))
-  const oeil = c.clone().addScaledVector(face, 0.5).add(new Vector3(0, 0.06, 0))
+  // en portrait (téléphone debout), de plus loin : la lettre entière tient dans la largeur
+  const loin = 0.5 * Math.max(1, 0.9 / (innerWidth / innerHeight))
+  const oeil = c.clone().addScaledVector(face, loin).add(new Vector3(0, 0.06, 0))
   jouerPlume()
   return [oeil.x, oeil.y, oeil.z, c.x, c.y, c.z]
 }
@@ -297,6 +303,10 @@ $('#encore').onclick = () => commencer()
 $('#journal-btn').onclick = () => { $('#journal').hidden = !$('#journal').hidden }
 
 // ─── L'image ─────────────────────────────────────────────────────────────────
+// Les panneaux du bas restent au-dessus de la barre, même quand elle passe sur deux lignes (téléphone debout).
+const caler = () => { $('#tri-bas').style.bottom = `${$('#barre').offsetHeight + 8}px`; $('#journal').style.bottom = $('#tri-bas').style.bottom }
+addEventListener('resize', caler)
+caler()
 cadrer(params.get('vue') ?? 'quai')
 let avant = performance.now()
 function image(dt: number): void {
@@ -307,7 +317,7 @@ function image(dt: number): void {
 }
 R.renderer.setAnimationLoop(() => {
   const now = performance.now()
-  const dt = Math.min((now - avant) / 1000, 0.1)
+  const dt = Math.min(Math.max((now - avant) / 1000, 0), 0.1)     // jamais négatif (Android)
   avant = now
   image(dt * (params.has('vite') ? 8 : 1))
   R.renderer.render(R.monde, R.camera)
