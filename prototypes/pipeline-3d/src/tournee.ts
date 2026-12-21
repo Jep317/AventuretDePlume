@@ -5,20 +5,20 @@
 // 6 s ; Plume y va en petits sauts, fondu, et arrive dans le lieu suivant, en plan large, par le bon côté.
 // Le moteur de l'histoire (src/adventure) dit où l'on est et ce qui est ouvert (monde.ts : sorties) ; la page lui
 // renvoie ce que l'enfant a touché. Ce qui touche à la navigation est commun (src/navigation.ts) ; chaque lieu est
-// décrit par son fichier (scene/<lieu>.lieu.json). La place, la rue, la boulangerie ont un décor PROVISOIRE (formes
-// simples, src/provisoire.ts) en attendant les lots H et I ; les personnages de la tournée ne sont pas encore là.
+// décrit par son fichier (scene/<lieu>.lieu.json : plan large, place de Plume, chemins) ; ce qui se touche vient de son
+// décor quand il le dit (scene/place.decor.json, rue.decor.json : les sorties du lot H). Décors des lots A, B, H, I ;
+// les habitants de la tournée ne sont pas encore là (lots F, G).
 // « Le choix du soir » : le moteur va jusqu'au choix de la fin du prologue (à la poste) ; les deux options sont dans
 // l'image (la porte pour se promener, la fenêtre et sa lune pour aller dormir).
-import { Color, DirectionalLight, Fog, Group, Mesh, MeshStandardMaterial, CircleGeometry, Raycaster, Vector2, Vector3, type Object3D } from 'three'
+import { Color, DirectionalLight, Fog, Group, Mesh, MeshStandardMaterial, CircleGeometry, Raycaster, Vector2, Vector3 } from 'three'
 import { listActions, play, step, waiting } from '../../../src/adventure/noyau/actions'
 import { indexOf } from '../../../src/adventure/noyau/etat'
 import type { Action, Etat } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { HISTOIRE as H, jumpTo, jumpToMoment, openSession, type Seance } from '../../../src/adventure/ecran/partie'
 import { Camera } from './camera'
-import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, placer as placerDecor, type Pose } from './decor'
-import { arrivee, depart, lireLieu, Navigation, type DeclLieu, type Touchable } from './navigation'
-import { monterProvisoire, type Forme } from './provisoire'
+import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, placer as placerDecor, sorties as sortiesDecor, type Pose } from './decor'
+import { arrivee, depart, lireLieu, Navigation, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
@@ -28,11 +28,14 @@ import './page.css'
 import './tri.css'
 import './arrivee.css'
 
-const GLB = import.meta.glob(['../modele/barnabe/{barnabe,platre}.glb', '../modele/plume/{plume,sacoche}.glb', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres}.glb', '../modele/objets/{poste,quai}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/barnabe/{barnabe,platre}.png', '../modele/plume/{plume,sacoche}.png', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres}.png', '../modele/objets/{poste,quai}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/barnabe/{barnabe,platre}.json', '../modele/plume/{plume,sacoche}.json', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres}.json', '../modele/objets/{poste,quai}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/barnabe/{barnabe,platre}.glb', '../modele/plume/{plume,sacoche}.glb', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.glb', '../modele/objets/{poste,quai,place,rue,village,boulangerie}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/barnabe/{barnabe,platre}.png', '../modele/plume/{plume,sacoche}.png', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.png', '../modele/objets/{poste,quai,place,rue,village,boulangerie}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/barnabe/{barnabe,platre}.json', '../modele/plume/{plume,sacoche}.json', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.json', '../modele/objets/{poste,quai,place,rue,village,boulangerie}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const DECLS = import.meta.glob('../scene/*.lieu.json', { import: 'default', eager: true }) as Record<string, unknown>
-const LIEUX = new Map(Object.values(DECLS).map((j) => { const d = lireLieu(j); return [d.lieu, d] as const }))
+const FICHIERS_DECOR = import.meta.glob('../scene/{place,rue,boulangerie,quai,poste}.decor.json', { import: 'default', eager: true }) as Record<string, unknown>
+const fichierDecor = (nom: string) => FICHIERS_DECOR[`../scene/${nom}.decor.json`]
+// Un lieu : son fichier (vue, place de Plume, chemins), et ce que son décor dit qui se touche (ses sorties, lot H).
+const LIEUX = new Map(Object.values(DECLS).map((j) => { const d = lireLieu(j); return [d.lieu, d.decor ? rejoindre(d, sortiesDecor(fichierDecor(d.decor))) : d] as const }))
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const signaler = (m: string) => { const q = document.querySelector('#vois') as HTMLElement | null; if (q) { q.hidden = false; q.textContent = 'Erreur : ' + m } }
@@ -56,16 +59,16 @@ sac.castShadow = sac.receiveShadow = true
 const viePlume = new Vivant(plume, { graine: 5 })
 
 // ─── Les décors : montés la première fois qu'on y va, gardés ensuite ─────────────────────────────
-interface Decor { groupe: Group; interieur: boolean; objet(nom: string): Object3D | undefined; poses: Pose[]; barnabe?: { b: Personnage; vie: Vivant } }
+interface Decor { groupe: Group; interieur: boolean; objet(nom: string): ObjetLieu | undefined; poses: Pose[]; barnabe?: { b: Personnage; vie: Vivant } }
 const decors = new Map<string, Decor>()
-const cleDe = (lieu: string) => (lieu === 'village.poste' ? 'poste' : lieu.startsWith('port.') ? 'quai' : lieu)
+const cleDe = (lieu: string) => (lieu.startsWith('port.') ? 'quai' : lieu.slice(lieu.indexOf('.') + 1).replace('rue-de-mirabou', 'rue'))
 
 /** Range dans un groupe ce que `habiller` a mis dans la scène (les meubles, les personnages du décor). */
 function ranger(T: Tableau, g: Group): void {
   for (const o of [...T.meubles.values(), ...T.objets.values()]) g.add(o.racine)
   for (const p of T.persos.values()) g.add(p.racine)
 }
-const parNom = (T: Tableau, poses: Pose[]) => (nom: string) => T.meubles.get(nom)?.racine ?? poses.find((p) => p.d.objet === nom)?.o.racine
+const parNom = (T: Tableau, poses: Pose[]) => (nom: string): ObjetLieu | undefined => { const o = T.meubles.get(nom) ?? poses.find((p) => p.d.objet === nom)?.o; return o && { racine: o.racine, zones: o.fiche.zones } }
 
 async function monterDecor(cle: string): Promise<Decor> {
   const g = new Group()
@@ -97,9 +100,14 @@ async function monterDecor(cle: string): Promise<Decor> {
     ranger(T, g)
     return { groupe: g, interieur: false, objet: parNom(T, poses), poses }
   }
-  // Un lieu sans décor de l'atelier : ses formes provisoires.
-  const p = monterProvisoire(((LIEUX.get(cle) as DeclLieu & { provisoire?: Forme[] })?.provisoire) ?? [])
-  return { groupe: p.groupe, interieur: false, objet: (n) => p.noms.get(n), poses: [] }
+  // Un lieu dehors décrit par son fichier de décor (la place, la rue : lot H) ; la boulangerie a aussi son tableau (lot I).
+  const base = cle === 'boulangerie' ? ((await import('../scene/boulangerie.json')).default as unknown as DefTableau) : { nom: cle, meubles: [], objets: [], personnages: [], jeu: 0.002 }
+  const DECOR = lireDecor(fichierDecor(cle))
+  const T = await Tableau.monter(ajouterDecor({ ...base, objets: [], personnages: [] }, DECOR), res)
+  const poses = placerDecor(T, DECOR)
+  await R.habiller(T, (c) => PNG['../modele/' + c])
+  ranger(T, g)
+  return { groupe: g, interieur: false, objet: parNom(T, poses), poses }
 }
 async function decorDe(lieu: string): Promise<Decor> {
   const cle = cleDe(lieu)
@@ -127,7 +135,7 @@ function ambiance(d: Decor, decl: DeclLieu): void {
   soleil.position.set(...((d.interieur ? [-2.6, 3.2, 1.8] : [-5, 8, 4]) as [number, number, number]))
   soleil.shadow.camera.updateProjectionMatrix()
   cam.ouvrir(decl.angle ?? null)
-  if (decl.angle === undefined) R.camera.fov = 32
+  if (decl.angle === undefined) R.camera.fov = decl.fov ?? 32
   R.camera.updateProjectionMatrix()
 }
 
@@ -212,20 +220,30 @@ function attendreToucher(): Promise<Touchable> {
  * doucement sur sa ligne de visée (au plus 2,5 fois) jusqu'à tout voir. Rien ne change si tout est déjà visible.
  */
 function voirTout(): void {
-  const v = cam.vue(), c = new Vector3(v[3], v[4], v[5]), p0 = new Vector3(v[0], v[1], v[2])
+  const v = cam.vue(), c0 = new Vector3(v[3], v[4], v[5]), p0 = new Vector3(v[0], v[1], v[2])
   const bas = canvas.getBoundingClientRect().bottom - $('#barre').offsetHeight - 12
   const dedans = () => nav.ouverts.every((t) => { const o = nav.ecran(t.vers, R.camera, canvas); return o && o.y < bas && o.x > 16 && o.x < innerWidth - 16 })
   if (dedans()) return
-  let k = 1
-  for (; k <= 2.5; k += 0.1) {
-    R.camera.position.copy(p0).sub(c).multiplyScalar(k).add(c)
-    R.camera.updateMatrixWorld()
-    if (dedans()) break
+  // Reculer d'abord ; si cela ne suffit pas (un téléphone debout sur une place très large), viser aussi le milieu de
+  // ce qui se touche (Plume peut alors sortir du cadre : c'est le chemin qu'il faut voir).
+  const pts = nav.ouverts.map((t) => nav.milieu(t.vers)!).filter(Boolean)
+  const mil = pts.reduce((a, b) => a.add(b), new Vector3()).divideScalar(Math.max(1, pts.length)).setY(c0.y)
+  let vue: number[] | null = null
+  for (const decale of [0, 1]) {
+    const c = c0.clone().lerp(mil, decale), p = p0.clone().add(c.clone().sub(c0))
+    for (let k = 1; k <= 2.5 && !vue; k += 0.1) {
+      R.camera.position.copy(p).sub(c).multiplyScalar(k).add(c)
+      R.camera.lookAt(c)
+      R.camera.updateMatrixWorld()
+      if (dedans()) { const q = R.camera.position; vue = [q.x, q.y, q.z, c.x, c.y, c.z, ...v.slice(6)] }
+    }
+    if (vue) break
   }
   R.camera.position.copy(p0)
+  R.camera.lookAt(c0)
   R.camera.updateMatrixWorld()
-  const q = p0.clone().sub(c).multiplyScalar(Math.min(k, 2.5)).add(c)
-  void cam.aller([q.x, q.y, q.z, c.x, c.y, c.z, ...v.slice(6)], 1.2, { brute: true })
+  if (!vue) { const c = mil, p = p0.clone().add(mil.clone().sub(c0)).sub(c).multiplyScalar(2.5).add(c); vue = [p.x, p.y, p.z, c.x, c.y, c.z, ...v.slice(6)] }
+  void cam.aller(vue, 1.2, { brute: true })
 }
 
 /** Arriver dans un lieu : le plan large, Plume entre par le côté d'où elle vient. */
@@ -441,6 +459,7 @@ window.tournee = {
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
   plume: () => { const p = plume.racine.position.clone().setY(0.3).project(R.camera); return { x: p.x, y: p.y } },
   figer: () => R.renderer.setAnimationLoop(null),
+  lueurs: () => { let n = 0, v = 0; R.monde.traverse((o) => { const m = (o as Mesh).material as { blending?: number; opacity?: number } | undefined; if (m?.blending === 2) { n++; let p: typeof o | null = o, vis = true; while (p) { vis &&= p.visible; p = p.parent } if (vis) v++ } }); return { n, v } },
   avancer: (s: number, pas = 1 / 30) => { for (let t = 0; t < s; t += pas) image(pas); R.renderer.render(R.monde, R.camera) },
   rendre: () => R.renderer.render(R.monde, R.camera),
 

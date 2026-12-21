@@ -1,18 +1,18 @@
 {
  "lieu": "port.bout-du-quai",
- "titre": "Le bout du quai (le décor du quai en attendant le lot I)",
+ "titre": "Le bout du quai : la jetée, le filet, le banc du capitaine",
  "vue": [
-  -0.1,
-  2.0,
-  3.8,
-  -1.5,
+  -1.9,
+  2.4,
+  5.2,
+  -4.5,
   0.3,
-  -0.1
+  -0.2
  ],
  "plume": [
-  -1.25,
-  0.25,
-  0.4
+  -4.3,
+  0.2,
+  0.5
  ],
  "touchables": [
   {
@@ -20,12 +20,12 @@
    "zones": [
     {
      "centre": [
-      -0.35,
+      -2.5,
       0.03,
-      0.45
+      0.25
      ],
      "taille": [
-      0.6,
+      0.7,
       0.06,
       0.6
      ]
@@ -33,16 +33,16 @@
    ],
    "chemin": [
     [
-     -0.6,
-     0.4
+     -3.2,
+     0.3
     ],
     [
-     -0.1,
-     0.45
+     -2.5,
+     0.25
     ],
     [
-     0.4,
-     0.45
+     -1.4,
+     0.2
     ]
    ]
   }

@@ -9,6 +9,7 @@
   <body>
     <canvas id="vue"></canvas>
     <div id="fondu"></div>
+    <div id="tourner" aria-label="Tourne le téléphone"><span>📱</span></div>
     <div id="doigt" hidden>👆</div>
     <div id="tri-haut">
       <div id="bulle" hidden><b id="qui"></b><span id="dit"></span></div>
@@ -21,7 +22,14 @@
       <button id="journal-btn">Moteur</button>
     </div>
     <div id="journal" hidden></div>
-    <style>@media (max-height: 500px) { #quoi { display: none; } }</style>
+    <style>
+      @media (max-height: 500px) { #quoi { display: none; } }
+      /* Un téléphone debout : la place est un carrefour trop large pour tout montrer ; on demande de le tourner. */
+      #tourner { display: none; position: fixed; inset: 0; z-index: 20; background: rgba(40, 28, 16, 0.82); color: #fff; font-size: 64px; align-items: center; justify-content: center; }
+      @media (orientation: portrait) and (max-width: 600px) { #tourner { display: flex; } }
+      #tourner span { display: inline-block; animation: tourner 2.4s ease-in-out infinite; }
+      @keyframes tourner { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+    </style>
     <script type="module" src="/src/tournee.ts"></script>
   </body>
 </html>

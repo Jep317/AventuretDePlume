@@ -722,3 +722,36 @@ l'échelle) ; rien dans les scènes contrôlées.
 - Coût : les sols (une boîte peinte de 28 × 22 m) demandent une image de 2048 pour des pavés nets ; le lointain
   (`village_fond`, maisons de `_quai.maison`) se règle petit et loin, sinon il fait des blocs roses au-dessus des toits.
 - Page : 3,7 Mo (1,7 Mo gzip) pour les deux lieux.
+
+### Se déplacer en touchant l'image (lot N de la tournée, 21/12)
+
+Décision de Jérémie (21/12 10 h 31) : plus aucune fenêtre « Aller à… » ; on touche la porte pour sortir de la poste,
+les bras du poteau, les portes et les chemins sur la place. Page `tournee.html` (`src/tournee.ts`), branchée sur le
+moteur : poste, place, quai, bout du quai, ponton, rue, boulangerie, « le choix du soir ».
+
+- **Commun : `src/navigation.ts`.** Un lieu est un fichier `scene/<lieu>.lieu.json` : le plan large (`vue`, `angle`
+  dans une pièce, `fov` dehors, `vueEtroite` pour un écran debout), la place où Plume attend, et ses **touchables**
+  `{ vers, zones?, objets?, chemin, picto? }`. `vers` : un lieu des fiches, `dormir`, ou `option:<id>` (l'option d'un
+  choix en cours). `objets` : un objet du lieu (il s'éclaire, on le touche par sa boîte agrandie de 6 cm), ou
+  `id#zone` : une zone déclarée par l'atelier (fiche `zones`, lot H). Quand le décor dit ses sorties (`place.decor.json`,
+  `rue.decor.json`), `rejoindre()` les ajoute : le décor dit QUOI se touche, le fichier de lieu dit OÙ va Plume.
+- **Le moteur décide ce qui est ouvert** (`listActions` : `aller`, `dormir` ; `waiting` : les options d'un choix).
+  Seul l'ouvert brille. Une sortie des fiches absente de l'image est notée au journal, jamais inventée. `dormir` est
+  toujours permis par le moteur mais ne se montre que là où il y a un lit (l'auberge).
+- **Ce qui se touche se voit** : lueur chaude additive qui pulse (boîte pour une porte, flaque ronde posée au sol pour
+  un bout de chemin), objets éclairés comme le casier ; après 6 s sans rien, le doigt tapote chaque chose à son tour.
+  Une lueur de la taille exacte de la zone se cache dans le mur : la gonfler de 12 cm (4 en hauteur), la poser 5 cm
+  au-dessus du sol. Un picto en bulle seulement pour distinguer deux choix (lune : dormir, arbre : se promener).
+- **Le trajet** : Plume part en petits sauts (`Sautiller`, un saut tous les 36 à 45 cm) par le `chemin` ; le noir vient
+  au plus après 3 s ; elle arrive par la sortie du nouveau lieu qui ramène d'où elle vient, parcourue à l'envers
+  (`arrivee()`), au plus 2,4 m avant sa place : on voit toujours d'où elle vient sans rien déclarer de plus.
+- **Tout ce qui se touche doit être dans l'écran, au-dessus de la barre** (`voirTout`) : la caméra recule doucement
+  (au plus 2,5 fois), puis vise le milieu de ce qui se touche. Un téléphone DEBOUT ne peut pas montrer la place
+  (10 m de large) : la page demande de le tourner (📱 qui pivote). Le robot joue le Pixel 7 couché.
+- **Le choix dans l'image** : `fin-du-prologue` à la poste, « se promener » = la porte, « dormir » = la fenêtre (lune).
+  À revoir avec Jérémie : la fenêtre est un signe, pas un lit ; sur la place, la porte de l'auberge fait dormir.
+- Décors : ceux des lots A, B, H, I, montés à la première visite et gardés (la page pèse 6,6 Mo). Le ponton
+  et le bout du quai sont des cadrages du décor du quai.
+- Robot : `CHROMIUM=… node outils/jouer-tournee.cjs [--taille 844x390 | --pixel7]` : 13 trajets en touchant l'écran,
+  vérifie à chaque lieu que ce qui brille = ce que le moteur ouvre, que le doigt vient, puis le choix du soir.
+- *Pour le lot J* : réutiliser `navigation.ts` tel quel dans les tableaux ; chaque tableau garde son fichier de lieu.

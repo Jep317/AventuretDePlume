@@ -3,7 +3,7 @@
 // appel direct au moteur). Il vérifie à chaque pas : ce qui brille est ce que le moteur ouvre (monde.ts), le doigt
 // vient après 6 s, Plume arrive dans le bon lieu, aucune erreur. Puis « le choix du soir » : les deux options dans
 // l'image, « se promener » touché, arrivée sur la place. Captures dans le dossier donné.
-// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-tournee.cjs [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 4]
+// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-tournee.cjs [--captures dossier] [--taille 1280x720 | --pixel7 (couché)] [--vite 4]
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -20,7 +20,8 @@ const TOUR = [
 
 ;(async () => {
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
-  const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7'] } : { viewport: { width: w, height: h } })
+  // --pixel7 : le téléphone couché (on joue ainsi : debout, la place est trop large, la page demande de le tourner).
+  const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
@@ -38,6 +39,9 @@ const TOUR = [
     const fiches = e.fiches.filter((v) => v !== 'dormir' || e.lieu === 'village.place')
     const manque = fiches.filter((v) => !e.ouverts.includes(v)), deTrop = e.ouverts.filter((v) => !e.fiches.includes(v))
     if (manque.length || deTrop.length) throw new Error(`${e.lieu} : le moteur ouvre ${e.fiches}, l'image montre ${e.ouverts}`)
+    // Ce qui se touche brille : au moins une lueur visible dans le lieu.
+    const l = await p.evaluate(() => window.tournee.lueurs())
+    if (!l.v) throw new Error(`${e.lieu} : rien ne brille`)
     return e
   }
   const toucher = async (vers) => {

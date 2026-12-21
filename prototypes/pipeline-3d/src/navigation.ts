@@ -20,7 +20,9 @@ export interface Zone { centre: [number, number, number]; taille: [number, numbe
  *  - un lieu des fiches (« village.place ») : une sortie de monde.ts ;
  *  - « dormir » : l'action dormir du moteur (la porte de l'auberge) ;
  *  - « option:<id> » : l'option d'un choix en cours (« option:dormir », « option:se-promener »).
- * Ce qu'on touche : des `zones` (qui brillent) et des `objets` du lieu nommés (qui s'éclairent). `chemin` : par où
+ * Ce qu'on touche : des `zones` (qui brillent) et des `objets` du lieu nommés (qui s'éclairent) ; « id#zone » : une
+ * zone que l'atelier a déclarée sur l'objet (fiche.zones : la porte d'une façade, un bras du poteau, un chemin), qui
+ * brille à son tour (posée au sol si c'est un bout de chemin). `chemin` : par où
  * Plume s'en va, du lieu où elle attend jusqu'à la sortie (le dernier point est hors de l'image ou sur le seuil).
  * `picto` : un petit signe au-dessus de la zone, seulement quand il faut distinguer deux choix au même endroit.
  */
@@ -34,6 +36,10 @@ export interface DeclLieu {
   /** Le plan large : [x, y, z, visé x, visé y, visé z] ; `angle` : dans une pièce, l'angle du grand angle (src/camera.ts). */
   vue: number[]
   angle?: number
+  /** Dehors : l'angle de la caméra (degrés), 32 si rien n'est dit. */
+  fov?: number
+  /** Le fichier de décor du lieu (scene/<decor>.decor.json) : ses sorties rejoignent les touchables (`rejoindre`). */
+  decor?: string
   /** Sur un écran debout (téléphone), si le plan large ne montre pas tout ce qui se touche : un autre plan. */
   vueEtroite?: number[]
   /** Où Plume attend, tournée de `lacet` (0 : vers le spectateur). */
@@ -42,6 +48,25 @@ export interface DeclLieu {
 }
 
 export const lireLieu = (json: unknown) => json as DeclLieu
+
+/** Ce que la page sait d'un objet du lieu : sa racine, et les zones que l'atelier y a déclarées. */
+export interface ObjetLieu { racine: Object3D; zones?: Record<string, { centre: [number, number, number]; demi: [number, number, number] }> }
+
+/**
+ * Ajoute à un lieu les sorties qu'écrit son fichier de décor (lot H : { vers | choix, touche, zone }) : chacune devient
+ * un objet touché (« touche#zone ») de la chose touchable qui va au même endroit. Le fichier de lieu garde le reste
+ * (vue, place de Plume, chemins) ; le décor dit ce qui se touche. Un seul endroit pour chaque chose.
+ */
+export function rejoindre(lieu: DeclLieu, sorties: { vers?: string; choix?: string; touche: string; zone?: string }[]): DeclLieu {
+  const touchables = lieu.touchables.map((t) => ({ ...t, objets: [...(t.objets ?? [])] }))
+  for (const s of sorties) {
+    const vers = s.vers ?? s.choix!
+    let t = touchables.find((x) => x.vers === vers)
+    if (!t) touchables.push((t = { vers, objets: [] }))
+    t.objets.push(s.zone ? `${s.touche}#${s.zone}` : s.touche)
+  }
+  return { ...lieu, touchables }
+}
 
 /** Des points de sol rapprochés (`pas` m au plus entre deux) : un petit saut chacun. */
 export function jalonner(points: Vector3[], pas = 0.4): Vector3[] {
@@ -116,7 +141,7 @@ export class Navigation {
    * Montre ce qui se touche : `ouverts` (ce que le moteur permet), parmi les touchables du lieu.
    * `objet(nom)` : l'objet du lieu qui porte ce nom (pour l'éclairer et le toucher).
    */
-  montrer(lieu: DeclLieu, ouverts: Set<string>, objet: (nom: string) => Object3D | undefined): void {
+  montrer(lieu: DeclLieu, ouverts: Set<string>, objet: (nom: string) => ObjetLieu | undefined): void {
     this.cacher()
     for (const t of lieu.touchables) {
       if (!ouverts.has(t.vers)) continue
@@ -142,11 +167,30 @@ export class Navigation {
           c.bulles.push(b)
         }
       }
-      for (const nom of t.objets ?? []) {
-        const o = objet(nom)
-        if (!o) throw new Error(`${lieu.lieu} : l'objet « ${nom} » n'est pas dans le lieu`)
-        // On le touche par sa boîte, un peu agrandie : un objet mince (un bras de poteau) se touche facilement du doigt.
+      for (const ref of t.objets ?? []) {
+        const [nom, zn] = ref.split('#')
+        const ol = objet(nom)
+        if (!ol) throw new Error(`${lieu.lieu} : l'objet « ${nom} » n'est pas dans le lieu`)
+        const o = ol.racine
         o.updateMatrixWorld(true)
+        if (zn) {
+          // Une zone de l'atelier, dans le repère de l'objet : elle se touche, et elle brille.
+          const z = ol.zones?.[zn]
+          if (!z) throw new Error(`${lieu.lieu} : pas de zone « ${zn} » sur « ${nom} »`)
+          const taille = z.demi.map((x) => x * 2) as [number, number, number]
+          const zone = new Mesh(new BoxGeometry(...taille), this.invisible)
+          zone.position.set(...z.centre)
+          o.add(zone)
+          const sol = z.centre[1] - z.demi[1] < 0.06 && Math.max(z.demi[0], z.demi[2]) > z.demi[1]
+          const l = new Mesh(sol ? new CylinderGeometry(0.5, 0.5, 0.02, 40).scale(taille[0], 1, taille[2]) : new BoxGeometry(...taille.map((x, i) => x + (i === 1 ? 0.04 : 0.12)) as [number, number, number]), this.teinte)
+          l.position.set(z.centre[0], sol ? 0.05 - o.position.y : z.centre[1], z.centre[2])
+          l.renderOrder = 5
+          o.add(l)
+          boites.push(zone)
+          c.lueurs.push(l)
+          continue
+        }
+        // On le touche par sa boîte, un peu agrandie : un objet mince (un bras de poteau) se touche facilement du doigt.
         const b = new Box3().setFromObject(o).expandByScalar(0.06)
         const zone = new Mesh(new BoxGeometry(...b.getSize(new Vector3()).toArray()), this.invisible)
         b.getCenter(zone.position)
@@ -154,7 +198,7 @@ export class Navigation {
         boites.push(zone)
         o.traverse((x) => { const m = (x as Mesh).material as MeshStandardMaterial | undefined; if ((x as Mesh).isMesh && m?.isMeshStandardMaterial) c.mats.push(m) })
       }
-      c.zones = [...boites, ...c.zones]          // le doigt et le robot visent la première chose déclarée
+      c.zones = [...c.zones, ...boites]          // le doigt et le robot visent la première chose déclarée (les zones du lieu d'abord)
       this.cibles.push(c)
     }
   }
@@ -164,7 +208,7 @@ export class Navigation {
     for (const c of this.cibles) {
       if (c.t.vers === garder) continue
       for (const m of c.mats) m.emissive.set('#000000')
-      for (const x of [...c.zones, ...c.lueurs, ...c.bulles]) this.groupe.remove(x)
+      for (const x of [...c.zones, ...c.lueurs, ...c.bulles]) x.removeFromParent()
     }
     this.cibles = this.cibles.filter((c) => c.t.vers === garder)
   }
@@ -208,7 +252,7 @@ export class Navigation {
   /** Le brillant pulse doucement (t : l'horloge de la page). */
   image(t: number): void {
     const u = 0.5 + 0.5 * Math.sin(t * 3.2)
-    this.teinte.opacity = 0.1 + 0.16 * u
+    this.teinte.opacity = 0.14 + 0.22 * u
     const k = 0.14 + 0.18 * u
     for (const c of this.cibles) for (const m of c.mats) m.emissive.setRGB(k, k * 0.8, k * 0.2)
     for (const c of this.cibles) for (const b of c.bulles) b.scale.setScalar(0.3 + 0.03 * u)
