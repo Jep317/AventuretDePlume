@@ -33,7 +33,7 @@ import { plaque } from './etiquette'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
-import { montrerVers, Sautiller, Vivant, vivre } from './vie'
+import { montrerVers, Sautiller, tourner, Vivant, vivre } from './vie'
 import { Voix } from './voix'
 import './page.css'
 import { depart, ENCHAINE, signalerFin } from './enchaine'
@@ -228,6 +228,24 @@ const regard = { plume: () => tete(barnabe), barnabe: () => tete(plume) }
 const MONTRER_TAS = 0.75
 let trajet: { s: Sautiller; t: number; tenir: () => void } | null = null
 let lacet = lacetPlume
+/** Plume salue et se réjouit tournée vers nous : de profil vers Barnabé, son aile droite entrait de 11 cm dans le casier
+ *  de tri (outils/trajets.ts, 21/12). `versLacet` : où elle se tourne, doucement (vie.ts, tourner) ; null : elle reste. */
+let versLacet: number | null = null
+const FACE = 0
+let fete: Promise<void> = Promise.resolve()
+/** Le geste suivant (tendre une lettre, la sacoche) part de sa place de profil : on attend `fete` avant de le lancer. */
+function feter(nom: string, poids = 1): Promise<void> {
+  fete = (async () => {
+    versLacet = FACE
+    await attendre(0.3)
+    await viePlume.jouer(nom, poids)
+    versLacet = lacetPlume
+    while (Math.abs(lacet - lacetPlume) > 0.01) await attendre(0.05)
+    lacet = lacetPlume
+    versLacet = null
+  })()
+  return fete
+}
 
 /** Entre deux gestes : chacun vit (src/vie.ts) ; Plume peut se déplacer en sautillant. */
 const repos = {
@@ -317,6 +335,7 @@ async function commencer(): Promise<void> {
   vieBarnabe.tenir('montrerR', 0)
   plume.racine.position.copy(placePlume)
   lacet = lacetPlume
+  versLacet = null
   humeur.plume = { content: 0.6 }
   regard.plume = () => tete(barnabe)
   regard.barnabe = () => tete(plume)
@@ -401,7 +420,7 @@ async function jouerDit(n: number, moment: string, pas: Extract<Pas, { t: 'dit' 
   if (pas.cle === 'R9') {
     // Plume, à peine entrée : elle salue et regarde autour d'elle.
     humeur.plume = { content: 0.8 }
-    void viePlume.jouer('saluer')
+    void feter('saluer')
     await dire(pas.qui, pas.texte)
     regard.plume = () => new Vector3(-1.0, 1.0, -1.1)        // les étagères, le bureau
     await attendre(0.8)
@@ -490,8 +509,10 @@ async function attendreSacoche(n: number, pas: Geste): Promise<string> {
   porterSacoche(true)
   auRepos()
   void cam.aller(VUES.jeu, 1.6)
-  void viePlume.jouer('joie')
+  void feter('joie')
   await attendre(1.2)
+  encore(n)
+  await fete
   encore(n)
   return issue.id
 }
@@ -553,11 +574,13 @@ async function attendreCase(n: number, a: Attente, pas: Geste): Promise<string> 
   rangees.push(copie)
   lettre.racine.visible = false
   auRepos()
-  void viePlume.jouer('joie', 0.8)
+  void feter('joie', 0.8)
   void cam.aller(VUES.jeu, 1.4)
   await bravo
   encore(n)
   await attendre(0.6)
+  encore(n)
+  await fete
   encore(n)
   return issue.id
 }
@@ -700,6 +723,7 @@ function image(dt: number): void {
   viePlume.image(dt)
   vieBarnabe.image(dt)
   if (trajet) trajet.t += dt
+  else if (versLacet !== null) lacet = tourner(lacet, versLacet, dt)
   animerDecor(decors, horloge)
   if (anim.t < anim.jusqua) {
     anim.t = Math.min(anim.jusqua, anim.t + dt)

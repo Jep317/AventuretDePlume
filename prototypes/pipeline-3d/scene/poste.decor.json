@@ -5,9 +5,9 @@
   {"objet": "poste_sac", "en": [-1.32, 0.78], "lacet": 0.4, "id": "sac", "etats": ["jour", "matin"]},
   {"objet": "poste_suspension", "en": [0.05, -0.15]},
   {"objet": "poste_globe", "en": [0.8, -1.12], "y": 1.45},
-  {"objet": "poste_plante", "en": [1.6, -0.5]},
+  {"objet": "poste_plante", "en": [1.45, -0.75]},
   {"objet": "poste_bottes", "en": [1.68, -0.97], "lacet": -1.57},
-  {"objet": "poste_colis", "en": [1.35, 0.62], "lacet": -0.3},
+  {"objet": "poste_colis", "en": [1.35, 1.3], "lacet": -0.3},
   {"id": "fenetre.g", "objet": "poste_fenetre_battant", "en": [-1.55, -0.655], "y": 0.85, "lacet": -1.5708},
   {"id": "fenetre.d", "objet": "poste_fenetre_battant", "en": [-1.55, -0.045], "y": 0.85, "lacet": 1.5708}
 ]

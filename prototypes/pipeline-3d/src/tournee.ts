@@ -42,7 +42,7 @@ import { arrivee, depart, jalonner, lireLieu, Navigation, rejoindre, type DeclLi
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
-import { Sautiller, VIF, Vivant, vivre } from './vie'
+import { Sautiller, tourner, VIF, Vivant, vivre } from './vie'
 import { Masque } from './masque'
 import { Voix } from './voix'
 import { PassageMargot } from './passage-margot'
@@ -277,6 +277,16 @@ const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet =
 function poserPlume(p: Vector3, l: number): void {
   plume.racine.position.copy(p)
   lacet = l
+  versLacet = null
+}
+/** Dans la poste, Plume se réjouit tournée vers nous : de profil, son aile droite entre dans le casier de tri
+ *  (outils/trajets.ts, 21/12 ; comme src/tri.ts, feter). Ailleurs, elle reste comme elle est. */
+let versLacet: number | null = null
+async function feter(nom: string, poids = 1): Promise<void> {
+  if (ici.lieu !== 'village.poste') { await viePlume.jouer(nom, poids); return }
+  versLacet = 0
+  await attendre(0.3)
+  await viePlume.jouer(nom, poids)
 }
 
 // ─── Le moteur ───────────────────────────────────────────────────────────────
@@ -653,7 +663,7 @@ async function temps(n: number, m: Moment, montre: string): Promise<void> {
       c.material = new MeshStandardMaterial({ map: await R.image(PNG['../modele/plume/casquette.png']), roughness: 0.8 })
       c.castShadow = true
     }
-    void viePlume.jouer('joie')
+    void feter('joie')
     await attendre(1)
     return
   }
@@ -685,7 +695,7 @@ async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promis
   prendreLettre(f.moment)
   if (o.dit && !envol) await dire(n, o.dit.qui, o.dit.texte)
   if (f.case) { const h = decor!.gens.get(f.case); if (h) void h.vie.jouer('joie') }
-  void viePlume.jouer('joie', 0.6)
+  void feter('joie', 0.6)
 }
 
 /** Le moment en cours, pas à pas, jusqu'à ce qu'il attende un geste ou un choix dans l'image (ou qu'il finisse). */
@@ -899,8 +909,9 @@ function image(dt: number): void {
     plume.racine.position.copy(a.pos)
     accroupi = a.accroupi
     lacet = a.lacet
+    versLacet = null
     if (a.fini) { const f = trajet.tenir; trajet = null; f() }
-  }
+  } else if (versLacet !== null) lacet = tourner(lacet, versLacet, dt)
   // Le petit vol (le tilleul) : elle monte, reste un instant, redescend.
   if (vol) {
     vol.t += dt

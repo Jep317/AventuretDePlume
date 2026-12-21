@@ -1,6 +1,6 @@
 # Le décor de la poste du village : la pièce entière (trois murs, plancher, poutres), les casiers à
-# lettres et leur meuble à tiroirs, un comptoir, un tapis, la fenêtre à rideaux (à gauche), la porte
-# ouverte sur le village (à droite), et ce qui tient aux murs : horloge, tableau de liège, patère.
+# lettres et leur meuble à tiroirs, un comptoir, un tapis, la fenêtre à rideaux (à gauche), la double porte
+# grande ouverte sur le village (à droite), et ce qui tient aux murs : horloge, tableau de liège, patère.
 # Les objets posés (bureau, étagères, fauteuil, plante…) sont à part (poste_*.py, scene/poste.decor.json). Un décor est un objet comme un autre (formes, peinture, volumes surveillés) :
 # ce qui a une forme se fabrique à l'atelier ; la lumière et la caméra restent au jeu (three.js).
 # Repère : x vers la droite de l'image, z vers le spectateur. Le coin est derrière et à gauche ; le
@@ -15,7 +15,8 @@ from fabrique.ouvrage import Objet
 
 FOND, GAUCHE, DROITE = -1.25, -1.6, 1.8   # où sont les trois murs
 AVANT = 3.0                          # le bord des murs de côté, derrière la caméra du plan large
-PORTE = (-0.3, 0.3, 1.25)            # la porte du mur de droite : de z, à z, hauteur
+PORTE = (-0.5, 0.5, 1.4)             # la double porte du mur de droite : de z, à z, hauteur (Plume et Margot, ailes
+                                     # ouvertes, y passent sans frôler : 21/12, une porte simple les cognait)
 FEN = (-0.35, 1.15, 0.33, 0.3)       # la fenêtre du mur de gauche : z, y du milieu, demi-largeur, demi-hauteur
 LARGEUR, HAUTEUR = 3.4, 1.9          # le mur du fond
 
@@ -100,28 +101,29 @@ def decrire():
     o.forme(Bo('mur_droit_avant', None, V(xm, HAUTEUR / 2, (z1 + AVANT) / 2), V(0.03, HAUTEUR / 2, (AVANT - z1) / 2), paint=droit, proxy='meuble', partie='meuble'))
     o.forme(Bo('linteau', None, V(xm, (hp + HAUTEUR) / 2, (z0 + z1) / 2), V(0.03, (HAUTEUR - hp) / 2, (z1 - z0) / 2), paint=droit))
     for i, z in enumerate((z0, z1)):
-        o.forme(Bo(f'chambranle{i}', None, V(DROITE - 0.01, hp / 2, z), V(0.05, hp / 2 + 0.03, 0.03), couleur=K['cadre']))
-    o.forme(Bo('chambranle_haut', None, V(DROITE - 0.01, hp + 0.03, (z0 + z1) / 2), V(0.05, 0.03, (z1 - z0) / 2 + 0.06), couleur=K['cadre']))
-    # le battant, ouvert vers le dehors, et sa poignée
-    R = Ry(-1.15)              # ouvert vers le dehors
-    larg = z1 - z0 - 0.02
-    cb = V(DROITE + 0.07, hp / 2, z1) + R @ V(0, 0, -larg / 2)
-    def battant(P):
-        q = (P - cb) @ R
-        col = np.tile(K['bois'], (len(P), 1))
-        col[((q[:, 2] + larg / 2) / (larg / 3)) % 1 < 0.05] = K['fonce']
-        col[np.abs(np.abs(q[:, 1]) - hp * 0.28) < 0.015] = K['fonce']
-        return col
-    o.forme(Bo('battant', None, cb, V(0.02, hp / 2 - 0.02, larg / 2), R=R, paint=battant))
-    o.forme(E('poignee', None, cb + R @ V(-0.03, -0.05, -larg / 2 + 0.06), V(0.018, 0.018, 0.018), couleur=K['laiton']))
+        o.forme(Bo(f'chambranle{i}', None, V(DROITE - 0.01, hp / 2, z), V(0.05, hp / 2 + 0.03, 0.03), couleur=K['cadre'], proxy='meuble', partie='meuble'))
+    o.forme(Bo('chambranle_haut', None, V(DROITE - 0.01, hp + 0.03, (z0 + z1) / 2), V(0.05, 0.03, (z1 - z0) / 2 + 0.06), couleur=K['cadre'], proxy='meuble', partie='meuble'))
+    # Les deux battants, ouverts à angle droit vers le dehors, chacun contre le bord de l'ouverture (comme vus de la
+    # place, _village.facade(porte_double=True)) : rien ne dépasse dans le passage.
+    larg = (z1 - z0) / 2 - 0.01
+    for i, (z, s_) in enumerate(((z0, -1), (z1, 1))):
+        cb = V(DROITE + 0.08 + larg / 2, hp / 2, z + s_ * 0.045)
+        def battant(P, cb=cb):
+            q = P - cb
+            col = np.tile(K['bois'], (len(P), 1))
+            col[((q[:, 0] + larg / 2) / (larg / 3)) % 1 < 0.05] = K['fonce']
+            col[np.abs(np.abs(q[:, 1]) - hp * 0.28) < 0.015] = K['fonce']
+            return col
+        o.forme(Bo(f'battant{i}', None, cb, V(larg / 2, hp / 2 - 0.02, 0.02), paint=battant, proxy='meuble', partie='meuble'))
+        o.forme(E(f'poignee{i}', None, cb + V(larg / 2 - 0.07, -0.05, -s_ * 0.03), V(0.018, 0.018, 0.018), couleur=K['laiton']))
     # Le paillasson devant la porte (trop fin pour être surveillé).
     def natte(P):
         col = np.tile(K['paillasson'], (len(P), 1))
         q = P - V(DROITE - 0.3, 0, (z0 + z1) / 2)
-        col[(np.abs(q[:, 0]) > 0.14) | (np.abs(q[:, 2]) > 0.22)] = K['fonce']
-        col[(np.abs(np.abs(q[:, 0]) - 0.07) < 0.008) & (np.abs(q[:, 2]) < 0.18)] = K['bordure']
+        col[(np.abs(q[:, 0]) > 0.14) | (np.abs(q[:, 2]) > 0.35)] = K['fonce']
+        col[(np.abs(np.abs(q[:, 0]) - 0.07) < 0.008) & (np.abs(q[:, 2]) < 0.31)] = K['bordure']
         return col
-    o.forme(Bo('paillasson', None, V(DROITE - 0.3, 0.003, (z0 + z1) / 2), V(0.17, 0.004, 0.25), paint=natte))
+    o.forme(Bo('paillasson', None, V(DROITE - 0.3, 0.003, (z0 + z1) / 2), V(0.17, 0.004, 0.38), paint=natte))
 
     # Dehors, par la porte : un chemin pavé, l'herbe, une maison, un arbre, le ciel.
     def chemin(P):
