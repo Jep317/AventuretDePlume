@@ -54,6 +54,10 @@ AISANCE = dict(
     timide_ecart=0.2,      # de combien les bras restent écartés (les mains proches sans se toucher)
     expliquer_avant=0.95,  # expliquer : de combien le bras passe devant (la main loin de la tête)
     expliquer_pli=1.35,    # et le pli du coude (l'index devant l'épaule)   # penché ou incliné, de combien les deux bras s'écartent du corps (corps mince : mains loin des cuisses)
+    ecouter_haut=-0.15,    # écouter : la main monte jusqu'à l'oreille (sous l'horizontale : le coude reste bas)
+    ecouter_pli=1.55,      # le pli du coude (la main près de la tempe, sans la toucher)
+    ecouter_avant=0.35,    # de combien le bras passe devant
+    prevenir_doigt=0.14,   # prévenir : de combien l'index levé va de gauche à droite (« non, non »)
 )
 
 
@@ -422,6 +426,36 @@ def caractere(p, N, k, ch, aise, leve, doigts):
         for n, s in SIDES:
             _ajoute(q, 'ear' + n, [(Zf, -s * 0.08 * c)])
         return q
+    # écouter : la main droite en cornet près de l'oreille, la tête penchée pour tendre l'oreille ; un petit
+    # hochement quand on a entendu.
+    def ecoute(c, hoche=0.0):
+        q = leve(N(), 'R', -1.0, aise['ecouter_haut'], aise['ecouter_pli'], vrille=1.35, avant=aise['ecouter_avant'])
+        doigts(q, 'R', ouverts=(1, 2, 3), angle=0.35)
+        _ajoute(q, 'head', [(Zf, 0.12 * c), (Xl, 0.05 * c + hoche)])
+        _ajoute(q, 'chest', [(Zf, 0.03 * c)])
+        for n, s in SIDES:
+            _ajoute(q, 'ear' + n, [(Zf, -s * 0.15 * c)])
+        return q
+    if 'ecouter' in voulus:
+        out.append(dict(nom='ecouter', genre='geste', quoi='il écoute, la main en cornet près de l\'oreille',
+                        images=[(0, N()), (16, ecoute(0.3)), (26, ecoute(1.0)), (52, ecoute(1.0)), (58, ecoute(1.0, 0.07)), (64, ecoute(1.0)), (80, N())]))
+
+    # prévenir : « pas avant la marée haute ! ». L'index levé devant l'épaule fait non de gauche à droite,
+    # la tête fait non avec lui, le buste se redresse un peu ; le visage reste aimable.
+    def previent(c):
+        q = leve(N(), 'R', -1.0, -0.2, aise['expliquer_pli'], vrille=1.35, avant=aise['expliquer_avant'])
+        doigts(q, 'R', ouverts=(1,))
+        _ajoute(q, 'upperArmR', [(Yu, aise['prevenir_doigt'] * c)])
+        _ajoute(q, 'head', [(Yu, 0.1 * c), (Xl, -0.03)])
+        _ajoute(q, 'chest', [(Xl, -0.03)])
+        return q
+    if 'prevenir' in voulus:
+        images = [(0, N()), (12, previent(0.0))]
+        for i in range(3):
+            images += [(18 + 12 * i, previent(1.0)), (24 + 12 * i, previent(-1.0))]
+        images += [(56, previent(0.0)), (72, N())]
+        out.append(dict(nom='prevenir', genre='geste', quoi='il prévient, l\'index levé qui fait non', images=images))
+
     if 'rire' in voulus:
         images = [(0, N()), (10, rit(0.0))]
         for i in range(5):
