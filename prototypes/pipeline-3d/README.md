@@ -59,7 +59,7 @@ atelier/fabrique/      la fabrique commune (ne dépend d'aucun personnage)
   verifier.py            le contrôle de fabrication
 atelier/personnages/   une description par personnage (barnabe, plume, margot, ondine, rosalie, hector, capitaine ;
                        rongeur.py est une base commune appelée par mila.py, milo.py, lucie.py, lucien.py, augustin.py,
-                       leo.py, lola.py, lili.py, lino.py, lulu.py)
+                       leo.py, lola.py, lili.py, lino.py, lulu.py ; castor.py, par firmin.py, brindille.py, copeau.py)
 atelier/pieces/        une description par vêtement en relief ou accessoire
 atelier/objets/        une description par objet ou meuble
 modele/<personnage>/   ce qui est fabriqué pour lui : lui, ses tenues peintes, ses pièces
@@ -474,6 +474,35 @@ Photo de famille aux vraies tailles et gestes : `/mnt/project-files/aventure/enf
   heurte une grosse tête) : leurs fichiers `scene/pomme-<nom>.json` servent seulement à ouvrir l'atelier, sans
   contrôle écrit ; leur premier vrai tableau (la fenêtre du moulin, lot PF) les contrôlera. Le poing de « hourra »
   n'est fermé qu'à 90 %. Répliques E1 à E6 proposées dans `repliques-pont-a-relire.md` (à relire).
+
+**Personnages 9 à 11, Firmin et les castors du barrage (21 décembre, lot PB du pont)**. Une base commune
+`atelier/personnages/castor.py` (partie de `rongeur.py` : même squelette, mêmes mains, même grain) et trois
+fichiers : `firmin.py` (gilet moutarde ouvert sur le ventre, ceinture à outils, crayon à l'oreille, plan roulé
+dans son étui sur le dos, parole 1,15), `brindille.py` et `copeau.py` (les deux aides, noms proposés : bretelles
+rouges, short et foulard à pois ; pull rayé vert et bonnet). Corps de castor : trapu, tête large, museau court et
+plat, grosse truffe, deux grandes dents orange, petites oreilles, ventre clair, queue plate en palette à écailles
+en losanges, grands pieds palmés. 29 essais propres sur 29 chacun ; pommes `scene/pomme-<nom>.json` propres.
+
+- *Généralisé* : **la nage**, pour tout personnage qui a `p.nage = True` (`mouvements.py`, réglages `NAGE`) :
+  `nager` (boucle : couché dans l'eau, la tête dehors, les jambes battent), `plonger` (geste joué sur la nage :
+  la queue claque, il disparaît, il remonte) et `queue` (debout, coup de queue sur le sol). **Règle de l'eau** :
+  en nage, la surface passe à y = 0 du personnage ; un tableau pose le nageur à la hauteur de l'eau. Un
+  mouvement peut avoir les **pieds libres** (`pieds: 'libres'` dans la fiche) : la fabrique coupe la contrainte
+  qui tient les pieds au sol (influence clé par clé), `poserPieds()` ne les remet pas, le contrôle ne compte pas
+  le sol pour ce corps. Un mouvement peut dire son **fond** (`fond: 'nager'`) : il se joue par-dessus lui.
+  L'atelier montre l'eau (et descend la caméra) quand le mouvement est dans l'eau. Ondine pourra nager à sa
+  prochaine fabrication (`p.nage = True`).
+- *Défaut de la chaîne corrigé* : les mouvements en **boucle** (balancer) n'étaient jamais joués ni contrôlés :
+  l'essai et l'atelier jouaient le repos à leur place. Ils sont maintenant joués comme fond. À la prochaine
+  fabrication d'un autre personnage, « balancer » sera vraiment contrôlé (il peut révéler un défaut).
+- *Propre à eux* : la palette (une `E` aplatie dans son propre repère, plus à plat que la racine), les dents (un
+  œuf devant la mâchoire, fendu au milieu), le clair du museau fondu en dégradé (un masque net faisait une
+  lisière carrée de profil), le crayon et l'étui en morceaux à part.
+- *Ce qui a coûté* : en nage, les pieds tournés vers le haut entraient dans la cuisse (on les tend dans le fil de
+  la jambe) ; chez les plus petits, les mains se touchaient devant (on écarte un peu les bras) ; penché, la main
+  touchait le ventre (`pencher_bras` 0,7).
+- *Limites* : la nage ne se déplace pas (le tableau fait avancer le nageur) ; pas d'éclaboussure ni de rides sur
+  l'eau (au décor de la rivière) ; aucune réplique écrite.
 
 **Objets du quai (21 décembre, avant le tableau 3)**. `atelier/objets/quai.py`, `caisses.py`,
 `bateau_loutres.py`, `lettre_violette.py` ; aperçu `quai.html` (`PAGE=quai`, `scene/quai.json`, objets posés,

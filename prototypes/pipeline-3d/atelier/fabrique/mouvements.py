@@ -321,6 +321,8 @@ def bibliotheque(p):
     out.append(dict(nom='derriere', genre='pose', quoi='il regarde derrière lui, par-dessus l\'épaule gauche',
                     images=[(0, N()), (10, _ajoute(N(), 'head', [(Yu, 0.3)])), (26, der)]))
     out += caractere(p, N, k, ch, aise, leve, doigts)
+    if getattr(p, 'nage', False):
+        out += nage(p, N, aise, k, ch)
     return out
 
 
@@ -426,4 +428,72 @@ def caractere(p, N, k, ch, aise, leve, doigts):
             images += [(14 + 6 * i, rit(1.0)), (17 + 6 * i, rit(0.0))]
         images.append((60, N()))
         out.append(dict(nom='rire', genre='geste', quoi='il rit, plié en deux', images=images))
+    return out
+
+
+# ── Dans l'eau (les castors, 21/12 ; pour tout personnage qui a p.nage = True) ────────────────────
+# Règle de l'eau : en nage, la surface passe à y = 0 du personnage (là où étaient ses pieds debout).
+# Le tableau pose donc un nageur à la hauteur de l'eau ; le corps est dessous, la tête dehors.
+# Ces mouvements ont les pieds libres (`pieds='libres'` : ni la fabrique ni le jeu ne les gardent
+# au sol) ; ceux qui partent de la nage le disent (`fond='nager'`) : on les joue par-dessus elle.
+NAGE = dict(
+    nage_corps=1.25,     # de combien le corps bascule vers l'avant (couché dans l'eau)
+    nage_buste=-0.45,    # le buste se relève
+    nage_tete=-0.6,      # la tête se relève encore : elle regarde devant, hors de l'eau
+    nage_queue=-0.75,    # la queue se rabat pour filer droit derrière
+)
+
+
+def nage(p, N, aise, k, ch):
+    a = dict(NAGE, **aise)
+    L = p.mes['cuisse'] + p.mes['jambe']
+    cou = p.mes['taille'] + p.mes['cou']
+    # le bassin descend pour que le cou soit à fleur d'eau, et recule pour que la tête reste au-dessus de la place
+    descend = -(p.HIPS[1] + cou * 0.6)
+    recul = -cou * 0.55
+
+    def nageur(c=0.0, plus=None):
+        """La nage à l'instant c (-1 à 1 : les jambes battent, les pattes avant pagaient un peu)."""
+        q = N()
+        _ajoute(q, 'hips', [(Xl, a['nage_corps'])], (0, descend + 0.006 * k * c, recul))
+        _ajoute(q, 'chest', [(Xl, a['nage_buste'])])
+        _ajoute(q, 'head', [(Xl, a['nage_tete'] + 0.03 * c)])
+        _ajoute(q, 'tail', [(Xl, a['nage_queue'] + 0.2 * c)])
+        for n, s in SIDES:
+            e = c if n == 'L' else -c
+            _ajoute(q, 'thigh' + n, [(Xl, -0.15 + 0.35 * e)])
+            _ajoute(q, 'shin' + n, [(Xl, 0.2 + 0.2 * e)])
+            _ajoute(q, 'foot' + n, [(Xl, 1.0)])                  # les pieds palmés tendus dans le fil de la jambe, ils poussent l'eau
+            _ajoute(q, 'upperArm' + n, [(Xl, -0.35 + 0.12 * e), (Zf, s * 0.06)])
+            _ajoute(q, 'foreArm' + n, [(ch[n], 0.9)])
+            _ajoute(q, 'ear' + n, [(Zf, -s * 0.05)])
+        for os_, rots in (plus or {}).items():
+            _ajoute(q, os_, rots[0], rots[1] if len(rots) > 1 else None)
+        return q
+    out = []
+    images = [(0, nageur(0.0))]
+    for i in range(4):
+        images.append((8 + 15 * i, nageur(1.0 if i % 2 == 0 else -1.0)))
+    images.append((68, nageur(0.0)))
+    out.append(dict(nom='nager', genre='boucle', pieds='libres', quoi='il nage, la tête hors de l\'eau',
+                    images=images))
+
+    # plonger : depuis la nage, il pique du nez, la queue claque l'eau, il disparaît puis remonte.
+    def pique(u, queue, bas):
+        return nageur(0.0, {'hips': ([(Xl, 0.75 * u)], (0, descend - bas, recul + 0.25 * k * u)),
+                            'head': ([(Xl, 0.45 * u)],), 'tail': ([(Xl, queue)],)})
+    out.append(dict(nom='plonger', genre='geste', pieds='libres', fond='nager', quoi='il plonge : la queue claque l\'eau, il disparaît, il remonte',
+                    images=[(0, nageur(0.0)), (10, pique(0.5, 0.6, 0.05 * k)), (18, pique(1.0, 1.3, 0.2 * k)), (22, pique(1.0, 0.0, 0.35 * k)),
+                            (40, pique(1.0, 0.0, 0.85 * k)), (60, pique(0.4, 0.2, 0.45 * k)), (78, nageur(0.0))]))
+
+    # coup de queue, debout : il lève la queue et la rabat d'un coup sur le sol (l'alerte des castors).
+    def queue(h, b=0.0):
+        q = N()
+        _ajoute(q, 'tail', [(Xl, h)])
+        _ajoute(q, 'hips', [(Xl, 0.06 * b)], (0, -0.015 * k * b, 0))
+        _ajoute(q, 'chest', [(Xl, 0.05 * b)])
+        _ajoute(q, 'head', [(Xl, -0.05 * b)])
+        return q
+    out.append(dict(nom='queue', genre='geste', quoi='coup de queue : il la lève et la rabat d\'un coup sur le sol',
+                    images=[(0, N()), (12, queue(1.1, 1.0)), (18, queue(1.15, 1.0)), (21, queue(-0.08, -0.4)), (26, queue(0.05, 0.0)), (44, N())]))
     return out

@@ -10,5 +10,6 @@
  {"elev":0.87,"azim":0,"vrille":0,"pole":0,"penchePlus":0,"avance":-0.06,"tete":1,"montre":0},
  {"elev":1.15,"azim":0,"vrille":-0.35,"pole":0,"penchePlus":0,"avance":0,"tete":1,"montre":0},
  {"elev":0.87,"azim":0,"vrille":0,"pole":0,"penchePlus":0,"avance":0.06,"tete":1,"montre":0},
- {"elev":0.87,"azim":0,"vrille":-0.35,"pole":0,"penchePlus":0,"avance":0.06,"tete":1,"montre":0}
+ {"elev":0.87,"azim":0,"vrille":-0.35,"pole":0,"penchePlus":0,"avance":0.06,"tete":1,"montre":0},
+ {"elev":0.87,"azim":0,"vrille":0,"pole":0,"penchePlus":0,"avance":0.06,"tete":0.6,"montre":0}
 ]
