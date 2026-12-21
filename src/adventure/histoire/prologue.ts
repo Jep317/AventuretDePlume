@@ -141,6 +141,12 @@ export const MOMENTS_PROLOGUE: Moment[] = [
       { t: 'defi', defi: 'lettre-violette-1' },
       { t: 'dit', qui: 'margot', texte: 'Mirabou ? Tu y es ! Va voir Barnabé à la poste, il a des ennuis.' },
       { t: 'dit', qui: 'plume', texte: 'Merci ! En route pour la poste !', cle: 'R8' },
+      // Le coup de vent du quai (validé par Jérémie le 21/12 à 15 h 09) : on voit les lettres de Barnabé s'envoler et
+      // Margot partir derrière elles ; c'est pour cela qu'elle ne fait que passer à la poste, avec son mot (fin-du-tri).
+      { t: 'temps', montre: 'un coup de vent : des lettres passent au-dessus du quai' },
+      { t: 'dit', qui: 'margot', texte: 'Oh ! Des lettres qui volent ! Je les suis !', cle: 'R8a' },
+      { t: 'temps', montre: 'Margot s’envole derrière les lettres' },
+      { t: 'dit', qui: 'plume', texte: 'Margot, attends !', cle: 'R8b' },
       { t: 'effets', effets: [{ evenement: 'arrivee' }, { apprendre: 'indice.encre-violette' }, { apprendre: 'indice.grosses-lettres' }] },
     ],
   },
@@ -195,9 +201,13 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     fois: 'une',
     si: { joue: 'trier.l3' },
     pas: [
-      { t: 'dit', qui: 'barnabe', texte: 'Pas mal. Le vent a emporté les autres. Margot sait où.' },
-      { t: 'dit', qui: 'margot', texte: 'Courrier spécial de Margot !', cle: 'V1' },
-      { t: 'temps', montre: 'Margot glisse un petit mot sous la porte' },
+      // Margot a suivi les lettres depuis le quai (R8a) : elle passe en volant par la porte ouverte, sans se poser,
+      // parce qu'elle court encore après la dernière ; c'est pour cela qu'elle écrit (validé par Jérémie le 21/12 à 15 h 09).
+      { t: 'dit', qui: 'barnabe', texte: 'Pas mal. Le vent a emporté les autres.' },
+      { t: 'dit', qui: 'plume', texte: 'Je les ai vues voler ! Margot les a suivies !', cle: 'V0' },
+      { t: 'temps', montre: 'Margot entre en volant par la porte ouverte, sans se poser' },
+      { t: 'dit', qui: 'margot', texte: 'Je ne peux pas m’arrêter, il y en a une qui file vers le port ! Tout est dans mon mot !', cle: 'V1' },
+      { t: 'temps', montre: 'le mot tombe de son bec ; Margot repart par la porte' },
       { t: 'dit', qui: 'plume', texte: 'Un mot de Margot ! Lis-le : où sont les lettres envolées ?', consigne: true, cle: 'V2' },
       { t: 'defi', defi: 'indices-de-margot' },
       { t: 'effets', effets: [{ donner: 'lettre.l1' }, { donner: 'lettre.l2' }, { donner: 'lettre.l3' }, { apprendre: 'indices-de-margot.lus' }] },

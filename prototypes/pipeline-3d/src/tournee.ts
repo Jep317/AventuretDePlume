@@ -1,5 +1,5 @@
 // La tournée du village, JOUABLE (lot J) : les tableaux T1 à T6 de la fin du prologue, branchés sur le moteur.
-//   T1 poste, fin du tri : Barnabé, le mot de Margot glissé sous la porte, l'enfant le lit ;
+//   T1 poste, fin du tri : Barnabé, Margot passe en volant sans se poser et lâche son mot, l'enfant le lit ;
 //   T2 place : on regarde sous le banc (la fontaine, le panneau : rien, « relis le mot ») ;
 //   T3 rue de Mirabou : le tilleul (petit vol), les cinq boîtes : on choisit une lettre dans la sacoche (en bas),
 //      on touche la boîte ; le drapeau se lève, l'habitant remercie ; la mauvaise boîte : l'habitant le dit ;
@@ -45,15 +45,16 @@ import { Personnage, Piece, type FichePiece } from './personnage'
 import { Sautiller, VIF, Vivant, vivre } from './vie'
 import { Masque } from './masque'
 import { Voix } from './voix'
+import { PassageMargot } from './passage-margot'
 import './page.css'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
 import './tri.css'
 import './arrivee.css'
 
 // Les habitants de la tournée (lots F et G) : ceux qui sont fabriqués entrent dans la page.
-const GLB = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien}.glb', '../modele/barnabe/{barnabe,platre}.glb', '../modele/plume/{plume,sacoche,casquette}.glb', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.glb', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien}.png', '../modele/barnabe/{barnabe,platre}.png', '../modele/plume/{plume,sacoche,casquette}.png', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.png', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien}.json', '../modele/barnabe/{barnabe,platre}.json', '../modele/plume/{plume,sacoche,casquette}.json', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.json', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien}.glb', '../modele/barnabe/{barnabe,platre}.glb', '../modele/plume/{plume,sacoche,casquette}.glb', '../modele/margot/margot.glb', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.glb', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien}.png', '../modele/barnabe/{barnabe,platre}.png', '../modele/plume/{plume,sacoche,casquette}.png', '../modele/margot/margot.png', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.png', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien}.json', '../modele/barnabe/{barnabe,platre}.json', '../modele/plume/{plume,sacoche,casquette}.json', '../modele/margot/margot.json', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.json', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const DECLS = import.meta.glob('../scene/*.lieu.json', { import: 'default', eager: true }) as Record<string, unknown>
 const FICHIERS_DECOR = import.meta.glob('../scene/{place,rue,boulangerie,quai,poste}.decor.json', { import: 'default', eager: true }) as Record<string, unknown>
 const fichierDecor = (nom: string) => FICHIERS_DECOR[`../scene/${nom}.decor.json`]
@@ -128,6 +129,10 @@ const sac = plume.porter(await Piece.lire(await res.glb('plume/sacoche.glb'), (a
 sac.material = new MeshStandardMaterial({ map: await R.image(PNG['../modele/plume/sacoche.png']), roughness: 0.82 })
 sac.castShadow = sac.receiveShadow = true
 const viePlume = new Vivant(plume, { graine: 5 })
+// Margot, qui ne fait que passer à la poste (fin du tri) : src/passage-margot.ts.
+const TM = await Tableau.monter({ nom: 'Margot', meubles: [], objets: [], personnages: [{ id: 'margot', modele: 'margot', en: [0, 0] }], jeu: 0.002 }, res)
+await R.habiller(TM, (c) => PNG['../modele/' + c])
+const margot = new PassageMargot(TM.persos.get('margot')!)
 
 // ─── Les décors : montés la première fois qu'on y va, gardés ensuite ─────────────────────────────
 interface Gens { b: Personnage; vie: Vivant }
@@ -188,7 +193,7 @@ async function monterDecor(cle: string): Promise<Decor> {
     plancher.position.y = -0.001
     plancher.receiveShadow = true
     g.add(plancher)
-    // Le mot de Margot (T1) : une petite feuille qui glisse sous la porte.
+    // Le mot de Margot (T1) : une petite feuille, lâchée par Margot en passant.
     const mot = new Mesh(new BoxGeometry(0.16, 0.004, 0.11), new MeshStandardMaterial({ color: '#FFF6DC', roughness: 0.9 }))
     mot.visible = false
     mot.castShadow = true
@@ -620,12 +625,16 @@ const humeurs = new Map<string, Record<string, number>>()
 /** Ce que montre un pas « temps » : quelques mises en scène connues, sinon un court temps. */
 async function temps(n: number, m: Moment, montre: string): Promise<void> {
   noter(`(temps) ${montre}`)
+  if (m.id === 'fin-du-tri' && !montre.includes('repart')) {
+    // Margot entre en volant par la porte ouverte ; elle reste en l'air (sa réplique vient ensuite).
+    await margot.entrer()
+    encore(n)
+    return
+  }
   if (m.id === 'fin-du-tri') {
-    // Le mot de Margot glisse sous la porte ; Plume va le ramasser.
+    // Elle lâche son mot et repart ; Plume va le ramasser.
     const mot = decor!.objet('mot')!.racine
-    mot.visible = true
-    glisse = { t: 0, de: new Vector3(1.95, 0.003, 0.05), a: new Vector3(1.45, 0.003, 0.05) }
-    await attendre(1.4)
+    await margot.repartir(mot)
     encore(n)
     await allerVers(n, { vers: '', objets: ['mot'] }, 0.3)
     void viePlume.jouer('accroupir')
@@ -651,7 +660,6 @@ async function temps(n: number, m: Moment, montre: string): Promise<void> {
   await attendre(1.2)
 }
 let casquette: Object3D | null = null
-let glisse: { t: number; de: Vector3; a: Vector3 } | null = null
 
 /** Ce qui se voit quand le moteur a répondu au geste (avant la suite du moment). */
 async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promise<void> {
@@ -814,7 +822,7 @@ async function commencer(choix = false): Promise<void> {
   prises.clear()
   choisie = null
   vol = null
-  glisse = null
+  margot.effacer()
   if (casquette) { plume.retirer('casquette'); casquette = null }
   $('#lecture').hidden = true
   aLu = null
@@ -901,18 +909,14 @@ function image(dt: number): void {
     if (u >= 0.42 && vol.enHaut) { vol.enHaut(); vol.enHaut = undefined }
     if (u >= 1) { plume.racine.position.y = 0; const f = vol.tenir; vol = null; f() }
   }
-  // Le mot de Margot glisse sous la porte.
-  if (glisse && decor) {
-    glisse.t = Math.min(1, glisse.t + dt / 1.2)
-    decor.objet('mot')?.racine.position.lerpVectors(glisse.de, glisse.a, 1 - (1 - glisse.t) ** 2)
-  }
+  margot.image(dt, horloge, tete(plume), voix.bouche('margot', margot.b.fiche.parole?.rythme, Personnage.parole))
   plume.racine.rotation.y = lacet
   plume.racine.updateMatrixWorld(true)
   // Qui parle est regardé ; sinon Plume regarde où elle va, ou le premier habitant, ou la caméra ; chacun la suit des yeux.
   const parleur = voix.parle && voix.parle.qui !== 'plume' ? decor?.gens.get(voix.parle.qui) : undefined
   const premier = decor?.gens.values().next().value as Gens | undefined
   const devant0 = plume.racine.position.clone().add(new Vector3(Math.sin(lacet), 0.45, Math.cos(lacet)))
-  const regardPlume = trajet ? devant0 : parleur ? tete(parleur.b) : premier ? tete(premier.b) : R.camera.position
+  const regardPlume = trajet ? devant0 : margot.b.racine.visible ? tete(margot.b) : parleur ? tete(parleur.b) : premier ? tete(premier.b) : R.camera.position
   vivre(plume, viePlume, { t: horloge, plus: accroupi > 0.001 ? [{ nom: 'accroupir', u: accroupi }] : [], regard: regardPlume, ecoute: !!voix.parle, humeur: { content: 0.6 }, bouche: voix.bouche('plume', plume.fiche.parole?.rythme, Personnage.parole) })
   for (const [id, g] of decor?.gens ?? []) {
     g.vie.image(dt)
