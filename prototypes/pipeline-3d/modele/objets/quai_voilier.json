@@ -1,0 +1,1 @@
+{"id":"quai_voilier","nom":"Voilier","genre":"objet","images":{"":"quai_voilier.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":58,"triangles":76,"os":0,"image":[128,128],"formes":7,"blender":"5.3.1","glb":6376,"png":1062,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.573}}

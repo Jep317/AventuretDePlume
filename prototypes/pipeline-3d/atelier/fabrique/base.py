@@ -132,6 +132,19 @@ def torus_mesh(major, minor, nu=36, nv=12):
     return np.array(verts), np.array(faces)
 
 
+def cylinder_mesh(nu=20):
+    """Cylindre fermé de rayon 1, de y = 0 à y = 1 (faces vers l'extérieur)."""
+    th = 2 * np.pi * np.arange(nu) / nu
+    ring = np.stack([np.cos(th), np.zeros(nu), np.sin(th)], axis=1)
+    verts = np.concatenate([ring, ring + [0, 1, 0], [[0, 0, 0], [0, 1, 0]]])
+    cb, ct = 2 * nu, 2 * nu + 1
+    faces = []
+    for j in range(nu):
+        k = (j + 1) % nu
+        faces += [(j, nu + k, k), (j, nu + j, nu + k), (ct, nu + k, nu + j), (cb, j, k)]
+    return verts, np.array(faces)
+
+
 def patch_mesh(n_i, n_j, alpha0, alpha1, beta0, beta1):
     """Un quartier de boule : alpha autour de l'axe x (la charnière), beta en hauteur."""
     verts, faces = [], []
@@ -164,6 +177,8 @@ class Part:
 
     k = 'e' œuf (centre c, rayons r, orientation R)
         'c' boudin (bouts a et b, rayons ra et rb ; `plat` l'aplatit le long de `face`)
+        'y' cylindre à fonds plats (bouts a et b, rayons ra et rb : un tronc de cône si différents ;
+            `cotes` : nombre de côtés). Pour les meubles et les décors (tonneau, poteau, phare).
         't' anneau (centre c, grand rayon M, petit rayon m, orientation R : l'axe est y)
         'b' boîte (centre c, demi-côtés r, orientation R)
     proxy  : genre du volume de contrôle ('corps', 'membre', 'doigt', 'souple', 'objet', 'meuble'),
@@ -186,6 +201,9 @@ class Part:
             self.c, self.r = np.asarray(self.c, float), np.asarray(self.r, float)
             self.R = np.asarray(kw.get('R', np.eye(3)), float)
             self.taille = float(min(self.r))
+        elif k == 'y':
+            self.a, self.b = np.asarray(self.a, float), np.asarray(self.b, float)
+            self.taille = float(min(self.ra, self.rb))
         elif k == 'c':
             self.a, self.b = np.asarray(self.a, float), np.asarray(self.b, float)
             self.taille = float(min(self.ra, self.rb)) * self.plat
@@ -196,7 +214,7 @@ class Part:
             self.c = np.asarray(self.c, float)
             self.R = np.asarray(kw.get('R', np.eye(3)), float)
             self.taille = float(self.m)
-        gros = max(self.ra, self.rb) if k == 'c' else (float(np.mean(self.r)) if k in 'eb' else self.m)
+        gros = max(self.ra, self.rb) if k in 'cy' else (float(np.mean(self.r)) if k in 'eb' else self.m)
         self.sig = sig or max(0.08 * gros, 0.0012)
 
     def sdf(self, P):
@@ -208,6 +226,15 @@ class Part:
         if self.k == 'b':
             q = np.abs((P - self.c) @ self.R) - self.r
             return np.linalg.norm(np.maximum(q, 0), axis=1) + np.minimum(q.max(axis=1), 0)
+        if self.k == 'y':
+            ab = self.b - self.a
+            n = float(np.linalg.norm(ab))
+            h = (P - self.a) @ (ab / n)
+            t = np.clip(h / n, 0, 1)
+            radial = np.linalg.norm(P - self.a - h[:, None] * (ab / n), axis=1) - (self.ra + (self.rb - self.ra) * t)
+            axial = np.abs(h - n / 2) - n / 2
+            q = np.stack([np.maximum(radial, 0), np.maximum(axial, 0)], axis=1)
+            return np.linalg.norm(q, axis=1) + np.minimum(np.maximum(radial, axial), 0)
         if self.k == 'c':
             if self.plat != 1.0:
                 s = np.array([1, 1, 1 / self.plat])
@@ -229,6 +256,13 @@ class Part:
         if self.k == 'b':
             v, f = box_mesh()
             return self.c + (v * self.r) @ self.R.T, f
+        if self.k == 'y':
+            v, f = cylinder_mesh(getattr(self, 'cotes', max(8, round(20 * q))))
+            F = frame_y(self.b - self.a, V(0.0123, 0.31, 1))
+            n = float(np.linalg.norm(self.b - self.a))
+            r = self.ra + (self.rb - self.ra) * v[:, 1]
+            w = np.stack([v[:, 0] * r, v[:, 1] * n, v[:, 2] * r], axis=1)
+            return self.a + w @ F.T, f
         if self.k == 'c':
             v, f = sphere_mesh(max(8, round(20 * q)), max(4, 2 * round(5 * q)))
             F = self.F if self.plat != 1.0 else frame_y(self.b - self.a, V(0.0123, 0.31, 1))
@@ -245,11 +279,11 @@ class Part:
 
     def volume(self, prefixe=''):
         """Le volume de contrôle de la forme, tel qu'il est écrit dans la fiche."""
-        d = dict(id=prefixe + self.nom, os=self.os, partie=self.partie or 'objet', genre=self.proxy, k=self.k if self.k != 't' else 'e',
+        d = dict(id=prefixe + self.nom, os=self.os, partie=self.partie or 'objet', genre=self.proxy, k={'t': 'e', 'y': 'c'}.get(self.k, self.k),
                  couleur=int(round(self.couleur[0] * 255)) << 16 | int(round(self.couleur[1] * 255)) << 8 | int(round(self.couleur[2] * 255)))
         if self.k in 'eb':
             d.update(c=L(self.c), r=L(self.r), R=L(self.R))
-        elif self.k == 'c':
+        elif self.k in 'cy':
             d.update(a=L(self.a), b=L(self.b), r=round((self.ra + self.rb) / 2 * (1 + self.plat) / 2, 5))
             if self.plat != 1.0:                                   # un boudin aplati : son vrai rayon, de combien et dans quel sens il est aplati
                 d.update(plein=round((self.ra + self.rb) / 2, 5), plat=self.plat, face=L(self.F[:, 2]))
@@ -264,6 +298,11 @@ def E(nom, os_, c, r, R=None, **kw):
 
 def C(nom, os_, a, b, ra, rb=None, **kw):
     return Part(nom, os_, 'c', a=a, b=b, ra=ra, rb=ra if rb is None else rb, **kw)
+
+
+def Cy(nom, os_, a, b, ra, rb=None, **kw):
+    """Un cylindre à fonds plats (ou un tronc de cône), de a à b."""
+    return Part(nom, os_, 'y', a=a, b=b, ra=ra, rb=ra if rb is None else rb, **kw)
 
 
 def T(nom, os_, c, M, m, R=None, **kw):

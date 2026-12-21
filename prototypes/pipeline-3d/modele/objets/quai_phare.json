@@ -1,0 +1,1 @@
+{"id":"quai_phare","nom":"Phare sur son rocher","genre":"objet","images":{"":"quai_phare.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":413,"triangles":786,"os":0,"image":[256,256],"formes":10,"blender":"5.3.1","glb":56576,"png":3750,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.635}}
