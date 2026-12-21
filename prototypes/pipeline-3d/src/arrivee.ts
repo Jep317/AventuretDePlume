@@ -11,7 +11,7 @@
 // « arrivee ») : la page les prend au moteur, dans son ordre, par leur repère (`cle`) ; elle n'écrit aucun texte.
 // Modules communs : src/voix.ts (file de paroles), src/camera.ts (travellings), src/vie.ts (repos vivant, sauts).
 import {
-  CapsuleGeometry, Color, CylinderGeometry, Fog, Group, Mesh, MeshStandardMaterial, Quaternion, SphereGeometry, Vector3,
+  CapsuleGeometry, Color, CylinderGeometry, Fog, Group, Mesh, MeshStandardMaterial, Quaternion, Raycaster, SphereGeometry, Vector2, Vector3,
   type Object3D,
 } from 'three'
 import { listActions, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
@@ -25,6 +25,7 @@ import { Camera, type Vue } from './camera'
 import { depart, ENCHAINE, signalerFin } from './enchaine'
 import { plaque, poser } from './etiquette'
 import { entre, lisse } from './gestes'
+import { depart as cheminDe, lireLieu, Navigation, type ObjetLieu, type Touchable } from './navigation'
 import { Personnage, type Couche } from './personnage'
 import { octets, rendu } from './rendu'
 import { SortirMontrer, T as SORTIR } from './sortir'
@@ -44,6 +45,8 @@ const FICHES = import.meta.glob(['../modele/{plume/plume,margot/margot,ondine/on
 // Le décor du quai et de la mer (lot A) : autour de la zone de jeu, jamais jugé ; « scene: mer » pour l'ouverture.
 const DECOR = lireDecor((await import('../scene/quai.decor.json')).default)
 const DEF0 = (await import('../scene/arrivee.json')).default as unknown as DefTableau
+// Le quai tel que la navigation commune le connaît (src/navigation.ts) : à la fin, l'enfant y touche le chemin de la poste.
+const LIEU_QUAI = lireLieu((await import('../scene/quai.lieu.json')).default)
 // Le tableau contrôlé (scene/arrivee.json) reste tel quel ; le décor s'ajoute à ses meubles.
 const DEF = ajouterDecor(DEF0, DECOR)
 // Ondine (lot E) à sa place de barreuse sur le bateau ; seulement dans cette page (arrivee.json reste tel quel).
@@ -159,6 +162,7 @@ const VUES: Record<string, Vue> = {
   details: [-0.5, 1.3, 3.0, -2.0, 0.35, 0.4],          // le coin du pêcheur, à gauche
   details2: [1.0, 1.3, 3.0, 2.3, 0.45, -0.2],          // le côté de la poste, à droite
   depart: [0.2, 1.4, 3.6, 0.9, 0.3, 0.0],
+  chemin: [0.7, 1.55, 4.0, 1.5, 0.35, -0.1],           // Plume, le poteau indicateur et la rue qui monte au village
   vent: [0.4, 1.7, 5.4, 0.6, 1.0, -1.0],               // le coup de vent : le quai et le ciel au-dessus
 }
 /** Une vue donnée dans le repère du bateau (x vers la proue), là où il est maintenant. */
@@ -582,6 +586,8 @@ async function commencer(): Promise<void> {
   noter(`partie neuve, version ${VERSION}`)
   P.trajet = M.trajet = null
   volMargot.poser()
+  touche = null
+  nav.cacher()
   sortirT = -1
   lettre.racine.visible = false
   lecture = false
@@ -696,11 +702,11 @@ async function jouerReplique(n: number, cle: string, ensuite: readonly { t: stri
   } else if (cle === 'R8a') {
     await coupDeVent(n)
   } else if (cle === 'R8b') {
-    // Plume la rappelle, trop tard ; elle part à la poste.
+    // Plume la rappelle, trop tard ; c'est l'enfant qui l'emmène à la poste, en touchant le chemin (le panneau, la rue).
     P.regard = () => tete(margot)
     await replique('R8b')
     encore(n)
-    await partir(n)
+    await versLaPoste(n)
   } else {
     await replique(cle)
   }
@@ -761,19 +767,63 @@ async function coupDeVent(n: number): Promise<void> {
   encore(n)
 }
 
-/** Plume part vers la poste en sautillant (après R8b) ; fondu. */
-async function partir(n: number): Promise<void> {
-  etape = 'depart'
+// ─── Aller à la poste en touchant l'image (navigation commune, src/navigation.ts) ────────────────────
+// Jérémie (21/12 23 h 30) : pas de bouton « Aller à la poste » ; on touche le décor, le panneau ou la rue en direction
+// de la poste. Rien ne désigne la réponse : à la souris, ce qui se touche s'éclaire au survol ; Plume regarde le panneau.
+const nav = new Navigation()
+R.monde.add(nav.groupe)
+const decorDe = (nom: string): ObjetLieu | undefined => {
+  const o = T.meubles.get(nom) ?? decors.find((x) => x.d.objet === nom)?.o
+  return o && { racine: o.racine, zones: o.fiche.zones }
+}
+const VERS_POSTE = 'village.place'          // le chemin du quai qui monte au village, où est la poste
+let touche: ((t: Touchable) => void) | null = null
+
+/** L'enfant touche le panneau ou la rue ; Plume y va en petits sauts ; fondu. */
+async function versLaPoste(n: number): Promise<void> {
+  etape = 'chemin'
   P.humeur = { content: 1 }
-  void cam.aller(VUES.depart, 2.5)
-  const chemin = [quai.clone(), new Vector3(0.3, 0, 0.55), new Vector3(0.65, 0, 0.65), new Vector3(1.0, 0, 0.7), new Vector3(1.3, 0, 0.72), new Vector3(1.6, 0, 0.72)]
+  void cam.aller(VUES.chemin, 2.2)
+  const poteau = decorDe('quai_poteau')!.racine
+  P.regard = () => poteau.getWorldPosition(new Vector3()).add(new Vector3(0, 0.8, 0))
+  tourner(P, lacetVers(plume.racine.position, poteau.position))
+  nav.montrer(LIEU_QUAI, new Set([VERS_POSTE]), decorDe)
+  noter('le chemin de la poste se touche (le panneau, la rue)')
+  const t = await new Promise<Touchable>((r) => (touche = r))
+  encore(n)
+  nav.cacher()
+  canvas.style.cursor = ''
+  etape = 'depart'
+  noter("l'enfant a touché le chemin de la poste")
   P.regard = () => plume.racine.position.clone().add(new Vector3(2, 0.6, 0))
-  M.regard = () => tete(plume)
-  await deplacer(P, { s: new Sautiller(chemin), t: 0 })
+  await deplacer(P, { s: new Sautiller(cheminDe(t, plume.racine.position)), t: 0 })
   encore(n)
   await fondu(1)
   encore(n)
 }
+// Toucher (le doigt ou la souris) ; à la souris seulement, le survol éclaire un peu et met la main.
+const rayon = new Raycaster()
+let appui: { x: number; y: number } | null = null
+const versRayon = (e: PointerEvent) => {
+  const r = canvas.getBoundingClientRect()
+  rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
+}
+canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse') return
+  versRayon(e)
+  canvas.style.cursor = nav.survoler(touche ? rayon : null) ? 'pointer' : ''
+})
+canvas.addEventListener('pointerleave', () => { nav.survoler(null); canvas.style.cursor = '' })
+canvas.addEventListener('pointerup', (e) => {
+  if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8 || !touche) return
+  versRayon(e)
+  const t = nav.toucher(rayon)
+  if (!t) return
+  const f = touche
+  touche = null
+  f(t)
+})
 
 /** La fin : la suite est à la poste. */
 async function finir(n: number): Promise<void> {
@@ -813,6 +863,7 @@ function image(dt: number): void {
   ondine.image(dt)
   jouerPlume(dt)
   jouerMargot(dt)
+  nav.image()
   noir += Math.sign(noirVise - noir) * Math.min(Math.abs(noirVise - noir), dt / 0.7)
   $('#fondu').style.opacity = String(noir)
   if (noirTenir && noir === noirVise) { const t = noirTenir; noirTenir = null; t() }
@@ -832,6 +883,9 @@ declare global { interface Window { arrivee: unknown } }
 window.arrivee = {
   etat: () => ({ etape, scene, moment: attente?.moment.id ?? null, rang: attente?.rang ?? null, pas: attente?.pas.t ?? null, lecture, joues: { ...(etat?.joues ?? {}) }, fin: !$('#fin').hidden, lettreVisible: lettre.racine.visible, texte: $('#texte-lettre').textContent, parle: voix.parle?.qui ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, temps: horloge }),
   camera: (v: number[]) => R.cadrer(v),
+  // Ce qui se touche maintenant, et où le toucher à l'écran (le robot touche le chemin de la poste comme l'enfant).
+  ouverts: () => (touche ? nav.ouverts.map((t) => t.vers) : []),
+  ecran: (vers: string) => nav.ecran(vers, R.camera, canvas),
   vues: { quai: VUES, mer: () => Object.fromEntries(Object.entries(MER).map(([k, v]) => [k, vueBateau(v)])) },
   // Arrêter l'horloge (captures sans attendre) ; avancer de dt pas à pas.
   figer: () => R.renderer.setAnimationLoop(null),
