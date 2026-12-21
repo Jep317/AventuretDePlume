@@ -1,0 +1,131 @@
+{
+ "nom": "En mer : Ondine à la barre (main gauche), elle montre l'île et salue ; Plume sur le pont avant, elle sursaute de joie et lui répond",
+ "images": 540,
+ "points": 49067,
+ "traversees": 0,
+ "endroits": [],
+ "pliures": [
+  {
+   "quoi": "pliure ondine : (upperArmR) × chest.buste",
+   "max": 0.0282472673072615,
+   "duree": 3.4833333333333334,
+   "quand": 8.533333333333333
+  },
+  {
+   "quoi": "pliure ondine : (foreArmL) × handL.paumeL",
+   "max": 0.01712791874405991,
+   "duree": 9,
+   "quand": 2.183333333333333
+  },
+  {
+   "quoi": "pliure plume : (head) × chest.buste",
+   "max": 0.01621331893126068,
+   "duree": 1.7,
+   "quand": 5.633333333333334
+  },
+  {
+   "quoi": "pliure plume : (upperArmR) × chest.buste",
+   "max": 0.015420654404116843,
+   "duree": 3.533333333333333,
+   "quand": 8.933333333333334
+  },
+  {
+   "quoi": "pliure ondine : (handL) × foreArmL.avantbrasL",
+   "max": 0.012969156279295915,
+   "duree": 9,
+   "quand": 2.183333333333333
+  },
+  {
+   "quoi": "pliure plume : (upperArmL) × chest.buste",
+   "max": 0.011990446585456218,
+   "duree": 1.7833333333333332,
+   "quand": 4.5
+  },
+  {
+   "quoi": "pliure ondine : (chest) × upperArmR.brasR",
+   "max": 0.011044696930764028,
+   "duree": 3.3,
+   "quand": 1.5
+  },
+  {
+   "quoi": "pliure plume : (chest) × hips.ventre",
+   "max": 0.007478911095308273,
+   "duree": 0.9333333333333333,
+   "quand": 6
+  },
+  {
+   "quoi": "pliure plume : (hips) × thighR.cuisseR",
+   "max": 0.006973892925303718,
+   "duree": 0.16666666666666666,
+   "quand": 3.2666666666666666
+  },
+  {
+   "quoi": "pliure ondine : (head) × chest.buste",
+   "max": 0.005872579253400118,
+   "duree": 2.0833333333333335,
+   "quand": 7.5
+  },
+  {
+   "quoi": "pliure ondine : (upperArmL) × chest.buste",
+   "max": 0.004014371154410791,
+   "duree": 7.5166666666666675,
+   "quand": 4.5
+  },
+  {
+   "quoi": "pliure plume : (upperArmL) × hips.ventre",
+   "max": 0.0037747440974942466,
+   "duree": 0.8,
+   "quand": 6
+  },
+  {
+   "quoi": "pliure plume : (hips) × shinL.jambeL",
+   "max": 0.003692099351755542,
+   "duree": 0.08333333333333333,
+   "quand": 3.2666666666666666
+  },
+  {
+   "quoi": "pliure plume : (upperArmR) × hips.ventre",
+   "max": 0.0035662059695713588,
+   "duree": 0.7,
+   "quand": 6
+  },
+  {
+   "quoi": "pliure plume : (hips) × thighL.cuisseL",
+   "max": 0.0032833598506014916,
+   "duree": 0.03333333333333333,
+   "quand": 3.2666666666666666
+  },
+  {
+   "quoi": "pliure plume : (hips) × shinR.jambeR",
+   "max": 0.0030092887208260748,
+   "duree": 0.016666666666666666,
+   "quand": 3.2666666666666666
+  }
+ ],
+ "prise": 0.000001160728181069906,
+ "glisse": 4.76956879574336e-7,
+ "horsPortee": 0,
+ "poignet": 1.1770095763668322,
+ "choix": {
+  "prise": "barre",
+  "fermeture": {
+   "doigts": [
+    1.0000000000000007,
+    0.8300000000000005,
+    1.0000000000000007
+   ],
+   "pouce": 1.0000000000000007
+  },
+  "portee": 0.93
+ },
+ "recherche": null,
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.07936024743084552,
+ "secondes": 33.6,
+ "propre": true
+}

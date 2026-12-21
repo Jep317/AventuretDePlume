@@ -22,6 +22,8 @@ export interface FicheObjet {
   etiquettes?: { nom: string; centre: [number, number, number]; largeur: number; hauteur: number; normale: [number, number, number]; haut?: [number, number, number] }[]
   /** Un décor (un lieu entier) : il reçoit les ombres sans en porter. */
   decor?: boolean
+  /** Les places où un personnage se tient sur ce meuble (la barreuse du bateau) : repère du meuble. */
+  places?: Record<string, { en: [number, number]; lacet: number; main?: 'L' | 'R' }>
 }
 
 /** Comment une main prend un objet (déclaré par l'atelier, atelier/objets/*.py). Selon le genre :
@@ -48,16 +50,21 @@ export interface Ressources {
 
 export interface DefTableau {
   nom: string
-  meubles: { id: string; objet: string; en: [number, number]; lacet?: number }[]
+  /** `y` : de combien le meuble est levé (un bateau à flot dont on met le pont au niveau du sol, pour y tenir debout). */
+  meubles: { id: string; objet: string; en: [number, number]; lacet?: number; y?: number }[]
   /** `sur` : le meuble où l'objet est posé ; sans `sur`, il est au sol en `en` (ou dans une main : c'est le geste qui le dit). */
   objets: { id: string; objet: string; sur?: string; en: [number, number]; echelle?: number }[]
-  /** Placé `devant` un meuble (tourné vers lui), ou `en` un point du sol, tourné de `lacet` (0 : il regarde vers le spectateur). */
-  personnages: { id: string; modele: string; tenue?: string; porte?: string[]; devant?: string; recul?: number; decale?: number; en?: [number, number]; lacet?: number }[]
+  /** Placé `devant` un meuble (tourné vers lui), ou `en` un point du sol, tourné de `lacet` (0 : il regarde vers le spectateur),
+   *  ou à une `place` déclarée par un meuble (`sur` : le meuble ; ex. la barreuse du bateau). */
+  personnages: { id: string; modele: string; tenue?: string; porte?: string[]; devant?: string; recul?: number; decale?: number; en?: [number, number]; lacet?: number; sur?: string; place?: string }[]
   /** Le geste joué. `prendre-montrer-reposer` : qui, objet, main. `donner-glisser` (src/donner.ts) : qui donne `objet`
    *  de sa `main` à `a`, qui le prend de sa `mainA` et le glisse dans la fente du meuble `dans` (la prise `fente`,
    *  « fente » si rien n'est dit : un meuble à plusieurs cases en a une par case). `sortir-montrer` (src/sortir.ts) :
-   *  qui sort `objet` de sa poche avec sa `main` et le montre (objet sans `sur` : c'est le geste qui le place). */
-  geste?: { qui: string; fait: 'prendre-montrer-reposer' | 'donner-glisser' | 'sortir-montrer'; objet: string; main: 'L' | 'R'; a?: string; mainA?: 'L' | 'R'; dans?: string; fente?: string }
+   *  qui sort `objet` de sa poche avec sa `main` et le montre (objet sans `sur` : c'est le geste qui le place). `tenir`
+   *  (src/tenir.ts) : qui garde sa `main` sur la prise `paume` du meuble `objet` (la barre) pendant que chacun joue ses
+   *  mouvements (`joue`), regarde et parle (`parle`). */
+  geste?: { qui: string; fait: 'prendre-montrer-reposer' | 'donner-glisser' | 'sortir-montrer' | 'tenir'; objet: string; main: 'L' | 'R'; a?: string; mainA?: 'L' | 'R'; dans?: string; fente?: string
+    duree?: number; joue?: Record<string, { nom: string; de: number; a?: number }[]>; parle?: { qui: string; de: number; a: number; vers?: string }[] }
   /** Jeu laissé entre la peau et l'objet, pour que rien n'entre dans rien. */
   jeu: number
 }
@@ -117,7 +124,7 @@ export class Tableau {
     }
     for (const m of def.meubles) {
       const o = await objet(m.id, m.objet, true)
-      o.position.set(m.en[0], 0, m.en[1])
+      o.position.set(m.en[0], m.y ?? 0, m.en[1])
       o.racine.rotation.y = m.lacet ?? 0
       o.racine.updateMatrixWorld(true)
       T.meubles.set(m.id, o)
@@ -147,7 +154,7 @@ export class Tableau {
     const a = m.appui()
     // Le milieu de l'appui (déclaré par l'atelier, dans le repère du meuble), puis `en` à partir de là.
     const c = new Vector3(a.centre?.[0] ?? 0, 0, a.centre?.[1] ?? 0).applyQuaternion(m.tour)
-    return new Vector3(m.position.x + c.x + d.en[0], a.hauteur + o.fiche.pose.hauteur * o.echelle, m.position.z + c.z + d.en[1])
+    return new Vector3(m.position.x + c.x + d.en[0], m.position.y + a.hauteur + o.fiche.pose.hauteur * o.echelle, m.position.z + c.z + d.en[1])
   }
 
   /** Place un personnage devant son meuble, tourné vers lui, avancé de `avance` vers le meuble. */
@@ -155,6 +162,18 @@ export class Tableau {
     const d = this.def.personnages.find((p) => p.id === id)!
     const p = this.persos.get(id)!
     const m = d.devant ? this.meubles.get(d.devant) : undefined
+    if (d.sur && d.place) {
+      // À une place du meuble : son point et son lacet suivent le meuble ; debout sur son appui.
+      const sur = this.meubles.get(d.sur)!
+      const pl = sur.fiche.places?.[d.place]
+      if (!pl) throw new Error(`« ${d.sur} » n'a pas de place « ${d.place} ».`)
+      const l = sur.racine.rotation.y + pl.lacet
+      const c = new Vector3(pl.en[0], 0, pl.en[1]).applyQuaternion(sur.tour).add(sur.position)
+      p.racine.position.set(c.x + Math.sin(l) * avance, sur.position.y + sur.appui().hauteur, c.z + Math.cos(l) * avance)
+      p.racine.rotation.y = l
+      p.racine.updateMatrixWorld(true)
+      return
+    }
     if (d.en) {
       // avancer, c'est aller droit devant soi : selon son lacet (0 : vers le spectateur, +z). Avant (audit du
       // 21/12), l'avance était ajoutée sur z monde, sans le lacet, et de signe contraire à la branche « devant ».

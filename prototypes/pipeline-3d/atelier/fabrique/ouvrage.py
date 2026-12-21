@@ -369,6 +369,11 @@ class Objet(Ouvrage):
             e['haut'] = list(haut)
         self.info.setdefault('etiquettes', []).append(e)
 
+    def place(self, nom, en, lacet=0.0, **kw):
+        """Une place où un personnage se tient sur le meuble (repère du meuble) : `en` (x, z) sur son appui,
+        tourné de `lacet` (0 : vers +z) ; `kw` : ce que la place demande (la main qui tient la barre…)."""
+        self.info.setdefault('places', {})[nom] = dict(en=[float(x) for x in en], lacet=float(lacet), **kw)
+
     def decor(self):
         """Un décor (un lieu entier) : le jeu ne lui fait pas porter d'ombre, il la reçoit."""
         self.info['decor'] = True
