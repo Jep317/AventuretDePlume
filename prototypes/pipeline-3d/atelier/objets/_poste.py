@@ -10,7 +10,7 @@ def grossir(o, maille=0.35):
     Les grandes (plus de 10 cm) en gardent assez pour rester rondes."""
     for p in o.parts():
         if p.k != 'b':
-            gros = max(p.ra, p.rb) if p.k == 'c' else (float(max(p.r)) if p.k == 'e' else p.M)
+            gros = max(p.ra, p.rb) if p.k in ('c', 'y') else (float(max(p.r)) if p.k == 'e' else p.M)
             p.maille = maille * 2 if gros > 0.1 else maille
 
 

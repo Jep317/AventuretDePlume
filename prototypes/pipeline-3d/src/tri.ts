@@ -39,9 +39,9 @@ import './page.css'
 import './tri.css'
 import './arrivee.css'
 
-const GLB = import.meta.glob(['../modele/barnabe/barnabe.glb', '../modele/plume/plume.glb', '../modele/objets/{lettre,casier_tri,poste,sacoche_main}.glb', '../modele/objets/poste_*.glb', '../modele/plume/sacoche.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/barnabe/barnabe.png', '../modele/plume/plume.png', '../modele/objets/{lettre,casier_tri,poste,sacoche_main}.png', '../modele/objets/poste_*.png', '../modele/plume/sacoche.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/barnabe/barnabe.json', '../modele/plume/plume.json', '../modele/objets/{lettre,casier_tri,poste,sacoche_main}.json', '../modele/objets/poste_*.json', '../modele/plume/sacoche.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/barnabe/barnabe.glb', '../modele/plume/plume.glb', '../modele/objets/{lettre,casier_tri,poste,sacoche_main}.glb', '../modele/objets/poste_*.glb', '../modele/plume/sacoche.glb', '../modele/barnabe/platre.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/barnabe/barnabe.png', '../modele/plume/plume.png', '../modele/objets/{lettre,casier_tri,poste,sacoche_main}.png', '../modele/objets/poste_*.png', '../modele/plume/sacoche.png', '../modele/barnabe/platre.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/barnabe/barnabe.json', '../modele/plume/plume.json', '../modele/objets/{lettre,casier_tri,poste,sacoche_main}.json', '../modele/objets/poste_*.json', '../modele/plume/sacoche.json', '../modele/barnabe/platre.json'], { import: 'default', eager: true }) as Record<string, unknown>
 // Le casier (scene/tri.json) et la sacoche tendue (scene/sacoche.json, même placement, contrôlé à part) ; le décor
 // de la poste (lot B, scene/poste.decor.json) s'ajoute aux meubles, loin des gestes (src/decor.ts).
 const DEF0 = structuredClone((await import('../scene/tri.json')).default) as unknown as DefTableau

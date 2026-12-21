@@ -23,7 +23,7 @@ export interface FicheObjet {
   /** Un décor (un lieu entier) : il reçoit les ombres sans en porter. */
   decor?: boolean
   /** Les places où un personnage se tient sur ce meuble (la barreuse du bateau) : repère du meuble. */
-  places?: Record<string, { en: [number, number]; lacet: number; main?: 'L' | 'R' }>
+  places?: Record<string, { en: [number, number]; lacet: number; main?: 'L' | 'R'; assise?: number }>
 }
 
 /** Comment une main prend un objet (déclaré par l'atelier, atelier/objets/*.py). Selon le genre :
@@ -56,7 +56,9 @@ export interface DefTableau {
   objets: { id: string; objet: string; sur?: string; en: [number, number]; echelle?: number }[]
   /** Placé `devant` un meuble (tourné vers lui), ou `en` un point du sol, tourné de `lacet` (0 : il regarde vers le spectateur),
    *  ou à une `place` déclarée par un meuble (`sur` : le meuble ; ex. la barreuse du bateau). */
-  personnages: { id: string; modele: string; tenue?: string; porte?: string[]; devant?: string; recul?: number; decale?: number; en?: [number, number]; lacet?: number; sur?: string; place?: string }[]
+  personnages: { id: string; modele: string; tenue?: string; porte?: string[]; devant?: string; recul?: number; decale?: number; en?: [number, number]; lacet?: number; sur?: string; place?: string
+    /** Assis (une place qui déclare `assise`) : les pieds posés sur un meuble (son appui), jambe tendue, sur le talon. */
+    pieds?: Partial<Record<'L' | 'R', string>> }[]
   /** Le geste joué. `prendre-montrer-reposer` : qui, objet, main. `donner-glisser` (src/donner.ts) : qui donne `objet`
    *  de sa `main` à `a`, qui le prend de sa `mainA` et le glisse dans la fente du meuble `dans` (la prise `fente`,
    *  « fente » si rien n'est dit : un meuble à plusieurs cases en a une par case). `sortir-montrer` (src/sortir.ts) :
@@ -157,6 +159,31 @@ export class Tableau {
     return new Vector3(m.position.x + c.x + d.en[0], m.position.y + a.hauteur + o.fiche.pose.hauteur * o.echelle, m.position.z + c.z + d.en[1])
   }
 
+  /** Les pieds d'un personnage assis posés sur un meuble (le tabouret) : la jambe tendue, le talon sur le milieu de son
+   *  appui, la cheville au-dessus de ce que le pied (et ce qu'il porte : un plâtre) a derrière elle. */
+  private piedsPoses(pieds: Partial<Record<'L' | 'R', string>> | undefined, p: Personnage): { pieds: Partial<Record<'L' | 'R', Vector3>>; suivre: ('L' | 'R')[] } {
+    const out: Partial<Record<'L' | 'R', Vector3>> = {}
+    for (const [c, id] of Object.entries(pieds ?? {}) as ['L' | 'R', string][]) {
+      const m = this.meubles.get(id)
+      if (!m) throw new Error(`Le pied ${c} de « ${p.id} » se pose sur « ${id} », qui n'est pas en scène.`)
+      const a = m.appui()
+      const ch = p.fiche.pieds[c].cheville
+      const os = p.fiche.pieds[c].os[2]
+      // Le talon : jusqu'où le pied passe derrière la cheville (la jambe tendue, la plante suit la jambe).
+      let talon = 0
+      for (const v of p.volumes) {
+        if (v.v.os !== os || v.v.k === 'c') continue
+        talon = Math.max(talon, ch[2] - (v.v.c![2] - Math.max(...(v.v.r as [number, number, number]))))
+      }
+      // La jambe à peu près à plat : la cheville est aussi au-dessus de l'épaisseur de la jambe (plâtre compris).
+      for (const v of p.volumes) if (v.v.os === p.fiche.pieds[c].os[1] && v.v.k === 'c') talon = Math.max(talon, v.v.r as number)
+      const w = new Vector3(a.centre?.[0] ?? 0, a.hauteur + talon + this.def.jeu, a.centre?.[1] ?? 0).applyQuaternion(m.tour).add(m.position)
+      out[c] = p.duMonde(w)
+      out[c]!.x = ch[0]                  // la jambe reste droite devant la hanche
+    }
+    return { pieds: out, suivre: Object.keys(out) as ('L' | 'R')[] }
+  }
+
   /** Place un personnage devant son meuble, tourné vers lui, avancé de `avance` vers le meuble. */
   placer(id: string, avance: number): void {
     const d = this.def.personnages.find((p) => p.id === id)!
@@ -169,6 +196,14 @@ export class Tableau {
       if (!pl) throw new Error(`« ${d.sur} » n'a pas de place « ${d.place} ».`)
       const l = sur.racine.rotation.y + pl.lacet
       const c = new Vector3(pl.en[0], 0, pl.en[1]).applyQuaternion(sur.tour).add(sur.position)
+      if (pl.assise !== undefined) {
+        // Une place assise (le fauteuil) : il se tient au sol, assis sur l'assise ; on n'avance pas assis.
+        p.racine.position.set(c.x, sur.position.y, c.z)
+        p.racine.rotation.y = l
+        p.racine.updateMatrixWorld(true)
+        p.asseoir({ hauteur: pl.assise, jeu: this.def.jeu, ...this.piedsPoses(d.pieds, p) })
+        return
+      }
       p.racine.position.set(c.x + Math.sin(l) * avance, sur.position.y + sur.appui().hauteur, c.z + Math.cos(l) * avance)
       p.racine.rotation.y = l
       p.racine.updateMatrixWorld(true)

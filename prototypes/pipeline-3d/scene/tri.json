@@ -18,6 +18,32 @@
     -0.29
    ],
    "lacet": 0.8
+  },
+  {
+   "id": "fauteuil",
+   "objet": "poste_fauteuil",
+   "en": [
+    -0.552,
+    0.38
+   ],
+   "lacet": 1.892
+  },
+  {
+   "id": "tabouret",
+   "objet": "poste_tabouret",
+   "en": [
+    -0.157,
+    0.396
+   ]
+  },
+  {
+   "id": "bequille",
+   "objet": "poste_bequille",
+   "en": [
+    -0.692,
+    1.101
+   ],
+   "lacet": 0.321
   }
  ],
  "objets": [
@@ -34,11 +60,14 @@
   {
    "id": "barnabe",
    "modele": "barnabe",
-   "en": [
-    -0.552,
-    0.3
+   "porte": [
+    "platre"
    ],
-   "lacet": 1.892
+   "sur": "fauteuil",
+   "place": "assis",
+   "pieds": {
+    "R": "tabouret"
+   }
   },
   {
    "id": "plume",

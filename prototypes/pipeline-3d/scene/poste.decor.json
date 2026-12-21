@@ -1,12 +1,11 @@
 [
-  { "objet": "poste_etageres", "en": [-1.0, -1.25] },
-  { "objet": "poste_bureau", "en": [-1.0, -1.04] },
-  { "objet": "poste_corbeille", "en": [-0.48, -1.0] },
-  { "objet": "poste_fauteuil", "en": [-1.28, -0.3], "lacet": 1.1 },
-  { "objet": "poste_sac", "en": [-1.32, 0.78], "lacet": 0.4 },
-  { "objet": "poste_suspension", "en": [0.05, -0.15] },
-  { "objet": "poste_globe", "en": [0.8, -1.12], "y": 1.45 },
-  { "objet": "poste_plante", "en": [1.6, -0.5] },
-  { "objet": "poste_bottes", "en": [1.68, -0.97], "lacet": -1.57 },
-  { "objet": "poste_colis", "en": [1.35, 0.62], "lacet": -0.3 }
+  {"objet": "poste_etageres", "en": [-1.0, -1.25]},
+  {"objet": "poste_bureau", "en": [-1.0, -1.04]},
+  {"objet": "poste_corbeille", "en": [-0.48, -1.0]},
+  {"objet": "poste_sac", "en": [-1.32, 0.78], "lacet": 0.4},
+  {"objet": "poste_suspension", "en": [0.05, -0.15]},
+  {"objet": "poste_globe", "en": [0.8, -1.12], "y": 1.45},
+  {"objet": "poste_plante", "en": [1.6, -0.5]},
+  {"objet": "poste_bottes", "en": [1.68, -0.97], "lacet": -1.57},
+  {"objet": "poste_colis", "en": [1.35, 0.62], "lacet": -0.3}
 ]

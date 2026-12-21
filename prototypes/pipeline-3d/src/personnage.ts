@@ -108,6 +108,9 @@ function repere(charniere: Vector3, le_long: Vector3, out: Quaternion): Quaterni
   return out.setFromRotationMatrix(_m.makeBasis(x, le_long, z))
 }
 
+/** Assis (Personnage.asseoir) : le bassin descend de `bassin`, les chevilles vont en `pieds` (repère du personnage). */
+export interface Assise { bassin: Vector3; pieds: Record<'L' | 'R', Vector3>; suivre: ('L' | 'R')[]; dos: number }
+
 /** Deux os bout à bout (bras et avant-bras, cuisse et jambe), tels qu'ils sont au repos. */
 interface Chaine {
   a: Bone
@@ -165,6 +168,8 @@ export class Personnage {
   /** Les pièces retirées, gardées pour être remises. */
   readonly rangees = new Map<string, PiecePortee>()
   private souples: (FicheSouple & { ignore: boolean[][] })[] = []
+  /** Assis (Personnage.asseoir) : null s'il est debout. */
+  assise: Assise | null = null
 
   constructor(scene: Group, clips: AnimationClip[], fiche: Fiche) {
     this.fiche = fiche
@@ -387,13 +392,51 @@ export class Personnage {
       for (const [nom, p] of clip.os) {
         const os = this.os[nom]
         if (!os) continue
+        if (this.assise && nom === 'hips') continue   // assis, le bassin ne bascule pas (il entrerait dans l'assise) : le buste penche seul
         _q.copy(p.depart).multiply(_q2.fromArray(p.val.evaluate(tc) as unknown as number[]))
         if (poids < 1) _q.copy(_q2.copy(UN).slerp(_q, poids))
         os.quaternion.multiply(_q)
       }
-      if (clip.bassin) h.addScaledVector(_v.fromArray(clip.bassin.val.evaluate(tc) as unknown as number[]).sub(clip.bassin.depart), poids)
+      // Assis, le bassin reste sur l'assise : on garde les tours du mouvement, pas son déplacement.
+      if (clip.bassin && !this.assise) h.addScaledVector(_v.fromArray(clip.bassin.val.evaluate(tc) as unknown as number[]).sub(clip.bassin.depart), poids)
+    }
+    if (this.assise) {
+      // Assis : le bassin descend sur l'assise (déplacement donné dans le repère du personnage, ramené dans celui du
+      // parent du bassin), le buste se cale un peu en arrière, la queue se relève le long du dossier.
+      const par = this.os.hips.parent!
+      par.updateWorldMatrix(true, false)
+      _m.copy(par.matrixWorld).invert().multiply(this.racine.matrixWorld)
+      const o = _v2.set(0, 0, 0).applyMatrix4(_m)
+      h.add(_v.copy(this.assise.bassin).applyMatrix4(_m).sub(o))
+      this.ajouter('chest', _v.set(1, 0, 0), -this.assise.dos)
+      if (this.os.tail) this.ajouter('tail', _v.set(1, 0, 0), -0.7)
     }
     this.racine.updateMatrixWorld(true)
+  }
+
+  /**
+   * S'asseoir (ou se relever, avec `null`) : le bassin descend jusqu'à ce que le bas du corps (les volumes du bassin)
+   * touche l'assise, à `hauteur` du sol où il se tient, plus `jeu`. Chaque cheville va où on la pose (repère du
+   * personnage : un pied sur un tabouret) ; sinon le pied se pose au sol, sous le genou plié. `suivre` : les pieds dont
+   * la plante suit la jambe (une jambe tendue, posée sur le talon) au lieu de rester à plat. `dos` : de combien le
+   * buste se cale en arrière. Ensuite mouvoir() et poserPieds() font le reste : tous les gestes (donner, tenir, la vie)
+   * se jouent assis sans rien savoir de la chaise.
+   */
+  asseoir(o: { hauteur: number; jeu?: number; pieds?: Partial<Record<Cote, Vector3>>; suivre?: Cote[]; dos?: number } | null): void {
+    if (!o) { this.assise = null; return }
+    let bas = Infinity
+    for (const v of this.fiche.volumes) {
+      if (v.os !== 'hips' || v.genre !== 'corps') continue
+      bas = Math.min(bas, v.k === 'c' ? Math.min(v.a![1], v.b![1]) - (v.r as number) : v.c![1] - (v.r as V3)[1])
+    }
+    const descend = o.hauteur + (o.jeu ?? 0.002) - bas
+    const pieds = {} as Record<Cote, Vector3>
+    for (const c of ['L', 'R'] as const) {
+      const P = this.fiche.pieds[c]
+      const cuisse = v3(P.genou).distanceTo(v3(P.hanche))
+      pieds[c] = o.pieds?.[c]?.clone() ?? new Vector3(P.cheville[0], P.cheville[1], P.cheville[2] + cuisse * 0.95)
+    }
+    this.assise = { bassin: new Vector3(0, Math.min(0, descend), 0), pieds, suivre: o.suivre ?? [], dos: o.dos ?? 0 }
   }
 
   /** Un point du repère du personnage vers le monde, et l'inverse. */
@@ -522,11 +565,15 @@ export class Personnage {
 
   /** Garde les pieds posés là où ils étaient au repos : la jambe suit le bassin. */
   poserPieds(): void {
+    const A = this.assise
     for (const c of ['L', 'R'] as const) {
       const p = this.fiche.pieds[c]
-      const r = this.ik(this.jambes[c], v3(p.cheville), new Vector3(0, 0, 1))
+      // Assis, une jambe tendue vers un appui plie à peine : son genou regarde vers le haut.
+      const pole = A ? new Vector3(0, A.pieds[c].y > p.cheville[1] + 0.05 ? 1 : 0.3, 1).normalize() : new Vector3(0, 0, 1)
+      const r = this.ik(this.jambes[c], A ? A.pieds[c] : v3(p.cheville), pole)
       if (c === 'L') this.manque.piedL = r
       else this.manque.piedR = r
+      if (A?.suivre.includes(c)) continue          // la plante suit la jambe (posée sur le talon)
       this.orienter(this.os[p.os[2]], this.repos[p.os[2]])
     }
   }
