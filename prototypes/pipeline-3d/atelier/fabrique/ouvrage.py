@@ -126,7 +126,8 @@ class Personnage(Ouvrage):
         style  : xs (écarts des doigts), y (départ des doigts depuis le poignet), len (deux phalanges), r,
                  open et closed (angles des deux charnières), splay, thumb (x, y, z, len).
         paume  : r (rayons de l'œuf), y (centre depuis le poignet), couleur ou paint(wr, HF).
-        doigts : couleur, plat (1 : ronds ; moins : aplatis comme des plumes), bout (couleur de la 2e phalange).
+        doigts : couleur, plat (1 : ronds ; moins : aplatis comme des plumes), bout (couleur de la 2e phalange),
+                 paint (facultatif : une peinture pour la peau des doigts, qui remplace `couleur` et `bout`).
         centre : distance du poignet au milieu de la paume ; demi : demi-épaisseur de la paume.
         """
         m = self.membres[nom]
@@ -153,8 +154,10 @@ class Personnage(Ouvrage):
             self.charniere(na, axe, ouvert[0], ferme[0])
             self.charniere(nb, axe, ouvert[1], ferme[1])
             fk = dict(plat=plat, face=Zp) if plat != 1.0 else {}
-            self.forme(C(f'doigt{i + 1}a{nom}', na, base, p1, style['r'], couleur=doigts['couleur'], proxy='doigt', partie='hand' + nom, **fk))
-            self.forme(C(f'doigt{i + 1}b{nom}', nb, p1, p2, style['r'] * 0.94, couleur=doigts.get('bout', doigts['couleur']), proxy='doigt', partie='hand' + nom, **fk))
+            pa = dict(paint=doigts['paint']) if doigts.get('paint') else dict(couleur=doigts['couleur'])
+            pb = dict(paint=doigts['paint']) if doigts.get('paint') else dict(couleur=doigts.get('bout', doigts['couleur']))
+            self.forme(C(f'doigt{i + 1}a{nom}', na, base, p1, style['r'], proxy='doigt', partie='hand' + nom, **pa, **fk))
+            self.forme(C(f'doigt{i + 1}b{nom}', nb, p1, p2, style['r'] * 0.94, proxy='doigt', partie='hand' + nom, **pb, **fk))
             chaine.append(dict(base=base, dir=dr, axe=axe, len=style['len'], r=style['r'] * (1 + plat) / 2, os=[na, nb]))
         th = style['thumb']
         tb = wr + th['y'] * d + th['x'] * Zf + th['z'] * Zp
@@ -184,7 +187,8 @@ class Personnage(Ouvrage):
         self.os('thumb' + nom, tb, tb + th['len'] * t0, 'hand' + nom)
         self.charniere('thumb' + nom, axe_p, 0.0, a)
         fk = dict(plat=plat, face=Zp) if plat != 1.0 else {}
-        self.forme(C('pouce' + nom, 'thumb' + nom, tb, tb + th['len'] * t0, style['r'], couleur=doigts['couleur'], proxy='doigt', partie='hand' + nom, **fk))
+        pp = dict(paint=doigts['paint']) if doigts.get('paint') else dict(couleur=doigts['couleur'])
+        self.forme(C('pouce' + nom, 'thumb' + nom, tb, tb + th['len'] * t0, style['r'], proxy='doigt', partie='hand' + nom, **pp, **fk))
         self.info['mains'][nom] = dict(os='hand' + nom, poignet=wr, doigts=d, paume=Zp, travers=Zf, centre=wr + centre * d, demiEpaisseur=demi, chaine=chaine,
                                        forme=dict(centre=wr + paume.get('y', 0.05) * d, rayons=list(paume['r'])),
                                        pouce=dict(base=tb, dir=t0, len=th['len'], r=style['r'], os='thumb' + nom))

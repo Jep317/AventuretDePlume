@@ -364,3 +364,77 @@ def ecailles(centre, rayons, fond, trait, clair=None, pas=(0.42, 0.2), force=0.3
             col = col + (clair - col) * k2[:, None]
         return col
     return f
+
+
+# ─── Grain de matière : poil, tissu, tricot, coutures ────────────────────────
+# Des retouches qui s'appliquent à des couleurs déjà peintes (col) sur les points P d'un masque :
+# elles ne changent pas la teinte, elles lui donnent un grain lisible de près (Jérémie, 21/12 :
+# « vêtements pas très détaillés, texture des mains et des poils pas assez détaillée »).
+def bruit(P, pas, graine=0.0):
+    """Un bruit doux (valeurs entre 0 et 1) de période `pas` (mètres ou vecteur par axe), en 3D."""
+    q = np.asarray(P, float) / np.asarray(pas, float) + graine
+    i = np.floor(q)
+    f = q - i
+    f = f * f * (3 - 2 * f)
+
+    def h(dx, dy, dz):
+        n = (i[:, 0] + dx) * 12.9898 + (i[:, 1] + dy) * 78.233 + (i[:, 2] + dz) * 37.719
+        return (np.sin(n) * 43758.5453) % 1.0
+    x0 = h(0, 0, 0) * (1 - f[:, 0]) + h(1, 0, 0) * f[:, 0]
+    x1 = h(0, 1, 0) * (1 - f[:, 0]) + h(1, 1, 0) * f[:, 0]
+    x2 = h(0, 0, 1) * (1 - f[:, 0]) + h(1, 0, 1) * f[:, 0]
+    x3 = h(0, 1, 1) * (1 - f[:, 0]) + h(1, 1, 1) * f[:, 0]
+    y0 = x0 * (1 - f[:, 1]) + x1 * f[:, 1]
+    y1 = x2 * (1 - f[:, 1]) + x3 * f[:, 1]
+    return y0 * (1 - f[:, 2]) + y1 * f[:, 2]
+
+
+def _module(col, masque, k):
+    if masque is None:
+        masque = np.ones(len(col), bool)
+    col[masque] = np.clip(col[masque] * k[masque][:, None], 0, 1)
+    return col
+
+
+def poil_sur(col, P, masque=None, pas=0.0028, long=4.0, force=0.2, axe=None):
+    """Des mèches fines : un bruit étiré le long de `axe` (par défaut la verticale), en deux tailles,
+    plus une ombre douce de touffes. Éclaircit et fonce la couleur autour de sa valeur."""
+    P = np.asarray(P, float)
+    if axe is not None:                                     # étirer le long d'un axe quelconque
+        a = unit(np.asarray(axe, float))
+        b = unit(np.cross(a, [0.0, 0.0, 1.0]) if abs(a[2]) < 0.9 else np.cross(a, [1.0, 0.0, 0.0]))
+        c = np.cross(a, b)
+        P = np.stack([P @ b, P @ a, P @ c], axis=1)
+    fin = bruit(P, (pas, pas * long, pas))
+    moyen = bruit(P, (pas * 2.3, pas * long * 2.0, pas * 2.3), 7.1)
+    touffe = bruit(P, pas * 9, 3.3)
+    k = 1 + force * ((fin - 0.5) * 1.3 + (moyen - 0.5) * 0.8 + (touffe - 0.5) * 0.6)
+    return _module(col, masque, k)
+
+
+def trame_sur(col, P, masque=None, pas=0.0018, force=0.07, serge=False):
+    """Le grain d'un tissu : fils croisés (toile) ou en diagonale (sergé, comme un jean), un peu irréguliers."""
+    P = np.asarray(P, float)
+    u, v = (P[:, 0] + P[:, 2]) / pas, P[:, 1] / pas
+    if serge:
+        t = np.sin((u + v) * math.pi)
+    else:
+        t = np.sin(u * math.pi) * np.sin(v * math.pi)
+    k = 1 + force * (t * 0.7 + (bruit(P, pas * 12) - 0.5) * 1.2)
+    return _module(col, masque, k)
+
+
+def tricot_sur(col, P, masque=None, pas=0.006, force=0.16):
+    """Un tricot : des colonnes de petits V (mailles) et un léger relief entre elles."""
+    P = np.asarray(P, float)
+    u, v = (P[:, 0] + P[:, 2]) / pas, P[:, 1] / (pas * 0.8)
+    x = (u % 1.0) - 0.5
+    m = ((v + np.abs(x) * 1.2) % 1.0)
+    t = np.clip(1 - np.abs(m - 0.5) * 4, 0, 1) - 0.5 * (np.abs(x) > 0.42)
+    k = 1 + force * (t - 0.3)
+    return _module(col, masque, k)
+
+
+def piqure(distance, long, largeur=0.0011, pas=0.0055):
+    """Une couture en pointillés : vrai là où |distance| < largeur et dans un point sur deux le long de `long`."""
+    return (np.abs(distance) < largeur) & (((long / pas) % 1.0) < 0.6)
