@@ -1,0 +1,37 @@
+{
+ "nom": "La hutte et le barrage des castors, vus de la rive ouest",
+ "unite": "mètre (x vers la droite de l'image, y vers le haut, z vers le spectateur) ; lacet : 0 = tourné vers le spectateur",
+ "meubles": [
+  {
+   "id": "souche",
+   "objet": "hutte_souche",
+   "en": [
+    -5.05,
+    -1.45
+   ]
+  }
+ ],
+ "objets": [
+  {
+   "id": "plan",
+   "objet": "vieux_plan",
+   "sur": "souche",
+   "en": [
+    0,
+    0
+   ]
+  }
+ ],
+ "personnages": [
+  {
+   "id": "plume",
+   "modele": "plume",
+   "en": [
+    -3.6,
+    0.6
+   ],
+   "lacet": -2.4
+  }
+ ],
+ "jeu": 0.002
+}

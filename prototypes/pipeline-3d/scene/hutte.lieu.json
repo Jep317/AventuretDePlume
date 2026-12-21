@@ -1,0 +1,60 @@
+{
+ "lieu": "riviere.hutte",
+ "titre": "La hutte et le barrage des castors : le chemin de la berge, en bas à gauche, ramène à la rive du moulin",
+ "decor": "hutte",
+ "vue": [
+  -2.6,
+  3.3,
+  8.4,
+  0.6,
+  -0.5,
+  -3.8
+ ],
+ "fov": 50,
+ "vueEtroite": [
+  -3.2,
+  3.4,
+  11.5,
+  0.2,
+  -0.4,
+  -3.0
+ ],
+ "plume": [
+  -3.6,
+  0.6,
+  -2.4
+ ],
+ "touchables": [
+  {
+   "vers": "riviere.rive-ouest",
+   "zones": [
+    {
+     "centre": [
+      -4.6,
+      0.03,
+      5.4
+     ],
+     "taille": [
+      1.2,
+      0.06,
+      1.0
+     ]
+    }
+   ],
+   "chemin": [
+    [
+     -3.9,
+     2.4
+    ],
+    [
+     -4.6,
+     5.4
+    ],
+    [
+     -5.0,
+     8.0
+    ]
+   ]
+  }
+ ]
+}
