@@ -52,6 +52,9 @@ async function monter(R: Rendu, res: Ressources, png: (c: string) => string, sce
   await R.habiller(T, png)
   // ce qui est posé sur le terrain : à la hauteur du sol
   for (const p of poses) if (p.d.terrain) { p.y = h(...p.d.en) + (p.d.y ?? 0); p.o.position.y = p.y }
+  // les rochers du large (phare, îlots) : un socle de roche posé sur le fond, que la marée basse découvre
+  // (rochers() pose le centre à hauteur + r/4, et un rocher monte d'environ 3r/4 : le haut du socle reste 10 cm sous la pleine mer)
+  for (const d of DECOR) if (d.socle) R.monde.add(rochers([[d.en[0], d.en[1], d.socle]], () => EAU_HAUTE - 0.1 - d.socle!, '#9A9286'))
   // le terrain, de près et au loin
   const [x0, x1, z0, z1] = zone
   R.monde.add(terrain(h, teinte, { x0, x1, z0, z1, pas: 0.4 }))

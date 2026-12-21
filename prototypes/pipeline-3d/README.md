@@ -1190,6 +1190,7 @@ relief dans `src/littoral-relief.ts`, robot `outils/jouer-ponton.cjs [dossier] [
   monde et non selon son axe quand il a un cap. Une algue verte trop large sur un mur se lit comme de l'herbe : bande étroite,
   teinte olive. Le robot du doigt : la barre d'essai de la page cache le bas du cadran sur un téléphone couché (prendre
   l'aiguille sur le 9 ; dans le jeu, sans barre, tout le cadran est libre).
+- Retour de Jérémie (21/12 22 h) : le phare était « un peu trop inondé » à marée haute (il avait été enfoncé pour la marée basse). Un rocher au large garde sa hauteur (son pied à la pleine mer) et reçoit un **socle** de roche (`socle: r` dans le fichier de décor) posé sur le fond, que la marée basse découvre.
 - *Propre aux lieux* : la baie du port, la crique, les placements, l'accostage (une courbe dans `littoral-monde.ts`).
 - *Pour le lot JE* : `scene/ponton-rp.lieu-a-venir.json` est la déclaration du vrai ponton ; elle n'est pas encore nommée
   `ponton.lieu.json` (la tournée lit tous les `*.lieu.json` et montre aujourd'hui `port.ponton` dans le décor du quai). Les places

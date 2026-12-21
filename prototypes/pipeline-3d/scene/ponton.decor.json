@@ -211,7 +211,7 @@
     -22
    ],
    "lacet": -0.4,
-   "y": -1.1
+   "socle": 3.2
   },
   {
    "objet": "quai_ilot",
@@ -219,7 +219,7 @@
     38,
     -26
    ],
-   "y": -1.1
+   "socle": 4.0
   },
   {
    "objet": "quai_ilot",
@@ -229,7 +229,7 @@
    ],
    "lacet": 2.5,
    "echelle": 1.4,
-   "y": -1.1
+   "socle": 5.6
   },
   {
    "objet": "quai_nuage",
