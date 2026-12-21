@@ -68,3 +68,9 @@ pas pour la chaîne.
 Page `quai.html` : 5,15 Mo avant le décor, 6,85 Mo après (gzip 2,05 → 2,59 Mo), pour 22 objets `quai_*`
 (≈ 1,1 Mo de modèles, 25 ko d'images). Les plus lourds : la bitte, les paniers, les pots (anneaux et
 boules) et l'île (136 ko). La page de l'arrivée prendra à peu près le même ajout quand elle chargera le décor.
+
+## L'arrivée vivante (21/12, lot C)
+
+Page `arrivee.html` : 8,3 Mo avant le décor du lot A, 10,0 Mo avec (gzip 3,5 → 4,1 Mo environ). Les modules
+voix, caméra, vie et décor pèsent quelques ko ; le poids vient du décor. Elle s'ouvre sur un Pixel 7 émulé
+sans erreur.

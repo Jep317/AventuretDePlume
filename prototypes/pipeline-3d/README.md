@@ -489,6 +489,32 @@ grande mer, et pour l'ouverture `quai_ile`, l'île vue de loin (entrées `"scene
   (motif plus fin près du quai), peu visible.
 - *Propre à la scène* : les placements, le cadrage « large ».
 
+### L'ouverture en mer et le quai vivant (lot C du prologue vivant, 21/12)
+
+L'arrivée (`arrivee.html`) s'ouvre en mer : plan large, l'île au loin, Ondine (forme provisoire dans la page,
+en attendant le lot E) mène le bateau et parle avec Plume (M1 à M8) ; au port, le décor du lot A, Margot sur
+sa caisse, au revoir d'Ondine (M9, M10), saut, regard autour, Margot qui sautille, puis le moteur (R5 à R8).
+Répliques : `scene/repliques-a-relire.json` (validées par Jérémie le 21/12, pas encore dans les fiches).
+
+- *Généralisé* (quatre communs neufs, chacun appelé par la page avec son horloge `image(dt)`) :
+  `src/voix.ts` (file de paroles, promesse tenue à la FIN de la voix avec secours, bouche et « depuis quand »
+  de celui qui parle, dernière consigne réentendue au haut-parleur, muet = durée estimée) ; `src/camera.ts`
+  (travelling adouci entre deux vues, s'arrête si l'on tourne au doigt, `ajuster` recule l'œil sur un écran
+  étroit : une vue réglée en 16/9 reste lisible sur un téléphone debout) ; `src/vie.ts` (`Vivant` : clins
+  d'œil, coups d'œil autour, gestes à la demande ou d'un répertoire, poses qui s'installent ; `sauter` et
+  `Sautiller` : le saut du bateau rendu commun au deuxième besoin, `GRAND` et `PETIT`) ; `src/decor.ts`
+  (lire, ajouter, placer, animer le décor : né dans quai.ts, repris par l'arrivée, deuxième usage ; la poste
+  le reprendra).
+- *Règles apprises* : une séquence s’écrit en `async` qui attend la voix, le geste ou la caméra
+  (`await dire(...)`), jamais des durées fixes ; une partie neuve invalide tout ce qui attendait (`encore(n)`).
+  En mer, c'est la mer qui vient (le décor « mer » recule vers le bateau) : la caméra et les ombres restent
+  autour de l'origine. Le geste contrôlé (sortir la lettre) se rejoue à l'envers pour ranger, et son début
+  sert à « tapoter la poche ». Les textes « temps » ne vont qu'au journal.
+- *Ce qui a coûté* : les cadrages à bord. Plume (0,9 m) est grande pour le bateau (1,3 m), le mât et le
+  fanion passent devant elle : les vues « face » ont été remplacées par des vues de côté. Le champ-contrechamp
+  se règle à l'œil, image par image (`window.arrivee.figer/avancer`).
+- *Propre à la scène* : les vues, le chemin des sauts, la forme provisoire d'Ondine.
+
 ## Ce qui est commun, ce qui est propre à un personnage
 
 - **Commun** (aucun nom de personnage dedans) : toute la fabrique, la bibliothèque de mouvements,
