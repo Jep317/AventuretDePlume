@@ -1205,3 +1205,38 @@ Pages d'essai : `riviere.html` (états « Piétons », boutons « Lucarne » et 
 - *Limites* : la lueur de la lucarne est petite de loin (appel discret) ; le pont des piétons n'a pas de chemin de
   navigation propre (J1 : marcher sur l'appui `passage`) ; les mots montrés dans la page d'essai sont ceux proposés par
   le moteur, recopiés à la main (la page de jeu les lira dans les fiches).
+
+**Pont en trois voies, lot J1 (21 décembre) : l'arrivée, le grenier et la passe JOUABLES** (page `pont.html`).
+Branche réunie : moteur (lot M) + décor (lot T1). Les voies A et B (castors, barrage d'après le plan) sont au lot J2.
+- *L'arrivée* : au temps « tas de grosses poutres », Augustin court au bout haut de sa poutre, Firmin nage au bout qui
+  trempe de la sienne, et ils tirent (`monde.poutres` oscille) ; au temps « une fenêtre s'ouvre », la lucarne s'ouvre
+  doucement (`monde.lucarne`), Lola s'y penche (place `lola` du moulin), la lueur violette derrière elle. Lola reste à
+  la lucarne tant que le vieux plan n'est pas recollé. L'urgence (« l'eau monte encore », pont d'abord) : les poutres
+  bougent quelques secondes.
+- *Le carrefour* gagne deux choses : le grenier (`moulin#lucarne` ou Lola) tant que le plan n'est pas recollé ; la passe
+  (le tas `poutres`) quand le moteur la propose. La hutte ne se propose plus quand la voie d'Augustin ou la passe est prise.
+- *Le grenier* (**`src/grenier.ts`**, nouveau) : le lieu monté dans son groupe (comme la hutte), ses lumières dans le
+  groupe (`monterGrenier(R, M, groupe)` ; la page baisse elle-même les lumières communes en y entrant : `PENOMBRE` ;
+  champ de 62° dans ce petit lieu), les mots du moteur (`PONT_TROIS_VOIES.MORCEAUX` : la k-ième paire va au morceau k
+  et à la case k : le dessin y tombe juste), une trappe dans le plancher pour monter et redescendre. Le puzzle : on
+  touche un morceau par terre, Plume le ramasse et revient au bout de la table (il se lit dans ses ailes) ; on touche
+  une case (une zone au-dessus de chaque case) ; le morceau s'y pose ; le moteur juge (`issueAt`) ; ça ne fait pas un
+  mot : `IssueDouce` (il tombe de la table et revient par terre), Lola le dit ; sinon Plume lit le mot entier
+  (« moulin ! », proposé). À six, le moteur joue `plan-recolle` ; on redescend tout seul. La trappe permet de partir
+  en route (rien n'est perdu, le grenier reste ouvert).
+- *La passe* : Plume va au tas de poutres, le vieux plan s'y déroule (meuble `plan-ouest`), on le lit de près, puis
+  trois étiquettes plantées dans l'herbe (`planterEtiquettes`, deuxième usage : elle prend maintenant le lieu, la
+  place, le pas, le regard) ; le moteur juge ; dans le noir, Brindille pose les piles, Copeau taille ; la lumière
+  revient sur le pont des piétons (`etatDuPont` : voie partagée = pont cassé + `pietons`, pas de train) ; Plume le
+  traverse. Le barrage montre `bas-avec-passe` quand le moteur dit `avec-passe` et que la voie est partagée.
+- *Généralisé* : `planterEtiquettes` (deux lieux) ; `monterGrenier` utilisable dans une page à plusieurs lieux ;
+  `Lieu.fond` / `Lieu.penombre` dans pont.ts (un lieu intérieur parmi des lieux du dehors).
+- *Propre à la scène* : les places de Plume et de Lola au grenier (`PLUME_G`, `LOLA_G`), les vues `g-*`, `poutres`,
+  `lucarne`, `passe`, `pietons`, le « mot entier » (accent de rivière).
+- *Ce qui a coûté* : encore les caméras du grenier (les entraits coupent les vues hautes, Plume cache tout si elle
+  reste devant la table : elle se tient au bout).
+- *Robots* : `jouer-pont.cjs --voie G` (grenier, une mauvaise case, plan recollé, passe, fin), `GA` (grenier quitté
+  après un morceau, puis A), `PG` (A, puis le grenier : l'indice seul, pas de passe). A rejoué.
+- *Limites* : les mots sur les morceaux par terre sont petits de loin (on les lit une fois dans les ailes de Plume) ;
+  Firmin reste loin dans l'eau pendant la passe ; Lola fait ses gestes de la planche (voie A) depuis la lucarne si le
+  grenier n'est pas fini ; les répliques nouvelles (Plume lit le mot) sont proposées, à relire.

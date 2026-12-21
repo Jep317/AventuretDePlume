@@ -9,7 +9,9 @@
 // village, le chemin de l'est). `B` finit par la passerelle ; `BR` : B, le chemin du village (la nuit, la boulangerie),
 // le plan d'Augustin, la réconciliation, le pont reconstruit ensemble ; `AB` : A puis B, le chemin du village, puis le plan ; `BA` : B, puis
 // A (Augustin ou le poteau), le chemin du village, puis le plan.
-// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|BR|AB|BA] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
+// Lot J1 (pont en trois voies) : `G` (le grenier d'abord, une mauvaise case, le plan recollé, la passe, la fin), `GA` (le
+// grenier quitté après un morceau, puis A), `PG` (A d'abord, puis le grenier : l'indice seul, pas de passe).
+// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|BR|AB|BA|G|GA|PG] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -136,6 +138,53 @@ fs.mkdirSync(dossier, { recursive: true })
     await capture('passe')
     bilan.push('une passe : réconciliés, barrage ' + (await etat()).barrage)
   }
+  // Lot J1 : le grenier (le vieux plan déchiré) ; `n` morceaux recollés, puis on redescend (par la trappe si n < 6).
+  let premiereFois = true
+  async function grenier(n) {
+    await toucher('aller:riviere.grenier')
+    await attendre(() => window.pont.etat().ici === 'riviere.grenier' && window.pont.etat().pret)
+    await capture('grenier')
+    const paires = await p.evaluate(() => window.pont.paires())
+    if (premiereFois) {
+      premiereFois = false
+      // Une mauvaise case d'abord : le morceau tombe doucement et revient par terre, rien n'est recollé.
+      await toucher('morceau:' + paires[0][0])
+      await pret()
+      await capture('morceau-tenu')
+      await toucher('case:' + paires[1][1])
+      await pret()
+      e = await etat()
+      if (e.morceaux) throw new Error('la mauvaise case a recollé')
+      bilan.push(`« ${paires[0][0]} » sur « ${paires[1][1]} » : refusé, ${e.journal.filter((j) => j.startsWith('Lola')).at(-1)}`)
+    }
+    for (const [fin, debut] of paires.slice(0, n)) {
+      await toucher('morceau:' + fin)
+      await pret()
+      await toucher('case:' + debut)
+      if (fin !== paires[n - 1][0]) { await pret(); e = await etat(); bilan.push(`${debut}|${fin} : ${e.morceaux} recollé(s)`) }
+    }
+    if (n < paires.length) { await pret(); await capture('grenier-en-cours'); await toucher('aller:riviere.rive-ouest') }
+    await attendre(() => window.pont.etat().ici === 'riviere.rive-ouest' && window.pont.etat().pret)
+    e = await etat()
+    bilan.push(`grenier : ${e.morceaux} morceau(x) recollé(s), plan ${e.joues['plan-recolle'] ? 'recollé' : 'pas fini'}`)
+  }
+  async function passe() {
+    await toucher('jouer:proposer-la-passe')
+    await lire('plan-passe')
+    await pret()
+    await capture('etiquettes-passe')
+    await toucher('etiquette:un-trou')
+    await pret()
+    e = await etat()
+    if (e.voie !== 'aucune') throw new Error('« un trou » a choisi une voie')
+    bilan.push(`un trou : refusé, ${e.journal.filter((j) => j.startsWith('Firmin')).at(-1)}`)
+    await toucher('etiquette:une-passe')
+    await attendre(() => window.pont.etat().voie === 'partagee' && window.pont.etat().pret)
+    e = await etat()
+    if (!e.pietons || e.pont !== 'repare' || !e.reconcilies) throw new Error(`la passe : ${JSON.stringify({ pietons: e.pietons, pont: e.pont, reconcilies: e.reconcilies })}`)
+    await capture('pietons')
+    bilan.push(`une passe : voie partagée, pont des piétons, barrage ${e.barrage}, réconciliés`)
+  }
   await pret()
   await capture('carrefour')
   let e = await etat()
@@ -154,6 +203,34 @@ fs.mkdirSync(dossier, { recursive: true })
     await toucher('aller:riviere.hutte'); await voieB(); await carrefour('apres-B')
     if (!e.ouverts.includes('jouer:lire-la-notice')) throw new Error('après B, la notice devrait se toucher')
     await toucher('jouer:lire-la-notice'); await voieA(); await village(); await reconciliation(); await est()
+  } else if (voie === 'G') {
+    // Lot J1 : le grenier d'abord (une mauvaise case, puis les six morceaux), puis la passe au tas de poutres.
+    await grenier(6)
+    await carrefour('apres-grenier')
+    if (!e.sait.includes('passe-a-eau') || !e.ouverts.includes('jouer:proposer-la-passe')) throw new Error('après le plan recollé, la passe devrait se proposer')
+    if (e.ouverts.includes('aller:riviere.grenier')) throw new Error('le grenier se touche encore, plan recollé')
+    await passe()
+    await carrefour('apres-passe')
+    for (const x of ['jouer:lire-la-notice', 'aller:riviere.hutte', 'jouer:proposer-la-passe']) if (e.ouverts.includes(x)) throw new Error(`après la passe, « ${x} » se touche encore`)
+    await est()
+  } else if (voie === 'GA') {
+    // Le grenier quitté en route (un morceau recollé), puis A ; la passe ne se propose pas.
+    await grenier(1)
+    await carrefour('grenier-quitte')
+    if (e.ouverts.includes('jouer:proposer-la-passe')) throw new Error('la passe se propose sans le plan recollé')
+    if (!e.ouverts.includes('aller:riviere.grenier')) throw new Error('le grenier devrait se toucher encore')
+    await toucher('jouer:lire-la-notice'); await voieA(); await est()
+  } else if (voie === 'PG') {
+    // Le pont d'abord (A), puis le grenier : le plan recollé ne donne que l'indice (pas de passe).
+    await toucher('jouer:lire-la-notice'); await voieA()
+    await carrefour('apres-A')
+    if (!e.ouverts.includes('aller:riviere.grenier')) throw new Error('après A, le grenier devrait se toucher')
+    await grenier(6)
+    await carrefour('apres-grenier')
+    if (e.sait.includes('passe-a-eau') || e.ouverts.includes('jouer:proposer-la-passe')) throw new Error('après A, le plan ne doit pas donner la passe')
+    if (!e.sait.includes('indice.passages-sous-le-moulin')) throw new Error('pas d’indice des passages')
+    bilan.push('indice des passages appris, pas de passe')
+    await est()
   } else throw new Error('voie inconnue : ' + voie)
   if (fautes.length) throw new Error(fautes.join('\n'))
   console.log(bilan.join('\n') + '\nOK, aucune erreur')
