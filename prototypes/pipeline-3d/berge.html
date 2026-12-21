@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Rive est en 3D : la berge aux saules et le radeau des écureuils</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, solution C du pont du moulin : la berge aux saules en aval du pont, grève de galets, chantier de deux rondins, quatre troncs posés un à un, attaches de corde ou de lianes, plan farfelu des écureuils (radeau volant), radeau poussé dans l'eau en gardant le doigt appuyé, qui dérive puis accoste au débarcadère de la rive est.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <span class="groupe" id="etats"></span>
+      <span class="groupe"><button data-attache="corde">Corde</button><button data-attache="lianes">Lianes</button></span>
+      <span class="groupe" id="vues"></span>
+      <span class="groupe"><button id="texte">Plan P1</button><button data-voir="plume">Plume</button><button data-voir="places">Places</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/berge.ts"></script>
+  </body>
+</html>

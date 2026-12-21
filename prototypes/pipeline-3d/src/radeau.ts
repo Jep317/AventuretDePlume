@@ -1,0 +1,137 @@
+// Le radeau des écureuils (lot RS, solution C du pont), propre à la berge aux saules : ses états (ceux du moteur,
+// histoire/pont.ts : radeau.troncs 0 à 4, radeau.attache, radeau = « au-ponton »), la poussée jusqu'à l'eau (avancée
+// donnée par le geste commun « maintenir », src/maintenir.ts) et la dérive jusqu'au débarcadère de la rive est.
+//   vide, troncs-1…4 : les troncs posés sur le chantier (les autres restent au tas, à leur place du décor) ;
+//   attache          : les deux attaches (corde du Capitaine, ou lianes des écureuils) ;
+//   a-l-eau          : poussé dans l'eau, il flotte et DÉRIVE un peu vers l'aval en traversant (trajet()) ;
+//   au-ponton        : amarré au débarcadère de la rive est (il y reste pour les traversées suivantes).
+// La traversée retour (rive est → berge) est le même trajet à l'envers (`traverser(u, 'ouest')`).
+import { CatmullRomCurve3, Group, Quaternion, Vector3 } from 'three'
+import type { Objet } from './tableau'
+
+export const ETATS_RADEAU = ['vide', 'troncs-1', 'troncs-2', 'troncs-3', 'troncs-4', 'attache', 'a-l-eau', 'au-ponton'] as const
+export type EtatRadeau = (typeof ETATS_RADEAU)[number]
+export type Attache = 'corde' | 'lianes'
+
+const RAIL_H = 0.1            // atelier/objets/_berge.py
+const TRONC_R = 0.085
+const ENFONCE = 0.07          // de combien les troncs sont dans l'eau quand il flotte
+
+export class Radeau {
+  readonly groupe = new Group()
+  /** Le radeau sur l'eau ou au chantier ; où il est le long de la traversée (0 : au départ, 1 : au débarcadère). */
+  etat: EtatRadeau = 'vide'
+  attache: Attache = 'corde'
+  private poussee = 0
+  private u = 0
+  private readonly tas = new Map<Objet, { p: Vector3; q: Quaternion; parent: Group | null }>()
+  private readonly depart: Vector3
+  private readonly courbe: CatmullRomCurve3
+  private readonly qChantier: Quaternion
+  private readonly qPonton: Quaternion
+
+  /** `niveau(z)` : la hauteur de l'eau ; `chantier`, `debarcadere` : les meubles ; `troncs` : les quatre, au tas. */
+  constructor(readonly chantier: Objet, readonly debarcadere: Objet, readonly troncs: Objet[], readonly attaches: Record<Attache, Objet>, readonly niveau: (z: number) => number) {
+    chantier.racine.updateMatrixWorld(true)
+    chantier.racine.parent!.add(this.groupe)
+    this.groupe.position.copy(chantier.position)
+    this.groupe.quaternion.copy(chantier.tour)
+    this.qChantier = chantier.tour.clone()
+    for (const t of troncs) this.tas.set(t, { p: t.position.clone(), q: t.tour.clone(), parent: t.racine.parent as Group })
+    for (const a of Object.values(attaches)) { this.groupe.add(a.racine); a.position.set(0, RAIL_H, 0); a.tour.identity() }
+    // Le départ sur l'eau : 1,1 m plus loin que le milieu du chantier (vers l'eau, +x du chantier).
+    const devant = new Vector3(1, 0, 0).applyQuaternion(this.qChantier)
+    this.depart = chantier.position.clone().addScaledVector(devant, 1.25)
+    this.depart.y = niveau(this.depart.z) - ENFONCE - RAIL_H
+    // L'arrivée : la place « radeau » du débarcadère.
+    const pl = debarcadere.fiche.places?.radeau
+    debarcadere.racine.updateMatrixWorld(true)
+    const fin = new Vector3(pl?.en[0] ?? 0, 0, pl?.en[1] ?? 0).applyMatrix4(debarcadere.racine.matrixWorld)
+    fin.y = niveau(fin.z) - ENFONCE - RAIL_H
+    // La dérive : le courant l'emporte un peu vers l'aval au milieu, puis il remonte le long du ponton.
+    const milieu = this.depart.clone().lerp(fin, 0.5).add(new Vector3(0, 0, 1.1))
+    milieu.y = niveau(milieu.z) - ENFONCE - RAIL_H
+    const presque = fin.clone().add(new Vector3(-0.5, 0, 0.6))
+    presque.y = niveau(presque.z) - ENFONCE - RAIL_H
+    this.courbe = new CatmullRomCurve3([this.depart.clone(), milieu, presque, fin], false, 'centripetal')
+    // Amarré : les troncs le long du ponton (le chantier a ses troncs le long de z ; le ponton va vers l'ouest)
+    this.qPonton = debarcadere.tour.clone()
+  }
+
+  /** Montre un état (et la sorte d'attache). */
+  montrer(etat: EtatRadeau, attache: Attache = this.attache): void {
+    this.etat = etat
+    this.attache = attache
+    const i = ETATS_RADEAU.indexOf(etat)
+    const n = Math.min(4, i)
+    this.troncs.forEach((t, k) => (k < n ? this.poser(t, k + 1) : this.auTas(t)))
+    for (const [nom, a] of Object.entries(this.attaches)) a.racine.visible = i >= 5 && nom === attache
+    this.poussee = 0
+    this.u = etat === 'au-ponton' ? 1 : 0
+    this.placer(0)
+  }
+
+  /** Pousser (le geste « maintenir ») : p de 0 (au chantier) à 1 (il flotte au départ de la traversée). */
+  pousser(p: number): void {
+    this.poussee = Math.max(0, Math.min(1, p))
+    this.placer(0)
+  }
+
+  /** Où il en est de la traversée (0 : départ, 1 : au débarcadère) ; `sens` ouest : retour vers la berge. */
+  traverser(u: number, sens: 'est' | 'ouest' = 'est'): void {
+    this.u = Math.max(0, Math.min(1, sens === 'est' ? u : 1 - u))
+  }
+
+  /** La durée d'une traversée (s) : elle dérive lentement. */
+  static readonly DUREE = 11
+
+  /** L'image à l'instant t : il tangue un peu dès qu'il est sur l'eau. */
+  placer(t: number): void {
+    const g = this.groupe
+    const surEau = this.etat === 'a-l-eau' || this.etat === 'au-ponton'
+    if (!surEau && this.poussee === 0) {
+      g.position.copy(this.chantier.position)
+      g.quaternion.copy(this.qChantier)
+      return
+    }
+    if (!surEau) {
+      // Poussé le long des rondins, puis il glisse dans l'eau (il bascule un peu, nez en bas, puis se remet à plat).
+      const p = this.poussee, glisse = Math.min(1, p / 0.7), tombe = Math.max(0, (p - 0.7) / 0.3)
+      const s = this.chantier.position.clone().lerp(this.depart, glisse * 0.55 + tombe * 0.45)
+      s.y = this.chantier.position.y + (this.depart.y - this.chantier.position.y) * tombe ** 1.5
+      g.position.copy(s)
+      g.quaternion.copy(this.qChantier).multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), -0.18 * Math.sin(Math.PI * tombe)))
+      return
+    }
+    const u = this.u, e = u * u * (3 - 2 * u)
+    const p = this.courbe.getPointAt(e)
+    g.position.copy(p)
+    g.position.y = this.niveau(p.z) - ENFONCE - RAIL_H + 0.012 * Math.sin(t * 2.1) + 0.006 * Math.sin(t * 3.7 + 1)
+    // il tourne un peu en dérivant, puis se range le long du ponton
+    const q = this.qChantier.clone().slerp(this.qPonton, e)
+    q.multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), 0.5 * Math.sin(Math.PI * e)))
+    q.multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 0.025 * Math.sin(t * 1.7)))
+    q.multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), 0.02 * Math.sin(t * 1.3 + 2)))
+    g.quaternion.copy(q)
+  }
+
+  /** Le dessus du radeau, au milieu (monde) : où se tiennent Plume et les écureuils pendant la traversée. */
+  dessus(): Vector3 {
+    this.groupe.updateMatrixWorld(true)
+    return new Vector3(0, RAIL_H + 2 * TRONC_R, 0).applyMatrix4(this.groupe.matrixWorld)
+  }
+
+  private poser(t: Objet, k: number): void {
+    const p = this.chantier.fiche.prises.find((x) => x.nom === `place.${k}`)!
+    this.groupe.add(t.racine)
+    t.position.set(...p.centre)
+    t.tour.setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2)        // la longueur du tronc (x) le long du chantier (z)
+  }
+
+  private auTas(t: Objet): void {
+    const d = this.tas.get(t)!
+    d.parent?.add(t.racine)
+    t.position.copy(d.p)
+    t.tour.copy(d.q)
+  }
+}
