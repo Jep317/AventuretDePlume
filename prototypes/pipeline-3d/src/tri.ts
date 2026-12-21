@@ -149,6 +149,7 @@ const VUES: Record<string, Vue> = {
   large: [0.1, 1.2, 2.75, 0.1, 0.85, -0.6, 58],       // toute la pièce, comme l'image 2D (lot B)
   porte: [0.2, 1.15, 2.2, 1.2, 0.6, -0.1, 50],        // Plume entre par la porte
   jeu: [0.3, 1.1, 2.6, -0.05, 0.55, -0.15, 32],       // Barnabé, Plume et le casier
+  sacoche: [0.9, 0.95, 1.4, -0.25, 0.6, 0.05, 32],    // la sacoche tendue, devant le bureau (pas devant le casier)
   // Le casier de face, entre Barnabé et Plume (l'ancienne vue passait derrière la tête de Plume, qui le cachait).
   tri: [-0.05, 1.25, 0.9, -0.19, 0.48, -0.29, 32],
   // Sur un petit écran, au moment de choisir : le casier de près, pour que les noms se lisent.
@@ -426,6 +427,7 @@ async function jouerDit(n: number, moment: string, pas: Extract<Pas, { t: 'dit' 
 // ─── La sacoche ──────────────────────────────────────────────────────────────
 // Barnabé la tend et la garde tendue (le geste s'arrête avant que Plume avance la main).
 function lancerSacoche(): void {
+  void cam.aller(VUES.sacoche, 1.8)
   anim = { g: donnerSacoche, t: 0, jusqua: TEMPS.part, puis: undefined }
 }
 /** L'enfant doit toucher la sacoche : rend l'issue du moteur une fois que Plume la porte. */
@@ -450,6 +452,7 @@ async function attendreSacoche(n: number, pas: Geste): Promise<string> {
   encore(n)
   porterSacoche(true)
   auRepos()
+  void cam.aller(VUES.jeu, 1.6)
   void viePlume.jouer('joie')
   await attendre(1.2)
   encore(n)
