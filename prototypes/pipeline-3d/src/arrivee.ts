@@ -285,9 +285,9 @@ function finir(): void {
   bulle(null)
   vois(null)
   $('#lecture').hidden = true
-  const proposes = listActions(H, etat, seance.ctx).filter((a) => a.type === 'jouer').map((a) => (a as { moment: string }).moment)
-  noter(`fin du tableau ; moteur : ${Object.keys(etat.joues).join(', ')} ; ensuite : ${proposes.join(', ')}`)
-  $('#fin-texte').textContent = `L'arrivée est jouée. La suite est à la poste${proposes.includes('la-sacoche') ? ' (le moteur propose la sacoche)' : ''}.`
+  const ensuite = listActions(H, etat, seance.ctx).map((x) => (x.type === 'jouer' ? x.moment : x.type === 'aller' ? `aller à ${x.vers}` : x.type))
+  noter(`fin du tableau ; moteur : ${Object.keys(etat.joues).join(', ')} ; ensuite : ${ensuite.join(', ')}`)
+  $('#fin-texte').textContent = "L'arrivée est jouée. La suite est à la poste."
   $<HTMLAnchorElement>('#vers-poste').href = POSTE
   $('#fin').hidden = false
 }

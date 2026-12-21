@@ -11,7 +11,7 @@
   ],
   "personnages": [
     { "id": "plume", "modele": "plume", "en": [0.0, 0.2], "lacet": 0.35 },
-    { "id": "margot", "modele": "margot", "en": [0.82, 0.1], "lacet": -1.1 }
+    { "id": "margot", "modele": "margot", "en": [0.82, 0.1], "lacet": -0.75 }
   ],
   "geste": { "qui": "plume", "fait": "sortir-montrer", "objet": "lettre", "main": "R" },
   "jeu": 0.002
