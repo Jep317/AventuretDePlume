@@ -9,8 +9,8 @@ import { Keyboard } from '../components/Keyboard'
 import type { Mood } from '../components/Plume'
 import { Plume } from '../components/Plume'
 import { Btn, Confetti, Overlay, PlumeSays, FullscreenBtn } from '../components/ui'
-import { ArrowRightIcon, BackIcon, BackspaceIcon, HomeIcon, PencilIcon, SpeakerIcon } from '../components/Icons'
-import { useSave } from '../state/store'
+import { ArrowRightIcon, BackIcon, BackspaceIcon, GemIcon, HomeIcon, PencilIcon, SpeakerIcon } from '../components/Icons'
+import { recordFirstStepsEnd, useSave } from '../state/store'
 
 /**
  * Premier pas, en deux temps :
@@ -33,6 +33,7 @@ export function FirstStepsScreen({ go, id }: { go: Go; id: string }) {
   const [bounce, setBounce] = useState(0)
   const [text, setText] = useState('')
   const [end, setEnd] = useState(false)
+  const [gems, setGems] = useState(0)
   const busy = useRef(false)
   const needSpace = charsNeeded(d.words.map((w) => w.text)).has(' ')
 
@@ -70,7 +71,9 @@ export function FirstStepsScreen({ go, id }: { go: Go; id: string }) {
   }, [])
 
   const finish = () => {
+    if (end) return
     setEnd(true)
+    setGems(recordFirstStepsEnd().gems)
     sfx('fanfare')
     setText(say('firstStepsEnd'))
   }
@@ -242,6 +245,10 @@ export function FirstStepsScreen({ go, id }: { go: Go; id: string }) {
         <Overlay>
           <Confetti />
           <Plume mood="joy" size={160} bounceKey="end" />
+          <div className="gem-win small">
+            <GemIcon size={44} />
+            <span>+{gems}</span>
+          </div>
           <div className="overlay-actions">
             <Btn label="S’entraîner" variant="primary" size="xl" onClick={() => go({ name: 'training', id })}>
               <PencilIcon size={64} />
