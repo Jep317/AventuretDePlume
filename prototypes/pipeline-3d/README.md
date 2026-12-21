@@ -1300,3 +1300,22 @@ Branche réunie : moteur (lot M) + décor (lot T1). Les voies A et B (castors, b
 - *Limites* : les mots sur les morceaux par terre sont petits de loin (on les lit une fois dans les ailes de Plume) ;
   Firmin reste loin dans l'eau pendant la passe ; Lola fait ses gestes de la planche (voie A) depuis la lucarne si le
   grenier n'est pas fini ; les répliques nouvelles (Plume lit le mot) sont proposées, à relire.
+
+**Le pont en trois voies réuni (lot R, 21 décembre)** : J1 (arrivée, grenier, passe) + J2 (voies A et B, barrage d'après
+le plan), tous deux partis du moteur M. Ce que la réunion a appris :
+- *Conflits* : `pont.ts` (imports, globs : `pont_poutre*`, `grenier*` ET `barrage_*` ; `voirBarrage` : la passe basse si
+  la voie est partagée, sinon le chantier de la voie B, sinon crevé ; le carrefour : notice et Firmin selon le moteur,
+  plus le grenier et la passe), `barrage.ts` (l'état `bas-avec-passe` ET le chantier, la passe basse cachée par le
+  chantier), le robot. Le plan d'Augustin et la réconciliation de PF2 sont partis (J2) ; `reconcilier()` aussi (la passe
+  a ses propres étiquettes). Deux branches du même temps du moteur (« l'eau monte encore ») avaient été écrites
+  chacune de son côté : la seconde ne servait jamais (oxlint `no-dupe-else-if` l'a trouvée) ; elles sont fondues.
+- *Ce que les robots ont trouvé* : deux choses que ni J1 ni J2 ne pouvaient voir seuls. Firmin restait au bout de sa
+  poutre après l'arrivée (J1) et le tas de poutres le cachait dans la vue du carrefour (où J2 le fait toucher) : il
+  revient nager à sa place quand la lucarne s'ouvre. La trappe du grenier tombait sous le bord bas de l'écran : avancée.
+- *La lucarne du grenier vue de dedans* (retour de Jérémie : découpe bizarre, trous) : les joues étaient des boîtes
+  droites qui entraient dans la pièce sous le pan du toit. Une joue de lucarne, de dedans, est un TRIANGLE (pan, fenêtre,
+  plafond) : on la fait d'une boîte posée à plat contre le pan, côté dehors, penchée comme lui (ce qui dépasse est caché
+  par le toit et l'allège) ; dehors de la fenêtre, l'épaisseur du mur en côtés droits et le paysage peint juste derrière
+  (pas plus grand que l'ouverture, sinon il traverse les murs bas). Leçon réutilisable pour toute ouverture dans un
+  toit en pente.
+- *Robots* : `jouer-pont.cjs --voie A | B | G | GA | PG` ; `jouer-prologue.cjs`.
