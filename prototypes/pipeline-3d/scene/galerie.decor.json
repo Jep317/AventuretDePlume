@@ -1,0 +1,41 @@
+{
+ "lieu": "grottes.galerie",
+ "note": "La galerie des grottes (lot RG). Repère : src/grottes-relief.ts (on entre en z = 2,5, le jour de la bouche derrière ; on avance vers -z ; carrefour en z = -11 ; à gauche la galerie qui monte vers la sortie du haut (la forêt, foret.lisiere), à droite celle qui descend vers la salle des cristaux). Le tunnel, la corde-guide, ses pitons, la tache violette, le jour des deux bouts et les cristaux sont faits par la page (src/grottes-monde.ts) ; la pénombre et la lumière qui accompagne : src/penombre.ts. « carrefour » : le pilier aux deux plaques (étiquettes et zones « sortie », « salle » : défi plaques-du-carrefour) ; « porte » : la porte de bois fermée (elle ne s’ouvre pas), que la page pose au fond de sa niche, paroi droite ; « crochet.entree », « crochet.sortie » : les deux bouts de la corde-guide (la page les pose au bout de la corde).",
+ "decor": [
+  {
+   "id": "carrefour",
+   "objet": "grottes_carrefour",
+   "en": [
+    0.3,
+    -11.1
+   ],
+   "y": 0.33
+  },
+  {
+   "id": "porte",
+   "objet": "grottes_porte",
+   "en": [
+    1.32,
+    -5.6
+   ],
+   "y": 0.14,
+   "lacet": -1.5708
+  },
+  {
+   "id": "crochet.entree",
+   "objet": "grottes_crochet",
+   "en": [
+    -0.9,
+    1.9
+   ]
+  },
+  {
+   "id": "crochet.sortie",
+   "objet": "grottes_crochet",
+   "en": [
+    0,
+    -22
+   ]
+  }
+ ]
+}

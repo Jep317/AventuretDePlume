@@ -1,0 +1,140 @@
+{
+ "lieu": "grottes.entree",
+ "note": "L'entrée des grottes (lot RG, solution D du pont), sur la colline à l'ouest de la rivière. Repère : atelier/objets/_grottes.py (y = 0 la terrasse devant la bouche ; la bouche au fond, z = -2,2, tournée vers +z ; la colline monte derrière ; à droite la pente descend vers la vallée de la rivière ; la montagne du Grand Sapin au loin à droite). Le terrain, le ruisseau, la rivière, les arbres et le lointain sont faits par la page (src/grottes-relief.ts, src/grottes-monde.ts) ; « modele.* » : ce que la page répète. « cloche-des-grottes » : le portique, la pierre gravée (étiquette « inscription », défi inscription-de-la-cloche), le bout de la corde (prise et zone « corde », geste maintenir) ; « cloche » : la cloche qui se balance, accrochée sous la traverse. « crochet » : le crochet de la corde-guide, « rouleau » : le rouleau qui y pend (pris quand on entre). « bouche » : zone « entree » (vers la galerie), places « plume » (elle hésite) et « mamie » (Mamie Bérénice sort de l'ombre). « papillon.k » : animés par la page autour des fleurs. Fleurs, bouleaux, souches, roseaux, touffes d'herbe, cailloux et champignons : semés par la page (src/grottes-monde.ts).",
+ "decor": [
+  {
+   "id": "bouche",
+   "objet": "grottes_bouche",
+   "en": [
+    0,
+    -2.2
+   ]
+  },
+  {
+   "id": "cloche-des-grottes",
+   "objet": "grottes_cloche",
+   "en": [
+    -2.35,
+    -1.05
+   ],
+   "lacet": 0.45
+  },
+  {
+   "id": "cloche",
+   "objet": "grottes_cloche_bronze",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "cloche-des-grottes",
+   "accroche": "cloche"
+  },
+  {
+   "id": "crochet",
+   "objet": "grottes_crochet",
+   "en": [
+    1.25,
+    -1.75
+   ],
+   "lacet": -0.5
+  },
+  {
+   "id": "rouleau",
+   "objet": "grottes_rouleau",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "crochet",
+   "accroche": "rouleau"
+  },
+  {
+   "id": "modele.sapin",
+   "objet": "arbre_sapin",
+   "en": [
+    0,
+    -200
+   ]
+  },
+  {
+   "id": "modele.arbre",
+   "objet": "village_arbre",
+   "en": [
+    0,
+    -200
+   ]
+  },
+  {
+   "id": "modele.buisson",
+   "objet": "hutte_buisson",
+   "en": [
+    0,
+    -200
+   ]
+  },
+  {
+   "id": "modele.fougere",
+   "objet": "hutte_fougere",
+   "en": [
+    0,
+    -200
+   ]
+  },
+  {
+   "id": "modele.fleurs",
+   "objet": "hutte_fleurs",
+   "en": [
+    0,
+    -200
+   ]
+  },
+  {
+   "id": "modele.bouleau",
+   "objet": "hutte_bouleau",
+   "en": [
+    0,
+    -200
+   ]
+  },
+  {
+   "id": "modele.souche",
+   "objet": "hutte_souche",
+   "en": [
+    0,
+    -200
+   ]
+  },
+  {
+   "id": "modele.roseaux",
+   "objet": "hutte_roseaux",
+   "en": [
+    0,
+    -200
+   ]
+  },
+  {
+   "id": "papillon.1",
+   "objet": "place_papillon",
+   "en": [
+    0,
+    -200
+   ]
+  },
+  {
+   "id": "papillon.2",
+   "objet": "place_papillon",
+   "en": [
+    0,
+    -200
+   ]
+  },
+  {
+   "id": "papillon.3",
+   "objet": "place_papillon",
+   "en": [
+    0,
+    -200
+   ]
+  }
+ ]
+}

@@ -1493,3 +1493,50 @@ relief dans `src/littoral-relief.ts`, robot `outils/jouer-ponton.cjs [dossier] [
 - *Mesures* : page de 3,1 Mo (1,4 Mo gzip). Robot OK en 1280x720 (souris) et 915x412 au doigt (Pixel 7 couché).
 - *Ce qui a coûté* : le placement du bateau (caché derrière le ponton à marée basse : passé côté spectateur ; collé aux rochers
   dans la crique : débarcadère déplacé, crique creusée pour qu'il flotte à marée haute et se pose à marée basse).
+
+### Les grottes : l'entrée et la galerie (lot RG de la tranche 3, solution D du pont, 21/12)
+
+Page d'essai `grottes.html` (`src/grottes.ts`), deux lieux dans une page (boutons Entrée / Galerie), décor seulement
+(pas de geste). Ce que la page de jeu (lot JD) reprend : `src/grottes-monde.ts` (`monterEntree`, `monterGalerie`),
+`scene/grottes-entree.decor.json`, `scene/galerie.decor.json`, `scene/grottes-entree.lieu.json`, `scene/galerie.lieu.json`.
+Repère et peinture de roche communs : `atelier/objets/_grottes.py`.
+
+- **Entrée** (`grottes.entree`) : terrasse plate devant la bouche (y = 0), la colline qui monte derrière et à gauche, la
+  pente qui s'ouvre à droite sur la vallée (la rivière en bas, la montagne du Grand Sapin et sa lanterne au loin), un
+  ruisseau qui sort des rochers à droite de la bouche et dévale par petites chutes (`src/grottes-relief.ts`). Objets :
+  `grottes_bouche` (façade de roches en arc, gorge noire, linteau, racines ; zone `entree`, places `plume`, `mamie`),
+  `grottes_cloche` (portique, pierre gravée : étiquette `inscription` penchée en arrière ; prise et zone `corde` pour
+  « maintenir »), `grottes_cloche_bronze` accrochée sous la traverse (`sonner()` la balance), `grottes_crochet` +
+  `grottes_rouleau` (le rouleau de la corde-guide ; `rouleau(false)` quand on l'a pris).
+- **Galerie** (`grottes.galerie`) : pas un terrain mais un **tube** tiré le long d'un chemin (`galerie(chemin, rayon)`),
+  sol presque plat, bosses, strates ; il s'élargit au carrefour en deux galeries (gauche : elle monte vers la sortie du
+  haut ; droite : elle descend vers la salle des cristaux, quelques cristaux luisent tout au fond). Une niche dans la
+  paroi droite garde `grottes_porte` (fermée, ne s'ouvre pas, rien de violet). `grottes_carrefour` : pilier, deux plaques
+  de bois gravées tournées chacune vers sa galerie (étiquettes et zones `sortie`, `salle`, comme `parObjet` du défi
+  plaques-du-carrefour). La corde-guide court le long de la paroi gauche, tenue par des pitons : `derouler(k)` (0 absente,
+  1 posée jusqu'au crochet de sortie), `tache(oui)` : la tache violette près de la sortie.
+- *Généralisé* : **`src/penombre.ts`** (2e usage : le grenier du lot T1 puis la galerie). `Penombre` baisse les lumières
+  communes d'un lieu, change le fond, pose une brume noire, et rend tout comme avant (`mettre(false)`, page à plusieurs
+  lieux) ; `Accompagne` : une lumière chaude qui suit quelqu'un et vacille (qui la porte, Mamie ou un compagnon, est
+  l'affaire de la scène). `grenier-monde.ts` passe par `Penombre`. Le crochet sert aux deux bouts de la corde (et au lot
+  RE pour la sortie du haut vue de la lisière).
+- **Règle « ne pas désigner » dans le noir** : un tube vu par ses faces arrière laisse voir à travers les parois ; le jour
+  de la sortie se voyait depuis le carrefour (il désignait la bonne galerie). Le tube est donc vu des deux côtés
+  (`DoubleSide`) et le jour de la sortie ne s'allume qu'une fois engagé dans la galerie de gauche.
+- *Pièges* : `OrbitControls` (`maxPolarAngle` 1,5 dans rendu.ts) relève la caméra si elle vise plus haut qu'elle : dans une
+  galerie qui monte, viser un point plus bas que l'œil. Une corde tirée le long de deux galeries ne doit pas « sauter »
+  par-dessus le carrefour (on arrête la première avant le bord). Les vues de la galerie amènent Plume (et sa lumière) là
+  où l'on regarde.
+- *Propre à la scène* : la forme de la colline et des galeries, l'image dessinée vue par la sortie (ciel, sapins).
+- *Ce qui a coûté* : la vue de la vallée (la colline la bouchait : elle s'ouvre maintenant à droite), le carrefour
+  (sol manquant sous le pilier, corde qui traversait), la caméra relevée par l'orbite. Page : 2,9 Mo (1,3 Mo gzip).
+- *Limites* : Mamie Bérénice pas encore là (places prêtes) ; pas de geste (JD) ; l'éclairage du carrefour est à régler
+  avec Mamie dans la scène ; la sortie du haut côté lisière est au lot RE.
+- **Plus de détails, objets naturels et textures** (Jérémie, 21/12 21 h 36). Entrée : fleurs, bouleaux, souches, roseaux le
+  long du ruisseau, papillons, champignons, cailloux, et **`touffes()` dans `src/relief.ts`** (commun : touffes d'herbe
+  haute semées sur le terrain, à reprendre dans tout lieu en plein air) ; le terrain a un second grain (taches d'herbe
+  claire et sombre, terre battue). Roche (`_grottes.roche`, donc bouche, cloche, carrefour) : grain fin, fissures, lichens ;
+  lierre et lianes sur la bouche. Galerie : tube plus fin, ocres, coulures, veines de calcaire ; stalactites, stalagmites,
+  éboulis au pied des parois (`auSol`, `surParoi`), flaques où tombe une goutte (ronds dans l'eau), racines qui percent la
+  voûte. *Piège* : des coussins de mousse en œufs posés sur la façade se lisaient comme des disques flottants : retirés,
+  la mousse reste peinte sur le dessus des roches. Page : 3,5 Mo (1,6 Mo gzip).

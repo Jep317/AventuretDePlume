@@ -4,8 +4,9 @@
 // (porter un morceau, le poser dans sa case, issue douce) est le travail de la page de jeu (lot J1) : src/porter.ts,
 // src/poser.ts (Emplacements du cadre : prises « place.1 » à « place.6 ») et src/lire.ts (étiquettes « bord.g »,
 // « bord.d » des morceaux, « g.k » et « d.k » du cadre).
-import { Color, DirectionalLight, PointLight, type Group, type Object3D } from 'three'
+import { DirectionalLight, PointLight, type Group } from 'three'
 import { Lueur } from './lueur'
+import { Penombre } from './penombre'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
 
@@ -20,16 +21,10 @@ export const PENOMBRE = { directionnelle: 0.35, autre: 0.6, fond: '#2E241C' }
 
 /** Monte la lumière et la lueur du grenier (`M` : un meuble du décor par son id). `dans` : le groupe du lieu, quand le
  *  grenier est un lieu parmi d'autres d'une page de jeu (lot J1) : ses lumières y vont, et la page assombrit elle-même les
- *  lumières communes quand on y entre (PENOMBRE) ; sans lui (page du décor), on les assombrit ici une fois pour toutes. */
+ *  lumières communes quand on y entre (PENOMBRE) ; sans lui (page du décor), on les assombrit ici une fois pour toutes
+ *  (pénombre commune, src/penombre.ts). */
 export function monterGrenier(R: Rendu, M: (id: string) => Objet | undefined, dans?: Group): MondeGrenier {
-  if (!dans) {
-    R.monde.background = new Color(PENOMBRE.fond)
-    // Les lumières du rendu commun sont celles d'une pièce éclairée : ici, la pénombre d'un grenier, plus chaude.
-    R.monde.traverse((o) => {
-      const l = o as Object3D & { isLight?: boolean; intensity: number; isDirectionalLight?: boolean }
-      if (l.isLight) l.intensity *= l.isDirectionalLight ? PENOMBRE.directionnelle : PENOMBRE.autre
-    })
-  }
+  if (!dans) new Penombre(R, { fond: PENOMBRE.fond, soleil: PENOMBRE.directionnelle, reste: PENOMBRE.autre }).mettre(true)
   const ou = dans ?? R.monde
   // Le jour entre par la lucarne (pan gauche, -x) et tombe en biais sur la table.
   const jour = new DirectionalLight('#FFE9C2', 2.2)

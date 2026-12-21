@@ -1,0 +1,348 @@
+// Les deux lieux des grottes (lot RG, solution D du pont), ce que la page pose autour des meubles du décor
+// (scene/grottes-entree.decor.json, scene/galerie.decor.json). La page de jeu (lot JD) les reprend tels quels :
+//   - monterEntree : la colline, le ruisseau, la rivière en bas, le lointain ; la cloche qui sonne (`sonner`) ; le
+//     rouleau de la corde-guide au crochet (`rouleau`) ;
+//   - monterGalerie : le tunnel, la pénombre et la lumière qui accompagne Plume (src/penombre.ts) ; la corde-guide
+//     (`derouler(k)`, 0 : absente, 1 : posée jusqu'à la sortie) et la tache violette près de la sortie (`tache`) ; le
+//     jour de la sortie du haut, quelques cristaux tout au fond de la galerie de droite.
+// Chaque lieu est un groupe : la page montre l'un ou l'autre (`entrer`), avec sa lumière.
+import { CanvasTexture, CircleGeometry, SRGBColorSpace, Color, ConeGeometry, DodecahedronGeometry, CylinderGeometry, Fog, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, SphereGeometry, TorusGeometry, Vector3, type Object3D } from 'three'
+import { Eau } from './eau'
+import { Accompagne, Penombre } from './penombre'
+import { bosquet, rochers, semer, terrain, touffes } from './relief'
+import { BOUCHE_Z, CHEMIN, CHEMINS, NICHE, aZ, auSol, le_long, surParoi, RIVIERE_Y, RUISSEAU, SOMMET, SORTIE, cheminCorde, corde, galerie, hauteur, pres, riviereX, teinte } from './grottes-relief'
+import type { Rendu } from './rendu'
+import type { Objet } from './tableau'
+
+const doucement = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+
+export interface MondeEntree {
+  groupe: Group
+  /** Montre ce lieu (sa lumière, son ciel) ; `false` : le cache. */
+  entrer(oui: boolean): void
+  /** La cloche : elle se balance et le battant frappe, une fois par appel (la page compte les coups). */
+  sonner(): void
+  /** Le rouleau de la corde-guide pend au crochet (vrai) ou a été pris (faux). */
+  rouleau(oui: boolean): void
+  image(t: number, dt?: number): void
+}
+
+/** L'entrée : `M` un meuble du décor par son id ; tout ce qui est posé ici va dans le groupe rendu. */
+export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
+  const groupe = new Group()
+  groupe.name = 'grottes.entree'
+  groupe.add(terrain(hauteur, teinte, { x0: -36, x1: 40, z0: -40, z1: 32, pas: 0.45 }))
+  groupe.add(terrain(hauteur, teinte, { x0: -300, x1: 300, z0: -300, z1: 200, pas: 5, trou: [-35, 39, -39, 31] }))
+  const mer = new Mesh(new PlaneGeometry(1400, 1400), new MeshStandardMaterial({ color: '#4E9CC2', roughness: 0.35 }))
+  mer.rotation.x = -Math.PI / 2
+  mer.position.y = RIVIERE_Y - 6
+  groupe.add(mer)
+
+  // ─── L'eau : la rivière en bas, le ruisseau qui sort des rochers et dévale ─────────────────────────
+  const eaux: Eau[] = []
+  const riv: Vector3[] = []
+  for (let z = -90; z <= 60; z += 1) riv.push(new Vector3(riviereX(z), RIVIERE_Y, z))
+  eaux.push(new Eau(riv, { largeur: 6.5, vitesse: 0.5, motif: 1.8 }))
+  const rui = RUISSEAU.map(([x, z]) => new Vector3(x, hauteur(x, z) + 0.09, z))
+  eaux.push(new Eau(rui, { largeur: rui.map((_, i) => 0.42 + i * 0.03), vitesse: 0.9, motif: 0.7, couleur: '#5FA3C2' }))
+  // la source : un filet qui tombe d'entre deux rochers, et son écume
+  const [sx, sz] = RUISSEAU[0]
+  const ys = hauteur(sx, sz) + 0.09
+  eaux.push(new Eau([new Vector3(sx - 0.2, ys + 0.75, sz - 0.35), new Vector3(sx - 0.12, ys + 0.7, sz - 0.2), new Vector3(sx - 0.03, ys + 0.12, sz - 0.05), new Vector3(sx, ys, sz)], { genre: 'chute', largeur: 0.22, travers: new Vector3(1, 0, 0), vitesse: 1.4, motif: 0.5 }))
+  eaux.push(new Eau([new Vector3(sx, ys + 0.01, sz), new Vector3(RUISSEAU[1][0], hauteur(...RUISSEAU[1]) + 0.1, RUISSEAU[1][1])], { genre: 'ecume', largeur: 0.38, vitesse: 0.8, motif: 0.4 }))
+  // les petites chutes là où la pente se raidit
+  for (let i = 3; i < RUISSEAU.length - 1; i += 2) {
+    const [x0, z0] = RUISSEAU[i], [x1, z1] = RUISSEAU[i + 1]
+    const a = new Vector3(x0, hauteur(x0, z0) + 0.1, z0), b = new Vector3(x1, hauteur(x1, z1) + 0.1, z1)
+    eaux.push(new Eau([a, a.clone().lerp(b, 0.5).setY((a.y + b.y) / 2 + 0.02), b], { genre: 'ecume', largeur: 0.4, vitesse: 1.1, motif: 0.45 }))
+  }
+  for (const e of eaux) groupe.add(e.mesh)
+
+  // ─── Rochers, arbres, buissons ; le lointain ; la lanterne sur la montagne ─────────────────────────
+  const surRuisseau = (x: number, z: number, m: number) => x > 2 && pres(RUISSEAU, x, z)[0] < m
+  const surChemin = (x: number, z: number, m: number) => pres(CHEMIN, x, z)[0] < m
+  const terrasse = (x: number, z: number) => Math.abs(x) < 4.2 && z > BOUCHE_Z - 0.6 && z < 3.2
+  const devant = (x: number, z: number) => x > -4.5 && x < 7 && z > -3 && z < 16          // entre la caméra et la bouche
+  groupe.add(rochers([
+    [sx - 0.45, sz - 0.45, 0.5], [sx + 0.35, sz - 0.6, 0.45], [sx - 0.1, sz - 0.95, 0.6], [-3.9, -1.5, 0.55], [-4.3, 0.6, 0.4], [4.1, 1.6, 0.35],
+    [6.2, 0.2, 0.45], [9.5, 4.6, 0.5], [12.5, 3.6, 0.6], [-5.5, -3.8, 0.9], [-2.8, -4.2, 0.8], [3.6, -3.6, 0.7],
+    ...semer(40, -30, 30, -30, 26, (x, z) => hauteur(x, z) < 2.5 && !terrasse(x, z) && !surChemin(x, z, 0.9) && !surRuisseau(x, z, 0.7) && !devant(x, z) && Math.abs(x - riviereX(z)) > 5, 8).map(([x, z], i) => [x, z, 0.3 + (i % 5) * 0.15] as [number, number, number]),
+  ], hauteur, '#8E877B'))
+  groupe.add(bosquet(semer(600, -280, 280, -280, 160, (x, z) => { const y = hauteur(x, z); return y > -6 && y < 30 && Math.hypot(x, z) > 38 }, 13).map(([x, z], i) => [x, z, 1.6 + (i % 7) * 0.25]), hauteur))
+  const arbres = new Group()
+  groupe.add(arbres)
+  function planter(modele: Object3D, liste: [number, number][], e0: number, e1: number): void {
+    liste.forEach(([x, z], i) => {
+      const c = modele.clone()
+      c.visible = true
+      c.position.set(x, hauteur(x, z) - 0.05, z)
+      c.rotation.y = i * 2.4
+      c.scale.setScalar(e0 + ((i * 37) % 10) / 10 * (e1 - e0))
+      arbres.add(c)
+    })
+  }
+  const libre = (x: number, z: number) => !terrasse(x, z) && !surChemin(x, z, 1.1) && !surRuisseau(x, z, 0.9) && !devant(x, z) && Math.abs(x - riviereX(z)) > 5.5
+  planter(M('modele.sapin').racine, semer(60, -34, 36, -38, 28, (x, z) => libre(x, z) && hauteur(x, z) > -7, 3), 0.9, 1.6)
+  planter(M('modele.arbre').racine, semer(24, -34, 36, -30, 28, (x, z) => libre(x, z), 6), 0.75, 1.1)
+  // au plus près : des buissons et des fougères au pied de la colline, autour de la terrasse (pas devant la bouche)
+  const bord = (x: number, z: number) => hauteur(x, z) > -0.6 && hauteur(x, z) < 1.3 && !(Math.abs(x) < 2.4 && z < BOUCHE_Z + 0.3) && !surChemin(x, z, 0.7) && !surRuisseau(x, z, 0.5) && (Math.abs(x) > 3.2 || z < BOUCHE_Z - 0.3) && Math.abs(x) < 7 && z > BOUCHE_Z - 2.5 && z < 4 && !(Math.abs(x + 2.3) < 0.9 && Math.abs(z + 1.0) < 1.0)
+  planter(M('modele.buisson').racine, semer(14, -7, 7, BOUCHE_Z - 2.5, 4, bord, 21), 0.7, 1.1)
+  planter(M('modele.fougere').racine, semer(22, -7, 7, BOUCHE_Z - 2.5, 4, bord, 22), 0.8, 1.3)
+  // les objets naturels : fleurs, bouleaux, souches, roseaux au bord du ruisseau ; touffes d'herbe et cailloux semés
+  const nature = (x: number, z: number) => !terrasse(x, z) && !surChemin(x, z, 0.6) && !surRuisseau(x, z, 0.45) && hauteur(x, z) < 2.2 && hauteur(x, z) > -8
+  planter(M('modele.fleurs').racine, semer(30, -9, 14, BOUCHE_Z - 2, 12, (x, z) => nature(x, z) && !(x > -1.5 && x < 5 && z > 3 && z < 12), 31), 0.8, 1.2)
+  planter(M('modele.fleurs').racine, [[-3.4, 1.9], [3.3, 2.4], [-3.0, -0.4], [2.9, -1.0]], 0.7, 0.9)
+  planter(M('modele.bouleau').racine, semer(7, -14, 16, -8, 10, (x, z) => libre(x, z) && hauteur(x, z) > -5, 32), 0.9, 1.2)
+  planter(M('modele.souche').racine, [[-4.6, 1.2], [5.2, -0.6]], 0.8, 0.9)
+  planter(M('modele.roseaux').racine, RUISSEAU.slice(3, 10).map(([x, z], i) => [x + (i % 2 ? 0.35 : -0.35), z + 0.2] as [number, number]), 0.5, 0.7)
+  for (const id of ['modele.sapin', 'modele.arbre', 'modele.buisson', 'modele.fougere', 'modele.fleurs', 'modele.bouleau', 'modele.souche', 'modele.roseaux']) M(id).racine.visible = false
+  groupe.add(touffes(semer(700, -14, 16, -10, 16, (x, z) => !surChemin(x, z, 0.4) && !surRuisseau(x, z, 0.3) && hauteur(x, z) < 3 && !(Math.abs(x) < 1.6 && z > BOUCHE_Z && z < 0.6), 33).map(([x, z], i) => [x, z, 0.7 + (i % 5) * 0.15]), hauteur))
+  // les cailloux : sur la terrasse, le long du chemin et dans le lit du ruisseau
+  groupe.add(rochers([
+    ...semer(18, -3.4, 3.4, BOUCHE_Z, 2.6, (x, z) => !(Math.abs(x) < 1.2 && z < 0.2), 34).map(([x, z], i) => [x, z, 0.03 + (i % 4) * 0.01] as [number, number, number]),
+    ...semer(25, 0, 9, 1, 15, (x, z) => { const d = pres(CHEMIN, x, z)[0]; return d > 0.45 && d < 0.9 }, 35).map(([x, z], i) => [x, z, 0.035 + (i % 4) * 0.015] as [number, number, number]),
+    ...semer(60, 2, 24, -3, 8, (x, z) => surRuisseau(x, z, 0.32), 36).map(([x, z], i) => [x, z, 0.05 + (i % 3) * 0.03] as [number, number, number]),
+  ], hauteur, '#B3AC9D'))
+  // des champignons au pied des souches et des rochers de la colline
+  const pied = new CylinderGeometry(0.012, 0.016, 0.06, 6), chapeau = new SphereGeometry(0.035, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2)
+  const blanc = new MeshStandardMaterial({ color: '#EFE8D8', roughness: 0.8 }), rouge = new MeshStandardMaterial({ color: '#B8452E', roughness: 0.6 })
+  for (const [k, [x, z]] of ([[-4.3, 1.45], [-4.4, 1.0], [5.45, -0.4], [-3.6, -1.3], [-3.75, -1.15], [3.3, -3.2]] as [number, number][]).entries()) {
+    const y = hauteur(x, z), e = 0.8 + (k % 3) * 0.25
+    const p = new Mesh(pied, blanc), c = new Mesh(chapeau, k % 2 ? rouge : new MeshStandardMaterial({ color: '#9A6A3A', roughness: 0.7 }))
+    p.position.set(x, y + 0.03 * e, z); p.scale.setScalar(e)
+    c.position.set(x, y + 0.055 * e, z); c.scale.set(e, e * 0.8, e)
+    groupe.add(p, c)
+  }
+  // des papillons autour des fleurs
+  const papillons = ['papillon.1', 'papillon.2', 'papillon.3'].map((id) => M(id))
+  for (const p of papillons) groupe.add(p.racine)
+  const tour = new Group()
+  tour.position.set(SOMMET.x, hauteur(SOMMET.x, SOMMET.z) - 1, SOMMET.z)
+  const fut = new Mesh(new CylinderGeometry(1.4, 2.0, 7, 8), new MeshStandardMaterial({ color: '#E8E1D2', flatShading: true }))
+  fut.position.y = 3.5
+  const feu = new Mesh(new SphereGeometry(1.3, 12, 8), new MeshBasicMaterial({ color: '#FFD86B' }))
+  feu.position.y = 8
+  tour.add(fut, feu)
+  groupe.add(tour)
+
+  // ─── Les meubles du décor dans le groupe ; la cloche ; le rouleau ──────────────────────────────────
+  for (const id of ['bouche', 'cloche-des-grottes', 'crochet', 'modele.sapin', 'modele.arbre', 'modele.buisson', 'modele.fougere', 'modele.fleurs', 'modele.bouleau', 'modele.souche', 'modele.roseaux']) groupe.add(M(id).racine)
+  const cloche = M('cloche').racine
+  const rouleau = M('rouleau').racine
+  let coup = -10, balance = 0
+
+  const ciel = new Color('#CFE7F3'), brume = new Fog('#CFE7F3', 40, 260)
+  return {
+    groupe,
+    entrer(oui) {
+      groupe.visible = oui
+      if (oui) { R.monde.background = ciel; R.monde.fog = brume; R.camera.far = 400; R.camera.updateProjectionMatrix() }
+    },
+    sonner() { coup = performance.now() / 1000; balance = Math.min(1, balance + 0.6) },
+    rouleau(oui) { rouleau.visible = oui },
+    image(t, dt = 1 / 60) {
+      for (const e of eaux) e.couler(t)
+      papillons.forEach((p, i) => {
+        const [x, z] = [[-3.2, 1.6], [3.0, 2.0], [-2.6, -0.2]][i], a = t * 0.7 + i * 2.1
+        p.position.set(x + Math.cos(a) * 0.6, hauteur(x, z) + 0.55 + Math.sin(t * 2.3 + i) * 0.12, z + Math.sin(a * 1.3) * 0.45)
+        p.racine.rotation.set(0, -a - Math.PI / 2, 0)
+        p.racine.scale.set(1, 1, 0.25 + 0.75 * Math.abs(Math.sin(t * 14 + i)))
+      })
+      // la cloche : un balancement amorti après chaque coup
+      const s = performance.now() / 1000 - coup
+      balance *= Math.exp(-dt * 0.8)
+      cloche.rotation.x = s < 6 ? Math.sin(s * 5.2) * 0.32 * balance : 0
+    },
+  }
+}
+
+export interface MondeGalerie {
+  groupe: Group
+  entrer(oui: boolean): void
+  /** La lumière qui accompagne : qui elle suit (Plume, ou la patte de Mamie), et si elle est allumée. */
+  lumiere: Accompagne
+  /** La corde-guide : 0 absente, 1 posée de l'entrée jusqu'à la sortie. */
+  derouler(k: number): void
+  /** La tache violette sur la corde, près de la sortie (indice ; seulement quand la corde est posée jusque-là). */
+  tache(oui: boolean): void
+  image(t: number, dt?: number): void
+}
+
+/** Ce qu'on voit par la sortie du haut : le ciel, les grands arbres de la lisière (une image dessinée ici). */
+function lisiere(): CanvasTexture {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')!
+  const ciel = g.createLinearGradient(0, 0, 0, 128)
+  ciel.addColorStop(0, '#DDEEFB'); ciel.addColorStop(1, '#F6FAF2')
+  g.fillStyle = ciel
+  g.fillRect(0, 0, 128, 128)
+  for (const [x, h, w, col] of [[8, 70, 22, '#3F7A45'], [34, 88, 26, '#4C8A4E'], [62, 64, 20, '#3A6E40'], [88, 92, 28, '#4C8A4E'], [114, 74, 22, '#3F7A45']] as const) {
+    g.fillStyle = col
+    g.beginPath(); g.moveTo(x - w / 2, 128); g.lineTo(x, 128 - h); g.lineTo(x + w / 2, 128); g.fill()
+  }
+  g.fillStyle = '#7FAF52'
+  g.fillRect(0, 112, 128, 16)
+  const t = new CanvasTexture(c)
+  t.colorSpace = SRGBColorSpace
+  return t
+}
+
+/** La galerie, dans le noir. `plume` : qui la lumière accompagne. */
+export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3D): MondeGalerie {
+  const groupe = new Group()
+  groupe.name = 'grottes.galerie'
+  groupe.visible = false
+  const ri = (u: number) => 1.05 + 0.85 * doucement(0.78, 1, u) - 0.12 * doucement(0.05, 0.25, u)
+  groupe.add(galerie(CHEMINS.entree, ri, { niche: true }))
+  groupe.add(galerie(CHEMINS.sortie, (u) => 1.0 - 0.1 * doucement(0.85, 1, u), { graine: 40 }))
+  groupe.add(galerie(CHEMINS.salle, (u) => 1.0 + 0.3 * doucement(0.6, 1, u), { graine: 80, teinte: '#5E5A55' }))
+
+  // Le jour de la bouche, derrière (on vient de là) ; le jour de la sortie du haut, au bout de la galerie de gauche.
+  const jour = (p: Vector3, vers: Vector3, r: number, couleur: string, dehors?: CanvasTexture) => {
+    const d = new Mesh(new CircleGeometry(r, 20), new MeshBasicMaterial({ color: dehors ? '#FFFFFF' : couleur, map: dehors ?? null, fog: false }))
+    d.position.copy(p)
+    d.lookAt(vers)
+    groupe.add(d)
+    return d
+  }
+  const e0 = CHEMINS.entree[0]
+  jour(new Vector3(e0.x, e0.y + 0.85, e0.z + 0.4), new Vector3(e0.x, e0.y + 0.85, -10), 1.1, '#F4EEDC')
+  const l0 = new PointLight('#FFF2DC', 3, 6, 1.6)
+  l0.position.set(e0.x, e0.y + 1.0, e0.z - 0.3)
+  const s0 = CHEMINS.sortie[CHEMINS.sortie.length - 2]
+  // (on ne le voit qu'une fois engagé dans la galerie de gauche : depuis le carrefour, rien ne désigne la bonne)
+  const jourSortie = jour(SORTIE.clone().setY(SORTIE.y + 0.85), s0.clone().setY(s0.y + 0.85), 1.0, '#EAF4FF', lisiere())
+  const l1 = new PointLight('#E6F0FF', 4, 7, 1.5)
+  l1.position.copy(SORTIE).setY(SORTIE.y + 1.0).lerp(s0, 0.3)
+  groupe.add(l0, l1)
+  // Tout au fond de la galerie de droite, quelques cristaux qui luisent à peine (la salle des cristaux, plus loin).
+  const fond = CHEMINS.salle[CHEMINS.salle.length - 1]
+  const cristal = new MeshStandardMaterial({ color: '#9FC8E8', emissive: '#3A6A99', emissiveIntensity: 0.55, flatShading: true, roughness: 0.3 })
+  for (let k = 0; k < 7; k++) {
+    const c = new Mesh(new ConeGeometry(0.05 + (k % 3) * 0.03, 0.25 + (k % 4) * 0.1, 5), cristal)
+    c.position.set(fond.x - 0.6 + (k * 0.37) % 1.2, fond.y + 0.1 + ((k * 0.53) % 1) * 1.4, fond.z + 0.3 + (k % 3) * 0.2)
+    c.rotation.set((k % 2 ? 0.4 : -0.5) * (k % 3), 0, (k % 2 ? 0.6 : -0.3))
+    groupe.add(c)
+  }
+
+  // ─── Les détails de la roche : stalactites, stalagmites, éboulis, flaques, racines, une goutte qui tombe ─────
+  const roche = new MeshStandardMaterial({ color: '#8A8274', flatShading: true, roughness: 0.85 })
+  const calcaire = new MeshStandardMaterial({ color: '#B9B0A0', flatShading: true, roughness: 0.6 })
+  const hasard = (i: number, j: number) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v) }
+  const pointe = new ConeGeometry(1, 1, 6)
+  const stal: [keyof typeof CHEMINS, number, number][] = []
+  for (const [ch, n, r] of [['entree', 34, 1.05], ['sortie', 22, 1.0], ['salle', 22, 1.1]] as const) for (let i = 0; i < n; i++) stal.push([ch, (i + hasard(i, 1)) / n, r])
+  stal.forEach(([ch, u, r], i) => {
+    const haut = i % 3 !== 2                                   // deux sur trois pendent de la voûte, un sur trois monte du sol
+    const p = haut ? surParoi(CHEMINS[ch], r, u, Math.PI / 2 + (hasard(i, 2) - 0.5) * 1.3, 0.9) : auSol(CHEMINS[ch], r, u, hasard(i, 3) > 0.5 ? 1 : -1, 0.85)
+    const lg = 0.15 + hasard(i, 4) * 0.4, la = 0.04 + hasard(i, 5) * 0.05
+    const m = new Mesh(pointe, i % 4 ? roche : calcaire)
+    m.scale.set(la, lg, la)
+    m.position.copy(p).setY(haut ? p.y - lg / 2 + 0.12 : p.y + lg / 2 - 0.03)
+    if (haut) m.rotation.x = Math.PI
+    groupe.add(m)
+  })
+  // les éboulis au pied des parois
+  const caillou = new DodecahedronGeometry(1, 0)
+  for (let i = 0; i < 70; i++) {
+    const ch = (['entree', 'entree', 'sortie', 'salle'] as const)[i % 4], u = hasard(i, 7)
+    const p = auSol(CHEMINS[ch], 1.0, u, hasard(i, 8) > 0.5 ? 1 : -1, 0.7 + hasard(i, 6) * 0.2)
+    const t = 0.04 + hasard(i, 9) * 0.1
+    const m = new Mesh(caillou, roche)
+    m.scale.set(t, t * 0.7, t * 1.1)
+    m.position.copy(p).setY(p.y + t * 0.3)
+    m.rotation.set(hasard(i, 10) * 3, hasard(i, 11) * 3, 0)
+    groupe.add(m)
+  }
+  // deux flaques où tombe une goutte (l'eau qui suinte de la voûte)
+  const flaque = new MeshStandardMaterial({ color: '#1E2A30', roughness: 0.08, metalness: 0.3 })
+  const gouttes: { m: Mesh; haut: number; bas: number; ph: number; rond: Mesh }[] = []
+  for (const [ch, u, ph] of [['entree', 0.3, 0], ['entree', 0.68, 1.3], ['sortie', 0.4, 0.7]] as const) {
+    const { p, droite } = le_long(CHEMINS[ch], u)
+    const c = p.clone().addScaledVector(droite, -0.35)
+    const f = new Mesh(new CircleGeometry(0.28, 16), flaque)
+    f.rotation.x = -Math.PI / 2
+    f.scale.set(1, 0.7, 1)
+    f.position.copy(c).setY(c.y + 0.012)
+    const g = new Mesh(new SphereGeometry(0.012, 6, 4), new MeshStandardMaterial({ color: '#BFE2F0', roughness: 0.1 }))
+    const rond = new Mesh(new TorusGeometry(0.05, 0.004, 4, 16), new MeshBasicMaterial({ color: '#9FC4D4', transparent: true }))
+    rond.rotation.x = Math.PI / 2
+    rond.position.copy(c).setY(c.y + 0.016)
+    g.position.copy(c)
+    groupe.add(f, g, rond)
+    gouttes.push({ m: g, haut: c.y + 1.85, bas: c.y + 0.015, ph, rond })
+  }
+  // des racines qui percent la voûte près de l'entrée (on est sous la colline)
+  const racine = new MeshStandardMaterial({ color: '#5A4430', roughness: 0.9 })
+  for (let i = 0; i < 9; i++) {
+    const p = surParoi(CHEMINS.entree, 1.05, 0.04 + hasard(i, 12) * 0.22, Math.PI / 2 + (hasard(i, 13) - 0.5) * 1.4, 0.92)
+    const lg = 0.25 + hasard(i, 14) * 0.4
+    const m = new Mesh(new CylinderGeometry(0.004, 0.012, lg, 5), racine)
+    m.position.copy(p).setY(p.y - lg / 2 + 0.05)
+    m.rotation.z = (hasard(i, 15) - 0.5) * 0.5
+    groupe.add(m)
+  }
+
+  // La corde-guide le long de la paroi gauche, ses pitons ; la tache violette près de la sortie.
+  const pts = cheminCorde()
+  const fil = corde(pts)
+  groupe.add(fil)
+  const total = fil.geometry.index!.count
+  const piton = new TorusGeometry(0.03, 0.007, 6, 10), fer = new MeshStandardMaterial({ color: '#3D4148', roughness: 0.6 })
+  const pitons: Mesh[] = []
+  for (let i = 4; i < pts.length; i += 8) {
+    const p = new Mesh(piton, fer)
+    p.position.copy(pts[i])
+    p.lookAt(pts[i + 1] ?? pts[i - 1])
+    groupe.add(p)
+    pitons.push(p)
+  }
+  const n = pts.length
+  const tacheMesh = corde(pts.slice(n - 9, n - 5), 0.016, '#6A3C9C')
+  groupe.add(tacheMesh)
+
+  for (const id of ['porte', 'carrefour', 'crochet.entree', 'crochet.sortie']) groupe.add(M(id).racine)
+  // La porte, au fond de sa niche (paroi droite), tournée vers le milieu de la galerie.
+  {
+    const { p, droite } = le_long(CHEMINS.entree, aZ(CHEMINS.entree, NICHE.z))
+    const porte = M('porte').racine
+    porte.position.copy(p).addScaledVector(droite, 1.62).setY(p.y + 0.02)
+    porte.rotation.y = Math.atan2(-droite.x, -droite.z)
+  }
+
+  const penombre = new Penombre(R, { fond: '#040306', soleil: 0.0, reste: 0.16, brume: [3, 12] })
+  const lumiere = new Accompagne(plume)
+  groupe.add(lumiere.lumiere)
+  let deroule = 0
+  return {
+    groupe,
+    lumiere,
+    entrer(oui) {
+      groupe.visible = oui
+      penombre.mettre(oui)
+      if (oui) { R.camera.far = 60; R.camera.updateProjectionMatrix() }
+    },
+    derouler(k) {
+      deroule = Math.max(0, Math.min(1, k))
+      fil.geometry.setDrawRange(0, Math.floor((total / 36) * deroule) * 36)
+      fil.visible = deroule > 0
+      pitons.forEach((p, i) => (p.visible = (i * 8 + 4) / pts.length <= deroule))
+    },
+    tache(oui) { tacheMesh.visible = oui },
+    image(t, dt = 1 / 60) {
+      lumiere.suivre(t, dt)
+      for (const g of gouttes) {
+        const c = (t * 0.45 + g.ph) % 1                       // une goutte toutes les 2,2 s : elle tombe en 0,6 s
+        const k = Math.min(1, c / 0.27)
+        g.m.position.y = g.haut + (g.bas - g.haut) * k * k
+        g.m.visible = k < 1
+        const r = Math.max(0, c - 0.27) / 0.4
+        g.rond.visible = r > 0 && r < 1
+        g.rond.scale.setScalar(0.3 + r * 2.2)
+        ;(g.rond.material as MeshBasicMaterial).opacity = 0.7 * (1 - r)
+      }
+      jourSortie.visible = R.camera.position.z < -12.6 && R.camera.position.x < 0.5
+    },
+  }
+}
