@@ -6,9 +6,13 @@
 // Sans plein écran possible (iPhone), la page s'ajoute à l'écran d'accueil pour être jouée sans barre.
 import './jouer.css'
 
-const TABLEAUX: { page: string; bouton: string; titre?: string }[] = [
+// `enchaine` : le tableau d'avant finit par un toucher de l'enfant DANS L'IMAGE (l'arrivée : il touche le panneau ou la
+// rue de la poste, navigation commune) ; pas de bouton entre les deux, l'écran reste noir le temps que celui-ci se
+// charge, puis il part seul (la voix y est permise : le cadre a `allow="autoplay"` et la page a déjà été touchée).
+// Son `bouton` ne sert que si l'on commence par lui (`#tableau=tri`).
+const TABLEAUX: { page: string; bouton: string; titre?: string; enchaine?: boolean }[] = [
   { page: 'arrivee.html', bouton: '⛵ Monter à bord' },
-  { page: 'tri.html', bouton: 'Aller à la poste ▶' },
+  { page: 'tri.html', bouton: 'Aller à la poste ▶', enchaine: true },
   { page: 'tournee.html', bouton: 'Continuer ▶' },
   { page: 'pont.html', bouton: 'Aller voir le pont ▶', titre: 'Le lendemain matin…' },
 ]
@@ -20,10 +24,12 @@ const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 let rang = 0
 let cadre: HTMLIFrameElement | null = null
 let pret = false
+let seul = false                 // ce tableau part sans bouton (enchaîné au toucher de l'enfant dans le précédent)
 
 function charger(i: number): void {
   rang = i
   pret = false
+  seul = false
   cadre?.remove()
   cadre = document.createElement('iframe')
   cadre.allow = 'autoplay; fullscreen; microphone'
@@ -58,20 +64,27 @@ addEventListener('message', (e) => {
   if (!m?.plume) return
   if (m.pret) {
     pret = true
+    if (seul) return partir()
     const b = $<HTMLButtonElement>('#aller')
     b.disabled = false
     b.textContent = TABLEAUX[rang].bouton
   }
   if (m.fin) {
-    if (rang + 1 < TABLEAUX.length) { charger(rang + 1); ecran(TABLEAUX[rang].titre ?? null) }
+    if (rang + 1 < TABLEAUX.length) {
+      charger(rang + 1)
+      seul = !!TABLEAUX[rang].enchaine
+      ecran(TABLEAUX[rang].titre ?? null)
+      if (seul) $('#aller').hidden = true
+    }
     else { cadre?.remove(); cadre = null; ecran('À suivre !', true) }
   }
 })
 
 // Le toucher de l'enfant : plein écran (couché sur un téléphone), puis le tableau part.
-$('#aller').onclick = () => {
+$('#aller').onclick = () => { pleinEcran(); partir() }
+function partir(): void {
   if (!pret || !cadre) return
-  pleinEcran()
+  seul = false
   $('#carte').hidden = true
   cadre.contentWindow?.postMessage({ go: true }, '*')
   cadre.focus()
