@@ -27,11 +27,11 @@ describe('cœurs de la maison', () => {
     expect(g.heartsFull).toBe(true)
     expect(getState().hearts).toBe(HEARTS_MAX)
   })
-  it('une lecture finie donne 2 cœurs, 1 seul sans étoile, sans dépasser la réserve', () => {
+  it('une lecture finie donne toujours 2 cœurs, sans dépasser la réserve', () => {
     replaceAll({ ...defaultSave(), hearts: 0 })
     expect(recordReadingEnd('lecture-test', 1).hearts).toBe(2)
-    expect(recordReadingEnd('lecture-test', 0).hearts).toBe(1)
-    expect(getState().hearts).toBe(3)
+    expect(recordReadingEnd('lecture-test', 0).hearts).toBe(2)
+    expect(getState().hearts).toBe(4)
     replaceAll({ ...defaultSave(), hearts: HEARTS_MAX })
     const g = recordReadingEnd('lecture-test', 3)
     expect(g.hearts).toBe(0)

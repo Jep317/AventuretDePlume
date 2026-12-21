@@ -539,7 +539,7 @@ export function recordDictationEnd(dicteeId: string, results: boolean[]): Gains 
 
 /**
  * Fin d'une lecture à voix haute : étoiles (selon l'aide de Plume), gemmes,
- * cœurs de la maison (HEARTS_READING, 1 seul sans étoile)
+ * cœurs de la maison (HEARTS_READING)
  * et un coffre la première fois que la lecture est terminée.
  */
 export function recordReadingEnd(id: string, stars: number): Gains & { newBest: boolean } {
@@ -554,7 +554,7 @@ export function recordReadingEnd(id: string, stars: number): Gains & { newBest: 
       pendingChests: s0.pendingChests + (first ? 1 : 0),
       progress: { ...s0.progress, [id]: { ...p, bestStars: Math.max(p.bestStars, stars), challengesDone: p.challengesDone + 1 } },
     }
-    const h = addHearts(s, stars > 0 ? HEARTS_READING : 1)
+    const h = addHearts(s, HEARTS_READING)
     const r = awardBadges(h.s, ['reader'])
     s = r.s
     gains = { gems, badges: r.newBadges, gaugeFilled: false, chest: first, newBest: stars > p.bestStars, hearts: h.hearts, heartsFull: h.heartsFull }
