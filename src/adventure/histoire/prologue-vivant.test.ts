@@ -13,10 +13,13 @@ const parCle = (id: string, cle: string) => moment(id).pas.find((p) => p.t === '
 
 describe('prologue vivant : les répliques validées', () => {
   it("l'arrivée : le dialogue en mer, l'accostage, puis le quai, dans l'ordre", () => {
-    expect(cles(moment('arrivee').pas)).toEqual(['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'R5', 'R6', 'R7', 'R8'])
+    expect(cles(moment('arrivee').pas)).toEqual(['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'R5', 'R6', 'R7', 'R8', 'R8a', 'R8b'])
     const types = moment('arrivee').pas.map((p) => (p.t === 'dit' ? p.cle ?? p.qui : p.t))
-    // Le défi de la lettre vient juste après la consigne de lecture, Margot répond après la lecture, Plume part ensuite.
-    expect(types.slice(types.indexOf('R6'))).toEqual(['R6', 'temps', 'R7', 'defi', 'margot', 'R8', 'effets'])
+    // Le défi de la lettre vient juste après la consigne de lecture, Margot répond après la lecture, Plume part ensuite ;
+    // un coup de vent emporte des lettres, Margot les suit (elle ne fera que passer à la poste, avec son mot).
+    expect(types.slice(types.indexOf('R6'))).toEqual(['R6', 'temps', 'R7', 'defi', 'margot', 'R8', 'temps', 'R8a', 'temps', 'R8b', 'effets'])
+    expect(parCle('arrivee', 'R8a').qui).toBe('margot')
+    expect(parCle('arrivee', 'R8b').qui).toBe('plume')
   })
   it('qui parle : Ondine mène le bateau, Plume répond', () => {
     expect(['M1', 'M3', 'M5', 'M8', 'M9'].map((c) => parCle('arrivee', c).qui)).toEqual(['ondine', 'ondine', 'ondine', 'ondine', 'ondine'])

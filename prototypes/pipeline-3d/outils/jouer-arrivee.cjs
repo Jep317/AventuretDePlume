@@ -52,6 +52,17 @@ fs.mkdirSync(dossier, { recursive: true })
   bilan.push(`lettre sortie et montrée ; texte (${version}) : « ${e1.texte} »`)
   if (await p.isHidden('#reentendre')) throw new Error('pas de bouton pour réentendre la consigne')
   await p.click('#continuer')
+  // Après la lecture : Margot répond, Plume remercie, le coup de vent, Margot s'envole derrière les lettres (R8a), Plume la rappelle (R8b).
+  for (let i = 0; i < 800 && !(await etat()).fin; i++) {
+    const e = await etat()
+    if (e.bulle && !vues.has(e.bulle)) {
+      vues.add(e.bulle)
+      await capture(`apres-lecture-${String(vues.size).padStart(2, '0')}`)
+      bilan.push(`${e.etape} : ${e.parle ?? '?'} « ${e.bulle} »`)
+    }
+    await p.waitForTimeout(150)
+  }
+  if (![...vues].some((x) => x.startsWith('Oh ! Des lettres qui volent'))) throw new Error("Margot n'a pas vu les lettres s'envoler (R8a)")
   await p.waitForFunction(() => window.arrivee.etat().fin, null, { timeout: 120000 })
   const e2 = await etat()
   if (!e2.joues.arrivee) throw new Error('le moteur n\'a pas compté l\'arrivée comme jouée')

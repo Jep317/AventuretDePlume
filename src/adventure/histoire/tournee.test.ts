@@ -14,8 +14,8 @@ const geste = (id: string) => moment(id).pas.find((p) => p.t === 'geste') as Ges
 const dits = (id: string) => moment(id).pas.flatMap((p) => (p.t === 'dit' ? [[p.cle ?? '', p.qui]] : []))
 
 describe('tournée du village : les répliques V1 à V19', () => {
-  it('fin du tri : Barnabé, Margot derrière la porte (V1), puis Plume demande de lire le mot (V2) juste avant le défi', () => {
-    expect(dits('fin-du-tri')).toEqual([['', 'barnabe'], ['V1', 'margot'], ['V2', 'plume']])
+  it('fin du tri : Barnabé, Plume a vu les lettres voler (V0), Margot passe sans se poser (V1), puis Plume demande de lire le mot (V2) juste avant le défi', () => {
+    expect(dits('fin-du-tri')).toEqual([['', 'barnabe'], ['V0', 'plume'], ['V1', 'margot'], ['V2', 'plume']])
     const p = moment('fin-du-tri').pas
     const v2 = p.findIndex((x) => x.t === 'dit' && x.cle === 'V2')
     expect(p[v2 + 1]).toMatchObject({ t: 'defi', defi: 'indices-de-margot' })

@@ -33,6 +33,7 @@ import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Tenir } from './tenir'
 import { GRAND, PETIT, Sautiller, Vivant, dureeSaut, sauter, vivre, type FormeSaut } from './vie'
 import { Voix } from './voix'
+import { EnVol, PapiersAuVent } from './voler'
 import './page.css'
 import './tri.css'
 import './arrivee.css'
@@ -158,6 +159,7 @@ const VUES: Record<string, Vue> = {
   details: [-0.5, 1.3, 3.0, -2.0, 0.35, 0.4],          // le coin du pêcheur, à gauche
   details2: [1.0, 1.3, 3.0, 2.3, 0.45, -0.2],          // le côté de la poste, à droite
   depart: [0.2, 1.4, 3.6, 0.9, 0.3, 0.0],
+  vent: [0.4, 1.7, 5.4, 0.6, 1.0, -1.0],               // le coup de vent : le quai et le ciel au-dessus
 }
 /** Une vue donnée dans le repère du bateau (x vers la proue), là où il est maintenant. */
 function vueBateau(v: number[]): Vue {
@@ -245,6 +247,10 @@ $('#reentendre').onclick = () => { const c = voix.consigne; if (c) { bulle(c.qui
 const viePlume = new Vivant(plume, { graine: 3 })
 const vieMargot = new Vivant(margot, { graine: 11, repertoire: [{ nom: 'battre', poids: 0.35 }, { nom: 'oui', poids: 0.5 }], calme: 7 })
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
+// Le coup de vent du quai : les lettres de Barnabé passent au-dessus du quai, Margot part derrière elles (src/voler.ts).
+const volMargot = new EnVol(margot, vieMargot)
+const papiers = new PapiersAuVent(5)
+R.monde.add(papiers.groupe)
 
 interface EtatPerso {
   /** un déplacement en cours (sauts) et son instant */
@@ -330,6 +336,14 @@ function jouerPlume(dt: number): void {
 
 function jouerMargot(dt: number): void {
   if (!margot.racine.visible) return
+  if (volMargot.enLair) {
+    // En vol : le chemin dans l'air la porte, les ailes battent en boucle (src/voler.ts).
+    vieMargot.libre = false
+    volMargot.image(dt)
+    margot.racine.updateMatrixWorld(true)
+    vivre(margot, vieMargot, { t: horloge, regard: M.regard(), humeur: M.humeur, bouche: voix.bouche('margot', margot.fiche.parole?.rythme, Personnage.parole) })
+    return
+  }
   let accroupi = 0
   const tr = M.trajet
   if (tr?.s) {
@@ -567,6 +581,7 @@ async function commencer(): Promise<void> {
   journal.length = 0
   noter(`partie neuve, version ${VERSION}`)
   P.trajet = M.trajet = null
+  volMargot.poser()
   sortirT = -1
   lettre.racine.visible = false
   lecture = false
@@ -675,6 +690,16 @@ async function jouerReplique(n: number, cle: string, ensuite: readonly { t: stri
     lecture = true
     await replique('R7')
   } else if (cle === 'R8') {
+    P.humeur = { content: 1 }
+    void viePlume.jouer('joie')
+    await replique('R8')
+  } else if (cle === 'R8a') {
+    await coupDeVent(n)
+  } else if (cle === 'R8b') {
+    // Plume la rappelle, trop tard ; elle part à la poste.
+    P.regard = () => tete(margot)
+    await replique('R8b')
+    encore(n)
     await partir(n)
   } else {
     await replique(cle)
@@ -709,14 +734,37 @@ $('#continuer').onclick = () => {
   aLu?.()
 }
 
-/** Plume remercie et part vers la poste en sautillant (R8) ; Margot bat des ailes ; fondu. */
+/**
+ * Le coup de vent (R8a) : des lettres passent au-dessus du quai, venues du village (à droite) ; Margot sursaute, crie,
+ * et s'envole derrière elles, vers le village, par-dessus les toits. Plume la suit des yeux.
+ */
+async function coupDeVent(n: number): Promise<void> {
+  void cam.aller(VUES.vent, 1.6)
+  const pm = margot.racine.position.clone()
+  const vent = papiers.lancer([new Vector3(3.0, 1.3, 0.6), new Vector3(1.5, 1.7, 1.0), new Vector3(0.0, 1.4, 0.6), new Vector3(-0.8, 1.9, -0.4), new Vector3(0.6, 2.3, -1.6), new Vector3(3.2, 2.6, -3.2)], 2.2, 0.3)
+  P.regard = () => papiers.groupe.children.find((m) => m.visible)?.getWorldPosition(new Vector3()) ?? tete(margot)
+  M.regard = P.regard
+  await attendre(1.1)
+  encore(n)
+  void vieMargot.jouer('sursauter')
+  void viePlume.jouer('sursauter')
+  await replique('R8a')
+  encore(n)
+  // Elle s'envole : un bond, puis au-dessus du quai, puis vers le village derrière les lettres.
+  M.regard = () => margot.racine.position.clone().add(new Vector3(1, 0.3, -1))
+  P.regard = () => tete(margot)
+  await volMargot.vers([pm, pm.clone().add(new Vector3(0.15, 0.5, -0.1)), new Vector3(1.4, 1.4, -0.8), new Vector3(2.6, 1.9, -2.0), new Vector3(4.2, 2.4, -3.5)], 1.6)
+  encore(n)
+  volMargot.poser()
+  margot.racine.visible = false
+  await vent
+  encore(n)
+}
+
+/** Plume part vers la poste en sautillant (après R8b) ; fondu. */
 async function partir(n: number): Promise<void> {
   etape = 'depart'
   P.humeur = { content: 1 }
-  void viePlume.jouer('joie')
-  await replique('R8')
-  encore(n)
-  void vieMargot.jouer('battre')
   void cam.aller(VUES.depart, 2.5)
   const chemin = [quai.clone(), new Vector3(0.3, 0, 0.55), new Vector3(0.65, 0, 0.65), new Vector3(1.0, 0, 0.7), new Vector3(1.3, 0, 0.72), new Vector3(1.6, 0, 0.72)]
   P.regard = () => plume.racine.position.clone().add(new Vector3(2, 0.6, 0))
@@ -759,6 +807,7 @@ function image(dt: number): void {
   cam.image(dt)
   viePlume.image(dt)
   vieMargot.image(dt)
+  papiers.image(dt)
   if (scene === 'mer') avanceBateau += vite * dt
   placerBateau()
   ondine.image(dt)

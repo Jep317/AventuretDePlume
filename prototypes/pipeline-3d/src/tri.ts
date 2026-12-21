@@ -597,7 +597,7 @@ function finir(n: number): void {
   $('#reentendre').hidden = true
   const fini = Object.keys(etat.joues).filter((m) => m.startsWith('trier.')).length
   if (ENCHAINE) { void attendre(1.2).then(() => fondu(1)).then(() => { if (n === partie) signalerFin() }); return }
-  $('#fin-texte').textContent = `Les ${fini} lettres sont triées. La suite (le mot de Margot sous la porte, les lettres envolées) n'est pas encore en 3D.`
+  $('#fin-texte').textContent = `Les ${fini} lettres sont triées. La suite (Margot qui passe avec son mot, les lettres envolées) n'est pas encore en 3D.`
   $('#fin').hidden = false
   noter(`fin du tableau ; moteur : ${Object.keys(etat.joues).join(', ')}`)
 }
