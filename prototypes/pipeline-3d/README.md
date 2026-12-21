@@ -1164,7 +1164,8 @@ clairement le problème de chacun, et la question fermée « Qui est-ce que j'ai
 **Décor du pont en trois voies, lot T1 (21 décembre) : la rive et le grenier**. Objets seulement (la logique est au
 lot M, les pages de jeu aux lots J1 et J2). Logique validée par Jérémie : un seul tas de grosses poutres réclamé par
 Augustin (le pont) et Firmin (le barrage) ; un appel du grenier du moulin (Lola à la lucarne, lueur violette) ; le
-vieux plan déchiré à recoller par moitiés de mots ; voie partagée = pont des piétons + barrage bas avec passe.
+vieux plan déchiré à recoller par moitiés de mots (lot M : débuts « mou, ri, pas, bar, grot, che » sur le
+cadre, fins « lin, viere, se, rage, tes, min » sur les morceaux, proposés) ; voie partagée = pont des piétons + barrage bas avec passe.
 Pages d'essai : `riviere.html` (états « Piétons », boutons « Lucarne » et « Ils tirent », vues « Poutres » et
 « Lucarne »), `hutte.html` (état « Bas, passe »), **`grenier-decor.html`** (nouvelle : `src/grenier-decor.ts`).
 - **Ids et prises** (pour J1 et J2) :
@@ -1185,9 +1186,10 @@ Pages d'essai : `riviere.html` (états « Piétons », boutons « Lucarne » et 
   - grenier (`scene/grenier.decor.json`, lieu `riviere.grenier`, repère `atelier/objets/_grenier.py`) : `grenier`
     (places `plume`, `lola` ; accroche `cachette` sur l'entrait du fond ; zone `lucarne`), `table` (`grenier_table`,
     appui `dessus` à 30 cm), `cadre` (`grenier_cadre` : emplacements `place.1` à `place.6`, gauche → droite, rang du
-    haut puis du bas, lus par `Emplacements` de poser.ts ; étiquettes de marge `g.1`, `g.2`, `d.1`, `d.2`),
-    `morceau.1` à `morceau.6` (`grenier_morceauK` : sa part du dessin, étiquettes `bord.g` et `bord.d`, pinces `haut`
-    et `bas`), `enveloppe` (`grenier_enveloppe` : étiquette `dessus`, pinces `gauche`/`droite`, accroche `lueur`).
+    haut puis du bas, lus par `Emplacements` de poser.ts ; à gauche de chaque case une bande de bois porte
+    l'étiquette du même nom, le DÉBUT du mot, que `Emplacements.ecrire` remplit), `morceau.1` à `morceau.6`
+    (`grenier_morceauK` : sa part du dessin, étiquette `fin` sur son bord gauche, pinces `haut` et `bas` ; posé
+    dans sa case, on lit « mou|lin » d'un seul tenant), `enveloppe` (`grenier_enveloppe` : étiquette `dessus`, pinces `gauche`/`droite`, accroche `lueur`).
   - `src/grenier-monde.ts` : `monterGrenier(R, M)` (pénombre, jour par la lucarne, lueur de l'encre brillante).
 - *Généralisé* : **`src/lueur.ts`** (halo violet qui respire + petite lumière, deux usages dans le lot : lucarne,
   enveloppe ; un appel du récit, jamais posé sur une réponse) ; `hutte_passe.py` → fonction `passe(id, nom, crans)` ;
@@ -1201,5 +1203,5 @@ Pages d'essai : `riviere.html` (états « Piétons », boutons « Lucarne » et 
   un `info` de l'atelier n'arrive pas dans la fiche (seuls places, zones, accroches, prises, étiquettes passent) :
   l'axe des poutres est donc dit par deux accroches.
 - *Limites* : la lueur de la lucarne est petite de loin (appel discret) ; le pont des piétons n'a pas de chemin de
-  navigation propre (J1 : marcher sur l'appui `passage`) ; les moitiés de mots montrées dans la page d'essai sont des
-  EXEMPLES, pas les fiches.
+  navigation propre (J1 : marcher sur l'appui `passage`) ; les mots montrés dans la page d'essai sont ceux proposés par
+  le moteur, recopiés à la main (la page de jeu les lira dans les fiches).

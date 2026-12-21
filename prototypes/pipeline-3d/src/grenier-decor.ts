@@ -1,7 +1,7 @@
 // Le grenier du moulin, page d'essai du décor (lot T1 du pont en trois voies, 21/12) : on regarde le lieu, sans geste.
 // Le décor (scene/grenier.decor.json), la lumière et la lueur de l'enveloppe (src/grenier-monde.ts, que la page de jeu
-// du lot J1 reprend). Plume et Lola à leurs places, pour l'échelle. « Mots d'exemple » écrit des moitiés de mots
-// D'EXEMPLE (pas celles des fiches : elles viennent du moteur) ; « Plan recollé » pose les six morceaux dans le cadre.
+// du lot J1 reprend). Plume et Lola à leurs places, pour l'échelle. « Mots » écrit les débuts et fins de mots
+// proposés par le moteur (lot M, recopiés ici : la page de jeu les lira dans les fiches) ; « Plan recollé » pose les six morceaux dans le cadre.
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
 import { ajouter, lire, placer } from './decor'
@@ -43,8 +43,8 @@ const cam = new Camera(R)
 const VUES: Record<string, [number[], string, number?]> = {
   large: [[0.5, 1.12, 2.0, -0.35, 0.35, -0.8], 'Le grenier du moulin : la charpente, la lucarne à gauche, l\'œil-de-bœuf au fond, la table basse et le cadre du vieux plan', 55],
   table: [[0.85, 0.95, 0.6, -0.1, 0.25, -0.3], 'La table : le cadre à six cases, l\'enveloppe violette à l\'encre brillante, les morceaux tombés par terre', 50],
-  cadre: [[-0.1, 0.95, 0.15, -0.1, 0.3, -0.27], 'Le cadre vu d\'au-dessus : trois cases sur deux rangs, des moitiés de mots dans les marges de gauche et de droite', 45],
-  morceau: [[-0.75, 0.45, 0.35, -0.92, 0.0, 0.05], 'Un morceau du plan : sa part du dessin, ses bords déchirés, une moitié de mot à gauche et à droite', 40],
+  cadre: [[-0.1, 0.95, 0.15, -0.1, 0.3, -0.27], 'Le cadre vu d\'au-dessus : six cases ; sur la bande de chaque case, le début d\'un mot ; sur chaque morceau, la fin d\'un mot', 45],
+  morceau: [[-0.75, 0.45, 0.35, -0.92, 0.0, 0.05], 'Un morceau du plan : sa part du dessin, ses bords déchirés, la fin d\'un mot sur son bord gauche', 40],
   lucarne: [[0.35, 0.85, -0.05, -1.4, 0.65, -0.6], 'La lucarne d\'où Lola se penche ; dehors, la colline', 50],
   cachette: [[-0.1, 0.95, -0.35, 0.25, 1.3, -1.55], 'L\'entrait du fond, où Lola a trouvé l\'enveloppe coincée dans les poutres', 50],
 }
@@ -58,11 +58,12 @@ function cadrer(nom: string): void {
 document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => (b.onclick = () => cadrer(b.dataset.vue!)))
 
 // ─── Les mots d'exemple (PAS ceux des fiches) et le plan recollé ───────────────────────────────────
+// Les mots proposés par le moteur (lot M : débuts sur les bandes du cadre, fins sur les morceaux ; à relire par Jérémie).
+const DEBUTS = ['mou', 'ri', 'pas', 'bar', 'grot', 'che']
+const FINS = ['lin', 'viere', 'se', 'rage', 'tes', 'min']
 const EXEMPLE: [string, string, string][] = [
-  ['cadre', 'g.1', 'rivi'], ['morceau.1', 'bord.g', 'ère'], ['morceau.1', 'bord.d', 'pas'], ['morceau.2', 'bord.g', 'se'],
-  ['morceau.2', 'bord.d', 'grot'], ['morceau.3', 'bord.g', 'te'], ['morceau.3', 'bord.d', 'bar'], ['cadre', 'd.1', 'rage'],
-  ['cadre', 'g.2', 'che'], ['morceau.4', 'bord.g', 'min'], ['morceau.4', 'bord.d', 'mou'], ['morceau.5', 'bord.g', 'lin'],
-  ['morceau.5', 'bord.d', 'ca'], ['morceau.6', 'bord.g', 'ché'], ['morceau.6', 'bord.d', 'ro'], ['cadre', 'd.2', 'ue'],
+  ...DEBUTS.map((t, i) => ['cadre', `place.${i + 1}`, t] as [string, string, string]),
+  ...FINS.map((t, i) => [`morceau.${i + 1}`, 'fin', t] as [string, string, string]),
 ]
 const PAPIER: Style = { matiere: 'papier', ecriture: 'imprimerie' }
 const BOIS: Style = { matiere: 'bois', ecriture: 'imprimerie' }
@@ -108,7 +109,7 @@ const lignes = noms.map((id) => { const fi = FICHES[`../modele/objets/${id}.json
 $('#mesures').innerHTML = `<p><b>Le grenier du moulin</b></p>
   <table><tr><th>Objet</th><th>Triangles</th><th>Poids</th><th>Fabrication</th></tr>
   ${lignes.map(([fi, o]) => `<tr><td>${fi.nom}</td><td>${fi.mesures.triangles}</td><td>${Math.round(o / 1024)} ko</td><td>${fi.controle.erreurs.length ? 'à reprendre' : 'propre'}</td></tr>`).join('')}</table>
-  <p>Aucun mot n'est peint : les moitiés de mots sont des étiquettes vierges remplies par le jeu (ici, des mots d'exemple).</p>`
+  <p>Aucun mot n'est peint : débuts et fins de mots sont des étiquettes vierges remplies par le jeu (ici, les mots proposés par le moteur, à relire).</p>`
 
 // ─── La boucle ───────────────────────────────────────────────────────────────────────────────────
 function poser(t: number): void {

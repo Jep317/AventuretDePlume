@@ -27,20 +27,42 @@ def pan(y):
     return -DX + (y - JAMBETTE) / PENTE
 
 
-# le cadre du plan, posé à plat sur la table : x la largeur, z la profondeur (le haut du plan vers -z)
+# le cadre du plan, posé à plat sur la table : x la largeur, z la profondeur (le haut du plan vers -z). Chaque case a,
+# à sa gauche, une petite bande de bois où est écrit le DÉBUT d'un mot (étiquette « place.k », lot M : mou, ri, pas…) ;
+# le morceau posé à sa droite porte la FIN du mot sur son bord gauche (étiquette « fin » : lin, viere, se…) : posé dans la
+# bonne case, on lit le mot entier, d'un seul tenant.
 COLS, RANGS = 3, 2
-CASE = (0.205, 0.215)       # une case (x, z)
-MORCEAU = (0.198, 0.208)    # un morceau (un peu plus petit que sa case)
-MARGE_X, MARGE_Z = 0.12, 0.05
+BANDE = 0.085               # la bande du début de mot, à gauche de chaque case
+MORCEAU = (0.198, 0.208)    # un morceau
+CASE = (BANDE + MORCEAU[0] + 0.007, 0.215)    # une case (x, z) : la bande, puis la place du morceau
+MARGE_X, MARGE_Z = 0.05, 0.05
 CADRE_H = 0.024             # hauteur du cadre ; le fond des cases est à FOND_H
 FOND_H = 0.01
 EP = 0.003                  # épaisseur d'un morceau
 
 
 def case(k):
-    """Le centre (x, z) de la case k (1 à 6 : de gauche à droite, rang du haut puis du bas)."""
+    """Le centre (x, z) de la case k (1 à 6 : de gauche à droite, rang du haut puis du bas), bande comprise."""
     i, j = (k - 1) % COLS, (k - 1) // COLS
     return ((i - (COLS - 1) / 2) * CASE[0], (j - (RANGS - 1) / 2) * CASE[1])
+
+
+def place(k):
+    """Le centre (x, z) de la place du morceau dans la case k (à droite de la bande)."""
+    x, z = case(k)
+    return (x - CASE[0] / 2 + BANDE + 0.0035 + MORCEAU[0] / 2, z)
+
+
+def bande(k):
+    """Le centre (x, z) de la bande du début de mot de la case k."""
+    x, z = case(k)
+    return (x - CASE[0] / 2 + BANDE / 2, z)
+
+
+def dessin(k):
+    """Le centre (x, z) du morceau k dans le dessin entier (les morceaux s'y touchent, sans les bandes)."""
+    i, j = (k - 1) % COLS, (k - 1) // COLS
+    return ((i - (COLS - 1) / 2) * MORCEAU[0], (j - (RANGS - 1) / 2) * MORCEAU[1])
 
 
 # ─── Le dessin du vieux plan : une fonction (u, v) de [0, 1]² (u vers la droite, v vers le bas) ───────────────
