@@ -27,7 +27,7 @@ export class Barrage {
   private readonly ecume: Eau
   /** L'écume du rapide (la marche de pierres en aval) et celle qui se brise derrière chaque rocher. */
   private readonly remous: Eau[] = []
-  /** Ce qui suit le niveau de l'eau : les roseaux du lac et de l'aval, la réserve de branches (origine au niveau de l'eau). */
+  /** Ce qui suit le niveau de l'eau : les roseaux et les nénuphars du lac et de l'aval, la réserve de branches (origine au niveau de l'eau). */
   private readonly flotte: { o: Object3D; lac: boolean }[] = []
   etat: EtatBarrage = 'ouvert'
   niveauLac = SEUIL + 0.03
@@ -41,7 +41,7 @@ export class Barrage {
     for (let i = 0; i <= ROCHERS.length; i++) this.remous.push(new Eau([new Vector3(), new Vector3(0, 0, 1)], { genre: 'ecume', largeur: 1, travers: new Vector3(1, 0, 0), vitesse: 0.5, opacite: 0.95 }))
     this.eaux.push(this.lac, this.aval, this.chute, this.ecume, ...this.remous)
     for (const e of this.eaux) monde.add(e.mesh)
-    for (const [id, o] of T.meubles) if (['hutte_roseaux', 'hutte_reserve'].includes(o.fiche.id) || id.startsWith('roseaux')) this.flotte.push({ o: o.racine, lac: o.position.z < BZ })
+    for (const [id, o] of T.meubles) if (['hutte_roseaux', 'hutte_reserve', 'hutte_nenuphars'].includes(o.fiche.id) || /^(roseaux|nenuphars)\./.test(id)) this.flotte.push({ o: o.racine, lac: o.position.z < BZ })
     this.montrer('ouvert')
   }
 

@@ -1,0 +1,1 @@
+{"id":"hutte_bouleau","nom":"Un bouleau","genre":"objet","images":{"":"hutte_bouleau.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":472,"triangles":896,"os":0,"image":[256,256],"formes":12,"blender":"5.3.1","glb":72108,"png":3905,"secondes":0.4},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.438}}

@@ -16,9 +16,9 @@ import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import './page.css'
 
-const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{hutte,vieux_plan,village_arbre}.glb', '../modele/objets/hutte_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{hutte,vieux_plan,village_arbre}.png', '../modele/objets/hutte_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{hutte,vieux_plan,village_arbre}.json', '../modele/objets/hutte_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{hutte,vieux_plan,village_arbre,place_papillon}.glb', '../modele/objets/hutte_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{hutte,vieux_plan,village_arbre,place_papillon}.png', '../modele/objets/hutte_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{hutte,vieux_plan,village_arbre,place_papillon}.json', '../modele/objets/hutte_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const DECOR = lire((await import('../scene/hutte.decor.json')).default)
 const DEF = ajouter((await import('../scene/hutte.json')).default as unknown as DefTableau, DECOR)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
@@ -129,11 +129,32 @@ function cadrer(nom: string): void {
   document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((x) => x.classList.toggle('actif', x.dataset.vue === nom))
 }
 
+// ─── La nature vit : libellules au ras de l'eau (elles filent, s'arrêtent, repartent), papillons sur les fleurs ──
+function vivre(t: number): void {
+  for (const [i, p] of poses.entries()) {
+    const id = p.d.id ?? '', o = p.o, [x, z] = p.d.en, ph = i * 1.37
+    if (id.startsWith('libellule.')) {
+      const eau = z < -2.6 ? barrage.niveauLac : barrage.niveauAval
+      // un vol par à-coups : la phase avance vite, puis presque pas (la libellule fait du surplace)
+      const u = t * 0.5 + ph, a = (Math.floor(u) + Math.min(1, (u % 1) * 2.5)) * 1.9
+      o.position.set(x + Math.cos(a) * 0.9, eau + (p.d.y ?? 0.3) + Math.sin(t * 3.1 + ph) * 0.03, z + Math.sin(a * 1.3) * 0.7)
+      o.racine.rotation.set(0, -a - Math.PI / 2, 0)
+      o.racine.scale.set(1, 1, 0.35 + 0.65 * Math.abs(Math.sin(t * 40 + ph)))
+    } else if (id.startsWith('papillon.')) {
+      const a = t * 0.7 + ph
+      o.position.set(x + Math.cos(a) * 0.5, (p.d.y ?? 0.6) + Math.sin(t * 2.3 + ph) * 0.12, z + Math.sin(a * 1.3) * 0.4)
+      o.racine.rotation.set(0, -a - Math.PI / 2, 0)
+      o.racine.scale.set(1, 1, 0.25 + 0.75 * Math.abs(Math.sin(t * 14 + ph)))
+    }
+  }
+}
+
 function poser(t: number): void {
   plume.mouvoir(t)
   plume.poserPieds()
   plume.racine.updateMatrixWorld(true)
   animer(poses, t)
+  vivre(t)
   barrage.couler(t)
   cascade.couler(t)
   pied.couler(t)

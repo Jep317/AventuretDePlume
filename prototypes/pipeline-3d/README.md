@@ -712,8 +712,12 @@ du fond -z, rive ouest à gauche où l'on joue, barrage en z = -2,6, lac des cas
   sont en tranche 2 : la page lit `AVENTURE` entière, pas `HISTOIRE` (coupée à la tranche 1).
 - Places (sol de `hutte_rive`) : `plume` devant le tas, `firmin` au bout du barrage, `plan` devant la souche. Fagots : prise
   `deux-mains` par les liens, cœur surveillé (`proxy='objet'`), pour le geste « porter » du lot PE.
+- **Nature plus détaillée** (Jérémie, 21/12 13 h 30 : « un niveau de détail supérieur, notamment sur la nature ») : fleurs des
+  champs, fougères, buissons à baies, bouleaux, nénuphars (ils flottent avec le niveau), libellules au ras de l'eau (vol par
+  à-coups) et papillons (`place_papillon` repris). Semés par un petit script autour de la zone de jeu, avec `hauteur(x, z)` ;
+  rien de haut entre la caméra du plan large et le lieu (sinon un feuillage bouche l'image).
 - *Propre à la scène* : les placements, la hutte (dôme de branches peint par `branchages()`), le lointain.
-- *Ce qui a coûté* : l'eau noire (normales), le relief demandé en cours de route ; poids de la page 3,6 Mo (1,7 Mo gzip).
+- *Ce qui a coûté* : l'eau noire (normales), le relief demandé en cours de route ; poids de la page 3,8 Mo (1,8 Mo gzip).
 
 ## Ce qui est commun, ce qui est propre à un personnage
 
