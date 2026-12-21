@@ -128,6 +128,7 @@ const def: DefTableau = ajouter({
 const canvas = $<HTMLCanvasElement>('#vue')
 const R = rendu(canvas, true)
 const soleil = R.monde.children.find((o) => (o as DirectionalLight).isDirectionalLight && o.castShadow) as DirectionalLight
+R.orbit.maxDistance = 160
 const cam = new Camera(R)
 cam.ouvrir(null)
 const lumieres = new Set(R.monde.children)
@@ -216,7 +217,11 @@ const LIEUX: Record<Cle, Lieu> = {
     sol: (x, z) => (Math.abs(x) < 5.6 && z > 0.36 && z < 1.36 ? PASSE_Y : Math.max(0, hauteur(x, z))),
     masque: new Masque(), objet: parNom(T, ajouts),
   },
-  'riviere.hutte': { groupe: HU.groupe, ciel: [22, 85, 140], soleil: [-7, 10, 6], ombre: 10, sol: HU.sol, masque: new Masque(), objet: parNom(HU.T, ajouts) },
+  'riviere.hutte': {
+    groupe: HU.groupe, ciel: [22, 85, 140], soleil: [-7, 10, 6], ombre: 10, sol: HU.sol, masque: new Masque(),
+    // Un fagot se touche par son bout étiqueté (zone serrée : les fagots du tas se touchent les uns les autres).
+    objet: (nom) => { const o = parNom(HU.T, ajouts)(nom); return o && nom.startsWith('fagot.') ? { ...o, zones: { nom: { centre: [0, 0.13, 0.44], demi: [0.11, 0.11, 0.1] } } } : o },
+  },
   'village.boulangerie': { groupe: boul, ciel: [14, 45, 80], soleil: [-5, 8, 4], ombre: 7, sol: () => 0, masque: new Masque(), objet: parNom(TB) },
 }
 // Seul le moulin peut gêner : le pont est le sujet du tableau, on ne le cache jamais (Jérémie, 21/12 : des morceaux
@@ -342,16 +347,17 @@ const VUES: Record<string, number[]> = {
   ratelier: [-1.05, 1.35, 0.25, -1.22, 0.42, 1.25],
   traverse: [-1.5, 2.6, 6.8, 2.5, 0.2, 0.2],
   // Après la traversée : la rive est, le pont, Firmin dans l'eau, le chemin qui monte vers la forêt.
-  est: [1.2, 2.3, 7.4, 4.4, 0.3, 0.6],
+  est: [-0.6, 2.6, 9.2, 3.8, 0.0, 1.4],
   // La roue lente, Augustin et le vieux plan (T4).
   moulin: [-3.4, 2.4, 7.8, -7.6, 0.6, 1.0],
   plan: [-5.6, 1.5, 4.6, -6.6, 0.3, 2.6],
   // La hutte (lot PD).
   'h-large': [-2.6, 3.3, 8.4, 0.6, -0.5, -3.8],
-  'h-fagots': [-2.9, 1.5, 3.1, -4.3, 0.15, -0.2],
+  'h-fagots': [-4.55, 1.35, 2.45, -4.45, 0.2, 0.25],
   'h-barrage': [-4.6, 1.6, 2.4, -1.8, -0.35, -2.2],
   'h-passerelle': [-4.2, 1.6, 7.6, 0.2, -0.3, 3.2],
-  'h-plan': [-3.0, 1.3, 1.1, -4.4, 0.25, -1.1],
+  'h-plan': [-4.25, 1.45, 1.35, -5.35, 0.3, -0.85],
+  'h-firmin': [-5.3, 1.7, 1.7, -3.5, 0.3, -1.3],
   // La boulangerie (lot I).
   'b-large': [0.15, 1.45, 5.6, 0.05, 1.2, -0.2],
 }
@@ -705,6 +711,8 @@ async function fagot(id: string): Promise<void> {
     tas.push(id)
     void sautiller(plume, [auSol(-4.6, 1.35)], 0.3)
     await attendre(0.3)
+    o.racine.rotation.y = 0
+    o.racine.userData.s = 0
     await new Promise<void>((tenir) => glisses.set(o, { de: o.position.clone(), a: TAS[tas.length - 1].clone(), t: 0, d: 1.1, tenir }))
   } else {
     // Les castors le poussent en place : il glisse dans le barrage, un cran de plus.
@@ -734,7 +742,7 @@ async function solutionB(depuisEst = false): Promise<void> {
   // T3 : les fagots, jusqu'à ce que le barrage ait ses trois crans (le moteur le dit : la passerelle).
   while (!etat.faits.passerelle) {
     void voir('h-fagots', 1.2)
-    const t = await attendreToucher(tas.map((id) => ({ vers: `fagot:${id}`, objets: [`fagot.${id}`] })))
+    const t = await attendreToucher(tas.map((id) => ({ vers: `fagot:${id}`, objets: [`fagot.${id}#nom`] })))
     await fagot(t.vers.slice(6))
   }
   montrerRelire(null)
@@ -783,7 +791,7 @@ async function lendemain(): Promise<void> {
   amener('brindille', 'riviere.hutte', AIDES.brindille.clone().setY(HU.barrage.niveauAval), 2.7, true)
   amener('copeau', 'riviere.hutte', AIDES.copeau.clone().setY(HU.barrage.niveauAval), -2.8, true)
   await changerDeLieu('riviere.hutte', 'h-large', [-3.9, 2.4, Math.PI], [], [['firmin', FIRMIN_H.x, FIRMIN_H.z, 0.6], ['augustin', -4.4, 2.2, Math.PI]])
-  await Promise.all([sautiller(plume, [auSol(-3.7, 1.3), auSol(-3.6, 0.6)], 0.35), sautiller(augustin, [auSol(-4.3, 1.2), auSol(-4.35, 0.2)], 0.35)])
+  await Promise.all([sautiller(plume, [auSol(-3.7, 1.3), auSol(-3.6, 0.6)], 0.35), sautiller(augustin, [auSol(-4.0, 1.2), auSol(-3.85, -0.55)], 0.35)])
   tourner(plume, FIRMIN_H); tourner(augustin, FIRMIN_H); tourner(firmin, plume.racine.position)
   humeurs.set('firmin', { content: 0.3 })
   await reconcilier()
@@ -796,7 +804,7 @@ function planterEtiquettes(): void {
   ETIQUETTES.forEach((id, k) => {
     if (!mots.includes(id)) throw new Error(`étiquette inconnue : ${id}`)
     const g = new Group()
-    const x = -4.25 + k * 0.42, z = -0.55 - k * 0.12
+    const x = -5.85 + k * 0.4, z = -0.4 - k * 0.05
     g.position.set(x, HU.sol(x, z), z)
     const pied = new Mesh(new CylinderGeometry(0.012, 0.014, 0.22, 8), bois)
     pied.position.y = 0.11
@@ -813,6 +821,7 @@ function planterEtiquettes(): void {
 }
 async function reconcilier(): Promise<void> {
   // « Montrer le plan à Firmin » : on touche Firmin.
+  await voir('h-firmin', 1.4)
   await attendreToucher([{ vers: 'montrer', objets: ['perso:firmin'] }])
   jouer('reconcilier')
   etat = step(H, etat, ctx, 'montrer')
@@ -870,8 +879,9 @@ async function partie(): Promise<void> {
   if (choix.vers === 'jouer:lire-la-notice') {
     await solutionA()
     // Après le pont : Firmin attend encore dans l'eau ; ou bien le chemin de l'est (la suite de l'aventure).
-    nager(firmin, new Vector3(3.4, EAU, 2.6), 2.4).then(() => tourner(firmin, plume.racine.position))
     void voir('est', 1.8)
+    await nager(firmin, new Vector3(1.6, EAU, 2.2), 2.0)
+    tourner(firmin, plume.racine.position)
     const t = await attendreToucher([
       ...(propose('chez-firmin') || !joue('chez-firmin') ? [{ vers: 'aller:riviere.hutte', objets: ['perso:firmin'] }] : []),
       { vers: 'chemin:est', objets: ['chemin-est'] },
@@ -886,6 +896,7 @@ async function partie(): Promise<void> {
   else {
     // Le pont était déjà réparé : la roue tourne de nouveau, c'est la fin du pont.
     finTexte = 'L’eau coule de nouveau jusqu’au moulin !'
+    passer('riviere.rive-ouest')
     await changerDeLieu('riviere.rive-ouest', 'moulin', [-6.2, 1.6, 2.6], [], [['augustin', PLACES.augustinT1.x, PLACES.augustinT1.z, 1.3]])
     etatDuPont()
     void gens.get('augustin')!.vie.jouer('joie')
@@ -894,6 +905,7 @@ async function partie(): Promise<void> {
   return finir()
 }
 async function finir(): Promise<void> {
+  if (etat.lieu === 'riviere.hutte') passer('riviere.rive-ouest')
   if (etat.lieu !== 'riviere.rive-est') await arriver('riviere.rive-est')
   if (ENCHAINE) { await fondu(1); return signalerFin() }
   $('#fin p').textContent = finTexte

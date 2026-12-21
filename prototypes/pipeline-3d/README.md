@@ -1107,3 +1107,29 @@ branchés sur le moteur ; enchaîné dans `jouer.html` après le choix du soir (
   geste porter-poser n'a pas de compte rendu de contrôle dans ce décor (contrôlé au banc du lot PE) ; page de 14 Mo
   (huit personnages) ; Firmin n'est pas touchable (la passerelle, solution B, au lot PF2).
 - Retour de Jérémie (21/12, 17 h) : des morceaux du pont disparaissaient quand la caméra bougeait. Le masque (src/masque.ts) cache par boîtes alignées : une travée longue et haute a une grande boîte que la ligne de visée traverse dès qu'on regarde par-dessus. Règle : on ne met jamais dans le masque le sujet du tableau ni ce sur quoi on marche (ici, seul le moulin peut être caché). `jouer.html#tableau=pont` commence le prologue enchaîné à ce tableau (sans barre).
+
+**La passerelle des castors et la réconciliation, lot PF2 (21 décembre)**. Même page `pont.html` / `src/pont.ts` : la
+tranche 2 du pont entière. Au choix du T1, on touche Augustin (A) ou Firmin (B) ; après A, Firmin se touche encore
+dans l'eau (A puis B) ou le chemin de l'est (la suite). B : la hutte (liste des fagots lue de près sur un poteau, six
+fagots pareils sauf l'étiquette, poussés jusqu'à Firmin ; saule : un cran, sureau et bouleau : Firmin dit pourquoi,
+le fagot revient au tas), trois crans, la passerelle, la traversée ; le soir, la nuit ; Rosalie sans farine, la roue
+lente, le vieux plan d'Augustin ; chez Firmin, trois étiquettes (une passe, un trou, un mur) ; la passe creusée ;
+deux nuits plus tard, le pont reconstruit ensemble (s'il pendait encore). Robots : `outils/jouer-pont.cjs --voie
+A|B|BR|AB [--pixel7]`, test du moteur `src/adventure/histoire/pont-passerelle.test.ts`.
+- *Généralisé* : plusieurs lieux dans une page de jeu, un groupe chacun (rive ouest, hutte, boulangerie) : lumière,
+  sol, masque et objets touchables par lieu (`LIEUX` de pont.ts) ; les personnages passent d'un groupe à l'autre
+  (`amener`) ; le lieu de la hutte monté par `src/hutte-monde.ts` (2e usage du décor du lot PD ; hutte.ts garde sa
+  copie) ; la roue du moulin suit le moteur (`monde.roue`, vue « moulin.roue »).
+- *Pièges* : un `await import()` de JSON dans un module importé par une page en un seul fichier casse l'ordre
+  d'initialisation (« Cannot access … before initialization ») : importer les JSON en tête. `R.orbit.maxDistance`
+  (7 par défaut dans rendu.ts) rapproche toute vue plus lointaine : la régler dans la page. Une zone de toucher est
+  posée à l'instant où on la montre : attendre qu'un nageur soit arrivé avant de le rendre touchable. Les fagots d'un
+  tas se touchent par une zone serrée au bout étiqueté (sinon les boîtes se chevauchent et on touche le voisin).
+- *Propre à la scène* : pousser le fagot (il reste à 70 cm devant Plume le long du chemin) ; la cinématique de la
+  passerelle (un seul pas « temps » dans `temps()`, facile à refaire : le rôle des castors est en cours de révision) ;
+  les étiquettes de la réconciliation (petits écriteaux plantés devant la souche).
+- *Répliques proposées, à relire en jeu* : bouleau (« Du bouleau ? Il est bien trop lourd ! Il me faut du saule. »),
+  un trou / un mur, la scène du pont reconstruit (Firmin, Augustin « parce que », « Passe la première, Plume ! »),
+  le vieux plan court (P1), la consigne « Je propose… ». Brindille et Copeau ne parlent pas.
+- *Limites* : « au loin, Augustin secoue la tête » n'est pas montré (le moulin ne se voit pas de la hutte) ; la
+  reconstruction du T6 se fait dans le noir ; page de 20 Mo (trois lieux, onze personnages).

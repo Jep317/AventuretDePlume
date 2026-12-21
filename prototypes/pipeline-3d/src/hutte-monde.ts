@@ -11,6 +11,8 @@ import { ajouter, animer, lire, placer, type Pose } from './decor'
 import { Eau } from './eau'
 import { plaque, poser as poserPlaque } from './etiquette'
 import type { Rendu } from './rendu'
+import decorHutte from '../scene/hutte.decor.json'
+import sceneHutte from '../scene/hutte.json'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 
 export interface MondeHutte {
@@ -29,8 +31,8 @@ export interface MondeHutte {
 
 /** Monte le lieu. `persos` : qui l'habite (les castors), `meubles` / `objets` : ce que la page y ajoute (le poteau de la liste). */
 export async function monterHutte(R: Rendu, res: Ressources, png: (c: string) => string, plus: Partial<Pick<DefTableau, 'meubles' | 'objets' | 'personnages'>>): Promise<MondeHutte> {
-  const DECOR = lire((await import('../scene/hutte.decor.json')).default)
-  const base = (await import('../scene/hutte.json')).default as unknown as DefTableau
+  const DECOR = lire(decorHutte)
+  const base = sceneHutte as unknown as DefTableau
   const def = ajouter({ ...base, meubles: [...base.meubles, ...(plus.meubles ?? [])], objets: [...base.objets, ...(plus.objets ?? [])], personnages: plus.personnages ?? [] }, DECOR)
   const avant = new Set(R.monde.children)
   const T = await Tableau.monter(def, res)

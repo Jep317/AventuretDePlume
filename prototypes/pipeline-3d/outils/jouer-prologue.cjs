@@ -183,6 +183,9 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
   }
   await g.waitForFunction(() => window.pont.etat().pont === 'repare', null, { timeout: 240000 })
   await capture('pont-repare')
+  // Lot PF2 : après la traversée, Firmin (aller l'aider) ou le chemin de l'est (la suite) : le chemin.
+  await pretPont()
+  await toucherPont('chemin:est')
   await p.waitForFunction(() => window.prologue.etat().fin, null, { timeout: 240000 })
   sansFautes()
   await capture('fin-du-prologue')
