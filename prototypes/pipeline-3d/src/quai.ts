@@ -10,6 +10,7 @@ import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/
 import { plaque, poser } from './etiquette'
 import { octets, rendu } from './rendu'
 import { Releve, Tableau, type DefTableau, type Ressources } from './tableau'
+import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, placer as placerDecor } from './decor'
 import './page.css'
 
 const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.glb', '../modele/objets/quai_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -18,10 +19,9 @@ const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets
 const DEF = (await import('../scene/quai.json')).default as unknown as DefTableau
 // Le décor autour de la zone de jeu (scene/quai.decor.json) : des meubles de plus, jamais surveillés
 // (aucun volume de contrôle). Ceux marqués « scene: mer » sont pour l'ouverture en mer.
-type Decor = { objet: string; en: [number, number]; y?: number; lacet?: number; echelle?: number; scene?: string }
-const DECOR = ((await import('../scene/quai.decor.json')).default as unknown as { decor: Decor[] }).decor
+const DECOR = lireDecor((await import('../scene/quai.decor.json')).default)
 const avant = DEF.meubles.length
-DEF.meubles.push(...DECOR.map((d, i) => ({ id: `decor${i}`, objet: d.objet, en: d.en, lacet: d.lacet })))
+DEF.meubles = ajouterDecor(DEF, DECOR).meubles
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const params = new URLSearchParams(location.hash.slice(1))
@@ -40,12 +40,7 @@ R.camera.updateProjectionMatrix()
 R.orbit.maxDistance = 40
 const T = await Tableau.monter(DEF, res)
 await R.habiller(T, (c) => PNG['../modele/' + c])
-const decors = DECOR.map((d, i) => {
-  const o = T.meubles.get(`decor${i}`)!
-  o.position.y += d.y ?? 0
-  o.racine.scale.setScalar(d.echelle ?? 1)
-  return { d, o, y: o.position.y, phase: i * 1.7 }
-})
+const decors = placerDecor(T, DECOR)
 const quaiSeul = [...T.meubles.values()].slice(0, avant)
 const plume = T.persos.get('plume')!
 const bateau = T.meubles.get('bateau')!
@@ -137,17 +132,7 @@ function poser_(t: number): void {
   plume.mouvoir(t)
   bateau.position.y = fond + Math.sin(t * 1.3) * 0.008
   bateau.racine.rotation.x = Math.sin(t * 0.9) * 0.012
-  // Le décor vit un peu : ce qui flotte tangue, les mouettes tournent au loin.
-  for (const { d, o, y, phase } of decors) {
-    if (d.objet === 'quai_barque' || d.objet === 'quai_bouee_eau' || d.objet === 'quai_voilier') {
-      o.position.y = y + Math.sin(t * 1.1 + phase) * 0.012
-      o.racine.rotation.z = Math.sin(t * 0.8 + phase) * 0.03
-    } else if (d.objet === 'quai_mouette_loin') {
-      const a = t * 0.35 + phase
-      o.position.set(d.en[0] + Math.cos(a) * 2.2, y + Math.sin(t * 0.9 + phase) * 0.15, d.en[1] + Math.sin(a) * 1.2)
-      o.racine.rotation.set(Math.sin(a) * 0.25, -a - Math.PI / 2, 0)
-    }
-  }
+  animerDecor(decors, t)        // le décor vit un peu : ce qui flotte tangue, les mouettes tournent au loin
   if (volumes.visible) montrerVolumes()
 }
 

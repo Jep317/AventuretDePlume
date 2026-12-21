@@ -27,18 +27,31 @@ export class Camera {
     return [p.x, p.y, p.z, c.x, c.y, c.z]
   }
 
-  /** Va à la vue tout de suite. */
-  poser(v: Vue): void {
-    this.arreter()
-    if (!this.libre) this.R.cadrer(v)
+  /**
+   * Une vue réglée pour un écran large (16/9) garde à peu près ce qu'elle montre sur un écran plus étroit
+   * (téléphone debout) : l'œil recule sur sa ligne de visée, au plus de 2,4 fois.
+   */
+  ajuster(v: Vue): Vue {
+    const a = this.R.camera.aspect
+    const k = Math.min(2.4, Math.max(1, 1.78 / a))
+    if (k === 1) return v
+    const c = new Vector3().fromArray(v, 3)
+    const p = new Vector3().fromArray(v).sub(c).multiplyScalar(k).add(c)
+    return [p.x, p.y, p.z, v[3], v[4], v[5]]
   }
 
-  /** Va de la vue du moment (ou de `depuis`) à `v` en `duree` secondes ; tenue à l'arrivée. */
-  aller(v: Vue, duree: number, depuis?: Vue): Promise<void> {
+  /** Va à la vue tout de suite (`brute` : sans l'ajuster à l'écran). */
+  poser(v: Vue, brute = false): void {
+    this.arreter()
+    if (!this.libre) this.R.cadrer(brute ? v : this.ajuster(v))
+  }
+
+  /** Va de la vue du moment (ou de `depuis`) à `v` en `duree` secondes ; tenue à l'arrivée. `brute` : sans l'ajuster à l'écran. */
+  aller(v: Vue, duree: number, o: { depuis?: Vue; brute?: boolean } = {}): Promise<void> {
     this.arreter()
     if (this.libre) return Promise.resolve()
-    this.de = depuis ?? this.vue()
-    this.vers = v
+    this.de = o.depuis ?? this.vue()
+    this.vers = o.brute ? v : this.ajuster(v)
     this.t = 0
     this.duree = Math.max(duree, 1e-3)
     return new Promise((r) => (this.tenir = r))

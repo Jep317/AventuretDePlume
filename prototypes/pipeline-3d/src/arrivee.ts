@@ -11,8 +11,8 @@
 // et n'existent que dans cet aperçu (jamais dans src/adventure tant que Jérémie n'a pas dit oui).
 // Modules communs : src/voix.ts (file de paroles), src/camera.ts (travellings), src/vie.ts (repos vivant, sauts).
 import {
-  BoxGeometry, CapsuleGeometry, Color, ConeGeometry, CylinderGeometry, Fog, Group, Mesh, MeshStandardMaterial, PlaneGeometry,
-  Quaternion, SphereGeometry, Vector3, type Object3D,
+  CapsuleGeometry, Color, CylinderGeometry, Fog, Group, Mesh, MeshStandardMaterial, Quaternion, SphereGeometry, Vector3,
+  type Object3D,
 } from 'three'
 import { listActions, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
 import { indexOf } from '../../../src/adventure/noyau/etat'
@@ -23,11 +23,12 @@ import { HISTOIRE as H, openSession, type Seance } from '../../../src/adventure/
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { Camera, type Vue } from './camera'
 import { plaque, poser } from './etiquette'
-import { entre, lisse, mix } from './gestes'
+import { entre, lisse } from './gestes'
 import { Personnage, type Couche } from './personnage'
 import { octets, rendu } from './rendu'
 import { SortirMontrer, T as SORTIR } from './sortir'
-import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
+import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, placer as placerDecor } from './decor'
+import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { GRAND, PETIT, Sautiller, Vivant, dureeSaut, sauter, type FormeSaut } from './vie'
 import { Voix } from './voix'
 import REPLIQUES from '../scene/repliques-a-relire.json'
@@ -38,14 +39,11 @@ import './arrivee.css'
 const GLB = import.meta.glob(['../modele/{plume/plume,margot/margot}.glb', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.glb', '../modele/objets/quai_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const PNG = import.meta.glob(['../modele/{plume/plume,margot/margot}.png', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.png', '../modele/objets/quai_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{plume/plume,margot/margot}.json', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.json', '../modele/objets/quai_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
-// Le décor du quai et de la mer (lot A), s'il existe : une liste { objet, en, y?, lacet?, echelle?, scene? }.
-const DECOR = Object.values(import.meta.glob('../scene/quai.decor.json', { import: 'default', eager: true }))[0] as unknown
-interface Place { objet: string; en: [number, number]; y?: number; lacet?: number; echelle?: number; scene?: string }
-const placesDecor: Place[] = (Array.isArray(DECOR) ? DECOR : ((DECOR as Record<string, unknown>)?.objets ?? (DECOR as Record<string, unknown>)?.placements ?? (DECOR as Record<string, unknown>)?.meubles ?? [])) as Place[]
-const decorPresent = placesDecor.filter((p) => FICHES[`../modele/objets/${p.objet}.json`])
+// Le décor du quai et de la mer (lot A) : autour de la zone de jeu, jamais jugé ; « scene: mer » pour l'ouverture.
+const DECOR = lireDecor((await import('../scene/quai.decor.json')).default)
 const DEF0 = (await import('../scene/arrivee.json')).default as unknown as DefTableau
-// Le tableau contrôlé (scene/arrivee.json) reste tel quel ; le décor s'ajoute à ses meubles, loin du jeu.
-const DEF: DefTableau = { ...DEF0, meubles: [...DEF0.meubles, ...decorPresent.map((p, i) => ({ id: `decor${i}`, objet: p.objet, en: p.en, lacet: p.lacet }))] }
+// Le tableau contrôlé (scene/arrivee.json) reste tel quel ; le décor s'ajoute à ses meubles.
+const DEF = ajouterDecor(DEF0, DECOR)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const R_ = (REPLIQUES as { repliques: Record<string, { qui: string; texte: string }> }).repliques
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
@@ -84,52 +82,14 @@ const sortir = new SortirMontrer(T)
 const cam = new Camera(R)
 const EAU = -0.32
 
-// Le décor du lot A : hauteur et taille, et à quelle scène il appartient (le quai, ou la mer de l'ouverture).
-const decorQuai: Object3D[] = [T.meubles.get('decor')!.racine, caisses.racine]
-const decorMer: Object3D[] = []
-let ile: Object3D | null = null
-decorPresent.forEach((p, i) => {
-  const o = T.meubles.get(`decor${i}`)!
-  if (p.y !== undefined) o.position.y = p.y
-  if (p.echelle) o.racine.scale.setScalar(p.echelle)
-  ;(p.scene === 'mer' ? decorMer : decorQuai).push(o.racine)
-  if (p.objet === 'quai_ile') ile = o.racine
-})
-const aMer = decorPresent.some((p) => p.objet === 'quai_mer')
-// En attendant le lot A : une mer et une île en formes simples (couleurs de l'atelier).
+// Le décor : au quai, ou en mer (le quai disparaît, le bateau est au large, l'île au loin).
+const decors = placerDecor(T, DECOR)
+const decorQuai: Object3D[] = [T.meubles.get('decor')!.racine, caisses.racine, ...decors.filter((x) => x.d.scene !== 'mer').map((x) => x.o.racine)]
+const decorMer: Object3D[] = decors.filter((x) => x.d.scene === 'mer').map((x) => x.o.racine)
 const peint = (c: string) => new MeshStandardMaterial({ color: c, roughness: 0.9 })
-if (!aMer) {
-  const mer = new Mesh(new PlaneGeometry(240, 240), peint('#4E9CC2'))
-  mer.rotation.x = -Math.PI / 2
-  mer.position.y = EAU - 0.06
-  mer.receiveShadow = true
-  R.monde.add(mer)
-}
-if (!ile) {
-  const g = new Group()
-  const colline = new Mesh(new SphereGeometry(5, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), peint('#7FB069'))
-  colline.scale.set(1.3, 0.55, 1)
-  const plage = new Mesh(new CylinderGeometry(7, 7.4, 0.3, 32), peint('#E8D6A8'))
-  plage.position.y = 0.1
-  const phare = new Mesh(new CylinderGeometry(0.35, 0.5, 3, 12), peint('#F3EEDC'))
-  phare.position.set(-4.2, 1.6, 2.2)
-  const feu = new Mesh(new ConeGeometry(0.5, 0.8, 12), peint('#D04A3A'))
-  feu.position.set(-4.2, 3.5, 2.2)
-  g.add(colline, plage, phare, feu)
-  for (const [x, z, c] of [[1.5, 3.6, '#F1E4C6'], [3, 2.6, '#F2C443'], [0, 4.2, '#E9B7A0'], [-1.6, 3.8, '#F1E4C6']] as [number, number, string][]) {
-    const m = new Mesh(new BoxGeometry(0.9, 0.8, 0.9), peint(c))
-    m.position.set(x, 0.65 + (4.2 - z) * 0.35, z)
-    const t = new Mesh(new ConeGeometry(0.75, 0.6, 4), peint('#C0533A'))
-    t.position.set(x, m.position.y + 0.7, z)
-    t.rotation.y = Math.PI / 4
-    g.add(m, t)
-  }
-  g.position.set(30, EAU, -9)
-  R.monde.add(g)
-  decorMer.push(g)
-  ile = g
-}
-const ileBase = (ile as Object3D).position.clone()
+const ileD = decors.find((x) => x.d.scene === 'mer' && x.d.objet === 'quai_ile')
+const ileBase = ileD ? new Vector3(ileD.d.en[0], 0, ileD.d.en[1]) : new Vector3(0, 0, -28)
+const ile = (): Vector3 => ileD ? ileD.o.position.clone() : ileBase.clone()
 
 function montrerScene(s: 'mer' | 'quai'): void {
   for (const o of decorQuai) o.visible = s === 'quai'
@@ -229,10 +189,12 @@ R.monde.add(ondine.racine)
 // ─── Les caméras ─────────────────────────────────────────────────────────────
 const VUES: Record<string, Vue> = {
   quai: [0.45, 1.35, 3.1, 0.25, 0.35, -0.45],
-  bateau: [-1.45, 1.0, 0.1, -0.1, 0.4, -1.4],       // le bateau accosté : Ondine et Plume se disent au revoir
+  ouvre: [0.2, 2.9, 6.2, 0.0, 0.0, -1.2],             // le port en entier : le décor, la mer, le lointain
+  bateau: [-0.25, 1.05, 0.75, -0.2, 0.35, -1.4],       // le bateau accosté : Ondine et Plume se disent au revoir
   large: [0.6, 2.4, 5.4, -0.1, 0.1, -1.0],
   port: [-1.2, 2.0, 4.6, 0.2, 0.2, -1.2],
-  details: [1.6, 1.4, 3.0, 1.0, 0.3, -0.6],
+  details: [-0.5, 1.3, 3.0, -2.0, 0.35, 0.4],          // le coin du pêcheur, à gauche
+  details2: [1.0, 1.3, 3.0, 2.3, 0.45, -0.2],          // le côté de la poste, à droite
   depart: [0.2, 1.4, 3.6, 0.9, 0.3, 0.0],
 }
 /** Une vue donnée dans le repère du bateau (x vers la proue), là où il est maintenant. */
@@ -245,10 +207,9 @@ function vueBateau(v: number[]): Vue {
 const MER: Record<string, number[]> = {
   large: [-4.2, 2.2, 3.6, 3, 0.2, -0.6],
   ile: [-2.4, 1.4, 2.2, 10, 0.4, 0],
-  ondine: [-0.15, 0.62, 1.05, 0.08, 0.3, 0.08],       // Ondine à la barre, Plume à droite
+  ondine: [-0.75, 0.75, 1.45, 0.1, 0.32, 0.05],       // Ondine à la barre, Plume à droite
   epaule: [-0.5, 1.05, -0.55, 8, 0.4, 0.9],           // par-dessus l'épaule de Plume : l'île
   deux: [0.25, 0.9, 1.9, 0.2, 0.4, 0.05],             // les deux, de côté
-  face: [-0.2, 0.95, 0.95, 0.4, 0.62, -0.02],         // Plume de trois quarts, tournée vers Ondine
   enfant: [1.1, 0.85, 1.4, 0.4, 0.6, 0],              // Plume tournée vers l'enfant
 }
 // La lettre de face, là où Plume la montre (sa face +y, vers le spectateur), un peu de haut.
@@ -267,7 +228,7 @@ function boutonsVue(nom: string): void {
 }
 document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => (b.onclick = () => {
   cam.libre = false
-  cam.poser(b.dataset.vue === 'lettre' ? vueLettre() : VUES[b.dataset.vue!] ?? VUES.quai)
+  cam.poser(b.dataset.vue === 'lettre' ? vueLettre() : VUES[b.dataset.vue!] ?? VUES.quai, b.dataset.vue === 'lettre')
   cam.libre = true                 // l'adulte a choisi : la caméra ne bouge plus d'elle-même (jusqu'à Recommencer)
   boutonsVue(b.dataset.vue!)
 }))
@@ -335,12 +296,14 @@ function placerBateau(): void {
   if (scene === 'mer') {
     bateau.position.set(0, Math.sin(horloge * 1.1) * 0.02, 0)
     bateau.racine.rotation.set(Math.sin(horloge * 0.8) * 0.025, Math.atan2(-(ileBase.z), ileBase.x), Math.sin(horloge * 0.6) * 0.012)
+    // C'est la mer qui vient : tout ce qui est en mer recule vers le bateau (l'île grossit, l'eau défile).
     const dir = new Vector3(ileBase.x, 0, ileBase.z).normalize()
-    ;(ile as Object3D).position.copy(ileBase).addScaledVector(dir, -avanceBateau)
+    animerDecor(decors, horloge, (p) => (p.d.scene === 'mer' ? [-dir.x * avanceBateau, -dir.z * avanceBateau] : [0, 0]))
   } else {
     const k = lisse(accoste)
     bateau.position.set(amarre.x - 2.6 * (1 - k), amarre.y + Math.sin(horloge * 1.3) * 0.008, amarre.z)
     bateau.racine.rotation.set(Math.sin(horloge * 0.9) * 0.012, 0, 0)
+    animerDecor(decors, horloge)
   }
   bateau.racine.updateMatrixWorld(true)
   ondine.racine.position.copy(A_LA_BARRE).applyMatrix4(bateau.racine.matrixWorld)
@@ -445,7 +408,7 @@ function fondu(vers: number): Promise<void> {
 
 // ─── 0. En mer ───────────────────────────────────────────────────────────────
 const regardEnfant = () => R.camera.position.clone()
-const versIle = () => (ile as Object3D).position.clone().add(new Vector3(0, 1.5, 0))
+const versIle = () => ile().add(new Vector3(0, 1.5, 0))
 
 async function ouverture(n: number): Promise<void> {
   scene = 'mer'
@@ -457,6 +420,7 @@ async function ouverture(n: number): Promise<void> {
   P.humeur = { content: 0.5 }
   ondine.regard = versIle
   avanceBateau = 0
+  vite = 0.15
   placerBateau()
   const versOndine = () => lacetVers(plume.racine.position, ondine.racine.position)
   // Plan large : la mer, le bateau, l'île au loin ; la caméra glisse doucement le long du bateau.
@@ -496,8 +460,6 @@ async function ouverture(n: number): Promise<void> {
   P.humeur = { content: 0.6 }
   await replique('M3')
   encore(n)
-  await cam.aller(vueBateau(MER.face), 1.0)
-  encore(n)
   const m4 = replique('M4')
   sortirT = 0
   sortirVers = SORTIR.poche - 0.1                      // le début du geste de la lettre, sans la sortir
@@ -536,14 +498,14 @@ async function ouverture(n: number): Promise<void> {
   tourner(P, proue)
   P.regard = versIle
   void cam.aller(vueBateau(MER.ile), 3.5)
-  vite = 6
+  vite = 3
   await attendre(3.2)
   encore(n)
   await fondu(1)
   encore(n)
-  vite = 0.5
+  vite = 0.15
 }
-let vite = 0.5                   // la vitesse du bateau en mer (m/s)
+let vite = 0.15                  // la vitesse du bateau en mer (m/s) : l'île est à 28 m, on en fait une vingtaine
 
 // ─── 1. Le quai ──────────────────────────────────────────────────────────────
 async function arriveeAuPort(n: number): Promise<void> {
@@ -560,8 +522,9 @@ async function arriveeAuPort(n: number): Promise<void> {
   M.lacet = M.lacetVise = -1.5
   M.regard = () => tete(plume)
   M.humeur = { content: 0.6 }
-  cam.poser(VUES.port)
+  cam.poser(VUES.ouvre)
   await fondu(0)
+  await cam.aller(VUES.port, 2.5)
   encore(n)
   // Le bateau glisse vers le quai ; Margot le voit, sursaute et bat des ailes ; Plume salue.
   const glisse = (async () => { for (let t = 0; t < 2.6; t += 1 / 30) { accoste = t / 2.6; await attendre(1 / 30); encore(n) } accoste = 1 })()
@@ -580,7 +543,7 @@ async function arriveeAuPort(n: number): Promise<void> {
   encore(n)
   P.regard = () => ondine.tete()
   ondine.regard = () => tete(plume)
-  tourner(P, Math.PI / 2 + 1.2)
+  tourner(P, lacetVers(plume.racine.position, ondine.racine.position) + 0.5)     // vers Ondine, un peu vers nous
   await replique('M9')
   encore(n)
   void viePlume.jouer('incliner', 0.8)
@@ -597,7 +560,10 @@ async function arriveeAuPort(n: number): Promise<void> {
   encore(n)
   // Elle regarde autour d'elle : la caméra fait le tour des détails du port.
   P.regard = () => quai.clone().add(new Vector3(Math.sin(horloge * 0.9) * 1.6, 0.4, -0.6))
-  await cam.aller(VUES.details, 2.4)
+  await cam.aller(VUES.details, 2.2)
+  encore(n)
+  P.regard = () => quai.clone().add(new Vector3(2.2, 0.4, -0.2))
+  await cam.aller(VUES.details2, 2.6)
   encore(n)
   await cam.aller(VUES.quai, 1.8)
   encore(n)
@@ -690,7 +656,7 @@ async function avancer(n: number): Promise<void> {
         P.regard = () => tete(margot)
         await replique('R6')
         encore(n)
-        void cam.aller(vueLettre(), 2.6)
+        void cam.aller(vueLettre(), 2.6, { brute: true })
         sortirT = 0
         sortirVers = SORTIR.montre
         await attendre(SORTIR.montre + 0.4)
@@ -772,7 +738,7 @@ async function finir(n: number): Promise<void> {
   encore(n)
   void vieMargot.jouer('battre')
   void cam.aller(VUES.depart, 2.5)
-  const chemin = [quai.clone(), new Vector3(0.3, 0, 0.55), new Vector3(0.7, 0, 0.62), new Vector3(1.1, 0, 0.62), new Vector3(1.5, 0, 0.58), new Vector3(1.9, 0, 0.55)]
+  const chemin = [quai.clone(), new Vector3(0.3, 0, 0.55), new Vector3(0.65, 0, 0.65), new Vector3(1.0, 0, 0.7), new Vector3(1.3, 0, 0.72), new Vector3(1.6, 0, 0.72)]
   P.regard = () => plume.racine.position.clone().add(new Vector3(2, 0.6, 0))
   M.regard = () => tete(plume)
   await deplacer(P, { s: new Sautiller(chemin), t: 0 })
@@ -833,5 +799,3 @@ window.arrivee = {
   avancer: (s: number, pas = 1 / 30) => { for (let t = 0; t < s; t += pas) image(pas); R.renderer.render(R.monde, R.camera) },
   rendre: () => R.renderer.render(R.monde, R.camera),
 }
-// (mix est gardé pour les réglages à la main dans la console)
-void mix
