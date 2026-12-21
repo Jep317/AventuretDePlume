@@ -16,6 +16,10 @@
 // AB, BA, BR (réconciliation de PF2) sont retirés : le lot R les remplace (G, GA, PG).
 // Lot J1 (pont en trois voies) : `G` (le grenier d'abord, une mauvaise case, le plan recollé, la passe, la fin), `GA` (le
 // grenier quitté après un morceau, puis A), `PG` (A d'abord, puis le grenier : l'indice seul, pas de passe).
+// Lot JC (radeau des écureuils) : `C` (Plume a la corde du Capitaine : le sentier de la berge, le plan lu, quatre troncs
+// portés au chantier, le nœud fait au doigt ou à la souris en trois étapes, le radeau poussé en gardant le doigt dessus,
+// lâché une fois trop tôt, la traversée, le débarcadère, la halte) ; `CL` (sans corde : les lianes, Plume tient le radeau
+// pendant que les écureuils tressent, lâché une fois trop tôt). Le pont et le barrage restent tels quels.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|G|GA|PG] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
@@ -36,7 +40,8 @@ fs.mkdirSync(dossier, { recursive: true })
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
-  await p.goto('file://' + path.resolve(__dirname, '../dist-pont/pont.html') + '#vite=' + val('--vite', '6') + '&muet')
+  const voieC = val('--voie', 'A')
+  await p.goto('file://' + path.resolve(__dirname, '../dist-pont/pont.html') + '#vite=' + val('--vite', '6') + '&muet' + (voieC === 'C' ? '&corde' : voieC === 'CL' ? '&sans-corde' : ''))
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.pont.etat())
@@ -57,6 +62,85 @@ fs.mkdirSync(dossier, { recursive: true })
     else await p.mouse.click(o.x, o.y)
   }
   const bilan = []
+  // Lot JC : garder le doigt (ou le bouton) sur le radeau ; glisser le long de points (le nœud). Au doigt : un vrai toucher (CDP).
+  let cdp = null
+  const doigt = async (type, pts) => { cdp = cdp ?? (await p.context().newCDPSession(p)); await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((q) => ({ x: q.x, y: q.y })) }) }
+  // jusqu'à l'avance `s`, ou (s nul) jusqu'à ce que le geste soit fini : le rendu logiciel du robot est lent, l'avance suit le vrai temps
+  // des images (au plus 0,25 s par image), on attend donc qu'elle arrive au bout plutôt qu'un temps fixe.
+  async function garder(s) {
+    const q = await p.evaluate(() => window.pont.ouRadeau())
+    const tenir = async () => { if (s) await p.waitForFunction((s) => (window.pont.etat().maintenir ?? 1) >= s, s, { timeout: 60000 }); else await p.waitForFunction(() => window.pont.etat().maintenir === null, null, { timeout: 60000 }) }
+    if (!mobile) { await p.mouse.move(q.x, q.y); await p.waitForTimeout(80); if ((await p.evaluate(() => document.querySelector('#vue').style.cursor)) !== 'grab') throw new Error('le survol du radeau ne le prend pas'); await p.mouse.down(); await tenir(); await p.mouse.up() }
+    else { await doigt('touchStart', [q]); await tenir(); await doigt('touchEnd', []) }
+  }
+  async function glisser(pts) {
+    if (!mobile) { await p.mouse.move(pts[0].x, pts[0].y); await p.mouse.down(); for (const q of pts.slice(1)) { await p.mouse.move(q.x, q.y, { steps: 2 }); await p.waitForTimeout(16) } await p.mouse.up() }
+    else { await doigt('touchStart', [pts[0]]); for (const q of pts.slice(1)) { await doigt('touchMove', [q]); await p.waitForTimeout(16) } await doigt('touchEnd', []) }
+  }
+  /** Le maintien : une fois lâché trop tôt (l'avance doit redescendre, rien ne se passe), puis jusqu'au bout. */
+  async function maintenirDeuxFois(nom, duree) {
+    await attendre(() => window.pont.etat().maintenir !== null)
+    await p.waitForTimeout(1500)
+    await garder(0.3)
+    const p1 = (await etat()).maintenir
+    await p.waitForTimeout(700)
+    const p2 = (await etat()).maintenir
+    if (!(p1 > 0.2 && p2 < p1)) throw new Error(`${nom} lâché trop tôt : avance ${p1} puis ${p2}`)
+    await garder(0)
+    bilan.push(`${nom} : lâché trop tôt (avance ${p1.toFixed(2)} → ${p2.toFixed(2)}), puis tenu jusqu'au bout`)
+  }
+  async function voieDuRadeau(corde) {
+    await toucher('aller:riviere.berge-aux-saules')
+    await lire('plan-du-radeau')
+    await pret()
+    await capture('tas-de-troncs')
+    e = await etat()
+    if (e.corde !== corde) throw new Error(`corde ${e.corde}, attendu ${corde}`)
+    bilan.push(`berge : plan lu ; ouverts ${e.ouverts}`)
+    // Le tas : on touche le tronc qui se présente (celui du dessus d'abord) ; chacun en ajoute un au chantier.
+    for (let n = 1; n <= 4; n++) {
+      e = await etat()
+      const k = e.ouverts.filter((x) => x.startsWith('tronc:')).sort().at(-1)
+      await toucher(k)
+      if (n < 4) await pret(); else await attendre(() => window.pont.etat().troncs === 4)
+      e = await etat()
+      if (e.troncs !== n) throw new Error(`${k} : ${e.troncs} tronc(s) au chantier, attendu ${n}`)
+      bilan.push(`${k} : ${e.troncs} au chantier (${e.radeau})`)
+      if (n === 2) await capture('deux-troncs')
+    }
+    if (corde) {
+      await pret()
+      await capture('corde-lovee')
+      await toucher('corde')
+      await attendre(() => window.pont.etat().noeud !== null)
+      await p.waitForTimeout(1800)
+      await capture('noeud-debut')
+      for (let i = 0; i < 3; i++) {
+        const g = await p.evaluate(() => window.pont.gesteNoeud())
+        if (!g) break
+        await glisser(g.genre === 'tour' ? g.tour : g.tirer)
+        await p.waitForTimeout(400)
+        const e2 = await etat()
+        if (i === 0) await capture('noeud-un-tour')
+        if (e2.noeud === g.etape) throw new Error(`l'étape ${g.etape + 1} du nœud (${g.genre}) n'a pas avancé`)
+      }
+      await attendre(() => window.pont.etat().radeau === 'attache')
+      bilan.push('corde : deux tours et serrée (nœud au geste)')
+    } else {
+      await maintenirDeuxFois('lianes (tenir le radeau)', 2.6)
+      await attendre(() => window.pont.etat().radeau === 'attache')
+      await capture('lianes-tressees')
+    }
+    await maintenirDeuxFois('pousser le radeau', 3.2)
+    await attendre(() => window.pont.etat().radeau === 'au-ponton' || window.pont.etat().enCours === null)
+    await p.waitForTimeout(2500)
+    await capture('radeau-a-l-eau')
+    await attendre(() => window.pont.etat().fin, null)
+    await capture('fin-radeau')
+    e = await etat()
+    if (e.lieu !== 'riviere.rive-est' || e.pont === 'repare' || e.barrage === 'ferme') throw new Error(`fin du radeau : lieu ${e.lieu}, pont ${e.pont}, barrage ${e.barrage}`)
+    bilan.push(`radeau ${e.radeau}, traversée, fin : lieu ${e.lieu}, pont ${e.pont}, barrage ${e.barrage}, voie ${e.voie}`)
+  }
   ecrireEtat = async () => { try { const e = await etat(); console.error(JSON.stringify({ ...e, journal: e.journal.slice(-8) }, null, 1)) } catch {} ; console.error(fautes.join('\n')) }
   if (fautes.length) throw new Error(fautes.join('\n'))
   const voie = val('--voie', 'A')
@@ -255,6 +339,9 @@ fs.mkdirSync(dossier, { recursive: true })
     if (!e.sait.includes('indice.passages-sous-le-moulin')) throw new Error('pas d’indice des passages')
     bilan.push('indice des passages appris, pas de passe')
     await est()
+  } else if (voie === 'C' || voie === 'CL') {
+    if (!e.ouverts.includes('aller:riviere.berge-aux-saules')) throw new Error('le sentier de la berge ne se touche pas')
+    await voieDuRadeau(voie === 'C')
   } else throw new Error('voie inconnue : ' + voie)
   if (fautes.length) throw new Error(fautes.join('\n'))
   console.log(bilan.join('\n') + '\nOK, aucune erreur')
