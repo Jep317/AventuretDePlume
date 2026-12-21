@@ -569,6 +569,34 @@ main gauche, montre, acquiesce, salue ; Plume sur le pont avant sursaute, se ré
   autre barreuse demande de recalculer `POIGNEE`) ; Plume reste à sa place (pas de saut ici) ; aucune réplique écrite
   (le lot C les met, après relecture de Jérémie).
 
+### La poste vivante et le prologue réuni (lot D du prologue vivant, 21/12) : bilan du prologue vivant
+
+Réunit A (quai), B (poste), C (mer et quai), E (Ondine). Page `tri.html` : plan large de la pièce (grand angle),
+Plume entre par la porte en sautillant, R9, Barnabé grogne et hausse les épaules, la caméra s'approche, la
+sacoche tendue brille, Plume dit quoi faire (R10, 🔊 pour réentendre), un doigt tapote la cible après 6 s ; au tri,
+R11 à la première lettre, les six cases brillent, R12 à chaque bonne case, Plume triste puis consolée à une
+mauvaise ; retour au plan large à la fin. Les textes « temps » ne vont plus qu'au journal. Robot `jouer-tri.cjs`
+(1280x720 et 844x390) vérifie R9 à R12, la cible qui brille et le doigt. L'arrivée a la vraie Ondine à la barre.
+
+- *Répliques dans les fiches* : M1 à M10, R5 à R12 sont dans `src/adventure/histoire/prologue.ts`, avec un repère
+  `cle` et `consigne` pour ce que l'enfant doit faire (types.ts) ; tests `prologue-vivant.test.ts`. Les pages ne
+  connaissent que le repère : `replique('M3')` fait avancer le moteur jusqu'à elle et la dit. Le fichier
+  `scene/repliques-a-relire.json` est supprimé (une seule source). Les parties types se relisent toujours (une
+  partie fermée pendant l'arrivée reprend au même numéro de pas, donc un peu plus tôt dans le dialogue).
+- *Généralisé (deuxième usage)* : `vivre()` (vie.ts : une image de repos vivant, quai et poste) ; `Camera.ouvrir`
+  (dans une pièce on ouvre l'angle au lieu de reculer ; 7e nombre d'une vue = l'angle, interpolé) ; `decor.ts` pour
+  la poste (poste-decor.ts et tri.ts ; ce qui pend se balance) ; `Tenir.poserMain()` (la main sur la barre pendant
+  un repos joué par la page). Le bouton 🔊 ne recevait pas le toucher (`#tri-haut` laissait tout passer) : corrigé.
+- *Propre à la scène* : le chemin d'entrée, les vues (la vue du casier passait derrière la tête de Plume : refaite
+  de face ; la sacoche se montre devant le bureau), les vues en mer refaites pour le grand bateau du lot E.
+- *Ce qui a coûté le plus* : les cadrages (encore), et faire passer la page du tri d'un enchaînement par minuteries à
+  un fil `async` qui attend la voix. *Faiblesse de la chaîne* : les pages s'alourdissent (arrivée 13,5 Mo, 5,4 Mo
+  gzip, avec Ondine) ; charger les modèles à côté de la page deviendra nécessaire avant le tableau suivant.
+- *Méthode* : pour un tableau vivant, écrire d'abord le déroulé en répliques à repère dans les fiches, puis la
+  page comme un fil `async` (dire, attendre, geste) ; vérifier chaque vue sur une capture figée (`figer`/`vue`).
+- Contrôles : aucun tableau jugé ni geste n'a changé ; sacoche et tri case 0 rejoués, mêmes résultats qu'avant
+  (vérifié sur la branche du lot B). Pixel 7 émulé et 844x390 sans erreur.
+
 ## Ce qui est commun, ce qui est propre à un personnage
 
 - **Commun** (aucun nom de personnage dedans) : toute la fabrique, la bibliothèque de mouvements,

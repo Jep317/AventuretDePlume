@@ -74,3 +74,9 @@ boules) et l'île (136 ko). La page de l'arrivée prendra à peu près le même 
 Page `arrivee.html` : 8,3 Mo avant le décor du lot A, 10,0 Mo avec (gzip 3,5 → 4,1 Mo environ). Les modules
 voix, caméra, vie et décor pèsent quelques ko ; le poids vient du décor. Elle s'ouvre sur un Pixel 7 émulé
 sans erreur.
+
+## La poste vivante et Ondine (21/12, lot D)
+
+Page `tri.html` : 7,8 Mo avec le décor du lot B, 8,5 Mo (3,5 Mo gzip) avec la vie, la voix et les modules communs.
+Page `arrivee.html` : 10,0 → 13,5 Mo (5,4 Mo gzip) avec Ondine (lot E). Les deux s'ouvrent sur un Pixel 7 émulé
+sans erreur, mais c'est la limite : charger les modèles à côté de la page (au lieu du base64) avant le tableau suivant.
