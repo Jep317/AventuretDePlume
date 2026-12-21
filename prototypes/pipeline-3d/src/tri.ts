@@ -33,7 +33,7 @@ import { plaque } from './etiquette'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
-import { Sautiller, Vivant, vivre } from './vie'
+import { montrerVers, Sautiller, Vivant, vivre } from './vie'
 import { Voix } from './voix'
 import './page.css'
 import { depart, ENCHAINE, signalerFin } from './enchaine'
@@ -104,6 +104,25 @@ function porterSacoche(oui: boolean): void {
   else plume.retirer('sacoche')
   sacoche.racine.visible = !oui
 }
+// Les lettres en vrac qui attendent (B4, « le pire, c'est ça » : Barnabé les montre). Posées à l'arrière du dessus
+// du casier, loin des gestes (les mains passent devant les cases) ; une de moins à chaque lettre qu'il tend.
+const tas = (() => {
+  const b = new Box3().setFromObject(casier.racine)
+  casier.racine.updateMatrixWorld(true)
+  b.applyMatrix4(casier.racine.matrixWorld.clone().invert())
+  const l: Object3D[] = []
+  for (const [i, [x, z, r]] of ([[-0.05, -0.035, 0.25], [0.0, -0.045, -0.35], [-0.03, -0.03, 0.9]] as const).entries()) {
+    const c = lettre.racine.clone(true)
+    c.visible = true
+    c.position.set(b.min.x + (b.max.x - b.min.x) * 0.5 + x, b.max.y + 0.0045 * i, b.min.z + (b.max.z - b.min.z) * 0.5 + z)
+    c.rotation.set(0, r, 0)
+    casier.racine.add(c)
+    l.push(c)
+  }
+  return l
+})()
+const montrerTas = (n: number) => tas.forEach((c, i) => (c.visible = i < n))
+const milieuTas = () => tas[0].getWorldPosition(new Vector3())
 // Leur place du tableau contrôlé (scene/tri.json) : Plume y revient toujours avant un geste.
 const placePlume = plume.racine.position.clone()
 const lacetPlume = plume.racine.rotation.y
@@ -150,6 +169,7 @@ const VUES: Record<string, Vue> = {
   large: [0.1, 1.2, 2.75, 0.1, 0.85, -0.6, 58],       // toute la pièce, comme l'image 2D (lot B)
   porte: [0.2, 1.15, 2.2, 1.2, 0.6, -0.1, 50],        // Plume entre par la porte
   jeu: [0.3, 1.1, 2.6, -0.05, 0.55, -0.15, 32],       // Barnabé, Plume et le casier
+  montrer: [0.55, 1.5, 1.5, -0.32, 0.5, -0.25, 38],  // B4 : de côté, le bras de Barnabé tendu vers les lettres en vrac
   sacoche: [0.9, 0.95, 1.4, -0.25, 0.6, 0.05, 32],    // la sacoche tendue, devant le bureau (pas devant le casier)
   // Le casier de face, entre Barnabé et Plume (l'ancienne vue passait derrière la tête de Plume, qui le cachait).
   tri: [-0.05, 1.25, 0.9, -0.19, 0.48, -0.29, 32],
@@ -204,6 +224,8 @@ const vieBarnabe = new Vivant(barnabe, { graine: 17, repertoire: [{ nom: 'hausse
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
 const humeur = { plume: { content: 0.6 } as Record<string, number>, barnabe: { triste: 0.15 } as Record<string, number> }   // bourru et blessé, pas fâché (Jérémie, 21/12 : trop sévère)
 const regard = { plume: () => tete(barnabe), barnabe: () => tete(plume) }
+/** Combien Barnabé, assis, tend le bras vers le tas (pose « montrerR » dosée ; contrôlée par outils/montrer-tas.ts). */
+const MONTRER_TAS = 0.75
 let trajet: { s: Sautiller; t: number; tenir: () => void } | null = null
 let lacet = lacetPlume
 
@@ -224,6 +246,7 @@ const repos = {
     vivre(plume, viePlume, { t: horloge, plus: accroupi > 0.001 ? [{ nom: 'accroupir', u: accroupi }] : [], regard: regard.plume(), ecoute: parle, humeur: humeur.plume, bouche: voix.bouche('plume', plume.fiche.parole?.rythme, Personnage.parole) })
     vieBarnabe.libre = !parle
     vivre(barnabe, vieBarnabe, { t: horloge, regard: regard.barnabe(), ecoute: parle, humeur: humeur.barnabe, bouche: voix.bouche('barnabe', barnabe.fiche.parole?.rythme, Personnage.parole) })
+    montrerVers(barnabe, 'R', milieuTas(), vieBarnabe.dose('montrerR') / MONTRER_TAS)
   },
 }
 /** Plume sautille par ces points ; tenu à l'arrivée. */
@@ -290,6 +313,8 @@ async function commencer(): Promise<void> {
   const auTri = DEPART !== 'la-sacoche'
   porterSacoche(auTri)
   lettre.racine.visible = auTri
+  montrerTas(auTri ? tas.length - 1 : tas.length)
+  vieBarnabe.tenir('montrerR', 0)
   plume.racine.position.copy(placePlume)
   lacet = lacetPlume
   humeur.plume = { content: 0.6 }
@@ -408,6 +433,20 @@ async function jouerDit(n: number, moment: string, pas: Extract<Pas, { t: 'dit' 
     // Barnabé se présente blessé : la caméra s'approche ; ceux qui écoutent regardent celui qui parle.
     void cam.aller(VUES.jeu, 2.2)
   }
+  if (moment === 'la-sacoche' && pas.cle === 'B4') {
+    // « Mais le pire, c'est ça. » : il montre de la main les lettres en vrac sur le casier, les regarde, et Plume aussi.
+    // La main reste tendue pendant B5 (« tout le monde attend ses lettres… ») et retombe quand il pense à sa sœur.
+    vieBarnabe.tenir('montrerR', MONTRER_TAS)
+    void cam.aller(VUES.montrer, 1.2)
+    regard.barnabe = milieuTas
+    regard.plume = milieuTas
+  }
+  if (moment === 'la-sacoche' && pas.cle === 'B6') {
+    vieBarnabe.tenir('montrerR', 0)
+    void cam.aller(VUES.jeu, 1.6)
+    regard.barnabe = () => tete(plume)
+    regard.plume = () => tete(barnabe)
+  }
   if (moment === 'la-sacoche' && pas.cle === 'B7') {
     // Barnabé grogne (« Une chouette facteur ? ») : il hausse les épaules.
     void vieBarnabe.jouer('hausser', 0.8)
@@ -459,6 +498,7 @@ async function attendreSacoche(n: number, pas: Geste): Promise<string> {
 
 function lancerTendre(ensuite: Pas[]): void {
   lettre.racine.visible = true
+  montrerTas(Math.min(tas.filter((c) => c.visible).length, tas.length - 1 - rangees.length))
   const g = ensuite.find((p) => p.t === 'geste') as Geste | undefined
   const texte = g?.objet ? textToShow(H, etat, g.defi ?? '', VERSION, g.objet)?.texte ?? '' : ''
   ecrireLettre(texte)
