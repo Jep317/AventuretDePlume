@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { defaultSave, getState, recordChallengeEnd, replaceAll, sanitize, spendHeart } from './store'
+import { defaultSave, getState, recordChallengeEnd, recordReadingEnd, replaceAll, sanitize, spendHeart } from './store'
 import { HEARTS_MAX } from '../data/rewards'
 
 describe('cœurs de la maison', () => {
@@ -24,6 +24,17 @@ describe('cœurs de la maison', () => {
     replaceAll({ ...defaultSave(), hearts: HEARTS_MAX - 1 })
     const g = recordChallengeEnd(id, 3)
     expect(g.hearts).toBe(1)
+    expect(g.heartsFull).toBe(true)
+    expect(getState().hearts).toBe(HEARTS_MAX)
+  })
+  it('une lecture finie donne 2 cœurs, 1 seul sans étoile, sans dépasser la réserve', () => {
+    replaceAll({ ...defaultSave(), hearts: 0 })
+    expect(recordReadingEnd('lecture-test', 1).hearts).toBe(2)
+    expect(recordReadingEnd('lecture-test', 0).hearts).toBe(1)
+    expect(getState().hearts).toBe(3)
+    replaceAll({ ...defaultSave(), hearts: HEARTS_MAX })
+    const g = recordReadingEnd('lecture-test', 3)
+    expect(g.hearts).toBe(0)
     expect(g.heartsFull).toBe(true)
     expect(getState().hearts).toBe(HEARTS_MAX)
   })

@@ -24,7 +24,7 @@ import {
 } from '../audio/sentence'
 import { readingStars, sentenceWords, tokens } from '../engine/reading'
 import { Plume, type Mood } from '../components/Plume'
-import { Btn, Confetti, Overlay, PlumeSays, Stars, FullscreenBtn } from '../components/ui'
+import { Btn, Confetti, HeartWin, Overlay, PlumeSays, Stars, FullscreenBtn } from '../components/ui'
 import { ChestIcon, CheckIcon, GemIcon, HomeIcon, MicIcon, SpeakerIcon } from '../components/Icons'
 import { recordReadingEnd, updateSettings, useSave } from '../state/store'
 import { announceBadges } from '../state/announce'
@@ -92,7 +92,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   const [text, setText] = useState('')
   const [mood, setMood] = useState<Mood>('smile')
   const [bounce, setBounce] = useState(0)
-  const [end, setEnd] = useState<{ stars: number; gems: number } | null>(null)
+  const [end, setEnd] = useState<{ stars: number; gems: number; hearts?: number; heartsFull?: boolean } | null>(null)
   const [chest, setChest] = useState(false)
   // Phrases avec Pronunciada : état de chaque mot, analyse en cours, ce qu'a écrit le navigateur.
   const [wordStates, setWordStates] = useState<WordState[]>([])
@@ -269,7 +269,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     sfx('fanfare')
     setMood('joy')
     setText(say('readingEnd'))
-    setEnd({ stars, gems: g.gems })
+    setEnd({ stars, gems: g.gems, hearts: g.hearts, heartsFull: g.heartsFull })
   }
 
   /** Élément lu : on le marque et on passe au suivant, sans attendre. */
@@ -854,6 +854,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
             <GemIcon size={44} />
             <span>+{end.gems}</span>
           </div>
+          <HeartWin n={end.hearts} full={end.heartsFull} />
           {pending > 0 && (
             <div className="overlay-actions">
               <Btn
