@@ -1160,3 +1160,41 @@ clairement le problème de chacun, et la question fermée « Qui est-ce que j'ai
 - *Robots* : `jouer-pont.cjs --voie A | B | BR | AB | BA` (ordinateur et Pixel 7).
 - *Limites* : la hutte inondée ne se voit pas vraiment (seul le barrage crevé) ; le chemin de l'est sans pont
   réparé passe par la passerelle dans un fondu ; Firmin est petit dans la vue du carrefour sur téléphone.
+
+### Le ponton du port, l'horloge des marées et la crique de la plage est (lot RP de la rive est, 21/12)
+
+Page `ponton.html` (`src/ponton.ts`), deux lieux montés par `src/littoral-monde.ts` (un groupe chacun, comme `hutte-monde.ts`),
+relief dans `src/littoral-relief.ts`, robot `outils/jouer-ponton.cjs [dossier] [--taille 915x412] [--doigt]`.
+- **Le ponton** (`port.ponton`, `scene/ponton.json` + `ponton.decor.json`) : quai de pierre et trois maisons (`ponton_quai`), ponton
+  sur pieux avec croix, échelle, garde-corps du bout (`ponton_jetee`), bateau des loutres amarré côté spectateur (on le voit posé
+  ou à flot), panneau des marées (`ponton_panneau`, étiquette `tableau` remplie par le défi `panneau-des-marees`, P1/P3/P5 ;
+  deux vagues peintes, pas un mot), horloge à aiguilles (`ponton_horloge` + `ponton_aiguille_heures` / `_minutes`), algues et
+  coquillages semés sur l'estran (`ponton_algues`), objets du quai repris (bittes, casiers, barque, bouées, voiliers, phare).
+- **La crique** (`foret.plage-est`, `scene/plage.json` + `plage.decor.json`) : plage en arc entre deux avancées de rochers,
+  débarcadère contre les rochers (`plage_debarcadere`, accroche `amarre`), bateau amarré / qui accoste (10 s, du large) / absent,
+  ressac (écume au bord de l'eau, qui suit la marée), bois flotté, marches de rondins (`plage_marches`) au départ du chemin qui
+  monte à la lisière, forêt (modèles de la hutte plantés), collines et montagne au fond.
+- *Généralisé* : **la marée, `Maree` de `src/eau.ts`** (basse 10 h 30, haute 16 h comme le panneau P5 ; cycle de 12 h) ;
+  `Eau.hausser(dy)` monte une nappe d'un bloc ; **`flotter(o, …)`** : ce qui flotte suit l'eau et se pose sur le fond quand elle
+  se retire, en se couchant un peu (le bateau, la barque, les bouées : `flotte` + `tirant` dans un fichier de décor). Une peinture
+  commune **`mouille()`** (`atelier/objets/_ponton.py`) : sous la laisse de haute mer, plus sombre, une bande d'algues, des
+  bernacles (pieux, échelle, mur du quai, débarcadère) : la marée se lit sur le décor même à marée haute.
+  **Le geste « tourner les aiguilles », `src/aiguilles.ts`** (né commun : l'horloge détraquée et la gare le reprendront) : une
+  horloge déclare son cadran (étiquette et zone `cadran`) et deux accroches au centre ; les aiguilles sont des objets accrochés
+  (`sur` + `accroche`). On tourne la GRANDE aiguille au doigt ou à la souris, la petite suit comme sur une vraie horloge ; au
+  lâcher elle se cale sur le pas (30 min par défaut) ; `valeur(apresMidi)` rend « 16:00 » comme le défi l'attend ; `tourner()`
+  pour une démonstration. Les chiffres sont écrits par le jeu (Andika), le cadran ne porte que des traits. À la souris, le cadran
+  s'éclaire à peine au survol ; au doigt, rien ne désigne. Un fichier de décor sait dire `terrain: true` (posé sur le relief).
+- *Pièges* : `R.orbit.maxDistance` ramène toute caméra qui vise loin (une vue « au loin » vers une montagne à 110 m) : viser un
+  point à 15 m dans la même direction. Un bateau qui penche une fois posé : `rotation.order = 'YXZ'`, sinon il penche selon le
+  monde et non selon son axe quand il a un cap. Une algue verte trop large sur un mur se lit comme de l'herbe : bande étroite,
+  teinte olive. Le robot du doigt : la barre d'essai de la page cache le bas du cadran sur un téléphone couché (prendre
+  l'aiguille sur le 9 ; dans le jeu, sans barre, tout le cadran est libre).
+- *Propre aux lieux* : la baie du port, la crique, les placements, l'accostage (une courbe dans `littoral-monde.ts`).
+- *Pour le lot JE* : `scene/ponton-rp.lieu-a-venir.json` est la déclaration du vrai ponton ; elle n'est pas encore nommée
+  `ponton.lieu.json` (la tournée lit tous les `*.lieu.json` et montre aujourd'hui `port.ponton` dans le décor du quai). Les places
+  d'Ondine et de Perle sont dans `littoral-monde.ts` (bouton « Places »). La traversée reprend la mer d'`arrivee.ts` et le tableau
+  `ondine-barre` (rien de neuf ici). Le moteur attend `aiguilles.valeur(true)` pour le défi (`type: 'heure'`).
+- *Mesures* : page de 3,1 Mo (1,4 Mo gzip). Robot OK en 1280x720 (souris) et 915x412 au doigt (Pixel 7 couché).
+- *Ce qui a coûté* : le placement du bateau (caché derrière le ponton à marée basse : passé côté spectateur ; collé aux rochers
+  dans la crique : débarcadère déplacé, crique creusée pour qu'il flotte à marée haute et se pose à marée basse).

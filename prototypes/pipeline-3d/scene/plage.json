@@ -1,0 +1,37 @@
+{
+ "nom": "La petite crique de la plage est : le débarcadère contre les rochers, le bateau des loutres amarré le long, le chemin qui monte à la lisière (lot RP)",
+ "unite": "mètre (x vers la droite de l'image ; y vers le haut, 0 = dessus du débarcadère ; z vers le spectateur, la mer) ; lacet : 0 = tourné vers le spectateur",
+ "meubles": [
+  {
+   "id": "debarcadere",
+   "objet": "plage_debarcadere",
+   "en": [
+    -1.4,
+    -0.1
+   ],
+   "lacet": 1.5708
+  },
+  {
+   "id": "bateau",
+   "objet": "bateau_loutres",
+   "en": [
+    -2.44,
+    -0.75
+   ],
+   "lacet": 1.5708
+  }
+ ],
+ "objets": [],
+ "personnages": [
+  {
+   "id": "plume",
+   "modele": "plume",
+   "en": [
+    -1.4,
+    -0.8
+   ],
+   "lacet": 0.4
+  }
+ ],
+ "jeu": 0.002
+}

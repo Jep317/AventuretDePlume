@@ -1,0 +1,279 @@
+{
+ "nom": "Décor du ponton du port (lot RP)",
+ "regle": "meubles de décor jamais surveillés ; terrain : posé sur le relief (littoral-relief.ts) ; flotte : suit la marée (eau.ts, flotter) ; les modele.* sont plantés par la page",
+ "decor": [
+  {
+   "id": "aiguille.heures",
+   "objet": "ponton_aiguille_heures",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "horloge",
+   "accroche": "heures"
+  },
+  {
+   "id": "aiguille.minutes",
+   "objet": "ponton_aiguille_minutes",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "horloge",
+   "accroche": "minutes"
+  },
+  {
+   "id": "modele.algues",
+   "objet": "ponton_algues",
+   "en": [
+    0,
+    -300
+   ]
+  },
+  {
+   "id": "modele.arbre",
+   "objet": "village_arbre",
+   "en": [
+    0,
+    -300
+   ]
+  },
+  {
+   "id": "modele.sapin",
+   "objet": "hutte_sapin",
+   "en": [
+    0,
+    -300
+   ]
+  },
+  {
+   "objet": "quai_bitte",
+   "en": [
+    -1.45,
+    -0.75
+   ],
+   "lacet": 1.2
+  },
+  {
+   "objet": "quai_bitte",
+   "en": [
+    -1.45,
+    0.8
+   ],
+   "lacet": 0.4
+  },
+  {
+   "objet": "quai_reverbere",
+   "en": [
+    -1.55,
+    -1.5
+   ]
+  },
+  {
+   "objet": "quai_casier_homard",
+   "en": [
+    -2.5,
+    -1.9
+   ],
+   "lacet": 0.3
+  },
+  {
+   "objet": "quai_casier_homard",
+   "en": [
+    -2.9,
+    -1.4
+   ],
+   "lacet": 1.4
+  },
+  {
+   "objet": "quai_tonneau",
+   "en": [
+    -2.6,
+    1.3
+   ]
+  },
+  {
+   "objet": "quai_tonneau",
+   "en": [
+    -2.9,
+    1.6
+   ],
+   "lacet": 0.7
+  },
+  {
+   "objet": "quai_filet",
+   "en": [
+    -3.4,
+    2.6
+   ],
+   "lacet": 1.9
+  },
+  {
+   "objet": "quai_bouee",
+   "en": [
+    -1.5,
+    1.6
+   ],
+   "lacet": 1.57
+  },
+  {
+   "objet": "quai_seau_canne",
+   "en": [
+    -2.2,
+    0.6
+   ],
+   "lacet": -0.4
+  },
+  {
+   "objet": "quai_banc",
+   "en": [
+    -3.6,
+    -0.3
+   ],
+   "lacet": 1.57
+  },
+  {
+   "objet": "quai_pot_fleurs",
+   "en": [
+    -4.0,
+    -3.6
+   ]
+  },
+  {
+   "objet": "quai_pot_fleurs",
+   "en": [
+    -4.0,
+    1.9
+   ],
+   "lacet": 0.5
+  },
+  {
+   "objet": "quai_corde",
+   "en": [
+    1.2,
+    0.42
+   ],
+   "lacet": 0.4
+  },
+  {
+   "objet": "quai_barque",
+   "en": [
+    0.3,
+    3.7
+   ],
+   "lacet": 0.35,
+   "flotte": true,
+   "tirant": 0.08
+  },
+  {
+   "objet": "quai_bouee_eau",
+   "en": [
+    7.2,
+    3.0
+   ],
+   "flotte": true,
+   "tirant": 0.12
+  },
+  {
+   "objet": "quai_bouee_eau",
+   "en": [
+    9.5,
+    -4.5
+   ],
+   "flotte": true,
+   "tirant": 0.12
+  },
+  {
+   "objet": "quai_voilier",
+   "en": [
+    16,
+    -9
+   ],
+   "lacet": 0.25,
+   "flotte": true,
+   "tirant": 0.2
+  },
+  {
+   "objet": "quai_voilier",
+   "en": [
+    30,
+    12
+   ],
+   "lacet": 2.9,
+   "echelle": 1.2,
+   "flotte": true,
+   "tirant": 0.2
+  },
+  {
+   "objet": "quai_phare",
+   "en": [
+    34,
+    -22
+   ],
+   "lacet": -0.4,
+   "y": -1.1
+  },
+  {
+   "objet": "quai_ilot",
+   "en": [
+    38,
+    -26
+   ],
+   "y": -1.1
+  },
+  {
+   "objet": "quai_ilot",
+   "en": [
+    48,
+    18
+   ],
+   "lacet": 2.5,
+   "echelle": 1.4,
+   "y": -1.1
+  },
+  {
+   "objet": "quai_nuage",
+   "en": [
+    -20,
+    -50
+   ],
+   "y": 9,
+   "echelle": 1.8
+  },
+  {
+   "objet": "quai_nuage",
+   "en": [
+    30,
+    -45
+   ],
+   "y": 10,
+   "echelle": 2.0,
+   "lacet": 0.3
+  },
+  {
+   "objet": "quai_nuage",
+   "en": [
+    -45,
+    10
+   ],
+   "y": 11,
+   "echelle": 2.2
+  },
+  {
+   "objet": "quai_mouette_loin",
+   "en": [
+    6,
+    -3
+   ],
+   "y": 2.6
+  },
+  {
+   "objet": "quai_mouette_loin",
+   "en": [
+    10,
+    4
+   ],
+   "y": 3.2
+  }
+ ]
+}

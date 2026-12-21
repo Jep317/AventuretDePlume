@@ -1,0 +1,221 @@
+// Le ponton du port et la crique de la plage est, en décor (lot RP de la rive est, 21/12 ; la solution E du pont :
+// le bateau des loutres). Deux lieux montés par littoral-monde.ts, montrés l'un ou l'autre :
+//   - le ponton (port.ponton) : quai de pierre, ponton sur pieux, bateau amarré, panneau des marées (texte des fiches,
+//     défi panneau-des-marees, P1/P3/P5) et l'horloge à aiguilles qu'on tourne au doigt (geste commun aiguilles.ts) ;
+//   - la crique (foret.plage-est) : débarcadère contre les rochers, bateau amarré ou qui accoste, chemin vers la lisière.
+// La mer monte et descend avec l'heure (eau.ts, Maree : basse à 10 h 30, haute à 16 h) : à marée basse le bateau est
+// posé sur le sable et l'échelle est découverte, mouillée et verte d'algues ; à marée haute, il flotte.
+// Plume est là pour l'échelle ; Ondine et Perle viendront du lot des personnages (« Places » montre où).
+import { CircleGeometry, Color, Fog, Group, Mesh, MeshBasicMaterial, Vector3, type DirectionalLight, type PerspectiveCamera } from 'three'
+import { indexOf } from '../../../src/adventure/noyau/etat'
+import { AVENTURE } from '../../../src/adventure/histoire'
+import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
+import { Camera } from './camera'
+import { ecrire, vueDePres } from './lire'
+import { maree, monterPlage, monterPonton, type MondeLittoral } from './littoral-monde'
+import { octets, rendu } from './rendu'
+import type { Ressources } from './tableau'
+import './page.css'
+
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.glb', '../modele/objets/{ponton,plage}_*.glb', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.png', '../modele/objets/{ponton,plage}_*.png', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.json', '../modele/objets/{ponton,plage}_*.json', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
+const png = (c: string) => PNG['../modele/' + c]
+const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
+const params = new URLSearchParams(location.hash.slice(1))
+
+const f = new FontFace('Andika', octets(andika))
+await f.load()
+;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
+
+// ─── Dehors : le ciel, le lointain dans la brume, un soleil qui couvre le lieu ─────────────────────
+const R = rendu($<HTMLCanvasElement>('#vue'), true)
+R.monde.background = new Color('#CFE7F3')
+R.monde.fog = new Fog('#CFE7F3', 30, 190)
+R.camera.far = 320
+R.camera.updateProjectionMatrix()
+R.orbit.maxDistance = 30
+R.monde.traverse((o) => {
+  const l = o as DirectionalLight
+  if (l.isDirectionalLight && l.castShadow) {
+    l.position.set(-5, 10, 7)
+    Object.assign(l.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 40 })
+    l.shadow.camera.updateProjectionMatrix()
+  }
+})
+const ponton = await monterPonton(R, res, png)
+const plage = await monterPlage(R, res, png)
+const cam = new Camera(R)
+const MONDES: Record<string, MondeLittoral> = { ponton, plage }
+
+// ─── Le panneau des marées : le texte du défi (P1, P3 ou P5), en imprimerie sur le papier ─────────
+const defi = indexOf(AVENTURE).defis.get('panneau-des-marees')!
+const VERSIONS = (['P1', 'P3', 'P5'] as const).filter((v) => defi.versions[v]?.texte)
+let version = Math.max(0, VERSIONS.indexOf((params.get('version') ?? 'P1') as 'P1'))
+let ecrit: Mesh | null = null
+function texte(): void {
+  if (ecrit) ponton.panneau.racine.remove(ecrit)
+  ecrit = ecrire(R.renderer, ponton.panneau, 'tableau', defi.versions[VERSIONS[version]]!.texte!, { matiere: 'papier', ecriture: 'imprimerie' }, 4)
+  $('#texte').textContent = `Texte ${VERSIONS[version]}`
+}
+texte()
+
+// ─── L'heure et la marée ──────────────────────────────────────────────────────────────────────────
+let heure = Number(params.get('heure') ?? 10.5)
+let montee: { de: number; t0: number } | null = null
+const hhmm = (h: number) => `${Math.floor(h)} h ${String(Math.round((h % 1) * 60)).padStart(2, '0')}`
+function mettreHeure(h: number): void {
+  heure = h
+  for (const m of Object.values(MONDES)) m.niveau = maree.niveau(h)
+  const p = maree.part(h)
+  $('#horloge').textContent = `${hhmm(h)} · ${p > 0.95 ? 'marée haute' : p < 0.05 ? 'marée basse' : 'la mer monte'}`
+  document.querySelectorAll<HTMLButtonElement>('[data-heure]').forEach((b) => b.classList.toggle('actif', Math.abs(Number(b.dataset.heure) - h) < 0.01))
+}
+
+// ─── Les places (où se tiendront Plume, Ondine, Perle) ─────────────────────────────────────────────
+const places = new Group()
+places.visible = false
+R.monde.add(places)
+const COULEURS: Record<string, string> = { plume: '#2F6FD0', ondine: '#D0462F', perle: '#9A4FC0', panneau: '#E0A030', horloge: '#E0A030', chemin: '#3FA05A' }
+function montrerPlaces(m: MondeLittoral): void {
+  places.clear()
+  for (const [nom, pl] of Object.entries(m.places)) {
+    const d = new Mesh(new CircleGeometry(0.2, 24), new MeshBasicMaterial({ color: COULEURS[nom] ?? '#888', transparent: true, opacity: 0.6, depthWrite: false }))
+    d.rotation.x = -Math.PI / 2
+    d.position.set(pl.en[0], m.hauteur(...pl.en) > 0.05 ? m.hauteur(...pl.en) + 0.02 : 0.02, pl.en[1])
+    places.add(d)
+  }
+}
+
+// ─── Les lieux et leurs vues ──────────────────────────────────────────────────────────────────────
+type Vues = Record<string, [() => number[], string, string, number?]>
+const fixe = (v: number[]) => () => v
+const pres = (o: Parameters<typeof vueDePres>[0], nom: string, marge = 1.25) => () => vueDePres(o, nom, R.camera as PerspectiveCamera, marge)
+const VUES: Record<string, Vues> = {
+  ponton: {
+    large: [fixe([6.2, 2.5, 6.4, 0.7, -0.35, -1.0]), 'Le lieu', 'Le ponton du port : le quai de pierre, le bateau des loutres, la mer et la côte', 50],
+    entree: [fixe([1.0, 1.05, 1.9, -0.25, 0.62, -0.5]), 'Entrée', 'L\'entrée du ponton : le panneau des marées et l\'horloge', 45],
+    panneau: [pres(ponton.panneau, 'tableau', 1.35), 'Panneau', 'Le panneau des marées, lu de près (texte des fiches)', 45],
+    horloge: [pres(ponton.horloge, 'cadran', 1.5), 'Horloge', 'L\'horloge : on tourne la grande aiguille, la petite suit', 45],
+    echelle: [fixe([4.3, 0.55, 3.1, 2.7, -0.75, 0.4]), 'Échelle', 'L\'échelle et les pieux : mouillés et verts d\'algues sous la laisse de haute mer', 50],
+    bateau: [fixe([0.9, 0.9, 1.4, 2.7, -0.4, -1.3]), 'Bateau', 'Le bateau des loutres : posé sur le sable à marée basse, à flot à marée haute', 50],
+    loin: [fixe([5.3, 3.2, 1.0, -7.32, 6.48, -6.42]), 'Au loin', 'La côte, les collines et la montagne au loin', 55],
+    mer: [fixe([3.5, 1.3, 1.8, 16.68, 0.83, -5.35]), 'Le large', 'Vers le large : l\'îlot du phare, les voiliers', 55],
+  },
+  plage: {
+    large: [fixe([1.2, 2.6, 9.5, -0.6, -0.2, -3.2]), 'Le lieu', 'La crique de la plage est, vue de la mer : le débarcadère, la plage, la lisière, la montagne', 50],
+    debarcadere: [fixe([1.0, 1.15, 2.2, -1.9, -0.05, -0.9]), 'Débarcadère', 'Le débarcadère contre les rochers, où le bateau accoste', 50],
+    chemin: [fixe([-1.0, 1.3, 0.6, 1.7, 0.3, -5.6]), 'Chemin', 'Le chemin qui monte à la lisière de la forêt', 50],
+    mer: [fixe([1.2, 1.1, -3.5, -1.08, 0.34, 11.31]), 'Vers la mer', 'De la plage, vers la mer : c\'est par là que le bateau arrive', 55],
+    loin: [fixe([0.5, 2.2, 6.5, 3.05, 5.5, -7.91]), 'Au loin', 'Au-dessus de la forêt, la montagne du Grand Sapin', 55],
+  },
+}
+let lieu = params.get('lieu') === 'plage' ? 'plage' : 'ponton'
+let vue = 'large'
+function cadrer(nom: string): void {
+  const v = VUES[lieu][nom] ?? VUES[lieu].large
+  vue = nom
+  cam.ouvrir(v[3] ?? 45)
+  R.cadrer(v[0]())
+  $('#quoi').textContent = v[2]
+  document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((x) => x.classList.toggle('actif', x.dataset.vue === nom))
+}
+function aller(nom: string): void {
+  lieu = nom
+  for (const [k, m] of Object.entries(MONDES)) m.groupe.visible = k === nom
+  $('#vues').innerHTML = Object.entries(VUES[nom]).map(([k, v]) => `<button data-vue="${k}">${v[1]}</button>`).join('')
+  document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => (b.onclick = () => { arreterTourner(); cadrer(b.dataset.vue!) }))
+  document.querySelectorAll<HTMLButtonElement>('[data-lieu]').forEach((b) => b.classList.toggle('actif', b.dataset.lieu === nom))
+  $('#outils-ponton').hidden = nom !== 'ponton'
+  $('#outils-plage').hidden = nom !== 'plage'
+  montrerPlaces(MONDES[nom])
+  arreterTourner()
+  cadrer('large')
+}
+
+// ─── Tourner les aiguilles (geste commun) ─────────────────────────────────────────────────────────
+const A = ponton.aiguilles
+A.regler(10 * 60 + 30)
+let lacher: (() => void) | null = null
+A.quandTourne = (m, fini) => { $('#quoi').textContent = `L'horloge : ${hhmm(m / 60 || 12)}${fini ? ' (lâchée)' : ''}` }
+function arreterTourner(): void { lacher?.(); lacher = null; $('#tourner').classList.remove('actif') }
+function tourner(): void {
+  if (lieu !== 'ponton') aller('ponton')
+  cadrer('horloge')
+  lacher?.()
+  lacher = A.saisir($('#vue'), R.camera as PerspectiveCamera, R.orbit)
+  $('#tourner').classList.add('actif')
+  $('#quoi').textContent = 'Tourne la grande aiguille au doigt ou à la souris : la petite suit'
+}
+
+// ─── Les boutons ──────────────────────────────────────────────────────────────────────────────────
+document.querySelectorAll<HTMLButtonElement>('[data-lieu]').forEach((b) => (b.onclick = () => aller(b.dataset.lieu!)))
+document.querySelectorAll<HTMLButtonElement>('[data-heure]').forEach((b) => (b.onclick = () => { montee = null; mettreHeure(Number(b.dataset.heure)) }))
+$('#monter').onclick = () => { montee = { de: 10.5, t0: -1 } }
+$('#tourner').onclick = tourner
+$('#quatre').onclick = () => void A.tourner(10 * 60 + 30)
+$('#texte').onclick = () => { version = (version + 1) % VERSIONS.length; texte() }
+document.querySelectorAll<HTMLButtonElement>('[data-bateau]').forEach((b) => (b.onclick = () => { plage.bateau.etat = b.dataset.bateau as 'la'; plage.bateau.depuis = horloge; marquerBateau() }))
+function marquerBateau(): void { document.querySelectorAll<HTMLButtonElement>('[data-bateau]').forEach((b) => b.classList.toggle('actif', b.dataset.bateau === plage.bateau.etat)) }
+const plume = [ponton.T.persos.get('plume')!, plage.T.persos.get('plume')!]
+$<HTMLButtonElement>('[data-voir="plume"]').classList.add('actif')
+$<HTMLButtonElement>('[data-voir="plume"]').onclick = (e) => { const v = !plume[0].racine.visible; plume.forEach((p) => (p.racine.visible = v)); (e.target as HTMLElement).classList.toggle('actif', v) }
+$<HTMLButtonElement>('[data-voir="places"]').onclick = (e) => { places.visible = !places.visible; (e.target as HTMLElement).classList.toggle('actif', places.visible) }
+$('#chiffres').onclick = () => { $('#mesures').hidden = !$('#mesures').hidden }
+type FicheO = { nom: string; mesures: { triangles: number; glb: number; png: number }; controle: { erreurs: unknown[] } }
+const NEUFS = Object.keys(FICHES).filter((k) => /\/(ponton|plage)_/.test(k)).map((k) => FICHES[k] as FicheO)
+$('#mesures').innerHTML = `
+  <p><b>Le ponton et la crique : les objets neufs</b></p>
+  <table><tr><th>Objet</th><th>Triangles</th><th>Poids</th><th>Fabrication</th></tr>
+  ${NEUFS.map((fi) => `<tr><td>${fi.nom}</td><td>${fi.mesures.triangles}</td><td>${Math.round((fi.mesures.glb + fi.mesures.png) / 1024)} ko</td><td>${fi.controle.erreurs.length ? 'à reprendre' : 'propre'}</td></tr>`).join('')}</table>
+  <p>Le reste vient du quai et de la hutte (bitte, casiers, barque, bouées, arbres…). Le texte du panneau vient des fiches (défi panneau-des-marees) ; les chiffres de l'horloge sont écrits par le jeu.</p>
+  <p>Places : <span style="color:#2F6FD0">Plume</span>, <span style="color:#D0462F">Ondine</span>, <span style="color:#9A4FC0">Perle</span>, <span style="color:#E0A030">pour lire le panneau et l'horloge</span>, <span style="color:#3FA05A">le départ du chemin</span>.</p>`
+
+// ─── L'image ──────────────────────────────────────────────────────────────────────────────────────
+let horloge = 0
+function poser(t: number): void {
+  horloge = t
+  if (montee) {
+    if (montee.t0 < 0) montee.t0 = t
+    const k = Math.min(1, (t - montee.t0) / 8)
+    mettreHeure(montee.de + (16 - montee.de) * k)
+    if (k >= 1) montee = null
+  }
+  for (const p of plume) { p.mouvoir(t); p.poserPieds(); p.racine.updateMatrixWorld(true) }
+  MONDES[lieu].image(t)
+}
+
+mettreHeure(heure)
+marquerBateau()
+aller(lieu)
+if (params.get('vue')) cadrer(params.get('vue')!)
+const debut = performance.now()
+R.renderer.setAnimationLoop(() => {
+  poser(Math.max(0, (performance.now() - debut) / 1000))
+  R.renderer.render(R.monde, R.camera)
+})
+
+// Pour les captures (outils/vues.cjs) et le robot (outils/jouer-ponton.cjs).
+declare global { interface Window { essai: unknown } }
+window.essai = {
+  voir(x: number, v: string) { R.renderer.setAnimationLoop(null); if (v) { const [l, n] = v.includes(':') ? v.split(':') : [lieu, v]; if (l !== lieu) aller(l); cadrer(n) } poser(x); R.renderer.render(R.monde, R.camera) },
+  camera(px: number, py: number, pz: number, tx: number, ty: number, tz: number) { R.cadrer([px, py, pz, tx, ty, tz]); R.renderer.render(R.monde, R.camera) },
+  option(o: string, on: boolean) { if (o === 'places') places.visible = on; if (o === 'plume') plume.forEach((p) => (p.racine.visible = on)) },
+  heure: mettreHeure,
+  bateau(e: 'la' | 'vide' | 'accoste') { plage.bateau.etat = e; plage.bateau.depuis = horloge; marquerBateau() },
+  tourner,
+  aiguilles: A,
+  /** Le centre et le rayon du cadran à l'écran (px), pour que le robot tourne les aiguilles comme un doigt. */
+  ecranCadran() {
+    const o = ponton.horloge.racine, e = ponton.horloge.fiche.etiquettes!.find((x) => x.nom === 'cadran')!
+    o.updateMatrixWorld(true)
+    const c = o.localToWorld(new Vector3(...e.centre)), b = o.localToWorld(new Vector3(e.centre[0], e.centre[1] + e.largeur / 2 / 0.78, e.centre[2]))
+    const w = R.renderer.domElement.clientWidth, h = R.renderer.domElement.clientHeight
+    const px = (v: Vector3) => { const q = v.clone().project(R.camera); return [(q.x + 1) / 2 * w, (1 - q.y) / 2 * h] }
+    const [x, y] = px(c), [, yb] = px(b)
+    return { x, y, r: Math.abs(y - yb) }
+  },
+  etat: () => ({ lieu, vue, heure, niveau: MONDES[lieu].niveau, bateauPose: MONDES[lieu].bateauPose, horloge: A.valeur(true), minutes: A.minutes }),
+  regler() {},
+}

@@ -1,0 +1,61 @@
+{
+ "nom": "Le ponton du port : le quai de pierre, le ponton sur pieux, le bateau des loutres amarré côté spectateur, le panneau des marées et l'horloge à aiguilles à l'entrée du ponton (lot RP)",
+ "unite": "mètre (x vers la droite de l'image, le large ; y vers le haut, 0 = dessus des planches ; z vers le spectateur) ; lacet : 0 = tourné vers le spectateur",
+ "meubles": [
+  {
+   "id": "quai",
+   "objet": "ponton_quai",
+   "en": [
+    -1.2,
+    0
+   ]
+  },
+  {
+   "id": "jetee",
+   "objet": "ponton_jetee",
+   "en": [
+    -1.2,
+    0
+   ]
+  },
+  {
+   "id": "bateau",
+   "objet": "bateau_loutres",
+   "en": [
+    2.45,
+    1.18
+   ]
+  },
+  {
+   "id": "panneau",
+   "objet": "ponton_panneau",
+   "en": [
+    -0.62,
+    -0.46
+   ],
+   "lacet": 0.12
+  },
+  {
+   "id": "horloge",
+   "objet": "ponton_horloge",
+   "en": [
+    0.18,
+    -0.5
+   ],
+   "lacet": -0.08
+  }
+ ],
+ "objets": [],
+ "personnages": [
+  {
+   "id": "plume",
+   "modele": "plume",
+   "en": [
+    0.35,
+    0.25
+   ],
+   "lacet": -0.6
+  }
+ ],
+ "jeu": 0.002
+}
