@@ -1696,6 +1696,8 @@ async function apresLaNuit(): Promise<void> {
   }
 }
 async function finir(): Promise<void> {
+  // Pour la page qui enchaîne (jouer.html) : par où Plume arrive à la rive est, la voie de la rivière, le vieux plan.
+  const arrivee = etat.lieu === 'riviere.berge-aux-saules' ? 'radeau' : etat.faits['pont.etat'] === 'repare' ? 'pont' : 'passerelle'
   // Vers le chemin de l'est : par le pont s'il est là, sinon par la passerelle des castors (en amont).
   if (etat.lieu === 'riviere.berge-aux-saules') {
     // Lot JC : le radeau a accosté au débarcadère, juste sous la halte.
@@ -1715,7 +1717,7 @@ async function finir(): Promise<void> {
   const fini = etat.faits.radeau === 'au-ponton' && etat.faits['pont.etat'] !== 'repare' && !etat.faits.passerelle ? 'Le radeau des écureuils a traversé !'
     : etat.faits['voisins.reconcilies'] ? 'Augustin et Firmin sont réconciliés !'
     : etat.faits['pont.etat'] === 'repare' ? 'Le pont est réparé !' : 'La passerelle des castors tient bon !'
-  if (ENCHAINE) { await fondu(1); return signalerFin() }
+  if (ENCHAINE) { await fondu(1); return signalerFin({ vers: 'rive-est', arrivee, voie: voie(), plan: Number(etat.faits['plan.morceaux'] ?? 0) >= 6 ? '1' : '' }) }
   $('#fin p').textContent = fini
   $('#fin').hidden = false
 }

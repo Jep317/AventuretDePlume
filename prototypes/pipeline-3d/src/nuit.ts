@@ -19,6 +19,7 @@ import { TEMPETE } from '../../../src/adventure/histoire/tempete'
 import { cheminVers, ctx, filer, H, partieDeNuit, VOIES, type VoieNuit } from './nuit-partie'
 import type { Scene } from './pilote'
 import { Voix } from './voix'
+import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
 import './jouer.css'
 import './nuit.css'
 
@@ -266,6 +267,9 @@ async function matin(): Promise<void> {
   }
   attente = 'fin'
   noter('Fin de la nuit : ' + TEMPETE.POSTES.map((p) => `${p} ${bilan(p)}`).join(', '))
+  // Dans le lien depuis le début (jouer.html) : la page qui enchaîne décide de la suite (le matin à la rivière si
+  // Augustin et Firmin ont veillé ensemble).
+  if (ENCHAINE) return signalerFin({ ensemble: etat.faits['tempete.voisins-ensemble'] ? '1' : '' })
   noir('À suivre !')
   $('#fin').hidden = false
 }
@@ -275,13 +279,16 @@ noir('La nuit de tempête')
 $('#aller').hidden = false
 $('#aller').textContent = '▶ Rentrer à la poste'
 $<HTMLButtonElement>('#aller').disabled = false
-$('#aller').onclick = async () => {
+async function commencer(): Promise<void> {
   pleinEcran()
   $('#aller').hidden = true
   attente = 'occupe'
   await derouler()
   await auPoste()
 }
+$('#aller').onclick = commencer
+// Enchaînée (jouer.html) : le toucher de l'enfant sur la page qui enchaîne lance la nuit (pas de second bouton).
+if (ENCHAINE) { $('#aller').hidden = true; void departDonne().then(commencer) }
 $('#rejouer').onclick = () => location.reload()
 $('#ile').onclick = () => location.assign(MAISON)
 $('#maison').onclick = () => location.assign(MAISON)

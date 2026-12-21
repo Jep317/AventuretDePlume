@@ -11,3 +11,6 @@
 #choix button { font-family: 'Andika', system-ui, sans-serif; font-size: clamp(20px, 4.5vmin, 30px); font-weight: 600; padding: 14px 28px; border: 0; border-radius: 40px;
   background: #fffaf0; color: #3a2a1a; box-shadow: 0 4px 0 #c9a97e, 0 8px 18px rgba(0, 0, 0, 0.3); cursor: pointer; }
 #journal { display: none; }
+
+/* Enchaînée dans le lien depuis le début (jouer.html) : la page qui enchaîne tient le retour à l'île et le plein écran. */
+.enchaine #outils #maison, .enchaine #outils #plein { display: none !important; }

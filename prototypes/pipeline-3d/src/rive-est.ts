@@ -521,7 +521,7 @@ async function carrefour(): Promise<void> {
 async function finir(texte: string): Promise<void> {
   noter(`(fin) ${texte}`)
   await fondu(1)
-  if (ENCHAINE) return signalerFin()
+  if (ENCHAINE) return signalerFin(etat.faits['plume.a-prevenu-margot'] ? { vers: 'nuit' } : undefined)
   $('#fin p').textContent = texte
   $('#fin').hidden = false
 }
