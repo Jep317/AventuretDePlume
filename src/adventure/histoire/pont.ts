@@ -1,14 +1,38 @@
 import type { Condition, Defi, Effet, Moment } from '../noyau/types'
 
 /**
- * Le pont du moulin. Tranche 2 : la découverte, solutions A (le pont avec
- * Augustin) et B (la passerelle des castors, puis la réconciliation).
+ * Le pont du moulin. Tranche 2 : la découverte, puis TROIS VOIES EXCLUSIVES (logique validée par Jérémie le 21/12 à
+ * 19 h 40) : A (le pont avec Augustin, rivière libre), B (le barrage et la passerelle des castors, rivière retenue) et
+ * la passe (cachée derrière le puzzle du grenier : poutres partagées). Un seul tas de grosses poutres, réclamé par les
+ * deux : c'est le fait `riviere.voie`, posé au premier pas d'une voie et jamais défait. Aucun chemin ne bloque la fin.
  * Tranche 3 : solutions C (radeau), D (grottes) et E (bateau des loutres).
  * Chaque solution ouvre un passage qui ne se défait jamais ; seule l'arrivée
  * sur la rive est, la première fois, écrit « riviere.traversee ».
  */
 const A = 2
 const C = 3
+
+/**
+ * Le vieux plan déchiré du grenier (à relire en jeu) : sur chaque morceau, la fin d'un mot ; sur le cadre, son début.
+ * Morceau (`morceau.<fin>`) → début (la case du cadre).
+ */
+const MORCEAUX: Record<string, string> = {
+  'morceau.lin': 'mou',
+  'morceau.viere': 'ri',
+  'morceau.se': 'pas',
+  'morceau.rage': 'bar',
+  'morceau.tes': 'grot',
+  'morceau.min': 'che',
+}
+/** Le barrage d'après le plan de Firmin, de la base vers l'avant : l'élément → sa place (à relire en jeu). */
+const PLACES_DU_BARRAGE: Record<string, string> = {
+  'barrage.poutre': 'en-bas',
+  'barrage.fagots': 'dessus',
+  'barrage.boue': 'entre',
+  'barrage.pierres': 'devant',
+}
+const ELEMENTS_DU_BARRAGE = Object.keys(PLACES_DU_BARRAGE)
+export const PONT_TROIS_VOIES = { MORCEAUX, PLACES_DU_BARRAGE }
 
 export const MOMENTS_PONT: Moment[] = [
   // ─── La découverte ───
@@ -34,11 +58,84 @@ export const MOMENTS_PONT: Moment[] = [
       { t: 'temps', montre: 'Firmin sort la tête de l’eau, près du pont' },
       { t: 'dit', qui: 'firmin', texte: 'Un pont ? Moi je fais ça en une heure !' },
       { t: 'dit', qui: 'augustin', texte: 'Toi, tu vas encore boucher ma rivière avec ton barrage !' },
+      // Trois voies (21/12) : le tas de grosses poutres du vieux pont, échouées sur la berge, que chacun réclame.
+      { t: 'temps', montre: 'sur la berge, un tas de grosses poutres du vieux pont ; Augustin et Firmin tirent chacun sur une poutre' },
+      // À relire en jeu (trois voies).
+      { t: 'dit', qui: 'augustin', texte: 'Ces poutres sont à mon pont !' },
+      // À relire en jeu (trois voies).
+      { t: 'dit', qui: 'firmin', texte: 'Non, il me les faut pour mon barrage !' },
       { t: 'temps', montre: 'Plume regarde l’un, puis l’autre ; elle hésite' },
       // P2, à relire en jeu (PF3 : remplace « Qui est-ce que j’aide ? », question fermée). On touche Augustin, Firmin
       // ou le chemin du village, dans l'ordre qu'on veut.
       { t: 'dit', qui: 'plume', texte: 'Ils ont besoin d’aide, tous les deux…', consigne: true, cle: 'P2' },
+      // Le deuxième appel, aussi attirant que les cris : Lola à la fenêtre du grenier, une lueur violette derrière elle.
+      { t: 'temps', montre: 'en haut du moulin, une fenêtre s’ouvre : Lola se penche, une lueur violette derrière elle' },
+      { t: 'dit', qui: 'lola', texte: 'Plume ! Viens voir ce qu’on a trouvé au grenier !' },
       { t: 'effets', effets: [{ evenement: 'pont.decouvert' }, { apprendre: 'dispute.augustin-firmin' }] },
+    ],
+  },
+
+  // ─── Le grenier du moulin : l'enveloppe violette et le vieux plan déchiré (le puzzle) ───
+  // Grenier d'abord : réussi, Plume sait ce qu'est une passe et revient au pont avec la troisième idée. Quitté ou raté :
+  // A et B restent ouverts, sans punition. Après une voie (pont d'abord) : le puzzle ne donne plus que l'indice.
+  {
+    id: 'au-grenier',
+    tranche: A,
+    lieu: 'riviere.grenier',
+    fois: 'une',
+    ancre: 'plan-dechire',
+    si: { evenement: 'pont.decouvert' },
+    pas: [
+      { t: 'temps', montre: 'sous le toit du moulin, Lola tient une enveloppe violette ; l’encre brille comme sur les lettres mystérieuses' },
+      // À relire en jeu (trois voies).
+      { t: 'dit', qui: 'lola', texte: 'Elle était cachée dans les poutres ! Dedans, il y a un vieux plan tout déchiré.' },
+      { t: 'temps', montre: 'les morceaux du plan sur la table ; au bord de chaque déchirure, une moitié de mot' },
+      // À relire en jeu (trois voies).
+      { t: 'dit', qui: 'plume', texte: 'Je recolle chaque moitié de mot avec son autre moitié.', consigne: true, cle: 'G1' },
+      { t: 'effets', effets: [{ apprendre: 'indice.encre-violette' }, { evenement: 'enveloppe.trouvee' }] },
+    ],
+  },
+  ...Object.entries(MORCEAUX).map(([morceau, debut]): Moment => ({
+    id: `recoller.${morceau.slice(8)}`,
+    tranche: A,
+    lieu: 'riviere.grenier',
+    fois: 'une',
+    si: { joue: 'au-grenier' },
+    pas: [
+      {
+        t: 'geste',
+        geste: 'glisser',
+        sur: 'plan-dechire',
+        objet: morceau,
+        defi: 'plan-dechire',
+        issues: [
+          { id: 'recolle', montre: `le morceau se recolle : « ${debut}${morceau.slice(8)} »`, effets: [{ ajouter: 'plan.morceaux', de: 1 }] },
+          // À relire en jeu (trois voies).
+          { id: 'ne-va-pas', aide: true, montre: 'les deux moitiés ne font pas un mot ; Plume reprend le morceau', dit: { qui: 'lola', texte: 'Ça ne fait pas un vrai mot…' } },
+        ],
+      },
+    ],
+  })),
+  {
+    id: 'plan-recolle',
+    tranche: A,
+    lieu: 'riviere.grenier',
+    fois: 'une',
+    auto: true,
+    si: { fait: 'plan.morceaux', min: Object.keys(MORCEAUX).length },
+    pas: [
+      { t: 'temps', montre: 'le vieux plan du moulin, entier : la roue, la rivière, une PASSE sur le côté du barrage, et d’anciens passages sous le moulin vers les grottes' },
+      // Avant toute voie : la troisième idée (le texte du plan se lit ensuite au pont, en proposant la passe). Après
+      // une voie : seulement l'indice du mystère (les passages vers les grottes).
+      {
+        t: 'effets',
+        effets: [
+          { donner: 'vieux-plan-du-moulin' },
+          { apprendre: 'indice.passages-sous-le-moulin' },
+          { si: { fait: 'riviere.voie', vaut: 'aucune' }, alors: [{ apprendre: 'passe-a-eau' }] },
+          { evenement: 'plan.recolle' },
+        ],
+      },
     ],
   },
   {
@@ -59,13 +156,17 @@ export const MOMENTS_PONT: Moment[] = [
     fois: 'une',
     // La notice est sur le poteau du pont.
     ancre: 'pont',
-    si: { tous: [{ evenement: 'pont.decouvert' }, { fait: 'pont.etat', vaut: 'emporte' }] },
+    si: { tous: [{ evenement: 'pont.decouvert' }, { fait: 'pont.etat', vaut: 'emporte' }, { fait: 'riviere.voie', parmi: ['aucune', 'augustin'] }] },
     pas: [
+      // Pont d'abord : l'urgence (sans la passe, il faut choisir vite). À relire en jeu (trois voies).
+      { t: 'temps', si: { non: { sait: 'passe-a-eau' } }, montre: 'l’eau monte encore ; les grosses poutres bougent, prêtes à repartir' },
+      // Voie A : les poutres vont au pont, la rivière reste libre (fait posé à la fin du moment). Les castors boudent.
+      { t: 'temps', montre: 'Augustin et ses enfants roulent les grosses poutres jusqu’au pont ; dans l’eau, les trois castors tournent le dos' },
       // P3
       { t: 'dit', qui: 'augustin', texte: 'Mes cinq enfants ont écrit leur nom sur les planches. La notice dit dans quel ordre les poser.' },
       { t: 'temps', montre: 'Plume s’approche du poteau et regarde la notice' },
       { t: 'defi', defi: 'notice-du-pont' },
-      { t: 'effets', effets: [{ evenement: 'notice.lue' }] },
+      { t: 'effets', effets: [{ mettre: 'riviere.voie', a: 'augustin' }, { evenement: 'notice.lue' }] },
     ],
   },
   {
@@ -96,7 +197,8 @@ export const MOMENTS_PONT: Moment[] = [
         issues: [
           { id: 'bonne', montre: 'Augustin cloue (toc toc)', effets: [{ poser: 'planche' }, { ajouter: 'pont.planches', de: 1 }, { evenement: 'planche.posee' }] },
           // P5
-          { id: 'mauvaise', aide: true, montre: 'la planche glisse, tombe doucement à l’eau, Firmin la renvoie d’un coup de queue ; Plume se gratte la tête', dit: { qui: 'augustin', texte: 'Pas celle-là. Relis bien la notice.' } },
+          // Les castors boudent, mais Brindille repêche la planche en cachette (le germe de la réconciliation).
+          { id: 'mauvaise', aide: true, montre: 'la planche glisse, tombe doucement à l’eau ; Brindille la repêche en cachette et la pousse vers la berge ; Plume se gratte la tête', dit: { qui: 'augustin', texte: 'Pas celle-là. Relis bien la notice.' } },
         ],
       },
     ],
@@ -121,6 +223,8 @@ export const MOMENTS_PONT: Moment[] = [
           { recompense: 'pont-repare' },
         ],
       },
+      // ACCROCHES (voie A, hors de ce lot) : le petit train repasse (vue train.roule) ; la halte est, le village de
+      // la côte, la farine, la fête chez Rosalie ; réconciliation tardive : la hutte perchée des castors.
     ],
   },
 
@@ -130,13 +234,16 @@ export const MOMENTS_PONT: Moment[] = [
     tranche: A,
     lieu: 'riviere.hutte',
     fois: 'une',
-    si: { evenement: 'pont.decouvert' },
+    si: { tous: [{ evenement: 'pont.decouvert' }, { fait: 'riviere.voie', parmi: ['aucune', 'firmin'] }] },
     pas: [
-      { t: 'temps', montre: 'Firmin montre fièrement le plan de son barrage' },
+      // Pont d'abord : l'urgence. À relire en jeu (trois voies).
+      { t: 'temps', si: { non: { sait: 'passe-a-eau' } }, montre: 'l’eau monte encore ; les grosses poutres bougent, prêtes à repartir' },
+      // Voie B : les poutres vont au barrage, la rivière est retenue (fait posé à la fin du moment).
+      { t: 'temps', montre: 'Firmin montre fièrement le plan de son barrage ; Copeau et Brindille attendent dans l’eau' },
       { t: 'dit', qui: 'firmin', texte: 'Aide-moi à finir mon barrage et je te fais une passerelle !' },
       { t: 'temps', montre: 'il tend une liste' },
       { t: 'defi', defi: 'liste-des-fagots' },
-      { t: 'effets', effets: [{ evenement: 'liste.lue' }] },
+      { t: 'effets', effets: [{ mettre: 'riviere.voie', a: 'firmin' }, { evenement: 'liste.lue' }] },
     ],
   },
   {
@@ -144,7 +251,7 @@ export const MOMENTS_PONT: Moment[] = [
     tranche: A,
     lieu: 'riviere.hutte',
     fois: 'repetable',
-    si: { tous: [{ joue: 'chez-firmin' }, { fait: 'barrage.crans', max: 2 }] },
+    si: { tous: [{ joue: 'chez-firmin' }, { fait: 'barrage.fagots', max: 2 }] },
     pas: [
       {
         t: 'geste',
@@ -152,7 +259,7 @@ export const MOMENTS_PONT: Moment[] = [
         sur: 'barrage',
         defi: 'liste-des-fagots',
         issues: [
-          { id: 'saule', montre: 'les castors le poussent en place ; le barrage monte d’un cran', effets: [{ ajouter: 'barrage.crans', de: 1 }, { evenement: 'fagot.pose' }] },
+          { id: 'saule', montre: 'Copeau le tire jusqu’au tas du chantier', effets: [{ ajouter: 'barrage.fagots', de: 1 }, { evenement: 'fagot.pose' }] },
           { id: 'sureau', aide: true, montre: 'Firmin le repose sur le tas', dit: { qui: 'firmin', texte: 'Ça, c’est du sureau, il casse. Il me faut du saule !' } },
           // Proposée au lot PF2 (21/12), à relire par Jérémie en jeu.
           { id: 'bouleau', aide: true, montre: 'Firmin le repose sur le tas', dit: { qui: 'firmin', texte: 'Du bouleau ? Il est bien trop lourd ! Il me faut du saule.' } },
@@ -160,13 +267,53 @@ export const MOMENTS_PONT: Moment[] = [
       },
     ],
   },
+  // Étape 2 de la voie B (validée 21/12 19 h 44) : monter le barrage d'après le plan. Plume lit et décide, les castors
+  // font le gros travail dans l'eau ; un cran par bonne pose.
+  {
+    id: 'le-plan-du-barrage',
+    tranche: A,
+    lieu: 'riviere.hutte',
+    fois: 'une',
+    // On touche le chantier (les trois fagots y sont) : Firmin tend son plan.
+    ancre: 'chantier-du-barrage',
+    si: { fait: 'barrage.fagots', min: 3 },
+    pas: [
+      { t: 'temps', montre: 'Copeau et Brindille traînent une grosse poutre du tas jusqu’au barrage' },
+      // À relire en jeu (trois voies).
+      { t: 'dit', qui: 'firmin', texte: 'Voilà mon plan ! Lis-le, Plume, et dis-nous où va chaque chose.' },
+      { t: 'temps', montre: 'Firmin tend le plan du barrage' },
+      { t: 'defi', defi: 'plan-du-barrage' },
+    ],
+  },
+  ...ELEMENTS_DU_BARRAGE.map((objet, k): Moment => ({
+    id: `monter.${objet.slice(8)}`,
+    tranche: A,
+    lieu: 'riviere.hutte',
+    fois: 'une',
+    // Un élément à la fois, de la base vers l'avant : les castors l'apportent, Plume dit où il va.
+    si: { tous: [{ joue: 'le-plan-du-barrage' }, { fait: 'barrage.crans', min: k, max: k }] },
+    pas: [
+      {
+        t: 'geste',
+        geste: 'glisser',
+        sur: 'chantier-du-barrage',
+        objet,
+        defi: 'plan-du-barrage',
+        issues: [
+          { id: 'bien-place', montre: 'Copeau taille, Brindille cale sous l’eau, Firmin crie « Parfait ! » ; le barrage monte d’un cran', effets: [{ ajouter: 'barrage.crans', de: 1 }] },
+          // À relire en jeu (trois voies).
+          { id: 'mal-place', aide: true, montre: 'Brindille le pose, il glisse doucement et revient ; Firmin regarde son plan', dit: { qui: 'firmin', texte: 'Hum… relis mon plan : où est-ce qu’il va ?' } },
+        ],
+      },
+    ],
+  })),
   {
     id: 'passerelle-des-castors',
     tranche: A,
     lieu: 'riviere.hutte',
     fois: 'une',
     auto: true,
-    si: { fait: 'barrage.crans', min: 3 },
+    si: { fait: 'barrage.crans', min: ELEMENTS_DU_BARRAGE.length },
     pas: [
       { t: 'temps', montre: 'le barrage est fini, l’eau monte derrière lui' },
       { t: 'temps', montre: 'les castors posent la passerelle un peu plus bas, en trois coups de queue : elle apparaît d’un coup' },
@@ -182,6 +329,8 @@ export const MOMENTS_PONT: Moment[] = [
           { evenement: 'castors.passerelle', public: true },
         ],
       },
+      // ACCROCHES (voie B, hors de ce lot) : le lac et son île (un secret, le radeau) ; réconciliation tardive : le
+      // chantier du moulin à vent sur la colline (Copeau coupe le bois, Firmin dessine les ailes avec Augustin).
     ],
   },
   {
@@ -208,60 +357,53 @@ export const MOMENTS_PONT: Moment[] = [
     si: { tous: [{ vue: 'village.farine', vaut: 'rare' }, { present: 'rosalie' }] },
     pas: [{ t: 'dit', qui: 'rosalie', texte: 'Plus de farine ! Le moulin tourne au ralenti depuis que le barrage est fermé.', parceQue: true }],
   },
+
+  // ─── La passe (cachée derrière le puzzle du grenier) : les poutres partagées ───
   {
-    id: 'augustin-montre-son-plan',
+    id: 'proposer-la-passe',
     tranche: A,
     lieu: 'riviere.rive-ouest',
     fois: 'une',
-    si: { vue: 'moulin.roue', vaut: 'lente' },
+    ancre: 'tas-de-poutres',
+    si: { tous: [{ sait: 'passe-a-eau' }, { fait: 'riviere.voie', vaut: 'aucune' }] },
     pas: [
-      { t: 'dit', qui: 'augustin', texte: 'Tu as aidé Firmin. Alors aide-moi aussi.' },
-      { t: 'temps', montre: 'il déroule le vieux plan du moulin' },
-      { t: 'defi', defi: 'vieux-plan' },
-      { t: 'effets', effets: [{ apprendre: 'passe-a-eau' }, { donner: 'vieux-plan-du-moulin' }, { evenement: 'plan.lu' }] },
-    ],
-  },
-  {
-    id: 'reconcilier',
-    tranche: A,
-    lieu: 'riviere.hutte',
-    fois: 'une',
-    si: { tous: [{ sait: 'passe-a-eau' }, { fait: 'barrage', vaut: 'ferme' }, { fait: 'plume.a-aide-firmin' }] },
-    pas: [
-      { t: 'choix', options: [{ id: 'montrer', bouton: 'Montrer le plan à Firmin' }] },
-      { t: 'dit', qui: 'firmin', texte: 'Tu m’as aidé pour mes fagots, je t’écoute.' },
+      { t: 'temps', montre: 'Plume déroule le vieux plan entre Augustin et Firmin, devant le tas de poutres' },
+      // À relire en jeu (trois voies).
+      { t: 'dit', qui: 'augustin', texte: 'Qu’est-ce que tu proposes, Plume ?' },
+      { t: 'dit', qui: 'plume', texte: 'Je propose…', consigne: true, cle: 'G2' },
       // Ce qui est vérifié : Plume choisit ce qu'elle propose parmi trois étiquettes.
       {
         t: 'geste',
         geste: 'toucher',
-        sur: 'barrage',
+        sur: 'tas-de-poutres',
         defi: 'vieux-plan',
         issues: [
-          { id: 'une-passe', effets: [{ mettre: 'barrage', a: 'avec-passe' }, { mettre: 'voisins.reconcilies', a: true }, { evenement: 'reconciliation.plan', public: true }] },
-          // Les aides : proposées au lot PF2 (21/12), à relire en jeu.
+          {
+            id: 'une-passe',
+            effets: [
+              { mettre: 'riviere.voie', a: 'partagee' },
+              { mettre: 'barrage', a: 'avec-passe' },
+              { mettre: 'voisins.reconcilies', a: true },
+              { evenement: 'reconciliation.plan', public: true },
+            ],
+          },
           { id: 'un-trou', aide: true, dit: { qui: 'firmin', texte: 'Un trou ? Mon lac se viderait !' } },
-          { id: 'un-mur', aide: true, dit: { qui: 'firmin', texte: 'Un mur ? L’eau ne passerait plus du tout !' } },
+          // À relire en jeu (trois voies : dit maintenant par Augustin).
+          { id: 'un-mur', aide: true, dit: { qui: 'augustin', texte: 'Un mur ? L’eau ne passerait plus du tout !' } },
         ],
       },
       { t: 'dit', qui: 'firmin', texte: 'Une passe ! Génial !' },
-      { t: 'temps', montre: 'Firmin, nez collé au papier ; castors et Augustin creusent ensemble ; l’eau repart' },
-    ],
-  },
-  {
-    id: 'pont-reconstruit-ensemble',
-    tranche: A,
-    lieu: 'riviere.rive-ouest',
-    fois: 'une',
-    auto: true,
-    // « Quelques jours plus tard » : deux nuits (à confirmer).
-    si: { tous: [{ fait: 'voisins.reconcilies', depuisNuits: 2 }, { fait: 'passerelle' }, { fait: 'pont.etat', vaut: 'emporte' }] },
-    pas: [
-      // La scène : proposée au lot PF2 (21/12), à relire en jeu.
-      { t: 'temps', montre: 'Augustin et les castors reconstruisent le pont ensemble : les castors plantent les pieux, Augustin cloue les planches' },
-      { t: 'dit', qui: 'firmin', texte: 'Avec mes pieux de castor, il ne bougera plus !' },
+      // À relire en jeu (trois voies).
+      { t: 'dit', qui: 'augustin', texte: 'Alors on partage les poutres.' },
+      { t: 'temps', montre: 'Brindille pose les piles, Copeau taille, Firmin et Augustin comparent leurs plans : un pont pour les piétons, et un barrage bas avec sa passe' },
       { t: 'dit', qui: 'augustin', texte: 'Ce pont est solide parce que nous l’avons construit ensemble.', parceQue: true },
       { t: 'dit', qui: 'augustin', texte: 'Passe la première, Plume !' },
-      { t: 'effets', effets: [{ mettre: 'pont.etat', a: 'repare' }, { mettre: 'pont.solidite', a: 'forte' }, { evenement: 'pont.reconstruit-ensemble', public: true }] },
+      {
+        t: 'effets',
+        effets: [{ mettre: 'pont.etat', a: 'repare' }, { mettre: 'pont.solidite', a: 'legere' }, { evenement: 'pont.partage', public: true }],
+      },
+      // ACCROCHES (la passe, hors de ce lot) : un petit lac sans île, pas de train ; le CHENAL en barque vers la forêt ;
+      // réconciliation tôt : les deux familles aident Plume ensuite (la nuit de tempête).
     ],
   },
 
@@ -534,6 +676,40 @@ export const DEFIS_PONT: Defi[] = [
       P1: { texte: 'Il me faut 3 fagots de saule. Pas le sureau !' },
       P3: { texte: 'Apporte 3 fagots de saule. Pas le sureau : il casse ! Pas le bouleau : il est trop lourd.' },
       P5: { texte: 'Pour mon barrage, il me faut le bois le plus souple : le saule. Apporte-m’en 3 fagots. Le sureau casse et le bouleau est trop lourd : ne les apporte pas.' },
+    },
+  },
+  {
+    id: 'plan-dechire',
+    tranche: A,
+    but: 'recoller les six morceaux du vieux plan : lire la fin d’un mot au bord de chaque morceau et la poser contre son début (mou-lin, ri-vière, pas-se, bar-rage, grot-tes, che-min)',
+    attendu: { type: 'par-objet', reponses: MORCEAUX },
+    // Le vieux plan est écrit à la main (attachée) ; les débuts de mots du cadre en imprimerie.
+    consigne: 'attachee',
+    reponse: 'etiquette-imprimerie',
+    // Les débuts de mots du cadre (ce qu'on vise) ; les fins sont sur les morceaux.
+    mots: ['mou', 'ri', 'pas', 'bar', 'grot', 'che'],
+    erreurs: ['syllabe lue sans former de mot', 'confusion entre deux débuts proches'],
+    versions: {
+      // Proposées (trois voies, 21/12), à relire.
+      P1: { texte: 'Recolle les morceaux du plan.' },
+      P3: { texte: 'Le plan est déchiré. Recolle chaque morceau : les deux moitiés doivent faire un mot.' },
+      P5: { texte: 'Le vieux plan du moulin est déchiré en six morceaux. Sur chaque bord, il reste une moitié de mot. Recolle chaque morceau à la bonne place : les deux moitiés doivent faire un vrai mot.' },
+    },
+  },
+  {
+    id: 'plan-du-barrage',
+    tranche: A,
+    but: 'lire les consignes de position du plan de Firmin et dire où va chaque élément (en bas, dessus, entre, devant)',
+    attendu: { type: 'par-objet', reponses: PLACES_DU_BARRAGE },
+    consigne: 'attachee',
+    reponse: 'geste',
+    mots: ['bas', 'dessus', 'entre', 'devant'],
+    erreurs: ['mots de position (dessus/devant, entre)'],
+    versions: {
+      // Proposées (trois voies, 21/12), à relire.
+      P1: { texte: 'La grosse poutre en bas. Les fagots dessus. La boue entre les fagots. Les pierres devant.' },
+      P3: { texte: 'D’abord, la grosse poutre en bas. Mets les fagots dessus. Bouche les trous avec la boue, entre les fagots. Pour finir, les pierres devant.' },
+      P5: { texte: 'Mon barrage : la grosse poutre va tout en bas, au fond de l’eau. Les fagots se posent dessus. La boue se glisse entre les fagots pour boucher les trous. Les pierres se mettent devant, pour que le courant ne les arrache pas.' },
     },
   },
   {

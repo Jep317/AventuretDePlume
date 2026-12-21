@@ -80,4 +80,15 @@ export const MOTS_D_ACTION: Record<string, Decoupage> = {
   Rosalie: 'r o s-z a l i muet-e',
   Lucie: 'l u c-s-i i muet-e',
   Lucien: 'l u c-s-i ien',
+  // Pont en trois voies (21/12) : les débuts de mots du plan déchiré, les mots de position du plan du barrage.
+  mou: 'm ou',
+  ri: 'r i',
+  pas: 'p a muet-s',
+  bar: 'b a r',
+  grot: 'g-dur r o t',
+  che: 'ch e',
+  bas: 'b a muet-s',
+  dessus: 'd e ss u muet-s',
+  entre: 'en t r muet-e',
+  devant: 'd e v an muet-t',
 }
