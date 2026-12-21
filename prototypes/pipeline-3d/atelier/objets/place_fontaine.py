@@ -33,6 +33,7 @@ def decrire():
         o.forme(Bo(f'mur{i}', None, V((R - 0.045) * c, H / 2, (R - 0.045) * s_), V(0.045, H / 2, (R - 0.045) * np.pi / n + 0.004), R=Ry_, paint=pierres))
     o.forme(T('margelle', None, V(0, H, 0), R - 0.045, 0.06, couleur=K['marge'], maille=0.7))
     o.accroche('eau', [0, H - 0.07, 0], normale=(0, 1, 0), haut=(0, 0, -1))
+    o.accroche('jets', [0, 1.015, 0], normale=(0, 1, 0), haut=(0, 0, -1))
     # La colonne, la vasque, le pommeau.
     o.forme(Cy('colonne', None, V(0, H - 0.08, 0), V(0, 0.95, 0), 0.1, 0.075, couleur=K['marge'], cotes=14))
     o.forme(Cy('bague', None, V(0, 0.55, 0), V(0, 0.6, 0), 0.12, couleur=K['pierre'], cotes=14))

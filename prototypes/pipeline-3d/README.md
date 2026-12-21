@@ -731,3 +731,10 @@ l'échelle) ; rien dans les scènes contrôlées.
 - Fontaine : bassin creux (fond bas + couronne de blocs), eau à part (`place_fontaine_eau`, accrochée) qui frémit, ronds
   (`place_fontaine_rond`) qui s'élargissent et s'effacent. Chat redessiné en quatre objets accrochés (corps sur
   l'accroche « chat » du banc, tête, pattes, queue) : au toucher il s'assoit, fait sa toilette, se recouche.
+- Deuxième retour de Jérémie (« une rue qui mène sur rien, sur l'herbe, pas possible ») : la rue a ses maisons d'en face
+  (z = 2,4, regardant la rue) et un bout fermé (petite place dallée et une maison) ; vue large en enfilade, angle
+  ouvert (`cam.ouvrir`) dans la rue étroite au lieu de reculer dans les maisons. Leçon : dans un village en un seul
+  monde, la caméra d'un lieu ne peut plus se mettre « où il n'y a rien » ; choisir les vues dans la rue, pas au-dessus.
+  Un décor d'un lieu peut tomber dans un autre (un arbre de la rue devant la porte de la poste) : vérifier chaque lieu
+  depuis les autres. Moineaux : ailes à part (accrochées), repliées au sol, battantes en vol. Jets de la fontaine à
+  part, en arc depuis le bord de la vasque, translucides.

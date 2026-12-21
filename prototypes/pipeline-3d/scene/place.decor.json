@@ -76,11 +76,21 @@
    "accroche": "eau"
   },
   {
+   "id": "jets",
+   "objet": "place_fontaine_jets",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "fontaine",
+   "accroche": "jets"
+  },
+  {
    "id": "rond.0",
    "objet": "place_fontaine_rond",
    "en": [
-    0.782,
-    -0.882
+    0.849,
+    -0.861
    ],
    "y": 0.272
   },
@@ -88,8 +98,8 @@
    "id": "rond.1",
    "objet": "place_fontaine_rond",
    "en": [
-    0.107,
-    -0.728
+    0.055,
+    -0.681
    ],
    "y": 0.272
   },
@@ -97,8 +107,8 @@
    "id": "rond.2",
    "objet": "place_fontaine_rond",
    "en": [
-    0.311,
-    -1.39
+    0.296,
+    -1.458
    ],
    "y": 0.272
   },
@@ -265,6 +275,26 @@
    "echelle": 1.5
   },
   {
+   "id": "moineau.0.g",
+   "objet": "place_moineau_aile",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "moineau.0",
+   "accroche": "aile.g"
+  },
+  {
+   "id": "moineau.0.d",
+   "objet": "place_moineau_aile",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "moineau.0",
+   "accroche": "aile.d"
+  },
+  {
    "id": "moineau.1",
    "objet": "place_moineau",
    "en": [
@@ -275,6 +305,26 @@
    "echelle": 1.5
   },
   {
+   "id": "moineau.1.g",
+   "objet": "place_moineau_aile",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "moineau.1",
+   "accroche": "aile.g"
+  },
+  {
+   "id": "moineau.1.d",
+   "objet": "place_moineau_aile",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "moineau.1",
+   "accroche": "aile.d"
+  },
+  {
    "id": "moineau.2",
    "objet": "place_moineau",
    "en": [
@@ -283,6 +333,26 @@
    ],
    "lacet": -1.0,
    "echelle": 1.5
+  },
+  {
+   "id": "moineau.2.g",
+   "objet": "place_moineau_aile",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "moineau.2",
+   "accroche": "aile.g"
+  },
+  {
+   "id": "moineau.2.d",
+   "objet": "place_moineau_aile",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "moineau.2",
+   "accroche": "aile.d"
   },
   {
    "id": "papillon.0",
@@ -310,13 +380,6 @@
     -5.1
    ],
    "y": 4.15
-  },
-  {
-   "objet": "rue_maison_b",
-   "en": [
-    2.4,
-    -7.6
-   ]
   },
   {
    "objet": "rue_maison_c",

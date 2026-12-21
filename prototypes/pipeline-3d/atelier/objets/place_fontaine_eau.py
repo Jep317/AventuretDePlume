@@ -1,5 +1,5 @@
 # Place vivante : l'eau de la fontaine (accrochée au bassin, accroche « eau »). Une nappe à vaguelettes et
-# reflets, les filets qui tombent de la vasque, et un rond où chacun touche l'eau. La page la fait vivre :
+# reflets (les filets qui tombent de la vasque sont à part : place_fontaine_jets). La page la fait vivre :
 # la nappe tourne lentement (les reflets bougent), monte et descend à peine, les filets ondulent, et des
 # ronds s'élargissent et s'effacent (place_fontaine_rond). Origine au niveau de l'eau, au centre.
 import numpy as np
@@ -8,7 +8,6 @@ from fabrique.base import Cy, V
 from fabrique.ouvrage import Objet
 
 R = 0.62                    # rayon de la nappe (dans le mur du bassin)
-CHUTE = 0.62                # de la vasque à l'eau (vasque à 0,99 m, eau à 0,27 m)
 
 
 def decrire():
@@ -24,8 +23,4 @@ def decrire():
         col[r > R - 0.03] = K['fonce']
         return col
     o.forme(Cy('nappe', None, V(0, -0.012, 0), V(0, 0.0, 0), R, paint=nappe, cotes=36))
-    for i in range(6):
-        a = i * np.pi / 3 + 0.3
-        c, s = np.cos(a), np.sin(a)
-        o.forme(Cy(f'filet{i}', None, V(0.29 * c, CHUTE, 0.29 * s), V(0.4 * c, 0.0, 0.4 * s), 0.02, 0.028, couleur=K['filet'], cotes=8))
     return o

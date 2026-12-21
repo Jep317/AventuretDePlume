@@ -109,20 +109,23 @@ const VUES: Record<NomLieu, Record<string, [number[], string]>> = {
     banc: [[-1.7, 0.9, 1.0, -2.5, 0.2, -0.5], 'Le banc (une lettre peut s\'y cacher dessous) et le chat qui dort'],
   },
   rue: {
-    large: [[0.0, 3.6, 9.6, 0.0, 1.2, -1.6], 'La rue de Mirabou : six maisons, six boîtes, le grand tilleul'],
-    jeu: [[-0.4, 1.8, 4.8, -0.4, 0.6, -1.2], 'Le milieu de la rue, devant le tilleul'],
+    large: [[-8.6, 3.3, 1.6, 1.5, 0.8, -1.0, 50], 'La rue de Mirabou : six maisons, six boîtes, le grand tilleul, des maisons en face'],
+    face: [[0.0, 1.8, 2.15, 0.0, 1.35, -2.3, 72], 'Les maisons des habitants, vues du trottoir d\'en face'],
+    jeu: [[-0.4, 1.5, 2.1, -0.4, 0.6, -1.6, 60], 'Le milieu de la rue, devant le tilleul'],
     boites: [[-5.0, 1.0, 1.2, -5.0, 0.45, -1.6], 'Les boîtes aux lettres : le nom écrit par le jeu, le drapeau qui se lève'],
     tilleul: [[1.0, 1.6, 1.6, 0.35, 2.6, -1.4], 'Le grand tilleul : la lettre coincée dans la fourche, la branche où Plume se pose'],
     bout: [[-4.2, 1.6, -0.1, -11.5, 0.9, -0.3], 'Le bout de la rue : la place, la poste et l\'auberge au loin'],
   },
 }
-const NOMS_VUES: Record<string, string> = { large: 'Plan large', jeu: 'Zone de jeu', poste: 'Poste', auberge: 'Auberge', boulangerie: 'Boulangerie', poteau: 'Poteau', banc: 'Banc', boites: 'Boîtes', tilleul: 'Tilleul', bout: 'Vers la place' }
+const NOMS_VUES: Record<string, string> = { face: 'Les maisons', large: 'Plan large', jeu: 'Zone de jeu', poste: 'Poste', auberge: 'Auberge', boulangerie: 'Boulangerie', poteau: 'Poteau', banc: 'Banc', boites: 'Boîtes', tilleul: 'Tilleul', bout: 'Vers la place' }
 let vue = 'large'
 function cadrer(nom: string): void {
   const v = VUES[ici.nom][nom] ?? VUES[ici.nom].large
   vue = nom
   // Les vues sont écrites dans le repère du lieu : on les pose dans le village.
   const m = ici.groupe.matrixWorld, a = new Vector3(v[0][0], v[0][1], v[0][2]).applyMatrix4(m), b = new Vector3(v[0][3], v[0][4], v[0][5]).applyMatrix4(m)
+  cam.ouvrir(v[0][6] ?? null)          // une rue étroite : on ouvre l'angle au lieu de reculer dans les maisons
+  if (v[0][6] === undefined) { R.camera.fov = 32; R.camera.updateProjectionMatrix() }
   cam.poser([a.x, a.y, a.z, b.x, b.y, b.z])
   $('#quoi').textContent = v[1]
   document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((x) => x.classList.toggle('actif', x.dataset.vue === nom))
@@ -180,7 +183,14 @@ function vivre(l: Lieu, t: number): void {
   animer(l.poses, t)
   for (const p of l.poses) {
     const id = p.d.id ?? '', o = p.o, [x, z] = p.d.en, ph = p.phase
-    if (id.startsWith('moineau')) {
+    if (/^moineau\.\d+\.[gd]$/.test(id)) {
+      // Les ailes : repliées le long du dos au sol, ouvertes et battantes en vol (celle de droite tournée d'un demi-tour).
+      const d = depuis.get(l.nom + id.slice(0, -2)), k = d === undefined ? 99 : t - d
+      const vol = k < 3.2 ? Math.min(1, k / 0.15, (3.2 - k) / 0.2) : 0
+      const s = id.endsWith('.g') ? 1 : -1
+      o.racine.rotation.set(0, (s > 0 ? 0 : Math.PI) - s * 1.4 * (1 - vol), 0)
+      o.racine.rotateX(-vol * (0.25 + 0.75 * Math.sin(t * 26)))
+    } else if (id.startsWith('moineau')) {
       const d = depuis.get(l.nom + id)
       const k = d === undefined ? 99 : t - d
       if (k < 3.2) {
@@ -223,6 +233,10 @@ function vivre(l: Lieu, t: number): void {
       o.position.set(x + Math.cos(a) * 0.45, (p.d.y ?? 0.5) + Math.sin(t * 2.3 + ph) * 0.12, z + Math.sin(a * 1.3) * 0.35)
       o.racine.rotation.set(0, -a - Math.PI / 2, 0)
       o.racine.scale.set(1, 1, 0.25 + 0.75 * Math.abs(Math.sin(t * 14 + ph)))
+    } else if (id === 'jets') {
+      // Les filets : translucides, ils miroitent (l'eau qui coule).
+      o.racine.traverse((m) => { const x = (m as Mesh).material as MeshBasicMaterial | undefined; if (x) { x.transparent = true; x.depthWrite = false; x.opacity = 0.55 + 0.12 * Math.sin(t * 13) } })
+      o.racine.scale.set(1, 1 + 0.015 * Math.sin(t * 9), 1)
     } else if (id === 'eau') {
       // L'eau de la fontaine : la nappe frémit (reflets qui glissent), monte et descend à peine.
       o.racine.rotation.y = 0.18 * Math.sin(t * 0.7) + 0.06 * Math.sin(t * 2.3)
@@ -338,7 +352,7 @@ declare global { interface Window { essai: unknown } }
 window.essai = {
   voir(x: number, v: string) { R.renderer.setAnimationLoop(null); const [l, w] = (v || 'place:large').split(':'); if (LIEUX[l as NomLieu] !== ici) montrer(LIEUX[l as NomLieu]); cadrer(w ?? 'large'); poser(x); R.renderer.render(R.monde, R.camera) },
   camera(px: number, py: number, pz: number, tx: number, ty: number, tz: number) { R.cadrer([px, py, pz, tx, ty, tz]); R.renderer.render(R.monde, R.camera) },
-  option(o: string, on: boolean) { if (o === 'touche') voirTouche = on; if (o === 'habitants') voirHabitants = on; if (o === 'chat') for (const l of Object.values(LIEUX)) depuis.set(l.nom + 'chat', 0); if (o === 'drapeaux') for (const c of boites.cases ?? []) drapeaux.set(c.id, on ? 0.001 : -99); montrer(ici) },
+  option(o: string, on: boolean) { if (o === 'touche') voirTouche = on; if (o === 'habitants') voirHabitants = on; if (o === 'moineaux') for (const p of LIEUX.place.poses) if (/^moineau\.\d+$/.test(p.d.id ?? '')) depuis.set('place' + p.d.id, 0); if (o === 'chat') for (const l of Object.values(LIEUX)) depuis.set(l.nom + 'chat', 0); if (o === 'drapeaux') for (const c of boites.cases ?? []) drapeaux.set(c.id, on ? 0.001 : -99); montrer(ici) },
   regler() {},
 }
 void vue
