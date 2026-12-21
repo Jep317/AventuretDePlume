@@ -1252,3 +1252,5 @@ Repère et peinture de roche communs : `atelier/objets/_grottes.py`.
   éboulis au pied des parois (`auSol`, `surParoi`), flaques où tombe une goutte (ronds dans l'eau), racines qui percent la
   voûte. *Piège* : des coussins de mousse en œufs posés sur la façade se lisaient comme des disques flottants : retirés,
   la mousse reste peinte sur le dessus des roches. Page : 3,5 Mo (1,6 Mo gzip).
+- **Style retenu : le détaillé** (Jérémie, 21/12 22 h 45, « je préfère celle-là »). Le style doux est retiré ; il reste
+  dans le commit 15f4b83 (roche_douce, palette DOUX) si la charte commune des matières veut s'en servir.
