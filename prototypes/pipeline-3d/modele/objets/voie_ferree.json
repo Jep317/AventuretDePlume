@@ -1,0 +1,1 @@
+{"id":"voie_ferree","nom":"Un tronçon de voie","genre":"objet","images":{"":"voie_ferree.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":152,"triangles":228,"os":0,"image":[512,512],"formes":19,"blender":"5.3.1","glb":17176,"png":12533,"secondes":0.4},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.644}}

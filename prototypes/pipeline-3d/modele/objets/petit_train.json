@@ -1,0 +1,1 @@
+{"id":"petit_train","nom":"Le petit train","genre":"objet","images":{"":"petit_train.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":1210,"triangles":2220,"os":0,"image":[1024,1024],"formes":50,"blender":"5.3.1","glb":131924,"png":17392,"secondes":1.4},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.574}}
