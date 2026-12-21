@@ -755,3 +755,39 @@ moteur : poste, place, quai, bout du quai, ponton, rue, boulangerie, « le choix
 - Robot : `CHROMIUM=… node outils/jouer-tournee.cjs [--taille 844x390 | --pixel7]` : 13 trajets en touchant l'écran,
   vérifie à chaque lieu que ce qui brille = ce que le moteur ouvre, que le doigt vient, puis le choix du soir.
 - *Pour le lot J* : réutiliser `navigation.ts` tel quel dans les tableaux ; chaque tableau garde son fichier de lieu.
+
+### Les gestes communs du pont (lot PE du pont, 21/12)
+
+Page `gestes-pont.html` (`src/gestes-pont.ts`) : un banc d'essai sur un décor d'essai (râtelier, pont à cinq
+emplacements, poteau à notice, borne gravée), pas le vrai décor de la rive ouest (lot PC). Textes des fiches
+(`notice-du-pont`, `inscription-de-la-cloche`, prénoms des planches), versions courte, moyenne, longue.
+
+- **Commun, porter puis poser : `src/porter.ts` (`PorterPoser`, `fait: "porter-poser"`).** Un objet encombrant
+  déclare deux prises `genre: "porter"` (`atelier/objets/planche.py` : `porter.L/R`, à 15 cm du milieu, au bord, avec
+  sa `normale`) ; le meuble d'arrivée déclare ses emplacements `genre: "place"` (`place.k`, avec `long` = sens de
+  l'objet posé, `pont_essai.py`). Dans un tableau : `objets[].appui` (posé sur l'appui nommé d'un meuble, ex.
+  `etage.3`), `objets[].place` (déjà posé sur un emplacement), `geste.par` (points de passage). Le geste : approche des
+  ailes par le côté (jamais à travers le ventre), petit saut en arrière qui tire l'objet, levé de 6 mm, porté contre
+  le ventre, saut de dégagement, petits sauts lents (`Sautiller`, pas de 13 cm), demi-tour, descente (accroupi puis
+  penché, dosés par la portée), lâcher : les ailes glissent vers l'extérieur avant que l'objet ne tombe.
+- **Commun, emplacements : `src/poser.ts`.** `Emplacements(meuble)` lit les prises `place`/`fente` : lueurs, numéros
+  (étiquettes du meuble), `suivant()`, `touche()`. `IssueDouce` : la mauvaise pièce bascule, glisse, tombe doucement
+  et revient à sa place de départ (2,6 s), sans bruit ni rouge. *Pour PF* : le moteur juge (pont.ts), le banc a sa
+  propre règle d'ordre. Le casier du tri (`tri.ts`) n'est pas encore passé sur `Emplacements` (genre `fente` prêt).
+- **Commun, lire de près : `src/lire.ts`.** `ecrire(objet, étiquette, texte, { matiere, ecriture })` remplit une
+  étiquette déclarée (papier/bois/pierre ; imprimerie = Andika, attachée = Playwrite FR Trad, gravée) ;
+  `etiquette.ts` sait `effet: 'craie' | 'grave'`. `Lecture.approcher(objet, nom)` amène la caméra devant l'écrit
+  (vue oblique si l'écrit est couché), le texte en grand dans une bulle de la même matière ; sur un écran bas
+  (≤ 500 px, téléphone couché) la bulle se réduit au bouton « J'ai lu » : l'écrit lui-même est assez grand.
+- **Règles apprises (à garder pour les meubles du pont) :** un râtelier taillé pour Plume (étages de 22 à 46 cm,
+  son épaule est à 48 cm), 6 à 7 cm libres autour de chaque prise, montants seulement derrière, traverse du dessus à
+  au moins 1 cm de la planche ; les meubles doivent avoir des volumes `proxy='meuble'`, sinon le contrôle ne les
+  juge pas. Plume se place d'après son ventre accroupi (`ventre()`), pas d'après ses pieds.
+- **Contrôle :** `porter-planche`, `-milieu`, `-derniere` : Tableau PROPRE (peau, portée, prise à 0).
+  Robot : `node outils/jouer-gestes-pont.cjs [dossier] [--taille 844x390]` (3 écrits lus, une mauvaise planche
+  revenue, 5 posées) : OK en 1280x720, 844x390, 915x412 (Pixel 7 couché). Page : 2,3 Mo.
+- **Limite :** Plume ne descend pas jusqu'au tablier du pont (31 cm plus bas que ses ailes accroupie) : elle lâche la
+  planche, qui tombe à plat. Dans PF : un pont plus haut, ou Augustin qui la reçoit et la cloue.
+- **Bilan.** Généralisé : porter-poser, emplacements + issue douce, lire de près, effets d'étiquette, `appui`/`place`
+  des tableaux, `Objet.emplacement`. Propre au banc : son décor et sa règle d'ordre. Ce qui a coûté le plus :
+  les trajets des ailes autour du ventre de Plume et contre le râtelier (une dizaine de passes de contrôle).
