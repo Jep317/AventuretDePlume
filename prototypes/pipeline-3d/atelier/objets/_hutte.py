@@ -63,7 +63,7 @@ def terre(herbe, herbe2, sol, mouille, eau_haut=-0.05):
     return f
 
 
-def couche(o, morceaux, graine):
+def couche(o, morceaux, graine, boue=True, y0=0.0):
     """Une couche de fagots de saule couchés le long de x, sur deux rangs, entre les pieux, coiffée de boue.
     `morceaux` : les intervalles de x qu'elle couvre (y de 0 à CRAN, z autour de 0)."""
     from fabrique.base import C, E, V
@@ -79,13 +79,16 @@ def couche(o, morceaux, graine):
                     long_ = min(rng.uniform(0.7, 1.0), x1 - x)
                     dz = z + rng.uniform(-0.025, 0.025) + (0.04 if k else 0)
                     col = K['saule'] if (n % 3) else K['saule2']
-                    o.forme(C(f'fagot{n}', None, V(x, y, dz), V(x + long_, y + rng.uniform(-0.01, 0.01), dz + rng.uniform(-0.03, 0.03)),
+                    o.forme(C(f'fagot{n}', None, V(x, y0 + y, dz), V(x + long_, y0 + y + rng.uniform(-0.01, 0.01), dz + rng.uniform(-0.03, 0.03)),
                               r + rng.uniform(-0.006, 0.008), couleur=col, maille=0.3))
                     x += long_ * rng.uniform(0.75, 0.9)
                     n += 1
-        # la boue tassée sur le dessus et dans les creux, côté amont surtout
+        # la boue tassée sur le dessus et dans les creux, côté amont surtout (sans elle : le rang de fagots du chantier,
+        # la boue y vient à part, « entre »)
+        if not boue:
+            continue
         m = (x0 + x1) / 2
-        o.forme(E(f'boue{n}', None, V(m, CRAN - 0.035, -0.06), V((x1 - x0) / 2 + 0.02, 0.04, 0.16),
+        o.forme(E(f'boue{n}', None, V(m, y0 + CRAN - 0.035, -0.06), V((x1 - x0) / 2 + 0.02, 0.04, 0.16),
                   paint=lambda P: np.where((np.sin(P[:, 0] * 17 + P[:, 2] * 9) > 0.4)[:, None], K['boue2'], K['boue']), maille=0.4))
 
 
@@ -118,3 +121,22 @@ def hauteur(x, z):
 # Les rochers qui sortent de l'eau en aval (l'eau se brise dessus : la page y met de l'écume).
 ROCHERS = [(-1.1, 1.0, 0.32), (1.4, 5.6, 0.38), (-0.4, 8.4, 0.3)]
 RAPIDE = 6.8                # en aval, l'eau descend d'une petite marche (z)
+
+
+# Le chantier du barrage d'après le plan de Firmin (lot T2 du pont, voie B) : « grosse poutre en bas, fagots dessus,
+# boue entre, pierres devant ». Le barrage crevé (état ouvert : le seuil de pierres) est remonté en quatre couches,
+# chacune un objet posé par la page au même repère que le barrage (barrage_rang_*), dans cet ordre de hauteur.
+POUTRE_H, POUTRE_L = 0.26, 0.22             # la grosse poutre du vieux pont : section (hauteur, largeur)
+POUTRE_LONG = 2 * RIV + 0.5                 # elle va d'une berge à l'autre (elle enjambait la rivière, au pont)
+RANG_H = CRAN                               # le rang de fagots, posé sur la poutre
+DESSUS_POUTRE = SEUIL + POUTRE_H            # le haut de la poutre posée
+DESSUS_FAGOTS = DESSUS_POUTRE + RANG_H      # le haut du rang de fagots
+DESSUS_BOUE = DESSUS_FAGOTS + 0.08          # la boue tassée entre les fagots les coiffe (le barrage monte encore d'un cran)
+DEVANT_Z = 0.34                             # les pierres plates, devant (côté aval), appuyées contre le barrage
+# Les quatre emplacements du chantier, dans l'ordre du plan : (nom, centre de la chose posée, direction de sa longueur).
+PLACES_CHANTIER = [
+    ('en-bas', (0.0, SEUIL, 0.0), (1, 0, 0)),
+    ('dessus', (0.0, DESSUS_POUTRE, 0.0), (1, 0, 0)),
+    ('entre', (0.0, DESSUS_FAGOTS - RANG_H / 2, 0.0), (1, 0, 0)),
+    ('devant', (0.0, SEUIL - 0.04, DEVANT_Z), (1, 0, 0)),
+]

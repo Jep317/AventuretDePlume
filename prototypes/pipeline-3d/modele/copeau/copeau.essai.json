@@ -113,6 +113,30 @@
    "pliure": 0
   },
   {
+   "quoi": "mouvement « ronger »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.007816540996446596
+  },
+  {
+   "quoi": "mouvement « diriger »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.013798030147017306
+  },
+  {
+   "quoi": "mouvement « plan »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "mouvement « bouder »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.02185292694178424
+  },
+  {
    "quoi": "mouvement « nager »",
    "propre": true,
    "endroits": [],
@@ -123,6 +147,24 @@
    "propre": true,
    "endroits": [],
    "pliure": 0.03258684950684868
+  },
+  {
+   "quoi": "mouvement « caler »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.032806423326662094
+  },
+  {
+   "quoi": "mouvement « pousser »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.034795446572556205
+  },
+  {
+   "quoi": "mouvement « repecher »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.03433432938285922
   },
   {
    "quoi": "mouvement « queue »",

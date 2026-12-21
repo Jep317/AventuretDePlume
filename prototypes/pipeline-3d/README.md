@@ -1161,6 +1161,66 @@ clairement le problème de chacun, et la question fermée « Qui est-ce que j'ai
 - *Limites* : la hutte inondée ne se voit pas vraiment (seul le barrage crevé) ; le chemin de l'est sans pont
   réparé passe par la passerelle dans un fondu ; Firmin est petit dans la vue du carrefour sur téléphone.
 
+### Les castors au travail au barrage (lot T2 du pont en trois voies, 21/12)
+
+Banc d'essai `chantier.html` (`src/chantier.ts`), au lieu de la hutte (`monterHutte`, 3e usage) : les gestes des trois castors
+et le chantier de la voie B, « monter le barrage d'après le plan » (« grosse poutre en bas, fagots dessus, boue entre, pierres
+devant »). Robot : `node outils/jouer-chantier.cjs [dossier] [--taille 915x412]` (les gestes, une mauvaise place, les quatre
+bonnes, en touchant l'image : OK en 1280x720 et 915x412).
+- **Commun, gestes du chantier (`mouvements.py`, `chantier()`, pour qui les demande dans `p.gestes`) :** `ronger` (penché sur le
+  bois, la tête pique et mordille de côté), `diriger` (le bras montre au loin puis balaie le chantier), `plan` (pose dosée :
+  les deux mains devant, à hauteur de poitrine ; la page pose la feuille entre les mains), `bouder` (pose dosée : bras
+  croisés, le gauche dessus, tête basse et détournée ; le dos tourné se fait au placement, pas dans le geste). Réglages dans
+  `AISANCE_CHANTIER`. Les trois castors les ont (`castor.py`).
+- **Commun, dans l'eau (`nage()`, pour tout nageur) :** `caler` (plonge, pousse trois fois vers le fond, remonte ; `fond='nager'`),
+  `pousser` (boucle : nager les bras tendus devant, pour pousser une chose ; la page la donne comme fond),
+  `repecher` (plonge, ramasse, remonte en tenant ; finit sur la pose de `pousser`). Contrôle : 36 sur 36 pour Firmin,
+  Brindille, Copeau (les plis de 3,3 à 3,5 cm sont ceux de `nager`, déjà connus).
+- **Objets :** `barrage_poutre` (une grosse poutre du vieux pont, 5,7 m, d'une berge à l'autre ; prises `bout.L/R` ; à reprendre
+  pour le tas de poutres du lot T1 à la deuxième fois), `barrage_boue`, `barrage_pierre` (prises deux-mains), et les couches que
+  la bonne pose fait apparaître au repère du barrage : `barrage_poutre` posée sur le seuil, `barrage_rang_fagots` (fait par
+  `couche(…, boue=False, y0=…)` de `_hutte.py`), `barrage_rang_boue`, `barrage_rang_pierres`. Mesures dans `_hutte.py`
+  (`POUTRE_H`, `DESSUS_*`, `PLACES_CHANTIER`).
+- **Commun, une place qu'on ne touche pas elle-même (`poser.ts`) :** les quatre places sont l'une sur l'autre ; le meuble
+  `barrage_chantier` déclare pour chacune une zone du même nom, un piquet planté devant le barrage avec une plaquette vierge
+  (étiquette du même nom). `Emplacements` touche et éclaire au survol la zone quand elle existe. Rien ne brille d'avance ;
+  les plaquettes restent vierges (bouton « Mots d'essai » du banc : des mots qui ne viennent PAS des fiches).
+- **Commun, l'eau du chantier (`barrage.ts`, `chantier(posees)`) :** montre les couches posées (meubles `rang.<place>`), cache
+  les crans du défi des fagots, monte le lac d'un cran par couche (poutre, fagots, boue) ; poutre + fagots + boue = fermé
+  (l'aval baisse) ; les pierres ne changent pas l'eau. `montrer(etat)` et `chantier()` partagent `niveaux(haut, eau)`.
+- *Propre au banc* : la règle (le plan de Firmin ; dans le jeu, le moteur juge, lot J2), les trajets des castors (la page
+  déplace : glisser, nager, pousser), les copeaux qui volent, la place des choses sur la berge, la planche repêchée.
+- *Pour J2* : ne plus montrer les crans de fagots au défi des fagots si le chantier suit (le rang de fagots les remplace) ;
+  choisir une vue où les choses et les piquets se voient ensemble (le banc passe de « berge » à « piquets ») ; mettre les
+  mots de position des fiches sur les plaquettes, ou les laisser vierges si l'enfant doit comprendre la position seule.
+- *Limites* : la nage n'avance pas d'elle-même ; pas d'éclaboussures ; Brindille « pousse » la chose sans que ses mains la
+  tiennent vraiment (pas de prise dans l'eau, rien n'est contrôlé là) ; la poutre glisse sur la berge sans rouler.
+- *Ce qui a coûté* : bouder (la main touchait la tête : tête moins baissée, bras plus bas), caler (les mains dans le museau :
+  les bras s'écartent au lieu de passer devant), trouver où toucher une chose sur un téléphone couché (la barre du banc cache le bas).
+
+### Les voies A et B du pont, jouables (lot J2 du pont en trois voies, 21/12)
+
+La page `pont.html` (`src/pont.ts`) joue les deux voies exclusives du moteur (lot M) ; robot `node outils/jouer-pont.cjs --voie A|B`
+(AB, BA, BR retirés : le lot R les remplace).
+- **Nouveau, `src/barrage-plan.ts` (`ChantierDuBarrage`) :** monter le barrage d'après le plan dans une page jouée par le
+  moteur. Le moteur dit quel élément vient (`monter.<élément>`, de la base vers l'avant) et juge la place visée (`issueAt`) ;
+  la page : `apporter(e)` (les castors l'amènent dans l'eau devant les piquets), l'enfant touche un piquet (`chantier#place.<p>`,
+  les quatre toujours touchables), `poser(e, place, bon)` (Brindille pousse et cale ; bon : la couche et un cran ; mauvais :
+  IssueDouce, l'élément revient devant les piquets), `voir(crans)` (l'état d'après le moteur), `trainerPoutre()`.
+  Le banc `chantier.ts` garde sa copie (il pose depuis la berge, sans moteur) : à réunir si un troisième usage vient.
+- **Choix (à confirmer par Jérémie) :** les plaquettes des piquets portent les étiquettes des cases du moteur (bas, dessus,
+  entre, devant) : alignés devant le barrage, les piquets ne disent pas la position d'eux-mêmes ; vierges, l'enfant devinerait.
+- **B :** les fagots de saule vont au tas du chantier (Copeau), plus aucun cran au défi des fagots ; on touche le chantier,
+  la poutre arrive par l'eau, Firmin tend son plan (sur la souche, en attachée, lu de près) ; quatre éléments ; la passerelle.
+  La réconciliation de PF2 (plan d'Augustin, pont reconstruit ensemble) est retirée de la page.
+- **A :** pendant que les poutres partent au pont, les trois castors nagent en aval et boudent (pose `bouder`, dos tourné) ;
+  une mauvaise planche : Brindille la repêche et la pousse vers la berge, puis se détourne ; le pont réparé, la caméra suit le
+  petit train qui le traverse, les enfants applaudissent.
+- **Carrefour :** Firmin se touche tant que la condition de `chez-firmin` tient (voie aucune ou firmin), la notice tant que
+  le moteur propose `lire-la-notice`.
+- *Limites* : plaquettes petites sur téléphone couché ; Brindille sort du cadre pendant qu'elle repêche (vue du pont) ; la
+  poutre traînée en travers ressemble à une planche posée sur l'eau ; `reconcilier()` et ses étiquettes restent pour J1 (passe).
+
 **Décor du pont en trois voies, lot T1 (21 décembre) : la rive et le grenier**. Objets seulement (la logique est au
 lot M, les pages de jeu aux lots J1 et J2). Logique validée par Jérémie : un seul tas de grosses poutres réclamé par
 Augustin (le pont) et Firmin (le barrage) ; un appel du grenier du moulin (Lola à la lucarne, lueur violette) ; le
@@ -1240,3 +1300,22 @@ Branche réunie : moteur (lot M) + décor (lot T1). Les voies A et B (castors, b
 - *Limites* : les mots sur les morceaux par terre sont petits de loin (on les lit une fois dans les ailes de Plume) ;
   Firmin reste loin dans l'eau pendant la passe ; Lola fait ses gestes de la planche (voie A) depuis la lucarne si le
   grenier n'est pas fini ; les répliques nouvelles (Plume lit le mot) sont proposées, à relire.
+
+**Le pont en trois voies réuni (lot R, 21 décembre)** : J1 (arrivée, grenier, passe) + J2 (voies A et B, barrage d'après
+le plan), tous deux partis du moteur M. Ce que la réunion a appris :
+- *Conflits* : `pont.ts` (imports, globs : `pont_poutre*`, `grenier*` ET `barrage_*` ; `voirBarrage` : la passe basse si
+  la voie est partagée, sinon le chantier de la voie B, sinon crevé ; le carrefour : notice et Firmin selon le moteur,
+  plus le grenier et la passe), `barrage.ts` (l'état `bas-avec-passe` ET le chantier, la passe basse cachée par le
+  chantier), le robot. Le plan d'Augustin et la réconciliation de PF2 sont partis (J2) ; `reconcilier()` aussi (la passe
+  a ses propres étiquettes). Deux branches du même temps du moteur (« l'eau monte encore ») avaient été écrites
+  chacune de son côté : la seconde ne servait jamais (oxlint `no-dupe-else-if` l'a trouvée) ; elles sont fondues.
+- *Ce que les robots ont trouvé* : deux choses que ni J1 ni J2 ne pouvaient voir seuls. Firmin restait au bout de sa
+  poutre après l'arrivée (J1) et le tas de poutres le cachait dans la vue du carrefour (où J2 le fait toucher) : il
+  revient nager à sa place quand la lucarne s'ouvre. La trappe du grenier tombait sous le bord bas de l'écran : avancée.
+- *La lucarne du grenier vue de dedans* (retour de Jérémie : découpe bizarre, trous) : les joues étaient des boîtes
+  droites qui entraient dans la pièce sous le pan du toit. Une joue de lucarne, de dedans, est un TRIANGLE (pan, fenêtre,
+  plafond) : on la fait d'une boîte posée à plat contre le pan, côté dehors, penchée comme lui (ce qui dépasse est caché
+  par le toit et l'allège) ; dehors de la fenêtre, l'épaisseur du mur en côtés droits et le paysage peint juste derrière
+  (pas plus grand que l'ouverture, sinon il traverse les murs bas). Leçon réutilisable pour toute ouverture dans un
+  toit en pente.
+- *Robots* : `jouer-pont.cjs --voie A | B | G | GA | PG` ; `jouer-prologue.cjs`.

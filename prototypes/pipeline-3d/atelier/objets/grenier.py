@@ -43,9 +43,20 @@ def decrire():
     xt = pan(LUC_TOIT)
     o.forme(Bo('luc_allege', None, V(LUC_X - 0.04, LUC_BAS / 2, zc), V(0.04, LUC_BAS / 2, lz + 0.04), couleur=K['mur']))
     o.forme(Bo('luc_sol', None, V((LUC_X + pan(JAMBETTE)) / 2, LUC_BAS, zc), V(abs(LUC_X - pan(JAMBETTE)) / 2 + 0.04, 0.012, lz + 0.04), couleur=K['plancher']))
+    # Les joues : de dedans, un triangle entre le pan du toit, la fenêtre et le plafond de la lucarne. Une boîte posée À
+    # PLAT CONTRE LE PAN, côté dehors (penchée comme lui) : ce qui dépasse est caché par le toit ou par l'allège, on ne
+    # voit que le triangle. (Avant : des boîtes droites qui entraient dans la pièce sous le pan, d'où une découpe bizarre.)
+    pente = np.array([np.cos(ang), np.sin(ang), 0.0])          # le long du pan gauche, en montant vers le faîtage
+    dehors_n = np.array([-np.sin(ang), np.cos(ang), 0.0])      # vers le dehors du toit
+    EPAIS = 0.3                                                 # l'épaisseur du mur de la lucarne, jusqu'au paysage
+    ep, a0 = 0.4, np.array([-DX, JAMBETTE, 0.0])
+    lj = (LUC_TOIT + 0.12 - JAMBETTE) / np.sin(ang)            # du pied du pan jusqu'au-dessus du plafond de la lucarne
     for s, z in ((-1, LUC_Z[0]), (1, LUC_Z[1])):
-        o.forme(Bo(f'luc_cote{s}', None, V((LUC_X + xt) / 2, (JAMBETTE + LUC_TOIT) / 2, z + s * 0.02), V(abs(xt - LUC_X) / 2 + 0.02, (LUC_TOIT - JAMBETTE) / 2, 0.02), couleur=K['mur']))
-    o.forme(Bo('luc_plafond', None, V((LUC_X + xt) / 2, LUC_TOIT + 0.02, zc), V(abs(xt - LUC_X) / 2 + 0.02, 0.02, lz + 0.04), couleur=K['volige']))
+        c = a0 + pente * lj / 2 + dehors_n * (0.03 + ep / 2)
+        o.forme(Bo(f'luc_cote{s}', None, V(c[0], c[1], z + s * 0.02), V(lj / 2, ep / 2, 0.02), R=Rz(ang), couleur=K['mur']))
+        # dehors de la fenêtre, l'épaisseur du mur : des côtés droits jusqu'au paysage (on ne voit pas la joue penchée)
+        o.forme(Bo(f'luc_tableau{s}', None, V(LUC_X - EPAIS / 2, (LUC_BAS + LUC_TOIT) / 2, z + s * 0.02), V(EPAIS / 2, (LUC_TOIT - LUC_BAS) / 2, 0.02), couleur=K['mur']))
+    o.forme(Bo('luc_plafond', None, V((LUC_X - 0.3 + xt) / 2, LUC_TOIT + 0.02, zc), V(abs(xt - LUC_X + 0.3) / 2 + 0.02, 0.02, lz + 0.04), couleur=K['volige']))
     o.forme(Bo('luc_linteau', None, V(LUC_X, (LUC_HAUT + LUC_TOIT) / 2, zc), V(0.04, (LUC_TOIT - LUC_HAUT) / 2, lz), couleur=K['mur']))
     for s in (-1, 1):
         o.forme(Bo(f'luc_cadre{s}', None, V(LUC_X + 0.01, (LUC_BAS + LUC_HAUT) / 2, zc + s * (lz - 0.02)), V(0.03, (LUC_HAUT - LUC_BAS) / 2, 0.02), couleur=K['cadre']))
@@ -56,7 +67,7 @@ def decrire():
         col[P[:, 1] < h] = K['colline']
         col[(P[:, 1] < h) & (P[:, 1] > h - 0.03)] = K['colline'] * 0.85
         return col
-    o.forme(Bo('luc_dehors', None, V(LUC_X - 0.9, (LUC_BAS + LUC_TOIT) / 2, zc), V(0.01, 0.6, 0.8), paint=dehors))
+    o.forme(Bo('luc_dehors', None, V(LUC_X - 0.31, (LUC_BAS + LUC_TOIT) / 2, zc), V(0.01, (LUC_TOIT - LUC_BAS) / 2 + 0.02, lz + 0.04), paint=dehors))
     # les pignons : le fond avec l'œil-de-bœuf peint, le devant (derrière qui regarde)
     def pignon(P):
         col = np.tile(K['mur'], (len(P), 1))

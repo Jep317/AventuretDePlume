@@ -67,7 +67,7 @@ export async function monterGrenierJeu(R: Rendu, res: Ressources, png: (c: strin
   }
 
   // La trappe : un carré de planches plus sombres dans le plancher, un anneau de fer ; on y touche pour redescendre.
-  const TRAPPE: [number, number] = [0.12, 1.0]
+  const TRAPPE: [number, number] = [0.12, 0.85]
   const trappe = new Group()
   const bois = new MeshStandardMaterial({ color: '#6B4A2E', roughness: 0.9 })
   const planches = new Mesh(new BoxGeometry(0.46, 0.012, 0.46), bois)
