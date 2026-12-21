@@ -6,6 +6,7 @@
 import numpy as np
 
 from fabrique.base import Bo, C, E, T, V
+from fabrique.matieres import hexton, k_nappe, ton
 from fabrique.ouvrage import Objet
 
 EAU = -0.32                 # le niveau de l'eau sous le quai (le bateau s'y pose : objets/bateau_loutres.py)
@@ -17,26 +18,27 @@ LARGE = 2.6                 # demi-largeur du quai
 def decrire():
     o = Objet('quai', 'Quai du port', image=1024, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(planche='#B98F62', joint='#7C5A3A', clou='#5A4636', pierre='#A7A39A', jointure='#7F7B73',
-                   eau='#4E9CC2', vague='#7FBEDB', fonce='#3B7FA3', poutre='#6E4B2F', fer='#3D4148', corde='#D8BE86')
+    # Charte des matières (README § 9, lot V) : planches et poutres de la palette, face de pierre de l'île.
+    K = o.couleurs(clou=hexton('bois', 0.6), joint=hexton('planche', 1.0),
+                   eau='#4E9CC2', vague='#7FBEDB', fonce='#3B7FA3', poutre=hexton('bois', 1.2), fer='#3D4148', corde='#D8BE86')
 
     def plancher(P):
-        col = np.tile(K['planche'], (len(P), 1))
         dessus = P[:, 1] > -0.002
         z = P[:, 2] - BORD
         # des planches de 14 cm, posées le long du quai, coupées en longueurs de 1,3 m décalées d'une rangée à l'autre
         rang = np.floor(z / 0.14)
-        col[dessus & ((z / 0.14) % 1 < 0.06)] = K['joint']
         bout = ((P[:, 0] + rang * 0.47) / 1.3) % 1
-        col[dessus & (bout < 0.006)] = K['joint']
+        k = k_nappe(P, 1.9, 2.6, 1.5) - np.where((rang + np.floor((P[:, 0] + rang * 0.47) / 1.3)) % 3 == 0, 0.25, 0.0)
+        k = k - (((z / 0.14) % 1 < 0.06) | (bout < 0.006)) * 0.8
+        col = ton('planche', k)
         clou = dessus & (np.abs(bout - 0.02) < 0.004) & (np.abs((z / 0.14) % 1 - 0.5) < 0.12)
         col[clou] = K['clou']
         # la face du quai au-dessus de l'eau : des pierres taillées
         face = P[:, 2] < BORD + 0.002
         u, v = (P[:, 0] / 0.32), (P[:, 1] - EAU) / 0.16
         decale = np.floor(v) % 2 * 0.5
-        col[face] = K['pierre']
-        col[face & ((((u + decale) % 1) < 0.04) | ((v % 1) < 0.08))] = K['jointure']
+        kf = k_nappe(P, 1.6, 2.3, 0.9, 1.0) - ((((u + decale) % 1) < 0.04) | ((v % 1) < 0.08)) * 0.8
+        col[face] = ton('pierre', kf)[face]
         return col
     # Le plancher n'est pas surveillé : les pieds s'y posent comme sur le sol.
     o.forme(Bo('plancher', None, V(0, -0.3, (BORD + DEVANT) / 2), V(LARGE, 0.3, (DEVANT - BORD) / 2), paint=plancher))

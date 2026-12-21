@@ -5,6 +5,7 @@
 import numpy as np
 
 from fabrique.base import Bo, Cy, E, V
+from fabrique.matieres import hexton, k_nappe, ton
 from fabrique.ouvrage import Objet
 from objets._quai import maison
 from objets.quai import BORD, DEVANT, EAU
@@ -15,21 +16,21 @@ LONG = 7.0
 def decrire():
     o = Objet('quai_rive', 'La rive du port', image=1024, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(pave='#B9B2A4', joint='#8F887B', pierre='#A7A39A', jointure='#7F7B73', mur1='#F3E3C3', mur2='#BFD8E0',
+    # Charte des matières (README § 9, lot V) : pavés et pierres de l'île (k_nappe), joints moins d'un ton.
+    K = o.couleurs(pierre=hexton('pave', 1.9), mur1='#F3E3C3', mur2='#BFD8E0',
                    mur3='#E6B8B0', toit='#C0533A', toit2='#943C2A', vitre='#5E8FB0', porte='#3E7DB8', porte2='#5E8F45',
-                   porte3='#C0533A', cadre='#F4F0E6', terre='#C8693F', feuille='#4F8A3C', fleur='#E0414B', marche='#9E9A92')
+                   porte3='#C0533A', cadre='#F4F0E6', terre='#C8693F', feuille=hexton('feuillage', 1.4), fleur='#E0414B', marche=hexton('pierre', 2.1))
 
     def pave(P):
-        col = np.tile(K['pave'], (len(P), 1))
         dessus = P[:, 1] > -0.002
         u, v = P[:, 0] / 0.16, P[:, 2] / 0.12
         decale = np.floor(v) % 2 * 0.5
-        col[dessus & ((((u + decale) % 1) < 0.08) | ((v % 1) < 0.1))] = K['joint']
+        k = k_nappe(P, 2.0, 2.85, 1.8) - np.where((np.floor(u + decale) + np.floor(v)) % 3 == 0, 0.25, 0.0)
+        k = k - (dessus & ((((u + decale) % 1) < 0.08) | ((v % 1) < 0.1))) * 0.8
         face = P[:, 2] < BORD + 0.002
         uu, vv = P[:, 0] / 0.32, (P[:, 1] - EAU) / 0.16
-        col[face] = K['pierre']
-        col[face & (((uu + np.floor(vv) % 2 * 0.5) % 1 < 0.04) | ((vv % 1) < 0.08))] = K['jointure']
-        return col
+        kf = k_nappe(P, 1.6, 2.3, 0.9, 1.0) - ((((uu + np.floor(vv) % 2 * 0.5) % 1 < 0.04) | ((vv % 1) < 0.08))) * 0.8
+        return np.where(face[:, None], ton('pierre', kf), ton('pave', k))
     o.forme(Bo('pave', None, V(LONG / 2, -0.3, (BORD + DEVANT) / 2), V(LONG / 2, 0.3, (DEVANT - BORD) / 2), paint=pave))
     # Le quai pavé se prolonge en arrière, le long de l'eau, pour porter les maisons.
     o.forme(Bo('arriere', None, V(LONG / 2 + 0.7, -0.3, BORD - 0.9), V(LONG / 2 - 0.7, 0.3, 0.9), paint=pave))

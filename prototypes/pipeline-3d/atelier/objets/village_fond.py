@@ -4,6 +4,7 @@
 import numpy as np
 
 from fabrique.base import E, V
+from fabrique.matieres import hexton
 from fabrique.ouvrage import Objet
 from objets._quai import maison
 
@@ -11,7 +12,8 @@ from objets._quai import maison
 def decrire():
     o = Objet('village_fond', 'Lointain du village', image=1024, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(colline='#9CC47A', colline2='#86B465', loin='#B5D39A', arbre='#5C9A3E', arbre2='#4A8636')
+    # Charte des matières (README § 9, lot V) : herbe et feuillage de la palette, le plus loin vers la brume.
+    K = o.couleurs(colline=hexton('herbe', 2.0), colline2=hexton('herbe', 1.6), loin=hexton('herbe', 2.6), arbre=hexton('feuillage', 1.6), arbre2=hexton('feuillage', 1.1))
     o.forme(E('colline0', None, V(-6, -1.0, -9), V(9, 4.2, 3), couleur=K['loin'], maille=0.5))
     o.forme(E('colline1', None, V(7, -1.2, -10), V(10, 4.8, 3), couleur=K['loin'], maille=0.5))
     o.forme(E('colline2', None, V(0, -1.5, -6.5), V(14, 3.2, 2.5), couleur=K['colline'], maille=0.5))

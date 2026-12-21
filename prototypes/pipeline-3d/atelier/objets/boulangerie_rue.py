@@ -4,6 +4,7 @@
 import numpy as np
 
 from fabrique.base import Bo, Cy, E, V
+from fabrique.matieres import hexton, k_nappe, ton
 from fabrique.ouvrage import Objet
 from objets._quai import maison
 
@@ -14,19 +15,20 @@ TROTTOIR = 0.75
 def decrire():
     o = Objet('boulangerie_rue', 'La rue de la boulangerie', image=1024, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(pave='#B9B2A4', joint='#8F887B', trottoir='#CFC7B4', bordure='#9E9A92', caniveau='#7F7B73',
+    # Charte des matières (README § 9, lot V) : le sol en pierre de l'île (k_nappe), joints moins d'un ton.
+    K = o.couleurs(bordure=hexton('pave', 1.9), caniveau=hexton('pave', 1.3),
                    mur1='#BFD8E0', mur2='#E6B8B0', mur3='#F3E3C3', mur4='#CFE0B8', toit='#C0533A', toit2='#943C2A',
                    vitre='#5E8FB0', porte1='#3E7DB8', porte2='#5E8F45', porte3='#8E6A42', cadre='#F4F0E6',
-                   tronc='#7A5230', feuille='#4F8A3C', feuille2='#6FA552', pierre='#A7A39A')
+                   tronc=hexton('bois', 1.5), feuille=hexton('feuillage', 1.3), feuille2=hexton('feuillage', 2.0), pierre=hexton('pierre', 2.0))
 
     def sol(P):
-        col = np.tile(K['pave'], (len(P), 1))
         x, z = P[:, 0], P[:, 2]
         trot = z < TROTTOIR
         u, v = x / 0.18, z / 0.14
-        col[(~trot) & ((((u + np.floor(v) % 2 * 0.5) % 1) < 0.08) | ((v % 1) < 0.1))] = K['joint']
-        col[trot] = K['trottoir']
-        col[trot & ((((x / 0.4) % 1) < 0.03) | (((z / 0.4) % 1) < 0.03))] = K['bordure']
+        k = k_nappe(P, 2.0, 2.85, 1.8) - np.where((np.floor(u + np.floor(v) % 2 * 0.5) + np.floor(v)) % 3 == 0, 0.25, 0.0)
+        k = k - ((((u + np.floor(v) % 2 * 0.5) % 1) < 0.08) | ((v % 1) < 0.1)) * 1.3
+        kt = k_nappe(P, 2.5, 3.0, 1.4, 2.0) - ((((x / 0.4) % 1) < 0.03) | (((z / 0.4) % 1) < 0.03)) * 0.7
+        col = ton('pave', np.where(trot, kt, k))
         col[np.abs(z - TROTTOIR) < 0.05] = K['bordure']
         col[np.abs(z - TROTTOIR - 0.12) < 0.06] = K['caniveau']
         return col
