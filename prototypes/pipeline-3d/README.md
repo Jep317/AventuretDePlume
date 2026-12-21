@@ -2033,3 +2033,39 @@ dort. Les grottes sont de la tranche 3 : l'état est fabriqué avec l'histoire e
   puis la passe) ; essai sans navigateur : `npx tsx outils/essai-apres-tempete.ts`. Le robot attend jusqu'à 5 min le
   chargement de la page (22,5 Mo, lent dans le conteneur).
 - Répliques NR1-NR6 et mots des aides des dessins : PROPOSÉS (TM), à relire en jeu. Dessins : à valider par Jérémie.
+
+### La forêt des Murmures (lot MF du chapitre « Là-haut », 22/12, décor seul)
+
+Page d'essai `murmures.html` (`src/murmures.ts`), monde commun `src/murmures-monde.ts` (`monterMurmures` : ce que la page
+jouable de la montée, lot JLM, reprend), relief `src/murmures-relief.ts`, décor `scene/murmures.decor.json`, lieu
+`scene/murmures.lieu.json` (`foret.murmures`). Repère propre : x vers l'est, -z vers le haut de la pente, y = 0 en bas du
+sentier. Objets `murmures_*` (grand arbre de 10 m, tronc creux avec place `pepin.cache` et zone `creux`, papier bleu avec
+étiquette `texte` vierge et la note de musique DESSINÉE, passerelle de rondins, cabane des écureuils avec places `noisette`
+et `moka`, `murmures_cabane_vie` accroché sur « vie » pour l'état habité, île du lac et son vieux fanal éteint). Charte des
+matières dès le départ (palette, `nappe`/`pente`/`lointain`, `details.ts`). Robot : `node outils/jouer-murmures.cjs
+[--taille 915x412]` (vues, états, écrit, zones, aucune erreur) : OK en 1280x720 et 915x412. Page : 3,1 Mo (1,4 Mo gzip).
+
+- **États** : `habitee` (linge, panier, lumière à la fenêtre ; sans lui la cabane est vide) et `voie-b` (l'île du lac) se
+  combinent : la page les règle par `habitee(oui)` / `voieB(oui)`, pas par `montrer` (un seul état à la fois). Hors voie B,
+  le haut-fond de l'île reste sous l'eau (le terrain ne doit rien laisser deviner).
+- **Ruisseau en cascades** : le niveau continu de l'eau (toujours en descente) est découpé en **vasques** de 2,6 m, chacune
+  au niveau de son bout aval ; le lit est creusé au niveau de la vasque, ce qui fait d'elle-même une petite marche à chaque
+  bord. L'eau : une nappe par vasque, une chute (`travers` horizontal) et de l'écume à chaque marche, des rochers de part et
+  d'autre (pas toujours deux, pas toujours pareils : sinon c'est un collier régulier). À reprendre pour tout ruisseau de
+  montagne (alpage, observatoire) : si un 2e lieu en a besoin, sortir `vasques()` en commun.
+- **Sentier en lacets** : un banc taillé dans la pente (le sol est ramené à la hauteur de la ligne du sentier sur 0,75 m,
+  raccordé jusqu'à 2,6 m) ; la hauteur de la ligne = la pente lissée plus 30 % du sol réel (pas tiré au cordeau).
+- **Une forêt où l'on voit** : pas de grand arbre au cœur des lacets (on y voit le sentier monter) ni devant la caméra
+  d'en bas ; les vues lointaines (la Lanterne au-dessus des arbres, le lac et la cabane depuis le lacet de gauche) sont des
+  lignes gardées : un arbre est refusé si sa cime coupe la ligne (`cache(x, z, h)`, la règle de la halte en plus simple).
+  *Piège* : les petits feuillus du village (`village_arbre`) semés entre les lacets se lisaient comme des sucettes sur un
+  bâton : retirés, les jeunes arbres viennent de `details.ts`.
+- **Commun, 2e usage : `src/grande-lanterne.ts`** (la lueur faible et irrégulière du cristal fendu, sortie de
+  halte-monde.ts ; `taille` du halo selon la distance). La halte passe par lui (robots halte et rive est verts). Servira à
+  l'alpage et à l'observatoire.
+- *Pièges* : un papier posé à plat sur un sentier en pente s'enfonce d'un côté : la moitié écrite est tournée vers l'aval et
+  relevée de 3 cm. Le bout cassé du tronc en fines pointes ressemblait à un hérisson (Pépin !) : des éclats larges.
+- *Propre à la scène* : la forme de la pente, du ravin et de la butte, le lac, les cadrages.
+- *Limites* : Pépin pas encore là (place prête) ; pas de geste (JLM) ; la sortie « vers foret.murmures » n'est pas encore
+  dans `lisiere.lieu.json` (le moteur n'ouvre la forêt qu'après la tempête : lot MM, puis JLM) ; le poème vient des fiches
+  (« Écrit d'essai » pose le texte PROPOSÉ, non relu).
