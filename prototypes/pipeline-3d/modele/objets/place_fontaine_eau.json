@@ -1,0 +1,1 @@
+{"id":"place_fontaine_eau","nom":"Eau de la fontaine","genre":"objet","images":{"":"place_fontaine_eau.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":182,"triangles":336,"os":0,"image":[256,256],"formes":7,"blender":"5.3.1","glb":16280,"png":5700,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.448}}

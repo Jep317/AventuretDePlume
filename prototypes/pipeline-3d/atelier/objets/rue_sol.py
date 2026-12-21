@@ -1,6 +1,6 @@
 # Décor de la rue de Mirabou (lieu village.rue-de-mirabou) : le sol. Une rue pavée le long de x, un
 # trottoir de dalles devant les maisons (z < 0, où sont les boîtes aux lettres), un trottoir en face, des
-# bandes d'herbe. Le bout gauche de la rue (x < 0) mène à la place : une zone qu'on touche pour y retourner.
+# bandes d'herbe. Le bout gauche de la rue (x = -10, dans la place ; scene/village.json) mène à la place : une zone qu'on touche pour y retourner.
 # Repère : x vers la droite de l'image, z vers le spectateur ; y = 0 le dessus de la chaussée.
 import numpy as np
 
@@ -32,9 +32,9 @@ def decrire():
         col[tr] = d[tr]
         col[tr & (((x / 0.4) % 1 < 0.04) | ((z / 0.4) % 1 < 0.04))] = K['joint']
         return col
-    o.forme(Bo('sol', None, V(0, -0.05, -2.0), V(14.0, 0.05, 9.0), paint=sol))
+    o.forme(Bo('sol', None, V(1.05, -0.05, -2.0), V(9.45, 0.05, 9.0), paint=sol))    # x = -8,4 : là commence le sol de la place
     # Les bordures des trottoirs (une petite marche de pierre).
     for i, z in enumerate((TROTTOIR[1], CHAUSSEE[1])):
-        o.forme(Bo(f'bordure{i}', None, V(0, 0.025, z), V(12.0, 0.03, 0.05), couleur=K['bord']))
-    o.zone('chemin.place', [-10.2, 0.4, -0.2], [1.2, 0.6, 1.2])
+        o.forme(Bo(f'bordure{i}', None, V(1.05, 0.025, z), V(9.45, 0.03, 0.05), couleur=K['bord']))
+    o.zone('chemin.place', [-7.8, 0.4, -0.2], [0.8, 0.6, 1.2])
     return o

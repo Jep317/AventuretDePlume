@@ -1,6 +1,6 @@
 {
  "lieu": "village.place",
- "note": "La place du village, carrefour (lot H). Zone de jeu laissée libre : x de -1,5 à 2,2, z de 0 à 2,5 (hors fontaine). Les id sont ce que le jeu touche ; les sorties disent où mène chaque chose touchée (navigation, lot N).",
+ "note": "La place du village, carrefour (lot H). Zone de jeu laissée libre : x de -1,5 à 2,2, z de 0 à 2,5 (hors fontaine). Les id sont ce que le jeu touche ; les sorties disent où mène chaque chose touchée (navigation, lot N). La rue de Mirabou, vue du fond de la place, est la vraie rue (scene/village.json) ; la boulangerie est l'objet du lot I.",
  "decor": [
   {
    "id": "sol",
@@ -14,7 +14,7 @@
    "objet": "village_fond",
    "en": [
     0,
-    -3.6
+    -21.0
    ]
   },
   {
@@ -29,23 +29,23 @@
    "id": "facade.auberge",
    "objet": "place_auberge",
    "en": [
-    1.0,
+    2.2,
     -4.2
    ]
   },
   {
    "objet": "place_maison",
    "en": [
-    3.75,
+    5.0,
     -4.4
    ]
   },
   {
    "id": "facade.boulangerie",
-   "objet": "place_boulangerie",
+   "objet": "boulangerie",
    "en": [
-    5.7,
-    -1.9
+    6.2,
+    -2.0
    ],
    "lacet": -1.5708
   },
@@ -66,6 +66,43 @@
    ]
   },
   {
+   "id": "eau",
+   "objet": "place_fontaine_eau",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "fontaine",
+   "accroche": "eau"
+  },
+  {
+   "id": "rond.0",
+   "objet": "place_fontaine_rond",
+   "en": [
+    0.782,
+    -0.882
+   ],
+   "y": 0.272
+  },
+  {
+   "id": "rond.1",
+   "objet": "place_fontaine_rond",
+   "en": [
+    0.107,
+    -0.728
+   ],
+   "y": 0.272
+  },
+  {
+   "id": "rond.2",
+   "objet": "place_fontaine_rond",
+   "en": [
+    0.311,
+    -1.39
+   ],
+   "y": 0.272
+  },
+  {
    "id": "banc",
    "objet": "place_banc",
    "en": [
@@ -78,10 +115,10 @@
    "id": "panneau",
    "objet": "place_panneau",
    "en": [
-    3.0,
-    -3.45
+    -5.6,
+    -3.6
    ],
-   "lacet": -0.25
+   "lacet": 0.45
   },
   {
    "id": "poteau",
@@ -144,16 +181,16 @@
   {
    "objet": "quai_tonneau",
    "en": [
-    2.3,
-    -3.75
+    3.85,
+    -3.95
    ],
    "echelle": 1.6
   },
   {
    "objet": "quai_tonneau",
    "en": [
-    2.62,
-    -3.55
+    4.15,
+    -3.75
    ],
    "echelle": 1.6,
    "lacet": 0.7
@@ -180,14 +217,35 @@
    "id": "chat",
    "objet": "place_chat",
    "en": [
-    -2.88,
-    -0.45
+    0,
+    0
    ],
-   "y": 0.316,
-   "lacet": 0.5,
+   "sur": "banc",
+   "accroche": "chat",
    "echelle": 0.9
   },
   {
+   "id": "chat.tete",
+   "objet": "place_chat_tete",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "chat",
+   "accroche": "tete"
+  },
+  {
+   "id": "chat.pattes",
+   "objet": "place_chat_pattes",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "chat",
+   "accroche": "pattes"
+  },
+  {
+   "id": "chat.queue",
    "objet": "place_chat_queue",
    "en": [
     0,
@@ -248,10 +306,59 @@
    "id": "girouette",
    "objet": "place_girouette",
    "en": [
-    1.55,
+    2.75,
     -5.1
    ],
    "y": 4.15
+  },
+  {
+   "objet": "rue_maison_b",
+   "en": [
+    2.4,
+    -7.6
+   ]
+  },
+  {
+   "objet": "rue_maison_c",
+   "en": [
+    4.0,
+    -8.2
+   ],
+   "lacet": -0.15
+  },
+  {
+   "objet": "rue_maison_a",
+   "en": [
+    6.6,
+    -7.4
+   ],
+   "lacet": -0.4
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    2.8,
+    -6.6
+   ],
+   "echelle": 0.9
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    -6.0,
+    -5.0
+   ],
+   "echelle": 1.1,
+   "lacet": 0.8
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    5.4,
+    -5.8
+   ],
+   "echelle": 1.0,
+   "lacet": 2.0
   }
  ],
  "sorties": [

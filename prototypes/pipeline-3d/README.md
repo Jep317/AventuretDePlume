@@ -722,3 +722,12 @@ l'échelle) ; rien dans les scènes contrôlées.
 - Coût : les sols (une boîte peinte de 28 × 22 m) demandent une image de 2048 pour des pavés nets ; le lointain
   (`village_fond`, maisons de `_quai.maison`) se règle petit et loin, sinon il fait des blocs roses au-dessus des toits.
 - Page : 3,7 Mo (1,7 Mo gzip) pour les deux lieux.
+- **Un seul village** (retour de Jérémie : « voir la boulangerie et la rue depuis la place, de manière cohérente ») :
+  `scene/village.json` donne à chaque lieu sa place dans le village (`en`, `lacet` de son repère). La page monte chaque
+  lieu dans un groupe posé là : depuis la place, la rue de Mirabou est la vraie rue qui part entre la poste et l'auberge ;
+  depuis le bout de la rue, on voit la place. Les sols se raccordent (place jusqu'à z = -6, rue à partir de x = -8,4).
+  La boulangerie de la place est l'objet du lot I (`boulangerie`). Une vue est écrite dans le repère du lieu et posée
+  dans le village ; le soleil suit le lieu où l'on est. À reprendre par la navigation (lot N).
+- Fontaine : bassin creux (fond bas + couronne de blocs), eau à part (`place_fontaine_eau`, accrochée) qui frémit, ronds
+  (`place_fontaine_rond`) qui s'élargissent et s'effacent. Chat redessiné en quatre objets accrochés (corps sur
+  l'accroche « chat » du banc, tête, pattes, queue) : au toucher il s'assoit, fait sa toilette, se recouche.

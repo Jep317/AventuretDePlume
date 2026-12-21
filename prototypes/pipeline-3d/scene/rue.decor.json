@@ -14,7 +14,7 @@
    "objet": "village_fond",
    "en": [
     0,
-    -1.6
+    -5.5
    ]
   },
   {
@@ -246,14 +246,35 @@
    "id": "chat",
    "objet": "place_chat",
    "en": [
-    0.55,
-    -1.4
+    0.225,
+    -1.36
    ],
    "y": 0.27,
-   "lacet": -0.4,
-   "echelle": 0.9
+   "lacet": 2.618,
+   "echelle": 0.85
   },
   {
+   "id": "chat.tete",
+   "objet": "place_chat_tete",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "chat",
+   "accroche": "tete"
+  },
+  {
+   "id": "chat.pattes",
+   "objet": "place_chat_pattes",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "chat",
+   "accroche": "pattes"
+  },
+  {
+   "id": "chat.queue",
    "objet": "place_chat_queue",
    "en": [
     0,
@@ -290,6 +311,69 @@
     -1.75
    ],
    "y": 0.5
+  },
+  {
+   "objet": "place_maison",
+   "en": [
+    -0.6,
+    -6.2
+   ],
+   "lacet": 0.1
+  },
+  {
+   "objet": "rue_maison_c",
+   "en": [
+    1.7,
+    -6.8
+   ],
+   "lacet": -0.1
+  },
+  {
+   "objet": "rue_maison_b",
+   "en": [
+    -6.4,
+    -6.6
+   ]
+  },
+  {
+   "objet": "rue_maison_a",
+   "en": [
+    -3.9,
+    -6.9
+   ],
+   "lacet": 0.1
+  },
+  {
+   "objet": "rue_maison_c",
+   "en": [
+    4.3,
+    -6.7
+   ]
+  },
+  {
+   "objet": "rue_maison_b",
+   "en": [
+    6.8,
+    -6.4
+   ],
+   "lacet": -0.1
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    -2.3,
+    -5.0
+   ],
+   "echelle": 0.9
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    3.1,
+    -5.2
+   ],
+   "echelle": 1.0,
+   "lacet": 1.0
   }
  ],
  "sorties": [
