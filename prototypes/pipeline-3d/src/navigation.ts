@@ -182,8 +182,16 @@ export class Navigation {
           zone.position.set(...z.centre)
           o.add(zone)
           const sol = z.centre[1] - z.demi[1] < 0.06 && Math.max(z.demi[0], z.demi[2]) > z.demi[1]
-          const l = new Mesh(sol ? new CylinderGeometry(0.5, 0.5, 0.02, 40).scale(taille[0], 1, taille[2]) : new BoxGeometry(...taille.map((x, i) => x + (i === 1 ? 0.04 : 0.12)) as [number, number, number]), this.teinte)
+          // Une zone suspendue à l'emprise carrée (un bras de poteau, déclaré par une boîte qui l'englobe quel que soit
+          // son sens) : la lueur suit le bras, de l'axe de l'objet vers la zone, fine, sans déborder sur ses voisins
+          // (Jérémie, 21/12 : « surbrillance trop large pour les panneaux, ça collisionne »).
+          const bras = !sol && Math.abs(z.demi[0] - z.demi[2]) < 0.02 && Math.hypot(z.centre[0], z.centre[2]) > 0.1
+          const l = new Mesh(
+            sol ? new CylinderGeometry(0.5, 0.5, 0.02, 40).scale(taille[0], 1, taille[2])
+            : bras ? new BoxGeometry(Math.hypot(z.centre[0], z.centre[2]) * 1.6, taille[1] * 0.8, 0.06)
+            : new BoxGeometry(...taille.map((x, i) => x + (i === 1 ? 0.04 : 0.12)) as [number, number, number]), this.teinte)
           l.position.set(z.centre[0], sol ? 0.05 - o.position.y : z.centre[1], z.centre[2])
+          if (bras) l.rotation.y = Math.atan2(-z.centre[2], z.centre[0])
           l.renderOrder = 5
           o.add(l)
           boites.push(zone)
