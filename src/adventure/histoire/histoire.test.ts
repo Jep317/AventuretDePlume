@@ -25,7 +25,8 @@ describe('fiches du prologue et du pont : le vérificateur', () => {
     // 10 textes, et l'étiquette de la sixième boîte aux lettres de la rue (les fiches ne nomment que cinq habitants).
     // Les répliques des habitants, de Rosalie, du capitaine et de Barnabé (V7 à V18) sont écrites depuis le 21/12.
     // Le pont, lot PF2 (21/12) : la réplique du bouleau, la scène du pont reconstruit et le vieux plan court sont proposés.
-    expect(manques.length).toBe(8)
+    // La rive est, lot RM (21/12) : les textes des deux lettres de la rive est, et la nuit de tempête (deux entrées).
+    expect(manques.length).toBe(11)
     for (const m of manques) expect(m.quoi.length).toBeGreaterThan(5)
   })
 
@@ -152,7 +153,10 @@ describe('parties types, jouées par le moteur', () => {
     let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place', 'port.quai', 'port.ponton'), j('au-ponton', 'quatre-heures')])
     expect(e.moment).toBe('apres-midi')
     e = suivre(e, [j('choisir-qui-conduit', 'perle'), j('larguer-l-amarre', 'larguee')])
-    expect(e.lieu).toBe('foret.plage-est')
+    // Lot RM : la première fois, le sentier de la crique mène à la halte ; on redescend ensuite à la crique.
+    expect(e.lieu).toBe('riviere.rive-est')
+    expect(e.sacoche).toContain('lettre.gisele')
+    e = suivre(e, va('foret.lisiere', 'foret.plage-est'))
     expect(e.faits['perle.a-conduit-plume']).toBe(true)
     expect(viewValue(h, e, ctx, 'riviere.resolue')).toBe(true)
     e = suivre(e, [{ type: 'attendre', jusqua: 'soir' }])
@@ -165,8 +169,9 @@ describe('parties types, jouées par le moteur', () => {
     let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place', 'riviere.rive-ouest', 'grottes.entree'), j('entree-des-grottes', 'trois')])
     expect(e.avec).toBe('mamie-berenice')
     e = suivre(e, [...va('grottes.galerie'), j('la-galerie', 'sortie')])
-    expect([e.lieu, e.avec, e.faits['mamie.a-guide-plume']]).toEqual(['foret.lisiere', null, true])
-    e = suivre(e, va('grottes.galerie', 'grottes.entree', 'riviere.rive-ouest', 'grottes.entree', 'grottes.galerie', 'foret.lisiere'))
+    // Lot RM : la première fois, de la lisière, Plume rejoint la halte.
+    expect([e.lieu, e.avec, e.faits['mamie.a-guide-plume']]).toEqual(['riviere.rive-est', null, true])
+    e = suivre(e, va('foret.lisiere', 'grottes.galerie', 'grottes.entree', 'riviere.rive-ouest', 'grottes.entree', 'grottes.galerie', 'foret.lisiere'))
     expect(e.sait).toContain('indice.tache-violette')
   })
 
