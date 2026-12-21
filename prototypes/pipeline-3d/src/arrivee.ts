@@ -171,9 +171,9 @@ function vueBateau(v: number[]): Vue {
 const MER: Record<string, number[]> = {
   // Réglées pour le bateau agrandi du lot E (2,4 m) : Ondine à la barre en x -0,82, Plume à l'avant en x 0,62.
   large: [-5.2, 2.6, 4.6, 3, 0.2, -0.6],
-  ile: [-3.2, 1.7, 2.9, 10, 0.4, 0],
+  ile: [-5.0, 2.2, 3.6, 10, 1.6, 2.6],                  // l'île en entier : le phare sur son îlot, le port, le village, la rivière, la montagne
   ondine: [-1.05, 0.95, 2.15, -0.35, 0.5, 0.1],       // Ondine à la barre, Plume à droite
-  epaule: [-0.2, 1.2, -0.35, 8, 0.4, 0.9],             // par-dessus l'épaule de Plume : l'île
+  epaule: [-0.2, 1.2, -0.35, 8, 0.8, 0.9],             // par-dessus l'épaule de Plume : l'île
   deux: [-0.1, 1.05, 3.0, -0.1, 0.5, 0.1],            // les deux, de côté
   enfant: [1.75, 0.95, 1.6, 0.62, 0.6, 0],            // Plume tournée vers l'enfant
 }
