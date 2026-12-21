@@ -177,6 +177,7 @@ export class Personnage {
   constructor(scene: Group, clips: AnimationClip[], fiche: Fiche) {
     this.fiche = fiche
     this.id = fiche.id
+    this.racine.userData.sonde = { nom: fiche.id, genre: 'perso' }          // src/sonde.ts
     this.racine.add(scene)
     scene.updateMatrixWorld(true)
     let peau: SkinnedMesh | undefined

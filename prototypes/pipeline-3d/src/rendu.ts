@@ -8,6 +8,7 @@ import {
 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Tableau } from './tableau'
+import { sonder } from './sonde'
 
 /** Les fichiers rangés dans la page (import.meta.glob ?inline) : un .glb ou un .png en data URL. */
 export const octets = (url: string): ArrayBuffer => {
@@ -153,6 +154,8 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
     if (auto && tri.length >= 4 && med > 22 && now - debut > 3000) cran()
   }
   requestAnimationFrame(veille)
+  // La sonde des traversées en jeu (src/sonde.ts) : `#sonde`, ou un robot qui l'a demandée (outils/sonde.cjs).
+  if (params.has('sonde') || (window as unknown as { __SONDE?: boolean }).__SONDE) sonder(monde)
   const R = { renderer, monde, camera, orbit, image, habiller, cadrer }
   ;(window as unknown as { rendu: Rendu }).rendu = R          // pour le banc de fluidité (outils/fluidite.cjs)
   return R
