@@ -251,9 +251,8 @@ const LIEUX: Record<Cle, Lieu> = {
 }
 // Seul le moulin peut gêner : le pont est le sujet du tableau, on ne le cache jamais (Jérémie, 21/12 : des morceaux
 // disparaissaient quand la caméra bougeait, la ligne de visée passait dans les grandes boîtes des travées).
-LIEUX['riviere.rive-ouest'].masque.preparer([M('moulin').racine], () => false)
-const cachables = new Set(HU.cachables)
-LIEUX['riviere.hutte'].masque.preparer([HU.groupe], (o) => !cachables.has(o))
+LIEUX['riviere.rive-ouest'].masque.preparer([M('moulin').racine])
+LIEUX['riviere.hutte'].masque.preparer(HU.cachables)
 let ici: Cle = 'riviere.rive-ouest'
 /** Les lumières communes du rendu, à leur force du dehors (le grenier les baisse : PENOMBRE). */
 const LUMIERES = [...lumieres].filter((o) => (o as DirectionalLight).isLight).map((o) => ({ l: o as DirectionalLight, i: (o as DirectionalLight).intensity }))

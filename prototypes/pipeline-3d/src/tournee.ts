@@ -37,7 +37,7 @@ import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
 import { ecrire } from './ecriteaux'
-import { ajouter as ajouterDecor, animer as animerDecor, lever, lire as lireDecor, placer as placerDecor, sorties as sortiesDecor, type Decor as DecorDecl, type Pose } from './decor'
+import { ajouter as ajouterDecor, animer as animerDecor, cachables as cachablesDecor, lever, lire as lireDecor, placer as placerDecor, sorties as sortiesDecor, type Decor as DecorDecl, type Pose } from './decor'
 import { arrivee, depart, jalonner, lireLieu, Navigation, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
@@ -535,8 +535,9 @@ async function arriver(n: number, lieu: string, depuis: string | null): Promise<
   await entree
   encore(n)
   poserPlume(fin, decl.plume[2])
-  // Ce qui gêne la caméra (une maison du voisin, un mur) se cache tant qu'il est devant (src/masque.ts).
-  masque.preparer([...decors.values()].filter((x) => x.groupe.visible && !x.interieur).map((x) => x.groupe), (o) => [...decors.values()].some((x) => [...x.T.persos.values()].some((p) => p.racine === o)))
+  // Seul ce que les fichiers de décor désignent (`"cache": true` : les maisons d'en face dans la rue) s'efface quand
+  // il est devant la caméra (src/masque.ts) ; tout le reste reste toujours visible (Jérémie, 21/12 : au cas par cas).
+  masque.preparer([...decors.values()].filter((x) => x.groupe.visible && !x.interieur).flatMap((x) => cachablesDecor(x.poses)))
   noter(`→ ${lieu} (jour ${etat.jour}, ${etat.moment})`)
 }
 
