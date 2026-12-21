@@ -1375,3 +1375,43 @@ animations cliquables juste pour le plaisir. » Atelier : `atelier/objets/_greni
   et que le puzzle n'a pas bougé.
 - *À généraliser à la troisième fois* : la place, la rue et le grenier ont chacun leurs farces écrites dans leur page ;
   si un quatrième lieu en veut, en faire un commun (liste de farces : objet, durée, pose(k)).
+
+### La halte de la rive est et la lisière (lot RE de la rive est, 21/12, décor seul)
+
+Page `halte.html` (`src/halte.ts`), décor `scene/halte.decor.json`, relief `src/halte-relief.ts`, lieux `scene/halte.lieu.json`
+(riviere.rive-est) et `scene/lisiere.lieu.json` (foret.lisiere), dans le MÊME repère et la même page (la lisière est à l'est,
+2,4 m plus haut). Repère des objets : `atelier/objets/_halte.py` (voie le long de x, axe z = -0,45, butoir en x = 1,5 ; quai AU
+NORD de la voie, entre la voie et la montagne, pour que la caméra du sud voie le quai, la voie et la montagne derrière).
+Objets `halte_*` (quai, abri, butoir, ponceau, poteau à quatre bras, longue-vue + tube, station du professeur + aiguille,
+Grande Lanterne, alpage, observatoire) et `lisiere_*` (grand chêne, sortie du haut des grottes avec crochet et accroche
+`corde`). Robot : `node outils/jouer-halte.cjs [--taille 915x412]` (écrits posés, quatre états du baromètre, regard au loin
+joué en entier, retour de la caméra) : OK en 1280x720 et 915x412. Page : 2,9 Mo (1,3 Mo gzip).
+
+- **Commun, regarder au loin : `src/regarder.ts`.** Comme lire de près : `viser(tube, cible)` tourne un objet dont l'avant est
+  -z vers un point ; `LongueVue.regarder(oeil, cible, champ)` amène la caméra à l'œil puis resserre l'angle jusqu'à voir
+  `champ` mètres dans un voile rond (`.longue-vue`, src/halte.css) ; `balayer` passe à une autre cible ; `revenir` rend la
+  vue et l'angle d'avant. Option `cacher` : ce qui serait devant l'œil. Servira aux autres longues-vues, au phare, au
+  guet de la nuit. *Pièges* : OrbitControls bride l'angle vers le haut (`maxPolarAngle` 1,5) et la distance au point visé
+  (`maxDistance`) : relâchés le temps du regard, sinon la caméra plonge ; l'axe du tube passe par la rotule du pied : l'œil
+  se met DEVANT l'objectif, pas derrière l'oculaire.
+- **Lignes de visée vérifiées par le calcul.** Une cible lointaine est cachée par le relief plus souvent qu'on ne croit
+  (bord convexe d'une colline, replat au bord d'une pente) : avant de regarder, échantillonner le terrain le long de la
+  ligne œil → cible (script de 20 lignes avec `hauteur`). Règles qui en sortent : pas de replat plus haut que la pente
+  qui y monte ; une colline douce (pente < ligne de visée) ; pas d'arbre dans les directions regardées (`dansLaVue`).
+  Le grand pas du terrain lointain (5 m) fait des pics sous un objet vu de près : un terrain de pas moyen (1,5 m) jusqu'aux
+  cibles de la longue-vue.
+- **Défaut corrigé à la source (relief)** : une entaille (rivière, ruisseau) faite par `min(sol, berge en pente)` plafonne
+  TOUT le terrain loin d'elle (la montagne coupée à 32 m) : la berge doit monter de plus en plus vite en s'éloignant
+  (terme au carré). À reprendre dans riviere-relief.ts si un lieu de la rive ouest regarde loin.
+- **Défis de lecture sans indice** : le poteau n'a PAS de pictogramme (le défi est de lire), ses bras pointent vraiment vers
+  leurs lieux ; le baromètre a quatre étiquettes de mots en arc, l'aiguille accrochée tourne sur l'un d'eux. « Écrits
+  d'essai » pose les mots PROPOSÉS (non relus) ; le jeu les prendra des fiches (lot RM).
+- *Généralisé aussi* : la page pose tout le décor sur le terrain (`hauteur(en)` + `y`) ; `montagnes()` exporté de
+  riviere-relief.ts (le même lointain des deux côtés, la halte en x = +28 du repère de la rive ouest) ; la Grande Lanterne
+  posée au vrai sommet (`sommet()`, le relief a du bruit) ; `halte_lanterne` pourra remplacer la tour simple de
+  riviere-monde.ts (2e usage).
+- *Propre à la scène* : la clairière, le ruisseau et son ponceau, les lointains (alpage, observatoire), les cadrages.
+- *Ce qui a coûté le plus* : les lignes de visée de la longue-vue (cinq passes) ; ensuite l'œil dans le tube.
+- *Limites* : la voie s'arrête au bord de la vallée à l'ouest (le pont est hors de la page) ; l'observatoire se voit par
+  son dôme (sa colline cache le bas) ; le nom de la halte n'existe pas dans les fiches (étiquette vide) ; Plume ne fait
+  pas encore le geste de regarder (posée devant la longue-vue).

@@ -1,0 +1,6 @@
+/* Le voile de la longue-vue (src/regarder.ts) : un rond net au milieu, le reste noir, qui se ferme en douceur. */
+.longue-vue { position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: 0; transition: opacity 0.9s;
+  background: radial-gradient(circle at 50% 50%, transparent 0, transparent calc(46vmin - 2px), rgba(20, 16, 10, 0.55) 46vmin, #0c0a08 calc(46vmin + 14px)); }
+.longue-vue.ouvert { opacity: 1; }
+.longue-vue[hidden] { display: block; visibility: hidden; }
+#haut, #barre, #mesures { z-index: 6; }

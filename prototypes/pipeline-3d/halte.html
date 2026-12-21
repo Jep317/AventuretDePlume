@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Rive est en 3D : la halte et la lisière</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, la rive est, première fois : la halte du petit train dans une clairière haute (quai de bois, abri, banc, butoir au bout des rails, ponceau sur le ruisseau), le poteau indicateur à quatre bras (forêt, alpage, montagne, observatoire), la longue-vue tournée vers la Grande Lanterne au cristal fendu, l'alpage et l'observatoire, la station du professeur avec son baromètre à mots et la boîte du mot ; la lisière de la forêt avec ses grands chênes et la sortie du haut des grottes avec son crochet ; la vallée de la rivière en bas, la montagne du Grand Sapin, la mer.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="voile" class="longue-vue" hidden></div>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <span class="groupe" id="vues"></span>
+      <span class="groupe" id="etats"></span>
+      <span class="groupe"><button id="regarder">Regarder au loin</button><button id="ecrits">Écrits d'essai</button><button id="train">Train</button><button id="zones">Zones</button><button id="plume">Plume</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/halte.ts"></script>
+  </body>
+</html>

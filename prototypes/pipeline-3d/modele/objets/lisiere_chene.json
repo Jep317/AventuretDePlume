@@ -1,0 +1,1 @@
+{"id":"lisiere_chene","nom":"Un grand chêne de la lisière","genre":"objet","images":{"":"lisiere_chene.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":3104,"triangles":6112,"os":0,"image":[512,512],"formes":24,"blender":"5.3.1","glb":467704,"png":12072,"secondes":0.9},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.464}}
