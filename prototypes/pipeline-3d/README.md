@@ -1542,3 +1542,19 @@ Repère et peinture de roche communs : `atelier/objets/_grottes.py`.
   la mousse reste peinte sur le dessus des roches. Page : 3,5 Mo (1,6 Mo gzip).
 - **Style retenu : le détaillé** (Jérémie, 21/12 22 h 45, « je préfère celle-là »). Le style doux est retiré ; il reste
   dans le commit 15f4b83 (roche_douce, palette DOUX) si la charte commune des matières veut s'en servir.
+
+### Réunion de la rive est (lot R3, 21/12)
+
+Branche `claude/project-thread-jaoty2` = 44a755 (grenier rempli) + RE (halte), RS (berge), RG (grottes, style détaillé 45abb23),
+RP (ponton, marées), personnages t51pvl. Conflits : le Carnet (tous les paragraphes gardés), `relief.ts` (`garderAuDessus` et
+`touffes` gardés tous les deux), `grenier-monde.ts` (le paramètre `dans` du lot J1 gardé, la pénombre de la page du décor passe
+par `Penombre` commune). `garderAuDessus` appliqué aussi à la rivière (`riviere.ts`) et au pont (`pont.ts`, seulement au lieu
+rive-ouest : hutte, boulangerie et grenier ont leur propre repère).
+- *Piège* : une page qui monte un monde commun (ici `riviere-monde.ts` dans `berge.ts`) doit charger TOUS les objets que ce monde
+  pose ; quand un autre lot y ajoute des objets (poutres, pont des piétons, lucarne du lot T1), la page casse au chargement
+  (« reading 'slice' » dans `octets`). La liste d'objets de la berge a été complétée ; si cela revient une troisième fois, le
+  monde exposera lui-même la liste de ses objets.
+- Robots : prologue, pont A, B, G, GA, PG (et G sur Pixel 7), halte (2 tailles), ponton (2 tailles), tri, tournée, tournée-lettres,
+  berge à l'ordinateur : verts. Déjà rouges avant la réunion (pas causés par elle) : berge au doigt 915x412 (« lâcher trop tôt :
+  avance 0 », aussi sur p1972z seule) et jouer-arrivee seul (« Margot n'a pas vu les lettres s'envoler » ; la page est identique
+  octet pour octet à celle de 44a755, et le prologue complet, qui passe par l'arrivée, est vert).
