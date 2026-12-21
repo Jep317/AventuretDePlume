@@ -1,0 +1,43 @@
+{
+ "nom": "Copeau prend la pomme sur la table basse, la regarde, la repose",
+ "unite": "mètre (x vers la droite de l'image, y vers le haut, z vers le spectateur)",
+ "meubles": [
+  {
+   "id": "table",
+   "objet": "table_basse",
+   "en": [
+    0,
+    -0.6
+   ]
+  }
+ ],
+ "objets": [
+  {
+   "id": "pomme",
+   "objet": "pomme",
+   "sur": "table",
+   "en": [
+    0.12,
+    0.16
+   ],
+   "echelle": 0.75
+  }
+ ],
+ "personnages": [
+  {
+   "id": "copeau",
+   "modele": "copeau",
+   "porte": [],
+   "devant": "table",
+   "recul": 0.25,
+   "decale": 0.05
+  }
+ ],
+ "geste": {
+  "qui": "copeau",
+  "fait": "prendre-montrer-reposer",
+  "objet": "pomme",
+  "main": "R"
+ },
+ "jeu": 0.002
+}

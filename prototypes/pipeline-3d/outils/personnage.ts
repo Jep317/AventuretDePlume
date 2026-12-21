@@ -47,8 +47,8 @@ function jouer(titre: string, duree: number, poser: (t: number) => void): void {
   lignes.push({ quoi: titre, propre: endroits.length === 0, endroits, pliure })
   console.log(`${endroits.length ? 'DÉFAUTS ' : pliure > PLIURE_A_VOIR ? 'À VOIR  ' : 'propre  '} ${titre.padEnd(36)}${endroits.length ? endroits.slice(0, DETAIL ? 20 : 3).map((e) => `${e.quoi} ${cm(e.max)} à ${e.quand.toFixed(2)} s`).join(' ; ') : ''}${pliure > PLIURE_A_VOIR ? `  (pli de ${cm(pliure)} : à regarder)` : ''}`)
 }
-const corps = (t: number, couches: Parameters<typeof b.mouvoir>[1] = []) => {
-  b.mouvoir(t, couches)
+const corps = (t: number, couches: Parameters<typeof b.mouvoir>[1] = [], fond = 'repos') => {
+  b.mouvoir(t, couches, fond)
   b.poserPieds()
   b.exprimer({})
   b.yeux(null)
@@ -59,7 +59,9 @@ if (controle.jointes.length) console.log(`Parties jointes par construction (elle
 console.log('\n── 1. Les mouvements de la bibliothèque ──')
 for (const m of b.fiche.mouvements) {
   jouer(`mouvement « ${m.nom} »`, m.genre === 'boucle' ? m.duree : m.duree, (t) => {
-    corps(t, m.genre === 'boucle' ? [] : m.genre === 'pose' ? [{ nom: m.nom, u: t / m.duree }] : [{ nom: m.nom, t }])
+    // une boucle se joue comme fond ; un mouvement qui part d'un autre (plonger, depuis la nage) se joue sur lui
+    if (m.genre === 'boucle') corps(t, [], m.nom)
+    else corps(t, m.genre === 'pose' ? [{ nom: m.nom, u: t / m.duree }] : [{ nom: m.nom, t }], m.fond ?? 'repos')
     b.pendre()
   })
 }

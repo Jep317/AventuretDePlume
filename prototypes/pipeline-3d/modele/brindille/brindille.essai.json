@@ -1,0 +1,283 @@
+{
+ "personnage": "brindille",
+ "pieces": [],
+ "points": 26602,
+ "jointes": [],
+ "lignes": [
+  {
+   "quoi": "mouvement « repos »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "mouvement « pencher »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.009365217421068085
+  },
+  {
+   "quoi": "mouvement « saluer »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.023475452371745933
+  },
+  {
+   "quoi": "mouvement « oui »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.003640660922602795
+  },
+  {
+   "quoi": "mouvement « non »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "mouvement « joie »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.02887152483642999
+  },
+  {
+   "quoi": "mouvement « triste »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.004184834738427025
+  },
+  {
+   "quoi": "mouvement « hausser »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "mouvement « etirer »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.030009236882319407
+  },
+  {
+   "quoi": "mouvement « sursauter »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.007058068236730436
+  },
+  {
+   "quoi": "mouvement « incliner »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.01047442591903704
+  },
+  {
+   "quoi": "mouvement « accroupir »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.028670088105198357
+  },
+  {
+   "quoi": "mouvement « montrerL »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.008271616939200206
+  },
+  {
+   "quoi": "mouvement « montrerR »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.008800292677548331
+  },
+  {
+   "quoi": "mouvement « trepigner »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.004437055937055161
+  },
+  {
+   "quoi": "mouvement « balancer »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "mouvement « battre »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.0249502214324374
+  },
+  {
+   "quoi": "mouvement « derriere »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "mouvement « nager »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.03441457707045993
+  },
+  {
+   "quoi": "mouvement « plonger »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.032297763958883056
+  },
+  {
+   "quoi": "mouvement « queue »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.003751246123614341
+  },
+  {
+   "quoi": "expression « neutre »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « content »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « surpris »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « triste »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « fache »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « endormi »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "bouche grande ouverte, tête baissée",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.0349625648250069
+  },
+  {
+   "quoi": "regard au bout de sa course",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  }
+ ],
+ "articulations": [
+  {
+   "os": "head",
+   "axe": "x",
+   "de": -0.3,
+   "a": 0.5,
+   "propreDe": -0.3,
+   "propreA": 0.5,
+   "bute": ""
+  },
+  {
+   "os": "head",
+   "axe": "y",
+   "de": -0.7,
+   "a": 0.7,
+   "propreDe": -0.7,
+   "propreA": 0.7,
+   "bute": ""
+  },
+  {
+   "os": "chest",
+   "axe": "x",
+   "de": -0.1,
+   "a": 0.3,
+   "propreDe": -0.1,
+   "propreA": 0.3,
+   "bute": ""
+  },
+  {
+   "os": "foreArmL",
+   "axe": "charnière",
+   "de": 0,
+   "a": 1.9,
+   "propreDe": 0,
+   "propreA": 0.38,
+   "bute": "peau (hips) × foreArmL.avantbrasL"
+  },
+  {
+   "os": "upperArmL",
+   "axe": "z",
+   "de": -0.5,
+   "a": 1.6,
+   "propreDe": -0.075,
+   "propreA": 1.6,
+   "bute": "peau (hips) × foreArmL.avantbrasL"
+  },
+  {
+   "os": "upperArmL",
+   "axe": "x",
+   "de": -1.5,
+   "a": 0.6,
+   "propreDe": -1.5,
+   "propreA": 0.6,
+   "bute": ""
+  },
+  {
+   "os": "handL",
+   "axe": "charnière",
+   "de": -0.7,
+   "a": 0.7,
+   "propreDe": -0.7,
+   "propreA": 0.7,
+   "bute": ""
+  },
+  {
+   "os": "foreArmR",
+   "axe": "charnière",
+   "de": 0,
+   "a": 1.9,
+   "propreDe": 0,
+   "propreA": 0.38,
+   "bute": "peau (hips) × foreArmR.avantbrasR"
+  },
+  {
+   "os": "upperArmR",
+   "axe": "z",
+   "de": 0.5,
+   "a": -1.6,
+   "propreDe": 0.075,
+   "propreA": -1.6,
+   "bute": "peau (hips) × foreArmR.avantbrasR"
+  },
+  {
+   "os": "upperArmR",
+   "axe": "x",
+   "de": -1.5,
+   "a": 0.6,
+   "propreDe": -1.5,
+   "propreA": 0.6,
+   "bute": ""
+  },
+  {
+   "os": "handR",
+   "axe": "charnière",
+   "de": -0.7,
+   "a": 0.7,
+   "propreDe": -0.7,
+   "propreA": 0.7,
+   "bute": ""
+  }
+ ]
+}

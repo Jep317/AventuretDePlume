@@ -69,7 +69,8 @@ export interface Fiche {
   /** La vitesse de ses syllabes quand il parle (1 par défaut) : à passer à Personnage.parole. */
   parole?: { rythme: number }
   souples: FicheSouple[]
-  mouvements: { nom: string; genre: 'boucle' | 'pose' | 'geste'; duree: number; quoi: string }[]
+  /** pieds 'libres' : ni la fabrique ni poserPieds ne les gardent au sol (nage) ; fond : le mouvement de fond sur lequel il se joue. */
+  mouvements: { nom: string; genre: 'boucle' | 'pose' | 'geste'; duree: number; quoi: string; pieds?: 'libres'; fond?: string }[]
   volumes: FicheVolume[]
   brasAuRepos: number
   taille: number
@@ -122,7 +123,7 @@ interface Chaine {
   fb0: Quaternion
 }
 interface Piste { repos?: Interpolant; depart?: Quaternion }
-interface Clip { duree: number; genre: string; os: Map<string, { val: Interpolant; depart: Quaternion }>; bassin?: { val: Interpolant; depart: Vector3 } }
+interface Clip { duree: number; genre: string; libres: boolean; os: Map<string, { val: Interpolant; depart: Quaternion }>; bassin?: { val: Interpolant; depart: Vector3 } }
 export interface Volume { v: FicheVolume; os: Bone; local: Matrix4; a: Vector3; b: Vector3; f?: Vector3; piece?: string }
 
 interface PiecePortee { peau: SkinnedMesh; fiche: FichePiece; os: Bone[]; parents: Bone[]; reposSource: Map<string, Matrix4> }
@@ -170,6 +171,8 @@ export class Personnage {
   private souples: (FicheSouple & { ignore: boolean[][] })[] = []
   /** Assis (Personnage.asseoir) : null s'il est debout. */
   assise: Assise | null = null
+  /** Le mouvement du moment laisse les pieds libres (nage) : poserPieds() ne les remet pas au sol. */
+  piedsLibres = false
 
   constructor(scene: Group, clips: AnimationClip[], fiche: Fiche) {
     this.fiche = fiche
@@ -209,8 +212,9 @@ export class Personnage {
     // poses sont relues à chaque image, sans mémoire : la même heure donne toujours la même pose,
     // quoi que le tableau ait posé avant.
     const genre = new Map(fiche.mouvements.map((m) => [m.nom, m.genre]))
+    const libres = new Set(fiche.mouvements.filter((m) => m.pieds === 'libres').map((m) => m.nom))
     for (const c of clips) {
-      const clip: Clip = { duree: c.duration, genre: genre.get(c.name) ?? 'geste', os: new Map() }
+      const clip: Clip = { duree: c.duration, genre: genre.get(c.name) ?? 'geste', libres: libres.has(c.name), os: new Map() }
       for (const k of c.tracks) {
         const [nom, quoi] = k.name.split('.')
         const val = (k as unknown as { createInterpolant(r?: unknown): Interpolant }).createInterpolant(undefined)
@@ -371,7 +375,9 @@ export class Personnage {
    * À appeler avant tout le reste (mains, pieds, visage).
    */
   mouvoir(t: number, couches: Couche[] = [], fond = 'repos'): void {
-    const f = this.clips.get(fond)!
+    const f = this.clips.get(fond)
+    if (!f) throw new Error(`${this.fiche.nom} n'a pas le mouvement « ${fond} ».`)
+    this.piedsLibres = f.libres
     const tr = ((t % f.duree) + f.duree) % f.duree
     for (const k of this.pistes) {
       const p = f.os.get(k.nom)
@@ -389,6 +395,7 @@ export class Personnage {
       const poids = c.poids ?? 1
       const tc = c.u !== undefined ? Math.min(Math.max(c.u, 0), 1) * clip.duree : Math.min(Math.max(c.t ?? 0, 0), clip.duree)
       if (tc <= 0 || poids <= 0) continue
+      if (clip.libres) this.piedsLibres = true
       for (const [nom, p] of clip.os) {
         const os = this.os[nom]
         if (!os) continue
@@ -565,6 +572,7 @@ export class Personnage {
 
   /** Garde les pieds posés là où ils étaient au repos : la jambe suit le bassin. */
   poserPieds(): void {
+    if (this.piedsLibres) return                 // dans l'eau : les jambes jouent le mouvement
     const A = this.assise
     for (const c of ['L', 'R'] as const) {
       const p = this.fiche.pieds[c]

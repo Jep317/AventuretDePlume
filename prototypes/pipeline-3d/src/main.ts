@@ -63,6 +63,19 @@ const sol = new Mesh(new CircleGeometry(4.5, 48), new MeshStandardMaterial({ col
 sol.rotation.x = -Math.PI / 2
 sol.receiveShadow = true
 monde.add(sol)
+// L'eau de l'atelier, pour les mouvements de nage : sa surface est à y = 0 (la règle de l'eau, mouvements.py).
+const eau = new Mesh(new CircleGeometry(4.5, 48), new MeshStandardMaterial({ color: '#4F8FA8', roughness: 0.25, transparent: true, opacity: 0.62, depthWrite: false }))
+eau.rotation.x = -Math.PI / 2
+eau.visible = false
+monde.add(eau)
+let dansEau = false
+function montrerEau(oui: boolean): void {
+  if (oui === dansEau) return
+  dansEau = oui
+  eau.visible = oui
+  sol.visible = !oui
+  cadrer(vueCourante)               // le nageur est plus bas : la caméra descend avec lui
+}
 
 const images = new Map<string, Texture>()
 async function image(chemin: string): Promise<Texture> {
@@ -214,15 +227,16 @@ function cadrer(nom: string): void {
     ? { face: [C.x + 0.5 * k, H * 0.75, C.z - 3.3 * k, C.x, H * 0.5, C.z], large: [C.x - 0.45 * k, H * 1.0, C.z - 4.6 * k, C.x - 0.28 * k, H * 0.45, C.z],  cote: [C.x + 3.3 * k, H * 0.7, C.z - 0.3, C.x, H * 0.5, C.z], main: [C.x + 0.9 * k, H * 0.75, C.z - 1.3 * k, C.x - 0.2 * k, H * 0.45, C.z - 0.1], visage: [C.x + 0.25 * Math.max(k, 0.8), H * 0.9, C.z - 1.5 * Math.max(k, 0.8), C.x, H * 0.8, C.z], profil: [C.x + 1.3 * Math.max(k, 0.8), H * 0.8, C.z - 0.3 * k, C.x, H * 0.8, C.z - 0.3 * k] }
     : { face: [C.x + 1.5, 1.25, C.z - 3.4, C.x - 0.05, 0.66 * Math.max(k, 0.85), C.z - 0.15], cote: [C.x + 3.6, 1.0, C.z - 0.35, C.x, 0.6, C.z - 0.25], main: [C.x + 0.85, 1.05, C.z - 1.25, C.x - 0.13, 0.62, C.z - 0.38], visage: [C.x + 0.35 * k, H * 0.92, C.z - 1.55 * k, C.x, H * 0.8, C.z] }
   const v = V[nom] ?? V.face
-  camera.position.set(v[0], v[1], v[2])
-  orbit.target.set(v[3], v[4], v[5])
+  const bas = dansEau ? H * 0.45 : 0
+  camera.position.set(v[0], v[1] - bas, v[2])
+  orbit.target.set(v[3], v[4] - bas, v[5])
   orbit.update()
   document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((x) => x.classList.toggle('actif', x.dataset.vue === nom))
 }
 
 // ─── L'atelier : mouvements, expressions, tenues, vestiaire, objets ──────────────────────────────
 const NOMS: Record<string, string> = { '': 'sans vêtement', neutre: 'neutre', content: 'content', surpris: 'surpris', triste: 'triste', fache: 'fâché', endormi: 'endormi' }
-const MVT: Record<string, string> = { repos: 'repos', pencher: 'se pencher', saluer: 'saluer', oui: 'oui', non: 'non', joie: 'joie', triste: 'triste', hausser: 'hausser les épaules', etirer: "s'étirer", sursauter: 'sursauter', incliner: "s'incliner", accroupir: "s'accroupir", montrerL: 'montrer (gauche)', montrerR: 'montrer (droite)', trepigner: 'trépigner', balancer: 'se balancer', derriere: 'regarder derrière', battre: 'battre des ailes' }
+const MVT: Record<string, string> = { repos: 'repos', pencher: 'se pencher', saluer: 'saluer', oui: 'oui', non: 'non', joie: 'joie', triste: 'triste', hausser: 'hausser les épaules', etirer: "s'étirer", sursauter: 'sursauter', incliner: "s'incliner", accroupir: "s'accroupir", montrerL: 'montrer (gauche)', montrerR: 'montrer (droite)', trepigner: 'trépigner', balancer: 'se balancer', derriere: 'regarder derrière', battre: 'battre des ailes', nager: 'nager', plonger: 'plonger', queue: 'coup de queue' }
 const PREMIERS = ['repos', 'pencher', 'saluer', 'oui', 'non', 'joie', 'triste']
 /** Les six pièces du vestiaire d'essai (les autres sont la tenue de nuit de la scène). */
 const VESTIAIRE = ['casquette', 'lunettes', 'echarpe', 'sac_dos', 'sacoche', 'bottes']
@@ -404,7 +418,8 @@ function poserSeul(): void {
   const m = ici.m
   const tm = ici.t
   const couches = m.genre === 'boucle' ? [] : m.genre === 'pose' ? [{ nom: m.nom, u: lisse(tm / m.duree) - lisse((tm - m.duree - 1.2) / m.duree) }] : [{ nom: m.nom, t: tm }]
-  b.mouvoir(tm, couches)
+  b.mouvoir(tm, couches, m.genre === 'boucle' ? m.nom : m.fond ?? 'repos')
+  montrerEau(b.piedsLibres)
   if (atelier.suite && m.nom !== dernier) { dernier = m.nom; panneau() }
   b.poserPieds()
   const clin = Math.max(0, 1 - Math.abs((t % 3.1) - 0.4) / 0.09)

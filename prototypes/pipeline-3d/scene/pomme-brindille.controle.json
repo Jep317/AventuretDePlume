@@ -1,0 +1,122 @@
+{
+ "nom": "Brindille prend la pomme sur la table basse, la regarde, la repose",
+ "images": 696,
+ "points": 26602,
+ "traversees": 0,
+ "endroits": [],
+ "pliures": [
+  {
+   "quoi": "pliure (upperArmR) × foreArmR.avantbrasR",
+   "max": 0.01986443266377166,
+   "duree": 1.25,
+   "quand": 9.883333333333333
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.paumeR",
+   "max": 0.019026700366861653,
+   "duree": 8.35,
+   "quand": 9.616666666666667
+  },
+  {
+   "quoi": "pliure (foreArmR) × upperArmR.brasR",
+   "max": 0.01523157264836662,
+   "duree": 1.25,
+   "quand": 9.883333333333333
+  },
+  {
+   "quoi": "pliure (chest) × upperArmR.brasR",
+   "max": 0.014475379598264556,
+   "duree": 5.25,
+   "quand": 4.483333333333333
+  },
+  {
+   "quoi": "pliure (handR) × foreArmR.avantbrasR",
+   "max": 0.013990117017644209,
+   "duree": 5.133333333333333,
+   "quand": 9.533333333333333
+  },
+  {
+   "quoi": "pliure (head) × chest.buste",
+   "max": 0.013385557554220254,
+   "duree": 8.933333333333334,
+   "quand": 6.05
+  },
+  {
+   "quoi": "pliure (chest) × head.tete",
+   "max": 0.010160774023954678,
+   "duree": 8.65,
+   "quand": 6.05
+  },
+  {
+   "quoi": "pliure (upperArmR) × chest.buste",
+   "max": 0.009628079432995512,
+   "duree": 4.5,
+   "quand": 4.483333333333333
+  },
+  {
+   "quoi": "pliure (chest) × head.museau",
+   "max": 0.008528132199769792,
+   "duree": 8.6,
+   "quand": 6.083333333333333
+  },
+  {
+   "quoi": "pliure (chest) × head.machoire",
+   "max": 0.004554767382548242,
+   "duree": 6.75,
+   "quand": 6.116666666666666
+  }
+ ],
+ "prise": 0.00000651080555668909,
+ "glisse": 8.25009960730177e-7,
+ "horsPortee": 0,
+ "poignet": 1.1961606115325178,
+ "choix": {
+  "plan": {
+   "elev": 0.87,
+   "azim": 0.5,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0.03,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "penche": 0.3,
+  "fermeture": {
+   "doigts": [
+    0.8700000000000006,
+    0.7000000000000004,
+    0.8700000000000006
+   ],
+   "pouce": 1.0000000000000007
+  },
+  "ecartPaume": 0.05224,
+  "portee": 0.9230695641893157
+ },
+ "recherche": {
+  "plan": {
+   "elev": 0.87,
+   "azim": 0.5,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0.03,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "trouve": true,
+  "essayes": 7,
+  "tours": 0,
+  "secondes": 13.5,
+  "reste": []
+ },
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.007595700340876742,
+ "secondes": 23.4,
+ "propre": true
+}

@@ -317,6 +317,8 @@ export class Controle {
       const actives = seulement ? c.parties.map(seulement) : null
       // À plusieurs, chaque défaut dit de qui est la peau.
       const qui = this.corps.length > 1 ? `${c.id} : ` : ''
+      // Qui nage a l'eau à y = 0 (mouvements.py) : son corps passe dessous, il n'y a pas de sol à traverser.
+      const nage = this.T.persos.get(c.id)?.piedsLibres ?? false
       c.peaux.forEach((s, si) => {
         this.replacer(s)
         const repos = c.repos[si]
@@ -325,7 +327,7 @@ export class Controle {
           const x = s.W[i * 3], y = s.W[i * 3 + 1], z = s.W[i * 3 + 2]
           const pi = s.PI[i]
           if (actives && !actives[pi]) continue
-          if (-y > SEUIL) note(`${qui}peau (${c.parties[pi]}) × sol`, -y)
+          if (!nage && -y > SEUIL) note(`${qui}peau (${c.parties[pi]}) × sol`, -y)
           for (const j of c.autres) {
             const d = -this.sdf(j, x, y, z)
             if (d > this.SV[j]) note(`${qui}peau (${c.parties[pi]}) × ${nom(j)}`, d)

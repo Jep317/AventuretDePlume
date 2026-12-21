@@ -555,8 +555,13 @@ def cles(scene, o, ao, mouvements):
             q = Quaternion(Vector(B3(unit(axis))), angle) @ q
         return q
 
-    def key(frame, pose):
-        """Une pose : pour chaque os, des rotations (axe du jeu, angle) et un déplacement, par rapport au repos."""
+    def key(frame, pose, libres=False):
+        """Une pose : pour chaque os, des rotations (axe du jeu, angle) et un déplacement, par rapport au repos.
+        libres : les pieds ne restent pas posés (nage) ; la contrainte qui les garde au sol est coupée."""
+        for nom in 'LR':
+            for c in (ao.pose.bones['shin' + nom].constraints[-1], ao.pose.bones['foot' + nom].constraints[-1]):
+                c.influence = 0.0 if libres else 1.0
+                c.keyframe_insert('influence', frame=frame)
         for pb in ao.pose.bones:
             if not arm.bones[pb.name].use_deform:
                 continue
@@ -575,9 +580,10 @@ def cles(scene, o, ao, mouvements):
         act = bpy.data.actions.new(mv['nom'])
         ad.action = act
         for f, p in mv['images']:
-            key(f, {k: v for k, v in p.items() if k in o.bones})
+            key(f, {k: v for k, v in p.items() if k in o.bones}, mv.get('pieds') == 'libres')
         faits.append((act, mv['images'][-1][0]))
-        fiche.append(dict(nom=mv['nom'], genre=mv['genre'], duree=round(mv['images'][-1][0] / 30, 4), quoi=mv['quoi']))
+        fiche.append(dict(nom=mv['nom'], genre=mv['genre'], duree=round(mv['images'][-1][0] / 30, 4), quoi=mv['quoi'],
+                          **{c: mv[c] for c in ('pieds', 'fond') if c in mv}))
     bpy.ops.object.mode_set(mode='OBJECT')
     ad.action = None
     for a, fin in faits:
