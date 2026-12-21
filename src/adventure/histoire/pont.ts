@@ -35,6 +35,25 @@ const ELEMENTS_DU_BARRAGE = Object.keys(PLACES_DU_BARRAGE)
 export const PONT_TROIS_VOIES = { MORCEAUX, PLACES_DU_BARRAGE }
 
 export const MOMENTS_PONT: Moment[] = [
+  // ─── Le matin, sur la place : une raison d'aller au moulin (revu le 21/12, validé par Jérémie à 0 h 11) ───
+  // Au loin, des cris qu'on ne comprend pas ; Margot les a entendus ; le courrier de Plume est pour l'autre rive.
+  // L'enfant trouve seul le chemin (le bras « MOULIN » du poteau, ou le chemin) : rien ne le désigne.
+  {
+    id: 'des-cris-au-loin',
+    // Tranche 1 : la tournée (le village du prologue) le joue, juste avant de partir au moulin.
+    tranche: 1,
+    lieu: 'village.place',
+    fois: 'une',
+    ancre: 'fontaine',
+    si: { fait: 'prologue', vaut: 'fini', depuisNuits: 1 },
+    pas: [
+      { t: 'temps', montre: 'le matin, Plume sort de l’auberge ; au loin, des cris étouffés, on ne comprend pas les mots' },
+      { t: 'temps', montre: 'Margot se pose sur la fontaine' },
+      { t: 'dit', qui: 'margot', texte: 'Plume ! Tu entends ? Ça crie, du côté du moulin !' },
+      { t: 'dit', qui: 'plume', texte: 'Et mon courrier est pour l’autre rive… Je vais voir !', consigne: true, cle: 'P0' },
+      { t: 'effets', effets: [{ evenement: 'cris.entendus' }] },
+    ],
+  },
   // ─── La découverte ───
   {
     id: 'le-pont-emporte',

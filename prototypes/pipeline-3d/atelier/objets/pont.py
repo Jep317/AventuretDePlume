@@ -31,6 +31,7 @@ SLOT = 0.2                          # un emplacement de planche (21/12, lot PF :
 TROU = 5 * SLOT / 2                 # le trou du passage : les cinq planches emportées, au milieu ; le reste du passage
                                     # du milieu a tenu (Plume y marche pour aller poser)
 DEMI_Z = (PASSE1 - VOIE0) / 2 + 0.25
+RAMPE, RAMPE_BAS = 0.5, 0.27        # la pente au bout du passage, côté berge (longueur en x, hauteur au pied)
 MILIEU_Z = (PASSE1 + VOIE0) / 2
 
 
@@ -118,6 +119,16 @@ def decrire():
         barriere(o, f'garde_amont{s}', lx0, xb, VOIE0 + 0.04, DESSUS, GARDE_H, K['garde'])
         barriere(o, f'barriere{s}', lx0, xb, PASSE0 + 0.04, PASSE_H, BARRIERE_H, K['garde'], pas=0.8, epais=0.03)
         barriere(o, f'garde_aval{s}', lx0, xb, PASSE1 - 0.04, PASSE_H, GARDE_H, K['garde'])
+        # La pente du passage surélevé, au bout côté berge (Jérémie, 21/12 : « pas de pente pour y monter ou
+        # descendre, ou des marches ») : une rampe de planches du passage jusqu'au chemin (le terrain de la page y
+        # est à ~0,28 m, avec un creux au pied de la culée qu'elle recouvre), sur un massif de terre et de pierre.
+        x0r, x1r = s * (BORD + 0.15), s * (BORD + 0.15 + RAMPE)
+        q = -s * np.arctan2(PASSE_H - RAMPE_BAS, RAMPE)
+        Rz = np.array([[np.cos(q), -np.sin(q), 0], [np.sin(q), np.cos(q), 0], [0, 0, 1]])
+        L = np.hypot(RAMPE, PASSE_H - RAMPE_BAS) / 2
+        o.forme(Bo(f'rampe{s}', None, V((x0r + x1r) / 2, (PASSE_H + RAMPE_BAS) / 2 - EP / 2, (PASSE0 + PASSE1) / 2), V(L, EP / 2, (PASSE1 - PASSE0) / 2 - 0.02), R=Rz,
+                   paint=lattes_x(K['passe'] * 0.96, K['joint_bois'], pas=0.16, bas=-1)))
+        o.forme(Bo(f'rampe_pied{s}', None, V((x0r + x1r) / 2, (RAMPE_BAS - 0.4) / 2, (PASSE0 + PASSE1) / 2), V(RAMPE / 2, (RAMPE_BAS + 0.4) / 2 - EP, (PASSE1 - PASSE0) / 2 - 0.05), paint=pier))
     # Les longerons du milieu, restés sur les piles : on y pose les planches du passage et le tablier de la voie.
     for z in LONGERONS:
         o.forme(Bo(f'longeron_milieu{z}', None, V(0, DESSUS - EP - LONGERON / 2 + (PASSE_H - DESSUS if z > PASSE0 else 0), z), V(PILE_X + PILE_DX * 0.7, LONGERON / 2, 0.08), couleur=K['longeron']))

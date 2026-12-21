@@ -14,7 +14,7 @@ const TABLEAUX: { page: string; bouton: string; titre?: string; enchaine?: boole
   { page: 'arrivee.html', bouton: '⛵ Monter à bord' },
   { page: 'tri.html', bouton: 'Aller à la poste ▶', enchaine: true },
   { page: 'tournee.html', bouton: 'Continuer ▶' },
-  { page: 'pont.html', bouton: 'Aller voir le pont ▶', titre: 'Le lendemain matin…' },
+  { page: 'pont.html', bouton: 'Aller voir le pont ▶', enchaine: true },
 ]
 // La maison : le jeu, à côté de cette page (index.html), ou l'adresse donnée par `#maison=…`.
 const params = new URLSearchParams(location.hash.slice(1))

@@ -37,6 +37,14 @@ export class PassageMargot {
     this.vol.poser()
     this.b.racine.visible = false
   }
+  /** Ailleurs que la poste (deuxième usage, le matin sur la place) : elle arrive en volant par ces points (repère du
+   *  lieu) et s'y pose, sur la fontaine par exemple. */
+  async seposer(points: Vector3[], duree = 1.8): Promise<void> {
+    this.b.racine.visible = true
+    this.b.racine.position.copy(points[0])
+    await this.vol.vers(points, duree)
+    this.vol.poser()
+  }
   /** Une partie neuve : elle n'est plus là. */
   effacer(): void { this.vol.poser(); this.chute = null; this.b.racine.visible = false }
   image(dt: number, t: number, regard: Vector3, bouche: number): void {

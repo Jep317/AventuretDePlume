@@ -231,10 +231,16 @@ const parNom = (TT: Tableau, plus: Record<string, Object3D> = {}) => (nom: strin
 }
 /** Les trois étiquettes de la réconciliation (T5) et le chemin de l'est : ce que la page ajoute aux lieux. */
 const ajouts: Record<string, Object3D> = {}
+/** La pente au bout du passage, côté berge (atelier/objets/pont.py : RAMPE, RAMPE_BAS) : on y pose le pied. */
+const marche = (x: number, z: number) => {
+  const d = Math.abs(x) - 5.55
+  if (z <= 0.36 || z >= 1.36 || d < 0 || d >= 0.5) return 0
+  return PASSE_Y - (d / 0.5) * (PASSE_Y - 0.27)
+}
 const LIEUX: Record<Cle, Lieu> = {
   'riviere.rive-ouest': {
     groupe: ouest, ciel: [30, 330, 700], soleil: [-5, 10, 7], ombre: 12,
-    sol: (x, z) => (Math.abs(x) < 5.6 && z > 0.36 && z < 1.36 ? PASSE_Y : Math.max(0, hauteur(x, z))),
+    sol: (x, z) => (Math.abs(x) < 5.6 && z > 0.36 && z < 1.36 ? PASSE_Y : Math.max(0, hauteur(x, z), marche(x, z))),
     masque: new Masque(), objet: parNom(T, ajouts),
   },
   'riviere.hutte': {
@@ -342,6 +348,7 @@ function lolaALaLucarne(oui: boolean): void {
 /** Arrivée revue (21/12) : où Plume s'arrête pour écouter la dispute de près ; où Firmin monte sur la berge (à côté
  *  d'Augustin, la patte sur le tas). */
 const PRES_DES_POUTRES: [number, number] = [-7.35, 2.75]
+const AU_BOUT_DU_CHEMIN: [number, number] = [-8.3, 0.95]
 const FIRMIN_BERGE: [number, number] = [-6.25, 3.55]
 /** Les deux voisins à leur poutre : Augustin au bout haut (sur la berge), Firmin au bout qui trempe (dans l'eau). */
 function augustinALaPoutre(): void {
@@ -482,8 +489,8 @@ const VUES: Record<string, number[]> = {
   // (le plan dans l'herbe, les trois étiquettes), le pont des piétons.
   poutres: [-8.6, 1.9, 7.4, -4.9, -0.6, 3.1],
   // Arrivée revue (21/12) : Plume au bord, de dos ; plus loin, la dispute aux poutres ; le moulin et sa lucarne.
-  appels: [-9.6, 2.3, 3.6, -5.6, 0.9, 0.6],
-  lili: [-7.6, 1.3, 2.6, -6.1, 0.35, 1.2],
+  appels: [-12.6, 3.3, 5.3, -6.2, 1.2, -0.2],
+  lili: [-6.5, 1.3, 3.0, -8.1, 0.5, 0.9],
   lucarne: [-6.0, 2.4, 1.6, -7.0, 2.95, -3.0],
   passe: [-8.4, 2.1, 6.2, -5.8, 0.2, 3.1],
   pietons: [-3.6, 1.9, 4.6, -0.6, 0.2, 0.8],
@@ -567,8 +574,9 @@ const jouerTous = (ids: string[], g: string) => { for (const id of ids) void gen
 async function temps(m: Moment, montre: string): Promise<void> {
   noter(`(temps) ${montre}`)
   if (montre.startsWith('Plume arrive en courant')) {
-    void voir('dispute', 2.2)
-    await sautiller(plume, [auSol(-7.4, 0.86), auSol(-6.4, 1.05)])
+    // Arrivée revue (21/12) : Plume s'arrête au bout du chemin ; la dispute est plus loin, aux poutres.
+    void voir('appels', 2.2)
+    await sautiller(plume, [auSol(...AU_BOUT_DU_CHEMIN)])
     lacets.set(plume, 1.9)
     void gens.get('plume')!.vie.jouer('sursauter')
     await attendre(1.4)
@@ -1310,6 +1318,8 @@ async function revenirAuPont(titres: string[] = []): Promise<void> {
   if (ici !== 'riviere.rive-ouest') {
     await changerDeLieu('riviere.rive-ouest', 'arrivee', [-10.5, 0.86, Math.PI / 2], titres, [['augustin', PLACES.augustinT1.x, PLACES.augustinT1.z, 1.3]])
     await sautiller(plume, [auSol(-8.6, 0.86), auSol(...CARREFOUR)], 0.4)
+  } else if (propose('la-dispute')) {
+    // Avant la dispute, Plume reste où elle écoute (au bout du chemin) : on choisit d'où l'on est.
   } else if (!chezPlume()) {
     // Depuis la rive est (après la traversée) : Plume repasse le pont ; Augustin revient près de son moulin.
     const surPont = plume.racine.position.x > -5.6
@@ -1584,5 +1594,7 @@ window.pont = {
   figer: () => R.renderer.setAnimationLoop(null),
   avancer: (s: number, pas = 1 / 30) => { for (let t = 0; t < s; t += pas) image(pas); R.renderer.render(R.monde, R.camera) },
   rendre: () => R.renderer.render(R.monde, R.camera),
+  /** Pour regarder un endroit précis (captures) : [œil x, y, z, cible x, y, z]. */
+  poserVue: (v: number[]) => { cam.poser(v); R.renderer.render(R.monde, R.camera) },
   boite: (nom: string) => { const o = LIEUX[ici].objet(nom)?.racine as Object3D | undefined; return o ? new Box3().setFromObject(o) : null },
 }
