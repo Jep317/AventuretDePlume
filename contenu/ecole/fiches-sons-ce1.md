@@ -229,5 +229,7 @@ Autres écritures présentes, peut-être pas encore utilisées par l'aventure : 
 **y = [i]** (un stylo, un pyjama), **k** (un képi, le ski, un anorak), **dd** (une addition).
 Restent absentes : œu, ain, ein (« une reine » se lit [è]).
 
-À confirmer par Jérémie avant de les compter dans le socle : l'enfant a vu ces mots, ce qui ne prouve pas
-qu'il lit ces écritures dans un mot nouveau.
+**Décidé par Jérémie le 21/12** : ce qui est sur les fiches, l'enfant s'est entraîné à le lire. Les mots des
+tableaux (et quelques mots des comptines) sont donc ajoutés au socle de LECTURE de l'aventure, comme huit
+sources intégrées `fs-*` dans `src/adventure/socle/sources.ts`. Rien pour l'écriture ni les dictées.
+L'histoire, moins maîtrisée, n'est pas ajoutée au socle : elle donne seulement des idées.
