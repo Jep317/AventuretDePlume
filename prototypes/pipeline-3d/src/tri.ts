@@ -409,13 +409,18 @@ async function jouerDit(n: number, moment: string, pas: Extract<Pas, { t: 'dit' 
     await dire(pas.qui, pas.texte)
     return
   }
-  if (moment === 'la-sacoche' && ensuite.some((p) => p.t === 'geste')) {
-    // Barnabé grogne (« Une chouette facteur ? ») : il hausse les épaules ; la caméra s'approche.
-    void vieBarnabe.jouer('hausser', 0.8)
+  if (moment === 'la-sacoche' && pas.cle === 'B1') {
+    // Barnabé se présente blessé : la caméra s'approche ; ceux qui écoutent regardent celui qui parle.
     void cam.aller(VUES.jeu, 2.2)
-    await dire(pas.qui, pas.texte)
-    return
   }
+  if (moment === 'la-sacoche' && pas.cle === 'B7') {
+    // Barnabé grogne (« Une chouette facteur ? ») : il hausse les épaules.
+    void vieBarnabe.jouer('hausser', 0.8)
+  }
+  if (moment === 'la-sacoche' && (pas.cle === 'B5' || pas.cle === 'B6')) { humeur.barnabe = { triste: 0.6 }; if (pas.cle === 'B6') void vieBarnabe.jouer('triste', 0.8) }
+  if (moment === 'la-sacoche' && pas.cle === 'B9') { humeur.barnabe = { content: 0.3 }; void vieBarnabe.jouer('oui', 0.7) }
+  if (moment === 'la-sacoche' && pas.cle?.startsWith('PB')) humeur.plume = pas.cle === 'PB3' ? { content: 0.8 } : pas.cle === 'PB2' ? { triste: 0.5 } : { surpris: 0.4 }
+  if (moment === 'la-sacoche' && pas.cle === 'B7') humeur.barnabe = { fache: 0.25 }
   if (moment === 'fin-du-tri') {
     void cam.aller(VUES.large, 2.6)
     humeur.barnabe = { content: 0.3 }
