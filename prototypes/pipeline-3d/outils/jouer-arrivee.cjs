@@ -2,7 +2,8 @@
 // un vrai navigateur, laisse dérouler l'ouverture en mer (dialogue d'Ondine et Plume, une capture par réplique),
 // puis le moteur (bateau, saut, Margot, la lettre sortie), attend que le
 // texte de la lettre soit à l'écran, vérifie qu'il vient des fiches, TOUCHE « J'ai lu » comme l'enfant, et
-// attend la fin (le moteur a joué « arrivee » et propose la poste). Il prend des captures en route.
+// TOUCHE le chemin de la poste dans l'image (le panneau, la rue : pas de bouton), et attend la fin (le moteur a joué
+// « arrivee » et propose la poste). Il prend des captures en route.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-arrivee.cjs [--captures dossier] [--taille 1280x720] [--version P1|P3|P5]
 const { chromium } = require('playwright')
 const path = require('node:path')
@@ -51,10 +52,11 @@ fs.mkdirSync(dossier, { recursive: true })
   await capture('lettre-a-lire')
   bilan.push(`lettre sortie et montrée ; texte (${version}) : « ${e1.texte} »`)
   if (await p.isHidden('#reentendre')) throw new Error('pas de bouton pour réentendre la consigne')
-  await p.click('#continuer')
+  await p.click('#continuer', { force: true })   // le bouton s'anime (il attend) : jamais « stable »
   // Après la lecture : Margot répond, Plume remercie, le coup de vent, Margot s'envole derrière les lettres (R8a), Plume la rappelle (R8b).
   for (let i = 0; i < 800 && !(await etat()).fin; i++) {
     const e = await etat()
+    if (e.etape === 'chemin' && (await p.evaluate(() => window.arrivee.ouverts())).length) break
     if (e.bulle && !vues.has(e.bulle)) {
       vues.add(e.bulle)
       await capture(`apres-lecture-${String(vues.size).padStart(2, '0')}`)
@@ -62,7 +64,24 @@ fs.mkdirSync(dossier, { recursive: true })
     }
     await p.waitForTimeout(150)
   }
-  if (![...vues].some((x) => x.startsWith('Oh ! Des lettres qui volent'))) throw new Error("Margot n'a pas vu les lettres s'envoler (R8a)")
+  // La bulle de R8a peut passer entre deux coups d'œil (muet, accéléré) : le journal du moteur la garde.
+  const dit = [...vues].join('\n') + (await p.evaluate(() => document.querySelector('#journal').textContent))
+  if (!dit.includes('Oh ! Des lettres qui volent')) throw new Error("Margot n'a pas vu les lettres s'envoler (R8a)")
+  // Aller à la poste : pas de bouton, l'enfant touche le chemin dans l'image (le panneau à l'enveloppe, la rue).
+  await p.waitForFunction(() => window.arrivee.ouverts().length > 0, null, { timeout: 120000 })
+  const ouverts = await p.evaluate(() => window.arrivee.ouverts())
+  if (ouverts.join() !== 'village.place') throw new Error(`au quai, ce qui se touche : ${ouverts.join(', ')} (attendu : le chemin de la poste)`)
+  await p.waitForTimeout(2500)
+  await capture('chemin-de-la-poste')
+  const ou = await p.evaluate(() => window.arrivee.ecran('village.place'))
+  if (!ou) throw new Error("le chemin de la poste n'est pas dans l'image")
+  // Rien ne brille au repos ; à la souris, le survol éclaire et met la main.
+  await p.mouse.move(ou.x, ou.y)
+  await p.waitForTimeout(200)
+  if (await p.evaluate(() => document.querySelector('#vue').style.cursor) !== 'pointer') throw new Error('pas de main au survol du chemin de la poste')
+  await capture('chemin-survol')
+  await p.mouse.click(ou.x, ou.y)
+  bilan.push(`chemin de la poste touché en ${Math.round(ou.x)}, ${Math.round(ou.y)}`)
   await p.waitForFunction(() => window.arrivee.etat().fin, null, { timeout: 120000 })
   const e2 = await etat()
   if (!e2.joues.arrivee) throw new Error('le moteur n\'a pas compté l\'arrivée comme jouée')

@@ -1040,6 +1040,13 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
 - Refaire : `PAGE=<page> npx vite build` pour jouer, arrivee, tri, tournee ; à la racine `VITE_PROLOGUE_3D=jouer.html npx vite build --outDir /tmp/jeu` ; copier dans `apercus/prologue/` ; robot `node outils/jouer-prologue.cjs [--pixel7]` (part du jeu, touche le bateau, joue jusqu'au choix du soir).
 - Retours de Jérémie (21/12, après essai) : ce qui se met entre la caméra et la scène se cache (src/masque.ts, commun aux lieux dehors : par objet du décor, sauf sol, reliefs et petites choses) ; habitants de la rue à des places et des poses différentes (`lacet` en plus à une place, tableau.ts ; répertoires de vie par habitant) ; la lettre du tilleul se touche elle-même, pas l'arbre (les petites choses : au moins 30 cm pour le doigt) ; passages d'un lieu (`acces` dans le fichier de lieu : le portillon de l'aire de jeux, à l'aller et au retour) ; une réplique qui annonce un geste se dit avant lui (« Je m'envole ! ») ; une lettre trouvée disparaît au moment où elle est prise ; voir de près en longeant (`pres` : la rue, une lettre en main, flèches ◀ ▶) ; étiquettes des boîtes de la rue agrandies, au-dessus de la fente (sous elle, la poignée traversait le nom) ; sauts de promenade plus vifs (vie.ts VIF).
 
+### Aller à la poste en touchant le décor (21/12)
+- Demande de Jérémie : plus de bouton « Aller à la poste ▶ » entre le quai et la poste ; depuis le quai du début, on touche le décor (le panneau, la route) en direction de la poste, avec ce qui sert déjà aux déplacements.
+- Fin de l'arrivée (src/arrivee.ts) : après « Margot, attends ! », la caméra montre Plume, le poteau et la rue pavée ; la navigation commune (src/navigation.ts) montre le touchable `village.place` de `scene/quai.lieu.json` (le bras à l'enveloppe et la rue) ; survol à la souris seulement, Plume regarde le panneau, rien ne désigne. Au toucher : petits sauts par le chemin du fichier de lieu, fondu.
+- jouer.html : un tableau marqué `enchaine` (la poste) part seul dès qu'il est chargé, sans bouton (le toucher dans l'image du tableau d'avant suffit : le cadre a `allow="autoplay"`, la page a déjà été touchée). Son bouton ne sert que si l'on commence par lui (`#tableau=tri`).
+- *Corrigé à la source* : le poteau du quai déclare ses bras comme zones (`bras.poste`, `bras.port`, atelier/objets/quai_poteau.py), comme celui de la place ; la tournée s'en sert aussi (le bras au bateau mène au ponton).
+- Robots : jouer-arrivee et jouer-prologue touchent le chemin à l'écran (`arrivee.ouverts()`, `arrivee.ecran(vers)`) ; « J'ai lu » cliqué en force (il s'anime, jamais stable : c'était le rouge ancien de jouer-arrivee).
+
 ### Un seul phare, sur son îlot (21/12)
 - Le phare est sur un rocher au large, à l'ouest du port : à droite en regardant la mer depuis le quai, à gauche de l'île vue du bateau. Il n'est plus dans `quai_ile` : l'ouverture en mer pose le même `quai_phare` (scene/quai.decor.json, `scene: mer`, échelle 0,85 pour l'île en miniature). Règle : un repère du paysage est UN objet posé dans chaque scène, jamais redessiné dans un autre.
 
@@ -1558,3 +1565,18 @@ rive-ouest : hutte, boulangerie et grenier ont leur propre repère).
   berge à l'ordinateur : verts. Déjà rouges avant la réunion (pas causés par elle) : berge au doigt 915x412 (« lâcher trop tôt :
   avance 0 », aussi sur p1972z seule) et jouer-arrivee seul (« Margot n'a pas vu les lettres s'envoler » ; la page est identique
   octet pour octet à celle de 44a755, et le prologue complet, qui passe par l'arrivée, est vert).
+
+### Barnabé montre ce dont il parle (poste, B4 « le pire, c'est ça », 21/12)
+
+- *Besoin* : Jérémie : « quand Barnabé dit le pire c'est ça, il ne montre rien de la main ». La réplique (fiche : « il montre
+  les lettres en vrac ») parle du courrier en retard, mais la pièce n'avait aucune pile de lettres à montrer.
+- *Propre à la scène* (`src/tri.ts`) : un tas de 3 lettres (copies de la lettre du tri) à l'arrière du dessus du casier,
+  une de moins à chaque lettre que Barnabé tend ; à B4 il tient `montrerR`, regarde le tas, Plume aussi, et la caméra
+  passe de côté (vue `montrer`) pour que le bras se lise ; à B6 (sa sœur) la main retombe et la caméra revient.
+- *Généralisé* : `montrerVers(perso, côté, cible, k)` (`src/vie.ts`) : la pose `montrer<côté>` de la bibliothèque ne
+  montre que « devant soi » ; jouée après `vivre()`, cette fonction tourne le bras d'un bloc autour de l'épaule vers une
+  chose précise (un peu plus tendu), dosée par l'avancée de la pose (`Vivant.dose`). À reprendre dès qu'un personnage
+  doit montrer quelque chose (pas une cible à toucher : règle de Jérémie, jamais de doigt qui désigne la réponse).
+- *Leçon* : vu de face, un bras qui montre vers le fond ne se lit pas (raccourci) : changer de vue pour le voir de profil.
+- *Contrôle* : `npx tsx outils/montrer-tas.ts` (Barnabé assis, plâtré, au tas ; compare avec la même scène sans le geste) :
+  propre. Les cases 0, 2 et 5 du tri rejouées avec le tas : mêmes comptes qu'avant.

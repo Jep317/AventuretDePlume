@@ -1,6 +1,7 @@
 # Décor du quai : un poteau indicateur à deux flèches, sans texte. En haut, une flèche vers la droite
 # (+x) avec une enveloppe peinte : la poste ; en bas, une flèche vers la gauche avec un bateau : le
-# port. Origine au pied ; les dessins regardent +z.
+# port. Origine au pied ; les dessins regardent +z. Chaque bras est une zone qu'on touche pour y aller
+# (navigation commune : la fin de l'arrivée, la tournée).
 import numpy as np
 
 from fabrique.base import Bo, Cy, V
@@ -35,4 +36,5 @@ def decrire():
     for nom, y, s, p in (('poste', 0.78, 1, poste), ('port', 0.6, -1, port)):
         o.forme(Bo(f'planche_{nom}', None, V(s * 0.12, y, 0), V(0.12, 0.05, 0.01), paint=p))
         o.forme(Bo(f'pointe_{nom}', None, V(s * 0.24, y, 0), V(0.0354, 0.0354, 0.01), R=np.array([[np.cos(0.785), -np.sin(0.785), 0], [np.sin(0.785), np.cos(0.785), 0], [0, 0, 1]]), couleur=K['planche']))
+        o.zone(f'bras.{nom}', [s * 0.14, y, 0], [0.16, 0.06, 0.16])
     return o
