@@ -1587,3 +1587,46 @@ rive-ouest : hutte, boulangerie et grenier ont leur propre repère).
 - *Propre à la scène* : banc du capitaine plus bas (assise 0,15 + coussin : le bas du bassin de la tortue est à 0,25 m ; un siège plus haut que le bassin le laisse debout, traversé), planche derrière ses jambes, rame du dossier à 0,29 m derrière lui (sa carapace dépasse de 0,23 m). Leçon : avant d'asseoir un personnage, comparer la hauteur du siège au bas de son bassin et la profondeur du dossier à son dos.
 - *Propre à la scène* : quai.decor.json, passage libre x -1,4 à -3,4, z 0,3 à 0,9 (écrit dans sa règle) ; séchoir à filet retiré (le bout du quai a déjà le sien), casier, ancre et seau déplacés vers l'avant ; corde du bout du quai mise contre la bitte. quai.lieu.json : vue décalée de 0,4 m à gauche (l'entrée de la jetée se voit), touchable = tout le passage + la jetée `quai_bout` (survol seulement).
 - Outil : `window.tournee.regarder(px, py, pz, tx, ty, tz)` pose la caméra ailleurs (vue de haut d'un lieu) pour juger un passage, après `figer()`.
+### Le moteur de la rive est (lot RM, 21/12) : ce que les pages jouables y trouvent
+
+Fiches : `src/adventure/histoire/rive-est.ts` (moments et défis), éléments et objets dans `monde.ts`. Tests :
+`rive-est.test.ts`. Ce que les lots JR, JC, JD, JE doivent savoir :
+- **Toutes les arrivées mènent à la halte** (`riviere.rive-est`) : la première fois, `vers-la-halte.lisiere` et
+  `vers-la-halte.plage` (auto) font `aller: riviere.rive-est` ; puis `a-la-halte` (auto) donne `lettre.gisele` et
+  `lettre.anatole` et écrit `halte.atteinte`. Une page qui arrive à la lisière ou à la crique doit donc suivre le
+  moteur jusqu'à la halte (fondu ou marche par le sentier). Nouvelle sortie : `riviere.hutte` ↔ `riviere.rive-est`
+  `par: 'passerelle'` (le chemin de berge) ; l'ancienne `rive-ouest → rive-est` reste (la page du pont s'en sert).
+- **Ancres de la halte** (éléments du moteur) : `longue-vue` (moment `regarder-au-loin`, issue `regarde`), `poteau`
+  (cases `foret`, `alpage`, `montagne`, `observatoire` ; moments `poteau-de-l-est` puis `adresse.gisele`,
+  `adresse.anatole`, objet = la lettre, défi par objet), `station` (cases `beau`, `variable`, `pluie`, `tempete` ;
+  état `tempete` le soir, sinon `variable` ; moment `le-barometre`, `quand: soir`), `butoir` (case `panneau`,
+  « Fin de la ligne. La suite, à pied ! »). Les étiquettes viennent des fiches : la page ne les écrit pas elle-même.
+- **Margot** : `le-barometre` finit par l'alerte (RE6, RE7) ; ailleurs le soir, `margot-annonce-la-tempete` (auto, RE8).
+  Les deux écrivent `tempete.annoncee` : c'est l'accroche de la nuit de tempête (à écrire).
+- **Grottes** : seule Mamie ouvre la galerie (la capacité « éclairer » n'ouvre plus rien) ; RD1 « Il fait trop noir… »
+  dans `entree-des-grottes`, avant la cloche.
+- Répliques RE1 à RE8 et RD1, adresses, mot du professeur, panneau : PROPOSÉS, à relire en jeu.
+
+### La rive est jouable : la halte et la lisière (lot JR, 21/12)
+
+Page `rive-est.html` (`src/rive-est.ts`), branchée sur le moteur de la rive est (lot RM). Robot : `outils/jouer-rive-est.cjs
+--arrivee pont|passerelle|radeau|grottes|crique [--tout] [--pixel7]`.
+- **D'où l'on vient** (`src/rive-est-depart.ts`, test `rive-est-depart.test.ts`) : pour chacune des cinq arrivées, le
+  moteur joue la partie pas à pas (comme les tests des fiches) jusqu'au dernier pas, que la page joue elle-même (un
+  `aller`, ou l'issue du geste en cours : la sortie de la galerie, l'amarre larguée). PIÈGE : l'explorateur (`search`)
+  avec un but lointain sur la tranche 3 a pris 12 Go et a été tué ; on ne s'en sert que pour finir le prologue.
+- **Le monde de la halte** est sorti de `halte.ts` au deuxième usage : `src/halte-monde.ts` (terrain, eaux, arbres,
+  Grande Lanterne, aiguille du baromètre, cibles de la longue-vue). La page du décor reste un banc d'essai.
+- **La sacoche** à l'écran est commune au deuxième usage : `src/sacoche.ts` (tournée : noms ; rive est : adresses).
+- **Le panneau du butoir** (« Fin de la ligne… », case des fiches) manquait au modèle : corrigé à la source
+  (`atelier/objets/halte_butoir.py` : piquet, planche, étiquette et zone `panneau`). `bpy` s'installe ici en 2 min.
+- **Le chemin de berge vers la passerelle** (amont) est ajouté à `halte.lieu.json` (`riviere.hutte`) et à
+  `CHEMINS.passerelle` : il quitte la voie après le ponceau et descend vers la rivière, au nord-ouest.
+- Propres à la page (à rendre communs s'ils reviennent) : les zones au sol des fichiers de lieu posées sur le relief
+  (`surLeSol`) ; les étiquettes d'un objet changées en zones à toucher (les mots du baromètre) ; le ciel qui passe au
+  soir (le banc : `attendre` jusqu'au soir) ; Margot qui arrive et repart en volant (`EnVol`).
+- La caméra montre ce qui se touche : toute la clairière au carrefour, le poteau de près quand une lettre est en main,
+  la station pendant son geste. Après une mauvaise réponse (bras, mot), le geste reste ouvert : on retouche.
+- Limites : l'île du lac et son fanal (voie B, à la longue-vue) ne sont pas dans ce décor (un temps seulement) ; Mamie
+  n'est pas montrée à la sortie des grottes, ni le bateau à la crique (lots JD, JE) ; les chemins qui quittent la page
+  (pont, débarcadère, passerelle, crique, grottes) finissent la page ; intertitres des arrivées et fin PROPOSÉS.

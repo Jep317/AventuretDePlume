@@ -1,0 +1,245 @@
+import type { Defi, Moment } from '../noyau/types'
+
+/**
+ * La rive est, la première fois (lot RM, 21/12). Décisions de Jérémie du 21/12 (~21 h 40 à 21 h 58) :
+ * - la halte (le lieu `riviere.rive-est`) est le carrefour de la rive est : TOUTES les arrivées y mènent (pont, passerelle,
+ *   radeau au débarcadère juste dessous, sortie des grottes à la lisière, bateau à la crique de la plage est) ;
+ * - la halte est le terminus des promeneurs : un panneau au butoir ; après, c'est la forêt sauvage, à pied ;
+ *   forêt et montagne restent fermées jusqu'après la tempête ;
+ * - C, D, E (radeau, grottes, bateau) ne touchent pas la dispute : `riviere.voie` reste où elle est, A, B et la passe
+ *   restent jouables. ACCROCHE (nuit de tempête, hors de ce lot) : une quatrième voie, Augustin et Firmin ensemble au
+ *   barrage, réconciliés, poutres partagées, sans chenal ;
+ * - le secret de l'île du lac (voie B seulement) : le VIEUX FANAL DES GARDIENS (une lumière de plus pour la fête, une
+ *   couleur à elle ; une inscription gravée sur son pied dit le « pourquoi ») et le TRÉSOR DES ÉCUREUILS (cachette de
+ *   noisettes et d'objets brillants ; ils offrent un objet du vestiaire). Accès : le radeau, porté au lac par les
+ *   écureuils, sinon les palmes. Ici, seulement l'accroche : on aperçoit l'île et le fanal à la longue-vue.
+ *
+ * Toutes les répliques, étiquettes et textes de défi de ce fichier sont PROPOSÉS : à relire en jeu par Jérémie.
+ * La voix ne lit jamais le texte d'un défi, ni le panneau, ni les bras du poteau.
+ */
+const A = 2
+const C = 3
+
+/** Les deux lettres de la rive est : la lettre → le bras du poteau qui mène chez son destinataire. */
+const ADRESSES: Record<string, string> = {
+  'lettre.gisele': 'alpage',
+  'lettre.anatole': 'observatoire',
+}
+/** Les mots du baromètre du professeur, du beau temps à la tempête (identifiant → étiquette sous le cadran). */
+const MOTS_DU_BAROMETRE: Record<string, string> = { beau: 'beau', variable: 'variable', pluie: 'pluie', tempete: 'tempête' }
+export const RIVE_EST = { ADRESSES, MOTS_DU_BAROMETRE }
+
+/** La première arrivée par la lisière ou la crique : le sentier mène à la halte (Jérémie, 21 h 53). */
+const versLaHalte = (id: string, tranche: number, lieu: string, montre: string): Moment => ({
+  id,
+  tranche,
+  lieu,
+  fois: 'une',
+  auto: true,
+  si: { non: { evenement: 'halte.atteinte' } },
+  pas: [
+    { t: 'temps', montre },
+    { t: 'effets', effets: [{ aller: 'riviere.rive-est' }] },
+  ],
+})
+
+export const MOMENTS_RIVE_EST: Moment[] = [
+  versLaHalte('vers-la-halte.lisiere', A, 'foret.lisiere', 'sous les grands arbres, un sentier descend vers une petite halte au bout des rails'),
+  versLaHalte('vers-la-halte.plage', C, 'foret.plage-est', 'de la crique, un sentier monte vers la lisière, puis vers une petite halte au bout des rails'),
+
+  // ─── E1 : l'arrivée à la halte (la première fois, d'où qu'on vienne) ───
+  {
+    id: 'a-la-halte',
+    tranche: A,
+    lieu: 'riviere.rive-est',
+    fois: 'une',
+    auto: true,
+    pas: [
+      { t: 'temps', montre: 'une petite halte en hauteur : un quai de bois, un abri, un banc ; derrière, la montagne du Grand Sapin' },
+      { t: 'temps', si: { vue: 'train.roule', vaut: true }, montre: 'le petit train attend au butoir, sa cheminée fume encore' },
+      // Le terminus des promeneurs : le panneau du butoir (étiquette, lue par l'enfant, jamais par la voix).
+      { t: 'temps', montre: 'au bout des rails, le butoir et son panneau ; après, la forêt sauvage' },
+      // À relire en jeu (RM).
+      { t: 'dit', qui: 'plume', texte: 'On voit toute la montagne d’ici !', cle: 'RE1' },
+      // Les deux lettres de la rive est, restées au fond de la sacoche depuis la poste.
+      { t: 'temps', montre: 'au fond de la sacoche, Plume trouve deux lettres de plus, pour cette rive-ci' },
+      { t: 'a-ecrire', quoi: 'textes des deux lettres de la rive est (Gisèle, à l’alpage ; le professeur Anatole, à l’observatoire), à faire relire' },
+      { t: 'effets', effets: [{ donner: 'lettre.gisele' }, { donner: 'lettre.anatole' }, { evenement: 'halte.atteinte', public: true }] },
+      // À relire en jeu (RM). On touche la longue-vue, le poteau ou la station du professeur, dans l'ordre qu'on veut.
+      { t: 'dit', qui: 'plume', texte: 'Qu’est-ce qu’il y a à voir, ici ?', consigne: true, cle: 'RE2' },
+    ],
+  },
+
+  // ─── E2 : la longue-vue (la Grande Lanterne, son cristal fendu) ───
+  {
+    id: 'regarder-au-loin',
+    tranche: A,
+    lieu: 'riviere.rive-est',
+    fois: 'une',
+    ancre: 'longue-vue',
+    si: { joue: 'a-la-halte' },
+    pas: [
+      { t: 'geste', geste: 'toucher', sur: 'longue-vue', issues: [{ id: 'regarde', montre: 'Plume met l’œil à la longue-vue ; tout se rapproche' }] },
+      { t: 'temps', montre: 'tout là-haut, la Grande Lanterne ; son cristal est fendu, elle brille mal' },
+      // À relire en jeu (RM).
+      { t: 'dit', qui: 'plume', texte: 'La Grande Lanterne ! Son cristal est fendu…', cle: 'RE3' },
+      { t: 'temps', montre: 'plus bas, l’alpage et ses prés ; sur une colline, le dôme de l’observatoire' },
+      // Voie B seulement : l'accroche de l'île du lac (le fanal des gardiens).
+      { t: 'temps', si: { fait: 'riviere.voie', vaut: 'firmin' }, montre: 'sur le lac du barrage, une petite île ; une vieille tour de pierre, avec un fanal éteint' },
+      {
+        t: 'effets',
+        effets: [
+          { apprendre: 'lanterne.fendue' },
+          { si: { fait: 'riviere.voie', vaut: 'firmin' }, alors: [{ apprendre: 'piste.fanal-de-l-ile' }] },
+          { evenement: 'lanterne.vue' },
+        ],
+      },
+    ],
+  },
+
+  // ─── E3 : le poteau à quatre bras (lire l'adresse d'une lettre, toucher le bon bras) ───
+  {
+    id: 'poteau-de-l-est',
+    tranche: A,
+    lieu: 'riviere.rive-est',
+    fois: 'une',
+    ancre: 'poteau',
+    si: { joue: 'a-la-halte' },
+    pas: [
+      { t: 'temps', montre: 'un poteau à quatre bras ; Plume sort les deux lettres de la sacoche' },
+      // À relire en jeu (RM).
+      { t: 'dit', qui: 'plume', texte: 'Je lis l’adresse, et je cherche le bon chemin.', consigne: true, cle: 'RE4' },
+    ],
+  },
+  ...Object.entries(ADRESSES).map(([lettre, bras]): Moment => ({
+    id: `adresse.${lettre.slice(7)}`,
+    tranche: A,
+    lieu: 'riviere.rive-est',
+    fois: 'une',
+    si: { tous: [{ joue: 'poteau-de-l-est' }, { possede: lettre }] },
+    pas: [
+      {
+        t: 'geste',
+        geste: 'toucher',
+        sur: 'poteau',
+        objet: lettre,
+        defi: 'poteau-de-l-est',
+        issues: [
+          { id: 'bon-bras', montre: `Plume regarde le chemin du bras « ${bras} » ; il monte loin`, effets: [{ apprendre: `chemin.${bras}` }, { evenement: 'adresse.lue', avec: { lettre } }] },
+          { id: 'autre-bras', aide: true, montre: 'Plume compare l’adresse et le bras ; ce n’est pas le même mot' },
+        ],
+      },
+    ],
+  })),
+  {
+    id: 'chemins-trouves',
+    tranche: A,
+    lieu: 'riviere.rive-est',
+    fois: 'une',
+    auto: true,
+    si: { tous: Object.keys(ADRESSES).map((l) => ({ joue: `adresse.${l.slice(7)}` })) },
+    pas: [
+      // On ne monte pas encore : forêt et montagne restent fermées jusqu'après la tempête. À relire en jeu (RM).
+      { t: 'dit', qui: 'plume', texte: 'C’est loin, là-haut… Je les porterai un autre jour.', cle: 'RE5' },
+      { t: 'effets', effets: [{ evenement: 'adresses.trouvees' }] },
+    ],
+  },
+
+  // ─── E4 : le soir, le baromètre du professeur et l'alerte de Margot (accroche : la nuit de tempête) ───
+  {
+    id: 'le-barometre',
+    tranche: A,
+    lieu: 'riviere.rive-est',
+    fois: 'une',
+    ancre: 'station',
+    quand: { moment: ['soir'] },
+    si: { tous: [{ joue: 'a-la-halte' }, { non: { evenement: 'tempete.annoncee' } }] },
+    pas: [
+      { t: 'temps', montre: 'le soir tombe ; le vent se lève ; l’aiguille du baromètre a tourné' },
+      { t: 'temps', montre: 'sous le cadran, un mot du professeur est épinglé' },
+      { t: 'defi', defi: 'barometre' },
+      {
+        t: 'geste',
+        geste: 'toucher',
+        sur: 'station',
+        defi: 'barometre',
+        issues: [
+          { id: 'tempete', montre: 'Plume suit l’aiguille du bout de l’aile : elle montre le dernier mot' },
+          ...['beau', 'variable', 'pluie'].map((id) => ({ id, aide: true, montre: 'Plume regarde encore où pointe l’aiguille' })),
+        ],
+      },
+      // À relire en jeu (RM).
+      { t: 'dit', qui: 'plume', texte: 'Une tempête ! Il faut prévenir Margot !', cle: 'RE6' },
+      { t: 'temps', montre: 'Plume siffle ; Margot arrive à tire-d’aile' },
+      // À relire en jeu (RM).
+      { t: 'dit', qui: 'margot', texte: 'Une tempête ? J’y vole ! Tout le monde doit savoir !', cle: 'RE7' },
+      { t: 'temps', montre: 'Margot file vers le village en criant la nouvelle' },
+      { t: 'effets', effets: [{ mettre: 'plume.a-prevenu-margot', a: true }, { evenement: 'tempete.annoncee', public: true }] },
+      { t: 'a-ecrire', quoi: 'la nuit de tempête (chapitre suivant) : ce qui se passe après l’alerte de Margot' },
+    ],
+  },
+  // Si Plume n'est pas sur la rive est le soir (après y être venue) : Margot annonce elle-même la tempête.
+  {
+    id: 'margot-annonce-la-tempete',
+    tranche: A,
+    fois: 'une',
+    auto: true,
+    quand: { moment: ['soir'] },
+    si: { tous: [{ evenement: 'halte.atteinte' }, { non: { evenement: 'tempete.annoncee' } }, { non: { lieu: 'riviere.rive-est' } }] },
+    pas: [
+      { t: 'temps', montre: 'le vent se lève ; Margot passe au-dessus des toits en criant' },
+      // À relire en jeu (RM).
+      { t: 'dit', qui: 'margot', texte: 'Le baromètre du professeur montre « tempête » ! Tout le monde à l’abri cette nuit !', cle: 'RE8' },
+      { t: 'effets', effets: [{ evenement: 'tempete.annoncee', public: true }] },
+      { t: 'a-ecrire', quoi: 'la nuit de tempête (chapitre suivant), quand Margot l’a annoncée elle-même' },
+    ],
+  },
+]
+
+export const DEFIS_RIVE_EST: Defi[] = [
+  {
+    id: 'poteau-de-l-est',
+    tranche: A,
+    but: 'lire l’adresse écrite sur une lettre et toucher le bras du poteau qui mène chez son destinataire (on ne monte pas encore)',
+    attendu: { type: 'par-objet', reponses: ADRESSES },
+    // L'adresse est écrite à la main sur l'enveloppe ; les bras du poteau en imprimerie.
+    consigne: 'attachee',
+    reponse: 'etiquette-imprimerie',
+    mots: ['forêt', 'alpage', 'montagne', 'observatoire'],
+    // g doux et gn : aucune dictée ne les apporte encore ; lus avec Plume.
+    horsSocle: ['alpage', 'montagne'],
+    erreurs: ['nom du destinataire lu à la place du lieu', 'version longue : un autre lieu cité dans l’adresse (« au-dessus de la forêt »)'],
+    versions: {
+      // Proposées (RM, 21/12), à relire.
+      P1: { parObjet: { 'lettre.gisele': 'Gisèle, alpage', 'lettre.anatole': 'Anatole, observatoire' } },
+      P3: { parObjet: { 'lettre.gisele': 'Madame Gisèle, la ferme de l’alpage', 'lettre.anatole': 'Professeur Anatole, à l’observatoire' } },
+      P5: {
+        parObjet: {
+          'lettre.gisele': 'Madame Gisèle, la ferme de l’alpage, au-dessus de la forêt',
+          'lettre.anatole': 'Professeur Anatole, à l’observatoire, sur la colline en face de la montagne',
+        },
+      },
+    },
+  },
+  {
+    id: 'barometre',
+    tranche: A,
+    but: 'lire le mot du professeur, puis le mot que montre l’aiguille du baromètre (beau, variable, pluie, tempête)',
+    attendu: { type: 'un', parmi: Object.keys(MOTS_DU_BAROMETRE), bon: 'tempete' },
+    // Le mot du professeur est écrit à la main ; les mots du cadran en imprimerie.
+    consigne: 'attachee',
+    reponse: 'geste',
+    mots: ['tempête', 'pluie', 'variable', 'beau', 'Margot'],
+    constantes: ['TEMPÊTE', 'Margot'],
+    erreurs: ['aiguille lue sur le mot voisin', 'condition « si » (version longue)'],
+    versions: {
+      // Proposées (RM, 21/12), à relire.
+      P1: { texte: 'Si l’aiguille montre TEMPÊTE, préviens Margot !' },
+      P3: { texte: 'Regarde l’aiguille. Si elle montre TEMPÊTE, préviens vite Margot : elle dira à tout le monde de rentrer.' },
+      P5: {
+        texte:
+          'Chaque soir, regarde l’aiguille. Beau temps ou variable : tout va bien. Pluie : prends ton parapluie. Si l’aiguille montre TEMPÊTE, préviens vite Margot : elle dira à tout le village de rentrer.',
+      },
+    },
+  },
+]
