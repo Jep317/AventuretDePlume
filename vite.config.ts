@@ -7,6 +7,10 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 export default defineConfig({
   base: './',
   plugins: [react(), viteSingleFile()],
+  // Date de construction, affichée dans les réglages du micro : pour savoir quelle version on essaie.
+  define: {
+    __BUILD__: JSON.stringify(new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })),
+  },
   build: { assetsInlineLimit: 100_000_000 },
   test: { environment: 'node', include: ['src/**/*.test.ts'] },
 } as never)

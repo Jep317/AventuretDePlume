@@ -218,3 +218,11 @@ export const StoryIcon = (p: P) => (
     <path d="M15 16h18M15 23h18M15 30h12" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
   </S>
 )
+
+export const MicIcon = ({ off, ...p }: P & { off?: boolean }) => (
+  <S {...p}>
+    <rect x="17" y="5" width="14" height="24" rx="7" fill="currentColor" />
+    <path d="M11 22a13 13 0 0 0 26 0M24 35v7M17 43h14" stroke="currentColor" strokeWidth="4" fill="none" strokeLinecap="round" />
+    {off && <path d="M8 8l32 32" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" />}
+  </S>
+)

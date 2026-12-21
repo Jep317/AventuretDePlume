@@ -3,11 +3,14 @@ import { useSave } from '../state/store'
 import { decoOf } from '../house/catalog'
 import { Tree, Bush } from './scenes'
 import { LAYERS, islandShape, seedOf } from './scenery'
+import { useState } from 'react'
+import { AdventureDock, AdventureIntro, type DockState } from './AdventureDock'
 
 /** Hauteur de l'île de Plume sur la carte (px). */
-const HOME_H = 560
+const HOME_H = 800
 const TOP = 40
-const BOTTOM = HOME_H - 40
+/** Bas de la terre : la maquette ajoute de la mer sous l'île pour le ponton et le bateau. */
+const BOTTOM = 560
 
 /** Petite maison vue de face, emblème et dessin de l'île de Plume. */
 export const HouseEmblem = ({ size = 44 }: { size?: number }) => (
@@ -66,6 +69,8 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
   const s = seedOf('home')
   // Le compagnon choisi se promène déjà sur la carte : on ne le montre pas une 2e fois ici.
   const shown = owned.filter((c) => c !== current).slice(0, 5)
+  const [dock, setDock] = useState<DockState>('premiere')
+  const [intro, setIntro] = useState(false)
   return (
     <div className="map-inner home-island" data-island="home" style={{ height: HOME_H }}>
       <svg className="map-bg" viewBox={`0 0 100 ${HOME_H}`} preserveAspectRatio="none" aria-hidden="true">
@@ -97,6 +102,23 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
       </div>}
       <div className="home-sign" aria-hidden="true">
         <HouseEmblem size={38} />
+      </div>
+      <AdventureDock state={dock} onOpen={() => setIntro(true)} />
+      {intro && <AdventureIntro state={dock} onClose={() => setIntro(false)} />}
+      <div className="dock-maquette">
+        <b>Maquette</b>
+        {(
+          [
+            ['avant', 'Avant'],
+            ['premiere', '1re fois'],
+            ['ensuite', 'Ensuite'],
+            ['courrier', 'Courrier'],
+          ] as const
+        ).map(([k, t]) => (
+          <button key={k} type="button" className={dock === k ? 'on' : ''} onClick={() => setDock(k)}>
+            {t}
+          </button>
+        ))}
       </div>
     </div>
   )

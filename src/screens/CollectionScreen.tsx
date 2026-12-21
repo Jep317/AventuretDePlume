@@ -50,8 +50,7 @@ export function CollectionScreen({ go }: { go: Go }) {
   const hasItem = (item: Item) => item.colors.some((c) => hasColor(item, c))
   const wornKey = (item: Item) => equipped.find((k) => k.startsWith(item.id + ':'))
   /** Couleur montrée sur la vignette : celle portée, sinon la première gagnée, sinon celle de départ. */
-  const shownKey = (item: Item) =>
-    wornKey(item) ?? keyOf(item.id, item.colors.find((c) => hasColor(item, c)) ?? item.colors[0])
+  const shownKey = (item: Item) => wornKey(item) ?? keyOf(item.id, item.colors.find((c) => hasColor(item, c)) ?? item.colors[0])
 
   const react = (m: Mood, t: string) => {
     setMood(m)
@@ -192,7 +191,12 @@ export function CollectionScreen({ go }: { go: Go }) {
         </Btn>
         <div className="top-actions">
           {pending > 0 && (
-            <Btn label={pending > 1 ? 'Ouvrir les coffres' : 'Ouvrir le coffre'} onClick={() => setChest(true)} variant="accent" className="chest-btn">
+            <Btn
+              label={pending > 1 ? 'Ouvrir les coffres' : 'Ouvrir le coffre'}
+              onClick={() => setChest(true)}
+              variant="accent"
+              className="chest-btn"
+            >
               <ChestIcon size={40} />
               <span className="badge-count">{pending}</span>
             </Btn>
@@ -314,7 +318,11 @@ export function CollectionScreen({ go }: { go: Go }) {
               {has ? (
                 <span className="color-dots" aria-hidden="true">
                   {item.colors.map((c) => (
-                    <i key={c} className={hasColor(item, c) ? 'got' : ''} style={hasColor(item, c) ? { background: COLORS[c].hex } : undefined} />
+                    <i
+                      key={c}
+                      className={hasColor(item, c) ? 'got' : ''}
+                      style={hasColor(item, c) ? { background: COLORS[c].hex } : undefined}
+                    />
                   ))}
                 </span>
               ) : (

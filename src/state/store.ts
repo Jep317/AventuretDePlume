@@ -25,7 +25,16 @@ export interface Settings {
   layout: 'abc' | 'azerty'
   showBubbles: boolean // afficher le texte des bulles (la voix dit toujours tout)
   sayLetters: boolean // dire le nom de la lettre touchée
+  micOn: boolean // lecture à voix haute : Plume écoute avec le micro
+  micId: string | null // micro choisi (null : celui du système)
 }
+
+/**
+ * Anciens réglages du micro de lecture (essais du 17 au 20/12) : moteur au choix, seuil, erreurs proches,
+ * reconnaissance du navigateur, indulgence. Tout est fixe depuis (Pronunciada, 65 %, tout activé) :
+ * ils sont retirés au chargement d'une ancienne sauvegarde.
+ */
+const OLD_SETTINGS = ['engine', 'readingExact', 'pronThreshold', 'pronCompare', 'pronGoogle']
 
 export interface SaveData {
   version: number
@@ -95,7 +104,18 @@ export function defaultSave(): SaveData {
     colorOf: {},
     badges: [],
     totals: { solved: 0, perfects: 0 },
-    settings: { volume: 0.9, sfx: true, voiceURI: null, rate: 0.9, sayContext: true, layout: 'abc', showBubbles: true, sayLetters: true },
+    settings: {
+      volume: 0.9,
+      sfx: true,
+      voiceURI: null,
+      rate: 0.9,
+      sayContext: true,
+      layout: 'abc',
+      showBubbles: true,
+      sayLetters: true,
+      micOn: true,
+      micId: null,
+    },
     seenIntro: false,
     removedDefaults: [],
     hearts: 0,
@@ -115,7 +135,12 @@ export function emptyProgress(): DicteeProgress {
 
 /** Vérifie et complète des données importées ou chargées (tolérant aux versions futures/anciennes). */
 const looseText = (t: string) =>
-  t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim()
+  t
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[’‘]/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim()
 const sameText = (a: string, b: string) => looseText(a) === looseText(b)
 
 export function sanitize(raw: unknown): SaveData {
@@ -226,7 +251,9 @@ export function sanitize(raw: unknown): SaveData {
       : [],
     houseLast: typeof r.houseLast === 'object' && r.houseLast && !Array.isArray(r.houseLast) ? (r.houseLast as Record<string, string>) : {},
     totals: { ...base.totals, ...(r.totals ?? {}) },
-    settings: { ...base.settings, ...(r.settings ?? {}) },
+    settings: Object.fromEntries(
+      Object.entries({ ...base.settings, ...(r.settings ?? {}) }).filter(([k]) => !OLD_SETTINGS.includes(k)),
+    ) as unknown as Settings,
   }
 }
 
@@ -481,7 +508,14 @@ export function recordChallengeEnd(dicteeId: string, stars: number): Gains & { n
 
 /** Fin d'une dictée complète : gemmes pour chaque morceau juste, étoile bleue si tout est juste. */
 export function recordDictationEnd(dicteeId: string, results: boolean[]): Gains & { blue: boolean; firstBlue: boolean } {
-  let gains: Gains & { blue: boolean; firstBlue: boolean } = { gems: 0, badges: [], gaugeFilled: false, chest: false, blue: false, firstBlue: false }
+  let gains: Gains & { blue: boolean; firstBlue: boolean } = {
+    gems: 0,
+    badges: [],
+    gaugeFilled: false,
+    chest: false,
+    blue: false,
+    firstBlue: false,
+  }
   setState((s0) => {
     const p = progressOf(s0, dicteeId)
     const blue = earnsBlueStar(results)
@@ -503,6 +537,30 @@ export function recordDictationEnd(dicteeId: string, results: boolean[]): Gains 
   return gains
 }
 
+/**
+ * Fin d'une lecture à voix haute : étoiles (selon l'aide de Plume), gemmes,
+ * et un coffre la première fois que la lecture est terminée.
+ */
+export function recordReadingEnd(id: string, stars: number): Gains & { newBest: boolean } {
+  let gains: Gains & { newBest: boolean } = { gems: 0, badges: [], gaugeFilled: false, chest: false, newBest: false }
+  setState((s0) => {
+    const p = progressOf(s0, id)
+    const first = p.challengesDone === 0
+    const gems = stars * GEMS_PER_STAR
+    let s: SaveData = {
+      ...s0,
+      gems: s0.gems + gems,
+      pendingChests: s0.pendingChests + (first ? 1 : 0),
+      progress: { ...s0.progress, [id]: { ...p, bestStars: Math.max(p.bestStars, stars), challengesDone: p.challengesDone + 1 } },
+    }
+    const r = awardBadges(s, ['reader'])
+    s = r.s
+    gains = { gems, badges: r.newBadges, gaugeFilled: false, chest: first, newBest: stars > p.bestStars }
+    return s
+  })
+  return gains
+}
+
 /** Objet d'un coffre : `equipped` dit s'il a été mis à Plume d'office (premier de sa famille). */
 export type ChestContent = { kind: 'item'; key: string; equipped: boolean } | { kind: 'gems'; amount: number }
 
@@ -514,7 +572,7 @@ function wardrobeBadges(owned: string[]): string[] {
   return b
 }
 
-const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
+const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)]
 
 /** L'objet va-t-il au compagnon choisi ? (un objet réservé au dragon ne se met pas à la chouette) */
 export function fitsCurrent(s: SaveData, key: string) {

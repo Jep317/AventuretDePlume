@@ -38,7 +38,7 @@ export interface Dictee {
   /** Île de l'archipel (voir map/islands.tsx). Par défaut : l'île des dictées. */
   island?: string
   /** Type d'activité : dictée numérotée (par défaut) ou liste de mots en plus. */
-  kind?: 'dictee' | 'liste'
+  kind?: 'dictee' | 'liste' | 'lecture'
   /** Activité facultative rattachée à une autre : elle forme une branche depuis celle-ci. */
   branchOf?: string
   /**
