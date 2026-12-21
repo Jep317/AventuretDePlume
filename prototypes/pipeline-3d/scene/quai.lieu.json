@@ -18,7 +18,7 @@
   {
    "vers": "village.place",
    "objets": [
-    "quai_poteau"
+    "quai_poteau#bras.poste"
    ],
    "chemin": [
     [
@@ -37,6 +37,20 @@
      3.7,
      0.1
     ]
+   ],
+   "zones": [
+    {
+     "centre": [
+      3.3,
+      0.03,
+      0.35
+     ],
+     "taille": [
+      1.2,
+      0.06,
+      1.5
+     ]
+    }
    ]
   },
   {
@@ -77,7 +91,8 @@
   {
    "vers": "port.ponton",
    "objets": [
-    "bateau"
+    "bateau",
+    "quai_poteau#bras.port"
    ],
    "chemin": [
     [
