@@ -8,6 +8,7 @@
 //     deux galeries : à gauche celle qui monte vers la sortie du haut, à droite celle qui descend vers la salle des
 //     cristaux. Une niche à droite garde la porte de bois. La corde-guide court le long de la paroi gauche.
 // Mesures communes : atelier/objets/_grottes.py.
+import { lointain, nappe, pente, ton } from './matieres'
 import { DoubleSide, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Mesh, MeshStandardMaterial, TubeGeometry, Vector3 } from 'three'
 import { bruit, doux } from './relief'
 
@@ -69,24 +70,18 @@ export function hauteur(x: number, z: number): number {
   if (dr < 9) y = Math.min(y, RIVIERE_Y - 0.6 + 0.15 * dr * dr)
   return y
 }
-/** Les couleurs du terrain. */
-export function teinte(x: number, y: number, z: number, pente: number, b: number): string {
+/** Les couleurs du terrain (charte des matières, README § 9 : nappes douces prises dans la palette). */
+export function teinte(x: number, y: number, z: number, p: number, b: number): Color {
   const [dr] = pres(RUISSEAU, x, z)
-  if (dr < 0.45 && x > 2.2) return b > 0.5 ? '#8C877C' : '#A39E92'                     // les galets du ruisseau
-  if (Math.abs(x - riviereX(z)) < 5 && y < RIVIERE_Y + 0.5) return b > 0.5 ? '#A99D86' : '#B9AD93'
-  if (y > 46) return pente > 1.6 ? '#9FA3A6' : '#F3F5F7'
-  if (y > 28) return b > 0.5 ? '#8E8A84' : '#7F7B76'
-  if (pente > 1.1) return b > 0.5 ? '#8B8478' : '#7D766A'                              // la roche du flanc de la colline
-  if (pente > 0.7) return b > 0.5 ? '#7A6A4E' : '#6E8F44'
-  if (pres(CHEMIN, x, z)[0] < 0.55) return b > 0.6 ? '#BFA27A' : '#CFB386'
-  const fin = bruit(x * 3.1 + 5, z * 3.1 - 2, 1)                                     // un second grain, plus fin
-  if (z > BOUCHE_Z - 0.2 && z < 2.6 && Math.abs(x) < 3.4) {                          // la terrasse : herbe rase, terre battue
-    if (Math.hypot(x * 0.8, z - 0.2) < 1.6 && fin > 0.55) return '#9C8763'
-    return b > 0.6 ? '#8FA85A' : fin > 0.6 ? '#93B45C' : '#7FAA50'
-  }
-  if (fin > 0.72) return '#A3BF63'                                                      // des taches d'herbe claire
-  if (fin < 0.22) return '#5E8C3E'                                                      // et d'herbe sombre
-  return b > 0.62 ? '#6C9E45' : b < 0.25 ? '#8AB85A' : '#7FAF52'
+  const large = bruit(x + 40, z - 13, 7)                                                 // de grandes taches (7 m)
+  if (dr < 0.45 && x > 2.2) return nappe('pierre', b, 1.6, 2.4)                          // les galets du ruisseau
+  if (Math.abs(x - riviereX(z)) < 5 && y < RIVIERE_Y + 0.5) return nappe('sable', b, 0.5, 1.5)
+  let c: Color
+  if (y > 46) c = p > 1.6 ? ton('pierre', 2.2) : nappe('neige', large, 2, 3)
+  else if (y > 28) c = nappe('pierre', large, 1, 2)
+  else if (pres(CHEMIN, x, z)[0] < 0.55) c = nappe('terre', b, 2.2, 2.8)
+  else c = pente(large * 0.7 + b * 0.3, p, [1.0, 1.3, 1.25, 1.7])
+  return lointain(c, Math.hypot(x, z - 10))
 }
 
 // ─── La galerie ──────────────────────────────────────────────────────────────────────────────────

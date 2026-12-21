@@ -12,13 +12,15 @@ import { Camera } from './camera'
 import { ajouter, animer, lever, lire, placer, sorties, type Pose, type Sortie } from './decor'
 import { ELEMENTS } from '../../../src/adventure/histoire/monde'
 import { ecrire } from './ecriteaux'
+import { Lanterne } from './lanterne'
+import { Meteo, TEMPS } from './meteo'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import './page.css'
 
-const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{place,rue,village,ile}_*.glb', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{place,rue,village,ile}_*.png', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{place,rue,village,ile}_*.json', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{place,rue,village,ile}_*.glb', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,grenier_lanterne}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{place,rue,village,ile}_*.png', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,grenier_lanterne}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{place,rue,village,ile}_*.json', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,grenier_lanterne}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const VILLAGE = (await import('../scene/village.json')).default as unknown as { lieux: Record<string, { decor: string; en: [number, number]; lacet: number }> }
 const FICHIERS = { place: (await import('../scene/place.decor.json')).default, rue: (await import('../scene/rue.decor.json')).default }
 type NomLieu = keyof typeof FICHIERS
@@ -56,7 +58,9 @@ const PLUME_EN: Record<NomLieu, [number, number, number]> = { place: [0.5, 1.3, 
 async function monter(nom: NomLieu): Promise<Lieu> {
   const decor = lire(FICHIERS[nom])
   const [x, z, l] = PLUME_EN[nom]
-  const def = ajouter({ nom, meubles: [], objets: [], personnages: [{ id: 'plume', modele: 'plume', en: [x, z], lacet: l }], jeu: 0.002 } as DefTableau, decor)
+  // La lanterne de Plume (la nuit) : un objet de la place, tenu par la Plume du lieu où l'on est.
+  const objets = nom === 'place' ? [{ id: 'lanterne', objet: 'grenier_lanterne', en: [0, 0] as [number, number] }] : []
+  const def = ajouter({ nom, meubles: [], objets, personnages: [{ id: 'plume', modele: 'plume', en: [x, z], lacet: l }], jeu: 0.002 } as DefTableau, decor)
   const T = await Tableau.monter(def, res)
   await R.habiller(T, (c) => PNG['../modele/' + c])
   const poses = placer(T, decor)
@@ -74,6 +78,13 @@ async function monter(nom: NomLieu): Promise<Lieu> {
 }
 const LIEUX = { place: await monter('place'), rue: await monter('rue') }
 
+// ─── Le temps qu'il fait (src/meteo.ts, lot TA de la nuit de tempête) : #temps=nuit, tempete, matin… ──────────
+const meteo = new Meteo(R, { cap: 0.9 })
+for (const l of Object.values(LIEUX)) meteo.plierDecor(l.poses)
+const lanterne = new Lanterne(LIEUX.place.T.objets.get('lanterne')!)
+R.monde.add(lanterne.lumiere.lumiere)
+meteo.regler((params.get('temps') ?? 'jour') as 'jour', true)
+
 // Les noms des boîtes (fiches : cases de boites-aux-lettres), les enseignes et les bras du poteau (fiches : ECRITEAUX,
 // mots demandés par Jérémie le 21/12 à 12 h 36) : src/ecriteaux.ts, commun avec la tournée jouable.
 const boites = ELEMENTS.find((e) => e.id === 'boites-aux-lettres')!
@@ -82,6 +93,7 @@ for (const l of Object.values(LIEUX)) ecrire(R.renderer, (id) => l.T.meubles.get
 let ici: Lieu = LIEUX.place
 function montrer(l: Lieu): void {
   ici = l
+  lanterne.porter(l.T.persos.get('plume')!)
   for (const x of Object.values(LIEUX)) x.T.persos.get('plume')!.racine.visible = x === l && voirPlume
   // Le soleil suit le lieu : ses ombres couvrent le lieu où l'on est.
   const c = new Vector3(0, 0, -1.5).applyMatrix4(l.groupe.matrixWorld)
@@ -258,7 +270,7 @@ function vivre(l: Lieu, t: number): void {
     } else if (id === 'balancoire.siege') {
       // Le siège se balance doucement au vent ; poussé (touché), il part en grands allers-retours qui s'amortissent.
       const d = depuis.get(l.nom + 'balancoire'), k = d === undefined ? 99 : t - d
-      o.racine.rotation.x = 0.06 * Math.sin(t * 1.1) + (k < 8 ? 0.55 * Math.exp(-k * 0.35) * Math.sin(k * 3.2) : 0)
+      o.racine.rotation.x = 0.06 * (1 + 4 * meteo.souffle) * Math.sin(t * 1.1) + (k < 8 ? 0.55 * Math.exp(-k * 0.35) * Math.sin(k * 3.2) : 0)
     } else if (id === 'chat.queue') {
       o.racine.rotation.set(0, 0.35 * Math.sin(t * 1.3) + 0.15 * Math.sin(t * 3.1), 0)
     } else if (id.startsWith('papillon')) {
@@ -266,6 +278,7 @@ function vivre(l: Lieu, t: number): void {
       o.position.set(x + Math.cos(a) * 0.45, (p.d.y ?? 0.5) + Math.sin(t * 2.3 + ph) * 0.12, z + Math.sin(a * 1.3) * 0.35)
       o.racine.rotation.set(0, -a - Math.PI / 2, 0)
       o.racine.scale.set(1, 1, 0.25 + 0.75 * Math.abs(Math.sin(t * 14 + ph)))
+      o.racine.visible = meteo.actuel.nuit < 0.5 && meteo.actuel.pluie < 0.3          // la nuit, sous la pluie : à l'abri
     } else if (id === 'jets') {
       // Les filets : translucides, ils miroitent (l'eau qui coule).
       o.racine.traverse((m) => { const x = (m as Mesh).material as MeshBasicMaterial | undefined; if (x) { x.transparent = true; x.depthWrite = false; x.opacity = 0.55 + 0.12 * Math.sin(t * 13) } })
@@ -281,7 +294,9 @@ function vivre(l: Lieu, t: number): void {
       o.racine.traverse((m) => { const x = (m as Mesh).material as MeshBasicMaterial | undefined; if (x) { x.transparent = true; x.opacity = 0.85 * (1 - k) } })
     } else if (id === 'girouette') {
       const d = depuis.get(l.nom + id), k = d === undefined ? 9 : t - d
-      o.racine.rotation.y = 0.6 * Math.sin(t * 0.21) + 0.25 * Math.sin(t * 0.67 + 1) + (k < 2 ? (1 - Math.cos((k / 2) * Math.PI)) * Math.PI : 0)
+      // Par vent fort, elle se tourne dans le vent et tremble (src/meteo.ts : cap, souffle).
+      const w = Math.min(1, meteo.actuel.vent * 1.5), calme = 0.6 * Math.sin(t * 0.21) + 0.25 * Math.sin(t * 0.67 + 1)
+      o.racine.rotation.y = (1 - w) * calme + w * (-meteo.cap + 0.25 * meteo.souffle * Math.sin(t * 5.3)) + (k < 2 ? (1 - Math.cos((k / 2) * Math.PI)) * Math.PI : 0)
     } else if (id.startsWith('drapeau.')) {
       const d = drapeaux.get(id.slice(8)) ?? -99, k = Math.min(1, Math.abs(t - Math.abs(d)) / 0.5)
       lever(p, d > 0 ? k : 1 - (d === -99 ? 1 : k))
@@ -385,12 +400,21 @@ function mesures(): string {
   }).join('') + '<p>Aucun texte n\'est peint : les noms des boîtes viennent des fiches ; les noms des lieux (POSTE, AUBERGE, BOULANGERIE, bras du poteau) sont ceux demandés par Jérémie, en attendant les fiches.</p>'
 }
 $('#mesures').innerHTML = mesures()
+const tempsBoutons = () => document.querySelectorAll<HTMLButtonElement>('[data-temps]').forEach((b) => b.classList.toggle('actif', Object.entries(meteo.cible).every(([k, v]) => TEMPS[b.dataset.temps!][k as 'nuit'] === v)))
+document.querySelectorAll<HTMLButtonElement>('[data-temps]').forEach((b) => (b.onclick = () => { meteo.regler(b.dataset.temps as 'jour'); tempsBoutons() }))
+tempsBoutons()
 
 // ─── La boucle ───────────────────────────────────────────────────────────────────────────────────
+let tLanterne = 0
 function poser(t: number): void {
   horloge = t
   for (const p of ici.T.persos.values()) { p.mouvoir(t); p.poserPieds(); p.racine.updateMatrixWorld(true) }
   for (const l of Object.values(LIEUX)) vivre(l, t)
+  meteo.avancer(t)
+  lanterne.o.racine.visible = meteo.actuel.nuit > 0.3 && voirPlume
+  lanterne.lumiere.allumee = lanterne.o.racine.visible
+  lanterne.avancer(t, Math.min(0.1, Math.max(0, t - tLanterne)), meteo)
+  tLanterne = t
   lueur.opacity = 0.18 + 0.14 * Math.sin(t * 3.2)
 }
 montrer(params.get('lieu') === 'rue' ? LIEUX.rue : LIEUX.place)
@@ -412,6 +436,8 @@ window.essai = {
   camera(px: number, py: number, pz: number, tx: number, ty: number, tz: number) { R.cadrer([px, py, pz, tx, ty, tz]); R.renderer.render(R.monde, R.camera) },
   option(o: string, on: boolean) { if (o === 'touche') voirTouche = on; if (o === 'habitants') voirHabitants = on; if (o === 'moineaux') for (const p of LIEUX.place.poses) if (/^moineau\.\d+$/.test(p.d.id ?? '')) depuis.set('place' + p.d.id, 0); if (o === 'chat') for (const l of Object.values(LIEUX)) depuis.set(l.nom + 'chat', 0); if (o === 'drapeaux') for (const c of boites.cases ?? []) drapeaux.set(c.id, on ? 0.001 : -99); montrer(ici) },
   regler() {},
+  /** Le temps tout de suite (captures) ; `foudre` : un éclair à la prochaine image. */
+  temps(nom: string, foudre = false) { meteo.regler(nom as 'jour', true); if (foudre) meteo.foudre(); tempsBoutons() },
   // Où toucher chaque zone visible à l'écran (pour l'essai automatique des touchers).
   cibles() {
     R.camera.updateMatrixWorld(); R.monde.updateMatrixWorld(true)

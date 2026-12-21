@@ -73,10 +73,24 @@ export function terrain(h: Hauteur, teinte: Teinte, z: Zone): Mesh {
   return m
 }
 
+/** La hauteur du terrain TEL QU'IL EST DESSINÉ par terrain(h, …, zone) : sur un grand pas, le maillage s'écarte de h
+ *  (jusqu'à un mètre et plus sur les pentes du lointain) ; ce qui y est posé doit suivre les triangles, pas h. */
+export function surMaillage(h: Hauteur, z: Zone): Hauteur {
+  return (x, zz) => {
+    const fx = (x - z.x0) / z.pas, fz = (zz - z.z0) / z.pas, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j
+    const H = (ii: number, jj: number) => h(z.x0 + ii * z.pas, z.z0 + jj * z.pas)
+    const a = H(i, j), b = H(i + 1, j), d = H(i, j + 1), e = H(i + 1, j + 1)
+    if ((i + j) % 2) return u + v <= 1 ? a + (b - a) * u + (d - a) * v : e + (d - e) * (1 - u) + (b - e) * (1 - v)
+    return v >= u ? a + (e - d) * u + (d - a) * v : a + (b - a) * u + (e - b) * v
+  }
+}
+
+// La couleur est portée par chaque copie (setColorAt) ; le matériau reste blanc, sinon elle compte deux fois
+// (couleur × couleur : rochers et sapins lointains presque noirs ; trouvé par la charte des matières, 21/12).
 // ─── Rochers et forêts lointaines ────────────────────────────────────────────────────────────────
 /** Des rochers à facettes : [x, z, taille] ; posés à la hauteur du terrain (enfoncés d'un tiers). */
 export function rochers(liste: [number, number, number][], h: Hauteur, couleur = '#9A948A'): InstancedMesh {
-  const m = new InstancedMesh(new DodecahedronGeometry(1, 0), new MeshStandardMaterial({ color: couleur, flatShading: true, roughness: 0.9 }), liste.length)
+  const m = new InstancedMesh(new DodecahedronGeometry(1, 0), new MeshStandardMaterial({ color: '#FFFFFF', flatShading: true, roughness: 0.9 }), liste.length)
   const q = new Quaternion(), M = new Matrix4()
   liste.forEach(([x, z, r], i) => {
     q.setFromAxisAngle(new Vector3(h2(i, 3) - 0.5, 1, h2(i, 7) - 0.5).normalize(), h2(i, 11) * 6.28)
@@ -92,7 +106,7 @@ export function rochers(liste: [number, number, number][], h: Hauteur, couleur =
 export function bosquet(liste: [number, number, number][], h: Hauteur, couleur = '#2F6B3E'): InstancedMesh {
   const g = new ConeGeometry(0.45, 1, 7)
   g.translate(0, 0.5, 0)
-  const m = new InstancedMesh(g, new MeshStandardMaterial({ color: couleur, flatShading: true, roughness: 0.9 }), liste.length)
+  const m = new InstancedMesh(g, new MeshStandardMaterial({ color: '#FFFFFF', flatShading: true, roughness: 0.9 }), liste.length)
   const M = new Matrix4(), q = new Quaternion()
   liste.forEach(([x, z, t], i) => {
     M.compose(new Vector3(x, h(x, z) - 0.2 * t, z), q, new Vector3(t, t * (1.8 + h2(i, 2) * 0.8), t))

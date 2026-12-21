@@ -3,13 +3,14 @@
 import numpy as np
 
 from fabrique.base import C, E, V
+from fabrique.matieres import hexton
 from fabrique.ouvrage import Objet
 
 
 def decrire():
     o = Objet('hutte_fleurs', 'Des fleurs des champs', image=128, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(tige='#5E8A3A', herbe='#6E9E44', blanc='#F7F5EC', jaune='#F2CC2E', rouge='#D9362E', bleu='#7A6FD0', coeur='#E8A020', noir='#2A2420')
+    K = o.couleurs(tige=hexton('herbe', 0.8), herbe=hexton('herbe', 1.5), blanc=hexton('fleur', 2), jaune=hexton('fleur', 1), rouge=hexton('fleur', 0), bleu='#7FA6D0', coeur=hexton('fleur', 1), noir='#2A2420')
     g = np.random.default_rng(21)
     o.forme(E('touffe', None, V(0, 0.0, 0), V(0.32, 0.06, 0.28), couleur=K['herbe'], maille=0.25))
     sortes = [(K['blanc'], K['coeur'], 0.028), (K['jaune'], K['jaune'], 0.018), (K['rouge'], K['noir'], 0.026), (K['bleu'], K['bleu'], 0.018)]

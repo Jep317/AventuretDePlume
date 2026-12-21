@@ -21,6 +21,7 @@ import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import { Vivant, vivre } from './vie'
 import { EnVol } from './voler'
+import { aLEcran, PILOTEE, piloter } from './pilote'
 import TRI from '../scene/tri.json'
 import POSTE from '../scene/poste.decor.json'
 import QG from '../scene/qg.decor.json'
@@ -67,6 +68,7 @@ const VUES: Record<string, [number[], string, number?]> = {
   mots: [[-0.95, 0.52, 0.85, -1.6, 0.46, 0.85], 'La bande de liège : les portraits à leurs crochets, le mot de chaque aide dessous', 56],
   fenetre: [[-0.2, 1.2, 1.05, -1.7, 1.1, -0.4], 'La fenêtre : dehors, la nuit', 50],
   barnabe: [[0.45, 1.0, 1.55, -0.6, 0.6, 0.3], 'Barnabé dans son fauteuil, la patte plâtrée', 42],
+  porte: [[-0.35, 1.3, 1.15, 1.8, 1.0, 0.0], 'La porte de la poste : on part dans la nuit', 56],
 }
 let vueCourante = 'large'
 function cadrer(nom: string): void {
@@ -178,6 +180,7 @@ function pionTouche(): Pion | undefined {
   return pions.find((p) => p.o.racine === o)
 }
 let survole: Object3D | null = null
+let porteSurvolee = false
 function survoler(): void {
   const s = sous()
   for (const c of cibles) c.lueur.visible = !!s?.cible && s.cible === c && (choisi ? !c.nom.startsWith('mot') && !c.nom.startsWith('appel') : !c.nom.startsWith('lieu') && !c.nom.startsWith('case'))
@@ -186,14 +189,22 @@ function survoler(): void {
     for (const p of pions) p.o.racine.traverse((m) => { const mat = (m as Mesh).material as MeshStandardMaterial | undefined; if (mat?.emissive) mat.emissive.set(p.o.racine === o ? '#3A2A10' : '#000000') })
     survole = o
   }
-  canvas.style.cursor = s && (s.pion || cibles.some((c) => c.lueur.visible)) ? 'pointer' : ''
+  const surPorte = !s && !choisi && porteTouchee()
+  if (surPorte !== porteSurvolee) {
+    porteSurvolee = surPorte
+    porte.racine.traverse((m) => { const mat = (m as Mesh).material as MeshStandardMaterial | undefined; if (mat?.emissive) mat.emissive.set(surPorte ? '#2A1E0C' : '#000000') })
+  }
+  canvas.style.cursor = (s && (s.pion || cibles.some((c) => c.lueur.visible))) || surPorte ? 'pointer' : ''
 }
 /** Ce que fait un toucher : rend un nom pour le journal (et le robot). */
+const porte = M('porte')
+const porteTouchee = () => PILOTEE && porte.racine.visible && rayon.intersectObject(porte.racine, true).length > 0 && !rayon.intersectObjects([plan.racine, ...pions.map((p) => p.o.racine)], true).length
 async function toucher(): Promise<string> {
+  if (!choisi && porteTouchee() && $('#lecture-pres').hidden) { window.scene?.surPorte?.(); return 'porte' }
   const s = sous()
   if (!s) { choisi = null; return 'rien' }
   // Un portrait tenu, touché sur un portrait déjà posé : il rejoint ce lieu (les portraits d'un lieu couvrent son rond).
-  if (s.pion && choisi && choisi !== s.pion && s.pion.lieu) { const p = choisi; choisi = null; p.lieu = s.pion.lieu; ranger(); return `posé ${p.id} sur ${p.lieu}` }
+  if (s.pion && choisi && choisi !== s.pion && s.pion.lieu) { const p = choisi; choisi = null; return poserPion(p, s.pion.lieu) }
   if (s.pion) { choisi = choisi === s.pion ? null : s.pion; return choisi ? `pris ${s.pion.id}` : `lâché ${s.pion.id}` }
   const n = s.cible!.nom
   if (n.startsWith('mot.') || n.startsWith('appel.')) {
@@ -204,14 +215,26 @@ async function toucher(): Promise<string> {
   if (!choisi) return 'rien'
   const p = choisi
   choisi = null
-  if (n.startsWith('lieu.')) { p.lieu = n.slice(5); ranger(); return `posé ${p.id} sur ${p.lieu}` }
-  p.lieu = null
-  ranger()
-  return `raccroché ${p.id}`
+  return poserPion(p, n.startsWith('lieu.') ? n.slice(5) : null)
+}
+/** Poser un portrait sur un lieu (null : le raccrocher). Pilotée par la nuit (nuit.html), la page demande au moteur :
+ *  c'est lui qui dit où chacun est (il rappelle `regler`) ; refusé, le portrait reste où il était. */
+function poserPion(p: Pion, lieu: string | null): string {
+  if (PILOTEE && window.scene?.surPlacer) {
+    if (!window.scene.surPlacer(p.id, lieu)) { ranger(); return `refusé ${p.id}` }
+  } else { p.lieu = lieu; ranger() }
+  return lieu ? `posé ${p.id} sur ${lieu}` : `raccroché ${p.id}`
 }
 let journal: string[] = []
 canvas.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; versRayon(e.clientX, e.clientY); survoler() })
+// Un toucher = appuyer puis lever au même endroit, sur l'image (un glissé pour tourner la vue, ou un bouton levé
+// au-dessus de l'image, n'est pas un toucher : lot TJ, un portrait « lu » en revenant de la veille).
+let appuiCanvas: { x: number; y: number } | null = null
+canvas.addEventListener('pointerdown', (e) => { appuiCanvas = { x: e.clientX, y: e.clientY } })
 canvas.addEventListener('pointerup', async (e) => {
+  const a = appuiCanvas
+  appuiCanvas = null
+  if (!a || Math.hypot(e.clientX - a.x, e.clientY - a.y) > 12) return
   versRayon(e.clientX, e.clientY)
   const quoi = await toucher()
   journal.push(quoi)
@@ -387,4 +410,59 @@ window.essai = {
   margot: () => margotEntre(),
   etat: () => ({ nuit: estNuit, choisi: choisi?.id ?? null, lieux: Object.fromEntries(pions.map((p) => [p.id, p.lieu])), immobiles: pions.every((p) => p.t >= 1), lecture: !$('#lecture-pres').hidden, margot: margotLa, ouverture, journal }),
   visibles: () => poses.filter((p) => p.o.racine.visible).map((p) => p.d.id ?? p.d.objet),
+}
+
+// ─── La nuit jouée (lot TJ) : la page pilotée par nuit.html, qui tient le moteur ─────────────────────────────────────
+// Le moteur dit qui vient (les portraits présents), où chacun est posé, la nuit ou le matin ; la page montre, et lui
+// demande avant de poser un portrait (poserPion). La porte se touche pour partir en veille. Margot entre par la fenêtre
+// quand le moteur l'annonce (sa nouvelle est dite par la page du moteur) et reste jusqu'à ce qu'on parte.
+async function margotArrive(): Promise<void> {
+  if (margotLa) return
+  margotLa = true
+  margot.racine.visible = true
+  margot.racine.position.set(-2.4, 1.2, -0.35)
+  ouvrirVers = 1.15
+  await vol.vers([v(-2.4, 1.2, -0.35), v(-1.95, 1.18, -0.35), v(-1.4, 1.15, -0.3), v(-1.2, 1.18, 0.05)], 1.2)
+  ouvrirVers = 0.15
+}
+const VITE_P = params.has('vite') ? 0.15 : 1
+const pause = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000 * VITE_P))
+if (PILOTEE) {
+  // Deux petits ronds posés sur l'image : regarder le plan, regarder la porte (rien ne dit quoi faire).
+  const vues = document.createElement('div')
+  vues.className = 'vues-pilote'
+  vues.innerHTML = '<button data-v="plan" aria-label="Le plan">🗺️</button><button data-v="porte" aria-label="La porte">🚪</button>'
+  Object.assign(vues.style, { position: 'fixed', right: 'max(12px, env(safe-area-inset-right))', bottom: 'max(12px, env(safe-area-inset-bottom))', display: 'flex', gap: '8px', zIndex: '6' })
+  vues.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
+    Object.assign(b.style, { width: '48px', height: '48px', borderRadius: '24px', border: '0', fontSize: '20px', background: 'rgba(255,250,240,.82)', boxShadow: '0 2px 8px rgba(40,25,10,.25)', cursor: 'pointer', padding: '0' })
+    b.onclick = () => cadrer(b.dataset.v!)
+  })
+  document.body.append(vues)
+  piloter({
+    regler(e) {
+      const matin = e.moment === 'matin'
+      if (estNuit === matin) nuit(!matin)
+      if (matin) montrer(poses, 'matin')
+      const presents = new Set(e.presents as string[])
+      const lieux = e.lieux as Record<string, string | null>
+      for (const p of pions) {
+        p.o.racine.visible = presents.has(p.id)
+        p.lieu = lieux[p.id] ?? null
+        if (choisi === p && !p.o.racine.visible) choisi = null
+      }
+      ranger()
+      if (typeof e.vue === 'string') cadrer(e.vue)
+    },
+    async temps(montre) {
+      if (montre.startsWith('à la poste, la lampe')) { cadrer('large'); await pause(2.4) }
+      else if (montre.startsWith('Mila et Milo')) { cadrer('mots'); await pause(2.6) }
+      else if (montre.startsWith('sur la porte, un mot des loirs')) await pause(1.8)
+      else if (montre.startsWith('Margot entre par la fenêtre') || montre.startsWith('le vent faiblit')) { cadrer('large'); await margotArrive(); await pause(0.6) }
+      else if (montre.startsWith('au matin')) { cadrer('large'); await pause(2.4) }
+      else await pause(1.4)
+    },
+    parle(qui) { if (qui === 'plume') void viePlume.jouer('oui', 0.7) },
+    etat: () => (window.essai as { etat(): unknown }).etat(),
+    ecran: (nom) => nom === 'porte' ? aLEcran(porte.racine.localToWorld(new Vector3(0, 1.0, 0)), R.camera, canvas) : ecran(nom),
+  })
 }

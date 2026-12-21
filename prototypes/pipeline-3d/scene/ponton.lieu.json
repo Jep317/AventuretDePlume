@@ -1,9 +1,63 @@
 {
  "lieu": "port.ponton",
- "titre": "Le ponton, devant le bateau des loutres (le décor du quai pour l'instant)",
- "vue": [1.7, 1.9, 2.3, -0.3, 0.05, -1.3],
- "plume": [-0.15, -0.72, 2.5],
+ "titre": "Le ponton du port : le quai de pierre, à gauche, ramène au quai",
+ "decor": "ponton",
+ "vue": [
+  6.2,
+  2.5,
+  6.4,
+  0.7,
+  -0.35,
+  -1.0
+ ],
+ "fov": 50,
+ "vueEtroite": [
+  7.4,
+  2.9,
+  8.2,
+  0.7,
+  -0.35,
+  -1.0
+ ],
+ "plume": [
+  0.35,
+  0.25
+ ],
  "touchables": [
-  { "vers": "port.quai", "zones": [{ "centre": [0.45, 0.03, 0.15], "taille": [0.6, 0.06, 0.6] }], "chemin": [[0.1, -0.3], [0.45, 0.15], [0.7, 0.45]] }
+  {
+   "vers": "port.quai",
+   "zones": [
+    {
+     "centre": [
+      -4.2,
+      0.03,
+      3.2
+     ],
+     "taille": [
+      1.4,
+      0.06,
+      1.4
+     ]
+    }
+   ],
+   "chemin": [
+    [
+     -0.6,
+     0.3
+    ],
+    [
+     -2.6,
+     1.6
+    ],
+    [
+     -4.2,
+     3.2
+    ],
+    [
+     -5.0,
+     5.2
+    ]
+   ]
+  }
  ]
 }
