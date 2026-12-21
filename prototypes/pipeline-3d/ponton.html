@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Rive est en 3D : le ponton du port et la crique de la plage est</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, solution E (le bateau des loutres) : le ponton du port sur pieux, le quai de pierre, le panneau des marées, l'horloge à aiguilles qu'on tourne au doigt, la mer qui monte et descend (marée basse : le bateau posé sur le sable, l'échelle mouillée ; marée haute : il flotte), la crique de la plage est avec son débarcadère, le bateau qui accoste, le chemin vers la lisière de la forêt, les collines et la montagne au loin.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <span class="groupe" id="lieux"><button data-lieu="ponton">Le ponton</button><button data-lieu="plage">La crique</button></span>
+      <span class="groupe" id="vues"></span>
+      <span class="groupe"><button data-heure="10.5">10 h 30</button><button data-heure="13">13 h</button><button data-heure="16">16 h</button><button id="monter">La mer monte</button></span>
+      <span id="horloge"></span>
+      <span class="groupe" id="outils-ponton"><button id="tourner">Tourner les aiguilles</button><button id="quatre">Remettre à 10 h 30</button><button id="texte">Texte P1</button></span>
+      <span class="groupe" id="outils-plage"><button data-bateau="la">Bateau là</button><button data-bateau="accoste">Il accoste</button><button data-bateau="vide">Pas de bateau</button></span>
+      <span class="groupe"><button data-voir="plume">Plume</button><button data-voir="places">Places</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/ponton.ts"></script>
+  </body>
+</html>

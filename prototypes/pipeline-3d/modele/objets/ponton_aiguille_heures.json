@@ -1,0 +1,1 @@
+{"id":"ponton_aiguille_heures","nom":"Aiguille des heures","genre":"objet","images":{"":"ponton_aiguille_heures.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":42,"triangles":72,"os":0,"image":[64,64],"formes":3,"blender":"5.3.1","glb":5600,"png":136,"secondes":0.1},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.521}}
