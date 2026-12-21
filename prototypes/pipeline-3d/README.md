@@ -1539,3 +1539,33 @@ le temps qu'il fait par la météo commune (`src/meteo.ts`, lot TA : `#nuit` ouv
 - *Pour le lot TJ* : `PortNuit` (`regler({ porte, toit, bache, bateau })`, `avant(t)` / `apres(t)` autour de l'image du monde,
   `vent`), `ETAPES_NOEUD`, `nouer.saisir(toile, camera, orbite)`, `nouer.fini`. Plume n'a pas encore sa lanterne sur cette page
   (`src/lanterne.ts` du lot TA, à poser au jouable). Ondine et Perle : places du lot RP.
+
+### La boulangerie la nuit de la tempête (lot TB de la nuit de tempête, 21/12, décor sans moteur)
+
+Page `boulangerie-nuit.html` (`PAGE=boulangerie-nuit npx vite build`, 2,7 Mo). Scène `scene/boulangerie-nuit.json`, décor
+`scene/boulangerie-nuit.decor.json`, page `src/boulangerie-nuit.ts`, objets `atelier/objets/_boulangerie_nuit.py`.
+
+- **Même maison, variante de nuit** : `boulangerie.py` devient `maison(id, nom, nuit=False)` ; `boulangerie_nuit.py` l'appelle
+  avec `nuit=True` (rien ne change pour la boulangerie de jour : fiche identique). La nuit, les volets ne sont plus peints
+  mais **accrochés à leurs gonds** (`o.accroche('volet.e0g' …)`, objets `boulangerie_volet` / `_volet_bas`), store roulé,
+  vitrine fermée de panneaux et d'une barre, tarte rentrée, **potence à poulie** au-dessus de la fenêtre droite de l'étage
+  (accroche `poulie`), descente de gouttière (accroche `gouttiere`, l'eau tombe dans le caniveau).
+- **Un battant de volet** : gond à l'origine, il tourne autour de y ; « g » s'ouvre vers la gauche, « d » vers la droite (de
+  base π). θ = 0 fermé, π contre le mur. Le gond est 3 cm devant le mur pour que le battant ouvert ne rentre pas dedans.
+  États : `ouvert`, `ferme` (crocheté, il frémit), `claque` (rafales irrégulières : rabattu d'un coup, il rebondit),
+  `pend` (un seul gond, de travers), `tombe` (à plat sur le trottoir). Zone `volet` sur chaque battant (pour « maintenir »).
+- **Les états viennent du fichier de décor** (`"etats"` : volets par battant avec `*` par défaut, `sacs` restant sur la
+  charrette, `mouilles`, `matin`, `vent`, `voir` = ce qui n'apparaît que dans cet état). Premier décor qui les écrit ainsi :
+  à reprendre si un autre lieu de la tempête (port, barrage) en a besoin (généraliser à la deuxième fois).
+- **Sacs** : `boulangerie_sac` couché, prises `porter.*` comme la planche (porter-poser du lot PE), accroche `crochet` pour
+  la poulie, zone `sac` ; `boulangerie_sac_mouille` même forme, toile détrempée. **Charrette** : six emplacements
+  `place.0-5`, bâche accrochée (`bache`) qui se soulève au vent. **Palette** sous la poulie : emplacement `place.0`.
+- « Monter un sac » (page) : le sac va de la charrette à la palette (à la place du porter-poser de Plume, lot TJ), le
+  crochet descend, le sac monte, Rosalie le tire dedans. Corde et crochet sont faits par la page, pas par l'atelier.
+- **Nuit** : lumières de `rendu` baissées et bleues, fenêtres allumées (plans chauds derrière les volets), réverbère et
+  fenêtre de la poulie en lumières ponctuelles. Matin : ciel gris clair, pas de lueurs, eau plus lente ; débris (tuiles,
+  branche), farine détrempée (`boulangerie_flaque`) si les sacs sont restés dehors.
+- *Pas ici, à brancher* : la pluie, le vent dans les arbres, les éclairs et la lanterne de Plume (météo commune, lot TA) ;
+  le geste « maintenir » (`maintenir.ts`, branche du radeau) et porter-poser avec Plume (lot TJ) ; Rosalie à sa fenêtre.
+- *Limites* : la rue finit en plaine plate à droite (déjà au jour : les vues l'évitent) ; montagne au fond peu visible la nuit ;
+  la bâche couvre mal les sacs au calme.
