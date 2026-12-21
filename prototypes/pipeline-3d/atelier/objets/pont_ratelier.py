@@ -5,4 +5,4 @@ from objets.pont_planche import LONG
 
 
 def decrire():
-    return ratelier('pont_ratelier', "Le râtelier d'Augustin", X0=LONG / 2 - 0.03, X1=LONG / 2)
+    return ratelier('pont_ratelier', "Le râtelier d'Augustin", X0=LONG / 2 - 0.03, X1=LONG / 2, decale=0.07)

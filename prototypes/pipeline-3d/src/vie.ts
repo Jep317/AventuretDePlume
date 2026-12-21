@@ -164,9 +164,10 @@ export class Vivant {
  * au sol, le regard (avec les coups d'œil, retenus s'il écoute), l'humeur, le clin d'œil et la bouche.
  * Né au quai (arrivee.ts, Plume et Margot), rendu commun au deuxième usage (la poste : Plume et Barnabé).
  */
-export function vivre(b: Personnage, vie: Vivant, o: { t: number; plus?: Couche[]; regard: Vector3; ecoute?: boolean; humeur?: Record<string, number>; bouche?: number }): void {
-  b.mouvoir(o.t, vie.couches(o.plus ?? []))
-  b.poserPieds()
+export function vivre(b: Personnage, vie: Vivant, o: { t: number; plus?: Couche[]; regard: Vector3; ecoute?: boolean; humeur?: Record<string, number>; bouche?: number; fond?: string }): void {
+  // `fond` : le mouvement de fond (« nager » pour un castor dans l'eau : ses pieds restent libres).
+  b.mouvoir(o.t, vie.couches(o.plus ?? []), o.fond)
+  if (!o.fond) b.poserPieds()
   const cl = b.duMonde(vie.regard(o.regard, o.ecoute ? 0.2 : 1).clone())
   const cou = b.fiche.cou
   b.regarder(cl, 0.8, cou.lacet, cou.haut, cou.bas)

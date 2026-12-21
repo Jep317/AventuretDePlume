@@ -17,8 +17,10 @@ def decrire():
     return ratelier('pile_planches', 'Râtelier à planches')
 
 
-def ratelier(id, nom, X0=X0, X1=X1):
-    """Le râtelier, pour des planches de longueur 2 × X1 (2e usage, 21/12 : celles du vrai pont)."""
+def ratelier(id, nom, X0=X0, X1=X1, decale=0.0):
+    """Le râtelier, pour des planches de longueur 2 × X1 (2e usage, 21/12 : celles du vrai pont). `decale` : chaque
+    étage avance de tant vers l'avant par rapport à celui du dessus (en gradins) : on voit le bord avant de chaque
+    planche, et ce qui y est écrit (le prénom à la craie)."""
     o = Objet(id, nom, image=256, mode='assemble', lisse=False)
     K = o.couleurs(bois='#7B5434', clair='#9A6C45')
     xm, lx = (X0 + X1) / 2, (X1 - X0) / 2
@@ -28,7 +30,8 @@ def ratelier(id, nom, X0=X0, X1=X1):
             o.forme(Bo(f'montant{i}{j}', None, V(s * (X1 + 0.03), haut / 2, sz * (PROF / 2 - 0.015)), V(0.018, haut / 2, 0.015), couleur=K['bois'], proxy='meuble', partie='meuble'))
         for k in range(N):
             y = BAS + k * PAS
-            o.forme(Bo(f'traverse{i}{k}', None, V(s * (xm + 0.012), y - 0.012, 0), V(lx + 0.012, 0.012, PROF / 2), couleur=K['clair'], proxy='meuble', partie='meuble'))
+            d = decale * (N - 1 - k)
+            o.forme(Bo(f'traverse{i}{k}', None, V(s * (xm + 0.012), y - 0.012, d / 2), V(lx + 0.012, 0.012, PROF / 2 + d / 2), couleur=K['clair'], proxy='meuble', partie='meuble'))
     for k in range(N):
-        o.appui(f'etage.{k}', hauteur=BAS + k * PAS, largeur=2 * X1, profondeur=PROF)
+        o.appui(f'etage.{k}', hauteur=BAS + k * PAS, largeur=2 * X1, profondeur=PROF, centre=(0, decale * (N - 1 - k)))
     return o

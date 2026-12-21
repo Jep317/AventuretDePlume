@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Le pont du moulin en 3D (jouable)</title>
+    <meta name="claude:search" content="Le pont du moulin de l'aventure de Plume en 3D, jouable et branché sur le moteur de l'histoire : le pont emporté, la dispute d'Augustin et de Firmin, la notice à lire de près sur son poteau, les cinq planches des enfants d'Augustin à porter et poser dans l'ordre, le pont réparé, la traversée.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="fondu"></div>
+    <div id="tourner" aria-label="Tourne le téléphone"><span>📱</span></div>
+    <div id="tri-haut">
+      <div id="bulle" hidden><b id="qui"></b><span id="dit"></span></div>
+      <div id="vois" hidden></div>
+    </div>
+    <div id="lecture-pres" class="lecture-pres" hidden><p id="ecrit"></p><div class="boutons"><button id="lire-ensemble">Lire avec Plume</button><button id="j-ai-lu" class="vert">J'ai lu</button></div></div>
+    <div id="fin" hidden><p>Le pont est réparé !</p><button id="rejouer">↻ Rejouer</button></div>
+    <div id="barre">
+      <span id="quoi"></span>
+      <button id="recommencer">Recommencer</button>
+      <button id="journal-btn">Moteur</button>
+    </div>
+    <div id="journal" hidden></div>
+    <style>
+      @media (max-height: 500px) { #quoi { display: none; } }
+      #quoi { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #lecture-pres .boutons { display: flex; gap: 10px; justify-content: flex-end; }
+      #lecture-pres .boutons button { font-size: 18px; padding: 8px 14px; }
+      #lecture-pres .vert { background: #5c9a4a; border-color: #4b8239; color: #fff; }
+      #fin { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); padding: 18px 26px; border-radius: 12px; background: rgba(255, 250, 240, 0.95); text-align: center; font-size: 22px; z-index: 8; }
+      #fin[hidden] { display: none; }
+      #tourner { display: none; position: fixed; inset: 0; z-index: 20; background: rgba(40, 28, 16, 0.82); color: #fff; font-size: 64px; align-items: center; justify-content: center; }
+      @media (orientation: portrait) and (max-width: 600px) { #tourner { display: flex; } }
+      #tourner span { display: inline-block; animation: tourner 2.4s ease-in-out infinite; }
+      @keyframes tourner { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+    </style>
+    <script type="module" src="/src/pont.ts"></script>
+  </body>
+</html>

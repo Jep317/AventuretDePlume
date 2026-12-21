@@ -1,15 +1,16 @@
 // Le prologue d'un bout à l'autre (jouer.html) : la traversée et l'arrivée au quai, la poste (sacoche, tri), puis la
-// tournée du village jusqu'au choix du soir. Chaque tableau garde sa page (arrivee, tri, tournee) : il est chargé ici
+// tournée du village jusqu'au choix du soir ; puis, le lendemain matin, le pont du moulin (lot PF1 : découverte et pont réparé). Chaque tableau garde sa page (arrivee, tri, tournee) : il est chargé ici
 // dans un cadre plein écran, en mode enchaîné (src/enchaine.ts : rien que l'image, il prévient quand il a fini).
 // Le tableau suivant se charge pendant que l'écran est noir ; il ne part qu'au toucher de l'enfant sur cette page :
 // ce toucher rend la voix permise dans le cadre (même origine) et garde le plein écran.
 // Sans plein écran possible (iPhone), la page s'ajoute à l'écran d'accueil pour être jouée sans barre.
 import './jouer.css'
 
-const TABLEAUX = [
+const TABLEAUX: { page: string; bouton: string; titre?: string }[] = [
   { page: 'arrivee.html', bouton: '⛵ Monter à bord' },
   { page: 'tri.html', bouton: 'Aller à la poste ▶' },
   { page: 'tournee.html', bouton: 'Continuer ▶' },
+  { page: 'pont.html', bouton: 'Aller voir le pont ▶', titre: 'Le lendemain matin…' },
 ]
 // La maison : le jeu, à côté de cette page (index.html), ou l'adresse donnée par `#maison=…`.
 const params = new URLSearchParams(location.hash.slice(1))
@@ -62,8 +63,8 @@ addEventListener('message', (e) => {
     b.textContent = TABLEAUX[rang].bouton
   }
   if (m.fin) {
-    if (rang + 1 < TABLEAUX.length) { charger(rang + 1); ecran(null) }
-    else { cadre?.remove(); cadre = null; ecran('Fin du prologue', true) }
+    if (rang + 1 < TABLEAUX.length) { charger(rang + 1); ecran(TABLEAUX[rang].titre ?? null) }
+    else { cadre?.remove(); cadre = null; ecran('À suivre !', true) }
   }
 })
 

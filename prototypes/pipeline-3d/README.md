@@ -1086,3 +1086,23 @@ emplacements, poteau à notice, borne gravée), pas le vrai décor de la rive ou
 - **Bilan.** Généralisé : porter-poser, emplacements + issue douce, lire de près, effets d'étiquette, `appui`/`place`
   des tableaux, `Objet.emplacement`. Propre au banc : son décor et sa règle d'ordre. Ce qui a coûté le plus :
   les trajets des ailes autour du ventre de Plume et contre le râtelier (une dizaine de passes de contrôle).
+
+**Le pont du moulin jouable, lot PF1 (21 décembre)**. `pont.html` / `src/pont.ts` : T1 la découverte (dispute, « Qui
+est-ce que j'aide ? », on touche Augustin) et T2 le pont réparé (notice lue de près, cinq planches portées et posées),
+branchés sur le moteur ; enchaîné dans `jouer.html` après le choix du soir (« Le lendemain matin… »). Robots :
+`outils/jouer-pont.cjs` (une mauvaise planche puis les cinq ; 1280x720 et `--pixel7`) et `outils/jouer-prologue.cjs`
+(du jeu jusqu'au pont réparé).
+- *Généralisé* : le moteur juge un défi « ordre » d'après la chose apportée (`issueInOrder`, champ `rang` du geste :
+  le fait qui compte ce qui est posé) ; la planche (`planche.py`, fonction `planche(…)`) et le râtelier
+  (`pile_planches.py`, `ratelier(…, decale=)`) servent à toutes les tailles, le râtelier peut être **en gradins** (on
+  lit le bord avant de chaque planche, `nom_devant` : étiquette et zone de toucher) ; le monde de la rive ouest
+  (`src/riviere-monde.ts`, sorti de `riviere.ts` au 2e usage) ; `vivre(…, { fond })` pour un nageur.
+- *Défaut de la chaîne corrigé à la source* : les planches de la maquette (0,7 m de large) étaient trop grandes pour
+  Plume ; le trou du passage fait maintenant cinq planches de 20 cm au milieu (le reste du passage du milieu a tenu).
+  Le râtelier en piles serrées cachait les prénoms et faisait toucher la voisine : gradins.
+- *Propre à la scène* : le râtelier le long du bord aval (Plume passe devant, prend face à l'aval, se tourne et porte
+  en travers du passage : sur une travée, les garde-corps sont trop proches pour une planche portée en travers) ;
+  Augustin cloue depuis la poutre côté voie ; les enfants regardent depuis le passage.
+- *Limites* : Plume ne se baisse pas jusqu'au plancher : elle lâche la planche dans le trou (34 cm de chute) ; le
+  geste porter-poser n'a pas de compte rendu de contrôle dans ce décor (contrôlé au banc du lot PE) ; page de 14 Mo
+  (huit personnages) ; Firmin n'est pas touchable (la passerelle, solution B, au lot PF2).

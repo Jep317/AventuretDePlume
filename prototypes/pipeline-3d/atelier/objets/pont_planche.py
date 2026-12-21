@@ -11,4 +11,4 @@ LARGE = SLOT - 0.012
 
 
 def decrire():
-    return planche('pont_planche', 'Une planche du passage', long=LONG, large=LARGE, ep=EP * 0.7, bois='#DDB882', veine='#C39760', tranche='#B88A55')
+    return planche('pont_planche', 'Une planche du passage', long=LONG, large=LARGE, ep=0.028, nom_devant=True)
