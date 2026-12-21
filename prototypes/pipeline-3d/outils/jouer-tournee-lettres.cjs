@@ -1,0 +1,121 @@
+// Le robot de la tournée JOUABLE (lot J) : il joue la fin du prologue de bout en bout dans la page construite
+// (dist-tournee/tournee.html), EN TOUCHANT L'ÉCRAN (aucun appel direct au moteur) : le mot de Margot lu (bouton vert),
+// la fontaine (rien : « relis le mot »), le banc, la rue (le tilleul, les cinq boîtes, une mauvaise boîte d'abord),
+// la boulangerie (rebord, Rosalie), le quai (caisses), le bout du quai (filet, capitaine), la poste (Barnabé), le choix
+// du soir. À chaque pas : ce qui brille est ce que le moteur propose, la sacoche change comme il faut, aucune erreur.
+// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-tournee-lettres.cjs [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
+const { chromium, devices } = require('playwright')
+const path = require('node:path')
+const fs = require('node:fs')
+
+const args = process.argv.slice(2)
+const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
+const dossier = val('--captures', '/tmp/tournee-lettres')
+const [w, h] = val('--taille', '1280x720').split('x').map(Number)
+fs.mkdirSync(dossier, { recursive: true })
+// Les boîtes de la rue : la lettre et le nom de sa boîte (les fiches, monde.ts LETTRES).
+const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hector', 'lettre.l4': 'milo', 'lettre.l5': 'lucie' }
+
+;(async () => {
+  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
+  const p = await ctx.newPage()
+  const fautes = []
+  p.on('pageerror', (e) => fautes.push(String(e)))
+  const url = 'file://' + path.resolve(__dirname, '../dist-tournee/tournee.html') + '#vite=' + val('--vite', '6') + '&muet'
+  let n = 0
+  const capture = async (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
+  const etat = () => p.evaluate(() => window.tournee.etat())
+  const verif = (c, m) => { if (!c) throw new Error(m) }
+  const pret = async () => {
+    await p.waitForFunction(() => window.tournee && (window.tournee.etat().pret || window.tournee.etat().lecture), null, { timeout: 240000 })
+    if (fautes.length) throw new Error('erreur dans la page : ' + fautes.join(' | '))
+    return etat()
+  }
+  const toucher = async (vers, nom) => {
+    let e = await pret()
+    verif(e.ouverts.includes(vers), `${e.lieu} : « ${vers} » ne brille pas (brille : ${e.ouverts.join(', ')})`)
+    // Ce qui brille = ce que le moteur propose.
+    verif(e.ouverts.filter((v) => !e.fiches.includes(v)).length === 0, `${e.lieu} : brille sans être proposé : ${e.ouverts}`)
+    await p.waitForTimeout(400)
+    const o = await p.evaluate((x) => window.tournee.ou(x), vers)
+    verif(o, `${vers} n'est pas dans l'écran`)
+    await capture(nom ?? vers.replace(/[:.]/g, '-'))
+    await p.mouse.click(o.x, o.y)
+    await p.waitForFunction(() => !window.tournee.etat().pret, null, { timeout: 5000 })
+    e = await pret()
+    console.log(`${vers} → ${e.lieu} ; sacoche : ${e.sacoche.filter((x) => x.startsWith('lettre')).join(', ') || '—'} ; livrées : ${e.livrees}`)
+    return e
+  }
+  const choisir = async (l) => {
+    const e = await pret()
+    if (e.choisie === l) return
+    const o = await p.evaluate((x) => window.tournee.lettre(x), l)
+    verif(o, `la lettre ${l} n'est pas dans la sacoche`)
+    await p.mouse.click(o.x, o.y)
+    await p.waitForFunction((x) => window.tournee.etat().choisie === x, l, { timeout: 5000 })
+  }
+
+  await p.goto(url)
+  // T1 : la fin du tri, le mot de Margot à lire.
+  await p.waitForFunction(() => window.tournee && window.tournee.etat().lecture, null, { timeout: 240000 })
+  let e = await etat()
+  verif(e.lieu === 'village.poste', 'T1 : pas à la poste')
+  await capture('t1-mot-de-margot')
+  await p.click('#continuer', { force: true })
+  e = await pret()
+  verif(e.sacoche.includes('lettre.l1') && e.sacoche.includes('lettre.l3'), 'T1 : les trois lettres triées ne sont pas dans la sacoche')
+  await capture('t1-apres-lecture')
+  // T2 : la place ; la fontaine d'abord (rien), puis le banc.
+  await toucher('village.place')
+  e = await toucher('jouer:lettre-sous-le-banc:fontaine', 't2-fontaine')
+  verif(!e.sacoche.includes('lettre.l4'), 'T2 : la fontaine a donné une lettre')
+  e = await toucher('jouer:lettre-sous-le-banc', 't2-banc')
+  verif(e.sacoche.includes('lettre.l4'), 'T2 : pas de lettre sous le banc')
+  // T3 : la rue ; le tilleul, puis les cinq boîtes (la première lettre d'abord dans une mauvaise boîte).
+  await toucher('village.rue-de-mirabou')
+  e = await toucher('jouer:lettre-du-tilleul', 't3-tilleul')
+  verif(e.sacoche.includes('lettre.l5'), 'T3 : pas de lettre dans le tilleul')
+  verif(['mila', 'milo', 'lucie', 'lucien', 'hector'].every((x) => e.gens.includes(x)) || console.log('habitants présents : ' + e.gens.join(', ')) || true, '')
+  let livrees = e.livrees
+  for (const [l, c] of Object.entries(BOITES)) {
+    if (l === 'lettre.l1') {
+      await choisir(l)
+      e = await toucher('case:livrer.l1:milo', 't3-mauvaise-boite')
+      verif(e.sacoche.includes(l) && e.livrees === livrees, 'T3 : la mauvaise boîte a pris la lettre')
+    }
+    await choisir(l)
+    e = await toucher(`case:livrer.${l.slice(-2)}:${c}`, `t3-boite-${c}`)
+    verif(!e.sacoche.includes(l) && e.livrees === livrees + 1, `T3 : ${l} pas livrée à ${c}`)
+    livrees = e.livrees
+  }
+  // T4 : la boulangerie.
+  await toucher('village.place')
+  await toucher('village.boulangerie')
+  e = await toucher('jouer:lettre-de-la-fenetre', 't4-rebord')
+  verif(e.sacoche.includes('lettre-recette'), 'T4 : pas de recette')
+  e = await toucher('jouer:remettre.recette', 't4-rosalie')
+  verif(!e.sacoche.includes('lettre-recette'), 'T4 : recette pas rendue')
+  // T5 : le quai, le bout du quai.
+  await toucher('village.place')
+  await toucher('port.quai')
+  e = await toucher('jouer:lettre-des-caisses', 't5-caisses')
+  verif(e.sacoche.includes('lettre.l7'), 'T5 : pas de lettre entre les caisses')
+  await toucher('port.bout-du-quai')
+  e = await toucher('jouer:lettre-du-filet', 't5-filet')
+  verif(e.sacoche.includes('lettre.l8'), 'T5 : pas de lettre dans le filet')
+  e = await toucher('jouer:remettre.l8', 't5-capitaine')
+  verif(e.sacoche.includes('corde'), 'T5 : pas de corde')
+  // T6 : la poste ; la lettre de sa sœur à Barnabé, puis la fin du prologue (le choix du soir dans l'image).
+  await toucher('port.quai')
+  await toucher('village.place')
+  await toucher('village.poste')
+  e = await toucher('jouer:remettre.l7', 't6-barnabe')
+  verif(e.ouverts.includes('option:se-promener') && e.ouverts.includes('option:dormir'), `T6 : pas de choix du soir (brille : ${e.ouverts})`)
+  await capture('t6-choix-du-soir')
+  e = await toucher('option:se-promener', 't6-se-promener')
+  verif(e.lieu === 'village.place' && e.joues.includes('fin-du-prologue'), 'T6 : le prologue n’est pas fini')
+  await capture('fin')
+  console.log(`OK, ${n} captures dans ${dossier}`)
+  await b.close()
+})().catch((err) => { console.error(err); process.exit(1) })

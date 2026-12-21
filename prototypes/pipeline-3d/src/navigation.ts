@@ -224,12 +224,21 @@ export class Navigation {
   /** Ce qui est montré (dans l'ordre du fichier de lieu). */
   get ouverts(): Touchable[] { return this.cibles.map((c) => c.t) }
 
-  /** Ce que touche le rayon : la chose la plus proche, ou null. */
+  /**
+   * Ce que touche le rayon. Sous le doigt, la plus PETITE chose gagne (une boîte aux lettres posée sur le chemin
+   * qui ramène à la place : on veut la boîte) ; à taille égale, la plus proche. Né dans la page du village (lot H),
+   * commun depuis la tournée jouable (lot J).
+   */
   toucher(rayon: Raycaster): Touchable | null {
-    let mieux: { d: number; t: Touchable } | null = null
+    let mieux: { v: number; d: number; t: Touchable } | null = null
     for (const c of this.cibles) {
       const h = rayon.intersectObjects(c.zones, false)[0]
-      if (h && (!mieux || h.distance < mieux.d)) mieux = { d: h.distance, t: c.t }
+      if (!h) continue
+      const z = h.object as Mesh
+      z.geometry.computeBoundingBox()
+      const t = z.geometry.boundingBox!.getSize(new Vector3()).multiply(z.getWorldScale(new Vector3()))
+      const v = Math.max(t.x, 0.05) * Math.max(t.y, 0.05) * Math.max(t.z, 0.05)
+      if (!mieux || v < mieux.v - 1e-6 || (Math.abs(v - mieux.v) <= 1e-6 && h.distance < mieux.d)) mieux = { v, d: h.distance, t: c.t }
     }
     return mieux?.t ?? null
   }

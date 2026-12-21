@@ -208,7 +208,10 @@ export class Tableau {
         p.asseoir({ hauteur: pl.assise, jeu: this.def.jeu, ...this.piedsPoses(d.pieds, p) })
         return
       }
-      p.racine.position.set(c.x + Math.sin(l) * avance, sur.position.y + sur.appui().hauteur, c.z + Math.cos(l) * avance)
+      // Debout : à la hauteur que la place déclare (`y`), sinon sur l'appui du meuble (le pont du bateau), sinon au sol
+      // (le seuil d'une maison, lot J).
+      const haut = pl.y ?? (sur.fiche.appuis?.length ? sur.appui().hauteur : 0)
+      p.racine.position.set(c.x + Math.sin(l) * avance, sur.position.y + haut, c.z + Math.cos(l) * avance)
       p.racine.rotation.y = l
       p.racine.updateMatrixWorld(true)
       return

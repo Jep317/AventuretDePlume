@@ -1,14 +1,14 @@
 {
  "lieu": "village.rue-de-mirabou",
- "titre": "La rue de Mirabou : le chemin du bout ramène à la place",
+ "titre": "La rue de Mirabou, vue de son entrée : les maisons, les boîtes, le tilleul ; le chemin du bas ramène à la place",
  "decor": "rue",
  "vue": [
-  0.0,
-  3.6,
-  9.6,
-  0.0,
-  1.2,
-  -1.6
+  -8.6,
+  3.3,
+  1.6,
+  1.5,
+  0.8,
+  -1.0
  ],
  "plume": [
   -0.6,
@@ -49,11 +49,12 @@
   }
  ],
  "vueEtroite": [
-  -2.4,
-  3.4,
-  9.6,
-  -2.4,
-  1.0,
-  -1.6
- ]
+  -8.6,
+  3.3,
+  1.6,
+  1.5,
+  0.8,
+  -1.0
+ ],
+ "fov": 50
 }

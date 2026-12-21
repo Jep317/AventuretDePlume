@@ -221,10 +221,10 @@ def decrire():
 
     # ─── Les places ─────────────────────────────────────────────────────────────
     o.place('rosalie', (-0.05, cz - 0.42), 0.0)                 # derrière le comptoir, tournée vers la rue
-    o.place('seuil', ((px0 + px1) / 2, 0.5), 0.0)              # devant la porte (elle sort accueillir)
+    o.place('seuil', ((px0 + px1) / 2, 0.5), 0.0, y=0.0)       # devant la porte (elle sort accueillir), au sol
     # Ce qui se touche (navigation et tournée, lot J) : la porte (on entre depuis la place), la fenêtre et son rebord
     # (la lettre de la recette).
     o.zone('porte', ((px0 + px1) / 2, ph / 2, 0.02), ((px1 - px0) / 2 + 0.04, ph / 2, 0.08))
     o.zone('fenetre', (fc, (fy0 + fy1) / 2 - 0.1, REBORD['z'] / 2), ((fx1 - fx0) / 2 + 0.06, (fy1 - fy0) / 2 + 0.12, REBORD['z'] / 2 + 0.08))
-    o.place('plume', (fc + 0.05, 0.55), np.pi)                 # devant la fenêtre de la cuisine, face au rebord
+    o.place('plume', (fc + 0.05, 0.55), np.pi, y=0.0)          # devant la fenêtre de la cuisine, face au rebord, au sol
     return o
