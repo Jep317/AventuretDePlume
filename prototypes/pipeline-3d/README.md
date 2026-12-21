@@ -769,10 +769,12 @@ l'échelle) ; rien dans les scènes contrôlées.
   Un décor d'un lieu peut tomber dans un autre (un arbre de la rue devant la porte de la poste) : vérifier chaque lieu
   depuis les autres. Moineaux : ailes à part (accrochées), repliées au sol, battantes en vol. Jets de la fontaine à
   part, en arc depuis le bord de la vasque, translucides.
-- Troisième retour (le fond de la rue) : la rue est une **impasse** (plan de l'île : sa seule sortie est la place),
-  fermée par **une maison posée en travers, aussi large que la rue** (`rue_maison_fond`, façon `fond` de rue_maison.py),
-  assez proche pour se lire depuis la place ; c'est la maison de la sixième boîte. Leçon : un bout de rue se ferme par
-  une façade qui touche les deux rangées, jamais par des maisons isolées (on voit l'herbe entre elles).
+- Troisième retour (le fond de la rue), décision de Jérémie sur le plan de l'île (option A) : au fond, la rue
+  **tourne** vers la gare (puis l'épicerie et l'école, plus tard). La maison du fond (`rue_maison_fond`, façon `fond`,
+  aussi large que la rue, celle de la sixième boîte) fait le mur extérieur du virage ; la ruelle part vers +z puis +x,
+  bordée de maisons ; la **tour de la gare** (`village_gare`) dépasse au-dessus du toit du fond, visible depuis la place.
+  Rien à toucher au fond pendant le prologue. Leçon : un bout de rue se ferme par des façades qui se touchent (jamais
+  des maisons isolées avec de l'herbe entre elles) et on dit où elle va par un repère haut (tour, clocher) vu de loin.
 - Toucher (retour « seuls les oiseaux réagissent ») : la réponse s'écrit dans une **bulle au doigt**, pas seulement en
   haut de l'écran ; sous le doigt, **la plus petite chose gagne** (bête, puis boîte, porte ou bras, puis le reste, le
   sol en dernier), sinon la boîte du banc avale le chat et celle du tilleul les boîtes ; les maisons de remplissage

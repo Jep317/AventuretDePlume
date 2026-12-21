@@ -1,6 +1,6 @@
 {
  "lieu": "village.rue-de-mirabou",
- "note": "La rue de Mirabou (lot H) : six maisons (ids maison.<habitant>, places seuil et fenetre), six boîtes à étiquette (boite.<case>, noms des fiches) et leur drapeau (drapeau.<case>), le grand tilleul et la lettre l5 coincée. Zone de jeu : la chaussée, z de -1,3 à 0,9. Le bout gauche (x = -10) est dans la place ; en face (z = 2,4) d'autres maisons ; au bout, une impasse (plan de l'île : la seule sortie de la rue est la place) fermée par la maison du fond, posée en travers et aussi large que la rue (maison.sixieme, la sixième boîte devant sa porte).",
+ "note": "La rue de Mirabou (lot H) : six maisons (ids maison.<habitant>, places seuil et fenetre), six boîtes à étiquette (boite.<case>, noms des fiches) et leur drapeau (drapeau.<case>), le grand tilleul et la lettre l5 coincée. Zone de jeu : la chaussée, z de -1,3 à 0,9. Le bout gauche (x = -10) est dans la place ; en face (z = 2,4) d'autres maisons ; au bout, la rue TOURNE (+z, x de 8,35 à 10,2) puis repart vers +x jusqu'à la gare (z de 4,7 à 6,9) en longeant la maison du fond (maison.sixieme, posée en travers, la sixième boîte devant sa porte) ; virage bordé de maisons, toits et tour de la gare au-dessus (village_gare). Dans le prologue on n'y passe pas : rien à toucher au fond.",
  "decor": [
   {
    "id": "sol",
@@ -430,22 +430,6 @@
    "lacet": 3.1416
   },
   {
-   "objet": "place_maison",
-   "en": [
-    9.3,
-    2.4
-   ],
-   "lacet": 3.1416
-  },
-  {
-   "objet": "quai_reverbere",
-   "en": [
-    8.9,
-    1.95
-   ],
-   "echelle": 1.4
-  },
-  {
    "objet": "quai_pot_fleurs",
    "en": [
     9.75,
@@ -454,13 +438,84 @@
    "echelle": 1.3
   },
   {
-   "objet": "quai_pot_fleurs",
+   "objet": "rue_maison_a",
    "en": [
-    9.75,
-    1.5
+    10.3,
+    3.6
    ],
-   "echelle": 1.3,
-   "lacet": 2.0
+   "lacet": -1.5708
+  },
+  {
+   "objet": "rue_maison_b",
+   "en": [
+    7.9,
+    5.1
+   ],
+   "lacet": 1.5708
+  },
+  {
+   "objet": "place_maison",
+   "en": [
+    7.9,
+    7.1
+   ],
+   "lacet": 1.5708
+  },
+  {
+   "objet": "quai_reverbere",
+   "en": [
+    8.15,
+    1.6
+   ],
+   "echelle": 1.4
+  },
+  {
+   "objet": "rue_maison_a",
+   "en": [
+    9.3,
+    7.6
+   ],
+   "lacet": 3.1416
+  },
+  {
+   "objet": "rue_maison_b",
+   "en": [
+    11.5,
+    7.0
+   ],
+   "lacet": 3.1416
+  },
+  {
+   "objet": "village_gare",
+   "en": [
+    12.6,
+    3.6
+   ],
+   "lacet": -1.5708
+  },
+  {
+   "objet": "rue_maison_c",
+   "en": [
+    13.4,
+    -1.2
+   ],
+   "lacet": -1.5708
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    13.2,
+    1.4
+   ],
+   "echelle": 1.1
+  },
+  {
+   "objet": "rue_maison_b",
+   "en": [
+    13.6,
+    7.4
+   ],
+   "lacet": 3.1416
   }
  ],
  "sorties": [
