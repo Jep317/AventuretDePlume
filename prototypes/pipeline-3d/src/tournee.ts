@@ -124,7 +124,8 @@ const cleDe = (lieu: string) => (lieu.startsWith('port.') ? 'quai' : lieu.slice(
 
 /** Range dans un groupe ce que `habiller` a mis dans la scène (les meubles, les personnages du décor). */
 function ranger(T: Tableau, g: Group): void {
-  for (const o of [...T.meubles.values(), ...T.objets.values()]) g.add(o.racine)
+  // Ce qui est accroché à un autre meuble (la lettre du tilleul, le drapeau d'une boîte) reste à son accroche.
+  for (const o of [...T.meubles.values(), ...T.objets.values()]) if (!o.racine.parent || o.racine.parent === R.monde) g.add(o.racine)
   for (const p of T.persos.values()) g.add(p.racine)
 }
 const parNom = (T: Tableau, poses: Pose[]) => (nom: string): ObjetLieu | undefined => {
@@ -861,5 +862,6 @@ window.tournee = {
   lueurs: () => { let n = 0, v = 0; R.monde.traverse((o) => { const m = (o as Mesh).material as { blending?: number; opacity?: number } | undefined; if (m?.blending === 2) { n++; let p: typeof o | null = o, vis = true; while (p) { vis &&= p.visible; p = p.parent } if (vis) v++ } }); return { n, v } },
   avancer: (s: number, pas = 1 / 30) => { for (let t = 0; t < s; t += pas) image(pas); R.renderer.render(R.monde, R.camera) },
   rendre: () => R.renderer.render(R.monde, R.camera),
+  ouEst: (nom: string) => { const o = decor?.objet(nom)?.racine; if (!o) return null; const p = o.getWorldPosition(new Vector3()); return { x: p.x, y: p.y, z: p.z, parent: o.parent?.name ?? o.parent?.type, visible: o.visible } },
 
 }

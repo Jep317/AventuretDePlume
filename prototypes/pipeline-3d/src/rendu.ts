@@ -91,7 +91,8 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
       o.mesh.castShadow = !o.fiche.decor
       o.mesh.receiveShadow = true
     }
-    for (const o of [...T.meubles.values(), ...T.objets.values()]) monde.add(o.racine)
+    // Ce qui est déjà accroché à un autre meuble (decor.placer : une lettre dans un arbre, un drapeau) y reste.
+    for (const o of [...T.meubles.values(), ...T.objets.values()]) if (!o.racine.parent) monde.add(o.racine)
   }
 
   function cadrer(v: number[]): void {
