@@ -132,8 +132,9 @@ export const ELEMENTS: Element[] = [
     etats: [{ id: 'fini', si: { fait: 'barrage.crans', min: 4 } }, { id: 'en-cours' }],
     emplacements: 'quatre places : en bas, dessus, entre, devant',
     gestes: 'glisser l’élément apporté par les castors à sa place',
-    // Les étiquettes nomment les places pour le moteur ; la page ne les écrit PAS : l'enfant lit la position dans le
-    // plan de Firmin et pose l'élément à l'endroit qu'elle désigne.
+    // Les étiquettes nomment les places ; la page du pont (lot J2) les écrit sur les plaquettes des quatre piquets :
+    // les piquets sont alignés devant le barrage, sans place « en bas » ou « devant » visible d'elle-même ; l'enfant lit
+    // dans le plan où va l'élément apporté, puis le mot du piquet. Choix à confirmer par Jérémie (sinon plaquettes vierges).
     ecriture: 'imprimerie',
     cases: [{ id: 'en-bas', etiquette: 'bas' }, { id: 'dessus', etiquette: 'dessus' }, { id: 'entre', etiquette: 'entre' }, { id: 'devant', etiquette: 'devant' }],
   },

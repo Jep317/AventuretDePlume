@@ -4,16 +4,19 @@
 //        fermée : la rive est un carrefour libre (Augustin, le poteau, Firmin, le chemin du village, le chemin de l'est) ;
 //   T2 (A, lot PF1) : la notice lue de près, cinq planches portées et posées dans l'ordre, le pont réparé, la traversée ;
 //        puis Firmin, dans l'eau, se touche encore (aller l'aider : A puis B), ou le chemin de l'est (la suite) ;
-//   T3 (B, lot PF2) : chez Firmin (lieu riviere.hutte, monté à part : hutte-monde.ts) : la liste des fagots lue de
+//        Lot J2 (trois voies, 21/12) : pendant A, les trois castors boudent dans l'eau, dos tourné ; une mauvaise planche,
+//        Brindille la repêche en cachette ; le pont réparé, le petit train passe (la caméra le suit) ;
+//   T3 (B, lot PF2 puis J2) : chez Firmin (lieu riviere.hutte, monté à part : hutte-monde.ts) : la liste des fagots lue de
 //        près sur son poteau, six fagots pareils sauf l'étiquette ; Plume en pousse un jusqu'à Firmin, le MOTEUR juge
-//        (saule : les castors le poussent dans le barrage, un cran de plus ; sureau, bouleau : Firmin dit pourquoi, le
-//        fagot retourne sur le tas) ; trois crans : le barrage fermé, la passerelle posée en trois coups de queue ;
-//        on la touche pour traverser ; le soir, Plume rentre au village ;
-//   T4 (conséquences) : le lendemain, la boulangerie de Rosalie sans farine ; la roue du moulin lente, Augustin
-//        soupire ; on le touche : il déroule le vieux plan (lu de près) ; il suit Plume chez Firmin ;
-//   T5 (réconciliation) : on touche Firmin (« Montrer le plan ») ; trois étiquettes devant la souche (une passe, un
-//        trou, un mur) : le moteur juge ; « Une passe ! », tous creusent, l'eau repart par la passe ;
-//   T6 : deux nuits plus tard, si le pont pend encore, castors et Augustin le reconstruisent ensemble ; Plume traverse.
+//        (saule : Copeau le tire jusqu'au tas du chantier ; sureau, bouleau : Firmin dit pourquoi, le fagot retourne sur
+//        le tas) ; trois saules : on touche le chantier, les castors traînent la grosse poutre, Firmin tend son plan (lu
+//        de près) ; puis MONTER LE BARRAGE D'APRÈS LE PLAN (barrage-plan.ts) : un élément à la fois (poutre, fagots, boue,
+//        pierres), apporté par les castors devant quatre piquets ; l'enfant touche le piquet de la place lue dans le plan ;
+//        le moteur juge ; un cran par bonne pose ; fini : la passerelle en trois coups de queue ; on la touche pour
+//        traverser ; le soir, Plume rentre au village ;
+//   T4 (conséquences de B) : le lendemain, la boulangerie de Rosalie sans farine ; la roue du moulin lente, Augustin
+//        soupire. La réconciliation de PF2 (plan d'Augustin, pont reconstruit ensemble) est retirée (trois voies : B se
+//        réconcilie tard, au moulin à vent, hors de cette tranche).
 // La page ne décide rien : ce qui se touche est ce que le moteur propose ; rien ne le désigne (au doigt rien ne
 // brille ; à la souris, ce qu'on survole s'éclaire un peu). Trois lieux montés dans la même page, un groupe chacun :
 // la rive ouest (riviere-monde.ts), la hutte (hutte-monde.ts), la boulangerie (son tableau du lot I).
@@ -21,21 +24,22 @@ import { Box3, BoxGeometry, Color, CylinderGeometry, DirectionalLight, Fog, Grou
 import { begin, leave, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf, newGame } from '../../../src/adventure/noyau/etat'
 import { search } from '../../../src/adventure/noyau/explorer'
-import { issueInOrder, type Geste } from '../../../src/adventure/noyau/gestes'
+import { issueAt, issueInOrder, type Geste } from '../../../src/adventure/noyau/gestes'
 import { textToShow } from '../../../src/adventure/noyau/textes'
 import { upToTranche } from '../../../src/adventure/noyau/tranche'
 import type { Contexte, Etat, Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { AVENTURE } from '../../../src/adventure/histoire'
-import { PAROLES_PONT } from '../../../src/adventure/histoire/pont'
+import { PAROLES_PONT, PONT_TROIS_VOIES } from '../../../src/adventure/histoire/pont'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
-import type { EtatBarrage } from './barrage'
 import { Camera } from './camera'
 import { ajouter, animer, lire as lireDecor, placer, type Pose } from './decor'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
 import { plaque } from './etiquette'
 import { monterHutte } from './hutte-monde'
+import { ChantierDuBarrage, ELEMENTS, MEUBLES_CHANTIER, type Element as ElementBarrage } from './barrage-plan'
+import { CHANTIER, type PlaceChantier } from './barrage'
 import { Lecture, ecrire, POLICES, type Style } from './lire'
 import { Masque } from './masque'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
@@ -54,9 +58,9 @@ import './arrivee.css'
 import './gestes-pont.css'
 
 const ENFANTS = ['leo', 'lola', 'lili', 'lino', 'lulu']
-const GLB = import.meta.glob(['../modele/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}.glb', '../modele/plume/sacoche.glb', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre,hutte,vieux_plan,place_papillon,boulangerie,lettre}.glb', '../modele/objets/{hutte,boulangerie,ile}_*.glb', '../modele/objets/quai_{pot_fleurs,reverbere,banc,tonneau,panier_poissons}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}.png', '../modele/plume/sacoche.png', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre,hutte,vieux_plan,place_papillon,boulangerie,lettre}.png', '../modele/objets/{hutte,boulangerie,ile}_*.png', '../modele/objets/quai_{pot_fleurs,reverbere,banc,tonneau,panier_poissons}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}.json', '../modele/plume/sacoche.json', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre,hutte,vieux_plan,place_papillon,boulangerie,lettre}.json', '../modele/objets/{hutte,boulangerie,ile}_*.json', '../modele/objets/quai_{pot_fleurs,reverbere,banc,tonneau,panier_poissons}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}.glb', '../modele/plume/sacoche.glb', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre,hutte,vieux_plan,place_papillon,boulangerie,lettre}.glb', '../modele/objets/{hutte,boulangerie,ile,barrage}_*.glb', '../modele/objets/quai_{pot_fleurs,reverbere,banc,tonneau,panier_poissons}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}.png', '../modele/plume/sacoche.png', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre,hutte,vieux_plan,place_papillon,boulangerie,lettre}.png', '../modele/objets/{hutte,boulangerie,ile,barrage}_*.png', '../modele/objets/quai_{pot_fleurs,reverbere,banc,tonneau,panier_poissons}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}.json', '../modele/plume/sacoche.json', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre,hutte,vieux_plan,place_papillon,boulangerie,lettre}.json', '../modele/objets/{hutte,boulangerie,ile,barrage}_*.json', '../modele/objets/quai_{pot_fleurs,reverbere,banc,tonneau,panier_poissons}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
@@ -155,7 +159,7 @@ R.monde.add(ouest)
 const AIDES = { brindille: new Vector3(-1.25, 0, -1.75), copeau: new Vector3(1.15, 0, -1.55) }
 const LISTE_EN: [number, number] = [-5.35, 0.55]
 const HU = await monterHutte(R, res, png, {
-  meubles: [{ id: 'liste', objet: 'poteau_notice', en: LISTE_EN, lacet: 0.35 }],
+  meubles: [{ id: 'liste', objet: 'poteau_notice', en: LISTE_EN, lacet: 0.35 }, ...MEUBLES_CHANTIER],
   personnages: [
     { id: 'brindille', modele: 'brindille', en: [AIDES.brindille.x, AIDES.brindille.z], lacet: 2.7 },
     { id: 'copeau', modele: 'copeau', en: [AIDES.copeau.x, AIDES.copeau.z], lacet: -2.8 },
@@ -166,6 +170,8 @@ const HM = (id: string) => HU.T.meubles.get(id)!
 HM('liste').position.y = HU.sol(...LISTE_EN)
 const planHutte = HU.T.objets.get('plan')!
 planHutte.racine.visible = false
+// Le chantier du barrage (voie B, lot J2) : la poutre, la boue, la pierre attendent cachées jusqu'au plan de Firmin.
+for (const id of ['barrage.poutre', 'barrage.boue', 'barrage.pierres']) { const o = HM(id); o.position.y = HU.sol(o.position.x, o.position.z); o.racine.visible = false }
 
 // ─── La boulangerie de Rosalie (lot I), le lendemain matin ─────────────────────────────────────────
 const DECOR_B = lireDecor((await import('../scene/boulangerie.decor.json')).default)
@@ -264,11 +270,13 @@ function etatDuPont(): void {
   monde.repare = repare
   monde.roue = evalCondition(H, etat, ctx, { vue: 'moulin.roue', vaut: 'lente' }) ? 0.1 : 0.55
 }
+/** Le barrage d'après le moteur : la passe (voie partagée), le chantier de la voie B (un cran par bonne pose, les crans
+ *  du défi des fagots ne se montrent plus : les fagots vont au tas du chantier), ou crevé (ouvert). */
 function voirBarrage(): void {
   const f = etat.faits.barrage as string | undefined
-  const crans = Number(etat.faits['barrage.crans'] ?? 0)
-  const e: EtatBarrage = f === 'ferme' || f === 'avec-passe' ? f : crans >= 3 ? 'ferme' : crans > 0 ? (`cran-${crans}` as EtatBarrage) : 'ouvert'
-  if (HU.barrage.etat !== e) HU.barrage.montrer(e)
+  if (f === 'avec-passe') { if (HU.barrage.etat !== 'avec-passe') HU.barrage.montrer('avec-passe') }
+  else if (etat.faits['riviere.voie'] === 'firmin') chantier.voir(Number(etat.faits['barrage.crans'] ?? 0))
+  else if (HU.barrage.etat !== 'ouvert') HU.barrage.montrer('ouvert')
   for (const id of ['brindille', 'copeau']) { const b = B(id); if (ICI(b) && nageurs.has(id) && !nages.has(b)) b.racine.position.y = HU.barrage.niveauAval }
 }
 function voirPasserelle(oui = !!etat.faits.passerelle): void { HM('passerelle').racine.visible = oui }
@@ -283,6 +291,25 @@ type Anim = { jouer(t: number): unknown; duree: number }
 let anim: { g: Anim; t: number; jusqua: number; puis: () => void } | null = null
 const jouerAnim = (g: Anim, de = 0, jusqua = g.duree) => new Promise<void>((puis) => { anim = { g, t: de, jusqua, puis } })
 const lisse = (u: number) => u * u * (3 - 2 * u)
+/** Joue f(u), u de 0 à 1, en d secondes de l'horloge de la page. */
+let taches: { t: number; d: number; f: (u: number) => void; tenir: () => void }[] = []
+const pendant = (d: number, f: (u: number) => void) => new Promise<void>((tenir) => taches.push({ t: 0, d, f, tenir }))
+/** Le mouvement de fond d'un nageur quand il n'est pas « nager » (pousser une chose devant lui). */
+const fonds = new Map<string, string>()
+
+// ─── Le chantier du barrage (voie B, lot J2 : barrage-plan.ts) ────────────────────────────────────────
+/** Le tas du chantier, sur la berge près de Firmin : les fagots de saule apportés y attendent. */
+const TAS_CHANTIER: [number, number, number][] = [[-4.35, -0.95, 0], [-4.08, -0.95, 0], [-4.215, -0.95, 0.225]]
+const saulesApportes: Objet[] = []
+const chantier = new ChantierDuBarrage({
+  hutte: HU, pendant,
+  lacet: (b, a) => lacets.set(b, a),
+  fond: (b, f) => { const id = [...gens].find(([, g]) => g.b === b)![0]; if (f === 'pousser') fonds.set(id, f); else fonds.delete(id) },
+  geste: (id, nom) => gens.get(id)!.vie.jouer(nom),
+  brindille: B('brindille'), copeau: B('copeau'), firmin,
+}, { poutre: [HM('barrage.poutre')], fagots: saulesApportes, boue: [HM('barrage.boue')], pierres: [HM('barrage.pierres')] })
+// Les mots des plaquettes : les étiquettes des cases du moteur (l'enfant lit le plan, puis le piquet de la place).
+chantier.ecrire(R.renderer, Object.fromEntries((ix.elements.get('chantier-du-barrage')?.cases ?? []).map((c) => [c.id, c.etiquette ?? c.id])))
 
 // ─── Les voix ────────────────────────────────────────────────────────────────────────────────────
 const REGLAGES: Record<string, { pitch: number; rate: number }> = {
@@ -359,6 +386,11 @@ const VUES: Record<string, number[]> = {
   'h-passerelle': [-4.2, 1.6, 7.6, 0.2, -0.3, 3.2],
   'h-plan': [-4.25, 1.45, 1.35, -5.35, 0.3, -0.85],
   'h-firmin': [-5.3, 1.7, 1.7, -3.5, 0.3, -1.3],
+  // Le chantier du barrage (J2) : les quatre piquets, l'élément apporté dans l'eau, le barrage derrière.
+  'h-chantier': [-4.0, 2.8, 3.0, 0.1, -0.5, -1.7],
+  // Voie A : les castors qui boudent en aval du pont ; le petit train qui passe le pont réparé.
+  boudent: [-4.6, 2.0, 6.4, 0.2, -0.2, 2.4],
+  train: [-2.0, 3.2, 9.5, 1.0, 0.4, -0.5],
   // La boulangerie (lot I).
   'b-large': [0.15, 1.45, 5.6, 0.05, 1.2, -0.2],
   // Le carrefour (PF3) : Augustin, le poteau, Firmin dans l'eau, le chemin du village, le pont et le chemin de l'est.
@@ -408,7 +440,10 @@ const LISTE: Ecrit = { objet: HM('liste'), nom: 'notice', texte: texteDe('liste-
 const PLAN = (o: Objet): Ecrit => ({ objet: o, nom: 'texte', texte: texteDe('vieux-plan'), style: { matiere: 'papier', ecriture: 'imprimerie' }, titre: '📜 Le plan' })
 ecrire(R.renderer, NOTICE.objet, NOTICE.nom, NOTICE.texte, NOTICE.style, 7)
 ecrire(R.renderer, LISTE.objet, LISTE.nom, LISTE.texte, LISTE.style, 7)
-for (const o of [M('plan-ouest'), planHutte]) ecrire(R.renderer, o, 'texte', PLAN(o).texte, PLAN(o).style, 5)
+ecrire(R.renderer, M('plan-ouest'), 'texte', PLAN(M('plan-ouest')).texte, PLAN(M('plan-ouest')).style, 5)
+// Sur la souche de la hutte : le plan du barrage de Firmin (voie B), écrit à la main.
+const PLAN_BARRAGE: Ecrit = { objet: planHutte, nom: 'texte', texte: texteDe('plan-du-barrage'), style: { matiere: 'papier', ecriture: 'attachee' }, titre: '📜 Le plan du barrage' }
+ecrire(R.renderer, planHutte, 'texte', PLAN_BARRAGE.texte, PLAN_BARRAGE.style, 5)
 $('#j-ai-lu').onclick = () => { voix.couper(); const f = aLu; aLu = null; f?.() }
 $('#lire-ensemble').onclick = () => { voix.couper(); void voix.dire('plume', enLecture, { lireEnsemble: true }) }
 async function lireDePres(e: Ecrit): Promise<void> {
@@ -501,9 +536,31 @@ async function temps(m: Moment, montre: string): Promise<void> {
     await attendre(0.4)
   } else if (montre.startsWith('le barrage est fini')) {
     void voir('h-large', 1.6)
-    HU.barrage.montrer('ferme')
+    voirBarrage()
     jouerTous(['brindille', 'copeau'], 'queue')
+    void gens.get('firmin')!.vie.jouer('joie')
     await attendre(2.0)
+  } else if (montre.startsWith('l’eau monte encore')) {
+    // Pont d'abord (on ne sait rien de la passe) : l'urgence ; la caméra va à l'eau, Plume sursaute.
+    void voir(ici === 'riviere.hutte' ? 'h-barrage' : 'pont', 1.4)
+    void gens.get('plume')!.vie.jouer('sursauter')
+    await attendre(1.8)
+  } else if (montre.startsWith('Augustin et ses enfants roulent')) {
+    // Voie A : les trois castors boudent dans l'eau, en aval du pont, dos tourné à Plume.
+    await castorsBoudent()
+  } else if (montre.startsWith('Copeau et Brindille traînent')) {
+    // Voie B, le plan : la grosse poutre du vieux pont arrive par l'eau, poussée par les deux aides.
+    void voir('h-chantier', 1.6)
+    chantier.voir(0)
+    chantier.montrer(true)
+    await chantier.trainerPoutre()
+    void gens.get('copeau')!.vie.jouer('ronger')
+    await attendre(0.8)
+  } else if (montre.startsWith('Firmin tend le plan du barrage')) {
+    tourner(firmin, plume.racine.position)
+    void gens.get('firmin')!.vie.jouer('montrerL')
+    planHutte.racine.visible = true
+    await attendre(0.8)
   } else if (montre.startsWith('les castors posent la passerelle')) {
     // Les deux aides nagent jusqu'à la passerelle ; trois coups de queue : elle apparaît d'un coup.
     void voir('h-passerelle', 1.6)
@@ -566,7 +623,7 @@ async function derouler(): Promise<void> {
     const p = w.pas
     if (p.t === 'dit') await dire(p.qui, p.texte, !!p.consigne)
     else if (p.t === 'temps') await temps(w.moment, p.montre)
-    else if (p.t === 'defi') await lireDePres(p.defi === 'notice-du-pont' ? NOTICE : p.defi === 'liste-des-fagots' ? LISTE : PLAN(ici === 'riviere.hutte' ? planHutte : M('plan-ouest')))
+    else if (p.t === 'defi') await lireDePres(p.defi === 'notice-du-pont' ? NOTICE : p.defi === 'liste-des-fagots' ? LISTE : p.defi === 'plan-du-barrage' ? PLAN_BARRAGE : PLAN(ici === 'riviere.hutte' ? planHutte : M('plan-ouest')))
     else if (p.t === 'effets') noter(`(effets) ${w.moment.id}`)
     etat = step(H, etat, ctx)
     etatDuPont()
@@ -608,10 +665,22 @@ async function planche(id: string): Promise<void> {
   lacets.set(plume, plume.racine.rotation.y)
   if (o2.aide) {
     // Elle glisse à l'eau, Firmin plonge et la renvoie ; elle revient au râtelier.
+    // Voie A (trois voies) : Brindille la repêche en cachette et la pousse vers la berge, puis se détourne de nouveau.
     const issueDouce = new IssueDouce(o, new Vector3(0, 0, 1), auRatelier.get(id)!, 0.5)
-    void gens.get('firmin')!.vie.jouer('plonger')
+    const brindille = B('brindille')
+    const repeche = ICI(brindille) ? (async () => {
+      tenirBouder(false)
+      await nager(brindille, new Vector3(o.position.x, EAU, 1.75), 1.2)
+      await gens.get('brindille')!.vie.jouer('repecher')
+      fonds.set('brindille', 'pousser')
+      await nager(brindille, new Vector3(-4.3, EAU, 1.85), 1.6)
+      fonds.delete('brindille')
+      await nager(brindille, BOUDENT.brindille.clone(), 1.6)
+      castorsDos()
+    })() : Promise.resolve()
     await jouerAnim({ duree: issueDouce.duree, jouer: (t) => issueDouce.jouer(t) })
     if (o2.dit) await dire(o2.dit.qui, o2.dit.texte)
+    await repeche
     if (etat.enCours) etat = leave(H, etat, ctx)
   } else {
     places.occupes.add(fente)
@@ -633,6 +702,21 @@ async function planche(id: string): Promise<void> {
   await sautiller(plume, [PLACES.plumeAttente], 0.3)
   lacets.set(plume, Math.PI / 2)
   await derouler()
+}
+/** Voie A : les trois castors boudent dans l'eau, en aval du pont (bras croisés, dos tourné à Plume). */
+const BOUDENT = { firmin: new Vector3(-1.4, EAU, 2.9), brindille: new Vector3(0.2, EAU, 3.35), copeau: new Vector3(1.5, EAU, 2.85) }
+function tenirBouder(oui: boolean): void { for (const id of ['firmin', 'copeau', 'brindille']) gens.get(id)!.vie.tenir('bouder', oui ? 1 : 0) }
+function castorsDos(): void {
+  for (const id of ['firmin', 'copeau', 'brindille'] as const) { const b = B(id); lacets.set(b, Math.atan2(b.racine.position.x - plume.racine.position.x, b.racine.position.z - plume.racine.position.z)) }
+  tenirBouder(true)
+  humeurs.set('firmin', { fache: 0.5 })
+}
+async function castorsBoudent(): Promise<void> {
+  for (const id of ['brindille', 'copeau'] as const) if (!ICI(B(id))) amener(id, 'riviere.rive-ouest', BOUDENT[id].clone().setZ(BOUDENT[id].z + 2.5), Math.PI, true)
+  void voir('boudent', 1.6)
+  await Promise.all((['firmin', 'brindille', 'copeau'] as const).map((id) => nager(B(id), BOUDENT[id].clone(), 1.6)))
+  castorsDos()
+  await attendre(1.6)
 }
 async function solutionA(): Promise<void> {
   humeurs.set('augustin', { triste: 0.15 })
@@ -670,7 +754,15 @@ async function traverserLePont(): Promise<void> {
   monde.train.roule = true
   monde.train.depart = horloge
   void gens.get('plume')!.vie.jouer('joie')
-  await attendre(4)
+  // Voie A : le petit train passe le pont réparé (il vient de la gare, traverse, file vers la halte de l'est) ; la caméra
+  // le suit, les enfants applaudissent.
+  if (etat.faits['riviere.voie'] === 'augustin') {
+    void voir('train', 2.0)
+    await attendre(5)
+    jouerTous(ENFANTS.filter((id) => ICI(B(id))), 'applaudir')
+    void gens.get('plume')!.vie.jouer('joie')
+    await attendre(7)
+  } else await attendre(4)
 }
 
 // ─── B : les fagots, poussés jusqu'à Firmin ───────────────────────────────────────────────────────
@@ -740,17 +832,40 @@ async function fagot(id: string): Promise<void> {
     o.racine.userData.s = 0
     await new Promise<void>((tenir) => glisses.set(o, { de: o.position.clone(), a: TAS[tas.length - 1].clone(), t: 0, d: 1.1, tenir }))
   } else {
-    // Les castors le poussent en place : il glisse dans le barrage, un cran de plus.
+    // Copeau le tire jusqu'au tas du chantier, sur la berge près de Firmin (le barrage se monte ensuite, d'après le plan).
     fagotsPartis.add(id)
     void gens.get('firmin')!.vie.jouer('joie')
-    jouerTous(['brindille', 'copeau'], 'queue')
-    await new Promise<void>((tenir) => glisses.set(o, { de: o.position.clone(), a: new Vector3(-2.25, HU.barrage.niveauLac + 0.05, -2.55), t: 0, d: 1.0, tenir }))
-    o.racine.visible = false
-    voirBarrage()
-    await attendre(0.6)
+    const [tx, tz, ty] = TAS_CHANTIER[saulesApportes.length]
+    saulesApportes.push(o)
+    o.racine.rotation.y = 0
+    o.racine.userData.s = 0
+    await new Promise<void>((tenir) => glisses.set(o, { de: o.position.clone(), a: auSol(tx, tz).add(new Vector3(0, ty, 0)), t: 0, d: 1.0, tenir }))
+    await attendre(0.4)
     await derouler()
   }
   if (!etat.faits.passerelle) { await sautiller(plume, [auSol(-3.6, 0.6)], 0.3); tourner(plume, FIRMIN_H) }
+}
+/** Un élément du barrage : les castors l'apportent devant les piquets ; l'enfant touche une place ; le moteur juge. */
+async function monter(e: ElementBarrage): Promise<void> {
+  void voir('h-chantier', 1.2)
+  await chantier.apporter(e)
+  tourner(plume, new Vector3(0, 0, -1.5))
+  const t = await attendreToucher(CHANTIER.PLACES.map((p) => ({ vers: `place:${p}`, objets: [`chantier#place.${p}`] })))
+  const place = t.vers.slice(6) as PlaceChantier
+  jouer(`monter.${e}`)
+  const w = waiting(H, etat, ctx)!
+  const issue = issueAt(H, w.pas as Geste, place)
+  const o2 = (w.pas as Geste).issues.find((x) => x.id === issue)!
+  noter(`touché : ${e} → ${place} ; le moteur répond « ${issue} »`)
+  etat = step(H, etat, ctx, issue)
+  await chantier.poser(e, place, !o2.aide)
+  if (o2.aide) {
+    if (o2.dit) await dire(o2.dit.qui, o2.dit.texte, false, 'non')
+    if (etat.enCours) etat = leave(H, etat, ctx)
+  } else {
+    void gens.get('firmin')!.vie.jouer('oui')
+    await derouler()
+  }
 }
 async function solutionB(depuisEst = false): Promise<void> {
   const titres = depuisEst ? [] : []
@@ -764,11 +879,23 @@ async function solutionB(depuisEst = false): Promise<void> {
   montrerRelire(LISTE)
   await sautiller(plume, [auSol(-3.6, 0.6)], 0.3)
   tourner(plume, FIRMIN_H)
-  // T3 : les fagots, jusqu'à ce que le barrage ait ses trois crans (le moteur le dit : la passerelle).
-  while (!etat.faits.passerelle) {
+  // T3 : les fagots, tant que le moteur en demande (trois saules).
+  while (propose('poser-un-fagot')) {
     void voir('h-fagots', 1.2)
     const t = await attendreToucher(tas.map((id) => ({ vers: `fagot:${id}`, objets: [`fagot.${id}#nom`] })))
     await fagot(t.vers.slice(6))
+  }
+  // Les trois saules sont au tas du chantier : on touche le chantier, Firmin tend son plan (lu de près).
+  void voir('h-chantier', 1.4)
+  await attendreToucher([{ vers: 'jouer:le-plan-du-barrage', objets: ['chantier'] }])
+  jouer('le-plan-du-barrage')
+  await derouler()
+  montrerRelire(PLAN_BARRAGE)
+  // Monter le barrage d'après le plan : un élément à la fois (le moteur dit lequel), jusqu'à la passerelle.
+  while (!etat.faits.passerelle) {
+    const m = ELEMENTS.find((x) => propose(`monter.${x}`))
+    if (!m) throw new Error('le moteur ne propose aucun élément du barrage')
+    await monter(m)
   }
   montrerRelire(null)
   // La passerelle est là : on la touche pour passer de l'autre côté.
@@ -798,28 +925,6 @@ async function auVillage(): Promise<void> {
   await attendre(1.2)
   passer('village.place')
   await revenirAuPont(['Plume retourne au pont.'])
-}
-/** T4 : Augustin déroule son vieux plan ; il suit Plume chez Firmin ; T5 ; puis le pont reconstruit ensemble (T6) s'il
- * pend encore, ou la roue qui tourne de nouveau. */
-async function planEtReconciliation(): Promise<void> {
-  tourner(augustin, plume.racine.position)
-  jouer('augustin-montre-son-plan')
-  await derouler()
-  passer('riviere.hutte')
-  amener('brindille', 'riviere.hutte', AIDES.brindille.clone().setY(HU.barrage.niveauAval), 2.7, true)
-  amener('copeau', 'riviere.hutte', AIDES.copeau.clone().setY(HU.barrage.niveauAval), -2.8, true)
-  await changerDeLieu('riviere.hutte', 'h-large', [-3.9, 2.4, Math.PI], [], [['firmin', FIRMIN_H.x, FIRMIN_H.z, 0.6], ['augustin', -4.4, 2.2, Math.PI]])
-  await Promise.all([sautiller(plume, [auSol(-3.7, 1.3), auSol(-3.6, 0.6)], 0.35), sautiller(augustin, [auSol(-4.0, 1.2), auSol(-3.85, -0.55)], 0.35)])
-  tourner(plume, FIRMIN_H); tourner(augustin, FIRMIN_H); tourner(firmin, plume.racine.position)
-  humeurs.set('firmin', { content: 0.3 })
-  await reconcilier()
-  if (etat.faits['pont.etat'] !== 'repare') return pontEnsemble()
-  // Le pont était déjà réparé : la roue tourne de nouveau.
-  passer('riviere.rive-ouest')
-  await changerDeLieu('riviere.rive-ouest', 'moulin', [-6.2, 1.6, 2.6], [], [['augustin', PLACES.augustinT1.x, PLACES.augustinT1.z, 1.3]])
-  etatDuPont()
-  void gens.get('augustin')!.vie.jouer('joie')
-  await attendre(3)
 }
 /** Les trois étiquettes de la réconciliation : de petits écriteaux de bois, plantés devant la souche, en attachée. */
 const ETIQUETTES = ['un-trou', 'une-passe', 'un-mur']
@@ -870,20 +975,6 @@ async function reconcilier(): Promise<void> {
   for (const id of ETIQUETTES) ajouts[`etiquette.${id}`].visible = id === 'une-passe'
   await derouler()
 }
-async function pontEnsemble(): Promise<void> {
-  // Deux nuits plus tard, si le pont pend encore : castors et Augustin le reconstruisent ensemble.
-  etat = play(H, etat, ctx, { type: 'dormir' })
-  etat = play(H, etat, ctx, { type: 'dormir' })
-  for (const id of ENFANTS) B(id).racine.visible = true
-  await changerDeLieu('riviere.rive-ouest', 'arrivee', [-10.5, 0.86, Math.PI / 2], ['Deux jours plus tard…'])
-  await sautiller(plume, [auSol(-8.6, 0.86), auSol(-6.0, 0.86)], 0.4)
-  await arriver('riviere.rive-ouest')
-  etatDuPont()
-  jouerTous(ENFANTS, 'applaudir')
-  await sautiller(plume, [auSol(-5.6, 0.9), new Vector3(-5.3, PASSE_Y, 0.72), new Vector3(-2.2, PASSE_Y, 0.75)], 0.4)
-  await traverserLePont()
-}
-
 // ─── La partie : la découverte, puis la rive en carrefour libre (lot PF3) ─────────────────────────────────
 // Plus de question fermée : sur la rive, on touche Augustin, Firmin, le chemin du village, et le chemin de l'est une
 // fois qu'on peut passer. A et B se font dans l'ordre qu'on veut ; rien ne se referme. Ce qui se touche, c'est ce que
@@ -910,10 +1001,10 @@ async function revenirAuPont(titres: string[] = []): Promise<void> {
 async function carrefour(): Promise<string> {
   await revenirAuPont()
   const t: Touchable[] = []
-  const plan = propose('augustin-montre-son-plan'), notice = propose('lire-la-notice')
-  if (plan) t.push({ vers: 'jouer:augustin-montre-son-plan', objets: ['perso:augustin'] })
-  if (notice) t.push({ vers: 'jouer:lire-la-notice', objets: plan ? ['poteau'] : ['perso:augustin', 'poteau'] })
-  if (!joue('chez-firmin')) t.push({ vers: 'aller:riviere.hutte', objets: ['perso:firmin'] })
+  // Trois voies (lot M) : la voie choisie ferme l'autre ; Firmin se touche tant que chez-firmin reste possible.
+  if (propose('lire-la-notice')) t.push({ vers: 'jouer:lire-la-notice', objets: ['perso:augustin', 'poteau'] })
+  const chezFirmin = ix.moments.get('chez-firmin')!
+  if (!joue('chez-firmin') && evalCondition(H, etat, ctx, chezFirmin.si!)) t.push({ vers: 'aller:riviere.hutte', objets: ['perso:firmin'] })
   t.push({ vers: 'aller:village.place', objets: ['chemin-village'] })
   if (listActions(H, etat, ctx).some((a) => a.type === 'aller' && a.vers === 'riviere.rive-est')) t.push({ vers: 'chemin:est', objets: ['chemin-est'] })
   void voir(t.some((x) => x.vers === 'chemin:est') ? 'carrefour-est' : 'carrefour', 1.6)
@@ -936,8 +1027,7 @@ async function partie(): Promise<void> {
       // Plume suit Firmin jusqu'à sa hutte (B).
       if (!chezPlume()) await sautiller(plume, [auSol(...CARREFOUR)], 0.4)
       await solutionB()
-    } else if (v === 'jouer:augustin-montre-son-plan') await planEtReconciliation()
-    else if (v === 'aller:village.place') await auVillage()
+    } else if (v === 'aller:village.place') await auVillage()
   }
 }
 async function finir(): Promise<void> {
@@ -955,8 +1045,7 @@ async function finir(): Promise<void> {
   if (etat.lieu === 'riviere.hutte') passer('riviere.rive-ouest')
   if (etat.lieu !== 'riviere.rive-est') await arriver('riviere.rive-est')
   await attendre(1.2)
-  const fini = etat.joues['pont-reconstruit-ensemble'] ? 'Le pont est reconstruit, tous ensemble !'
-    : etat.faits['voisins.reconcilies'] ? 'Augustin et Firmin sont réconciliés !'
+  const fini = etat.faits['voisins.reconcilies'] ? 'Augustin et Firmin sont réconciliés !'
     : etat.faits['pont.etat'] === 'repare' ? 'Le pont est réparé !' : 'La passerelle des castors tient bon !'
   if (ENCHAINE) { await fondu(1); return signalerFin() }
   $('#fin p').textContent = fini
@@ -1013,6 +1102,10 @@ function image(dt: number): void {
     lacets.set(b, a.lacet)
     if (a.fini) { trajets.delete(b); tr.tenir() }
   }
+  for (const k of taches) { k.t += dt; k.f(Math.min(1, k.t / k.d)) }
+  const finies = taches.filter((k) => k.t >= k.d)
+  taches = taches.filter((k) => k.t < k.d)
+  for (const k of finies) k.tenir()
   for (const [b, n] of nages) {
     n.t += dt
     const u = lisse(Math.min(1, n.t / n.d))
@@ -1049,7 +1142,7 @@ function image(dt: number): void {
     const autre = parle && parle !== id && gens.get(parle) && ICI(gens.get(parle)!.b) ? tete(gens.get(parle)!.b) : null
     const regard = id === 'plume' ? (regardPlume ? tete(regardPlume) : autre ?? R.camera.position) : autre ?? tete(plume)
     const tr = trajets.get(g.b)
-    vivre(g.b, g.vie, { t: horloge, regard, ecoute: !!parle, humeur: humeurs.get(id) ?? { content: 0.5 }, bouche: voix.bouche(id, g.b.fiche.parole?.rythme, Personnage.parole), fond: nageurs.has(id) ? 'nager' : undefined, plus: tr ? [{ nom: 'accroupir', u: tr.s.a(tr.t).accroupi }] : [] })
+    vivre(g.b, g.vie, { t: horloge, regard, ecoute: !!parle, humeur: humeurs.get(id) ?? { content: 0.5 }, bouche: voix.bouche(id, g.b.fiche.parole?.rythme, Personnage.parole), fond: nageurs.has(id) ? fonds.get(id) ?? 'nager' : undefined, plus: tr ? [{ nom: 'accroupir', u: tr.s.a(tr.t).accroupi }] : [] })
   }
   if (anim) {
     anim.t = Math.min(anim.t + dt, anim.jusqua)
@@ -1081,12 +1174,13 @@ declare global { interface Window { pont: unknown } }
 window.pont = {
   etat: () => ({
     ici, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, pret, ouverts: nav.ouverts.map((t) => t.vers), posees: [...posees], pont: etat.faits['pont.etat'], planches: etat.faits['pont.planches'],
-    crans: etat.faits['barrage.crans'] ?? 0, barrage: etat.faits.barrage ?? 'ouvert', passerelle: !!etat.faits.passerelle, reconcilies: !!etat.faits['voisins.reconcilies'], roue: monde.roue,
+    crans: etat.faits['barrage.crans'] ?? 0, fagots: etat.faits['barrage.fagots'] ?? 0, voie: etat.faits['riviere.voie'] ?? null, chantier: [...chantier.posees], barrage: etat.faits.barrage ?? 'ouvert', passerelle: !!etat.faits.passerelle, reconcilies: !!etat.faits['voisins.reconcilies'], roue: monde.roue,
     traversee: etat.journal.some((j) => j.evenements.some((v) => v.id === 'riviere.traversee')), joues: { ...etat.joues },
     mains: [...etat.mains], lecture: !$('#lecture-pres').hidden, enCours: etat.enCours?.moment ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, fin: !$('#fin').hidden, noir, journal: [...journal],
   }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
   ordre: () => [...ORDRE],
+  places: () => ({ ...PONT_TROIS_VOIES.PLACES_DU_BARRAGE }),
   bons: () => [...(ix.defis.get('liste-des-fagots')!.attendu as { bons: string[] }).bons],
   figer: () => R.renderer.setAnimationLoop(null),
   avancer: (s: number, pas = 1 / 30) => { for (let t = 0; t < s; t += pas) image(pas); R.renderer.render(R.monde, R.camera) },

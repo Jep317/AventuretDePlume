@@ -1197,3 +1197,26 @@ bonnes, en touchant l'image : OK en 1280x720 et 915x412).
   tiennent vraiment (pas de prise dans l'eau, rien n'est contrôlé là) ; la poutre glisse sur la berge sans rouler.
 - *Ce qui a coûté* : bouder (la main touchait la tête : tête moins baissée, bras plus bas), caler (les mains dans le museau :
   les bras s'écartent au lieu de passer devant), trouver où toucher une chose sur un téléphone couché (la barre du banc cache le bas).
+
+### Les voies A et B du pont, jouables (lot J2 du pont en trois voies, 21/12)
+
+La page `pont.html` (`src/pont.ts`) joue les deux voies exclusives du moteur (lot M) ; robot `node outils/jouer-pont.cjs --voie A|B`
+(AB, BA, BR retirés : le lot R les remplace).
+- **Nouveau, `src/barrage-plan.ts` (`ChantierDuBarrage`) :** monter le barrage d'après le plan dans une page jouée par le
+  moteur. Le moteur dit quel élément vient (`monter.<élément>`, de la base vers l'avant) et juge la place visée (`issueAt`) ;
+  la page : `apporter(e)` (les castors l'amènent dans l'eau devant les piquets), l'enfant touche un piquet (`chantier#place.<p>`,
+  les quatre toujours touchables), `poser(e, place, bon)` (Brindille pousse et cale ; bon : la couche et un cran ; mauvais :
+  IssueDouce, l'élément revient devant les piquets), `voir(crans)` (l'état d'après le moteur), `trainerPoutre()`.
+  Le banc `chantier.ts` garde sa copie (il pose depuis la berge, sans moteur) : à réunir si un troisième usage vient.
+- **Choix (à confirmer par Jérémie) :** les plaquettes des piquets portent les étiquettes des cases du moteur (bas, dessus,
+  entre, devant) : alignés devant le barrage, les piquets ne disent pas la position d'eux-mêmes ; vierges, l'enfant devinerait.
+- **B :** les fagots de saule vont au tas du chantier (Copeau), plus aucun cran au défi des fagots ; on touche le chantier,
+  la poutre arrive par l'eau, Firmin tend son plan (sur la souche, en attachée, lu de près) ; quatre éléments ; la passerelle.
+  La réconciliation de PF2 (plan d'Augustin, pont reconstruit ensemble) est retirée de la page.
+- **A :** pendant que les poutres partent au pont, les trois castors nagent en aval et boudent (pose `bouder`, dos tourné) ;
+  une mauvaise planche : Brindille la repêche et la pousse vers la berge, puis se détourne ; le pont réparé, la caméra suit le
+  petit train qui le traverse, les enfants applaudissent.
+- **Carrefour :** Firmin se touche tant que la condition de `chez-firmin` tient (voie aucune ou firmin), la notice tant que
+  le moteur propose `lire-la-notice`.
+- *Limites* : plaquettes petites sur téléphone couché ; Brindille sort du cadre pendant qu'elle repêche (vue du pont) ; la
+  poutre traînée en travers ressemble à une planche posée sur l'eau ; `reconcilier()` et ses étiquettes restent pour J1 (passe).
