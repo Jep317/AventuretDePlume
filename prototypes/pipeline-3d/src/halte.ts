@@ -12,7 +12,9 @@ import { Camera } from './camera'
 import { ajouter, animer, lire, placer } from './decor'
 import { Eau, coulerTout } from './eau'
 import { ecrire, type Style } from './lire'
-import { bosquet, rochers, semer, terrain } from './relief'
+import { nature as details } from './details'
+import { hexton } from './matieres'
+import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
 import { CHEMINS, distLigne, hauteur, sommet, LARGEUR_RUISSEAU, LISIERE, MER, niveauRuisseau, riviereLargeur, riviereNiveau, riviereX, RUISSEAU, SOMMET, surChemin, teinte, VOIE_Z } from './halte-relief'
 import { LongueVue, viser } from './regarder'
 import { octets, rendu } from './rendu'
@@ -119,9 +121,9 @@ R.monde.add(rochers([
   [-7.6, -5.4, 0.55], [6.2, -5.0, 0.5], [-10.2, 2.8, 0.6], [8.4, 3.0, 0.45], [12.2, -7.4, 0.7], [17.6, -8.6, 0.8], [-13.5, -2.2, 0.5],
   ...RUISSEAU.slice(1, -1).flatMap(([x, z], i) => [[x + 0.45, z + 0.3, 0.22 + (i % 3) * 0.06], [x - 0.5, z - 0.2, 0.18]] as [number, number, number][]),
   ...semer(40, -40, 34, -34, 30, (x, z) => libre(x, z, 0.6), 7).map(([x, z], i) => [x, z, 0.3 + (i % 5) * 0.14] as [number, number, number]),
-], hauteur))
+], hauteur, hexton('pierre', 2.1)))
 const loin = semer(900, -320, 320, -320, 160, (x, z) => { const y = hauteur(x, z); return y > -4 && y < 32 && Math.hypot(x, z) > 36 && !dansLaVue(x, z) && Math.abs(x - riviereX(z)) > 6 }, 13)
-R.monde.add(bosquet(loin.map(([x, z], i) => [x, z, 1.6 + (i % 7) * 0.25]), hauteur))
+R.monde.add(bosquet(loin.map(([x, z], i) => [x, z, 1.6 + (i % 7) * 0.25]), hauteur, hexton('sapin', 1.6)))
 const arbres = new Group()
 R.monde.add(arbres)
 function planter(modele: Object3D, liste: [number, number][], e0: number, e1: number): void {
@@ -139,6 +141,29 @@ planter(M('modele.sapin').racine, semer(36, -42, 6, -34, -8, (x, z) => libre(x, 
 planter(M('modele.sapin').racine, semer(26, -42, 36, 6, 30, (x, z) => libre(x, z) && !surChemin(x, z, 2) && !devant(x, z), 5), 0.9, 1.5)
 planter(M('modele.arbre').racine, semer(16, -16, 16, -14, 14, (x, z) => libre(x, z, 1.6) && !devant(x, z), 6), 0.85, 1.2)
 M('modele.sapin').racine.visible = M('modele.arbre').racine.visible = false
+
+// ─── Le sol comme aux grottes (charte des matières, README § 9) : touffes, cailloux, fleurettes partout ; buissons,
+// jeunes arbres et bois mort seulement là où l'on ne joue pas (libre) ; plus loin, broussailles et éboulis.
+const TT = (l: [number, number][], f: (i: number) => number): [number, number, number][] => l.map(([x, z], i) => [x, z, f(i)])
+const sol = (x: number, z: number) => !surChemin(x, z, 0.5) && distLigne(x, z, RUISSEAU)[0] > LARGEUR_RUISSEAU / 2 + 0.4 && Math.abs(z - VOIE_Z) > 1.6 && Math.abs(x - riviereX(z)) > riviereLargeur(z) / 2 + 1 && !(x > -6 && x < 4 && z > -3.2 && z < 1.5) && hauteur(x, z) < 8
+R.monde.add(touffes(TT(semer(3400, -42, 36, -34, 30, sol, 61), (i) => 0.7 + (i % 5) * 0.15), hauteur, [hexton('herbe', 1.6), hexton('herbe', 2.1), hexton('herbe', 1.3), hexton('herbe', 2.5)]))
+R.monde.add(details({
+  amas: TT(semer(80, -42, 36, -34, 30, sol, 62), (i) => 0.3 + (i % 5) * 0.12),
+  fleurettes: TT(semer(360, -42, 36, -34, 30, sol, 63), (i) => 0.8 + (i % 4) * 0.15),
+  arbustes: TT(semer(150, -42, 36, -34, 30, (x, z) => libre(x, z) && !devant(x, z) && hauteur(x, z) < 10, 64), (i) => 0.5 + (i % 6) * 0.12),
+  arbrisseaux: TT(semer(30, -42, 36, -34, 30, (x, z) => libre(x, z) && !devant(x, z) && hauteur(x, z) < 10, 65), (i) => 0.8 + (i % 5) * 0.15),
+  bois: TT(semer(14, -42, 36, -34, 30, (x, z) => libre(x, z) && hauteur(x, z) < 6, 66), (i) => 0.8 + (i % 3) * 0.2),
+}, hauteur))
+{
+  const dessine = surMaillage(hauteur, { x0: -340, x1: 340, z0: -340, z1: 200, pas: 5 })
+  const raide = (x: number, z: number) => Math.hypot(hauteur(x + 1, z) - hauteur(x - 1, z), hauteur(x, z + 1) - hauteur(x, z - 1)) / 2
+  const auLoin = (x: number, z: number) => (x < -42 || x > 72 || z < -82 || z > 30) && Math.hypot(x, z) < 150 && !dansLaVue(x, z) && Math.abs(x - riviereX(z)) > 6 && hauteur(x, z) > -4 && hauteur(x, z) < 28
+  R.monde.add(details({
+    arbustes: TT(semer(600, -150, 150, -150, 80, (x, z) => auLoin(x, z) && raide(x, z) < 0.55, 71), (i) => 1.2 + (i % 5) * 0.25),
+    amas: TT(semer(200, -150, 150, -150, 80, (x, z) => auLoin(x, z) && raide(x, z) > 0.3 && raide(x, z) < 0.7, 72), (i) => 1.4 + (i % 4) * 0.4),
+    arbrisseaux: TT(semer(200, -150, 150, -150, 80, (x, z) => auLoin(x, z) && raide(x, z) < 0.45, 73), (i) => 1.3 + (i % 5) * 0.2),
+  }, dessine))
+}
 
 // ─── La Grande Lanterne : une lueur faible, qui vacille (le cristal fendu brille mal) ─────────────
 function lueur(couleur: string): Sprite {
