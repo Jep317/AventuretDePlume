@@ -146,6 +146,8 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     busy: false,
     found: new Set<number>(),
     warned: new Set<number>(),
+    /** Mots déjà refusés une fois (lus, pas du bruit) : au 2e essai, le micro est plus tolérant (decide.ts, retry). */
+    refused: new Set<number>(),
     nudged: false,
     tapAsked: false,
   })
@@ -422,7 +424,11 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
                 segStartAt.current = performance.now()
               },
             })
-          : listenPronunciada((samples, _info, times) => segmentRef.current(samples, times), onState, { onStart: () => (segStartAt.current = performance.now()) })
+          : listenPronunciada((samples, _info, times) => segmentRef.current(samples, times), onState, {
+              // Déchiffrage lent (sons d'enfant du 21/12 : prénom, préparer, gratter) : coupé à 4 s, le mot arrivait en deux.
+              maxSec: 6,
+              onStart: () => (segStartAt.current = performance.now()),
+            })
       armNudge()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -507,10 +513,11 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     const i = s.index
     const it = items[i]
     const sk = startSeek()
-    const v = await scoreWord(samples, it.text).finally(() => endSeek(sk))
+    const v = await scoreWord(samples, it.text, { retry: s.refused.has(i) }).finally(() => endSeek(sk))
     // Récolte des sons (option parent, coupée par défaut) : rien ne sort de l'appareil.
     if (v) keepClip(samples, { kind: 'word', exercise: l.id, index: i, item: it.text, ok: v.ok, summary: verdictText(v, it.text), verdict: v, inAdvice: plumeOver(startAt, endAt).any, threshold: passProb() })
     if (!v || st.current.index !== i || st.current.busy) return
+    if (!v.ok && !v.omitted && v.fault?.kind !== 'bruit') st.current.refused.add(i)
     // Relu après l'analyse : entre-temps, le micro a pu se rendre compte qu'il entend Plume.
     const plume = plumeOver(startAt, endAt)
     if (plume.ignore) return setLast(IGNORED_PLUME)
@@ -741,6 +748,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
       busy: false,
       found: new Set(),
       warned: new Set(),
+      refused: new Set(),
       nudged: false,
     }
     advice.current.reset()
