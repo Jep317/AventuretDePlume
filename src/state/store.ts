@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { DEFAULT_DICTEES } from '../data/dictees'
 import { byOrder } from '../map/activities'
-import { BADGES, CHEST_GEMS, GEMS_BLUE_STAR, GEMS_FIRST_STEPS, GEMS_PER_DICTATION_PART, GEMS_PER_STAR, HEARTS_BLUE_STAR, HEARTS_CHALLENGE, HEARTS_MAX, HEARTS_READING, HEARTS_TRAINING } from '../data/rewards'
+import { BADGES, CHEST_GEMS, GEMS_BLUE_STAR, GEMS_FIRST_STEPS, GEMS_PER_DICTATION_PART, GEMS_PER_STAR, HEARTS_BLUE_STAR, HEARTS_CHALLENGE, HEARTS_MAX, HEARTS_READING, HEARTS_TRAINING, READING_GEMS } from '../data/rewards'
 import { earnsBlueStar, plainText } from '../engine/dictation'
 import { ALL_KEYS, COLOR_PRICE, ITEMS, SHARED_ITEMS, fits, keyOf, normalizeKey, onePerSlot, parseKey } from '../data/wardrobe'
 import { COMPANION_BY_ID, COMPANION_COLOR_PRICE, DEFAULT_COMPANION, baseColor, colorKey, isCompanion, isCompanionColor, type CompanionId } from '../data/companions'
@@ -553,7 +553,7 @@ export function recordReadingEnd(id: string, stars: number): Gains & { newBest: 
   setState((s0) => {
     const p = progressOf(s0, id)
     const first = p.challengesDone === 0
-    const gems = stars * GEMS_PER_STAR
+    const gems = READING_GEMS[Math.max(0, Math.min(3, stars))]
     let s: SaveData = {
       ...s0,
       gems: s0.gems + gems,

@@ -23,6 +23,8 @@ export const BADGES: Badge[] = [
 export const CHEST_GEMS = { min: 5, max: 10 }
 /** Gemmes gagnées au défi, par étoile. */
 export const GEMS_PER_STAR = 5
+/** Lecture à voix haute : gemmes selon les étoiles (0 à 3). 25 au plus (Jérémie, 21/12 ; avant 5 par étoile). */
+export const READING_GEMS = [0, 8, 16, 25] as const
 /** Dictée complète : gemmes par morceau bien écrit, et bonus de l'étoile bleue. */
 export const GEMS_PER_DICTATION_PART = 1
 export const GEMS_BLUE_STAR = 10
