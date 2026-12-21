@@ -3,7 +3,7 @@
 // posée sur une caisse. Plume est là pour l'échelle. Pas encore de geste : c'est l'atelier qu'on regarde.
 // Le texte de la lettre vient des fiches de l'histoire (défi lettre-violette-1) ; il est écrit par le jeu
 // sur l'étiquette vierge que l'atelier a déclarée (fiche.etiquettes, « texte »).
-import { BoxGeometry, CapsuleGeometry, Color, Fog, Group, Mesh, MeshBasicMaterial, SphereGeometry, Vector3 } from 'three'
+import { BoxGeometry, CapsuleGeometry, Color, Fog, Group, Matrix4, Mesh, MeshBasicMaterial, Quaternion, SphereGeometry, Vector3 } from 'three'
 import { HISTOIRE as H } from '../../../src/adventure/ecran/partie'
 import { indexOf } from '../../../src/adventure/noyau/etat'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
@@ -13,15 +13,17 @@ import { Releve, Tableau, type DefTableau, type Ressources } from './tableau'
 import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, placer as placerDecor } from './decor'
 import './page.css'
 
-const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.glb', '../modele/objets/quai_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.png', '../modele/objets/quai_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.json', '../modele/objets/quai_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette,lettre}.glb', '../modele/objets/quai_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette,lettre}.png', '../modele/objets/quai_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette,lettre}.json', '../modele/objets/quai_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const DEF = (await import('../scene/quai.json')).default as unknown as DefTableau
 // Le décor autour de la zone de jeu (scene/quai.decor.json) : des meubles de plus, jamais surveillés
 // (aucun volume de contrôle). Ceux marqués « scene: mer » sont pour l'ouverture en mer.
 const DECOR = lireDecor((await import('../scene/quai.decor.json')).default)
 const avant = DEF.meubles.length
 DEF.meubles = ajouterDecor(DEF, DECOR).meubles
+// Au bout du quai, la lettre prise dans le grand filet (tableau T5) : le filet déclare où (fiche.accroches).
+DEF.objets = [...DEF.objets, { id: 'lettre_filet', objet: 'lettre', en: [0, 0] }]
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const params = new URLSearchParams(location.hash.slice(1))
@@ -45,6 +47,19 @@ const quaiSeul = [...T.meubles.values()].slice(0, avant)
 const plume = T.persos.get('plume')!
 const bateau = T.meubles.get('bateau')!
 const lettre = T.objets.get('lettre')!
+
+// ─── Le bout du quai : la lettre accrochée au filet, à la place que le filet déclare ─────────────
+const filet = decors.find((x) => x.d.objet === 'quai_filet_lettre')!.o
+const acc = filet.fiche.accroches!.find((a) => a.nom === 'lettre')!
+const lettreFilet = T.objets.get('lettre_filet')!
+{
+  // La lettre est à plat (dessus +y, haut de l'enveloppe vers -z) : son dessus va sur la normale, son haut sur « haut ».
+  const n = new Vector3(...acc.normale).normalize(), h = new Vector3(...acc.haut).normalize()
+  const q = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(h.clone().cross(n), n, h.clone().negate()))
+  filet.racine.updateMatrixWorld(true)
+  lettreFilet.racine.position.copy(new Vector3(...acc.centre).applyMatrix4(filet.racine.matrixWorld))
+  lettreFilet.racine.quaternion.copy(filet.racine.getWorldQuaternion(new Quaternion()).multiply(q))
+}
 
 // ─── La lettre : le texte du défi, écrit par le jeu sur l'étiquette « texte » ───────────────────
 const defi = indexOf(H).defis.get('lettre-violette-1')!
@@ -104,6 +119,9 @@ const VUES: Record<string, [number[], string]> = {
   caisses: [[1.15, 0.85, 0.75, 0.75, 0.22, -0.6], 'Les caisses : la lettre violette posée dessus, le jour entre les deux du bas'],
   lettre: [[1.08, 0.72, -0.12, 1.04, 0.28, -0.5], 'La lettre violette : le texte du défi, écrit par le jeu'],
   bateau: [[1.0, 0.45, -3.0, -0.35, -0.1, -1.58], 'Le bateau des loutres (sans les loutres)'],
+  bout: [[-2.3, 1.7, 3.6, -4.7, 0.3, -0.2], 'Le bout du quai : la jetée, le grand filet, le banc du capitaine, la corde'],
+  filet: [[-3.35, 0.85, 1.25, -3.62, 0.62, -0.45], 'Le grand filet : une lettre s\'est prise dans les mailles'],
+  capitaine: [[-4.6, 1.0, 1.6, -5.75, 0.35, -0.35], 'Le banc du capitaine Écaille, sa lanterne, sa longue-vue'],
 }
 let enMer = false
 const fondBateau = { x: bateau.position.x, z: bateau.position.z }
@@ -113,6 +131,7 @@ function mer(on: boolean): void {
   for (const o of quaiSeul) if (o !== bateau) o.racine.visible = !on
   for (const x of decors) x.o.racine.visible = (x.d.scene === 'mer') === on
   lettre.racine.visible = !on
+  lettreFilet.racine.visible = !on
   bateau.position.x = on ? 0 : fondBateau.x
   bateau.position.z = on ? 0 : fondBateau.z
   if (on) plume.racine.position.set(0.25, -0.1, 0)
@@ -149,7 +168,7 @@ const ligne = (id: string) => {
 $('#mesures').innerHTML = `
   <p><b>${DEF.nom}</b></p>
   <table><tr><th>Objet</th><th>Triangles</th><th>Poids</th><th>Fabrication</th><th>Prises, appuis</th></tr>
-  ${['quai', 'caisses', 'bateau_loutres', 'lettre_violette', ...new Set(DECOR.map((d) => d.objet))].map(ligne).join('')}</table>
+  ${['quai', 'caisses', 'bateau_loutres', 'lettre_violette', 'lettre', ...new Set(DECOR.map((d) => d.objet))].map(ligne).join('')}</table>
   <p>Plume (épaule à 0,48 m) est là pour l'échelle. Le texte de la lettre vient des fiches (défi lettre-violette-1), rien n'est peint.</p>`
 
 ecrire()

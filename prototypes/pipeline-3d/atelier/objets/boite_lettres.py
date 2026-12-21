@@ -15,10 +15,11 @@ def decrire():
     return faire('boite_lettres', 'Boîte aux lettres', FENTE)
 
 
-def faire(ident, nom, fente):
-    """La même boîte à une autre hauteur de fente (comme `table.faire` pour la table basse)."""
+def faire(ident, nom, fente, drapeau=True, image=256):
+    """La même boîte à une autre hauteur de fente (comme `table.faire` pour la table basse). `drapeau=False` :
+    sans drapeau peint ; la boîte déclare l'accroche « drapeau » où le jeu pend un drapeau qui se lève (rue_boite)."""
     FENTE = fente
-    o = Objet(ident, nom, image=256, mode='assemble', lisse=False)
+    o = Objet(ident, nom, image=image, mode='assemble', lisse=False)
     K = o.couleurs(boite='#3E7CB1', bord='#2F6290', fente='#1E2430', poteau='#7A5A3A', drapeau='#D9483B', metal='#C9C3B4')
     lx, ly, lz = 0.17, 0.13, 0.12                      # demi-côtés de la boîte
     cy = FENTE - 0.02                                  # la fente est en haut de la face avant
@@ -35,8 +36,12 @@ def faire(ident, nom, fente):
     o.forme(Bo('boite', None, V(0, cy, 0), V(lx, ly, lz), paint=boite, proxy='meuble', partie='meuble'))
     o.forme(E('toit', None, V(0, cy + ly, 0), V(lx * 1.04, 0.05, lz * 1.08), couleur=K['bord'], proxy='meuble', partie='meuble'))
     o.forme(C('poignee', None, V(-0.02, bas + 0.07, lz + 0.012), V(0.02, bas + 0.07, lz + 0.012), 0.008, couleur=K['metal']))
-    o.forme(Bo('mat', None, V(lx + 0.008, cy + 0.02, -0.03), V(0.006, 0.09, 0.006), couleur=K['metal']))
-    o.forme(Bo('drapeau', None, V(lx + 0.008, cy + 0.08, -0.07), V(0.004, 0.03, 0.04), couleur=K['drapeau']))
+    if drapeau:
+        o.forme(Bo('mat', None, V(lx + 0.008, cy + 0.02, -0.03), V(0.006, 0.09, 0.006), couleur=K['metal']))
+        o.forme(Bo('drapeau', None, V(lx + 0.008, cy + 0.08, -0.07), V(0.004, 0.03, 0.04), couleur=K['drapeau']))
+    else:
+        o.forme(E('pivot', None, V(lx + 0.006, cy, 0.0), V(0.012, 0.012, 0.012), couleur=K['metal'], maille=0.3))
+        o.accroche('drapeau', [lx + 0.016, cy, 0.0], normale=(0, 1, 0), haut=(0, 0, -1))
     # Les prises : la fente (on y glisse une lettre tenue en pince : point d'entrée, direction pour
     # entrer, largeur et hauteur de l'ouverture) et la poignée de la porte (prise en pince).
     o.prise('fente', 'fente', centre=[0, FENTE, lz], entree=[0, 0, -1], largeur=0.2, hauteur=0.014)

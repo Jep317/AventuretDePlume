@@ -98,3 +98,14 @@ pour les modèles, WebP sans perte pour les images de l'atelier) ; les fichiers 
 
 Un personnage : 1,9 Mo → 0,75 Mo (Plume). Dans l'arrivée, il reste 3,8 Mo de modèles et 1,3 Mo d'images (en base64) et
 0,8 Mo de code. Le seul gain restant sans perte serait de sortir les modèles du base64 (fichiers à côté).
+
+## La place et la rue (21/12, lot H)
+
+Page `village` (deux lieux, 25 objets nouveaux, Plume) : 3,7 Mo, 1,7 Mo en gzip, après allègement.
+
+## La boulangerie et le bout du quai (21/12, lot I)
+
+Page `boulangerie.html` (neuve) : 2,58 Mo (gzip 1,14 Mo) ; la maison seule 7 300 triangles, 590 ko fabriqués.
+Bout du quai : quatre objets `quai_*` de plus (jetée, filet, banc, corde : ≈ 400 ko fabriqués, 5 200 triangles).
+Page `quai.html` 3,04 → 3,24 Mo (gzip 1,39 → 1,49) ; page `arrivee.html` 5,60 → 5,77 Mo (gzip 2,57 → 2,66), car elle
+charge tout `quai_*`.

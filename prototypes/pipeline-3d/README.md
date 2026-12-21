@@ -654,6 +654,36 @@ mauvaise ; retour au plan large à la fin. Les textes « temps » ne vont plus q
   publier plusieurs fichiers par aperçu et changer les robots ; partage entre pages : chaque aperçu est une adresse à
   part, le navigateur ne partage rien. Dans le jeu, les deux viendront d'eux-mêmes (fichiers servis, cache).
 
+### La boulangerie et le bout du quai (lot I de la tournée, 21/12)
+
+Deux lieux de la tournée du village, en décor seulement (les tableaux T4 et T5 viendront au lot J) :
+- **la boulangerie de Rosalie**, vue de la rue (`boulangerie.py`, page `boulangerie.html`, `scene/boulangerie.json` et
+  `scene/boulangerie.decor.json`) : maison à étage, vitrine OUVERTE sur la boutique (une vraie pièce derrière : comptoir,
+  caisse, cloche à biscuits, étagères de pains, gâteaux sur la tablette), porte vitrée et clochette, fenêtre de la
+  cuisine et son rebord (tarte qui refroidit, lettre du jeu posée sur l'appui `rebord`), store rayé, enseigne à
+  pictogramme, bandeau vierge (étiquette `enseigne`, le jeu y écrira le nom). La rue (`boulangerie_rue.py` : pavé,
+  trottoir, quatre maisons voisines par `maison()`, arbre) et l'étal (`boulangerie_etal.py` : paniers, ardoise à
+  pictogrammes, sacs de farine, bidon).
+- **le bout du quai** (dans `scene/quai.decor.json`, x de -2,6 à -6,8) : la jetée (`quai_bout.py` : planches en travers,
+  pieux, garde-corps de corde, échelle), le grand filet sur chevalet (`quai_filet_lettre.py`), le banc du capitaine
+  (`quai_banc_capitaine.py` : place assise `assis`, lanterne, tasse, longue-vue), la corde enroulée (`quai_corde.py`).
+  Page `quai.html`, vues « Bout du quai », « Filet », « Capitaine ».
+
+- *Généralisé* : l'**accroche** (`o.accroche(nom, centre, normale, haut)`, `fiche.accroches`) : où un petit objet du jeu
+  tient debout sur un meuble sans geste (la lettre prise dans les mailles du filet). La page l'y pose (quaternion
+  `makeBasis` : le dessus de la lettre sur la normale, son haut sur `haut`) ; le tableau T5 n'aura qu'à la reprendre.
+  Couchée sur un rebord, une lettre n'en a pas besoin : un **appui** suffit (`objets: [{ sur, en }]`).
+- *Réutilisé sans rien refaire* : les objets du quai servent ailleurs (réverbère, banc, pots, tonneau, panier dans la rue
+  de la boulangerie ; casier, bouée, bitte sur la jetée) ; `maison()` sert une troisième fois (rue). Un objet de décor
+  n'appartient pas à un lieu : son préfixe dit seulement où il est né.
+- *À savoir pour le lot J* : une `place` debout se tient sur le PREMIER appui du meuble (`appui()`) ; pour la boulangerie
+  c'est le rebord : Rosalie et Plume y seront posées par `en`, pas par `place` (les places de `boulangerie.py` disent où,
+  le bouton « Places » de la page les montre). La place assise du banc du capitaine, elle, marche comme le fauteuil.
+- *Ce qui a coûté* : rien de difficile ; le poids reste raisonnable (boulangerie 2,6 Mo, gzip 1,1) ; les petites
+  boules (pains, fleurs, choux) en sont l'essentiel : `maille` 0,35 partout.
+- *Propre à la scène* : les placements, la vitrine sans verre (aucune transparence : on voit dedans), le filet opaque
+  (mailles peintes).
+
 ## Ce qui est commun, ce qui est propre à un personnage
 
 - **Commun** (aucun nom de personnage dedans) : toute la fabrique, la bibliothèque de mouvements,
@@ -661,3 +691,34 @@ mauvaise ; retour au plan large à la fin. Les textes « temps » ne vont plus q
 - **Propre à un personnage** : son fichier de description, les réglages `p.aisance`,
   `p.repos_bras`, `p.cou`, et le plan de chacun de ses tableaux (trouvé par le contrôle).
 - **Pas encore fait** : voir [BILAN.md](BILAN.md).
+
+### La place et la rue de Mirabou (lot H de la tournée, 21/12)
+
+Deux lieux d'un coup, dans une seule page (`village.html`, `src/village.ts`) : la **place**, carrefour du village
+(`scene/place.decor.json`) et la **rue de Mirabou** (`scene/rue.decor.json`). Aucun personnage nouveau (Plume pour
+l'échelle) ; rien dans les scènes contrôlées.
+
+- **Façade commune** (`atelier/objets/_village.py`, `facade()`) : neuf façades le demandaient d'un coup (poste,
+  auberge, boulangerie, maisons de la place et de la rue), d'où un module dès le premier usage. Relief vrai (porte et
+  chambranle, fenêtres à croisillons, volets, jardinières, balcon, store, lucarne, cheminée, enseigne pendue) ; seuls
+  l'enduit, les pierres d'angle et les tuiles sont peints. Échelle : porte de 1,35 m (Barnabé 1,3 m, Plume 0,9 m).
+  Pictogrammes peints communs (`picto()` : enveloppe, pain, lit, ancre, maison, roue, chope), jamais de texte.
+- **Zones** (nouveau, `o.zone(nom, centre, demi)`, fiche `zones`) : la partie qu'on touche d'un gros objet (porte d'une
+  façade, bras du poteau, bout d'un chemin sur le sol). Ce que le toucher fait n'est pas dans l'objet : le fichier de
+  décor le dit dans `sorties` (`{ vers | choix, touche, zone }`), lu par `decor.sorties()`, pour la navigation (lot N).
+- **Accroches** (`o.accroche(nom, centre, normale, haut)`, fiche `accroches`, nées en même temps au filet du lot I) :
+  un objet accroché à un autre le suit et peut bouger seul. Décor : `{ "sur": id, "accroche": nom }` ; sens donné par
+  `decor.orienter()` (dessus +y vers la normale, haut -z vers « haut » ; normale (0, 1, 0) et haut (0, 0, -1) gardent
+  l'objet tel quel). Usages : le drapeau des boîtes (`rue_drapeau`, levé par `decor.lever()`), la lettre coincée dans
+  le tilleul, la queue du chat, la lettre du filet. Les deux lots avaient écrit chacun leur accroche : réunies en une. `boite_lettres.faire`
+  prend `drapeau=False` (la boîte de la poste ne change pas).
+- **Ids dans le décor** (`"id"`) : ce que le jeu touche ou anime (`boite.mila`, `poteau`, `facade.poste`…) ; sans id,
+  c'est `decor<i>` comme avant.
+- **Place vivante** (demande de Jérémie : « des petits animaux, des objets animés, parfois cliquables ») : moineaux qui
+  picorent et s'envolent au toucher, chat roux qui dort (queue qui bat) et lève la tête, papillons, girouette qui tourne
+  d'un tour. Objets entiers animés par la page (position, échelle), pas de squelette : suffisant pour des bêtes de décor.
+- Noms : les boîtes reçoivent les noms des fiches (`ELEMENTS` boites-aux-lettres, Andika) ; les bras du poteau restent
+  vierges tant que les fiches ne nomment pas les lieux (**à écrire**).
+- Coût : les sols (une boîte peinte de 28 × 22 m) demandent une image de 2048 pour des pavés nets ; le lointain
+  (`village_fond`, maisons de `_quai.maison`) se règle petit et loin, sinon il fait des blocs roses au-dessus des toits.
+- Page : 3,7 Mo (1,7 Mo gzip) pour les deux lieux.
