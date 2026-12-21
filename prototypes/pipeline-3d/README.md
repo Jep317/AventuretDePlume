@@ -371,6 +371,9 @@ air (rive ouest, hutte, halte, berge aux saules) quand on y repasse.
 **Passer un lieu à la charte** (dans cet ordre) : la fonction `teinte` du relief (règle 4) ; les `rochers`, `bosquet`,
 `touffes` du lieu avec `ton(…)` ; les peintures des objets (`pierre()`, `bois(axe)`, `planche(axe)`,
 `ecorce_bouleau()`, `feuillage()`) ; puis comparer avant/après sur les mêmes cadrages et ne garder que si c'est plus beau.
+*Littoral (ponton et crique, 21/12, lot L)* : `teinteLittoral` en nappes (estran = sable mouillé tiré vers la terre,
+haut de plage = sable 2-3) ; le sol semé par `semerSol` (littoral-monde.ts), commun aux deux lieux : rien sur le quai, son
+pavé, le sable ni près du chemin de la crique. Page +15 ko.
 
 ## Carnet : ce que chaque tableau a appris
 
