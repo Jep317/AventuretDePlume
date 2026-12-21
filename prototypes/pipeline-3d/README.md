@@ -1558,3 +1558,18 @@ rive-ouest : hutte, boulangerie et grenier ont leur propre repère).
   berge à l'ordinateur : verts. Déjà rouges avant la réunion (pas causés par elle) : berge au doigt 915x412 (« lâcher trop tôt :
   avance 0 », aussi sur p1972z seule) et jouer-arrivee seul (« Margot n'a pas vu les lettres s'envoler » ; la page est identique
   octet pour octet à celle de 44a755, et le prologue complet, qui passe par l'arrivée, est vert).
+
+### Barnabé montre ce dont il parle (poste, B4 « le pire, c'est ça », 21/12)
+
+- *Besoin* : Jérémie : « quand Barnabé dit le pire c'est ça, il ne montre rien de la main ». La réplique (fiche : « il montre
+  les lettres en vrac ») parle du courrier en retard, mais la pièce n'avait aucune pile de lettres à montrer.
+- *Propre à la scène* (`src/tri.ts`) : un tas de 3 lettres (copies de la lettre du tri) à l'arrière du dessus du casier,
+  une de moins à chaque lettre que Barnabé tend ; à B4 il tient `montrerR`, regarde le tas, Plume aussi, et la caméra
+  passe de côté (vue `montrer`) pour que le bras se lise ; à B6 (sa sœur) la main retombe et la caméra revient.
+- *Généralisé* : `montrerVers(perso, côté, cible, k)` (`src/vie.ts`) : la pose `montrer<côté>` de la bibliothèque ne
+  montre que « devant soi » ; jouée après `vivre()`, cette fonction tourne le bras d'un bloc autour de l'épaule vers une
+  chose précise (un peu plus tendu), dosée par l'avancée de la pose (`Vivant.dose`). À reprendre dès qu'un personnage
+  doit montrer quelque chose (pas une cible à toucher : règle de Jérémie, jamais de doigt qui désigne la réponse).
+- *Leçon* : vu de face, un bras qui montre vers le fond ne se lit pas (raccourci) : changer de vue pour le voir de profil.
+- *Contrôle* : `npx tsx outils/montrer-tas.ts` (Barnabé assis, plâtré, au tas ; compare avec la même scène sans le geste) :
+  propre. Les cases 0, 2 et 5 du tri rejouées avec le tas : mêmes comptes qu'avant.
