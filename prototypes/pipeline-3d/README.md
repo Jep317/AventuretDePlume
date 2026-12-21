@@ -59,7 +59,8 @@ atelier/fabrique/      la fabrique commune (ne dépend d'aucun personnage)
   verifier.py            le contrôle de fabrication
 atelier/personnages/   une description par personnage (barnabe, plume, margot, ondine, rosalie, hector, capitaine ;
                        rongeur.py est une base commune appelée par mila.py, milo.py, lucie.py, lucien.py, augustin.py,
-                       leo.py, lola.py, lili.py, lino.py, lulu.py, noisette.py, moka.py (écureuils), berenice.py (taupe) ;
+                       leo.py, lola.py, lili.py, lino.py, lulu.py, noisette.py, moka.py (écureuils), berenice.py (taupe),
+                       anatole.py (marmotte), gisele.py, chevrette.py (chèvres : la base sert aussi hors rongeurs) ;
                        castor.py, par firmin.py, brindille.py, copeau.py ; perle.py est partie d'ondine.py)
 atelier/pieces/        une description par vêtement en relief ou accessoire
 atelier/objets/        une description par objet ou meuble
@@ -500,6 +501,24 @@ quatre `scene/pomme-<nom>.json` propres. Rien de jouable.
   tête) : remplacée par `prevenir` ; (4) jambes plus courtes sous un ventre plein : le ventre entre dans les tibias accroupi.
 - *Limites* : la robe longue est peinte sur chaque jambe (on la lit comme une combinaison) ; le châle ne couvre que le
   haut du buste ; pas de répliques nouvelles ; la taupe tâte sans lunettes : aucun geste « tâter la paroi » encore.
+
+**Personnages 22 à 24, Gisèle et Chevrette (chèvres), le professeur Anatole (marmotte) (21 décembre, nuit de tempête, lot TG)**.
+`gisele.py`, `chevrette.py`, `anatole.py`, sur la base `rongeur.py`. Essais 28/28, 28/28, 27/27 ; `scene/pomme-<nom>.json` propres.
+*Généralisé* : la base « petit rongeur » sert aussi à un mammifère qui n'est pas un rongeur (espèce `chevre` : museau long,
+oreilles à l'horizontale, petite queue relevée, sabots peints, pas de moustaches) plutôt qu'une base quadrupède nouvelle :
+les habitants de l'île sont tous debout, et une nouvelle base aurait coûté le squelette, les mains, les réglages. Nouveaux
+réglages communs : `cornes=<taille>` (boutons chez le petit, belles cornes annelées chez l'adulte), `barbiche=True` (sur l'os
+de la mâchoire), `lunettes=True` (rondes, cerclées, faites de petits bouts assemblés : trop fines pour la fusion),
+`clochette=True` (collier et clochette sur la poitrine), espèce `marmotte` (petites oreilles plaquées, deux incisives peintes,
+queue courte et touffue), motif `carreaux`. *Propre à eux* : couleurs, robe rouge de Chevrette (visible de loin sur
+l'alpage), paupières lourdes et bonnet de nuit d'Anatole (il dort beaucoup), parole 1,0 / 1,3 / 0,8.
+*Ce qui a coûté* : une chèvre faite d'un rongeur ressemble d'abord à un chat (moustaches, oreilles cachées dans la tête) :
+enlever les moustaches et sortir les oreilles assez loin, mais pas trop (une forme qui ne touche plus la tête est retirée
+par la fabrication) ; les longues oreilles à l'horizontale gênent les bras levés (joie, s'étirer) : la base abaisse
+`etirer_haut` et `joie_haut` pour l'espèce ; une barbiche trop loin du menton flotte ; la clochette au cou est cachée par la
+grosse tête : elle pend sur la poitrine. Une petite (k 0,62, tête 1,18) veut `main=0.72` et un ventre plus mince (0,86).
+*Limites* : la chèvre a des mains (comme tous les habitants) ; pupilles rondes (une pupille de chèvre fait peur) ; aucune
+réplique ; looks à valider.
 
 **Personnages 9 à 11, Firmin et les castors du barrage (21 décembre, lot PB du pont)**. Une base commune
 `atelier/personnages/castor.py` (partie de `rongeur.py` : même squelette, mêmes mains, même grain) et trois
