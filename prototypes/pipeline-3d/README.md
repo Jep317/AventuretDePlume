@@ -1010,6 +1010,20 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
 - Ce qui a coûté : le cadrage de la rue (vue dans les maisons, boîtes cachées l'une par l'autre ou sous la sacoche) ; les tableaux qui démarraient seuls (liste `SEULS` : seulement fin du tri et fin du prologue, et pas avant d'avoir donné les lettres).
 - Limites : page lourde (16,9 Mo, 8,2 en gzip : sept habitants ~1 Mo chacun) ; rue petite à 844x390 ; montagnes peu visibles du quai et de la boulangerie (caméra plongeante) ; enveloppes l7, l8 et recette sans nom ; colis de Milo et gazette pas encore en 3D ; Rosalie seulement à la boulangerie.
 
+### Lire les noms des boîtes en les touchant (21/12, retour de Jérémie)
+
+- Jérémie : « il faut cliquer sur les lettres pour voir les noms sur la boîte, pas assez intuitif seul ; rajoute le
+  clic sur les boîtes directement ». Désormais, dans la rue, **toucher une boîte = la lire de près** (geste commun
+  `lire.ts`, `Lecture`, troisième usage après le pont) : la caméra vient en face de l'étiquette « nom », le nom
+  s'écrit aussi en grand en haut ; « ◀ Revenir », ou, si une lettre de la sacoche est choisie, « ✉️ Glisser la
+  lettre » dans CETTE boîte (le moteur juge la case). Toutes les boîtes se lisent, avec ou sans lettre : rien ne
+  désigne la bonne. La voix ne lit pas le nom. Les boîtes à lire ne forcent pas le cadrage du plan large (voirTout).
+- Pour une boîte (ou tout objet posé contre un mur), Plume vient **devant**, sur la normale de son étiquette, en
+  s'écartant d'abord dans la rue : `allerDevantBoite`. Le robot vérifie qu'elle ne passe jamais à moins de 0,3 m
+  du pied d'une boîte.
+- Une tâche du lieu finie (V20, toutes les lettres de la rue) : `ARRIVEES_PROLOGUE` sert aussi après un geste ;
+  Plume revient d'abord au milieu du plan large (`revenirEnVue`) pour qu'on la voie dire la réplique.
+
 ### Ne jamais désigner la réponse ; un seul village dans la tournée (21/12, retour de Jérémie sur téléphone)
 
 - **RÈGLE (Jérémie, 21/12 13 h 55)** : « une main indique le banc, c'est un trop gros indice […] on doit voir ce qui

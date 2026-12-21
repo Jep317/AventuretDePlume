@@ -810,7 +810,8 @@ async function direArrivee(n: number, revenir = false): Promise<void> {
 async function revenirEnVue(n: number): Promise<void> {
   if (presX !== null) { presX = null; $('#longer-g').hidden = $('#longer-d').hidden = true }
   void cam.aller(ici.vue, 0.9)
-  const ou = new Vector3(ici.plume[0], 0, ici.plume[2])
+  // Sa place d'arrivée est au bord du plan large : un peu plus vers le milieu de l'image, pour qu'on la voie bien.
+  const ou = new Vector3(ici.plume[0], 0, ici.plume[2]).lerp(new Vector3(ici.vue[3], 0, ici.vue[5]), 0.3)
   const depart0 = plume.racine.position.clone().setY(0)
   if (depart0.distanceTo(ou) > 0.2) {
     const pts = [depart0]

@@ -113,7 +113,7 @@ export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; dit: { qui: strin
   {
     lieu: 'village.rue-de-mirabou',
     si: { tous: ['l1', 'l2', 'l3', 'l4', 'l5'].map((l) => ({ joue: `livrer.${l}` })) },
-    dit: { qui: 'plume', texte: 'Toutes les lettres de la rue sont dans leur boîte ! Et maintenant, où aller ? Relis le mot de Margot.', consigne: true, cle: 'V20' },
+    dit: { qui: 'plume', texte: 'Toutes les lettres de la rue sont dans leur boîte !', consigne: true, cle: 'V20' },
   },
 ]
 

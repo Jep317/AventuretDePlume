@@ -151,7 +151,7 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
     verif(min > 0.3, `T3 : Plume passe à ${min.toFixed(2)} m du pied de la boîte ${c} (elle la traverse)`)
   }
   // V20 : la dernière lettre glissée, Plume revient dans la rue, visible, et se demande quoi faire.
-  verif(e.journal.some((x) => /Et maintenant/.test(x)), 'T3 : Plume ne dit pas V20 après la dernière lettre')
+  verif(e.journal.some((x) => /Toutes les lettres de la rue/.test(x)), 'T3 : Plume ne dit pas V20 après la dernière lettre')
   const vue = await p.evaluate(() => window.tournee.plume())
   verif(Math.abs(vue.x) < 0.95 && Math.abs(vue.y) < 0.95, `T3 : Plume hors de l'image après la dernière lettre (${vue.x.toFixed(2)}, ${vue.y.toFixed(2)})`)
   await capture('t3-et-maintenant')
