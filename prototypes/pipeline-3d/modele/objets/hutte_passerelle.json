@@ -1,0 +1,1 @@
+{"id":"hutte_passerelle","nom":"La passerelle des castors","genre":"objet","images":{"":"hutte_passerelle.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":2700,"triangles":5124,"os":0,"image":[512,512],"formes":93,"blender":"5.3.1","glb":324952,"png":11299,"secondes":0.9},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.322}}

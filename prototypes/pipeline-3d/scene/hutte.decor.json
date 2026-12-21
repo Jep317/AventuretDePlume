@@ -1,0 +1,599 @@
+{
+ "nom": "Le décor de la hutte et du barrage des castors : berges, lac, barrage (ses crans, sa passe), hutte, passerelle, tas de fagots, saules, sapins, collines",
+ "regle": "Décor jamais jugé par le contrôle. Repère : objets/_hutte.py (rivière du fond -z vers le spectateur +z, rive ouest à gauche). Zone de jeu à laisser libre sur la rive ouest : x de -5,6 à -3,2 pour z de -2 à 2,5 (Plume, Firmin, la souche du plan, le tas de fagots). L'état du barrage (crans, bouts, passe) et l'eau : src/barrage.ts. La passerelle n'est montrée que si le fait « passerelle » est vrai.",
+ "decor": [
+  {
+   "objet": "hutte_rive",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "objet": "hutte_lointain",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "barrage",
+   "objet": "hutte_barrage",
+   "en": [
+    0,
+    -2.6
+   ]
+  },
+  {
+   "id": "cran.1",
+   "objet": "hutte_cran",
+   "en": [
+    0,
+    -2.6
+   ],
+   "y": -0.55
+  },
+  {
+   "id": "bout.1",
+   "objet": "hutte_cran_bout",
+   "en": [
+    0,
+    -2.6
+   ],
+   "y": -0.55
+  },
+  {
+   "id": "cran.2",
+   "objet": "hutte_cran",
+   "en": [
+    0,
+    -2.6
+   ],
+   "y": -0.39
+  },
+  {
+   "id": "bout.2",
+   "objet": "hutte_cran_bout",
+   "en": [
+    0,
+    -2.6
+   ],
+   "y": -0.39
+  },
+  {
+   "id": "cran.3",
+   "objet": "hutte_cran",
+   "en": [
+    0,
+    -2.6
+   ],
+   "y": -0.23
+  },
+  {
+   "id": "bout.3",
+   "objet": "hutte_cran_bout",
+   "en": [
+    0,
+    -2.6
+   ],
+   "y": -0.23
+  },
+  {
+   "id": "passe",
+   "objet": "hutte_passe",
+   "en": [
+    0,
+    -2.6
+   ]
+  },
+  {
+   "id": "hutte",
+   "objet": "hutte",
+   "en": [
+    2.9,
+    -5.7
+   ],
+   "lacet": -0.35,
+   "echelle": 1.25
+  },
+  {
+   "id": "reserve",
+   "objet": "hutte_reserve",
+   "en": [
+    5.3,
+    -4.6
+   ],
+   "lacet": 0.5
+  },
+  {
+   "id": "passerelle",
+   "objet": "hutte_passerelle",
+   "en": [
+    0,
+    2.5
+   ]
+  },
+  {
+   "id": "fagot.saule-1",
+   "objet": "hutte_fagot",
+   "en": [
+    -4.72,
+    0.15
+   ]
+  },
+  {
+   "id": "fagot.sureau-1",
+   "objet": "hutte_fagot",
+   "en": [
+    -4.45,
+    0.15
+   ]
+  },
+  {
+   "id": "fagot.saule-2",
+   "objet": "hutte_fagot",
+   "en": [
+    -4.18,
+    0.15
+   ]
+  },
+  {
+   "id": "fagot.bouleau-1",
+   "objet": "hutte_fagot",
+   "en": [
+    -4.585,
+    0.15
+   ],
+   "y": 0.225
+  },
+  {
+   "id": "fagot.saule-3",
+   "objet": "hutte_fagot",
+   "en": [
+    -4.315,
+    0.15
+   ],
+   "y": 0.225
+  },
+  {
+   "id": "fagot.sureau-2",
+   "objet": "hutte_fagot",
+   "en": [
+    -4.45,
+    0.15
+   ],
+   "y": 0.45
+  },
+  {
+   "objet": "hutte_saule",
+   "en": [
+    -7.0,
+    3.4
+   ],
+   "lacet": 0.2,
+   "y": 0.0
+  },
+  {
+   "objet": "hutte_saule",
+   "en": [
+    4.0,
+    7.8
+   ],
+   "lacet": 3.0,
+   "echelle": 1.1,
+   "y": 0.0
+  },
+  {
+   "objet": "hutte_saule",
+   "en": [
+    -3.9,
+    -6.5
+   ],
+   "lacet": -0.3,
+   "echelle": 0.9,
+   "y": 0.0
+  },
+  {
+   "id": "roseaux.0",
+   "objet": "hutte_roseaux",
+   "en": [
+    -2.95,
+    -4.2
+   ],
+   "lacet": 0.0
+  },
+  {
+   "id": "roseaux.1",
+   "objet": "hutte_roseaux",
+   "en": [
+    -2.9,
+    -8.6
+   ],
+   "lacet": 2.1
+  },
+  {
+   "id": "roseaux.2",
+   "objet": "hutte_roseaux",
+   "en": [
+    -2.95,
+    -12.5
+   ],
+   "lacet": 4.2
+  },
+  {
+   "id": "roseaux.3",
+   "objet": "hutte_roseaux",
+   "en": [
+    5.75,
+    -4.8
+   ],
+   "lacet": 6.3
+  },
+  {
+   "id": "roseaux.4",
+   "objet": "hutte_roseaux",
+   "en": [
+    5.8,
+    -9.6
+   ],
+   "lacet": 8.4
+  },
+  {
+   "id": "roseaux.5",
+   "objet": "hutte_roseaux",
+   "en": [
+    -2.9,
+    -1.3
+   ],
+   "lacet": 10.5
+  },
+  {
+   "id": "roseaux.6",
+   "objet": "hutte_roseaux",
+   "en": [
+    2.95,
+    0.6
+   ],
+   "lacet": 12.6
+  },
+  {
+   "id": "roseaux.7",
+   "objet": "hutte_roseaux",
+   "en": [
+    -2.95,
+    1.6
+   ],
+   "lacet": 14.7
+  },
+  {
+   "id": "roseaux.8",
+   "objet": "hutte_roseaux",
+   "en": [
+    2.9,
+    5.4
+   ],
+   "lacet": 16.8
+  },
+  {
+   "id": "roseaux.9",
+   "objet": "hutte_roseaux",
+   "en": [
+    -2.95,
+    8.6
+   ],
+   "lacet": 18.9
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    4.6,
+    -1.4
+   ],
+   "y": 0.0,
+   "echelle": 1.0,
+   "lacet": 0.0
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    5.6,
+    0.6
+   ],
+   "y": 0.63,
+   "echelle": 1.2,
+   "lacet": 1.3
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    7.2,
+    -0.8
+   ],
+   "y": 0.98,
+   "echelle": 1.35,
+   "lacet": 2.6
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    4.9,
+    2.4
+   ],
+   "y": 0.0,
+   "echelle": 0.9,
+   "lacet": 3.9
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    6.6,
+    3.6
+   ],
+   "y": 0.09,
+   "echelle": 1.15,
+   "lacet": 5.2
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    8.4,
+    1.6
+   ],
+   "y": 1.12,
+   "echelle": 1.3,
+   "lacet": 6.5
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    9.0,
+    -2.2
+   ],
+   "y": 0.69,
+   "echelle": 1.4,
+   "lacet": 7.8
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    7.6,
+    -4.6
+   ],
+   "y": 0.0,
+   "echelle": 1.2,
+   "lacet": 9.1
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    8.6,
+    -7.5
+   ],
+   "y": 0.8,
+   "echelle": 1.3,
+   "lacet": 10.4
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    7.4,
+    -10.5
+   ],
+   "y": 0.0,
+   "echelle": 1.1,
+   "lacet": 11.7
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    9.8,
+    -5.5
+   ],
+   "y": 1.68,
+   "echelle": 1.5,
+   "lacet": 13.0
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    10.5,
+    -0.5
+   ],
+   "y": 0.93,
+   "echelle": 1.45,
+   "lacet": 14.3
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    6.2,
+    6.5
+   ],
+   "y": 0.46,
+   "echelle": 1.0,
+   "lacet": 15.6
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    9.5,
+    5.0
+   ],
+   "y": 1.36,
+   "echelle": 1.4,
+   "lacet": 16.9
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    11.5,
+    3.0
+   ],
+   "y": 0.69,
+   "echelle": 1.5,
+   "lacet": 18.2
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    7.8,
+    -13.5
+   ],
+   "y": 2.47,
+   "echelle": 1.25,
+   "lacet": 19.5
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    5.9,
+    -15.5
+   ],
+   "y": 1.5,
+   "echelle": 1.1,
+   "lacet": 20.8
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    12.5,
+    -6
+   ],
+   "y": 2.2,
+   "echelle": 1.5,
+   "lacet": 22.1
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    11.5,
+    7
+   ],
+   "y": 1.78,
+   "echelle": 1.4,
+   "lacet": 23.4
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    13.5,
+    0
+   ],
+   "y": 0.0,
+   "echelle": 1.6,
+   "lacet": 24.7
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    10,
+    -13
+   ],
+   "y": 2.56,
+   "echelle": 1.3,
+   "lacet": 26.0
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    -6.5,
+    -14
+   ],
+   "y": 2.29,
+   "echelle": 1.2,
+   "lacet": 27.3
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    -5,
+    -16
+   ],
+   "y": 2.13,
+   "echelle": 1.3,
+   "lacet": 28.6
+  },
+  {
+   "objet": "hutte_sapin",
+   "en": [
+    -8,
+    -15.5
+   ],
+   "y": 2.22,
+   "echelle": 1.4,
+   "lacet": 29.9
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    -7.2,
+    -3.5
+   ],
+   "y": 0.67,
+   "echelle": 1.1
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    -9.5,
+    1.5
+   ],
+   "y": 1.47,
+   "echelle": 1.25
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    -8,
+    -9.5
+   ],
+   "y": 1.44,
+   "echelle": 1.0
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    -11,
+    -6.5
+   ],
+   "y": 1.49,
+   "echelle": 1.3
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    -8.6,
+    6.0
+   ],
+   "y": 1.11,
+   "echelle": 1.1
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    -12,
+    -12
+   ],
+   "y": 2.3,
+   "echelle": 1.3
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    -14,
+    3
+   ],
+   "y": 2.85,
+   "echelle": 1.4
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    -10.5,
+    9
+   ],
+   "y": 1.1,
+   "echelle": 1.2
+  }
+ ]
+}

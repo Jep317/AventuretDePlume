@@ -1,0 +1,1 @@
+{"id":"hutte_sapin","nom":"Un sapin","genre":"objet","images":{"":"hutte_sapin.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":96,"triangles":172,"os":0,"image":[128,128],"formes":5,"blender":"5.3.1","glb":10980,"png":1194,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.461}}

@@ -1,0 +1,1 @@
+{"id":"hutte_passe","nom":"La passe du barrage","genre":"objet","images":{"":"hutte_passe.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":792,"triangles":1500,"os":0,"image":[512,512],"formes":21,"blender":"5.3.1","glb":117512,"png":6022,"secondes":0.8},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.575}}
