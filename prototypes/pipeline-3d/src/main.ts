@@ -30,6 +30,10 @@ const res: Ressources = {
   fiche: async (c) => FICHES['../modele/' + c],
 }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
+// Une erreur s'écrit sur la page : sur un téléphone, on n'a pas de console pour la lire.
+const signaler = (m: string) => { const q = document.querySelector('#quoi'); if (q) q.textContent = 'Erreur : ' + m }
+addEventListener('error', (e) => signaler(e.message))
+addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error)?.message ?? e.reason)))
 const params = new URLSearchParams(location.hash.slice(1))
 
 // ─── Le rendu ────────────────────────────────────────────────────────────────
