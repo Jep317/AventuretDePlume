@@ -76,10 +76,21 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
   await f.waitForFunction(() => window.arrivee && window.arrivee.etat().lecture, null, { timeout: 240000 })
   await rienDEssai(f, 'arrivée')
   await capture('arrivee-lettre')
-  await f.click('#continuer')
+  await f.click('#continuer', { force: true })
+  // Aller à la poste : pas de bouton ; on touche le chemin dans l'image (le panneau à l'enveloppe, la rue), comme l'enfant.
+  await f.waitForFunction(() => window.arrivee.ouverts().includes('village.place'), null, { timeout: 240000 })
+  await p.waitForTimeout(1500)
+  await capture('arrivee-chemin-de-la-poste')
+  const ou = await f.evaluate(() => window.arrivee.ecran('village.place'))
+  verif(ou, "le chemin de la poste n'est pas dans l'image")
+  const r = await (await f.frameElement()).boundingBox()
+  await p.mouse.click(r.x + ou.x, r.y + ou.y)
 
-  // 2. La poste : la sacoche, puis les trois lettres au casier (la bonne case).
-  f = await partir(1, 'tri')
+  // 2. La poste : elle part seule, sans bouton, dès qu'elle est prête ; la sacoche, puis les trois lettres au casier.
+  await p.waitForFunction(() => window.prologue.etat().rang === 1 && window.prologue.etat().pret, null, { timeout: 240000 })
+  sansFautes()
+  verif((await shell()).carte === false, "un écran s'est mis entre le quai et la poste")
+  f = cadre('tri')
   await f.waitForFunction(() => window.tri && window.tri.etat().pret, null, { timeout: 240000 })
   await rienDEssai(f, 'poste')
   const toucherTri = async (id) => { const o = await f.evaluate((x) => window.tri.ou(x), id); await p.mouse.click(o.x, o.y) }
