@@ -219,7 +219,9 @@ const LIEUX: Record<Cle, Lieu> = {
   'riviere.hutte': { groupe: HU.groupe, ciel: [22, 85, 140], soleil: [-7, 10, 6], ombre: 10, sol: HU.sol, masque: new Masque(), objet: parNom(HU.T, ajouts) },
   'village.boulangerie': { groupe: boul, ciel: [14, 45, 80], soleil: [-5, 8, 4], ombre: 7, sol: () => 0, masque: new Masque(), objet: parNom(TB) },
 }
-LIEUX['riviere.rive-ouest'].masque.preparer([pont.racine, M('repare').racine, M('casse').racine, M('moulin').racine], () => false)
+// Seul le moulin peut gêner : le pont est le sujet du tableau, on ne le cache jamais (Jérémie, 21/12 : des morceaux
+// disparaissaient quand la caméra bougeait, la ligne de visée passait dans les grandes boîtes des travées).
+LIEUX['riviere.rive-ouest'].masque.preparer([M('moulin').racine], () => false)
 const cachables = new Set(HU.cachables)
 LIEUX['riviere.hutte'].masque.preparer([HU.groupe], (o) => !cachables.has(o))
 let ici: Cle = 'riviere.rive-ouest'
