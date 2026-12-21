@@ -1580,3 +1580,8 @@ rive-ouest : hutte, boulangerie et grenier ont leur propre repère).
 - *Leçon* : vu de face, un bras qui montre vers le fond ne se lit pas (raccourci) : changer de vue pour le voir de profil.
 - *Contrôle* : `npx tsx outils/montrer-tas.ts` (Barnabé assis, plâtré, au tas ; compare avec la même scène sans le geste) :
   propre. Les cases 0, 2 et 5 du tri rejouées avec le tas : mêmes comptes qu'avant.
+
+### Relances au grenier et morceau tenu lisible (22/12)
+- `attendreToucherRelance(touchables, relances)` (pont.ts) : tant que rien n'est touché, chaque relance est dite après son délai de silence ; tout toucher (une farce comprise) remet le compte à zéro ; jamais sur une parole ; rien qui brille. Premier usage : grenier (Lola puis Plume avant de ramasser, Lola quand un morceau est tenu). À rendre commun (navigation.ts) le jour où un deuxième tableau en a besoin.
+- Un objet tenu dont on doit lire le mot se tourne vers la caméra, un peu devant les ailes (sinon l'aile le cache selon l'angle).
+- Récompense `plan-recolle` (5 gemmes, 1 coffre), avant ou après une voie.

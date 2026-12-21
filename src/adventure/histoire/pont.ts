@@ -134,6 +134,7 @@ export const MOMENTS_PONT: Moment[] = [
           { apprendre: 'indice.passages-sous-le-moulin' },
           { si: { fait: 'riviere.voie', vaut: 'aucune' }, alors: [{ apprendre: 'passe-a-eau' }] },
           { evenement: 'plan.recolle' },
+          { recompense: 'plan-recolle' },
         ],
       },
     ],
