@@ -20,12 +20,10 @@ fs.mkdirSync(dossier, { recursive: true })
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
   await p.goto('file://' + path.resolve(__dirname, '../dist-tri/tri.html') + '#vite=' + val('--vite', '3') + '&muet')
-  // Ce que la page dit et montre, relevé en route (le prologue vivant : répliques du moteur, cible qui brille, doigt).
+  // Ce que la page dit et montre, relevé en route (le prologue vivant : répliques du moteur, cible qui brille ; plus de doigt).
   await p.waitForFunction(() => window.tri && window.tri.etat, null, { timeout: 120000 })
-  await p.evaluate(() => { window.__vu = { bulles: [], brille: 0, doigt: false }; setInterval(() => { const e = window.tri.etat(); if (e.bulle && window.__vu.bulles.at(-1) !== e.bulle) window.__vu.bulles.push(e.bulle); window.__vu.brille = Math.max(window.__vu.brille, e.brille); window.__vu.doigt ||= e.doigt }, 40) })
+  await p.evaluate(() => { window.__vu = { bulles: [], brille: 0 }; setInterval(() => { const e = window.tri.etat(); if (e.bulle && window.__vu.bulles.at(-1) !== e.bulle) window.__vu.bulles.push(e.bulle); window.__vu.brille = Math.max(window.__vu.brille, e.brille) }, 40) })
   await p.waitForFunction(() => window.tri.etat().pret, null, { timeout: 120000 })
-  // Le doigt vient tapoter la sacoche si l'on ne fait rien (6 s de la page).
-  await p.waitForFunction(() => window.tri.etat().doigt, null, { timeout: 30000 })
   let n = 0
   const capture = async (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const toucher = async (id) => {
@@ -68,12 +66,12 @@ fs.mkdirSync(dossier, { recursive: true })
   const vu = await p.evaluate(() => window.__vu)
   const attendues = ['Bonjour ! Il y a quelqu’un ?', 'Il me tend sa sacoche. Touche-la pour la prendre !', 'Lis les prénoms sur le casier. Touche la bonne case !', 'Bravo ! Oui, c’est là !']
   const manquent = attendues.filter((t) => !vu.bulles.includes(t))
-  bilan.push(`répliques vues : ${vu.bulles.length} ; R9 à R12 ${manquent.length ? 'MANQUENT : ' + manquent.join(' | ') : 'toutes dites'} ; cible qui brille : ${vu.brille ? 'oui' : 'NON'} ; doigt : ${vu.doigt ? 'oui' : 'NON'}`)
+  bilan.push(`répliques vues : ${vu.bulles.length} ; R9 à R12 ${manquent.length ? 'MANQUENT : ' + manquent.join(' | ') : 'toutes dites'} ; cible qui brille : ${vu.brille ? 'oui' : 'NON'}`)
   console.log(bilan.join('\n'))
   console.log('moments joués :', Object.keys(fin.joues).join(', '))
   console.log('erreurs de page :', fautes.length ? fautes : 'aucune')
   await b.close()
-  const ok = ['la-sacoche', 'trier.l1', 'trier.l2', 'trier.l3'].every((m) => fin.joues[m]) && !fautes.length && !manquent.length && vu.brille > 0 && vu.doigt
+  const ok = ['la-sacoche', 'trier.l1', 'trier.l2', 'trier.l3'].every((m) => fin.joues[m]) && !fautes.length && !manquent.length && vu.brille > 0
   console.log(ok ? 'SACOCHE ET TRI JOUÉS DE BOUT EN BOUT' : 'ÉCHEC')
   process.exit(ok ? 0 : 1)
 })()

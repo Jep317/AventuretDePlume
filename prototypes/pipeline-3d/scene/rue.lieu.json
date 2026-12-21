@@ -1,14 +1,14 @@
 {
  "lieu": "village.rue-de-mirabou",
- "titre": "La rue de Mirabou, vue d'en haut : les maisons, les boîtes, le tilleul ; le chemin à gauche ramène à la place",
+ "titre": "La rue de Mirabou, du trottoir d'en face : les maisons, les boîtes, l'aire de jeux, le tilleul ; au bout à gauche, la place",
  "decor": "rue",
  "vue": [
-  -0.5,
-  4.9,
-  2.3,
-  -0.5,
-  1.3,
-  -3.6
+  2.6,
+  3.4,
+  2.2,
+  -2.2,
+  1.4,
+  -2.8
  ],
  "plume": [
   -0.6,
@@ -49,12 +49,12 @@
   }
  ],
  "vueEtroite": [
-  -0.5,
-  4.9,
-  2.3,
-  -0.5,
-  1.3,
-  -3.6
+  2.6,
+  3.4,
+  2.2,
+  -2.2,
+  1.4,
+  -2.8
  ],
- "fov": 70
+ "fov": 64.0
 }

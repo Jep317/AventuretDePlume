@@ -27,6 +27,3 @@
   #enveloppe { padding: 5px 10px; min-width: 140px; }
 }
 
-/* Le doigt qui tapote la cible d'une consigne, après 6 s sans rien (le prologue vivant). */
-#doigt { position: fixed; z-index: 6; font-size: 44px; line-height: 1; pointer-events: none; transform: translate(-30%, 10%); animation: doigt 1s ease-in-out infinite; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
-@keyframes doigt { 0%, 100% { transform: translate(-30%, 10%); } 50% { transform: translate(-30%, -10%) scale(0.92); } }

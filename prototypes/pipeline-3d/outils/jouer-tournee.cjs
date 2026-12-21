@@ -1,7 +1,7 @@
 // Le robot des déplacements (lot N) : il ouvre la page construite (dist-tournee/tournee.html) dans un vrai navigateur
 // et se promène EN TOUCHANT L'ÉCRAN là où la porte, le bras du poteau, le chemin ou le bateau sont dessinés (aucun
-// appel direct au moteur). Il vérifie à chaque pas : ce qui brille est ce que le moteur ouvre (monde.ts), le doigt
-// vient après 6 s, Plume arrive dans le bon lieu, aucune erreur. Puis « le choix du soir » : les deux options dans
+// appel direct au moteur). Il vérifie à chaque pas : ce qui se touche est ce que le moteur ouvre (monde.ts), rien ne
+// brille au repos et le survol de la souris éclaire, Plume arrive dans le bon lieu, aucune erreur. Puis « le choix du soir » : les deux options dans
 // l'image, « se promener » touché, arrivée sur la place. Captures dans le dossier donné.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-tournee.cjs [--captures dossier] [--taille 1280x720 | --pixel7 (couché)] [--vite 4]
 const { chromium, devices } = require('playwright')
@@ -11,6 +11,7 @@ const fs = require('node:fs')
 const args = process.argv.slice(2)
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const dossier = val('--captures', '/tmp/tournee-captures')
+const mobile = args.includes('--pixel7')
 const [w, h] = val('--taille', '1280x720').split('x').map(Number)
 fs.mkdirSync(dossier, { recursive: true })
 const TOUR = [
@@ -39,9 +40,18 @@ const TOUR = [
     const fiches = e.fiches.filter((v) => v !== 'dormir' || e.lieu === 'village.place')
     const manque = fiches.filter((v) => !e.ouverts.includes(v)), deTrop = e.ouverts.filter((v) => !e.fiches.includes(v))
     if (manque.length || deTrop.length) throw new Error(`${e.lieu} : le moteur ouvre ${e.fiches}, l'image montre ${e.ouverts}`)
-    // Ce qui se touche brille : au moins une lueur visible dans le lieu.
+    // Rien n'est désigné au repos (Jérémie, 21/12 : pas de doigt, pas de lueur) ; à la souris, ce qu'on survole s'éclaire.
     const l = await p.evaluate(() => window.tournee.lueurs())
-    if (!l.v) throw new Error(`${e.lieu} : rien ne brille`)
+    if (l.v) throw new Error(`${e.lieu} : quelque chose brille au repos (${l.v})`)
+    if (!mobile) {
+      const o = await p.evaluate((x) => window.tournee.ou(x), e.ouverts[0])
+      await p.mouse.move(o.x, o.y)
+      await p.waitForTimeout(100)
+      // Une zone s'éclaire (lueur) ; un objet nommé (le poteau du quai) s'éclaire par sa matière : le curseur dit les deux.
+      const s = await p.evaluate(() => document.querySelector('#vue').style.cursor)
+      if (s !== 'pointer') throw new Error(`${e.lieu} : le survol de « ${e.ouverts[0]} » ne l'éclaire pas`)
+      await p.mouse.move(2, 2)
+    }
     return e
   }
   const toucher = async (vers) => {
@@ -56,9 +66,7 @@ const TOUR = [
   await pret()
   let e = await verifier('village.poste')
   await capture('poste')
-  await p.waitForFunction(() => window.tournee.etat().doigt, null, { timeout: 30000 })
-  await capture('poste-doigt')
-  bilan.push(`poste : ${e.ouverts.join(', ')} ; le doigt vient`)
+  bilan.push(`poste : ${e.ouverts.join(', ')} ; rien ne brille au repos, le survol éclaire`)
   for (const vers of TOUR) {
     const de = e.lieu
     await toucher(vers)

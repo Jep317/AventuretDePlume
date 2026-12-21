@@ -3,9 +3,10 @@
 // Chaque lieu déclare ce qui s'y touche (scene/<lieu>.lieu.json) : la porte pour sortir de la poste, les bras du
 // poteau indicateur et les chemins sur la place… Le moteur de l'histoire dit ce qui est ouvert (monde.ts : sorties,
 // et les options d'un choix en cours) ; seul ce qui est ouvert brille.
-//   - Ce qui se touche se voit : une lueur douce qui pulse sur la zone (une porte, un bout de chemin), et les objets
-//     nommés (un bras du poteau) s'éclairent comme le casier ; un doigt vient tapoter, tour à tour, ce qui se touche
-//     après 6 s sans rien (la page le dessine : `doigt`).
+//   - Ce qui se touche se devine SANS être désigné (Jérémie, 21/12 13 h 55 : « une main indique le banc, c'est un trop
+//     gros indice […] on doit voir ce qui est cliquable mais sans jouer à la place de l'enfant ») : rien ne brille au
+//     repos, pas de doigt ; à la souris, la chose survolée s'éclaire légèrement (`survoler`, la page met aussi le
+//     curseur main). Au doigt sur un écran tactile : rien pour l'instant (à décider avec Jérémie).
 //   - Partir : Plume va en petits sauts (src/vie.ts, Sautiller) par le chemin déclaré ; la page fait le fondu, change
 //     de lieu, et Plume arrive par le chemin qui mène, dans le nouveau lieu, au lieu d'où elle vient (`arrivee`).
 // Rien de propre à un lieu : tout est dans les fichiers de lieu. Ne dépend pas d'une page (le robot, la tournée, les
@@ -129,12 +130,13 @@ function bulle(picto: string): Sprite {
 
 interface Cible { t: Touchable; zones: Mesh[]; lueurs: Mesh[]; mats: MeshStandardMaterial[]; bulles: Sprite[] }
 
-/** Ce qui se touche dans le lieu montré : le brillant, le toucher, le doigt. */
+/** Ce qui se touche dans le lieu montré : le survol, le toucher. */
 export class Navigation {
   /** Les zones et les lueurs (à mettre dans la scène, dans le repère du lieu). */
   readonly groupe = new Group()
   private cibles: Cible[] = []
-  private teinte = new MeshBasicMaterial({ color: '#FFD873', transparent: true, opacity: 0.2, blending: AdditiveBlending, depthWrite: false })
+  private survolee: Cible | null = null
+  private teinte = new MeshBasicMaterial({ color: '#FFD873', transparent: true, opacity: 0.22, blending: AdditiveBlending, depthWrite: false })
   private invisible = new MeshBasicMaterial({ visible: false })
 
   /**
@@ -159,6 +161,7 @@ export class Navigation {
         l.renderOrder = 5
         this.groupe.add(zone, l)
         c.zones.push(zone)
+        l.visible = false
         c.lueurs.push(l)
         if (t.picto) {
           const b = bulle(t.picto)
@@ -195,6 +198,7 @@ export class Navigation {
           l.renderOrder = 5
           o.add(l)
           boites.push(zone)
+          l.visible = false
           c.lueurs.push(l)
           continue
         }
@@ -219,6 +223,7 @@ export class Navigation {
       for (const x of [...c.zones, ...c.lueurs, ...c.bulles]) x.removeFromParent()
     }
     this.cibles = this.cibles.filter((c) => c.t.vers === garder)
+    if (this.survolee && !this.cibles.includes(this.survolee)) this.survolee = null
   }
 
   /** Ce qui est montré (dans l'ordre du fichier de lieu). */
@@ -243,7 +248,7 @@ export class Navigation {
     return mieux?.t ?? null
   }
 
-  /** Le milieu d'une chose touchable, dans le monde (pour le doigt et le robot). */
+  /** Le milieu d'une chose touchable, dans le monde (pour le robot). */
   milieu(vers: string): Vector3 | null {
     const c = this.cibles.find((x) => x.t.vers === vers)
     const z = c?.zones[0]
@@ -260,18 +265,23 @@ export class Navigation {
     return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height }
   }
 
-  /** Ce que le doigt tapote à l'instant t : chaque chose touchable tour à tour (3 s chacune). */
-  doigt(t: number): string | null {
-    if (!this.cibles.length) return null
-    return this.cibles[Math.floor(t / 3) % this.cibles.length].t.vers
+  /**
+   * La souris passe sur l'image : ce qu'elle survole s'éclaire un peu (null : rien). Rend la chose survolée, pour que la
+   * page mette le curseur main. Jamais appelé au doigt sur un écran tactile.
+   */
+  survoler(rayon: Raycaster | null): Touchable | null {
+    const t = rayon ? this.toucher(rayon) : null
+    this.survolee = t ? this.cibles.find((c) => c.t === t) ?? null : null
+    return t
   }
 
-  /** Le brillant pulse doucement (t : l'horloge de la page). */
-  image(t: number): void {
-    const u = 0.5 + 0.5 * Math.sin(t * 3.2)
-    this.teinte.opacity = 0.14 + 0.22 * u
-    const k = 0.14 + 0.18 * u
-    for (const c of this.cibles) for (const m of c.mats) m.emissive.setRGB(k, k * 0.8, k * 0.2)
-    for (const c of this.cibles) for (const b of c.bulles) b.scale.setScalar(0.3 + 0.03 * u)
+  /** Ce qui est survolé s'éclaire, légèrement et sans pulser ; le reste est tel quel (t : l'horloge, inutilisée). */
+  image(_t?: number): void {
+    for (const c of this.cibles) {
+      const on = c === this.survolee
+      for (const l of c.lueurs) l.visible = on
+      const k = on ? 0.16 : 0
+      for (const m of c.mats) m.emissive.setRGB(k, k * 0.8, k * 0.2)
+    }
   }
 }

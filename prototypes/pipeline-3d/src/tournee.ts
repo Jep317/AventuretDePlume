@@ -14,8 +14,8 @@
 // Côté DÉPLACEMENTS (lot N) : on va d'un lieu à l'autre en touchant l'image, jamais une
 // fenêtre « Aller à… ». La poste (on touche la porte), la place comme carrefour (les bras du poteau indicateur, les
 // portes, les chemins ; la porte de l'auberge pour dormir), le quai (le poteau vers le village, le bateau vers le
-// ponton, le chemin vers le bout du quai), la rue et la boulangerie. Ce qui se touche brille, un doigt le montre après
-// 6 s ; Plume y va en petits sauts, fondu, et arrive dans le lieu suivant, en plan large, par le bon côté.
+// ponton, le chemin vers le bout du quai), la rue et la boulangerie. Ce qui se touche ne se désigne pas : à la souris,
+// il s'éclaire au survol (pas de doigt, pas de lueur au repos) ; Plume y va en petits sauts, fondu, et arrive dans le lieu suivant, en plan large, par le bon côté.
 // Le moteur de l'histoire (src/adventure) dit où l'on est et ce qui est ouvert (monde.ts : sorties) ; la page lui
 // renvoie ce que l'enfant a touché. Ce qui touche à la navigation est commun (src/navigation.ts) ; chaque lieu est
 // décrit par son fichier (scene/<lieu>.lieu.json : plan large, place de Plume, chemins) ; ce qui se touche vient de son
@@ -23,7 +23,7 @@
 // les habitants de la tournée ne sont pas encore là (lots F, G).
 // « Le choix du soir » : le moteur va jusqu'au choix de la fin du prologue (à la poste) ; les deux options sont dans
 // l'image (la porte pour se promener, la fenêtre et sa lune pour aller dormir).
-import { Box3, BoxGeometry, Color, DirectionalLight, Fog, Group, Mesh, MeshStandardMaterial, CircleGeometry, Raycaster, Vector2, Vector3, type Object3D } from 'three'
+import { Box3, BoxGeometry, Color, DirectionalLight, Fog, Group, Matrix4, Mesh, MeshStandardMaterial, CircleGeometry, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, leave, listActions, play, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
 import { casesOf, issueAt, type Geste } from '../../../src/adventure/noyau/gestes'
@@ -121,6 +121,11 @@ const viePlume = new Vivant(plume, { graine: 5 })
 interface Gens { b: Personnage; vie: Vivant }
 interface Decor { groupe: Group; interieur: boolean; objet(nom: string): ObjetLieu | undefined; poses: Pose[]; gens: Map<string, Gens>; T: Tableau }
 const decors = new Map<string, Decor>()
+// Un seul village (lot H, scene/village.json) : depuis la place on voit la vraie rue de Mirabou (son virage vers la
+// gare, l'aire de jeux), et depuis la rue la place. Le lieu où l'on est reste à l'origine (ses vues, ses chemins, la
+// place de Plume sont dans son repère) ; ses voisins du village sont posés autour, pour le regard seulement.
+const VILLAGE = (await import('../scene/village.json')).default as unknown as { lieux: Record<string, { decor: string; en: [number, number]; lacet: number }> }
+const repere = (l: { en: [number, number]; lacet: number }) => new Matrix4().makeRotationY(l.lacet).setPosition(l.en[0], 0, l.en[1])
 const cleDe = (lieu: string) => (lieu.startsWith('port.') ? 'quai' : lieu.slice(lieu.indexOf('.') + 1).replace('rue-de-mirabou', 'rue'))
 
 /** Range dans un groupe ce que `habiller` a mis dans la scène (les meubles, les personnages du décor). */
@@ -273,7 +278,6 @@ R.monde.add(nav.groupe)
 let ici: DeclLieu = LIEUX.get('village.poste')!
 let decor: Decor | null = null
 let pret = false
-let calme = 0                 // depuis quand l'enfant ne fait rien (le doigt vient après 6 s)
 let touche: ((t: Touchable) => void) | null = null
 
 // ─── Ce que l'enfant peut faire ici : sortir, et ce que les moments proposés demandent de toucher ─────────────
@@ -348,10 +352,9 @@ function aDonnerIci(): string[] {
   return out
 }
 
-/** L'enfant peut toucher : ce qui est ouvert brille. Tenu quand il a touché. */
+/** L'enfant peut toucher ce qui est ouvert (rien n'est désigné ; à la souris, le survol l'éclaire). Tenu quand il a touché. */
 function attendreToucher(): Promise<Touchable> {
   montrerTout()
-  calme = horloge
   pret = true
   return new Promise((r) => (touche = r))
 }
@@ -460,6 +463,19 @@ async function arriver(n: number, lieu: string, depuis: string | null): Promise<
   const d = await decorDe(lieu)
   encore(n)
   for (const x of decors.values()) x.groupe.visible = x === d
+  d.groupe.position.set(0, 0, 0)
+  d.groupe.rotation.set(0, 0, 0)
+  const moi = Object.values(VILLAGE.lieux).find((l) => l.decor === cleDe(lieu))
+  if (moi) {
+    const dans = repere(moi).invert()
+    for (const [nom, l] of Object.entries(VILLAGE.lieux)) {
+      if (l === moi) continue
+      const v = await decorDe(nom)
+      encore(n)
+      dans.clone().multiply(repere(l)).decompose(v.groupe.position, v.groupe.quaternion, v.groupe.scale)
+      v.groupe.visible = true
+    }
+  }
   decor = d
   ici = decl
   ambiance(d, decl)
@@ -536,8 +552,9 @@ const voler = (haut: number, duree = 2.4) => new Promise<void>((tenir) => { vol 
 const drapeaux = new Map<Pose, number>()
 function majDecor(): void {
   if (!decor) return
-  for (const [id, m] of Object.entries(LETTRES_VUES)) { const o = decor.objet(id); if (o) o.racine.visible = !etat.joues[m] }
-  for (const p of decor.poses) if (p.d.id?.startsWith('drapeau.')) {
+  // Les lettres et drapeaux de tous les décors montés : un voisin du village se voit aussi (la rue depuis la place).
+  for (const dd of decors.values()) for (const [id, m] of Object.entries(LETTRES_VUES)) { const o = dd.objet(id); if (o) o.racine.visible = !etat.joues[m] }
+  for (const p of [...decors.values()].flatMap((dd) => dd.poses)) if (p.d.id?.startsWith('drapeau.')) {
     const c = p.d.id.slice(8)
     const lettre = Object.keys(LETTRES).find((l) => LETTRES[l] === c)
     drapeaux.set(p, lettre && etat.joues[`livrer.${lettre.slice(-2)}`] ? 1 : drapeaux.get(p) ?? 0)
@@ -767,6 +784,18 @@ function fondu(vers: number): Promise<void> {
 const rayon = new Raycaster()
 let appui: { x: number; y: number } | null = null
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
+// À la souris, ce qui se touche s'éclaire un peu quand on passe dessus, et le curseur devient une main. Rien au doigt :
+// on ne désigne jamais la réponse (Jérémie, 21/12 : le doigt qui tapotait jouait à la place de l'enfant).
+const versRayon = (e: PointerEvent) => {
+  const r = canvas.getBoundingClientRect()
+  return rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
+}
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse') return
+  versRayon(e)
+  canvas.style.cursor = nav.survoler(pret && touche ? rayon : null) ? 'pointer' : ''
+})
+canvas.addEventListener('pointerleave', () => { nav.survoler(null); canvas.style.cursor = '' })
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8 || !pret || !touche) return
   const r = canvas.getBoundingClientRect()
@@ -835,15 +864,6 @@ function image(dt: number): void {
     lever(p, u)
   }
   nav.image(horloge)
-  // Le doigt : après 6 s sans rien, il tapote ce qui se touche, chaque chose à son tour.
-  const d = $('#doigt')
-  const vise = pret && horloge - calme >= 6 ? nav.doigt(horloge - calme - 6) : null
-  const o = vise ? nav.ecran(vise, R.camera, canvas) : null
-  if (o) {
-    d.hidden = false
-    d.style.left = `${o.x}px`
-    d.style.top = `${o.y}px`
-  } else if (!d.hidden) d.hidden = true
   noir += Math.sign(noirVise - noir) * Math.min(Math.abs(noirVise - noir), dt / 0.7)
   $('#fondu').style.opacity = String(noir)
   if (noirTenir && noir === noirVise) { const t = noirTenir; noirTenir = null; t() }
@@ -861,7 +881,7 @@ void commencer(params.has('choix'))
 // Pour le robot (outils/jouer-tournee.cjs) : ce que la page montre, et où toucher à l'écran.
 declare global { interface Window { tournee: unknown } }
 window.tournee = {
-  etat: () => ({ lieu: etat.lieu, decor: ici.lieu, pret, ouverts: nav.ouverts.map((t) => t.vers), fiches: ouvertsVus, sacoche: [...etat.sacoche], choisie, lecture: !$('#lecture').hidden, livrees: etat.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').length, joues: Object.keys(etat.joues), gens: [...(decor?.gens.keys() ?? [])], doigt: !$('#doigt').hidden, noir, moment: etat.moment, jour: etat.jour, enCours: etat.enCours?.moment ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, journal: [...journal] }),
+  etat: () => ({ lieu: etat.lieu, decor: ici.lieu, pret, ouverts: nav.ouverts.map((t) => t.vers), fiches: ouvertsVus, sacoche: [...etat.sacoche], choisie, lecture: !$('#lecture').hidden, livrees: etat.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').length, joues: Object.keys(etat.joues), gens: [...(decor?.gens.keys() ?? [])], noir, moment: etat.moment, jour: etat.jour, enCours: etat.enCours?.moment ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, journal: [...journal] }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
   lettre: (l: string) => { const b = document.querySelector<HTMLElement>(`#sacoche [data-lettre="${l}"]`); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } },
   plume: () => { const p = plume.racine.position.clone().setY(0.3).project(R.camera); return { x: p.x, y: p.y } },

@@ -3,7 +3,7 @@
 // plume-prologue-3d-vivant-plan) : plan large de la pièce et de son décor (lot B), Plume entre en sautillant ;
 // personne n'est immobile (src/vie.ts) ; la caméra va d'une vue à l'autre (src/camera.ts) ; chacun parle
 // (src/voix.ts : on attend la fin de la voix) ; ce que l'enfant doit FAIRE est dit par Plume (R10, R11), se
-// réentend au bouton haut-parleur, la cible brille, et un doigt la tapote s'il ne fait rien.
+// réentend au bouton haut-parleur, la cible brille (plus de doigt : il jouait à la place de l'enfant).
 // La page ne décide de rien sur l'histoire : le vrai moteur de l'aventure (src/adventure) dit ce qui se
 // passe, pas à pas ; la page le montre en 3D et lui renvoie ce que l'enfant a touché.
 //   - « dit » : la bulle et la voix (sauf un texte à lire) ; les répliques à repère (R9 à R12) ont leur mise en scène ;
@@ -228,7 +228,7 @@ const repos = {
 /** Plume sautille par ces points ; tenu à l'arrivée. */
 const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: new Sautiller(points), t: 0, tenir } })
 
-// ─── Ce qui brille (la cible d'une consigne) et le doigt qui la tapote ───────────
+// ─── Ce qui brille (la cible d'une consigne) ; plus de doigt qui la tapote (Jérémie, 21/12 : trop gros indice) ───
 let brillent: MeshStandardMaterial[] = []
 function briller(objs: Object3D[]): void {
   for (const m of brillent) m.emissive.set('#000000')
@@ -238,13 +238,6 @@ function briller(objs: Object3D[]): void {
     if ((x as Mesh).isMesh && m?.isMeshStandardMaterial && m.visible !== false) brillent.push(m)
   })
 }
-let doigt: { cible: Object3D; des: number } | null = null
-/** Après 6 s sans rien, un doigt tapote la cible (jamais la bonne case : le casier entier). */
-function montrerDoigt(cible: Object3D | null): void {
-  doigt = cible ? { cible, des: horloge + 6 } : null
-  $('#doigt').hidden = true
-}
-
 // ─── Le moteur ───────────────────────────────────────────────────────────────
 const memoire = new Map<string, string>()
 const stock = { getItem: (k: string) => memoire.get(k) ?? null, setItem: (k: string, v: string) => void memoire.set(k, v), removeItem: (k: string) => void memoire.delete(k) }
@@ -288,7 +281,6 @@ async function commencer(): Promise<void> {
   bulle(null)
   vois(null)
   briller([])
-  montrerDoigt(null)
   pret = false
   touche = null
   trajet = null
@@ -440,7 +432,6 @@ async function attendreSacoche(n: number, pas: Geste): Promise<string> {
   if (anim.g !== donnerSacoche) lancerSacoche()
   while (anim.t < TEMPS.part - 0.01) { await attendre(0.05); encore(n) }
   briller([sacoche.racine])
-  montrerDoigt(toucherSacoche)
   pret = true
   etape = 'sacoche'
   await new Promise<string>((r) => (touche = r))
@@ -448,7 +439,6 @@ async function attendreSacoche(n: number, pas: Geste): Promise<string> {
   const issue = pas.issues.find((o) => o.id === issueAt(H, pas, pas.issues.find((x) => !x.aide)!.id))!
   noter(`l'enfant touche la sacoche : le moteur répond « ${issue.id} »`)
   briller([])
-  montrerDoigt(null)
   voix.couper()
   bulle(null)
   $('#reentendre').hidden = true
@@ -486,7 +476,6 @@ async function attendreCase(n: number, a: Attente, pas: Geste): Promise<string> 
   while (anim.t < TEMPS.vu - 0.01) { await attendre(0.05); encore(n) }
   if (!a.aides) briller(casesVues.map((c) => c.etiquette))
   void versCasier()
-  montrerDoigt(casier.racine)
   pret = true
   etape = 'case'
   const id = await new Promise<string>((r) => (touche = r))
@@ -495,7 +484,6 @@ async function attendreCase(n: number, a: Attente, pas: Geste): Promise<string> 
   const issue = pas.issues.find((o) => o.id === issueAt(H, pas, id))!
   noter(`l'enfant touche la case « ${id} » : le moteur répond « ${issue.id} »`)
   briller([])
-  montrerDoigt(null)
   if (issue.aide) {
     fausse = id
     teinter(c, '#E8A79A')
@@ -602,7 +590,6 @@ function finir(n: number): void {
   bulle(null)
   vois(null)
   briller([])
-  montrerDoigt(null)
   $('#enveloppe').hidden = true
   $('#reentendre').hidden = true
   const fini = Object.keys(etat.joues).filter((m) => m.startsWith('trier.')).length
@@ -659,7 +646,6 @@ $('#journal-btn').onclick = () => { $('#journal').hidden = !$('#journal').hidden
 const caler = () => { $('#tri-bas').style.bottom = `${$('#barre').offsetHeight + 8}px`; $('#journal').style.bottom = $('#tri-bas').style.bottom }
 addEventListener('resize', caler)
 caler()
-const _p = new Vector3()
 function image(dt: number): void {
   horloge += dt
   const prets = attentes.filter((a) => horloge >= a.fin)
@@ -686,17 +672,9 @@ function image(dt: number): void {
     plume.machoire(voix.bouche('plume', plume.fiche.parole?.rythme, Personnage.parole))
     barnabe.machoire(voix.bouche('barnabe', barnabe.fiche.parole?.rythme, Personnage.parole))
   }
-  // Ce qui brille pulse doucement ; le doigt tapote la cible après 6 s sans rien.
+  // Ce qui brille pulse doucement.
   const k = 0.18 + 0.16 * Math.sin(horloge * 4)
   for (const m of brillent) m.emissive.setRGB(k, k * 0.8, k * 0.2)
-  const d = $('#doigt')
-  if (doigt && pret && horloge >= doigt.des) {
-    doigt.cible.getWorldPosition(_p).project(R.camera)
-    const r = canvas.getBoundingClientRect()
-    d.hidden = false
-    d.style.left = `${r.left + ((_p.x + 1) / 2) * r.width}px`
-    d.style.top = `${r.top + ((1 - _p.y) / 2) * r.height}px`
-  } else if (!d.hidden) d.hidden = true
   noir += Math.sign(noirVise - noir) * Math.min(Math.abs(noirVise - noir), dt / 0.7)
   $('#fondu').style.opacity = String(noir)
   if (noirTenir && noir === noirVise) { const t = noirTenir; noirTenir = null; t() }
@@ -714,7 +692,7 @@ void commencer()
 // Pour le robot (outils/jouer-tri.cjs) : ce que la page montre, et où toucher une case à l'écran.
 declare global { interface Window { tri: unknown } }
 window.tri = {
-  etat: () => ({ etape, moment: attente?.moment.id ?? null, pas: attente?.pas.t ?? null, aides: attente?.aides ?? 0, pret, joues: { ...etat.joues }, fin: !$('#fin').hidden, lettres: rangees.length, sacochePortee: plume.pieces.has('sacoche'), parle: voix.parle?.qui ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, brille: brillent.length, doigt: !$('#doigt').hidden, temps: horloge }),
+  etat: () => ({ etape, moment: attente?.moment.id ?? null, pas: attente?.pas.t ?? null, aides: attente?.aides ?? 0, pret, joues: { ...etat.joues }, fin: !$('#fin').hidden, lettres: rangees.length, sacochePortee: plume.pieces.has('sacoche'), parle: voix.parle?.qui ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, brille: brillent.length, temps: horloge }),
   cases: () => casesVues.map((c) => c.id),
   ou: (id: string) => {
     // Toucher au vrai endroit de l'écran : on projette le milieu de la case (ou du sac, pour « sacoche »).

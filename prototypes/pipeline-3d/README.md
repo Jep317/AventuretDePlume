@@ -868,3 +868,26 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
 - Propre à la scène : `CIBLES` (quel objet du décor joue quel moment), leurres, `HABITANTS` (qui se tient où), arrivées dites (`ARRIVEES_PROLOGUE` dans l'histoire, pas en moments automatiques : ils cassaient la reprise des parties-types), mot sous la porte, casquette du soir.
 - Ce qui a coûté : le cadrage de la rue (vue dans les maisons, boîtes cachées l'une par l'autre ou sous la sacoche) ; les tableaux qui démarraient seuls (liste `SEULS` : seulement fin du tri et fin du prologue, et pas avant d'avoir donné les lettres).
 - Limites : page lourde (16,9 Mo, 8,2 en gzip : sept habitants ~1 Mo chacun) ; rue petite à 844x390 ; montagnes peu visibles du quai et de la boulangerie (caméra plongeante) ; enveloppes l7, l8 et recette sans nom ; colis de Milo et gazette pas encore en 3D ; Rosalie seulement à la boulangerie.
+
+### Ne jamais désigner la réponse ; un seul village dans la tournée (21/12, retour de Jérémie sur téléphone)
+
+- **RÈGLE (Jérémie, 21/12 13 h 55)** : « une main indique le banc, c'est un trop gros indice […] on doit voir ce qui
+  est cliquable mais sans jouer à la place de l'enfant. Sur ordi un léger changement quand le curseur passe dessus
+  suffit. » Donc : **pas de doigt, pas de lueur au repos** sur ce qui se touche. À la souris, la chose survolée
+  s'éclaire légèrement (sans pulser) et le curseur devient une main : `Navigation.survoler(rayon)`, appelé par la page
+  sur `pointermove` quand `pointerType === 'mouse'`. Au doigt (téléphone, tablette) : rien pour l'instant, à décider
+  avec Jérémie ; ne rien inventer de fort. Le doigt est retiré du commun (navigation.ts), de la tournée et du tri.
+  La lueur d'une **consigne** dite par un personnage (le casier entier, jamais la bonne case) reste.
+- Tout nouveau tableau suit cette règle : une aide qui montre la cible (flèche, doigt, halo sur la seule bonne chose)
+  est un indice, pas une façon de rendre visible ce qui se touche.
+- **Un seul village dans la tournée** (comme la page du village, lot H) : la tournée montait chaque lieu seul, donc
+  depuis la place on ne voyait ni la rue de Mirabou, ni son virage vers la gare, ni l'aire de jeux. Désormais, en
+  arrivant à la place ou dans la rue, la page monte aussi le voisin et le pose d'après `scene/village.json`, dans le
+  repère du lieu où l'on est (qui reste à l'origine : vues, chemins, place de Plume inchangés). Un nouveau lieu du
+  village s'ajoute à village.json et se voit depuis les autres sans rien coder. Lettres et drapeaux suivent dans
+  tous les décors montés.
+- Cadrages : place visée un peu plus haut (on voit les montagnes et la gare au-dessus des toits) ; rue regardée depuis
+  le trottoir d'en face, en hauteur, vers l'aire de jeux et les montagnes (l'ancienne vue était derrière les maisons
+  d'en face ajoutées au lot H). Robots : jouer-tournee vérifie que rien ne brille au repos et que le survol éclaire.
+- Lien jouable hors de l'app Claude (son, micro, plein écran) : la page construite est poussée sur la branche dans
+  `apercus/` et servie par raw.githack.com au commit ; main n'est pas touchée.
