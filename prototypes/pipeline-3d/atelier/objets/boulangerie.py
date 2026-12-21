@@ -23,7 +23,15 @@ COMPTOIR = (-0.95, 0.85, 0.9)       # z du comptoir, demi-longueur, hauteur
 
 
 def decrire():
-    o = Objet('boulangerie', 'La boulangerie', image=1024, mode='assemble', lisse=False)
+    return maison()
+
+
+def maison(id='boulangerie', nom='La boulangerie', nuit=False):
+    """La maison ; `nuit` (lot TB, la nuit de tempête : boulangerie_nuit.py) : les volets ne sont plus peints mais
+    accrochés (accroches volet.*, objets boulangerie_volet*, la page les ouvre, les ferme, les fait claquer), le store
+    est roulé, la vitrine fermée de panneaux, la tarte rentrée ; une potence à poulie au-dessus de la fenêtre droite de
+    l'étage (on y monte les sacs de farine, accroche « poulie ») et une descente de gouttière à droite."""
+    o = Objet(id, nom, image=1024, mode='assemble', lisse=False)
     o.decor()
     K = o.couleurs(mur='#F2D9A8', crepi='#E5C890', soubassement='#B9876A', pierre='#A7A39A', boiserie='#2F6F6A',
                    boiserie2='#245652', toit='#C0533A', tuile='#943C2A', vitre='#9CC7DA', reflet='#D6ECF4',
@@ -63,6 +71,10 @@ def decrire():
     o.forme(Bo('etage', None, V(0, RDC + ETAGE / 2, -PROF / 2), V(LX, ETAGE / 2, PROF / 2), paint=etage))
     for i, cx in enumerate((-0.85, 0.85)):
         for j, s in enumerate((-1, 1)):
+            if nuit:
+                # Le gond, à 0,30 du milieu de la fenêtre, un peu devant le mur : le volet tourne autour (boulangerie_volet.py).
+                o.accroche(f'volet.e{i}{"gd"[j]}', (cx + s * 0.30, RDC + 0.68, 0.03), normale=(0, 1, 0), haut=(0, 0, -1))
+                continue
             o.forme(Bo(f'volet{i}{j}', None, V(cx + s * 0.42, RDC + 0.68, 0.015), V(0.12, 0.34, 0.012), paint=lattes(K['boiserie'], K['boiserie2'], 1, 0.06, part=0.15)))
         o.forme(Bo(f'jardiniere{i}', None, V(cx, RDC + 0.3, 0.08), V(0.3, 0.06, 0.07), couleur=K['pot']))
         for k in range(5):
@@ -185,9 +197,13 @@ def decrire():
     o.forme(Bo('rebord', None, V(fc, REBORD['y'] - 0.025, REBORD['z']), V(REBORD['lx'], 0.025, REBORD['lz']), couleur=K['pierre']))
     for i, s in enumerate((-1, 1)):
         o.forme(Bo(f'console{i}', None, V(fc + s * 0.22, REBORD['y'] - 0.09, 0.08), V(0.02, 0.05, 0.08), couleur=K['pierre']))
-    # La tarte qui refroidit (à gauche du rebord) ; la lettre du jeu se pose à droite.
-    o.forme(Cy('tarte', None, V(fc - 0.13, fy0, REBORD['z']), V(fc - 0.13, fy0 + 0.035, REBORD['z']), 0.09, 0.08, couleur=K['tarte'], cotes=14))
-    for k in range(4):
+    # La tarte qui refroidit (à gauche du rebord) ; la lettre du jeu se pose à droite. La nuit : rentrée, et deux volets.
+    if nuit:
+        for j, x in enumerate((fx0 - 0.03, fx1 + 0.03)):
+            o.accroche(f'volet.c{"gd"[j]}', (x, (fy0 + fy1) / 2 + 0.01, 0.03), normale=(0, 1, 0), haut=(0, 0, -1))
+    if not nuit:
+        o.forme(Cy('tarte', None, V(fc - 0.13, fy0, REBORD['z']), V(fc - 0.13, fy0 + 0.035, REBORD['z']), 0.09, 0.08, couleur=K['tarte'], cotes=14))
+    for k in range(4 if not nuit else 0):
         o.forme(Bo(f'croisillon{k}', None, V(fc - 0.13, fy0 + 0.036, REBORD['z']), V(0.075, 0.004, 0.008), R=Ry(k * np.pi / 4), couleur=K['croute']))
     o.appui('rebord', hauteur=fy0, largeur=2 * REBORD['lx'] - 0.05, profondeur=2 * REBORD['lz'] - 0.03, centre=(fc, REBORD['z']))
     o.appui('comptoir', hauteur=ch + 0.03, largeur=2 * cl, profondeur=0.34, centre=(-0.05, cz))
@@ -195,8 +211,23 @@ def decrire():
     # ─── Le store rayé, l'enseigne à pictogramme, le bandeau du nom ────────────────────────
     sp = 0.55                                                   # avancée du store
     raye = bandes([K['store'], K['store2']], 0, 0.14, origine=vx0 - 0.1)
-    o.forme(Bo('store', None, V(0, vy1 + 0.1, sp / 2), V((vx1 - vx0) / 2 + 0.12, 0.01, sp / 2 + 0.02), R=Rx(0.42), paint=raye))
-    for k in range(10):
+    if nuit:
+        # Le store roulé contre la façade, la vitrine fermée par ses panneaux de bois et une barre de fer.
+        o.forme(Cy('store_roule', None, V(vx0 - 0.12, vy1 + 0.12, 0.09), V(vx1 + 0.12, vy1 + 0.12, 0.09), 0.06, paint=raye, cotes=12))
+        o.forme(Bo('panneaux', None, V(0, (vy0 + vy1) / 2, 0.06), V((vx1 - vx0) / 2 + 0.02, (vy1 - vy0) / 2 + 0.02, 0.02), paint=lattes(K['boiserie'], K['boiserie2'], 0, 0.155, part=0.08, origine=vx0)))
+        o.forme(Bo('barre', None, V(0, (vy0 + vy1) / 2, 0.09), V((vx1 - vx0) / 2 + 0.1, 0.025, 0.012), couleur=K['fer']))
+        for i, x in enumerate((vx0 - 0.08, vx1 + 0.08)):
+            o.forme(Bo(f'patte{i}', None, V(x, (vy0 + vy1) / 2, 0.06), V(0.025, 0.05, 0.04), couleur=K['fer']))
+        potence(o, K, 0.85, RDC + 1.12)
+        # La descente de gouttière, à droite : la page fait couler l'eau à son pied (accroche « gouttiere »).
+        gx = LX - 0.09
+        o.forme(Cy('descente', None, V(gx, 0.18, 0.07), V(gx, y1 - 0.02, 0.07), 0.035, couleur=K['fer'], cotes=10))
+        o.forme(Cy('dauphin', None, V(gx, 0.2, 0.07), V(gx, 0.08, 0.2), 0.035, couleur=K['fer'], cotes=10))
+        o.forme(Bo('chene', None, V(0, y1 - 0.02, 0.1), V(LX + 0.1, 0.03, 0.05), couleur=K['fer']))
+        o.accroche('gouttiere', (gx, 0.08, 0.22), normale=(0, 1, 0), haut=(0, 0, -1))
+    else:
+        o.forme(Bo('store', None, V(0, vy1 + 0.1, sp / 2), V((vx1 - vx0) / 2 + 0.12, 0.01, sp / 2 + 0.02), R=Rx(0.42), paint=raye))
+    for k in range(10 if not nuit else 0):
         x = vx0 - 0.05 + k * (vx1 - vx0 + 0.1) / 9
         o.forme(Bo(f'feston{k}', None, V(x, vy1 + 0.1 - np.sin(0.42) * sp / 2 - 0.06, sp * np.cos(0.42) + 0.02), V(0.065, 0.05, 0.006), couleur=K['store'] if k % 2 else K['store2']))
     o.forme(Bo('bandeau', None, V(0, RDC - 0.13, 0.02), V(1.05, 0.11, 0.02), couleur=K['bandeau']))
@@ -228,3 +259,17 @@ def decrire():
     o.zone('fenetre', (fc, (fy0 + fy1) / 2 - 0.1, REBORD['z'] / 2), ((fx1 - fx0) / 2 + 0.06, (fy1 - fy0) / 2 + 0.12, REBORD['z'] / 2 + 0.08))
     o.place('plume', (fc + 0.05, 0.55), np.pi, y=0.0)          # devant la fenêtre de la cuisine, face au rebord, au sol
     return o
+
+
+def potence(o, K, x, y):
+    """La potence à poulie au-dessus d'une fenêtre de l'étage (x : son milieu, y : la poutre) : une poutre qui sort
+    du mur, son tirant (au-dessus : la fenêtre est dessous), la poulie au bout. La corde, le crochet et le sac qui monte sont à la page, accrochés
+    sous la poulie (accroche « poulie »)."""
+    L = 0.55
+    o.forme(Bo('potence', None, V(x, y, L / 2), V(0.04, 0.045, L / 2), couleur=K['boiserie2']))
+    o.forme(C('jambe', None, V(x, y + 0.2, 0.0), V(x, y + 0.02, L * 0.7), 0.018, couleur=K['boiserie2'], maille=0.4))
+    for i, s in enumerate((-1, 1)):
+        o.forme(Bo(f'chape{i}', None, V(x + s * 0.035, y - 0.08, L - 0.06), V(0.006, 0.07, 0.04), couleur=K['fer']))
+    o.forme(Cy('poulie', None, V(x - 0.02, y - 0.1, L - 0.06), V(x + 0.02, y - 0.1, L - 0.06), 0.065, couleur=K['etagere'], cotes=16))
+    o.forme(Cy('axe', None, V(x - 0.04, y - 0.1, L - 0.06), V(x + 0.04, y - 0.1, L - 0.06), 0.012, couleur=K['fer'], cotes=8))
+    o.accroche('poulie', (x, y - 0.1, L - 0.06 + 0.065), normale=(0, 1, 0), haut=(0, 0, -1))

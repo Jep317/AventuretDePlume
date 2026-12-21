@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Nuit de tempête en 3D : le barrage et la hutte des castors</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, nuit de tempête, lot TH : le barrage et la hutte des castors la nuit, en crue (eau haute, brune, rapide, branches emportées), pluie, vent, éclairs ; grosse branche coincée que Firmin et Copeau dégagent à deux pendant que Plume tient la lanterne ; berge rongée et pierres à caler ; voies A (hutte menacée), B (grand barrage qui tient ou cède), passe, C/D/E (barrage bas avec passe) ; le matin d'après (laisse de crue, flaques, hutte éboulée ou fagots échoués).">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <span class="groupe" id="vues"><button data-vue="large">Le lieu</button><button data-vue="barrage">Barrage</button><button data-vue="calage">Berge</button><button data-vue="branche">Branche</button><button data-vue="hutte">Hutte</button><button data-vue="aval">Aval</button></span>
+      <span class="groupe"><button data-voie="A">Voie A</button><button data-voie="B">Voie B</button><button data-voie="passe">Passe</button><button data-voie="CDE">C, D, E</button></span>
+      <span class="groupe"><button data-moment="nuit">Nuit</button><button data-moment="matin">Matin</button><button data-issue="tient">Il tient</button><button data-issue="cede">Il cède</button></span>
+      <span class="groupe" id="gestes"><button data-g="tirer">Tirer la branche</button><button data-g="queue">Coup de queue</button><button data-g="plonger">Firmin plonge</button><button id="recommencer">Recommencer</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/tempete-barrage.ts"></script>
+  </body>
+</html>

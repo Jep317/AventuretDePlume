@@ -5,6 +5,7 @@
 import numpy as np
 
 from fabrique.base import C, Cy, E, V
+from fabrique.matieres import hexton
 from fabrique.ouvrage import Objet
 
 H = 0.42                    # hauteur du dessus (Plume fait 0,9 m, un castor 0,7)
@@ -14,7 +15,7 @@ RS = 0.45                   # rayon de la souche
 def decrire():
     o = Objet('hutte_souche', 'La souche du vieux plan', image=512, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(ecorce='#6B5236', ecorce2='#54402A', bois='#D9BE8C', cerne='#B8976A', copeau='#E3CFA0', galet='#9C9A90', mousse='#6E8A3E')
+    K = o.couleurs(ecorce=hexton('bois', 1.3), ecorce2=hexton('bois', 0.7), bois=hexton('planche', 2.8), cerne=hexton('planche', 2), copeau=hexton('planche', 3), galet=hexton('pierre', 2), mousse=hexton('herbe', 1))
 
     def souche(P):
         col = np.tile(K['ecorce'], (len(P), 1))

@@ -1,0 +1,1 @@
+{"id":"boulangerie_debris","nom":"Tuiles et branche tombées","genre":"objet","images":{"":"boulangerie_debris.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":426,"triangles":804,"os":0,"image":[128,128],"formes":12,"blender":"5.3.1","glb":63324,"png":1420,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.447}}

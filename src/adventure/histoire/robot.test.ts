@@ -53,8 +53,9 @@ describe('le prologue seul : ce qui est livré en premier se suffit', () => {
 
   it('dans le prologue, aucun compagnon ne change ce qui est possible : un seul parcours vaut pour tous', () => {
     expect(groupes).toEqual([COMPAGNONS])
-    // Dans toute l'aventure, Gribouille (porter lourd) et Pistache (éclairer) font une différence.
-    expect(companionClasses(AVENTURE, COMPAGNONS).map((g) => g.length).sort()).toEqual([1, 1, COMPAGNONS.length - 2])
+    // Dans toute l'aventure, Gribouille (porter lourd) fait une différence. Pistache (éclairer) n'en fait plus depuis le
+    // lot RM (21/12) : seule Mamie Bérénice guide dans la galerie, le compagnon qui éclaire viendra plus tard.
+    expect(companionClasses(AVENTURE, COMPAGNONS).map((g) => g.length).sort()).toEqual([1, COMPAGNONS.length - 1])
   })
 })
 

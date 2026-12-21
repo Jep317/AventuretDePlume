@@ -1,0 +1,1 @@
+{"id":"poste_fenetre_battant","nom":"Battant de la fenêtre de la poste","genre":"objet","images":{"":"poste_fenetre_battant.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":132,"triangles":232,"os":0,"image":[128,128],"formes":8,"blender":"5.3.1","glb":19020,"png":352,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.689}}
