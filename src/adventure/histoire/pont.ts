@@ -43,35 +43,54 @@ export const MOMENTS_PONT: Moment[] = [
     fois: 'une',
     auto: true,
     si: { evenement: 'prologue.fini' },
-    // Lot PF3 (21/12) : la découverte EXPOSE le problème de chacun (le pont emporté, la hutte de Firmin), puis la
-    // dispute ; plus de question fermée : la rive devient un carrefour libre (on touche Augustin, Firmin ou le chemin).
-    // La cause commune (la crue) et ce qu'on voit chez Firmin restent PROVISOIRES (Jérémie y reviendra) : tout tient
-    // dans ces pas, faciles à changer. Répliques nouvelles marquées « à relire en jeu ».
+    // Revu le 21/12 (Jérémie, 0 h 08, enchaînement validé à 0 h 11) : en arrivant, DEUX APPELS sans explication. De loin,
+    // une dispute dont on ne comprend pas l'objet (« Non ! » « Si ! ») ; à la lucarne, Lola appelle vers une lueur
+    // bizarre ; Lili pousse Plume vers les grognons. L'explication du conflit ne vient qu'en s'approchant (la-dispute).
     pas: [
       { t: 'temps', montre: 'Plume arrive en courant, s’arrête net au bord de l’eau ; les restes du pont pendent' },
-      { t: 'temps', montre: 'Augustin, assis sur la pile de planches, se tient la tête' },
-      // À relire en jeu (PF3).
-      { t: 'dit', qui: 'augustin', texte: 'Mon pont… La crue de cette nuit l’a emporté !' },
+      { t: 'dit', qui: 'plume', texte: 'Oh non… Le pont est vraiment tombé.' },
+      { t: 'temps', montre: 'plus loin, sur la berge, Augustin et Firmin tirent chacun sur une grosse poutre ; de loin, on n’entend que des cris' },
+      { t: 'dit', qui: 'augustin', texte: 'Non !' },
+      { t: 'dit', qui: 'firmin', texte: 'Si !' },
+      { t: 'dit', qui: 'augustin', texte: 'Non !' },
+      { t: 'dit', qui: 'firmin', texte: 'Si !' },
+      { t: 'temps', montre: 'en haut du moulin, une fenêtre s’ouvre : Lola se penche, une lueur violette derrière elle' },
+      { t: 'dit', qui: 'lola', texte: 'Plume ! Ici, en haut !' },
+      { t: 'dit', qui: 'lola', texte: 'Laisse-les. Ce sont deux grognons, ils se disputent tout le temps.' },
+      { t: 'dit', qui: 'lola', texte: 'Moi, j’ai plus important : il y a une lueur bizarre au grenier !' },
+      { t: 'temps', montre: 'Lili vient tirer l’aile de Plume' },
+      { t: 'dit', qui: 'lili', texte: 'Non… Moi, je suis sûre que tu peux les aider.' },
+      { t: 'effets', effets: [{ evenement: 'pont.decouvert' }] },
+    ],
+  },
+  // La dispute, comprise seulement quand Plume s'approche (on touche Augustin, Firmin ou le tas de poutres) : le
+  // problème de chacun, les poutres que les deux réclament, puis le choix ANNONCÉ (la page le montre en boutons écrits).
+  {
+    id: 'la-dispute',
+    tranche: A,
+    lieu: 'riviere.rive-ouest',
+    fois: 'une',
+    ancre: 'tas-de-poutres',
+    si: { evenement: 'pont.decouvert' },
+    pas: [
+      { t: 'temps', montre: 'Plume s’approche du tas de poutres ; Augustin et Firmin s’arrêtent de tirer' },
+      // Sans « cette nuit » : Barnabé a dit la veille que le pont était tombé.
+      { t: 'dit', qui: 'augustin', texte: 'Mon pont… La crue l’a emporté !' },
       { t: 'temps', montre: 'plus haut sur la rivière : chez Firmin, le barrage est crevé, l’eau entre dans la hutte' },
-      // À relire en jeu (PF3).
       { t: 'dit', qui: 'firmin', texte: 'Ma hutte ! La crue a crevé mon barrage, l’eau entre partout !' },
-      { t: 'temps', montre: 'Firmin sort la tête de l’eau, près du pont' },
+      { t: 'temps', montre: 'de retour au pont, Firmin dans l’eau au bout de sa poutre' },
       { t: 'dit', qui: 'firmin', texte: 'Un pont ? Moi je fais ça en une heure !' },
       { t: 'dit', qui: 'augustin', texte: 'Toi, tu vas encore boucher ma rivière avec ton barrage !' },
-      // Trois voies (21/12) : le tas de grosses poutres du vieux pont, échouées sur la berge, que chacun réclame.
-      { t: 'temps', montre: 'sur la berge, un tas de grosses poutres du vieux pont ; Augustin et Firmin tirent chacun sur une poutre' },
-      // À relire en jeu (trois voies).
       { t: 'dit', qui: 'augustin', texte: 'Ces poutres sont à mon pont !' },
-      // À relire en jeu (trois voies).
       { t: 'dit', qui: 'firmin', texte: 'Non, il me les faut pour mon barrage !' },
+      { t: 'temps', montre: 'Firmin sort de l’eau et monte sur la berge, à côté d’Augustin ; chacun pose la patte sur le tas de poutres' },
+      { t: 'dit', qui: 'augustin', texte: 'Avec les poutres, je refais mon pont. Le petit train pourra passer !' },
+      { t: 'dit', qui: 'firmin', texte: 'Avec les poutres, je refais mon barrage. Ma hutte sera au sec !' },
       { t: 'temps', montre: 'Plume regarde l’un, puis l’autre ; elle hésite' },
-      // P2, à relire en jeu (PF3 : remplace « Qui est-ce que j’aide ? », question fermée). On touche Augustin, Firmin
-      // ou le chemin du village, dans l'ordre qu'on veut.
-      { t: 'dit', qui: 'plume', texte: 'Ils ont besoin d’aide, tous les deux…', consigne: true, cle: 'P2' },
-      // Le deuxième appel, aussi attirant que les cris : Lola à la fenêtre du grenier, une lueur violette derrière elle.
-      { t: 'temps', montre: 'en haut du moulin, une fenêtre s’ouvre : Lola se penche, une lueur violette derrière elle' },
-      { t: 'dit', qui: 'lola', texte: 'Plume ! Viens voir ce qu’on a trouvé au grenier !' },
-      { t: 'effets', effets: [{ evenement: 'pont.decouvert' }, { apprendre: 'dispute.augustin-firmin' }] },
+      // P2 : le choix est dit. La page propose ensuite « Aider Augustin », « Aider Firmin », « Pas encore » (et
+      // « Partager les poutres » si le vieux plan est recollé), selon ce que le moteur ouvre.
+      { t: 'dit', qui: 'plume', texte: 'Les poutres, c’est pour le pont ou pour le barrage. Pas les deux… Qui est-ce que j’aide ?', consigne: true, cle: 'P2' },
+      { t: 'effets', effets: [{ apprendre: 'dispute.augustin-firmin' }, { evenement: 'dispute.entendue' }] },
     ],
   },
 
@@ -156,7 +175,7 @@ export const MOMENTS_PONT: Moment[] = [
     fois: 'une',
     // La notice est sur le poteau du pont.
     ancre: 'pont',
-    si: { tous: [{ evenement: 'pont.decouvert' }, { fait: 'pont.etat', vaut: 'emporte' }, { fait: 'riviere.voie', parmi: ['aucune', 'augustin'] }] },
+    si: { tous: [{ evenement: 'dispute.entendue' }, { fait: 'pont.etat', vaut: 'emporte' }, { fait: 'riviere.voie', parmi: ['aucune', 'augustin'] }] },
     pas: [
       // Pont d'abord : l'urgence (sans la passe, il faut choisir vite). À relire en jeu (trois voies).
       { t: 'temps', si: { non: { sait: 'passe-a-eau' } }, montre: 'l’eau monte encore ; les grosses poutres bougent, prêtes à repartir' },
@@ -234,7 +253,7 @@ export const MOMENTS_PONT: Moment[] = [
     tranche: A,
     lieu: 'riviere.hutte',
     fois: 'une',
-    si: { tous: [{ evenement: 'pont.decouvert' }, { fait: 'riviere.voie', parmi: ['aucune', 'firmin'] }] },
+    si: { tous: [{ evenement: 'dispute.entendue' }, { fait: 'riviere.voie', parmi: ['aucune', 'firmin'] }] },
     pas: [
       // Pont d'abord : l'urgence. À relire en jeu (trois voies).
       { t: 'temps', si: { non: { sait: 'passe-a-eau' } }, montre: 'l’eau monte encore ; les grosses poutres bougent, prêtes à repartir' },
@@ -365,7 +384,7 @@ export const MOMENTS_PONT: Moment[] = [
     lieu: 'riviere.rive-ouest',
     fois: 'une',
     ancre: 'tas-de-poutres',
-    si: { tous: [{ sait: 'passe-a-eau' }, { fait: 'riviere.voie', vaut: 'aucune' }] },
+    si: { tous: [{ evenement: 'dispute.entendue' }, { sait: 'passe-a-eau' }, { fait: 'riviere.voie', vaut: 'aucune' }] },
     pas: [
       { t: 'temps', montre: 'Plume déroule le vieux plan entre Augustin et Firmin, devant le tas de poutres' },
       // À relire en jeu (trois voies).
@@ -624,7 +643,6 @@ function navette(id: string, lieu: string, sur: string, vers: string): Moment[] 
  * l'enfant dont la planche vient d'être posée (une seule par planche) ; E6 quand le pont est réparé.
  */
 export const PAROLES_PONT = {
-  arrivee: { qui: 'plume', texte: 'Allons voir le pont !' },
   prendre: { qui: 'plume', texte: 'Je prends une planche.' },
   toc: ['Et toc !', 'Encore une !'],
   plusQueDeux: 'Plus que deux !',

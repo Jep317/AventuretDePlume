@@ -104,7 +104,7 @@ describe('parties types, jouées par le moteur', () => {
   })
 
   it('solution A : le pont réparé, puis la traversée', () => {
-    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place'), j('gazette-1'), ...va('riviere.rive-ouest'), j('lire-la-notice')])
+    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place'), j('gazette-1'), ...va('riviere.rive-ouest'), j('la-dispute'), j('lire-la-notice')])
     expect(e.journal.some((x) => x.source === 'le-pont-emporte')).toBe(true)
     for (let i = 0; i < 5; i++) e = suivre(e, [j('prendre-une-planche', 'prise'), j('poser-une-planche', 'bonne')])
     expect(e.faits['pont.etat']).toBe('repare')
@@ -117,14 +117,14 @@ describe('parties types, jouées par le moteur', () => {
 
   it('Gribouille porte deux planches à la fois, sans que ce soit nécessaire', () => {
     const dino: Contexte = { compagnon: 'dino', portes: [], outils: [] }
-    let e = suivre(start(h, newGame(h, 'dino', 1), dino), [...PROLOGUE, ...va('village.place', 'riviere.rive-ouest'), j('lire-la-notice'), j('prendre-une-planche', 'prise'), j('prendre-une-planche', 'prise')], dino)
+    let e = suivre(start(h, newGame(h, 'dino', 1), dino), [...PROLOGUE, ...va('village.place', 'riviere.rive-ouest'), j('la-dispute'), j('lire-la-notice'), j('prendre-une-planche', 'prise'), j('prendre-une-planche', 'prise')], dino)
     expect(e.mains).toEqual(['planche', 'planche'])
     e = suivre(e, [j('poser-une-planche', 'bonne'), j('poser-une-planche', 'bonne')], dino)
     expect(e.faits['pont.planches']).toBe(2)
   })
 
   it('solution B : les fagots, le barrage d’après le plan, la passerelle, le moulin qui ralentit ; le pont est fermé', () => {
-    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place', 'riviere.rive-ouest', 'riviere.hutte'), j('chez-firmin')])
+    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place', 'riviere.rive-ouest'), j('la-dispute'), ...va('riviere.hutte'), j('chez-firmin')])
     e = suivre(e, [j('poser-un-fagot', 'sureau'), j('poser-un-fagot', 'saule'), j('poser-un-fagot', 'saule'), j('poser-un-fagot', 'saule'), j('le-plan-du-barrage')])
     e = suivre(e, ['poutre', 'fagots', 'boue', 'pierres'].map((x) => j(`monter.${x}`, 'bien-place')))
     expect([e.faits.passerelle, e.faits.barrage, e.faits['riviere.voie']]).toEqual([true, 'ferme', 'firmin'])
@@ -140,7 +140,7 @@ describe('parties types, jouées par le moteur', () => {
     let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place', 'riviere.rive-ouest', 'riviere.grenier'), j('au-grenier')])
     for (const fin of ['lin', 'viere', 'se', 'rage', 'tes', 'min']) e = suivre(e, [j(`recoller.${fin}`, 'recolle')])
     expect(e.sait).toEqual(expect.arrayContaining(['passe-a-eau', 'indice.passages-sous-le-moulin']))
-    e = suivre(e, [...va('riviere.rive-ouest'), j('proposer-la-passe', 'une-passe')])
+    e = suivre(e, [...va('riviere.rive-ouest'), j('la-dispute'), j('proposer-la-passe', 'une-passe')])
     expect([e.faits['riviere.voie'], e.faits.barrage, e.faits['voisins.reconcilies'], e.faits['pont.etat']]).toEqual(['partagee', 'avec-passe', true, 'repare'])
     expect(viewValue(h, e, ctx, 'train.roule')).toBe(false)
     e = suivre(e, [{ type: 'dormir' }])
@@ -177,7 +177,7 @@ describe('parties types, jouées par le moteur', () => {
     e = suivre(e, [...va('village.place', 'riviere.rive-ouest', 'riviere.berge-aux-saules'), j('berge-aux-saules')])
     for (let i = 0; i < 4; i++) e = suivre(e, [j('poser-un-tronc', 'pose')])
     expect(listActions(h, e, ctx).some((a) => a.type === 'jouer' && a.moment === 'attacher-avec-des-lianes')).toBe(false)
-    e = suivre(e, [j('attacher-avec-la-corde', 'serre'), j('pousser-le-radeau', 'a-l-eau'), ...va('riviere.rive-est', 'riviere.berge-aux-saules', 'riviere.rive-ouest'), j('lire-la-notice')])
+    e = suivre(e, [j('attacher-avec-la-corde', 'serre'), j('pousser-le-radeau', 'a-l-eau'), ...va('riviere.rive-est', 'riviere.berge-aux-saules', 'riviere.rive-ouest'), j('la-dispute'), j('lire-la-notice')])
     for (let i = 0; i < 5; i++) e = suivre(e, [j('prendre-une-planche', 'prise'), j('poser-une-planche', 'bonne')])
     expect([e.faits.radeau, e.faits['pont.etat']]).toEqual(['au-ponton', 'repare'])
   })

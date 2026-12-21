@@ -73,7 +73,8 @@ fs.mkdirSync(dossier, { recursive: true })
     const ordre = await p.evaluate(() => window.pont.ordre())
     // Une mauvaise planche d'abord : la deuxième de l'ordre.
     await toucher('planche:' + ordre[1])
-    await p.waitForTimeout(700)
+    await attendre(() => window.pont.etat().journal.some((j) => j.startsWith('Brindille renvoie')))
+    await p.waitForTimeout(60)
     await capture('brindille-repeche')
     await pret()
     e = await etat()
@@ -196,7 +197,6 @@ fs.mkdirSync(dossier, { recursive: true })
     bilan.push(`grenier : ${e.morceaux} morceau(x) recollé(s), plan ${e.joues['plan-recolle'] ? 'recollé' : 'pas fini'}`)
   }
   async function passe() {
-    await toucher('jouer:proposer-la-passe')
     await lire('plan-passe')
     await pret()
     await capture('etiquettes-passe')
@@ -217,41 +217,63 @@ fs.mkdirSync(dossier, { recursive: true })
   let e = await etat()
   bilan.push(`découverte jouée ; ouvert : ${e.ouverts}`)
   if (e.ouverts.includes('chemin:est')) throw new Error('le chemin de l’est se touche avant toute solution')
+  if (!e.journal.some((j) => j.startsWith('Lili : Non… Moi, je suis sûre'))) throw new Error('Lili n’a pas poussé Plume vers les grognons')
+  if (!e.journal.some((j) => j.includes('(de loin)'))) throw new Error('la dispute ne s’entend pas de loin')
+  if (e.journal.some((j) => j.startsWith('Augustin : Mon pont'))) throw new Error('la dispute s’explique avant qu’on s’approche')
+  for (const x of ['jouer:la-dispute', 'aller:riviere.grenier']) if (!e.ouverts.includes(x)) throw new Error(`« ${x} » ne se touche pas à l’arrivée`)
   const carrefour = async (nom) => { await pret(); e = await etat(); await capture('carrefour-' + nom); bilan.push(`carrefour (${nom}) : ${e.ouverts}`) }
+  // Arrivée revue (21/12) : la première fois, on touche un des deux voisins (ou le tas de poutres) : la dispute de près ;
+  // ensuite le choix annoncé, en boutons écrits ; « Pas encore » laisse la rive libre.
+  const aider = async (vers, attendus) => {
+    e = await etat()
+    const premiere = e.ouverts.includes('jouer:la-dispute')
+    await toucher(premiere ? 'jouer:la-dispute' : 'choix')
+    await attendre(() => window.pont.etat().choix.length > 0)
+    e = await etat()
+    await capture('choix')
+    if (premiere && !e.journal.some((j) => j.startsWith('Augustin : Mon pont'))) throw new Error('la dispute ne s’est pas expliquée')
+    if (attendus && e.choix.join() !== attendus.join()) throw new Error(`boutons : ${e.choix} (attendus : ${attendus})`)
+    bilan.push(`${premiere ? 'dispute entendue ; ' : ''}boutons : ${e.choix} → ${vers}`)
+    await p.click(`#choix-voie button[data-vers="${vers}"]`)
+  }
   const est = async () => { await carrefour('fin'); await toucher('chemin:est'); await fin() }
   if (voie === 'A') {
-    await toucher('jouer:lire-la-notice'); await voieA(); await carrefour('apres-A')
-    if (e.ouverts.includes('aller:riviere.hutte')) throw new Error('après A, Firmin ne devrait plus se toucher')
+    // « Pas encore » d'abord : la rive reste libre, le choix revient.
+    await aider('pas-encore', ['jouer:lire-la-notice', 'aller:riviere.hutte', 'pas-encore']); await carrefour('pas-encore')
+    if (e.voie !== 'aucune' || !e.ouverts.includes('choix')) throw new Error('« Pas encore » a choisi, ou le choix ne revient pas')
+    await aider('jouer:lire-la-notice', ['jouer:lire-la-notice', 'aller:riviere.hutte', 'pas-encore']); await voieA(); await carrefour('apres-A')
+    if (e.ouverts.includes('choix')) throw new Error('après A, le choix ne devrait plus revenir')
     await toucher('chemin:est'); await fin()
   } else if (voie === 'B') {
-    await toucher('aller:riviere.hutte'); await voieB(); await carrefour('apres-B')
-    if (e.ouverts.some((x) => x === 'jouer:lire-la-notice')) throw new Error('après B, la notice ne devrait plus se toucher')
+    await aider('aller:riviere.hutte'); await voieB(); await carrefour('apres-B')
+    if (e.ouverts.includes('choix')) throw new Error('après B, le choix ne devrait plus revenir')
     await toucher('chemin:est'); await fin()
   } else if (voie === 'G') {
     // Lot J1 : le grenier d'abord (une mauvaise case, puis les six morceaux), puis la passe au tas de poutres.
     await grenier(6)
     await carrefour('apres-grenier')
-    if (!e.sait.includes('passe-a-eau') || !e.ouverts.includes('jouer:proposer-la-passe')) throw new Error('après le plan recollé, la passe devrait se proposer')
+    if (!e.sait.includes('passe-a-eau')) throw new Error('après le plan recollé, la passe devrait se savoir')
     if (e.ouverts.includes('aller:riviere.grenier')) throw new Error('le grenier se touche encore, plan recollé')
+    await aider('jouer:proposer-la-passe', ['jouer:lire-la-notice', 'aller:riviere.hutte', 'jouer:proposer-la-passe', 'pas-encore'])
     await passe()
     await carrefour('apres-passe')
-    for (const x of ['jouer:lire-la-notice', 'aller:riviere.hutte', 'jouer:proposer-la-passe']) if (e.ouverts.includes(x)) throw new Error(`après la passe, « ${x} » se touche encore`)
+    if (e.ouverts.includes('choix')) throw new Error('après la passe, le choix revient encore')
     await est()
   } else if (voie === 'GA') {
     // Le grenier quitté en route (un morceau recollé), puis A ; la passe ne se propose pas.
     await grenier(1)
     await carrefour('grenier-quitte')
-    if (e.ouverts.includes('jouer:proposer-la-passe')) throw new Error('la passe se propose sans le plan recollé')
     if (!e.ouverts.includes('aller:riviere.grenier')) throw new Error('le grenier devrait se toucher encore')
-    await toucher('jouer:lire-la-notice'); await voieA(); await est()
+    // La passe ne se propose pas sans le plan recollé.
+    await aider('jouer:lire-la-notice', ['jouer:lire-la-notice', 'aller:riviere.hutte', 'pas-encore']); await voieA(); await est()
   } else if (voie === 'PG') {
     // Le pont d'abord (A), puis le grenier : le plan recollé ne donne que l'indice (pas de passe).
-    await toucher('jouer:lire-la-notice'); await voieA()
+    await aider('jouer:lire-la-notice'); await voieA()
     await carrefour('apres-A')
     if (!e.ouverts.includes('aller:riviere.grenier')) throw new Error('après A, le grenier devrait se toucher')
     await grenier(6)
     await carrefour('apres-grenier')
-    if (e.sait.includes('passe-a-eau') || e.ouverts.includes('jouer:proposer-la-passe')) throw new Error('après A, le plan ne doit pas donner la passe')
+    if (e.sait.includes('passe-a-eau') || e.ouverts.includes('choix')) throw new Error('après A, le plan ne doit pas donner la passe')
     if (!e.sait.includes('indice.passages-sous-le-moulin')) throw new Error('pas d’indice des passages')
     bilan.push('indice des passages appris, pas de passe')
     await est()

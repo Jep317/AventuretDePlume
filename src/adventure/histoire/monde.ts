@@ -221,6 +221,7 @@ export const PERSONNAGES: Personnage[] = [
   { id: 'augustin', nom: 'Augustin', espece: 'mulot', ou: partout('riviere.rive-ouest'), veut: 'réparer son pont ; que la roue tourne', parle: 'inquiet, précis, parle de ses cinq enfants' },
   // Lola, une des cinq enfants d'Augustin (lot PA) : elle appelle Plume au grenier.
   { id: 'lola', nom: 'Lola', espece: 'mulot', ou: { matin: 'riviere.rive-ouest', 'apres-midi': 'riviere.rive-ouest', soir: 'riviere.rive-ouest' }, veut: 'grimper partout, montrer ce qu’elle trouve', parle: 'vive, enthousiaste' },
+  { id: 'lili', nom: 'Lili', espece: 'mulot', ou: { matin: 'riviere.rive-ouest', 'apres-midi': 'riviere.rive-ouest', soir: 'riviere.rive-ouest' }, veut: 'que tout le monde s’entende', parle: 'timide, parle peu, mais juste' },
   { id: 'firmin', nom: 'Firmin', espece: 'castor', ou: partout('riviere.hutte'), veut: 'fermer son barrage avant l’hiver', parle: 'enthousiaste, adore les plans' },
   // La « cabane » du soir n'est pas un lieu des fiches.
   { id: 'noisette', nom: 'Noisette', espece: 'écureuil', ou: { matin: 'riviere.berge-aux-saules', 'apres-midi': 'riviere.berge-aux-saules', soir: null }, veut: 'construire des choses qui flottent ou qui volent', parle: 'parlent à deux, se coupent la parole' },
