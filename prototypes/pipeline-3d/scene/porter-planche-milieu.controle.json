@@ -1,0 +1,229 @@
+{
+ "nom": "Banc des gestes du pont : Plume prend une planche au milieu du râtelier (une au-dessus, deux en dessous), la porte et la pose sur le deuxième emplacement (le premier est posé)",
+ "images": 841,
+ "points": 22262,
+ "traversees": 0,
+ "endroits": [],
+ "pliures": [
+  {
+   "quoi": "pliure (thighL) × hips.ventre",
+   "max": 0.05020265768912766,
+   "duree": 4.183333333333334,
+   "quand": 12.233333333333333
+  },
+  {
+   "quoi": "pliure (thighR) × hips.ventre",
+   "max": 0.05000256371502872,
+   "duree": 4.233333333333333,
+   "quand": 12.233333333333333
+  },
+  {
+   "quoi": "pliure (hips) × thighL.cuisseL",
+   "max": 0.030075243302224178,
+   "duree": 3.3666666666666663,
+   "quand": 1.7833333333333334
+  },
+  {
+   "quoi": "pliure (hips) × thighR.cuisseR",
+   "max": 0.02869957252538884,
+   "duree": 3.2333333333333334,
+   "quand": 0.7166666666666667
+  },
+  {
+   "quoi": "pliure (head) × chest.buste",
+   "max": 0.025797307552493084,
+   "duree": 4.05,
+   "quand": 12.216666666666667
+  },
+  {
+   "quoi": "pliure (shinL) × hips.ventre",
+   "max": 0.025488034627682,
+   "duree": 2.033333333333333,
+   "quand": 12.233333333333333
+  },
+  {
+   "quoi": "pliure (shinR) × hips.ventre",
+   "max": 0.02496002708644616,
+   "duree": 2.05,
+   "quand": 12.233333333333333
+  },
+  {
+   "quoi": "pliure (upperArmL) × chest.buste",
+   "max": 0.023656675340192692,
+   "duree": 12.666666666666666,
+   "quand": 12.666666666666666
+  },
+  {
+   "quoi": "pliure (upperArmR) × chest.buste",
+   "max": 0.02352429606242686,
+   "duree": 12.616666666666667,
+   "quand": 12.666666666666666
+  },
+  {
+   "quoi": "pliure (upperArmL) × hips.ventre",
+   "max": 0.020936699197744428,
+   "duree": 8.783333333333333,
+   "quand": 13.233333333333333
+  },
+  {
+   "quoi": "pliure (upperArmR) × hips.ventre",
+   "max": 0.020354595122020033,
+   "duree": 4.666666666666666,
+   "quand": 13.233333333333333
+  },
+  {
+   "quoi": "pliure (foreArmL) × handL.paumeL",
+   "max": 0.01659977367332745,
+   "duree": 11.933333333333334,
+   "quand": 2.4833333333333334
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.paumeR",
+   "max": 0.014873549433067006,
+   "duree": 12.083333333333334,
+   "quand": 2.5166666666666666
+  },
+  {
+   "quoi": "pliure (hips) × shinR.jambeR",
+   "max": 0.014412242166184887,
+   "duree": 4.516666666666667,
+   "quand": 12.016666666666667
+  },
+  {
+   "quoi": "pliure (hips) × shinL.jambeL",
+   "max": 0.01372931238011343,
+   "duree": 4.533333333333333,
+   "quand": 13.383333333333333
+  },
+  {
+   "quoi": "pliure (head) × hips.ventre",
+   "max": 0.013377016658294112,
+   "duree": 3.6500000000000004,
+   "quand": 11.716666666666667
+  },
+  {
+   "quoi": "pliure (chest) × upperArmL.brasL",
+   "max": 0.011613775471885954,
+   "duree": 2.316666666666667,
+   "quand": 12.666666666666666
+  },
+  {
+   "quoi": "pliure (chest) × upperArmR.brasR",
+   "max": 0.011374357370033833,
+   "duree": 2.3,
+   "quand": 12.666666666666666
+  },
+  {
+   "quoi": "pliure (thighL) × shinL.jambeL",
+   "max": 0.009957072481871328,
+   "duree": 2.9499999999999997,
+   "quand": 11.5
+  },
+  {
+   "quoi": "pliure (thighR) × shinR.jambeR",
+   "max": 0.009603374027677986,
+   "duree": 2.8666666666666663,
+   "quand": 11.483333333333333
+  },
+  {
+   "quoi": "pliure (upperArmL) × foreArmL.avantbrasL",
+   "max": 0.009188266028825302,
+   "duree": 0.35,
+   "quand": 13.016666666666667
+  },
+  {
+   "quoi": "pliure (upperArmR) × foreArmR.avantbrasR",
+   "max": 0.009188263897542017,
+   "duree": 0.4,
+   "quand": 13.016666666666667
+  },
+  {
+   "quoi": "pliure (hips) × upperArmL.brasL",
+   "max": 0.006717850787107542,
+   "duree": 4.666666666666666,
+   "quand": 4.116666666666666
+  },
+  {
+   "quoi": "pliure (foreArmL) × upperArmL.brasL",
+   "max": 0.006673160749811711,
+   "duree": 0.26666666666666666,
+   "quand": 13.016666666666667
+  },
+  {
+   "quoi": "pliure (hips) × upperArmR.brasR",
+   "max": 0.00652193490158461,
+   "duree": 4.083333333333333,
+   "quand": 4.116666666666666
+  },
+  {
+   "quoi": "pliure (hips) × chest.buste",
+   "max": 0.005807371610201792,
+   "duree": 2.2,
+   "quand": 12.666666666666666
+  },
+  {
+   "quoi": "pliure (foreArmR) × upperArmR.brasR",
+   "max": 0.005115522804730754,
+   "duree": 0.45,
+   "quand": 13.016666666666667
+  },
+  {
+   "quoi": "pliure (handL) × foreArmL.avantbrasL",
+   "max": 0.0051061763867807225,
+   "duree": 0.21666666666666667,
+   "quand": 13.25
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.pouceR",
+   "max": 0.004667114220867474,
+   "duree": 6.649999999999999,
+   "quand": 2.2666666666666666
+  },
+  {
+   "quoi": "pliure (handR) × foreArmR.avantbrasR",
+   "max": 0.004620459379758279,
+   "duree": 0.18333333333333332,
+   "quand": 13.233333333333333
+  },
+  {
+   "quoi": "pliure (foreArmL) × handL.pouceL",
+   "max": 0.004349077719702984,
+   "duree": 5.7,
+   "quand": 2.183333333333333
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.doigt3aR",
+   "max": 0.0030768670173596624,
+   "duree": 0.06666666666666667,
+   "quand": 2.35
+  },
+  {
+   "quoi": "pliure (chest) × head.tete",
+   "max": 0.003076360625779349,
+   "duree": 0.15,
+   "quand": 12.216666666666667
+  }
+ ],
+ "prise": 0.000008196574213028567,
+ "glisse": 0.8167441370460082,
+ "horsPortee": 0,
+ "poignet": 0.5010744978392675,
+ "choix": {
+  "emplacement": "place.1",
+  "recule": 0.05,
+  "baisserPrise": 0.35,
+  "baisserPose": 0.75,
+  "chute": 0.31,
+  "sauts": 7
+ },
+ "recherche": null,
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.045373447239398956,
+ "secondes": 16,
+ "propre": true
+}
