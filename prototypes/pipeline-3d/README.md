@@ -463,6 +463,29 @@ mène au tableau de la poste. Construit en réunissant Margot, les objets du qua
 - *Limites* : le saut est une translation en arc avec « accroupir » (pas de vrai saut) ; Plume et Margot ne
   marchent pas ; la poche n'existe pas (la lettre apparaît dans la main) ; aucune loutre.
 
+**Décor de la poste, d'après l'image 2D (21 décembre, matin, lot B du prologue vivant)**. Page `poste-decor.html`
+(`src/poste-decor.ts`), placement `scene/poste.decor.json`. La pièce (`poste.py`) a trois murs, un plancher, un
+plafond à poutres, la fenêtre à rideaux noués (le village peint derrière), la porte ouverte sur le village (chemin,
+maison, arbre, ciel), un meuble à tiroirs sous les casiers, l'horloge, le tableau de liège, la patère (casquette,
+parapluie), le paillasson. Dix objets posés autour : étagères (colis, balance, livres, encriers), bureau (lampe,
+encrier et plume, tampon, papiers), fauteuil rouge, suspension, globe, plante, bottes, sac postal, corbeille,
+pile de colis. Aucun texte peint. Rien de `tri.json`, `sacoche.json`, `poste.json` n'a bougé ; les contrôles
+rejoués (poste, sacoche, tri case 0) disent les mêmes défauts qu'avant, aucun ne touche le décor.
+
+- *Généralisé* : `atelier/objets/_poste.py` (un fichier en `_` n'est pas un objet pour la fabrique) : `colis()`
+  (le colis ficelé sert aux étagères et à la pile) et `grossir()` (voir ci-dessous). Les murs de côté vont
+  jusque derrière la caméra (`AVANT`) : en grand angle, on ne voit plus les bords du décor.
+- *Le plan large* : il se fait **dans** la pièce, en grand angle (58° pour un écran 16/10), pas de loin (on voit
+  alors une maison de poupée). Sur un écran plus étroit, l'ouverture s'élargit pour garder la même largeur de
+  pièce (au plus 90°, `ajuster()` dans la page) : à reprendre dans `rendu.ts` au deuxième usage (lot D).
+- *Ce qui a coûté : le poids*. En mode `assemble`, le modèle pèse environ 80 octets par triangle ; une boule
+  pleine (32 × 16) en fait 1 000. La première pièce faisait 1,8 Mo. Règle : **dans un décor, les formes rondes
+  prennent des mailles grossières** (`p.maille`, 0,35 à 0,7 selon la taille, plus fine pour le tapis plat qui
+  se voit en entier) ; la couleur est dans l'image, pas dans les triangles. Les objets ronds prennent `lisse=True`
+  (sinon facettes). Résultat : pièce 74 → 492 ko, dix objets 510 ko ; la page passe à 7,8 Mo (3,2 Mo en gzip).
+- *Limites* : le village par la fenêtre est peint sur le mur (flou de près) ; Barnabé ne s'assoit pas dans le
+  fauteuil (pas de pose assise) ; la page est un aperçu du lieu, sans geste ni voix (lot D).
+
 ## Ce qui est commun, ce qui est propre à un personnage
 
 - **Commun** (aucun nom de personnage dedans) : toute la fabrique, la bibliothèque de mouvements,
