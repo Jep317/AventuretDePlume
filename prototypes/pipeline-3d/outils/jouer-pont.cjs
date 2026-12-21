@@ -51,7 +51,7 @@ fs.mkdirSync(dossier, { recursive: true })
     if (!mobile) {
       await p.mouse.move(o.x, o.y)
       await p.waitForTimeout(80)
-      if ((await p.evaluate(() => document.querySelector('#vue').style.cursor)) !== 'pointer') throw new Error(`le survol de « ${vers} » ne l'éclaire pas`)
+      if ((await p.evaluate(() => document.querySelector('#vue').style.cursor)) !== 'pointer') throw new Error(`le survol de « ${vers} » ne l'éclaire pas (en ${Math.round(o.x)},${Math.round(o.y)})`)
     }
     if (mobile) await p.touchscreen.tap(o.x, o.y)
     else await p.mouse.click(o.x, o.y)

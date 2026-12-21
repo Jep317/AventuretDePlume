@@ -694,6 +694,8 @@ async function temps(m: Moment, montre: string): Promise<void> {
   } else if (montre.startsWith('en haut du moulin, une fenêtre')) {
     // J1 : la lucarne s'ouvre, Lola s'y penche, la lueur violette derrière elle (un appel du récit, pas une réponse).
     tirage = false
+    // Firmin lâche sa poutre et revient nager à sa place (sinon le tas de poutres le cache dans la vue du carrefour).
+    void nager(firmin, PLACES.firmin.clone(), 2.0)
     void voir('lucarne', 1.6)
     await attendre(1.0)
     lolaALaLucarne(true)
