@@ -56,7 +56,7 @@ atelier/fabrique/      la fabrique commune (ne dépend d'aucun personnage)
   atelier.py             la fabrication : peau, dépliage, peinture, squelette, poids, export
   mouvements.py          la bibliothèque de mouvements, écrite une fois pour tous
   verifier.py            le contrôle de fabrication
-atelier/personnages/   une description par personnage (barnabe.py, plume.py)
+atelier/personnages/   une description par personnage (barnabe.py, plume.py, margot.py)
 atelier/pieces/        une description par vêtement en relief ou accessoire
 atelier/objets/        une description par objet ou meuble
 modele/<personnage>/   ce qui est fabriqué pour lui : lui, ses tenues peintes, ses pièces
@@ -138,7 +138,7 @@ C'est ce qui la rend portable.
 poses sur le squelette commun, à partir des mesures du personnage : il est refait pour chacun à la
 fabrication, pas recopié. Aujourd'hui : `repos` et `balancer` (boucles), `pencher`, `triste`,
 `accroupir`, `montrerL`, `montrerR`, `derriere` (poses que l'on dose de 0 à 1), `saluer`, `oui`,
-`non`, `joie`, `hausser`, `etirer`, `sursauter`, `incliner`, `trepigner` (gestes). Leurs réglages
+`non`, `joie`, `hausser`, `etirer`, `sursauter`, `incliner`, `trepigner`, `battre` (gestes). Leurs réglages
 par défaut sont dans `AISANCE` en tête du fichier ; un personnage les change dans `p.aisance`.
 Les pieds ne quittent jamais le sol (le jeu les y garde) : `trepigner` est donc fait par le bassin.
 
@@ -334,6 +334,27 @@ rangée, `remettre`). Le robot joue la sacoche puis les trois lettres.
 - *Limites* : le passage « tenue → portée » est un échange net (pas de geste de bandoulière) ; Barnabé
   est debout (« assis, la patte bandée » reste un texte montré). Tri avec la sacoche portée : 5 cases
   sur 6 propres, la case 2 a 4 mm (0,2 s) entre l'avant-bras de Plume et la sangle sur son buste.
+
+**Personnage 3, Margot la mouette (21 décembre)**. `atelier/personnages/margot.py`, partie de
+`plume.py` (deuxième oiseau). 26 essais propres sur 26 ; tableau de la pomme `scene/pomme-margot.json`
+propre (plan trouvé par le contrôle). Aperçu : `VITE_PERSO=margot VITE_MODE=seul npx vite build`.
+
+- *Généralisé* : `battre` (battre des ailes ou des bras, pour annoncer une nouvelle) dans la
+  bibliothèque, réglé par `battre_bas` / `battre_haut` ; le **rythme de parole** par personnage
+  (`p.parole['rythme']`, `fiche.parole`, `Personnage.parole(t, rythme)`) : Margot parle 1,35 fois plus
+  vite ; une page d'aperçu qui s'ouvre sur un personnage (`VITE_PERSO`, `VITE_MODE`) ; `CHROMIUM=` pour
+  `outils/vues.cjs`. Barnabé et Plume auront `battre` à leur prochaine fabrication (pas refabriqués
+  ici, pour ne pas croiser les fils qui touchent leurs modèles).
+- *Propre à elle* : couleurs (tête et ventre blancs, dos gris perle, bouts d'ailes noirs, bec jaune
+  à tache rouge), le bec long à crochet (trois formes et une mâchoire allongée), l'épi de deux plumes
+  sur les os `ear`, des yeux un peu plus petits.
+- *Ce qui a coûté* : des jambes plus longues que Plume (pour la faire plus grande) rentraient dans le
+  ventre quand elle s'accroupit, même en réduisant la descente. Avec un ventre en œuf, garder les
+  jambes courtes de Plume ; la grandir par la tête ou le cou si un jour il le faut. Le reste est venu
+  en recopiant Plume puis en changeant couleurs et visage : **un nouvel oiseau part de plume.py**.
+- *Limites* : voler sur place et se poser ne sont pas faits : les pieds ne quittent jamais le sol
+  (`poserPieds`). Il faudra une piste de pied côté `src` si le quai en a vraiment besoin ; d'ici là,
+  Margot arrive en marchant ou est déjà sur le quai, et bat des ailes.
 
 ## Ce qui est commun, ce qui est propre à un personnage
 

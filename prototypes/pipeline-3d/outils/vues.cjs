@@ -1,5 +1,5 @@
 // Captures de la page à des instants donnés, pour juger à l'œil.
-// Usage : [CAM=px,py,pz,tx,ty,tz] [OPT=fil,os,volumes] [REGLER='{"perso":"plume","mode":"seul","expression":"content"}'] [NOM=prefixe]
+// Usage : [CHROMIUM=/opt/pw-browsers/chromium] [CAM=px,py,pz,tx,ty,tz] [OPT=fil,os,volumes] [REGLER='{"perso":"plume","mode":"seul","expression":"content"}'] [NOM=prefixe]
 //         node outils/vues.cjs <page.html> <dossier> <vue> t1 t2 ...
 const { chromium } = require('playwright')
 const path = require('path')
@@ -7,7 +7,7 @@ const fs = require('fs')
 ;(async () => {
   const [page_, dir, vue, ...ts] = process.argv.slice(2)
   fs.mkdirSync(dir, { recursive: true })
-  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   const p = await b.newPage({ viewport: { width: Number(process.env.W || 960), height: Number(process.env.H || 600) }, deviceScaleFactor: Number(process.env.DPR || 1) })
   p.on('pageerror', (e) => console.log('ERR', e.message))
   p.on('console', (m) => m.type() === 'error' && console.log('console', m.text()))

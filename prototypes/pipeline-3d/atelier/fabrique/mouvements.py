@@ -41,6 +41,8 @@ AISANCE = dict(
     trepigner=0.07,      # de combien le bassin roule d'une jambe sur l'autre en trépignant
     balancer=0.05,       # de combien le bassin roule d'un pied sur l'autre
     derriere=1.0,        # de combien il se retourne en tout (bassin, buste, tête) pour regarder derrière lui
+    battre_bas=-0.55,    # battre des ailes : le bras au plus bas (sous l'horizontale)
+    battre_haut=0.35,    # et au plus haut (au-dessus de l'horizontale)
 )
 
 
@@ -274,6 +276,23 @@ def bibliotheque(p):
         return q
     out.append(dict(nom='balancer', genre='boucle', quoi='il se balance d\'un pied sur l\'autre',
                     images=[(0, N()), (30, balance(1)), (90, balance(-1)), (120, N())]))
+
+    # battre des ailes (ou des bras) : d'excitation, pour annoncer une nouvelle. Les bras s'écartent
+    # sur les côtés et battent vite, la tête se lève, le buste se grandit ; les pieds restent posés.
+    def bat(c):
+        q = N()
+        _ajoute(q, 'chest', [(Xl, -0.06)])
+        _ajoute(q, 'head', [(Xl, -0.1)])
+        _ajoute(q, 'tail', [(Xl, -0.3 + 0.15 * c)])
+        for n, s in SIDES:
+            leve(q, n, s, aise['battre_bas'] + (aise['battre_haut'] - aise['battre_bas']) * c, 0.15 + 0.2 * (1 - c), vrille=1.2)
+            _ajoute(q, 'ear' + n, [(Zf, -s * 0.15 * c)])
+        return q
+    images = [(0, N()), (6, bat(0.0))]
+    for i in range(4):
+        images += [(10 + 8 * i, bat(1.0)), (14 + 8 * i, bat(0.0))]
+    images.append((54, N()))
+    out.append(dict(nom='battre', genre='geste', quoi='il bat des bras (des ailes) d\'excitation', images=images))
 
     # regarder derrière soi : par-dessus l'épaule gauche, le bassin, le buste puis la tête tournent.
     r = aise['derriere']

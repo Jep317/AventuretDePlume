@@ -63,6 +63,8 @@ export interface Fiche {
   ancres: Record<string, { os: string; centre?: V3; rayons?: V3; rayon?: number }>
   amplitudes: { os: string; axe: V3; de: number; a: number }[]
   cou: { lacet: number; haut: number; bas: number }
+  /** La vitesse de ses syllabes quand il parle (1 par défaut) : à passer à Personnage.parole. */
+  parole?: { rythme: number }
   souples: FicheSouple[]
   mouvements: { nom: string; genre: 'boucle' | 'pose' | 'geste'; duree: number; quoi: string }[]
   volumes: FicheVolume[]
@@ -622,9 +624,11 @@ export class Personnage {
    * L'ouverture de la bouche de quelqu'un qui parle, à l'instant t (0 fermée, 1 grande ouverte) :
    * des syllabes d'environ un cinquième de seconde, d'ouvertures inégales, et une courte pause
    * toutes les deux secondes environ. Commun à tous les personnages : chacun l'ouvre selon sa
-   * propre charnière (fiche.charnieres.jaw), on n'y règle rien par personnage.
+   * propre charnière (fiche.charnieres.jaw). Seul réglage propre à un personnage : son rythme
+   * (fiche.parole.rythme, 1 par défaut ; plus grand, il parle plus vite).
    */
-  static parole(t: number): number {
+  static parole(t0: number, rythme = 1): number {
+    const t = t0 * rythme
     const phrase = t % 2.4
     if (phrase > 2.0) return 0                                            // la respiration
     const s = Math.floor(t * 4.6)                                           // la syllabe
