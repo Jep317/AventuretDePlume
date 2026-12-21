@@ -195,10 +195,10 @@ def decrire():
     # ─── Le store rayé, l'enseigne à pictogramme, le bandeau du nom ────────────────────────
     sp = 0.55                                                   # avancée du store
     raye = bandes([K['store'], K['store2']], 0, 0.14, origine=vx0 - 0.1)
-    o.forme(Bo('store', None, V(0, vy1 + 0.2, sp / 2), V((vx1 - vx0) / 2 + 0.12, 0.01, sp / 2 + 0.02), R=Rx(0.42), paint=raye))
+    o.forme(Bo('store', None, V(0, vy1 + 0.1, sp / 2), V((vx1 - vx0) / 2 + 0.12, 0.01, sp / 2 + 0.02), R=Rx(0.42), paint=raye))
     for k in range(10):
         x = vx0 - 0.05 + k * (vx1 - vx0 + 0.1) / 9
-        o.forme(Bo(f'feston{k}', None, V(x, vy1 + 0.2 - np.sin(0.42) * sp / 2 - 0.06, sp * np.cos(0.42) + 0.02), V(0.065, 0.05, 0.006), couleur=K['store'] if k % 2 else K['store2']))
+        o.forme(Bo(f'feston{k}', None, V(x, vy1 + 0.1 - np.sin(0.42) * sp / 2 - 0.06, sp * np.cos(0.42) + 0.02), V(0.065, 0.05, 0.006), couleur=K['store'] if k % 2 else K['store2']))
     o.forme(Bo('bandeau', None, V(0, RDC - 0.13, 0.02), V(1.05, 0.11, 0.02), couleur=K['bandeau']))
     for i, y in enumerate((RDC - 0.25, RDC - 0.01)):
         o.forme(Bo(f'filet_bandeau{i}', None, V(0, y, 0.035), V(1.08, 0.012, 0.012), couleur=K['or_']))

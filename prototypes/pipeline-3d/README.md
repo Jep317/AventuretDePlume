@@ -811,6 +811,11 @@ l'échelle) ; rien dans les scènes contrôlées.
   bordée de maisons ; la **tour de la gare** (`village_gare`) dépasse au-dessus du toit du fond, visible depuis la place.
   Rien à toucher au fond pendant le prologue. Leçon : un bout de rue se ferme par des façades qui se touchent (jamais
   des maisons isolées avec de l'herbe entre elles) et on dit où elle va par un repère haut (tour, clocher) vu de loin.
+- Lire les lieux (Jérémie : « on essaie que l'enfant lise ») : chaque devanture a un **bandeau** (`_village.bandeau()`,
+  étiquette `enseigne` vierge) où la page écrit en grand POSTE, AUBERGE, BOULANGERIE ; les bras du poteau, élargis,
+  portent PORT, RUE DE MIRABOU, MOULIN. Les mots sont ceux demandés par Jérémie ; les lieux n'ont pas encore de nom
+  dans les fiches (monde.ts) : le lot J les y mettra. Encre sombre sur fond clair (bras beiges, bandeau de la
+  boulangerie), claire sur fond de couleur. Un store au-dessus d'un bandeau le cache vu d'en bas : store baissé.
 - Toucher (retour « seuls les oiseaux réagissent ») : la réponse s'écrit dans une **bulle au doigt**, pas seulement en
   haut de l'écran ; sous le doigt, **la plus petite chose gagne** (bête, puis boîte, porte ou bras, puis le reste, le
   sol en dernier), sinon la boîte du banc avale le chat et celle du tilleul les boîtes ; les maisons de remplissage

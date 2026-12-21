@@ -12,7 +12,7 @@ from objets._village import picto
 H = 1.9
 # nom, direction (rad, autour de y), hauteur, pictogramme, couleur du bras
 BRAS = (('port', -0.55, 1.62, 'ancre', '#3E7DB8'), ('rue', 2.35, 1.42, 'maison', '#C0533A'), ('moulin', 3.35, 1.22, 'roue', '#5E8F45'))
-LB, HB = 0.42, 0.075              # demi-longueur et demi-hauteur d'un bras
+LB, HB = 0.55, 0.095              # demi-longueur et demi-hauteur d'un bras
 
 
 def decrire():
