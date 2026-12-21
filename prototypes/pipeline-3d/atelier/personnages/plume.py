@@ -10,7 +10,7 @@ from fabrique.base import SIDES, C, E, Rx, Ry, Rz, V, Xl, Yu, Zf, ecailles, elli
 from fabrique.ouvrage import Personnage
 
 # (doigts un peu plus étroits et écartés que dans le prototype : sinon leurs peaux se soudent, le contrôle de fabrication le dit)
-MAIN = dict(xs=[-0.037, 0, 0.037], y=0.055, len=[0.05, 0.042], r=0.0145, open=[0.06, 0.05], closed=[0.85, 0.9], splay=0.16, thumb=dict(x=0.05, y=0.02, z=0.002, len=0.04))
+MAIN = dict(xs=[-0.037, 0, 0.037], y=0.055, len=[0.05, 0.042], r=0.0145, open=[0.06, 0.05], closed=[0.85, 0.9], splay=0.16, thumb=dict(x=0.05, y=0.01, z=0.002, len=0.048))
 
 
 def decrire():

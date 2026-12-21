@@ -3,7 +3,7 @@
  "pieces": [
   "bonnet_nuit"
  ],
- "points": 24132,
+ "points": 24149,
  "jointes": [
   "plume : hips et upperArmL",
   "plume : hips et upperArmR",
@@ -66,7 +66,7 @@
    "quoi": "mouvement « etirer »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.01870223206154139
+   "pliure": 0.01938432527609031
   },
   {
    "quoi": "mouvement « sursauter »",
@@ -199,7 +199,7 @@
    "de": 0,
    "a": 1.9,
    "propreDe": 0,
-   "propreA": 0.9025000000000001,
+   "propreA": 0.8549999999999999,
    "bute": "peau (handL) × hips.ventre"
   },
   {
@@ -235,7 +235,7 @@
    "de": 0,
    "a": 1.9,
    "propreDe": 0,
-   "propreA": 0.9025000000000001,
+   "propreA": 0.8549999999999999,
    "bute": "peau (handR) × hips.ventre"
   },
   {

@@ -155,8 +155,11 @@ export class Tableau {
     const p = this.persos.get(id)!
     const m = d.devant ? this.meubles.get(d.devant) : undefined
     if (d.en) {
-      p.racine.position.set(d.en[0], 0, d.en[1] + avance)
-      p.racine.rotation.y = d.lacet ?? 0
+      // avancer, c'est aller droit devant soi : selon son lacet (0 : vers le spectateur, +z). Avant (audit du
+      // 21/12), l'avance était ajoutée sur z monde, sans le lacet, et de signe contraire à la branche « devant ».
+      const l = d.lacet ?? 0
+      p.racine.position.set(d.en[0] + Math.sin(l) * avance, 0, d.en[1] + Math.cos(l) * avance)
+      p.racine.rotation.y = l
       p.racine.updateMatrixWorld(true)
       return
     }

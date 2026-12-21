@@ -28,7 +28,11 @@ export const T = {
   oui: 8.2, fin: 10.2,
 }
 
-interface Tenue { b: Personnage; c: Cote; pince: Pince; prise: string; signe: number }
+/** `centre` : le point serré sur l'objet (son repère). C'est le centre de la prise, avancé vers le bord quand
+ *  la main ne peut pas prendre l'objet aussi loin que la prise le dit (Pince.fond). */
+/** Les tours de la chose dans la main essayés (autour de la mâchoire), du plus naturel au plus tourné. */
+const TOURS = [0, -0.3, 0.3, -0.6, 0.6]
+interface Tenue { b: Personnage; c: Cote; pince: Pince; prise: string; signe: number; centre: [number, number, number] }
 interface Pose { pos: Vector3; q: Quaternion }
 
 export class DonnerGlisser implements Geste {
@@ -40,7 +44,7 @@ export class DonnerGlisser implements Geste {
   readonly donneur: Tenue
   readonly receveur: Tenue
   /** Ce que le geste a décidé, pour le compte rendu. */
-  choix!: { pencheDonneur: number; pencheReceveur: { prendre: number; fente: number }; portee: Record<string, number>; fermeture: Record<string, { doigts: number[]; pouce: number }> }
+  choix!: { pencheDonneur: number; pencheReceveur: { prendre: number; fente: number }; portee: Record<string, number>; fermeture: Record<string, { doigts: number[]; pouce: number }>; pince: Record<string, { fond: number; tourne: number; gene?: string }> }
   private readonly ids: { donneur: string; receveur: string; objet: string; meuble: string; fente: string }
   private depart!: Pose
   private remise!: Pose
@@ -68,17 +72,24 @@ export class DonnerGlisser implements Geste {
     for (let i = 0; i < pinces.length; i++) for (let j = i + 1; j < pinces.length; j++) if (loin(pinces[i], pinces[j]) > loin(...paire)) paire = [pinces[i], pinces[j]]
     const [pR, pD] = paire
     const jeu = tableau.def.jeu
-    const tenue = (id: string, c: Cote, nom: string, ep: number): Tenue => {
+    const tenue = (id: string, c: Cote, p: typeof pinces[0]): Tenue => {
       const b = tableau.persos.get(id)!
-      return { b, c, pince: new Pince(b, c, ep, jeu), prise: nom, signe: 1 }
+      return { b, c, ...this.pincer(b, c, p, 0), prise: p.nom, signe: 1 }
     }
-    this.donneur = tenue(g.qui, g.main, pD.nom, pD.epaisseur ?? 0.004)
-    this.receveur = tenue(g.a, g.mainA ?? g.main, pR.nom, pR.epaisseur ?? 0.004)
+    this.donneur = tenue(g.qui, g.main, pD)
+    this.receveur = tenue(g.a, g.mainA ?? g.main, pR)
     this.regler()
   }
 
+  /** La pince d'une main pour une prise, la chose tournée de `tourne` dans la main, et le point serré qui en découle. */
+  private pincer(b: Personnage, c: Cote, p: FichePrise, tourne: number): { pince: Pince; centre: [number, number, number] } {
+    const prof = p.profondeur ?? 0.015
+    const pince = new Pince(b, c, p.epaisseur ?? 0.004, this.tableau.def.jeu, prof, tourne)
+    return { pince, centre: new Vector3(...p.centre).addScaledVector(new Vector3(...p.approche!), prof - pince.fond).toArray() }
+  }
+
   /** Les poses clés de l'objet, de combien chacun se penche, dans quel sens chaque main serre. */
-  private regler(): void {
+  private regler(choisir = true): void {
     const D = this.donneur, R = this.receveur
     const local = (p: string) => this.objet.fiche.prises.find((x) => x.nom === p)!
     const pR = local(R.prise)
@@ -92,7 +103,7 @@ export class DonnerGlisser implements Geste {
     const eD = epaule(D), eR = epaule(R)
     const qRemise = vers(eD, eR)
     // Où l'on place l'objet pour qu'une de ses prises soit en un point du monde.
-    const placer = (q: Quaternion, nom: string, point: Vector3): Pose => ({ pos: point.clone().sub(new Vector3(...local(nom).centre).applyQuaternion(q)), q: q.clone() })
+    const placer = (q: Quaternion, t: Tenue, point: Vector3): Pose => ({ pos: point.clone().sub(new Vector3(...t.centre).applyQuaternion(q)), q: q.clone() })
     // 1. La remise : entre les deux épaules, au partage de la longueur des bras, un peu au-dessus de
     //    l'épaule du plus petit, et devant la ligne des deux (vers le spectateur), là où les corps ne gênent pas.
     const LD = D.b.longueurBras, LR = R.b.longueurBras
@@ -101,7 +112,7 @@ export class DonnerGlisser implements Geste {
     // devant la ligne des deux épaules, du côté où ils regardent tous les deux : les corps ne gênent pas
     const devant = new Vector3(0, 0, 1).applyQuaternion(D.b.racine.quaternion).add(new Vector3(0, 0, 1).applyQuaternion(R.b.racine.quaternion)).setY(0)
     if (devant.lengthSq() > 1e-4) milieu.addScaledVector(devant.normalize(), 0.1)
-    this.remise = { pos: milieu.clone().sub(new Vector3(...local(D.prise).centre).add(new Vector3(...pR.centre)).multiplyScalar(0.5).applyQuaternion(qRemise)), q: qRemise }
+    this.remise = { pos: milieu.clone().sub(new Vector3(...D.centre).add(new Vector3(...R.centre)).multiplyScalar(0.5).applyQuaternion(qRemise)), q: qRemise }
     // 2. Le départ : dans la main du donneur, devant son ventre.
     const devantVentre = (t: Tenue, bas: number, avant: number, cote: number) => {
       const E = t.b.fiche.bras[t.c].epaule
@@ -109,15 +120,15 @@ export class DonnerGlisser implements Geste {
       const z = (corps.centre?.[2] ?? 0) + (corps.rayons?.[2] ?? 0.15) + avant
       return t.b.versMonde(new Vector3(E[0] * cote, E[1] - bas * t.b.longueurBras, z))
     }
-    this.depart = placer(qRemise, D.prise, devantVentre(D, 0.5, 0.27, 0.9))
+    this.depart = placer(qRemise, D, devantVentre(D, 0.5, 0.27, 0.9))
     // 3. Vu : devant le receveur, à hauteur de regard.
     const qVu = vers(eD, eR).multiply(new Quaternion())
-    this.vu = placer(qVu, R.prise, devantVentre(R, 0.5, 0.12, 1.25))
+    this.vu = placer(qVu, R, devantVentre(R, 0.5, 0.12, 1.25))
     // 4. La fente : l'objet entre selon l'entrée de la fente (l'inverse de l'approche de la prise du receveur).
     //    Sans fente, le receveur garde l'objet devant lui.
     if (this.sansFente) this.devantFente = this.poussee = this.dedans = this.vu
     else this.reglerFente(pR, R)
-    this.reglerPrises(D, R)
+    this.reglerPrises(D, R, choisir)
   }
 
   private reglerFente(pR: FichePrise, R: Tenue): void {
@@ -128,27 +139,41 @@ export class DonnerGlisser implements Geste {
     const hautObjet = haut.clone().applyQuaternion(qFente)
     qFente.premultiply(new Quaternion().setFromUnitVectors(hautObjet, haut))
     const ep = (pR.epaisseur ?? 0.004) / 2
-    const longueur = Math.abs(new Vector3(...pR.centre).dot(new Vector3(...pR.approche!))) + (pR.profondeur ?? 0.015)   // du milieu au bord tenu
+    const longueur = Math.abs(new Vector3(...R.centre).dot(new Vector3(...pR.approche!))) + R.pince.fond   // du milieu au bord tenu
     const avant = longueur                                                                                               // du milieu au bord qui entre
     const ici = (d: number) => ({ pos: fente.centre.clone().addScaledVector(fente.entree, d).addScaledVector(haut, -ep), q: qFente.clone() })
     this.devantFente = ici(-(avant + 0.03))
     // On pousse jusqu'à ce que le bout des doigts (qui dépassent de la pince) arrive à 1 cm de la fente.
-    this.poussee = ici(avant - (pR.profondeur ?? 0.015) - R.pince.depasse - 0.01)
+    this.poussee = ici(avant - R.pince.fond - R.pince.depasse - 0.01)
     this.dedans = ici(avant + 0.03)
   }
 
-  private reglerPrises(D: Tenue, R: Tenue): void {
-    // Dans quel sens serrer (pouce dessous ou dessus) : celui qui plie le moins le poignet, à la remise.
-    for (const t of [D, R]) {
-      let mieux = { s: 1, a: Infinity }
-      for (const s of [1, -1]) {
-        t.signe = s
-        t.b.mouvoir(0)
-        this.tenir(t, this.remise, 1)
-        const a = t.b.poignet(t.c)
-        if (a < mieux.a) mieux = { s, a }
+  private reglerPrises(D: Tenue, R: Tenue, choisir: boolean): void {
+    if (choisir) {
+      // Dans quel sens serrer (pouce dessous ou dessus) : celui qui plie le moins le poignet, à la remise.
+      for (const t of [D, R]) {
+        // Et de quel tour la chose est tournée dans la main (autour de la mâchoire) : la pince seule ne le dit
+        // pas, et un mauvais tour tord le bras (le receveur aussi à la fente : son avant-bras passait dans la lettre).
+        const f = this.objet.fiche.prises.find((x) => x.nom === t.prise)!
+        let mieux = { s: 1, a: Infinity, k: 0 }
+        for (const k of TOURS) {
+          Object.assign(t, this.pincer(t.b, t.c, f, k))
+          for (const s of [1, -1]) {
+            t.signe = s
+            let a = 0
+            for (const p of t === R ? [this.remise, this.poussee] : [this.remise]) {
+              t.b.mouvoir(0)
+              this.tenir(t, p, 1)
+              a = Math.max(a, t.b.poignet(t.c))
+            }
+            if (a < mieux.a - 1e-3) mieux = { s, a, k }
+          }
+        }
+        Object.assign(t, this.pincer(t.b, t.c, f, mieux.k))
+        t.signe = mieux.s
       }
-      t.signe = mieux.s
+      // le point serré a pu bouger avec le tour choisi : on refait les poses
+      return this.regler(false)
     }
     // De combien chacun se penche pour atteindre : le donneur à la remise, le receveur à la remise et à la fente.
     const portee: Record<string, number> = {}
@@ -162,6 +187,7 @@ export class DonnerGlisser implements Geste {
     this.choix = {
       pencheDonneur: this.penche.d, pencheReceveur: { prendre: this.penche.rPrendre, fente: this.penche.rFente }, portee,
       fermeture: { [this.ids.donneur]: D.pince.fermeture, [this.ids.receveur]: R.pince.fermeture },
+      pince: Object.fromEntries([[this.ids.donneur, D], [this.ids.receveur, R]].map(([id, t]) => [id, { fond: (t as Tenue).pince.fond, tourne: (t as Tenue).pince.tourne, ...((t as Tenue).pince.gene ? { gene: (t as Tenue).pince.gene } : {}) }])),
     }
   }
 
@@ -170,7 +196,7 @@ export class DonnerGlisser implements Geste {
     const f = this.objet.fiche.prises.find((x) => x.nom === t.prise)!
     const inv = t.b.racine.quaternion.clone().invert()
     const q = p.q.clone().premultiply(inv)
-    const point = t.b.duMonde(new Vector3(...f.centre).applyQuaternion(p.q).add(p.pos))
+    const point = t.b.duMonde(new Vector3(...t.centre).applyQuaternion(p.q).add(p.pos))
     const axe = new Vector3(...f.axe!).multiplyScalar(t.signe).applyQuaternion(q)
     const entre = new Vector3(...f.approche!).negate().applyQuaternion(q)
     return t.pince.main(point, axe, entre)
@@ -191,8 +217,10 @@ export class DonnerGlisser implements Geste {
     const f = this.objet.fiche.prises.find((x) => x.nom === t.prise)!
     const sort = new Vector3(...f.approche!).applyQuaternion(p.q.clone().premultiply(t.b.racine.quaternion.clone().invert()))
     if (recul > 0) {
-      // en retrait de la prise, le long des doigts, et un peu au-dessus
-      centre = centre.clone().addScaledVector(sort, loin * k0 * recul).add(new Vector3(0, 0.02 * k0 * recul, 0))
+      // en retrait de la prise, le long des doigts, dans le plan de la chose : la pince arrive ouverte de part
+      // et d'autre de la lettre (avant, elle arrivait aussi 2 cm au-dessus, et les doigts du dessous
+      // traversaient la lettre en se posant)
+      centre = centre.clone().addScaledVector(sort, loin * k0 * recul)
     }
     if (k < 1) {
       const libre = t.b.mainLibre(t.c)
@@ -204,7 +232,8 @@ export class DonnerGlisser implements Geste {
       const pole = libre.coude.lerp(this.pole(t), lisse(k * 2.5)).normalize()
       t.b.poserMain(t.c, centre, repere, pole)
     } else t.b.poserMain(t.c, centre, repere, this.pole(t))
-    const ouvert = { doigts: t.pince.fermeture.doigts.map(() => 0.08), pouce: 0.02 }
+    // Une pince s'ouvre par le pouce : les doigts restent où ils serrent (ils ne balaient pas la chose en se posant).
+    const ouvert = { doigts: t.pince.fermeture.doigts, pouce: 0.02 }
     t.b.fermer(t.c, { doigts: t.pince.fermeture.doigts.map((g, i) => mix(ouvert.doigts[i], g, serre)), pouce: mix(ouvert.pouce, t.pince.fermeture.pouce, serre) })
   }
 
@@ -249,7 +278,9 @@ export class DonnerGlisser implements Geste {
     const tenuR = t >= T.serre && t < T.ouvre
     if (t < T.part) { /* main libre */ } else if (t < T.pose) {
       const a = entre(t, T.part, T.devant)
-      this.tenir(R, objet, a, 1 - entre(t, T.devant, T.pose), 0, 0.03, true)   // de près : la tête n'est pas loin
+      // De près : la tête n'est pas loin (de la longueur des doigts, la main passe dans la tête de Plume). Les doigts
+      // effleurent donc la lettre en arrivant (2 à 6 images) : le chemin d'approche est à reprendre (README, Carnet).
+      this.tenir(R, objet, a, 1 - entre(t, T.devant, T.pose), 0, 0.03, true)
     } else if (t < T.ouvre) this.tenir(R, objet, 1, 0, entre(t, T.pose, T.serre))
     else if (t < T.ouvre2) this.tenir(R, objet, 1, 0, 1 - entre(t, T.ouvre, T.ouvre2))
     else if (t < T.revenu) {
@@ -276,7 +307,7 @@ export class DonnerGlisser implements Geste {
     this.objet.racine.updateMatrixWorld(true)
     const prises: ImageGeste['prises'] = []
     const dire = (x: Tenue, id: string, mesure: boolean) => {
-      const voulu = new Vector3(...this.objet.fiche.prises.find((p) => p.nom === x.prise)!.centre).applyQuaternion(objet.q).add(objet.pos)
+      const voulu = new Vector3(...x.centre).applyQuaternion(objet.q).add(objet.pos)
       prises.push({ qui: id, main: x.c, objet: this.ids.objet, ou: x.b.versMonde(x.pince.serre()), voulu, mesure })
     }
     // Chaque main est dite au contrôle tant qu'elle touche l'objet (en arrivant, en serrant, en lâchant) ;

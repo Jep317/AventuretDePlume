@@ -197,13 +197,28 @@ quel par le jeu. S'il n'existe aucun plan propre, le contrôle le dit : le table
 
 | Quand | Quoi | Outil |
 |---|---|---|
-| à la fabrication | morceaux détachés, formes entièrement cachées, points sans os, os sans peau, peaux soudées entre deux os éloignés, image remplie | `fabrique/verifier.py`, dans la fiche (`controle`) |
+| à la fabrication | morceaux détachés, formes entièrement cachées, points sans os, os sans peau, peaux soudées entre deux os éloignés, image remplie ; **le pouce fermé à fond contre chaque doigt** (ouvert, à moitié, fermé), au rayon de la vraie peau (erreur au-delà de 2 mm) | `fabrique/verifier.py`, dans la fiche (`controle`) |
 | avant de mettre en scène | chaque mouvement, chaque expression, la bouche, le regard ; jusqu'où chaque articulation reste propre | `outils/personnage.ts` |
 | pour chaque tableau | la peau, point par point, à 60 images par seconde, contre les meubles, les objets, le sol, les autres personnages et les autres parties du corps ; la paume sur la prise ; les pieds ; les sauts | `outils/controle.ts` |
 | pour savoir si ça se transporte | le même tableau avec l'objet ailleurs, plus petit, plus gros, l'autre main, le personnage plus loin | `outils/variantes.ts` |
 
 Le seuil est de 3 mm, même pendant une seule image. Le contrôle des tableaux garde aussi la
 lecture commune du banc d'essai (`prototypes/banc-essai/outils/controle.cjs`) sur les volumes.
+
+**Les objets minces** (lettre, carte, feuille : une demi-épaisseur sous 3 mm) ne peuvent pas être
+jugés par ce seuil : un point de peau n'y est jamais enfoncé de plus de 2 mm. Jusqu'au 21 décembre,
+la lettre n'était donc jugée par rien (« 0 traversée » à la poste, alors que la main de Plume avait
+44 points de peau dedans à chaque image). Deux règles s'ajoutent, pour eux seuls (le seuil des
+personnages ne change pas) :
+- un point de peau compte dès qu'il est enfoncé de plus de la moitié de la demi-épaisseur (1 mm pour
+  la lettre) ; c'est vrai pour tout objet, chacun a son seuil : 3 mm ou moins ;
+- **une arête de la peau qui passe le plan du milieu** de l'objet, à l'intérieur de son contour, est une
+  traversée : le doigt est entré jusqu'au cœur de la feuille, ou l'a traversée. Le défaut se lit
+  « `plume : peau (handR) × lettre (tenu) (mince)` ». `OS=1 npx tsx outils/controle.ts …` dit en plus
+  par quel os (quel doigt, le pouce).
+Une pince propre (pouce d'un côté, doigt de l'autre) n'a aucune arête qui passe le plan : elle n'est pas
+comptée. La lecture des volumes du banc entre une main et ce qu'elle tient reste écartée (la paume en
+œuf est plus grosse que la pince), parce que la peau, maintenant, sait la juger.
 
 Deux parties d'un même corps qui sont emboîtées l'une dans l'autre debout au repos (la tête de
 Plume coiffe son corps) sont dites **jointes par construction** : le contrôle les trouve tout seul,
@@ -212,8 +227,10 @@ aplatis (une aile) sont lus à leur vraie forme par le contrôle de la peau ; le
 banc, lui, les voit ronds, et ce qu'il lit entre deux parties d'un même corps dont l'une est aplatie
 n'est pas compté.
 
-**Ce que le contrôle ne voit pas**, et qu'il faut regarder à l'œil : les doigts d'une même main
-entre eux ; la paupière contre l'œil ; ce qui passe entre deux points de la peau ; les retouches
+**Ce que le contrôle ne voit pas**, et qu'il faut regarder à l'œil : **les doigts d'une même main
+entre eux, en scène** (ils sont voisins par construction : le contrôle ne les compare pas ; seul le
+pouce fermé à fond est vérifié, à la fabrication : c'est ainsi qu'un pouce qui entrait de 19 mm dans
+le doigt de Plume est passé inaperçu jusqu'à l'audit du 21 décembre) ; la paupière contre l'œil ; ce qui passe entre deux points de la peau ; les retouches
 de forme (sourire) ; les **pliures** entre deux parties voisines (aisselle, coude, menton contre le
 buste). Les pliures sont mesurées et signalées « à regarder » au-delà de 3 cm, mais jamais comptées
 comme des traversées : à une articulation les deux peaux se fondent par construction.
@@ -246,10 +263,24 @@ fente. Le tableau `scene/poste.json` le joue ; sa page est `poste.html`.
 
 - **La pince** se calcule une fois par main et par épaisseur, au repos, depuis la fiche : la chose
   plate est serrée entre le bout du pouce et le côté du doigt le plus proche (une main de dessin
-  animé n'a pas de bouts qui se rejoignent). `Pince.main(point, axe, entre)` dit où poser la paume ;
-  `Pince.serre()` relit où les doigts serrent vraiment (c'est ce que le contrôle compare à la prise).
-  `Pince.depasse` : de combien les doigts dépassent le point serré (pour s'arrêter avant une paroi).
-- **Placer un personnage** sans meuble : `"en": [x, z], "lacet": a` (0 : tourné vers le spectateur).
+  animé n'a pas de bouts qui se rejoignent). Elle compte avec le rayon de la **vraie peau** des doigts
+  (`rPeau`, mesuré par l'atelier), pas celui des formes. Son choix suit une règle fixe, la même pour
+  tous : parmi les fermetures qui laissent juste l'épaisseur entre le pouce et le doigt, (1) celle où
+  la chose entre le plus dans la main sans qu'un doigt, le pouce ou la paume passe de l'autre côté,
+  (2) puis la plus proche du bout du doigt, (3) puis la plus douce. Les autres doigts se ferment
+  autant que celui qui serre, sauf s'ils passeraient au travers. Si la main ne peut pas prendre la
+  chose aussi loin que la prise le dit, elle la prend plus près du bord (`Pince.fond`, et le point
+  serré avance d'autant) ; sous 5 mm, `Pince.gene` dit pourquoi : c'est la main qui est à reprendre.
+  `Pince.main(point, axe, entre)` dit où poser la paume ; `Pince.serre()` relit où les doigts serrent
+  vraiment. `Pince.depasse` : de combien les doigts dépassent le point serré.
+- **Le tour de la chose dans la main** (autour de la mâchoire) n'est pas dit par la pince : le geste
+  essaie cinq tours et les deux sens de serrage, et garde celui qui plie le moins le poignet, à la
+  remise et (pour le receveur) à la fente (`donner.ts`, `TOURS`).
+- Une pince **s'ouvre par le pouce** : les doigts restent où ils serrent, et la main arrive dans le
+  plan de la chose (avant, 2 cm au-dessus : les doigts du dessous traversaient la lettre en se posant).
+- **Placer un personnage** sans meuble : `"en": [x, z], "lacet": a` (0 : tourné vers le spectateur) ;
+  l'avance d'un plan le fait aller droit devant lui, selon son lacet (corrigé le 21/12 : elle allait sur z
+  monde, de signe contraire à la place « devant » un meuble).
 - **Une fente** : `o.prise('fente', 'fente', centre=, entree=)`. L'objet y entre selon l'entrée ; tant
   qu'il y est, le geste le dit (`passages`) et la paire objet-meuble n'est pas jugée par les volumes
   (l'ouverture n'existe pas dans les volumes du meuble).
@@ -265,15 +296,16 @@ fente. Le tableau `scene/poste.json` le joue ; sa page est `poste.html`.
 de la main qui sert, un peu devant, juste au-dessus de l'épaule ; plus haut, son bras passe devant
 son visage. Méthode qui a marché : placer le personnage le plus contraint, puis les meubles et
 l'autre personnage par rapport à son épaule (« à droite de 20 cm, devant de 18 cm »), et faire
-juger chaque placement par le contrôle rapide (une image sur quatre, 10 s) avant le contrôle entier.
+juger chaque placement par le contrôle entier (`outils/controle.ts`, 30 s). (Le « contrôle rapide,
+une image sur quatre » cité ici avant le 21 décembre n'existe dans aucun outil.)
 Le donneur tend de la main qui est du côté du receveur (Barnabé, à gauche de Plume, tend de la main
 gauche).
 
 ## Carnet : ce que chaque tableau a appris
 
-**Tableau 1, la poste (20 décembre)**. Propre : peau 0 traversée sur 612 images, pince sur la prise
-0,0 cm, rien hors de portée ; les tableaux de la pomme et les 25 essais de Barnabé et de Plume
-restent propres après les corrections communes.
+**Tableau 1, la poste (20 décembre)**. Annoncé propre : peau 0 traversée sur 612 images, pince sur
+la prise 0,0 cm, rien hors de portée. **Ce « propre » était aveugle pour la lettre** (voir plus bas,
+corrections du 21 décembre) : les tableaux suivants ne doivent pas s'y fier.
 
 - *Généralisé* (resservira) : la pince, pour tout objet plat et toute poignée ; le pouce qui se ferme
   face à l'index, dans la fabrique (`ouvrage.py`, `main`), pour tous les personnages ; l'interface
@@ -291,8 +323,7 @@ restent propres après les corrections communes.
 - *Ce qui a coûté le plus* : la mise en scène (cinq placements avant d'en trouver un lisible où le
   donneur, la remise et la fente se voient), puis les trajets des mains (une main qui arrive passe
   par l'autre main ou par le ventre).
-- *Limites connues* : Barnabé est vu de profil (personne ne pivote) ; ses doigts restent ouverts
-  quand il pince ; la lettre réapparaît dans sa main quand la boucle recommence ; le geste n'a pas de
+- *Limites connues* : Barnabé est vu de profil (personne ne pivote) ; la lettre réapparaît dans sa main quand la boucle recommence ; le geste n'a pas de
   plan cherché par le contrôle (il n'en a pas eu besoin ici).
 
 **Tableau 2, le tri au casier (21 décembre, premier tableau JOUABLE)**. `tri.html`, `src/tri.ts`,
@@ -376,6 +407,36 @@ Plume pour l'échelle, pas de geste). Contrôle de fabrication propre pour les q
 - *Défauts ponctuels* : les lattes des caisses peintes aussi sur le dessus (des points) ; corrigé dans la peinture.
 - *Limites* : un objet posé `sur` un meuble ne suit pas son lacet (la lettre reste droite sur la caisse
   tournée) ; la lettre violette (4 mm) attend le contrôle des objets minces de l'audit pour être jugée en main.
+
+**Corrections après l'audit de la poste (21 décembre)**. Deux angles morts du contrôle, un défaut de
+la fabrique qu'ils cachaient, un bogue de placement.
+- *Faiblesse de structure* : le contrôle ne jugeait pas les objets plus minces que son seuil (la
+  lettre) ; corrigé à la source pour tous les objets minces (section 6). Rejouée avec la nouvelle
+  règle, la poste d'avant les corrections montrait 6 endroits (doigts et pouce de Plume à travers la
+  lettre pendant près de 5 s, paume de Barnabé pendant 3,6 s).
+- *Faiblesse de structure* : le contrôle ne compare pas les doigts d'une même main ; le nouveau pouce
+  visait l'axe du doigt voisin et, fermé à fond (pomme), y entrait de 19 à 23 mm chez Plume, 6 mm chez
+  Barnabé. Corrigé dans la fabrique : le pouce s'arrête au contact (moitié du bout, rayons de forme +
+  1 mm) ; le doigt voisin est le plus proche de la base du pouce (et non « le plus grand x ») ; la
+  fiche porte le rayon de la vraie peau (`rPeau`) ; le contrôle de fabrication vérifie le pouce.
+- *Généralisé* : la pince a une règle de choix fixe (section 8) au lieu d'une note qui faisait sauter
+  le choix d'un personnage à l'autre ; elle sait tenir une chose plus près du bord quand la main ne
+  peut pas la prendre plus loin (`fond`), et dit quand elle ne sait pas (`gene`) ; le geste choisit le
+  tour de la chose dans la main par le poignet.
+- *Défaut ponctuel* : `Tableau.placer` avec `en` ajoutait l'avance sur z monde (section 8).
+- *Défaut de ressource corrigé à la source* : le pouce de Plume était trop court et partait de la paume
+  tout près de son doigt : elle ne pouvait tenir la lettre qu'à 4 mm du bord, et la base du pouce
+  touchait la lettre pendant 4,7 s. Son pouce passe de 4 à 4,8 cm, sa base 1 cm plus près du poignet
+  (`plume.py`, `MAIN`) : la lettre tenue n'est plus touchée. Changement d'aspect discret, choisi la
+  nuit sans Jérémie (image avant/après dans le dossier du projet) : à confirmer ou défaire.
+- *Reste, signalé par le contrôle (la poste est « À REPRENDRE »)* : chez Plume, en arrivant sur la
+  lettre (vers 2,4 s, 0,2 s en tout), ses doigts l'effleurent et son avant-bras frôle sa tête (4 mm).
+  C'est le chemin d'approche de `donner.ts` qui est à reprendre (de plus loin, sa main passe par sa
+  tête). Barnabé tient la lettre proprement selon la peau, bien que sa pince, calculée sur les formes,
+  se dise gênée (1 mm) : l'estimation sur les formes est prudente, c'est la peau qui tranche.
+- *Leçon* : un « 0 traversée » ne vaut que pour ce que le contrôle sait lire. Devant une chose nouvelle
+  (plus mince, plus petite, plus souple que tout ce qui a été jugé), vérifier d'abord que le contrôle
+  la voit : y enfoncer exprès un doigt et regarder s'il le dit.
 
 ## Ce qui est commun, ce qui est propre à un personnage
 

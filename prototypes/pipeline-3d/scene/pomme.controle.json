@@ -26,7 +26,7 @@
   {
    "quoi": "pliure (foreArmR) × handR.paumeR",
    "max": 0.022159383123352368,
-   "duree": 6.033333333333333,
+   "duree": 5.466666666666667,
    "quand": 9.8
   },
   {
@@ -99,23 +99,7 @@
   "ecartPaume": 0.069,
   "portee": 0.9220483274405393
  },
- "recherche": {
-  "plan": {
-   "elev": 1.15,
-   "azim": 0,
-   "vrille": 0,
-   "pole": 0,
-   "penchePlus": 0,
-   "avance": 0,
-   "tete": 0.6,
-   "montre": 0
-  },
-  "trouve": true,
-  "essayes": 2,
-  "tours": 0,
-  "secondes": 18.1,
-  "reste": []
- },
+ "recherche": null,
  "volumes": {
   "figes": 0,
   "endroitsFiges": 0,
@@ -123,6 +107,6 @@
   "endroitsStricts": 0
  },
  "saut": 0.010312449680713176,
- "secondes": 33.2,
+ "secondes": 12,
  "propre": true
 }

@@ -6,7 +6,12 @@ import math
 
 import numpy as np
 
-from .base import SIDES, C, E, L, V, Xl, Yu, Zf, axis_angle, frame_y, hexa, patch_mesh, sphere_mesh, unit
+from .base import SIDES, C, E, L, V, Xl, Yu, Zf, axis_angle, frame_y, hexa, patch_mesh, segments, sphere_mesh, unit
+
+# Le jeu laissé entre le pouce fermé à fond et le doigt voisin, en plus de leurs rayons de forme (le plus
+# grand, pour un doigt aplati). La peau fondue mesurée (atelier.rayons_peau) reste sous ce total chez Barnabé
+# et Plume ; le contrôle de fabrication le vérifie sur la peau (verifier.pouce_doigts).
+FONTE = 0.001
 
 
 class Ouvrage:
@@ -158,14 +163,30 @@ class Personnage(Ouvrage):
         # paume) : c'est ce qui permet de prendre une chose plate du bout des doigts (pince : lettre,
         # carte, poignée). Avant le tableau de la poste, il se fermait en travers de la paume et ne
         # rencontrait aucun doigt (2 cm d'air au mieux) : on ne pouvait rien pincer.
-        k = int(np.argmax([x for x in style['xs']]))
+        # Il vise la SURFACE de ce doigt, pas son axe : sa charnière s'arrête au contact, peau contre peau
+        # (rayons des formes + FONTE), mesuré sur la moitié du bout du pouce (sa racine est fondue dans la paume). Avant (audit du 21/12),
+        # il visait l'axe et, fermé à fond, entrait de 4 mm (Barnabé) à 17 mm (Plume) dans le doigt.
+        # Le doigt voisin est celui dont la base est la plus proche de celle du pouce.
+        k = int(np.argmin([np.linalg.norm(c['base'] - tb) for c in chaine]))
         voisin = chaine[k]
         t1 = unit(voisin['base'] + 0.35 * style['len'][0] * voisin['dir'] + 0.6 * style['r'] * Zp - tb)
+        axe_p = unit(np.cross(t0, t1))
+        contact = 2 * style['r'] + FONTE
+        phal = [(c['base'], c['base'] + style['len'][0] * (axis_angle(c['axe'], ouvert[0]) @ c['dir'])) for c in chaine]
+        fin = math.acos(float(np.clip(t0 @ t1, -1, 1)))
+        a = 0.0
+        while a + 0.01 <= fin:
+            dp = axis_angle(axe_p, a + 0.01) @ t0
+            # la moitié du bout du pouce : sa racine est fondue dans la paume, près de la base du doigt voisin
+            if min(segments(tb + 0.5 * th['len'] * dp, tb + th['len'] * dp, q0, q1) for q0, q1 in phal) < contact:
+                break
+            a += 0.01
         self.os('thumb' + nom, tb, tb + th['len'] * t0, 'hand' + nom)
-        self.charniere('thumb' + nom, np.cross(t0, t1), 0.0, math.acos(float(t0 @ t1)))
+        self.charniere('thumb' + nom, axe_p, 0.0, a)
         fk = dict(plat=plat, face=Zp) if plat != 1.0 else {}
         self.forme(C('pouce' + nom, 'thumb' + nom, tb, tb + th['len'] * t0, style['r'], couleur=doigts['couleur'], proxy='doigt', partie='hand' + nom, **fk))
         self.info['mains'][nom] = dict(os='hand' + nom, poignet=wr, doigts=d, paume=Zp, travers=Zf, centre=wr + centre * d, demiEpaisseur=demi, chaine=chaine,
+                                       forme=dict(centre=wr + paume.get('y', 0.05) * d, rayons=list(paume['r'])),
                                        pouce=dict(base=tb, dir=t0, len=th['len'], r=style['r'], os='thumb' + nom))
         return HF
 
