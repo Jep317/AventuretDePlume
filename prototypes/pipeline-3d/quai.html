@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Prologue en 3D : les objets du quai</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, objets du quai du port fabriqués par script avec Blender : le décor du quai (planches, bord de pierre, pieux, bitte d'amarrage), les caisses, le bateau des loutres sans les loutres, la lettre violette avec son étiquette où le jeu écrit le texte du défi. Plume pour l'échelle.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <span class="groupe">
+        <button data-vue="large">Le quai</button><button data-vue="caisses">Caisses</button><button data-vue="lettre">Lettre</button><button data-vue="bateau">Bateau</button>
+      </span>
+      <span class="groupe"><button id="texte">Texte du défi</button><button data-voir="plume">Plume</button><button data-voir="volumes">Volumes</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/quai.ts"></script>
+  </body>
+</html>

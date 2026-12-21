@@ -1,0 +1,139 @@
+// Les objets du quai du port (scene/quai.json), posés : le décor, les caisses, le bateau des loutres
+// (sans les loutres : seule Margot est autorisée, et elle vit dans son propre fil), la lettre violette
+// posée sur une caisse. Plume est là pour l'échelle. Pas encore de geste : c'est l'atelier qu'on regarde.
+// Le texte de la lettre vient des fiches de l'histoire (défi lettre-violette-1) ; il est écrit par le jeu
+// sur l'étiquette vierge que l'atelier a déclarée (fiche.etiquettes, « texte »).
+import { BoxGeometry, CapsuleGeometry, Color, Fog, Group, Mesh, MeshBasicMaterial, SphereGeometry, Vector3 } from 'three'
+import { HISTOIRE as H } from '../../../src/adventure/ecran/partie'
+import { indexOf } from '../../../src/adventure/noyau/etat'
+import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
+import { plaque, poser } from './etiquette'
+import { octets, rendu } from './rendu'
+import { Releve, Tableau, type DefTableau, type Ressources } from './tableau'
+import './page.css'
+
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const DEF = (await import('../scene/quai.json')).default as unknown as DefTableau
+const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
+const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
+const params = new URLSearchParams(location.hash.slice(1))
+
+const f = new FontFace('Playwrite FR Trad', octets(attachee))
+await f.load()
+;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
+
+// ─── Le rendu : dehors, le ciel et la mer (le quai apporte son sol) ──────────────────────────────
+const canvas = $<HTMLCanvasElement>('#vue')
+const R = rendu(canvas, true)
+R.monde.background = new Color('#CFE7F3')
+R.monde.fog = new Fog('#CFE7F3', 6, 14)
+const T = await Tableau.monter(DEF, res)
+await R.habiller(T, (c) => PNG['../modele/' + c])
+const plume = T.persos.get('plume')!
+const bateau = T.meubles.get('bateau')!
+const lettre = T.objets.get('lettre')!
+
+// ─── La lettre : le texte du défi, écrit par le jeu sur l'étiquette « texte » ───────────────────
+const defi = indexOf(H).defis.get('lettre-violette-1')!
+const VERSIONS = (['P1', 'P3', 'P5'] as const).filter((v) => defi.versions[v]?.texte)
+let version = Math.max(0, VERSIONS.indexOf((params.get('version') ?? 'P1') as 'P1'))
+let ecrit: Mesh | null = null
+function ecrire(): void {
+  if (ecrit) lettre.racine.remove(ecrit)
+  const e = lettre.fiche.etiquettes!.find((x) => x.nom === 'texte')!
+  const v = VERSIONS[version]
+  const texte = defi.versions[v]!.texte!
+  ecrit = poser(plaque(R.renderer, texte, 'Playwrite FR Trad', e.largeur, e.hauteur, '#4A2A7A', null, 6), e)
+  lettre.racine.add(ecrit)
+  $('#texte').textContent = `Texte ${v}`
+}
+
+// ─── Les volumes surveillés, pour qui veut voir dessous ──────────────────────────────────────────
+const releve = new Releve(T)
+const volumes = new Group()
+volumes.visible = false
+R.monde.add(volumes)
+const verre = (c: string) => new MeshBasicMaterial({ color: c, transparent: true, opacity: 0.35, depthWrite: false })
+const tampon = new Float32Array(releve.taille)
+const _a = new Vector3(), _b = new Vector3(), _y = new Vector3(0, 1, 0)
+const formes = releve.desc.map((d) => {
+  const m = d.k === 'e' ? new Mesh(new SphereGeometry(1, 16, 10), verre(d.genre === 'objet' ? '#D0462F' : '#2F6FD0')) : d.k === 'c' ? new Mesh(new CapsuleGeometry(1, 1, 4, 10), verre('#2FA36B')) : new Mesh(new BoxGeometry(2, 2, 2), verre('#8A6A3A'))
+  volumes.add(m)
+  return m
+})
+function montrerVolumes(): void {
+  releve.ecrire(tampon)
+  releve.desc.forEach((d, i) => {
+    const o = i * 10, m = formes[i]
+    if (d.k === 'c') {
+      _a.set(tampon[o], tampon[o + 1], tampon[o + 2])
+      _b.set(tampon[o + 3], tampon[o + 4], tampon[o + 5])
+      m.geometry.dispose()
+      m.geometry = new CapsuleGeometry(tampon[o + 6], _a.distanceTo(_b), 4, 10)
+      m.position.copy(_a).add(_b).multiplyScalar(0.5)
+      m.quaternion.setFromUnitVectors(_y, _b.sub(_a).normalize())
+    } else {
+      m.position.set(tampon[o], tampon[o + 1], tampon[o + 2])
+      m.quaternion.set(tampon[o + 3], tampon[o + 4], tampon[o + 5], tampon[o + 6])
+      m.scale.set(tampon[o + 7], tampon[o + 8], tampon[o + 9])
+    }
+  })
+}
+
+// ─── Les caméras ─────────────────────────────────────────────────────────────
+const VUES: Record<string, [number[], string]> = {
+  large: [[0.5, 1.9, 3.2, -0.15, 0.0, -0.85], 'Le quai du port, le bateau des loutres amarré'],
+  caisses: [[1.15, 0.85, 0.75, 0.75, 0.22, -0.6], 'Les caisses : la lettre violette posée dessus, le jour entre les deux du bas'],
+  lettre: [[1.08, 0.72, -0.12, 1.04, 0.28, -0.5], 'La lettre violette : le texte du défi, écrit par le jeu'],
+  bateau: [[1.0, 0.45, -3.0, -0.35, -0.1, -1.43], 'Le bateau des loutres (sans les loutres)'],
+}
+function cadrer(nom: string): void {
+  const [v, quoi] = VUES[nom] ?? VUES.large
+  R.cadrer(v)
+  $('#quoi').textContent = quoi
+  document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((x) => x.classList.toggle('actif', x.dataset.vue === nom))
+}
+
+// ─── L'animation : Plume respire, le bateau se balance sur l'eau ──────────────────────────────
+const fond = bateau.position.y
+function poser_(t: number): void {
+  plume.mouvoir(t)
+  bateau.position.y = fond + Math.sin(t * 1.3) * 0.008
+  bateau.racine.rotation.x = Math.sin(t * 0.9) * 0.012
+  if (volumes.visible) montrerVolumes()
+}
+
+document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => (b.onclick = () => cadrer(b.dataset.vue!)))
+$('#texte').onclick = () => { version = (version + 1) % VERSIONS.length; ecrire() }
+$<HTMLButtonElement>('[data-voir="plume"]').classList.add('actif')
+$<HTMLButtonElement>('[data-voir="plume"]').onclick = (e) => { plume.racine.visible = !plume.racine.visible; (e.target as HTMLElement).classList.toggle('actif', plume.racine.visible) }
+$<HTMLButtonElement>('[data-voir="volumes"]').onclick = (e) => { volumes.visible = !volumes.visible; (e.target as HTMLElement).classList.toggle('actif', volumes.visible) }
+$('#chiffres').onclick = () => { $('#mesures').hidden = !$('#mesures').hidden }
+const ligne = (id: string) => {
+  const fi = (FICHES[`../modele/objets/${id}.json`] as { nom: string; mesures: { triangles: number; glb: number; png: number }; controle: { erreurs: unknown[] }; prises: { nom: string; genre: string }[]; appuis: { nom: string; hauteur: number }[] })
+  return `<tr><td>${fi.nom}</td><td>${fi.mesures.triangles}</td><td>${Math.round((fi.mesures.glb + fi.mesures.png) / 1024)} ko</td><td>${fi.controle.erreurs.length ? 'à reprendre' : 'propre'}</td><td>${[...fi.prises.map((p) => `${p.nom} (${p.genre})`), ...fi.appuis.map((a) => `${a.nom} à ${a.hauteur.toFixed(2)} m`)].join(', ') || '—'}</td></tr>`
+}
+$('#mesures').innerHTML = `
+  <p><b>${DEF.nom}</b></p>
+  <table><tr><th>Objet</th><th>Triangles</th><th>Poids</th><th>Fabrication</th><th>Prises, appuis</th></tr>
+  ${['quai', 'caisses', 'bateau_loutres', 'lettre_violette'].map(ligne).join('')}</table>
+  <p>Plume (épaule à 0,48 m) est là pour l'échelle. Le texte de la lettre vient des fiches (défi lettre-violette-1), rien n'est peint.</p>`
+
+ecrire()
+cadrer(params.get('vue') ?? 'large')
+const debut = performance.now()
+R.renderer.setAnimationLoop(() => {
+  poser_((performance.now() - debut) / 1000)
+  R.renderer.render(R.monde, R.camera)
+})
+
+// Pour les captures (outils/vues.cjs).
+declare global { interface Window { essai: unknown } }
+window.essai = {
+  voir(x: number, vue: string) { R.renderer.setAnimationLoop(null); if (vue) cadrer(vue); poser_(x); R.renderer.render(R.monde, R.camera) },
+  camera(px: number, py: number, pz: number, tx: number, ty: number, tz: number) { R.cadrer([px, py, pz, tx, ty, tz]); R.renderer.render(R.monde, R.camera) },
+  option(o: string, on: boolean) { if (o === 'volumes') { volumes.visible = on; poser_(0) } },
+  regler() {},
+}

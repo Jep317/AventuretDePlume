@@ -11,7 +11,7 @@
 //     Plume y glisse la lettre. Mauvaise : la réplique du moteur et l'aide suivante (situer, comparer,
 //     découper, lire ensemble), comme sur l'écran d'essai.
 // Les noms des cases et de l'enveloppe viennent des fiches de l'histoire (aucun texte écrit ici).
-import { Box3, BoxGeometry, CanvasTexture, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Raycaster, SRGBColorSpace, Vector2, Vector3, type Object3D } from 'three'
+import { Box3, BoxGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, listActions, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
 import { indexOf } from '../../../src/adventure/noyau/etat'
 import { casesOf, expectedCase, issueAt, type Geste } from '../../../src/adventure/noyau/gestes'
@@ -23,6 +23,7 @@ import { HISTOIRE as H, jumpToMoment, openSession, type Seance } from '../../../
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { DonnerGlisser, T as TEMPS } from './donner'
+import { plaque } from './etiquette'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import { Piece, type FichePiece } from './personnage'
@@ -84,32 +85,6 @@ function porterSacoche(oui: boolean): void {
   sacoche.racine.visible = !oui
 }
 
-// Un texte peint sur une petite plaque (nom d'une case, nom sur l'enveloppe).
-function plaque(texte: string, police: string, l: number, h: number, encre: string, fond: string | null): Mesh {
-  const px = 512, py = Math.round((px * h) / l)
-  const c = document.createElement('canvas')
-  c.width = px
-  c.height = py
-  const g = c.getContext('2d')!
-  if (fond) {
-    g.fillStyle = fond
-    g.fillRect(0, 0, px, py)
-  }
-  g.fillStyle = encre
-  g.textAlign = 'center'
-  g.textBaseline = 'middle'
-  let taille = py * 0.78
-  do {
-    g.font = `${taille}px '${police}'`
-    taille *= 0.94
-  } while (g.measureText(texte).width > px * 0.9)
-  g.fillText(texte, px / 2, py * (police === 'Andika' ? 0.54 : 0.5))
-  const t = new CanvasTexture(c)
-  t.colorSpace = SRGBColorSpace
-  t.anisotropy = R.renderer.capabilities.getMaxAnisotropy()
-  return new Mesh(new PlaneGeometry(l, h), new MeshStandardMaterial({ map: t, transparent: !fond, roughness: 0.9 }))
-}
-
 // ─── Les cases : leur nom (lu dans les fiches) et ce qu'on touche ────────────────
 interface CaseVue { id: string; fente: string; etiquette: Mesh; cible: Mesh }
 let casesVues: CaseVue[] = []
@@ -119,7 +94,7 @@ function poserCases(cases: Case[]): void {
     const e = casier.fiche.etiquettes!.find((x) => x.nom === fentes[i])!
     const f = casier.fiche.prises.find((x) => x.nom === fentes[i])!
     // Pas de nom inventé : une case sans étiquette dans les fiches reste vierge (« à écrire »).
-    const m = plaque(c.etiquette ?? '', 'Andika', e.largeur, e.hauteur, '#2A1E14', '#F3E6C8')
+    const m = plaque(R.renderer, c.etiquette ?? '', 'Andika', e.largeur, e.hauteur, '#2A1E14', '#F3E6C8')
     m.position.set(e.centre[0], e.centre[1], e.centre[2] + 0.0006)
     casier.racine.add(m)
     // La zone qu'on touche : l'ouverture et son étiquette.
@@ -138,7 +113,7 @@ function teinter(c: CaseVue, couleur: string): void {
 let nomSurLettre: Mesh | null = null
 function ecrireLettre(texte: string): void {
   if (nomSurLettre) lettre.racine.remove(nomSurLettre)
-  nomSurLettre = plaque(texte, 'Playwrite FR Trad', 0.11, 0.04, '#2B3A8C', null)
+  nomSurLettre = plaque(R.renderer, texte, 'Playwrite FR Trad', 0.11, 0.04, '#2B3A8C', null)
   nomSurLettre.rotation.x = -Math.PI / 2
   nomSurLettre.position.set(0, 0.0046, 0.022)
   lettre.racine.add(nomSurLettre)

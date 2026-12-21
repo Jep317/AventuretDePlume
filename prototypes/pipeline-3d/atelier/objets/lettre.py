@@ -29,10 +29,16 @@ def decrire():
     # axe : direction dans laquelle les doigts se serrent ; approche : d'où arrive la main.
     o.prise('bord', 'pince', centre=[0, e, lz - 0.015], axe=[0, 1, 0], epaisseur=EPAISSEUR, profondeur=0.015,
             approche=[0, 0, 1], largeur=LARGEUR, hauteur=HAUTEUR)
-    # Les deux petits côtés, pour la passer d'une main à l'autre : chacun la tient par un bout, les mains
-    # restent loin l'une de l'autre (13 cm entre les deux pinces).
-    for nom, sx in (('gauche', 1), ('droite', -1)):
-        o.prise(nom, 'pince', centre=[sx * (lx - 0.015), e, 0], axe=[0, 1, 0], epaisseur=EPAISSEUR, profondeur=0.015,
-                approche=[sx, 0, 0], largeur=HAUTEUR, hauteur=LARGEUR)
+    prises_cotes(o)
     o.info['pose'] = dict(hauteur=0.0)
     return o
+
+
+def prises_cotes(o, largeur=LARGEUR, hauteur=HAUTEUR, epaisseur=EPAISSEUR):
+    """Les deux petits côtés d'un objet plat, pris chacun en pince : pour le passer d'une main à l'autre,
+    ou le tenir à deux mains pour le lire. Les mains restent loin l'une de l'autre (13 cm entre les deux
+    pinces sur une lettre). Commun à la lettre et à la lettre violette."""
+    lx, e = largeur / 2, epaisseur / 2
+    for nom, sx in (('gauche', 1), ('droite', -1)):
+        o.prise(nom, 'pince', centre=[sx * (lx - 0.015), e, 0], axe=[0, 1, 0], epaisseur=epaisseur, profondeur=0.015,
+                approche=[sx, 0, 0], largeur=hauteur, hauteur=largeur)

@@ -356,6 +356,27 @@ propre (plan trouvé par le contrôle). Aperçu : `VITE_PERSO=margot VITE_MODE=s
   (`poserPieds`). Il faudra une piste de pied côté `src` si le quai en a vraiment besoin ; d'ici là,
   Margot arrive en marchant ou est déjà sur le quai, et bat des ailes.
 
+**Objets du quai (21 décembre, avant le tableau 3)**. `atelier/objets/quai.py`, `caisses.py`,
+`bateau_loutres.py`, `lettre_violette.py` ; aperçu `quai.html` (`PAGE=quai`, `scene/quai.json`, objets posés,
+Plume pour l'échelle, pas de geste). Contrôle de fabrication propre pour les quatre.
+
+- *Généralisé* : le **décor** (`o.decor()`, `fiche.decor` : reçoit les ombres sans en porter ; la poste
+  l'utilise aussi, plus de nom en dur dans `rendu.ts`) ; un décor qui apporte son sol (`rendu(canvas, true)`) ;
+  les **étiquettes couchées** (`o.etiquette(..., normale, haut)`) et l'écriture sur plusieurs lignes, sortie de
+  `tri.ts` dans `src/etiquette.ts` (`plaque`, `poser`) au deuxième besoin ; les deux prises des petits côtés
+  d'un objet plat (`lettre.prises_cotes`, commun à la lettre et à la lettre violette) ; le milieu d'un appui
+  (`appui(..., centre=)`) enfin lu par `Tableau.pose`.
+- *Faiblesse de structure trouvée et corrigée* : le relevé des volumes (`Releve`) ne savait pas lire un
+  boudin d'objet (pieu, mât : la page plantait) et oubliait l'orientation d'une forme tournée dans un objet
+  (la proue, la caisse de travers). Corrigé à la source, sans effet sur les tableaux existants (aucune forme
+  tournée ni boudin dans leurs objets).
+- *Propre à la scène* : le quai (planches, bord de pierre, eau à -0,32 m que le bateau importe), la pile de
+  caisses (le jour de 4 cm entre les deux du bas est une fente debout, `entre`, pour la lettre cachée
+  plus tard), le bateau (coque droite + proue tournée d'un quart de tour, sous l'eau ce qui ne se voit pas).
+- *Défauts ponctuels* : les lattes des caisses peintes aussi sur le dessus (des points) ; corrigé dans la peinture.
+- *Limites* : un objet posé `sur` un meuble ne suit pas son lacet (la lettre reste droite sur la caisse
+  tournée) ; la lettre violette (4 mm) attend le contrôle des objets minces de l'audit pour être jugée en main.
+
 ## Ce qui est commun, ce qui est propre à un personnage
 
 - **Commun** (aucun nom de personnage dedans) : toute la fabrique, la bibliothèque de mouvements,
