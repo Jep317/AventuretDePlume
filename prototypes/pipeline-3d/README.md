@@ -1422,3 +1422,35 @@ Commun : `src/meteo.ts` (le temps) et `src/lanterne.ts` (la lumière de quelqu'u
   lumière qui accompagne), `agite` dans l'eau et le décor. Propre aux pages : la girouette et la balançoire qui suivent
   le vent, les papillons et mouettes qui se cachent. Ce qui a coûté : le bras de Plume pour tenir la lanterne loin du
   corps (au repos, elle traînait par terre et faisait une tache de lumière au sol).
+
+### Le port dans la nuit de tempête (lot TQ de la nuit de tempête, 21/12)
+
+Sur la page du ponton (`ponton.html`, lot RP), sans changer le lieu : `src/port-nuit.ts` (propre au port cette nuit-là),
+le temps qu'il fait par la météo commune (`src/meteo.ts`, lot TA : `#nuit` ouvre à 16 h dans la tempête), robot
+`outils/jouer-port.cjs [dossier] [--taille 915x412] [--doigt]`.
+- **La vieille remise** (`port_remise`, sur le quai derrière les maisons) : murs de planches délavées, dedans sombre ; à part,
+  accrochés à elle : sa porte (`port_remise_porte`, ouverte / qui claque aux rafales / fermée), sa barre (`port_remise_barre`,
+  posée sur deux crochets, zone `crochets`), son toit de tôle (`port_remise_toit` : en place / qui s'envole en tournoyant /
+  tombé de travers sur les pavés au matin), et dedans la lentille du vieux phare (`port_lentille`) sous sa bâche
+  (`port_bache` : dessus / soulevée par le capitaine / arrachée avec le toit). Zones `porte` et `crochets` pour le jouable.
+- **Le bateau des loutres** : amarré, il tangue et tire sur sa corde à chaque rafale ; mal amarré, il s'écarte et revient ;
+  la corde lâche, il dérive vers le large et disparaît. Au matin, dans la crique, état `echoue` (`littoral-monde.ts`) : couché
+  sur le flanc en haut de la plage, au-dessus de la pleine mer.
+- *Généralisé* : **le geste « tourner une corde », `src/corde.ts`** (deuxième usage d'une attache par la corde, après le
+  radeau des écureuils) : `Corde` (le jeu dessine la corde : lovée sur le sol, enroulée autour d'un POTEAU tour après tour,
+  croisée par-dessus, serrée ; ou lâchée, qui traîne dans l'eau derrière le bateau) et `Nouer` (l'enfant suit des étapes
+  `tour` / `croiser` / `tirer`, celles qu'Ondine dessine ; seule l'étape en cours répond ; un geste lâché trop tôt revient
+  doucement ; rien ne désigne). Nouveau genre de prise de l'atelier : **`poteau`** (centre, axe, rayon, bas, haut ;
+  `port_bitte`). Pour le radeau (lot JC) : déclarer un poteau sur le tronc (axe couché) et donner à `Corde` le bout qui bouge.
+  `MondeLittoral` dit ses `eaux` et prend `agite` (le vent sur le décor) pour la météo commune.
+- *Propre au lieu* : la remise, le toit qui s'envole, les états du bateau, où tombe le toit.
+- *Pièges* : le pignon d'un toit à deux pans est sur les côtés que le faîtage traverse (ici x), pas devant ; un toit tombé
+  sur l'estran disparaît à marée haute (posé sur les pavés) ; sur un téléphone couché, la barre d'essai cachait la bitte : elle
+  se replie (bouton « Outils », repliée d'office sous 500 px de haut).
+- *Mesures* : page du ponton 3,10 → 3,28 Mo (gzip 1,37 → 1,45) avec la météo ; sept objets `port_*` ≈ 115 ko, 3 300 triangles.
+  Robots OK : `jouer-port` 1280x720 souris et 915x412 au doigt ; `jouer-ponton` inchangé, OK.
+- *Ce qui a coûté* : le chemin de la corde (hélice autour du fût, puis la clé, puis le bout libre) ; le sens du tour à l'écran
+  dépend de la caméra (le robot essaie les deux sens).
+- *Pour le lot TJ* : `PortNuit` (`regler({ porte, toit, bache, bateau })`, `avant(t)` / `apres(t)` autour de l'image du monde,
+  `vent`), `ETAPES_NOEUD`, `nouer.saisir(toile, camera, orbite)`, `nouer.fini`. Plume n'a pas encore sa lanterne sur cette page
+  (`src/lanterne.ts` du lot TA, à poser au jouable). Ondine et Perle : places du lot RP.

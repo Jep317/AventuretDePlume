@@ -109,3 +109,5 @@ Page `boulangerie.html` (neuve) : 2,58 Mo (gzip 1,14 Mo) ; la maison seule 7 300
 Bout du quai : quatre objets `quai_*` de plus (jetée, filet, banc, corde : ≈ 400 ko fabriqués, 5 200 triangles).
 Page `quai.html` 3,04 → 3,24 Mo (gzip 1,39 → 1,49) ; page `arrivee.html` 5,60 → 5,77 Mo (gzip 2,57 → 2,66), car elle
 charge tout `quai_*`.
+Port de nuit (lot TQ) : page `ponton.html` 3,10 → 3,28 Mo (gzip 1,37 → 1,45) avec la météo commune et sept objets `port_*`
+(≈ 115 ko, 3 300 triangles ; la bâche ramenée de 2 960 à 550 triangles).

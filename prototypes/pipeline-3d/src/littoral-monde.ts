@@ -30,6 +30,10 @@ export interface MondeLittoral {
   /** Le bateau des loutres est-il posé sur le sable ? */
   bateauPose: boolean
   cachables: Object3D[]
+  /** La mer du lieu (pour la météo commune : meteo.agiter). */
+  eaux: Eau[]
+  /** Le vent sur le décor (0 à 1 ; la page y met meteo.souffle) : ce qui flotte tangue plus, ce qui pend se balance. */
+  agite: number
   image(t: number): void
 }
 
@@ -141,11 +145,11 @@ export async function monterPonton(R: Rendu, res: Ressources, png: (c: string) =
   const places: MondePonton['places'] = { plume: { en: [0.35, 0.25], lacet: -0.6 }, ondine: { en: [1.9, 0.4], lacet: 2.6 }, perle: { en: [3.05, 0.4], lacet: -2.6 }, panneau: { en: [-0.55, 0.12], lacet: Math.PI }, horloge: { en: [0.15, 0.08], lacet: Math.PI } }
   const m: MondePonton = {
     T, groupe, poses, hauteur: h, places, niveau: EAU_HAUTE, bateauPose: false, panneau, horloge, aiguilles,
-    cachables: [M('quai').racine],
+    cachables: [M('quai').racine], eaux: [nappe], agite: 0,
     image(t) {
       nappe.hausser(m.niveau - EAU_HAUTE)
       nappe.couler(t)
-      animer(fixes, t)
+      animer(fixes, t, undefined, m.agite)
       suitFlotteurs(m.niveau, t)
       m.bateauPose = suitBateau(m.niveau, t)
       aiguilles.image(t)
@@ -208,14 +212,14 @@ export async function monterPlage(R: Rendu, res: Ressources, png: (c: string) =>
   const m: MondePlage = {
     T, groupe, poses, hauteur: h, places, niveau: EAU_HAUTE, bateauPose: false,
     bateau: { etat: 'la', depuis: 0 },
-    cachables: [],
+    cachables: [], eaux: [nappe, ressac], agite: 0,
     image(t) {
       nappe.hausser(m.niveau - EAU_HAUTE)
       nappe.couler(t)
       poserRessac(m.niveau)
       ressac.mesh.position.z = 0.12 * Math.sin(t * 0.55)
       ressac.couler(t)
-      animer(fixes, t)
+      animer(fixes, t, undefined, m.agite)
       suitFlotteurs(m.niveau, t)
       const b = m.bateau
       bateau.racine.visible = b.etat !== 'vide'

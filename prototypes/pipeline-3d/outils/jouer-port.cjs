@@ -27,7 +27,7 @@ const fs = require('fs')
   // 1. La nuit, la tempête : le port en grand, la remise dont la porte claque
   await voir('ponton:large'); await photo('nuit-large')
   let e = await etat()
-  verifier(e.nuit && e.vent === 1 && e.bateau === 'amarre', 'la page devrait s\'ouvrir la nuit, dans la tempête', e)
+  verifier(e.nuit && e.vent > 0.3 && e.bateau === 'amarre', 'la page devrait s\'ouvrir la nuit, dans la tempête', e)
   await p.evaluate(() => window.essai.port({ porte: 'claque' }))
   await voir('ponton:remise'); await photo('porte-claque')
   // 2. Le toit s'envole : il se soulève, puis il n'est plus là

@@ -6,12 +6,13 @@
 // La mer monte et descend avec l'heure (eau.ts, Maree : basse à 10 h 30, haute à 16 h) : à marée basse le bateau est
 // posé sur le sable et l'échelle est découverte, mouillée et verte d'algues ; à marée haute, il flotte.
 // Plume est là pour l'échelle ; Ondine et Perle viendront du lot des personnages (« Places » montre où).
-import { CircleGeometry, Color, Fog, Group, Light, Mesh, MeshBasicMaterial, PointLight, Vector3, type DirectionalLight, type PerspectiveCamera } from 'three'
+import { CircleGeometry, Color, Fog, Group, Mesh, MeshBasicMaterial, PointLight, Vector3, type DirectionalLight, type PerspectiveCamera } from 'three'
 import { indexOf } from '../../../src/adventure/noyau/etat'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
 import { ecrire, vueDePres } from './lire'
+import { Meteo, TEMPS } from './meteo'
 import { PortNuit, type EtatsPort } from './port-nuit'
 import { maree, monterPlage, monterPonton, type MondeLittoral } from './littoral-monde'
 import { octets, rendu } from './rendu'
@@ -155,27 +156,19 @@ function tourner(): void {
 }
 
 // ─── La nuit de tempête au port (lot TQ) ──────────────────────────────────────────────────────────────
-// La nuit et le vent sont faits ici en attendant la météo commune (lot TA, src/meteo.ts) : un ciel noir bleuté, les
-// lumières baissées, le réverbère allumé. Les états du port (remise, toit, bâche, bateau) viennent de port-nuit.ts.
-const lumieres: [Light, number, Color][] = []
-R.monde.traverse((o) => { if ((o as Light).isLight) lumieres.push([o as Light, (o as Light).intensity, (o as Light).color.clone()]) })
+// Le temps qu'il fait vient de la météo commune (lot TA, src/meteo.ts) : nuit, pluie, rafales, éclairs ; le vent vers
+// la terre (le port est à l'ouest de la baie, la mer à +x). Le réverbère du quai s'allume la nuit. Les états du port
+// (remise, toit, bâche, bateau) viennent de port-nuit.ts, qui suit les rafales (meteo.souffle).
+const meteo = new Meteo(R, { cap: -Math.PI / 2 })
+meteo.plierDecor([...ponton.poses, ...plage.poses])
+meteo.agiter([...ponton.eaux, ...plage.eaux])
 const reverbere = new PointLight('#FFC873', 0, 7, 1.6)
 reverbere.position.set(-1.55, 1.0, -1.5)
 R.monde.add(reverbere)
-let estNuit = false
-function nuit(on: boolean): void {
-  estNuit = on
-  for (const [l, i, c] of lumieres) { l.intensity = on ? i * 0.22 : i; l.color.copy(c); if (on) l.color.lerp(new Color('#7F9BD6'), 0.6) }
-  R.monde.background = new Color(on ? '#121C2E' : '#CFE7F3')
-  R.monde.fog = on ? new Fog('#121C2E', 10, 70) : new Fog('#CFE7F3', 30, 190)
-  reverbere.intensity = on ? 2.2 : 0
-  marquer()
-}
-function vent(v: number): void { port.vent = v; marquer() }
+function temps(nom: string, toutDeSuite = false): void { meteo.regler(nom as 'jour', toutDeSuite); marquer() }
 function etat(e: Partial<EtatsPort>): void { port.regler(e, horloge); marquer() }
 function marquer(): void {
-  document.querySelectorAll<HTMLButtonElement>('[data-nuit]').forEach((b) => b.classList.toggle('actif', (b.dataset.nuit === 'nuit') === estNuit))
-  document.querySelectorAll<HTMLButtonElement>('[data-vent]').forEach((b) => b.classList.toggle('actif', Number(b.dataset.vent) === port.vent))
+  document.querySelectorAll<HTMLButtonElement>('[data-temps]').forEach((b) => b.classList.toggle('actif', Object.entries(meteo.cible).every(([k, v]) => TEMPS[b.dataset.temps!][k as 'nuit'] === v)))
   for (const k of ['porte', 'toit', 'bache', 'bateau'] as const)
     document.querySelectorAll<HTMLButtonElement>(`[data-${k}p]`).forEach((b) => b.classList.toggle('actif', b.getAttribute(`data-${k}p`) === port.etats[k]))
 }
@@ -206,13 +199,12 @@ async function montrerNoeud(): Promise<void> {
   direEtape()
 }
 function matin(): void {
-  nuit(false); vent(0)
+  temps('matin', true)
   etat({ porte: 'ouverte', toit: 'tombe', bache: 'arrachee', bateau: 'parti' })
   plage.bateau.etat = 'echoue'; marquerBateau()
   cadrer('large')
 }
-document.querySelectorAll<HTMLButtonElement>('[data-nuit]').forEach((b) => (b.onclick = () => nuit(b.dataset.nuit === 'nuit')))
-document.querySelectorAll<HTMLButtonElement>('[data-vent]').forEach((b) => (b.onclick = () => vent(Number(b.dataset.vent))))
+document.querySelectorAll<HTMLButtonElement>('[data-temps]').forEach((b) => (b.onclick = () => temps(b.dataset.temps!)))
 for (const k of ['porte', 'toit', 'bache', 'bateau'] as const)
   document.querySelectorAll<HTMLButtonElement>(`[data-${k}p]`).forEach((b) => (b.onclick = () => etat({ [k]: b.getAttribute(`data-${k}p`) })))
 $('#noeud').onclick = faireNoeud
@@ -257,6 +249,10 @@ function poser(t: number): void {
     if (k >= 1) montee = null
   }
   for (const p of plume) { p.mouvoir(t); p.poserPieds(); p.racine.updateMatrixWorld(true) }
+  meteo.avancer(t)
+  port.vent = Math.min(1, meteo.souffle)
+  reverbere.intensity = 2.2 * meteo.actuel.nuit
+  MONDES[lieu].agite = Math.min(1, meteo.souffle)
   if (lieu === 'ponton') port.avant(t)
   MONDES[lieu].image(t)
   if (lieu === 'ponton') port.apres(t)
@@ -265,7 +261,8 @@ function poser(t: number): void {
 mettreHeure(heure)
 marquerBateau()
 aller(lieu)
-if (params.has('nuit')) { mettreHeure(16); nuit(true); vent(1) }
+if (params.has('nuit')) mettreHeure(16)
+temps(params.has('nuit') ? 'tempete' : (params.get('temps') ?? 'jour'), true)
 marquer()
 if (params.get('vue')) cadrer(params.get('vue')!)
 const debut = performance.now()
@@ -281,10 +278,10 @@ window.essai = {
   camera(px: number, py: number, pz: number, tx: number, ty: number, tz: number) { R.cadrer([px, py, pz, tx, ty, tz]); R.renderer.render(R.monde, R.camera) },
   option(o: string, on: boolean) { if (o === 'places') places.visible = on; if (o === 'plume') plume.forEach((p) => (p.racine.visible = on)) },
   heure: mettreHeure,
-  nuit, vent, port: etat, matin, montrerNoeud, faireNoeud, nouer: port.nouer,
+  temps, foudre: () => meteo.foudre(), port: etat, matin, montrerNoeud, faireNoeud, nouer: port.nouer,
   /** Le poteau du nœud à l'écran (px) : pour que le robot fasse le nœud comme un doigt. */
   ecranNoeud: () => port.nouer.ecran(R.camera as PerspectiveCamera, R.renderer.domElement),
-  etatPort: () => ({ ...port.etats, noeud: port.corde.noeud, etape: port.nouer.etape, vent: port.vent, nuit: estNuit, bateauVisible: ponton.T.meubles.get('bateau')!.racine.visible, toitVisible: ponton.T.meubles.get('remise.toit')!.racine.visible, barre: ponton.T.meubles.get('remise.barre')!.racine.visible }),
+  etatPort: () => ({ ...port.etats, noeud: port.corde.noeud, etape: port.nouer.etape, vent: port.vent, nuit: meteo.actuel.nuit > 0.5, bateauVisible: ponton.T.meubles.get('bateau')!.racine.visible, toitVisible: ponton.T.meubles.get('remise.toit')!.racine.visible, barre: ponton.T.meubles.get('remise.barre')!.racine.visible }),
   bateau(e: 'la' | 'vide' | 'accoste' | 'echoue') { plage.bateau.etat = e; plage.bateau.depuis = horloge; marquerBateau() },
   tourner,
   aiguilles: A,
