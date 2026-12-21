@@ -201,7 +201,7 @@ $('#reentendre').onclick = () => { const c = voix.consigne; if (c) { bulle(c.qui
 const viePlume = new Vivant(plume, { graine: 5 })
 const vieBarnabe = new Vivant(barnabe, { graine: 17, repertoire: [{ nom: 'hausser', poids: 0.4 }, { nom: 'etirer', poids: 0.35 }], calme: 9 })
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
-const humeur = { plume: { content: 0.6 } as Record<string, number>, barnabe: { fache: 0.25 } as Record<string, number> }
+const humeur = { plume: { content: 0.6 } as Record<string, number>, barnabe: { triste: 0.15 } as Record<string, number> }   // bourru et blessé, pas fâché (Jérémie, 21/12 : trop sévère)
 const regard = { plume: () => tete(barnabe), barnabe: () => tete(plume) }
 let trajet: { s: Sautiller; t: number; tenir: () => void } | null = null
 let lacet = lacetPlume
@@ -420,7 +420,7 @@ async function jouerDit(n: number, moment: string, pas: Extract<Pas, { t: 'dit' 
   if (moment === 'la-sacoche' && (pas.cle === 'B5' || pas.cle === 'B6')) { humeur.barnabe = { triste: 0.6 }; if (pas.cle === 'B6') void vieBarnabe.jouer('triste', 0.8) }
   if (moment === 'la-sacoche' && pas.cle === 'B9') { humeur.barnabe = { content: 0.3 }; void vieBarnabe.jouer('oui', 0.7) }
   if (moment === 'la-sacoche' && pas.cle?.startsWith('PB')) humeur.plume = pas.cle === 'PB3' ? { content: 0.8 } : pas.cle === 'PB2' ? { triste: 0.5 } : { surpris: 0.4 }
-  if (moment === 'la-sacoche' && pas.cle === 'B7') humeur.barnabe = { fache: 0.25 }
+  if (moment === 'la-sacoche' && pas.cle === 'B7') humeur.barnabe = { fache: 0.1 }
   if (moment === 'fin-du-tri') {
     void cam.aller(VUES.large, 2.6)
     humeur.barnabe = { content: 0.3 }

@@ -613,6 +613,31 @@ mauvaise ; retour au plan large à la fin. Les textes « temps » ne vont plus q
 - **Mesure sans carte graphique** (médiane entre deux images) : arrivée 153 → 111 ms, poste 405 → 190 ms,
   par la seule cadence. Les vraies millisecondes d'un PC sont à lire avec la touche F.
 
+### Barnabé assis, la patte plâtrée (21/12, « il doit avoir un plâtre et être assis »)
+
+- **Commun, le geste s'asseoir** (`Personnage.asseoir`) : le bassin descend jusqu'à ce que le bas des volumes
+  du bassin touche l'assise ; chaque pied va au sol sous le genou, ou là où on le pose (jambe tendue, la plante
+  suit la jambe). `mouvoir()` et `poserPieds()` en tiennent compte : **tous les gestes existants (donner, tenir,
+  la vie) se jouent assis sans rien savoir de la chaise**. Assis, les mouvements gardent leurs tours mais pas
+  le déplacement ni la bascule du bassin (sinon « pencher » enfonce le ventre dans l'assise : 8 cm mesurés).
+- **Commun, côté atelier et tableau** : un meuble déclare sa place assise, `o.place('assis', …, assise=hauteur)` ;
+  le tableau y met le personnage avec `sur` / `place`, et `pieds: { R: 'tabouret' }` pose un pied sur l'appui
+  d'un meuble (`Tableau.piedsPoses` : talon et épaisseur de la jambe, plâtre compris, lus dans les volumes).
+- **Propre à la scène** : fauteuil refait à la taille de Barnabé (assise à 17,5 cm pour que ses courtes
+  cuisses restent à plat, assise qui s'arrête avant les genoux, accoudoirs écartés à 47 cm de son axe pour ses
+  bras qui pendent), tabouret, béquille fabriquée déjà penchée, pièce `platre` (une jambe, sur l'ancre pieds).
+  Le fauteuil a quitté le décor (`poste.decor.json`) pour entrer dans les tableaux contrôlés (sacoche, tri).
+- **Leçons** : (1) un `C` est une gélule : ses bouts arrondis ont le rayon du cylindre (un pouf en `C` de
+  13 cm de rayon montait de 13 cm) ; pour un fond plat, `Cy` et un œuf plat comme volume. (2) Se caler en
+  arrière (buste penché de 0,08) suffisait à forcer Plume à se pencher et à se cogner la tête : `dos` vaut 0.
+  (3) Le fauteuil a été avancé de 8 cm (la main tendue touchait le casier). Contrôles rejoués : sacoche et six
+  cases identiques à avant (restent les 4 mm connus de la main de Plume) ; une image de 3 mm en plus, case 2.
+- **Visage plus doux** (deuxième besoin après Ondine, même recette, notée ici pour le prochain) : paupière au
+  repos plus haute (Barnabé 0,024 → 0,04), sourcils montés et bout intérieur relevé (`Rz(s*0,14)` après le
+  `Ry`), un reste de sourire au repos (`expression('neutre', retouches=dict(sourire=0.4))`), arcs du sourire
+  peints plus larges ; côté page, humeur de fond `triste: 0.15` au lieu de `fache: 0.25`. Chaque visage a ses
+  nombres : on n'en fait pas une fonction, la recette suffit.
+
 ## Ce qui est commun, ce qui est propre à un personnage
 
 - **Commun** (aucun nom de personnage dedans) : toute la fabrique, la bibliothèque de mouvements,
