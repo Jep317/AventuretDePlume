@@ -1569,3 +1569,29 @@ Page `boulangerie-nuit.html` (`PAGE=boulangerie-nuit npx vite build`, 2,7 Mo). S
   le geste « maintenir » (`maintenir.ts`, branche du radeau) et porter-poser avec Plume (lot TJ) ; Rosalie à sa fenêtre.
 - *Limites* : la rue finit en plaine plate à droite (déjà au jour : les vues l'évitent) ; montagne au fond peu visible la nuit ;
   la bâche couvre mal les sacs au calme.
+
+### Le barrage et la hutte dans la nuit de tempête (lot TH, 21/12)
+
+Banc de décor `tempete-barrage.html` (`src/tempete-barrage.ts`), au lieu de la hutte (`monterHutte`, 4e usage), sans moteur.
+Robot : `node outils/jouer-tempete-barrage.cjs [dossier] [--taille 915x412]` (pour chaque voie : la nuit, la branche dégagée,
+les trois pierres calées en touchant les creux ; le matin, tient et cède ; OK en 1280x720 et 915x412).
+- **Commun, la crue (`barrage.ts`, `inonder(k)`)** : toute l'eau monte (jusqu'à `CRUE` = 50 cm, jamais au-dessus des berges),
+  brunit (teinte du matériau, l'écume reste blanche), coule plus vite ; même un barrage fermé ou à passe déborde (la lame passe
+  par-dessus, au-dessus de l'eau d'aval montée). L'état du barrage ne change pas : la crue se repose sur le dernier
+  `montrer` ou `chantier`. Le matin : `inonder(0.15)`.
+- **Météo et lanterne** : celles du lot TA (`meteo.regler('tempete' | 'matin')`, `plierDecor`, `agiter(barrage.eaux)` ;
+  `Lanterne` tenue par Plume). Une première version faite ici en attendant TA a été retirée (une seule météo).
+- **Objets `tempete_*`** (repère et mesures : `_tempete.py`) : `tempete_branche` (2,6 m, prises `tirer.a` / `tirer.b` comme les
+  poutres du pont, accroches aux bouts ; flotte à moitié), `tempete_debris` (les branches que la crue emporte), `tempete_calage`
+  (la berge rongée au bout ouest du barrage : trois creux pareils, places `pierre.1-3` ; pierres = `barrage_pierre`, 2e usage),
+  `tempete_eboulis` (le flanc éboulé de la hutte, même repère et échelle qu'elle), `tempete_epaves` (fagots du barrage cédé
+  échoués en aval, pieux cassés), `tempete_laisse` (laisse de crue le long de la berge, boue déposée, flaques).
+- **Voies** : A (barrage crevé, la branche coincée contre la hutte ; matin : hutte sauvée ou éboulée), B (le grand barrage du
+  chantier, `chantier(les quatre)` ; cédé : la poutre seule), passe (`avec-passe` ; cédé : `cran-1`), C/D/E (`bas-avec-passe` ;
+  cédé : `ouvert`). Les épaves vont avec tout barrage cédé.
+- *Propre au banc* : la pierre qui vole du tas au creux (le geste porter du lot PE se branche au lot TJ : `barrage_pierre` n'a
+  que des prises deux-mains, pas `porter`) ; les castors qui tirent la branche nagent devant ses bouts (comme Brindille qui
+  pousse au lot T2 : pas de prise dans l'eau, rien de contrôlé) ; leurs places du matin.
+- *Ce qui a coûté* : le lac du grand barrage en crue montait au-dessus des berges (plafond au ras) ; caméras bouchées par un saule
+  ou par Plume (repris les vues du lot PD) ; une capture prise sans rendu après le changement de vue (le robot avance d'une image).
+- *Limites* : la nuit, le lac loin reste sombre ; la laisse de crue se voit peu en plan large ; poids 8 Mo (3,7 gzip).
