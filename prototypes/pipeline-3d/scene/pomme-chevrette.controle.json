@@ -1,0 +1,92 @@
+{
+ "nom": "Chevrette prend la pomme sur la table basse, la regarde, la repose",
+ "images": 696,
+ "points": 21785,
+ "traversees": 0,
+ "endroits": [],
+ "pliures": [
+  {
+   "quoi": "pliure (upperArmR) × foreArmR.avantbrasR",
+   "max": 0.021292450232515057,
+   "duree": 1.0666666666666667,
+   "quand": 10.033333333333333
+  },
+  {
+   "quoi": "pliure (foreArmR) × upperArmR.brasR",
+   "max": 0.016783414814105724,
+   "duree": 0.8500000000000001,
+   "quand": 10.033333333333333
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.paumeR",
+   "max": 0.015328157449147837,
+   "duree": 6.85,
+   "quand": 9.883333333333333
+  },
+  {
+   "quoi": "pliure (handR) × foreArmR.avantbrasR",
+   "max": 0.010821209909833238,
+   "duree": 4.4,
+   "quand": 9.866666666666667
+  },
+  {
+   "quoi": "pliure (upperArmR) × chest.buste",
+   "max": 0.004580291415916577,
+   "duree": 1.0333333333333334,
+   "quand": 9.7
+  }
+ ],
+ "prise": 0.000003494381048708404,
+ "glisse": 2.031699053677307e-7,
+ "horsPortee": 0,
+ "poignet": 1.1293867597300289,
+ "choix": {
+  "plan": {
+   "elev": 0.6,
+   "azim": 0.5,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0.15,
+   "avance": 0.06,
+   "tete": 0.3,
+   "montre": 2
+  },
+  "penche": 0.15,
+  "fermeture": {
+   "doigts": [
+    0.7600000000000005,
+    0.6200000000000003,
+    0.7600000000000005
+   ],
+   "pouce": 1.0000000000000007
+  },
+  "ecartPaume": 0.04784,
+  "portee": 0.9256819475656564
+ },
+ "recherche": {
+  "plan": {
+   "elev": 0.6,
+   "azim": 0.5,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0.15,
+   "avance": 0.06,
+   "tete": 0.3,
+   "montre": 2
+  },
+  "trouve": true,
+  "essayes": 14,
+  "tours": 0,
+  "secondes": 12.2,
+  "reste": []
+ },
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.007932599793846131,
+ "secondes": 22.4,
+ "propre": true
+}
