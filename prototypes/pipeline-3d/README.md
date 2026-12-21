@@ -1684,3 +1684,12 @@ Page `grottes-jeu.html` (`src/grottes-jeu.ts`), branchée sur le moteur (`entree
 - **Limites** : la page part de l'entrée (une partie menée sans rien montrer jusqu'à la rive ouest) ; elle s'arrête à
   la lisière (le sentier vers la halte est au lot JR) ; à brancher plus tard au carrefour de la page du pont ; pas de
   son de cloche (rien que le balancement) ; geste « tâter la paroi » absent (Mamie marche contre la paroi).
+### Le radeau des écureuils, jouable (lot JC de la rive est, 21/12)
+
+- Pas de page à part : la berge aux saules est DANS le monde de la rivière, donc dans la page du pont (`src/pont.ts`, section « C : le radeau des écureuils ») ; le décor `scene/berge.decor.json` y est ajouté et posé sur le terrain, Noisette et Moka sont des gens de la page. La page passe en tranche 3 (le chemin jusqu'au lendemain du prologue se cherche encore en tranche 2 : plus rapide).
+- Carrefour : le sentier de la berge (zone `chemin-berge`, x -6,9 z 4,2) se touche tant que le radeau n'est pas fait. Puis : plan lu de près (défi plan-du-radeau), quatre troncs portés du tas au chantier (geste commun porter-poser : les troncs sont ajoutés aux objets du tableau ; l'ordre de la liste du radeau suit l'ordre des poses), attache (corde : nœud au geste commun `corde.ts`, poteau couché = bout du tronc du bord, étapes tour, tour, tirer ; sans corde : lianes, garder le doigt sur le radeau pendant que les écureuils tressent, geste commun `maintenir.ts`), poussée (maintenir), traversée (le radeau dérive), débarcadère, puis le moteur arrive à la halte. Fin de page « Le radeau des écureuils a traversé ! ».
+- `#corde` / `#sans-corde` dans l'adresse : forcer la corde du Capitaine ou les lianes (sinon la partie décide ; la partie-type du robot n'a pas la corde).
+- Masque : les saules de la berge sont cachables (la vue du carrefour passe sous leurs branches).
+- Robots : `jouer-pont.cjs --voie C` (corde), `--voie CL` (lianes), aussi `--pixel7` (au doigt). Le maintien attend l'avance (le rendu logiciel est lent : temps fixe = échec). A, B, G inchangés et verts.
+- Berge d'essai : barre d'outils repliable sous 500 px de haut (au doigt sur téléphone couché, elle cachait les lianes : c'était l'échec du robot `jouer-berge --doigt`).
+- Répliques JC1-JC7 PROPOSÉES dans la page (`PAROLES_RADEAU`), à relire en jeu. Leçon : un geste au doigt qui dure se teste en attendant l'état, pas une durée.
