@@ -13,9 +13,9 @@ import { Releve, Tableau, type DefTableau, type Ressources } from './tableau'
 import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, placer as placerDecor } from './decor'
 import './page.css'
 
-const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette,lettre}.glb', '../modele/objets/quai_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette,lettre}.png', '../modele/objets/quai_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette,lettre}.json', '../modele/objets/quai_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette,lettre}.glb', '../modele/objets/{quai,ile}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette,lettre}.png', '../modele/objets/{quai,ile}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette,lettre}.json', '../modele/objets/{quai,ile}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const DEF = (await import('../scene/quai.json')).default as unknown as DefTableau
 // Le décor autour de la zone de jeu (scene/quai.decor.json) : des meubles de plus, jamais surveillés
 // (aucun volume de contrôle). Ceux marqués « scene: mer » sont pour l'ouverture en mer.

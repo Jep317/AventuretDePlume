@@ -49,9 +49,9 @@ import './tri.css'
 import './arrivee.css'
 
 // Les habitants de la tournée (lots F et G) : ceux qui sont fabriqués entrent dans la page.
-const GLB = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien}.glb', '../modele/barnabe/{barnabe,platre}.glb', '../modele/plume/{plume,sacoche,casquette}.glb', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.glb', '../modele/objets/{poste,quai,place,rue,village,boulangerie}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien}.png', '../modele/barnabe/{barnabe,platre}.png', '../modele/plume/{plume,sacoche,casquette}.png', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.png', '../modele/objets/{poste,quai,place,rue,village,boulangerie}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien}.json', '../modele/barnabe/{barnabe,platre}.json', '../modele/plume/{plume,sacoche,casquette}.json', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.json', '../modele/objets/{poste,quai,place,rue,village,boulangerie}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien}.glb', '../modele/barnabe/{barnabe,platre}.glb', '../modele/plume/{plume,sacoche,casquette}.glb', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.glb', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien}.png', '../modele/barnabe/{barnabe,platre}.png', '../modele/plume/{plume,sacoche,casquette}.png', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.png', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien}.json', '../modele/barnabe/{barnabe,platre}.json', '../modele/plume/{plume,sacoche,casquette}.json', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.json', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const DECLS = import.meta.glob('../scene/*.lieu.json', { import: 'default', eager: true }) as Record<string, unknown>
 const FICHIERS_DECOR = import.meta.glob('../scene/{place,rue,boulangerie,quai,poste}.decor.json', { import: 'default', eager: true }) as Record<string, unknown>
 const fichierDecor = (nom: string) => FICHIERS_DECOR[`../scene/${nom}.decor.json`]
@@ -433,15 +433,16 @@ function voirTout(): void {
   const pts = nav.ouverts.map((t) => nav.milieu(t.vers)!).filter(Boolean)
   const mil = pts.reduce((a, b) => a.add(b), new Vector3()).divideScalar(Math.max(1, pts.length)).setY(c0.y)
   let vue: number[] | null = null
-  for (const decale of [0, 1]) {
-    const c = c0.clone().lerp(mil, decale), p = p0.clone().add(c.clone().sub(c0))
-    for (let k = 1; k <= 2.5 && !vue; k += 0.1) {
+  // Le moins de recul possible : à chaque recul, on essaie aussi en visant le milieu de ce qui se touche (sur un
+  // écran bas, viser le milieu suffit souvent, sans tout rapetisser).
+  for (let k = 1; k <= 2.5 && !vue; k += 0.1) {
+    for (const decale of [0, 0.5, 1]) {
+      const c = c0.clone().lerp(mil, decale), p = p0.clone().add(c.clone().sub(c0))
       R.camera.position.copy(p).sub(c).multiplyScalar(k).add(c)
       R.camera.lookAt(c)
       R.camera.updateMatrixWorld()
-      if (dedans()) { const q = R.camera.position; vue = [q.x, q.y, q.z, c.x, c.y, c.z, ...v.slice(6)] }
+      if (dedans()) { const q = R.camera.position; vue = [q.x, q.y, q.z, c.x, c.y, c.z, ...v.slice(6)]; break }
     }
-    if (vue) break
   }
   R.camera.position.copy(p0)
   R.camera.lookAt(c0)

@@ -422,6 +422,13 @@
    ],
    "echelle": 1.0,
    "lacet": 2.0
+  },
+  {
+   "objet": "ile_reliefs",
+   "en": [
+    2.0,
+    -30.0
+   ]
   }
  ],
  "sorties": [

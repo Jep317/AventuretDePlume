@@ -1,14 +1,74 @@
 {
-  "nom": "Le décor de la boulangerie : la rue, les maisons voisines, l'étal, le réverbère, les fleurs",
-  "regle": "Décor jamais jugé par le contrôle. Zone de jeu à laisser libre : devant la façade, x de -1,7 à 1,7 pour z de 0 à 1,6 (Plume devant la fenêtre de la cuisine, Rosalie sur le seuil). Places déclarées par boulangerie.py : rosalie (derrière le comptoir), seuil (devant la porte), plume (devant le rebord).",
-  "decor": [
-    { "objet": "boulangerie_rue", "en": [0, 0] },
-    { "objet": "boulangerie_etal", "en": [2.55, 0.5], "lacet": -0.15 },
-    { "objet": "quai_pot_fleurs", "en": [1.62, 0.22] },
-    { "objet": "quai_pot_fleurs", "en": [-0.75, 0.25], "lacet": 1.2 },
-    { "objet": "quai_reverbere", "en": [-2.05, 0.9] },
-    { "objet": "quai_banc", "en": [-2.9, 0.35], "echelle": 1.25 },
-    { "objet": "quai_tonneau", "en": [-4.35, 0.3] },
-    { "objet": "quai_panier_poissons", "en": [4.3, 0.35], "lacet": 0.4 }
-  ]
+ "nom": "Le décor de la boulangerie : la rue, les maisons voisines, l'étal, le réverbère, les fleurs",
+ "regle": "Décor jamais jugé par le contrôle. Zone de jeu à laisser libre : devant la façade, x de -1,7 à 1,7 pour z de 0 à 1,6 (Plume devant la fenêtre de la cuisine, Rosalie sur le seuil). Places déclarées par boulangerie.py : rosalie (derrière le comptoir), seuil (devant la porte), plume (devant le rebord).",
+ "decor": [
+  {
+   "objet": "boulangerie_rue",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "objet": "boulangerie_etal",
+   "en": [
+    2.55,
+    0.5
+   ],
+   "lacet": -0.15
+  },
+  {
+   "objet": "quai_pot_fleurs",
+   "en": [
+    1.62,
+    0.22
+   ]
+  },
+  {
+   "objet": "quai_pot_fleurs",
+   "en": [
+    -0.75,
+    0.25
+   ],
+   "lacet": 1.2
+  },
+  {
+   "objet": "quai_reverbere",
+   "en": [
+    -2.05,
+    0.9
+   ]
+  },
+  {
+   "objet": "quai_banc",
+   "en": [
+    -2.9,
+    0.35
+   ],
+   "echelle": 1.25
+  },
+  {
+   "objet": "quai_tonneau",
+   "en": [
+    -4.35,
+    0.3
+   ]
+  },
+  {
+   "objet": "quai_panier_poissons",
+   "en": [
+    4.3,
+    0.35
+   ],
+   "lacet": 0.4
+  },
+  {
+   "objet": "ile_reliefs",
+   "en": [
+    -4.0,
+    -30.0
+   ],
+   "lacet": 0.15
+  }
+ ]
 }
