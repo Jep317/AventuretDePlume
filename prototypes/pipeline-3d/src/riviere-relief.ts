@@ -42,11 +42,12 @@ export function niveau(z: number): number {
 
 // ─── Les chemins des piétons : ils arrivent au passage du pont (z = 0,86, 25 cm plus haut que la voie) ──────────
 /** Le chemin de la rive ouest (vient de la place, devant à gauche) ; celui de la rive est (part vers l'aval). */
-export const cheminOuest = (x: number): number => PASSE_Z + 3.4 * Math.pow(Math.max(0, (-x - 5.5) / 9), 1.5)
+export const cheminOuest = (x: number): number => PASSE_Z + 5.4 * doux(6, 25, -x)            // jusqu'à Mirabou (x ≈ -27)
+export const VILLAGE = { x: -31, z: 0.1 }
 export const cheminEst = (x: number): number => PASSE_Z + 3.0 * Math.pow(Math.max(0, (x - 5.5) / 9), 1.5)
 export function surChemin(x: number, z: number, marge = 0): boolean {
   const w = 0.55 + marge + 0.08 * Math.sin(x * 2.1)
-  return (x < -5.2 && Math.abs(z - cheminOuest(x)) < w) || (x > 5.2 && Math.abs(z - cheminEst(x)) < w)
+  return (x < -5.2 && x > -27.5 && Math.abs(z - cheminOuest(x)) < w) || (x > 5.2 && Math.abs(z - cheminEst(x)) < w)
 }
 
 // ─── Les zones gardées planes (là où sont posés les objets de l'atelier) ──────────────────────────
@@ -56,6 +57,7 @@ function plat(x: number, z: number): number {
   return Math.max(
     boite(x, z, -9, 9, -2.2, 2.6),                       // les deux têtes du pont
     boite(x, z, -10, -3.5, -7, 1),                       // le moulin, la pile de planches
+    boite(x, z, VILLAGE.x - 8, VILLAGE.x + 6, VILLAGE.z - 5, VILLAGE.z + 16, 4), // Mirabou, au bout du chemin
     boite(x, z, -60, 60, VOIE_Z - 1.1, VOIE_Z + 1.1, 2.0), // la voie du petit train (en tranchée dans les collines)
   )
 }

@@ -16,9 +16,9 @@ import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import './page.css'
 
-const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{arbre_sapin,pont,pont_planche,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{arbre_sapin,pont,pont_planche,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{arbre_sapin,pont,pont_planche,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const FICHIER = (await import('../scene/riviere-ouest.decor.json')).default
 const DECOR = lire(FICHIER)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
@@ -106,7 +106,7 @@ function planter(modele: Object3D, liste: [number, number][], e0: number, e1: nu
     arbres.add(c)
   })
 }
-const libre = (x: number, z: number) => !dansRiviere(x, z, 1.2) && Math.abs(z - VOIE_Z) > 2.2 && !surChemin(x, z, 1.2) && !(x > -11 && x < -3 && z > -7.5 && z < 1.5) && !(Math.abs(x) < 9 && Math.abs(z) < 3) && !(x > -18 && x < 9 && z > 2 && z < 18)
+const libre = (x: number, z: number) => !dansRiviere(x, z, 1.2) && Math.abs(z - VOIE_Z) > 2.2 && !surChemin(x, z, 1.2) && !(x > -11 && x < -3 && z > -7.5 && z < 1.5) && !(Math.abs(x) < 9 && Math.abs(z) < 3) && !(x > -18 && x < 9 && z > 2 && z < 18) && !(x > -41 && x < -22 && z > -6 && z < 19)
 planter(M('modele.sapin').racine, semer(70, 4, 34, -40, 26, (x, z) => libre(x, z) && hauteur(x, z) > 0.8, 3), 0.9, 1.6)
 planter(M('modele.sapin').racine, semer(30, -34, -6, -40, -8, libre, 4), 0.9, 1.5)
 planter(M('modele.arbre').racine, semer(26, -34, 34, -30, 28, (x, z) => libre(x, z) && hauteur(x, z) < 2.5, 6), 0.75, 1.1)
@@ -163,11 +163,12 @@ const VUES: Record<string, [number[], string, number?]> = {
   pont: [[-4.6, 1.5, 6.2, 0.2, -0.3, 0.2], 'Le pont de près : la voie côté amont, le passage des piétons surélevé côté aval, les cinq emplacements des planches', 45],
   aval: [[0.4, 0.4, 13.5, 0.0, -0.4, -1.0], 'Le pont vu de l\'aval, depuis l\'eau : les piles, l\'écume, les rails qui pendent', 45],
   est: [[9.0, 2.6, 6.0, -3.0, -0.4, -1.6], 'Depuis la rive est : le chemin qui arrive au passage, le pont, le moulin, la voie qui vient de la gare', 50],
+  village: [[4.0, 2.4, 3.2, -28, 1.2, 3.5], 'Au bout du chemin, d\'où l\'on vient : Mirabou, ses toits et la tour de la gare', 50],
   amont: [[8, 4, -5, -1, -1, -24], 'La rivière en amont : elle serpente et descend par des rapides depuis la montagne', 50],
   loin: [[-26, 42, 62, 12, 0, -70], 'L\'île vue de haut : la rivière du moulin entre ses collines, la montagne du Grand Sapin et sa lanterne, la mer', 50],
   train: [[-11.5, 1.7, 4.0, -7.0, 0.6, -0.4], 'Le petit train sur la rive ouest, à l\'échelle de Plume', 45],
 }
-const NOMS_VUES: Record<string, string> = { large: 'Plan large', pont: 'Pont', aval: 'D\'aval', est: 'Rive est', amont: 'Rapides', loin: 'Vue de haut', train: 'Train' }
+const NOMS_VUES: Record<string, string> = { large: 'Plan large', pont: 'Pont', aval: 'D\'aval', est: 'Rive est', village: 'Vers Mirabou', amont: 'Rapides', loin: 'Vue de haut', train: 'Train' }
 $('#vues').innerHTML = Object.keys(VUES).map((k) => `<button data-vue="${k}" title="${VUES[k][1]}">${NOMS_VUES[k]}</button>`).join('')
 function cadrer(nom: string): void {
   const [v, , fov] = VUES[nom] ?? VUES.large

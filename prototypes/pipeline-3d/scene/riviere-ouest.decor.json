@@ -204,6 +204,14 @@
     0,
     -200
    ]
+  },
+  {
+   "id": "village",
+   "objet": "riviere_village",
+   "en": [
+    -31,
+    0.1
+   ]
   }
  ]
 }
