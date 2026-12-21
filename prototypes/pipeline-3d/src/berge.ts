@@ -246,6 +246,11 @@ $('#texte').onclick = () => { version = (version + 1) % VERSIONS.length; ecrireP
 $<HTMLButtonElement>('[data-voir="places"]').onclick = (e) => { places.visible = !places.visible; (e.target as HTMLElement).classList.toggle('actif', places.visible) }
 $<HTMLButtonElement>('[data-voir="plume"]').classList.add('actif')
 $<HTMLButtonElement>('[data-voir="plume"]').onclick = (e) => { plume.racine.visible = !plume.racine.visible; (e.target as HTMLElement).classList.toggle('actif', plume.racine.visible) }
+// la barre d'essai se replie (sur un téléphone couché, elle cachait les lianes : le robot au doigt touchait un bouton) ;
+// repliée d'office sur un petit écran, comme au port de nuit
+const plier = (on: boolean) => { $('#barre').classList.toggle('plie', on); $('#plier').classList.toggle('actif', !on) }
+$('#plier').onclick = () => plier(!$('#barre').classList.contains('plie'))
+plier(innerHeight < 500)
 $('#chiffres').onclick = () => { $('#mesures').hidden = !$('#mesures').hidden }
 type FicheO = { nom: string; mesures: { triangles: number; glb: number; png: number }; controle: { erreurs: unknown[] } }
 const noms = [...new Set(DECOR.map((d) => d.objet))]
@@ -319,7 +324,7 @@ window.essai = {
   },
   camera(px: number, py: number, pz: number, tx: number, ty: number, tz: number) { R.cadrer([px, py, pz, tx, ty, tz]); R.renderer.render(R.monde, R.camera) },
   option(o: string, on: boolean) { if (o === 'places') places.visible = on; if (o === 'plume') plume.racine.visible = on },
-  mettre, radeau, pousse, tenir, emplacements,
+  mettre, radeau, pousse, tenir, emplacements, plier,
   vue: () => vueActive,
   /** Où est, à l'écran (pixels du canvas), un emplacement du chantier (« place.2 »), le radeau ou les lianes : pour le robot. */
   ecran(nom: string) {

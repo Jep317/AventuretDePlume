@@ -49,19 +49,9 @@ def decrire():
         return mur(P, P[:, 0])
 
     def cote(P):
-        col = mur(P, P[:, 2])
-        # une fenêtre peinte : ciel dans un cadre de bois
-        z, y = P[:, 2] - FEN[0], P[:, 1] - FEN[1]
-        f = (np.abs(z) < FEN[2]) & (np.abs(y) < FEN[3])
-        col[f] = K['ciel']
-        # le village vu par la fenêtre : une colline, deux maisons à toit rouge, un nuage
-        col[f & (y < -0.12 + 0.06 * np.cos(z * 6))] = K['colline']
-        for mz, my, l in ((-0.12, -0.13, 0.07), (0.14, -0.15, 0.06)):
-            mur_ = f & (np.abs(z - mz) < l) & (y > my - 0.1) & (y < my)
-            col[mur_] = K['maison']
-            col[f & (y >= my) & (y < my + 0.07 - np.abs(z - mz) * 0.9)] = K['toit']
-        col[f & (((z + 0.05) / 0.1) ** 2 + ((y - 0.17) / 0.035) ** 2 < 1)] = K['maison']
-        return col
+        # Le mur de gauche est percé d'une vraie fenêtre (21/12, la poste quartier général : Margot entre par là la
+        # nuit de la tempête) ; le village se voit dehors, sur un fond peint (« dehors_fenetre »).
+        return mur(P, P[:, 2])
 
     def plancher(P):
         col = np.tile(K['planche'], (len(P), 1))
@@ -72,7 +62,27 @@ def decrire():
         return col
 
     o.forme(Bo('mur_fond', None, V(0.1, HAUTEUR / 2, FOND - 0.03), V(LARGEUR / 2, HAUTEUR / 2, 0.03), paint=fond, proxy='meuble', partie='meuble'))
-    o.forme(Bo('mur_gauche', None, V(GAUCHE - 0.03, HAUTEUR / 2, (FOND + AVANT) / 2), V(0.03, HAUTEUR / 2, (AVANT - FOND) / 2), paint=cote, proxy='meuble', partie='meuble'))
+    fz, fy, fl, fh = FEN
+    for nom, (za, zb, ya, yb) in (('mur_gauche', (FOND, fz - fl, 0, HAUTEUR)), ('mur_gauche_avant', (fz + fl, AVANT, 0, HAUTEUR)),
+                                  ('allege', (fz - fl, fz + fl, 0, fy - fh)), ('linteau_fenetre', (fz - fl, fz + fl, fy + fh, HAUTEUR))):
+        o.forme(Bo(nom, None, V(GAUCHE - 0.03, (ya + yb) / 2, (za + zb) / 2), V(0.03, (yb - ya) / 2, (zb - za) / 2), paint=cote, proxy='meuble', partie='meuble'))
+
+    # Dehors, par la fenêtre : l'herbe, puis un fond peint (ciel, colline, deux maisons à toit rouge, un arbre, un nuage).
+    XD = GAUCHE - 0.9
+    def dehors_fenetre(P):
+        z, y = P[:, 2] - fz, P[:, 1]
+        col = np.tile(K['ciel'], (len(P), 1))
+        col[y < 0.95 + 0.12 * np.cos(z * 3.1) + 0.05 * np.cos(z * 7 + 1)] = K['colline']
+        for mz, my, l in ((-0.3, 0.95, 0.17), (0.32, 0.9, 0.14)):
+            col[(np.abs(z - mz) < l) & (y > my - 0.25) & (y < my)] = K['maison']
+            col[(np.abs(z - mz) < l * 0.35) & (y > my - 0.25) & (y < my - 0.12)] = K['cadre']
+            col[(y >= my) & (y < my + 0.17 - np.abs(z - mz) * 0.9)] = K['toit']
+        col[((z - 0.05) / 0.025) ** 2 + ((y - 0.95) / 0.3) ** 2 < 1] = K['tronc']
+        col[((z - 0.05) / 0.16) ** 2 + ((y - 1.28) / 0.16) ** 2 < 1] = K['feuille']
+        col[((z + 0.1) / 0.22) ** 2 + ((y - 1.7) / 0.07) ** 2 < 1] = K['maison']
+        return col
+    o.forme(Bo('dehors_fenetre', None, V(XD, 1.1, fz), V(0.02, 1.1, 1.1), paint=dehors_fenetre))
+    o.forme(Bo('herbe_fenetre', None, V((XD + GAUCHE) / 2 - 0.03, -0.01, fz), V((GAUCHE - XD) / 2, 0.008, 1.1), couleur=K['herbe']))
 
 
     # Le plancher (sous le tapis), le plafond et ses poutres.
@@ -138,14 +148,14 @@ def decrire():
         o.forme(E(f'haie{i}', None, V(x, r * 0.7, z), V(r, r * 0.8, r), couleur=K['herbe']))
 
     # La fenêtre de gauche, en relief : cadre, croisillon, appui, tringle et rideaux noués.
-    fz, fy, fl, fh = FEN
+    # Le croisillon est sur les deux battants (poste_fenetre_battant, posés par scene/poste.decor.json) : ils s'ouvrent.
     xf = GAUCHE + 0.015
-    for i, (dz, dy, rz, ry) in enumerate(((0, fh + 0.02, fl + 0.04, 0.025), (0, -fh - 0.02, fl + 0.04, 0.025), (fl + 0.02, 0, 0.025, fh), (-fl - 0.02, 0, 0.025, fh), (0, 0, 0.012, fh), (0, 0, fl, 0.012))):
+    for i, (dz, dy, rz, ry) in enumerate(((0, fh + 0.02, fl + 0.04, 0.025), (0, -fh - 0.02, fl + 0.04, 0.025), (fl + 0.02, 0, 0.025, fh), (-fl - 0.02, 0, 0.025, fh))):
         o.forme(Bo(f'cadre{i}', None, V(xf, fy + dy, fz + dz), V(0.02, ry, rz), couleur=K['cadre']))
     o.forme(Bo('appui_fenetre', None, V(GAUCHE + 0.06, fy - fh - 0.06, fz), V(0.06, 0.02, fl + 0.08), couleur=K['bois']))
-    o.forme(C('tringle', None, V(GAUCHE + 0.07, fy + fh + 0.1, fz - fl - 0.2), V(GAUCHE + 0.07, fy + fh + 0.1, fz + fl + 0.2), 0.012, couleur=K['laiton']))
+    o.forme(C('tringle', None, V(GAUCHE + 0.07, fy + fh + 0.1, fz - fl - 0.3), V(GAUCHE + 0.07, fy + fh + 0.1, fz + fl + 0.3), 0.012, couleur=K['laiton']))
     for i, s_ in enumerate((-1, 1)):
-        zr = fz + s_ * (fl + 0.06)
+        zr = fz + s_ * (fl + 0.12)          # assez écartés pour que les battants s'ouvrent sans les traverser
         def drape(P, zr=zr):
             col = np.tile(K['rideau'], (len(P), 1))
             col[np.sin((P[:, 2] - zr) * 90) > 0.3] = K['rideau2']
@@ -153,10 +163,7 @@ def decrire():
         o.forme(C(f'rideau_haut{i}', None, V(GAUCHE + 0.08, fy + fh + 0.08, zr), V(GAUCHE + 0.08, fy + 0.05, zr - s_ * 0.02), 0.13, 0.06, plat=0.35, face=V(1, 0, 0), paint=drape))
         o.forme(C(f'rideau_bas{i}', None, V(GAUCHE + 0.08, fy + 0.05, zr - s_ * 0.02), V(GAUCHE + 0.08, fy - fh - 0.25, zr + s_ * 0.03), 0.06, 0.15, plat=0.35, face=V(1, 0, 0), paint=drape))
         o.forme(T(f'embrasse{i}', None, V(GAUCHE + 0.08, fy + 0.05, zr - s_ * 0.02), 0.05, 0.012, couleur=K['bordure']))
-    # un pot de géranium sur l'appui
-    o.forme(C('pot_fenetre', None, V(GAUCHE + 0.07, fy - fh - 0.02, fz + 0.15), V(GAUCHE + 0.07, fy - fh + 0.06, fz + 0.15), 0.035, 0.045, couleur=K['toit']))
-    for i, (dz, dy) in enumerate(((0, 0.12), (-0.04, 0.1), (0.04, 0.1))):
-        o.forme(E(f'geranium{i}', None, V(GAUCHE + 0.07, fy - fh + dy, fz + 0.15 + dz), V(0.035, 0.03, 0.035), couleur=K['rideau2'] if i == 0 else K['feuille']))
+    # (le pot de géranium a quitté l'appui : les battants s'ouvrent vers l'intérieur)
 
     # Les casiers à lettres, contre le mur du fond : une caisse de bois, trois colonnes, deux rangées.
     cx, cy, lx, ly, lz = 0.45, 1.12, 0.5, 0.33, 0.14

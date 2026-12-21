@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Nuit de tempête : la poste quartier général</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, nuit de tempête, lot TP : la poste devenue quartier général. Nuit, pluie et éclairs derrière la vraie fenêtre, porte fermée, lampes allumées ; Barnabé assis la patte plâtrée ; au mur, le grand plan de l'île avec six lieux (port, remise, boulangerie, barrage, alpage, observatoire) ; les portraits des aides pendus à leurs crochets, qu'on pose sur un lieu en les touchant ; les mots des aides et les petits mots d'appel à lire de près ; Margot qui entre par la fenêtre.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="lecture-pres" class="lecture-pres" hidden><p id="ecrit"></p><div class="boutons"><button id="j-ai-lu" class="vert">J'ai lu</button></div></div>
+    <div id="barre">
+      <span class="groupe">
+        <button data-vue="large">La poste</button><button data-vue="plan">Le plan</button><button data-vue="mots">Les mots</button><button data-vue="fenetre">Fenêtre</button><button data-vue="barnabe">Barnabé</button>
+      </span>
+      <span class="groupe"><button id="nuit">Nuit</button><button id="margot">Margot entre</button><button id="eclair">Éclair</button><button id="rendre">Tout raccrocher</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/qg.ts"></script>
+  </body>
+</html>

@@ -10,12 +10,39 @@ import './jouer.css'
 // rue de la poste, navigation commune) ; pas de bouton entre les deux, l'écran reste noir le temps que celui-ci se
 // charge, puis il part seul (la voix y est permise : le cadre a `allow="autoplay"` et la page a déjà été touchée).
 // Son `bouton` ne sert que si l'on commence par lui (`#tableau=tri`).
-const TABLEAUX: { page: string; bouton: string; titre?: string; enchaine?: boolean }[] = [
+type Tableau = { page: string; bouton: string; titre?: string; enchaine?: boolean }
+const TABLEAUX: Tableau[] = [
   { page: 'arrivee.html', bouton: '⛵ Monter à bord' },
   { page: 'tri.html', bouton: 'Aller à la poste ▶', enchaine: true },
   { page: 'tournee.html', bouton: 'Continuer ▶' },
   { page: 'pont.html', bouton: 'Aller voir le pont ▶', titre: 'Le lendemain matin…' },
 ]
+// Après le pont, la suite dépend de la partie (lot TR, 22/12) : chaque tableau dit en finissant comment il a fini
+// (signalerFin(suite)). Le pont : par où Plume traverse → la rive est (rive-est.html#arrivee=pont|passerelle|radeau) ;
+// la rive est, au soir du baromètre → la nuit de tempête (nuit.html#voie=… d'après la voie de la rivière) ; la nuit, si
+// Augustin et Firmin ont veillé ensemble et que la dispute est encore ouverte → le matin à la rivière
+// (pont.html#apres-tempete). Les grottes (grottes-jeu) et le bateau des loutres (bateau) finissent à la rive est :
+// on les commence par `#tableau=grottes-jeu` ou `#tableau=bateau` (le pont n'y mène pas encore).
+const VOIE_NUIT: Record<string, string> = { augustin: 'A', firmin: 'B', partagee: 'passe', aucune: 'aucune' }
+let voieRiviere = 'aucune'
+let avecPlan = false
+function suite(page: string, s: Record<string, string> | undefined): Tableau | null {
+  const nom = page.split('#')[0]
+  if (page.includes('apres-tempete')) return null   // le matin après la tempête : fin du lien pour l'instant
+  if (s?.vers === 'rive-est') {
+    voieRiviere = s.voie ?? 'aucune'
+    avecPlan = s.plan === '1'
+    return { page: `rive-est.html#arrivee=${s.arrivee ?? 'pont'}`, bouton: 'Continuer ▶', titre: 'Sur la rive est…' }
+  }
+  if (nom === 'grottes-jeu.html') return { page: 'rive-est.html#arrivee=grottes', bouton: 'Continuer ▶' }
+  if (nom === 'bateau.html') return { page: 'rive-est.html#arrivee=crique', bouton: 'Continuer ▶' }
+  if (s?.vers === 'nuit') return { page: `nuit.html#voie=${VOIE_NUIT[voieRiviere] ?? 'aucune'}`, bouton: '▶ Rentrer à la poste', titre: 'La nuit de tempête' }
+  if (nom === 'nuit.html' && s?.ensemble === '1' && voieRiviere === 'aucune')
+    return { page: `pont.html#apres-tempete${avecPlan ? '=plan' : ''}`, bouton: 'Aller à la rivière ▶', titre: 'Le lendemain matin…' }
+  return null
+}
+let liste: Tableau[] = [...TABLEAUX]
+
 // La maison : le jeu, à côté de cette page (index.html), ou l'adresse donnée par `#maison=…`.
 const params = new URLSearchParams(location.hash.slice(1))
 const MAISON = params.get('maison') ?? 'index.html'
@@ -34,7 +61,8 @@ function charger(i: number): void {
   cadre = document.createElement('iframe')
   cadre.allow = 'autoplay; fullscreen; microphone'
   cadre.title = 'Le prologue'
-  cadre.src = `${TABLEAUX[i].page}#partie&attendre${location.hash.length > 1 ? '&' + location.hash.slice(1) : ''}`
+  const [fichier, propre] = liste[i].page.split('#')
+  cadre.src = `${fichier}#partie&attendre${propre ? '&' + propre : ''}${location.hash.length > 1 ? '&' + location.hash.slice(1) : ''}`
   $('#scene').append(cadre)
   const b = $<HTMLButtonElement>('#aller')
   b.disabled = true
@@ -52,7 +80,7 @@ function ecran(titre: string | null, quitter = false): void {
     const p = document.createElement('div')
     p.className = 'fin'
     const ile = document.createElement('button'); ile.textContent = "🏝️ Retour à l'île"; ile.onclick = () => location.assign(MAISON)
-    const encore = document.createElement('button'); encore.textContent = '↻ Rejouer'; encore.className = 'clair'; encore.onclick = () => { ecran('Les aventures de Plume'); charger(0) }
+    const encore = document.createElement('button'); encore.textContent = '↻ Rejouer'; encore.className = 'clair'; encore.onclick = () => { liste = [...TABLEAUX]; rang = 0; ecran('Les aventures de Plume'); charger(0) }
     p.append(ile, encore)
     $('.boite').append(p)
   }
@@ -60,20 +88,21 @@ function ecran(titre: string | null, quitter = false): void {
 
 addEventListener('message', (e) => {
   if (e.source !== cadre?.contentWindow) return
-  const m = e.data as { plume?: boolean; pret?: boolean; fin?: boolean }
+  const m = e.data as { plume?: boolean; pret?: boolean; fin?: boolean; suite?: Record<string, string> }
   if (!m?.plume) return
   if (m.pret) {
     pret = true
     if (seul) return partir()
     const b = $<HTMLButtonElement>('#aller')
     b.disabled = false
-    b.textContent = TABLEAUX[rang].bouton
+    b.textContent = liste[rang].bouton
   }
   if (m.fin) {
-    if (rang + 1 < TABLEAUX.length) {
+    if (rang + 1 >= liste.length) { const t = suite(liste[rang].page, m.suite); if (t) liste.push(t) }
+    if (rang + 1 < liste.length) {
       charger(rang + 1)
-      seul = !!TABLEAUX[rang].enchaine
-      ecran(TABLEAUX[rang].titre ?? null)
+      seul = !!liste[rang].enchaine
+      ecran(liste[rang].titre ?? null)
       if (seul) $('#aller').hidden = true
     }
     else { cadre?.remove(); cadre = null; ecran('À suivre !', true) }
@@ -102,10 +131,18 @@ $('#plein').onclick = () => (document.fullscreenElement ? void document.exitFull
 $('#maison').onclick = () => location.assign(MAISON)
 
 // `#tableau=pont` : commencer à ce tableau (pour essayer le dernier sans rejouer tout le prologue).
-const depart = Math.max(0, TABLEAUX.findIndex((t) => t.page === `${params.get('tableau')}.html`))
-ecran(depart ? TABLEAUX[depart].titre ?? null : 'Les aventures de Plume')
+// Les tableaux d'après le pont : `#tableau=rive-est&arrivee=radeau`, `#tableau=nuit&voie=B`, `#tableau=grottes-jeu`,
+// `#tableau=bateau` (le reste de l'adresse est passé au tableau).
+const demande = params.get('tableau')
+let depart = Math.max(0, TABLEAUX.findIndex((t) => t.page === `${demande}.html`))
+if (demande && !depart && demande !== 'arrivee' && ['rive-est', 'nuit', 'grottes-jeu', 'bateau'].includes(demande)) {
+  liste = [...TABLEAUX, { page: `${demande}.html`, bouton: 'Commencer ▶' }]
+  depart = liste.length - 1
+  if (demande === 'nuit') voieRiviere = Object.entries(VOIE_NUIT).find(([, v]) => v === params.get('voie'))?.[0] ?? 'augustin'
+}
+ecran(depart ? liste[depart].titre ?? null : 'Les aventures de Plume')
 charger(depart)
 
 // Pour le robot (outils/jouer-prologue.cjs).
 declare global { interface Window { prologue: unknown } }
-window.prologue = { etat: () => ({ rang, page: TABLEAUX[rang].page, pret, carte: !$('#carte').hidden, bouton: $('#aller').textContent, fin: !!document.querySelector('#carte .fin') }) }
+window.prologue = { etat: () => ({ rang, page: liste[rang].page, pret, carte: !$('#carte').hidden, bouton: $('#aller').textContent, fin: !!document.querySelector('#carte .fin') }) }

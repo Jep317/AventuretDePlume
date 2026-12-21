@@ -25,7 +25,10 @@ describe('fiches du prologue et du pont : le vérificateur', () => {
     // 10 textes, et l'étiquette de la sixième boîte aux lettres de la rue (les fiches ne nomment que cinq habitants).
     // Les répliques des habitants, de Rosalie, du capitaine et de Barnabé (V7 à V18) sont écrites depuis le 21/12.
     // Le pont, lot PF2 (21/12) : la réplique du bouleau, la scène du pont reconstruit et le vieux plan court sont proposés.
-    expect(manques.length).toBe(8)
+    // La rive est, lot RM (21/12) : les textes des deux lettres de la rive est, et la nuit de tempête (deux entrées).
+    // La nuit de tempête, lot TM (21/12) : les mots d'appel et des aides, les nouvelles de Margot, les étapes du nœud,
+    // la gazette du matin (les deux entrées « nuit de tempête » de la rive est sont écrites).
+    expect(manques.length).toBe(13)
     for (const m of manques) expect(m.quoi.length).toBeGreaterThan(5)
   })
 
@@ -152,12 +155,22 @@ describe('parties types, jouées par le moteur', () => {
     let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place', 'port.quai', 'port.ponton'), j('au-ponton', 'quatre-heures')])
     expect(e.moment).toBe('apres-midi')
     e = suivre(e, [j('choisir-qui-conduit', 'perle'), j('larguer-l-amarre', 'larguee')])
-    expect(e.lieu).toBe('foret.plage-est')
+    // Lot RM : la première fois, le sentier de la crique mène à la halte ; on redescend ensuite à la crique.
+    expect(e.lieu).toBe('riviere.rive-est')
+    expect(e.sacoche).toContain('lettre.gisele')
+    e = suivre(e, va('foret.lisiere', 'foret.plage-est'))
     expect(e.faits['perle.a-conduit-plume']).toBe(true)
     expect(viewValue(h, e, ctx, 'riviere.resolue')).toBe(true)
+    // Lot TM : le soir, Margot annonce la tempête ; Plume rentre à la poste (le bateau des loutres la ramène).
     e = suivre(e, [{ type: 'attendre', jusqua: 'soir' }])
+    expect([e.lieu, e.faits['tempete.commencee']]).toEqual(['village.poste', true])
+    // La navette, dans les deux sens, le lendemain.
+    e = suivre(e, [{ type: 'dormir' }, ...va('village.place', 'port.quai', 'port.ponton')])
+    expect(e.faits['tempete.passee']).toBe(true)
     expect(listActions(h, e, ctx)).toContainEqual({ type: 'attendre', jusqua: 'maree-haute' })
-    e = suivre(e, [{ type: 'attendre', jusqua: 'maree-haute' }, j('navette-retour', 'part')])
+    e = suivre(e, [{ type: 'attendre', jusqua: 'maree-haute' }, j('navette-aller', 'part')])
+    expect(e.lieu).toBe('foret.plage-est')
+    e = suivre(e, [j('navette-retour', 'part')])
     expect([e.lieu, e.jour]).toEqual(['port.ponton', 3])
   })
 
@@ -165,8 +178,9 @@ describe('parties types, jouées par le moteur', () => {
     let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place', 'riviere.rive-ouest', 'grottes.entree'), j('entree-des-grottes', 'trois')])
     expect(e.avec).toBe('mamie-berenice')
     e = suivre(e, [...va('grottes.galerie'), j('la-galerie', 'sortie')])
-    expect([e.lieu, e.avec, e.faits['mamie.a-guide-plume']]).toEqual(['foret.lisiere', null, true])
-    e = suivre(e, va('grottes.galerie', 'grottes.entree', 'riviere.rive-ouest', 'grottes.entree', 'grottes.galerie', 'foret.lisiere'))
+    // Lot RM : la première fois, de la lisière, Plume rejoint la halte.
+    expect([e.lieu, e.avec, e.faits['mamie.a-guide-plume']]).toEqual(['riviere.rive-est', null, true])
+    e = suivre(e, va('foret.lisiere', 'grottes.galerie', 'grottes.entree', 'riviere.rive-ouest', 'grottes.entree', 'grottes.galerie', 'foret.lisiere'))
     expect(e.sait).toContain('indice.tache-violette')
   })
 
@@ -230,7 +244,8 @@ describe('prêt pour l’écran : les fiches du prologue et du pont', () => {
     const e = suivre(start(h, newGame(h, 'owl', 1), ctx), PROLOGUE.slice(0, 3))
     const s = sceneOf(h, e, ctx)
     expect([s.lieu, s.personnages]).toEqual(['village.poste', ['barnabe']])
-    expect(s.elements.map((x) => [x.id, x.etat, x.cases.length])).toEqual([['casier-de-tri', 'vide', 6], ['bureau', 'range', 0]])
+    // Lot TM : le grand plan de l'île (rangé jusqu'à la nuit de tempête) et la porte, d'où l'on part pendant les veilles.
+    expect(s.elements.map((x) => [x.id, x.etat, x.cases.length])).toEqual([['casier-de-tri', 'vide', 6], ['bureau', 'range', 0], ['plan-de-l-ile', 'range', 6], ['porte-de-la-poste', 'porte', 0]])
     expect(s.moments).toEqual([{ id: 'trier.l1', ancre: 'casier-de-tri' }, { id: 'colis-de-milo', ancre: 'barnabe' }])
     expect(s.sorties).toEqual([{ vers: 'village.place' }])
   })

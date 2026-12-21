@@ -31,10 +31,11 @@ export interface FicheObjet {
 }
 
 /** Comment une main prend un objet (déclaré par l'atelier, atelier/objets/*.py). Selon le genre :
- *  paume (rayon) ; pince (axe de serrage, épaisseur, profondeur, approche) ; fente (entrée, largeur, hauteur). */
+ *  paume (rayon) ; pince (axe de serrage, épaisseur, profondeur, approche) ; fente (entrée, largeur, hauteur) ;
+ *  poteau (axe, rayon, bas, haut : où une corde s'enroule, src/corde.ts). */
 export interface FichePrise {
   nom: string
-  genre: 'paume' | 'pince' | 'fente' | 'deux-mains' | 'porter' | 'place'
+  genre: 'paume' | 'pince' | 'fente' | 'deux-mains' | 'porter' | 'place' | 'poteau'
   centre: V3
   /** porter : vers où regarde la paume qui passe sous l'objet (repère de l'objet). */
   normale?: V3
@@ -48,6 +49,9 @@ export interface FichePrise {
   entree?: V3
   largeur?: number
   hauteur?: number
+  /** poteau : le bas et le haut du fût où la corde s'enroule (repère de l'objet, le long de l'axe). */
+  bas?: number
+  haut?: number
 }
 
 /** D'où viennent les fichiers : du disque pour le contrôle, de la page pour l'affichage. */

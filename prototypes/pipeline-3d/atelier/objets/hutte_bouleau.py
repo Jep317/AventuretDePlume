@@ -3,18 +3,15 @@
 import numpy as np
 
 from fabrique.base import C, E, V
+from fabrique.matieres import ecorce_bouleau, hexton
 from fabrique.ouvrage import Objet
 
 
 def decrire():
     o = Objet('hutte_bouleau', 'Un bouleau', image=256, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(blanc='#EDEAE2', noir='#2E2A26', f1='#9CC45A', f2='#B6D46E', f3='#86B24C')
-
-    def ecorce(P):
-        col = np.tile(K['blanc'], (len(P), 1))
-        col[(np.sin(P[:, 1] * 23) > 0.75) & (np.sin(np.arctan2(P[:, 2], P[:, 0]) * 3 + P[:, 1] * 7) > 0.1)] = K['noir']
-        return col
+    K = o.couleurs(f1=hexton('feuillage', 2.2), f2=hexton('feuillage', 2.8), f3=hexton('feuillage', 1.7))   # charte des matières
+    ecorce = ecorce_bouleau()
     o.forme(C('tronc', None, V(0, -0.1, 0), V(0.12, 3.6, 0.05), 0.1, 0.05, paint=ecorce, maille=0.4))
     o.forme(C('branche', None, V(0.06, 2.0, 0.02), V(-0.5, 2.8, 0.1), 0.04, 0.02, paint=ecorce, maille=0.3))
     g = np.random.default_rng(41)

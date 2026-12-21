@@ -1,0 +1,209 @@
+{
+ "nom": "La poste devenue quartier général, la nuit de la tempête (lot TP) : posé PAR-DESSUS le décor de la poste (poste.decor.json)",
+ "regle": "Décor jamais jugé par le contrôle. Repère de la poste (poste.py). Le grand plan est au mur de gauche, à droite de la fenêtre (z de 0,22 à 1,47 : à l'écart des rideaux) ; ses portraits pendent à ses crochets (pion.k sur crochet.k) ; la page les déplace sur les lieux. La porte est fermée la nuit ; dehors, la nuit, devant le fond du jour. Le sac postal quitte le pied du plan la nuit (poste.decor.json : « sac », états jour et matin) pour le coin de la porte.",
+ "decor": [
+  {
+   "id": "plan",
+   "objet": "qg_plan",
+   "en": [
+    -1.6,
+    0.85
+   ],
+   "lacet": 1.5708,
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.1",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.1",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.2",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.2",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.3",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.3",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.4",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.4",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.5",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.5",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.6",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.6",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.7",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.7",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.8",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.8",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.9",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.9",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.10",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.10",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "pion.11",
+   "objet": "qg_pion",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "plan",
+   "accroche": "crochet.11",
+   "etats": [
+    "nuit",
+    "matin"
+   ]
+  },
+  {
+   "id": "porte",
+   "objet": "qg_porte",
+   "en": [
+    1.79,
+    0.0
+   ],
+   "lacet": -1.5708,
+   "etats": [
+    "nuit"
+   ]
+  },
+  {
+   "id": "dehors",
+   "objet": "qg_dehors_nuit",
+   "en": [
+    -2.45,
+    -0.35
+   ],
+   "lacet": 1.5708,
+   "etats": [
+    "nuit"
+   ]
+  },
+  {
+   "id": "sac.nuit",
+   "objet": "poste_sac",
+   "en": [
+    1.3,
+    0.85
+   ],
+   "lacet": -0.6,
+   "etats": [
+    "nuit"
+   ]
+  }
+ ]
+}
