@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Banc d'essai : les castors au travail au barrage</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, banc d'essai du lot T2 du pont : les castors au travail au barrage (Copeau ronge et taille la grosse poutre du vieux pont, Brindille plonge, cale sous l'eau, repêche une planche et la pousse vers la berge, Firmin dirige et montre son plan, les trois castors boudent). Le barrage remonté d'après le plan : grosse poutre en bas, fagots dessus, boue entre, pierres devant ; on touche une chose puis un piquet ; un cran de plus par bonne pose, la mauvaise place revient en douceur.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <span class="groupe" id="vues"><button data-vue="large">Le lieu</button><button data-vue="chantier">Chantier</button><button data-vue="piquets">Piquets</button><button data-vue="berge">Berge</button></span>
+      <span class="groupe" id="gestes"><button data-g="tailler">Copeau taille</button><button data-g="caler">Brindille cale</button><button data-g="repecher">Brindille repêche</button><button data-g="diriger">Firmin dirige</button><button data-g="plan">Le plan</button><button data-g="bouder">Ils boudent</button></span>
+      <span class="groupe"><button id="mots">Mots d'essai</button><button id="recommencer">Recommencer</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/chantier.ts"></script>
+  </body>
+</html>
