@@ -8,17 +8,17 @@ import numpy as np
 
 from fabrique.base import Bo, C, Cy, E, V, Ry
 from fabrique.ouvrage import Objet
-from objets._grottes import roche, roche_douce
+from objets._grottes import roche
 
 PLAQUE = (0.46, 0.22)       # une plaque (largeur, hauteur)
 HP = 1.02                   # la hauteur du milieu des plaques (Plume : 90 cm ; Mamie lit de plus bas encore)
 TOURNE = 0.5                # chaque plaque est tournée vers sa galerie (rad)
 
 
-def decrire(doux=False):
-    o = Objet('grottes_carrefour' + ('_doux' if doux else ''), 'Le carrefour aux deux plaques', image=512, mode='assemble', lisse=False)
+def decrire():
+    o = Objet('grottes_carrefour', 'Le carrefour aux deux plaques', image=512, mode='assemble', lisse=False)
     K = o.couleurs(roche='#6E675D', clair='#857D70', sombre='#514B43', bois='#8A6A44', bois2='#6E5234', fer='#3D4148')
-    R = roche_douce(0.0, 2.4, pied='#6E655B', sommet='#948A7D') if doux else roche(K['roche'], K['clair'], K['sombre'])
+    R = roche(K['roche'], K['clair'], K['sombre'])
     g = np.random.default_rng(11)
     # Le pilier : trois blocs empilés qui montent jusqu'à la voûte.
     for k, (y, r) in enumerate(((0.45, 0.5), (1.25, 0.42), (2.0, 0.48))):
