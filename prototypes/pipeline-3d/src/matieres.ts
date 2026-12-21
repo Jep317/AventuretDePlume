@@ -29,10 +29,10 @@ export function nappe(f: Famille, b: number, a = 1, z = 2): Color {
   const s = b * b * (3 - 2 * b)
   return ton(f, a + (z - a) * s)
 }
-/** La perspective aérienne : d en mètres de la caméra habituelle du lieu ; 0 près, ~0,5 de brume au-delà de `loin`. */
-export function lointain(c: Color, d: number, pres = 25, loin = 140): Color {
+/** La perspective aérienne : d en mètres de la caméra habituelle du lieu ; 0 près, ~0,35 de brume au-delà de `loin`. */
+export function lointain(c: Color, d: number, pres = 40, loin = 160): Color {
   const t = Math.min(1, Math.max(0, (d - pres) / (loin - pres)))
-  return c.lerp(BRUME, 0.5 * t * t * (3 - 2 * t))
+  return c.lerp(BRUME, 0.35 * t * t * (3 - 2 * t))
 }
 /** Herbe, terre puis pierre selon la pente (0 plat, 1 à 45°), bords fondus ; b : un bruit doux (0 à 1). */
 export function pente(b: number, p: number, seuils: [number, number, number, number] = [0.65, 0.85, 1.05, 1.3]): Color {
@@ -40,3 +40,5 @@ export function pente(b: number, p: number, seuils: [number, number, number, num
   const m = (x: number, a: number, z: number) => { const t = Math.min(1, Math.max(0, (x - a) / (z - a))); return t * t * (3 - 2 * t) }
   return herbe.lerp(terre, m(p, seuils[0], seuils[1])).lerp(pierre, m(p, seuils[2], seuils[3]))
 }
+/** Le même ton, écrit '#rrggbb' (pour les fonctions communes qui prennent une couleur écrite). */
+export const hexton = (f: Famille, k: number): string => '#' + ton(f, k).getHexString()

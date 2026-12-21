@@ -2,13 +2,14 @@
 import numpy as np
 
 from fabrique.base import E, V
+from fabrique.matieres import hexton
 from fabrique.ouvrage import Objet
 
 
 def decrire():
     o = Objet('hutte_buisson', 'Un buisson à baies', image=128, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(f1='#4E8A3A', f2='#64A048', f3='#3E7432', baie='#C8303A')
+    K = o.couleurs(f1=hexton('feuillage', 1.2), f2=hexton('feuillage', 1.9), f3=hexton('feuillage', 0.7), baie=hexton('fleur', 0))
     g = np.random.default_rng(31)
     o.forme(E('coeur', None, V(0, 0.32, 0), V(0.55, 0.38, 0.5), couleur=K['f1'], maille=0.35))
     for i in range(8):

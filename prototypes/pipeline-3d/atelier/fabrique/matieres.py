@@ -30,6 +30,12 @@ def ton(famille, k):
     return r[i] * (1 - u) + r[i + 1] * u
 
 
+def hexton(famille, k):
+    """Le même ton, écrit '#rrggbb' (pour o.couleurs(...) et couleur=)."""
+    c = np.clip(np.round(ton(famille, k) * 255), 0, 255).astype(int)
+    return '#%02X%02X%02X' % tuple(c)
+
+
 def _doux(x):
     x = np.clip(x, 0, 1)
     return x * x * (3 - 2 * x)
@@ -46,14 +52,15 @@ def nappe(famille, a=1.0, z=2.0, taille=0.35, graine=0.0):
 def pierre(taille=0.3, mousse=0.0, haut=None, graine=0.0):
     """La pierre de l'île (bouche des grottes, piles, murets, rochers) : taches douces entre les tons 1 et 2, le
     dessous un ton plus sombre ; `mousse` (0 à 1) : de la mousse (herbe, ton 1) sur les faces du haut au-dessus de
-    `haut` (m, en y)."""
+    `haut` (m, en y ; ou une fonction de x, z)."""
     base = nappe('pierre', 0.9, 2.1, taille, graine)
 
     def f(P):
         col = base(P)
         if mousse > 0 and haut is not None:
-            m = _doux((P[:, 1] - haut) / 0.15) * _doux((bruit(P, taille * 0.8, graine + 2) - (1 - mousse)) / 0.15)
-            col = col * (1 - m[:, None]) + ton('herbe', 1.0) * m[:, None]
+            h = haut(P[:, 0], P[:, 2]) if callable(haut) else haut
+            m = _doux((P[:, 1] - h) / 0.15) * _doux((bruit(P, taille * 0.8, graine + 2) - (1 - mousse)) / 0.15)
+            col = col * (1 - m[:, None]) + ton('herbe', 0.8) * m[:, None]
         return col
     return f
 
@@ -106,7 +113,7 @@ def terre(taille=0.4):
     return nappe('terre', 1.0, 2.0, taille)
 
 
-def lointain(col, d, pres=25.0, loin=140.0):
+def lointain(col, d, pres=40.0, loin=160.0):
     """La perspective aérienne (même règle que src/matieres.ts) : col vers la brume selon la distance d."""
-    t = _doux((np.asarray(d, float) - pres) / (loin - pres)) * 0.5
+    t = _doux((np.asarray(d, float) - pres) / (loin - pres)) * 0.35
     return np.asarray(col) * (1 - t) + BRUME * t
