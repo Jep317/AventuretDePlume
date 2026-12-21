@@ -1160,3 +1160,40 @@ clairement le problème de chacun, et la question fermée « Qui est-ce que j'ai
 - *Robots* : `jouer-pont.cjs --voie A | B | BR | AB | BA` (ordinateur et Pixel 7).
 - *Limites* : la hutte inondée ne se voit pas vraiment (seul le barrage crevé) ; le chemin de l'est sans pont
   réparé passe par la passerelle dans un fondu ; Firmin est petit dans la vue du carrefour sur téléphone.
+
+### Les castors au travail au barrage (lot T2 du pont en trois voies, 21/12)
+
+Banc d'essai `chantier.html` (`src/chantier.ts`), au lieu de la hutte (`monterHutte`, 3e usage) : les gestes des trois castors
+et le chantier de la voie B, « monter le barrage d'après le plan » (« grosse poutre en bas, fagots dessus, boue entre, pierres
+devant »). Robot : `node outils/jouer-chantier.cjs [dossier] [--taille 915x412]` (les gestes, une mauvaise place, les quatre
+bonnes, en touchant l'image : OK en 1280x720 et 915x412).
+- **Commun, gestes du chantier (`mouvements.py`, `chantier()`, pour qui les demande dans `p.gestes`) :** `ronger` (penché sur le
+  bois, la tête pique et mordille de côté), `diriger` (le bras montre au loin puis balaie le chantier), `plan` (pose dosée :
+  les deux mains devant, à hauteur de poitrine ; la page pose la feuille entre les mains), `bouder` (pose dosée : bras
+  croisés, le gauche dessus, tête basse et détournée ; le dos tourné se fait au placement, pas dans le geste). Réglages dans
+  `AISANCE_CHANTIER`. Les trois castors les ont (`castor.py`).
+- **Commun, dans l'eau (`nage()`, pour tout nageur) :** `caler` (plonge, pousse trois fois vers le fond, remonte ; `fond='nager'`),
+  `pousser` (boucle : nager les bras tendus devant, pour pousser une chose ; la page la donne comme fond),
+  `repecher` (plonge, ramasse, remonte en tenant ; finit sur la pose de `pousser`). Contrôle : 36 sur 36 pour Firmin,
+  Brindille, Copeau (les plis de 3,3 à 3,5 cm sont ceux de `nager`, déjà connus).
+- **Objets :** `barrage_poutre` (une grosse poutre du vieux pont, 5,7 m, d'une berge à l'autre ; prises `bout.L/R` ; à reprendre
+  pour le tas de poutres du lot T1 à la deuxième fois), `barrage_boue`, `barrage_pierre` (prises deux-mains), et les couches que
+  la bonne pose fait apparaître au repère du barrage : `barrage_poutre` posée sur le seuil, `barrage_rang_fagots` (fait par
+  `couche(…, boue=False, y0=…)` de `_hutte.py`), `barrage_rang_boue`, `barrage_rang_pierres`. Mesures dans `_hutte.py`
+  (`POUTRE_H`, `DESSUS_*`, `PLACES_CHANTIER`).
+- **Commun, une place qu'on ne touche pas elle-même (`poser.ts`) :** les quatre places sont l'une sur l'autre ; le meuble
+  `barrage_chantier` déclare pour chacune une zone du même nom, un piquet planté devant le barrage avec une plaquette vierge
+  (étiquette du même nom). `Emplacements` touche et éclaire au survol la zone quand elle existe. Rien ne brille d'avance ;
+  les plaquettes restent vierges (bouton « Mots d'essai » du banc : des mots qui ne viennent PAS des fiches).
+- **Commun, l'eau du chantier (`barrage.ts`, `chantier(posees)`) :** montre les couches posées (meubles `rang.<place>`), cache
+  les crans du défi des fagots, monte le lac d'un cran par couche (poutre, fagots, boue) ; poutre + fagots + boue = fermé
+  (l'aval baisse) ; les pierres ne changent pas l'eau. `montrer(etat)` et `chantier()` partagent `niveaux(haut, eau)`.
+- *Propre au banc* : la règle (le plan de Firmin ; dans le jeu, le moteur juge, lot J2), les trajets des castors (la page
+  déplace : glisser, nager, pousser), les copeaux qui volent, la place des choses sur la berge, la planche repêchée.
+- *Pour J2* : ne plus montrer les crans de fagots au défi des fagots si le chantier suit (le rang de fagots les remplace) ;
+  choisir une vue où les choses et les piquets se voient ensemble (le banc passe de « berge » à « piquets ») ; mettre les
+  mots de position des fiches sur les plaquettes, ou les laisser vierges si l'enfant doit comprendre la position seule.
+- *Limites* : la nage n'avance pas d'elle-même ; pas d'éclaboussures ; Brindille « pousse » la chose sans que ses mains la
+  tiennent vraiment (pas de prise dans l'eau, rien n'est contrôlé là) ; la poutre glisse sur la berge sans rouler.
+- *Ce qui a coûté* : bouder (la main touchait la tête : tête moins baissée, bras plus bas), caler (les mains dans le museau :
+  les bras s'écartent au lieu de passer devant), trouver où toucher une chose sur un téléphone couché (la barre du banc cache le bas).

@@ -428,6 +428,95 @@ def caractere(p, N, k, ch, aise, leve, doigts):
             images += [(14 + 6 * i, rit(1.0)), (17 + 6 * i, rit(0.0))]
         images.append((60, N()))
         out.append(dict(nom='rire', genre='geste', quoi='il rit, plié en deux', images=images))
+    out += chantier(p, N, k, ch, aise, leve, doigts, voulus)
+    return out
+
+
+# ── Au chantier (les castors au barrage, 21/12, lot T2 du pont) : pour qui les demande dans p.gestes ──────────
+AISANCE_CHANTIER = dict(
+    ronger_penche=0.32,    # ronger : de combien le buste plonge vers la poutre
+    ronger_bras=0.75,      # les bras vont devant, vers le bois (le jeu peut y poser les mains)
+    plan_avant=1.05,       # tenir le plan ouvert : de combien les bras passent devant
+    plan_pli=0.95,         # le pli des coudes (le plan à hauteur de poitrine)
+    plan_ecart=0.05,       # de combien les mains restent écartées (la largeur du plan)
+    bouder_avant=0.45,     # bras croisés : de combien les bras passent devant le ventre
+    bouder_pli=1.45,       # le pli des coudes (les avant-bras l'un sur l'autre)
+    bouder_serre=0.22,     # de combien les bras se referment vers le milieu
+)
+
+
+def chantier(p, N, k, ch, aise, leve, doigts, voulus):
+    a = dict(AISANCE_CHANTIER, **aise)
+    out = []
+
+    # ronger : penché sur le bois, les bras devant, la tête pique et mordille de côté (les dents taillent).
+    def ronge(c, cote=0.0):
+        q = N()
+        _ajoute(q, 'hips', [(Xl, 0.14)], (0, -0.012 * k, -0.03 * k))
+        _ajoute(q, 'chest', [(Xl, a['ronger_penche'])])
+        _ajoute(q, 'head', [(Xl, 0.05 + 0.16 * c), (Yu, 0.12 * cote), (Zf, 0.05 * cote)])
+        _ajoute(q, 'tail', [(Xl, 0.35), (Yu, 0.15 * cote)])
+        for n, s in SIDES:
+            _ajoute(q, 'upperArm' + n, [(Xl, -a['ronger_bras']), (Zf, s * 0.1)])
+            _ajoute(q, 'foreArm' + n, [(ch[n], 0.45)])
+            _ajoute(q, 'ear' + n, [(Zf, s * 0.06 * c)])
+        return q
+    if 'ronger' in voulus:
+        images = [(0, N()), (12, ronge(0.0))]
+        for i in range(6):
+            cote = (-1.0, 1.0)[i % 2]
+            images += [(17 + 10 * i, ronge(1.0, cote)), (22 + 10 * i, ronge(0.2, cote * 0.5))]
+        images += [(84, ronge(0.0)), (100, N())]
+        out.append(dict(nom='ronger', genre='geste', quoi='il ronge et taille le bois, penché dessus', images=images))
+
+    # diriger : le chef de chantier. Le bras droit montre au loin puis balaie le chantier, la main gauche
+    # sur le côté, la tête suit, la queue bat d'entrain.
+    def dirige(u):
+        q = leve(N(), 'R', -1.0, a['pointer_haut'] + 0.25, 0.12, vrille=1.35, avant=0.6 + 0.8 * u)
+        doigts(q, 'R', ouverts=(1,))
+        _ajoute(q, 'upperArmL', [(Zf, 0.15)])
+        _ajoute(q, 'foreArmL', [(ch['L'], 0.35)])
+        _ajoute(q, 'chest', [(Yu, -0.18 + 0.3 * u), (Xl, -0.04)])
+        _ajoute(q, 'head', [(Yu, -0.15 + 0.3 * u), (Xl, -0.06)])
+        _ajoute(q, 'tail', [(Yu, 0.25 * (u - 0.5))])
+        return q
+    if 'diriger' in voulus:
+        out.append(dict(nom='diriger', genre='geste', quoi='il dirige le chantier : le bras montre, puis balaie',
+                        images=[(0, N()), (14, dirige(0.0)), (30, dirige(0.0)), (52, dirige(1.0)), (66, dirige(1.0)), (80, dirige(0.5)), (100, N())]))
+
+    # tenir le plan ouvert : les deux bras devant, à hauteur de poitrine, les mains écartées ; la tête baisse
+    # vers le plan. Pose dosée (le jeu pose le plan entre les mains).
+    def plan(u):
+        q = N()
+        for n, s in SIDES:
+            leve(q, n, s, -0.45 * u - 1.0 * (1 - u), a['plan_pli'] * u, vrille=0.9 * u, avant=a['plan_avant'] * u)
+            _ajoute(q, 'upperArm' + n, [(Yu, s * a['plan_ecart'] * u)])
+            _ajoute(q, 'hand' + n, [(ch[n], -0.25 * u)])
+        _ajoute(q, 'head', [(Xl, 0.18 * u)])
+        _ajoute(q, 'chest', [(Xl, 0.03 * u)])
+        return q
+    if 'plan' in voulus:
+        out.append(dict(nom='plan', genre='pose', quoi='il tient son plan ouvert devant lui et le regarde',
+                        images=[(0, N()), (12, plan(0.5)), (24, plan(1.0))]))
+
+    # bouder : bras croisés (le gauche par-dessus), tête basse et détournée, oreilles basses, queue tombée.
+    # Le dos tourné se fait au placement (le lacet du tableau), pas ici. Pose dosée.
+    def boude(u):
+        q = N()
+        for n, s in SIDES:
+            haut = 0.06 if n == 'L' else -0.06             # le bras gauche passe au-dessus du droit
+            _ajoute(q, 'upperArm' + n, [(Xl, -(a['bouder_avant'] + haut) * u), (Zf, -s * 0.05 * u)])
+            _ajoute(q, 'foreArm' + n, [(ch[n], (a['bouder_pli'] + haut) * u)])
+            _ajoute(q, 'upperArm' + n, [(Yu, s * a['bouder_serre'] * u)])
+            doigts(q, n, ouverts=())
+            _ajoute(q, 'ear' + n, [(Zf, s * 0.14 * u)])
+        _ajoute(q, 'chest', [(Xl, 0.05 * u), (Yu, 0.12 * u)])
+        _ajoute(q, 'head', [(Xl, 0.08 * u), (Yu, 0.3 * u)])
+        _ajoute(q, 'tail', [(Xl, 0.45 * u)])
+        return q
+    if 'bouder' in voulus:
+        out.append(dict(nom='bouder', genre='pose', quoi='il boude : bras croisés, tête basse et détournée',
+                        images=[(0, N()), (12, boude(0.5)), (24, boude(1.0))]))
     return out
 
 
@@ -494,6 +583,47 @@ def nage(p, N, aise, k, ch):
         _ajoute(q, 'chest', [(Xl, 0.05 * b)])
         _ajoute(q, 'head', [(Xl, -0.05 * b)])
         return q
+    # caler : il plonge au pied du barrage et pousse des deux pattes vers le fond, trois fois (il cale une pierre,
+    # une poutre), puis remonte.
+    def cale(c):
+        q = pique(1.0, 0.1, 0.8 * k)
+        for n, s in SIDES:
+            _ajoute(q, 'upperArm' + n, [(Zf, s * (0.3 + 0.2 * c)), (Xl, -0.1 - 0.2 * c)])
+            _ajoute(q, 'foreArm' + n, [(ch[n], -0.2 - 0.4 * c)])
+        _ajoute(q, 'tail', [(Xl, 0.3 * c)])
+        return q
+    images = [(0, nageur(0.0)), (10, pique(0.5, 0.6, 0.05 * k)), (18, pique(1.0, 1.3, 0.2 * k)), (24, pique(1.0, 0.0, 0.45 * k)), (34, cale(0.0))]
+    for i in range(3):
+        images += [(42 + 16 * i, cale(1.0)), (50 + 16 * i, cale(0.0))]
+    images += [(96, pique(0.4, 0.2, 0.45 * k)), (114, nageur(0.0))]
+    out.append(dict(nom='caler', genre='geste', pieds='libres', fond='nager', quoi='il plonge et cale quelque chose au fond, puis remonte',
+                    images=images))
+
+    # pousser : il nage en poussant devant lui ce qu'il tient (une planche repêchée, un fagot) : les bras tendus
+    # devant le museau, seules les jambes battent. Boucle.
+    def pousse(c):
+        q = nageur(c)
+        for n, s in SIDES:
+            _ajoute(q, 'upperArm' + n, [(Xl, -0.8)])
+            _ajoute(q, 'foreArm' + n, [(ch[n], -0.55)])
+        return q
+    images = [(0, pousse(0.0))]
+    for i in range(4):
+        images.append((8 + 15 * i, pousse(1.0 if i % 2 == 0 else -1.0)))
+    images.append((68, pousse(0.0)))
+    out.append(dict(nom='pousser', genre='boucle', pieds='libres', quoi='il nage en poussant quelque chose devant lui', images=images))
+
+    # repêcher : il plonge, ramasse quelque chose au fond et remonte en le tenant devant lui (finit en « pousser »).
+    def ramene(u, bas):
+        q = pique(u, 0.0, bas)
+        for n, s in SIDES:
+            _ajoute(q, 'upperArm' + n, [(Xl, -0.8 * (1 - u) - 0.4 * u)])
+            _ajoute(q, 'foreArm' + n, [(ch[n], -0.55 * (1 - u))])
+        return q
+    out.append(dict(nom='repecher', genre='geste', pieds='libres', fond='nager', quoi='il plonge, ramasse quelque chose au fond et remonte en le tenant',
+                    images=[(0, nageur(0.0)), (10, pique(0.5, 0.6, 0.05 * k)), (18, pique(1.0, 1.3, 0.2 * k)), (24, pique(1.0, 0.0, 0.45 * k)),
+                            (40, pique(1.0, 0.0, 0.85 * k)), (50, ramene(1.0, 0.85 * k)), (70, ramene(0.5, 0.4 * k)), (88, pousse(0.0))]))
+
     out.append(dict(nom='queue', genre='geste', quoi='coup de queue : il la lève et la rabat d\'un coup sur le sol',
                     images=[(0, N()), (12, queue(1.1, 1.0)), (18, queue(1.15, 1.0)), (21, queue(-0.08, -0.4)), (26, queue(0.05, 0.0)), (44, N())]))
     return out

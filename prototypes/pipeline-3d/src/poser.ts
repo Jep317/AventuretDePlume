@@ -23,6 +23,18 @@ export class Emplacements {
   /** `longueur` : la longueur de la chose posée (la zone qu'on touche la couvre) ; `genre` : `place` ou `fente`. */
   constructor(readonly meuble: Objet, longueur = 0.5, genre: 'place' | 'fente' = 'place') {
     this.places = meuble.fiche.prises.filter((p) => p.genre === genre).map((p) => {
+      // Une place qu'on ne peut pas toucher elle-même (les couches du barrage, l'une sur l'autre) : le meuble déclare une
+      // zone du même nom (le piquet à plaquette du chantier) ; on touche la zone, et c'est elle qui s'éclaire au survol.
+      const z = meuble.fiche.zones?.[p.nom]
+      if (z) {
+        const zone = new Mesh(new BoxGeometry(2 * z.demi[0], 2 * z.demi[1], 2 * z.demi[2]), new MeshBasicMaterial({ visible: false }))
+        zone.position.set(...z.centre)
+        const lueur = new Mesh(new BoxGeometry(2 * z.demi[0], 2 * z.demi[1], 2 * z.demi[2]), new MeshBasicMaterial({ color: '#FFD36B', transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false }))
+        lueur.position.copy(zone.position)
+        lueur.visible = false
+        meuble.racine.add(zone, lueur)
+        return { nom: p.nom, zone, lueur }
+      }
       const long = new Vector3(...(p.long ?? [1, 0, 0])).normalize()
       const large = p.largeur ?? 0.12
       const q = new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), long)
