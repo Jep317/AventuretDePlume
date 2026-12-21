@@ -409,7 +409,7 @@ function image(dt: number): void {
 }
 R.renderer.setAnimationLoop(() => {
   const now = performance.now()
-  const dt = Math.min((now - avant) / 1000, 0.1)
+  const dt = Math.min(Math.max((now - avant) / 1000, 0), 0.1)     // jamais négatif (Android)
   avant = now
   image(dt * (params.has('vite') ? 8 : 1))
   R.renderer.render(R.monde, R.camera)

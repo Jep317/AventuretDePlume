@@ -484,7 +484,8 @@ let avant = performance.now()
 let vues = 0
 let depuis = avant
 function boucle(now: number): void {
-  const dt = Math.min((now - avant) / 1000, 0.1)
+  // Sur Android, l'heure de la première image peut être plus ancienne que « avant » : jamais de temps négatif.
+  const dt = Math.min(Math.max((now - avant) / 1000, 0), 0.1)
   avant = now
   temps.max = String(duree())
   if (joue) t = (t + dt * vitesse) % duree()
