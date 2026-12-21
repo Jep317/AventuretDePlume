@@ -278,9 +278,9 @@ export class DonnerGlisser implements Geste {
     const tenuR = t >= T.serre && t < T.ouvre
     if (t < T.part) { /* main libre */ } else if (t < T.pose) {
       const a = entre(t, T.part, T.devant)
-      // De près : la tête n'est pas loin (de la longueur des doigts, la main passe dans la tête de Plume). Les doigts
-      // effleurent donc la lettre en arrivant (2 à 6 images) : le chemin d'approche est à reprendre (README, Carnet).
-      this.tenir(R, objet, a, 1 - entre(t, T.devant, T.pose), 0, 0.03, true)
+      // Sans retrait : en reculant le long des doigts, l'avant-bras de Plume passait dans sa tête (pouce allongé).
+      // Les doigts effleurent encore la chose en arrivant (0,2 s, 4 mm) : chemin d'approche à reprendre (README, Carnet).
+      this.tenir(R, objet, a, 0, 0, 0.03, true)
     } else if (t < T.ouvre) this.tenir(R, objet, 1, 0, entre(t, T.pose, T.serre))
     else if (t < T.ouvre2) this.tenir(R, objet, 1, 0, 1 - entre(t, T.ouvre, T.ouvre2))
     else if (t < T.revenu) {
