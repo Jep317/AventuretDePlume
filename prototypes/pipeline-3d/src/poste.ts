@@ -110,7 +110,7 @@ cadrer(params.get('vue') ?? 'face')
 let avant = performance.now()
 renderer.setAnimationLoop(() => {
   const now = performance.now()
-  const dt = Math.min(Math.max((now - avant) / 1000, 0), 0.1)     // jamais négatif (Android)
+  const dt = Math.min(Math.max((now - avant) / 1000, 0), 0.2)     // jamais négatif (Android) ; plafond 0,2 s : une machine lente saute des images sans ralentir l'histoire
   avant = now
   if (joue) { t = (t + dt * vitesse) % geste.duree; poser() }
   renderer.render(monde, camera)

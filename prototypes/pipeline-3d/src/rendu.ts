@@ -4,7 +4,7 @@
 // La lumière et la caméra restent au jeu ; tout ce qui a une forme vient de l'atelier.
 import {
   AmbientLight, CircleGeometry, Color, DirectionalLight, HemisphereLight, Mesh, MeshStandardMaterial,
-  PCFSoftShadowMap, PerspectiveCamera, Scene, SRGBColorSpace, Texture, WebGLRenderer,
+  PCFShadowMap, PCFSoftShadowMap, PerspectiveCamera, Scene, SRGBColorSpace, Texture, WebGLRenderer,
 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Tableau } from './tableau'
@@ -33,7 +33,12 @@ export interface Rendu {
 /** Une pièce de la poste : lumière de la fenêtre à gauche, sol de bois (`sansSol` : le décor apporte le sien). */
 export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
   const renderer = new WebGLRenderer({ canvas, antialias: true })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  // La finesse de l'image : au plus 1,5 pixel de rendu par point d'écran (au-delà, sur un écran Windows à 200 %
+  // ou un téléphone, on paie le double de pixels pour une différence invisible), puis `cadence` la baisse si la
+  // machine n'arrive pas à suivre (voir plus bas).
+  const params = new URLSearchParams(location.hash.slice(1))
+  let finesse = Math.min(devicePixelRatio, 1.5)
+  renderer.setPixelRatio(finesse)
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFSoftShadowMap
   const monde = new Scene()
@@ -71,6 +76,7 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
     t.flipY = false
     t.anisotropy = renderer.capabilities.getMaxAnisotropy()
     t.needsUpdate = true
+    renderer.initTexture(t)          // envoyée à la carte graphique tout de suite, pas au premier regard (à-coup)
     return t
   }
 
@@ -102,5 +108,48 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
   }
   addEventListener('resize', taille)
   taille()
-  return { renderer, monde, camera, orbit, image, habiller, cadrer }
+
+  // ─── La cadence (né le 21/12 : « l'image est saccadée ou lente » sur un PC Windows) ──────────────
+  // Une chaîne d'images à part, qui ne touche à aucune page : elle mesure l'écart entre deux images ; si, sur une
+  // seconde, la médiane dépasse 22 ms (moins de 45 images par seconde), on baisse la finesse d'un cran (1,5 → 1,25
+  // → 1 → 0,75), puis, en dernier, on adoucit moins les ombres et on réduit leur carte. On ne remonte jamais : mieux
+  // vaut une image un peu moins fine que des à-coups qui reviennent. `#qualite=max` coupe ce réglage ; `#fps`, ou la
+  // touche F du clavier (l'aperçu dans Claude ne transmet pas le #), affiche la cadence et la finesse en haut à gauche.
+  const auto = params.get('qualite') !== 'max'
+  const compteur = document.body.appendChild(document.createElement('div'))
+  compteur.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99;font:12px monospace;background:#0008;color:#fff;padding:2px 6px;border-radius:4px;pointer-events:none'
+  compteur.hidden = !params.has('fps')
+  addEventListener('keydown', (e) => { if (e.key === 'f' || e.key === 'F') compteur.hidden = !compteur.hidden })
+  const debut = performance.now()
+  let ecarts: number[] = [], avant = 0, depuis = 0, ombresDouces = true
+  const cran = (): boolean => {
+    if (finesse > 0.76) { finesse = Math.max(0.75, Math.round((finesse - 0.25) * 4) / 4); renderer.setPixelRatio(finesse); taille(); return true }
+    if (ombresDouces) {
+      ombresDouces = false
+      renderer.shadowMap.type = PCFShadowMap
+      soleil.shadow.mapSize.set(1024, 1024)
+      soleil.shadow.map?.dispose()
+      soleil.shadow.map = null
+      monde.traverse((o) => { const m = (o as Mesh).material; if (m) for (const x of [m].flat()) x.needsUpdate = true })
+      return true
+    }
+    return false
+  }
+  const veille = (now: number): void => {
+    requestAnimationFrame(veille)
+    const e = now - avant
+    avant = now
+    if (e <= 0 || e > 1000) return         // onglet caché, chargement : rien à apprendre
+    ecarts.push(e)
+    if (now - depuis < 1000) return
+    depuis = now
+    const tri = ecarts.sort((a, b) => a - b), med = tri[tri.length >> 1]
+    ecarts = []
+    compteur.textContent = `${Math.round(1000 / med)} i/s · finesse ${finesse}${ombresDouces ? '' : ' · ombres simples'}`
+    if (auto && tri.length >= 4 && med > 22 && now - debut > 3000) cran()
+  }
+  requestAnimationFrame(veille)
+  const R = { renderer, monde, camera, orbit, image, habiller, cadrer }
+  ;(window as unknown as { rendu: Rendu }).rendu = R          // pour le banc de fluidité (outils/fluidite.cjs)
+  return R
 }

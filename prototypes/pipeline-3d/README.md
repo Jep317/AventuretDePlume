@@ -597,6 +597,22 @@ mauvaise ; retour au plan large à la fin. Les textes « temps » ne vont plus q
 - Contrôles : aucun tableau jugé ni geste n'a changé ; sacoche et tri case 0 rejoués, mêmes résultats qu'avant
   (vérifié sur la branche du lot B). Pixel 7 émulé et 844x390 sans erreur.
 
+### La fluidité (21/12, « l'image est saccadée ou lente » sur un PC Windows)
+
+- **Diagnostic** (banc `outils/fluidite.cjs`) : l'animation elle-même est juste (clés à 30 i/s interpolées,
+  pas de temps réel, l'avancée d'une image coûte < 1 ms de JS). Le coût est dans le **rendu** : les ombres
+  douces triplent le temps d'une image (sans carte graphique : 560 → 180 ms à l'arrivée, 730 → 160 ms à la
+  poste), et il croît avec le nombre de pixels (finesse 2 sur un écran à 200 % = 4 fois plus qu'à 1).
+  Les objets qui portent ombre (45 au quai) pèsent peu.
+- **Fait, commun (`rendu.ts`)** : finesse plafonnée à 1,5 ; **cadence** qui baisse la finesse d'un cran
+  (1,5 → 1,25 → 1 → 0,75) puis simplifie les ombres si la médiane d'une seconde passe sous 45 i/s (jamais
+  remontée) ; textures envoyées à la carte graphique dès leur chargement (pas d'à-coup à la première
+  apparition) ; touche F ou `#fps` : cadence et finesse affichées ; `#qualite=max` coupe le réglage.
+  Dans les pages : pas de temps plafonné à 0,2 s au lieu de 0,1 s, pour qu'une machine lente saute des
+  images au lieu de ralentir l'histoire.
+- **Mesure sans carte graphique** (médiane entre deux images) : arrivée 153 → 111 ms, poste 405 → 190 ms,
+  par la seule cadence. Les vraies millisecondes d'un PC sont à lire avec la touche F.
+
 ## Ce qui est commun, ce qui est propre à un personnage
 
 - **Commun** (aucun nom de personnage dedans) : toute la fabrique, la bibliothèque de mouvements,
