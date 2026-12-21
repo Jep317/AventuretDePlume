@@ -10,19 +10,34 @@ export const MER = -4.0
 export const VOIE_Z = -0.45
 export const PASSE_Z = 0.86, PASSE_H = 0.35
 
-/** La ligne de la rivière : son milieu en x pour chaque z (droite sous le pont, elle serpente ailleurs). */
+/** Où naît la rivière : sur le flanc de la montagne du Grand Sapin, d'où elle descend en cascades. */
+export const SOURCE_Z = -98
+
+/** La ligne de la rivière : son milieu en x pour chaque z (droite sous le pont, elle serpente ailleurs, et
+ *  remonte en amont vers le flanc de la montagne du Grand Sapin). */
 export function centre(z: number): number {
-  if (z < -7) { const u = -z - 7; return -2.8 * doux(0, 14, u) + 5.0 * doux(16, 36, u) }
-  if (z > 7) { const u = z - 7; return 3.4 * doux(0, 16, u) - 2.2 * doux(20, 42, u) }
+  if (z < -7) {
+    const u = -z - 7
+    return -3.0 * doux(0, 10, u) + 4.6 * doux(9, 20, u) - 3.4 * doux(19, 30, u) + 2.2 * doux(30, 40, u) + 15 * doux(36, 91, u) + 1.5 * Math.sin(u * 0.22) * doux(40, 55, u)
+  }
+  if (z > 7) { const u = z - 7; return 3.4 * doux(0, 12, u) - 4.6 * doux(12, 26, u) + 3.0 * doux(26, 40, u) - 1.5 * doux(40, 55, u) }
   return 0
 }
-/** La largeur de l'eau. */
-export const largeur = (z: number): number => 7.8 + 1.6 * Math.sin(z * 0.19 + 1) * doux(7, 12, Math.abs(z))
-/** Le niveau de l'eau : plat sous le pont, un petit rapide en amont, puis la pente douce vers la mer. */
+/** La largeur de l'eau : elle s'amincit en montant vers la source. */
+export const largeur = (z: number): number =>
+  (7.8 + 1.4 * Math.sin(z * 0.23 + 1) * doux(7, 12, Math.abs(z))) * (1 - 0.72 * doux(-30, -95, z))
+
+/** Les rapides : [z, hauteur de la marche] ; en amont ils se rapprochent et grandissent (cascades). */
+export const RAPIDES: [number, number][] = [[16, 0.4], [28, 0.45], [-11, 0.55], [-21, 0.6], [-31, 0.65], [-43, 0.8], [-52, 1.2], [-59, 1.6], [-66, 2.0], [-72, 2.4], [-78, 2.8], [-84, 3.2], [-90, 3.6], [-95, 3.0]]
+/** Le niveau de l'eau : plat sous le pont, par marches (les rapides) vers l'amont, et la pente vers la mer en aval. */
 export function niveau(z: number): number {
-  if (z < -8) return EAU + 0.45 * doux(-9.2, -11, z) + 0.03 * Math.max(0, -z - 11)
-  if (z > 9) return Math.max(MER - 0.05, EAU - 0.05 * (z - 9))
-  return EAU
+  let n = EAU
+  for (const [zr, h] of RAPIDES) {
+    if (zr < 0) n += h * doux(zr + 0.7, zr - 0.7, z)
+    else n -= h * doux(zr - 0.7, zr + 0.7, z)
+  }
+  n += 0.02 * Math.max(0, -z - 9) - 0.045 * Math.max(0, z - 9)
+  return Math.max(MER - 0.05, n)
 }
 
 // ─── Les chemins des piétons : ils arrivent au passage du pont (z = 0,86, 25 cm plus haut que la voie) ──────────
@@ -83,7 +98,9 @@ function montagnes(x: number, z: number): number {
 
 /** La hauteur du terrain partout : le sol, entaillé par la rivière (berges à 45°, lit en creux). */
 export function hauteur(x: number, z: number): number {
-  const c = centre(z), d = Math.abs(x - c), demi = largeur(z) / 2, n = niveau(z)
+  const k = doux(SOURCE_Z - 1, SOURCE_Z + 3, z)                      // au-delà de la source : plus de lit
+  if (k <= 0) return sol(x, z)
+  const c = centre(z), d = Math.abs(x - c), demi = (largeur(z) / 2) * k, n = Math.min(niveau(z), sol(c, z) - 0.9)
   const pres = doux(6, 10, Math.abs(z))                              // près du pont, la berge est nette
   const lit = n - 0.1 - 0.75 * (1 - (d / demi) ** 2)
   if (d < demi) return lit

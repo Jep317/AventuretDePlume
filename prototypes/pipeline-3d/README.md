@@ -778,4 +778,7 @@ du petit train, montrée à Jérémie avant le reste du décor (il voulait un vi
   « réparé » : le train ne passe qu'alors. Constantes communes : `atelier/objets/_riviere.py` et `pont.py`.
 - *Ce qui a coûté* : la page de la maquette était juste (pont, train), mais plate : refaire le sol en relief. Le terrain
   n'ajoute presque rien au poids (calculé dans la page) ; l'ancienne berge peinte de l'atelier (2048²) est retirée.
+- *La rivière* (Jérémie, 13 h 38) : jamais en ligne droite ; elle **naît sur le flanc de la montagne** et en descend par
+  des marches (`RAPIDES` : [z, hauteur], de plus en plus hautes vers la source). Chaque marche = un ruban `chute`
+  (eau vive blanche) + un ruban `ecume` en aval + des rochers. Le niveau de l'eau reste sous les berges (`nv`).
 - *Propre à la scène* : la forme du vallon, les cadrages, la tranchée de la voie.

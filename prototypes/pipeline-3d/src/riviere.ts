@@ -11,7 +11,7 @@ import { Camera } from './camera'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
 import { Eau, coulerTout } from './eau'
 import { bosquet, rochers, semer, terrain } from './relief'
-import { centre, EAU, hauteur, largeur, MER, niveau, SOMMET, surChemin, teinte, VOIE_Z } from './riviere-relief'
+import { centre, EAU, hauteur, largeur, MER, niveau, RAPIDES, SOMMET, SOURCE_Z, surChemin, teinte, VOIE_Z } from './riviere-relief'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import './page.css'
@@ -60,12 +60,21 @@ mer.position.set(0, MER - 0.02, 0)
 R.monde.add(mer)
 
 // ─── La rivière : une nappe qui coule, un rapide en amont, l'écume derrière les piles et au rapide ─
-const ligne = (z0: number, z1: number, pas = 0.5) => { const p: Vector3[] = []; for (let z = z0; z <= z1; z += pas) p.push(new Vector3(centre(z), niveau(z), z)); return p }
-const pts = ligne(-150, 75)
-const eaux = [
-  new Eau(pts, { largeur: pts.map((p) => largeur(p.z) + 0.8), vitesse: 0.45, motif: 1.6 }),
-  new Eau(ligne(-11.8, -8.6, 0.2).map((p) => p.setY(p.y + 0.012)), { genre: 'ecume', largeur: largeur(-10) - 0.6, vitesse: 1.0, motif: 0.6 }),
-]
+// le niveau de l'eau, jamais au-dessus du terrain des berges (en montagne, la rivière est encaissée)
+const nv = (z: number) => Math.min(niveau(z), hauteur(centre(z) + largeur(z) / 2 + 2.5, z) - 0.6, hauteur(centre(z) - largeur(z) / 2 - 2.5, z) - 0.6)
+const ligne = (z0: number, z1: number, pas = 0.5) => { const p: Vector3[] = []; for (let z = z0; z <= z1; z += pas) p.push(new Vector3(centre(z), nv(z), z)); return p }
+const pts = ligne(SOURCE_Z + 1, 75, 0.25)
+const eaux = [new Eau(pts, { largeur: pts.map((p) => largeur(p.z) + 0.8), vitesse: 0.5, motif: 1.6 })]
+// L'écume de chaque rapide : sur la marche et juste en aval ; plus large et plus vive en montagne (cascades).
+for (const [zr, h] of RAPIDES) {
+  const s = zr < 0 ? 1 : -1                                    // vers l'aval
+  const ecume = ligne(Math.min(zr - 0.9 * s, zr + (1.6 + h) * s), Math.max(zr - 0.9 * s, zr + (1.6 + h) * s), 0.2).map((p) => p.setY(p.y + 0.02))
+  eaux.push(new Eau(ecume, { genre: 'ecume', largeur: ecume.map((p) => largeur(p.z) * 0.92), vitesse: 0.9 + h * 0.4, motif: 0.6 }))
+  // la marche elle-même : de l'eau vive, blanche et rapide, qui passe par-dessus
+  const marche = ligne(Math.min(zr - 0.8 * s, zr + 0.8 * s), Math.max(zr - 0.8 * s, zr + 0.8 * s), 0.1).map((p) => p.setY(p.y + 0.015))
+  if (s > 0) marche.reverse()
+  eaux.push(new Eau(marche.reverse(), { genre: 'chute', largeur: marche.map((p) => largeur(p.z) * 0.96), vitesse: 1.2 + h * 0.3, motif: 0.5, couleur: '#9CCFE3', opacite: 0.9 }))
+}
 for (const x of [-1.75, 1.75]) {
   const sillage = [0, 1, 2, 3, 4, 5].map((k) => new Vector3(x + Math.sin(k * 0.8) * 0.15, EAU + 0.012, 1.55 + k * 0.55))
   eaux.push(new Eau(sillage, { genre: 'ecume', largeur: [0.75, 0.9, 1.0, 0.9, 0.7, 0.4], vitesse: 0.55, motif: 0.7 }))
@@ -75,8 +84,10 @@ for (const e of eaux) R.monde.add(e.mesh)
 
 // ─── Rochers, arbres, forêts lointaines, la lanterne du Grand Sapin ───────────────────────────────
 const dansRiviere = (x: number, z: number, m = 0) => Math.abs(x - centre(z)) < largeur(z) / 2 + m
+const auxRapides: [number, number, number][] = RAPIDES.flatMap(([zr, h], i) => [-0.38, -0.1, 0.2, 0.42].map((f, j) => [centre(zr) + f * largeur(zr) + ((i + j) % 3 - 1) * 0.2, zr + ((j % 2) - 0.5) * 0.8, (0.28 + 0.12 * h) * (j % 2 ? 1 : 0.8)] as [number, number, number]))
+const source: [number, number, number][] = [[-2.5, 0, 1.6], [2.2, -1, 1.8], [0.4, -2.8, 2.2], [-1.2, -1.8, 1.2], [3.5, 1.5, 1.0]].map(([dx, dz, r]) => [centre(SOURCE_Z + 2) + dx, SOURCE_Z + 1 + dz, r])
 R.monde.add(rochers([
-  [-3.2, -10.2, 0.45], [2.9, -10.6, 0.5], [0.6, -11.3, 0.35], [-1.4, -9.6, 0.3], [3.6, -14, 0.6], [-4.2, -16, 0.7],
+  ...auxRapides, ...source,
   [4.1, 6.5, 0.45], [-4.0, 9.0, 0.5], [5.4, 13, 0.6], [-6.5, -9.5, 0.8], [-7.5, -11, 0.6], [8.5, -6, 0.7], [9.5, 3.8, 0.5],
   ...semer(30, -30, 30, -40, 28, (x, z) => !dansRiviere(x, z, 1.5) && Math.abs(z - VOIE_Z) > 2.5 && !surChemin(x, z, 0.8) && Math.hypot(x, z) > 9, 5).map(([x, z], i) => [x, z, 0.3 + (i % 5) * 0.15] as [number, number, number]),
 ], hauteur))
@@ -152,10 +163,11 @@ const VUES: Record<string, [number[], string, number?]> = {
   pont: [[-4.6, 1.5, 6.2, 0.2, -0.3, 0.2], 'Le pont de près : la voie côté amont, le passage des piétons surélevé côté aval, les cinq emplacements des planches', 45],
   aval: [[0.4, 0.4, 13.5, 0.0, -0.4, -1.0], 'Le pont vu de l\'aval, depuis l\'eau : les piles, l\'écume, les rails qui pendent', 45],
   est: [[9.0, 2.6, 6.0, -3.0, -0.4, -1.6], 'Depuis la rive est : le chemin qui arrive au passage, le pont, le moulin, la voie qui vient de la gare', 50],
+  amont: [[8, 4, -5, -1, -1, -24], 'La rivière en amont : elle serpente et descend par des rapides depuis la montagne', 50],
   loin: [[-26, 42, 62, 12, 0, -70], 'L\'île vue de haut : la rivière du moulin entre ses collines, la montagne du Grand Sapin et sa lanterne, la mer', 50],
   train: [[-11.5, 1.7, 4.0, -7.0, 0.6, -0.4], 'Le petit train sur la rive ouest, à l\'échelle de Plume', 45],
 }
-const NOMS_VUES: Record<string, string> = { large: 'Plan large', pont: 'Pont', aval: 'D\'aval', est: 'Rive est', loin: 'Vue de haut', train: 'Train' }
+const NOMS_VUES: Record<string, string> = { large: 'Plan large', pont: 'Pont', aval: 'D\'aval', est: 'Rive est', amont: 'Rapides', loin: 'Vue de haut', train: 'Train' }
 $('#vues').innerHTML = Object.keys(VUES).map((k) => `<button data-vue="${k}" title="${VUES[k][1]}">${NOMS_VUES[k]}</button>`).join('')
 function cadrer(nom: string): void {
   const [v, , fov] = VUES[nom] ?? VUES.large
