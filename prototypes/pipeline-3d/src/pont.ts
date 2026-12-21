@@ -439,7 +439,9 @@ canvas.addEventListener('pointerup', (e) => {
 
 // ─── L'image ─────────────────────────────────────────────────────────────────────────────────────
 const masque = new Masque()
-masque.preparer([pont.racine, M('repare').racine, M('casse').racine, M('moulin').racine], () => false)
+// Seul le moulin peut gêner : le pont est le sujet du tableau, on ne le cache jamais (Jérémie, 21/12 : des morceaux
+// disparaissaient quand la caméra bougeait, la ligne de visée passait dans les grandes boîtes des travées).
+masque.preparer([M('moulin').racine], () => false)
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
 function image(dt: number): void {
   horloge += dt

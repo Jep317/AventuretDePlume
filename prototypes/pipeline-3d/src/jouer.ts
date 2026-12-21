@@ -88,8 +88,10 @@ $('#plein').hidden = !peutPlein
 $('#plein').onclick = () => (document.fullscreenElement ? void document.exitFullscreen() : pleinEcran())
 $('#maison').onclick = () => location.assign(MAISON)
 
-ecran('Les aventures de Plume')
-charger(0)
+// `#tableau=pont` : commencer à ce tableau (pour essayer le dernier sans rejouer tout le prologue).
+const depart = Math.max(0, TABLEAUX.findIndex((t) => t.page === `${params.get('tableau')}.html`))
+ecran(depart ? TABLEAUX[depart].titre ?? null : 'Les aventures de Plume')
+charger(depart)
 
 // Pour le robot (outils/jouer-prologue.cjs).
 declare global { interface Window { prologue: unknown } }

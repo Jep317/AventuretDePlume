@@ -1106,3 +1106,4 @@ branchés sur le moteur ; enchaîné dans `jouer.html` après le choix du soir (
 - *Limites* : Plume ne se baisse pas jusqu'au plancher : elle lâche la planche dans le trou (34 cm de chute) ; le
   geste porter-poser n'a pas de compte rendu de contrôle dans ce décor (contrôlé au banc du lot PE) ; page de 14 Mo
   (huit personnages) ; Firmin n'est pas touchable (la passerelle, solution B, au lot PF2).
+- Retour de Jérémie (21/12, 17 h) : des morceaux du pont disparaissaient quand la caméra bougeait. Le masque (src/masque.ts) cache par boîtes alignées : une travée longue et haute a une grande boîte que la ligne de visée traverse dès qu'on regarde par-dessus. Règle : on ne met jamais dans le masque le sujet du tableau ni ce sur quoi on marche (ici, seul le moulin peut être caché). `jouer.html#tableau=pont` commence le prologue enchaîné à ce tableau (sans barre).
