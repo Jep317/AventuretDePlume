@@ -24,7 +24,8 @@ describe('fiches du prologue et du pont : le vérificateur', () => {
     const manques = verify(h, JEU).manques
     // 10 textes, et l'étiquette de la sixième boîte aux lettres de la rue (les fiches ne nomment que cinq habitants).
     // Les répliques des habitants, de Rosalie, du capitaine et de Barnabé (V7 à V18) sont écrites depuis le 21/12.
-    expect(manques.length).toBe(11)
+    // Le pont, lot PF2 (21/12) : la réplique du bouleau, la scène du pont reconstruit et le vieux plan court sont proposés.
+    expect(manques.length).toBe(8)
     for (const m of manques) expect(m.quoi.length).toBeGreaterThan(5)
   })
 

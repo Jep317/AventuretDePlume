@@ -1,17 +1,24 @@
-// Le pont du moulin, JOUABLE (lot PF1, 21/12) : T1 la découverte et T2 le pont réparé avec Augustin (solution A),
-// branchés sur le moteur (src/adventure/histoire/pont.ts). La passerelle des castors (B) viendra au lot PF2.
-//   T1 : Plume arrive par le chemin de Mirabou ; le pont pend ; Augustin se tient la tête, Firmin sort de l'eau, ils se
-//        disputent ; « Qui est-ce que j'aide ? » : l'enfant touche Augustin (Firmin : au lot PF2) ;
-//   T2 : Augustin montre le poteau ; Plume lit la notice de près (lire.ts) ; puis elle prend une planche au râtelier
-//        (le prénom écrit à la craie, en attachée), la porte à deux ailes jusqu'au trou et la pose (porter.ts, contrôlé) ;
-//        le MOTEUR juge l'ordre (noyau/gestes.ts, issueInOrder) : la bonne, Augustin la cloue depuis la poutre et dit un
-//        mot de l'enfant (E1-E5) ; la mauvaise glisse à l'eau et revient (poser.ts), Firmin plonge, Augustin : « Relis
-//        bien la notice. » ; cinq planches : le pont réparé, les enfants l'acclament (E6), Plume traverse, le train passe.
+// Le pont du moulin, JOUABLE, branché sur le moteur (src/adventure/histoire/pont.ts) : la tranche 2 entière.
+//   T1 (lot PF1) : Plume arrive par le chemin de Mirabou ; le pont pend ; Augustin et Firmin se disputent ;
+//        « Qui est-ce que j'aide ? » : l'enfant touche Augustin (A) ou Firmin (B) ;
+//   T2 (A, lot PF1) : la notice lue de près, cinq planches portées et posées dans l'ordre, le pont réparé, la traversée ;
+//        puis Firmin, dans l'eau, se touche encore (aller l'aider : A puis B), ou le chemin de l'est (la suite) ;
+//   T3 (B, lot PF2) : chez Firmin (lieu riviere.hutte, monté à part : hutte-monde.ts) : la liste des fagots lue de
+//        près sur son poteau, six fagots pareils sauf l'étiquette ; Plume en pousse un jusqu'à Firmin, le MOTEUR juge
+//        (saule : les castors le poussent dans le barrage, un cran de plus ; sureau, bouleau : Firmin dit pourquoi, le
+//        fagot retourne sur le tas) ; trois crans : le barrage fermé, la passerelle posée en trois coups de queue ;
+//        on la touche pour traverser ; le soir, Plume rentre au village ;
+//   T4 (conséquences) : le lendemain, la boulangerie de Rosalie sans farine ; la roue du moulin lente, Augustin
+//        soupire ; on le touche : il déroule le vieux plan (lu de près) ; il suit Plume chez Firmin ;
+//   T5 (réconciliation) : on touche Firmin (« Montrer le plan ») ; trois étiquettes devant la souche (une passe, un
+//        trou, un mur) : le moteur juge ; « Une passe ! », tous creusent, l'eau repart par la passe ;
+//   T6 : deux nuits plus tard, si le pont pend encore, castors et Augustin le reconstruisent ensemble ; Plume traverse.
 // La page ne décide rien : ce qui se touche est ce que le moteur propose ; rien ne le désigne (au doigt rien ne
-// brille ; à la souris, ce qu'on survole s'éclaire un peu). Le monde est celui de la maquette (riviere-monde.ts).
-import { Box3, Color, DirectionalLight, Fog, Raycaster, Vector2, Vector3, type Object3D } from 'three'
+// brille ; à la souris, ce qu'on survole s'éclaire un peu). Trois lieux montés dans la même page, un groupe chacun :
+// la rive ouest (riviere-monde.ts), la hutte (hutte-monde.ts), la boulangerie (son tableau du lot I).
+import { Box3, BoxGeometry, Color, CylinderGeometry, DirectionalLight, Fog, Group, Mesh, MeshStandardMaterial, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, leave, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
-import { indexOf, newGame } from '../../../src/adventure/noyau/etat'
+import { evalCondition, indexOf, newGame } from '../../../src/adventure/noyau/etat'
 import { search } from '../../../src/adventure/noyau/explorer'
 import { issueInOrder, type Geste } from '../../../src/adventure/noyau/gestes'
 import { textToShow } from '../../../src/adventure/noyau/textes'
@@ -22,19 +29,22 @@ import { AVENTURE } from '../../../src/adventure/histoire'
 import { PAROLES_PONT } from '../../../src/adventure/histoire/pont'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
+import type { EtatBarrage } from './barrage'
 import { Camera } from './camera'
 import { ajouter, animer, lire as lireDecor, placer, type Pose } from './decor'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
-import { Lecture, ecrire, type Style } from './lire'
+import { plaque } from './etiquette'
+import { monterHutte } from './hutte-monde'
+import { Lecture, ecrire, POLICES, type Style } from './lire'
 import { Masque } from './masque'
-import { Navigation, jalonner, type DeclLieu, type Touchable } from './navigation'
+import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { Personnage } from './personnage'
 import { PorterPoser } from './porter'
 import { Emplacements, IssueDouce } from './poser'
 import { octets, rendu } from './rendu'
 import { monterRiviere } from './riviere-monde'
 import { EAU, hauteur } from './riviere-relief'
-import { Tableau, type DefTableau, type Ressources } from './tableau'
+import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import { Sautiller, VIF, Vivant, vivre } from './vie'
 import { Voix } from './voix'
 import './page.css'
@@ -43,13 +53,11 @@ import './arrivee.css'
 import './gestes-pont.css'
 
 const ENFANTS = ['leo', 'lola', 'lili', 'lino', 'lulu']
-const PERSOS = ['plume', 'augustin', 'firmin', ...ENFANTS]
-const OBJETS = '{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre}'
-const GLB = import.meta.glob(['../modele/{plume,augustin,firmin,leo,lola,lili,lino,lulu}/{plume,augustin,firmin,leo,lola,lili,lino,lulu}.glb', '../modele/plume/sacoche.glb', `../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre}.glb`], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{plume,augustin,firmin,leo,lola,lili,lino,lulu}/{plume,augustin,firmin,leo,lola,lili,lino,lulu}.png', '../modele/plume/sacoche.png', `../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre}.png`], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{plume,augustin,firmin,leo,lola,lili,lino,lulu}/{plume,augustin,firmin,leo,lola,lili,lino,lulu}.json', '../modele/plume/sacoche.json', `../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre}.json`], { import: 'default', eager: true }) as Record<string, unknown>
-void OBJETS
+const GLB = import.meta.glob(['../modele/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}.glb', '../modele/plume/sacoche.glb', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre,hutte,vieux_plan,place_papillon,boulangerie,lettre}.glb', '../modele/objets/{hutte,boulangerie,ile}_*.glb', '../modele/objets/quai_{pot_fleurs,reverbere,banc,tonneau,panier_poissons}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}.png', '../modele/plume/sacoche.png', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre,hutte,vieux_plan,place_papillon,boulangerie,lettre}.png', '../modele/objets/{hutte,boulangerie,ile}_*.png', '../modele/objets/quai_{pot_fleurs,reverbere,banc,tonneau,panier_poissons}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}.json', '../modele/plume/sacoche.json', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre,hutte,vieux_plan,place_papillon,boulangerie,lettre}.json', '../modele/objets/{hutte,boulangerie,ile}_*.json', '../modele/objets/quai_{pot_fleurs,reverbere,banc,tonneau,panier_poissons}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
+const png = (c: string) => PNG['../modele/' + c]
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const signaler = (m: string) => { const q = $('#vois'); q.hidden = false; q.textContent = 'Erreur : ' + m }
 addEventListener('error', (e) => signaler(e.message))
@@ -79,14 +87,19 @@ function partieAuPont(): Etat {
 let etat: Etat = partieAuPont()
 const journal: string[] = []
 function noter(s: string): void { journal.push(s); $('#journal').textContent = journal.slice(-18).join('\n') }
-const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? { plume: 'Plume', leo: 'Léo', lola: 'Lola', lili: 'Lili', lino: 'Lino', lulu: 'Lulu' }[id] ?? id
+const NOMS_PERSOS: Record<string, string> = { plume: 'Plume', leo: 'Léo', lola: 'Lola', lili: 'Lili', lino: 'Lino', lulu: 'Lulu', brindille: 'Brindille', copeau: 'Copeau' }
+const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? NOMS_PERSOS[id] ?? id
+const joue = (m: string) => (etat.joues[m] ?? 0) > 0
+const propose = (m: string) => listActions(H, etat, ctx).some((a) => a.type === 'jouer' && a.moment === m)
+/** Les déplacements du moteur que l'écran ne montre pas (le chemin d'un lieu à l'autre) : d'un trait. */
+const passer = (...vers: string[]) => { for (const v of vers) etat = play(H, etat, ctx, { type: 'aller', vers: v }) }
 
-// ─── Le décor, les personnages, les planches dans le râtelier ────────────────────────────────────
+// ─── La rive ouest : le décor, les personnages, les planches dans le râtelier ────────────────────────────
 const DECOR = lireDecor((await import('../scene/riviere-ouest.decor.json')).default).filter((d) => !d.id?.startsWith('planche.') && d.id !== 'ratelier')
 const RAT = lireDecor((await import('../scene/riviere-ouest.decor.json')).default).find((d) => d.id === 'ratelier')!
 /** Le râtelier, du bas vers le haut : les prénoms dans un ordre mêlé (il faut les lire). */
 const MELE = [2, 0, 4, 1, 3]
-const PASSE_Y = 0.35, PASSE_Z = 0.86
+const PASSE_Y = 0.35
 /** Où chacun se tient : sur le passage (y 0,35), sur la poutre (Augustin), dans l'eau (Firmin), au bord (les enfants). */
 const PLACES = {
   plumeAttente: new Vector3(-2.2, PASSE_Y, 0.75),
@@ -94,10 +107,15 @@ const PLACES = {
   augustinPoutre: new Vector3(-0.75, 0.07, 0.12),
   firmin: new Vector3(-1.4, EAU, 2.7),
   enfants: [[-4.9, 1.17], [-4.4, 1.2], [-3.9, 1.16], [-3.4, 1.2], [-2.95, 1.17]] as [number, number][],
+  /** Le vieux plan, déroulé dans l'herbe devant Augustin (T4). */
+  plan: [-6.45, 3.0] as [number, number],
 }
 const def: DefTableau = ajouter({
   nom: 'pont', jeu: 0.002,
-  meubles: [{ id: 'ratelier', objet: 'pont_ratelier', en: RAT.en, lacet: RAT.lacet, y: RAT.y }],
+  meubles: [
+    { id: 'ratelier', objet: 'pont_ratelier', en: RAT.en, lacet: RAT.lacet, y: RAT.y },
+    { id: 'plan-ouest', objet: 'vieux_plan', en: PLACES.plan, lacet: -0.5 },
+  ],
   objets: MELE.map((k, etage) => ({ id: `planche.${ORDRE[k]}`, objet: 'pont_planche', sur: 'ratelier', appui: `etage.${etage}`, en: [0, 0] as [number, number] })),
   personnages: [
     { id: 'plume', modele: 'plume', en: [-12, 0.86], lacet: Math.PI / 2 },
@@ -109,38 +127,70 @@ const def: DefTableau = ajouter({
 
 const canvas = $<HTMLCanvasElement>('#vue')
 const R = rendu(canvas, true)
-R.monde.background = new Color('#CFE7F3')
-R.monde.fog = new Fog('#CFE7F3', 30, 330)
-R.camera.far = 700
-R.camera.updateProjectionMatrix()
-R.orbit.maxDistance = 160
 const soleil = R.monde.children.find((o) => (o as DirectionalLight).isDirectionalLight && o.castShadow) as DirectionalLight
-soleil.position.set(-5, 10, 7)
-Object.assign(soleil.shadow.camera, { left: -12, right: 12, top: 9, bottom: -9, near: 1, far: 35 })
-soleil.shadow.camera.updateProjectionMatrix()
 const cam = new Camera(R)
 cam.ouvrir(null)
+const lumieres = new Set(R.monde.children)
 
 const T = await Tableau.monter(def, res)
-await R.habiller(T, (c) => PNG['../modele/' + c])
+await R.habiller(T, png)
 const poses: Pose[] = placer(T, DECOR)
 const M = (id: string) => T.meubles.get(id)!
 const monde = monterRiviere(R, M)
-// Le poteau de la notice, posé sur le terrain.
+// Le poteau de la notice et le vieux plan, posés sur le terrain.
 M('poteau').position.y = hauteur(M('poteau').position.x, M('poteau').position.z)
+M('plan-ouest').position.y = hauteur(...PLACES.plan) + 0.01
+M('plan-ouest').racine.visible = false
 const pont = M('pont')
 const places = new Emplacements(pont, 0.96)
+// Tout ce qui est monté jusqu'ici est la rive ouest : son groupe.
+const ouest = new Group()
+ouest.name = 'riviere.rive-ouest'
+for (const o of [...R.monde.children]) if (!lumieres.has(o)) ouest.add(o)
+R.monde.add(ouest)
+
+// ─── La hutte des castors (lot PD) : Firmin y vient de la rive, ses deux aides nagent devant le barrage ─────
+const AIDES = { brindille: new Vector3(-1.25, 0, -1.75), copeau: new Vector3(1.15, 0, -1.55) }
+const LISTE_EN: [number, number] = [-5.35, 0.55]
+const HU = await monterHutte(R, res, png, {
+  meubles: [{ id: 'liste', objet: 'poteau_notice', en: LISTE_EN, lacet: 0.35 }],
+  personnages: [
+    { id: 'brindille', modele: 'brindille', en: [AIDES.brindille.x, AIDES.brindille.z], lacet: 2.7 },
+    { id: 'copeau', modele: 'copeau', en: [AIDES.copeau.x, AIDES.copeau.z], lacet: -2.8 },
+  ],
+})
+HU.groupe.visible = false
+const HM = (id: string) => HU.T.meubles.get(id)!
+HM('liste').position.y = HU.sol(...LISTE_EN)
+const planHutte = HU.T.objets.get('plan')!
+planHutte.racine.visible = false
+
+// ─── La boulangerie de Rosalie (lot I), le lendemain matin ─────────────────────────────────────────
+const DECOR_B = lireDecor((await import('../scene/boulangerie.decor.json')).default)
+const baseB = (await import('../scene/boulangerie.json')).default as unknown as DefTableau
+const avantB = new Set(R.monde.children)
+const TB = await Tableau.monter(ajouter({ ...baseB, objets: [], personnages: [{ id: 'rosalie', modele: 'rosalie', sur: 'boulangerie', place: 'seuil' }] } as DefTableau, DECOR_B), res)
+const posesB = placer(TB, DECOR_B)
+await R.habiller(TB, png)
+const boul = new Group()
+boul.name = 'village.boulangerie'
+for (const o of [...R.monde.children]) if (!avantB.has(o)) boul.add(o)
+R.monde.add(boul)
+boul.visible = false
+
+// ─── Les gens : tous dans une table ; chacun vit dans le groupe du lieu où il est ────────────────────────
 const gens = new Map<string, { b: Personnage; vie: Vivant }>()
 let graine = 21
-for (const [id, b] of T.persos) gens.set(id, { b, vie: new Vivant(b, { graine: graine++, calme: id === 'lino' || id === 'lola' ? 4 : 8, repertoire: id === 'firmin' ? [] : undefined }) })
-const plume = gens.get('plume')!.b
-const augustin = gens.get('augustin')!.b
-const firmin = gens.get('firmin')!.b
-/** Ce qui se voit à chaque image : la position de chacun (le pas des sauts la change). */
-for (const [i, id] of ENFANTS.entries()) gens.get(id)!.b.racine.position.y = PASSE_Y + 0 * i
+for (const TT of [T, HU.T, TB]) for (const [id, b] of TT.persos) gens.set(id, { b, vie: new Vivant(b, { graine: graine++, calme: id === 'lino' || id === 'lola' ? 4 : 8, repertoire: ['firmin', 'brindille', 'copeau'].includes(id) ? [] : undefined }) })
+const B = (id: string) => gens.get(id)!.b
+const plume = B('plume'), augustin = B('augustin'), firmin = B('firmin')
+/** Qui nage (la surface de l'eau à y = 0 du personnage : le tableau le pose à la hauteur de l'eau). */
+const nageurs = new Set(['firmin', 'brindille', 'copeau'])
+for (const id of ENFANTS) B(id).racine.position.y = PASSE_Y
 augustin.racine.position.y = hauteur(PLACES.augustinT1.x, PLACES.augustinT1.z)
 firmin.racine.position.copy(PLACES.firmin).setY(EAU - 0.9)   // sous l'eau : il sortira la tête
 firmin.racine.visible = false
+for (const [id, p] of Object.entries(AIDES)) B(id).racine.position.copy(p).setY(HU.barrage.niveauAval)
 // Les prénoms à la craie, en attachée (les constantes de la notice, dans les fiches).
 const CRAIE: Style = { matiere: 'craie', ecriture: 'attachee' }
 const NOMS: Record<string, string> = Object.fromEntries(ORDRE.map((id, k) => [id, ix.defis.get('notice-du-pont')!.constantes?.[k] ?? id]))
@@ -149,13 +199,73 @@ for (const id of ORDRE) ecrire(R.renderer, T.objets.get(`planche.${id}`)!, 'nom'
 const auRatelier = new Map(ORDRE.map((id) => { const o = T.objets.get(`planche.${id}`)!; return [id, { pos: o.position.clone(), q: o.tour.clone() }] }))
 const posees: string[] = []
 
+// ─── Les lieux : un groupe, une lumière, un sol, ce qui peut boucher la vue ─────────────────────────────
+type Cle = 'riviere.rive-ouest' | 'riviere.hutte' | 'village.boulangerie'
+interface Lieu { groupe: Group; ciel: [number, number, number]; soleil: [number, number, number]; ombre: number; sol(x: number, z: number): number; masque: Masque; objet(nom: string): ObjetLieu | undefined }
+const parNom = (TT: Tableau, plus: Record<string, Object3D> = {}) => (nom: string): ObjetLieu | undefined => {
+  if (nom.startsWith('perso:')) { const p = gens.get(nom.slice(6)); return p && { racine: p.b.racine } }
+  if (plus[nom]) return { racine: plus[nom] }
+  const o = TT.meubles.get(nom) ?? TT.objets.get(nom)
+  return o && { racine: o.racine, zones: o.fiche.zones }
+}
+/** Les trois étiquettes de la réconciliation (T5) et le chemin de l'est : ce que la page ajoute aux lieux. */
+const ajouts: Record<string, Object3D> = {}
+const LIEUX: Record<Cle, Lieu> = {
+  'riviere.rive-ouest': {
+    groupe: ouest, ciel: [30, 330, 700], soleil: [-5, 10, 7], ombre: 12,
+    sol: (x, z) => (Math.abs(x) < 5.6 && z > 0.36 && z < 1.36 ? PASSE_Y : Math.max(0, hauteur(x, z))),
+    masque: new Masque(), objet: parNom(T, ajouts),
+  },
+  'riviere.hutte': { groupe: HU.groupe, ciel: [22, 85, 140], soleil: [-7, 10, 6], ombre: 10, sol: HU.sol, masque: new Masque(), objet: parNom(HU.T, ajouts) },
+  'village.boulangerie': { groupe: boul, ciel: [14, 45, 80], soleil: [-5, 8, 4], ombre: 7, sol: () => 0, masque: new Masque(), objet: parNom(TB) },
+}
+LIEUX['riviere.rive-ouest'].masque.preparer([pont.racine, M('repare').racine, M('casse').racine, M('moulin').racine], () => false)
+const cachables = new Set(HU.cachables)
+LIEUX['riviere.hutte'].masque.preparer([HU.groupe], (o) => !cachables.has(o))
+let ici: Cle = 'riviere.rive-ouest'
+function ambiance(cle: Cle): void {
+  const L = LIEUX[cle]
+  for (const [k, l] of Object.entries(LIEUX)) { l.groupe.visible = k === cle; if (k !== cle) l.masque.liberer() }
+  R.monde.background = new Color('#CFE7F3')
+  R.monde.fog = new Fog('#CFE7F3', L.ciel[0], L.ciel[1])
+  R.camera.far = L.ciel[2]
+  R.camera.updateProjectionMatrix()
+  soleil.position.set(...L.soleil)
+  Object.assign(soleil.shadow.camera, { left: -L.ombre, right: L.ombre, top: L.ombre * 0.75, bottom: -L.ombre * 0.75, near: 1, far: 40 })
+  soleil.shadow.camera.updateProjectionMatrix()
+  ici = cle
+}
+/** Fait venir quelqu'un dans un lieu (Plume, Augustin, Firmin, les castors passent d'un lieu à l'autre). */
+function amener(id: string, cle: Cle, p: Vector3, lacet: number, nage = false): void {
+  const b = B(id)
+  LIEUX[cle].groupe.add(b.racine)
+  b.racine.position.copy(p)
+  b.racine.visible = true
+  trajets.delete(b)
+  nages.delete(b)
+  lacets.set(b, lacet)
+  if (nage) nageurs.add(id); else nageurs.delete(id)
+}
+const ICI = (b: Personnage) => b.racine.parent === LIEUX[ici].groupe
+
+/** L'état du monde vu (pont, roue, barrage, passerelle), d'après le moteur. */
 function etatDuPont(): void {
   const repare = etat.faits['pont.etat'] === 'repare'
   M('casse').racine.visible = !repare
   M('repare').racine.visible = repare
   monde.repare = repare
+  monde.roue = evalCondition(H, etat, ctx, { vue: 'moulin.roue', vaut: 'lente' }) ? 0.1 : 0.55
 }
+function voirBarrage(): void {
+  const f = etat.faits.barrage as string | undefined
+  const crans = Number(etat.faits['barrage.crans'] ?? 0)
+  const e: EtatBarrage = f === 'ferme' || f === 'avec-passe' ? f : crans >= 3 ? 'ferme' : crans > 0 ? (`cran-${crans}` as EtatBarrage) : 'ouvert'
+  if (HU.barrage.etat !== e) HU.barrage.montrer(e)
+  for (const id of ['brindille', 'copeau']) { const b = B(id); if (ICI(b) && nageurs.has(id) && !nages.has(b)) b.racine.position.y = HU.barrage.niveauAval }
+}
+function voirPasserelle(oui = !!etat.faits.passerelle): void { HM('passerelle').racine.visible = oui }
 etatDuPont()
+voirPasserelle()
 
 // ─── Le temps de la page ─────────────────────────────────────────────────────────────────────────
 let horloge = 0
@@ -164,10 +274,12 @@ const attendre = (s: number) => new Promise<void>((tenir) => attentes.push({ fin
 type Anim = { jouer(t: number): unknown; duree: number }
 let anim: { g: Anim; t: number; jusqua: number; puis: () => void } | null = null
 const jouerAnim = (g: Anim, de = 0, jusqua = g.duree) => new Promise<void>((puis) => { anim = { g, t: de, jusqua, puis } })
+const lisse = (u: number) => u * u * (3 - 2 * u)
 
 // ─── Les voix ────────────────────────────────────────────────────────────────────────────────────
 const REGLAGES: Record<string, { pitch: number; rate: number }> = {
-  plume: { pitch: 1.1, rate: 1 }, augustin: { pitch: 0.9, rate: 1.05 }, firmin: { pitch: 0.75, rate: 1.15 },
+  plume: { pitch: 1.1, rate: 1 }, augustin: { pitch: 0.9, rate: 1.05 }, firmin: { pitch: 0.75, rate: 1.15 }, rosalie: { pitch: 0.85, rate: 0.95 },
+  brindille: { pitch: 1.0, rate: 1.1 }, copeau: { pitch: 0.65, rate: 0.95 },
   leo: { pitch: 1.25, rate: 1 }, lola: { pitch: 1.5, rate: 1.2 }, lili: { pitch: 1.55, rate: 0.9 }, lino: { pitch: 1.6, rate: 1.1 }, lulu: { pitch: 1.8, rate: 1 },
 }
 const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(H, t, ens), rythme: (qui) => gens.get(qui)?.b.fiche.parole?.rythme ?? 1 })
@@ -181,26 +293,44 @@ async function dire(qui: string, texte: string, consigne = false, geste?: string
   bulle(qui, texte)
   noter(`${nomDe(qui)} : ${texte}`)
   const g = gens.get(qui)
-  if (g && !g.vie.occupe() && qui !== 'firmin') void g.vie.jouer(geste ?? (qui === 'plume' ? 'oui' : 'saluer'), 0.7)
+  if (g && !g.vie.occupe() && !nageurs.has(qui)) void g.vie.jouer(geste ?? (qui === 'plume' ? 'oui' : 'saluer'), 0.7)
   await voix.dire(qui, texte, { consigne })
   await attendre(0.25)
   bulle(null)
 }
 
-// ─── Se déplacer en petits sauts (le sol : le terrain, ou le passage du pont) ─────────────────────────
-const sol = (x: number, z: number) => (Math.abs(x) < 5.6 && z > 0.36 && z < 1.36 ? PASSE_Y : Math.max(0, hauteur(x, z)))
+// ─── Se déplacer en petits sauts (le sol du lieu), nager, pousser un fagot ─────────────────────────
+const sol = (x: number, z: number) => LIEUX[ici].sol(x, z)
 const trajets = new Map<Personnage, { s: Sautiller; t: number; tenir: () => void }>()
+const nages = new Map<Personnage, { de: Vector3; a: Vector3; t: number; d: number; tenir: () => void }>()
 const lacets = new Map<Personnage, number>()
 function sautiller(b: Personnage, pts: Vector3[], pas = 0.4): Promise<void> {
   const j = jalonner([b.racine.position.clone(), ...pts], pas)
   return new Promise((tenir) => trajets.set(b, { s: new Sautiller(j, VIF, 0.03), t: 0, tenir }))
 }
+/** Un nageur glisse à la surface jusqu'à `a` (la nage n'avance pas d'elle-même : la page le déplace). */
+function nager(b: Personnage, a: Vector3, d = 1.6): Promise<void> {
+  lacets.set(b, Math.atan2(a.x - b.racine.position.x, a.z - b.racine.position.z))
+  return new Promise((tenir) => nages.set(b, { de: b.racine.position.clone(), a, t: 0, d, tenir }))
+}
 const auSol = (x: number, z: number) => new Vector3(x, sol(x, z), z)
 const tourner = (b: Personnage, vers: Vector3) => lacets.set(b, Math.atan2(vers.x - b.racine.position.x, vers.z - b.racine.position.z))
 
-// ─── Le fondu, la caméra ─────────────────────────────────────────────────────────────────────────
+// ─── Le fondu, les intertitres, la caméra ───────────────────────────────────────────────────────────
 let noir = 1, noirVise = 1, noirTenir: (() => void) | null = null
 const fondu = (vers: number) => new Promise<void>((r) => { noirVise = vers; noirTenir = r })
+const inter = document.createElement('p')
+inter.id = 'intertitre'
+inter.hidden = true
+Object.assign(inter.style, { position: 'fixed', left: '0', right: '0', top: '42%', margin: '0', textAlign: 'center', color: '#FFF6E5', fontSize: 'clamp(24px, 5vh, 40px)', fontFamily: 'Andika, sans-serif', zIndex: '6', pointerEvents: 'none' })
+document.body.append(inter)
+async function intertitre(texte: string): Promise<void> {
+  inter.textContent = texte
+  inter.hidden = false
+  noter(`(${texte})`)
+  await attendre(2.2)
+  inter.hidden = true
+}
 const VUES: Record<string, number[]> = {
   large: [-13.5, 5.2, 12.5, 0.5, -0.6, -2.0],
   arrivee: [-11.5, 2.6, 7.0, -4.5, 0.2, 0.5],
@@ -209,52 +339,87 @@ const VUES: Record<string, number[]> = {
   // Choisir une planche : le râtelier vu d'en haut, du côté de la voie (les prénoms au bord avant de chaque planche).
   ratelier: [-1.05, 1.35, 0.25, -1.22, 0.42, 1.25],
   traverse: [-1.5, 2.6, 6.8, 2.5, 0.2, 0.2],
+  // Après la traversée : la rive est, le pont, Firmin dans l'eau, le chemin qui monte vers la forêt.
+  est: [1.2, 2.3, 7.4, 4.4, 0.3, 0.6],
+  // La roue lente, Augustin et le vieux plan (T4).
+  moulin: [-3.4, 2.4, 7.8, -7.6, 0.6, 1.0],
+  plan: [-5.6, 1.5, 4.6, -6.6, 0.3, 2.6],
+  // La hutte (lot PD).
+  'h-large': [-2.6, 3.3, 8.4, 0.6, -0.5, -3.8],
+  'h-fagots': [-2.9, 1.5, 3.1, -4.3, 0.15, -0.2],
+  'h-barrage': [-4.6, 1.6, 2.4, -1.8, -0.35, -2.2],
+  'h-passerelle': [-4.2, 1.6, 7.6, 0.2, -0.3, 3.2],
+  'h-plan': [-3.0, 1.3, 1.1, -4.4, 0.25, -1.1],
+  // La boulangerie (lot I).
+  'b-large': [0.15, 1.45, 5.6, 0.05, 1.2, -0.2],
 }
 const voir = (nom: string, duree = 1.4) => cam.aller(VUES[nom], duree / VITE, { brute: true })
 R.camera.fov = 45
 R.camera.updateProjectionMatrix()
+ambiance('riviere.rive-ouest')
 cam.poser(VUES.arrivee)
+/** Changer de lieu dans le noir : les groupes, la lumière, qui vient avec Plume, la vue. */
+async function changerDeLieu(cle: Cle, vue: string, plumeEn: [number, number, number], titres: string[] = [], avec: [string, number, number, number][] = []): Promise<void> {
+  await fondu(1)
+  for (const t of titres) await intertitre(t)
+  ambiance(cle)
+  const [x, z, l] = plumeEn
+  amener('plume', cle, auSol(x, z), l)
+  for (const [id, ax, az, al] of avec) amener(id, cle, auSol(ax, az), al)
+  cam.poser(VUES[vue])
+  if (cle === 'riviere.hutte') { voirBarrage(); voirPasserelle() }
+  etatDuPont()
+  await fondu(0)
+}
 
 // ─── Ce qui se touche ────────────────────────────────────────────────────────────────────────────
 const nav = new Navigation()
 R.monde.add(nav.groupe)
-const objetLieu = (nom: string) => {
-  if (nom.startsWith('perso:')) { const p = T.persos.get(nom.slice(6)); return p && { racine: p.racine } }
-  const o = T.meubles.get(nom) ?? T.objets.get(nom)
-  return o && { racine: o.racine, zones: o.fiche.zones }
-}
 let touche: ((t: Touchable) => void) | null = null
 let pret = false
 function attendreToucher(touchables: Touchable[]): Promise<Touchable> {
-  const decl: DeclLieu = { lieu: 'riviere.rive-ouest', titre: 'Le pont du moulin', vue: VUES.large, plume: [0, 0, 0], touchables }
-  nav.montrer(decl, new Set(touchables.map((t) => t.vers)), objetLieu)
+  const decl: DeclLieu = { lieu: ici, titre: 'Le pont du moulin', vue: VUES.large, plume: [0, 0, 0], touchables }
+  nav.montrer(decl, new Set(touchables.map((t) => t.vers)), LIEUX[ici].objet)
   pret = true
   return new Promise((r) => (touche = (t) => { nav.cacher(); pret = false; touche = null; r(t) }))
 }
 
-// ─── Lire de près (la notice sur son poteau) ─────────────────────────────────────────────────────
+// ─── Lire de près (la notice, la liste des fagots, le vieux plan) ─────────────────────────────────────
 const lecture = new Lecture(cam, { boite: $('#lecture-pres'), texte: $('#ecrit') })
 let aLu: (() => void) | null = null
-const NOTICE = textToShow(H, etat, 'notice-du-pont', VERSION)?.texte ?? ''
-ecrire(R.renderer, M('poteau'), 'notice', NOTICE, { matiere: 'papier', ecriture: 'imprimerie' }, 7)
+let enLecture = ''
+interface Ecrit { objet: Objet; nom: string; texte: string; style: Style; titre: string }
+const texteDe = (defi: string) => (textToShow(H, etat, defi, VERSION) ?? textToShow(H, etat, defi, 'P3'))?.texte ?? ''
+const NOTICE: Ecrit = { objet: M('poteau'), nom: 'notice', texte: texteDe('notice-du-pont'), style: { matiere: 'papier', ecriture: 'imprimerie' }, titre: '📜 La notice' }
+const LISTE: Ecrit = { objet: HM('liste'), nom: 'notice', texte: texteDe('liste-des-fagots'), style: { matiere: 'papier', ecriture: 'attachee' }, titre: '📜 La liste' }
+const PLAN = (o: Objet): Ecrit => ({ objet: o, nom: 'texte', texte: texteDe('vieux-plan'), style: { matiere: 'papier', ecriture: 'imprimerie' }, titre: '📜 Le plan' })
+ecrire(R.renderer, NOTICE.objet, NOTICE.nom, NOTICE.texte, NOTICE.style, 7)
+ecrire(R.renderer, LISTE.objet, LISTE.nom, LISTE.texte, LISTE.style, 7)
+for (const o of [M('plan-ouest'), planHutte]) ecrire(R.renderer, o, 'texte', PLAN(o).texte, PLAN(o).style, 5)
 $('#j-ai-lu').onclick = () => { voix.couper(); const f = aLu; aLu = null; f?.() }
-$('#lire-ensemble').onclick = () => { voix.couper(); void voix.dire('plume', NOTICE, { lireEnsemble: true }) }
-async function lireNotice(): Promise<void> {
-  await lecture.approcher(M('poteau'), 'notice', NOTICE, { matiere: 'papier', ecriture: 'imprimerie' }, 1.4 / VITE)
+$('#lire-ensemble').onclick = () => { voix.couper(); void voix.dire('plume', enLecture, { lireEnsemble: true }) }
+async function lireDePres(e: Ecrit): Promise<void> {
+  enLecture = e.texte
+  await lecture.approcher(e.objet, e.nom, e.texte, e.style, 1.4 / VITE)
   await new Promise<void>((r) => (aLu = r))
-  noter("l'enfant a lu la notice")
+  noter(`l'enfant a lu : ${e.titre}`)
   await lecture.revenir(1.1 / VITE)
 }
-// Relire la notice quand on veut, pendant les planches : un petit bouton sur l'image.
+// Relire quand on veut (la notice pendant les planches, la liste pendant les fagots) : un petit bouton sur l'image.
 const relire = document.createElement('button')
 relire.id = 'relire'
-relire.textContent = '📜 La notice'
 relire.hidden = true
 Object.assign(relire.style, { position: 'fixed', left: 'max(12px, env(safe-area-inset-left))', top: '64px', zIndex: '6', fontSize: '17px' })
 document.body.append(relire)
-relire.onclick = () => { if (!aLu && pret) void (async () => { const t = touche; touche = null; pret = false; await lireNotice(); pret = true; touche = t })() }
+let aRelire: Ecrit | null = null
+function montrerRelire(e: Ecrit | null): void { aRelire = e; relire.hidden = !e; if (e) relire.textContent = e.titre }
+relire.onclick = () => { if (!aLu && pret && aRelire) void (async () => { const t = touche; touche = null; pret = false; await lireDePres(aRelire!); pret = true; touche = t })() }
 
 // ─── Les moments des fiches, pas à pas ───────────────────────────────────────────────────────────
+let sortir: { t: number } | null = null
+let regardPlume: Personnage | null = null
+const humeurs = new Map<string, Record<string, number>>([['augustin', { triste: 0.6 }], ['firmin', { content: 0.7 }]])
+const jouerTous = (ids: string[], g: string) => { for (const id of ids) void gens.get(id)!.vie.jouer(g) }
 /** Ce que montre un pas « temps » : la mise en scène connue de chaque moment du pont, sinon un court temps. */
 async function temps(m: Moment, montre: string): Promise<void> {
   noter(`(temps) ${montre}`)
@@ -287,6 +452,78 @@ async function temps(m: Moment, montre: string): Promise<void> {
     void gens.get('augustin')!.vie.jouer('joie')
     humeurs.set('augustin', { content: 1 })
     await attendre(1.4)
+  } else if (montre.startsWith('Firmin montre fièrement')) {
+    // T3 : Firmin, au bout de son barrage, montre son ouvrage.
+    void voir('h-barrage', 1.6)
+    tourner(firmin, HM('barrage').racine.position)
+    void gens.get('firmin')!.vie.jouer('montrerR')
+    await attendre(1.6)
+    tourner(firmin, plume.racine.position)
+  } else if (montre.startsWith('il tend une liste')) {
+    // La liste est clouée sur un petit poteau, près du tas de fagots : Firmin la montre, Plume s'en approche.
+    tourner(firmin, HM('liste').racine.position)
+    void gens.get('firmin')!.vie.jouer('montrerL')
+    await sautiller(plume, [auSol(LISTE_EN[0] + 0.55, LISTE_EN[1] + 0.55)])
+    tourner(plume, HM('liste').racine.position)
+    await attendre(0.4)
+  } else if (montre.startsWith('le barrage est fini')) {
+    void voir('h-large', 1.6)
+    HU.barrage.montrer('ferme')
+    jouerTous(['brindille', 'copeau'], 'queue')
+    await attendre(2.0)
+  } else if (montre.startsWith('les castors posent la passerelle')) {
+    // Les deux aides nagent jusqu'à la passerelle ; trois coups de queue : elle apparaît d'un coup.
+    void voir('h-passerelle', 1.6)
+    await Promise.all([nager(B('brindille'), new Vector3(-0.9, HU.barrage.niveauAval, 2.0)), nager(B('copeau'), new Vector3(0.9, HU.barrage.niveauAval, 2.15))])
+    for (let k = 0; k < 3; k++) { jouerTous(['brindille', 'copeau'], 'queue'); await attendre(0.75) }
+    voirPasserelle(true)
+    void gens.get('plume')!.vie.jouer('sursauter')
+    await attendre(1.0)
+  } else if (montre.startsWith('au loin, Augustin')) {
+    // Le moulin ne se voit pas d'ici : un petit temps, Plume regarde vers l'aval.
+    regardPlume = null
+    await attendre(0.8)
+  } else if (montre.startsWith('la roue du moulin tourne lentement')) {
+    void voir('moulin', 1.8)
+    void gens.get('augustin')!.vie.jouer('triste')
+    humeurs.set('augustin', { triste: 0.7 })
+    await attendre(2.6)
+  } else if (montre.startsWith('il déroule le vieux plan')) {
+    tourner(augustin, new Vector3(...PLACES.plan.slice(0, 1), 0, PLACES.plan[1]))
+    void gens.get('augustin')!.vie.jouer('pencher')
+    await attendre(0.6)
+    M('plan-ouest').racine.visible = true
+    await attendre(0.6)
+  } else if (montre.startsWith('Firmin, nez collé au papier')) {
+    // Tous creusent la passe, au bout ouest du barrage ; l'eau repart.
+    void voir('h-barrage', 1.4)
+    tourner(firmin, planHutte.racine.position)
+    void gens.get('firmin')!.vie.jouer('pencher')
+    await attendre(1.0)
+    await Promise.all([
+      sautiller(augustin, [auSol(-2.95, -1.95)], 0.35),
+      sautiller(firmin, [auSol(-3.05, -1.55)], 0.35),
+      nager(B('brindille'), new Vector3(-1.75, HU.barrage.niveauAval, -2.05)),
+    ])
+    tourner(augustin, new Vector3(-1.8, 0, -2.6)); tourner(firmin, new Vector3(-1.8, 0, -2.6))
+    for (let k = 0; k < 3; k++) { jouerTous(['augustin', 'firmin'], 'pencher'); void gens.get('brindille')!.vie.jouer('queue'); await attendre(0.8) }
+    voirBarrage()
+    humeurs.set('augustin', { content: 1 }); humeurs.set('firmin', { content: 1 })
+    jouerTous(['augustin', 'firmin', 'plume'], 'joie')
+    await attendre(2.0)
+  } else if (montre.startsWith('Augustin et les castors reconstruisent')) {
+    // T6 : dans le noir, les castors plantent les pieux, Augustin cloue ; la lumière revient sur le pont reconstruit.
+    await fondu(1)
+    amener('brindille', 'riviere.rive-ouest', new Vector3(-0.9, EAU, 1.9), 2.6, true)
+    amener('copeau', 'riviere.rive-ouest', new Vector3(1.1, EAU, 2.05), -2.7, true)
+    amener('firmin', 'riviere.rive-ouest', new Vector3(0.3, EAU, 2.4), 3.0, true)
+    amener('augustin', 'riviere.rive-ouest', new Vector3(0.0, PASSE_Y, 0.85), 0.2)
+    M('casse').racine.visible = false
+    M('repare').racine.visible = true
+    cam.poser(VUES.pont)
+    await fondu(0)
+    for (let k = 0; k < 3; k++) { void gens.get('augustin')!.vie.jouer('pencher'); jouerTous(['brindille', 'copeau'], 'queue'); await attendre(0.7) }
+    humeurs.set('augustin', { content: 1 }); humeurs.set('firmin', { content: 1 })
   } else await attendre(1.2)
 }
 async function derouler(): Promise<void> {
@@ -296,7 +533,7 @@ async function derouler(): Promise<void> {
     const p = w.pas
     if (p.t === 'dit') await dire(p.qui, p.texte, !!p.consigne)
     else if (p.t === 'temps') await temps(w.moment, p.montre)
-    else if (p.t === 'defi') await lireNotice()
+    else if (p.t === 'defi') await lireDePres(p.defi === 'notice-du-pont' ? NOTICE : p.defi === 'liste-des-fagots' ? LISTE : PLAN(ici === 'riviere.hutte' ? planHutte : M('plan-ouest')))
     else if (p.t === 'effets') noter(`(effets) ${w.moment.id}`)
     etat = step(H, etat, ctx)
     etatDuPont()
@@ -307,8 +544,9 @@ const jouer = (moment: string) => {
   if (!a) throw new Error(`Le moteur ne propose pas « ${moment} »`)
   etat = begin(H, etat, ctx, a)
 }
+const arriver = async (vers: string) => { etat = begin(H, etat, ctx, { type: 'aller', vers }); noter(`→ ${etat.lieu} (jour ${etat.jour}, ${etat.moment}) : ${etat.enCours?.moment ?? 'rien en cours'}`); await derouler() }
 
-// ─── Porter et poser une planche ─────────────────────────────────────────────────────────────────
+// ─── A : porter et poser une planche ─────────────────────────────────────────────────────────────
 let tocs = 0
 async function planche(id: string): Promise<void> {
   // Prendre : le moteur le propose si Plume a les ailes libres (après une mauvaise place, elle « tient » encore la planche
@@ -337,8 +575,7 @@ async function planche(id: string): Promise<void> {
   lacets.set(plume, plume.racine.rotation.y)
   if (o2.aide) {
     // Elle glisse à l'eau, Firmin plonge et la renvoie ; elle revient au râtelier.
-    const dans = new Vector3(0, 0, 1)
-    const issueDouce = new IssueDouce(o, dans, auRatelier.get(id)!, 0.5)
+    const issueDouce = new IssueDouce(o, new Vector3(0, 0, 1), auRatelier.get(id)!, 0.5)
     void gens.get('firmin')!.vie.jouer('plonger')
     await jouerAnim({ duree: issueDouce.duree, jouer: (t) => issueDouce.jouer(t) })
     if (o2.dit) await dire(o2.dit.qui, o2.dit.texte)
@@ -364,25 +601,7 @@ async function planche(id: string): Promise<void> {
   lacets.set(plume, Math.PI / 2)
   await derouler()
 }
-
-// ─── La partie ───────────────────────────────────────────────────────────────────────────────────
-let sortir: { t: number } | null = null
-let regardPlume: Personnage | null = null
-const humeurs = new Map<string, Record<string, number>>([['augustin', { triste: 0.6 }], ['firmin', { content: 0.7 }]])
-async function partie(): Promise<void> {
-  await fondu(0)
-  // P1, en arrivant par le chemin de Mirabou.
-  const p1 = dire(PAROLES_PONT.arrivee.qui, PAROLES_PONT.arrivee.texte)
-  await sautiller(plume, [auSol(-10.5, 0.86), auSol(-8.6, 0.86)])
-  await p1
-  // T1 : la découverte (le moteur la joue en arrivant).
-  etat = begin(H, etat, ctx, { type: 'aller', vers: 'riviere.rive-ouest' })
-  noter(`→ ${etat.lieu} (jour ${etat.jour}, ${etat.moment}) : ${etat.enCours?.moment ?? 'rien en cours'}`)
-  await derouler()
-  // Le choix : toucher Augustin (la notice). Firmin et sa hutte : au lot PF2.
-  const ouverts = listActions(H, etat, ctx)
-  noter(`le moteur propose : ${ouverts.map((a) => (a.type === 'jouer' ? a.moment : a.type === 'aller' ? '→ ' + a.vers : a.type)).join(', ')}`)
-  await attendreToucher([{ vers: 'jouer:lire-la-notice', objets: ['perso:augustin'] }])
+async function solutionA(): Promise<void> {
   humeurs.set('augustin', { triste: 0.15 })
   jouer('lire-la-notice')
   await derouler()
@@ -391,7 +610,7 @@ async function partie(): Promise<void> {
   void sautiller(augustin, [new Vector3(-6.2, 0, 0.1), new Vector3(-5.4, 0.1, 0.1), new Vector3(-1.8, 0.1, 0.1), PLACES.augustinPoutre], 0.4)
   await sautiller(plume, [auSol(-6.0, 0.86), new Vector3(-5.3, PASSE_Y, 0.72), PLACES.plumeAttente], 0.4)
   lacets.set(plume, Math.PI / 2)
-  relire.hidden = false
+  montrerRelire(NOTICE)
   await dire(PAROLES_PONT.prendre.qui, PAROLES_PONT.prendre.texte, true)
   // T2 : les planches, jusqu'à ce que le pont soit réparé (le moteur le dit).
   while (etat.faits['pont.etat'] !== 'repare') {
@@ -401,7 +620,7 @@ async function partie(): Promise<void> {
     void voir('pont', 1.2)
     await planche(t.vers.slice(8))
   }
-  relire.hidden = true
+  montrerRelire(null)
   // E6 : les enfants acclament le pont.
   for (const d of PAROLES_PONT.repare) {
     const g = ({ lola: 'hourra', lino: 'rire' } as Record<string, string>)[d.qui]
@@ -409,15 +628,283 @@ async function partie(): Promise<void> {
     await dire(d.qui, d.texte, false, d.qui === 'augustin' ? 'non' : undefined)
   }
   for (const id of ENFANTS) void gens.get(id)!.vie.jouer('applaudir')
-  // Plume traverse ; le petit train passe derrière elle.
+  await traverserLePont()
+}
+/** Plume traverse le pont réparé ; le petit train passe derrière elle. */
+async function traverserLePont(): Promise<void> {
   void voir('traverse', 2.4)
   await sautiller(plume, [new Vector3(-0.3, PASSE_Y, 0.72), new Vector3(2.5, PASSE_Y, 0.8), new Vector3(5.2, PASSE_Y, 0.86), auSol(6.6, 0.95)], 0.4)
   monde.train.roule = true
   monde.train.depart = horloge
   void gens.get('plume')!.vie.jouer('joie')
   await attendre(4)
+}
+
+// ─── B : les fagots, poussés jusqu'à Firmin ───────────────────────────────────────────────────────
+const FAGOTS = (ix.defis.get('liste-des-fagots')!.attendu as { parmi: string[] }).parmi
+/** Le tas : six places (trois en bas, deux au-dessus, une en haut), remplies dans l'ordre ; ce qui part fait tomber le reste. */
+const TAS = FAGOTS.map((id) => HM(`fagot.${id}`).position.clone())
+const tas: string[] = [...FAGOTS]
+const fagotsPartis = new Set<string>()
+const glisses = new Map<Objet, { de: Vector3; a: Vector3; t: number; d: number; tenir?: () => void }>()
+function tasser(): Promise<void> {
+  const fins: Promise<void>[] = []
+  tas.forEach((id, k) => {
+    const o = HM(`fagot.${id}`)
+    if (o.position.distanceTo(TAS[k]) > 0.005) fins.push(new Promise((tenir) => glisses.set(o, { de: o.position.clone(), a: TAS[k].clone(), t: 0, d: 0.5, tenir })))
+  })
+  return Promise.all(fins).then(() => undefined)
+}
+/** Le fagot poussé : il suit le chemin, toujours à `avance` devant Plume (le geste de pousser, propre à la scène). */
+let pousse: { o: Objet; chemin: Vector3[]; long: number[]; avance: number } | null = null
+function cheminSol(pts: [number, number][]): Vector3[] {
+  const j = jalonner(pts.map(([x, z]) => new Vector3(x, 0, z)), 0.08)
+  return j.map((p) => p.setY(sol(p.x, p.z)))
+}
+function surChemin(ch: Vector3[], long: number[], s: number): { p: Vector3; dir: Vector3 } {
+  let i = 1
+  while (i < ch.length - 1 && long[i] < s) i++
+  const u = Math.max(0, Math.min(1, (s - long[i - 1]) / Math.max(1e-6, long[i] - long[i - 1])))
+  return { p: ch[i - 1].clone().lerp(ch[i], u), dir: ch[i].clone().sub(ch[i - 1]).normalize() }
+}
+const FIRMIN_H = new Vector3(-3.15, 0, -1.75)
+async function fagot(id: string): Promise<void> {
+  const o = HM(`fagot.${id}`)
+  const x0 = o.position.x
+  // Plume vient devant le tas, tire le fagot hors du tas (les autres tombent à sa place), puis le pousse vers Firmin.
+  void voir('h-fagots', 1.0)
+  await sautiller(plume, [auSol(x0 + 0.1, 1.55)], 0.3)
+  tourner(plume, new Vector3(x0, 0, 0))
+  void gens.get('plume')!.vie.jouer('pencher')
+  tas.splice(tas.indexOf(id), 1)
+  await new Promise<void>((tenir) => glisses.set(o, { de: o.position.clone(), a: auSol(x0, 0.85), t: 0, d: 0.7, tenir }))
+  void tasser()
+  const ch = cheminSol([[x0, 0.85], [-4.05, -0.1], [-3.6, -0.95]])
+  const long = [0]
+  for (let k = 1; k < ch.length; k++) long.push(long[k - 1] + ch[k].distanceTo(ch[k - 1]))
+  pousse = { o, chemin: ch, long, avance: 0.7 }
+  void voir('h-barrage', 2.2)
+  const derriere = cheminSol([[x0 + 0.05, 1.55], [x0, 1.45], [-4.25, 0.55], [-3.95, -0.3]])
+  await sautiller(plume, derriere.filter((_, k) => k % 3 === 0).concat(derriere.at(-1)!), 0.3)
+  pousse = null
+  lacets.set(plume, Math.PI)
+  tourner(firmin, o.position)
+  // Le moteur juge le bois apporté.
+  jouer('poser-un-fagot')
+  const w = waiting(H, etat, ctx)!
+  const issue = id.replace(/-\d+$/, '')
+  etat = step(H, etat, ctx, issue)
+  const o2 = (w.pas as Geste).issues.find((x) => x.id === issue)!
+  noter(`touché : le fagot « ${id} » → le moteur répond « ${issue} »`)
+  if (o2.aide) {
+    if (o2.dit) await dire(o2.dit.qui, o2.dit.texte, false, 'non')
+    if (etat.enCours) etat = leave(H, etat, ctx)
+    // Firmin le repose sur le tas (le fagot y retourne en haut).
+    tas.push(id)
+    void sautiller(plume, [auSol(-4.6, 1.35)], 0.3)
+    await attendre(0.3)
+    await new Promise<void>((tenir) => glisses.set(o, { de: o.position.clone(), a: TAS[tas.length - 1].clone(), t: 0, d: 1.1, tenir }))
+  } else {
+    // Les castors le poussent en place : il glisse dans le barrage, un cran de plus.
+    fagotsPartis.add(id)
+    void gens.get('firmin')!.vie.jouer('joie')
+    jouerTous(['brindille', 'copeau'], 'queue')
+    await new Promise<void>((tenir) => glisses.set(o, { de: o.position.clone(), a: new Vector3(-2.25, HU.barrage.niveauLac + 0.05, -2.55), t: 0, d: 1.0, tenir }))
+    o.racine.visible = false
+    voirBarrage()
+    await attendre(0.6)
+    await derouler()
+  }
+  if (!etat.faits.passerelle) { await sautiller(plume, [auSol(-3.6, 0.6)], 0.3); tourner(plume, FIRMIN_H) }
+}
+async function solutionB(depuisEst = false): Promise<void> {
+  const titres = depuisEst ? [] : []
+  await changerDeLieu('riviere.hutte', 'h-large', [-3.9, 2.4, Math.PI], titres, [['firmin', FIRMIN_H.x, FIRMIN_H.z, 0.6]])
+  firmin.racine.visible = true
+  await sautiller(plume, [auSol(-3.7, 1.3), auSol(-3.6, 0.6)], 0.35)
+  tourner(plume, FIRMIN_H)
+  passer('riviere.hutte')
+  jouer('chez-firmin')
+  await derouler()
+  montrerRelire(LISTE)
+  await sautiller(plume, [auSol(-3.6, 0.6)], 0.3)
+  tourner(plume, FIRMIN_H)
+  // T3 : les fagots, jusqu'à ce que le barrage ait ses trois crans (le moteur le dit : la passerelle).
+  while (!etat.faits.passerelle) {
+    void voir('h-fagots', 1.2)
+    const t = await attendreToucher(tas.map((id) => ({ vers: `fagot:${id}`, objets: [`fagot.${id}`] })))
+    await fagot(t.vers.slice(6))
+  }
+  montrerRelire(null)
+  // La passerelle est là : on la touche pour passer de l'autre côté.
+  void voir('h-passerelle', 1.4)
+  await attendreToucher([{ vers: 'passerelle', objets: ['passerelle'] }])
+  await sautiller(plume, [auSol(-3.8, 1.6), auSol(-3.1, 2.45), auSol(-1.5, 2.5), auSol(0, 2.5), auSol(1.5, 2.5), auSol(3.0, 2.5), auSol(3.9, 2.7)], 0.35)
+  void gens.get('plume')!.vie.jouer('joie')
+  // Le moteur : la rive est, par la passerelle (la sortie de la rive ouest « par le pont », franchissable).
+  passer('riviere.rive-ouest')
+  await arriver('riviere.rive-est')
+  await attendre(1.6)
+}
+
+// ─── Le soir, le lendemain : les conséquences (T4), la réconciliation (T5), le pont reconstruit (T6) ────────
+async function lendemain(): Promise<void> {
+  // Le soir, Plume rentre au village ; elle dort ; le matin, la boulangerie.
+  while (etat.moment !== 'soir') etat = play(H, etat, ctx, { type: 'attendre', jusqua: etat.moment === 'matin' ? 'apres-midi' : 'soir' })
+  passer(...(etat.lieu === 'riviere.rive-est' ? ['riviere.rive-ouest'] : etat.lieu === 'riviere.hutte' ? ['riviere.rive-ouest'] : []), 'village.place')
+  etat = play(H, etat, ctx, { type: 'dormir' })
+  noter(`(nuit) jour ${etat.jour}, ${etat.moment} ; roue : ${monde.roue}`)
+  const seuil = TB.meubles.get('boulangerie')!
+  await changerDeLieu('village.boulangerie', 'b-large', [-1.4, 1.6, 0.6], ['Le soir, Plume rentre au village.', 'Le lendemain matin…'])
+  B('rosalie').racine.visible = true
+  await sautiller(plume, [auSol(-0.4, 0.95)], 0.35)
+  tourner(plume, B('rosalie').racine.position)
+  void seuil
+  await arriver('village.boulangerie')
+  await attendre(0.6)
+  // La roue du moulin, lente ; Augustin soupire.
+  passer('village.place')
+  amener('augustin', 'riviere.rive-ouest', auSol(PLACES.augustinT1.x, PLACES.augustinT1.z), 1.3)
+  firmin.racine.visible = false
+  await changerDeLieu('riviere.rive-ouest', 'arrivee', [-10.5, 0.86, Math.PI / 2])
+  await sautiller(plume, [auSol(-8.6, 0.86), auSol(-6.4, 1.6)], 0.4)
+  etatDuPont()
+  await arriver('riviere.rive-ouest')
+  // Augustin se touche : il déroule son vieux plan.
+  void voir('moulin', 1.2)
+  await attendreToucher([{ vers: 'jouer:augustin-montre-son-plan', objets: ['perso:augustin'] }])
+  tourner(augustin, plume.racine.position)
+  jouer('augustin-montre-son-plan')
+  await derouler()
+  // Il suit Plume chez Firmin.
+  passer('riviere.hutte')
+  amener('brindille', 'riviere.hutte', AIDES.brindille.clone().setY(HU.barrage.niveauAval), 2.7, true)
+  amener('copeau', 'riviere.hutte', AIDES.copeau.clone().setY(HU.barrage.niveauAval), -2.8, true)
+  await changerDeLieu('riviere.hutte', 'h-large', [-3.9, 2.4, Math.PI], [], [['firmin', FIRMIN_H.x, FIRMIN_H.z, 0.6], ['augustin', -4.4, 2.2, Math.PI]])
+  await Promise.all([sautiller(plume, [auSol(-3.7, 1.3), auSol(-3.6, 0.6)], 0.35), sautiller(augustin, [auSol(-4.3, 1.2), auSol(-4.35, 0.2)], 0.35)])
+  tourner(plume, FIRMIN_H); tourner(augustin, FIRMIN_H); tourner(firmin, plume.racine.position)
+  humeurs.set('firmin', { content: 0.3 })
+  await reconcilier()
+}
+/** Les trois étiquettes de la réconciliation : de petits écriteaux de bois, plantés devant la souche, en attachée. */
+const ETIQUETTES = ['un-trou', 'une-passe', 'un-mur']
+function planterEtiquettes(): void {
+  const mots = (ix.defis.get('vieux-plan')!.attendu as { parmi: string[] }).parmi
+  const bois = new MeshStandardMaterial({ color: '#B98A5A', roughness: 0.85 })
+  ETIQUETTES.forEach((id, k) => {
+    if (!mots.includes(id)) throw new Error(`étiquette inconnue : ${id}`)
+    const g = new Group()
+    const x = -4.25 + k * 0.42, z = -0.55 - k * 0.12
+    g.position.set(x, HU.sol(x, z), z)
+    const pied = new Mesh(new CylinderGeometry(0.012, 0.014, 0.22, 8), bois)
+    pied.position.y = 0.11
+    const planchette = new Mesh(new BoxGeometry(0.3, 0.11, 0.016), bois)
+    planchette.position.y = 0.26
+    const ecrit = plaque(R.renderer, id.replace('-', ' '), POLICES.attachee, 0.27, 0.09, '#2B1A0E', null, 1)
+    ecrit.position.set(0, 0.26, 0.0095)
+    for (const m of [pied, planchette]) { m.castShadow = true; m.receiveShadow = true }
+    g.add(pied, planchette, ecrit)
+    g.lookAt(new Vector3(VUES['h-plan'][0], g.position.y, VUES['h-plan'][2]))
+    HU.groupe.add(g)
+    ajouts[`etiquette.${id}`] = g
+  })
+}
+async function reconcilier(): Promise<void> {
+  // « Montrer le plan à Firmin » : on touche Firmin.
+  await attendreToucher([{ vers: 'montrer', objets: ['perso:firmin'] }])
+  jouer('reconcilier')
+  etat = step(H, etat, ctx, 'montrer')
+  planHutte.racine.visible = true
+  await derouler()
+  planterEtiquettes()
+  montrerRelire(PLAN(planHutte))
+  void voir('h-plan', 1.4)
+  await dire('plume', 'Je propose…', true)
+  for (;;) {
+    const t = await attendreToucher(ETIQUETTES.map((id) => ({ vers: `etiquette:${id}`, objets: [`etiquette.${id}`] })))
+    const issue = t.vers.slice(10)
+    const w = waiting(H, etat, ctx)!
+    const o2 = (w.pas as Geste).issues.find((x) => x.id === issue)!
+    etat = step(H, etat, ctx, issue)
+    noter(`touché : l'étiquette « ${issue} » → ${o2.aide ? 'aide' : 'juste'}`)
+    if (!o2.aide) break
+    if (o2.dit) await dire(o2.dit.qui, o2.dit.texte, false, 'non')
+  }
+  montrerRelire(null)
+  for (const id of ETIQUETTES) ajouts[`etiquette.${id}`].visible = id === 'une-passe'
+  await derouler()
+}
+async function pontEnsemble(): Promise<void> {
+  // Deux nuits plus tard, si le pont pend encore : castors et Augustin le reconstruisent ensemble.
+  etat = play(H, etat, ctx, { type: 'dormir' })
+  etat = play(H, etat, ctx, { type: 'dormir' })
+  for (const id of ENFANTS) B(id).racine.visible = true
+  await changerDeLieu('riviere.rive-ouest', 'arrivee', [-10.5, 0.86, Math.PI / 2], ['Deux jours plus tard…'])
+  await sautiller(plume, [auSol(-8.6, 0.86), auSol(-6.0, 0.86)], 0.4)
+  await arriver('riviere.rive-ouest')
+  etatDuPont()
+  jouerTous(ENFANTS, 'applaudir')
+  await sautiller(plume, [auSol(-5.6, 0.9), new Vector3(-5.3, PASSE_Y, 0.72), new Vector3(-2.2, PASSE_Y, 0.75)], 0.4)
+  await traverserLePont()
+}
+
+// ─── La partie ───────────────────────────────────────────────────────────────────────────────────
+let finTexte = 'Le pont est réparé !'
+async function partie(): Promise<void> {
+  await fondu(0)
+  // P1, en arrivant par le chemin de Mirabou.
+  const p1 = dire(PAROLES_PONT.arrivee.qui, PAROLES_PONT.arrivee.texte)
+  await sautiller(plume, [auSol(-10.5, 0.86), auSol(-8.6, 0.86)])
+  await p1
+  // T1 : la découverte (le moteur la joue en arrivant).
+  await arriver('riviere.rive-ouest')
+  const ouverts = listActions(H, etat, ctx)
+  noter(`le moteur propose : ${ouverts.map((a) => (a.type === 'jouer' ? a.moment : a.type === 'aller' ? '→ ' + a.vers : a.type)).join(', ')}`)
+  // Le choix : toucher Augustin (la notice) ou Firmin (sa hutte).
+  const choix = await attendreToucher([
+    { vers: 'jouer:lire-la-notice', objets: ['perso:augustin'] },
+    { vers: 'aller:riviere.hutte', objets: ['perso:firmin'] },
+  ])
+  if (choix.vers === 'jouer:lire-la-notice') {
+    await solutionA()
+    // Après le pont : Firmin attend encore dans l'eau ; ou bien le chemin de l'est (la suite de l'aventure).
+    nager(firmin, new Vector3(3.4, EAU, 2.6), 2.4).then(() => tourner(firmin, plume.racine.position))
+    void voir('est', 1.8)
+    const t = await attendreToucher([
+      ...(propose('chez-firmin') || !joue('chez-firmin') ? [{ vers: 'aller:riviere.hutte', objets: ['perso:firmin'] }] : []),
+      { vers: 'chemin:est', objets: ['chemin-est'] },
+    ])
+    if (t.vers === 'chemin:est') return finir()
+    // A puis B : Plume repasse le pont et remonte la rivière jusqu'à la hutte.
+    await sautiller(plume, [new Vector3(5.2, PASSE_Y, 0.86), new Vector3(1.5, PASSE_Y, 0.8)], 0.4)
+  }
+  await solutionB()
+  await lendemain()
+  if (etat.faits['pont.etat'] !== 'repare') { await pontEnsemble(); finTexte = 'Le pont est reconstruit, tous ensemble !' }
+  else {
+    // Le pont était déjà réparé : la roue tourne de nouveau, c'est la fin du pont.
+    finTexte = 'L’eau coule de nouveau jusqu’au moulin !'
+    await changerDeLieu('riviere.rive-ouest', 'moulin', [-6.2, 1.6, 2.6], [], [['augustin', PLACES.augustinT1.x, PLACES.augustinT1.z, 1.3]])
+    etatDuPont()
+    void gens.get('augustin')!.vie.jouer('joie')
+    await attendre(3)
+  }
+  return finir()
+}
+async function finir(): Promise<void> {
+  if (etat.lieu !== 'riviere.rive-est') await arriver('riviere.rive-est')
   if (ENCHAINE) { await fondu(1); return signalerFin() }
+  $('#fin p').textContent = finTexte
   $('#fin').hidden = false
+}
+// Le chemin de l'est, qui monte vers la forêt (une zone serrée sur le chemin, au bout du pont).
+{
+  const z = new Group()
+  z.position.set(8.2, hauteur(8.2, 0.9), 0.9)
+  const m = new Mesh(new BoxGeometry(1.0, 0.08, 0.7), new MeshStandardMaterial({ visible: false }))
+  z.add(m)
+  ouest.add(z)
+  ajouts['chemin-est'] = z
 }
 $('#rejouer').onclick = () => location.reload()
 $('#recommencer').onclick = () => location.reload()
@@ -438,8 +925,6 @@ canvas.addEventListener('pointerup', (e) => {
 })
 
 // ─── L'image ─────────────────────────────────────────────────────────────────────────────────────
-const masque = new Masque()
-masque.preparer([pont.racine, M('repare').racine, M('casse').racine, M('moulin').racine], () => false)
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
 function image(dt: number): void {
   horloge += dt
@@ -455,32 +940,57 @@ function image(dt: number): void {
     lacets.set(b, a.lacet)
     if (a.fini) { trajets.delete(b); tr.tenir() }
   }
+  for (const [b, n] of nages) {
+    n.t += dt
+    const u = lisse(Math.min(1, n.t / n.d))
+    b.racine.position.lerpVectors(n.de, n.a, u)
+    if (n.t >= n.d) { nages.delete(b); n.tenir() }
+  }
+  for (const [o, g] of glisses) {
+    g.t += dt
+    const u = lisse(Math.min(1, g.t / g.d))
+    o.position.lerpVectors(g.de, g.a, u)
+    o.position.y += Math.sin(u * Math.PI) * 0.06
+    if (g.t >= g.d) { glisses.delete(o); g.tenir?.() }
+  }
+  if (pousse) {
+    // Le fagot reste devant Plume, le long du chemin, couché dans le sens de la marche.
+    const p = plume.racine.position
+    let best = 0, d = Infinity
+    pousse.chemin.forEach((c, k) => { const e = (c.x - p.x) ** 2 + (c.z - p.z) ** 2; if (e < d) { d = e; best = k } })
+    const s = Math.min(pousse.long.at(-1)!, pousse.long[best] + pousse.avance)
+    const { p: q, dir } = surChemin(pousse.chemin, pousse.long, s)
+    const o = pousse.o
+    if (s > (o.racine.userData.s ?? 0)) { o.position.copy(q); o.racine.rotation.y = Math.atan2(dir.x, dir.z); o.racine.userData.s = s }
+  }
   // Firmin sort la tête de l'eau (il remonte en une seconde), puis nage sur place.
   if (sortir) { sortir.t += dt; firmin.racine.position.y = EAU - 0.9 * Math.max(0, 1 - sortir.t); if (sortir.t > 1) sortir = null }
   const parle = voix.parle?.qui
   for (const [id, g] of gens) {
+    if (!ICI(g.b)) continue
     g.vie.image(dt)
     if (id === 'plume' && anim) continue        // le geste porter-poser tient le corps de Plume
     const l = lacets.get(g.b)
     if (l !== undefined) g.b.racine.rotation.y = l
     g.b.racine.updateMatrixWorld(true)
-    const regard = id === 'plume' ? (regardPlume ? tete(regardPlume) : parle && parle !== 'plume' && gens.get(parle) ? tete(gens.get(parle)!.b) : R.camera.position)
-      : parle && parle !== id && gens.get(parle) ? tete(gens.get(parle)!.b) : tete(plume)
+    const autre = parle && parle !== id && gens.get(parle) && ICI(gens.get(parle)!.b) ? tete(gens.get(parle)!.b) : null
+    const regard = id === 'plume' ? (regardPlume ? tete(regardPlume) : autre ?? R.camera.position) : autre ?? tete(plume)
     const tr = trajets.get(g.b)
-    vivre(g.b, g.vie, { t: horloge, regard, ecoute: !!parle, humeur: humeurs.get(id) ?? { content: 0.5 }, bouche: voix.bouche(id, g.b.fiche.parole?.rythme, Personnage.parole), fond: id === 'firmin' ? 'nager' : undefined, plus: tr ? [{ nom: 'accroupir', u: tr.s.a(tr.t).accroupi }] : [] })
+    vivre(g.b, g.vie, { t: horloge, regard, ecoute: !!parle, humeur: humeurs.get(id) ?? { content: 0.5 }, bouche: voix.bouche(id, g.b.fiche.parole?.rythme, Personnage.parole), fond: nageurs.has(id) ? 'nager' : undefined, plus: tr ? [{ nom: 'accroupir', u: tr.s.a(tr.t).accroupi }] : [] })
   }
   if (anim) {
     anim.t = Math.min(anim.t + dt, anim.jusqua)
     anim.g.jouer(anim.t)
     if (anim.t >= anim.jusqua) { const p = anim.puis; anim = null; p() }
   }
-  animer(poses, horloge)
-  monde.image(horloge)
+  if (ici === 'riviere.rive-ouest') { animer(poses, horloge); monde.image(horloge) }
+  else if (ici === 'riviere.hutte') HU.image(horloge)
+  else animer(posesB, horloge)
   nav.image(horloge)
   noir += Math.sign(noirVise - noir) * Math.min(Math.abs(noirVise - noir), dt / 0.7)
   $('#fondu').style.opacity = String(noir)
   if (noirTenir && noir === noirVise) { const t = noirTenir; noirTenir = null; t() }
-  masque.image(R.camera.position, [plume.racine.position.clone().setY(plume.racine.position.y + 0.3)])
+  LIEUX[ici].masque.image(R.camera.position, [plume.racine.position.clone().setY(plume.racine.position.y + 0.3)])
 }
 let avant = performance.now()
 R.renderer.setAnimationLoop(() => {
@@ -496,11 +1006,17 @@ void partie()
 // Pour le robot (outils/jouer-pont.cjs) : ce que la page montre, et où toucher à l'écran.
 declare global { interface Window { pont: unknown } }
 window.pont = {
-  etat: () => ({ lieu: etat.lieu, pret, ouverts: nav.ouverts.map((t) => t.vers), posees: [...posees], pont: etat.faits['pont.etat'], planches: etat.faits['pont.planches'], mains: [...etat.mains], lecture: !$('#lecture-pres').hidden, enCours: etat.enCours?.moment ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, fin: !$('#fin').hidden, noir, journal: [...journal] }),
+  etat: () => ({
+    ici, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, pret, ouverts: nav.ouverts.map((t) => t.vers), posees: [...posees], pont: etat.faits['pont.etat'], planches: etat.faits['pont.planches'],
+    crans: etat.faits['barrage.crans'] ?? 0, barrage: etat.faits.barrage ?? 'ouvert', passerelle: !!etat.faits.passerelle, reconcilies: !!etat.faits['voisins.reconcilies'], roue: monde.roue,
+    traversee: etat.journal.some((j) => j.evenements.some((v) => v.id === 'riviere.traversee')), joues: { ...etat.joues },
+    mains: [...etat.mains], lecture: !$('#lecture-pres').hidden, enCours: etat.enCours?.moment ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, fin: !$('#fin').hidden, noir, journal: [...journal],
+  }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
   ordre: () => [...ORDRE],
+  bons: () => [...(ix.defis.get('liste-des-fagots')!.attendu as { bons: string[] }).bons],
   figer: () => R.renderer.setAnimationLoop(null),
   avancer: (s: number, pas = 1 / 30) => { for (let t = 0; t < s; t += pas) image(pas); R.renderer.render(R.monde, R.camera) },
   rendre: () => R.renderer.render(R.monde, R.camera),
-  boite: (nom: string) => { const o = objetLieu(nom)?.racine as Object3D | undefined; return o ? new Box3().setFromObject(o) : null },
+  boite: (nom: string) => { const o = LIEUX[ici].objet(nom)?.racine as Object3D | undefined; return o ? new Box3().setFromObject(o) : null },
 }

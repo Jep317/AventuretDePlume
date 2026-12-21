@@ -3,7 +3,9 @@
 // l'eau et revenir, rien n'est posé), puis les cinq planches dans l'ordre de la notice ; le pont réparé, Plume traverse.
 // À chaque pas : ce qui se touche est dans l'écran, rien ne brille au repos, le survol de la souris l'éclaire ; aucune
 // erreur. Captures dans le dossier donné.
-// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
+// Lot PF2 : `--voie A` (A seul, puis le chemin de l'est), `B` (B seul : fagots, passerelle, traversée), `BR` (B puis la
+// réconciliation et le pont reconstruit ensemble), `AB` (A puis B, puis la réconciliation).
+// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|BR|AB] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -46,37 +48,100 @@ fs.mkdirSync(dossier, { recursive: true })
   const bilan = []
   ecrireEtat = async () => { try { const e = await etat(); console.error(JSON.stringify({ ...e, journal: e.journal.slice(-8) }, null, 1)) } catch {} ; console.error(fautes.join('\n')) }
   if (fautes.length) throw new Error(fautes.join('\n'))
+  const voie = val('--voie', 'A')
+  const lire = async (nom) => { await attendre(() => window.pont.etat().lecture); await capture(nom); await p.click('#j-ai-lu') }
+  const fin = async () => { await attendre(() => window.pont.etat().fin); await capture('fin'); e = await etat(); bilan.push(`fin : lieu ${e.lieu}, jour ${e.jour}, pont ${e.pont}, barrage ${e.barrage}, traversée ${e.traversee}`); if (!e.traversee) throw new Error('pas de traversée') }
+  async function voieA() {
+    await toucher('jouer:lire-la-notice')
+    await lire('notice')
+    await pret()
+    await capture('planches')
+    bilan.push('notice lue')
+    const ordre = await p.evaluate(() => window.pont.ordre())
+    // Une mauvaise planche d'abord : la deuxième de l'ordre.
+    await toucher('planche:' + ordre[1])
+    await pret()
+    e = await etat()
+    if (e.posees.length || e.planches) throw new Error(`la mauvaise planche a été posée : ${JSON.stringify(e)}`)
+    bilan.push(`mauvaise planche (${ordre[1]}) : revenue au râtelier, rien de posé`)
+    for (const id of ordre) {
+      await toucher('planche:' + id)
+      await pret()
+      e = await etat()
+      bilan.push(`planche ${id} : ${e.planches} posée(s)`)
+    }
+    e = await etat()
+    if (e.pont !== 'repare') throw new Error(`le pont n'est pas réparé : ${e.pont}`)
+    await capture('repare-est')
+    bilan.push(`pont réparé, Plume a traversé ; ouvert : ${e.ouverts}`)
+  }
+  async function voieB() {
+    await attendre(() => window.pont.etat().ici === 'riviere.hutte')
+    await lire('liste')
+    await pret()
+    await capture('fagots')
+    bilan.push('liste des fagots lue')
+    const bons = await p.evaluate(() => window.pont.bons())
+    // Un sureau, un bouleau d'abord : ils reviennent sur le tas.
+    for (const f of ['sureau-1', 'bouleau-1']) {
+      await toucher('fagot:' + f)
+      await pret()
+      e = await etat()
+      if (e.crans) throw new Error(`le ${f} a monté le barrage`)
+      bilan.push(`${f} : refusé, ${e.journal.filter((j) => j.startsWith('Firmin')).at(-1)}`)
+    }
+    for (const f of bons) {
+      await toucher('fagot:' + f)
+      await pret()
+      e = await etat()
+      bilan.push(`${f} : ${e.crans} cran(s), barrage ${e.barrage}`)
+      if (f === bons[1]) await capture('deux-crans')
+    }
+    if (!e.passerelle) throw new Error('pas de passerelle')
+    await capture('passerelle')
+    await toucher('passerelle')
+    await attendre(() => window.pont.etat().traversee)
+    await capture('traversee-passerelle')
+    bilan.push('passerelle posée, traversée')
+  }
+  async function reconciliation() {
+    await attendre(() => window.pont.etat().ici === 'village.boulangerie' && window.pont.etat().bulle)
+    await capture('rosalie')
+    bilan.push(`boulangerie : ${(await etat()).bulle}`)
+    await pret()
+    e = await etat()
+    bilan.push(`le moulin : roue ${e.roue}, ${e.journal.filter((j) => j.startsWith('Augustin')).at(-1)}`)
+    await capture('roue-lente')
+    await toucher('jouer:augustin-montre-son-plan')
+    await lire('plan')
+    await pret()
+    await capture('hutte-plan')
+    await toucher('montrer')
+    await pret()
+    await capture('etiquettes')
+    await toucher('etiquette:un-mur')
+    await pret()
+    e = await etat()
+    if (e.reconcilies) throw new Error('« un mur » a réconcilié')
+    bilan.push(`un mur : refusé, ${e.journal.filter((j) => j.startsWith('Firmin')).at(-1)}`)
+    await toucher('etiquette:une-passe')
+    await attendre(() => window.pont.etat().reconcilies && !window.pont.etat().enCours)
+    await capture('passe')
+    bilan.push('une passe : réconciliés, barrage ' + (await etat()).barrage)
+  }
   await pret()
   await capture('choix')
   let e = await etat()
   bilan.push(`découverte jouée ; ouvert : ${e.ouverts}`)
-  await toucher('jouer:lire-la-notice')
-  await attendre(() => window.pont.etat().lecture)
-  await capture('notice')
-  await p.click('#j-ai-lu')
-  await pret()
-  await capture('planches')
-  bilan.push('notice lue')
-  const ordre = await p.evaluate(() => window.pont.ordre())
-  // Une mauvaise planche d'abord : la deuxième de l'ordre.
-  await toucher('planche:' + ordre[1])
-  await pret()
-  e = await etat()
-  if (e.posees.length || e.planches) throw new Error(`la mauvaise planche a été posée : ${JSON.stringify(e)}`)
-  bilan.push(`mauvaise planche (${ordre[1]}) : revenue au râtelier, rien de posé`)
-  await capture('apres-mauvaise')
-  for (const id of ordre) {
-    await toucher('planche:' + id)
-    if (id !== ordre.at(-1)) await pret()
-    e = await etat()
-    bilan.push(`planche ${id} : ${e.planches} posée(s)`)
-    if (id === ordre[2]) await capture('trois-planches')
+  if (voie === 'A' || voie === 'AB') {
+    await voieA()
+    if (voie === 'A') { await toucher('chemin:est'); await fin() }
+    else { await toucher('aller:riviere.hutte'); await voieB(); await reconciliation(); await fin() }
+  } else {
+    await toucher('aller:riviere.hutte')
+    await voieB()
+    if (voie === 'BR') { await reconciliation(); await fin(); e = await etat(); if (e.pont !== 'repare' || !e.joues['pont-reconstruit-ensemble']) throw new Error('pont pas reconstruit ensemble') ; bilan.push('pont reconstruit ensemble') }
   }
-  await attendre(() => window.pont.etat().fin)
-  await capture('repare')
-  e = await etat()
-  if (e.pont !== 'repare') throw new Error(`le pont n'est pas réparé : ${e.pont}`)
-  bilan.push('pont réparé, Plume a traversé')
   if (fautes.length) throw new Error(fautes.join('\n'))
   console.log(bilan.join('\n') + '\nOK, aucune erreur')
   await b.close()

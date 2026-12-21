@@ -16,6 +16,8 @@ export interface MondeRiviere {
   image(t: number): void
   /** Le pont réparé (le train traverse) ou non (il s'arrête avant). */
   repare: boolean
+  /** La vitesse de la roue du moulin (tours de 2π par seconde ×) : 0,55 d'habitude, lente quand le barrage est fermé. */
+  roue: number
   train: { roule: boolean; depart: number }
 }
 
@@ -108,13 +110,17 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
   }
 
 
+  let angle = 0, avant = 0
   const m: MondeRiviere = {
     repare: false,
+    roue: 0.55,
     train,
     image(t: number) {
       coulerTout(eaux, t)
       feu.scale.setScalar(1 + 0.12 * Math.sin(t * 2.3) * Math.sin(t * 0.7))
-      M('roue').racine.rotation.x = -t * 0.55          // la roue : l'eau la pousse vers l'aval
+      angle += Math.max(0, t - avant) * m.roue
+      avant = t
+      M('roue').racine.rotation.x = -angle            // la roue : l'eau la pousse vers l'aval
       rouler(t)
     },
   }

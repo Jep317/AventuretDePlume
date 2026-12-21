@@ -145,10 +145,10 @@ export const MOMENTS_PONT: Moment[] = [
         issues: [
           { id: 'saule', montre: 'les castors le poussent en place ; le barrage monte d’un cran', effets: [{ ajouter: 'barrage.crans', de: 1 }, { evenement: 'fagot.pose' }] },
           { id: 'sureau', aide: true, montre: 'Firmin le repose sur le tas', dit: { qui: 'firmin', texte: 'Ça, c’est du sureau, il casse. Il me faut du saule !' } },
-          { id: 'bouleau', aide: true, montre: 'Firmin le repose sur le tas et dit pourquoi (réplique à écrire)' },
+          // Proposée au lot PF2 (21/12), à relire par Jérémie en jeu.
+          { id: 'bouleau', aide: true, montre: 'Firmin le repose sur le tas', dit: { qui: 'firmin', texte: 'Du bouleau ? Il est bien trop lourd ! Il me faut du saule.' } },
         ],
       },
-      { t: 'a-ecrire', quoi: 'réplique de Firmin quand on lui apporte le fagot de bouleau' },
     ],
   },
   {
@@ -229,8 +229,9 @@ export const MOMENTS_PONT: Moment[] = [
         defi: 'vieux-plan',
         issues: [
           { id: 'une-passe', effets: [{ mettre: 'barrage', a: 'avec-passe' }, { mettre: 'voisins.reconcilies', a: true }, { evenement: 'reconciliation.plan', public: true }] },
-          { id: 'un-trou', aide: true },
-          { id: 'un-mur', aide: true },
+          // Les aides : proposées au lot PF2 (21/12), à relire en jeu.
+          { id: 'un-trou', aide: true, dit: { qui: 'firmin', texte: 'Un trou ? Mon lac se viderait !' } },
+          { id: 'un-mur', aide: true, dit: { qui: 'firmin', texte: 'Un mur ? L’eau ne passerait plus du tout !' } },
         ],
       },
       { t: 'dit', qui: 'firmin', texte: 'Une passe ! Génial !' },
@@ -246,7 +247,11 @@ export const MOMENTS_PONT: Moment[] = [
     // « Quelques jours plus tard » : deux nuits (à confirmer).
     si: { tous: [{ fait: 'voisins.reconcilies', depuisNuits: 2 }, { fait: 'passerelle' }, { fait: 'pont.etat', vaut: 'emporte' }] },
     pas: [
-      { t: 'a-ecrire', quoi: 'la scène où Augustin et Firmin reconstruisent ensemble un pont solide, avec sa phrase « parce que »' },
+      // La scène : proposée au lot PF2 (21/12), à relire en jeu.
+      { t: 'temps', montre: 'Augustin et les castors reconstruisent le pont ensemble : les castors plantent les pieux, Augustin cloue les planches' },
+      { t: 'dit', qui: 'firmin', texte: 'Avec mes pieux de castor, il ne bougera plus !' },
+      { t: 'dit', qui: 'augustin', texte: 'Ce pont est solide parce que nous l’avons construit ensemble.', parceQue: true },
+      { t: 'dit', qui: 'augustin', texte: 'Passe la première, Plume !' },
       { t: 'effets', effets: [{ mettre: 'pont.etat', a: 'repare' }, { mettre: 'pont.solidite', a: 'forte' }, { evenement: 'pont.reconstruit-ensemble', public: true }] },
     ],
   },
@@ -532,7 +537,8 @@ export const DEFIS_PONT: Defi[] = [
     mots: ['passe', 'trou', 'mur'],
     constantes: ['passe'],
     versions: {
-      P1: { aEcrire: 'version courte du vieux plan' },
+      // Proposée au lot PF2 (21/12), à relire.
+      P1: { texte: 'Un barrage arrête l’eau. Avec une passe sur le côté, l’eau coule encore.' },
       P3: { texte: P3_PLAN },
       P5: { aEcrire: 'texte de 8 à 10 lignes, avec le dictionnaire de Barnabé pour « passe »' },
     },
