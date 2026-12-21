@@ -183,11 +183,6 @@ export class PorterPoser implements Geste {
     for (let i = 0; i < 30 && e.distanceTo(b.poignetPour(c, point, repere)) / b.longueurBras > 0.95; i++) point.lerp(e, 0.03)
   }
 
-  /** Vers le personnage, à son départ (horizontal, monde). */
-  private versSoi(): Vector3 {
-    return new Vector3(-Math.sin(this.ici.lacet), 0, -Math.cos(this.ici.lacet))
-  }
-
   /** Une pose du monde vue du personnage, tel qu'il est placé maintenant. */
   private local(p: Pose): Pose {
     const qc = this.b.racine.getWorldQuaternion(new Quaternion()).invert()
@@ -214,7 +209,7 @@ export class PorterPoser implements Geste {
     if (t < T.leve) {
       // Le soulever un peu, le tirer vers soi (hors d'une pile), puis l'amener devant le ventre.
       // (le personnage recule d'un petit saut en le tenant : vu de lui, l'objet ne bouge pas, il sort de la pile)
-      const k1 = entre(t, T.prend, T.prend + 0.3), k2 = entre(t, T.prend + 0.3, T.prend + 0.3 + dureeSaut(CHARGE)), k3 = entre(t, T.leve - 0.5, T.leve)
+      const k1 = entre(t, T.prend, T.prend + 0.3), k3 = entre(t, T.leve - 0.5, T.leve)
       const w = { pos: this.depart.pos.clone().add(new Vector3(0, LEVER * k1, 0)).add(this.b.racine.position.clone().sub(this.ici.pos)), q: this.depart.q }
       const d = this.local(w)
       return { p: { pos: d.pos.lerp(this.porte.pos, k3), q: d.q.clone().slerp(this.porte.q, k3) }, tenu: true }
