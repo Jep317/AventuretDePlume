@@ -57,7 +57,7 @@ export interface DeclLieu {
 export const lireLieu = (json: unknown) => json as DeclLieu
 
 /** Ce que la page sait d'un objet du lieu : sa racine, et les zones que l'atelier y a déclarées. */
-export interface ObjetLieu { racine: Object3D; zones?: Record<string, { centre: [number, number, number]; demi: [number, number, number] }> }
+export interface ObjetLieu { racine: Object3D; zones?: Record<string, { centre: [number, number, number]; demi: [number, number, number] }>; places?: Record<string, { en: [number, number]; lacet: number }> }
 
 /**
  * Ajoute à un lieu les sorties qu'écrit son fichier de décor (lot H : { vers | choix, touche, zone }) : chacune devient

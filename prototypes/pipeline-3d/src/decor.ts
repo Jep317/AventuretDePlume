@@ -9,10 +9,12 @@
 // « sur » + « accroche » : l'objet est accroché à un autre (son id) au point déclaré par l'atelier (o.accroche) et le
 // suit (le drapeau d'une boîte aux lettres, une lettre coincée dans le tilleul) ; « en » est alors ignoré.
 // Un fichier de décor peut aussi dire ses sorties (lot H, pour la navigation) : { decor: [...], sorties: [...] }.
+// « etats » (lot TP, la poste la nuit de la tempête) : les états du lieu où l'objet se montre (« nuit », « matin ») ;
+// sans « etats », il est toujours là. La page choisit l'état avec montrer(poses, etat).
 import { Matrix4, Vector3, type Object3D, type Quaternion } from 'three'
 import type { DefTableau, FicheObjet, Objet, Tableau } from './tableau'
 
-export interface Decor { objet: string; en: [number, number]; y?: number; lacet?: number; echelle?: number; scene?: string; id?: string; sur?: string; accroche?: string
+export interface Decor { objet: string; en: [number, number]; y?: number; lacet?: number; echelle?: number; scene?: string; id?: string; sur?: string; accroche?: string; etats?: string[]
   /** Posé sur le terrain du lieu (lot RP) : la page qui tire le relief (src/relief.ts) lève l'objet à la hauteur du sol en `en`
    *  (`y` s'y ajoute). `flotte` : il suit la marée (src/eau.ts, flotter) ; `tirant` : de combien il s'enfonce sous sa flottaison. */
   terrain?: boolean; flotte?: boolean; tirant?: number
@@ -64,26 +66,33 @@ export const cachables = (liste: Pose[]): Object3D[] => liste.filter((p) => p.d.
 const FLOTTE = new Set(['quai_barque', 'quai_bouee_eau', 'quai_voilier'])
 /** Ce qui pend du plafond, et la hauteur où il est accroché (m) : il se balance autour de ce point. */
 const PEND: Record<string, number> = { poste_suspension: 1.9 }
-/** Le décor vit un peu (t : l'horloge de la page) ; `decale` déplace ce qui est sur l'eau (le bateau qui avance). */
-export function animer(liste: Pose[], t: number, decale?: (p: Pose) => [number, number]): void {
+/** Le décor vit un peu (t : l'horloge de la page) ; `decale` déplace ce qui est sur l'eau (le bateau qui avance) ;
+ *  `agite` (0 à 1, le vent de src/meteo.ts) : ce qui flotte tangue plus fort, ce qui pend se balance plus. */
+export function animer(liste: Pose[], t: number, decale?: (p: Pose) => [number, number], agite = 0): void {
+  const fort = 1 + 5 * agite
   for (const p of liste) {
     const { d, o, y, phase } = p
     const [dx, dz] = decale?.(p) ?? [0, 0]
     if (FLOTTE.has(d.objet)) {
-      o.position.set(d.en[0] + dx, y + Math.sin(t * 1.1 + phase) * 0.012, d.en[1] + dz)
-      o.racine.rotation.z = Math.sin(t * 0.8 + phase) * 0.03
+      o.position.set(d.en[0] + dx, y + Math.sin(t * (1.1 + agite) + phase) * 0.012 * fort, d.en[1] + dz)
+      o.racine.rotation.z = Math.sin(t * (0.8 + agite) + phase) * 0.03 * fort
     } else if (d.objet === 'quai_mouette_loin') {
       const a = t * 0.35 + phase
       o.position.set(d.en[0] + dx + Math.cos(a) * 2.2, y + Math.sin(t * 0.9 + phase) * 0.15, d.en[1] + dz + Math.sin(a) * 1.2)
       o.racine.rotation.set(Math.sin(a) * 0.25, -a - Math.PI / 2, 0)
     } else if (PEND[d.objet]) {
-      const h = PEND[d.objet], a = Math.sin(t * 0.8 + phase) * 0.02
+      const h = PEND[d.objet], a = Math.sin(t * (0.8 + 2 * agite) + phase) * 0.02 * fort
       o.racine.rotation.z = a
       o.position.set(d.en[0] + dx + h * Math.sin(a), y + h * (1 - Math.cos(a)), d.en[1] + dz)
     } else if (dx || dz) {
       o.position.set(d.en[0] + dx, y, d.en[1] + dz)
     }
   }
+}
+
+/** Montre ce qui appartient à l'état `etat` du lieu (et ce qui est de tous les états), cache le reste. */
+export function montrer(liste: Pose[], etat: string): void {
+  for (const p of liste) p.o.racine.visible = !p.d.etats || p.d.etats.includes(etat)
 }
 
 /** Le sens d'un objet accroché (fiche.accroches, atelier o.accroche) : son dessus (+y) sur la normale, son haut (-z) sur « haut ». */

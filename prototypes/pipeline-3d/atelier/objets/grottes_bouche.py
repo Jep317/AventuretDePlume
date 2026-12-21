@@ -7,16 +7,17 @@
 import numpy as np
 
 from fabrique.base import Bo, C, Cy, E, V, Rx, Rz
+from fabrique.matieres import hexton, pierre
 from fabrique.ouvrage import Objet
-from objets._grottes import BOUCHE_H, BOUCHE_L, roche
+from objets._grottes import BOUCHE_H, BOUCHE_L
 
 
 def decrire():
     o = Objet('grottes_bouche', 'La bouche des grottes', image=1024, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(roche='#8E877B', clair='#A59E90', sombre='#6B655B', mousse='#5E7F3E', noir='#07060A', gorge='#16131A',
-                   racine='#5A4430', bois='#6B5236', bois2='#4E3B27', terre='#6E5A42')
-    R = roche(K['roche'], K['clair'], K['sombre'], K['mousse'], lambda x, z: 2.2 + 0.6 * np.cos(x * 0.6))
+    K = o.couleurs(roche=hexton('pierre', 1.5), clair=hexton('pierre', 2), sombre=hexton('pierre', 0.8), mousse=hexton('herbe', 1), noir='#07060A', gorge='#16131A',
+                   racine=hexton('bois', 0.8), bois=hexton('bois', 1.3), bois2=hexton('bois', 0.6), terre=hexton('terre', 1))
+    R = pierre(taille=0.35, mousse=0.35, haut=lambda x, z: 2.2 + 0.6 * np.cos(x * 0.6))   # charte des matières
     l, h = BOUCHE_L / 2, BOUCHE_H
     g = np.random.default_rng(7)
     # La gorge : un creux noir derrière l'ouverture (deux œufs sombres en enfilade : la galerie qui s'enfonce).
@@ -57,7 +58,7 @@ def decrire():
         o.forme(E(f'seuil{k}', None, V(x, 0.0, 0.25 + g.uniform(-0.06, 0.06)), V(0.18, 0.035, 0.14), paint=R, maille=0.3))
     o.forme(E('terre', None, V(0, -0.02, 0.6), V(l + 0.6, 0.04, 0.5), couleur=K['terre'], maille=0.4))
     # Le lierre : des feuilles sombres qui tombent du haut de l'arc et s'accrochent aux montants.
-    feuille, feuille2 = '#3E6B34', '#4F7E3C'
+    feuille, feuille2 = hexton('feuillage', 1), hexton('feuillage', 1.8)
     for k in range(70):
         s = -1 if k % 2 else 1
         u = g.uniform(0, 1)
@@ -69,7 +70,7 @@ def decrire():
         o.forme(E(f'lierre{k}', None, V(x, max(0.1, y), z), V(0.07, 0.05, 0.02), R=Rz(g.uniform(-0.8, 0.8)), couleur=feuille if k % 3 else feuille2, maille=0.25))
     for k in range(8):
         x = g.uniform(-l - 0.6, l + 0.6)
-        o.forme(C(f'liane{k}', None, V(x, h + 0.55, 0.22), V(x + g.uniform(-0.1, 0.1), h + 0.05 - g.uniform(0, 0.4), 0.3), 0.008, couleur='#4A5E2C'))
+        o.forme(C(f'liane{k}', None, V(x, h + 0.55, 0.22), V(x + g.uniform(-0.1, 0.1), h + 0.05 - g.uniform(0, 0.4), 0.3), 0.008, couleur=hexton('feuillage', 0.6)))
     o.zone('entree', (0, h * 0.45, -0.1), (l * 0.85, h * 0.45, 0.2))
     o.place('plume', (0.15, 1.15), np.pi)
     o.place('mamie', (-0.25, -0.2), 0.0)

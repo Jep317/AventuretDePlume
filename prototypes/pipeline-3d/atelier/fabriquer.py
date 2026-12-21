@@ -17,7 +17,7 @@ RACINE = os.path.dirname(ICI)
 from fabrique.atelier import fabriquer, log          # noqa: E402
 from fabrique.mouvements import bibliotheque         # noqa: E402
 
-PERSONNAGES = ['barnabe', 'plume', 'margot', 'ondine', 'rosalie', 'hector', 'capitaine', 'mila', 'milo', 'lucie', 'lucien', 'augustin', 'leo', 'lola', 'lili', 'lino', 'lulu', 'firmin', 'brindille', 'copeau', 'noisette', 'moka', 'berenice', 'perle']
+PERSONNAGES = ['barnabe', 'plume', 'margot', 'ondine', 'rosalie', 'hector', 'capitaine', 'mila', 'milo', 'lucie', 'lucien', 'augustin', 'leo', 'lola', 'lili', 'lino', 'lulu', 'firmin', 'brindille', 'copeau', 'noisette', 'moka', 'berenice', 'perle', 'gisele', 'chevrette', 'anatole']
 
 
 def personnage(nom):

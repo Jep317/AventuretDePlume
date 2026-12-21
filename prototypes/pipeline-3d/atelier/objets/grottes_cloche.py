@@ -7,8 +7,8 @@
 import numpy as np
 
 from fabrique.base import Bo, Cy, E, V, Rx, Rz
+from fabrique.matieres import hexton, pierre
 from fabrique.ouvrage import Objet
-from objets._grottes import roche
 from objets._village import planches
 
 HAUT = 1.62                 # le dessous de la traverse
@@ -20,8 +20,8 @@ PENCHE = 0.35               # la face penche en arrière (rad) : on la lit en se
 
 def decrire():
     o = Objet('grottes_cloche', 'La vieille cloche des grottes', image=512, mode='assemble', lisse=False)
-    K = o.couleurs(bois='#6B5236', bois2='#55412B', bardeau='#7E6A55', bardeau2='#665543', fer='#3D4148',
-                   pierre='#A39C90', clair='#B5AEA2', sombre='#7E776C', mousse='#6F8B4E')
+    K = o.couleurs(bois=hexton('bois', 1.3), bois2=hexton('bois', 0.8), bardeau=hexton('bois', 2), bardeau2=hexton('bois', 1.4), fer='#3D4148',
+                   pierre=hexton('pierre', 2), clair=hexton('pierre', 2.5), sombre=hexton('pierre', 1.2), mousse=hexton('herbe', 1))
     # Les deux poteaux, plantés dans deux pierres ; la traverse ; deux jambes de force.
     for s in (-1, 1):
         o.forme(Cy(f'poteau{s}', None, V(s * ECART, 0, 0), V(s * ECART, HAUT + 0.12, 0), 0.045, cotes=8, couleur=K['bois'], proxy='meuble'))
@@ -35,7 +35,7 @@ def decrire():
     o.forme(Bo('faitage', None, V(0, HAUT + 0.34, 0), V(ECART + 0.2, 0.025, 0.025), couleur=K['bois2']))
     o.accroche('cloche', (0, HAUT, 0), normale=(0, 1, 0), haut=(0, 0, -1))
     # La pierre gravée, posée devant, penchée en arrière.
-    R = roche(K['pierre'], K['clair'], K['sombre'])
+    R = pierre(taille=0.25, graine=3.0)   # charte des matières
     px, pz = PIERRE
     yc = 0.2
     o.forme(Bo('pierre', None, V(px, yc, pz), V(FACE[0] / 2 + 0.05, FACE[1] / 2 + 0.06, 0.07), R=Rx(-PENCHE), paint=R, proxy='meuble'))

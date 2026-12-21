@@ -3,13 +3,14 @@
 import numpy as np
 
 from fabrique.base import Cy, E, V
+from fabrique.matieres import hexton
 from fabrique.ouvrage import Objet
 
 
 def decrire():
     o = Objet('hutte_fougere', 'Une fougère', image=128, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(tige='#4F7A34', f1='#5E9A3E', f2='#76B04E')
+    K = o.couleurs(tige=hexton('herbe', 0.6), f1=hexton('herbe', 1.3), f2=hexton('herbe', 1.9))
     for i in range(7):
         a = i / 7 * 2 * np.pi + 0.3
         d = V(np.cos(a), 0, np.sin(a))
