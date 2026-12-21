@@ -25,10 +25,18 @@ describe('prologue vivant : les répliques validées', () => {
   })
   it('la poste : R9 en entrant, R10 juste avant de toucher la sacoche', () => {
     const p = moment('la-sacoche').pas
-    expect(cles(p)).toEqual(['R9', 'R10'])
+    expect(cles(p)).toEqual(['R9', 'B1', 'PB1', 'B2', 'B3', 'PB2', 'B4', 'B5', 'B6', 'PB3', 'B7', 'PB4', 'B8a', 'B8b', 'B9', 'R10'])
     expect(p[0]).toMatchObject({ t: 'dit', cle: 'R9' })
     const r10 = p.findIndex((x) => x.t === 'dit' && x.cle === 'R10')
     expect(p[r10 + 1].t).toBe('geste')
+  })
+  it('la poste : Barnabé dit sa blessure et sa peine, et ne dit pas qui a écrit la lettre', () => {
+    const p = moment('la-sacoche').pas
+    for (const c of ['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8a', 'B8b', 'B9']) expect(parCle('la-sacoche', c).qui).toBe('barnabe')
+    for (const c of ['PB1', 'PB2', 'PB3', 'PB4']) expect(parCle('la-sacoche', c).qui).toBe('plume')
+    for (const x of p) if (x.t === 'dit') expect(speechOf(AVENTURE, x)).not.toBeNull()
+    // L'autrice reste secrète : aucun nom de l'enquête n'est dit à la poste.
+    expect(p.some((x) => x.t === 'dit' && /bérénice|mamie|taupe/i.test(x.texte))).toBe(false)
   })
   it('le tri : R11 à la première lettre seulement, R12 à chaque bonne case', () => {
     expect(cles(moment('trier.l1').pas)).toEqual(['R11'])
