@@ -57,7 +57,7 @@ atelier/fabrique/      la fabrique commune (ne dépend d'aucun personnage)
   atelier.py             la fabrication : peau, dépliage, peinture, squelette, poids, export
   mouvements.py          la bibliothèque de mouvements, écrite une fois pour tous
   verifier.py            le contrôle de fabrication
-atelier/personnages/   une description par personnage (barnabe.py, plume.py, margot.py)
+atelier/personnages/   une description par personnage (barnabe, plume, margot, ondine, rosalie, hector, capitaine)
 atelier/pieces/        une description par vêtement en relief ou accessoire
 atelier/objets/        une description par objet ou meuble
 modele/<personnage>/   ce qui est fabriqué pour lui : lui, ses tenues peintes, ses pièces
@@ -683,6 +683,37 @@ Deux lieux de la tournée du village, en décor seulement (les tableaux T4 et T5
   boules (pains, fleurs, choux) en sont l'essentiel : `maille` 0,35 partout.
 - *Propre à la scène* : les placements, la vitrine sans verre (aucune transparence : on voit dedans), le filet opaque
   (mailles peintes).
+
+### Personnages 5 à 7, Rosalie, Hector, le Capitaine Écaille (21/12, lot G de la tournée du village)
+
+`atelier/personnages/rosalie.py` (ourse boulangère, partie de `barnabe.py`), `hector.py` (héron, parti de `margot.py`),
+`capitaine.py` (vieille tortue, partie de `ondine.py`). 26 essais propres sur 26 pour chacun ; tableaux de la pomme
+`scene/pomme-rosalie.json` (table de Barnabé : même carrure), `pomme-hector.json`, `pomme-capitaine.json` propres, plans
+trouvés. Looks proposés, à valider par Jérémie. Aucun fichier commun touché : la recette suffit pour trois espèces.
+
+- *Généralisé* : rien de neuf dans la fabrique. La règle « on part du plus proche » tient : un oiseau de `margot.py`, un
+  mammifère trapu de `barnabe.py`, un mammifère moyen de `ondine.py` ; une espèce nouvelle (la tortue) = le plus proche
+  + une forme de plus (la carapace, un œuf du corps sur `chest`, surveillé comme le reste).
+- *Leçons* : (1) **le ventre ne grossit pas sans raccourcir l'accroupi** : Rosalie plus ronde que Barnabé (1 cm de plus) et
+  le capitaine plus trapu (jambes 13 cm) rentraient dans le ventre accroupis ; on garde les rayons du ventre du personnage
+  de départ, on arrondit par la peinture et les accessoires. (2) À l'inverse, des **pattes longues passent** si le corps est
+  plus petit et plus haut (Hector : cuisse 16, jambe 22 cm, ventre 18 × 17 × 20 cm) : c'est le rapport ventre/jambes qui
+  compte, pas la longueur. (3) Un **long cou** = `cou` de `bipede` allongé (33 cm) et une gélule `cou` sur `chest`, plus
+  large en bas. (4) Deux plumes de crête sur les os `ear` se soudent si elles partent trop près : 5 cm d'écart au moins.
+  (5) Une forme du dos qui descend jusqu'aux cuisses (la carapace) soude la peau du buste aux cuisses : la garder au-dessus
+  du bassin. (6) Une **casquette à visière** couvre les sourcils quand ils montent : `p.sourcils(haut=0.007)` et sourcils un
+  peu plus bas. (7) Paupière au repos près du bord visible (Rosalie 0,05 pour un œil de 0,055) : yeux grands ouverts,
+  plus aimables ; `ferme` augmenté d'autant. (8) Un personnage sans oreilles garde ses os `ear` (avertissement « ne déforme
+  aucun point », sans conséquence).
+- *Propre à chacun* : Rosalie (robe rose, tablier peint avec bavette, poche et farine, fichu rouge à pois en morceau à
+  part, oreilles rondes en haut, rythme 0,95) ; Hector (gris bleuté, cou blanc à « boutons », nœud papillon peint, bande
+  noire de l'œil à la nuque, crête de deux plumes, bec poignard, rythme 0,85) ; le capitaine (plastron à plaques, carapace
+  à écailles à six côtés peintes, taches de l'âge, gros sourcils blancs, casquette bleu marine à ancre dorée en morceau à
+  part, pas d'oreilles, rythme 0,7).
+- *Ce qui a coûté* : peu ; les deux ventres trop gros (un essai chacun) et la place de la casquette (trois essais à l'œil).
+- *Limites* : « lent » n'existe que dans la parole : la bibliothèque n'a pas de vitesse par personnage (la page peut jouer
+  ses mouvements plus lentement si un tableau le demande). Hector ne plie pas le cou en S (gélule droite) ; il ne vole pas.
+  La barbiche du capitaine a été retirée (elle se lisait comme une dent).
 
 ## Ce qui est commun, ce qui est propre à un personnage
 
