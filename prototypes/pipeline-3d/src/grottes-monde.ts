@@ -9,6 +9,7 @@
 import { CanvasTexture, CircleGeometry, SRGBColorSpace, Color, ConeGeometry, DodecahedronGeometry, CylinderGeometry, Fog, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, SphereGeometry, TorusGeometry, Vector3, type Object3D } from 'three'
 import { Eau } from './eau'
 import { Accompagne, Penombre } from './penombre'
+import { nature as details } from './details'
 import { hexton } from './matieres'
 import { bosquet, rochers, semer, terrain, touffes } from './relief'
 import { BOUCHE_Z, CHEMIN, CHEMINS, NICHE, aZ, auSol, le_long, surParoi, RIVIERE_Y, RUISSEAU, SOMMET, SORTIE, cheminCorde, corde, galerie, hauteur, pres, riviereX, teinte } from './grottes-relief'
@@ -104,6 +105,36 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
     ...semer(25, 0, 9, 1, 15, (x, z) => { const d = pres(CHEMIN, x, z)[0]; return d > 0.45 && d < 0.9 }, 35).map(([x, z], i) => [x, z, 0.035 + (i % 4) * 0.015] as [number, number, number]),
     ...semer(60, 2, 24, -3, 8, (x, z) => surRuisseau(x, z, 0.32), 36).map(([x, z], i) => [x, z, 0.05 + (i % 3) * 0.03] as [number, number, number]),
   ], hauteur, hexton('pierre', 2.2)))
+  // les petits détails de forme (src/details.ts ; Jérémie : « plein de petits détails » plutôt que des textures) :
+  // arbustes variés, tas de cailloux, jeunes arbres, bois mort, fleurettes ; jamais sur la terrasse ni le chemin, et rien
+  // de haut entre la caméra et la bouche
+  const sol = (x: number, z: number) => !terrasse(x, z) && !surChemin(x, z, 0.5) && !surRuisseau(x, z, 0.35) && Math.abs(x - riviereX(z)) > 4.5
+  const cotes = (x: number, z: number) => !devant(x, z) || Math.abs(x - 0.6) > 2.6 || z < -1.5
+  const T = (l: [number, number][], f: (i: number) => number): [number, number, number][] => l.map(([x, z], i) => [x, z, f(i)])
+  groupe.add(details({
+    arbustes: T(semer(220, -22, 24, -28, 16, (x, z) => sol(x, z) && cotes(x, z) && hauteur(x, z) < 14 && hauteur(x, z) > -7, 41), (i) => 0.5 + (i % 6) * 0.12),
+    amas: [
+      ...semer(60, -22, 24, -28, 16, (x, z) => sol(x, z) && hauteur(x, z) < 16 && hauteur(x, z) > -7, 42).map(([x, z], i) => [x, z, 0.4 + (i % 5) * 0.15] as [number, number, number]),
+      ...RUISSEAU.slice(1, 11).map(([x, z], i) => [x + (i % 2 ? 0.55 : -0.55), z - 0.15, 0.45] as [number, number, number]),
+      [-3.2, -2.6, 0.7], [3.4, -2.4, 0.6], [-4.8, 0.1, 0.5], [4.6, 0.9, 0.45],
+    ],
+    arbrisseaux: T(semer(45, -26, 26, -30, 14, (x, z) => libre(x, z) && hauteur(x, z) > -6 && hauteur(x, z) < 14, 43), (i) => 0.8 + (i % 5) * 0.15),
+    bois: T(semer(16, -14, 16, -16, 12, (x, z) => sol(x, z) && cotes(x, z) && hauteur(x, z) < 2, 44), (i) => 0.8 + (i % 3) * 0.2),
+    fleurettes: T(semer(160, -12, 16, -8, 15, (x, z) => sol(x, z) && hauteur(x, z) < 3 && hauteur(x, z) > -6, 45), (i) => 0.8 + (i % 4) * 0.15),
+  }, hauteur))
+  // plus loin : les pentes de la vallée et de la montagne (broussailles, éboulis, jeunes arbres plus grands)
+  const raide = (x: number, z: number) => Math.hypot(hauteur(x + 1, z) - hauteur(x - 1, z), hauteur(x, z + 1) - hauteur(x, z - 1)) / 2
+  const loin = (x: number, z: number) => Math.hypot(x, z) > 18 && Math.abs(x - riviereX(z)) > 5 && hauteur(x, z) > -8 && hauteur(x, z) < 34
+  groupe.add(details({
+    arbustes: T(semer(700, -60, 110, -140, 40, (x, z) => loin(x, z) && raide(x, z) < 0.9, 51), (i) => 1.2 + (i % 5) * 0.25),
+    amas: T(semer(260, -60, 110, -140, 40, (x, z) => loin(x, z) && raide(x, z) > 0.45, 52), (i) => 1.4 + (i % 4) * 0.4),
+    arbrisseaux: T(semer(260, -60, 110, -140, 40, (x, z) => loin(x, z) && raide(x, z) < 0.8, 53), (i) => 1.3 + (i % 5) * 0.2),
+  }, hauteur))
+  // au premier plan, sur les côtés : de petits buissons bas (rien sur l'axe caméra-bouche ni sur le chemin)
+  groupe.add(details({
+    arbustes: T(semer(40, -6, 9, -1, 10, (x, z) => sol(x, z) && Math.abs(x - 0.6 + (z - 7) * 0.05) > 2.2 && !surChemin(x, z, 0.9), 54), (i) => 0.35 + (i % 4) * 0.08),
+    amas: T(semer(20, -6, 9, -1, 10, (x, z) => sol(x, z) && !surChemin(x, z, 0.7) && Math.abs(x - 0.6) > 1.6, 55), (i) => 0.3 + (i % 3) * 0.1),
+  }, hauteur))
   // des champignons au pied des souches et des rochers de la colline
   const pied = new CylinderGeometry(0.012, 0.016, 0.06, 6), chapeau = new SphereGeometry(0.035, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2)
   const blanc = new MeshStandardMaterial({ color: '#EFE8D8', roughness: 0.8 }), rouge = new MeshStandardMaterial({ color: '#B8452E', roughness: 0.6 })

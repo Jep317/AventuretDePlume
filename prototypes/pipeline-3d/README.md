@@ -352,6 +352,17 @@ teintaient deux fois (couleur du matériau × couleur de chaque copie) : rochers
 le matériau est maintenant blanc (corrigé pour tous les lieux). *Réglé à l'œil* : pente herbe → terre plus tard (la colline
 tournait au brun), mousse plus discrète, brume du lointain à 0,35.
 
+**Plein de petits détails de forme : `src/details.ts`** (Jérémie, 21/12 22 h 21 : « le secret, c'est peut-être juste de
+rajouter plein de petits détails […] tout en texture, ce n'est pas très pertinent ni très réussi » ; la version charte des
+grottes est gardée, 22 h 22). Cinq familles semées sur un terrain, chacune en quelques formes répétées (InstancedMesh),
+couleurs de la palette, forme tirée de la position : `arbustes` (boule, touffe haute, coussin, églantier, genêt),
+`amas` (tas de 3 à 8 cailloux, moussus ou non, éboulis plat), `arbrisseaux` (deux jeunes feuillus, jeune sapin, fuseau),
+`boisMort` (bûche moussue, branche, brindilles), `fleurettes`. `nature({…}, hauteur)` pose tout d'un coup. Aux grottes :
+trois semis (près de la bouche ; pentes de la vallée et de la montagne, plus gros, éboulis sur les pentes raides ;
+premier plan sur les côtés, bas). *Règles* : rien sur la terrasse ni le chemin, rien de haut entre la caméra et la bouche ;
+le bois mort seulement sur le plat (couché sur une pente il flotte). Page : 3,6 Mo. *À reprendre* dans chaque lieu en plein
+air (rive ouest, hutte, halte, berge aux saules) quand on y repasse.
+
 **Passer un lieu à la charte** (dans cet ordre) : la fonction `teinte` du relief (règle 4) ; les `rochers`, `bosquet`,
 `touffes` du lieu avec `ton(…)` ; les peintures des objets (`pierre()`, `bois(axe)`, `planche(axe)`,
 `ecorce_bouleau()`, `feuillage()`) ; puis comparer avant/après sur les mêmes cadrages et ne garder que si c'est plus beau.
