@@ -1136,3 +1136,21 @@ A|B|BR|AB [--pixel7]`, test du moteur `src/adventure/histoire/pont-passerelle.te
   le vieux plan court (P1), la consigne « Je propose… ». Brindille et Copeau ne parlent pas.
 - *Limites* : « au loin, Augustin secoue la tête » n'est pas montré (le moulin ne se voit pas de la hutte) ; la
   reconstruction du T6 se fait dans le noir ; page de 20 Mo (trois lieux, onze personnages).
+
+**La rive en carrefour libre, lot PF3 (21 décembre)**. Même page. Demande de Jérémie : la découverte doit exposer
+clairement le problème de chacun, et la question fermée « Qui est-ce que j'aide ? » bloquait les solutions à venir.
+- *Découverte* (moment `le-pont-emporte`) : Augustin (« Mon pont… la crue l'a emporté ») ; la caméra passe chez Firmin
+  (barrage crevé, « Ma hutte ! ») ; Firmin descend jusqu'au pont, la dispute ; Plume : « Ils ont besoin d'aide, tous
+  les deux… » (P2, consigne). Le contenu du conflit est PROVISOIRE (Jérémie le revoit) : tout est dans les pas du
+  moment et deux cas de `temps()` dans la page (« plus haut sur la rivière », « Firmin sort la tête »).
+- *Carrefour* (`carrefour()` dans `src/pont.ts`) : on revient toujours sur la rive ouest, d'où l'on voit tout ; ce qui
+  se touche est ce que le moteur propose : Augustin (son plan s'il est ouvert, sinon la notice), le poteau (la
+  notice), Firmin (tant que sa hutte n'est pas faite), le chemin du village (la journée finit : nuit, boulangerie le
+  lendemain, retour au pont), le chemin de l'est dès qu'on peut passer (pont ou passerelle). Deux vues : `carrefour`,
+  et `carrefour-est` plus large quand le chemin de l'est se touche.
+- *Leçon* : un carrefour = une boucle « revenir au point d'où l'on voit tout ; demander au moteur ce qui est ouvert ;
+  attendre un toucher ». Les solutions ne s'enchaînent plus entre elles ; chacune rend la main au carrefour. Le
+  passage du temps (la nuit) n'est plus imposé par une solution : c'est le chemin du village qui le donne.
+- *Robots* : `jouer-pont.cjs --voie A | B | BR | AB | BA` (ordinateur et Pixel 7).
+- *Limites* : la hutte inondée ne se voit pas vraiment (seul le barrage crevé) ; le chemin de l'est sans pont
+  réparé passe par la passerelle dans un fondu ; Firmin est petit dans la vue du carrefour sur téléphone.

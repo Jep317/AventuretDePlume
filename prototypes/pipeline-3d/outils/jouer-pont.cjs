@@ -5,7 +5,11 @@
 // erreur. Captures dans le dossier donné.
 // Lot PF2 : `--voie A` (A seul, puis le chemin de l'est), `B` (B seul : fagots, passerelle, traversée), `BR` (B puis la
 // réconciliation et le pont reconstruit ensemble), `AB` (A puis B, puis la réconciliation).
-// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|BR|AB] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
+// Lot PF3 (carrefour libre) : après chaque solution, on revient sur la rive (Augustin, le poteau, Firmin, le chemin du
+// village, le chemin de l'est). `B` finit par la passerelle ; `BR` : B, le chemin du village (la nuit, la boulangerie),
+// le plan d'Augustin, la réconciliation, le pont reconstruit ensemble ; `AB` : A puis B, le chemin du village, puis le plan ; `BA` : B, puis
+// A (Augustin ou le poteau), le chemin du village, puis le plan.
+// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|BR|AB|BA] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -52,7 +56,6 @@ fs.mkdirSync(dossier, { recursive: true })
   const lire = async (nom) => { await attendre(() => window.pont.etat().lecture); await capture(nom); await p.click('#j-ai-lu') }
   const fin = async () => { await attendre(() => window.pont.etat().fin); await capture('fin'); e = await etat(); bilan.push(`fin : lieu ${e.lieu}, jour ${e.jour}, pont ${e.pont}, barrage ${e.barrage}, traversée ${e.traversee}`); if (!e.traversee) throw new Error('pas de traversée') }
   async function voieA() {
-    await toucher('jouer:lire-la-notice')
     await lire('notice')
     await pret()
     await capture('planches')
@@ -104,10 +107,14 @@ fs.mkdirSync(dossier, { recursive: true })
     await capture('traversee-passerelle')
     bilan.push('passerelle posée, traversée')
   }
-  async function reconciliation() {
+  async function village() {
+    await pret()
+    await toucher('aller:village.place')
     await attendre(() => window.pont.etat().ici === 'village.boulangerie' && window.pont.etat().bulle)
     await capture('rosalie')
-    bilan.push(`boulangerie : ${(await etat()).bulle}`)
+    bilan.push(`le village, le lendemain : ${(await etat()).bulle}`)
+  }
+  async function reconciliation() {
     await pret()
     e = await etat()
     bilan.push(`le moulin : roue ${e.roue}, ${e.journal.filter((j) => j.startsWith('Augustin')).at(-1)}`)
@@ -130,18 +137,24 @@ fs.mkdirSync(dossier, { recursive: true })
     bilan.push('une passe : réconciliés, barrage ' + (await etat()).barrage)
   }
   await pret()
-  await capture('choix')
+  await capture('carrefour')
   let e = await etat()
   bilan.push(`découverte jouée ; ouvert : ${e.ouverts}`)
-  if (voie === 'A' || voie === 'AB') {
-    await voieA()
-    if (voie === 'A') { await toucher('chemin:est'); await fin() }
-    else { await toucher('aller:riviere.hutte'); await voieB(); await reconciliation(); await fin() }
-  } else {
-    await toucher('aller:riviere.hutte')
-    await voieB()
-    if (voie === 'BR') { await reconciliation(); await fin(); e = await etat(); if (e.pont !== 'repare' || !e.joues['pont-reconstruit-ensemble']) throw new Error('pont pas reconstruit ensemble') ; bilan.push('pont reconstruit ensemble') }
-  }
+  if (e.ouverts.includes('chemin:est')) throw new Error('le chemin de l’est se touche avant toute solution')
+  const carrefour = async (nom) => { await pret(); e = await etat(); await capture('carrefour-' + nom); bilan.push(`carrefour (${nom}) : ${e.ouverts}`) }
+  const est = async () => { await carrefour('fin'); await toucher('chemin:est'); await fin() }
+  if (voie === 'A') { await toucher('jouer:lire-la-notice'); await voieA(); await est() }
+  else if (voie === 'AB') { await toucher('jouer:lire-la-notice'); await voieA(); await carrefour('apres-A'); await toucher('aller:riviere.hutte'); await voieB(); await village(); await reconciliation(); await est() }
+  else if (voie === 'B') { await toucher('aller:riviere.hutte'); await voieB(); await est() }
+  else if (voie === 'BR') {
+    await toucher('aller:riviere.hutte'); await voieB(); await village(); await reconciliation(); await est()
+    if (!e.joues['pont-reconstruit-ensemble']) throw new Error('pont pas reconstruit ensemble')
+    bilan.push('pont reconstruit ensemble')
+  } else if (voie === 'BA') {
+    await toucher('aller:riviere.hutte'); await voieB(); await carrefour('apres-B')
+    if (!e.ouverts.includes('jouer:lire-la-notice')) throw new Error('après B, la notice devrait se toucher')
+    await toucher('jouer:lire-la-notice'); await voieA(); await village(); await reconciliation(); await est()
+  } else throw new Error('voie inconnue : ' + voie)
   if (fautes.length) throw new Error(fautes.join('\n'))
   console.log(bilan.join('\n') + '\nOK, aucune erreur')
   await b.close()

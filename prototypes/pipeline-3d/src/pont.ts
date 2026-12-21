@@ -1,6 +1,7 @@
 // Le pont du moulin, JOUABLE, branché sur le moteur (src/adventure/histoire/pont.ts) : la tranche 2 entière.
 //   T1 (lot PF1) : Plume arrive par le chemin de Mirabou ; le pont pend ; Augustin et Firmin se disputent ;
-//        « Qui est-ce que j'aide ? » : l'enfant touche Augustin (A) ou Firmin (B) ;
+//        PF3 : la découverte montre le problème de chacun (le pont emporté ; chez Firmin, le barrage crevé) ; plus de question
+//        fermée : la rive est un carrefour libre (Augustin, le poteau, Firmin, le chemin du village, le chemin de l'est) ;
 //   T2 (A, lot PF1) : la notice lue de près, cinq planches portées et posées dans l'ordre, le pont réparé, la traversée ;
 //        puis Firmin, dans l'eau, se touche encore (aller l'aider : A puis B), ou le chemin de l'est (la suite) ;
 //   T3 (B, lot PF2) : chez Firmin (lieu riviere.hutte, monté à part : hutte-monde.ts) : la liste des fagots lue de
@@ -360,6 +361,10 @@ const VUES: Record<string, number[]> = {
   'h-firmin': [-5.3, 1.7, 1.7, -3.5, 0.3, -1.3],
   // La boulangerie (lot I).
   'b-large': [0.15, 1.45, 5.6, 0.05, 1.2, -0.2],
+  // Le carrefour (PF3) : Augustin, le poteau, Firmin dans l'eau, le chemin du village, le pont et le chemin de l'est.
+  carrefour: [-3.4, 3.9, 11.0, -3.2, 0.3, 0.9],
+  // Le même, plus large, quand le chemin de l'est (au bout du pont) se touche aussi.
+  'carrefour-est': [-1.2, 4.6, 13.5, -1.2, 0.2, 0.6],
 }
 const voir = (nom: string, duree = 1.4) => cam.aller(VUES[nom], duree / VITE, { brute: true })
 R.camera.fov = 45
@@ -440,8 +445,28 @@ async function temps(m: Moment, montre: string): Promise<void> {
   } else if (montre.startsWith('Augustin, assis')) {
     void gens.get('augustin')!.vie.jouer('triste')
     await attendre(1.6)
+  } else if (montre.startsWith('plus haut sur la rivière')) {
+    // PF3 : la caméra quitte Augustin pour la hutte, en amont : le barrage crevé, l'eau qui passe ; Firmin devant chez
+    // lui, ses deux aides dans l'eau. PROVISOIRE (cause, ce qu'on voit, rôle des aides) : tout tient dans ce cas.
+    await fondu(1)
+    ambiance('riviere.hutte')
+    amener('firmin', 'riviere.hutte', auSol(-3.4, -0.9), 2.4)
+    voirBarrage()
+    voirPasserelle()
+    cam.poser(VUES['h-large'])
+    await fondu(0)
+    void voir('h-barrage', 2.6)
+    void gens.get('firmin')!.vie.jouer('montrerR')
+    await attendre(1.6)
   } else if (montre.startsWith('Firmin sort la tête')) {
-    firmin.racine.visible = true
+    // Il a descendu la rivière à la nage jusqu'au pont : il sort la tête de l'eau, devant Augustin.
+    if (ici !== 'riviere.rive-ouest') {
+      await fondu(1)
+      ambiance('riviere.rive-ouest')
+      cam.poser(VUES.dispute)
+      await fondu(0)
+    }
+    amener('firmin', 'riviere.rive-ouest', PLACES.firmin.clone().setY(EAU - 0.9), -2.6, true)
     sortir = { t: 0 }
     await attendre(1.2)
   } else if (montre.startsWith('Plume regarde l’un')) {
@@ -757,36 +782,29 @@ async function solutionB(depuisEst = false): Promise<void> {
   await attendre(1.6)
 }
 
-// ─── Le soir, le lendemain : les conséquences (T4), la réconciliation (T5), le pont reconstruit (T6) ────────
-async function lendemain(): Promise<void> {
-  // Le soir, Plume rentre au village ; elle dort ; le matin, la boulangerie.
+// ─── Le village (le soir, la nuit, la boulangerie le lendemain), le plan d'Augustin (T4), la réconciliation (T5) ────
+/** Le chemin du village : la journée s'achève ; Plume dort au village ; le lendemain matin elle passe devant la
+ * boulangerie (Rosalie, sans farine si le moulin ralentit), puis revient au pont. */
+async function auVillage(): Promise<void> {
   while (etat.moment !== 'soir') etat = play(H, etat, ctx, { type: 'attendre', jusqua: etat.moment === 'matin' ? 'apres-midi' : 'soir' })
-  passer(...(etat.lieu === 'riviere.rive-est' ? ['riviere.rive-ouest'] : etat.lieu === 'riviere.hutte' ? ['riviere.rive-ouest'] : []), 'village.place')
+  passer(...(etat.lieu === 'riviere.rive-ouest' ? [] : ['riviere.rive-ouest']), 'village.place')
   etat = play(H, etat, ctx, { type: 'dormir' })
   noter(`(nuit) jour ${etat.jour}, ${etat.moment} ; roue : ${monde.roue}`)
-  const seuil = TB.meubles.get('boulangerie')!
   await changerDeLieu('village.boulangerie', 'b-large', [-1.4, 1.6, 0.6], ['Le soir, Plume rentre au village.', 'Le lendemain matin…'])
   B('rosalie').racine.visible = true
   await sautiller(plume, [auSol(-0.4, 0.95)], 0.35)
   tourner(plume, B('rosalie').racine.position)
-  void seuil
   await arriver('village.boulangerie')
-  await attendre(0.6)
-  // La roue du moulin, lente ; Augustin soupire.
+  await attendre(1.2)
   passer('village.place')
-  amener('augustin', 'riviere.rive-ouest', auSol(PLACES.augustinT1.x, PLACES.augustinT1.z), 1.3)
-  firmin.racine.visible = false
-  await changerDeLieu('riviere.rive-ouest', 'arrivee', [-10.5, 0.86, Math.PI / 2])
-  await sautiller(plume, [auSol(-8.6, 0.86), auSol(-6.4, 1.6)], 0.4)
-  etatDuPont()
-  await arriver('riviere.rive-ouest')
-  // Augustin se touche : il déroule son vieux plan.
-  void voir('moulin', 1.2)
-  await attendreToucher([{ vers: 'jouer:augustin-montre-son-plan', objets: ['perso:augustin'] }])
+  await revenirAuPont(['Plume retourne au pont.'])
+}
+/** T4 : Augustin déroule son vieux plan ; il suit Plume chez Firmin ; T5 ; puis le pont reconstruit ensemble (T6) s'il
+ * pend encore, ou la roue qui tourne de nouveau. */
+async function planEtReconciliation(): Promise<void> {
   tourner(augustin, plume.racine.position)
   jouer('augustin-montre-son-plan')
   await derouler()
-  // Il suit Plume chez Firmin.
   passer('riviere.hutte')
   amener('brindille', 'riviere.hutte', AIDES.brindille.clone().setY(HU.barrage.niveauAval), 2.7, true)
   amener('copeau', 'riviere.hutte', AIDES.copeau.clone().setY(HU.barrage.niveauAval), -2.8, true)
@@ -795,6 +813,13 @@ async function lendemain(): Promise<void> {
   tourner(plume, FIRMIN_H); tourner(augustin, FIRMIN_H); tourner(firmin, plume.racine.position)
   humeurs.set('firmin', { content: 0.3 })
   await reconcilier()
+  if (etat.faits['pont.etat'] !== 'repare') return pontEnsemble()
+  // Le pont était déjà réparé : la roue tourne de nouveau.
+  passer('riviere.rive-ouest')
+  await changerDeLieu('riviere.rive-ouest', 'moulin', [-6.2, 1.6, 2.6], [], [['augustin', PLACES.augustinT1.x, PLACES.augustinT1.z, 1.3]])
+  etatDuPont()
+  void gens.get('augustin')!.vie.jouer('joie')
+  await attendre(3)
 }
 /** Les trois étiquettes de la réconciliation : de petits écriteaux de bois, plantés devant la souche, en attachée. */
 const ETIQUETTES = ['un-trou', 'une-passe', 'un-mur']
@@ -859,56 +884,82 @@ async function pontEnsemble(): Promise<void> {
   await traverserLePont()
 }
 
-// ─── La partie ───────────────────────────────────────────────────────────────────────────────────
-let finTexte = 'Le pont est réparé !'
+// ─── La partie : la découverte, puis la rive en carrefour libre (lot PF3) ─────────────────────────────────
+// Plus de question fermée : sur la rive, on touche Augustin, Firmin, le chemin du village, et le chemin de l'est une
+// fois qu'on peut passer. A et B se font dans l'ordre qu'on veut ; rien ne se referme. Ce qui se touche, c'est ce que
+// le moteur propose (Augustin : son vieux plan s'il est ouvert, sinon la notice ; le poteau : la notice).
+const CARREFOUR: [number, number] = [-6.4, 1.05]
+const chezPlume = () => plume.racine.position.distanceTo(auSol(...CARREFOUR)) < 0.3
+/** Revenir sur la rive ouest, au bord, d'où l'on voit tout ; le moteur y arrive aussi (la roue lente s'y voit). */
+async function revenirAuPont(titres: string[] = []): Promise<void> {
+  if (ici !== 'riviere.rive-ouest') {
+    await changerDeLieu('riviere.rive-ouest', 'arrivee', [-10.5, 0.86, Math.PI / 2], titres, [['augustin', PLACES.augustinT1.x, PLACES.augustinT1.z, 1.3]])
+    await sautiller(plume, [auSol(-8.6, 0.86), auSol(...CARREFOUR)], 0.4)
+  } else if (!chezPlume()) {
+    // Depuis la rive est (après la traversée) : Plume repasse le pont ; Augustin revient près de son moulin.
+    const surPont = plume.racine.position.x > -5.6
+    void (augustin.racine.position.distanceTo(auSol(PLACES.augustinT1.x, PLACES.augustinT1.z)) > 0.3
+      ? sautiller(augustin, [new Vector3(-5.3, PASSE_Y, 0.72), auSol(-6.2, 1.7), auSol(PLACES.augustinT1.x, PLACES.augustinT1.z)], 0.4).then(() => lacets.set(augustin, 1.3))
+      : Promise.resolve())
+    await sautiller(plume, [...(surPont ? [new Vector3(5.2, PASSE_Y, 0.86), new Vector3(1.5, PASSE_Y, 0.8), new Vector3(-5.3, PASSE_Y, 0.72)] : []), auSol(...CARREFOUR)], 0.4)
+  }
+  lacets.set(plume, 1.9)
+  if (etat.lieu !== 'riviere.rive-ouest') await arriver('riviere.rive-ouest')
+  etatDuPont()
+}
+async function carrefour(): Promise<string> {
+  await revenirAuPont()
+  const t: Touchable[] = []
+  const plan = propose('augustin-montre-son-plan'), notice = propose('lire-la-notice')
+  if (plan) t.push({ vers: 'jouer:augustin-montre-son-plan', objets: ['perso:augustin'] })
+  if (notice) t.push({ vers: 'jouer:lire-la-notice', objets: plan ? ['poteau'] : ['perso:augustin', 'poteau'] })
+  if (!joue('chez-firmin')) t.push({ vers: 'aller:riviere.hutte', objets: ['perso:firmin'] })
+  t.push({ vers: 'aller:village.place', objets: ['chemin-village'] })
+  if (listActions(H, etat, ctx).some((a) => a.type === 'aller' && a.vers === 'riviere.rive-est')) t.push({ vers: 'chemin:est', objets: ['chemin-est'] })
+  void voir(t.some((x) => x.vers === 'chemin:est') ? 'carrefour-est' : 'carrefour', 1.6)
+  noter(`le carrefour : ${t.map((x) => x.vers).join(', ')}`)
+  return (await attendreToucher(t)).vers
+}
 async function partie(): Promise<void> {
   await fondu(0)
   // P1, en arrivant par le chemin de Mirabou.
   const p1 = dire(PAROLES_PONT.arrivee.qui, PAROLES_PONT.arrivee.texte)
   await sautiller(plume, [auSol(-10.5, 0.86), auSol(-8.6, 0.86)])
   await p1
-  // T1 : la découverte (le moteur la joue en arrivant).
+  // T1 : la découverte (le moteur la joue en arrivant) : le problème de chacun, la dispute.
   await arriver('riviere.rive-ouest')
-  const ouverts = listActions(H, etat, ctx)
-  noter(`le moteur propose : ${ouverts.map((a) => (a.type === 'jouer' ? a.moment : a.type === 'aller' ? '→ ' + a.vers : a.type)).join(', ')}`)
-  // Le choix : toucher Augustin (la notice) ou Firmin (sa hutte).
-  const choix = await attendreToucher([
-    { vers: 'jouer:lire-la-notice', objets: ['perso:augustin'] },
-    { vers: 'aller:riviere.hutte', objets: ['perso:firmin'] },
-  ])
-  if (choix.vers === 'jouer:lire-la-notice') {
-    await solutionA()
-    // Après le pont : Firmin attend encore dans l'eau ; ou bien le chemin de l'est (la suite de l'aventure).
-    void voir('est', 1.8)
-    await nager(firmin, new Vector3(1.6, EAU, 2.2), 2.0)
-    tourner(firmin, plume.racine.position)
-    const t = await attendreToucher([
-      ...(propose('chez-firmin') || !joue('chez-firmin') ? [{ vers: 'aller:riviere.hutte', objets: ['perso:firmin'] }] : []),
-      { vers: 'chemin:est', objets: ['chemin-est'] },
-    ])
-    if (t.vers === 'chemin:est') return finir()
-    // A puis B : Plume repasse le pont et remonte la rivière jusqu'à la hutte.
-    await sautiller(plume, [new Vector3(5.2, PASSE_Y, 0.86), new Vector3(1.5, PASSE_Y, 0.8)], 0.4)
+  for (;;) {
+    const v = await carrefour()
+    if (v === 'chemin:est') return finir()
+    if (v === 'jouer:lire-la-notice') await solutionA()
+    else if (v === 'aller:riviere.hutte') {
+      // Plume suit Firmin jusqu'à sa hutte (B).
+      if (!chezPlume()) await sautiller(plume, [auSol(...CARREFOUR)], 0.4)
+      await solutionB()
+    } else if (v === 'jouer:augustin-montre-son-plan') await planEtReconciliation()
+    else if (v === 'aller:village.place') await auVillage()
   }
-  await solutionB()
-  await lendemain()
-  if (etat.faits['pont.etat'] !== 'repare') { await pontEnsemble(); finTexte = 'Le pont est reconstruit, tous ensemble !' }
-  else {
-    // Le pont était déjà réparé : la roue tourne de nouveau, c'est la fin du pont.
-    finTexte = 'L’eau coule de nouveau jusqu’au moulin !'
-    passer('riviere.rive-ouest')
-    await changerDeLieu('riviere.rive-ouest', 'moulin', [-6.2, 1.6, 2.6], [], [['augustin', PLACES.augustinT1.x, PLACES.augustinT1.z, 1.3]])
-    etatDuPont()
-    void gens.get('augustin')!.vie.jouer('joie')
-    await attendre(3)
-  }
-  return finir()
 }
 async function finir(): Promise<void> {
+  // Vers le chemin de l'est : par le pont s'il est là, sinon par la passerelle des castors (en amont).
+  if (etat.faits['pont.etat'] === 'repare') {
+    void voir('traverse', 2.0)
+    await sautiller(plume, [auSol(-6.0, 0.86), new Vector3(-5.3, PASSE_Y, 0.72), new Vector3(-0.3, PASSE_Y, 0.72), new Vector3(5.2, PASSE_Y, 0.86), auSol(7.6, 0.9)], 0.4)
+  } else {
+    await fondu(1)
+    await intertitre('Plume passe par la passerelle des castors.')
+    amener('plume', 'riviere.rive-ouest', auSol(7.6, 0.9), Math.PI / 2)
+    cam.poser(VUES.est)
+    await fondu(0)
+  }
   if (etat.lieu === 'riviere.hutte') passer('riviere.rive-ouest')
   if (etat.lieu !== 'riviere.rive-est') await arriver('riviere.rive-est')
+  await attendre(1.2)
+  const fini = etat.joues['pont-reconstruit-ensemble'] ? 'Le pont est reconstruit, tous ensemble !'
+    : etat.faits['voisins.reconcilies'] ? 'Augustin et Firmin sont réconciliés !'
+    : etat.faits['pont.etat'] === 'repare' ? 'Le pont est réparé !' : 'La passerelle des castors tient bon !'
   if (ENCHAINE) { await fondu(1); return signalerFin() }
-  $('#fin p').textContent = finTexte
+  $('#fin p').textContent = fini
   $('#fin').hidden = false
 }
 // Le chemin de l'est, qui monte vers la forêt (une zone serrée sur le chemin, au bout du pont).
@@ -919,6 +970,14 @@ async function finir(): Promise<void> {
   z.add(m)
   ouest.add(z)
   ajouts['chemin-est'] = z
+}
+// Le chemin du village (PF3), par où Plume est arrivée : une zone serrée sur le chemin, à l'ouest.
+{
+  const z = new Group()
+  z.position.set(-9.6, hauteur(-9.6, 0.86), 0.86)
+  z.add(new Mesh(new BoxGeometry(1.0, 0.08, 0.7), new MeshStandardMaterial({ visible: false })))
+  ouest.add(z)
+  ajouts['chemin-village'] = z
 }
 $('#rejouer').onclick = () => location.reload()
 $('#recommencer').onclick = () => location.reload()

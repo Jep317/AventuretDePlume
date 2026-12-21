@@ -19,16 +19,25 @@ export const MOMENTS_PONT: Moment[] = [
     fois: 'une',
     auto: true,
     si: { evenement: 'prologue.fini' },
+    // Lot PF3 (21/12) : la découverte EXPOSE le problème de chacun (le pont emporté, la hutte de Firmin), puis la
+    // dispute ; plus de question fermée : la rive devient un carrefour libre (on touche Augustin, Firmin ou le chemin).
+    // La cause commune (la crue) et ce qu'on voit chez Firmin restent PROVISOIRES (Jérémie y reviendra) : tout tient
+    // dans ces pas, faciles à changer. Répliques nouvelles marquées « à relire en jeu ».
     pas: [
       { t: 'temps', montre: 'Plume arrive en courant, s’arrête net au bord de l’eau ; les restes du pont pendent' },
       { t: 'temps', montre: 'Augustin, assis sur la pile de planches, se tient la tête' },
-      { t: 'dit', qui: 'augustin', texte: 'Mon pont…' },
-      { t: 'temps', montre: 'Firmin sort la tête de l’eau' },
+      // À relire en jeu (PF3).
+      { t: 'dit', qui: 'augustin', texte: 'Mon pont… La crue de cette nuit l’a emporté !' },
+      { t: 'temps', montre: 'plus haut sur la rivière : chez Firmin, le barrage est crevé, l’eau entre dans la hutte' },
+      // À relire en jeu (PF3).
+      { t: 'dit', qui: 'firmin', texte: 'Ma hutte ! La crue a crevé mon barrage, l’eau entre partout !' },
+      { t: 'temps', montre: 'Firmin sort la tête de l’eau, près du pont' },
       { t: 'dit', qui: 'firmin', texte: 'Un pont ? Moi je fais ça en une heure !' },
       { t: 'dit', qui: 'augustin', texte: 'Toi, tu vas encore boucher ma rivière avec ton barrage !' },
       { t: 'temps', montre: 'Plume regarde l’un, puis l’autre ; elle hésite' },
-      // P2 (Jérémie, 21/12 : validée pour l'essai, vue en jeu). Le choix se fait en touchant Augustin ou Firmin.
-      { t: 'dit', qui: 'plume', texte: 'Qui est-ce que j’aide ?', consigne: true, cle: 'P2' },
+      // P2, à relire en jeu (PF3 : remplace « Qui est-ce que j’aide ? », question fermée). On touche Augustin, Firmin
+      // ou le chemin du village, dans l'ordre qu'on veut.
+      { t: 'dit', qui: 'plume', texte: 'Ils ont besoin d’aide, tous les deux…', consigne: true, cle: 'P2' },
       { t: 'effets', effets: [{ evenement: 'pont.decouvert' }, { apprendre: 'dispute.augustin-firmin' }] },
     ],
   },
