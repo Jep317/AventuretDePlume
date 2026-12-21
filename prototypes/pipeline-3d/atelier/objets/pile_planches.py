@@ -14,7 +14,12 @@ PROF = 0.16
 
 
 def decrire():
-    o = Objet('pile_planches', 'Râtelier à planches', image=256, mode='assemble', lisse=False)
+    return ratelier('pile_planches', 'Râtelier à planches')
+
+
+def ratelier(id, nom, X0=X0, X1=X1):
+    """Le râtelier, pour des planches de longueur 2 × X1 (2e usage, 21/12 : celles du vrai pont)."""
+    o = Objet(id, nom, image=256, mode='assemble', lisse=False)
     K = o.couleurs(bois='#7B5434', clair='#9A6C45')
     xm, lx = (X0 + X1) / 2, (X1 - X0) / 2
     haut = BAS + (N - 1) * PAS + 0.06

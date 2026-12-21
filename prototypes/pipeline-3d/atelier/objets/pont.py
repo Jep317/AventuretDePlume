@@ -26,7 +26,10 @@ BARRIERE_H = 0.42                   # la petite barrière entre la voie et le pa
 GARDE_H = 0.72                      # les garde-corps extérieurs
 LONGERONS = (-1.05, 0.15, 0.55, 1.2)
 CULEE_X = BORD + FOND + 0.85        # nu de la culée, côté rivière
-SLOT = 2 * PILE_X / 5               # un emplacement de planche, au milieu
+SLOT = 0.2                          # un emplacement de planche (21/12, lot PF : des planches que Plume porte seule,
+                                    # 0,96 m en travers du passage, 19 cm de large ; d'abord 0,7 m de large)
+TROU = 5 * SLOT / 2                 # le trou du passage : les cinq planches emportées, au milieu ; le reste du passage
+                                    # du milieu a tenu (Plume y marche pour aller poser)
 DEMI_Z = (PASSE1 - VOIE0) / 2 + 0.25
 MILIEU_Z = (PASSE1 + VOIE0) / 2
 
@@ -118,9 +121,14 @@ def decrire():
     # Les longerons du milieu, restés sur les piles : on y pose les planches du passage et le tablier de la voie.
     for z in LONGERONS:
         o.forme(Bo(f'longeron_milieu{z}', None, V(0, DESSUS - EP - LONGERON / 2 + (PASSE_H - DESSUS if z > PASSE0 else 0), z), V(PILE_X + PILE_DX * 0.7, LONGERON / 2, 0.08), couleur=K['longeron']))
+    # Le passage du milieu a tenu, sauf le trou des cinq planches : planches et bordure de part et d'autre.
+    for s in (-1, 1):
+        passage(o, f'passe_milieu{s}', s * TROU, s * (PILE_X + 0.02), K)
     # Les cinq emplacements des planches du passage, d'ouest en est (repère du pont : milieu du dessous de la planche).
-    o.info['emplacements'] = [[round(-PILE_X + SLOT * (i + 0.5), 4), round(PASSE_H - EP, 4), (PASSE0 + PASSE1) / 2] for i in range(5)]
+    # Chacun est une prise « place » (poser.ts, porter.ts) : la planche s'y pose en travers du passage (long = z).
+    o.info['emplacements'] = [[round(-TROU + SLOT * (i + 0.5), 4), round(PASSE_H - EP, 4), (PASSE0 + PASSE1) / 2] for i in range(5)]
     for i, (x, y, z) in enumerate(o.info['emplacements']):
         o.zone(f'emplacement{i + 1}', (x, PASSE_H + 0.02, z), (SLOT / 2 - 0.02, 0.05, (PASSE1 - PASSE0) / 2 - 0.03))
+        o.prise(f'place.{i}', 'place', centre=[x, y, z], long=[0, 0, 1], largeur=SLOT - 0.012)
     o.appui('passage', hauteur=PASSE_H, largeur=2 * (BORD + 0.15), profondeur=PASSE1 - PASSE0, centre=(0, (PASSE0 + PASSE1) / 2))
     return o
