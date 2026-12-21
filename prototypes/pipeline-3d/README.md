@@ -755,3 +755,27 @@ moteur : poste, place, quai, bout du quai, ponton, rue, boulangerie, « le choix
 - Robot : `CHROMIUM=… node outils/jouer-tournee.cjs [--taille 844x390 | --pixel7]` : 13 trajets en touchant l'écran,
   vérifie à chaque lieu que ce qui brille = ce que le moteur ouvre, que le doigt vient, puis le choix du soir.
 - *Pour le lot J* : réutiliser `navigation.ts` tel quel dans les tableaux ; chaque tableau garde son fichier de lieu.
+
+### La rive ouest et le pont du moulin (lot PC du pont, 21/12) : le relief
+
+Page `riviere.html` (`src/riviere.ts`), décor `scene/riviere-ouest.decor.json`. D'abord une maquette du pont et de la voie
+du petit train, montrée à Jérémie avant le reste du décor (il voulait un visuel cohérent pont + train).
+
+- **RÈGLE DU RELIEF** (Jérémie, 21/12 13 h 19, pour TOUS les tableaux en plein air) : jamais de grande plaine plate.
+  On est sur une île : des niveaux différents au premier plan, derrière et entre les rives ; de l'eau qu'on voit
+  couler ; un lointain visible (collines, montagnes, la mer). Un plan large se juge aussi sur son arrière-plan.
+- *Généralisé* : **`src/relief.ts`** (commun) : `terrain(hauteur, teinte, zone)` tire un terrain en facettes d'une
+  fonction `hauteur(x, z)` et d'une fonction de teinte (couleur par triangle selon hauteur, pente, bruit) ; un second
+  terrain à grand pas fait le lointain (`trou` : il s'enfonce sous le terrain fin) ; `bruit`, `doux`, `semer`,
+  `rochers` et `bosquet` (une forme répétée : InstancedMesh). La forme d'un lieu est dans son propre fichier
+  (`src/riviere-relief.ts` : rivière qui serpente, rapide en amont, collines, montagnes, île qui descend à la mer) ;
+  près des objets de l'atelier, des **zones planes** gardent leurs mesures (têtes du pont, moulin, voie en tranchée).
+  Les arbres proches sont des copies des modèles du décor (`modele.*`), posées à la hauteur du terrain.
+- *Réutilisé* : `src/eau.ts` du lot PD (nappe, écume) pour la rivière, l'écume du rapide et le sillage des piles.
+- *Le pont* (Jérémie, 13 h 21) : un seul pont, la voie côté amont, le **passage des piétons surélevé de 25 cm** côté aval,
+  séparé par une petite barrière, relié à un chemin sur chaque rive (le chemin monte de 30 cm en arrivant). Les cinq
+  planches de l'énigme sont celles du passage (assez petites pour Plume) ; la voie et les barrières neuves viennent avec
+  « réparé » : le train ne passe qu'alors. Constantes communes : `atelier/objets/_riviere.py` et `pont.py`.
+- *Ce qui a coûté* : la page de la maquette était juste (pont, train), mais plate : refaire le sol en relief. Le terrain
+  n'ajoute presque rien au poids (calculé dans la page) ; l'ancienne berge peinte de l'atelier (2048²) est retirée.
+- *Propre à la scène* : la forme du vallon, les cadrages, la tranchée de la voie.

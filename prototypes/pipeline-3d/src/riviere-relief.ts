@@ -1,0 +1,110 @@
+// Le relief de la rive ouest et du pont du moulin (lot PC), propre au lieu : la rivière qui serpente dans son
+// vallon, descend un petit rapide en amont et file vers la mer en aval ; la rive ouest qui monte vers le village
+// (premier plan) et en colline derrière le moulin ; la rive est plus haute, en pente boisée ; au loin les
+// collines, la montagne du Grand Sapin et sa lanterne, la mer. Près du pont, le terrain garde les mesures
+// des objets de l'atelier (atelier/objets/_riviere.py : berges à y = 0, eau à -1,6, haut des berges à |x| = 5,4).
+import { doux, bruit } from './relief'
+
+export const EAU = -1.6
+export const MER = -4.0
+export const VOIE_Z = -0.45
+export const PASSE_Z = 0.86, PASSE_H = 0.35
+
+/** La ligne de la rivière : son milieu en x pour chaque z (droite sous le pont, elle serpente ailleurs). */
+export function centre(z: number): number {
+  if (z < -7) { const u = -z - 7; return -2.8 * doux(0, 14, u) + 5.0 * doux(16, 36, u) }
+  if (z > 7) { const u = z - 7; return 3.4 * doux(0, 16, u) - 2.2 * doux(20, 42, u) }
+  return 0
+}
+/** La largeur de l'eau. */
+export const largeur = (z: number): number => 7.8 + 1.6 * Math.sin(z * 0.19 + 1) * doux(7, 12, Math.abs(z))
+/** Le niveau de l'eau : plat sous le pont, un petit rapide en amont, puis la pente douce vers la mer. */
+export function niveau(z: number): number {
+  if (z < -8) return EAU + 0.45 * doux(-9.2, -11, z) + 0.03 * Math.max(0, -z - 11)
+  if (z > 9) return Math.max(MER - 0.05, EAU - 0.05 * (z - 9))
+  return EAU
+}
+
+// ─── Les chemins des piétons : ils arrivent au passage du pont (z = 0,86, 25 cm plus haut que la voie) ──────────
+/** Le chemin de la rive ouest (vient de la place, devant à gauche) ; celui de la rive est (part vers l'aval). */
+export const cheminOuest = (x: number): number => PASSE_Z + 3.4 * Math.pow(Math.max(0, (-x - 5.5) / 9), 1.5)
+export const cheminEst = (x: number): number => PASSE_Z + 3.0 * Math.pow(Math.max(0, (x - 5.5) / 9), 1.5)
+export function surChemin(x: number, z: number, marge = 0): boolean {
+  const w = 0.55 + marge + 0.08 * Math.sin(x * 2.1)
+  return (x < -5.2 && Math.abs(z - cheminOuest(x)) < w) || (x > 5.2 && Math.abs(z - cheminEst(x)) < w)
+}
+
+// ─── Les zones gardées planes (là où sont posés les objets de l'atelier) ──────────────────────────
+const boite = (x: number, z: number, x0: number, x1: number, z0: number, z1: number, m = 2.5) =>
+  Math.min(doux(x0 - m, x0, x), 1 - doux(x1, x1 + m, x), doux(z0 - m, z0, z), 1 - doux(z1, z1 + m, z))
+function plat(x: number, z: number): number {
+  return Math.max(
+    boite(x, z, -9, 9, -2.2, 2.6),                       // les deux têtes du pont
+    boite(x, z, -10, -3.5, -7, 1),                       // le moulin, la pile de planches
+    boite(x, z, -60, 60, VOIE_Z - 1.1, VOIE_Z + 1.1, 2.0), // la voie du petit train (en tranchée dans les collines)
+  )
+}
+
+/** Le sol hors de la rivière, avant que les berges l'entaillent. */
+function sol(x: number, z: number): number {
+  let y = 0
+  if (x < 0) {
+    y += 6.5 * doux(-8, -24, z) * (0.7 + 0.6 * bruit(x, z, 9))     // la colline derrière le moulin, en amont
+    y += 1.8 * doux(3, 16, z) * doux(-6, -14, x)                    // vers le village : le chemin descend au pont
+    y += 3.5 * doux(-22, -40, x)
+  } else {
+    y += 4.5 * doux(7, 18, x) * (0.8 + 0.5 * bruit(x, z, 8))        // la rive est, plus haute, en pente boisée
+    y += 3.5 * doux(-5, -20, z) * doux(4, 10, x)
+    y -= 1.2 * doux(8, 26, z) * doux(4, 12, x)                      // elle s'abaisse vers la mer, en aval
+  }
+  y += (bruit(x + 40, z, 7) - 0.5) * 1.4
+  // un peu plus loin, des collines rondes partout
+  const r = Math.hypot(x, z + 10)
+  y += 7 * doux(30, 70, r) * bruit(x, z, 22)
+  // les montagnes, au fond (vers l'amont) : la montagne du Grand Sapin à droite, plus haute
+  y += montagnes(x, z)
+  // l'île : elle descend à la mer en aval, et sur les côtés au loin
+  y -= 0.32 * Math.max(0, z - 30) * doux(20, 40, z)
+  y -= 0.25 * Math.max(0, Math.abs(x) - 150)
+  const p = plat(x, z)
+  return y * (1 - p)
+}
+
+export const SOMMET = { x: 45, z: -115, y: 72 }
+function montagnes(x: number, z: number): number {
+  const pics: [number, number, number, number][] = [[SOMMET.x, SOMMET.z, 74, 0.95], [-50, -125, 42, 0.8], [0, -95, 22, 0.6], [-115, -80, 30, 0.55], [120, -70, 28, 0.5], [100, -130, 48, 0.8]]
+  let y = 0
+  for (const [px, pz, h, k] of pics) {
+    const d = Math.hypot(x - px, z - pz)
+    y = Math.max(y, h - k * d + (bruit(x, z, 14) - 0.5) * h * 0.25)
+  }
+  return Math.max(0, y)
+}
+
+/** La hauteur du terrain partout : le sol, entaillé par la rivière (berges à 45°, lit en creux). */
+export function hauteur(x: number, z: number): number {
+  const c = centre(z), d = Math.abs(x - c), demi = largeur(z) / 2, n = niveau(z)
+  const pres = doux(6, 10, Math.abs(z))                              // près du pont, la berge est nette
+  const lit = n - 0.1 - 0.75 * (1 - (d / demi) ** 2)
+  if (d < demi) return lit
+  const berge = n - 0.05 + (d - demi) * (1 - 0.35 * pres) + (bruit(x, z, 2) - 0.5) * 0.5 * pres
+  let s = sol(x, z)
+  // le chemin monte de 30 cm en arrivant sur le passage surélevé du pont
+  if (surChemin(x, z, 0.1)) s += (PASSE_H - 0.05) * doux(9, 5.6, Math.abs(x))
+  return Math.min(s, berge)
+}
+
+/** Les couleurs du terrain. */
+export function teinte(x: number, y: number, z: number, pente: number, b: number): string {
+  const c = centre(z), d = Math.abs(x - c), n = niveau(z)
+  if (y < MER + 0.6 && z > 25) return b > 0.5 ? '#E6D7AA' : '#DCCB98'                 // la plage, vers la mer
+  if (d < largeur(z) / 2 + 0.05 && y < n) return y < n - 0.5 ? '#6E6A55' : '#8C7E62'     // le lit
+  if (y < n + 0.4 && d < largeur(z) / 2 + 1.2) return b > 0.55 ? '#A99D86' : '#B9AD93'  // les galets au bord de l'eau
+  if (y > 46) return pente > 1.6 ? '#9FA3A6' : '#F3F5F7'                                  // la neige
+  if (y > 28) return b > 0.5 ? '#8E8A84' : '#7F7B76'                                     // la roche
+  if (pente > 0.9 && d > largeur(z) / 2 + 4) return y > 10 ? (b > 0.5 ? '#8B8478' : '#7D766A') : (b > 0.5 ? '#5F8F40' : '#6A9A48')   // talus herbeux
+  if (pente > 0.9) return y > 6 ? (b > 0.5 ? '#8B8478' : '#7D766A') : (b > 0.5 ? '#8A6A48' : '#7A5C3D')  // terre et roche des pentes
+  if (surChemin(x, z)) return b > 0.6 ? '#BFA27A' : '#CFB386'
+  if (y > 14) return b > 0.5 ? '#5C8C45' : '#4F7E3C'
+  return b > 0.62 ? '#6C9E45' : b < 0.25 ? '#8AB85A' : '#7FAF52'
+}

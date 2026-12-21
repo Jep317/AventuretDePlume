@@ -3,33 +3,37 @@
 // Un seul pont pour le train et les piétons : piles et culées de pierre, travées de bois ; la crue a emporté le
 // milieu (rails tordus qui pendent jusqu'à l'eau). Réparé planche par planche (5 emplacements, ouest → est),
 // puis la voie et les garde-corps neufs. Le train s'arrête avant le pont cassé ; il traverse le pont réparé.
-// L'eau est provisoire (un plan dont les rides défilent) : elle passera sur le module commun d'eau qui coule
-// quand il sera prêt (fil de la hutte et du barrage).
-import { CanvasTexture, Color, Fog, Mesh, MeshStandardMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace } from 'three'
+// Relief (Jérémie, 21/12 13 h 19 : « trop plat ») : terrain, rivière qui serpente et coule, collines, montagne et
+// mer au loin (src/relief.ts commun, src/riviere-relief.ts propre au lieu) ; l'eau : src/eau.ts (commun, lot PD).
+// Passage des piétons surélevé à côté de la voie (Jérémie, 13 h 21), relié à un chemin sur chaque rive.
+import { Color, CylinderGeometry, Fog, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, Vector3, type Object3D } from 'three'
 import { Camera } from './camera'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
+import { Eau, coulerTout } from './eau'
+import { bosquet, rochers, semer, terrain } from './relief'
+import { centre, EAU, hauteur, largeur, MER, niveau, SOMMET, surChemin, teinte, VOIE_Z } from './riviere-relief'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import './page.css'
 
-const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{riviere_berges,pont,pont_planche,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{riviere_berges,pont,pont_planche,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{riviere_berges,pont,pont_planche,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{arbre_sapin,pont,pont_planche,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{arbre_sapin,pont,pont_planche,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{arbre_sapin,pont,pont_planche,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const FICHIER = (await import('../scene/riviere-ouest.decor.json')).default
 const DECOR = lire(FICHIER)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const params = new URLSearchParams(location.hash.slice(1))
 
-const EAU = -1.6, RAIL = 0.16
+const RAIL = 0.16
 
 // ─── Dehors ──────────────────────────────────────────────────────────────────────────────────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
 R.monde.background = new Color('#CFE7F3')
-R.monde.fog = new Fog('#CFE7F3', 22, 60)
-R.camera.far = 90
+R.monde.fog = new Fog('#CFE7F3', 30, 330)
+R.camera.far = 700
 R.camera.updateProjectionMatrix()
-R.orbit.maxDistance = 30
+R.orbit.maxDistance = 160
 R.monde.traverse((o) => {
   const l = o as unknown as { isDirectionalLight?: boolean; castShadow?: boolean; position: { set(...a: number[]): void }; shadow: { camera: Record<string, number> & { updateProjectionMatrix(): void } } }
   if (l.isDirectionalLight && l.castShadow) {
@@ -47,29 +51,64 @@ const poses: Pose[] = placer(T, DECOR)
 const plume = T.persos.get('plume')!
 const M = (id: string) => T.meubles.get(id)!
 
-// ─── L'eau (provisoire) : des rides claires qui descendent la rivière ─────────────────────────────
-const toile = document.createElement('canvas')
-toile.width = toile.height = 256
-{
-  const g = toile.getContext('2d')!
-  g.fillStyle = '#4C8FA8'
-  g.fillRect(0, 0, 256, 256)
-  for (let k = 0; k < 70; k++) {
-    const x = (k * 97) % 256, y = (k * 57) % 256, l = 18 + ((k * 13) % 30)
-    g.strokeStyle = k % 3 ? 'rgba(190,225,238,0.55)' : 'rgba(40,100,125,0.5)'
-    g.lineWidth = 2
-    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y + 5, x + l, y); g.stroke()
-  }
+// ─── Le terrain, de près et au loin, et la mer ──────────────────────────────────────────────────
+R.monde.add(terrain(hauteur, teinte, { x0: -36, x1: 36, z0: -42, z1: 30, pas: 0.5 }))
+R.monde.add(terrain(hauteur, teinte, { x0: -300, x1: 300, z0: -300, z1: 160, pas: 5, trou: [-35, 35, -41, 29] }))
+const mer = new Mesh(new PlaneGeometry(1400, 1400), new MeshStandardMaterial({ color: '#4E9CC2', roughness: 0.35 }))
+mer.rotation.x = -Math.PI / 2
+mer.position.set(0, MER - 0.02, 0)
+R.monde.add(mer)
+
+// ─── La rivière : une nappe qui coule, un rapide en amont, l'écume derrière les piles et au rapide ─
+const ligne = (z0: number, z1: number, pas = 0.5) => { const p: Vector3[] = []; for (let z = z0; z <= z1; z += pas) p.push(new Vector3(centre(z), niveau(z), z)); return p }
+const pts = ligne(-150, 75)
+const eaux = [
+  new Eau(pts, { largeur: pts.map((p) => largeur(p.z) + 0.8), vitesse: 0.45, motif: 1.6 }),
+  new Eau(ligne(-11.8, -8.6, 0.2).map((p) => p.setY(p.y + 0.012)), { genre: 'ecume', largeur: largeur(-10) - 0.6, vitesse: 1.0, motif: 0.6 }),
+]
+for (const x of [-1.75, 1.75]) {
+  const sillage = [0, 1, 2, 3, 4, 5].map((k) => new Vector3(x + Math.sin(k * 0.8) * 0.15, EAU + 0.012, 1.55 + k * 0.55))
+  eaux.push(new Eau(sillage, { genre: 'ecume', largeur: [0.75, 0.9, 1.0, 0.9, 0.7, 0.4], vitesse: 0.55, motif: 0.7 }))
+  eaux.push(new Eau([new Vector3(x, EAU + 0.012, -1.95), new Vector3(x, EAU + 0.012, -1.55)], { genre: 'ecume', largeur: 1.1, vitesse: 0.3, motif: 0.5 }))
 }
-const ondes = new CanvasTexture(toile)
-ondes.colorSpace = SRGBColorSpace
-ondes.wrapS = ondes.wrapT = RepeatWrapping
-ondes.repeat.set(3, 14)
-const eau = new Mesh(new PlaneGeometry(8.2, 46), new MeshStandardMaterial({ map: ondes, roughness: 0.25, metalness: 0.05, transparent: true, opacity: 0.93 }))
-eau.rotation.x = -Math.PI / 2
-eau.position.set(0, EAU, -7)
-eau.receiveShadow = true
-R.monde.add(eau)
+for (const e of eaux) R.monde.add(e.mesh)
+
+// ─── Rochers, arbres, forêts lointaines, la lanterne du Grand Sapin ───────────────────────────────
+const dansRiviere = (x: number, z: number, m = 0) => Math.abs(x - centre(z)) < largeur(z) / 2 + m
+R.monde.add(rochers([
+  [-3.2, -10.2, 0.45], [2.9, -10.6, 0.5], [0.6, -11.3, 0.35], [-1.4, -9.6, 0.3], [3.6, -14, 0.6], [-4.2, -16, 0.7],
+  [4.1, 6.5, 0.45], [-4.0, 9.0, 0.5], [5.4, 13, 0.6], [-6.5, -9.5, 0.8], [-7.5, -11, 0.6], [8.5, -6, 0.7], [9.5, 3.8, 0.5],
+  ...semer(30, -30, 30, -40, 28, (x, z) => !dansRiviere(x, z, 1.5) && Math.abs(z - VOIE_Z) > 2.5 && !surChemin(x, z, 0.8) && Math.hypot(x, z) > 9, 5).map(([x, z], i) => [x, z, 0.3 + (i % 5) * 0.15] as [number, number, number]),
+], hauteur))
+const loin = semer(700, -280, 280, -280, 120, (x, z) => { const y = hauteur(x, z); return y > 3 && y < 30 && Math.hypot(x, z) > 40 && Math.abs(z - VOIE_Z) > 4 && (x - z) % 7 > 2 }, 9)
+R.monde.add(bosquet(loin.map(([x, z], i) => [x, z, 1.6 + (i % 7) * 0.25]), hauteur))
+
+/** Les arbres proches : copies des deux modèles du décor, posées sur le terrain. */
+const arbres = new Group()
+R.monde.add(arbres)
+function planter(modele: Object3D, liste: [number, number][], e0: number, e1: number): void {
+  liste.forEach(([x, z], i) => {
+    const c = modele.clone()
+    c.position.set(x, hauteur(x, z) - 0.05, z)
+    c.rotation.y = i * 2.4
+    c.scale.setScalar(e0 + ((i * 37) % 10) / 10 * (e1 - e0))
+    arbres.add(c)
+  })
+}
+const libre = (x: number, z: number) => !dansRiviere(x, z, 1.2) && Math.abs(z - VOIE_Z) > 2.2 && !surChemin(x, z, 1.2) && !(x > -11 && x < -3 && z > -7.5 && z < 1.5) && !(Math.abs(x) < 9 && Math.abs(z) < 3) && !(x > -18 && x < 9 && z > 2 && z < 18)
+planter(M('modele.sapin').racine, semer(70, 4, 34, -40, 26, (x, z) => libre(x, z) && hauteur(x, z) > 0.8, 3), 0.9, 1.6)
+planter(M('modele.sapin').racine, semer(30, -34, -6, -40, -8, libre, 4), 0.9, 1.5)
+planter(M('modele.arbre').racine, semer(26, -34, 34, -30, 28, (x, z) => libre(x, z) && hauteur(x, z) < 2.5, 6), 0.75, 1.1)
+M('modele.sapin').racine.visible = M('modele.arbre').racine.visible = false
+
+const tour = new Group()
+tour.position.set(SOMMET.x, hauteur(SOMMET.x, SOMMET.z) - 1, SOMMET.z)
+tour.add(new Mesh(new CylinderGeometry(1.4, 2.0, 7, 8), new MeshStandardMaterial({ color: '#E8E1D2', flatShading: true })))
+tour.children[0].position.y = 3.5
+const feu = new Mesh(new SphereGeometry(1.3, 12, 8), new MeshBasicMaterial({ color: '#FFD86B' }))
+feu.position.y = 8
+tour.add(feu)
+R.monde.add(tour)
 
 // ─── Les états du pont (ceux de pont.ts) ─────────────────────────────────────────────────────────
 const ETATS = ['emporte', 'planches-1', 'planches-2', 'planches-3', 'planches-4', 'planches-5', 'repare'] as const
@@ -93,6 +132,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-etat]').forEach((b) => (b.on
 
 // ─── Le petit train : de la gare (ouest) vers la halte (est) ; il s'arrête avant le pont s'il est cassé ──
 const train = { o: M('train'), depart: 0, roule: false }
+train.o.position.z = VOIE_Z
 const ARRET = -7.4                         // le nez de la loco à 2 m du pont cassé
 function rouler(t: number): void {
   const o = train.o
@@ -108,13 +148,14 @@ function rouler(t: number): void {
 
 // ─── Les vues ────────────────────────────────────────────────────────────────────────────────────
 const VUES: Record<string, [number[], string, number?]> = {
-  large: [[-8.6, 3.4, 9.6, 1.0, -0.6, -1.2], 'La rive ouest : le pont du moulin, le moulin et sa roue, la rive est et la forêt', 50],
-  pont: [[-4.2, 1.6, 5.6, 0.2, -0.2, 0.0], 'Le pont de près : les piles de pierre, le milieu emporté, les cinq emplacements', 45],
-  aval: [[0.6, 0.6, 11.5, 0.0, -0.2, -0.5], 'Le pont vu de l\'aval, depuis l\'eau : les arches, les rails qui pendent', 45],
-  est: [[8.0, 2.0, 5.2, -3.0, -0.2, -1.6], 'Depuis la rive est : le pont, le moulin, la voie qui vient de la gare', 50],
-  train: [[-10.5, 1.6, 4.2, -7.0, 0.6, 0.0], 'Le petit train sur la rive ouest, à l\'échelle de Plume', 45],
+  large: [[-13.5, 6.2, 13.5, 1.5, -0.8, -3.5], 'La rive ouest : le pont du moulin, le moulin et sa roue, la rivière qui descend vers la mer, la rive est boisée, la montagne au loin', 55],
+  pont: [[-4.6, 1.5, 6.2, 0.2, -0.3, 0.2], 'Le pont de près : la voie côté amont, le passage des piétons surélevé côté aval, les cinq emplacements des planches', 45],
+  aval: [[0.4, 0.4, 13.5, 0.0, -0.4, -1.0], 'Le pont vu de l\'aval, depuis l\'eau : les piles, l\'écume, les rails qui pendent', 45],
+  est: [[9.0, 2.6, 6.0, -3.0, -0.4, -1.6], 'Depuis la rive est : le chemin qui arrive au passage, le pont, le moulin, la voie qui vient de la gare', 50],
+  loin: [[-26, 42, 62, 12, 0, -70], 'L\'île vue de haut : la rivière du moulin entre ses collines, la montagne du Grand Sapin et sa lanterne, la mer', 50],
+  train: [[-11.5, 1.7, 4.0, -7.0, 0.6, -0.4], 'Le petit train sur la rive ouest, à l\'échelle de Plume', 45],
 }
-const NOMS_VUES: Record<string, string> = { large: 'Plan large', pont: 'Pont', aval: 'D\'aval', est: 'Rive est', train: 'Train' }
+const NOMS_VUES: Record<string, string> = { large: 'Plan large', pont: 'Pont', aval: 'D\'aval', est: 'Rive est', loin: 'Vue de haut', train: 'Train' }
 $('#vues').innerHTML = Object.keys(VUES).map((k) => `<button data-vue="${k}" title="${VUES[k][1]}">${NOMS_VUES[k]}</button>`).join('')
 function cadrer(nom: string): void {
   const [v, , fov] = VUES[nom] ?? VUES.large
@@ -144,7 +185,8 @@ function poser(t: number): void {
   plume.poserPieds()
   plume.racine.updateMatrixWorld(true)
   animer(poses, t)
-  ondes.offset.y = -t * 0.12
+  coulerTout(eaux, t)
+  feu.scale.setScalar(1 + 0.12 * Math.sin(t * 2.3) * Math.sin(t * 0.7))
   M('roue').racine.rotation.x = -t * 0.55          // la roue : l'eau la pousse vers l'aval
   rouler(t)
 }

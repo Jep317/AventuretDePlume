@@ -1,15 +1,7 @@
 {
  "lieu": "riviere.rive-ouest",
- "note": "La rive ouest et le pont du moulin (lot PC, maquette). La rivière coule de -z (amont : hutte, barrage) vers +z (aval : saules) ; le pont va le long de x en z = 0 (ouest -x : moulin, chemin de la place, gare ; est +x : halte, forêt). Un seul pont pour le train et les piétons. États du pont : emporte, planches-1 à 5, repare (page).",
+ "note": "La rive ouest et le pont du moulin (lot PC). La rivière coule de -z (amont : rapide, hutte, barrage) vers +z (aval : saules, mer) ; le pont va le long de x en z = 0 (ouest -x : moulin, chemin de la place, gare ; est +x : halte, forêt). Un seul pont : la voie du petit train côté amont (z = -0,45), le passage des piétons surélevé côté aval (z = 0,86). Le terrain, l'eau, les arbres et le lointain sont faits par la page (src/riviere-relief.ts) ; « modele.* » : les arbres que la page répète. États du pont : emporte, planches-1 à 5, repare.",
  "decor": [
-  {
-   "id": "berges",
-   "objet": "riviere_berges",
-   "en": [
-    0,
-    0
-   ]
-  },
   {
    "id": "pont",
    "objet": "pont",
@@ -39,52 +31,52 @@
    "objet": "pont_planche",
    "en": [
     -1.4,
-    0
+    0.86
    ],
-   "y": 0.04
+   "y": 0.29
   },
   {
    "id": "planche.2",
    "objet": "pont_planche",
    "en": [
     -0.7,
-    0
+    0.86
    ],
-   "y": 0.04
+   "y": 0.29
   },
   {
    "id": "planche.3",
    "objet": "pont_planche",
    "en": [
     0.0,
-    0
+    0.86
    ],
-   "y": 0.04
+   "y": 0.29
   },
   {
    "id": "planche.4",
    "objet": "pont_planche",
    "en": [
     0.7,
-    0
+    0.86
    ],
-   "y": 0.04
+   "y": 0.29
   },
   {
    "id": "planche.5",
    "objet": "pont_planche",
    "en": [
     1.4,
-    0
+    0.86
    ],
-   "y": 0.04
+   "y": 0.29
   },
   {
    "id": "pile.1",
    "objet": "pont_planche",
    "en": [
-    -7.430000000000001,
-    -1.92
+    -7.63,
+    -2.32
    ],
    "y": 0.0,
    "lacet": 1.491
@@ -93,8 +85,8 @@
    "id": "pile.2",
    "objet": "pont_planche",
    "en": [
-    -7.4,
-    -1.88
+    -7.6,
+    -2.28
    ],
    "y": 0.06,
    "lacet": 1.611
@@ -103,8 +95,8 @@
    "id": "pile.3",
    "objet": "pont_planche",
    "en": [
-    -7.37,
-    -1.9
+    -7.57,
+    -2.3
    ],
    "y": 0.12,
    "lacet": 1.531
@@ -113,8 +105,8 @@
    "id": "pile.4",
    "objet": "pont_planche",
    "en": [
-    -7.430000000000001,
-    -1.92
+    -7.63,
+    -2.32
    ],
    "y": 0.18,
    "lacet": 1.651
@@ -123,8 +115,8 @@
    "id": "pile.5",
    "objet": "pont_planche",
    "en": [
-    -7.4,
-    -1.88
+    -7.6,
+    -2.28
    ],
    "y": 0.24,
    "lacet": 1.571
@@ -175,8 +167,8 @@
    "id": "train",
    "objet": "petit_train",
    "en": [
-    -12.5,
-    0
+    -8.5,
+    -0.45
    ],
    "y": 0.16
   },
@@ -198,364 +190,20 @@
    "y": -0.55
   },
   {
-   "objet": "village_arbre",
+   "id": "modele.sapin",
+   "objet": "arbre_sapin",
    "en": [
-    14.58,
-    -8.71
-   ],
-   "lacet": 5.6,
-   "echelle": 1.12
+    0,
+    -200
+   ]
   },
   {
+   "id": "modele.arbre",
    "objet": "village_arbre",
    "en": [
-    14.81,
-    -9.57
-   ],
-   "lacet": 6.16,
-   "echelle": 0.98
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    9.98,
-    -9.5
-   ],
-   "lacet": 4.13,
-   "echelle": 1.0
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    20.44,
-    -16.44
-   ],
-   "lacet": 4.34,
-   "echelle": 0.87
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    8.36,
-    -4.56
-   ],
-   "lacet": 3.67,
-   "echelle": 1.03
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    18.05,
-    -7.78
-   ],
-   "lacet": 0.22,
-   "echelle": 0.81
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    7.06,
-    -9.23
-   ],
-   "lacet": 0.11,
-   "echelle": 0.77
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    10.07,
-    -13.98
-   ],
-   "lacet": 5.72,
-   "echelle": 0.76
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    14.78,
-    -10.69
-   ],
-   "lacet": 4.4,
-   "echelle": 1.09
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    15.73,
-    -7.37
-   ],
-   "lacet": 6.05,
-   "echelle": 0.95
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    18.19,
-    -10.41
-   ],
-   "lacet": 0.13,
-   "echelle": 0.86
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    18.97,
-    -12.77
-   ],
-   "lacet": 3.03,
-   "echelle": 0.84
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    11.77,
-    -16.83
-   ],
-   "lacet": 4.59,
-   "echelle": 1.06
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    13.69,
-    -3.95
-   ],
-   "lacet": 2.0,
-   "echelle": 0.9
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    23.28,
-    -3.93
-   ],
-   "lacet": 6.28,
-   "echelle": 0.75
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    23.66,
-    -11.4
-   ],
-   "lacet": 3.43,
-   "echelle": 0.78
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    17.63,
-    -5.08
-   ],
-   "lacet": 4.63,
-   "echelle": 0.86
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    8.3,
-    -12.48
-   ],
-   "lacet": 5.65,
-   "echelle": 1.14
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    19.84,
-    -16.04
-   ],
-   "lacet": 4.63,
-   "echelle": 0.85
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    8.54,
-    -17.01
-   ],
-   "lacet": 4.42,
-   "echelle": 1.07
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    9.86,
-    -8.72
-   ],
-   "lacet": 4.98,
-   "echelle": 0.93
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    10.08,
-    -5.85
-   ],
-   "lacet": 5.75,
-   "echelle": 0.8
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    17.87,
-    -16.07
-   ],
-   "lacet": 2.21,
-   "echelle": 0.92
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    10.46,
-    -13.52
-   ],
-   "lacet": 4.3,
-   "echelle": 1.14
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    20.62,
-    -12.95
-   ],
-   "lacet": 5.66,
-   "echelle": 1.1
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    12.46,
-    4.09
-   ],
-   "lacet": 5.42,
-   "echelle": 0.78
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    17.14,
-    4.72
-   ],
-   "lacet": 3.92,
-   "echelle": 0.93
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    23.3,
-    5.66
-   ],
-   "lacet": 2.4,
-   "echelle": 0.98
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    22.42,
-    8.47
-   ],
-   "lacet": 3.82,
-   "echelle": 0.85
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    10.18,
-    9.58
-   ],
-   "lacet": 4.02,
-   "echelle": 1.1
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    17.18,
-    5.14
-   ],
-   "lacet": 6.24,
-   "echelle": 0.79
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    -21.52,
-    -6.37
-   ],
-   "lacet": 5.53,
-   "echelle": 0.87
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    -13.19,
-    -13.43
-   ],
-   "lacet": 4.57,
-   "echelle": 1.05
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    -14.54,
-    -13.07
-   ],
-   "lacet": 2.44,
-   "echelle": 0.85
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    -13.0,
-    -15.31
-   ],
-   "lacet": 4.62,
-   "echelle": 0.87
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    -15.01,
-    -7.48
-   ],
-   "lacet": 3.65,
-   "echelle": 0.98
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    -18.5,
-    -6.83
-   ],
-   "lacet": 2.77,
-   "echelle": 0.86
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    -21.79,
-    -13.31
-   ],
-   "lacet": 5.26,
-   "echelle": 0.93
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    -21.24,
-    -14.24
-   ],
-   "lacet": 0.53,
-   "echelle": 0.91
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    -14.85,
-    -14.68
-   ],
-   "lacet": 4.71,
-   "echelle": 0.91
+    0,
+    -200
+   ]
   }
  ]
 }
