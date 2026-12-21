@@ -3,6 +3,8 @@
 //   - les crans de fagots posés (meubles « cran.1 » à « cran.3 ») et leurs bouts gauches (« bout.1 » à « bout.3 ») ;
 //   - « avec-passe » : les bouts s'en vont, la passe (« passe ») apparaît, l'eau y coule en un filet ;
 //   - le lac monte à chaque cran (il affleure le haut du barrage), la chute passe par-dessus ;
+//   - « bas-avec-passe » (lot T1, voie partagée du pont en trois voies) : les poutres ont été partagées, le barrage n'a
+//     qu'un cran, sans son bout gauche ; la passe basse (« passe.basse ») laisse couler l'eau vers le moulin ; petit lac ;
 //   - « ferme » : plus rien ne passe, l'eau en aval baisse et ralentit (« l'eau n'arrive plus jusqu'à ma roue »).
 // Les mesures viennent de l'atelier (objets/_hutte.py) : on les recopie une fois ici, au même nom.
 // Tout l'état tient dans `montrer(etat)` ; l'horloge de la page fait couler l'eau (`couler(t)`).
@@ -13,7 +15,7 @@ import type { Tableau } from './tableau'
 /** Les mesures du lieu (atelier/objets/_hutte.py). */
 export const HUTTE = { RIV: 2.6, FOND: -0.95, AVAL: -0.6, BZ: -2.6, PZ: 2.5, LAC_X: 6.0, SEUIL: -0.55, CRAN: 0.16, PASSE: [-2.3, -1.3] as const,
   ROCHERS: [[-1.1, 1.0, 0.32], [1.4, 5.6, 0.38], [-0.4, 8.4, 0.3]] as const, RAPIDE: 6.8 }
-export const ETATS_BARRAGE = ['ouvert', 'cran-1', 'cran-2', 'ferme', 'avec-passe'] as const
+export const ETATS_BARRAGE = ['ouvert', 'cran-1', 'cran-2', 'ferme', 'avec-passe', 'bas-avec-passe'] as const
 export type EtatBarrage = (typeof ETATS_BARRAGE)[number]
 
 const { RIV, AVAL, BZ, SEUIL, CRAN, PASSE, LAC_X, ROCHERS, RAPIDE } = HUTTE
@@ -53,15 +55,17 @@ export class Barrage {
   /** Montre un état du barrage (celui des fiches) : crans, passe, niveaux, chute. */
   montrer(etat: EtatBarrage): void {
     this.etat = etat
-    const crans = { ouvert: 0, 'cran-1': 1, 'cran-2': 2, ferme: 3, 'avec-passe': 3 }[etat]
+    const crans = { ouvert: 0, 'cran-1': 1, 'cran-2': 2, ferme: 3, 'avec-passe': 3, 'bas-avec-passe': 1 }[etat]
+    const avecPasse = etat === 'avec-passe' || etat === 'bas-avec-passe'
     for (let i = 1; i <= 3; i++) {
       this.voir(`cran.${i}`, i <= crans)
-      this.voir(`bout.${i}`, i <= crans && etat !== 'avec-passe')
+      this.voir(`bout.${i}`, i <= crans && !avecPasse)
     }
     this.voir('passe', etat === 'avec-passe')
+    this.voir('passe.basse', etat === 'bas-avec-passe')
     const haut = SEUIL + crans * CRAN
     // Le lac affleure le haut du barrage quand l'eau passe par-dessus ; fermé, il reste 3 cm sous le bord.
-    this.niveauLac = etat === 'ferme' || etat === 'avec-passe' ? haut - 0.03 : haut + 0.025
+    this.niveauLac = etat === 'ferme' || avecPasse ? haut - 0.03 : haut + 0.025
     this.niveauAval = etat === 'ferme' ? BAS : AVAL
     this.lac.poser([new Vector3(1.7, this.niveauLac, -30), new Vector3(1.7, this.niveauLac, BZ - 0.1)])
     // En aval, l'eau descend d'une marche (le rapide) : on la voit couler, même de loin.
@@ -77,7 +81,7 @@ export class Barrage {
     })
     this.aval.o.vitesse = etat === 'ferme' ? 0.08 : 0.4
     // La chute : par-dessus tout le barrage, ou par la passe seule ; rien quand il est fermé.
-    const passe = etat === 'avec-passe'
+    const passe = avecPasse
     const x0 = passe ? PASSE[0] + 0.12 : -RIV + 0.1, x1 = passe ? PASSE[1] - 0.12 : RIV - 0.1
     const xc = (x0 + x1) / 2, l = x1 - x0
     this.chute.mesh.visible = this.ecume.mesh.visible = etat !== 'ferme'

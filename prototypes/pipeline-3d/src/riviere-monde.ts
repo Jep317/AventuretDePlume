@@ -4,6 +4,7 @@
 // petit train qui s'arrête avant le pont cassé ou le traverse réparé. Sorti de riviere.ts au deuxième usage (21/12).
 import { CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, Vector3, type Object3D } from 'three'
 import { Eau, coulerTout } from './eau'
+import { Lueur } from './lueur'
 import { bosquet, rochers, semer, terrain } from './relief'
 import { centre, EAU, hauteur, largeur, MER, niveau, RAPIDES, SOMMET, SOURCE_Z, surChemin, teinte, VOIE_Z } from './riviere-relief'
 import type { Rendu } from './rendu'
@@ -19,6 +20,14 @@ export interface MondeRiviere {
   /** La vitesse de la roue du moulin (tours de 2π par seconde ×) : 0,55 d'habitude, lente quand le barrage est fermé. */
   roue: number
   train: { roule: boolean; depart: number }
+  /** Lot T1 (pont en trois voies) : la lucarne du grenier, de 0 (fermée) à 1 (ouverte : Lola peut s'y pencher). */
+  lucarne: number
+  /** La lueur violette au fond de la lucarne (l'appel du grenier). */
+  lueur: boolean
+  /** Le pont des piétons de la voie partagée (poutres partagées, rondins, main courante de corde). */
+  pietons: boolean
+  /** Les deux poutres qu'on tire : de combien elles ont glissé le long de leur axe (m ; + vers l'eau, - vers la berge). */
+  poutres: { augustin: number; firmin: number }
 }
 
 /** Monte le monde de la rive ouest autour des meubles du décor (`M` : un meuble par son id). */
@@ -110,15 +119,44 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
   }
 
 
+  // ─── Lot T1 : la lucarne du grenier (battants, lueur violette), le pont des piétons, les poutres qu'on tire ───
+  // Rien de tout cela n'est obligatoire : une page dont le décor ne les a pas les ignore.
+  const meuble = (id: string): Objet | undefined => { try { return M(id) ?? undefined } catch { return undefined } }
+  const moulin = meuble('moulin')
+  const lueur = new Lueur('#B57BFF', 0.42, 2.5)
+  const aLueur = moulin?.fiche.accroches?.find((a) => a.nom === 'lueur')
+  if (moulin && aLueur) { lueur.o.position.set(...aLueur.centre); moulin.racine.add(lueur.o) }
+  const battants = (['battant.g', 'battant.d'] as const).map((id) => meuble(id))
+  const glisse = (['poutre.augustin', 'poutre.firmin'] as const).map((id) => {
+    const o = meuble(id)
+    if (!o) return null
+    const a = o.fiche.accroches?.find((x) => x.nom === 'bout.haut')?.centre, b = o.fiche.accroches?.find((x) => x.nom === 'bout.bas')?.centre
+    const axe = a && b ? new Vector3(...b).sub(new Vector3(...a)).normalize() : new Vector3(1, 0, 0)
+    return { o, depart: o.position.clone(), axe }
+  })
+  const pietons = meuble('pietons')
+
   let angle = 0, avant = 0
   const m: MondeRiviere = {
     repare: false,
     roue: 0.55,
     train,
+    lucarne: 0,
+    lueur: false,
+    pietons: false,
+    poutres: { augustin: 0, firmin: 0 },
     image(t: number) {
       coulerTout(eaux, t)
+      const dt = Math.max(0, t - avant)
+      lueur.allumee = m.lueur
+      lueur.battre(t, dt || 1 / 60)
+      const ouvert = Math.max(0, Math.min(1, m.lucarne)) * 1.75          // jusqu'à 100° : les battants contre le mur
+      if (battants[0]) battants[0].racine.rotation.set(0, -ouvert, 0)
+      if (battants[1]) battants[1].racine.rotation.set(0, Math.PI + ouvert, 0)
+      if (pietons) pietons.racine.visible = m.pietons
+      glisse.forEach((g, i) => { if (g) g.o.position.copy(g.depart).addScaledVector(g.axe, i ? m.poutres.firmin : m.poutres.augustin) })
       feu.scale.setScalar(1 + 0.12 * Math.sin(t * 2.3) * Math.sin(t * 0.7))
-      angle += Math.max(0, t - avant) * m.roue
+      angle += dt * m.roue
       avant = t
       M('roue').racine.rotation.x = -angle            // la roue : l'eau la pousse vers l'aval
       rouler(t)

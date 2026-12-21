@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pont en 3D : le grenier du moulin</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, le pont du moulin : le grenier du moulin (charpente, lucarne, œil-de-bœuf, sacs, malle), la table basse, le cadre du vieux plan à six cases, les six morceaux du plan déchiré avec leurs moitiés de mots, l'enveloppe violette à l'encre brillante. Plume et Lola pour l'échelle.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <span class="groupe">
+        <button data-vue="large">Le grenier</button><button data-vue="table">La table</button><button data-vue="cadre">Le cadre</button><button data-vue="morceau">Un morceau</button><button data-vue="lucarne">Lucarne</button><button data-vue="cachette">Cachette</button>
+      </span>
+      <span class="groupe"><button data-voir="persos">Plume et Lola</button><button id="mots">Mots</button><button id="pose">Plan recollé</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/grenier-decor.ts"></script>
+  </body>
+</html>

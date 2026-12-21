@@ -1160,3 +1160,48 @@ clairement le problème de chacun, et la question fermée « Qui est-ce que j'ai
 - *Robots* : `jouer-pont.cjs --voie A | B | BR | AB | BA` (ordinateur et Pixel 7).
 - *Limites* : la hutte inondée ne se voit pas vraiment (seul le barrage crevé) ; le chemin de l'est sans pont
   réparé passe par la passerelle dans un fondu ; Firmin est petit dans la vue du carrefour sur téléphone.
+
+**Décor du pont en trois voies, lot T1 (21 décembre) : la rive et le grenier**. Objets seulement (la logique est au
+lot M, les pages de jeu aux lots J1 et J2). Logique validée par Jérémie : un seul tas de grosses poutres réclamé par
+Augustin (le pont) et Firmin (le barrage) ; un appel du grenier du moulin (Lola à la lucarne, lueur violette) ; le
+vieux plan déchiré à recoller par moitiés de mots (lot M : débuts « mou, ri, pas, bar, grot, che » sur le
+cadre, fins « lin, viere, se, rage, tes, min » sur les morceaux, proposés) ; voie partagée = pont des piétons + barrage bas avec passe.
+Pages d'essai : `riviere.html` (états « Piétons », boutons « Lucarne » et « Ils tirent », vues « Poutres » et
+« Lucarne »), `hutte.html` (état « Bas, passe »), **`grenier-decor.html`** (nouvelle : `src/grenier-decor.ts`).
+- **Ids et prises** (pour J1 et J2) :
+  - rive ouest (`scene/riviere-ouest.decor.json`) : `poutres` (`pont_poutres`, le tas : deux poutres sur la pente,
+    une en travers, branches, galets ; origine à l'arête de la berge, +x vers l'eau) ; `poutre.augustin` et
+    `poutre.firmin` (`pont_poutre`) : prises `tirer.haut` (deux mains, bout qui dépasse au-dessus de l'herbe, à
+    hauteur de poitrine d'Augustin) et `tirer.bas` (deux mains, bout dans l'eau, pour Firmin qui nage) ; accroches
+    `bout.haut`, `bout.bas` (l'axe). `pietons` (`pont_pietons`, repère du pont ; appui `passage`) ; `battant.g`,
+    `battant.d` (`moulin_lucarne_battant`, accrochés au moulin). Le **moulin** a maintenant sa lucarne au-dessus de la
+    porte (la fenêtre d'étage de gauche est partie) : place `lola` (`sol` = plancher du grenier, 2,57 m ; tournée vers
+    la rivière), zone `lucarne`, accroches `lueur`, `battant.g`, `battant.d`.
+  - `src/riviere-monde.ts` (commun à riviere.ts et pont.ts) : `monde.lucarne` (0 fermée … 1 ouverte), `monde.lueur`,
+    `monde.pietons`, `monde.poutres = { augustin, firmin }` (glissement en m le long de l'axe : − vers la berge,
+    + vers l'eau). Tout est caché ou fermé par défaut : pont.ts ne change pas d'aspect tant qu'on n'y touche pas.
+  - hutte (`scene/hutte.decor.json`) : `passe.basse` (`hutte_passe_basse`) ; `src/barrage.ts` : nouvel état
+    **`bas-avec-passe`** (un cran sans son bout, la passe basse, petit lac). Le moteur dit peut-être `avec-passe`
+    pour la voie partagée : J1 fait la correspondance.
+  - grenier (`scene/grenier.decor.json`, lieu `riviere.grenier`, repère `atelier/objets/_grenier.py`) : `grenier`
+    (places `plume`, `lola` ; accroche `cachette` sur l'entrait du fond ; zone `lucarne`), `table` (`grenier_table`,
+    appui `dessus` à 30 cm), `cadre` (`grenier_cadre` : emplacements `place.1` à `place.6`, gauche → droite, rang du
+    haut puis du bas, lus par `Emplacements` de poser.ts ; à gauche de chaque case une bande de bois porte
+    l'étiquette du même nom, le DÉBUT du mot, que `Emplacements.ecrire` remplit), `morceau.1` à `morceau.6`
+    (`grenier_morceauK` : sa part du dessin, étiquette `fin` sur son bord gauche, pinces `haut` et `bas` ; posé
+    dans sa case, on lit « mou|lin » d'un seul tenant), `enveloppe` (`grenier_enveloppe` : étiquette `dessus`, pinces `gauche`/`droite`, accroche `lueur`).
+  - `src/grenier-monde.ts` : `monterGrenier(R, M)` (pénombre, jour par la lucarne, lueur de l'encre brillante).
+- *Généralisé* : **`src/lueur.ts`** (halo violet qui respire + petite lumière, deux usages dans le lot : lucarne,
+  enveloppe ; un appel du récit, jamais posé sur une réponse) ; `hutte_passe.py` → fonction `passe(id, nom, crans)` ;
+  `_poutres.py` (une grosse poutre, peinture veinée dans son sens, prises `tirer`) pour le tas, les deux poutres et le
+  pont des piétons. Le dessin du vieux plan est **une fonction (u, v)** (`_grenier.plan`) : chaque morceau en peint sa
+  part, et les cases recollées refont le dessin entier (rivière, barrage et sa passe, moulin et roue, pont, passages en
+  pointillés jusqu'à la bouche des grottes, rose des vents ; aucun mot).
+- *Propre à la scène* : la pente de la berge à 45° (le tas est fait pour elle : arête en x = -5,55 près du pont),
+  la forme du grenier, la place des morceaux tombés.
+- *Ce qui a coûté* : les caméras dans le grenier (une pièce basse : les fermes et Plume bouchent vite l'image) ;
+  un `info` de l'atelier n'arrive pas dans la fiche (seuls places, zones, accroches, prises, étiquettes passent) :
+  l'axe des poutres est donc dit par deux accroches.
+- *Limites* : la lueur de la lucarne est petite de loin (appel discret) ; le pont des piétons n'a pas de chemin de
+  navigation propre (J1 : marcher sur l'appui `passage`) ; les mots montrés dans la page d'essai sont ceux proposés par
+  le moteur, recopiés à la main (la page de jeu les lira dans les fiches).

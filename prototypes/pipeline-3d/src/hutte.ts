@@ -98,7 +98,7 @@ for (const [nom, pl] of Object.entries(rive.fiche.places ?? {})) {
 }
 
 // ─── Les états : ceux du barrage (fiches), la passerelle ──────────────────────────────────────────
-const NOMS_ETATS: Record<EtatBarrage, string> = { ouvert: 'Ouvert', 'cran-1': '1 cran', 'cran-2': '2 crans', ferme: 'Fermé', 'avec-passe': 'Avec passe' }
+const NOMS_ETATS: Record<EtatBarrage, string> = { ouvert: 'Ouvert', 'cran-1': '1 cran', 'cran-2': '2 crans', ferme: 'Fermé', 'avec-passe': 'Avec passe', 'bas-avec-passe': 'Bas, passe' }
 $('#etats').innerHTML = ETATS_BARRAGE.map((e) => `<button data-etat="${e}">${NOMS_ETATS[e]}</button>`).join('')
 const passerelle = T.meubles.get('passerelle')!
 function etat(e: EtatBarrage): void {

@@ -9,11 +9,16 @@ from objets._hutte import CRAN, PASSE, SEUIL
 
 
 def decrire():
-    o = Objet('hutte_passe', 'La passe du barrage', image=512, mode='assemble', lisse=False)
+    return passe('hutte_passe', 'La passe du barrage', 3)
+
+
+def passe(id, nom, crans):
+    """La passe d'un barrage de `crans` crans (3 : le barrage fermé ; 1 : le barrage bas de la voie partagée)."""
+    o = Objet(id, nom, image=512, mode='assemble', lisse=False)
     o.decor()
     K = o.couleurs(pierre='#8C8A80', pierre2='#A3A094', mousse='#5E7A3C', planche='#A88458', joint='#6E4B2F')
     rng = np.random.default_rng(5)
-    haut = SEUIL + 3 * CRAN
+    haut = SEUIL + crans * CRAN
     x0, x1 = PASSE
     # Les deux bords : des pierres empilées jusqu'en haut du barrage.
     for s, x in ((0, x0), (1, x1)):
