@@ -478,8 +478,8 @@ export const DEFIS_PROLOGUE: Defi[] = [
     consigne: 'attachee',
     reponse: 'etiquette-imprimerie',
     mots: ['Mila', 'Milo', 'Hector', 'Lucie', 'Lucien', 'Rosalie', 'Augustin', 'Firmin'],
-    // Décidé le 19/12 : Rosalie, Lucie et Lucien sont dits par un personnage ou lus avec Plume, jamais à déchiffrer seul.
-    horsSocle: ['Lucie', 'Lucien', 'Rosalie'],
+    // 19/12 : Rosalie, Lucie et Lucien étaient hors socle (s = [z], c devant i inconnus). Depuis le 21/12, les
+    // fiches sons de l'école apportent ces écritures en lecture : ils redeviennent des mots du socle.
     erreurs: ['confusion de voyelle (Mila/Milo, la piste occitane du « o »)'],
     versions: {
       P1: { parObjet: { 'lettre.l1': 'Mila', 'lettre.l2': 'Lucien', 'lettre.l3': 'Hector', 'lettre.l4': 'Milo', 'lettre.l5': 'Lucie', 'lettre.l7': 'Barnabé', 'lettre.l8': 'Capitaine Écaille', 'lettre-recette': 'Rosalie' } },

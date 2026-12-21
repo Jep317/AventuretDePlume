@@ -8,8 +8,11 @@ import { buildSocle, counts, newWritings, readability, thresholdOf, writingsOf }
 import { SOURCES, sourceOf, type Source } from './sources'
 import { verifyWords } from './verifier-mots'
 
+/** Les sources du document du 19/12 : tout sauf les fiches sons de l'école (ajoutées le 21/12, testées à part). */
+const DOCUMENT = SOURCES.filter((s) => !s.id.startsWith('fs-'))
+const FICHES = SOURCES.filter((s) => s.id.startsWith('fs-'))
 const dictees = SOURCES.filter((s) => s.type !== 'lecture')
-const lectures = SOURCES.filter((s) => s.type === 'lecture')
+const lectures = DOCUMENT.filter((s) => s.type === 'lecture')
 const tri = (xs: string[]) => [...xs].sort()
 const sonores = (xs: string[]) => tri(xs.filter((x) => !ecritureOf(x)?.muette))
 const muettes = (xs: string[]) => tri(xs.filter((x) => ecritureOf(x)?.muette))
@@ -115,7 +118,7 @@ describe('socle : le tableau « dictée par dictée » du document', () => {
   })
 
   it('les écritures absentes du document ne sont apportées par aucune source', () => {
-    const toutes = new Set(SOURCES.flatMap(writingsOf))
+    const toutes = new Set(DOCUMENT.flatMap(writingsOf))
     const absentes = ECRITURES.map((x) => x.id).filter((x) => !toutes.has(x))
     expect(tri(absentes)).toEqual(tri(['s-z', 'g-doux', 'c-s-i', 'muet-c', 'ain', 'ein', 'oin', 'un', 'gn', 'ill', 'oeu', 'mm']))
   })
@@ -157,22 +160,22 @@ describe('socle : vu ou acquis d’après les étoiles', () => {
   })
 
   it('un exercice de lecture du cahier est intégré, non observé, et compte déjà', () => {
-    const s = buildSocle({ etoiles: {} })
+    const s = buildSocle({ etoiles: {} }, DOCUMENT)
     expect(s.get('oi')).toEqual({ ecriture: 'oi', etat: 'integree', source: 'l26-1b', observee: false })
     expect(counts(s, 'oi')).toBe(true)
     expect(s.get('c-s-e')?.etat).toBe('absente')
   })
 
   it('quand l’île de la lecture donne 2 étoiles, l’écriture devient acquise et observée ; elle ne redescend jamais', () => {
-    const une = buildSocle({ etoiles: { 'l26-1b': 1 } })
+    const une = buildSocle({ etoiles: { 'l26-1b': 1 } }, DOCUMENT)
     expect(une.get('oi')).toMatchObject({ etat: 'integree', observee: false })
-    const deux = buildSocle({ etoiles: { 'l26-1b': 2 } })
+    const deux = buildSocle({ etoiles: { 'l26-1b': 2 } }, DOCUMENT)
     expect(deux.get('oi')).toEqual({ ecriture: 'oi', etat: 'acquise', source: 'l26-1b', observee: true })
   })
 
   it('un exercice de lecture ajouté plus tard ne compte que par ses étoiles', () => {
     const nouveau: Source = { id: 'l30-1', type: 'lecture', nom: 'Lecture p. 30', mots: { peigne: 'p ei gn muet-e' } }
-    const sources = [...SOURCES, nouveau]
+    const sources = [...DOCUMENT, nouveau]
     expect(buildSocle({ etoiles: {} }, sources).get('gn')?.etat).toBe('absente')
     expect(buildSocle({ etoiles: { 'l30-1': 1 } }, sources).get('gn')).toMatchObject({ etat: 'vue', observee: true })
     expect(buildSocle({ etoiles: { 'l30-1': 2 } }, sources).get('gn')?.etat).toBe('acquise')
@@ -242,7 +245,7 @@ describe('socle : le tableau des seuils du document, mot par mot', () => {
   for (const [mots, dictee, lecture] of tableau) {
     for (const mot of mots) {
       it(`${mot} : ${dictee ?? 'jamais par les dictées'}${lecture ? `, cahier ${lecture}` : ''}`, () => {
-        const seuil = thresholdOf(MOTS_D_ACTION[mot])
+        const seuil = thresholdOf(MOTS_D_ACTION[mot], DOCUMENT)
         expect(seuil.dictee).toBe(dictee)
         if (lecture !== undefined) expect(seuil.lecture).toBe(lecture)
       })
@@ -250,7 +253,7 @@ describe('socle : le tableau des seuils du document, mot par mot', () => {
   }
 
   it('la dernière écriture nécessaire est celle du document', () => {
-    const derniere = (mot: string) => thresholdOf(MOTS_D_ACTION[mot]).dernieres
+    const derniere = (mot: string) => thresholdOf(MOTS_D_ACTION[mot], DOCUMENT).dernieres
     expect(derniere('troncs')).toEqual(['on'])
     expect(derniere('place')).toEqual(['c-s-e'])
     expect(derniere('banc')).toEqual(['an'])
@@ -267,24 +270,24 @@ describe('socle : le tableau des seuils du document, mot par mot', () => {
 
   it('« h » : liste bonus de la dictée 7, ou dictée 8, ou dictée 10', () => {
     for (const mot of ['haut', 'haute', 'heures', 'Hector']) {
-      const s = thresholdOf(MOTS_D_ACTION[mot])
+      const s = thresholdOf(MOTS_D_ACTION[mot], DOCUMENT)
       expect([s.dictee, ...s.aussi], mot).toEqual(['d7-plus', 'd8', 'd10'])
       expect(s.dernieres).toEqual(['muet-h'])
     }
   })
 
   it('Rosalie, Lucie et Lucien portent une écriture qu’aucune source n’apporte', () => {
-    expect(thresholdOf(MOTS_D_ACTION.Rosalie).jamais).toEqual(['s-z'])
-    expect(thresholdOf(MOTS_D_ACTION.Lucie).jamais).toEqual(['c-s-i'])
-    expect(thresholdOf(MOTS_D_ACTION.Lucien).jamais).toEqual(['c-s-i'])
-    expect(thresholdOf(MOTS_D_ACTION['forêt']).jamais).toEqual([])
+    expect(thresholdOf(MOTS_D_ACTION.Rosalie, DOCUMENT).jamais).toEqual(['s-z'])
+    expect(thresholdOf(MOTS_D_ACTION.Lucie, DOCUMENT).jamais).toEqual(['c-s-i'])
+    expect(thresholdOf(MOTS_D_ACTION.Lucien, DOCUMENT).jamais).toEqual(['c-s-i'])
+    expect(thresholdOf(MOTS_D_ACTION['forêt'], DOCUMENT).jamais).toEqual([])
   })
 })
 
 describe('socle : le bilan du document', () => {
-  // Avec les trois prénoms : alpage et montagne (g doux, gn : aucune source), lus avec Plume (rive est, 21/12).
+  // Avec les trois prénoms : alpage et montagne (g doux, gn : aucune source du document), lus avec Plume (rive est, 21/12).
   const prenoms = ['Rosalie', 'Lucie', 'Lucien', 'alpage', 'montagne']
-  const seuls = (etoiles: Record<string, number>, sources = SOURCES) => {
+  const seuls = (etoiles: Record<string, number>, sources = DOCUMENT) => {
     const s = buildSocle({ etoiles }, sources)
     return Object.keys(MOTS_D_ACTION).filter((m) => readability(MOTS_D_ACTION[m], s).seul)
   }
@@ -372,10 +375,35 @@ describe('les mots d’action des fiches, contrôlés avec le socle', () => {
     expect(abime((_, l) => { l.saule = 's o l muet-e' })).toMatch(/mot saule : le découpage donne « sole »/)
   })
   it('refuse un mot à déchiffrer seul qu’aucune source n’apporte', () => {
-    expect(abime((h) => { defi(h, 'nom-sur-enveloppe').horsSocle = ['Lucie', 'Lucien'] })).toMatch(/« Rosalie » : aucune source n’apporte s-z/)
-    expect(abime((h, l) => { l.passage = 'p a ss a g-doux muet-e'; defi(h, 'vieux-plan').mots?.push('passage') })).toMatch(/« passage » : aucune source n’apporte g-doux/)
+    expect(abime((h, l) => { l['cœur'] = 'c-k oeu r'; defi(h, 'nom-sur-enveloppe').mots?.push('cœur') })).toMatch(/« cœur » : aucune source n’apporte oeu/)
+    expect(abime((h, l) => { l.peinture = 'p ein t u r muet-e'; defi(h, 'vieux-plan').mots?.push('peinture') })).toMatch(/« peinture » : aucune source n’apporte ein/)
   })
   it('refuse un mot lisible déclaré hors socle par erreur', () => {
     expect(abime((h) => { defi(h, 'plan-du-radeau').horsSocle = ['troncs'] })).toMatch(/« troncs » : lisible avec le socle/)
+  })
+})
+
+describe('socle : les fiches sons de l’école (21/12, lecture seulement)', () => {
+  it('huit fiches, intégrées sans étoiles : leurs mots sont lus en classe', () => {
+    expect(FICHES.map((s) => s.id)).toEqual(['fs-a-i', 'fs-u-ou', 'fs-l-r', 'fs-o', 'fs-k', 'fs-an', 'fs-ch', 'fs-t-d'])
+    expect(FICHES.every((s) => s.type === 'lecture' && s.integree)).toBe(true)
+  })
+
+  it('elles apportent en lecture des écritures que le document n’avait pas', () => {
+    const avant = new Set(DOCUMENT.flatMap(writingsOf))
+    const nouvelles = new Set(FICHES.flatMap(writingsOf).filter((x) => !avant.has(x)))
+    expect(tri([...nouvelles])).toEqual(tri(['s-z', 'g-doux', 'c-s-i', 'muet-c', 'ain', 'oin', 'un', 'gn', 'ill', 'mm', 'ph', 'k', 'ier-final', 'ez-final']).filter((x) => !avant.has(x)))
+    const toutes = new Set(SOURCES.flatMap(writingsOf))
+    expect(tri(ECRITURES.map((x) => x.id).filter((x) => !toutes.has(x)))).toEqual(['ein', 'oeu'])
+  })
+
+  it('aujourd’hui (cahier et fiches intégrés, dictée 1 acquise) : les 54 mots d’action se lisent seuls, Rosalie, Lucie, Lucien et « place » compris', () => {
+    const s = buildSocle({ etoiles: { d1: 2 } })
+    const seuls = Object.keys(MOTS_D_ACTION).filter((m) => readability(MOTS_D_ACTION[m], s).seul)
+    expect(tri(seuls)).toEqual(tri(Object.keys(MOTS_D_ACTION)))
+  })
+
+  it('les fiches ne touchent pas aux dictées à écrire', () => {
+    expect(dictees.some((s) => s.id.startsWith('fs-'))).toBe(false)
   })
 })
