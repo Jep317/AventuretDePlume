@@ -38,7 +38,7 @@ describe('fiches du prologue et du pont : le vérificateur', () => {
   const cas: [string, (x: Histoire) => void, RegExp][] = [
     ['un autre moment écrit la traversée', (x) => { moment(x, 'pont-repare').pas.push({ t: 'effets', effets: [{ evenement: 'riviere.traversee' }] }) }, /riviere\.traversee est écrit par/],
     ['la rive est sans retour', (x) => { const l = x.lieux.find((y) => y.id === 'riviere.rive-est'); if (l) l.sorties = l.sorties.filter((s) => s.vers !== 'riviere.rive-ouest') }, /pas de sortie de retour/],
-    ['une faute de frappe dans un fait', (x) => { moment(x, 'reconcilier').si = { fait: 'barage', vaut: 'ferme' } }, /fait inconnu : barage/],
+    ['une faute de frappe dans un fait', (x) => { moment(x, 'proposer-la-passe').si = { fait: 'barage', vaut: 'ferme' } }, /fait inconnu : barage/],
     ['un pont réparé qui se défait', (x) => { moment(x, 'passerelle-des-castors').pas.push({ t: 'effets', effets: [{ mettre: 'pont.etat', a: 'emporte' }] }) }, /ne se défait jamais/],
     ['la voix qui lit la notice', (x) => { moment(x, 'lire-la-notice').pas.unshift({ t: 'dit', qui: 'augustin', texte: 'D’abord la planche de Léo. Puis celle de Lola. Ensuite Lili, puis Lino. Lulu va en dernier.' }) }, /dit à voix haute/],
     ['une version qui change les faits', (x) => { const d = x.defis.find((y) => y.id === 'notice-du-pont'); if (d) d.versions.P3 = { texte: 'D’abord la planche de Léo. Puis celle de Lola. Ensuite Lili. Lulu va en dernier.' } }, /mêmes faits/],
@@ -123,21 +123,29 @@ describe('parties types, jouées par le moteur', () => {
     expect(e.faits['pont.planches']).toBe(2)
   })
 
-  it('solution B : la passerelle, le moulin qui ralentit, puis la réconciliation', () => {
+  it('solution B : les fagots, le barrage d’après le plan, la passerelle, le moulin qui ralentit ; le pont est fermé', () => {
     let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place', 'riviere.rive-ouest', 'riviere.hutte'), j('chez-firmin')])
-    e = suivre(e, [j('poser-un-fagot', 'sureau'), j('poser-un-fagot', 'saule'), j('poser-un-fagot', 'saule'), j('poser-un-fagot', 'saule')])
-    expect(e.faits.passerelle).toBe(true)
-    expect(e.faits.barrage).toBe('ferme')
+    e = suivre(e, [j('poser-un-fagot', 'sureau'), j('poser-un-fagot', 'saule'), j('poser-un-fagot', 'saule'), j('poser-un-fagot', 'saule'), j('le-plan-du-barrage')])
+    e = suivre(e, ['poutre', 'fagots', 'boue', 'pierres'].map((x) => j(`monter.${x}`, 'bien-place')))
+    expect([e.faits.passerelle, e.faits.barrage, e.faits['riviere.voie']]).toEqual([true, 'ferme', 'firmin'])
     expect(viewValue(h, e, ctx, 'moulin.roue')).toBe('normale')
     e = suivre(e, [...va('riviere.rive-ouest', 'riviere.rive-est'), { type: 'dormir' }, ...va('riviere.rive-ouest')])
     expect(viewValue(h, e, ctx, 'moulin.roue')).toBe('lente')
     expect(e.journal.some((x) => x.source === 'le-moulin-ralentit')).toBe(true)
-    e = suivre(e, [j('augustin-montre-son-plan'), ...va('riviere.hutte'), j('reconcilier', 'montrer', 'une-passe')])
-    expect(e.faits['voisins.reconcilies']).toBe(true)
+    // Les poutres sont au barrage : plus de notice, plus de passe à proposer.
+    expect(listActions(h, e, ctx).some((a) => a.type === 'jouer' && ['lire-la-notice', 'proposer-la-passe'].includes(a.moment))).toBe(false)
+  })
+
+  it('la passe : le grenier d’abord, le plan recollé, puis le pont partagé', () => {
+    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place', 'riviere.rive-ouest', 'riviere.grenier'), j('au-grenier')])
+    for (const fin of ['lin', 'viere', 'se', 'rage', 'tes', 'min']) e = suivre(e, [j(`recoller.${fin}`, 'recolle')])
+    expect(e.sait).toEqual(expect.arrayContaining(['passe-a-eau', 'indice.passages-sous-le-moulin']))
+    e = suivre(e, [...va('riviere.rive-ouest'), j('proposer-la-passe', 'une-passe')])
+    expect([e.faits['riviere.voie'], e.faits.barrage, e.faits['voisins.reconcilies'], e.faits['pont.etat']]).toEqual(['partagee', 'avec-passe', true, 'repare'])
+    expect(viewValue(h, e, ctx, 'train.roule')).toBe(false)
+    e = suivre(e, [{ type: 'dormir' }])
     expect(viewValue(h, e, ctx, 'moulin.roue')).toBe('normale')
-    expect(viewValue(h, e, ctx, 'roue-de-rechange')).toBe('libre')
-    e = suivre(e, [{ type: 'dormir' }, { type: 'dormir' }, ...va('riviere.rive-ouest')])
-    expect(e.faits['pont.etat']).toBe('repare')
+    expect(listActions(h, e, ctx).some((a) => a.type === 'jouer' && ['lire-la-notice', 'chez-firmin'].includes(a.moment))).toBe(false)
   })
 
   it('solution E : le bateau à la marée haute, puis la navette dans les deux sens', () => {

@@ -8,6 +8,9 @@
 //   - « ferme » : plus rien ne passe, l'eau en aval baisse et ralentit (« l'eau n'arrive plus jusqu'à ma roue »).
 // Les mesures viennent de l'atelier (objets/_hutte.py) : on les recopie une fois ici, au même nom.
 // Tout l'état tient dans `montrer(etat)` ; l'horloge de la page fait couler l'eau (`couler(t)`).
+// Le chantier d'après le plan de Firmin (lot T2, voie B : « grosse poutre en bas, fagots dessus, boue entre, pierres
+// devant ») : `chantier(posees)` montre les couches posées (meubles « rang.<place> » de la page) et monte le lac d'un cran
+// à chaque bonne pose ; la boue rend le barrage étanche (fermé dès que poutre, fagots et boue y sont).
 import { Vector3, type Object3D } from 'three'
 import { Eau } from './eau'
 import type { Tableau } from './tableau'
@@ -15,6 +18,9 @@ import type { Tableau } from './tableau'
 /** Les mesures du lieu (atelier/objets/_hutte.py). */
 export const HUTTE = { RIV: 2.6, FOND: -0.95, AVAL: -0.6, BZ: -2.6, PZ: 2.5, LAC_X: 6.0, SEUIL: -0.55, CRAN: 0.16, PASSE: [-2.3, -1.3] as const,
   ROCHERS: [[-1.1, 1.0, 0.32], [1.4, 5.6, 0.38], [-0.4, 8.4, 0.3]] as const, RAPIDE: 6.8 }
+/** Le chantier (atelier/objets/_hutte.py : POUTRE_H, RANG_H, DESSUS_BOUE - DESSUS_FAGOTS) : les quatre places, de bas en haut et d'amont en aval. */
+export const CHANTIER = { POUTRE_H: 0.26, RANG_H: 0.16, BOUE_H: 0.08, PLACES: ['en-bas', 'dessus', 'entre', 'devant'] as const }
+export type PlaceChantier = (typeof CHANTIER.PLACES)[number]
 export const ETATS_BARRAGE = ['ouvert', 'cran-1', 'cran-2', 'ferme', 'avec-passe', 'bas-avec-passe'] as const
 export type EtatBarrage = (typeof ETATS_BARRAGE)[number]
 
@@ -63,10 +69,32 @@ export class Barrage {
     }
     this.voir('passe', etat === 'avec-passe')
     this.voir('passe.basse', etat === 'bas-avec-passe')
-    const haut = SEUIL + crans * CRAN
+    for (const p of CHANTIER.PLACES) this.voir(`rang.${p}`, false)
+    this.niveaux(SEUIL + crans * CRAN, etat === 'ferme' ? 'ferme' : avecPasse ? 'passe' : 'dessus')
+  }
+
+  /** Le chantier d'après le plan : les couches posées se voient, le lac monte d'un cran par bonne pose. La poutre
+   *  (en bas) et les fagots (dessus) montent le barrage ; la boue (entre) bouche les jours : l'eau ne passe plus. Les
+   *  pierres (devant) ne changent pas l'eau : elles tiennent le pied du barrage. Les crans de fagots du défi des fagots
+   *  sont cachés (le chantier les remplace). */
+  chantier(posees: Iterable<PlaceChantier>): void {
+    const p = new Set(posees)
+    for (let i = 1; i <= 3; i++) { this.voir(`cran.${i}`, false); this.voir(`bout.${i}`, false) }
+    this.voir('passe', false)
+    this.voir('passe.basse', false)
+    for (const x of CHANTIER.PLACES) this.voir(`rang.${x}`, p.has(x))
+    const haut = SEUIL + (p.has('en-bas') ? CHANTIER.POUTRE_H : 0) + (p.has('dessus') ? CHANTIER.RANG_H : 0) + (p.has('entre') ? CHANTIER.BOUE_H : 0)
+    const ferme = p.has('en-bas') && p.has('dessus') && p.has('entre')
+    this.etat = ferme ? 'ferme' : 'ouvert'
+    this.niveaux(haut, ferme ? 'ferme' : 'dessus')
+  }
+
+  /** Pose l'eau d'après le haut du barrage : elle passe par-dessus, par la passe seule, ou plus du tout (fermé). */
+  private niveaux(haut: number, eau: 'dessus' | 'passe' | 'ferme'): void {
+    const etat = eau === 'ferme' ? 'ferme' : eau === 'passe' ? 'avec-passe' : 'ouvert'
     // Le lac affleure le haut du barrage quand l'eau passe par-dessus ; fermé, il reste 3 cm sous le bord.
-    this.niveauLac = etat === 'ferme' || avecPasse ? haut - 0.03 : haut + 0.025
-    this.niveauAval = etat === 'ferme' ? BAS : AVAL
+    this.niveauLac = eau !== 'dessus' ? haut - 0.03 : haut + 0.025
+    this.niveauAval = eau === 'ferme' ? BAS : AVAL
     this.lac.poser([new Vector3(1.7, this.niveauLac, -30), new Vector3(1.7, this.niveauLac, BZ - 0.1)])
     // En aval, l'eau descend d'une marche (le rapide) : on la voit couler, même de loin.
     const a0 = this.niveauAval, a1 = a0 - (etat === 'ferme' ? 0.08 : 0.15)
@@ -81,7 +109,7 @@ export class Barrage {
     })
     this.aval.o.vitesse = etat === 'ferme' ? 0.08 : 0.4
     // La chute : par-dessus tout le barrage, ou par la passe seule ; rien quand il est fermé.
-    const passe = avecPasse
+    const passe = eau === 'passe'
     const x0 = passe ? PASSE[0] + 0.12 : -RIV + 0.1, x1 = passe ? PASSE[1] - 0.12 : RIV - 0.1
     const xc = (x0 + x1) / 2, l = x1 - x0
     this.chute.mesh.visible = this.ecume.mesh.visible = etat !== 'ferme'

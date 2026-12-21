@@ -9,7 +9,14 @@
 // village, le chemin de l'est). `B` finit par la passerelle ; `BR` : B, le chemin du village (la nuit, la boulangerie),
 // le plan d'Augustin, la réconciliation, le pont reconstruit ensemble ; `AB` : A puis B, le chemin du village, puis le plan ; `BA` : B, puis
 // A (Augustin ou le poteau), le chemin du village, puis le plan.
-// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|BR|AB|BA] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
+// Lot J2 (trois voies, 21/12) : les voies sont exclusives. `A` : les castors boudent, une mauvaise planche (Brindille la
+// repêche), le pont, le train ; ensuite Firmin ne se touche plus. `B` : les fagots (sureau, bouleau refusés ; trois saules
+// au tas du chantier, AUCUN cran), le chantier touché, le plan du barrage lu, la poutre d'abord à une mauvaise place
+// (aucun cran), puis chaque élément à sa place (un cran chacun), la passerelle ; ensuite la notice ne se touche plus.
+// AB, BA, BR (réconciliation de PF2) sont retirés : le lot R les remplace (G, GA, PG).
+// Lot J1 (pont en trois voies) : `G` (le grenier d'abord, une mauvaise case, le plan recollé, la passe, la fin), `GA` (le
+// grenier quitté après un morceau, puis A), `PG` (A d'abord, puis le grenier : l'indice seul, pas de passe).
+// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|G|GA|PG] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -44,7 +51,7 @@ fs.mkdirSync(dossier, { recursive: true })
     if (!mobile) {
       await p.mouse.move(o.x, o.y)
       await p.waitForTimeout(80)
-      if ((await p.evaluate(() => document.querySelector('#vue').style.cursor)) !== 'pointer') throw new Error(`le survol de « ${vers} » ne l'éclaire pas`)
+      if ((await p.evaluate(() => document.querySelector('#vue').style.cursor)) !== 'pointer') throw new Error(`le survol de « ${vers} » ne l'éclaire pas (en ${Math.round(o.x)},${Math.round(o.y)})`)
     }
     if (mobile) await p.touchscreen.tap(o.x, o.y)
     else await p.mouse.click(o.x, o.y)
@@ -56,6 +63,9 @@ fs.mkdirSync(dossier, { recursive: true })
   const lire = async (nom) => { await attendre(() => window.pont.etat().lecture); await capture(nom); await p.click('#j-ai-lu') }
   const fin = async () => { await attendre(() => window.pont.etat().fin); await capture('fin'); e = await etat(); bilan.push(`fin : lieu ${e.lieu}, jour ${e.jour}, pont ${e.pont}, barrage ${e.barrage}, traversée ${e.traversee}`); if (!e.traversee) throw new Error('pas de traversée') }
   async function voieA() {
+    await attendre(() => window.pont.etat().journal.some((j) => j.includes('tournent le dos')))
+    await p.waitForTimeout(500)
+    await capture('castors-boudent')
     await lire('notice')
     await pret()
     await capture('planches')
@@ -63,10 +73,13 @@ fs.mkdirSync(dossier, { recursive: true })
     const ordre = await p.evaluate(() => window.pont.ordre())
     // Une mauvaise planche d'abord : la deuxième de l'ordre.
     await toucher('planche:' + ordre[1])
+    await p.waitForTimeout(700)
+    await capture('brindille-repeche')
     await pret()
     e = await etat()
     if (e.posees.length || e.planches) throw new Error(`la mauvaise planche a été posée : ${JSON.stringify(e)}`)
-    bilan.push(`mauvaise planche (${ordre[1]}) : revenue au râtelier, rien de posé`)
+    if (!e.journal.some((j) => j.includes('Brindille') || j.includes('repêche'))) bilan.push('(Brindille absente du journal : elle repêche sans parler)')
+    bilan.push(`mauvaise planche (${ordre[1]}) : revenue au râtelier, rien de posé ; voie ${e.voie}`)
     for (const id of ordre) {
       await toucher('planche:' + id)
       await pret()
@@ -97,8 +110,29 @@ fs.mkdirSync(dossier, { recursive: true })
       await toucher('fagot:' + f)
       await pret()
       e = await etat()
-      bilan.push(`${f} : ${e.crans} cran(s), barrage ${e.barrage}`)
-      if (f === bons[1]) await capture('deux-crans')
+      bilan.push(`${f} : ${e.fagots} fagot(s) au tas du chantier, ${e.crans} cran(s)`)
+      if (e.crans) throw new Error('un fagot a monté le barrage (le chantier suit)')
+    }
+    await capture('tas-du-chantier')
+    // Le chantier : Firmin tend son plan, lu de près.
+    await toucher('jouer:le-plan-du-barrage')
+    await lire('plan-du-barrage')
+    await pret()
+    await capture('poutre-apportee')
+    const places = await p.evaluate(() => window.pont.places())
+    // La poutre d'abord devant : elle revient, aucun cran.
+    await toucher('place:devant')
+    await pret()
+    e = await etat()
+    if (e.crans) throw new Error('la poutre « devant » a monté le barrage')
+    bilan.push(`poutre → devant : refusée (${e.journal.filter((j) => j.startsWith('Firmin')).at(-1)}), ${e.crans} cran`)
+    for (const [x, place] of Object.entries(places)) {
+      await toucher('place:' + place)
+      if (x !== 'barrage.pierres') await pret()
+      else await attendre(() => window.pont.etat().passerelle && window.pont.etat().pret)
+      e = await etat()
+      bilan.push(`${x} → ${place} : ${e.crans} cran(s), couches ${e.chantier}, barrage ${e.barrage}`)
+      await capture('chantier-' + x.slice(8))
     }
     if (!e.passerelle) throw new Error('pas de passerelle')
     await capture('passerelle')
@@ -107,34 +141,76 @@ fs.mkdirSync(dossier, { recursive: true })
     await capture('traversee-passerelle')
     bilan.push('passerelle posée, traversée')
   }
-  async function village() {
-    await pret()
-    await toucher('aller:village.place')
-    await attendre(() => window.pont.etat().ici === 'village.boulangerie' && window.pont.etat().bulle)
-    await capture('rosalie')
-    bilan.push(`le village, le lendemain : ${(await etat()).bulle}`)
+  // Lot J1 : le grenier (le vieux plan déchiré) ; `n` morceaux recollés, puis on redescend (par la trappe si n < 6).
+  let premiereFois = true
+  async function grenier(n) {
+    await toucher('aller:riviere.grenier')
+    await attendre(() => window.pont.etat().ici === 'riviere.grenier' && window.pont.etat().pret)
+    await capture('grenier')
+    const paires = await p.evaluate(() => window.pont.paires())
+    if (premiereFois) {
+      premiereFois = false
+      // Le bric-à-brac (pour le plaisir) : chaque farce visible se touche, part, et ne change rien au puzzle.
+      const avant = await etat()
+      const { noms } = await p.evaluate(() => window.pont.farces())
+      const vues = []
+      for (const nom of noms) {
+        const o = await p.evaluate((x) => window.pont.ouFarce(x), nom)
+        if (!o) continue
+        if (!mobile) {
+          await p.mouse.move(o.x, o.y)
+          await p.waitForTimeout(80)
+          if ((await p.evaluate(() => document.querySelector('#vue').style.cursor)) !== 'pointer') throw new Error(`le survol de la farce « ${nom} » ne l'éclaire pas`)
+          await p.mouse.click(o.x, o.y)
+        } else await p.touchscreen.tap(o.x, o.y)
+        await p.waitForTimeout(250)
+        const f = await p.evaluate(() => window.pont.farces())
+        if (!f.jouees.includes(nom)) throw new Error(`la farce « ${nom} » n'est pas partie`)
+        vues.push(nom)
+        if (vues.length === 3) await capture('grenier-farces')
+      }
+      const apres = await etat()
+      if (apres.morceaux !== avant.morceaux || apres.enCours !== avant.enCours || apres.ouverts.join() !== avant.ouverts.join()) throw new Error('une farce a touché au puzzle')
+      if (vues.length < 5) throw new Error(`trop peu de farces dans l'écran : ${vues}`)
+      bilan.push(`farces du grenier : ${vues.join(', ')} (le puzzle n'a pas bougé)`)
+      await p.waitForTimeout(1500)
+      // Une mauvaise case d'abord : le morceau tombe doucement et revient par terre, rien n'est recollé.
+      await toucher('morceau:' + paires[0][0])
+      await pret()
+      await capture('morceau-tenu')
+      await toucher('case:' + paires[1][1])
+      await pret()
+      e = await etat()
+      if (e.morceaux) throw new Error('la mauvaise case a recollé')
+      bilan.push(`« ${paires[0][0]} » sur « ${paires[1][1]} » : refusé, ${e.journal.filter((j) => j.startsWith('Lola')).at(-1)}`)
+    }
+    for (const [fin, debut] of paires.slice(0, n)) {
+      await toucher('morceau:' + fin)
+      await pret()
+      await toucher('case:' + debut)
+      if (fin !== paires[n - 1][0]) { await pret(); e = await etat(); bilan.push(`${debut}|${fin} : ${e.morceaux} recollé(s)`) }
+    }
+    if (n < paires.length) { await pret(); await capture('grenier-en-cours'); await toucher('aller:riviere.rive-ouest') }
+    await attendre(() => window.pont.etat().ici === 'riviere.rive-ouest' && window.pont.etat().pret)
+    e = await etat()
+    bilan.push(`grenier : ${e.morceaux} morceau(x) recollé(s), plan ${e.joues['plan-recolle'] ? 'recollé' : 'pas fini'}`)
   }
-  async function reconciliation() {
+  async function passe() {
+    await toucher('jouer:proposer-la-passe')
+    await lire('plan-passe')
+    await pret()
+    await capture('etiquettes-passe')
+    await toucher('etiquette:un-trou')
     await pret()
     e = await etat()
-    bilan.push(`le moulin : roue ${e.roue}, ${e.journal.filter((j) => j.startsWith('Augustin')).at(-1)}`)
-    await capture('roue-lente')
-    await toucher('jouer:augustin-montre-son-plan')
-    await lire('plan')
-    await pret()
-    await capture('hutte-plan')
-    await toucher('montrer')
-    await pret()
-    await capture('etiquettes')
-    await toucher('etiquette:un-mur')
-    await pret()
-    e = await etat()
-    if (e.reconcilies) throw new Error('« un mur » a réconcilié')
-    bilan.push(`un mur : refusé, ${e.journal.filter((j) => j.startsWith('Firmin')).at(-1)}`)
+    if (e.voie !== 'aucune') throw new Error('« un trou » a choisi une voie')
+    bilan.push(`un trou : refusé, ${e.journal.filter((j) => j.startsWith('Firmin')).at(-1)}`)
     await toucher('etiquette:une-passe')
-    await attendre(() => window.pont.etat().reconcilies && !window.pont.etat().enCours)
-    await capture('passe')
-    bilan.push('une passe : réconciliés, barrage ' + (await etat()).barrage)
+    await attendre(() => window.pont.etat().voie === 'partagee' && window.pont.etat().pret)
+    e = await etat()
+    if (!e.pietons || e.pont !== 'repare' || !e.reconcilies) throw new Error(`la passe : ${JSON.stringify({ pietons: e.pietons, pont: e.pont, reconcilies: e.reconcilies })}`)
+    await capture('pietons')
+    bilan.push(`une passe : voie partagée, pont des piétons, barrage ${e.barrage}, réconciliés`)
   }
   await pret()
   await capture('carrefour')
@@ -143,17 +219,42 @@ fs.mkdirSync(dossier, { recursive: true })
   if (e.ouverts.includes('chemin:est')) throw new Error('le chemin de l’est se touche avant toute solution')
   const carrefour = async (nom) => { await pret(); e = await etat(); await capture('carrefour-' + nom); bilan.push(`carrefour (${nom}) : ${e.ouverts}`) }
   const est = async () => { await carrefour('fin'); await toucher('chemin:est'); await fin() }
-  if (voie === 'A') { await toucher('jouer:lire-la-notice'); await voieA(); await est() }
-  else if (voie === 'AB') { await toucher('jouer:lire-la-notice'); await voieA(); await carrefour('apres-A'); await toucher('aller:riviere.hutte'); await voieB(); await village(); await reconciliation(); await est() }
-  else if (voie === 'B') { await toucher('aller:riviere.hutte'); await voieB(); await est() }
-  else if (voie === 'BR') {
-    await toucher('aller:riviere.hutte'); await voieB(); await village(); await reconciliation(); await est()
-    if (!e.joues['pont-reconstruit-ensemble']) throw new Error('pont pas reconstruit ensemble')
-    bilan.push('pont reconstruit ensemble')
-  } else if (voie === 'BA') {
+  if (voie === 'A') {
+    await toucher('jouer:lire-la-notice'); await voieA(); await carrefour('apres-A')
+    if (e.ouverts.includes('aller:riviere.hutte')) throw new Error('après A, Firmin ne devrait plus se toucher')
+    await toucher('chemin:est'); await fin()
+  } else if (voie === 'B') {
     await toucher('aller:riviere.hutte'); await voieB(); await carrefour('apres-B')
-    if (!e.ouverts.includes('jouer:lire-la-notice')) throw new Error('après B, la notice devrait se toucher')
-    await toucher('jouer:lire-la-notice'); await voieA(); await village(); await reconciliation(); await est()
+    if (e.ouverts.some((x) => x === 'jouer:lire-la-notice')) throw new Error('après B, la notice ne devrait plus se toucher')
+    await toucher('chemin:est'); await fin()
+  } else if (voie === 'G') {
+    // Lot J1 : le grenier d'abord (une mauvaise case, puis les six morceaux), puis la passe au tas de poutres.
+    await grenier(6)
+    await carrefour('apres-grenier')
+    if (!e.sait.includes('passe-a-eau') || !e.ouverts.includes('jouer:proposer-la-passe')) throw new Error('après le plan recollé, la passe devrait se proposer')
+    if (e.ouverts.includes('aller:riviere.grenier')) throw new Error('le grenier se touche encore, plan recollé')
+    await passe()
+    await carrefour('apres-passe')
+    for (const x of ['jouer:lire-la-notice', 'aller:riviere.hutte', 'jouer:proposer-la-passe']) if (e.ouverts.includes(x)) throw new Error(`après la passe, « ${x} » se touche encore`)
+    await est()
+  } else if (voie === 'GA') {
+    // Le grenier quitté en route (un morceau recollé), puis A ; la passe ne se propose pas.
+    await grenier(1)
+    await carrefour('grenier-quitte')
+    if (e.ouverts.includes('jouer:proposer-la-passe')) throw new Error('la passe se propose sans le plan recollé')
+    if (!e.ouverts.includes('aller:riviere.grenier')) throw new Error('le grenier devrait se toucher encore')
+    await toucher('jouer:lire-la-notice'); await voieA(); await est()
+  } else if (voie === 'PG') {
+    // Le pont d'abord (A), puis le grenier : le plan recollé ne donne que l'indice (pas de passe).
+    await toucher('jouer:lire-la-notice'); await voieA()
+    await carrefour('apres-A')
+    if (!e.ouverts.includes('aller:riviere.grenier')) throw new Error('après A, le grenier devrait se toucher')
+    await grenier(6)
+    await carrefour('apres-grenier')
+    if (e.sait.includes('passe-a-eau') || e.ouverts.includes('jouer:proposer-la-passe')) throw new Error('après A, le plan ne doit pas donner la passe')
+    if (!e.sait.includes('indice.passages-sous-le-moulin')) throw new Error('pas d’indice des passages')
+    bilan.push('indice des passages appris, pas de passe')
+    await est()
   } else throw new Error('voie inconnue : ' + voie)
   if (fautes.length) throw new Error(fautes.join('\n'))
   console.log(bilan.join('\n') + '\nOK, aucune erreur')

@@ -212,11 +212,19 @@ describe('socle : le tableau des seuils du document, mot par mot', () => {
     [['forêt'], null, 'l26-1a'],
     [['Rosalie'], null, null],
     [['Lucie', 'Lucien'], null, null],
+    // Pont en trois voies (21/12) : débuts de mots du plan déchiré, mots de position du plan du barrage.
+    [['ri', 'pas'], 'd1', 'l26-1a'],
+    [['bar', 'bas'], 'd2', 'l26-1a'],
+    [['mou'], 'd2', 'l26-1b'],
+    [['grot'], 'd3', 'l26-1a'],
+    [['entre', 'devant'], 'd5', 'l26-1b'],
+    [['che'], 'd6', 'l26-1b'],
+    [['dessus'], 'd7-plus', 'l27-3'],
   ]
 
-  it('le tableau couvre les 54 mots du lexique (51 mots d’action et 3 prénoms particuliers)', () => {
+  it('le tableau couvre les 64 mots du lexique (61 mots d’action et 3 prénoms particuliers)', () => {
     expect(tri(tableau.flatMap(([mots]) => mots))).toEqual(tri(Object.keys(MOTS_D_ACTION)))
-    expect(Object.keys(MOTS_D_ACTION)).toHaveLength(54)
+    expect(Object.keys(MOTS_D_ACTION)).toHaveLength(64)
   })
 
   for (const [mots, dictee, lecture] of tableau) {

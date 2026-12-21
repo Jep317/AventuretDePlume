@@ -416,6 +416,7 @@ def castor(ident, nom, *, couleurs, tenue, porte=(), k=0.9, parole=1.0):
     p.cou = dict(lacet=0.7, haut=0.3, bas=0.5)
     p.aisance.update(penche_bassin=0.7, pencher_bras=0.7)
     p.parole['rythme'] = parole
-    p.nage = True                        # nager, plonger, coup de queue (mouvements.py)
+    p.nage = True                        # nager, plonger, coup de queue, caler, pousser, repêcher (mouvements.py)
+    p.gestes = ['ronger', 'diriger', 'plan', 'bouder']   # au chantier du barrage (mouvements.py, chantier())
     p.pieces = []
     return p

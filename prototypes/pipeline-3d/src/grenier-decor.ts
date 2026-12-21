@@ -5,16 +5,17 @@
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
 import { ajouter, lire, placer } from './decor'
+import { monterFarces } from './grenier-farces'
 import { monterGrenier } from './grenier-monde'
 import { ecrire, type Style } from './lire'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
-import { Vector3, type Mesh } from 'three'
+import { Raycaster, Vector2, Vector3, type Mesh } from 'three'
 import './page.css'
 
-const GLB = import.meta.glob(['../modele/{plume,lola}/{plume,lola}.glb', '../modele/objets/grenier*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{plume,lola}/{plume,lola}.png', '../modele/objets/grenier*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{plume,lola}/{plume,lola}.json', '../modele/objets/grenier*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{plume,lola}/{plume,lola}.glb', '../modele/objets/{grenier*,quai_tonneau,chaise}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{plume,lola}/{plume,lola}.png', '../modele/objets/{grenier*,quai_tonneau,chaise}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{plume,lola}/{plume,lola}.json', '../modele/objets/{grenier*,quai_tonneau,chaise}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 import FICHIER from '../scene/grenier.decor.json'
 const DECOR = lire(FICHIER)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
@@ -37,6 +38,7 @@ await R.habiller(T, (c) => PNG['../modele/' + c])
 placer(T, DECOR)
 const M = (id: string) => T.meubles.get(id)
 const monde = monterGrenier(R, M)
+const farces = monterFarces(M, R.monde)
 const cam = new Camera(R)
 
 // ─── Les vues ────────────────────────────────────────────────────────────────────────────────────
@@ -112,10 +114,19 @@ $('#mesures').innerHTML = `<p><b>Le grenier du moulin</b></p>
   <p>Aucun mot n'est peint : débuts et fins de mots sont des étiquettes vierges remplies par le jeu (ici, les mots proposés par le moteur, à relire).</p>`
 
 // ─── La boucle ───────────────────────────────────────────────────────────────────────────────────
+let avant = 0
 function poser(t: number): void {
   for (const p of T.persos.values()) { p.mouvoir(t); p.poserPieds(); p.racine.updateMatrixWorld(true) }
   monde.image(t)
+  farces.image(t, Math.min(0.2, Math.max(0, t - avant)))
+  avant = t
 }
+// Toucher le bric-à-brac : chaque chose fait sa farce (src/grenier-farces.ts) ; à la souris, elle s'éclaire un peu.
+const rayon = new Raycaster()
+const canvas = $<HTMLCanvasElement>('#vue')
+const versRayon = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera) }
+canvas.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; versRayon(e); canvas.style.cursor = farces.survoler(rayon) ? 'pointer' : '' })
+canvas.addEventListener('pointerup', (e) => { versRayon(e); const f = farces.toucher(rayon); if (f) $('#quoi').textContent = `Pour le plaisir : ${f}` })
 cadrer(params.get('vue') ?? 'large')
 if (params.has('mots')) voirMots(true)
 const debut = performance.now()
@@ -131,4 +142,8 @@ window.essai = {
   camera(px: number, py: number, pz: number, tx: number, ty: number, tz: number) { R.cadrer([px, py, pz, tx, ty, tz]); R.renderer.render(R.monde, R.camera) },
   option(o: string, on: boolean) { if (o === 'mots') voirMots(on); if (o === 'pose') recoller(on); if (o === 'persos') for (const p of T.persos.values()) p.racine.visible = on },
   regler() {},
+  /** Les farces : joue celle-ci, puis avance l'horloge de `x` secondes (image figée, pour les vues de contrôle). */
+  farce(nom: string, x: number, v: string) { R.renderer.setAnimationLoop(null); cadrer(v || 'large'); for (let i = 0; i < 40; i++) poser(0); farces.jouer(nom); for (let t = 0; t <= x; t += 1 / 30) poser(t); R.renderer.render(R.monde, R.camera) },
+  noms: () => farces.noms,
+  milieu: (nom: string) => farces.milieu(nom).toArray(),
 }

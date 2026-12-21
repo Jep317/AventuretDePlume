@@ -1,0 +1,1 @@
+{"id":"halte_aiguille","nom":"L'aiguille du baromètre","genre":"objet","images":{"":"halte_aiguille.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":84,"triangles":152,"os":0,"image":[128,128],"formes":4,"blender":"5.3.1","glb":11820,"png":588,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.381}}

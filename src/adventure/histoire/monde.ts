@@ -50,12 +50,15 @@ export const LIEUX: Lieu[] = [
     sorties: [
       { vers: 'village.place' },
       { vers: 'riviere.hutte' },
+      // Le grenier du moulin (trois voies, 21/12) : Lola y appelle Plume à la fin de la découverte.
+      { vers: 'riviere.grenier', si: { evenement: 'pont.decouvert' } },
       { vers: 'riviere.berge-aux-saules' },
       { vers: 'grottes.entree' },
       { vers: 'riviere.rive-est', si: franchissable, par: 'pont' },
     ],
   },
   { id: 'riviere.hutte', region: 'riviere', tranche: 2, sorties: [{ vers: 'riviere.rive-ouest' }] },
+  { id: 'riviere.grenier', region: 'riviere', tranche: 2, sorties: [{ vers: 'riviere.rive-ouest' }] },
   { id: 'riviere.berge-aux-saules', region: 'riviere', tranche: 3, sorties: [{ vers: 'riviere.rive-ouest' }, { vers: 'riviere.rive-est', si: radeau, par: 'radeau' }] },
   {
     id: 'riviere.rive-est',
@@ -115,13 +118,48 @@ export const ELEMENTS: Element[] = [
     etats: [
       { id: 'avec-passe', si: { fait: 'barrage', vaut: 'avec-passe' } },
       { id: 'ferme', si: { fait: 'barrage', vaut: 'ferme' } },
-      ...[2, 1].map((n) => ({ id: `cran-${n}`, si: { fait: 'barrage.crans', min: n } })),
+      ...[3, 2, 1].map((n) => ({ id: `cran-${n}`, si: { fait: 'barrage.crans', min: n } })),
       { id: 'ouvert' },
     ],
-    emplacements: '3 crans, un par fagot de saule posé',
+    emplacements: '4 crans, un par élément bien placé d’après le plan',
     gestes: 'traîner un fagot jusqu’à l’eau',
   },
   { id: 'tas-de-fagots', lieu: 'riviere.hutte', etats: [{ id: 'six-fagots' }] },
+  // Trois voies (21/12) : le chantier du barrage d'après le plan (quatre places, nommées par des mots de position).
+  {
+    id: 'chantier-du-barrage',
+    lieu: 'riviere.hutte',
+    etats: [{ id: 'fini', si: { fait: 'barrage.crans', min: 4 } }, { id: 'en-cours' }],
+    emplacements: 'quatre places : en bas, dessus, entre, devant',
+    gestes: 'glisser l’élément apporté par les castors à sa place',
+    // Les étiquettes nomment les places ; la page du pont (lot J2) les écrit sur les plaquettes des quatre piquets :
+    // les piquets sont alignés devant le barrage, sans place « en bas » ou « devant » visible d'elle-même ; l'enfant lit
+    // dans le plan où va l'élément apporté, puis le mot du piquet. Choix à confirmer par Jérémie (sinon plaquettes vierges).
+    ecriture: 'imprimerie',
+    cases: [{ id: 'en-bas', etiquette: 'bas' }, { id: 'dessus', etiquette: 'dessus' }, { id: 'entre', etiquette: 'entre' }, { id: 'devant', etiquette: 'devant' }],
+  },
+  // Le tas de grosses poutres du vieux pont, sur la berge : réclamé par les deux voisins.
+  {
+    id: 'tas-de-poutres',
+    lieu: 'riviere.rive-ouest',
+    etats: [
+      { id: 'au-pont', si: { fait: 'riviere.voie', vaut: 'augustin' } },
+      { id: 'au-barrage', si: { fait: 'riviere.voie', vaut: 'firmin' } },
+      { id: 'partagees', si: { fait: 'riviere.voie', vaut: 'partagee' } },
+      { id: 'sur-la-berge' },
+    ],
+    gestes: 'toucher pour proposer une idée (étiquettes)',
+  },
+  // Le vieux plan déchiré, au grenier : le cadre porte le début des mots, chaque morceau la fin.
+  {
+    id: 'plan-dechire',
+    lieu: 'riviere.grenier',
+    etats: [{ id: 'recolle', si: { fait: 'plan.morceaux', min: 6 } }, { id: 'en-morceaux' }],
+    emplacements: 'six places sur le cadre, chacune avec un début de mot',
+    gestes: 'glisser un morceau contre son début de mot',
+    ecriture: 'imprimerie',
+    cases: ['mou', 'ri', 'pas', 'bar', 'grot', 'che'].map((id) => ({ id, etiquette: id })),
+  },
   {
     id: 'chantier-du-radeau',
     lieu: 'riviere.berge-aux-saules',
@@ -181,6 +219,8 @@ export const PERSONNAGES: Personnage[] = [
   { id: 'rosalie', nom: 'Rosalie', espece: 'ourse', ou: { matin: 'village.boulangerie', 'apres-midi': 'village.boulangerie', soir: 'village.place' }, veut: 'retrouver la recette de sa grand-mère', parle: 'chaleureuse, parle de nourriture' },
   { id: 'margot', nom: 'Margot', espece: 'mouette', ou: { matin: 'port.quai', 'apres-midi': 'village.place', soir: null }, veut: 'savoir ce qui se passe', parle: 'rapide, exclamations, répète les nouvelles' },
   { id: 'augustin', nom: 'Augustin', espece: 'mulot', ou: partout('riviere.rive-ouest'), veut: 'réparer son pont ; que la roue tourne', parle: 'inquiet, précis, parle de ses cinq enfants' },
+  // Lola, une des cinq enfants d'Augustin (lot PA) : elle appelle Plume au grenier.
+  { id: 'lola', nom: 'Lola', espece: 'mulot', ou: { matin: 'riviere.rive-ouest', 'apres-midi': 'riviere.rive-ouest', soir: 'riviere.rive-ouest' }, veut: 'grimper partout, montrer ce qu’elle trouve', parle: 'vive, enthousiaste' },
   { id: 'firmin', nom: 'Firmin', espece: 'castor', ou: partout('riviere.hutte'), veut: 'fermer son barrage avant l’hiver', parle: 'enthousiaste, adore les plans' },
   // La « cabane » du soir n'est pas un lieu des fiches.
   { id: 'noisette', nom: 'Noisette', espece: 'écureuil', ou: { matin: 'riviere.berge-aux-saules', 'apres-midi': 'riviere.berge-aux-saules', soir: null }, veut: 'construire des choses qui flottent ou qui volent', parle: 'parlent à deux, se coupent la parole' },
@@ -216,7 +256,10 @@ export const OBJETS: Objet[] = [
   ...Object.keys(LETTRES).map((id) => ({ id, nom: id === 'lettre-recette' ? 'la lettre-recette' : `la lettre ${id.slice(-2).toUpperCase()}`, encombrant: false, usage: 'à livrer' })),
   { id: 'planche', nom: 'une planche', encombrant: true, usage: 'cinq planches identiques, chacune avec un prénom à la craie en lettres attachées' },
   { id: 'corde', nom: 'la corde', encombrant: false, usage: 'attacher le radeau ; devient ensuite un outil du vestiaire' },
-  { id: 'vieux-plan-du-moulin', nom: 'le vieux plan du moulin', encombrant: false, usage: 'apprend « passe à eau »' },
+  { id: 'vieux-plan-du-moulin', nom: 'le vieux plan du moulin', encombrant: false, usage: 'apprend « passe à eau » ; montre d’anciens passages sous le moulin' },
+  // Trois voies (21/12) : les morceaux du plan déchiré (la fin d'un mot sur chacun) et les éléments du barrage.
+  ...['lin', 'viere', 'se', 'rage', 'tes', 'min'].map((fin) => ({ id: `morceau.${fin}`, nom: `un morceau du plan (« ${fin} »)`, encombrant: false, usage: 'à recoller au grenier' })),
+  ...['poutre', 'fagots', 'boue', 'pierres'].map((x) => ({ id: `barrage.${x}`, nom: `l’élément du barrage : ${x}`, encombrant: false, usage: 'apporté par les castors, placé d’après le plan' })),
   { id: 'pomme', nom: 'la pomme de Lucie', encombrant: false, usage: 'servira à attirer Chevrette, plus tard' },
   { id: 'casquette-de-facteur', nom: 'la casquette de facteur', encombrant: false, usage: 'décorative (à dessiner pour le vestiaire)' },
 ]
@@ -243,6 +286,10 @@ export const FAITS: FaitDef[] = [
   { id: 'passerelle', valeurs: 'oui-non', depart: false, definitif: [true] },
   { id: 'barrage', valeurs: ['ouvert', 'ferme', 'avec-passe'], depart: 'ouvert' },
   { id: 'barrage.crans', valeurs: 'nombre', depart: 0 },
+  // Trois voies (21/12) : le tas de poutres va à une seule voie, pour toujours (aucune tant qu'on n'a pas choisi).
+  { id: 'riviere.voie', valeurs: ['aucune', 'augustin', 'firmin', 'partagee'], depart: 'aucune', definitif: ['augustin', 'firmin', 'partagee'] },
+  { id: 'barrage.fagots', valeurs: 'nombre', depart: 0 },
+  { id: 'plan.morceaux', valeurs: 'nombre', depart: 0 },
   { id: 'galerie.corde-guide', valeurs: ['absente', 'posee'], depart: 'absente', definitif: ['posee'] },
   { id: 'radeau', valeurs: ['aucun', 'au-ponton'], depart: 'aucun', definitif: ['au-ponton'] },
   { id: 'radeau.troncs', valeurs: 'nombre', depart: 0 },
@@ -263,6 +310,8 @@ export const FAITS: FaitDef[] = [
 
 export const VUES: VueDef[] = [
   { id: 'pont.franchissable', valeurs: 'oui-non', regles: [{ si: { un: [{ fait: 'pont.etat', vaut: 'repare' }, { fait: 'passerelle' }] }, vaut: true }], defaut: false },
+  // Le petit train : seulement sur le pont solide d'Augustin (voie A).
+  { id: 'train.roule', valeurs: 'oui-non', regles: [{ si: { tous: [{ fait: 'riviere.voie', vaut: 'augustin' }, { fait: 'pont.etat', vaut: 'repare' }] }, vaut: true }], defaut: false },
   { id: 'moulin.roue', valeurs: ['normale', 'lente'], regles: [{ si: { fait: 'barrage', vaut: 'ferme', depuisNuits: 1 }, vaut: 'lente' }], defaut: 'normale' },
   { id: 'village.farine', valeurs: ['normale', 'rare'], regles: [{ si: { vue: 'moulin.roue', vaut: 'lente' }, vaut: 'rare' }], defaut: 'normale' },
   // Libre dès que la roue a été lente une fois, et le reste (Augustin la garde pour l'horloge).
@@ -291,6 +340,7 @@ export const CONNAISSANCES = [
   'indice.odeur-de-mure',
   'indice.tache-violette',
   'passe-a-eau',
+  'indice.passages-sous-le-moulin',
   'dispute.augustin-firmin',
   'indices-de-margot.lus',
   'piste.bateau',

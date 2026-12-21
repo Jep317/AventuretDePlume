@@ -126,6 +126,13 @@ export function semer(n: number, x0: number, x1: number, z0: number, z1: number,
   return out
 }
 
+/** La caméra ne passe jamais sous le sol ni sous l'eau (`sol(x, z)` : la hauteur à ne pas franchir) : sinon, en
+ *  tournant la vue au doigt, on voit le dessous du terrain et la mer plate (berge aux saules, 21/12, retour de Jérémie). */
+export function garderAuDessus(p: Vector3, sol: Hauteur, marge = 0.35): void {
+  const y = sol(p.x, p.z) + marge
+  if (p.y < y) p.y = y
+}
+
 /** Des touffes d'herbe haute (quelques brins en cônes fins, une seule forme répétée) en [x, z, taille], posées sur le
  *  terrain. Né aux grottes (lot RG, « plus de détails, objets naturels ») : à semer dans tout lieu en plein air. */
 export function touffes(liste: [number, number, number][], h: Hauteur, couleurs = ['#6E9E45', '#86B455', '#5C8A3C', '#9DBA5A']): InstancedMesh {

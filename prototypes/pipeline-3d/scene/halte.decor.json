@@ -1,0 +1,402 @@
+{
+ "lieu": "riviere.rive-est",
+ "note": "La halte de la rive est (lot RE) et, dans le même repère, la lisière de la forêt (lieu foret.lisiere, à l'est, 2,4 m plus haut). Repère : atelier/objets/_halte.py (voie du petit train le long de x, axe en z = -0,45, butoir en x = 1,5 ; quai au nord de la voie, y = 0,32 ; caméra au sud). La page pose chaque entrée sur le terrain (src/halte-relief.ts, hauteur(x, z)) puis ajoute « y » ; les objets accrochés (« sur ») suivent leur porteur : l'aiguille du baromètre (station, accroche axe), le tube de la longue-vue (accroche tete). Les lointains vus à la longue-vue : la Grande Lanterne au sommet du Grand Sapin, l'alpage au nord-est, l'observatoire au nord-nord-ouest (les bras du poteau pointent vraiment vers eux). Écrits : étiquettes vierges (bras du poteau, mots du baromètre, mot du professeur, nom de la halte) remplies par les fiches. « modele.* » : les arbres que la page répète.",
+ "decor": [
+  {
+   "id": "quai",
+   "objet": "halte_quai",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "abri",
+   "objet": "halte_abri",
+   "en": [
+    -3.7,
+    -1.15
+   ],
+   "y": 0.32
+  },
+  {
+   "id": "banc",
+   "objet": "place_banc",
+   "en": [
+    -3.7,
+    -2.05
+   ],
+   "y": 0.32
+  },
+  {
+   "id": "station",
+   "objet": "halte_station",
+   "en": [
+    -1.3,
+    -2.3
+   ],
+   "y": 0.32
+  },
+  {
+   "id": "aiguille",
+   "objet": "halte_aiguille",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "station",
+   "accroche": "axe"
+  },
+  {
+   "id": "longue-vue",
+   "objet": "halte_longue_vue",
+   "en": [
+    0.35,
+    -2.2
+   ],
+   "y": 0.32
+  },
+  {
+   "id": "tube",
+   "objet": "halte_longue_vue_tube",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "longue-vue",
+   "accroche": "tete"
+  },
+  {
+   "id": "butoir",
+   "objet": "halte_butoir",
+   "en": [
+    1.5,
+    -0.45
+   ]
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    -1.5,
+    0
+   ]
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    -7.5,
+    0
+   ]
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    -13.5,
+    0
+   ]
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    -19.5,
+    0
+   ]
+  },
+  {
+   "id": "ponceau",
+   "objet": "halte_ponceau",
+   "en": [
+    -12,
+    0
+   ]
+  },
+  {
+   "id": "train",
+   "objet": "petit_train",
+   "en": [
+    -4.2,
+    -0.45
+   ],
+   "y": 0.16
+  },
+  {
+   "id": "poteau",
+   "objet": "halte_poteau",
+   "en": [
+    3.3,
+    -1.75
+   ]
+  },
+  {
+   "id": "lanterne",
+   "objet": "halte_lanterne",
+   "en": [
+    17,
+    -115
+   ],
+   "y": 0
+  },
+  {
+   "id": "alpage",
+   "objet": "halte_alpage",
+   "en": [
+    52,
+    -49
+   ],
+   "y": -0.3,
+   "lacet": -0.6
+  },
+  {
+   "id": "observatoire",
+   "objet": "halte_observatoire",
+   "en": [
+    -6,
+    -46
+   ],
+   "y": -0.4,
+   "lacet": 0.5
+  },
+  {
+   "id": "sortie",
+   "objet": "lisiere_sortie",
+   "en": [
+    15.3,
+    -6.6
+   ],
+   "lacet": -0.15
+  },
+  {
+   "id": "chene.1",
+   "objet": "lisiere_chene",
+   "en": [
+    12.2,
+    -6.8
+   ]
+  },
+  {
+   "id": "chene.2",
+   "objet": "lisiere_chene",
+   "en": [
+    19.9,
+    -7.2
+   ],
+   "lacet": 1.2,
+   "echelle": 0.9
+  },
+  {
+   "id": "chene.3",
+   "objet": "lisiere_chene",
+   "en": [
+    21.5,
+    -2.6
+   ],
+   "lacet": 2.5,
+   "echelle": 0.8
+  },
+  {
+   "id": "fougere.0",
+   "objet": "hutte_fougere",
+   "en": [
+    -6.2,
+    -3.6
+   ],
+   "lacet": 0.0
+  },
+  {
+   "id": "fougere.1",
+   "objet": "hutte_fougere",
+   "en": [
+    4.8,
+    -3.8
+   ],
+   "lacet": 1.3
+  },
+  {
+   "id": "fougere.2",
+   "objet": "hutte_fougere",
+   "en": [
+    13.0,
+    -1.0
+   ],
+   "lacet": 2.6
+  },
+  {
+   "id": "fougere.3",
+   "objet": "hutte_fougere",
+   "en": [
+    17.8,
+    -3.0
+   ],
+   "lacet": 3.9000000000000004
+  },
+  {
+   "id": "fougere.4",
+   "objet": "hutte_fougere",
+   "en": [
+    -8.0,
+    1.9
+   ],
+   "lacet": 5.2
+  },
+  {
+   "id": "fougere.5",
+   "objet": "hutte_fougere",
+   "en": [
+    6.5,
+    1.6
+   ],
+   "lacet": 6.5
+  },
+  {
+   "id": "fougere.6",
+   "objet": "hutte_fougere",
+   "en": [
+    11.8,
+    -6.4
+   ],
+   "lacet": 7.800000000000001
+  },
+  {
+   "id": "buisson.0",
+   "objet": "hutte_buisson",
+   "en": [
+    -6.6,
+    -4.4
+   ],
+   "lacet": 0.0
+  },
+  {
+   "id": "buisson.1",
+   "objet": "hutte_buisson",
+   "en": [
+    5.6,
+    -4.6
+   ],
+   "lacet": 2.1
+  },
+  {
+   "id": "buisson.2",
+   "objet": "hutte_buisson",
+   "en": [
+    18.2,
+    -5.2
+   ],
+   "lacet": 4.2
+  },
+  {
+   "id": "buisson.3",
+   "objet": "hutte_buisson",
+   "en": [
+    -9.2,
+    -3.2
+   ],
+   "lacet": 6.300000000000001
+  },
+  {
+   "id": "buisson.4",
+   "objet": "hutte_buisson",
+   "en": [
+    8.8,
+    1.6
+   ],
+   "lacet": 8.4
+  },
+  {
+   "id": "fleurs.0",
+   "objet": "hutte_fleurs",
+   "en": [
+    -2.5,
+    1.9
+   ],
+   "lacet": 0.0
+  },
+  {
+   "id": "fleurs.1",
+   "objet": "hutte_fleurs",
+   "en": [
+    2.0,
+    2.4
+   ],
+   "lacet": 0.9
+  },
+  {
+   "id": "fleurs.2",
+   "objet": "hutte_fleurs",
+   "en": [
+    -5.6,
+    2.6
+   ],
+   "lacet": 1.8
+  },
+  {
+   "id": "fleurs.3",
+   "objet": "hutte_fleurs",
+   "en": [
+    4.6,
+    -0.6
+   ],
+   "lacet": 2.7
+  },
+  {
+   "id": "fleurs.4",
+   "objet": "hutte_fleurs",
+   "en": [
+    14.2,
+    -1.6
+   ],
+   "lacet": 3.6
+  },
+  {
+   "id": "fleurs.5",
+   "objet": "hutte_fleurs",
+   "en": [
+    16.6,
+    -2.0
+   ],
+   "lacet": 4.5
+  },
+  {
+   "id": "fleurs.6",
+   "objet": "hutte_fleurs",
+   "en": [
+    -0.5,
+    -4.4
+   ],
+   "lacet": 5.4
+  },
+  {
+   "id": "papillon.0",
+   "objet": "place_papillon",
+   "en": [
+    -1.5,
+    2.2
+   ],
+   "y": 0.6
+  },
+  {
+   "id": "papillon.1",
+   "objet": "place_papillon",
+   "en": [
+    13.5,
+    -2.0
+   ],
+   "y": 0.7
+  },
+  {
+   "id": "modele.sapin",
+   "objet": "arbre_sapin",
+   "en": [
+    0,
+    -200
+   ]
+  },
+  {
+   "id": "modele.arbre",
+   "objet": "village_arbre",
+   "en": [
+    3,
+    -200
+   ]
+  }
+ ]
+}

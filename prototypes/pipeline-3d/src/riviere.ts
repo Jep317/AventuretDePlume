@@ -10,6 +10,8 @@ import { Color, Fog } from 'three'
 import { Camera } from './camera'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
 import { monterRiviere } from './riviere-monde'
+import { hauteur, niveau } from './riviere-relief'
+import { garderAuDessus } from './relief'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import './page.css'
@@ -128,6 +130,7 @@ R.renderer.setAnimationLoop(() => {
   const t = Math.max(0, (performance.now() - debut) / 1000)
   cam.image(Math.min(0.1, t - avant))
   avant = t
+  garderAuDessus(R.camera.position, (x, z) => Math.max(hauteur(x, z), niveau(z)))
   poser(t)
   R.renderer.render(R.monde, R.camera)
 })

@@ -59,7 +59,8 @@ atelier/fabrique/      la fabrique commune (ne dépend d'aucun personnage)
   verifier.py            le contrôle de fabrication
 atelier/personnages/   une description par personnage (barnabe, plume, margot, ondine, rosalie, hector, capitaine ;
                        rongeur.py est une base commune appelée par mila.py, milo.py, lucie.py, lucien.py, augustin.py,
-                       leo.py, lola.py, lili.py, lino.py, lulu.py ; castor.py, par firmin.py, brindille.py, copeau.py)
+                       leo.py, lola.py, lili.py, lino.py, lulu.py, noisette.py, moka.py (écureuils), berenice.py (taupe) ;
+                       castor.py, par firmin.py, brindille.py, copeau.py ; perle.py est partie d'ondine.py)
 atelier/pieces/        une description par vêtement en relief ou accessoire
 atelier/objets/        une description par objet ou meuble
 modele/<personnage>/   ce qui est fabriqué pour lui : lui, ses tenues peintes, ses pièces
@@ -540,6 +541,31 @@ Photo de famille aux vraies tailles et gestes : `/mnt/project-files/aventure/enf
   heurte une grosse tête) : leurs fichiers `scene/pomme-<nom>.json` servent seulement à ouvrir l'atelier, sans
   contrôle écrit ; leur premier vrai tableau (la fenêtre du moulin, lot PF) les contrôlera. Le poing de « hourra »
   n'est fermé qu'à 90 %. Répliques E1 à E6 proposées dans `repliques-pont-a-relire.md` (à relire).
+
+**Personnages 18 à 21, Noisette, Moka, Mamie Bérénice, Perle (21 décembre, habitants des solutions C, D, E du pont)**.
+Les écureuils et la taupe sur la base `rongeur.py` (deux espèces de plus : `ecureuil`, `taupe`), Perle en copie
+d'`ondine.py`. 28 essais propres sur 28 pour les écureuils (26 + deux gestes), 27 sur 27 pour Bérénice et Perle ;
+quatre `scene/pomme-<nom>.json` propres. Rien de jouable.
+- *Généralisé (base `rongeur`)* : espèce **`ecureuil`** (oreilles dressées à pinceaux, grand panache en deux œufs,
+  la pointe recourbée en arrière) et **`taupe`** (poil ras de velours, museau long, oreilles cachées, queue courte,
+  griffes claires : couleur `griffe`, doigts sans peinture) ; tenue `longue` (robe aux genoux), `manches` pour la robe,
+  `chale` (châle tricoté, pointe dans le dos, frange) ; chapeaux `lunettes_aviateur`, `bandeau`, `chignon`. La **bande
+  autour de la tête** est un œuf aplati un peu plus large que la tête à cette hauteur : seul son bord dépasse (un
+  bandeau, une sangle, sans suivre la forme). Les espèces existantes sont refabriquées à l'identique (même .glb).
+- *Généralisé (bibliothèque)* : deux gestes de caractère de plus, `ecouter` (la main en cornet près de l'oreille, la tête
+  penchée, un petit hochement) et `prevenir` (l'index levé qui fait non, « pas avant la marée haute ! ») ; réglages
+  `ecouter_*`, `prevenir_doigt`.
+- *Propre à eux* : Noisette roux vif, salopette verte, lunettes d'aviateur (l'inventeur fonceur : expliquer, hourra) ;
+  Moka brun moka, pull rayé moutarde, bandeau rouge (le rêveur : applaudir, rire) ; Bérénice velours gris, robe bleu
+  nuit à fleurettes, châle violet (la couleur des lettres sans signature), chignon gris, parole lente (écouter) ; Perle
+  gris-beige, ciré jaune à boutons de corne, bonnet de laine vert d'eau à revers, sourcils attentifs (prévenir).
+- *Ce qui a coûté* : (1) **des yeux plus petits que la base (`grands_yeux` < 0,8) font une paupière géante** : l'œil
+  bombe à peine, son rayon de courbure explose et la paupière sort de la tête comme une capuche (Bérénice reste à
+  0,8) ; (2) la pointe du panache dans la tête en se penchant (panache incliné vers l'arrière) ; (3) **la main en
+  visière ne se fait pas avec les os actuels** (sans rotation du poignet de côté, la main reste un salut au bord de la
+  tête) : remplacée par `prevenir` ; (4) jambes plus courtes sous un ventre plein : le ventre entre dans les tibias accroupi.
+- *Limites* : la robe longue est peinte sur chaque jambe (on la lit comme une combinaison) ; le châle ne couvre que le
+  haut du buste ; pas de répliques nouvelles ; la taupe tâte sans lunettes : aucun geste « tâter la paroi » encore.
 
 **Personnages 9 à 11, Firmin et les castors du barrage (21 décembre, lot PB du pont)**. Une base commune
 `atelier/personnages/castor.py` (partie de `rongeur.py` : même squelette, mêmes mains, même grain) et trois
@@ -1227,6 +1253,66 @@ clairement le problème de chacun, et la question fermée « Qui est-ce que j'ai
 - *Limites* : la hutte inondée ne se voit pas vraiment (seul le barrage crevé) ; le chemin de l'est sans pont
   réparé passe par la passerelle dans un fondu ; Firmin est petit dans la vue du carrefour sur téléphone.
 
+### Les castors au travail au barrage (lot T2 du pont en trois voies, 21/12)
+
+Banc d'essai `chantier.html` (`src/chantier.ts`), au lieu de la hutte (`monterHutte`, 3e usage) : les gestes des trois castors
+et le chantier de la voie B, « monter le barrage d'après le plan » (« grosse poutre en bas, fagots dessus, boue entre, pierres
+devant »). Robot : `node outils/jouer-chantier.cjs [dossier] [--taille 915x412]` (les gestes, une mauvaise place, les quatre
+bonnes, en touchant l'image : OK en 1280x720 et 915x412).
+- **Commun, gestes du chantier (`mouvements.py`, `chantier()`, pour qui les demande dans `p.gestes`) :** `ronger` (penché sur le
+  bois, la tête pique et mordille de côté), `diriger` (le bras montre au loin puis balaie le chantier), `plan` (pose dosée :
+  les deux mains devant, à hauteur de poitrine ; la page pose la feuille entre les mains), `bouder` (pose dosée : bras
+  croisés, le gauche dessus, tête basse et détournée ; le dos tourné se fait au placement, pas dans le geste). Réglages dans
+  `AISANCE_CHANTIER`. Les trois castors les ont (`castor.py`).
+- **Commun, dans l'eau (`nage()`, pour tout nageur) :** `caler` (plonge, pousse trois fois vers le fond, remonte ; `fond='nager'`),
+  `pousser` (boucle : nager les bras tendus devant, pour pousser une chose ; la page la donne comme fond),
+  `repecher` (plonge, ramasse, remonte en tenant ; finit sur la pose de `pousser`). Contrôle : 36 sur 36 pour Firmin,
+  Brindille, Copeau (les plis de 3,3 à 3,5 cm sont ceux de `nager`, déjà connus).
+- **Objets :** `barrage_poutre` (une grosse poutre du vieux pont, 5,7 m, d'une berge à l'autre ; prises `bout.L/R` ; à reprendre
+  pour le tas de poutres du lot T1 à la deuxième fois), `barrage_boue`, `barrage_pierre` (prises deux-mains), et les couches que
+  la bonne pose fait apparaître au repère du barrage : `barrage_poutre` posée sur le seuil, `barrage_rang_fagots` (fait par
+  `couche(…, boue=False, y0=…)` de `_hutte.py`), `barrage_rang_boue`, `barrage_rang_pierres`. Mesures dans `_hutte.py`
+  (`POUTRE_H`, `DESSUS_*`, `PLACES_CHANTIER`).
+- **Commun, une place qu'on ne touche pas elle-même (`poser.ts`) :** les quatre places sont l'une sur l'autre ; le meuble
+  `barrage_chantier` déclare pour chacune une zone du même nom, un piquet planté devant le barrage avec une plaquette vierge
+  (étiquette du même nom). `Emplacements` touche et éclaire au survol la zone quand elle existe. Rien ne brille d'avance ;
+  les plaquettes restent vierges (bouton « Mots d'essai » du banc : des mots qui ne viennent PAS des fiches).
+- **Commun, l'eau du chantier (`barrage.ts`, `chantier(posees)`) :** montre les couches posées (meubles `rang.<place>`), cache
+  les crans du défi des fagots, monte le lac d'un cran par couche (poutre, fagots, boue) ; poutre + fagots + boue = fermé
+  (l'aval baisse) ; les pierres ne changent pas l'eau. `montrer(etat)` et `chantier()` partagent `niveaux(haut, eau)`.
+- *Propre au banc* : la règle (le plan de Firmin ; dans le jeu, le moteur juge, lot J2), les trajets des castors (la page
+  déplace : glisser, nager, pousser), les copeaux qui volent, la place des choses sur la berge, la planche repêchée.
+- *Pour J2* : ne plus montrer les crans de fagots au défi des fagots si le chantier suit (le rang de fagots les remplace) ;
+  choisir une vue où les choses et les piquets se voient ensemble (le banc passe de « berge » à « piquets ») ; mettre les
+  mots de position des fiches sur les plaquettes, ou les laisser vierges si l'enfant doit comprendre la position seule.
+- *Limites* : la nage n'avance pas d'elle-même ; pas d'éclaboussures ; Brindille « pousse » la chose sans que ses mains la
+  tiennent vraiment (pas de prise dans l'eau, rien n'est contrôlé là) ; la poutre glisse sur la berge sans rouler.
+- *Ce qui a coûté* : bouder (la main touchait la tête : tête moins baissée, bras plus bas), caler (les mains dans le museau :
+  les bras s'écartent au lieu de passer devant), trouver où toucher une chose sur un téléphone couché (la barre du banc cache le bas).
+
+### Les voies A et B du pont, jouables (lot J2 du pont en trois voies, 21/12)
+
+La page `pont.html` (`src/pont.ts`) joue les deux voies exclusives du moteur (lot M) ; robot `node outils/jouer-pont.cjs --voie A|B`
+(AB, BA, BR retirés : le lot R les remplace).
+- **Nouveau, `src/barrage-plan.ts` (`ChantierDuBarrage`) :** monter le barrage d'après le plan dans une page jouée par le
+  moteur. Le moteur dit quel élément vient (`monter.<élément>`, de la base vers l'avant) et juge la place visée (`issueAt`) ;
+  la page : `apporter(e)` (les castors l'amènent dans l'eau devant les piquets), l'enfant touche un piquet (`chantier#place.<p>`,
+  les quatre toujours touchables), `poser(e, place, bon)` (Brindille pousse et cale ; bon : la couche et un cran ; mauvais :
+  IssueDouce, l'élément revient devant les piquets), `voir(crans)` (l'état d'après le moteur), `trainerPoutre()`.
+  Le banc `chantier.ts` garde sa copie (il pose depuis la berge, sans moteur) : à réunir si un troisième usage vient.
+- **Choix (à confirmer par Jérémie) :** les plaquettes des piquets portent les étiquettes des cases du moteur (bas, dessus,
+  entre, devant) : alignés devant le barrage, les piquets ne disent pas la position d'eux-mêmes ; vierges, l'enfant devinerait.
+- **B :** les fagots de saule vont au tas du chantier (Copeau), plus aucun cran au défi des fagots ; on touche le chantier,
+  la poutre arrive par l'eau, Firmin tend son plan (sur la souche, en attachée, lu de près) ; quatre éléments ; la passerelle.
+  La réconciliation de PF2 (plan d'Augustin, pont reconstruit ensemble) est retirée de la page.
+- **A :** pendant que les poutres partent au pont, les trois castors nagent en aval et boudent (pose `bouder`, dos tourné) ;
+  une mauvaise planche : Brindille la repêche et la pousse vers la berge, puis se détourne ; le pont réparé, la caméra suit le
+  petit train qui le traverse, les enfants applaudissent.
+- **Carrefour :** Firmin se touche tant que la condition de `chez-firmin` tient (voie aucune ou firmin), la notice tant que
+  le moteur propose `lire-la-notice`.
+- *Limites* : plaquettes petites sur téléphone couché ; Brindille sort du cadre pendant qu'elle repêche (vue du pont) ; la
+  poutre traînée en travers ressemble à une planche posée sur l'eau ; `reconcilier()` et ses étiquettes restent pour J1 (passe).
+
 **Décor du pont en trois voies, lot T1 (21 décembre) : la rive et le grenier**. Objets seulement (la logique est au
 lot M, les pages de jeu aux lots J1 et J2). Logique validée par Jérémie : un seul tas de grosses poutres réclamé par
 Augustin (le pont) et Firmin (le barrage) ; un appel du grenier du moulin (Lola à la lucarne, lueur violette) ; le
@@ -1271,6 +1357,208 @@ Pages d'essai : `riviere.html` (états « Piétons », boutons « Lucarne » et 
 - *Limites* : la lueur de la lucarne est petite de loin (appel discret) ; le pont des piétons n'a pas de chemin de
   navigation propre (J1 : marcher sur l'appui `passage`) ; les mots montrés dans la page d'essai sont ceux proposés par
   le moteur, recopiés à la main (la page de jeu les lira dans les fiches).
+
+**Pont en trois voies, lot J1 (21 décembre) : l'arrivée, le grenier et la passe JOUABLES** (page `pont.html`).
+Branche réunie : moteur (lot M) + décor (lot T1). Les voies A et B (castors, barrage d'après le plan) sont au lot J2.
+- *L'arrivée* : au temps « tas de grosses poutres », Augustin court au bout haut de sa poutre, Firmin nage au bout qui
+  trempe de la sienne, et ils tirent (`monde.poutres` oscille) ; au temps « une fenêtre s'ouvre », la lucarne s'ouvre
+  doucement (`monde.lucarne`), Lola s'y penche (place `lola` du moulin), la lueur violette derrière elle. Lola reste à
+  la lucarne tant que le vieux plan n'est pas recollé. L'urgence (« l'eau monte encore », pont d'abord) : les poutres
+  bougent quelques secondes.
+- *Le carrefour* gagne deux choses : le grenier (`moulin#lucarne` ou Lola) tant que le plan n'est pas recollé ; la passe
+  (le tas `poutres`) quand le moteur la propose. La hutte ne se propose plus quand la voie d'Augustin ou la passe est prise.
+- *Le grenier* (**`src/grenier.ts`**, nouveau) : le lieu monté dans son groupe (comme la hutte), ses lumières dans le
+  groupe (`monterGrenier(R, M, groupe)` ; la page baisse elle-même les lumières communes en y entrant : `PENOMBRE` ;
+  champ de 62° dans ce petit lieu), les mots du moteur (`PONT_TROIS_VOIES.MORCEAUX` : la k-ième paire va au morceau k
+  et à la case k : le dessin y tombe juste), une trappe dans le plancher pour monter et redescendre. Le puzzle : on
+  touche un morceau par terre, Plume le ramasse et revient au bout de la table (il se lit dans ses ailes) ; on touche
+  une case (une zone au-dessus de chaque case) ; le morceau s'y pose ; le moteur juge (`issueAt`) ; ça ne fait pas un
+  mot : `IssueDouce` (il tombe de la table et revient par terre), Lola le dit ; sinon Plume lit le mot entier
+  (« moulin ! », proposé). À six, le moteur joue `plan-recolle` ; on redescend tout seul. La trappe permet de partir
+  en route (rien n'est perdu, le grenier reste ouvert).
+- *La passe* : Plume va au tas de poutres, le vieux plan s'y déroule (meuble `plan-ouest`), on le lit de près, puis
+  trois étiquettes plantées dans l'herbe (`planterEtiquettes`, deuxième usage : elle prend maintenant le lieu, la
+  place, le pas, le regard) ; le moteur juge ; dans le noir, Brindille pose les piles, Copeau taille ; la lumière
+  revient sur le pont des piétons (`etatDuPont` : voie partagée = pont cassé + `pietons`, pas de train) ; Plume le
+  traverse. Le barrage montre `bas-avec-passe` quand le moteur dit `avec-passe` et que la voie est partagée.
+- *Généralisé* : `planterEtiquettes` (deux lieux) ; `monterGrenier` utilisable dans une page à plusieurs lieux ;
+  `Lieu.fond` / `Lieu.penombre` dans pont.ts (un lieu intérieur parmi des lieux du dehors).
+- *Propre à la scène* : les places de Plume et de Lola au grenier (`PLUME_G`, `LOLA_G`), les vues `g-*`, `poutres`,
+  `lucarne`, `passe`, `pietons`, le « mot entier » (accent de rivière).
+- *Ce qui a coûté* : encore les caméras du grenier (les entraits coupent les vues hautes, Plume cache tout si elle
+  reste devant la table : elle se tient au bout).
+- *Robots* : `jouer-pont.cjs --voie G` (grenier, une mauvaise case, plan recollé, passe, fin), `GA` (grenier quitté
+  après un morceau, puis A), `PG` (A, puis le grenier : l'indice seul, pas de passe). A rejoué.
+- *Limites* : les mots sur les morceaux par terre sont petits de loin (on les lit une fois dans les ailes de Plume) ;
+  Firmin reste loin dans l'eau pendant la passe ; Lola fait ses gestes de la planche (voie A) depuis la lucarne si le
+  grenier n'est pas fini ; les répliques nouvelles (Plume lit le mot) sont proposées, à relire.
+
+**Le pont en trois voies réuni (lot R, 21 décembre)** : J1 (arrivée, grenier, passe) + J2 (voies A et B, barrage d'après
+le plan), tous deux partis du moteur M. Ce que la réunion a appris :
+- *Conflits* : `pont.ts` (imports, globs : `pont_poutre*`, `grenier*` ET `barrage_*` ; `voirBarrage` : la passe basse si
+  la voie est partagée, sinon le chantier de la voie B, sinon crevé ; le carrefour : notice et Firmin selon le moteur,
+  plus le grenier et la passe), `barrage.ts` (l'état `bas-avec-passe` ET le chantier, la passe basse cachée par le
+  chantier), le robot. Le plan d'Augustin et la réconciliation de PF2 sont partis (J2) ; `reconcilier()` aussi (la passe
+  a ses propres étiquettes). Deux branches du même temps du moteur (« l'eau monte encore ») avaient été écrites
+  chacune de son côté : la seconde ne servait jamais (oxlint `no-dupe-else-if` l'a trouvée) ; elles sont fondues.
+- *Ce que les robots ont trouvé* : deux choses que ni J1 ni J2 ne pouvaient voir seuls. Firmin restait au bout de sa
+  poutre après l'arrivée (J1) et le tas de poutres le cachait dans la vue du carrefour (où J2 le fait toucher) : il
+  revient nager à sa place quand la lucarne s'ouvre. La trappe du grenier tombait sous le bord bas de l'écran : avancée.
+- *La lucarne du grenier vue de dedans* (retour de Jérémie : découpe bizarre, trous) : les joues étaient des boîtes
+  droites qui entraient dans la pièce sous le pan du toit. Une joue de lucarne, de dedans, est un TRIANGLE (pan, fenêtre,
+  plafond) : on la fait d'une boîte posée à plat contre le pan, côté dehors, penchée comme lui (ce qui dépasse est caché
+  par le toit et l'allège) ; dehors de la fenêtre, l'épaisseur du mur en côtés droits et le paysage peint juste derrière
+  (pas plus grand que l'ouverture, sinon il traverse les murs bas). Leçon réutilisable pour toute ouverture dans un
+  toit en pente.
+- *Robots* : `jouer-pont.cjs --voie A | B | G | GA | PG` ; `jouer-prologue.cjs`.
+
+### Le grenier du moulin rempli, et ses farces au toucher (21/12, demande de Jérémie)
+
+« Dans un grenier normalement, il y a plein de choses. Tu rajoutes plein de détails et de choses. N'oublie pas les
+animations cliquables juste pour le plaisir. » Atelier : `atelier/objets/_grenier_bazar.py` ; page : `src/grenier-farces.ts`.
+
+- **Ce qui ne bouge pas, en un seul objet** (`grenier_bazar`, posé en (0, 0) dans le repère du grenier) : meule appuyée
+  au pignon, râtelier (fourche, pelle à grain, râteau, scie, marteau), tamis, étagère de pots et panier, sacs entassés,
+  balai, corde, charrette, tambour, balle, dessins des enfants punaisés au petit mur, vieux cadre (le moulin peint, sans
+  un mot), cerf-volant contre le toit, farine renversée. 5 500 triangles, 390 ko. Un seul objet = une image, un tirage.
+- **Réutilisé** : `quai_tonneau`, `chaise`. **Toiles d'araignée** : `toile()` paramétrée (éventail d'un angle à l'autre) :
+  `grenier_toile` (coin sol-mur, dessus d'entrait), `_toit` (petit mur et toit), `_faite` (sous le faîtage). Fils en
+  cylindres à 3 pans (`Cy cotes=3`) : 312 triangles par toile au lieu de 9 000 en boudins.
+- **Leçon de poids** : un boudin `C` fait ~250 triangles par défaut ; pour les petites choses, `maille=0.3`–`0.4`
+  (`Cm()` du bazar). Sans ça, araignée 6 000 triangles et toile 770 ko.
+- **Farces** (`monterFarces(M, groupe)`, montée par `grenier.ts` et la page d'essai `grenier-decor.html`) : araignée qui
+  descend au bout de son fil et remonte, chauve-souris qui déplie ses ailes et tourne (ailes accrochées), cheval à
+  bascule qui roule sur ses patins (le centre de l'arc avance de R·a), coffre dont le couvercle s'ouvre et le diable
+  jaillit, sac de farine qui s'affaisse en nuage, toupie couchée qui se redresse, tourne en rond et retombe, lanterne
+  qui se balance, tour de cubes qui s'écroule et se remonte ; et la poussière qui danse dans le rayon de la lucarne.
+  Même façon que l'aire de jeux de la rue : « depuis quand on l'a touché » → une pose, puis retour au repos.
+- **Ne pas gêner le puzzle** : la page cherche d'abord ce que le moteur ouvre (`nav.toucher`) ; la farce seulement si
+  rien n'a été pris, même pendant qu'on parle, jamais dans le noir. Rien ne brille au repos ; à la souris, survol léger.
+  Piège trouvé par le robot : une farce posée près de la trappe ou d'un morceau est « volée » par sa boîte de toucher
+  (le rayon traverse la boîte agrandie) : la toupie a dû s'éloigner. Garder 30 cm entre une farce et ce qui se touche
+  pour le jeu, et la tester au robot.
+- **Robot** : `jouer-pont.cjs --voie G` touche chaque farce dans l'écran à l'arrivée au grenier, vérifie qu'elle part
+  et que le puzzle n'a pas bougé.
+- *À généraliser à la troisième fois* : la place, la rue et le grenier ont chacun leurs farces écrites dans leur page ;
+  si un quatrième lieu en veut, en faire un commun (liste de farces : objet, durée, pose(k)).
+
+### La halte de la rive est et la lisière (lot RE de la rive est, 21/12, décor seul)
+
+Page `halte.html` (`src/halte.ts`), décor `scene/halte.decor.json`, relief `src/halte-relief.ts`, lieux `scene/halte.lieu.json`
+(riviere.rive-est) et `scene/lisiere.lieu.json` (foret.lisiere), dans le MÊME repère et la même page (la lisière est à l'est,
+2,4 m plus haut). Repère des objets : `atelier/objets/_halte.py` (voie le long de x, axe z = -0,45, butoir en x = 1,5 ; quai AU
+NORD de la voie, entre la voie et la montagne, pour que la caméra du sud voie le quai, la voie et la montagne derrière).
+Objets `halte_*` (quai, abri, butoir, ponceau, poteau à quatre bras, longue-vue + tube, station du professeur + aiguille,
+Grande Lanterne, alpage, observatoire) et `lisiere_*` (grand chêne, sortie du haut des grottes avec crochet et accroche
+`corde`). Robot : `node outils/jouer-halte.cjs [--taille 915x412]` (écrits posés, quatre états du baromètre, regard au loin
+joué en entier, retour de la caméra) : OK en 1280x720 et 915x412. Page : 2,9 Mo (1,3 Mo gzip).
+
+- **Commun, regarder au loin : `src/regarder.ts`.** Comme lire de près : `viser(tube, cible)` tourne un objet dont l'avant est
+  -z vers un point ; `LongueVue.regarder(oeil, cible, champ)` amène la caméra à l'œil puis resserre l'angle jusqu'à voir
+  `champ` mètres dans un voile rond (`.longue-vue`, src/halte.css) ; `balayer` passe à une autre cible ; `revenir` rend la
+  vue et l'angle d'avant. Option `cacher` : ce qui serait devant l'œil. Servira aux autres longues-vues, au phare, au
+  guet de la nuit. *Pièges* : OrbitControls bride l'angle vers le haut (`maxPolarAngle` 1,5) et la distance au point visé
+  (`maxDistance`) : relâchés le temps du regard, sinon la caméra plonge ; l'axe du tube passe par la rotule du pied : l'œil
+  se met DEVANT l'objectif, pas derrière l'oculaire.
+- **Lignes de visée vérifiées par le calcul.** Une cible lointaine est cachée par le relief plus souvent qu'on ne croit
+  (bord convexe d'une colline, replat au bord d'une pente) : avant de regarder, échantillonner le terrain le long de la
+  ligne œil → cible (script de 20 lignes avec `hauteur`). Règles qui en sortent : pas de replat plus haut que la pente
+  qui y monte ; une colline douce (pente < ligne de visée) ; pas d'arbre dans les directions regardées (`dansLaVue`).
+  Le grand pas du terrain lointain (5 m) fait des pics sous un objet vu de près : un terrain de pas moyen (1,5 m) jusqu'aux
+  cibles de la longue-vue.
+- **Défaut corrigé à la source (relief)** : une entaille (rivière, ruisseau) faite par `min(sol, berge en pente)` plafonne
+  TOUT le terrain loin d'elle (la montagne coupée à 32 m) : la berge doit monter de plus en plus vite en s'éloignant
+  (terme au carré). À reprendre dans riviere-relief.ts si un lieu de la rive ouest regarde loin.
+- **Défis de lecture sans indice** : le poteau n'a PAS de pictogramme (le défi est de lire), ses bras pointent vraiment vers
+  leurs lieux ; le baromètre a quatre étiquettes de mots en arc, l'aiguille accrochée tourne sur l'un d'eux. « Écrits
+  d'essai » pose les mots PROPOSÉS (non relus) ; le jeu les prendra des fiches (lot RM).
+- *Généralisé aussi* : la page pose tout le décor sur le terrain (`hauteur(en)` + `y`) ; `montagnes()` exporté de
+  riviere-relief.ts (le même lointain des deux côtés, la halte en x = +28 du repère de la rive ouest) ; la Grande Lanterne
+  posée au vrai sommet (`sommet()`, le relief a du bruit) ; `halte_lanterne` pourra remplacer la tour simple de
+  riviere-monde.ts (2e usage).
+- *Propre à la scène* : la clairière, le ruisseau et son ponceau, les lointains (alpage, observatoire), les cadrages.
+- *Ce qui a coûté le plus* : les lignes de visée de la longue-vue (cinq passes) ; ensuite l'œil dans le tube.
+- *Limites* : la voie s'arrête au bord de la vallée à l'ouest (le pont est hors de la page) ; l'observatoire se voit par
+  son dôme (sa colline cache le bas) ; le nom de la halte n'existe pas dans les fiches (étiquette vide) ; Plume ne fait
+  pas encore le geste de regarder (posée devant la longue-vue).
+
+### La berge aux saules et le radeau des écureuils (lot RS de la rive est, 21/12)
+
+Page `berge.html` (`src/berge.ts`), décor `scene/berge.decor.json`, lieu `scene/berge.lieu.json` (`riviere.berge-aux-saules`).
+Solution C du pont (moments `berge-aux-saules`, `poser-un-tronc`, `attacher-avec-la-corde` / `-des-lianes`,
+`pousser-le-radeau` de `histoire/pont.ts`), en décor seulement : le tableau jouable (lot JC) branchera le moteur.
+- *Le lieu est dans le monde de la rivière* : pas de nouveau terrain, la page monte `riviere-monde.ts` (pont, moulin, rapides,
+  montagne) et la berge est en aval du pont, rive ouest. Le relief propre à la berge est dans **`src/berge-relief.ts`** :
+  une grève de galets au ras de l'eau puis une pente douce (24°) qui remonte, l'encoche du débarcadère en face, deux sentiers
+  (vers le chemin du pont, vers le chemin de l'est). `riviere-relief.ts` l'appelle (deux lignes) en lui passant le niveau de
+  l'eau. *Leçon* : un nouveau lieu dans un monde déjà fait = une retouche locale de `hauteur(x, z)` dans son propre
+  fichier, pas un nouveau terrain ; tout le reste (eau, rapides, lointain) vient tout seul et le plan large garde la
+  montagne. Un rocher du monde (`riviere-monde.ts`) a été déplacé : il était sous le débarcadère.
+- *Objets* (`atelier/objets/_berge.py` pour les mesures) : `berge_tronc` (le même tronc ×4, prises `porter.*` comme la
+  planche du lot PE), `berge_chantier` (deux rondins, emplacements `place.1-4` de la berge vers l'eau, zone `radeau`, places
+  plume / noisette / moka), `berge_attache` et `berge_attache_lianes` (même forme, deux couleurs), `berge_lianes` (brassée +
+  lianes qui pendent, zone `lianes`), `berge_plan` (écorce de bouleau sur un chevalet : dessin farfelu SANS MOT, étiquette
+  `texte` remplie par le défi `plan-du-radeau`, P1/P3/P5), `berge_debarcadere` (ponton, bitte, escalier ; places radeau, plume).
+  Repris : `hutte_saule`, `hutte_roseaux`, fleurs, fougères, buissons, libellules, papillons, `quai_corde` (la corde du
+  Capitaine, montrée seulement si Plume l'a).
+- *Propre à la scène* : `src/radeau.ts` : les états du moteur (vide, troncs-1…4, attache, a-l-eau, au-ponton), la poussée
+  (glisse sur les rondins, bascule un peu, flotte), la **dérive** (le courant l'emporte vers l'aval au milieu, il accoste au
+  ponton ; 11 s ; retour = même trajet à l'envers, `traverser(u, 'ouest')`), `dessus()` pour qui monte dessus.
+- **Commun, maintenir appuyé : `src/maintenir.ts`** (lianes, radeau ; prévu pour la cloche des grottes). La page dit ce qui se
+  touche et ce que fait l'avance (0 à 1). Une jauge discrète (anneau blanc qui se remplit, AU-DESSUS du doigt sur écran
+  tactile) ; rien ne brille sur la chose ; lâché trop tôt, l'avance redescend doucement ; la caméra ne tourne pas pendant
+  l'appui. À la souris, le curseur devient une main ouverte au survol de ce qui se maintient (survol léger, règle de
+  Jérémie). *Piège* : sur un moteur lent, borner le pas de temps à 0,1 s faisait durer le geste trois fois plus : 0,25 s.
+- *Robot* : `node outils/jouer-berge.cjs [dossier] [--taille 915x412] [--doigt]` : quatre troncs touchés, lianes lâchées trop
+  tôt (l'avance doit redescendre) puis tenues, radeau poussé, dérive, amarré. `--doigt` : un vrai doigt (CDP
+  `Input.dispatchTouchEvent`) ; des `PointerEvent` fabriqués cassent `setPointerCapture` d'OrbitControls.
+- *Limites* : poser un tronc se fait d'un toucher (le geste porter-poser du lot PE n'est pas joué ici : au lot JC) ; Noisette
+  et Moka absents (places seulement) ; le texte du plan revient à la ligne où il peut (« 3. » en fin de ligne en P1) ;
+  page de 3,5 Mo (1,6 Mo gzip).
+- *Retour de Jérémie (21/12, 21 h 50)* : en tournant la vue, la caméra passait sous le sol (on voyait la mer plate par
+  en dessous) et les saules de la rive est bouchaient la vue. **Commun : `garderAuDessus(position, sol)`** dans
+  `relief.ts` (la caméra reste 35 cm au-dessus du terrain et de l'eau, à appeler à chaque image) + `maxPolarAngle` ;
+  à reprendre dans les autres pages en plein air (rive ouest, pont) qui ont le même défaut. Les saules sont posés hors
+  des axes des vues.
+
+### Le ponton du port, l'horloge des marées et la crique de la plage est (lot RP de la rive est, 21/12)
+
+Page `ponton.html` (`src/ponton.ts`), deux lieux montés par `src/littoral-monde.ts` (un groupe chacun, comme `hutte-monde.ts`),
+relief dans `src/littoral-relief.ts`, robot `outils/jouer-ponton.cjs [dossier] [--taille 915x412] [--doigt]`.
+- **Le ponton** (`port.ponton`, `scene/ponton.json` + `ponton.decor.json`) : quai de pierre et trois maisons (`ponton_quai`), ponton
+  sur pieux avec croix, échelle, garde-corps du bout (`ponton_jetee`), bateau des loutres amarré côté spectateur (on le voit posé
+  ou à flot), panneau des marées (`ponton_panneau`, étiquette `tableau` remplie par le défi `panneau-des-marees`, P1/P3/P5 ;
+  deux vagues peintes, pas un mot), horloge à aiguilles (`ponton_horloge` + `ponton_aiguille_heures` / `_minutes`), algues et
+  coquillages semés sur l'estran (`ponton_algues`), objets du quai repris (bittes, casiers, barque, bouées, voiliers, phare).
+- **La crique** (`foret.plage-est`, `scene/plage.json` + `plage.decor.json`) : plage en arc entre deux avancées de rochers,
+  débarcadère contre les rochers (`plage_debarcadere`, accroche `amarre`), bateau amarré / qui accoste (10 s, du large) / absent,
+  ressac (écume au bord de l'eau, qui suit la marée), bois flotté, marches de rondins (`plage_marches`) au départ du chemin qui
+  monte à la lisière, forêt (modèles de la hutte plantés), collines et montagne au fond.
+- *Généralisé* : **la marée, `Maree` de `src/eau.ts`** (basse 10 h 30, haute 16 h comme le panneau P5 ; cycle de 12 h) ;
+  `Eau.hausser(dy)` monte une nappe d'un bloc ; **`flotter(o, …)`** : ce qui flotte suit l'eau et se pose sur le fond quand elle
+  se retire, en se couchant un peu (le bateau, la barque, les bouées : `flotte` + `tirant` dans un fichier de décor). Une peinture
+  commune **`mouille()`** (`atelier/objets/_ponton.py`) : sous la laisse de haute mer, plus sombre, une bande d'algues, des
+  bernacles (pieux, échelle, mur du quai, débarcadère) : la marée se lit sur le décor même à marée haute.
+  **Le geste « tourner les aiguilles », `src/aiguilles.ts`** (né commun : l'horloge détraquée et la gare le reprendront) : une
+  horloge déclare son cadran (étiquette et zone `cadran`) et deux accroches au centre ; les aiguilles sont des objets accrochés
+  (`sur` + `accroche`). On tourne la GRANDE aiguille au doigt ou à la souris, la petite suit comme sur une vraie horloge ; au
+  lâcher elle se cale sur le pas (30 min par défaut) ; `valeur(apresMidi)` rend « 16:00 » comme le défi l'attend ; `tourner()`
+  pour une démonstration. Les chiffres sont écrits par le jeu (Andika), le cadran ne porte que des traits. À la souris, le cadran
+  s'éclaire à peine au survol ; au doigt, rien ne désigne. Un fichier de décor sait dire `terrain: true` (posé sur le relief).
+- *Pièges* : `R.orbit.maxDistance` ramène toute caméra qui vise loin (une vue « au loin » vers une montagne à 110 m) : viser un
+  point à 15 m dans la même direction. Un bateau qui penche une fois posé : `rotation.order = 'YXZ'`, sinon il penche selon le
+  monde et non selon son axe quand il a un cap. Une algue verte trop large sur un mur se lit comme de l'herbe : bande étroite,
+  teinte olive. Le robot du doigt : la barre d'essai de la page cache le bas du cadran sur un téléphone couché (prendre
+  l'aiguille sur le 9 ; dans le jeu, sans barre, tout le cadran est libre).
+- Retour de Jérémie (21/12 22 h) : le phare était « un peu trop inondé » à marée haute (il avait été enfoncé pour la marée basse). Un rocher au large garde sa hauteur (son pied à la pleine mer) et reçoit un **socle** de roche (`socle: r` dans le fichier de décor) posé sur le fond, que la marée basse découvre.
+- *Propre aux lieux* : la baie du port, la crique, les placements, l'accostage (une courbe dans `littoral-monde.ts`).
+- *Pour le lot JE* : `scene/ponton-rp.lieu-a-venir.json` est la déclaration du vrai ponton ; elle n'est pas encore nommée
+  `ponton.lieu.json` (la tournée lit tous les `*.lieu.json` et montre aujourd'hui `port.ponton` dans le décor du quai). Les places
+  d'Ondine et de Perle sont dans `littoral-monde.ts` (bouton « Places »). La traversée reprend la mer d'`arrivee.ts` et le tableau
+  `ondine-barre` (rien de neuf ici). Le moteur attend `aiguilles.valeur(true)` pour le défi (`type: 'heure'`).
+- *Mesures* : page de 3,1 Mo (1,4 Mo gzip). Robot OK en 1280x720 (souris) et 915x412 au doigt (Pixel 7 couché).
+- *Ce qui a coûté* : le placement du bateau (caché derrière le ponton à marée basse : passé côté spectateur ; collé aux rochers
+  dans la crique : débarcadère déplacé, crique creusée pour qu'il flotte à marée haute et se pose à marée basse).
 
 ### Les grottes : l'entrée et la galerie (lot RG de la tranche 3, solution D du pont, 21/12)
 
@@ -1318,3 +1606,21 @@ Repère et peinture de roche communs : `atelier/objets/_grottes.py`.
   éboulis au pied des parois (`auSol`, `surParoi`), flaques où tombe une goutte (ronds dans l'eau), racines qui percent la
   voûte. *Piège* : des coussins de mousse en œufs posés sur la façade se lisaient comme des disques flottants : retirés,
   la mousse reste peinte sur le dessus des roches. Page : 3,5 Mo (1,6 Mo gzip).
+- **Style retenu : le détaillé** (Jérémie, 21/12 22 h 45, « je préfère celle-là »). Le style doux est retiré ; il reste
+  dans le commit 15f4b83 (roche_douce, palette DOUX) si la charte commune des matières veut s'en servir.
+
+### Réunion de la rive est (lot R3, 21/12)
+
+Branche `claude/project-thread-jaoty2` = 44a755 (grenier rempli) + RE (halte), RS (berge), RG (grottes, style détaillé 45abb23),
+RP (ponton, marées), personnages t51pvl. Conflits : le Carnet (tous les paragraphes gardés), `relief.ts` (`garderAuDessus` et
+`touffes` gardés tous les deux), `grenier-monde.ts` (le paramètre `dans` du lot J1 gardé, la pénombre de la page du décor passe
+par `Penombre` commune). `garderAuDessus` appliqué aussi à la rivière (`riviere.ts`) et au pont (`pont.ts`, seulement au lieu
+rive-ouest : hutte, boulangerie et grenier ont leur propre repère).
+- *Piège* : une page qui monte un monde commun (ici `riviere-monde.ts` dans `berge.ts`) doit charger TOUS les objets que ce monde
+  pose ; quand un autre lot y ajoute des objets (poutres, pont des piétons, lucarne du lot T1), la page casse au chargement
+  (« reading 'slice' » dans `octets`). La liste d'objets de la berge a été complétée ; si cela revient une troisième fois, le
+  monde exposera lui-même la liste de ses objets.
+- Robots : prologue, pont A, B, G, GA, PG (et G sur Pixel 7), halte (2 tailles), ponton (2 tailles), tri, tournée, tournée-lettres,
+  berge à l'ordinateur : verts. Déjà rouges avant la réunion (pas causés par elle) : berge au doigt 915x412 (« lâcher trop tôt :
+  avance 0 », aussi sur p1972z seule) et jouer-arrivee seul (« Margot n'a pas vu les lettres s'envoler » ; la page est identique
+  octet pour octet à celle de 44a755, et le prologue complet, qui passe par l'arrivée, est vert).

@@ -4,6 +4,7 @@
 // collines, la montagne du Grand Sapin et sa lanterne, la mer. Près du pont, le terrain garde les mesures
 // des objets de l'atelier (atelier/objets/_riviere.py : berges à y = 0, eau à -1,6, haut des berges à |x| = 5,4).
 import { doux, bruit } from './relief'
+import { retoucherBerge, surSentierBerge } from './berge-relief'
 
 export const EAU = -1.6
 export const MER = -4.0
@@ -88,7 +89,8 @@ function sol(x: number, z: number): number {
 }
 
 export const SOMMET = { x: 45, z: -115, y: 72 }
-function montagnes(x: number, z: number): number {
+/** Les montagnes du fond (repère de la rive ouest) ; reprises par la halte de la rive est (halte-relief.ts). */
+export function montagnes(x: number, z: number): number {
   const pics: [number, number, number, number][] = [[SOMMET.x, SOMMET.z, 74, 0.95], [-50, -125, 42, 0.8], [0, -95, 22, 0.6], [-115, -80, 30, 0.55], [120, -70, 28, 0.5], [100, -130, 48, 0.8]]
   let y = 0
   for (const [px, pz, h, k] of pics) {
@@ -110,7 +112,7 @@ export function hauteur(x: number, z: number): number {
   let s = sol(x, z)
   // le chemin monte de 30 cm en arrivant sur le passage surélevé du pont
   if (surChemin(x, z, 0.1)) s += (PASSE_H - 0.05) * doux(9, 5.6, Math.abs(x))
-  return Math.min(s, berge)
+  return retoucherBerge(x, z, Math.min(s, berge), n)     // la berge aux saules et le débarcadère (lot RS)
 }
 
 /** Les couleurs du terrain. */
@@ -123,7 +125,7 @@ export function teinte(x: number, y: number, z: number, pente: number, b: number
   if (y > 28) return b > 0.5 ? '#8E8A84' : '#7F7B76'                                     // la roche
   if (pente > 0.9 && d > largeur(z) / 2 + 4) return y > 10 ? (b > 0.5 ? '#8B8478' : '#7D766A') : (b > 0.5 ? '#5F8F40' : '#6A9A48')   // talus herbeux
   if (pente > 0.9) return y > 6 ? (b > 0.5 ? '#8B8478' : '#7D766A') : (b > 0.5 ? '#8A6A48' : '#7A5C3D')  // terre et roche des pentes
-  if (surChemin(x, z)) return b > 0.6 ? '#BFA27A' : '#CFB386'
+  if (surChemin(x, z) || surSentierBerge(x, z)) return b > 0.6 ? '#BFA27A' : '#CFB386'
   if (y > 14) return b > 0.5 ? '#5C8C45' : '#4F7E3C'
   return b > 0.62 ? '#6C9E45' : b < 0.25 ? '#8AB85A' : '#7FAF52'
 }
