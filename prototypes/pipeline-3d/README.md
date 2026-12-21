@@ -1383,3 +1383,52 @@ Commun : `src/meteo.ts` (le temps) et `src/lanterne.ts` (la lumière de quelqu'u
   lumière qui accompagne), `agite` dans l'eau et le décor. Propre aux pages : la girouette et la balançoire qui suivent
   le vent, les papillons et mouettes qui se cachent. Ce qui a coûté : le bras de Plume pour tenir la lanterne loin du
   corps (au repos, elle traînait par terre et faisait une tache de lumière au sol).
+
+### Le moteur de la rive est (lot RM, 21/12) : ce que les pages jouables y trouvent
+
+Fiches : `src/adventure/histoire/rive-est.ts` (moments et défis), éléments et objets dans `monde.ts`. Tests :
+`rive-est.test.ts`. Ce que les lots JR, JC, JD, JE doivent savoir :
+- **Toutes les arrivées mènent à la halte** (`riviere.rive-est`) : la première fois, `vers-la-halte.lisiere` et
+  `vers-la-halte.plage` (auto) font `aller: riviere.rive-est` ; puis `a-la-halte` (auto) donne `lettre.gisele` et
+  `lettre.anatole` et écrit `halte.atteinte`. Une page qui arrive à la lisière ou à la crique doit donc suivre le
+  moteur jusqu'à la halte (fondu ou marche par le sentier). Nouvelle sortie : `riviere.hutte` ↔ `riviere.rive-est`
+  `par: 'passerelle'` (le chemin de berge) ; l'ancienne `rive-ouest → rive-est` reste (la page du pont s'en sert).
+- **Ancres de la halte** (éléments du moteur) : `longue-vue` (moment `regarder-au-loin`, issue `regarde`), `poteau`
+  (cases `foret`, `alpage`, `montagne`, `observatoire` ; moments `poteau-de-l-est` puis `adresse.gisele`,
+  `adresse.anatole`, objet = la lettre, défi par objet), `station` (cases `beau`, `variable`, `pluie`, `tempete` ;
+  état `tempete` le soir, sinon `variable` ; moment `le-barometre`, `quand: soir`), `butoir` (case `panneau`,
+  « Fin de la ligne. La suite, à pied ! »). Les étiquettes viennent des fiches : la page ne les écrit pas elle-même.
+- **Margot** : `le-barometre` finit par l'alerte (RE6, RE7) ; ailleurs le soir, `margot-annonce-la-tempete` (auto, RE8).
+  Les deux écrivent `tempete.annoncee` : c'est l'accroche de la nuit de tempête (à écrire).
+- **Grottes** : seule Mamie ouvre la galerie (la capacité « éclairer » n'ouvre plus rien) ; RD1 « Il fait trop noir… »
+  dans `entree-des-grottes`, avant la cloche.
+- Répliques RE1 à RE8 et RD1, adresses, mot du professeur, panneau : PROPOSÉS, à relire en jeu.
+
+### Le moteur de la nuit de tempête (lot TM, 21/12) : ce que la page jouable (lot TJ) y trouve
+
+Fiches : `src/adventure/histoire/tempete.ts` (règle, faits, vues, éléments, moments, défi). Tests : `tempete.test.ts`.
+- **Déroulé** : `retour-a-la-poste` (auto, le soir de `tempete.annoncee`, d'où qu'on soit : cinématique selon la
+  traversée, `aller: village.poste`, `tempete.commencee`) → `le-quartier-general` (auto ; N1 Barnabé, N2 consigne) →
+  `placer.<aide>` (ancre `plan-de-l-ile`, geste glisser ; issue = case du poste, ou `reprendre`) et `partir-en-veille`
+  (ancre `porte-de-la-poste` ; Margot annonce la vue `tempete.pire` ; choix `port`, `boulangerie`, `riviere` →
+  `aller` au lieu) → `veille.<poste>` (ancres `bitte-d-amarrage` au ponton, `volets` à la boulangerie,
+  `grosse-branche` à la hutte ; issue `fait` ; retour à la poste) ×3 → `fin-de-la-nuit` (auto, dort) →
+  `le-matin-d-apres` (auto, aussi si l'on a dormi plus tôt) : bilans `tempete.bilan.<poste>` figés, une suite apprise
+  par poste (`SUITES`), `tempete.passee`, `horloge.arretee`. Puis les scènes « parce que » `matin.<poste>.<issue>` dans
+  chaque lieu (rivière : selon la voie). La page masque « dormir » et les sorties pendant la nuit : le moteur, lui,
+  tient bon si l'enfant dort ou part (le matin fige la nuit telle qu'elle est).
+- **Règle** (Jérémie, 21/12 22 h 33) : on ne peut pas tout sauver. `MAINS` (14 places) > 10 aides + 3 veilles. Un poste
+  est protégé s'il a quelqu'un qui sait faire (`BESOINS`) et assez de monde (Plume compte pour une là où elle est
+  venue) ; deux fâchés (`FACHES`) ensemble sans Plume le font casser. Qui vient : `AIDES[x].vient` (Augustin en voie B
+  si Lola est posée ; Firmin en voie A si Copeau et Brindille le sont). Tout tient dans ces tableaux.
+- **Réconciliations (Q4)** : dispute ouverte (C, D, E) et Augustin + Firmin à la rivière avec Plume →
+  `voisins-apres-la-tempete` (auto, rive ouest) ; avec le vieux plan → `proposer-la-passe` ; sans → `les-deux-mots`
+  (défi `les-deux-mots`, trois dessins, ancre `tas-de-poutres`) → poutres partagées, `riviere.sans-chenal`. Voie A,
+  rivière abîmée → `germe-de-la-hutte-perchee` (Brindille, nouveau personnage du moteur) ; voie B, Lola et Augustin à
+  la rivière → `germe-du-moulin-a-vent` ; la passe → `ils-chantent`.
+- **À écrire** : petits mots d'appel et mots des aides, nouvelles de Margot, étapes du nœud d'Ondine, gazette du matin.
+  Répliques N1-N4, NR1-NR10, scènes du matin, étiquettes du plan : PROPOSÉES, à relire en jeu.
+- **Attention page du pont** : si elle ramène Plume au village le soir après la halte (`auVillage`), le moteur joue
+  désormais la nuit (tout abîmé faute de portraits) ; la page doit le montrer ou l'éviter (lot TJ).
+- **Limites connues** : la navette du bateau marche encore si le bateau a dérivé à la crique (le renflouer = chapitre
+  suivant) ; Hector vient toujours (incohérence 7) ; les écureuils aussi (Q1 les envoie aux postes lointains).
