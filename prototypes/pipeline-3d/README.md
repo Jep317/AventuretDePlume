@@ -1580,3 +1580,10 @@ rive-ouest : hutte, boulangerie et grenier ont leur propre repère).
 - *Leçon* : vu de face, un bras qui montre vers le fond ne se lit pas (raccourci) : changer de vue pour le voir de profil.
 - *Contrôle* : `npx tsx outils/montrer-tas.ts` (Barnabé assis, plâtré, au tas ; compare avec la même scène sans le geste) :
   propre. Les cases 0, 2 et 5 du tri rejouées avec le tas : mêmes comptes qu'avant.
+
+### Corrections de la tournée : boulangerie, banc du capitaine, passage du bout du quai (22/12)
+- Retours de Jérémie (captures) : Plume à moitié dans la vitrine de la boulangerie ; le capitaine traversé par l'assise et le dossier de son banc ; passage du quai vers le bout du quai encombré, Plume traversait tout, endroit à toucher peu clair.
+- *Faiblesse de la chaîne, corrigée à sa source* : `allerVers` (tournee.ts) visait le centre de l'objet touché ; pour une façade, ce centre est dans la maison. Désormais, une place `plume` déclarée par l'atelier sur l'objet (boulangerie.py : devant la fenêtre de la cuisine) dit où Plume se tient et vers où elle regarde (`ObjetLieu.places`, navigation.ts). À déclarer sur tout objet de façade qu'on touche.
+- *Propre à la scène* : banc du capitaine plus bas (assise 0,15 + coussin : le bas du bassin de la tortue est à 0,25 m ; un siège plus haut que le bassin le laisse debout, traversé), planche derrière ses jambes, rame du dossier à 0,29 m derrière lui (sa carapace dépasse de 0,23 m). Leçon : avant d'asseoir un personnage, comparer la hauteur du siège au bas de son bassin et la profondeur du dossier à son dos.
+- *Propre à la scène* : quai.decor.json, passage libre x -1,4 à -3,4, z 0,3 à 0,9 (écrit dans sa règle) ; séchoir à filet retiré (le bout du quai a déjà le sien), casier, ancre et seau déplacés vers l'avant ; corde du bout du quai mise contre la bitte. quai.lieu.json : vue décalée de 0,4 m à gauche (l'entrée de la jetée se voit), touchable = tout le passage + la jetée `quai_bout` (survol seulement).
+- Outil : `window.tournee.regarder(px, py, pz, tx, ty, tz)` pose la caméra ailleurs (vue de haut d'un lieu) pour juger un passage, après `figer()`.
