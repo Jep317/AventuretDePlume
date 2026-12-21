@@ -1,0 +1,50 @@
+{
+ "lieu": "port.bout-du-quai",
+ "titre": "Le bout du quai (le décor du quai en attendant le lot I)",
+ "vue": [
+  -0.1,
+  2.0,
+  3.8,
+  -1.5,
+  0.3,
+  -0.1
+ ],
+ "plume": [
+  -1.25,
+  0.25,
+  0.4
+ ],
+ "touchables": [
+  {
+   "vers": "port.quai",
+   "zones": [
+    {
+     "centre": [
+      -0.35,
+      0.03,
+      0.45
+     ],
+     "taille": [
+      0.6,
+      0.06,
+      0.6
+     ]
+    }
+   ],
+   "chemin": [
+    [
+     -0.6,
+     0.4
+    ],
+    [
+     -0.1,
+     0.45
+    ],
+    [
+     0.4,
+     0.45
+    ]
+   ]
+  }
+ ]
+}

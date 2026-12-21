@@ -1,0 +1,216 @@
+// Se déplacer d'un lieu à l'autre, et choisir, EN TOUCHANT L'IMAGE (lot N de la tournée, décision de Jérémie du
+// 21/12 10 h 31 : « plus de fenêtre Aller à… ; les déplacements et les choix sont intégrés à l'image »).
+// Chaque lieu déclare ce qui s'y touche (scene/<lieu>.lieu.json) : la porte pour sortir de la poste, les bras du
+// poteau indicateur et les chemins sur la place… Le moteur de l'histoire dit ce qui est ouvert (monde.ts : sorties,
+// et les options d'un choix en cours) ; seul ce qui est ouvert brille.
+//   - Ce qui se touche se voit : une lueur douce qui pulse sur la zone (une porte, un bout de chemin), et les objets
+//     nommés (un bras du poteau) s'éclairent comme le casier ; un doigt vient tapoter, tour à tour, ce qui se touche
+//     après 6 s sans rien (la page le dessine : `doigt`).
+//   - Partir : Plume va en petits sauts (src/vie.ts, Sautiller) par le chemin déclaré ; la page fait le fondu, change
+//     de lieu, et Plume arrive par le chemin qui mène, dans le nouveau lieu, au lieu d'où elle vient (`arrivee`).
+// Rien de propre à un lieu : tout est dans les fichiers de lieu. Ne dépend pas d'une page (le robot, la tournée, les
+// tableaux de la tournée s'en servent).
+import { AdditiveBlending, Box3, BoxGeometry, CylinderGeometry, CanvasTexture, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Camera, type Object3D, type Raycaster } from 'three'
+
+/** Une boîte du lieu (repère du lieu, mètres) : centre et taille. */
+export interface Zone { centre: [number, number, number]; taille: [number, number, number] }
+
+/**
+ * Une chose qui se touche dans un lieu. `vers` dit ce qu'elle fait :
+ *  - un lieu des fiches (« village.place ») : une sortie de monde.ts ;
+ *  - « dormir » : l'action dormir du moteur (la porte de l'auberge) ;
+ *  - « option:<id> » : l'option d'un choix en cours (« option:dormir », « option:se-promener »).
+ * Ce qu'on touche : des `zones` (qui brillent) et des `objets` du lieu nommés (qui s'éclairent). `chemin` : par où
+ * Plume s'en va, du lieu où elle attend jusqu'à la sortie (le dernier point est hors de l'image ou sur le seuil).
+ * `picto` : un petit signe au-dessus de la zone, seulement quand il faut distinguer deux choix au même endroit.
+ */
+export interface Touchable { vers: string; zones?: Zone[]; objets?: string[]; chemin?: [number, number][]; picto?: string }
+
+/** Un lieu tel que la tournée le montre. */
+export interface DeclLieu {
+  lieu: string
+  /** Pour l'adulte (la barre du bas) : ce qu'on voit. Pas un texte de l'histoire. */
+  titre: string
+  /** Le plan large : [x, y, z, visé x, visé y, visé z] ; `angle` : dans une pièce, l'angle du grand angle (src/camera.ts). */
+  vue: number[]
+  angle?: number
+  /** Sur un écran debout (téléphone), si le plan large ne montre pas tout ce qui se touche : un autre plan. */
+  vueEtroite?: number[]
+  /** Où Plume attend, tournée de `lacet` (0 : vers le spectateur). */
+  plume: [number, number, number]
+  touchables: Touchable[]
+}
+
+export const lireLieu = (json: unknown) => json as DeclLieu
+
+/** Des points de sol rapprochés (`pas` m au plus entre deux) : un petit saut chacun. */
+export function jalonner(points: Vector3[], pas = 0.4): Vector3[] {
+  const out = [points[0].clone()]
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1], b = points[i]
+    const n = Math.max(1, Math.ceil(a.distanceTo(b) / pas))
+    for (let k = 1; k <= n; k++) out.push(a.clone().lerp(b, k / n))
+  }
+  return out
+}
+const sol = (p: [number, number]) => new Vector3(p[0], 0, p[1])
+/** La fin d'un chemin, longue de `long` m au plus (on n'arrive pas de très loin : le reste est dans le noir). */
+function fin(points: Vector3[], long: number): Vector3[] {
+  let reste = long
+  const out = [points[points.length - 1].clone()]
+  for (let i = points.length - 1; i > 0 && reste > 0; i--) {
+    const d = points[i].distanceTo(points[i - 1])
+    if (d >= reste) { out.unshift(points[i].clone().lerp(points[i - 1], reste / d)); break }
+    reste -= d
+    out.unshift(points[i - 1].clone())
+  }
+  return out
+}
+
+/** Le chemin de départ : de là où est Plume, par le chemin de la sortie. */
+export function depart(t: Touchable, ici: Vector3, pas?: number): Vector3[] {
+  return jalonner([new Vector3(ici.x, 0, ici.z), ...(t.chemin ?? []).map(sol)], pas)
+}
+/**
+ * Le chemin d'arrivée dans `lieu` quand on vient de `depuis` : la sortie du lieu qui ramène à `depuis`, parcourue à
+ * l'envers (on entre par là où l'on ressortirait), puis jusqu'à la place d'attente. Sans telle sortie : sur place.
+ */
+export function arrivee(lieu: DeclLieu, depuis: string | null, long = 2.2, pas?: number): Vector3[] {
+  const attente = new Vector3(lieu.plume[0], 0, lieu.plume[1])
+  const retour = lieu.touchables.find((t) => t.vers === depuis && t.chemin?.length)
+  if (!retour) return [attente]
+  return jalonner(fin([...retour.chemin!.map(sol).reverse(), attente], long), pas)
+}
+
+/** Un picto (un caractère, emoji compris) dans une bulle ronde, toujours face à la caméra. */
+function bulle(picto: string): Sprite {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')!
+  g.fillStyle = 'rgba(255,250,240,0.95)'
+  g.strokeStyle = '#C9A97E'
+  g.lineWidth = 6
+  g.beginPath(); g.arc(64, 64, 56, 0, Math.PI * 2); g.fill(); g.stroke()
+  g.font = '64px "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif'
+  g.textAlign = 'center'; g.textBaseline = 'middle'
+  g.fillText(picto, 64, 70)
+  const t = new CanvasTexture(c)
+  t.colorSpace = SRGBColorSpace
+  const s = new Sprite(new SpriteMaterial({ map: t, depthTest: false, transparent: true }))
+  s.scale.setScalar(0.32)
+  s.renderOrder = 10
+  return s
+}
+
+interface Cible { t: Touchable; zones: Mesh[]; lueurs: Mesh[]; mats: MeshStandardMaterial[]; bulles: Sprite[] }
+
+/** Ce qui se touche dans le lieu montré : le brillant, le toucher, le doigt. */
+export class Navigation {
+  /** Les zones et les lueurs (à mettre dans la scène, dans le repère du lieu). */
+  readonly groupe = new Group()
+  private cibles: Cible[] = []
+  private teinte = new MeshBasicMaterial({ color: '#FFD873', transparent: true, opacity: 0.2, blending: AdditiveBlending, depthWrite: false })
+  private invisible = new MeshBasicMaterial({ visible: false })
+
+  /**
+   * Montre ce qui se touche : `ouverts` (ce que le moteur permet), parmi les touchables du lieu.
+   * `objet(nom)` : l'objet du lieu qui porte ce nom (pour l'éclairer et le toucher).
+   */
+  montrer(lieu: DeclLieu, ouverts: Set<string>, objet: (nom: string) => Object3D | undefined): void {
+    this.cacher()
+    for (const t of lieu.touchables) {
+      if (!ouverts.has(t.vers)) continue
+      const c: Cible = { t, zones: [], lueurs: [], mats: [], bulles: [] }
+      const boites: Mesh[] = []
+      for (const z of t.zones ?? []) {
+        const zone = new Mesh(new BoxGeometry(...z.taille), this.invisible)
+        zone.position.set(...z.centre)
+        // La lueur : la zone un peu plus grande, d'une lumière chaude qui s'ajoute à l'image (rien n'est caché).
+        // Au sol (un bout de chemin), une flaque de lumière ronde ; debout (une porte), une boîte.
+        const plat = z.taille[1] < 0.1
+        const l = new Mesh(plat ? new CylinderGeometry(0.5, 0.5, 0.02, 40).scale(z.taille[0] + 0.04, 1, z.taille[2] + 0.04) : new BoxGeometry(z.taille[0] + 0.04, z.taille[1] + 0.04, z.taille[2] + 0.04), this.teinte)
+        l.position.copy(zone.position)
+        if (plat) l.position.y = 0.012
+        l.renderOrder = 5
+        this.groupe.add(zone, l)
+        c.zones.push(zone)
+        c.lueurs.push(l)
+        if (t.picto) {
+          const b = bulle(t.picto)
+          b.position.set(z.centre[0], z.centre[1] + z.taille[1] / 2 + 0.22, z.centre[2])
+          this.groupe.add(b)
+          c.bulles.push(b)
+        }
+      }
+      for (const nom of t.objets ?? []) {
+        const o = objet(nom)
+        if (!o) throw new Error(`${lieu.lieu} : l'objet « ${nom} » n'est pas dans le lieu`)
+        // On le touche par sa boîte, un peu agrandie : un objet mince (un bras de poteau) se touche facilement du doigt.
+        o.updateMatrixWorld(true)
+        const b = new Box3().setFromObject(o).expandByScalar(0.06)
+        const zone = new Mesh(new BoxGeometry(...b.getSize(new Vector3()).toArray()), this.invisible)
+        b.getCenter(zone.position)
+        this.groupe.add(zone)
+        boites.push(zone)
+        o.traverse((x) => { const m = (x as Mesh).material as MeshStandardMaterial | undefined; if ((x as Mesh).isMesh && m?.isMeshStandardMaterial) c.mats.push(m) })
+      }
+      c.zones = [...boites, ...c.zones]          // le doigt et le robot visent la première chose déclarée
+      this.cibles.push(c)
+    }
+  }
+
+  /** Plus rien ne brille ni ne se touche (pendant un trajet, une parole). `garder` : ce qui reste allumé (le choix fait). */
+  cacher(garder?: string): void {
+    for (const c of this.cibles) {
+      if (c.t.vers === garder) continue
+      for (const m of c.mats) m.emissive.set('#000000')
+      for (const x of [...c.zones, ...c.lueurs, ...c.bulles]) this.groupe.remove(x)
+    }
+    this.cibles = this.cibles.filter((c) => c.t.vers === garder)
+  }
+
+  /** Ce qui est montré (dans l'ordre du fichier de lieu). */
+  get ouverts(): Touchable[] { return this.cibles.map((c) => c.t) }
+
+  /** Ce que touche le rayon : la chose la plus proche, ou null. */
+  toucher(rayon: Raycaster): Touchable | null {
+    let mieux: { d: number; t: Touchable } | null = null
+    for (const c of this.cibles) {
+      const h = rayon.intersectObjects(c.zones, false)[0]
+      if (h && (!mieux || h.distance < mieux.d)) mieux = { d: h.distance, t: c.t }
+    }
+    return mieux?.t ?? null
+  }
+
+  /** Le milieu d'une chose touchable, dans le monde (pour le doigt et le robot). */
+  milieu(vers: string): Vector3 | null {
+    const c = this.cibles.find((x) => x.t.vers === vers)
+    const z = c?.zones[0]
+    if (!z) return null
+    z.geometry.computeBoundingBox()
+    return z.localToWorld(z.geometry.boundingBox!.getCenter(new Vector3()))
+  }
+
+  /** Le point de l'écran (pixels) où toucher une chose, s'il est dans l'écran. */
+  ecran(vers: string, camera: Camera, canvas: HTMLCanvasElement): { x: number; y: number } | null {
+    const p = this.milieu(vers)?.project(camera)
+    if (!p || Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null
+    const r = canvas.getBoundingClientRect()
+    return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height }
+  }
+
+  /** Ce que le doigt tapote à l'instant t : chaque chose touchable tour à tour (3 s chacune). */
+  doigt(t: number): string | null {
+    if (!this.cibles.length) return null
+    return this.cibles[Math.floor(t / 3) % this.cibles.length].t.vers
+  }
+
+  /** Le brillant pulse doucement (t : l'horloge de la page). */
+  image(t: number): void {
+    const u = 0.5 + 0.5 * Math.sin(t * 3.2)
+    this.teinte.opacity = 0.1 + 0.16 * u
+    const k = 0.14 + 0.18 * u
+    for (const c of this.cibles) for (const m of c.mats) m.emissive.setRGB(k, k * 0.8, k * 0.2)
+    for (const c of this.cibles) for (const b of c.bulles) b.scale.setScalar(0.3 + 0.03 * u)
+  }
+}

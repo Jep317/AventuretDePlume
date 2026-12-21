@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Prologue en 3D : se déplacer en touchant l'image</title>
+    <meta name="claude:search" content="Essai de navigation de l'aventure de Plume en 3D, branchée sur le moteur de l'histoire : plus de bouton « Aller à » ; on touche la porte de la poste pour sortir, sur la place du village les bras du poteau indicateur, les portes et les chemins ; ce qui se touche brille doucement, un doigt le montre si l'on attend ; Plume y va en petits sauts, fondu, et arrive dans le lieu suivant en plan large. Place, rue et boulangerie en décor provisoire.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="fondu"></div>
+    <div id="doigt" hidden>👆</div>
+    <div id="tri-haut">
+      <div id="bulle" hidden><b id="qui"></b><span id="dit"></span></div>
+      <div id="vois" hidden></div>
+    </div>
+    <div id="barre">
+      <span id="quoi"></span>
+      <button id="choix-btn" title="Aller jusqu'au choix de la fin du prologue (dormir ou se promener)">Le choix du soir</button>
+      <button id="recommencer">Recommencer</button>
+      <button id="journal-btn">Moteur</button>
+    </div>
+    <div id="journal" hidden></div>
+    <style>@media (max-height: 500px) { #quoi { display: none; } }</style>
+    <script type="module" src="/src/tournee.ts"></script>
+  </body>
+</html>
