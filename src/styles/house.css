@@ -1310,7 +1310,7 @@
 }
 .adventure-dock > svg {
   display: block;
-  max-width: 84vw;
+  max-width: 96vw;
   height: auto;
 }
 .adventure-dock:active {
@@ -1346,8 +1346,8 @@
   animation: dock-letter 1.6s ease-in-out infinite;
 }
 @keyframes dock-letter {
-  0%, 100% { transform: translate(96px, 0); }
-  50% { transform: translate(96px, -8px); }
+  0%, 100% { transform: translate(30px, -8px); }
+  50% { transform: translate(30px, -16px); }
 }
 .dock-sign.glow > rect:nth-of-type(3) {
   animation: dock-glow 1.4s ease-in-out infinite;

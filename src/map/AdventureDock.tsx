@@ -3,7 +3,7 @@
  * Un ponton au pied de la maison, le bateau d'Ondine la loutre amarré, un panneau « Aventure ».
  * Rien ici n'est branché sur le moteur de l'aventure : c'est un aperçu à faire valider.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Plume } from '../components/Plume'
 
 export type DockState = 'avant' | 'premiere' | 'ensuite' | 'courrier'
@@ -11,65 +11,107 @@ export type DockState = 'avant' | 'premiere' | 'ensuite' | 'courrier'
 const WOOD = '#B98A5E'
 const WOOD_D = '#8D6E63'
 const WOOD_L = '#D4A877'
-const OTTER = '#9A6744'
-const OTTER_D = '#7A4E33'
-const MUZZLE = '#F1D9B5'
-const NAVY = '#2D3A6B'
 const VIOLET = '#9B6FE0'
 
-/** Ondine la loutre, buste (repère 0 0 80 90, bas du buste en y 90). */
+
+/** Couleurs prises sur les modèles 3D (ondine.png, bateau_loutres.py). */
+const FUR = '#8B5A36'
+const FUR_D = '#6E4326'
+const CREAM = '#EFDCB8'
+const BERET = '#2E4A80'
+const STRIPE = '#2E4A80'
+const SHIRT = '#F7F2E6'
+const SCARF = '#D9503C'
+const BOAT = {
+  hull: '#3F8F8C', trim: '#F3EEDC', bottom: '#B8473A', deck: '#C79B68', lath: '#8E6A42',
+  cabin: '#F1E4C6', roof: '#C0533A', port: '#5E8FB0', frame: '#6B4B30', mast: '#8E6A42',
+  flag: '#F2C443', buoy: '#F3EEDC', red: '#D04A3A', rope: '#D8BE86',
+}
+
+/**
+ * Ondine la loutre, de face, de la tête aux cuisses (repère 0 0 80 110), d'après son modèle 3D :
+ * béret bleu marine à pompon rouge, grands yeux bruns, museau crème, foulard rouge, marinière
+ * à rayures bleu marine, pantalon bleu marine.
+ */
 export function Ondine({ wave = false, joy = false }: { wave?: boolean; joy?: boolean }) {
+  const clip = `ondine-shirt-${useId().replace(/:/g, '')}`
   return (
     <g>
-      {/* bras qui salue (derrière la tête) */}
-      {wave && (
+      <defs>
+        <clipPath id={clip}>
+          <path d="M14 104 Q12 64 40 58 Q68 64 66 104 Z" />
+        </clipPath>
+      </defs>
+      {/* bras gauche (côté de la barre), manche rayée, patte brune */}
+      <path d="M20 66 Q10 76 12 88" stroke={SHIRT} strokeWidth="10" strokeLinecap="round" fill="none" />
+      <path d="M17 70 l-7 3 M14 77 l-7 2 M13 84 l-7 0" stroke={STRIPE} strokeWidth="2.4" />
+      <circle cx="12" cy="91" r="5.4" fill={FUR} />
+      {/* bras droit : le long du corps, ou qui salue */}
+      {wave ? (
         <g className="ondine-wave">
-          <path d="M60 70 Q72 52 70 36" stroke={OTTER} strokeWidth="11" strokeLinecap="round" fill="none" />
-          <circle cx="70" cy="34" r="7" fill={OTTER_D} />
-        </g>
-      )}
-      {/* buste : marinière */}
-      <path d="M16 90 Q16 60 40 58 Q64 60 64 90 Z" fill="#FFFDF8" />
-      <g stroke="#3D6FC4" strokeWidth="4">
-        <path d="M18 70 L62 66" />
-        <path d="M17 79 L63 75" />
-        <path d="M16 88 L64 84" />
-      </g>
-      {/* foulard rouge */}
-      <path d="M26 60 Q40 68 54 60 L50 66 Q40 72 30 66 Z" fill="#E04B4B" />
-      <path d="M42 66 L50 80 L40 76 Z" fill="#C53A3A" />
-      {/* tête */}
-      <circle cx="24" cy="22" r="6" fill={OTTER_D} />
-      <circle cx="56" cy="22" r="6" fill={OTTER_D} />
-      <ellipse cx="40" cy="36" rx="24" ry="22" fill={OTTER} />
-      <ellipse cx="40" cy="46" rx="15" ry="11" fill={MUZZLE} />
-      {/* yeux (style des yeux de Plume : ronds, reflets) */}
-      {joy ? (
-        <g stroke="#22160F" strokeWidth="3" strokeLinecap="round" fill="none">
-          <path d="M27 34 q4 -5 8 0" />
-          <path d="M45 34 q4 -5 8 0" />
+          <path d="M60 66 Q72 54 70 38" stroke={SHIRT} strokeWidth="10" strokeLinecap="round" fill="none" />
+          <path d="M63 60 l7 4 M67 53 l7 2 M69 46 l7 1" stroke={STRIPE} strokeWidth="2.4" />
+          <circle cx="70" cy="34" r="6" fill={FUR} />
         </g>
       ) : (
         <g>
-          <circle cx="31" cy="34" r="4.6" fill="#22160F" />
-          <circle cx="49" cy="34" r="4.6" fill="#22160F" />
-          <circle cx="32.6" cy="32.4" r="1.6" fill="#fff" />
-          <circle cx="50.6" cy="32.4" r="1.6" fill="#fff" />
+          <path d="M60 66 Q70 76 68 88" stroke={SHIRT} strokeWidth="10" strokeLinecap="round" fill="none" />
+          <path d="M63 70 l7 3 M66 77 l7 2 M67 84 l7 0" stroke={STRIPE} strokeWidth="2.4" />
+          <circle cx="68" cy="91" r="5.4" fill={FUR} />
         </g>
       )}
-      <circle cx="25" cy="44" r="3.4" fill="#F7A4A0" opacity="0.6" />
-      <circle cx="55" cy="44" r="3.4" fill="#F7A4A0" opacity="0.6" />
-      <ellipse cx="40" cy="42" rx="4.4" ry="3.2" fill="#3A2A22" />
-      <path d="M35 49 q5 5 10 0" stroke="#3A2A22" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-      <g stroke="#FFFDF8" strokeWidth="1.2" strokeLinecap="round" opacity="0.9">
-        <path d="M30 46 L18 44" />
-        <path d="M30 49 L19 50" />
-        <path d="M50 46 L62 44" />
-        <path d="M50 49 L61 50" />
+      {/* pantalon, puis marinière à rayures droites */}
+      <rect x="18" y="94" width="44" height="16" rx="6" fill={STRIPE} />
+      <path d="M14 104 Q12 64 40 58 Q68 64 66 104 Z" fill={SHIRT} />
+      <g clipPath={`url(#${clip})`} stroke={STRIPE} strokeWidth="3.2">
+        {[68, 75, 82, 89, 96, 103].map((y) => (
+          <path key={y} d={`M10 ${y} H70`} />
+        ))}
       </g>
-      {/* béret à pompon */}
-      <path d="M18 22 Q22 6 42 8 Q62 10 62 22 Q40 16 18 22 Z" fill={NAVY} />
-      <circle cx="44" cy="6" r="4.5" fill="#E04B4B" />
+      {/* foulard rouge en triangle */}
+      <path d="M26 58 H54 L40 72 Z" fill={SCARF} />
+      {/* tête : oreilles roses dedans */}
+      <circle cx="20" cy="20" r="6.5" fill={FUR} />
+      <circle cx="60" cy="20" r="6.5" fill={FUR} />
+      <circle cx="20" cy="20" r="3.4" fill="#E9A3A0" />
+      <circle cx="60" cy="20" r="3.4" fill="#E9A3A0" />
+      <ellipse cx="40" cy="35" rx="23" ry="22" fill={FUR} />
+      <ellipse cx="40" cy="46" rx="15" ry="10.5" fill={CREAM} />
+      {/* grands yeux : blanc, iris brun, reflet */}
+      {joy ? (
+        <g stroke="#22160F" strokeWidth="3" strokeLinecap="round" fill="none">
+          <path d="M24 33 q6 -6 12 0" />
+          <path d="M44 33 q6 -6 12 0" />
+        </g>
+      ) : (
+        <g>
+          <ellipse cx="30" cy="32" rx="7.6" ry="8" fill="#fff" />
+          <ellipse cx="50" cy="32" rx="7.6" ry="8" fill="#fff" />
+          <circle cx="31" cy="33" r="5" fill="#7A4A22" />
+          <circle cx="49" cy="33" r="5" fill="#7A4A22" />
+          <circle cx="31" cy="33" r="2.8" fill="#22160F" />
+          <circle cx="49" cy="33" r="2.8" fill="#22160F" />
+          <circle cx="32.6" cy="31.2" r="1.6" fill="#fff" />
+          <circle cx="50.6" cy="31.2" r="1.6" fill="#fff" />
+        </g>
+      )}
+      <g stroke={FUR_D} strokeWidth="2.4" strokeLinecap="round" fill="none">
+        <path d="M24 22 q6 -3 11 0" />
+        <path d="M45 22 q5 -3 11 0" />
+      </g>
+      <circle cx="22" cy="44" r="3.6" fill="#F2A0A0" opacity="0.7" />
+      <circle cx="58" cy="44" r="3.6" fill="#F2A0A0" opacity="0.7" />
+      <ellipse cx="40" cy="42" rx="4.6" ry="3.4" fill="#1F1713" />
+      <path d="M33 47 q3.5 4 7 0 q3.5 4 7 0" stroke="#1F1713" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <g stroke="#FFFDF8" strokeWidth="1" strokeLinecap="round" opacity="0.9">
+        <path d="M30 46 L16 43" />
+        <path d="M30 49 L17 50" />
+        <path d="M50 46 L64 43" />
+        <path d="M50 49 L63 50" />
+      </g>
+      {/* béret bleu marine un peu penché, pompon rouge */}
+      <path d="M20 19 Q22 6 42 7 Q60 8 60 18 Q42 13 20 19 Z" fill={BERET} />
+      <circle cx="40" cy="5" r="4.2" fill={SCARF} />
     </g>
   )
 }
@@ -83,49 +125,53 @@ const Letter = () => (
   </g>
 )
 
-/** Le bateau d'Ondine (repère 0 0 170 150, ligne de flottaison vers y 118). */
+
+/**
+ * Le bateau des loutres de profil, d'après bateau_loutres.py (repère 0 0 170 150, proue à droite) :
+ * coque rouge en bas, bande turquoise, liseré crème, pont en lattes, cabine crème au toit rouge avec
+ * une bouée et deux hublots, mât et fanion jaune, barre franche à l'arrière tenue par Ondine.
+ */
 function Boat({ state }: { state: DockState }) {
   const here = state !== 'avant'
   return (
     <g className={`dock-boat ${state === 'premiere' ? 'arrives' : ''}`} style={{ opacity: here ? 1 : 0 }}>
       <g className="dock-bob">
-        {/* mât et fanion violet */}
-        <rect x="60" y="6" width="5" height="78" rx="2" fill={WOOD_D} />
-        <path d="M65 8 L96 16 L65 25 Z" fill={VIOLET} />
-        {/* cabine */}
-        <rect x="88" y="52" width="46" height="40" rx="6" fill="#FFFDF8" />
-        <path d="M84 54 L138 54 L134 44 L88 44 Z" fill="#2FB3C2" />
-        <circle cx="111" cy="70" r="8" fill="#BFE6F3" stroke="#F4ECDD" strokeWidth="3" />
-        {/* Ondine à la barre */}
-        <g transform="translate(14 22) scale(0.82)">
+        {/* mât et fanion jaune */}
+        <rect x="112" y="10" width="4.5" height="80" rx="2" fill={BOAT.mast} />
+        <path d="M112 12 H90 V24 H112 Z" fill={BOAT.flag} className="dock-flag" />
+        {/* cabine, toit rouge, bouée entre deux hublots */}
+        <rect x="68" y="50" width="38" height="42" fill={BOAT.cabin} />
+        <rect x="64" y="44" width="46" height="8" rx="1.5" fill={BOAT.roof} />
+        <circle cx="76" cy="70" r="4" fill={BOAT.port} stroke={BOAT.frame} strokeWidth="1.5" />
+        <circle cx="98" cy="70" r="4" fill={BOAT.port} stroke={BOAT.frame} strokeWidth="1.5" />
+        <circle cx="87" cy="70" r="8" fill="none" stroke={BOAT.buoy} strokeWidth="4.5" />
+        <path d="M87 62 v3.5 M87 74.5 v3.5 M79 70 h3.5 M91.5 70 h3.5" stroke={BOAT.red} strokeWidth="4.5" />
+        {/* Ondine debout à l'arrière (ses jambes sont cachées par la coque) */}
+        <g transform="translate(14 22) scale(0.62)">
           <Ondine wave={state === 'premiere' || state === 'courrier'} joy={state === 'premiere'} />
         </g>
-        {/* barre (roue) */}
-        <g transform="translate(64 84)">
-          <circle r="11" fill="none" stroke={WOOD_D} strokeWidth="3.5" />
-          <g stroke={WOOD_D} strokeWidth="3" strokeLinecap="round">
-            <path d="M0 -15 V15 M-15 0 H15 M-10.6 -10.6 L10.6 10.6 M-10.6 10.6 L10.6 -10.6" />
-          </g>
-          <circle r="3.4" fill={WOOD_L} />
-        </g>
-        {/* coque */}
-        <path d="M4 90 H166 Q160 122 136 126 H34 Q12 122 4 90 Z" fill="#E86A5A" />
-        <path d="M4 90 H166 Q165 97 163 102 H7 Q5 97 4 90 Z" fill="#FFFDF8" />
-        <path d="M8 108 H162" stroke="#C9503F" strokeWidth="3" />
-        <circle cx="150" cy="96" r="2.5" fill={WOOD_D} />
-        {/* bouée accrochée */}
-        <circle cx="30" cy="108" r="9" fill="none" stroke="#FFFDF8" strokeWidth="5" />
-        <path d="M30 99 v4 M30 113 v4 M21 108 h4 M35 108 h4" stroke="#E04B4B" strokeWidth="5" />
+        {/* barre franche : du poteau de poupe à la patte d'Ondine */}
+        <path d="M8 90 L22 78" stroke={BOAT.lath} strokeWidth="3" strokeLinecap="round" />
+        <circle cx="22" cy="78" r="2.6" fill={BOAT.frame} />
+        <rect x="5" y="80" width="4" height="12" rx="1.5" fill={BOAT.frame} />
+        {/* pont vu un peu de dessus, lattes */}
+        <path d="M4 88 H156 L166 92 H4 Z" fill={BOAT.deck} />
+        {/* coque : liseré crème, bande turquoise, fond rouge ; proue en pointe à droite */}
+        <path d="M4 92 H166 L162 100 H4 Z" fill={BOAT.trim} />
+        <path d="M4 97 H164 L158 110 H4 Z" fill={BOAT.hull} />
+        <path d="M4 108 H159 L152 124 H6 Z" fill={BOAT.bottom} />
+        <path d="M4 101 H162" stroke={BOAT.trim} strokeWidth="1.6" />
+        <circle cx="150" cy="89" r="2" fill={BOAT.frame} />
       </g>
-      {/* lettre au-dessus du bateau (première fois) ou pastille courrier */}
       {state === 'premiere' && (
-        <g className="dock-letter" transform="translate(96 0)">
+        <g className="dock-letter" transform="translate(30 -8)">
           <Letter />
         </g>
       )}
     </g>
   )
 }
+
 
 /** Le ponton, le panneau « Aventure » et le bateau. Repère 0 0 340 300. */
 export function AdventureDock({ state, onOpen }: { state: DockState; onOpen: () => void }) {
@@ -136,7 +182,7 @@ export function AdventureDock({ state, onOpen }: { state: DockState; onOpen: () 
       onClick={onOpen}
       aria-label="L'aventure : monter dans le bateau d'Ondine"
     >
-      <svg viewBox="-8 0 348 300" width="348" height="300" aria-hidden="true">
+      <svg viewBox="-8 0 372 300" width="372" height="300" aria-hidden="true">
         {/* rides de l'eau */}
         <g stroke="#fff" strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.7" className="dock-ripples">
           <path d="M150 268 q10 -5 20 0 q10 5 20 0" />
@@ -155,7 +201,7 @@ export function AdventureDock({ state, onOpen }: { state: DockState; onOpen: () 
         <rect x="148" y="176" width="10" height="26" rx="4" fill={WOOD_D} />
         <circle cx="153" cy="176" r="6" fill={WOOD} />
         {state !== 'avant' && (
-          <path d="M156 182 Q170 200 186 196" stroke="#E7D3A8" strokeWidth="3" fill="none" strokeLinecap="round" />
+          <path d="M156 182 Q156 200 160 210" stroke="#E7D3A8" strokeWidth="3" fill="none" strokeLinecap="round" />
         )}
         {/* caisse et lanterne sur le ponton */}
         <rect x="92" y="96" width="22" height="20" rx="3" fill="#C98F55" />
@@ -164,7 +210,7 @@ export function AdventureDock({ state, onOpen }: { state: DockState; onOpen: () 
         <rect x="128" y="56" width="10" height="6" rx="2" fill={WOOD_D} />
 
         {/* bateau amarré à droite du ponton */}
-        <g transform="translate(160 132)">
+        <g transform="translate(150 106) scale(1.22)">
           <Boat state={state} />
         </g>
         {/* au loin : rien avant que l'aventure soit ouverte, sinon un petit phare */}
@@ -228,7 +274,7 @@ export function AdventureIntro({ state, onClose }: { state: DockState; onClose: 
       <div className="overlay-card adventure-intro" onClick={(e) => e.stopPropagation()}>
         <div className="intro-who">
           {l.who === 'ondine' ? (
-            <svg viewBox="0 -6 80 96" width="120" height="144" aria-hidden="true">
+            <svg viewBox="0 0 80 112" width="120" height="168" aria-hidden="true">
               <Ondine wave={step === 0} joy={state === 'premiere' && step === 2} />
             </svg>
           ) : (
