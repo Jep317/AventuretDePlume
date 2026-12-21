@@ -666,6 +666,29 @@
 .house-who {
   font-size: 1.15rem;
 }
+.house-who-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.house-all {
+  border: none;
+  border-radius: 999px;
+  background: #e8f3ff;
+  box-shadow: 0 3px 0 #b9d4ef;
+  color: #2c5a85;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.house-all:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #b9d4ef;
+}
 .house-actions {
   display: flex;
   gap: 10px;
