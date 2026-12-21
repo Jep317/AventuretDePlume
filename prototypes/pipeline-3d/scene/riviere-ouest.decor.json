@@ -1,6 +1,6 @@
 {
  "lieu": "riviere.rive-ouest",
- "note": "La rive ouest et le pont du moulin (lot PC). La rivière coule de -z (amont : rapide, hutte, barrage) vers +z (aval : saules, mer) ; le pont va le long de x en z = 0 (ouest -x : moulin, chemin de la place, gare ; est +x : halte, forêt). Un seul pont : la voie du petit train côté amont (z = -0,45), le passage des piétons surélevé côté aval (z = 0,86). Le terrain, l'eau, les arbres et le lointain sont faits par la page (src/riviere-relief.ts) ; « modele.* » : les arbres que la page répète. États du pont : emporte, planches-1 à 5, repare. Lot PF (21/12) : le trou du passage fait cinq planches de 20 cm (au milieu, x de -0,5 à 0,5), le râtelier d'Augustin est sur le passage juste à l'ouest du trou, le long du bord aval (planches en long : Plume passe devant, les prend face à l'aval, se tourne et les porte en travers jusqu'au trou), le poteau de la notice au bout ouest du pont ; la hauteur du poteau est celle du terrain (la page la pose).",
+ "note": "La rive ouest et le pont du moulin (lot PC). La rivière coule de -z (amont : rapide, hutte, barrage) vers +z (aval : saules, mer) ; le pont va le long de x en z = 0 (ouest -x : moulin, chemin de la place, gare ; est +x : halte, forêt). Un seul pont : la voie du petit train côté amont (z = -0,45), le passage des piétons surélevé côté aval (z = 0,86). Le terrain, l'eau, les arbres et le lointain sont faits par la page (src/riviere-relief.ts) ; « modele.* » : les arbres que la page répète. États du pont : emporte, planches-1 à 5, repare. Lot PF (21/12) : le trou du passage fait cinq planches de 20 cm (au milieu, x de -0,5 à 0,5), le râtelier d'Augustin est sur le passage juste à l'ouest du trou, le long du bord aval (planches en long : Plume passe devant, les prend face à l'aval, se tourne et les porte en travers jusqu'au trou), le poteau de la notice au bout ouest du pont ; la hauteur du poteau est celle du terrain (la page la pose). Lot T1 (pont en trois voies, 21/12) : le tas des grosses poutres du vieux pont échouées sur la berge ouest en aval du pont (« poutres », origine à l'arête de la berge) et les deux poutres qu'on tire (« poutre.augustin », côté pont ; « poutre.firmin », côté aval) ; le pont des piétons de la voie partagée (« pietons », caché sauf dans cet état) ; les deux battants de la lucarne du grenier, accrochés au moulin (« battant.g », « battant.d »). La lueur violette de la lucarne est posée par la page (accroche « lueur » du moulin). src/riviere-monde.ts : lucarne, lueur, pietons, poutres.",
  "decor": [
   {
    "id": "pont",
@@ -162,6 +162,58 @@
     -4.3
    ],
    "y": -0.55
+  },
+  {
+   "id": "poutres",
+   "objet": "pont_poutres",
+   "en": [
+    -5.95,
+    3.0
+   ]
+  },
+  {
+   "id": "poutre.augustin",
+   "objet": "pont_poutre",
+   "en": [
+    -5.95,
+    2.4
+   ]
+  },
+  {
+   "id": "poutre.firmin",
+   "objet": "pont_poutre",
+   "en": [
+    -5.95,
+    4.3
+   ]
+  },
+  {
+   "id": "pietons",
+   "objet": "pont_pietons",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "battant.g",
+   "objet": "moulin_lucarne_battant",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "moulin",
+   "accroche": "battant.g"
+  },
+  {
+   "id": "battant.d",
+   "objet": "moulin_lucarne_battant",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "moulin",
+   "accroche": "battant.d"
   },
   {
    "id": "modele.sapin",

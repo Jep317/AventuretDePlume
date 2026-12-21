@@ -14,9 +14,9 @@ import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import './page.css'
 
-const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const FICHIER = (await import('../scene/riviere-ouest.decor.json')).default
 const DECOR = lire(FICHIER)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
@@ -51,18 +51,20 @@ const monde = monterRiviere(R, M)
 const train = monde.train
 
 // ─── Les états du pont (ceux de pont.ts) ─────────────────────────────────────────────────────────
-const ETATS = ['emporte', 'planches-1', 'planches-2', 'planches-3', 'planches-4', 'planches-5', 'repare'] as const
+const ETATS = ['emporte', 'planches-1', 'planches-2', 'planches-3', 'planches-4', 'planches-5', 'repare', 'pietons'] as const
 type Etat = (typeof ETATS)[number]
-const NOMS_ETATS: Record<Etat, string> = { emporte: 'Emporté', 'planches-1': '1', 'planches-2': '2', 'planches-3': '3', 'planches-4': '4', 'planches-5': '5', repare: 'Réparé' }
+const NOMS_ETATS: Record<Etat, string> = { emporte: 'Emporté', 'planches-1': '1', 'planches-2': '2', 'planches-3': '3', 'planches-4': '4', 'planches-5': '5', repare: 'Réparé', pietons: 'Piétons' }
 let etat: Etat = 'emporte'
 function mettre(e: Etat): void {
   etat = e
-  const n = e === 'emporte' ? 0 : e === 'repare' ? 5 : Number(e.slice(9))
+  const n = e === 'emporte' || e === 'pietons' ? 0 : e === 'repare' ? 5 : Number(e.slice(9))
+  monde.pietons = e === 'pietons'
   for (let i = 1; i <= 5; i++) M(`planche.${i}`).racine.visible = i <= n
   M('casse').racine.visible = e !== 'repare'
   M('repare').racine.visible = e === 'repare'
   document.querySelectorAll<HTMLButtonElement>('[data-etat]').forEach((b) => b.classList.toggle('actif', b.dataset.etat === e))
   $('#quoi').textContent = e === 'emporte' ? 'Le pont emporté par la crue : les rails tordus pendent jusqu\'à l\'eau. Le train ne peut pas passer.'
+    : e === 'pietons' ? 'Voie partagée : une grosse poutre du tas borde le passage d\'une pile à l\'autre, des rondins taillés comblent le trou, une main courante de corde ; les rails pendent toujours, le train ne passe pas.'
     : e === 'repare' ? 'Le pont réparé : cinq planches neuves, la voie remise, des garde-corps neufs. Le train passe.'
     : `${n} planche${n > 1 ? 's' : ''} posée${n > 1 ? 's' : ''} sur 5 (d'ouest en est).`
   monde.repare = e === 'repare'
@@ -81,8 +83,10 @@ const VUES: Record<string, [number[], string, number?]> = {
   amont: [[8, 4, -5, -1, -1, -24], 'La rivière en amont : elle serpente et descend par des rapides depuis la montagne', 50],
   loin: [[-26, 42, 62, 12, 0, -70], 'L\'île vue de haut : la rivière du moulin entre ses collines, la montagne du Grand Sapin et sa lanterne, la mer', 50],
   train: [[-11.5, 1.7, 4.0, -7.0, 0.6, -0.4], 'Le petit train sur la rive ouest, à l\'échelle de Plume', 45],
+  poutres: [[-8.6, 1.9, 7.4, -4.9, -0.6, 3.1], 'Les grosses poutres du vieux pont échouées sur la berge : Augustin tire le bout haut, Firmin le bout bas, dans l\'eau', 45],
+  lucarne: [[-6.0, 2.4, 1.6, -7.0, 2.95, -3.0], 'La lucarne du grenier du moulin : ses battants s\'ouvrent, une petite lueur violette au fond, Lola peut s\'y pencher', 40],
 }
-const NOMS_VUES: Record<string, string> = { large: 'Plan large', pont: 'Pont', aval: 'D\'aval', est: 'Rive est', village: 'Vers Mirabou', amont: 'Rapides', loin: 'Vue de haut', train: 'Train' }
+const NOMS_VUES: Record<string, string> = { large: 'Plan large', pont: 'Pont', aval: 'D\'aval', est: 'Rive est', village: 'Vers Mirabou', amont: 'Rapides', loin: 'Vue de haut', train: 'Train', poutres: 'Poutres', lucarne: 'Lucarne' }
 $('#vues').innerHTML = Object.keys(VUES).map((k) => `<button data-vue="${k}" title="${VUES[k][1]}">${NOMS_VUES[k]}</button>`).join('')
 function cadrer(nom: string): void {
   const [v, , fov] = VUES[nom] ?? VUES.large
@@ -95,6 +99,8 @@ function cadrer(nom: string): void {
 document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => (b.onclick = () => cadrer(b.dataset.vue!)))
 
 $('#train').onclick = (e) => { train.roule = !train.roule; train.depart = horloge; (e.target as HTMLElement).classList.toggle('actif', train.roule) }
+$('#lucarne').onclick = (e) => { const on = monde.lucarne < 0.5; monde.lucarne = on ? 1 : 0; monde.lueur = on; (e.target as HTMLElement).classList.toggle('actif', on) }
+$('#tirer').onclick = (e) => { const on = monde.poutres.augustin === 0; monde.poutres = on ? { augustin: -0.3, firmin: 0.3 } : { augustin: 0, firmin: 0 }; (e.target as HTMLElement).classList.toggle('actif', on) }
 $('#plume').classList.add('actif')
 $('#plume').onclick = (e) => { plume.racine.visible = !plume.racine.visible; (e.target as HTMLElement).classList.toggle('actif', plume.racine.visible) }
 $('#chiffres').onclick = () => { $('#mesures').hidden = !$('#mesures').hidden }
@@ -130,6 +136,10 @@ declare global { interface Window { essai: unknown } }
 window.essai = {
   voir(x: number, v: string) { R.renderer.setAnimationLoop(null); const [e, w] = (v || 'emporte:large').split(':'); mettre(e as Etat); cadrer(w ?? 'large'); cam.image(10); poser(x); R.renderer.render(R.monde, R.camera) },
   camera(px: number, py: number, pz: number, tx: number, ty: number, tz: number) { R.cadrer([px, py, pz, tx, ty, tz]); R.renderer.render(R.monde, R.camera) },
-  option(o: string, on: boolean) { if (o === 'train') { train.roule = on; train.depart = 0 } },
+  option(o: string, on: boolean) {
+    if (o === 'train') { train.roule = on; train.depart = 0 }
+    if (o === 'lucarne') { monde.lucarne = on ? 1 : 0; monde.lueur = on }
+    if (o === 'tirer') monde.poutres = on ? { augustin: -0.3, firmin: 0.3 } : { augustin: 0, firmin: 0 }
+  },
   regler() {},
 }

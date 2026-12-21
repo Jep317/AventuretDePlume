@@ -1,0 +1,16 @@
+{
+ "lieu": "riviere.grenier",
+ "note": "Le grenier du moulin (lot T1 du pont en trois voies, 21/12). Repère : atelier/objets/_grenier.py (origine au milieu du plancher, faîtage le long de z, on regarde vers -z ; la lucarne sur le pan -x, à gauche). Places du grenier : « plume » devant la table (vers -z), « lola » à la lucarne (vers -x) ; accroche « cachette » sur l'entrait du fond (là où Lola a trouvé l'enveloppe). Le cadre est posé sur la table (dessus à 30 cm) ; ses cases sont « place.1 » à « place.6 » (gauche à droite, rang du haut puis du bas), ses marges portent « g.1 », « g.2 », « d.1 », « d.2 ». Les six morceaux sont tombés de l'enveloppe, par terre de part et d'autre de la table (« morceau.k » : celui de la case k) ; chacun porte « bord.g » et « bord.d ». L'enveloppe est sur la table (accroche « lueur » : l'encre brillante). Lumière et lueur : src/grenier-monde.ts.",
+ "decor": [
+  { "id": "grenier", "objet": "grenier", "en": [0, 0] },
+  { "id": "table", "objet": "grenier_table", "en": [0, -0.25] },
+  { "id": "cadre", "objet": "grenier_cadre", "en": [-0.1, -0.25], "y": 0.3 },
+  { "id": "enveloppe", "objet": "grenier_enveloppe", "en": [0.54, -0.32], "y": 0.3, "lacet": 1.45 },
+  { "id": "morceau.1", "objet": "grenier_morceau1", "en": [-0.92, 0.05], "lacet": 0.5 },
+  { "id": "morceau.2", "objet": "grenier_morceau2", "en": [0.98, -0.45], "lacet": -0.35 },
+  { "id": "morceau.3", "objet": "grenier_morceau3", "en": [-0.85, -0.6], "lacet": 2.6 },
+  { "id": "morceau.4", "objet": "grenier_morceau4", "en": [0.9, 0.2], "lacet": 1.2 },
+  { "id": "morceau.5", "objet": "grenier_morceau5", "en": [-0.62, 0.55], "lacet": -0.8 },
+  { "id": "morceau.6", "objet": "grenier_morceau6", "en": [0.62, 0.62], "lacet": 0.25 }
+ ]
+}
