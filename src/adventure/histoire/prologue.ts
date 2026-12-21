@@ -19,6 +19,7 @@ const trier = (n: number, lettre: string, avant?: string): Moment => ({
   pas: [
     ...(n === 1 ? [{ t: 'temps', montre: 'trois lettres sur le bureau ; le casier a six cases : Mila, Hector, Lucien, Rosalie, Augustin, Firmin' } as Pas] : []),
     { t: 'dit', qui: 'barnabe', texte: `Celle-ci est pour ${nom[LETTRES[lettre]]}.` },
+    ...(n === 1 ? [{ t: 'dit', qui: 'plume', texte: 'Lis les prénoms sur le casier. Touche la bonne case !', consigne: true, cle: 'R11' } as Pas] : []),
     {
       t: 'geste',
       geste: 'glisser',
@@ -26,7 +27,7 @@ const trier = (n: number, lettre: string, avant?: string): Moment => ({
       objet: lettre,
       defi: 'nom-sur-enveloppe',
       issues: [
-        { id: 'bonne-case', montre: 'la lettre se range, petit bruit de papier', effets: [{ evenement: 'lettre.triee', avec: { lettre } }] },
+        { id: 'bonne-case', montre: 'la lettre se range, petit bruit de papier', dit: { qui: 'plume', texte: 'Bravo ! Oui, c’est là !', cle: 'R12' }, effets: [{ evenement: 'lettre.triee', avec: { lettre } }] },
         { id: 'mauvaise-case', aide: true, dit: { qui: 'barnabe', texte: 'Hmpf. Regarde bien.' } },
       ],
     },
@@ -80,12 +81,30 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     fois: 'une',
     // La partie commence par là : l'arrivée se lance toute seule, l'enfant la suit avant de choisir quoi faire.
     auto: true,
+    // Répliques M1 à M10 et R5 à R8 : validées par Jérémie le 21/12 (prologue vivant). Le dialogue en mer dit
+    // pourquoi Plume vient ; personne ne dit le nom de l'île ni le contenu de la lettre avant qu'on la lise.
     pas: [
-      { t: 'temps', montre: 'le bateau des loutres accoste ; Plume saute sur le quai, regarde autour d’elle' },
+      { t: 'temps', montre: 'en mer : le bateau d’Ondine la loutre file vers l’île ; Plume est à l’avant' },
+      { t: 'dit', qui: 'ondine', texte: 'Terre en vue ! Regarde, Plume : voilà mon île !', cle: 'M1' },
+      { t: 'dit', qui: 'plume', texte: 'Oh, qu’elle est jolie ! Je vois un phare… et des petites maisons !', cle: 'M2' },
+      { t: 'dit', qui: 'ondine', texte: 'Dis-moi, pourquoi viens-tu chez nous ?', cle: 'M3' },
+      { t: 'dit', qui: 'plume', texte: 'J’ai reçu une lettre. Une lettre toute violette !', cle: 'M4' },
+      { t: 'dit', qui: 'ondine', texte: 'Une lettre violette ? Qui l’a écrite ?', cle: 'M5' },
+      { t: 'dit', qui: 'plume', texte: 'Je ne sais pas. C’est un mystère !', cle: 'M6' },
+      { t: 'dit', qui: 'plume', texte: 'Et toi, tu m’aides à le découvrir ?', cle: 'M7' },
+      { t: 'dit', qui: 'ondine', texte: 'Moi, je rêve de naviguer loin, très loin… Mais d’abord, je te dépose au port. Accroche-toi !', cle: 'M8' },
+      { t: 'temps', montre: 'le bateau des loutres accoste' },
+      { t: 'dit', qui: 'ondine', texte: 'Et voilà, tu es arrivée. Bonne chance, Plume !', cle: 'M9' },
+      { t: 'dit', qui: 'plume', texte: 'Merci, Ondine ! À bientôt !', cle: 'M10' },
+      { t: 'temps', montre: 'Plume saute sur le quai, regarde autour d’elle' },
       { t: 'dit', qui: 'margot', texte: 'Une nouvelle ! Une nouvelle !' },
+      { t: 'dit', qui: 'plume', texte: 'Bonjour ! Je m’appelle Plume.', cle: 'R5' },
+      { t: 'dit', qui: 'plume', texte: 'Regarde, j’ai reçu cette lettre.', cle: 'R6' },
       { t: 'temps', montre: 'Plume sort de sa poche la lettre violette' },
+      { t: 'dit', qui: 'plume', texte: 'Lis la lettre avec moi. Quand tu as fini, touche le bouton vert.', consigne: true, cle: 'R7' },
       { t: 'defi', defi: 'lettre-violette-1' },
       { t: 'dit', qui: 'margot', texte: 'Mirabou ? Tu y es ! Va voir Barnabé à la poste, il a des ennuis.' },
+      { t: 'dit', qui: 'plume', texte: 'Merci ! En route pour la poste !', cle: 'R8' },
       { t: 'effets', effets: [{ evenement: 'arrivee' }, { apprendre: 'indice.encre-violette' }, { apprendre: 'indice.grosses-lettres' }] },
     ],
   },
@@ -95,10 +114,13 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     lieu: 'village.poste',
     fois: 'une',
     si: { evenement: 'arrivee' },
+    // R9 et R10 : validées par Jérémie le 21/12 (prologue vivant).
     pas: [
+      { t: 'dit', qui: 'plume', texte: 'Bonjour ! Il y a quelqu’un ?', cle: 'R9' },
       { t: 'temps', montre: 'Barnabé assis, la patte bandée sur un tabouret ; il grogne' },
       { t: 'dit', qui: 'barnabe', texte: 'Hmpf. Une chouette facteur ? … Bon. On n’a pas le choix.' },
       { t: 'temps', montre: 'il tend la sacoche' },
+      { t: 'dit', qui: 'plume', texte: 'Il me tend sa sacoche. Touche-la pour la prendre !', consigne: true, cle: 'R10' },
       {
         t: 'geste',
         geste: 'toucher',

@@ -192,7 +192,7 @@ export interface Issue {
   si?: Condition
   /** Ce qu'on voit (description pour l'écran). */
   montre?: string
-  dit?: { qui: string; texte: string }
+  dit?: { qui: string; texte: string; cle?: string }
   effets?: Effet[]
   /** L'issue mène à l'aide suivante du défi. Jamais une punition : elle ne change rien au monde. */
   aide?: boolean
@@ -201,8 +201,12 @@ export interface Issue {
 export type Pas =
   /** Une action visible : ce que l'écran montre. `si` : montrée seulement dans ce cas. */
   | { t: 'temps'; montre: string; si?: Condition }
-  /** Une réplique dite à voix haute. `parceQue` : elle explique une conséquence. `si` : dite seulement dans ce cas. */
-  | { t: 'dit'; qui: string; texte: string; parceQue?: boolean; si?: Condition }
+  /**
+   * Une réplique dite à voix haute. `parceQue` : elle explique une conséquence. `si` : dite seulement dans ce cas.
+   * `consigne` : elle dit à l'enfant ce qu'il doit faire (l'écran la laisse réentendre).
+   * `cle` : son repère dans la mise en scène (les pages 3D y accrochent gestes et caméra : « M1 », « R7 »).
+   */
+  | { t: 'dit'; qui: string; texte: string; parceQue?: boolean; si?: Condition; consigne?: boolean; cle?: string }
   | { t: 'defi'; defi: string }
   /**
    * Un geste de l'enfant. Chaque geste glissé a un équivalent en deux touchers.

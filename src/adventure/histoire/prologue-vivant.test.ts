@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest'
+import { speechOf } from '../noyau/voix'
+import type { Pas } from '../noyau/types'
+import { AVENTURE } from './index'
+
+/**
+ * Les répliques du prologue vivant (M1 à M10, R5 à R12), validées par Jérémie le 21/12 : elles sont dans les
+ * fiches, à leur place, avec leur repère (`cle`) pour la mise en scène des pages 3D.
+ */
+const moment = (id: string) => AVENTURE.moments.find((m) => m.id === id)!
+const cles = (pas: Pas[]) => pas.flatMap((p) => (p.t === 'dit' && p.cle ? [p.cle] : []))
+const parCle = (id: string, cle: string) => moment(id).pas.find((p) => p.t === 'dit' && p.cle === cle) as Extract<Pas, { t: 'dit' }>
+
+describe('prologue vivant : les répliques validées', () => {
+  it("l'arrivée : le dialogue en mer, l'accostage, puis le quai, dans l'ordre", () => {
+    expect(cles(moment('arrivee').pas)).toEqual(['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'R5', 'R6', 'R7', 'R8'])
+    const types = moment('arrivee').pas.map((p) => (p.t === 'dit' ? p.cle ?? p.qui : p.t))
+    // Le défi de la lettre vient juste après la consigne de lecture, Margot répond après la lecture, Plume part ensuite.
+    expect(types.slice(types.indexOf('R6'))).toEqual(['R6', 'temps', 'R7', 'defi', 'margot', 'R8', 'effets'])
+  })
+  it('qui parle : Ondine mène le bateau, Plume répond', () => {
+    expect(['M1', 'M3', 'M5', 'M8', 'M9'].map((c) => parCle('arrivee', c).qui)).toEqual(['ondine', 'ondine', 'ondine', 'ondine', 'ondine'])
+    expect(['M2', 'M4', 'M6', 'M7', 'M10', 'R5', 'R6', 'R7', 'R8'].every((c) => parCle('arrivee', c).qui === 'plume')).toBe(true)
+    expect(AVENTURE.personnages.some((p) => p.id === 'ondine')).toBe(true)
+  })
+  it('la poste : R9 en entrant, R10 juste avant de toucher la sacoche', () => {
+    const p = moment('la-sacoche').pas
+    expect(cles(p)).toEqual(['R9', 'R10'])
+    expect(p[0]).toMatchObject({ t: 'dit', cle: 'R9' })
+    const r10 = p.findIndex((x) => x.t === 'dit' && x.cle === 'R10')
+    expect(p[r10 + 1].t).toBe('geste')
+  })
+  it('le tri : R11 à la première lettre seulement, R12 à chaque bonne case', () => {
+    expect(cles(moment('trier.l1').pas)).toEqual(['R11'])
+    expect(cles(moment('trier.l2').pas)).toEqual([])
+    for (const id of ['trier.l1', 'trier.l2', 'trier.l3']) {
+      const g = moment(id).pas.find((x) => x.t === 'geste') as Extract<Pas, { t: 'geste' }>
+      expect(g.issues.find((i) => i.id === 'bonne-case')?.dit).toMatchObject({ qui: 'plume', cle: 'R12' })
+    }
+  })
+  it('les consignes (ce que l’enfant doit faire) sont marquées : R7, R10, R11', () => {
+    const consignes = AVENTURE.moments.flatMap((m) => m.pas.flatMap((p) => (p.t === 'dit' && p.consigne ? [p.cle] : [])))
+    expect(consignes).toEqual(['R7', 'R10', 'R11'])
+  })
+  it('la voix peut toutes les dire, et personne ne dit le nom de l’île avant la lecture de la lettre', () => {
+    const p = moment('arrivee').pas
+    for (const x of p) if (x.t === 'dit') expect(speechOf(AVENTURE, x)).not.toBeNull()
+    const avant = p.slice(0, p.findIndex((x) => x.t === 'defi'))
+    expect(avant.some((x) => x.t === 'dit' && /mirabou/i.test(x.texte))).toBe(false)
+  })
+})
