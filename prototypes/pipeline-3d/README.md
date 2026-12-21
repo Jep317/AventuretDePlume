@@ -305,6 +305,72 @@ une image sur quatre » cité ici avant le 21 décembre n'existe dans aucun outi
 Le donneur tend de la main qui est du côté du receveur (Barnabé, à gauche de Plume, tend de la main
 gauche).
 
+## 9. Les matières du décor : la charte (21/12, PROPOSÉE, attend le oui de Jérémie)
+
+Jérémie (21/12 22 h 03, aux grottes) : « les textures sont plus nombreuses mais pas forcément harmonieuses ». Inventaire
+au 21/12 : 687 teintes différentes écrites en dur dans `atelier/objets/*.py` et `src/*.ts`, dont 107 verts, 190 bruns,
+124 gris et blancs ; chaque relief recopie ses tons (`grottes-relief.ts`, `riviere-relief.ts`, `_hutte.py`), chaque objet
+invente les siens, et quatre peintures de pierre ou de bois coexistent (`_grottes.roche`, `_poutres.bois_vieux`,
+`_village.planches`, `_quai.lattes`). Ce qui se voit (captures des grottes et de la halte) : trois registres mélangés
+dans une image (terrain à facettes en patchwork de deux tons contrastés, roche peinte à grain serré et lichens en
+points, rochers posés tout bruns et sombres, feuillus vert citron à côté de buissons vert sombre). Planche :
+`/mnt/project-files/aventure/textures/charte-matieres.jpg`.
+
+**Les règles** (tout décor, tout objet du décor ; les personnages et le vestiaire gardent leur grain à eux) :
+
+1. **Une palette, des rampes.** `scene/palette.json` : une famille par matière (herbe, feuillage, sapin, terre, pierre,
+   bois, planche, bouleau, sable, eau, neige, toit, fleur), quatre tons de l'ombre au clair. Une matière naturelle prend
+   ses tons là, par `ton(famille, k)` (TS : `src/matieres.ts` ; atelier : `atelier/fabrique/matieres.py`). Pas de nouvel
+   hex pour une pierre, une herbe, un bois. Les objets fabriqués par les habitants (volets, enseignes, étals) gardent leurs
+   couleurs à eux, mais leurs bois et leurs pierres viennent de la palette.
+2. **Un seul registre : facettes douces.** Les formes sont à facettes ; les couleurs sont de grandes taches douces
+   (20 cm à quelques mètres selon la taille de l'objet). Le détail d'un décor vient de la **forme** (plus de pièces,
+   bords cassés, objets posés), jamais d'un grain serré, de fissures fines ou de lichens en points. Deux voisins ne
+   diffèrent pas de plus d'un ton de rampe.
+3. **Une même matière se rend partout pareil.** Les rochers semés (`rochers()`), la bouche des grottes, les piles du pont,
+   les murets : la même pierre (`pierre()` / `ton('pierre', …)`). Même chose pour le bois et l'herbe des touffes.
+4. **Le terrain glisse, il ne clignote pas.** Pas de couleur tirée au hasard entre deux tons contrastés par triangle :
+   `nappe(famille, bruit)` (grande échelle) et `pente(bruit, pente)` (herbe → terre → pierre, bords fondus) ; un chemin =
+   un ton de `terre` ou de `sable`.
+5. **Trois plans.** Près : la rampe entière. Moyen : tons 1-2. Loin (collines, montagnes) : deux tons et la brume
+   (`lointain(couleur, distance)`), qui pousse aussi le relief au fond.
+6. **Hiérarchie de couleur.** Personnages > objets à toucher > décor proche > lointain : le décor est moins saturé que
+   les personnages. Sans désigner la réponse : tous les objets d'un même choix ont le même traitement.
+7. **Le violet est réservé à l'histoire** (lettre, tache, lueur) : jamais dans le décor.
+8. **Végétation.** Feuillage plus sombre que l'herbe (on lit les arbres sur la prairie) ; touffes un demi-ton plus claires
+   que le sol, pas plus vives ; fleurs : quelques points de `fleur`, jamais en tapis.
+
+**Revenir en arrière.** Un lieu passe à la charte dans un commit à lui (« charte : <lieu> ») ; la page des liens garde la
+carte d'avant (« avant la charte ») tant que Jérémie n'a pas choisi. Aucun décor existant n'a été changé par cette
+section : `src/matieres.ts` et `atelier/fabrique/matieres.py` ne sont encore utilisés par aucun lieu.
+
+**Premier essai : l'entrée des grottes** (21/12, commit edbf32a, Jérémie : « lance un test sur l'entrée de la grotte »).
+`grottes-relief.ts` `teinte` passe par `pente`/`nappe`/`lointain` ; `rochers`, `bosquet`, `touffes` par `hexton` ; objets
+repeints : `grottes_bouche`, `grottes_cloche` (`pierre()`), `hutte_bouleau` (`ecorce_bouleau()`), `hutte_buisson`,
+`hutte_fougere`, `hutte_souche`, `hutte_fleurs`, `hutte_roseaux`, `arbre_sapin`, `village_arbre` (ces derniers servent aussi
+à la hutte, au village et à la rivière : ils y changent aussi sur cette branche). *Trouvé* : `rochers()` et `bosquet()`
+teintaient deux fois (couleur du matériau × couleur de chaque copie) : rochers bruns presque noirs, sapins lointains noirs ;
+le matériau est maintenant blanc (corrigé pour tous les lieux). *Réglé à l'œil* : pente herbe → terre plus tard (la colline
+tournait au brun), mousse plus discrète, brume du lointain à 0,35.
+
+**Plein de petits détails de forme : `src/details.ts`** (Jérémie, 21/12 22 h 21 : « le secret, c'est peut-être juste de
+rajouter plein de petits détails […] tout en texture, ce n'est pas très pertinent ni très réussi » ; la version charte des
+grottes est gardée, 22 h 22). Cinq familles semées sur un terrain, chacune en quelques formes répétées (InstancedMesh),
+couleurs de la palette, forme tirée de la position : `arbustes` (boule, touffe haute, coussin, églantier, genêt),
+`amas` (tas de 3 à 8 cailloux, moussus ou non, éboulis plat), `arbrisseaux` (deux jeunes feuillus, jeune sapin, fuseau),
+`boisMort` (bûche moussue, branche, brindilles), `fleurettes`. `nature({…}, hauteur)` pose tout d'un coup. Aux grottes :
+trois semis (près de la bouche ; pentes de la vallée et de la montagne, plus gros, éboulis sur les pentes raides ;
+premier plan sur les côtés, bas). *Règles* : rien sur la terrasse ni le chemin, rien de haut entre la caméra et la bouche ;
+le bois mort seulement sur le plat (couché sur une pente il flotte). *Piège* (Jérémie, 22 h 31 : « sur la montagne certains détails en flanc passent bizarre ») : le lointain est un terrain à
+pas de 5 m, dont les triangles s'écartent de `hauteur()` ; posés sur `hauteur()`, les détails flottaient ou s'enfonçaient.
+`surMaillage(h, zone)` (relief.ts) rend la hauteur des triangles dessinés ; `semis` enfonce aussi selon la pente ; au loin,
+seulement les pentes douces (éboulis entre 0,3 et 0,7). Page : 3,6 Mo. *À reprendre* dans chaque lieu en plein
+air (rive ouest, hutte, halte, berge aux saules) quand on y repasse.
+
+**Passer un lieu à la charte** (dans cet ordre) : la fonction `teinte` du relief (règle 4) ; les `rochers`, `bosquet`,
+`touffes` du lieu avec `ton(…)` ; les peintures des objets (`pierre()`, `bois(axe)`, `planche(axe)`,
+`ecorce_bouleau()`, `feuillage()`) ; puis comparer avant/après sur les mêmes cadrages et ne garder que si c'est plus beau.
+
 ## Carnet : ce que chaque tableau a appris
 
 **Tableau 1, la poste (20 décembre)**. Annoncé propre : peau 0 traversée sur 612 images, pince sur

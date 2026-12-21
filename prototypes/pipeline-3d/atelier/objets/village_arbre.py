@@ -3,13 +3,14 @@
 import numpy as np
 
 from fabrique.base import C, E, V
+from fabrique.matieres import hexton
 from fabrique.ouvrage import Objet
 
 
-def faire(o, h=2.6, r=0.9, tronc='#7A5A3A', feuilles=('#4F8A3C', '#6AA64A', '#3F7A32'), graine=3, branches=()):
+def faire(o, h=2.6, r=0.9, tronc=hexton('bois', 1.5), feuilles=(hexton('feuillage', 1.3), hexton('feuillage', 2), hexton('feuillage', 0.8)), graine=3, branches=()):
     """Un tronc de hauteur `h` jusqu'au houppier, un houppier de rayon `r` fait de touffes (graine : leur
     tirage). `branches` : des bouts (x, y, z) où partent des branches visibles depuis le haut du tronc."""
-    K = o.couleurs(tronc=tronc, ecorce='#5A4030')
+    K = o.couleurs(tronc=tronc, ecorce=hexton('bois', 0.8))
     feuilles = [o.couleurs(**{f'f{i}': c})[f'f{i}'] for i, c in enumerate(feuilles)]
 
     def ecorce(P):
