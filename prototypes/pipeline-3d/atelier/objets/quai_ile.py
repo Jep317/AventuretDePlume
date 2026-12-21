@@ -1,6 +1,8 @@
 # L'île vue de loin, pour l'ouverture en mer : une colline verte, une plage, des rochers, le village
-# (maisons aux toits rouges, la poste un peu plus grande), un petit quai de bois, des pins et un phare
-# sur la pointe de droite. Elle regarde +z (vers le bateau qui arrive). Repère des choses sur l'eau :
+# (maisons aux toits rouges, la poste un peu plus grande), un petit quai de bois et des pins.
+# Le phare n'est PAS sur l'île : il est sur son rocher au large, à gauche de l'île vue de la mer
+# (quai_phare, posé à part dans scene/quai.decor.json, comme dans la scène du quai).
+# Elle regarde +z (vers le bateau qui arrive). Repère des choses sur l'eau :
 # origine à la hauteur du quai, la plage au niveau de l'eau (EAU). Faite pour être vue de 15 à 40 m :
 # environ 16 m de large et 4 m de haut. Aucun texte.
 import numpy as np
@@ -44,9 +46,4 @@ def decrire():
     o.forme(Bo('quai', None, V(-1.6, EAU + 0.22, 4.0), V(1.3, 0.06, 0.45), couleur=K['planche']))
     for i, x in enumerate((-2.7, -1.6, -0.5)):
         o.forme(Cy(f'pieu{i}', None, V(x, EAU - 0.2, 4.42), V(x, EAU + 0.36, 4.42), 0.06, couleur=K['bois'], cotes=6))
-    # Le phare, sur la pointe de droite.
-    b = EAU + 1.6
-    o.forme(Cy('phare', None, V(6.6, b, 0.4), V(6.6, b + 1.9, 0.4), 0.32, 0.23, paint=bandes([K['blanc'], K['rouge']], 1, 0.38, origine=b), cotes=12))
-    o.forme(Cy('phare_lampe', None, V(6.6, b + 1.9, 0.4), V(6.6, b + 2.15, 0.4), 0.18, couleur=K['lampe'], cotes=10))
-    o.forme(Cy('phare_toit', None, V(6.6, b + 2.15, 0.4), V(6.6, b + 2.4, 0.4), 0.24, 0.02, couleur=K['fer'], cotes=10))
     return o

@@ -361,10 +361,20 @@
   },
   {
    "scene": "mer",
+   "objet": "quai_phare",
+   "en": [
+    -10.5,
+    -26.5
+   ],
+   "lacet": 0.5,
+   "echelle": 0.85
+  },
+  {
+   "scene": "mer",
    "objet": "quai_ilot",
    "en": [
-    -16,
-    -36
+    -21,
+    -38
    ],
    "echelle": 1.3
   },
