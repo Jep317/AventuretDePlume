@@ -46,9 +46,9 @@ describe('prologue vivant : les répliques validées', () => {
       expect(g.issues.find((i) => i.id === 'bonne-case')?.dit).toMatchObject({ qui: 'plume', cle: 'R12' })
     }
   })
-  it('les consignes (ce que l’enfant doit faire) sont marquées : R7, R10, R11', () => {
+  it('les consignes (ce que l’enfant doit faire) sont marquées : R7, R10, R11, et V2, V19 dans la tournée', () => {
     const consignes = AVENTURE.moments.flatMap((m) => m.pas.flatMap((p) => (p.t === 'dit' && p.consigne ? [p.cle] : [])))
-    expect(consignes).toEqual(['R7', 'R10', 'R11'])
+    expect(consignes).toEqual(['R7', 'R10', 'R11', 'V2', 'V19'])
   })
   it('la voix peut toutes les dire, et personne ne dit le nom de l’île avant la lecture de la lettre', () => {
     const p = moment('arrivee').pas

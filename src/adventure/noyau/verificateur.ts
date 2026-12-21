@@ -1,5 +1,6 @@
 import { forceMoment } from './actions'
 import { evalCondition, newGame } from './etat'
+import { QUI_CASE } from './types'
 import type { Condition, Contexte, Effet, FaitDef, Histoire, Moment, Valeur, VersionTexte, VueDef } from './types'
 
 /**
@@ -355,7 +356,9 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
           if (o.effets?.length && i < lastInteractive) err(ou, `l\u2019issue ${o.id} change le monde avant la fin du moment`)
           checkEffects(ou, o.effets, m.tranche, m.scene)
           if ('dit' in o && o.dit) {
-            if (!sets.personnages.has(o.dit.qui)) err(ou, `personnage inconnu : ${o.dit.qui}`)
+            // QUI_CASE : le personnage de la case visée ; seulement pour un geste vers des cases.
+            const parCase = o.dit.qui === QUI_CASE && p.t === 'geste' && !!h.elements.find((e) => e.id === p.sur)?.cases?.length
+            if (!parCase && !sets.personnages.has(o.dit.qui)) err(ou, `personnage inconnu : ${o.dit.qui}`)
             said.push({ ou, texte: o.dit.texte })
           }
         }

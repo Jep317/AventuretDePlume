@@ -1,4 +1,4 @@
-import type { Defi, Moment, Pas } from '../noyau/types'
+import { QUI_CASE, type Condition, type Defi, type Moment, type Pas } from '../noyau/types'
 import { LETTRES } from './monde'
 
 /**
@@ -8,6 +8,19 @@ import { LETTRES } from './monde'
 const T = 1
 
 const nom: Record<string, string> = { mila: 'Mila', lucien: 'Lucien', hector: 'Hector', milo: 'Milo', lucie: 'Lucie' }
+
+/**
+ * Tournée du village : répliques V1 à V19, validées provisoirement par Jérémie le 21/12 (« Je verrai les répliques
+ * en phase de test. Valide pour le moment »). Règles : la voix ne lit jamais le mot de Margot ni un nom de boîte ;
+ * personne ne dit où est la lettre avant que l'enfant ait lu.
+ */
+const MERCI: Record<string, { cle: string; texte: string }> = {
+  'lettre.l1': { cle: 'V7', texte: 'Une lettre pour moi ? Merci, petite chouette !' },
+  'lettre.l2': { cle: 'V8', texte: 'Hmm… du courrier ? Je dormais… Merci !' },
+  'lettre.l3': { cle: 'V9', texte: 'Enfin ! J’attendais cette lettre depuis trois jours. Merci bien.' },
+  'lettre.l4': { cle: 'V10', texte: 'Ma lettre ! Mila l’a cherchée partout ! Merci !' },
+  'lettre.l5': { cle: 'V11', texte: 'Merci, Plume ! Tiens, une pomme pour la route.' },
+}
 
 /** Tri au casier : Barnabé dit le prénom, l'enfant lit les cases (noms très différents). */
 const trier = (n: number, lettre: string, avant?: string): Moment => ({
@@ -54,24 +67,47 @@ const livrer = (lettre: string, apres: Pas[] = [], recompense?: string): Moment 
           montre: 'le drapeau se lève ; l’habitant sort',
           effets: [{ retirer: lettre }, { evenement: 'lettre.livree', avec: { lettre, habitant: LETTRES[lettre] } }, ...(recompense ? [{ recompense }] : [])],
         },
-        // La lettre n'est jamais perdue : elle revient dans la sacoche.
-        { id: 'mauvaise-boite', aide: true, montre: 'l’habitant ouvre la fenêtre : « Ce n’est pas pour moi, c’est pour… » ; la lettre revient dans la sacoche ; aide de lecture (comparer les deux noms)' },
+        // La lettre n'est jamais perdue : elle revient dans la sacoche. QUI_CASE : l'habitant de la boîte touchée
+        // parle à sa fenêtre (la sixième boîte n'a personne : l'écran ne fait rien dire).
+        {
+          id: 'mauvaise-boite',
+          aide: true,
+          montre: 'l’habitant ouvre la fenêtre ; la lettre revient dans la sacoche ; aide de lecture (comparer les deux noms)',
+          dit: { qui: QUI_CASE, texte: 'Ce n’est pas pour moi ! Regarde bien le nom.', cle: 'V12' },
+        },
       ],
     },
-    { t: 'a-ecrire', quoi: `réplique de ${nom[LETTRES[lettre]]} quand sa lettre arrive` },
+    { t: 'dit', qui: LETTRES[lettre], texte: MERCI[lettre].texte, cle: MERCI[lettre].cle },
     ...apres,
   ],
 })
 
 /** Trouver une lettre envolée. */
-const trouver = (id: string, lieu: string, sur: string, lettre: string, montre: string, si = { evenement: 'sacoche.recue' }): Moment => ({
+const trouver = (id: string, lieu: string, sur: string, lettre: string, montre: string, dit?: { cle: string; texte: string }, si = { evenement: 'sacoche.recue' }): Moment => ({
   id,
   tranche: T,
   lieu,
   fois: 'une',
   si,
-  pas: [{ t: 'geste', geste: 'toucher', sur, issues: [{ id: 'trouvee', montre, effets: [{ donner: lettre }] }] }],
+  pas: [{ t: 'geste', geste: 'toucher', sur, issues: [{ id: 'trouvee', montre, ...(dit ? { dit: { qui: 'plume', ...dit } } : {}), effets: [{ donner: lettre }] }] }],
 })
+
+/**
+ * En arrivant dans un lieu, Plume dit quoi faire (V3, V5), une fois, quand la condition tient. Ce ne sont pas des
+ * moments (rien à toucher, et une partie gardée dans ce lieu reprend telle quelle) : l'écran les dit à l'arrivée.
+ */
+export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; dit: { qui: string; texte: string; consigne: true; cle: string } }[] = [
+  {
+    lieu: 'village.place',
+    si: { tous: [{ sait: 'indices-de-margot.lus' }, { non: { joue: 'lettre-sous-le-banc' } }] },
+    dit: { qui: 'plume', texte: 'La place du village ! Relis le mot de Margot : où faut-il chercher ?', consigne: true, cle: 'V3' },
+  },
+  {
+    lieu: 'village.rue-de-mirabou',
+    si: { un: ['lettre.l1', 'lettre.l2', 'lettre.l3', 'lettre.l4', 'lettre.l5'].map((l) => ({ possede: l })) },
+    dit: { qui: 'plume', texte: 'Lis les noms sur les boîtes, et mets chaque lettre dans la bonne.', consigne: true, cle: 'V5' },
+  },
+]
 
 export const MOMENTS_PROLOGUE: Moment[] = [
   {
@@ -160,7 +196,9 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     si: { joue: 'trier.l3' },
     pas: [
       { t: 'dit', qui: 'barnabe', texte: 'Pas mal. Le vent a emporté les autres. Margot sait où.' },
+      { t: 'dit', qui: 'margot', texte: 'Courrier spécial de Margot !', cle: 'V1' },
       { t: 'temps', montre: 'Margot glisse un petit mot sous la porte' },
+      { t: 'dit', qui: 'plume', texte: 'Un mot de Margot ! Lis-le : où sont les lettres envolées ?', consigne: true, cle: 'V2' },
       { t: 'defi', defi: 'indices-de-margot' },
       { t: 'effets', effets: [{ donner: 'lettre.l1' }, { donner: 'lettre.l2' }, { donner: 'lettre.l3' }, { apprendre: 'indices-de-margot.lus' }] },
     ],
@@ -196,22 +234,22 @@ export const MOMENTS_PROLOGUE: Moment[] = [
         // Le geste répond au mot de Margot : il reste sous les yeux (« Relis le mot de Margot »).
         defi: 'indices-de-margot',
         issues: [
-          { id: 'dessous', montre: 'Plume se penche, regarde dessous, attrape la lettre', effets: [{ donner: 'lettre.l4' }] },
+          { id: 'dessous', montre: 'Plume se penche, regarde dessous, attrape la lettre', dit: { qui: 'plume', texte: 'Une lettre ! Elle était bien cachée.', cle: 'V4' }, effets: [{ donner: 'lettre.l4' }] },
           { id: 'ailleurs', aide: true, montre: 'Plume regarde derrière le banc ou la fontaine : rien', dit: { qui: 'plume', texte: 'Relis le mot de Margot.' } },
         ],
       },
     ],
   },
-  { ...trouver('lettre-du-tilleul', 'village.rue-de-mirabou', 'tilleul', 'lettre.l5', 'Plume fait un petit vol et attrape la lettre coincée'), si: { tous: [{ evenement: 'sacoche.recue' }, { capacite: 'petit-vol' }] } },
-  trouver('lettre-de-la-fenetre', 'village.boulangerie', 'fenetre', 'lettre-recette', 'Plume prend la lettre posée sur le rebord de la fenêtre'),
+  { ...trouver('lettre-du-tilleul', 'village.rue-de-mirabou', 'tilleul', 'lettre.l5', 'Plume fait un petit vol et attrape la lettre coincée', { cle: 'V6', texte: 'Oh ! Une lettre tout en haut de l’arbre. Je m’envole !' }), si: { tous: [{ evenement: 'sacoche.recue' }, { capacite: 'petit-vol' }] } },
+  trouver('lettre-de-la-fenetre', 'village.boulangerie', 'fenetre', 'lettre-recette', 'Plume prend la lettre posée sur le rebord de la fenêtre', { cle: 'V13', texte: 'Une lettre sur le rebord de la fenêtre !' }),
   // Les fiches disent « entre les caisses » ici, et « entre les sacs du port » dans l'indice de Margot.
-  trouver('lettre-des-caisses', 'port.quai', 'caisses', 'lettre.l7', 'Plume trouve une lettre entre les caisses du quai'),
-  trouver('lettre-du-filet', 'port.bout-du-quai', 'filet-de-peche', 'lettre.l8', 'Plume dégage la lettre prise dans le filet'),
+  trouver('lettre-des-caisses', 'port.quai', 'caisses', 'lettre.l7', 'Plume trouve une lettre entre les caisses du quai', { cle: 'V15', texte: 'Une lettre, coincée entre les caisses !' }),
+  trouver('lettre-du-filet', 'port.bout-du-quai', 'filet-de-peche', 'lettre.l8', 'Plume dégage la lettre prise dans le filet', { cle: 'V16', texte: 'Une lettre prise dans le filet ! Doucement…' }),
   // Livrer dans la rue.
   livrer('lettre.l1', [], 'merci.l1'),
   livrer('lettre.l2', [], 'merci.l2'),
   livrer('lettre.l3', [], 'merci.l3'),
-  livrer('lettre.l4', [{ t: 'temps', montre: 'Milo raconte que Mila l’a cherchée partout' }]),
+  livrer('lettre.l4'),
   {
     ...livrer('lettre.l5'),
     // Lucie offre une pomme (elle servira à attirer Chevrette, plus tard).
@@ -241,7 +279,7 @@ export const MOMENTS_PROLOGUE: Moment[] = [
           },
         ],
       },
-      { t: 'a-ecrire', quoi: 'réplique de Rosalie quand elle retrouve sa recette' },
+      { t: 'dit', qui: 'rosalie', texte: 'La recette de ma grand-mère ! Je la croyais perdue… Ce soir, je fais son gâteau au miel. Tu en auras une part !', cle: 'V14' },
     ],
   },
   {
@@ -252,7 +290,7 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     si: { possede: 'lettre.l7' },
     pas: [
       { t: 'geste', geste: 'glisser', sur: 'bureau', objet: 'lettre.l7', issues: [{ id: 'donnee', montre: 'une invitation de sa sœur : Barnabé sourit pour la première fois', effets: [{ retirer: 'lettre.l7' }, { evenement: 'lettre.livree', avec: { lettre: 'lettre.l7', habitant: 'barnabe' } }] }] },
-      { t: 'a-ecrire', quoi: 'réplique de Barnabé quand il lit l’invitation de sa sœur' },
+      { t: 'dit', qui: 'barnabe', texte: 'Ma sœur… Elle m’invite chez elle. Hmpf. Ça fait longtemps. … Merci, Plume.', cle: 'V18' },
     ],
   },
   {
@@ -275,7 +313,7 @@ export const MOMENTS_PROLOGUE: Moment[] = [
           },
         ],
       },
-      { t: 'a-ecrire', quoi: 'réplique du capitaine quand il reçoit des nouvelles de son ami' },
+      { t: 'dit', qui: 'capitaine', texte: 'Des nouvelles… de mon vieil ami. On a navigué ensemble… il y a si longtemps. Tiens, petite. Une bonne corde, ça sert toujours.', cle: 'V17' },
     ],
   },
   {
@@ -288,6 +326,7 @@ export const MOMENTS_PROLOGUE: Moment[] = [
       { t: 'temps', montre: 'Barnabé se lève à moitié, sort une vieille casquette d’un tiroir' },
       { t: 'dit', qui: 'barnabe', texte: 'Elle est un peu grande. Tu grandiras dedans.' },
       { t: 'dit', qui: 'barnabe', texte: 'Demain, il y a du courrier pour l’autre rive… mais le pont est tombé.' },
+      { t: 'dit', qui: 'plume', texte: 'Quelle journée ! On va dormir à l’auberge, ou on se promène encore ?', consigne: true, cle: 'V19' },
       {
         t: 'choix',
         options: [

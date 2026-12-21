@@ -22,8 +22,9 @@ describe('fiches du prologue et du pont : le vérificateur', () => {
 
   it('liste ce qui reste à écrire, sans rien inventer', () => {
     const manques = verify(h, JEU).manques
-    // 18 textes, et l'étiquette de la sixième boîte aux lettres de la rue (les fiches ne nomment que cinq habitants).
-    expect(manques.length).toBe(19)
+    // 10 textes, et l'étiquette de la sixième boîte aux lettres de la rue (les fiches ne nomment que cinq habitants).
+    // Les répliques des habitants, de Rosalie, du capitaine et de Barnabé (V7 à V18) sont écrites depuis le 21/12.
+    expect(manques.length).toBe(11)
     for (const m of manques) expect(m.quoi.length).toBeGreaterThan(5)
   })
 

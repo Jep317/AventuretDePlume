@@ -184,6 +184,8 @@ export interface Temps {
 }
 
 // ─── Moments ────────────────────────────────────────────────────────
+/** Dans la réplique d'une issue : c'est le personnage de la case visée qui parle (l'écran sait laquelle). */
+export const QUI_CASE = 'case'
 export type TypeGeste = 'toucher' | 'glisser' | 'maintenir' | 'tourner'
 
 export interface Issue {
@@ -192,6 +194,7 @@ export interface Issue {
   si?: Condition
   /** Ce qu'on voit (description pour l'écran). */
   montre?: string
+  /** `qui` : un personnage, ou QUI_CASE (celui à qui appartient la case visée : l'habitant de la boîte touchée). */
   dit?: { qui: string; texte: string; cle?: string }
   effets?: Effet[]
   /** L'issue mène à l'aide suivante du défi. Jamais une punition : elle ne change rien au monde. */
