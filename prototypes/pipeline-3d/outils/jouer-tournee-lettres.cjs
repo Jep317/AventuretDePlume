@@ -81,7 +81,19 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   verif(e.sacoche.includes('lettre.l4'), 'T2 : pas de lettre sous le banc')
   // T3 : la rue ; le tilleul, puis les cinq boîtes (la première lettre d'abord dans une mauvaise boîte).
   await toucher('village.rue-de-mirabou')
+  // Le tilleul : Plume passe par le portillon (jamais à travers la clôture, z = -2,2, hors de |x| < 0,45) ; elle dit
+  // qu'elle s'envole AVANT de quitter le sol ; la lettre n'est plus dans l'arbre ensuite.
+  await p.evaluate(() => { window.__t = []; const f = () => { const q = window.tournee.plumeSol(); window.__t.push({ ...q, b: window.tournee.etat().bulle }); window.__ti = requestAnimationFrame(f) }; f() })
   e = await toucher('jouer:lettre-du-tilleul', 't3-tilleul')
+  const suivi = await p.evaluate(() => { cancelAnimationFrame(window.__ti); return window.__t })
+  for (let i = 1; i < suivi.length; i++) {
+    const a = suivi[i - 1], c = suivi[i]
+    if ((a.z + 2.2) * (c.z + 2.2) < 0) { const x = a.x + (c.x - a.x) * (-2.2 - a.z) / (c.z - a.z); verif(Math.abs(x) < 0.45, `T3 : Plume traverse la clôture en x = ${x.toFixed(2)}`) }
+  }
+  const envol = suivi.findIndex((q) => q.y > 0.15)
+  verif(envol > 0 && suivi.slice(0, envol).some((q) => q.b && /envole/.test(q.b)), 'T3 : « Je m’envole » n’est pas dit avant l’envol')
+  verif(!(await p.evaluate(() => window.tournee.ouEst('lettre.l5')?.visible)), 'T3 : la lettre est encore dans l’arbre')
+  console.log('T3 : portillon, « je m’envole » avant l’envol, lettre prise : OK')
   verif(e.sacoche.includes('lettre.l5'), 'T3 : pas de lettre dans le tilleul')
   verif(['mila', 'milo', 'lucie', 'lucien', 'hector'].every((x) => e.gens.includes(x)) || console.log('habitants présents : ' + e.gens.join(', ')) || true, '')
   let livrees = e.livrees
