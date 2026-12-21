@@ -23,6 +23,7 @@
 // les habitants de la tournée ne sont pas encore là (lots F, G).
 // « Le choix du soir » : le moteur va jusqu'au choix de la fin du prologue (à la poste) ; les deux options sont dans
 // l'image (la porte pour se promener, la fenêtre et sa lune pour aller dormir).
+import { cacherBoutons, montrerBoutons } from './boutons'
 import { Box3, BoxGeometry, Color, DirectionalLight, Euler, Quaternion, Fog, Group, Matrix4, Mesh, MeshStandardMaterial, CircleGeometry, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, leave, listActions, play, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
@@ -383,7 +384,16 @@ function aDonnerIci(): string[] {
 function attendreToucher(): Promise<Touchable> {
   montrerTout()
   pret = true
-  return new Promise((r) => (touche = r))
+  const p = new Promise<Touchable>((r) => (touche = r))
+  // Un vrai choix (le choix du soir) : des boutons écrits, le texte des fiches (règle de Jérémie, 22/12). Toucher la porte
+  // ou la lune dans l'image vaut toujours le même choix.
+  const w = waiting(H, etat, seance.ctx)
+  if (w?.pas.t === 'choix') {
+    const vers = (id: string) => ici.touchables.find((t) => t.vers === `option:${id}`) ?? ({ vers: `option:${id}` } as Touchable)
+    void montrerBoutons(w.pas.options.map((o) => ({ id: o.id, texte: o.bouton }))).then((id) => { if (id) touche?.(vers(id)) })
+    void p.finally(cacherBoutons)
+  }
+  return p
 }
 let ouvertsVus: string[] = []
 function montrerTout(): void {
@@ -950,7 +960,7 @@ void commencer(params.has('choix'))
 // Pour le robot (outils/jouer-tournee.cjs) : ce que la page montre, et où toucher à l'écran.
 declare global { interface Window { tournee: unknown } }
 window.tournee = {
-  etat: () => ({ lieu: etat.lieu, decor: ici.lieu, pret, ouverts: nav.ouverts.map((t) => t.vers), fiches: ouvertsVus, sacoche: [...etat.sacoche], choisie, lecture: !$('#lecture').hidden, livrees: etat.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').length, joues: Object.keys(etat.joues), gens: [...(decor?.gens.keys() ?? [])], noir, moment: etat.moment, jour: etat.jour, enCours: etat.enCours?.moment ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, journal: [...journal] }),
+  etat: () => ({ lieu: etat.lieu, decor: ici.lieu, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit button')).map((b) => b.dataset.choix), fiches: ouvertsVus, sacoche: [...etat.sacoche], choisie, lecture: !$('#lecture').hidden, livrees: etat.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').length, joues: Object.keys(etat.joues), gens: [...(decor?.gens.keys() ?? [])], noir, moment: etat.moment, jour: etat.jour, enCours: etat.enCours?.moment ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, journal: [...journal] }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
   lettre: (l: string) => { const b = document.querySelector<HTMLElement>(`#sacoche [data-lettre="${l}"]`); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } },
   plume: () => { const p = plume.racine.position.clone().setY(0.3).project(R.camera); return { x: p.x, y: p.y } },
