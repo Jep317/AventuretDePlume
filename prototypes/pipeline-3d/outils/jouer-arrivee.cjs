@@ -1,5 +1,6 @@
 // Le robot du tableau jouable de l'arrivée au quai : il ouvre la page construite (dist-arrivee/arrivee.html) dans
-// un vrai navigateur, laisse le moteur dérouler l'arrivée (bateau, saut, Margot, la lettre sortie), attend que le
+// un vrai navigateur, laisse dérouler l'ouverture en mer (dialogue d'Ondine et Plume, une capture par réplique),
+// puis le moteur (bateau, saut, Margot, la lettre sortie), attend que le
 // texte de la lettre soit à l'écran, vérifie qu'il vient des fiches, TOUCHE « J'ai lu » comme l'enfant, et
 // attend la fin (le moteur a joué « arrivee » et propose la poste). Il prend des captures en route.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-arrivee.cjs [--captures dossier] [--taille 1280x720] [--version P1|P3|P5]
@@ -19,18 +20,29 @@ fs.mkdirSync(dossier, { recursive: true })
   const p = await b.newPage({ viewport: { width: w, height: h } })
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
-  await p.goto('file://' + path.resolve(__dirname, '../dist-arrivee/arrivee.html') + `#vite&muet&version=${version}`)
+  await p.goto('file://' + path.resolve(__dirname, '../dist-arrivee/arrivee.html') + `#vite=${val("--vite", "3")}&muet&version=${version}`)
   await p.waitForFunction(() => window.arrivee, null, { timeout: 120000 })
   let n = 0
   const capture = async (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.arrivee.etat())
   const bilan = []
   const e0 = await etat()
-  if (e0.moment !== 'arrivee') throw new Error(`la page commence à « ${e0.moment} », pas à l'arrivée`)
-  await capture('debut')
-  await p.waitForFunction(() => window.arrivee.etat().pas === 'dit', null, { timeout: 60000 })
-  await capture('margot-parle')
-  bilan.push('bateau accosté, Plume sur le quai, Margot parle')
+  if (e0.etape !== 'mer') throw new Error(`la page commence à « ${e0.etape} », pas en mer`)
+  // L'ouverture en mer et le port : une capture à chaque réplique nouvelle (elle se voit dans la bulle).
+  const vues = new Set()
+  for (let i = 0; i < 600; i++) {
+    const e = await etat()
+    if (e.moment === 'arrivee' && e.pas === 'temps' && e.rang === 2) break
+    if (e.lecture) break
+    if (e.bulle && !vues.has(e.bulle)) {
+      vues.add(e.bulle)
+      await capture(`${e.etape}-${String(vues.size).padStart(2, '0')}`)
+      bilan.push(`${e.etape} : ${e.parle ?? '?'} « ${e.bulle} »`)
+    }
+    await p.waitForTimeout(150)
+  }
+  if (![...vues].some((x) => x.startsWith('Terre en vue'))) throw new Error("l'ouverture en mer n'a pas été jouée (M1 jamais dit)")
+  if (![...vues].some((x) => x.startsWith('Une nouvelle'))) throw new Error('Margot n\'a pas annoncé la nouvelle')
   await p.waitForFunction(() => window.arrivee.etat().lecture, null, { timeout: 60000 })
   await p.waitForTimeout(300)
   const e1 = await etat()
@@ -38,8 +50,9 @@ fs.mkdirSync(dossier, { recursive: true })
   if (!e1.texte) throw new Error('aucun texte à lire')
   await capture('lettre-a-lire')
   bilan.push(`lettre sortie et montrée ; texte (${version}) : « ${e1.texte} »`)
+  if (await p.isHidden('#reentendre')) throw new Error('pas de bouton pour réentendre la consigne')
   await p.click('#continuer')
-  await p.waitForFunction(() => window.arrivee.etat().fin, null, { timeout: 60000 })
+  await p.waitForFunction(() => window.arrivee.etat().fin, null, { timeout: 120000 })
   const e2 = await etat()
   if (!e2.joues.arrivee) throw new Error('le moteur n\'a pas compté l\'arrivée comme jouée')
   await capture('fin')

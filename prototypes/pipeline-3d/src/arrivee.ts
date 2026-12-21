@@ -1,15 +1,19 @@
-// Tableau jouable du prologue : l'arrivée au quai (moment « arrivee », le tout premier de la partie).
-// La page ne décide de rien sur l'histoire : le vrai moteur de l'aventure (src/adventure) dit ce qui se passe,
-// pas à pas, et la page le montre en 3D (même méthode que src/tri.ts).
-//   - « temps » : ce qui se passe, écrit en petit, et joué quand on sait le jouer : le bateau des loutres accoste
-//     (sans les loutres, pas encore faites), Plume saute sur le quai ; Plume sort la lettre violette de sa poche
-//     (src/sortir.ts, contrôlé : scene/arrivee.json) ;
-//   - « dit » : la bulle de Margot (et sa voix), Margot bat des ailes et parle vite (son rythme de parole) ;
-//   - « defi » lettre-violette-1 (« accompagne ») : le texte de la lettre, écrit par le jeu sur l'étiquette de la
-//     lettre et en grand à l'écran, lu avec l'enfant. La voix ne le lit pas, sauf « Lire avec Plume ».
-// Ensuite, la poste (la sacoche et le tri) : un lien vers son tableau.
-// Tous les textes viennent des fiches de l'histoire (aucun texte de l'histoire écrit ici).
-import { Color, Fog, Quaternion, Vector3, type Mesh } from 'three'
+// Tableau jouable du prologue : l'ouverture en mer, puis l'arrivée au quai (moment « arrivee », le tout premier
+// de la partie). Mis en scène « vivant » (lot C du 21/12, plan : mémoire plume-prologue-3d-vivant-plan) :
+//   0. EN MER (séquence de la page, avant le moteur) : plan large ; Ondine la loutre mène le bateau, Plume est à
+//      l'avant ; leur dialogue (M1 à M8) dit où l'on va et pourquoi Plume vient ; l'île grossit, fondu.
+//   1. QUAI : plan large du port, Margot sur une caisse voit le bateau, Plume salue, saute, regarde autour ;
+//      Margot s'approche en sautillant. Le moteur (src/adventure) dit ce qui se passe, pas à pas :
+//      « temps » joué en image (jamais montré à l'enfant : il est au journal), « dit » en voix et bulle,
+//      « defi » la lettre violette lue ensemble ; ce que l'enfant doit FAIRE est dit par Plume (R7), réentendu au
+//      bouton haut-parleur, et le bouton vert s'anime s'il n'a rien fait.
+// Les répliques M1 à M10 et R5 à R12 sont PROPOSÉES, pas relues : elles viennent de scene/repliques-a-relire.json
+// et n'existent que dans cet aperçu (jamais dans src/adventure tant que Jérémie n'a pas dit oui).
+// Modules communs : src/voix.ts (file de paroles), src/camera.ts (travellings), src/vie.ts (repos vivant, sauts).
+import {
+  BoxGeometry, CapsuleGeometry, Color, ConeGeometry, CylinderGeometry, Fog, Group, Mesh, MeshStandardMaterial, PlaneGeometry,
+  Quaternion, SphereGeometry, Vector3, type Object3D,
+} from 'three'
 import { listActions, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
 import { indexOf } from '../../../src/adventure/noyau/etat'
 import { textToShow } from '../../../src/adventure/noyau/textes'
@@ -17,29 +21,42 @@ import type { Etat } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { HISTOIRE as H, openSession, type Seance } from '../../../src/adventure/ecran/partie'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
+import { Camera, type Vue } from './camera'
 import { plaque, poser } from './etiquette'
-import { entre, lisse } from './gestes'
-import { Personnage } from './personnage'
+import { entre, lisse, mix } from './gestes'
+import { Personnage, type Couche } from './personnage'
 import { octets, rendu } from './rendu'
 import { SortirMontrer, T as SORTIR } from './sortir'
-import { Tableau, type DefTableau, type Ressources } from './tableau'
+import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
+import { GRAND, PETIT, Sautiller, Vivant, dureeSaut, sauter, type FormeSaut } from './vie'
+import { Voix } from './voix'
+import REPLIQUES from '../scene/repliques-a-relire.json'
 import './page.css'
 import './tri.css'
 import './arrivee.css'
 
-const GLB = import.meta.glob(['../modele/{plume/plume,margot/margot}.glb', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{plume/plume,margot/margot}.png', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{plume/plume,margot/margot}.json', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.json'], { import: 'default', eager: true }) as Record<string, unknown>
-const DEF = (await import('../scene/arrivee.json')).default as unknown as DefTableau
+const GLB = import.meta.glob(['../modele/{plume/plume,margot/margot}.glb', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.glb', '../modele/objets/quai_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{plume/plume,margot/margot}.png', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.png', '../modele/objets/quai_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{plume/plume,margot/margot}.json', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.json', '../modele/objets/quai_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+// Le décor du quai et de la mer (lot A), s'il existe : une liste { objet, en, y?, lacet?, echelle?, scene? }.
+const DECOR = Object.values(import.meta.glob('../scene/quai.decor.json', { import: 'default', eager: true }))[0] as unknown
+interface Place { objet: string; en: [number, number]; y?: number; lacet?: number; echelle?: number; scene?: string }
+const placesDecor: Place[] = (Array.isArray(DECOR) ? DECOR : ((DECOR as Record<string, unknown>)?.objets ?? (DECOR as Record<string, unknown>)?.placements ?? (DECOR as Record<string, unknown>)?.meubles ?? [])) as Place[]
+const decorPresent = placesDecor.filter((p) => FICHES[`../modele/objets/${p.objet}.json`])
+const DEF0 = (await import('../scene/arrivee.json')).default as unknown as DefTableau
+// Le tableau contrôlé (scene/arrivee.json) reste tel quel ; le décor s'ajoute à ses meubles, loin du jeu.
+const DEF: DefTableau = { ...DEF0, meubles: [...DEF0.meubles, ...decorPresent.map((p, i) => ({ id: `decor${i}`, objet: p.objet, en: p.en, lacet: p.lacet }))] }
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
+const R_ = (REPLIQUES as { repliques: Record<string, { qui: string; texte: string }> }).repliques
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 // Une erreur s'écrit sur la page : sur un téléphone, on n'a pas de console pour la lire.
 const signaler = (m: string) => { const q = document.querySelector('#vois') as HTMLElement | null; if (q) { q.hidden = false; q.textContent = 'Erreur : ' + m } }
 addEventListener('error', (e) => signaler(e.message))
 addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error)?.message ?? e.reason)))
 const params = new URLSearchParams(location.hash.slice(1))
+const VITE = params.has('vite') ? Number(params.get('vite')) || 8 : 1
 const ix = indexOf(H)
-const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? id
+const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? id.charAt(0).toUpperCase() + id.slice(1)
 // Le tableau suivant (la sacoche et le tri, à la poste) : son aperçu publié.
 const POSTE = params.get('poste') ?? 'https://claude.ai/artifact/Kj8NM2o32je6xMmBuTvQxq'
 
@@ -48,119 +65,364 @@ await f.load()
 ;(document.fonts as unknown as { add(f: FontFace): void }).add(f)
 
 // ─── Le décor, les personnages, le geste ─────────────────────────────────────
+const CIEL = '#CFE7F3'
 const canvas = $<HTMLCanvasElement>('#vue')
 const R = rendu(canvas, true)
-R.monde.background = new Color('#CFE7F3')
-R.monde.fog = new Fog('#CFE7F3', 6, 14)
+R.monde.background = new Color(CIEL)
+R.monde.fog = new Fog(CIEL, 20, 70)
+R.camera.far = 150
+R.camera.updateProjectionMatrix()
+R.orbit.maxDistance = 12
 const T = await Tableau.monter(DEF, res)
 await R.habiller(T, (c) => PNG['../modele/' + c])
 const plume = T.persos.get('plume')!
 const margot = T.persos.get('margot')!
 const bateau = T.meubles.get('bateau')!
+const caisses = T.meubles.get('caisses')!
 const lettre = T.objets.get('lettre')!
 const sortir = new SortirMontrer(T)
+const cam = new Camera(R)
+const EAU = -0.32
 
-// Où est Plume sur le quai (le tableau la place), où est le pont du bateau amarré.
+// Le décor du lot A : hauteur et taille, et à quelle scène il appartient (le quai, ou la mer de l'ouverture).
+const decorQuai: Object3D[] = [T.meubles.get('decor')!.racine, caisses.racine]
+const decorMer: Object3D[] = []
+let ile: Object3D | null = null
+decorPresent.forEach((p, i) => {
+  const o = T.meubles.get(`decor${i}`)!
+  if (p.y !== undefined) o.position.y = p.y
+  if (p.echelle) o.racine.scale.setScalar(p.echelle)
+  ;(p.scene === 'mer' ? decorMer : decorQuai).push(o.racine)
+  if (p.objet === 'quai_ile') ile = o.racine
+})
+const aMer = decorPresent.some((p) => p.objet === 'quai_mer')
+// En attendant le lot A : une mer et une île en formes simples (couleurs de l'atelier).
+const peint = (c: string) => new MeshStandardMaterial({ color: c, roughness: 0.9 })
+if (!aMer) {
+  const mer = new Mesh(new PlaneGeometry(240, 240), peint('#4E9CC2'))
+  mer.rotation.x = -Math.PI / 2
+  mer.position.y = EAU - 0.06
+  mer.receiveShadow = true
+  R.monde.add(mer)
+}
+if (!ile) {
+  const g = new Group()
+  const colline = new Mesh(new SphereGeometry(5, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), peint('#7FB069'))
+  colline.scale.set(1.3, 0.55, 1)
+  const plage = new Mesh(new CylinderGeometry(7, 7.4, 0.3, 32), peint('#E8D6A8'))
+  plage.position.y = 0.1
+  const phare = new Mesh(new CylinderGeometry(0.35, 0.5, 3, 12), peint('#F3EEDC'))
+  phare.position.set(-4.2, 1.6, 2.2)
+  const feu = new Mesh(new ConeGeometry(0.5, 0.8, 12), peint('#D04A3A'))
+  feu.position.set(-4.2, 3.5, 2.2)
+  g.add(colline, plage, phare, feu)
+  for (const [x, z, c] of [[1.5, 3.6, '#F1E4C6'], [3, 2.6, '#F2C443'], [0, 4.2, '#E9B7A0'], [-1.6, 3.8, '#F1E4C6']] as [number, number, string][]) {
+    const m = new Mesh(new BoxGeometry(0.9, 0.8, 0.9), peint(c))
+    m.position.set(x, 0.65 + (4.2 - z) * 0.35, z)
+    const t = new Mesh(new ConeGeometry(0.75, 0.6, 4), peint('#C0533A'))
+    t.position.set(x, m.position.y + 0.7, z)
+    t.rotation.y = Math.PI / 4
+    g.add(m, t)
+  }
+  g.position.set(30, EAU, -9)
+  R.monde.add(g)
+  decorMer.push(g)
+  ile = g
+}
+const ileBase = (ile as Object3D).position.clone()
+
+function montrerScene(s: 'mer' | 'quai'): void {
+  for (const o of decorQuai) o.visible = s === 'quai'
+  for (const o of decorMer) o.visible = s === 'mer'
+  margot.racine.visible = s === 'quai'
+}
+
+// Où est Plume sur le quai (le tableau la place, contrôlé), où est le pont du bateau amarré.
 const quai = plume.racine.position.clone()
+const lacetQuai = plume.racine.rotation.y
+const placeMargot = margot.racine.position.clone()
+const lacetMargot = margot.racine.rotation.y
 const amarre = bateau.position.clone()
-const pont = (() => {
-  const a = bateau.appui('pont')
-  return new Vector3(a.centre?.[0] ?? 0, a.hauteur, a.centre?.[1] ?? 0).applyQuaternion(bateau.tour)
+const surCaisse = (() => {
+  const a = caisses.appui('dessus')
+  return new Vector3(a.centre[0], a.hauteur, a.centre[1]).applyQuaternion(caisses.tour).add(caisses.position)
 })()
+// Sur le pont (repère du bateau, x vers la proue) : Plume à l'avant, Ondine à l'arrière, contre la cabine.
+const A_L_AVANT = new Vector3(0.4, -0.1, -0.02)
+const A_LA_BARRE = new Vector3(0.0, -0.1, 0.13)
+
+// ─── Ondine, FORME PROVISOIRE ────────────────────────────────────────────────
+// La loutre qui mène le bateau (monde.ts : rêveuse, veut naviguer loin) est fabriquée par un autre fil (lot E,
+// avec la barre). En attendant : une silhouette simple (corps, tête, oreilles, bonnet de marin), qui respire,
+// tourne la tête vers qui parle, hoche en parlant, et peut lever la patte (montrer, saluer). À remplacer par le
+// personnage de l'atelier (modele/ondine) quand il existe : la page ne lui demande que `tete()` et `image()`.
+class OndineProvisoire {
+  readonly racine = new Group()
+  private corps = new Group()
+  private teteM = new Group()
+  private patte: Mesh
+  montre = 0
+  private montreVise = 0
+  private salut = -1
+  regard: () => Vector3 = () => tete(plume)
+  constructor() {
+    const poil = peint('#8A5A3B'), ventre = peint('#D9B48C'), blanc = peint('#F3EEDC'), bleu = peint('#3B6EA8'), noir = peint('#2A1E16')
+    const tronc = new Mesh(new CapsuleGeometry(0.085, 0.16, 6, 16), poil)
+    tronc.position.y = 0.17
+    const devant = new Mesh(new SphereGeometry(0.075, 16, 10), ventre)
+    devant.scale.set(0.9, 1.4, 0.5)
+    devant.position.set(0, 0.17, 0.05)
+    this.corps.add(tronc, devant)
+    const t = new Mesh(new SphereGeometry(0.075, 18, 12), poil)
+    const museau = new Mesh(new SphereGeometry(0.038, 12, 8), ventre)
+    museau.position.set(0, -0.015, 0.06)
+    const truffe = new Mesh(new SphereGeometry(0.012, 8, 6), noir)
+    truffe.position.set(0, 0, 0.095)
+    const yeux = [-1, 1].map((k) => { const o = new Mesh(new SphereGeometry(0.01, 8, 6), noir); o.position.set(k * 0.03, 0.02, 0.065); return o })
+    const oreilles = [-1, 1].map((k) => { const o = new Mesh(new SphereGeometry(0.02, 8, 6), poil); o.position.set(k * 0.06, 0.05, -0.01); return o })
+    const bonnet = new Mesh(new CylinderGeometry(0.07, 0.075, 0.035, 18), blanc)
+    bonnet.position.y = 0.065
+    const bande = new Mesh(new CylinderGeometry(0.076, 0.076, 0.012, 18), bleu)
+    bande.position.y = 0.05
+    this.teteM.add(t, museau, truffe, ...yeux, ...oreilles, bonnet, bande)
+    this.teteM.position.y = 0.37
+    this.corps.add(this.teteM)
+    this.patte = new Mesh(new CapsuleGeometry(0.022, 0.11, 4, 8), poil)
+    this.patte.geometry.translate(0, -0.06, 0)
+    this.patte.position.set(-0.08, 0.26, 0.02)
+    this.corps.add(this.patte)
+    const autre = new Mesh(new CapsuleGeometry(0.022, 0.11, 4, 8), poil)
+    autre.position.set(0.08, 0.2, 0.02)
+    autre.rotation.z = 0.25
+    const queue = new Mesh(new CapsuleGeometry(0.03, 0.18, 4, 8), poil)
+    queue.position.set(0, 0.05, -0.1)
+    queue.rotation.x = 1.2
+    this.corps.add(autre, queue)
+    this.corps.traverse((o) => { if ((o as Mesh).isMesh) o.castShadow = true })
+    this.racine.add(this.corps)
+  }
+  tete(): Vector3 { return this.teteM.getWorldPosition(new Vector3()) }
+  montrer(k: number): void { this.montreVise = k }
+  saluer(): void { this.salut = 0 }
+  image(dt: number): void {
+    this.corps.scale.y = 1 + Math.sin(horloge * 2.2) * 0.015
+    const bouche = voix.bouche('ondine', 1, Personnage.parole)
+    this.teteM.position.y = 0.37 + bouche * 0.012
+    // La tête se tourne vers ce qu'elle regarde (borné), un petit hochement quand elle parle.
+    this.racine.updateMatrixWorld(true)
+    const c = this.racine.worldToLocal(this.regard().clone())
+    const l = Math.max(-1, Math.min(1, Math.atan2(c.x, c.z)))
+    this.teteM.rotation.set(-0.15 + bouche * 0.12, l, 0)
+    this.montre += Math.sign(this.montreVise - this.montre) * Math.min(Math.abs(this.montreVise - this.montre), dt / 0.35)
+    let leve = this.montre * 1.9
+    if (this.salut >= 0) {
+      this.salut += dt
+      leve = Math.max(leve, 2.6 * entre(this.salut, 0, 0.3) * (1 - entre(this.salut, 1.6, 1.9)))
+      if (this.salut > 1.9) this.salut = -1
+    }
+    this.patte.rotation.set(-leve * 0.6, 0, -leve * 0.8 + (this.salut >= 0 ? Math.sin(this.salut * 12) * 0.3 : 0))
+  }
+}
+const ondine = new OndineProvisoire()
+R.monde.add(ondine.racine)
 
 // ─── Les caméras ─────────────────────────────────────────────────────────────
-const VUES: Record<string, number[]> = {
+const VUES: Record<string, Vue> = {
   quai: [0.45, 1.35, 3.1, 0.25, 0.35, -0.45],
-  large: [0.5, 1.9, 3.2, -0.15, 0.0, -0.85],
+  bateau: [-1.45, 1.0, 0.1, -0.1, 0.4, -1.4],       // le bateau accosté : Ondine et Plume se disent au revoir
+  large: [0.6, 2.4, 5.4, -0.1, 0.1, -1.0],
+  port: [-1.2, 2.0, 4.6, 0.2, 0.2, -1.2],
+  details: [1.6, 1.4, 3.0, 1.0, 0.3, -0.6],
+  depart: [0.2, 1.4, 3.6, 0.9, 0.3, 0.0],
+}
+/** Une vue donnée dans le repère du bateau (x vers la proue), là où il est maintenant. */
+function vueBateau(v: number[]): Vue {
+  bateau.racine.updateMatrixWorld(true)
+  const p = new Vector3(v[0], v[1], v[2]).applyMatrix4(bateau.racine.matrixWorld)
+  const c = new Vector3(v[3], v[4], v[5]).applyMatrix4(bateau.racine.matrixWorld)
+  return [p.x, p.y, p.z, c.x, c.y, c.z]
+}
+const MER: Record<string, number[]> = {
+  large: [-4.2, 2.2, 3.6, 3, 0.2, -0.6],
+  ile: [-2.4, 1.4, 2.2, 10, 0.4, 0],
+  ondine: [-0.15, 0.62, 1.05, 0.08, 0.3, 0.08],       // Ondine à la barre, Plume à droite
+  epaule: [-0.5, 1.05, -0.55, 8, 0.4, 0.9],           // par-dessus l'épaule de Plume : l'île
+  deux: [0.25, 0.9, 1.9, 0.2, 0.4, 0.05],             // les deux, de côté
+  face: [-0.2, 0.95, 0.95, 0.4, 0.62, -0.02],         // Plume de trois quarts, tournée vers Ondine
+  enfant: [1.1, 0.85, 1.4, 0.4, 0.6, 0],              // Plume tournée vers l'enfant
 }
 // La lettre de face, là où Plume la montre (sa face +y, vers le spectateur), un peu de haut.
-function vueLettre(): number[] {
+function vueLettre(): Vue {
   const vue = lettre.racine.visible
   sortir.jouer(SORTIR.montre)
   lettre.racine.visible = vue
   const c = lettre.racine.getWorldPosition(new Vector3())
   const face = new Vector3(0, 1, 0).applyQuaternion(lettre.racine.getWorldQuaternion(new Quaternion()))
-  // en portrait (téléphone debout), de plus loin : la lettre entière tient dans la largeur
   const loin = 0.5 * Math.max(1, 0.9 / (innerWidth / innerHeight))
   const oeil = c.clone().addScaledVector(face, loin).add(new Vector3(0, 0.06, 0))
-  jouerPlume()
   return [oeil.x, oeil.y, oeil.z, c.x, c.y, c.z]
 }
-let vueChoisie = false
-function cadrer(nom: string): void {
-  R.cadrer(nom === 'lettre' ? vueLettre() : VUES[nom] ?? VUES.quai)
+function boutonsVue(nom: string): void {
   document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((x) => x.classList.toggle('actif', x.dataset.vue === nom))
 }
-document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => (b.onclick = () => { vueChoisie = true; cadrer(b.dataset.vue!) }))
-const cadrerSeul = (nom: string) => { if (!vueChoisie) cadrer(nom) }
+document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => (b.onclick = () => {
+  cam.libre = false
+  cam.poser(b.dataset.vue === 'lettre' ? vueLettre() : VUES[b.dataset.vue!] ?? VUES.quai)
+  cam.libre = true                 // l'adulte a choisi : la caméra ne bouge plus d'elle-même (jusqu'à Recommencer)
+  boutonsVue(b.dataset.vue!)
+}))
 
-// ─── La voix (mêmes réglages que l'écran d'essai, src/adventure/ecran/voix.ts) ───
-const VOIX: Record<string, { pitch: number; rate: number }> = { plume: { pitch: 1.1, rate: 1 }, margot: { pitch: 1.5, rate: 1.15 } }
-let sonCoupe = params.has('muet')
-function dire(qui: string, texte: string, lireEnsemble = false): void {
-  // La voix ne lit jamais un texte à lire (règle du moteur, vérifiée au dernier moment).
-  if (sonCoupe || !('speechSynthesis' in window) || !mayBeSpoken(H, texte, lireEnsemble)) return
-  speechSynthesis.cancel()
-  const u = new SpeechSynthesisUtterance(texte)
-  u.lang = 'fr-FR'
-  const v = VOIX[qui] ?? { pitch: 1, rate: 1 }
-  u.pitch = v.pitch
-  u.rate = v.rate * (lireEnsemble ? 0.75 : 1)
-  speechSynthesis.speak(u)
+// ─── Le temps de la page ─────────────────────────────────────────────────────
+let horloge = 0
+let attentes: { fin: number; tenir: () => void }[] = []
+/** Attend `s` secondes de l'horloge de la page (accélérée par #vite). */
+const attendre = (s: number) => new Promise<void>((tenir) => attentes.push({ fin: horloge + s, tenir }))
+let partie = 0                      // une partie neuve oublie tout ce que la précédente attendait
+class Abandon extends Error {}
+const encore = (n: number) => { if (n !== partie) throw new Abandon() }
+
+// ─── La voix ─────────────────────────────────────────────────────────────────
+const voix = new Voix({
+  reglages: { plume: { pitch: 1.1, rate: 1 }, margot: { pitch: 1.5, rate: 1.15 }, ondine: { pitch: 0.85, rate: 0.95 } },
+  muet: params.has('muet'),
+  permis: (texte, ensemble) => mayBeSpoken(H, texte, ensemble),
+  rythme: (qui) => T.persos.get(qui)?.fiche.parole?.rythme ?? 1,
+})
+/** Une réplique : la bulle, la voix, et la bouche de celui qui parle ; tenue quand elle est dite. */
+async function dire(qui: string, texte: string, o: { consigne?: boolean } = {}): Promise<void> {
+  const n = partie
+  bulle(qui, texte)
+  noter(`${nomDe(qui)} : ${texte}`)
+  if (o.consigne) $('#reentendre').hidden = false
+  await voix.dire(qui, texte, o)
+  encore(n)
+  bulle(null)
 }
+const replique = (id: string, o: { consigne?: boolean } = {}) => dire(R_[id].qui, R_[id].texte, o)
+$('#reentendre').onclick = () => { const c = voix.consigne; if (c) { bulle(c.qui, c.texte); void voix.reentendre() } }
 
 // ─── Ce que l'on voit bouger ─────────────────────────────────────────────────
-// Le bateau accoste (il glisse depuis la gauche et ralentit), Plume est sur son pont, puis saute sur le quai.
-const A = { accoste: 2.6, accroupie: 2.95, saut: 3.55, recue: 3.9, fin: 4.4 }
-let tPlume = 0                                         // le temps de Plume dans sa phase
-let phase: 'accoste' | 'quai' | 'sortir' = 'accoste'
-let parle = { jusqua: -1, debut: 0 }                   // Margot parle (et bat des ailes) jusqu'à cet instant de l'horloge
-let horloge = 0
-const regardDe = (b: Personnage, cible: Vector3, poids: number) => {
-  const c = b.duMonde(cible.clone())
-  const cou = b.fiche.cou
-  b.regarder(c, poids, cou.lacet, cou.haut, cou.bas)
-  return c
-}
+const viePlume = new Vivant(plume, { graine: 3 })
+const vieMargot = new Vivant(margot, { graine: 11, repertoire: [{ nom: 'battre', poids: 0.35 }, { nom: 'oui', poids: 0.5 }], calme: 7 })
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
 
-function jouerPlume(): void {
-  if (phase === 'sortir') { sortir.jouer(Math.min(tPlume, SORTIR.montre)); return }
-  const t = phase === 'quai' ? A.fin + tPlume : Math.min(tPlume, A.fin)
-  // Le bateau : de 2,6 m à gauche jusqu'à l'amarre, en ralentissant ; il se balance un peu sur l'eau.
-  const k = lisse(t / A.accoste)
-  bateau.position.set(amarre.x - 2.6 * (1 - k), amarre.y + Math.sin(horloge * 1.3) * 0.008, amarre.z)
-  bateau.racine.rotation.x = Math.sin(horloge * 0.9) * 0.012
-  // Plume : sur le pont, puis l'élan (accroupie), le saut (un arc), la réception.
-  const surPont = bateau.position.clone().add(pont)
-  const s = entre(t, A.accroupie, A.saut)
-  const p = surPont.clone().lerp(quai, s)
-  p.y += Math.sin(Math.PI * s) * 0.32
-  if (t < A.accroupie) p.copy(surPont)
-  plume.racine.position.copy(p)
-  const accroupi = t < A.saut ? 0.5 * entre(t, A.accoste, A.accroupie) * (1 - entre(t, A.accroupie, A.accroupie + 0.15)) : 0.45 * entre(t, A.saut, A.saut + 0.12) * (1 - entre(t, A.saut + 0.12, A.recue))
-  plume.mouvoir(horloge, accroupi > 0.001 ? [{ nom: 'accroupir', u: accroupi }] : [])
+interface EtatPerso {
+  /** un déplacement en cours (sauts) et son instant */
+  trajet: { s: Sautiller | null; saut?: { de: Vector3; a: Vector3; f: FormeSaut }; t: number; tenir?: () => void } | null
+  lacet: number
+  lacetVise: number
+  regard: () => Vector3
+  humeur: Record<string, number>
+}
+const P: EtatPerso = { trajet: null, lacet: lacetQuai, lacetVise: lacetQuai, regard: () => tete(margot), humeur: { content: 0.5 } }
+const M: EtatPerso = { trajet: null, lacet: lacetMargot, lacetVise: lacetMargot, regard: () => tete(plume), humeur: { content: 0.8 } }
+let scene: 'mer' | 'quai' = 'mer'
+let surBateau = true             // Plume est sur le pont (elle suit le bateau)
+let sortirT = -1                 // l'instant du geste « sortir la lettre » (-1 : pas de geste) ; il peut reculer (ranger)
+let sortirVers = 0
+let avanceBateau = 0             // en mer : le chemin fait vers l'île (c'est l'île qui vient, le bateau reste au centre)
+let accoste = 0                  // au quai : 0 au large à gauche, 1 amarré
+
+/** Un saut, ou une suite de petits sauts ; tenu à l'arrivée. */
+function deplacer(e: EtatPerso, t: EtatPerso['trajet']): Promise<void> {
+  return new Promise((tenir) => { e.trajet = { ...t!, t: 0, tenir } })
+}
+/** Tourne doucement vers un lacet (en radians, 0 : vers le spectateur). */
+const tourner = (e: EtatPerso, l: number) => { e.lacetVise = l }
+const lacetVers = (de: Vector3, vers: Vector3) => Math.atan2(vers.x - de.x, vers.z - de.z)
+
+function placerBateau(): void {
+  if (scene === 'mer') {
+    bateau.position.set(0, Math.sin(horloge * 1.1) * 0.02, 0)
+    bateau.racine.rotation.set(Math.sin(horloge * 0.8) * 0.025, Math.atan2(-(ileBase.z), ileBase.x), Math.sin(horloge * 0.6) * 0.012)
+    const dir = new Vector3(ileBase.x, 0, ileBase.z).normalize()
+    ;(ile as Object3D).position.copy(ileBase).addScaledVector(dir, -avanceBateau)
+  } else {
+    const k = lisse(accoste)
+    bateau.position.set(amarre.x - 2.6 * (1 - k), amarre.y + Math.sin(horloge * 1.3) * 0.008, amarre.z)
+    bateau.racine.rotation.set(Math.sin(horloge * 0.9) * 0.012, 0, 0)
+  }
+  bateau.racine.updateMatrixWorld(true)
+  ondine.racine.position.copy(A_LA_BARRE).applyMatrix4(bateau.racine.matrixWorld)
+  ondine.racine.rotation.set(0, bateau.racine.rotation.y + Math.PI / 2 - 0.5, 0)   // vers la proue, un peu tournée vers nous
+}
+
+function jouerPlume(dt: number): void {
+  // Où elle est : sur le pont (elle suit le bateau), en l'air, ou sur le quai.
+  let accroupi = 0
+  const tr = P.trajet
+  if (tr) {
+    tr.t += dt
+    if (tr.s) {
+      const a = tr.s.a(tr.t)
+      plume.racine.position.copy(a.pos)
+      accroupi = a.accroupi
+      P.lacetVise = a.lacet
+      if (a.fini) { P.trajet = null; tr.tenir?.() }
+    } else if (tr.saut) {
+      const a = sauter(tr.t, tr.saut.de, tr.saut.a, tr.saut.f)
+      plume.racine.position.copy(a.pos)
+      accroupi = a.accroupi
+      if (tr.t >= dureeSaut(tr.saut.f)) { P.trajet = null; tr.tenir?.() }
+    }
+  } else if (surBateau) {
+    plume.racine.position.copy(A_L_AVANT).applyMatrix4(bateau.racine.matrixWorld)
+  }
+  P.lacet += (P.lacetVise - P.lacet) * Math.min(1, dt * 5)
+  plume.racine.rotation.set(0, P.lacet, 0)
+  plume.racine.updateMatrixWorld(true)
+  // Le geste de la lettre commande tout le corps : il va vers sortirVers (et revient pour ranger la lettre).
+  if (sortirT >= 0) {
+    sortirT += Math.sign(sortirVers - sortirT) * Math.min(Math.abs(sortirVers - sortirT), dt)
+    sortir.jouer(Math.min(sortirT, SORTIR.montre))
+    if (sortirT <= 0.001 && sortirVers <= 0) { sortirT = -1; lettre.racine.visible = false }
+    plume.machoire(voix.bouche('plume', plume.fiche.parole?.rythme, Personnage.parole))
+    plume.racine.updateMatrixWorld(true)
+    return
+  }
+  const couches: Couche[] = viePlume.couches(accroupi > 0.001 ? [{ nom: 'accroupir', u: accroupi }] : [])
+  plume.mouvoir(horloge, couches)
   plume.poserPieds()
-  // Elle regarde le quai en arrivant, puis autour d'elle, puis Margot.
-  const autour = t < A.fin ? quai.clone().add(new Vector3(Math.sin(horloge * 1.6) * 0.8, 0.3, 0.6)) : tete(margot)
-  regardDe(plume, autour, 0.8)
-  plume.exprimer({ content: 0.5 })
-  plume.yeux(plume.duMonde(autour.clone()), 1)
+  const ecoute = voix.depuis('plume') >= 0 || voix.parle !== null
+  const c = viePlume.regard(P.regard(), ecoute ? 0.2 : 1)
+  const cl = plume.duMonde(c.clone())
+  const cou = plume.fiche.cou
+  plume.regarder(cl, 0.8, cou.lacet, cou.haut, cou.bas)
+  plume.exprimer(P.humeur, { paupieres: viePlume.clin(), machoire: voix.bouche('plume', plume.fiche.parole?.rythme, Personnage.parole) })
+  plume.yeux(cl, 1)
   plume.pendre()
   plume.racine.updateMatrixWorld(true)
 }
 
-function jouerMargot(): void {
-  const enParole = horloge < parle.jusqua
-  const tp = horloge - parle.debut
-  const battre = margot.duree('battre')
+function jouerMargot(dt: number): void {
+  if (!margot.racine.visible) return
+  let accroupi = 0
+  const tr = M.trajet
+  if (tr?.s) {
+    tr.t += dt
+    const a = tr.s.a(tr.t)
+    margot.racine.position.copy(a.pos)
+    accroupi = a.accroupi
+    M.lacetVise = a.lacet
+    if (a.fini) { M.trajet = null; tr.tenir?.() }
+  }
+  M.lacet += (M.lacetVise - M.lacet) * Math.min(1, dt * 5)
+  margot.racine.rotation.set(0, M.lacet, 0)
+  margot.racine.updateMatrixWorld(true)
   // Elle bat des ailes au début de chaque réplique (une fois, ou deux pour une longue).
-  const couches = enParole && tp % (battre + 0.6) < battre ? [{ nom: 'battre', t: tp % (battre + 0.6) }] : []
-  margot.mouvoir(horloge, couches)
+  const tp = voix.depuis('margot')
+  const battre = margot.duree('battre')
+  const plus: Couche[] = tp >= 0 && tp % (battre + 0.6) < battre ? [{ nom: 'battre', t: tp % (battre + 0.6) }] : []
+  if (accroupi > 0.001) plus.push({ nom: 'accroupir', u: accroupi })
+  vieMargot.libre = tp < 0 && !tr
+  margot.mouvoir(horloge, vieMargot.couches(plus))
   margot.poserPieds()
-  const c = regardDe(margot, tete(plume), 0.8)
-  margot.exprimer({ content: 0.8 }, { machoire: enParole ? Personnage.parole(tp, margot.fiche.parole?.rythme) : 0 })
-  margot.yeux(c, 1)
+  const c = vieMargot.regard(M.regard(), voix.parle ? 0.2 : 1)
+  const cl = margot.duMonde(c.clone())
+  const cou = margot.fiche.cou
+  margot.regarder(cl, 0.8, cou.lacet, cou.haut, cou.bas)
+  margot.exprimer(M.humeur, { paupieres: vieMargot.clin(), machoire: voix.bouche('margot', margot.fiche.parole?.rythme, Personnage.parole) })
+  margot.yeux(cl, 1)
   margot.pendre()
   margot.racine.updateMatrixWorld(true)
 }
@@ -174,6 +436,181 @@ function ecrireLettre(texte: string): void {
   lettre.racine.add(ecrit)
 }
 
+// ─── Le fondu au noir ────────────────────────────────────────────────────────
+let noir = 0, noirVise = 0, noirTenir: (() => void) | null = null
+function fondu(vers: number): Promise<void> {
+  noirVise = vers
+  return new Promise((r) => (noirTenir = r))
+}
+
+// ─── 0. En mer ───────────────────────────────────────────────────────────────
+const regardEnfant = () => R.camera.position.clone()
+const versIle = () => (ile as Object3D).position.clone().add(new Vector3(0, 1.5, 0))
+
+async function ouverture(n: number): Promise<void> {
+  scene = 'mer'
+  montrerScene('mer')
+  surBateau = true
+  const proue = Math.atan2(-ileBase.z, ileBase.x) + Math.PI / 2        // le lacet « face à la proue »
+  P.lacet = P.lacetVise = proue
+  P.regard = versIle
+  P.humeur = { content: 0.5 }
+  ondine.regard = versIle
+  avanceBateau = 0
+  placerBateau()
+  const versOndine = () => lacetVers(plume.racine.position, ondine.racine.position)
+  // Plan large : la mer, le bateau, l'île au loin ; la caméra glisse doucement le long du bateau.
+  cam.poser(vueBateau(MER.large))
+  noir = 1
+  await fondu(0)
+  await cam.aller(vueBateau(MER.ile), 3.5)
+  encore(n)
+  // Ondine, à la barre, montre l'île (M1) ; Plume se retourne vers elle.
+  await cam.aller(vueBateau(MER.ondine), 1.4)
+  encore(n)
+  ondine.montrer(1)
+  const m1 = replique('M1')
+  await attendre(0.6)
+  tourner(P, versOndine())
+  P.regard = () => ondine.tete()
+  await m1
+  encore(n)
+  ondine.montrer(0)
+  // Plume regarde l'île, par-dessus son épaule : la joie (M2).
+  tourner(P, proue)
+  P.regard = versIle
+  void cam.aller(vueBateau(MER.epaule), 1.4)
+  P.humeur = { content: 1 }
+  void viePlume.jouer('sursauter', 0.8)
+  await attendre(0.5)
+  await replique('M2')
+  encore(n)
+  void viePlume.jouer('joie')
+  await attendre(0.8)
+  // Champ-contrechamp : Ondine demande (M3), Plume répond en tapotant sa poche (M4).
+  ondine.regard = () => tete(plume)
+  await cam.aller(vueBateau(MER.deux), 1.4)
+  encore(n)
+  tourner(P, versOndine())
+  P.regard = () => ondine.tete()
+  P.humeur = { content: 0.6 }
+  await replique('M3')
+  encore(n)
+  await cam.aller(vueBateau(MER.face), 1.0)
+  encore(n)
+  const m4 = replique('M4')
+  sortirT = 0
+  sortirVers = SORTIR.poche - 0.1                      // le début du geste de la lettre, sans la sortir
+  await attendre(SORTIR.poche + 0.4)
+  encore(n)
+  sortirVers = 0
+  await m4
+  encore(n)
+  // Le mystère (M5, M6), puis Plume se tourne vers l'enfant (M7).
+  await cam.aller(vueBateau(MER.deux), 1.0)
+  encore(n)
+  await replique('M5')
+  encore(n)
+  P.humeur = { content: 0.3 }
+  void viePlume.jouer('hausser')
+  await replique('M6')
+  encore(n)
+  P.regard = regardEnfant
+  tourner(P, proue - 0.9)
+  await cam.aller(vueBateau(MER.enfant), 1.2)
+  encore(n)
+  P.humeur = { content: 0.9 }
+  void viePlume.jouer('oui', 0.7)
+  await replique('M7')
+  encore(n)
+  await attendre(0.6)
+  // Ondine rêve de partir loin, puis met le cap sur le port (M8).
+  ondine.regard = versIle
+  tourner(P, versOndine())
+  P.regard = () => ondine.tete()
+  await cam.aller(vueBateau(MER.deux), 1.0)
+  encore(n)
+  await replique('M8')
+  encore(n)
+  // L'île grossit : le bateau file vers elle, la caméra recule et la montre, puis le noir.
+  tourner(P, proue)
+  P.regard = versIle
+  void cam.aller(vueBateau(MER.ile), 3.5)
+  vite = 6
+  await attendre(3.2)
+  encore(n)
+  await fondu(1)
+  encore(n)
+  vite = 0.5
+}
+let vite = 0.5                   // la vitesse du bateau en mer (m/s)
+
+// ─── 1. Le quai ──────────────────────────────────────────────────────────────
+async function arriveeAuPort(n: number): Promise<void> {
+  scene = 'quai'
+  montrerScene('quai')
+  accoste = 0
+  placerBateau()
+  surBateau = true
+  P.lacet = P.lacetVise = Math.PI / 2          // à l'avant, face à la proue (vers la droite)
+  P.regard = () => tete(margot)
+  ondine.regard = () => tete(margot)
+  // Margot est sur la caisse, elle guette la mer.
+  margot.racine.position.copy(surCaisse)
+  M.lacet = M.lacetVise = -1.5
+  M.regard = () => tete(plume)
+  M.humeur = { content: 0.6 }
+  cam.poser(VUES.port)
+  await fondu(0)
+  encore(n)
+  // Le bateau glisse vers le quai ; Margot le voit, sursaute et bat des ailes ; Plume salue.
+  const glisse = (async () => { for (let t = 0; t < 2.6; t += 1 / 30) { accoste = t / 2.6; await attendre(1 / 30); encore(n) } accoste = 1 })()
+  void cam.aller(VUES.large, 3)
+  await attendre(0.6)
+  encore(n)
+  M.humeur = { content: 1 }
+  await vieMargot.jouer('sursauter')
+  void vieMargot.jouer('battre')
+  P.humeur = { content: 0.8 }
+  await viePlume.jouer('saluer')
+  await glisse
+  encore(n)
+  // Ondine dit au revoir (M9), Plume la remercie (M10) ; Ondine salue.
+  await cam.aller(VUES.bateau, 1.6)
+  encore(n)
+  P.regard = () => ondine.tete()
+  ondine.regard = () => tete(plume)
+  tourner(P, Math.PI / 2 + 1.2)
+  await replique('M9')
+  encore(n)
+  void viePlume.jouer('incliner', 0.8)
+  await replique('M10')
+  encore(n)
+  ondine.saluer()
+  P.regard = () => tete(margot)
+  // Elle saute sur le quai (le grand saut), en se tournant vers lui ; on revoit le port.
+  void cam.aller(VUES.large, 1.4)
+  const de = plume.racine.position.clone()
+  surBateau = false
+  tourner(P, lacetQuai)
+  await deplacer(P, { s: null, saut: { de, a: quai.clone(), f: GRAND }, t: 0 })
+  encore(n)
+  // Elle regarde autour d'elle : la caméra fait le tour des détails du port.
+  P.regard = () => quai.clone().add(new Vector3(Math.sin(horloge * 0.9) * 1.6, 0.4, -0.6))
+  await cam.aller(VUES.details, 2.4)
+  encore(n)
+  await cam.aller(VUES.quai, 1.8)
+  encore(n)
+  P.regard = () => tete(margot)
+  // Margot descend de sa caisse en sautillant vers Plume.
+  const mi = surCaisse.clone().lerp(placeMargot, 0.55)
+  mi.y = 0
+  await deplacer(M, { s: new Sautiller([surCaisse.clone(), mi, placeMargot.clone()], { ...PETIT, hauteur: 0.1 }), t: 0 })
+  encore(n)
+  tourner(M, lacetMargot)
+  await attendre(0.3)
+}
+
 // ─── Le moteur ───────────────────────────────────────────────────────────────
 const memoire = new Map<string, string>()
 const stock = { getItem: (k: string) => memoire.get(k) ?? null, setItem: (k: string, v: string) => void memoire.set(k, v), removeItem: (k: string) => void memoire.delete(k) }
@@ -181,44 +618,51 @@ const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('vers
 let seance: Seance
 let etat: Etat
 let attente: Attente | null = null
-let minuterie = 0
 let lecture = false            // le texte de la lettre est à l'écran, l'enfant le lit
+let etape = 'mer'              // pour le robot et le journal
 const journal: string[] = []
 function noter(s: string): void {
   journal.push(s)
-  $('#journal').textContent = journal.slice(-14).join('\n')
+  $('#journal').textContent = journal.slice(-16).join('\n')
 }
 
-/** Une partie neuve : le moteur ouvre la séance, et l'arrivée (automatique) commence d'elle-même. */
-function commencer(): void {
-  clearTimeout(minuterie)
+/** Une partie neuve : l'ouverture en mer, puis le moteur ouvre la séance et l'arrivée commence d'elle-même. */
+async function commencer(): Promise<void> {
+  const n = ++partie
+  voix.couper()
+  for (const a of attentes) a.tenir()
+  attentes = []
   memoire.clear()
   const s0 = openSession(stock, { compagnon: 'owl', etoiles: {} }, 7)
   seance = { ...s0, ctx: { ...s0.ctx, version: VERSION } }
   etat = seance.etat
   journal.length = 0
   noter(`partie neuve, version ${VERSION}`)
-  phase = 'accoste'
-  tPlume = 0
-  parle = { jusqua: -1, debut: 0 }
+  P.trajet = M.trajet = null
+  sortirT = -1
   lettre.racine.visible = false
   lecture = false
+  cam.libre = false
+  boutonsVue('')
   $('#lecture').hidden = true
+  $('#lecture').classList.remove('attend')
   $('#fin').hidden = true
+  $('#reentendre').hidden = true
   bulle(null)
   vois(null)
-  cadrerSeul('quai')
-  avancer()
+  try {
+    etape = 'mer'
+    if (!params.has('sansmer')) await ouverture(n)
+    etape = 'port'
+    noter('au port')
+    await arriveeAuPort(n)
+    etape = 'moteur'
+    await avancer(n)
+  } catch (e) {
+    if (!(e instanceof Abandon)) throw e
+  }
 }
 
-function suite(): void {
-  etat = step(H, etat, seance.ctx)
-  avancer()
-}
-const plusTard = (ms: number, f: () => void) => {
-  clearTimeout(minuterie)
-  minuterie = window.setTimeout(f, params.has('vite') ? 50 : ms)
-}
 function bulle(qui: string | null, texte = ''): void {
   $('#bulle').hidden = !qui
   if (!qui) return
@@ -229,77 +673,121 @@ function vois(texte: string | null): void {
   $('#vois').hidden = !texte
   $('#vois').textContent = texte ?? ''
 }
-/** Attend que la phase de Plume arrive à `t`, puis fait f. */
-function quand(t: number, f: () => void): void {
-  const voir = () => (tPlume >= t ? f() : requestAnimationFrame(voir))
-  voir()
-}
 
-function avancer(): void {
-  attente = waiting(H, etat, seance.ctx)
-  if (!attente) return finir()
-  const { moment, pas } = attente
-  noter(`${moment.id}, pas ${attente.rang + 1} : ${pas.t}`)
-  if (moment.id !== 'arrivee') return finir()
-  if (pas.t === 'temps') {
-    vois(pas.montre)
-    // Le premier : le bateau accoste et Plume saute (la page le joue depuis le début de la partie).
-    if (attente.rang === 0) return quand(A.fin, () => { phase = 'quai'; tPlume = 0; plusTard(500, () => { vois(null); suite() }) })
-    // Le geste qui suit le temps (le défi de la lettre) : Plume sort la lettre et la montre.
-    if (moment.pas[attente.rang + 1]?.t === 'defi') {
-      phase = 'sortir'
-      tPlume = 0
-      return quand(SORTIR.montre, () => plusTard(400, () => { vois(null); suite() }))
+/** Le moteur, pas à pas. */
+async function avancer(n: number): Promise<void> {
+  for (;;) {
+    encore(n)
+    attente = waiting(H, etat, seance.ctx)
+    if (!attente || attente.moment.id !== 'arrivee') return finir(n)
+    const { moment, pas } = attente
+    noter(`${moment.id}, pas ${attente.rang + 1} : ${pas.t}${pas.t === 'temps' ? ` (${pas.montre})` : ''}`)
+    if (pas.t === 'temps') {
+      // Joué en image, jamais écrit pour l'enfant (le texte reste au journal). Le premier (le bateau accoste,
+      // Plume saute) a été joué au port. Avant le défi de la lettre : Plume la sort de sa poche et la montre.
+      if (moment.pas[attente.rang + 1]?.t === 'defi') {
+        tourner(P, lacetQuai)
+        P.regard = () => tete(margot)
+        await replique('R6')
+        encore(n)
+        void cam.aller(vueLettre(), 2.6)
+        sortirT = 0
+        sortirVers = SORTIR.montre
+        await attendre(SORTIR.montre + 0.4)
+        encore(n)
+      }
+    } else if (pas.t === 'dit') {
+      if (attente.rang === 1) {
+        // Margot annonce la nouvelle ; Plume se présente.
+        await dire(pas.qui, pas.texte)
+        encore(n)
+        void vieMargot.jouer('oui')
+        void viePlume.jouer('incliner')
+        await attendre(0.4)
+        await replique('R5')
+        encore(n)
+        void vieMargot.jouer('battre', 0.7)
+      } else {
+        // Margot envoie Plume à la poste : elle se tourne et montre le chemin de l'aile (vers la droite).
+        tourner(M, 1.2)
+        await attendre(0.4)
+        vieMargot.tenir('montrerR', 1)
+        await dire(pas.qui, pas.texte)
+        encore(n)
+        vieMargot.tenir('montrerR', 0)
+        tourner(M, lacetMargot)
+      }
+    } else if (pas.t === 'defi') {
+      await lire(n, pas.defi)
+    } else if (pas.t !== 'effets') {
+      noter(`pas non montré en 3D (${pas.t}) : fin du tableau`)
+      return finir(n)
     }
-    return plusTard(2600, () => { vois(null); suite() })
+    etat = step(H, etat, seance.ctx)
   }
-  if (pas.t === 'dit') {
-    bulle(pas.qui, pas.texte)
-    dire(pas.qui, pas.texte)
-    // La bouche bouge le temps de la phrase (Margot parle vite : son rythme raccourcit la phrase).
-    const duree = Math.max(1.6, (pas.texte.length * 0.065) / (T.persos.get(pas.qui)?.fiche.parole?.rythme ?? 1))
-    if (T.persos.has(pas.qui)) parle = { debut: horloge, jusqua: horloge + duree }
-    return plusTard(Math.max(2200, pas.texte.length * 70), () => { bulle(null); suite() })
-  }
-  if (pas.t === 'defi') return lire(pas.defi)
-  if (pas.t === 'effets') return suite()
-  noter(`pas non montré en 3D (${pas.t}) : fin du tableau`)
-  finir()
 }
 
-/** Le texte à lire : sur la lettre (3D) et en grand à l'écran, dans son écriture. L'enfant dit quand il a lu. */
-function lire(defi: string): void {
+/** Le texte à lire : sur la lettre (3D) et en grand à l'écran. Plume dit quoi faire (R7) ; l'enfant dit quand il a lu. */
+let aLu: (() => void) | null = null
+async function lire(n: number, defi: string): Promise<void> {
   const texte = textToShow(H, etat, defi, VERSION)?.texte ?? ''
   ecrireLettre(texte)
   $('#texte-lettre').textContent = texte
   $('#lecture').hidden = false
   lecture = true
-  cadrerSeul('lettre')
+  const fait = new Promise<void>((r) => (aLu = r))
+  await replique('R7', { consigne: true })
+  encore(n)
+  // Un signe s'il n'a rien fait : le bouton vert s'anime doucement.
+  const signe = setTimeout(() => $('#lecture').classList.add('attend'), (6000 + 4000) / VITE)
+  await fait
+  clearTimeout(signe)
+  encore(n)
+  $('#reentendre').hidden = true
+  // Plume range la lettre ; la caméra revient au quai.
+  sortirVers = 0
+  void cam.aller(VUES.quai, 1.6)
+  await attendre(1.2)
 }
-$('#lire-ensemble').onclick = () => dire('plume', $('#texte-lettre').textContent ?? '', true)
+$('#lire-ensemble').onclick = () => { voix.couper(); void voix.dire('plume', $('#texte-lettre').textContent ?? '', { lireEnsemble: true }) }
 $('#continuer').onclick = () => {
   if (!lecture) return
   lecture = false
+  voix.couper()
+  bulle(null)
   $('#lecture').hidden = true
+  $('#lecture').classList.remove('attend')
   noter("l'enfant a lu la lettre")
-  cadrerSeul('quai')
-  suite()
+  aLu?.()
 }
 
-function finir(): void {
-  clearTimeout(minuterie)
-  bulle(null)
-  vois(null)
-  $('#lecture').hidden = true
+/** La fin : Plume remercie et part vers la poste en sautillant ; Margot bat des ailes ; fondu ; la suite. */
+async function finir(n: number): Promise<void> {
+  etape = 'depart'
   const ensuite = listActions(H, etat, seance.ctx).map((x) => (x.type === 'jouer' ? x.moment : x.type === 'aller' ? `aller à ${x.vers}` : x.type))
   noter(`fin du tableau ; moteur : ${Object.keys(etat.joues).join(', ')} ; ensuite : ${ensuite.join(', ')}`)
+  P.humeur = { content: 1 }
+  void viePlume.jouer('joie')
+  await replique('R8')
+  encore(n)
+  void vieMargot.jouer('battre')
+  void cam.aller(VUES.depart, 2.5)
+  const chemin = [quai.clone(), new Vector3(0.3, 0, 0.55), new Vector3(0.7, 0, 0.62), new Vector3(1.1, 0, 0.62), new Vector3(1.5, 0, 0.58), new Vector3(1.9, 0, 0.55)]
+  P.regard = () => plume.racine.position.clone().add(new Vector3(2, 0.6, 0))
+  M.regard = () => tete(plume)
+  await deplacer(P, { s: new Sautiller(chemin), t: 0 })
+  encore(n)
+  await fondu(1)
+  encore(n)
+  etape = 'fin'
   $('#fin-texte').textContent = "L'arrivée est jouée. La suite est à la poste."
   $<HTMLAnchorElement>('#vers-poste').href = POSTE
   $('#fin').hidden = false
+  await fondu(0.55)
 }
 
-$('#recommencer').onclick = () => commencer()
-$('#encore').onclick = () => commencer()
+$('#recommencer').onclick = () => void commencer()
+$('#encore').onclick = () => void commencer()
 $('#journal-btn').onclick = () => { $('#journal').hidden = !$('#journal').hidden }
 
 // ─── L'image ─────────────────────────────────────────────────────────────────
@@ -307,28 +795,43 @@ $('#journal-btn').onclick = () => { $('#journal').hidden = !$('#journal').hidden
 const caler = () => { $('#tri-bas').style.bottom = `${$('#barre').offsetHeight + 8}px`; $('#journal').style.bottom = $('#tri-bas').style.bottom }
 addEventListener('resize', caler)
 caler()
-cadrer(params.get('vue') ?? 'quai')
 let avant = performance.now()
 function image(dt: number): void {
   horloge += dt
-  tPlume += dt
-  jouerPlume()
-  jouerMargot()
+  const prets = attentes.filter((a) => horloge >= a.fin)
+  attentes = attentes.filter((a) => horloge < a.fin)
+  for (const a of prets) a.tenir()
+  voix.image(dt)
+  cam.image(dt)
+  viePlume.image(dt)
+  vieMargot.image(dt)
+  if (scene === 'mer') avanceBateau += vite * dt
+  placerBateau()
+  jouerPlume(dt)
+  jouerMargot(dt)
+  noir += Math.sign(noirVise - noir) * Math.min(Math.abs(noirVise - noir), dt / 0.7)
+  $('#fondu').style.opacity = String(noir)
+  if (noirTenir && noir === noirVise) { const t = noirTenir; noirTenir = null; t() }
 }
 R.renderer.setAnimationLoop(() => {
   const now = performance.now()
   const dt = Math.min(Math.max((now - avant) / 1000, 0), 0.1)     // jamais négatif (Android)
   avant = now
-  image(dt * (params.has('vite') ? 8 : 1))
+  image(dt * VITE)
   R.renderer.render(R.monde, R.camera)
 })
-commencer()
+void commencer()
 
 // Pour le robot (outils/jouer-arrivee.cjs) et les captures.
 declare global { interface Window { arrivee: unknown } }
 window.arrivee = {
-  etat: () => ({ moment: attente?.moment.id ?? null, rang: attente?.rang ?? null, pas: attente?.pas.t ?? null, phase, lecture, joues: { ...etat.joues }, fin: !$('#fin').hidden, lettreVisible: lettre.racine.visible, texte: $('#texte-lettre').textContent }),
+  etat: () => ({ etape, scene, moment: attente?.moment.id ?? null, rang: attente?.rang ?? null, pas: attente?.pas.t ?? null, lecture, joues: { ...(etat?.joues ?? {}) }, fin: !$('#fin').hidden, lettreVisible: lettre.racine.visible, texte: $('#texte-lettre').textContent, parle: voix.parle?.qui ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, temps: horloge }),
   camera: (v: number[]) => R.cadrer(v),
-  // Arrêter l'horloge et montrer un instant précis (captures sans attendre).
-  figer: (h: number, tp: number, ph?: 'accoste' | 'quai' | 'sortir') => { R.renderer.setAnimationLoop(null); horloge = h; tPlume = tp; if (ph) phase = ph; jouerPlume(); jouerMargot(); R.renderer.render(R.monde, R.camera) },
+  vues: { quai: VUES, mer: () => Object.fromEntries(Object.entries(MER).map(([k, v]) => [k, vueBateau(v)])) },
+  // Arrêter l'horloge (captures sans attendre) ; avancer de dt pas à pas.
+  figer: () => R.renderer.setAnimationLoop(null),
+  avancer: (s: number, pas = 1 / 30) => { for (let t = 0; t < s; t += pas) image(pas); R.renderer.render(R.monde, R.camera) },
+  rendre: () => R.renderer.render(R.monde, R.camera),
 }
+// (mix est gardé pour les réglages à la main dans la console)
+void mix

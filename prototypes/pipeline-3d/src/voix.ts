@@ -1,0 +1,113 @@
+// La voix des personnages, commune à toutes les pages d'un tableau (né au quai vivant, lot C du 21/12 ;
+// l'arrivée, le tri et la poste l'avaient chacun en quelques lignes).
+//   - une FILE : une réplique à la fois ; `dire` rend une promesse tenue à la FIN de la voix (onend), avec une
+//     minuterie de secours (Android oublie parfois onend) ; jamais une durée fixe choisie par la page ;
+//   - qui parle, et depuis quand : pour la bouche (Personnage.parole) et le geste de celui qui parle ;
+//   - la dernière CONSIGNE (ce que l'enfant doit faire) se réentend au bouton haut-parleur ;
+//   - muette (#muet, robot) ou sans synthèse : la promesse est tenue après la durée estimée de la phrase.
+// Le temps est celui de la page (son horloge, accélérée par #vite) : la page appelle `image(dt)` à chaque image.
+// La règle du moteur (un texte à lire n'est jamais lu par la voix, sauf « lire ensemble ») est donnée par la page.
+
+export interface ReglageVoix { pitch: number; rate: number }
+export interface OptionsVoix {
+  reglages: Record<string, ReglageVoix>
+  muet: boolean
+  /** Le moteur permet-il de dire ce texte ? (mayBeSpoken) */
+  permis: (texte: string, lireEnsemble: boolean) => boolean
+  /** Le rythme de parole d'un personnage (fiche.parole.rythme), pour estimer la durée. */
+  rythme?: (qui: string) => number
+}
+export interface Parole { qui: string; texte: string; debut: number; fin: number | null }
+
+export class Voix {
+  /** Qui parle en ce moment (null : personne). `fin` est connue quand la voix s'est tue. */
+  parle: Parole | null = null
+  /** La dernière consigne dite : le bouton haut-parleur la redit. */
+  consigne: { qui: string; texte: string } | null = null
+  private horloge = 0
+  private attente: { fin: number; tenir: () => void } | null = null
+  private file: Promise<void> = Promise.resolve()
+  private generation = 0          // couper() change de génération : ce qui attendait dans la file est oublié
+
+  constructor(readonly o: OptionsVoix) {}
+
+  /** Durée estimée d'une phrase dite (secondes) : environ 14 caractères par seconde, plus vite si le rythme l'est. */
+  estimer(qui: string, texte: string, lireEnsemble = false): number {
+    const r = (this.o.rythme?.(qui) ?? 1) * (this.o.reglages[qui]?.rate ?? 1) * (lireEnsemble ? 0.75 : 1)
+    return Math.max(1.2, texte.length / 14 / r + 0.3)
+  }
+
+  /** Avance l'horloge de la voix (appelé par la page à chaque image). */
+  image(dt: number): void {
+    this.horloge += dt
+    const a = this.attente
+    if (a && this.horloge >= a.fin) { this.attente = null; a.tenir() }
+  }
+
+  /** La bouche de `qui` (0 à 1) à cet instant, s'il parle. */
+  bouche(qui: string, rythme = 1, parole: (t: number, r: number) => number): number {
+    const p = this.parle
+    if (!p || p.qui !== qui) return 0
+    return parole(this.horloge - p.debut, rythme)
+  }
+  /** Depuis quand `qui` parle (secondes), ou -1. */
+  depuis(qui: string): number {
+    return this.parle?.qui === qui ? this.horloge - this.parle.debut : -1
+  }
+
+  /**
+   * Dit une réplique, après celles déjà en file ; la promesse est tenue quand elle est finie.
+   * `consigne` : elle se réentendra au bouton haut-parleur.
+   */
+  dire(qui: string, texte: string, o: { lireEnsemble?: boolean; consigne?: boolean } = {}): Promise<void> {
+    if (o.consigne) this.consigne = { qui, texte }
+    const g = this.generation
+    this.file = this.file.then(() => (g === this.generation ? this.direMaintenant(qui, texte, !!o.lireEnsemble) : undefined))
+    return this.file
+  }
+
+  /** Redit la dernière consigne (bouton haut-parleur) : coupe ce qui se dit. */
+  reentendre(): Promise<void> {
+    const c = this.consigne
+    if (!c) return Promise.resolve()
+    this.couper()
+    return this.dire(c.qui, c.texte)
+  }
+
+  /** Coupe la voix et vide la file (la réplique en cours est tenue tout de suite). */
+  couper(): void {
+    if ('speechSynthesis' in window) speechSynthesis.cancel()
+    const a = this.attente
+    this.attente = null
+    this.parle = null
+    this.generation++
+    this.file = Promise.resolve()
+    a?.tenir()
+  }
+
+  private direMaintenant(qui: string, texte: string, lireEnsemble: boolean): Promise<void> {
+    const estime = this.estimer(qui, texte, lireEnsemble)
+    const parle: Parole = { qui, texte, debut: this.horloge, fin: null }
+    this.parle = parle
+    return new Promise<void>((tenir) => {
+      const fini = () => {
+        if (this.parle === parle) this.parle = null
+        parle.fin = this.horloge
+        if (this.attente?.tenir === fini) this.attente = null
+        tenir()
+      }
+      const synthese = !this.o.muet && 'speechSynthesis' in window && this.o.permis(texte, lireEnsemble)
+      // Sans voix : la durée estimée. Avec voix : la fin de la voix, ou le secours (largement au-delà de l'estimation).
+      this.attente = { fin: this.horloge + (synthese ? estime * 1.8 + 2 : estime), tenir: fini }
+      if (!synthese) return
+      const u = new SpeechSynthesisUtterance(texte)
+      u.lang = 'fr-FR'
+      const v = this.o.reglages[qui] ?? { pitch: 1, rate: 1 }
+      u.pitch = v.pitch
+      u.rate = v.rate * (lireEnsemble ? 0.75 : 1)
+      u.onend = u.onerror = () => { if (this.parle === parle || this.attente?.tenir === fini) fini() }
+      speechSynthesis.cancel()
+      speechSynthesis.speak(u)
+    })
+  }
+}

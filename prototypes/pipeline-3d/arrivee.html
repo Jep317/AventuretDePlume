@@ -3,20 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Prologue en 3D : l'arrivée au quai et la lettre violette</title>
-    <meta name="claude:search" content="Tableau jouable de l'aventure de Plume en 3D, branché sur le moteur de l'histoire : le bateau des loutres accoste au quai de Mirabou, Plume la chouette saute sur le quai, Margot la mouette annonce une nouvelle, Plume sort de sa poche la lettre violette et la lit avec l'enfant, puis Margot l'envoie à la poste voir Barnabé.">
+    <title>Prologue en 3D : la traversée et l'arrivée au quai</title>
+    <meta name="claude:search" content="Tableau jouable de l'aventure de Plume en 3D, branché sur le moteur de l'histoire : en mer, Ondine la loutre mène le bateau et parle avec Plume qui voit l'île ; le bateau accoste au quai de Mirabou, Plume la chouette saute sur le quai, Margot la mouette annonce une nouvelle, Plume sort de sa poche la lettre violette et la lit avec l'enfant, puis Margot l'envoie à la poste voir Barnabé.">
   </head>
   <body>
     <canvas id="vue"></canvas>
+    <div id="fondu"></div>
     <div id="tri-haut">
       <div id="bulle" hidden><b id="qui"></b><span id="dit"></span></div>
       <div id="vois" hidden></div>
+      <button id="reentendre" hidden aria-label="Réentendre">🔊</button>
     </div>
     <div id="tri-bas">
       <div id="lecture" hidden>
         <small>La lettre violette :</small>
         <p id="texte-lettre" class="attachee"></p>
-        <div class="boutons"><button id="lire-ensemble">Lire avec Plume</button><button id="continuer">J'ai lu</button></div>
+        <div class="boutons"><button id="lire-ensemble">Lire avec Plume</button><button id="continuer" class="vert">J'ai lu</button></div>
       </div>
     </div>
     <div id="fin" hidden>
