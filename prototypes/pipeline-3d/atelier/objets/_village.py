@@ -264,3 +264,12 @@ def pot(o, nom, p, K, fleur, r=0.11, h=0.2):
         o.forme(E(f'{nom}_feuille{j}', None, p + V(dx * r, h + 0.05 * s, dz * r), V(r * 0.8 * s, r * 0.6 * s, r * 0.8 * s), couleur=K['feuille' if j % 2 else 'feuille2'], maille=0.3))
     for j, (dx, dz) in enumerate(((0.3, 0.4), (-0.4, 0.1), (0.1, -0.3))):
         o.forme(E(f'{nom}_fleur{j}', None, p + V(dx * r, h + 0.1, dz * r), V(0.025, 0.02, 0.025), couleur=col_(fleur), maille=0.3))
+
+
+def bandeau(o, n, largeur, fond, filet='#D9B44A', y=REZ + 0.1, x=0.0, z=0.0, hauteur=0.26):
+    """Le bandeau d'une devanture, au-dessus du rez, où le jeu écrit en grand le nom du lieu (POSTE,
+    AUBERGE…) : l'enfant le lit. Rien n'est peint : une étiquette `enseigne` vierge (lecture, relecture)."""
+    o.forme(Bo(f'bandeau{n}', None, V(x, y, z + 0.03), V(largeur / 2, hauteur / 2, 0.03), couleur=hexa(fond)))
+    for i, dy in enumerate((-1, 1)):
+        o.forme(Bo(f'filet_bandeau{n}_{i}', None, V(x, y + dy * (hauteur / 2 + 0.01), z + 0.05), V(largeur / 2 + 0.03, 0.014, 0.014), couleur=hexa(filet)))
+    o.etiquette('enseigne', [x, y, z + 0.062], largeur - 0.12, hauteur - 0.06)
