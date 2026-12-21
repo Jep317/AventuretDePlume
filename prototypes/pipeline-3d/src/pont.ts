@@ -50,7 +50,8 @@ import { PorterPoser } from './porter'
 import { Emplacements, IssueDouce } from './poser'
 import { octets, rendu } from './rendu'
 import { monterRiviere } from './riviere-monde'
-import { EAU, hauteur } from './riviere-relief'
+import { EAU, hauteur, niveau } from './riviere-relief'
+import { garderAuDessus } from './relief'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import { Sautiller, VIF, Vivant, vivre } from './vie'
 import { Voix } from './voix'
@@ -1336,6 +1337,9 @@ function image(dt: number): void {
   for (const a of prets) a.tenir()
   voix.image(dt)
   cam.image(dt)
+  // La caméra ne passe pas sous le sol ni sous l'eau de la rivière (commun né à la berge aux saules) ; les autres lieux
+  // (hutte, boulangerie, grenier) ont leur propre repère.
+  if (ici === 'riviere.rive-ouest') garderAuDessus(R.camera.position, (x, z) => Math.max(hauteur(x, z), niveau(z)))
   for (const [b, tr] of trajets) {
     tr.t += dt
     const a = tr.s.a(tr.t)
