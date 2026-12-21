@@ -26,6 +26,8 @@ export const GEMS_PER_STAR = 5
 /** Dictée complète : gemmes par morceau bien écrit, et bonus de l'étoile bleue. */
 export const GEMS_PER_DICTATION_PART = 1
 export const GEMS_BLUE_STAR = 10
+/** Premier pas d'une dictée terminé (demande de Jérémie, 21/12) : à chaque fois, sans cœur. */
+export const GEMS_FIRST_STEPS = 5
 
 /**
  * Cœurs de la maison des compagnons (choix de Jérémie, 19/12) : 1 cœur = 1 action

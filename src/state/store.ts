@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { DEFAULT_DICTEES } from '../data/dictees'
 import { byOrder } from '../map/activities'
-import { BADGES, CHEST_GEMS, GEMS_BLUE_STAR, GEMS_PER_DICTATION_PART, GEMS_PER_STAR, HEARTS_BLUE_STAR, HEARTS_CHALLENGE, HEARTS_MAX, HEARTS_READING, HEARTS_TRAINING } from '../data/rewards'
+import { BADGES, CHEST_GEMS, GEMS_BLUE_STAR, GEMS_FIRST_STEPS, GEMS_PER_DICTATION_PART, GEMS_PER_STAR, HEARTS_BLUE_STAR, HEARTS_CHALLENGE, HEARTS_MAX, HEARTS_READING, HEARTS_TRAINING } from '../data/rewards'
 import { earnsBlueStar, plainText } from '../engine/dictation'
 import { ALL_KEYS, COLOR_PRICE, ITEMS, SHARED_ITEMS, fits, keyOf, normalizeKey, onePerSlot, parseKey } from '../data/wardrobe'
 import { COMPANION_BY_ID, COMPANION_COLOR_PRICE, DEFAULT_COMPANION, baseColor, colorKey, isCompanion, isCompanionColor, type CompanionId } from '../data/companions'
@@ -504,6 +504,12 @@ export function recordChallengeEnd(dicteeId: string, stars: number): Gains & { n
     return s
   })
   return gains
+}
+
+/** Fin d'un premier pas : quelques gemmes à chaque fois, pas de cœur ni de coffre. */
+export function recordFirstStepsEnd(): Gains {
+  setState((s0) => ({ ...s0, gems: s0.gems + GEMS_FIRST_STEPS }))
+  return { gems: GEMS_FIRST_STEPS, badges: [], gaugeFilled: false, chest: false }
 }
 
 /** Fin d'une dictée complète : gemmes pour chaque morceau juste, étoile bleue si tout est juste. */
