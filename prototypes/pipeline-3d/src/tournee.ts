@@ -46,6 +46,7 @@ import { Sautiller, VIF, Vivant, vivre } from './vie'
 import { Masque } from './masque'
 import { Voix } from './voix'
 import { PassageMargot } from './passage-margot'
+import { remplirSacoche } from './sacoche'
 import './page.css'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
 import './tri.css'
@@ -421,23 +422,12 @@ $('#longer-d').onclick = () => { if (presX !== null) longer(presX + 2.3) }
 
 // ─── La sacoche (en bas) : les lettres à donner ; on en choisit une, puis on touche à qui la donner ───────────
 function sacoche(): void {
-  const el = $('#sacoche')
-  const lettres = etat.sacoche.filter((o) => o.startsWith('lettre'))
-  el.hidden = !lettres.length
-  el.replaceChildren(...lettres.map((l) => {
-    const b = document.createElement('button')
-    b.className = 'enveloppe' + (l === choisie ? ' choisie' : '')
-    b.dataset.lettre = l
-    // Le nom sur l'enveloppe, en lettres attachées (les fiches ne l'écrivent que pour les lettres de la rue).
-    const nom = textToShow(H, etat, 'nom-sur-enveloppe', VERSION, l)?.texte
-    b.innerHTML = nom ? `<span class="attachee">${nom.replace(/</g, '&lt;')}</span>` : '<span>✉️</span>'
-    b.onclick = () => {
-      choisie = choisie === l ? null : l
-      if (pret) montrerTout()
-      else sacoche()
-    }
-    return b
-  }))
+  // Le nom sur l'enveloppe, en lettres attachées (les fiches ne l'écrivent que pour les lettres de la rue).
+  remplirSacoche($('#sacoche'), etat.sacoche.filter((o) => o.startsWith('lettre')), choisie, (l) => textToShow(H, etat, 'nom-sur-enveloppe', VERSION, l)?.texte, (l) => {
+    choisie = choisie === l ? null : l
+    if (pret) montrerTout()
+    else sacoche()
+  })
 }
 
 // ─── Le mot de Margot (et toute lecture) : l'enfant lit, puis touche le bouton vert ───────────────────────────

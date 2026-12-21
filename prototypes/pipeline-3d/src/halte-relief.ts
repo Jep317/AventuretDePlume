@@ -33,12 +33,15 @@ export const RUISSEAU: [number, number][] = [[19.5, -11.5], [16, -9.6], [11, -8.
 
 // ─── Les chemins ─────────────────────────────────────────────────────────────────────────────────
 /** Les chemins (polylignes [x, z]) : vers le pont (ouest, le long de la voie), vers le débarcadère (sud-ouest,
- *  en descendant), vers la lisière (est, en montant), et de la lisière vers la plage est (sud). */
+ *  en descendant), vers la lisière (est, en montant), de la lisière vers la plage est (sud), et (lot JR) le chemin
+ *  de berge vers la passerelle des castors, en amont. */
 export const CHEMINS: Record<string, [number, number][]> = {
   pont: [[1.8, 0.7], [-4, 0.75], [-10, 0.8], [-17, 0.9], [-21, 1.4], [-24, 3.0]],
   debarcadere: [[-7, 0.85], [-9.5, 3.2], [-13, 6.2], [-18, 9.3], [-23.5, 11.8]],
   lisiere: [[1.8, 0.7], [3.4, -0.6], [6.5, -1.6], [9.5, -2.6], [12.5, -3.4]],
   plage: [[15.5, -2], [17, 2], [18.5, 7], [20, 13], [22, 22], [24, 34]],
+  // Lot JR : le chemin de berge vers la passerelle des castors (amont), après le ponceau, en descendant vers la rivière.
+  passerelle: [[-13, 0.85], [-15.2, -1.5], [-17.5, -3.2], [-20.5, -6.5], [-23.5, -10.5], [-26, -15], [-28, -20]],
 }
 function distSegment(x: number, z: number, a: [number, number], b: [number, number]): [number, number] {
   const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz

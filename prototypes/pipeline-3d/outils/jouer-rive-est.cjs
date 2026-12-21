@@ -1,0 +1,142 @@
+// Le robot de la rive est jouable (lot JR) : il ouvre la page construite (dist-rive-est/rive-est.html) et joue EN
+// TOUCHANT L'ÉCRAN. `--arrivee pont|passerelle|radeau|grottes|crique` : Plume arrive par ce chemin et le moteur la mène à
+// la halte (le panneau du butoir lu de près, les deux lettres dans la sacoche). `--tout` : ensuite la halte entière :
+// la longue-vue (la Grande Lanterne, l'alpage, l'observatoire), le poteau (une lettre choisie, un mauvais bras d'abord,
+// puis le bon ; l'autre lettre), la lisière et retour, le banc (le soir), la station (le mot lu, un mauvais mot, puis
+// « tempête »), Margot prévenue, la fin. À chaque pas : ce qui se touche est dans l'écran, le survol de la souris
+// l'éclaire ; aucune erreur dans la page. Captures dans le dossier donné.
+// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-rive-est.cjs [--arrivee pont] [--tout] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
+const { chromium, devices } = require('playwright')
+const path = require('node:path')
+const fs = require('node:fs')
+
+const args = process.argv.slice(2)
+const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
+const arrivee = val('--arrivee', 'pont')
+const dossier = val('--captures', `/tmp/rive-est-${arrivee}`)
+const mobile = args.includes('--pixel7')
+const [w, h] = val('--taille', '1280x720').split('x').map(Number)
+fs.mkdirSync(dossier, { recursive: true })
+
+;(async () => {
+  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const ctx = await b.newContext(mobile ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
+  const p = await ctx.newPage()
+  const fautes = []
+  p.on('pageerror', (e) => fautes.push(String(e)))
+  p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
+  await p.goto('file://' + path.resolve(__dirname, '../dist-rive-est/rive-est.html') + `#arrivee=${arrivee}&vite=${val('--vite', '6')}&muet`)
+  await p.waitForFunction(() => window.rive, null, { timeout: 120000 })
+  let n = 0
+  const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
+  const etat = () => p.evaluate(() => window.rive.etat())
+  const attendre = (f, arg) => p.waitForFunction(f, arg, { timeout: 240000 })
+  const pret = () => attendre(() => window.rive && window.rive.etat().pret)
+  const verifier = (c, quoi) => { if (!c) throw new Error('RATÉ : ' + quoi); console.log('OK ', quoi) }
+  const toucher = async (vers) => {
+    await pret()
+    await p.waitForTimeout(250)
+    const e = await etat()
+    if (!e.ouverts.includes(vers)) throw new Error(`« ${vers} » ne se touche pas (ouverts : ${e.ouverts})`)
+    const o = await p.evaluate((x) => window.rive.ou(x), vers)
+    if (!o) throw new Error(`« ${vers} » n'est pas dans l'écran`)
+    if (!mobile) {
+      await p.mouse.move(o.x, o.y)
+      await p.waitForTimeout(80)
+      if ((await p.evaluate(() => document.querySelector('#vue').style.cursor)) !== 'pointer') throw new Error(`le survol de « ${vers} » ne l'éclaire pas (en ${Math.round(o.x)},${Math.round(o.y)})`)
+    }
+    if (mobile) await p.touchscreen.tap(o.x, o.y)
+    else await p.mouse.click(o.x, o.y)
+    await attendre((v) => !window.rive.etat().pret || !window.rive.etat().ouverts.includes(v), vers)
+  }
+  const lire = async (nom) => { await attendre(() => window.rive.etat().lecture); await capture(nom); await p.click('#j-ai-lu') }
+  try {
+    await capture('debut')
+    // L'arrivée, jusqu'au panneau du butoir (lu de près), puis la halte en carrefour.
+    await lire('panneau-du-butoir')
+    await pret()
+    let e = await etat()
+    await capture('halte-carrefour')
+    verifier(e.lieu === 'riviere.rive-est' && e.montre === 'riviere.rive-est', `arrivée ${arrivee} : Plume est à la halte`)
+    verifier(e.sacoche.includes('lettre.gisele') && e.sacoche.includes('lettre.anatole'), 'les deux lettres de la rive est sont dans la sacoche')
+    verifier(e.train === (e.voie === 'augustin'), `le petit train au butoir seulement en voie A (voie ${e.voie}, train ${e.train})`)
+    for (const v of ['jouer:regarder-au-loin', 'jouer:poteau-de-l-est', 'attendre:soir', 'foret.lisiere']) verifier(e.ouverts.includes(v), `« ${v} » se touche`)
+    const retour = { pont: 'riviere.rive-ouest', passerelle: 'riviere.hutte', radeau: 'riviere.berge-aux-saules' }[arrivee]
+    if (retour) verifier(e.ouverts.includes(retour), `le chemin du retour (${retour}) se touche`)
+    for (const v of e.ouverts) verifier(await p.evaluate((x) => !!window.rive.ou(x), v), `« ${v} » est dans l'écran`)
+    if (args.includes('--tout')) {
+      // La longue-vue.
+      await toucher('jouer:regarder-au-loin')
+      await attendre(() => window.rive.etat().longueVue)
+      await p.waitForTimeout(1500)
+      await capture('longue-vue')
+      await pret()
+      e = await etat()
+      verifier(e.sait.includes('lanterne.fendue') && !e.longueVue, 'la longue-vue : la Grande Lanterne fendue vue, on revient')
+      // Le poteau : une lettre, un mauvais bras d'abord.
+      await toucher('jouer:poteau-de-l-est')
+      await pret()
+      await capture('poteau')
+      e = await etat()
+      verifier(e.lettres.length === 2, 'la sacoche montre les deux enveloppes au poteau')
+      const adresses = await p.evaluate(() => window.rive.adresses())
+      for (const [i, l] of ['lettre.gisele', 'lettre.anatole'].entries()) {
+        await p.click(`#sacoche [data-lettre="${l}"]`)
+        await pret()
+        const m = `adresse.${l.slice(7)}`
+        if (i === 0) {
+          const faux = ['foret', 'alpage', 'montagne', 'observatoire'].find((c) => c !== adresses[l])
+          await capture('lettre-choisie')
+          await toucher(`case:${m}:${faux}`)
+          await pret()
+          e = await etat()
+          verifier(!e.sait.includes(`chemin.${adresses[l]}`) && e.enCours === m, 'un mauvais bras : rien n’est trouvé, on peut retoucher')
+        }
+        await toucher(`case:${m}:${adresses[l]}`)
+        await pret()
+        e = await etat()
+        verifier(e.sait.includes(`chemin.${adresses[l]}`), `le bon bras pour ${l} (${adresses[l]})`)
+      }
+      verifier(e.joues['chemins-trouves'] === 1, 'les deux chemins trouvés (RE5)')
+      // La lisière et retour.
+      await toucher('foret.lisiere')
+      await pret()
+      e = await etat()
+      await capture('lisiere')
+      verifier(e.montre === 'foret.lisiere' && e.lieu === 'foret.lisiere', 'à la lisière')
+      await toucher('riviere.rive-est')
+      await pret()
+      // Le banc : le soir.
+      await toucher('attendre:soir')
+      await pret()
+      e = await etat()
+      await capture('soir')
+      verifier(e.moment === 'soir' && e.soir > 0.9, 'le soir est tombé')
+      // La station : le mot du professeur, un mauvais mot, puis tempête.
+      await toucher('jouer:le-barometre')
+      await lire('mot-du-professeur')
+      await pret()
+      await capture('barometre')
+      await toucher('case:le-barometre:pluie')
+      await pret()
+      e = await etat()
+      verifier(!e.annoncee && e.enCours === 'le-barometre', 'un mauvais mot : on peut retoucher')
+      await toucher('case:le-barometre:tempete')
+      await attendre(() => window.rive.etat().bulle && window.rive.etat().margot)
+      await capture('margot')
+      await attendre(() => window.rive.etat().fin)
+      e = await etat()
+      await capture('fin')
+      verifier(e.annoncee && e.joues['le-barometre'] === 1, `la tempête annoncée, Margot prévenue (« ${e.finTexte} »)`)
+    }
+    verifier(!fautes.length, 'aucune erreur dans la page' + (fautes.length ? ' : ' + fautes.join(' | ') : ''))
+    console.log(`Rive est (${arrivee}${args.includes('--tout') ? ', tout' : ''}) ${mobile ? 'Pixel 7' : `${w}x${h}`} : tout est bon`)
+  } catch (x) {
+    await capture('erreur').catch(() => {})
+    try { const e = await etat(); console.error(JSON.stringify({ ...e, journal: e.journal.slice(-14) }, null, 1)) } catch {}
+    console.error(fautes.join('\n'))
+    console.error(String(x))
+    process.exitCode = 1
+  }
+  await b.close()
+})()

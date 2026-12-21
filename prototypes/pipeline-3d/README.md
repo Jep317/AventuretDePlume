@@ -1578,3 +1578,27 @@ Fiches : `src/adventure/histoire/rive-est.ts` (moments et défis), éléments et
 - **Grottes** : seule Mamie ouvre la galerie (la capacité « éclairer » n'ouvre plus rien) ; RD1 « Il fait trop noir… »
   dans `entree-des-grottes`, avant la cloche.
 - Répliques RE1 à RE8 et RD1, adresses, mot du professeur, panneau : PROPOSÉS, à relire en jeu.
+
+### La rive est jouable : la halte et la lisière (lot JR, 21/12)
+
+Page `rive-est.html` (`src/rive-est.ts`), branchée sur le moteur de la rive est (lot RM). Robot : `outils/jouer-rive-est.cjs
+--arrivee pont|passerelle|radeau|grottes|crique [--tout] [--pixel7]`.
+- **D'où l'on vient** (`src/rive-est-depart.ts`, test `rive-est-depart.test.ts`) : pour chacune des cinq arrivées, le
+  moteur joue la partie pas à pas (comme les tests des fiches) jusqu'au dernier pas, que la page joue elle-même (un
+  `aller`, ou l'issue du geste en cours : la sortie de la galerie, l'amarre larguée). PIÈGE : l'explorateur (`search`)
+  avec un but lointain sur la tranche 3 a pris 12 Go et a été tué ; on ne s'en sert que pour finir le prologue.
+- **Le monde de la halte** est sorti de `halte.ts` au deuxième usage : `src/halte-monde.ts` (terrain, eaux, arbres,
+  Grande Lanterne, aiguille du baromètre, cibles de la longue-vue). La page du décor reste un banc d'essai.
+- **La sacoche** à l'écran est commune au deuxième usage : `src/sacoche.ts` (tournée : noms ; rive est : adresses).
+- **Le panneau du butoir** (« Fin de la ligne… », case des fiches) manquait au modèle : corrigé à la source
+  (`atelier/objets/halte_butoir.py` : piquet, planche, étiquette et zone `panneau`). `bpy` s'installe ici en 2 min.
+- **Le chemin de berge vers la passerelle** (amont) est ajouté à `halte.lieu.json` (`riviere.hutte`) et à
+  `CHEMINS.passerelle` : il quitte la voie après le ponceau et descend vers la rivière, au nord-ouest.
+- Propres à la page (à rendre communs s'ils reviennent) : les zones au sol des fichiers de lieu posées sur le relief
+  (`surLeSol`) ; les étiquettes d'un objet changées en zones à toucher (les mots du baromètre) ; le ciel qui passe au
+  soir (le banc : `attendre` jusqu'au soir) ; Margot qui arrive et repart en volant (`EnVol`).
+- La caméra montre ce qui se touche : toute la clairière au carrefour, le poteau de près quand une lettre est en main,
+  la station pendant son geste. Après une mauvaise réponse (bras, mot), le geste reste ouvert : on retouche.
+- Limites : l'île du lac et son fanal (voie B, à la longue-vue) ne sont pas dans ce décor (un temps seulement) ; Mamie
+  n'est pas montrée à la sortie des grottes, ni le bateau à la crique (lots JD, JE) ; les chemins qui quittent la page
+  (pont, débarcadère, passerelle, crique, grottes) finissent la page ; intertitres des arrivées et fin PROPOSÉS.
