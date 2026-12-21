@@ -1,0 +1,1 @@
+{"id":"riviere_berges","nom":"Les berges de la rivière","genre":"objet","images":{"":"riviere_berges.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":40,"triangles":60,"os":0,"image":[2048,2048],"formes":5,"blender":"5.3.1","glb":5420,"png":139424,"secondes":5.0},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.597}}

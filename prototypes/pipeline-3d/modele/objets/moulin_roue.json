@@ -1,0 +1,1 @@
+{"id":"moulin_roue","nom":"La roue du moulin","genre":"objet","images":{"":"moulin_roue.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":554,"triangles":912,"os":0,"image":[512,512],"formes":49,"blender":"5.3.1","glb":56712,"png":2636,"secondes":0.6},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.456}}

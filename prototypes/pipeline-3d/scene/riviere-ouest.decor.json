@@ -1,0 +1,217 @@
+{
+ "lieu": "riviere.rive-ouest",
+ "note": "La rive ouest et le pont du moulin (lot PC). La rivière coule de -z (amont : rapide, hutte, barrage) vers +z (aval : saules, mer) ; le pont va le long de x en z = 0 (ouest -x : moulin, chemin de la place, gare ; est +x : halte, forêt). Un seul pont : la voie du petit train côté amont (z = -0,45), le passage des piétons surélevé côté aval (z = 0,86). Le terrain, l'eau, les arbres et le lointain sont faits par la page (src/riviere-relief.ts) ; « modele.* » : les arbres que la page répète. États du pont : emporte, planches-1 à 5, repare.",
+ "decor": [
+  {
+   "id": "pont",
+   "objet": "pont",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "casse",
+   "objet": "pont_casse",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "repare",
+   "objet": "pont_repare",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "planche.1",
+   "objet": "pont_planche",
+   "en": [
+    -1.4,
+    0.86
+   ],
+   "y": 0.29
+  },
+  {
+   "id": "planche.2",
+   "objet": "pont_planche",
+   "en": [
+    -0.7,
+    0.86
+   ],
+   "y": 0.29
+  },
+  {
+   "id": "planche.3",
+   "objet": "pont_planche",
+   "en": [
+    0.0,
+    0.86
+   ],
+   "y": 0.29
+  },
+  {
+   "id": "planche.4",
+   "objet": "pont_planche",
+   "en": [
+    0.7,
+    0.86
+   ],
+   "y": 0.29
+  },
+  {
+   "id": "planche.5",
+   "objet": "pont_planche",
+   "en": [
+    1.4,
+    0.86
+   ],
+   "y": 0.29
+  },
+  {
+   "id": "pile.1",
+   "objet": "pont_planche",
+   "en": [
+    -7.63,
+    -2.32
+   ],
+   "y": 0.0,
+   "lacet": 1.491
+  },
+  {
+   "id": "pile.2",
+   "objet": "pont_planche",
+   "en": [
+    -7.6,
+    -2.28
+   ],
+   "y": 0.06,
+   "lacet": 1.611
+  },
+  {
+   "id": "pile.3",
+   "objet": "pont_planche",
+   "en": [
+    -7.57,
+    -2.3
+   ],
+   "y": 0.12,
+   "lacet": 1.531
+  },
+  {
+   "id": "pile.4",
+   "objet": "pont_planche",
+   "en": [
+    -7.63,
+    -2.32
+   ],
+   "y": 0.18,
+   "lacet": 1.651
+  },
+  {
+   "id": "pile.5",
+   "objet": "pont_planche",
+   "en": [
+    -7.6,
+    -2.28
+   ],
+   "y": 0.24,
+   "lacet": 1.571
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    -8.55,
+    0
+   ]
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    -14.55,
+    0
+   ]
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    -20.55,
+    0
+   ]
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    8.55,
+    0
+   ]
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    14.55,
+    0
+   ]
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    20.55,
+    0
+   ]
+  },
+  {
+   "id": "train",
+   "objet": "petit_train",
+   "en": [
+    -8.5,
+    -0.45
+   ],
+   "y": 0.16
+  },
+  {
+   "id": "moulin",
+   "objet": "moulin",
+   "en": [
+    -6.5,
+    -3.0
+   ]
+  },
+  {
+   "id": "roue",
+   "objet": "moulin_roue",
+   "en": [
+    -3.7,
+    -4.3
+   ],
+   "y": -0.55
+  },
+  {
+   "id": "modele.sapin",
+   "objet": "arbre_sapin",
+   "en": [
+    0,
+    -200
+   ]
+  },
+  {
+   "id": "modele.arbre",
+   "objet": "village_arbre",
+   "en": [
+    0,
+    -200
+   ]
+  },
+  {
+   "id": "village",
+   "objet": "riviere_village",
+   "en": [
+    -31,
+    0.1
+   ]
+  }
+ ]
+}

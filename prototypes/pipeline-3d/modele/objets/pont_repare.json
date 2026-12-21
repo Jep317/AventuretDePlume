@@ -1,0 +1,1 @@
+{"id":"pont_repare","nom":"Le milieu du pont réparé","genre":"objet","images":{"":"pont_repare.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":224,"triangles":336,"os":0,"image":[512,512],"formes":28,"blender":"5.3.1","glb":24768,"png":3184,"secondes":0.4},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.368}}

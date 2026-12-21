@@ -985,3 +985,30 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
 - Propre à la scène : `src/passage-margot.ts` (entrer par la porte de la poste, planer, lâcher le mot qui tombe en voletant, repartir) ; dans `arrivee.ts`, `coupDeVent()` et la vue `vent`.
 - Leçon : un message écrit par un personnage doit avoir une raison d'être écrit (il ne peut pas parler, il ne peut pas rester) ; sinon l'enfant se demande pourquoi on ne le lui dit pas.
 - Limites : pas de décollage ni d'atterrissage dessinés (on part et on finit en l'air) ; les ailes battent au rythme du mouvement « battre » de l'atelier, pas plus vite en vol.
+
+### La rive ouest et le pont du moulin (lot PC du pont, 21/12) : le relief
+
+Page `riviere.html` (`src/riviere.ts`), décor `scene/riviere-ouest.decor.json`. D'abord une maquette du pont et de la voie
+du petit train, montrée à Jérémie avant le reste du décor (il voulait un visuel cohérent pont + train).
+
+- **RÈGLE DU RELIEF** (Jérémie, 21/12 13 h 19, pour TOUS les tableaux en plein air) : jamais de grande plaine plate.
+  On est sur une île : des niveaux différents au premier plan, derrière et entre les rives ; de l'eau qu'on voit
+  couler ; un lointain visible (collines, montagnes, la mer). Un plan large se juge aussi sur son arrière-plan.
+- *Généralisé* : **`src/relief.ts`** (commun) : `terrain(hauteur, teinte, zone)` tire un terrain en facettes d'une
+  fonction `hauteur(x, z)` et d'une fonction de teinte (couleur par triangle selon hauteur, pente, bruit) ; un second
+  terrain à grand pas fait le lointain (`trou` : il s'enfonce sous le terrain fin) ; `bruit`, `doux`, `semer`,
+  `rochers` et `bosquet` (une forme répétée : InstancedMesh). La forme d'un lieu est dans son propre fichier
+  (`src/riviere-relief.ts` : rivière qui serpente, rapide en amont, collines, montagnes, île qui descend à la mer) ;
+  près des objets de l'atelier, des **zones planes** gardent leurs mesures (têtes du pont, moulin, voie en tranchée).
+  Les arbres proches sont des copies des modèles du décor (`modele.*`), posées à la hauteur du terrain.
+- *Réutilisé* : `src/eau.ts` du lot PD (nappe, écume) pour la rivière, l'écume du rapide et le sillage des piles.
+- *Le pont* (Jérémie, 13 h 21) : un seul pont, la voie côté amont, le **passage des piétons surélevé de 25 cm** côté aval,
+  séparé par une petite barrière, relié à un chemin sur chaque rive (le chemin monte de 30 cm en arrivant). Les cinq
+  planches de l'énigme sont celles du passage (assez petites pour Plume) ; la voie et les barrières neuves viennent avec
+  « réparé » : le train ne passe qu'alors. Constantes communes : `atelier/objets/_riviere.py` et `pont.py`.
+- *Ce qui a coûté* : la page de la maquette était juste (pont, train), mais plate : refaire le sol en relief. Le terrain
+  n'ajoute presque rien au poids (calculé dans la page) ; l'ancienne berge peinte de l'atelier (2048²) est retirée.
+- *La rivière* (Jérémie, 13 h 38) : jamais en ligne droite ; elle **naît sur le flanc de la montagne** et en descend par
+  des marches (`RAPIDES` : [z, hauteur], de plus en plus hautes vers la source). Chaque marche = un ruban `chute`
+  (eau vive blanche) + un ruban `ecume` en aval + des rochers. Le niveau de l'eau reste sous les berges (`nv`).
+- *Propre à la scène* : la forme du vallon, les cadrages, la tranchée de la voie.
