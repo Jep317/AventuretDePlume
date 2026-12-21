@@ -1415,3 +1415,42 @@ joué en entier, retour de la caméra) : OK en 1280x720 et 915x412. Page : 2,9 M
 - *Limites* : la voie s'arrête au bord de la vallée à l'ouest (le pont est hors de la page) ; l'observatoire se voit par
   son dôme (sa colline cache le bas) ; le nom de la halte n'existe pas dans les fiches (étiquette vide) ; Plume ne fait
   pas encore le geste de regarder (posée devant la longue-vue).
+
+### La berge aux saules et le radeau des écureuils (lot RS de la rive est, 21/12)
+
+Page `berge.html` (`src/berge.ts`), décor `scene/berge.decor.json`, lieu `scene/berge.lieu.json` (`riviere.berge-aux-saules`).
+Solution C du pont (moments `berge-aux-saules`, `poser-un-tronc`, `attacher-avec-la-corde` / `-des-lianes`,
+`pousser-le-radeau` de `histoire/pont.ts`), en décor seulement : le tableau jouable (lot JC) branchera le moteur.
+- *Le lieu est dans le monde de la rivière* : pas de nouveau terrain, la page monte `riviere-monde.ts` (pont, moulin, rapides,
+  montagne) et la berge est en aval du pont, rive ouest. Le relief propre à la berge est dans **`src/berge-relief.ts`** :
+  une grève de galets au ras de l'eau puis une pente douce (24°) qui remonte, l'encoche du débarcadère en face, deux sentiers
+  (vers le chemin du pont, vers le chemin de l'est). `riviere-relief.ts` l'appelle (deux lignes) en lui passant le niveau de
+  l'eau. *Leçon* : un nouveau lieu dans un monde déjà fait = une retouche locale de `hauteur(x, z)` dans son propre
+  fichier, pas un nouveau terrain ; tout le reste (eau, rapides, lointain) vient tout seul et le plan large garde la
+  montagne. Un rocher du monde (`riviere-monde.ts`) a été déplacé : il était sous le débarcadère.
+- *Objets* (`atelier/objets/_berge.py` pour les mesures) : `berge_tronc` (le même tronc ×4, prises `porter.*` comme la
+  planche du lot PE), `berge_chantier` (deux rondins, emplacements `place.1-4` de la berge vers l'eau, zone `radeau`, places
+  plume / noisette / moka), `berge_attache` et `berge_attache_lianes` (même forme, deux couleurs), `berge_lianes` (brassée +
+  lianes qui pendent, zone `lianes`), `berge_plan` (écorce de bouleau sur un chevalet : dessin farfelu SANS MOT, étiquette
+  `texte` remplie par le défi `plan-du-radeau`, P1/P3/P5), `berge_debarcadere` (ponton, bitte, escalier ; places radeau, plume).
+  Repris : `hutte_saule`, `hutte_roseaux`, fleurs, fougères, buissons, libellules, papillons, `quai_corde` (la corde du
+  Capitaine, montrée seulement si Plume l'a).
+- *Propre à la scène* : `src/radeau.ts` : les états du moteur (vide, troncs-1…4, attache, a-l-eau, au-ponton), la poussée
+  (glisse sur les rondins, bascule un peu, flotte), la **dérive** (le courant l'emporte vers l'aval au milieu, il accoste au
+  ponton ; 11 s ; retour = même trajet à l'envers, `traverser(u, 'ouest')`), `dessus()` pour qui monte dessus.
+- **Commun, maintenir appuyé : `src/maintenir.ts`** (lianes, radeau ; prévu pour la cloche des grottes). La page dit ce qui se
+  touche et ce que fait l'avance (0 à 1). Une jauge discrète (anneau blanc qui se remplit, AU-DESSUS du doigt sur écran
+  tactile) ; rien ne brille sur la chose ; lâché trop tôt, l'avance redescend doucement ; la caméra ne tourne pas pendant
+  l'appui. À la souris, le curseur devient une main ouverte au survol de ce qui se maintient (survol léger, règle de
+  Jérémie). *Piège* : sur un moteur lent, borner le pas de temps à 0,1 s faisait durer le geste trois fois plus : 0,25 s.
+- *Robot* : `node outils/jouer-berge.cjs [dossier] [--taille 915x412] [--doigt]` : quatre troncs touchés, lianes lâchées trop
+  tôt (l'avance doit redescendre) puis tenues, radeau poussé, dérive, amarré. `--doigt` : un vrai doigt (CDP
+  `Input.dispatchTouchEvent`) ; des `PointerEvent` fabriqués cassent `setPointerCapture` d'OrbitControls.
+- *Limites* : poser un tronc se fait d'un toucher (le geste porter-poser du lot PE n'est pas joué ici : au lot JC) ; Noisette
+  et Moka absents (places seulement) ; le texte du plan revient à la ligne où il peut (« 3. » en fin de ligne en P1) ;
+  page de 3,5 Mo (1,6 Mo gzip).
+- *Retour de Jérémie (21/12, 21 h 50)* : en tournant la vue, la caméra passait sous le sol (on voyait la mer plate par
+  en dessous) et les saules de la rive est bouchaient la vue. **Commun : `garderAuDessus(position, sol)`** dans
+  `relief.ts` (la caméra reste 35 cm au-dessus du terrain et de l'eau, à appeler à chaque image) + `maxPolarAngle` ;
+  à reprendre dans les autres pages en plein air (rive ouest, pont) qui ont le même défaut. Les saules sont posés hors
+  des axes des vues.
