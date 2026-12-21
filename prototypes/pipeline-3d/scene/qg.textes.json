@@ -14,7 +14,7 @@
   { "case": 11, "id": "moka", "nom": "Moka" }
  ],
  "dernier_mot": "le mot des loirs (ils dorment), case 12",
- "lieux": { "port": "le port", "remise": "la remise", "boulangerie": "la boulangerie", "barrage": "le barrage", "alpage": "l'alpage", "observatoire": "l'observatoire" },
+ "lieux": { "port": "le port", "remise": "la remise", "boulangerie": "la boulangerie", "riviere": "la rivière", "alpage": "l'alpage", "observatoire": "l'observatoire" },
  "mots": "à écrire",
  "appels": "à écrire"
 }

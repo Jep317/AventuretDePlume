@@ -26,7 +26,7 @@ def case_x(k):
 
 # Les lieux de la nuit, en coordonnées du schéma (px) : ce sont les emplacements où l'on pose les portraits.
 LIEUX = {
-    'port': (330, 585), 'remise': (205, 560), 'boulangerie': (495, 470), 'barrage': (605, 195),
+    'port': (330, 585), 'remise': (205, 560), 'boulangerie': (495, 470), 'riviere': (605, 195),
     'alpage': (770, 120), 'observatoire': (900, 75),
 }
 QG = (320, 392)                                  # la poste, d'où l'on regarde

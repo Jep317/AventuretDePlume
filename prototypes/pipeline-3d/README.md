@@ -1372,7 +1372,7 @@ raccrocher un portrait ; lire un mot d'aide et un appel ; Margot par la fenêtre
   `bezier()`), sans un mot ; noms des lieux, mots des aides (bande de liège, un par crochet) et petits mots d'appel sont
   des étiquettes. Zones `lieu.<id>` (où l'on pose), `case.k` (raccrocher), `mot.k`, `appel.k` ; accroches `crochet.k`
   (le portrait `qg_pion` y pend par `sur`/`accroche`). Lieux de la nuit = ids des postes pour le moteur (port, remise,
-  boulangerie, barrage, alpage, observatoire).
+  boulangerie, riviere, alpage, observatoire ; les postes du moteur TM).
 - **Poser sur un lieu sans geste de Plume** : on touche le portrait (il se soulève et se balance : on sait qu'on le
   tient), puis un lieu ; il y va en arc et se range autour du rond. Toucher un portrait déjà posé = son lieu (les portraits
   couvrent le rond). Pas `Emplacements` (une seule chose par place) : ici plusieurs portraits par lieu.
