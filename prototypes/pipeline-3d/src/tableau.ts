@@ -26,8 +26,8 @@ export interface FicheObjet {
   places?: Record<string, { en: [number, number]; lacet: number; main?: 'L' | 'R'; assise?: number; y?: number }>
   /** Les parties qu'on touche pour agir (porte d'une façade, bras d'un poteau) : boîtes dans le repère de l'objet. */
   zones?: Record<string, { centre: [number, number, number]; demi: [number, number, number] }>
-  /** Les points où s'accroche un autre objet (drapeau d'une boîte, lettre coincée) : repère de l'objet, angles x, y, z. */
-  accroches?: Record<string, { centre: [number, number, number]; tourne: [number, number, number] }>
+  /** Où un objet est accroché sur celui-ci sans geste (lettre du filet, drapeau d'une boîte) : repère du meuble ; dessus (+y) vers normale, haut (-z) vers haut. */
+  accroches?: { nom: string; centre: [number, number, number]; normale: [number, number, number]; haut: [number, number, number] }[]
 }
 
 /** Comment une main prend un objet (déclaré par l'atelier, atelier/objets/*.py). Selon le genre :

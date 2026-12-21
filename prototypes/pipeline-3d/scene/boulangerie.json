@@ -1,0 +1,14 @@
+{
+  "nom": "La boulangerie de Rosalie, vue de la rue : la vitrine ouverte sur la boutique, la lettre posée sur le rebord de la fenêtre de la cuisine",
+  "unite": "mètre (x vers la droite de l'image, y vers le haut, z vers le spectateur) ; lacet : 0 = tourné vers le spectateur",
+  "meubles": [
+    { "id": "boulangerie", "objet": "boulangerie", "en": [0, 0] }
+  ],
+  "objets": [
+    { "id": "lettre", "objet": "lettre", "sur": "boulangerie", "en": [0.1, 0.0] }
+  ],
+  "personnages": [
+    { "id": "plume", "modele": "plume", "en": [-0.5, 0.72], "lacet": -2.2 }
+  ],
+  "jeu": 0.002
+}

@@ -19,6 +19,6 @@ def decrire():
         o.forme(C(f'oreille{s}', None, V(0.16, 0.18, 0.06 + 0.045 * s), V(0.17, 0.235, 0.06 + 0.06 * s), 0.03, 0.004, couleur=K['roux'], plat=0.4, face=V(1, 0, 0)))
         o.forme(C(f'yeux{s}', None, V(0.235, 0.14, 0.07 + 0.03 * s - 0.008), V(0.237, 0.14, 0.07 + 0.03 * s + 0.008), 0.003, couleur=K['oeil']))
     o.forme(E('patte', None, V(0.2, 0.03, 0.1), V(0.06, 0.03, 0.035), couleur=K['clair'], maille=0.3))
-    o.accroche('queue', [-0.18, 0.06, 0.06])
+    o.accroche('queue', [-0.18, 0.06, 0.06], normale=(0, 1, 0), haut=(0, 0, -1))
     o.zone('chat', [0.04, 0.12, 0.03], [0.28, 0.14, 0.18])
     return o

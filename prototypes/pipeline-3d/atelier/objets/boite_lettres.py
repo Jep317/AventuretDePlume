@@ -41,7 +41,7 @@ def faire(ident, nom, fente, drapeau=True, image=256):
         o.forme(Bo('drapeau', None, V(lx + 0.008, cy + 0.08, -0.07), V(0.004, 0.03, 0.04), couleur=K['drapeau']))
     else:
         o.forme(E('pivot', None, V(lx + 0.006, cy, 0.0), V(0.012, 0.012, 0.012), couleur=K['metal'], maille=0.3))
-        o.accroche('drapeau', [lx + 0.016, cy, 0.0])
+        o.accroche('drapeau', [lx + 0.016, cy, 0.0], normale=(0, 1, 0), haut=(0, 0, -1))
     # Les prises : la fente (on y glisse une lettre tenue en pince : point d'entrée, direction pour
     # entrer, largeur et hauteur de l'ouverture) et la poignée de la porte (prise en pince).
     o.prise('fente', 'fente', centre=[0, FENTE, lz], entree=[0, 0, -1], largeur=0.2, hauteur=0.014)

@@ -380,11 +380,13 @@ class Objet(Ouvrage):
         ce que le toucher fait (aller ailleurs, regarder dessous) se décide dans la scène, pas ici."""
         self.info.setdefault('zones', {})[nom] = dict(centre=[round(float(x), 4) for x in centre], demi=[round(float(x), 4) for x in demi])
 
-    def accroche(self, nom, centre, tourne=(0, 0, 0)):
-        """Un point où le jeu accroche un autre objet (le drapeau d'une boîte aux lettres, une lettre coincée
-        dans un arbre) : `centre` dans le repère de l'objet, `tourne` (angles x, y, z en radians) l'orientation
-        de l'objet accroché. Ce qui est accroché suit l'objet et peut bouger seul (le drapeau qui se lève)."""
-        self.info.setdefault('accroches', {})[nom] = dict(centre=[round(float(x), 4) for x in centre], tourne=[round(float(x), 4) for x in tourne])
+    def accroche(self, nom, centre, normale=(0, 0, 1), haut=(0, 1, 0)):
+        """Où un objet est accroché sur celui-ci (repère de l'objet) : il y tient sans geste et le suit, le dessus
+        (+y de l'objet accroché) tourné vers `normale`, son haut (-z) vers `haut`. Né au filet du bout du quai
+        (lot I, la lettre prise) et, en même temps, à la rue (lot H : le drapeau des boîtes qui se lève, la lettre
+        du tilleul, la queue du chat) : normale (0, 1, 0) et haut (0, 0, -1) gardent le sens de l'objet accroché.
+        Dans un fichier de décor : { "sur": id, "accroche": nom } (src/decor.ts)."""
+        self.info.setdefault('accroches', []).append(dict(nom=nom, centre=[float(x) for x in centre], normale=[float(x) for x in normale], haut=[float(x) for x in haut]))
 
     def decor(self):
         """Un décor (un lieu entier) : le jeu ne lui fait pas porter d'ombre, il la reçoit."""

@@ -9,7 +9,8 @@
 // « sur » + « accroche » : l'objet est accroché à un autre (son id) au point déclaré par l'atelier (o.accroche) et le
 // suit (le drapeau d'une boîte aux lettres, une lettre coincée dans le tilleul) ; « en » est alors ignoré.
 // Un fichier de décor peut aussi dire ses sorties (lot H, pour la navigation) : { decor: [...], sorties: [...] }.
-import type { DefTableau, Objet, Tableau } from './tableau'
+import { Matrix4, Vector3, type Quaternion } from 'three'
+import type { DefTableau, FicheObjet, Objet, Tableau } from './tableau'
 
 export interface Decor { objet: string; en: [number, number]; y?: number; lacet?: number; echelle?: number; scene?: string; id?: string; sur?: string; accroche?: string }
 /** Une sortie d'un lieu : on touche la `zone` du meuble `touche` (sans zone : le meuble entier) pour aller `vers` un lieu,
@@ -38,11 +39,11 @@ export function placer(T: Tableau, decor: Decor[]): Pose[] {
     if (d.sur) {
       // Accroché : enfant de l'objet qui le porte, au point et dans le sens déclarés par l'atelier.
       const p = T.meubles.get(d.sur)
-      const a = p?.fiche.accroches?.[d.accroche ?? '']
+      const a = p?.fiche.accroches?.find((x) => x.nom === d.accroche)
       if (!p || !a) throw new Error(`« ${ident(d, i)} » : pas d'accroche « ${d.accroche} » sur « ${d.sur} »`)
       p.racine.add(o.racine)
       o.position.set(...a.centre)
-      o.racine.rotation.set(...a.tourne)
+      orienter(o.racine.quaternion, a)
       o.racine.scale.setScalar((d.echelle ?? 1) / (p.racine.scale.x || 1))
     }
     return { d, o, y: o.position.y, phase: i * 1.7 }
@@ -74,10 +75,15 @@ export function animer(liste: Pose[], t: number, decale?: (p: Pose) => [number, 
   }
 }
 
+/** Le sens d'un objet accroché (fiche.accroches, atelier o.accroche) : son dessus (+y) sur la normale, son haut (-z) sur « haut ». */
+export function orienter(q: Quaternion, a: NonNullable<FicheObjet['accroches']>[number]): Quaternion {
+  const n = new Vector3(...a.normale).normalize(), h = new Vector3(...a.haut).normalize()
+  return q.setFromRotationMatrix(new Matrix4().makeBasis(h.clone().cross(n), n, h.clone().negate()))
+}
+
 /** Un drapeau de boîte aux lettres (ou tout ce qui pivote sur son accroche) : `k` de 0 (baissé) à 1 (levé).
  *  L'objet accroché tourne autour de son origine, l'axe x de l'accroche ; l'atelier le fabrique baissé. */
 export function lever(p: Pose, k: number, angle = Math.PI / 2): void {
-  const a = p.o.racine.parent && p.d.sur ? 1 : 0
-  if (!a) return
-  p.o.racine.rotation.x = (p.o.racine.userData.x0 ??= p.o.racine.rotation.x) + angle * Math.min(1, Math.max(0, k))
+  if (!p.d.sur) return
+  p.o.racine.rotation.x = angle * Math.min(1, Math.max(0, k))
 }

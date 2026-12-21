@@ -25,7 +25,7 @@ def decrire():
     for i in range(6):
         a = i * np.pi / 3
         o.forme(Cy(f'pied{i}', None, V(0.5 * np.cos(a), 0, 0.5 * np.sin(a)), V(0.5 * np.cos(a), 0.22, 0.5 * np.sin(a)), 0.03, couleur=K['banc'], cotes=6))
-    o.accroche('lettre', list(FOURCHE + V(-0.05, 0.12, 0.08)), (1.25, 0.0, 0.35))
+    o.accroche('lettre', list(FOURCHE + V(-0.05, 0.12, 0.08)), normale=(np.float64(-0.343), np.float64(0.296), np.float64(0.891)), haut=(np.float64(0.0), np.float64(0.949), np.float64(-0.315)))
     o.place('perchoir', [-0.5, 0.42], 0.3, y=1.98)
     o.zone('tilleul', [0, 2.2, 0], [1.4, 1.6, 1.4])
     return o
