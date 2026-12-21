@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { DEFAULT_DICTEES } from '../data/dictees'
 import { byOrder } from '../map/activities'
-import { BADGES, CHEST_GEMS, GEMS_BLUE_STAR, GEMS_PER_DICTATION_PART, GEMS_PER_STAR, HEARTS_BLUE_STAR, HEARTS_CHALLENGE, HEARTS_MAX, HEARTS_TRAINING } from '../data/rewards'
+import { BADGES, CHEST_GEMS, GEMS_BLUE_STAR, GEMS_PER_DICTATION_PART, GEMS_PER_STAR, HEARTS_BLUE_STAR, HEARTS_CHALLENGE, HEARTS_MAX, HEARTS_READING, HEARTS_TRAINING } from '../data/rewards'
 import { earnsBlueStar, plainText } from '../engine/dictation'
 import { ALL_KEYS, COLOR_PRICE, ITEMS, SHARED_ITEMS, fits, keyOf, normalizeKey, onePerSlot, parseKey } from '../data/wardrobe'
 import { COMPANION_BY_ID, COMPANION_COLOR_PRICE, DEFAULT_COMPANION, baseColor, colorKey, isCompanion, isCompanionColor, type CompanionId } from '../data/companions'
@@ -539,6 +539,7 @@ export function recordDictationEnd(dicteeId: string, results: boolean[]): Gains 
 
 /**
  * Fin d'une lecture à voix haute : étoiles (selon l'aide de Plume), gemmes,
+ * cœurs de la maison (HEARTS_READING)
  * et un coffre la première fois que la lecture est terminée.
  */
 export function recordReadingEnd(id: string, stars: number): Gains & { newBest: boolean } {
@@ -553,9 +554,10 @@ export function recordReadingEnd(id: string, stars: number): Gains & { newBest: 
       pendingChests: s0.pendingChests + (first ? 1 : 0),
       progress: { ...s0.progress, [id]: { ...p, bestStars: Math.max(p.bestStars, stars), challengesDone: p.challengesDone + 1 } },
     }
-    const r = awardBadges(s, ['reader'])
+    const h = addHearts(s, HEARTS_READING)
+    const r = awardBadges(h.s, ['reader'])
     s = r.s
-    gains = { gems, badges: r.newBadges, gaugeFilled: false, chest: first, newBest: stars > p.bestStars }
+    gains = { gems, badges: r.newBadges, gaugeFilled: false, chest: first, newBest: stars > p.bestStars, hearts: h.hearts, heartsFull: h.heartsFull }
     return s
   })
   return gains

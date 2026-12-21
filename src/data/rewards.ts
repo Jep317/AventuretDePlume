@@ -34,4 +34,5 @@ export const GEMS_BLUE_STAR = 10
 export const HEARTS_MAX = 20
 export const HEARTS_TRAINING = 1 // jauge d'entraînement remplie (à chaque tour)
 export const HEARTS_CHALLENGE = 2 // défi terminé
+export const HEARTS_READING = 2 // lecture à voix haute terminée
 export const HEARTS_BLUE_STAR = 5 // grande dictée entièrement réussie
