@@ -56,9 +56,9 @@ import './arrivee.css'
 import './gestes-pont.css'
 
 const ENFANTS = ['leo', 'lola', 'lili', 'lino', 'lulu']
-const GLB = import.meta.glob(['../modele/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}.glb', '../modele/plume/sacoche.glb', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant,hutte,vieux_plan,place_papillon,boulangerie,lettre}.glb', '../modele/objets/{hutte,boulangerie,ile}_*.glb', '../modele/objets/quai_{pot_fleurs,reverbere,banc,tonneau,panier_poissons}.glb', '../modele/objets/grenier*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}.png', '../modele/plume/sacoche.png', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant,hutte,vieux_plan,place_papillon,boulangerie,lettre}.png', '../modele/objets/{hutte,boulangerie,ile}_*.png', '../modele/objets/quai_{pot_fleurs,reverbere,banc,tonneau,panier_poissons}.png', '../modele/objets/grenier*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}.json', '../modele/plume/sacoche.json', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant,hutte,vieux_plan,place_papillon,boulangerie,lettre}.json', '../modele/objets/{hutte,boulangerie,ile}_*.json', '../modele/objets/quai_{pot_fleurs,reverbere,banc,tonneau,panier_poissons}.json', '../modele/objets/grenier*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}.glb', '../modele/plume/sacoche.glb', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant,hutte,vieux_plan,place_papillon,boulangerie,lettre,chaise}.glb', '../modele/objets/{hutte,boulangerie,ile}_*.glb', '../modele/objets/quai_{pot_fleurs,reverbere,banc,tonneau,panier_poissons}.glb', '../modele/objets/grenier*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}.png', '../modele/plume/sacoche.png', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant,hutte,vieux_plan,place_papillon,boulangerie,lettre,chaise}.png', '../modele/objets/{hutte,boulangerie,ile}_*.png', '../modele/objets/quai_{pot_fleurs,reverbere,banc,tonneau,panier_poissons}.png', '../modele/objets/grenier*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}/{plume,augustin,firmin,brindille,copeau,rosalie,leo,lola,lili,lino,lulu}.json', '../modele/plume/sacoche.json', '../modele/objets/{arbre_sapin,riviere_village,pont,pont_planche,pont_ratelier,poteau_notice,pont_repare,pont_casse,voie_ferree,petit_train,moulin,moulin_roue,village_arbre,pont_poutres,pont_poutre,pont_pietons,moulin_lucarne_battant,hutte,vieux_plan,place_papillon,boulangerie,lettre,chaise}.json', '../modele/objets/{hutte,boulangerie,ile}_*.json', '../modele/objets/quai_{pot_fleurs,reverbere,banc,tonneau,panier_poissons}.json', '../modele/objets/grenier*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
@@ -1243,13 +1243,23 @@ const rayon = new Raycaster()
 let appui: { x: number; y: number } | null = null
 const versRayon = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera) }
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
-canvas.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; versRayon(e); canvas.style.cursor = nav.survoler(pret && touche ? rayon : null) ? 'pointer' : '' })
-canvas.addEventListener('pointerleave', () => { nav.survoler(null); canvas.style.cursor = '' })
-canvas.addEventListener('pointerup', (e) => {
-  if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8 || !pret || !touche) return
+// Au grenier, ce que le puzzle ne prend pas peut faire une farce (le bric-à-brac, juste pour le plaisir), même pendant
+// qu'on parle ; jamais dans le noir d'un changement de lieu.
+const farcesOuvertes = () => ici === 'riviere.grenier' && noir < 0.5
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse') return
   versRayon(e)
-  const t = nav.toucher(rayon)
-  if (t) touche(t)
+  const n = !!nav.survoler(pret && touche ? rayon : null)
+  const f = GR.farces.survoler(!n && farcesOuvertes() ? rayon : null)
+  canvas.style.cursor = n || f ? 'pointer' : ''
+})
+canvas.addEventListener('pointerleave', () => { nav.survoler(null); GR.farces.survoler(null); canvas.style.cursor = '' })
+canvas.addEventListener('pointerup', (e) => {
+  if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
+  versRayon(e)
+  const t = pret && touche ? nav.toucher(rayon) : null
+  if (t) touche!(t)
+  else if (farcesOuvertes()) { const f = GR.farces.toucher(rayon); if (f) noter(`farce du grenier : ${f}`) }
 })
 
 // ─── L'image ─────────────────────────────────────────────────────────────────────────────────────
@@ -1352,6 +1362,9 @@ window.pont = {
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
   ordre: () => [...ORDRE],
   paires: () => PAIRES.map((x) => [...x]),
+  /** Le bric-à-brac du grenier : les farces, où toucher chacune à l'écran, celles qui ont été jouées. */
+  farces: () => ({ noms: [...GR.farces.noms], jouees: GR.farces.jouees() }),
+  ouFarce: (nom: string) => { const p = GR.farces.milieu(nom).project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
   bons: () => [...(ix.defis.get('liste-des-fagots')!.attendu as { bons: string[] }).bons],
   figer: () => R.renderer.setAnimationLoop(null),
   avancer: (s: number, pas = 1 / 30) => { for (let t = 0; t < s; t += pas) image(pas); R.renderer.render(R.monde, R.camera) },

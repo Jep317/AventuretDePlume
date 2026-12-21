@@ -6,6 +6,7 @@
 // La page (pont.ts) mène le puzzle : ce qui se touche, le moteur qui juge, les paroles. Rien ne brille d'avance.
 import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshStandardMaterial, Quaternion, TorusGeometry, Vector3, type WebGLRenderer } from 'three'
 import { ajouter, lire, placer } from './decor'
+import { monterFarces, type Farces } from './grenier-farces'
 import { monterGrenier, type MondeGrenier } from './grenier-monde'
 import { ecrire } from './lire'
 import type { Zone } from './navigation'
@@ -32,6 +33,8 @@ export interface LieuGrenier {
   zoneCase(debut: string): Zone
   /** La trappe du plancher, par où Plume monte et redescend. */
   trappe: { en: [number, number]; zone: Zone }
+  /** Le bric-à-brac qui fait des farces au toucher (juste pour le plaisir, hors du puzzle) : src/grenier-farces.ts. */
+  farces: Farces
   image(t: number): void
 }
 
@@ -48,6 +51,8 @@ export async function monterGrenierJeu(R: Rendu, res: Ressources, png: (c: strin
   R.monde.add(groupe)
   const M = (id: string) => T.meubles.get(id) ?? T.objets.get(id)
   const monde = monterGrenier(R, M, groupe)
+  const farces = monterFarces(M, groupe)
+  let tPrec = 0
   const cadre = M('cadre')!
   const places = (M('grenier')!.fiche as unknown as { places: Record<string, { en: [number, number]; lacet: number }> }).places
 
@@ -86,7 +91,8 @@ export async function monterGrenierJeu(R: Rendu, res: Ressources, png: (c: strin
     dansLaCase: (debut) => ({ pos: centreCase(debut).add(new Vector3(0, 0.002, 0)), q: cadre.tour.clone() }),
     zoneCase: (debut) => { const c = centreCase(debut); return { centre: [c.x, c.y + 0.06, c.z], taille: [0.2, 0.12, 0.2] } },
     trappe: { en: TRAPPE, zone: { centre: [TRAPPE[0], 0.07, TRAPPE[1]], taille: [0.46, 0.14, 0.46] } },
-    image: (t) => monde.image(t),
+    farces,
+    image: (t) => { monde.image(t); farces.image(t, Math.min(0.2, Math.max(0, t - tPrec))); tPrec = t },
   }
 }
 
