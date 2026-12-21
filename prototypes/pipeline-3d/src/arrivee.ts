@@ -29,20 +29,23 @@ import { octets, rendu } from './rendu'
 import { SortirMontrer, T as SORTIR } from './sortir'
 import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, placer as placerDecor } from './decor'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
+import { Tenir } from './tenir'
 import { GRAND, PETIT, Sautiller, Vivant, dureeSaut, sauter, vivre, type FormeSaut } from './vie'
 import { Voix } from './voix'
 import './page.css'
 import './tri.css'
 import './arrivee.css'
 
-const GLB = import.meta.glob(['../modele/{plume/plume,margot/margot}.glb', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.glb', '../modele/objets/quai_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{plume/plume,margot/margot}.png', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.png', '../modele/objets/quai_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{plume/plume,margot/margot}.json', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.json', '../modele/objets/quai_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{plume/plume,margot/margot,ondine/ondine}.glb', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.glb', '../modele/objets/quai_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{plume/plume,margot/margot,ondine/ondine}.png', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.png', '../modele/objets/quai_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{plume/plume,margot/margot,ondine/ondine}.json', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.json', '../modele/objets/quai_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 // Le décor du quai et de la mer (lot A) : autour de la zone de jeu, jamais jugé ; « scene: mer » pour l'ouverture.
 const DECOR = lireDecor((await import('../scene/quai.decor.json')).default)
 const DEF0 = (await import('../scene/arrivee.json')).default as unknown as DefTableau
 // Le tableau contrôlé (scene/arrivee.json) reste tel quel ; le décor s'ajoute à ses meubles.
 const DEF = ajouterDecor(DEF0, DECOR)
+// Ondine (lot E) à sa place de barreuse sur le bateau ; seulement dans cette page (arrivee.json reste tel quel).
+DEF.personnages = [...DEF.personnages, { id: 'ondine', modele: 'ondine', sur: 'bateau', place: 'barreur' }]
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 // Une erreur s'écrit sur la page : sur un téléphone, on n'a pas de console pour la lire.
@@ -105,90 +108,50 @@ const surCaisse = (() => {
   const a = caisses.appui('dessus')
   return new Vector3(a.centre[0], a.hauteur, a.centre[1]).applyQuaternion(caisses.tour).add(caisses.position)
 })()
-// Sur le pont (repère du bateau, x vers la proue) : Plume à l'avant, Ondine à l'arrière, contre la cabine.
-const A_L_AVANT = new Vector3(0.4, -0.1, -0.02)
-const A_LA_BARRE = new Vector3(0.0, -0.1, 0.13)
+// Sur le pont (repère du bateau, x vers la proue) : Plume à l'avant ; Ondine à sa place de barreuse (fiche du bateau).
+const A_L_AVANT = new Vector3(0.62, -0.1, 0.02)      // la place de Plume du tableau contrôlé d'Ondine (ondine-barre.json)
 
-// ─── Ondine, FORME PROVISOIRE ────────────────────────────────────────────────
-// La loutre qui mène le bateau (monde.ts : rêveuse, veut naviguer loin) est fabriquée par un autre fil (lot E,
-// avec la barre). En attendant : une silhouette simple (corps, tête, oreilles, bonnet de marin), qui respire,
-// tourne la tête vers qui parle, hoche en parlant, et peut lever la patte (montrer, saluer). À remplacer par le
-// personnage de l'atelier (modele/ondine) quand il existe : la page ne lui demande que `tete()` et `image()`.
-class OndineProvisoire {
-  readonly racine = new Group()
-  private corps = new Group()
-  private teteM = new Group()
-  private patte: Mesh
-  montre = 0
-  private montreVise = 0
-  private salut = -1
+// ─── Ondine à la barre (lot E) ───────────────────────────────────────────────
+// Le personnage de l'atelier (modele/ondine), à sa place de barreuse déclarée par le bateau. Sa main gauche reste
+// sur la barre (le geste commun `tenir`, src/tenir.ts, réglé une fois : la barre ne bouge pas par rapport à elle) ;
+// le reste est son repos vivant (src/vie.ts) : elle respire, regarde qui parle, montre l'île, salue.
+class OndineALaBarre {
+  readonly b = T.persos.get('ondine')!
+  readonly racine = this.b.racine
+  private readonly vie = new Vivant(this.b, { graine: 23, repertoire: [{ nom: 'oui', poids: 0.4 }], calme: 8 })
+  private readonly tenir = new Tenir({ ...T, def: { ...T.def, geste: { qui: 'ondine', fait: 'tenir', objet: 'bateau', main: 'L' } }, persos: T.persos, meubles: T.meubles } as unknown as Tableau)
+  /** Où elle se tient, dans le repère du bateau, et son lacet par rapport à lui (lus une fois, au montage). */
+  private readonly place: Vector3
+  private readonly lacet: number
   regard: () => Vector3 = () => tete(plume)
   constructor() {
-    const poil = peint('#8A5A3B'), ventre = peint('#D9B48C'), blanc = peint('#F3EEDC'), bleu = peint('#3B6EA8'), noir = peint('#2A1E16')
-    const tronc = new Mesh(new CapsuleGeometry(0.085, 0.16, 6, 16), poil)
-    tronc.position.y = 0.17
-    const devant = new Mesh(new SphereGeometry(0.075, 16, 10), ventre)
-    devant.scale.set(0.9, 1.4, 0.5)
-    devant.position.set(0, 0.17, 0.05)
-    this.corps.add(tronc, devant)
-    const t = new Mesh(new SphereGeometry(0.075, 18, 12), poil)
-    const museau = new Mesh(new SphereGeometry(0.038, 12, 8), ventre)
-    museau.position.set(0, -0.015, 0.06)
-    const truffe = new Mesh(new SphereGeometry(0.012, 8, 6), noir)
-    truffe.position.set(0, 0, 0.095)
-    const yeux = [-1, 1].map((k) => { const o = new Mesh(new SphereGeometry(0.01, 8, 6), noir); o.position.set(k * 0.03, 0.02, 0.065); return o })
-    const oreilles = [-1, 1].map((k) => { const o = new Mesh(new SphereGeometry(0.02, 8, 6), poil); o.position.set(k * 0.06, 0.05, -0.01); return o })
-    const bonnet = new Mesh(new CylinderGeometry(0.07, 0.075, 0.035, 18), blanc)
-    bonnet.position.y = 0.065
-    const bande = new Mesh(new CylinderGeometry(0.076, 0.076, 0.012, 18), bleu)
-    bande.position.y = 0.05
-    this.teteM.add(t, museau, truffe, ...yeux, ...oreilles, bonnet, bande)
-    this.teteM.position.y = 0.37
-    this.corps.add(this.teteM)
-    this.patte = new Mesh(new CapsuleGeometry(0.022, 0.11, 4, 8), poil)
-    this.patte.geometry.translate(0, -0.06, 0)
-    this.patte.position.set(-0.08, 0.26, 0.02)
-    this.corps.add(this.patte)
-    const autre = new Mesh(new CapsuleGeometry(0.022, 0.11, 4, 8), poil)
-    autre.position.set(0.08, 0.2, 0.02)
-    autre.rotation.z = 0.25
-    const queue = new Mesh(new CapsuleGeometry(0.03, 0.18, 4, 8), poil)
-    queue.position.set(0, 0.05, -0.1)
-    queue.rotation.x = 1.2
-    this.corps.add(autre, queue)
-    this.corps.traverse((o) => { if ((o as Mesh).isMesh) o.castShadow = true })
-    this.racine.add(this.corps)
+    bateau.racine.updateMatrixWorld(true)
+    this.place = bateau.racine.worldToLocal(this.racine.position.clone())
+    this.lacet = this.racine.rotation.y - bateau.racine.rotation.y
   }
-  tete(): Vector3 { return this.teteM.getWorldPosition(new Vector3()) }
-  montrer(k: number): void { this.montreVise = k }
-  saluer(): void { this.salut = 0 }
-  image(dt: number): void {
-    this.corps.scale.y = 1 + Math.sin(horloge * 2.2) * 0.015
-    const bouche = voix.bouche('ondine', 1, Personnage.parole)
-    this.teteM.position.y = 0.37 + bouche * 0.012
-    // La tête se tourne vers ce qu'elle regarde (borné), un petit hochement quand elle parle.
+  tete(): Vector3 { return tete(this.b) }
+  montrer(k: number): void { this.vie.tenir('montrerR', k) }
+  saluer(): void { void this.vie.jouer('saluer') }
+  /** Suit le bateau (appelé par placerBateau). */
+  suivre(): void {
+    this.racine.position.copy(this.place).applyMatrix4(bateau.racine.matrixWorld)
+    this.racine.rotation.set(0, bateau.racine.rotation.y + this.lacet, 0)
     this.racine.updateMatrixWorld(true)
-    const c = this.racine.worldToLocal(this.regard().clone())
-    const l = Math.max(-1, Math.min(1, Math.atan2(c.x, c.z)))
-    this.teteM.rotation.set(-0.15 + bouche * 0.12, l, 0)
-    this.montre += Math.sign(this.montreVise - this.montre) * Math.min(Math.abs(this.montreVise - this.montre), dt / 0.35)
-    let leve = this.montre * 1.9
-    if (this.salut >= 0) {
-      this.salut += dt
-      leve = Math.max(leve, 2.6 * entre(this.salut, 0, 0.3) * (1 - entre(this.salut, 1.6, 1.9)))
-      if (this.salut > 1.9) this.salut = -1
-    }
-    this.patte.rotation.set(-leve * 0.6, 0, -leve * 0.8 + (this.salut >= 0 ? Math.sin(this.salut * 12) * 0.3 : 0))
+  }
+  image(dt: number): void {
+    this.vie.image(dt)
+    this.vie.libre = !voix.parle
+    vivre(this.b, this.vie, { t: horloge, regard: this.regard(), ecoute: !!voix.parle && voix.parle.qui !== 'ondine', humeur: { content: 0.6 }, bouche: voix.bouche('ondine', this.b.fiche.parole?.rythme, Personnage.parole) })
+    this.tenir.poserMain()
   }
 }
-const ondine = new OndineProvisoire()
-R.monde.add(ondine.racine)
+const ondine = new OndineALaBarre()
 
 // ─── Les caméras ─────────────────────────────────────────────────────────────
 const VUES: Record<string, Vue> = {
   quai: [0.45, 1.35, 3.1, 0.25, 0.35, -0.45],
   ouvre: [0.2, 2.9, 6.2, 0.0, 0.0, -1.2],             // le port en entier : le décor, la mer, le lointain
-  bateau: [-0.25, 1.05, 0.75, -0.2, 0.35, -1.4],       // le bateau accosté : Ondine et Plume se disent au revoir
+  bateau: [-0.25, 1.05, 0.9, -0.2, 0.35, -1.55],       // le bateau accosté : Ondine et Plume se disent au revoir
   large: [0.6, 2.4, 5.4, -0.1, 0.1, -1.0],
   port: [-1.2, 2.0, 4.6, 0.2, 0.2, -1.2],
   details: [-0.5, 1.3, 3.0, -2.0, 0.35, 0.4],          // le coin du pêcheur, à gauche
@@ -203,12 +166,13 @@ function vueBateau(v: number[]): Vue {
   return [p.x, p.y, p.z, c.x, c.y, c.z]
 }
 const MER: Record<string, number[]> = {
-  large: [-4.2, 2.2, 3.6, 3, 0.2, -0.6],
-  ile: [-2.4, 1.4, 2.2, 10, 0.4, 0],
-  ondine: [-0.75, 0.75, 1.45, 0.1, 0.32, 0.05],       // Ondine à la barre, Plume à droite
-  epaule: [-0.5, 1.05, -0.55, 8, 0.4, 0.9],           // par-dessus l'épaule de Plume : l'île
-  deux: [0.25, 0.9, 1.9, 0.2, 0.4, 0.05],             // les deux, de côté
-  enfant: [1.1, 0.85, 1.4, 0.4, 0.6, 0],              // Plume tournée vers l'enfant
+  // Réglées pour le bateau agrandi du lot E (2,4 m) : Ondine à la barre en x -0,82, Plume à l'avant en x 0,62.
+  large: [-5.2, 2.6, 4.6, 3, 0.2, -0.6],
+  ile: [-3.2, 1.7, 2.9, 10, 0.4, 0],
+  ondine: [-1.05, 0.95, 2.15, -0.35, 0.5, 0.1],       // Ondine à la barre, Plume à droite
+  epaule: [-0.2, 1.2, -0.35, 8, 0.4, 0.9],             // par-dessus l'épaule de Plume : l'île
+  deux: [-0.1, 1.05, 3.0, -0.1, 0.5, 0.1],            // les deux, de côté
+  enfant: [1.75, 0.95, 1.6, 0.62, 0.6, 0],            // Plume tournée vers l'enfant
 }
 // La lettre de face, là où Plume la montre (sa face +y, vers le spectateur), un peu de haut.
 function vueLettre(): Vue {
@@ -320,8 +284,7 @@ function placerBateau(): void {
     animerDecor(decors, horloge)
   }
   bateau.racine.updateMatrixWorld(true)
-  ondine.racine.position.copy(A_LA_BARRE).applyMatrix4(bateau.racine.matrixWorld)
-  ondine.racine.rotation.set(0, bateau.racine.rotation.y + Math.PI / 2 - 0.5, 0)   // vers la proue, un peu tournée vers nous
+  ondine.suivre()
 }
 
 function jouerPlume(dt: number): void {
@@ -796,6 +759,7 @@ function image(dt: number): void {
   vieMargot.image(dt)
   if (scene === 'mer') avanceBateau += vite * dt
   placerBateau()
+  ondine.image(dt)
   jouerPlume(dt)
   jouerMargot(dt)
   noir += Math.sign(noirVise - noir) * Math.min(Math.abs(noirVise - noir), dt / 0.7)

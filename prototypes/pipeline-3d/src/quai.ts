@@ -103,7 +103,7 @@ const VUES: Record<string, [number[], string]> = {
   mer: [[1.4, 0.95, 2.8, 0, 0.7, -28], 'L\'ouverture en mer : l\'île vue de loin'],
   caisses: [[1.15, 0.85, 0.75, 0.75, 0.22, -0.6], 'Les caisses : la lettre violette posée dessus, le jour entre les deux du bas'],
   lettre: [[1.08, 0.72, -0.12, 1.04, 0.28, -0.5], 'La lettre violette : le texte du défi, écrit par le jeu'],
-  bateau: [[1.0, 0.45, -3.0, -0.35, -0.1, -1.43], 'Le bateau des loutres (sans les loutres)'],
+  bateau: [[1.0, 0.45, -3.0, -0.35, -0.1, -1.58], 'Le bateau des loutres (sans les loutres)'],
 }
 let enMer = false
 const fondBateau = { x: bateau.position.x, z: bateau.position.z }

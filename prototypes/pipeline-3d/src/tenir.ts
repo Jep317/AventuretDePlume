@@ -58,6 +58,17 @@ export class Tenir implements Geste {
     this.choix = { prise: f.nom, fermeture: this.fermeture, portee: Math.round(portee * 100) / 100 }
   }
 
+  /**
+   * La main seule, posée sur sa prise, une fois le corps posé par la page (repos vivant, src/vie.ts) : pour un
+   * personnage qui tient la barre pendant une scène jouée par la page (l'arrivée en mer, lot D). La prise doit
+   * rester au même endroit par rapport à lui (il est à sa place sur le meuble qui bouge avec lui).
+   */
+  poserMain(): void {
+    this.b.poserMain(this.c, this.paume, this.repere, this.pole)
+    this.b.fermer(this.c, this.fermeture)
+    this.b.racine.updateMatrixWorld(true)
+  }
+
   /** Les couches de mouvements d'un personnage à l'instant t : une pose se dose (de… a), un geste se lit depuis `de`. */
   private couches(b: Personnage, joue: Joue, t: number) {
     const genre = new Map(b.fiche.mouvements.map((m) => [m.nom, m.genre]))

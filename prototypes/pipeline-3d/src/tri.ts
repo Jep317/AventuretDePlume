@@ -149,9 +149,10 @@ const VUES: Record<string, Vue> = {
   large: [0.1, 1.2, 2.75, 0.1, 0.85, -0.6, 58],       // toute la pièce, comme l'image 2D (lot B)
   porte: [0.2, 1.15, 2.2, 1.2, 0.6, -0.1, 50],        // Plume entre par la porte
   jeu: [0.3, 1.1, 2.6, -0.05, 0.55, -0.15, 32],       // Barnabé, Plume et le casier
-  tri: [0.0, 1.05, 1.1, -0.2, 0.45, -0.3, 32],
+  // Le casier de face, entre Barnabé et Plume (l'ancienne vue passait derrière la tête de Plume, qui le cachait).
+  tri: [-0.05, 1.25, 0.9, -0.19, 0.48, -0.29, 32],
   // Sur un petit écran, au moment de choisir : le casier de près, pour que les noms se lisent.
-  pres: [-0.05, 0.9, 0.7, -0.2, 0.45, -0.3, 32],
+  pres: [-0.1, 1.05, 0.6, -0.19, 0.47, -0.29, 32],
 }
 const cam = new Camera(R)
 cam.ouvrir(32)
@@ -717,6 +718,7 @@ window.tri = {
     return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height }
   },
   camera: (v: number[]) => R.cadrer(v),
+  vue: () => [...cam.vue(), R.camera.fov],
   vues: VUES,
   bonne: () => (attente?.pas.t === 'geste' ? expectedCase(H, attente.pas) : null),
   // Arrêter l'horloge (captures sans attendre) ; avancer de s secondes pas à pas.
