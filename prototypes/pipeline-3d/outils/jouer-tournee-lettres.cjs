@@ -130,6 +130,9 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   await toucher('village.place')
   await toucher('village.poste')
   e = await toucher('jouer:remettre.l7', 't6-barnabe')
+  // La casquette : Barnabé demande d'ouvrir le tiroir du casier.
+  verif(e.ouverts.includes('jouer:fin-du-prologue'), `T6 : pas de tiroir à ouvrir (brille : ${e.ouverts})`)
+  e = await toucher('jouer:fin-du-prologue', 't6-casquette')
   verif(e.ouverts.includes('option:se-promener') && e.ouverts.includes('option:dormir'), `T6 : pas de choix du soir (brille : ${e.ouverts})`)
   await capture('t6-choix-du-soir')
   e = await toucher('option:se-promener', 't6-se-promener')
