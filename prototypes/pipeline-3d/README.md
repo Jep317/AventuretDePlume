@@ -58,7 +58,8 @@ atelier/fabrique/      la fabrique commune (ne dépend d'aucun personnage)
   mouvements.py          la bibliothèque de mouvements, écrite une fois pour tous
   verifier.py            le contrôle de fabrication
 atelier/personnages/   une description par personnage (barnabe, plume, margot, ondine, rosalie, hector, capitaine ;
-                       rongeur.py est une base commune appelée par mila.py, milo.py, lucie.py, lucien.py)
+                       rongeur.py est une base commune appelée par mila.py, milo.py, lucie.py, lucien.py, augustin.py,
+                       leo.py, lola.py, lili.py, lino.py, lulu.py)
 atelier/pieces/        une description par vêtement en relief ou accessoire
 atelier/objets/        une description par objet ou meuble
 modele/<personnage>/   ce qui est fabriqué pour lui : lui, ses tenues peintes, ses pièces
@@ -423,6 +424,56 @@ quatre (page à boutons, 5,3 Mo, vérifiée Pixel 7 et 844x390).
   en festons, jean, vichy, tricot à côtes, velours côtelé et pièce au genou. Le grain fait gonfler les images
   (77 ko → 1,6 Mo sans perte) : `vite.config.ts` passe en WebP à 90 % au-delà de 300 ko (page des quatre : 6,9 Mo).
   Barnabé, Plume, Margot, Ondine et le lot G pourront recevoir le même grain à leur prochaine fabrication.
+
+**Personnage 9, Augustin le mulot meunier (21 décembre, lot PA du pont)**. `atelier/personnages/augustin.py`
+(quinze lignes) sur la base `rongeur.py`, troisième usage : `espece='mulot'`, k 0,84. 26 essais propres sur 26 ;
+`scene/pomme-augustin.json` propre. Aperçu léger (3,7 Mo, Pixel 7 et 844x390 sans erreur).
+
+- *Généralisé (dans la base, utilisable par tout rongeur)* : l'espèce `mulot` (forme de la souris, oreilles un peu
+  plus petites, nuque et dos plus sombres en fondu, queue bicolore : couleurs `queue`, `queueDessous`) ; dans `tenue` :
+  `tablier=True` (bavette, cordons, ceinture, grande poche cousue, descend sur le haut des cuisses), `farine=True`
+  (voile clair irrégulier et taches, sur le tablier, les avant-bras, les mains, le bonnet), `manches=<longueur>`
+  (manches retroussées avec revers) ; chapeau `bonnet_meunier` ; `outil='marteau'` (morceau à part glissé dans la
+  poche du tablier, attaché au bassin). Les quatre rongeurs du lot F refabriqués à l'identique (seul le temps change).
+- *Propre à lui* : chemise rayée bleu-gris, pantalon de velours brun (`genre='chemise'`), parole 1,1.
+- *Ce qui a coûté* : peu. La farine trop forte d'abord (taches blanches en grille sur les avant-bras) : seuil des
+  taches relevé, force réduite hors du tablier. La nuque sombre en aplat faisait une marche nette de profil : fondu.
+- *Limites* : le marteau ne quitte pas la poche (le prendre en main = geste à faire au besoin, lot PF) ; l'air
+  « inquiet » vient de l'expression `triste` ou `surpris`, le repos reste aimable ; les cinq enfants pas faits
+  (question de Jérémie en attente : même base, k plus petit, ce sera rapide).
+
+**Personnages 10 à 14, les cinq enfants d'Augustin (21 décembre)**. Léo, Lola, Lili, Lino, Lulu : `leo.py`… `lulu.py`
+sur la base `rongeur.py` (mulot). Demande de Jérémie : des caractères différents, pas des copies habillées
+autrement ; des âges et des tailles différents. 28 essais propres sur 28 chacun (26 + leurs deux gestes).
+Photo de famille aux vraies tailles et gestes : `/mnt/project-files/aventure/enfants-augustin/`.
+
+| | âge | k | tête | jambes | caractère, signes | geste |
+|---|---|---|---|---|---|---|
+| Léo | 11 | 0,64 | 1,08 | 1,1 | l'aîné sérieux, mini-meunier (tablier fariné, béret), sourire retenu, sourcils plats | expliquer |
+| Lola | 9 | 0,56 | 1,12 | 1,08 | casse-cou : short rouge, casquette à l'envers, taches de rousseur, pansement, parle vite | hourra |
+| Lili | 7 | 0,5 | 1,15 | 1 | rêveuse, timide : grandes oreilles, paupières basses, fleur, robe à fleurettes | timide |
+| Lino | 5 | 0,44 | 1,2 | 0,92 | farceur gourmand : rond, épi, confiture, un sourcil plus haut | rire |
+| Lulu | 2 | 0,36 | 1,3 | 0,88 | bébé : museau court, grands yeux, grenouillère, bavoir, nœud | applaudir |
+
+- *Généralisé (base `rongeur`)* : **proportions** `tete`, `jambes`, `ventre` (≤ 1 ; un tronc mince rapproche
+  aussi les hanches), `oreilles` ; **petite taille** : `main=` fixe la taille de la main et la **taille de voxel suit
+  la main** (`0,004 × main/0,92`) : la règle « jamais sous 0,92 » tombe, un bébé a des mains d'enfant ; **visage**
+  `museau`, `grands_yeux`, `sourcils` (0 sérieux, 0,35 rêveur), `sourcil_haut` (gauche, droite), `sourire`,
+  `paupiere` ; **tenue** `grenouillere`, `court`, `taches`, `pansement`, `confiture`, `bavoir` ; chapeaux `beret`,
+  `epi`, `casquette_envers` ; `aisance=` passé tel quel ; une tête plus grosse que 1 baisse d'elle-même les bras
+  levés (étirer, joie, saluer). Tous les anciens rongeurs refabriqués à l'identique (même fichier .glb).
+- *Généralisé (bibliothèque)* : `pencher_ecart` (penché ou incliné, les bras s'écartent : corps mince, mains loin des
+  cuisses ; 0 par défaut) ; **gestes de caractère** `caractere()` dans `mouvements.py` : `applaudir`, `expliquer`,
+  `hourra`, `timide`, `rire`, **seulement chez qui les demande** (`p.gestes`), pour ne pas changer les essais des
+  personnages déjà faits ; réglages `applaudir_*`, `timide_*`, `expliquer_*`. L'atelier les range sous « Son caractère ».
+- *Ce qui a coûté* : (1) une grosse tête : les bras levés la traversent (réglé par la base) ; (2) jambes longues ou
+  corps mince : mains dans les cuisses en se penchant (`pencher_ecart` et hanches plus serrées) ; (3) les mains qui
+  se frôlent dans timide et rire (pli moins fort, bras plus écartés ; Lili qui se tortille : son propre réglage) ;
+  (4) un paramètre nommé `yeux` écrasait le dictionnaire des yeux de la base : `grands_yeux`.
+- *Limites* : **le tableau de la pomme est fait pour un adulte** (table basse trop haute, la pomme vers la bouche
+  heurte une grosse tête) : leurs fichiers `scene/pomme-<nom>.json` servent seulement à ouvrir l'atelier, sans
+  contrôle écrit ; leur premier vrai tableau (la fenêtre du moulin, lot PF) les contrôlera. Le poing de « hourra »
+  n'est fermé qu'à 90 %. Répliques E1 à E6 proposées dans `repliques-pont-a-relire.md` (à relire).
 
 **Objets du quai (21 décembre, avant le tableau 3)**. `atelier/objets/quai.py`, `caisses.py`,
 `bateau_loutres.py`, `lettre_violette.py` ; aperçu `quai.html` (`PAGE=quai`, `scene/quai.json`, objets posés,

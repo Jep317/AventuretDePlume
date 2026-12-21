@@ -44,6 +44,16 @@ AISANCE = dict(
     battre_bas=-0.55,    # battre des ailes : le bras au plus bas (sous l'horizontale)
     battre_haut=0.35,    # et au plus haut (au-dessus de l'horizontale)
     pencher_bras=0.3,    # penché, de combien le bras gauche part en avant (plus : la main passe devant la cuisse)
+    pencher_ecart=0.0,
+    # Les gestes de caractère (seulement pour qui les demande dans p.gestes) :
+    applaudir_avant=1.15,  # applaudir : de combien les bras passent devant
+    applaudir_pli=0.75,    # le pli des coudes
+    applaudir_serre=0.26,  # de combien les bras se referment l'un vers l'autre (plus : les mains se touchent)
+    timide_pli=1.0,        # timide ou rieur : les avant-bras repliés, les mains devant le ventre
+    timide_avant=0.45,     # de combien les bras passent devant pour que les mains ne touchent pas le ventre
+    timide_ecart=0.2,      # de combien les bras restent écartés (les mains proches sans se toucher)
+    expliquer_avant=0.95,  # expliquer : de combien le bras passe devant (la main loin de la tête)
+    expliquer_pli=1.35,    # et le pli du coude (l'index devant l'épaule)   # penché ou incliné, de combien les deux bras s'écartent du corps (corps mince : mains loin des cuisses)
 )
 
 
@@ -80,6 +90,10 @@ def bibliotheque(p):
     _ajoute(penche, 'tail', [(Xl, 0.4)])
     _ajoute(penche, 'upperArmL', [(Xl, aise['pencher_bras'])])
     _ajoute(penche, 'foreArmL', [(ch['L'], 0.25)])
+    if aise['pencher_ecart']:
+        for n, s in SIDES:
+            _ajoute(mi, 'upperArm' + n, [(Zf, s * aise['pencher_ecart'] * 0.5)])
+            _ajoute(penche, 'upperArm' + n, [(Zf, s * aise['pencher_ecart'])])
     for n, s in SIDES:
         _ajoute(penche, 'ear' + n, [(Zf, s * 0.1)])
     out.append(dict(nom='pencher', genre='pose', quoi='penché en avant, le bassin recule', images=[(0, N()), (13, mi), (30, penche)]))
@@ -208,7 +222,7 @@ def bibliotheque(p):
         _ajoute(q, 'head', [(Xl, 0.12 * a)])
         _ajoute(q, 'tail', [(Xl, 0.35 * a)])
         for n, s in SIDES:
-            _ajoute(q, 'upperArm' + n, [(Xl, 0.25 * a)])       # les bras restent pendants malgré le buste
+            _ajoute(q, 'upperArm' + n, [(Xl, 0.25 * a), (Zf, s * aise['pencher_ecart'] * a)])       # les bras restent pendants malgré le buste
             _ajoute(q, 'ear' + n, [(Zf, s * 0.12 * a)])
         return q
     out.append(dict(nom='incliner', genre='geste', quoi='il s\'incline pour saluer',
@@ -306,4 +320,110 @@ def bibliotheque(p):
     _ajoute(der, 'tail', [(Yu, -0.3)])
     out.append(dict(nom='derriere', genre='pose', quoi='il regarde derrière lui, par-dessus l\'épaule gauche',
                     images=[(0, N()), (10, _ajoute(N(), 'head', [(Yu, 0.3)])), (26, der)]))
+    out += caractere(p, N, k, ch, aise, leve, doigts)
+    return out
+
+
+def caractere(p, N, k, ch, aise, leve, doigts):
+    """Les gestes de caractère (21/12, les enfants du meunier) : chacun ne les a que s'il les demande
+    dans p.gestes, pour ne pas changer les essais des personnages déjà faits."""
+    voulus = set(getattr(p, 'gestes', ()))
+    out = []
+
+    # applaudir : les bras passent devant, les mains se rapprochent et s'écartent vite, la tête suit.
+    def clap(c, joie=1.0):
+        q = N()
+        _ajoute(q, 'chest', [(Xl, -0.03 * joie)])
+        _ajoute(q, 'head', [(Xl, -0.08 * joie)])
+        for n, s in SIDES:
+            leve(q, n, s, -0.25, aise['applaudir_pli'], vrille=0.9, avant=aise['applaudir_avant'])
+            _ajoute(q, 'upperArm' + n, [(Yu, -s * aise['applaudir_serre'] * c)])
+            _ajoute(q, 'ear' + n, [(Zf, -s * 0.1 * joie)])
+        return q
+    if 'applaudir' in voulus:
+        images = [(0, N()), (10, clap(0.0))]
+        for i in range(5):
+            images += [(14 + 8 * i, clap(1.0)), (18 + 8 * i, clap(0.25))]
+        images.append((70, N()))
+        out.append(dict(nom='applaudir', genre='geste', quoi='il applaudit, les mains devant lui', images=images))
+
+    # expliquer : l'index levé devant l'épaule (« Écoute bien ! »), la main bat la mesure, la tête penche.
+    def explique(c):
+        q = leve(N(), 'R', -1.0, -0.2, aise['expliquer_pli'] + 0.15 * c, vrille=1.35, avant=aise['expliquer_avant'])
+        doigts(q, 'R', ouverts=(1,))
+        _ajoute(q, 'head', [(Zf, 0.06), (Xl, -0.04 + 0.04 * c)])
+        _ajoute(q, 'chest', [(Yu, -0.06), (Xl, -0.02)])
+        _ajoute(q, 'tail', [(Yu, 0.2 * c)])
+        return q
+    if 'expliquer' in voulus:
+        out.append(dict(nom='expliquer', genre='geste', quoi='il explique, l\'index levé',
+                        images=[(0, N()), (12, explique(0.0)), (20, explique(1.0)), (28, explique(0.0)), (36, explique(1.0)), (48, explique(0.3)), (66, N())]))
+
+    # hourra : il se ramasse, puis se détend et lève le poing droit bien haut, deux fois.
+    def ramasse():
+        q = N()
+        L = p.mes['cuisse'] + p.mes['jambe']
+        _ajoute(q, 'hips', [(Xl, 0.12)], (0, -0.1 * L, -0.012 * L))
+        _ajoute(q, 'chest', [(Xl, 0.1)])
+        _ajoute(q, 'head', [(Xl, -0.08)])
+        for n, s in SIDES:
+            _ajoute(q, 'upperArm' + n, [(Xl, -0.25)])
+            _ajoute(q, 'foreArm' + n, [(ch[n], 0.6)])
+            doigts(q, n, ouverts=())
+        return q
+
+    def poing(c):
+        q = leve(N(), 'R', -1.0, aise['joie_haut'] + 0.15 * c, 0.2 + 0.3 * (1 - c), vrille=1.2)
+        doigts(q, 'R', ouverts=())
+        _ajoute(q, 'upperArmL', [(Xl, -0.2)])
+        _ajoute(q, 'foreArmL', [(ch['L'], 0.9)])
+        doigts(q, 'L', ouverts=())
+        _ajoute(q, 'chest', [(Xl, -0.06), (Zf, 0.05)])
+        _ajoute(q, 'head', [(Xl, -0.12)])
+        _ajoute(q, 'tail', [(Xl, -0.4)])
+        for n, s in SIDES:
+            _ajoute(q, 'ear' + n, [(Zf, -s * 0.15)])
+        return q
+    if 'hourra' in voulus:
+        out.append(dict(nom='hourra', genre='geste', quoi='il se ramasse puis lève le poing : « hourra ! »',
+                        images=[(0, N()), (9, ramasse()), (16, poing(1.0)), (23, poing(0.3)), (30, poing(1.0)), (40, poing(0.6)), (58, N())]))
+
+    # Les mains jointes devant le ventre (sans se toucher) : pour timide et rire.
+    def mains_devant(q, pli=None):
+        for n, s in SIDES:
+            _ajoute(q, 'upperArm' + n, [(Xl, -aise['timide_avant']), (Zf, s * aise['timide_ecart'])])
+            _ajoute(q, 'foreArm' + n, [(ch[n], (aise['timide_pli'] if pli is None else pli))])
+            _ajoute(q, 'hand' + n, [(ch[n], -0.2)])
+        return q
+
+    # timide : la tête baissée et penchée, les épaules rentrées, les mains devant, il se tortille.
+    def timide(c):
+        q = mains_devant(N())
+        _ajoute(q, 'hips', [(Zf, -c * 0.04), (Yu, c * 0.12)], (c * 0.006 * k, -0.004 * k, 0))
+        _ajoute(q, 'chest', [(Xl, 0.06), (Zf, c * 0.05)])
+        _ajoute(q, 'head', [(Xl, 0.16), (Zf, 0.14), (Yu, -0.1 * c)])
+        _ajoute(q, 'tail', [(Yu, -c * 0.3)])
+        for n, s in SIDES:
+            _ajoute(q, 'ear' + n, [(Zf, s * 0.12)])
+        return q
+    if 'timide' in voulus:
+        out.append(dict(nom='timide', genre='geste', quoi='il est timide : tête baissée, mains devant, il se tortille',
+                        images=[(0, N()), (14, timide(0.0)), (30, timide(1.0)), (50, timide(-1.0)), (70, timide(1.0)), (86, timide(0.0)), (104, N())]))
+
+    # rire : plié en avant, les mains devant le ventre, les épaules sautent, la tête part en arrière.
+    def rit(c):
+        q = mains_devant(N(), pli=aise['timide_pli'] * 0.9)
+        _ajoute(q, 'hips', [(Xl, 0.06)], (0, -0.006 * k - 0.004 * k * c, -0.008 * k))
+        _ajoute(q, 'chest', [(Xl, 0.16 + 0.07 * c)])
+        _ajoute(q, 'head', [(Xl, -0.2 + 0.12 * c), (Zf, 0.06)])
+        _ajoute(q, 'tail', [(Yu, 0.3 * c)])
+        for n, s in SIDES:
+            _ajoute(q, 'ear' + n, [(Zf, -s * 0.08 * c)])
+        return q
+    if 'rire' in voulus:
+        images = [(0, N()), (10, rit(0.0))]
+        for i in range(5):
+            images += [(14 + 6 * i, rit(1.0)), (17 + 6 * i, rit(0.0))]
+        images.append((60, N()))
+        out.append(dict(nom='rire', genre='geste', quoi='il rit, plié en deux', images=images))
     return out
