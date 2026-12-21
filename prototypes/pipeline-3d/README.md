@@ -58,7 +58,7 @@ atelier/fabrique/      la fabrique commune (ne dépend d'aucun personnage)
   mouvements.py          la bibliothèque de mouvements, écrite une fois pour tous
   verifier.py            le contrôle de fabrication
 atelier/personnages/   une description par personnage (barnabe.py, plume.py, margot.py, ondine.py ; rongeur.py est une
-                       base commune appelée par mila.py, milo.py, lucie.py, lucien.py)
+                       base commune appelée par mila.py, milo.py, lucie.py, lucien.py, augustin.py)
 atelier/pieces/        une description par vêtement en relief ou accessoire
 atelier/objets/        une description par objet ou meuble
 modele/<personnage>/   ce qui est fabriqué pour lui : lui, ses tenues peintes, ses pièces
@@ -423,6 +423,23 @@ quatre (page à boutons, 5,3 Mo, vérifiée Pixel 7 et 844x390).
   en festons, jean, vichy, tricot à côtes, velours côtelé et pièce au genou. Le grain fait gonfler les images
   (77 ko → 1,6 Mo sans perte) : `vite.config.ts` passe en WebP à 90 % au-delà de 300 ko (page des quatre : 6,9 Mo).
   Barnabé, Plume, Margot, Ondine et le lot G pourront recevoir le même grain à leur prochaine fabrication.
+
+**Personnage 9, Augustin le mulot meunier (21 décembre, lot PA du pont)**. `atelier/personnages/augustin.py`
+(quinze lignes) sur la base `rongeur.py`, troisième usage : `espece='mulot'`, k 0,84. 26 essais propres sur 26 ;
+`scene/pomme-augustin.json` propre. Aperçu léger (3,7 Mo, Pixel 7 et 844x390 sans erreur).
+
+- *Généralisé (dans la base, utilisable par tout rongeur)* : l'espèce `mulot` (forme de la souris, oreilles un peu
+  plus petites, nuque et dos plus sombres en fondu, queue bicolore : couleurs `queue`, `queueDessous`) ; dans `tenue` :
+  `tablier=True` (bavette, cordons, ceinture, grande poche cousue, descend sur le haut des cuisses), `farine=True`
+  (voile clair irrégulier et taches, sur le tablier, les avant-bras, les mains, le bonnet), `manches=<longueur>`
+  (manches retroussées avec revers) ; chapeau `bonnet_meunier` ; `outil='marteau'` (morceau à part glissé dans la
+  poche du tablier, attaché au bassin). Les quatre rongeurs du lot F refabriqués à l'identique (seul le temps change).
+- *Propre à lui* : chemise rayée bleu-gris, pantalon de velours brun (`genre='chemise'`), parole 1,1.
+- *Ce qui a coûté* : peu. La farine trop forte d'abord (taches blanches en grille sur les avant-bras) : seuil des
+  taches relevé, force réduite hors du tablier. La nuque sombre en aplat faisait une marche nette de profil : fondu.
+- *Limites* : le marteau ne quitte pas la poche (le prendre en main = geste à faire au besoin, lot PF) ; l'air
+  « inquiet » vient de l'expression `triste` ou `surpris`, le repos reste aimable ; les cinq enfants pas faits
+  (question de Jérémie en attente : même base, k plus petit, ce sera rapide).
 
 **Objets du quai (21 décembre, avant le tableau 3)**. `atelier/objets/quai.py`, `caisses.py`,
 `bateau_loutres.py`, `lettre_violette.py` ; aperçu `quai.html` (`PAGE=quai`, `scene/quai.json`, objets posés,

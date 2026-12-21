@@ -5,18 +5,24 @@
 # coup d'œil tout en partageant le squelette, les mains, le visage et les réglages.
 #
 #   espece  'souris' : grandes oreilles rondes, museau pointu, truffe rose, longue queue fine
+#           'mulot'  : la forme de la souris (oreilles un peu plus petites, yeux plus grands), pelage
+#                      roux au dos et ventre blanc, queue brune dessus et claire dessous
 #           'loir'   : oreilles moyennes, museau court, cernes sombres, grosse queue touffue,
 #                      paupières mi-closes (l'air ensommeillé), parole lente
 #   tenue   'robe' | 'salopette' | 'pull' | 'chemise' (peintes), avec col, écharpe ou rayures
-#   chapeau 'noeud' | 'casquette' | 'bonnet_nuit' | 'fleur' | None (morceau à part, non surveillé)
+#           options : tablier=True (tablier à bavette noué, poche), farine=True (poussière de farine
+#           sur le tablier, les manches, les mains), manches=<longueur> (manches retroussées)
+#   chapeau 'noeud' | 'casquette' | 'bonnet_nuit' | 'fleur' | 'bonnet_meunier' | None (morceau à part, non surveillé)
+#   outil   'marteau' | None : un petit outil glissé dans la poche du tablier (morceau à part)
 import numpy as np
 
-from fabrique.base import SIDES, C, E, Ry, Rz, V, Xl, Yu, Zf, ellipse, euler, piqure, poil_sur, trame_sur, tricot_sur
+from fabrique.base import SIDES, C, Cy, E, Ry, Rz, V, Xl, Yu, Zf, ellipse, euler, piqure, poil_sur, trame_sur, tricot_sur
 from fabrique.ouvrage import Personnage
 
 
-def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, k=0.8, ecran=None):
-    souris = espece == 'souris'
+def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=0.8, ecran=None):
+    souris = espece in ('souris', 'mulot')
+    mulot = espece == 'mulot'
 
     def v(x, y, z):
         return V(x, y, z) * k
@@ -35,8 +41,14 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, k=0.8, ecran=N
                 ink='#2D2330', eye='#FFFDF6', iris='#3A2A20', irisLight='#6A4A36', pupil='#100A08', bouche='#7A3333',
                 habit='#E7849A', habitDeep='#C9637B', motif='#FFFFFF', col='#FFFFFF', echarpe='#F2C542', echarpeDeep='#D9A21E',
                 chapeau='#D6404E', chapeauDeep='#A82E3B', cerne='#5E5852', pantalon='#6B5A4A',
-                pad='#D98A95', couture='#FFF6E8', bouton='#E3B544', piece='#B89A6A')
+                pad='#D98A95', couture='#FFF6E8', bouton='#E3B544', piece='#B89A6A',
+                tablier='#EDE4D3', tablierDeep='#C9B99C', farine='#FBF8F1', queue=None, queueDessous=None,
+                bois='#9A6B3F', fer='#6E7378')
     base.update(couleurs)
+    if base['queue'] is None:
+        base['queue'] = base['nose']
+    if base['queueDessous'] is None:
+        base['queueDessous'] = base['queue']
     K = p.couleurs(**base)
     M = p.bipede(cheville=r(0.04), hanche=(r(0.08), r(0.04)), cuisse=r(0.14), jambe=r(0.14), taille=r(0.14), cou=r(0.2), epaule=(r(0.15), r(0.15)),
                  bras=r(0.165), avantbras=r(0.165), main=r(0.08), ecart_bras=49.0, pied=(0, r(-0.01), r(0.09)))
@@ -96,6 +108,59 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, k=0.8, ecran=N
     def coudre(col, m):
         col[m] = K['couture']
         return col
+
+    def farine(P, col, masque, force=1.0):
+        """De la farine : un voile clair irrégulier et des petites taches, plus dense vers le bas et les bords."""
+        if not tenue.get('farine'):
+            return col
+        q = P / r(0.02)
+        n1 = np.sin(q[:, 0] * 1.7 + np.sin(q[:, 1] * 1.3)) * np.sin(q[:, 1] * 1.9 + np.sin(q[:, 2] * 1.1)) * np.sin(q[:, 2] * 1.5 + q[:, 0] * 0.7)
+        q2 = P / r(0.0045)
+        n2 = np.sin(q2[:, 0] * 2.3 + q2[:, 1]) * np.sin(q2[:, 1] * 1.7 - q2[:, 2]) * np.sin(q2[:, 2] * 2.1 + q2[:, 0] * 0.5)
+        voile = np.clip((n1 + 0.15) * 1.6, 0, 1) * 0.45 * force
+        m = masque & (voile > 0.02)
+        col[m] = col[m] * (1 - voile[m][:, None]) + np.asarray(K['farine']) * voile[m][:, None]
+        col[masque & (n2 > 0.8 - 0.25 * force) & (n1 > 0.1)] = K['farine']
+        return col
+
+    def tablier(P, col, jambe=None):
+        """Le tablier à bavette : il couvre le devant du buste et du ventre et descend sur le haut des cuisses."""
+        if not tenue.get('tablier'):
+            return col, np.zeros(len(P), bool)
+        q = P - HIPS
+        devant = P[:, 2] > r(0.03)
+        if jambe is None:
+            large = np.where(P[:, 1] > WAIST[1] + r(0.06), r(0.07), r(0.16))
+            zone = devant & (np.abs(q[:, 0]) < large) & (P[:, 1] < COL_Y - r(0.015))
+        else:
+            hp, dl = jambe
+            t = (P - hp) @ dl
+            zone = devant & (t < r(0.12))
+        col[zone] = K['tablier']
+        col = trame_sur(col, P, zone, pas=r(0.0018), force=0.07)
+        # l'ourlet du bas et la couture du bord ; la ceinture du tablier, nouée derrière
+        if jambe is None:
+            bord = zone & (np.abs(np.abs(q[:, 0]) - large) < r(0.006))
+            col[bord] = K['tablierDeep']
+            col = coudre(col, zone & piqure(np.abs(q[:, 0]) - large + r(0.01), P[:, 1], r(0.0009), r(0.004)))
+            ceint = np.abs(P[:, 1] - TAILLE_Y - r(0.06)) < r(0.007)
+            col[ceint] = K['tablierDeep']
+            # les cordons du cou, de la bavette à la nuque
+            cordon = (P[:, 1] > WAIST[1] + r(0.06)) & (np.abs(np.abs(P[:, 0]) - r(0.07)) < r(0.006))
+            col[cordon] = K['tablierDeep']
+            # la grande poche du ventre, cousue
+            pq = P - (HIPS + v(0, 0.08, 0))
+            poche = devant & (np.abs(pq[:, 0]) < r(0.065)) & (pq[:, 1] < r(0.03)) & (pq[:, 1] > -r(0.04))
+            col[poche] *= 0.94
+            col = coudre(col, poche & (piqure(np.abs(pq[:, 0]) - r(0.06), pq[:, 1], r(0.001), r(0.004)) | piqure(pq[:, 1] - r(0.025), pq[:, 0], r(0.001), r(0.004))))
+            col = coudre(col, poche & piqure(pq[:, 0], pq[:, 1], r(0.001), r(0.004)))
+        else:
+            hp, dl = jambe
+            t = (P - hp) @ dl
+            ourlet = zone & (t > r(0.105))
+            col[ourlet] = K['tablierDeep']
+        col = farine(P, col, zone, force=1.0)
+        return col, zone
 
     def habit(P, corps=True):
         genre = tenue['genre']
@@ -169,6 +234,8 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, k=0.8, ecran=N
             col[ech] = K['echarpe']
             col[(bande | pan) & ((P[:, 1] / r(0.022)) % 1.0 < 0.3)] = K['echarpeDeep']
             col = tricot_sur(col, P, bande | pan, pas=r(0.005), force=0.2)
+        if corps:
+            col, _ = tablier(P, col)
         return col
 
     p.forme(E('ventre', 'hips', BELLYC, BELLYR, paint=habit, proxy='corps'))
@@ -186,7 +253,8 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, k=0.8, ecran=N
         a3 = a2 + v(0.02, 0.12, -0.06)
 
         def anneaux(P):
-            col = np.tile(K['nose'], (len(P), 1))
+            col = np.tile(K['queue'], (len(P), 1))
+            col[P[:, 1] < TAIL0[1] - r(0.16) + 0.4 * (P[:, 2] - TAIL0[2])] = K['queueDessous']
             t = np.linalg.norm(P - TAIL0, axis=1) / r(0.007)
             col *= (1 - 0.12 * (np.abs((t % 1.0) - 0.5) < 0.12))[:, None]
             return peau(P, col)
@@ -228,14 +296,19 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, k=0.8, ecran=N
                 col = vichy(P, col, np.ones(len(P), bool))
                 fin = r(0.12)
             else:
-                fin = r(0.29)                                     # manches longues jusqu'au poignet
+                fin = r(tenue.get('manches', 0.29))               # manches longues jusqu'au poignet, ou retroussées
                 if g == 'pull':                                   # le poignet en côtes
                     poignet = (t > fin - r(0.025)) & (t <= fin)
                     col[poignet] = K['habitDeep']
             if g != 'pull':
                 col = coudre(col, piqure(t - (fin - r(0.006)), P[:, 0] + P[:, 1], r(0.0009), r(0.004)))
+            if 'manches' in tenue:                                # le revers de la manche roulée
+                rev = (t > fin - r(0.022)) & (t <= fin)
+                col[rev] = np.asarray(K['habit']) * 0.9
+                col[rev & (np.abs(t - fin + r(0.011)) < r(0.0015))] *= 0.8
             col[t > fin] = K['fur']
-            return fourrure(P, col, t > fin, axe=d)
+            col = fourrure(P, col, t > fin, axe=d)
+            return farine(P, col, t > fin - r(0.06), force=0.35)
         p.forme(C('bras' + cote, 'upperArm' + cote, sh, el, r(0.052), r(0.046), paint=manche, proxy='membre'))
         p.forme(C('avantbras' + cote, 'foreArm' + cote, el, wr - r(0.025) * d, r(0.046), r(0.04), paint=manche, proxy='membre'))
 
@@ -253,11 +326,11 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, k=0.8, ecran=N
                 col[np.abs(q[:, 1] - km * 0.012) < km * 0.0015] *= 0.85      # le pli du poignet
                 for x in (-0.016, 0.016):                         # les tendons sur le dos de la main
                     col[(q[:, 2] < -km * 0.004) & (np.abs(q[:, 0] - km * x) < km * 0.002) & (q[:, 1] > km * 0.03) & (q[:, 1] < km * 0.065)] *= 0.93
-                return peau(P, col)
+                return farine(P, peau(P, col), np.ones(len(P), bool), force=0.5)
             return f
 
         def doigt(P):
-            return peau(P, np.tile(K['pink'], (len(P), 1)))
+            return farine(P, peau(P, np.tile(K['pink'], (len(P), 1))), np.ones(len(P), bool), force=0.5)
         p.main(cote, MAIN, paume=dict(r=(km * 0.043, km * 0.042, km * 0.022), y=km * 0.04, paint=paume),
                doigts=dict(couleur=K['pink'], bout=K['pad'], paint=doigt), centre=km * 0.048, demi=km * 0.022)
 
@@ -297,7 +370,9 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, k=0.8, ecran=N
                     col[bord & ((((qk[:, 0] + qk[:, 1]) / r(0.004)) % 1.0) < 0.6)] = K['couture']
             else:
                 habille = np.zeros(len(P), bool)
-            return fourrure(P, col, ~habille, axe=dl)
+            col = fourrure(P, col, ~habille, axe=dl)
+            col, _ = tablier(P, col, jambe=(hp, dl))
+            return col
         p.forme(C('cuisse' + cote, 'thigh' + cote, hp, kn, r(0.068), r(0.06), paint=jambe, proxy='membre'))
         p.forme(C('jambe' + cote, 'shin' + cote, kn, an - r(0.025) * (an - kn) / np.linalg.norm(an - kn), r(0.06), r(0.052), paint=jambe, proxy='membre'))
 
@@ -326,6 +401,9 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, k=0.8, ecran=N
         bord = (q[:, 2] > r(0.06)) & (q[:, 2] <= r(0.07)) & (q[:, 1] < r(0.13))
         col[bord] = (np.asarray(K['fur']) + np.asarray(K['cream'])) / 2   # une lisière fondue, pas un trait net
         col[(q[:, 1] > r(0.26)) & (np.abs(q[:, 0]) < r(0.05))] *= 0.93  # le dessus du crâne un peu plus foncé
+        if mulot:                                                        # le roux plus sombre de la nuque et du dos
+            f = np.clip(-q[:, 2] / r(0.1), 0, 1) * np.clip((q[:, 1] - r(0.04)) / r(0.1), 0, 1)
+            col = col * (1 - f[:, None]) + np.asarray(K['furDark']) * f[:, None]
         col = fourrure(P, col, axe=AXE_TETE)
         for s in (1, -1):
             if not souris:                                               # les cernes du loir, en masque autour des yeux
@@ -382,7 +460,9 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, k=0.8, ecran=N
         for j, (rx, ry, rz, x, y, z) in enumerate([(0.022, 0.01, 0.012, -s * 0.014, 0, 0.002), (0.019, 0.009, 0.011, s * 0.014, 0.001, -0.002)]):
             p.forme(E(f'sourcil{j}{cote}', 'brow' + cote, bc + BR @ v(x, y, z), v(rx, ry, rz), R=BR, couleur=K['furDark'], sig=0.003), T_)
         # Les oreilles : grandes et rondes, plantées haut (souris) ; moyennes, sur les côtés (loir).
-        if souris:
+        if mulot:
+            ec, er, ER = NECK + v(s * 0.145, 0.28, -0.03), v(0.07, 0.072, 0.02), euler(0.1, s * 0.3, -s * 0.5)
+        elif souris:
             ec, er, ER = NECK + v(s * 0.15, 0.29, -0.03), v(0.085, 0.08, 0.02), euler(0.1, s * 0.3, -s * 0.5)
         else:
             ec, er, ER = NECK + v(s * 0.15, 0.25, -0.03), v(0.05, 0.048, 0.02), euler(0, s * 0.3, -s * 0.8)
@@ -449,6 +529,19 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, k=0.8, ecran=N
         p.forme(C('pointe1', 'head', a, b, r(0.075), r(0.04), paint=rayé), 'chapeau')
         p.forme(C('pointe2', 'head', b, c, r(0.04), r(0.018), paint=rayé), 'chapeau')
         p.forme(E('pompon', 'head', c, v(0.028, 0.028, 0.028), couleur=K['col']), 'chapeau')
+    elif chapeau == 'bonnet_meunier':
+        # Le bonnet de meunier : une toque de toile souple, blanchie de farine, qui retombe un peu de côté.
+        p.morceau('chapeau', tris=1300, planche=1)
+        BC = HEADC + v(0, 0.12, -0.01)
+        BRt = euler(-0.15, 0, 0.12)
+
+        def toile(P):
+            col = np.tile(K['chapeau'], (len(P), 1))
+            col = trame_sur(col, P, np.ones(len(P), bool), pas=r(0.0018), force=0.07)
+            col[np.abs(P[:, 1] - BC[1] + r(0.03)) < r(0.008)] = K['chapeauDeep']     # le bord roulé
+            return farine(P, col, np.ones(len(P), bool), force=0.7)
+        p.forme(E('bonnet', 'head', BC, v(0.142, 0.07, 0.142), R=BRt, paint=toile), 'chapeau')
+        p.forme(E('bouffant', 'head', BC + BRt @ v(0.03, 0.06, -0.01), v(0.13, 0.06, 0.12), R=BRt @ Rz(0.2), paint=toile), 'chapeau')
     elif chapeau == 'fleur':
         p.morceau('chapeau', tris=900, planche=1)
         FC = NECK + v(-0.11, 0.3, 0.04)
@@ -457,6 +550,17 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, k=0.8, ecran=N
             a = i * 2 * np.pi / 5
             p.forme(E(f'petale{i}', 'head', FC + FR @ v(0.025 * np.cos(a), 0.025 * np.sin(a), 0), v(0.02, 0.02, 0.009), R=FR, couleur=K['chapeau']), 'chapeau')
         p.forme(E('coeur', 'head', FC + FR @ v(0, 0, 0.006), v(0.014, 0.014, 0.01), R=FR, couleur=K['chapeauDeep']), 'chapeau')
+
+    # L'outil dans la poche du tablier : un morceau à part, comme le chapeau --------------------------
+    if outil == 'marteau':
+        p.morceau('outil', tris=700, planche=1, plusieurs=True)
+        PO = HIPS + v(0.04, 0.1, 0.17)                    # sort de la poche du tablier, manche vers le haut
+        AX = euler(-0.35, 0, -0.3) @ Yu
+        bas, haut_ = PO - AX * r(0.02), PO + AX * r(0.1)
+        p.forme(C('manche_marteau', 'hips', bas, haut_, r(0.011), r(0.01), couleur=K['bois']), 'outil')
+        tr = np.cross(AX, Zf)
+        tr = tr / np.linalg.norm(tr)
+        p.forme(Cy('tete_marteau', 'hips', haut_ - tr * r(0.03), haut_ + tr * r(0.03), r(0.014), couleur=K['fer']), 'outil')
 
     # Les retouches de forme et les expressions ---------------------------------------------------
     coin = lambda s: NECK + v(s * 0.04, 0.072, BOUT / k - 0.035)
