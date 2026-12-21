@@ -16,9 +16,10 @@ import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import './page.css'
 
-const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{place,rue,village}_*.glb', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{place,rue,village}_*.png', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{place,rue,village}_*.json', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{place,rue,village}_*.glb', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{place,rue,village}_*.png', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{place,rue,village}_*.json', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const VILLAGE = (await import('../scene/village.json')).default as unknown as { lieux: Record<string, { decor: string; en: [number, number]; lacet: number }> }
 const FICHIERS = { place: (await import('../scene/place.decor.json')).default, rue: (await import('../scene/rue.decor.json')).default }
 type NomLieu = keyof typeof FICHIERS
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
@@ -32,22 +33,25 @@ await f.load()
 // ─── Le rendu : dehors, un ciel clair, un soleil qui couvre toute la place ─────────────────────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
 R.monde.background = new Color('#CFE7F3')
-R.monde.fog = new Fog('#CFE7F3', 18, 45)
-R.camera.far = 80
+R.monde.fog = new Fog('#CFE7F3', 32, 75)          // assez loin pour voir le bout de la rue depuis la place
+R.camera.far = 110
 R.camera.updateProjectionMatrix()
 R.orbit.maxDistance = 22
+let soleil!: DirectionalLight
 R.monde.traverse((o) => {
   const l = o as DirectionalLight
   if (l.isDirectionalLight && l.castShadow) {
-    l.position.set(-6, 9, 5)
-    Object.assign(l.shadow.camera, { left: -9, right: 9, top: 7, bottom: -7, near: 1, far: 30 })
+    soleil = l
+    Object.assign(l.shadow.camera, { left: -11, right: 11, top: 9, bottom: -9, near: 1, far: 34 })
     l.shadow.camera.updateProjectionMatrix()
   }
 })
+R.monde.add(soleil.target)
+let voirPlume = true
 const cam = new Camera(R)
 
 // ─── Les deux lieux ──────────────────────────────────────────────────────────────────────────────
-interface Lieu { nom: NomLieu; T: Tableau; poses: Pose[]; sorties: Sortie[]; racines: Object3D[] }
+interface Lieu { nom: NomLieu; T: Tableau; poses: Pose[]; sorties: Sortie[]; racines: Object3D[]; groupe: Group }
 const PLUME_EN: Record<NomLieu, [number, number, number]> = { place: [0.5, 1.3, -0.3], rue: [-0.6, 0.2, 0.2] }
 async function monter(nom: NomLieu): Promise<Lieu> {
   const decor = lire(FICHIERS[nom])
@@ -58,7 +62,15 @@ async function monter(nom: NomLieu): Promise<Lieu> {
   const poses = placer(T, decor)
   const racines = [...T.meubles.values()].map((o) => o.racine).filter((r) => r.parent === R.monde)
   racines.push(T.persos.get('plume')!.racine)
-  return { nom, T, poses, sorties: sorties(FICHIERS[nom]), racines }
+  // Un seul village : le lieu est posé à sa place (scene/village.json) ; depuis la place, on voit la vraie rue.
+  const ou = Object.values(VILLAGE.lieux).find((l) => l.decor === nom)!
+  const groupe = new Group()
+  groupe.position.set(ou.en[0], 0, ou.en[1])
+  groupe.rotation.y = ou.lacet
+  for (const r of racines) groupe.add(r)
+  R.monde.add(groupe)
+  groupe.updateMatrixWorld(true)
+  return { nom, T, poses, sorties: sorties(FICHIERS[nom]), racines, groupe }
 }
 const LIEUX = { place: await monter('place'), rue: await monter('rue') }
 
@@ -73,9 +85,13 @@ for (const c of boites.cases ?? []) {
 let ici: Lieu = LIEUX.place
 function montrer(l: Lieu): void {
   ici = l
-  for (const x of Object.values(LIEUX)) for (const r of x.racines) r.visible = x === l
-  zones.forEach((z) => (z.m.visible = z.lieu === l && voirTouche))
-  habitants.visible = l.nom === 'rue' && voirHabitants
+  for (const x of Object.values(LIEUX)) x.T.persos.get('plume')!.racine.visible = x === l && voirPlume
+  // Le soleil suit le lieu : ses ombres couvrent le lieu où l'on est.
+  const c = new Vector3(0, 0, -1.5).applyMatrix4(l.groupe.matrixWorld)
+  soleil.target.position.copy(c)
+  soleil.position.copy(c).add(new Vector3(-6, 9, 5))
+  zones.forEach((z) => (z.m.visible = voirTouche))
+  habitants.visible = voirHabitants
   document.querySelectorAll<HTMLButtonElement>('[data-lieu]').forEach((b) => b.classList.toggle('actif', b.dataset.lieu === l.nom))
   $('#vues').innerHTML = Object.entries(VUES[l.nom]).map(([k, [, t]]) => `<button data-vue="${k}" title="${t}">${NOMS_VUES[k] ?? k}</button>`).join('')
   document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => (b.onclick = () => cadrer(b.dataset.vue!)))
@@ -93,19 +109,25 @@ const VUES: Record<NomLieu, Record<string, [number[], string]>> = {
     banc: [[-1.7, 0.9, 1.0, -2.5, 0.2, -0.5], 'Le banc (une lettre peut s\'y cacher dessous) et le chat qui dort'],
   },
   rue: {
-    large: [[0.0, 3.6, 9.6, 0.0, 1.2, -1.6], 'La rue de Mirabou : six maisons, six boîtes, le grand tilleul'],
-    jeu: [[-0.4, 1.8, 4.8, -0.4, 0.6, -1.2], 'Le milieu de la rue, devant le tilleul'],
+    large: [[-8.6, 3.3, 1.6, 1.5, 0.8, -1.0, 50], 'La rue de Mirabou : six maisons, six boîtes, le grand tilleul, des maisons en face'],
+    face: [[0.0, 1.8, 2.15, 0.0, 1.35, -2.3, 72], 'Les maisons des habitants, vues du trottoir d\'en face'],
+    jeu: [[-0.4, 1.5, 2.1, -0.4, 0.6, -1.6, 60], 'Le milieu de la rue, devant le tilleul'],
     boites: [[-5.0, 1.0, 1.2, -5.0, 0.45, -1.6], 'Les boîtes aux lettres : le nom écrit par le jeu, le drapeau qui se lève'],
     tilleul: [[1.0, 1.6, 1.6, 0.35, 2.6, -1.4], 'Le grand tilleul : la lettre coincée dans la fourche, la branche où Plume se pose'],
-    bout: [[-6.5, 1.8, 3.0, -10.0, 0.6, -0.4], 'Le bout de la rue : le chemin qui revient à la place'],
+    bout: [[-4.2, 1.6, -0.1, -11.5, 0.9, -0.3], 'Vers la place : la fontaine, la poste et l\'auberge'],
+    impasse: [[4.5, 1.9, 0.2, 10.4, 1.2, -0.1, 60], 'Le bout de la rue : une impasse, fermée par la maison du fond'],
   },
 }
-const NOMS_VUES: Record<string, string> = { large: 'Plan large', jeu: 'Zone de jeu', poste: 'Poste', auberge: 'Auberge', boulangerie: 'Boulangerie', poteau: 'Poteau', banc: 'Banc', boites: 'Boîtes', tilleul: 'Tilleul', bout: 'Vers la place' }
+const NOMS_VUES: Record<string, string> = { face: 'Les maisons', large: 'Plan large', jeu: 'Zone de jeu', poste: 'Poste', auberge: 'Auberge', boulangerie: 'Boulangerie', poteau: 'Poteau', banc: 'Banc', boites: 'Boîtes', tilleul: 'Tilleul', bout: 'Vers la place', impasse: 'Impasse' }
 let vue = 'large'
 function cadrer(nom: string): void {
   const v = VUES[ici.nom][nom] ?? VUES[ici.nom].large
   vue = nom
-  cam.poser(v[0])
+  // Les vues sont écrites dans le repère du lieu : on les pose dans le village.
+  const m = ici.groupe.matrixWorld, a = new Vector3(v[0][0], v[0][1], v[0][2]).applyMatrix4(m), b = new Vector3(v[0][3], v[0][4], v[0][5]).applyMatrix4(m)
+  cam.ouvrir(v[0][6] ?? null)          // une rue étroite : on ouvre l'angle au lieu de reculer dans les maisons
+  if (v[0][6] === undefined) { R.camera.fov = 32; R.camera.updateProjectionMatrix() }
+  cam.poser([a.x, a.y, a.z, b.x, b.y, b.z])
   $('#quoi').textContent = v[1]
   document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((x) => x.classList.toggle('actif', x.dataset.vue === nom))
 }
@@ -119,7 +141,9 @@ for (const l of Object.values(LIEUX)) {
     const fz = o.fiche.zones ?? {}
     const liste = Object.entries(fz).map(([nom, z]) => ({ nom, centre: z.centre, demi: z.demi }))
     // Ce qui n'a pas de zone mais se touche (moineau, boîte, fontaine, banc, tilleul) : sa boîte englobante.
-    if (!liste.length && /^(moineau|boite|fontaine|banc|papillon)/.test(id)) {
+    // Les maisons de remplissage (sans id) ne se touchent pas : seules répondent celles qui comptent.
+    if (id.startsWith('decor')) continue
+    if (!liste.length && /^(moineau\.\d+$|boite|fontaine|banc|papillon|facade\.boulangerie)/.test(id)) {
       const b = new Box3().setFromObject(o.racine), c = b.getCenter(new Vector3()), d = b.getSize(new Vector3()).multiplyScalar(0.5)
       o.racine.worldToLocal(c)
       const s = o.racine.scale.x
@@ -154,13 +178,22 @@ let voirHabitants = false
 // ─── La vie de la place ──────────────────────────────────────────────────────────────────────────
 // Chaque petite bête a son état : le moineau qui s'envole (depuis), le chat qui lève la tête (depuis).
 const depuis = new Map<string, number>()
+const TOILETTE = 7          // secondes : se redresser, faire sa toilette, se recoucher
+const lisse = (x: number) => { const u = Math.min(1, Math.max(0, x)); return u * u * (3 - 2 * u) }
 const drapeaux = new Map<string, number>()          // boîte → instant où son drapeau a été levé (ou baissé : négatif)
 let horloge = 0
 function vivre(l: Lieu, t: number): void {
   animer(l.poses, t)
   for (const p of l.poses) {
     const id = p.d.id ?? '', o = p.o, [x, z] = p.d.en, ph = p.phase
-    if (id.startsWith('moineau')) {
+    if (/^moineau\.\d+\.[gd]$/.test(id)) {
+      // Les ailes : repliées le long du dos au sol, ouvertes et battantes en vol (celle de droite tournée d'un demi-tour).
+      const d = depuis.get(l.nom + id.slice(0, -2)), k = d === undefined ? 99 : t - d
+      const vol = k < 3.2 ? Math.min(1, k / 0.15, (3.2 - k) / 0.2) : 0
+      const s = id.endsWith('.g') ? 1 : -1
+      o.racine.rotation.set(0, (s > 0 ? 0 : Math.PI) - s * 1.4 * (1 - vol), 0)
+      o.racine.rotateX(-vol * (0.25 + 0.75 * Math.sin(t * 26)))
+    } else if (id.startsWith('moineau')) {
       const d = depuis.get(l.nom + id)
       const k = d === undefined ? 99 : t - d
       if (k < 3.2) {
@@ -178,18 +211,44 @@ function vivre(l: Lieu, t: number): void {
         o.racine.rotation.set(0, (p.d.lacet ?? 0) + Math.floor((t * 0.9 + ph) / 3) * 0.9, -bec)
         o.racine.scale.set(1, 1, 1)
       }
-    } else if (id === 'chat') {
-      const d = depuis.get(l.nom + id), k = d === undefined ? 9 : t - d
-      const leve = k < 2.6 ? Math.sin(Math.min(1, k / 2.6) * Math.PI) : 0
-      o.racine.scale.set(0.9, 0.9 * (1 + 0.025 * Math.sin(t * 1.6) + 0.12 * leve), 0.9)
-      o.racine.rotation.set(0, (p.d.lacet ?? 0) + 0.25 * leve, 0.12 * leve)
-    } else if (p.d.objet === 'place_chat_queue') {
+    } else if (id === 'chat' || id === 'chat.tete' || id === 'chat.pattes') {
+      // Le chat dort (il respire, la tête posée) ; touché : il se redresse assis, fait sa toilette, se recouche.
+      const d = depuis.get(l.nom + 'chat'), k = d === undefined ? 99 : t - d
+      const assis = k < 1 ? lisse(k) : k < TOILETTE - 1.2 ? 1 : k < TOILETTE ? 1 - lisse((k - (TOILETTE - 1.2)) / 1.2) : 0
+      const leche = k > 1.2 && k < TOILETTE - 1.4 ? 1 : 0
+      if (id === 'chat') {
+        o.racine.rotation.z = 0.55 * assis
+        o.racine.scale.y = o.racine.scale.x * (1 + 0.025 * Math.sin(t * 1.6) * (1 - assis))
+      } else if (id === 'chat.pattes') {
+        // Assis, les pattes avant descendent droit jusqu'à l'assise (de l'épaule levée : 0,23 m plus bas).
+        const droit = -Math.PI / 2 + 0.08 - 0.55 + 0.12
+        o.racine.rotation.set(0, 0, droit * assis)
+        o.racine.scale.set(1 + 1.15 * assis, 1, 1)
+      } else {
+        // La tête reste droite quand il s'assoit ; elle dort penchée, ou lèche le poitrail à petits coups.
+        const coup = Math.max(0, Math.sin((k - 1.2) * 9))
+        o.racine.rotation.set(0.25 * leche * Math.sin((k - 1.2) * 1.3), 0, -0.55 * assis - 0.18 * (1 - assis) + leche * (-0.55 - 0.25 * coup) + 0.03 * Math.sin(t * 1.6) * (1 - assis))
+      }
+    } else if (id === 'chat.queue') {
       o.racine.rotation.set(0, 0.35 * Math.sin(t * 1.3) + 0.15 * Math.sin(t * 3.1), 0)
     } else if (id.startsWith('papillon')) {
       const a = t * 0.8 + ph
       o.position.set(x + Math.cos(a) * 0.45, (p.d.y ?? 0.5) + Math.sin(t * 2.3 + ph) * 0.12, z + Math.sin(a * 1.3) * 0.35)
       o.racine.rotation.set(0, -a - Math.PI / 2, 0)
       o.racine.scale.set(1, 1, 0.25 + 0.75 * Math.abs(Math.sin(t * 14 + ph)))
+    } else if (id === 'jets') {
+      // Les filets : translucides, ils miroitent (l'eau qui coule).
+      o.racine.traverse((m) => { const x = (m as Mesh).material as MeshBasicMaterial | undefined; if (x) { x.transparent = true; x.depthWrite = false; x.opacity = 0.55 + 0.12 * Math.sin(t * 13) } })
+      o.racine.scale.set(1, 1 + 0.015 * Math.sin(t * 9), 1)
+    } else if (id === 'eau') {
+      // L'eau de la fontaine : la nappe frémit (reflets qui glissent), monte et descend à peine.
+      o.racine.rotation.y = 0.18 * Math.sin(t * 0.7) + 0.06 * Math.sin(t * 2.3)
+      o.position.y = p.y + 0.004 * Math.sin(t * 2.1)
+    } else if (id.startsWith('rond.')) {
+      // Un rond s'élargit là où tombe un filet, puis s'efface, et recommence.
+      const k = ((t + ph * 0.37) % 1.6) / 1.6
+      o.racine.scale.set(0.4 + 1.4 * k, 1, 0.4 + 1.4 * k)
+      o.racine.traverse((m) => { const x = (m as Mesh).material as MeshBasicMaterial | undefined; if (x) { x.transparent = true; x.opacity = 0.85 * (1 - k) } })
     } else if (id === 'girouette') {
       const d = depuis.get(l.nom + id), k = d === undefined ? 9 : t - d
       o.racine.rotation.y = 0.6 * Math.sin(t * 0.21) + 0.25 * Math.sin(t * 0.67 + 1) + (k < 2 ? (1 - Math.cos((k / 2) * Math.PI)) * Math.PI : 0)
@@ -213,29 +272,51 @@ canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   doigt.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1)
   rayon.setFromCamera(doigt, R.camera)
-  const vus = zones.filter((z) => z.lieu === ici).map((z) => z.m)
+  const vus = zones.map((z) => z.m)
   vus.forEach((m) => (m.visible = true))
-  const h = rayon.intersectObjects(vus, false)[0]
+  // Parmi les zones sous le doigt, la plus petite chose gagne : le chat avant le banc, la boîte avant
+  // le tilleul, la porte avant le sol (sinon la grande boîte du banc avale le chat couché dessus).
+  const sous = rayon.intersectObjects(vus, false).map((h) => zones.find((x) => x.m === h.object)!).filter((z) => z.lieu === ici)
   vus.forEach((m) => (m.visible = voirTouche))
-  if (h) toucher(zones.find((z) => z.m === h.object)!)
+  const rang = (z: (typeof zones)[number]) => /^(chat|moineau|papillon|girouette)/.test(z.o.id) ? 0 : /^(boite|drapeau)/.test(z.o.id) || z.nom === 'porte' || z.nom.startsWith('bras') ? 1 : z.o.id === 'sol' ? 3 : 2
+  const z = sous.sort((a, b) => rang(a) - rang(b))[0]
+  dernier = z ? `${z.o.id}/${z.nom}` : ''
+  if (z) { bulle.style.left = `${e.clientX}px`; bulle.style.top = `${e.clientY}px`; toucher(z) }
 })
+// La réponse au toucher s'écrit dans une bulle, là où le doigt a touché (et s'efface seule).
+const bulle = document.body.appendChild(document.createElement('div'))
+bulle.style.cssText = 'position:fixed;transform:translate(-50%,-130%);max-width:16em;padding:.45em .8em;border-radius:1em;background:#FFF8E8;color:#3A2A1A;font:15px Andika,sans-serif;box-shadow:0 2px 8px #0004;pointer-events:none;opacity:0;transition:opacity .3s;text-align:center'
+let bulleFin = 0
+function dire(t: string): void {
+  $('#quoi').textContent = t
+  bulle.textContent = t
+  bulle.style.opacity = '1'
+  const fin = (bulleFin = performance.now() + 2600)
+  setTimeout(() => { if (bulleFin === fin) bulle.style.opacity = '0' }, 2600)
+}
+let dernier = ''
+const de = (n?: string) => (n ? (/^[aeiouyhâéèêîôûAEIOUYHÉ]/.test(n) ? ` d'${n}` : ` de ${n}`) : '')
 function toucher(z: (typeof zones)[number]): void {
   const id = z.o.id
   briller(z.m)
-  const s = ici.sorties.find((x) => x.touche === id && (x.zone ?? id) === z.nom)
-  if (s?.vers === 'village.rue-de-mirabou' || s?.vers === 'village.place') { $('#quoi').textContent = `En route vers ${NOMS[s.vers]}…`; aller(s.vers === 'village.place' ? 'place' : 'rue'); return }
-  if (s?.vers) { $('#quoi').textContent = `Ici, on ira vers ${NOMS[s.vers] ?? s.vers} (ce lieu n'est pas dans cette page).`; return }
-  if (s?.choix) { $('#quoi').textContent = 'La porte de l\'auberge : à la fin du prologue, on y entre pour dormir.'; return }
+  const s = z.lieu.sorties.find((x) => x.touche === id && (x.zone ?? id) === z.nom)
+  if (s?.vers === 'village.rue-de-mirabou' || s?.vers === 'village.place') { dire(`En route vers ${NOMS[s.vers]}…`); aller(s.vers === 'village.place' ? 'place' : 'rue'); return }
+  if (s?.vers) { dire(`Ici, on ira vers ${NOMS[s.vers] ?? s.vers} (ce lieu n'est pas dans cette page).`); return }
+  if (s?.choix) { dire('La porte de l\'auberge : à la fin du prologue, on y entre pour dormir.'); return }
+  const qui = boites.cases?.find((c) => id.endsWith('.' + c.id))
+  if (id.startsWith('maison.')) { dire(`La porte de la maison${de(qui?.etiquette)} : l'habitant sortira sur le seuil.`); return }
   if (/^(moineau|chat|girouette)/.test(id)) {
-    depuis.set(ici.nom + id, horloge)
-    if (id.startsWith('moineau')) for (const p of ici.poses) if (p.d.id?.startsWith('moineau')) depuis.set(ici.nom + p.d.id, horloge + Math.random() * 0.2)
+    const L = z.lieu
+    if (id === 'chat' && horloge - (depuis.get(L.nom + 'chat') ?? -99) < TOILETTE) return
+    depuis.set(L.nom + id, horloge)
+    if (id.startsWith('moineau')) for (const p of L.poses) if (p.d.id?.startsWith('moineau')) depuis.set(L.nom + p.d.id, horloge + Math.random() * 0.2)
     return
   }
-  if (id.startsWith('boite.')) { const c = id.slice(6), d = drapeaux.get(c) ?? -99; drapeaux.set(c, d > 0 ? -horloge : horloge || 0.001); return }
-  if (id === 'fontaine') { $('#quoi').textContent = 'La fontaine : on peut s\'y asseoir, l\'eau retombe de la vasque.'; return }
-  if (id === 'banc') { $('#quoi').textContent = 'Le banc : on regarde dessous, derrière, devant (une lettre peut s\'y cacher).'; return }
-  if (id === 'panneau') { $('#quoi').textContent = 'Le panneau d\'affichage : la gazette y sera punaisée.'; return }
-  if (id === 'tilleul') { $('#quoi').textContent = 'Le grand tilleul : Plume y vole chercher la lettre coincée.'; return }
+  if (id.startsWith('boite.')) { const c = id.slice(6), d = drapeaux.get(c) ?? -99; drapeaux.set(c, d > 0 ? -horloge : horloge || 0.001); dire(d > 0 ? 'Le drapeau se baisse.' : `La boîte${de(qui?.etiquette)} : le drapeau se lève, il y a du courrier !`); return }
+  if (id === 'fontaine') { dire('La fontaine : on peut s\'y asseoir, l\'eau retombe de la vasque.'); return }
+  if (id === 'banc') { dire('Le banc : on regarde dessous, derrière, devant (une lettre peut s\'y cacher).'); return }
+  if (id === 'panneau') { dire('Le panneau d\'affichage : la gazette y sera punaisée.'); return }
+  if (id === 'tilleul') { dire('Le grand tilleul : Plume y vole chercher la lettre coincée.'); return }
 }
 function briller(m: Mesh): void {
   const was = m.visible
@@ -257,7 +338,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-lieu]').forEach((b) => (b.on
 $('#touche').onclick = (e) => { voirTouche = !voirTouche; (e.target as HTMLElement).classList.toggle('actif', voirTouche); montrer(ici) }
 $('#habitants').onclick = (e) => { voirHabitants = !voirHabitants; (e.target as HTMLElement).classList.toggle('actif', voirHabitants); montrer(ici) }
 $('#plume').classList.add('actif')
-$('#plume').onclick = (e) => { for (const l of Object.values(LIEUX)) { const p = l.T.persos.get('plume')!; p.racine.visible = !p.racine.visible && l === ici } ; (e.target as HTMLElement).classList.toggle('actif', ici.T.persos.get('plume')!.racine.visible) }
+$('#plume').onclick = (e) => { voirPlume = !voirPlume; montrer(ici); (e.target as HTMLElement).classList.toggle('actif', voirPlume) }
 $('#chiffres').onclick = () => { $('#mesures').hidden = !$('#mesures').hidden }
 type FicheO = { nom: string; mesures: { triangles: number; glb: number; png: number }; controle: { erreurs: unknown[] } }
 function mesures(): string {
@@ -274,7 +355,7 @@ $('#mesures').innerHTML = mesures()
 function poser(t: number): void {
   horloge = t
   for (const p of ici.T.persos.values()) { p.mouvoir(t); p.poserPieds(); p.racine.updateMatrixWorld(true) }
-  vivre(ici, t)
+  for (const l of Object.values(LIEUX)) vivre(l, t)
   lueur.opacity = 0.18 + 0.14 * Math.sin(t * 3.2)
 }
 montrer(params.get('lieu') === 'rue' ? LIEUX.rue : LIEUX.place)
@@ -294,7 +375,13 @@ declare global { interface Window { essai: unknown } }
 window.essai = {
   voir(x: number, v: string) { R.renderer.setAnimationLoop(null); const [l, w] = (v || 'place:large').split(':'); if (LIEUX[l as NomLieu] !== ici) montrer(LIEUX[l as NomLieu]); cadrer(w ?? 'large'); poser(x); R.renderer.render(R.monde, R.camera) },
   camera(px: number, py: number, pz: number, tx: number, ty: number, tz: number) { R.cadrer([px, py, pz, tx, ty, tz]); R.renderer.render(R.monde, R.camera) },
-  option(o: string, on: boolean) { if (o === 'touche') voirTouche = on; if (o === 'habitants') voirHabitants = on; if (o === 'drapeaux') for (const c of boites.cases ?? []) drapeaux.set(c.id, on ? 0.001 : -99); montrer(ici) },
+  option(o: string, on: boolean) { if (o === 'touche') voirTouche = on; if (o === 'habitants') voirHabitants = on; if (o === 'moineaux') for (const p of LIEUX.place.poses) if (/^moineau\.\d+$/.test(p.d.id ?? '')) depuis.set('place' + p.d.id, 0); if (o === 'chat') for (const l of Object.values(LIEUX)) depuis.set(l.nom + 'chat', 0); if (o === 'drapeaux') for (const c of boites.cases ?? []) drapeaux.set(c.id, on ? 0.001 : -99); montrer(ici) },
   regler() {},
+  // Où toucher chaque zone visible à l'écran (pour l'essai automatique des touchers).
+  cibles() {
+    R.camera.updateMatrixWorld(); R.monde.updateMatrixWorld(true)
+    return zones.filter((z) => z.lieu === ici).map((z) => { const v = z.m.getWorldPosition(new Vector3()).project(R.camera); return { id: z.o.id, zone: z.nom, x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, dedans: Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1 } })
+  },
+  dernier: () => dernier,
 }
 void vue

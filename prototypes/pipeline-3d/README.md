@@ -753,6 +753,30 @@ l'échelle) ; rien dans les scènes contrôlées.
 - Coût : les sols (une boîte peinte de 28 × 22 m) demandent une image de 2048 pour des pavés nets ; le lointain
   (`village_fond`, maisons de `_quai.maison`) se règle petit et loin, sinon il fait des blocs roses au-dessus des toits.
 - Page : 3,7 Mo (1,7 Mo gzip) pour les deux lieux.
+- **Un seul village** (retour de Jérémie : « voir la boulangerie et la rue depuis la place, de manière cohérente ») :
+  `scene/village.json` donne à chaque lieu sa place dans le village (`en`, `lacet` de son repère). La page monte chaque
+  lieu dans un groupe posé là : depuis la place, la rue de Mirabou est la vraie rue qui part entre la poste et l'auberge ;
+  depuis le bout de la rue, on voit la place. Les sols se raccordent (place jusqu'à z = -6, rue à partir de x = -8,4).
+  La boulangerie de la place est l'objet du lot I (`boulangerie`). Une vue est écrite dans le repère du lieu et posée
+  dans le village ; le soleil suit le lieu où l'on est. À reprendre par la navigation (lot N).
+- Fontaine : bassin creux (fond bas + couronne de blocs), eau à part (`place_fontaine_eau`, accrochée) qui frémit, ronds
+  (`place_fontaine_rond`) qui s'élargissent et s'effacent. Chat redessiné en quatre objets accrochés (corps sur
+  l'accroche « chat » du banc, tête, pattes, queue) : au toucher il s'assoit, fait sa toilette, se recouche.
+- Deuxième retour de Jérémie (« une rue qui mène sur rien, sur l'herbe, pas possible ») : la rue a ses maisons d'en face
+  (z = 2,4, regardant la rue) et un bout fermé (petite place dallée et une maison) ; vue large en enfilade, angle
+  ouvert (`cam.ouvrir`) dans la rue étroite au lieu de reculer dans les maisons. Leçon : dans un village en un seul
+  monde, la caméra d'un lieu ne peut plus se mettre « où il n'y a rien » ; choisir les vues dans la rue, pas au-dessus.
+  Un décor d'un lieu peut tomber dans un autre (un arbre de la rue devant la porte de la poste) : vérifier chaque lieu
+  depuis les autres. Moineaux : ailes à part (accrochées), repliées au sol, battantes en vol. Jets de la fontaine à
+  part, en arc depuis le bord de la vasque, translucides.
+- Troisième retour (le fond de la rue) : la rue est une **impasse** (plan de l'île : sa seule sortie est la place),
+  fermée par **une maison posée en travers, aussi large que la rue** (`rue_maison_fond`, façon `fond` de rue_maison.py),
+  assez proche pour se lire depuis la place ; c'est la maison de la sixième boîte. Leçon : un bout de rue se ferme par
+  une façade qui touche les deux rangées, jamais par des maisons isolées (on voit l'herbe entre elles).
+- Toucher (retour « seuls les oiseaux réagissent ») : la réponse s'écrit dans une **bulle au doigt**, pas seulement en
+  haut de l'écran ; sous le doigt, **la plus petite chose gagne** (bête, puis boîte, porte ou bras, puis le reste, le
+  sol en dernier), sinon la boîte du banc avale le chat et celle du tilleul les boîtes ; les maisons de remplissage
+  (sans id) n'ont pas de zone. Essai automatique : `essai.cibles()` donne où toucher chaque zone, `essai.dernier()` ce qui a répondu.
 
 ### Se déplacer en touchant l'image (lot N de la tournée, 21/12)
 

@@ -14,8 +14,11 @@ def decrire():
     for s in (-1, 1):
         o.forme(E(f'joue{s}', None, V(0.075, 0.108, 0.022 * s), V(0.016, 0.014, 0.012), couleur=K['joue'], maille=0.3))
         o.forme(E(f'oeil{s}', None, V(0.085, 0.122, 0.022 * s), V(0.006, 0.006, 0.005), couleur=K['oeil'], maille=0.3))
-        o.forme(E(f'aile{s}', None, V(-0.01, 0.085, 0.04 * s), V(0.055, 0.03, 0.012), couleur=K['aile'], maille=0.4))
         o.forme(C(f'patte{s}', None, V(0.0, 0.035, 0.015 * s), V(0.005, 0.0, 0.015 * s), 0.004, couleur=K['patte']))
     o.forme(C('bec', None, V(0.095, 0.112, 0), V(0.118, 0.108, 0), 0.008, 0.002, couleur=K['bec']))
     o.forme(C('queue', None, V(-0.06, 0.08, 0), V(-0.12, 0.1, 0), 0.02, 0.012, couleur=K['aile'], plat=0.3, face=V(0, 1, 0)))
+    # Les ailes sont à part (place_moineau_aile, accroches « aile.g » et « aile.d ») : repliées au sol, elles
+    # s'ouvrent et battent quand il s'envole.
+    for nom, s in (('aile.g', 1), ('aile.d', -1)):
+        o.accroche(nom, [0.0, 0.095, 0.03 * s], normale=(0, 1, 0), haut=(0, 0, -1))
     return o

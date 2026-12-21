@@ -25,7 +25,7 @@ def decrire():
         pave = (np.abs(x) < 6.2) & (z > -5.0) & (z < 3.4)
         # le chemin du port : une bande pavée vers la droite et le devant
         port = (x > 3.5) & (np.abs((z - 1.6) - (x - 3.5) * 0.35) < 0.75)
-        rue = (np.abs(x + 1.3) < 0.85) & (z < -4.0)
+        rue = (x > -3.4) & (x < 0.5) & (z < -4.0)          # le départ de la rue de Mirabou (sa largeur, trottoirs compris)
         moulin = (x < -5.0) & (np.abs(z + 0.8 + (x + 5) * 0.12) < 0.6 + 0.08 * np.sin(x * 3))
         p = pave | port | rue
         r = np.hypot(x - fx, z - fz)
@@ -43,11 +43,11 @@ def decrire():
         col[moulin] = K['terre']
         col[moulin & (np.sin(x * 13 + z * 5) > 0.8)] = K['terre2']
         return col
-    o.forme(Bo('sol', None, V(0, -0.05, -3.0), V(14.0, 0.05, 11.0), paint=sol))
+    o.forme(Bo('sol', None, V(0, -0.05, 1.0), V(14.0, 0.05, 7.0), paint=sol))    # derrière z = -6 : le sol de la rue
     # La bordure de la place côté herbe (une marche de pierre), sauf où partent les chemins.
     for i, (x0, x1, z) in enumerate(((-6.2, 6.2, 3.4),)):
         o.forme(Bo(f'bordure{i}', None, V(-1.5, 0.03, z), V(4.7, 0.03, 0.06), couleur=K['bord']))
     o.zone('chemin.port', [7.2, 0.3, 2.9], [1.2, 0.5, 1.0])
-    o.zone('chemin.rue', [-1.3, 0.6, -6.6], [0.9, 0.8, 1.2])
+    o.zone('chemin.rue', [-1.3, 0.6, -5.2], [1.0, 0.8, 0.8])
     o.zone('chemin.moulin', [-7.6, 0.3, -0.5], [1.4, 0.5, 0.8])
     return o

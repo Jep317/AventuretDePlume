@@ -23,6 +23,8 @@ def decrire():
         o.forme(Bo(f'pied_ar{i}', None, V(x, (ASSISE + 0.28) / 2, -0.09), V(0.016, (ASSISE + 0.28) / 2, 0.016), couleur=K['fonte']))
         o.forme(Bo(f'traverse{i}', None, V(x, 0.07, -0.01), V(0.012, 0.012, 0.09), couleur=K['fonte']))
         o.forme(Bo(f'accoudoir{i}', None, V(x, ASSISE + 0.12, -0.0), V(0.018, 0.012, 0.11), couleur=K['fonte']))
+    # Le chat roux dort sur l'assise, à gauche (accroche « chat » : posé sans geste, il suit le banc).
+    o.accroche('chat', [-0.42, ASSISE + 0.016, -0.03], normale=(0, 1, 0), haut=(0, 0, -1))
     o.appui('dessus', hauteur=ASSISE + 0.016, largeur=2 * L - 0.1, profondeur=0.18)
     o.appui('dessous', hauteur=0.0, largeur=2 * L - 0.25, profondeur=0.12, centre=(0.12, 0.0))
     return o
