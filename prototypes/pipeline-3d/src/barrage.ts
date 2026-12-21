@@ -38,7 +38,7 @@ export class Barrage {
     this.aval = new Eau([new Vector3(0, 0, BZ + 0.3), new Vector3(0, 0, 16)], { largeur: 2 * RIV + 0.9, vitesse: 0.4 })
     this.chute = new Eau([new Vector3(), new Vector3(0, -1, 0)], { genre: 'chute', largeur: 1, travers: new Vector3(1, 0, 0) })
     this.ecume = new Eau([new Vector3(), new Vector3(0, 0, 1)], { genre: 'ecume', largeur: 1, travers: new Vector3(1, 0, 0) })
-    for (let i = 0; i <= ROCHERS.length; i++) this.remous.push(new Eau([new Vector3(), new Vector3(0, 0, 1)], { genre: 'ecume', largeur: 1, travers: new Vector3(1, 0, 0), vitesse: 0.5, opacite: 0.75 }))
+    for (let i = 0; i <= ROCHERS.length; i++) this.remous.push(new Eau([new Vector3(), new Vector3(0, 0, 1)], { genre: 'ecume', largeur: 1, travers: new Vector3(1, 0, 0), vitesse: 0.5, opacite: 0.95 }))
     this.eaux.push(this.lac, this.aval, this.chute, this.ecume, ...this.remous)
     for (const e of this.eaux) monde.add(e.mesh)
     for (const [id, o] of T.meubles) if (['hutte_roseaux', 'hutte_reserve'].includes(o.fiche.id) || id.startsWith('roseaux')) this.flotte.push({ o: o.racine, lac: o.position.z < BZ })

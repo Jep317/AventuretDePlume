@@ -17,6 +17,7 @@ PZ = 2.5                    # la passerelle
 LAC_X = 6.0                 # le lac s'élargit vers la droite jusque-là (derrière le barrage)
 SEUIL = -0.55               # le haut des pierres du seuil (barrage ouvert)
 CRAN = 0.16                 # l'épaisseur d'un cran de fagots
+EST = 0.4                   # la rive est est plus haute que la rive ouest (y = 0)
 PASSE = (-2.3, -1.3)        # la passe (x), côté ouest : elle remplace le bout gauche des crans
 
 
@@ -106,7 +107,7 @@ BOSSES = [
 
 def hauteur(x, z):
     """La hauteur du sol (bosses comprises) en (x, z) ; 0 sur le plat."""
-    h = 0.0
+    h = EST if (x > RIV + 0.5 and z > BZ) or x > LAC_X + 0.5 else 0.0
     for cx, cy, cz, rx, ry, rz in BOSSES:
         d = 1 - ((x - cx) / rx) ** 2 - ((z - cz) / rz) ** 2
         if d > 0:

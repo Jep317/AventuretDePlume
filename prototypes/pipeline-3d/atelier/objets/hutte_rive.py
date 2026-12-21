@@ -6,7 +6,7 @@ import numpy as np
 
 from fabrique.base import Bo, E, V, Rx, Rz
 from fabrique.ouvrage import Objet
-from objets._hutte import BOSSES, BZ, FOND, LAC_X, RAPIDE, RIV, ROCHERS, terre
+from objets._hutte import BOSSES, BZ, EST, FOND, LAC_X, RAPIDE, RIV, ROCHERS, terre
 
 AV, AR = 14.0, -30.0        # le sol va de z = AR (le fond) à z = AV (devant)
 PENTE = 0.7                 # la pente des berges (rad depuis la verticale)
@@ -18,26 +18,29 @@ def decrire():
     K = o.couleurs(herbe='#7FAE4E', herbe2='#6E9E44', sol='#8A6A48', mouille='#5E4632', lit='#6E6450', galet='#A8A498', galet2='#8C8A80')
     sol = terre(K['herbe'], K['herbe2'], K['sol'], K['mouille'])
 
-    def plateau(nom, x0, x1, z0, z1):
-        o.forme(Bo(nom, None, V((x0 + x1) / 2, -0.5, (z0 + z1) / 2), V((x1 - x0) / 2, 0.5, (z1 - z0) / 2), paint=sol))
+    def plateau(nom, x0, x1, z0, z1, haut=0.0):
+        o.forme(Bo(nom, None, V((x0 + x1) / 2, haut - 0.5 - haut / 2, (z0 + z1) / 2), V((x1 - x0) / 2, 0.5 + haut / 2, (z1 - z0) / 2), paint=sol))
 
-    def talus(nom, x, z0, z1, s, R=None):
+    def talus(nom, x, z0, z1, s, haut=0.0):
         """Une pente de berge le long de z, au bord x, qui descend vers le lit du côté s (+1 : vers +x)."""
-        h = -FOND + 0.1
+        h = haut - FOND + 0.1
         l = h / np.cos(PENTE)
-        c = V(x + s * np.sin(PENTE) * l / 2 - s * 0.02, -h / 2, (z0 + z1) / 2)
+        x = x - s * np.tan(PENTE) * haut
+        c = V(x + s * np.sin(PENTE) * l / 2 - s * 0.02, haut - h / 2, (z0 + z1) / 2)
         o.forme(Bo(nom, None, c, V(0.12, l / 2, (z1 - z0) / 2), R=Rz(s * PENTE), paint=sol))
     # Rive ouest, d'un bout à l'autre ; rive est devant le barrage ; derrière, elle recule pour faire le lac.
     plateau('ouest', -40.0, -RIV - 0.55, AR, AV)
     talus('talus_ouest', -RIV - 0.6, AR, AV, 1)
-    plateau('est', RIV + 0.55, 40.0, BZ - 0.35, AV)
-    talus('talus_est', RIV + 0.6, BZ - 0.35, AV, -1)
-    plateau('est_lac', LAC_X + 0.55, 40.0, AR, BZ - 0.35)
-    talus('talus_lac', LAC_X + 0.6, AR, BZ - 0.35, -1)
+    # La rive est est plus haute que la rive ouest (EST) : deux niveaux de part et d'autre de l'eau.
+    xe = RIV + 0.55 + np.tan(PENTE) * EST
+    plateau('est', xe, 40.0, BZ - 0.35, AV, EST)
+    talus('talus_est', RIV + 0.6 + np.tan(PENTE) * EST, BZ - 0.35, AV, -1, EST)
+    plateau('est_lac', LAC_X + 0.55, 40.0, AR, BZ - 0.35, EST)
+    talus('talus_lac', LAC_X + 0.6, AR, BZ - 0.35, -1, EST)
     # Le bord du lac, côté barrage : une pente de la rive est (x de RIV à LAC_X) qui descend vers le fond (-z).
-    h = -FOND + 0.1
+    h = EST - FOND + 0.1
     l = h / np.cos(PENTE)
-    o.forme(Bo('talus_digue', None, V((RIV + LAC_X) / 2 + 0.3, -h / 2, BZ - 0.35 - np.sin(PENTE) * l / 2 + 0.02),
+    o.forme(Bo('talus_digue', None, V((RIV + LAC_X) / 2 + 0.3, EST - h / 2, BZ - 0.35 - np.sin(PENTE) * l / 2 + 0.02),
                V((LAC_X - RIV) / 2 + 0.6, l / 2, 0.12), R=Rx(PENTE), paint=sol))
     # Le lit de la rivière et le fond du lac.
     o.forme(Bo('lit', None, V((-RIV + LAC_X) / 2, FOND - 0.1, (AR + AV) / 2), V((LAC_X + RIV) / 2 + 1.0, 0.1, (AV - AR) / 2), couleur=K['lit']))
@@ -63,7 +66,9 @@ def decrire():
         else:
             x = -RIV - 0.55
         r = g.uniform(0.35, 0.8)
-        o.forme(E(f'motte{i}', None, V(x - s * g.uniform(-0.1, 0.15), -0.06, z), V(r * 0.6, 0.12, r), couleur=K['herbe'] if i % 3 else K['herbe2'], maille=0.2))
+        if s > 0:
+            x += np.tan(PENTE) * EST
+        o.forme(E(f'motte{i}', None, V(x - s * g.uniform(-0.1, 0.15), (EST if s > 0 else 0.0) - 0.06, z), V(r * 0.6, 0.12, r), couleur=K['herbe'] if i % 3 else K['herbe2'], maille=0.2))
     # Le relief : des bosses d'herbe et de terre (BOSSES), quelques affleurements de roche dessus.
     for i, (cx, cy, cz, rx, ry, rz) in enumerate(BOSSES):
         o.forme(E(f'bosse{i}', None, V(cx, cy, cz), V(rx, ry, rz), paint=sol, maille=0.3))
@@ -76,7 +81,7 @@ def decrire():
     # La rive est est rocheuse au bord de l'eau, devant le barrage : de gros blocs en falaise basse.
     for i, z in enumerate(np.arange(BZ + 0.9, AV - 2, 1.1)):
         r = g.uniform(0.45, 0.75)
-        o.forme(E(f'bloc{i}', None, V(RIV + 0.75 + g.uniform(-0.1, 0.25), r * 0.45 - 0.15, z), V(r * 0.8, r * 0.75, r * 0.7),
+        o.forme(E(f'bloc{i}', None, V(RIV + 0.75 + g.uniform(-0.1, 0.25), r * 0.45 - 0.1, z), V(r * 0.8, r * 0.75, r * 0.7),
                   couleur=K['galet'] if i % 2 else K['galet2'], maille=0.25))
     # Les rochers qui sortent de l'eau en aval, et la petite marche du rapide (une rangée de pierres plates).
     for i, (x, z, r) in enumerate(ROCHERS):

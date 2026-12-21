@@ -684,6 +684,37 @@ Deux lieux de la tournée du village, en décor seulement (les tableaux T4 et T5
 - *Propre à la scène* : les placements, la vitrine sans verre (aucune transparence : on voit dedans), le filet opaque
   (mailles peintes).
 
+### La hutte et le barrage des castors (lot PD du pont, 21/12)
+
+Le lieu `riviere.hutte` (solution B du pont, tableau T3 et réconciliation à venir au lot PF), en décor seulement : page
+`hutte.html` (`src/hutte.ts`), `scene/hutte.json` (la souche et le vieux plan), `scene/hutte.decor.json`, `scene/hutte.lieu.json`
+(sortie vers la rive ouest par le chemin de la berge). Repère et mesures communes : `atelier/objets/_hutte.py` (la rivière vient
+du fond -z, rive ouest à gauche où l'on joue, barrage en z = -2,6, lac des castors derrière, passerelle en z = 2,5).
+
+- **Barrage à états** (ceux des fiches : ouvert, cran-1, cran-2, ferme, avec-passe) : seuil de pierres et pieux
+  (`hutte_barrage`), trois crans de fagots de saule (`hutte_cran`), leur bout gauche à part (`hutte_cran_bout`) que la passe
+  (`hutte_passe`) remplace. `src/barrage.ts` : `montrer(etat)` montre les crans, monte le lac (il affleure le haut du barrage),
+  fait passer la chute par-dessus tout le barrage ou par la passe seule, et quand il est fermé l'eau d'aval baisse et ralentit
+  (« l'eau n'arrive plus jusqu'à ma roue »). Ce qui flotte suit le niveau (roseaux, réserve de branches).
+- **Commun : l'eau qui coule, `src/eau.ts`** (né ici, repris par le lot PC pour la rivière sous le pont). Une eau n'est pas
+  fabriquée par l'atelier : c'est un ruban posé par la page le long de points, avec un motif dessiné au canvas (rides, filets,
+  écume) qui défile. Trois genres : `nappe` (rivière, lac), `chute`, `ecume` (une transparence posée 1 cm au-dessus de la
+  nappe). Un niveau qui change, une pente, un rapide : on repose les points (`poser`). Piège : `computeVertexNormals` garde
+  l'ancienne taille de l'attribut quand le nombre de points change (eau noire) : supprimer `normal` avant.
+- **Relief** (demande de Jérémie, 21/12 : « pas de grandes plaines plates », on est sur une île) : la zone de jeu reste plate,
+  mais tout autour le sol monte (bosses `BOSSES` de `_hutte.py`, `hauteur(x, z)` donne le `y` des arbres du décor), la rive est
+  est 40 cm plus haute que la rive ouest (blocs de roche au bord de l'eau), la passerelle monte de l'une à l'autre, l'eau
+  d'aval descend d'une petite marche (rapide écumeux) et se brise derrière trois rochers ; au fond, la cascade du rocher,
+  les collines, la montagne du Grand Sapin dans la brume.
+- **Écritures** : les six fagots sont identiques, seule leur plaquette (étiquette `nom`) dit leur bois, remplie depuis le
+  défi `liste-des-fagots` (identifiant sans son numéro, en imprimerie Andika) ; le vieux plan (`vieux_plan`) porte un dessin
+  sans mot (rivière, barrage, passe, flèche, roue) et une étiquette `texte` remplie par le défi `vieux-plan`. Les défis du pont
+  sont en tranche 2 : la page lit `AVENTURE` entière, pas `HISTOIRE` (coupée à la tranche 1).
+- Places (sol de `hutte_rive`) : `plume` devant le tas, `firmin` au bout du barrage, `plan` devant la souche. Fagots : prise
+  `deux-mains` par les liens, cœur surveillé (`proxy='objet'`), pour le geste « porter » du lot PE.
+- *Propre à la scène* : les placements, la hutte (dôme de branches peint par `branchages()`), le lointain.
+- *Ce qui a coûté* : l'eau noire (normales), le relief demandé en cours de route ; poids de la page 3,6 Mo (1,7 Mo gzip).
+
 ## Ce qui est commun, ce qui est propre à un personnage
 
 - **Commun** (aucun nom de personnage dedans) : toute la fabrique, la bibliothèque de mouvements,
