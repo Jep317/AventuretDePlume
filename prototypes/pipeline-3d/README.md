@@ -1010,6 +1010,20 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
 - Ce qui a coûté : le cadrage de la rue (vue dans les maisons, boîtes cachées l'une par l'autre ou sous la sacoche) ; les tableaux qui démarraient seuls (liste `SEULS` : seulement fin du tri et fin du prologue, et pas avant d'avoir donné les lettres).
 - Limites : page lourde (16,9 Mo, 8,2 en gzip : sept habitants ~1 Mo chacun) ; rue petite à 844x390 ; montagnes peu visibles du quai et de la boulangerie (caméra plongeante) ; enveloppes l7, l8 et recette sans nom ; colis de Milo et gazette pas encore en 3D ; Rosalie seulement à la boulangerie.
 
+### Guider l'enfant pour la direction et les choix (22/12, règle de Jérémie)
+
+- **RÈGLE (Jérémie, 22/12 0 h 24)** : « une fois le pont réparé et le grenier fait je ne sais pas quoi faire […]
+  L'enfant doit être guidé, quand il ne s'agit pas de pédagogie mais de direction et choix il faut l'aider. »
+- Donc, dans tout tableau : **une réplique dit le but suivant** dès qu'une étape finit (« mon courrier est pour l'autre
+  rive, je prends le chemin de la forêt ») ; **une relance** vient si l'enfant tourne en rond (rien d'utile touché
+  pendant un moment : d'abord le but redit, puis plus précis, deux relances au plus, compte remis à zéro à chaque
+  toucher, jamais pendant une parole ou une marche) ; **un choix important se fait par des boutons écrits clairs**
+  (le texte `bouton` des options des fiches), pas en devinant une zone de l'image. Un chemin qui fait quitter le
+  tableau ou sauter du temps se confirme par deux boutons (« Rentrer au village » / « Rester ici »).
+- « Ne jamais désigner la réponse » (ci-dessous) ne vaut que pour la **pédagogie** (lecture, défis) : ni doigt ni
+  lueur sur la bonne réponse. Dire où aller, ce n'est pas donner la réponse.
+- Un tableau ne se finit jamais sur un décor muet : la dernière réplique dit ce qui vient ensuite.
+
 ### Ne jamais désigner la réponse ; un seul village dans la tournée (21/12, retour de Jérémie sur téléphone)
 
 - **RÈGLE (Jérémie, 21/12 13 h 55)** : « une main indique le banc, c'est un trop gros indice […] on doit voir ce qui
