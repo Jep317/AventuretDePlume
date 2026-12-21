@@ -1,0 +1,1 @@
+{"id":"qg_porte","nom":"Porte de la poste, fermée","genre":"objet","images":{"":"qg_porte.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":58,"triangles":104,"os":0,"image":[256,256],"formes":3,"blender":"5.3.1","glb":9144,"png":2796,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.823}}

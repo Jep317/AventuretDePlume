@@ -8,9 +8,9 @@ import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import './page.css'
 
-const GLB = import.meta.glob(['../modele/barnabe/barnabe.glb', '../modele/plume/plume.glb', '../modele/objets/{casier_tri,poste}.glb', '../modele/objets/poste_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/barnabe/barnabe.png', '../modele/plume/plume.png', '../modele/objets/{casier_tri,poste}.png', '../modele/objets/poste_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/barnabe/barnabe.json', '../modele/plume/plume.json', '../modele/objets/{casier_tri,poste}.json', '../modele/objets/poste_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/barnabe/barnabe.glb', '../modele/plume/plume.glb', '../modele/objets/{casier_tri,poste}.glb', '../modele/objets/poste_*.glb', '../modele/barnabe/platre.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/barnabe/barnabe.png', '../modele/plume/plume.png', '../modele/objets/{casier_tri,poste}.png', '../modele/objets/poste_*.png', '../modele/barnabe/platre.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/barnabe/barnabe.json', '../modele/plume/plume.json', '../modele/objets/{casier_tri,poste}.json', '../modele/objets/poste_*.json', '../modele/barnabe/platre.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const DECOR = lire((await import('../scene/poste.decor.json')).default)
 // Le décor rejoint les meubles du tri avant le montage (src/decor.ts, commun avec le quai et le tri jouable).
 const DEF = ajouter({ ...(await import('../scene/tri.json')).default, objets: [] } as unknown as DefTableau, DECOR)
