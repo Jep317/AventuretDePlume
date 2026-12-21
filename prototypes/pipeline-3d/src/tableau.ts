@@ -55,8 +55,9 @@ export interface DefTableau {
   personnages: { id: string; modele: string; tenue?: string; porte?: string[]; devant?: string; recul?: number; decale?: number; en?: [number, number]; lacet?: number }[]
   /** Le geste joué. `prendre-montrer-reposer` : qui, objet, main. `donner-glisser` (src/donner.ts) : qui donne `objet`
    *  de sa `main` à `a`, qui le prend de sa `mainA` et le glisse dans la fente du meuble `dans` (la prise `fente`,
-   *  « fente » si rien n'est dit : un meuble à plusieurs cases en a une par case). */
-  geste?: { qui: string; fait: 'prendre-montrer-reposer' | 'donner-glisser'; objet: string; main: 'L' | 'R'; a?: string; mainA?: 'L' | 'R'; dans?: string; fente?: string }
+   *  « fente » si rien n'est dit : un meuble à plusieurs cases en a une par case). `sortir-montrer` (src/sortir.ts) :
+   *  qui sort `objet` de sa poche avec sa `main` et le montre (objet sans `sur` : c'est le geste qui le place). */
+  geste?: { qui: string; fait: 'prendre-montrer-reposer' | 'donner-glisser' | 'sortir-montrer'; objet: string; main: 'L' | 'R'; a?: string; mainA?: 'L' | 'R'; dans?: string; fente?: string }
   /** Jeu laissé entre la peau et l'objet, pour que rien n'entre dans rien. */
   jeu: number
 }

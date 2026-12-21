@@ -1,0 +1,18 @@
+{
+  "nom": "L'arrivée au quai : Plume sort la lettre violette de sa poche et la montre ; Margot est sur le quai",
+  "unite": "mètre (x vers la droite de l'image, y vers le haut, z vers le spectateur) ; lacet : 0 = tourné vers le spectateur",
+  "meubles": [
+    { "id": "decor", "objet": "quai", "en": [0, 0] },
+    { "id": "caisses", "objet": "caisses", "en": [0.85, -0.55], "lacet": -0.35 },
+    { "id": "bateau", "objet": "bateau_loutres", "en": [-0.35, -1.43] }
+  ],
+  "objets": [
+    { "id": "lettre", "objet": "lettre_violette", "en": [0, 0] }
+  ],
+  "personnages": [
+    { "id": "plume", "modele": "plume", "en": [0.0, 0.2], "lacet": 0.35 },
+    { "id": "margot", "modele": "margot", "en": [0.82, 0.1], "lacet": -1.1 }
+  ],
+  "geste": { "qui": "plume", "fait": "sortir-montrer", "objet": "lettre", "main": "R" },
+  "jeu": 0.002
+}
