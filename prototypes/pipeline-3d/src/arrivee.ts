@@ -29,7 +29,7 @@ import { octets, rendu } from './rendu'
 import { SortirMontrer, T as SORTIR } from './sortir'
 import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, placer as placerDecor } from './decor'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
-import { GRAND, PETIT, Sautiller, Vivant, dureeSaut, sauter, type FormeSaut } from './vie'
+import { GRAND, PETIT, Sautiller, Vivant, dureeSaut, sauter, vivre, type FormeSaut } from './vie'
 import { Voix } from './voix'
 import './page.css'
 import './tri.css'
@@ -357,18 +357,11 @@ function jouerPlume(dt: number): void {
     plume.racine.updateMatrixWorld(true)
     return
   }
-  const couches: Couche[] = viePlume.couches(accroupi > 0.001 ? [{ nom: 'accroupir', u: accroupi }] : [])
-  plume.mouvoir(horloge, couches)
-  plume.poserPieds()
   const ecoute = voix.depuis('plume') >= 0 || voix.parle !== null
-  const c = viePlume.regard(P.regard(), ecoute ? 0.2 : 1)
-  const cl = plume.duMonde(c.clone())
-  const cou = plume.fiche.cou
-  plume.regarder(cl, 0.8, cou.lacet, cou.haut, cou.bas)
-  plume.exprimer(P.humeur, { paupieres: viePlume.clin(), machoire: voix.bouche('plume', plume.fiche.parole?.rythme, Personnage.parole) })
-  plume.yeux(cl, 1)
-  plume.pendre()
-  plume.racine.updateMatrixWorld(true)
+  vivre(plume, viePlume, {
+    t: horloge, plus: accroupi > 0.001 ? [{ nom: 'accroupir', u: accroupi }] : [], regard: P.regard(), ecoute,
+    humeur: P.humeur, bouche: voix.bouche('plume', plume.fiche.parole?.rythme, Personnage.parole),
+  })
 }
 
 function jouerMargot(dt: number): void {
@@ -392,16 +385,7 @@ function jouerMargot(dt: number): void {
   const plus: Couche[] = tp >= 0 && tp % (battre + 0.6) < battre ? [{ nom: 'battre', t: tp % (battre + 0.6) }] : []
   if (accroupi > 0.001) plus.push({ nom: 'accroupir', u: accroupi })
   vieMargot.libre = tp < 0 && !tr
-  margot.mouvoir(horloge, vieMargot.couches(plus))
-  margot.poserPieds()
-  const c = vieMargot.regard(M.regard(), voix.parle ? 0.2 : 1)
-  const cl = margot.duMonde(c.clone())
-  const cou = margot.fiche.cou
-  margot.regarder(cl, 0.8, cou.lacet, cou.haut, cou.bas)
-  margot.exprimer(M.humeur, { paupieres: vieMargot.clin(), machoire: voix.bouche('margot', margot.fiche.parole?.rythme, Personnage.parole) })
-  margot.yeux(cl, 1)
-  margot.pendre()
-  margot.racine.updateMatrixWorld(true)
+  vivre(margot, vieMargot, { t: horloge, plus, regard: M.regard(), ecoute: !!voix.parle, humeur: M.humeur, bouche: voix.bouche('margot', margot.fiche.parole?.rythme, Personnage.parole) })
 }
 
 // Le texte de la lettre, écrit par le jeu sur l'étiquette « texte » de la lettre violette.

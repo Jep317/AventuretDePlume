@@ -155,3 +155,21 @@ export class Vivant {
     return cible.clone().lerp(ailleurs, k)
   }
 }
+
+// ─── Une image de repos vivant ───────────────────────────────────────────────
+/**
+ * Joue une image d'un personnage au repos vivant : ses couches (gestes, poses, plus celles de la page), les pieds
+ * au sol, le regard (avec les coups d'œil, retenus s'il écoute), l'humeur, le clin d'œil et la bouche.
+ * Né au quai (arrivee.ts, Plume et Margot), rendu commun au deuxième usage (la poste : Plume et Barnabé).
+ */
+export function vivre(b: Personnage, vie: Vivant, o: { t: number; plus?: Couche[]; regard: Vector3; ecoute?: boolean; humeur?: Record<string, number>; bouche?: number }): void {
+  b.mouvoir(o.t, vie.couches(o.plus ?? []))
+  b.poserPieds()
+  const cl = b.duMonde(vie.regard(o.regard, o.ecoute ? 0.2 : 1).clone())
+  const cou = b.fiche.cou
+  b.regarder(cl, 0.8, cou.lacet, cou.haut, cou.bas)
+  b.exprimer(o.humeur ?? {}, { paupieres: vie.clin(), machoire: o.bouche ?? 0 })
+  b.yeux(cl, 1)
+  b.pendre()
+  b.racine.updateMatrixWorld(true)
+}

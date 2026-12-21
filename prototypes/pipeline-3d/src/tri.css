@@ -2,6 +2,7 @@
 .attachee { font-family: 'Playwrite FR Trad', cursive; }
 .imprimerie { font-family: 'Andika', system-ui, sans-serif; }
 #tri-haut { position: fixed; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; pointer-events: none; }
+#tri-haut button { pointer-events: auto; }   /* le haut-parleur se touche, le reste laisse passer vers la scène */
 #bulle { padding: 8px 14px; border-radius: 14px; background: #fffaf0; border: 1px solid #c9a97e; font-size: 18px; box-shadow: 0 2px 8px rgba(80, 50, 20, 0.15); max-width: 560px; }
 #vois { padding: 4px 10px; border-radius: 8px; background: rgba(255, 250, 240, 0.8); font-size: 14px; font-style: italic; color: #6b5540; max-width: 560px; }
 #tri-bas { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: 62px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; max-width: calc(100% - 24px); }
@@ -25,3 +26,7 @@
   .comparer { font-size: 18px; }
   #enveloppe { padding: 5px 10px; min-width: 140px; }
 }
+
+/* Le doigt qui tapote la cible d'une consigne, après 6 s sans rien (le prologue vivant). */
+#doigt { position: fixed; z-index: 6; font-size: 44px; line-height: 1; pointer-events: none; transform: translate(-30%, 10%); animation: doigt 1s ease-in-out infinite; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
+@keyframes doigt { 0%, 100% { transform: translate(-30%, 10%); } 50% { transform: translate(-30%, -10%) scale(0.92); } }

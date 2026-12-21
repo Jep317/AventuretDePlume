@@ -1,45 +1,62 @@
-// Le premier tableau JOUABLE du prologue : la sacoche puis le tri au casier de la poste (moments la-sacoche,
-// trier.l1 à trier.l3).
+// Le premier tableau JOUABLE de la poste : l'entrée de Plume, la sacoche, puis le tri au casier (moments
+// la-sacoche, trier.l1 à trier.l3, fin-du-tri). Mis en scène « vivant » (lot D du 21/12, plan : mémoire
+// plume-prologue-3d-vivant-plan) : plan large de la pièce et de son décor (lot B), Plume entre en sautillant ;
+// personne n'est immobile (src/vie.ts) ; la caméra va d'une vue à l'autre (src/camera.ts) ; chacun parle
+// (src/voix.ts : on attend la fin de la voix) ; ce que l'enfant doit FAIRE est dit par Plume (R10, R11), se
+// réentend au bouton haut-parleur, la cible brille, et un doigt la tapote s'il ne fait rien.
 // La page ne décide de rien sur l'histoire : le vrai moteur de l'aventure (src/adventure) dit ce qui se
-// passe, pas à pas ; la page le montre en 3D et lui renvoie la case que l'enfant a touchée.
-//   - « dit » : la bulle du personnage (et sa voix, sauf si la phrase contient un texte à lire) ;
-//   - « temps » : ce qui se passe, écrit en petit, le temps de le voir ;
+// passe, pas à pas ; la page le montre en 3D et lui renvoie ce que l'enfant a touché.
+//   - « dit » : la bulle et la voix (sauf un texte à lire) ; les répliques à repère (R9 à R12) ont leur mise en scène ;
+//   - « temps » : joué en image, écrit seulement au journal (l'enfant ne lit pas encore) ;
 //   - « geste » toucher la sacoche (la-sacoche) : Barnabé la tend (src/donner.ts, sans fente), l'enfant la touche,
 //     Plume la prend ; puis elle passe portée en bandoulière (la pièce `sacoche` du vestiaire de Plume) ;
 //   - « geste » (glisser une lettre sur le casier) : Barnabé tend la lettre, Plume la prend (src/donner.ts),
 //     puis l'enfant touche une case ; le moteur dit si c'est la bonne (noyau/gestes.ts, issueAt). Bonne case :
-//     Plume y glisse la lettre. Mauvaise : la réplique du moteur et l'aide suivante (situer, comparer,
+//     Plume y glisse la lettre (R12). Mauvaise : la réplique du moteur et l'aide suivante (situer, comparer,
 //     découper, lire ensemble), comme sur l'écran d'essai.
-// Les noms des cases et de l'enveloppe viennent des fiches de l'histoire (aucun texte écrit ici).
+// Les noms des cases, de l'enveloppe et toutes les répliques viennent des fiches de l'histoire (aucun texte écrit ici).
 import { Box3, BoxGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, listActions, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
 import { indexOf } from '../../../src/adventure/noyau/etat'
 import { casesOf, expectedCase, issueAt, type Geste } from '../../../src/adventure/noyau/gestes'
 import { textToShow } from '../../../src/adventure/noyau/textes'
-import type { Case, Etat } from '../../../src/adventure/noyau/types'
+import type { Case, Etat, Pas } from '../../../src/adventure/noyau/types'
 import { aidAfter, mayBeSpoken, type Aide } from '../../../src/adventure/noyau/voix'
 import { compareLetters, cutText, isWord } from '../../../src/adventure/socle/aides'
 import { HISTOIRE as H, jumpToMoment, openSession, type Seance } from '../../../src/adventure/ecran/partie'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
+import { Camera, type Vue } from './camera'
+import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, placer as placerDecor } from './decor'
 import { DonnerGlisser, T as TEMPS } from './donner'
 import { plaque } from './etiquette'
 import { octets, rendu } from './rendu'
-import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
-import { Piece, type FichePiece } from './personnage'
+import { Tableau, type DefTableau, type Ressources } from './tableau'
+import { Personnage, Piece, type FichePiece } from './personnage'
+import { Sautiller, Vivant, vivre } from './vie'
+import { Voix } from './voix'
 import './page.css'
 import './tri.css'
+import './arrivee.css'
 
-const GLB = import.meta.glob(['../modele/barnabe/barnabe.glb', '../modele/plume/plume.glb', '../modele/objets/{lettre,casier_tri,poste,sacoche_main}.glb', '../modele/plume/sacoche.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/barnabe/barnabe.png', '../modele/plume/plume.png', '../modele/objets/{lettre,casier_tri,poste,sacoche_main}.png', '../modele/plume/sacoche.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/barnabe/barnabe.json', '../modele/plume/plume.json', '../modele/objets/{lettre,casier_tri,poste,sacoche_main}.json', '../modele/plume/sacoche.json'], { import: 'default', eager: true }) as Record<string, unknown>
-// Le casier (scene/tri.json) et la sacoche tendue (scene/sacoche.json, même placement, contrôlé à part).
-const DEF = structuredClone((await import('../scene/tri.json')).default) as unknown as DefTableau
+const GLB = import.meta.glob(['../modele/barnabe/barnabe.glb', '../modele/plume/plume.glb', '../modele/objets/{lettre,casier_tri,poste,sacoche_main}.glb', '../modele/objets/poste_*.glb', '../modele/plume/sacoche.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/barnabe/barnabe.png', '../modele/plume/plume.png', '../modele/objets/{lettre,casier_tri,poste,sacoche_main}.png', '../modele/objets/poste_*.png', '../modele/plume/sacoche.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/barnabe/barnabe.json', '../modele/plume/plume.json', '../modele/objets/{lettre,casier_tri,poste,sacoche_main}.json', '../modele/objets/poste_*.json', '../modele/plume/sacoche.json'], { import: 'default', eager: true }) as Record<string, unknown>
+// Le casier (scene/tri.json) et la sacoche tendue (scene/sacoche.json, même placement, contrôlé à part) ; le décor
+// de la poste (lot B, scene/poste.decor.json) s'ajoute aux meubles, loin des gestes (src/decor.ts).
+const DEF0 = structuredClone((await import('../scene/tri.json')).default) as unknown as DefTableau
 const DEF_SACOCHE = (await import('../scene/sacoche.json')).default as unknown as DefTableau
-DEF.objets.push(DEF_SACOCHE.objets.find((o) => o.id === DEF_SACOCHE.geste!.objet)!)
+DEF0.objets.push(DEF_SACOCHE.objets.find((o) => o.id === DEF_SACOCHE.geste!.objet)!)
+const DECOR = lireDecor((await import('../scene/poste.decor.json')).default)
+const DEF = ajouterDecor(DEF0, DECOR)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
+// Une erreur s'écrit sur la page : sur un téléphone, on n'a pas de console pour la lire.
+const signaler = (m: string) => { const q = document.querySelector('#vois') as HTMLElement | null; if (q) { q.hidden = false; q.textContent = 'Erreur : ' + m } }
+addEventListener('error', (e) => signaler(e.message))
+addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error)?.message ?? e.reason)))
 const params = new URLSearchParams(location.hash.slice(1))
+const VITE = params.has('vite') ? Number(params.get('vite')) || 8 : 1
 const ix = indexOf(H)
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? id
 
@@ -54,6 +71,7 @@ for (const [nom, url] of [['Andika', andika], ['Playwrite FR Trad', attachee]]) 
 const canvas = $<HTMLCanvasElement>('#vue')
 const R = rendu(canvas)
 const T = await Tableau.monter(DEF, res)
+const decors = placerDecor(T, DECOR)
 await R.habiller(T, (c) => PNG['../modele/' + c])
 const casier = T.meubles.get(DEF.geste!.dans!)!
 const lettre = T.objets.get(DEF.geste!.objet)!
@@ -65,6 +83,7 @@ const sacoche = T.objets.get(DEF_SACOCHE.geste!.objet)!
 const donnerSacoche = new DonnerGlisser(T, { ...DEF_SACOCHE.geste!, dans: undefined, fente: undefined })
 // Puis elle la porte en bandoulière : la pièce du vestiaire, chargée d'avance et rangée.
 const plume = T.persos.get(DEF_SACOCHE.geste!.a!)!
+const barnabe = T.persos.get(DEF_SACOCHE.geste!.qui)!
 const portee = plume.porter(await Piece.lire(await res.glb('plume/sacoche.glb'), (await res.fiche('plume/sacoche.json')) as FichePiece))
 portee.material = new MeshStandardMaterial({ map: await R.image(PNG['../modele/plume/sacoche.png']), roughness: 0.82 })
 portee.castShadow = portee.receiveShadow = true
@@ -84,6 +103,10 @@ function porterSacoche(oui: boolean): void {
   else plume.retirer('sacoche')
   sacoche.racine.visible = !oui
 }
+// Leur place du tableau contrôlé (scene/tri.json) : Plume y revient toujours avant un geste.
+const placePlume = plume.racine.position.clone()
+const lacetPlume = plume.racine.rotation.y
+const lacetBarnabe = barnabe.racine.rotation.y
 
 // ─── Les cases : leur nom (lu dans les fiches) et ce qu'on touche ────────────────
 interface CaseVue { id: string; fente: string; etiquette: Mesh; cible: Mesh }
@@ -121,34 +144,103 @@ function ecrireLettre(texte: string): void {
 const rangees: Object3D[] = []
 
 // ─── Les caméras ─────────────────────────────────────────────────────────────
-const VUES: Record<string, number[]> = {
-  tri: [0.0, 1.05, 1.1, -0.2, 0.45, -0.3],
-  large: [0.3, 1.1, 2.6, -0.05, 0.55, -0.15],
+// Dans la pièce : sur un écran étroit, on ouvre l'angle au lieu de reculer (Camera.ouvrir). Le 7e nombre : l'angle.
+const VUES: Record<string, Vue> = {
+  large: [0.1, 1.2, 2.75, 0.1, 0.85, -0.6, 58],       // toute la pièce, comme l'image 2D (lot B)
+  porte: [0.2, 1.15, 2.2, 1.2, 0.6, -0.1, 50],        // Plume entre par la porte
+  jeu: [0.3, 1.1, 2.6, -0.05, 0.55, -0.15, 32],       // Barnabé, Plume et le casier
+  tri: [0.0, 1.05, 1.1, -0.2, 0.45, -0.3, 32],
   // Sur un petit écran, au moment de choisir : le casier de près, pour que les noms se lisent.
-  pres: [-0.05, 0.9, 0.7, -0.2, 0.45, -0.3],
+  pres: [-0.05, 0.9, 0.7, -0.2, 0.45, -0.3, 32],
 }
+const cam = new Camera(R)
+cam.ouvrir(32)
 const petit = () => innerHeight < 560
-let vueChoisie = false      // l'enfant (ou le parent) a choisi une vue : on ne la change plus
-function cadrer(nom: string): void {
-  R.cadrer(VUES[nom] ?? VUES.tri)
+function boutonsVue(nom: string): void {
   document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((x) => x.classList.toggle('actif', x.dataset.vue === nom))
 }
-document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => (b.onclick = () => { vueChoisie = true; cadrer(b.dataset.vue!) }))
-const cadrerSeul = (nom: string) => { if (!vueChoisie && petit()) cadrer(nom) }
+document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => (b.onclick = () => {
+  cam.libre = false
+  cam.poser(VUES[b.dataset.vue!] ?? VUES.tri)
+  cam.libre = true                 // l'adulte a choisi : la caméra ne bouge plus d'elle-même (jusqu'à Recommencer)
+  boutonsVue(b.dataset.vue!)
+}))
+/** Le casier de près sur un petit écran (au moment de choisir), sinon la vue du tri. */
+const versCasier = (s = 1.2) => cam.aller(petit() ? VUES.pres : VUES.tri, s)
 
-// ─── La voix (mêmes réglages que l'écran d'essai, src/adventure/ecran/voix.ts) ───
-const VOIX: Record<string, { pitch: number; rate: number }> = { plume: { pitch: 1.1, rate: 1 }, barnabe: { pitch: 0.6, rate: 0.9 } }
-let sonCoupe = params.has('muet')
-function dire(qui: string, texte: string, lireEnsemble = false): void {
-  // La voix ne lit jamais un texte à lire (règle du moteur, vérifiée au dernier moment).
-  if (sonCoupe || !('speechSynthesis' in window) || !mayBeSpoken(H, texte, lireEnsemble)) return
-  speechSynthesis.cancel()
-  const u = new SpeechSynthesisUtterance(texte)
-  u.lang = 'fr-FR'
-  const v = VOIX[qui] ?? { pitch: 1, rate: 1 }
-  u.pitch = v.pitch
-  u.rate = v.rate * (lireEnsemble ? 0.75 : 1)
-  speechSynthesis.speak(u)
+// ─── Le temps de la page ─────────────────────────────────────────────────────
+let horloge = 0
+let attentes: { fin: number; tenir: () => void }[] = []
+/** Attend `s` secondes de l'horloge de la page (accélérée par #vite). */
+const attendre = (s: number) => new Promise<void>((tenir) => attentes.push({ fin: horloge + s, tenir }))
+let partie = 0                      // une partie neuve oublie tout ce que la précédente attendait
+class Abandon extends Error {}
+const encore = (n: number) => { if (n !== partie) throw new Abandon() }
+
+// ─── La voix (src/voix.ts : on attend la fin de la voix ; mêmes réglages que l'écran d'essai) ───
+const voix = new Voix({
+  reglages: { plume: { pitch: 1.1, rate: 1 }, barnabe: { pitch: 0.6, rate: 0.9 } },
+  muet: params.has('muet'),
+  permis: (texte, ensemble) => mayBeSpoken(H, texte, ensemble),
+  rythme: (qui) => T.persos.get(qui)?.fiche.parole?.rythme ?? 1,
+})
+async function dire(qui: string, texte: string, o: { consigne?: boolean } = {}): Promise<void> {
+  const n = partie
+  bulle(qui, texte)
+  noter(`${nomDe(qui)} : ${texte}`)
+  if (o.consigne) $('#reentendre').hidden = false
+  await voix.dire(qui, texte, o)
+  encore(n)
+  bulle(null)
+}
+$('#reentendre').onclick = () => { const c = voix.consigne; if (c) { bulle(c.qui, c.texte); void voix.reentendre().then(() => bulle(null)) } }
+
+// ─── La vie : personne n'est immobile ────────────────────────────────────────
+const viePlume = new Vivant(plume, { graine: 5 })
+const vieBarnabe = new Vivant(barnabe, { graine: 17, repertoire: [{ nom: 'hausser', poids: 0.4 }, { nom: 'etirer', poids: 0.35 }], calme: 9 })
+const tete = (b: Personnage) => b.versMonde(b.position('head'))
+const humeur = { plume: { content: 0.6 } as Record<string, number>, barnabe: { fache: 0.25 } as Record<string, number> }
+const regard = { plume: () => tete(barnabe), barnabe: () => tete(plume) }
+let trajet: { s: Sautiller; t: number; tenir: () => void } | null = null
+let lacet = lacetPlume
+
+/** Entre deux gestes : chacun vit (src/vie.ts) ; Plume peut se déplacer en sautillant. */
+const repos = {
+  jouer(_t: number) {
+    let accroupi = 0
+    if (trajet) {
+      const a = trajet.s.a(trajet.t)
+      plume.racine.position.copy(a.pos)
+      accroupi = a.accroupi
+      lacet = a.lacet
+      if (a.fini) { const f = trajet.tenir; trajet = null; f() }
+    }
+    plume.racine.rotation.y = lacet
+    plume.racine.updateMatrixWorld(true)
+    const parle = !!voix.parle
+    vivre(plume, viePlume, { t: horloge, plus: accroupi > 0.001 ? [{ nom: 'accroupir', u: accroupi }] : [], regard: regard.plume(), ecoute: parle, humeur: humeur.plume, bouche: voix.bouche('plume', plume.fiche.parole?.rythme, Personnage.parole) })
+    vieBarnabe.libre = !parle
+    vivre(barnabe, vieBarnabe, { t: horloge, regard: regard.barnabe(), ecoute: parle, humeur: humeur.barnabe, bouche: voix.bouche('barnabe', barnabe.fiche.parole?.rythme, Personnage.parole) })
+  },
+}
+/** Plume sautille par ces points ; tenu à l'arrivée. */
+const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: new Sautiller(points), t: 0, tenir } })
+
+// ─── Ce qui brille (la cible d'une consigne) et le doigt qui la tapote ───────────
+let brillent: MeshStandardMaterial[] = []
+function briller(objs: Object3D[]): void {
+  for (const m of brillent) m.emissive.set('#000000')
+  brillent = []
+  for (const o of objs) o.traverse((x) => {
+    const m = (x as Mesh).material as MeshStandardMaterial | undefined
+    if ((x as Mesh).isMesh && m?.isMeshStandardMaterial && m.visible !== false) brillent.push(m)
+  })
+}
+let doigt: { cible: Object3D; des: number } | null = null
+/** Après 6 s sans rien, un doigt tapote la cible (jamais la bonne case : le casier entier). */
+function montrerDoigt(cible: Object3D | null): void {
+  doigt = cible ? { cible, des: horloge + 6 } : null
+  $('#doigt').hidden = true
 }
 
 // ─── Le moteur ───────────────────────────────────────────────────────────────
@@ -163,9 +255,23 @@ function noter(s: string): void {
   $('#journal').textContent = journal.slice(-14).join('\n')
 }
 
+let attente: Attente | null = null
+let anim = { g: repos as { jouer(t: number): unknown }, t: 0, jusqua: 0, puis: undefined as (() => void) | undefined }
+/** Joue un geste de `de` à `jusqua` ; tenu à l'arrivée. */
+const jouerGeste = (g: { jouer(t: number): unknown }, de: number, jusqua: number) => new Promise<void>((r) => { anim = { g, t: de, jusqua, puis: r } })
+const auRepos = () => { anim = { g: repos, t: 0, jusqua: 1e9, puis: undefined } }
+let pret = false            // l'enfant peut toucher
+let fausse: string | null = null
+let touche: ((id: string) => void) | null = null
+let etape = 'entree'
+
 /** Une partie neuve menée par le moteur jusqu'à la sacoche (l'arrivée jouée en coulisse). `#tri` : directement au premier tri. */
 const DEPART = params.has('tri') ? 'trier.l1' : 'la-sacoche'
-function commencer(): void {
+async function commencer(): Promise<void> {
+  const n = ++partie
+  voix.couper()
+  for (const a of attentes) a.tenir()
+  attentes = []
   memoire.clear()
   const s0 = openSession(stock, { compagnon: 'owl', etoiles: {} }, 7)
   seance = jumpToMoment(stock, { ...s0, ctx: { ...s0.ctx, version: VERSION } }, 7, DEPART)
@@ -175,148 +281,245 @@ function commencer(): void {
   for (const r of rangees.splice(0)) R.monde.remove(r)
   casesVues.forEach((c) => teinter(c, '#FFFFFF'))
   $('#fin').hidden = true
+  $('#reentendre').hidden = true
+  $('#enveloppe').hidden = true
+  bulle(null)
+  vois(null)
+  briller([])
+  montrerDoigt(null)
+  pret = false
+  touche = null
+  trajet = null
+  cam.libre = false
+  boutonsVue('')
   const auTri = DEPART !== 'la-sacoche'
   porterSacoche(auTri)
   lettre.racine.visible = auTri
-  anim = { g: auTri ? gestes[0] : donnerSacoche, t: 0, jusqua: 0, puis: undefined }
-  anim.g.jouer(0)
-  avancer()
-}
-
-let attente: Attente | null = null
-let anim = { g: gestes[0] as { jouer(t: number): unknown }, t: 0, jusqua: 0, puis: undefined as (() => void) | undefined }
-// Entre deux gestes : chacun respire, les mains au repos.
-const repos = { jouer(t: number) { for (const p of T.persos.values()) { p.mouvoir(t); p.poserPieds(); p.racine.updateMatrixWorld(true) } } }
-let pret = false            // l'enfant peut toucher une case
-let fausse: string | null = null
-let minuterie = 0
-
-function suite(reponse?: string): void {
-  etat = step(H, etat, seance.ctx, reponse)
-  avancer()
-}
-const plusTard = (ms: number, f: () => void) => {
-  clearTimeout(minuterie)
-  minuterie = window.setTimeout(f, params.has('vite') ? 50 : ms)
-}
-
-function bulle(qui: string | null, texte = ''): void {
-  $('#bulle').hidden = !qui
-  if (!qui) return
-  $('#qui').textContent = nomDe(qui) + ' : '
-  $('#dit').textContent = texte
-}
-function vois(texte: string | null): void {
-  $('#vois').hidden = !texte
-  $('#vois').textContent = texte ?? ''
-}
-
-function avancer(): void {
-  attente = waiting(H, etat, seance.ctx)
-  if (!attente) {
-    // Le moment est fini : le suivant du tri, ou la fin du tri.
-    const a = listActions(H, etat, seance.ctx).find((x) => x.type === 'jouer' && (x.moment.startsWith('trier.') || x.moment === 'fin-du-tri'))
-    if (!a || a.type !== 'jouer') return finir()
-    noter(`le moteur propose « ${a.moment} » : commencé`)
-    etat = begin(H, etat, seance.ctx, a)
-    return avancer()
+  plume.racine.position.copy(placePlume)
+  lacet = lacetPlume
+  humeur.plume = { content: 0.6 }
+  regard.plume = () => tete(barnabe)
+  regard.barnabe = () => tete(plume)
+  auRepos()
+  $('#fondu').style.opacity = '1'
+  noir = 1
+  try {
+    if (!auTri && !params.has('sansentree')) await entrer(n)
+    else { cam.poser(VUES.jeu); await fondu(0) }
+    etape = 'moteur'
+    await avancer(n)
+  } catch (e) {
+    if (!(e instanceof Abandon)) throw e
   }
-  const { moment, pas } = attente
-  noter(`${moment.id}, pas ${attente.rang + 1} : ${pas.t}${attente.aides ? ` (aides : ${attente.aides})` : ''}`)
-  if (moment.id === 'fin-du-tri' && pas.t !== 'dit') return finir()
-  if (pas.t === 'temps') {
-    vois(pas.montre)
-    // Barnabé tend la sacoche au moment où la fiche le dit : le temps qui précède le geste.
-    if (moment.id === 'la-sacoche' && moment.pas[attente.rang + 1]?.t === 'geste') lancerSacoche()
-    return plusTard(2600, () => { vois(null); suite() })
+}
+
+/** L'entrée : le plan large de la pièce, puis Plume arrive par la porte en sautillant jusqu'à sa place. */
+async function entrer(n: number): Promise<void> {
+  etape = 'entree'
+  const dehors = new Vector3(2.25, 0, 0.02)
+  plume.racine.position.copy(dehors)
+  lacet = -Math.PI / 2
+  regard.plume = () => tete(barnabe)
+  regard.barnabe = () => new Vector3(1.8, 0.8, 0)          // Barnabé regarde la porte
+  cam.poser(VUES.large)
+  await fondu(0)
+  encore(n)
+  await attendre(1.2)
+  encore(n)
+  void cam.aller(VUES.porte, 2.6)
+  await sautiller([dehors, new Vector3(1.85, 0, 0.04), new Vector3(1.45, 0, 0.06), new Vector3(1.05, 0, 0.05), new Vector3(0.7, 0, 0.03), placePlume.clone()])
+  encore(n)
+  lacet = lacetPlume
+  regard.barnabe = () => tete(plume)
+}
+
+/** Le moteur, pas à pas. */
+async function avancer(n: number): Promise<void> {
+  for (;;) {
+    encore(n)
+    attente = waiting(H, etat, seance.ctx)
+    if (!attente) {
+      // Le moment est fini : le suivant du tri, ou la fin du tri.
+      const a = listActions(H, etat, seance.ctx).find((x) => x.type === 'jouer' && (x.moment.startsWith('trier.') || x.moment === 'fin-du-tri'))
+      if (!a || a.type !== 'jouer') return finir(n)
+      noter(`le moteur propose « ${a.moment} » : commencé`)
+      etat = begin(H, etat, seance.ctx, a)
+      continue
+    }
+    const { moment, pas } = attente
+    noter(`${moment.id}, pas ${attente.rang + 1} : ${pas.t}${pas.t === 'temps' ? ` (${pas.montre})` : pas.t === 'dit' && pas.cle ? ` ${pas.cle}` : ''}${attente.aides ? ` (aides : ${attente.aides})` : ''}`)
+    if (moment.id === 'fin-du-tri' && pas.t !== 'dit') return finir(n)
+    const ensuite = moment.pas.slice(attente.rang + 1)
+    if (pas.t === 'temps') {
+      // Joué en image, jamais écrit pour l'enfant (le texte reste au journal).
+      // Barnabé tend la sacoche au moment où la fiche le dit : le temps qui précède la consigne et le geste.
+      if (moment.id === 'la-sacoche' && ensuite.findIndex((p) => p.t === 'geste') <= 1 && ensuite.some((p) => p.t === 'geste')) lancerSacoche()
+      await attendre(0.5)
+    } else if (pas.t === 'dit') {
+      await jouerDit(n, moment.id, pas, ensuite)
+    } else if (pas.t === 'geste' && pas.sur === 'casier-de-tri') {
+      const issue = await attendreCase(n, attente, pas)
+      etat = step(H, etat, seance.ctx, issue)
+      continue
+    } else if (pas.t === 'geste' && moment.id === 'la-sacoche') {
+      const issue = await attendreSacoche(n, pas)
+      etat = step(H, etat, seance.ctx, issue)
+      continue
+    } else if (pas.t !== 'effets') {
+      noter(`pas non montré en 3D (${pas.t}) : fin du tableau`)
+      return finir(n)
+    }
+    encore(n)
+    etat = step(H, etat, seance.ctx)
   }
-  if (pas.t === 'dit') {
-    bulle(pas.qui, pas.texte)
-    dire(pas.qui, pas.texte)
+}
+
+/** Une réplique et ce qui se joue autour. */
+async function jouerDit(n: number, moment: string, pas: Extract<Pas, { t: 'dit' }>, ensuite: Pas[]): Promise<void> {
+  if (pas.cle === 'R9') {
+    // Plume, à peine entrée : elle salue et regarde autour d'elle.
+    humeur.plume = { content: 0.8 }
+    void viePlume.jouer('saluer')
+    await dire(pas.qui, pas.texte)
+    regard.plume = () => new Vector3(-1.0, 1.0, -1.1)        // les étagères, le bureau
+    await attendre(0.8)
+    encore(n)
+    regard.plume = () => tete(barnabe)
+    return
+  }
+  if (pas.cle === 'R10') {
+    // La consigne de la sacoche : quand elle est tendue, Plume se tourne vers l'enfant et dit quoi faire.
+    while (anim.g === donnerSacoche && anim.t < TEMPS.part - 0.01) { await attendre(0.05); encore(n) }
+    briller([sacoche.racine])
+    await dire(pas.qui, pas.texte, { consigne: true })
+    return
+  }
+  if (pas.cle === 'R11') {
+    // La consigne du tri, à la première lettre : quand Plume regarde la lettre, les six cases brillent.
+    while (anim.t < TEMPS.vu - 0.01) { await attendre(0.05); encore(n) }
+    briller(casesVues.map((c) => c.etiquette))
+    await dire(pas.qui, pas.texte, { consigne: true })
+    return
+  }
+  if (moment.startsWith('trier.')) {
     // Barnabé dit à qui est la lettre et la tend en même temps.
-    if (moment.id.startsWith('trier.')) lancerTendre()
-    return plusTard(Math.max(2200, pas.texte.length * 70), () => suite())
+    lancerTendre(ensuite)
+    await dire(pas.qui, pas.texte)
+    return
   }
-  if (pas.t === 'geste' && pas.sur === 'casier-de-tri') return attendreCase(attente, pas)
-  if (pas.t === 'geste' && moment.id === 'la-sacoche') return attendreSacoche(pas)
-  if (pas.t === 'effets') return suite()
-  noter(`pas non montré en 3D (${pas.t}) : fin du tableau`)
-  finir()
+  if (moment === 'la-sacoche' && ensuite.some((p) => p.t === 'geste')) {
+    // Barnabé grogne (« Une chouette facteur ? ») : il hausse les épaules ; la caméra s'approche.
+    void vieBarnabe.jouer('hausser', 0.8)
+    void cam.aller(VUES.jeu, 2.2)
+    await dire(pas.qui, pas.texte)
+    return
+  }
+  if (moment === 'fin-du-tri') {
+    void cam.aller(VUES.large, 2.6)
+    humeur.barnabe = { content: 0.3 }
+    void vieBarnabe.jouer('oui', 0.7)
+  }
+  await dire(pas.qui, pas.texte)
 }
 
 // ─── La sacoche ──────────────────────────────────────────────────────────────
 // Barnabé la tend et la garde tendue (le geste s'arrête avant que Plume avance la main).
 function lancerSacoche(): void {
-  cadrerSeul('tri')
   anim = { g: donnerSacoche, t: 0, jusqua: TEMPS.part, puis: undefined }
 }
-let toucheSacoche: Geste | null = null
-function attendreSacoche(pas: Geste): void {
-  if (anim.g !== donnerSacoche || anim.jusqua < TEMPS.part) lancerSacoche()
-  const attendre = () => {
-    if (anim.t < TEMPS.part - 0.01) return requestAnimationFrame(attendre)
-    toucheSacoche = pas
-    pret = true
-    $('#consigne').hidden = false
-    $('#consigne').textContent = 'Touche la sacoche.'
-  }
-  attendre()
-}
-/** L'enfant a touché la sacoche : Plume la prend, puis la met en bandoulière. */
-function prendreSacoche(): void {
-  const pas = toucheSacoche
-  if (!pret || !pas) return
+/** L'enfant doit toucher la sacoche : rend l'issue du moteur une fois que Plume la porte. */
+async function attendreSacoche(n: number, pas: Geste): Promise<string> {
+  if (anim.g !== donnerSacoche) lancerSacoche()
+  while (anim.t < TEMPS.part - 0.01) { await attendre(0.05); encore(n) }
+  briller([sacoche.racine])
+  montrerDoigt(toucherSacoche)
+  pret = true
+  etape = 'sacoche'
+  await new Promise<string>((r) => (touche = r))
+  encore(n)
   const issue = pas.issues.find((o) => o.id === issueAt(H, pas, pas.issues.find((x) => !x.aide)!.id))!
   noter(`l'enfant touche la sacoche : le moteur répond « ${issue.id} »`)
-  pret = false
-  toucheSacoche = null
-  $('#consigne').hidden = true
+  briller([])
+  montrerDoigt(null)
+  voix.couper()
   bulle(null)
-  vois(null)
-  anim = {
-    g: donnerSacoche, t: anim.t, jusqua: donnerSacoche.duree - 0.02,
-    puis: () => {
-      if (issue.montre) vois(issue.montre)
-      porterSacoche(true)
-      anim = { g: repos, t: 0, jusqua: 1e9, puis: undefined }
-      plusTard(2000, () => { vois(null); suite(issue.id) })
-    },
-  }
+  $('#reentendre').hidden = true
+  humeur.plume = { content: 1 }
+  await jouerGeste(donnerSacoche, anim.t, donnerSacoche.duree - 0.02)
+  encore(n)
+  porterSacoche(true)
+  auRepos()
+  void viePlume.jouer('joie')
+  await attendre(1.2)
+  encore(n)
+  return issue.id
 }
 
-function lancerTendre(): void {
+function lancerTendre(ensuite: Pas[]): void {
   lettre.racine.visible = true
-  const g = waitingGeste()
+  const g = ensuite.find((p) => p.t === 'geste') as Geste | undefined
   const texte = g?.objet ? textToShow(H, etat, g.defi ?? '', VERSION, g.objet)?.texte ?? '' : ''
   ecrireLettre(texte)
-  cadrerSeul('tri')
+  void cam.aller(VUES.tri, 1.4)
   anim = { g: gestes[0], t: 0, jusqua: TEMPS.vu, puis: undefined }
 }
-/** Le geste du moment en cours (le pas qui suit la réplique). */
-function waitingGeste(): Geste | null {
-  const m = attente?.moment
-  return (m?.pas.find((p) => p.t === 'geste') as Geste | undefined) ?? null
-}
 
-function attendreCase(a: Attente, pas: Geste): void {
+/** L'enfant touche une case : rend l'issue du moteur (la bonne case une fois la lettre rangée). */
+async function attendreCase(n: number, a: Attente, pas: Geste): Promise<string> {
   const cases = casesOf(H, pas)
   poserCases(cases)
   const texte = textToShow(H, etat, pas.defi ?? '', VERSION, pas.objet)?.texte ?? ''
-  if (anim.t < TEMPS.vu - 0.01 && anim.jusqua < TEMPS.vu) anim = { g: gestes[0], t: anim.t, jusqua: TEMPS.vu, puis: undefined }
+  if (anim.g !== gestes[0] || anim.jusqua < TEMPS.vu) anim = { g: gestes[0], t: anim.g === gestes[0] ? anim.t : 0, jusqua: TEMPS.vu, puis: undefined }
   $('#enveloppe').hidden = false
-  const nom = $('#nom-lettre')
-  nom.textContent = texte
   // Les aides s'ajoutent, dans l'ordre du moteur (noyau/voix.ts).
   const aide = aidAfter(a.aides)
   montrerAide(aide, a.aides, texte, cases, expectedCase(H, pas))
-  const attendre = () => {
-    if (anim.t < TEMPS.vu - 0.01) return requestAnimationFrame(attendre)
-    pret = true
-    cadrerSeul('pres')
-    $('#consigne').hidden = false
-    $('#consigne').textContent = 'Touche la bonne case.'
+  while (anim.t < TEMPS.vu - 0.01) { await attendre(0.05); encore(n) }
+  if (!a.aides) briller(casesVues.map((c) => c.etiquette))
+  void versCasier()
+  montrerDoigt(casier.racine)
+  pret = true
+  etape = 'case'
+  const id = await new Promise<string>((r) => (touche = r))
+  encore(n)
+  const c = casesVues.find((x) => x.id === id)!
+  const issue = pas.issues.find((o) => o.id === issueAt(H, pas, id))!
+  noter(`l'enfant touche la case « ${id} » : le moteur répond « ${issue.id} »`)
+  briller([])
+  montrerDoigt(null)
+  if (issue.aide) {
+    fausse = id
+    teinter(c, '#E8A79A')
+    humeur.plume = { triste: 0.4, content: 0.2 }
+    if (issue.dit) await dire(issue.dit.qui, issue.dit.texte)
+    else await attendre(0.9)
+    encore(n)
+    humeur.plume = { content: 0.5 }
+    return issue.id
   }
-  attendre()
+  // La bonne case : Plume se réjouit (R12) et y glisse la lettre ; quand elle est rangée, le moteur avance.
+  fausse = null
+  $('#enveloppe').hidden = true
+  $('#reentendre').hidden = true
+  humeur.plume = { content: 1 }
+  const bravo = issue.dit ? dire(issue.dit.qui, issue.dit.texte) : Promise.resolve()
+  await jouerGeste(gestes[fentes.indexOf(c.fente)], TEMPS.vu, TEMPS.fin - 0.02)
+  encore(n)
+  // La lettre reste dans sa case ; la suivante repartira de la main de Barnabé.
+  // Elle dépasse un peu de la case, pour qu'on la voie rangée (le geste la pousse tout au fond).
+  const copie = lettre.racine.clone(true)
+  copie.position.addScaledVector(casier.priseMonde(c.fente).entree, -0.045)
+  R.monde.add(copie)
+  rangees.push(copie)
+  lettre.racine.visible = false
+  auRepos()
+  void viePlume.jouer('joie', 0.8)
+  void cam.aller(VUES.jeu, 1.4)
+  await bravo
+  encore(n)
+  await attendre(0.6)
+  encore(n)
+  return issue.id
 }
 
 const NOM_AIDE: Record<Aide, string> = { situer: 'situer', comparer: 'comparer', decouper: 'découper en syllabes', 'lire-ensemble': 'lire ensemble' }
@@ -340,7 +543,7 @@ function montrerAide(aide: Aide | null, rang: number, texte: string, cases: Case
   if (aide === 'lire-ensemble') {
     const b = document.createElement('button')
     b.textContent = 'Lire avec Plume'
-    b.onclick = () => dire('plume', texte, true)
+    b.onclick = () => { voix.couper(); void voix.dire('plume', texte, { lireEnsemble: true }) }
     boite.append(b)
     const c = casesVues.find((x) => x.id === bonne)
     if (c) teinter(c, '#FFE58A')
@@ -383,52 +586,38 @@ function syllabes(texte: string): DocumentFragment {
   return f
 }
 
-/** L'enfant a touché une case : le moteur dit ce que c'est. */
-function viser(c: CaseVue): void {
-  if (!pret || !attente || attente.pas.t !== 'geste') return
-  const pas = attente.pas
-  const issue = pas.issues.find((o) => o.id === issueAt(H, pas, c.id))!
-  noter(`l'enfant touche la case « ${c.id} » : le moteur répond « ${issue.id} »`)
-  pret = false
-  $('#consigne').hidden = true
-  if (issue.aide) {
-    fausse = c.id
-    teinter(c, '#E8A79A')
-    if (issue.dit) {
-      bulle(issue.dit.qui, issue.dit.texte)
-      dire(issue.dit.qui, issue.dit.texte)
-    }
-    return plusTard(900, () => suite(issue.id))
-  }
-  // La bonne case : Plume y glisse la lettre ; quand elle est rangée, le moteur avance.
-  fausse = null
-  bulle(null)
-  $('#enveloppe').hidden = true
-  const g = gestes[fentes.indexOf(c.fente)]
-  anim = {
-    g, t: TEMPS.vu, jusqua: TEMPS.fin - 0.02,
-    puis: () => {
-      // La lettre reste dans sa case ; la suivante repartira de la main de Barnabé.
-      // Elle dépasse un peu de la case, pour qu'on la voie rangée (le geste la pousse tout au fond).
-      const copie = lettre.racine.clone(true)
-      copie.position.addScaledVector(casier.priseMonde(c.fente).entree, -0.045)
-      R.monde.add(copie)
-      rangees.push(copie)
-      suite(issue.id)
-    },
-  }
-}
 
-function finir(): void {
-  clearTimeout(minuterie)
+function finir(n: number): void {
+  if (n !== partie) return
+  etape = 'fin'
   bulle(null)
   vois(null)
+  briller([])
+  montrerDoigt(null)
   $('#enveloppe').hidden = true
-  $('#consigne').hidden = true
+  $('#reentendre').hidden = true
   const fini = Object.keys(etat.joues).filter((m) => m.startsWith('trier.')).length
   $('#fin-texte').textContent = `Les ${fini} lettres sont triées. La suite (le mot de Margot sous la porte, les lettres envolées) n'est pas encore en 3D.`
   $('#fin').hidden = false
   noter(`fin du tableau ; moteur : ${Object.keys(etat.joues).join(', ')}`)
+}
+
+function bulle(qui: string | null, texte = ''): void {
+  $('#bulle').hidden = !qui
+  if (!qui) return
+  $('#qui').textContent = nomDe(qui) + ' : '
+  $('#dit').textContent = texte
+}
+function vois(texte: string | null): void {
+  $('#vois').hidden = !texte
+  $('#vois').textContent = texte ?? ''
+}
+
+// ─── Le fondu au noir ────────────────────────────────────────────────────────
+let noir = 1, noirVise = 1, noirTenir: (() => void) | null = null
+function fondu(vers: number): Promise<void> {
+  noirVise = vers
+  return new Promise((r) => (noirTenir = r))
 }
 
 // ─── Toucher ─────────────────────────────────────────────────────────────────
@@ -436,50 +625,87 @@ const rayon = new Raycaster()
 let appui: { x: number; y: number } | null = null
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
 canvas.addEventListener('pointerup', (e) => {
-  if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
+  if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8 || !pret || !touche) return
   const r = canvas.getBoundingClientRect()
   rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
-  if (toucheSacoche) {
-    if (rayon.intersectObject(toucherSacoche).length) prendreSacoche()
-    return
+  let id: string | null = null
+  if (etape === 'sacoche') id = rayon.intersectObject(toucherSacoche).length ? 'sacoche' : null
+  else {
+    const t = rayon.intersectObjects(casesVues.map((c) => c.cible))[0]
+    id = (t && casesVues.find((x) => x.cible === t.object)?.id) ?? null
   }
-  const touche = rayon.intersectObjects(casesVues.map((c) => c.cible))[0]
-  const c = touche && casesVues.find((x) => x.cible === touche.object)
-  if (c) viser(c)
+  if (!id) return
+  pret = false
+  const f = touche
+  touche = null
+  f(id)
 })
 
-$('#recommencer').onclick = () => commencer()
-$('#encore').onclick = () => commencer()
+$('#recommencer').onclick = () => void commencer()
+$('#encore').onclick = () => void commencer()
 $('#journal-btn').onclick = () => { $('#journal').hidden = !$('#journal').hidden }
 
 // ─── L'image ─────────────────────────────────────────────────────────────────
-cadrer(params.get('vue') ?? 'tri')
-let avant = performance.now()
+// Les panneaux du bas restent au-dessus de la barre, même quand elle passe sur deux lignes (téléphone debout).
+const caler = () => { $('#tri-bas').style.bottom = `${$('#barre').offsetHeight + 8}px`; $('#journal').style.bottom = $('#tri-bas').style.bottom }
+addEventListener('resize', caler)
+caler()
+const _p = new Vector3()
 function image(dt: number): void {
+  horloge += dt
+  const prets = attentes.filter((a) => horloge >= a.fin)
+  attentes = attentes.filter((a) => horloge < a.fin)
+  for (const a of prets) a.tenir()
+  voix.image(dt)
+  cam.image(dt)
+  viePlume.image(dt)
+  vieBarnabe.image(dt)
+  if (trajet) trajet.t += dt
+  animerDecor(decors, horloge)
   if (anim.t < anim.jusqua) {
     anim.t = Math.min(anim.jusqua, anim.t + dt)
     if (anim.t >= anim.jusqua && anim.puis) {
       const f = anim.puis
       anim.puis = undefined
       anim.g.jouer(anim.t)
-      return f()
+      f()
     }
   }
   anim.g.jouer(anim.t)
+  if (anim.g !== repos) {
+    // Pendant un geste, le geste mène le corps ; la bouche suit la voix.
+    plume.machoire(voix.bouche('plume', plume.fiche.parole?.rythme, Personnage.parole))
+    barnabe.machoire(voix.bouche('barnabe', barnabe.fiche.parole?.rythme, Personnage.parole))
+  }
+  // Ce qui brille pulse doucement ; le doigt tapote la cible après 6 s sans rien.
+  const k = 0.18 + 0.16 * Math.sin(horloge * 4)
+  for (const m of brillent) m.emissive.setRGB(k, k * 0.8, k * 0.2)
+  const d = $('#doigt')
+  if (doigt && pret && horloge >= doigt.des) {
+    doigt.cible.getWorldPosition(_p).project(R.camera)
+    const r = canvas.getBoundingClientRect()
+    d.hidden = false
+    d.style.left = `${r.left + ((_p.x + 1) / 2) * r.width}px`
+    d.style.top = `${r.top + ((1 - _p.y) / 2) * r.height}px`
+  } else if (!d.hidden) d.hidden = true
+  noir += Math.sign(noirVise - noir) * Math.min(Math.abs(noirVise - noir), dt / 0.7)
+  $('#fondu').style.opacity = String(noir)
+  if (noirTenir && noir === noirVise) { const t = noirTenir; noirTenir = null; t() }
 }
+let avant = performance.now()
 R.renderer.setAnimationLoop(() => {
   const now = performance.now()
   const dt = Math.min(Math.max((now - avant) / 1000, 0), 0.1)     // jamais négatif (Android)
   avant = now
-  image(dt * (params.has('vite') ? 8 : 1))
+  image(dt * VITE)
   R.renderer.render(R.monde, R.camera)
 })
-commencer()
+void commencer()
 
 // Pour le robot (outils/jouer-tri.cjs) : ce que la page montre, et où toucher une case à l'écran.
 declare global { interface Window { tri: unknown } }
 window.tri = {
-  etat: () => ({ moment: attente?.moment.id ?? null, pas: attente?.pas.t ?? null, aides: attente?.aides ?? 0, pret, joues: { ...etat.joues }, fin: !$('#fin').hidden, lettres: rangees.length, sacochePortee: plume.pieces.has('sacoche') }),
+  etat: () => ({ etape, moment: attente?.moment.id ?? null, pas: attente?.pas.t ?? null, aides: attente?.aides ?? 0, pret, joues: { ...etat.joues }, fin: !$('#fin').hidden, lettres: rangees.length, sacochePortee: plume.pieces.has('sacoche'), parle: voix.parle?.qui ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, brille: brillent.length, doigt: !$('#doigt').hidden, temps: horloge }),
   cases: () => casesVues.map((c) => c.id),
   ou: (id: string) => {
     // Toucher au vrai endroit de l'écran : on projette le milieu de la case (ou du sac, pour « sacoche »).
@@ -491,5 +717,10 @@ window.tri = {
     return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height }
   },
   camera: (v: number[]) => R.cadrer(v),
+  vues: VUES,
   bonne: () => (attente?.pas.t === 'geste' ? expectedCase(H, attente.pas) : null),
+  // Arrêter l'horloge (captures sans attendre) ; avancer de s secondes pas à pas.
+  figer: () => R.renderer.setAnimationLoop(null),
+  avancer: (s: number, pas = 1 / 30) => { for (let t = 0; t < s; t += pas) image(pas); R.renderer.render(R.monde, R.camera) },
+  rendre: () => R.renderer.render(R.monde, R.camera),
 }
