@@ -98,6 +98,10 @@ export class Eau {
   readonly mesh: Mesh
   readonly o: OptionsEau & typeof DEFAUT.nappe
   private longueur = 1
+  /** Le vent agite l'eau (src/meteo.ts) : 0 calme, 1 tempête (elle file plus vite, ondule plus). */
+  agite = 0
+  private fil = 0
+  private tAvant = 0
   private readonly carte: CanvasTexture
 
   constructor(points: Vector3[], options: OptionsEau) {
@@ -160,9 +164,12 @@ export class Eau {
 
   /** L'eau coule : le motif avance de `vitesse` mètres par seconde dans le sens du chemin. */
   couler(t: number): void {
-    this.carte.offset.y = (t * this.o.vitesse) / this.o.motif
+    // le chemin parcouru s'additionne : la vitesse peut changer (le vent) sans que le motif saute
+    this.fil += (t - this.tAvant) * this.o.vitesse * (1 + 2.5 * this.agite)
+    this.tAvant = t
+    this.carte.offset.y = this.fil / this.o.motif
     // une nappe ondule aussi un peu en travers, pour que même un lac presque immobile vive
-    if (this.o.genre === 'nappe') this.carte.offset.x = Math.sin(t * 0.4) * 0.03
+    if (this.o.genre === 'nappe') this.carte.offset.x = Math.sin(t * (0.4 + 1.4 * this.agite)) * (0.03 + 0.05 * this.agite)
   }
 }
 
