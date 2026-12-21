@@ -1,0 +1,234 @@
+// Le monde de l'alpage de Gisèle (lot MA du chapitre « Là-haut », 22/12), ce que la page d'essai (alpage.ts) et plus
+// tard la page jouable (lot JLM) posent autour des meubles du décor (scene/alpage.decor.json) : ciel, terrain, mer au
+// loin, le ruisseau qui descend de la montagne, entre dans le chéneau, tombe dans l'abreuvoir et repart en petites
+// chutes ; les prés, les sapins, la forêt des Murmures en bas, les petits détails (src/details.ts) ; les nuages qui
+// barrent le sentier du sommet et s'accrochent à la montagne ; la Grande Lanterne au-dessus, qui vacille faiblement.
+// Deux états du matin (`etat`) : « matin-protege » et « matin-abime » (scene/alpage.decor.json, champ « etats »).
+// Rien ici ne connaît l'histoire ni les boutons d'une page. Les bêtes de Gisèle ne sont pas là (question en attente).
+import { AdditiveBlending, CanvasTexture, Color, Fog, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Sprite, SpriteMaterial, Vector3, type DirectionalLight, type Object3D } from 'three'
+import { ajouter, lire, montrer, placer, type Pose } from './decor'
+import { nature as details } from './details'
+import { Eau, coulerTout } from './eau'
+import { hexton } from './matieres'
+import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
+import { ABREUVOIR, CHEMIN, MER_Y, ROCHERS, RUISSEAU_BAS, RUISSEAU_HAUT, SENTIER, TERRASSE, hauteur, pres, teinte } from './alpage-relief'
+import type { Rendu } from './rendu'
+import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
+import FICHIER from '../scene/alpage.decor.json'
+
+export const DECOR = lire(FICHIER)
+export const ETATS = ['matin-protege', 'matin-abime'] as const
+export type EtatAlpage = (typeof ETATS)[number]
+
+export interface MondeAlpage {
+  T: Tableau
+  poses: Pose[]
+  M: (id: string) => Objet
+  /** Montre l'un des deux matins. */
+  etat(e: EtatAlpage): void
+  /** Le monde à l'instant t : l'eau coule, les nuages glissent, la lanterne vacille, les papillons volent. */
+  image(t: number, dt: number): void
+}
+
+const h2 = (i: number, k: number) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s) }
+
+/** Monte l'alpage. `personnages` : ceux que la page ajoute à Plume. */
+export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) => string, personnages: unknown[] = []): Promise<MondeAlpage> {
+  // ─── Dehors, en altitude : ciel plus bleu, l'air clair (la montagne à 100 m), soleil du matin à l'est ──────
+  R.monde.background = new Color('#C6E2F2')
+  R.monde.fog = new Fog('#C6E2F2', 60, 480)
+  R.camera.far = 1000
+  R.camera.updateProjectionMatrix()
+  R.orbit.maxDistance = 60
+  R.monde.traverse((o) => {
+    const l = o as DirectionalLight
+    if (l.isDirectionalLight && l.castShadow) {
+      l.position.set(9, 13, 7)
+      Object.assign(l.shadow.camera, { left: -16, right: 16, top: 14, bottom: -14, near: 1, far: 50 })
+      l.shadow.camera.updateProjectionMatrix()
+    }
+  })
+  const def = ajouter({ nom: 'alpage', meubles: [], objets: [], personnages: [{ id: 'plume', modele: 'plume', en: [-0.4, 0.4], lacet: Math.PI }, ...personnages], jeu: 0.002 } as unknown as DefTableau, DECOR)
+  const T = await Tableau.monter(def, res)
+  const poses = placer(T, DECOR)
+  for (const p of poses) if (!p.d.sur && p.d.terrain) { p.o.position.y += hauteur(p.d.en[0], p.d.en[1]); p.y = p.o.position.y }
+  await R.habiller(T, png)
+  const M = (id: string) => { const o = T.meubles.get(id); if (!o) throw new Error(`pas de meuble « ${id} »`); return o }
+  const groupe = new Group()
+  groupe.name = 'montagne.alpage'
+  R.monde.add(groupe)
+
+  // ─── Le terrain : fin autour de la ferme, large jusqu'à la montagne et la mer ──────────────────────────
+  const FIN = { x0: -32, x1: 38, z0: -50, z1: 34, pas: 0.5 }, LARGE = { x0: -420, x1: 420, z0: -420, z1: 320, pas: 5, trou: [-31, 37, -49, 33] as [number, number, number, number] }
+  groupe.add(terrain(hauteur, teinte, FIN), terrain(hauteur, teinte, LARGE))
+  const hFin = surMaillage(hauteur, FIN), hLarge = surMaillage(hauteur, LARGE)
+  const dessine = (x: number, z: number) => (x > -31 && x < 37 && z > -49 && z < 33 ? hFin(x, z) : hLarge(x, z))
+  const mer = new Mesh(new PlaneGeometry(1800, 1800), new MeshStandardMaterial({ color: hexton('eau', 2.1), roughness: 0.35 }))
+  mer.rotation.x = -Math.PI / 2
+  mer.position.y = MER_Y
+  groupe.add(mer)
+
+  // ─── L'eau : le ruisseau du haut, le chéneau, la chute dans l'auge, le ruisseau du bas ──────────────────
+  const eaux: Eau[] = []
+  const abr = M('abreuvoir')
+  abr.racine.updateMatrixWorld(true)
+  const acc = (nom: string) => new Vector3(...abr.fiche.accroches!.find((a) => a.nom === nom)!.centre).applyMatrix4(abr.racine.matrixWorld)
+  const prise = acc('prise'), bec = acc('bec'), trop = acc('trop-plein')
+  const haut = RUISSEAU_HAUT.map(([x, z]) => new Vector3(x, dessine(x, z) + 0.09, z))
+  haut[haut.length - 1] = prise.clone().add(new Vector3(0, 0.02, -0.25))
+  eaux.push(new Eau(haut, { largeur: haut.map((_, i) => 0.55 - i * 0.025), vitesse: 0.9, motif: 0.7, couleur: hexton('eau', 2) }))
+  eaux.push(new Eau([prise.clone().add(new Vector3(0, 0.02, 0)), bec.clone().add(new Vector3(0, 0.07, -0.05))], { largeur: 0.07, vitesse: 0.8, motif: 0.4, couleur: hexton('eau', 2) }))
+  eaux.push(new Eau([bec.clone().add(new Vector3(0, 0.06, 0)), bec.clone().add(new Vector3(0, 0.0, 0.06)), bec.clone().setY(abr.position.y + 0.5).add(new Vector3(0, 0, 0.08))], { genre: 'chute', largeur: 0.07, travers: new Vector3(1, 0, 0), vitesse: 1.3, motif: 0.35 }))
+  eaux.push(new Eau([bec.clone().setY(abr.position.y + 0.505).add(new Vector3(0, 0, 0.05)), bec.clone().setY(abr.position.y + 0.505).add(new Vector3(0, 0, 0.4))], { genre: 'ecume', largeur: 0.26, vitesse: 0.4, motif: 0.25 }))
+  // le trop-plein : un filet qui tombe du bout de l'auge, puis le ruisseau du bas
+  const bas = RUISSEAU_BAS.map(([x, z]) => new Vector3(x, hauteur(x, z) + 0.08, z))
+  eaux.push(new Eau([trop, trop.clone().add(new Vector3(0, -0.05, 0.08)), bas[0].clone().add(new Vector3(0, 0, 0.1))], { genre: 'chute', largeur: 0.1, travers: new Vector3(1, 0, 0), vitesse: 1.2, motif: 0.35 }))
+  eaux.push(new Eau(bas, { largeur: bas.map((_, i) => 0.42 + i * 0.05), vitesse: 1.0, motif: 0.7, couleur: hexton('eau', 2) }))
+  // les petites chutes, là où la pente se raidit (au-dessus comme au-dessous)
+  for (const pts of [haut.slice(0, -1), bas.slice(2)]) for (let i = 1; i < pts.length - 1; i += 2) {
+    const a = pts[i], b = pts[i + 1]
+    if (Math.abs(a.y - b.y) < 0.35) continue
+    eaux.push(new Eau([a.clone().add(new Vector3(0, 0.01, 0)), a.clone().lerp(b, 0.5).setY((a.y + b.y) / 2 + 0.02), b.clone().add(new Vector3(0, 0.01, 0))], { genre: 'ecume', largeur: 0.42, vitesse: 1.1, motif: 0.45 }))
+  }
+  for (const e of eaux) groupe.add(e.mesh)
+
+  // ─── Où rien ne pousse : la cour, la terrasse, le sentier, le chemin, le ruisseau, les meubles ─────────────
+  const cour = (x: number, z: number) => x > -9 && x < 1.4 && z > -4.6 && z < 2.9
+  const terrasse = (x: number, z: number) => x > TERRASSE.x0 - 0.3 && x < TERRASSE.x1 + 0.3 && z > TERRASSE.z0 - 0.3 && z < TERRASSE.z1 + 0.6
+  const rocs = (x: number, z: number) => Math.hypot(x - ROCHERS.x, (z - ROCHERS.z + 2) * 0.8) < 4.2
+  const surRuisseau = (x: number, z: number, m: number) => pres(RUISSEAU_HAUT, x, z)[0] < m || pres(RUISSEAU_BAS, x, z)[0] < m
+  const surChemin = (x: number, z: number, m: number) => pres(SENTIER, x, z)[0] < m || pres(CHEMIN, x, z)[0] < m
+  const cheneau = (x: number, z: number) => Math.abs(x - ABREUVOIR.x) < 0.6 && z < ABREUVOIR.z + 1.2 && z > -7.4
+  const devant = (x: number, z: number) => x > -6 && x < 9 && z > 0.5 && z < 14 && Math.abs(x - 1.5 + (z - 6) * 0.1) < 3.4   // l'axe de la caméra
+  const libre = (x: number, z: number, m = 0.6) => !cour(x, z) && !terrasse(x, z) && !rocs(x, z) && !surRuisseau(x, z, m) && !surChemin(x, z, m) && !cheneau(x, z)
+  const raide = (x: number, z: number) => Math.hypot(hauteur(x + 1, z) - hauteur(x - 1, z), hauteur(x, z + 1) - hauteur(x, z - 1)) / 2
+
+  // les rochers semés dans les prés, et les cailloux du ruisseau
+  groupe.add(rochers([
+    ...semer(55, -30, 36, -46, 30, (x, z) => libre(x, z, 0.9) && !devant(x, z) && hauteur(x, z) < 16, 8).map(([x, z], i) => [x, z, 0.3 + (i % 5) * 0.18] as [number, number, number]),
+    ...semer(70, -6, 22, -44, 34, (x, z) => surRuisseau(x, z, 0.32) && !cheneau(x, z) && !cour(x, z), 36).map(([x, z], i) => [x, z, 0.05 + (i % 3) * 0.03] as [number, number, number]),
+    ...semer(30, -8.6, 1.1, -4.2, 2.6, (x, z) => (Math.abs(x + 4) > 2.4 || z > -1) && Math.hypot(x + 0.4, z - 0.4) > 1.2, 37).map(([x, z], i) => [x, z, 0.03 + (i % 4) * 0.012] as [number, number, number]),
+  ], hauteur, hexton('pierre', 2.1)))
+  // le gué : trois pierres plates dans le ruisseau du bas, là où passe le chemin vers les rochers (par l'est de l'enclos)
+  groupe.add(rochers([[1.7, 0.75, 0.24], [2.05, 0.95, 0.22], [2.4, 1.1, 0.24]], (x, z) => hauteur(x, z) + 0.05, hexton('pierre', 2.4)))
+  // la forêt : les Murmures en bas au sud-ouest (épaisse), des sapins épars sur les pentes ; au loin, des forêts simples
+  const arbres = new Group()
+  groupe.add(arbres)
+  function planter(modele: Object3D, liste: [number, number][], e0: number, e1: number, h = hauteur): void {
+    liste.forEach(([x, z], i) => {
+      const c = modele.clone()
+      c.visible = true
+      c.position.set(x, h(x, z) - 0.05, z)
+      c.rotation.y = i * 2.4
+      c.scale.setScalar(e0 + ((i * 37) % 10) / 10 * (e1 - e0))
+      arbres.add(c)
+    })
+  }
+  const murmures = (x: number, z: number) => x - z * 0.6 < -10 && z > 2 && (x < -11 || z > 9)          // la forêt des Murmures, en bas à gauche
+  planter(M('modele.sapin').racine, semer(90, -32, 30, -2, 34, (x, z) => libre(x, z, 1.4) && murmures(x, z), 3), 1.1, 1.8)
+  planter(M('modele.sapin').racine, semer(20, -32, 38, -48, 34, (x, z) => libre(x, z, 1.4) && !murmures(x, z) && !devant(x, z) && Math.hypot(x, z) > 9 && hauteur(x, z) < 22 && Math.abs(x - 2) > 9, 4), 0.9, 1.5)
+  planter(M('modele.arbre').racine, semer(14, -32, 30, 0, 34, (x, z) => libre(x, z, 1.2) && murmures(x, z), 6), 0.8, 1.1)
+  planter(M('modele.bouleau').racine, semer(6, -16, 18, -2, 16, (x, z) => libre(x, z, 1.0) && !devant(x, z) && Math.hypot(x, z) > 7 && !(x > 4 && z < 2), 32), 0.9, 1.2)
+  groupe.add(bosquet(semer(900, -400, 400, -400, 300, (x, z) => { const y = hauteur(x, z); return y > MER_Y + 4 && y < 30 && Math.hypot(x, z) > 40 }, 13).map(([x, z], i) => [x, z, 1.8 + (i % 7) * 0.3]), dessine, hexton('sapin', 1.6)))
+  // au plus près de la ferme : des buissons, des fougères au pied des murs, des fleurs, une souche
+  planter(M('modele.buisson').racine, [[-9.4, -2.6], [-9.0, 0.4], [1.0, -4.8], [-0.4, 3.2], [10.6, -2.6]], 0.7, 1.0)
+  planter(M('modele.fougere').racine, [[-6.6, -3.0], [-9.3, -1.4], [2.6, -2.6], [11.0, -4.2], [-1.2, -4.6]], 0.8, 1.1)
+  planter(M('modele.fleurs').racine, semer(28, -12, 16, -16, 12, (x, z) => libre(x, z) && !devant(x, z) && hauteur(x, z) < 4, 31), 0.8, 1.2)
+  planter(M('modele.fleurs').racine, [[-8.0, 1.8], [0.4, -3.8], [3.0, 2.4]], 0.7, 0.9)
+  planter(M('modele.souche').racine, [[-9.8, 2.2]], 0.9, 0.9)
+  for (const id of ['modele.sapin', 'modele.arbre', 'modele.buisson', 'modele.fougere', 'modele.fleurs', 'modele.bouleau', 'modele.souche', 'modele.nuage']) M(id).racine.visible = false
+  // l'herbe haute des prés (plus rase dans la cour et sur la terrasse broutée)
+  groupe.add(touffes(semer(1100, -18, 24, -26, 18, (x, z) => libre(x, z, 0.4) && hauteur(x, z) < 9, 33).map(([x, z], i) => [x, z, 0.7 + (i % 5) * 0.15]), hauteur, [hexton('herbe', 1.6), hexton('herbe', 2.1), hexton('herbe', 1.3), hexton('herbe', 2.5)]))
+  // les petits détails de forme (src/details.ts) : près de la ferme et le long des prés ; plus gros et plus épars au loin
+  const T3 = (l: [number, number][], f: (i: number) => number): [number, number, number][] => l.map(([x, z], i) => [x, z, f(i)])
+  groupe.add(details({
+    arbustes: T3(semer(200, -24, 28, -30, 20, (x, z) => libre(x, z) && !devant(x, z) && hauteur(x, z) < 12, 41), (i) => 0.45 + (i % 6) * 0.12),
+    amas: [
+      ...T3(semer(70, -24, 28, -30, 20, (x, z) => libre(x, z) && hauteur(x, z) < 14, 42), (i) => 0.4 + (i % 5) * 0.15),
+      ...RUISSEAU_BAS.slice(1, 9).map(([x, z], i) => [x + (i % 2 ? 0.6 : -0.6), z - 0.1, 0.42] as [number, number, number]),
+      ...RUISSEAU_HAUT.slice(2, 7).map(([x, z], i) => [x + (i % 2 ? 0.65 : -0.65), z, 0.5] as [number, number, number]),
+    ],
+    arbrisseaux: T3(semer(30, -26, 30, -34, 22, (x, z) => libre(x, z, 1) && !devant(x, z) && hauteur(x, z) < 14 && !(x > 1 && x < 15 && z > -17 && z < 3), 43), (i) => 0.8 + (i % 5) * 0.15),
+    bois: T3(semer(12, -14, 16, -10, 14, (x, z) => libre(x, z) && raide(x, z) < 0.2 && !devant(x, z), 44), (i) => 0.8 + (i % 3) * 0.2),
+    fleurettes: T3(semer(260, -16, 20, -24, 16, (x, z) => libre(x, z, 0.4) && hauteur(x, z) < 8, 45), (i) => 0.8 + (i % 4) * 0.15),
+  }, hauteur))
+  const loin = (x: number, z: number) => Math.hypot(x, z + 4) > 22 && hauteur(x, z) > MER_Y + 6 && hauteur(x, z) < 30 && !surChemin(x, z, 1)
+  groupe.add(details({
+    arbustes: T3(semer(700, -90, 110, -150, 80, (x, z) => loin(x, z) && raide(x, z) < 0.55, 51), (i) => 1.2 + (i % 5) * 0.25),
+    amas: T3(semer(300, -90, 110, -150, 80, (x, z) => loin(x, z) && raide(x, z) > 0.3 && raide(x, z) < 0.75, 52), (i) => 1.4 + (i % 4) * 0.4),
+    arbrisseaux: T3(semer(220, -90, 110, -150, 80, (x, z) => loin(x, z) && raide(x, z) < 0.45, 53), (i) => 1.3 + (i % 5) * 0.2),
+  }, dessine))
+  // au premier plan, sur les côtés : de petits buissons bas
+  groupe.add(details({
+    arbustes: T3(semer(40, -10, 12, 2, 13, (x, z) => libre(x, z, 0.8) && !devant(x, z), 54), (i) => 0.35 + (i % 4) * 0.08),
+    amas: T3(semer(18, -10, 12, 2, 13, (x, z) => libre(x, z, 0.8) && !devant(x, z), 55), (i) => 0.3 + (i % 3) * 0.1),
+  }, hauteur))
+
+  // ─── Les nuages : un banc qui barre le haut du sentier, d'autres accrochés au flanc de la montagne ─────────
+  const nuage = M('modele.nuage').racine
+  const nuages: { o: Object3D; x: number; z: number; v: number }[] = []
+  // [x, z, hauteur au-dessus du sol dessiné, taille]
+  const NUAGES: [number, number, number, number][] = [
+    // le banc du sentier, au-dessus de ses derniers lacets (on y voit le sentier entrer)
+    [-3.4, -41, 0.9, 1.9], [-7.5, -40.5, 1.2, 1.6], [0.8, -42, 1.0, 1.8], [-11, -42, 1.4, 1.5], [4.5, -43.5, 1.6, 1.6],
+    [-1.8, -45, 2.0, 2.2], [-6.5, -45.5, 2.3, 1.9], [-14, -45, 2.0, 1.6],
+    // la ceinture de la montagne, à mi-hauteur (le sommet et la lanterne restent au-dessus)
+    [-20, -66, 2, 3.6], [-8, -62, 2, 4.0], [14, -63, 2, 3.8], [28, -70, 2, 3.4], [-34, -74, 2, 3.4], [40, -80, 3, 3.4],
+  ]
+  for (const [x, z, dy, e] of NUAGES) {
+    const c = nuage.clone()
+    c.visible = true
+    c.traverse((m) => { const x = (m as Mesh).material as MeshStandardMaterial | undefined; if (x?.isMeshStandardMaterial) { const y = x.clone(); y.emissive = new Color('#FFFFFF'); y.emissiveIntensity = 0.45; (m as Mesh).material = y } })
+    const y = dessine(x, z) + dy + e * 0.4
+    c.position.set(x, y, z)
+    c.scale.set(e * 1.3, e * 0.8, e)
+    c.rotation.y = h2(x, z) * 0.6 - 0.3
+    groupe.add(c)
+    nuages.push({ o: c, x, z, v: 0.15 + h2(z, x) * 0.2 })
+  }
+  // le brouillard léger où entre le sentier (une nappe blanche, douce, au ras des derniers lacets)
+  const voile = (() => {
+    const cv = document.createElement('canvas')
+    cv.width = cv.height = 64
+    const g = cv.getContext('2d')!
+    const d = g.createRadialGradient(32, 32, 2, 32, 32, 32)
+    d.addColorStop(0, 'rgba(255,255,255,0.95)'); d.addColorStop(0.6, 'rgba(255,255,255,0.5)'); d.addColorStop(1, 'rgba(255,255,255,0)')
+    g.fillStyle = d
+    g.fillRect(0, 0, 64, 64)
+    return new CanvasTexture(cv)
+  })()
+  for (const [x, z, dy, s] of [[-3.0, -39.5, 1.0, 12], [3, -41, 1.4, 11], [-9, -40.5, 1.5, 11], [-3.4, -37.0, 0.6, 7]] as const) {
+    const sp = new Sprite(new SpriteMaterial({ map: voile, transparent: true, depthWrite: false, opacity: 0.6 }))
+    sp.position.set(x, dessine(x, z) + dy, z)
+    sp.scale.set(s, s * 0.3, 1)
+    groupe.add(sp)
+  }
+
+  // ─── La Grande Lanterne au sommet : sa lueur faible, qui vacille (le cristal est fendu) ───────────────────
+  const lanterne = M('lanterne')
+  lanterne.position.y = dessine(lanterne.position.x, lanterne.position.z) - 0.5     // sur le terrain tel qu'il est dessiné (grands triangles)
+  const cristal = (() => { const a = lanterne.fiche.accroches!.find((x) => x.nom === 'cristal')!; lanterne.racine.updateMatrixWorld(true); return new Vector3(...a.centre).applyMatrix4(lanterne.racine.matrixWorld) })()
+  const lueur = new Sprite(new SpriteMaterial({ map: voile, color: '#FFD98A', transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0.5 }))
+  lueur.position.copy(cristal)
+  lueur.scale.setScalar(5)
+  groupe.add(lueur)
+
+  // ─── Les papillons autour des fleurs ; l'état du matin ────────────────────────────────────────────────
+  const papillons = ['papillon.1', 'papillon.2', 'papillon.3'].map((id) => M(id))
+  const PAP: [number, number][] = [[-7.6, 1.2], [3.2, 2.0], [-1.0, -4.4]]
+  return {
+    T, poses, M,
+    etat(e) { montrer(poses.filter((p) => p.d.etats), e) },
+    image(t) {
+      coulerTout(eaux, t)
+      for (const n of nuages) n.o.position.x = n.x + Math.sin(t * 0.05 * n.v + n.z) * 2.5
+      lueur.material.opacity = 0.32 + 0.12 * Math.sin(t * 2.3) + 0.08 * Math.sin(t * 7.1 + 1)
+      papillons.forEach((p, i) => {
+        const [x, z] = PAP[i], a = t * 0.7 + i * 2.1
+        p.position.set(x + Math.cos(a) * 0.6, hauteur(x, z) + 0.55 + Math.sin(t * 2.3 + i) * 0.12, z + Math.sin(a * 1.3) * 0.45)
+        p.racine.rotation.set(0, -a - Math.PI / 2, 0)
+        p.racine.scale.set(1, 1, 0.25 + 0.75 * Math.abs(Math.sin(t * 14 + i)))
+      })
+    },
+  }
+}

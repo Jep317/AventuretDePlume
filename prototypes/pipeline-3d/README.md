@@ -2033,3 +2033,38 @@ dort. Les grottes sont de la tranche 3 : l'état est fabriqué avec l'histoire e
   puis la passe) ; essai sans navigateur : `npx tsx outils/essai-apres-tempete.ts`. Le robot attend jusqu'à 5 min le
   chargement de la page (22,5 Mo, lent dans le conteneur).
 - Répliques NR1-NR6 et mots des aides des dessins : PROPOSÉS (TM), à relire en jeu. Dessins : à valider par Jérémie.
+
+### L'alpage de Gisèle (lot MA du chapitre « Là-haut », 22/12, décor seul, sans les bêtes)
+
+Page d'essai `alpage.html` (`src/alpage.ts`), lieu `montagne.alpage`. Ce que la page jouable (lot JLM) reprend :
+`src/alpage-monde.ts` (`monterAlpage`, `etat('matin-protege' | 'matin-abime')`), `src/alpage-relief.ts`,
+`scene/alpage.decor.json`, `scene/alpage.lieu.json`. Repère commun : `atelier/objets/_alpage.py`.
+
+- **Lieu** : la cour plate de la ferme (y = 0) ; à droite l'enclos sur une **terrasse taillée dans la pente** (y = 0,85),
+  tenue par deux murets de pierres sèches (des niveaux sans plaine plate) ; au-dessus, les rochers de Chevrette ; le
+  sentier du sommet monte en lacets et entre dans un banc de nuages ; la montagne du Grand Sapin et la Grande Lanterne
+  (`halte_lanterne` réutilisée, sur un petit replat du sommet) au-dessus d'une ceinture de nuages ; la forêt des
+  Murmures en bas au sud-ouest, la mer au loin. Le ruisseau descend de la montagne, entre dans un **chéneau** de bois qui
+  reste à niveau pendant que le sol descend, tombe dans l'abreuvoir, repart par le trop-plein en petites chutes ; un gué
+  de trois pierres plates là où passe le chemin des rochers.
+- **Objets** : `alpage_ferme` (chalet pierre et bois, balcon, lauzes, étable accolée, fenil, bûches ; étiquette vierge
+  `nom`, zone `porte`, places `gisele`, `plume`), `alpage_etable_porte` (fermée / ouverte par le lacet de deux entrées du
+  décor à états), `alpage_enclos` / `alpage_enclos_couche` (commun `_enclos.py` : clôture debout ou à moitié couchée,
+  barrière arrachée), `alpage_muret_devant` / `alpage_muret_cote` (commun `_muret.py`), `alpage_rochers` (trois blocs
+  étagés ; places `chevrette.bas`, `chevrette.haut` (avec `y`), `chevrette.cache`, `plume` ; prise `place` + zone
+  `pomme` pour `poser.ts` sur une des trois pierres plates pareilles : rien ne désigne), `alpage_abreuvoir` (accroches
+  `prise`, `bec`, `trop-plein`), `alpage_banc` (place `gisele` assise, panier à laine vide), `alpage_bidons` (bidons à
+  lait, charrette à bras), `alpage_panneau` (étiquettes vierges `sommet` et `ferme`). Matin abîmé : `tempete_branche` et
+  `tempete_debris` réutilisés.
+- *Piège trouvé* : `Math.max(y, montagnes(x, z) + …)` avec `montagnes` = 0 hors des pics **remontait tout le terrain du
+  sud à 0** (une plaine sans fin, pas de mer) : ne prendre le max que là où une montagne existe. *Piège* : une vue qui
+  regarde vers le haut (le sommet) est relevée par l'orbite (`maxPolarAngle` 1,5) et ramenée à 60 m (`maxDistance`) : la
+  page d'essai met `maxPolarAngle` à 1,9 et vise un point à 40 % du chemin. Les nuages se posent **au-dessus du sol
+  dessiné** (`surMaillage`), sinon ils s'étalent par terre comme de la neige ; ils sont un peu lumineux (émissif 0,45).
+- *Poids* : une pierre de muret en boîte (12 triangles) plutôt qu'en œuf : le muret passe de 676 à 91 ko. Page : 3,9 Mo
+  (2,0 Mo gzip).
+- *Généralisé* : rien de nouveau dans les modules communs (charte, `details.ts`, `eau.ts`, `decor.ts` à états,
+  `quai_nuage`, `halte_lanterne` suffisaient). `_muret.py` et `_enclos.py` sont communs aux objets du lieu ; un muret de
+  pierres sèches resservira (deuxième usage → atelier commun).
+- *Limites* : pas de bêtes (question brebis / chèvres) ; aucune réplique ni moteur ; la longue-vue de la halte montre
+  encore des **vaches** à l'alpage (`halte_alpage`) : à accorder quand les bêtes seront choisies.
