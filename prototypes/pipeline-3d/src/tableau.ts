@@ -198,7 +198,8 @@ export class Tableau {
       const sur = this.meubles.get(d.sur)!
       const pl = sur.fiche.places?.[d.place]
       if (!pl) throw new Error(`« ${d.sur} » n'a pas de place « ${d.place} ».`)
-      const l = sur.racine.rotation.y + pl.lacet
+      // `lacet` dans la description : tourné de plus, à sa place (un habitant tourné vers la rue).
+      const l = sur.racine.rotation.y + pl.lacet + (d.lacet ?? 0)
       const c = new Vector3(pl.en[0], 0, pl.en[1]).applyQuaternion(sur.tour).add(sur.position)
       if (pl.assise !== undefined) {
         // Une place assise (le fauteuil) : il se tient au sol, assis sur l'assise ; on n'avance pas assis.

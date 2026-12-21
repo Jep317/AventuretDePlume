@@ -24,6 +24,8 @@ export interface FormeSaut {
 /** Le grand saut (du bateau au quai), et le petit saut d'un oiseau qui se déplace. */
 export const GRAND: FormeSaut = { hauteur: 0.32, elan: 0.35, vol: 0.6, recue: 0.35, accroupi: 0.5 }
 export const PETIT: FormeSaut = { hauteur: 0.07, elan: 0.16, vol: 0.28, recue: 0.16, accroupi: 0.3 }
+/** Les petits sauts d'une promenade (la tournée) : plus vifs, pour aller d'un lieu à l'autre sans traîner (Jérémie, 21/12 : « c'est lent »). */
+export const VIF: FormeSaut = { hauteur: 0.08, elan: 0.09, vol: 0.22, recue: 0.09, accroupi: 0.26 }
 export const dureeSaut = (f: FormeSaut) => f.elan + f.vol + f.recue
 
 export interface ImageSaut { pos: Vector3; accroupi: number; enLair: boolean }

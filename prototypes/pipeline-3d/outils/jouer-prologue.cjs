@@ -105,7 +105,14 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
     let e = await pret()
     verif(e.ouverts.includes(vers), `${e.lieu} : « ${vers} » pas proposé (${e.ouverts.join(', ')})`)
     await p.waitForTimeout(300)
-    const o = await f.evaluate((x) => window.tournee.ou(x), vers)
+    let o = await f.evaluate((x) => window.tournee.ou(x), vers)
+    // De près dans la rue (une lettre en main) : longer avec les flèches jusqu'à voir la boîte.
+    for (let k = 0; !o && k < 12; k++) {
+      const fl = k < 5 ? '#longer-d' : '#longer-g'
+      if (!(await f.$eval(fl, (b) => !b.hidden && !b.disabled).catch(() => false))) continue
+      await f.click(fl); await p.waitForTimeout(1000)
+      o = await f.evaluate((x) => window.tournee.ou(x), vers)
+    }
     verif(o, `${vers} n'est pas dans l'écran`)
     if (nom) await capture(nom)
     await p.mouse.click(o.x, o.y)

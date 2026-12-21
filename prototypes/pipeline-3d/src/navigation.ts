@@ -46,6 +46,12 @@ export interface DeclLieu {
   /** Où Plume attend, tournée de `lacet` (0 : vers le spectateur). */
   plume: [number, number, number]
   touchables: Touchable[]
+  /** Pour aller jusqu'à un objet du décor (son nom) sans traverser une clôture : les points de passage [x, z] (un
+   *  portillon), dans l'ordre de l'aller ; le retour les reprend à l'envers quand Plume part d'auprès de l'objet. */
+  acces?: Record<string, [number, number][]>
+  /** Voir de près en longeant le lieu (la rue : lire les noms des boîtes quand on tient une lettre) : la caméra va
+   *  de x = `de` à `a` (flèches sur l'image) ; `vue` est le plan au point x (positions relatives en x). */
+  pres?: { de: number; a: number; vue: number[] }
 }
 
 export const lireLieu = (json: unknown) => json as DeclLieu
@@ -204,6 +210,9 @@ export class Navigation {
         }
         // On le touche par sa boîte, un peu agrandie : un objet mince (un bras de poteau) se touche facilement du doigt.
         const b = new Box3().setFromObject(o).expandByScalar(0.06)
+        // Une petite chose (une lettre coincée) : au moins 30 cm de côté, pour le doigt, sans plus.
+        const s = b.getSize(new Vector3()), m = b.getCenter(new Vector3())
+        b.setFromCenterAndSize(m, s.max(new Vector3(0.3, 0.3, 0.3)))
         const zone = new Mesh(new BoxGeometry(...b.getSize(new Vector3()).toArray()), this.invisible)
         b.getCenter(zone.position)
         this.groupe.add(zone)

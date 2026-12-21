@@ -42,7 +42,8 @@ import { arrivee, depart, jalonner, lireLieu, Navigation, rejoindre, type DeclLi
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
-import { Sautiller, Vivant, vivre } from './vie'
+import { Sautiller, VIF, Vivant, vivre } from './vie'
+import { Masque } from './masque'
 import { Voix } from './voix'
 import './page.css'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
@@ -80,7 +81,8 @@ for (const [nom, f] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as 
  */
 const CIBLES: Record<string, string[]> = {
   banc: ['banc'],
-  tilleul: ['tilleul#tilleul'],
+  // La lettre elle-même, pas l'arbre : l'enfant doit la trouver (Jérémie, 21/12 : « toucher proche de la lettre »).
+  tilleul: ['lettre.l5'],
   fenetre: ['boulangerie#fenetre'],
   caisses: ['caisses'],
   'filet-de-peche': ['filet'],
@@ -91,8 +93,17 @@ const CIBLES: Record<string, string[]> = {
 /** Où l'on peut chercher à tort (l'issue d'aide d'un geste) : la fontaine, le panneau, quand c'est sous le banc. */
 const LEURRES: Record<string, string[]> = { banc: ['fontaine', 'panneau'] }
 /** Les habitants, chacun à la place que l'atelier a déclarée sur un meuble du décor. */
-const HABITANTS: Record<string, { id: string; sur: string; place: string }[]> = {
-  rue: ['mila', 'lucien', 'hector', 'milo', 'lucie'].map((id) => ({ id, sur: `maison.${id}`, place: 'seuil' })),
+const HABITANTS: Record<string, { id: string; sur?: string; place?: string; en?: [number, number]; lacet?: number }[]> = {
+  // Chacun à sa façon (Jérémie, 21/12 : « tous même position devant leur maison est bizarre ») : Mila sur son seuil,
+  // Lucien à sa fenêtre, Hector sur le trottoir près du réverbère, Milo dans l'aire de jeux, Lucie sur son seuil,
+  // tournée vers la rue.
+  rue: [
+    { id: 'mila', sur: 'maison.mila', place: 'seuil', lacet: -0.35 },
+    { id: 'lucien', sur: 'maison.lucien', place: 'fenetre' },
+    { id: 'hector', en: [-1.95, -1.45], lacet: -0.7 },
+    { id: 'milo', en: [0.85, -3.0], lacet: -0.45 },
+    { id: 'lucie', sur: 'maison.lucie', place: 'seuil', lacet: 0.55 },
+  ],
   boulangerie: [{ id: 'rosalie', sur: 'boulangerie', place: 'seuil' }],
   quai: [{ id: 'capitaine', sur: 'banc-capitaine', place: 'assis' }],
 }
@@ -141,14 +152,21 @@ const parNom = (T: Tableau, poses: Pose[]) => (nom: string): ObjetLieu | undefin
   return o && { racine: o.racine, zones: o.fiche.zones }
 }
 /** Les habitants du lieu (ceux qui sont fabriqués), à leur place. */
-const habitants = (cle: string) => (HABITANTS[cle] ?? []).filter((h) => fabrique(h.id)).map((h) => ({ id: h.id, modele: h.id, sur: h.sur, place: h.place }))
+const habitants = (cle: string) => (HABITANTS[cle] ?? []).filter((h) => fabrique(h.id)).map((h) => ({ ...h, modele: h.id }))
+/** Ce que chacun fait de lui-même, de temps en temps (vie.ts) : Milo ne tient pas en place, Hector est posé. */
+const REPERTOIRES: Record<string, { nom: string; poids: number }[]> = {
+  milo: [{ nom: 'trepigner', poids: 0.5 }, { nom: 'joie', poids: 0.4 }, { nom: 'balancer', poids: 0.5 }],
+  hector: [{ nom: 'etirer', poids: 0.3 }, { nom: 'incliner', poids: 0.3 }],
+  mila: [{ nom: 'balancer', poids: 0.4 }, { nom: 'saluer', poids: 0.3 }],
+  lucie: [{ nom: 'hausser', poids: 0.3 }, { nom: 'pencher', poids: 0.4 }],
+}
 /** Chacun vit un peu (Barnabé, assis, surtout du haut du corps). */
 function gensDe(T: Tableau): Map<string, Gens> {
   const g = new Map<string, Gens>()
   let graine = 17
   for (const [id, b] of T.persos) {
     if (id === 'plume') continue
-    g.set(id, { b, vie: new Vivant(b, { graine: graine++, repertoire: id === 'barnabe' || id === 'capitaine' ? [{ nom: 'hausser', poids: 0.4 }, { nom: 'etirer', poids: 0.35 }] : undefined, calme: 9 }) })
+    g.set(id, { b, vie: new Vivant(b, { graine: graine++, repertoire: id === 'barnabe' || id === 'capitaine' ? [{ nom: 'hausser', poids: 0.4 }, { nom: 'etirer', poids: 0.35 }] : REPERTOIRES[id], calme: id === 'milo' ? 4 : 9 }) })
   }
   return g
 }
@@ -250,7 +268,7 @@ const voix = new Voix({
 let trajet: { s: Sautiller; t: number; tenir: () => void } | null = null
 let lacet = 0
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
-const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: new Sautiller(points), t: 0, tenir } })
+const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: new Sautiller(points, VIF, 0.03), t: 0, tenir } })
 function poserPlume(p: Vector3, l: number): void {
   plume.racine.position.copy(p)
   lacet = l
@@ -376,8 +394,25 @@ function montrerTout(): void {
   const manque = [...o.vers].filter((v) => v !== 'dormir' && !v.includes(':') && !ici0.touchables.some((t) => t.vers === v))
   if (manque.length) noter(`pas encore dans l'image de ${ici0.lieu} : ${manque.join(', ')}`)
   nav.montrer({ ...ici0, touchables: [...o.plus, ...ici0.touchables] }, o.vers, (n) => decor!.objet(n))
-  voirTout()
+  // Une lettre en main dans la rue : on voit les boîtes de près pour lire les noms ; sinon le plan large.
+  if (ici0.pres && choisie) longer(presX ?? plume.racine.position.x)
+  else if (presX !== null) { presX = null; void cam.aller(ici0.vue, 0.9).then(() => { if (presX === null && pret) voirTout() }) }
+  else voirTout()
+  $('#longer-g').hidden = $('#longer-d').hidden = presX === null
 }
+
+// ─── Voir de près en longeant le lieu (la rue : lire les noms des boîtes aux lettres) ──────────────────────────
+let presX: number | null = null
+function longer(x: number): void {
+  const p = ici.pres!
+  presX = Math.min(p.a, Math.max(p.de, x))
+  const v = p.vue
+  void cam.aller([presX + v[0], v[1], v[2], presX + v[3], v[4], v[5]], 0.8)
+  $<HTMLButtonElement>('#longer-g').disabled = presX <= p.de + 0.01
+  $<HTMLButtonElement>('#longer-d').disabled = presX >= p.a - 0.01
+}
+$('#longer-g').onclick = () => { if (presX !== null) longer(presX - 2.3) }
+$('#longer-d').onclick = () => { if (presX !== null) longer(presX + 2.3) }
 
 // ─── La sacoche (en bas) : les lettres à donner ; on en choisit une, puis on touche à qui la donner ───────────
 function sacoche(): void {
@@ -481,6 +516,8 @@ async function arriver(n: number, lieu: string, depuis: string | null): Promise<
   }
   decor = d
   ici = decl
+  presX = null
+  $('#longer-g').hidden = $('#longer-d').hidden = true
   ambiance(d, decl)
   cam.libre = false
   cam.poser(innerWidth < innerHeight && decl.vueEtroite ? decl.vueEtroite : decl.vue)
@@ -493,6 +530,8 @@ async function arriver(n: number, lieu: string, depuis: string | null): Promise<
   await entree
   encore(n)
   poserPlume(fin, decl.plume[2])
+  // Ce qui gêne la caméra (une maison du voisin, un mur) se cache tant qu'il est devant (src/masque.ts).
+  masque.preparer([...decors.values()].filter((x) => x.groupe.visible && !x.interieur).map((x) => x.groupe), (o) => [...decors.values()].some((x) => [...x.T.persos.values()].some((p) => p.racine === o)))
   noter(`→ ${lieu} (jour ${etat.jour}, ${etat.moment})`)
 }
 
@@ -503,7 +542,7 @@ async function partir(n: number, t: Touchable): Promise<void> {
   const chemin = depart(t, plume.racine.position, d.interieur ? 0.36 : 0.45)
   const s = sautiller(chemin)
   // Le noir vient quand Plume est presque à la sortie (au plus 3 s de sauts : le reste se fait dans le noir).
-  const duree = new Sautiller(chemin).duree
+  const duree = new Sautiller(chemin, VIF, 0.03).duree
   await attendre(Math.max(0, Math.min(duree - 0.5, 3)))
   encore(n)
   await fondu(1)
@@ -527,10 +566,10 @@ async function dire(n: number, qui: string, texte: string, consigne = false): Pr
   bulle(null)
 }
 /** Le point du sol devant une chose (vers Plume), pour qu'elle y aille en petits sauts. */
-function devant(o: { racine: Object3D } | undefined, recul = 0.45): Vector3 | null {
+function devant(o: { racine: Object3D } | undefined, recul = 0.45, depuis?: Vector3): Vector3 | null {
   if (!o) return null
   const c = new Box3().setFromObject(o.racine).getCenter(new Vector3())
-  const p = plume.racine.position
+  const p = depuis ?? plume.racine.position
   const d = new Vector3(p.x - c.x, 0, p.z - c.z)
   if (d.length() < 0.01) d.set(0, 0, 1)
   return new Vector3(c.x, 0, c.z).add(d.normalize().multiplyScalar(recul))
@@ -538,25 +577,35 @@ function devant(o: { racine: Object3D } | undefined, recul = 0.45): Vector3 | nu
 /** Plume va devant une chose touchée (le premier objet d'une chose touchable), en petits sauts. */
 async function allerVers(n: number, t: Touchable, recul = 0.45): Promise<void> {
   const nom = t.objets?.[0]?.split('#')[0]
-  const but = nom ? devant(decor!.objet(nom), recul) : null
-  if (!but) return
   const depart0 = plume.racine.position.clone().setY(0)
+  const sol = ([x, z]: [number, number]) => new Vector3(x, 0, z)
+  // Les passages du lieu (un portillon) : pour aller à l'objet, et pour repartir d'auprès d'un autre objet.
+  const aller = (nom && ici.acces?.[nom]?.map(sol)) || []
+  const retour = Object.entries(ici.acces ?? {}).filter(([o]) => o !== nom).flatMap(([o, pts]) => {
+    const r = decor!.objet(o)?.racine
+    return r && new Box3().setFromObject(r).getCenter(new Vector3()).setY(0).distanceTo(depart0) < 1.6 ? pts.map(sol).reverse() : []
+  })
+  const but = nom ? devant(decor!.objet(nom), recul, aller.at(-1)) : null
+  if (!but) return
   if (depart0.distanceTo(but) < 0.1) return
-  await sautiller(jalonner([depart0, but], decor!.interieur ? 0.36 : 0.45))
+  await sautiller(jalonner([depart0, ...retour, ...aller, but], decor!.interieur ? 0.36 : 0.45))
   encore(n)
   const c = decor!.objet(nom!)!.racine.getWorldPosition(new Vector3())
   lacet = Math.atan2(c.x - but.x, c.z - but.z)
 }
 /** Un petit vol (le tilleul) : Plume monte jusqu'à `haut` (m), bat des ailes, redescend. */
-let vol: { t: number; duree: number; haut: number; tenir: () => void } | null = null
-const voler = (haut: number, duree = 2.4) => new Promise<void>((tenir) => { vol = { t: 0, duree, haut, tenir }; void viePlume.jouer('battre') })
+let vol: { t: number; duree: number; haut: number; tenir: () => void; enHaut?: () => void } | null = null
+const voler = (haut: number, duree = 2.4, enHaut?: () => void) => new Promise<void>((tenir) => { vol = { t: 0, duree, haut, tenir, enHaut }; void viePlume.jouer('battre') })
+/** La lettre posée dans le décor que ce moment fait trouver : cachée (elle est dans la sacoche). */
+const prises = new Set<string>()
+const prendreLettre = (moment: string) => { prises.add(moment); for (const dd of decors.values()) for (const [id, m] of Object.entries(LETTRES_VUES)) if (m === moment) { const o = dd.objet(id); if (o) o.racine.visible = false } }
 
 /** Les lettres posées dans le décor disparaissent quand elles sont trouvées ; les drapeaux des boîtes livrées se lèvent. */
 const drapeaux = new Map<Pose, number>()
 function majDecor(): void {
   if (!decor) return
   // Les lettres et drapeaux de tous les décors montés : un voisin du village se voit aussi (la rue depuis la place).
-  for (const dd of decors.values()) for (const [id, m] of Object.entries(LETTRES_VUES)) { const o = dd.objet(id); if (o) o.racine.visible = !etat.joues[m] }
+  for (const dd of decors.values()) for (const [id, m] of Object.entries(LETTRES_VUES)) { const o = dd.objet(id); if (o) o.racine.visible = !etat.joues[m] && !prises.has(m) }
   for (const p of [...decors.values()].flatMap((dd) => dd.poses)) if (p.d.id?.startsWith('drapeau.')) {
     const c = p.d.id.slice(8)
     const lettre = Object.keys(LETTRES).find((l) => LETTRES[l] === c)
@@ -609,7 +658,10 @@ async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promis
   noter(`touché : ${t.vers} → le moteur répond « ${o.id} »${o.montre ? ` (${o.montre})` : ''}`)
   // Plume va à ce qu'elle a touché.
   await allerVers(n, t, f.case ? 0.55 : 0.5)
-  if (f.moment === 'lettre-du-tilleul') await voler(1.7)
+  // Le tilleul : Plume dit qu'elle s'envole, puis s'envole ; la lettre est prise en haut.
+  const envol = f.moment === 'lettre-du-tilleul' && !o.aide
+  if (envol && o.dit) await dire(n, o.dit.qui, o.dit.texte)
+  if (envol) await voler(1.7, 2.4, () => prendreLettre(f.moment))
   else if (!f.lettre && !o.aide) { void viePlume.jouer('accroupir'); await attendre(0.5) }
   encore(n)
   if (o.aide) {
@@ -622,7 +674,8 @@ async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promis
     return
   }
   majDecor()
-  if (o.dit) await dire(n, o.dit.qui, o.dit.texte)
+  prendreLettre(f.moment)
+  if (o.dit && !envol) await dire(n, o.dit.qui, o.dit.texte)
   if (f.case) { const h = decor!.gens.get(f.case); if (h) void h.vie.jouer('joie') }
   void viePlume.jouer('joie', 0.6)
 }
@@ -758,6 +811,7 @@ async function commencer(choix = false): Promise<void> {
   etat = seance.etat
   noter(choix ? 'partie menée jusqu\'au choix de la fin du prologue' : lieu ? `partie neuve menée à ${lieu}` : 'partie neuve : le tri est fini, Plume est à la poste')
   ditsArrivee.clear()
+  prises.clear()
   choisie = null
   vol = null
   glisse = null
@@ -820,6 +874,8 @@ $('#journal-btn').onclick = () => { $('#journal').hidden = !$('#journal').hidden
 const caler = () => { $('#journal').style.bottom = `${$('#barre').offsetHeight + 8}px` }
 addEventListener('resize', caler)
 caler()
+const masque = new Masque()
+const vise = new Vector3()
 function image(dt: number): void {
   horloge += dt
   const prets = attentes.filter((a) => horloge >= a.fin)
@@ -842,6 +898,7 @@ function image(dt: number): void {
     vol.t += dt
     const u = Math.min(1, vol.t / vol.duree)
     plume.racine.position.y = vol.haut * Math.sin(Math.PI * Math.min(1, u * 1.15))
+    if (u >= 0.42 && vol.enHaut) { vol.enHaut(); vol.enHaut = undefined }
     if (u >= 1) { plume.racine.position.y = 0; const f = vol.tenir; vol = null; f() }
   }
   // Le mot de Margot glisse sous la porte.
@@ -872,6 +929,7 @@ function image(dt: number): void {
   noir += Math.sign(noirVise - noir) * Math.min(Math.abs(noirVise - noir), dt / 0.7)
   $('#fondu').style.opacity = String(noir)
   if (noirTenir && noir === noirVise) { const t = noirTenir; noirTenir = null; t() }
+  if (decor && !decor.interieur) masque.image(R.camera.position, [plume.racine.position.clone().setY(plume.racine.position.y + 0.3), vise.copy(R.orbit.target)])
 }
 let avant = performance.now()
 R.renderer.setAnimationLoop(() => {

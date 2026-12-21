@@ -38,7 +38,14 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
     // Ce qui brille = ce que le moteur propose.
     verif(e.ouverts.filter((v) => !e.fiches.includes(v)).length === 0, `${e.lieu} : brille sans être proposé : ${e.ouverts}`)
     await p.waitForTimeout(400)
-    const o = await p.evaluate((x) => window.tournee.ou(x), vers)
+    let o = await p.evaluate((x) => window.tournee.ou(x), vers)
+    // De près dans la rue (une lettre en main) : longer avec les flèches jusqu'à voir la boîte.
+    for (let k = 0; !o && k < 12; k++) {
+      const fl = k < 5 ? '#longer-d' : '#longer-g'
+      if (!(await p.$eval(fl, (b) => !b.hidden && !b.disabled).catch(() => false))) continue
+      await p.click(fl); await p.waitForTimeout(1000)
+      o = await p.evaluate((x) => window.tournee.ou(x), vers)
+    }
     verif(o, `${vers} n'est pas dans l'écran`)
     await capture(nom ?? vers.replace(/[:.]/g, '-'))
     await p.mouse.click(o.x, o.y)
