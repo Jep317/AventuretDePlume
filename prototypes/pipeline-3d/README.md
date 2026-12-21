@@ -59,7 +59,8 @@ atelier/fabrique/      la fabrique commune (ne dépend d'aucun personnage)
   verifier.py            le contrôle de fabrication
 atelier/personnages/   une description par personnage (barnabe, plume, margot, ondine, rosalie, hector, capitaine ;
                        rongeur.py est une base commune appelée par mila.py, milo.py, lucie.py, lucien.py, augustin.py,
-                       leo.py, lola.py, lili.py, lino.py, lulu.py ; castor.py, par firmin.py, brindille.py, copeau.py)
+                       leo.py, lola.py, lili.py, lino.py, lulu.py, noisette.py, moka.py (écureuils), berenice.py (taupe) ;
+                       castor.py, par firmin.py, brindille.py, copeau.py ; perle.py est partie d'ondine.py)
 atelier/pieces/        une description par vêtement en relief ou accessoire
 atelier/objets/        une description par objet ou meuble
 modele/<personnage>/   ce qui est fabriqué pour lui : lui, ses tenues peintes, ses pièces
@@ -474,6 +475,31 @@ Photo de famille aux vraies tailles et gestes : `/mnt/project-files/aventure/enf
   heurte une grosse tête) : leurs fichiers `scene/pomme-<nom>.json` servent seulement à ouvrir l'atelier, sans
   contrôle écrit ; leur premier vrai tableau (la fenêtre du moulin, lot PF) les contrôlera. Le poing de « hourra »
   n'est fermé qu'à 90 %. Répliques E1 à E6 proposées dans `repliques-pont-a-relire.md` (à relire).
+
+**Personnages 18 à 21, Noisette, Moka, Mamie Bérénice, Perle (21 décembre, habitants des solutions C, D, E du pont)**.
+Les écureuils et la taupe sur la base `rongeur.py` (deux espèces de plus : `ecureuil`, `taupe`), Perle en copie
+d'`ondine.py`. 28 essais propres sur 28 pour les écureuils (26 + deux gestes), 27 sur 27 pour Bérénice et Perle ;
+quatre `scene/pomme-<nom>.json` propres. Rien de jouable.
+- *Généralisé (base `rongeur`)* : espèce **`ecureuil`** (oreilles dressées à pinceaux, grand panache en deux œufs,
+  la pointe recourbée en arrière) et **`taupe`** (poil ras de velours, museau long, oreilles cachées, queue courte,
+  griffes claires : couleur `griffe`, doigts sans peinture) ; tenue `longue` (robe aux genoux), `manches` pour la robe,
+  `chale` (châle tricoté, pointe dans le dos, frange) ; chapeaux `lunettes_aviateur`, `bandeau`, `chignon`. La **bande
+  autour de la tête** est un œuf aplati un peu plus large que la tête à cette hauteur : seul son bord dépasse (un
+  bandeau, une sangle, sans suivre la forme). Les espèces existantes sont refabriquées à l'identique (même .glb).
+- *Généralisé (bibliothèque)* : deux gestes de caractère de plus, `ecouter` (la main en cornet près de l'oreille, la tête
+  penchée, un petit hochement) et `prevenir` (l'index levé qui fait non, « pas avant la marée haute ! ») ; réglages
+  `ecouter_*`, `prevenir_doigt`.
+- *Propre à eux* : Noisette roux vif, salopette verte, lunettes d'aviateur (l'inventeur fonceur : expliquer, hourra) ;
+  Moka brun moka, pull rayé moutarde, bandeau rouge (le rêveur : applaudir, rire) ; Bérénice velours gris, robe bleu
+  nuit à fleurettes, châle violet (la couleur des lettres sans signature), chignon gris, parole lente (écouter) ; Perle
+  gris-beige, ciré jaune à boutons de corne, bonnet de laine vert d'eau à revers, sourcils attentifs (prévenir).
+- *Ce qui a coûté* : (1) **des yeux plus petits que la base (`grands_yeux` < 0,8) font une paupière géante** : l'œil
+  bombe à peine, son rayon de courbure explose et la paupière sort de la tête comme une capuche (Bérénice reste à
+  0,8) ; (2) la pointe du panache dans la tête en se penchant (panache incliné vers l'arrière) ; (3) **la main en
+  visière ne se fait pas avec les os actuels** (sans rotation du poignet de côté, la main reste un salut au bord de la
+  tête) : remplacée par `prevenir` ; (4) jambes plus courtes sous un ventre plein : le ventre entre dans les tibias accroupi.
+- *Limites* : la robe longue est peinte sur chaque jambe (on la lit comme une combinaison) ; le châle ne couvre que le
+  haut du buste ; pas de répliques nouvelles ; la taupe tâte sans lunettes : aucun geste « tâter la paroi » encore.
 
 **Personnages 9 à 11, Firmin et les castors du barrage (21 décembre, lot PB du pont)**. Une base commune
 `atelier/personnages/castor.py` (partie de `rongeur.py` : même squelette, mêmes mains, même grain) et trois

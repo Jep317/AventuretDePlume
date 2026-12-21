@@ -9,13 +9,20 @@
 #                      roux au dos et ventre blanc, queue brune dessus et claire dessous
 #           'loir'   : oreilles moyennes, museau court, cernes sombres, grosse queue touffue,
 #                      paupières mi-closes (l'air ensommeillé), parole lente
+#           'ecureuil' : oreilles dressées en pointe avec leurs pinceaux, museau court, yeux grands
+#                      ouverts, très grand panache qui remonte derrière le dos jusqu'à la tête
+#           'taupe'  : poil ras de velours, tout petits yeux, oreilles cachées dans le poil, long
+#                      museau rose, grandes mains de fouisseuse aux griffes claires, queue courte
 #   tenue   'robe' | 'salopette' | 'pull' | 'chemise' (peintes), avec col, écharpe ou rayures
 #           genre 'grenouillere' : un pyjama de bébé en tricot, des poignets aux chevilles
 #           marques : taches=True (taches de rousseur), pansement=True (au genou gauche),
 #           confiture=True (une trace sur le museau), bavoir=True
 #           options : tablier=True (tablier à bavette noué, poche), farine=True (poussière de farine
 #           sur le tablier, les manches, les mains), manches=<longueur> (manches retroussées)
-#   chapeau 'noeud' | 'casquette' | 'casquette_envers' | 'beret' | 'epi' | 'bonnet_nuit' | 'fleur' | 'bonnet_meunier' | None (morceau à part, non surveillé)
+#           options aussi : longue=True (robe jusqu'aux genoux), chale=True (châle tricoté sur les épaules,
+#           pointe dans le dos, frange)
+#   chapeau 'noeud' | 'casquette' | 'casquette_envers' | 'beret' | 'epi' | 'bonnet_nuit' | 'fleur' | 'bonnet_meunier'
+#           | 'lunettes_aviateur' | 'bandeau' | 'chignon' | None (morceau à part, non surveillé)
 #   outil   'marteau' | None : un petit outil glissé dans la poche du tablier (morceau à part)
 import numpy as np
 
@@ -28,6 +35,9 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
             museau=1.0, grands_yeux=1.0, sourcils=0.2, sourcil_haut=(0.0, 0.0), gestes=()):
     souris = espece in ('souris', 'mulot')
     mulot = espece == 'mulot'
+    loir = espece == 'loir'
+    ecureuil = espece == 'ecureuil'
+    taupe = espece == 'taupe'
 
     def v(x, y, z):
         return V(x, y, z) * k
@@ -63,8 +73,10 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
                 chapeau='#D6404E', chapeauDeep='#A82E3B', cerne='#5E5852', pantalon='#6B5A4A',
                 pad='#D98A95', couture='#FFF6E8', bouton='#E3B544', piece='#B89A6A',
                 tablier='#EDE4D3', tablierDeep='#C9B99C', farine='#FBF8F1', queue=None, queueDessous=None,
-                bois='#9A6B3F', fer='#6E7378')
+                bois='#9A6B3F', fer='#6E7378', griffe=None, cheveux='#D8D4D0', verre='#9CC7D9', cuir='#7A4E2E')
     base.update(couleurs)
+    if base['griffe'] is None:
+        base['griffe'] = base['pad']
     if base['queue'] is None:
         base['queue'] = base['nose']
     if base['queueDessous'] is None:
@@ -86,6 +98,8 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
     PAS_POIL = r(0.0032)
 
     def fourrure(P, col, masque=None, axe=None, force=0.22):
+        if taupe:                                     # le velours de la taupe : un poil ras, un reflet doux
+            return poil_sur(col, P, masque, pas=PAS_POIL * 0.7, long=1.6, force=force * 0.6, axe=axe)
         return poil_sur(col, P, masque, pas=PAS_POIL, long=4.0, force=force, axe=axe)
 
     def peau(P, col, masque=None):
@@ -264,6 +278,19 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
             col[ech] = K['echarpe']
             col[(bande | pan) & ((P[:, 1] / r(0.022)) % 1.0 < 0.3)] = K['echarpeDeep']
             col = tricot_sur(col, P, bande | pan, pas=r(0.005), force=0.2)
+        if corps and tenue.get('chale'):                     # le châle tricoté : sur les épaules, pointe dans le dos
+            q = P - WAIST
+            dos = (q[:, 2] < r(0.02)) & (q[:, 1] > r(0.2) - r(0.2) * np.clip(1 - np.abs(q[:, 0]) / r(0.15), 0, 1))
+            epaules = q[:, 1] > r(0.16)
+            pans = (q[:, 2] >= r(0.02)) & (np.abs(q[:, 0]) > r(0.045)) & (q[:, 1] > r(0.06) + r(0.5) * np.clip(np.abs(q[:, 0]) - r(0.06), 0, None))
+            zone = dos | epaules | pans
+            col[zone] = K['echarpe']
+            col = tricot_sur(col, P, zone, pas=r(0.005), force=0.2)
+            # une bordure plus foncée, et la frange de la pointe du dos
+            bord = zone & (np.abs(q[:, 1] - (r(0.2) - r(0.2) * np.clip(1 - np.abs(q[:, 0]) / r(0.15), 0, 1))) < r(0.008)) & (q[:, 2] < r(0.02))
+            col[bord] = K['echarpeDeep']
+            frange = (q[:, 2] < 0) & ~zone & (q[:, 1] > r(0.17) - r(0.2) * np.clip(1 - np.abs(q[:, 0]) / r(0.15), 0, 1)) & ((P[:, 0] / r(0.007)) % 1.0 < 0.5)
+            col[frange] = K['echarpeDeep']
         if corps:
             col, _ = tablier(P, col)
         return col
@@ -273,7 +300,12 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
 
     # La queue ---------------------------------------------------------------------------------
     TAIL0 = HIPS + v(0, -0.02, -0.12)
-    if souris:
+    if taupe:
+        # Courte et fine, rose : un petit bout qui dépasse derrière.
+        TD = np.array([0.0, -0.6, -0.8])
+        p.os('tail', TAIL0, TAIL0 + TD * r(0.12), 'hips')
+        p.forme(C('queue', 'tail', TAIL0, TAIL0 + TD * r(0.1), r(0.026), r(0.014), paint=lambda P: peau(P, np.tile(K['queue'], (len(P), 1))), proxy='corps', partie='hips'))
+    elif souris:
         # Longue et fine, rose et annelée : elle part vers l'arrière et vers le bas, puis se relève en crochet.
         TD = np.array([0.0, -0.55, -0.83])
         TD = TD / np.linalg.norm(TD)
@@ -302,13 +334,19 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
         def touffe(P):
             col = np.tile(K['fur'], (len(P), 1))
             h = (P - a1)[:, 1]
-            col[h > r(0.34)] = K['cream']                       # le bout plus clair, fondu
-            m = (h > r(0.3)) & (h <= r(0.34))
+            haut_ = r(0.62) if ecureuil else r(0.34)
+            col[h > haut_] = K['cream']                         # le bout plus clair, fondu
+            m = (h > haut_ - r(0.04)) & (h <= haut_)
             col[m] = (np.asarray(K['fur']) + np.asarray(K['cream'])) / 2
             col[np.abs((P - a1)[:, 0]) < r(0.012)] *= 0.9       # la raie sombre du dessus
             return poil_sur(col, P, None, pas=r(0.0045), long=6.0, force=0.32, axe=AXE_Q)
         p.forme(C('queue', 'tail', TAIL0, a1, r(0.06), r(0.08), paint=touffe, proxy='corps', partie='hips'))
-        p.forme(E('panache', 'tail', a1 + v(0, 0.19, -0.035), v(0.09, 0.21, 0.085), R=euler(-0.18, 0, 0), paint=touffe, proxy='corps', partie='hips'))
+        if ecureuil:
+            # Le grand panache de l'écureuil : il monte derrière le dos et sa pointe se recourbe vers l'arrière.
+            p.forme(E('panache', 'tail', a1 + v(0, 0.23, -0.1), v(0.11, 0.27, 0.1), R=euler(-0.32, 0, 0), paint=touffe, proxy='corps', partie='hips'))
+            p.forme(E('panache2', 'tail', a1 + v(0, 0.44, -0.27), v(0.09, 0.1, 0.12), R=euler(0.5, 0, 0), paint=touffe, proxy='corps', partie='hips'))
+        else:
+            p.forme(E('panache', 'tail', a1 + v(0, 0.19, -0.035), v(0.09, 0.21, 0.085), R=euler(-0.18, 0, 0), paint=touffe, proxy='corps', partie='hips'))
 
     # Les bras et les jambes ----------------------------------------------------------------------
     for cote, s in SIDES:
@@ -320,7 +358,7 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
             t = (P - sh) @ d
             g = tenue['genre']
             if g == 'robe':
-                fin = r(0.07)                                     # manches courtes, bord cousu
+                fin = r(tenue.get('manches', 0.07))               # manches courtes (ou longues), bord cousu
             elif g == 'salopette':
                 col[:] = K['habitDeep']
                 col = vichy(P, col, np.ones(len(P), bool))
@@ -362,7 +400,7 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
         def doigt(P):
             return farine(P, peau(P, np.tile(K['pink'], (len(P), 1))), np.ones(len(P), bool), force=0.5)
         p.main(cote, MAIN, paume=dict(r=(km * 0.043, km * 0.042, km * 0.022), y=km * 0.04, paint=paume),
-               doigts=dict(couleur=K['pink'], bout=K['pad'], paint=doigt), centre=km * 0.048, demi=km * 0.022)
+               doigts=dict(couleur=K['pink'], bout=K['griffe']) if taupe else dict(couleur=K['pink'], bout=K['pad'], paint=doigt), centre=km * 0.048, demi=km * 0.022)
 
         hp, dl, kn, an = m['hp'], m['dl'], m['kn'], m['an']
 
@@ -371,7 +409,7 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
             t = (P - hp) @ dl
             g = tenue['genre']
             if g == 'robe':
-                fin = r(0.07)
+                fin = r(0.15) * jambes if tenue.get('longue') else r(0.07)
                 col[t < fin] = habit(P, corps=False)[t < fin]
                 # le bas de la robe : un volant de dentelle blanche en festons
                 u = (P[:, 0] + P[:, 2]) / r(0.014)
@@ -452,7 +490,7 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
             col = col * (1 - f[:, None]) + np.asarray(K['furDark']) * f[:, None]
         col = fourrure(P, col, axe=AXE_TETE)
         for s in (1, -1):
-            if not souris:                                               # les cernes du loir, en masque autour des yeux
+            if loir:                                                     # les cernes du loir, en masque autour des yeux
                 c = OEIL[s] + vh(s * 0.004, -0.002, 0.03)
                 m = (q[:, 2] > rh(0.04)) & ellipse(P, c, Ry(s * 0.35), rh(0.062), rh(0.05), rh(0.06))
                 col[m] = K['cerne']
@@ -466,7 +504,9 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
         return col
 
     # Le museau : pointu et long pour la souris, court et rond pour le loir.
-    if souris:
+    if taupe:     # long et fin, la truffe rose au bout
+        MUSC, MUSR, TRUFFE, TRUFFER = vh(0, 0.08, 0.16 * museau), vh(0.07, 0.058, 0.12 * museau), vh(0, 0.088, 0.16 * museau + 0.122), vh(0.03, 0.024, 0.02)
+    elif souris:
         MUSC, MUSR, TRUFFE, TRUFFER = vh(0, 0.085, 0.15 * museau), vh(0.085, 0.065, 0.11 * museau), vh(0, 0.095, 0.15 * museau + 0.112), vh(0.026, 0.022, 0.02)
     else:
         MUSC, MUSR, TRUFFE, TRUFFER = vh(0, 0.085, 0.13), vh(0.1, 0.07, 0.09), vh(0, 0.1, 0.218), vh(0.026, 0.02, 0.018)
@@ -514,7 +554,11 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
         for j, (rx, ry, rz, x, y, z) in enumerate([(0.022, 0.01, 0.012, -s * 0.014, 0, 0.002), (0.019, 0.009, 0.011, s * 0.014, 0.001, -0.002)]):
             p.forme(E(f'sourcil{j}{cote}', 'brow' + cote, bc + BR @ vh(x, y, z), vh(rx, ry, rz), R=BR, couleur=K['furDark'], sig=0.003), T_)
         # Les oreilles : grandes et rondes, plantées haut (souris) ; moyennes, sur les côtés (loir).
-        if mulot:
+        if ecureuil:            # dressées, en pointe
+            ec, er, ER = NECK + vh(s * 0.12, 0.31, -0.03), vh(0.048, 0.08, 0.02), euler(0.05, s * 0.3, -s * 0.28)
+        elif taupe:             # presque cachées dans le poil
+            ec, er, ER = NECK + vh(s * 0.15, 0.2, -0.04), vh(0.026, 0.022, 0.012), euler(0, s * 0.3, -s * 0.9)
+        elif mulot:
             ec, er, ER = NECK + vh(s * 0.145, 0.28, -0.03), vh(0.07, 0.072, 0.02), euler(0.1, s * 0.3, -s * 0.5)
         elif souris:
             ec, er, ER = NECK + vh(s * 0.15, 0.29, -0.03), vh(0.085, 0.08, 0.02), euler(0.1, s * 0.3, -s * 0.5)
@@ -537,11 +581,13 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
             return peau(P, col)
         p.forme(E('oreille' + cote, 'ear' + cote, ec, er, R=ER, paint=oreille, proxy='corps', partie='head'), T_)
         p.forme(E('oreilleRose' + cote, 'ear' + cote, ec + ER @ vh(0, -0.004, 0.012), er * np.array([0.68, 0.68, 0.6]), R=ER, paint=creux), T_)
+        if ecureuil:            # le pinceau de poils sombres au bout de l'oreille
+            p.forme(E('pinceau' + cote, 'ear' + cote, ec + ER @ vh(0, 0.085, -0.004), vh(0.018, 0.034, 0.012), R=ER, couleur=K['furDark']), T_)
         # Les yeux : grands et brillants ; le loir garde les paupières à demi baissées.
         EYE_R = euler(-0.04, s * 0.32, 0)
         o = p.oeil(cote, s, OEIL[s], EYE_R, (HEADC, HEADR), rayon=rh(0.05) * grands_yeux, visible=rh(0.041) * grands_yeux, iris=(rh(0.02) * grands_yeux, rh(-0.002)),
                    couleurs=dict(blanc=K['eye'], iris=K['iris'], irisClair=K['irisLight'], pupille=K['pupil']),
-                   paupiere=dict(couleur=K['cerne'] if not souris else K['fur'], repos=(rh(0.043) if souris else rh(0.024)) * paupiere, ferme=rh(0.048)))
+                   paupiere=dict(couleur=K['cerne'] if loir else K['fur'], repos=(rh(0.024) if loir else rh(0.043)) * paupiere, ferme=rh(0.048)))
         yeux.update({'sommet' + cote: o['Cc'] + o['RHO'] * 1.03 * EYE_R[:, 2], 'regard' + cote: EYE_R[:, 2], 'haut' + cote: EYE_R[:, 1], 'rayon' + cote: rh(0.041) * grands_yeux})
     p.sourcils(haut=rh(0.012), penche=0.35)
 
@@ -618,6 +664,43 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
             return farine(P, col, np.ones(len(P), bool), force=0.7)
         p.forme(E('bonnet', 'head', BC, vh(0.142, 0.07, 0.142), R=BRt, paint=toile), 'chapeau')
         p.forme(E('bouffant', 'head', BC + BRt @ vh(0.03, 0.06, -0.01), vh(0.13, 0.06, 0.12), R=BRt @ Rz(0.2), paint=toile), 'chapeau')
+    elif chapeau in ('lunettes_aviateur', 'bandeau'):
+        # Une bande autour du front : un œuf aplati un peu plus large que la tête à cette hauteur, dont
+        # seul le bord dépasse. Avec deux grosses lunettes d'aviateur relevées sur le front, ou nouée
+        # derrière la tête en bandeau, ses deux pans dans la nuque.
+        p.morceau('chapeau', tris=1400, planche=1, plusieurs=True)
+        dy = 0.135
+        f_ = np.sqrt(1 - (dy / 0.162) ** 2)
+        BC = HEADC + vh(0, dy, 0)
+        coul = K['cuir'] if chapeau == 'lunettes_aviateur' else K['chapeau']
+        p.forme(E('bande', 'head', BC, vh(0.168 * f_ + 0.007, 0.013 if chapeau == 'lunettes_aviateur' else 0.024, 0.162 * f_ + 0.007), couleur=coul), 'chapeau')
+        if chapeau == 'lunettes_aviateur':
+            for s in (1, -1):
+                n = V(s * 0.35, 0.35, 1.0)
+                n = n / np.linalg.norm(n)
+                c = HEADC + vh(s * 0.045, dy + 0.012, 0) + n * rh(0.162 * f_)
+                p.forme(Cy('monture' + str(s), 'head', c - n * rh(0.012), c + n * rh(0.012), rh(0.032), couleur=K['chapeauDeep']), 'chapeau')
+                p.forme(E('verre' + str(s), 'head', c + n * rh(0.012), vh(0.025, 0.025, 0.025) * np.array([1, 1, 0.3]), R=np.array([np.cross(V(0, 1, 0), n) / np.linalg.norm(np.cross(V(0, 1, 0), n)), np.cross(n, np.cross(V(0, 1, 0), n)) / np.linalg.norm(np.cross(V(0, 1, 0), n)), n]).T, couleur=K['verre']), 'chapeau')
+        else:
+            NC = HEADC + vh(0.02, dy - 0.01, -0.162 * f_ - 0.004)
+            p.forme(E('noeud', 'head', NC, vh(0.024, 0.02, 0.018), couleur=K['chapeauDeep']), 'chapeau')
+            for s in (1, -1):
+                p.forme(C('pan' + str(s), 'head', NC, NC + vh(s * 0.035, -0.07, -0.02), rh(0.014), rh(0.009), couleur=K['chapeau']), 'chapeau')
+    elif chapeau == 'chignon':
+        # Un petit chignon gris de grand-mère, piqué de deux aiguilles de bois.
+        p.morceau('chapeau', tris=1100, planche=1, plusieurs=True)
+        CC = HEADC + vh(0, 0.125, -0.085)
+
+        def cheveux(P):
+            col = np.tile(K['cheveux'], (len(P), 1))
+            a = np.arctan2((P - CC)[:, 0], (P - CC)[:, 2])
+            col *= (1 - 0.08 * (np.sin(a * 7 + (P - CC)[:, 1] / rh(0.01)) > 0.4))[:, None]   # les mèches enroulées
+            return col
+        p.forme(E('chignon', 'head', CC, vh(0.062, 0.05, 0.058), R=euler(-0.5, 0, 0), paint=cheveux), 'chapeau')
+        p.forme(E('chignon2', 'head', CC + vh(0, 0.035, -0.02), vh(0.04, 0.032, 0.038), R=euler(-0.5, 0, 0), paint=cheveux), 'chapeau')
+        for s in (1, -1):
+            a_ = CC + vh(s * 0.07, 0.02, 0.0)
+            p.forme(C('aiguille' + str(s), 'head', a_, a_ + vh(-s * 0.14, 0.03, -0.01), rh(0.005), rh(0.004), couleur=K['bois']), 'chapeau')
     elif chapeau == 'fleur':
         p.morceau('chapeau', tris=900, planche=1)
         FC = NECK + vh(-0.11, 0.3, 0.04)
@@ -643,8 +726,8 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
     p.retouche('sourire', [(coin(s), rh(0.032), vh(s * 0.004, 0.013, 0)) for s in (1, -1)])
     p.retouche('moue', [(coin(s), rh(0.03), vh(-s * 0.002, -0.009, 0)) for s in (1, -1)])
     p.expression('neutre', retouches=dict(sourire=sourire))   # un air gentil au repos
-    p.expression('content', retouches=dict(sourire=1.0), sourcils=(0.5, 0.0), paupieres=0.1 if souris else 0.0)
-    p.expression('surpris', sourcils=(1.0, 0.0), paupieres=-0.5 if souris else -1.0, machoire=0.55)
+    p.expression('content', retouches=dict(sourire=1.0), sourcils=(0.5, 0.0), paupieres=0.0 if loir else 0.1)
+    p.expression('surpris', sourcils=(1.0, 0.0), paupieres=-1.0 if loir else -0.5, machoire=0.55)
     p.expression('triste', retouches=dict(moue=1.0), sourcils=(0.3, 0.8), paupieres=0.25)
     p.expression('fache', retouches=dict(moue=0.5), sourcils=(-0.7, -0.9), paupieres=0.15)
     p.expression('endormi', sourcils=(-0.3, 0.2), paupieres=0.85)
@@ -675,7 +758,7 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
         f = min(1.0, (tete - 1.0) / 0.2)
         p.aisance.update(etirer_haut=0.95 - 0.45 * f, joie_haut=0.75 - 0.45 * f, salut_haut=0.25 - 0.25 * f, salut_pli=1.15 - 0.15 * f)
     p.aisance.update(aisance or {})
-    p.parole['rythme'] = 1.15 if souris else 0.8          # la souris parle vite, le loir lentement
+    p.parole['rythme'] = 0.8 if loir else 1.15          # la souris parle vite, le loir lentement
     p.gestes = list(gestes)                              # gestes de caractère (mouvements.py, caractere())
     p.pieces = []                                        # tenue peinte, chapeau fait partie de lui
     return p
