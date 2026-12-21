@@ -1577,3 +1577,34 @@ Fiches : `src/adventure/histoire/rive-est.ts` (moments et défis), éléments et
 - **Grottes** : seule Mamie ouvre la galerie (la capacité « éclairer » n'ouvre plus rien) ; RD1 « Il fait trop noir… »
   dans `entree-des-grottes`, avant la cloche.
 - Répliques RE1 à RE8 et RD1, adresses, mot du professeur, panneau : PROPOSÉS, à relire en jeu.
+
+### Le bateau des loutres, jouable (lot JE de la rive est, 21/12) : le ponton, la traversée, la crique
+
+Page `bateau.html` (`src/bateau.ts`), robot `outils/jouer-bateau.cjs [dossier] [--conduit perle|ondine] [--taille 915x412] [--doigt] [--vite 3]`.
+Les deux lieux du lot RP (`littoral-monde.ts`) tels quels ; le moteur : solution E de `pont.ts` (au-ponton,
+choisir-qui-conduit, larguer-l-amarre) et l'arrivée de la crique du lot RM (vers-la-halte.plage).
+- *Le déroulé* : le lendemain matin du prologue, marée basse, Plume arrive par le quai (le chemin de `ponton.lieu.json`
+  à l'envers) ; on touche Perle, Ondine ou le panneau ; Ondine court au bord et trépigne, Perle « Pas avant la marée haute ! » ;
+  le panneau lu de près ; l'horloge : la grande aiguille au doigt (`aiguilles.ts`), puis « ⏰ Voilà l'heure ! » ; le panneau se
+  relit quand on veut (bouton « 📜 Le panneau »). Le MOTEUR juge l'heure ; trop tôt : Perle montre l'eau basse (vue de l'échelle),
+  on reste au même geste. 4 heures : les aiguilles tournent avec le temps, la mer monte (7 s), le bateau se met à flot. Qui
+  conduit : les boutons des fiches, ou toucher la loutre ; la conductrice prend la barre (`tenir`), Plume monte à l'avant, l'autre
+  reste sur le ponton et salue. On touche le bateau (larguer) : il s'écarte et file vers le large (Ondine 7 s et penche, Perle
+  10 s, doucement) ; fondu ; la crique : il accoste (la courbe du lot RP), Plume saute sur le débarcadère, puis prend le sentier.
+  La page s'arrête au seuil de la halte (`a-la-halte` est la page du lot JR).
+- **Nouveau au moteur, `issueForValue` (`src/adventure/noyau/gestes.ts`)** : un défi qui attend une VALEUR réglée par l'enfant
+  (`attendu: { type: 'heure' }`) ; l'écran dit la valeur (`aiguilles.valeur(true)`), le moteur rend l'issue ou l'aide. Servira à
+  l'horloge détraquée et à la gare (tests : `bateau.test.ts`).
+- *Un seul bateau d'un lieu à l'autre* : le bateau du ponton (avec ceux qui sont à bord) passe dans le groupe de la crique et
+  y copie la pose du bateau de la crique, que l'on ne montre pas (calque 1) : la courbe d'accostage reste celle du lot RP.
+  Ceux qui sont à bord gardent leur place dans le repère du bateau (`monterABord`) ; la main sur la barre : `Tenir` réglé une
+  fois, à la place `barreur` de la fiche du bateau (troisième usage, une loutre ou l'autre).
+- *Lieux* : `scene/ponton.lieu.json` est maintenant le vrai ponton (lot RP). La tournée garde son ponton provisoire dans le
+  décor du quai : `scene/tournee/ponton.lieu.json` (son glob exclut l'autre). À réunir quand la tournée montera le vrai ponton.
+- *Aucune réplique nouvelle* : tout ce qui est dit vient des fiches ; la fin (« Perle a conduit Plume jusqu'à la crique ! ») est
+  la fenêtre d'essai, pas le jeu.
+- *Limites* : pas de navette retour à l'écran (le moteur l'a : `navette-retour`, à marée haute) ; l'autre loutre reste au port
+  (Perle « a vu Ondine naviguer » depuis le ponton) ; le soir, la page n'est pas essayée (Perle dit « demain à 4 heures ») ; à
+  l'horloge, la grande aiguille se cale à la demi-heure, rien ne dit « petite/grande » à l'enfant (l'aide de lecture de l'heure
+  du moteur reste à faire) ; Plume se tient au bout du débarcadère.
+- *Mesures* : page de 5,7 Mo (2,6 Mo gzip). Robot vert en 1280x720 (Perle, souris) et 915x412 au doigt (Ondine).
