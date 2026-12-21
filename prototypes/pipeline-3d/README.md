@@ -343,6 +343,15 @@ points, rochers posés tout bruns et sombres, feuillus vert citron à côté de 
 carte d'avant (« avant la charte ») tant que Jérémie n'a pas choisi. Aucun décor existant n'a été changé par cette
 section : `src/matieres.ts` et `atelier/fabrique/matieres.py` ne sont encore utilisés par aucun lieu.
 
+**Premier essai : l'entrée des grottes** (21/12, commit edbf32a, Jérémie : « lance un test sur l'entrée de la grotte »).
+`grottes-relief.ts` `teinte` passe par `pente`/`nappe`/`lointain` ; `rochers`, `bosquet`, `touffes` par `hexton` ; objets
+repeints : `grottes_bouche`, `grottes_cloche` (`pierre()`), `hutte_bouleau` (`ecorce_bouleau()`), `hutte_buisson`,
+`hutte_fougere`, `hutte_souche`, `hutte_fleurs`, `hutte_roseaux`, `arbre_sapin`, `village_arbre` (ces derniers servent aussi
+à la hutte, au village et à la rivière : ils y changent aussi sur cette branche). *Trouvé* : `rochers()` et `bosquet()`
+teintaient deux fois (couleur du matériau × couleur de chaque copie) : rochers bruns presque noirs, sapins lointains noirs ;
+le matériau est maintenant blanc (corrigé pour tous les lieux). *Réglé à l'œil* : pente herbe → terre plus tard (la colline
+tournait au brun), mousse plus discrète, brume du lointain à 0,35.
+
 **Passer un lieu à la charte** (dans cet ordre) : la fonction `teinte` du relief (règle 4) ; les `rochers`, `bosquet`,
 `touffes` du lieu avec `ton(…)` ; les peintures des objets (`pierre()`, `bois(axe)`, `planche(axe)`,
 `ecorce_bouleau()`, `feuillage()`) ; puis comparer avant/après sur les mêmes cadrages et ne garder que si c'est plus beau.
