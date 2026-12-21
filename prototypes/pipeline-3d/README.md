@@ -1558,3 +1558,17 @@ rive-ouest : hutte, boulangerie et grenier ont leur propre repère).
   berge à l'ordinateur : verts. Déjà rouges avant la réunion (pas causés par elle) : berge au doigt 915x412 (« lâcher trop tôt :
   avance 0 », aussi sur p1972z seule) et jouer-arrivee seul (« Margot n'a pas vu les lettres s'envoler » ; la page est identique
   octet pour octet à celle de 44a755, et le prologue complet, qui passe par l'arrivée, est vert).
+
+### Ce qui s'efface devant la caméra : au cas par cas (21/12, 23 h 44, retour de Jérémie)
+- Jérémie : « attention avec ta règle d'effacer tout décor entre Plume et moi, ça casse beaucoup de choses ; il faut
+  mieux gérer ça au cas par cas quand ça gêne vraiment, comme les maisons dans la rue ».
+- Ce qui cassait : le masque commun (src/masque.ts) prenait TOUT objet du décor dehors (de 40 cm à 25 m) ; dès que la
+  caméra tournait, le poteau ou un lampadaire de la place, le filet et le seau du quai, la boulangerie vue de sa rue
+  disparaissaient (relevé au robot de la tournée : 6 objets effacés à tort, 2 maisons de la rue à raison).
+- RÈGLE : rien ne s'efface par défaut. Un objet n'a le droit de s'effacer que s'il est désigné, lieu par lieu :
+  `"cache": true` sur sa ligne du fichier de décor (`scene/<lieu>.decor.json`, decor.ts `cachables(poses)`), ou une
+  liste explicite donnée par la page (`Masque.preparer(objets)` : le moulin à la rive ouest, la hutte et ses trois
+  arbres au barrage). Aujourd'hui : les 7 maisons d'en face dans la rue (z = 2,4), le moulin, la hutte et ses arbres.
+- On n'ajoute un objet à la liste que s'il gêne VRAIMENT à une vue qu'on joue (on le voit en jouant, pas en
+  théorie) ; jamais le sujet du tableau, ce sur quoi on marche, ni ce qui se touche. Si un objet gêne une seule vue,
+  préférer d'abord déplacer la caméra de cette vue.
