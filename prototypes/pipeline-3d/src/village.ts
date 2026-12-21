@@ -127,14 +127,15 @@ const VUES: Record<NomLieu, Record<string, [number[], string]>> = {
   rue: {
     large: [[-8.6, 3.3, 1.6, 1.5, 0.8, -1.0, 50], 'La rue de Mirabou : six maisons, six boîtes, le grand tilleul, des maisons en face'],
     face: [[0.0, 1.8, 2.15, 0.0, 1.35, -2.3, 72], 'Les maisons des habitants, vues du trottoir d\'en face'],
-    jeu: [[-0.4, 1.5, 2.1, -0.4, 0.6, -1.6, 60], 'Le milieu de la rue, devant le tilleul'],
+    jeu: [[-0.2, 1.6, 2.1, -0.1, 0.55, -2.6, 60], 'Le milieu de la rue, devant l\'aire de jeux et le tilleul'],
+    jeux: [[0.4, 1.5, 0.3, -0.3, 0.5, -3.2, 60], 'L\'aire de jeux : balançoire, toboggan, bac à sable, et le tilleul dans le coin'],
     boites: [[-5.0, 1.0, 1.2, -5.0, 0.45, -1.6], 'Les boîtes aux lettres : le nom écrit par le jeu, le drapeau qui se lève'],
-    tilleul: [[1.0, 1.6, 1.6, 0.35, 2.6, -1.4], 'Le grand tilleul : la lettre coincée dans la fourche, la branche où Plume se pose'],
+    tilleul: [[2.3, 1.5, 0.4, 1.6, 2.3, -3.1, 60], 'Le grand tilleul : la lettre coincée dans la fourche, la branche où Plume se pose'],
     bout: [[-4.2, 1.6, -0.1, -11.5, 0.9, -0.3], 'Vers la place : la fontaine, la poste et l\'auberge'],
     virage: [[6.0, 1.7, -0.9, 10.6, 1.8, 4.2, 60], 'Le bout de la rue : elle tourne vers la gare (on n\'y va pas encore)'],
   },
 }
-const NOMS_VUES: Record<string, string> = { face: 'Les maisons', large: 'Plan large', jeu: 'Zone de jeu', poste: 'Poste', auberge: 'Auberge', boulangerie: 'Boulangerie', poteau: 'Poteau', banc: 'Banc', boites: 'Boîtes', tilleul: 'Tilleul', bout: 'Vers la place', virage: 'Le virage' }
+const NOMS_VUES: Record<string, string> = { face: 'Les maisons', large: 'Plan large', jeu: 'Zone de jeu', poste: 'Poste', auberge: 'Auberge', boulangerie: 'Boulangerie', poteau: 'Poteau', banc: 'Banc', boites: 'Boîtes', tilleul: 'Tilleul', jeux: 'Aire de jeux', bout: 'Vers la place', virage: 'Le virage' }
 let vue = 'large'
 function cadrer(nom: string): void {
   const v = VUES[ici.nom][nom] ?? VUES[ici.nom].large
@@ -198,6 +199,7 @@ const TOILETTE = 7          // secondes : se redresser, faire sa toilette, se re
 const lisse = (x: number) => { const u = Math.min(1, Math.max(0, x)); return u * u * (3 - 2 * u) }
 const drapeaux = new Map<string, number>()          // boîte → instant où son drapeau a été levé (ou baissé : négatif)
 let horloge = 0
+const bases = new Map<string, Vector3>()
 function vivre(l: Lieu, t: number): void {
   animer(l.poses, t)
   for (const p of l.poses) {
@@ -245,6 +247,37 @@ function vivre(l: Lieu, t: number): void {
         const coup = Math.max(0, Math.sin((k - 1.2) * 9))
         o.racine.rotation.set(0.25 * leche * Math.sin((k - 1.2) * 1.3), 0, -0.55 * assis - 0.18 * (1 - assis) + leche * (-0.55 - 0.25 * coup) + 0.03 * Math.sin(t * 1.6) * (1 - assis))
       }
+    } else if (id === 'toboggan.ourson' || id === 'sable.seau' || id === 'ballon' || id === 'escargot') {
+      // L'aire de jeux : ce qu'on touche fait une petite farce, puis revient à sa place.
+      if (!bases.has(id)) bases.set(id, o.position.clone())
+      const b = bases.get(id)!
+      const d = depuis.get(l.nom + id.split('.')[0]), k = d === undefined ? 99 : t - d
+      o.position.copy(b)
+      o.racine.rotation.set(0, 0, 0)
+      o.racine.scale.set(1, 1, 1)
+      if (id === 'toboggan.ourson') {
+        // L'ourson glisse le long du toboggan, reste un peu en bas, puis remonte d'un grand bond.
+        if (k < 0.25) o.position.y += 0.06 * Math.sin((k / 0.25) * Math.PI)
+        else if (k < 1.1) { const u = (k - 0.25) / 0.85, v = u * u; o.position.x += 1.27 * v; o.position.y -= 0.83 * v; o.racine.rotation.z = -0.55 }
+        else if (k < 3.4) { o.position.x += 1.27; o.position.y -= 0.83; o.racine.rotation.z = -0.55 * Math.max(0, 1 - (k - 1.1) * 3) + 0.08 * Math.sin((k - 1.1) * 9) * Math.exp(-(k - 1.1) * 2) }
+        else if (k < 4.1) { const u = (k - 3.4) / 0.7; o.position.x += 1.27 * (1 - u); o.position.y += -0.83 * (1 - u) + 0.7 * Math.sin(u * Math.PI); o.racine.rotation.z = u * Math.PI * 2 }
+      } else if (id === 'sable.seau') {
+        // Le seau saute, fait la culbute et retombe.
+        if (k < 0.9) { const u = k / 0.9; o.position.y += 1.4 * u * (1 - u); o.racine.rotation.x = u * Math.PI * 2 }
+      } else if (id === 'ballon') {
+        // Trois rebonds qui s'amortissent, en tournant.
+        if (k < 2.4) { o.position.y += 0.5 * Math.exp(-k * 1.3) * Math.abs(Math.sin(k * 4.2)); o.racine.rotation.z = -k * 5 * Math.exp(-k * 0.6) }
+      } else {
+        // L'escargot se promène sur le muret (va et vient, très lentement) ; touché, il rentre dans sa coquille.
+        const w = Math.sin(t * 0.04 + ph)
+        o.position.x += 1.3 * w
+        o.racine.rotation.y = Math.cos(t * 0.04 + ph) >= 0 ? 0 : Math.PI
+        if (k < 3.5) { const r = Math.min(1, k / 0.2, (3.5 - k) / 0.5); o.racine.scale.set(1 - 0.5 * r, 1 - 0.2 * r, 1) }
+      }
+    } else if (id === 'balancoire.siege') {
+      // Le siège se balance doucement au vent ; poussé (touché), il part en grands allers-retours qui s'amortissent.
+      const d = depuis.get(l.nom + 'balancoire'), k = d === undefined ? 99 : t - d
+      o.racine.rotation.x = 0.06 * Math.sin(t * 1.1) + (k < 8 ? 0.55 * Math.exp(-k * 0.35) * Math.sin(k * 3.2) : 0)
     } else if (id === 'chat.queue') {
       o.racine.rotation.set(0, 0.35 * Math.sin(t * 1.3) + 0.15 * Math.sin(t * 3.1), 0)
     } else if (id.startsWith('papillon')) {
@@ -294,7 +327,7 @@ canvas.addEventListener('pointerup', (e) => {
   // le tilleul, la porte avant le sol (sinon la grande boîte du banc avale le chat couché dessus).
   const sous = rayon.intersectObjects(vus, false).map((h) => zones.find((x) => x.m === h.object)!).filter((z) => z.lieu === ici)
   vus.forEach((m) => (m.visible = voirTouche))
-  const rang = (z: (typeof zones)[number]) => /^(chat|moineau|papillon|girouette)/.test(z.o.id) ? 0 : /^(boite|drapeau)/.test(z.o.id) || z.nom === 'porte' || z.nom.startsWith('bras') ? 1 : z.o.id === 'sol' ? 3 : 2
+  const rang = (z: (typeof zones)[number]) => /^(chat|moineau|papillon|girouette|ballon|escargot)/.test(z.o.id) ? 0 : /^(boite|drapeau|balancoire|toboggan|sable)/.test(z.o.id) || z.nom === 'porte' || z.nom.startsWith('bras') ? 1 : z.o.id === 'sol' ? 3 : 2
   const z = sous.sort((a, b) => rang(a) - rang(b))[0]
   dernier = z ? `${z.o.id}/${z.nom}` : ''
   if (z) { bulle.style.left = `${e.clientX}px`; bulle.style.top = `${e.clientY}px`; toucher(z) }
@@ -321,7 +354,12 @@ function toucher(z: (typeof zones)[number]): void {
   if (s?.choix) { dire('La porte de l\'auberge : à la fin du prologue, on y entre pour dormir.'); return }
   const qui = boites.cases?.find((c) => id.endsWith('.' + c.id))
   if (id.startsWith('maison.')) { dire(`La porte de la maison${de(qui?.etiquette)} : l'habitant sortira sur le seuil.`); return }
-  if (/^(moineau|chat|girouette)/.test(id)) {
+  if (/^(toboggan|sable|ballon|escargot)$/.test(id)) {
+    depuis.set(z.lieu.nom + id, horloge)
+    if (id === 'toboggan') dire('Wiiiii !')
+    return
+  }
+  if (/^(moineau|chat|girouette|balancoire)/.test(id)) {
     const L = z.lieu
     if (id === 'chat' && horloge - (depuis.get(L.nom + 'chat') ?? -99) < TOILETTE) return
     depuis.set(L.nom + id, horloge)

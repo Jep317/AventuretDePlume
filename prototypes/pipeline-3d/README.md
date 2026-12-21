@@ -749,6 +749,12 @@ l'échelle) ; rien dans les scènes contrôlées.
   portent PORT, RUE DE MIRABOU, MOULIN. Les mots sont ceux demandés par Jérémie ; les lieux n'ont pas encore de nom
   dans les fiches (monde.ts) : le lot J les y mettra. Encre sombre sur fond clair (bras beiges, bandeau de la
   boulangerie), claire sur fond de couleur. Un store au-dessus d'un bandeau le cache vu d'en bas : store baissé.
+- L'aire de jeux de la rue (Jérémie : « l'arbre en plein milieu, la maison derrière reculée sans raison ») : le creux
+  entre deux maisons devient un lieu **qui a une raison d'être** : clôture basse à portillon, sol de sable, muret au
+  fond devant des maisons rapprochées, le tilleul (lettre, perchoir) dans le coin. Objets `rue_jeux_*` (atelier/objets/
+  rue_jeux.py). Petites farces au toucher, comme sur la place : la balançoire part, l'ourson glisse puis remonte d'un
+  bond, le seau fait la culbute, le ballon rebondit, l'escargot du muret rentre dans sa coquille. Leçon : un vide dans
+  une rangée de façades se lit comme une erreur ; lui donner un usage (jeux, jardin, cour) et le fermer au fond.
 - Toucher (retour « seuls les oiseaux réagissent ») : la réponse s'écrit dans une **bulle au doigt**, pas seulement en
   haut de l'écran ; sous le doigt, **la plus petite chose gagne** (bête, puis boîte, porte ou bras, puis le reste, le
   sol en dernier), sinon la boîte du banc avale le chat et celle du tilleul les boîtes ; les maisons de remplissage

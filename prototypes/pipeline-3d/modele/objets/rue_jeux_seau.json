@@ -1,0 +1,1 @@
+{"id":"rue_jeux_seau","nom":"Seau","genre":"objet","images":{"":"rue_jeux_seau.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":208,"triangles":408,"os":0,"image":[64,64],"formes":2,"blender":"5.3.1","glb":31788,"png":289,"secondes":0.3},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.489}}

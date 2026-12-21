@@ -16,7 +16,7 @@ VIRAGE = (8.35, 10.2)        # au bout, la rue tourne vers +z entre ces x (vers 
 def decrire():
     o = Objet('rue_sol', 'Sol de la rue de Mirabou', image=2048, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(pave='#BDB3A0', pave2='#ADA38F', joint='#857E70', dalle='#D2CBBB', dalle2='#C6BEAC', herbe='#8DB862', herbe2='#7AA852', bord='#9E9A92')
+    K = o.couleurs(pave='#BDB3A0', pave2='#ADA38F', joint='#857E70', dalle='#D2CBBB', dalle2='#C6BEAC', herbe='#8DB862', herbe2='#7AA852', bord='#9E9A92', sable='#E6D3A3', sable2='#D8C38E')
 
     def sol(P):
         x, z = P[:, 0], P[:, 2]
@@ -38,6 +38,9 @@ def decrire():
         d = np.where(((np.floor(x / 0.4) + np.floor(z / 0.4)) % 2 == 0)[:, None], K['dalle'], K['dalle2'])
         col[tr] = d[tr]
         col[tr & (((x / 0.4) % 1 < 0.04) | ((z / 0.4) % 1 < 0.04))] = K['joint']
+        # L'aire de jeux, entre les maisons d'Hector et de Milo : un sol de sable tassé, doux pour les chutes.
+        jeux = (x > -2.0) & (x < 2.0) & (z > -4.4) & (z < TROTTOIR[0])
+        col[jeux] = np.where(((np.sin(x * 23) * np.sin(z * 19)) > 0.5)[:, None], K['sable2'], K['sable'])[jeux]
         return col
     o.forme(Bo('sol', None, V(2.3, -0.05, -2.0), V(10.7, 0.05, 9.0), paint=sol))    # x = -8,4 : là commence le sol de la place
     # Les bordures des trottoirs (une petite marche de pierre).

@@ -1,6 +1,6 @@
 {
  "lieu": "village.rue-de-mirabou",
- "note": "La rue de Mirabou (lot H) : six maisons (ids maison.<habitant>, places seuil et fenetre), six boîtes à étiquette (boite.<case>, noms des fiches) et leur drapeau (drapeau.<case>), le grand tilleul et la lettre l5 coincée. Zone de jeu : la chaussée, z de -1,3 à 0,9. Le bout gauche (x = -10) est dans la place ; en face (z = 2,4) d'autres maisons ; au bout, la rue TOURNE (+z, x de 8,35 à 10,2) puis repart vers +x jusqu'à la gare (z de 4,7 à 6,9) en longeant la maison du fond (maison.sixieme, posée en travers, la sixième boîte devant sa porte) ; virage bordé de maisons, toits et tour de la gare au-dessus (village_gare). Dans le prologue on n'y passe pas : rien à toucher au fond.",
+ "note": "La rue de Mirabou (lot H) : six maisons (ids maison.<habitant>, places seuil et fenetre), six boîtes à étiquette (boite.<case>, noms des fiches) et leur drapeau (drapeau.<case>), le grand tilleul et la lettre l5 coincée. Zone de jeu : la chaussée, z de -1,3 à 0,9. Le bout gauche (x = -10) est dans la place ; en face (z = 2,4) d'autres maisons ; au bout, la rue TOURNE (+z, x de 8,35 à 10,2) puis repart vers +x jusqu'à la gare (z de 4,7 à 6,9) en longeant la maison du fond (maison.sixieme, posée en travers, la sixième boîte devant sa porte) ; virage bordé de maisons, toits et tour de la gare au-dessus (village_gare). Dans le prologue on n'y passe pas : rien à toucher au fond. Entre les maisons d'Hector et de Milo : l'aire de jeux (clôture basse à portillon ouvert, balançoire, toboggan, bac à sable), fermée au fond par un muret devant deux maisons ; le grand tilleul dans le coin du fond, à droite (sa lettre l5, son perchoir).",
  "decor": [
   {
    "id": "sol",
@@ -193,8 +193,8 @@
    "id": "tilleul",
    "objet": "rue_tilleul",
    "en": [
-    0.0,
-    -1.75
+    1.3,
+    -3.55
    ]
   },
   {
@@ -231,15 +231,6 @@
     -1.75
    ],
    "echelle": 1.3
-  },
-  {
-   "objet": "quai_pot_fleurs",
-   "en": [
-    4.0,
-    -1.8
-   ],
-   "echelle": 1.3,
-   "lacet": 2
   },
   {
    "id": "moineau.0",
@@ -311,22 +302,6 @@
    "y": 0.5
   },
   {
-   "objet": "place_maison",
-   "en": [
-    -0.6,
-    -6.2
-   ],
-   "lacet": 0.1
-  },
-  {
-   "objet": "rue_maison_c",
-   "en": [
-    1.7,
-    -6.8
-   ],
-   "lacet": -0.1
-  },
-  {
    "objet": "rue_maison_b",
    "en": [
     -6.4,
@@ -355,14 +330,6 @@
     -6.4
    ],
    "lacet": -0.1
-  },
-  {
-   "objet": "village_arbre",
-   "en": [
-    -2.3,
-    -5.0
-   ],
-   "echelle": 0.9
   },
   {
    "objet": "village_arbre",
@@ -516,6 +483,139 @@
     7.4
    ],
    "lacet": 3.1416
+  },
+  {
+   "objet": "rue_jeux_muret",
+   "en": [
+    0,
+    -4.35
+   ]
+  },
+  {
+   "objet": "rue_maison_c",
+   "en": [
+    -1.0,
+    -4.7
+   ]
+  },
+  {
+   "objet": "rue_maison_a",
+   "en": [
+    1.1,
+    -4.75
+   ],
+   "lacet": 0.05
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    -3.3,
+    -5.6
+   ],
+   "echelle": 0.9
+  },
+  {
+   "objet": "rue_jeux_cloture",
+   "en": [
+    -1.95,
+    -2.2
+   ]
+  },
+  {
+   "objet": "rue_jeux_cloture",
+   "en": [
+    0.45,
+    -2.2
+   ]
+  },
+  {
+   "id": "balancoire",
+   "objet": "rue_jeux_balancoire",
+   "en": [
+    -1.3,
+    -3.8
+   ]
+  },
+  {
+   "id": "balancoire.siege",
+   "objet": "rue_jeux_siege",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "balancoire",
+   "accroche": "siege"
+  },
+  {
+   "id": "toboggan",
+   "objet": "rue_jeux_toboggan",
+   "en": [
+    -0.15,
+    -3.95
+   ],
+   "lacet": -1.27
+  },
+  {
+   "id": "sable",
+   "objet": "rue_jeux_sable",
+   "en": [
+    -1.35,
+    -2.72
+   ]
+  },
+  {
+   "objet": "quai_pot_fleurs",
+   "en": [
+    -0.62,
+    -1.95
+   ],
+   "echelle": 1.2
+  },
+  {
+   "objet": "quai_pot_fleurs",
+   "en": [
+    0.62,
+    -1.95
+   ],
+   "echelle": 1.2,
+   "lacet": 2.0
+  },
+  {
+   "id": "toboggan.ourson",
+   "objet": "rue_jeux_ourson",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "toboggan",
+   "accroche": "haut"
+  },
+  {
+   "id": "sable.seau",
+   "objet": "rue_jeux_seau",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "sable",
+   "accroche": "seau"
+  },
+  {
+   "id": "ballon",
+   "objet": "rue_jeux_ballon",
+   "en": [
+    0.75,
+    -2.6
+   ]
+  },
+  {
+   "id": "escargot",
+   "objet": "rue_jeux_escargot",
+   "en": [
+    -0.4,
+    -4.42
+   ],
+   "y": 0.91
   }
  ],
  "sorties": [

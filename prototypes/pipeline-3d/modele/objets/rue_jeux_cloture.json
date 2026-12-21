@@ -1,0 +1,1 @@
+{"id":"rue_jeux_cloture","nom":"Clôture de l'aire de jeux","genre":"objet","images":{"":"rue_jeux_cloture.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":208,"triangles":312,"os":0,"image":[64,64],"formes":26,"blender":"5.3.1","glb":23088,"png":700,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.667}}
