@@ -1,0 +1,252 @@
+// Les deux lieux du bord de mer de la solution E (lot RP de la rive est, 21/12) : le ponton du port (port.ponton) et la
+// crique de la plage est (foret.plage-est). Montés chacun dans un groupe, comme les lieux du pont (hutte-monde.ts) :
+// la page du décor (ponton.ts) les montre l'un ou l'autre ; la page jouable (lot JE) les reprendra telle quelle.
+// Ce qui est commun aux deux : le relief (littoral-relief.ts), la mer qui monte et descend (eau.ts : Maree, flotter),
+// le bateau des loutres et ce qui flotte (posés sur le sable à marée basse), ce qui est posé sur le terrain, les arbres.
+import { Group, Vector3, type Object3D } from 'three'
+import { Aiguilles } from './aiguilles'
+import { ajouter, animer, lire, placer, type Pose } from './decor'
+import { Eau, Maree, flotter } from './eau'
+import { cheminPlage, cotePlage, EAU_HAUTE, hauteurPlage, hauteurPonton, MAREE, PONTON, surCheminPlage, teintePlage, teintePonton, cotePonton } from './littoral-relief'
+import { bosquet, rochers, semer, terrain, type Hauteur } from './relief'
+import type { Rendu } from './rendu'
+import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
+import decorPonton from '../scene/ponton.decor.json'
+import scenePonton from '../scene/ponton.json'
+import decorPlage from '../scene/plage.decor.json'
+import scenePlage from '../scene/plage.json'
+
+export const maree = new Maree(MAREE)
+
+export interface MondeLittoral {
+  T: Tableau
+  groupe: Group
+  poses: Pose[]
+  hauteur: Hauteur
+  /** Les places des personnages (monde, x z, lacet) : plume, ondine, perle… */
+  places: Record<string, { en: [number, number]; lacet: number }>
+  /** Le niveau de la mer (m) : la page le règle d'après l'heure (maree.niveau). */
+  niveau: number
+  /** Le bateau des loutres est-il posé sur le sable ? */
+  bateauPose: boolean
+  cachables: Object3D[]
+  /** La mer du lieu (pour la météo commune : meteo.agiter). */
+  eaux: Eau[]
+  /** Le vent sur le décor (0 à 1 ; la page y met meteo.souffle) : ce qui flotte tangue plus, ce qui pend se balance. */
+  agite: number
+  image(t: number): void
+}
+
+export interface MondePonton extends MondeLittoral { panneau: Objet; horloge: Objet; aiguilles: Aiguilles }
+export interface MondePlage extends MondeLittoral {
+  /** Le bateau à la crique : `la` (amarré), `vide` (pas de bateau), `accoste` (il arrive du large, depuis `depuis`),
+   *  `echoue` (le matin après la tempête, s'il a dérivé du port : couché sur le sable en haut de la plage, lot TQ). */
+  bateau: { etat: 'la' | 'vide' | 'accoste' | 'echoue'; depuis: number }
+}
+
+type Plus = Partial<Pick<DefTableau, 'meubles' | 'objets' | 'personnages'>>
+
+/** Ce qui est commun aux deux lieux : monter le tableau et son décor dans un groupe, le terrain, la mer, ce qui flotte. */
+async function monter(R: Rendu, res: Ressources, png: (c: string) => string, scene: unknown, decorJson: unknown, plus: Plus, h: Hauteur, teinte: Parameters<typeof terrain>[1], zone: [number, number, number, number], mer: [Vector3, Vector3]) {
+  const DECOR = lire(decorJson)
+  const base = scene as unknown as DefTableau
+  const def = ajouter({ ...base, meubles: [...base.meubles, ...(plus.meubles ?? [])], objets: [...base.objets, ...(plus.objets ?? [])], personnages: [...base.personnages, ...(plus.personnages ?? [])] }, DECOR)
+  const avant = new Set(R.monde.children)
+  const T = await Tableau.monter(def, res)
+  const poses = placer(T, DECOR)
+  await R.habiller(T, png)
+  // ce qui est posé sur le terrain : à la hauteur du sol
+  for (const p of poses) if (p.d.terrain) { p.y = h(...p.d.en) + (p.d.y ?? 0); p.o.position.y = p.y }
+  // les rochers du large (phare, îlots) : un socle de roche posé sur le fond, que la marée basse découvre
+  // (rochers() pose le centre à hauteur + r/4, et un rocher monte d'environ 3r/4 : le haut du socle reste 10 cm sous la pleine mer)
+  for (const d of DECOR) if (d.socle) R.monde.add(rochers([[d.en[0], d.en[1], d.socle]], () => EAU_HAUTE - 0.1 - d.socle!, '#9A9286'))
+  // le terrain, de près et au loin
+  const [x0, x1, z0, z1] = zone
+  R.monde.add(terrain(h, teinte, { x0, x1, z0, z1, pas: 0.4 }))
+  R.monde.add(terrain(h, teinte, { x0: -320, x1: 320, z0: -320, z1: 320, pas: 5, trou: [x0 + 1, x1 - 1, z0 + 1, z1 - 1] }))
+  // la mer : une seule nappe, très large, qui monte et descend d'un bloc
+  const nappe = new Eau(mer, { largeur: 900, vitesse: 0.08, motif: 1.8, couleur: '#4A93B8', clair: '#A9D6E8', opacite: 0.9 })
+  R.monde.add(nappe.mesh)
+  const groupe = new Group()
+  for (const o of [...R.monde.children]) if (!avant.has(o)) groupe.add(o)
+  R.monde.add(groupe)
+  return { T, poses, groupe, nappe, DECOR }
+}
+
+/** Plante des copies d'un modèle du décor sur le terrain (arbres, algues), et cache le modèle. */
+function planter(groupe: Group, h: Hauteur, modele: Object3D, liste: [number, number][], e0: number, e1: number, enfonce = 0.05): void {
+  liste.forEach(([x, z], i) => {
+    const c = modele.clone()
+    c.position.set(x, h(x, z) - enfonce, z)
+    c.rotation.y = i * 2.4
+    c.scale.setScalar(e0 + (((i * 37) % 10) / 10) * (e1 - e0))
+    groupe.add(c)
+  })
+  modele.visible = false
+}
+
+/** Les flotteurs du décor (`flotte` : barque, bouées, voiliers) et le bateau des loutres suivent la marée. */
+function flotteurs(poses: Pose[], h: Hauteur): (niveau: number, t: number) => void {
+  const liste = poses.filter((p) => p.d.flotte).map((p) => { p.o.racine.rotation.order = 'YXZ'; return { p, y0: p.y } })
+  return (niveau, t) => {
+    for (const { p, y0 } of liste) {
+      const [x, z] = p.d.en
+      const pose = flotter(p.o.racine, y0, EAU_HAUTE, niveau, h(x, z), p.d.tirant ?? 0.1)
+      if (!pose) { p.o.racine.position.y += Math.sin(t * 1.1 + p.phase) * 0.012; p.o.racine.rotation.z = Math.sin(t * 0.8 + p.phase) * 0.03 }
+    }
+  }
+}
+
+/** Le bateau des loutres (meuble du tableau) : il flotte, ou se pose sur le sable quand la mer s'est retirée. */
+function bateauSuit(b: Objet, h: Hauteur): (niveau: number, t: number) => boolean {
+  const y0 = b.racine.position.y
+  b.racine.rotation.order = 'YXZ'            // il penche sur le côté autour de son propre axe, quel que soit son cap
+  return (niveau, t) => {
+    const p = b.racine.position
+    // le fond le plus haut sous la coque (de la poupe à la proue) : c'est là qu'il touche
+    const axe = new Vector3(1, 0, 0).applyQuaternion(b.racine.quaternion)
+    let fond = -9
+    for (const k of [-1.0, -0.4, 0.2, 0.8]) fond = Math.max(fond, h(p.x + axe.x * k, p.z + axe.z * k))
+    const pose = flotter(b.racine, y0, EAU_HAUTE, niveau, fond, 0.16)
+    if (!pose) b.racine.position.y += Math.sin(t * 1.1) * 0.01
+    return pose
+  }
+}
+
+const versMonde = (o: Objet, en: [number, number], lacet: number): { en: [number, number]; lacet: number } => {
+  o.racine.updateMatrixWorld(true)
+  const v = new Vector3(en[0], 0, en[1]).applyMatrix4(o.racine.matrixWorld)
+  return { en: [v.x, v.z], lacet: lacet + o.racine.rotation.y }
+}
+
+// ─── Le ponton du port ──────────────────────────────────────────────────────────────────────────────────────
+export async function monterPonton(R: Rendu, res: Ressources, png: (c: string) => string, plus: Plus = {}): Promise<MondePonton> {
+  const h = hauteurPonton
+  const { T, poses, groupe, nappe } = await monter(R, res, png, scenePonton, decorPonton, plus, h, teintePonton, [-26, 22, -24, 22], [new Vector3(-40, EAU_HAUTE, 0), new Vector3(520, EAU_HAUTE, 0)])
+  const M = (id: string) => T.meubles.get(id)!
+  // l'estran : des rochers, des algues et des coquillages que la marée basse découvre
+  const estran = (x: number, z: number) => x > cotePonton(z) + 0.6 && !(Math.abs(z) < 1.2 && x < PONTON.x0 + 7.2) && !(x > 1 && x < 4.3 && z > 0.5 && z < 2)
+  groupe.add(rochers([...semer(26, -2, 9, -10, 9, estran, 21).map(([x, z], i) => [x, z, 0.18 + (i % 5) * 0.08] as [number, number, number]),
+    [cotePonton(-8) + 0.4, -8, 0.6], [cotePonton(-9.5) + 0.8, -9.5, 0.8], [cotePonton(8) + 0.5, 8, 0.55], [cotePonton(10) + 0.7, 10.5, 0.9]], h, '#7E786C'))
+  planter(groupe, h, M('modele.algues').racine, semer(34, -1, 8, -9, 9, estran, 22), 0.7, 1.4, 0.0)
+  // la côte : des arbres sur les pentes, une forêt lointaine, les collines
+  const terre = (x: number, z: number) => x < cotePonton(z) - 2.5 && !(x > PONTON.quai[0] - 2 && Math.abs(z) < 7.5)
+  planter(groupe, h, M('modele.arbre').racine, semer(24, -26, 4, -22, 22, terre, 23), 0.8, 1.2)
+  planter(groupe, h, M('modele.sapin').racine, semer(40, -26, 4, -22, 22, (x, z) => terre(x, z) && h(x, z) > 1.5, 24), 0.9, 1.5)
+  groupe.add(bosquet(semer(600, -300, 60, -300, 300, (x, z) => { const y = h(x, z); return y > 3 && y < 30 && Math.hypot(x, z) > 26 }, 25).map(([x, z], i) => [x, z, 1.6 + (i % 7) * 0.25]), h))
+
+  const suitBateau = bateauSuit(M('bateau'), h)
+  const suitFlotteurs = flotteurs(poses, h)
+  const fixes = poses.filter((p) => !p.d.flotte)
+  const horloge = M('horloge')
+  const aiguilles = new Aiguilles(horloge, M('aiguille.heures'), M('aiguille.minutes'))
+  aiguilles.chiffres()
+  const panneau = M('panneau')
+  const places: MondePonton['places'] = { plume: { en: [0.35, 0.25], lacet: -0.6 }, ondine: { en: [1.9, 0.4], lacet: 2.6 }, perle: { en: [3.05, 0.4], lacet: -2.6 }, panneau: { en: [-0.55, 0.12], lacet: Math.PI }, horloge: { en: [0.15, 0.08], lacet: Math.PI } }
+  const m: MondePonton = {
+    T, groupe, poses, hauteur: h, places, niveau: EAU_HAUTE, bateauPose: false, panneau, horloge, aiguilles,
+    cachables: [M('quai').racine], eaux: [nappe], agite: 0,
+    image(t) {
+      nappe.hausser(m.niveau - EAU_HAUTE)
+      nappe.couler(t)
+      animer(fixes, t, undefined, m.agite)
+      suitFlotteurs(m.niveau, t)
+      m.bateauPose = suitBateau(m.niveau, t)
+      aiguilles.image(t)
+    },
+  }
+  return m
+}
+
+// ─── La crique de la plage est ───────────────────────────────────────────────────────────────────────────────
+export async function monterPlage(R: Rendu, res: Ressources, png: (c: string) => string, plus: Plus = {}): Promise<MondePlage> {
+  const h = hauteurPlage
+  const { T, poses, groupe, nappe } = await monter(R, res, png, scenePlage, decorPlage, plus, h, teintePlage, [-24, 24, -30, 20], [new Vector3(0, EAU_HAUTE, -20), new Vector3(0, EAU_HAUTE, 520)])
+  const M = (id: string) => T.meubles.get(id)!
+  // les rochers des deux avancées, ceux de l'estran
+  const avancee = (x: number, z: number) => Math.abs(x) > 4.6 && z > cotePlage(x) - 3 && z < cotePlage(x) + 2.5
+  const estran = (x: number, z: number) => z > cotePlage(x) + 0.4 && Math.abs(x) < 4.4 && !(x < -0.6 && x > -3.4 && z < 2.5)
+  groupe.add(rochers([
+    ...semer(40, -12, 12, -6, 6, avancee, 31).map(([x, z], i) => [x, z, 0.4 + (i % 6) * 0.18] as [number, number, number]),
+    ...semer(10, -4.4, 4.4, -3, 4, estran, 32).map(([x, z], i) => [x, z, 0.15 + (i % 4) * 0.07] as [number, number, number]),
+    [-4.9, -1.7, 0.7], [-5.3, -0.6, 0.9], [-5.0, 0.7, 0.55],
+  ], h, '#867F72'))
+  planter(groupe, h, M('modele.algues').racine, semer(16, -4.4, 4.4, -3, 4, estran, 33), 0.7, 1.3, 0.0)
+  // la lisière : la forêt commence en haut de la plage, le chemin y entre
+  const foret = (x: number, z: number) => z < cotePlage(x) - 4 && !surCheminPlage(x, z, 1.1)
+  planter(groupe, h, M('modele.sapin').racine, semer(70, -24, 24, -30, -3, foret, 34), 0.9, 1.6)
+  planter(groupe, h, M('modele.bouleau').racine, semer(14, -16, 16, -14, -4, foret, 35), 0.8, 1.1)
+  planter(groupe, h, M('modele.arbre').racine, semer(12, -20, 20, -24, -5, foret, 36), 0.8, 1.2)
+  planter(groupe, h, M('modele.fougere').racine, semer(26, -10, 10, -12, -3.5, (x, z) => z < cotePlage(x) - 2.6 && !surCheminPlage(x, z, 0.2), 37), 0.8, 1.3, 0.0)
+  planter(groupe, h, M('modele.buisson').racine, semer(10, -10, 10, -10, -3.5, (x, z) => z < cotePlage(x) - 3 && !surCheminPlage(x, z, 0.5), 38), 0.8, 1.2, 0.0)
+  groupe.add(bosquet(semer(700, -300, 300, -300, -10, (x, z) => { const y = h(x, z); return y > 2 && y < 30 }, 39).map(([x, z], i) => [x, z, 1.6 + (i % 7) * 0.25]), h))
+
+  // le ressac : une bande d'écume au bord de l'eau, qui suit la marée et va et vient
+  const ressac = new Eau([new Vector3(), new Vector3(0, 0, 1)], { genre: 'ecume', largeur: 0.55, vitesse: 0.12, motif: 0.5, opacite: 0.8 })
+  groupe.add(ressac.mesh)
+  let niveauRessac = NaN
+  function poserRessac(n: number): void {
+    if (Math.abs(n - niveauRessac) < 0.01) return
+    niveauRessac = n
+    const pts: Vector3[] = []
+    for (let x = -4.6; x <= 4.6; x += 0.25) {
+      let z = cotePlage(x) - 2
+      while (z < 12 && h(x, z) > n) z += 0.05
+      pts.push(new Vector3(x, n + 0.012, z + 0.1))
+    }
+    ressac.poser(pts)
+  }
+
+  const bateau = M('bateau')
+  const suitBateau = bateauSuit(bateau, h)
+  const amarre = { pos: bateau.racine.position.clone(), lacet: bateau.racine.rotation.y }
+  const suitFlotteurs = flotteurs(poses, h)
+  const fixes = poses.filter((p) => !p.d.flotte)
+  // où il s'échoue au matin de la tempête : en haut de la plage, là où la pleine mer n'arrive plus
+  const echoue: [number, number] = (() => { const x = 1.1; let z = cotePlage(x) + 6; while (z > cotePlage(x) - 3 && h(x, z) < EAU_HAUTE + 0.03) z -= 0.05; return [x, z] })()
+  const deb = M('debarcadere')
+  const places: MondePlage['places'] = {
+    plume: versMonde(deb, [0.75, -0.05], -Math.PI / 2),
+    chemin: { en: [cheminPlage(-4.0), -4.0], lacet: Math.PI },
+  }
+  const m: MondePlage = {
+    T, groupe, poses, hauteur: h, places, niveau: EAU_HAUTE, bateauPose: false,
+    bateau: { etat: 'la', depuis: 0 },
+    cachables: [], eaux: [nappe, ressac], agite: 0,
+    image(t) {
+      nappe.hausser(m.niveau - EAU_HAUTE)
+      nappe.couler(t)
+      poserRessac(m.niveau)
+      ressac.mesh.position.z = 0.12 * Math.sin(t * 0.55)
+      ressac.couler(t)
+      animer(fixes, t, undefined, m.agite)
+      suitFlotteurs(m.niveau, t)
+      const b = m.bateau
+      bateau.racine.visible = b.etat !== 'vide'
+      if (b.etat === 'accoste') {
+        // il vient du large, ralentit, vire un peu et se range le long du débarcadère (10 s)
+        const k = Math.min(1, (t - b.depuis) / 10), d = 1 - (1 - k) ** 3
+        const p = bateau.racine.position
+        p.x = amarre.pos.x + (1 - d) * 1.6 * Math.sin(d * 3)
+        p.z = amarre.pos.z + (1 - d) * 16
+        bateau.racine.rotation.y = amarre.lacet + (1 - d) * 0.35 * Math.sin(d * 4)
+        if (k >= 1) b.etat = 'la'
+      } else if (b.etat === 'la') {
+        bateau.racine.position.x = amarre.pos.x
+        bateau.racine.position.z = amarre.pos.z
+        bateau.racine.rotation.y = amarre.lacet
+      } else if (b.etat === 'echoue') {
+        // la tempête l'a jeté en haut de la plage, au-dessus de la pleine mer : couché sur le flanc, la proue dans le sable
+        const [x, z] = echoue
+        bateau.racine.position.set(x, h(x, z) + 0.04, z)
+        bateau.racine.rotation.set(0.1, amarre.lacet + 0.7, 0.42)
+        m.bateauPose = true
+        return
+      }
+      bateau.racine.rotation.z = 0
+      m.bateauPose = suitBateau(m.niveau, t)
+    },
+  }
+  return m
+}
+

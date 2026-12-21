@@ -162,6 +162,9 @@ export class Eau {
     this.longueur = Math.max(v, 1e-3)
   }
 
+  /** Monte ou descend toute la nappe d'un bloc (la marée) : `dy` par rapport aux points posés. */
+  hausser(dy: number): void { this.mesh.position.y = dy }
+
   /** L'eau coule : le motif avance de `vitesse` mètres par seconde dans le sens du chemin. */
   couler(t: number): void {
     // le chemin parcouru s'additionne : la vitesse peut changer (le vent) sans que le motif saute
@@ -174,3 +177,39 @@ export class Eau {
 }
 
 export const coulerTout = (liste: Eau[], t: number): void => liste.forEach((e) => e.couler(t))
+
+// ─── La marée (lot RP de la rive est : le ponton du port, la crique de la plage est) ──────────────────────
+// Le niveau de la mer change avec l'heure : basse et haute deux fois par jour (cycle de 12 h). Une nappe de mer
+// monte ou descend d'un bloc (`Eau.hausser`) : pas besoin de refaire le ruban. Ce qui flotte suit le niveau tant
+// qu'il y a assez d'eau, puis se pose sur le fond et penche un peu (`flotter`).
+
+/** Les heures et les niveaux de la marée : `basse` et `haute` en heures décimales (10,5 = 10 h 30), niveaux en m. */
+export interface OptionsMaree { basse: number; haute: number; niveauBas: number; niveauHaut: number }
+
+export class Maree {
+  constructor(readonly o: OptionsMaree) {}
+  /** Le niveau de la mer à une heure du jour (heures décimales, 0 à 24) : une demi-onde douce de la basse à la
+   *  haute, puis de la haute à la basse suivante (12 h plus tard que la précédente). */
+  niveau(heure: number): number {
+    const { basse, haute, niveauBas: b, niveauHaut: h } = this.o
+    const monte = ((haute - basse) % 12 + 12) % 12 || 6          // durée du flot (la mer monte)
+    const u = (((heure - basse) % 12) + 12) % 12                   // heures depuis la dernière basse mer
+    const k = u < monte ? (1 - Math.cos((Math.PI * u) / monte)) / 2 : (1 + Math.cos((Math.PI * (u - monte)) / (12 - monte))) / 2
+    return b + (h - b) * k
+  }
+  /** De 0 (basse mer) à 1 (pleine mer). */
+  part(heure: number): number { return (this.niveau(heure) - this.o.niveauBas) / (this.o.niveauHaut - this.o.niveauBas) }
+}
+
+/** Ce qui flotte (un bateau, une bouée) suit le niveau de l'eau ; s'il n'y a plus assez d'eau, il se pose sur le fond.
+ *  `ligne` : le niveau de l'eau pour lequel l'objet a été fabriqué (sa flottaison quand y = 0) ; `tirant` : de combien
+ *  il s'enfonce sous sa flottaison ; `fond` : la hauteur du fond sous lui. Pose `o.position.y` (à partir de `y0`) et
+ *  rend vrai s'il est posé. `penche` : l'angle (rad) dont il se couche sur le côté une fois posé. */
+export function flotter(o: { position: { y: number }; rotation: { x: number; z: number } }, y0: number, ligne: number, niveau: number, fond: number, tirant: number, penche = 0.07): boolean {
+  const pose = fond + tirant > niveau
+  const eau = pose ? fond + tirant : niveau
+  o.position.y = y0 + eau - ligne
+  const k = Math.min(1, Math.max(0, (fond + tirant - niveau) / 0.25))   // il se couche peu à peu quand l'eau le quitte
+  o.rotation.x = penche * k
+  return pose
+}

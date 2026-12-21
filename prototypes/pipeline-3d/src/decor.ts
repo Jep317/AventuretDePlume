@@ -14,7 +14,16 @@
 import { Matrix4, Vector3, type Quaternion } from 'three'
 import type { DefTableau, FicheObjet, Objet, Tableau } from './tableau'
 
+<<<<<<< HEAD
 export interface Decor { objet: string; en: [number, number]; y?: number; lacet?: number; echelle?: number; scene?: string; id?: string; sur?: string; accroche?: string; etats?: string[] }
+=======
+export interface Decor { objet: string; en: [number, number]; y?: number; lacet?: number; echelle?: number; scene?: string; id?: string; sur?: string; accroche?: string
+  /** Posé sur le terrain du lieu (lot RP) : la page qui tire le relief (src/relief.ts) lève l'objet à la hauteur du sol en `en`
+   *  (`y` s'y ajoute). `flotte` : il suit la marée (src/eau.ts, flotter) ; `tirant` : de combien il s'enfonce sous sa flottaison. */
+  terrain?: boolean; flotte?: boolean; tirant?: number
+  /** Un rocher au large (phare, îlot) : la page lui fait un socle de roche de ce rayon, posé sur le fond, que la marée basse découvre. */
+  socle?: number }
+>>>>>>> origin/claude/project-thread-lv0lzz
 /** Une sortie d'un lieu : on touche la `zone` du meuble `touche` (sans zone : le meuble entier) pour aller `vers` un lieu,
  *  ou pour faire un `choix` des fiches (dormir à l'auberge). */
 export interface Sortie { vers?: string; choix?: string; touche: string; zone?: string }
