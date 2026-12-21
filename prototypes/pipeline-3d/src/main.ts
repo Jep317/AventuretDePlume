@@ -222,7 +222,8 @@ function cadrer(nom: string): void {
 
 // ─── L'atelier : mouvements, expressions, tenues, vestiaire, objets ──────────────────────────────
 const NOMS: Record<string, string> = { '': 'sans vêtement', neutre: 'neutre', content: 'content', surpris: 'surpris', triste: 'triste', fache: 'fâché', endormi: 'endormi' }
-const MVT: Record<string, string> = { repos: 'repos', pencher: 'se pencher', saluer: 'saluer', oui: 'oui', non: 'non', joie: 'joie', triste: 'triste', hausser: 'hausser les épaules', etirer: "s'étirer", sursauter: 'sursauter', incliner: "s'incliner", accroupir: "s'accroupir", montrerL: 'montrer (gauche)', montrerR: 'montrer (droite)', trepigner: 'trépigner', balancer: 'se balancer', derriere: 'regarder derrière', battre: 'battre des ailes' }
+const MVT: Record<string, string> = { repos: 'repos', pencher: 'se pencher', saluer: 'saluer', oui: 'oui', non: 'non', joie: 'joie', triste: 'triste', hausser: 'hausser les épaules', etirer: "s'étirer", sursauter: 'sursauter', incliner: "s'incliner", accroupir: "s'accroupir", montrerL: 'montrer (gauche)', montrerR: 'montrer (droite)', trepigner: 'trépigner', balancer: 'se balancer', derriere: 'regarder derrière', battre: 'battre des ailes', applaudir: 'applaudir', expliquer: 'expliquer (index levé)', hourra: 'hourra !', timide: 'timide', rire: 'rire' }
+const CARACTERE = ['applaudir', 'expliquer', 'hourra', 'timide', 'rire']   // gestes de caractère (seulement chez qui les a)
 const PREMIERS = ['repos', 'pencher', 'saluer', 'oui', 'non', 'joie', 'triste']
 /** Les six pièces du vestiaire d'essai (les autres sont la tenue de nuit de la scène). */
 const VESTIAIRE = ['casquette', 'lunettes', 'echarpe', 'sac_dos', 'sacoche', 'bottes']
@@ -247,7 +248,8 @@ function panneau(): void {
     <h3>Mouvements</h3>
     <span class="groupe">${mvts(noms.filter((m) => PREMIERS.includes(m)))}</span>
     <h3>Nouveaux mouvements</h3>
-    <span class="groupe">${mvts(noms.filter((m) => !PREMIERS.includes(m)))}</span>
+    <span class="groupe">${mvts(noms.filter((m) => !PREMIERS.includes(m) && !CARACTERE.includes(m)))}</span>
+    ${noms.some((m) => CARACTERE.includes(m)) ? `<h3>Son caractère</h3><span class="groupe">${mvts(noms.filter((m) => CARACTERE.includes(m)))}</span>` : ''}
     <span class="groupe" style="margin-top:4px">${bout('opt', 'suite', 'Tous à la suite', atelier.suite)}</span>
     ${vestiaire}
     <h3>Objets</h3>
