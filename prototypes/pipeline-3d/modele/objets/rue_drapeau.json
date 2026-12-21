@@ -1,0 +1,1 @@
+{"id":"rue_drapeau","nom":"Drapeau de boîte aux lettres","genre":"objet","images":{"":"rue_drapeau.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":16,"triangles":24,"os":0,"image":[128,128],"formes":2,"blender":"5.3.1","glb":2908,"png":443,"secondes":0.1},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.669}}

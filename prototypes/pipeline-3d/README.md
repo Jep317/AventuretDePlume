@@ -661,3 +661,32 @@ mauvaise ; retour au plan large à la fin. Les textes « temps » ne vont plus q
 - **Propre à un personnage** : son fichier de description, les réglages `p.aisance`,
   `p.repos_bras`, `p.cou`, et le plan de chacun de ses tableaux (trouvé par le contrôle).
 - **Pas encore fait** : voir [BILAN.md](BILAN.md).
+
+### La place et la rue de Mirabou (lot H de la tournée, 21/12)
+
+Deux lieux d'un coup, dans une seule page (`village.html`, `src/village.ts`) : la **place**, carrefour du village
+(`scene/place.decor.json`) et la **rue de Mirabou** (`scene/rue.decor.json`). Aucun personnage nouveau (Plume pour
+l'échelle) ; rien dans les scènes contrôlées.
+
+- **Façade commune** (`atelier/objets/_village.py`, `facade()`) : neuf façades le demandaient d'un coup (poste,
+  auberge, boulangerie, maisons de la place et de la rue), d'où un module dès le premier usage. Relief vrai (porte et
+  chambranle, fenêtres à croisillons, volets, jardinières, balcon, store, lucarne, cheminée, enseigne pendue) ; seuls
+  l'enduit, les pierres d'angle et les tuiles sont peints. Échelle : porte de 1,35 m (Barnabé 1,3 m, Plume 0,9 m).
+  Pictogrammes peints communs (`picto()` : enveloppe, pain, lit, ancre, maison, roue, chope), jamais de texte.
+- **Zones** (nouveau, `o.zone(nom, centre, demi)`, fiche `zones`) : la partie qu'on touche d'un gros objet (porte d'une
+  façade, bras du poteau, bout d'un chemin sur le sol). Ce que le toucher fait n'est pas dans l'objet : le fichier de
+  décor le dit dans `sorties` (`{ vers | choix, touche, zone }`), lu par `decor.sorties()`, pour la navigation (lot N).
+- **Accroches** (nouveau, `o.accroche(nom, centre, tourne)`, fiche `accroches`) : un objet accroché à un autre le suit
+  et peut bouger seul. Décor : `{ "sur": id, "accroche": nom }`. Deux usages dès ce lot : le drapeau des boîtes
+  (`rue_drapeau`, levé par `decor.lever()`), la lettre coincée dans le tilleul, la queue du chat. `boite_lettres.faire`
+  prend `drapeau=False` (la boîte de la poste ne change pas).
+- **Ids dans le décor** (`"id"`) : ce que le jeu touche ou anime (`boite.mila`, `poteau`, `facade.poste`…) ; sans id,
+  c'est `decor<i>` comme avant.
+- **Place vivante** (demande de Jérémie : « des petits animaux, des objets animés, parfois cliquables ») : moineaux qui
+  picorent et s'envolent au toucher, chat roux qui dort (queue qui bat) et lève la tête, papillons, girouette qui tourne
+  d'un tour. Objets entiers animés par la page (position, échelle), pas de squelette : suffisant pour des bêtes de décor.
+- Noms : les boîtes reçoivent les noms des fiches (`ELEMENTS` boites-aux-lettres, Andika) ; les bras du poteau restent
+  vierges tant que les fiches ne nomment pas les lieux (**à écrire**).
+- Coût : les sols (une boîte peinte de 28 × 22 m) demandent une image de 2048 pour des pavés nets ; le lointain
+  (`village_fond`, maisons de `_quai.maison`) se règle petit et loin, sinon il fait des blocs roses au-dessus des toits.
+- Page : 3,7 Mo (1,7 Mo gzip) pour les deux lieux.

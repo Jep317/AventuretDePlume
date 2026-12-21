@@ -98,3 +98,7 @@ pour les modèles, WebP sans perte pour les images de l'atelier) ; les fichiers 
 
 Un personnage : 1,9 Mo → 0,75 Mo (Plume). Dans l'arrivée, il reste 3,8 Mo de modèles et 1,3 Mo d'images (en base64) et
 0,8 Mo de code. Le seul gain restant sans perte serait de sortir les modèles du base64 (fichiers à côté).
+
+## La place et la rue (21/12, lot H)
+
+Page `village` (deux lieux, 25 objets nouveaux, Plume) : 3,7 Mo, 1,7 Mo en gzip, après allègement.

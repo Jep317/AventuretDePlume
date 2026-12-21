@@ -374,6 +374,18 @@ class Objet(Ouvrage):
         tourné de `lacet` (0 : vers +z) ; `kw` : ce que la place demande (la main qui tient la barre…)."""
         self.info.setdefault('places', {})[nom] = dict(en=[float(x) for x in en], lacet=float(lacet), **kw)
 
+    def zone(self, nom, centre, demi):
+        """Une partie qu'on touche pour agir (la porte d'une façade, le bras d'un poteau indicateur) : une boîte
+        dans le repère de l'objet (`centre`, demi-côtés `demi`). Le jeu y cherche le doigt et l'y fait briller ;
+        ce que le toucher fait (aller ailleurs, regarder dessous) se décide dans la scène, pas ici."""
+        self.info.setdefault('zones', {})[nom] = dict(centre=[round(float(x), 4) for x in centre], demi=[round(float(x), 4) for x in demi])
+
+    def accroche(self, nom, centre, tourne=(0, 0, 0)):
+        """Un point où le jeu accroche un autre objet (le drapeau d'une boîte aux lettres, une lettre coincée
+        dans un arbre) : `centre` dans le repère de l'objet, `tourne` (angles x, y, z en radians) l'orientation
+        de l'objet accroché. Ce qui est accroché suit l'objet et peut bouger seul (le drapeau qui se lève)."""
+        self.info.setdefault('accroches', {})[nom] = dict(centre=[round(float(x), 4) for x in centre], tourne=[round(float(x), 4) for x in tourne])
+
     def decor(self):
         """Un décor (un lieu entier) : le jeu ne lui fait pas porter d'ombre, il la reçoit."""
         self.info['decor'] = True

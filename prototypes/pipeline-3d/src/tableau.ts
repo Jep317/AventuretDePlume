@@ -23,7 +23,11 @@ export interface FicheObjet {
   /** Un décor (un lieu entier) : il reçoit les ombres sans en porter. */
   decor?: boolean
   /** Les places où un personnage se tient sur ce meuble (la barreuse du bateau) : repère du meuble. */
-  places?: Record<string, { en: [number, number]; lacet: number; main?: 'L' | 'R'; assise?: number }>
+  places?: Record<string, { en: [number, number]; lacet: number; main?: 'L' | 'R'; assise?: number; y?: number }>
+  /** Les parties qu'on touche pour agir (porte d'une façade, bras d'un poteau) : boîtes dans le repère de l'objet. */
+  zones?: Record<string, { centre: [number, number, number]; demi: [number, number, number] }>
+  /** Les points où s'accroche un autre objet (drapeau d'une boîte, lettre coincée) : repère de l'objet, angles x, y, z. */
+  accroches?: Record<string, { centre: [number, number, number]; tourne: [number, number, number] }>
 }
 
 /** Comment une main prend un objet (déclaré par l'atelier, atelier/objets/*.py). Selon le genre :
