@@ -175,7 +175,7 @@ export const MOMENTS_RIVE_EST: Moment[] = [
       { t: 'dit', qui: 'margot', texte: 'Une tempête ? J’y vole ! Tout le monde doit savoir !', cle: 'RE7' },
       { t: 'temps', montre: 'Margot file vers le village en criant la nouvelle' },
       { t: 'effets', effets: [{ mettre: 'plume.a-prevenu-margot', a: true }, { evenement: 'tempete.annoncee', public: true }] },
-      { t: 'a-ecrire', quoi: 'la nuit de tempête (chapitre suivant) : ce qui se passe après l’alerte de Margot' },
+      // La suite : la nuit de tempête (tempete.ts, lot TM).
     ],
   },
   // Si Plume n'est pas sur la rive est le soir (après y être venue) : Margot annonce elle-même la tempête.
@@ -191,7 +191,6 @@ export const MOMENTS_RIVE_EST: Moment[] = [
       // À relire en jeu (RM).
       { t: 'dit', qui: 'margot', texte: 'Le baromètre du professeur montre « tempête » ! Tout le monde à l’abri cette nuit !', cle: 'RE8' },
       { t: 'effets', effets: [{ evenement: 'tempete.annoncee', public: true }] },
-      { t: 'a-ecrire', quoi: 'la nuit de tempête (chapitre suivant), quand Margot l’a annoncée elle-même' },
     ],
   },
 ]

@@ -115,8 +115,9 @@ describe('la halte : la longue-vue, le poteau, le baromètre', () => {
     while (e.moment !== 'soir') e = jusqua(play(h, e, ctx, { type: 'attendre', jusqua: 'soir' }))
     expect(evenements(e, 'tempete.annoncee')).toBe(1)
     expect(e.faits['plume.a-prevenu-margot']).toBeFalsy()
-    e = aller(e, 'riviere.rive-est')
-    expect(propose(e, 'le-barometre')).toBe(false)
+    // Lot TM : Plume rentre aussitôt à la poste pour la nuit de tempête ; le baromètre ne se rejoue plus.
+    expect(e.lieu).toBe('village.poste')
+    expect(propose({ ...e, lieu: 'riviere.rive-est' }, 'le-barometre')).toBe(false)
   })
 })
 
