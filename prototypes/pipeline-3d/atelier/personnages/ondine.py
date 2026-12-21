@@ -8,7 +8,7 @@ import math
 
 import numpy as np
 
-from fabrique.base import SIDES, C, E, Ry, V, Xl, Yu, Zf, euler
+from fabrique.base import SIDES, C, E, Ry, Rz, V, Xl, Yu, Zf, ellipse, euler
 from fabrique.ouvrage import Personnage
 
 MAIN = dict(xs=[-0.031, 0, 0.031], y=0.072, len=[0.032, 0.028], r=0.0125, open=[0.1, 0.08], closed=[1.0, 1.15], splay=0.2,
@@ -85,6 +85,8 @@ def decrire():
         q = P - NECK
         # le clair du museau et des joues, qui remonte un peu au-dessus des yeux
         col[(q[:, 2] > 0.06) & (q[:, 1] < 0.12)] = K['cream']
+        for s in (1, -1):                                        # le rose des joues
+            col[(q[:, 2] > 0.05) & ellipse(P, NECK + V(s * 0.115, 0.1, 0.1), Ry(s * 0.9), 0.026, 0.018, 0.03)] = K['pink']
         return col
 
     def paint_muzzle(P):
@@ -93,8 +95,8 @@ def decrire():
         devant = q[:, 2] > 0.18
         trait = np.zeros(len(P), bool)
         for s in (1, -1):                                        # le sourire, deux petits arcs sous la truffe
-            dx, dy = q[:, 0] - s * 0.018, (q[:, 1] - 0.07) / 1.08
-            trait |= (dy < 0.003) & (np.abs(np.hypot(dx, dy) - 0.018) < 0.003)
+            dx, dy = q[:, 0] - s * 0.021, (q[:, 1] - 0.072) / 1.0
+            trait |= (dy < 0.006) & (np.abs(np.hypot(dx, dy) - 0.021) < 0.0032)
         trait |= (np.abs(q[:, 0]) < 0.003) & (q[:, 1] > 0.068) & (q[:, 1] < 0.09)
         col[devant & trait] = K['ink']
         for s in (1, -1):                                        # les points d'où sortent les moustaches
@@ -112,8 +114,8 @@ def decrire():
     yeux = {}
     for nom, s in SIDES:
         # De petits sourcils de poil sombre : leur os les lève et les penche.
-        bc = NECK + V(s * 0.068, 0.222, 0.118)
-        BR = Ry(s * 0.34)
+        bc = NECK + V(s * 0.068, 0.232, 0.112)
+        BR = Ry(s * 0.34) @ Rz(s * 0.22)             # le bout intérieur plus haut : un air gai, pas fâché
         p.os('brow' + nom, bc - BR @ V(0, 0, 0.022), bc + BR @ V(0, 0, 0.016), 'head')
         for j, (rx, ry, rz, x, y, z) in enumerate([(0.022, 0.011, 0.013, -s * 0.014, 0, 0.002), (0.02, 0.01, 0.012, s * 0.014, 0.001, -0.002)]):
             p.forme(E(f'sourcil{j}{nom}', 'brow' + nom, bc + BR @ V(x, y, z), V(rx, ry, rz), R=BR, couleur=K['furDark'], sig=0.003), T_)
@@ -126,7 +128,7 @@ def decrire():
         # Les yeux : ronds et sombres, un peu rêveurs (paupière plus basse au repos).
         EYE_R = euler(-0.04, s * 0.32, 0)
         o = p.oeil(nom, s, NECK + V(s * 0.066, 0.165, 0.118), EYE_R, (HEADC, HEADR), rayon=0.048, visible=0.039, iris=(0.02, -0.002),
-                   couleurs=dict(blanc=K['eye'], iris=K['iris'], irisClair=K['irisLight'], pupille=K['pupil']), paupiere=dict(couleur=K['fur'], repos=0.032, ferme=0.046))
+                   couleurs=dict(blanc=K['eye'], iris=K['iris'], irisClair=K['irisLight'], pupille=K['pupil']), paupiere=dict(couleur=K['fur'], repos=0.041, ferme=0.046))
         yeux.update({'sommet' + nom: o['Cc'] + o['RHO'] * 1.03 * EYE_R[:, 2], 'regard' + nom: EYE_R[:, 2], 'haut' + nom: EYE_R[:, 1], 'rayon' + nom: 0.039})
     p.sourcils(haut=0.012, penche=0.35)
 
@@ -147,9 +149,9 @@ def decrire():
 
     # Les retouches de forme et les expressions ------------------------------------------------
     coin = lambda s: NECK + V(s * 0.038, 0.07, 0.205)
-    p.retouche('sourire', [(coin(s), 0.03, V(s * 0.003, 0.01, 0)) for s in (1, -1)])
+    p.retouche('sourire', [(coin(s), 0.032, V(s * 0.004, 0.013, 0)) for s in (1, -1)])
     p.retouche('moue', [(coin(s), 0.03, V(-s * 0.002, -0.009, 0)) for s in (1, -1)])
-    p.expression('neutre')
+    p.expression('neutre', retouches=dict(sourire=0.6))       # elle sourit au repos
     p.expression('content', retouches=dict(sourire=1.0), sourcils=(0.5, 0.0), paupieres=0.1)
     p.expression('surpris', sourcils=(1.0, 0.0), paupieres=-0.5, machoire=0.55)
     p.expression('triste', retouches=dict(moue=1.0), sourcils=(0.3, 0.8), paupieres=0.25)

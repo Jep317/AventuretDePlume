@@ -1,7 +1,7 @@
 {
  "nom": "En mer : Ondine à la barre (main gauche), elle montre l'île et salue ; Plume sur le pont avant, elle sursaute de joie et lui répond",
  "images": 540,
- "points": 49067,
+ "points": 49195,
  "traversees": 0,
  "endroits": [],
  "pliures": [
@@ -61,7 +61,7 @@
   },
   {
    "quoi": "pliure ondine : (head) × chest.buste",
-   "max": 0.005872579253400118,
+   "max": 0.005872410029473719,
    "duree": 2.0833333333333335,
    "quand": 7.5
   },
@@ -126,6 +126,6 @@
   "endroitsStricts": 0
  },
  "saut": 0.07936024743084552,
- "secondes": 33.6,
+ "secondes": 29.9,
  "propre": true
 }
