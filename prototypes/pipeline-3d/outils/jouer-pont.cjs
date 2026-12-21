@@ -150,6 +150,30 @@ fs.mkdirSync(dossier, { recursive: true })
     const paires = await p.evaluate(() => window.pont.paires())
     if (premiereFois) {
       premiereFois = false
+      // Le bric-à-brac (pour le plaisir) : chaque farce visible se touche, part, et ne change rien au puzzle.
+      const avant = await etat()
+      const { noms } = await p.evaluate(() => window.pont.farces())
+      const vues = []
+      for (const nom of noms) {
+        const o = await p.evaluate((x) => window.pont.ouFarce(x), nom)
+        if (!o) continue
+        if (!mobile) {
+          await p.mouse.move(o.x, o.y)
+          await p.waitForTimeout(80)
+          if ((await p.evaluate(() => document.querySelector('#vue').style.cursor)) !== 'pointer') throw new Error(`le survol de la farce « ${nom} » ne l'éclaire pas`)
+          await p.mouse.click(o.x, o.y)
+        } else await p.touchscreen.tap(o.x, o.y)
+        await p.waitForTimeout(250)
+        const f = await p.evaluate(() => window.pont.farces())
+        if (!f.jouees.includes(nom)) throw new Error(`la farce « ${nom} » n'est pas partie`)
+        vues.push(nom)
+        if (vues.length === 3) await capture('grenier-farces')
+      }
+      const apres = await etat()
+      if (apres.morceaux !== avant.morceaux || apres.enCours !== avant.enCours || apres.ouverts.join() !== avant.ouverts.join()) throw new Error('une farce a touché au puzzle')
+      if (vues.length < 5) throw new Error(`trop peu de farces dans l'écran : ${vues}`)
+      bilan.push(`farces du grenier : ${vues.join(', ')} (le puzzle n'a pas bougé)`)
+      await p.waitForTimeout(1500)
       // Une mauvaise case d'abord : le morceau tombe doucement et revient par terre, rien n'est recollé.
       await toucher('morceau:' + paires[0][0])
       await pret()

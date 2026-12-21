@@ -1319,3 +1319,33 @@ le plan), tous deux partis du moteur M. Ce que la réunion a appris :
   (pas plus grand que l'ouverture, sinon il traverse les murs bas). Leçon réutilisable pour toute ouverture dans un
   toit en pente.
 - *Robots* : `jouer-pont.cjs --voie A | B | G | GA | PG` ; `jouer-prologue.cjs`.
+
+### Le grenier du moulin rempli, et ses farces au toucher (21/12, demande de Jérémie)
+
+« Dans un grenier normalement, il y a plein de choses. Tu rajoutes plein de détails et de choses. N'oublie pas les
+animations cliquables juste pour le plaisir. » Atelier : `atelier/objets/_grenier_bazar.py` ; page : `src/grenier-farces.ts`.
+
+- **Ce qui ne bouge pas, en un seul objet** (`grenier_bazar`, posé en (0, 0) dans le repère du grenier) : meule appuyée
+  au pignon, râtelier (fourche, pelle à grain, râteau, scie, marteau), tamis, étagère de pots et panier, sacs entassés,
+  balai, corde, charrette, tambour, balle, dessins des enfants punaisés au petit mur, vieux cadre (le moulin peint, sans
+  un mot), cerf-volant contre le toit, farine renversée. 5 500 triangles, 390 ko. Un seul objet = une image, un tirage.
+- **Réutilisé** : `quai_tonneau`, `chaise`. **Toiles d'araignée** : `toile()` paramétrée (éventail d'un angle à l'autre) :
+  `grenier_toile` (coin sol-mur, dessus d'entrait), `_toit` (petit mur et toit), `_faite` (sous le faîtage). Fils en
+  cylindres à 3 pans (`Cy cotes=3`) : 312 triangles par toile au lieu de 9 000 en boudins.
+- **Leçon de poids** : un boudin `C` fait ~250 triangles par défaut ; pour les petites choses, `maille=0.3`–`0.4`
+  (`Cm()` du bazar). Sans ça, araignée 6 000 triangles et toile 770 ko.
+- **Farces** (`monterFarces(M, groupe)`, montée par `grenier.ts` et la page d'essai `grenier-decor.html`) : araignée qui
+  descend au bout de son fil et remonte, chauve-souris qui déplie ses ailes et tourne (ailes accrochées), cheval à
+  bascule qui roule sur ses patins (le centre de l'arc avance de R·a), coffre dont le couvercle s'ouvre et le diable
+  jaillit, sac de farine qui s'affaisse en nuage, toupie couchée qui se redresse, tourne en rond et retombe, lanterne
+  qui se balance, tour de cubes qui s'écroule et se remonte ; et la poussière qui danse dans le rayon de la lucarne.
+  Même façon que l'aire de jeux de la rue : « depuis quand on l'a touché » → une pose, puis retour au repos.
+- **Ne pas gêner le puzzle** : la page cherche d'abord ce que le moteur ouvre (`nav.toucher`) ; la farce seulement si
+  rien n'a été pris, même pendant qu'on parle, jamais dans le noir. Rien ne brille au repos ; à la souris, survol léger.
+  Piège trouvé par le robot : une farce posée près de la trappe ou d'un morceau est « volée » par sa boîte de toucher
+  (le rayon traverse la boîte agrandie) : la toupie a dû s'éloigner. Garder 30 cm entre une farce et ce qui se touche
+  pour le jeu, et la tester au robot.
+- **Robot** : `jouer-pont.cjs --voie G` touche chaque farce dans l'écran à l'arrivée au grenier, vérifie qu'elle part
+  et que le puzzle n'a pas bougé.
+- *À généraliser à la troisième fois* : la place, la rue et le grenier ont chacun leurs farces écrites dans leur page ;
+  si un quatrième lieu en veut, en faire un commun (liste de farces : objet, durée, pose(k)).
