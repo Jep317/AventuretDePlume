@@ -1194,3 +1194,8 @@ Solution C du pont (moments `berge-aux-saules`, `poser-un-tronc`, `attacher-avec
 - *Limites* : poser un tronc se fait d'un toucher (le geste porter-poser du lot PE n'est pas joué ici : au lot JC) ; Noisette
   et Moka absents (places seulement) ; le texte du plan revient à la ligne où il peut (« 3. » en fin de ligne en P1) ;
   page de 3,5 Mo (1,6 Mo gzip).
+- *Retour de Jérémie (21/12, 21 h 50)* : en tournant la vue, la caméra passait sous le sol (on voyait la mer plate par
+  en dessous) et les saules de la rive est bouchaient la vue. **Commun : `garderAuDessus(position, sol)`** dans
+  `relief.ts` (la caméra reste 35 cm au-dessus du terrain et de l'eau, à appeler à chaque image) + `maxPolarAngle` ;
+  à reprendre dans les autres pages en plein air (rive ouest, pont) qui ont le même défaut. Les saules sont posés hors
+  des axes des vues.

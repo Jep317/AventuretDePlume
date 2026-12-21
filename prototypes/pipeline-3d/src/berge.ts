@@ -16,7 +16,7 @@ import { ecrire, vueDePres } from './lire'
 import { Maintenir } from './maintenir'
 import { Emplacements } from './poser'
 import { Radeau, ETATS_RADEAU, type Attache, type EtatRadeau } from './radeau'
-import { semer } from './relief'
+import { garderAuDessus, semer } from './relief'
 import { monterRiviere } from './riviere-monde'
 import { hauteur, niveau } from './riviere-relief'
 import { BERGE, surSentierBerge } from './berge-relief'
@@ -46,6 +46,7 @@ R.monde.fog = new Fog('#CFE7F3', 30, 330)
 R.camera.far = 700
 R.camera.updateProjectionMatrix()
 R.orbit.maxDistance = 60
+R.orbit.maxPolarAngle = 1.5          // jamais par en dessous
 R.monde.traverse((o) => {
   const l = o as unknown as { isDirectionalLight?: boolean; castShadow?: boolean; position: { set(...a: number[]): void }; shadow: { camera: Record<string, number> & { updateProjectionMatrix(): void } } }
   if (l.isDirectionalLight && l.castShadow) {
@@ -213,7 +214,7 @@ const VUES: Record<string, [number[], string, number]> = {
   chantier: [[-5.6, -0.55, 14.6, -3.2, -1.5, 11.3], 'Le chantier : deux rondins, quatre emplacements, le tas de troncs, la corde et les lianes', 50],
   traversee: [[-4.2, -0.6, 15.6, 3.0, -1.8, 11.4], 'La traversée : le radeau dérive un peu vers l\'aval avant d\'accoster en face', 55],
   debarcadere: [[3.4, -0.6, 16.4, 6.6, -1.5, 12.7], 'Le débarcadère de la rive est : le ponton, la bitte, l\'escalier vers le chemin de la halte', 50],
-  est: [[8.0, 1.5, 15.6, -3.0, -1.3, 10.6], 'Depuis la rive est : le débarcadère, la berge aux saules en face, le pont et le moulin en amont', 55],
+  est: [[7.6, 1.2, 16.2, -3.0, -1.3, 10.6], 'Depuis la rive est : le débarcadère, la berge aux saules en face, le pont et le moulin en amont', 55],
   pont: [[-2.4, -0.7, 14.4, 0.5, -0.4, 0.5], 'Vers l\'amont : le pont du moulin, la rive est boisée, la montagne au loin', 55],
 }
 const NOMS: Record<string, string> = { large: 'Le lieu', chantier: 'Chantier', plan: 'Le plan', traversee: 'Traversée', debarcadere: 'Débarcadère', est: 'Rive est', pont: 'Vers le pont' }
@@ -296,6 +297,7 @@ R.renderer.setAnimationLoop(() => {
   const t = Math.max(0, (performance.now() - debut) / 1000)
   cam.image(Math.min(0.1, t - avant))
   avant = t
+  garderAuDessus(R.camera.position, (x, z) => Math.max(hauteur(x, z), niveau(z)))
   poser(t)
   R.renderer.render(R.monde, R.camera)
 })
