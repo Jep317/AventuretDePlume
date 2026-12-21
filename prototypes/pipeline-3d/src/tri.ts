@@ -36,6 +36,7 @@ import { Personnage, Piece, type FichePiece } from './personnage'
 import { Sautiller, Vivant, vivre } from './vie'
 import { Voix } from './voix'
 import './page.css'
+import { depart, ENCHAINE, signalerFin } from './enchaine'
 import './tri.css'
 import './arrivee.css'
 
@@ -336,6 +337,8 @@ async function avancer(n: number): Promise<void> {
       // Le moment est fini : le suivant du tri, ou la fin du tri.
       const a = listActions(H, etat, seance.ctx).find((x) => x.type === 'jouer' && (x.moment.startsWith('trier.') || x.moment === 'fin-du-tri'))
       if (!a || a.type !== 'jouer') return finir(n)
+      // Enchaîné : la fin du tri se joue dans la tournée (T1), qui la reprend du début.
+      if (ENCHAINE && a.moment === 'fin-du-tri') return finir(n)
       noter(`le moteur propose « ${a.moment} » : commencé`)
       etat = begin(H, etat, seance.ctx, a)
       continue
@@ -593,6 +596,7 @@ function finir(n: number): void {
   $('#enveloppe').hidden = true
   $('#reentendre').hidden = true
   const fini = Object.keys(etat.joues).filter((m) => m.startsWith('trier.')).length
+  if (ENCHAINE) { void attendre(1.2).then(() => fondu(1)).then(() => { if (n === partie) signalerFin() }); return }
   $('#fin-texte').textContent = `Les ${fini} lettres sont triées. La suite (le mot de Margot sous la porte, les lettres envolées) n'est pas encore en 3D.`
   $('#fin').hidden = false
   noter(`fin du tableau ; moteur : ${Object.keys(etat.joues).join(', ')}`)
@@ -687,6 +691,7 @@ R.renderer.setAnimationLoop(() => {
   image(dt * VITE)
   R.renderer.render(R.monde, R.camera)
 })
+await depart()
 void commencer()
 
 // Pour le robot (outils/jouer-tri.cjs) : ce que la page montre, et où toucher une case à l'écran.

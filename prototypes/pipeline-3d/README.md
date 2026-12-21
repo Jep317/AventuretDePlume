@@ -891,3 +891,9 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
   d'en face ajoutées au lot H). Robots : jouer-tournee vérifie que rien ne brille au repos et que le survol éclaire.
 - Lien jouable hors de l'app Claude (son, micro, plein écran) : la page construite est poussée sur la branche dans
   `apercus/` et servie par raw.githack.com au commit ; main n'est pas touchée.
+
+### Le prologue joué d'un bout à l'autre (21/12)
+- `apercus/prologue/` : le jeu (`index.html`, construit avec `VITE_PROLOGUE_3D=jouer.html` : le bateau d'Ondine est au ponton, le toucher ouvre le prologue), `jouer.html` (la page qui enchaîne), et les trois tableaux tels quels (`arrivee.html`, `tri.html`, `tournee.html`).
+- Chaque tableau garde sa page ; `#partie` (src/enchaine.ts) enlève la barre, le journal et la fenêtre de fin, et prévient la page qui enchaîne. Les boutons utiles sont posés sur l'image (🔊, le mot de Margot ; 🏠 et plein écran viennent de jouer.html).
+- Leçon : la voix (speechSynthesis) et le plein écran demandent un toucher. Le tableau suivant se charge dans un cadre pendant l'écran noir, puis part au toucher d'un gros bouton de la page qui enchaîne : le toucher vaut aussi pour le cadre (même origine) et le plein écran reste. Changer de page ferait sortir du plein écran.
+- Refaire : `PAGE=<page> npx vite build` pour jouer, arrivee, tri, tournee ; à la racine `VITE_PROLOGUE_3D=jouer.html npx vite build --outDir /tmp/jeu` ; copier dans `apercus/prologue/` ; robot `node outils/jouer-prologue.cjs [--pixel7]` (part du jeu, touche le bateau, joue jusqu'au choix du soir).

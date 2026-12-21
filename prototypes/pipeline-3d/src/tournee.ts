@@ -45,6 +45,7 @@ import { Personnage, Piece, type FichePiece } from './personnage'
 import { Sautiller, Vivant, vivre } from './vie'
 import { Voix } from './voix'
 import './page.css'
+import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
 import './tri.css'
 import './arrivee.css'
 
@@ -421,6 +422,8 @@ $('#continuer').onclick = () => {
 }
 // Relire le mot de Margot, quand on veut (« Relis le mot de Margot »).
 $('#mot-btn').onclick = () => { if (!aLu) void montrerLecture('indices-de-margot', 'Le mot de Margot :') }
+// Enchaîné (jouer.html) : pas de barre ; le mot de Margot se relit d'un bouton posé sur l'image.
+if (ENCHAINE) { const f = document.createElement('div'); f.id = 'flottants'; f.append($('#mot-btn')); document.body.append(f) }
 
 /**
  * Tout ce qui se touche doit être dans l'écran, au-dessus de la barre : sur un écran étroit ou bas, la caméra recule
@@ -714,6 +717,8 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       const id = t.vers.slice(7)
       etat = step(H, etat, seance.ctx, id)
       noter(`choix : ${id} ; moteur : jour ${etat.jour}, ${etat.moment}, ${etat.lieu}`)
+      // Enchaîné : le prologue s'arrête au choix du soir (la page qui enchaîne dit la fin).
+      if (ENCHAINE) { await attendre(1); encore(n); await fondu(1); return signalerFin() }
       if (id === 'dormir') { await attendre(1.5); depuis = 'village.place' }
       else etat = aller(etat, { type: 'aller', vers: 'village.place' })
     } else if (t.vers === 'dormir') {
@@ -876,6 +881,7 @@ R.renderer.setAnimationLoop(() => {
   image(dt * VITE)
   R.renderer.render(R.monde, R.camera)
 })
+await departDonne()
 void commencer(params.has('choix'))
 
 // Pour le robot (outils/jouer-tournee.cjs) : ce que la page montre, et où toucher à l'écran.

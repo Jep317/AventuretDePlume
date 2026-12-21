@@ -1,0 +1,20 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: system-ui, sans-serif; color: #3a2a1a; }
+[hidden] { display: none !important; }
+#scene iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+/* L'écran d'entrée (la mer) et, entre deux tableaux, l'écran noir avec un seul bouton. */
+.ecran { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10;
+  background: linear-gradient(#cfe7f3 0%, #9fd0e6 55%, #4f9fc0 100%); transition: background 0.4s; }
+.ecran.noir { background: #000; }
+.boite { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 20px; text-align: center; }
+.titre { margin: 0; font-family: 'Andika', system-ui, sans-serif; font-size: clamp(26px, 6vmin, 44px); font-weight: 700; color: #2b3a5c; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.6); }
+.noir .titre { color: #fbf5e6; text-shadow: none; }
+.ecran button { font: inherit; font-size: clamp(20px, 4.5vmin, 30px); font-weight: 600; padding: 14px 30px; border: 0; border-radius: 40px;
+  background: #f2c443; color: #4a3210; box-shadow: 0 4px 0 #c99a1e, 0 8px 18px rgba(0, 0, 0, 0.25); cursor: pointer; }
+.ecran button:disabled { background: rgba(255, 250, 240, 0.5); color: rgba(60, 40, 20, 0.6); box-shadow: none; cursor: default; }
+.ecran button:not(:disabled) { animation: respire 2.2s ease-in-out infinite; }
+.ecran button.clair { background: rgba(255, 250, 240, 0.85); box-shadow: none; animation: none; font-size: clamp(16px, 3.5vmin, 22px); }
+.fin { display: flex; flex-direction: column; gap: 14px; align-items: center; }
+@keyframes respire { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+/* Retour à l'île et plein écran : petits ronds posés sur l'image, en bas à gauche. */
+#outils { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; gap: 8px; z-index: 20; }
+#outils button { width: 48px; height: 48px; border-radius: 24px; border: 0; font-size: 20px; background: rgba(255, 250, 240, 0.78); box-shadow: 0 2px 8px rgba(40, 25, 10, 0.25); cursor: pointer; padding: 0; }

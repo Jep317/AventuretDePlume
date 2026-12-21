@@ -1,0 +1,95 @@
+// Le prologue d'un bout à l'autre (jouer.html) : la traversée et l'arrivée au quai, la poste (sacoche, tri), puis la
+// tournée du village jusqu'au choix du soir. Chaque tableau garde sa page (arrivee, tri, tournee) : il est chargé ici
+// dans un cadre plein écran, en mode enchaîné (src/enchaine.ts : rien que l'image, il prévient quand il a fini).
+// Le tableau suivant se charge pendant que l'écran est noir ; il ne part qu'au toucher de l'enfant sur cette page :
+// ce toucher rend la voix permise dans le cadre (même origine) et garde le plein écran.
+// Sans plein écran possible (iPhone), la page s'ajoute à l'écran d'accueil pour être jouée sans barre.
+import './jouer.css'
+
+const TABLEAUX = [
+  { page: 'arrivee.html', bouton: '⛵ Monter à bord' },
+  { page: 'tri.html', bouton: 'Aller à la poste ▶' },
+  { page: 'tournee.html', bouton: 'Continuer ▶' },
+]
+// La maison : le jeu, à côté de cette page (index.html), ou l'adresse donnée par `#maison=…`.
+const params = new URLSearchParams(location.hash.slice(1))
+const MAISON = params.get('maison') ?? 'index.html'
+const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
+
+let rang = 0
+let cadre: HTMLIFrameElement | null = null
+let pret = false
+
+function charger(i: number): void {
+  rang = i
+  pret = false
+  cadre?.remove()
+  cadre = document.createElement('iframe')
+  cadre.allow = 'autoplay; fullscreen; microphone'
+  cadre.title = 'Le prologue'
+  cadre.src = `${TABLEAUX[i].page}#partie&attendre${location.hash.length > 1 ? '&' + location.hash.slice(1) : ''}`
+  $('#scene').append(cadre)
+  const b = $<HTMLButtonElement>('#aller')
+  b.disabled = true
+  b.textContent = 'Un instant…'
+}
+
+function ecran(titre: string | null, quitter = false): void {
+  $('#carte').hidden = false
+  $('#carte').classList.toggle('noir', rang > 0 || quitter)
+  $('.titre').textContent = titre ?? ''
+  $('.titre').hidden = !titre
+  $('#aller').hidden = quitter
+  document.querySelectorAll('#carte .fin').forEach((e) => e.remove())
+  if (quitter) {
+    const p = document.createElement('div')
+    p.className = 'fin'
+    const ile = document.createElement('button'); ile.textContent = "🏝️ Retour à l'île"; ile.onclick = () => location.assign(MAISON)
+    const encore = document.createElement('button'); encore.textContent = '↻ Rejouer'; encore.className = 'clair'; encore.onclick = () => { ecran('Les aventures de Plume'); charger(0) }
+    p.append(ile, encore)
+    $('.boite').append(p)
+  }
+}
+
+addEventListener('message', (e) => {
+  if (e.source !== cadre?.contentWindow) return
+  const m = e.data as { plume?: boolean; pret?: boolean; fin?: boolean }
+  if (!m?.plume) return
+  if (m.pret) {
+    pret = true
+    const b = $<HTMLButtonElement>('#aller')
+    b.disabled = false
+    b.textContent = TABLEAUX[rang].bouton
+  }
+  if (m.fin) {
+    if (rang + 1 < TABLEAUX.length) { charger(rang + 1); ecran(null) }
+    else { cadre?.remove(); cadre = null; ecran('Fin du prologue', true) }
+  }
+})
+
+// Le toucher de l'enfant : plein écran (couché sur un téléphone), puis le tableau part.
+$('#aller').onclick = () => {
+  if (!pret || !cadre) return
+  pleinEcran()
+  $('#carte').hidden = true
+  cadre.contentWindow?.postMessage({ go: true }, '*')
+  cadre.focus()
+}
+
+const peutPlein = !!document.documentElement.requestFullscreen
+function pleinEcran(): void {
+  if (!peutPlein || document.fullscreenElement) return
+  document.documentElement.requestFullscreen({ navigationUI: 'hide' })
+    .then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
+    .catch(() => {})
+}
+$('#plein').hidden = !peutPlein
+$('#plein').onclick = () => (document.fullscreenElement ? void document.exitFullscreen() : pleinEcran())
+$('#maison').onclick = () => location.assign(MAISON)
+
+ecran('Les aventures de Plume')
+charger(0)
+
+// Pour le robot (outils/jouer-prologue.cjs).
+declare global { interface Window { prologue: unknown } }
+window.prologue = { etat: () => ({ rang, page: TABLEAUX[rang].page, pret, carte: !$('#carte').hidden, bouton: $('#aller').textContent, fin: !!document.querySelector('#carte .fin') }) }

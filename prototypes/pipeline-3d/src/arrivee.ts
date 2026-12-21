@@ -22,6 +22,7 @@ import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { HISTOIRE as H, openSession, type Seance } from '../../../src/adventure/ecran/partie'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { Camera, type Vue } from './camera'
+import { depart, ENCHAINE, signalerFin } from './enchaine'
 import { plaque, poser } from './etiquette'
 import { entre, lisse } from './gestes'
 import { Personnage, type Couche } from './personnage'
@@ -732,6 +733,7 @@ async function finir(n: number): Promise<void> {
   noter(`fin du tableau ; moteur : ${Object.keys(etat.joues).join(', ')} ; ensuite : ${ensuite.join(', ')}`)
   if (noir < 1) { await fondu(1); encore(n) }
   etape = 'fin'
+  if (ENCHAINE) return signalerFin()
   $('#fin-texte').textContent = "L'arrivée est jouée. La suite est à la poste."
   $<HTMLAnchorElement>('#vers-poste').href = POSTE
   $('#fin').hidden = false
@@ -773,6 +775,7 @@ R.renderer.setAnimationLoop(() => {
   image(dt * VITE)
   R.renderer.render(R.monde, R.camera)
 })
+await depart()
 void commencer()
 
 // Pour le robot (outils/jouer-arrivee.cjs) et les captures.

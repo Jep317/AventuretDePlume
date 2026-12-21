@@ -6,6 +6,12 @@ import { LAYERS, islandShape, seedOf } from './scenery'
 import { useState } from 'react'
 import { AdventureDock, AdventureIntro, type DockState } from './AdventureDock'
 
+/**
+ * Build du prologue jouable (VITE_PROLOGUE_3D = adresse de la page 3D) : le bateau est là (1re fois), sans la barre
+ * « Maquette » ni la fenêtre aux répliques non relues ; toucher le bateau ouvre le prologue en 3D.
+ */
+const PROLOGUE_3D: string | undefined = import.meta.env.VITE_PROLOGUE_3D
+
 /** Hauteur de l'île de Plume sur la carte (px). */
 const HOME_H = 800
 const TOP = 40
@@ -103,9 +109,9 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
       <div className="home-sign" aria-hidden="true">
         <HouseEmblem size={38} />
       </div>
-      <AdventureDock state={dock} onOpen={() => setIntro(true)} />
+      <AdventureDock state={dock} onOpen={() => (PROLOGUE_3D ? location.assign(PROLOGUE_3D) : setIntro(true))} />
       {intro && <AdventureIntro state={dock} onClose={() => setIntro(false)} />}
-      <div className="dock-maquette">
+      {!PROLOGUE_3D && <div className="dock-maquette">
         <b>Maquette</b>
         {(
           [
@@ -119,7 +125,7 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
             {t}
           </button>
         ))}
-      </div>
+      </div>}
     </div>
   )
 }

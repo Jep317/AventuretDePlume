@@ -1,0 +1,160 @@
+// Le robot du prologue joué d'un bout à l'autre (apercus/prologue/) : il part du JEU (l'île de Plume, le bateau
+// d'Ondine au ponton), touche le bateau, puis joue dans la page qui enchaîne (jouer.html) : la traversée et le quai
+// (lire la lettre), la poste (la sacoche, trois lettres au casier), la tournée jusqu'au choix du soir. Il touche
+// l'écran comme l'enfant (les tableaux sont dans un cadre plein écran) ; il vérifie qu'aucune barre ni bouton d'essai
+// n'est visible, qu'aucune erreur n'arrive, et prend des captures.
+// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-prologue.cjs [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
+const { chromium, devices } = require('playwright')
+const path = require('node:path')
+const fs = require('node:fs')
+const http = require('node:http')
+
+const args = process.argv.slice(2)
+const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
+const dossier = val('--captures', '/tmp/prologue')
+const [w, h] = val('--taille', '1280x720').split('x').map(Number)
+const vite = val('--vite', '6')
+fs.mkdirSync(dossier, { recursive: true })
+const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hector', 'lettre.l4': 'milo', 'lettre.l5': 'lucie' }
+const racine = path.resolve(__dirname, '../apercus/prologue')
+
+;(async () => {
+  // Un petit serveur, comme githack : même origine pour le jeu, la page qui enchaîne et les tableaux.
+  const serveur = http.createServer((q, r) => {
+    const f = path.join(racine, decodeURIComponent(new URL(q.url, 'http://x').pathname))
+    if (!f.startsWith(racine) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end() }
+    r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream' })
+    fs.createReadStream(f).pipe(r)
+  }).listen(0)
+  const base = `http://127.0.0.1:${serveur.address().port}/`
+  const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
+  const p = await ctx.newPage()
+  const fautes = []
+  p.on('pageerror', (e) => fautes.push(String(e)))
+  let n = 0
+  const capture = async (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 75, type: 'jpeg' })
+  const verif = (c, m) => { if (!c) throw new Error(m) }
+  const shell = () => p.evaluate(() => window.prologue.etat())
+  const cadre = (nom) => p.frames().find((f) => f.url().includes(nom))
+  const sansFautes = () => { if (fautes.length) throw new Error('erreur dans la page : ' + fautes.join(' | ')) }
+  // Rien d'essai à l'écran : pas de barre, pas de bouton « Moteur », pas de fenêtre de fin du tableau.
+  const rienDEssai = async (f, nom) => {
+    const vus = await f.evaluate(() => ['#barre', '#journal-btn', '#journal', '#fin', '#choix-btn', '#recommencer'].filter((s) => { const e = document.querySelector(s); return e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' }))
+    verif(vus.length === 0, `${nom} : visibles alors qu'ils ne devraient pas : ${vus.join(', ')}`)
+  }
+  // Le tableau suivant est chargé et attend le toucher de l'enfant : on touche le gros bouton.
+  const partir = async (rang, nom) => {
+    await p.waitForFunction((r) => window.prologue && window.prologue.etat().rang === r && window.prologue.etat().pret, rang, { timeout: 240000 })
+    sansFautes()
+    const s = await shell()
+    console.log(`${nom} prêt ; bouton « ${s.bouton} »`)
+    await capture(`${nom}-entree`)
+    await p.click('#aller', { force: true })
+    return cadre(nom)
+  }
+
+  // Le jeu : l'île de Plume, le bateau d'Ondine au ponton.
+  await p.goto(base + 'index.html')
+  await p.waitForTimeout(1500)
+  for (let k = 0; k < 6 && !(await p.$('.adventure-dock')); k++) {
+    // L'écran d'accueil du jeu : on entre (le premier bouton), jusqu'à la carte.
+    const bouton = await p.$('.splash button, button.btn-primary')
+    if (bouton) await bouton.click()
+    await p.waitForTimeout(800)
+  }
+  const dock = await p.$('.adventure-dock')
+  verif(dock, 'pas de bateau sur l’île de Plume')
+  await dock.scrollIntoViewIfNeeded()
+  verif(!(await p.$('.dock-maquette')), 'la barre « Maquette » est là')
+  await capture('ile-bateau')
+  await Promise.all([p.waitForURL(/jouer\.html/), dock.click()])
+  await p.evaluate((v) => { location.hash = `vite=${v}&muet`; location.reload() }, vite)
+
+  // 1. La traversée et l'arrivée au quai : la lettre violette à lire.
+  let f = await partir(0, 'arrivee')
+  await f.waitForFunction(() => window.arrivee && window.arrivee.etat().lecture, null, { timeout: 240000 })
+  await rienDEssai(f, 'arrivée')
+  await capture('arrivee-lettre')
+  await f.click('#continuer')
+
+  // 2. La poste : la sacoche, puis les trois lettres au casier (la bonne case).
+  f = await partir(1, 'tri')
+  await f.waitForFunction(() => window.tri && window.tri.etat().pret, null, { timeout: 240000 })
+  await rienDEssai(f, 'poste')
+  const toucherTri = async (id) => { const o = await f.evaluate((x) => window.tri.ou(x), id); await p.mouse.click(o.x, o.y) }
+  await capture('poste-sacoche')
+  await toucherTri('sacoche')
+  await f.waitForFunction(() => window.tri.etat().sacochePortee, null, { timeout: 60000 })
+  for (let l = 1; l <= 3; l++) {
+    await f.waitForFunction(() => window.tri.etat().pret, null, { timeout: 60000 })
+    await toucherTri(await f.evaluate(() => window.tri.bonne()))
+    await f.waitForFunction((k) => window.tri.etat().lettres >= k, l, { timeout: 60000 })
+  }
+  await capture('poste-trie')
+
+  // 3. La tournée, jusqu'au choix du soir.
+  f = await partir(2, 'tournee')
+  const etat = () => f.evaluate(() => window.tournee.etat())
+  const pret = async () => {
+    await f.waitForFunction(() => window.tournee && (window.tournee.etat().pret || window.tournee.etat().lecture), null, { timeout: 240000 })
+    sansFautes()
+    return etat()
+  }
+  const toucher = async (vers, nom, dernier = false) => {
+    let e = await pret()
+    verif(e.ouverts.includes(vers), `${e.lieu} : « ${vers} » pas proposé (${e.ouverts.join(', ')})`)
+    await p.waitForTimeout(300)
+    const o = await f.evaluate((x) => window.tournee.ou(x), vers)
+    verif(o, `${vers} n'est pas dans l'écran`)
+    if (nom) await capture(nom)
+    await p.mouse.click(o.x, o.y)
+    if (dernier) return null
+    await f.waitForFunction(() => !window.tournee.etat().pret, null, { timeout: 5000 })
+    e = await pret()
+    console.log(`  ${vers} → ${e.lieu} ; livrées : ${e.livrees}`)
+    return e
+  }
+  const choisir = async (l) => {
+    const e = await pret()
+    if (e.choisie === l) return
+    const o = await f.evaluate((x) => window.tournee.lettre(x), l)
+    await p.mouse.click(o.x, o.y)
+    await f.waitForFunction((x) => window.tournee.etat().choisie === x, l, { timeout: 5000 })
+  }
+  await f.waitForFunction(() => window.tournee && window.tournee.etat().lecture, null, { timeout: 240000 })
+  await rienDEssai(f, 'tournée')
+  await capture('tournee-mot-de-margot')
+  await f.click('#continuer', { force: true })
+  await toucher('village.place')
+  await toucher('jouer:lettre-sous-le-banc')
+  const mot = await f.evaluate(() => { const b = document.querySelector('#mot-btn'); return b && !b.hidden && b.closest('#flottants') ? b.getBoundingClientRect().toJSON() : null })
+  verif(mot, 'le bouton du mot de Margot n’est pas posé sur l’image')
+  await capture('tournee-place')
+  await toucher('village.rue-de-mirabou')
+  await toucher('jouer:lettre-du-tilleul')
+  for (const [l, c] of Object.entries(BOITES)) { await choisir(l); await toucher(`case:livrer.${l.slice(-2)}:${c}`) }
+  await capture('tournee-rue')
+  await toucher('village.place')
+  await toucher('village.boulangerie')
+  await toucher('jouer:lettre-de-la-fenetre')
+  await toucher('jouer:remettre.recette')
+  await toucher('village.place')
+  await toucher('port.quai')
+  await toucher('jouer:lettre-des-caisses')
+  await toucher('port.bout-du-quai')
+  await toucher('jouer:lettre-du-filet')
+  await toucher('jouer:remettre.l8')
+  await toucher('port.quai')
+  await toucher('village.place')
+  await toucher('village.poste')
+  const e = await toucher('jouer:remettre.l7')
+  verif(e.ouverts.includes('option:dormir'), 'pas de choix du soir')
+  await toucher('option:dormir', 'tournee-choix-du-soir', true)
+  await p.waitForFunction(() => window.prologue.etat().fin, null, { timeout: 60000 })
+  sansFautes()
+  await capture('fin-du-prologue')
+  console.log(`OK : le prologue joué de bout en bout, ${n} captures dans ${dossier}`)
+  await b.close()
+  serveur.close()
+})().catch((err) => { console.error(err); process.exit(1) })
