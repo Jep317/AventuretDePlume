@@ -73,6 +73,18 @@ export function terrain(h: Hauteur, teinte: Teinte, z: Zone): Mesh {
   return m
 }
 
+/** La hauteur du terrain TEL QU'IL EST DESSINÉ par terrain(h, …, zone) : sur un grand pas, le maillage s'écarte de h
+ *  (jusqu'à un mètre et plus sur les pentes du lointain) ; ce qui y est posé doit suivre les triangles, pas h. */
+export function surMaillage(h: Hauteur, z: Zone): Hauteur {
+  return (x, zz) => {
+    const fx = (x - z.x0) / z.pas, fz = (zz - z.z0) / z.pas, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j
+    const H = (ii: number, jj: number) => h(z.x0 + ii * z.pas, z.z0 + jj * z.pas)
+    const a = H(i, j), b = H(i + 1, j), d = H(i, j + 1), e = H(i + 1, j + 1)
+    if ((i + j) % 2) return u + v <= 1 ? a + (b - a) * u + (d - a) * v : e + (d - e) * (1 - u) + (b - e) * (1 - v)
+    return v >= u ? a + (e - d) * u + (d - a) * v : a + (b - a) * u + (e - b) * v
+  }
+}
+
 // La couleur est portée par chaque copie (setColorAt) ; le matériau reste blanc, sinon elle compte deux fois
 // (couleur × couleur : rochers et sapins lointains presque noirs ; trouvé par la charte des matières, 21/12).
 // ─── Rochers et forêts lointaines ────────────────────────────────────────────────────────────────

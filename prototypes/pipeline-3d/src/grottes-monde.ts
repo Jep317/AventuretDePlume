@@ -11,7 +11,7 @@ import { Eau } from './eau'
 import { Accompagne, Penombre } from './penombre'
 import { nature as details } from './details'
 import { hexton } from './matieres'
-import { bosquet, rochers, semer, terrain, touffes } from './relief'
+import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
 import { BOUCHE_Z, CHEMIN, CHEMINS, NICHE, aZ, auSol, le_long, surParoi, RIVIERE_Y, RUISSEAU, SOMMET, SORTIE, cheminCorde, corde, galerie, hauteur, pres, riviereX, teinte } from './grottes-relief'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
@@ -33,8 +33,12 @@ export interface MondeEntree {
 export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
   const groupe = new Group()
   groupe.name = 'grottes.entree'
-  groupe.add(terrain(hauteur, teinte, { x0: -36, x1: 40, z0: -40, z1: 32, pas: 0.45 }))
-  groupe.add(terrain(hauteur, teinte, { x0: -300, x1: 300, z0: -300, z1: 200, pas: 5, trou: [-35, 39, -39, 31] }))
+  const FIN = { x0: -36, x1: 40, z0: -40, z1: 32, pas: 0.45 }, LARGE = { x0: -300, x1: 300, z0: -300, z1: 200, pas: 5, trou: [-35, 39, -39, 31] as [number, number, number, number] }
+  groupe.add(terrain(hauteur, teinte, FIN))
+  groupe.add(terrain(hauteur, teinte, LARGE))
+  // la hauteur telle que les deux terrains la dessinent (ce qui est posé au loin suit les grands triangles)
+  const hFin = surMaillage(hauteur, FIN), hLarge = surMaillage(hauteur, LARGE)
+  const dessine = (x: number, z: number) => (x > -35 && x < 39 && z > -39 && z < 31 ? hFin(x, z) : hLarge(x, z))
   const mer = new Mesh(new PlaneGeometry(1400, 1400), new MeshStandardMaterial({ color: '#4E9CC2', roughness: 0.35 }))
   mer.rotation.x = -Math.PI / 2
   mer.position.y = RIVIERE_Y - 6
@@ -126,10 +130,10 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
   const raide = (x: number, z: number) => Math.hypot(hauteur(x + 1, z) - hauteur(x - 1, z), hauteur(x, z + 1) - hauteur(x, z - 1)) / 2
   const loin = (x: number, z: number) => Math.hypot(x, z) > 18 && Math.abs(x - riviereX(z)) > 5 && hauteur(x, z) > -8 && hauteur(x, z) < 34
   groupe.add(details({
-    arbustes: T(semer(700, -60, 110, -140, 40, (x, z) => loin(x, z) && raide(x, z) < 0.9, 51), (i) => 1.2 + (i % 5) * 0.25),
-    amas: T(semer(260, -60, 110, -140, 40, (x, z) => loin(x, z) && raide(x, z) > 0.45, 52), (i) => 1.4 + (i % 4) * 0.4),
-    arbrisseaux: T(semer(260, -60, 110, -140, 40, (x, z) => loin(x, z) && raide(x, z) < 0.8, 53), (i) => 1.3 + (i % 5) * 0.2),
-  }, hauteur))
+    arbustes: T(semer(700, -60, 110, -140, 40, (x, z) => loin(x, z) && raide(x, z) < 0.55, 51), (i) => 1.2 + (i % 5) * 0.25),
+    amas: T(semer(260, -60, 110, -140, 40, (x, z) => loin(x, z) && raide(x, z) > 0.3 && raide(x, z) < 0.7, 52), (i) => 1.4 + (i % 4) * 0.4),
+    arbrisseaux: T(semer(260, -60, 110, -140, 40, (x, z) => loin(x, z) && raide(x, z) < 0.45, 53), (i) => 1.3 + (i % 5) * 0.2),
+  }, dessine))
   // au premier plan, sur les côtés : de petits buissons bas (rien sur l'axe caméra-bouche ni sur le chemin)
   groupe.add(details({
     arbustes: T(semer(40, -6, 9, -1, 10, (x, z) => sol(x, z) && Math.abs(x - 0.6 + (z - 7) * 0.05) > 2.2 && !surChemin(x, z, 0.9), 54), (i) => 0.35 + (i % 4) * 0.08),

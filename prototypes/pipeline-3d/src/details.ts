@@ -8,7 +8,7 @@
 //   - boisMort(liste, h)     : des branches tombées et des bûches couchées ;
 //   - fleurettes(liste, h)   : de petites taches de fleurs sauvages dans l'herbe.
 // Chaque sorte est UNE forme répétée (InstancedMesh) : des centaines d'éléments coûtent quelques appels de dessin.
-// Les couleurs viennent de la palette (src/matieres.ts). Une entrée de liste : [x, z, taille] ; la forme exacte
+// Sur un terrain à grand pas, donner surMaillage(h, zone) (relief.ts) au lieu de h. Les couleurs viennent de la palette (src/matieres.ts). Une entrée de liste : [x, z, taille] ; la forme exacte
 // (sorte, rotation, couleur) est tirée de la position : la même liste redonne la même image.
 import { BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, DodecahedronGeometry, Group, IcosahedronGeometry, InstancedMesh, Matrix4, MeshStandardMaterial, Object3D, Quaternion, Vector3 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -47,8 +47,10 @@ function semis(forme: BufferGeometry, liste: Liste, h: Hauteur, pose: (e: [numbe
   const M = new Matrix4(), q = new Quaternion(), Y = new Vector3(0, 1, 0), c = new Color()
   liste.forEach((e, i) => {
     const [x, z] = e, [bas, sx, sy, sz] = pose(e)
+    // sur une pente, le côté bas flotterait : on enfonce d'autant (la moitié de la largeur fois la pente)
+    const pente = Math.hypot(h(x + 0.3, z) - h(x - 0.3, z), h(x, z + 0.3) - h(x, z - 0.3)) / 0.6
     q.setFromAxisAngle(Y, hasard(x, z, 1) * 6.283)
-    M.compose(new Vector3(x, h(x, z) - bas, z), q, new Vector3(sx, sy, sz))
+    M.compose(new Vector3(x, h(x, z) - bas - Math.min(pente, 1.2) * 0.3 * Math.max(sx, sz), z), q, new Vector3(sx, sy, sz))
     m.setMatrixAt(i, M)
     m.setColorAt(i, c.setScalar(0.9 + hasard(x, z, 2) * 0.2))     // un peu plus clair ou plus sombre (blanc = la couleur de la forme)
   })

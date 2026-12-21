@@ -360,7 +360,10 @@ couleurs de la palette, forme tirée de la position : `arbustes` (boule, touffe 
 `boisMort` (bûche moussue, branche, brindilles), `fleurettes`. `nature({…}, hauteur)` pose tout d'un coup. Aux grottes :
 trois semis (près de la bouche ; pentes de la vallée et de la montagne, plus gros, éboulis sur les pentes raides ;
 premier plan sur les côtés, bas). *Règles* : rien sur la terrasse ni le chemin, rien de haut entre la caméra et la bouche ;
-le bois mort seulement sur le plat (couché sur une pente il flotte). Page : 3,6 Mo. *À reprendre* dans chaque lieu en plein
+le bois mort seulement sur le plat (couché sur une pente il flotte). *Piège* (Jérémie, 22 h 31 : « sur la montagne certains détails en flanc passent bizarre ») : le lointain est un terrain à
+pas de 5 m, dont les triangles s'écartent de `hauteur()` ; posés sur `hauteur()`, les détails flottaient ou s'enfonçaient.
+`surMaillage(h, zone)` (relief.ts) rend la hauteur des triangles dessinés ; `semis` enfonce aussi selon la pente ; au loin,
+seulement les pentes douces (éboulis entre 0,3 et 0,7). Page : 3,6 Mo. *À reprendre* dans chaque lieu en plein
 air (rive ouest, hutte, halte, berge aux saules) quand on y repasse.
 
 **Passer un lieu à la charte** (dans cet ordre) : la fonction `teinte` du relief (règle 4) ; les `rochers`, `bosquet`,
