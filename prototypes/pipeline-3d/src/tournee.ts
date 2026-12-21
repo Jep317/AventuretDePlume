@@ -40,6 +40,7 @@ import { ecrire } from './ecriteaux'
 import { ajouter as ajouterDecor, animer as animerDecor, lever, lire as lireDecor, placer as placerDecor, sorties as sortiesDecor, type Decor as DecorDecl, type Pose } from './decor'
 import { arrivee, depart, jalonner, lireLieu, Navigation, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { octets, rendu } from './rendu'
+import { detailsDuSol } from './sol-village'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
 import { Sautiller, VIF, Vivant, vivre } from './vie'
@@ -222,6 +223,8 @@ async function monterDecor(cle: string): Promise<Decor> {
   // Les noms des boîtes, les enseignes, les bras du poteau (fiches).
   ecrire(R.renderer, (id) => T.meubles.get(id))
   ranger(T, g)
+  const sol = detailsDuSol(cle)            // touffes, fleurettes, cailloux (charte des matières, lot V)
+  if (sol) g.add(sol)
   return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T }
 }
 async function decorDe(lieu: string): Promise<Decor> {

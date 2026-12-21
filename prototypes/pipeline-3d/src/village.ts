@@ -13,6 +13,7 @@ import { ajouter, animer, lever, lire, placer, sorties, type Pose, type Sortie }
 import { ELEMENTS } from '../../../src/adventure/histoire/monde'
 import { ecrire } from './ecriteaux'
 import { octets, rendu } from './rendu'
+import { detailsDuSol } from './sol-village'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import './page.css'
 
@@ -68,6 +69,8 @@ async function monter(nom: NomLieu): Promise<Lieu> {
   groupe.position.set(ou.en[0], 0, ou.en[1])
   groupe.rotation.y = ou.lacet
   for (const r of racines) groupe.add(r)
+  const sol = detailsDuSol(nom)            // touffes, fleurettes, cailloux (charte des matières, lot V)
+  if (sol) groupe.add(sol)
   R.monde.add(groupe)
   groupe.updateMatrixWorld(true)
   return { nom, T, poses, sorties: sorties(FICHIERS[nom]), racines, groupe }

@@ -49,6 +49,14 @@ def nappe(famille, a=1.0, z=2.0, taille=0.35, graine=0.0):
     return f
 
 
+def k_nappe(P, a=2.0, z=2.7, taille=1.6, graine=0.0):
+    """Le ton (k, fractionnaire) d'une nappe en chaque point : pour un sol POSÉ (pavés, dalles, planches) dont le
+    dessin (pièces, joints) reste à l'objet. Usage : k = k_nappe(P) ; une pièce sur trois k - 0,25 ; les joints
+    k - 0,8 (un ton au plus entre voisins) ; puis ton(famille, k). Charte, README § 9 (lot V, 21/12)."""
+    # une seule octave (grandes taches) et des pas de 1/8 de ton, invisibles à l'œil : l'image reste légère
+    return np.round((a + (z - a) * _doux(bruit(P, taille, graine))) * 8) / 8
+
+
 def pierre(taille=0.3, mousse=0.0, haut=None, graine=0.0):
     """La pierre de l'île (bouche des grottes, piles, murets, rochers) : taches douces entre les tons 1 et 2, le
     dessous un ton plus sombre ; `mousse` (0 à 1) : de la mousse (herbe, ton 1) sur les faces du haut au-dessus de

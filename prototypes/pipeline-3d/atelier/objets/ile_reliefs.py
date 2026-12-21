@@ -6,14 +6,16 @@
 import numpy as np
 
 from fabrique.base import Bo, Cy, E, V
+from fabrique.matieres import hexton
 from fabrique.ouvrage import Objet
 
 
 def decrire():
     o = Objet('ile_reliefs', 'Le relief de l\'île au loin', image=1024, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(roche='#9C958A', roche2='#B8AFA0', roche3='#837C72', foret='#4C8A4C', foret2='#3F7A45', pente='#6FA457',
-                   colline='#8DBB6A', colline2='#7AAE5C', pre='#A9CE84', eau='#BFE3F2', ecume='#F2FAFD', neige='#F4F1EA')
+    # Charte des matières (README § 9, lot V) : pierre, sapin, herbe, eau, neige de la palette.
+    K = o.couleurs(roche=hexton('pierre', 1.6), roche2=hexton('pierre', 2.1), roche3=hexton('pierre', 1.3), foret=hexton('sapin', 1.8), foret2=hexton('sapin', 1.4), pente=hexton('herbe', 1.3),
+                   colline=hexton('herbe', 2.0), colline2=hexton('herbe', 1.7), pre=hexton('herbe', 2.6), eau=hexton('eau', 3.0), ecume=hexton('neige', 3.0), neige=hexton('neige', 2.8))
     m = dict(maille=0.35)
     g = np.random.default_rng(11)
     # Les montagnes : un cône de roche (le sommet), posé sur une large base boisée.

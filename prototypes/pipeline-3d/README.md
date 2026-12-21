@@ -371,6 +371,17 @@ air (rive ouest, hutte, halte, berge aux saules) quand on y repasse.
 `touffes` du lieu avec `ton(…)` ; les peintures des objets (`pierre()`, `bois(axe)`, `planche(axe)`,
 `ecorce_bouleau()`, `feuillage()`) ; puis comparer avant/après sur les mêmes cadrages et ne garder que si c'est plus beau.
 
+**Lot V, le village et le quai passés à la charte (21/12, « oui, partout »).** Les sols posés (pavés, dalles, planches)
+gardent leur dessin, mais leurs tons viennent d'une nappe : `k_nappe(P, a, z, taille)` (atelier/fabrique/matieres.py) rend
+le ton en chaque point, une pièce sur trois un quart de ton plus sombre, les joints 1 à 1,3 ton plus bas (un trait de
+forme, pas un grain). `k_nappe` n'a qu'une octave et des pas de 1/8 de ton : une image en grandes taches se compresse
+bien (sans cela, place_sol pesait six fois plus). Ton ajouté à la palette : **`pave`** (pierre taillée, plus chaude que
+`pierre`, pour les rues et places ; la face des quais reste `pierre`). Les petits détails des sols du village
+(`src/sol-village.ts`, commun à village.ts et tournee.ts) : herbe au pied des murs, des arbres, des réverbères, le long des
+bordures, quelques brins entre les pavés loin du milieu, fleurettes et buissons dans l'herbe, rien là où l'on joue.
+Propre au lieu : les lignes de pied de façade (coordonnées des fichiers de décor). Poids : +1 % (quai, arrivée) à +4 %
+(village).
+
 ## Carnet : ce que chaque tableau a appris
 
 **Tableau 1, la poste (20 décembre)**. Annoncé propre : peau 0 traversée sur 612 images, pince sur
