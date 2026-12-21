@@ -304,6 +304,49 @@ une image sur quatre » cité ici avant le 21 décembre n'existe dans aucun outi
 Le donneur tend de la main qui est du côté du receveur (Barnabé, à gauche de Plume, tend de la main
 gauche).
 
+## 9. Les matières du décor : la charte (21/12, PROPOSÉE, attend le oui de Jérémie)
+
+Jérémie (21/12 22 h 03, aux grottes) : « les textures sont plus nombreuses mais pas forcément harmonieuses ». Inventaire
+au 21/12 : 687 teintes différentes écrites en dur dans `atelier/objets/*.py` et `src/*.ts`, dont 107 verts, 190 bruns,
+124 gris et blancs ; chaque relief recopie ses tons (`grottes-relief.ts`, `riviere-relief.ts`, `_hutte.py`), chaque objet
+invente les siens, et quatre peintures de pierre ou de bois coexistent (`_grottes.roche`, `_poutres.bois_vieux`,
+`_village.planches`, `_quai.lattes`). Ce qui se voit (captures des grottes et de la halte) : trois registres mélangés
+dans une image (terrain à facettes en patchwork de deux tons contrastés, roche peinte à grain serré et lichens en
+points, rochers posés tout bruns et sombres, feuillus vert citron à côté de buissons vert sombre). Planche :
+`/mnt/project-files/aventure/textures/charte-matieres.jpg`.
+
+**Les règles** (tout décor, tout objet du décor ; les personnages et le vestiaire gardent leur grain à eux) :
+
+1. **Une palette, des rampes.** `scene/palette.json` : une famille par matière (herbe, feuillage, sapin, terre, pierre,
+   bois, planche, bouleau, sable, eau, neige, toit, fleur), quatre tons de l'ombre au clair. Une matière naturelle prend
+   ses tons là, par `ton(famille, k)` (TS : `src/matieres.ts` ; atelier : `atelier/fabrique/matieres.py`). Pas de nouvel
+   hex pour une pierre, une herbe, un bois. Les objets fabriqués par les habitants (volets, enseignes, étals) gardent leurs
+   couleurs à eux, mais leurs bois et leurs pierres viennent de la palette.
+2. **Un seul registre : facettes douces.** Les formes sont à facettes ; les couleurs sont de grandes taches douces
+   (20 cm à quelques mètres selon la taille de l'objet). Le détail d'un décor vient de la **forme** (plus de pièces,
+   bords cassés, objets posés), jamais d'un grain serré, de fissures fines ou de lichens en points. Deux voisins ne
+   diffèrent pas de plus d'un ton de rampe.
+3. **Une même matière se rend partout pareil.** Les rochers semés (`rochers()`), la bouche des grottes, les piles du pont,
+   les murets : la même pierre (`pierre()` / `ton('pierre', …)`). Même chose pour le bois et l'herbe des touffes.
+4. **Le terrain glisse, il ne clignote pas.** Pas de couleur tirée au hasard entre deux tons contrastés par triangle :
+   `nappe(famille, bruit)` (grande échelle) et `pente(bruit, pente)` (herbe → terre → pierre, bords fondus) ; un chemin =
+   un ton de `terre` ou de `sable`.
+5. **Trois plans.** Près : la rampe entière. Moyen : tons 1-2. Loin (collines, montagnes) : deux tons et la brume
+   (`lointain(couleur, distance)`), qui pousse aussi le relief au fond.
+6. **Hiérarchie de couleur.** Personnages > objets à toucher > décor proche > lointain : le décor est moins saturé que
+   les personnages. Sans désigner la réponse : tous les objets d'un même choix ont le même traitement.
+7. **Le violet est réservé à l'histoire** (lettre, tache, lueur) : jamais dans le décor.
+8. **Végétation.** Feuillage plus sombre que l'herbe (on lit les arbres sur la prairie) ; touffes un demi-ton plus claires
+   que le sol, pas plus vives ; fleurs : quelques points de `fleur`, jamais en tapis.
+
+**Revenir en arrière.** Un lieu passe à la charte dans un commit à lui (« charte : <lieu> ») ; la page des liens garde la
+carte d'avant (« avant la charte ») tant que Jérémie n'a pas choisi. Aucun décor existant n'a été changé par cette
+section : `src/matieres.ts` et `atelier/fabrique/matieres.py` ne sont encore utilisés par aucun lieu.
+
+**Passer un lieu à la charte** (dans cet ordre) : la fonction `teinte` du relief (règle 4) ; les `rochers`, `bosquet`,
+`touffes` du lieu avec `ton(…)` ; les peintures des objets (`pierre()`, `bois(axe)`, `planche(axe)`,
+`ecorce_bouleau()`, `feuillage()`) ; puis comparer avant/après sur les mêmes cadrages et ne garder que si c'est plus beau.
+
 ## Carnet : ce que chaque tableau a appris
 
 **Tableau 1, la poste (20 décembre)**. Annoncé propre : peau 0 traversée sur 612 images, pince sur
