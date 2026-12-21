@@ -9,10 +9,12 @@
 // « sur » + « accroche » : l'objet est accroché à un autre (son id) au point déclaré par l'atelier (o.accroche) et le
 // suit (le drapeau d'une boîte aux lettres, une lettre coincée dans le tilleul) ; « en » est alors ignoré.
 // Un fichier de décor peut aussi dire ses sorties (lot H, pour la navigation) : { decor: [...], sorties: [...] }.
+// « etats » (lot TP, la poste la nuit de la tempête) : les états du lieu où l'objet se montre (« nuit », « matin ») ;
+// sans « etats », il est toujours là. La page choisit l'état avec montrer(poses, etat).
 import { Matrix4, Vector3, type Quaternion } from 'three'
 import type { DefTableau, FicheObjet, Objet, Tableau } from './tableau'
 
-export interface Decor { objet: string; en: [number, number]; y?: number; lacet?: number; echelle?: number; scene?: string; id?: string; sur?: string; accroche?: string
+export interface Decor { objet: string; en: [number, number]; y?: number; lacet?: number; echelle?: number; scene?: string; id?: string; sur?: string; accroche?: string; etats?: string[]
   /** Posé sur le terrain du lieu (lot RP) : la page qui tire le relief (src/relief.ts) lève l'objet à la hauteur du sol en `en`
    *  (`y` s'y ajoute). `flotte` : il suit la marée (src/eau.ts, flotter) ; `tirant` : de combien il s'enfonce sous sa flottaison. */
   terrain?: boolean; flotte?: boolean; tirant?: number
@@ -78,6 +80,11 @@ export function animer(liste: Pose[], t: number, decale?: (p: Pose) => [number, 
       o.position.set(d.en[0] + dx, y, d.en[1] + dz)
     }
   }
+}
+
+/** Montre ce qui appartient à l'état `etat` du lieu (et ce qui est de tous les états), cache le reste. */
+export function montrer(liste: Pose[], etat: string): void {
+  for (const p of liste) p.o.racine.visible = !p.d.etats || p.d.etats.includes(etat)
 }
 
 /** Le sens d'un objet accroché (fiche.accroches, atelier o.accroche) : son dessus (+y) sur la normale, son haut (-z) sur « haut ». */
