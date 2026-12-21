@@ -1,5 +1,5 @@
 import { indexOf } from './etat'
-import type { Case, Histoire, Pas } from './types'
+import type { Case, Etat, Histoire, Pas } from './types'
 
 /**
  * Du doigt de l'enfant à l'issue d'un geste.
@@ -34,5 +34,20 @@ export function issueAt(h: Histoire, pas: Geste, caseId: string): string {
   if (!casesOf(h, pas).some((c) => c.id === caseId)) throw new Error(`Case inconnue : ${caseId}`)
   const issue = caseId === bonne ? pas.issues.find((o) => !o.aide) : pas.issues.find((o) => o.aide)
   if (!issue) throw new Error(`Aucune issue pour la case ${caseId}`)
+  return issue.id
+}
+
+/**
+ * Un défi « ordre » : l'enfant apporte un élément (un nom écrit sur la chose qu'il porte) ; il est
+ * juste s'il est l'élément de l'ordre au rang suivant, d'après le fait `rang` du geste (combien sont déjà posés).
+ * Rend l'issue qui fait avancer, ou l'aide. L'écran dit seulement quel élément l'enfant a apporté.
+ */
+export function issueInOrder(h: Histoire, etat: Etat, pas: Geste, element: string): string {
+  const attendu = pas.defi ? indexOf(h).defis.get(pas.defi)?.attendu : undefined
+  if (attendu?.type !== 'ordre' || !pas.rang) throw new Error(`Ce geste ne suit pas un ordre : ${pas.sur}`)
+  if (!attendu.elements.includes(element)) throw new Error(`Élément inconnu : ${element}`)
+  const deja = Number(etat.faits[pas.rang] ?? 0)
+  const issue = attendu.elements[deja] === element ? pas.issues.find((o) => !o.aide) : pas.issues.find((o) => o.aide)
+  if (!issue) throw new Error(`Aucune issue pour ${element}`)
   return issue.id
 }

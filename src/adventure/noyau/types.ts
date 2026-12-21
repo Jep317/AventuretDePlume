@@ -215,7 +215,11 @@ export type Pas =
    * Un geste de l'enfant. Chaque geste glissé a un équivalent en deux touchers.
    * `sur` : un élément du décor, ou un personnage (remettre en main propre, là où il se trouve).
    */
-  | { t: 'geste'; geste: TypeGeste; sur: string; objet?: string; defi?: string; issues: Issue[] }
+  /**
+   * `rang` (défi « ordre ») : le fait qui compte ce qui est déjà posé ; la chose apportée est juste si c'est
+   * l'élément de l'ordre à ce rang (voir noyau/gestes.ts, `issueInOrder`).
+   */
+  | { t: 'geste'; geste: TypeGeste; sur: string; objet?: string; defi?: string; rang?: string; issues: Issue[] }
   | { t: 'choix'; options: { id: string; bouton: string; si?: Condition; effets?: Effet[] }[] }
   | { t: 'effets'; effets: Effet[] }
   /** Une réplique ou un texte qui reste à écrire : le vérificateur le liste, personne ne l'invente. */

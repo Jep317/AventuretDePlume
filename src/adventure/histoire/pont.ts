@@ -27,6 +27,8 @@ export const MOMENTS_PONT: Moment[] = [
       { t: 'dit', qui: 'firmin', texte: 'Un pont ? Moi je fais ça en une heure !' },
       { t: 'dit', qui: 'augustin', texte: 'Toi, tu vas encore boucher ma rivière avec ton barrage !' },
       { t: 'temps', montre: 'Plume regarde l’un, puis l’autre ; elle hésite' },
+      // P2 (Jérémie, 21/12 : validée pour l'essai, vue en jeu). Le choix se fait en touchant Augustin ou Firmin.
+      { t: 'dit', qui: 'plume', texte: 'Qui est-ce que j’aide ?', consigne: true, cle: 'P2' },
       { t: 'effets', effets: [{ evenement: 'pont.decouvert' }, { apprendre: 'dispute.augustin-firmin' }] },
     ],
   },
@@ -50,6 +52,8 @@ export const MOMENTS_PONT: Moment[] = [
     ancre: 'pont',
     si: { tous: [{ evenement: 'pont.decouvert' }, { fait: 'pont.etat', vaut: 'emporte' }] },
     pas: [
+      // P3
+      { t: 'dit', qui: 'augustin', texte: 'Mes cinq enfants ont écrit leur nom sur les planches. La notice dit dans quel ordre les poser.' },
       { t: 'temps', montre: 'Plume s’approche du poteau et regarde la notice' },
       { t: 'defi', defi: 'notice-du-pont' },
       { t: 'effets', effets: [{ evenement: 'notice.lue' }] },
@@ -78,9 +82,12 @@ export const MOMENTS_PONT: Moment[] = [
         sur: 'pont',
         objet: 'planche',
         defi: 'notice-du-pont',
+        // La planche apportée (son prénom) est jugée au rang suivant : noyau/gestes.ts, issueInOrder.
+        rang: 'pont.planches',
         issues: [
           { id: 'bonne', montre: 'Augustin cloue (toc toc)', effets: [{ poser: 'planche' }, { ajouter: 'pont.planches', de: 1 }, { evenement: 'planche.posee' }] },
-          { id: 'mauvaise', aide: true, montre: 'la planche glisse, tombe doucement à l’eau, Firmin la renvoie d’un coup de queue ; Plume se gratte la tête' },
+          // P5
+          { id: 'mauvaise', aide: true, montre: 'la planche glisse, tombe doucement à l’eau, Firmin la renvoie d’un coup de queue ; Plume se gratte la tête', dit: { qui: 'augustin', texte: 'Pas celle-là. Relis bien la notice.' } },
         ],
       },
     ],
@@ -453,6 +460,31 @@ function navette(id: string, lieu: string, sur: string, vers: string): Moment[] 
   const effets: Effet[] = [{ aller: vers }]
   return [{ id, tranche: C, lieu, fois: 'repetable', si, quand: { repere: 'maree-haute' }, pas: [{ t: 'geste', geste: 'toucher', sur, issues: [{ id: 'part', effets }] }] }]
 }
+
+/**
+ * Les répliques du pont dites en passant (validées pour l'essai par Jérémie le 21/12, « on verra ça en jeu ») :
+ * P1 en arrivant au pont ; P15 devant le râtelier, la première fois ; P4 tour à tour à chaque bonne planche
+ * (avant-dernière : « Plus que deux ! » n'est dit que quand il en reste deux) ; E1 à E5, une phrase d'Augustin sur
+ * l'enfant dont la planche vient d'être posée (une seule par planche) ; E6 quand le pont est réparé.
+ */
+export const PAROLES_PONT = {
+  arrivee: { qui: 'plume', texte: 'Allons voir le pont !' },
+  prendre: { qui: 'plume', texte: 'Je prends une planche.' },
+  toc: ['Et toc !', 'Encore une !'],
+  plusQueDeux: 'Plus que deux !',
+  enfants: {
+    leo: 'Léo, c’est mon grand. Il voudrait déjà faire tourner le moulin tout seul.',
+    lola: 'Lola grimpe partout. Hier, elle était sur le toit du moulin !',
+    lili: 'Lili ne dit pas grand-chose, mais elle dessine très bien les nuages.',
+    lino: 'Lino ? S’il manque de la confiture, c’est lui.',
+    lulu: 'Et Lulu, la plus petite. Elle applaudit tout ce qui bouge.',
+  } as Record<string, string>,
+  repare: [
+    { qui: 'lola', texte: 'Hourra !' },
+    { qui: 'lino', texte: 'On peut sauter dessus ?' },
+    { qui: 'augustin', texte: 'Lino !' },
+  ],
+} as const
 
 const P3_RADEAU = 'Mets les quatre troncs côte à côte. Attache-les avec deux tours de corde. Quand c’est solide, pousse le radeau dans l’eau.'
 const P3_PLAN = 'Un barrage arrête l’eau. Mais si on laisse un passage sur le côté, une passe, l’eau continue de couler. La roue du moulin peut tourner, et le lac reste plein.'
