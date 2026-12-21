@@ -463,6 +463,37 @@ mène au tableau de la poste. Construit en réunissant Margot, les objets du qua
 - *Limites* : le saut est une translation en arc avec « accroupir » (pas de vrai saut) ; Plume et Margot ne
   marchent pas ; la poche n'existe pas (la lettre apparaît dans la main) ; aucune loutre.
 
+**Personnage 4, Ondine la loutre, et le bateau en mer (21 décembre, lot E)**. `atelier/personnages/ondine.py`
+(partie de `barnabe.py` : mammifère debout, plus petite et fine), 26 essais propres sur 26 (des plis « à voir »
+comme chez les autres), tableau de la pomme `scene/pomme-ondine.json` propre.
+Tableau contrôlé `scene/ondine-barre.json` (page `barre.html`, `PAGE=barre`) : en mer, Ondine tient la barre de la
+main gauche, montre, acquiesce, salue ; Plume sur le pont avant sursaute, se réjouit, s'incline, salue ; chacune parle
+à son tour et regarde l'autre. Propre : peau 0 traversée sur 540 images, paume sur la poignée 0,0 cm.
+
+- *Généralisé* : le geste **`tenir`** (`src/tenir.ts`) : une main garde une prise `paume` d'un meuble (paume
+  par-dessus, doigts refermés par `fermeturePour`) pendant que chacun joue des mouvements de la bibliothèque
+  (`joue` : une pose se dose de `de` à `a`, un geste se lit depuis `de`), parle à son rythme et regarde qui parle
+  (`parle`, `vers` : un personnage ou « spectateur » ; le regard glisse en 0,6 s). C'est le geste de toute scène de
+  dialogue où quelqu'un tient une chose fixe. Les **places** d'un meuble (`o.place('barreur', en, lacet, main=)`,
+  `fiche.places`) et un personnage posé à une place (`"sur": "bateau", "place": "barreur"`). Un meuble **levé**
+  (`"y"` dans un tableau, lu aussi par `pose`) : le bateau à flot dont on met le pont au niveau du sol, pour que
+  le contrôle du sol (y = 0) vaille sur le pont.
+- *Propre à elle* : la marinière à rayures de travers (peinte par la hauteur, pas `rayures` qui fait des bandes
+  autour d'un axe), le foulard peint, le béret en morceau à part (non surveillé), les **moustaches en morceau
+  assemblé** (trop fines pour la fusion), la queue épaisse en cône, `penche_bassin` 0,7 (sinon sa main touche sa
+  cuisse penchée), `ecart_bras` 49°, rythme de parole 0,85 (« rêveuse »).
+- *Défaut de ressource corrigé à la source* : le bateau était trop petit pour porter une loutre debout et Plume
+  (signalé par le lot C) ; agrandi de moitié (2,4 m, cabine plus haute et avancée, mât 1,15 m), pont toujours 10 cm
+  sous le quai. Le quai et l'arrivée le placent 15 cm plus au large (`en` z -1,58) ; l'arrivée reste propre et le
+  robot la joue jusqu'au bout. La caméra « bateau » de `quai.ts` vise encore l'ancienne place (lot A).
+- *Ce qui a coûté* : placer la barreuse : une barre droite qui part du gouvernail croise son dos, sa queue ou sa
+  cuisse. Méthode : mesurer la main au repos de la barreuse (`mainLibre`), mettre la poignée 6 cm devant et 5 cm
+  au-dessus, la tourner vers la proue (lacet 1,2 : la barre passe sur son côté, la queue vers la poupe), puis
+  faire juger par le contrôle. Règle : **une chose fixe que l'on tient se place depuis la main au repos**.
+- *Limites* : la barre ne bouge pas (pas de coup de barre) ; la poignée est taillée pour la main d'Ondine (une
+  autre barreuse demande de recalculer `POIGNEE`) ; Plume reste à sa place (pas de saut ici) ; aucune réplique écrite
+  (le lot C les met, après relecture de Jérémie).
+
 ## Ce qui est commun, ce qui est propre à un personnage
 
 - **Commun** (aucun nom de personnage dedans) : toute la fabrique, la bibliothèque de mouvements,

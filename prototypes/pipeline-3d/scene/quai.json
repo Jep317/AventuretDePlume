@@ -4,7 +4,7 @@
   "meubles": [
     { "id": "decor", "objet": "quai", "en": [0, 0] },
     { "id": "caisses", "objet": "caisses", "en": [0.85, -0.55], "lacet": -0.35 },
-    { "id": "bateau", "objet": "bateau_loutres", "en": [-0.35, -1.43] }
+    { "id": "bateau", "objet": "bateau_loutres", "en": [-0.35, -1.58] }
   ],
   "objets": [
     { "id": "lettre", "objet": "lettre_violette", "sur": "caisses", "en": [0, 0.02] }

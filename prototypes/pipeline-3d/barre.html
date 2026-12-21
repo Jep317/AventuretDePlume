@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ondine à la barre</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D : Ondine la loutre de mer, en marinière, mène le bateau des loutres en mer, une main sur la barre ; elle montre l'île, salue et parle avec Plume, debout sur le pont avant. Scène de dialogue animée, contrôlée sans traversée.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <span class="groupe">
+        <button data-vue="large">En mer</button><button data-vue="ondine">Ondine</button><button data-vue="plume">Plume</button><button data-vue="main">La barre</button>
+      </span>
+      <span class="groupe"><button id="pause">Pause</button><button data-voir="volumes">Volumes</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/barre.ts"></script>
+  </body>
+</html>
