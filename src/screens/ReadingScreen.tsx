@@ -424,7 +424,11 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
                 segStartAt.current = performance.now()
               },
             })
-          : listenPronunciada((samples, _info, times) => segmentRef.current(samples, times), onState, { onStart: () => (segStartAt.current = performance.now()) })
+          : listenPronunciada((samples, _info, times) => segmentRef.current(samples, times), onState, {
+              // Déchiffrage lent (sons d'enfant du 21/12 : prénom, préparer, gratter) : coupé à 4 s, le mot arrivait en deux.
+              maxSec: 6,
+              onStart: () => (segStartAt.current = performance.now()),
+            })
       armNudge()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

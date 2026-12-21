@@ -7,7 +7,7 @@ import TARGETS from '../data/pronunciada-targets.json'
 import { piegesOf } from '../data/lectures'
 import { Segmenter, type SegmentInfo } from './segmenter'
 import { confused, type ConfuseOptions } from './confusions'
-import { soundOutside, sustained } from './voicing'
+import { soundOutside, sustained, voicedTime } from './voicing'
 import { findFault, fmtLlr, gains, LIMITS, type Fault } from './decide'
 
 export { fmtLlr }
@@ -394,6 +394,8 @@ export function noiseFault(m: { word: number; outside: number; held: number }, p
 
 /** Un piège de longueur différente gagne s'il obtient nettement une meilleure note que le mot. */
 export const TRAP_MARGIN = 0.03
+/** Voix chantée (voicing.ts, voicedTime) sous laquelle un morceau de mot est un bruit. */
+export const MIN_VOICED_TIME = 0.12
 
 /**
  * Le morceau sans ses silences : 0,1 s gardé avant la voix, 0,25 s après. Un mot court est noté
@@ -441,6 +443,10 @@ export async function scoreWord(samples: Float32Array, word: string, opts: { ret
   if (!ready || !t) return null
   const w = t.words[0]
   const x = trimSilence(samples)
+  // Grincement, toux, souffle : presque pas de voix chantée. Ni analysé, ni validé, ni compté comme essai raté.
+  const voiced = voicedTime(x)
+  if (voiced < MIN_VOICED_TIME)
+    return { ok: false, prob: 0, omitted: false, phones: [], fault: { kind: 'bruit', label: `pas de voix (${voiced.toFixed(2).replace('.', ',')} s de voix chantée)`, llr: 0 } }
   const cmp = comparing()
   const { cf, same, other } = confuseWord(word, w, { contrast: true })
   // Lettre muette, 2e regard : le mot avec ce son obligatoire (le son facultatif de B le voit mal sur une
