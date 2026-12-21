@@ -11,7 +11,7 @@
 #   chapeau 'noeud' | 'casquette' | 'bonnet_nuit' | 'fleur' | None (morceau à part, non surveillé)
 import numpy as np
 
-from fabrique.base import SIDES, C, E, Ry, Rz, V, Xl, Yu, Zf, ellipse, euler
+from fabrique.base import SIDES, C, E, Ry, Rz, V, Xl, Yu, Zf, ellipse, euler, piqure, poil_sur, trame_sur, tricot_sur
 from fabrique.ouvrage import Personnage
 
 
@@ -34,7 +34,8 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, k=0.8, ecran=N
     base = dict(fur='#A8A29C', furDark='#7E7770', cream='#F3E6D6', nose='#E58A98', pink='#F2AFB5', earIn='#F2AFB5',
                 ink='#2D2330', eye='#FFFDF6', iris='#3A2A20', irisLight='#6A4A36', pupil='#100A08', bouche='#7A3333',
                 habit='#E7849A', habitDeep='#C9637B', motif='#FFFFFF', col='#FFFFFF', echarpe='#F2C542', echarpeDeep='#D9A21E',
-                chapeau='#D6404E', chapeauDeep='#A82E3B', cerne='#5E5852', pantalon='#6B5A4A')
+                chapeau='#D6404E', chapeauDeep='#A82E3B', cerne='#5E5852', pantalon='#6B5A4A',
+                pad='#D98A95', couture='#FFF6E8', bouton='#E3B544', piece='#B89A6A')
     base.update(couleurs)
     K = p.couleurs(**base)
     M = p.bipede(cheville=r(0.04), hanche=(r(0.08), r(0.04)), cuisse=r(0.14), jambe=r(0.14), taille=r(0.14), cou=r(0.2), epaule=(r(0.15), r(0.15)),
@@ -49,44 +50,125 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, k=0.8, ecran=N
     TAILLE_Y = HIPS[1] + r(0.06)
     COL_Y = NECK[1] - r(0.04)
 
+    # Le grain des matières (base.py) : poil fin et mèches, tissu, tricot, coutures en pointillés.
+    PAS_POIL = r(0.0032)
+
+    def fourrure(P, col, masque=None, axe=None, force=0.22):
+        return poil_sur(col, P, masque, pas=PAS_POIL, long=4.0, force=force, axe=axe)
+
+    def peau(P, col, masque=None):
+        """La peau rose des mains, des pieds, de la queue de souris : un grain très fin, des petits plis."""
+        col = poil_sur(col, P, masque, pas=r(0.0016), long=1.0, force=0.07)
+        return col
+
+    def fleurettes(P, col, masque):
+        q = P / r(0.034)
+        q[:, 0] += 0.5 * (np.round(q[:, 1]) % 2)
+        x, y = q[:, 0] - np.round(q[:, 0]), q[:, 1] - np.round(q[:, 1])
+        rr, a = np.hypot(x, y), np.arctan2(y, x)
+        col[masque & (rr < 0.2 * (0.6 + 0.4 * np.cos(5 * a)))] = K['motif']
+        col[masque & (rr < 0.06)] = K['chapeau']
+        return col
+
     def motif(P, col, masque):
-        """Le motif de la tenue sur les points `masque` : pois, rayures de travers ou rien."""
+        """Le motif de la tenue sur les points `masque` : pois, rayures, fleurettes, carreaux ou rien."""
         m = tenue.get('motif')
         if m == 'pois':
             q = P / r(0.045)
+            q[:, 0] += 0.5 * (np.round(q[:, 1]) % 2)             # en quinconce
             d = np.hypot(q[:, 0] - np.round(q[:, 0]), q[:, 1] - np.round(q[:, 1]))
             col[masque & (d < 0.22)] = K['motif']
         elif m == 'rayures':
             u = (P[:, 1] / r(0.03)) % 1.0
             col[masque & (np.abs(u - 0.5) < 0.2)] = K['motif']
+        elif m == 'fleurettes':
+            col = fleurettes(P, col, masque)
+        return col
+
+    def vichy(P, col, masque):
+        """Des carreaux fins (la chemise de Milo) : deux réseaux de bandes qui se croisent."""
+        a = ((P[:, 0] + P[:, 2]) / r(0.012)) % 1.0 < 0.4
+        b = (P[:, 1] / r(0.012)) % 1.0 < 0.4
+        f = np.where(a & b, 0.86, np.where(a | b, 0.93, 1.0))
+        col[masque] *= f[masque][:, None]
+        return col
+
+    def coudre(col, m):
+        col[m] = K['couture']
         return col
 
     def habit(P, corps=True):
         genre = tenue['genre']
-        col = np.tile(K['habit'], (len(P), 1))
-        col = motif(P, col, np.ones(len(P), bool))
+        n = len(P)
+        col = np.tile(K['habit'], (n, 1))
+        col = motif(P, col, np.ones(n, bool))
+        tout = np.ones(n, bool)
+        devant = P[:, 2] > 0
+        long_ = P[:, 0] + P[:, 2]
         if genre == 'salopette':               # chemise au-dessus de la bavette, salopette dessous, deux bretelles
             haut = P[:, 1] > WAIST[1] + r(0.07)
-            col[haut] = K['habitDeep']
+            bavette = (P[:, 1] > WAIST[1] - r(0.02)) & (P[:, 1] < WAIST[1] + r(0.07)) & (np.abs(P[:, 0]) < r(0.075)) & devant
+            chemise = haut | ((P[:, 1] > WAIST[1] - r(0.02)) & ~bavette & (P[:, 1] <= WAIST[1] + r(0.07)))
+            col[chemise] = K['habitDeep']
+            bret = np.zeros(n, bool)
             for s in (1, -1):
-                col[haut & (np.abs(P[:, 0] - s * r(0.055)) < r(0.016))] = K['habit']
-            bavette = (P[:, 1] > WAIST[1] - r(0.02)) & (P[:, 1] < WAIST[1] + r(0.07)) & (np.abs(P[:, 0]) < r(0.075)) & (P[:, 2] > 0)
-            col[(P[:, 1] > WAIST[1] - r(0.02)) & ~bavette & (P[:, 1] <= WAIST[1] + r(0.07))] = K['habitDeep']
-            for s in (1, -1):                      # les boutons des bretelles
-                col[(np.hypot(P[:, 0] - s * r(0.055), P[:, 1] - WAIST[1] - r(0.06)) < r(0.011)) & (P[:, 2] > 0)] = K['col']
-        if genre == 'robe':                        # ceinture plus foncée à la taille
-            col[np.abs(P[:, 1] - TAILLE_Y - r(0.06)) < r(0.008)] = K['habitDeep']
-        if genre == 'pull':                        # côtes du bas du pull
-            col[np.abs(P[:, 1] - TAILLE_Y) < r(0.012)] = K['habitDeep']
-        if corps and tenue.get('col'):                       # un col blanc arrondi
+                bret |= haut & (np.abs(P[:, 0] - s * r(0.055)) < r(0.016))
+            col[bret] = K['habit']
+            jean = ~chemise | bret
+            col = trame_sur(col, P, jean, pas=r(0.0022), force=0.09, serge=True)
+            col = vichy(P, col, chemise & ~bret)
+            col = trame_sur(col, P, chemise & ~bret, pas=r(0.0016), force=0.05)
+            # la poche de la bavette, cousue de fil orange ; la double couture du bord de la bavette
+            px, py = np.abs(P[:, 0]), P[:, 1] - WAIST[1]
+            poche = devant & (px < r(0.038)) & (py > r(0.0)) & (py < r(0.042))
+            col[poche] *= 0.9
+            col = coudre(col, devant & (piqure(px - r(0.034), py, r(0.0011)) | piqure(py - r(0.038), px, r(0.0011))) & (py > -r(0.002)) & (py < r(0.042)) & (px < r(0.036)))
+            col = coudre(col, bavette & (piqure(px - r(0.068), py, r(0.0011)) | piqure(py - r(0.062), px, r(0.0011))))
+            for s in (1, -1):                      # coutures des bretelles et boutons dorés, avec un reflet
+                col = coudre(col, haut & piqure(np.abs(P[:, 0] - s * r(0.055)) - r(0.011), P[:, 1], r(0.0009)))
+                db = np.hypot(P[:, 0] - s * r(0.055), P[:, 1] - WAIST[1] - r(0.06))
+                col[devant & (db < r(0.011))] = K['bouton']
+                col[devant & (db < r(0.004))] = np.asarray(K['bouton']) * 0.75
+                col[devant & (np.abs(db - r(0.0105)) < r(0.0013))] = np.asarray(K['bouton']) * 0.7
+            col = coudre(col, piqure(P[:, 1] - WAIST[1] + r(0.02), long_, r(0.0011)))   # la ceinture
+        if genre == 'robe':                        # ceinture plus foncée à la taille, petits boutons, couture
+            col = trame_sur(col, P, tout, pas=r(0.0017), force=0.06)
+            ceint = np.abs(P[:, 1] - TAILLE_Y - r(0.06)) < r(0.008)
+            col[ceint] = K['habitDeep']
+            col = coudre(col, piqure(np.abs(P[:, 1] - TAILLE_Y - r(0.06)) - r(0.0065), long_, r(0.0008), r(0.004)))
+            if corps:
+                for j in range(3):
+                    db = np.hypot(P[:, 0], P[:, 1] - TAILLE_Y - r(0.085 + 0.035 * j))
+                    col[devant & (db < r(0.008))] = K['col']
+                    col[devant & (db < r(0.0025))] = np.asarray(K['habitDeep'])
+                # la poche de côté, cousue
+                q = P - (HIPS + v(0.075, 0.05, 0.13))
+                poche = (np.abs(q[:, 0]) < r(0.03)) & (q[:, 1] > -r(0.03)) & (q[:, 1] < r(0.02)) & devant
+                col[poche] *= 0.93
+                col = coudre(col, devant & (np.abs(q[:, 0]) < r(0.03)) & (q[:, 1] > -r(0.03)) & (q[:, 1] < r(0.022)) & (piqure(np.abs(q[:, 0]) - r(0.026), q[:, 1], r(0.001), r(0.004)) | piqure(q[:, 1] + r(0.026), q[:, 0], r(0.001), r(0.004))))
+        if genre == 'pull':                        # le tricot, les côtes du bas, du col et des poignets
+            col = tricot_sur(col, P, tout, pas=r(0.0065), force=0.18)
+            cote_ = np.abs(P[:, 1] - TAILLE_Y) < r(0.014)
+            if corps:
+                cote_ |= P[:, 1] > COL_Y - r(0.004)
+            col[cote_] = K['habitDeep']
+            col[cote_] *= (1 + 0.12 * np.sin(long_ / r(0.004) * np.pi))[cote_][:, None]
+        if corps and tenue.get('col'):                       # un col blanc arrondi, bordé d'une couture
             q = P - (NECK - v(0, 0.03, 0))
-            col[(P[:, 1] > COL_Y - r(0.02)) & (q[:, 2] > -r(0.02))] = K['col']
-        if corps and tenue.get('echarpe'):                   # l'écharpe : une bande au cou et un pan qui tombe sur la poitrine
+            zone = (P[:, 1] > COL_Y - r(0.02)) & (q[:, 2] > -r(0.02))
+            col[zone] = K['col']
+            col = trame_sur(col, P, zone, pas=r(0.0014), force=0.05)
+            col[zone & (np.abs(P[:, 1] - (COL_Y - r(0.02))) < r(0.003))] = np.asarray(K['col']) * 0.85
+            col = coudre(col, zone & piqure(P[:, 1] - (COL_Y - r(0.013)), long_, r(0.0008), r(0.004)))
+        if corps and tenue.get('echarpe'):                   # l'écharpe tricotée, rayée, et sa frange
             bande = P[:, 1] > COL_Y
             q = P - (WAIST + v(0.04, 0.17, 0))
             pan = (q[:, 2] > 0) & (q[:, 1] < 0) & (q[:, 1] > -r(0.12)) & (np.abs(q[:, 0]) < r(0.026))
-            col[bande | pan] = K['echarpe']
+            frange = (q[:, 2] > 0) & (q[:, 1] <= -r(0.12)) & (q[:, 1] > -r(0.142)) & (np.abs(q[:, 0]) < r(0.026)) & ((q[:, 0] / r(0.006)) % 1.0 < 0.5)
+            ech = bande | pan | frange
+            col[ech] = K['echarpe']
             col[(bande | pan) & ((P[:, 1] / r(0.022)) % 1.0 < 0.3)] = K['echarpeDeep']
+            col = tricot_sur(col, P, bande | pan, pas=r(0.005), force=0.2)
         return col
 
     p.forme(E('ventre', 'hips', BELLYC, BELLYR, paint=habit, proxy='corps'))
@@ -95,28 +177,39 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, k=0.8, ecran=N
     # La queue ---------------------------------------------------------------------------------
     TAIL0 = HIPS + v(0, -0.02, -0.12)
     if souris:
-        # Longue et fine, rose : elle part vers l'arrière et vers le bas, puis se relève en crochet.
+        # Longue et fine, rose et annelée : elle part vers l'arrière et vers le bas, puis se relève en crochet.
         TD = np.array([0.0, -0.55, -0.83])
         TD = TD / np.linalg.norm(TD)
         p.os('tail', TAIL0, TAIL0 + TD * r(0.3), 'hips')
         a1 = TAIL0 + TD * r(0.22)
-        p.forme(C('queue', 'tail', TAIL0, a1, r(0.03), r(0.018), couleur=K['nose'], proxy='corps', partie='hips'))
         a2 = a1 + v(0, -0.02, -0.14)
         a3 = a2 + v(0.02, 0.12, -0.06)
-        p.forme(C('queue2', 'tail', a1, a2, r(0.018), r(0.014), couleur=K['nose']))
-        p.forme(C('queue3', 'tail', a2, a3, r(0.014), r(0.009), couleur=K['nose']))
+
+        def anneaux(P):
+            col = np.tile(K['nose'], (len(P), 1))
+            t = np.linalg.norm(P - TAIL0, axis=1) / r(0.007)
+            col *= (1 - 0.12 * (np.abs((t % 1.0) - 0.5) < 0.12))[:, None]
+            return peau(P, col)
+        p.forme(C('queue', 'tail', TAIL0, a1, r(0.03), r(0.018), paint=anneaux, proxy='corps', partie='hips'))
+        p.forme(C('queue2', 'tail', a1, a2, r(0.018), r(0.014), paint=anneaux))
+        p.forme(C('queue3', 'tail', a2, a3, r(0.014), r(0.009), paint=anneaux))
     else:
         # Grosse et touffue, du gris du pelage, elle remonte derrière le dos comme un panache.
         TD = np.array([0.0, -0.2, -1.0])
         TD = TD / np.linalg.norm(TD)
         p.os('tail', TAIL0, TAIL0 + TD * r(0.2), 'hips')
         a1 = TAIL0 + v(0, -0.02, -0.1)
-        p.forme(C('queue', 'tail', TAIL0, a1, r(0.06), r(0.08), couleur=K['fur'], proxy='corps', partie='hips'))
+        AXE_Q = euler(-0.18, 0, 0) @ Yu
 
         def touffe(P):
             col = np.tile(K['fur'], (len(P), 1))
-            col[(P - a1)[:, 1] > r(0.34)] = K['cream']           # le bout plus clair
-            return col
+            h = (P - a1)[:, 1]
+            col[h > r(0.34)] = K['cream']                       # le bout plus clair, fondu
+            m = (h > r(0.3)) & (h <= r(0.34))
+            col[m] = (np.asarray(K['fur']) + np.asarray(K['cream'])) / 2
+            col[np.abs((P - a1)[:, 0]) < r(0.012)] *= 0.9       # la raie sombre du dessus
+            return poil_sur(col, P, None, pas=r(0.0045), long=6.0, force=0.32, axe=AXE_Q)
+        p.forme(C('queue', 'tail', TAIL0, a1, r(0.06), r(0.08), paint=touffe, proxy='corps', partie='hips'))
         p.forme(E('panache', 'tail', a1 + v(0, 0.19, -0.035), v(0.09, 0.21, 0.085), R=euler(-0.18, 0, 0), paint=touffe, proxy='corps', partie='hips'))
 
     # Les bras et les jambes ----------------------------------------------------------------------
@@ -126,46 +219,122 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, k=0.8, ecran=N
 
         def manche(P, sh=sh, d=d):
             col = habit(P, corps=False)
-            if tenue['genre'] in ('robe',):
-                col[(P - sh) @ d > r(0.07)] = K['fur']            # manches courtes
-            elif tenue['genre'] == 'salopette':
+            t = (P - sh) @ d
+            g = tenue['genre']
+            if g == 'robe':
+                fin = r(0.07)                                     # manches courtes, bord cousu
+            elif g == 'salopette':
                 col[:] = K['habitDeep']
-                col[(P - sh) @ d > r(0.12)] = K['fur']
+                col = vichy(P, col, np.ones(len(P), bool))
+                fin = r(0.12)
             else:
-                col[(P - sh) @ d > r(0.29)] = K['fur']            # manches longues jusqu'au poignet
-            return col
+                fin = r(0.29)                                     # manches longues jusqu'au poignet
+                if g == 'pull':                                   # le poignet en côtes
+                    poignet = (t > fin - r(0.025)) & (t <= fin)
+                    col[poignet] = K['habitDeep']
+            if g != 'pull':
+                col = coudre(col, piqure(t - (fin - r(0.006)), P[:, 0] + P[:, 1], r(0.0009), r(0.004)))
+            col[t > fin] = K['fur']
+            return fourrure(P, col, t > fin, axe=d)
         p.forme(C('bras' + cote, 'upperArm' + cote, sh, el, r(0.052), r(0.046), paint=manche, proxy='membre'))
         p.forme(C('avantbras' + cote, 'foreArm' + cote, el, wr - r(0.025) * d, r(0.046), r(0.04), paint=manche, proxy='membre'))
-        p.main(cote, MAIN, paume=dict(r=(km * 0.043, km * 0.042, km * 0.022), y=km * 0.04, couleur=K['pink']), doigts=dict(couleur=K['pink']), centre=km * 0.048, demi=km * 0.022)
+
+        def paume(wr_, HF):
+            """La main rose : un grain de peau, des coussinets plus foncés côté paume, un pli au poignet."""
+            def f(P):
+                col = np.tile(K['pink'], (len(P), 1))
+                q = (P - wr_) @ HF                                # travers, long des doigts, paume
+                cote_paume = q[:, 2] > km * 0.004
+                c = np.hypot(q[:, 0] / (km * 0.022), (q[:, 1] - km * 0.042) / (km * 0.018))
+                col[cote_paume & (c < 1)] = K['pad']
+                for x in (-0.024, 0.0, 0.024):                    # les petits coussinets à la base des doigts
+                    c2 = np.hypot((q[:, 0] - km * x) / (km * 0.009), (q[:, 1] - km * 0.07) / (km * 0.007))
+                    col[cote_paume & (c2 < 1)] = K['pad']
+                col[np.abs(q[:, 1] - km * 0.012) < km * 0.0015] *= 0.85      # le pli du poignet
+                for x in (-0.016, 0.016):                         # les tendons sur le dos de la main
+                    col[(q[:, 2] < -km * 0.004) & (np.abs(q[:, 0] - km * x) < km * 0.002) & (q[:, 1] > km * 0.03) & (q[:, 1] < km * 0.065)] *= 0.93
+                return peau(P, col)
+            return f
+
+        def doigt(P):
+            return peau(P, np.tile(K['pink'], (len(P), 1)))
+        p.main(cote, MAIN, paume=dict(r=(km * 0.043, km * 0.042, km * 0.022), y=km * 0.04, paint=paume),
+               doigts=dict(couleur=K['pink'], bout=K['pad'], paint=doigt), centre=km * 0.048, demi=km * 0.022)
 
         hp, dl, kn, an = m['hp'], m['dl'], m['kn'], m['an']
 
-        def jambe(P, hp=hp, dl=dl):
+        def jambe(P, hp=hp, dl=dl, kn=kn):
             col = np.tile(K['fur'], (len(P), 1))
+            t = (P - hp) @ dl
             g = tenue['genre']
             if g == 'robe':
-                col[(P - hp) @ dl < r(0.07)] = habit(P, corps=False)[(P - hp) @ dl < r(0.07)]
+                fin = r(0.07)
+                col[t < fin] = habit(P, corps=False)[t < fin]
+                # le bas de la robe : un volant de dentelle blanche en festons
+                u = (P[:, 0] + P[:, 2]) / r(0.014)
+                feston = (t > fin - r(0.008)) & (t < fin + r(0.006) - r(0.006) * np.abs(np.sin(u * np.pi)))
+                col[feston] = K['col']
+                col[feston & (np.hypot((u % 1.0) - 0.5, (t - fin) / r(0.014)) < 0.14)] = np.asarray(K['col']) * 0.85
+                habille = (t < fin) | feston
             elif g in ('salopette', 'pull', 'chemise'):
-                bas = K['habit'] if g == 'salopette' else K['pantalon']
-                col[(P - hp) @ dl < r(0.2)] = bas
-            return col
+                fin = r(0.2)
+                habille = t < fin
+                if g == 'salopette':
+                    col[habille] = K['habit']
+                    col = trame_sur(col, P, habille, pas=r(0.0022), force=0.09, serge=True)
+                    rev = habille & (t > fin - r(0.022))           # le bas roulé, plus clair
+                    col[rev] = np.asarray(K['habit']) * 1.18
+                    col = coudre(col, habille & piqure(t - (fin - r(0.022)), P[:, 0] + P[:, 2], r(0.0009), r(0.004)))
+                    col = coudre(col, habille & (t < fin - r(0.022)) & piqure(P[:, 0] - hp[0] - np.sign(hp[0]) * r(0.058), P[:, 1], r(0.0012)))
+                else:                                              # un pantalon de velours côtelé, une pièce au genou
+                    col[habille] = K['pantalon']
+                    col[habille] *= (1 + 0.1 * np.sin((P[:, 0] + P[:, 2]) / r(0.0035) * np.pi))[habille][:, None]
+                    qk = P - kn
+                    piece = habille & (qk[:, 2] > 0) & (np.abs(qk[:, 0]) < r(0.026)) & (np.abs(qk[:, 1]) < r(0.026))
+                    col[piece] = K['piece']
+                    col = trame_sur(col, P, piece, pas=r(0.0016), force=0.08)
+                    bord = habille & (qk[:, 2] > 0) & (np.abs(np.maximum(np.abs(qk[:, 0]), np.abs(qk[:, 1])) - r(0.023)) < r(0.0012))
+                    col[bord & ((((qk[:, 0] + qk[:, 1]) / r(0.004)) % 1.0) < 0.6)] = K['couture']
+            else:
+                habille = np.zeros(len(P), bool)
+            return fourrure(P, col, ~habille, axe=dl)
         p.forme(C('cuisse' + cote, 'thigh' + cote, hp, kn, r(0.068), r(0.06), paint=jambe, proxy='membre'))
         p.forme(C('jambe' + cote, 'shin' + cote, kn, an - r(0.025) * (an - kn) / np.linalg.norm(an - kn), r(0.06), r(0.052), paint=jambe, proxy='membre'))
-        p.forme(E('pied' + cote, 'foot' + cote, an + v(0, -0.006, 0.045), v(0.05, 0.034, 0.095), couleur=K['pink'], proxy='corps'))
-        p.forme(E('talon' + cote, 'foot' + cote, an + v(0, 0, -0.008), v(0.038, 0.034, 0.04), couleur=K['pink']))
+
+        def pied(P, an=an):
+            """Le pied rose : trois orteils marqués par des sillons, un coussinet dessous."""
+            col = np.tile(K['pink'], (len(P), 1))
+            q = P - an
+            avant = q[:, 2] > r(0.085)
+            for x in (-0.017, 0.017):
+                col[avant & (np.abs(q[:, 0] - r(x)) < r(0.0018)) & (q[:, 1] > -r(0.02))] *= 0.82
+            col[(q[:, 1] < -r(0.03)) & (q[:, 2] > r(0.0))] = K['pad']
+            return peau(P, col)
+        p.forme(E('pied' + cote, 'foot' + cote, an + v(0, -0.006, 0.045), v(0.05, 0.034, 0.095), paint=pied, proxy='corps'))
+        p.forme(E('talon' + cote, 'foot' + cote, an + v(0, 0, -0.008), v(0.038, 0.034, 0.04), paint=pied))
 
     # La tête ----------------------------------------------------------------------------------
     OEIL = {s: NECK + v(s * 0.07, 0.175, 0.125) for s in (1, -1)}
 
+    AXE_TETE = V(0, 0.35, -1.0)                                        # le poil de la tête part du nez vers la nuque
+
     def paint_head(P):
         col = np.tile(K['fur'], (len(P), 1))
         q = P - NECK
-        col[(q[:, 2] > r(0.07)) & (q[:, 1] < r(0.13))] = K['cream']     # le clair du museau et des joues
+        clair = (q[:, 2] > r(0.07)) & (q[:, 1] < r(0.13))
+        col[clair] = K['cream']                                          # le clair du museau et des joues
+        bord = (q[:, 2] > r(0.06)) & (q[:, 2] <= r(0.07)) & (q[:, 1] < r(0.13))
+        col[bord] = (np.asarray(K['fur']) + np.asarray(K['cream'])) / 2   # une lisière fondue, pas un trait net
+        col[(q[:, 1] > r(0.26)) & (np.abs(q[:, 0]) < r(0.05))] *= 0.93  # le dessus du crâne un peu plus foncé
+        col = fourrure(P, col, axe=AXE_TETE)
         for s in (1, -1):
             if not souris:                                               # les cernes du loir, en masque autour des yeux
                 c = OEIL[s] + v(s * 0.004, -0.002, 0.03)
-                col[(q[:, 2] > r(0.04)) & ellipse(P, c, Ry(s * 0.35), r(0.062), r(0.05), r(0.06))] = K['cerne']
-            col[(q[:, 2] > r(0.05)) & ellipse(P, NECK + v(s * 0.118, 0.1, 0.105), Ry(s * 0.9), r(0.026), r(0.018), r(0.03))] = K['pink']
+                m = (q[:, 2] > r(0.04)) & ellipse(P, c, Ry(s * 0.35), r(0.062), r(0.05), r(0.06))
+                col[m] = K['cerne']
+                col = fourrure(P, col, m, axe=AXE_TETE, force=0.15)
+            joue = (q[:, 2] > r(0.05)) & ellipse(P, NECK + v(s * 0.118, 0.1, 0.105), Ry(s * 0.9), r(0.026), r(0.018), r(0.03))
+            col[joue] = col[joue] * 0.5 + np.asarray(K['pink']) * 0.5
         return col
 
     # Le museau : pointu et long pour la souris, court et rond pour le loir.
@@ -184,12 +353,25 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, k=0.8, ecran=N
             dx, dy = q[:, 0] - s * r(0.022), q[:, 1] - r(0.074)
             trait |= (dy < r(0.006)) & (np.abs(np.hypot(dx, dy) - r(0.022)) < r(0.0034))
         trait |= (np.abs(q[:, 0]) < r(0.003)) & (q[:, 1] > r(0.07)) & (q[:, 1] < r(0.09))
+        col = fourrure(P, col, axe=V(0, 0.2, -1.0), force=0.14)
+        for s in (1, -1):                       # les petits points d'où sortent les moustaches
+            for (x, y) in [(0.03, 0.1), (0.042, 0.09), (0.036, 0.08), (0.05, 0.1), (0.054, 0.085)]:
+                col[devant & (np.hypot(q[:, 0] - s * r(x), q[:, 1] - r(y)) < r(0.0028))] = K['furDark']
         col[devant & trait] = K['ink']
+        return col
+
+    def truffe(P):
+        col = np.tile(K['nose'], (len(P), 1))
+        q = P - (NECK + TRUFFE)
+        col[q[:, 1] > TRUFFER[1] * 0.35] *= 1.12                       # le dessus plus clair
+        for s in (1, -1):                                                # les narines
+            col[(np.hypot(q[:, 0] - s * TRUFFER[0] * 0.38, q[:, 1] + TRUFFER[1] * 0.15) < TRUFFER[0] * 0.18) & (q[:, 2] > 0)] *= 0.55
+        col[np.hypot(q[:, 0] + TRUFFER[0] * 0.25, q[:, 1] - TRUFFER[1] * 0.45) < TRUFFER[0] * 0.15] = 1.0   # un reflet
         return col
     T_ = 'tete'
     p.forme(E('tete', 'head', HEADC, HEADR, paint=paint_head, proxy='corps'), T_)
     p.forme(E('museau', 'head', NECK + MUSC, MUSR, paint=paint_muzzle, proxy='corps'), T_)
-    p.forme(E('truffe', 'head', NECK + TRUFFE, TRUFFER, couleur=K['nose']), T_)
+    p.forme(E('truffe', 'head', NECK + TRUFFE, TRUFFER, paint=truffe), T_)
     p.machoire(NECK + v(0, 0.045, 0.08), NECK + v(0, 0.035, 0.2), 0.34,
                [E('machoire', 'jaw', NECK + v(0, 0.038, 0.14), v(0.052, 0.022, 0.06), paint=paint_muzzle, proxy='corps', partie='head')])
     yeux = {}
@@ -205,8 +387,21 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, k=0.8, ecran=N
         else:
             ec, er, ER = NECK + v(s * 0.15, 0.25, -0.03), v(0.05, 0.048, 0.02), euler(0, s * 0.3, -s * 0.8)
         p.os('ear' + cote, ec - ER @ v(0, 0.03, 0), ec + ER @ v(0, 0.04, 0), 'head')
-        p.forme(E('oreille' + cote, 'ear' + cote, ec, er, R=ER, couleur=K['fur'], proxy='corps', partie='head'), T_)
-        p.forme(E('oreilleRose' + cote, 'ear' + cote, ec + ER @ v(0, -0.004, 0.012), er * np.array([0.68, 0.68, 0.6]), R=ER, couleur=K['earIn']), T_)
+        def oreille(P, ec=ec, ER=ER):
+            return fourrure(P, np.tile(K['fur'], (len(P), 1)), axe=ER @ Yu, force=0.18)
+
+        def creux(P, ec=ec, ER=ER, er=er):
+            """L'intérieur rose de l'oreille : fin, plus clair au centre, quelques veinules."""
+            q = (P - ec) @ ER
+            col = np.tile(K['earIn'], (len(P), 1))
+            rr = np.hypot(q[:, 0] / er[0], q[:, 1] / er[1])
+            col *= (0.9 + 0.14 * np.clip(1 - rr / 0.68, 0, 1))[:, None]
+            for a in (-0.5, 0.0, 0.5):
+                x = q[:, 0] * np.cos(a) - q[:, 1] * np.sin(a)
+                col[(np.abs(x) < r(0.0012)) & (rr < 0.55) & (rr > 0.15)] *= 0.88
+            return peau(P, col)
+        p.forme(E('oreille' + cote, 'ear' + cote, ec, er, R=ER, paint=oreille, proxy='corps', partie='head'), T_)
+        p.forme(E('oreilleRose' + cote, 'ear' + cote, ec + ER @ v(0, -0.004, 0.012), er * np.array([0.68, 0.68, 0.6]), R=ER, paint=creux), T_)
         # Les yeux : grands et brillants ; le loir garde les paupières à demi baissées.
         EYE_R = euler(-0.04, s * 0.32, 0)
         o = p.oeil(cote, s, OEIL[s], EYE_R, (HEADC, HEADR), rayon=r(0.05), visible=r(0.041), iris=(r(0.02), r(-0.002)),

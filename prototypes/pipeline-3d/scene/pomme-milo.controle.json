@@ -95,7 +95,7 @@
   "trouve": true,
   "essayes": 3,
   "tours": 0,
-  "secondes": 11.6,
+  "secondes": 10.5,
   "reste": []
  },
  "volumes": {
@@ -105,6 +105,6 @@
   "endroitsStricts": 0
  },
  "saut": 0.007503452048567551,
- "secondes": 20.5,
+ "secondes": 19.6,
  "propre": true
 }

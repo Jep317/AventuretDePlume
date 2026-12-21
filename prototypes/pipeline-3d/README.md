@@ -414,6 +414,16 @@ quatre (page à boutons, 5,3 Mo, vérifiée Pixel 7 et 844x390).
 - *Limites* : la queue de la souris est en trois segments (un peu anguleuse de profil) ; le chapeau ne bouge pas
   avec les oreilles ; aucune réplique écrite (lot J, après relecture).
 
+- *Reprise (même jour, « vêtements pas très détaillés, texture des mains et des poils pas assez »)* : **grain de
+  matière commun** dans `base.py` : `bruit`, `poil_sur` (mèches étirées le long d'un axe, deux tailles et des
+  touffes), `trame_sur` (toile ou sergé), `tricot_sur` (mailles en V), `piqure` (couture en pointillés). Ce sont des
+  retouches sur des couleurs déjà peintes : elles gardent la teinte et ajoutent le grain. `p.main(doigts=dict(paint=))`
+  peint la peau des doigts. Chez les rongeurs : mains à coussinets, pli du poignet, tendons ; pieds à orteils ;
+  oreilles veinées ; truffe à narines et reflet ; queue annelée ou touffue à raie ; coutures, boutons, poches, dentelle
+  en festons, jean, vichy, tricot à côtes, velours côtelé et pièce au genou. Le grain fait gonfler les images
+  (77 ko → 1,6 Mo sans perte) : `vite.config.ts` passe en WebP à 90 % au-delà de 300 ko (page des quatre : 6,9 Mo).
+  Barnabé, Plume, Margot, Ondine et le lot G pourront recevoir le même grain à leur prochaine fabrication.
+
 **Objets du quai (21 décembre, avant le tableau 3)**. `atelier/objets/quai.py`, `caisses.py`,
 `bateau_loutres.py`, `lettre_violette.py` ; aperçu `quai.html` (`PAGE=quai`, `scene/quai.json`, objets posés,
 Plume pour l'échelle, pas de geste). Contrôle de fabrication propre pour les quatre.
