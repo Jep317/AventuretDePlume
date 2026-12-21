@@ -20,6 +20,9 @@
 // portés au chantier, le nœud fait au doigt ou à la souris en trois étapes, le radeau poussé en gardant le doigt dessus,
 // lâché une fois trop tôt, la traversée, le débarcadère, la halte) ; `CL` (sans corde : les lianes, Plume tient le radeau
 // pendant que les écureuils tressent, lâché une fois trop tôt). Le pont et le barrage restent tels quels.
+// Lot TJ-R (le matin après la tempête, la page ouverte sur #apres-tempete) : `TS` (sans le vieux plan : NR1-NR4, les
+// deux mots lus, un mauvais dessin d'abord, puis le barrage bas avec sa passe ; NR5-NR6 ; pont des piétons, barrage bas ;
+// la fin), `TP` (avec le vieux plan, #apres-tempete=plan : NR3, la passe proposée, un trou d'abord, puis la passe ; la fin).
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|G|GA|PG] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
@@ -40,8 +43,9 @@ fs.mkdirSync(dossier, { recursive: true })
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
-  const voieC = val('--voie', 'A')
-  await p.goto('file://' + path.resolve(__dirname, '../dist-pont/pont.html') + '#vite=' + val('--vite', '6') + '&muet' + (voieC === 'C' ? '&corde' : voieC === 'CL' ? '&sans-corde' : ''))
+  const voieDemandee = val('--voie', 'A')
+  const apres = { TS: '&apres-tempete', TP: '&apres-tempete=plan', C: '&corde', CL: '&sans-corde' }[voieDemandee] ?? ''
+  await p.goto('file://' + path.resolve(__dirname, '../dist-pont/pont.html') + '#vite=' + val('--vite', '6') + '&muet' + apres, { timeout: 300000 })
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.pont.etat())
@@ -342,6 +346,46 @@ fs.mkdirSync(dossier, { recursive: true })
   } else if (voie === 'C' || voie === 'CL') {
     if (!e.ouverts.includes('aller:riviere.berge-aux-saules')) throw new Error('le sentier de la berge ne se touche pas')
     await voieDuRadeau(voie === 'C')
+  } else if (voie === 'TS' || voie === 'TP') {
+    // Le matin après la tempête : les deux voisins côte à côte (NR1, NR2), Plume parle (NR3 avec le plan, NR4 sans).
+    const dits = e.journal.join('\n')
+    if (!e.joues['voisins-apres-la-tempete']) throw new Error('voisins-apres-la-tempete pas joué')
+    if (!dits.includes('on a tiré la même branche') || !dits.includes('qu’elle reste')) throw new Error('NR1 ou NR2 absent du journal')
+    if (e.voie !== 'aucune' || e.reconcilies) throw new Error(`la dispute devrait être ouverte : voie ${e.voie}`)
+    bilan.push(`matin après la tempête : jour ${e.jour}, ${e.moment} ; NR1, NR2 dits`)
+    if (voie === 'TS') {
+      if (!dits.includes('Écrivez-moi ce que vous voulez')) throw new Error('NR4 absent')
+      if (e.ouverts.includes('jouer:proposer-la-passe') || !e.ouverts.includes('jouer:les-deux-mots')) throw new Error(`sans le plan, les deux mots devraient se proposer (ouverts : ${e.ouverts})`)
+      await toucher('jouer:les-deux-mots')
+      await lire('deux-mots')
+      await pret()
+      await capture('trois-dessins')
+      await toucher('dessin:grand-barrage')
+      await pret()
+      e = await etat()
+      if (e.voie !== 'aucune') throw new Error('le grand barrage a choisi une voie')
+      bilan.push(`grand barrage : refusé, ${e.journal.filter((j) => j.startsWith('Augustin')).at(-1)}`)
+      await toucher('dessin:pas-de-barrage')
+      await pret()
+      e = await etat()
+      if (e.voie !== 'aucune') throw new Error('pas de barrage a choisi une voie')
+      bilan.push(`pas de barrage : refusé, ${e.journal.filter((j) => j.startsWith('Firmin')).at(-1)}`)
+      await toucher('dessin:barrage-bas-avec-passe')
+      await attendre(() => window.pont.etat().voie === 'partagee' && window.pont.etat().pret)
+      e = await etat()
+      const d = e.journal.join('\n')
+      if (!d.includes('L’eau reste, et elle coule') || !d.includes('on partage les poutres')) throw new Error('NR5 ou NR6 absent')
+      if (!e.pietons || e.pont !== 'repare' || !e.reconcilies || e.barrage !== 'avec-passe') throw new Error(`les deux mots : ${JSON.stringify({ pietons: e.pietons, pont: e.pont, reconcilies: e.reconcilies, barrage: e.barrage })}`)
+      await capture('pietons')
+      bilan.push(`barrage bas avec passe : voie partagée, NR5, NR6, pont des piétons, barrage ${e.barrage}, réconciliés`)
+    } else {
+      if (!dits.includes('le vieux plan du grenier')) throw new Error('NR3 absent')
+      if (e.ouverts.includes('jouer:les-deux-mots') || !e.ouverts.includes('jouer:proposer-la-passe')) throw new Error(`avec le plan, la passe devrait se proposer (ouverts : ${e.ouverts})`)
+      await passe()
+    }
+    await carrefour('apres-matin')
+    for (const x of ['jouer:lire-la-notice', 'jouer:proposer-la-passe', 'jouer:les-deux-mots']) if (e.ouverts.includes(x)) throw new Error(`après la réconciliation, « ${x} » se touche encore`)
+    await est()
   } else throw new Error('voie inconnue : ' + voie)
   if (fautes.length) throw new Error(fautes.join('\n'))
   console.log(bilan.join('\n') + '\nOK, aucune erreur')

@@ -2009,3 +2009,27 @@ Page `nuit.html` (`src/nuit.ts`) ; robot `node outils/jouer-nuit.cjs [dossier] -
 - *Bilan* : généralisé : la scène pilotée (`pilote.ts`), le tapotement qui exige un appui sur la toile (un clic sur un bouton
   posé par-dessus ne compte plus), la page endormie (`data-dort`). Propre à la nuit : `nuit-partie.ts`, `nuit.ts`. Ce qui a
   coûté : la lenteur des pages ici (robots de 5 à 10 min) et les gestes « maintenir » sur des objets qui bougent.
+### Le matin après la tempête : Augustin et Firmin se réconcilient (lot TJ-R, 21/12)
+
+Page `pont.html` (`src/pont.ts`), d'après le moteur TM (`src/adventure/histoire/tempete.ts`, moments
+`voisins-apres-la-tempete`, `les-deux-mots`). Entrée **`pont.html#apres-tempete`** (sans le vieux plan) ou
+**`#apres-tempete=plan`** (avec) : la page fabrique elle-même la partie par le moteur (`src/apres-tempete.ts`, comme
+`tempete.test.ts`) : découverte du pont, (grenier recollé si `plan`), grottes avec Mamie jusqu'à la rive est (la dispute
+reste ouverte), baromètre le soir, Augustin, Firmin et les castors posés à la rivière, veille de Plume à la rivière, on
+dort. Les grottes sont de la tranche 3 : l'état est fabriqué avec l'histoire entière, la page continue avec sa tranche 2.
+- Arrivée par le chemin de Mirabou ; le moteur joue `voisins-apres-la-tempete` (NR1-NR4 ; Augustin sur la berge et
+  Firmin dans l'eau, au bout de leurs poutres) ; puis la rive en carrefour libre, comme d'habitude.
+- **Avec le plan** : le tas de poutres propose la passe (`proposerLaPasse`, inchangée).
+- **Sans le plan** : le tas de poutres (ou le papier) propose les deux mots : un papier planté près du tas (meuble
+  `deux-mots`, `poteau_notice`), lu de près en attachée (versions P1/P3/P5 de la fiche) ; trois dessins de barrage sur
+  des panneaux de bois (dessinés à la main dans un canvas, même style, aucun mot : `grand-barrage`, `pas-de-barrage`,
+  `barrage-bas-avec-passe`) ; le moteur juge ; mauvais dessin : Augustin ou Firmin dit pourquoi ; bon : NR5, NR6, chez
+  Firmin le barrage bas avec sa passe, puis le pont des piétons construit ensemble.
+- Généralisé (deuxième usage) : `pietonsEnsemble()` (le pont des piétons construit dans le noir) et
+  `traverserLesPietons()`, communs à la passe et aux deux mots.
+- Corrigé : `auVillage` dormait par-dessus la tempête (après la halte, le soir, le moteur annonce la tempête et ramène
+  Plume à la poste) ; la page finit désormais ce soir-là (« Une tempête arrive ! »), la nuit se joue dans sa page.
+- Robots : `jouer-pont.cjs --voie TS` (sans plan : deux mauvais dessins puis le bon) et `--voie TP` (avec plan : un trou
+  puis la passe) ; essai sans navigateur : `npx tsx outils/essai-apres-tempete.ts`. Le robot attend jusqu'à 5 min le
+  chargement de la page (22,5 Mo, lent dans le conteneur).
+- Répliques NR1-NR6 et mots des aides des dessins : PROPOSÉS (TM), à relire en jeu. Dessins : à valider par Jérémie.
