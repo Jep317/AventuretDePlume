@@ -33,8 +33,8 @@ await f.load()
 // ─── Le rendu : dehors, un ciel clair, un soleil qui couvre toute la place ─────────────────────────
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
 R.monde.background = new Color('#CFE7F3')
-R.monde.fog = new Fog('#CFE7F3', 18, 45)
-R.camera.far = 80
+R.monde.fog = new Fog('#CFE7F3', 32, 75)          // assez loin pour voir le bout de la rue depuis la place
+R.camera.far = 110
 R.camera.updateProjectionMatrix()
 R.orbit.maxDistance = 22
 let soleil!: DirectionalLight
@@ -114,10 +114,11 @@ const VUES: Record<NomLieu, Record<string, [number[], string]>> = {
     jeu: [[-0.4, 1.5, 2.1, -0.4, 0.6, -1.6, 60], 'Le milieu de la rue, devant le tilleul'],
     boites: [[-5.0, 1.0, 1.2, -5.0, 0.45, -1.6], 'Les boîtes aux lettres : le nom écrit par le jeu, le drapeau qui se lève'],
     tilleul: [[1.0, 1.6, 1.6, 0.35, 2.6, -1.4], 'Le grand tilleul : la lettre coincée dans la fourche, la branche où Plume se pose'],
-    bout: [[-4.2, 1.6, -0.1, -11.5, 0.9, -0.3], 'Le bout de la rue : la place, la poste et l\'auberge au loin'],
+    bout: [[-4.2, 1.6, -0.1, -11.5, 0.9, -0.3], 'Vers la place : la fontaine, la poste et l\'auberge'],
+    impasse: [[4.5, 1.9, 0.2, 10.4, 1.2, -0.1, 60], 'Le bout de la rue : une impasse, fermée par la maison du fond'],
   },
 }
-const NOMS_VUES: Record<string, string> = { face: 'Les maisons', large: 'Plan large', jeu: 'Zone de jeu', poste: 'Poste', auberge: 'Auberge', boulangerie: 'Boulangerie', poteau: 'Poteau', banc: 'Banc', boites: 'Boîtes', tilleul: 'Tilleul', bout: 'Vers la place' }
+const NOMS_VUES: Record<string, string> = { face: 'Les maisons', large: 'Plan large', jeu: 'Zone de jeu', poste: 'Poste', auberge: 'Auberge', boulangerie: 'Boulangerie', poteau: 'Poteau', banc: 'Banc', boites: 'Boîtes', tilleul: 'Tilleul', bout: 'Vers la place', impasse: 'Impasse' }
 let vue = 'large'
 function cadrer(nom: string): void {
   const v = VUES[ici.nom][nom] ?? VUES[ici.nom].large
@@ -140,7 +141,9 @@ for (const l of Object.values(LIEUX)) {
     const fz = o.fiche.zones ?? {}
     const liste = Object.entries(fz).map(([nom, z]) => ({ nom, centre: z.centre, demi: z.demi }))
     // Ce qui n'a pas de zone mais se touche (moineau, boîte, fontaine, banc, tilleul) : sa boîte englobante.
-    if (!liste.length && /^(moineau|boite|fontaine|banc|papillon|facade\.boulangerie)/.test(id)) {
+    // Les maisons de remplissage (sans id) ne se touchent pas : seules répondent celles qui comptent.
+    if (id.startsWith('decor')) continue
+    if (!liste.length && /^(moineau\.\d+$|boite|fontaine|banc|papillon|facade\.boulangerie)/.test(id)) {
       const b = new Box3().setFromObject(o.racine), c = b.getCenter(new Vector3()), d = b.getSize(new Vector3()).multiplyScalar(0.5)
       o.racine.worldToLocal(c)
       const s = o.racine.scale.x
@@ -271,17 +274,37 @@ canvas.addEventListener('pointerup', (e) => {
   rayon.setFromCamera(doigt, R.camera)
   const vus = zones.map((z) => z.m)
   vus.forEach((m) => (m.visible = true))
-  const h = rayon.intersectObjects(vus, false)[0]
+  // Parmi les zones sous le doigt, la plus petite chose gagne : le chat avant le banc, la boîte avant
+  // le tilleul, la porte avant le sol (sinon la grande boîte du banc avale le chat couché dessus).
+  const sous = rayon.intersectObjects(vus, false).map((h) => zones.find((x) => x.m === h.object)!).filter((z) => z.lieu === ici)
   vus.forEach((m) => (m.visible = voirTouche))
-  if (h) toucher(zones.find((z) => z.m === h.object)!)
+  const rang = (z: (typeof zones)[number]) => /^(chat|moineau|papillon|girouette)/.test(z.o.id) ? 0 : /^(boite|drapeau)/.test(z.o.id) || z.nom === 'porte' || z.nom.startsWith('bras') ? 1 : z.o.id === 'sol' ? 3 : 2
+  const z = sous.sort((a, b) => rang(a) - rang(b))[0]
+  dernier = z ? `${z.o.id}/${z.nom}` : ''
+  if (z) { bulle.style.left = `${e.clientX}px`; bulle.style.top = `${e.clientY}px`; toucher(z) }
 })
+// La réponse au toucher s'écrit dans une bulle, là où le doigt a touché (et s'efface seule).
+const bulle = document.body.appendChild(document.createElement('div'))
+bulle.style.cssText = 'position:fixed;transform:translate(-50%,-130%);max-width:16em;padding:.45em .8em;border-radius:1em;background:#FFF8E8;color:#3A2A1A;font:15px Andika,sans-serif;box-shadow:0 2px 8px #0004;pointer-events:none;opacity:0;transition:opacity .3s;text-align:center'
+let bulleFin = 0
+function dire(t: string): void {
+  $('#quoi').textContent = t
+  bulle.textContent = t
+  bulle.style.opacity = '1'
+  const fin = (bulleFin = performance.now() + 2600)
+  setTimeout(() => { if (bulleFin === fin) bulle.style.opacity = '0' }, 2600)
+}
+let dernier = ''
+const de = (n?: string) => (n ? (/^[aeiouyhâéèêîôûAEIOUYHÉ]/.test(n) ? ` d'${n}` : ` de ${n}`) : '')
 function toucher(z: (typeof zones)[number]): void {
   const id = z.o.id
   briller(z.m)
   const s = z.lieu.sorties.find((x) => x.touche === id && (x.zone ?? id) === z.nom)
-  if (s?.vers === 'village.rue-de-mirabou' || s?.vers === 'village.place') { $('#quoi').textContent = `En route vers ${NOMS[s.vers]}…`; aller(s.vers === 'village.place' ? 'place' : 'rue'); return }
-  if (s?.vers) { $('#quoi').textContent = `Ici, on ira vers ${NOMS[s.vers] ?? s.vers} (ce lieu n'est pas dans cette page).`; return }
-  if (s?.choix) { $('#quoi').textContent = 'La porte de l\'auberge : à la fin du prologue, on y entre pour dormir.'; return }
+  if (s?.vers === 'village.rue-de-mirabou' || s?.vers === 'village.place') { dire(`En route vers ${NOMS[s.vers]}…`); aller(s.vers === 'village.place' ? 'place' : 'rue'); return }
+  if (s?.vers) { dire(`Ici, on ira vers ${NOMS[s.vers] ?? s.vers} (ce lieu n'est pas dans cette page).`); return }
+  if (s?.choix) { dire('La porte de l\'auberge : à la fin du prologue, on y entre pour dormir.'); return }
+  const qui = boites.cases?.find((c) => id.endsWith('.' + c.id))
+  if (id.startsWith('maison.')) { dire(`La porte de la maison${de(qui?.etiquette)} : l'habitant sortira sur le seuil.`); return }
   if (/^(moineau|chat|girouette)/.test(id)) {
     const L = z.lieu
     if (id === 'chat' && horloge - (depuis.get(L.nom + 'chat') ?? -99) < TOILETTE) return
@@ -289,11 +312,11 @@ function toucher(z: (typeof zones)[number]): void {
     if (id.startsWith('moineau')) for (const p of L.poses) if (p.d.id?.startsWith('moineau')) depuis.set(L.nom + p.d.id, horloge + Math.random() * 0.2)
     return
   }
-  if (id.startsWith('boite.')) { const c = id.slice(6), d = drapeaux.get(c) ?? -99; drapeaux.set(c, d > 0 ? -horloge : horloge || 0.001); return }
-  if (id === 'fontaine') { $('#quoi').textContent = 'La fontaine : on peut s\'y asseoir, l\'eau retombe de la vasque.'; return }
-  if (id === 'banc') { $('#quoi').textContent = 'Le banc : on regarde dessous, derrière, devant (une lettre peut s\'y cacher).'; return }
-  if (id === 'panneau') { $('#quoi').textContent = 'Le panneau d\'affichage : la gazette y sera punaisée.'; return }
-  if (id === 'tilleul') { $('#quoi').textContent = 'Le grand tilleul : Plume y vole chercher la lettre coincée.'; return }
+  if (id.startsWith('boite.')) { const c = id.slice(6), d = drapeaux.get(c) ?? -99; drapeaux.set(c, d > 0 ? -horloge : horloge || 0.001); dire(d > 0 ? 'Le drapeau se baisse.' : `La boîte${de(qui?.etiquette)} : le drapeau se lève, il y a du courrier !`); return }
+  if (id === 'fontaine') { dire('La fontaine : on peut s\'y asseoir, l\'eau retombe de la vasque.'); return }
+  if (id === 'banc') { dire('Le banc : on regarde dessous, derrière, devant (une lettre peut s\'y cacher).'); return }
+  if (id === 'panneau') { dire('Le panneau d\'affichage : la gazette y sera punaisée.'); return }
+  if (id === 'tilleul') { dire('Le grand tilleul : Plume y vole chercher la lettre coincée.'); return }
 }
 function briller(m: Mesh): void {
   const was = m.visible
@@ -354,5 +377,11 @@ window.essai = {
   camera(px: number, py: number, pz: number, tx: number, ty: number, tz: number) { R.cadrer([px, py, pz, tx, ty, tz]); R.renderer.render(R.monde, R.camera) },
   option(o: string, on: boolean) { if (o === 'touche') voirTouche = on; if (o === 'habitants') voirHabitants = on; if (o === 'moineaux') for (const p of LIEUX.place.poses) if (/^moineau\.\d+$/.test(p.d.id ?? '')) depuis.set('place' + p.d.id, 0); if (o === 'chat') for (const l of Object.values(LIEUX)) depuis.set(l.nom + 'chat', 0); if (o === 'drapeaux') for (const c of boites.cases ?? []) drapeaux.set(c.id, on ? 0.001 : -99); montrer(ici) },
   regler() {},
+  // Où toucher chaque zone visible à l'écran (pour l'essai automatique des touchers).
+  cibles() {
+    R.camera.updateMatrixWorld(); R.monde.updateMatrixWorld(true)
+    return zones.filter((z) => z.lieu === ici).map((z) => { const v = z.m.getWorldPosition(new Vector3()).project(R.camera); return { id: z.o.id, zone: z.nom, x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, dedans: Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1 } })
+  },
+  dernier: () => dernier,
 }
 void vue

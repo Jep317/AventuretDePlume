@@ -738,3 +738,11 @@ l'échelle) ; rien dans les scènes contrôlées.
   Un décor d'un lieu peut tomber dans un autre (un arbre de la rue devant la porte de la poste) : vérifier chaque lieu
   depuis les autres. Moineaux : ailes à part (accrochées), repliées au sol, battantes en vol. Jets de la fontaine à
   part, en arc depuis le bord de la vasque, translucides.
+- Troisième retour (le fond de la rue) : la rue est une **impasse** (plan de l'île : sa seule sortie est la place),
+  fermée par **une maison posée en travers, aussi large que la rue** (`rue_maison_fond`, façon `fond` de rue_maison.py),
+  assez proche pour se lire depuis la place ; c'est la maison de la sixième boîte. Leçon : un bout de rue se ferme par
+  une façade qui touche les deux rangées, jamais par des maisons isolées (on voit l'herbe entre elles).
+- Toucher (retour « seuls les oiseaux réagissent ») : la réponse s'écrit dans une **bulle au doigt**, pas seulement en
+  haut de l'écran ; sous le doigt, **la plus petite chose gagne** (bête, puis boîte, porte ou bras, puis le reste, le
+  sol en dernier), sinon la boîte du banc avale le chat et celle du tilleul les boîtes ; les maisons de remplissage
+  (sans id) n'ont pas de zone. Essai automatique : `essai.cibles()` donne où toucher chaque zone, `essai.dernier()` ce qui a répondu.
