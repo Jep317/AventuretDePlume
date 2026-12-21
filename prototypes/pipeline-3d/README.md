@@ -1540,11 +1540,5 @@ Repère et peinture de roche communs : `atelier/objets/_grottes.py`.
   éboulis au pied des parois (`auSol`, `surParoi`), flaques où tombe une goutte (ronds dans l'eau), racines qui percent la
   voûte. *Piège* : des coussins de mousse en œufs posés sur la façade se lisaient comme des disques flottants : retirés,
   la mousse reste peinte sur le dessus des roches. Page : 3,5 Mo (1,6 Mo gzip).
-- **Style « doux »** (Jérémie, 21/12 22 h : « les textures sont plus nombreuses mais pas forcément harmonieuses ; propose
-  une autre version, que je puisse revenir en arrière »). Les deux styles coexistent : bouton « Style » de la page
-  (`#style=doux`, par défaut, ou `#style=detaille`). Doux = une seule famille de couleurs chaudes et des dégradés continus
-  (sombre au pied, clair en haut ; la mousse seulement sur le dessus), un grain à peine visible, ni taches ni tirets ni
-  lichens. Atelier : `_grottes.roche_douce` et sa palette `DOUX` ; `grottes_bouche_doux`, `grottes_cloche_doux`,
-  `grottes_carrefour_doux` (même forme, `decrire(doux=True)`). Page : `STYLE` et `DOUX` dans `src/grottes-relief.ts`
-  (sol, galerie), herbes en deux verts, pas de bouleaux (troncs blancs trop contrastés). Quand un style sera choisi,
-  retirer l'autre. La réflexion générale sur les textures est menée à part (fil « Harmoniser les textures de tout le décor »).
+- **Style retenu : le détaillé** (Jérémie, 21/12 22 h 45, « je préfère celle-là »). Le style doux est retiré ; il reste
+  dans le commit 15f4b83 (roche_douce, palette DOUX) si la charte commune des matières veut s'en servir.

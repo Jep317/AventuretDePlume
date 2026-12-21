@@ -10,7 +10,7 @@ import { CanvasTexture, CircleGeometry, SRGBColorSpace, Color, ConeGeometry, Dod
 import { Eau } from './eau'
 import { Accompagne, Penombre } from './penombre'
 import { bosquet, rochers, semer, terrain, touffes } from './relief'
-import { BOUCHE_Z, CHEMIN, CHEMINS, DOUX, STYLE, NICHE, aZ, auSol, le_long, surParoi, RIVIERE_Y, RUISSEAU, SOMMET, SORTIE, cheminCorde, corde, galerie, hauteur, pres, riviereX, teinte } from './grottes-relief'
+import { BOUCHE_Z, CHEMIN, CHEMINS, NICHE, aZ, auSol, le_long, surParoi, RIVIERE_Y, RUISSEAU, SOMMET, SORTIE, cheminCorde, corde, galerie, hauteur, pres, riviereX, teinte } from './grottes-relief'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
 
@@ -67,7 +67,7 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
     [sx - 0.45, sz - 0.45, 0.5], [sx + 0.35, sz - 0.6, 0.45], [sx - 0.1, sz - 0.95, 0.6], [-3.9, -1.5, 0.55], [-4.3, 0.6, 0.4], [4.1, 1.6, 0.35],
     [6.2, 0.2, 0.45], [9.5, 4.6, 0.5], [12.5, 3.6, 0.6], [-5.5, -3.8, 0.9], [-2.8, -4.2, 0.8], [3.6, -3.6, 0.7],
     ...semer(40, -30, 30, -30, 26, (x, z) => hauteur(x, z) < 2.5 && !terrasse(x, z) && !surChemin(x, z, 0.9) && !surRuisseau(x, z, 0.7) && !devant(x, z) && Math.abs(x - riviereX(z)) > 5, 8).map(([x, z], i) => [x, z, 0.3 + (i % 5) * 0.15] as [number, number, number]),
-  ], hauteur, STYLE.doux ? DOUX.rocheHaut : '#8E877B'))
+  ], hauteur, '#8E877B'))
   groupe.add(bosquet(semer(600, -280, 280, -280, 160, (x, z) => { const y = hauteur(x, z); return y > -6 && y < 30 && Math.hypot(x, z) > 38 }, 13).map(([x, z], i) => [x, z, 1.6 + (i % 7) * 0.25]), hauteur))
   const arbres = new Group()
   groupe.add(arbres)
@@ -92,17 +92,17 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
   const nature = (x: number, z: number) => !terrasse(x, z) && !surChemin(x, z, 0.6) && !surRuisseau(x, z, 0.45) && hauteur(x, z) < 2.2 && hauteur(x, z) > -8
   planter(M('modele.fleurs').racine, semer(30, -9, 14, BOUCHE_Z - 2, 12, (x, z) => nature(x, z) && !(x > -1.5 && x < 5 && z > 3 && z < 12), 31), 0.8, 1.2)
   planter(M('modele.fleurs').racine, [[-3.4, 1.9], [3.3, 2.4], [-3.0, -0.4], [2.9, -1.0]], 0.7, 0.9)
-  if (!STYLE.doux) planter(M('modele.bouleau').racine, semer(7, -14, 16, -8, 10, (x, z) => libre(x, z) && hauteur(x, z) > -5, 32), 0.9, 1.2)
+  planter(M('modele.bouleau').racine, semer(7, -14, 16, -8, 10, (x, z) => libre(x, z) && hauteur(x, z) > -5, 32), 0.9, 1.2)
   planter(M('modele.souche').racine, [[-4.6, 1.2], [5.2, -0.6]], 0.8, 0.9)
   planter(M('modele.roseaux').racine, RUISSEAU.slice(3, 10).map(([x, z], i) => [x + (i % 2 ? 0.35 : -0.35), z + 0.2] as [number, number]), 0.5, 0.7)
   for (const id of ['modele.sapin', 'modele.arbre', 'modele.buisson', 'modele.fougere', 'modele.fleurs', 'modele.bouleau', 'modele.souche', 'modele.roseaux']) M(id).racine.visible = false
-  groupe.add(touffes(semer(700, -14, 16, -10, 16, (x, z) => !surChemin(x, z, 0.4) && !surRuisseau(x, z, 0.3) && hauteur(x, z) < 3 && !(Math.abs(x) < 1.6 && z > BOUCHE_Z && z < 0.6), 33).map(([x, z], i) => [x, z, 0.7 + (i % 5) * 0.15]), hauteur, STYLE.doux ? [DOUX.herbe, DOUX.herbe2] : undefined))
+  groupe.add(touffes(semer(700, -14, 16, -10, 16, (x, z) => !surChemin(x, z, 0.4) && !surRuisseau(x, z, 0.3) && hauteur(x, z) < 3 && !(Math.abs(x) < 1.6 && z > BOUCHE_Z && z < 0.6), 33).map(([x, z], i) => [x, z, 0.7 + (i % 5) * 0.15]), hauteur))
   // les cailloux : sur la terrasse, le long du chemin et dans le lit du ruisseau
   groupe.add(rochers([
     ...semer(18, -3.4, 3.4, BOUCHE_Z, 2.6, (x, z) => !(Math.abs(x) < 1.2 && z < 0.2), 34).map(([x, z], i) => [x, z, 0.03 + (i % 4) * 0.01] as [number, number, number]),
     ...semer(25, 0, 9, 1, 15, (x, z) => { const d = pres(CHEMIN, x, z)[0]; return d > 0.45 && d < 0.9 }, 35).map(([x, z], i) => [x, z, 0.035 + (i % 4) * 0.015] as [number, number, number]),
     ...semer(60, 2, 24, -3, 8, (x, z) => surRuisseau(x, z, 0.32), 36).map(([x, z], i) => [x, z, 0.05 + (i % 3) * 0.03] as [number, number, number]),
-  ], hauteur, STYLE.doux ? DOUX.galet : '#B3AC9D'))
+  ], hauteur, '#B3AC9D'))
   // des champignons au pied des souches et des rochers de la colline
   const pied = new CylinderGeometry(0.012, 0.016, 0.06, 6), chapeau = new SphereGeometry(0.035, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2)
   const blanc = new MeshStandardMaterial({ color: '#EFE8D8', roughness: 0.8 }), rouge = new MeshStandardMaterial({ color: '#B8452E', roughness: 0.6 })
@@ -227,8 +227,8 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
   }
 
   // ─── Les détails de la roche : stalactites, stalagmites, éboulis, flaques, racines, une goutte qui tombe ─────
-  const roche = new MeshStandardMaterial({ color: STYLE.doux ? DOUX.paroi : '#8A8274', flatShading: true, roughness: 0.85 })
-  const calcaire = new MeshStandardMaterial({ color: STYLE.doux ? DOUX.paroiHaut : '#B9B0A0', flatShading: true, roughness: 0.6 })
+  const roche = new MeshStandardMaterial({ color: '#8A8274', flatShading: true, roughness: 0.85 })
+  const calcaire = new MeshStandardMaterial({ color: '#B9B0A0', flatShading: true, roughness: 0.6 })
   const hasard = (i: number, j: number) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v) }
   const pointe = new ConeGeometry(1, 1, 6)
   const stal: [keyof typeof CHEMINS, number, number][] = []
