@@ -1578,3 +1578,28 @@ Fiches : `src/adventure/histoire/rive-est.ts` (moments et défis), éléments et
 - **Grottes** : seule Mamie ouvre la galerie (la capacité « éclairer » n'ouvre plus rien) ; RD1 « Il fait trop noir… »
   dans `entree-des-grottes`, avant la cloche.
 - Répliques RE1 à RE8 et RD1, adresses, mot du professeur, panneau : PROPOSÉS, à relire en jeu.
+
+### Les grottes jouables (lot JD, 21/12) : la solution D, de la cloche à la sortie du haut
+
+Page `grottes-jeu.html` (`src/grottes-jeu.ts`), branchée sur le moteur (`entree-des-grottes`, `la-galerie` de
+`pont.ts`, RD1 de RM) ; décor du lot RG repris tel quel (`grottes-monde.ts`), matières non touchées. Robot :
+`node outils/jouer-grottes.cjs [--voie D|trop|retour] [--version P1|P3|P5] [--pixel7]` (dist-grottes-jeu).
+- **Ce qui est généralisé** : rien de nouveau ; deuxième usage de `maintenir.ts` (un appui tenu = un coup de cloche,
+  réarmé après chaque coup ; le compte est rendu au moteur quand l'enfant s'arrête 2,2 s, en temps RÉEL car le geste
+  se tient en temps réel même quand la page va plus vite, `#vite`) ; deuxième usage de `Penombre`/`Accompagne` (force
+  baissée à 10 par la page : la caméra suit Plume de près).
+- **Propre à la scène** : la caméra qui suit Plume par derrière dans la galerie ; la corde qui se déroule d'après la
+  position de Mamie (point de la corde le plus proche, sans revenir en arrière) ; le compte des coups → issue
+  (`trois` / `trop` / `trop-peu`) d'après `attendu.valeur` du défi (le noyau n'a pas de juge « nombre » : à rendre
+  commun si un 2e défi « nombre » arrive) ; Mamie dit sa phrase du carrefour tirée des guillemets du pas `temps`.
+- **Corrigé à la source** : la zone « redescendre vers la rivière » de `scene/grottes-entree.lieu.json` flottait à
+  55 cm au-dessus de la pente et sortait de l'écran : posée sur le chemin, plus près.
+- **Pièges** : un personnage du tableau est rangé sous le nom de son dossier (`berenice`, sinon son image ne se trouve
+  pas) ; le moteur l'appelle `mamie-berenice` : la page fait la correspondance. Plume devant la pierre gravée cachait
+  l'inscription lue de près : elle se tient à côté.
+- **PROPOSÉ, à relire en jeu** : Mamie à la mauvaise plaque (« Hum… par là, ça descend. Moi, je veux sortir ! Relis
+  bien. », version longue : « …vers l'eau. Moi, je veux voir des arbres ! ») et son au revoir à la sortie (« Voilà le
+  jour ! Moi, je retourne dans mon noir. À bientôt, Plume ! ») : dans la page (`PROPOSE`), pas encore dans les fiches.
+- **Limites** : la page part de l'entrée (une partie menée sans rien montrer jusqu'à la rive ouest) ; elle s'arrête à
+  la lisière (le sentier vers la halte est au lot JR) ; à brancher plus tard au carrefour de la page du pont ; pas de
+  son de cloche (rien que le balancement) ; geste « tâter la paroi » absent (Mamie marche contre la paroi).
