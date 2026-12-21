@@ -12,7 +12,7 @@
 //     (`tempete_eboulis`, voie A) ou le barrage plus bas et ses fagots échoués en aval (`tempete_epaves`).
 // Le temps qu'il fait vient de la météo commune (src/meteo.ts, lot TA : « tempete » la nuit, « matin » le lendemain), la
 // lanterne de Plume de src/lanterne.ts. Ce qui décide (voie, issue, où va Plume) est au moteur (TM) et à la page jouable (TJ).
-import { Color, Fog, Quaternion, Raycaster, Vector2, Vector3, type DirectionalLight } from 'three'
+import { Box3, BoxGeometry, Color, Fog, Mesh, MeshBasicMaterial, Quaternion, Raycaster, Vector2, Vector3, type DirectionalLight } from 'three'
 import { CHANTIER, CRUE, HUTTE } from './barrage'
 import { Camera } from './camera'
 import { monterHutte } from './hutte-monde'
@@ -23,6 +23,8 @@ import type { Personnage } from './personnage'
 import { octets, rendu } from './rendu'
 import type { Objet, Ressources } from './tableau'
 import { Vivant, vivre } from './vie'
+import { Maintenir } from './maintenir'
+import { aLEcran, legende, PILOTEE, piloter, quand, surObjets } from './pilote'
 import './page.css'
 
 const GLB = import.meta.glob(['../modele/{plume,firmin,copeau}/{plume,firmin,copeau}.glb', '../modele/objets/{hutte,vieux_plan,village_arbre,place_papillon,grenier_lanterne}.glb', '../modele/objets/{hutte,barrage,tempete}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -363,4 +365,60 @@ window.essai = {
     p.project(R.camera)
     return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight]
   },
+}
+
+// ─── La nuit jouée (lot TJ) : la page pilotée par nuit.html, qui tient le moteur ───────────────────────────────────────
+// La nuit, selon la voie du pont ; le geste du moteur (`grosse-branche`) : Plume garde la lanterne levée (maintenir : le
+// doigt sur Plume ou sa lanterne) pendant que Firmin et Copeau tirent la branche ; si l'on lâche, ils s'arrêtent dans le
+// noir et la branche recule un peu. Le matin : tient ou cède, d'après le bilan de la rivière.
+/** Ce qui se touche pour lever la lanterne : Plume et sa lanterne (une boîte fixe autour d'elles : elles bougent un peu). */
+let zoneP: Mesh | null = null
+function zonePlume(): Mesh {
+  if (zoneP) return zoneP
+  plume.racine.updateMatrixWorld(true)
+  const b = new Box3().setFromObject(plume.racine).union(new Box3().setFromObject(M('lanterne').racine))
+  const t = b.getSize(new Vector3())
+  zoneP = new Mesh(new BoxGeometry(t.x + 0.1, t.y + 0.1, t.z + 0.1), new MeshBasicMaterial({ visible: false }))
+  zoneP.position.copy(b.getCenter(new Vector3()))
+  R.monde.add(zoneP)
+  zoneP.updateMatrixWorld(true)
+  return zoneP
+}
+const pauseH = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000 * (params.has('vite') ? 0.15 : 1)))
+if (PILOTEE) {
+  piloter({
+    regler(e) {
+      Object.assign(etat, { voie: e.voie as Voie, moment: e.moment as Moment, issue: e.bilan === 'protege' ? 'tient' : 'cede' })
+      tiree = 0
+      appliquer()
+      cadrer('large')
+    },
+    async temps(montre) {
+      if (montre.startsWith('dans la nuit')) { cadrer('large'); await pauseH(2.2) } else await pauseH(1.4)
+    },
+    async geste() {
+      // Proposé (à relire) : la consigne du geste.
+      cadrer('branche')
+      legende('Lève la lanterne bien haut !')
+      const canvas = R.renderer.domElement
+      for (const c of [firmin, copeau]) nageurs.set(c, 'pousser')
+      const m = new Maintenir(canvas, {
+        duree: 4, retour: 3, orbite: R.orbit,
+        touche: surObjets(canvas, R.camera, () => [zonePlume()]),
+        avance: (p) => { tiree = lisse(p); placerBranche(tiree) },
+      })
+      m.armer(true)
+      ;(window as unknown as { maintenir: Maintenir }).maintenir = m
+      await quand(() => m.p >= 1)
+      m.defaire()
+      for (const c of [firmin, copeau]) nageurs.set(c, 'nager')
+      void gens.get('firmin')!.vie.jouer('queue')
+      legende(null)
+      await pauseH(1.2)
+      return 'fait'
+    },
+    parle(qui) { if (qui && gens.has(qui) && qui !== 'plume') void gens.get(qui)!.vie.jouer('queue', 0.6) },
+    etat: () => ({ ...etat, tiree }),
+    ecran: () => aLEcran(zonePlume().position, R.camera, R.renderer.domElement),
+  })
 }

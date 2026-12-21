@@ -14,6 +14,7 @@ import { Camera } from './camera'
 import { ecrire, vueDePres } from './lire'
 import { Meteo, TEMPS } from './meteo'
 import { PortNuit, type EtatsPort } from './port-nuit'
+import { legende, PILOTEE, piloter, quand } from './pilote'
 import { maree, monterPlage, monterPonton, type MondeLittoral } from './littoral-monde'
 import { octets, rendu } from './rendu'
 import type { Ressources } from './tableau'
@@ -297,4 +298,48 @@ window.essai = {
   },
   etat: () => ({ lieu, vue, heure, niveau: MONDES[lieu].niveau, bateauPose: MONDES[lieu].bateauPose, horloge: A.valeur(true), minutes: A.minutes }),
   regler() {},
+}
+
+// ─── La nuit jouée (lot TJ) : la page pilotée par nuit.html, qui tient le moteur ───────────────────────────────────────
+// La nuit : 16 h, la tempête, la porte de la remise qui claque, le bateau mal amarré qui tire sur sa corde ; le geste du
+// moteur (`bitte-d-amarrage`) est le nœud d'Ondine, fait au doigt. Le matin, d'après les bilans : le bateau au ponton ou
+// parti (il est dans la crique : on ne le montre pas d'ici), la remise fermée sous son toit ou le toit tombé sur les pavés
+// et la lentille découverte. `port.quai` (la remise) et `port.ponton` sont tous deux sur cette page.
+const pauseP = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000 * (params.has('vite') ? 0.15 : 1)))
+if (PILOTEE) {
+  piloter({
+    regler(e) {
+      if (lieu !== 'ponton') aller('ponton')
+      if (e.moment === 'nuit') {
+        mettreHeure(16)
+        temps('tempete', true)
+        etat({ porte: 'claque', toit: 'pose', bache: 'dessus', bateau: 'lache' })
+        cadrer('large')
+      } else {
+        mettreHeure(11)
+        temps('matin', true)
+        const bateau = e.port === 'protege', remise = e.remise === 'protege'
+        etat({ porte: remise ? 'fermee' : 'ouverte', toit: remise ? 'pose' : 'tombe', bache: remise ? 'dessus' : 'arrachee', bateau: bateau ? 'amarre' : 'parti' })
+        plage.bateau.etat = bateau ? 'la' : 'echoue'
+        cadrer(e.lieu === 'port.quai' ? (remise ? 'remise' : 'dedans') : 'large')
+      }
+    },
+    async temps(montre) {
+      if (montre.startsWith('dans la nuit')) { cadrer('large'); await pauseP(2.2) } else await pauseP(1.4)
+    },
+    async geste() {
+      faireNoeud()
+      const dire = () => legende(port.nouer.fini ? 'Le nœud est fait : le bateau tient.' : `Le nœud d'Ondine, étape ${port.nouer.etape + 1} sur 4 : ${NOMS_ETAPES[port.nouer.etape]}`)
+      dire()
+      port.nouer.quandEtape = () => dire()
+      await quand(() => port.nouer.fini)
+      etat({ bateau: 'amarre' })
+      await pauseP(1.6)
+      legende(null)
+      cadrer('large')
+      return 'fait'
+    },
+    etat: () => ({ ...port.etats, etape: port.nouer.etape, fini: port.nouer.fini, vue, lieu }),
+    ecran: () => { const n = port.nouer.ecran(R.camera as PerspectiveCamera, R.renderer.domElement); return [n.x, n.y] },
+  })
 }

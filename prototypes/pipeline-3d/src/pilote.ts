@@ -1,0 +1,73 @@
+// Une scène pilotée (lot TJ, nuit de tempête, 21/12) : une page de lieu chargée dans un cadre par une page qui tient le
+// moteur et enchaîne les lieux (nuit.html). Dans l'adresse : `#partie&pilote` (src/enchaine.ts enlève la barre d'essai).
+// La page du lieu ne décide rien : elle montre l'état que la page du moteur lui donne (`regler`), met en scène un pas
+// « temps » du moteur (`temps`, d'après le début du texte, comme pont.ts), fait jouer un geste à l'enfant et rend son
+// issue (`geste`), anime celui qui parle (`parle`). Les deux pages sont de la même origine : la page du moteur appelle
+// directement `window.scene` du cadre (pas de messages à traduire), et les promesses passent telles quelles.
+// Première scène pilotée : la poste quartier général, le ponton, la boulangerie de nuit, le barrage de nuit.
+import { Raycaster, Vector2, Vector3, type Camera, type Object3D } from 'three'
+
+export const PILOTEE = new URLSearchParams(location.hash.slice(1)).has('pilote')
+if (PILOTEE) {
+  // Rien que l'image : la barre d'essai, le journal, les mesures et la légende du haut sont à la page du moteur.
+  document.documentElement.classList.add('enchaine', 'pilote')
+  const st = document.createElement('style')
+  st.textContent = '.pilote #barre, .pilote #journal, .pilote #mesures, .pilote #haut, .pilote #quoi, .pilote #fin { display: none !important; }'
+  document.head.append(st)
+}
+
+export interface Scene {
+  /** L'état du lieu d'après le moteur (propre à chaque lieu : moment, bilans, voie, aides présents…). */
+  regler(e: Record<string, unknown>): void | Promise<void>
+  /** Mettre en scène un pas « temps » du moteur ; tenu quand c'est fini (par défaut : un temps court). */
+  temps?(montre: string): Promise<void>
+  /** L'enfant fait le geste demandé sur `sur` (l'ancre du moteur) ; rend l'issue. */
+  geste?(sur: string): Promise<string>
+  /** Qui parle (null : personne) : la page anime sa bouche ou un petit geste. */
+  parle?(qui: string | null): void
+  /** Ce que la page du moteur écoute (la poste : un portrait posé, la porte touchée). */
+  surPlacer?: (aide: string, lieu: string | null) => boolean
+  surPorte?: () => void
+  /** Pour le robot : ce que la page sait d'elle-même, et où est une chose à l'écran (pixels). */
+  etat?(): unknown
+  ecran?(nom: string): [number, number] | null
+}
+
+declare global { interface Window { scene?: Scene } }
+
+/** La page du lieu est prête : la page du moteur peut la régler et la jouer. */
+export function piloter(s: Scene): void {
+  window.scene = s
+  if (parent !== window) parent.postMessage({ plume: true, scene: true }, '*')
+}
+
+export const attendre = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000))
+
+let boite: HTMLDivElement | null = null
+/** Une petite légende posée en haut de l'image pendant un geste (les étapes d'Ondine…) ; null : l'enlever. */
+export function legende(texte: string | null): void {
+  if (!boite) {
+    boite = document.createElement('div')
+    Object.assign(boite.style, { position: 'fixed', left: '50%', transform: 'translateX(-50%)', top: 'max(10px, env(safe-area-inset-top))', zIndex: '6', maxWidth: 'min(620px, calc(100% - 40px))',
+      padding: '5px 14px', borderRadius: '10px', background: 'rgba(255,250,240,.9)', color: '#3a2a1a', font: '600 clamp(14px, 2.4vmin, 18px) Andika, system-ui, sans-serif', textAlign: 'center', boxShadow: '0 2px 8px rgba(40,25,10,.25)' })
+    document.body.append(boite)
+  }
+  boite.hidden = !texte
+  boite.textContent = texte ?? ''
+}
+/** Où est un point du monde à l'écran (pixels de la page), pour le robot. */
+export function aLEcran(p: Vector3, camera: Camera, canvas: HTMLElement): [number, number] {
+  const s = p.clone().project(camera)
+  const r = canvas.getBoundingClientRect()
+  return [r.left + ((s.x + 1) / 2) * r.width, r.top + ((1 - s.y) / 2) * r.height]
+}
+/** Attend qu'une condition soit vraie (vérifiée toutes les 100 ms). */
+export const quand = (f: () => boolean) => new Promise<void>((ok) => { const i = setInterval(() => { if (f()) { clearInterval(i); ok() } }, 100) })
+/** Pour « maintenir » (src/maintenir.ts) : le doigt (pixels du canvas) est-il sur l'un de ces objets ? */
+export function surObjets(canvas: HTMLElement, camera: Camera, objets: () => Object3D[]): (x: number, y: number) => boolean {
+  const r = new Raycaster()
+  return (x, y) => {
+    r.setFromCamera(new Vector2((x / canvas.clientWidth) * 2 - 1, -(y / canvas.clientHeight) * 2 + 1), camera)
+    return r.intersectObjects(objets(), true).length > 0
+  }
+}

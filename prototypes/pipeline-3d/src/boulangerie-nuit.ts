@@ -7,13 +7,15 @@
 // n'est que ce qu'il fait aux volets et à la bâche, et l'eau celle du caniveau et de la gouttière (eau.ts).
 // « Monter un sac » montre la poulie : le sac va de la charrette à la palette (à la place du geste porter-poser,
 // que le lot TJ jouera avec Plume), le crochet le prend, il monte jusqu'à la fenêtre et entre.
-import { BoxGeometry, Color, CylinderGeometry, EdgesGeometry, Fog, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Quaternion, TorusGeometry, Vector3, type AmbientLight, type DirectionalLight, type HemisphereLight } from 'three'
+import { Box3, BoxGeometry, Color, CylinderGeometry, EdgesGeometry, Fog, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Quaternion, TorusGeometry, Vector3, type AmbientLight, type DirectionalLight, type HemisphereLight } from 'three'
 import { Camera } from './camera'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
 import { Eau } from './eau'
 import { lisse } from './gestes'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
+import { Maintenir } from './maintenir'
+import { aLEcran, legende, PILOTEE, piloter, quand, surObjets } from './pilote'
 import './page.css'
 
 const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/boulangerie_*.glb', '../modele/objets/ile_reliefs.glb', '../modele/objets/quai_{reverbere,banc,tonneau}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -114,6 +116,9 @@ const rafale = (t: number, ph: number) => {
 const VOLETS = ['e0g', 'e0d', 'e1g', 'e1d', 'cg', 'cd']
 const gond = new Map(VOLETS.map((k) => [k, pose(`volet.${k}`).o.position.clone()]))
 let etatVolets: Record<string, EtatVolet> = {}
+/** Les battants que Plume tient (nuit jouée) et combien (0 à 1). */
+const tenus = new Set<string>()
+let tenue = 0
 /** θ = 0 fermé, π ouvert contre le mur. */
 function battant(k: string, theta: number, travers = 0): void {
   const p = pose(`volet.${k}`), d = k.endsWith('d')
@@ -129,7 +134,9 @@ function volets(t: number, vent: number): void {
     else if (e === 'claque') {
       // la rafale le rabat d'un coup contre la fenêtre, puis il repart : il rebondit un peu en claquant
       const r = rafale(t, i * 1.9), choc = r > 0.92 ? Math.abs(Math.sin(t * 30)) * 0.08 * (1 - r) * 12 : 0
-      battant(k, Math.PI * (1 - r * 0.98) + choc)
+      // tenu par Plume (nuit jouée, lot TJ) : elle le ramène contre la fenêtre pendant qu'on le croche
+      const tenu = tenus.has(k) ? 1 - tenue : 1
+      battant(k, (Math.PI * (1 - r * 0.98) + choc) * tenu)
     } else if (e === 'pend') {
       battant(k, 2.3 + 0.08 * Math.sin(t * 1.7), 0)
       p.o.racine.rotation.z = (k.endsWith('d') ? -1 : 1) * 0.38          // tenu par un seul gond, de travers
@@ -320,4 +327,59 @@ window.essai = {
   monter(t: number) { if (sacsSurCharrette > 0) montee = { t0: t, i: sacsSurCharrette - 1 } },
   battant,
   regler() {},
+}
+
+// ─── La nuit jouée (lot TJ) : la page pilotée par nuit.html, qui tient le moteur ───────────────────────────────────────
+// La nuit : les volets claquent ; le geste du moteur (`volets`) : Plume tient les volets de la cuisine contre la fenêtre
+// (maintenir, src/maintenir.ts : garder le doigt sur un volet) pendant qu'on les croche. Le matin, d'après le bilan.
+/** Ce qui se touche pour tenir les volets : la fenêtre de la cuisine et ses deux volets grands ouverts (une boîte fixe). */
+let zoneCuisine: Mesh | null = null
+function fenetreCuisine(): Mesh {
+  if (zoneCuisine) return zoneCuisine
+  const b = new Box3()
+  for (const k of ['cg', 'cd']) { battant(k, Math.PI); const o = pose(`volet.${k}`).o.racine; o.updateMatrixWorld(true); b.union(new Box3().setFromObject(o)) }
+  const t = b.getSize(new Vector3())
+  zoneCuisine = new Mesh(new BoxGeometry(t.x + 0.1, t.y + 0.1, Math.max(0.3, t.z)), new MeshBasicMaterial({ visible: false }))
+  zoneCuisine.position.copy(b.getCenter(new Vector3()))
+  R.monde.add(zoneCuisine)
+  zoneCuisine.updateMatrixWorld(true)
+  return zoneCuisine
+}
+const pauseB = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000 * (params.has('vite') ? 0.15 : 1)))
+if (PILOTEE) {
+  piloter({
+    regler(e) {
+      tenus.clear(); tenue = 0
+      etat(e.moment === 'nuit' ? 'claquent' : e.bilan === 'protege' ? 'matin-sauve' : 'matin-abime')
+      cadrer('large')
+    },
+    async temps(montre) {
+      if (montre.startsWith('dans la nuit')) { cadrer('large'); await pauseB(2.2) } else await pauseB(1.4)
+    },
+    async geste() {
+      cadrer('volets')
+      for (const k of ['cg', 'cd']) tenus.add(k)
+      // Proposé (à relire) : la consigne du geste.
+      legende('Tiens les volets contre le vent !')
+      const canvas = $<HTMLCanvasElement>('#vue')
+      const m = new Maintenir(canvas, {
+        duree: 2.5, retour: 1.5, orbite: R.orbit,
+        // Les volets battent : on les tient en touchant la fenêtre de la cuisine et ses volets grands ouverts (fixe).
+        touche: surObjets(canvas, R.camera, () => [fenetreCuisine()]),
+        avance: (p) => { tenue = p },
+      })
+      m.armer(true)
+      ;(window as unknown as { maintenir: Maintenir }).maintenir = m
+      await quand(() => m.p >= 1)
+      m.defaire()
+      etatVolets = { ...etatVolets, cg: 'ferme', cd: 'ferme' }
+      tenus.clear(); tenue = 0
+      legende(null)
+      await pauseB(1.2)
+      cadrer('large')
+      return 'fait'
+    },
+    etat: () => ({ etat: etatCourant, volets: etatVolets, tenue }),
+    ecran: () => aLEcran(fenetreCuisine().position, R.camera, $('#vue')),
+  })
 }

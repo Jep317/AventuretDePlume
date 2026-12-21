@@ -1595,3 +1595,48 @@ les trois pierres calées en touchant les creux ; le matin, tient et cède ; OK 
 - *Ce qui a coûté* : le lac du grand barrage en crue montait au-dessus des berges (plafond au ras) ; caméras bouchées par un saule
   ou par Plume (repris les vues du lot PD) ; une capture prise sans rendu après le changement de vue (le robot avance d'une image).
 - *Limites* : la nuit, le lac loin reste sombre ; la laisse de crue se voit peu en plan large ; poids 8 Mo (3,7 gzip).
+
+### La nuit de tempête jouée (lot TJ, 21/12) : un moteur, plusieurs lieux, chacun dans sa page
+
+Page `nuit.html` (`src/nuit.ts`) ; robot `node outils/jouer-nuit.cjs [dossier] --voie A|B|passe|aucune --plan mieux|abime
+[--veilles port,boulangerie,riviere] [--taille 915x412] [--doigt] [--captures dossier]` (il sert le dossier lui-même).
+- **Généralisé, la scène pilotée (`src/pilote.ts`)** : une page de lieu déjà faite (qg, ponton, boulangerie-nuit,
+  tempete-barrage) devient un lieu de la partie sans changer de page : `#partie&pilote` enlève sa barre, elle appelle
+  `piloter({ regler, temps, geste, parle, etat, ecran })`. La page du moteur la charge dans un cadre et l'appelle
+  **directement** (même origine : `cadre.contentWindow.scene`, les promesses passent telles quelles ; pas de messages à
+  traduire). Le lieu ne décide rien : `regler(e)` montre l'état du moteur (nuit ou matin, bilans, voie, portraits) ;
+  `temps(montre)` met en scène un pas « temps » (d'après le début du texte, comme pont.ts) ; `geste(sur)` fait jouer
+  l'enfant et rend l'issue. Aides : `legende` (la consigne posée en haut pendant un geste), `quand`, `surObjets` (le doigt
+  est-il sur ces objets : pour `maintenir`), `aLEcran` (pour le robot). Une page qui n'a pas `#pilote` ne change pas.
+- **La page du moteur** tient la partie, la voix, les bulles, le récit (les pas « temps » des fiches, en petit, sans voix)
+  et les choix (boutons = étiquettes des fiches). Elle choisit la page d'après `etat.lieu` (table `PAGES` ; `port.quai` et
+  `port.ponton` sont la même page). Les pages chargées restent, endormies (`display: none` : elles ne dessinent plus) :
+  revenir à la poste est immédiat. Le premier toucher de l'enfant est sur cette page : la voix y est permise pour toute la nuit.
+- **`src/nuit-partie.ts`** : la partie au soir de la tempête selon la voie (`partieDeNuit`, même recette que les tests du
+  moteur ; B et la passe posées à la main comme eux ; toute l'histoire, pas `upToTranche(2)` : les grottes sont en
+  tranche 3), et `cheminVers(lieu)` (les sorties du moteur, en largeur). À reprendre par toute page qui commence après.
+- **Les lieux** : la poste (le moteur dit qui vient : Augustin apparaît quand Lola est posée en voie B, Firmin quand les
+  castors le sont en voie A ; poser un portrait passe par le moteur, refusé il reste où il était ; Brindille porte le
+  portrait des deux castors, Moka suit Noisette ; deux petits ronds 🗺️ 🚪 pour regarder le plan ou la porte, et toucher
+  la porte pour partir) ; le ponton (le nœud d'Ondine, ses étapes en légende ; au matin, le bateau au ponton ou parti, la
+  remise fermée ou le toit tombé et la lentille découverte) ; la boulangerie (tenir les volets de la cuisine, `maintenir`) ;
+  le barrage (garder le doigt sur Plume ou sa lanterne pendant que Firmin et Copeau tirent la branche ; lâcher les arrête).
+- **Choix faits sans Jérémie (à relire)** : la nouvelle de Margot (à écrire : un petit texte à lire) est dite d'après le
+  récit des fiches (« À la rivière, l'eau monte ! ») ; les légendes « Tiens les volets contre le vent ! » et « Lève la
+  lanterne bien haut ! » ; le récit des fiches écrit en petit en haut de l'image.
+- **On ne peut pas tout sauver** : 10 aides + 3 veilles = 13 mains < 14. Le robot `--plan mieux` protège cinq postes sur six
+  (l'observatoire seul avec le capitaine) ; `--plan abime` ne pose personne : tout est abîmé, chaque suite « abîmée » apprise.
+- *Pièges* : au retour à la poste, le moteur ne propose encore aucun portrait (le quartier général n'est pas joué) : la page
+  règle la poste à nouveau quand l'enfant a la main ; un choix ou un geste peut changer de lieu sans pas « temps » après :
+  montrer le lieu au début de chaque déroulé ; dans ce conteneur, une page de nuit dessine une image par seconde : le robot
+  tient appuyé jusqu'à ce que l'avance soit pleine, pas un temps fixe.
+- *Limites* : la réconciliation du matin à la rive ouest (C, D, E : les deux mots, la passe) est au sous-lot TJ-R (pont.html) ;
+  la boulangerie n'a pas encore la pluie de la météo commune ; les aides posés ne se voient pas dans les lieux (Ondine au
+  port, Rosalie à sa fenêtre…) ; la lanterne ne se lève pas (le geste est tenu, pas montré) ; l'alpage et l'observatoire ne
+  sont que des nouvelles de Margot ; les mots des aides et les appels restent « à écrire ».
+- *Robots (21/12)* : verts pour les voies A (le mieux possible : 5 sur 6 ; tout abîmé, germe de la hutte perchée), B,
+  passe, aucune, et voie B tout abîmé au doigt en 915x412. Le robot lit `nuit.etat().vues` (pages montrées, nuit ou matin)
+  plutôt que d'échantillonner la page courante : une page vue moins d'une capture lui échappait.
+- *Bilan* : généralisé : la scène pilotée (`pilote.ts`), le tapotement qui exige un appui sur la toile (un clic sur un bouton
+  posé par-dessus ne compte plus), la page endormie (`data-dort`). Propre à la nuit : `nuit-partie.ts`, `nuit.ts`. Ce qui a
+  coûté : la lenteur des pages ici (robots de 5 à 10 min) et les gestes « maintenir » sur des objets qui bougent.
