@@ -88,7 +88,8 @@ function sol(x: number, z: number): number {
 }
 
 export const SOMMET = { x: 45, z: -115, y: 72 }
-function montagnes(x: number, z: number): number {
+/** Les montagnes du fond (repère de la rive ouest) ; reprises par la halte de la rive est (halte-relief.ts). */
+export function montagnes(x: number, z: number): number {
   const pics: [number, number, number, number][] = [[SOMMET.x, SOMMET.z, 74, 0.95], [-50, -125, 42, 0.8], [0, -95, 22, 0.6], [-115, -80, 30, 0.55], [120, -70, 28, 0.5], [100, -130, 48, 0.8]]
   let y = 0
   for (const [px, pz, h, k] of pics) {
