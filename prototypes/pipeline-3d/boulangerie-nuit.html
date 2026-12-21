@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Nuit de tempête en 3D : la boulangerie de Rosalie</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, nuit de tempête, la boulangerie de Rosalie de nuit : volets qui claquent dans le vent, volets fermés et crochetés, charrette du meunier chargée de six sacs de farine sous une bâche qui s'envole, poulie de l'étage qui monte les sacs, caniveau qui déborde, gouttière qui crache ; au matin, volets tenus et farine sauvée, ou volet arraché et farine détrempée. Plume pour l'échelle.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="barre">
+      <span class="groupe">
+        <button data-vue="large">La boulangerie</button><button data-vue="volets">Volets du bas</button><button data-vue="poulie">Poulie</button><button data-vue="charrette">Charrette</button><button data-vue="rue">La rue</button>
+      </span>
+      <span class="groupe" id="etats"></span>
+      <span class="groupe"><button id="monter">Monter un sac</button><button data-voir="plume">Plume</button><button data-voir="touche">Ce qui se touche</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/boulangerie-nuit.ts"></script>
+  </body>
+</html>

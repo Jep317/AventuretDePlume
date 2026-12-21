@@ -1672,6 +1672,40 @@ rive-ouest : hutte, boulangerie et grenier ont leur propre repère).
 - *Propre à la scène* : banc du capitaine plus bas (assise 0,15 + coussin : le bas du bassin de la tortue est à 0,25 m ; un siège plus haut que le bassin le laisse debout, traversé), planche derrière ses jambes, rame du dossier à 0,29 m derrière lui (sa carapace dépasse de 0,23 m). Leçon : avant d'asseoir un personnage, comparer la hauteur du siège au bas de son bassin et la profondeur du dossier à son dos.
 - *Propre à la scène* : quai.decor.json, passage libre x -1,4 à -3,4, z 0,3 à 0,9 (écrit dans sa règle) ; séchoir à filet retiré (le bout du quai a déjà le sien), casier, ancre et seau déplacés vers l'avant ; corde du bout du quai mise contre la bitte. quai.lieu.json : vue décalée de 0,4 m à gauche (l'entrée de la jetée se voit), touchable = tout le passage + la jetée `quai_bout` (survol seulement).
 - Outil : `window.tournee.regarder(px, py, pz, tx, ty, tz)` pose la caméra ailleurs (vue de haut d'un lieu) pour juger un passage, après `figer()`.
+### Le temps qu'il fait : nuit, pluie, vent, éclairs (lot TA de la nuit de tempête, 21/12)
+
+Commun : `src/meteo.ts` (le temps) et `src/lanterne.ts` (la lumière de quelqu'un dans le noir). Essai : la place
+(`village.html`) et le quai (`quai.html`), boutons Jour, Nuit, Pluie, Tempête, Le matin d'après ; `#temps=tempete`.
+
+- **Un seul réglage, six forces de 0 à 1** : nuit, nuages, pluie, vent, éclairs, mouillé. Des temps tout faits
+  (`TEMPS` : jour, gris, nuit, tempete, matin) ; on y va en douceur (`duree`, 3 s). La page crée `new Meteo(R)` APRÈS
+  avoir posé son ciel et sa brume : c'est son « temps clair », que la météo assombrit et rend ensuite à l'identique.
+- **La lumière** : on ne crée pas de nouvelle lumière, on baisse et bleuit celles du rendu (le soleil beaucoup, le ciel
+  moins : il reste une lune) ; le fond et la brume suivent. Le fond (collines, montagne) reste visible même sous la
+  pluie : la brume ne se resserre que de 20 % (règle de Jérémie sur les décors).
+- **La pluie** : une seule liste de 7 000 traits, animée par la carte graphique dans une boîte qui suit la caméra
+  (`mod` dans le shader : chaque goutte garde sa place dans le monde). Le vent la couche ; sa force allume plus ou
+  moins de gouttes. Coût mesuré : un tirage de plus, à peine plus d'une image à l'autre (banc SwiftShader).
+- **Le vent** : un fond et des rafales (sinus lents additionnés) ; `souffle` et `cap` sont donnés à la page pour ce
+  qu'elle anime elle-même (girouette dans le vent, balançoire, bateau qui tangue, `decor.animer(…, agite)`). Ce qui
+  plie (arbres, saule, roseaux, filets qui pendent) : une ligne dans `SOUPLE`, et le shader du matériau déplace chaque
+  point selon sa hauteur dans l'objet (le pied tient, la tête plie, les feuilles frissonnent). Pas d'os, pas d'atelier.
+- **L'eau** (`eau.ts`, champ `agite`) file plus vite sans que le motif saute (le chemin parcouru s'additionne) et fonce.
+- **Les éclairs** : un double coup de lumière de ciel (une HemisphereLight éteinte le reste du temps) et un trait
+  brisé au loin, devant la caméra ; `foudre()` pour en déclencher un (une scène, une capture).
+- **Mouillé** : les matières foncent un peu et brillent plus ; ça reste le matin d'après.
+- **La lanterne** : la lumière qui accompagne (`penombre.ts`, `Accompagne`, née au grenier puis aux grottes) devient
+  une vraie lanterne (`grenier_lanterne` réutilisée) : tenue au bout de l'aile, bras tendu en avant (posé après les
+  mouvements, seulement ce bras), elle pend, se balance quand on bouge et quand le vent souffle, sa vitre luit.
+  `porter(qui, côté)` pour n'importe qui, `poser(p)` pour la laisser sur une table.
+- **Limites connues** : la pluie ne sait pas qu'il y a un toit (ne pas l'allumer dans une page d'intérieur) ; l'ombre
+  d'un arbre ne plie pas ; pas d'éclaboussures, de flaques ni de tonnerre ; la mer du quai (12 triangles) ne fait pas
+  de vagues ; les réverbères ne s'allument pas (à faire au premier lieu qui en a besoin).
+- **Bilan** : généralisé : le temps entier (un commun pour tous les lieux de dehors), la lanterne (deuxième usage de la
+  lumière qui accompagne), `agite` dans l'eau et le décor. Propre aux pages : la girouette et la balançoire qui suivent
+  le vent, les papillons et mouettes qui se cachent. Ce qui a coûté : le bras de Plume pour tenir la lanterne loin du
+  corps (au repos, elle traînait par terre et faisait une tache de lumière au sol).
+
 ### Le moteur de la rive est (lot RM, 21/12) : ce que les pages jouables y trouvent
 
 Fiches : `src/adventure/histoire/rive-est.ts` (moments et défis), éléments et objets dans `monde.ts`. Tests :
@@ -1778,3 +1812,200 @@ Page `grottes-jeu.html` (`src/grottes-jeu.ts`), branchée sur le moteur (`entree
 - Robots : `jouer-pont.cjs --voie C` (corde), `--voie CL` (lianes), aussi `--pixel7` (au doigt). Le maintien attend l'avance (le rendu logiciel est lent : temps fixe = échec). A, B, G inchangés et verts.
 - Berge d'essai : barre d'outils repliable sous 500 px de haut (au doigt sur téléphone couché, elle cachait les lianes : c'était l'échec du robot `jouer-berge --doigt`).
 - Répliques JC1-JC7 PROPOSÉES dans la page (`PAROLES_RADEAU`), à relire en jeu. Leçon : un geste au doigt qui dure se teste en attendant l'état, pas une durée.
+### Le moteur de la nuit de tempête (lot TM, 21/12) : ce que la page jouable (lot TJ) y trouve
+
+Fiches : `src/adventure/histoire/tempete.ts` (règle, faits, vues, éléments, moments, défi). Tests : `tempete.test.ts`.
+- **Déroulé** : `retour-a-la-poste` (auto, le soir de `tempete.annoncee`, d'où qu'on soit : cinématique selon la
+  traversée, `aller: village.poste`, `tempete.commencee`) → `le-quartier-general` (auto ; N1 Barnabé, N2 consigne) →
+  `placer.<aide>` (ancre `plan-de-l-ile`, geste glisser ; issue = case du poste, ou `reprendre`) et `partir-en-veille`
+  (ancre `porte-de-la-poste` ; Margot annonce la vue `tempete.pire` ; choix `port`, `boulangerie`, `riviere` →
+  `aller` au lieu) → `veille.<poste>` (ancres `bitte-d-amarrage` au ponton, `volets` à la boulangerie,
+  `grosse-branche` à la hutte ; issue `fait` ; retour à la poste) ×3 → `fin-de-la-nuit` (auto, dort) →
+  `le-matin-d-apres` (auto, aussi si l'on a dormi plus tôt) : bilans `tempete.bilan.<poste>` figés, une suite apprise
+  par poste (`SUITES`), `tempete.passee`, `horloge.arretee`. Puis les scènes « parce que » `matin.<poste>.<issue>` dans
+  chaque lieu (rivière : selon la voie). La page masque « dormir » et les sorties pendant la nuit : le moteur, lui,
+  tient bon si l'enfant dort ou part (le matin fige la nuit telle qu'elle est).
+- **Règle** (Jérémie, 21/12 22 h 33) : on ne peut pas tout sauver. `MAINS` (14 places) > 10 aides + 3 veilles. Un poste
+  est protégé s'il a quelqu'un qui sait faire (`BESOINS`) et assez de monde (Plume compte pour une là où elle est
+  venue) ; deux fâchés (`FACHES`) ensemble sans Plume le font casser. Qui vient : `AIDES[x].vient` (Augustin en voie B
+  si Lola est posée ; Firmin en voie A si Copeau et Brindille le sont). Tout tient dans ces tableaux.
+- **Réconciliations (Q4)** : dispute ouverte (C, D, E) et Augustin + Firmin à la rivière avec Plume →
+  `voisins-apres-la-tempete` (auto, rive ouest) ; avec le vieux plan → `proposer-la-passe` ; sans → `les-deux-mots`
+  (défi `les-deux-mots`, trois dessins, ancre `tas-de-poutres`) → poutres partagées, `riviere.sans-chenal`. Voie A,
+  rivière abîmée → `germe-de-la-hutte-perchee` (Brindille, nouveau personnage du moteur) ; voie B, Lola et Augustin à
+  la rivière → `germe-du-moulin-a-vent` ; la passe → `ils-chantent`.
+- **À écrire** : petits mots d'appel et mots des aides, nouvelles de Margot, étapes du nœud d'Ondine, gazette du matin.
+  Répliques N1-N4, NR1-NR10, scènes du matin, étiquettes du plan : PROPOSÉES, à relire en jeu.
+- **Attention page du pont** : si elle ramène Plume au village le soir après la halte (`auVillage`), le moteur joue
+  désormais la nuit (tout abîmé faute de portraits) ; la page doit le montrer ou l'éviter (lot TJ).
+- **Limites connues** : la navette du bateau marche encore si le bateau a dérivé à la crique (le renflouer = chapitre
+  suivant) ; Hector vient toujours (incohérence 7) ; les écureuils aussi (Q1 les envoie aux postes lointains).
+
+### La poste devenue quartier général, la nuit de la tempête (lot TP, 21/12)
+
+Page `qg.html` (`src/qg.ts`), sans moteur : la poste du tri (Barnabé assis, plâtré) et son décor, plus une couche de
+nuit `scene/qg.decor.json`. Robot : `node outils/jouer-qg.cjs [dossier] [--pixel7]` (poser, regrouper, déplacer,
+raccrocher un portrait ; lire un mot d'aide et un appel ; Margot par la fenêtre ; aucune erreur) : vert à 1280x720 et Pixel 7.
+
+- **Corrigé à la source, la fenêtre de la poste** (`poste.py`) : elle était peinte sur le mur. Le mur de gauche est
+  maintenant percé, un fond peint (`dehors_fenetre`) et de l'herbe sont dehors, le croisillon est passé sur deux battants
+  qui s'ouvrent (`poste_fenetre_battant`, dans `poste.decor.json` : toutes les pages de la poste les ont). Les rideaux
+  sont écartés et le géranium a quitté l'appui, sinon les battants les traversent. Le tri rejoué : vert.
+- **Commun, les états d'un décor** (`decor.ts`) : une entrée peut dire `etats: ["nuit", "matin"]` ; `montrer(poses,
+  etat)` montre ce qui est de cet état (et ce qui n'en dit aucun). Les pages qui n'appellent pas `montrer` voient tout :
+  mettre la couche d'un état dans un fichier à part (`qg.decor.json`), que seules les pages de cet état chargent. Un objet
+  qui change de place selon l'état = deux entrées (le sac postal : `sac` jour/matin, `sac.nuit`).
+- **Commun, les portraits** (`src/portraits.ts`, `outils/portraits.cjs`, `modele/portraits/<nom>.png`) : la tête de
+  face, souriante, 256 px, rendue depuis le vrai modèle. Une page qui montre un personnage en petit charge l'image, pas le
+  modèle (11 portraits = 0,8 Mo de PNG). Ajouter un aide : son nom dans la liste du glob de `portraits.ts`, puis l'outil.
+  Les portraits de Perle, Noisette et Moka ont été rendus depuis la branche t51pvl (modèles empruntés, non copiés ici).
+- **Le grand plan** (`qg_plan`, `_qg.py`) : peint par numpy d'après le schéma de l'île (mêmes chemins SVG, lus par
+  `bezier()`), sans un mot ; noms des lieux, mots des aides (bande de liège, un par crochet) et petits mots d'appel sont
+  des étiquettes. Zones `lieu.<id>` (où l'on pose), `case.k` (raccrocher), `mot.k`, `appel.k` ; accroches `crochet.k`
+  (le portrait `qg_pion` y pend par `sur`/`accroche`). Lieux de la nuit = ids des postes pour le moteur (port, remise,
+  boulangerie, riviere, alpage, observatoire ; les postes du moteur TM).
+- **Poser sur un lieu sans geste de Plume** : on touche le portrait (il se soulève et se balance : on sait qu'on le
+  tient), puis un lieu ; il y va en arc et se range autour du rond. Toucher un portrait déjà posé = son lieu (les portraits
+  couvrent le rond). Pas `Emplacements` (une seule chose par place) : ici plusieurs portraits par lieu.
+- **Propre à la scène** : la lumière de nuit (lampes en `PointLight`, sans ombre ; hémisphère bleue), la pluie derrière
+  la fenêtre (300 traits), les éclairs (lumière froide par la fenêtre + le fond qui s'éclaire), les battants qui battent
+  aux rafales. La météo commune (lot TA, `meteo.ts`) est faite pour le dehors (sa pluie tombe sous les toits) : au lot TJ,
+  battants et éclairs pourront lire `meteo.souffle` et `meteo.eclat`.
+- **Piège** : sur un écran large et bas (Pixel 7 couché), la vue du plan coupe la bande de liège ; on lit les mots
+  depuis la vue « mots ». Ce qui a coûté le plus : placer le plan (le mur du fond est plein ; le mur de gauche, à côté de
+  la fenêtre, laisse voir le plan, la fenêtre et Barnabé ensemble) et dégager Plume et le fauteuil des vues.
+- Poids : page 5,6 Mo. Limites : Plume ne fait pas de geste vers le plan ; Margot vole mais ne dit rien (TJ) ; le matin
+  (état « matin ») n'a pas encore d'objet propre.
+
+### Le port dans la nuit de tempête (lot TQ de la nuit de tempête, 21/12)
+
+Sur la page du ponton (`ponton.html`, lot RP), sans changer le lieu : `src/port-nuit.ts` (propre au port cette nuit-là),
+le temps qu'il fait par la météo commune (`src/meteo.ts`, lot TA : `#nuit` ouvre à 16 h dans la tempête), robot
+`outils/jouer-port.cjs [dossier] [--taille 915x412] [--doigt]`.
+- **La vieille remise** (`port_remise`, sur le quai derrière les maisons) : murs de planches délavées, dedans sombre ; à part,
+  accrochés à elle : sa porte (`port_remise_porte`, ouverte / qui claque aux rafales / fermée), sa barre (`port_remise_barre`,
+  posée sur deux crochets, zone `crochets`), son toit de tôle (`port_remise_toit` : en place / qui s'envole en tournoyant /
+  tombé de travers sur les pavés au matin), et dedans la lentille du vieux phare (`port_lentille`) sous sa bâche
+  (`port_bache` : dessus / soulevée par le capitaine / arrachée avec le toit). Zones `porte` et `crochets` pour le jouable.
+- **Le bateau des loutres** : amarré, il tangue et tire sur sa corde à chaque rafale ; mal amarré, il s'écarte et revient ;
+  la corde lâche, il dérive vers le large et disparaît. Au matin, dans la crique, état `echoue` (`littoral-monde.ts`) : couché
+  sur le flanc en haut de la plage, au-dessus de la pleine mer.
+- *Généralisé* : **le geste « tourner une corde », `src/corde.ts`** (deuxième usage d'une attache par la corde, après le
+  radeau des écureuils) : `Corde` (le jeu dessine la corde : lovée sur le sol, enroulée autour d'un POTEAU tour après tour,
+  croisée par-dessus, serrée ; ou lâchée, qui traîne dans l'eau derrière le bateau) et `Nouer` (l'enfant suit des étapes
+  `tour` / `croiser` / `tirer`, celles qu'Ondine dessine ; seule l'étape en cours répond ; un geste lâché trop tôt revient
+  doucement ; rien ne désigne). Nouveau genre de prise de l'atelier : **`poteau`** (centre, axe, rayon, bas, haut ;
+  `port_bitte`). Pour le radeau (lot JC) : déclarer un poteau sur le tronc (axe couché) et donner à `Corde` le bout qui bouge.
+  `MondeLittoral` dit ses `eaux` et prend `agite` (le vent sur le décor) pour la météo commune.
+- *Propre au lieu* : la remise, le toit qui s'envole, les états du bateau, où tombe le toit.
+- *Pièges* : le pignon d'un toit à deux pans est sur les côtés que le faîtage traverse (ici x), pas devant ; un toit tombé
+  sur l'estran disparaît à marée haute (posé sur les pavés) ; sur un téléphone couché, la barre d'essai cachait la bitte : elle
+  se replie (bouton « Outils », repliée d'office sous 500 px de haut).
+- *Mesures* : page du ponton 3,10 → 3,28 Mo (gzip 1,37 → 1,45) avec la météo ; sept objets `port_*` ≈ 115 ko, 3 300 triangles.
+  Robots OK : `jouer-port` 1280x720 souris et 915x412 au doigt ; `jouer-ponton` inchangé, OK.
+- *Ce qui a coûté* : le chemin de la corde (hélice autour du fût, puis la clé, puis le bout libre) ; le sens du tour à l'écran
+  dépend de la caméra (le robot essaie les deux sens).
+- *Pour le lot TJ* : `PortNuit` (`regler({ porte, toit, bache, bateau })`, `avant(t)` / `apres(t)` autour de l'image du monde,
+  `vent`), `ETAPES_NOEUD`, `nouer.saisir(toile, camera, orbite)`, `nouer.fini`. Plume n'a pas encore sa lanterne sur cette page
+  (`src/lanterne.ts` du lot TA, à poser au jouable). Ondine et Perle : places du lot RP.
+
+### La boulangerie la nuit de la tempête (lot TB de la nuit de tempête, 21/12, décor sans moteur)
+
+Page `boulangerie-nuit.html` (`PAGE=boulangerie-nuit npx vite build`, 2,7 Mo). Scène `scene/boulangerie-nuit.json`, décor
+`scene/boulangerie-nuit.decor.json`, page `src/boulangerie-nuit.ts`, objets `atelier/objets/_boulangerie_nuit.py`.
+
+- **Même maison, variante de nuit** : `boulangerie.py` devient `maison(id, nom, nuit=False)` ; `boulangerie_nuit.py` l'appelle
+  avec `nuit=True` (rien ne change pour la boulangerie de jour : fiche identique). La nuit, les volets ne sont plus peints
+  mais **accrochés à leurs gonds** (`o.accroche('volet.e0g' …)`, objets `boulangerie_volet` / `_volet_bas`), store roulé,
+  vitrine fermée de panneaux et d'une barre, tarte rentrée, **potence à poulie** au-dessus de la fenêtre droite de l'étage
+  (accroche `poulie`), descente de gouttière (accroche `gouttiere`, l'eau tombe dans le caniveau).
+- **Un battant de volet** : gond à l'origine, il tourne autour de y ; « g » s'ouvre vers la gauche, « d » vers la droite (de
+  base π). θ = 0 fermé, π contre le mur. Le gond est 3 cm devant le mur pour que le battant ouvert ne rentre pas dedans.
+  États : `ouvert`, `ferme` (crocheté, il frémit), `claque` (rafales irrégulières : rabattu d'un coup, il rebondit),
+  `pend` (un seul gond, de travers), `tombe` (à plat sur le trottoir). Zone `volet` sur chaque battant (pour « maintenir »).
+- **Les états viennent du fichier de décor** (`"etats"` : volets par battant avec `*` par défaut, `sacs` restant sur la
+  charrette, `mouilles`, `matin`, `vent`, `voir` = ce qui n'apparaît que dans cet état). Premier décor qui les écrit ainsi :
+  à reprendre si un autre lieu de la tempête (port, barrage) en a besoin (généraliser à la deuxième fois).
+- **Sacs** : `boulangerie_sac` couché, prises `porter.*` comme la planche (porter-poser du lot PE), accroche `crochet` pour
+  la poulie, zone `sac` ; `boulangerie_sac_mouille` même forme, toile détrempée. **Charrette** : six emplacements
+  `place.0-5`, bâche accrochée (`bache`) qui se soulève au vent. **Palette** sous la poulie : emplacement `place.0`.
+- « Monter un sac » (page) : le sac va de la charrette à la palette (à la place du porter-poser de Plume, lot TJ), le
+  crochet descend, le sac monte, Rosalie le tire dedans. Corde et crochet sont faits par la page, pas par l'atelier.
+- **Nuit** : lumières de `rendu` baissées et bleues, fenêtres allumées (plans chauds derrière les volets), réverbère et
+  fenêtre de la poulie en lumières ponctuelles. Matin : ciel gris clair, pas de lueurs, eau plus lente ; débris (tuiles,
+  branche), farine détrempée (`boulangerie_flaque`) si les sacs sont restés dehors.
+- *Pas ici, à brancher* : la pluie, le vent dans les arbres, les éclairs et la lanterne de Plume (météo commune, lot TA) ;
+  le geste « maintenir » (`maintenir.ts`, branche du radeau) et porter-poser avec Plume (lot TJ) ; Rosalie à sa fenêtre.
+- *Limites* : la rue finit en plaine plate à droite (déjà au jour : les vues l'évitent) ; montagne au fond peu visible la nuit ;
+  la bâche couvre mal les sacs au calme.
+
+### Le barrage et la hutte dans la nuit de tempête (lot TH, 21/12)
+
+Banc de décor `tempete-barrage.html` (`src/tempete-barrage.ts`), au lieu de la hutte (`monterHutte`, 4e usage), sans moteur.
+Robot : `node outils/jouer-tempete-barrage.cjs [dossier] [--taille 915x412]` (pour chaque voie : la nuit, la branche dégagée,
+les trois pierres calées en touchant les creux ; le matin, tient et cède ; OK en 1280x720 et 915x412).
+- **Commun, la crue (`barrage.ts`, `inonder(k)`)** : toute l'eau monte (jusqu'à `CRUE` = 50 cm, jamais au-dessus des berges),
+  brunit (teinte du matériau, l'écume reste blanche), coule plus vite ; même un barrage fermé ou à passe déborde (la lame passe
+  par-dessus, au-dessus de l'eau d'aval montée). L'état du barrage ne change pas : la crue se repose sur le dernier
+  `montrer` ou `chantier`. Le matin : `inonder(0.15)`.
+- **Météo et lanterne** : celles du lot TA (`meteo.regler('tempete' | 'matin')`, `plierDecor`, `agiter(barrage.eaux)` ;
+  `Lanterne` tenue par Plume). Une première version faite ici en attendant TA a été retirée (une seule météo).
+- **Objets `tempete_*`** (repère et mesures : `_tempete.py`) : `tempete_branche` (2,6 m, prises `tirer.a` / `tirer.b` comme les
+  poutres du pont, accroches aux bouts ; flotte à moitié), `tempete_debris` (les branches que la crue emporte), `tempete_calage`
+  (la berge rongée au bout ouest du barrage : trois creux pareils, places `pierre.1-3` ; pierres = `barrage_pierre`, 2e usage),
+  `tempete_eboulis` (le flanc éboulé de la hutte, même repère et échelle qu'elle), `tempete_epaves` (fagots du barrage cédé
+  échoués en aval, pieux cassés), `tempete_laisse` (laisse de crue le long de la berge, boue déposée, flaques).
+- **Voies** : A (barrage crevé, la branche coincée contre la hutte ; matin : hutte sauvée ou éboulée), B (le grand barrage du
+  chantier, `chantier(les quatre)` ; cédé : la poutre seule), passe (`avec-passe` ; cédé : `cran-1`), C/D/E (`bas-avec-passe` ;
+  cédé : `ouvert`). Les épaves vont avec tout barrage cédé.
+- *Propre au banc* : la pierre qui vole du tas au creux (le geste porter du lot PE se branche au lot TJ : `barrage_pierre` n'a
+  que des prises deux-mains, pas `porter`) ; les castors qui tirent la branche nagent devant ses bouts (comme Brindille qui
+  pousse au lot T2 : pas de prise dans l'eau, rien de contrôlé) ; leurs places du matin.
+- *Ce qui a coûté* : le lac du grand barrage en crue montait au-dessus des berges (plafond au ras) ; caméras bouchées par un saule
+  ou par Plume (repris les vues du lot PD) ; une capture prise sans rendu après le changement de vue (le robot avance d'une image).
+- *Limites* : la nuit, le lac loin reste sombre ; la laisse de crue se voit peu en plan large ; poids 8 Mo (3,7 gzip).
+
+### La nuit de tempête jouée (lot TJ, 21/12) : un moteur, plusieurs lieux, chacun dans sa page
+
+Page `nuit.html` (`src/nuit.ts`) ; robot `node outils/jouer-nuit.cjs [dossier] --voie A|B|passe|aucune --plan mieux|abime
+[--veilles port,boulangerie,riviere] [--taille 915x412] [--doigt] [--captures dossier]` (il sert le dossier lui-même).
+- **Généralisé, la scène pilotée (`src/pilote.ts`)** : une page de lieu déjà faite (qg, ponton, boulangerie-nuit,
+  tempete-barrage) devient un lieu de la partie sans changer de page : `#partie&pilote` enlève sa barre, elle appelle
+  `piloter({ regler, temps, geste, parle, etat, ecran })`. La page du moteur la charge dans un cadre et l'appelle
+  **directement** (même origine : `cadre.contentWindow.scene`, les promesses passent telles quelles ; pas de messages à
+  traduire). Le lieu ne décide rien : `regler(e)` montre l'état du moteur (nuit ou matin, bilans, voie, portraits) ;
+  `temps(montre)` met en scène un pas « temps » (d'après le début du texte, comme pont.ts) ; `geste(sur)` fait jouer
+  l'enfant et rend l'issue. Aides : `legende` (la consigne posée en haut pendant un geste), `quand`, `surObjets` (le doigt
+  est-il sur ces objets : pour `maintenir`), `aLEcran` (pour le robot). Une page qui n'a pas `#pilote` ne change pas.
+- **La page du moteur** tient la partie, la voix, les bulles, le récit (les pas « temps » des fiches, en petit, sans voix)
+  et les choix (boutons = étiquettes des fiches). Elle choisit la page d'après `etat.lieu` (table `PAGES` ; `port.quai` et
+  `port.ponton` sont la même page). Les pages chargées restent, endormies (`display: none` : elles ne dessinent plus) :
+  revenir à la poste est immédiat. Le premier toucher de l'enfant est sur cette page : la voix y est permise pour toute la nuit.
+- **`src/nuit-partie.ts`** : la partie au soir de la tempête selon la voie (`partieDeNuit`, même recette que les tests du
+  moteur ; B et la passe posées à la main comme eux ; toute l'histoire, pas `upToTranche(2)` : les grottes sont en
+  tranche 3), et `cheminVers(lieu)` (les sorties du moteur, en largeur). À reprendre par toute page qui commence après.
+- **Les lieux** : la poste (le moteur dit qui vient : Augustin apparaît quand Lola est posée en voie B, Firmin quand les
+  castors le sont en voie A ; poser un portrait passe par le moteur, refusé il reste où il était ; Brindille porte le
+  portrait des deux castors, Moka suit Noisette ; deux petits ronds 🗺️ 🚪 pour regarder le plan ou la porte, et toucher
+  la porte pour partir) ; le ponton (le nœud d'Ondine, ses étapes en légende ; au matin, le bateau au ponton ou parti, la
+  remise fermée ou le toit tombé et la lentille découverte) ; la boulangerie (tenir les volets de la cuisine, `maintenir`) ;
+  le barrage (garder le doigt sur Plume ou sa lanterne pendant que Firmin et Copeau tirent la branche ; lâcher les arrête).
+- **Choix faits sans Jérémie (à relire)** : la nouvelle de Margot (à écrire : un petit texte à lire) est dite d'après le
+  récit des fiches (« À la rivière, l'eau monte ! ») ; les légendes « Tiens les volets contre le vent ! » et « Lève la
+  lanterne bien haut ! » ; le récit des fiches écrit en petit en haut de l'image.
+- **On ne peut pas tout sauver** : 10 aides + 3 veilles = 13 mains < 14. Le robot `--plan mieux` protège cinq postes sur six
+  (l'observatoire seul avec le capitaine) ; `--plan abime` ne pose personne : tout est abîmé, chaque suite « abîmée » apprise.
+- *Pièges* : au retour à la poste, le moteur ne propose encore aucun portrait (le quartier général n'est pas joué) : la page
+  règle la poste à nouveau quand l'enfant a la main ; un choix ou un geste peut changer de lieu sans pas « temps » après :
+  montrer le lieu au début de chaque déroulé ; dans ce conteneur, une page de nuit dessine une image par seconde : le robot
+  tient appuyé jusqu'à ce que l'avance soit pleine, pas un temps fixe.
+- *Limites* : la réconciliation du matin à la rive ouest (C, D, E : les deux mots, la passe) est au sous-lot TJ-R (pont.html) ;
+  la boulangerie n'a pas encore la pluie de la météo commune ; les aides posés ne se voient pas dans les lieux (Ondine au
+  port, Rosalie à sa fenêtre…) ; la lanterne ne se lève pas (le geste est tenu, pas montré) ; l'alpage et l'observatoire ne
+  sont que des nouvelles de Margot ; les mots des aides et les appels restent « à écrire ».
+- *Robots (21/12)* : verts pour les voies A (le mieux possible : 5 sur 6 ; tout abîmé, germe de la hutte perchée), B,
+  passe, aucune, et voie B tout abîmé au doigt en 915x412. Le robot lit `nuit.etat().vues` (pages montrées, nuit ou matin)
+  plutôt que d'échantillonner la page courante : une page vue moins d'une capture lui échappait.
+- *Bilan* : généralisé : la scène pilotée (`pilote.ts`), le tapotement qui exige un appui sur la toile (un clic sur un bouton
+  posé par-dessus ne compte plus), la page endormie (`data-dort`). Propre à la nuit : `nuit-partie.ts`, `nuit.ts`. Ce qui a
+  coûté : la lenteur des pages ici (robots de 5 à 10 min) et les gestes « maintenir » sur des objets qui bougent.

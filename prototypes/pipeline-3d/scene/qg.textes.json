@@ -1,0 +1,20 @@
+{
+ "nom": "Textes de la poste quartier général (lot TP). PROPOSÉS, à relire par Jérémie ; ce qui n'est pas écrit est « à écrire ». Le jeu les prendra dans les fiches de l'histoire (lot TM).",
+ "aides": [
+  { "case": 1, "id": "ondine", "nom": "Ondine" },
+  { "case": 2, "id": "perle", "nom": "Perle" },
+  { "case": 3, "id": "capitaine", "nom": "Capitaine Écaille" },
+  { "case": 4, "id": "rosalie", "nom": "Rosalie" },
+  { "case": 5, "id": "hector", "nom": "Hector" },
+  { "case": 6, "id": "augustin", "nom": "Augustin" },
+  { "case": 7, "id": "lola", "nom": "Lola" },
+  { "case": 8, "id": "firmin", "nom": "Firmin" },
+  { "case": 9, "id": "brindille", "nom": "Brindille" },
+  { "case": 10, "id": "noisette", "nom": "Noisette" },
+  { "case": 11, "id": "moka", "nom": "Moka" }
+ ],
+ "dernier_mot": "le mot des loirs (ils dorment), case 12",
+ "lieux": { "port": "le port", "remise": "la remise", "boulangerie": "la boulangerie", "riviere": "la rivière", "alpage": "l'alpage", "observatoire": "l'observatoire" },
+ "mots": "à écrire",
+ "appels": "à écrire"
+}

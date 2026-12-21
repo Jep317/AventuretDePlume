@@ -100,4 +100,8 @@ export const MOTS_D_ACTION: Record<string, Decoupage> = {
   variable: 'v a r i a b l muet-e',
   beau: 'b eau',
   Margot: 'm a r g-dur o muet-t',
+  // Nuit de tempête (lot TM, 21/12) : les deux mots d'Augustin et de Firmin.
+  eau: 'eau',
+  coule: 'c-k ou l muet-e',
+  reste: 'r e-ouvert s t muet-e',
 }

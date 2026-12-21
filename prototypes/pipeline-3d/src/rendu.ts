@@ -33,6 +33,9 @@ export interface Rendu {
 /** Une pièce de la poste : lumière de la fenêtre à gauche, sol de bois (`sansSol` : le décor apporte le sien). */
 export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
   const renderer = new WebGLRenderer({ canvas, antialias: true })
+  // Une page endormie par la page qui l'enchaîne (nuit.html : `data-dort` sur <html>) ne dessine plus (lot TJ).
+  const boucle = renderer.setAnimationLoop.bind(renderer)
+  renderer.setAnimationLoop = (f) => boucle(f ? (t, x) => { if (!document.documentElement.dataset.dort) f(t, x) } : null)
   // La finesse de l'image : au plus 1,5 pixel de rendu par point d'écran (au-delà, sur un écran Windows à 200 %
   // ou un téléphone, on paie le double de pixels pour une différence invisible), puis `cadence` la baisse si la
   // machine n'arrive pas à suivre (voir plus bas).

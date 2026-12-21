@@ -1,0 +1,1 @@
+{"id":"boulangerie_bache","nom":"La bâche de la charrette","genre":"objet","images":{"":"boulangerie_bache.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":231,"triangles":454,"os":0,"image":[128,128],"formes":4,"blender":"5.3.1","glb":30552,"png":962,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.664}}

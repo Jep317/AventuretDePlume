@@ -11,7 +11,10 @@
 // Le chantier d'après le plan de Firmin (lot T2, voie B : « grosse poutre en bas, fagots dessus, boue entre, pierres
 // devant ») : `chantier(posees)` montre les couches posées (meubles « rang.<place> » de la page) et monte le lac d'un cran
 // à chaque bonne pose ; la boue rend le barrage étanche (fermé dès que poutre, fagots et boue y sont).
-import { Vector3, type Object3D } from 'three'
+// La crue (lot TH, nuit de tempête) : `inonder(k)` (0 à 1) monte toute l'eau (lac et aval) jusqu'à CRUE m de plus, la
+// rend brune et rapide ; même un barrage fermé déborde alors (l'eau passe par-dessus). L'état du barrage ne change pas :
+// la crue se pose par-dessus le dernier `montrer` ou `chantier`.
+import { Color, Vector3, type MeshStandardMaterial, type Object3D } from 'three'
 import { Eau } from './eau'
 import type { Tableau } from './tableau'
 
@@ -26,6 +29,11 @@ export type EtatBarrage = (typeof ETATS_BARRAGE)[number]
 
 const { RIV, AVAL, BZ, SEUIL, CRAN, PASSE, LAC_X, ROCHERS, RAPIDE } = HUTTE
 const BAS = AVAL - 0.18          // l'eau en aval quand le barrage est fermé : il ne reste qu'un filet entre les galets
+/** De combien l'eau monte au plus fort de la crue (atelier/objets/_tempete.py, CRUE). */
+export const CRUE = 0.5
+/** Le plus haut où monte l'eau : au ras des berges (y = 0), un peu dessous. */
+const BORD = -0.04
+const BLANC = new Color('#FFFFFF'), BRUN = new Color('#B08A62')
 
 export class Barrage {
   readonly eaux: Eau[] = []
@@ -40,6 +48,9 @@ export class Barrage {
   etat: EtatBarrage = 'ouvert'
   niveauLac = SEUIL + 0.03
   niveauAval = AVAL
+  /** La crue : 0 (eau ordinaire) à 1 (au plus fort de la tempête). */
+  crue = 0
+  private refaire: () => void = () => {}
 
   constructor(private readonly T: Tableau, monde: Object3D) {
     this.lac = new Eau([new Vector3(1.7, 0, -30), new Vector3(1.7, 0, BZ - 0.1)], { largeur: LAC_X - -RIV + 1.0, vitesse: 0.06, motif: 2.0, couleur: '#4A8CAE' })
@@ -60,6 +71,7 @@ export class Barrage {
 
   /** Montre un état du barrage (celui des fiches) : crans, passe, niveaux, chute. */
   montrer(etat: EtatBarrage): void {
+    this.refaire = () => this.montrer(etat)
     this.etat = etat
     const crans = { ouvert: 0, 'cran-1': 1, 'cran-2': 2, ferme: 3, 'avec-passe': 3, 'bas-avec-passe': 1 }[etat]
     const avecPasse = etat === 'avec-passe' || etat === 'bas-avec-passe'
@@ -79,6 +91,7 @@ export class Barrage {
    *  sont cachés (le chantier les remplace). */
   chantier(posees: Iterable<PlaceChantier>): void {
     const p = new Set(posees)
+    this.refaire = () => this.chantier(p)
     for (let i = 1; i <= 3; i++) { this.voir(`cran.${i}`, false); this.voir(`bout.${i}`, false) }
     this.voir('passe', false)
     this.voir('passe.basse', false)
@@ -90,11 +103,23 @@ export class Barrage {
   }
 
   /** Pose l'eau d'après le haut du barrage : elle passe par-dessus, par la passe seule, ou plus du tout (fermé). */
+  /** La crue monte (k de 0 à 1) : toute l'eau plus haute, brune, plus rapide ; le barrage garde son état. */
+  inonder(k: number): void {
+    this.crue = Math.max(0, Math.min(1, k))
+    const teinte = BLANC.clone().lerp(BRUN, this.crue)
+    for (const e of this.eaux) (e.mesh.material as MeshStandardMaterial).color.copy(e.o.genre === 'ecume' ? BLANC : teinte)
+    this.refaire()
+  }
+
   private niveaux(haut: number, eau: 'dessus' | 'passe' | 'ferme'): void {
+    // En crue, même un barrage fermé ou à passe déborde : l'eau passe par-dessus tout le barrage.
+    const c = this.crue * CRUE
+    if (c > 0.05) eau = 'dessus'
     const etat = eau === 'ferme' ? 'ferme' : eau === 'passe' ? 'avec-passe' : 'ouvert'
     // Le lac affleure le haut du barrage quand l'eau passe par-dessus ; fermé, il reste 3 cm sous le bord.
-    this.niveauLac = eau !== 'dessus' ? haut - 0.03 : haut + 0.025
-    this.niveauAval = eau === 'ferme' ? BAS : AVAL
+    // (en crue, l'eau monte jusqu'au ras des berges, pas plus : le haut des berges est y = 0)
+    this.niveauLac = Math.min((eau !== 'dessus' ? haut - 0.03 : haut + 0.025) + c, BORD)
+    this.niveauAval = Math.min((eau === 'ferme' ? BAS : AVAL) + c * 0.9, BORD - 0.04)
     this.lac.poser([new Vector3(1.7, this.niveauLac, -30), new Vector3(1.7, this.niveauLac, BZ - 0.1)])
     // En aval, l'eau descend d'une marche (le rapide) : on la voit couler, même de loin.
     const a0 = this.niveauAval, a1 = a0 - (etat === 'ferme' ? 0.08 : 0.15)
@@ -107,7 +132,8 @@ export class Barrage {
       e.poser([new Vector3(x, y, z - r * 1.1), new Vector3(x, y, z + r * 3)])
       e.mesh.visible = etat !== 'ferme'
     })
-    this.aval.o.vitesse = etat === 'ferme' ? 0.08 : 0.4
+    this.aval.o.vitesse = etat === 'ferme' ? 0.08 : 0.4 + this.crue * 1.1
+    this.lac.o.vitesse = 0.06 + this.crue * 0.5
     // La chute : par-dessus tout le barrage, ou par la passe seule ; rien quand il est fermé.
     const passe = eau === 'passe'
     const x0 = passe ? PASSE[0] + 0.12 : -RIV + 0.1, x1 = passe ? PASSE[1] - 0.12 : RIV - 0.1
@@ -115,11 +141,13 @@ export class Barrage {
     this.chute.mesh.visible = this.ecume.mesh.visible = etat !== 'ferme'
     this.chute.o.largeur = this.ecume.o.largeur = l
     const n = this.niveauLac, a = this.niveauAval
+    // en crue, l'aval monte presque au haut du barrage : la lame qui passe par-dessus reste au-dessus de l'eau d'aval
+    const crete = Math.max(haut, a + 0.05)
     this.chute.poser(passe
       ? [new Vector3(xc, n + 0.005, BZ - 0.45), new Vector3(xc, SEUIL + 0.085, BZ - 0.12), new Vector3(xc, SEUIL + 0.08, BZ + 0.36), new Vector3(xc, a + 0.01, BZ + 0.5)]
-      : [new Vector3(xc, n + 0.005, BZ - 0.4), new Vector3(xc, haut + 0.02, BZ + 0.05), new Vector3(xc, haut - 0.03, BZ + 0.26), new Vector3(xc, (haut + a) / 2, BZ + 0.36), new Vector3(xc, a + 0.01, BZ + 0.42)])
+      : [new Vector3(xc, n + 0.005, BZ - 0.4), new Vector3(xc, crete + 0.02, BZ + 0.05), new Vector3(xc, crete - 0.03, BZ + 0.26), new Vector3(xc, (crete + a) / 2, BZ + 0.36), new Vector3(xc, a + 0.01, BZ + 0.42)])
     // plus la chute est haute, plus elle va vite
-    this.chute.o.vitesse = 0.6 + (haut - a) * 2.2
+    this.chute.o.vitesse = 0.6 + Math.max(0, haut - a) * 2.2 + this.crue * 1.2
     this.ecume.poser([new Vector3(xc, a + 0.012, BZ + 0.4), new Vector3(xc, a + 0.012, BZ + 1.5)])
     for (const f of this.flotte) f.o.position.y = f.lac ? this.niveauLac : this.niveauAval
   }
