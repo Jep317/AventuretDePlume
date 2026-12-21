@@ -526,6 +526,8 @@ def renseignements(o):
             r['decor'] = True
         if i.get('places'):
             r['places'] = i['places']
+        if i.get('accroches'):
+            r['accroches'] = i['accroches']
     if 'souples' in i:
         r['souples'] = [dict(nom=s['nom'], os=s['os'], dir=L(s['dir']), chutes=s['chutes'], rayons=s['rayons'], evite=s['evite'], parent=s['parent'], bout=s['bout']) for s in i['souples']]
     return r

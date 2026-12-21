@@ -654,6 +654,36 @@ mauvaise ; retour au plan large à la fin. Les textes « temps » ne vont plus q
   publier plusieurs fichiers par aperçu et changer les robots ; partage entre pages : chaque aperçu est une adresse à
   part, le navigateur ne partage rien. Dans le jeu, les deux viendront d'eux-mêmes (fichiers servis, cache).
 
+### La boulangerie et le bout du quai (lot I de la tournée, 21/12)
+
+Deux lieux de la tournée du village, en décor seulement (les tableaux T4 et T5 viendront au lot J) :
+- **la boulangerie de Rosalie**, vue de la rue (`boulangerie.py`, page `boulangerie.html`, `scene/boulangerie.json` et
+  `scene/boulangerie.decor.json`) : maison à étage, vitrine OUVERTE sur la boutique (une vraie pièce derrière : comptoir,
+  caisse, cloche à biscuits, étagères de pains, gâteaux sur la tablette), porte vitrée et clochette, fenêtre de la
+  cuisine et son rebord (tarte qui refroidit, lettre du jeu posée sur l'appui `rebord`), store rayé, enseigne à
+  pictogramme, bandeau vierge (étiquette `enseigne`, le jeu y écrira le nom). La rue (`boulangerie_rue.py` : pavé,
+  trottoir, quatre maisons voisines par `maison()`, arbre) et l'étal (`boulangerie_etal.py` : paniers, ardoise à
+  pictogrammes, sacs de farine, bidon).
+- **le bout du quai** (dans `scene/quai.decor.json`, x de -2,6 à -6,8) : la jetée (`quai_bout.py` : planches en travers,
+  pieux, garde-corps de corde, échelle), le grand filet sur chevalet (`quai_filet_lettre.py`), le banc du capitaine
+  (`quai_banc_capitaine.py` : place assise `assis`, lanterne, tasse, longue-vue), la corde enroulée (`quai_corde.py`).
+  Page `quai.html`, vues « Bout du quai », « Filet », « Capitaine ».
+
+- *Généralisé* : l'**accroche** (`o.accroche(nom, centre, normale, haut)`, `fiche.accroches`) : où un petit objet du jeu
+  tient debout sur un meuble sans geste (la lettre prise dans les mailles du filet). La page l'y pose (quaternion
+  `makeBasis` : le dessus de la lettre sur la normale, son haut sur `haut`) ; le tableau T5 n'aura qu'à la reprendre.
+  Couchée sur un rebord, une lettre n'en a pas besoin : un **appui** suffit (`objets: [{ sur, en }]`).
+- *Réutilisé sans rien refaire* : les objets du quai servent ailleurs (réverbère, banc, pots, tonneau, panier dans la rue
+  de la boulangerie ; casier, bouée, bitte sur la jetée) ; `maison()` sert une troisième fois (rue). Un objet de décor
+  n'appartient pas à un lieu : son préfixe dit seulement où il est né.
+- *À savoir pour le lot J* : une `place` debout se tient sur le PREMIER appui du meuble (`appui()`) ; pour la boulangerie
+  c'est le rebord : Rosalie et Plume y seront posées par `en`, pas par `place` (les places de `boulangerie.py` disent où,
+  le bouton « Places » de la page les montre). La place assise du banc du capitaine, elle, marche comme le fauteuil.
+- *Ce qui a coûté* : rien de difficile ; le poids reste raisonnable (boulangerie 2,6 Mo, gzip 1,1) ; les petites
+  boules (pains, fleurs, choux) en sont l'essentiel : `maille` 0,35 partout.
+- *Propre à la scène* : les placements, la vitrine sans verre (aucune transparence : on voit dedans), le filet opaque
+  (mailles peintes).
+
 ## Ce qui est commun, ce qui est propre à un personnage
 
 - **Commun** (aucun nom de personnage dedans) : toute la fabrique, la bibliothèque de mouvements,

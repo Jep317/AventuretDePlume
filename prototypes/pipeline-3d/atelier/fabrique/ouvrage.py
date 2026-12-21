@@ -374,6 +374,11 @@ class Objet(Ouvrage):
         tourné de `lacet` (0 : vers +z) ; `kw` : ce que la place demande (la main qui tient la barre…)."""
         self.info.setdefault('places', {})[nom] = dict(en=[float(x) for x in en], lacet=float(lacet), **kw)
 
+    def accroche(self, nom, centre, normale=(0, 0, 1), haut=(0, 1, 0)):
+        """Où un petit objet du jeu (une lettre) est accroché, debout, sur ce meuble (repère du meuble) : il y
+        tient sans geste, le dessus tourné vers `normale`, son haut vers `haut`. Né au filet du bout du quai."""
+        self.info.setdefault('accroches', []).append(dict(nom=nom, centre=[float(x) for x in centre], normale=[float(x) for x in normale], haut=[float(x) for x in haut]))
+
     def decor(self):
         """Un décor (un lieu entier) : le jeu ne lui fait pas porter d'ombre, il la reçoit."""
         self.info['decor'] = True

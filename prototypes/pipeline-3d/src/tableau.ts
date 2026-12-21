@@ -24,6 +24,8 @@ export interface FicheObjet {
   decor?: boolean
   /** Les places où un personnage se tient sur ce meuble (la barreuse du bateau) : repère du meuble. */
   places?: Record<string, { en: [number, number]; lacet: number; main?: 'L' | 'R'; assise?: number }>
+  /** Où un petit objet du jeu tient debout sur ce meuble sans geste (la lettre prise dans le filet) : repère du meuble. */
+  accroches?: { nom: string; centre: [number, number, number]; normale: [number, number, number]; haut: [number, number, number] }[]
 }
 
 /** Comment une main prend un objet (déclaré par l'atelier, atelier/objets/*.py). Selon le genre :
