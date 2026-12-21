@@ -1,0 +1,116 @@
+{
+ "nom": "Lucien prend la pomme sur la table basse, la regarde, la repose",
+ "images": 696,
+ "points": 27365,
+ "traversees": 0,
+ "endroits": [],
+ "pliures": [
+  {
+   "quoi": "pliure (upperArmR) × foreArmR.avantbrasR",
+   "max": 0.02613340545091098,
+   "duree": 1.55,
+   "quand": 9.883333333333333
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.paumeR",
+   "max": 0.021342430465561377,
+   "duree": 8.216666666666667,
+   "quand": 9.55
+  },
+  {
+   "quoi": "pliure (foreArmR) × upperArmR.brasR",
+   "max": 0.016478263049626973,
+   "duree": 1.1333333333333333,
+   "quand": 9.883333333333333
+  },
+  {
+   "quoi": "pliure (handR) × foreArmR.avantbrasR",
+   "max": 0.01578700076717581,
+   "duree": 7.783333333333333,
+   "quand": 9.466666666666667
+  },
+  {
+   "quoi": "pliure (head) × chest.buste",
+   "max": 0.01536330455382634,
+   "duree": 9.183333333333334,
+   "quand": 6.05
+  },
+  {
+   "quoi": "pliure (chest) × head.tete",
+   "max": 0.01375830095321335,
+   "duree": 9.033333333333333,
+   "quand": 6.05
+  },
+  {
+   "quoi": "pliure (upperArmR) × chest.buste",
+   "max": 0.0119437197099291,
+   "duree": 3.833333333333333,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (chest) × upperArmR.brasR",
+   "max": 0.007851449204470007,
+   "duree": 1.5833333333333335,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (chest) × head.museau",
+   "max": 0.005063075149918623,
+   "duree": 8.25,
+   "quand": 6.083333333333333
+  }
+ ],
+ "prise": 0.000013261655574811944,
+ "glisse": 1.9612703261703717e-7,
+ "horsPortee": 0,
+ "poignet": 1.2819893031681304,
+ "choix": {
+  "plan": {
+   "elev": 0.87,
+   "azim": 1,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0.03,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "penche": 0.2,
+  "fermeture": {
+   "doigts": [
+    0.8800000000000006,
+    0.7100000000000004,
+    0.8800000000000006
+   ],
+   "pouce": 1.0000000000000007
+  },
+  "ecartPaume": 0.05224,
+  "portee": 0.9262380197597408
+ },
+ "recherche": {
+  "plan": {
+   "elev": 0.87,
+   "azim": 1,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0.03,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "trouve": true,
+  "essayes": 3,
+  "tours": 0,
+  "secondes": 20.7,
+  "reste": []
+ },
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.007096017952694988,
+ "secondes": 30.3,
+ "propre": true
+}

@@ -1,0 +1,110 @@
+{
+ "nom": "Mila prend la pomme sur la table basse, la regarde, la repose",
+ "images": 696,
+ "points": 27470,
+ "traversees": 0,
+ "endroits": [],
+ "pliures": [
+  {
+   "quoi": "pliure (upperArmR) × foreArmR.avantbrasR",
+   "max": 0.019624151052418465,
+   "duree": 1.2333333333333334,
+   "quand": 9.916666666666666
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.paumeR",
+   "max": 0.017972069897761497,
+   "duree": 5.3,
+   "quand": 9.4
+  },
+  {
+   "quoi": "pliure (foreArmR) × upperArmR.brasR",
+   "max": 0.01692173837976706,
+   "duree": 1.3333333333333333,
+   "quand": 9.916666666666666
+  },
+  {
+   "quoi": "pliure (chest) × upperArmR.brasR",
+   "max": 0.013879491553119565,
+   "duree": 3.2333333333333334,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (head) × chest.buste",
+   "max": 0.013462128796724553,
+   "duree": 9.083333333333334,
+   "quand": 6.066666666666666
+  },
+  {
+   "quoi": "pliure (chest) × head.tete",
+   "max": 0.013171046050181236,
+   "duree": 9.016666666666667,
+   "quand": 6.05
+  },
+  {
+   "quoi": "pliure (handR) × foreArmR.avantbrasR",
+   "max": 0.011669568667838241,
+   "duree": 4.966666666666667,
+   "quand": 9.266666666666667
+  },
+  {
+   "quoi": "pliure (upperArmR) × chest.buste",
+   "max": 0.008776473601088628,
+   "duree": 4.000000000000001,
+   "quand": 8.4
+  }
+ ],
+ "prise": 0.000004364143352427544,
+ "glisse": 0,
+ "horsPortee": 0,
+ "poignet": 1.1463175921273503,
+ "choix": {
+  "plan": {
+   "elev": 0.87,
+   "azim": 1,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0.03,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "penche": 0,
+  "fermeture": {
+   "doigts": [
+    0.8800000000000006,
+    0.7100000000000004,
+    0.8800000000000006
+   ],
+   "pouce": 1.0000000000000007
+  },
+  "ecartPaume": 0.05224,
+  "portee": 0.9293680076454144
+ },
+ "recherche": {
+  "plan": {
+   "elev": 0.87,
+   "azim": 1,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0.03,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "trouve": true,
+  "essayes": 3,
+  "tours": 0,
+  "secondes": 10.2,
+  "reste": []
+ },
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.007503452048567551,
+ "secondes": 19.1,
+ "propre": true
+}
