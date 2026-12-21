@@ -3,20 +3,25 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Rive est en 3D : le ponton du port et la crique de la plage est</title>
-    <meta name="claude:search" content="Aventure de Plume en 3D, solution E (le bateau des loutres) : le ponton du port sur pieux, le quai de pierre, le panneau des marées, l'horloge à aiguilles qu'on tourne au doigt, la mer qui monte et descend (marée basse : le bateau posé sur le sable, l'échelle mouillée ; marée haute : il flotte), la crique de la plage est avec son débarcadère, le bateau qui accoste, le chemin vers la lisière de la forêt, les collines et la montagne au loin.">
+    <title>Le port en 3D : le ponton, la crique, et la nuit de tempête</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, solution E (le bateau des loutres) : le ponton du port sur pieux, le quai de pierre, le panneau des marées, l'horloge à aiguilles qu'on tourne au doigt, la mer qui monte et descend (marée basse : le bateau posé sur le sable, l'échelle mouillée ; marée haute : il flotte), la crique de la plage est avec son débarcadère, le bateau qui accoste, le chemin vers la lisière de la forêt, les collines et la montagne au loin. La nuit de tempête (lot TQ) : la vieille remise dont la porte claque et le toit s'envole, la lentille du vieux phare sous sa bâche, le nœud d'amarrage fait au doigt autour de la bitte, le bateau qui tangue ou dérive, et le matin (toit tombé sur l'estran, bateau échoué dans la crique).">
   </head>
   <body>
     <canvas id="vue"></canvas>
     <div id="haut"><span id="quoi"></span></div>
     <div id="mesures" hidden></div>
+    <style>#barre.plie > :not(#plier) { display: none }</style>
     <div id="barre">
+      <button id="plier">Outils</button>
       <span class="groupe" id="lieux"><button data-lieu="ponton">Le ponton</button><button data-lieu="plage">La crique</button></span>
       <span class="groupe" id="vues"></span>
       <span class="groupe"><button data-heure="10.5">10 h 30</button><button data-heure="13">13 h</button><button data-heure="16">16 h</button><button id="monter">La mer monte</button></span>
       <span id="horloge"></span>
       <span class="groupe" id="outils-ponton"><button id="tourner">Tourner les aiguilles</button><button id="quatre">Remettre à 10 h 30</button><button id="texte">Texte P1</button></span>
-      <span class="groupe" id="outils-plage"><button data-bateau="la">Bateau là</button><button data-bateau="accoste">Il accoste</button><button data-bateau="vide">Pas de bateau</button></span>
+      <span class="groupe" id="outils-plage"><button data-bateau="la">Bateau là</button><button data-bateau="accoste">Il accoste</button><button data-bateau="vide">Pas de bateau</button><button data-bateau="echoue">Échoué (matin)</button></span>
+      <span class="groupe" id="outils-nuit"><b>Tempête</b><button data-nuit="jour">Jour</button><button data-nuit="nuit">Nuit</button><button data-vent="0">Calme</button><button data-vent="0.5">Vent</button><button data-vent="1">Tempête</button></span>
+      <span class="groupe"><b>Remise</b><button data-portep="ouverte">Ouverte</button><button data-portep="claque">Porte qui claque</button><button data-portep="fermee">Barre mise</button><button data-toitp="pose">Toit</button><button data-toitp="envole">Il s'envole</button><button data-toitp="tombe">Tombé (matin)</button><button data-bachep="dessus">Bâche</button><button data-bachep="levee">Soulevée</button><button data-bachep="arrachee">Arrachée</button></span>
+      <span class="groupe"><b>Bateau</b><button data-bateaup="amarre">Amarré</button><button data-bateaup="lache">Mal amarré</button><button data-bateaup="derive">Il dérive</button><button data-bateaup="parti">Parti</button><button id="noeud">Faire le nœud</button><button id="montrer">Ondine montre</button><button id="matin">Le matin</button></span>
       <span class="groupe"><button data-voir="plume">Plume</button><button data-voir="places">Places</button></span>
       <button id="chiffres">Mesures</button>
     </div>

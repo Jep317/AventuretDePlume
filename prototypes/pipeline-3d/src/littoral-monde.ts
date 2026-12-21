@@ -35,8 +35,9 @@ export interface MondeLittoral {
 
 export interface MondePonton extends MondeLittoral { panneau: Objet; horloge: Objet; aiguilles: Aiguilles }
 export interface MondePlage extends MondeLittoral {
-  /** Le bateau à la crique : `la` (amarré), `vide` (pas de bateau), `accoste` (il arrive du large, depuis `depuis`). */
-  bateau: { etat: 'la' | 'vide' | 'accoste'; depuis: number }
+  /** Le bateau à la crique : `la` (amarré), `vide` (pas de bateau), `accoste` (il arrive du large, depuis `depuis`),
+   *  `echoue` (le matin après la tempête, s'il a dérivé du port : couché sur le sable en haut de la plage, lot TQ). */
+  bateau: { etat: 'la' | 'vide' | 'accoste' | 'echoue'; depuis: number }
 }
 
 type Plus = Partial<Pick<DefTableau, 'meubles' | 'objets' | 'personnages'>>
@@ -197,6 +198,8 @@ export async function monterPlage(R: Rendu, res: Ressources, png: (c: string) =>
   const amarre = { pos: bateau.racine.position.clone(), lacet: bateau.racine.rotation.y }
   const suitFlotteurs = flotteurs(poses, h)
   const fixes = poses.filter((p) => !p.d.flotte)
+  // où il s'échoue au matin de la tempête : en haut de la plage, là où la pleine mer n'arrive plus
+  const echoue: [number, number] = (() => { const x = 1.1; let z = cotePlage(x) + 6; while (z > cotePlage(x) - 3 && h(x, z) < EAU_HAUTE + 0.03) z -= 0.05; return [x, z] })()
   const deb = M('debarcadere')
   const places: MondePlage['places'] = {
     plume: versMonde(deb, [0.75, -0.05], -Math.PI / 2),
@@ -228,7 +231,15 @@ export async function monterPlage(R: Rendu, res: Ressources, png: (c: string) =>
         bateau.racine.position.x = amarre.pos.x
         bateau.racine.position.z = amarre.pos.z
         bateau.racine.rotation.y = amarre.lacet
+      } else if (b.etat === 'echoue') {
+        // la tempête l'a jeté en haut de la plage, au-dessus de la pleine mer : couché sur le flanc, la proue dans le sable
+        const [x, z] = echoue
+        bateau.racine.position.set(x, h(x, z) + 0.04, z)
+        bateau.racine.rotation.set(0.1, amarre.lacet + 0.7, 0.42)
+        m.bateauPose = true
+        return
       }
+      bateau.racine.rotation.z = 0
       m.bateauPose = suitBateau(m.niveau, t)
     },
   }
