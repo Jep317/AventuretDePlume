@@ -80,3 +80,21 @@ sans erreur.
 Page `tri.html` : 7,8 Mo avec le décor du lot B, 8,5 Mo (3,5 Mo gzip) avec la vie, la voix et les modules communs.
 Page `arrivee.html` : 10,0 → 13,5 Mo (5,4 Mo gzip) avec Ondine (lot E). Les deux s'ouvrent sur un Pixel 7 émulé
 sans erreur, mais c'est la limite : charger les modèles à côté de la page (au lieu du base64) avant le tableau suivant.
+
+## L'allègement branché (21/12, pour toutes les pages)
+
+La quantification n'est plus un essai : `vite.config.ts` allège à la construction (quantize sans `reorder` + Meshopt
+pour les modèles, WebP sans perte pour les images de l'atelier) ; les fichiers fabriqués et les contrôles ne changent pas.
+
+| page | avant | après | gzip avant → après |
+|---|---|---|---|
+| arrivee | 13,5 Mo | 5,6 Mo | 5,4 → 2,6 Mo |
+| tri | 8,9 Mo | 4,0 Mo | 3,7 → 1,8 Mo |
+| quai | 7,1 Mo | 3,0 Mo | 2,7 → 1,4 Mo |
+| poste | 7,4 Mo | 3,4 Mo | 3,0 → 1,4 Mo |
+| barre | 7,6 Mo | 3,4 Mo | 3,1 → 1,5 Mo |
+| poste-decor | 8,0 Mo | 3,6 Mo | |
+| atelier (index) | 21,6 Mo | 8,5 Mo | |
+
+Un personnage : 1,9 Mo → 0,75 Mo (Plume). Dans l'arrivée, il reste 3,8 Mo de modèles et 1,3 Mo d'images (en base64) et
+0,8 Mo de code. Le seul gain restant sans perte serait de sortir les modèles du base64 (fichiers à côté).

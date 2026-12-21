@@ -638,6 +638,22 @@ mauvaise ; retour au plan large à la fin. Les textes « temps » ne vont plus q
   peints plus larges ; côté page, humeur de fond `triste: 0.15` au lieu de `fache: 0.25`. Chaque visage a ses
   nombres : on n'en fait pas une fonction, la recette suffit.
 
+### Le poids des pages (21/12, « la page de l'arrivée fait 13,5 Mo »)
+
+- **Ce qui est généralisé** : la construction allège tout ce qui entre dans une page, pour toutes les pages d'un coup
+  (`vite.config.ts`, greffon `modeles-alleges`) : chaque `.glb` est quantifié puis compressé Meshopt
+  (`outils/alleger.ts` : pas de `reorder`, l'ordre des points est gardé ; pas de `prune`), chaque image de l'atelier passe en
+  WebP SANS perte (mêmes pixels). Les fichiers fabriqués ne changent pas et les contrôles les lisent toujours : leurs
+  résultats ne peuvent pas bouger. Un seul lecteur de modèles, `src/chargeur.ts` (GLTFLoader + décodeur Meshopt), à
+  utiliser partout au lieu de `new GLTFLoader()`. Cache dans `node_modules/.cache/alleger` ; `ALLEGER=0` pour comparer.
+- **Résultat** : arrivée 13,5 → 5,6 Mo (gzip 5,4 → 2,6), tri 8,9 → 4,0, quai 7,1 → 3,0, poste 7,4 → 3,4, barre 7,6 → 3,4,
+  décor de la poste 8,0 → 3,6, atelier 21,6 → 8,5. Détail dans POIDS.md.
+- **Vérifié** : mêmes images à l'œil, l'écart (comparé pixel par pixel sur l'atelier, quatre personnages) n'est qu'un liseré
+  d'un pixel sur les bords (normales 8 bits) ; robots verts ; Pixel 7 sans erreur.
+- **Pas fait, et pourquoi** : modèles « à côté » de la page au lieu du base64 (encore ≈ 25 % de moins) : il faudrait
+  publier plusieurs fichiers par aperçu et changer les robots ; partage entre pages : chaque aperçu est une adresse à
+  part, le navigateur ne partage rien. Dans le jeu, les deux viendront d'eux-mêmes (fichiers servis, cache).
+
 ## Ce qui est commun, ce qui est propre à un personnage
 
 - **Commun** (aucun nom de personnage dedans) : toute la fabrique, la bibliothèque de mouvements,

@@ -9,7 +9,7 @@
 //   - Les pièces portées (vêtements en relief, accessoires) s'accrochent au squelette : `porter`.
 // Rien ici ne dépend d'un écran : le contrôle sans navigateur s'en sert aussi.
 import { AnimationClip, Bone, Group, Interpolant, Matrix4, Object3D, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { chargeur } from './chargeur'
 
 export type V3 = [number, number, number]
 export type Cote = 'L' | 'R'
@@ -135,7 +135,7 @@ export class Piece {
   constructor(readonly scene: Group, readonly fiche: FichePiece) {}
 
   static async lire(glb: ArrayBuffer, fiche: FichePiece): Promise<Piece> {
-    const gltf = await new GLTFLoader().parseAsync(glb, '')
+    const gltf = await chargeur().parseAsync(glb, '')
     return new Piece(gltf.scene, fiche)
   }
 }
@@ -266,7 +266,7 @@ export class Personnage {
 
   /** Charge le modèle depuis ses octets (aucune image n'est dedans : la page pose la sienne). */
   static async lire(glb: ArrayBuffer, fiche: Fiche): Promise<Personnage> {
-    const gltf = await new GLTFLoader().parseAsync(glb, '')
+    const gltf = await chargeur().parseAsync(glb, '')
     return new Personnage(gltf.scene, gltf.animations, fiche)
   }
 

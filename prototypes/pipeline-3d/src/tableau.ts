@@ -6,7 +6,7 @@
 // appuis), et c'est la fiche que lisent les gestes et le contrôle. Ce fichier ne dépend pas d'un
 // écran : le contrôle sans navigateur monte le même tableau.
 import { Group, Matrix3, Matrix4, Mesh, Quaternion, Vector3 } from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { chargeur } from './chargeur'
 import { Personnage, Piece, type Fiche, type FichePiece, type FicheVolume, type V3 } from './personnage'
 
 export interface FicheObjet {
@@ -119,7 +119,7 @@ export class Tableau {
       const fiche = (await res.fiche(`objets/${nom}.json`)) as FicheObjet
       let modele: Group | undefined
       if (!sansImage) {
-        modele = (await new GLTFLoader().parseAsync(await res.glb(`objets/${nom}.glb`), '')).scene
+        modele = (await chargeur().parseAsync(await res.glb(`objets/${nom}.glb`), '')).scene
         modele.traverse((o) => { if ((o as Mesh).isMesh) T.peaux.push({ id, fiche, mesh: o as Mesh }) })
       }
       return new Objet(id, fiche, meuble, echelle, modele)

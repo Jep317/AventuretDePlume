@@ -7,7 +7,7 @@ import {
   AmbientLight, BoxGeometry, CapsuleGeometry, CircleGeometry, Color, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   PCFSoftShadowMap, PerspectiveCamera, Scene as Scene3, SkeletonHelper, SkinnedMesh, SphereGeometry, SRGBColorSpace, Texture, Vector3, WebGLRenderer,
 } from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { chargeur } from './chargeur'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { Piece, type Fiche, type FichePiece, Personnage } from './personnage'
 import { PLAN, PrendreMontrer, type Plan } from './prise'
@@ -282,7 +282,7 @@ async function modeleObjet(id: string) {
   let o = etalage.modeles.get(id)
   if (!o) {
     const fiche = FICHES[`../modele/objets/${id}.json`] as FicheObjet
-    const scene = (await new GLTFLoader().parseAsync(octets(GLB[`../modele/objets/${id}.glb`]), '')).scene
+    const scene = (await chargeur().parseAsync(octets(GLB[`../modele/objets/${id}.glb`]), '')).scene
     const mat = new MeshStandardMaterial({ map: await image(`objets/${fiche.images['']}`), roughness: id === 'pomme' ? 0.45 : 0.75 })
     scene.traverse((x) => { if ((x as Mesh).isMesh) { (x as Mesh).material = mat; x.castShadow = x.receiveShadow = true } })
     const racine = new Group()
