@@ -43,6 +43,7 @@ AISANCE = dict(
     derriere=1.0,        # de combien il se retourne en tout (bassin, buste, tête) pour regarder derrière lui
     battre_bas=-0.55,    # battre des ailes : le bras au plus bas (sous l'horizontale)
     battre_haut=0.35,    # et au plus haut (au-dessus de l'horizontale)
+    pencher_bras=0.3,    # penché, de combien le bras gauche part en avant (plus : la main passe devant la cuisse)
 )
 
 
@@ -77,7 +78,7 @@ def bibliotheque(p):
     _ajoute(penche, 'chest', [(Xl, 0.24 + 0.26 * (1 - pb))])
     _ajoute(penche, 'head', [(Xl, -0.12)])
     _ajoute(penche, 'tail', [(Xl, 0.4)])
-    _ajoute(penche, 'upperArmL', [(Xl, 0.3)])
+    _ajoute(penche, 'upperArmL', [(Xl, aise['pencher_bras'])])
     _ajoute(penche, 'foreArmL', [(ch['L'], 0.25)])
     for n, s in SIDES:
         _ajoute(penche, 'ear' + n, [(Zf, s * 0.1)])
