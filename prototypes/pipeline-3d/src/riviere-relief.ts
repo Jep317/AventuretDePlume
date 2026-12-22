@@ -56,8 +56,16 @@ export function surChemin(x: number, z: number, marge = 0): boolean {
 // ─── Les zones gardées planes (là où sont posés les objets de l'atelier) ──────────────────────────
 const boite = (x: number, z: number, x0: number, x1: number, z0: number, z1: number, m = 2.5) =>
   Math.min(doux(x0 - m, x0, x), 1 - doux(x1, x1 + m, x), doux(z0 - m, z0, z), 1 - doux(z1, z1 + m, z))
+/** Des replats de plus, [x0, x1, z0, z1], qu'une page ajoute AVANT de monter le monde (les quais du petit train) ; vide
+ *  partout ailleurs : le terrain des autres pages ne change pas. */
+export const REPLATS: [number, number, number, number][] = []
+/** Là où rien ne pousse (sous les quais), même forme ; vide ailleurs. */
+export const NUS: [number, number, number, number][] = []
+export const surNu = (x: number, z: number): boolean => NUS.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1)
+export const surReplat = (x: number, z: number): boolean => REPLATS.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1)
 function plat(x: number, z: number): number {
   return Math.max(
+    ...REPLATS.map(([x0, x1, z0, z1]) => boite(x, z, x0, x1, z0, z1, 8)),
     boite(x, z, -9, 9, -2.2, 2.6),                       // les deux têtes du pont
     boite(x, z, -10, -3.5, -7, 1),                       // le moulin, la pile de planches
     boite(x, z, VILLAGE.x - 8, VILLAGE.x + 6, VILLAGE.z - 5, VILLAGE.z + 16, 4), // Mirabou, au bout du chemin

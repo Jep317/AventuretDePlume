@@ -12,7 +12,9 @@
 //   les chemins : la lisière (dans cette page), le pont, le débarcadère, la passerelle (ils quittent la page).
 // La page ne décide rien et n'écrit aucun texte de l'histoire : étiquettes, adresses, mot du professeur et répliques
 // viennent des fiches (tous PROPOSÉS par le lot RM, à relire en jeu). Les intertitres des arrivées sont proposés ici.
-import { montrerBoutons } from './boutons'
+import { cacherBoutons, montrerBoutons } from './boutons'
+import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
+import { garesOuvertes } from '../../../src/adventure/histoire/train'
 import { DELAIS, relancer as relancerEnfant } from './relance'
 import { Box3, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, listActions, play, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -416,6 +418,8 @@ function ouverts(): Touchable[] {
   for (const a of actions()) if (a.type === 'jouer') { const g = premierGeste(ix.moments.get(a.moment)!); if (g?.objet && g.objet === choisie) t.push(...casesTouchables(a.moment, g)) }
   if (propose('le-barometre')) t.push({ vers: 'jouer:le-barometre', objets: ['station#cadran', 'station#mot'] })
   if (joue('a-la-halte') && etat.moment !== 'soir' && actions().some((a) => a.type === 'attendre' && a.jusqua === 'soir')) t.push({ vers: 'attendre:soir', objets: ['banc'] })
+  // Le petit train au butoir (22/12) : on peut le prendre quand on veut (src/prendre-train.ts).
+  if (joue('a-la-halte') && train.visible && garesOuvertes(H, etat, ctx).includes('rive-est')) t.push({ vers: 'train', objets: ['train'] })
   return t
 }
 /** L'enfant touche ce qui est ouvert ; tenu quand il a touché. Rien n'est désigné. */
@@ -497,6 +501,10 @@ async function carrefour(): Promise<void> {
     if (g.but && !dits.has(g.but)) { dits.add(g.but); await dire('plume', g.but, true) }
     const attente = attendreToucher()
     relancerEnfant(attente, g.relances.map((x, k) => ({ apres: DELAIS[Math.min(k, DELAIS.length - 1)], dire: plumeDit(x) })), occupe)
+    if (ouverts().some((x) => x.vers === 'train')) {
+      void montrerBoutons([{ id: 'train', texte: BOUTON_TRAIN }]).then((id) => { if (id) touche?.({ vers: id }) })
+      void attente.finally(cacherBoutons)
+    }
     const t = (await attente).vers
     noter(`touché : ${t}`)
     const w = waiting(H, etat, ctx)
@@ -513,6 +521,13 @@ async function carrefour(): Promise<void> {
       else { void vies.get(plume)!.jouer('joie'); await attendre(0.8) }
       await derouler()
       if (!waiting(H, etat, ctx)) { choisie = null; await quitterLaLongueVue() }
+    } else if (t === 'train') {
+      // Un tour en train : cette page n'a que la rive est à montrer ; aux autres gares, le train fait une escale.
+      await fondu(1)
+      const gare = await prendreLeTrain({ depuis: 'rive-est', ouvertes: garesOuvertes(H, etat, ctx), descendre: ['rive-est'], pont: 'repare', vite: VITE > 1, muet: params.has('muet') })
+      noter(`Plume descend du train : ${gare}`)
+      poserPlume(PLACES.halte)
+      await fondu(0)
     } else if (t.startsWith('jouer:')) {
       const m = t.slice(6)
       if (m === 'regarder-au-loin') {
@@ -567,11 +582,13 @@ const INTERTITRES: Record<Arrivee, string> = {
 }
 async function partie(): Promise<void> {
   noter(`départ : ${D.depuis} (jour ${etat.jour}, ${etat.moment}, voie ${String(etat.faits['riviere.voie'] ?? 'aucune')})`)
-  await intertitre(INTERTITRES[ARRIVEE])
+  const enTrain = ARRIVEE === 'pont' && params.has('train')
+  await intertitre(enTrain ? 'Le petit train dépose Plume à la halte.' : INTERTITRES[ARRIVEE])
   if ('aller' in D.dernier) {
     // Pont, passerelle, radeau : Plume arrive à la halte par le chemin qui y mène (à l'envers).
     const depuis = { 'riviere.rive-ouest': 'riviere.rive-ouest', 'riviere.hutte': 'riviere.hutte', 'riviere.berge-aux-saules': 'riviere.berge-aux-saules' }[D.depuis]!
     const ch = cheminVers('riviere.rive-est', depuis).reverse()
+    if (enTrain) ch.splice(0, ch.length, auSol(0.2, 0.75), auSol(PLACES.halte[0], PLACES.halte[1]))
     poserPlume([ch[0].x, ch[0].z, 0])
     montre = 'riviere.rive-est'
     train.visible = evalSi({ vue: 'train.roule', vaut: true })

@@ -60,7 +60,7 @@ export interface EtatPage { parle?: boolean; defi?: boolean; geste?: boolean; no
 export const farcesOuvertes = (e: EtatPage): boolean => !e.parle && !e.defi && !e.geste && !e.ailleurs && (e.noir ?? 0) < 0.5
 
 // ─── Les petits bruits (synthétisés : aucun fichier) ───────────────────────────────────────────────────────────
-export type Son = 'boing' | 'pouf' | 'plouf' | 'cui' | 'bzz' | 'toc' | 'grince' | 'tic' | 'fiou' | 'flap' | 'ding' | 'roule' | 'pschit' | 'ploc' | 'scintille'
+export type Son = 'boing' | 'pouf' | 'plouf' | 'cui' | 'bzz' | 'toc' | 'grince' | 'tic' | 'fiou' | 'flap' | 'ding' | 'roule' | 'pschit' | 'ploc' | 'scintille' | 'sifflet' | 'tchou' | 'bele'
 let ctx: AudioContext | null = null
 let sonsOuverts = true
 /** Couper ou rouvrir les bruits des farces (la page, une option des parents). */
@@ -103,6 +103,10 @@ const SONS: Record<Son, (c: AudioContext) => void> = {
   pschit: (c) => { souffle(c, 0, 0.7, 0.14, 3200); note(c, 300, 700, 0, 0.25, 'sine', 0.04) },
   roule: (c) => [0, 0.09, 0.18, 0.27].forEach((d, i) => note(c, 300 - i * 30, 260 - i * 30, d, 0.06, 'triangle', 0.08)),
   ploc: (c) => { note(c, 1400, 520, 0.0, 0.09, 'sine', 0.1); note(c, 900, 700, 0.12, 0.05, 'sine', 0.03) },
+  // Le petit train (22/12) : deux notes tenues et un peu de vapeur ; un « tchou » de la cheminée ; le mouton du wagon.
+  sifflet: (c) => { for (const [d, l] of [[0, 0.22], [0.3, 0.6]]) { note(c, 880, 900, d, l, 'triangle', 0.09); note(c, 1108, 1130, d, l, 'triangle', 0.07) } souffle(c, 0.3, 0.6, 0.06, 4000) },
+  tchou: (c) => souffle(c, 0, 0.16, 0.07, 700),
+  bele: (c) => [0, 0.09, 0.18, 0.27, 0.36].forEach((d, i) => note(c, i % 2 ? 370 : 430, i % 2 ? 430 : 370, d, 0.12, 'sawtooth', 0.04)),
   scintille: (c) => [0, 0.09, 0.18, 0.27].forEach((d, i) => note(c, 1760 + i * 220, 1760 + i * 220, d, 0.25, 'sine', 0.035)),
 }
 /** Joue un petit bruit (sans bruit si le navigateur n'a pas de son, ou si les bruits sont coupés). */
