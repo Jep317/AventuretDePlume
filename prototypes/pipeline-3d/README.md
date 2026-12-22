@@ -1374,7 +1374,7 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
 - Robots : jouer-arrivee et jouer-prologue touchent le chemin à l'écran (`arrivee.ouverts()`, `arrivee.ecran(vers)`) ; « J'ai lu » cliqué en force (il s'anime, jamais stable : c'était le rouge ancien de jouer-arrivee).
 
 ### Un seul phare, sur son îlot (21/12)
-- Le phare est sur un rocher au large, à l'ouest du port : à droite en regardant la mer depuis le quai, à gauche de l'île vue du bateau. Il n'est plus dans `quai_ile` : l'ouverture en mer pose le même `quai_phare` (scene/quai.decor.json, `scene: mer`, échelle 0,85 pour l'île en miniature). Règle : un repère du paysage est UN objet posé dans chaque scène, jamais redessiné dans un autre.
+- Le phare est sur un rocher au large, devant le port (déplacé le 22/12, voir « Le phare au large du port ») : à droite en regardant la mer depuis le quai, à gauche du village vu du bateau. Il n'est plus dans `quai_ile` : l'ouverture en mer pose le même `quai_phare` (scene/quai.decor.json, `scene: mer`, échelle 0,85 pour l'île en miniature). Règle : un repère du paysage est UN objet posé dans chaque scène, jamais redessiné dans un autre.
 
 ### L'île vue du bateau : esquisse des grandes formes (21/12, REMPLACÉE le 22/12 par « L'île entière »)
 - Demande de Jérémie : une vue globale de l'île à l'arrivée, mais peu coûteuse tant que l'île n'est pas précisée. `quai_ile.py` suit maintenant le plan de l'île (schéma) : port à gauche (jetée, quai, barques), colline des grottes derrière, village au centre sur sa pente, rivière à l'est du village (cascade au flanc ouest de la montagne, vallon, embouchure sur la plage), rive est boisée, montagne à droite avec la Grande Lanterne au sommet, collines à plusieurs hauteurs derrière. Le phare reste à part, sur son îlot.
@@ -4062,3 +4062,9 @@ Jérémie : « gare devant avec le train qui passe derrière. Comme ça on a une
 - *Leçon* : deux lieux qui montrent la même chose posent le même objet ; une copie « vue de loin » finit par être ailleurs. Et un sol peint
   s'agrandit en appelant la même fonction de peinture dans le même repère : pas de raccord visible.
 - *Fond de la place du village* : les reliefs sont reculés (z = -46) et `village_fond` est retiré : la vraie place de la gare les remplace.
+
+### Le phare au large du port (22/12, Jérémie : « tu proposes quoi comme correction pour le phare ? »)
+- L'îlot est à (-86, 108) dans `src/ile-plan.ts` (avant : -118, 74, plus à l'ouest que ce que montraient le quai et le ponton). La digue de marée basse (`DIGUE`) va de l'îlot à la pointe à l'ouest du port, 40 m ; la route d'arrivée passe à l'est de l'îlot, là où le bateau passe vraiment (`ILE`, src/arrivee.ts).
+- *Un repère au loin se pose dans la vraie direction, plus près et plus petit* : le quai s'embrume à 70 m et le phare est à 65 m, il est donc posé à 34 m, à l'échelle 1,5. Et de 5 degrés à gauche de sa vraie direction : juste à sa place, le toit de la maison le cachait à moitié. La carte à survoler vérifie le côté (25 degrés) et la distance (du simple au double) ; `src/survol.test.ts` échoue si le phare s'écarte.
+- Bateau des loutres : au départ, la caméra finit tournée vers le large, sinon aucune vue du ponton ne montrait plus le phare.
+- Le terrain de l'île (`ZONE`) va jusqu'à z = 120 : un îlot hors de cette zone disparaît sans rien dire.

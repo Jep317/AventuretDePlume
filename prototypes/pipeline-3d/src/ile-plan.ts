@@ -17,8 +17,11 @@ export const COTE: P2[] = [
   [112, -178], [144, -156], [160, -124], [158, -90], [148, -62], [150, -36], [141, -12], [126, 8], [118, 30], [104, 46], [88, 52], [74, 62], [63, 66],
   [56, 58], [47, 54], [38, 57], [31, 66], [21, 67], [12, 61],
 ]
-/** L'îlot du phare : au large, à l'ouest du port ; une digue de pierre le relie à marée basse. */
-export const PHARE = { x: -118, z: 74, r: 7 }
+/** L'îlot du phare : au large, devant le port (on le voit du quai et du ponton, à droite en regardant la mer) ; une digue de
+ *  pierre le relie à la pointe à marée basse. */
+export const PHARE = { x: -86, z: 108, r: 7 }
+/** La digue du phare, de l'îlot à la pointe à l'ouest du port. */
+export const DIGUE: [P2, P2] = [[PHARE.x + 0.5, PHARE.z - 6], [-85, 61]]
 
 /** Les collines : [x, z, hauteur, rayon] (au-dessus du sol autour). */
 export const COLLINES: [number, number, number, number][] = [
@@ -94,7 +97,7 @@ export const LIEUX: Record<string, Lieu> = {
  *  terre, ou pas encore décidé ; `nomA`, `nomEn` : où la carte écrit le nom (de 0 à 1 le long, puis décalage en pixels). */
 export interface Passage { points: P2[]; genre: 'mer' | 'riviere' | 'dessous' | 'a-decider'; nom?: string; nomA?: number; nomEn?: P2 }
 export const PASSAGES: Passage[] = [
-  { points: [[-96, 112], [-78, 92], [-62, 66], [-57, 58]], genre: 'mer', nom: 'arrivée en mer', nomA: 0.25, nomEn: [70, 4] },
+  { points: [[-38, 120], [-41, 98], [-50, 74], [-56, 58]], genre: 'mer', nom: 'arrivée en mer', nomA: 0.25, nomEn: [70, 4] },
   { points: [[-37, 62], [-20, 76], [10, 82], [34, 74], [45, 60]], genre: 'mer', nom: 'bateau des loutres (marée haute)', nomA: 0.5, nomEn: [0, 24] },
   { points: [[-8, 15], [2, 13], [12, 12]], genre: 'riviere' },
   { points: [[-3, -17], [6, -17]], genre: 'riviere' },
