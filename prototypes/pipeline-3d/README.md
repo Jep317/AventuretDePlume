@@ -2910,3 +2910,7 @@ sous la pièce (plumes sous un pull, doigts dans une botte). Tout revient quand 
 - Une sangle en travers du dos ne doit pas lire la tête (`tete=False`), sinon elle s'écarte du corps.
 - Toléré, vu à l'image : basket contre cuisse au plus bas de « accroupir » (0,6 cm), pan d'écharpe contre le ventre dans « incliner » (0,4 cm).
 - Le contrôle d'une pièce n'a pas besoin de la mesure des articulations : `outils/personnage.ts … --bref` (40 s au lieu de 2 min).
+- Un bord de chapeau qui se relève ou une visière tout autour : `bord_large` ; un serre-tête posé sur la tête : `serre_tete` ; une monture
+  d'une autre forme : `lunettes.decrire(…, contour=…)`. Un masque se tisse en pastilles posées sur le visage (disques clairs compris), bordées d'un ourlet.
+- Ce qui pend de la tête devant le buste (barbe) : l'os a la tête pour parent, mais `souple(…, parent='chest')`, car c'est dans le repère de `parent`
+  que les volumes à éviter sont lus. La barbe tassée contre le buste tête baissée reste comptée comme une traversée : regardée, elle ne se voit pas.

@@ -10,8 +10,9 @@ from fabrique.ouvrage import Piece
 from pieces._outils import peau, poser
 
 
-def decrire(p, ident='lunettes', monture='#3A2A22', epais=0.09, lacets=(0.95, 1.25, 1.55), verre=None):
-    """verre : None, une monture ronde vide ; une peinture, des verres pleins dans une monture presque carrée (soleil)."""
+def decrire(p, ident='lunettes', monture='#3A2A22', epais=0.09, lacets=(0.95, 1.25, 1.55), verre=None, contour=None):
+    """verre : None, une monture ronde vide ; une peinture, des verres pleins dans une monture presque carrée (soleil).
+    contour : le tour d'une monture vide d'une autre forme (étoile, cœur), des points (x, y) en part du rayon."""
     a = Piece(ident, p, 'yeux', 'Lunettes rondes', image=128, tris=2500, plusieurs=True)
     K = a.couleurs(monture=monture)
     y = p.info['ancres']['yeux']
@@ -24,7 +25,12 @@ def decrire(p, ident='lunettes', monture='#3A2A22', epais=0.09, lacets=(0.95, 1.
         c = y['sommet' + nom] + ecart * y['regard' + nom]
         R = 1.18 * y['rayon' + nom]
         F = frame_y(y['regard' + nom], y['haut' + nom])          # l'axe de l'anneau suit le regard
-        if verre is None:
+        if contour is not None:
+            x, h = np.cross(y['haut' + nom], y['regard' + nom]), y['haut' + nom]
+            tour = [c + R * (u * x + v * h) for u, v in contour]
+            for i in range(len(tour)):
+                a.forme(C(f'cerclage{i}{nom}', 'head', tour[i], tour[(i + 1) % len(tour)], fil, couleur=K['monture']))
+        elif verre is None:
             a.forme(T('cerclage' + nom, 'head', c, R, fil, R=F, couleur=K['monture']))
         else:
             large, haut_ = 1.06 * R, 0.86 * R
@@ -40,6 +46,8 @@ def decrire(p, ident='lunettes', monture='#3A2A22', epais=0.09, lacets=(0.95, 1.
         cote = np.cross(y['haut' + nom], y['regard' + nom])     # vers l'extérieur du visage
         cote = cote * (1 if cote[0] * s > 0 else -1)
         bords[nom] = dict(dedans=c - R * cote, dehors=c + R * cote, c=c)
+        if contour is not None:                                    # les points du tour les plus près du nez et de la tempe
+            bords[nom].update(dedans=min(tour, key=lambda q: q @ cote), dehors=max(tour, key=lambda q: q @ cote))
     # Le pont : il passe au-dessus de ce qui est entre les deux yeux, posé sur la surface.
     milieu = (bords['L']['dedans'] + bords['R']['dedans']) / 2
     devant = (y['regardL'] + y['regardR']) / 2

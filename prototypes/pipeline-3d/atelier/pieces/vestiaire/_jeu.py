@@ -87,3 +87,38 @@ def bretelle(p, x, de, a, marge, n=14, hauteur=0.2):
     centre = dos['centre'] - m * dos['rayons'][2] + V(x, hauteur * by, 0)
     tout = peau(p, os_=('chest', 'hips', 'upperArmL', 'upperArmR'))
     return [sortir(tout, centre, m * np.cos(k * np.pi) + V(0, 1, 0) * np.sin(k * np.pi), marge) for k in np.linspace(de, a, n)]
+
+
+def bord_large(a, base, R, r0, r1, haut, ep, couleur, n=56, k=1.0, **kw):
+    """Le bord d'un chapeau qui n'est pas plat (il se relève, il ondule) : des rayons plats du tour de tête r0 au dehors
+    r1, à la hauteur haut(t) au bout (t : l'angle, 0 devant), et un ourlet. k : la profondeur pour une largeur de 1."""
+    from fabrique.base import C
+    pt = lambda t, r, y: base + R @ V(r * np.sin(t), y, k * r * np.cos(t))
+    T_ = np.linspace(0, 2 * np.pi, n + 1)
+    for i in range(n):
+        t, suite = T_[i], T_[i + 1]
+        bout = r1 - 0.7 * 0.75 * 2 * np.pi * r1 / n                # les rayons s'arrêtent un peu avant l'ourlet : sinon il est festonné
+        A, M, B = pt(t, r0, 0), pt(t, (r0 + r1) / 2, 0.35 * haut(t)), pt(t, bout, 0.95 * haut(t))
+        travers = pt(t + 0.05, r1, haut(t + 0.05)) - pt(t - 0.05, r1, haut(t - 0.05))
+        large = lambda r: 0.75 * 2 * np.pi * r / n
+        for j, (P, Q, ra, rb) in enumerate(((A, M, large(r0), large((r0 + r1) / 2)), (M, B, large((r0 + r1) / 2), large(r1)))):
+            a.forme(C(f'aile{i}_{j}', 'head', P, Q, ra, rb, plat=ep / rb, face=np.cross(travers, Q - P), couleur=couleur, **kw))
+        a.forme(C(f'ourlet{i}', 'head', pt(t, r1, haut(t)), pt(suite, r1, haut(suite)), 1.25 * ep, couleur=couleur, **kw))
+
+
+def serre_tete(a, p, couleur, epais=0.0125, jusque=1.15, recul=-0.02):
+    """Un serre-tête posé sur le dessus de la tête, d'un côté à l'autre. Rend une fonction : angle (0 : le sommet,
+    positif vers sa gauche) -> le point de la tête sous le serre-tête, et la direction vers le dehors."""
+    from fabrique.base import C
+    from pieces._outils import sortir
+    t = p.info['ancres']['tete']
+    tete = p.part(t['evite'][0])
+    c = t['centre'] + V(0, 0, recul)
+
+    def en(ang, marge=0.0):
+        d = V(np.sin(ang), np.cos(ang), 0)
+        return sortir(lambda P: tete.sdf(np.atleast_2d(P)), c, d, marge), d
+    pts = [en(x, 0.4 * epais) for x in np.linspace(-jusque, jusque, 25)]
+    for i in range(24):
+        a.forme(C(f'serre{i}', 'head', pts[i][0], pts[i + 1][0], epais, plat=0.7, face=pts[i][1], couleur=couleur))
+    return en
