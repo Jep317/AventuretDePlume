@@ -461,16 +461,31 @@ export const STYLE: StyleArbre = 'noueux'
 /** Les modèles d'arbres de l'atelier que la page remplace par les arbres fabriqués (essence). rue_tilleul garde
  *  de l'atelier son banc et la fourche qui porte la lettre : l'arbre s'y ajoute (tilleul). */
 const REMPLACES: Record<string, Essence> = { arbre_sapin: 'sapin', hutte_sapin: 'sapin', village_arbre: 'feuillu', hutte_saule: 'saule', hutte_bouleau: 'bouleau', lisiere_chene: 'feuillu', murmures_grand_arbre: 'feuillu' }
+/** Les objets de l'atelier qui portent des arbres au milieu d'autre chose (maisons, muret) : ils y sont plantés ici
+ *  [x, pied, z, hauteur], l'atelier n'en dessine plus. */
+const PLANTES: Record<string, [number, number, number, number][]> = {
+  village_fond: [-12.58, -8.48, -6.5, -2.59, -0.16, 3.54, 5.88, 9.52, 12.07].map((x, i) => [x, 1.35 + 0.4 * Math.cos(x / 5), -6.8, 1.9 + (i % 3) * 0.2]),
+  riviere_village: [[-3.6, 0, 0.5, 2.4], [0.2, 0, 8.6, 2.3], [-4, 0, 12.8, 2.5], [4.5, 0, 5.6, 2.3]],
+  ile_reliefs: [[-28.66, 1.8, 3.07, 2.40], [-27.19, 1.8, 2.71, 2.75], [-19.42, 1.94, 3.12, 3.10], [-18.6, 1.94, 2.61, 2.40], [-15.32, 2.79, 3.5, 2.75], [-12.16, 2.79, 2.49, 3.10], [-7.35, 2.61, 2.52, 2.40], [-6.13, 2.61, 2.6, 2.75], [-0.77, 3.5, 3.0, 3.10], [2.03, 3.5, 3.35, 2.40], [6.8, 2.35, 3.34, 2.75], [4.77, 2.35, 2.35, 3.10], [11.95, 3.39, 2.56, 2.40], [11.62, 3.39, 3.56, 2.75], [18.81, 2.61, 3.2, 3.10], [22.98, 2.61, 2.34, 2.40], [26.96, 3.3, 3.39, 2.75], [27.97, 3.3, 3.58, 3.10]],
+  boulangerie_rue: [[-6.6, 0, 1.6, 2.9]],
+}
 let partagee: MeshStandardMaterial | undefined
 const hauteurDe = (g: BufferGeometry) => { g.computeBoundingBox(); return g.boundingBox!.max.y }
 /** Remplace le contenu d'un modèle d'arbre de l'atelier (glb chargé) par un arbre du style retenu, à la même
- *  hauteur ; rend faux si `nom` n'est pas un arbre. Appelé par Tableau.monter pour chaque meuble. */
+ *  hauteur, ou y plante les siens (PLANTES) ; rend faux si `nom` n'est pas un arbre. Appelé par Tableau.monter pour chaque meuble. */
 export function remplacerArbre(modele: Group, nom: string): boolean {
   if (nom === 'rue_tilleul') {
     const g = tilleul()
     g.computeVertexNormals()
     modele.add(arbre(g, 'tilleul'))
     return true
+  }
+  for (const [x, y, z, h] of PLANTES[nom] ?? []) {
+    const g = variantes(STYLE, 'feuillu')[Math.floor(hasard(x, z, 21) * 4)], m = arbre(g, 'feuillu')
+    m.position.set(x, y, z)
+    m.rotation.y = hasard(x, z, 5) * 6.28
+    m.scale.setScalar(h / hauteurDe(g))
+    modele.add(m)
   }
   const e = REMPLACES[nom]
   if (!e) return false

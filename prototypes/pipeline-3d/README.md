@@ -2891,6 +2891,8 @@ partout », « Pépin très bien ».
   (il manquait `varier` après la copie) ; le grand arbre des Murmures ; les jeunes arbres (`jeunesArbres`, appelé par
   `arbrisseaux`) ; les forêts lointaines (`bosquet`) ; le tilleul de la rue. Un nouveau modèle d'arbre s'ajoute à
   `REMPLACES` (src/arbres.ts), une nouvelle forêt appelle `varier(copie)`.
+- *Les arbres peints dans un autre objet* (lointain du village, collines de l'île, moulin, boulangerie) : l'atelier n'en
+  dessine plus, la page les plante (`PLANTES`, src/arbres.ts : objet → places et hauteurs).
 - *Le tilleul* : l'atelier garde ce que le jeu utilise (banc, branche basse, fourche de la lettre), la page fait le tronc
   et le feuillage. À refaire ainsi pour tout arbre qui porte quelque chose.
 - *Piège* : un noueux est bien plus large que l'ancien arbre rond de même hauteur : derrière une maison, sa couronne
