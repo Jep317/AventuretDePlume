@@ -8393,5 +8393,137 @@
    "force": 1,
    "nuance": "curieuse"
   }
+ },
+ "2d4b6751": {
+  "qui": "hector",
+  "texte": "L’horloge de la gare s’est arrêtée ! Je ne sais plus l’heure. C’est affreux.",
+  "fichier": "2d4b6751.mp3",
+  "sim": 0.94,
+  "entendu": "L'horloge de la gare s'est arrêté.  Je ne sais plus l'heure, c'est affreux.",
+  "duree": 4.04,
+  "exag": 0.58,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 3,
+   "nuance": "catastrophé, très digne"
+  }
+ },
+ "e47b0304": {
+  "qui": "ondine",
+  "texte": "Mon bateau est resté au ponton, parce que la corde était bien attachée !",
+  "fichier": "e47b0304.mp3",
+  "sim": 1.0,
+  "entendu": "mon bateau est resté au ponton parce que la corde était bien attachée.",
+  "duree": 4.34,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "soulagée"
+  }
+ },
+ "44090185": {
+  "qui": "ondine",
+  "texte": "Mon bateau est parti tout seul, parce que la corde a glissé. On le retrouvera !",
+  "fichier": "44090185.mp3",
+  "sim": 1.0,
+  "entendu": "Mon bateau est parti tout seul parce que la corde a glissé, on le retrouvera.",
+  "duree": 4.26,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "vite courageuse"
+  }
+ },
+ "fe2f1067": {
+  "qui": "rosalie",
+  "texte": "Ma farine est au sec, parce que le volet a tenu. Le gâteau de la fête est sauvé !",
+  "fichier": "fe2f1067.mp3",
+  "sim": 1.0,
+  "entendu": "Ma farine est au sec parce que le volet a tenu, le gâteau de la fête est sauvé.",
+  "duree": 4.74,
+  "exag": 0.95,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "7a6fbb92": {
+  "qui": "rosalie",
+  "texte": "Ma farine est mouillée, parce que le volet s’est ouvert. J’inventerai un autre gâteau !",
+  "fichier": "7a6fbb92.mp3",
+  "sim": 1.0,
+  "entendu": "Ma farine est mouillée, parce que le volet s'est ouvert. J'inventerai un autre gâteau.",
+  "duree": 4.54,
+  "exag": 0.64,
+  "cfg": 0.44,
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "courageuse"
+  }
+ },
+ "aab1b545": {
+  "qui": "margot",
+  "texte": "Là-haut, les brebis sont à l’abri, parce que Gisèle les a rentrées à temps !",
+  "fichier": "aab1b545.mp3",
+  "sim": 0.88,
+  "entendu": "Là-haut, les brebis sont à l'abri parce que Giselle les a rentrés à temps.",
+  "duree": 3.96,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "0ced1b38": {
+  "qui": "margot",
+  "texte": "Chevrette s’est échappée, parce que je n’ai pas pu prévenir Gisèle ! Elle saute sur les rochers !",
+  "fichier": "0ced1b38.mp3",
+  "sim": 0.83,
+  "entendu": "Chevret s'est échappé parce que je n'ai pas pu prévenir Giselle. Elle saute sur les rochers.",
+  "duree": 4.8,
+  "exag": 0.69,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "bavarde, exagère"
+  }
+ },
+ "6203561c": {
+  "qui": "margot",
+  "texte": "Les miroirs du professeur sont entiers, parce qu’il les a couverts à temps !",
+  "fichier": "6203561c.mp3",
+  "sim": 1.0,
+  "entendu": "Les miroirs du professeur sont entiers parce qu'il les a couverts à temps.",
+  "duree": 3.64,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "bd2435d5": {
+  "qui": "margot",
+  "texte": "Des miroirs se sont fêlés, parce que je n’ai pas pu prévenir le professeur. Mais les éclats brillent partout !",
+  "fichier": "bd2435d5.mp3",
+  "sim": 0.92,
+  "entendu": "Des miroirs se sont fêlés, parce que je n'ai pas pu prévenir le professeur, mais les éclabris partout.",
+  "duree": 5.0,
+  "exag": 0.64,
+  "cfg": 0.59,
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "puis émerveillée"
+  }
  }
 }
