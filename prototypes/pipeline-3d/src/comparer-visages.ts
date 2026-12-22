@@ -121,7 +121,7 @@ R.renderer.setAnimationLoop(() => {
     // Le cadre : le visage entier, ou tout le corps.
     const rayon = etat.pres ? t.rt * 1.7 : (t.tete.y + t.rt * 2) * 0.56
     const vise = etat.pres ? t.tete : new Vector3(t.tete.x, (t.tete.y + t.rt * 1.6) / 2, t.tete.z)
-    const L = rayon / Math.tan((cam.fov * Math.PI) / 360) / Math.min(1, cam.aspect * 1.05)
+    const L = rayon / Math.tan((cam.fov * Math.PI) / 360) / Math.min(1, cam.aspect * (etat.pres ? 1.6 : 1.05))
     cam.position.set(vise.x + L * 0.16, vise.y + L * 0.06, vise.z + L)
     cam.lookAt(vise); cam.updateMatrixWorld(true)
     paire!.forEach((o) => { o.b.racine.visible = o === t })
