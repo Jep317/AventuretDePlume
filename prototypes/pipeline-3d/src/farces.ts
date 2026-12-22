@@ -60,7 +60,7 @@ export interface EtatPage { parle?: boolean; defi?: boolean; geste?: boolean; no
 export const farcesOuvertes = (e: EtatPage): boolean => !e.parle && !e.defi && !e.geste && !e.ailleurs && (e.noir ?? 0) < 0.5
 
 // ─── Les petits bruits (synthétisés : aucun fichier) ───────────────────────────────────────────────────────────
-export type Son = 'boing' | 'pouf' | 'plouf' | 'cui' | 'bzz' | 'toc' | 'grince' | 'tic' | 'fiou' | 'flap' | 'ding' | 'roule' | 'pschit' | 'ploc' | 'scintille' | 'tonnerre' | 'trois-coups' | 'rideau' | 'bravos' | 'air' | 'sifflet' | 'tchou' | 'bele'
+export type Son = 'boing' | 'pouf' | 'plouf' | 'cui' | 'bzz' | 'toc' | 'grince' | 'tic' | 'fiou' | 'flap' | 'ding' | 'roule' | 'pschit' | 'ploc' | 'scintille' | 'tonnerre' | 'trois-coups' | 'rideau' | 'bravos' | 'air' | 'sifflet' | 'tchou' | 'bele' | 'chanson'
 let ctx: AudioContext | null = null
 let sonsOuverts = true
 /** Couper ou rouvrir les bruits des farces (la page, une option des parents). */
@@ -109,6 +109,8 @@ const SONS: Record<Son, (c: AudioContext) => void> = {
   rideau: (c) => souffle(c, 0, 1.1, 0.07, 1500),
   bravos: (c) => { for (let i = 0; i < 46; i++) souffle(c, Math.random() * 2.4, 0.05, 0.1 + Math.random() * 0.08, 2200 + Math.random() * 1800) },
   air: (c) => [523, 659, 784, 659, 523, 659, 784, 1047].forEach((f, i) => note(c, f, f, i * 0.28, 0.42, 'triangle', 0.07)),
+  // Le rouge-gorge chante pour l'horloge à oiseau (passage de Rubis) : trois petites phrases perlées.
+  chanson: (c) => [[2093, 2637], [2349, 1976], [2637, 3136], [0, 0], [3136, 2637], [2349, 2794], [2637, 2093], [0, 0], [2093, 2637], [2637, 3136], [3136, 4186]].forEach(([de, a], i) => { if (de) { note(c, de, a, i * 0.2, 0.15, 'sine', 0.06); note(c, a, de, i * 0.2 + 0.09, 0.08, 'triangle', 0.02) } }),
   // Le petit train (22/12) : deux notes tenues et un peu de vapeur ; un « tchou » de la cheminée ; le mouton du wagon.
   sifflet: (c) => { for (const [d, l] of [[0, 0.22], [0.3, 0.6]]) { note(c, 880, 900, d, l, 'triangle', 0.09); note(c, 1108, 1130, d, l, 'triangle', 0.07) } souffle(c, 0.3, 0.6, 0.06, 4000) },
   tchou: (c) => souffle(c, 0, 0.16, 0.07, 700),

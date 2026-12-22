@@ -30,6 +30,26 @@ export function garderAmbiance(oui: boolean): void {
 interface Fond { gain: GainNode; niveau: number; prochain: number; sources: Set<AudioBufferSourceNode> }
 interface Semis { noms: string[]; chaque: [number, number]; volume: number; dans: number }
 
+type AvecAmbiance = Window & { plumeAmbiance?: Ambiance }
+/** L'ambiance de cette page, ou celle de la page du moteur qui l'a chargée dans un cadre (nuit, montagne). */
+function ambianceIci(): Ambiance | null {
+  try { return (window as AvecAmbiance).plumeAmbiance ?? (parent as AvecAmbiance).plumeAmbiance ?? null } catch { return null }
+}
+/** Pour un module ou une page de lieu qui ne tient pas l'ambiance : une musique, un bruit (rien s'il n'y en a pas). */
+export const musiqueIci = (nom: string | null, volume?: number, fondu?: number): void => void ambianceIci()?.musique(nom, volume, fondu)
+export const bruitIci = (nom: string, o?: { volume?: number; cote?: number; vitesse?: number }): void => void ambianceIci()?.bruit(nom, o)
+/** La page s'en va : le son s'éteint d'abord (sinon il se coupe net) ; `apres` au bout du fondu, tout de suite sans ambiance. */
+export function eteindreIci(apres: () => void): void {
+  const a = ambianceIci()
+  if (!a) return apres()
+  a.finir()
+  setTimeout(apres, 350)
+}
+/** L'éclair vient d'être vu : le tonnerre roule un peu après, toujours au loin. `dedans` : à travers les murs. */
+export function tonner(dedans = false): void {
+  setTimeout(() => bruitIci(`tonnerre-${1 + Math.floor(Math.random() * 3)}`, { volume: (dedans ? 0.35 : 0.55) * (0.7 + Math.random() * 0.3), cote: Math.random() - 0.5 }), 700 + Math.random() * 1500)
+}
+
 export class Ambiance {
   private ctx: AudioContext | null = null
   private general!: GainNode
@@ -47,6 +67,7 @@ export class Ambiance {
 
   /** `parle` : un personnage parle-t-il ? */
   constructor(private readonly o: { muet: boolean; parle: () => boolean }) {
+    ;(window as AvecAmbiance).plumeAmbiance = this
     if (o.muet || typeof AudioContext === 'undefined') return
     const ctx = (this.ctx = new AudioContext())
     this.general = new GainNode(ctx, { gain: this.voulue ? 1 : 0 })
@@ -65,8 +86,11 @@ export class Ambiance {
       const m = e.data as { ambiance?: unknown }
       if (e.source === parent && typeof m?.ambiance === 'boolean') this.vouloir(m.ambiance)
     })
-    if (parent !== window) parent.postMessage({ plume: true, ambiance: true }, '*')
+    this.bouton(true)
   }
+
+  /** Montre ou cache 🎵 dans la page qui enchaîne (un écran qui a besoin de la place : le plan de la nuit). */
+  bouton(oui: boolean): void { if (this.ctx && parent !== window) parent.postMessage({ plume: true, ambiance: oui }, '*') }
 
   /** Lit des sons d'avance (sinon ils se lisent au premier emploi). */
   charger(noms: string[]): void { for (const n of noms) void this.tampon(n) }
@@ -158,6 +182,9 @@ export class Ambiance {
     void this.musique(null, 0, 0.3)
     this.fond({}, 0.3)
   }
+
+  /** Le tableau est fini : tout s'éteint en douceur avant que la page parte. */
+  finir(): void { if (this.ctx) this.glisser(this.general.gain, 0, 0.3) }
 
   /** La musique et l'ambiance, ou les voix seules. */
   vouloir(oui: boolean): void {

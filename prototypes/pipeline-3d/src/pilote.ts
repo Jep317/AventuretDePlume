@@ -16,6 +16,9 @@ if (PILOTEE) {
   document.head.append(st)
 }
 
+/** La voix de la page du moteur, prêtée à la page du lieu : tenue quand c'est dit. */
+export type Paroles = (qui: string, texte: string) => Promise<void>
+
 export interface Scene {
   /** L'état du lieu d'après le moteur (propre à chaque lieu : moment, bilans, voie, aides présents…). */
   regler(e: Record<string, unknown>): void | Promise<void>
@@ -52,6 +55,9 @@ export interface Scene {
   planer?(sens: string): Promise<void>
   /** Plume s'en va par la sortie `vers` (quand la page du moteur a demandé comment avant qu'elle ne parte). */
   partir?(vers: string): Promise<void>
+  /** L'endroit fermé que seule une mascotte ouvre (src/passages.ts) : on en parle, et celle qui sait y entre ; `long` : les
+   *  mots à lire en version longue. Rend vrai si le souvenir est trouvé (la page du moteur le donne). */
+  passage?(id: string, dire: Paroles, long: boolean): Promise<boolean>
   /** « Lire avec Plume » : la page du moteur donne la voix. */
   lireAvec?(f: (texte: string) => void): void
   /** Pour le robot : où toucher un id ouvert. */

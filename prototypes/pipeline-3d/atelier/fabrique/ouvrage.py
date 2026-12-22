@@ -235,6 +235,58 @@ class Personnage(Ouvrage):
         self.coque('paupiere' + nom, 'lid' + nom, Cc + (v * RHO * 1.03) @ EF.T, f, lambda P: np.tile(lc, (len(P), 1)))
         self.os('lid' + nom, Cc, Cc + ez * 0.05, 'head')
         self.charniere('lid' + nom, ex, 0.0, ferme)
+        tv = math.asin(min(visible / RHO, 0.99))
+
+        def volet(suffixe, haut, arc, large, couleur, lisere, a0):
+            """Une paupière d'expression : dessinée en place, vue de face (son bord suit `arc(u)`), puis rangée hors de
+            l'œil en tournant de a0 autour de la charnière (vers le haut si `haut`, sinon vers le bas). Son os la ramène."""
+            sg, Rl = (1.0 if haut else -1.0), RHO * 1.035 + (0.0015 if haut else 0.0)
+            ar = -sg * a0                                          # rangée : tournée vers le haut (haut) ou vers le bas
+            eyr, ezr = math.cos(ar) * ey + math.sin(ar) * ez, math.cos(ar) * ez - math.sin(ar) * ey
+            ni, nj = 20, 8
+            vs, fs = [], []
+            # une calotte en longitudes (a) et latitudes (b) : avec `enrobe` elle fait le tour de l'œil, sinon il ressort sur les côtés
+            tour = paupiere.get('enrobe') or math.asin(min(large / Rl, 0.97))
+            plafond = math.asin(min((1.75 if paupiere.get('enrobe') else 1.25) * visible / Rl, 0.985))
+            for i in range(ni + 1):
+                a = tour * (2 * i / ni - 1)
+                b = 0.0
+                for _ in range(4):                                 # la latitude du bord, là où il suit arc(u)
+                    b = math.asin(max(-0.985, min(0.985, arc(max(-large, min(large, Rl * math.cos(b) * math.sin(a)))) / Rl)))
+                for j in range(nj + 1):
+                    t = b + (sg * plafond - b) * j / nj
+                    vs.append(Rl * (math.cos(t) * math.sin(a) * ex + math.sin(t) * eyr + math.cos(t) * math.cos(a) * ezr))
+            for i in range(ni):
+                for j in range(nj):
+                    q0, q1, q2, q3 = i * (nj + 1) + j, (i + 1) * (nj + 1) + j, (i + 1) * (nj + 1) + j + 1, i * (nj + 1) + j + 1
+                    fs += [(q0, q1, q2), (q0, q2, q3)]
+            vs, fs = np.array(vs), np.array(fs)
+            fm = fs[len(fs) // 2]                                  # une face du milieu (celles du bord peuvent être écrasées)
+            if np.cross(vs[fm[1]] - vs[fm[0]], vs[fm[2]] - vs[fm[0]]) @ vs[fm].mean(axis=0) < 0:
+                fs = fs[:, ::-1].copy()
+            Cb = Cc.copy()
+
+            def peint(P):
+                col = np.tile(couleur, (len(P), 1))
+                if lisere:
+                    q = P - Cb
+                    col[sg * (arc(np.clip(q @ ex, -large, large)) - (q @ eyr)) > -lisere[1]] = lisere[0]
+                return col
+            self.coque('paupiere' + suffixe + nom, 'lid' + suffixe + nom, Cc + vs, fs, peint)
+            self.os('lid' + suffixe + nom, Cc, Cc + ez * 0.05, 'head')
+            self.charniere('lid' + suffixe + nom, sg * ex, 0.0, a0)
+        if paupiere.get('bas') is not None:
+            # Les yeux rieurs (22/12) : la paupière du bas, cachée sous l'œil au repos, monte et son bord dessine un arc
+            # bombé vers le haut. bas : sa demi-largeur ; creux : de combien ses côtés tombent ; couleurBas ; bordBas : (couleur, largeur).
+            creux, larg = paupiere.get('creux', 0.5) * visible, paupiere['bas']
+            volet('Bas', False, lambda u: -creux * (u / larg) ** 2, larg, paupiere.get('couleurBas', lc), paupiere.get('bordBas'), paupiere.get('monte') or tv + 0.06)
+        if paupiere.get('fronce') is not None:
+            # Le regard fâché (22/12) : une paupière du haut au bord EN BIAIS, basse vers le nez, haute vers la tempe.
+            # fronce : (hauteur du bord côté nez, côté tempe), en parts du rayon visible ; elle est rangée au-dessus de l'œil.
+            # recule : la ranger plus loin dans la tête, si son bord ressort au front quand le sourcil se lève.
+            nez, tempe = paupiere['fronce']
+            larg = visible * 1.25
+            volet('Fronce', True, lambda u: visible * ((nez + tempe) / 2 + (tempe - nez) / 2 * (s * u / larg)), larg, paupiere.get('couleurFronce', lc), paupiere.get('bordFronce'), tv - math.asin(max(min(min(nez, tempe) * visible / RHO, 0.99), -0.99)) + 0.1 + paupiere.get('recule', 0.0))
         libre = bord_calotte - math.asin(min(visible / RHO, 1))    # de combien l'œil peut tourner sans montrer son bord
         self.info['yeux'][nom] = dict(centre=Ec, regard=ez, pivot=Cc, os='eye' + nom, libre=round(libre * 0.85, 4), haut=ey)
         return dict(Cc=Cc, RHO=RHO)
@@ -249,6 +301,22 @@ class Personnage(Ouvrage):
             self.forme(f, 'machoire')
         self.info['visage']['machoire'] = dict(os='jaw')
 
+    def bouche(self, formes, pivot, levre, largeur, ouverture=0.45, parle=None, morceau='tete', tris=None, voxel=0.003, **kw):
+        """Une vraie bouche (fabrique/bouche.py) : les formes nommées (décrites bouche fermée, dans `morceau`)
+        sont fondues ensemble avec des lèvres, un intérieur, des dents, une langue. L'os `jaw` l'ouvre ;
+        `parle` : l'angle que le jeu utilise à pleine ouverture (charnière), `ouverture` celui de la fabrication."""
+        from .bouche import Bouche
+        self.os('jaw', pivot, levre, 'head')
+        self.charniere('jaw', Xl, 0.0, parle if parle is not None else ouverture)
+        m = self.morceaux[morceau]
+        self.bouche_ = Bouche([p for p in m['parts'] if p.nom in formes], pivot, levre, largeur, ouverture, **kw)
+        m['bouche'], m['voxel'] = self.bouche_, voxel
+        if tris:
+            m['tris'] = tris
+        self.info['visage']['machoire'] = dict(os='jaw')
+        self.info['visage']['bouche'] = dict(levre=L(levre), largeur=largeur)
+        return self.bouche_
+
     def sourcils(self, haut=0.02, penche=0.42):
         """Dit au jeu comment bougent les sourcils (os browL / browR déjà posés)."""
         self.info['visage']['sourcils'] = dict(os=['browL', 'browR'], haut=haut, penche=penche,
@@ -256,11 +324,12 @@ class Personnage(Ouvrage):
 
     def retouche(self, nom, touches):
         """Une retouche de forme (sourire, moue…) : des zones de la peau que l'on déplace.
-        touches : liste de (centre, rayon, déplacement)."""
-        self.retouches[nom] = [(np.asarray(c, float), float(r), np.asarray(d, float)) for c, r, d in touches]
+        touches : liste de (centre, rayon, déplacement) ou, avec une vraie bouche, (centre, rayon, déplacement, côté) :
+        côté 'haut' ou 'bas' ne prend que la lèvre du haut ou celle du bas (montrer les dents, lèvre boudeuse)."""
+        self.retouches[nom] = [(np.asarray(t[0], float), float(t[1]), np.asarray(t[2], float), t[3] if len(t) > 3 else None) for t in touches]
 
     def expression(self, nom, **kw):
-        """Une expression : paupieres (0 repos, 1 fermées), sourcils (hauteur, penché), machoire (0 à 1),
+        """Une expression : paupieres (0 repos, 1 fermées), rieurs (paupière du bas, 0 à 1), fronce (paupière en biais du regard fâché, 0 à 1), sourcils (hauteur, penché), machoire (0 à 1),
         retouches (nom -> force), oreilles, tete (penchée en avant)."""
         self.expressions[nom] = kw
 

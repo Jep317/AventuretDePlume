@@ -55,3 +55,45 @@ export function soundOutside(x: Float32Array, start: number, end: number, rate =
 export function netSound(x: Float32Array, rate = 16000): number {
   return soundOutside(x, Infinity, -Infinity, rate)
 }
+
+/**
+ * Durée (s) de voix « chantée » : trames de 30 ms (pas de 10 ms) assez fortes (≥ 20 % du niveau le plus
+ * fort) et périodiques comme une voix (autocorrélation ≥ 0,6 pour une hauteur de 80 à 500 Hz). Une lecture
+ * en a toujours (voyelles) ; un grincement de chaise, une toux, un souffle, un murmure presque pas.
+ * Mesuré sur 204 morceaux de voix d'enfant (21/12) : vraies lectures 0,16 s au moins (médiane 0,49 s),
+ * fausses tentatives jugées à tort médiane 0,15 s.
+ */
+export function voicedTime(x: Float32Array, rate = 16000): number {
+  const N = Math.round(rate * 0.03)
+  const hop = Math.round(rate * 0.01)
+  const lo = Math.floor(rate / 500)
+  const hi = Math.floor(rate / 80)
+  const win = new Float32Array(N)
+  for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (N - 1))
+  const energy: number[] = []
+  for (let s = 0; s + N <= x.length; s += hop) {
+    let e = 0
+    for (let i = 0; i < N; i++) e += x[s + i] * x[s + i]
+    energy.push(Math.sqrt(e / N))
+  }
+  const top = Math.max(0, ...energy)
+  if (!top) return 0
+  const w = new Float32Array(N)
+  let n = 0
+  energy.forEach((e, f) => {
+    if (e < top * 0.2) return
+    const s = f * hop
+    for (let i = 0; i < N; i++) w[i] = x[s + i] * win[i]
+    let r0 = 0
+    for (let i = 0; i < N; i++) r0 += w[i] * w[i]
+    if (!r0) return
+    let best = 0
+    for (let k = lo; k < hi; k++) {
+      let r = 0
+      for (let i = 0; i + k < N; i++) r += w[i] * w[i + k]
+      if (r > best) best = r
+    }
+    if (best / r0 > 0.6) n++
+  })
+  return n * 0.01
+}

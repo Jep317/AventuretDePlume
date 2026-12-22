@@ -20,6 +20,7 @@
 // La page ne décide rien : ce qui se touche est ce que le moteur propose ; rien ne le désigne (au doigt rien ne
 // brille ; à la souris, ce qu'on survole s'éclaire un peu). Trois lieux montés dans la même page, un groupe chacun :
 // la rive ouest (riviere-monde.ts), la hutte (hutte-monde.ts), la boulangerie (son tableau du lot I).
+import { SonDesLieux } from './ambiance-lieux'
 import { Box3, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, Fog, Group, Mesh, MeshStandardMaterial, Quaternion, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, leave, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf, newGame } from '../../../src/adventure/noyau/etat'
@@ -30,7 +31,7 @@ import { upToTranche } from '../../../src/adventure/noyau/tranche'
 import type { Contexte, Etat, Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { AVENTURE } from '../../../src/adventure/histoire'
-import { PAROLES_FIRMIN, PAROLES_PONT, PONT_TROIS_VOIES } from '../../../src/adventure/histoire/pont'
+import { PAROLES_BARRAGE, PAROLES_FIRMIN, PAROLES_PONT, PONT_TROIS_VOIES } from '../../../src/adventure/histoire/pont'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
@@ -1272,10 +1273,14 @@ async function fagot(id: string): Promise<void> {
   }
   if (!etat.faits.passerelle) { await sautiller(plume, [auSol(-3.4, 0.6)], 0.3); tourner(plume, FIRMIN_H) }
 }
+/** Ce que Firmin a déjà nommé : une place ratée ne le fait pas répéter. */
+const nommes = new Set<ElementBarrage>()
 /** Un élément du barrage : les castors l'apportent devant les piquets ; l'enfant touche une place ; le moteur juge. */
 async function monter(e: ElementBarrage): Promise<void> {
   void voir('h-chantier', 1.2)
-  await chantier.apporter(e)
+  // Firmin le nomme pendant qu'il arrive, avant que l'enfant ait la main.
+  const nommer = async () => { if (nommes.has(e)) return; nommes.add(e); await attendre(0.8); await dire(PAROLES_BARRAGE[e].qui, PAROLES_BARRAGE[e].texte, false, 'diriger') }
+  await Promise.all([chantier.apporter(e), nommer()])
   tourner(plume, new Vector3(0, 0, -1.5))
   await attendre(0.8)                    // on voit d'abord ce que les castors apportent
   const cases = new Map((ix.elements.get('chantier-du-barrage')?.cases ?? []).map((c) => [c.id, c.etiquette ?? c.id]))
@@ -2644,7 +2649,10 @@ canvas.addEventListener('pointerup', (e) => {
 
 // ─── L'image ─────────────────────────────────────────────────────────────────────────────────────
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
+// Ce qu'on entend ici (src/ambiance-lieux.ts).
+const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parle, lieu: () => `${ici}${etat.moment === 'soir' ? '@soir' : ''}`, defi: () => !$('#lecture-pres').hidden || pres.ouvert })
 function image(dt: number): void {
+  son.image(dt)
   horloge += dt
   const prets = attentes.filter((a) => horloge >= a.fin)
   attentes = attentes.filter((a) => horloge < a.fin)

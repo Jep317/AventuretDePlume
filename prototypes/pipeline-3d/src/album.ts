@@ -7,6 +7,7 @@
 import { annexes, jeuDe, JEUX, PAGES, type JeuAnnexe } from './annexes'
 import { AUTRE_TIMBRE, TIMBRE_GAGNE } from './annexes.textes'
 import { bouton, element, ouvrirPanneau, type Dire } from './panneau'
+import { aLeSouvenir, dessinSouvenir, monPassage } from './passages'
 import { timbre } from './timbres'
 
 export const VU_ALBUM = 'album'
@@ -51,13 +52,25 @@ export function ouvrirAlbum(o: { page?: string } = {}): Promise<void> {
       if (!a) b.setAttribute('aria-label', 'Place vide')
       return b
     }
+    /** Le souvenir du passage de la mascotte qui joue (src/passages.ts), à la page de son lieu. */
+    function placeSouvenir(): HTMLButtonElement[] {
+      const s = monPassage()?.souvenir, a = aLeSouvenir()
+      if (s?.page !== PAGES[k].id) return []
+      const b = bouton('', () => p.note(a ? s.titre : s.ou), 'place-timbre')
+      b.dataset.souvenir = a ? 'oui' : 'non'
+      b.innerHTML = dessinSouvenir(s, a)
+      b.append(element('span', '', a ? s.titre : '?'))
+      if (!a) b.setAttribute('aria-label', 'Souvenir à trouver')
+      return [b]
+    }
     function peindre(): void {
       const x = PAGES[k]
       p.boite.dataset.page = x.id
       lieu.textContent = x.titre
       const jeux = JEUX.filter((j) => j.page === x.id)
-      page.classList.toggle('quatre', jeux.length === 4)
-      page.replaceChildren(...jeux.map(place))
+      const places = [...jeux.map(place), ...placeSouvenir()]
+      page.classList.toggle('quatre', places.length === 4)
+      page.replaceChildren(...places)
       nom.textContent = `Page ${k + 1} sur ${PAGES.length}`
       avant.disabled = k === 0
       apres.disabled = k === PAGES.length - 1

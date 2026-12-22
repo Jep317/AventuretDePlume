@@ -305,6 +305,8 @@ export const DIALOGUES = {
   wearItem: ['{item} ! Ça me va bien ?', '{item} ! Je suis {tout} {beau} !', '{item} ! J’adore !', '{item} ! Alors, comment tu me trouves ?', '{item} ! Trop chic !'],
   wearItemColors: ['{item} ! Touche les ronds en bas pour changer la couleur.', '{item} ! Les ronds en bas changent la couleur.'],
   colorLocked: ['Cette couleur coûte {g} gemmes. Tu peux aussi la trouver dans un coffre !'],
+  /** Couleur pas encore à soi, déjà expliquée pendant cette visite : très court. */
+  colorLockedAgain: ['Pas encore celle-là !', 'Celle-là, pas encore.', 'Encore cachée, celle-ci !', 'Pas encore à nous !', 'Une autre fois, celle-là !'],
   removeItem: ['D’accord, je l’enlève.', 'Hop, enlevé !', 'Je l’enlève. On essaie autre chose ?'],
   companionsPick: ['Les compagnons ! Touche un ami pour jouer avec lui.', 'Voici mes amis ! Touche celui avec qui tu veux jouer.'],
   companionSwitch: [

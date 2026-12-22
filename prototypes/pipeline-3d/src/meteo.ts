@@ -10,6 +10,7 @@
 //   - la lumière de quelqu'un dans le noir est la lanterne (src/lanterne.ts, avec la pénombre commune).
 // La pluie, le ciel et l'éclair sont dessinés ici (aucune image de l'atelier) ; la pluie est une seule liste de traits
 // animée par la carte graphique autour de la caméra : le coût ne dépend pas de la taille du lieu.
+import { tonner } from './ambiance'
 import {
   AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, CanvasTexture, Color, Fog, HemisphereLight, Line,
   LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, RepeatWrapping, ShaderMaterial,
@@ -285,6 +286,7 @@ export class Meteo {
       this.eclair = t
       this.prochain = t + (5 + this.r() * 7) / Math.max(0.2, A.eclairs)
       this.tracerEclair()
+      tonner()
     } else if (A.eclairs <= 0.05 && this.prochain >= 0) this.prochain = Math.max(this.prochain, t + 2)
     const e = t - this.eclair
     this.eclat = e < 0 || e > 0.9 ? 0 : Math.max(Math.exp(-e * 14), e > 0.16 ? 0.85 * Math.exp(-(e - 0.16) * 6) : 0) * Math.min(1, Math.max(0.6, A.eclairs * 1.5))
