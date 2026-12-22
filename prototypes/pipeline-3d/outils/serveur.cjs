@@ -45,6 +45,7 @@ function servir(racine, { debit = 0, cache = true } = {}) {
   const gz = new Map()   // chemin → { mtime, corps } : on ne compresse qu'une fois
   const repondre = (ailleurs) => (q, r) => {
     const chemin = decodeURIComponent(new URL(q.url, 'http://x').pathname)
+    if (chemin === '/favicon.ico') { r.writeHead(204); return r.end() }   // demandée par le navigateur, pas par la page
     let f = path.join(racine, chemin)
     // Une page construite seule (dist-…) n'a pas le vestiaire à côté d'elle : on le prend dans le lien.
     if (chemin.startsWith('/vestiaire/') && !fs.existsSync(f) && fs.existsSync(path.join(LIEN, chemin))) { f = path.join(LIEN, chemin); if (!f.startsWith(LIEN)) f = racine }
@@ -76,7 +77,7 @@ function servir(racine, { debit = 0, cache = true } = {}) {
     file.push({ r, corps, i: 0 })
     if (!minuteur) minuteur = setInterval(couler, 50)
   }
-  const fichiers = http.createServer(repondre(true)).listen(0).unref()   // il ne tient pas le robot en vie : c'est l'autre qui le fait
+  const fichiers = http.createServer(repondre(true)).listen(0)
   const serveur = http.createServer(repondre(false)).listen(0)
   serveur.on('close', () => fichiers.close())
   serveur.unref(); fichiers.unref()   // un robot qui a fini s'arrête, même s'il oublie de fermer
