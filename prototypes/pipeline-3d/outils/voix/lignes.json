@@ -6573,5 +6573,45 @@
   },
   "exag": 0.74,
   "cfg": 0.56
+  },
+  {
+  "qui": "barnabe",
+  "texte": "La tempête va faire des dégâts, cette nuit. Toute seule, tu ne peux pas tout protéger.",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  },
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Alors on forme une équipe ! Chacun part protéger un lieu.",
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  },
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Choisis bien, Plume. Lis ce qu’il faut à chaque lieu, et ce que chacun sait faire. Sinon, le lieu sera abîmé.",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  },
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "L’équipe est prête ! À toi de partir, Plume. Margot te dira où on a besoin de toi.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "exag": 0.43,
+  "cfg": 0.45
  }
 ]
