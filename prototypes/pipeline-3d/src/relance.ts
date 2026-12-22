@@ -16,9 +16,10 @@ export interface Relance {
 
 const COUPEES = /(^|[#&])sans-relance(&|$)/.test(location.hash)
 
-/** Relancer pendant `attente` ; s'arrête dès qu'elle se résout. `occupe` : la page parle, lit ou marche. */
-export function relancer(attente: Promise<unknown>, relances: Relance[], occupe: () => boolean = () => false): void {
-  if (COUPEES || !relances.length) return
+/** Relancer pendant `attente` ; s'arrête dès qu'elle se résout. `occupe` : la page parle, lit ou marche. Rend de quoi
+ *  remettre le compte à zéro à la main (un toucher que la page reçoit d'ailleurs, d'un cadre par exemple). */
+export function relancer(attente: Promise<unknown>, relances: Relance[], occupe: () => boolean = () => false): () => void {
+  if (COUPEES || !relances.length) return () => {}
   let depuis = performance.now()
   let rang = 0
   let enCours = false
@@ -39,6 +40,7 @@ export function relancer(attente: Promise<unknown>, relances: Relance[], occupe:
     removeEventListener('pointerdown', toucher, true)
   }
   void attente.finally(arreter)
+  return toucher
 }
 
 /** Les délais proposés par défaut : 20 s, puis 25 s de plus. */

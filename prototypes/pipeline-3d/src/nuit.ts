@@ -11,6 +11,7 @@
 // La voix et les bulles sont ici (le premier toucher de l'enfant sur cette page permet la voix) ; les lieux ne parlent pas.
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont ; défaut A), #muet, #vite (temps courts, pour le robot).
 // Les répliques, étiquettes et récits viennent des fiches (PROPOSÉS, à relire) ; ce qui manque est « à écrire ».
+import { DELAIS, relancer } from './relance'
 import { begin, listActions, step, waiting } from '../../../src/adventure/noyau/actions'
 import { indexOf } from '../../../src/adventure/noyau/etat'
 import type { Etat } from '../../../src/adventure/noyau/types'
@@ -215,6 +216,9 @@ function brancherPoste(): void {
     const avant = etat
     try { jouer(m); etat = filer(step(H, etat, ctx, issue)) } catch { etat = avant; return false }
     noter(`${aide} → ${issue}`)
+    remettreAZero()
+    // Guidage : tout le monde est posé, Barnabé dit d'aller à la porte (une fois par passage à la poste).
+    if (!porteDite && presents().every((p) => lieuxDesPions()[p])) { porteDite = true; portesDites++; void dire(GUIDE.porte.qui, GUIDE.porte.texte, true) }
     // Qui vient peut changer (Augustin vient si Lola est posée, en voie B ; Firmin si les castors le sont, en voie A).
     void scene!.regler(reglage('village.poste'))
     return true
@@ -222,7 +226,29 @@ function brancherPoste(): void {
   scene.surPorte = () => { if (attente === 'poste' && propose('partir-en-veille')) void veille() }
 }
 
+// ─── Guider l'enfant (règle de Jérémie, 22/12) : à la poste, la porte. Répliques PROPOSÉES, à relire en jeu. ───
+const GUIDE = {
+  porte: { qui: 'barnabe', texte: 'Tout le monde est à son poste. À toi, maintenant : file par la porte !' },
+  poser: { qui: 'plume', texte: 'Je pose chaque portrait sur le plan, puis je file par la porte.' },
+  vite: { qui: 'barnabe', texte: 'La porte, Plume ! On a besoin de toi dehors !' },
+}
+let porteDite = false
+let portesDites = 0
+let remettreAZero = () => {}
+let quitterLaPoste: (() => void) | null = null
+function relancerALaPoste(): void {
+  porteDite = false
+  const p = new Promise<void>((ok) => (quitterLaPoste = ok))
+  const occupe = () => attente !== 'poste' || !$('#bulle').hidden
+  remettreAZero = relancer(p, [
+    { apres: DELAIS[0], dire: () => (presents().every((x) => lieuxDesPions()[x]) ? dire(GUIDE.porte.qui, GUIDE.porte.texte) : dire(GUIDE.poser.qui, GUIDE.poser.texte)) },
+    { apres: DELAIS[1], dire: () => dire(GUIDE.vite.qui, GUIDE.vite.texte) },
+  ], occupe)
+}
+
 async function veille(): Promise<void> {
+  quitterLaPoste?.()
+  quitterLaPoste = null
   attente = 'occupe'
   jouer('partir-en-veille')
   await derouler()
@@ -251,6 +277,7 @@ async function veille(): Promise<void> {
 async function auPoste(): Promise<void> {
   attente = 'poste'
   await scene?.regler({ ...reglage('village.poste'), vue: 'plan' })
+  relancerALaPoste()
 }
 
 // ─── Le matin : les nouvelles à la poste, puis chaque lieu tel que la nuit l'a laissé ───────────────
@@ -319,6 +346,6 @@ window.nuit = {
     veilles: etat.faits['tempete.veilles'], passee: passee(), presents: presents(), lieux: lieuxDesPions(),
     bilans: Object.fromEntries(TEMPETE.POSTES.map((p) => [p, bilan(p)])), sait: [...etat.sait],
     vues: pagesVues, choix: $('#choix').hidden ? [] : Array.from($('#choix').querySelectorAll('button'), (b) => b.dataset.id),
-    erreurs: journal.filter((l) => l.startsWith('Erreur')), journal: journal.slice(-60),
+    erreurs: journal.filter((l) => l.startsWith('Erreur')), journal: journal.slice(-60), portesDites,
   }),
 }

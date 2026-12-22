@@ -170,6 +170,7 @@ const fs = require('fs')
   const SUITES = plan === 'mieux' ? ['bateau.au-ponton', 'piste.lentille-du-capitaine', 'gateau.habituel', 'riviere.a-tenu', 'chevres.a-l-abri', 'eclats.guirlande']
     : ['piste.bateau-a-la-crique', 'lentille.trouvee', 'recette.a-inventer', 'riviere.a-deborde', 'piste.chevrette', 'eclats.guirlande']
   verifier(SUITES.every((s) => e.sait.includes(s)), 'une suite apprise par poste', e.sait)
+  if (plan === 'mieux') verifier(e.portesDites >= 1, `guidage : Barnabé dit d'aller à la porte quand tout le monde est posé (${e.portesDites} fois)`, e.journal)
   const dits = e.journal.filter((l) => /parce qu/.test(l))
   verifier(dits.length >= 5, 'les répliques « parce que » du matin', e.journal)
   if (voie === 'A' && plan === 'abime') verifier(e.journal.some((l) => l.startsWith('Brindille : Augustin')), 'voie A, hutte inondée : le germe de la hutte perchée', e.journal)
