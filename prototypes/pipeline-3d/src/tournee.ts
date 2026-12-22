@@ -240,7 +240,7 @@ const decors = new Map<string, Decor>()
 // place de Plume sont dans son repère) ; ses voisins du village sont posés autour, pour le regard seulement.
 const VILLAGE = (await import('../scene/village.json')).default as unknown as { lieux: Record<string, { decor: string; en: [number, number]; lacet: number }> }
 const repere = (l: { en: [number, number]; lacet: number }) => new Matrix4().makeRotationY(l.lacet).setPosition(l.en[0], 0, l.en[1])
-/** Derrière la poste : un lieu que le moteur ne connaît pas (comme la boutique de Rosalie). */
+/** Le jardin, sur le chemin du moulin : un lieu que le moteur ne connaît pas (comme la boutique de Rosalie). */
 const JARDIN = 'village.jardin'
 const cleDe = (lieu: string) => (lieu.startsWith('port.') ? 'quai' : lieu.slice(lieu.indexOf('.') + 1).replace('rue-de-mirabou', 'rue'))
 
@@ -393,14 +393,14 @@ async function monterDecor(cle: string): Promise<Decor> {
   // Sur la place, l'estrade du petit théâtre et Hector, qui y vient de la rue (dresserTheatre).
   const gens = gensDe(T), nom = parNom(T, poses)
   if (cle === 'jardin') {
-    // Derrière la poste (jeux annexes 6 et 23) : le relief, le ruisseau, les places à planter.
+    // Le jardin, au bord du chemin du moulin (jeux annexes 6 et 23) : le relief, le ruisseau, les places à planter.
     const j = (jardin = monterJardin(R.renderer))
     g.add(j.groupe)
     return { groupe: g, interieur: false, objet: (n) => j.objets[n] ?? nom(n), poses, gens, T, vie: monterVie(poses), farces: farcesDe(T, g, fichierDecor(cle)) }
   }
   if (cle === 'place') {
     pancarte = pancarteJardin(R.renderer)
-    pancarte.position.set(-4.66, 0, -2.5)
+    pancarte.position.set(2.3, 0, 0.55)
     pancarte.rotation.y = 0.3
     pancarte.visible = false
     g.add(pancarte)
@@ -1344,7 +1344,7 @@ async function quitterBoutique(n: number): Promise<void> {
   majDecor()
 }
 
-// ─── Derrière la poste : le jardin des mots, le bateau de papier (jeux annexes 6 et 23) ──────────────────────────
+// ─── Sur le chemin du moulin : le jardin des mots, le bateau de papier (jeux annexes 6 et 23) ──────────────────────────
 const parole = (n: number) => Object.assign((qui: string, texte: string) => direAnnexe(n, qui, texte), { couper: () => voix.couper() })
 async function auJardin(n: number, venue: 'invite' | 'seul' | 'bateau'): Promise<void> {
   if (venue === 'seul') { void allerVers(n, { vers: '', objets: ['pancarte'] }, 0.5).catch(() => {}); await attendre(1.4); encore(n) }

@@ -1,4 +1,4 @@
-// Jeu annexe 6, le jardin des mots (derrière la poste, lot JA5). Le Capitaine Écaille a retrouvé des graines qui poussent
+// Jeu annexe 6, le jardin des mots (sur le chemin du moulin, lot JA5). Le Capitaine Écaille a retrouvé des graines qui poussent
 // selon le mot qu'on leur écrit : l'enfant choisit une image, écrit le mot, et la plante sort de terre (src/mots-objets.ts,
 // genre « plante »). Elle est petite, déjà reconnaissable ; elle grandit quand on l'arrose (une fois par jour) et à chaque
 // nuit de l'histoire. Six places ; une plante peut laisser la sienne à une autre. Aucun choix n'est faux.

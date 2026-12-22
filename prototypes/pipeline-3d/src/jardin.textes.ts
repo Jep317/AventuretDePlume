@@ -10,11 +10,11 @@ const c = (texte: string, nom: Emotion['nom'], force: Emotion['force'] = 1, nuan
 export const PROPOSER = [
   c('Regarde ce que j’ai retrouvé, au fond de ma malle… Un sachet de graines.', 'surprise', 1, 'lent, intrigué'),
   c('De drôles de graines : elles poussent selon le mot qu’on leur écrit.', 'curiosite', 1, 'confidence'),
-  c('Il y a un vieux jardin, derrière la poste. On va les essayer ?', 'joie'),
+  c('Il y a un vieux jardin, sur le chemin du moulin. On va les essayer ?', 'joie'),
 ]
-export const REPROPOSER = [c('Notre jardin pousse, derrière la poste. On va le voir ?', 'tendresse')]
+export const REPROPOSER = [c('Notre jardin pousse, sur le chemin du moulin. On va le voir ?', 'tendresse')]
 export const PLUS_TARD = c('Les graines savent attendre. Moi aussi.', 'calme')
-export const ARRIVER = c('Nous voilà derrière la poste, dans le vieux jardin. Choisis une graine, et écris son mot sur l’étiquette.', 'joie')
+export const ARRIVER = c('Nous voilà au vieux jardin, juste avant le moulin. Choisis une graine, et écris son mot sur l’étiquette.', 'joie')
 export const REVENIR = c('Ah, te revoilà. Regarde comme ça a poussé !', 'joie')
 export const CHOISIR = c('Que veux-tu faire pousser ?', 'curiosite')
 /** La suite, dite après la première plante. */

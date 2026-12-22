@@ -1,6 +1,6 @@
-// Le jardin des mots (jeu annexe 6), le lieu : derrière la poste, un carré de terre abandonné, sa clôture de branches, le
+// Le jardin des mots (jeu annexe 6), le lieu : au bord du chemin du moulin, un carré de terre abandonné, sa clôture de branches, le
 // petit ruisseau qui descend de la colline et le longe (on y lance le bateau de papier, jeu 23). Le relief, l'eau et les
-// plantes sont faits ici, dans la page ; le dos de la poste, le banc du Capitaine, le tonneau et l'arrosoir viennent de
+// plantes, la remise sont faits ici, dans la page ; le banc du Capitaine, le tonneau et l'arrosoir viennent de
 // l'atelier (scene/jardin.decor.json). Le sol où l'on marche est à y = 0 ; autour, tout monte ou descend.
 import { BoxGeometry, BufferGeometry, CatmullRomCurve3, Color, CylinderGeometry, DodecahedronGeometry, Group, Mesh, MeshStandardMaterial, Object3D, SphereGeometry, Vector3, type WebGLRenderer } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -93,18 +93,23 @@ function cloture(pts: [number, number][]): Mesh {
   }
   return mailler(l)
 }
-/** Le dos de la poste : une petite porte de service en planches et la fenêtre aux volets bleus. Pas d'enseigne ni de porte
- *  bleue, qui sont devant : on croyait à une deuxième poste (Jérémie, 22/12). */
-function dosDeLaPoste(): Group {
-  const g = new Group(), bleu = new Color('#3F6F9E'), pierre = ton('pierre', 2)
-  const l = [
-    peinte(new BoxGeometry(0.82, 1.42, 0.05).translate(-0.62, 0.71, 0), pierre), peinte(new BoxGeometry(0.66, 1.32, 0.07).translate(-0.62, 0.66, 0.012), ton('planche', 1.4)),
-    ...[-0.2, 0, 0.2].map((x) => peinte(new BoxGeometry(0.014, 1.3, 0.074).translate(-0.62 + x, 0.66, 0.013), ton('bois', 1.2))), ...[0.24, 1.06].map((y) => peinte(new BoxGeometry(0.6, 0.075, 0.09).translate(-0.62, y, 0.014), ton('bois', 1.8))), peinte(new SphereGeometry(0.035, 8, 6).translate(-0.38, 0.66, 0.07), new Color('#D8B25A')),
-    peinte(new BoxGeometry(0.94, 0.12, 0.34).translate(-0.62, 0.02, 0.15), pierre),
-    peinte(new BoxGeometry(0.86, 0.86, 0.05).translate(0.72, 1.12, 0), pierre), peinte(new BoxGeometry(0.7, 0.7, 0.06).translate(0.72, 1.12, 0.01), new Color('#A9CBD8')),
-    peinte(new BoxGeometry(0.04, 0.7, 0.075).translate(0.72, 1.12, 0.012), new Color('#F3E6C8')), peinte(new BoxGeometry(0.7, 0.04, 0.075).translate(0.72, 1.12, 0.012), new Color('#F3E6C8')),
-    ...[-1, 1].map((s) => peinte(new BoxGeometry(0.34, 0.86, 0.05).translate(0.72 + s * 0.62, 1.12, 0.03), bleu)),
-  ]
+/** La remise aux outils : une petite cabane de planches, un toit à deux pentes, une porte et un carreau. Origine au milieu de sa façade. */
+function remise(): Group {
+  const g = new Group(), LX = 1.0, P = 1.5, H = 1.55, F = 0.75, l: BufferGeometry[] = []
+  // Les planches, une à une ; le pignon les suit.
+  for (let i = 0; i < 10; i++) {
+    const x = -LX + 0.1 + i * 0.2, haut = H + F * (1 - Math.abs(x) / LX), c = ton('planche', 1.1 + 0.9 * bruit(i * 7, 3, 1))
+    for (const z of [0, -P]) l.push(peinte(new BoxGeometry(0.192, haut, 0.05).translate(x, haut / 2, z), c))
+  }
+  for (const s of [-1, 1]) for (let i = 0; i < 7; i++) l.push(peinte(new BoxGeometry(0.05, H, P / 7 - 0.008).translate(s * LX, H / 2, -(i + 0.5) * P / 7), ton('planche', 1.0 + 0.9 * bruit(i * 5, s * 4 + 9, 1))))
+  const pente = Math.atan2(F, LX), L = Math.hypot(LX, F) + 0.22
+  for (const s of [-1, 1]) for (let k = 0; k < 5; k++) l.push(peinte(new BoxGeometry(L / 5 + 0.05, 0.05, P + 0.36).rotateZ(s * 0.07).translate(s * (k + 0.5) * L / 5, 0.045, 0).rotateZ(-s * pente).translate(0, H + F, -P / 2), ton('bois', 1.0 + 0.7 * (k % 2) + 0.3 * bruit(k * 3, s + 5, 1))))
+  // La porte (vers la droite) et ses deux traverses, le carreau à gauche.
+  l.push(peinte(new BoxGeometry(0.74, 1.3, 0.05).translate(0.38, 0.65, 0.02), ton('bois', 1.2)), peinte(new BoxGeometry(0.62, 1.22, 0.05).translate(0.38, 0.62, 0.035), new Color('#6E9270')))
+  for (const y of [0.26, 0.98]) l.push(peinte(new BoxGeometry(0.58, 0.075, 0.03).translate(0.38, y, 0.07), new Color('#5B7C5E')))
+  l.push(peinte(new SphereGeometry(0.032, 8, 6).translate(0.16, 0.64, 0.08), new Color('#D8B25A')))
+  l.push(peinte(new BoxGeometry(0.5, 0.5, 0.05).translate(-0.48, 1.0, 0.02), ton('bois', 1.2)), peinte(new BoxGeometry(0.39, 0.39, 0.05).translate(-0.48, 1.0, 0.032), new Color('#A9CBD8')))
+  l.push(peinte(new BoxGeometry(0.035, 0.39, 0.06).translate(-0.48, 1.0, 0.036), ton('bois', 1.8)), peinte(new BoxGeometry(0.39, 0.035, 0.06).translate(-0.48, 1.0, 0.036), ton('bois', 1.8)))
   g.add(mailler(l))
   return g
 }
@@ -124,7 +129,7 @@ export function monterJardin(renderer: WebGLRenderer): JardinMonde {
   g.add(terrain(h, (x, y, z, p, n) => {
     const { d, y: eau } = pres(x, z)
     if (d < LARGE * 1.25 && y < eau + 0.05) return nappe('terre', n, 0.6, 1.6)
-    // Un sentier de terre battue, de la porte de la poste aux places et au ruisseau.
+    // Un sentier de terre battue, de la remise aux places et au ruisseau.
     const s = Math.min(Math.abs(z - 0.98 - 0.12 * Math.sin(x * 1.7)) + Math.max(0, -3.4 - x, x - 3.0) * 2, Math.abs(z + 0.86 - 0.05 * Math.sin(x * 2)) + Math.max(0, -3.2 - x, x - 2.4) * 2)
     return pente(n, p).lerp(nappe('terre', n, 1.6, 2.4), 0.85 * (1 - doux(0.12, 0.4, s)))
   }, PRES), terrain(loin, (x, y, z, p, n) => {
@@ -155,10 +160,11 @@ export function monterJardin(renderer: WebGLRenderer): JardinMonde {
   g.add(bosquet(semer(150, -60, 60, -66, -27, (x, z) => bruit(x, z, 11) > 0.47 && loin(x, z) < 12, 29).map(([x, z], i) => [x, z, 1.5 + (i % 5) * 0.3]), hl, hexton('sapin', 1.4)))
   g.add(cloture([[-2.6, -3.0], [-1.2, -3.1], [0.4, -3.0], [1.9, -2.95], [2.55, -2.2], [2.62, -0.9], [2.62, -0.2]]), cloture([[2.75, 1.75], [2.7, 2.6], [2.4, 3.4]]))
 
-  const dos = dosDeLaPoste()
-  g.add(dos)
-  dos.position.set(-3.93, 0, -2.42)
-  dos.rotation.y = 0.52
+  // La remise, à la place d'honneur ; plus de maison : on est sorti du village.
+  const cabane = remise()
+  g.add(cabane)
+  cabane.position.set(-4.0, 0, -2.3)
+  cabane.rotation.y = 0.52
 
   // ─── Les places à planter ────────────────────────────────────────────────────────────────────────────────────
   const plantes: ({ o: Object3D; panneau: Object3D } | null)[] = PLACES.map(() => null)

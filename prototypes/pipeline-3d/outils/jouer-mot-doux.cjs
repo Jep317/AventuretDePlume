@@ -34,6 +34,14 @@ let laPage
   const dit = async (morceau) => p.waitForFunction((x) => window.tournee.etat().journal.some((l) => l.includes(x)), morceau)
   const attendre = (f, x) => p.waitForFunction(f, x)
   const pret = async () => { await attendre(() => window.tournee?.etat().pret); verif(!fautes.length, 'erreur dans la page : ' + fautes.join(' | ')); return etat() }
+  // « Plus tard » à tout autre jeu qu'on propose en passant (les goûters, les rêves, les objets trouvés…).
+  const refuser = async () => {
+    for (;;) {
+      await p.waitForFunction(() => window.tournee.etat().pret || window.tournee.etat().boutons.includes('annexe-non'))
+      if ((await etat()).pret) break
+      await p.click('[data-choix="annexe-non"]'); await p.waitForTimeout(500)
+    }
+  }
   // Toucher une chose dans l'image ; de près dans la rue, longer jusqu'à la voir.
   const toucher = async (vers) => {
     const e = await pret()
@@ -105,16 +113,12 @@ let laPage
   await toucher('village.place'); await attendre(() => window.tournee.etat().lieu === 'village.place')
 // Sans répit, la place propose ses jeux l'un après l'autre (le théâtre, l'ardoise) : une autre fois, à chacun.
   await p.click('[data-choix="annexe-non"]')
-  for (;;) {
-    await p.waitForFunction(() => window.tournee.etat().pret || window.tournee.etat().boutons.includes('annexe-non'))
-    if ((await etat()).pret) break
-    await p.click('[data-choix="annexe-non"]'); await p.waitForTimeout(500)
-  }
+  await refuser()
   await toucher('village.poste')
   await dit('sous ton aile'); await p.waitForTimeout(150); await capture('barnabe-presente')
   await p.waitForSelector('.annexe.album'); await capture('album')
   verif((await p.locator('.album-page .timbre:not(.vide)').count()) === 1, 'le timbre n’est pas dans l’album')
-  await p.click('.annexe-sortie')
+  await p.click('.annexe-sortie'); await refuser()
   e = await pret(); await capture('poste')
   const presente = e.journal.filter((x) => x === 'jeu annexe : album').length
   await toucher('annexe:album'); await p.waitForSelector('.annexe.album'); await p.click('.annexe-sortie')

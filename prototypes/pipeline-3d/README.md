@@ -3466,8 +3466,9 @@ Essais : `tournee.html#annexe=jardin | reves | bateau-papier` (`&annexes=neuf` :
   soit fini, même quand Plume est déjà à sa place (le Capitaine sortait de l'image après un « Une autre fois »).
 - **Deux rangs de plantes** : juger le jardin PLEIN et GRAND, pas vide. Il a fallu surélever le rang du fond (0,62), décaler
   ses places entre celles de devant vues depuis l'œil, et regarder de plus haut quand on y va.
-- **Un lieu vu de dos** ne reprend ni l'enseigne ni la porte de la façade : Jérémie a cru à une deuxième poste. Une porte de
-  service en planches, des colis, les volets bleus pour la parenté, et le Capitaine dit où l'on est.
+- **Placer un lieu annexe sur la carte avant de le dessiner** (`src/ile-plan.ts`). Le jardin était « derrière la poste » avec
+  un ruisseau : Jérémie a cru à une deuxième poste, puis a vu que l'eau aurait traversé le village. Il est maintenant hors du
+  village, au bord du chemin du moulin, où le ruisseau rejoint la rivière ; une remise en planches, aucune maison.
 - **Lucie et Lucien habitent à dix mètres** : un fondu l'amène près de lui, un autre la ramène ; on ne la fait pas marcher.
 
 Bilan. Généralisé : la collection, le choix par l'image, `Passage`. Propre à la scène : le relief du jardin, le muret, la

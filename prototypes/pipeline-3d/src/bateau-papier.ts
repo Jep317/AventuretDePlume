@@ -1,4 +1,4 @@
-// Jeu annexe 23, le bateau de papier (au petit ruisseau, derrière la poste, lot JA5) : le Capitaine l'a plié dans une
+// Jeu annexe 23, le bateau de papier (au petit ruisseau du jardin, lot JA5) : le Capitaine l'a plié dans une
 // vieille carte ; l'enfant choisit son nom par une image, l'écrit sur la coque, et on le lance. Le ruisseau l'emporte : on le
 // RECROISE au pont, puis au port, puis en mer (`Passage`, une ligne par page). La trace : { nom, jour, vus }.
 import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, DoubleSide, Group, Mesh, MeshStandardMaterial, Object3D, Vector3, type WebGLRenderer } from 'three'
