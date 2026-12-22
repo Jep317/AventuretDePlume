@@ -2171,3 +2171,44 @@ miroirs, Anatole, réveil, attendre le soir joué en entier, regard à la lunett
   ellipsoïde entier : la corniche descend plus bas, la fente n'est peinte qu'au-dessus de l'équateur).
 - *Limites* : pas de moteur (MM) ; le mot de la porte d'essai est le texte PROPOSÉ (non relu) ; Plume ne fait pas encore le
   geste de mettre l'œil à la lunette (posée sur la marche) ; ses ailes frôlent les accoudoirs du banc quand elle s'assoit.
+
+### La journée là-haut jouée (lot JLM, 22/12) : la halte, la forêt, l'alpage, l'observatoire, le retour
+
+Page `montagne.html` (`src/montagne.ts`) : elle tient le moteur (`montagne.ts` du lot MM) et charge chaque lieu dans un cadre
+(scène pilotée, comme la nuit de tempête) : `montagne-halte.html` (halte et lisière), `montagne-foret.html`,
+`montagne-alpage.html`, `montagne-observatoire.html`. La partie de départ : `src/montagne-partie.ts` (`partieDeLaHaut` :
+la nuit de `nuit-partie.ts` selon la voie, des aides là-haut ou personne, trois veilles, la 2e lettre lue, le chemin
+jusqu'à la halte ; la pomme de Lucie posée ou retirée à la main). Adresse : `#voie=A|B|passe|aucune`,
+`#alpage=protege|abime`, `#observatoire=protege|abime`, `#pomme=0`, `#version=P1|P3|P5`. Robot :
+`node outils/jouer-montagne.cjs apercus/montagne --ordre alpage|observatoire [--voie …] [--alpage abime] [--observatoire
+abime] [--pomme 0] [--erreur] [--taille 915x412 --doigt]`. Aperçus hors app : `apercus/montagne/` (les cinq pages ensemble).
+
+- **Commun, 3e usage des scènes pilotées : `src/lieu-pilote.ts`** (un lieu de plein air piloté) : Plume marche par petits
+  sauts sur le sol du lieu, arrive par le chemin d'une sortie et part par un autre ; ce qui se touche = les ids que la page
+  du moteur ouvre (une sortie du fichier de lieu, ou une « chose » que la page du lieu déclare : objets/zones de l'atelier
+  et la place où Plume va) ; lire de près (avec « Lire avec Plume », la voix restant à la page du moteur ; un écrit tenu
+  en main, sans objet, se lit en grand sans s'approcher) ; un bouton « Voilà ! » pour finir un geste (les aiguilles) ; les
+  autres personnages vivent et regardent qui parle ; la boucle ; `placeDe(objet, place)` (les places de l'atelier dans le
+  monde). Une page de lieu ne garde que son monde, ses vues, sa mise en scène (`temps`) et ses gestes propres (≈ 150 lignes).
+- **Commun : `Cadres` (src/pilote.ts)**, les cadres des lieux chargés une fois puis endormis, sorti de `nuit.ts` (qui garde
+  encore sa copie : à faire passer par `Cadres` à sa prochaine retouche). Le contrat `Scene` gagne `arriver`, `toucher`,
+  `lire`, `valeur`, `lireAvec`, `ou`.
+- **Guider l'enfant** : chaque arrivée dit le but (consignes MO17 à MO25 des fiches) ; si l'enfant ne touche rien pendant
+  30 s, la dernière consigne est redite ; le chemin se choisit à la halte par deux boutons écrits (« Vers l'alpage » /
+  « Vers l'observatoire », moment `deux-chemins`) ; la sacoche ne montre que ce qu'on peut donner ICI (la lettre de Gisèle
+  à l'alpage, celle d'Anatole quand il est levé, la pomme près des rochers). Rien ne désigne la réponse (lecture, réveil).
+- **Ce qui se touche suit le moteur** : la page traduit un moment proposé en chose touchée (`poeme-bleu` → le papier bleu,
+  `le-tronc-creux`, `mot-de-gisele` → Gisèle, `reveiller-anatole` → le réveil, `au-telescope`), ou en chose à qui donner ce
+  qu'on tient (`livrer.*`, `la-pomme-de-chevrette`). Le geste du moment est alors déjà fait (l'issue non-aide) ; seules les
+  aiguilles rendent une valeur que le MOTEUR juge (`issueForValue`) ; une mauvaise heure : le réveil reste muet, Plume
+  relit le mot de la porte, on y retourne.
+- **Sorties ajoutées** : halte → observatoire (l'escalier au nord), lisière → forêt, alpage ↔ observatoire (le sentier de
+  crête, PROPOSÉ par le moteur MM : à l'ouest de la cour ; à l'est de la terrasse).
+- *Pièges* : une zone de sortie hors du plan large ne se touche pas (le sentier de crête était à x = -14 : ramené à -8) ;
+  une page de lieu qui choisit sa vue doit garder le plan large quand il n'y a que des chemins à toucher. Le robot doit
+  vérifier qu'un élément existe avant de lire `hidden` (un cadre encore vide répond « pas caché »).
+- *Provisoire* : Pépin (lot PP pas encore livré) est une petite boule brune à piquants qui roule dans le creux du tronc ;
+  les bêtes de Gisèle ne sont pas là (l'étable fermée dit qu'elles sont à l'abri ; brebis ou chèvres : Jérémie choisit) ;
+  Margot dit MO9 sans être dans l'image ; la poste au retour est un écran noir (le tableau d'enquête est au lot JL0).
+- *Ce qui a coûté le plus* : le contrat entre la page du moteur et les lieux (qui marche, qui touche, qui juge).
+- *Poids* : alpage 7,1 Mo (Gisèle et Chevrette y sont), observatoire 5,2 Mo, forêt 3,1 Mo, halte 2,9 Mo, page du moteur 0,2 Mo.
