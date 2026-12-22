@@ -9,12 +9,7 @@ const fs = require('node:fs')
 const http = require('node:http')
 const racine = path.resolve(process.argv[2] ?? path.join(__dirname, '../apercus/prologue'))
 ;(async () => {
-  const serveur = http.createServer((q, r) => {
-    const f = path.join(racine, decodeURIComponent(new URL(q.url, 'http://x').pathname))
-    if (!f.startsWith(racine) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end() }
-    r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream' })
-    fs.createReadStream(f).pipe(r)
-  }).listen(0)
+  const serveur = require('./serveur.cjs').servir(racine).serveur   // comme un hébergeur : bons types, textes compressés
   const base = `http://127.0.0.1:${serveur.address().port}/`
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
   const fautes = []

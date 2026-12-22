@@ -24,12 +24,7 @@ const fs = require('fs')
   const doigt = args.includes('--doigt')
   const captures = opt('--captures', null)
   if (captures) fs.mkdirSync(captures, { recursive: true })
-  const serveur = http.createServer((q, r) => {
-    const f = path.join(dossier, decodeURIComponent(q.url.split(/[?#]/)[0]))
-    if (!f.startsWith(dossier) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return }
-    r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream' })
-    fs.createReadStream(f).pipe(r)
-  }).listen(0)
+  const serveur = require('./serveur.cjs').servir(dossier).serveur   // comme un hébergeur : bons types, textes compressés
   const port = serveur.address().port
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
   const p = await b.newPage({ viewport: { width: taille[0], height: taille[1] }, hasTouch: doigt })
