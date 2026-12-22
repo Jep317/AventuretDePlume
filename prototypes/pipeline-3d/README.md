@@ -2033,3 +2033,38 @@ dort. Les grottes sont de la tranche 3 : l'état est fabriqué avec l'histoire e
   puis la passe) ; essai sans navigateur : `npx tsx outils/essai-apres-tempete.ts`. Le robot attend jusqu'à 5 min le
   chargement de la page (22,5 Mo, lent dans le conteneur).
 - Répliques NR1-NR6 et mots des aides des dessins : PROPOSÉS (TM), à relire en jeu. Dessins : à valider par Jérémie.
+
+### L'observatoire du professeur Anatole (lot MO du chapitre « Là-haut », 22/12, décor seul) et le geste « attendre » (lot MG)
+
+Page d'essai `observatoire.html` (`src/observatoire.ts`), monde `src/observatoire-monde.ts` (`monterObservatoire`, que la page
+jouable de la montée, lot JLM, reprend), relief `src/observatoire-relief.ts`, décor `scene/observatoire.decor.json`, lieu
+`scene/observatoire.lieu.json` (montagne.observatoire ; ses « vers » sont PROVISOIRES, le moteur MM dira les vrais). Repère et
+miroir commun : `atelier/objets/_observatoire.py`. Robot : `node outils/jouer-observatoire.cjs [--taille 915x412]` (mot de la porte,
+miroirs, Anatole, réveil, attendre le soir joué en entier, regard à la lunette) : OK en 1280x720 et 915x412. Page : 5,2 Mo
+(Plume et Anatole y sont ; 2,6 Mo gzip).
+
+- **Commun, attendre : `src/attendre.ts`** (2e usage : le banc de la halte, lot JR, puis celui de l'observatoire). `Crepuscule`
+  fait tourner le ciel d'un lieu en plein air du jour au soir (fond, brume, lumières ; `quand(u)` : ce que le lieu change avec
+  le soir) ; `attendreAuBanc` : Plume va au banc, **s'assoit** (`Personnage.asseoir`, assise de `place_banc` 0,316), le ciel
+  tourne, elle se relève. `rive-est.ts` passe par lui (le ciel recopié à la main est retiré) ; robot de la rive est `--tout` vert.
+- **Commun, la Grande Lanterne vue de loin : `src/grande-lanterne.ts`** (`HaloLanterne`, `lueur`), sorti de `halte-monde.ts` au
+  2e usage ; `force` la rend plus vive le soir.
+- **2e usage sans rien changer** : `regarder.ts` (la grande lunette, sur la Lanterne seulement : la halte n'est pas dans cette
+  page, viser un lieu absent montre de l'herbe) ; `aiguilles.ts` et les aiguilles du ponton (`echelle` 0,32 sur le réveil) :
+  il suffisait que le réveil déclare son cadran et ses deux accroches comme l'horloge du ponton.
+- **Le lointain d'un autre lieu, décalé.** L'origine du lieu est le point où la halte pose son observatoire ; `hauteur` reprend
+  `halte-relief.ts` décalé et le modèle près de la terrasse : la montagne, la Lanterne, la vallée et la mer sont aux mêmes
+  places vues des deux lieux, sans rien recopier. *Piège* : à cet endroit le terrain de la halte n'est pas une colline mais un
+  replat au bord de la falaise de la vallée ; une pente de 1,8 au sud rendait l'escalier impossible : une **croupe** (crête
+  qui descend doucement) a été ajoutée au sud, l'escalier la suit en lacets (pente ≤ 0,8). Les marches sont tirées par la page
+  le long du chemin (une marche tous les 16 cm de descente, là où ça descend vite), en pierre de la palette.
+- *Couché dans un lit* (premier personnage couché) : la racine tournée (ordre YXZ, -π/2 en x), posée d'après ses os (la tête
+  sur l'oreiller, le bassin et la tête 10 cm au-dessus du matelas), `mouvoir` sans `poserPieds` ; l'édredon a une bosse pour
+  les pieds (sinon ils traversaient). À rendre commun s'il revient (quelqu'un d'autre au lit, Barnabé blessé).
+- *Propre à la scène* : la terrasse, la tour et la maison (chambre creuse vue par la fenêtre, lumière dedans), les trois
+  miroirs (intact, fêlé + éclats, bâche : trois objets à la même place, la page montre l'état), la source qui tombe en
+  cascades vers la vallée, le volet du dôme qui s'ouvre le soir.
+- *Ce qui a coûté le plus* : Anatole couché (trois passes) ; ensuite le bas du dôme qui dépassait du mur (le dôme est un
+  ellipsoïde entier : la corniche descend plus bas, la fente n'est peinte qu'au-dessus de l'équateur).
+- *Limites* : pas de moteur (MM) ; le mot de la porte d'essai est le texte PROPOSÉ (non relu) ; Plume ne fait pas encore le
+  geste de mettre l'œil à la lunette (posée sur la marche) ; ses ailes frôlent les accoudoirs du banc quand elle s'assoit.

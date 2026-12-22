@@ -2,9 +2,10 @@
 // (rive-est.ts, lot JR) : ciel, terrain, mer, rivière et ruisseau qui coulent, rochers, arbres, la Grande Lanterne et
 // sa lueur qui vacille, le baromètre (l'aiguille sur l'un des quatre mots), la longue-vue et ce qu'elle regarde.
 // Sorti de halte.ts au deuxième usage (21/12, lot JR). Rien ici ne connaît l'histoire ni les boutons d'une page.
-import { AdditiveBlending, CanvasTexture, Color, Fog, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Quaternion, Sprite, SpriteMaterial, Vector3, type DirectionalLight, type Object3D } from 'three'
+import { Color, Fog, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Quaternion, Vector3, type DirectionalLight, type Object3D } from 'three'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
 import { Eau, coulerTout } from './eau'
+import { HaloLanterne } from './grande-lanterne'
 import { bosquet, rochers, semer, terrain } from './relief'
 import { distLigne, hauteur, sommet, LARGEUR_RUISSEAU, LISIERE, MER, niveauRuisseau, riviereLargeur, riviereNiveau, riviereX, RUISSEAU, SOMMET, surChemin, teinte, VOIE_Z } from './halte-relief'
 import type { Rendu } from './rendu'
@@ -136,27 +137,10 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
   planter(M('modele.arbre').racine, semer(16, -16, 16, -14, 14, (x, z) => libre(x, z, 1.6) && !devant(x, z), 6), 0.85, 1.2)
   M('modele.sapin').racine.visible = M('modele.arbre').racine.visible = false
 
-  // ─── La Grande Lanterne : une lueur faible, qui vacille (le cristal fendu brille mal) ─────────────
-  function lueur(couleur: string): Sprite {
-    const c = document.createElement('canvas')
-    c.width = c.height = 128
-    const g = c.getContext('2d')!
-    const d = g.createRadialGradient(64, 64, 0, 64, 64, 64)
-    d.addColorStop(0, couleur); d.addColorStop(0.35, couleur + '88'); d.addColorStop(1, couleur + '00')
-    g.fillStyle = d
-    g.fillRect(0, 0, 128, 128)
-    return new Sprite(new SpriteMaterial({ map: new CanvasTexture(c), blending: AdditiveBlending, depthWrite: false, transparent: true }))
-  }
-  const halo = lueur('#FFE28A')
-  const cristal = (() => { const a = lanterne.fiche.accroches!.find((x) => x.nom === 'cristal')!; lanterne.racine.updateMatrixWorld(true); return new Vector3(...a.centre).applyMatrix4(lanterne.racine.matrixWorld) })()
-  halo.position.copy(cristal)
-  R.monde.add(halo)
-  function briller(t: number): void {
-    // une lueur faible et irrégulière : elle baisse, hoquette, reprend (jamais franche)
-    const k = 0.45 + 0.18 * Math.sin(t * 1.3) + 0.12 * Math.sin(t * 4.7 + 1) * (Math.sin(t * 0.37) > 0.2 ? 1 : 0.2) - (Math.sin(t * 0.9) > 0.93 ? 0.3 : 0)
-    halo.scale.setScalar(4.5 + 2.2 * k)
-    halo.material.opacity = Math.max(0.12, Math.min(0.7, k))
-  }
+  // ─── La Grande Lanterne : une lueur faible, qui vacille (le cristal fendu brille mal : src/grande-lanterne.ts) ─
+  const grande = new HaloLanterne(lanterne)
+  const cristal = grande.cristal
+  R.monde.add(grande.halo)
 
   // ─── Le baromètre : l'aiguille sur l'un des quatre mots ─────────────────────────────────────────
   const aiguille = M('aiguille').racine
@@ -192,7 +176,7 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
         p.o.racine.scale.set(1, 1, 0.25 + 0.75 * Math.abs(Math.sin(t * 14 + i)))
       }
       coulerTout(eaux, t)
-      briller(t)
+      grande.image(t)
       bouger(dt, t)
     },
   }

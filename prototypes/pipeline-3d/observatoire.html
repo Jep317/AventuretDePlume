@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Là-haut en 3D : l'observatoire du professeur Anatole</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, chapitre « Là-haut » : l'observatoire du professeur Anatole sur sa colline en face de la montagne du Grand Sapin. La tour blanche et son dôme bleu dont le volet s'ouvre le soir, la porte et le mot punaisé, la maison basse et la fenêtre de la chambre où Anatole dort dans son lit, le réveil à aiguilles sur le rebord (on tourne les aiguilles au doigt), la grande lunette tournée vers la Grande Lanterne, trois grands miroirs (couverts, intacts ou fêlés avec des éclats dans l'herbe), le banc où l'on attend le soir, l'escalier de pierre qui descend vers la halte, la source qui tombe en cascades dans la vallée de la rivière.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="voile" class="longue-vue" hidden></div>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <style>#barre.plie > :not(#plier) { display: none }</style>
+    <div id="barre">
+      <button id="plier">Outils</button>
+      <span class="groupe" id="vues"></span>
+      <span class="groupe"><button data-ciel="0">Jour</button><button data-ciel="1">Soir</button></span>
+      <span class="groupe"><b>Miroirs</b><button data-miroirs="couverts">Couverts</button><button data-miroirs="intacts">Intacts</button><button data-miroirs="feles">Fêlés</button></span>
+      <span class="groupe"><button id="anatole">Anatole au lit</button></span>
+      <span class="groupe"><b>Gestes</b><button id="attendre">Attendre le soir</button><button id="regarder">Regarder à la lunette</button><button id="tourner">Régler le réveil</button></span>
+      <span class="groupe"><button id="ecrits">Écrits d'essai</button><button id="zones">Zones</button><button id="plume">Plume</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/observatoire.ts"></script>
+  </body>
+</html>
