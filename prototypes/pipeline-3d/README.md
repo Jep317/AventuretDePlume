@@ -3403,6 +3403,29 @@ gourmandises, les plats. Le plus cher : la mise en scène d'une petite pièce (p
 doigts dans le comptoir). Méthode : poser d'abord les personnes, passer la sonde, et seulement ensuite placer les meubles
 autour d'elles.
 
+### Les objets trouvés et la carte postale (lot JA4, 22/12) : jeux annexes 12 et 18, à la poste
+
+- *Jouer* : `tournee.html#annexe=objets-trouves&annexes=neuf` et `#annexe=carte-postale&annexes=neuf`. Milo vient tenir
+  l'étagère quand la rue a eu ses cinq lettres : on lit une petite annonce, on touche l'objet, son propriétaire entre, le
+  reprend et le porte partout ensuite. Barnabé propose une carte : un ami, une image, une phrase à remettre dans l'ordre,
+  deux mots des dictées ; elle s'accroche à son mur, et l'ami a répondu à la prochaine arrivée à la poste.
+- *Fichiers* : `objets-trouves.ts` et `.textes.ts`, `trouves-objets.ts` (étagère, objets, `habillerTrouvailles`) ;
+  `carte-postale.ts` et `.textes.ts`, `cartes-murales.ts`. Traces : `objets-trouves {rendus, tour}`,
+  `carte-postale {cartes: [{a, image, recu}]}`. Robot : `outils/jouer-poste-jeux.cjs trouves|carte|soir`.
+- *Leçon : regarder ce que le personnage porte déjà avant d'inventer ce qu'il a perdu.* Le bonnet de Lucien (l'exemple du
+  document) est modelé sur lui : il ne peut pas être sur l'étagère. Chaussettes, lunettes, hélice, montre et collier vont
+  là où rien n'est modelé.
+- *Leçon : un objet touchable a une boîte d'au moins 30 cm.* Sur une étagère, une ZONE par case (`trouves#lunettes`).
+- *Leçon : le plan large d'une pièce garde l'angle du plan d'avant.* Une vue sans 7e nombre ne rend pas le grand angle :
+  `planLarge()` (tournee.ts) le redonne ; après un plan serré, Milo et le mur sortaient de l'image sur tablette.
+- *Leçon : à la poste, proposer AVANT « Ta tournée est finie ? »* : après, c'est le soir. La question revient ensuite.
+- *Laissé de côté* : les cartes et l'étagère ne se voient que dans la poste de la tournée, pas dans le quartier général
+  ni l'enquête ; la maison des compagnons (vrai jeu) n'est pas touchée. Les objets portés se voient dans toutes les pages.
+
+Bilan. Généralisé : `rentrer(id)` (un seul invité s'en va), `toucherZones` (boulangerie et poste), `planLarge`. Propre à la
+scène : l'étagère, le mur, les cinq objets. Le plus cher : cadrer Plume, Milo et celui qui entre sans que l'un cache
+l'autre. Méthode : placer d'abord les trois personnes en angle vu de la caméra, puis les meubles.
+
 ### La bulle, la sacoche et la notice : un seul modèle (lot CR8 de la critique, 22/12)
 
 - **La bulle** (`src/bulle.css`) : en haut à gauche dans toutes les pages, le récit en petit dessous. Une page pose
