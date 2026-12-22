@@ -72,7 +72,7 @@ const VUES: Record<string, number[]> = {
   // montagne : l'escalier y est sous le bord de l'image).
   jeu: [-8, 3.6, 8.5, 1.5, 1.2, 0],
   terrasse: [2.4, 1.6, 6.2, -0.8, 1.2, -2.6],
-  porte: [0.9, 1.4, 1.6, -0.05, 0.9, -1.6],
+  porte: [2.2, 1.4, 1.0, 0.1, 0.9, -1.5],
   fenetre: [m0.x + 0.45, 0.95, m0.z + 2.25, m0.x - 0.05, 0.62, m0.z - 0.7],
   reveil: [m0.x + 0.42, 0.72, m0.z + 1.62, m0.x + 0.42, 0.62, m0.z + 1.25],
   lunette: [l0.x + 1.4, 1.3, l0.z + 2.2, l0.x - 0.6, 1.1, l0.z - 2.4],

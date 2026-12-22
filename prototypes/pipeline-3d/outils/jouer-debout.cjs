@@ -11,7 +11,7 @@ const verifier = (ok, quoi) => { if (!ok) throw new Error(quoi); console.log('ok
 
 ;(async () => {
   const { serveur } = require('./serveur.cjs').servir(path.resolve(args[0] ?? path.join(__dirname, '../apercus/prologue')))
-  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
   try {
     const c = await b.newContext({ viewport: { width: L, height: H }, hasTouch: true, isMobile: true })
     await c.addInitScript(() => { Element.prototype.requestFullscreen = undefined })   // comme un iPhone
