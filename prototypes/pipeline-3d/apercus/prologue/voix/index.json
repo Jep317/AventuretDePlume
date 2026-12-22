@@ -8260,5 +8260,138 @@
    "force": 2,
    "nuance": "un peu seule"
   }
+ },
+ "5fc17b4c": {
+  "qui": "hector",
+  "texte": "D’ici, j’attrape le volet. Et je reste très digne.",
+  "fichier": "5fc17b4c.mp3",
+  "sim": 1.0,
+  "entendu": "D'ici, j'attrape le volet et je reste très digne.",
+  "duree": 4.76,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "digne, trempé"
+  }
+ },
+ "f1f18872": {
+  "qui": "mamie-berenice",
+  "texte": "Écoute… Le volet grince. Il est juste là.",
+  "fichier": "f1f18872.mp3",
+  "sim": 0.82,
+  "entendu": "Écoute, le vol est grince, il est juste là.",
+  "duree": 3.48,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "écoute, la main en cornet"
+  }
+ },
+ "4ea054f8": {
+  "qui": "capitaine",
+  "texte": "Je ne sais pas trop faire ça… Mais je reste avec toi.",
+  "fichier": "4ea054f8.mp3",
+  "sim": 0.92,
+  "entendu": "Tu ne sais pas trop faire ça, mais je reste avec toi.",
+  "duree": 3.64,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "de bonne volonté"
+  }
+ },
+ "f02b4758": {
+  "qui": "augustin",
+  "texte": "Un, deux, trois… Tirez !",
+  "fichier": "f02b4758.mp3",
+  "sim": 0.0,
+  "entendu": "1, 2, 3, t'y vais !",
+  "duree": 2.36,
+  "exag": 0.66,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "determination",
+   "force": 3
+  }
+ },
+ "8a97a12d": {
+  "qui": "margot",
+  "texte": "Là-haut aussi, ça souffle ! Et je n’ai que deux ailes. Je préviens qui ?",
+  "fichier": "8a97a12d.mp3",
+  "sim": 1.0,
+  "entendu": "Là-haut aussi, ça souffle. Et je n'ai que deux ailes. Je préviens qui.",
+  "duree": 4.0,
+  "exag": 0.69,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  }
+ },
+ "2c97afb1": {
+  "qui": "margot",
+  "texte": "J’y vole ! J’y vole !",
+  "fichier": "2c97afb1.mp3",
+  "sim": 1.0,
+  "entendu": "J'y vole. J'y vole.",
+  "duree": 2.16,
+  "exag": 0.74,
+  "cfg": 0.56,
+  "emotion": {
+   "nom": "determination",
+   "force": 3,
+   "nuance": "file déjà"
+  }
+ },
+ "22fd6e0e": {
+  "qui": "mamie-berenice",
+  "texte": "Écoute… Le vent s’en va. Moi aussi, je rentre.",
+  "fichier": "22fd6e0e.mp3",
+  "sim": 1.0,
+  "entendu": "Écoute le vent s'en va, moi aussi je rentre.",
+  "duree": 3.52,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "écoute, puis sourit"
+  }
+ },
+ "e6227f4e": {
+  "qui": "barnabe",
+  "texte": "Tout le monde est parti ? Ferme la porte à clé, Plume. Et au lit.",
+  "fichier": "e6227f4e.mp3",
+  "sim": 0.93,
+  "entendu": "Tout le monde est parti, ferme la porte à clés, plume et au lit.",
+  "duree": 4.32,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "bougon, fatigué"
+  }
+ },
+ "9d6e7a62": {
+  "qui": "plume",
+  "texte": "Qu’est-ce qui est arrêté ?",
+  "fichier": "9d6e7a62.mp3",
+  "sim": 1.0,
+  "entendu": "Qu'est-ce qui est arrêté ?",
+  "duree": 3.0,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "curieuse"
+  }
  }
 }
