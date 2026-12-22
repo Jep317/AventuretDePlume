@@ -32,8 +32,8 @@ const racine = path.resolve(process.argv[2] ?? path.join(__dirname, '../apercus/
     console.log(`${depart} : ${etapes.map(([pg]) => pg ?? '').filter(Boolean).join(' → ')} : OK`)
     await p.close()
   }
-  await essai('tableau=pont', [['pont.html', { vers: 'rive-est', arrivee: 'radeau', voie: 'aucune', plan: '1' }], ['rive-est.html#arrivee=radeau', { vers: 'nuit' }], ['nuit.html#voie=aucune', { ensemble: '1' }], ['pont.html#apres-tempete=plan', { vers: 'rive-est', arrivee: 'pont', voie: 'partagee' }], [null, 'fin']])
-  await essai('tableau=pont', [['pont.html', { vers: 'rive-est', arrivee: 'pont', voie: 'augustin', plan: '' }], ['rive-est.html#arrivee=pont', { vers: 'nuit' }], ['nuit.html#voie=A', { ensemble: '1' }], [null, 'fin']])
+  await essai('tableau=pont', [['pont.html', { vers: 'rive-est', arrivee: 'radeau', voie: 'aucune', plan: '1' }], ['rive-est.html#arrivee=radeau', { vers: 'nuit' }], ['nuit.html#voie=aucune', { ensemble: '1', alpage: 'abime', observatoire: 'protege', pomme: '0' }], ['pont.html#apres-tempete=plan', { vers: 'rive-est', arrivee: 'pont', voie: 'partagee' }], ['montagne.html#voie=passe&alpage=abime&observatoire=protege&pomme=0', undefined], [null, 'fin']])
+  await essai('tableau=pont', [['pont.html', { vers: 'rive-est', arrivee: 'pont', voie: 'augustin', plan: '' }], ['rive-est.html#arrivee=pont', { vers: 'nuit' }], ['nuit.html#voie=A', { ensemble: '1' }], ['montagne.html#voie=A', undefined], [null, 'fin']])
   await essai('tableau=grottes-jeu', [['grottes-jeu.html', undefined], ['rive-est.html#arrivee=grottes', undefined], [null, 'fin']])
   await essai('tableau=bateau', [['bateau.html', undefined], ['rive-est.html#arrivee=crique', undefined], [null, 'fin']])
   await b.close(); serveur.close()

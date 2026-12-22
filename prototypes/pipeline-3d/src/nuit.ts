@@ -324,7 +324,7 @@ async function matin(): Promise<void> {
   noter('Fin de la nuit : ' + TEMPETE.POSTES.map((p) => `${p} ${bilan(p)}`).join(', '))
   // Dans le lien depuis le début (jouer.html) : la page qui enchaîne décide de la suite (le matin à la rivière si
   // Augustin et Firmin ont veillé ensemble).
-  if (ENCHAINE) return signalerFin({ ensemble: etat.faits['tempete.voisins-ensemble'] ? '1' : '' })
+  if (ENCHAINE) return signalerFin({ ensemble: etat.faits['tempete.voisins-ensemble'] ? '1' : '', alpage: bilan('alpage'), observatoire: bilan('observatoire'), pomme: etat.sacoche.includes('pomme') ? '1' : '0' })
   noir('À suivre !')
   $('#fin').hidden = false
 }
