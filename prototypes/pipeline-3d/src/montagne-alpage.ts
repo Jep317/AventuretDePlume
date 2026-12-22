@@ -68,7 +68,11 @@ const vers = (pl: Place & { y?: number }) => new Vector3(pl[0], pl.y ?? hauteur(
 const r0 = rochers.position, f0 = ferme.position
 const VUES: Record<string, number[]> = {
   large: (LIEU as unknown as DeclLieu).vue,
-  ferme: [-1.2, 1.7, 3.6, -4.6, 1.3, -3.4],
+  // Quand l'enfant peut toucher (critique CR5) : la cour, la ferme, les rochers ET les deux chemins (le plan large regarde
+  // la montagne : les chemins y sont sous le bord de l'image).
+  jeu: [-1.0, 5.2, 13.5, 0.6, 2.4, -6],
+  // Reculée (critique CR5) : Plume, restée dans la cour, y était coupée par le coin de l'image.
+  ferme: [0.6, 2.0, 5.8, -3.4, 1.1, -3.0],
   enclos: [1.2, 3.2, 2.6, 6.6, 0.9, -6.6],
   rochers: [12.4, 3.4, -7.0, 8.2, 2.8, -14.0],
   pierre: [r0.x - 2.6, r0.y + 2.2, r0.z + 3.6, r0.x - 0.6, r0.y + 1.0, r0.z],
@@ -144,7 +148,7 @@ L.piloter({
     if (sur === 'gisele') { await L.voir('gisele', 1.0); await L.lire(null, '', texte, { matiere: 'papier', ecriture: 'attachee' }) }
   },
   async toucher(ids) {
-    void L.voir(ids.includes('pierre-plate') ? 'pierre' : ids.includes('gisele') ? 'ferme' : 'large', 1.4)
+    void L.voir(ids.includes('pierre-plate') ? 'pierre' : ids.includes('gisele') ? 'ferme' : 'jeu', 1.4)
     return L.toucher(ids)
   },
   etat: () => ({ ouverts: L.ouverts, pret: L.pret, pomme: pomme.visible, chevrette: chevrette.racine.visible ? chevrette.racine.position.toArray().map((v) => +v.toFixed(2)) : null, bilan, lecture: L.enTrainDeLire }),

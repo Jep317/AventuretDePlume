@@ -3,6 +3,7 @@ import type { Go } from '../App'
 import { Plume } from '../components/Plume'
 import { PlayIcon } from '../components/Icons'
 import { unlockAudio } from '../audio/sfx'
+import { pleinEcran, surTelephone } from '../engine/paysage'
 
 /**
  * Écran de démarrage : un seul gros bouton « jouer ».
@@ -26,6 +27,7 @@ export function SplashScreen({ go }: { go: Go }) {
         aria-label="Jouer"
         onClick={() => {
           unlockAudio()
+          if (surTelephone()) void pleinEcran()
           go({ name: 'map' })
         }}
       >

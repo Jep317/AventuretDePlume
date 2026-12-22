@@ -68,6 +68,9 @@ const PLACES: Record<string, Place> = {
 }
 const VUES: Record<string, number[]> = {
   large: (LIEU as unknown as DeclLieu).vue,
+  // Quand l'enfant peut toucher un chemin (critique CR5) : l'escalier et le sentier de crête (le plan large regarde la
+  // montagne : l'escalier y est sous le bord de l'image).
+  jeu: [-8, 3.6, 8.5, 1.5, 1.2, 0],
   terrasse: [2.4, 1.6, 6.2, -0.8, 1.2, -2.6],
   porte: [0.9, 1.4, 1.6, -0.05, 0.9, -1.6],
   fenetre: [m0.x + 0.45, 0.95, m0.z + 2.25, m0.x - 0.05, 0.62, m0.z - 0.7],
@@ -170,9 +173,9 @@ L.piloter({
     miroirs(bilan)
   },
   async toucher(ids) {
-    // Ce qu'il y a à faire sur la terrasse, sinon le plan large (les deux chemins : l'escalier, le sentier de crête).
+    // Ce qu'il y a à faire sur la terrasse, sinon la vue `jeu` (les deux chemins : l'escalier, le sentier de crête).
     const terrasse = ['reveil', 'telescope', 'attendre:soir'].some((x) => ids.includes(x))
-    void L.voir(ids.includes('anatole') ? 'porte' : terrasse ? 'terrasse' : 'large', 1.4)
+    void L.voir(ids.includes('anatole') ? 'porte' : terrasse ? 'terrasse' : 'jeu', 1.4)
     return L.toucher(ids)
   },
   /** Pour le robot : mettre les aiguilles (sans tracer au doigt). */

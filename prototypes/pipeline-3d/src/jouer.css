@@ -1,5 +1,13 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: system-ui, sans-serif; color: #3a2a1a; }
 [hidden] { display: none !important; }
+/* Toute l'aventure se joue en PAYSAGE sur un téléphone (Jérémie, 22/12). Le plein écran le verrouille quand le navigateur
+   sait le faire (pleinEcran, jouer.ts) ; sinon, téléphone tenu debout, la page entière est couchée d'un quart de tour :
+   les tableaux, dans leur cadre, se croient en paysage, et le doigt tombe juste. */
+#tout { position: fixed; inset: 0; }
+@media (orientation: portrait) and (pointer: coarse) and (max-width: 600px) {
+  #tout { inset: 0 auto auto 100vw; width: 100vh; width: 100dvh; height: 100vw; transform: rotate(90deg); transform-origin: 0 0; }
+  #tout #outils { left: max(12px, env(safe-area-inset-top)); bottom: max(12px, env(safe-area-inset-left)); }
+}
 #scene iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
 /* L'écran d'entrée (la mer) et, entre deux tableaux, l'écran noir avec un seul bouton. */
 .ecran { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10;

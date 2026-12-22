@@ -2128,8 +2128,12 @@ canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)
   const t = pret && touche ? nav.toucher(rayon) : null
-  if (t) touche!(t)
-  else if (farcesOuvertes()) { const f = FARCES[ici].toucher(rayon); if (f) noter(`farce (${ici}) : ${f}`) }
+  if (t) return touche!(t)
+  const f = farcesOuvertes() ? FARCES[ici].toucher(rayon) : null
+  if (f) return noter(`farce (${ici}) : ${f}`)
+  // Le doigt juste à côté de ce que l'histoire attend.
+  const u = pret && touche ? nav.aCote(rayon) : null
+  if (u) touche!(u)
 })
 
 // ─── L'image ─────────────────────────────────────────────────────────────────────────────────────

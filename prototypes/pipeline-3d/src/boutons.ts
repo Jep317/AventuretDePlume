@@ -50,4 +50,7 @@ export function montrerBoutons(options: Option[]): Promise<string | null> {
   })
 }
 export function cacherBoutons(): void { fermer?.(null) }
+/** Ce que les boutons (ou, sur la page d'essai, la barre) couvrent en bas de l'image (points) : la caméra n'y met rien
+ *  d'utile (src/camera.ts). */
+export const hautDesBoutons = () => (boutonsVisibles() ? innerHeight - boite!.getBoundingClientRect().top : document.querySelector<HTMLElement>('#barre')?.offsetHeight ?? 0)
 export const boutonsVisibles = () => !!boite && !boite.hidden

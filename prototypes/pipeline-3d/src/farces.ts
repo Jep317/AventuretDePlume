@@ -650,6 +650,15 @@ export interface Options {
   ambiance?: (t: number, dt: number) => void
 }
 
+/** Où sont, dans le monde, les farces des lieux montrés en ce moment (la caméra les garde dans l'image si elle peut). */
+export function farcesMontrees(): Vector3[] {
+  return [...montees].flatMap(({ f, ou }) => {
+    for (let o: Object3D | null = ou; o; o = o.parent) if (!o.visible) return []
+    return f.noms.map((n) => f.milieu(n))
+  })
+}
+const montees = new Set<{ f: Farces; ou: Object3D }>()
+
 /** Monte les farces déclarées d'un lieu. `M` : un objet du décor par son id ; `ou` : le groupe du lieu (les effets y
  *  vont, et le toucher se calcule dans son repère : le lieu peut être déplacé après coup). */
 export function monterFarces(M: (id: string) => Objet | undefined, ou: Object3D, liste: DeclFarce[], opt: Options = {}): Farces {
@@ -731,7 +740,7 @@ export function monterFarces(M: (id: string) => Objet | undefined, ou: Object3D,
   }
   const versMonde = (b: Box3) => b.clone().applyMatrix4(ou.matrixWorld)
 
-  return {
+  const montee: Farces = {
     noms: [...farces.keys()],
     milieu: (nom) => ou.localToWorld(farces.get(nom)!.boite.getCenter(new Vector3())),
     jouees: () => [...depuis.keys()],
@@ -764,6 +773,8 @@ export function monterFarces(M: (id: string) => Objet | undefined, ou: Object3D,
       for (const [nom, f] of farces) { const on = nom === survolee ? 0.16 : 0; for (const m of f.mats) m.emissive.setRGB(on, on * 0.8, on * 0.2) }
     },
   }
+  montees.add({ f: montee, ou })
+  return montee
 }
 
 /** La distance entre deux boîtes (0 si elles se touchent). */

@@ -13,6 +13,7 @@ import { CollectionScreen } from './screens/CollectionScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { ParentScreen } from './screens/ParentScreen'
 import { HouseScreen } from './screens/HouseScreen'
+import { Paysage } from './components/Paysage'
 import { stopSpeaking } from './audio/voice'
 
 export type Route =
@@ -100,6 +101,8 @@ export default function App() {
   return (
     <div className={`app route-${route.name}`}>
       {screen}
+      {/* L'accueil se joue debout (son bouton couche l'écran) ; les réglages et l'espace parent ont un clavier à taper. */}
+      {!['splash', 'settings', 'parent'].includes(route.name) && <Paysage />}
       <div className="toasts" aria-live="polite">
         {toasts.map((t) => {
           const b = BADGES.find((x) => x.id === t.id)!
