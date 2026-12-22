@@ -10,6 +10,7 @@ import { solidesSous } from './solides'
 import { Group, Matrix3, Matrix4, Mesh, Quaternion, Vector3 } from 'three'
 import { chargeur } from './chargeur'
 import { habillerEcharpe } from './echarpe'
+import { habillerTrouvailles } from './trouves-objets'
 import { remplacerArbre, varier } from './arbres'
 import { modeleDe, sourceDe } from './heros'
 import { Personnage, Piece, type Fiche, type FichePiece, type FicheVolume, type V3 } from './personnage'
@@ -209,6 +210,7 @@ export class Tableau {
       T.placer(d.id, 0)
     }
     habillerEcharpe(T.persos.values())
+    habillerTrouvailles(T.persos.values())
     // Ce que les queues évitent (Personnage.rangerQueue) : les solides des meubles et du décor, lus une fois montés,
     // gardés seulement s'ils sont près du personnage (2 m).
     const obstacles = obstaclesDes(() => [...T.meubles.values()].map((o) => o.racine))

@@ -188,7 +188,7 @@ export class Personnage {
   private readonly pistes: { os: Bone; nom: string }[] = []
   private readonly bassinBase: Vector3
   /** Des sommets de la peau au repos vers le repère du personnage (la peau allégée est quantifiée : l'échelle est dans l'os). */
-  private readonly peauAuRepos: Matrix4
+  readonly peauAuRepos: Matrix4
   /** La peau telle que fabriquée, gardée dès qu'une pièce en tasse une partie. */
   private peauNue: Float32Array | null = null
   private readonly bras: Record<Cote, Chaine>
