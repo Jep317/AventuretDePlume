@@ -3625,3 +3625,14 @@ l'identifiant `passerelle` (moteur, parties gardées, nuit) n'a pas changé ; le
 - **Une longue poutre dans une rivière étroite** (5,7 m) : on la remonte dans le sens de la longueur, par le couloir
   entre les rochers (`COULOIR`), et on ne la tourne qu'à l'arrivée, de biais. Deux poutres : l'une part, l'autre tourne.
 - **Un joint entre deux poutres** laisse passer le rayon qui cherche le sol : viser le plein du bois (`surLesPoutres`).
+
+### Un poteau qui répond toujours (22/12, halte de la rive est)
+
+Jérémie, en jeu : « pourquoi je clique sur les panneaux et pourquoi ma chouette ne bouge pas après ? Il faut que je fasse quoi ? »
+- **Ce qui a l'air de se toucher répond**, même quand le moteur ne l'ouvre pas : Plume dit quoi faire d'abord, ou pourquoi pas
+  maintenant (`bras:<id>` dans rive-est.ts et montagne.ts ; textes dans src/poteau.textes.ts, sans jamais dire le mot du bras).
+- **Une bonne réponse se voit** : Plume fait quelques pas sur le chemin trouvé (`versLeChemin`), dit qu'elle le retient, revient.
+- **Un défi fini, on dit la suite** : `choixIci()` cite les choix que le moteur ouvre, un par phrase et un par bouton écrit ;
+  l'enfant peut toucher sans attendre la fin (`direEnsuite`, `seTaire`).
+- **Un bouton écrit et l'image valent le même choix** : `demander(…, image)` dans montagne.ts ; les boutons sont alors en bas,
+  sans voile (`#choix.en-bas`). Une lettre en main, les boutons du carrefour se retirent (ils couvraient un bras au téléphone).

@@ -133,6 +133,20 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
           continue
         }
       }
+      // Le poteau répond aussi : « montagne » dit pourquoi pas maintenant ; puis le bras du chemin voulu fait partir Plume.
+      const bras = async (id) => { let ou = null; for (let i = 0; i < 24 && !ou; i++) { await p.waitForTimeout(250); ou = await c.evaluate((x) => window.scene.ou(x), id) } verifier(ou, `${id} à l'écran`, e); await toucher(ou) }
+      if (!vus.has('poteau')) {
+        vus.add('poteau')
+        await p.waitForTimeout(2500)
+        await photo('halte-poteau')
+        await bras('bras:montagne')
+        await p.waitForFunction(() => window.montagne.etat().journal.some((l) => l.includes('Ce chemin monte tout en haut')), null, { timeout: 20000 })
+        await p.waitForFunction(() => window.montagne.etat().attente === 'choix', null, { timeout: 20000 })
+        const v = e.choix.includes(voulu) ? voulu : e.choix[0]
+        await bras(`bras:${v}`)
+        await p.waitForFunction((x) => window.montagne.etat().journal.some((l) => l.includes(`Plume choisit : ${x} (en touchant`)), v, { timeout: 20000 })
+        continue
+      }
       await p.click(`#choix button[data-id="${e.choix.includes(voulu) ? voulu : e.choix[0]}"]`)
       await p.waitForTimeout(400)
       continue

@@ -8,6 +8,7 @@ import { Camera } from './camera'
 import { QUAI, solDeLaHalte as sol } from './halte-relief'
 import { monterHalte } from './halte-monde'
 import { LieuPilote, type Place } from './lieu-pilote'
+import { ecrire } from './lire'
 import type { DeclLieu } from './navigation'
 import { COULEURS } from './pelotes.textes'
 import { octets, rendu } from './rendu'
@@ -70,13 +71,21 @@ let caisseDeLaine: Group
   for (const g of [pleine, panier]) g.traverse((o) => { if ((o as Mesh).isMesh) o.castShadow = o.receiveShadow = true })
 }
 const LAINE: Place = [-1.92, -1.22, 1.8], RAMPE: [number, number][] = [...(LIEU_HALTE as unknown as DeclLieu).acces!.station, [0.5, -1.15]]
-const L = new LieuPilote({ R, cam, plume, lieu: LIEUX['riviere.rive-est'], sol, M: (id) => (id === 'laine' ? ({ racine: caisseDeLaine, fiche: {} } as unknown as Objet) : W.T.meubles.get(id) ?? W.T.objets.get(id)), choses: { 'annexe:pelotes': { objets: ['laine'] } }, vues: VUES, image: (t, dt) => W.image(t, dt) })
+const L = new LieuPilote({ R, cam, plume, lieu: LIEUX['riviere.rive-est'], sol, M: (id) => (id === 'laine' ? ({ racine: caisseDeLaine, fiche: {} } as unknown as Objet) : W.T.meubles.get(id) ?? W.T.objets.get(id)), choses: { 'annexe:pelotes': { objets: ['laine'] }, ...Object.fromEntries(['foret', 'alpage', 'montagne', 'observatoire'].map((b) => [`bras:${b}`, { objets: [`poteau#bras.${b}`] }])) }, vues: VUES, image: (t, dt) => W.image(t, dt) })
 cam.poser(VUES.carrefour)
 L.poser(LIEU_HALTE.plume as Place)
 L.demarrer()
 
+let poteauEcrit = false
 L.piloter({
   regler(e) {
+    // Les bras du poteau, sur leurs deux faces (les mots viennent des fiches, par la page du moteur).
+    const bras = e.poteau as { id: string; etiquette?: string }[] | undefined
+    if (bras && !poteauEcrit) {
+      poteauEcrit = true
+      const mots = bras.map((b) => b.etiquette ?? b.id)
+      bras.forEach((b, i) => { for (const face of ['avant', 'arriere']) ecrire(R.renderer, W.M('poteau'), `${b.id}.${face}`, mots[i], { matiere: 'bois', ecriture: 'imprimerie' }, 1, mots) })
+    }
     const lieu = String(e.lieu ?? 'riviere.rive-est')
     if (LIEUX[lieu]) L.o.lieu = LIEUX[lieu]
   },
@@ -89,6 +98,9 @@ L.piloter({
     else await L.attendre(1.2)
   },
   // ─── Le jeu annexe de la laine (src/pelotes.ts ; la page de la montée le joue) ───
+  /** Au carrefour, toucher un bras ou un chemin : la page du moteur décide si Plume part (elle appelle `partir`). */
+  toucher: (ids: string[]) => L.toucher(ids, false),
+  cesser: () => L.cesser(),
   async rejoindre() { void L.voir('laine', 1.8); await L.allerA(LAINE, RAMPE) },
   remplir(combien: number) { commande.forEach((g, i) => { g.visible = i < combien }) },
   async revenir() { void L.voir('carrefour', 1.8); await L.allerA(LIEU_HALTE.plume as Place, [...RAMPE].reverse()) },

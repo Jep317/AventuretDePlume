@@ -91,6 +91,10 @@ fs.mkdirSync(dossier, { recursive: true })
       await capture('poteau')
       e = await etat()
       verifier(e.lettres.length === 2, 'la sacoche montre les deux enveloppes au poteau')
+      // Sans lettre en main, un bras répond : d'abord choisir une lettre.
+      const ditAu = async (bout) => attendre((x) => window.rive.etat().journal.some((l) => l.includes(x)), bout)
+      await toucher('bras:foret')
+      await ditAu('D’abord, je choisis une lettre')
       const adresses = await p.evaluate(() => window.rive.adresses())
       for (const [i, l] of ['lettre.gisele', 'lettre.anatole'].entries()) {
         await p.click(`#sacoche [data-lettre="${l}"]`)
@@ -117,6 +121,13 @@ fs.mkdirSync(dossier, { recursive: true })
         verifier(e.sait.includes(`chemin.${adresses[l]}`), `le bon bras pour ${l} (${adresses[l]})`)
       }
       verifier(e.joues['chemins-trouves'] === 1, 'les deux chemins trouvés (RE5)')
+      await ditAu('Ce n’est pas le même mot')
+      await ditAu('C’est par là')
+      await ditAu('Et mon autre lettre')
+      await ditAu('Je peux m’asseoir sur le banc')
+      await capture('et-maintenant')
+      await toucher('bras:alpage')
+      await ditAu('C’est trop loin pour ce soir')
       // La lisière et retour.
       if (retour) {
         // Guidage : un chemin qui quitte la page se confirme par deux boutons écrits ; on reste.
@@ -151,7 +162,7 @@ fs.mkdirSync(dossier, { recursive: true })
       await pret()
       // Le banc : le soir.
       e = await etat()
-      verifier(e.journal.some((l) => l.includes('Je m’assois sur le banc')), 'guidage : après le poteau, Plume dit le banc')
+      verifier(e.journal.some((l) => l.includes('Je peux m’asseoir sur le banc')) && e.boutons.includes('attendre:soir') && e.boutons.includes('foret.lisiere'), `guidage : après le poteau, Plume dit les choix ouverts, en boutons (${e.boutons})`)
       await toucher('attendre:soir')
       await pret()
       e = await etat()
