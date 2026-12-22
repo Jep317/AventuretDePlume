@@ -10,7 +10,7 @@ const L = 1400, H = 930, VUE = [2.5, 56, 59, 1.5, 0, -10]
 /** Les passages (PASSAGES, src/ile-plan.ts) : couleur et tirets de chaque genre. */
 const SOUS = '#C9A6F2', DOUTE = '#D8402F'
 const TRAITS = { mer: ['#FFFFFF', '3 9'], riviere: ['#FFFFFF', '7 6'], dessous: [SOUS, '2 8'], 'a-decider': [DOUTE, '10 8'] }
-const TEXTES = [['petit train', [-78, -8], [0, -14]], ['digue (marée basse)', [-101, 64], [66, 26]], ['embouchure', [2, 58], [0, 6]]]
+const TEXTES = [['petit train', [-78, -8], [0, -14]], ['digue (marée basse)', [-85, 82], [-84, 6]], ['embouchure', [2, 58], [0, 6]]]
 const ech = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
 ;(async () => {

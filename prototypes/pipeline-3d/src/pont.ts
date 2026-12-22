@@ -1848,7 +1848,7 @@ function etatDuRadeau(): EtatRadeau {
   return n ? (`troncs-${Math.min(4, n)}` as EtatRadeau) : 'vide'
 }
 /** Un grand saut droit jusqu'à un point (monter sur la balançoire). */
-const bondir = (b: Personnage, a: Vector3) => new Promise<void>((tenir) => trajets.set(b, { s: new Sautiller([b.racine.position.clone(), a], GRAND, 0), t: 0, tenir }))
+const bondir = (b: Personnage, a: Vector3) => new Promise<void>((tenir) => trajets.set(b, { s: new Sautiller([b.racine.position.clone(), a], GRAND, 0, [...gens.values()].find((g) => g.b === b)?.vie), t: 0, tenir }))
 /** Une glissade : chacun saute sur sa balançoire, on lâche, et tout le monde finit dans les feuilles. */
 async function glissade(premiere: boolean): Promise<void> {
   await Promise.all(RANGS.map(async ([id, i]) => {

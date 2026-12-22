@@ -21,9 +21,9 @@ import { octets, rendu } from './rendu'
 import type { Ressources } from './tableau'
 import './page.css'
 
-const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.glb', '../modele/objets/{ponton,plage,port}_*.glb', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.glb', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.png', '../modele/objets/{ponton,plage,port}_*.png', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.png', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.json', '../modele/objets/{ponton,plage,port}_*.json', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.json', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.glb', '../modele/objets/{ponton,plage,port}_*.glb', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin,bout,banc_capitaine}.glb', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.png', '../modele/objets/{ponton,plage,port}_*.png', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin,bout,banc_capitaine}.png', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.json', '../modele/objets/{ponton,plage,port}_*.json', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin,bout,banc_capitaine}.json', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
@@ -99,14 +99,15 @@ const fixe = (v: number[]) => () => v
 const pres = (o: Parameters<typeof vueDePres>[0], nom: string, marge = 1.25) => () => vueDePres(o, nom, R.camera as PerspectiveCamera, marge)
 const VUES: Record<string, Vues> = {
   ponton: {
-    large: [fixe([6.2, 2.5, 6.4, 0.7, -0.35, -1.0]), 'Le lieu', 'Le ponton du port : le quai de pierre, le bateau des loutres, la mer et la côte', 50],
+    large: [fixe([6.3, 2.7, 7.6, -0.1, -0.38, -0.1]), 'Le lieu', 'Le ponton du port : le quai de bois à gauche, le quai de pierre, le bateau des loutres, la mer et la côte', 50],
+    quai: [fixe([4.6, 2.0, 6.8, -1.6, 0, 2.0]), 'Vers le quai', 'Le quai de bois du port, dans le prolongement du quai de pierre', 50],
     entree: [fixe([1.0, 1.05, 1.9, -0.25, 0.62, -0.5]), 'Entrée', 'L\'entrée du ponton : le panneau des marées et l\'horloge', 45],
     panneau: [pres(ponton.panneau, 'tableau', 1.35), 'Panneau', 'Le panneau des marées, lu de près (texte des fiches)', 45],
     horloge: [pres(ponton.horloge, 'cadran', 1.5), 'Horloge', 'L\'horloge : on tourne la grande aiguille, la petite suit', 45],
     echelle: [fixe([4.3, 0.55, 3.1, 2.7, -0.75, 0.4]), 'Échelle', 'L\'échelle et les pieux : mouillés et verts d\'algues sous la laisse de haute mer', 50],
     bateau: [fixe([0.9, 0.9, 1.4, 2.7, -0.4, -1.3]), 'Bateau', 'Le bateau des loutres : posé sur le sable à marée basse, à flot à marée haute', 50],
     loin: [fixe([5.3, 3.2, 1.0, -7.32, 6.48, -6.42]), 'Au loin', 'La côte, les collines et la montagne au loin', 55],
-    mer: [fixe([3.5, 1.3, 1.8, 16.68, 0.83, -5.35]), 'Le large', 'Vers le large : l\'îlot du phare, les voiliers', 55],
+    mer: [fixe([3.5, 1.3, 1.8, 14.9, 0.83, 10.0]), 'Le large', 'Vers le large : l\'îlot du phare, les voiliers', 55],
     remise: [fixe([-0.55, 1.05, -2.55, -2.6, 0.45, -4.3]), 'Remise', 'La vieille remise du port : sa porte, sa barre sur deux crochets, son toit de tôle', 50],
     dedans: [fixe([-1.7, 2.3, -3.2, -2.8, 0.15, -4.25]), 'Dedans', 'Dans la remise, vu d\'en haut (toit parti) : la lentille du vieux phare et sa bâche', 50],
     bitte: [fixe([4.75, 0.85, 1.55, 3.8, 0.02, 0.45]), 'Bitte', 'La bitte du bout du ponton, où l\'on fait le nœud d\'amarrage', 50],

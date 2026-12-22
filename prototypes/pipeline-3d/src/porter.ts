@@ -288,9 +288,9 @@ export class PorterPoser implements Geste {
         this.aPortee(c, dehors, m.repere)
         this.aPortee(c, devant, m.repere)
         const pt = k2 > 0 ? devant.clone().lerp(m.centre, k2) : kd > 0 ? dehors.clone().lerp(devant, kd) : chemin(libre.centre, dehors, cote, k1)
-        b.poserMain(c, pt, libre.repere.slerp(m.repere, lisse(k1 * 1.6)), libre.coude.lerp(m.pole, lisse(k1 * 2)).normalize())
+        b.poserMain(c, pt, libre.repere.slerp(m.repere, lisse(k1 * 1.6)), libre.coude.lerp(m.pole, lisse(k1 * 2)).normalize(), false)
       } else if (t < T.lache) {
-        b.poserMain(c, m.centre, m.repere, m.pole)
+        b.poserMain(c, m.centre, m.repere, m.pole, false)
       } else {
         const dehors = m.centre.clone().addScaledVector(vers, 0.17).add(new Vector3(s * 0.08, 0, 0))
         const k1 = entre(t, T.lache, T.lache + SORTIE), k2 = entre(t, T.lache + SORTIE + 0.2, T.fin - 0.3)
@@ -299,7 +299,7 @@ export class PorterPoser implements Geste {
         if (this.epauleBas) dehors.add(b.position(b.fiche.bras[c].os[0]).sub(this.epauleBas[c]))
         this.aPortee(c, dehors, m.repere)
         const pt = t > T.lache + SORTIE ? dehors.clone().lerp(libre.centre, k2) : m.centre.clone().lerp(dehors, k1)
-        b.poserMain(c, pt, m.repere.clone().slerp(libre.repere, k2), m.pole.clone().lerp(libre.coude, k2).normalize())
+        b.poserMain(c, pt, m.repere.clone().slerp(libre.repere, k2), m.pole.clone().lerp(libre.coude, k2).normalize(), false)
       }
       b.fermer(c, { doigts: [0, 0, 0], pouce: 0 })
       b.racine.updateMatrixWorld(true)
