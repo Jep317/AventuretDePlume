@@ -571,7 +571,7 @@ function montrerTout(): void {
   if (ici0.pres && choisie) longer(presX ?? plume.racine.position.x)
   else if (presX !== null) { presX = null; void cam.aller(ici0.vue, 0.9).then(() => { if (presX === null && pret) voirTout() }) }
   else voirTout()
-  $('#longer-g').hidden = $('#longer-d').hidden = presX === null
+  flechesDuPanier()
 }
 
 // ─── Lire de près le nom d'une boîte (geste commun lire.ts) ─────────────────────────────────────────────────
@@ -768,6 +768,7 @@ async function quitterBoutique(n: number): Promise<void> {
 
 /** Offrir une gourmandise du panier à quelqu'un du lieu. */
 async function offrirA(n: number, qui: string, autre?: string): Promise<'offert' | 'non' | 'autre'> {
+  $('#longer-g').hidden = $('#longer-d').hidden = $('#large').hidden = true
   $('#fin-tournee').hidden = true          // la question de Barnabé attend ; elle revient après
   const r = await suspendre(offrir({
     dire: (q, texte) => direAnnexe(n, q, texte),
@@ -790,15 +791,15 @@ async function offrirA(n: number, qui: string, autre?: string): Promise<'offert'
 
 // L'auberge de la place : la table, l'ardoise.
 const A_TABLE: Record<string, [number, number, number]> = { hector: [1.75, -2.45, 1.15], milo: [3.22, -2.4, -1.15] }
-const LARGE_FONTAINE = [new Vector3(1.9, 0, -0.1), new Vector3(1.72, 0, -1.0)]          // entre la fontaine et les fleurs
+const LARGE_FONTAINE = [new Vector3(1.9, 0, -0.1), new Vector3(1.6, 0, -1.0)]          // entre la fontaine et les fleurs
 async function mettreATable(): Promise<void> {
   if (!ardoiseOuverte() || !decor) return
   const rue = await decorDe('village.rue-de-mirabou')
   for (const [id, [x, z, l]] of Object.entries(A_TABLE)) if (!invites.has(id)) inviter(id, rue, decor, new Vector3(x, 0, z), l)
 }
 async function allerALaTable(n: number): Promise<void> {
-  const ou = new Vector3(1.32, 0, -1.85), de = plume.racine.position.clone().setY(0)
-  void cam.aller([2.25, 1.1, 0.55, 2.2, 0.6, -2.4], 1.4)
+  const ou = new Vector3(1.12, 0, -1.98), de = plume.racine.position.clone().setY(0)
+  void cam.aller([2.15, 1.1, 0.6, 2.1, 0.6, -2.4], 1.4)
   await sautiller(jalonner([de, ...LARGE_FONTAINE, ou], 0.45))
   encore(n)
   lacet = Math.atan2(2.45 - ou.x, -2.35 - ou.z)
@@ -969,8 +970,19 @@ function longer(x: number): void {
   $<HTMLButtonElement>('#longer-g').disabled = presX <= p.de + 0.01
   $<HTMLButtonElement>('#longer-d').disabled = presX >= p.a - 0.01
 }
-$('#longer-g').onclick = () => { if (presX !== null) longer(presX - 2.3) }
-$('#longer-d').onclick = () => { if (presX !== null) longer(presX + 2.3) }
+// Une gourmandise à offrir : du plan large, les flèches mènent aussi près des habitants (sur un téléphone, ils sont
+// petits, et deux sont hors de l'image) ; un bouton ramène au plan large.
+const boutonLarge = $<HTMLButtonElement>('#large')
+function flechesDuPanier(): void {
+  const offre = !!ici.pres && !choisie && panier().length > 0
+  $('#longer-g').hidden = $('#longer-d').hidden = presX === null && !offre
+  if (presX === null) $<HTMLButtonElement>('#longer-g').disabled = $<HTMLButtonElement>('#longer-d').disabled = false
+  boutonLarge.hidden = !(offre && presX !== null)
+}
+const glisser = (sens: number) => { if (presX !== null) longer(presX + sens * 2.3); else if (pret && ici.pres) { longer(plume.racine.position.x); flechesDuPanier() } }
+$('#longer-g').onclick = () => glisser(-1)
+$('#longer-d').onclick = () => glisser(1)
+boutonLarge.onclick = () => { if (pret) montrerTout() }
 
 // ─── La sacoche (en bas) : les lettres à donner ; on en choisit une, puis on touche à qui la donner ───────────
 function sacoche(): void {
@@ -1018,8 +1030,7 @@ function voirTout(): void {
   // La sacoche (à droite, en haut) cache ce qui est derrière elle.
   const sac = $('#sacoche').hidden ? null : $('#sacoche').getBoundingClientRect()
   // Les boîtes à lire (toujours touchables dans la rue) ne forcent pas le cadre : on les trouve en se promenant.
-  // Un cadeau dans le panier : on doit voir tous ceux à qui l'offrir.
-  const aVoir = nav.ouverts.filter((t) => !t.vers.startsWith('lire:') && (!t.vers.startsWith('annexe:') || t.vers.startsWith('annexe:offrir:')))
+  const aVoir = nav.ouverts.filter((t) => !t.vers.startsWith('lire:') && !t.vers.startsWith('annexe:'))
   const dedans = () => aVoir.every((t) => { const o = nav.ecran(t.vers, R.camera, canvas); return o && o.y < bas && o.x > 16 && o.x < innerWidth - 16 && !(sac && o.x > sac.left - 12 && o.y < sac.bottom + 12) })
   if (dedans()) return
   // Reculer d'abord ; si cela ne suffit pas (un téléphone debout sur une place très large), viser aussi le milieu de
@@ -1071,7 +1082,7 @@ async function arriver(n: number, lieu: string, depuis: string | null): Promise<
   await mettreATable()
   encore(n)
   presX = null
-  $('#longer-g').hidden = $('#longer-d').hidden = true
+  $('#longer-g').hidden = $('#longer-d').hidden = $('#large').hidden = true
   ambiance(d, decl)
   cam.libre = false
   cam.poser(innerWidth < innerHeight && decl.vueEtroite ? decl.vueEtroite : decl.vue)
@@ -1526,9 +1537,8 @@ async function direArrivee(n: number, revenir = false): Promise<void> {
 async function revenirEnVue(n: number): Promise<void> {
   if (presX !== null) { presX = null; $('#longer-g').hidden = $('#longer-d').hidden = true }
   void cam.aller(ici.vue, 0.9)
-  // Sa place d'arrivée est au bord du plan large : un peu plus vers le milieu de l'image, pour qu'on la voie bien (sauf
-  // devant la boulangerie : elle est déjà au milieu, et plus loin c'est le mur).
-  const ou = new Vector3(ici.plume[0], 0, ici.plume[2]).lerp(new Vector3(ici.vue[3], 0, ici.vue[5]), ici.lieu === 'village.boulangerie' ? 0 : 0.3)
+  // Sa place d'arrivée est au bord du plan large : un peu plus vers le milieu de l'image, pour qu'on la voie bien.
+  const ou = new Vector3(ici.plume[0], 0, ici.plume[1]).lerp(new Vector3(ici.vue[3], 0, ici.vue[5]), 0.3)
   const depart0 = plume.racine.position.clone().setY(0)
   if (depart0.distanceTo(ou) > 0.2) {
     const pts = [depart0]

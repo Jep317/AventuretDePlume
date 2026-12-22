@@ -152,11 +152,11 @@ def decrire():
         o.accroche(f'place.{k}', (x, h + 0.02, ZT), normale=(0, 1, 0), haut=(0, 0, -1))
         o.zone(f'place.{k}', (x, h + 0.09, ZT), (0.089, 0.09, 0.1))
     # La marche des clients (les plus petits montent dessus), et un tapis jusqu'à la porte.
-    o.forme(Bo('marche', None, V(XT, 0.1, z0 - 0.27), V(0.42, 0.1, 0.22), paint=lattes(K['marche'], K['joint'], 0, 0.21, part=0.05)))
+    o.forme(Bo('marche', None, V(XT, 0.1, z0 - 0.31), V(0.42, 0.1, 0.24), paint=lattes(K['marche'], K['joint'], 0, 0.21, part=0.05)))
     o.forme(Bo('tapis', None, V(-0.75, 0.002, -1.35), V(0.55, 0.003, 0.8), couleur=K['tapis']))
 
     o.place('plume', (-0.95, 0.55), 0.95)
-    o.place('client', (XT, z0 - 0.27), 0.0, y=0.2)
+    o.place('client', (XT, z0 - 0.35), 0.0, y=0.2)
     o.place('attend1', (-0.45, -0.95), 0.35)
     o.place('attend2', (-1.2, -1.35), 0.5)
     o.place('porte', ((px0 + px1) / 2, FOND + 0.3), 0.3)

@@ -98,7 +98,11 @@
 .billet .vert { background: #3F8A4B; border-color: #2F6F3A; color: #fff; font-weight: bold; }
 .en-boutique #barre, .en-boutique #sacoche, body:has(.billet) #bulle { visibility: hidden; }
 #panier { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(64px, env(safe-area-inset-bottom)); z-index: 4; min-height: 48px; padding: 4px 14px; font: bold 19px 'Andika', sans-serif; border: 2px solid #9A6B40; border-radius: 14px; background: #FFF4DC; color: #3B2A1A; box-shadow: 0 2px 6px rgba(80, 50, 20, 0.2); cursor: pointer; }
-#panier[hidden], .en-boutique #panier { display: none; }
+#large { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(64px, env(safe-area-inset-bottom)); z-index: 4; min-height: 48px; padding: 4px 14px; font: bold 18px 'Andika', sans-serif; border: 2px solid #C9A97E; border-radius: 14px; background: #FFFAF0; color: #3B2A1A; cursor: pointer; }
+/* La question de Barnabé ne prend le doigt que sur ses boutons : on peut le toucher, lui, pour lui offrir quelque chose. */
+#fin-tournee { pointer-events: none; }
+#fin-tournee button { pointer-events: auto; }
+body:has(#choix-ecrit:not([hidden])) #panier, #large[hidden], #panier[hidden], .en-boutique #panier { display: none; }
 .en-boutique #choix-ecrit { bottom: max(14px, env(safe-area-inset-bottom)); }
 .carnet-panier { margin: 0; font-size: clamp(17px, 4.6vh, 23px); font-weight: bold; }
 .carnet-indices { margin: 0; padding: 0; list-style: none; display: grid; gap: clamp(2px, 1vh, 8px); font-size: clamp(17px, 4.7vh, 24px); line-height: 1.3; }

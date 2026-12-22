@@ -81,6 +81,8 @@ export function ouvrirBoutique(h: HoteBoutique, clients: string[]): Boutique {
   const poses: Group[] = []
   let dessus: Gourmandise[] = []
   const place = (nom: string) => { const p = h.fiche.places![nom]; return { ou: new Vector3(p.en[0], p.y ?? 0, p.en[1]), lacet: p.lacet } }
+  /** Au pied de la marche, juste derrière : on y monte et on en descend d'un seul saut. */
+  const bas = place('client').ou.clone().setY(0).add(new Vector3(0, 0, -0.39))
   const rang = (k: number) => new Vector3(...h.fiche.accroches!.find((a) => a.nom === `place.${k}`)!.centre)
   const poserSur = (q: Gourmandise, k: number) => {
     const o = h.neuf(`gourmandise_${q}`), [ry, s] = SUR_PLATEAU[q] ?? [0, 1]
@@ -118,12 +120,12 @@ export function ouvrirBoutique(h: HoteBoutique, clients: string[]): Boutique {
       const servi = file.shift()
       if (!servi) return
       const porte = place('porte'), marche = place('client').ou
-      const sort = h.marcher(servi, [marche, new Vector3(marche.x - 0.2, 0, marche.z - 0.62), new Vector3(0.1, 0, -1.7), porte.ou], Math.PI).then(() => h.partir(servi))
+      const sort = h.marcher(servi, [marche, bas, new Vector3(0.1, 0, -1.7), porte.ou], Math.PI).then(() => h.partir(servi))
       if (!file.length) return sort
       await h.volants.animer(0.7, () => {})          // le servi dégage la marche avant que le suivant y monte
       await Promise.all(file.map((qui, i) => {
         const p = place(ATTENTE[i]), de = place(ATTENTE[i + 1]).ou
-        return h.marcher(qui, i ? [de, p.ou] : [de, new Vector3(p.ou.x - 0.45, 0, p.ou.z - 0.42), p.ou], p.lacet)
+        return h.marcher(qui, i ? [de, p.ou] : [de, bas, p.ou], p.lacet)
       }))
     },
     async manger(q) {
