@@ -28,7 +28,11 @@ describe('fiches du prologue et du pont : le vérificateur', () => {
     // La rive est, lot RM (21/12) : les textes des deux lettres de la rive est, et la nuit de tempête (deux entrées).
     // La nuit de tempête, lot TM (21/12) : les mots d'appel et des aides, les nouvelles de Margot, les étapes du nœud,
     // la gazette du matin (les deux entrées « nuit de tempête » de la rive est sont écrites).
-    expect(manques.length).toBe(13)
+    // Lot CR4 (22/12) : la première gazette (sa question, sa version longue) et l'accroche après « Là-haut » sont écrites.
+    // Lot CR7 (22/12) : les textes des deux lettres de la rive est sont écrits.
+    // Le chapitre « Là-haut », lot MM (22/12) : l'accroche du chapitre suivant (le mystère).
+    // La nuit simplifiée, lot CR3 (22/12) : les quatre entrées de la nuit de tempête sont écrites (textes relus 1 à 48, 59 à 62).
+    expect(manques.length).toBe(6)
     for (const m of manques) expect(m.quoi.length).toBeGreaterThan(5)
   })
 
@@ -88,7 +92,7 @@ const PROLOGUE: Action[] = [
   j('livrer.l5', 'bonne-boite'),
   ...va('village.place', 'village.poste'),
   j('tournee-finie', 'fini'),
-  j('fin-du-prologue', 'dormir'),
+  j('fin-du-prologue', 'ouvert', 'dormir'),
 ]
 
 describe('parties types, jouées par le moteur', () => {
@@ -108,7 +112,7 @@ describe('parties types, jouées par le moteur', () => {
   })
 
   it('solution A : le pont réparé, puis la traversée', () => {
-    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place'), j('gazette-1'), ...va('riviere.rive-ouest'), j('lire-la-notice')])
+    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place'), j('gazette-1', 'pont'), ...va('riviere.rive-ouest'), j('la-dispute'), j('lire-la-notice')])
     expect(e.journal.some((x) => x.source === 'le-pont-emporte')).toBe(true)
     for (let i = 0; i < 5; i++) e = suivre(e, [j('prendre-une-planche', 'prise'), j('poser-une-planche', 'bonne')])
     expect(e.faits['pont.etat']).toBe('repare')
@@ -121,14 +125,14 @@ describe('parties types, jouées par le moteur', () => {
 
   it('Gribouille porte deux planches à la fois, sans que ce soit nécessaire', () => {
     const dino: Contexte = { compagnon: 'dino', portes: [], outils: [] }
-    let e = suivre(start(h, newGame(h, 'dino', 1), dino), [...PROLOGUE, ...va('village.place', 'riviere.rive-ouest'), j('lire-la-notice'), j('prendre-une-planche', 'prise'), j('prendre-une-planche', 'prise')], dino)
+    let e = suivre(start(h, newGame(h, 'dino', 1), dino), [...PROLOGUE, ...va('village.place', 'riviere.rive-ouest'), j('la-dispute'), j('lire-la-notice'), j('prendre-une-planche', 'prise'), j('prendre-une-planche', 'prise')], dino)
     expect(e.mains).toEqual(['planche', 'planche'])
     e = suivre(e, [j('poser-une-planche', 'bonne'), j('poser-une-planche', 'bonne')], dino)
     expect(e.faits['pont.planches']).toBe(2)
   })
 
   it('solution B : les fagots, le barrage d’après le plan, la passerelle, le moulin qui ralentit ; le pont est fermé', () => {
-    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place', 'riviere.rive-ouest', 'riviere.hutte'), j('chez-firmin')])
+    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place', 'riviere.rive-ouest'), j('la-dispute'), ...va('riviere.hutte'), j('chez-firmin')])
     e = suivre(e, [j('poser-un-fagot', 'sureau'), j('poser-un-fagot', 'saule'), j('poser-un-fagot', 'saule'), j('poser-un-fagot', 'saule'), j('le-plan-du-barrage')])
     e = suivre(e, ['poutre', 'fagots', 'boue', 'pierres'].map((x) => j(`monter.${x}`, 'bien-place')))
     expect([e.faits.passerelle, e.faits.barrage, e.faits['riviere.voie']]).toEqual([true, 'ferme', 'firmin'])
@@ -144,7 +148,7 @@ describe('parties types, jouées par le moteur', () => {
     let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place', 'riviere.rive-ouest', 'riviere.grenier'), j('au-grenier')])
     for (const fin of ['lin', 'viere', 'se', 'rage', 'tes', 'min']) e = suivre(e, [j(`recoller.${fin}`, 'recolle')])
     expect(e.sait).toEqual(expect.arrayContaining(['passe-a-eau', 'indice.passages-sous-le-moulin']))
-    e = suivre(e, [...va('riviere.rive-ouest'), j('proposer-la-passe', 'une-passe')])
+    e = suivre(e, [...va('riviere.rive-ouest'), j('la-dispute'), j('proposer-la-passe', 'une-passe')])
     expect([e.faits['riviere.voie'], e.faits.barrage, e.faits['voisins.reconcilies'], e.faits['pont.etat']]).toEqual(['partagee', 'avec-passe', true, 'repare'])
     expect(viewValue(h, e, ctx, 'train.roule')).toBe(false)
     e = suivre(e, [{ type: 'dormir' }])
@@ -186,13 +190,13 @@ describe('parties types, jouées par le moteur', () => {
   })
 
   it('solution C : le radeau avec la corde du capitaine, puis le pont réparé quand même', () => {
-    const avecCorde: Action[] = [...PROLOGUE.slice(0, -2), ...va('village.place', 'port.quai', 'port.bout-du-quai'), j('lettre-du-filet', 'trouvee'), j('remettre.l8', 'donnee'), ...va('port.quai', 'village.place', 'village.poste'), j('tournee-finie', 'fini'), j('fin-du-prologue', 'dormir')]
+    const avecCorde: Action[] = [...PROLOGUE.slice(0, -2), ...va('village.place', 'port.quai', 'port.bout-du-quai'), j('lettre-du-filet', 'trouvee'), j('remettre.l8', 'donnee'), ...va('port.quai', 'village.place', 'village.poste'), j('tournee-finie', 'fini'), j('fin-du-prologue', 'ouvert', 'dormir')]
     let e = suivre(start(h, newGame(h, 'owl', 1), ctx), avecCorde)
     expect(e.sacoche).toContain('corde')
     e = suivre(e, [...va('village.place', 'riviere.rive-ouest', 'riviere.berge-aux-saules'), j('berge-aux-saules')])
     for (let i = 0; i < 4; i++) e = suivre(e, [j('poser-un-tronc', 'pose')])
     expect(listActions(h, e, ctx).some((a) => a.type === 'jouer' && a.moment === 'attacher-avec-des-lianes')).toBe(false)
-    e = suivre(e, [j('attacher-avec-la-corde', 'serre'), j('pousser-le-radeau', 'a-l-eau'), ...va('riviere.rive-est', 'riviere.berge-aux-saules', 'riviere.rive-ouest'), j('lire-la-notice')])
+    e = suivre(e, [j('attacher-avec-la-corde', 'serre'), j('pousser-le-radeau', 'a-l-eau'), ...va('riviere.rive-est', 'riviere.berge-aux-saules', 'riviere.rive-ouest'), j('la-dispute'), j('lire-la-notice')])
     for (let i = 0; i < 5; i++) e = suivre(e, [j('prendre-une-planche', 'prise'), j('poser-une-planche', 'bonne')])
     expect([e.faits.radeau, e.faits['pont.etat']]).toEqual(['au-ponton', 'repare'])
   })
@@ -245,8 +249,9 @@ describe('prêt pour l’écran : les fiches du prologue et du pont', () => {
     const e = suivre(start(h, newGame(h, 'owl', 1), ctx), PROLOGUE.slice(0, 3))
     const s = sceneOf(h, e, ctx)
     expect([s.lieu, s.personnages]).toEqual(['village.poste', ['barnabe']])
+    // Lot MM : le tableau d'enquête (absent jusqu'au matin d'après la tempête), le vieux meuble, la 2e lettre violette.
     // Lot TM : le grand plan de l'île (rangé jusqu'à la nuit de tempête) et la porte, d'où l'on part pendant les veilles.
-    expect(s.elements.map((x) => [x.id, x.etat, x.cases.length])).toEqual([['casier-de-tri', 'vide', 6], ['bureau', 'range', 0], ['plan-de-l-ile', 'range', 6], ['porte-de-la-poste', 'porte', 0]])
+    expect(s.elements.map((x) => [x.id, x.etat, x.cases.length])).toEqual([['casier-de-tri', 'vide', 6], ['tiroir-du-casier', 'ferme', 0], ['bureau', 'range', 0], ['plan-de-l-ile', 'range', 3], ['porte-de-la-poste', 'porte', 0], ['fenetre-de-la-poste', 'fenetre', 0], ['tableau-d-enquete', 'absent', 3], ['vieux-meuble', 'vieux-meuble', 0], ['lettre-par-terre', 'absente', 0]])
     expect(s.moments).toEqual([{ id: 'trier.l1', ancre: 'casier-de-tri' }, { id: 'colis-de-milo', ancre: 'barnabe' }])
     expect(s.sorties).toEqual([{ vers: 'village.place' }])
   })

@@ -1,5 +1,5 @@
 import { forceMoment } from './actions'
-import { evalCondition, newGame } from './etat'
+import { ARRIVAGE, evalCondition, newGame } from './etat'
 import { QUI_CASE } from './types'
 import type { Condition, Contexte, Effet, FaitDef, Histoire, Moment, Valeur, VersionTexte, VueDef } from './types'
 
@@ -89,6 +89,8 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
   if (!sets.lieux.has(h.depart.lieu)) err('depart', `lieu inconnu : ${h.depart.lieu}`)
   if (!moments.includes(h.depart.moment)) err('depart', `moment inconnu : ${h.depart.moment}`)
   const isTime = (cible: string) => sets.reperes.has(cible) || moments.includes(cible)
+  /** Les défis de l'histoire entière : un objet ou un arrivage du monde peut porter un texte d'une tranche suivante. */
+  const allDefis = new Map((jeu.entiere ?? h).defis.map((d) => [d.id, d]))
 
   // ─── Ce que les effets produisent (pour vérifier ce que les conditions citent) ───
   const emitters = new Map<string, Set<string>>() // événement → moments qui l'écrivent
@@ -98,14 +100,23 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
   const added = new Set<string>()
   const given = new Set<string>()
   const lower = (map: Map<string, number>, k: string, t: number) => map.set(k, Math.min(map.get(k) ?? Infinity, t))
-  const collect = (m: Moment, effets: Effet[] | undefined) => {
+  const arrivages = (jeu.entiere ?? h).arrivages ?? []
+  const distributeurs = new Set<string>()
+  const collect = (m: Moment, effets: Effet[] | undefined, viaArrivage = false) => {
     for (const e of effets ?? []) {
-      if ('si' in e) { collect(m, e.alors); collect(m, e.sinon) }
+      if ('si' in e) { collect(m, e.alors, viaArrivage); collect(m, e.sinon, viaArrivage) }
       else if ('evenement' in e) { emitters.set(e.evenement, (emitters.get(e.evenement) ?? new Set()).add(m.id)); lower(emitTranche, e.evenement, m.tranche) }
       else if ('apprendre' in e) lower(learnTranche, e.apprendre, m.tranche)
       else if ('mettre' in e) written.set(e.mettre, (written.get(e.mettre) ?? new Set()).add(e.a))
       else if ('ajouter' in e) added.add(e.ajouter)
       else if ('donner' in e) given.add(e.donner)
+      else if ('distribuer' in e && !viaArrivage) {
+        // Le moment qui distribue écrit l'événement d'arrivée, et tout ce que les arrivages changent.
+        emitters.set(ARRIVAGE, (emitters.get(ARRIVAGE) ?? new Set()).add(m.id))
+        lower(emitTranche, ARRIVAGE, m.tranche)
+        distributeurs.add(m.id)
+        for (const a of arrivages) collect(m, a.effets, true)
+      }
     }
   }
   for (const m of (jeu.entiere ?? h).moments) for (const p of m.pas) {
@@ -187,6 +198,8 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
     if ('lieu' in c) { if (!sets.lieux.has(c.lieu)) err(ou, `lieu inconnu : ${c.lieu}`); return }
     if ('moment' in c) { for (const m of c.moment) if (!moments.includes(m)) err(ou, `moment de la journée inconnu : ${m}`); return }
     if ('repere' in c) { if (!sets.reperes.has(c.repere)) err(ou, `repère inconnu : ${c.repere}`); return }
+    if ('jour' in c) { for (const j of c.jour) if (!h.temps.jours.includes(j)) err(ou, `nom de jour inconnu : ${j}`); return }
+    if ('arrivage' in c) { if (!arrivages.length) err(ou, 'attend un arrivage, mais l\u2019histoire n\u2019en a aucun'); return }
   }
 
   // ─── Effets ───
@@ -223,6 +236,11 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
         if (e.accompagne !== null && !sets.personnages.has(e.accompagne)) err(ou, `personnage inconnu : ${e.accompagne}`)
       } else if ('attendre' in e) {
         if (!isTime(e.attendre)) err(ou, `attente inconnue : ${e.attendre}`)
+      } else if ('distribuer' in e) {
+        if (!Number.isInteger(e.distribuer) || e.distribuer < 1) err(ou, `on distribue au moins un arrivage (ici ${e.distribuer})`)
+        if (!arrivages.length) err(ou, 'distribue des arrivages, mais l\u2019histoire n\u2019en a aucun')
+      } else if ('figer' in e) {
+        if (!allDefis.has(e.figer)) err(ou, `défi inconnu : ${e.figer}`)
       }
     }
   }
@@ -310,9 +328,25 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
     for (const o of r.objets ?? []) if (!jeu.vestiaire.includes(o) && !sets.objets.has(o)) err(`recompense ${r.id}`, `objet inconnu : ${o}`)
   }
   for (const m of h.melanges) if (!ID.test(m.id)) err(`melange ${m.id}`, 'identifiant invalide')
+  for (const o of h.objets) if (o.defi !== undefined && !allDefis.has(o.defi)) err(`objet ${o.id}`, `défi inconnu : ${o.defi}`)
+
+  // ─── Arrivages ───
+  const nomsArrivages = new Set<string>()
+  const distribue = (effets: Effet[]): boolean => effets.some((e) => 'distribuer' in e || ('si' in e && (distribue(e.alors) || distribue(e.sinon ?? []))))
+  for (const a of h.arrivages ?? []) {
+    const ou = `arrivage ${a.id}`
+    declare('arrivage', a.id, nomsArrivages)
+    nomsArrivages.add(a.id)
+    if (a.si) checkCondition(ou, a.si)
+    if (distribue(a.effets)) err(ou, 'un arrivage ne distribue pas d\u2019autres arrivages')
+    checkEffects(ou, a.effets, Number.MAX_SAFE_INTEGER)
+  }
+  if (arrivages.length && !distributeurs.size) err('arrivages', 'aucun moment ne les distribue')
 
   // ─── Moments ───
   const usedDefis = new Set<string>()
+  /** Défis « à remettre à un personnage » qu'un geste permet bien de remettre au bon. */
+  const remis = new Set<string>()
   const said: { ou: string; texte: string }[] = []
   for (const m of h.moments) {
     const ou = `moment ${m.id}`
@@ -328,7 +362,7 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
     let parceQue = false
     m.pas.forEach((p, i) => {
       if (p.t === 'a-ecrire') manques.push({ ou: `${ou} (tranche ${m.tranche})`, quoi: p.quoi })
-      if ((p.t === 'dit' || p.t === 'temps') && p.si) checkCondition(ou, p.si, m.tranche)
+      if ((p.t === 'dit' || p.t === 'temps' || p.t === 'defi') && p.si) checkCondition(ou, p.si, m.tranche)
       if (p.t === 'dit') {
         if (!sets.personnages.has(p.qui)) err(ou, `personnage inconnu : ${p.qui}`)
         if (p.parceQue) parceQue = true
@@ -350,11 +384,18 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
         if (m.auto) err(ou, 'un moment automatique ne demande ni geste ni choix')
         const options = p.t === 'geste' ? p.issues : p.options
         if (new Set(options.map((o) => o.id)).size !== options.length) err(ou, 'deux issues portent le même nom')
-        if (!options.some((o) => !('aide' in o && o.aide))) err(ou, 'aucune issue ne fait avancer')
+        if (!options.some((o) => !('aide' in o && o.aide))) {
+          // Un geste que rien ne fait avancer est un refus (pas la bonne personne, pas le bon endroit) :
+          // le moment s'arrête là sans rien changer, et se rejoue autant qu'on veut.
+          const autre = m.pas.some((q, j) => j !== i && (q.t === 'geste' || q.t === 'choix' || q.t === 'defi' || q.t === 'effets'))
+          if (p.t === 'choix') err(ou, 'aucune option ne fait avancer')
+          else if (m.fois !== 'repetable' || autre || i !== m.pas.length - 1) err(ou, 'aucune issue ne fait avancer : un refus est le dernier pas d\u2019un moment répétable, qui ne fait rien d\u2019autre')
+        }
         for (const o of options) {
           if (o.si) checkCondition(ou, o.si, m.tranche)
           if (o.effets?.length && i < lastInteractive) err(ou, `l\u2019issue ${o.id} change le monde avant la fin du moment`)
           checkEffects(ou, o.effets, m.tranche, m.scene)
+          if ('aEcrire' in o && o.aEcrire) manques.push({ ou: `${ou} (tranche ${m.tranche})`, quoi: o.aEcrire })
           if ('dit' in o && o.dit) {
             // QUI_CASE : le personnage de la case visée ; seulement pour un geste vers des cases.
             const parCase = o.dit.qui === QUI_CASE && p.t === 'geste' && !!h.elements.find((e) => e.id === p.sur)?.cases?.length
@@ -387,6 +428,14 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
             const bonnes = p.issues.filter((o) => !o.aide).map((o) => o.id)
             if (bonnes.length !== 1 || bonnes[0] !== a.bon) err(ou, `l\u2019issue qui fait avancer n\u2019est pas la bonne réponse du défi ${p.defi}`)
           }
+          if (a?.type === 'personnage') {
+            // La réponse se donne en choisissant à qui remettre : seul le bon personnage fait avancer, les autres refusent.
+            if (!personne) err(ou, `le défi ${p.defi} se répond en remettant à un personnage, pas à ${p.sur}`)
+            const avancent = p.issues.filter((o) => !o.aide).length
+            if (p.sur === a.valeur && avancent !== 1) err(ou, `remettre à ${p.sur} est la bonne réponse du défi ${p.defi} : il faut une issue qui fait avancer`)
+            if (p.sur !== a.valeur && avancent > 0) err(ou, `${p.sur} n\u2019est pas la bonne réponse du défi ${p.defi} : il ne peut que refuser`)
+            if (p.sur === a.valeur) remis.add(p.defi)
+          }
           if (a?.type === 'par-objet' && p.objet && !(p.objet in a.reponses)) err(ou, `le défi ${p.defi} n\u2019a pas de réponse pour ${p.objet}`)
           if (a?.type === 'par-objet' && p.objet && p.objet in a.reponses) {
             // L'enfant répond en visant une case : la bonne case existe, et le geste a une issue pour la bonne et une pour les autres.
@@ -417,6 +466,11 @@ export function verify(h: Histoire, jeu: Jeu): Rapport {
     if (a.type === 'choisir' && (a.bons.some((b) => !a.parmi.includes(b)) || a.combien > a.parmi.filter((x) => a.bons.includes(x)).length)) err(ou, 'les bons éléments ne sont pas tous dans le tas')
     if (a.type === 'un' && !a.parmi.includes(a.bon)) err(ou, 'la bonne réponse n\u2019est pas proposée')
     if (a.type === 'a-ecrire') manques.push({ ou: `${ou} (tranche ${d.tranche})`, quoi: a.quoi })
+    if (a.type === 'personnage') {
+      if (!sets.personnages.has(a.valeur)) err(ou, `personnage inconnu : ${a.valeur}`)
+      else if (!remis.has(d.id)) err(ou, `aucun geste ne permet de remettre à ${a.valeur}`)
+    }
+    if (a.type === 'ecrire-mot-dicte' && a.parmi && !a.parmi.some((x) => x.trim())) err(ou, 'aucun mot à dicter')
     // Un mot dicté n'a pas de texte à lire : la consigne est dite.
     if (a.type === 'ecrire-mot-dicte' && d.consigne === 'dite') continue
     for (const palier of ['P1', 'P3', 'P5'] as const) {

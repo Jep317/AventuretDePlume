@@ -14,7 +14,7 @@ export interface DicteeDuJeu {
 export type Surete = Record<string, Record<string, number>>
 
 /** Un mot à écrire sur une étiquette : un seul mot, sans espace ni trait d'union. */
-const single = (texte: string) => /^[^\s'’-]+$/.test(texte.trim())
+export const single = (texte: string) => /^[^\s'’-]+$/.test(texte.trim())
 
 /**
  * La liste des mots à dicter, dans l'ordre où les proposer.

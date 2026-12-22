@@ -7,6 +7,8 @@
 // Repère : celui des objets (atelier/objets/_halte.py) : voie le long de x, axe en z = -0,45, butoir en x = 1,5,
 // quai au nord de la voie ; le sol de la clairière en y = 0. Le même lointain que la rive ouest : la halte est en
 // x = +OX du repère de la rive ouest (riviere-relief.ts), à la hauteur de la voie.
+import { Color } from 'three'
+import { lointain, nappe, pente, ton } from './matieres'
 import { bruit, doux } from './relief'
 import { montagnes, SOMMET as SOMMET_RIVIERE } from './riviere-relief'
 
@@ -131,20 +133,31 @@ export function hauteur(x: number, z: number): number {
   return Math.max(y, MER - 3)
 }
 
-/** Les couleurs du terrain. */
-export function teinte(x: number, y: number, z: number, pente: number, b: number): string {
-  if (y < MER + 0.7 && z > 30) return b > 0.5 ? '#E6D7AA' : '#DCCB98'                     // la plage
+/** Les couleurs du terrain (charte des matières, README § 9 : nappes douces prises dans la palette, comme aux grottes). */
+export function teinte(x: number, y: number, z: number, p: number, b: number): Color {
+  const large = bruit(x + 40, z - 13, 7)                                                 // de grandes taches (7 m)
+  if (y < MER + 0.7 && z > 30) return lointain(nappe('sable', b, 1.5, 2.5), Math.hypot(x, z))   // la plage
   const dr = Math.abs(x - riviereX(z))
-  if (dr < riviereLargeur(z) / 2 + 0.05 && y < riviereNiveau(z)) return '#7E735C'
-  if (dr < riviereLargeur(z) / 2 + 1.2 && y < riviereNiveau(z) + 0.5) return b > 0.55 ? '#A99D86' : '#B9AD93'
+  if (dr < riviereLargeur(z) / 2 + 0.05 && y < riviereNiveau(z)) return nappe('terre', b, 0.4, 1)
+  if (dr < riviereLargeur(z) / 2 + 1.2 && y < riviereNiveau(z) + 0.5) return nappe('pierre', b, 1.6, 2.4)
   const [d, s] = distLigne(x, z, RUISSEAU)
-  if (d < LARGEUR_RUISSEAU / 2 + 0.25 && y < niveauRuisseau(s) + 0.15) return b > 0.5 ? '#9C927E' : '#8A8170'   // les galets du ruisseau
-  if (y > 46) return pente > 1.6 ? '#9FA3A6' : '#F3F5F7'
-  if (y > 28) return b > 0.5 ? '#8E8A84' : '#7F7B76'
-  if (pente > 0.9) return y > 6 ? (b > 0.5 ? '#8B8478' : '#7D766A') : (b > 0.5 ? '#8A6A48' : '#7A5C3D')
-  if (surChemin(x, z)) return b > 0.6 ? '#BFA27A' : '#CFB386'
-  if (y > 14) return b > 0.5 ? '#5C8C45' : '#4F7E3C'
-  // la clairière : herbe claire semée de fleurs (taches)
-  if (Math.hypot(x + 1, z + 1) < 14 && b > 0.8) return '#C9D46A'
-  return b > 0.62 ? '#6C9E45' : b < 0.25 ? '#8AB85A' : '#7FAF52'
+  if (d < LARGEUR_RUISSEAU / 2 + 0.25 && y < niveauRuisseau(s) + 0.15) return nappe('pierre', b, 1.3, 2.1)   // les galets du ruisseau
+  let k: Color
+  if (y > 46) k = p > 1.6 ? ton('pierre', 2.2) : nappe('neige', large, 2, 3)
+  else if (y > 28) k = nappe('pierre', large, 1, 2)
+  else if (surChemin(x, z)) k = nappe('terre', b, 2.2, 2.8)
+  else {
+    k = pente(large * 0.7 + b * 0.3, p, [0.85, 1.15, 1.2, 1.6])
+    if (y > 14) k.lerp(ton('herbe', 0.6), doux(14, 24, y) * 0.5 * (1 - doux(0.9, 1.2, p)))
+  }
+  return lointain(k, Math.hypot(x, z - 10))
+}
+
+/** Le quai de la halte, et le sol où Plume pose les pieds (le quai, sa rampe à l'est, sinon le terrain) : commun à la
+ *  rive est et au lendemain de la tempête. */
+export const QUAI = { x0: -5, x1: 1, z0: -2.6, z1: -1.0, y: 0.32 }
+export function solDeLaHalte(x: number, z: number): number {
+  if (x >= QUAI.x0 && x <= QUAI.x1 && z >= QUAI.z0 && z <= QUAI.z1) return QUAI.y
+  if (x > QUAI.x1 && x < 2.2 && z > -2.2 && z < -1.3) return QUAI.y * (1 - (x - QUAI.x1) / 1.2) + Math.max(0, hauteur(x, z)) * ((x - QUAI.x1) / 1.2)
+  return hauteur(x, z)
 }

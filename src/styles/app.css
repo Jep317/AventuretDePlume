@@ -2477,3 +2477,89 @@ button {
   display: flex;
   gap: 0.3rem;
 }
+
+/* Téléphone tenu debout : on demande de le tourner (src/components/Paysage.tsx). */
+.paysage {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 24px;
+  background: var(--sky);
+  text-align: center;
+  font-size: 1.6rem;
+}
+.paysage p {
+  margin: 0;
+}
+.paysage-telephone {
+  width: 74px;
+  height: 130px;
+  border: 7px solid var(--ink);
+  border-radius: 16px;
+  background: var(--card);
+  animation: paysage-tourne 2.6s ease-in-out infinite;
+}
+@keyframes paysage-tourne {
+  0%,
+  25% {
+    transform: rotate(0);
+  }
+  60%,
+  100% {
+    transform: rotate(-90deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paysage-telephone {
+    animation: none;
+    transform: rotate(-90deg);
+  }
+}
+.paysage .btn {
+  width: auto;
+  padding: 0 28px;
+  font-size: 1.3rem;
+}
+/* Téléphone couché : le niveau tient sans défiler, les activités à droite sous le doigt. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .level-screen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 14px;
+    align-items: center;
+  }
+  .level-screen > .topbar {
+    grid-column: 1 / -1;
+  }
+  .level-screen > .level-gauge {
+    grid-column: 1;
+  }
+  .level-screen > .level-actions {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+  }
+  .level-screen .level-actions .btn-xl {
+    height: 132px;
+    min-height: 0;
+  }
+  .play-screen.dictation {
+    grid-template-rows: auto auto auto auto 1fr;
+  }
+  .play-screen.dictation > .keyboard,
+  .play-screen.dictation > .next-zone {
+    grid-row: 2 / span 4;
+  }
+  .level-screen .plume-says .plume {
+    width: 70px;
+    height: 80px;
+  }
+  .level-screen .level-place svg {
+    max-height: 90px;
+  }
+}

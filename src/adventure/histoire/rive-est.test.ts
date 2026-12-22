@@ -27,7 +27,8 @@ function auPont(): Etat {
   let e = start(h, newGame(h, 'owl', 7), ctx)
   for (const a of search(h, ctx, { depuis: e, but: (x) => x.faits.prologue === 'fini', jourMax: 2 })!) e = play(h, e, ctx, a)
   if (e.lieu !== 'village.place') e = play(h, e, ctx, { type: 'aller', vers: 'village.place' })
-  return aller(e, 'riviere.rive-ouest')
+  // Les deux appels, puis la dispute entendue de près (revu 21/12) : les voies s'ouvrent.
+  return jouer(aller(e, 'riviere.rive-ouest'), 'la-dispute')
 }
 function reparer(e: Etat): Etat {
   e = jouer(e, 'lire-la-notice')
@@ -54,6 +55,15 @@ describe('la rive est : toutes les arrivées mènent à la halte', () => {
     expect(e.sacoche).toEqual(expect.arrayContaining(['lettre.gisele', 'lettre.anatole']))
     expect(evenements(e, 'halte.atteinte')).toBe(1)
     expect(evenements(e, 'riviere.traversee')).toBe(1)
+  })
+
+  it('Barnabé donne les deux lettres à la fin du prologue ; une partie d’avant les reçoit à la halte, une seule fois', () => {
+    const deux = (e: Etat) => e.sacoche.filter((o) => o in RIVE_EST.ADRESSES).sort()
+    expect(deux(auPont())).toEqual(['lettre.anatole', 'lettre.gisele'])
+    expect(deux(aLaHalte())).toEqual(['lettre.anatole', 'lettre.gisele'])
+    const ancienne = auPont()
+    ancienne.sacoche = ancienne.sacoche.filter((o) => !(o in RIVE_EST.ADRESSES))
+    expect(deux(parLesGrottes(ancienne))).toEqual(['lettre.anatole', 'lettre.gisele'])
   })
 
   it('par les grottes : de la lisière, le sentier mène à la halte ; la dispute reste ouverte', () => {
@@ -107,6 +117,9 @@ describe('la halte : la longue-vue, le poteau, le baromètre', () => {
     e = viser(e, 'pluie')
     expect(evenements(e, 'tempete.annoncee')).toBe(0)
     e = viser(e, 'tempete')
+    // Margot est au village : rien n'est annoncé tant que l'enfant n'a pas envoyé l'hirondelle.
+    expect(evenements(e, 'tempete.annoncee')).toBe(0)
+    e = viser(e, 'envoyee')
     expect([evenements(e, 'tempete.annoncee'), e.faits['plume.a-prevenu-margot']]).toEqual([1, true])
   })
 

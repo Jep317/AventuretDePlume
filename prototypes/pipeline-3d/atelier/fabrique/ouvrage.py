@@ -21,6 +21,7 @@ class Ouvrage:
     def __init__(self, ident, nom=None, image=512, voxel=0.004):
         self.id, self.nom = ident, nom or ident
         self.image, self.voxel = image, voxel
+        self.depliage = 78.0     # l'angle du dépliage ; plus petit si une zone de peau se replie sur elle-même dans l'image (taches)
         self.bones, self.hinges = {}, {}
         self.morceaux, self.coques = {}, []
         self.K, self.info = {}, {}
@@ -413,6 +414,12 @@ class Piece(Ouvrage):
         self.info = dict(souples=[])
 
     souple = Personnage.souple
+
+    def tasser(self, prend, dans, marge=0.004):
+        """Ce que la pièce recouvre et qui dépasserait (les plumes ébouriffées sous un pull, les doigts de pied dans
+        une botte) : les points de peau des formes `prend` du personnage (noms) sont ramenés à `marge` sous la surface
+        des formes `dans` de la pièce, tant qu'elle est portée. Le corps n'est pas changé : il revient quand on l'ôte."""
+        self.info.setdefault('tasse', []).append(dict(prend=[self.pour.part(n) for n in prend], dans=list(dans), marge=marge))
 
 
 class Objet(Ouvrage):

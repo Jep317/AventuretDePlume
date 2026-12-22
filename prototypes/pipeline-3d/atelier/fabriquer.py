@@ -3,6 +3,7 @@
 #   python atelier/fabriquer.py personnage barnabe            -> modele/barnabe/barnabe.{glb,png,json}
 #   python atelier/fabriquer.py piece bonnet_nuit barnabe     -> modele/barnabe/bonnet_nuit.{glb,png,json}
 #   python atelier/fabriquer.py objet pomme                   -> modele/objets/pomme.{glb,png,json}
+#   python atelier/fabriquer.py vestiaire beanie,boots plume -> modele/plume/vestiaire/beanie.{glb,json,rouge.png,…} (les objets du jeu ; « tout »)
 #   python atelier/fabriquer.py tout                          -> tout ce qui est décrit
 #
 # Sort avec le code 1 si le contrôle de fabrication trouve une erreur.
@@ -17,7 +18,7 @@ RACINE = os.path.dirname(ICI)
 from fabrique.atelier import fabriquer, log          # noqa: E402
 from fabrique.mouvements import bibliotheque         # noqa: E402
 
-PERSONNAGES = ['barnabe', 'plume', 'margot', 'ondine', 'rosalie', 'hector', 'capitaine', 'mila', 'milo', 'lucie', 'lucien', 'augustin', 'leo', 'lola', 'lili', 'lino', 'lulu', 'firmin', 'brindille', 'copeau', 'noisette', 'moka', 'berenice', 'perle', 'gisele', 'chevrette', 'anatole']
+PERSONNAGES = ['barnabe', 'plume', 'margot', 'ondine', 'rosalie', 'hector', 'capitaine', 'mila', 'milo', 'lucie', 'lucien', 'augustin', 'leo', 'lola', 'lili', 'lino', 'lulu', 'firmin', 'brindille', 'copeau', 'noisette', 'moka', 'berenice', 'perle', 'gisele', 'chevrette', 'anatole', 'pepin', 'pistache', 'boulon', 'gribouille', 'roussette', 'rubis', 'caramel', 'paillette']
 
 
 def personnage(nom):
@@ -34,6 +35,16 @@ def faire(genre, nom, pour=None):
         return fabriquer(a, os.path.join(RACINE, 'modele', pour), base=p)
     if genre == 'objet':
         return fabriquer(importlib.import_module(f'objets.{nom}').decrire(), os.path.join(RACINE, 'modele', 'objets'))
+    if genre == 'vestiaire':
+        # Un objet du vestiaire du jeu : une forme, une image par couleur (atelier/pieces/vestiaire/_jeu.py).
+        from pieces.vestiaire._jeu import TEINTES
+        p = personnage(pour)
+        m = importlib.import_module(f'pieces.vestiaire.{nom}')
+        a = m.decrire(p, TEINTES[m.COULEURS[0]])
+        a.info['couleurs'] = m.COULEURS
+        for c in m.COULEURS[1:]:
+            a.tenues[c] = {q.nom: q.color for q in m.decrire(p, TEINTES[c]).parts()}
+        return fabriquer(a, os.path.join(RACINE, 'modele', pour, 'vestiaire'), base=p)
     raise SystemExit(f'genre inconnu : {genre}')
 
 
@@ -55,6 +66,9 @@ if __name__ == '__main__':
         for f in sorted(os.listdir(os.path.join(ICI, 'objets'))):
             if f.endswith('.py') and not f.startswith('_'):
                 travaux.append(('objet', f[:-3], None))
+    elif args[0] == 'vestiaire':
+        noms = sorted(f[:-3] for f in os.listdir(os.path.join(ICI, 'pieces', 'vestiaire')) if f.endswith('.py') and not f.startswith('_')) if args[1] == 'tout' else args[1].split(',')
+        travaux += [('vestiaire', n, args[2]) for n in noms]
     else:
         travaux.append((args[0], args[1], args[2] if len(args) > 2 else None))
     rate = False

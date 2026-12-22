@@ -6,7 +6,18 @@
 //   - la dernière CONSIGNE (ce que l'enfant doit faire) se réentend au bouton haut-parleur ;
 //   - muette (#muet, robot) ou sans synthèse : la promesse est tenue après la durée estimée de la phrase.
 // Le temps est celui de la page (son horloge, accélérée par #vite) : la page appelle `image(dt)` à chaque image.
-// La règle du moteur (un texte à lire n'est jamais lu par la voix, sauf « lire ensemble ») est donnée par la page.
+// La mascotte qui joue à la place de Plume : la phrase dite est la sienne (src/heros-textes.ts), sa voix est celle de Plume
+// plus aiguë ou plus grave (VOIX_HEROS). La règle du moteur (un texte à lire n'est jamais lu par la voix, sauf « lire ensemble ») est donnée par la page.
+// VOIX ENREGISTRÉES (21/12) : chaque réplique connue a son fichier son (voix/<clé>.mp3, une voix et une émotion par
+// personnage, fabriquées à l'avance : outils/voix/) ; `voix/index.json` dit lesquelles existent. Une réplique sans
+// fichier, un fichier qui ne se joue pas, ou « lire ensemble » : la synthèse du navigateur, comme avant.
+
+import { HEROS, ROLE } from './heros'
+import { pourHeros } from './heros-textes'
+
+/** La hauteur de la voix de chaque mascotte : l'enregistrement de Plume joué plus vite (aigu) ou plus lentement (grave). */
+const VOIX_HEROS: Record<string, number> = { pistache: 0.93, boulon: 0.9, gribouille: 0.85, roussette: 1.05, rubis: 1.16, caramel: 1.09, paillette: 1.02 }
+const hauteur = (qui: string): number => (qui === ROLE ? VOIX_HEROS[HEROS] ?? 1 : 1)
 
 export interface ReglageVoix { pitch: number; rate: number }
 export interface OptionsVoix {
@@ -17,6 +28,43 @@ export interface OptionsVoix {
   /** Le rythme de parole d'un personnage (fiche.parole.rythme), pour estimer la durée. */
   rythme?: (qui: string) => number
 }
+/** La clé d'une réplique : FNV-1a 32 bits de « qui|texte » (la même que outils/voix/fabriquer.py). */
+export function cleReplique(qui: string, texte: string): string {
+  let h = 0x811c9dc5
+  const s = qui + '|' + texte
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 }
+  return h.toString(16).padStart(8, '0')
+}
+
+interface Enregistrement { fichier: string; duree: number }
+/** Les répliques enregistrées, chargées une fois (voix/index.json à côté de la page) ; vide si absent. */
+let enregistrees: Promise<Record<string, Enregistrement>> | null = null
+function chargerEnregistrees(): Promise<Record<string, Enregistrement>> {
+  if (new URLSearchParams(location.search).has('synthese') || location.hash.includes('synthese')) return Promise.resolve({})
+  enregistrees ??= fetch('voix/index.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))
+  return enregistrees
+}
+
+/**
+ * Un seul lecteur pour toute la page : sur iPhone, un lecteur « débloqué » par un toucher le reste ; un nouveau lecteur
+ * créé hors d'un toucher se tairait. Le premier toucher de la page le débloque (un son vide).
+ */
+let lecteurPage: HTMLAudioElement | null = null
+function lecteur(): HTMLAudioElement {
+  if (!lecteurPage) {
+    const a = new Audio()
+    lecteurPage = a
+    const debloquer = () => {
+      removeEventListener('pointerdown', debloquer, true)
+      if (a.src) return
+      a.src = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//OEwAAAAAAAAAAAAEluZm8AAAAPAAAABwAAA2AAVVVVVVVVVVVVVVVVVVVxcXFxcXFxcXFxcXFxcY6Ojo6Ojo6Ojo6Ojo6Oqqqqqqqqqqqqqqqqqqqqx8fHx8fHx8fHx8fHx8fj4+Pj4+Pj4+Pj4+Pj4///////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQEIAAAAAAAAANgmVBi7QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//NExAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExFMAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKYAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV'
+      a.play().catch(() => {})
+    }
+    addEventListener('pointerdown', debloquer, true)
+  }
+  return lecteurPage
+}
+
 export interface Parole { qui: string; texte: string; debut: number; fin: number | null }
 
 export class Voix {
@@ -29,10 +77,15 @@ export class Voix {
   private file: Promise<void> = Promise.resolve()
   private generation = 0          // couper() change de génération : ce qui attendait dans la file est oublié
 
-  constructor(readonly o: OptionsVoix) {}
+  private son: HTMLAudioElement | null = null
+
+  constructor(readonly o: OptionsVoix) {
+    if (!o.muet) void chargerEnregistrees()
+  }
 
   /** Durée estimée d'une phrase dite (secondes) : environ 14 caractères par seconde, plus vite si le rythme l'est. */
   estimer(qui: string, texte: string, lireEnsemble = false): number {
+    texte = pourHeros(texte)
     const r = (this.o.rythme?.(qui) ?? 1) * (this.o.reglages[qui]?.rate ?? 1) * (lireEnsemble ? 0.75 : 1)
     return Math.max(1.2, texte.length / 14 / r + 0.3)
   }
@@ -77,6 +130,7 @@ export class Voix {
   /** Coupe la voix et vide la file (la réplique en cours est tenue tout de suite). */
   couper(): void {
     if ('speechSynthesis' in window) speechSynthesis.cancel()
+    if (this.son) { this.son.pause(); this.son = null }
     const a = this.attente
     this.attente = null
     this.parle = null
@@ -85,7 +139,50 @@ export class Voix {
     a?.tenir()
   }
 
-  private direMaintenant(qui: string, texte: string, lireEnsemble: boolean): Promise<void> {
+  private async direMaintenant(qui: string, texte: string, lireEnsemble: boolean): Promise<void> {
+    const g = this.generation
+    const enr = !this.o.muet && !lireEnsemble && this.o.permis(texte, lireEnsemble) ? (await chargerEnregistrees())[cleReplique(qui, pourHeros(texte))] : undefined
+    if (g !== this.generation) return // coupée pendant le chargement
+    if (enr && (await this.jouer(qui, texte, enr))) return
+    if (g !== this.generation) return // coupée avant que le fichier parte
+    return this.synthese(qui, texte, lireEnsemble)
+  }
+
+  /** Joue le fichier d'une réplique ; rend false (rien n'a été dit) s'il ne se joue pas : la synthèse prend le relais. */
+  private jouer(qui: string, texte: string, enr: Enregistrement): Promise<boolean> {
+    const parle: Parole = { qui, texte, debut: this.horloge, fin: null }
+    const son = lecteur()
+    son.onended = son.onerror = null
+    son.src = 'voix/' + enr.fichier
+    son.volume = 1
+    const h = hauteur(qui)
+    son.preservesPitch = h === 1
+    son.defaultPlaybackRate = son.playbackRate = h
+    return new Promise<boolean>((rendre) => {
+      let parti = false
+      const fini = (ok: boolean) => {
+        if (this.son === son) this.son = null
+        if (this.attente?.tenir === tenir) this.attente = null
+        if (this.parle === parle) this.parle = null
+        parle.fin = this.horloge
+        rendre(ok)
+      }
+      const tenir = () => fini(parti)
+      son.onended = () => fini(true)
+      son.onerror = () => fini(parti)
+      this.son = son
+      // Secours si la fin ne vient pas : la durée du fichier, largement.
+      this.attente = { fin: this.horloge + enr.duree / h * 1.5 + 2, tenir }
+      if ('speechSynthesis' in window) speechSynthesis.cancel()
+      son.play().then(() => {
+        parti = true
+        parle.debut = this.horloge
+        this.parle = parle
+      }).catch(() => fini(false))
+    })
+  }
+
+  private synthese(qui: string, texte: string, lireEnsemble: boolean): Promise<void> {
     const estime = this.estimer(qui, texte, lireEnsemble)
     const parle: Parole = { qui, texte, debut: this.horloge, fin: null }
     this.parle = parle
@@ -100,10 +197,10 @@ export class Voix {
       // Sans voix : la durée estimée. Avec voix : la fin de la voix, ou le secours (largement au-delà de l'estimation).
       this.attente = { fin: this.horloge + (synthese ? estime * 1.8 + 2 : estime), tenir: fini }
       if (!synthese) return
-      const u = new SpeechSynthesisUtterance(texte)
+      const u = new SpeechSynthesisUtterance(pourHeros(texte))
       u.lang = 'fr-FR'
       const v = this.o.reglages[qui] ?? { pitch: 1, rate: 1 }
-      u.pitch = v.pitch
+      u.pitch = v.pitch * hauteur(qui) ** 2
       u.rate = v.rate * (lireEnsemble ? 0.75 : 1)
       u.onend = u.onerror = () => { if (this.parle === parle || this.attente?.tenir === fini) fini() }
       speechSynthesis.cancel()

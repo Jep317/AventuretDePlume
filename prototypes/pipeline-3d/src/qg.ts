@@ -7,6 +7,9 @@
 //     d'avance ; à la souris, ce qu'on survole s'éclaire un peu (règle de Jérémie, 21/12).
 //   - Lire de près : un mot d'aide (bande de liège) ou un petit mot d'appel (src/lire.ts).
 //   - Margot entre par la fenêtre (les battants s'ouvrent dans un coup de vent), reste en l'air, repart.
+//   - Les farces de la nuit (lot F5, src/qg-farces.ts) : bougie, parapluie, chapeau, volet, seau sous la fuite ; pour le
+//     plaisir, seulement quand l'enfant a la main (pilotée : entre deux veilles), jamais pendant une réplique, une
+//     lecture, un portrait tenu ni quand Margot est là. L'utile (portraits, plan, porte) est cherché d'abord.
 // Rien ne décide ici qui va où : ce sera le moteur (lot TM) ; la page dit seulement où chaque portrait est posé.
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import {
@@ -22,6 +25,8 @@ import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau
 import { Vivant, vivre } from './vie'
 import { EnVol } from './voler'
 import { aLEcran, PILOTEE, piloter } from './pilote'
+import { farcesOuvertes, lireFarces, monterFarces } from './farces'
+import { ANIMS_NUIT } from './qg-farces'
 import TRI from '../scene/tri.json'
 import POSTE from '../scene/poste.decor.json'
 import QG from '../scene/qg.decor.json'
@@ -29,9 +34,9 @@ import TEXTES from '../scene/qg.textes.json'
 import './page.css'
 import './gestes-pont.css'
 
-const GLB = import.meta.glob(['../modele/{barnabe,plume,margot}/{barnabe,plume,margot}.glb', '../modele/barnabe/platre.glb', '../modele/objets/{casier_tri,poste}.glb', '../modele/objets/{poste,qg}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{barnabe,plume,margot}/{barnabe,plume,margot}.png', '../modele/barnabe/platre.png', '../modele/objets/{casier_tri,poste}.png', '../modele/objets/{poste,qg}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{barnabe,plume,margot}/{barnabe,plume,margot}.json', '../modele/barnabe/platre.json', '../modele/objets/{casier_tri,poste}.json', '../modele/objets/{poste,qg}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{barnabe,plume,margot,berenice}/{barnabe,plume,margot,berenice}.glb', '../modele/barnabe/platre.glb', '../modele/objets/{casier_tri,poste}.glb', '../modele/objets/{poste,qg}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{barnabe,plume,margot}/{barnabe,plume,margot}.png', '../modele/berenice/berenice_nuit.png', '../modele/barnabe/platre.png', '../modele/objets/{casier_tri,poste}.png', '../modele/objets/{poste,qg}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{barnabe,plume,margot,berenice}/{barnabe,plume,margot,berenice}.json', '../modele/barnabe/platre.json', '../modele/objets/{casier_tri,poste}.json', '../modele/objets/{poste,qg}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const PORTRAITS = import.meta.glob('../modele/portraits/*.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
@@ -50,16 +55,20 @@ base.personnages = [
   ...base.personnages.filter((p) => p.id !== 'plume'),
   { id: 'plume', modele: 'plume', en: [-1.2, 1.58], lacet: -2.62 },
   { id: 'margot', modele: 'margot', en: [-3, -0.35], lacet: 1.57 },
+  // Bérénice vient s'abriter (lot CR3) : sur le seuil d'abord, puis au chaud près de la bougie.
+  { id: 'berenice', modele: 'berenice', en: [1.3, 0.02], lacet: -1.5708 },
 ]
 const DEF = ajouter(base, DECOR)
 const R = rendu($<HTMLCanvasElement>('#vue'))
 const T = await Tableau.monter(DEF, res)
 const poses = placer(T, DECOR)
-await R.habiller(T, (c) => PNG['../modele/' + c])
+// Cette nuit-là, Bérénice ne porte pas son châle violet (la 2e lettre violette garde son mystère) : outils/peau-de-nuit.py.
+await R.habiller(T, (c) => PNG['../modele/' + (c === 'berenice/berenice.png' ? 'berenice/berenice_nuit.png' : c)])
 const cam = new Camera(R)
 const M = (id: string) => T.meubles.get(id)!
 const plan = M('plan')
-const barnabe = T.persos.get('barnabe')!, plume = T.persos.get('plume')!, margot = T.persos.get('margot')!
+const barnabe = T.persos.get('barnabe')!, plume = T.persos.get('plume')!, margot = T.persos.get('margot')!, berenice = T.persos.get('berenice')!
+berenice.racine.visible = false
 
 // ─── Les vues ────────────────────────────────────────────────────────────────────────────────────────────────────────
 const VUES: Record<string, [number[], string, number?]> = {
@@ -69,6 +78,7 @@ const VUES: Record<string, [number[], string, number?]> = {
   fenetre: [[-0.2, 1.2, 1.05, -1.7, 1.1, -0.4], 'La fenêtre : dehors, la nuit', 50],
   barnabe: [[0.45, 1.0, 1.55, -0.6, 0.6, 0.3], 'Barnabé dans son fauteuil, la patte plâtrée', 42],
   porte: [[-0.35, 1.3, 1.15, 1.8, 1.0, 0.0], 'La porte de la poste : on part dans la nuit', 56],
+  seuil: [[-0.25, 0.95, 0.95, 1.4, 0.3, 0.0], 'Le seuil : quelqu\'un entre', 40],
 }
 let vueCourante = 'large'
 function cadrer(nom: string): void {
@@ -84,7 +94,8 @@ R.orbit.maxDistance = 9
 
 // ─── Les écrits : noms des lieux, mots des aides, petits mots d'appel (textes proposés, à relire) ────────────────────
 const PAPIER: Style = { matiere: 'papier', ecriture: 'imprimerie' }
-const AECRIRE = 'à écrire'
+// Les mots et les appels se lisent sur le grand plan de la page du moteur (lot CR3) ; ici, du papier blanc, jamais « à écrire ».
+const AECRIRE = ''
 const textes: Record<string, string> = {}
 for (const [id, nom] of Object.entries(TEXTES.lieux)) textes[`lieu.${id}`] = nom
 for (let k = 1; k <= 12; k++) textes[`mot.${k}`] = AECRIRE
@@ -146,6 +157,16 @@ function deplacer(p: Pion, dt: number, t: number): void {
   p.o.position.z = p.t < 1 ? p.o.position.z : p.vers.z + (pris ? 0.025 : 0)
 }
 
+// ─── Les farces de la nuit (lot F5) : déclarées dans qg.decor.json, animées par src/qg-farces.ts ─────────────────────
+// La flamme de la bougie brille d'elle-même (un matériau sans lumière : le survol des farces ne l'éteint pas).
+M('bougie.flamme').racine.traverse((m) => { const x = m as Mesh; if (x.isMesh) x.material = new MeshBasicMaterial({ map: (x.material as MeshStandardMaterial).map, color: '#FFE2A0' }) })
+let ventFarces = 0
+const farces = monterFarces((id) => T.meubles.get(id), R.monde, lireFarces(QG), { anims: ANIMS_NUIT, vent: () => ventFarces })
+/** La page du moteur dit quand l'enfant a la main (entre deux veilles) ; la page d'essai, toujours. */
+let mainLibre = !PILOTEE
+let quiParle: string | null = null
+const farcesLibres = () => farcesOuvertes({ parle: !!quiParle, defi: !$('#lecture-pres').hidden, geste: !!choisi, ailleurs: !mainLibre || margotLa })
+
 // ─── Ce qui se touche : les portraits, les lieux, les cases, les mots ────────────────────────────────────────────────
 interface Cible { nom: string; zone: Mesh; lueur: Mesh }
 const cibles: Cible[] = Object.entries(plan.fiche.zones!).map(([nom, z]) => {
@@ -194,13 +215,18 @@ function survoler(): void {
     porteSurvolee = surPorte
     porte.racine.traverse((m) => { const mat = (m as Mesh).material as MeshStandardMaterial | undefined; if (mat?.emissive) mat.emissive.set(surPorte ? '#2A1E0C' : '#000000') })
   }
-  canvas.style.cursor = (s && (s.pion || cibles.some((c) => c.lueur.visible))) || surPorte ? 'pointer' : ''
+  // Une farce, seulement si rien d'utile n'est sous la souris.
+  const farce = !s && !surPorte && farcesLibres() && farces.survoler(rayon)
+  if (!farce) farces.survoler(null)
+  canvas.style.cursor = (s && (s.pion || cibles.some((c) => c.lueur.visible))) || surPorte || farce ? 'pointer' : ''
 }
 /** Ce que fait un toucher : rend un nom pour le journal (et le robot). */
 const porte = M('porte')
 const porteTouchee = () => PILOTEE && porte.racine.visible && rayon.intersectObject(porte.racine, true).length > 0 && !rayon.intersectObjects([plan.racine, ...pions.map((p) => p.o.racine)], true).length
 async function toucher(): Promise<string> {
   if (!choisi && porteTouchee() && $('#lecture-pres').hidden) { window.scene?.surPorte?.(); return 'porte' }
+  // Pilotée (lot CR3) : le plan du mur ne se joue plus ici ; le toucher ouvre le grand plan à lire de la page du moteur.
+  if (PILOTEE) { if (plan.racine.visible && rayon.intersectObject(plan.racine, true).length) { window.scene?.surPlan?.(); return 'plan' } return 'rien' }
   const s = sous()
   if (!s) { choisi = null; return 'rien' }
   // Un portrait tenu, touché sur un portrait déjà posé : il rejoint ce lieu (les portraits d'un lieu couvrent son rond).
@@ -236,9 +262,11 @@ canvas.addEventListener('pointerup', async (e) => {
   appuiCanvas = null
   if (!a || Math.hypot(e.clientX - a.x, e.clientY - a.y) > 12) return
   versRayon(e.clientX, e.clientY)
-  const quoi = await toucher()
+  const libre = farcesLibres()                 // avant le toucher : un portrait tenu (un geste) n'ouvre pas les farces
+  let quoi = await toucher()
+  if (quoi === 'rien' && libre) { const fa = farces.toucher(rayon); if (fa) quoi = `farce : ${fa}` }
   journal.push(quoi)
-  if (quoi !== 'rien') $('#quoi').textContent = quoi.startsWith('pris') ? `${pions.find((p) => quoi.endsWith(p.id))!.nom} : où va-t-il ?` : VUES[vueCourante][1]
+  if (quoi !== 'rien' && !quoi.startsWith('farce')) $('#quoi').textContent = quoi.startsWith('pris') ? `${pions.find((p) => quoi.endsWith(p.id))!.nom} : où va-t-il ?` : VUES[vueCourante][1]
 })
 $('#j-ai-lu').onclick = () => void lecture.revenir()
 $('#rendre').onclick = () => { for (const p of pions) p.lieu = null; choisi = null; ranger() }
@@ -320,6 +348,8 @@ function battre(t: number, dt: number): void {
 const v = (x: number, y: number, z: number) => new Vector3(x, y, z)
 const vieMargot = new Vivant(margot, { graine: 11, repertoire: [], calme: 99 })
 const vol = new EnVol(margot, vieMargot)
+// La fenêtre est étroite : elle la passe les ailes repliées (voler.ts, passages ; comme à la double porte du jour).
+vol.passages = [{ centre: v(-1.62, 1.15, -0.35), rayon: 0.45 }]
 margot.racine.visible = false
 let margotLa = false
 async function margotEntre(): Promise<void> {
@@ -340,6 +370,18 @@ $('#margot').onclick = () => void margotEntre()
 
 // ─── Vivre ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const viePlume = new Vivant(plume, { graine: 3 }), vieBarnabe = new Vivant(barnabe, { graine: 5, repertoire: [], calme: 99 })
+const vieBerenice = new Vivant(berenice, { graine: 17, repertoire: [], calme: 99 })
+/** Où est Bérénice : sur le seuil (elle vient d'entrer) ou au chaud dans la pièce. */
+let bereniceOu: 'seuil' | 'chaud' | null = null
+function placerBerenice(ou: 'seuil' | 'chaud' | null): void {
+  bereniceOu = ou
+  berenice.racine.visible = !!ou
+  if (!ou) return
+  const [x, z, lacet] = ou === 'seuil' ? [1.2, 0.05, -1.25] : [0.5, -0.12, 0.45]
+  berenice.racine.position.set(x, 0, z)
+  berenice.racine.rotation.y = lacet
+  berenice.racine.updateMatrixWorld(true)
+}
 const centrePlan = () => plan.racine.localToWorld(new Vector3(-0.1, 0.95, 0.05))
 let horloge = 0
 function poser(t: number, dt: number): void {
@@ -348,7 +390,11 @@ function poser(t: number, dt: number): void {
   viePlume.image(dt)
   vivre(plume, viePlume, { t, regard, humeur: estNuit ? { triste: 0.1 } : {} })
   vieBarnabe.image(dt)
-  vivre(barnabe, vieBarnabe, { t, regard, humeur: { triste: 0.15 } })
+  vivre(barnabe, vieBarnabe, { t, regard: quiParle === 'berenice' && berenice.racine.visible ? berenice.versMonde(berenice.position('head')) : regard, humeur: { triste: 0.15 } })
+  if (berenice.racine.visible) {
+    vieBerenice.image(dt)
+    vivre(berenice, vieBerenice, { t, regard: barnabe.versMonde(barnabe.position('head')), humeur: { content: 0.3 }, bouche: quiParle === 'berenice' ? 0.25 + 0.25 * Math.sin(t * 11) : 0 })
+  }
   if (margot.racine.visible) {
     vieMargot.image(dt)
     vol.image(dt)
@@ -357,6 +403,10 @@ function poser(t: number, dt: number): void {
   }
   for (const p of pions) deplacer(p, dt, t)
   animer(poses, t)
+  // Le vent des farces : les rafales de la nuit ; quand Margot est là, le volet est poussé grand ouvert (hors de son chemin).
+  const ventVise = margotLa || margot.racine.visible ? 1 : estNuit ? Math.max(0, Math.sin(t * 0.55)) ** 3 : 0
+  ventFarces += (ventVise - ventFarces) * Math.min(1, dt * 3)
+  farces.image(t, dt)
   battre(t, dt)
   if (estNuit) pluie.image(dt, Math.max(0, Math.sin(t * 0.55)) * 0.8 + 0.3)
   eclairer(t)
@@ -372,7 +422,7 @@ $('#mesures').innerHTML = `<p><b>La poste, quartier général de la nuit</b></p>
   <table><tr><th>Objet</th><th>Triangles</th><th>Poids</th><th>Fabrication</th></tr>
   ${lignes.map(([fi, o]) => `<tr><td>${fi.nom}</td><td>${fi.mesures.triangles}</td><td>${Math.round(o / 1024)} ko</td><td>${fi.controle.erreurs.length ? 'à reprendre' : 'propre'}</td></tr>`).join('')}
   <tr><td>${Object.keys(PORTRAITS).length} portraits</td><td></td><td>${Math.round(kPortraits)} ko</td><td></td></tr></table>
-  <p>Aucun mot n'est peint : les noms des lieux sont proposés (à relire), les mots des aides et les appels sont « à écrire ».</p>`
+  <p>Aucun mot n'est peint : les noms des lieux sont proposés (à relire), les mots des aides et les appels se lisent dans la page de la nuit.</p>`
 
 nuit(!params.has('jour'))
 cadrer(params.get('vue') ?? 'large')
@@ -399,6 +449,8 @@ function ecran(nom: string): [number, number] | null {
 }
 declare global { interface Window { essai: unknown } }
 window.essai = {
+  /** Avance l'image de `s` secondes (horloge figée en `x` : pas d'éclair), sans rendre (pour les captures des farces). */
+  avancer(s: number, x = 3) { R.renderer.setAnimationLoop(null); for (let i = 0; i < Math.round(s * 30); i++) poser(x, 1 / 30) },
   voir(x: number, vue: string) { R.renderer.setAnimationLoop(null); if (vue) cadrer(vue); for (let i = 0; i < 30; i++) poser(x, 1 / 30); R.renderer.render(R.monde, R.camera) },
   camera(px: number, py: number, pz: number, tx: number, ty: number, tz: number) { R.cadrer([px, py, pz, tx, ty, tz]); R.renderer.render(R.monde, R.camera) },
   option(o: string, on: boolean) { if (o === 'nuit') nuit(on); if (o === 'margot') { margot.racine.visible = on; margot.racine.position.set(-1.2, 1.18, 0.05); vol.planer() } if (o === 'ouvert') ouvrirVers = ouverture = on ? 1.15 : 0 },
@@ -408,6 +460,11 @@ window.essai = {
   margot: () => margotEntre(),
   etat: () => ({ nuit: estNuit, choisi: choisi?.id ?? null, lieux: Object.fromEntries(pions.map((p) => [p.id, p.lieu])), immobiles: pions.every((p) => p.t >= 1), lecture: !$('#lecture-pres').hidden, margot: margotLa, ouverture, journal }),
   visibles: () => poses.filter((p) => p.o.racine.visible).map((p) => p.d.id ?? p.d.objet),
+  /** Les farces (lot F5, outils/farces-robot.cjs) : noms, jouées, ouvertes ; où toucher chacune ; les choses utiles et leur place. */
+  farces: () => ({ noms: farces.noms, jouees: farces.jouees(), ouvertes: farcesLibres() }),
+  ouFarce: (nom: string) => { const p = farces.milieu(nom).project(R.camera); if (Math.abs(p.x) > 0.95 || Math.abs(p.y) > 0.95 || p.z > 1) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
+  poses: () => Object.fromEntries(([['porte', porte.racine], ['plan', plan.racine], ...pions.map((p) => [`pion.${p.id}`, p.o.racine])] as [string, Object3D][]).map(([n, o]) => [n, o.getWorldPosition(new Vector3()).toArray().map((x) => x.toFixed(3)).join()])),
+  jouerFarce: (nom: string) => farces.jouer(nom),
 }
 
 // ─── La nuit jouée (lot TJ) : la page pilotée par nuit.html, qui tient le moteur ─────────────────────────────────────
@@ -426,41 +483,66 @@ async function margotArrive(): Promise<void> {
 const VITE_P = params.has('vite') ? 0.15 : 1
 const pause = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000 * VITE_P))
 if (PILOTEE) {
-  // Deux petits ronds posés sur l'image : regarder le plan, regarder la porte (rien ne dit quoi faire).
+  // Un petit rond posé sur l'image : regarder la porte (le plan se rouvre par le bouton de la page du moteur, ou en le touchant).
+  // Le coin bas droit reste libre pour II (src/pause.ts) ; 🗺️ est à gauche de ce rond (src/nuit.css).
   const vues = document.createElement('div')
   vues.className = 'vues-pilote'
-  vues.innerHTML = '<button data-v="plan" aria-label="Le plan">🗺️</button><button data-v="porte" aria-label="La porte">🚪</button>'
-  Object.assign(vues.style, { position: 'fixed', right: 'max(12px, env(safe-area-inset-right))', bottom: 'max(12px, env(safe-area-inset-bottom))', display: 'flex', gap: '8px', zIndex: '6' })
+  vues.innerHTML = '<button data-v="porte" aria-label="La porte">🚪</button>'
+  Object.assign(vues.style, { position: 'fixed', right: 'calc(max(12px, env(safe-area-inset-right)) + 60px)', bottom: 'max(12px, env(safe-area-inset-bottom))', display: 'flex', gap: '8px', zIndex: '6' })
   vues.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
-    Object.assign(b.style, { width: '48px', height: '48px', borderRadius: '24px', border: '0', fontSize: '20px', background: 'rgba(255,250,240,.82)', boxShadow: '0 2px 8px rgba(40,25,10,.25)', cursor: 'pointer', padding: '0' })
-    b.onclick = () => cadrer(b.dataset.v!)
+    Object.assign(b.style, { width: '56px', height: '56px', borderRadius: '28px', border: '0', fontSize: '26px', background: 'rgba(255,250,240,.9)', boxShadow: '0 2px 8px rgba(40,25,10,.25)', cursor: 'pointer', padding: '0' })
+    b.onclick = () => cadrer(vueCourante === 'porte' ? 'large' : b.dataset.v!)
   })
   document.body.append(vues)
+  // Les portraits ne sont plus au mur : ils sont dans la bande du grand plan.
+  for (const p of pions) p.o.racine.visible = false
+  async function margotRepart(): Promise<void> {
+    if (!margotLa) return
+    ouvrirVers = 1.15
+    await vol.vers([margot.racine.position.clone(), v(-1.3, 1.12, -0.3), v(-1.95, 1.18, -0.35), v(-2.5, 1.25, -0.4)], 1.2)
+    vol.poser()
+    margot.racine.visible = false
+    ouvrirVers = 0
+    margotLa = false
+  }
   piloter({
-    regler(e) {
-      const matin = e.moment === 'matin'
-      if (estNuit === matin) nuit(!matin)
-      if (matin) montrer(poses, 'matin')
-      const presents = new Set(e.presents as string[])
-      const lieux = e.lieux as Record<string, string | null>
-      for (const p of pions) {
-        p.o.racine.visible = presents.has(p.id)
-        p.lieu = lieux[p.id] ?? null
-        if (choisi === p && !p.o.racine.visible) choisi = null
+    async regler(e) {
+      if (e.margot === 'part') return margotRepart()
+      if (typeof e.moment === 'string') {
+        const matin = e.moment === 'matin'
+        if (estNuit === matin) nuit(!matin)
+        if (matin) montrer(poses, 'matin')
+        for (const p of pions) p.o.racine.visible = false
       }
-      ranger()
+      // Margot n'est plus là (on revient d'une veille) : sans attendre son vol.
+      if (e.margot === false && margotLa) { vol.poser(); margot.racine.visible = false; ouvrirVers = 0; margotLa = false }
+      if (typeof e.berenice === 'boolean' && e.berenice !== berenice.racine.visible) placerBerenice(e.berenice ? 'chaud' : null)
       if (typeof e.vue === 'string') cadrer(e.vue)
     },
     async temps(montre) {
       if (montre.startsWith('à la poste, la lampe')) { cadrer('large'); await pause(2.4) }
-      else if (montre.startsWith('Mila et Milo')) { cadrer('mots'); await pause(2.6) }
+      else if (montre.startsWith('on frappe')) { cadrer('porte'); await pause(1.6) }
+      else if (montre.startsWith('la porte s’ouvre')) { placerBerenice('seuil'); cadrer('seuil'); await pause(2.2) }
+      else if (montre.startsWith('Mila et Milo')) { placerBerenice('chaud'); cadrer('large'); await pause(2.6) }
       else if (montre.startsWith('sur la porte, un mot des loirs')) await pause(1.8)
-      else if (montre.startsWith('Margot entre par la fenêtre') || montre.startsWith('le vent faiblit')) { cadrer('large'); await margotArrive(); await pause(0.6) }
+      else if (montre.startsWith('Margot entre par la fenêtre')) { cadrer('large'); await margotArrive(); await pause(0.6) }
+      else if (montre.startsWith('le vent faiblit')) { placerBerenice('chaud'); cadrer('large'); await margotArrive(); await pause(0.6) }
+      else if (montre.startsWith('Bérénice sort')) { placerBerenice('seuil'); cadrer('seuil'); await pause(2); placerBerenice(null); await pause(0.6); cadrer('large') }
       else if (montre.startsWith('au matin')) { cadrer('large'); await pause(2.4) }
       else await pause(1.4)
     },
-    parle(qui) { if (qui === 'plume') void viePlume.jouer('oui', 0.7) },
-    etat: () => (window.essai as { etat(): unknown }).etat(),
-    ecran: (nom) => nom === 'porte' ? aLEcran(porte.racine.localToWorld(new Vector3(0, 1.0, 0)), R.camera, canvas) : ecran(nom),
+    parle(qui) {
+      quiParle = qui
+      // Celui qui parle est à l'image (Jérémie, 22/12 : Barnabé parlait hors du cadre). Firmin et Augustin ne sont pas
+      // dans la pièce : on les entend derrière la porte.
+      // Quand l'enfant a la main (une relance), il regarde où il veut : l'image ne bouge pas.
+      if (mainLibre) { if (qui === 'plume') void viePlume.jouer('oui', 0.7); return }
+      if (qui === 'firmin' || qui === 'augustin') { if (vueCourante !== 'porte') cadrer('porte') }
+      else if (qui === 'berenice' && bereniceOu === 'seuil') { if (vueCourante !== 'seuil') cadrer('seuil') }
+      else if (qui && vueCourante !== 'large') cadrer('large')
+      if (qui === 'plume') void viePlume.jouer('oui', 0.7) },
+    farces(on) { mainLibre = on; if (!on) farces.survoler(null) },
+    etat: () => ({ ...(window.essai as { etat(): Record<string, unknown> }).etat(), berenice: berenice.racine.visible, vue: vueCourante }),
+    ecran: (nom) => nom === 'porte' ? aLEcran(porte.racine.localToWorld(new Vector3(0, 1.0, 0)), R.camera, canvas) : nom === 'plan' ? aLEcran(plan.racine.localToWorld(new Vector3(0, 0.95, 0.03)), R.camera, canvas) : ecran(nom),
   })
 }

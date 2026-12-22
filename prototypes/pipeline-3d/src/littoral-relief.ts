@@ -3,6 +3,8 @@
 // basse, mouillé sous la laisse de haute mer), une côte qui monte en collines, la montagne au loin ; la mer monte et
 // descend (src/eau.ts, Maree). Mesures communes avec l'atelier (atelier/objets/_ponton.py) : y = 0 le dessus des
 // planches ; haute mer à -0,32 (le niveau du quai), basse mer à -1,35.
+import { Color } from 'three'
+import { lointain, nappe, pente, ton } from './matieres'
 import { bruit, doux } from './relief'
 
 export const EAU_HAUTE = -0.32
@@ -17,16 +19,23 @@ function pics(x: number, z: number, liste: [number, number, number, number][]): 
   return Math.max(0, y)
 }
 
-/** La teinte commune : sable mouillé (sous la laisse de haute mer), sable sec, herbe, terre et roche, neige. */
-export function teinteLittoral(x: number, y: number, z: number, pente: number, b: number, chemin = false): string {
-  if (y < EAU_HAUTE - 0.02) return pente > 0.9 ? (b > 0.5 ? '#6F6A5E' : '#625D52') : b > 0.55 ? '#B9A57A' : b < 0.2 ? '#8C7A55' : '#A8956B'  // l'estran
-  if (y < EAU_HAUTE + 0.35 && pente < 0.9) return b > 0.5 ? '#E6D7AA' : '#DCCB98'          // le sable sec, en haut de plage
-  if (y > 46) return pente > 1.6 ? '#9FA3A6' : '#F3F5F7'
-  if (y > 26) return b > 0.5 ? '#8E8A84' : '#7F7B76'
-  if (pente > 1.1) return y > 6 ? (b > 0.5 ? '#8B8478' : '#7D766A') : (b > 0.5 ? '#8A8170' : '#7A7262')    // falaise, roche
-  if (chemin) return b > 0.6 ? '#BFA27A' : '#CFB386'
-  if (y > 14) return b > 0.5 ? '#5C8C45' : '#4F7E3C'
-  return b > 0.62 ? '#6C9E45' : b < 0.25 ? '#8AB85A' : '#7FAF52'
+/** La teinte commune (charte des matières, README § 9 : nappes douces prises dans la palette, comme aux grottes) :
+ * sable mouillé (sous la laisse de haute mer), sable sec, herbe, terre puis pierre selon la pente, roche, neige. */
+export function teinteLittoral(x: number, y: number, z: number, p: number, b: number, chemin = false): Color {
+  const large = bruit(x + 40, z - 13, 7)                                                   // de grandes taches (7 m)
+  const loin = (k: Color) => lointain(k, Math.hypot(x, z))
+  if (y < EAU_HAUTE - 0.02) return loin(p > 0.9 ? nappe('pierre', b, 0.4, 1.1) : nappe('sable', b * 0.6 + large * 0.4, 0, 1).lerp(ton('terre', 1.6), 0.3))   // l'estran, mouillé
+  if (y < EAU_HAUTE + 0.35 && p < 0.9) return loin(nappe('sable', b, 2, 3))                // le sable sec, en haut de plage
+  let k: Color
+  if (y > 46) k = p > 1.6 ? ton('pierre', 2.2) : nappe('neige', large, 2, 3)              // la neige
+  else if (y > 26) k = nappe('pierre', large, 1, 2)                                       // la roche
+  else if (chemin) k = nappe('terre', b, 2.2, 2.8)                                         // le chemin : un ton de terre
+  else {
+    // herbe, terre puis pierre selon la pente (falaises de roche) ; en hauteur, l'herbe fonce d'un demi-ton
+    k = pente(large * 0.7 + b * 0.3, p, [0.8, 1.05, 1.1, 1.45])
+    if (y > 14) k.lerp(ton('herbe', 0.6), doux(14, 24, y) * 0.5 * (1 - doux(0.9, 1.2, p)))
+  }
+  return loin(k)
 }
 
 // ─── Le ponton du port ──────────────────────────────────────────────────────────────────────────────────────
@@ -55,7 +64,7 @@ export function hauteurPonton(x: number, z: number): number {
   const pres = Math.min(doux(qx0 - 3, qx0, x), doux(qz0 - 3, qz0, z), 1 - doux(qz1, qz1 + 3, z))
   return y * (1 - pres) + 0.02 * pres
 }
-export const teintePonton = (x: number, y: number, z: number, pente: number, b: number): string => teinteLittoral(x, y, z, pente, b)
+export const teintePonton = (x: number, y: number, z: number, pente: number, b: number): Color => teinteLittoral(x, y, z, pente, b)
 
 // ─── La crique de la plage est ───────────────────────────────────────────────────────────────────────────────
 // La mer est devant (+z), la terre derrière (-z). Une petite crique : une plage en arc entre deux avancées de rochers ;
@@ -86,4 +95,4 @@ export function hauteurPlage(x: number, z: number): number {
   if (surCheminPlage(x, z, 0.3)) y -= 0.12
   return y
 }
-export const teintePlage = (x: number, y: number, z: number, pente: number, b: number): string => teinteLittoral(x, y, z, pente, b, surCheminPlage(x, z))
+export const teintePlage = (x: number, y: number, z: number, pente: number, b: number): Color => teinteLittoral(x, y, z, pente, b, surCheminPlage(x, z))

@@ -371,7 +371,7 @@ def fabriquer(o, out, base=None, mouvements=None):
             vs.append(pc['verts'])
             fs.append(pc['faces'] + n0)
             n0 += len(pc['verts'])
-        uv = deplier(scene, lot[0]['nom'], np.concatenate(vs), np.concatenate(fs), 66.0 if any(pc.get('qui') is not None for pc in lot) else 78.0,
+        uv = deplier(scene, lot[0]['nom'], np.concatenate(vs), np.concatenate(fs), 66.0 if any(pc.get('qui') is not None for pc in lot) else o.depliage,
                      'CONCAVE' if o.genre == 'personnage' else 'AABB')   # serré pour un personnage (40 s), rapide pour le reste
         l0, l1 = lot[0]['f0'] * 3, lot[-1]['f1'] * 3
         UV[l0:l1, 0] = ((uv[:, 0] * 0.98 + 0.01) + col) / NP
@@ -561,9 +561,17 @@ def renseignements(o):
         r['taille'] = round(float(max(p.c[1] + p.r[1] for p in o.parts('tete') if p.k == 'e')), 4)
     if o.genre == 'piece':
         r['pour'], r['emplacement'] = o.pour.id, o.emplacement
+        if 'couleurs' in i:
+            r['couleurs'] = i['couleurs']
+        if 'tasse' in i:
+            r['tasse'] = [dict(prend=[q.volume() for q in t['prend']], dans=[q.volume() for q in t['dans']], marge=t['marge']) for t in i['tasse']]
+        if 'plie' in i:
+            r['plie'] = [dict(os=x['os'], axe=L(x['axe']), angle=round(float(x['angle']), 4)) for x in i['plie']]
         r['osEnPlus'] = {nom: dict(tete=L(b['tete']), bout=L(b['bout']), parent=b['parent']) for nom, b in o.bones.items() if nom not in o.pour.bones}
     if o.genre == 'objet':
         r['prises'], r['appuis'], r['pose'] = i['prises'], i['appuis'], i['pose']
+        if i.get('luisant') is not None:
+            r['luisant'] = i['luisant']            # une matière mouillée (la boue) : sa rugosité à l'écran (src/rendu.ts)
         if i.get('etiquettes'):
             r['etiquettes'] = i['etiquettes']
         if i.get('decor'):

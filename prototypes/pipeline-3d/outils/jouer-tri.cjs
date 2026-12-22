@@ -3,9 +3,12 @@
 // d'appel direct au moteur). D'abord l'entrée de Plume (plan large, R9 dit par le moteur), puis la sacoche tendue : il la touche et attend qu'elle soit portée. Pour chaque lettre : d'abord une mauvaise case (pour voir l'aide), puis
 // la bonne. Il vérifie que le moteur avance comme prévu et prend des captures.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-tri.cjs [--captures dossier] [--taille 1280x720] [--erreurs N] [--vite 3]
+// HEROS=pistache devant la commande : une mascotte à la place de Plume (outils/heros.cjs).
 const { chromium } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
+const { toucherLesFarces } = require('./farces-robot.cjs')
+const { lisible } = require('./lire-de-pres.cjs')
 
 const args = process.argv.slice(2)
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
@@ -17,9 +20,12 @@ fs.mkdirSync(dossier, { recursive: true })
 ;(async () => {
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
   const p = await b.newPage({ viewport: { width: w, height: h } })
+  await require('./sonde.cjs')(p, 'tri')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
-  await p.goto('file://' + path.resolve(__dirname, '../dist-tri/tri.html') + '#vite=' + val('--vite', '3') + '&muet')
+  const { adresse, choisir } = require('./heros.cjs')          // HEROS=pistache : une mascotte joue
+  await choisir(p)
+  await p.goto(adresse('tri', path.join(__dirname, '../dist-tri/tri.html')) + '#vite=' + val('--vite', '3') + '&muet')
   // Ce que la page dit et montre, relevé en route (le prologue vivant : répliques du moteur, cible qui brille ; plus de doigt).
   await p.waitForFunction(() => window.tri && window.tri.etat, null, { timeout: 120000 })
   await p.evaluate(() => { window.__vu = { bulles: [], brille: 0 }; setInterval(() => { const e = window.tri.etat(); if (e.bulle && window.__vu.bulles.at(-1) !== e.bulle) window.__vu.bulles.push(e.bulle); window.__vu.brille = Math.max(window.__vu.brille, e.brille) }, 40) })
@@ -31,6 +37,9 @@ fs.mkdirSync(dossier, { recursive: true })
     await p.mouse.click(o.x, o.y)
   }
   const bilan = []
+  // Les farces de la poste (lot F1) : ouvertes seulement quand rien ne se passe (avant la sacoche, entre deux répliques).
+  const ouvertes = await p.waitForFunction(() => window.tri.farces().ouvertes, null, { timeout: 30000 }).then(() => true, () => false)
+  bilan.push(ouvertes ? await toucherLesFarces(p, 'tri', { minimum: 2, lieu: 'poste' }) : 'farces de la poste : fermées 30 s d\'affilée au début du tri (la sacoche, puis les cases : un geste guidé, un défi), comme voulu')
   // La sacoche : tendue, touchée, prise, portée.
   const e0 = await p.evaluate(() => window.tri.etat())
   if (e0.moment !== 'la-sacoche') throw new Error(`la page commence à « ${e0.moment} », pas à la sacoche`)
@@ -45,11 +54,13 @@ fs.mkdirSync(dossier, { recursive: true })
     await p.waitForFunction(() => window.tri.etat().pret, null, { timeout: 60000 })
     const bonne = await p.evaluate(() => window.tri.bonne())
     const cases = await p.evaluate(() => window.tri.cases())
+    bilan.push(await lisible(p, 'tri', 6, 'casier'))
     await capture(`lettre${lettre}-tenue`)
     for (let k = 0; k < erreurs; k++) {
       const fausse = cases.find((c) => c !== bonne && !c.startsWith(bonne.slice(0, 2)))
       await toucher(fausse)
       await p.waitForFunction(() => window.tri.etat().pret, null, { timeout: 60000 })
+      await lisible(p, 'tri', 6, 'casier après une erreur')
       const e = await p.evaluate(() => window.tri.etat())
       bilan.push(`lettre ${lettre} : case « ${fausse} » touchée, aides ${e.aides}`)
       await capture(`lettre${lettre}-aide${e.aides}`)

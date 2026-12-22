@@ -10,16 +10,20 @@
     <meta name="claude:search" content="Le prologue de l'aventure de Plume en 3D, joué d'un bout à l'autre et en plein écran : la traversée en mer avec Ondine et l'arrivée au quai, la poste (la sacoche et le tri au casier), puis la tournée du village jusqu'au choix du soir, et le lendemain le pont du moulin à réparer avec Augustin.">
   </head>
   <body>
+    <div id="tout">
     <div id="scene"></div>
     <div id="carte" class="ecran">
       <div class="boite">
         <p class="titre">Les aventures de Plume</p>
+        <p id="phrase" hidden></p>
         <button id="aller" disabled>Le bateau arrive…</button>
       </div>
     </div>
     <div id="outils">
       <button id="maison" title="Retour à l'île de Plume" aria-label="Retour à l'île de Plume">🏠</button>
+      <button id="ambiance" hidden title="Musique et ambiance (les voix restent)" aria-label="Musique et ambiance" aria-pressed="true">🎵</button>
       <button id="plein" title="Plein écran" aria-label="Plein écran">⛶</button>
+    </div>
     </div>
     <script type="module" src="/src/jouer.ts"></script>
   </body>

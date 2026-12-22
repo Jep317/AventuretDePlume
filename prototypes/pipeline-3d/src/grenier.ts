@@ -6,7 +6,7 @@
 // La page (pont.ts) mène le puzzle : ce qui se touche, le moteur qui juge, les paroles. Rien ne brille d'avance.
 import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshStandardMaterial, Quaternion, TorusGeometry, Vector3, type WebGLRenderer } from 'three'
 import { ajouter, lire, placer } from './decor'
-import { monterFarces, type Farces } from './grenier-farces'
+import { monterFarcesGrenier, type Farces } from './grenier-farces'
 import { monterGrenier, type MondeGrenier } from './grenier-monde'
 import { ecrire } from './lire'
 import type { Zone } from './navigation'
@@ -33,7 +33,7 @@ export interface LieuGrenier {
   zoneCase(debut: string): Zone
   /** La trappe du plancher, par où Plume monte et redescend. */
   trappe: { en: [number, number]; zone: Zone }
-  /** Le bric-à-brac qui fait des farces au toucher (juste pour le plaisir, hors du puzzle) : src/grenier-farces.ts. */
+  /** Le bric-à-brac qui fait des farces au toucher (juste pour le plaisir, hors du puzzle) : src/farces.ts et grenier-farces.ts. */
   farces: Farces
   image(t: number): void
 }
@@ -51,7 +51,7 @@ export async function monterGrenierJeu(R: Rendu, res: Ressources, png: (c: strin
   R.monde.add(groupe)
   const M = (id: string) => T.meubles.get(id) ?? T.objets.get(id)
   const monde = monterGrenier(R, M, groupe)
-  const farces = monterFarces(M, groupe)
+  const farces = monterFarcesGrenier(M, groupe)
   let tPrec = 0
   const cadre = M('cadre')!
   const places = (M('grenier')!.fiche as unknown as { places: Record<string, { en: [number, number]; lacet: number }> }).places
@@ -97,10 +97,12 @@ export async function monterGrenierJeu(R: Rendu, res: Ressources, png: (c: strin
 }
 
 /** Écrit les mots du puzzle : les débuts sur les bandes du cadre (imprimerie, sur le bois), les fins sur les morceaux
- *  (le vieux plan est écrit à la main : en attachée, comme le dit le défi). */
-export function ecrireMots(renderer: WebGLRenderer, G: LieuGrenier, paires: [string, string][]): void {
+ *  (le vieux plan est écrit à la main : en attachée, comme le dit le défi). Rend les débuts, à lire de près. */
+export function ecrireMots(renderer: WebGLRenderer, G: LieuGrenier, paires: [string, string][]): Map<string, Mesh> {
+  const debuts = new Map<string, Mesh>()
   for (const [fin, debut] of paires) {
-    ecrire(renderer, G.cadre, G.caseDe(debut), debut, { matiere: 'bois', ecriture: 'imprimerie' }, 1)
+    debuts.set(debut, ecrire(renderer, G.cadre, G.caseDe(debut), debut, { matiere: 'bois', ecriture: 'imprimerie' }, 1, paires.map(([, d]) => d)))
     ecrire(renderer, G.morceau(fin), 'fin', fin, { matiere: 'papier', ecriture: 'attachee' }, 1)
   }
+  return debuts
 }

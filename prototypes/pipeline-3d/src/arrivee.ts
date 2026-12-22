@@ -27,13 +27,20 @@ import { plaque, poser } from './etiquette'
 import { entre, lisse } from './gestes'
 import { depart as cheminDe, lireLieu, Navigation, type ObjetLieu, type Touchable } from './navigation'
 import { Personnage, type Couche } from './personnage'
+import { monterIle, monterMer } from './ile-monde'
 import { octets, rendu } from './rendu'
+import { avantLaCasquette } from './vestiaire'
 import { SortirMontrer, T as SORTIR } from './sortir'
 import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, placer as placerDecor } from './decor'
+import { farcesOuvertes, lireFarces, monterFarces, UTILES } from './farces'
+import { ANIMS_PORT } from './port-farces'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Tenir } from './tenir'
+import { avance, enRoute, type Trajet } from './envolee'
 import { GRAND, PETIT, Sautiller, Vivant, dureeSaut, sauter, vivre, type FormeSaut } from './vie'
 import { Voix } from './voix'
+import { Ambiance } from './ambiance'
+import { Droles } from './drole'
 import { EnVol, PapiersAuVent } from './voler'
 import './page.css'
 import './tri.css'
@@ -42,8 +49,10 @@ import './arrivee.css'
 const GLB = import.meta.glob(['../modele/{plume/plume,margot/margot,ondine/ondine}.glb', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.glb', '../modele/objets/{quai,ile}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const PNG = import.meta.glob(['../modele/{plume/plume,margot/margot,ondine/ondine}.png', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.png', '../modele/objets/{quai,ile}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{plume/plume,margot/margot,ondine/ondine}.json', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.json', '../modele/objets/{quai,ile}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+import MINIATURES from '../modele/ile/miniatures.glb?inline'
 // Le décor du quai et de la mer (lot A) : autour de la zone de jeu, jamais jugé ; « scene: mer » pour l'ouverture.
-const DECOR = lireDecor((await import('../scene/quai.decor.json')).default)
+const DECOR_JSON = (await import('../scene/quai.decor.json')).default
+const DECOR = lireDecor(DECOR_JSON)
 const DEF0 = (await import('../scene/arrivee.json')).default as unknown as DefTableau
 // Le quai tel que la navigation commune le connaît (src/navigation.ts) : à la fin, l'enfant y touche le chemin de la poste.
 const LIEU_QUAI = lireLieu((await import('../scene/quai.lieu.json')).default)
@@ -72,6 +81,7 @@ await f.load()
 const CIEL = '#CFE7F3'
 const canvas = $<HTMLCanvasElement>('#vue')
 const R = rendu(canvas, true)
+avantLaCasquette()                               // Plume ne la reçoit qu'au soir de la tournée
 R.monde.background = new Color(CIEL)
 R.monde.fog = new Fog(CIEL, 20, 70)
 R.camera.far = 150
@@ -91,15 +101,34 @@ const EAU = -0.32
 // Le décor : au quai, ou en mer (le quai disparaît, le bateau est au large, l'île au loin).
 const decors = placerDecor(T, DECOR)
 const decorQuai: Object3D[] = [T.meubles.get('decor')!.racine, caisses.racine, ...decors.filter((x) => x.d.scene !== 'mer').map((x) => x.o.racine)]
-const decorMer: Object3D[] = decors.filter((x) => x.d.scene === 'mer').map((x) => x.o.racine)
+const decorMer: Object3D[] = decors.filter((x) => x.d.scene === 'mer' && x.d.objet !== 'quai_mer').map((x) => x.o.racine)
+for (const x of decors) if (x.d.scene === 'mer') x.o.racine.visible = false
+// Les farces du quai (lot F1, src/farces.ts et port-farces.ts) : le crabe, le poisson, la canne… pour le plaisir, quand
+// rien d'autre ne se passe : jamais en mer, pendant une réplique, la lecture de la lettre, un geste, ni dans le noir.
+const farces = monterFarces((id) => T.meubles.get(id) ?? T.objets.get(id), R.monde, lireFarces(DECOR_JSON), { anims: ANIMS_PORT })
 const peint = (c: string) => new MeshStandardMaterial({ color: c, roughness: 0.9 })
-const ileD = decors.find((x) => x.d.scene === 'mer' && x.d.objet === 'quai_ile')
-const ileBase = ileD ? new Vector3(ileD.d.en[0], 0, ileD.d.en[1]) : new Vector3(0, 0, -28)
-const ile = (): Vector3 => ileD ? ileD.o.position.clone() : ileBase.clone()
+// L'île entière (22/12, src/ile-monde.ts, plan : src/ile-plan.ts) : les vrais lieux du jeu en petit, à leur place. Le bateau
+// met le cap sur le port ; l'origine de l'île est le pont du moulin, à droite du port.
+const ileMonde = await monterIle(await octets(MINIATURES))
+const ILE = new Vector3(7, EAU, -54)
+/** Le cap du bateau : droit vers la côte, devant le port. */
+const CAP = new Vector3(0, 0, -1)
+R.monde.add(ileMonde.groupe)
+// La mer jusqu'à l'horizon (la mer du décor du quai s'arrête à 60 m, avec un bord qui se voyait : cachée ici).
+const large = monterMer()
+large.groupe.position.y = EAU - 0.03
+R.monde.add(large.groupe)
+/** Le port, là où l'île est maintenant : ce que Plume et Ondine regardent. */
+const ile = (): Vector3 => ileMonde.groupe.position.clone().add(new Vector3(-6, 0, 6))
 
 function montrerScene(s: 'mer' | 'quai'): void {
   for (const o of decorQuai) o.visible = s === 'quai'
   for (const o of decorMer) o.visible = s === 'mer'
+  ileMonde.groupe.visible = large.groupe.visible = s === 'mer'
+  // En mer, l'air est clair : on voit jusqu'à la montagne ; au quai, la brume ferme le fond comme avant.
+  Object.assign(R.monde.fog as Fog, s === 'mer' ? { near: 45, far: 190 } : { near: 20, far: 70 })
+  R.camera.far = s === 'mer' ? 400 : 150
+  R.camera.updateProjectionMatrix()
   margot.racine.visible = s === 'quai'
 }
 
@@ -111,7 +140,9 @@ const lacetMargot = margot.racine.rotation.y
 const amarre = bateau.position.clone()
 const surCaisse = (() => {
   const a = caisses.appui('dessus')
-  return new Vector3(a.centre[0], a.hauteur, a.centre[1]).applyQuaternion(caisses.tour).add(caisses.position)
+  // 11 cm vers le bord libre : au milieu, l'aile de Margot qui gesticule entrait de 5 cm dans la haute caisse voisine
+  // (sonde des traversées, 22/12). Ses pattes restent sur la caisse (17 cm de dessus de chaque côté du milieu).
+  return new Vector3(a.centre[0] + 0.11, a.hauteur, a.centre[1]).applyQuaternion(caisses.tour).add(caisses.position)
 })()
 // Sur le pont (repère du bateau, x vers la proue) : Plume à l'avant ; Ondine à sa place de barreuse (fiche du bateau).
 const A_L_AVANT = new Vector3(0.62, -0.1, 0.02)      // la place de Plume du tableau contrôlé d'Ondine (ondine-barre.json)
@@ -158,6 +189,9 @@ const VUES: Record<string, Vue> = {
   ouvre: [0.2, 2.9, 6.2, 0.0, 0.0, -1.2],             // le port en entier : le décor, la mer, le lointain
   bateau: [-0.25, 1.05, 0.9, -0.2, 0.35, -1.55],       // le bateau accosté : Ondine et Plume se disent au revoir
   large: [0.6, 2.4, 5.4, -0.1, 0.1, -1.0],
+  // Le bateau qui accoste, vu de la droite par-dessus l'épaule de Margot : il sort de derrière la cabane (de face,
+  // vue « large », la cabane cachait Plume tout le temps de l'approche ; contrôle des cadrages, 22/12).
+  accoste: [3.6, 2.4, 0.4, -1.4, 0.4, -1.5],
   port: [-1.2, 2.0, 4.6, 0.2, 0.2, -1.2],
   details: [-0.5, 1.3, 3.0, -2.0, 0.35, 0.4],          // le coin du pêcheur, à gauche
   details2: [1.0, 1.3, 3.0, 2.3, 0.45, -0.2],          // le côté de la poste, à droite
@@ -175,9 +209,9 @@ function vueBateau(v: number[]): Vue {
 const MER: Record<string, number[]> = {
   // Réglées pour le bateau agrandi du lot E (2,4 m) : Ondine à la barre en x -0,82, Plume à l'avant en x 0,62.
   large: [-5.2, 2.6, 4.6, 3, 0.2, -0.6],
-  ile: [-5.0, 2.2, 3.6, 10, 1.6, 2.6],                  // l'île en entier : le phare sur son îlot, le port, le village, la rivière, la montagne
+  ile: [-7.2, 1.4, 2.0, 0, 1.87, 1.75],                 // l'île en entier, derrière les deux de dos : le phare, le port, le village, la rivière, la montagne
   ondine: [-1.05, 0.95, 2.15, -0.35, 0.5, 0.1],       // Ondine à la barre, Plume à droite
-  epaule: [-0.2, 1.2, -0.35, 8, 0.8, 0.9],             // par-dessus l'épaule de Plume : l'île
+  epaule: [-1.0, 0.42, 0.6, 4, 0.78, 0.85],             // par-dessus l'épaule de Plume : l'île
   deux: [-0.1, 1.05, 3.0, -0.1, 0.5, 0.1],            // les deux, de côté
   enfant: [1.75, 0.95, 1.6, 0.62, 0.6, 0],            // Plume tournée vers l'enfant
 }
@@ -218,6 +252,10 @@ const voix = new Voix({
   permis: (texte, ensemble) => mayBeSpoken(H, texte, ensemble),
   rythme: (qui) => T.persos.get(qui)?.fiche.parole?.rythme ?? 1,
 })
+// ─── L'ambiance et la musique (src/ambiance.ts) : la mer, le port, les bruits de ce que l'on voit ─────────────
+const son = new Ambiance({ muet: params.has('muet'), parle: () => !!voix.parle })
+son.charger(['mer', 'port', 'musique-traversee', 'musique-arrivee', 'mouette-1', 'mouette-2', 'mouette-3', 'accoste', 'saut', 'ailes', 'rafale'])
+const MOUETTES = ['mouette-1', 'mouette-2', 'mouette-3']
 /** Une réplique : la bulle, la voix, et la bouche de celui qui parle ; tenue quand elle est dite. */
 async function dire(qui: string, texte: string, o: { consigne?: boolean } = {}): Promise<void> {
   const n = partie
@@ -258,7 +296,7 @@ R.monde.add(papiers.groupe)
 
 interface EtatPerso {
   /** un déplacement en cours (sauts) et son instant */
-  trajet: { s: Sautiller | null; saut?: { de: Vector3; a: Vector3; f: FormeSaut }; t: number; tenir?: () => void } | null
+  trajet: { s: Trajet | null; saut?: { de: Vector3; a: Vector3; f: FormeSaut }; t: number; tenir?: () => void } | null
   lacet: number
   lacetVise: number
   regard: () => Vector3
@@ -284,10 +322,12 @@ const lacetVers = (de: Vector3, vers: Vector3) => Math.atan2(vers.x - de.x, vers
 function placerBateau(): void {
   if (scene === 'mer') {
     bateau.position.set(0, Math.sin(horloge * 1.1) * 0.02, 0)
-    bateau.racine.rotation.set(Math.sin(horloge * 0.8) * 0.025, Math.atan2(-(ileBase.z), ileBase.x), Math.sin(horloge * 0.6) * 0.012)
+    bateau.racine.rotation.set(Math.sin(horloge * 0.8) * 0.025, Math.PI / 2, Math.sin(horloge * 0.6) * 0.012)
     // C'est la mer qui vient : tout ce qui est en mer recule vers le bateau (l'île grossit, l'eau défile).
-    const dir = new Vector3(ileBase.x, 0, ileBase.z).normalize()
-    animerDecor(decors, horloge, (p) => (p.d.scene === 'mer' ? [-dir.x * avanceBateau, -dir.z * avanceBateau] : [0, 0]))
+    animerDecor(decors, horloge, (p) => (p.d.scene === 'mer' ? [-CAP.x * avanceBateau, -CAP.z * avanceBateau] : [0, 0]))
+    ileMonde.groupe.position.copy(ILE).addScaledVector(CAP, -avanceBateau)
+    ileMonde.image(horloge)
+    large.image(horloge, avanceBateau)
   } else {
     const k = lisse(accoste)
     bateau.position.set(amarre.x - 2.6 * (1 - k), amarre.y + Math.sin(horloge * 1.3) * 0.008, amarre.z)
@@ -303,7 +343,7 @@ function jouerPlume(dt: number): void {
   let accroupi = 0
   const tr = P.trajet
   if (tr) {
-    tr.t += dt
+    tr.t += tr.s ? avance(tr.s, dt) : dt
     if (tr.s) {
       const a = tr.s.a(tr.t)
       plume.racine.position.copy(a.pos)
@@ -394,7 +434,7 @@ async function ouverture(n: number): Promise<void> {
   scene = 'mer'
   montrerScene('mer')
   surBateau = true
-  const proue = Math.atan2(-ileBase.z, ileBase.x) + Math.PI / 2        // le lacet « face à la proue »
+  const proue = Math.PI         // le lacet « face à la proue »
   P.lacet = P.lacetVise = proue
   P.regard = versIle
   P.humeur = { content: 0.5 }
@@ -406,8 +446,11 @@ async function ouverture(n: number): Promise<void> {
   // Plan large : la mer, le bateau, l'île au loin ; la caméra glisse doucement le long du bateau.
   cam.poser(vueBateau(MER.large))
   noir = 1
+  son.fond({ mer: 0.5 })
+  void son.musique('musique-traversee', 0.5)
   await fondu(0)
   await cam.aller(vueBateau(MER.ile), 3.5)
+  await attendre(1.6)                                  // le temps de regarder l'île
   encore(n)
   // Ondine, à la barre, montre l'île (M1) ; Plume se retourne vers elle.
   await cam.aller(vueBateau(MER.ondine), 1.4)
@@ -466,11 +509,13 @@ async function ouverture(n: number): Promise<void> {
   await replique('M7')
   encore(n)
   await attendre(0.6)
-  // Ondine rêve de partir loin, puis met le cap sur le port (M8).
+  // Ondine répond (M7a), puis rêve de partir loin et met le cap sur le port (M8).
   ondine.regard = versIle
   tourner(P, versOndine())
   P.regard = () => ondine.tete()
   await cam.aller(vueBateau(MER.deux), 1.0)
+  encore(n)
+  await replique('M7a')
   encore(n)
   await replique('M8')
   encore(n)
@@ -478,14 +523,18 @@ async function ouverture(n: number): Promise<void> {
   tourner(P, proue)
   P.regard = versIle
   void cam.aller(vueBateau(MER.ile), 3.5)
-  vite = 3
-  await attendre(3.2)
+  vite = 4
+  // Le grand moment : la musique s'ouvre avec l'île, et porte l'image jusqu'au quai ; les premières mouettes.
+  son.fond({ mer: 0.7 })
+  void son.musique('musique-arrivee', 0.6)
+  son.semer([{ noms: MOUETTES, chaque: [5, 10], volume: 0.3, dans: 1.5 }])
+  await attendre(3.6)
   encore(n)
   await fondu(1)
   encore(n)
   vite = 0.15
 }
-let vite = 0.15                  // la vitesse du bateau en mer (m/s) : l'île est à 28 m, on en fait une vingtaine
+let vite = 0.15                  // la vitesse du bateau en mer (m/s) : la côte est à 42 m, on en fait une quinzaine
 
 // ─── 1. Le quai ──────────────────────────────────────────────────────────────
 async function arriveeAuPort(n: number): Promise<void> {
@@ -503,17 +552,20 @@ async function arriveeAuPort(n: number): Promise<void> {
   M.regard = () => tete(plume)
   M.humeur = { content: 0.6 }
   cam.poser(VUES.ouvre)
+  son.fond({ port: 0.6 })
+  son.semer([{ noms: MOUETTES, chaque: [9, 20], volume: 0.35, dans: 3 }])
   await fondu(0)
   await cam.aller(VUES.port, 2.5)
   encore(n)
   // Le bateau glisse vers le quai ; Margot le voit, sursaute et bat des ailes ; Plume salue.
-  const glisse = (async () => { for (let t = 0; t < 2.6; t += 1 / 30) { accoste = t / 2.6; await attendre(1 / 30); encore(n) } accoste = 1 })()
-  void cam.aller(VUES.large, 3)
+  const glisse = (async () => { for (let t = 0; t < 2.6; t += 1 / 30) { accoste = t / 2.6; await attendre(1 / 30); encore(n) } accoste = 1; void son.bruit('accoste', { volume: 0.5, cote: -0.3 }) })()
+  void cam.aller(VUES.accoste, 2)
   await attendre(0.6)
   encore(n)
   M.humeur = { content: 1 }
   await vieMargot.jouer('sursauter')
   void vieMargot.jouer('battre')
+  void son.bruit('ailes', { volume: 0.35, cote: 0.2 })
   P.humeur = { content: 0.8 }
   await viePlume.jouer('saluer')
   await glisse
@@ -537,6 +589,7 @@ async function arriveeAuPort(n: number): Promise<void> {
   surBateau = false
   tourner(P, lacetQuai)
   await deplacer(P, { s: null, saut: { de, a: quai.clone(), f: GRAND }, t: 0 })
+  void son.bruit('saut', { volume: 0.5 })
   encore(n)
   // Elle regarde autour d'elle : la caméra fait le tour des détails du port.
   P.regard = () => quai.clone().add(new Vector3(Math.sin(horloge * 0.9) * 1.6, 0.4, -0.6))
@@ -555,6 +608,7 @@ async function arriveeAuPort(n: number): Promise<void> {
   encore(n)
   tourner(M, lacetMargot)
   await attendre(0.3)
+  void son.musique(null, 0, 4)          // l'histoire reprend : la musique s'en va si elle joue encore
 }
 
 // ─── Le moteur ───────────────────────────────────────────────────────────────
@@ -576,6 +630,7 @@ function noter(s: string): void {
 async function commencer(): Promise<void> {
   const n = ++partie
   voix.couper()
+  son.couper()
   for (const a of attentes) a.tenir()
   attentes = []
   memoire.clear()
@@ -694,6 +749,7 @@ async function jouerReplique(n: number, cle: string, ensuite: readonly { t: stri
     $('#texte-lettre').textContent = texte
     $('#lecture').hidden = false
     lecture = true
+    son.calme(true)
     await replique('R7')
   } else if (cle === 'R8') {
     P.humeur = { content: 1 }
@@ -723,6 +779,7 @@ async function attendreLecture(n: number): Promise<void> {
   clearTimeout(signe)
   encore(n)
   $('#reentendre').hidden = true
+  son.calme(false)
   // Plume range la lettre ; la caméra revient au quai.
   sortirVers = 0
   void cam.aller(VUES.quai, 1.6)
@@ -746,6 +803,7 @@ $('#continuer').onclick = () => {
  */
 async function coupDeVent(n: number): Promise<void> {
   void cam.aller(VUES.vent, 1.6)
+  void son.bruit('rafale', { volume: 0.7, cote: 0.3 })
   const pm = margot.racine.position.clone()
   const vent = papiers.lancer([new Vector3(3.0, 1.3, 0.6), new Vector3(1.5, 1.7, 1.0), new Vector3(0.0, 1.4, 0.6), new Vector3(-0.8, 1.9, -0.4), new Vector3(0.6, 2.3, -1.6), new Vector3(3.2, 2.6, -3.2)], 2.2, 0.3)
   P.regard = () => papiers.groupe.children.find((m) => m.visible)?.getWorldPosition(new Vector3()) ?? tete(margot)
@@ -759,6 +817,7 @@ async function coupDeVent(n: number): Promise<void> {
   // Elle s'envole : un bond, puis au-dessus du quai, puis vers le village derrière les lettres.
   M.regard = () => margot.racine.position.clone().add(new Vector3(1, 0.3, -1))
   P.regard = () => tete(margot)
+  void son.bruit('ailes', { volume: 0.55, cote: 0.3 })
   await volMargot.vers([pm, pm.clone().add(new Vector3(0.15, 0.5, -0.1)), new Vector3(1.4, 1.4, -0.8), new Vector3(2.6, 1.9, -2.0), new Vector3(4.2, 2.4, -3.5)], 1.6)
   encore(n)
   volMargot.poser()
@@ -779,7 +838,7 @@ const decorDe = (nom: string): ObjetLieu | undefined => {
 const VERS_POSTE = 'village.place'          // le chemin du quai qui monte au village, où est la poste
 let touche: ((t: Touchable) => void) | null = null
 
-/** L'enfant touche le panneau ou la rue ; Plume y va en petits sauts ; fondu. */
+/** L'enfant touche le panneau ou la rue ; Plume y va en voletant ; fondu. */
 async function versLaPoste(n: number): Promise<void> {
   etape = 'chemin'
   P.humeur = { content: 1 }
@@ -796,11 +855,14 @@ async function versLaPoste(n: number): Promise<void> {
   etape = 'depart'
   noter("l'enfant a touché le chemin de la poste")
   P.regard = () => plume.racine.position.clone().add(new Vector3(2, 0.6, 0))
-  await deplacer(P, { s: new Sautiller(cheminDe(t, plume.racine.position)), t: 0 })
+  // Elle passe entre le poteau et les paniers en voletant, pour aller vite (Jérémie, 22/12) ; sans ailes, des sauts vifs.
+  await deplacer(P, { s: enRoute(cheminDe(t, plume.racine.position, 0.45), plume, viePlume, { vole: true, maniere: 'voleter', bas: 0.45 }), t: 0 })
   encore(n)
   await fondu(1)
   encore(n)
 }
+// Le verrou commun des farces : au quai seulement, ni réplique, ni lettre à lire, ni geste, ni départ, ni noir.
+const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: lecture, geste: sortirT >= 0 || etape === 'depart' || etape === 'fin', noir, ailleurs: scene !== 'quai' })
 // Toucher (le doigt ou la souris) ; à la souris seulement, le survol éclaire un peu et met la main.
 const rayon = new Raycaster()
 let appui: { x: number; y: number } | null = null
@@ -808,19 +870,35 @@ const versRayon = (e: PointerEvent) => {
   const r = canvas.getBoundingClientRect()
   rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
 }
+/** Margot, à toucher pour rire quand elle est posée (src/drole.ts). */
+const droles = new Droles(() => (vieMargot.libre ? [['margot', { b: margot, vie: vieMargot }]] : []))
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
-  canvas.style.cursor = nav.survoler(touche ? rayon : null) ? 'pointer' : ''
+  const n = nav.survoler(touche ? rayon : null)
+  const fa = farces.survoler(!n && farcesLibres() ? rayon : null)
+  const d = !n && !fa && farcesLibres() && droles.survoler(rayon)
+  canvas.style.cursor = n || fa || d ? 'pointer' : ''
 })
-canvas.addEventListener('pointerleave', () => { nav.survoler(null); canvas.style.cursor = '' })
+canvas.addEventListener('pointerleave', () => { nav.survoler(null); farces.survoler(null); canvas.style.cursor = '' })
 canvas.addEventListener('pointerup', (e) => {
-  if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8 || !touche) return
+  if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)
-  const t = nav.toucher(rayon)
-  if (!t) return
-  const f = touche
+  // L'utile d'abord (le chemin de la poste) ; la farce seulement si le doigt n'a rien trouvé.
+  let t = touche ? nav.toucher(rayon) : null
+  if (!t) {
+    const fa = farcesLibres() ? farces.toucher(rayon) : null
+    if (fa) return noter(`farce : ${fa}`)
+    t = touche ? nav.aCote(rayon) : null           // le doigt juste à côté de ce que l'histoire attend
+    if (!t) {
+      // Margot touchée pour rire (src/drole.ts), quand elle est posée.
+      const r = farcesLibres() ? droles.toucher(rayon) : null
+      if (r) void dire(r.qui, r.texte)
+      return
+    }
+  }
+  const f = touche!
   touche = null
   f(t)
 })
@@ -829,6 +907,8 @@ canvas.addEventListener('pointerup', (e) => {
 async function finir(n: number): Promise<void> {
   const ensuite = listActions(H, etat, seance.ctx).map((x) => (x.type === 'jouer' ? x.moment : x.type === 'aller' ? `aller à ${x.vers}` : x.type))
   noter(`fin du tableau ; moteur : ${Object.keys(etat.joues).join(', ')} ; ensuite : ${ensuite.join(', ')}`)
+  son.semer([])
+  son.fond({}, 1.5)
   if (noir < 1) { await fondu(1); encore(n) }
   etape = 'fin'
   if (ENCHAINE) return signalerFin()
@@ -854,6 +934,7 @@ function image(dt: number): void {
   attentes = attentes.filter((a) => horloge < a.fin)
   for (const a of prets) a.tenir()
   voix.image(dt)
+  son.image(dt)
   cam.image(dt)
   viePlume.image(dt)
   vieMargot.image(dt)
@@ -864,6 +945,7 @@ function image(dt: number): void {
   jouerPlume(dt)
   jouerMargot(dt)
   nav.image()
+  farces.image(horloge, dt)
   noir += Math.sign(noirVise - noir) * Math.min(Math.abs(noirVise - noir), dt / 0.7)
   $('#fondu').style.opacity = String(noir)
   if (noirTenir && noir === noirVise) { const t = noirTenir; noirTenir = null; t() }
@@ -881,13 +963,20 @@ void commencer()
 // Pour le robot (outils/jouer-arrivee.cjs) et les captures.
 declare global { interface Window { arrivee: unknown } }
 window.arrivee = {
+  son: () => son.etat(),
   etat: () => ({ etape, scene, moment: attente?.moment.id ?? null, rang: attente?.rang ?? null, pas: attente?.pas.t ?? null, lecture, joues: { ...(etat?.joues ?? {}) }, fin: !$('#fin').hidden, lettreVisible: lettre.racine.visible, texte: $('#texte-lettre').textContent, parle: voix.parle?.qui ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, temps: horloge }),
   camera: (v: number[]) => R.cadrer(v),
+  /** La lettre montrée tout de suite, vue de près (outils/lettre-tenues.cjs) : ce qui dépasse devant, le geste choisi. */
+  lettreDePres: (texte: string) => { R.renderer.setAnimationLoop(null); scene = 'quai'; montrerScene('quai'); accoste = 1; placerBateau(); plume.racine.position.copy(quai); plume.racine.rotation.set(0, lacetQuai, 0); margot.racine.position.copy(placeMargot); margot.racine.rotation.set(0, lacetMargot, 0); ecrireLettre(texte); const v = vueLettre(); lettre.racine.visible = true; R.cadrer(v); R.renderer.render(R.monde, R.camera); return { ...sortir.devant(), ...sortir.choix, manque: plume.manque.R } },
   // Ce qui se touche maintenant, et où le toucher à l'écran (le robot touche le chemin de la poste comme l'enfant).
   ouverts: () => (touche ? nav.ouverts.map((t) => t.vers) : []),
   ecran: (vers: string) => nav.ecran(vers, R.camera, canvas),
   vues: { quai: VUES, mer: () => Object.fromEntries(Object.entries(MER).map(([k, v]) => [k, vueBateau(v)])) },
   // Arrêter l'horloge (captures sans attendre) ; avancer de dt pas à pas.
+  /** Les farces du quai (lot F1) : leurs noms, celles jouées, où toucher chacune (null hors de l'écran ou sous l'utile). */
+  farces: () => ({ noms: [...farces.noms], jouees: farces.jouees(), ouvertes: farcesLibres() }),
+  ouFarce: (nom: string) => { const m = farces.milieu(nom); const p = m.project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; rayon.setFromCamera(new Vector2(p.x, p.y), R.camera); if (touche && nav.toucher(rayon)) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
+  poses: () => Object.fromEntries([...T.meubles, ...T.objets].filter(([id]) => UTILES.test(id)).map(([id, o]) => { const p = o.racine.getWorldPosition(new Vector3()); return [id, [p.x, p.y, p.z].map((v) => Math.round(v * 1000) / 1000).join(',')] })),
   figer: () => R.renderer.setAnimationLoop(null),
   avancer: (s: number, pas = 1 / 30) => { for (let t = 0; t < s; t += pas) image(pas); R.renderer.render(R.monde, R.camera) },
   rendre: () => R.renderer.render(R.monde, R.camera),

@@ -131,16 +131,18 @@ describe('courrier du jour : ce que l’enfant peut lire seul, d’après le soc
 
   it('avant les deux étoiles, un mot dont l’écriture vient de sa dictée se lit avec Plume, et ce qui manque est nommé', () => {
     // Un mot de dictée que le cahier de lecture ne suffit pas à faire lire : il existe, et il devient lisible seul avec les deux étoiles de sa dictée.
-    const sans = buildSocle({ etoiles: {} })
+    // Sans les fiches sons de l'école (21/12), qui couvrent toutes les écritures des dictées en lecture.
+    const sansFiches = SOURCES.filter((x) => !x.id.startsWith('fs-'))
+    const sans = buildSocle({ etoiles: {} }, sansFiches)
     const cas = SOURCES.filter((x) => x.type === 'dictee').flatMap((x) => Object.keys(x.mots).filter((m) => !/[\s'’-]/.test(m)).map((mot) => ({ source: x.id, mot })))
       .find((c) => readingOf(c.mot, lexique, sans)[0]?.lecture === 'avec-aide')
     expect(cas).toBeDefined()
     if (!cas) return
     const avant = readingOf(cas.mot, lexique, sans)[0]
     expect(avant.manquent.length).toBeGreaterThan(0)
-    expect(readingOf(cas.mot, lexique, buildSocle({ etoiles: { [cas.source]: 1 } }))[0].lecture).toBe('avec-aide')
-    const toutes = Object.fromEntries(SOURCES.map((x) => [x.id, 2]))
-    expect(readingOf(cas.mot, lexique, buildSocle({ etoiles: toutes }))[0].lecture).toBe('seul')
+    expect(readingOf(cas.mot, lexique, buildSocle({ etoiles: { [cas.source]: 1 } }, sansFiches))[0].lecture).toBe('avec-aide')
+    const toutes = Object.fromEntries(sansFiches.map((x) => [x.id, 2]))
+    expect(readingOf(cas.mot, lexique, buildSocle({ etoiles: toutes }, sansFiches))[0].lecture).toBe('seul')
   })
 
   it('un mot qui n’a pas de découpage est signalé : il reste à découper à la main', () => {

@@ -8,7 +8,10 @@ import { indexOf } from '../../../src/adventure/noyau/etat'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import { Barrage } from './barrage'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
+import { nature } from './details'
 import { Eau } from './eau'
+import { hexton } from './matieres'
+import { semer, touffes } from './relief'
 import { plaque, poser as poserPlaque } from './etiquette'
 import type { Rendu } from './rendu'
 import decorHutte from '../scene/hutte.decor.json'
@@ -58,10 +61,11 @@ export async function monterHutte(R: Rendu, res: Ressources, png: (c: string) =>
 
   // Les étiquettes des fagots : le bois (« saule-1 » → « saule »), en imprimerie, comme le dit le défi.
   const fagots = indexOf(AVENTURE).defis.get('liste-des-fagots')!.attendu as { parmi: string[] }
+  const bois = [...new Set(fagots.parmi.map((id) => id.replace(/-\d+$/, '')))]
   for (const id of fagots.parmi) {
     const o = T.meubles.get(`fagot.${id}`)
     const e = o?.fiche.etiquettes?.find((x) => x.nom === 'nom')
-    if (o && e) o.racine.add(poserPlaque(plaque(R.renderer, id.replace(/-\d+$/, ''), 'Andika', e.largeur, e.hauteur, '#2A1E14', null), e))
+    if (o && e) o.racine.add(poserPlaque(plaque(R.renderer, id.replace(/-\d+$/, ''), 'Andika', e.largeur, e.hauteur, '#2A1E14', null, 1, undefined, bois), e))
   }
 
   const rive = [...T.meubles.values()].find((o) => o.fiche.id === 'hutte_rive')!
@@ -73,6 +77,7 @@ export async function monterHutte(R: Rendu, res: Ressources, png: (c: string) =>
     const cibles: Object3D[] = [rive.racine, ...(passerelle.racine.visible ? [passerelle.racine] : [])]
     return ray.intersectObjects(cibles, true)[0]?.point.y ?? 0
   }
+  groupe.add(solDetaille())
   const CACHE = new Set(['hutte', 'hutte_saule', 'hutte_sapin', 'hutte_bouleau'])
   const cachables = [...T.meubles.values()].filter((o: Objet) => CACHE.has(o.fiche.id)).map((o) => o.racine)
 
@@ -99,4 +104,47 @@ export async function monterHutte(R: Rendu, res: Ressources, png: (c: string) =>
     pied.couler(t)
   }
   return { T, groupe, barrage, poses, places: rive.fiche.places as MondeHutte['places'], sol, cachables, image }
+}
+
+// Les petits détails du sol (charte des matières, README § 9, lot H du 22/12 : « oui, partout ») : comme aux grottes, au
+// pont et au village. Touffes et fleurettes sur les deux rives ; amas de cailloux, arbustes et jeunes arbres seulement
+// loin de là où l'on joue (rive ouest de x -6 à -3, z -3 à 3,5 : fagots, souche, Plume) et hors du premier plan de la
+// vue large. Hauteur : celle des berges et des bosses fabriquées (atelier/objets/_hutte.py, `hauteur`, recopiée ici).
+const RIV = 2.6, BZ = -2.6, LAC_X = 6.0, EST = 0.4
+const BOSSES: [number, number, number, number, number, number][] = [
+  [-10.5, -0.6, -1.0, 4.6, 2.4, 5.5], [-12.0, -1.0, -10.0, 5.5, 3.6, 5.0], [-9.5, -0.5, 7.5, 3.8, 1.8, 4.0],
+  [-15.5, -1.5, 2.5, 6.0, 4.5, 7.0], [-7.2, -0.4, -6.5, 2.4, 1.1, 2.6],
+  [8.6, -0.7, 0.5, 4.2, 1.9, 4.0], [11.5, -1.2, 6.5, 5.0, 3.0, 4.5], [12.5, -1.0, -6.0, 5.0, 3.2, 5.5],
+  [6.8, -0.3, 6.8, 2.2, 0.8, 2.2], [-6.5, -1.0, -15.0, 5.0, 3.4, 4.0], [9.5, -1.0, -14.5, 5.0, 3.8, 4.5],
+]
+function hauteurHutte(x: number, z: number): number {
+  let h = (x > RIV + 0.5 && z > BZ) || x > LAC_X + 0.5 ? EST : 0
+  for (const [cx, cy, cz, rx, ry, rz] of BOSSES) {
+    const d = 1 - ((x - cx) / rx) ** 2 - ((z - cz) / rz) ** 2
+    if (d > 0) h = Math.max(h, cy + ry * Math.sqrt(d))
+  }
+  return h - 0.02
+}
+export function solDetaille(): Group {
+  // sur la terre ferme, loin du bord de l'eau (les talus descendent de 0,8 m environ)
+  const ferme = (x: number, z: number) => x < -RIV - 1.0 || (z > BZ && x > RIV + 1.4) || (z <= BZ && x > LAC_X + 1.4)
+  const jeu = (x: number, z: number) => x > -6.2 && x < -2.8 && z > -3.2 && z < 3.8
+  const devant = (x: number, z: number) => z > 5 && x > -7 && x < 2      // le premier plan de la vue large
+  const libre = (x: number, z: number) => ferme(x, z) && !jeu(x, z)
+  const loin = (x: number, z: number) => libre(x, z) && !devant(x, z) && (Math.abs(x) > 6.5 || z < -6)
+  const T = (l: [number, number][], f: (i: number) => number): [number, number, number][] => l.map(([x, z], i) => [x, z, f(i)])
+  const g = new Group()
+  g.name = 'sol-details'
+  g.add(touffes([...T(semer(3200, -26, 22, -26, 13, libre, 71), (i) => 0.7 + (i % 5) * 0.14),
+    // un peu d'herbe aussi là où l'on joue, au pied de la souche et du tas, basse
+    ...T(semer(90, -6.2, -3.0, -3.2, 3.8, (x, z) => ferme(x, z) && Math.hypot(x + 3.6, z - 0.6) > 0.9 && Math.hypot(x + 4.6, z + 1) > 0.7, 72), (i) => 0.4 + (i % 3) * 0.08)],
+  hauteurHutte, [hexton('herbe', 1.9), hexton('herbe', 2.4), hexton('herbe', 1.6), hexton('herbe', 2.7)]))
+  g.add(nature({
+    fleurettes: T(semer(160, -26, 22, -26, 13, libre, 73), (i) => 0.8 + (i % 4) * 0.15),
+    amas: T(semer(28, -26, 22, -26, 13, loin, 74), (i) => 0.3 + (i % 4) * 0.1),
+    arbustes: T(semer(34, -26, 22, -26, 13, loin, 75), (i) => 0.55 + (i % 5) * 0.12),
+    arbrisseaux: T(semer(10, -26, 22, -26, 13, (x, z) => loin(x, z) && (Math.abs(x) > 9 || z < -10), 76), (i) => 0.7 + (i % 3) * 0.15),
+    bois: T(semer(8, -26, 22, -26, 13, (x, z) => loin(x, z) && hauteurHutte(x, z) < 0.6, 77), (i) => 0.6 + (i % 3) * 0.1),
+  }, hauteurHutte))
+  return g
 }

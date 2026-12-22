@@ -1,0 +1,194 @@
+{
+ "lieu": "montagne.alpage",
+ "titre": "L'alpage de Gisèle : la ferme et son étable à gauche, l'abreuvoir, l'enclos sur sa terrasse à droite, les rochers de Chevrette au-dessus ; le sentier du sommet monte dans les nuages ; le chemin de la forêt descend en bas à gauche",
+ "decor": "alpage",
+ "note": "Décor seul (lot MA) : aucune réplique, aucun moteur. Plume arrive par le chemin de la forêt des Murmures (en bas à gauche) et attend au milieu de la cour. On va vers Gisèle en touchant la porte de la ferme ; vers Chevrette en touchant les rochers (place de Plume devant la pierre plate). Le sentier du sommet ne se touche pas : il est barré par les nuages jusqu'à la fête (le panneau se lit). Les sorties et ce qui se touche suivront le moteur (lot MM).",
+ "vue": [
+  0.6,
+  6.8,
+  16.5,
+  1.6,
+  7.4,
+  -8.0
+ ],
+ "fov": 60,
+ "vueEtroite": [
+  0.8,
+  7.0,
+  20.5,
+  1.6,
+  9.0,
+  -8.0
+ ],
+ "plume": [
+  -0.4,
+  0.4,
+  3.1416
+ ],
+ "touchables": [
+  {
+   "vers": "foret.murmures",
+   "zones": [
+    {
+     "centre": [
+      -2.7,
+      0.01,
+      3.1
+     ],
+     "taille": [
+      1.4,
+      0.06,
+      1.2
+     ]
+    }
+   ],
+   "chemin": [
+    [
+     -0.4,
+     0.4
+    ],
+    [
+     -1.6,
+     1.4
+    ],
+    [
+     -3.0,
+     3.6
+    ],
+    [
+     -4.8,
+     5.8
+    ],
+    [
+     -6.6,
+     8.4
+    ],
+    [
+     -8.0,
+     11.6
+    ]
+   ]
+  },
+  {
+   "objets": [
+    "ferme#porte"
+   ],
+   "chemin": [
+    [
+     -0.4,
+     0.4
+    ],
+    [
+     -2.4,
+     -0.6
+    ],
+    [
+     -3.6,
+     -1.8
+    ]
+   ]
+  },
+  {
+   "objets": [
+    "rochers#rochers",
+    "rochers#pomme"
+   ],
+   "chemin": [
+    [
+     -0.4,
+     0.4
+    ],
+    [
+     1.2,
+     0.5
+    ],
+    [
+     2.1,
+     0.95
+    ],
+    [
+     4.5,
+     -1.2
+    ],
+    [
+     11.2,
+     -2.6
+    ],
+    [
+     11.7,
+     -6.5
+    ],
+    [
+     10.7,
+     -10.2
+    ],
+    [
+     7.3,
+     -11.0
+    ]
+   ]
+  },
+  {
+   "objets": [
+    "panneau#panneau"
+   ],
+   "chemin": [
+    [
+     -0.4,
+     0.4
+    ],
+    [
+     -1.4,
+     -2.6
+    ],
+    [
+     -2.0,
+     -3.7
+    ]
+   ]
+  },
+  {
+   "vers": "montagne.observatoire",
+   "zones": [
+    {
+     "centre": [
+      -4.6,
+      0.01,
+      1.9
+     ],
+     "taille": [
+      1.6,
+      0.06,
+      1.4
+     ]
+    }
+   ],
+   "chemin": [
+    [
+     -0.4,
+     0.4
+    ],
+    [
+     -2.6,
+     1.6
+    ],
+    [
+     -6.5,
+     2.2
+    ],
+    [
+     -10.5,
+     1.0
+    ],
+    [
+     -14,
+     -0.5
+    ],
+    [
+     -18,
+     -2
+    ]
+   ]
+  }
+ ]
+}

@@ -13,14 +13,15 @@ def roue(o, n, x, z, r, K):
     o.forme(Cy(f'moyeu{n}', None, V(x, r, z + 0.03 * np.sign(z)), V(x, r, z + 0.05 * np.sign(z)), r * 0.3, couleur=K['laiton'], cotes=10))
 
 
-def decrire():
-    o = Objet('petit_train', 'Le petit train', image=1024, mode='assemble', lisse=False)
-    o.decor()
-    K = o.couleurs(chaudiere='#2F6E5A', filet='#E2B53E', cabine='#2F6E5A', toit='#B8432F', chassis='#2A2C30',
+def couleurs(o):
+    return o.couleurs(chaudiere='#2F6E5A', filet='#E2B53E', cabine='#2F6E5A', toit='#B8432F', chassis='#2A2C30',
                    roue='#C0392B', laiton='#E2B53E', fenetre='#CFE3EE', bois='#B98A55', banc='#8A5A35',
                    charbon='#26282B', fumee='#EDEDED', lanterne='#FFE08A')
+
+
+def locomotive(o, K):
+    """La locomotive seule (petit_train, et train_loco pour la page du petit train)."""
     zr = RAIL_Z + 0.03
-    # ─ La locomotive ─
     o.forme(Bo('chassis', None, V(0, 0.28, 0), V(0.95, 0.06, 0.42), couleur=K['chassis']))
     for i, x in enumerate((-0.55, 0.05, 0.55)):
         for z in (-zr, zr):
@@ -47,6 +48,14 @@ def decrire():
         return col
     o.forme(Bo('cabine', None, V(-0.6, 0.85, 0), V(0.32, 0.5, 0.42), paint=cabine))
     o.forme(Bo('toit', None, V(-0.62, 1.38, 0), V(0.4, 0.035, 0.5), couleur=K['toit']))
+
+
+def decrire():
+    o = Objet('petit_train', 'Le petit train', image=1024, mode='assemble', lisse=False)
+    o.decor()
+    K = couleurs(o)
+    zr = RAIL_Z + 0.03
+    locomotive(o, K)
     # ─ La voiture ouverte, attachée derrière ─
     xv = -2.0
     o.forme(Bo('attelage', None, V(-1.1, 0.3, 0), V(0.18, 0.03, 0.03), couleur=K['chassis']))

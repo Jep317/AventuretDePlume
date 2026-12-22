@@ -18,9 +18,9 @@ import type { Ressources } from './tableau'
 import './page.css'
 import './halte.css'
 
-const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{halte_*,lisiere_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{halte_*,lisiere_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{halte_*,lisiere_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{halte_*,lisiere_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.glb', '../modele/objets/nature_{nid,hirondelle,hirondelle_aile,coccinelle,coccinelle_elytre_g,coccinelle_elytre_d,herisson,glands,gland,champignons}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{halte_*,lisiere_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.png', '../modele/objets/nature_{nid,hirondelle,hirondelle_aile,coccinelle,coccinelle_elytre_g,coccinelle_elytre_d,herisson,glands,gland,champignons}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{halte_*,lisiere_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.json', '../modele/objets/nature_{nid,hirondelle,hirondelle_aile,coccinelle,coccinelle_elytre_g,coccinelle_elytre_d,herisson,glands,gland,champignons}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 import LIEU_HALTE from '../scene/halte.lieu.json'
 import LIEU_LISIERE from '../scene/lisiere.lieu.json'
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
@@ -51,7 +51,7 @@ const ESSAI: [string, string, string, Style][] = [
   ['station', 'mot.pluie', 'pluie', { matiere: 'pierre', ecriture: 'imprimerie' }],
   ['station', 'mot.variable', 'variable', { matiere: 'pierre', ecriture: 'imprimerie' }],
   ['station', 'mot.beau', 'beau temps', { matiere: 'pierre', ecriture: 'imprimerie' }],
-  ['station', 'mot', 'Si l\'aiguille montre TEMPÊTE, préviens Margot !', { matiere: 'papier', ecriture: 'attachee' }],
+  ['station', 'mot', 'Si l\'aiguille montre « tempête », préviens Margot !', { matiere: 'papier', ecriture: 'attachee' }],
   ['butoir', 'panneau', 'Fin de la ligne. La suite, à pied !', { matiere: 'bois', ecriture: 'imprimerie' }],
 ]
 const ecrits: Mesh[] = []
@@ -80,7 +80,7 @@ const lv = new LongueVue(cam, $('#voile'))
 const tube = W.tube
 const QUOI: Record<Cible, string> = {
   lanterne: 'À la longue-vue : la Grande Lanterne, tout là-haut ; son cristal est fendu, il brille mal',
-  alpage: 'À la longue-vue : l\'alpage, son chalet et ses vaches',
+  alpage: 'À la longue-vue : l\'alpage, son chalet et ses brebis',
   observatoire: 'À la longue-vue : l\'observatoire du professeur, sur sa colline',
 }
 const CIBLES = Object.fromEntries((Object.keys(QUOI) as Cible[]).map((k) => [k, [() => W.cible(k).p, W.cible(k).champ, QUOI[k]]])) as Record<string, [() => Vector3, number, string]>

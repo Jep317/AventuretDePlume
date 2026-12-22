@@ -1,4 +1,4 @@
-import type { Defi, Moment } from '../noyau/types'
+import type { Defi, Effet, Moment } from '../noyau/types'
 
 /**
  * La rive est, la première fois (lot RM, 21/12). Décisions de Jérémie du 21/12 (~21 h 40 à 21 h 58) :
@@ -60,13 +60,19 @@ export const MOMENTS_RIVE_EST: Moment[] = [
       // Le terminus des promeneurs : le panneau du butoir (étiquette, lue par l'enfant, jamais par la voix).
       { t: 'temps', montre: 'au bout des rails, le butoir et son panneau ; après, la forêt sauvage' },
       // À relire en jeu (RM).
-      { t: 'dit', qui: 'plume', texte: 'On voit toute la montagne d’ici !', cle: 'RE1' },
-      // Les deux lettres de la rive est, restées au fond de la sacoche depuis la poste.
-      { t: 'temps', montre: 'au fond de la sacoche, Plume trouve deux lettres de plus, pour cette rive-ci' },
-      { t: 'a-ecrire', quoi: 'textes des deux lettres de la rive est (Gisèle, à l’alpage ; le professeur Anatole, à l’observatoire), à faire relire' },
-      { t: 'effets', effets: [{ donner: 'lettre.gisele' }, { donner: 'lettre.anatole' }, { evenement: 'halte.atteinte', public: true }] },
-      // À relire en jeu (RM). On touche la longue-vue, le poteau ou la station du professeur, dans l'ordre qu'on veut.
-      { t: 'dit', qui: 'plume', texte: 'Qu’est-ce qu’il y a à voir, ici ?', consigne: true, cle: 'RE2' },
+      { t: 'dit', qui: 'plume', texte: 'On voit toute la montagne d’ici !', emotion: { nom: 'joie', force: 3, nuance: 'émerveillée' }, cle: 'RE1' },
+      // Les deux lettres de la rive est, que Barnabé a données la veille (fin du prologue, lot CR7). Une partie d'avant ce
+      // lot ne les a pas encore : elle les reçoit ici.
+      { t: 'temps', montre: 'Plume sort de la sacoche les deux lettres de Barnabé' },
+      {
+        t: 'effets',
+        effets: [
+          ...Object.keys(ADRESSES).map((l): Effet => ({ si: { non: { possede: l } }, alors: [{ donner: l }] })),
+          { evenement: 'halte.atteinte', public: true },
+        ],
+      },
+      // Validé par Jérémie le 22/12 (texte 50). On touche la longue-vue ou le poteau, dans l'ordre qu'on veut.
+      { t: 'dit', qui: 'plume', texte: 'Voilà l’autre rive ! Où habitent les gens de mes deux lettres ?', emotion: { nom: 'curiosite', force: 2 }, consigne: true, cle: 'RE2' },
     ],
   },
 
@@ -82,7 +88,7 @@ export const MOMENTS_RIVE_EST: Moment[] = [
       { t: 'geste', geste: 'toucher', sur: 'longue-vue', issues: [{ id: 'regarde', montre: 'Plume met l’œil à la longue-vue ; tout se rapproche' }] },
       { t: 'temps', montre: 'tout là-haut, la Grande Lanterne ; son cristal est fendu, elle brille mal' },
       // À relire en jeu (RM).
-      { t: 'dit', qui: 'plume', texte: 'La Grande Lanterne ! Son cristal est fendu…', cle: 'RE3' },
+      { t: 'dit', qui: 'plume', texte: 'La Grande Lanterne ! Son cristal est fendu…', emotion: { nom: 'surprise', force: 2, nuance: 'puis triste' }, cle: 'RE3' },
       { t: 'temps', montre: 'plus bas, l’alpage et ses prés ; sur une colline, le dôme de l’observatoire' },
       // Voie B seulement : l'accroche de l'île du lac (le fanal des gardiens).
       { t: 'temps', si: { fait: 'riviere.voie', vaut: 'firmin' }, montre: 'sur le lac du barrage, une petite île ; une vieille tour de pierre, avec un fanal éteint' },
@@ -108,7 +114,7 @@ export const MOMENTS_RIVE_EST: Moment[] = [
     pas: [
       { t: 'temps', montre: 'un poteau à quatre bras ; Plume sort les deux lettres de la sacoche' },
       // À relire en jeu (RM).
-      { t: 'dit', qui: 'plume', texte: 'Je lis l’adresse, et je cherche le bon chemin.', consigne: true, cle: 'RE4' },
+      { t: 'dit', qui: 'plume', texte: 'Je lis l’adresse, et je cherche le bon chemin.', emotion: { nom: 'determination', force: 1 }, consigne: true, cle: 'RE4' },
     ],
   },
   ...Object.entries(ADRESSES).map(([lettre, bras]): Moment => ({
@@ -139,8 +145,8 @@ export const MOMENTS_RIVE_EST: Moment[] = [
     auto: true,
     si: { tous: Object.keys(ADRESSES).map((l) => ({ joue: `adresse.${l.slice(7)}` })) },
     pas: [
-      // On ne monte pas encore : forêt et montagne restent fermées jusqu'après la tempête. À relire en jeu (RM).
-      { t: 'dit', qui: 'plume', texte: 'C’est loin, là-haut… Je les porterai un autre jour.', cle: 'RE5' },
+      // On ne monte pas encore : forêt et montagne restent fermées jusqu'après la tempête. Validé le 22/12 (texte 51).
+      { t: 'dit', qui: 'plume', texte: 'C’est loin, là-haut, et le soir va tomber. J’irai un autre jour.', emotion: { nom: 'inquietude', force: 1 }, cle: 'RE5' },
       { t: 'effets', effets: [{ evenement: 'adresses.trouvees' }] },
     ],
   },
@@ -169,10 +175,19 @@ export const MOMENTS_RIVE_EST: Moment[] = [
         ],
       },
       // À relire en jeu (RM).
-      { t: 'dit', qui: 'plume', texte: 'Une tempête ! Il faut prévenir Margot !', cle: 'RE6' },
-      { t: 'temps', montre: 'Plume siffle ; Margot arrive à tire-d’aile' },
+      { t: 'dit', qui: 'plume', texte: 'Une tempête ! Il faut prévenir Margot !', emotion: { nom: 'peur', force: 2 }, cle: 'RE6' },
+      // Comment prévenir Margot (Jérémie, 22/12 : « Comment on prévient Margot ? Elle arrive comme ça, pile au bon
+      // moment ? ») : elle est au village ; l'enfant envoie l'hirondelle de l'abri, on la voit partir, puis Margot
+      // arriver de loin. Répliques PROPOSÉES, à relire en jeu.
+      { t: 'dit', qui: 'plume', texte: 'Margot est au village, elle ne m’entend pas. Et si l’hirondelle de l’abri allait la chercher ?', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'RE6a' },
+      { t: 'geste', geste: 'toucher', sur: 'hirondelle', issues: [{ id: 'envoyee', montre: 'l’hirondelle quitte son nid et file vers le village' }] },
+      { t: 'dit', qui: 'plume', texte: 'Vole, petite hirondelle ! Ramène Margot !', emotion: { nom: 'enthousiasme', force: 2 }, cle: 'RE6b' },
+      { t: 'temps', montre: 'le vent souffle ; au loin, vers le village, deux ailes blanches grandissent' },
+      { t: 'dit', qui: 'plume', texte: 'Là-bas ! La voilà !', emotion: { nom: 'joie', force: 2 }, cle: 'RE6c' },
+      { t: 'temps', montre: 'Margot arrive à tire-d’aile ; l’hirondelle rentre au nid' },
+      { t: 'dit', qui: 'plume', texte: 'Margot ! Le baromètre annonce une tempête !', emotion: { nom: 'peur', force: 2 }, cle: 'RE6d' },
       // À relire en jeu (RM).
-      { t: 'dit', qui: 'margot', texte: 'Une tempête ? J’y vole ! Tout le monde doit savoir !', cle: 'RE7' },
+      { t: 'dit', qui: 'margot', texte: 'Une tempête ? J’y vole ! Tout le monde doit savoir !', emotion: { nom: 'determination', force: 3 }, cle: 'RE7' },
       { t: 'temps', montre: 'Margot file vers le village en criant la nouvelle' },
       { t: 'effets', effets: [{ mettre: 'plume.a-prevenu-margot', a: true }, { evenement: 'tempete.annoncee', public: true }] },
       // La suite : la nuit de tempête (tempete.ts, lot TM).
@@ -189,7 +204,7 @@ export const MOMENTS_RIVE_EST: Moment[] = [
     pas: [
       { t: 'temps', montre: 'le vent se lève ; Margot passe au-dessus des toits en criant' },
       // À relire en jeu (RM).
-      { t: 'dit', qui: 'margot', texte: 'Le baromètre du professeur montre « tempête » ! Tout le monde à l’abri cette nuit !', cle: 'RE8' },
+      { t: 'dit', qui: 'margot', texte: 'Le baromètre du professeur montre « tempête » ! Tout le monde à l’abri cette nuit !', emotion: { nom: 'peur', force: 2, nuance: 'crie l’alarme' }, cle: 'RE8' },
       { t: 'effets', effets: [{ evenement: 'tempete.annoncee', public: true }] },
     ],
   },
@@ -205,8 +220,7 @@ export const DEFIS_RIVE_EST: Defi[] = [
     consigne: 'attachee',
     reponse: 'etiquette-imprimerie',
     mots: ['forêt', 'alpage', 'montagne', 'observatoire'],
-    // g doux et gn : aucune dictée ne les apporte encore ; lus avec Plume.
-    horsSocle: ['alpage', 'montagne'],
+    // g doux et gn : aucune dictée ne les apporte, mais les fiches sons de l'école les apportent en lecture (21/12).
     erreurs: ['nom du destinataire lu à la place du lieu', 'version longue : un autre lieu cité dans l’adresse (« au-dessus de la forêt »)'],
     versions: {
       // Proposées (RM, 21/12), à relire.
@@ -229,15 +243,15 @@ export const DEFIS_RIVE_EST: Defi[] = [
     consigne: 'attachee',
     reponse: 'geste',
     mots: ['tempête', 'pluie', 'variable', 'beau', 'Margot'],
-    constantes: ['TEMPÊTE', 'Margot'],
+    constantes: ['tempête', 'Margot'],
     erreurs: ['aiguille lue sur le mot voisin', 'condition « si » (version longue)'],
     versions: {
       // Proposées (RM, 21/12), à relire.
-      P1: { texte: 'Si l’aiguille montre TEMPÊTE, préviens Margot !' },
-      P3: { texte: 'Regarde l’aiguille. Si elle montre TEMPÊTE, préviens vite Margot : elle dira à tout le monde de rentrer.' },
+      P1: { texte: 'Si l’aiguille montre « tempête », préviens Margot !' },
+      P3: { texte: 'Regarde l’aiguille. Si elle montre « tempête », préviens vite Margot : elle dira à tout le monde de rentrer.' },
       P5: {
         texte:
-          'Chaque soir, regarde l’aiguille. Beau temps ou variable : tout va bien. Pluie : prends ton parapluie. Si l’aiguille montre TEMPÊTE, préviens vite Margot : elle dira à tout le village de rentrer.',
+          'Chaque soir, regarde l’aiguille. Beau temps ou variable : tout va bien. Pluie : prends ton parapluie. Si l’aiguille montre « tempête », préviens vite Margot : elle dira à tout le village de rentrer.',
       },
     },
   },

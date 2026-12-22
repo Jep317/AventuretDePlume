@@ -8,8 +8,10 @@
 //   - Le visage : paupières, regard, sourcils, mâchoire, retouches de forme, expressions.
 //   - Les pièces portées (vêtements en relief, accessoires) s'accrochent au squelette : `porter`.
 // Rien ici ne dépend d'un écran : le contrôle sans navigateur s'en sert aussi.
-import { AnimationClip, Bone, Group, Interpolant, Matrix4, Object3D, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three'
+import { AnimationClip, Bone, BufferAttribute, Group, Interpolant, Matrix4, Object3D, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three'
 import { chargeur } from './chargeur'
+import { vaA } from './heros'
+import { FROLEMENT, profondeur, type Morceau } from './solides'
 
 export type V3 = [number, number, number]
 export type Cote = 'L' | 'R'
@@ -87,6 +89,12 @@ export interface FichePiece {
   osEnPlus: FicheOs
   souples: FicheSouple[]
   volumes: FicheVolume[]
+  /** Un objet du vestiaire du jeu : ses couleurs (la première est `images['']`, les autres `images[couleur]`). */
+  couleurs?: string[]
+  /** Ce que la pièce recouvre et qui dépasserait : la peau des formes `prend` est ramenée sous celles de `dans` (ouvrage.py `tasser`). */
+  tasse?: { prend: FicheVolume[]; dans: FicheVolume[]; marge: number }[]
+  /** Les os que la pièce tient couchés (les aigrettes sous un chapeau) : ajouté à la pose, tant qu'elle est portée. */
+  plie?: { os: string; axe: V3; angle: number }[]
   mesures: Fiche['mesures']
   controle: Fiche['controle']
 }
@@ -101,6 +109,30 @@ const _q2 = new Quaternion()
 const _v = new Vector3()
 const _v2 = new Vector3()
 const UN = new Quaternion()
+
+/** Où est `p` par rapport à un volume de fiche : `k` < 1 dedans, et le point `vers` d'où il s'éloigne en grandissant. */
+function dansVolume(v: FicheVolume, p: Vector3, vers: Vector3, grossir = 0): number {
+  if (v.k === 'c') {
+    const a = v3(v.a!), ab = v3(v.b!).sub(a)
+    vers.copy(a).addScaledVector(ab, Math.min(1, Math.max(0, p.clone().sub(a).dot(ab) / ab.lengthSq())))
+    return p.distanceTo(vers) / ((v.plein ?? (v.r as number)) + grossir)
+  }
+  const R = v.R!, r = v.r as V3
+  vers.set(v.c![0], v.c![1], v.c![2])
+  const d = p.clone().sub(vers)
+  return Math.hypot((d.x * R[0] + d.y * R[3] + d.z * R[6]) / (r[0] + grossir), (d.x * R[1] + d.y * R[4] + d.z * R[7]) / (r[1] + grossir), (d.x * R[2] + d.y * R[5] + d.z * R[8]) / (r[2] + grossir))
+}
+
+/** Les sommets d'une pièce au repos, dans le repère du personnage (la peau allégée est quantifiée : l'échelle est dans l'os). */
+function sommetsAuRepos(e: PiecePortee): Float32Array {
+  const [nom, repos] = [...e.reposSource][0]
+  const sq = e.peau.skeleton
+  const m = new Matrix4().multiplyMatrices(repos, sq.boneInverses[sq.bones.findIndex((b) => b.name === nom)]).multiply(e.peau.bindMatrix)
+  const pos = e.peau.geometry.getAttribute('position')
+  const out = new Float32Array(pos.count * 3), p = new Vector3()
+  for (let i = 0; i < pos.count; i++) p.fromBufferAttribute(pos, i).applyMatrix4(m).toArray(out, i * 3)
+  return out
+}
 
 /** Le repère (x, y, z = x × y) d'une chaîne : sa charnière, son os. */
 function repere(charniere: Vector3, le_long: Vector3, out: Quaternion): Quaternion {
@@ -126,7 +158,7 @@ interface Piste { repos?: Interpolant; depart?: Quaternion }
 interface Clip { duree: number; genre: string; libres: boolean; os: Map<string, { val: Interpolant; depart: Quaternion }>; bassin?: { val: Interpolant; depart: Vector3 } }
 export interface Volume { v: FicheVolume; os: Bone; local: Matrix4; a: Vector3; b: Vector3; f?: Vector3; piece?: string }
 
-interface PiecePortee { peau: SkinnedMesh; fiche: FichePiece; os: Bone[]; parents: Bone[]; reposSource: Map<string, Matrix4> }
+interface PiecePortee { peau: SkinnedMesh; fiche: FichePiece; os: Bone[]; parents: Bone[]; reposSource: Map<string, Matrix4>; dehors?: Float32Array }
 
 /** Une main posée sur un objet : la fermeture de chaque doigt et du pouce (0 ouvert, 1 fermé). */
 export interface Fermeture { doigts: number[]; pouce: number }
@@ -156,6 +188,10 @@ export class Personnage {
   private readonly clips = new Map<string, Clip>()
   private readonly pistes: { os: Bone; nom: string }[] = []
   private readonly bassinBase: Vector3
+  /** Des sommets de la peau au repos vers le repère du personnage (la peau allégée est quantifiée : l'échelle est dans l'os). */
+  private readonly peauAuRepos: Matrix4
+  /** La peau telle que fabriquée, gardée dès qu'une pièce en tasse une partie. */
+  private peauNue: Float32Array | null = null
   private readonly bras: Record<Cote, Chaine>
   private readonly jambes: Record<Cote, Chaine>
   private readonly mainRepos: Record<Cote, Quaternion> = { L: new Quaternion(), R: new Quaternion() }
@@ -168,7 +204,9 @@ export class Personnage {
   readonly pieces = new Map<string, PiecePortee>()
   /** Les pièces retirées, gardées pour être remises. */
   readonly rangees = new Map<string, PiecePortee>()
-  private souples: (FicheSouple & { ignore: boolean[][] })[] = []
+  /** Les chapeaux écartés par un autre : ils reviennent quand celui-ci est retiré. */
+  private readonly ecartees = new Map<string, string>()
+  private souples: (FicheSouple & { ignore: boolean[][]; epais: number[] })[] = []
   /** Assis (Personnage.asseoir) : null s'il est debout. */
   assise: Assise | null = null
   /** Le mouvement du moment laisse les pieds libres (nage) : poserPieds() ne les remet pas au sol. */
@@ -177,6 +215,8 @@ export class Personnage {
   constructor(scene: Group, clips: AnimationClip[], fiche: Fiche) {
     this.fiche = fiche
     this.id = fiche.id
+    this.racine.name = 'perso:' + fiche.id
+    this.racine.userData.sonde = { nom: fiche.id, genre: 'perso' }          // src/sonde.ts
     this.racine.add(scene)
     scene.updateMatrixWorld(true)
     let peau: SkinnedMesh | undefined
@@ -188,6 +228,7 @@ export class Personnage {
     this.peau = peau
     this.peau.frustumCulled = false
     for (const [nom, b] of Object.entries(this.os)) this.noterRepos(nom, b)
+    this.peauAuRepos = new Matrix4().multiplyMatrices(peau.skeleton.bones[0].matrixWorld, peau.skeleton.boneInverses[0]).multiply(peau.bindMatrix)
     this.ajouterVolumes(fiche.volumes, (nom) => this.os[nom].matrixWorld)
     const chaine = (na: string, nb: string, A: V3, B: V3, C: V3, charniere?: V3): Chaine => {
       const dA = v3(B).sub(v3(A))
@@ -258,7 +299,7 @@ export class Personnage {
         const r = g.r as V3
         return Math.hypot((o[0] - g.c![0]) / r[0], (o[1] - g.c![1]) / r[1], (o[2] - g.c![2]) / r[2]) < 1
       }))
-      this.souples.push({ ...s, ignore })
+      this.souples.push({ ...s, ignore, epais: s.os.map(() => 0) })
     }
   }
 
@@ -282,7 +323,7 @@ export class Personnage {
    */
   porter(piece: Piece): SkinnedMesh {
     const f = piece.fiche
-    if (f.pour !== this.id) throw new Error(`La pièce « ${f.id} » a été taillée pour ${f.pour}, pas pour ${this.id}.`)
+    if (!vaA(f.pour, this.id)) throw new Error(`La pièce « ${f.id} » a été taillée pour ${f.pour}, pas pour ${this.id}.`)
     if (this.pieces.has(f.id)) return this.pieces.get(f.id)!.peau
     piece.scene.updateMatrixWorld(true)
     let peau: SkinnedMesh | undefined
@@ -321,6 +362,8 @@ export class Personnage {
   }
 
   private accrocher(e: PiecePortee): void {
+    // Une seule chose sur la tête : ce que l'histoire y pose (la casquette de factrice) écarte le chapeau du vestiaire.
+    if (e.fiche.emplacement === 'tete') for (const [id, x] of this.pieces) if (x.fiche.emplacement === 'tete') { this.retirer(id); this.ecartees.set(e.fiche.id, id) }
     e.os.forEach((b, i) => {
       e.parents[i].add(b)
       this.os[b.name] = b
@@ -334,6 +377,60 @@ export class Personnage {
     this.rangees.delete(e.fiche.id)
     this.ajouterVolumes(e.fiche.volumes, (nom) => e.reposSource.get(nom)!, e.fiche.id)
     this.ajouterSouples(e.fiche.souples ?? [])
+    if (e.fiche.tasse) this.tasser()
+    this.epaissir()
+  }
+
+  /**
+   * Ce qui pend (écharpe, barbe, cape) n'évite que le corps : l'habit porté dessous l'épaissit. Pour chaque morceau, de
+   * combien l'habit (emplacement « corps ») dépasse, au repos, des volumes que la chaîne évite, autour du bout du morceau.
+   */
+  private epaissir(): void {
+    const habits = [...this.pieces.values()].filter((p) => p.fiche.emplacement === 'corps')
+    const p = new Vector3(), c = new Vector3()
+    for (const S of this.souples) {
+      S.epais.fill(0)
+      const gene = S.evite.map((id) => this.fiche.volumes.find((v) => v.id === id)).filter((v): v is FicheVolume => v?.k === 'e')
+      for (const h of habits) {
+        if (!gene.length || (h.fiche.souples ?? []).some((x) => x.nom === S.nom)) continue
+        h.dehors ??= sommetsAuRepos(h)
+        S.os.forEach((nom, i) => {
+          const o = this.ficheOs(nom), a = v3(o.tete), b = v3(o.bout), m = a.clone().lerp(b, 0.5), loin = a.distanceTo(b) / 2 + 0.09
+          for (let k = 0; k < h.dehors!.length; k += 3) {
+            if (p.fromArray(h.dehors!, k).distanceTo(m) > loin) continue
+            let e = Infinity
+            for (const v of gene) { const n = dansVolume(v, p, c); e = Math.min(e, p.distanceTo(c) * (1 - 1 / n)) }
+            S.epais[i] = Math.max(S.epais[i], e)
+          }
+        })
+      }
+    }
+  }
+
+  /** Ramène sous les pièces portées ce qu'elles recouvrent (FichePiece.tasse) ; sans elles, la peau est celle d'origine. */
+  private tasser(): void {
+    const tas = [...this.pieces.values()].flatMap((p) => p.fiche.tasse ?? [])
+    const geo = this.peau.geometry
+    let pos = geo.getAttribute('position') as BufferAttribute
+    if (!this.peauNue) {
+      if (!tas.length) return
+      // Des flottants, quel que soit le format reçu : un sommet déplacé ne doit pas être arrondi.
+      this.peauNue = new Float32Array(pos.count * 3)
+      for (let i = 0; i < pos.count; i++) for (let k = 0; k < 3; k++) this.peauNue[i * 3 + k] = pos.getComponent(i, k)
+      pos = new BufferAttribute(this.peauNue.slice(), 3)
+      geo.setAttribute('position', pos)
+    } else (pos.array as Float32Array).set(this.peauNue)
+    const inv = this.peauAuRepos.clone().invert()
+    const p = new Vector3(), c = new Vector3(), pres = new Vector3()
+    for (const t of tas) for (let i = 0; i < pos.count; i++) {
+      p.fromArray(this.peauNue, i * 3).applyMatrix4(this.peauAuRepos)
+      if (!t.prend.some((v) => dansVolume(v, p, c, 0.008) < 1)) continue
+      let k = Infinity
+      for (const v of t.dans) { const x = dansVolume(v, p, c, -t.marge); if (x < k) { k = x; pres.copy(c) } }
+      if (k <= 1) continue
+      p.sub(pres).divideScalar(k).add(pres).applyMatrix4(inv).toArray(pos.array, i * 3)
+    }
+    pos.needsUpdate = true
   }
 
   /** Retire une pièce portée : elle est rangée, prête à être remise (`remettre`). */
@@ -351,6 +448,10 @@ export class Personnage {
     const noms = new Set((p.fiche.souples ?? []).map((s) => s.nom))
     this.souples = this.souples.filter((s) => !noms.has(s.nom))
     this.pieces.delete(id)
+    if (p.fiche.tasse) this.tasser()
+    this.epaissir()
+    const ecartee = this.ecartees.get(id)
+    if (ecartee) { this.ecartees.delete(id); this.remettre(ecartee) }
     this.rangees.set(id, p)
   }
 
@@ -418,6 +519,7 @@ export class Personnage {
       this.ajouter('chest', _v.set(1, 0, 0), -this.assise.dos)
       if (this.os.tail) this.ajouter('tail', _v.set(1, 0, 0), -0.7)
     }
+    for (const e of this.pieces.values()) for (const x of e.fiche.plie ?? []) this.ajouter(x.os, _v.set(x.axe[0], x.axe[1], x.axe[2]), x.angle)
     this.racine.updateMatrixWorld(true)
   }
 
@@ -838,7 +940,7 @@ export class Personnage {
         const veut = base.clone().add(_v.set(0, -S.chutes[i], 0)).normalize()
         // Le bout du morceau (et ce qu'il porte pour le dernier), vu dans le repère du parent au repos.
         const depart = this.position(nom)
-        const gras = S.rayons[i] + 0.007
+        const gras = S.rayons[i] + 0.007 + S.epais[i]
         const plus = i === S.os.length - 1 ? S.bout : 0
         for (let tour = 0; tour < 5; tour++) {
           const bout = depart.clone().addScaledVector(veut, long + plus).sub(cou).applyQuaternion(inv).add(cou0)
@@ -866,5 +968,82 @@ export class Personnage {
         this.orienter(this.os[nom], q.multiply(this.repos[nom]))
       })
     }
+    this.rangerQueue()
+  }
+
+  // ─── La queue qui se range (22/12, règle des traversées) ─────────────────────────────────────────────────────
+
+  /** Ce que la queue évite : les solides des meubles et du décor (donnés par le tableau, src/solides.ts). */
+  obstacles?: () => { mesh: Object3D; morceaux: Morceau[] }[]
+  private pointsQueue?: number[]
+  /** Le tour ajouté à la queue à la dernière image (levée, côté), gardé tant qu'il sert : pas de queue qui clignote. */
+  private queueTour: [number, number] = [0, 0]
+
+  /**
+   * Une queue rigide (un seul os) passe derrière le personnage, là où il ne regarde pas : devant un mur, sur un seuil,
+   * assis contre un dossier, elle y entre (Mila, Lucien, Margot, le Capitaine, Barnabé : relevé de la sonde du 22/12).
+   * Après la pose, si la peau de la queue entre de plus de 5 mm dans un solide proche, la queue se relève et s'écarte
+   * du plus petit tour qui la sort (essais rangés du plus petit au plus grand). Appelé par pendre().
+   */
+  rangerQueue(): void {
+    const os = this.os.tail
+    if (!os || !this.obstacles) return
+    const solides = this.obstacles()
+    if (!solides.length) return
+    const peau = this.peau
+    if (!this.pointsQueue) {
+      const si = peau.geometry.attributes.skinIndex, sw = peau.geometry.attributes.skinWeight
+      const k = peau.skeleton.bones.indexOf(os)
+      const l: number[] = []
+      for (let i = 0; i < si.count; i++) for (let j = 0; j < 4; j++) if (si.getComponent(i, j) === k && sw.getComponent(i, j) > 0.5) l.push(i)
+      const pas = Math.max(1, Math.ceil(l.length / 60))
+      this.pointsQueue = l.filter((_, i) => i % pas === 0)
+    }
+    if (!this.pointsQueue.length) return
+    const q0 = os.quaternion.clone()
+    const p = new Vector3(), loc = new Vector3(), inv = new Matrix4()
+    const pire = (a: number, b: number): number => {
+      os.quaternion.copy(q0)
+      if (a) this.ajouter('tail', _v.set(1, 0, 0), a)
+      if (b) this.ajouter('tail', _v.set(0, 1, 0), b)
+      os.updateMatrixWorld(true)
+      let d = 0
+      const pts = this.pointsQueue!.map((i) => peau.getVertexPosition(i, new Vector3()).applyMatrix4(peau.matrixWorld))
+      for (const s of solides) {
+        inv.copy(s.mesh.matrixWorld).invert()
+        const e = s.mesh.matrixWorld.getMaxScaleOnAxis()
+        for (const w of pts) {
+          loc.copy(p.copy(w)).applyMatrix4(inv)
+          for (const m of s.morceaux) d = Math.max(d, profondeur(loc, m) * e)
+        }
+      }
+      return d
+    }
+    const libre = (a: number, b: number) => pire(a, b) < FROLEMENT
+    let choix: [number, number] = [0, 0]
+    if (!libre(0, 0)) {
+      if (this.queueTour.some((x) => x) && libre(...this.queueTour)) choix = this.queueTour
+      else {
+        let mieux = Infinity
+        for (const c of ESSAIS_QUEUE) {
+          const d = pire(c[0], c[1])
+          if (d < FROLEMENT) { choix = c; break }
+          if (d < mieux) { mieux = d; choix = c }
+        }
+      }
+    }
+    this.queueTour = choix
+    os.quaternion.copy(q0)
+    if (choix[0]) this.ajouter('tail', _v.set(1, 0, 0), choix[0])
+    if (choix[1]) this.ajouter('tail', _v.set(0, 1, 0), choix[1])
+    os.updateMatrixWorld(true)
   }
 }
+
+/** Les tours essayés pour sortir une queue d'un solide (levée autour de x, négatif = vers le haut ; côté autour de y),
+ *  du plus petit au plus grand. */
+const ESSAIS_QUEUE: [number, number][] = (() => {
+  const l: [number, number][] = []
+  for (const a of [0, -0.35, -0.7, -1.05, -1.4]) for (const b of [0, 0.5, -0.5, 1, -1]) if (a || b) l.push([a, b])
+  return l.sort((x, y) => Math.abs(x[0]) + Math.abs(x[1]) - Math.abs(y[0]) - Math.abs(y[1]))
+})()

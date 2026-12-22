@@ -199,6 +199,8 @@ export const ELEMENTS: Element[] = [
     cases: auNom('Mila', 'Hector', 'Lucien', 'Rosalie', 'Augustin', 'Firmin'),
   },
   // Ajouts : le bureau (où Barnabé tend la sacoche), la fenêtre de la boulangerie (L6), le comptoir.
+  // Le tiroir (sous le casier de tri) où Barnabé range sa vieille casquette (fin du prologue) ; il est plâtré, c'est Plume qui l'ouvre.
+  { id: 'tiroir-du-casier', lieu: 'village.poste', etats: [{ id: 'ferme' }], gestes: 'toucher pour l’ouvrir' },
   { id: 'bureau', lieu: 'village.poste', etats: [{ id: 'range', si: { joue: 'la-sacoche' } }, { id: 'lettres-en-vrac' }] },
   { id: 'tilleul', lieu: 'village.rue-de-mirabou', etats: [{ id: 'sans-lettre', si: { joue: 'lettre-du-tilleul' } }, { id: 'lettre-coincee' }], gestes: 'toucher : Plume fait un petit vol' },
   { id: 'banc', lieu: 'village.place', etats: [{ id: 'sans-lettre', si: { joue: 'lettre-sous-le-banc' } }, { id: 'lettre-cachee' }], gestes: 'toucher pour regarder dessous, derrière, devant' },
@@ -243,6 +245,8 @@ export const ELEMENTS: Element[] = [
     ecriture: 'imprimerie',
     cases: [{ id: 'beau', etiquette: 'beau' }, { id: 'variable', etiquette: 'variable' }, { id: 'pluie', etiquette: 'pluie' }, { id: 'tempete', etiquette: 'tempête' }],
   },
+  // Le nid sur le toit de l'abri (déjà une farce) : le soir de la tempête, l'hirondelle va chercher Margot (22/12).
+  { id: 'hirondelle', lieu: 'riviere.rive-est', etats: [{ id: 'au-nid' }], gestes: 'toucher pour l’envoyer chercher Margot' },
   { id: 'panneau-d-affichage', lieu: 'village.place', etats: [{ id: 'gazette', si: { fait: 'prologue', vaut: 'fini', depuisNuits: 1 } }, { id: 'vide' }], gestes: 'toucher pour lire la gazette' },
 ]
 
@@ -255,6 +259,7 @@ export const PERSONNAGES: Personnage[] = [
   { id: 'augustin', nom: 'Augustin', espece: 'mulot', ou: partout('riviere.rive-ouest'), veut: 'réparer son pont ; que la roue tourne', parle: 'inquiet, précis, parle de ses cinq enfants' },
   // Lola, une des cinq enfants d'Augustin (lot PA) : elle appelle Plume au grenier.
   { id: 'lola', nom: 'Lola', espece: 'mulot', ou: { matin: 'riviere.rive-ouest', 'apres-midi': 'riviere.rive-ouest', soir: 'riviere.rive-ouest' }, veut: 'grimper partout, montrer ce qu’elle trouve', parle: 'vive, enthousiaste' },
+  { id: 'lili', nom: 'Lili', espece: 'mulot', ou: { matin: 'riviere.rive-ouest', 'apres-midi': 'riviere.rive-ouest', soir: 'riviere.rive-ouest' }, veut: 'que tout le monde s’entende', parle: 'timide, parle peu, mais juste' },
   { id: 'firmin', nom: 'Firmin', espece: 'castor', ou: partout('riviere.hutte'), veut: 'fermer son barrage avant l’hiver', parle: 'enthousiaste, adore les plans' },
   // La « cabane » du soir n'est pas un lieu des fiches.
   { id: 'noisette', nom: 'Noisette', espece: 'écureuil', ou: { matin: 'riviere.berge-aux-saules', 'apres-midi': 'riviere.berge-aux-saules', soir: null }, veut: 'construire des choses qui flottent ou qui volent', parle: 'parlent à deux, se coupent la parole' },
@@ -294,7 +299,7 @@ export const OBJETS: Objet[] = [
   // Trois voies (21/12) : les morceaux du plan déchiré (la fin d'un mot sur chacun) et les éléments du barrage.
   ...['lin', 'viere', 'se', 'rage', 'tes', 'min'].map((fin) => ({ id: `morceau.${fin}`, nom: `un morceau du plan (« ${fin} »)`, encombrant: false, usage: 'à recoller au grenier' })),
   ...['poutre', 'fagots', 'boue', 'pierres'].map((x) => ({ id: `barrage.${x}`, nom: `l’élément du barrage : ${x}`, encombrant: false, usage: 'apporté par les castors, placé d’après le plan' })),
-  // Les deux lettres de la rive est (lot RM) : textes à écrire, à faire relire.
+  // Les deux lettres de la rive est (lot RM) : données par Barnabé à la fin du prologue ; textes dans montagne.ts.
   { id: 'lettre.gisele', nom: 'la lettre pour Gisèle', encombrant: false, usage: 'à porter à l’alpage (plus tard)' },
   { id: 'lettre.anatole', nom: 'la lettre pour le professeur Anatole', encombrant: false, usage: 'à porter à l’observatoire (plus tard)' },
   { id: 'pomme', nom: 'la pomme de Lucie', encombrant: false, usage: 'servira à attirer Chevrette, plus tard' },
@@ -366,6 +371,8 @@ export const RECOMPENSES: Recompense[] = [
   { id: 'fin-du-prologue', gemmes: 10, coffres: 1, objets: ['casquette-de-facteur'], uneFois: true },
   { id: 'pont-repare', gemmes: 10, coffres: 1, uneFois: true },
   { id: 'radeau-construit', coffres: 1, uneFois: true },
+  // Le vieux plan recollé au grenier, avant ou après une voie (choix de Jérémie, 22/12).
+  { id: 'plan-recolle', gemmes: 5, coffres: 1, uneFois: true },
 ]
 
 export const MELANGES: Melange[] = [

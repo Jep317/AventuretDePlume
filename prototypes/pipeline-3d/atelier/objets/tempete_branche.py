@@ -6,6 +6,7 @@
 import numpy as np
 
 from fabrique.base import C, E, V
+from fabrique.matieres import hexton
 from fabrique.ouvrage import Objet
 from objets._tempete import feuillage
 
@@ -14,7 +15,7 @@ L = 2.6
 
 def decrire():
     o = Objet('tempete_branche', 'Une grosse branche arrachée', image=256, mode='assemble', lisse=False)
-    K = o.couleurs(ecorce='#5E4A36', ecorce2='#7A6448', bois='#D8C49A', feuille='#3F5E2C', feuille2='#7E9A55')
+    K = o.couleurs(ecorce=hexton('bois', 1.0), ecorce2=hexton('bois', 1.8), bois=hexton('planche', 3.0), feuille=hexton('feuillage', 1.0), feuille2=hexton('feuillage', 2.2))
     g = np.random.default_rng(21)
     a, b = V(-L / 2, 0, 0), V(L / 2, 0.04, 0.05)
     o.forme(C('tronc', None, a, b, 0.11, 0.06, couleur=K['ecorce'], maille=0.35))

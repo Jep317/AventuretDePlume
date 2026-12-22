@@ -4,10 +4,11 @@
 // l'ombre, prend le rouleau) ; la bouche de nouveau : la galerie dans le noir, la corde déroulée ; au carrefour, la
 // salle des cristaux d'abord (Mamie dit non, on reste), puis la sortie ; la tache violette, la lisière.
 // `--voie trop` : quatre coups d'abord (« Trois, pas quatre ! »). `--voie retour` : on redescend vers la rivière sans entrer.
-// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-grottes.cjs [--voie D|trop|retour] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6] [--version P1|P3|P5]
+// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-grottes.cjs [--voie D|trop|retour] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6] [--version P1|P3|P5] [--patience]
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
+const { toucherLesFarces } = require('./farces-robot.cjs')
 
 const args = process.argv.slice(2)
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
@@ -21,14 +22,16 @@ fs.mkdirSync(dossier, { recursive: true })
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
   const ctx = await b.newContext(mobile ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
+  await require('./sonde.cjs')(p, 'grottes')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
-  await p.goto('file://' + path.resolve(__dirname, '../dist-grottes-jeu/grottes-jeu.html') + '#vite=' + val('--vite', '6') + '&muet&version=' + val('--version', 'P1'))
+  await require('./heros.cjs').choisir(p)
+  await p.goto(require('./heros.cjs').adresse('grottes-jeu', path.join(__dirname, '../dist-grottes-jeu/grottes-jeu.html')) + '#vite=' + val('--vite', '6') + '&muet&version=' + val('--version', 'P1'), { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.grottes.etat())
-  const attendre = (f, arg) => p.waitForFunction(f, arg, { timeout: 240000 })
+  const attendre = (f, arg) => p.waitForFunction(f, arg, { timeout: Number(process.env.ATTENTE || 240000) })
   const ouvert = (vers) => attendre((v) => window.grottes && window.grottes.etat().pret && window.grottes.etat().ouverts.includes(v), vers)
   const toucher = async (vers) => {
     await ouvert(vers)
@@ -52,7 +55,8 @@ fs.mkdirSync(dossier, { recursive: true })
       if (!c.dedans) throw new Error('la corde de la cloche n\'est pas dans l\'écran')
       await p.mouse.move(c.x, c.y)
       await p.mouse.down()
-      await p.waitForTimeout(900)
+      // Comme un enfant : tenir jusqu'à ce que la cloche sonne (une machine chargée dessine lentement).
+      await p.waitForFunction((x) => window.grottes.etat().coups > x, i, { timeout: 15000 })
       await p.mouse.up()
       await p.waitForTimeout(450)
     }
@@ -63,6 +67,9 @@ fs.mkdirSync(dossier, { recursive: true })
   try {
     await ouvert('jouer:entree-des-grottes')
     await capture('entree')
+    // Les farces de l'entrée (lot F4) : chacune touchée (survol puis clic, ou tapotement), rien d'utile ne bouge ;
+    // ensuite la bouche doit toujours se toucher (l'utile garde son toucher).
+    bilan.push(await toucherLesFarces(p, 'grottes', { mobile, capture, minimum: 3, lieu: 'entree' }))
     if (voie === 'retour') {
       await toucher('aller:riviere.rive-ouest')
       await attendre(() => window.grottes.etat().fin)
@@ -91,8 +98,38 @@ fs.mkdirSync(dossier, { recursive: true })
       await capture('bouche-avec-mamie')
       await toucher('aller:grottes.galerie')
       await attendre(() => window.grottes.etat().ici === 'grottes.galerie' && window.grottes.etat().noir < 0.1)
-      await p.waitForTimeout(2500)
-      await capture('galerie-noir')
+      // À l'écho : à chaque halte, toucher le côté de la clochette ; à la deuxième, d'abord la flaque (elle en revient) ;
+      // avec --patience, ne rien faire à la première : Mamie appelle (la relance).
+      const { haltes } = await etat()
+      for (let i = 0; i < haltes; i++) {
+        const pret = () => attendre((k) => window.grottes.etat().echo === k, i)
+        const cote = async (bon) => {
+          const o = await p.evaluate((x) => window.grottes.ouEcho(x), bon)
+          if (!o.dedans) throw new Error(`halte ${i + 1} : ${bon ? 'la clochette' : 'la flaque'} n'est pas dans l'écran`)
+          if (mobile) await p.touchscreen.tap(o.x, o.y)
+          else await p.mouse.click(o.x, o.y)
+        }
+        await pret()
+        if (i === 0 && args.includes('--patience')) {
+          await attendre(() => window.grottes.etat().journal.some((j) => j.includes('Je suis par ici')))
+          verifier(true, 'l\'enfant ne fait rien : Mamie l\'appelle')
+          await pret()
+        }
+        if (i === 1) {
+          await cote(false)
+          await attendre(() => window.grottes.etat().flaques === 1 && window.grottes.etat().echo === null)
+          await capture('echo-flaque')
+          await pret()
+        }
+        const [bonne, autre] = await p.evaluate(() => [window.grottes.ouEcho(true), window.grottes.ouEcho(false)])
+        bilan.push(`   halte ${i + 1} : clochette et flaque à ${Math.round(Math.abs(bonne.x - autre.x) / p.viewportSize().height * 100)} % de la hauteur l'une de l'autre`)
+        if (Math.abs(bonne.x - autre.x) < 0.12 * p.viewportSize().height) throw new Error(`halte ${i + 1} : la clochette et la flaque se confondent à l'écran`)
+        await capture(`echo-${i + 1}`)
+        await cote(true)
+        await attendre((k) => window.grottes.etat().echo !== k, i)
+      }
+      e = await etat()
+      verifier(e.flaques === 1 && e.tintements >= haltes, `à l'écho : ${haltes} haltes, une flaque, ${e.tintements} tintements`)
       await ouvert('case:salle')
       e = await etat()
       verifier(e.deroule > 0.3 && e.deroule < 0.7, `la corde déroulée jusqu'au carrefour (${e.deroule.toFixed(2)})`)

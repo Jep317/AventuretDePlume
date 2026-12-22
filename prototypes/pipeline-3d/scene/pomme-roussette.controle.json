@@ -1,0 +1,140 @@
+{
+ "nom": "Roussette prend la pomme sur la table basse, la regarde, la repose",
+ "images": 696,
+ "points": 21806,
+ "traversees": 0,
+ "endroits": [],
+ "pliures": [
+  {
+   "quoi": "pliure (upperArmR) × chest.buste",
+   "max": 0.0285847832787693,
+   "duree": 8.516666666666666,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (upperArmR) × foreArmR.avantbrasR",
+   "max": 0.024525997988983944,
+   "duree": 1.2666666666666666,
+   "quand": 9.916666666666666
+  },
+  {
+   "quoi": "pliure (head) × chest.buste",
+   "max": 0.024156222504325735,
+   "duree": 8.983333333333333,
+   "quand": 6.05
+  },
+  {
+   "quoi": "pliure (hips) × upperArmR.brasR",
+   "max": 0.023078518209622124,
+   "duree": 7.15,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (head) × hips.ventre",
+   "max": 0.020885015306886242,
+   "duree": 8.716666666666667,
+   "quand": 6.05
+  },
+  {
+   "quoi": "pliure (chest) × upperArmR.brasR",
+   "max": 0.018704094919543092,
+   "duree": 7.216666666666667,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (foreArmR) × upperArmR.brasR",
+   "max": 0.01789159690285564,
+   "duree": 1.1333333333333333,
+   "quand": 9.916666666666666
+  },
+  {
+   "quoi": "pliure (upperArmR) × hips.ventre",
+   "max": 0.017510259651214874,
+   "duree": 6.633333333333334,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (chest) × head.machoire",
+   "max": 0.016385275874608318,
+   "duree": 8.75,
+   "quand": 7.6
+  },
+  {
+   "quoi": "pliure (chest) × head.museau",
+   "max": 0.015299492227476416,
+   "duree": 8.8,
+   "quand": 6.083333333333333
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.paumeR",
+   "max": 0.012229935836272894,
+   "duree": 1.6666666666666667,
+   "quand": 9.766666666666667
+  },
+  {
+   "quoi": "pliure (hips) × chest.buste",
+   "max": 0.007230201231973194,
+   "duree": 7.183333333333334,
+   "quand": 3
+  },
+  {
+   "quoi": "pliure (handR) × foreArmR.avantbrasR",
+   "max": 0.003867189573370855,
+   "duree": 0.4166666666666667,
+   "quand": 9.75
+  }
+ ],
+ "prise": 0.000007888059281323233,
+ "glisse": 0,
+ "horsPortee": 0,
+ "poignet": 0.714141284489852,
+ "choix": {
+  "plan": {
+   "elev": 0.87,
+   "azim": 0,
+   "vrille": -0.35,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "penche": 0,
+  "fermeture": {
+   "doigts": [
+    0.7600000000000005,
+    0.47000000000000025,
+    0.9000000000000006
+   ],
+   "pouce": 1.0000000000000007
+  },
+  "ecartPaume": 0.052000000000000005,
+  "portee": 0.912592384740384
+ },
+ "recherche": {
+  "plan": {
+   "elev": 0.87,
+   "azim": 0,
+   "vrille": -0.35,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "trouve": true,
+  "essayes": 34,
+  "tours": 2,
+  "secondes": 41.3,
+  "reste": []
+ },
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.010451102422211917,
+ "secondes": 52.9,
+ "propre": true
+}

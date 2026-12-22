@@ -3,6 +3,8 @@
 // (premier plan) et en colline derrière le moulin ; la rive est plus haute, en pente boisée ; au loin les
 // collines, la montagne du Grand Sapin et sa lanterne, la mer. Près du pont, le terrain garde les mesures
 // des objets de l'atelier (atelier/objets/_riviere.py : berges à y = 0, eau à -1,6, haut des berges à |x| = 5,4).
+import { Color } from 'three'
+import { lointain, nappe, pente, ton } from './matieres'
 import { doux, bruit } from './relief'
 import { retoucherBerge, surSentierBerge } from './berge-relief'
 
@@ -51,11 +53,32 @@ export function surChemin(x: number, z: number, marge = 0): boolean {
   return (x < -5.2 && x > -27.5 && Math.abs(z - cheminOuest(x)) < w) || (x > 5.2 && Math.abs(z - cheminEst(x)) < w)
 }
 
+/** Le sentier des grottes (lot CR7) : il quitte le chemin du village derrière le wagon du petit train à l'arrêt, passe la
+ *  voie et monte dans la colline, à gauche du moulin. */
+export const SENTIER_GROTTES: [number, number][] = [[-12.6, 2.1], [-12.5, -1.8], [-11.5, -5], [-11.0, -9], [-12.2, -13], [-12.8, -18]]
+export function surSentierGrottes(x: number, z: number, marge = 0): boolean {
+  if (x > -7 || x < -15 || z > 2.6 || z < -20) return false
+  const w = 0.42 + marge + 0.07 * Math.sin(z * 2.3)
+  return SENTIER_GROTTES.slice(1).some(([bx, bz], i) => {
+    const [ax, az] = SENTIER_GROTTES[i], dx = bx - ax, dz = bz - az
+    const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)))
+    return Math.hypot(x - ax - t * dx, z - az - t * dz) < w
+  })
+}
+
 // ─── Les zones gardées planes (là où sont posés les objets de l'atelier) ──────────────────────────
 const boite = (x: number, z: number, x0: number, x1: number, z0: number, z1: number, m = 2.5) =>
   Math.min(doux(x0 - m, x0, x), 1 - doux(x1, x1 + m, x), doux(z0 - m, z0, z), 1 - doux(z1, z1 + m, z))
+/** Des replats de plus, [x0, x1, z0, z1], qu'une page ajoute AVANT de monter le monde (les quais du petit train) ; vide
+ *  partout ailleurs : le terrain des autres pages ne change pas. */
+export const REPLATS: [number, number, number, number][] = []
+/** Là où rien ne pousse (sous les quais), même forme ; vide ailleurs. */
+export const NUS: [number, number, number, number][] = []
+export const surNu = (x: number, z: number): boolean => NUS.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1)
+export const surReplat = (x: number, z: number): boolean => REPLATS.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1)
 function plat(x: number, z: number): number {
   return Math.max(
+    ...REPLATS.map(([x0, x1, z0, z1]) => boite(x, z, x0, x1, z0, z1, 8)),
     boite(x, z, -9, 9, -2.2, 2.6),                       // les deux têtes du pont
     boite(x, z, -10, -3.5, -7, 1),                       // le moulin, la pile de planches
     boite(x, z, VILLAGE.x - 8, VILLAGE.x + 6, VILLAGE.z - 5, VILLAGE.z + 16, 4), // Mirabou, au bout du chemin
@@ -115,17 +138,22 @@ export function hauteur(x: number, z: number): number {
   return retoucherBerge(x, z, Math.min(s, berge), n)     // la berge aux saules et le débarcadère (lot RS)
 }
 
-/** Les couleurs du terrain. */
-export function teinte(x: number, y: number, z: number, pente: number, b: number): string {
+/** Les couleurs du terrain (charte des matières, README § 9 : nappes douces prises dans la palette, comme aux grottes). */
+export function teinte(x: number, y: number, z: number, p: number, b: number): Color {
   const c = centre(z), d = Math.abs(x - c), n = niveau(z)
-  if (y < MER + 0.6 && z > 25) return b > 0.5 ? '#E6D7AA' : '#DCCB98'                 // la plage, vers la mer
-  if (d < largeur(z) / 2 + 0.05 && y < n) return y < n - 0.5 ? '#6E6A55' : '#8C7E62'     // le lit
-  if (y < n + 0.4 && d < largeur(z) / 2 + 1.2) return b > 0.55 ? '#A99D86' : '#B9AD93'  // les galets au bord de l'eau
-  if (y > 46) return pente > 1.6 ? '#9FA3A6' : '#F3F5F7'                                  // la neige
-  if (y > 28) return b > 0.5 ? '#8E8A84' : '#7F7B76'                                     // la roche
-  if (pente > 0.9 && d > largeur(z) / 2 + 4) return y > 10 ? (b > 0.5 ? '#8B8478' : '#7D766A') : (b > 0.5 ? '#5F8F40' : '#6A9A48')   // talus herbeux
-  if (pente > 0.9) return y > 6 ? (b > 0.5 ? '#8B8478' : '#7D766A') : (b > 0.5 ? '#8A6A48' : '#7A5C3D')  // terre et roche des pentes
-  if (surChemin(x, z) || surSentierBerge(x, z)) return b > 0.6 ? '#BFA27A' : '#CFB386'
-  if (y > 14) return b > 0.5 ? '#5C8C45' : '#4F7E3C'
-  return b > 0.62 ? '#6C9E45' : b < 0.25 ? '#8AB85A' : '#7FAF52'
+  const large = bruit(x + 40, z - 13, 7)                                                 // de grandes taches (7 m)
+  if (y < MER + 0.6 && z > 25) return lointain(nappe('sable', b, 1.5, 2.5), Math.hypot(x, z))   // la plage, vers la mer
+  if (d < largeur(z) / 2 + 0.05 && y < n) return y < n - 0.5 ? ton('pierre', 0.4) : nappe('terre', b, 0.4, 1)   // le lit
+  if (y < n + 0.4 && d < largeur(z) / 2 + 1.2) return nappe('pierre', b, 1.6, 2.4)       // les galets au bord de l'eau
+  let k: Color
+  if (y > 46) k = p > 1.6 ? ton('pierre', 2.2) : nappe('neige', large, 2, 3)              // la neige
+  else if (y > 28) k = nappe('pierre', large, 1, 2)                                       // la roche
+  else if (surChemin(x, z) || surSentierBerge(x, z) || surSentierGrottes(x, z)) k = nappe('terre', b, 2.2, 2.8)      // les chemins : un ton de terre
+  else {
+    // herbe, terre puis pierre selon la pente ; en hauteur, l'herbe fonce d'un demi-ton ; les berges nues près de l'eau
+    const pres = d < largeur(z) / 2 + 4 ? 0.25 : 0
+    k = pente(large * 0.7 + b * 0.3, p + pres, [0.85, 1.15, 1.2, 1.6])
+    if (y > 14) k.lerp(ton('herbe', 0.6), doux(14, 24, y) * 0.5 * (1 - doux(0.9, 1.2, p)))
+  }
+  return lointain(k, Math.hypot(x + 6, z - 8))
 }

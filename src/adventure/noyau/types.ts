@@ -1,3 +1,4 @@
+import type { Caractere, Emotion } from './emotions'
 /**
  * Format des fiches de l'aventure et de l'état d'une partie.
  *
@@ -46,6 +47,10 @@ export type Condition =
   /** Un repère du temps est en cours. */
   | { repere: string }
   | { jourMin: number }
+  /** Le jour en cours porte un de ces noms (« mardi »), parmi les noms de jours du temps. */
+  | { jour: string[] }
+  /** Il reste un arrivage à recevoir maintenant (voir `Arrivage`). */
+  | { arrivage: true }
 
 // ─── Effets ─────────────────────────────────────────────────────────
 export type Effet =
@@ -65,7 +70,27 @@ export type Effet =
   | { dormir: true }
   /** Jusqu'à un repère ou un moment de la journée. */
   | { attendre: string }
+  /**
+   * Fait arriver les N premiers arrivages qui attendent : pour chacun, ses effets,
+   * et un événement `arrivage` qui porte son nom (`quoi`). Ce qui est arrivé ne revient pas.
+   */
+  | { distribuer: number }
+  /** Garde dans la partie le texte de ce défi, en toutes lettres : il ne changera plus, même si la fiche est réécrite. */
+  | { figer: string }
   | { si: Condition; alors: Effet[]; sinon?: Effet[] }
+
+/**
+ * Quelque chose qui arrive de l'extérieur, quand le jeu le décide. L'histoire
+ * dit tout ce qui peut arriver ; ce qui attend, et dans quel ordre, vient de
+ * l'enfant (`Contexte.arrivages`). Un moment le fait arriver (`distribuer`).
+ */
+export interface Arrivage {
+  id: string
+  /** N'arrive que dans ce cas (un jour de la semaine, par exemple) : sinon il attend son tour. */
+  si?: Condition
+  /** Ce que l'arrivée change : un objet dans la sacoche, un texte gardé… */
+  effets: Effet[]
+}
 
 // ─── Le monde ───────────────────────────────────────────────────────
 export interface FaitDef {
@@ -138,6 +163,8 @@ export interface Objet {
   nom: string
   encombrant: boolean
   usage?: string
+  /** Ce qui est écrit dessus : le défi qui porte son texte. L'enfant peut le relire tant qu'il a l'objet. */
+  defi?: string
 }
 
 /** Ce qui donne une capacité. `achat` : vient d'un objet acheté, donc jamais nécessaire. */
@@ -195,7 +222,9 @@ export interface Issue {
   /** Ce qu'on voit (description pour l'écran). */
   montre?: string
   /** `qui` : un personnage, ou QUI_CASE (celui à qui appartient la case visée : l'habitant de la boîte touchée). */
-  dit?: { qui: string; texte: string; cle?: string }
+  dit?: { qui: string; texte: string; cle?: string; emotion?: Emotion }
+  /** Une réplique qui reste à écrire pour cette issue : le vérificateur la liste, personne ne l'invente. */
+  aEcrire?: string
   effets?: Effet[]
   /** L'issue mène à l'aide suivante du défi. Jamais une punition : elle ne change rien au monde. */
   aide?: boolean
@@ -208,9 +237,11 @@ export type Pas =
    * Une réplique dite à voix haute. `parceQue` : elle explique une conséquence. `si` : dite seulement dans ce cas.
    * `consigne` : elle dit à l'enfant ce qu'il doit faire (l'écran la laisse réentendre).
    * `cle` : son repère dans la mise en scène (les pages 3D y accrochent gestes et caméra : « M1 », « R7 »).
+   * `emotion` : ce que ressent celui qui parle (visage, geste, voix) ; absent : calme.
    */
-  | { t: 'dit'; qui: string; texte: string; parceQue?: boolean; si?: Condition; consigne?: boolean; cle?: string }
-  | { t: 'defi'; defi: string }
+  | { t: 'dit'; qui: string; texte: string; parceQue?: boolean; si?: Condition; consigne?: boolean; cle?: string; emotion?: Emotion }
+  /** Un texte à lire. `si` : montré seulement dans ce cas (une nouvelle parmi plusieurs, selon ce qui se passe). */
+  | { t: 'defi'; defi: string; si?: Condition }
   /**
    * Un geste de l'enfant. Chaque geste glissé a un équivalent en deux touchers.
    * `sur` : un élément du décor, ou un personnage (remettre en main propre, là où il se trouve).
@@ -262,8 +293,10 @@ export type Attendu =
   | { type: 'lieu'; valeur: string[] }
   /** Lu avec l'héroïne, sans piège. */
   | { type: 'accompagne' }
-  /** Un mot dicté, pris dans les dictées réussies à deux étoiles. */
-  | { type: 'ecrire-mot-dicte' }
+  /** La réponse se donne en remettant l'objet tenu à ce personnage, là où il se trouve. */
+  | { type: 'personnage'; valeur: string }
+  /** Un mot dicté, pris dans les dictées réussies à deux étoiles. `parmi` : seulement un de ces mots. */
+  | { type: 'ecrire-mot-dicte'; parmi?: string[] }
   /** Ce qu'on demande à l'enfant n'est pas encore écrit (jamais inventé pendant le développement). */
   | { type: 'a-ecrire'; quoi: string }
   /** La réponse dépend de l'objet tenu. */
@@ -331,6 +364,10 @@ export interface Histoire {
   moments: Moment[]
   defis: Defi[]
   garanties: Garantie[]
+  /** Fiches de caractère des personnages qui parlent (indications pour l'écran et les voix, sans effet sur le jeu). */
+  caracteres?: Caractere[]
+  /** Tout ce qui peut arriver de l'extérieur (absent : rien). */
+  arrivages?: Arrivage[]
 }
 
 // ─── L'état d'une partie ────────────────────────────────────────────
@@ -385,7 +422,7 @@ export interface Etat {
   /** Nombre de fois où chaque moment a été joué. */
   joues: Record<string, number>
   journal: Entree[]
-  /** Ce qui a été montré la première fois et ne change plus : la version d'un texte, ou le mot dicté d'un défi d'écriture. */
+  /** Ce qui a été montré la première fois et ne change plus : la version d'un texte, le mot dicté d'un défi d'écriture, ou un texte gardé en toutes lettres. */
   textes: Record<string, string>
   /** Ordre des éléments mélangés. */
   melanges: Record<string, string[]>
@@ -407,6 +444,12 @@ export interface Contexte {
    * Absent : on ne sait pas (robot-joueur, vérificateur), rien n'est retenu.
    */
   dictables?: string[]
+  /**
+   * Les arrivages qui attendent l'enfant, dans l'ordre où ils arriveront
+   * (d'après ce qu'il sait faire). Ceux qui n'y sont pas n'arrivent pas.
+   * Absent : on ne sait pas (robot-joueur, vérificateur), tous attendent, dans l'ordre des fiches.
+   */
+  arrivages?: string[]
 }
 
 export type Action =

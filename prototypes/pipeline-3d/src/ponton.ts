@@ -15,14 +15,15 @@ import { ecrire, vueDePres } from './lire'
 import { Meteo, TEMPS } from './meteo'
 import { PortNuit, type EtatsPort } from './port-nuit'
 import { legende, PILOTEE, piloter, quand } from './pilote'
+import { equipeDeNuit } from './equipe-nuit'
 import { maree, monterPlage, monterPonton, type MondeLittoral } from './littoral-monde'
 import { octets, rendu } from './rendu'
 import type { Ressources } from './tableau'
 import './page.css'
 
-const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.glb', '../modele/objets/{ponton,plage,port}_*.glb', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.png', '../modele/objets/{ponton,plage,port}_*.png', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.json', '../modele/objets/{ponton,plage,port}_*.json', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.glb', '../modele/objets/{ponton,plage,port}_*.glb', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.glb', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.png', '../modele/objets/{ponton,plage,port}_*.png', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.png', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.json', '../modele/objets/{ponton,plage,port}_*.json', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.json', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
@@ -109,6 +110,7 @@ const VUES: Record<string, Vues> = {
     remise: [fixe([-0.55, 1.05, -2.55, -2.6, 0.45, -4.3]), 'Remise', 'La vieille remise du port : sa porte, sa barre sur deux crochets, son toit de tôle', 50],
     dedans: [fixe([-1.7, 2.3, -3.2, -2.8, 0.15, -4.25]), 'Dedans', 'Dans la remise, vu d\'en haut (toit parti) : la lentille du vieux phare et sa bâche', 50],
     bitte: [fixe([4.75, 0.85, 1.55, 3.8, 0.02, 0.45]), 'Bitte', 'La bitte du bout du ponton, où l\'on fait le nœud d\'amarrage', 50],
+    equipe: [fixe([2.2, 2.5, 3.5, 1.95, 0.5, 0.3]), 'Équipe', 'La nuit de tempête : Plume et son équipe sur le ponton, sous la lanterne', 46],
   },
   plage: {
     large: [fixe([1.2, 2.6, 9.5, -0.6, -0.2, -3.2]), 'Le lieu', 'La crique de la plage est, vue de la mer : le débarcadère, la plage, la lisière, la montagne', 50],
@@ -160,7 +162,7 @@ function tourner(): void {
 // Le temps qu'il fait vient de la météo commune (lot TA, src/meteo.ts) : nuit, pluie, rafales, éclairs ; le vent vers
 // la terre (le port est à l'ouest de la baie, la mer à +x). Le réverbère du quai s'allume la nuit. Les états du port
 // (remise, toit, bâche, bateau) viennent de port-nuit.ts, qui suit les rafales (meteo.souffle).
-const meteo = new Meteo(R, { cap: -Math.PI / 2 })
+const meteo = new Meteo(R, { cap: -Math.PI / 2, lueur: 0.14 })
 meteo.plierDecor([...ponton.poses, ...plage.poses])
 meteo.agiter([...ponton.eaux, ...plage.eaux])
 const reverbere = new PointLight('#FFC873', 0, 7, 1.6)
@@ -240,8 +242,21 @@ $('#mesures').innerHTML = `
   <p>Places : <span style="color:#2F6FD0">Plume</span>, <span style="color:#D0462F">Ondine</span>, <span style="color:#9A4FC0">Perle</span>, <span style="color:#E0A030">pour lire le panneau et l'horloge</span>, <span style="color:#3FA05A">le départ du chemin</span>.</p>`
 
 // ─── L'image ──────────────────────────────────────────────────────────────────────────────────────
+// ─── L'équipe de la veille (lot CR3) : ceux que l'enfant a posés au port, sur le ponton, sous une lanterne ───────────
+const PLACE_DE_NUIT: [number, number, number] = [3.05, 0.2, 0.9]           // Plume, près de la bitte (x, z, lacet)
+const PONT = plume[0].racine.position.y                                   // le plancher du ponton, là où Plume se tient
+const equipe = equipeDeNuit(R, [{ en: [2.45, 0.62], lacet: 1.2 }, { en: [2.0, 0.18], lacet: 1.5 }, { en: [1.55, 0.6], lacet: 1.4 }, { en: [1.1, 0.2], lacet: 1.5 }, { en: [0.7, 0.6], lacet: 1.5 }],
+  { lampe: [2.6, 1.5, 0.75], force: 3.2, portee: 7, sol: () => PONT, regard: () => plume[0].versMonde(plume[0].position('head')) })
+function placerPlume(nuit: boolean): void {
+  const [x, z, lacet] = nuit ? PLACE_DE_NUIT : [...ponton.places.plume.en, ponton.places.plume.lacet]
+  plume[0].racine.position.set(x, PONT, z)
+  plume[0].racine.rotation.y = lacet
+  plume[0].racine.updateMatrixWorld(true)
+}
+
 let horloge = 0
 function poser(t: number): void {
+  equipe.image(t, Math.max(0, Math.min(0.2, t - horloge)))
   horloge = t
   if (montee) {
     if (montee.t0 < 0) montee.t0 = t
@@ -308,13 +323,17 @@ window.essai = {
 const pauseP = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000 * (params.has('vite') ? 0.15 : 1)))
 if (PILOTEE) {
   piloter({
-    regler(e) {
+    async regler(e) {
       if (lieu !== 'ponton') aller('ponton')
+      equipe.regler(e.moment === 'nuit')
+      placerPlume(e.moment === 'nuit')
       if (e.moment === 'nuit') {
         mettreHeure(16)
         temps('tempete', true)
         etat({ porte: 'claque', toit: 'pose', bache: 'dessus', bateau: 'lache' })
         cadrer('large')
+        // Ceux que l'enfant a posés au port sont là, sur le ponton, éclairés.
+        await equipe.montrer((e.aides as string[] | undefined) ?? [])
       } else {
         mettreHeure(11)
         temps('matin', true)
@@ -325,21 +344,24 @@ if (PILOTEE) {
       }
     },
     async temps(montre) {
-      if (montre.startsWith('dans la nuit')) { cadrer('large'); await pauseP(2.2) } else await pauseP(1.4)
+      // Le lieu dans la tempête, puis Plume et son équipe de près : on voit qui est venu.
+      if (montre.startsWith('dans la nuit')) { cadrer('large'); await pauseP(2.2); cadrer('equipe'); await pauseP(1.2) } else await pauseP(1.4)
     },
-    async geste() {
+    parle(qui) { equipe.parle(qui) },
+    async geste(_sur, texte) {
       faireNoeud()
-      const dire = () => legende(port.nouer.fini ? 'Le nœud est fait : le bateau tient.' : `Le nœud d'Ondine, étape ${port.nouer.etape + 1} sur 4 : ${NOMS_ETAPES[port.nouer.etape]}`)
+      // Le dessin d'Ondine se LIT (texte relu, n° 9), en grand, pendant qu'on fait le nœud ; sans texte : les étapes.
+      const dire = () => (texte ? legende(texte, true) : legende(port.nouer.fini ? 'Le nœud est fait : le bateau tient.' : `Le nœud d'Ondine, étape ${port.nouer.etape + 1} sur 4 : ${NOMS_ETAPES[port.nouer.etape]}`))
       dire()
       port.nouer.quandEtape = () => dire()
       await quand(() => port.nouer.fini)
       etat({ bateau: 'amarre' })
-      await pauseP(1.6)
       legende(null)
-      cadrer('large')
+      cadrer('equipe')
+      await pauseP(1.6)
       return 'fait'
     },
-    etat: () => ({ ...port.etats, etape: port.nouer.etape, fini: port.nouer.fini, vue, lieu }),
+    etat: () => ({ ...port.etats, etape: port.nouer.etape, fini: port.nouer.fini, vue, lieu, equipe: equipe.presents }),
     ecran: () => { const n = port.nouer.ecran(R.camera as PerspectiveCamera, R.renderer.domElement); return [n.x, n.y] },
   })
 }

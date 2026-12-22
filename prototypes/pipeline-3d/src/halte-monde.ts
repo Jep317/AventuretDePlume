@@ -2,10 +2,15 @@
 // (rive-est.ts, lot JR) : ciel, terrain, mer, rivière et ruisseau qui coulent, rochers, arbres, la Grande Lanterne et
 // sa lueur qui vacille, le baromètre (l'aiguille sur l'un des quatre mots), la longue-vue et ce qu'elle regarde.
 // Sorti de halte.ts au deuxième usage (21/12, lot JR). Rien ici ne connaît l'histoire ni les boutons d'une page.
-import { AdditiveBlending, CanvasTexture, Color, Fog, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Quaternion, Sprite, SpriteMaterial, Vector3, type DirectionalLight, type Object3D } from 'three'
+import { varier } from './arbres'
+import { Color, Fog, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Quaternion, Vector3, type DirectionalLight, type Object3D } from 'three'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
+import { lireFarces, monterFarces, type Farces } from './farces'
 import { Eau, coulerTout } from './eau'
-import { bosquet, rochers, semer, terrain } from './relief'
+import { nature as details } from './details'
+import { HaloLanterne } from './grande-lanterne'
+import { hexton } from './matieres'
+import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
 import { distLigne, hauteur, sommet, LARGEUR_RUISSEAU, LISIERE, MER, niveauRuisseau, riviereLargeur, riviereNiveau, riviereX, RUISSEAU, SOMMET, surChemin, teinte, VOIE_Z } from './halte-relief'
 import type { Rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
@@ -29,6 +34,9 @@ export interface MondeHalte {
   tube: Object3D
   /** L'aiguille du baromètre va vers ce mot (`tout de suite` : sans tourner). */
   barometre(e: EtatBarometre, toutDeSuite?: boolean): void
+  /** Les farces au toucher de la halte et de la lisière (lot F4 ; déclarées dans scene/halte.decor.json). La page les
+   *  touche après la navigation, sous son verrou (src/farces.ts). */
+  farces: Farces
   /** Le monde à l'instant t : l'eau coule, la lanterne vacille, les papillons volent, l'aiguille tourne. */
   image(t: number, dt: number): void
 }
@@ -57,6 +65,7 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
   for (const p of poses) if (!p.d.sur) { p.o.position.y += hauteur(p.d.en[0], p.d.en[1]); p.y = p.o.position.y }
   await R.habiller(T, png)
   const M = (id: string) => T.meubles.get(id)!
+  const farces = monterFarces((id) => T.meubles.get(id), M('quai').racine.parent!, lireFarces(FICHIER))
   const plume = T.persos.get('plume')!
   plume.racine.position.y = 0.32
 
@@ -115,9 +124,9 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
     [-7.6, -5.4, 0.55], [6.2, -5.0, 0.5], [-10.2, 2.8, 0.6], [8.4, 3.0, 0.45], [12.2, -7.4, 0.7], [17.6, -8.6, 0.8], [-13.5, -2.2, 0.5],
     ...RUISSEAU.slice(1, -1).flatMap(([x, z], i) => [[x + 0.45, z + 0.3, 0.22 + (i % 3) * 0.06], [x - 0.5, z - 0.2, 0.18]] as [number, number, number][]),
     ...semer(40, -40, 34, -34, 30, (x, z) => libre(x, z, 0.6), 7).map(([x, z], i) => [x, z, 0.3 + (i % 5) * 0.14] as [number, number, number]),
-  ], hauteur))
+  ], hauteur, hexton('pierre', 2.1)))
   const loin = semer(900, -320, 320, -320, 160, (x, z) => { const y = hauteur(x, z); return y > -4 && y < 32 && Math.hypot(x, z) > 36 && !dansLaVue(x, z) && Math.abs(x - riviereX(z)) > 6 }, 13)
-  R.monde.add(bosquet(loin.map(([x, z], i) => [x, z, 1.6 + (i % 7) * 0.25]), hauteur))
+  R.monde.add(bosquet(loin.map(([x, z], i) => [x, z, 1.6 + (i % 7) * 0.25]), hauteur, hexton('sapin', 1.6)))
   const arbres = new Group()
   R.monde.add(arbres)
   function planter(modele: Object3D, liste: [number, number][], e0: number, e1: number): void {
@@ -126,6 +135,7 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
       c.position.set(x, hauteur(x, z) - 0.05, z)
       c.rotation.y = i * 2.4
       c.scale.setScalar(e0 + (((i * 37) % 10) / 10) * (e1 - e0))
+      varier(c)
       arbres.add(c)
     })
   }
@@ -136,27 +146,33 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
   planter(M('modele.arbre').racine, semer(16, -16, 16, -14, 14, (x, z) => libre(x, z, 1.6) && !devant(x, z), 6), 0.85, 1.2)
   M('modele.sapin').racine.visible = M('modele.arbre').racine.visible = false
 
-  // ─── La Grande Lanterne : une lueur faible, qui vacille (le cristal fendu brille mal) ─────────────
-  function lueur(couleur: string): Sprite {
-    const c = document.createElement('canvas')
-    c.width = c.height = 128
-    const g = c.getContext('2d')!
-    const d = g.createRadialGradient(64, 64, 0, 64, 64, 64)
-    d.addColorStop(0, couleur); d.addColorStop(0.35, couleur + '88'); d.addColorStop(1, couleur + '00')
-    g.fillStyle = d
-    g.fillRect(0, 0, 128, 128)
-    return new Sprite(new SpriteMaterial({ map: new CanvasTexture(c), blending: AdditiveBlending, depthWrite: false, transparent: true }))
+  // ─── Le sol comme aux grottes (charte des matières, README § 9) : touffes, cailloux, fleurettes partout ; buissons,
+  // jeunes arbres et bois mort seulement là où l'on ne joue pas (libre) ; plus loin, broussailles et éboulis.
+  const TT = (l: [number, number][], f: (i: number) => number): [number, number, number][] => l.map(([x, z], i) => [x, z, f(i)])
+  const sol = (x: number, z: number) => !surChemin(x, z, 0.5) && distLigne(x, z, RUISSEAU)[0] > LARGEUR_RUISSEAU / 2 + 0.4 && Math.abs(z - VOIE_Z) > 1.6 && Math.abs(x - riviereX(z)) > riviereLargeur(z) / 2 + 1 && !(x > -6 && x < 4 && z > -3.2 && z < 1.5) && hauteur(x, z) < 8
+  R.monde.add(touffes(TT(semer(3400, -42, 36, -34, 30, sol, 61), (i) => 0.7 + (i % 5) * 0.15), hauteur, [hexton('herbe', 1.6), hexton('herbe', 2.1), hexton('herbe', 1.3), hexton('herbe', 2.5)]))
+  R.monde.add(details({
+    amas: TT(semer(80, -42, 36, -34, 30, sol, 62), (i) => 0.3 + (i % 5) * 0.12),
+    fleurettes: TT(semer(360, -42, 36, -34, 30, sol, 63), (i) => 0.8 + (i % 4) * 0.15),
+    arbustes: TT(semer(150, -42, 36, -34, 30, (x, z) => libre(x, z) && !devant(x, z) && hauteur(x, z) < 10, 64), (i) => 0.5 + (i % 6) * 0.12),
+    arbrisseaux: TT(semer(30, -42, 36, -34, 30, (x, z) => libre(x, z) && !devant(x, z) && hauteur(x, z) < 10, 65), (i) => 0.8 + (i % 5) * 0.15),
+    bois: TT(semer(14, -42, 36, -34, 30, (x, z) => libre(x, z) && hauteur(x, z) < 6, 66), (i) => 0.8 + (i % 3) * 0.2),
+  }, hauteur))
+  {
+    const dessine = surMaillage(hauteur, { x0: -340, x1: 340, z0: -340, z1: 200, pas: 5 })
+    const raide = (x: number, z: number) => Math.hypot(hauteur(x + 1, z) - hauteur(x - 1, z), hauteur(x, z + 1) - hauteur(x, z - 1)) / 2
+    const auLoin = (x: number, z: number) => (x < -42 || x > 72 || z < -82 || z > 30) && Math.hypot(x, z) < 150 && !dansLaVue(x, z) && Math.abs(x - riviereX(z)) > 6 && hauteur(x, z) > -4 && hauteur(x, z) < 28
+    R.monde.add(details({
+      arbustes: TT(semer(600, -150, 150, -150, 80, (x, z) => auLoin(x, z) && raide(x, z) < 0.55, 71), (i) => 1.2 + (i % 5) * 0.25),
+      amas: TT(semer(200, -150, 150, -150, 80, (x, z) => auLoin(x, z) && raide(x, z) > 0.3 && raide(x, z) < 0.7, 72), (i) => 1.4 + (i % 4) * 0.4),
+      arbrisseaux: TT(semer(200, -150, 150, -150, 80, (x, z) => auLoin(x, z) && raide(x, z) < 0.45, 73), (i) => 1.3 + (i % 5) * 0.2),
+    }, dessine))
   }
-  const halo = lueur('#FFE28A')
-  const cristal = (() => { const a = lanterne.fiche.accroches!.find((x) => x.nom === 'cristal')!; lanterne.racine.updateMatrixWorld(true); return new Vector3(...a.centre).applyMatrix4(lanterne.racine.matrixWorld) })()
-  halo.position.copy(cristal)
-  R.monde.add(halo)
-  function briller(t: number): void {
-    // une lueur faible et irrégulière : elle baisse, hoquette, reprend (jamais franche)
-    const k = 0.45 + 0.18 * Math.sin(t * 1.3) + 0.12 * Math.sin(t * 4.7 + 1) * (Math.sin(t * 0.37) > 0.2 ? 1 : 0.2) - (Math.sin(t * 0.9) > 0.93 ? 0.3 : 0)
-    halo.scale.setScalar(4.5 + 2.2 * k)
-    halo.material.opacity = Math.max(0.12, Math.min(0.7, k))
-  }
+
+  // ─── La Grande Lanterne : une lueur faible, qui vacille (le cristal fendu brille mal : src/grande-lanterne.ts) ─
+  const grande = new HaloLanterne(lanterne)
+  const cristal = grande.cristal
+  R.monde.add(grande.halo)
 
   // ─── Le baromètre : l'aiguille sur l'un des quatre mots ─────────────────────────────────────────
   const aiguille = M('aiguille').racine
@@ -178,7 +194,7 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
   }
 
   return {
-    T, poses, M, tube,
+    T, poses, M, tube, farces,
     cible: (nom) => CIBLES[nom](),
     oculaire: () => { tube.updateMatrixWorld(true); return new Vector3(0, 0, -0.7).applyMatrix4(tube.matrixWorld) },
     barometre(e, toutDeSuite = false) { etat = e; vise = ETATS[e]; if (toutDeSuite) angle = vise },
@@ -192,8 +208,9 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
         p.o.racine.scale.set(1, 1, 0.25 + 0.75 * Math.abs(Math.sin(t * 14 + i)))
       }
       coulerTout(eaux, t)
-      briller(t)
+      grande.image(t)
       bouger(dt, t)
+      farces.image(t, dt)
     },
   }
 }

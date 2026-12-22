@@ -7,10 +7,12 @@ import { EnVol } from './voler'
 import { Vivant, vivre } from './vie'
 
 const v = (x: number, y: number, z: number) => new Vector3(x, y, z)
-// Dans le repère de la poste : la porte ouverte est à droite (x 1,8), le dehors au-delà.
+// Dans le repère de la poste : la double porte ouverte est à droite (x 1,8, z de -0,56 à 0,56), le dehors au-delà.
 const DEHORS = v(3.4, 0.45, 0.0)
 const SEUIL = v(2.1, 0.4, 0.02)
 const EN_L_AIR = v(1.15, 0.5, 0.3)
+// Dans l'axe de la porte, avant de la passer (elle s'y aligne, les ailes déjà repliées).
+const AXE = v(1.55, 0.47, 0.03)
 const SOL = v(1.38, 0.003, 0.42)
 
 export class PassageMargot {
@@ -20,22 +22,32 @@ export class PassageMargot {
   constructor(readonly b: Personnage) {
     this.vie = new Vivant(b, { graine: 11, repertoire: [], calme: 99 })
     this.vol = new EnVol(b, this.vie)
+    // La double porte : elle y passe les ailes repliées.
+    this.vol.passages = [{ centre: v(2.1, 0.45, 0), rayon: 0.62 }]
     b.racine.visible = false
   }
   /** Elle entre par la porte et reste en l'air devant Plume. */
   entrer(): Promise<void> {
     this.b.racine.visible = true
     this.b.racine.position.copy(DEHORS)
-    return this.vol.vers([DEHORS, SEUIL, EN_L_AIR], 1.5)
+    return this.vol.vers([DEHORS, SEUIL, AXE, EN_L_AIR], 1.5)
   }
   /** Le mot tombe de son bec et se pose sur le plancher, en voletant ; elle repart par la porte. */
   async repartir(mot: Object3D): Promise<void> {
     mot.visible = true
     mot.position.copy(this.b.versMonde(this.b.position('head')))
     this.chute = { o: mot, de: mot.position.clone(), t: 0 }
-    await this.vol.vers([this.b.racine.position.clone(), SEUIL.clone().setY(0.45), DEHORS], 1.7)
+    await this.vol.vers([this.b.racine.position.clone(), AXE, SEUIL.clone().setY(0.45), DEHORS], 1.7)
     this.vol.poser()
     this.b.racine.visible = false
+  }
+  /** Ailleurs que la poste (deuxième usage, le matin sur la place) : elle arrive en volant par ces points (repère du
+   *  lieu) et s'y pose, sur la fontaine par exemple. */
+  async seposer(points: Vector3[], duree = 1.8): Promise<void> {
+    this.b.racine.visible = true
+    this.b.racine.position.copy(points[0])
+    await this.vol.vers(points, duree)
+    this.vol.poser()
   }
   /**
    * Elle passe au-dessus d'un lieu dehors (l'indice du quai) : elle arrive de la droite, plane au-dessus de `pres`

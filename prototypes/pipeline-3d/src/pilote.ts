@@ -21,13 +21,41 @@ export interface Scene {
   regler(e: Record<string, unknown>): void | Promise<void>
   /** Mettre en scène un pas « temps » du moteur ; tenu quand c'est fini (par défaut : un temps court). */
   temps?(montre: string): Promise<void>
-  /** L'enfant fait le geste demandé sur `sur` (l'ancre du moteur) ; rend l'issue. */
-  geste?(sur: string): Promise<string>
+  /** L'enfant fait le geste demandé sur `sur` (l'ancre du moteur) ; rend l'issue. `texte` : l'écrit à lire pendant le
+   *  geste, s'il y en a un (le nœud d'Ondine) : la page l'écrit en grand. */
+  geste?(sur: string, texte?: string): Promise<string>
   /** Qui parle (null : personne) : la page anime sa bouche ou un petit geste. */
   parle?(qui: string | null): void
+  /** L'enfant a-t-il la main (la poste, entre deux veilles) ? Les farces du lieu ne s'ouvrent qu'alors (lot F5 des farces :
+   *  jamais pendant une veille, un défi, ni le noir). Sans appel, elles restent fermées. */
+  farces?(ouvertes: boolean): void
   /** Ce que la page du moteur écoute (la poste : un portrait posé, la porte touchée). */
   surPlacer?: (aide: string, lieu: string | null) => boolean
   surPorte?: () => void
+  /** La poste : l'enfant touche le plan du mur (la page du moteur ouvre le grand plan à lire). */
+  surPlan?: () => void
+  // Les lieux de plein air (la montée, lot JLM : src/lieu-pilote.ts) :
+  /** Plume arrive par la sortie `depuis` (le lieu d'où elle vient), ou paraît à sa place d'attente. */
+  arriver?(depuis: string | null): Promise<void>
+  /** L'enfant touche l'un des ids ouverts par le moteur (une sortie, une chose) ; Plume y va ; rend l'id. */
+  toucher?(ids: string[]): Promise<string>
+  /** Oublier le toucher attendu (l'enfant a pris un bouton écrit). */
+  cesser?(): void
+  /** Lire de près l'écrit de `sur` (le texte vient des fiches) ; tenu quand l'enfant a touché « J'ai lu ». */
+  lire?(sur: string, texte: string): Promise<void>
+  /** Un geste qui rend une valeur (les aiguilles : « 19:00 ») que le moteur juge. */
+  valeur?(sur: string): Promise<string>
+  /** La descente en luge : l'enfant la lance et la joue ; tenu à l'arrivée. `surRelance` : redire comment faire. */
+  descendre?(): Promise<void>
+  surRelance?(f: () => void): void
+  /** Planer d'un courant d'air à l'autre (l'alpage) : « aller » vers l'observatoire, « retour » ; tenu à la fin du vol. */
+  planer?(sens: string): Promise<void>
+  /** Plume s'en va par la sortie `vers` (quand la page du moteur a demandé comment avant qu'elle ne parte). */
+  partir?(vers: string): Promise<void>
+  /** « Lire avec Plume » : la page du moteur donne la voix. */
+  lireAvec?(f: (texte: string) => void): void
+  /** Pour le robot : où toucher un id ouvert. */
+  ou?(id: string): [number, number] | null
   /** Pour le robot : ce que la page sait d'elle-même, et où est une chose à l'écran (pixels). */
   etat?(): unknown
   ecran?(nom: string): [number, number] | null
@@ -44,16 +72,22 @@ export function piloter(s: Scene): void {
 export const attendre = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000))
 
 let boite: HTMLDivElement | null = null
-/** Une petite légende posée en haut de l'image pendant un geste (les étapes d'Ondine…) ; null : l'enlever. */
-export function legende(texte: string | null): void {
+/** Une petite légende posée en bas de l'image, entre les boutons, pendant un geste (les étapes d'Ondine…) ; null : l'enlever.
+ *  En haut, c'est la place de la bulle (bulle.css).
+ *  `aLire` : c'est un écrit que l'enfant doit lire pendant le geste (le nœud d'Ondine, lot CR3) : en grand (28 points au
+ *  moins sur un téléphone couché, règle du carnet), en haut et au milieu : personne ne parle pendant un geste. */
+export function legende(texte: string | null, aLire = false): void {
   if (!boite) {
     boite = document.createElement('div')
-    Object.assign(boite.style, { position: 'fixed', left: '50%', transform: 'translateX(-50%)', top: 'max(10px, env(safe-area-inset-top))', zIndex: '6', maxWidth: 'min(620px, calc(100% - 40px))',
+    Object.assign(boite.style, { position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 'max(16px, env(safe-area-inset-bottom))', zIndex: '6', width: 'max-content', maxWidth: 'min(620px, calc(100% - 380px))', pointerEvents: 'none',
       padding: '5px 14px', borderRadius: '10px', background: 'rgba(255,250,240,.9)', color: '#3a2a1a', font: '600 clamp(14px, 2.4vmin, 18px) Andika, system-ui, sans-serif', textAlign: 'center', boxShadow: '0 2px 8px rgba(40,25,10,.25)' })
     document.body.append(boite)
   }
   boite.hidden = !texte
   boite.textContent = texte ?? ''
+  Object.assign(boite.style, aLire
+    ? { font: '600 clamp(20px, 6.8vh, 34px)/1.2 Andika, system-ui, sans-serif', maxWidth: 'min(880px, calc(100% - 24px))', top: 'max(8px, env(safe-area-inset-top))', bottom: 'auto', textWrap: 'balance' }
+    : { font: '600 clamp(14px, 2.4vmin, 18px) Andika, system-ui, sans-serif', maxWidth: 'min(620px, calc(100% - 380px))', top: 'auto', bottom: 'max(16px, env(safe-area-inset-bottom))', textWrap: 'wrap' })
 }
 /** Où est un point du monde à l'écran (pixels de la page), pour le robot. */
 export function aLEcran(p: Vector3, camera: Camera, canvas: HTMLElement): [number, number] {
@@ -69,5 +103,42 @@ export function surObjets(canvas: HTMLElement, camera: Camera, objets: () => Obj
   return (x, y) => {
     r.setFromCamera(new Vector2((x / canvas.clientWidth) * 2 - 1, -(y / canvas.clientHeight) * 2 + 1), camera)
     return r.intersectObjects(objets(), true).length > 0
+  }
+}
+
+/** Les cadres des lieux, pour une page qui tient le moteur (sortie de nuit.ts au deuxième usage, la montée, lot JLM ;
+ *  nuit.ts garde encore sa copie) : une page par lieu, chargée une fois dans `boite`, puis endormie (display: none :
+ *  elle ne dessine plus) quand on en montre une autre ; y revenir est immédiat. */
+export class Cadres {
+  private readonly cadres = new Map<string, { c: HTMLIFrameElement; s: Scene }>()
+  constructor(readonly boite: HTMLElement, readonly suffixe = '') {}
+  private eveiller(c: HTMLIFrameElement): void {
+    for (const { c: x } of this.cadres.values()) {
+      x.classList.toggle('dort', x !== c)
+      const h = x.contentDocument?.documentElement
+      if (h) { if (x !== c) h.dataset.dort = '1'; else delete h.dataset.dort }
+    }
+  }
+  /** La scène de la page `page` (chargée s'il le faut), réveillée ; les autres s'endorment. */
+  charger(page: string, titre = ''): Promise<Scene> {
+    const deja = this.cadres.get(page)
+    if (deja) { this.eveiller(deja.c); return Promise.resolve(deja.s) }
+    return new Promise((ok) => {
+      const c = document.createElement('iframe')
+      c.allow = 'autoplay; fullscreen'
+      c.title = titre
+      c.className = 'cache'
+      c.src = `${page}#partie&pilote${this.suffixe}`
+      const ecoute = (e: MessageEvent) => {
+        if (e.source !== c.contentWindow || !(e.data as { scene?: boolean })?.scene) return
+        removeEventListener('message', ecoute)
+        c.className = ''
+        this.cadres.set(page, { c, s: c.contentWindow!.scene! })
+        this.eveiller(c)
+        ok(c.contentWindow!.scene!)
+      }
+      addEventListener('message', ecoute)
+      this.boite.append(c)
+    })
   }
 }

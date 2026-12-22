@@ -203,4 +203,5 @@ def decrire():
     p.aisance.update(salut_haut=0.0, salut_pli=1.0, joie_haut=0.3, penche_bassin=0.6)
     p.parole['rythme'] = 1.35            # « rapide, exclamations » (fiche du monde) : ses syllabes vont plus vite
     p.pieces = []                        # pas de vestiaire pour elle
+    p.gestes = list(getattr(p, 'gestes', ())) + ['ebrouer']   # gags sans paroles (mouvements.py, gags() ; src/gags.ts)
     return p

@@ -4,18 +4,19 @@
 import numpy as np
 
 from fabrique.base import C, E, V
+from fabrique.matieres import hexton
 from fabrique.ouvrage import Objet
 
 
 def decrire():
     o = Objet('hutte_saule', 'Un saule pleureur', image=512, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(tronc='#6B5A44', ecorce='#4E4234', f1='#8DB05A', f2='#A6C46E', f3='#76A04C')
+    K = o.couleurs(tronc=hexton('bois', 1.6), ecorce=hexton('bois', 0.9), f1=hexton('feuillage', 2.2), f2=hexton('feuillage', 2.8), f3=hexton('feuillage', 1.7))
     g = np.random.default_rng(8)
 
     def ecorce(P):
         col = np.tile(K['tronc'], (len(P), 1))
-        col[np.sin(np.arctan2(P[:, 2], P[:, 0] - P[:, 1] * 0.2) * 11 + P[:, 1] * 5) > 0.4] = K['ecorce']
+        col[np.sin(np.arctan2(P[:, 2], P[:, 0] - P[:, 1] * 0.2) * 5 + P[:, 1] * 2) > 0.4] = K['ecorce']   # veines larges
         return col
     haut = V(0.5, 2.3, 0)
     o.forme(C('tronc', None, V(0, -0.2, 0), haut, 0.24, 0.14, paint=ecorce, maille=0.6))

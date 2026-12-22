@@ -1,0 +1,119 @@
+// Les parties d'essai du robot de la reprise (outils/jouer-reprise.cjs) : pour chaque endroit où l'enfant peut s'arrêter,
+// ce que jouer.html aurait gardé (src/reprise.ts), fabriqué par le moteur. Écrit la liste en JSON sur la sortie.
+import { begin, leave, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
+import { newGame } from '../../../src/adventure/noyau/etat'
+import { search } from '../../../src/adventure/noyau/explorer'
+import { issueAt, issueInOrder, type Geste } from '../../../src/adventure/noyau/gestes'
+import { upToTranche } from '../../../src/adventure/noyau/tranche'
+import type { Contexte, Etat, Histoire } from '../../../src/adventure/noyau/types'
+import { AVENTURE } from '../../../src/adventure/histoire'
+import { PONT_TROIS_VOIES } from '../../../src/adventure/histoire/pont'
+import { apresLaTempete, reconcilier } from '../src/apres-tempete'
+import { partieDeLaHaut } from '../src/montagne-partie'
+import { auDernierGeste, cheminVers, filer, H as HN, ctx as cn, jouerMoment, partieDeNuit } from '../src/nuit-partie'
+import { depart } from '../src/rive-est-depart'
+
+const c: Contexte = { compagnon: 'owl', portes: [], outils: [] }
+const H1 = upToTranche(AVENTURE, 1), H2 = upToTranche(AVENTURE, 2), H = upToTranche(AVENTURE, 3)
+const avancer = (h: Histoire, e: Etat) => { while (waiting(h, e, c) && !['geste', 'choix'].includes(waiting(h, e, c)!.pas.t)) e = step(h, e, c); return e }
+const faire = (h: Histoire, e: Etat, m: string, ...issues: (string | ((e: Etat) => string))[]): Etat => {
+  const a = listActions(h, e, c).find((x) => x.type === 'jouer' && x.moment === m)
+  if (!a) throw new Error(`le moteur ne propose pas « ${m} »`)
+  e = avancer(h, begin(h, e, c, a))
+  for (const i of issues) e = avancer(h, step(h, e, c, typeof i === 'string' ? i : i(e)))
+  return e
+}
+const aller = (h: Histoire, e: Etat, ...v: string[]) => { for (const x of v) e = avancer(h, begin(h, e, c, { type: 'aller', vers: x })); return e }
+const mener = (h: Histoire, e: Etat, but: (e: Etat) => boolean, jourMax = 2) => {
+  const ch = search(h, c, { depuis: e, but, jourMax })
+  if (!ch) throw new Error('but introuvable')
+  for (const a of ch) e = play(h, e, c, a)
+  return e
+}
+/** Ferme un moment resté en cours (un geste non fait), comme la page. */
+const poser = (h: Histoire, e: Etat) => (e.enCours ? leave(h, e, c) : e)
+
+type Partie = { nom: string; page: string; etat: Etat; plus?: Record<string, unknown>; transmis?: Record<string, string>; attendu: Record<string, unknown> }
+const parties: Partie[] = []
+const garder = (nom: string, page: string, etat: Etat, attendu: Record<string, unknown>, plus: Record<string, unknown> = {}, transmis: Record<string, string> = {}) => {
+  if (etat.enCours) throw new Error(`${nom} : un moment est en cours (${etat.enCours.moment})`)
+  parties.push({ nom, page, etat, plus, transmis, attendu })
+}
+
+// La poste : deux lettres déjà au casier.
+const neuve = start(H1, newGame(H1, 'owl', 7), c)
+let e = mener(H1, neuve, (x) => !!x.joues['trier.l2'] && !x.joues['trier.l3'])
+garder('tri-2-lettres', 'tri.html', e, { lettres: 2, sacochePortee: true, pret: true })
+// La tournée : dans la rue, une lettre livrée ; puis le matin, avant de partir au moulin.
+e = mener(H1, neuve, (x) => x.lieu === 'village.rue-de-mirabou' && x.journal.some((j) => j.evenements.some((v) => v.id === 'lettre.livree')))
+garder('tournee-rue', 'tournee.html', e, { lieu: 'village.rue-de-mirabou', livrees: e.journal.flatMap((j) => j.evenements).filter((v) => v.id === 'lettre.livree').length, pret: true }, { dits: ['V3', 'V5'] })
+e = mener(H1, neuve, (x) => x.faits.prologue === 'fini', 3)
+if (e.lieu !== 'village.place') e = play(H1, e, c, { type: 'aller', vers: 'village.place' })
+while (e.moment !== 'matin') e = play(H1, e, c, { type: 'dormir' })
+if (listActions(H1, e, c).some((a) => a.type === 'jouer' && a.moment === 'des-cris-au-loin')) e = poser(H1, faire(H1, e, 'des-cris-au-loin'))
+garder('tournee-matin', 'tournee.html', e, { lieu: 'village.place', moment: 'matin', ouverts: ['riviere.rive-ouest'], pret: true }, { matin: true, dits: [] })
+
+// Le pont.
+let p0 = start(H, newGame(H, 'owl', 7), c)
+for (const a of search(H2, c, { depuis: p0, but: (x) => x.faits.prologue === 'fini', jourMax: 3 })!) p0 = play(H, p0, c, a)
+if (p0.lieu !== 'village.place') p0 = play(H, p0, c, { type: 'aller', vers: 'village.place' })
+const rive0 = aller(H, p0, 'riviere.rive-ouest')
+garder('pont-arrivee', 'pont.html', rive0, { ici: 'riviere.rive-ouest', pret: true }, { ou: 'rive' })
+const dispute = poser(H, faire(H, rive0, 'la-dispute'))
+garder('pont-apres-dispute', 'pont.html', dispute, { ici: 'riviere.rive-ouest', pret: true }, { ou: 'rive' })
+const ORDRE = ['leo', 'lola', 'lili', 'lino', 'lulu']
+e = faire(H, dispute, 'lire-la-notice')
+const planche = (x: Etat, id: string) => faire(H, x.enCours ? avancer(H, step(H, x, c, 'prise')) : faire(H, x, 'prendre-une-planche', 'prise'), 'poser-une-planche', (y) => issueInOrder(H, y, waiting(H, y, c)!.pas as Geste, id))
+for (const id of ORDRE.slice(0, 2)) e = planche(e, id)
+garder('pont-A-2-planches', 'pont.html', poser(H, e), { ici: 'riviere.rive-ouest', posees: ORDRE.slice(0, 2), planches: 2, pret: true }, { ou: 'A', posees: ORDRE.slice(0, 2) })
+for (const id of ORDRE.slice(2)) e = planche(e, id)
+garder('pont-A-repare', 'pont.html', e, { pont: 'repare', ouvertsAvec: 'chemin:est', pret: true }, { ou: 'rive', posees: ORDRE, aLEst: true, butDit: true })
+e = faire(H, aller(H, dispute, 'riviere.hutte'), 'chez-firmin')
+e = faire(H, faire(H, e, 'poser-un-fagot', 'saule'), 'poser-un-fagot', 'saule')
+const saules = ['saule-1', 'saule-2', 'saule-3']
+garder('pont-B-2-fagots', 'pont.html', poser(H, e), { ici: 'riviere.hutte', fagots: 2, pret: true }, { ou: 'B', fagots: saules.slice(0, 2) })
+e = faire(H, faire(H, e, 'poser-un-fagot', 'saule'), 'le-plan-du-barrage')
+Object.entries(PONT_TROIS_VOIES.PLACES_DU_BARRAGE).forEach(([x, place], k) => {
+  e = faire(H, e, `monter.${x.slice(8)}`, (y) => issueAt(H, waiting(H, y, c)!.pas as Geste, place))
+  if (k === 1) garder('pont-B-2-couches', 'pont.html', poser(H, e), { ici: 'riviere.hutte', crans: 2, pret: true }, { ou: 'B', fagots: saules })
+})
+garder('pont-B-passerelle', 'pont.html', poser(H, e), { ici: 'riviere.hutte', passerelle: true, ouverts: ['passerelle'], pret: true }, { ou: 'B', fagots: saules })
+// De l'autre côté du barrage (22/12) : Plume y reste ; et une partie gardée avant la correction, ramenée au moulin.
+garder('pont-B-traverse', 'pont.html', aller(H, aller(H, poser(H, e), 'riviere.rive-ouest'), 'riviere.rive-est'), { ici: 'riviere.hutte', lieu: 'riviere.rive-est', pret: true }, { ou: 'rive', fagots: saules, aLEst: true, butDit: true })
+garder('pont-B-au-moulin', 'pont.html', aller(H, poser(H, e), 'riviere.rive-ouest'), { ici: 'riviere.rive-ouest', ouvertsAvec: 'chemin:est', pret: true }, { ou: 'rive', fagots: saules, butDit: true })
+e = faire(H, aller(H, dispute, 'riviere.berge-aux-saules'), 'berge-aux-saules')
+e = faire(H, faire(H, e, 'poser-un-tronc', 'pose'), 'poser-un-tronc', 'pose')
+garder('pont-C-2-troncs', 'pont.html', poser(H, e), { lieu: 'riviere.berge-aux-saules', troncs: 2, pret: true }, { ou: 'C' })
+e = faire(H, aller(H, dispute, 'riviere.grenier'), 'au-grenier')
+for (const [m, debut] of Object.entries(PONT_TROIS_VOIES.MORCEAUX).slice(0, 3)) e = poser(H, faire(H, e, `recoller.${m.slice(8)}`, (y) => issueAt(H, waiting(H, y, c)!.pas as Geste, debut)))
+garder('pont-grenier-3-morceaux', 'pont.html', e, { ici: 'riviere.grenier', morceaux: 3, pret: true }, { ou: 'grenier' })
+const apres = apresLaTempete(AVENTURE, c, p0, true, PONT_TROIS_VOIES.MORCEAUX)
+garder('pont-apres-tempete', 'pont.html#apres-tempete=plan', aller(H, apres, 'riviere.rive-ouest'), { ici: 'riviere.rive-ouest', pret: true }, { ou: 'rive' })
+garder('pont-reconcilies', 'pont.html', reconcilier(H, c, apres), { reconcilies: true, pret: true }, { ou: 'rive' })
+
+// La rive est : à la halte, le soir (le baromètre), à la lisière.
+const D = depart(H, c, 'pont')
+const halte = poser(H, aller(H, D.etat, 'riviere.rive-est'))
+garder('rive-est-halte', 'rive-est.html#arrivee=pont', halte, { montre: 'riviere.rive-est', pret: true })
+e = halte
+while (e.moment !== 'soir') e = play(H, e, c, { type: 'attendre', jusqua: 'soir' })
+garder('rive-est-soir', 'rive-est.html#arrivee=pont', e, { montre: 'riviere.rive-est', soir: 1, pret: true })
+garder('rive-est-lisiere', 'rive-est.html#arrivee=pont', aller(H, halte, 'foret.lisiere'), { montre: 'foret.lisiere', pret: true })
+
+// La nuit : à la poste, une veille faite, l'alpage prévenu, un aide posé ; puis le matin.
+const fairN = (x: Etat, m: string, i: string) => filer(step(HN, filer(jouerMoment(x, m)), cn, i))
+let n = filer(partieDeNuit('B'))
+n = fairN(fairN(n, 'partir-en-veille', 'port'), 'veille.port', 'fait')
+n = fairN(fairN(n, 'prevenir-la-haut', 'alpage'), 'placer.capitaine', 'port')
+garder('nuit-une-veille', 'nuit.html#voie=B', n, { attente: 'poste', veilles: 1 }, {}, { voie: 'firmin' })
+garder('nuit-matin', 'nuit.html#voie=B', filer(auDernierGeste('B')), { passee: true, attente: 'geste' }, {}, { voie: 'firmin' })
+
+// Là-haut : dans la forêt, à l'alpage, le soir à l'observatoire.
+const L = partieDeLaHaut({ voie: 'A', alpage: 'protege', observatoire: 'protege', pomme: true })
+const haut = filer(begin(HN, L.etat, cn, L.arrivee))
+const lieu = (x: string) => { let r = filer(haut); if (r.enCours) r = leave(HN, r, cn); for (const a of cheminVers(r, x)) r = filer(begin(HN, r, cn, a)); return r }
+for (const x of ['foret.murmures', 'montagne.alpage', 'montagne.observatoire']) {
+  try { garder(`montagne-${x.split('.')[1]}`, 'montagne.html#voie=A&alpage=protege&observatoire=protege&pomme=1', lieu(x), { montre: x, attente: 'toucher' }, {}, { voie: 'augustin' }) }
+  catch (f) { console.error(`(${x} : ${String(f)})`) }
+}
+console.log(JSON.stringify(parties))

@@ -6,8 +6,8 @@ import type { Decoupage } from '../socle/ecritures'
  * Un mot ajouté dans un texte de défi doit être ajouté ici (le vérificateur le réclame).
  *
  * Une lettre entre parenthèses est affichée en gris (lettre muette inconnue du socle).
- * Rosalie, Lucie et Lucien portent une écriture qu'aucune source n'apporte :
- * ils sont dits par un personnage ou lus avec Plume, jamais à déchiffrer seul.
+ * Rosalie, Lucie et Lucien portent une écriture (s = [z], c devant i) que seules les fiches sons
+ * de l'école apportent (21/12) ; avant, ils étaient dits par un personnage ou lus avec Plume.
  */
 export const MOTS_D_ACTION: Record<string, Decoupage> = {
   // Lettres simples, e + consonne
@@ -104,4 +104,6 @@ export const MOTS_D_ACTION: Record<string, Decoupage> = {
   eau: 'eau',
   coule: 'c-k ou l muet-e',
   reste: 'r e-ouvert s t muet-e',
+  // Chapitre « Là-haut » (lot MM, 22/12) : le mot de la porte d'Anatole.
+  soir: 's oi r',
 }

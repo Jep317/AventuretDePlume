@@ -1,0 +1,6577 @@
+[
+ {
+  "qui": "ondine",
+  "texte": "Terre en vue ! Regarde, Plume : voilà mon île !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie par-dessus le vent"
+  },
+  "exag": 0.87,
+  "cfg": 0.47
+ },
+ {
+  "qui": "plume",
+  "texte": "Oh, qu’elle est jolie ! Je vois un phare… et des petites maisons !",
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "émerveillée"
+  },
+  "exag": 0.95,
+  "cfg": 0.45
+ },
+ {
+  "qui": "ondine",
+  "texte": "Dis-moi, pourquoi viens-tu chez nous ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  },
+  "exag": 0.61,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "J’ai reçu une lettre. Une lettre toute violette !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "ondine",
+  "texte": "Une lettre violette ? Qui l’a écrite ?",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  },
+  "exag": 0.75,
+  "cfg": 0.51
+ },
+ {
+  "qui": "plume",
+  "texte": "Je ne sais pas. C’est un mystère !",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "mystérieuse"
+  },
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Et toi, tu m’aides à le découvrir ?",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "ondine",
+  "texte": "Moi, je rêve de naviguer loin, très loin… Mais d’abord, je te dépose au port. Accroche-toi !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "rêveuse, puis entraînante"
+  },
+  "exag": 0.75,
+  "cfg": 0.51
+ },
+ {
+  "qui": "ondine",
+  "texte": "Et voilà, tu es arrivée. Bonne chance, Plume !",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  },
+  "exag": 0.61,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Merci, Ondine ! À bientôt !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "margot",
+  "texte": "Une nouvelle ! Une nouvelle !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie"
+  },
+  "exag": 0.95,
+  "cfg": 0.5
+ },
+ {
+  "qui": "plume",
+  "texte": "Bonjour ! Je m’appelle Plume.",
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "polie, un peu intimidée"
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "Regarde, j’ai reçu cette lettre.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Lis la lettre avec moi. Quand tu as fini, touche le bouton vert.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "margot",
+  "texte": "Mirabou ? Tu y es ! Va voir Barnabé à la poste, il a des ennuis.",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2,
+   "nuance": "parle déjà en repartant"
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "plume",
+  "texte": "Merci ! En route pour la poste !",
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  },
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "margot",
+  "texte": "Oh ! Des lettres qui volent ! Je les suis !",
+  "emotion": {
+   "nom": "surprise",
+   "force": 3
+  },
+  "exag": 0.95,
+  "cfg": 0.5
+ },
+ {
+  "qui": "plume",
+  "texte": "Margot, attends !",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  },
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Bonjour ! Il y a quelqu’un ?",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "hésitante, dans la pénombre"
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Hmpf. Par ici. Attention à ma jambe.",
+  "emotion": {
+   "nom": "colere",
+   "force": 1,
+   "nuance": "bougon"
+  },
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Oh ! Qu’est-ce qui t’est arrivé ?",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  },
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Le grand coup de vent, hier. Une lettre s’est envolée. J’ai couru derrière… et j’ai raté une marche. Crac !",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "raconte d’un ton bourru ; « Crac ! » plus fort"
+  },
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Le docteur m’a mis ce plâtre. Six semaines sans marcher.",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "résigné"
+  },
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Oh non… Ça fait mal ?",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  },
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Un peu. Mais le pire, c’est ça.",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 2,
+   "nuance": "baisse la voix"
+  },
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Quarante ans que je porte le courrier. Jamais un jour de retard. Et aujourd’hui, tout le monde attend ses lettres…",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 2,
+   "nuance": "fierté blessée"
+  },
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Une lettre qui n’arrive pas, c’est quelqu’un qui attend pour rien. Moi aussi, j’attends une lettre. Ma sœur ne m’écrit plus.",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 3,
+   "nuance": "presque à voix basse, regarde ailleurs"
+  },
+  "exag": 0.58,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "On peut l’aider, toi et moi ! Je porte les lettres, et tu m’aides à les lire.",
+  "emotion": {
+   "nom": "determination",
+   "force": 2,
+   "nuance": "chaleureuse"
+  },
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Une chouette facteur ? … Bon. On n’a pas le choix.",
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "bougon, accepte à contrecœur"
+  },
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Dis, Barnabé, c’est toi qui m’as écrit ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  },
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Moi ? Je n’écris pas en violet.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "un peu vexé"
+  },
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Mais celui qui t’a écrit savait que j’étais coincé ici.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "songeur"
+  },
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "… Merci d’être venue. Hmpf.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "ému, se reprend avec « Hmpf »"
+  },
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Il me tend sa sacoche. Touche-la pour la prendre !",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "barnabe",
+  "texte": "La Grande Lanterne est fendue. Pour la fête, il faudra une lumière, un gâteau, de la musique et des invités.",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  },
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Celle-ci est pour Mila.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "bougon, lit l’enveloppe"
+  },
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Lis les prénoms sur le casier. Touche la bonne case !",
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Bravo ! Oui, c’est là !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Hmpf. Regarde bien.",
+  "emotion": {
+   "nom": "colere",
+   "force": 1,
+   "nuance": "bougon, sans méchanceté"
+  },
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Celle-ci est pour Lucien.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "bougon, lit l’enveloppe"
+  },
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Celle-ci est pour Hector.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "bougon, lit l’enveloppe"
+  },
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Pas mal. Le vent a emporté les autres.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 1,
+   "nuance": "compliment caché"
+  },
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Je les ai vues voler ! Margot les a suivies !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "margot",
+  "texte": "Je ne peux pas m’arrêter, il y en a une qui file vers le port ! Tout est dans mon mot !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2,
+   "nuance": "essoufflée, en vol"
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "plume",
+  "texte": "Un mot de Margot ! Lis-le : où sont les lettres envolées ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  },
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Une lettre ! Elle était bien cachée.",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "Relis le mot de Margot.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Oh ! Une lettre tout en haut de l’arbre. Je m’envole !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "Une lettre sur le rebord de la fenêtre !",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  },
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Une lettre, coincée entre les caisses !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "Une lettre prise dans le filet ! Doucement…",
+  "emotion": {
+   "nom": "determination",
+   "force": 1,
+   "nuance": "concentrée, à mi-voix"
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "mila",
+  "texte": "Ce n’est pas pour moi ! Regarde bien le nom.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "amusé, pas fâché"
+  },
+  "exag": 0.63,
+  "cfg": 0.44
+ },
+ {
+  "qui": "lucien",
+  "texte": "Ce n’est pas pour moi ! Regarde bien le nom.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "amusé, pas fâché"
+  },
+  "exag": 0.63,
+  "cfg": 0.44
+ },
+ {
+  "qui": "hector",
+  "texte": "Ce n’est pas pour moi ! Regarde bien le nom.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "amusé, pas fâché"
+  },
+  "exag": 0.63,
+  "cfg": 0.44
+ },
+ {
+  "qui": "milo",
+  "texte": "Ce n’est pas pour moi ! Regarde bien le nom.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "amusé, pas fâché"
+  },
+  "exag": 0.63,
+  "cfg": 0.44
+ },
+ {
+  "qui": "lucie",
+  "texte": "Ce n’est pas pour moi ! Regarde bien le nom.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "amusé, pas fâché"
+  },
+  "exag": 0.63,
+  "cfg": 0.44
+ },
+ {
+  "qui": "mila",
+  "texte": "Une lettre pour moi ? Merci, petite chouette !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "polie"
+  },
+  "exag": 0.75,
+  "cfg": 0.51
+ },
+ {
+  "qui": "lucien",
+  "texte": "Hmm… du courrier ? Je dormais… Merci !",
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "bâille, ensommeillé"
+  },
+  "exag": 0.55,
+  "cfg": 0.3
+ },
+ {
+  "qui": "hector",
+  "texte": "Enfin ! J’attendais cette lettre depuis trois jours. Merci bien.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "soulagé, digne, un rien impatient"
+  },
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "milo",
+  "texte": "Ma lettre ! Mila l’a cherchée partout ! Merci !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "lucie",
+  "texte": "Merci, Plume ! Tiens, une pomme pour la route.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2,
+   "nuance": "douce, ensommeillée"
+  },
+  "exag": 0.53,
+  "cfg": 0.3
+ },
+ {
+  "qui": "rosalie",
+  "texte": "La recette de ma grand-mère ! Je la croyais perdue… Ce soir, je fais son gâteau au miel. Tu en auras une part !",
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "ému aux larmes"
+  },
+  "exag": 0.95,
+  "cfg": 0.35
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Ma sœur… Elle m’invite chez elle. Hmpf. Ça fait longtemps. … Merci, Plume.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2,
+   "nuance": "ému, voix qui tremble"
+  },
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "capitaine",
+  "texte": "Des nouvelles… de mon vieil ami. On a navigué ensemble… il y a si longtemps. Tiens, petite. Une bonne corde, ça sert toujours.",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "nostalgique, lent, puis tendre"
+  },
+  "exag": 0.48,
+  "cfg": 0.3
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Alors, ta tournée est finie ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "bourru"
+  },
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Il en reste encore à trouver…",
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Plume… Ouvre le tiroir du casier, s’il te plaît.",
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "bourru, demande un service"
+  },
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Je l’ai portée quarante ans. Sous le vent, sous la pluie… pour chaque lettre.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2,
+   "nuance": "nostalgique, à mi-voix"
+  },
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Avec ma jambe, je ne peux plus faire la tournée. Toi, tu l’as faite comme une vraie factrice. Hmpf. Elle est à toi.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "bourru, ému, cache son émotion"
+  },
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Elle est un peu grande. Tu grandiras dedans.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "bourru, cache son émotion"
+  },
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Merci, Barnabé. J’en prendrai soin.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2,
+   "nuance": "émue"
+  },
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Demain, il y a du courrier pour l’autre rive… mais le pont est tombé.",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  },
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Quelle journée ! On va dormir à l’auberge, ou on se promène encore ?",
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "un peu fatiguée"
+  },
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "margot",
+  "texte": "Plume ! Tu entends ? Ça crie, du côté du moulin !",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "intriguée, pressée"
+  },
+  "exag": 0.69,
+  "cfg": 0.57
+ },
+ {
+  "qui": "plume",
+  "texte": "Et mon courrier est pour l’autre rive… Je vais voir !",
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  },
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Oh non… Le pont est vraiment tombé.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "consternée"
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "augustin",
+  "texte": "Non, Firmin ! Ce sont mes poutres !",
+  "emotion": {
+   "nom": "colere",
+   "force": 2,
+   "nuance": "fâché, il tire sur la poutre"
+  },
+  "exag": 0.75,
+  "cfg": 0.51
+ },
+ {
+  "qui": "firmin",
+  "texte": "Si, Augustin ! Je les prends !",
+  "emotion": {
+   "nom": "colere",
+   "force": 2,
+   "nuance": "têtu, il tire sur la poutre"
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "augustin",
+  "texte": "Non ! Tu ne les prends pas !",
+  "emotion": {
+   "nom": "colere",
+   "force": 3,
+   "nuance": "à bout, il trépigne"
+  },
+  "exag": 0.87,
+  "cfg": 0.47
+ },
+ {
+  "qui": "plume",
+  "texte": "Oh là là… Augustin et Firmin se disputent. Mais pourquoi ?",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "étonnée, à mi-voix"
+  },
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "lola",
+  "texte": "Plume ! Ici, en haut !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie de la lucarne"
+  },
+  "exag": 0.95,
+  "cfg": 0.5
+ },
+ {
+  "qui": "lola",
+  "texte": "Laisse-les. Ce sont deux grognons, ils se disputent tout le temps.",
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "lola",
+  "texte": "Moi, j’ai plus important : il y a une lueur bizarre au grenier !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2,
+   "nuance": "mystérieuse"
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "lili",
+  "texte": "Non… Moi, je suis sûre que tu peux les aider.",
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "timide mais sûre"
+  },
+  "exag": 0.48,
+  "cfg": 0.3
+ },
+ {
+  "qui": "augustin",
+  "texte": "Mon pont… La crue l’a emporté !",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 3,
+   "nuance": "désemparé"
+  },
+  "exag": 0.66,
+  "cfg": 0.53
+ },
+ {
+  "qui": "firmin",
+  "texte": "Ma hutte ! La crue a crevé mon barrage, l’eau entre partout !",
+  "emotion": {
+   "nom": "peur",
+   "force": 3,
+   "nuance": "affolé"
+  },
+  "exag": 0.95,
+  "cfg": 0.5
+ },
+ {
+  "qui": "firmin",
+  "texte": "Un pont ? Moi je fais ça en une heure !",
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "vantard"
+  },
+  "exag": 0.69,
+  "cfg": 0.57
+ },
+ {
+  "qui": "augustin",
+  "texte": "Toi, tu vas encore boucher ma rivière avec ton barrage !",
+  "emotion": {
+   "nom": "colere",
+   "force": 2
+  },
+  "exag": 0.75,
+  "cfg": 0.51
+ },
+ {
+  "qui": "augustin",
+  "texte": "Ces poutres sont à mon pont !",
+  "emotion": {
+   "nom": "colere",
+   "force": 3,
+   "nuance": "tire sur la poutre"
+  },
+  "exag": 0.87,
+  "cfg": 0.47
+ },
+ {
+  "qui": "firmin",
+  "texte": "Non, il me les faut pour mon barrage !",
+  "emotion": {
+   "nom": "colere",
+   "force": 3,
+   "nuance": "tire sur la poutre"
+  },
+  "exag": 0.95,
+  "cfg": 0.5
+ },
+ {
+  "qui": "augustin",
+  "texte": "Avec les poutres, je refais mon pont. Le petit train pourra passer !",
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  },
+  "exag": 0.61,
+  "cfg": 0.55
+ },
+ {
+  "qui": "firmin",
+  "texte": "Avec les poutres, je refais mon barrage. Ma hutte sera au sec !",
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  },
+  "exag": 0.69,
+  "cfg": 0.57
+ },
+ {
+  "qui": "plume",
+  "texte": "Les poutres, c’est pour le pont ou pour le barrage. Pas les deux… Qui est-ce que j’aide ?",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "elle hésite"
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "lola",
+  "texte": "Elle était cachée dans les poutres ! Dedans, il y a un vieux plan tout déchiré.",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2,
+   "nuance": "chuchoté comme un secret"
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "plume",
+  "texte": "Je recolle chaque moitié de mot avec son autre moitié.",
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "lola",
+  "texte": "Ça ne fait pas un vrai mot…",
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.59
+ },
+ {
+  "qui": "plume",
+  "texte": "Regarde, Lola ! Une passe, sur le côté du barrage !",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "lola",
+  "texte": "Trop tard, la rivière est déjà traversée… Mais regarde : des chemins passent sous le moulin, vers les grottes !",
+  "emotion": {
+   "nom": "malice",
+   "force": 1,
+   "nuance": "déçue puis intriguée"
+  },
+  "exag": 0.71,
+  "cfg": 0.57
+ },
+ {
+  "qui": "plume",
+  "texte": "Je garde le plan. Il nous servira !",
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "augustin",
+  "texte": "Mes cinq enfants ont écrit leur nom sur les planches. La notice dit dans quel ordre les poser.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "papa fier"
+  },
+  "exag": 0.61,
+  "cfg": 0.55
+ },
+ {
+  "qui": "augustin",
+  "texte": "Pas celle-là. Relis bien la notice.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "patient"
+  },
+  "exag": 0.51,
+  "cfg": 0.55
+ },
+ {
+  "qui": "augustin",
+  "texte": "À toi l’honneur, passe la première !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.75,
+  "cfg": 0.51
+ },
+ {
+  "qui": "firmin",
+  "texte": "Aide-moi à finir mon barrage et tu pourras passer dessus !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "firmin",
+  "texte": "Ça, c’est du sureau, il casse. Il me faut du saule !",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "explique, sans reproche"
+  },
+  "exag": 0.59,
+  "cfg": 0.6
+ },
+ {
+  "qui": "firmin",
+  "texte": "Du bouleau ? Il est bien trop lourd ! Il me faut du saule.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  },
+  "exag": 0.71,
+  "cfg": 0.57
+ },
+ {
+  "qui": "firmin",
+  "texte": "Voilà mon plan ! Lis-le, Plume, et dis-nous où va chaque chose.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "déroule son plan"
+  },
+  "exag": 0.69,
+  "cfg": 0.57
+ },
+ {
+  "qui": "firmin",
+  "texte": "Hum… relis mon plan : où est-ce qu’il va ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.59
+ },
+ {
+  "qui": "firmin",
+  "texte": "Elle est à toi, passe quand tu veux !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "augustin",
+  "texte": "Depuis que Firmin a fermé son barrage, l’eau n’arrive plus jusqu’à ma roue.",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "amer"
+  },
+  "exag": 0.56,
+  "cfg": 0.55
+ },
+ {
+  "qui": "rosalie",
+  "texte": "Plus de farine ! Le moulin tourne au ralenti depuis que le barrage est fermé.",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 2
+  },
+  "exag": 0.69,
+  "cfg": 0.42
+ },
+ {
+  "qui": "augustin",
+  "texte": "Qu’est-ce que tu proposes, Plume ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.56,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Je propose…",
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "firmin",
+  "texte": "Un trou ? Mon lac se viderait !",
+  "emotion": {
+   "nom": "peur",
+   "force": 1
+  },
+  "exag": 0.71,
+  "cfg": 0.57
+ },
+ {
+  "qui": "augustin",
+  "texte": "Un mur ? L’eau ne passerait plus du tout !",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  },
+  "exag": 0.61,
+  "cfg": 0.55
+ },
+ {
+  "qui": "firmin",
+  "texte": "Une passe ! Génial !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  },
+  "exag": 0.95,
+  "cfg": 0.5
+ },
+ {
+  "qui": "augustin",
+  "texte": "Alors on partage les poutres.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "apaisé"
+  },
+  "exag": 0.63,
+  "cfg": 0.54
+ },
+ {
+  "qui": "augustin",
+  "texte": "Ce pont est solide parce que nous l’avons construit ensemble.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  },
+  "exag": 0.61,
+  "cfg": 0.55
+ },
+ {
+  "qui": "augustin",
+  "texte": "Passe la première, Plume !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.75,
+  "cfg": 0.51
+ },
+ {
+  "qui": "noisette",
+  "texte": "Un radeau !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "exag": 0.75,
+  "cfg": 0.55
+ },
+ {
+  "qui": "moka",
+  "texte": "Non, un radeau volant !",
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "lui coupe la parole"
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "plume",
+  "texte": "Il fait trop noir… Je n’ose pas y aller toute seule.",
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Trois, pas quatre !",
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "en riant"
+  },
+  "exag": 0.75,
+  "cfg": 0.26
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Lis-moi les plaques, je n’ai pas mes lunettes.",
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  },
+  "exag": 0.63,
+  "cfg": 0.29
+ },
+ {
+  "qui": "perle",
+  "texte": "Pas avant la marée haute !",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "index qui fait non"
+  },
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "perle",
+  "texte": "Elle est passée. La prochaine, c’est demain à 4 heures.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "On voit toute la montagne d’ici !",
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "émerveillée"
+  },
+  "exag": 0.95,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Qu’est-ce qu’il y a à voir, ici ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "La Grande Lanterne ! Son cristal est fendu…",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "puis triste"
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "Je lis l’adresse, et je cherche le bon chemin.",
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "C’est loin, là-haut… Je les porterai un autre jour.",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Une tempête ! Il faut prévenir Margot !",
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "margot",
+  "texte": "Une tempête ? J’y vole ! Tout le monde doit savoir !",
+  "emotion": {
+   "nom": "determination",
+   "force": 3
+  },
+  "exag": 0.74,
+  "cfg": 0.56
+ },
+ {
+  "qui": "margot",
+  "texte": "Le baromètre du professeur montre « tempête » ! Tout le monde à l’abri cette nuit !",
+  "emotion": {
+   "nom": "peur",
+   "force": 2,
+   "nuance": "crie l’alarme"
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Hmpf. Je ne peux pas bouger avec ce plâtre. C’est toi le chef, cette nuit.",
+  "emotion": {
+   "nom": "colere",
+   "force": 1,
+   "nuance": "bougon, mais fait confiance"
+  },
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Qui va où ? Je lis leurs mots, et je pose les portraits sur le plan.",
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  },
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Où est-ce que je vais, maintenant ?",
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "margot",
+  "texte": "On ne peut plus rien faire cette nuit. On verra demain matin !",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "résignée, rassurante"
+  },
+  "exag": 0.64,
+  "cfg": 0.59
+ },
+ {
+  "qui": "perle",
+  "texte": "Le bateau est resté au ponton, parce que le nœud a tenu toute la nuit.",
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "soulagée"
+  },
+  "exag": 0.67,
+  "cfg": 0.43
+ },
+ {
+  "qui": "perle",
+  "texte": "Le bateau a filé dans la nuit, parce que la corde a glissé. Il doit être quelque part sur la côte…",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 2,
+   "nuance": "inquiète pour le bateau"
+  },
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "capitaine",
+  "texte": "Ma vieille remise a tenu, parce que quelqu’un a accroché le toit. Un jour, je te montrerai ce que j’y garde…",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "mystérieux"
+  },
+  "exag": 0.48,
+  "cfg": 0.3
+ },
+ {
+  "qui": "capitaine",
+  "texte": "Le toit s’est envolé, parce que personne n’a pu l’accrocher. Mais regarde ce qui brille là-dessous : la lentille du vieux phare !",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "tristesse puis émerveillement"
+  },
+  "exag": 0.67,
+  "cfg": 0.28
+ },
+ {
+  "qui": "rosalie",
+  "texte": "Ma farine est au sec, parce qu’on a tout monté à l’étage. Le gâteau de la fête est sauvé !",
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  },
+  "exag": 0.95,
+  "cfg": 0.35
+ },
+ {
+  "qui": "rosalie",
+  "texte": "Ma farine est toute mouillée, parce que personne n’a pu monter les sacs. Il va falloir inventer une autre recette…",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 2,
+   "nuance": "courageuse"
+  },
+  "exag": 0.69,
+  "cfg": 0.42
+ },
+ {
+  "qui": "margot",
+  "texte": "Là-haut, les brebis sont à l’abri, parce que quelqu’un les a rentrées ! Gisèle dit merci !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "margot",
+  "texte": "Là-haut, Chevrette s’est échappée, parce que personne n’est monté rentrer les brebis ! On la voit sauter sur les rochers !",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "bavarde, exagère"
+  },
+  "exag": 0.69,
+  "cfg": 0.57
+ },
+ {
+  "qui": "margot",
+  "texte": "Les miroirs du professeur sont intacts, parce que quelqu’un les a couverts ! Ils brillent tout roses au soleil !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "margot",
+  "texte": "Des miroirs du professeur se sont fêlés, parce que personne ne les a couverts. Les éclats brillent partout !",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 2
+  },
+  "exag": 0.69,
+  "cfg": 0.57
+ },
+ {
+  "qui": "firmin",
+  "texte": "Mon grand barrage a tenu, parce qu’on a tiré la branche à temps !",
+  "emotion": {
+   "nom": "fierte",
+   "force": 3,
+   "nuance": "vantard, soulagé"
+  },
+  "exag": 0.74,
+  "cfg": 0.56
+ },
+ {
+  "qui": "firmin",
+  "texte": "Mon grand barrage a cédé, parce que la branche l’a frappé. Le lac a baissé…",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 2
+  },
+  "exag": 0.69,
+  "cfg": 0.57
+ },
+ {
+  "qui": "firmin",
+  "texte": "Notre hutte est au sec, parce qu’on a tiré la branche à temps !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "soulagé"
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "firmin",
+  "texte": "Notre hutte est inondée, parce que la branche a bouché la rivière. Tout est mouillé…",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 2
+  },
+  "exag": 0.69,
+  "cfg": 0.57
+ },
+ {
+  "qui": "augustin",
+  "texte": "Cette nuit, on a tiré la même branche, Firmin.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "las, après la nuit"
+  },
+  "exag": 0.56,
+  "cfg": 0.55
+ },
+ {
+  "qui": "firmin",
+  "texte": "Oui… Mais toi, tu veux que l’eau coule, et moi, qu’elle reste.",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.59
+ },
+ {
+  "qui": "plume",
+  "texte": "J’ai une idée : le vieux plan du grenier !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "Écrivez-moi ce que vous voulez, chacun. Je vais trouver.",
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  },
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "augustin",
+  "texte": "Un grand barrage ? L’eau ne coulerait plus jusqu’à ma roue !",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  },
+  "exag": 0.61,
+  "cfg": 0.55
+ },
+ {
+  "qui": "firmin",
+  "texte": "Pas de barrage ? L’eau ne resterait pas !",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  },
+  "exag": 0.69,
+  "cfg": 0.57
+ },
+ {
+  "qui": "firmin",
+  "texte": "L’eau reste, et elle coule… C’est ça !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2,
+   "nuance": "comprend tout à coup"
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "brindille",
+  "texte": "Augustin… notre hutte est sous l’eau. Tu as des planches ?",
+  "emotion": {
+   "nom": "gene",
+   "force": 2,
+   "nuance": "timide, demande quand même"
+  },
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "augustin",
+  "texte": "Hum. Prenez-les. Et cette fois, on la construit plus haut, votre hutte.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "bourru puis généreux"
+  },
+  "exag": 0.56,
+  "cfg": 0.55
+ },
+ {
+  "qui": "firmin",
+  "texte": "Tu es venu, cette nuit. Merci, Augustin.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2,
+   "nuance": "ému"
+  },
+  "exag": 0.69,
+  "cfg": 0.57
+ },
+ {
+  "qui": "augustin",
+  "texte": "Et si on mettait un moulin à vent, là-haut sur la colline ? Pour nous deux.",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1,
+   "nuance": "propose doucement"
+  },
+  "exag": 0.63,
+  "cfg": 0.54
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Encore une lettre violette ! Et la porte était fermée à clé…",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  },
+  "exag": 0.67,
+  "cfg": 0.43
+ },
+ {
+  "qui": "plume",
+  "texte": "Je la ramasse, et je la lis.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "barnabe",
+  "texte": "On va tout noter ici : qui, comment, pourquoi.",
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  },
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Épingle la lettre dans la bonne case.",
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  },
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Et ces deux lettres-là attendent là-haut. Va, Plume !",
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  },
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Hmpf. Est-ce que ça nous dit COMMENT la lettre est entrée ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "bougon"
+  },
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Hmpf. Est-ce que ça nous dit POURQUOI on nous écrit ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "bougon"
+  },
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Hmpf. Est-ce que ça nous dit QUI écrit les lettres ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "bougon"
+  },
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "L’alpage ou l’observatoire ? Je choisis mon chemin.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Tu entends ? Quelqu’un joue de la flûte.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "chuchoté"
+  },
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Pas de nom… Juste une petite note de musique.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  },
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "gisele",
+  "texte": "Mes bêtes ont dormi au sec. Merci, Plume !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.75,
+  "cfg": 0.51
+ },
+ {
+  "qui": "gisele",
+  "texte": "Ma Chevrette est partie tout là-haut… Elle n’en fait qu’à sa tête !",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  },
+  "exag": 0.61,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Bonjour, Gisèle ! J’ai une lettre pour vous.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "gisele",
+  "texte": "Viens à la fête avec nous ? Je tricote une écharpe pour l’occasion.",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.75,
+  "cfg": 0.51
+ },
+ {
+  "qui": "plume",
+  "texte": "Je lis votre mot, et je le porte à Rosalie.",
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Il reste la lettre du professeur.",
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "margot",
+  "texte": "Elle sera au sommet le jour de la fête, je te le dis !",
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  },
+  "exag": 0.71,
+  "cfg": 0.57
+ },
+ {
+  "qui": "plume",
+  "texte": "Il dort jusqu’au soir. On va voir Gisèle en attendant ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "chuchoté"
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Il dort jusqu’au soir. On attend sur le banc ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "chuchoté"
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "C’est le soir. Il faut le réveiller !",
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "anatole",
+  "texte": "Qui me réveille ? Ah, c’est l’heure des étoiles !",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "ensommeillé puis ravi"
+  },
+  "exag": 0.75,
+  "cfg": 0.26
+ },
+ {
+  "qui": "plume",
+  "texte": "Bonsoir, professeur ! J’ai une lettre pour vous.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "anatole",
+  "texte": "L’heure de la première étoile ? Viens, je vais te montrer le ciel.",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "exag": 0.75,
+  "cfg": 0.26
+ },
+ {
+  "qui": "anatole",
+  "texte": "Regarde la Lanterne. Son cristal est fendu, il faut une nouvelle lumière.",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  },
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "Bérénice montait voir les étoiles avec moi. Maintenant, elle ne les voit plus.",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 2,
+   "nuance": "nostalgique"
+  },
+  "exag": 0.61,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "Mes miroirs ont tenu ! Leur lumière est toute rose.",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.75,
+  "cfg": 0.26
+ },
+ {
+  "qui": "anatole",
+  "texte": "Mes miroirs sont cassés… Mais les éclats brillent encore.",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "puis une lueur d’espoir"
+  },
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "plume",
+  "texte": "Il reste la lettre de Gisèle.",
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Qui écrit ces lettres violettes ? Je vais trouver !",
+  "emotion": {
+   "nom": "determination",
+   "force": 2,
+   "nuance": "intriguée"
+  },
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Attends ! J’ai encore la pomme de Lucie. Je la pose sur la pierre plate, pour Chevrette.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "se souvient"
+  },
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Attends ! J’ai encore la pomme de Lucie. Je retourne à l’alpage, pour Chevrette.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "se souvient"
+  },
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Hmpf. Montre-moi ce que tu as trouvé là-haut. On le met au tableau.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "bougon"
+  },
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "rosalie",
+  "texte": "Le lait de Gisèle arrive ! Mon gâteau sera parfait.",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.38
+ },
+ {
+  "qui": "plume",
+  "texte": "La place du village ! Relis le mot de Margot : où faut-il chercher ?",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  },
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Lis les noms sur les boîtes, et mets chaque lettre dans la bonne.",
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Margot a dit : il y en a une qui file vers le port !",
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "rosalie",
+  "texte": "Le vent a posé quelque chose sur ma fenêtre !",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "appelle depuis sa fenêtre"
+  },
+  "exag": 0.83,
+  "cfg": 0.38
+ },
+ {
+  "qui": "plume",
+  "texte": "Quelque chose bouge, là-haut, avec le vent…",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Une lettre est tombée par ici… Elle est peut-être coincée quelque part.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Cinq lettres remises ! Allons le dire à Barnabé, à la poste.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  },
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Toutes les lettres de la rue sont dans leur boîte !",
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  },
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "J’ai une lettre pour quelqu’un, ici !",
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Je range les lettres dans ma sacoche. Touche une lettre, puis touche à qui la donner.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "margot",
+  "texte": "Elle est cachée entre deux choses en bois, bien rangées !",
+  "emotion": {
+   "nom": "malice",
+   "force": 1,
+   "nuance": "passe en volant, donne un indice"
+  },
+  "exag": 0.71,
+  "cfg": 0.57
+ },
+ {
+  "qui": "plume",
+  "texte": "Je prends une planche.",
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "lola",
+  "texte": "Hourra !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  },
+  "exag": 0.95,
+  "cfg": 0.5
+ },
+ {
+  "qui": "lino",
+  "texte": "On peut sauter dessus ?",
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "augustin",
+  "texte": "Lino !",
+  "emotion": {
+   "nom": "colere",
+   "force": 1,
+   "nuance": "gronde pour rire"
+  },
+  "exag": 0.63,
+  "cfg": 0.54
+ },
+ {
+  "qui": "margot",
+  "texte": "Là-haut, les chèvres sont à l’abri, parce que quelqu’un les a rentrées ! Gisèle dit merci !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "margot",
+  "texte": "Là-haut, Chevrette s’est échappée, parce que personne n’est monté rentrer les chèvres ! On la voit sauter sur les rochers !",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "bavarde, exagère"
+  },
+  "exag": 0.69,
+  "cfg": 0.57
+ },
+ {
+  "qui": "augustin",
+  "texte": "Mes cinq enfants ont écrit leur nom sur les planches.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "papa fier"
+  },
+  "exag": 0.61,
+  "cfg": 0.55
+ },
+ {
+  "qui": "augustin",
+  "texte": "Je dois rester sur la poutre pour clouer. Tu m’apportes les planches ? La notice dit dans quel ordre.",
+  "emotion": {
+   "nom": "determination",
+   "force": 1,
+   "nuance": ""
+  },
+  "exag": 0.56,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Une luge ! On redescend au village ?",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "Touche à gauche ou à droite pour éviter les bosses.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "firmin",
+  "texte": "Hé, Plume ! Monte sur mon dos, je fais le bateau !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "plume",
+  "texte": "Tu ne plonges pas, hein ?",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "firmin",
+  "texte": "Moi ? Jamais !",
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "firmin",
+  "texte": "Encore un tour ? Accroche-toi !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "firmin",
+  "texte": "Oh ! Un poisson !",
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "plume",
+  "texte": "Firmin ? Où es-tu ?",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "firmin",
+  "texte": "Coucou ! C’était pour rire !",
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  },
+  "exag": 0.95,
+  "cfg": 0.5
+ },
+ {
+  "qui": "plume",
+  "texte": "Je suis toute mouillée !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "elle rit"
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "firmin",
+  "texte": "Terminus ! Tout le monde descend !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "plume",
+  "texte": "Firmin nage là, tout près. Il veut bien me porter !",
+  "emotion": null
+ },
+ {
+  "qui": "plume",
+  "texte": "Ma sacoche est trop lourde pour voler au-dessus de l’eau.",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "déçue"
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Encore un timbre pour l’album de Barnabé !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "52ee11d",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "Touche les lettres pour écrire le mot.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Bravo ! Tu as trouvé !",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Bravo ! Tu as réussi !",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Voilà le mot ! On le retrouvera plus tard pour s’entraîner.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Presque ! Tu peux essayer encore.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Le début est juste ! Regarde la case orange : c’est là qu’il faut changer.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Regarde la case orange : la première lettre n’est pas la bonne.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Le début est juste ! Il manque des lettres à la fin.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Tout est juste, mais il y a trop de lettres à la fin.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Je t’aide un peu.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Écoute bien chaque son.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Je te montre une lettre. À toi de continuer !",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Regarde bien comment on l’écrit, puis touche Valider.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Il reste des places vides.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Relis ta phrase. Quelque chose n’est pas à sa place.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Le début est juste ! Continue à partir de là.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Je te pose une étiquette. À toi pour la suite !",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Oui ! C’est une belle phrase.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Pose des petits sacs de gemmes sur le comptoir.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "C’est un peu trop. Tu peux reprendre un sac.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Il manque encore des gemmes.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Comptons ensemble. Regarde le total, et finis !",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Le compte est bon !",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Je n’ai pas assez de gemmes. Ce sera pour une autre fois !",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Hmpf. C’est quoi, sous ton aile ? Un timbre ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  },
+  "lot": "52ee11d",
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Quarante ans que je les garde. Regarde mon album. Il a des trous.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 1,
+   "nuance": "bougon qui cache sa joie"
+  },
+  "lot": "52ee11d",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Tu aides quelqu’un, tu gagnes un timbre. Quand tu veux. Rien ne presse.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "bougon"
+  },
+  "lot": "52ee11d",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Un timbre ! C’est pour l’album de Barnabé, à la poste.",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "52ee11d",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "À qui va-t-il faire plaisir ? Lis les noms sur les boîtes.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "52ee11d",
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "mila",
+  "texte": "Mais c’est ma boîte ! Choisis quelqu’un d’autre.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "elle rit"
+  },
+  "lot": "52ee11d",
+  "exag": 0.63,
+  "cfg": 0.54
+ },
+ {
+  "qui": "mila",
+  "texte": "Lis-les bien, et choisis celui que tu veux donner.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "52ee11d",
+  "exag": 0.51,
+  "cfg": 0.55
+ },
+ {
+  "qui": "mila",
+  "texte": "Tu as vu son sourire ? C’est grâce à toi !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "52ee11d",
+  "exag": 0.75,
+  "cfg": 0.51
+ },
+ {
+  "qui": "mila",
+  "texte": "D’accord. Si tu changes d’avis, viens me voir !",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "52ee11d",
+  "exag": 0.51,
+  "cfg": 0.55
+ },
+ {
+  "qui": "mila",
+  "texte": "Psst, petite chouette ! J’ai écrit des mots doux, mais je n’ose pas les donner.",
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "chuchoté"
+  },
+  "lot": "52ee11d",
+  "exag": 0.56,
+  "cfg": 0.55
+ },
+ {
+  "qui": "mila",
+  "texte": "Tu veux en glisser un dans une boîte, pour moi ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "52ee11d",
+  "exag": 0.56,
+  "cfg": 0.55
+ },
+ {
+  "qui": "hector",
+  "texte": "Toujours à l’heure ! Enfin quelqu’un qui l’a remarqué. Merci bien.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  },
+  "lot": "52ee11d",
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Un mot, pour moi ? Je le range dans ma poche. Bien droit.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  },
+  "lot": "52ee11d",
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "milo",
+  "texte": "C’est vrai, je suis drôle ! Je vais le dire à tout le monde !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "lot": "52ee11d",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "milo",
+  "texte": "Un mot doux ! Celui-là, je ne le perds pas. Promis !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "52ee11d",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "lucien",
+  "texte": "Hmm… De beaux rêves… J’y retourne tout de suite.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "ensommeillé"
+  },
+  "lot": "52ee11d",
+  "exag": 0.48,
+  "cfg": 0.3
+ },
+ {
+  "qui": "lucien",
+  "texte": "Hmm… Un mot doux… Ça réveille en douceur.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "ensommeillé"
+  },
+  "lot": "52ee11d",
+  "exag": 0.55,
+  "cfg": 0.3
+ },
+ {
+  "qui": "lucie",
+  "texte": "Oh, la pomme ! Je t’en garde une autre.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  },
+  "lot": "52ee11d",
+  "exag": 0.53,
+  "cfg": 0.3
+ },
+ {
+  "qui": "lucie",
+  "texte": "Que c’est gentil… Je le mets sous mon oreiller.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  },
+  "lot": "52ee11d",
+  "exag": 0.48,
+  "cfg": 0.3
+ },
+ {
+  "qui": "mila",
+  "texte": "J’ai encore des mots doux, petite chouette. On en donne un ?",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "52ee11d",
+  "exag": 0.63,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Oh là là… On ne voit plus rien du tout !",
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  },
+  "lot": "d2299cb",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Écoute… Je passe devant avec ma clochette. Suis l’écho !",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  },
+  "lot": "d2299cb",
+  "exag": 0.61,
+  "cfg": 0.3
+ },
+ {
+  "qui": "plume",
+  "texte": "Touche du côté où la clochette a sonné : j’irai à petits pas.",
+  "emotion": {
+   "nom": "peur",
+   "force": 1
+  },
+  "lot": "d2299cb",
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Brrr ! Une flaque !",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  },
+  "lot": "d2299cb",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "Oups… Encore les pattes mouillées !",
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  },
+  "lot": "d2299cb",
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Il y a des yeux… partout !",
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  },
+  "lot": "d2299cb",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Ce sont mes voisines, les chauves-souris. Elles te disent bonsoir !",
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  },
+  "lot": "d2299cb",
+  "exag": 0.75,
+  "cfg": 0.26
+ },
+ {
+  "qui": "plume",
+  "texte": "Tiens… J’ai un peu moins peur !",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "d2299cb",
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Ding, ding ! Je suis par ici, Plume !",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  },
+  "lot": "d2299cb",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Touche le côté où la lumière commence. Je t’attends.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  },
+  "lot": "d2299cb",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Tu vois ? Le noir, ça s’écoute.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  },
+  "lot": "d2299cb",
+  "exag": 0.61,
+  "cfg": 0.3
+ },
+ {
+  "qui": "hector",
+  "texte": "Bonjour Plume ! Choisis ton billet.",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "hector",
+  "texte": "Nous y voilà ! Tu descends, ou tu repars ?",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "hector",
+  "texte": "Petit arrêt ! Quand tu veux repartir, choisis un billet.",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "hector",
+  "texte": "Un seul wagon va là où tu vas. Lis bien, et monte !",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "plume",
+  "texte": "Je relis mon billet, puis je lis les wagons.",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "hector",
+  "texte": "En voiture ! Attention au départ !",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "plume",
+  "texte": "Si je touche l’image, le train siffle !",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "plume",
+  "texte": "Oh pardon, monsieur le mouton !",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "plume",
+  "texte": "Des journaux partout ! Il n’y a pas de place pour moi.",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "plume",
+  "texte": "Miam, des petites prunes ! Mais ce n’est pas mon wagon.",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "plume",
+  "texte": "Tiens, je me vois ! Mais ce n’est pas mon wagon.",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "plume",
+  "texte": "Chut… Ici, on dort. Ce n’est pas mon wagon.",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "plume",
+  "texte": "Aïe, c’est dur ! Ce n’est pas mon wagon.",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "plume",
+  "texte": "Le vent souffle fort, ici ! On plane, ou on marche ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Touche un courant d’air : il me porte plus haut !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "anatole",
+  "texte": "Cherche le mot : fleur.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.51,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "Cherche le mot : bateau.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.51,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "Cherche le mot : cheval.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.51,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "Cherche le mot : ballon.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.51,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "Cherche le mot : chien.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.51,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "Cherche le mot : cadeau.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.51,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "Cherche le mot : auto.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.51,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "Cherche le mot : lunettes.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.51,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "On cherche une autre étoile ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "fleur.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.51,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "bateau.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.51,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "cheval.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.51,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "ballon.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.51,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "chien.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.51,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "cadeau.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.51,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "auto.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.51,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "lunettes.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.51,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "Quel beau ciel ! Je le note vite, avant de bâiller.",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.75,
+  "cfg": 0.26
+ },
+ {
+  "qui": "anatole",
+  "texte": "Une fleur ! Celle-là ne fane jamais.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "Un bateau ! Il navigue sans se mouiller.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.63,
+  "cfg": 0.29
+ },
+ {
+  "qui": "anatole",
+  "texte": "Un cheval ! Il galope toute la nuit. Moi, ça m’épuise.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.63,
+  "cfg": 0.29
+ },
+ {
+  "qui": "anatole",
+  "texte": "Un ballon ! Voilà donc où il était parti.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.63,
+  "cfg": 0.29
+ },
+ {
+  "qui": "anatole",
+  "texte": "Un chien ! Il garde la Lune. Il ne mord pas.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.63,
+  "cfg": 0.29
+ },
+ {
+  "qui": "anatole",
+  "texte": "Un cadeau ! Qui va oser l’ouvrir ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "Une auto ! Là-haut, personne ne klaxonne.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.63,
+  "cfg": 0.29
+ },
+ {
+  "qui": "anatole",
+  "texte": "Des lunettes ! Je les cherchais partout.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.63,
+  "cfg": 0.29
+ },
+ {
+  "qui": "anatole",
+  "texte": "Bien. Les étoiles savent attendre.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "il bâille"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.51,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "Oh ! Ma carte du ciel s’est envolée dans la tempête.",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "Tu m’aides à retrouver mes étoiles, petite chouette ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "Chaque étoile porte une lettre. Relie-les dans l’ordre du mot.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.51,
+  "cfg": 0.3
+ },
+ {
+  "qui": "anatole",
+  "texte": "Il manque encore des étoiles sur ma carte. On continue ?",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.63,
+  "cfg": 0.29
+ },
+ {
+  "qui": "plume",
+  "texte": "Oh ! Chevrette a aussi mélangé les pancartes d’ici. Je peux les ranger.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Voilà ! Tout est rangé. Quelle farceuse, cette Chevrette !",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "gisele",
+  "texte": "Merci ! Chacun retrouve son chemin.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.63,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Chaque pancarte est à sa place !",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Il reste deux pancartes mal placées. Relis-les.",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Il reste trois pancartes mal placées. Relis-les.",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Les quatre pancartes sont mal placées. Relis-les.",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Les pancartes vertes sont à leur place. Cherche les autres.",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "J’en ai remis une à sa place. À toi pour la suite !",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Il n’en reste que deux. Échange-les !",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Chut ! Les brebis dorment ici la nuit.",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Où dorment les brebis ?",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Frappe à la porte de Gisèle avant d’entrer.",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Où habite Gisèle ?",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Ici, on boit de l’eau fraîche.",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Où y a-t-il de l’eau ?",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Ferme bien la barrière !",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Où y a-t-il une barrière ?",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Assieds-toi et repose tes pattes.",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Où peut-on s’asseoir ?",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Ne touche pas les miroirs avec tes doigts.",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Où sont les grands miroirs ?",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Regarde les étoiles avec un seul œil.",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Avec quoi regarde-t-on les étoiles ?",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Attention, l’escalier descend !",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Par où descend-on ?",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "gisele",
+  "texte": "Ça ne presse pas. Mes brebis, elles, ne savent pas lire.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.51,
+  "cfg": 0.55
+ },
+ {
+  "qui": "gisele",
+  "texte": "Chevrette a mélangé toutes mes pancartes ! Plus personne ne s’y retrouve.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.75,
+  "cfg": 0.51
+ },
+ {
+  "qui": "gisele",
+  "texte": "Tu les lis et tu les remets à leur place ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.56,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "On remet ces pancartes à leur place ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Je lis les pancartes. J’en touche deux, et elles changent de place.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "gisele",
+  "texte": "Mes pancartes sont toujours mélangées. On les range ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.56,
+  "cfg": 0.55
+ },
+ {
+  "qui": "chevrette",
+  "texte": "Hi hi ! C’était moi ! Je vais recommencer ailleurs !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "plume",
+  "texte": "Je les rangerai plus tard.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "anatole",
+  "texte": "Quelle douce écharpe ! Je vais m’endormir debout.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "plume",
+  "texte": "De quelle couleur ? Et pour qui ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "gisele",
+  "texte": "Ma laine ! Le compte est bon. Tu lis bien les nombres !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.75,
+  "cfg": 0.51
+ },
+ {
+  "qui": "gisele",
+  "texte": "Et une écharpe à tricoter ? Mes aiguilles sont déjà parties !",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.63,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "J’emporte la laine chez Gisèle, à l’alpage.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Prends des pelotes : un panier en contient dix.",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Il y a trop de pelotes. Tu peux en reposer.",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Il manque encore des pelotes.",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "C’est le bon nombre !",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "La laine peut attendre. Elle est bien au chaud.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "La commande est prête ! Il reste un peu de laine pour une écharpe.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Oh ! Une caisse de laine, avec un mot de Gisèle.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "C’est sa commande de pelotes. On la prépare ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Je lis le mot, puis je prends le bon nombre de pelotes.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "La laine de Gisèle est toujours là. On prépare sa commande ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "hector",
+  "texte": "Il manque des mots dans le texte. C’est toi l’auteur !",
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "mila",
+  "texte": "Bravo ! C’est Plume qui a tout écrit !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.87,
+  "cfg": 0.47
+ },
+ {
+  "qui": "hector",
+  "texte": "Merci, l’auteur. C’était parfaitement droit.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Voici le cahier de tes pièces. Laquelle jouons-nous ?",
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Écris : cheval.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "cheval.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Écris : chaud.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "chaud.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Écris : cadeau.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "cadeau.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Écris : tout à coup.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "tout à coup.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Écris : anorak.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "anorak.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Écris : eau.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "eau.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Écris : ballon.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "ballon.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Écris : alors.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "alors.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Écris : chanter.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "chanter.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Écris : lit.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "lit.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Écris : bateau.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "bateau.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "En place ! Le rideau va s’ouvrir.",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1,
+   "nuance": "il se retient"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Voilà qui est très étonnant.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "il reste digne"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "margot",
+  "texte": "Incroyable ! Vous avez vu ça ?",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.95,
+  "cfg": 0.5
+ },
+ {
+  "qui": "hector",
+  "texte": "La, la, la !",
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "il chante, solennel"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "lucien",
+  "texte": "La… la… la…",
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "il chante en bâillant"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.55,
+  "cfg": 0.3
+ },
+ {
+  "qui": "margot",
+  "texte": "La, la, la, la, la !",
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "elle chante trop fort"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.95,
+  "cfg": 0.5
+ },
+ {
+  "qui": "lucien",
+  "texte": "Moi, je n’ai plus du tout sommeil !",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "bien réveillé"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.67,
+  "cfg": 0.28
+ },
+ {
+  "qui": "margot",
+  "texte": "En avant ! En avant !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.95,
+  "cfg": 0.5
+ },
+ {
+  "qui": "plume",
+  "texte": "Hector est au bord de la mer.",
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Il cherche son cheval.",
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Tout à coup, le cheval arrive avec un anorak !",
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "conteuse"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.95,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Alors, ils vont chanter.",
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Alors, tout le monde va au lit.",
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Alors, ils partent en bateau.",
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Il a très chaud.",
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Tout à coup, il tombe beaucoup d’eau !",
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "conteuse"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.95,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Il trouve un cadeau.",
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Tout à coup, un gros ballon sort de la boîte !",
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "conteuse"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.95,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Hector est dans la forêt.",
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Lucien est au bord de la mer.",
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Lucien est dans la forêt.",
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Margot est au bord de la mer.",
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Elle cherche son cheval.",
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Elle a très chaud.",
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Elle trouve un cadeau.",
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Margot est dans la forêt.",
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "hector",
+  "texte": "Mon cheval ! Il devait être là à trois heures !",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "tragédien"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Quelle chaleur ! Mon nœud papillon va fondre.",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "tragédien"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Un cadeau ? Il est posé de travers.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "tragédien"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.67,
+  "cfg": 0.43
+ },
+ {
+  "qui": "lucien",
+  "texte": "Hmm… Mon cheval… Il dort peut-être.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "ensommeillé"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.3
+ },
+ {
+  "qui": "lucien",
+  "texte": "Hmm… Il fait chaud… C’est bien pour la sieste.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "ensommeillé"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.3
+ },
+ {
+  "qui": "lucien",
+  "texte": "Hmm… Un cadeau… J’espère que c’est un oreiller.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "ensommeillé"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.3
+ },
+ {
+  "qui": "margot",
+  "texte": "Plus de cheval ! C’est une catastrophe !",
+  "emotion": {
+   "nom": "peur",
+   "force": 3,
+   "nuance": "elle exagère"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.95,
+  "cfg": 0.5
+ },
+ {
+  "qui": "margot",
+  "texte": "J’ai chaud ! Je vais cuire comme un œuf !",
+  "emotion": {
+   "nom": "peur",
+   "force": 3,
+   "nuance": "elle exagère"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.95,
+  "cfg": 0.5
+ },
+ {
+  "qui": "margot",
+  "texte": "Un cadeau ! C’est pour moi ! C’est pour moi !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.95,
+  "cfg": 0.5
+ },
+ {
+  "qui": "hector",
+  "texte": "Très bien. Le rideau t’attendra.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "digne"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Ta préférée ! Nous la garderons pour un grand soir.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Petite chouette ! Nous avons une scène et un rideau rouge. Mais nous n’avons pas d’histoire !",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "solennel"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Tu veux bien nous en écrire une ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "digne"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "D’abord, il faut un héros. Lis les cartes, et choisis.",
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Et où est-on ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Il faut un problème. Sans problème, pas d’histoire !",
+  "emotion": {
+   "nom": "determination",
+   "force": 1,
+   "nuance": "solennel"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Et comment ça finit ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Voilà ton histoire. Relis-la, puis nous la jouerons.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Ton histoire n’est pas finie, petite chouette. On continue ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Le rideau est prêt, petite chouette. On joue encore ?",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "lucien",
+  "texte": "Hein ? Quoi ? C’est déjà le matin ?",
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "réveillé en sursaut"
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.79,
+  "cfg": 0.24
+ },
+ {
+  "qui": "milo",
+  "texte": "Hector ! C’est fini ! Tu peux te relever !",
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  },
+  "lot": "/tmp/l5.json",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "plume",
+  "texte": "La poste n’est pas loin. On y va !",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Ma sacoche est prête. Et toi ?",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "J’entends la rivière. On arrive bientôt !",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "L’autre rive ! Je n’y suis jamais allée.",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Ça souffle ! Vite, à l’abri !",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Le vent est parti. On va voir la rivière ?",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "On monte, on monte… Ouf, ça grimpe !",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Un pas, puis un autre… Reste près de moi.",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Ça balance un peu… J’aime bien !",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Encore un tout petit instant…",
+  "emotion": null,
+  "lot": "/tmp/l5.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "moka",
+  "texte": "Plume ! On descend en volant ?",
+  "emotion": null,
+  "lot": "src/pont.ts"
+ },
+ {
+  "qui": "noisette",
+  "texte": "Avec notre liane ! Assieds-toi et tiens bien !",
+  "emotion": null,
+  "lot": "src/pont.ts"
+ },
+ {
+  "qui": "noisette",
+  "texte": "Tu glisses avec nous, ou tu descends à pied ?",
+  "emotion": null,
+  "lot": "src/pont.ts"
+ },
+ {
+  "qui": "moka",
+  "texte": "Touche l’image pour tourner comme une toupie !",
+  "emotion": null,
+  "lot": "src/pont.ts"
+ },
+ {
+  "qui": "moka",
+  "texte": "Youhou ! Je vole !",
+  "emotion": null,
+  "lot": "src/pont.ts"
+ },
+ {
+  "qui": "noisette",
+  "texte": "Et hop ! Dans les feuilles !",
+  "emotion": null,
+  "lot": "src/pont.ts"
+ },
+ {
+  "qui": "moka",
+  "texte": "Encore ! Encore !",
+  "emotion": null,
+  "lot": "src/pont.ts"
+ },
+ {
+  "qui": "noisette",
+  "texte": "On recommence, ou on va voir le radeau ?",
+  "emotion": null,
+  "lot": "src/pont.ts"
+ },
+ {
+  "qui": "moka",
+  "texte": "D’accord, à pied. Le premier en bas a gagné !",
+  "emotion": null,
+  "lot": "src/pont.ts"
+ },
+ {
+  "qui": "plume",
+  "texte": "Mon courrier est pour l’autre rive. Je prends le chemin de la forêt !",
+  "emotion": null,
+  "lot": "src/pont.ts"
+ },
+ {
+  "qui": "plume",
+  "texte": "Le chemin de la forêt monte, là-bas, au bout du pont.",
+  "emotion": null,
+  "lot": "src/pont.ts"
+ },
+ {
+  "qui": "lola",
+  "texte": "Plume ! Ton courrier, c’est par le chemin qui monte, de l’autre côté !",
+  "emotion": null,
+  "lot": "src/pont.ts"
+ },
+ {
+  "qui": "plume",
+  "texte": "Mon courrier m’attend de l’autre côté du pont.",
+  "emotion": null,
+  "lot": "src/pont.ts"
+ },
+ {
+  "qui": "plume",
+  "texte": "Ils crient toujours, près des poutres. Je vais les voir !",
+  "emotion": null,
+  "lot": "src/pont.ts"
+ },
+ {
+  "qui": "plume",
+  "texte": "Augustin veut son pont, Firmin veut son barrage… Lequel j’aide ?",
+  "emotion": null,
+  "lot": "src/pont.ts"
+ },
+ {
+  "qui": "lola",
+  "texte": "Plume ! Viens voir au grenier !",
+  "emotion": null,
+  "lot": "src/pont.ts"
+ },
+ {
+  "qui": "plume",
+  "texte": "Et si je montrais le vieux plan aux deux voisins, près des grosses poutres ?",
+  "emotion": null,
+  "lot": "src/pont.ts"
+ },
+ {
+  "qui": "lola",
+  "texte": "Les écureuils fabriquent un drôle de truc, à la berge aux saules !",
+  "emotion": null,
+  "lot": "src/pont.ts"
+ },
+ {
+  "qui": "plume",
+  "texte": "Je rentre au village pour ce soir ?",
+  "emotion": null,
+  "lot": "src/pont.ts"
+ },
+ {
+  "qui": "rosalie",
+  "texte": "Que veux-tu, petite chouette ? Les prix sont sur les étiquettes.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.71,
+  "cfg": 0.42
+ },
+ {
+  "qui": "rosalie",
+  "texte": "À bientôt, petite chouette !",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.71,
+  "cfg": 0.42
+ },
+ {
+  "qui": "plume",
+  "texte": "À qui va-t-elle plaire ? Rosalie m’a prêté son carnet.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "hector",
+  "texte": "Une baguette ! Bien droite, comme moi !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.67,
+  "cfg": 0.43
+ },
+ {
+  "qui": "hector",
+  "texte": "Je te dis un secret : le matin, je salue mon réverbère. Il se tient si bien !",
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "confidence"
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "C’est un peu rond pour moi. Mais merci bien.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "lucien",
+  "texte": "Oh… Un oreiller qui se mange !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "ensommeillé"
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.67,
+  "cfg": 0.28
+ },
+ {
+  "qui": "lucien",
+  "texte": "Je te dis un secret : pour m’endormir, je compte les brioches.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "ensommeillé"
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.48,
+  "cfg": 0.3
+ },
+ {
+  "qui": "lucien",
+  "texte": "Hmm… Merci. Je la mangerai au lit.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "ensommeillé"
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.43,
+  "cfg": 0.3
+ },
+ {
+  "qui": "milo",
+  "texte": "De la crème ! Regarde, j’ai une moustache !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "milo",
+  "texte": "Je te dis un secret : un jour, j’ai perdu un chou. Il était sur ma tête !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "milo",
+  "texte": "Pour moi ? Merci ! Je la mange avant de la perdre !",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.71,
+  "cfg": 0.57
+ },
+ {
+  "qui": "mila",
+  "texte": "Des fraises ! Comment as-tu deviné ?",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.75,
+  "cfg": 0.51
+ },
+ {
+  "qui": "mila",
+  "texte": "Je te dis un secret : la plus grosse, je la garde pour Milo.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "chuchoté"
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.56,
+  "cfg": 0.55
+ },
+ {
+  "qui": "mila",
+  "texte": "Oh, merci ! Je vais la partager avec Milo.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.63,
+  "cfg": 0.54
+ },
+ {
+  "qui": "lucie",
+  "texte": "Des pommes toutes chaudes ! Que c’est gentil.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.53,
+  "cfg": 0.3
+ },
+ {
+  "qui": "lucie",
+  "texte": "Je te dis un secret : quand Lucien ronfle, je ris sous mon oreiller.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "chuchoté"
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.55,
+  "cfg": 0.3
+ },
+ {
+  "qui": "lucie",
+  "texte": "Merci, petite chouette. J’en garde un bout pour Lucien.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.48,
+  "cfg": 0.3
+ },
+ {
+  "qui": "capitaine",
+  "texte": "Oh… On dirait la lune, sur la mer.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.53,
+  "cfg": 0.3
+ },
+ {
+  "qui": "capitaine",
+  "texte": "Je te dis un secret : chaque nuit, je lui dis bonsoir.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "confidence"
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.48,
+  "cfg": 0.3
+ },
+ {
+  "qui": "capitaine",
+  "texte": "Merci, petite. Je vais la manger… tout doucement.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.43,
+  "cfg": 0.3
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Hmpf. Une étoile. Pour moi ?",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "ému"
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Un secret, alors. Avant le jour, je leur faisais un signe avec ma casquette.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "bourru"
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Hmpf. Pose ça là. C’est… gentil.",
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "bourru"
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "rosalie",
+  "texte": "Passe derrière le comptoir ! Lis le billet, et mets ce qu’il faut sur le plateau.",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.71,
+  "cfg": 0.42
+ },
+ {
+  "qui": "rosalie",
+  "texte": "Tout le monde a son goûter. Bravo ! Choisis une gourmandise : elle est pour toi.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.69,
+  "cfg": 0.42
+ },
+ {
+  "qui": "plume",
+  "texte": "Miam ! C’est tout chaud !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "Mmh… J’ai des miettes plein les plumes !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "C’est trop bon ! Je mange même les miettes.",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "mila",
+  "texte": "Je n’ai qu’un sac de dix gemmes. Tu me rends la monnaie ?",
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.56,
+  "cfg": 0.55
+ },
+ {
+  "qui": "milo",
+  "texte": "J’ai un gros sac de dix gemmes ! Tu me rends la monnaie ?",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.71,
+  "cfg": 0.57
+ },
+ {
+  "qui": "lucie",
+  "texte": "Voilà un sac de dix gemmes. Tu me rends la monnaie ?",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.43,
+  "cfg": 0.3
+ },
+ {
+  "qui": "plume",
+  "texte": "Le plateau est vide. Que dit le billet ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Ce n’est pas tout à fait ça. Je relis le billet.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Il y a quelque chose en trop. Je compte encore.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Il manque quelque chose. Je compte encore.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Il y a une chose que le billet ne demande pas.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Je garde ce qui est bon. Que dit encore le billet ?",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Le plateau est plein. Touche une gourmandise pour la reposer.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Mon panier est plein. Je vais d’abord offrir ce que j’ai.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "rosalie",
+  "texte": "C’est tout bon ! Maintenant, compte les gemmes.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.71,
+  "cfg": 0.42
+ },
+ {
+  "qui": "rosalie",
+  "texte": "D’accord, petite chouette. La porte est toujours ouverte !",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.59,
+  "cfg": 0.45
+ },
+ {
+  "qui": "rosalie",
+  "texte": "Petite chouette ! C’est l’heure du goûter, et j’ai les pattes dans la pâte !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1,
+   "nuance": "pressée"
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.71,
+  "cfg": 0.42
+ },
+ {
+  "qui": "rosalie",
+  "texte": "Tu veux servir mes clients à ma place ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.64,
+  "cfg": 0.44
+ },
+ {
+  "qui": "plume",
+  "texte": "Je touche une assiette pour choisir.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Je relis le billet, puis je touche les assiettes.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "rosalie",
+  "texte": "Te revoilà, petite chouette ! Tu viens m’aider, ou choisir une gourmandise ?",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.71,
+  "cfg": 0.42
+ },
+ {
+  "qui": "hector",
+  "texte": "Parfait. Rien ne dépasse. Merci bien.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "milo",
+  "texte": "Miam ! Je vais tout tenir. Enfin… presque tout !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "mila",
+  "texte": "Tu as bien lu, petite chouette. Merci !",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.63,
+  "cfg": 0.54
+ },
+ {
+  "qui": "lucie",
+  "texte": "Ça sent bon… Merci beaucoup.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.48,
+  "cfg": 0.3
+ },
+ {
+  "qui": "lucien",
+  "texte": "Hmm… Merci. Je le mange, puis je dors.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "ensommeillé"
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.55,
+  "cfg": 0.3
+ },
+ {
+  "qui": "hector",
+  "texte": "À table ! Ce qui est écrit est écrit.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Des cailloux… Croc. Aïe ! Mon bec !",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.67,
+  "cfg": 0.43
+ },
+ {
+  "qui": "hector",
+  "texte": "Des nuages. C’est léger. Hé ! Mon repas s’envole !",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.67,
+  "cfg": 0.43
+ },
+ {
+  "qui": "hector",
+  "texte": "Des chaussettes ! J’espère qu’elles sont propres.",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Des carottes, bien droites. Enfin un plat sérieux.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "milo",
+  "texte": "Tu peux écrire un plat très, très bizarre !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "hector",
+  "texte": "Le menu reste écrit pour la journée. C’est la règle.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "milo",
+  "texte": "Miam, du miel ! J’ai les moustaches qui collent !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "milo",
+  "texte": "Du chocolat ! C’est le meilleur plat du monde !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "milo",
+  "texte": "Ouh ! Ça pique ! J’ai les oreilles toutes chaudes !",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "milo",
+  "texte": "D’accord ! On attend. Mon ventre chante déjà !",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.71,
+  "cfg": 0.57
+ },
+ {
+  "qui": "hector",
+  "texte": "Hum. L’ardoise de l’auberge est vide. Et moi, j’ai faim.",
+  "emotion": {
+   "nom": "colere",
+   "force": 1
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "milo",
+  "texte": "Ici, on mange ce qui est écrit ! Tu inventes le menu ?",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "milo",
+  "texte": "On a encore faim ! Tu inventes un autre menu ?",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l6.json",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "plume",
+  "texte": "Qu’est-ce qui est tombé ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Le pont est tombé… Viens, on va voir !",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "inquiète"
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "barnabe",
+  "texte": "De l’encre violette. De grosses lettres. Hmpf. Qui écrit comme ça, sur l’île ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "bougon"
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Chut ! Tu entends ? Ça vient de dessous !",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "à voix basse"
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Sous le plancher ? Il n’y a rien, sous le plancher.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "bougon"
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Demain, toi et moi, on mène l’enquête !",
+  "emotion": {
+   "nom": "determination",
+   "force": 3
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.74,
+  "cfg": 0.51
+ },
+ {
+  "qui": "plume",
+  "texte": "Quelle première journée ! On fait une belle équipe, toi et moi.",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "Quelle nuit ! Toute l’île a travaillé ensemble.",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "J’ai vu la Grande Lanterne de tout près ! Quelle belle journée !",
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.95,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Regarde ! Des gemmes, pour toi !",
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.95,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "La casquette de Barnabé ! Elle t’attend aussi dans le vestiaire.",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "J’ouvre le carnet de la fête. Qu’est-ce qu’on a trouvé, aujourd’hui ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Hmpf. Qui frappe, par ce temps ?",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "bougon"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Bonsoir… Je m’appelle Bérénice. Il pleut jusque dans ma maison. Je peux m’abriter ici ?",
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "douce, trempée"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "C’est moi, petite chouette. Il pleut jusque dans ma maison… Je peux m’abriter ici ?",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "douce, trempée"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Entre, Bérénice. Mets-toi près du poêle.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "bourru, accueillant"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Je ne vois plus très bien. Alors j’écoute… Et cette nuit, je peux aider.",
+  "emotion": {
+   "nom": "determination",
+   "force": 1,
+   "nuance": "douce"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "augustin",
+  "texte": "Hum. Je suis encore fâché. Mais une tempête, c’est une tempête.",
+  "emotion": {
+   "nom": "colere",
+   "force": 1,
+   "nuance": "bourru, de bonne volonté"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.63,
+  "cfg": 0.54
+ },
+ {
+  "qui": "margot",
+  "texte": "Une nouvelle ! Une nouvelle ! Lis vite, je repars !",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "essoufflée"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.69,
+  "cfg": 0.57
+ },
+ {
+  "qui": "margot",
+  "texte": "Encore une nouvelle ! Elle est toute mouillée. Moi aussi !",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "essoufflée, drôle"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.69,
+  "cfg": 0.57
+ },
+ {
+  "qui": "margot",
+  "texte": "Dernière nouvelle ! Dernière nouvelle ! … Atchoum !",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "enrhumée, drôle"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.64,
+  "cfg": 0.59
+ },
+ {
+  "qui": "capitaine",
+  "texte": "Doucement, petite… Une corde, ça se respecte.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "lent, sûr de lui"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.48,
+  "cfg": 0.3
+ },
+ {
+  "qui": "hector",
+  "texte": "Je ne sais pas trop faire ça… Mais je reste avec toi.",
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "de bonne volonté"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Je ne sais pas trop faire ça… Mais je reste avec toi.",
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "de bonne volonté"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "augustin",
+  "texte": "Je ne sais pas trop faire ça… Mais je reste avec toi.",
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "de bonne volonté"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.56,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Il n’y a personne… Alors je fais de mon mieux !",
+  "emotion": {
+   "nom": "determination",
+   "force": 2,
+   "nuance": "un peu seule"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "hector",
+  "texte": "D’ici, j’attrape le volet. Et je reste très digne.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "digne, trempé"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Écoute… Le volet grince. Il est juste là.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "écoute, la main en cornet"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "capitaine",
+  "texte": "Je ne sais pas trop faire ça… Mais je reste avec toi.",
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "de bonne volonté"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.48,
+  "cfg": 0.3
+ },
+ {
+  "qui": "augustin",
+  "texte": "Un, deux, trois… Tirez !",
+  "emotion": {
+   "nom": "determination",
+   "force": 3
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.66,
+  "cfg": 0.53
+ },
+ {
+  "qui": "margot",
+  "texte": "Là-haut aussi, ça souffle ! Et je n’ai que deux ailes. Je préviens qui ?",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.69,
+  "cfg": 0.57
+ },
+ {
+  "qui": "margot",
+  "texte": "J’y vole ! J’y vole !",
+  "emotion": {
+   "nom": "determination",
+   "force": 3,
+   "nuance": "file déjà"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.74,
+  "cfg": 0.56
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Écoute… Le vent s’en va. Moi aussi, je rentre.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "écoute, puis sourit"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Tout le monde est parti ? Ferme la porte à clé, Plume. Et au lit.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "bougon, fatigué"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Qu’est-ce qui est arrêté ?",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "curieuse"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "hector",
+  "texte": "L’horloge de la gare s’est arrêtée ! Je ne sais plus l’heure. C’est affreux.",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 3,
+   "nuance": "catastrophé, très digne"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.58,
+  "cfg": 0.45
+ },
+ {
+  "qui": "ondine",
+  "texte": "Mon bateau est resté au ponton, parce que la corde était bien attachée !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "soulagée"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.75,
+  "cfg": 0.51
+ },
+ {
+  "qui": "ondine",
+  "texte": "Mon bateau est parti tout seul, parce que la corde a glissé. On le retrouvera !",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "vite courageuse"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.56,
+  "cfg": 0.55
+ },
+ {
+  "qui": "rosalie",
+  "texte": "Ma farine est au sec, parce que le volet a tenu. Le gâteau de la fête est sauvé !",
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.95,
+  "cfg": 0.35
+ },
+ {
+  "qui": "rosalie",
+  "texte": "Ma farine est mouillée, parce que le volet s’est ouvert. J’inventerai un autre gâteau !",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "courageuse"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.64,
+  "cfg": 0.44
+ },
+ {
+  "qui": "margot",
+  "texte": "Là-haut, les brebis sont à l’abri, parce que Gisèle les a rentrées à temps !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "margot",
+  "texte": "Chevrette s’est échappée, parce que je n’ai pas pu prévenir Gisèle ! Elle saute sur les rochers !",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "bavarde, exagère"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.69,
+  "cfg": 0.57
+ },
+ {
+  "qui": "margot",
+  "texte": "Les miroirs du professeur sont entiers, parce qu’il les a couverts à temps !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "margot",
+  "texte": "Des miroirs se sont fêlés, parce que je n’ai pas pu prévenir le professeur. Mais les éclats brillent partout !",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "puis émerveillée"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.64,
+  "cfg": 0.59
+ },
+ {
+  "qui": "plume",
+  "texte": "Et maintenant, je fais quoi ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Je peux regarder dans la longue-vue.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Je peux faire un tour de petit train.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Je peux me promener sous les arbres.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Je peux m’asseoir sur le banc, jusqu’au soir.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Là-bas, ma lettre est déjà donnée. Je prends l’autre chemin.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Ce chemin monte tout en haut. D’abord, mes lettres !",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Je pars vers le barrage des castors ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "D’abord, je choisis une lettre dans ma sacoche.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Je lis l’adresse, puis je touche le même mot sur le poteau.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Ce n’est pas le même mot. Je relis l’adresse.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "C’est par là ! Je retiens ce chemin.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Et mon autre lettre ? Je cherche son chemin aussi.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "C’est trop loin pour ce soir. J’irai un autre jour.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Margot est au village, elle ne m’entend pas. Et si l’hirondelle de l’abri allait la chercher ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Vole, petite hirondelle ! Ramène Margot !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "Là-bas ! La voilà !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "Margot ! Le baromètre annonce une tempête !",
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "L’hirondelle est dans son nid, sur le toit de l’abri.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Elle vole vite ! Il faut l’envoyer chercher Margot.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "ondine",
+  "texte": "Bien sûr ! Je navigue partout, j’ouvrirai l’œil.",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.63,
+  "cfg": 0.54
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Deux lettres pour l’autre rive. Garde-les bien au sec.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "bourru, tend les deux lettres"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Voilà l’autre rive ! Où habitent les gens de mes deux lettres ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "C’est loin, là-haut, et le soir va tomber. J’irai un autre jour.",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "La petite aiguille montre l’heure. La grande, tout en haut, dit que c’est l’heure pile.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "capitaine",
+  "texte": "Je ne dormais pas. Je comptais les vagues.",
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "pris en faute, digne"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.48,
+  "cfg": 0.3
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Hmpf. … Pas mal.",
+  "emotion": {
+   "nom": "colere",
+   "force": 1,
+   "nuance": "bougon, un compliment caché"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Je ne boude pas. Je réfléchis.",
+  "emotion": {
+   "nom": "colere",
+   "force": 1,
+   "nuance": "bougon, digne"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "margot",
+  "texte": "Une nouvelle ! Une nouvelle ! … Ah non, c’est un nuage.",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "puis déçue d’un coup"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.95,
+  "cfg": 0.5
+ },
+ {
+  "qui": "margot",
+  "texte": "C’est une catastrophe ! … Il manque une miette sur le quai.",
+  "emotion": {
+   "nom": "peur",
+   "force": 2,
+   "nuance": "exagère tout, pour rire"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "capitaine",
+  "texte": "Il y a si longtemps… quand j’étais jeune… J’avais déjà cette casquette.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "se perd dans ses souvenirs"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.48,
+  "cfg": 0.3
+ },
+ {
+  "qui": "rosalie",
+  "texte": "Je goûte, c’est pour vérifier. Encore une, pour bien vérifier.",
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.71,
+  "cfg": 0.42
+ },
+ {
+  "qui": "augustin",
+  "texte": "Un, deux, trois, quatre… Lino ! Où est Lino ?",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "compte ses enfants sur ses doigts"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.61,
+  "cfg": 0.55
+ },
+ {
+  "qui": "lino",
+  "texte": "Ce n’est pas moi. C’est la confiture.",
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "les doigts collants"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "lucien",
+  "texte": "Bonjour ! … Ou bonsoir ? Quelle heure est-il ?",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "mal réveillé"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.55,
+  "cfg": 0.3
+ },
+ {
+  "qui": "hector",
+  "texte": "Enfin ! Ce caillou est droit.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "très sérieux pour une chose minuscule"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "berenice",
+  "texte": "Mes lunettes ? Je les cherche depuis ce matin.",
+  "emotion": {
+   "nom": "malice",
+   "force": 1,
+   "nuance": "rit doucement"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.63,
+  "cfg": 0.44
+ },
+ {
+  "qui": "copeau",
+  "texte": "Hm.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "un seul mot"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.43,
+  "cfg": 0.3
+ },
+ {
+  "qui": "firmin",
+  "texte": "Ce barrage, je le fais tout seul en une heure ! … Copeau ? Brindille ? Vous venez ?",
+  "emotion": {
+   "nom": "fierte",
+   "force": 3,
+   "nuance": "se vante, puis appelle son équipe"
+  },
+  "exag": 0.74,
+  "cfg": 0.56
+ }
+]

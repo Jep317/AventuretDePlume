@@ -87,6 +87,15 @@
    "lacet": 3.1416
   },
   {
+   "id": "panneau-grottes",
+   "objet": "alpage_panneau",
+   "en": [
+    -11.55,
+    -2.5
+   ],
+   "lacet": 0.4
+  },
+  {
    "id": "poteau",
    "objet": "poteau_notice",
    "en": [
@@ -238,6 +247,114 @@
     -31,
     0.1
    ]
+  },
+  {
+   "id": "nenuphar",
+   "objet": "berge_nenuphar",
+   "en": [
+    3.2,
+    3.0
+   ],
+   "y": -1.6,
+   "echelle": 1.5
+  },
+  {
+   "id": "grenouille",
+   "objet": "berge_grenouille",
+   "en": [
+    3.2,
+    3.0
+   ],
+   "y": -1.588,
+   "lacet": -2.2,
+   "echelle": 1.5
+  },
+  {
+   "id": "poisson",
+   "objet": "berge_poisson",
+   "en": [
+    1.0,
+    -5.0
+   ],
+   "y": -1.66,
+   "lacet": 1.4
+  },
+  {
+   "id": "sapin-pomme",
+   "objet": "arbre_sapin",
+   "en": [
+    6.3,
+    -4.6
+   ],
+   "y": 0.088,
+   "echelle": 1.5,
+   "lacet": 0.4
+  },
+  {
+   "id": "pomme-pin",
+   "objet": "berge_pomme_pin",
+   "en": [
+    5.59,
+    -3.46
+   ],
+   "y": 0.75,
+   "lacet": 0.8
+  },
+  {
+   "id": "roseaux-demoiselle",
+   "objet": "hutte_roseaux",
+   "en": [
+    4.0,
+    -2.2
+   ],
+   "y": -1.55,
+   "lacet": 2.2
+  },
+  {
+   "id": "demoiselle",
+   "objet": "hutte_libellule",
+   "en": [
+    4.07,
+    -2.15
+   ],
+   "y": -0.72,
+   "lacet": -0.6
+  }
+ ],
+ "farces": [
+  {
+   "id": "grenouille",
+   "anim": "plouf",
+   "r": {
+    "loin": 0.4,
+    "haut": 0.25,
+    "eau": 0.03
+   }
+  },
+  {
+   "id": "poisson",
+   "anim": "sautEau",
+   "r": {
+    "haut": 0.55,
+    "loin": 0.8
+   }
+  },
+  {
+   "id": "pomme-pin",
+   "anim": "tomber",
+   "r": {
+    "haut": 0.58,
+    "roule": 0.3
+   }
+  },
+  {
+   "id": "demoiselle",
+   "anim": "envoler",
+   "son": "bzz",
+   "r": {
+    "haut": 0.7,
+    "large": 0.6
+   }
   }
  ]
 }

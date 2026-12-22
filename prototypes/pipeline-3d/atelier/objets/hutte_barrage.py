@@ -6,8 +6,10 @@
 import numpy as np
 
 from fabrique.base import Bo, C, Cy, E, V, Rz
+from fabrique.matieres import hexton
 from fabrique.ouvrage import Objet
-from objets._hutte import FOND, RIV, SEUIL, CRAN, branchages
+from fabrique.matieres import pierre as pierre_
+from objets._hutte import FOND, RIV, SEUIL, CRAN, boue_branchages, branchages
 
 PIEUX_Z = (-0.17, 0.17)
 
@@ -15,15 +17,11 @@ PIEUX_Z = (-0.17, 0.17)
 def decrire():
     o = Objet('hutte_barrage', 'Le barrage des castors (ouvert)', image=1024, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(pierre='#8C8A80', pierre2='#A3A094', mousse='#5E7A3C', pieu='#6B5236', tete='#C9B386',
-                   boue='#5A4430', branche='#8A6E48', sombre='#3E2E20')
+    b, br_, sb = boue_branchages()
+    K = o.couleurs(pieu=hexton('bois', 1.2), tete=hexton('planche', 2.6), boue=b, branche=br_, sombre=sb)
     rng = np.random.default_rng(3)
 
-    def pierre(P):
-        col = np.tile(K['pierre'], (len(P), 1))
-        col[(np.sin(P[:, 0] * 23) + np.sin(P[:, 2] * 19 + P[:, 1] * 11)) > 1.1] = K['pierre2']
-        col[P[:, 1] > SEUIL - 0.03] = K['mousse']
-        return col
+    pierre = pierre_(0.25, mousse=0.6, haut=SEUIL - 0.06)   # la pierre commune, moussue sur le dessus
     # Le seuil : une rangée de grosses pierres d'une berge à l'autre, sur deux rangs.
     x = -RIV - 0.2
     n = 0

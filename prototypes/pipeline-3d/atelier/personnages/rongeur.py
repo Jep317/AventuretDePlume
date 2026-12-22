@@ -18,6 +18,9 @@
 #           'chevre' : pas un rongeur, mais la même base de petit mammifère debout (21/12, nuit de tempête) :
 #                      long museau, oreilles à l'horizontale, petite queue relevée, sabots ; avec
 #                      cornes=<taille> et barbiche=True
+#           'herisson' : pas un rongeur non plus (22/12, Pépin) : petites oreilles rondes, museau pointu,
+#                      truffe sombre, piquants sur le crâne et le dos (morceaux à part, couleur `piquant`,
+#                      pointe `piquantBout`), queue minuscule
 #   en plus  lunettes=True (rondes, cerclées, devant les yeux), clochette=True (collier et clochette)
 #   tenue   'robe' | 'salopette' | 'pull' | 'chemise' (peintes), avec col, écharpe ou rayures
 #           genre 'grenouillere' : un pyjama de bébé en tricot, des poignets aux chevilles
@@ -30,6 +33,9 @@
 #   chapeau 'noeud' | 'casquette' | 'casquette_envers' | 'beret' | 'epi' | 'bonnet_nuit' | 'fleur' | 'bonnet_meunier'
 #           | 'lunettes_aviateur' | 'bandeau' | 'chignon' | None (morceau à part, non surveillé)
 #   outil   'marteau' | None : un petit outil glissé dans la poche du tablier (morceau à part)
+#           'flute' : une petite flûte de bois tenue dans la main gauche (morceau à part ; la droite reste libre pour
+#           prendre, comme chez tous) ; la main qui la
+#           tient reste fermée dans tous les mouvements (p.tient, mouvements.py)
 import numpy as np
 
 from fabrique.base import SIDES, C, Cy, E, Ry, Rz, V, Xl, Yu, Zf, ellipse, euler, piqure, poil_sur, trame_sur, tricot_sur
@@ -47,6 +53,7 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
     taupe = espece == 'taupe'
     marmotte = espece == 'marmotte'
     chevre = espece == 'chevre'
+    herisson = espece == 'herisson'
 
     def v(x, y, z):
         return V(x, y, z) * k
@@ -83,7 +90,8 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
                 pad='#D98A95', couture='#FFF6E8', bouton='#E3B544', piece='#B89A6A',
                 tablier='#EDE4D3', tablierDeep='#C9B99C', farine='#FBF8F1', queue=None, queueDessous=None,
                 bois='#9A6B3F', fer='#6E7378', griffe=None, sabot='#4A3E36', corne='#D9CBAE', corneDeep='#A8977A',
-                cloche='#E2B64C', collier='#C0392B', monture='#5A3A26', cheveux='#D8D4D0', verre='#9CC7D9', cuir='#7A4E2E')
+                cloche='#E2B64C', collier='#C0392B', monture='#5A3A26', cheveux='#D8D4D0', verre='#9CC7D9', cuir='#7A4E2E',
+                piquant='#6B4A32', piquantBout='#EADBC0')
     base.update(couleurs)
     if base['griffe'] is None:
         base['griffe'] = base['pad']
@@ -307,6 +315,8 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
             col[bord] = K['echarpeDeep']
             frange = (q[:, 2] < 0) & ~zone & (q[:, 1] > r(0.17) - r(0.2) * np.clip(1 - np.abs(q[:, 0]) / r(0.15), 0, 1)) & ((P[:, 0] / r(0.007)) % 1.0 < 0.5)
             col[frange] = K['echarpeDeep']
+        if corps and herisson:                                  # le dos du pull disparaît sous les piquants
+            col[P[:, 2] < CHESTC[2] - 0.4 * CHESTR[2]] = K['piquant']
         if corps:
             col, _ = tablier(P, col)
         return col
@@ -321,6 +331,11 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
         TD = np.array([0.0, 0.75, -0.66])
         p.os('tail', TAIL0, TAIL0 + TD * r(0.1), 'hips')
         p.forme(C('queue', 'tail', TAIL0, TAIL0 + TD * r(0.08), r(0.03), r(0.018), paint=lambda P: fourrure(P, np.tile(K['queue'], (len(P), 1)), axe=TD), proxy='corps', partie='hips'))
+    elif herisson:
+        # Minuscule, cachée sous les piquants du dos : un petit bout de poil.
+        TD = np.array([0.0, -0.5, -0.86])
+        p.os('tail', TAIL0, TAIL0 + TD * r(0.08), 'hips')
+        p.forme(C('queue', 'tail', TAIL0, TAIL0 + TD * r(0.05), r(0.026), r(0.016), paint=lambda P: fourrure(P, np.tile(K['fur'], (len(P), 1)), axe=TD), proxy='corps', partie='hips'))
     elif taupe:
         # Courte et fine, rose : un petit bout qui dépasse derrière.
         TD = np.array([0.0, -0.6, -0.8])
@@ -505,6 +520,12 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
     OEIL = {s: NECK + vh(s * 0.07, 0.175, 0.125) for s in (1, -1)}
 
     AXE_TETE = V(0, 0.35, -1.0)                                        # le poil de la tête part du nez vers la nuque
+    # Le hérisson : où le crâne porte des piquants (direction depuis le centre de la tête, en part des rayons) ;
+    # pas sur le visage, pas autour des oreilles (petites, devant la lisière).
+    OREILLES_D = [np.array([s * 0.83, 0.83, 0.12]) / np.linalg.norm([0.83, 0.83, 0.12]) for s in (1, -1)]
+
+    def CRANE_PIQUE(d):
+        return (d[1] - 0.75 * d[2]) > 0.2 and d[1] > -0.35 and all(np.linalg.norm(d - e) > 0.42 for e in OREILLES_D)
 
     def paint_head(P):
         col = np.tile(K['fur'], (len(P), 1))
@@ -517,6 +538,11 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
         if mulot:                                                        # le roux plus sombre de la nuque et du dos
             f = np.clip(-q[:, 2] / rh(0.1), 0, 1) * np.clip((q[:, 1] - rh(0.04)) / rh(0.1), 0, 1)
             col = col * (1 - f[:, None]) + np.asarray(K['furDark']) * f[:, None]
+        if herisson:                                                     # sous les piquants, la peau a leur couleur (pas de trous clairs)
+            dd = (P - HEADC) / HEADR
+            dd = dd / np.linalg.norm(dd, axis=1)[:, None]
+            sous = ((dd[:, 1] - 0.75 * dd[:, 2]) > 0.14) & (dd[:, 1] > -0.4)
+            col[sous] = K['piquant']
         col = fourrure(P, col, axe=AXE_TETE)
         for s in (1, -1):
             if loir:                                                     # les cernes du loir, en masque autour des yeux
@@ -537,7 +563,7 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
         MUSC, MUSR, TRUFFE, TRUFFER = vh(0, 0.085, 0.15 * museau), vh(0.088, 0.072, 0.12 * museau), vh(0, 0.1, 0.15 * museau + 0.112), vh(0.032, 0.02, 0.02)
     elif taupe:     # long et fin, la truffe rose au bout
         MUSC, MUSR, TRUFFE, TRUFFER = vh(0, 0.08, 0.16 * museau), vh(0.07, 0.058, 0.12 * museau), vh(0, 0.088, 0.16 * museau + 0.122), vh(0.03, 0.024, 0.02)
-    elif souris:
+    elif souris or herisson:
         MUSC, MUSR, TRUFFE, TRUFFER = vh(0, 0.085, 0.15 * museau), vh(0.085, 0.065, 0.11 * museau), vh(0, 0.095, 0.15 * museau + 0.112), vh(0.026, 0.022, 0.02)
     else:
         MUSC, MUSR, TRUFFE, TRUFFER = vh(0, 0.085, 0.13), vh(0.1, 0.07, 0.09), vh(0, 0.1, 0.218), vh(0.026, 0.02, 0.018)
@@ -596,6 +622,8 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
             ec, er, ER = NECK + vh(s * 0.21, 0.215, -0.005), vh(0.04, 0.1, 0.018), euler(0.2, s * 0.25, -s * 1.95)
         elif marmotte:          # petites et rondes, plaquées sur les côtés du crâne
             ec, er, ER = NECK + vh(s * 0.145, 0.27, -0.04), vh(0.038, 0.034, 0.018), euler(0, s * 0.3, -s * 0.75)
+        elif herisson:          # petites et rondes, devant la lisière des piquants
+            ec, er, ER = NECK + vh(s * 0.135, 0.275, 0.0), vh(0.036, 0.034, 0.016), euler(0, s * 0.35, -s * 0.6)
         elif taupe:             # presque cachées dans le poil
             ec, er, ER = NECK + vh(s * 0.15, 0.2, -0.04), vh(0.026, 0.022, 0.012), euler(0, s * 0.3, -s * 0.9)
         elif mulot:
@@ -815,6 +843,69 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
         tr = np.cross(AX, Zf)
         tr = tr / np.linalg.norm(tr)
         p.forme(Cy('tete_marteau', 'hips', haut_ - tr * r(0.03), haut_ + tr * r(0.03), r(0.014), couleur=K['fer']), 'outil')
+
+    # Les piquants du hérisson : des cônes serrés, fondus ensemble (un manteau hérissé), en deux morceaux à
+    # part (le crâne, le dos) pour que la tête bouge sans tirer le dos. Ils sont brun foncé à la racine, rayés,
+    # clairs au bout ; plantés dans la peau et couchés vers l'arrière (le crâne) ou vers le bas (le dos).
+    if herisson:
+        def piquants(nom, os_, centre, rayons, garde, couche, long_, base, n, morceau, leve=0.45, allonge=0.0):
+            i = np.arange(n) + 0.5
+            phi = np.arccos(1 - 2 * i / n)
+            th = np.pi * (1 + 5 ** 0.5) * i
+            D = np.stack([np.sin(phi) * np.cos(th), np.cos(phi), np.sin(phi) * np.sin(th)], axis=1)
+            rng_ = np.random.default_rng(n)                  # un peu de désordre, toujours le même : pas une brosse
+            j = 0
+            for d_ in D:
+                bruit = rng_.normal(0, 0.1, 3)
+                lg = 0.85 + 0.3 * rng_.random()
+                if not garde(d_):
+                    continue
+                nrm = d_ / rayons
+                nrm = nrm / np.linalg.norm(nrm)
+                pied = centre + rayons * d_
+                t_ = couche - (couche @ nrm) * nrm             # couchés le long de la peau, dans le sens du poil
+                t_ = t_ / max(np.linalg.norm(t_), 1e-6)
+                dr = leve * nrm + t_ + bruit
+                dr = dr / np.linalg.norm(dr)
+                L_ = long_ * lg * (1 + allonge * max(0.0, -d_[2]))   # plus longs vers l'arrière
+                a_, b_ = pied - dr * L_ * 0.3, pied + dr * L_
+
+                def raye(P, a_=a_, b_=b_):
+                    t = np.clip(((P - a_) @ (b_ - a_)) / np.dot(b_ - a_, b_ - a_), 0, 1)
+                    col = np.tile(K['piquant'], (len(P), 1))
+                    col[t < 0.35] *= 0.8                       # la racine plus sombre
+                    m = t >= 0.78                              # la pointe claire, fondue
+                    f = np.clip((t[m] - 0.78) / 0.12, 0, 1)[:, None]
+                    col[m] = col[m] * (1 - f) + np.asarray(K['piquantBout']) * f
+                    return col
+                p.forme(C(f'{nom}{j}', os_, a_, b_, base, base * 0.3, paint=raye), morceau)
+                j += 1
+        p.morceau('piquants_tete', tris=8000, planche=1, plusieurs=True)
+        # Le crâne : du haut du front (au-dessus des sourcils) à la nuque, en laissant le visage et les oreilles.
+        piquants('pt', 'head', HEADC, HEADR, CRANE_PIQUE, V(0, -0.35, -1.0), rh(0.08), rh(0.017), 1100, 'piquants_tete', leve=0.55, allonge=0.6)
+        p.morceau('piquants_dos', tris=10000, planche=0, plusieurs=True)
+        # Le dos et les flancs, de sous la nuque jusqu'au bas des reins, couchés vers le bas.
+        piquants('pd', 'chest', CHESTC, CHESTR * 1.02, lambda d: d[2] < -0.3 and d[1] < 0.6 and d[1] > -0.5, V(0, -1.0, -0.15), r(0.095), r(0.017), 700, 'piquants_dos', leve=0.6)
+        piquants('pb', 'hips', BELLYC, BELLYR * 1.02, lambda d: d[2] < -0.45 and d[1] < 0.35 and d[1] > -0.5, V(0, -1.0, -0.15), r(0.085), r(0.016), 650, 'piquants_dos', leve=0.5)
+
+    # La flûte de bois dans la main gauche (p.tient = 'L' : la main reste fermée dessus ; la droite prend les objets) -------------------
+    if outil == 'flute':
+        p.morceau('outil', tris=900, planche=1, plusieurs=True)
+        mR = p.info['mains']['L']
+        st = MAIN
+        prise = mR['poignet'] + mR['doigts'] * (st['y'] + st['len'][0] * 0.55) + mR['paume'] * st['r'] * 1.6
+        ax = mR['travers']
+        haut_f, bas_f = prise + ax * r(0.1), prise - ax * r(0.05)
+        def flute_bois(P):
+            col = np.tile(K['bois'], (len(P), 1))
+            t = (P - bas_f) @ ax
+            for u in (0.025, 0.04, 0.055, 0.07):              # les trous, sur le dessus
+                col[(np.abs(t - r(u)) < r(0.004)) & (((P - prise) @ mR['doigts']) < -r(0.004))] = np.asarray(K['bois']) * 0.35
+            col[t > r(0.12)] = np.asarray(K['bois']) * 0.7     # le bec plus foncé
+            return col
+        p.forme(Cy('flute', 'handL', bas_f, haut_f, r(0.009), r(0.009), paint=flute_bois), 'outil')
+        p.forme(Cy('bec', 'handL', haut_f, haut_f + ax * r(0.025), r(0.0095), r(0.0065), paint=flute_bois), 'outil')
+        p.tient = 'L'
 
     # Les retouches de forme et les expressions ---------------------------------------------------
     coin = lambda s: NECK + vh(s * 0.04, 0.072, BOUT / kh - 0.035)

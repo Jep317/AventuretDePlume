@@ -29,6 +29,7 @@ import { Camera } from './camera'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
 import { lisse } from './gestes'
 import { Lecture, ecrire, vueDePres, type Style } from './lire'
+import { farcesOuvertes, pourLeRobot } from './farces'
 import { maree, monterPlage, monterPonton } from './littoral-monde'
 import { hauteurPlage } from './littoral-relief'
 import { Navigation, jalonner, lireLieu, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
@@ -36,7 +37,8 @@ import { Personnage } from './personnage'
 import { octets, rendu } from './rendu'
 import { Tenir } from './tenir'
 import type { Ressources, Tableau } from './tableau'
-import { Sautiller, VIF, Vivant, vivre } from './vie'
+import { avance, enRoute, type Trajet } from './envolee'
+import { Vivant, vivre } from './vie'
 import { Voix } from './voix'
 import LIEU_PONTON from '../scene/ponton.lieu.json'
 import LIEU_PLAGE from '../scene/plage.lieu.json'
@@ -45,9 +47,9 @@ import './tri.css'
 import './arrivee.css'
 import './gestes-pont.css'
 
-const GLB = import.meta.glob(['../modele/{plume,ondine,perle}/{plume,ondine,perle}.glb', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.glb', '../modele/objets/{ponton,plage}_*.glb', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{plume,ondine,perle}/{plume,ondine,perle}.png', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.png', '../modele/objets/{ponton,plage}_*.png', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{plume,ondine,perle}/{plume,ondine,perle}.json', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.json', '../modele/objets/{ponton,plage}_*.json', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{plume,ondine,perle}/{plume,ondine,perle}.glb', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.glb', '../modele/objets/{ponton,plage,port}_*.glb', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.glb', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{plume,ondine,perle}/{plume,ondine,perle}.png', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.png', '../modele/objets/{ponton,plage,port}_*.png', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.png', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{plume,ondine,perle}/{plume,ondine,perle}.json', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.json', '../modele/objets/{ponton,plage,port}_*.json', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.json', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
@@ -210,11 +212,11 @@ async function dire(qui: string, texte: string, consigne = false, geste?: string
 let horloge = 0
 let attentes: { fin: number; tenir: () => void }[] = []
 const attendre = (s: number) => new Promise<void>((tenir) => attentes.push({ fin: horloge + s, tenir }))
-const trajets = new Map<Personnage, { s: Sautiller; t: number; tenir: () => void }>()
+const trajets = new Map<Personnage, { s: Trajet; t: number; tenir: () => void }>()
 function sautiller(b: Personnage, pts: Vector3[], pas = 0.4): Promise<void> {
   aBord.delete(b)
   const j = jalonner([b.racine.position.clone(), ...pts], pas)
-  return new Promise((tenir) => trajets.set(b, { s: new Sautiller(j, VIF, 0.03), t: 0, tenir }))
+  return new Promise((tenir) => trajets.set(b, { s: enRoute(j, b, [...gens.values()].find((g) => g.b === b)!.vie, { vole: b === plume }), t: 0, tenir }))
 }
 const auSol = (x: number, z: number) => new Vector3(x, LIEUX[ici].sol(x, z), z)
 const tourner = (b: Personnage, vers: Vector3) => lacets.set(b, Math.atan2(vers.x - b.racine.position.x, vers.z - b.racine.position.z))
@@ -240,7 +242,8 @@ const VUES: Record<string, number[]> = {
   // Le ponton (lot RP) : on arrive par le quai, à gauche.
   large: [6.2, 2.5, 6.4, 0.7, -0.35, -1.0],
   arrivee: [3.6, 1.9, 5.6, -0.4, 0.1, 0.4],
-  loutres: [1.0, 1.25, 3.3, 2.1, 0.35, 0.6],
+  // Plus de côté (contrôle des cadrages, 22/12) : de face, Ondine et Perle cachaient Plume venue près d'elles.
+  loutres: [4.0, 1.6, 2.6, 2.0, 0.35, 0.5],
   echelle: [4.3, 0.55, 3.1, 2.7, -0.75, 0.4],
   // Le bateau qui part, la marée haute (le large à droite).
   depart: [-0.6, 2.4, 6.2, 4.0, -0.2, 0.4],
@@ -287,6 +290,7 @@ document.body.append(relire)
 let lacher: (() => void) | null = null
 let voila: (() => void) | null = null
 $('#voila').onclick = () => { const f = voila; voila = null; f?.() }
+const AIDE_HEURE = 'Regarde bien : la petite aiguille montre l’heure. La grande, tout en haut, dit que c’est l’heure pile.'
 async function mettreLHeure(w: { moment: Moment; pas: Geste }): Promise<void> {
   for (;;) {
     await voir(vueHorloge(), 1.4)
@@ -310,6 +314,8 @@ async function mettreLHeure(w: { moment: Moment; pas: Geste }): Promise<void> {
     void gens.get('perle')!.vie.jouer('montrerR')
     humeurs.set('perle', { content: 0.3 })
     await attendre(2.4)
+    // L'aide de lecture de l'heure (lot CR7) : la méthode, jamais l'heure à mettre. PROPOSÉE, à relire en jeu.
+    await dire('perle', AIDE_HEURE)
   }
 }
 
@@ -514,17 +520,29 @@ const rayon = new Raycaster()
 let appui: { x: number; y: number } | null = null
 const versRayon = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera) }
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
+// Les farces (lot F4, src/farces.ts) : celles du lieu où l'on est (ponton, crique) ; le verrou commun : jamais pendant
+// une réplique, un choix ou une lecture, quand on marche, tient la barre ou que le temps passe, ni dans le noir.
+const farcesIci = () => (ici === 'port.ponton' ? ponton.farces : plage.farces)
+const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: !$('#lecture-pres').hidden || !$('#choix').hidden || !$('#voila').hidden || !$('#fin').hidden, geste: trajets.size > 0 || !!barre || taches.length > 0, noir })
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
-  canvas.style.cursor = nav.survoler(pret && touche ? rayon : null) ? 'pointer' : ''
+  const n = nav.survoler(pret && touche ? rayon : null)
+  const f = farcesIci().survoler(!n && farcesLibres() ? rayon : null)
+  canvas.style.cursor = n || f ? 'pointer' : ''
 })
-canvas.addEventListener('pointerleave', () => { nav.survoler(null); canvas.style.cursor = '' })
+canvas.addEventListener('pointerleave', () => { nav.survoler(null); ponton.farces.survoler(null); plage.farces.survoler(null); canvas.style.cursor = '' })
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)
+  // L'utile d'abord (ce que l'histoire attend) ; la farce seulement si le doigt n'a rien trouvé.
   const t = pret && touche ? nav.toucher(rayon) : null
-  if (t) touche!(t)
+  if (t) return touche!(t)
+  const fa = farcesLibres() ? farcesIci().toucher(rayon) : null
+  if (fa) return noter(`farce : ${fa}`)
+  // Le doigt juste à côté de ce que l'histoire attend.
+  const u = pret && touche ? nav.aCote(rayon) : null
+  if (u) touche!(u)
 })
 
 // ─── L'image ────────────────────────────────────────────────────────────────────────────────────────────
@@ -549,7 +567,7 @@ function image(dt: number): void {
   if (roulis) bateau.racine.rotation.z = Math.sin(horloge * 2.2) * roulis
   suivreLeBateau()
   for (const [b, tr] of trajets) {
-    tr.t += dt
+    tr.t += avance(tr.s, dt)
     const a = tr.s.a(tr.t)
     b.racine.position.copy(a.pos)
     lacets.set(b, a.lacet)
@@ -608,5 +626,7 @@ window.bateau = {
   },
   figer: () => R.renderer.setAnimationLoop(null),
   avancer: (s: number, pas = 1 / 30) => { for (let t = 0; t < s; t += pas) image(pas); R.renderer.render(R.monde, R.camera) },
+  /** Les farces du lieu où l'on est (lot F4) : pour outils/farces-robot.cjs. */
+  ...pourLeRobot(farcesIci, R.camera, canvas, () => (ici === 'port.ponton' ? ponton.T : plage.T).meubles, farcesLibres),
   rendre: () => R.renderer.render(R.monde, R.camera),
 }

@@ -11,7 +11,7 @@
 // Un fichier de décor peut aussi dire ses sorties (lot H, pour la navigation) : { decor: [...], sorties: [...] }.
 // « etats » (lot TP, la poste la nuit de la tempête) : les états du lieu où l'objet se montre (« nuit », « matin ») ;
 // sans « etats », il est toujours là. La page choisit l'état avec montrer(poses, etat).
-import { Matrix4, Vector3, type Quaternion } from 'three'
+import { Matrix4, Vector3, type Object3D, type Quaternion } from 'three'
 import type { DefTableau, FicheObjet, Objet, Tableau } from './tableau'
 
 export interface Decor { objet: string; en: [number, number]; y?: number; lacet?: number; echelle?: number; scene?: string; id?: string; sur?: string; accroche?: string; etats?: string[]
@@ -19,7 +19,10 @@ export interface Decor { objet: string; en: [number, number]; y?: number; lacet?
    *  (`y` s'y ajoute). `flotte` : il suit la marée (src/eau.ts, flotter) ; `tirant` : de combien il s'enfonce sous sa flottaison. */
   terrain?: boolean; flotte?: boolean; tirant?: number
   /** Un rocher au large (phare, îlot) : la page lui fait un socle de roche de ce rayon, posé sur le fond, que la marée basse découvre. */
-  socle?: number }
+  socle?: number
+  /** Peut s'effacer quand il est entre la caméra et Plume (src/masque.ts). Au cas par cas, seulement ce qui gêne
+   *  vraiment (Jérémie, 21/12 : les maisons d'en face dans la rue) ; rien d'autre ne s'efface. */
+  cache?: boolean }
 /** Une sortie d'un lieu : on touche la `zone` du meuble `touche` (sans zone : le meuble entier) pour aller `vers` un lieu,
  *  ou pour faire un `choix` des fiches (dormir à l'auberge). */
 export interface Sortie { vers?: string; choix?: string; touche: string; zone?: string }
@@ -56,6 +59,9 @@ export function placer(T: Tableau, decor: Decor[]): Pose[] {
     return { d, o, y: o.position.y, phase: i * 1.7 }
   })
 }
+
+/** Ce qui, dans le décor posé, a le droit de s'effacer quand il gêne la caméra (`cache: true`). */
+export const cachables = (liste: Pose[]): Object3D[] => liste.filter((p) => p.d.cache).map((p) => p.o.racine)
 
 const FLOTTE = new Set(['quai_barque', 'quai_bouee_eau', 'quai_voilier'])
 /** Ce qui pend du plafond, et la hauteur où il est accroché (m) : il se balance autour de ce point. */

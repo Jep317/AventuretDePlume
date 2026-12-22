@@ -5,8 +5,13 @@
 // Tout vient de l'atelier : chaque modèle arrive avec sa fiche (volumes de contrôle, prises,
 // appuis), et c'est la fiche que lisent les gestes et le contrôle. Ce fichier ne dépend pas d'un
 // écran : le contrôle sans navigateur monte le même tableau.
+import './heros-textes'   // toute page qui montre un tableau parle de la mascotte qui joue
+import { solidesSous } from './solides'
 import { Group, Matrix3, Matrix4, Mesh, Quaternion, Vector3 } from 'three'
 import { chargeur } from './chargeur'
+import { habillerEcharpe } from './echarpe'
+import { remplacerArbre, varier } from './arbres'
+import { modeleDe, sourceDe } from './heros'
 import { Personnage, Piece, type Fiche, type FichePiece, type FicheVolume, type V3 } from './personnage'
 
 export interface FicheObjet {
@@ -22,6 +27,8 @@ export interface FicheObjet {
   etiquettes?: { nom: string; centre: [number, number, number]; largeur: number; hauteur: number; normale: [number, number, number]; haut?: [number, number, number] }[]
   /** Un décor (un lieu entier) : il reçoit les ombres sans en porter. */
   decor?: boolean
+  /** Une matière mouillée (la boue) : sa rugosité à l'écran, sinon celle de tous les objets. */
+  luisant?: number
   /** Les places où un personnage se tient sur ce meuble (la barreuse du bateau) : repère du meuble. */
   places?: Record<string, { en: [number, number]; lacet: number; main?: 'L' | 'R'; assise?: number; y?: number }>
   /** Les parties qu'on touche pour agir (porte d'une façade, bras d'un poteau) : boîtes dans le repère de l'objet. */
@@ -95,8 +102,10 @@ export class Objet {
   readonly position = this.racine.position
   readonly tour = this.racine.quaternion
   constructor(readonly id: string, readonly fiche: FicheObjet, readonly meuble: boolean, readonly echelle = 1, modele?: Group) {
+    this.racine.name = id
     if (modele) this.racine.add(modele)
     this.racine.scale.setScalar(echelle)
+    this.racine.userData.sonde = { nom: /^decor\d*$/.test(id) ? `${fiche.id} (${id})` : id, genre: fiche.decor ? 'decor' : meuble ? 'meuble' : 'objet' }          // src/sonde.ts
   }
 
   appui(nom = 'dessus') {
@@ -135,6 +144,18 @@ export class Objet {
   }
 }
 
+/** Ce que les queues évitent près d'un personnage : les solides de ces meubles, lus une fois montés, à moins de 2 m. Pour
+ *  un tableau, et pour un habitant invité dans un autre décor que le sien (tournee.ts, `inviter`). */
+export function obstaclesDes(meubles: () => Group[]): (p: Personnage) => ReturnType<typeof solidesSous> {
+  let solides: ReturnType<typeof solidesSous> | undefined
+  const pres = new Vector3(), centre = new Vector3()
+  return (p) => {
+    solides ??= solidesSous(meubles())
+    p.racine.getWorldPosition(pres)
+    return solides.filter((s) => s.mesh.visible && (s.mesh.geometry.boundingSphere ?? (s.mesh.geometry.computeBoundingSphere(), s.mesh.geometry.boundingSphere!)) && s.mesh.localToWorld(centre.copy(s.mesh.geometry.boundingSphere!.center)).distanceTo(pres) < 2 + s.mesh.geometry.boundingSphere!.radius * s.mesh.matrixWorld.getMaxScaleOnAxis())
+  }
+}
+
 export class Tableau {
   readonly meubles = new Map<string, Objet>()
   readonly objets = new Map<string, Objet>()
@@ -152,7 +173,8 @@ export class Tableau {
       let modele: Group | undefined
       if (!sansImage) {
         modele = (await chargeur().parseAsync(await res.glb(`objets/${nom}.glb`), '')).scene
-        modele.traverse((o) => { if ((o as Mesh).isMesh) T.peaux.push({ id, fiche, mesh: o as Mesh }) })
+        remplacerArbre(modele, nom)           // les arbres de l'île : fabriqués par la page (src/arbres.ts)
+        modele.traverse((o) => { if ((o as Mesh).isMesh && !o.userData.arbre) T.peaux.push({ id, fiche, mesh: o as Mesh }) })
       }
       return new Objet(id, fiche, meuble, echelle, modele)
     }
@@ -161,6 +183,7 @@ export class Tableau {
       o.position.set(m.en[0], m.y ?? 0, m.en[1])
       o.racine.rotation.y = m.lacet ?? 0
       o.racine.updateMatrixWorld(true)
+      varier(o.racine)                        // deux arbres de la place ne sont pas pareils
       T.meubles.set(m.id, o)
     }
     for (const d of def.objets) {
@@ -176,12 +199,20 @@ export class Tableau {
       o.racine.updateMatrixWorld(true)
     }
     for (const d of def.personnages) {
-      const fiche = (await res.fiche(`${d.modele}/${d.modele}.json`)) as Fiche
-      const p = await Personnage.lire(await res.glb(`${d.modele}/${d.modele}.glb`), fiche)
+      const modele = modeleDe(d.modele), source = sourceDe(modele, res)      // la mascotte choisie joue le rôle de Plume (src/heros.ts)
+      const fiche = (await source.fiche(`${modele}/${modele}.json`)) as Fiche
+      const p = await Personnage.lire(await source.glb(`${modele}/${modele}.glb`), fiche)
       for (const nom of d.porte ?? []) p.porter(await Piece.lire(await res.glb(`${d.modele}/${nom}.glb`), (await res.fiche(`${d.modele}/${nom}.json`)) as FichePiece))
       T.persos.set(d.id, p)
+      p.racine.name = 'perso:' + d.modele         // le nom du rôle : cadrages, sonde, zones le cherchent, quelle que soit la mascotte
+      p.racine.userData.sonde = { nom: d.modele, genre: 'perso' }
       T.placer(d.id, 0)
     }
+    habillerEcharpe(T.persos.values())
+    // Ce que les queues évitent (Personnage.rangerQueue) : les solides des meubles et du décor, lus une fois montés,
+    // gardés seulement s'ils sont près du personnage (2 m).
+    const obstacles = obstaclesDes(() => [...T.meubles.values()].map((o) => o.racine))
+    for (const p of T.persos.values()) p.obstacles = () => obstacles(p)
     return T
   }
 

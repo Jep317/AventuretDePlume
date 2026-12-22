@@ -23,7 +23,7 @@ def decrire(vrai=False):
                  main=0.09, pied=(0, -0.009, 0.08))
     HIPS, WAIST, NECK = p.HIPS, p.WAIST, p.NECK
     HEADC, HEADR = NECK + V(0, 0.09, 0), V(0.25, 0.215, 0.222)
-    p.ancre('tete', 'head', centre=HEADC, rayons=HEADR, large=0.105, evite=['tete', 'aigretteL', 'aigretteR'])     # entre les aigrettes
+    p.ancre('tete', 'head', centre=HEADC, rayons=HEADR, large=0.105, evite=['tete', 'aigretteL', 'aigretteR'], dresse=dict(earL=1.0, earR=-1.0))     # entre les aigrettes
     on = p.sur_tete
 
     # Le tronc : un œuf, le plumage en écailles, le ventre clair --------------------------
@@ -192,7 +192,8 @@ def decrire(vrai=False):
         p.expression('endormi', sourcils=(-0.3, 0.2), paupieres=0.85)
 
     # Où poser des pièces, jusqu'où tournent les articulations --------------------------------
-    p.ancre('cou', 'chest', centre=WAIST + V(0, 0.1, 0.004), rayon=0.198)
+    p.ancre('cou', 'chest', centre=WAIST + V(0, 0.1, 0.004), rayon=0.198, epais=0.032)
+    p.ancre('tronc', 'chest', formes=['ventre', 'buste'], bas=HIPS[1] - 0.075, tasse=[f'flanc{i}{n}' for n in 'LR' for i in range(3)])   # ce qu'un habit couvre, jusqu'où, et les plumes qu'il tasse
     p.ancre('corps', 'chest', centre=CHESTC, rayons=CHESTR)
     p.ancre('yeux', 'head', **yeux)
     p.ancre('dos', 'chest', centre=CHESTC - Zf * CHESTR[2], normale=-Zf, rayons=CHESTR)   # le milieu du dos, sur le buste, et les rayons du buste
@@ -201,7 +202,7 @@ def decrire(vrai=False):
         m = M[nom]
         pied, jambe = p.part('pied' + nom), p.part('jambe' + nom)
         pieds.update({'centre' + nom: pied.c, 'rayons' + nom: pied.r, 'cheville' + nom: m['an'], 'genou' + nom: m['kn'], 'jambe' + nom: [jambe.ra, jambe.rb]})
-    p.ancre('pieds', 'foot', **pieds)
+    p.ancre('pieds', 'foot', **pieds, largeur=0.056, longueur=0.105, hauteur=0.07, tige=0.128, tasse=['pied', 'orteil0', 'orteil1', 'orteil2', 'griffe0', 'griffe1', 'griffe2'])
     p.amplitude('head', Xl, -0.3, 0.4)
     p.amplitude('head', Yu, -0.7, 0.7)
     p.amplitude('chest', Xl, -0.1, 0.3)

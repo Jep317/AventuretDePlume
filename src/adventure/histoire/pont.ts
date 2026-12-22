@@ -1,3 +1,4 @@
+import type { Emotion } from '../noyau/emotions'
 import type { Condition, Defi, Effet, Moment } from '../noyau/types'
 
 /**
@@ -32,9 +33,30 @@ const PLACES_DU_BARRAGE: Record<string, string> = {
   'barrage.pierres': 'devant',
 }
 const ELEMENTS_DU_BARRAGE = Object.keys(PLACES_DU_BARRAGE)
+/** Le plan recollé après le pont ou la passerelle (la passe n'est plus possible). */
+const apresUneVoie: Condition = { non: { fait: 'riviere.voie', vaut: 'aucune' } }
 export const PONT_TROIS_VOIES = { MORCEAUX, PLACES_DU_BARRAGE }
 
 export const MOMENTS_PONT: Moment[] = [
+  // ─── Le matin, sur la place : une raison d'aller au moulin (revu le 21/12, validé par Jérémie à 0 h 11) ───
+  // Au loin, des cris qu'on ne comprend pas ; Margot les a entendus ; le courrier de Plume est pour l'autre rive.
+  // L'enfant trouve seul le chemin (le bras « MOULIN » du poteau, ou le chemin) : rien ne le désigne.
+  {
+    id: 'des-cris-au-loin',
+    // Tranche 1 : la tournée (le village du prologue) le joue, juste avant de partir au moulin.
+    tranche: 1,
+    lieu: 'village.place',
+    fois: 'une',
+    ancre: 'fontaine',
+    si: { fait: 'prologue', vaut: 'fini', depuisNuits: 1 },
+    pas: [
+      { t: 'temps', montre: 'le matin, Plume sort de l’auberge ; au loin, des cris étouffés, on ne comprend pas les mots' },
+      { t: 'temps', montre: 'Margot se pose sur la fontaine' },
+      { t: 'dit', qui: 'margot', texte: 'Plume ! Tu entends ? Ça crie, du côté du moulin !', emotion: { nom: 'inquietude', force: 2, nuance: 'intriguée, pressée' } },
+      { t: 'dit', qui: 'plume', texte: 'Et mon courrier est pour l’autre rive… Je vais voir !', emotion: { nom: 'determination', force: 2 }, consigne: true, cle: 'P0' },
+      { t: 'effets', effets: [{ evenement: 'cris.entendus' }] },
+    ],
+  },
   // ─── La découverte ───
   {
     id: 'le-pont-emporte',
@@ -43,35 +65,60 @@ export const MOMENTS_PONT: Moment[] = [
     fois: 'une',
     auto: true,
     si: { evenement: 'prologue.fini' },
-    // Lot PF3 (21/12) : la découverte EXPOSE le problème de chacun (le pont emporté, la hutte de Firmin), puis la
-    // dispute ; plus de question fermée : la rive devient un carrefour libre (on touche Augustin, Firmin ou le chemin).
-    // La cause commune (la crue) et ce qu'on voit chez Firmin restent PROVISOIRES (Jérémie y reviendra) : tout tient
-    // dans ces pas, faciles à changer. Répliques nouvelles marquées « à relire en jeu ».
+    // Revu le 21/12 (Jérémie, 0 h 08, enchaînement validé à 0 h 11) : en arrivant, DEUX APPELS sans explication. De loin,
+    // une dispute dont on ne comprend pas la raison ; à la lucarne, Lola appelle vers une lueur
+    // bizarre ; Lili pousse Plume vers les grognons. L'explication du conflit ne vient qu'en s'approchant (la-dispute).
     pas: [
       { t: 'temps', montre: 'Plume arrive en courant, s’arrête net au bord de l’eau ; les restes du pont pendent' },
-      { t: 'temps', montre: 'Augustin, assis sur la pile de planches, se tient la tête' },
-      // À relire en jeu (PF3).
-      { t: 'dit', qui: 'augustin', texte: 'Mon pont… La crue de cette nuit l’a emporté !' },
-      { t: 'temps', montre: 'plus haut sur la rivière : chez Firmin, le barrage est crevé, l’eau entre dans la hutte' },
-      // À relire en jeu (PF3).
-      { t: 'dit', qui: 'firmin', texte: 'Ma hutte ! La crue a crevé mon barrage, l’eau entre partout !' },
-      { t: 'temps', montre: 'Firmin sort la tête de l’eau, près du pont' },
-      { t: 'dit', qui: 'firmin', texte: 'Un pont ? Moi je fais ça en une heure !' },
-      { t: 'dit', qui: 'augustin', texte: 'Toi, tu vas encore boucher ma rivière avec ton barrage !' },
-      // Trois voies (21/12) : le tas de grosses poutres du vieux pont, échouées sur la berge, que chacun réclame.
-      { t: 'temps', montre: 'sur la berge, un tas de grosses poutres du vieux pont ; Augustin et Firmin tirent chacun sur une poutre' },
-      // À relire en jeu (trois voies).
-      { t: 'dit', qui: 'augustin', texte: 'Ces poutres sont à mon pont !' },
-      // À relire en jeu (trois voies).
-      { t: 'dit', qui: 'firmin', texte: 'Non, il me les faut pour mon barrage !' },
-      { t: 'temps', montre: 'Plume regarde l’un, puis l’autre ; elle hésite' },
-      // P2, à relire en jeu (PF3 : remplace « Qui est-ce que j’aide ? », question fermée). On touche Augustin, Firmin
-      // ou le chemin du village, dans l'ordre qu'on veut.
-      { t: 'dit', qui: 'plume', texte: 'Ils ont besoin d’aide, tous les deux…', consigne: true, cle: 'P2' },
-      // Le deuxième appel, aussi attirant que les cris : Lola à la fenêtre du grenier, une lueur violette derrière elle.
+      { t: 'dit', qui: 'plume', texte: 'Oh non… Le pont est vraiment tombé.', emotion: { nom: 'surprise', force: 2, nuance: 'consternée' } },
+      // Plume vole partout ailleurs (envolée) : elle dit pourquoi pas ici, sinon le pont n'a plus de sens (validée par Jérémie, 22/12).
+      { t: 'dit', qui: 'plume', texte: 'Ma sacoche est trop lourde pour voler au-dessus de l’eau.', emotion: { nom: 'tristesse', force: 1, nuance: 'déçue' } },
+      { t: 'temps', montre: 'plus loin, sur la berge, Augustin et Firmin, face à face, tirent chacun sur une grosse poutre ; on les voit de près' },
+      // Revu le 22/12 (Jérémie : « on ne comprend pas qui [dit] non, si, non ») : chacun appelle l'autre par son nom et dit
+      // ce qu'il fait ; Plume met des mots sur la scène. Le POURQUOI reste pour la dispute de près. À relire en jeu.
+      { t: 'dit', qui: 'augustin', texte: 'Non, Firmin ! Ce sont mes poutres !', emotion: { nom: 'colere', force: 2, nuance: 'fâché, il tire sur la poutre' } },
+      { t: 'dit', qui: 'firmin', texte: 'Si, Augustin ! Je les prends !', emotion: { nom: 'colere', force: 2, nuance: 'têtu, il tire sur la poutre' } },
+      { t: 'dit', qui: 'augustin', texte: 'Non ! Tu ne les prends pas !', emotion: { nom: 'colere', force: 3, nuance: 'à bout, il trépigne' } },
+      { t: 'temps', montre: 'Plume, au bout du chemin, se tourne vers nous ; les deux voisins se disputent toujours derrière elle' },
+      { t: 'dit', qui: 'plume', texte: 'Oh là là… Augustin et Firmin se disputent. Mais pourquoi ?', emotion: { nom: 'inquietude', force: 2, nuance: 'étonnée, à mi-voix' } },
       { t: 'temps', montre: 'en haut du moulin, une fenêtre s’ouvre : Lola se penche, une lueur violette derrière elle' },
-      { t: 'dit', qui: 'lola', texte: 'Plume ! Viens voir ce qu’on a trouvé au grenier !' },
-      { t: 'effets', effets: [{ evenement: 'pont.decouvert' }, { apprendre: 'dispute.augustin-firmin' }] },
+      { t: 'dit', qui: 'lola', texte: 'Plume ! Ici, en haut !', emotion: { nom: 'enthousiasme', force: 3, nuance: 'crie de la lucarne' } },
+      { t: 'dit', qui: 'lola', texte: 'Laisse-les. Ce sont deux grognons, ils se disputent tout le temps.', emotion: { nom: 'malice', force: 2 } },
+      { t: 'dit', qui: 'lola', texte: 'Moi, j’ai plus important : il y a une lueur bizarre au grenier !', emotion: { nom: 'enthousiasme', force: 2, nuance: 'mystérieuse' } },
+      { t: 'temps', montre: 'Lili vient tirer l’aile de Plume' },
+      { t: 'dit', qui: 'lili', texte: 'Non… Moi, je suis sûre que tu peux les aider.', emotion: { nom: 'gene', force: 1, nuance: 'timide mais sûre' } },
+      { t: 'effets', effets: [{ evenement: 'pont.decouvert' }] },
+    ],
+  },
+  // La dispute, comprise seulement quand Plume s'approche (on touche Augustin, Firmin ou le tas de poutres) : le
+  // problème de chacun, les poutres que les deux réclament, puis le choix ANNONCÉ (la page le montre en boutons écrits).
+  {
+    id: 'la-dispute',
+    tranche: A,
+    lieu: 'riviere.rive-ouest',
+    fois: 'une',
+    ancre: 'tas-de-poutres',
+    // Après la tempête, si les deux voisins ont veillé ensemble, ils se parlent déjà (tempete.ts) : plus de dispute à entendre.
+    si: { tous: [{ evenement: 'pont.decouvert' }, { non: { joue: 'voisins-apres-la-tempete' } }] },
+    pas: [
+      { t: 'temps', montre: 'Plume s’approche du tas de poutres ; Augustin et Firmin s’arrêtent de tirer' },
+      // Sans « cette nuit » : Barnabé a dit la veille que le pont était tombé.
+      { t: 'dit', qui: 'augustin', texte: 'Mon pont… La crue l’a emporté !', emotion: { nom: 'tristesse', force: 3, nuance: 'désemparé' } },
+      { t: 'temps', montre: 'plus haut sur la rivière : chez Firmin, le barrage est crevé, l’eau entre dans la hutte' },
+      { t: 'dit', qui: 'firmin', texte: 'Ma hutte ! La crue a crevé mon barrage, l’eau entre partout !', emotion: { nom: 'peur', force: 3, nuance: 'affolé' } },
+      { t: 'temps', montre: 'de retour au pont, Augustin et Firmin face à face, chacun à sa poutre' },
+      { t: 'dit', qui: 'firmin', texte: 'Un pont ? Moi je fais ça en une heure !', emotion: { nom: 'fierte', force: 2, nuance: 'vantard' } },
+      { t: 'dit', qui: 'augustin', texte: 'Toi, tu vas encore boucher ma rivière avec ton barrage !', emotion: { nom: 'colere', force: 2 } },
+      { t: 'dit', qui: 'augustin', texte: 'Ces poutres sont à mon pont !', emotion: { nom: 'colere', force: 3, nuance: 'tire sur la poutre' } },
+      { t: 'dit', qui: 'firmin', texte: 'Non, il me les faut pour mon barrage !', emotion: { nom: 'colere', force: 3, nuance: 'tire sur la poutre' } },
+      { t: 'temps', montre: 'chacun pose la patte sur le tas de poutres et se tourne vers Plume' },
+      { t: 'dit', qui: 'augustin', texte: 'Avec les poutres, je refais mon pont. Le petit train pourra passer !', emotion: { nom: 'determination', force: 2 } },
+      { t: 'dit', qui: 'firmin', texte: 'Avec les poutres, je refais mon barrage. Ma hutte sera au sec !', emotion: { nom: 'determination', force: 2 } },
+      { t: 'temps', montre: 'Plume regarde l’un, puis l’autre ; elle hésite' },
+      // P2 : le choix est dit. La page propose ensuite « Aider Augustin », « Aider Firmin », « Pas encore » (et
+      // « Partager les poutres » si le vieux plan est recollé), selon ce que le moteur ouvre.
+      { t: 'dit', qui: 'plume', texte: 'Les poutres, c’est pour le pont ou pour le barrage. Pas les deux… Qui est-ce que j’aide ?', emotion: { nom: 'inquietude', force: 1, nuance: 'elle hésite' }, consigne: true, cle: 'P2' },
+      { t: 'effets', effets: [{ apprendre: 'dispute.augustin-firmin' }, { evenement: 'dispute.entendue' }] },
     ],
   },
 
@@ -88,10 +135,10 @@ export const MOMENTS_PONT: Moment[] = [
     pas: [
       { t: 'temps', montre: 'sous le toit du moulin, Lola tient une enveloppe violette ; l’encre brille comme sur les lettres mystérieuses' },
       // À relire en jeu (trois voies).
-      { t: 'dit', qui: 'lola', texte: 'Elle était cachée dans les poutres ! Dedans, il y a un vieux plan tout déchiré.' },
+      { t: 'dit', qui: 'lola', texte: 'Elle était cachée dans les poutres ! Dedans, il y a un vieux plan tout déchiré.', emotion: { nom: 'enthousiasme', force: 2, nuance: 'chuchoté comme un secret' } },
       { t: 'temps', montre: 'les morceaux du plan sur la table ; au bord de chaque déchirure, une moitié de mot' },
       // À relire en jeu (trois voies).
-      { t: 'dit', qui: 'plume', texte: 'Je recolle chaque moitié de mot avec son autre moitié.', consigne: true, cle: 'G1' },
+      { t: 'dit', qui: 'plume', texte: 'Je recolle chaque moitié de mot avec son autre moitié.', emotion: { nom: 'determination', force: 1 }, consigne: true, cle: 'G1' },
       { t: 'effets', effets: [{ apprendre: 'indice.encre-violette' }, { evenement: 'enveloppe.trouvee' }] },
     ],
   },
@@ -111,7 +158,7 @@ export const MOMENTS_PONT: Moment[] = [
         issues: [
           { id: 'recolle', montre: `le morceau se recolle : « ${debut}${morceau.slice(8)} »`, effets: [{ ajouter: 'plan.morceaux', de: 1 }] },
           // À relire en jeu (trois voies).
-          { id: 'ne-va-pas', aide: true, montre: 'les deux moitiés ne font pas un mot ; Plume reprend le morceau', dit: { qui: 'lola', texte: 'Ça ne fait pas un vrai mot…' } },
+          { id: 'ne-va-pas', aide: true, montre: 'les deux moitiés ne font pas un mot ; Plume reprend le morceau', dit: { qui: 'lola', texte: 'Ça ne fait pas un vrai mot…', emotion: { nom: 'gene', force: 1 } } },
         ],
       },
     ],
@@ -125,6 +172,10 @@ export const MOMENTS_PONT: Moment[] = [
     si: { fait: 'plan.morceaux', min: Object.keys(MORCEAUX).length },
     pas: [
       { t: 'temps', montre: 'le vieux plan du moulin, entier : la roue, la rivière, une PASSE sur le côté du barrage, et d’anciens passages sous le moulin vers les grottes' },
+      // Après une voie : ce qu'on a manqué (la passe) et l'indice du mystère. Proposé le 22/12, à relire en jeu.
+      { t: 'dit', si: apresUneVoie, qui: 'plume', texte: 'Regarde, Lola ! Une passe, sur le côté du barrage !', emotion: { nom: 'surprise', force: 2 } },
+      { t: 'dit', si: apresUneVoie, qui: 'lola', texte: 'Trop tard, la rivière est déjà traversée… Mais regarde : des chemins passent sous le moulin, vers les grottes !', emotion: { nom: 'malice', force: 1, nuance: 'déçue puis intriguée' } },
+      { t: 'dit', si: apresUneVoie, qui: 'plume', texte: 'Je garde le plan. Il nous servira !', emotion: { nom: 'determination', force: 1 } },
       // Avant toute voie : la troisième idée (le texte du plan se lit ensuite au pont, en proposant la passe). Après
       // une voie : seulement l'indice du mystère (les passages vers les grottes).
       {
@@ -134,6 +185,7 @@ export const MOMENTS_PONT: Moment[] = [
           { apprendre: 'indice.passages-sous-le-moulin' },
           { si: { fait: 'riviere.voie', vaut: 'aucune' }, alors: [{ apprendre: 'passe-a-eau' }] },
           { evenement: 'plan.recolle' },
+          { recompense: 'plan-recolle' },
         ],
       },
     ],
@@ -156,14 +208,15 @@ export const MOMENTS_PONT: Moment[] = [
     fois: 'une',
     // La notice est sur le poteau du pont.
     ancre: 'pont',
-    si: { tous: [{ evenement: 'pont.decouvert' }, { fait: 'pont.etat', vaut: 'emporte' }, { fait: 'riviere.voie', parmi: ['aucune', 'augustin'] }] },
+    si: { tous: [{ evenement: 'dispute.entendue' }, { fait: 'pont.etat', vaut: 'emporte' }, { fait: 'riviere.voie', parmi: ['aucune', 'augustin'] }] },
     pas: [
       // Pont d'abord : l'urgence (sans la passe, il faut choisir vite). À relire en jeu (trois voies).
       { t: 'temps', si: { non: { sait: 'passe-a-eau' } }, montre: 'l’eau monte encore ; les grosses poutres bougent, prêtes à repartir' },
       // Voie A : les poutres vont au pont, la rivière reste libre (fait posé à la fin du moment). Les castors boudent.
       { t: 'temps', montre: 'Augustin et ses enfants roulent les grosses poutres jusqu’au pont ; dans l’eau, les trois castors tournent le dos' },
       // P3
-      { t: 'dit', qui: 'augustin', texte: 'Mes cinq enfants ont écrit leur nom sur les planches. La notice dit dans quel ordre les poser.' },
+      { t: 'dit', qui: 'augustin', texte: 'Mes cinq enfants ont écrit leur nom sur les planches.', emotion: { nom: 'fierte', force: 2, nuance: 'papa fier' } },
+      { t: 'dit', qui: 'augustin', texte: 'Je dois rester sur la poutre pour clouer. Tu m’apportes les planches ? La notice dit dans quel ordre.', emotion: { nom: 'determination', force: 1, nuance: 'demande gentiment un coup de main' } },
       { t: 'temps', montre: 'Plume s’approche du poteau et regarde la notice' },
       { t: 'defi', defi: 'notice-du-pont' },
       { t: 'effets', effets: [{ mettre: 'riviere.voie', a: 'augustin' }, { evenement: 'notice.lue' }] },
@@ -198,7 +251,7 @@ export const MOMENTS_PONT: Moment[] = [
           { id: 'bonne', montre: 'Augustin cloue (toc toc)', effets: [{ poser: 'planche' }, { ajouter: 'pont.planches', de: 1 }, { evenement: 'planche.posee' }] },
           // P5
           // Les castors boudent, mais Brindille repêche la planche en cachette (le germe de la réconciliation).
-          { id: 'mauvaise', aide: true, montre: 'la planche glisse, tombe doucement à l’eau ; Brindille la repêche en cachette et la pousse vers la berge ; Plume se gratte la tête', dit: { qui: 'augustin', texte: 'Pas celle-là. Relis bien la notice.' } },
+          { id: 'mauvaise', aide: true, montre: 'la planche glisse, tombe doucement à l’eau ; Brindille la repêche en cachette et la pousse vers la berge ; Plume se gratte la tête', dit: { qui: 'augustin', texte: 'Pas celle-là. Relis bien la notice.', emotion: { nom: 'calme', force: 1, nuance: 'patient' } } },
         ],
       },
     ],
@@ -212,7 +265,7 @@ export const MOMENTS_PONT: Moment[] = [
     si: { fait: 'pont.planches', min: 5 },
     pas: [
       { t: 'temps', montre: 'Augustin saute sur le pont, rebondit ; il rit pour la première fois' },
-      { t: 'dit', qui: 'augustin', texte: 'À toi l’honneur, passe la première !' },
+      { t: 'dit', qui: 'augustin', texte: 'À toi l’honneur, passe la première !', emotion: { nom: 'joie', force: 2 } },
       {
         t: 'effets',
         effets: [
@@ -234,13 +287,13 @@ export const MOMENTS_PONT: Moment[] = [
     tranche: A,
     lieu: 'riviere.hutte',
     fois: 'une',
-    si: { tous: [{ evenement: 'pont.decouvert' }, { fait: 'riviere.voie', parmi: ['aucune', 'firmin'] }] },
+    si: { tous: [{ evenement: 'dispute.entendue' }, { fait: 'riviere.voie', parmi: ['aucune', 'firmin'] }] },
     pas: [
       // Pont d'abord : l'urgence. À relire en jeu (trois voies).
       { t: 'temps', si: { non: { sait: 'passe-a-eau' } }, montre: 'l’eau monte encore ; les grosses poutres bougent, prêtes à repartir' },
       // Voie B : les poutres vont au barrage, la rivière est retenue (fait posé à la fin du moment).
       { t: 'temps', montre: 'Firmin montre fièrement le plan de son barrage ; Copeau et Brindille attendent dans l’eau' },
-      { t: 'dit', qui: 'firmin', texte: 'Aide-moi à finir mon barrage et je te fais une passerelle !' },
+      { t: 'dit', qui: 'firmin', texte: 'Aide-moi à finir mon barrage et tu pourras passer dessus !', emotion: { nom: 'enthousiasme', force: 2 } },
       { t: 'temps', montre: 'il tend une liste' },
       { t: 'defi', defi: 'liste-des-fagots' },
       { t: 'effets', effets: [{ mettre: 'riviere.voie', a: 'firmin' }, { evenement: 'liste.lue' }] },
@@ -260,9 +313,9 @@ export const MOMENTS_PONT: Moment[] = [
         defi: 'liste-des-fagots',
         issues: [
           { id: 'saule', montre: 'Copeau le tire jusqu’au tas du chantier', effets: [{ ajouter: 'barrage.fagots', de: 1 }, { evenement: 'fagot.pose' }] },
-          { id: 'sureau', aide: true, montre: 'Firmin le repose sur le tas', dit: { qui: 'firmin', texte: 'Ça, c’est du sureau, il casse. Il me faut du saule !' } },
+          { id: 'sureau', aide: true, montre: 'Firmin le repose sur le tas', dit: { qui: 'firmin', texte: 'Ça, c’est du sureau, il casse. Il me faut du saule !', emotion: { nom: 'calme', force: 1, nuance: 'explique, sans reproche' } } },
           // Proposée au lot PF2 (21/12), à relire par Jérémie en jeu.
-          { id: 'bouleau', aide: true, montre: 'Firmin le repose sur le tas', dit: { qui: 'firmin', texte: 'Du bouleau ? Il est bien trop lourd ! Il me faut du saule.' } },
+          { id: 'bouleau', aide: true, montre: 'Firmin le repose sur le tas', dit: { qui: 'firmin', texte: 'Du bouleau ? Il est bien trop lourd ! Il me faut du saule.', emotion: { nom: 'surprise', force: 1 } } },
         ],
       },
     ],
@@ -278,9 +331,9 @@ export const MOMENTS_PONT: Moment[] = [
     ancre: 'chantier-du-barrage',
     si: { fait: 'barrage.fagots', min: 3 },
     pas: [
-      { t: 'temps', montre: 'Copeau et Brindille traînent une grosse poutre du tas jusqu’au barrage' },
+      { t: 'temps', montre: 'Copeau et Brindille traînent une grosse poutre du tas jusqu’au barrage, à contre-courant' },
       // À relire en jeu (trois voies).
-      { t: 'dit', qui: 'firmin', texte: 'Voilà mon plan ! Lis-le, Plume, et dis-nous où va chaque chose.' },
+      { t: 'dit', qui: 'firmin', texte: 'Voilà mon plan ! Lis-le, Plume, et dis-nous où va chaque chose.', emotion: { nom: 'fierte', force: 2, nuance: 'déroule son plan' } },
       { t: 'temps', montre: 'Firmin tend le plan du barrage' },
       { t: 'defi', defi: 'plan-du-barrage' },
     ],
@@ -302,7 +355,7 @@ export const MOMENTS_PONT: Moment[] = [
         issues: [
           { id: 'bien-place', montre: 'Copeau taille, Brindille cale sous l’eau, Firmin crie « Parfait ! » ; le barrage monte d’un cran', effets: [{ ajouter: 'barrage.crans', de: 1 }] },
           // À relire en jeu (trois voies).
-          { id: 'mal-place', aide: true, montre: 'Brindille le pose, il glisse doucement et revient ; Firmin regarde son plan', dit: { qui: 'firmin', texte: 'Hum… relis mon plan : où est-ce qu’il va ?' } },
+          { id: 'mal-place', aide: true, montre: 'Brindille le pose, il glisse doucement et revient ; Firmin regarde son plan', dit: { qui: 'firmin', texte: 'Hum… relis mon plan : où est-ce qu’il va ?', emotion: { nom: 'curiosite', force: 1 } } },
         ],
       },
     ],
@@ -316,9 +369,9 @@ export const MOMENTS_PONT: Moment[] = [
     si: { fait: 'barrage.crans', min: ELEMENTS_DU_BARRAGE.length },
     pas: [
       { t: 'temps', montre: 'le barrage est fini, l’eau monte derrière lui' },
-      { t: 'temps', montre: 'les castors posent la passerelle un peu plus bas, en trois coups de queue : elle apparaît d’un coup' },
+      { t: 'temps', montre: 'les castors posent la passerelle : ils remontent les autres poutres de la dispute et les hissent sur le barrage, en trois coups' },
       { t: 'temps', montre: 'au loin, Augustin regarde depuis son moulin et secoue la tête' },
-      { t: 'dit', qui: 'firmin', texte: 'Elle est à toi, passe quand tu veux !' },
+      { t: 'dit', qui: 'firmin', texte: 'Elle est à toi, passe quand tu veux !', emotion: { nom: 'joie', force: 2 } },
       {
         t: 'effets',
         effets: [
@@ -343,7 +396,7 @@ export const MOMENTS_PONT: Moment[] = [
     si: { vue: 'moulin.roue', vaut: 'lente' },
     pas: [
       { t: 'temps', montre: 'la roue du moulin tourne lentement ; Augustin soupire' },
-      { t: 'dit', qui: 'augustin', texte: 'Depuis que Firmin a fermé son barrage, l’eau n’arrive plus jusqu’à ma roue.', parceQue: true },
+      { t: 'dit', qui: 'augustin', texte: 'Depuis que Firmin a fermé son barrage, l’eau n’arrive plus jusqu’à ma roue.', emotion: { nom: 'tristesse', force: 1, nuance: 'amer' }, parceQue: true },
       { t: 'effets', effets: [{ evenement: 'moulin.ralenti.vu' }] },
     ],
   },
@@ -355,7 +408,7 @@ export const MOMENTS_PONT: Moment[] = [
     auto: true,
     scene: true,
     si: { tous: [{ vue: 'village.farine', vaut: 'rare' }, { present: 'rosalie' }] },
-    pas: [{ t: 'dit', qui: 'rosalie', texte: 'Plus de farine ! Le moulin tourne au ralenti depuis que le barrage est fermé.', parceQue: true }],
+    pas: [{ t: 'dit', qui: 'rosalie', texte: 'Plus de farine ! Le moulin tourne au ralenti depuis que le barrage est fermé.', emotion: { nom: 'tristesse', force: 2 }, parceQue: true }],
   },
 
   // ─── La passe (cachée derrière le puzzle du grenier) : les poutres partagées ───
@@ -365,12 +418,12 @@ export const MOMENTS_PONT: Moment[] = [
     lieu: 'riviere.rive-ouest',
     fois: 'une',
     ancre: 'tas-de-poutres',
-    si: { tous: [{ sait: 'passe-a-eau' }, { fait: 'riviere.voie', vaut: 'aucune' }] },
+    si: { tous: [{ un: [{ evenement: 'dispute.entendue' }, { joue: 'voisins-apres-la-tempete' }] }, { sait: 'passe-a-eau' }, { fait: 'riviere.voie', vaut: 'aucune' }] },
     pas: [
       { t: 'temps', montre: 'Plume déroule le vieux plan entre Augustin et Firmin, devant le tas de poutres' },
       // À relire en jeu (trois voies).
-      { t: 'dit', qui: 'augustin', texte: 'Qu’est-ce que tu proposes, Plume ?' },
-      { t: 'dit', qui: 'plume', texte: 'Je propose…', consigne: true, cle: 'G2' },
+      { t: 'dit', qui: 'augustin', texte: 'Qu’est-ce que tu proposes, Plume ?', emotion: { nom: 'curiosite', force: 1 } },
+      { t: 'dit', qui: 'plume', texte: 'Je propose…', emotion: { nom: 'determination', force: 1 }, consigne: true, cle: 'G2' },
       // Ce qui est vérifié : Plume choisit ce qu'elle propose parmi trois étiquettes.
       {
         t: 'geste',
@@ -387,17 +440,17 @@ export const MOMENTS_PONT: Moment[] = [
               { evenement: 'reconciliation.plan', public: true },
             ],
           },
-          { id: 'un-trou', aide: true, dit: { qui: 'firmin', texte: 'Un trou ? Mon lac se viderait !' } },
+          { id: 'un-trou', aide: true, dit: { qui: 'firmin', texte: 'Un trou ? Mon lac se viderait !', emotion: { nom: 'peur', force: 1 } } },
           // À relire en jeu (trois voies : dit maintenant par Augustin).
-          { id: 'un-mur', aide: true, dit: { qui: 'augustin', texte: 'Un mur ? L’eau ne passerait plus du tout !' } },
+          { id: 'un-mur', aide: true, dit: { qui: 'augustin', texte: 'Un mur ? L’eau ne passerait plus du tout !', emotion: { nom: 'inquietude', force: 2 } } },
         ],
       },
-      { t: 'dit', qui: 'firmin', texte: 'Une passe ! Génial !' },
+      { t: 'dit', qui: 'firmin', texte: 'Une passe ! Génial !', emotion: { nom: 'enthousiasme', force: 3 } },
       // À relire en jeu (trois voies).
-      { t: 'dit', qui: 'augustin', texte: 'Alors on partage les poutres.' },
+      { t: 'dit', qui: 'augustin', texte: 'Alors on partage les poutres.', emotion: { nom: 'joie', force: 1, nuance: 'apaisé' } },
       { t: 'temps', montre: 'Brindille pose les piles, Copeau taille, Firmin et Augustin comparent leurs plans : un pont pour les piétons, et un barrage bas avec sa passe' },
-      { t: 'dit', qui: 'augustin', texte: 'Ce pont est solide parce que nous l’avons construit ensemble.', parceQue: true },
-      { t: 'dit', qui: 'augustin', texte: 'Passe la première, Plume !' },
+      { t: 'dit', qui: 'augustin', texte: 'Ce pont est solide parce que nous l’avons construit ensemble.', emotion: { nom: 'fierte', force: 2 }, parceQue: true },
+      { t: 'dit', qui: 'augustin', texte: 'Passe la première, Plume !', emotion: { nom: 'joie', force: 2 } },
       {
         t: 'effets',
         effets: [{ mettre: 'pont.etat', a: 'repare' }, { mettre: 'pont.solidite', a: 'legere' }, { evenement: 'pont.partage', public: true }],
@@ -414,8 +467,8 @@ export const MOMENTS_PONT: Moment[] = [
     lieu: 'riviere.berge-aux-saules',
     fois: 'une',
     pas: [
-      { t: 'dit', qui: 'noisette', texte: 'Un radeau !' },
-      { t: 'dit', qui: 'moka', texte: 'Non, un radeau volant !' },
+      { t: 'dit', qui: 'noisette', texte: 'Un radeau !', emotion: { nom: 'enthousiasme', force: 2 } },
+      { t: 'dit', qui: 'moka', texte: 'Non, un radeau volant !', emotion: { nom: 'malice', force: 2, nuance: 'lui coupe la parole' } },
       { t: 'temps', montre: 'ils tendent leur plan à Plume' },
       { t: 'defi', defi: 'plan-du-radeau' },
       { t: 'effets', effets: [{ evenement: 'plan-du-radeau.lu' }] },
@@ -490,7 +543,7 @@ export const MOMENTS_PONT: Moment[] = [
     pas: [
       { t: 'temps', montre: 'Plume s’approche de l’ouverture noire, recule d’un pas ; elle hésite' },
       // Lot RM (Jérémie, 21/12 21 h 56) : sans Mamie, Plume et sa mascotte n'osent pas entrer. À relire en jeu (RM).
-      { t: 'dit', qui: 'plume', texte: 'Il fait trop noir… Je n’ose pas y aller toute seule.', cle: 'RD1' },
+      { t: 'dit', qui: 'plume', texte: 'Il fait trop noir… Je n’ose pas y aller toute seule.', emotion: { nom: 'peur', force: 2 }, cle: 'RD1' },
       { t: 'temps', montre: 'une inscription gravée à côté d’une vieille cloche' },
       { t: 'defi', defi: 'inscription-de-la-cloche' },
       {
@@ -500,7 +553,7 @@ export const MOMENTS_PONT: Moment[] = [
         defi: 'inscription-de-la-cloche',
         issues: [
           { id: 'trois', montre: 'un écho, puis des petits pas ; Mamie Bérénice apparaît', effets: [{ accompagne: 'mamie-berenice' }, { evenement: 'mamie.venue' }] },
-          { id: 'trop', montre: 'Mamie arrive quand même, en riant', dit: { qui: 'mamie-berenice', texte: 'Trois, pas quatre !' }, effets: [{ accompagne: 'mamie-berenice' }, { evenement: 'mamie.venue' }] },
+          { id: 'trop', montre: 'Mamie arrive quand même, en riant', dit: { qui: 'mamie-berenice', texte: 'Trois, pas quatre !', emotion: { nom: 'malice', force: 2, nuance: 'en riant' } }, effets: [{ accompagne: 'mamie-berenice' }, { evenement: 'mamie.venue' }] },
           { id: 'trop-peu', aide: true, montre: 'seul l’écho répond' },
         ],
       },
@@ -514,10 +567,10 @@ export const MOMENTS_PONT: Moment[] = [
     fois: 'une',
     si: { fait: 'galerie.corde-guide', vaut: 'absente' },
     pas: [
-      { t: 'temps', si: { avec: 'mamie-berenice' }, montre: 'il fait tout noir ; Mamie tient Plume par l’aile, avance en tâtant la paroi et déroule la corde' },
+      { t: 'temps', si: { avec: 'mamie-berenice' }, montre: 'il fait tout noir ; Mamie passe devant, déroule la corde et sonne sa clochette ; Plume, qui a peur, suit l’écho à petits pas' },
       // ACCROCHE (plus tard) : un compagnon qui éclaire la galerie, Plume déroule la corde elle-même.
       { t: 'temps', montre: 'à un carrefour, deux plaques gravées' },
-      { t: 'dit', qui: 'mamie-berenice', texte: 'Lis-moi les plaques, je n’ai pas mes lunettes.' },
+      { t: 'dit', qui: 'mamie-berenice', texte: 'Lis-moi les plaques, je n’ai pas mes lunettes.', emotion: { nom: 'malice', force: 1 } },
       { t: 'temps', montre: 'Mamie dit où elle veut aller : « Il faut sortir. » (versions courte et moyenne) ; « Je veux aller là où il y a des arbres. » (version longue)' },
       { t: 'defi', defi: 'plaques-du-carrefour' },
       {
@@ -554,8 +607,8 @@ export const MOMENTS_PONT: Moment[] = [
     si: { tous: [{ evenement: 'prologue.fini' }, { non: { fait: 'bateau.navette' } }] },
     pas: [
       { t: 'temps', montre: 'Ondine veut partir tout de suite' },
-      { t: 'dit', qui: 'perle', texte: 'Pas avant la marée haute !' },
-      { t: 'dit', qui: 'perle', si: { moment: ['soir'] }, texte: 'Elle est passée. La prochaine, c’est demain à 4 heures.' },
+      { t: 'dit', qui: 'perle', texte: 'Pas avant la marée haute !', emotion: { nom: 'inquietude', force: 1, nuance: 'index qui fait non' } },
+      { t: 'dit', qui: 'perle', si: { moment: ['soir'] }, texte: 'Elle est passée. La prochaine, c’est demain à 4 heures.', emotion: { nom: 'calme', force: 1 } },
       { t: 'defi', defi: 'panneau-des-marees' },
       {
         t: 'geste',
@@ -626,8 +679,7 @@ function navette(id: string, lieu: string, sur: string, vers: string): Moment[] 
  * l'enfant dont la planche vient d'être posée (une seule par planche) ; E6 quand le pont est réparé.
  */
 export const PAROLES_PONT = {
-  arrivee: { qui: 'plume', texte: 'Allons voir le pont !' },
-  prendre: { qui: 'plume', texte: 'Je prends une planche.' },
+  prendre: { qui: 'plume', texte: 'Je prends une planche.', emotion: { nom: 'determination', force: 1 } },
   toc: ['Et toc !', 'Encore une !'],
   plusQueDeux: 'Plus que deux !',
   enfants: {
@@ -637,12 +689,31 @@ export const PAROLES_PONT = {
     lino: 'Lino ? S’il manque de la confiture, c’est lui.',
     lulu: 'Et Lulu, la plus petite. Elle applaudit tout ce qui bouge.',
   } as Record<string, string>,
+  /** Le ton d'Augustin pour les répliques sans personnage ci-dessus (toc, plus que deux, ses enfants). */
+  ton: {
+    toc: { nom: 'joie', force: 1 },
+    plusQueDeux: { nom: 'enthousiasme', force: 1 },
+    enfants: { nom: 'tendresse', force: 2, nuance: 'papa fier, un peu dépassé' },
+  } satisfies Record<string, Emotion>,
   repare: [
-    { qui: 'lola', texte: 'Hourra !' },
-    { qui: 'lino', texte: 'On peut sauter dessus ?' },
-    { qui: 'augustin', texte: 'Lino !' },
+    { qui: 'lola', texte: 'Hourra !', emotion: { nom: 'enthousiasme', force: 3 } },
+    { qui: 'lino', texte: 'On peut sauter dessus ?', emotion: { nom: 'malice', force: 2 } },
+    { qui: 'augustin', texte: 'Lino !', emotion: { nom: 'colere', force: 1, nuance: 'gronde pour rire' } },
   ],
 } as const
+
+/** Traverser sur le dos de Firmin, une fois les voisins réconciliés (22/12, pour le plaisir). PROPOSÉES, à relire en jeu. */
+export const PAROLES_FIRMIN = {
+  invite: { qui: 'firmin', texte: 'Hé, Plume ! Monte sur mon dos, je fais le bateau !', emotion: { nom: 'enthousiasme', force: 2 } },
+  promets: { qui: 'plume', texte: 'Tu ne plonges pas, hein ?', emotion: { nom: 'inquietude', force: 1 } },
+  jamais: { qui: 'firmin', texte: 'Moi ? Jamais !', emotion: { nom: 'malice', force: 2 } },
+  encoreUnTour: { qui: 'firmin', texte: 'Encore un tour ? Accroche-toi !', emotion: { nom: 'enthousiasme', force: 2 } },
+  poisson: { qui: 'firmin', texte: 'Oh ! Un poisson !', emotion: { nom: 'malice', force: 2 } },
+  appelle: { qui: 'plume', texte: 'Firmin ? Où es-tu ?', emotion: { nom: 'surprise', force: 2 } },
+  coucou: { qui: 'firmin', texte: 'Coucou ! C’était pour rire !', emotion: { nom: 'joie', force: 3 } },
+  rit: { qui: 'plume', texte: 'Je suis toute mouillée !', emotion: { nom: 'joie', force: 2, nuance: 'elle rit' } },
+  terminus: { qui: 'firmin', texte: 'Terminus ! Tout le monde descend !', emotion: { nom: 'joie', force: 2 } },
+} satisfies Record<string, { qui: string; texte: string; emotion: Emotion }>
 
 const P3_RADEAU = 'Mets les quatre troncs côte à côte. Attache-les avec deux tours de corde. Quand c’est solide, pousse le radeau dans l’eau.'
 const P3_PLAN = 'Un barrage arrête l’eau. Mais si on laisse un passage sur le côté, une passe, l’eau continue de couler. La roue du moulin peut tourner, et le lac reste plein.'
@@ -659,7 +730,7 @@ export const DEFIS_PONT: Defi[] = [
     constantes: ['Léo', 'Lola', 'Lili', 'Lino', 'Lulu'],
     erreurs: ['confusion de voyelle (Lola/Lulu, Lino/Lili)', 'ordre mal compris (« pas avant Lola », « juste après Lili »)'],
     versions: {
-      P1: { texte: 'Mets les planches dans cet ordre : 1. Léo 2. Lola 3. Lili 4. Lino 5. Lulu' },
+      P1: { texte: 'Mets les planches\ndans cet ordre :\n1. Léo\n2. Lola\n3. Lili\n4. Lino\n5. Lulu' },
       P3: { texte: 'D’abord la planche de Léo. Puis celle de Lola. Ensuite Lili, puis Lino. Lulu va en dernier.' },
       P5: { texte: 'Commence par la planche de Léo, puis celle de Lola. Ensuite pose Lili, mais pas avant Lola ! Lino vient juste après Lili. Lulu se pose en dernier.' },
     },
@@ -792,3 +863,18 @@ export const DEFIS_PONT: Defi[] = [
     },
   },
 ]
+
+/** Avancer à l'écho dans la galerie (22/12) : ce qui se dit pendant le déplacement. PROPOSÉ, à relire en jeu. */
+export const PAROLES_ECHO = {
+  noir: { qui: 'plume', texte: 'Oh là là… On ne voit plus rien du tout !', emotion: { nom: 'peur', force: 2 } },
+  devant: { qui: 'mamie-berenice', texte: 'Écoute… Je passe devant avec ma clochette. Suis l’écho !', emotion: { nom: 'tendresse', force: 2 } },
+  consigne: { qui: 'plume', texte: 'Touche du côté où la clochette a sonné : j’irai à petits pas.', emotion: { nom: 'peur', force: 1 } },
+  flaque: { qui: 'plume', texte: 'Brrr ! Une flaque !', emotion: { nom: 'surprise', force: 2 } },
+  encore: { qui: 'plume', texte: 'Oups… Encore les pattes mouillées !', emotion: { nom: 'malice', force: 1 } },
+  yeux: { qui: 'plume', texte: 'Il y a des yeux… partout !', emotion: { nom: 'peur', force: 2 } },
+  voisines: { qui: 'mamie-berenice', texte: 'Ce sont mes voisines, les chauves-souris. Elles te disent bonsoir !', emotion: { nom: 'malice', force: 2 } },
+  moins: { qui: 'plume', texte: 'Tiens… J’ai un peu moins peur !', emotion: { nom: 'joie', force: 1 } },
+  parIci: { qui: 'mamie-berenice', texte: 'Ding, ding ! Je suis par ici, Plume !', emotion: { nom: 'tendresse', force: 1 } },
+  brille: { qui: 'mamie-berenice', texte: 'Touche le côté où la lumière commence. Je t’attends.', emotion: { nom: 'tendresse', force: 1 } },
+  fin: { qui: 'mamie-berenice', texte: 'Tu vois ? Le noir, ça s’écoute.', emotion: { nom: 'tendresse', force: 2 } },
+} as const

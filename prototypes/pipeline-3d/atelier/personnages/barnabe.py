@@ -226,4 +226,5 @@ def fin(p, M, HEADC, HEADR, WAIST, yeux, pyjama):
     p.tenues['pyjama'] = pyjama
     p.tenue_de_base = 'pyjama'
     p.pieces = ['pyjama_relief', 'bonnet_nuit']
+    p.gestes = list(getattr(p, 'gestes', ())) + ['hmpf']   # gags sans paroles (mouvements.py, gags() ; src/gags.ts)
     return p

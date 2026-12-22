@@ -21,6 +21,10 @@ function auPont(): Etat {
   e = begin(h, e, ctx, { type: 'aller', vers: 'riviere.rive-ouest' })
   expect(e.enCours?.moment).toBe('le-pont-emporte')
   while (waiting(h, e, ctx)) e = step(h, e, ctx)
+  // Les voies ne s'ouvrent qu'après la dispute entendue de près.
+  expect(listActions(h, e, ctx).some((a) => a.type === 'jouer' && a.moment === 'lire-la-notice')).toBe(false)
+  e = jouer(e, 'la-dispute')
+  while (waiting(h, e, ctx)) e = step(h, e, ctx)
   return e
 }
 const jouer = (e: Etat, moment: string) => begin(h, e, ctx, listActions(h, e, ctx).find((a) => a.type === 'jouer' && a.moment === moment)!)
@@ -60,7 +64,7 @@ describe('le pont du moulin, solution A, pas à pas', () => {
     expect(e.faits['pont.solidite']).toBe('forte')
   })
   it('les répliques dites en passant peuvent être dites par la voix', () => {
-    const toutes = [PAROLES_PONT.arrivee.texte, PAROLES_PONT.prendre.texte, ...PAROLES_PONT.toc, PAROLES_PONT.plusQueDeux, ...Object.values(PAROLES_PONT.enfants), ...PAROLES_PONT.repare.map((d) => d.texte)]
+    const toutes = [PAROLES_PONT.prendre.texte, ...PAROLES_PONT.toc, PAROLES_PONT.plusQueDeux, ...Object.values(PAROLES_PONT.enfants), ...PAROLES_PONT.repare.map((d) => d.texte)]
     for (const t of toutes) expect(mayBeSpoken(h, t)).toBe(true)
   })
 })

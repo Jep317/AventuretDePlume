@@ -1,6 +1,6 @@
 {
  "lieu": "riviere.grenier",
- "note": "Le grenier du moulin (lot T1 du pont en trois voies, 21/12). Repère : atelier/objets/_grenier.py (origine au milieu du plancher, faîtage le long de z, on regarde vers -z ; la lucarne sur le pan -x, à gauche). Places du grenier : « plume » devant la table (vers -z), « lola » à la lucarne (vers -x) ; accroche « cachette » sur l'entrait du fond (là où Lola a trouvé l'enveloppe). Le cadre est posé sur la table (dessus à 30 cm) ; ses cases sont « place.1 » à « place.6 » (gauche à droite, rang du haut puis du bas), chacune avec une bande à sa gauche qui porte l'étiquette du même nom (le début d'un mot). Les six morceaux sont tombés de l'enveloppe, par terre de part et d'autre de la table (« morceau.k » : celui de la case k ; la page de jeu les nomme d'après le moteur, morceau.<fin>) ; chacun porte « fin » (la fin d'un mot) sur son bord gauche. L'enveloppe est sur la table (accroche « lueur » : l'encre brillante). Lumière et lueur : src/grenier-monde.ts. Bric-à-brac (demande de Jérémie, 21/12 : un grenier plein de choses) : « bazar » (tout ce qui ne bouge pas, en un objet), toiles d'araignée, tonneaux, chaise ; farces au toucher (src/grenier-farces.ts) : araignee, chauve-souris (+ aile.g, aile.d), cheval, coffre (+ couvercle, diable), sac, toupie, lanterne, cube.1-4.",
+ "note": "Le grenier du moulin (lot T1 du pont en trois voies, 21/12). Repère : atelier/objets/_grenier.py (origine au milieu du plancher, faîtage le long de z, on regarde vers -z ; la lucarne sur le pan -x, à gauche). Places du grenier : « plume » devant la table (vers -z), « lola » à la lucarne (vers -x) ; accroche « cachette » sur l'entrait du fond (là où Lola a trouvé l'enveloppe). Le cadre est posé sur la table (dessus à 30 cm) ; ses cases sont « place.1 » à « place.6 » (gauche à droite, rang du haut puis du bas), chacune avec une bande à sa gauche qui porte l'étiquette du même nom (le début d'un mot). Les six morceaux sont tombés de l'enveloppe, par terre de part et d'autre de la table (« morceau.k » : celui de la case k ; la page de jeu les nomme d'après le moteur, morceau.<fin>) ; chacun porte « fin » (la fin d'un mot) sur son bord gauche. L'enveloppe est sur la table (accroche « lueur » : l'encre brillante). Lumière et lueur : src/grenier-monde.ts. Bric-à-brac (demande de Jérémie, 21/12 : un grenier plein de choses) : « bazar » (tout ce qui ne bouge pas, en un objet), toiles d'araignée, tonneaux, chaise ; farces au toucher (déclarées ci-dessous dans « farces », src/farces.ts ; les animations propres au grenier dans src/grenier-farces.ts) : araignee, chauve-souris (+ aile.g, aile.d), cheval, coffre (+ couvercle, diable), sac, toupie, lanterne, cube.1-4.",
  "decor": [
   {
    "id": "grenier",
@@ -335,6 +335,78 @@
     1.85
    ],
    "lacet": 2.4
+  }
+ ],
+ "farces": [
+  {
+   "id": "araignee",
+   "anim": "araignee",
+   "son": "tic"
+  },
+  {
+   "id": "chauve-souris",
+   "anim": "chauve-souris",
+   "son": "flap"
+  },
+  {
+   "id": "cheval",
+   "anim": "basculer",
+   "pres": "avant la règle des 30 cm (grenier rempli, 21/12) ; l'utile est cherché d'abord (pont.ts) et le robot G du pont vérifie que le puzzle garde son toucher"
+  },
+  {
+   "id": "coffre",
+   "anim": "diable",
+   "objets": [
+    "coffre",
+    "coffre.couvercle"
+   ]
+  },
+  {
+   "id": "sac",
+   "anim": "nuage",
+   "pres": "avant la règle des 30 cm (grenier rempli, 21/12) ; l'utile est cherché d'abord (pont.ts) et le robot G du pont vérifie que le puzzle garde son toucher"
+  },
+  {
+   "id": "toupie",
+   "anim": "toupie",
+   "son": "fiou",
+   "pres": "avant la règle des 30 cm (grenier rempli, 21/12) ; l'utile est cherché d'abord (pont.ts) et le robot G du pont vérifie que le puzzle garde son toucher"
+  },
+  {
+   "id": "lanterne",
+   "anim": "balancer",
+   "r": {
+    "repos": 0.03,
+    "vitRepos": 0.7,
+    "phase": 1
+   }
+  },
+  {
+   "id": "cubes",
+   "anim": "cubes",
+   "objets": [
+    "cube.1",
+    "cube.2",
+    "cube.3",
+    "cube.4"
+   ],
+   "son": "roule",
+   "pres": "avant la règle des 30 cm (grenier rempli, 21/12) ; l'utile est cherché d'abord (pont.ts) et le robot G du pont vérifie que le puzzle garde son toucher"
+  }
+ ],
+ "utiles": [
+  {
+   "nom": "trappe",
+   "centre": [
+    0.12,
+    0.07,
+    0.85
+   ],
+   "taille": [
+    0.46,
+    0.14,
+    0.46
+   ]
   }
  ]
 }

@@ -1,5 +1,14 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: system-ui, sans-serif; color: #3a2a1a; }
 [hidden] { display: none !important; }
+/* Toute l'aventure se joue en PAYSAGE sur un téléphone (Jérémie, 22/12). Le plein écran le verrouille quand le navigateur
+   sait le faire (pleinEcran, jouer.ts) ; sinon, téléphone tenu debout, la page entière est couchée d'un quart de tour :
+   les tableaux, dans leur cadre, se croient en paysage, et le doigt tombe juste. */
+#tout { position: fixed; inset: 0; }
+@media (orientation: portrait) and (pointer: coarse) and (max-width: 600px) {
+  #tout { inset: 0 auto auto 100vw; width: 100vh; width: 100dvh; height: 100vw; transform: rotate(90deg); transform-origin: 0 0; }
+  #tout #outils { left: max(12px, env(safe-area-inset-top)); bottom: max(12px, env(safe-area-inset-left)); }
+  #tout #pause-ii { right: max(12px, env(safe-area-inset-bottom)); bottom: max(12px, env(safe-area-inset-left)); }
+}
 #scene iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
 /* L'écran d'entrée (la mer) et, entre deux tableaux, l'écran noir avec un seul bouton. */
 .ecran { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10;
@@ -18,3 +27,5 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-f
 /* Retour à l'île et plein écran : petits ronds posés sur l'image, en bas à gauche. */
 #outils { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; gap: 8px; z-index: 20; }
 #outils button { width: 48px; height: 48px; border-radius: 24px; border: 0; font-size: 20px; background: rgba(255, 250, 240, 0.78); box-shadow: 0 2px 8px rgba(40, 25, 10, 0.25); cursor: pointer; padding: 0; }
+/* La musique et l'ambiance coupées : la note est barrée. */
+#ambiance[aria-pressed="false"] { background: linear-gradient(to top right, transparent calc(50% - 2px), #b5402c calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)), rgba(255, 250, 240, 0.78); }

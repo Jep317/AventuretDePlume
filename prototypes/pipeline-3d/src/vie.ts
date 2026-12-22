@@ -7,6 +7,7 @@
 // Rien de propre à un personnage ni à une scène : la page dit qui, où, quand. Les mouvements viennent de la
 // bibliothèque commune (atelier/fabrique/mouvements.py), dosés comme des couches (Personnage.mouvoir).
 import { Quaternion, Vector3 } from 'three'
+import { gagsPossibles, type Gag } from './gags'
 import { entre } from './gestes'
 import type { Couche, Personnage } from './personnage'
 
@@ -45,6 +46,13 @@ export function sauter(t: number, de: Vector3, a: Vector3, f: FormeSaut): ImageS
   return { pos: a.clone(), accroupi: 0.9 * f.accroupi * entre(u, t2, t2 + 0.06) * (1 - entre(u, t2 + 0.06, t2 + f.recue)), enLair: false }
 }
 
+/** Tourne doucement un lacet vers un autre (par le plus court), à chaque image : rend le nouveau lacet. Pour qu'un
+ *  personnage se tourne vers nous avant un grand geste (saluer, la joie) quand un meuble est à côté de lui. */
+export function tourner(lacet: number, vers: number, dt: number, vite = 7): number {
+  const d = Math.atan2(Math.sin(vers - lacet), Math.cos(vers - lacet))
+  return lacet + d * Math.min(1, dt * vite)
+}
+
 /** Une suite de petits sauts par des points (le premier est le départ), avec une courte pause entre deux. */
 export class Sautiller {
   readonly duree: number
@@ -64,12 +72,18 @@ export class Sautiller {
   }
 }
 
+/** Le corps en vol à cette image (posé par envolee.ts, lu par vivre()). `air`, `ailes` : 0 à 1 ; `phase` : l'instant du
+ *  battement, null quand elle plane, ailes ouvertes ; `coup` : la force du coup d'ailes. */
+export interface PoseVol { air: number; ailes: number; pente: number; roulis: number; phase: number | null; coup: number }
+/** Un équipement de vol sur le dos (equipement-vol.ts) : il s'anime d'après le vol ; ses bras à lui ne battent pas. */
+export interface EquipementVol { image(vol: PoseVol | null, t: number): void }
+
 // ─── Le repos vivant ─────────────────────────────────────────────────────────
 interface GesteEnCours { nom: string; t: number; duree: number; poids: number; tenir: () => void }
 
 export class Vivant {
   private gestes: GesteEnCours[] = []
-  private poses = new Map<string, { u: number; cible: number }>()
+  private poses = new Map<string, { u: number; cible: number; montee: number }>()
   private horloge = 0
   private prochainClin: number
   private clinDebut = -9
@@ -79,6 +93,23 @@ export class Vivant {
   private alea: () => number
   /** S'il peut faire de lui-même un geste de son répertoire (la page l'éteint pendant un geste utile). */
   libre = true
+  /** Ce que la page retient d'un geste en cours (0 : rien du geste, 1 : tout) : un oiseau replie ses ailes pour passer une
+   *  porte (voler.ts, EnVol.passages). */
+  readonly retenue = new Map<string, number>()
+  /** En vol (envolee.ts le pose à chaque image du trajet ; vivre() le lit et l'efface). */
+  vol: PoseVol | null = null
+  penche = false
+  equipement: EquipementVol | null = null
+  /** De petits effets (poussière, vent) avancés avec lui : chacun rend faux quand il est fini. */
+  effets: ((dt: number) => boolean)[] = []
+  /** Quelqu'un parle (vivre() le tient à jour) : pas de gag, et un gag en cours s'arrête. */
+  retenu = false
+  // Les petits gags sans paroles (src/gags.ts) : ceux que son modèle sait jouer, rares.
+  private readonly gags: Gag[]
+  private gag: { g: Gag; t: number; fait: number } | null = null
+  private prochainGag: number
+  private yeux = { u: 0, cible: 0, montee: 0.2 }
+  private humeurGag: { h: Record<string, number>; k: number; cible: number } = { h: {}, k: 0, cible: 0 }
 
   constructor(readonly b: Personnage, readonly o: { graine?: number; repertoire?: { nom: string; poids?: number }[]; calme?: number } = {}) {
     let s = (o.graine ?? 7) * 9301 + 49297
@@ -86,6 +117,70 @@ export class Vivant {
     this.prochainClin = 1 + this.alea() * 3
     this.prochainCoup = 2 + this.alea() * 3
     this.prochainGeste = (o.calme ?? 6) * (0.6 + this.alea())
+    // Un personnage que la page veut immobile (répertoire vide) n'a pas de gag.
+    this.gags = o.repertoire && o.repertoire.length === 0 ? [] : gagsPossibles(b.fiche.mouvements)
+    this.prochainGag = 25 + this.alea() * 30
+  }
+
+  /** Le gag en cours (son nom), ou null. */
+  gagEnCours(): string | null { return this.gag?.g.nom ?? null }
+  private finis = new Map<string, number>()
+  /** Depuis combien de secondes ce gag a fini (Infinity s'il n'a jamais été joué). */
+  depuisGag(nom: string): number { const f = this.finis.get(nom); return f === undefined ? Infinity : this.horloge - f }
+
+  /** Joue un gag tout de suite (s'il le sait) : pour les essais et les robots. */
+  jouerGag(nom: string): boolean {
+    const g = this.gags.find((x) => x.nom === nom)
+    if (!g || this.gag) return false
+    this.gag = { g, t: 0, fait: 0 }
+    return true
+  }
+
+  /** Arrête net le gag en cours : il se remet (poses lâchées, yeux ouverts, humeur de la page). */
+  private finirGag(): void {
+    if (!this.gag) return
+    for (const e of this.gag.g.etapes) if (e.pose) this.tenir(e.pose, 0, 0.25)
+    this.yeux.cible = 0
+    this.yeux.montee = 0.15
+    this.humeurGag.cible = 0
+    this.gag = null
+  }
+
+  private avancerGag(dt: number): void {
+    if (this.gag && (!this.libre || this.retenu)) this.finirGag()
+    if (!this.gag && this.gags.length && this.horloge >= this.prochainGag) {
+      if (this.libre && !this.retenu && !this.occupe() && this.poses.size === 0) this.gag = { g: this.gags[Math.floor(this.alea() * this.gags.length)], t: 0, fait: 0 }
+      this.prochainGag = this.horloge + 45 + this.alea() * 40
+    }
+    const G = this.gag
+    if (G) {
+      G.t += dt
+      while (G.fait < G.g.etapes.length && G.g.etapes[G.fait].a <= G.t) {
+        const e = G.g.etapes[G.fait++]
+        if (e.geste) void this.jouer(e.geste, e.poids ?? 1)
+        if (e.pose) this.tenir(e.pose, e.u ?? 1, e.montee)
+        if (e.yeux !== undefined) { this.yeux.cible = e.yeux; this.yeux.montee = e.yeuxMontee ?? 0.2 }
+        if (e.humeur) {
+          if (Object.keys(e.humeur).length) this.humeurGag = { h: e.humeur, k: 0, cible: 1 }
+          else this.humeurGag.cible = 0
+        }
+      }
+      if (G.t >= G.g.duree) { this.finis.set(G.g.nom, this.horloge); this.gag = null; this.yeux.cible = 0; this.humeurGag.cible = 0 }
+    }
+    const y = this.yeux
+    y.u += Math.sign(y.cible - y.u) * Math.min(Math.abs(y.cible - y.u), dt / Math.max(0.02, y.montee))
+    const h = this.humeurGag
+    h.k += Math.sign(h.cible - h.k) * Math.min(Math.abs(h.cible - h.k), dt / 0.25)
+  }
+
+  /** L'humeur du visage : celle de la page, et celle du gag en cours par-dessus. */
+  humeur(page: Record<string, number>): Record<string, number> {
+    const k = this.humeurGag.k
+    if (k <= 0.001) return page
+    const r: Record<string, number> = {}
+    for (const [n, w] of Object.entries(page)) r[n] = w * (1 - k)
+    for (const [n, w] of Object.entries(this.humeurGag.h)) r[n] = (r[n] ?? 0) + w * k
+    return r
   }
 
   /** Joue un geste de la bibliothèque une fois ; tenue à sa fin. */
@@ -96,10 +191,10 @@ export class Vivant {
   occupe(): boolean { return this.gestes.length > 0 }
 
   /** Tient une pose (`u` de 0 à 1), qui s'installe doucement ; 0 la retire. */
-  tenir(nom: string, u: number): void {
+  tenir(nom: string, u: number, montee = 0.35): void {
     const p = this.poses.get(nom)
-    if (p) p.cible = u
-    else this.poses.set(nom, { u: 0, cible: u })
+    if (p) { p.cible = u; p.montee = montee }
+    else this.poses.set(nom, { u: 0, cible: u, montee })
   }
 
   /** Où en est une pose tenue (0 si elle n'est pas tenue). */
@@ -107,11 +202,12 @@ export class Vivant {
 
   image(dt: number): void {
     this.horloge += dt
+    if (this.effets.length) this.effets = this.effets.filter((f) => f(dt))
     for (const g of this.gestes) g.t += dt
     for (const g of this.gestes.filter((x) => x.t >= x.duree)) g.tenir()
     this.gestes = this.gestes.filter((g) => g.t < g.duree)
     for (const [nom, p] of this.poses) {
-      p.u += Math.sign(p.cible - p.u) * Math.min(Math.abs(p.cible - p.u), dt / 0.35)
+      p.u += Math.sign(p.cible - p.u) * Math.min(Math.abs(p.cible - p.u), dt / Math.max(0.02, p.montee))
       if (p.u <= 0 && p.cible <= 0) this.poses.delete(nom)
     }
     // Le clin d'œil : toutes les 2 à 5 secondes, 0,16 s.
@@ -125,19 +221,20 @@ export class Vivant {
     // Un geste de son répertoire, de temps en temps, s'il est libre.
     const rep = this.o.repertoire ?? []
     if (rep.length && this.horloge >= this.prochainGeste) {
-      if (this.libre && !this.occupe()) {
+      if (this.libre && !this.occupe() && !this.gag) {
         const g = rep[Math.floor(this.alea() * rep.length)]
         void this.jouer(g.nom, g.poids ?? 0.6)
       }
       this.prochainGeste = this.horloge + (this.o.calme ?? 6) * (0.6 + this.alea())
     }
+    this.avancerGag(dt)
   }
 
   /** Les couches à donner à Personnage.mouvoir (gestes en cours, poses tenues), plus celles de la page. */
   couches(plus: Couche[] = []): Couche[] {
     return [
       ...[...this.poses].filter(([, p]) => p.u > 0.001).map(([nom, p]) => ({ nom, u: p.u })),
-      ...this.gestes.map((g) => ({ nom: g.nom, t: g.t, poids: g.poids })),
+      ...this.gestes.map((g) => ({ nom: g.nom, t: g.t, poids: g.poids * (this.retenue.get(g.nom) ?? 1) })),
       ...plus,
     ]
   }
@@ -145,7 +242,8 @@ export class Vivant {
   /** Les paupières du clin d'œil (0 ouvertes, 1 fermées). */
   clin(): number {
     const t = this.horloge - this.clinDebut
-    return t < 0 || t > 0.16 ? 0 : Math.sin((Math.PI * t) / 0.16)
+    const c = t < 0 || t > 0.16 ? 0 : Math.sin((Math.PI * t) / 0.16)
+    return Math.max(c, this.yeux.u)
   }
 
   /**
@@ -161,6 +259,8 @@ export class Vivant {
   }
 }
 
+const DROITE = new Vector3(1, 0, 0)
+
 // ─── Une image de repos vivant ───────────────────────────────────────────────
 /**
  * Joue une image d'un personnage au repos vivant : ses couches (gestes, poses, plus celles de la page), les pieds
@@ -169,12 +269,34 @@ export class Vivant {
  */
 export function vivre(b: Personnage, vie: Vivant, o: { t: number; plus?: Couche[]; regard: Vector3; ecoute?: boolean; humeur?: Record<string, number>; bouche?: number; fond?: string }): void {
   // `fond` : le mouvement de fond (« nager » pour un castor dans l'eau : ses pieds restent libres).
-  b.mouvoir(o.t, vie.couches(o.plus ?? []), o.fond)
+  // Quelqu'un parle (ou il parle lui-même) : pas de gag (src/gags.ts).
+  // En vol (src/envolee.ts) : le corps penché, les ailes qui battent, les pattes repliées en arrière, les yeux devant.
+  const vol = vie.vol
+  vie.vol = null          // la page le redonne à chaque image du trajet : un trajet coupé ne laisse rien
+  vie.retenu = !!o.ecoute || (o.bouche ?? 0) > 0 || !!vol
+  if (vol || vie.penche) {
+    b.racine.rotation.order = 'YXZ'
+    b.racine.rotation.x = vol?.pente ?? 0
+    b.racine.rotation.z = vol?.roulis ?? 0
+    b.racine.updateMatrixWorld(true)
+    vie.penche = !!vol
+  }
+  const plus = [...(o.plus ?? [])]
+  // Le battement de la bibliothèque : quatre battements de 0,2 à 1,267 s, repris en boucle ; ailes ouvertes à 0,333 s.
+  if (vol && vol.ailes > 0.001) plus.push({ nom: 'battre', t: vie.equipement ? 0.2 : vol.phase === null ? 0.333 : 0.2 + ((vol.phase * 1.5) % 1.0667), poids: vol.ailes * (vie.equipement ? 0.45 : 1) })
+  b.mouvoir(o.t, vie.couches(plus), o.fond)
   if (!o.fond) b.poserPieds()
+  if (vol && vol.air > 0.001) for (const c of ['L', 'R'] as const) {
+    const [cuisse, jambe] = b.fiche.pieds[c].os
+    b.ajouter(cuisse, DROITE, 0.55 * vol.air)
+    b.ajouter(jambe, DROITE, 0.5 * vol.air)
+  }
+  vie.equipement?.image(vol, o.t)
   const cl = b.duMonde(vie.regard(o.regard, o.ecoute ? 0.2 : 1).clone())
+  if (vol) cl.lerp(new Vector3(0, b.fiche.taille * 0.8, 2.5), Math.min(1, 1.5 * vol.air))
   const cou = b.fiche.cou
   b.regarder(cl, 0.8, cou.lacet, cou.haut, cou.bas)
-  b.exprimer(o.humeur ?? {}, { paupieres: vie.clin(), machoire: o.bouche ?? 0 })
+  b.exprimer(vie.humeur(o.humeur ?? {}), { paupieres: vie.clin(), machoire: o.bouche ?? 0 })
   b.yeux(cl, 1)
   b.pendre()
   b.racine.updateMatrixWorld(true)

@@ -5,10 +5,15 @@
 // puis le bon ; l'autre lettre), la lisière et retour, le banc (le soir), la station (le mot lu, un mauvais mot, puis
 // « tempête »), Margot prévenue, la fin. À chaque pas : ce qui se touche est dans l'écran, le survol de la souris
 // l'éclaire ; aucune erreur dans la page. Captures dans le dossier donné.
+// Le petit train (22/12) : en voie A, `--tout` prend aussi le train au butoir (une escale au moulin, puis retour) ; `--train` :
+// Plume est arrivée en train (rive-est.html#train).
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-rive-est.cjs [--arrivee pont] [--tout] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
+const { toucherLesFarces } = require('./farces-robot.cjs')
+const { jouerLeTrain, cadreDuTrain, poserLeTrain } = require('./train-robot.cjs')
+const { lisible } = require('./lire-de-pres.cjs')
 
 const args = process.argv.slice(2)
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
@@ -22,10 +27,12 @@ fs.mkdirSync(dossier, { recursive: true })
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
   const ctx = await b.newContext(mobile ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
+  await require('./sonde.cjs')(p, 'rive-est')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
-  await p.goto('file://' + path.resolve(__dirname, '../dist-rive-est/rive-est.html') + `#arrivee=${arrivee}&vite=${val('--vite', '6')}&muet`)
+  await require('./heros.cjs').choisir(p)
+  await p.goto(require('./heros.cjs').adresse('rive-est', path.join(__dirname, '../dist-rive-est/rive-est.html')) + `#arrivee=${arrivee}&vite=${val('--vite', '6')}&muet${args.includes('--train') ? '&train' : ''}`, { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
   await p.waitForFunction(() => window.rive, null, { timeout: 120000 })
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
@@ -45,9 +52,11 @@ fs.mkdirSync(dossier, { recursive: true })
       await p.waitForTimeout(80)
       if ((await p.evaluate(() => document.querySelector('#vue').style.cursor)) !== 'pointer') throw new Error(`le survol de « ${vers} » ne l'éclaire pas (en ${Math.round(o.x)},${Math.round(o.y)})`)
     }
+    const avant = e.journal.length
     if (mobile) await p.touchscreen.tap(o.x, o.y)
     else await p.mouse.click(o.x, o.y)
-    await attendre((v) => !window.rive.etat().pret || !window.rive.etat().ouverts.includes(v), vers)
+    // Le toucher est reçu quand le journal le dit (un mauvais bras rouvre les mêmes cases très vite : « pret » repasse à vrai).
+    await attendre(([v, n]) => window.rive.etat().journal.slice(n).some((l) => l === `touché : ${v}`), [vers, avant])
   }
   const lire = async (nom) => { await attendre(() => window.rive.etat().lecture); await capture(nom); await p.click('#j-ai-lu') }
   try {
@@ -64,6 +73,9 @@ fs.mkdirSync(dossier, { recursive: true })
     const retour = { pont: 'riviere.rive-ouest', passerelle: 'riviere.hutte', radeau: 'riviere.berge-aux-saules' }[arrivee]
     if (retour) verifier(e.ouverts.includes(retour), `le chemin du retour (${retour}) se touche`)
     for (const v of e.ouverts) verifier(await p.evaluate((x) => !!window.rive.ou(x), v), `« ${v} » est dans l'écran`)
+    // Les farces de la halte (lot F4) : chacune touchée dans l'écran, rien d'utile ne bouge, puis le jeu continue.
+    console.log(await toucherLesFarces(p, 'rive', { mobile, capture, minimum: 2, lieu: 'halte' }))
+    await p.waitForTimeout(3500)
     if (args.includes('--tout')) {
       // La longue-vue.
       await toucher('jouer:regarder-au-loin')
@@ -79,6 +91,10 @@ fs.mkdirSync(dossier, { recursive: true })
       await capture('poteau')
       e = await etat()
       verifier(e.lettres.length === 2, 'la sacoche montre les deux enveloppes au poteau')
+      // Sans lettre en main, un bras répond : d'abord choisir une lettre.
+      const ditAu = async (bout) => attendre((x) => window.rive.etat().journal.some((l) => l.includes(x)), bout)
+      await toucher('bras:foret')
+      await ditAu('D’abord, je choisis une lettre')
       const adresses = await p.evaluate(() => window.rive.adresses())
       for (const [i, l] of ['lettre.gisele', 'lettre.anatole'].entries()) {
         await p.click(`#sacoche [data-lettre="${l}"]`)
@@ -86,7 +102,14 @@ fs.mkdirSync(dossier, { recursive: true })
         const m = `adresse.${l.slice(7)}`
         if (i === 0) {
           const faux = ['foret', 'alpage', 'montagne', 'observatoire'].find((c) => c !== adresses[l])
+          console.log(await lisible(p, 'rive', 4, 'poteau'))
           await capture('lettre-choisie')
+          // « Revenir » : la lettre retourne dans la sacoche, on revoit la clairière ; puis on la reprend.
+          await p.click('#revenir-de-pres')
+          await pret()
+          verifier((await etat()).choisie === null && (await p.evaluate(() => window.rive.pres())) === null, '« Revenir » : la lettre est remise, la clairière entière')
+          await p.click(`#sacoche [data-lettre="${l}"]`)
+          await lisible(p, 'rive', 4, 'poteau, deuxième fois')
           await toucher(`case:${m}:${faux}`)
           await pret()
           e = await etat()
@@ -98,35 +121,85 @@ fs.mkdirSync(dossier, { recursive: true })
         verifier(e.sait.includes(`chemin.${adresses[l]}`), `le bon bras pour ${l} (${adresses[l]})`)
       }
       verifier(e.joues['chemins-trouves'] === 1, 'les deux chemins trouvés (RE5)')
+      await ditAu('Ce n’est pas le même mot')
+      await ditAu('C’est par là')
+      await ditAu('Et mon autre lettre')
+      await ditAu('Je peux m’asseoir sur le banc')
+      await capture('et-maintenant')
+      await toucher('bras:alpage')
+      await ditAu('C’est trop loin pour ce soir')
       // La lisière et retour.
+      if (retour) {
+        // Guidage : un chemin qui quitte la page se confirme par deux boutons écrits ; on reste.
+        await toucher(retour)
+        await attendre(() => window.rive.etat().boutons.includes('rester'))
+        await capture('quitter-ou-rester')
+        await p.click('#choix-ecrit button[data-choix="rester"]')
+        await pret()
+        e = await etat()
+        verifier(e.montre === 'riviere.rive-est' && !e.fin, 'guidage : « Rester à la halte » garde Plume à la halte')
+      }
+      if (e.train) {
+        poserLeTrain('dist-rive-est')
+        await toucher('train')
+        const c = await cadreDuTrain(p)
+        await c.waitForFunction(() => window.train.etat().billets.length, null, { timeout: 120000 })
+        await jouerLeTrain(p, c, ['moulin', 'rive-est'], { doigt: mobile, captures: dossier })
+        await p.waitForSelector('#cadre-train', { state: 'detached', timeout: 60000 })
+        await pret()
+        e = await etat()
+        verifier(e.montre === 'riviere.rive-est' && !e.fin && e.ouverts.includes('train'), 'le petit train : au moulin et retour, Plume est à la halte')
+        await capture('retour-du-train')
+      }
       await toucher('foret.lisiere')
       await pret()
       e = await etat()
       await capture('lisiere')
       verifier(e.montre === 'foret.lisiere' && e.lieu === 'foret.lisiere', 'à la lisière')
+      console.log(await toucherLesFarces(p, 'rive', { mobile, capture, minimum: 2, lieu: 'lisiere' }))
+      await p.waitForTimeout(3500)
       await toucher('riviere.rive-est')
       await pret()
       // Le banc : le soir.
+      e = await etat()
+      verifier(e.journal.some((l) => l.includes('Je peux m’asseoir sur le banc')) && e.boutons.includes('attendre:soir') && e.boutons.includes('foret.lisiere'), `guidage : après le poteau, Plume dit les choix ouverts, en boutons (${e.boutons})`)
       await toucher('attendre:soir')
       await pret()
       e = await etat()
       await capture('soir')
       verifier(e.moment === 'soir' && e.soir > 0.9, 'le soir est tombé')
       // La station : le mot du professeur, un mauvais mot, puis tempête.
+      await pret()
+      e = await etat()
+      verifier(e.journal.some((l) => l.includes('L’aiguille du baromètre a bougé')), 'guidage : le soir, Plume dit le baromètre')
       await toucher('jouer:le-barometre')
       await lire('mot-du-professeur')
       await pret()
+      console.log(await lisible(p, 'rive', 4, 'baromètre'))
       await capture('barometre')
       await toucher('case:le-barometre:pluie')
       await pret()
       e = await etat()
       verifier(!e.annoncee && e.enCours === 'le-barometre', 'un mauvais mot : on peut retoucher')
       await toucher('case:le-barometre:tempete')
-      await attendre(() => window.rive.etat().bulle && window.rive.etat().margot)
+      // Prévenir Margot (22/12) : elle est au village ; l'enfant touche l'hirondelle de l'abri, puis on voit Margot venir de loin.
+      await pret()
+      await p.waitForTimeout(500)
+      e = await etat()
+      await capture('hirondelle-au-nid')
+      verifier(!e.annoncee && !e.margot && e.ouverts.length === 1, 'Margot n’est pas là : seule l’hirondelle peut aller la chercher')
+      await toucher('case:le-barometre:envoyee')
+      await attendre(() => window.rive.etat().journal.some((l) => l.startsWith('(temps) le vent souffle')))
+      verifier(!(await etat()).annoncee, 'l’hirondelle est partie, rien n’est encore annoncé')
+      await capture('hirondelle-partie')
+      await attendre(() => window.rive.etat().journal.some((l) => l.includes('Là-bas ! La voilà !')))
+      await capture('margot-au-loin')
+      await attendre(() => window.rive.etat().journal.some((l) => l.startsWith('Margot : Une tempête')))
       await capture('margot')
       await attendre(() => window.rive.etat().fin)
       e = await etat()
       await capture('fin')
+      verifier(!e.journal.some((l) => l.startsWith('Barnabé')), 'Barnabé ne parle pas à la halte : il est à la poste (la nuit commence dans sa page)')
       verifier(e.annoncee && e.joues['le-barometre'] === 1, `la tempête annoncée, Margot prévenue (« ${e.finTexte} »)`)
     }
     verifier(!fautes.length, 'aucune erreur dans la page' + (fautes.length ? ' : ' + fautes.join(' | ') : ''))

@@ -11,7 +11,8 @@
 //     de lieu, et Plume arrive par le chemin qui mène, dans le nouveau lieu, au lieu d'où elle vient (`arrivee`).
 // Rien de propre à un lieu : tout est dans les fichiers de lieu. Ne dépend pas d'une page (le robot, la tournée, les
 // tableaux de la tournée s'en servent).
-import { AdditiveBlending, Box3, BoxGeometry, CylinderGeometry, CanvasTexture, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Camera, type Object3D, type Raycaster } from 'three'
+import { AdditiveBlending, Box3, BoxGeometry, CylinderGeometry, CanvasTexture, Group, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Camera, type Object3D, type Raycaster } from 'three'
+import type { Morceau } from './solides'
 
 /** Une boîte du lieu (repère du lieu, mètres) : centre et taille. */
 export interface Zone { centre: [number, number, number]; taille: [number, number, number] }
@@ -27,7 +28,7 @@ export interface Zone { centre: [number, number, number]; taille: [number, numbe
  * Plume s'en va, du lieu où elle attend jusqu'à la sortie (le dernier point est hors de l'image ou sur le seuil).
  * `picto` : un petit signe au-dessus de la zone, seulement quand il faut distinguer deux choix au même endroit.
  */
-export interface Touchable { vers: string; zones?: Zone[]; objets?: string[]; chemin?: [number, number][]; picto?: string }
+export interface Touchable { vers: string; zones?: Zone[]; objets?: string[]; chemin?: [number, number][]; picto?: string; devant?: boolean }
 
 /** Un lieu tel que la tournée le montre. */
 export interface DeclLieu {
@@ -73,6 +74,96 @@ export function rejoindre(lieu: DeclLieu, sorties: { vers?: string; choix?: stri
     t.objets.push(s.zone ? `${s.touche}#${s.zone}` : s.touche)
   }
   return { ...lieu, touchables }
+}
+
+/**
+ * Un chemin qui CONTOURNE ce qui est solide (22/12, règle des traversées : Plume passait dans la cabane du quai, le
+ * réverbère de la boulangerie, la margelle de la fontaine en suivant un chemin tracé à la main). Chaque point du
+ * chemin, sauf le départ et le but, est poussé hors de l'empreinte au sol de chaque morceau solide qui se dresse à
+ * hauteur du corps (du dessus du sol, 8 cm, à 1 m), gonflée de `rayon` (la demi-largeur du personnage). Le chemin
+ * est relu finement, poussé, puis rejalonné au même pas : les petits sauts gardent leur rythme.
+ * `solides` : src/solides.ts (solidesSous). Ce qu'on touche au bout (une porte, une boîte) reste atteignable : le but
+ * ne bouge pas.
+ */
+export function contourner(points: Vector3[], solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon = 0.22): Vector3[] {
+  if (points.length < 2 || !solides.length) return points
+  let long = 0
+  for (let i = 1; i < points.length; i++) long += points[i].distanceTo(points[i - 1])
+  const pas = long / (points.length - 1)
+  const fin = jalonner(points, 0.08)
+  // Les empreintes : chaque morceau, dans le repère de son maillage, s'il se dresse à hauteur du corps.
+  const inv = new Matrix4(), coin = new Vector3()
+  const emp: { inv: Matrix4; m: Matrix4; box: Box3; r: number }[] = []
+  for (const s of solides) {
+    s.mesh.updateWorldMatrix(true, false)
+    const e = s.mesh.matrixWorld.getMaxScaleOnAxis()
+    for (const m of s.morceaux) {
+      let bas = Infinity, haut = -Infinity
+      for (let k = 0; k < 8; k++) {
+        coin.set(k & 1 ? m.box.max.x : m.box.min.x, k & 2 ? m.box.max.y : m.box.min.y, k & 4 ? m.box.max.z : m.box.min.z).applyMatrix4(s.mesh.matrixWorld)
+        bas = Math.min(bas, coin.y); haut = Math.max(haut, coin.y)
+      }
+      if (haut < 0.08 || bas > 1) continue
+      emp.push({ inv: inv.copy(s.mesh.matrixWorld).invert().clone(), m: s.mesh.matrixWorld, box: m.box, r: rayon / e })
+    }
+  }
+  const l = new Vector3()
+  // Un point à l'intérieur d'une empreinte gonflée (de combien il y entre : 0 s'il est libre).
+  const dedans = (p: Vector3): number => {
+    let pire = 0
+    for (const E of emp) {
+      l.copy(p).setY(0.4).applyMatrix4(E.inv)
+      const b = E.box
+      const m = Math.min(l.x - (b.min.x - E.r), b.max.x + E.r - l.x, l.z - (b.min.z - E.r), b.max.z + E.r - l.z)
+      if (m > pire) pire = m
+    }
+    return pire
+  }
+  for (let i = 1; i < fin.length - 1; i++) {
+    const p = fin[i]
+    const avant = p.clone(), gene = dedans(p)
+    if (!gene) continue
+    for (let tour = 0; tour < 4; tour++) {
+      let bouge = false
+      for (const E of emp) {
+        // Dans le repère du maillage ; on suppose son « haut » vertical (meubles et décor sont posés droits).
+        l.copy(p).setY(0.4).applyMatrix4(E.inv)
+        const b = E.box
+        if (l.y < b.min.y - E.r || l.y > b.max.y + E.r) l.y = (b.min.y + b.max.y) / 2
+        const dx0 = l.x - (b.min.x - E.r), dx1 = b.max.x + E.r - l.x, dz0 = l.z - (b.min.z - E.r), dz1 = b.max.z + E.r - l.z
+        if (dx0 <= 0 || dx1 <= 0 || dz0 <= 0 || dz1 <= 0) continue
+        const m = Math.min(dx0, dx1, dz0, dz1)
+        if (m === dx0) l.x -= dx0 + 1e-3; else if (m === dx1) l.x += dx1 + 1e-3; else if (m === dz0) l.z -= dz0 + 1e-3; else l.z += dz1 + 1e-3
+        const y = p.y
+        p.copy(l.applyMatrix4(E.m)).setY(y)
+        bouge = true
+      }
+      if (!bouge) break
+    }
+    // Un passage plus étroit que le personnage (une porte entre deux montants) : pousser hors d'un côté jette dans
+    // l'autre. On ne garde le point déplacé que s'il gêne moins, et sans l'écarter de plus de 40 cm du chemin tracé.
+    if (dedans(p) >= gene || p.distanceTo(avant) > 0.4) p.copy(avant)
+  }
+  // Rejalonner au pas d'origine, en gardant le départ et le but.
+  return jalonner(rejalonner(fin, pas), pas)
+}
+/** Les points d'une ligne, à `pas` m l'un de l'autre le long d'elle (le dernier gardé). */
+function rejalonner(l: Vector3[], pas: number): Vector3[] {
+  const out = [l[0].clone()]
+  let reste = pas
+  for (let i = 1; i < l.length; i++) {
+    let a = l[i - 1].clone()
+    let d = a.distanceTo(l[i])
+    while (d >= reste) {
+      a = a.lerp(l[i], reste / d)
+      out.push(a.clone())
+      d = a.distanceTo(l[i])
+      reste = pas
+    }
+    reste -= d
+  }
+  if (out[out.length - 1].distanceTo(l[l.length - 1]) > 1e-3) out.push(l[l.length - 1].clone())
+  return out
 }
 
 /** Des points de sol rapprochés (`pas` m au plus entre deux) : un petit saut chacun. */
@@ -136,11 +227,21 @@ function bulle(picto: string): Sprite {
 
 interface Cible { t: Touchable; zones: Mesh[]; lueurs: Mesh[]; mats: MeshStandardMaterial[]; bulles: Sprite[] }
 
+/** Le doigt ou la souris : le dernier pointeur posé (la marge du doigt, `aCote`). */
+let dernierPointeur = 'mouse'
+if (typeof addEventListener === 'function') addEventListener('pointerdown', (e) => { dernierPointeur = (e as PointerEvent).pointerType }, true)
+
 /** Ce qui se touche dans le lieu montré : le survol, le toucher. */
 export class Navigation {
   /** Les zones et les lueurs (à mettre dans la scène, dans le repère du lieu). */
   readonly groupe = new Group()
   private cibles: Cible[] = []
+  private static toutes = new Set<Navigation>()
+  constructor() { Navigation.toutes.add(this) }
+  /** Tout ce qui se touche en ce moment dans la page, la première zone de chaque chose (contrôle des cadrages). */
+  static montrees(): { vers: string; zone: Mesh }[] {
+    return [...Navigation.toutes].flatMap((n) => n.cibles.flatMap((c) => (c.zones[0] ? [{ vers: c.t.vers, zone: c.zones[0] }] : [])))
+  }
   private survolee: Cible | null = null
   private teinte = new MeshBasicMaterial({ color: '#FFD873', transparent: true, opacity: 0.22, blending: AdditiveBlending, depthWrite: false })
   private invisible = new MeshBasicMaterial({ visible: false })
@@ -241,7 +342,8 @@ export class Navigation {
   /**
    * Ce que touche le rayon. Sous le doigt, la plus PETITE chose gagne (une boîte aux lettres posée sur le chemin
    * qui ramène à la place : on veut la boîte) ; à taille égale, la plus proche. Né dans la page du village (lot H),
-   * commun depuis la tournée jouable (lot J).
+   * commun depuis la tournée jouable (lot J). Une chose `devant` gagne toujours : une personne derrière sa boîte aux
+   * lettres, qu'on touche pour lui parler (lot JA0).
    */
   toucher(rayon: Raycaster): Touchable | null {
     let mieux: { v: number; d: number; t: Touchable } | null = null
@@ -251,25 +353,64 @@ export class Navigation {
       const z = h.object as Mesh
       z.geometry.computeBoundingBox()
       const t = z.geometry.boundingBox!.getSize(new Vector3()).multiply(z.getWorldScale(new Vector3()))
-      const v = Math.max(t.x, 0.05) * Math.max(t.y, 0.05) * Math.max(t.z, 0.05)
+      const v = c.t.devant ? 0 : Math.max(t.x, 0.05) * Math.max(t.y, 0.05) * Math.max(t.z, 0.05)
       if (!mieux || v < mieux.v - 1e-6 || (Math.abs(v - mieux.v) <= 1e-6 && h.distance < mieux.d)) mieux = { v, d: h.distance, t: c.t }
     }
     return mieux?.t ?? null
   }
 
+  /**
+   * Un DOIGT à côté : la chose dont le cadre à l'écran est à moins de 24 points (22/12, critique CR5 : au téléphone une
+   * chose lointaine, un bout de chemin, n'est haute que de quelques points ; un doigt en couvre 48). À demander en
+   * dernier, quand ni l'utile ni une farce n'est juste sous le doigt. Rien à la souris, qui voit ce qu'elle survole.
+   */
+  aCote(rayon: Raycaster, marge = 24): Touchable | null {
+    if (dernierPointeur === 'mouse' || !rayon.camera) return null
+    const p = rayon.ray.at(1, new Vector3()).project(rayon.camera), ici = { x: (p.x * innerWidth) / 2, y: (p.y * innerHeight) / 2 }
+    let mieux: { d: number; t: Touchable } | null = null
+    const q = new Vector3()
+    for (const c of this.cibles) for (const z of c.zones) {
+      z.updateWorldMatrix(true, false)
+      z.geometry.computeBoundingBox()
+      const b = z.geometry.boundingBox!
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, derriere = false
+      for (let k = 0; k < 8; k++) {
+        z.localToWorld(q.set(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z)).project(rayon.camera)
+        if (q.z > 1) derriere = true
+        const x = (q.x * innerWidth) / 2, y = (q.y * innerHeight) / 2
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y)
+      }
+      if (derriere) continue
+      const d = Math.hypot(Math.max(x0 - ici.x, 0, ici.x - x1), Math.max(y0 - ici.y, 0, ici.y - y1))
+      if (d <= marge && (!mieux || d < mieux.d)) mieux = { d, t: c.t }
+    }
+    return mieux?.t ?? null
+  }
+
+  /** À quelle distance le rayon rencontre une chose touchable (Infinity s'il la manque). */
+  distance(rayon: Raycaster, t: Touchable): number {
+    let d = Infinity
+    for (const c of this.cibles) if (c.t === t) for (const h of rayon.intersectObjects(c.zones, false)) d = Math.min(d, h.distance)
+    return d
+  }
+
   /** Le milieu d'une chose touchable, dans le monde (pour le robot). */
   milieu(vers: string): Vector3 | null {
     const c = this.cibles.find((x) => x.t.vers === vers)
-    const z = c?.zones[0]
-    if (!z) return null
+    return c ? this.centre(c.zones[0]) ?? null : null
+  }
+  private centre(z: Mesh | undefined): Vector3 | undefined {
+    if (!z) return undefined
     z.geometry.computeBoundingBox()
     return z.localToWorld(z.geometry.boundingBox!.getCenter(new Vector3()))
   }
 
   /** Le point de l'écran (pixels) où toucher une chose, s'il est dans l'écran. */
   ecran(vers: string, camera: Camera, canvas: HTMLCanvasElement): { x: number; y: number } | null {
-    const p = this.milieu(vers)?.project(camera)
-    if (!p || Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null
+    // Un même lieu peut se toucher par plusieurs choses (un sentier, une balançoire) : la première qui est dans l'écran.
+    const dedans = (p: Vector3 | undefined) => !!p && Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1 && p.z <= 1
+    const p = this.cibles.filter((c) => c.t.vers === vers).map((c) => this.centre(c.zones[0])?.project(camera)).find(dedans)
+    if (!p) return null
     const r = canvas.getBoundingClientRect()
     return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height }
   }

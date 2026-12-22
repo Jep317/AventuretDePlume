@@ -1,0 +1,63 @@
+// Des boutons écrits pour un vrai choix (règle de Jérémie, 22/12) : quitter un tableau, sauter du temps, choisir
+// entre deux suites. Une rangée de gros boutons en bas de l'image, au-dessus de tout ; le texte vient des fiches
+// quand il y en a (option.bouton). Premier usage : le bateau (qui conduit) ; commun depuis le pont et la poste.
+
+const STYLE = `
+#choix-ecrit { position: fixed; left: 50%; bottom: max(64px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; z-index: 7; width: max-content; max-width: 94vw; }
+#choix-ecrit[hidden] { display: none; }
+#choix-ecrit button { font: 600 20px Andika, sans-serif; padding: 10px 18px; border-radius: 12px; border: 2px solid #7A5230;
+  background: #FFF6E5; color: #3B2A1A; cursor: pointer; box-shadow: 0 3px 0 #7A5230; }
+/* Au téléphone couché : plus bas et moins hauts, pour ne pas couvrir ce qui se touche dans l'image (la coccinelle et le
+   poteau de la halte, 22/12). La page d'essai garde sa barre au-dessous. */
+@media (max-height: 480px) {
+  #choix-ecrit { bottom: 50px; gap: 10px; }
+  .enchaine #choix-ecrit { bottom: max(10px, env(safe-area-inset-bottom)); }
+  #choix-ecrit button { font-size: 17px; padding: 5px 14px; }
+}
+#choix-ecrit button:active { transform: translateY(2px); box-shadow: 0 1px 0 #7A5230; }
+`
+
+let boite: HTMLDivElement | null = null
+let fermer: ((id: string | null) => void) | null = null
+
+function monter(): HTMLDivElement {
+  if (boite) return boite
+  const s = document.createElement('style')
+  s.textContent = STYLE
+  document.head.append(s)
+  boite = document.createElement('div')
+  boite.id = 'choix-ecrit'
+  boite.hidden = true
+  document.body.append(boite)
+  return boite
+}
+
+export interface Option { id: string; texte: string }
+
+/**
+ * Montre les boutons ; la promesse rend l'id touché. `cacherBoutons()` les retire sans choix (la page a reçu un toucher
+ * dans l'image qui vaut une des options) : la promesse rend alors `null`.
+ */
+export function montrerBoutons(options: Option[]): Promise<string | null> {
+  const b = monter()
+  fermer?.(null)
+  b.innerHTML = ''
+  return new Promise((rendre) => {
+    fermer = (id) => { b.hidden = true; b.innerHTML = ''; fermer = null; rendre(id) }
+    for (const o of options) {
+      const e = document.createElement('button')
+      e.type = 'button'
+      e.dataset.choix = o.id
+      e.textContent = o.texte
+      e.onclick = (ev) => { ev.stopPropagation(); fermer?.(o.id) }
+      b.append(e)
+    }
+    b.hidden = false
+  })
+}
+export function cacherBoutons(): void { fermer?.(null) }
+/** Ce que les boutons (ou, sur la page d'essai, la barre) couvrent en bas de l'image (points) : la caméra n'y met rien
+ *  d'utile (src/camera.ts). */
+export const hautDesBoutons = () => (boutonsVisibles() ? innerHeight - boite!.getBoundingClientRect().top : document.querySelector<HTMLElement>('#barre')?.offsetHeight ?? 0)
+export const boutonsVisibles = () => !!boite && !boite.hidden

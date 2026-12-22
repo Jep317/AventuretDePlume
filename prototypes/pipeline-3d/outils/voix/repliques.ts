@@ -1,0 +1,42 @@
+// Écrit la liste des répliques à fabriquer (qui, texte, émotion, réglage Chatterbox) pour outils/voix.
+// Lancer (racine du dépôt) : npx tsx prototypes/pipeline-3d/outils/voix/repliques.ts /tmp/lignes.json
+import { writeFileSync } from 'node:fs'
+import { AVENTURE } from '../../../../src/adventure/histoire'
+import * as PROLOGUE from '../../../../src/adventure/histoire/prologue'
+import * as PONT from '../../../../src/adventure/histoire/pont'
+import * as RIVE from '../../../../src/adventure/histoire/rive-est'
+import * as TEMPETE from '../../../../src/adventure/histoire/tempete'
+import * as SOCLE_ANNEXES from '../../src/annexes.textes'
+import * as FIN_JOURNEE from '../../src/fin-journee.textes'
+import * as MOT_DOUX from '../../src/mot-doux.textes'
+import * as ETOILES from '../../src/etoiles.textes'
+import * as PANNEAUX from '../../src/panneaux.textes'
+import * as PELOTES from '../../src/pelotes.textes'
+import * as ATTENTE from '../../src/attente.textes'
+import * as POTEAU from '../../src/poteau.textes'
+import * as THEATRE from '../../src/theatre.textes'
+import * as GOUTER from '../../src/gouter.textes'
+import * as ARDOISE from '../../src/ardoise.textes'
+import * as DROLE from '../../src/drole.textes'
+import { CARACTERES } from '../../../../src/adventure/histoire/caracteres'
+import { reglageVoix, type Emotion } from '../../../../src/adventure/noyau/emotions'
+
+{
+  const sortie = process.argv[2] ?? 'lignes.json'
+  const car = new Map(CARACTERES.map((c) => [c.id, c]))
+  const vu = new Map<string, { qui: string; texte: string; emotion?: Emotion }>()
+  const fouiller = (x: unknown): void => {
+    if (Array.isArray(x)) { x.forEach(fouiller); return }
+    if (!x || typeof x !== 'object') return
+    const o = x as Record<string, unknown>
+    if (typeof o.qui === 'string' && typeof o.texte === 'string') vu.set(o.qui + '|' + o.texte, { qui: o.qui, texte: o.texte, emotion: o.emotion as Emotion | undefined })
+    Object.values(o).forEach(fouiller)
+  }
+  fouiller(AVENTURE)
+  // Les répliques dites hors des moments (arrivées dans un lieu, indices) : tout ce que les fiches exportent.
+  for (const m of [PROLOGUE, PONT, RIVE, TEMPETE]) fouiller(Object.values(m))
+  // Les jeux annexes (hors du moteur) : le socle, puis un fichier de textes par jeu.
+  for (const m of [SOCLE_ANNEXES, FIN_JOURNEE, MOT_DOUX, ETOILES, PANNEAUX, PELOTES, THEATRE, ATTENTE, GOUTER, ARDOISE, POTEAU, DROLE]) fouiller(Object.values(m))
+  const lignes = [...vu.values()].map((l) => ({ ...l, reglage: reglageVoix(car.get(l.qui), l.emotion), timbre: car.get(l.qui)?.voix.timbre }))
+  writeFileSync(sortie, JSON.stringify({ lignes, caracteres: CARACTERES.map((c) => ({ id: c.id, nom: (c as { nom?: string }).nom, voix: c.voix })) }, null, 1))
+}
