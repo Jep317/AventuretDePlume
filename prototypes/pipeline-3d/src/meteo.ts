@@ -143,7 +143,10 @@ export class Meteo {
   private readonly r = hasard(97)
   private readonly sens = new Vector3()
 
-  constructor(readonly R: Rendu, o: { cap?: number; gouttes?: number } = {}) {
+  /** `lueur` : de combien la nuit est moins noire ici (0 à 0,3 ; lot CR3 : la nuit de tempête jouée, « un peu moins noire »). */
+  private readonly lueur: number
+  constructor(readonly R: Rendu, o: { cap?: number; gouttes?: number; lueur?: number } = {}) {
+    this.lueur = o.lueur ?? 0
     const m = R.monde
     this.cap = o.cap ?? 0.6
     this.fond = (m.background as Color)?.isColor ? (m.background as Color).clone() : new Color('#CFE7F3')
@@ -292,7 +295,7 @@ export class Meteo {
     for (const x of this.lumieres) {
       const soleil = !!x.l.isDirectionalLight
       const jour = 1 - couvert * (soleil ? 0.55 : 0.15)
-      const noir = 1 - nuit * (soleil ? 0.86 : 0.66)
+      const noir = 1 - nuit * ((soleil ? 0.86 : 0.66) - this.lueur)
       x.l.intensity = x.force * jour * noir
       x.l.color.copy(x.couleur).lerp(LUNE, nuit * 0.8)
       if (x.sol && x.l.groundColor) x.l.groundColor.copy(x.sol).lerp(SOL, nuit * 0.8)

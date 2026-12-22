@@ -21,8 +21,9 @@ export interface Scene {
   regler(e: Record<string, unknown>): void | Promise<void>
   /** Mettre en scène un pas « temps » du moteur ; tenu quand c'est fini (par défaut : un temps court). */
   temps?(montre: string): Promise<void>
-  /** L'enfant fait le geste demandé sur `sur` (l'ancre du moteur) ; rend l'issue. */
-  geste?(sur: string): Promise<string>
+  /** L'enfant fait le geste demandé sur `sur` (l'ancre du moteur) ; rend l'issue. `texte` : l'écrit à lire pendant le
+   *  geste, s'il y en a un (le nœud d'Ondine) : la page l'écrit en grand. */
+  geste?(sur: string, texte?: string): Promise<string>
   /** Qui parle (null : personne) : la page anime sa bouche ou un petit geste. */
   parle?(qui: string | null): void
   /** L'enfant a-t-il la main (la poste, entre deux veilles) ? Les farces du lieu ne s'ouvrent qu'alors (lot F5 des farces :
@@ -31,6 +32,8 @@ export interface Scene {
   /** Ce que la page du moteur écoute (la poste : un portrait posé, la porte touchée). */
   surPlacer?: (aide: string, lieu: string | null) => boolean
   surPorte?: () => void
+  /** La poste : l'enfant touche le plan du mur (la page du moteur ouvre le grand plan à lire). */
+  surPlan?: () => void
   // Les lieux de plein air (la montée, lot JLM : src/lieu-pilote.ts) :
   /** Plume arrive par la sortie `depuis` (le lieu d'où elle vient), ou paraît à sa place d'attente. */
   arriver?(depuis: string | null): Promise<void>
@@ -63,8 +66,9 @@ export function piloter(s: Scene): void {
 export const attendre = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000))
 
 let boite: HTMLDivElement | null = null
-/** Une petite légende posée en haut de l'image pendant un geste (les étapes d'Ondine…) ; null : l'enlever. */
-export function legende(texte: string | null): void {
+/** Une petite légende posée en haut de l'image pendant un geste (les étapes d'Ondine…) ; null : l'enlever.
+ *  `aLire` : c'est un écrit que l'enfant doit lire (28 points au moins sur un téléphone couché, règle du carnet). */
+export function legende(texte: string | null, aLire = false): void {
   if (!boite) {
     boite = document.createElement('div')
     Object.assign(boite.style, { position: 'fixed', left: '50%', transform: 'translateX(-50%)', top: 'max(10px, env(safe-area-inset-top))', zIndex: '6', maxWidth: 'min(620px, calc(100% - 40px))',
@@ -73,6 +77,8 @@ export function legende(texte: string | null): void {
   }
   boite.hidden = !texte
   boite.textContent = texte ?? ''
+  boite.style.font = aLire ? '600 clamp(20px, 6.8vh, 34px)/1.2 Andika, system-ui, sans-serif' : '600 clamp(14px, 2.4vmin, 18px) Andika, system-ui, sans-serif'
+  boite.style.maxWidth = aLire ? 'min(880px, calc(100% - 24px))' : 'min(620px, calc(100% - 40px))'
 }
 /** Où est un point du monde à l'écran (pixels de la page), pour le robot. */
 export function aLEcran(p: Vector3, camera: Camera, canvas: HTMLElement): [number, number] {

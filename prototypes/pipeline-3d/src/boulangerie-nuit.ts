@@ -16,6 +16,7 @@ import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import { Maintenir } from './maintenir'
 import { aLEcran, legende, PILOTEE, piloter, quand, surObjets } from './pilote'
+import { equipeDeNuit } from './equipe-nuit'
 import './page.css'
 
 const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/boulangerie_*.glb', '../modele/objets/ile_reliefs.glb', '../modele/objets/quai_{reverbere,banc,tonneau}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -86,10 +87,11 @@ function ambiance(matin: boolean): void {
   R.monde.fog = new Fog(matin ? ciel : '#2A3756', matin ? 18 : 16, matin ? 70 : 85)
   lumieres.hemi!.color.set(matin ? '#E8EEF2' : '#6F83B0')
   lumieres.hemi!.groundColor.set(matin ? '#8A8478' : '#2A2730')
-  lumieres.hemi!.intensity = matin ? 1.0 : 0.38
-  lumieres.amb!.intensity = matin ? 0.25 : 0.12
+  // (lot CR3 : la nuit un peu moins noire, 0,38 → 0,52 et 0,12 → 0,2)
+  lumieres.hemi!.intensity = matin ? 1.0 : 0.52
+  lumieres.amb!.intensity = matin ? 0.25 : 0.2
   lumieres.soleil!.color.set(matin ? '#F2EEE6' : '#9FB4E0')          // la lune, voilée, ou le jour blanc du matin
-  lumieres.soleil!.intensity = matin ? 1.5 : 0.45
+  lumieres.soleil!.intensity = matin ? 1.5 : 0.6
   lumieres.lampe!.intensity = matin ? 0.4 : 0.12
   lueurs.visible = !matin
   for (const f of feux) f.visible = !matin
@@ -267,6 +269,7 @@ const VUES: Record<string, [number[], string, number?]> = {
   poulie: [[2.9, 1.7, 4.8, 0.6, 1.55, 0.3], 'La poulie de l\'étage et la palette où l\'on pose les sacs', 50],
   charrette: [[3.6, 1.5, 2.6, 2.6, 0.5, 0.8], 'La charrette du meunier, six sacs de farine sous la bâche', 45],
   rue: [[4.4, 2.0, 5.6, -1.2, 1.5, -1.5], 'La rue : le caniveau qui déborde, la gouttière, le réverbère', 55],
+  equipe: [[-0.75, 1.35, 4.5, -0.75, 0.8, 0.5], 'La nuit de tempête : Plume et son équipe devant la boulangerie', 45],
 }
 function cadrer(nom: string): void {
   const [v, , fov] = VUES[nom] ?? VUES.large
@@ -275,8 +278,13 @@ function cadrer(nom: string): void {
   document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((x) => x.classList.toggle('actif', x.dataset.vue === nom))
 }
 
+// ─── L'équipe de la veille (lot CR3) : ceux que l'enfant a posés à la boulangerie, sur le trottoir, de part et d'autre de Plume ──
+const equipe = equipeDeNuit(R, [{ en: [-0.45, 0.8], lacet: -1.0 }, { en: [-1.9, 0.8], lacet: 1.0 }, { en: [0.2, 0.95], lacet: -1.0 }, { en: [-2.85, 1.1], lacet: 1.1 }, { en: [1.3, 1.0], lacet: -1.1 }],
+  { lampe: [-0.7, 1.9, 1.9], force: 3, portee: 7, regard: () => plume.versMonde(plume.position('head')) })
+
 let horloge = 0
 function poser(t: number): void {
+  equipe.image(t, Math.max(0, Math.min(0.2, t - horloge)))
   horloge = t
   plume.mouvoir(t)
   plume.poserPieds()
@@ -348,14 +356,18 @@ function fenetreCuisine(): Mesh {
 const pauseB = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000 * (params.has('vite') ? 0.15 : 1)))
 if (PILOTEE) {
   piloter({
-    regler(e) {
+    async regler(e) {
       tenus.clear(); tenue = 0
       etat(e.moment === 'nuit' ? 'claquent' : e.bilan === 'protege' ? 'matin-sauve' : 'matin-abime')
       cadrer('large')
+      equipe.regler(e.moment === 'nuit')
+      if (e.moment === 'nuit') await equipe.montrer((e.aides as string[] | undefined) ?? [])
     },
     async temps(montre) {
-      if (montre.startsWith('dans la nuit')) { cadrer('large'); await pauseB(2.2) } else await pauseB(1.4)
+      // Le lieu dans la tempête, puis Plume et son équipe de près : on voit qui est venu.
+      if (montre.startsWith('dans la nuit')) { cadrer('large'); await pauseB(2.2); cadrer('equipe'); await pauseB(1.2) } else await pauseB(1.4)
     },
+    parle(qui) { equipe.parle(qui) },
     async geste() {
       cadrer('volets')
       for (const k of ['cg', 'cd']) tenus.add(k)
@@ -375,11 +387,11 @@ if (PILOTEE) {
       etatVolets = { ...etatVolets, cg: 'ferme', cd: 'ferme' }
       tenus.clear(); tenue = 0
       legende(null)
-      await pauseB(1.2)
-      cadrer('large')
+      cadrer('equipe')
+      await pauseB(1.4)
       return 'fait'
     },
-    etat: () => ({ etat: etatCourant, volets: etatVolets, tenue }),
+    etat: () => ({ etat: etatCourant, volets: etatVolets, tenue, equipe: equipe.presents }),
     ecran: () => aLEcran(fenetreCuisine().position, R.camera, $('#vue')),
   })
 }
