@@ -6269,5 +6269,65 @@
   },
   "exag": 0.64,
   "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Margot est au village, elle ne m’entend pas. Et si l’hirondelle de l’abri allait la chercher ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Vole, petite hirondelle ! Ramène Margot !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "Là-bas ! La voilà !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "Margot ! Le baromètre annonce une tempête !",
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "L’hirondelle est dans son nid, sur le toit de l’abri.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Elle vole vite ! Il faut l’envoyer chercher Margot.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "exag": 0.59,
+  "cfg": 0.55
  }
 ]

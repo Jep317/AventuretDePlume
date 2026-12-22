@@ -6389,5 +6389,168 @@
    "nom": "fierte",
    "force": 2
   }
+ },
+ "def197e6": {
+  "qui": "plume",
+  "texte": "Margot est au village, elle ne m’entend pas. Et si l’hirondelle de l’abri allait la chercher ?",
+  "fichier": "def197e6.mp3",
+  "sim": 0.95,
+  "entendu": "Margot est au village, elle ne m'entend pas.  Et si l'irondale de l'abri allait la chercher ?",
+  "duree": 5.08,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8c05717e": {
+  "qui": "plume",
+  "texte": "Vole, petite hirondelle ! Ramène Margot !",
+  "fichier": "8c05717e.mp3",
+  "sim": 0.4,
+  "entendu": "Voil petit Tyrandelle, ramène Margot.",
+  "duree": 3.92,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "a10e4f2c": {
+  "qui": "plume",
+  "texte": "Là-bas ! La voilà !",
+  "fichier": "a10e4f2c.mp3",
+  "sim": 1.0,
+  "entendu": "Là-bas. Là-voilà.",
+  "duree": 2.92,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "ffda7f66": {
+  "qui": "plume",
+  "texte": "Margot ! Le baromètre annonce une tempête !",
+  "fichier": "ffda7f66.mp3",
+  "sim": 1.0,
+  "entendu": "Margot, le baromètre annonce une tempête.",
+  "duree": 3.6,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ },
+ "f1d06d17": {
+  "qui": "plume",
+  "texte": "L’hirondelle est dans son nid, sur le toit de l’abri.",
+  "fichier": "f1d06d17.mp3",
+  "sim": 0.87,
+  "entendu": "Yirondel est dans son nid sur le toit de l'abri.",
+  "duree": 3.6,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "57c215b1": {
+  "qui": "plume",
+  "texte": "Elle vole vite ! Il faut l’envoyer chercher Margot.",
+  "fichier": "57c215b1.mp3",
+  "sim": 1.0,
+  "entendu": "Elle vole vite, il faut l'envoyer chercher Margot.",
+  "duree": 2.6,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "2b20597b": {
+  "qui": "hector",
+  "texte": "Ton histoire n’est pas finie, petite chouette. On continue ?",
+  "fichier": "2b20597b.mp3",
+  "sim": 1.0,
+  "entendu": "Ton histoire n'est pas finie. Petite chouette. On continue.",
+  "duree": 3.96,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "3442fc70": {
+  "qui": "hector",
+  "texte": "Le rideau est prêt, petite chouette. On joue encore ?",
+  "fichier": "3442fc70.mp3",
+  "sim": 1.0,
+  "entendu": "Le rideau est prêt. Petite chouette. On joue encore ?",
+  "duree": 3.68,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "09c9a469": {
+  "qui": "lucien",
+  "texte": "Hein ? Quoi ? C’est déjà le matin ?",
+  "fichier": "09c9a469.mp3",
+  "sim": 0.92,
+  "entendu": "Quoi ? C'est déjà le matin ?",
+  "duree": 2.36,
+  "exag": 0.79,
+  "cfg": 0.24,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "réveillé en sursaut"
+  }
+ },
+ "0459310f": {
+  "qui": "milo",
+  "texte": "Hector ! C’est fini ! Tu peux te relever !",
+  "fichier": "0459310f.mp3",
+  "sim": 0.88,
+  "entendu": "Héctor, c'est fini. Tu peux te revoir.",
+  "duree": 4.16,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "59dfec2f": {
+  "qui": "plume",
+  "texte": "La poste n’est pas loin. On y va !",
+  "fichier": "59dfec2f.mp3",
+  "sim": 1.0,
+  "entendu": "La poste n'est pas loin. On y va !",
+  "duree": 3.4,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "8ca10af5": {
+  "qui": "plume",
+  "texte": "Ma sacoche est prête. Et toi ?",
+  "fichier": "8ca10af5.mp3",
+  "sim": 1.0,
+  "entendu": "Ma sacoche est prête. Et toi ?",
+  "duree": 3.32,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
  }
 }
