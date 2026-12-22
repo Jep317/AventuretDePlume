@@ -607,7 +607,7 @@ async function arriveeAuPort(n: number): Promise<void> {
   // Margot descend de sa caisse en sautillant vers Plume.
   const mi = surCaisse.clone().lerp(placeMargot, 0.55)
   mi.y = 0
-  await deplacer(M, { s: new Sautiller([surCaisse.clone(), mi, placeMargot.clone()], { ...PETIT, hauteur: 0.1 }), t: 0 })
+  await deplacer(M, { s: new Sautiller([surCaisse.clone(), mi, placeMargot.clone()], { ...PETIT, hauteur: 0.1 }, 0.08, vieMargot), t: 0 })
   encore(n)
   tourner(M, lacetMargot)
   await attendre(0.3)

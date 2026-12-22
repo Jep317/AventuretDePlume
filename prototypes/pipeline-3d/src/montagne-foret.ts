@@ -21,7 +21,9 @@ import { PANCARTE_JARDIN, RAVIN } from './passages.textes'
 import type { Paroles } from './pilote'
 import { octets, rendu } from './rendu'
 import type { Ressources } from './tableau'
-import { dureeSaut, sauter, Sautiller, VIF, Vivant, vivre, type FormeSaut } from './vie'
+import { dureeSaut, sauter, VIF, Vivant, vivre, type FormeSaut } from './vie'
+import type { Trajet } from './envolee'
+import { aPied } from './marche'
 import LIEU from '../scene/murmures.lieu.json'
 import './page.css'
 import './gestes-pont.css'
@@ -80,14 +82,14 @@ const FOUGERES = new Vector3(cache[0] + 1.5, y(cache[0] + 1.5, cache[1] + 0.7), 
 let lacetPepin = 0
 /** Ce qu'il joue (un geste, de l'instant `de` à `a` en secondes) et où il va. */
 let joue: { nom: string; de: number; a: number; t: number; fin: () => void } | null = null
-let trajet: { s: Sautiller; t: number; fin: () => void } | null = null
+let trajet: { s: Trajet; t: number; fin: () => void } | null = null
 let glisse: { de: Vector3; a: Vector3; d: number; t: number; fin: () => void } | null = null
 /** Le geste reste sur sa dernière image jusqu'au suivant (en boule, il y reste). */
 const geste = (nom: string, de: number, a: number) => new Promise<void>((fin) => (joue = { nom, de, a, t: 0, fin }))
 const courir = (vers: Vector3) => new Promise<void>((fin) => {
   joue = null
   const pts = jalonner([pepin.racine.position.clone(), vers.clone()], 0.3).map((p) => p.setY(y(p.x, p.z)))
-  trajet = { s: new Sautiller(pts, VIF, 0), t: 0, fin }
+  trajet = { s: aPied(pts, pepin, viePepin, VIF, 0), t: 0, fin }
 })
 /** Le bond, en boule, pour entrer dans le tronc ou en sortir. */
 const bondir = (de: Vector3, a: Vector3, d: number) => new Promise<void>((fin) => (glisse = { de, a, d, t: 0, fin }))

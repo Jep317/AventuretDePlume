@@ -37,7 +37,7 @@ import { octets, rendu } from './rendu'
 import { avantLaCasquette } from './vestiaire'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
-import { montrerVers, Sautiller, tourner, Vivant, vivre } from './vie'
+import { montrerVers, PETIT, Sautiller, tourner, Vivant, vivre } from './vie'
 import { Voix } from './voix'
 import './page.css'
 import { depart, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
@@ -282,7 +282,7 @@ const repos = {
   },
 }
 /** Plume sautille par ces points ; tenu à l'arrivée. */
-const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: new Sautiller(points), t: 0, tenir } })
+const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: new Sautiller(points, PETIT, 0.08, viePlume), t: 0, tenir } })
 
 // ─── Ce qui brille (la cible d'une consigne) ; plus de doigt qui la tapote (Jérémie, 21/12 : trop gros indice) ───
 let brillent: MeshStandardMaterial[] = []

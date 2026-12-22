@@ -1,15 +1,18 @@
 // Le banc des mouvements (22/12, Jérémie : « je veux visualiser tout ça ») : un pré, un oiseau (Plume), une souris (Mila),
 // une grande (Rosalie), un castor (Firmin). Chacun fait sa promenade en boucle ; « Avant » rejoue les petits sauts raides
 // d'avant pour tout le monde, « Après » la marche et les sauts du corps entier (src/marche.ts). Hors de l'histoire.
-import { Color, Mesh, MeshStandardMaterial, PerspectiveCamera, CircleGeometry, Vector3 } from 'three'
+// Lot 2 (22/12) : « Avant » éteint aussi le vol lié aux ailes, le buste qui accompagne la main et les demi-tours à petits
+// pas (NATUREL) ; « Demi-tours » fait faire des allers-retours, « Prendre la pomme » fait tendre la main à chacun, et un
+// bouton par personnage approche la caméra.
+import { Color, Mesh, MeshStandardMaterial, PerspectiveCamera, CircleGeometry, SphereGeometry, Vector3 } from 'three'
 import { avance, enRoute, type Trajet } from './envolee'
 import { jalonner } from './navigation'
 import { NOM_HEROS } from './heros'
-import type { Personnage } from './personnage'
+import { NATUREL, type Cote, type Personnage } from './personnage'
 import { rochers, semer, touffes } from './relief'
 import { octets, rendu } from './rendu'
 import { Tableau, type Ressources } from './tableau'
-import { Sautiller, VIF, Vivant, vivre } from './vie'
+import { Sautiller, tourner, VIF, Vivant, vivre } from './vie'
 
 const GLB = import.meta.glob('../modele/{plume,firmin,mila,rosalie}/*.glb', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const PNG = import.meta.glob('../modele/{plume,firmin,mila,rosalie}/*.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -41,7 +44,7 @@ const B = (id: string) => T.persos.get(id)!
 const vies = new Map<Personnage, Vivant>(Object.keys(QUI).map((id, i) => [B(id), new Vivant(B(id), { graine: 5 + 6 * i, calme: 9 })]))
 
 // ─── Les réglages de la page ───
-let apres = true, vole = false, lent = false
+let apres = true, vole = false, lent = false, allerRetour = false, prendre = false, suivi: string | null = null
 const barre = document.querySelector('#qui')!
 function bouton(texte: () => string, appuye: () => boolean, clic: () => void): void {
   const x = document.createElement('button')
@@ -51,21 +54,63 @@ function bouton(texte: () => string, appuye: () => boolean, clic: () => void): v
   peindre()
   barre.append(x)
 }
-bouton(() => 'Avant', () => !apres, () => { apres = false })
-bouton(() => 'Après', () => apres, () => { apres = true })
+const naturel = () => { NATUREL.buste = NATUREL.vol = NATUREL.demiTour = apres }
+bouton(() => 'Avant', () => !apres, () => { apres = false; naturel() })
+bouton(() => 'Après', () => apres, () => { apres = true; naturel() })
 bouton(() => `${NOM_HEROS} vole`, () => vole, () => { vole = !vole })
+bouton(() => 'Demi-tours', () => allerRetour, () => { allerRetour = !allerRetour; prendre = false })
+bouton(() => 'Prendre la pomme', () => prendre, () => { prendre = !prendre; for (const e of etats.values()) e.geste = 0 })
 bouton(() => 'Au ralenti', () => lent, () => { lent = !lent })
+// La caméra : tout le monde, ou l'un d'eux de près (chaque appui passe au suivant).
+const VUES: (string | null)[] = [null, ...Object.keys(QUI)]
+bouton(() => (suivi ? `De près : ${suivi === 'plume' ? NOM_HEROS : QUI[suivi].nom}` : 'Vue : tous'), () => !!suivi, () => { suivi = VUES[(VUES.indexOf(suivi) + 1) % VUES.length] })
 
 // ─── Les promenades ───
-interface Etat { etape: number; pause: number; tr: { s: Trajet; t: number; neuf: boolean } | null; lacet: number }
-const etats = new Map<string, Etat>(Object.keys(QUI).map((id) => [id, { etape: 0, pause: 0.6, tr: null, lacet: 0 }]))
+interface Etat { etape: number; pause: number; tr: { s: Trajet; t: number; neuf: boolean } | null; lacet: number; geste: number; fois: number }
+const etats = new Map<string, Etat>(Object.keys(QUI).map((id) => [id, { etape: 0, pause: 0.6, tr: null, lacet: 0, geste: 0, fois: 0 }]))
 function partir(id: string, e: Etat): void {
   const b = B(id), tour = QUI[id].tour
-  e.etape = (e.etape + 1) % tour.length
+  // Demi-tours : des allers-retours entre deux points, pour repartir chaque fois dans son dos.
+  e.etape = allerRetour ? (e.etape === 0 ? 2 : 0) : (e.etape + 1) % tour.length
   const pts = jalonner([b.racine.position.clone(), new Vector3(tour[e.etape][0], 0, tour[e.etape][1])], 0.4)
-  // Avant : tout le monde en petits sauts, tourné d'un coup à chaque saut (Plume volait déjà).
-  const s = apres || (id === 'plume' && vole) ? enRoute(pts, b, vies.get(b)!, { vole: id === 'plume' && vole }) : new Sautiller(pts, VIF, 0.03)
+  // `#avant=sauts` : les petits sauts raides d'avant le lot 1, pour tout le monde.
+  const s = apres || !VIEUX_SAUTS || (id === 'plume' && vole) ? enRoute(pts, b, vies.get(b)!, { vole: id === 'plume' && vole }) : new Sautiller(pts, VIF, 0.03)
   e.tr = { s, t: 0, neuf: apres }
+}
+const VIEUX_SAUTS = new URLSearchParams(location.hash.slice(1)).get('avant') === 'sauts'
+
+// ─── Prendre la pomme : la main va la chercher (devant en bas, de côté, loin devant), la rapporte, et recommence ───
+const POMMES = new Map<string, Mesh>(Object.keys(QUI).map((id) => {
+  const m = new Mesh(new SphereGeometry(1, 20, 14), new MeshStandardMaterial({ color: '#D8402F', roughness: 0.55 }))
+  m.castShadow = true
+  m.visible = false
+  R.monde.add(m)
+  return [id, m]
+}))
+const lisse = (u: number) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x) }
+const OU: [number, number, number][] = [[0.25, -0.5, 0.82], [0.75, 0.25, 0.6], [0.1, 0.05, 1], [0.35, -0.8, 0.5]]
+const CYCLE = 3.4
+function tendre(id: string, e: Etat, dt: number): void {
+  const b = B(id), pomme = POMMES.get(id)!
+  e.geste += dt
+  if (e.geste >= CYCLE) { e.geste -= CYCLE; e.fois++ }
+  const c: Cote = e.fois % 2 ? 'R' : 'L', s = c === 'L' ? 1 : -1, br = b.fiche.bras[c]
+  const d = (x: number[], y: number[]) => Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2])
+  const L = d(br.epaule, br.coude) + d(br.coude, br.poignet), r = 0.11 * L + 0.012
+  const o = OU[e.fois % OU.length], dir = new Vector3(s * o[0], o[1], o[2]).normalize()
+  const cible = new Vector3(...br.epaule).addScaledVector(dir, 1.2 * L)
+  // 0 à 1 s : la main y va ; jusqu'à 1,5 s : elle la tient ; jusqu'à 2,6 s : elle la rapporte devant elle.
+  const t = e.geste, va = lisse(t / 1) * (1 - lisse((t - 1.5) / 1.1)), tenue = t > 1.15
+  const libre = b.mainLibre(c)
+  if (va > 0.001) {
+    const paume = cible.clone().addScaledVector(dir, -r * 0.8)
+    b.poserMain(c, libre.centre.clone().lerp(paume, va), libre.repere.clone().slerp(b.repereMain(dir, new Vector3(-s * 0.3, -1, 0.2)), va), libre.coude.clone().lerp(new Vector3(s * 0.7, -0.6, -0.3), va).normalize())
+    b.racine.updateMatrixWorld(true)
+  }
+  pomme.visible = t < 2.6
+  pomme.scale.setScalar(r)
+  const main = b.paume(c)
+  pomme.position.copy(b.versMonde(tenue ? main.centre.clone().addScaledVector(main.normale, r) : cible.clone()))
 }
 
 let horloge = 0, pres = false
@@ -82,11 +127,22 @@ function image(dt: number): void {
       e.lacet = a.lacet
       accroupi = a.accroupi
       if (a.fini) { e.pause = 1.1; e.tr = null }
-    } else if ((e.pause -= dt) <= 0) partir(id, e)
+    } else if (prendre) e.lacet = tourner(e.lacet, 0, dt, 5)          // face à nous, pour qu'on voie la main
+    else if ((e.pause -= dt) <= 0) partir(id, e)
     b.racine.rotation.y = e.lacet
     b.racine.updateMatrixWorld(true)
     vie.image(dt)
     vivre(b, vie, { t: horloge, regard: e.tr ? b.versMonde(new Vector3(0, b.fiche.taille * 0.8, 3)) : cam.position, humeur: { content: 0.8 }, plus: accroupi > 0 ? [{ nom: 'accroupir', u: accroupi }] : [] })
+    if (prendre && !e.tr) tendre(id, e, dt)
+    else POMMES.get(id)!.visible = false
+  }
+  // De près : la caméra suit celui qu'on a choisi, seul dans l'image (les autres passeraient devant lui).
+  for (const id of Object.keys(QUI)) { const v = !suivi || suivi === id; B(id).racine.visible = v; if (!v) POMMES.get(id)!.visible = false }
+  if (suivi) {
+    const b = B(suivi), p = b.racine.position, T = b.fiche.taille
+    cam.position.set(p.x + 0.8 * T, 0.75 * T + 0.2, p.z + 2.4 * T + 0.5)
+    cam.lookAt(p.x, 0.5 * T, p.z)
+    return
   }
   const large = pres ? 1 : Math.max(1, 1.25 / cam.aspect)
   cam.position.copy(oeil).multiplyScalar(large)
@@ -102,8 +158,10 @@ R.renderer.setAnimationLoop(boucle)
 declare global { interface Window { banc: unknown } }
 window.banc = {
   figer: () => R.renderer.setAnimationLoop(null),
-  regler: (o: { apres?: boolean; vole?: boolean }) => { apres = o.apres ?? apres; vole = o.vole ?? vole },
+  regler: (o: { apres?: boolean; vole?: boolean; allerRetour?: boolean; prendre?: boolean; suivi?: string | null }) => { apres = o.apres ?? apres; vole = o.vole ?? vole; allerRetour = o.allerRetour ?? allerRetour; prendre = o.prendre ?? prendre; if (o.suivi !== undefined) suivi = o.suivi; naturel() },
   avancer: (s: number) => { for (let t = 0; t < s; t += 1 / 60) image(1 / 60); R.renderer.render(R.monde, cam) },
   cadrer: (id: string, d = 2.2, angle = 0.9) => { const b = B(id), p = b.racine.position, a = b.racine.rotation.y + angle; pres = true; oeil.set(p.x + d * Math.sin(a), 0.7, p.z + d * Math.cos(a)); vise.set(p.x, b.fiche.taille * 0.45, p.z) },
   manque: (id: string) => B(id).manque,
+  os: (id: string, nom: string) => B(id).position(nom).toArray(),
+  etat: (id: string) => { const e = etats.get(id)!; return { t: e.tr?.t ?? null, duree: e.tr?.s.duree ?? null, pause: e.pause, geste: e.geste, y: B(id).racine.position.y } },
 }
