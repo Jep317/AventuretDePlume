@@ -7938,5 +7938,162 @@
    "nom": "joie",
    "force": 2
   }
+ },
+ "d35868c2": {
+  "qui": "hector",
+  "texte": "Le menu reste écrit pour la journée. C’est la règle.",
+  "fichier": "d35868c2.mp3",
+  "sim": 1.0,
+  "entendu": "Le menu reste écrit pour la journée. C'est la règle.",
+  "duree": 3.24,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  }
+ },
+ "22bf9433": {
+  "qui": "milo",
+  "texte": "Miam, du miel ! J’ai les moustaches qui collent !",
+  "fichier": "22bf9433.mp3",
+  "sim": 1.0,
+  "entendu": "Miam, du miel, j'ai les moustaches qui collent.",
+  "duree": 3.2,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "ba587377": {
+  "qui": "milo",
+  "texte": "Du chocolat ! C’est le meilleur plat du monde !",
+  "fichier": "ba587377.mp3",
+  "sim": 1.0,
+  "entendu": "du chocolat, c'est le meilleur plat du monde.",
+  "duree": 4.72,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "ae98f086": {
+  "qui": "milo",
+  "texte": "Ouh ! Ça pique ! J’ai les oreilles toutes chaudes !",
+  "fichier": "ae98f086.mp3",
+  "sim": 0.89,
+  "entendu": "Oh, ça pique ! J'ai les oreilles toutes chaudes !",
+  "duree": 4.88,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "39bdf240": {
+  "qui": "milo",
+  "texte": "D’accord ! On attend. Mon ventre chante déjà !",
+  "fichier": "39bdf240.mp3",
+  "sim": 1.0,
+  "entendu": "D'accord. On attend. Mon ventre chante déjà.",
+  "duree": 4.36,
+  "exag": 0.71,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "52fe3c09": {
+  "qui": "hector",
+  "texte": "Hum. L’ardoise de l’auberge est vide. Et moi, j’ai faim.",
+  "fichier": "52fe3c09.mp3",
+  "sim": 0.92,
+  "entendu": "Homme, l'ardoise de l'auberge est vide et moi j'ai faim.",
+  "duree": 3.92,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "colere",
+   "force": 1
+  }
+ },
+ "c72d41eb": {
+  "qui": "milo",
+  "texte": "Ici, on mange ce qui est écrit ! Tu inventes le menu ?",
+  "fichier": "c72d41eb.mp3",
+  "sim": 1.0,
+  "entendu": "Ici, on mange ce qui est écrit, tu inventes le menu.",
+  "duree": 5.76,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "524a6753": {
+  "qui": "milo",
+  "texte": "On a encore faim ! Tu inventes un autre menu ?",
+  "fichier": "524a6753.mp3",
+  "sim": 1.0,
+  "entendu": "On a encore faim. Tu inventes un autre menu ?",
+  "duree": 3.92,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "0ddc813b": {
+  "qui": "barnabe",
+  "texte": "Hmpf. Qui frappe, par ce temps ?",
+  "fichier": "0ddc813b.mp3",
+  "sim": 0.83,
+  "entendu": "Hum, qui frappe par ce temps ?",
+  "duree": 2.32,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "bougon"
+  }
+ },
+ "b2cbcefa": {
+  "qui": "mamie-berenice",
+  "texte": "Bonsoir… Je m’appelle Bérénice. Il pleut jusque dans ma maison. Je peux m’abriter ici ?",
+  "fichier": "b2cbcefa.mp3",
+  "sim": 0.94,
+  "entendu": "Bonsoir, je m'appelle Bérénis. Il pleut jusque dans ma maison. Je peux m'abriter ici ?",
+  "duree": 6.4,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "douce, trempée"
+  }
+ },
+ "6fbafff8": {
+  "qui": "mamie-berenice",
+  "texte": "C’est moi, petite chouette. Il pleut jusque dans ma maison… Je peux m’abriter ici ?",
+  "fichier": "6fbafff8.mp3",
+  "sim": 1.0,
+  "entendu": "C'est moi, petite chouette, il pleut jusque dans ma maison, je peux m'abriter ici ?",
+  "duree": 4.6,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "douce, trempée"
+  }
  }
 }
