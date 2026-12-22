@@ -13,3 +13,6 @@
 .enchaine #outils #maison, .enchaine #outils #plein { display: none !important; }
 /* … et ses deux ronds sont au même endroit : « Réentendre » se range à leur droite. */
 .enchaine #outils { left: calc(max(12px, env(safe-area-inset-left)) + 112px); }
+/* Des boutons en bas d'une image qui se touche aussi (la halte du lendemain, montagne.ts). */
+#choix.en-bas { background: none; align-items: flex-end; align-content: flex-end; pointer-events: none; padding-bottom: max(72px, env(safe-area-inset-bottom)); }
+#choix.en-bas button { pointer-events: auto; }

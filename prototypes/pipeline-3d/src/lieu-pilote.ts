@@ -164,6 +164,8 @@ export class LieuPilote {
       }
     })
   }
+  /** L'enfant a choisi autrement (un bouton écrit) : plus rien ne se touche, la promesse de `toucher` est oubliée. */
+  cesser(): void { this.nav.cacher(); this.pret = false; this.touche = null; this.ouvertsIci = [] }
   /** Le robot : où toucher à l'écran pour un id ouvert (pixels de la page). */
   ou(id: string): [number, number] | null {
     const p = this.nav.ecran(id, this.o.R.camera, this.canvas)

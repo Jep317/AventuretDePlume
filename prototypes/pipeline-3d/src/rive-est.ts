@@ -16,6 +16,7 @@ import { cacherBoutons, montrerBoutons } from './boutons'
 import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
 import { garesOuvertes } from '../../../src/adventure/histoire/train'
 import { DELAIS, relancer as relancerEnfant } from './relance'
+import { AUTRE_LETTRE, CHERCHER, CHOISIR, CHOIX, ET_MAINTENANT, PAS_CE_SOIR, PAS_LE_MEME, TROUVE } from './poteau.textes'
 import { Box3, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, listActions, play, step, waiting } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
@@ -185,15 +186,24 @@ function bulle(qui: string | null, texte = ''): void {
   $('#qui').textContent = nomDe(qui) + ' : '
   $('#dit').textContent = texte
 }
+let bulles = 0
 async function dire(qui: string, texte: string, consigne = false, geste?: string): Promise<void> {
+  const n = ++bulles
   bulle(qui, texte)
   noter(`${nomDe(qui)} : ${texte}`)
   const v = vies.get(qui === 'margot' ? margotB : plume)!
   if (qui === 'plume' && !v.occupe()) void v.jouer(geste ?? 'oui', 0.7)
   await voix.dire(qui, texte, { consigne })
   await attendre(0.25)
-  bulle(null)
+  if (n === bulles) bulle(null)      // une réplique coupée par un toucher n'efface pas la suivante
 }
+/** Plusieurs phrases pendant que l'enfant a la main : son toucher les coupe (`seTaire`). */
+let suite = 0
+async function direEnsuite(lignes: { texte: string }[]): Promise<void> {
+  const n = ++suite
+  for (const l of lignes) { if (n !== suite) return; await dire('plume', l.texte, true) }
+}
+function seTaire(): void { suite++; if (voix.parle) voix.couper() }
 
 // ─── Se déplacer en petits sauts ─────────────────────────────────────────────────────────────────
 let trajet: { s: Trajet; t: number; tenir: () => void } | null = null
@@ -390,7 +400,10 @@ function sacoche(): void {
     choisie = choisie === l ? null : l
     noter(choisie ? `lettre choisie : ${choisie}` : 'lettre remise dans la sacoche')
     sacoche()
-    if (pret && touche) { vueDuCarrefour(); relancer?.() }
+    if (pret && touche) {
+      vueDuCarrefour(); relancer?.(); montrerChoix?.()
+      if (choisie && !dits.has(CHERCHER.texte)) { seTaire(); dits.add(CHERCHER.texte); void direEnsuite([CHERCHER]) }
+    }
   })
 }
 
@@ -399,6 +412,8 @@ const nav = new Navigation()
 R.monde.add(nav.groupe)
 let touche: ((t: Touchable) => void) | null = null
 let relancer: (() => void) | null = null
+/** Les boutons du carrefour, remis ou retirés (une lettre en main : on lit le poteau, rien ne le couvre). */
+let montrerChoix: (() => void) | null = null
 let pret = false
 /** Les touchables d'un geste : les cases (bras du poteau, mots du baromètre) de l'élément, chacune sa zone. */
 function casesTouchables(m: string, g: Geste): Touchable[] {
@@ -417,6 +432,8 @@ function ouverts(): Touchable[] {
   if (propose('poteau-de-l-est')) t.push({ vers: 'jouer:poteau-de-l-est', objets: ['poteau'] })
   // Une lettre choisie : les bras du poteau (le moment de cette lettre).
   for (const a of actions()) if (a.type === 'jouer') { const g = premierGeste(ix.moments.get(a.moment)!); if (g?.objet && g.objet === choisie) t.push(...casesTouchables(a.moment, g)) }
+  // Pas de lettre en main : les bras répondent quand même (Plume dit quoi faire, ou pourquoi elle ne part pas).
+  if (joue('poteau-de-l-est') && !choisie) for (const b of bras) t.push({ vers: `bras:${b.id}`, objets: [`poteau#bras.${b.id}`] })
   if (propose('le-barometre')) t.push({ vers: 'jouer:le-barometre', objets: ['station#cadran', 'station#mot'] })
   if (joue('a-la-halte') && etat.moment !== 'soir' && actions().some((a) => a.type === 'attendre' && a.jusqua === 'soir')) t.push({ vers: 'attendre:soir', objets: ['banc'] })
   // Le petit train au butoir (22/12) : on peut le prendre quand on veut (src/prendre-train.ts).
@@ -460,7 +477,7 @@ function lireLesMots(sur: 'poteau' | 'station', enCours: string | null): Promise
     cacher: [plume.racine], avec: sur === 'station' ? [M('aiguille').racine] : [], duree: 1.2 / VITE,
     marges: { droite: $('#sacoche').hidden ? 24 : $('#sacoche').offsetWidth + 28, gauche: 24, haut: 8, bas: 8 },
     // Une lettre choisie mais pas encore montrée : on peut la remettre dans la sacoche et revoir la clairière.
-    revenir: enCours ? undefined : () => { choisie = null; sacoche(); vueDuCarrefour(); relancer?.() },
+    revenir: enCours ? undefined : () => { choisie = null; sacoche(); vueDuCarrefour(); relancer?.(); montrerChoix?.() },
   })
 }
 /** La vue qui montre ce qui se touche : le poteau de près quand une lettre est en main (lire les bras), la station
@@ -480,7 +497,6 @@ const GUIDE = {
   versLaHalte: 'Ce sentier monte vers la halte du petit train !',
   versLaHalte2: 'La halte du petit train, c’est en haut du sentier.',
   aVoir: 'Il y a une longue-vue, et un poteau plein de chemins…',
-  banc: 'Je m’assois sur le banc, je regarde la montagne.',
   banc2: 'Le banc, à côté de l’abri : je pourrais m’y reposer jusqu’au soir.',
   vent: 'Le vent se lève… L’aiguille du baromètre a bougé !',
   vent2: 'Je vais voir le baromètre du professeur, sous l’abri.',
@@ -497,10 +513,23 @@ function guide(): { but?: string; relances: string[] } {
   const t = ouverts().map((x) => x.vers)
   if (montre === 'foret.lisiere') return joue('a-la-halte') ? { relances: [] } : { but: GUIDE.versLaHalte, relances: [GUIDE.versLaHalte2] }
   if (t.includes('jouer:le-barometre')) return { but: GUIDE.vent, relances: [GUIDE.vent2] }
-  if (t.includes('attendre:soir') && !t.includes('jouer:regarder-au-loin') && !t.includes('jouer:poteau-de-l-est') && !choisie && !waiting(H, etat, ctx))
-    return { but: GUIDE.banc, relances: [GUIDE.banc2] }
+  // Au poteau : une lettre à choisir, puis son adresse à chercher.
+  if (joue('poteau-de-l-est') && lettresIci().length) return { but: joue('adresse.gisele') || joue('adresse.anatole') ? AUTRE_LETTRE.texte : CHOISIR.texte, relances: [CHOISIR.texte, CHERCHER.texte] }
   if (t.includes('jouer:regarder-au-loin') || t.includes('jouer:poteau-de-l-est')) return { relances: [GUIDE.aVoir] }
   return { relances: [] }
+}
+/** Les deux chemins trouvés : ce qu'on peut faire maintenant, d'après ce qui est ouvert (dit par Plume et en boutons). */
+function choixIci(): typeof CHOIX {
+  if (montre !== 'riviere.rive-est' || !joue('chemins-trouves') || waiting(H, etat, ctx)) return []
+  const t = ouverts().map((x) => x.vers)
+  return t.includes('jouer:le-barometre') ? [] : CHOIX.filter((c) => t.includes(c.vers))
+}
+/** Le bon bras : Plume fait quelques pas sur le chemin qu'il montre (le début de la sortie du lieu), et le regarde monter. */
+const PAR_OU: Record<string, [number, number][]> = { alpage: [[3.6, -0.75], [4.7, -1.1]], observatoire: [[2.6, -2.8], [1.9, -3.9]] }
+async function versLeChemin(c: string): Promise<void> {
+  if (!PAR_OU[c]) return
+  await sautiller(PAR_OU[c].map(([x, z]) => auSol(x, z)))
+  void vies.get(plume)!.jouer('montrerR')
 }
 /** Un chemin qui quitte la page : Plume dit où il mène, deux boutons écrits. */
 async function confirmerDepart(vers: string): Promise<boolean> {
@@ -519,12 +548,23 @@ async function carrefour(): Promise<void> {
     const g = guide()
     if (g.but && !dits.has(g.but)) { dits.add(g.but); await dire('plume', g.but, true) }
     const attente = attendreToucher()
-    relancerEnfant(attente, g.relances.map((x, k) => ({ apres: DELAIS[Math.min(k, DELAIS.length - 1)], dire: plumeDit(x) })), occupe)
-    if (ouverts().some((x) => x.vers === 'train')) {
-      void montrerBoutons([{ id: 'train', texte: BOUTON_TRAIN }]).then((id) => { if (id) touche?.({ vers: id }) })
-      void attente.finally(cacherBoutons)
+    const choix = choixIci()
+    // Une lettre en main : la relance parle de son adresse, quoi que l'on ait dit avant.
+    const relances = g.relances.map((x) => () => dire('plume', choisie ? CHERCHER.texte : x))
+    if (choix.length) {
+      const liste = [ET_MAINTENANT, ...choix.map((c) => c.dit)]
+      if (!dits.has(ET_MAINTENANT.texte)) { dits.add(ET_MAINTENANT.texte); void direEnsuite(liste) }
+      relances.splice(0, 9, () => direEnsuite(liste), ...(choix.some((c) => c.vers === 'attendre:soir') ? [plumeDit(GUIDE.banc2)] : []))
+    }
+    relancerEnfant(attente, relances.map((dire, k) => ({ apres: DELAIS[Math.min(k, DELAIS.length - 1)], dire })), occupe)
+    const boutons = choix.length ? choix.map((c) => ({ id: c.vers, texte: c.bouton ?? BOUTON_TRAIN })) : ouverts().some((x) => x.vers === 'train') ? [{ id: 'train', texte: BOUTON_TRAIN }] : []
+    if (boutons.length) {
+      montrerChoix = () => { if (choisie || pres.ouvert) cacherBoutons(); else void montrerBoutons(boutons).then((id) => { if (id) touche?.({ vers: id }) }) }
+      montrerChoix()
+      void attente.finally(() => { montrerChoix = null; cacherBoutons() })
     }
     const t = (await attente).vers
+    seTaire()
     noter(`touché : ${t}`)
     const w = waiting(H, etat, ctx)
     if (pres.ouvert) { pres.fermer(); if (t.startsWith('case:')) void voir(t.includes(':le-barometre:') ? 'station' : 'poteau', 0.9) }
@@ -537,10 +577,16 @@ async function carrefour(): Promise<void> {
       const aide = g.issues.find((o) => o.id === issue)?.aide
       etat = step(H, etat, ctx, issue)
       noter(`${m} : ${c} → ${issue}`)
-      if (aide) { void vies.get(plume)!.jouer('non'); await attendre(1.2) }
+      if (aide) { void vies.get(plume)!.jouer('non'); await attendre(0.6); if (g.sur === 'poteau') await dire('plume', PAS_LE_MEME.texte) }
       else { void vies.get(plume)!.jouer('joie'); await attendre(0.8) }
+      if (!aide && g.sur === 'poteau') { await versLeChemin(c); await dire('plume', TROUVE.texte) }
       await derouler()
+      if (!aide && g.sur === 'poteau') await allerA(PLACES.poteau)
       if (!waiting(H, etat, ctx)) { choisie = null; await quitterLaLongueVue() }
+    } else if (t.startsWith('bras:')) {
+      tourner(M('poteau').racine.position)
+      void vies.get(plume)!.jouer('pencher')
+      await dire('plume', (lettresIci().length ? CHOISIR : PAS_CE_SOIR).texte)
     } else if (t === 'train') {
       // Un tour en train : cette page n'a que la rive est à montrer ; aux autres gares, le train fait une escale.
       await fondu(1)

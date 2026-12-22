@@ -3361,3 +3361,14 @@ Critique du jeu : les grottes, le bateau des loutres et les deux lettres de la r
 - Propre à la scène : panneau et sentier des grottes. Le plus coûteux : placer ce sentier dans une rive déjà pleine.
 - Le sentier des grottes ne s'ouvre qu'après la dispute (avant, la vue de l'arrivée le laisse hors de l'image au téléphone).
 - Robots : `jouer-pont --voie GR` (sentier des grottes) et `--voie PO` (le port) ; allers et retours dans `jouer-suite`.
+
+### Un poteau qui répond toujours (22/12, halte de la rive est)
+
+Jérémie, en jeu : « pourquoi je clique sur les panneaux et pourquoi ma chouette ne bouge pas après ? Il faut que je fasse quoi ? »
+- **Ce qui a l'air de se toucher répond**, même quand le moteur ne l'ouvre pas : Plume dit quoi faire d'abord, ou pourquoi pas
+  maintenant (`bras:<id>` dans rive-est.ts et montagne.ts ; textes dans src/poteau.textes.ts, sans jamais dire le mot du bras).
+- **Une bonne réponse se voit** : Plume fait quelques pas sur le chemin trouvé (`versLeChemin`), dit qu'elle le retient, revient.
+- **Un défi fini, on dit la suite** : `choixIci()` cite les choix que le moteur ouvre, un par phrase et un par bouton écrit ;
+  l'enfant peut toucher sans attendre la fin (`direEnsuite`, `seTaire`).
+- **Un bouton écrit et l'image valent le même choix** : `demander(…, image)` dans montagne.ts ; les boutons sont alors en bas,
+  sans voile (`#choix.en-bas`). Une lettre en main, les boutons du carrefour se retirent (ils couvraient un bras au téléphone).
