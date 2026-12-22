@@ -90,7 +90,8 @@ const PETITS_MOTS = new Set(COURRIER_DU_JEU.flatMap((c) => (c.sorte === 'petit-m
 export const estPetitMot = (cle: string): boolean => PETITS_MOTS.has(cle)
 /** Les petits mots déjà faits aujourd'hui (leur résultat se voit jusqu'au soir). */
 export const motsFaitsAujourdhui = (e: Etat): string[] =>
-  e.journal.filter((x) => x.jour === e.jour).flatMap((x) => x.evenements).flatMap((v) => (v.id === FAIT_ID && v.avec?.courrier ? [mailKey(v.avec.courrier)] : [])).filter(estPetitMot)
+  // (Le moment en cours compte aussi : il n'entre au journal qu'après sa dernière réplique.)
+  [...e.journal.filter((x) => x.jour === e.jour), ...(e.enCours ? [e.enCours.entree] : [])].flatMap((x) => x.evenements).flatMap((v) => (v.id === FAIT_ID && v.avec?.courrier ? [mailKey(v.avec.courrier)] : [])).filter(estPetitMot)
 /** Le courrier de ce jour a-t-il été donné ? */
 export const donneAujourdhui = (e: Etat): boolean => e.journal.some((x) => x.jour === e.jour && x.evenements.some((v) => v.id === DISTRIBUE))
 /** La journée est finie : le courrier a été donné, et tout est remis. */
