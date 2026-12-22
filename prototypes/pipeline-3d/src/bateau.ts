@@ -240,7 +240,8 @@ const VUES: Record<string, number[]> = {
   // Le ponton (lot RP) : on arrive par le quai, à gauche.
   large: [6.2, 2.5, 6.4, 0.7, -0.35, -1.0],
   arrivee: [3.6, 1.9, 5.6, -0.4, 0.1, 0.4],
-  loutres: [1.0, 1.25, 3.3, 2.1, 0.35, 0.6],
+  // Plus de côté (contrôle des cadrages, 22/12) : de face, Ondine et Perle cachaient Plume venue près d'elles.
+  loutres: [4.0, 1.6, 2.6, 2.0, 0.35, 0.5],
   echelle: [4.3, 0.55, 3.1, 2.7, -0.75, 0.4],
   // Le bateau qui part, la marée haute (le large à droite).
   depart: [-0.6, 2.4, 6.2, 4.0, -0.2, 0.4],

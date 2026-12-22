@@ -2157,6 +2157,9 @@ dort. Les grottes sont de la tranche 3 : l'état est fabriqué avec l'histoire e
   approche (il arrive juste derrière elle). Nouvelle vue `accoste` (arrivee.ts), de la droite par-dessus l'épaule de
   Margot : le bateau sort de derrière la cabane. Plume sortait aussi de l'image quand la passerelle des castors
   apparaît (`h-passerelle`, pont.ts) : vue reculée. Les maisons d'en face dans la rue restent effacées (masque).
+  Au ponton du bateau des loutres, Ondine et Perle cachaient Plume venue près d'elles (vue `loutres`, bateau.ts) :
+  vue plus de côté (les visages se voient aussi). Grottes : mesurées en partie seulement (l'espion ralentit
+  leur robot au-delà de ses délais) ; rien de bouché dans ce qui a été mesuré.
 - *Ce qui reste volontaire* : les gros plans où Plume est au bord ou hors de l'image (le râtelier des planches,
   le casier du tri, le plan de la poste la nuit, le nœud au ponton) ; les entrées dans le champ (Plume arrive d'un
   bord en sautillant).
