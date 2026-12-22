@@ -1,9 +1,10 @@
 // La carte à survoler (src/survol.ts) : le passage du repère d'un décor à celui de l'île, et le calcul des raccords.
 import { describe, expect, it } from 'vitest'
 import VILLAGE from '../scene/village.json'
-import { DECORS, parId, RUE_DANS_PLACE, surIle } from './survol-lieux'
+import { DECORS, EN_PLUS, parId, RUE_DANS_PLACE, surIle } from './survol-lieux'
 import { memesObjets, sortiesVues, vent, vus } from './survol-raccords'
 import { BATIMENTS } from './ile-plan'
+import { BOITE } from './souhaits-place'
 import { entrees } from './survol-raccords'
 
 describe('la carte à survoler', () => {
@@ -29,6 +30,10 @@ describe('la carte à survoler', () => {
     const l = vus().filter((x) => x.quoi === 'le phare')
     expect(l.map((x) => x.decor).sort()).toEqual(['ponton', 'quai'])
     for (const v of l) expect(v.grave, v.decor).toBe(false)
+  })
+  it('la boîte à souhaits est là où le jeu la pose', () => {
+    const [b] = EN_PLUS.place
+    expect([...b.en!, b.lacet]).toEqual(BOITE)
   })
   it('chaque lieu a des sorties ou des objets lus dans les fichiers, et des distances vraies', () => {
     expect(sortiesVues().length).toBeGreaterThan(20)

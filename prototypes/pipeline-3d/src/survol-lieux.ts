@@ -58,6 +58,9 @@ export const DECORS: DecorPose[] = [
 ]
 export const parId = (id: string): DecorPose => DECORS.find((d) => d.id === id)!
 
+/** Ce que le jeu pose dans son code, pas dans un fichier de décor, et qui vient de l'atelier : la boîte à souhaits (src/souhaits-place.ts). */
+export const EN_PLUS: Record<string, EntreeDecor[]> = { place: [{ objet: 'place_souhaits', en: [-1.75, -2.35], lacet: 0.3 }] }
+
 /** Un point du décor → sur l'île (la rotation de three autour de y). */
 export function surIle(d: Pick<DecorPose, 'en' | 'lacet'>, [x, z]: P2): P2 {
   const c = Math.cos(d.lacet), s = Math.sin(d.lacet)
