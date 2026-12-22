@@ -12,7 +12,7 @@
 /* Enchaînée dans le lien depuis le début (jouer.html) : la page qui enchaîne tient le retour à l'île et le plein écran. */
 .enchaine #outils #maison, .enchaine #outils #plein { display: none !important; }
 /* … et ses deux ronds sont au même endroit : « Réentendre » se range à leur droite. */
-.enchaine #outils { left: calc(max(12px, env(safe-area-inset-left)) + 112px); }
+.enchaine #outils { left: calc(max(12px, env(safe-area-inset-left)) + 168px); }
 
 /* Le grand plan est ouvert : il tient tout l'écran, et porte lui-même « réentendre » ; les outils reviennent avec la poste. */
 .plan-ouvert #outils { display: none !important; }
