@@ -383,6 +383,7 @@ export const CONNAISSANCES = [
   'indice.passages-sous-le-moulin',
   'dispute.augustin-firmin',
   'indices-de-margot.lus',
+  'tournee.finie',
   'piste.bateau',
   'piste.radeau',
   // Lot RM : la rive est.
