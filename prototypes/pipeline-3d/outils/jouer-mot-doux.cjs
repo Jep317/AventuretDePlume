@@ -34,6 +34,14 @@ let laPage
   const dit = async (morceau) => p.waitForFunction((x) => window.tournee.etat().journal.some((l) => l.includes(x)), morceau)
   const attendre = (f, x) => p.waitForFunction(f, x)
   const pret = async () => { await attendre(() => window.tournee?.etat().pret); verif(!fautes.length, 'erreur dans la page : ' + fautes.join(' | ')); return etat() }
+  // « Plus tard » à tout autre jeu qu'on propose en passant (les goûters, les rêves, les objets trouvés…).
+  const refuser = async () => {
+    for (;;) {
+      await p.waitForFunction(() => window.tournee.etat().pret || window.tournee.etat().boutons.includes('annexe-non'))
+      if ((await etat()).pret) break
+      await p.click('[data-choix="annexe-non"]'); await p.waitForTimeout(500)
+    }
+  }
   // Toucher une chose dans l'image ; de près dans la rue, longer jusqu'à la voir.
   const toucher = async (vers) => {
     const e = await pret()
@@ -64,6 +72,10 @@ let laPage
   await capture('proposition')
   await p.click('[data-choix="annexe-non"]')
   await dit('Si tu changes d’avis')
+  // Sans répit, Lucie propose aussitôt un rêve pour Lucien : une autre fois.
+  await p.waitForFunction(() => window.tournee.etat().journal.includes('jeu annexe : reves'))
+  await p.click('[data-choix="annexe-non"]')
+  await dit('ronfler')
   let e = await pret()
   verif(e.lieu === 'village.rue-de-mirabou' && !e.annexes.timbres.length, 'refuser a changé quelque chose')
   const joues = e.joues.join()
@@ -99,24 +111,15 @@ let laPage
 
   // À la poste : l'album, présenté une fois.
   await toucher('village.place'); await attendre(() => window.tournee.etat().lieu === 'village.place')
-  // Sans répit, un lieu propose ses jeux l'un après l'autre (le théâtre, l'ardoise ; à la poste, les objets trouvés) : une autre fois, à chacun.
-  const refuserTout = async () => {
-    for (;;) {
-      await p.waitForFunction(() => window.tournee.etat().pret || window.tournee.etat().boutons.includes('annexe-non'))
-      if ((await etat()).pret) break
-      await p.click('[data-choix="annexe-non"]'); await p.waitForTimeout(500)
-    }
-    return pret()
-  }
+// Sans répit, la place propose ses jeux l'un après l'autre (le théâtre, l'ardoise) : une autre fois, à chacun.
   await p.click('[data-choix="annexe-non"]')
-  await refuserTout()
+  await refuser()
   await toucher('village.poste')
   await dit('sous ton aile'); await p.waitForTimeout(150); await capture('barnabe-presente')
   await p.waitForSelector('.annexe.album'); await capture('album')
   verif((await p.locator('.album-page .timbre:not(.vide)').count()) === 1, 'le timbre n’est pas dans l’album')
-  await p.click('.annexe-sortie')
-  await p.waitForTimeout(500)
-  e = await refuserTout(); await capture('poste')
+  await p.click('.annexe-sortie'); await refuser()
+  e = await pret(); await capture('poste')
   const presente = e.journal.filter((x) => x === 'jeu annexe : album').length
   await toucher('annexe:album'); await p.waitForSelector('.annexe.album'); await p.click('.annexe-sortie')
   e = await pret()
