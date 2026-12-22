@@ -1,7 +1,7 @@
 # Décor de la place (lieu village.place) : le sol du carrefour. Une grande place pavée, une rosace de
 # pavés autour de la fontaine, et les chemins qui en partent : la rue de Mirabou (au fond, entre la poste
-# et l'auberge), le chemin du port (devant à droite, il descend vers la mer), le chemin du moulin (à gauche,
-# en terre, dans l'herbe). Chaque chemin finit par une zone qu'on touche pour y aller (navigation, lot N).
+# et l'auberge), le chemin du port (devant à gauche, il descend vers la mer), le chemin du moulin (à droite,
+# en terre, dans l'herbe) : comme sur le plan de l'île, le port au sud-ouest et le moulin à l'est (Jérémie, 22/12). Chaque chemin finit par une zone qu'on touche pour y aller (navigation, lot N).
 # Repère : x vers la droite de l'image, z vers le spectateur, y = 0 le dessus des pavés.
 import numpy as np
 
@@ -25,10 +25,10 @@ def decrire():
         x, z = P[:, 0], P[:, 2]
         col = pre(P)
         pave = (np.abs(x) < 6.2) & (z > -5.0) & (z < 3.4)
-        # le chemin du port : une bande pavée vers la droite et le devant
-        port = (x > 3.5) & (np.abs((z - 1.6) - (x - 3.5) * 0.35) < 0.75)
+        # le chemin du port : une bande pavée vers la gauche et le devant
+        port = (x < -3.5) & (np.abs((z - 1.6) - (-x - 3.5) * 0.35) < 0.75)
         rue = (x > -3.4) & (x < 0.5) & (z < -4.0)          # le départ de la rue de Mirabou (sa largeur, trottoirs compris)
-        moulin = (x < -5.0) & (np.abs(z + 0.8 + (x + 5) * 0.12) < 0.6 + 0.08 * np.sin(x * 3))
+        moulin = (x > 5.0) & (np.abs(z - 2.0 + (x - 5) * 0.05) < 0.6 + 0.08 * np.sin(x * 3))
         p = pave | port | rue
         r = np.hypot(x - fx, z - fz)
         a = np.arctan2(z - fz, x - fx)
@@ -49,7 +49,7 @@ def decrire():
     # La bordure de la place côté herbe (une marche de pierre), sauf où partent les chemins.
     for i, (x0, x1, z) in enumerate(((-6.2, 6.2, 3.4),)):
         o.forme(Bo(f'bordure{i}', None, V(-1.5, 0.03, z), V(4.7, 0.03, 0.06), couleur=K['bord']))
-    o.zone('chemin.port', [7.2, 0.3, 2.9], [1.2, 0.5, 1.0])
+    o.zone('chemin.port', [-7.2, 0.3, 2.9], [1.2, 0.5, 1.0])
     o.zone('chemin.rue', [-1.3, 0.6, -5.2], [1.0, 0.8, 0.8])
-    o.zone('chemin.moulin', [-7.6, 0.3, -0.5], [1.4, 0.5, 0.8])
+    o.zone('chemin.moulin', [7.6, 0.3, 1.9], [1.4, 0.5, 0.8])
     return o
