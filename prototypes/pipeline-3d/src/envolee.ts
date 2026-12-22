@@ -163,8 +163,10 @@ const BAS_MIN = 0.15
  * Y a-t-il la place de voler ailes ouvertes le long de ces points ? Rend la hauteur du vol (au moins `haut`, plus s'il
  * faut passer par-dessus une chose basse) et les endroits serrés, où elle replie ses ailes ; ou null si quelque chose barre
  * le chemin, ou si presque tout est serré. `rayon` : du milieu du corps au bout de l'aile ; `corps` : sa taille.
+ * `bas` : le plus haut qu'elle monte pour ouvrir ses ailes ; plus haut que ça (un panneau à côté), elle les replie en passant,
+ * même si presque tout est serré : le vol reste dans un cadre serré.
  */
-export function place(points: Vector3[], lieu: Object3D, rayon: number, haut: number, corps: number): { haut: number; serres: Vector3[] } | null {
+export function place(points: Vector3[], lieu: Object3D, rayon: number, haut: number, corps: number, bas = Infinity): { haut: number; serres: Vector3[] } | null {
   let l = solidesDe.get(lieu)
   if (!l) solidesDe.set(lieu, (l = solidesSous([lieu]).filter((s) => !porte(s.mesh) && !(s.mesh as unknown as { isInstancedMesh?: boolean }).isInstancedMesh)))
   // Chaque morceau dans son propre repère (une maison de biais ne barre pas toute la rue).
@@ -220,9 +222,9 @@ export function place(points: Vector3[], lieu: Object3D, rayon: number, haut: nu
     if (serre) serres.push(points[i - 1].clone().lerp(points[i], k / 4).setY(0))
   }
   if (mini > plafond) return null
-  const h = Math.min(plafond, Math.max(haut, mini, large))
+  const h = Math.min(plafond, Math.max(haut, mini, Math.min(large, bas)))
   for (const c of aCote) if (c.dessus > h) serres.push(c.ici)          // trop bas pour passer les ailes ouvertes : repliées
-  return serres.length > 0.7 * vus ? null : { haut: h, serres }
+  return bas === Infinity && serres.length > 0.7 * vus ? null : { haut: h, serres }
 }
 /** Pour régler : ce qui a empêché de voler. */
 const genes: Record<string, number> = {}
@@ -239,16 +241,16 @@ export function sEnvole(b: Personnage, vie: Vivant): boolean {
 
 /**
  * En route par ces points (au sol) : une envolée s'il y a la distance et la place, sinon les petits sauts. `vole` : la
- * page dit si ce personnage vole ici (dehors, les ailes libres) ; `#maniere=sauts` ou `#maniere=vrille` force, pour comparer.
+ * page dit si ce personnage vole ici (dehors, les ailes libres) ; `bas` : sans monter plus haut (en mètres), pour un cadre serré ; `#maniere=sauts` ou `#maniere=vrille` force, pour comparer.
  */
-export function enRoute(points: Vector3[], b: Personnage, vie: Vivant, o: { vole: boolean; f?: FormeSaut; pause?: number; maniere?: Maniere }): Trajet {
+export function enRoute(points: Vector3[], b: Personnage, vie: Vivant, o: { vole: boolean; f?: FormeSaut; pause?: number; maniere?: Maniere; bas?: number }): Trajet {
   const sauts = () => noter(new Sautiller(points, o.f ?? VIF, o.pause ?? 0.03))
   if (!sEnvole(b, vie) || !o.vole || FORCE === 'sauts' || points.length < 2 || !b.racine.parent) return sauts()
   let long = 0
   for (let i = 1; i < points.length; i++) long += points[i].distanceTo(points[i - 1])
   if (long < 1) return sauts()
   const envergure = b.fiche.taille * 0.62
-  const hauteur = (m: Maniere) => place(points, b.racine.parent!, envergure, FORMES[m].haut, b.fiche.taille)
+  const hauteur = (m: Maniere) => place(points, b.racine.parent!, envergure, FORMES[m].haut, b.fiche.taille, o.bas)
   let m = o.maniere ?? (FORCE as Maniere | null)
   if (!m) {
     const choix: Maniere[] = long < 1.9 ? ['voleter'] : long < 3 ? ['voleter', 'filer', 'planer'] : ['filer', 'planer', 'vrille', 'voleter']

@@ -102,14 +102,14 @@
    "objet": "quai_panier_poissons",
    "en": [
     2.05,
-    0.4
+    0.66
    ]
   },
   {
    "objet": "quai_panier_poissons",
    "en": [
     2.3,
-    0.55
+    0.81
    ],
    "lacet": 1.9
   },
@@ -462,7 +462,7 @@
    "objet": "quai_poisson",
    "en": [
     2.27,
-    0.56
+    0.82
    ],
    "y": 0.13,
    "lacet": 1.9
