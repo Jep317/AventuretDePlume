@@ -4,6 +4,7 @@
 import numpy as np
 
 from fabrique.base import C, E, V
+from fabrique.matieres import hexton
 from fabrique.ouvrage import Objet
 from objets._hutte import branchages
 from objets._tempete import BOUE
@@ -12,7 +13,7 @@ from objets._tempete import BOUE
 def decrire():
     o = Objet('tempete_eboulis', 'Le flanc éboulé de la hutte', image=256, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(boue=BOUE[1], branche='#9A7A50', sombre=BOUE[2], ecorce='#7E6A48', trou='#1E1712')
+    K = o.couleurs(boue=BOUE[1], branche=hexton('bois', 1.7), sombre=BOUE[2], ecorce=hexton('bois', 1.6), trou='#1E1712')
     br = branchages(K['boue'], K['branche'], K['sombre'], pas=0.1)
     # le pan glissé : un bourrelet de branches et de boue au pied du dôme, côté spectateur et droite
     o.forme(E('pan', None, V(0.9, -0.35, 0.95), V(0.7, 0.28, 0.45), paint=br, maille=0.5))

@@ -4,6 +4,7 @@
 import numpy as np
 
 from fabrique.base import Cy, E, V
+from fabrique.matieres import hexton
 from fabrique.ouvrage import Objet
 from objets._hutte import RIV
 from objets._tempete import BOUE
@@ -12,7 +13,7 @@ from objets._tempete import BOUE
 def decrire():
     o = Objet('tempete_laisse', 'La laisse de crue et les flaques du matin', image=256, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(brin='#8A7452', brin2='#B49C70', feuille='#6E7A3A', boue=BOUE[1], flaque='#7A93A0', herbe='#7A8E48')
+    K = o.couleurs(brin=hexton('bois', 2.0), brin2=hexton('planche', 2.5), feuille=hexton('feuillage', 1.8), boue=BOUE[1], flaque=hexton('eau', 2.2), herbe=hexton('herbe', 1.6))
     g = np.random.default_rng(31)
     x0 = -RIV - 0.3
     for i in range(46):

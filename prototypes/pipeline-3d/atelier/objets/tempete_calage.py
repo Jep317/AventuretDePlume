@@ -5,6 +5,7 @@
 import numpy as np
 
 from fabrique.base import E, V
+from fabrique.matieres import hexton
 from fabrique.ouvrage import Objet
 from objets._tempete import BOUE, PLACES_PIERRES
 
@@ -12,7 +13,7 @@ from objets._tempete import BOUE, PLACES_PIERRES
 def decrire():
     o = Objet('tempete_calage', 'La berge rongée au bout du barrage (trois creux à caler)', image=256, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(boue=BOUE[0], boue2=BOUE[1], sombre=BOUE[2], cailloux='#8C8A80')
+    K = o.couleurs(boue=BOUE[0], boue2=BOUE[1], sombre=BOUE[2], cailloux=hexton('pierre', 1.5))
 
     def boue(P):
         n = np.sin(P[:, 0] * 23 + np.sin(P[:, 2] * 17)) + np.sin(P[:, 2] * 29 - P[:, 1] * 13)
