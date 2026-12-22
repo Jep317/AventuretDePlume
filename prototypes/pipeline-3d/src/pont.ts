@@ -1667,6 +1667,7 @@ async function partie(): Promise<void> {
     else if (v === 'jouer:proposer-la-passe') await proposerLaPasse()
     else if (v === 'jouer:les-deux-mots') await lesDeuxMots()
     else if (v === 'aller:village.place') await auVillage()
+    else if (v === 'aller:riviere.berge-aux-saules') { await solutionC(); return finir() }
   }
 }
 /** TJ-R : le matin après la tempête. Plume revient du village par le chemin de Mirabou ; à la berge, Augustin et
