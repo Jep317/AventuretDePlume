@@ -6,6 +6,8 @@
 // Sans plein écran possible (iPhone), la page s'ajoute à l'écran d'accueil pour être jouée sans barre.
 import './jouer.css'
 import { attendreLieu, patienter, plusAttendre } from './attente'
+import imageBateau from './attente/ponton.webp'
+import imageGrottes from './attente/grottes.webp'
 import imageHalte from './attente/halte.webp'
 import imagePont from './attente/pont.webp'
 import imagePosteDehors from './attente/poste-dehors.webp'
@@ -32,6 +34,8 @@ const LIEUX: Record<string, { image: string; nom: string }> = {
   'pont.html': { image: imagePont, nom: 'Le pont du moulin' },
   'rive-est.html': { image: imageRiveEst, nom: 'Sur la rive est…' },
   'nuit.html': { image: imagePosteNuit, nom: 'La nuit de tempête' },
+  'grottes-jeu.html': { image: imageGrottes, nom: 'Vers les grottes…' },
+  'bateau.html': { image: imageBateau, nom: 'Au port, le lendemain matin…' },
   'montagne.html': { image: imageHalte, nom: 'La journée là-haut' },
 }
 const lieuDe = (t: Tableau) => LIEUX[t.page.split('#')[0]]
@@ -46,16 +50,23 @@ const TABLEAUX: Tableau[] = [
 // la rive est, au soir du baromètre → la nuit de tempête (nuit.html#voie=… d'après la voie de la rivière) ; la nuit, si
 // Augustin et Firmin ont veillé ensemble et que la dispute est encore ouverte → le matin à la rivière
 // (pont.html#apres-tempete) ; puis la journée là-haut (montagne.html, réunion 2) selon ce que la nuit a laissé à
-// l'alpage et à l'observatoire. Les grottes (grottes-jeu) et le bateau des loutres (bateau) finissent à la rive est :
-// on les commence par `#tableau=grottes-jeu` ou `#tableau=bateau` (le pont n'y mène pas encore).
+// l'alpage et à l'observatoire. Du pont, on va aussi aux grottes (grottes-jeu) et au bateau des loutres (bateau), qui
+// finissent à la rive est ; des grottes, on peut revenir au pont, repris là où on l'avait laissé (lot CR7).
 const VOIE_NUIT: Record<string, string> = { augustin: 'A', firmin: 'B', partagee: 'passe', aucune: 'aucune' }
 let voieRiviere = 'aucune'
 let avecPlan = false
 /** Ce que la nuit a laissé là-haut (alpage, observatoire : protege | abime) et si la pomme de Lucie est dans la sacoche. */
 let laHaut = ''
+/** Mamie Bérénice a déjà guidé Plume dans les grottes : la nuit de tempête le sait (`&berenice=1`). */
+let berenice = false
+/** Le pont quitté pour les grottes : sa page et son point de reprise, pour y revenir sans rien perdre. */
+let pontQuitte: { page: string; point: Point | null } | null = null
+/** Le point avec lequel part le tableau que `suite` vient de choisir (null : il commence à son début). */
+let pointDeSuite: Point | null = null
 const montagne = (): Tableau => ({ page: `montagne.html#voie=${VOIE_NUIT[voieRiviere] ?? 'aucune'}${laHaut}`, bouton: 'Monter là-haut ▶', titre: 'La journée là-haut' })
 function suite(page: string, s: Record<string, string> | undefined): Tableau | null {
   const nom = page.split('#')[0]
+  pointDeSuite = null
   if (page.includes('apres-tempete')) { voieRiviere = s?.voie ?? voieRiviere; return montagne() }
   if (nom === 'montagne.html') return null   // le retour à la poste : fin du lien pour l'instant
   if (nom === 'nuit.html') laHaut = (['alpage', 'observatoire', 'pomme'] as const).map((k) => (s?.[k] ? `&${k}=${s[k]}` : '')).join('')
@@ -64,9 +75,21 @@ function suite(page: string, s: Record<string, string> | undefined): Tableau | n
     avecPlan = s.plan === '1'
     return { page: `rive-est.html#arrivee=${s.arrivee ?? 'pont'}${s.train ? '&train' : ''}`, bouton: 'Continuer ▶', titre: 'Sur la rive est…' }
   }
+  if (s?.vers === 'grottes' || s?.vers === 'bateau') {
+    voieRiviere = s.voie ?? 'aucune'
+    avecPlan = s.plan === '1'
+    if (s.vers === 'bateau') return { page: 'bateau.html', bouton: 'Aller au port ▶' }
+    pontQuitte = { page, point }
+    return { page: 'grottes-jeu.html', bouton: 'Aller aux grottes ▶' }
+  }
+  if (s?.vers === 'riviere') {
+    pointDeSuite = pontQuitte?.point ?? null
+    return { page: pontQuitte?.page ?? 'pont.html', bouton: 'Revenir au pont ▶' }
+  }
+  if (s?.berenice === '1') berenice = true
   if (nom === 'grottes-jeu.html') return { page: 'rive-est.html#arrivee=grottes', bouton: 'Continuer ▶' }
   if (nom === 'bateau.html') return { page: 'rive-est.html#arrivee=crique', bouton: 'Continuer ▶' }
-  if (s?.vers === 'nuit') return { page: `nuit.html#voie=${VOIE_NUIT[voieRiviere] ?? 'aucune'}`, bouton: '▶ Rentrer à la poste', titre: 'La nuit de tempête' }
+  if (s?.vers === 'nuit') return { page: `nuit.html#voie=${VOIE_NUIT[voieRiviere] ?? 'aucune'}${berenice ? '&berenice=1' : ''}`, bouton: '▶ Rentrer à la poste', titre: 'La nuit de tempête' }
   if (nom === 'nuit.html' && s?.ensemble === '1' && voieRiviere === 'aucune')
     return { page: `pont.html#apres-tempete${avecPlan ? '=plan' : ''}`, bouton: 'Aller à la rivière ▶', titre: 'Le lendemain matin…' }
   if (nom === 'nuit.html') return montagne()
@@ -81,12 +104,14 @@ const PAGES = ['arrivee.html', 'tri.html', 'tournee.html', 'pont.html', 'rive-es
 let point: Point | null = null
 /** Le navigateur peut refuser tout stockage (réglages, cadre d'un autre site) : on joue alors sans reprise. */
 const stockage = (() => { try { return localStorage } catch { return null } })()
-const garderPartie = () => { if (!demande && stockage) ecrireReprise(stockage, { tableau: liste[rang], transmis: { voie: voieRiviere, plan: avecPlan ? '1' : '', laHaut }, point }) }
+const garderPartie = () => { if (!demande && stockage) ecrireReprise(stockage, { tableau: liste[rang], transmis: { voie: voieRiviere, plan: avecPlan ? '1' : '', laHaut, berenice: berenice ? '1' : '', pontQuitte: pontQuitte ? JSON.stringify(pontQuitte) : '' }, point }) }
 function neuve(): void {
   liste = [...TABLEAUX]
   voieRiviere = 'aucune'
   avecPlan = false
   laHaut = ''
+  berenice = false
+  pontQuitte = null
   ecran('Les aventures de Plume')
   charger(0)
 }
@@ -194,7 +219,7 @@ addEventListener('message', (e) => {
   if (m.fin) {
     if (rang + 1 >= liste.length) { const t = suite(liste[rang].page, m.suite); if (t) liste.push(t) }
     if (rang + 1 < liste.length) {
-      charger(rang + 1)
+      charger(rang + 1, pointDeSuite)
       garderPartie()
       seul = !!liste[rang].enchaine
       ecran(liste[rang].titre ?? null)
@@ -249,12 +274,21 @@ if (demande && !depart && demande !== 'arrivee' && ['rive-est', 'nuit', 'montagn
   if (demande === 'nuit') voieRiviere = Object.entries(VOIE_NUIT).find(([, v]) => v === params.get('voie'))?.[0] ?? 'augustin'
 }
 
+/** Le pont quitté, relu avec méfiance (comme tout ce qui est gardé) : illisible, le pont reprendra à son début. */
+function relirePont(v: string | undefined): typeof pontQuitte {
+  try {
+    const p = JSON.parse(v || 'null') as { page?: unknown; point?: unknown } | null
+    return p && typeof p.page === 'string' && p.page.split('#')[0] === 'pont.html' ? { page: p.page, point: estPoint(p.point) ? p.point : null } : null
+  } catch { return null }
+}
 /** Une partie gardée : « Reprendre » ou « Recommencer du début » (confirmé : un toucher de trop n'efface pas la partie,
  *  qui n'est remplacée qu'au départ du nouveau premier tableau). Le tableau gardé se charge pendant ce temps. */
 function proposerDeReprendre(g: NonNullable<ReturnType<typeof lireReprise>>): void {
   voieRiviere = g.transmis.voie ?? 'aucune'
   avecPlan = g.transmis.plan === '1'
   laHaut = g.transmis.laHaut ?? ''
+  berenice = g.transmis.berenice === '1'
+  pontQuitte = relirePont(g.transmis.pontQuitte)
   const i = TABLEAUX.findIndex((t) => t.page === g.tableau.page)
   if (i < 0) liste = [...TABLEAUX, g.tableau]
   const r = i < 0 ? liste.length - 1 : i

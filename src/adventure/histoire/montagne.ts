@@ -87,10 +87,10 @@ const AIDES_DU_TABLEAU: Record<Question, string> = {
   pourquoi: 'Hmpf. Est-ce que ça nous dit POURQUOI on nous écrit ?',
 }
 
-/** Les deux lettres de la rive est (§ 7 de la préparation) : textes PROPOSÉS, que l'écran montre quand on les livre. */
+/** Les deux lettres de la rive est (§ 7 de la préparation) : validés par Jérémie le 22/12 (textes 52 et 53), que l'écran montre quand on les livre. */
 export const LETTRES_LA_HAUT: Record<string, { de: string; texte: string }> = {
-  'lettre.gisele': { de: 'rosalie', texte: 'Chère Gisèle, pour le gâteau de la fête, il me faut ton bon lait. Garde-m’en un grand pot ! Rosalie.' },
-  'lettre.anatole': { de: 'hector', texte: 'Cher professeur, à quelle heure se lève la première étoile, le soir de la fête ? Le train doit partir à l’heure ! Hector.' },
+  'lettre.gisele': { de: 'rosalie', texte: 'Chère Gisèle, il me faut du lait pour le gâteau de la fête. Garde un grand pot pour moi ! Rosalie' },
+  'lettre.anatole': { de: 'hector', texte: 'Cher professeur, à quelle heure arrive la première étoile ? Je veux être à l’heure à la fête. Hector' },
 }
 
 export const OBJETS_MONTAGNE: Objet[] = [
@@ -464,7 +464,7 @@ export const MOMENTS_MONTAGNE: Moment[] = [
               defi: 'mot-de-la-porte',
               issues: [
                 { id: 'sept-heures', montre: 'Plume met les aiguilles sur 7 heures ; le réveil sonne à tue-tête', effets: [{ evenement: 'anatole.reveille' }] },
-                { id: 'autre-heure', aide: true, montre: 'le réveil reste muet ; Plume relit le mot de la porte' },
+                { id: 'autre-heure', aide: true, montre: 'le réveil reste muet ; Plume relit le mot de la porte', dit: { qui: 'plume', texte: 'La petite aiguille montre l’heure. La grande, tout en haut, dit que c’est l’heure pile.', emotion: { nom: 'curiosite' as const, force: 1 as const } } },
               ],
             },
           ]

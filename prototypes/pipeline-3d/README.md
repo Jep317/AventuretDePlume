@@ -3340,3 +3340,24 @@ scène : le soir au tableau d'enquête. Corrigé à la source : `minDistance` de
 près dans enquete.html, la lettre violette comprise : toute page où l'on lit de près met `R.orbit.minDistance = 0.12`.
 Le plus coûteux : les robots, qui connaissaient chaque fin par cœur. Méthode : regarder la planche des captures en 915 × 412
 AVANT de fusionner ; les tailles mesurées étaient bonnes, le coffre vide et la casquette trop grande ne se voyaient qu'à l'œil.
+
+### Raccorder les tableaux : partir ailleurs et revenir (lot CR7, 22/12)
+
+Critique du jeu : les grottes, le bateau des loutres et les deux lettres de la rive est existaient sans que l'histoire y mène.
+
+- **Une page dit où l'on va, `jouer.ts` décide de la page.** `signalerFin({ vers: 'grottes' | 'bateau' | 'riviere' | 'rive-est' | 'nuit', … })`.
+  Un lieu nouveau = une branche dans `suite()`, une image d'attente dans `LIEUX`, une phrase dans `attente.textes.ts`.
+- **On peut revenir.** `jouer.ts` garde le tableau quitté AVEC son point de reprise (`pontQuitte`, écrit aussi dans la partie) :
+  au retour, le pont repart de ce point, rien n'est perdu. Aujourd'hui pour le pont seulement ; à rendre commun au deuxième besoin.
+- **Ce que l'enfant a déjà reçu se vérifie, il ne se suppose pas.** Barnabé donne maintenant les deux lettres le soir (deux
+  effets dans CHAQUE option du choix : le vérificateur refuse un effet entre une réplique et son choix) ; la rive est les
+  donne encore si une vieille partie ne les a pas.
+- **Chaque piste ouverte a sa relance, chacune son tour** (`pistes`, `tourDePiste` de pont.ts) : le grenier, la passe, la berge,
+  les grottes, le port. Avant, seule la première était dite, et la troisième voie du pont restait introuvable.
+- **Dégager un sentier sans déplacer la forêt** : filtrer APRÈS `semer` (`horsSentier`). Changer la condition donnée à `semer`
+  change le tirage et déplace tous les arbres du décor.
+- **Un personnage perché se cadre avec ce qu'on touche.** Chevrette, tout en haut (4,7 m), sortait de l'image quand Plume posait
+  la pomme. Elle attend sur le deuxième rocher, et la vue tient la pierre plate ET elle : essayer au format 915 × 412.
+- Propre à la scène : panneau et sentier des grottes. Le plus coûteux : placer ce sentier dans une rive déjà pleine.
+- Le sentier des grottes ne s'ouvre qu'après la dispute (avant, la vue de l'arrivée le laisse hors de l'image au téléphone).
+- Robots : `jouer-pont --voie GR` (sentier des grottes) et `--voie PO` (le port) ; allers et retours dans `jouer-suite`.

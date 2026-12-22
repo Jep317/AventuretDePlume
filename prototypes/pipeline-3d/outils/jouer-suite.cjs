@@ -1,7 +1,7 @@
 // Le lien ★ après le pont (lot TR) : vérifie l'enchaînement de jouer.html sans rejouer chaque tableau. Chaque tableau
 // est chargé, puis on fait comme s'il finissait (le message de fin qu'il enverrait) et on regarde le tableau suivant :
 // pont → rive-est (arrivée, voie) → nuit (voie de la rivière) → matin à la rivière (si voisins ensemble et voie aucune) ;
-// grottes-jeu → rive-est#arrivee=grottes ; bateau → rive-est#arrivee=crique. Les tableaux doivent charger sans erreur.
+// pont → grottes → pont (ou rive est) et pont → bateau (lot CR7) ; grottes-jeu → rive-est#arrivee=grottes ; bateau → rive-est#arrivee=crique. Les tableaux doivent charger sans erreur.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-suite.cjs [dossier, défaut apercus/prologue]
 const { chromium } = require('playwright')
 const path = require('node:path')
@@ -32,6 +32,9 @@ const racine = path.resolve(process.argv[2] ?? path.join(__dirname, '../apercus/
   await essai('tableau=pont', [['pont.html', { vers: 'rive-est', arrivee: 'pont', voie: 'augustin', plan: '' }], ['rive-est.html#arrivee=pont', { vers: 'nuit' }], ['nuit.html#voie=A', { ensemble: '1' }], ['montagne.html#voie=A', undefined], [null, 'fin']])
   await essai('tableau=grottes-jeu', [['grottes-jeu.html', undefined], ['rive-est.html#arrivee=grottes', undefined], [null, 'fin']])
   await essai('tableau=bateau', [['bateau.html', undefined], ['rive-est.html#arrivee=crique', undefined], [null, 'fin']])
+  // Lot CR7 : le pont mène aux grottes et au port ; des grottes on revient au pont, ou Bérénice est connue pour la nuit.
+  await essai('tableau=pont', [['pont.html', { vers: 'grottes', voie: 'aucune', plan: '1' }], ['grottes-jeu.html', { vers: 'riviere' }], ['pont.html', { vers: 'bateau', voie: 'aucune', plan: '1' }], ['bateau.html', undefined], ['rive-est.html#arrivee=crique', { vers: 'nuit' }], ['nuit.html#voie=aucune', { ensemble: '1' }], ['pont.html#apres-tempete=plan', undefined]])
+  await essai('tableau=pont', [['pont.html', { vers: 'grottes', voie: 'firmin', plan: '' }], ['grottes-jeu.html', { berenice: '1' }], ['rive-est.html#arrivee=grottes', { vers: 'nuit' }], ['nuit.html#voie=B&berenice=1', undefined]])
   await b.close(); serveur.close()
   if (fautes.length) { console.error(fautes.join('\n')); process.exit(1) }
   console.log('OK, aucune erreur')

@@ -87,6 +87,15 @@
    "lacet": 3.1416
   },
   {
+   "id": "panneau-grottes",
+   "objet": "alpage_panneau",
+   "en": [
+    -11.55,
+    -2.5
+   ],
+   "lacet": 0.4
+  },
+  {
    "id": "poteau",
    "objet": "poteau_notice",
    "en": [

@@ -64,6 +64,8 @@ import { QUI_CASE, type Action, type Etat, type Issue, type Moment } from '../..
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { ARRIVEES_PROLOGUE, RELANCES_PROLOGUE, type Relance } from '../../../src/adventure/histoire/prologue'
 import { ELEMENTS, LETTRES } from '../../../src/adventure/histoire/monde'
+import { AVENTURE } from '../../../src/adventure/histoire'
+import { RIVE_EST } from '../../../src/adventure/histoire/rive-est'
 import { HISTOIRE as H, jumpTo, jumpToMoment, openSession, type Seance } from '../../../src/adventure/ecran/partie'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
@@ -1139,9 +1141,16 @@ $('#longer-d').onclick = () => glisser(1)
 boutonLarge.onclick = () => { if (pret) montrerTout() }
 
 // ─── La sacoche (en haut à droite) : les lettres à donner ; on en choisit une, puis on touche à qui la donner ───────────
+const AUTRE_RIVE = Object.keys(RIVE_EST.ADRESSES)
+let deuxLettres = false
 function sacoche(): void {
+  // La fin du prologue (lot CR7) : Barnabé vient de donner les deux lettres de l'autre rive : on les voit, avec leur
+  // adresse, jusqu'au choix du soir. Ensuite elles ne se montrent plus ici : rien au village ne les demande.
+  if (deuxLettres && waiting(H, etat, seance.ctx)?.moment.id === 'fin-du-prologue') {
+    return remplirSacoche($('#sacoche'), AUTRE_RIVE, null, (l) => textToShow(AVENTURE, etat, 'poteau-de-l-est', VERSION, l)?.texte, () => {})
+  }
   // Le nom sur l'enveloppe, en lettres attachées (les fiches ne l'écrivent que pour les lettres de la rue).
-  remplirSacoche($('#sacoche'), etat.sacoche.filter((o) => o.startsWith('lettre')), choisie, (l) => textToShow(H, etat, 'nom-sur-enveloppe', VERSION, l)?.texte, (l) => {
+  remplirSacoche($('#sacoche'), etat.sacoche.filter((o) => o.startsWith('lettre') && !AUTRE_RIVE.includes(o)), choisie, (l) => textToShow(H, etat, 'nom-sur-enveloppe', VERSION, l)?.texte, (l) => {
     choisie = choisie === l ? null : l
     if (pret) montrerTout()
     else sacoche()
@@ -1632,6 +1641,7 @@ async function derouler(n: number): Promise<void> {
     const p = w.pas
     // La casquette se joue de près ; on revient au plan large pour « le pont est tombé » et le choix du soir.
     if (p.t === 'dit' && w.moment.id === 'fin-du-prologue' && casquette && p.qui === 'barnabe' && p.texte.startsWith('Demain')) void cam.aller(ici.vue, 1.2)
+    if (p.t === 'dit' && p.cle === 'C6') { deuxLettres = true; sacoche(); void decor!.gens.get('barnabe')?.vie.jouer('montrerR') }
     if (p.t === 'dit') await dire(n, p.qui, p.texte, !!p.consigne)
     else if (p.t === 'temps') await temps(n, w.moment, p.montre)
     else if (p.t === 'defi' && p.defi === 'gazette-1') {
