@@ -3,6 +3,7 @@
 import numpy as np
 
 from fabrique.base import E, V
+from fabrique.matieres import hexton
 from fabrique.ouvrage import Objet
 from objets._hutte import DESSUS_BOUE, DESSUS_FAGOTS, RANG_H, RIV
 
@@ -10,7 +11,7 @@ from objets._hutte import DESSUS_BOUE, DESSUS_FAGOTS, RANG_H, RIV
 def decrire():
     o = Objet('barrage_rang_boue', 'La boue tassée du barrage', image=512, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(boue='#5E4632', boue2='#6E553C', herbe='#6E8A3E')
+    K = o.couleurs(boue=hexton('terre', 0.5), boue2=hexton('terre', 0.9), herbe=hexton('herbe', 1.2))
 
     def peint(P):
         n = np.sin(P[:, 0] * 17 + P[:, 2] * 9) + 0.5 * np.sin(P[:, 0] * 43)

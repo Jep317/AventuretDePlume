@@ -10,7 +10,9 @@ import { ajouter, animer, lire, placer, type Pose } from './decor'
 import { lireFarces, monterFarces, type Farces } from './farces'
 import { Eau, Maree, flotter } from './eau'
 import { cheminPlage, cotePlage, EAU_HAUTE, hauteurPlage, hauteurPonton, MAREE, PONTON, surCheminPlage, teintePlage, teintePonton, cotePonton } from './littoral-relief'
-import { bosquet, rochers, semer, terrain, type Hauteur } from './relief'
+import { nature as details } from './details'
+import { hexton } from './matieres'
+import { bosquet, rochers, semer, surMaillage, terrain, touffes, type Hauteur } from './relief'
 import type { Rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import decorPonton from '../scene/ponton.decor.json'
@@ -64,7 +66,7 @@ async function monter(R: Rendu, res: Ressources, png: (c: string) => string, sce
   for (const p of poses) if (p.d.terrain) { p.y = h(...p.d.en) + (p.d.y ?? 0); p.o.position.y = p.y }
   // les rochers du large (phare, îlots) : un socle de roche posé sur le fond, que la marée basse découvre
   // (rochers() pose le centre à hauteur + r/4, et un rocher monte d'environ 3r/4 : le haut du socle reste 10 cm sous la pleine mer)
-  for (const d of DECOR) if (d.socle) R.monde.add(rochers([[d.en[0], d.en[1], d.socle]], () => EAU_HAUTE - 0.1 - d.socle!, '#9A9286'))
+  for (const d of DECOR) if (d.socle) R.monde.add(rochers([[d.en[0], d.en[1], d.socle]], () => EAU_HAUTE - 0.1 - d.socle!, hexton('pierre', 1.8)))
   // le terrain, de près et au loin
   const [x0, x1, z0, z1] = zone
   R.monde.add(terrain(h, teinte, { x0, x1, z0, z1, pas: 0.4 }))
@@ -91,6 +93,30 @@ function planter(groupe: Group, h: Hauteur, modele: Object3D, liste: [number, nu
     groupe.add(c)
   })
   modele.visible = false
+}
+
+/** Le sol comme aux grottes (charte des matières, README § 9) : touffes d'herbe, cailloux, fleurettes ; plus loin, des
+ * buissons et de jeunes arbres (`libre` : là où l'on ne joue pas). Au loin, sur le maillage dessiné (pas de 5 m),
+ * seulement sur les pentes douces. `pres` : la zone du terrain fin (x0, x1, z0, z1). */
+function semerSol(groupe: Group, h: Hauteur, pres: [number, number, number, number], sol: (x: number, z: number) => boolean, libre: (x: number, z: number) => boolean, auLoin: (x: number, z: number) => boolean, graine: number): void {
+  const T = (l: [number, number][], f: (i: number) => number): [number, number, number][] => l.map(([x, z], i) => [x, z, f(i)])
+  const [x0, x1, z0, z1] = pres
+  groupe.add(touffes(T(semer(1800, x0, x1, z0, z1, sol, graine), (i) => 0.7 + (i % 5) * 0.15), h, [hexton('herbe', 1.6), hexton('herbe', 2.1), hexton('herbe', 1.3), hexton('herbe', 2.5)]))
+  groupe.add(details({
+    amas: T(semer(50, x0, x1, z0, z1, sol, graine + 1), (i) => 0.3 + (i % 5) * 0.12),
+    fleurettes: T(semer(220, x0, x1, z0, z1, sol, graine + 2), (i) => 0.8 + (i % 4) * 0.15),
+    arbustes: T(semer(90, x0, x1, z0, z1, libre, graine + 3), (i) => 0.5 + (i % 6) * 0.12),
+    arbrisseaux: T(semer(20, x0, x1, z0, z1, libre, graine + 4), (i) => 0.8 + (i % 5) * 0.15),
+    bois: T(semer(8, x0, x1, z0, z1, libre, graine + 5), (i) => 0.8 + (i % 3) * 0.2),
+  }, h))
+  const dessine = surMaillage(h, { x0: -320, x1: 320, z0: -320, z1: 320, pas: 5 })
+  const raide = (x: number, z: number) => Math.hypot(h(x + 1, z) - h(x - 1, z), h(x, z + 1) - h(x, z - 1)) / 2
+  const loin = (x: number, z: number) => (x < x0 - 2 || x > x1 + 2 || z < z0 - 2 || z > z1 + 2) && Math.hypot(x, z) < 150 && auLoin(x, z) && h(x, z) > 0.5 && h(x, z) < 26
+  groupe.add(details({
+    arbustes: T(semer(500, -150, 150, -150, 150, (x, z) => loin(x, z) && raide(x, z) < 0.55, graine + 11), (i) => 1.2 + (i % 5) * 0.25),
+    amas: T(semer(160, -150, 150, -150, 150, (x, z) => loin(x, z) && raide(x, z) > 0.3 && raide(x, z) < 0.7, graine + 12), (i) => 1.4 + (i % 4) * 0.4),
+    arbrisseaux: T(semer(160, -150, 150, -150, 150, (x, z) => loin(x, z) && raide(x, z) < 0.45, graine + 13), (i) => 1.3 + (i % 5) * 0.2),
+  }, dessine))
 }
 
 /** Les flotteurs du décor (`flotte` : barque, bouées, voiliers) et le bateau des loutres suivent la marée. */
@@ -135,13 +161,17 @@ export async function monterPonton(R: Rendu, res: Ressources, png: (c: string) =
   // l'estran : des rochers, des algues et des coquillages que la marée basse découvre
   const estran = (x: number, z: number) => x > cotePonton(z) + 0.6 && !(Math.abs(z) < 1.2 && x < PONTON.x0 + 7.2) && !(x > 1 && x < 4.3 && z > 0.5 && z < 2)
   groupe.add(rochers([...semer(26, -2, 9, -10, 9, estran, 21).map(([x, z], i) => [x, z, 0.18 + (i % 5) * 0.08] as [number, number, number]),
-    [cotePonton(-8) + 0.4, -8, 0.6], [cotePonton(-9.5) + 0.8, -9.5, 0.8], [cotePonton(8) + 0.5, 8, 0.55], [cotePonton(10) + 0.7, 10.5, 0.9]], h, '#7E786C'))
+    [cotePonton(-8) + 0.4, -8, 0.6], [cotePonton(-9.5) + 0.8, -9.5, 0.8], [cotePonton(8) + 0.5, 8, 0.55], [cotePonton(10) + 0.7, 10.5, 0.9]], h, hexton('pierre', 1.4)))
   planter(groupe, h, M('modele.algues').racine, semer(34, -1, 8, -9, 9, estran, 22), 0.7, 1.4, 0.0)
   // la côte : des arbres sur les pentes, une forêt lointaine, les collines
   const terre = (x: number, z: number) => x < cotePonton(z) - 2.5 && !(x > PONTON.quai[0] - 2 && Math.abs(z) < 7.5)
   planter(groupe, h, M('modele.arbre').racine, semer(24, -26, 4, -22, 22, terre, 23), 0.8, 1.2)
   planter(groupe, h, M('modele.sapin').racine, semer(40, -26, 4, -22, 22, (x, z) => terre(x, z) && h(x, z) > 1.5, 24), 0.9, 1.5)
-  groupe.add(bosquet(semer(600, -300, 60, -300, 300, (x, z) => { const y = h(x, z); return y > 3 && y < 30 && Math.hypot(x, z) > 26 }, 25).map(([x, z], i) => [x, z, 1.6 + (i % 7) * 0.25]), h))
+  groupe.add(bosquet(semer(600, -300, 60, -300, 300, (x, z) => { const y = h(x, z); return y > 3 && y < 30 && Math.hypot(x, z) > 26 }, 25).map(([x, z], i) => [x, z, 1.6 + (i % 7) * 0.25]), h, hexton('sapin', 1.6)))
+  // le sol : sur l'herbe de la côte, pas sur le quai, son pavé ni les maisons derrière, pas sur le sable
+  const pave = (x: number, z: number) => x > PONTON.quai[0] - 5 && x < PONTON.x0 + 0.5 && Math.abs(z) < 9.5
+  const herbe = (x: number, z: number) => x < cotePonton(z) - 1.2 && !pave(x, z) && h(x, z) > EAU_HAUTE + 0.5
+  semerSol(groupe, h, [-26, 22, -24, 22], herbe, (x, z) => herbe(x, z) && x < cotePonton(z) - 2.5, (x, z) => x < cotePonton(z) - 2, 41)
 
   const suitBateau = bateauSuit(M('bateau'), h)
   const suitFlotteurs = flotteurs(poses, h)
@@ -181,7 +211,7 @@ export async function monterPlage(R: Rendu, res: Ressources, png: (c: string) =>
     ...semer(40, -12, 12, -6, 6, avancee, 31).map(([x, z], i) => [x, z, 0.4 + (i % 6) * 0.18] as [number, number, number]),
     ...semer(10, -4.4, 4.4, -3, 4, estran, 32).map(([x, z], i) => [x, z, 0.15 + (i % 4) * 0.07] as [number, number, number]),
     [-4.9, -1.7, 0.7], [-5.3, -0.6, 0.9], [-5.0, 0.7, 0.55],
-  ], h, '#867F72'))
+  ], h, hexton('pierre', 1.6)))
   planter(groupe, h, M('modele.algues').racine, semer(16, -4.4, 4.4, -3, 4, estran, 33), 0.7, 1.3, 0.0)
   // la lisière : la forêt commence en haut de la plage, le chemin y entre
   const foret = (x: number, z: number) => z < cotePlage(x) - 4 && !surCheminPlage(x, z, 1.1)
@@ -190,7 +220,10 @@ export async function monterPlage(R: Rendu, res: Ressources, png: (c: string) =>
   planter(groupe, h, M('modele.arbre').racine, semer(12, -20, 20, -24, -5, foret, 36), 0.8, 1.2)
   planter(groupe, h, M('modele.fougere').racine, semer(26, -10, 10, -12, -3.5, (x, z) => z < cotePlage(x) - 2.6 && !surCheminPlage(x, z, 0.2), 37), 0.8, 1.3, 0.0)
   planter(groupe, h, M('modele.buisson').racine, semer(10, -10, 10, -10, -3.5, (x, z) => z < cotePlage(x) - 3 && !surCheminPlage(x, z, 0.5), 38), 0.8, 1.2, 0.0)
-  groupe.add(bosquet(semer(700, -300, 300, -300, -10, (x, z) => { const y = h(x, z); return y > 2 && y < 30 }, 39).map(([x, z], i) => [x, z, 1.6 + (i % 7) * 0.25]), h))
+  groupe.add(bosquet(semer(700, -300, 300, -300, -10, (x, z) => { const y = h(x, z); return y > 2 && y < 30 }, 39).map(([x, z], i) => [x, z, 1.6 + (i % 7) * 0.25]), h, hexton('sapin', 1.6)))
+  // le sol : la lisière au-dessus de la plage ; rien de haut près du chemin ni du haut de plage, où l'on passe
+  const herbe = (x: number, z: number) => z < cotePlage(x) - 2.4 && !surCheminPlage(x, z, 0.25) && Math.abs(x) < 4.6 + Math.max(0, cotePlage(x) - z - 3)
+  semerSol(groupe, h, [-24, 24, -30, 20], herbe, (x, z) => herbe(x, z) && z < cotePlage(x) - 3.5 && !surCheminPlage(x, z, 1.2), (x, z) => z < cotePlage(x) - 3, 51)
 
   // le ressac : une bande d'écume au bord de l'eau, qui suit la marée et va et vient
   const ressac = new Eau([new Vector3(), new Vector3(0, 0, 1)], { genre: 'ecume', largeur: 0.55, vitesse: 0.12, motif: 0.5, opacite: 0.8 })

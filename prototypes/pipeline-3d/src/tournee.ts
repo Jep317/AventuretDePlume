@@ -42,6 +42,7 @@ import { Lecture } from './lire'
 import { ajouter as ajouterDecor, animer as animerDecor, lever, lire as lireDecor, placer as placerDecor, sorties as sortiesDecor, type Decor as DecorDecl, type Pose } from './decor'
 import { arrivee, depart, jalonner, lireLieu, Navigation, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { octets, rendu } from './rendu'
+import { detailsDuSol } from './sol-village'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
 import { Sautiller, tourner, VIF, Vivant, vivre } from './vie'
@@ -250,6 +251,8 @@ async function monterDecor(cle: string): Promise<Decor> {
   // Les noms des boîtes, les enseignes, les bras du poteau (fiches).
   ecrire(R.renderer, (id) => T.meubles.get(id))
   ranger(T, g)
+  const sol = detailsDuSol(cle)            // touffes, fleurettes, cailloux (charte des matières, lot V)
+  if (sol) g.add(sol)
   // La lettre du rebord se voit mieux (retour de Jérémie le 21/12 : introuvable de la place) : plus grande, et son coin
   // se soulève au vent de temps en temps (rien ne la désigne : ni lueur, ni doigt).
   const rebord = cle === 'boulangerie' ? parNom(T, poses)('lettre')?.racine : undefined

@@ -6,6 +6,7 @@
 # (étiquette du même nom que la place : le jeu y écrit, ou la laisse vierge) ; sa zone a le même nom (poser.ts).
 # Les piquets sont dans l'ordre du plan, de la rive ouest (où l'on joue) vers l'est. Origine : celle du barrage.
 from fabrique.base import Bo, Cy, V
+from fabrique.matieres import hexton
 from fabrique.ouvrage import Objet
 from objets._hutte import AVAL, FOND, PLACES_CHANTIER
 
@@ -18,7 +19,7 @@ PLAQUE = (0.34, 0.15)                       # largeur, hauteur de la plaquette
 def decrire():
     o = Objet('barrage_chantier', 'Le chantier du barrage (emplacements et piquets)', image=256, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(piquet='#6B5236', tete='#C9B386', bois='#C8A56E', bord='#8A6A42', ficelle='#D8C49A')
+    K = o.couleurs(piquet=hexton('bois', 1.2), tete=hexton('planche', 2.6), bois='#C8A56E', bord='#8A6A42', ficelle='#D8C49A')
     w, h = PLAQUE
 
     def plaquette(y0):

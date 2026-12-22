@@ -4,6 +4,7 @@
 import numpy as np
 
 from fabrique.base import C, E, V
+from fabrique.matieres import hexton
 from fabrique.ouvrage import Objet
 from objets._hutte import AVAL
 from objets._tempete import BOUE
@@ -15,7 +16,7 @@ FAGOTS = [(-1.3, 3.4, 0.3), (-1.0, 3.75, -0.5), (1.6, 7.9, 1.1), (2.25, 2.0, 1.4
 def decrire():
     o = Objet('tempete_epaves', 'Les fagots du barrage cédé, échoués en aval', image=256, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(saule='#8E8A55', saule2='#A49C62', lien='#C9AE72', pieu='#6B5236', casse='#D8C49A', boue=BOUE[0])
+    K = o.couleurs(saule='#8E8A55', saule2='#A49C62', lien='#C9AE72', pieu=hexton('bois', 1.2), casse=hexton('planche', 3.0), boue=BOUE[0])
     g = np.random.default_rng(17)
     y = AVAL + 0.02
     for i, (x, z, a) in enumerate(FAGOTS):

@@ -6,6 +6,7 @@
 import numpy as np
 
 from fabrique.base import Bo, Cy, V
+from fabrique.matieres import hexton, k_nappe, ton
 from fabrique.ouvrage import Objet
 
 FONTAINE = (0.4, -1.0)       # le centre de la rosace (la fontaine y est posée par place.decor.json)
@@ -14,14 +15,15 @@ FONTAINE = (0.4, -1.0)       # le centre de la rosace (la fontaine y est posée 
 def decrire():
     o = Objet('place_sol', 'Sol de la place', image=2048, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(pave='#C9BFA9', pave2='#B9AE96', joint='#8F887B', rosace='#D8CDB4', herbe='#8DB862', herbe2='#7AA852',
-                   terre='#C8A77A', terre2='#B8966A', bord='#A7A39A')
+    # Charte des matières (README § 9, lot V) : l'herbe et la terre en nappes de la palette, les pavés en pierre de
+    # l'île (k_nappe : grandes taches douces, une pièce sur trois un quart de ton plus sombre, joints moins d'un ton).
+    K = o.couleurs(bord=hexton('pave', 1.9))
     fx, fz = FONTAINE
+    pre, chemin = (lambda P: ton('herbe', k_nappe(P, 1.3, 2.2, 1.6, 7.0))), (lambda P: ton('terre', k_nappe(P, 2.2, 2.8, 0.9, 8.0)))
 
     def sol(P):
         x, z = P[:, 0], P[:, 2]
-        col = np.tile(K['herbe'], (len(P), 1))
-        col[(np.sin(x * 7.1) * np.sin(z * 6.3)) > 0.55] = K['herbe2']
+        col = pre(P)
         pave = (np.abs(x) < 6.2) & (z > -5.0) & (z < 3.4)
         # le chemin du port : une bande pavée vers la droite et le devant
         port = (x > 3.5) & (np.abs((z - 1.6) - (x - 3.5) * 0.35) < 0.75)
@@ -32,16 +34,16 @@ def decrire():
         a = np.arctan2(z - fz, x - fx)
         rang = np.floor(z / 0.16)
         u = (x / 0.2 + (rang % 2) * 0.5)
-        pv = np.where(((np.floor(u) + rang) % 3 == 0)[:, None], K['pave2'], K['pave'])
-        col[p] = pv[p]
-        col[p & (((z / 0.16) % 1 < 0.1) | (u % 1 < 0.07))] = K['joint']
-        ros = p & (r < 2.6)
+        k = k_nappe(P, 2.0, 2.9, 1.8) - np.where((np.floor(u) + rang) % 3 == 0, 0.25, 0.0)
+        joint = ((z / 0.16) % 1 < 0.1) | (u % 1 < 0.07)
+        ros = r < 2.6
         rr = r / 0.22
-        col[ros] = K['rosace']
-        col[ros & (((rr % 1) < 0.1) | (((a * r / 0.22) % 1) < 0.08))] = K['joint']
+        k = np.where(ros, k_nappe(P, 2.5, 3.0, 1.2, 4.0), k)
+        joint = np.where(ros, ((rr % 1) < 0.1) | (((a * r / 0.22) % 1) < 0.08), joint)
+        k = k - joint * 1.3
+        col[p] = ton('pave', k)[p]
         col[p & (np.abs(r - 2.6) < 0.06)] = K['bord']
-        col[moulin] = K['terre']
-        col[moulin & (np.sin(x * 13 + z * 5) > 0.8)] = K['terre2']
+        col[moulin] = chemin(P)[moulin]
         return col
     o.forme(Bo('sol', None, V(0, -0.05, 1.0), V(14.0, 0.05, 7.0), paint=sol))    # derrière z = -6 : le sol de la rue
     # La bordure de la place côté herbe (une marche de pierre), sauf où partent les chemins.

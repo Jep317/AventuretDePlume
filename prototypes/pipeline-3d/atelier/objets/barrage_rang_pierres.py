@@ -3,6 +3,7 @@
 import numpy as np
 
 from fabrique.base import E, V, Rx
+from fabrique.matieres import hexton, pierre
 from fabrique.ouvrage import Objet
 from objets._hutte import DESSUS_POUTRE, DEVANT_Z, FOND, RIV, SEUIL
 
@@ -10,12 +11,11 @@ from objets._hutte import DESSUS_POUTRE, DEVANT_Z, FOND, RIV, SEUIL
 def decrire():
     o = Objet('barrage_rang_pierres', 'Les pierres plates devant le barrage', image=512, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(pierre='#8C8A80', pierre2='#A3A094', pierre3='#7A786E', mousse='#5E7A3C')
+    K = o.couleurs(mousse=hexton('herbe', 0.8))
+    base = pierre(0.12)
 
     def peint(P):
-        col = np.tile(K['pierre'], (len(P), 1))
-        col[(np.sin(P[:, 0] * 31) + np.sin(P[:, 2] * 27 + P[:, 1] * 13)) > 1.0] = K['pierre2']
-        col[(np.sin(P[:, 0] * 11 + P[:, 1] * 7)) > 0.85] = K['pierre3']
+        col = base(P)
         col[P[:, 1] > SEUIL + 0.12] = K['mousse']
         return col
     rng = np.random.default_rng(17)

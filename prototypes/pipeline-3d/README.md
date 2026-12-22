@@ -372,6 +372,33 @@ air (rive ouest, hutte, halte, berge aux saules) quand on y repasse.
 **Passer un lieu à la charte** (dans cet ordre) : la fonction `teinte` du relief (règle 4) ; les `rochers`, `bosquet`,
 `touffes` du lieu avec `ton(…)` ; les peintures des objets (`pierre()`, `bois(axe)`, `planche(axe)`,
 `ecorce_bouleau()`, `feuillage()`) ; puis comparer avant/après sur les mêmes cadrages et ne garder que si c'est plus beau.
+*Littoral (ponton et crique, 21/12, lot L)* : `teinteLittoral` en nappes (estran = sable mouillé tiré vers la terre,
+haut de plage = sable 2-3) ; le sol semé par `semerSol` (littoral-monde.ts), commun aux deux lieux : rien sur le quai, son
+pavé, le sable ni près du chemin de la crique. Page +15 ko.
+
+**Lot V, le village et le quai passés à la charte (21/12, « oui, partout »).** Les sols posés (pavés, dalles, planches)
+gardent leur dessin, mais leurs tons viennent d'une nappe : `k_nappe(P, a, z, taille)` (atelier/fabrique/matieres.py) rend
+le ton en chaque point, une pièce sur trois un quart de ton plus sombre, les joints 1 à 1,3 ton plus bas (un trait de
+forme, pas un grain). `k_nappe` n'a qu'une octave et des pas de 1/8 de ton : une image en grandes taches se compresse
+bien (sans cela, place_sol pesait six fois plus). Ton ajouté à la palette : **`pave`** (pierre taillée, plus chaude que
+`pierre`, pour les rues et places ; la face des quais reste `pierre`). Les petits détails des sols du village
+(`src/sol-village.ts`, commun à village.ts et tournee.ts) : herbe au pied des murs, des arbres, des réverbères, le long des
+bordures, quelques brins entre les pavés loin du milieu, fleurettes et buissons dans l'herbe, rien là où l'on joue.
+Propre au lieu : les lignes de pied de façade (coordonnées des fichiers de décor). Poids : +1 % (quai, arrivée) à +4 %
+(village).
+
+**Lot H, la hutte, le barrage et la nuit de tempête passés à la charte (22/12, « oui, partout »).** Le sol des berges
+(`_hutte.terre()`, sans argument) : nappe d'herbe sur le dessus, qui glisse vers la terre sur les talus (bord fondu) et
+la terre mouillée sous l'eau ; les mottes du bord prennent la même nappe (plus de plaques d'un autre vert). Rochers,
+blocs et seuil = `pierre()` ; les amas de branches et de boue (hutte, bouts du barrage, hutte éboulée) gardent leur
+dessin de branches croisées, mais leurs trois tons viennent de `boue_branchages()` (terre, bois). Saule, sapin, collines
+et montagne du fond : `ton()` et `lointain()`. Objets de la tempête : `BOUE` de `_tempete.py` et les bois à la charte.
+Petits détails : `solDetaille()` (hutte-monde.ts), posé par la page hutte et par toutes les pages qui montent le lieu
+(pont, chantier, tempête) : touffes et fleurettes partout sur la terre ferme, amas, arbustes, jeunes arbres et bois mort
+seulement loin de la zone de jeu et hors du premier plan. *Propre au lieu* : `hauteurHutte` recopie `_hutte.hauteur`
+(bosses). *Laissé* : `barrage_poutre` (c'est la poutre du vieux pont : elle doit rester comme les poutres du pont,
+`_poutres.bois_vieux`, à passer ensemble) ; les fagots des crans (objets à toucher, même traitement pour tous) ;
+`qg_dehors_nuit` (un fond peint de nuit vu par la fenêtre, pas un sol). Poids : hutte +6 %, tempête +4 %.
 
 ## Carnet : ce que chaque tableau a appris
 

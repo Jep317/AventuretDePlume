@@ -5,14 +5,19 @@
 import numpy as np
 
 from fabrique.base import Cy, E, V
+from fabrique.matieres import hexton, lointain, ton
 from fabrique.ouvrage import Objet
 
 
 def decrire():
     o = Objet('hutte_lointain', 'Les collines en amont et la montagne', image=1024, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(colline='#86AE62', colline2='#7AA258', bois='#4F7E46', bois2='#5E8C4E', roche='#9C9488', roche2='#857E74',
-                   montagne='#8FA0B4', neige='#F2F4F8', lanterne='#F6D66A')
+    def L(c, d):
+        return '#%02X%02X%02X' % tuple(int(round(v * 255)) for v in lointain(c, d))
+    # loin : deux tons par famille et la brume (règle des trois plans)
+    K = o.couleurs(colline=L(ton('herbe', 1.8), 60), colline2=L(ton('herbe', 1.4), 60), bois=L(ton('sapin', 1.2), 60),
+                   bois2=L(ton('feuillage', 1.5), 60), roche=hexton('pierre', 2.0), roche2=hexton('pierre', 1.4),
+                   montagne=L(ton('pierre', 1.6), 160), neige=hexton('neige', 3), lanterne='#F6D66A')
     g = np.random.default_rng(12)
     # Les collines : de grands œufs à moitié enterrés, verts, couverts de bosquets.
     for i, (x, z, rx, ry) in enumerate(((-14, -26, 11, 4.5), (-2, -32, 12, 6.5), (13, -27, 10, 5), (24, -34, 12, 7), (-28, -34, 12, 7))):
