@@ -5929,5 +5929,198 @@
    "force": 2,
    "nuance": "conteuse"
   }
+ },
+ "0340c565": {
+  "qui": "hector",
+  "texte": "Mon cheval ! Il devait être là à trois heures !",
+  "fichier": "0340c565.mp3",
+  "sim": 1.0,
+  "entendu": "Mon cheval, il devait être là à trois heures.",
+  "duree": 3.16,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "tragédien"
+  }
+ },
+ "908e06ff": {
+  "qui": "hector",
+  "texte": "Quelle chaleur ! Mon nœud papillon va fondre.",
+  "fichier": "908e06ff.mp3",
+  "sim": 0.8,
+  "entendu": "Quelle chaleur ! Mon noeud papillon va fondre !",
+  "duree": 3.36,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "tragédien"
+  }
+ },
+ "16158801": {
+  "qui": "hector",
+  "texte": "Un cadeau ? Il est posé de travers.",
+  "fichier": "16158801.mp3",
+  "sim": 1.0,
+  "entendu": "Un cadeau, il est posé de travers.",
+  "duree": 2.96,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "tragédien"
+  }
+ },
+ "b792bde4": {
+  "qui": "lucien",
+  "texte": "Hmm… Mon cheval… Il dort peut-être.",
+  "fichier": "b792bde4.mp3",
+  "sim": 0.86,
+  "entendu": "Hum, mon cheval, il dort peut-être.",
+  "duree": 4.0,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "ensommeillé"
+  }
+ },
+ "b82e11a9": {
+  "qui": "lucien",
+  "texte": "Hmm… Il fait chaud… C’est bien pour la sieste.",
+  "fichier": "b82e11a9.mp3",
+  "sim": 0.95,
+  "entendu": "Il fait chaud. C'est bien pour la sieste.",
+  "duree": 4.0,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "ensommeillé"
+  }
+ },
+ "ceddb92d": {
+  "qui": "lucien",
+  "texte": "Hmm… Un cadeau… J’espère que c’est un oreiller.",
+  "fichier": "ceddb92d.mp3",
+  "sim": 0.95,
+  "entendu": "un cadeau. J'espère que c'est un oreiller.",
+  "duree": 4.12,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "ensommeillé"
+  }
+ },
+ "219878c1": {
+  "qui": "margot",
+  "texte": "Plus de cheval ! C’est une catastrophe !",
+  "fichier": "219878c1.mp3",
+  "sim": 1.0,
+  "entendu": "Plus de cheval, c'est une catastrophe.",
+  "duree": 2.8,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "peur",
+   "force": 3,
+   "nuance": "elle exagère"
+  }
+ },
+ "0bef8589": {
+  "qui": "margot",
+  "texte": "J’ai chaud ! Je vais cuire comme un œuf !",
+  "fichier": "0bef8589.mp3",
+  "sim": 0.89,
+  "entendu": "J'ai chaud, je vais cuire comme un oeuf.",
+  "duree": 2.6,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "peur",
+   "force": 3,
+   "nuance": "elle exagère"
+  }
+ },
+ "5f49bf00": {
+  "qui": "margot",
+  "texte": "Un cadeau ! C’est pour moi ! C’est pour moi !",
+  "fichier": "5f49bf00.mp3",
+  "sim": 0.83,
+  "entendu": "Un cadeau. C'est pour moi. C'est pour moi. C'est pour moi.",
+  "duree": 3.48,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  }
+ },
+ "04d8e0ce": {
+  "qui": "hector",
+  "texte": "Très bien. Le rideau t’attendra.",
+  "fichier": "04d8e0ce.mp3",
+  "sim": 1.0,
+  "entendu": "Très bien, le rideau t'attendra.",
+  "duree": 4.24,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "digne"
+  }
+ },
+ "26329733": {
+  "qui": "hector",
+  "texte": "Ta préférée ! Nous la garderons pour un grand soir.",
+  "fichier": "26329733.mp3",
+  "sim": 0.74,
+  "entendu": "T'as préféré, nous la garderons pour un grand soir.",
+  "duree": 3.36,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "8fa787a2": {
+  "qui": "hector",
+  "texte": "Petite chouette ! Nous avons une scène et un rideau rouge. Mais nous n’avons pas d’histoire !",
+  "fichier": "8fa787a2.mp3",
+  "sim": 1.0,
+  "entendu": "Petite chouette, nous avons une scène et un rideau rouge, mais nous n'avons pas d'histoire.",
+  "duree": 5.04,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "solennel"
+  }
+ },
+ "236067aa": {
+  "qui": "hector",
+  "texte": "Tu veux bien nous en écrire une ?",
+  "fichier": "236067aa.mp3",
+  "sim": 1.0,
+  "entendu": "Tu veux bien nous en écrire une ?",
+  "duree": 1.92,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "digne"
+  }
  }
 }
