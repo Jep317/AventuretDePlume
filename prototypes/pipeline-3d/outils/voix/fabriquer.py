@@ -2,7 +2,7 @@
 #   python3 outils/voix/extraire.py /tmp/lignes.json   (répliques des histoires ; puis compléter, voir README « Les voix »)
 #   HF_HUB_DISABLE_XET=1 python outils/voix/fabriquer.py lignes.json outils/voix/references apercus/prologue/voix outils/voix/reglages.json
 # Fabrique une réplique par fichier (Chatterbox), contrôlée par transcription (Whisper small) ; reprend où il s'est arrêté.
-import sys, json, os, re, time, subprocess, unicodedata, difflib, random
+import sys, json, os, re, time, subprocess, unicodedata, difflib, random, gc, ctypes
 import numpy as np, torch, torchaudio as ta
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 from faster_whisper import WhisperModel
@@ -68,7 +68,9 @@ man_p = os.path.join(OUT, 'index.json')
 man = json.load(open(man_p)) if os.path.exists(man_p) else {}
 asr = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=1 if N > 1 else 0)
 lignes = json.load(open(LIGNES))[moi::N]   # `dit` : écriture que la machine prononce mieux (« Grrr », « Bzzt ») ; la clé reste celle de `texte`
+libc = ctypes.CDLL('libc.so.6')
 for i, l in enumerate(lignes):
+    gc.collect(); libc.malloc_trim(0)   # rend la mémoire de la réplique d'avant : sinon un ouvrier grossit jusqu'à être arrêté
     qui, texte = l['qui'], l['texte']; k = cle(qui, texte)
     ex, cfg = reglage(qui, l)
     deja = man.get(k)
