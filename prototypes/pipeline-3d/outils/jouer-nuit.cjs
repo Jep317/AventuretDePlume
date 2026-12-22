@@ -3,6 +3,8 @@
 // Il joue comme un enfant, à la souris (ou au doigt avec --doigt) : le premier toucher, les portraits posés sur le plan
 // (toucher le portrait, puis le lieu), la porte, le choix du lieu, la tâche de la veille (le nœud d'Ondine au port, tenir
 // les volets à la boulangerie, lever la lanterne à la rivière), trois fois ; puis le matin dans chaque lieu.
+// Les farces de la poste (lot F5) : touchées quand l'enfant a la main (au plan, puis vers la porte), et fermées pendant
+// le choix du lieu (Margot parle, on part en veille).
 // --plan mieux : dix aides posés pour protéger cinq postes sur six (on ne peut pas tout sauver) ;
 // --plan abime : personne n'est posé, Plume va trois fois au port toute seule : tout est abîmé.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-nuit.cjs [dossier des pages] --voie A|B|passe|aucune
@@ -11,6 +13,7 @@ const { chromium } = require('playwright')
 const http = require('http')
 const path = require('path')
 const fs = require('fs')
+const { toucherLesFarces } = require('./farces-robot.cjs')
 ;(async () => {
   const args = process.argv.slice(2)
   const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
@@ -75,6 +78,9 @@ const fs = require('fs')
     }
   }
   const vuePoste = (v) => cadre('qg.html').click(`.vues-pilote [data-v="${v}"]`)
+  // Le robot commun des farces (farces-robot.cjs) joue dans le cadre de la poste : la page, vue depuis le cadre.
+  const dansPoste = () => ({ evaluate: (f, a) => cadre('qg.html').evaluate(f, a), mouse: p.mouse, touchscreen: p.touchscreen, waitForTimeout: (ms) => p.waitForTimeout(ms) })
+  const farcesPoste = () => cadre('qg.html').evaluate(() => window.essai.farces())
 
   // 1. Le premier toucher : le retour à la poste, le quartier général
   await photo('depart')
@@ -82,6 +88,19 @@ const fs = require('fs')
   let e = await attendre((x) => x.attente === 'poste', 'le quartier général')
   verifier(e.page === 'qg.html' && e.lieu === 'village.poste' && e.veilles === 0, 'la nuit devrait commencer à la poste', e)
   await photo('poste-plan')
+
+  // 1 bis. Les farces de la poste : l'enfant a la main ; au plan (le volet dehors), puis vers la porte (bougie, chapeau,
+  // parapluie, seau). Rien d'utile ne bouge (la porte, le plan, les portraits) ; aucun portrait n'est pris.
+  verifier((await farcesPoste()).ouvertes === true, 'les farces de la poste devraient être ouvertes (l\'enfant a la main)', await farcesPoste())
+  const bilanFarces = []
+  bilanFarces.push(await toucherLesFarces(dansPoste(), 'essai', { mobile: doigt, capture: photo, minimum: 1, lieu: 'poste-plan', attente: 300 }))
+  await vuePoste('porte')
+  await p.waitForTimeout(900)
+  bilanFarces.push(await toucherLesFarces(dansPoste(), 'essai', { mobile: doigt, capture: photo, minimum: 3, lieu: 'poste-porte', attente: 300 }))
+  e = await etat()
+  verifier(e.attente === 'poste' && Object.values(e.lieux).every((x) => x === null), 'une farce ne pose aucun portrait ni ne fait partir', e)
+  verifier((await farcesPoste()).jouees.length === 5, 'les cinq farces de la poste', await farcesPoste())
+  console.log(bilanFarces.join('\n'))
 
   // 2. Les portraits sur le plan (toucher le portrait, puis le lieu), dans un ordre où chacun vient
   const PLAN = [['lola', 'remise'], ['brindille', 'riviere'], ['ondine', 'port'], ['hector', 'remise'], ['rosalie', 'boulangerie'], ['augustin', 'boulangerie'],
@@ -113,6 +132,7 @@ const fs = require('fs')
     e = await attendre((x) => x.attente === 'choix', 'le choix du lieu', 60000)
     verifier(e.choix.join() === 'port,boulangerie,riviere', 'trois lieux proches au choix', e)
     if (i === 0) await photo('margot-choix')
+    verifier((await farcesPoste()).ouvertes === false, 'pas de farce pendant le choix et la veille', await farcesPoste())
     await p.click(`#choix button[data-id="${v}"]`)
     e = await attendre((x) => x.attente === 'geste' && x.page === PAGE[v], `la veille ${v}`)
     await p.waitForTimeout(800)

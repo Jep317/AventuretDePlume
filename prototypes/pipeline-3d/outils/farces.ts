@@ -20,7 +20,9 @@ import { disque, racine } from './ressources'
 // Les animations propres à un lieu (elles sont dans le code de sa page) : leur nom suffit ici.
 const PROPRES: Record<string, string[]> = { 'grenier.decor.json': ['araignee', 'toupie', 'cubes'], 'quai.decor.json': Object.keys(ANIMS_PORT),
   // la rivière (lot F3, src/riviere-farces.ts ; son « tomber » et son « filer » à elle passent avant les communs)
-  'riviere-ouest.decor.json': ['tomber'], 'berge.decor.json': ['filer'], 'hutte.decor.json': ['culEnLair'] }
+  'riviere-ouest.decor.json': ['tomber'], 'berge.decor.json': ['filer'], 'hutte.decor.json': ['culEnLair'],
+  // la poste la nuit (lot F5, src/qg-farces.ts)
+  'qg.decor.json': ['vaciller', 'retourner', 'emporter', 'claquer', 'fuite'] }
 
 const lireJson = (p: string) => JSON.parse(readFileSync(racine(p), 'utf8'))
 const cleDe = (lieu: string) => (lieu.startsWith('port.') ? 'quai' : lieu.slice(lieu.indexOf('.') + 1).replace('rue-de-mirabou', 'rue'))

@@ -1,0 +1,1 @@
+{"id":"qg_seau","nom":"Seau sous la fuite","genre":"objet","images":{"":"qg_seau.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":304,"triangles":600,"os":0,"image":[128,128],"formes":5,"blender":"5.3.1","glb":24492,"png":1256,"secondes":0.2},"controle":{"erreurs":[],"avis":["l'image de couleurs n'est remplie qu'à 28 %"],"imageRemplie":0.28}}
