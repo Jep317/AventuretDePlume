@@ -17,6 +17,7 @@
 // La page ne décide rien : ce qui se touche est ce que le moteur propose ; rien ne désigne la réponse (au doigt rien ne
 // brille ; à la souris, ce qu'on survole s'éclaire un peu). Sans Mamie, Plume n'entre pas (le moteur ne propose pas la
 // galerie) : la bouche ne mène qu'à la cloche.
+import { SonDesLieux } from './ambiance-lieux'
 import { Box3, BoxGeometry, CircleGeometry, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Raycaster, SphereGeometry, TorusGeometry, Vector2, Vector3, type Object3D } from 'three'
 import { begin, leave, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
 import { indexOf, newGame } from '../../../src/adventure/noyau/etat'
@@ -742,7 +743,10 @@ function cadrerSuivi(k: number): void {
   const a = new Vector3().fromArray(v).lerp(o, k), b = new Vector3().fromArray(v, 3).lerp(c, k)
   R.cadrer([a.x, a.y, a.z, b.x, b.y, b.z])
 }
+// Ce qu'on entend ici (src/ambiance-lieux.ts).
+const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parle, lieu: () => ici, defi: () => !$('#lecture-pres').hidden || !!sonnerie || !!ecouter })
 function image(dt: number): void {
+  son.image(dt)
   horloge += dt
   const prets = attentes.filter((a) => horloge >= a.fin)
   attentes = attentes.filter((a) => horloge < a.fin)

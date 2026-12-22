@@ -12,6 +12,7 @@
 //   les chemins : la lisière (dans cette page), le pont, le débarcadère, la passerelle (ils quittent la page).
 // La page ne décide rien et n'écrit aucun texte de l'histoire : étiquettes, adresses, mot du professeur et répliques
 // viennent des fiches (tous PROPOSÉS par le lot RM, à relire en jeu). Les intertitres des arrivées sont proposés ici.
+import { SonDesLieux } from './ambiance-lieux'
 import { cacherBoutons, montrerBoutons } from './boutons'
 import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
 import { garesOuvertes } from '../../../src/adventure/histoire/train'
@@ -675,7 +676,10 @@ $('#journal-btn').onclick = () => { $('#journal').hidden = !$('#journal').hidden
 
 // ─── L'image ─────────────────────────────────────────────────────────────────────────────────────
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
+// Ce qu'on entend ici (src/ambiance-lieux.ts).
+const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parle, lieu: () => `${etat.lieu}${etat.moment === 'soir' ? '@soir' : ''}`, defi: () => !$('#lecture-pres').hidden || pres.ouvert })
 function image(dt: number): void {
+  son.image(dt)
   horloge += dt
   const prets = attentes.filter((a) => horloge >= a.fin)
   attentes = attentes.filter((a) => horloge < a.fin)
