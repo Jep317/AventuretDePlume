@@ -15,8 +15,8 @@ import { bosquet, bruit, doux, rochers, semer, surMaillage, terrain, touffes, ty
 
 /** Les six places à planter [x, z] : trois devant, trois derrière sur une petite terrasse tenue par un muret (on les voit
  *  au-dessus de celles de devant) ; Plume passe entre les deux rangs, en bas. */
-export const TERRASSE = 0.4
-export const PLACES: [number, number][] = [[0.7, 0.05], [-0.75, 0.1], [2.08, 0.0], [-0.02, -1.85], [1.42, -1.9], [-1.46, -1.8]]
+export const TERRASSE = 0.62
+export const PLACES: [number, number][] = [[0.7, 0.05], [-0.75, 0.1], [2.08, 0.0], [-0.12, -1.85], [1.6, -1.9], [-1.88, -1.8]]
 /** Où Plume lance le bateau, et le morceau du ruisseau (0 à 1) où il part et où on le perd de vue. */
 export const RIVE: [number, number] = [2.86, 0.75], DEPART = 0.6, PERDU = 0.97
 /** L'arrosoir, près du tonneau. */

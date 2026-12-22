@@ -347,7 +347,7 @@ async function monterDecor(cle: string): Promise<Decor> {
   }
   if (cle === 'place') {
     pancarte = pancarteJardin(R.renderer)
-    pancarte.position.set(-5.02, 0, -2.62)
+    pancarte.position.set(-4.66, 0, -2.5)
     pancarte.rotation.y = 0.3
     pancarte.visible = false
     g.add(pancarte)
@@ -1128,7 +1128,8 @@ async function entrerJardin(n: number, plantes: Plante[], jour: number): Promise
       const choix = new Promise<string>((rendre) => {
         if (touches.length) {
           nav.montrer({ ...ici, touchables: touches.map((z) => ({ vers: z, objets: [z] })) }, new Set(touches), objetIci)
-          touche = (t) => rendre(t.vers)
+          // Un instant avant de répondre : au doigt, le « clic » qui suit le toucher tomberait sur le panneau qui s'ouvre là.
+          touche = (t) => { touche = null; setTimeout(() => rendre(t.vers), 350) }
           pret = true
         }
         void montrerBoutons(boutons).then((id) => { if (id) rendre(id) })
@@ -2105,7 +2106,7 @@ async function direArrivee(n: number, revenir = false): Promise<void> {
 /** Plume revient à sa place dans le lieu (celle de l'arrivée, dans le plan large) ; la caméra reprend le plan large ; `par` : un point de passage. */
 async function revenirEnVue(n: number, par?: [number, number]): Promise<void> {
   if (presX !== null) { presX = null; $('#longer-g').hidden = $('#longer-d').hidden = true }
-  void cam.aller(ici.vue, 0.9)
+  const recul = cam.aller(ici.vue, 0.9)
   // Sa place d'arrivée est au bord du plan large : un peu plus vers le milieu de l'image, pour qu'on la voie bien.
   const ou = new Vector3(ici.plume[0], 0, ici.plume[1]).lerp(new Vector3(ici.vue[3], 0, ici.vue[5]), 0.3)
   const depart0 = plume.racine.position.clone().setY(0)
@@ -2119,6 +2120,9 @@ async function revenirEnVue(n: number, par?: [number, number]): Promise<void> {
   }
   const v = ici.vue
   lacet = Math.atan2(v[0] - ou.x, v[2] - ou.z)
+  // Si Plume est déjà à sa place, le plan large n'est pas encore là : voirTout partirait de la vue de près.
+  await recul
+  encore(n)
 }
 
 let essaye = false
@@ -2580,6 +2584,7 @@ window.tournee = {
   }),
   lettre: (l: string) => { const b = document.querySelector<HTMLElement>(`#sacoche [data-lettre="${l}"]`); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } },
   plume: () => { const p = plume.racine.position.clone().setY(0.3).project(R.camera); return { x: p.x, y: p.y } },
+  vue: () => ({ ici: ici.vue, la: cam.vue() }),
   plumeSol: () => ({ x: plume.racine.position.x, y: plume.racine.position.y, z: plume.racine.position.z }),
   /** Le petit théâtre : jouer tout de suite une pièce (essai à l'œil), et ce qu'il montre. */
   jouerPiece: (p: Histoire) => representer(partie, p),
