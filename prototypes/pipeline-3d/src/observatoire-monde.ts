@@ -221,6 +221,7 @@ export async function monterObservatoire(R: Rendu, res: Ressources, png: (c: str
   // ─── Le jour, le soir (geste commun « attendre », src/attendre.ts) : le volet du dôme s'ouvre, les lumières s'allument ──
   const volet = M('volet').racine
   const ciel = new Crepuscule(R, {
+    cap: Math.atan2(-7.4, -7.4),
     soir: '#D99A7E',
     baisse: 0.5,
     quand(u) {

@@ -68,7 +68,7 @@ export const JEUX: readonly JeuAnnexe[] = [
   { id: 'chef-de-halte', numero: 14, titre: 'Le train', page: 'rive-est', ou: 'Attends le petit train, à la halte.' },
   { id: 'pelotes', numero: 25, titre: 'Les pelotes', page: 'rive-est', ou: 'Gisèle a une commande à la halte.' },
   { id: 'machine', numero: 3, titre: 'La machine', page: 'montagne', ou: 'Va chez Noisette et Moka.' },
-  { id: 'etoiles', numero: 7, titre: 'Les étoiles', page: 'montagne', ou: 'Monte voir Anatole, le soir.' },
+  { id: 'etoiles', numero: 7, titre: 'Les étoiles', page: 'montagne', ou: 'Monte voir Anatole, le soir.', pret: true },
   { id: 'chanson', numero: 15, titre: 'La chanson', page: 'montagne', ou: 'Écoute la flûte, dans la forêt.' },
   { id: 'panneaux', numero: 24, titre: 'Les panneaux', page: 'montagne', ou: 'Chevrette a fait une farce.' },
 ]

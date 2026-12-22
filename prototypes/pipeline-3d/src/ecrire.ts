@@ -10,7 +10,7 @@
 //     pour être enregistrées une fois.
 import { DEFAULT_DICTEES } from '../../../src/data/dictees'
 import { chars, normalize } from '../../../src/engine/spelling'
-import { askHelp, canAskHelp, eraseAll, eraseLast, newAttempt, typeChar, validate, type Feedback } from '../../../src/engine/training'
+import { askHelp, canAskHelp, eraseAll, eraseLast, newAttempt, typeChar, validate, type Feedback, type WordAttempt } from '../../../src/engine/training'
 import type { Outcome, Word } from '../../../src/engine/types'
 import { dictableWords } from '../../../src/adventure/socle/dictables'
 import { NOTES_ECRIRE } from './annexes.textes'
@@ -33,6 +33,33 @@ const ACCENTS = [...'éèêàçù'], AUTRES = [..."âîôûëïœ'-"]
 const TOUCHES = new Set([...LETTRES.flat(), ...ACCENTS, ...AUTRES])
 const VOYELLES = new Set('aeiouyéèêëàâîïôûùœ')
 
+/** Les cases d'un mot qui s'écrit : ce qui est juste, l'erreur en orange, la place suivante (aussi : src/etoiles.ts). */
+export function peindreCases(cases: HTMLElement, a: WordAttempt, mot: Word, reussi: boolean): void {
+  const lettres = chars(mot.text), n = lettres.length
+  const ecrit = reussi ? lettres : a.input
+  const combien = reussi || a.showLength ? Math.max(n, ecrit.length) : ecrit.length + 1
+  // Plusieurs mots (« tout à coup ») : un par ligne, les cases restent grandes.
+  const long = Math.max(...Array.from({ length: combien }, (_, i) => ecrit[i] ?? '.').join('').split(' ').map((m) => m.length))
+  cases.style.setProperty('--n', String(Math.max(long, 6)))
+  cases.replaceChildren(...Array.from({ length: combien }, (_, i) => {
+    const c = element('span', 'case', ecrit[i] === ' ' ? '' : ecrit[i] ?? '')
+    if (ecrit[i] === ' ') c.classList.add('vide')
+    if (reussi || i < a.locked) c.classList.add('juste')
+    else if (i === a.errorIndex) c.classList.add('erreur')
+    else if (i === ecrit.length) c.classList.add('suivante')
+    return c
+  }))
+  cases.setAttribute('aria-label', `Ta réponse : ${ecrit.join('')}`)
+}
+/** Ce que Plume répond à un essai (écrit au bas du panneau : `note`), et la suite de ce qui se dit. */
+export function aDire(f: Feedback, mot: Word, qui: string): { phrase: string; note: string; suite: [string, string][] } {
+  const phrase = NOTES_ECRIRE[f.line]!
+  const suite: [string, string][] = [['plume', phrase]]
+  if (f.type === 'hint') suite.push(['plume', f.hint.speech ?? f.hint.text])
+  if (f.type === 'slow') suite.push([qui, `${mot.say ?? mot.text}.`])
+  return { phrase, note: f.type === 'hint' ? f.hint.text : phrase, suite }
+}
+
 export interface OptionsEcrire {
   mot: string
   /** Qui dicte. */
@@ -47,7 +74,7 @@ export interface OptionsEcrire {
 /** Fait écrire le mot ; rend comment il a été réussi, ou null si l'enfant a arrêté. */
 export function ecrireMot(o: OptionsEcrire): Promise<Outcome | null> {
   const mot = motAEcrire(o.mot)
-  const lettres = chars(mot.text), n = lettres.length
+  const lettres = chars(mot.text)
   let a = newAttempt()
   let reussi: Outcome | null = null
   let plus = false                                   // le panneau des signes rares
@@ -86,36 +113,20 @@ export function ecrireMot(o: OptionsEcrire): Promise<Outcome | null> {
       touches.replaceChildren(...(plus ? [rangee(AUTRES.slice(0, 5), 'accents'), rangee(AUTRES.slice(5), 'accents')] : [...LETTRES.slice(0, 3).map((r) => rangee(r))]), derniere, rangee(ACCENTS, 'accents'), ...(lettres.includes(' ') ? [rangee([' '])] : []))
     }
     function peindre(): void {
-      const ecrit = reussi ? lettres : a.input
-      const combien = reussi || a.showLength ? Math.max(n, ecrit.length) : ecrit.length + 1
-      // Plusieurs mots (« tout à coup ») : un par ligne, les cases restent grandes.
-      const long = Math.max(...Array.from({ length: combien }, (_, i) => ecrit[i] ?? '.').join('').split(' ').map((m) => m.length))
-      cases.style.setProperty('--n', String(Math.max(long, 6)))
-      cases.replaceChildren(...Array.from({ length: combien }, (_, i) => {
-        const c = element('span', 'case', ecrit[i] === ' ' ? '' : ecrit[i] ?? '')
-        if (ecrit[i] === ' ') c.classList.add('vide')
-        if (reussi || i < a.locked) c.classList.add('juste')
-        else if (i === a.errorIndex) c.classList.add('erreur')
-        else if (i === ecrit.length) c.classList.add('suivante')
-        return c
-      }))
-      cases.setAttribute('aria-label', `Ta réponse : ${ecrit.join('')}`)
+      peindreCases(cases, a, mot, !!reussi)
       effacer.disabled = tout.disabled = !!reussi || a.input.length <= a.locked
       aide.hidden = !!reussi || !a.errors
       aide.disabled = !canAskHelp(a, mot)
       if (reussi) { valider.textContent = 'Continuer ▶'; effacer.hidden = tout.hidden = true; touches.classList.add('fini') }
     }
     function repondre(f: Feedback): void {
-      const phrase = NOTES_ECRIRE[f.line]!
+      const { phrase, note, suite } = aDire(f, mot, o.qui)
       if (f.type === 'success') { reussi = f.outcome; p.note(phrase) }
       else {
         if (f.type !== 'empty') trembler(cases)
-        p.note(f.type === 'hint' ? f.hint.text : phrase)
+        p.note(note)
       }
       peindre()
-      const suite: [string, string][] = [['plume', phrase]]
-      if (f.type === 'hint') suite.push(['plume', f.hint.speech ?? f.hint.text])
-      if (f.type === 'slow') suite.push([o.qui, `${mot.say ?? mot.text}.`])
       void p.dire(...suite)
     }
     function clavier(e: KeyboardEvent): void {

@@ -103,7 +103,7 @@ const train = M('train').racine
 train.visible = false
 
 // Le ciel, du plein jour au soir (le banc : attendre le soir) : geste commun « attendre » (src/attendre.ts).
-const ciel = new Crepuscule(R)
+const ciel = new Crepuscule(R, { cap: Math.atan2(7.6, -18.2) })
 
 // ─── Les écrits : ce que les fiches disent (cases des éléments, mot du professeur) ────────────────────────────
 const IMPRIME_BOIS: Style = { matiere: 'bois', ecriture: 'imprimerie' }

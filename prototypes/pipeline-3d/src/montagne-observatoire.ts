@@ -11,7 +11,7 @@ import { Vector3, type PerspectiveCamera } from 'three'
 import { Aiguilles } from './aiguilles'
 import { attendreAuBanc } from './attendre'
 import { Camera } from './camera'
-import { LieuPilote, type Place } from './lieu-pilote'
+import { LieuPilote, VITE, type Place } from './lieu-pilote'
 import { ecrire } from './lire'
 import type { DeclLieu } from './navigation'
 import { monterObservatoire } from './observatoire-monde'
@@ -40,6 +40,7 @@ voile.id = 'voile'; voile.className = 'longue-vue'; voile.hidden = true
 document.body.append(voile)
 
 const R = rendu(document.querySelector<HTMLCanvasElement>('#vue')!, true)
+R.orbit.maxPolarAngle = 2.1          // la vue du ciel regarde vers le haut
 const cam = new Camera(R)
 R.camera.fov = 55
 R.camera.updateProjectionMatrix()
@@ -76,6 +77,9 @@ const VUES: Record<string, number[]> = {
   miroirs: [1.0, 1.4, 6.0, 4.6, 0.7, 0.6],
   banc: [b0.position.x + 1.4, 1.3, b0.position.z + 2.6, b0.position.x - 0.5, 0.6, b0.position.z - 0.4],
   escalier: [6.8, 0.4, 10.6, 1.2, -0.6, 4.2],
+  // Le ciel au-dessus du dôme (jeu annexe des étoiles) : la tour à droite, le ciel ouvert partout ailleurs.
+  ciel: [2.4, 1.3, 4.3, -4.2, 5.6, -3.7],
+  anatole: [1.7, 1.15, 1.9, -0.1, 0.62, -1.0],
 }
 let sonne = 0
 const L = new LieuPilote({
@@ -87,6 +91,7 @@ const L = new LieuPilote({
     telescope: { objets: ['lunette#oculaire', 'lunette', 'tube'], place: PLACES.lunette },
     'attendre:soir': { objets: ['banc'] },
     anatole: { objets: ['perso:anatole', 'tour#porte'], place: PLACES.devantAnatole },
+    'annexe:etoiles': { objets: ['perso:anatole', 'tour#porte'], place: PLACES.devantAnatole },
   },
   image(t, dt) {
     W.image(t, dt)
@@ -172,11 +177,19 @@ L.piloter({
   async toucher(ids) {
     // Ce qu'il y a à faire sur la terrasse, sinon le plan large (les deux chemins : l'escalier, le sentier de crête).
     const terrasse = ['reveil', 'telescope', 'attendre:soir'].some((x) => ids.includes(x))
-    void L.voir(ids.includes('anatole') ? 'porte' : terrasse ? 'terrasse' : 'large', 1.4)
+    void L.voir(ids.includes('anatole') || ids.includes('annexe:etoiles') ? 'porte' : terrasse ? 'terrasse' : 'large', 1.4)
     return L.toucher(ids)
   },
+  // ─── Le jeu annexe des étoiles (src/etoiles.ts ; la page de la montée le joue) ───
+  /** Plume rejoint Anatole. */
+  async rejoindre() { void L.voir('anatole', 1.4); await L.allerA(PLACES.devantAnatole) },
+  /** Vers le ciel (la nuit claire tombe), ou retour sur la terrasse. */
+  async ciel(oui: boolean) {
+    if (oui) { void ciel.vers(2, 2.5 / VITE); await L.voir('ciel', 2.4) } else await L.voir('terrasse', 2.0)
+  },
+  constellations: async (mots: string[], neuve: string | null) => { ciel.etoiles.montrer(mots, neuve); if (neuve) await L.attendre(3.2) },
   /** Pour le robot : mettre les aiguilles (sans tracer au doigt). */
   heure: (minutes: number) => A.regler(minutes),
-  etat: () => ({ ouverts: L.ouverts, pret: L.pret, soir, debout, reveil: A.valeur(true), lecture: L.enTrainDeLire, lunette: !voile.hidden }),
+  etat: () => ({ ouverts: L.ouverts, pret: L.pret, soir, debout, reveil: A.valeur(true), lecture: L.enTrainDeLire, lunette: !voile.hidden, ciel: ciel.u, constellations: ciel.etoiles.visibles }),
   figer: () => R.renderer.setAnimationLoop(null),
 })
