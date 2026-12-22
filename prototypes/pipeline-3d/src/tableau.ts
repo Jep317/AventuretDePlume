@@ -25,6 +25,8 @@ export interface FicheObjet {
   etiquettes?: { nom: string; centre: [number, number, number]; largeur: number; hauteur: number; normale: [number, number, number]; haut?: [number, number, number] }[]
   /** Un décor (un lieu entier) : il reçoit les ombres sans en porter. */
   decor?: boolean
+  /** Une matière mouillée (la boue) : sa rugosité à l'écran, sinon celle de tous les objets. */
+  luisant?: number
   /** Les places où un personnage se tient sur ce meuble (la barreuse du bateau) : repère du meuble. */
   places?: Record<string, { en: [number, number]; lacet: number; main?: 'L' | 'R'; assise?: number; y?: number }>
   /** Les parties qu'on touche pour agir (porte d'une façade, bras d'un poteau) : boîtes dans le repère de l'objet. */

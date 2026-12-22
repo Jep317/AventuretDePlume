@@ -131,7 +131,7 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
       await mettreTenue(p, tenueDe(p.fiche.id), image)          // ce que l'enfant a mis au vestiaire (src/vestiaire.ts)
     }
     for (const o of T.peaux) {
-      o.mesh.material = new MeshStandardMaterial({ map: await peau(png(`objets/${o.fiche.images['']}`)), roughness: 0.78 })
+      o.mesh.material = new MeshStandardMaterial({ map: await peau(png(`objets/${o.fiche.images['']}`)), roughness: o.fiche.luisant ?? 0.78 })
       o.mesh.castShadow = !o.fiche.decor
       o.mesh.receiveShadow = true
     }

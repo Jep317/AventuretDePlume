@@ -526,6 +526,8 @@ def renseignements(o):
         r['osEnPlus'] = {nom: dict(tete=L(b['tete']), bout=L(b['bout']), parent=b['parent']) for nom, b in o.bones.items() if nom not in o.pour.bones}
     if o.genre == 'objet':
         r['prises'], r['appuis'], r['pose'] = i['prises'], i['appuis'], i['pose']
+        if i.get('luisant') is not None:
+            r['luisant'] = i['luisant']            # une matière mouillée (la boue) : sa rugosité à l'écran (src/rendu.ts)
         if i.get('etiquettes'):
             r['etiquettes'] = i['etiquettes']
         if i.get('decor'):
