@@ -369,6 +369,8 @@ export const RECOMPENSES: Recompense[] = [
   { id: 'fin-du-prologue', gemmes: 10, coffres: 1, objets: ['casquette-de-facteur'], uneFois: true },
   { id: 'pont-repare', gemmes: 10, coffres: 1, uneFois: true },
   { id: 'radeau-construit', coffres: 1, uneFois: true },
+  // Le vieux plan recollé au grenier, avant ou après une voie (choix de Jérémie, 22/12).
+  { id: 'plan-recolle', gemmes: 5, coffres: 1, uneFois: true },
 ]
 
 export const MELANGES: Melange[] = [

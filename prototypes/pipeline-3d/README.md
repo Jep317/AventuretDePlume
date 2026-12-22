@@ -1768,6 +1768,12 @@ Jérémie voyait Plume et Margot cogner la porte de la poste, et la main de Plum
 - Leçon : un objet porté (pièce du vestiaire, peau) se montre seul en reprenant sa géométrie ; dans la page, les modèles sont allégés (quantifiés), et la mise à l'échelle des sommets passe dans l'os qui les porte : appliquer os.matrixWorld × boneInverse × bindMatrix, sinon l'objet sort cinq fois trop grand (src/tournee.ts, casquetteLibre). À rendre commun si un deuxième objet passe de main en main.
 - Leçon : un geste montré doit se voir de la caméra ; mettre Plume de côté (pas entre la caméra et la chose) et rapprocher la caméra (cam.aller) le temps de la scène.
 
+<<<<<<< HEAD
+### Relances au grenier et morceau tenu lisible (22/12)
+- `attendreToucherRelance(touchables, relances)` (pont.ts) : tant que rien n'est touché, chaque relance est dite après son délai de silence ; tout toucher (une farce comprise) remet le compte à zéro ; jamais sur une parole ; rien qui brille. Premier usage : grenier (Lola puis Plume avant de ramasser, Lola quand un morceau est tenu). À rendre commun (navigation.ts) le jour où un deuxième tableau en a besoin.
+- Un objet tenu dont on doit lire le mot se tourne vers la caméra, un peu devant les ailes (sinon l'aile le cache selon l'angle).
+- Récompense `plan-recolle` (5 gemmes, 1 coffre), avant ou après une voie.
+=======
 ### Corrections de la tournée : boulangerie, banc du capitaine, passage du bout du quai (22/12)
 - Retours de Jérémie (captures) : Plume à moitié dans la vitrine de la boulangerie ; le capitaine traversé par l'assise et le dossier de son banc ; passage du quai vers le bout du quai encombré, Plume traversait tout, endroit à toucher peu clair.
 - *Faiblesse de la chaîne, corrigée à sa source* : `allerVers` (tournee.ts) visait le centre de l'objet touché ; pour une façade, ce centre est dans la maison. Désormais, une place `plume` déclarée par l'atelier sur l'objet (boulangerie.py : devant la fenêtre de la cuisine) dit où Plume se tient et vers où elle regarde (`ObjetLieu.places`, navigation.ts). À déclarer sur tout objet de façade qu'on touche.
@@ -2190,3 +2196,5 @@ suite se dit à voix haute et se fait en boutons écrits, le toucher d'un person
   devant la fontaine, ils étaient sous la barre du bas sur un téléphone couché.
 - *Contrôle* : `outils/jouer-tournee.cjs` (fontaine, queue, moineaux qui picorent ; un moineau touché à l'écran monte ;
   le chat touché se redresse ; le moteur n'a rien joué), ordinateur et Pixel 7.
+
+>>>>>>> origin/claude/project-thread-ssz3ho

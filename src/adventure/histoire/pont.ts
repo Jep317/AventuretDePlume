@@ -32,6 +32,8 @@ const PLACES_DU_BARRAGE: Record<string, string> = {
   'barrage.pierres': 'devant',
 }
 const ELEMENTS_DU_BARRAGE = Object.keys(PLACES_DU_BARRAGE)
+/** Le plan recollé après le pont ou la passerelle (la passe n'est plus possible). */
+const apresUneVoie: Condition = { non: { fait: 'riviere.voie', vaut: 'aucune' } }
 export const PONT_TROIS_VOIES = { MORCEAUX, PLACES_DU_BARRAGE }
 
 export const MOMENTS_PONT: Moment[] = [
@@ -163,6 +165,10 @@ export const MOMENTS_PONT: Moment[] = [
     si: { fait: 'plan.morceaux', min: Object.keys(MORCEAUX).length },
     pas: [
       { t: 'temps', montre: 'le vieux plan du moulin, entier : la roue, la rivière, une PASSE sur le côté du barrage, et d’anciens passages sous le moulin vers les grottes' },
+      // Après une voie : ce qu'on a manqué (la passe) et l'indice du mystère. Proposé le 22/12, à relire en jeu.
+      { t: 'dit', si: apresUneVoie, qui: 'plume', texte: 'Regarde, Lola ! Une passe, sur le côté du barrage !' },
+      { t: 'dit', si: apresUneVoie, qui: 'lola', texte: 'Trop tard, la rivière est déjà traversée… Mais regarde : des chemins passent sous le moulin, vers les grottes !' },
+      { t: 'dit', si: apresUneVoie, qui: 'plume', texte: 'Je garde le plan. Il nous servira !' },
       // Avant toute voie : la troisième idée (le texte du plan se lit ensuite au pont, en proposant la passe). Après
       // une voie : seulement l'indice du mystère (les passages vers les grottes).
       {
@@ -172,6 +178,7 @@ export const MOMENTS_PONT: Moment[] = [
           { apprendre: 'indice.passages-sous-le-moulin' },
           { si: { fait: 'riviere.voie', vaut: 'aucune' }, alors: [{ apprendre: 'passe-a-eau' }] },
           { evenement: 'plan.recolle' },
+          { recompense: 'plan-recolle' },
         ],
       },
     ],

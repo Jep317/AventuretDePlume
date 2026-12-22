@@ -1281,6 +1281,33 @@ function envoler(o: Objet, a: Vector3, q: Quaternion, d: number): Promise<void> 
   return piste(d, (t) => { const u = lisse(Math.min(1, t / d)); o.position.lerpVectors(de, a, u); o.position.y += Math.sin(u * Math.PI) * 0.08; o.tour.slerpQuaternions(q0, q, u) })
 }
 const recolles = new Set<string>()
+const FACE = new Quaternion(), HAUT = new Vector3(0, 1, 0)
+// Relances (validées par Jérémie le 22/12) : si rien n'est touché, Lola puis Plume relancent, sans rien désigner (ni
+// lueur, ni doigt). Deux au plus par attente ; tout toucher (une farce comprise) remet le compte à zéro ; jamais sur
+// une parole.
+type Relance = { apres: number; qui: string; texte: string }
+const RELANCES_MORCEAUX: Relance[] = [
+  { apres: 10, qui: 'lola', texte: 'Regarde tous ces bouts de papier par terre !' },
+  { apres: 15, qui: 'plume', texte: 'Je ramasse un bout de papier, et je cherche son autre moitié.' },
+]
+const RELANCES_CASE: Relance[] = [{ apres: 10, qui: 'lola', texte: 'Sur quel début de mot il va ?' }]
+let dernierToucher = 0
+/** Attend un toucher ; tant qu'il ne vient pas, dit les relances, chacune après son délai de silence. */
+function attendreToucherRelance(touchables: Touchable[], relances: Relance[]): Promise<Touchable> {
+  const attente = attendreToucher(touchables)
+  let fini = false
+  void attente.then(() => (fini = true))
+  dernierToucher = horloge
+  void (async () => {
+    for (const r of relances) {
+      while (!fini && (horloge - dernierToucher < r.apres || voix.parle)) await attendre(0.25)
+      if (fini) return
+      await dire(r.qui, r.texte)
+      dernierToucher = horloge
+    }
+  })()
+  return attente
+}
 /** Où Plume se tient pendant le puzzle : au bout de la table, côté droit (elle ne cache ni le cadre ni les morceaux). */
 const PLUME_G: [number, number] = [0.95, -0.15]
 /** La table du puzzle (scene/grenier.decor.json : en 0 ; -0,25, plateau de 1,32 × 0,72), élargie du corps de Plume :
@@ -1319,7 +1346,7 @@ async function recoller(fin: string): Promise<void> {
   lacets.set(plume, -Math.PI / 2)
   void voir('g-cadre', 1.0)
   const libres = PAIRES.filter(([f]) => !recolles.has(f)).map(([, debut]) => debut)
-  const t = await attendreToucher(libres.map((debut) => ({ vers: `case:${debut}`, zones: [GR.zoneCase(debut)] })))
+  const t = await attendreToucherRelance(libres.map((debut) => ({ vers: `case:${debut}`, zones: [GR.zoneCase(debut)] })), RELANCES_CASE)
   const debut = t.vers.slice(5)
   tenu = null
   const c = GR.dansLaCase(debut)
@@ -1360,10 +1387,10 @@ async function auGrenier(): Promise<void> {
   else if (B('lola').racine.position.distanceTo(auSol(...LOLA_G)) > 0.1) await sautiller(B('lola'), [auSol(...LOLA_G)], 0.25)
   while (!joue('plan-recolle')) {
     void voir('g-morceaux', 1.2)
-    const t = await attendreToucher([
+    const t = await attendreToucherRelance([
       ...PAIRES.filter(([f]) => !recolles.has(f)).map(([f]) => ({ vers: `morceau:${f}`, objets: [`morceau.${f}`] })),
       { vers: 'aller:riviere.rive-ouest', zones: [GR.trappe.zone] },
-    ])
+    ], RELANCES_MORCEAUX)
     if (t.vers.startsWith('aller:')) break
     await recoller(t.vers.slice(8))
   }
@@ -1924,6 +1951,7 @@ canvas.addEventListener('pointermove', (e) => {
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); GR.farces.survoler(null); canvas.style.cursor = '' })
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
+  dernierToucher = horloge
   versRayon(e)
   const t = pret && touche ? nav.toucher(rayon) : null
   if (t) touche!(t)
@@ -1977,7 +2005,14 @@ function image(dt: number): void {
     if (s > (o.racine.userData.s ?? 0)) { o.position.copy(q); o.racine.rotation.y = Math.atan2(dir.x, dir.z); o.racine.userData.s = s }
   }
   for (const p of pistes) { p.t += dt; p.f(Math.min(p.t, p.d)); if (p.t >= p.d) { pistes.delete(p); p.tenir() } }
-  if (tenu) { tenu.position.copy(dansLesAiles()); tenu.racine.updateMatrixWorld(true) }
+  if (tenu) {
+    // Le morceau tenu se tourne vers la caméra, devant les ailes : sa moitié de mot se lit toujours (avant, l'aile la
+    // cachait selon l'angle).
+    const p = dansLesAiles(), n = R.camera.position.clone().sub(p).normalize()
+    tenu.position.copy(p).addScaledVector(n, 0.12)
+    tenu.tour.slerp(FACE.setFromUnitVectors(HAUT, n).multiply(GR.dansLaCase(PAIRES[0][1]).q), Math.min(1, dt * 8))
+    tenu.racine.updateMatrixWorld(true)
+  }
   // J1 : la lucarne s'ouvre ou se ferme doucement ; les poutres tirées, ou qui bougent (l'urgence).
   monde.lucarne += Math.sign(lucarneVise - monde.lucarne) * Math.min(Math.abs(lucarneVise - monde.lucarne), dt / 0.9)
   bouge = Math.max(0, bouge - dt)
