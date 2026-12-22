@@ -293,9 +293,8 @@ const LIEUX: Record<Cle, Lieu> = {
 // Seul le moulin peut gêner : le pont est le sujet du tableau, on ne le cache jamais (Jérémie, 21/12 : des morceaux
 // disparaissaient quand la caméra bougeait, la ligne de visée passait dans les grandes boîtes des travées).
 // Lot JC : les saules de la berge aussi (la vue du carrefour passe au-dessus de la berge, sous leurs branches).
-LIEUX['riviere.rive-ouest'].masque.preparer([M('moulin').racine, ...[1, 2, 3, 4, 5, 6].map((k) => M(`saule.${k}`).racine)], () => false)
-const cachables = new Set(HU.cachables)
-LIEUX['riviere.hutte'].masque.preparer([HU.groupe], (o) => !cachables.has(o))
+LIEUX['riviere.rive-ouest'].masque.preparer([M('moulin').racine, ...[1, 2, 3, 4, 5, 6].map((k) => M(`saule.${k}`).racine)])
+LIEUX['riviere.hutte'].masque.preparer(HU.cachables)
 let ici: Cle = 'riviere.rive-ouest'
 /** Les lumières communes du rendu, à leur force du dehors (le grenier les baisse : PENOMBRE). */
 const LUMIERES = [...lumieres].filter((o) => (o as DirectionalLight).isLight).map((o) => ({ l: o as DirectionalLight, i: (o as DirectionalLight).intensity }))
@@ -482,7 +481,8 @@ const VUES: Record<string, number[]> = {
   'h-large': [-2.6, 3.3, 8.4, 0.6, -0.5, -3.8],
   'h-fagots': [-4.55, 1.35, 2.45, -4.45, 0.2, 0.25],
   'h-barrage': [-4.6, 1.6, 2.4, -1.8, -0.35, -2.2],
-  'h-passerelle': [-4.2, 1.6, 7.6, 0.2, -0.3, 3.2],
+  // Recadrée (contrôle des cadrages, 22/12) : Plume, restée sur la berge, sortait de l'image quand la passerelle apparaît.
+  'h-passerelle': [-6.6, 2.4, 7.8, -1.2, -0.1, 2.4],
   'h-plan': [-4.25, 1.45, 1.35, -5.35, 0.3, -0.85],
   'h-firmin': [-5.3, 1.7, 1.7, -3.5, 0.3, -1.3],
   // Le chantier du barrage (J2) : les quatre piquets, l'élément apporté dans l'eau, le barrage derrière.
@@ -1667,6 +1667,7 @@ async function partie(): Promise<void> {
     else if (v === 'jouer:proposer-la-passe') await proposerLaPasse()
     else if (v === 'jouer:les-deux-mots') await lesDeuxMots()
     else if (v === 'aller:village.place') await auVillage()
+    else if (v === 'aller:riviere.berge-aux-saules') { await solutionC(); return finir() }
   }
 }
 /** TJ-R : le matin après la tempête. Plume revient du village par le chemin de Mirabou ; à la berge, Augustin et

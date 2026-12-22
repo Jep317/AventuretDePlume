@@ -679,6 +679,60 @@
 },
 {
 "qui": "barnabe",
+"texte": "Alors, ta tournée est finie ?",
+"emotion": {
+"nom": "curiosite",
+"force": 1,
+"nuance": "bourru"
+},
+"exag": 0.48,
+"cfg": 0.45
+},
+{
+"qui": "plume",
+"texte": "Il en reste encore à trouver…",
+"emotion": {
+"nom": "determination",
+"force": 1
+},
+"exag": 0.64,
+"cfg": 0.54
+},
+{
+"qui": "barnabe",
+"texte": "Plume… Ouvre le tiroir du casier, s’il te plaît.",
+"emotion": {
+"nom": "gene",
+"force": 1,
+"nuance": "bourru, demande un service"
+},
+"exag": 0.48,
+"cfg": 0.45
+},
+{
+"qui": "barnabe",
+"texte": "Je l’ai portée quarante ans. Sous le vent, sous la pluie… pour chaque lettre.",
+"emotion": {
+"nom": "tendresse",
+"force": 2,
+"nuance": "nostalgique, à mi-voix"
+},
+"exag": 0.53,
+"cfg": 0.45
+},
+{
+"qui": "barnabe",
+"texte": "Avec ma jambe, je ne peux plus faire la tournée. Toi, tu l’as faite comme une vraie factrice. Hmpf. Elle est à toi.",
+"emotion": {
+"nom": "fierte",
+"force": 2,
+"nuance": "bourru, ému, cache son émotion"
+},
+"exag": 0.53,
+"cfg": 0.45
+},
+{
+"qui": "barnabe",
 "texte": "Elle est un peu grande. Tu grandiras dedans.",
 "emotion": {
 "nom": "tendresse",
@@ -687,6 +741,17 @@
 },
 "exag": 0.48,
 "cfg": 0.45
+},
+{
+"qui": "plume",
+"texte": "Merci, Barnabé. J’en prendrai soin.",
+"emotion": {
+"nom": "tendresse",
+"force": 2,
+"nuance": "émue"
+},
+"exag": 0.69,
+"cfg": 0.52
 },
 {
 "qui": "barnabe",
@@ -1487,17 +1552,33 @@
 {
 "qui": "augustin",
 "texte": "Lino !",
-"emotion": null
+"emotion": {
+"nom": "colere",
+"force": 1,
+"nuance": "gronde pour rire"
+},
+"exag": 0.63,
+"cfg": 0.54
 },
 {
 "qui": "lino",
 "texte": "On peut sauter dessus ?",
-"emotion": null
+"emotion": {
+"nom": "malice",
+"force": 2
+},
+"exag": 0.83,
+"cfg": 0.48
 },
 {
 "qui": "lola",
 "texte": "Hourra !",
-"emotion": null
+"emotion": {
+"nom": "enthousiasme",
+"force": 3
+},
+"exag": 0.95,
+"cfg": 0.5
 },
 {
 "qui": "moka",
@@ -1537,22 +1618,42 @@
 {
 "qui": "plume",
 "texte": "Allons voir le pont !",
-"emotion": null
+"emotion": {
+"nom": "enthousiasme",
+"force": 1
+},
+"exag": 0.71,
+"cfg": 0.52
 },
 {
 "qui": "plume",
 "texte": "Je prends une planche.",
-"emotion": null
+"emotion": {
+"nom": "determination",
+"force": 1
+},
+"exag": 0.64,
+"cfg": 0.54
 },
 {
 "qui": "plume",
 "texte": "La place du village ! Relis le mot de Margot : où faut-il chercher ?",
-"emotion": null
+"emotion": {
+"nom": "enthousiasme",
+"force": 1
+},
+"exag": 0.71,
+"cfg": 0.52
 },
 {
 "qui": "plume",
 "texte": "Lis les noms sur les boîtes, et mets chaque lettre dans la bonne.",
-"emotion": null
+"emotion": {
+"nom": "determination",
+"force": 1
+},
+"exag": 0.64,
+"cfg": 0.54
 },
 {
 "qui": "barnabe",
@@ -1563,5 +1664,87 @@
 "qui": "barnabe",
 "texte": "Celle-ci est pour Lucie.",
 "emotion": null
+},
+{
+"qui": "plume",
+"texte": "Margot a dit : il y en a une qui file vers le port !",
+"emotion": {
+"nom": "determination",
+"force": 1
+},
+"exag": 0.64,
+"cfg": 0.54
+},
+{
+"qui": "rosalie",
+"texte": "Le vent a posé quelque chose sur ma fenêtre !",
+"emotion": {
+"nom": "surprise",
+"force": 2,
+"nuance": "appelle depuis sa fenêtre"
+},
+"exag": 0.83,
+"cfg": 0.38
+},
+{
+"qui": "plume",
+"texte": "Quelque chose bouge, là-haut, avec le vent…",
+"emotion": {
+"nom": "curiosite",
+"force": 1
+},
+"exag": 0.64,
+"cfg": 0.54
+},
+{
+"qui": "plume",
+"texte": "Une lettre est tombée par ici… Elle est peut-être coincée quelque part.",
+"emotion": {
+"nom": "curiosite",
+"force": 1
+},
+"exag": 0.64,
+"cfg": 0.54
+},
+{
+"qui": "plume",
+"texte": "Cinq lettres remises ! Allons le dire à Barnabé, à la poste.",
+"emotion": {
+"nom": "fierte",
+"force": 2
+},
+"exag": 0.69,
+"cfg": 0.52
+},
+{
+"qui": "plume",
+"texte": "J’ai une lettre pour quelqu’un, ici !",
+"emotion": {
+"nom": "determination",
+"force": 1
+},
+"exag": 0.64,
+"cfg": 0.54
+},
+{
+"qui": "plume",
+"texte": "Je range les lettres dans ma sacoche. Touche une lettre, puis touche à qui la donner.",
+"emotion": {
+"nom": "calme",
+"force": 1
+},
+"exag": 0.59,
+"cfg": 0.55
+},
+{
+"qui": "margot",
+"texte": "Elle est cachée entre deux choses en bois, bien rangées !",
+"emotion": {
+"nom": "malice",
+"force": 1,
+"nuance": "passe en volant, donne un indice"
+},
+"exag": 0.71,
+"cfg": 0.57
 }
 ]

@@ -346,7 +346,8 @@
     -7.0,
     2.4
    ],
-   "lacet": 3.1416
+   "lacet": 3.1416,
+   "cache": true
   },
   {
    "objet": "rue_maison_c",
@@ -354,7 +355,8 @@
     -4.6,
     2.4
    ],
-   "lacet": 3.1416
+   "lacet": 3.1416,
+   "cache": true
   },
   {
    "objet": "place_maison",
@@ -362,7 +364,8 @@
     -2.3,
     2.4
    ],
-   "lacet": 3.1416
+   "lacet": 3.1416,
+   "cache": true
   },
   {
    "objet": "rue_maison_a",
@@ -370,7 +373,8 @@
     0.0,
     2.4
    ],
-   "lacet": 3.1416
+   "lacet": 3.1416,
+   "cache": true
   },
   {
    "objet": "rue_maison_b",
@@ -378,7 +382,8 @@
     2.4,
     2.4
    ],
-   "lacet": 3.1416
+   "lacet": 3.1416,
+   "cache": true
   },
   {
    "objet": "rue_maison_c",
@@ -386,7 +391,8 @@
     4.8,
     2.4
    ],
-   "lacet": 3.1416
+   "lacet": 3.1416,
+   "cache": true
   },
   {
    "objet": "rue_maison_a",
@@ -394,7 +400,8 @@
     7.2,
     2.4
    ],
-   "lacet": 3.1416
+   "lacet": 3.1416,
+   "cache": true
   },
   {
    "objet": "quai_pot_fleurs",

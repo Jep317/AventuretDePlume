@@ -45,6 +45,13 @@ export function sauter(t: number, de: Vector3, a: Vector3, f: FormeSaut): ImageS
   return { pos: a.clone(), accroupi: 0.9 * f.accroupi * entre(u, t2, t2 + 0.06) * (1 - entre(u, t2 + 0.06, t2 + f.recue)), enLair: false }
 }
 
+/** Tourne doucement un lacet vers un autre (par le plus court), à chaque image : rend le nouveau lacet. Pour qu'un
+ *  personnage se tourne vers nous avant un grand geste (saluer, la joie) quand un meuble est à côté de lui. */
+export function tourner(lacet: number, vers: number, dt: number, vite = 7): number {
+  const d = Math.atan2(Math.sin(vers - lacet), Math.cos(vers - lacet))
+  return lacet + d * Math.min(1, dt * vite)
+}
+
 /** Une suite de petits sauts par des points (le premier est le départ), avec une courte pause entre deux. */
 export class Sautiller {
   readonly duree: number
@@ -79,6 +86,9 @@ export class Vivant {
   private alea: () => number
   /** S'il peut faire de lui-même un geste de son répertoire (la page l'éteint pendant un geste utile). */
   libre = true
+  /** Ce que la page retient d'un geste en cours (0 : rien du geste, 1 : tout) : un oiseau replie ses ailes pour passer une
+   *  porte (voler.ts, EnVol.passages). */
+  readonly retenue = new Map<string, number>()
 
   constructor(readonly b: Personnage, readonly o: { graine?: number; repertoire?: { nom: string; poids?: number }[]; calme?: number } = {}) {
     let s = (o.graine ?? 7) * 9301 + 49297
@@ -137,7 +147,7 @@ export class Vivant {
   couches(plus: Couche[] = []): Couche[] {
     return [
       ...[...this.poses].filter(([, p]) => p.u > 0.001).map(([nom, p]) => ({ nom, u: p.u })),
-      ...this.gestes.map((g) => ({ nom: g.nom, t: g.t, poids: g.poids })),
+      ...this.gestes.map((g) => ({ nom: g.nom, t: g.t, poids: g.poids * (this.retenue.get(g.nom) ?? 1) })),
       ...plus,
     ]
   }

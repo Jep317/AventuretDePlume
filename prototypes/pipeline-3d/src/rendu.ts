@@ -8,6 +8,7 @@ import {
 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Tableau } from './tableau'
+import { voirPlume, type VuePlume } from './cadrage'
 
 /** Les fichiers rangés dans la page (import.meta.glob ?inline) : un .glb ou un .png en data URL. */
 export const octets = (url: string): ArrayBuffer => {
@@ -28,6 +29,8 @@ export interface Rendu {
   habiller(T: Tableau, png: (chemin: string) => string): Promise<void>
   /** Cadre la caméra : position puis point visé. */
   cadrer(v: number[]): void
+  /** Plume se voit-elle depuis la caméra (contrôle des cadrages, src/cadrage.ts) ? */
+  voirPlume(qui?: string): VuePlume | null
 }
 
 /** Une pièce de la poste : lumière de la fenêtre à gauche, sol de bois (`sansSol` : le décor apporte le sien). */
@@ -153,7 +156,8 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
     if (auto && tri.length >= 4 && med > 22 && now - debut > 3000) cran()
   }
   requestAnimationFrame(veille)
-  const R = { renderer, monde, camera, orbit, image, habiller, cadrer }
+  // voirPlume : pour le contrôle des cadrages (outils/espion-cadrages.cjs), Plume se voit-elle d'ici ?
+  const R = { renderer, monde, camera, orbit, image, habiller, cadrer, voirPlume: (qui?: string) => voirPlume(monde, camera, qui) }
   ;(window as unknown as { rendu: Rendu }).rendu = R          // pour le banc de fluidité (outils/fluidite.cjs)
   return R
 }
