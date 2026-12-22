@@ -57,7 +57,7 @@ export class Emplacements {
     for (const p of this.places) {
       if (!textes[p.nom]) continue
       p.texte?.removeFromParent()
-      p.texte = ecrire(renderer, this.meuble, p.nom, textes[p.nom], s, 1)
+      p.texte = ecrire(renderer, this.meuble, p.nom, textes[p.nom], s, 1, Object.values(textes))
     }
   }
 

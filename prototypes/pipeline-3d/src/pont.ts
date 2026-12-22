@@ -45,6 +45,7 @@ import { farcesOuvertes as farcesOuvertesCommun, jouerSon, lireFarces, monterFar
 import { ANIMS_RIVIERE, farcesAvecFlotte } from './riviere-farces'
 import { ChantierDuBarrage, ELEMENTS, MEUBLES_CHANTIER, type Element as ElementBarrage } from './barrage-plan'
 import { CHANTIER, type EtatBarrage, type PlaceChantier } from './barrage'
+import { ChoixDePres } from './choix-de-pres'
 import { Lecture, ecrire, POLICES, type Style } from './lire'
 import { Maintenir } from './maintenir'
 import { Masque } from './masque'
@@ -244,7 +245,7 @@ boul.visible = false
 /** Fin → début de mot : la k-ième paire va au morceau k et à la case k du cadre (le dessin du morceau y tombe juste). */
 const PAIRES = Object.entries(PONT_TROIS_VOIES.MORCEAUX).map(([m, debut]) => [m.slice(8), debut] as [string, string])
 const GR = await monterGrenierJeu(R, res, png, PAIRES)
-ecrireMots(R.renderer, GR, PAIRES)
+const DEBUTS = ecrireMots(R.renderer, GR, PAIRES)
 GR.groupe.visible = false
 // Lot F3 : les farces de la rive et de la berge (un même lieu), de la hutte (celles du lac suivent le barrage), du grenier.
 const FARCES: Record<string, Farces> = {
@@ -269,7 +270,8 @@ for (const [id, p] of Object.entries(AIDES)) B(id).racine.position.copy(p).setY(
 // Les prénoms à la craie, en attachée (les constantes de la notice, dans les fiches).
 const CRAIE: Style = { matiere: 'craie', ecriture: 'attachee' }
 const NOMS: Record<string, string> = Object.fromEntries(ORDRE.map((id, k) => [id, ix.defis.get('notice-du-pont')!.constantes?.[k] ?? id]))
-for (const id of ORDRE) ecrire(R.renderer, T.objets.get(`planche.${id}`)!, 'nom', NOMS[id], CRAIE, 1)
+/** Les prénoms écrits sur les planches, à lire de près. */
+const prenoms = new Map(ORDRE.map((id) => [id, ecrire(R.renderer, T.objets.get(`planche.${id}`)!, 'nom', NOMS[id], CRAIE, 1)]))
 /** Où chaque planche attend dans le râtelier (pour qu'elle y revienne après une mauvaise place). */
 const auRatelier = new Map(ORDRE.map((id) => { const o = T.objets.get(`planche.${id}`)!; return [id, { pos: o.position.clone(), q: o.tour.clone() }] }))
 const posees: string[] = []
@@ -594,6 +596,36 @@ function attendreToucher(touchables: Touchable[]): Promise<Touchable> {
   nav.montrer(decl, new Set(touchables.map((t) => t.vers)), LIEUX[ici].objet)
   pret = true
   return new Promise((r) => (touche = (t) => { nav.cacher(); pret = false; touche = null; r(t) }))
+}
+
+// ─── Lire de près pour choisir (lot CR1, 22/12) : les planches, les fagots, les piquets du chantier, les étiquettes ───
+const pres = new ChoixDePres(cam)
+/** L'écrit que porte un objet du lieu. */
+const ecritDe = (o: Object3D, texte?: string): Mesh => {
+  let m: Mesh | null = null
+  o.traverse((x) => { if (x.userData.ecrit && (texte === undefined || x.userData.ecrit.texte === texte)) m ??= x as Mesh })
+  if (!m) throw new Error(`rien d'écrit sur « ${o.name} »`)
+  return m
+}
+interface AChoisir { vers: string; objet: string; plaque: Mesh }
+/**
+ * L'enfant lit des mots de près et en touche un. On s'approche tout de suite (il ne cherche pas quoi faire) ;
+ * « ◀ Revenir » montre le lieu (la vue `large`, où les farces se touchent aussi) ; toucher l'un des écrits rapproche.
+ */
+async function choisirDePres(l: AChoisir[], large: string, avec: Object3D[] = []): Promise<string> {
+  for (;;) {
+    void pres.ouvrir(l.map((x) => ({ id: x.vers, plaque: x.plaque })), {
+      cacher: [...gens.values()].filter((g) => ICI(g.b)).map((g) => g.b.racine), avec, duree: 1.2 / VITE,
+      marges: { gauche: relire.hidden ? 24 : relire.offsetWidth + 24, droite: 150 },
+      revenir: () => touche?.({ vers: 'revenir' }),
+    })
+    const t = await attendreToucher(l.map((x) => ({ vers: x.vers, objets: [x.objet] })))
+    pres.fermer()
+    if (t.vers !== 'revenir') return t.vers
+    noter('« Revenir » : le lieu entier')
+    void voir(large, 1.2)
+    await attendreToucher([{ vers: 'lire:de-pres', objets: l.map((x) => x.objet) }])
+  }
 }
 
 // ─── Lire de près (la notice, la liste des fagots, le vieux plan) ─────────────────────────────────────
@@ -1058,10 +1090,9 @@ async function solutionA(): Promise<void> {
   // T2 : les planches, jusqu'à ce que le pont soit réparé (le moteur le dit).
   while (etat.faits['pont.etat'] !== 'repare') {
     const libres = ORDRE.filter((id) => !posees.includes(id))
-    void voir('ratelier', 1.2)
-    const t = await attendreToucher(libres.map((id) => ({ vers: `planche:${id}`, objets: [`planche.${id}#nom`] })))
+    const vers = await choisirDePres(libres.map((id) => ({ vers: `planche:${id}`, objet: `planche.${id}#nom`, plaque: prenoms.get(id)! })), 'ratelier')
     void voir('pont', 1.2)
-    await planche(t.vers.slice(8))
+    await planche(vers.slice(8))
   }
   montrerRelire(null)
   // E6 : les enfants acclament le pont.
@@ -1176,8 +1207,11 @@ async function monter(e: ElementBarrage): Promise<void> {
   void voir('h-chantier', 1.2)
   await chantier.apporter(e)
   tourner(plume, new Vector3(0, 0, -1.5))
-  const t = await attendreToucher(CHANTIER.PLACES.map((p) => ({ vers: `place:${p}`, objets: [`chantier#place.${p}`] })))
-  const place = t.vers.slice(6) as PlaceChantier
+  await attendre(0.8)                    // on voit d'abord ce que les castors apportent
+  const cases = new Map((ix.elements.get('chantier-du-barrage')?.cases ?? []).map((c) => [c.id, c.etiquette ?? c.id]))
+  const vers = await choisirDePres(CHANTIER.PLACES.map((p) => ({ vers: `place:${p}`, objet: `chantier#place.${p}`, plaque: ecritDe(HM('chantier').racine, cases.get(p)) })), 'h-chantier')
+  void voir('h-chantier', 0.8)
+  const place = vers.slice(6) as PlaceChantier
   jouer(`monter.${e}`)
   const w = waiting(H, etat, ctx)!
   const issue = issueAt(H, w.pas as Geste, place)
@@ -1207,9 +1241,8 @@ async function solutionB(depuisEst = false): Promise<void> {
   tourner(plume, FIRMIN_H)
   // T3 : les fagots, tant que le moteur en demande (trois saules).
   while (propose('poser-un-fagot')) {
-    void voir('h-fagots', 1.2)
-    const t = await attendreToucher(tas.map((id) => ({ vers: `fagot:${id}`, objets: [`fagot.${id}#nom`] })))
-    await fagot(t.vers.slice(6))
+    const vers = await choisirDePres(tas.map((id) => ({ vers: `fagot:${id}`, objet: `fagot.${id}#nom`, plaque: ecritDe(HM(`fagot.${id}`).racine) })), 'h-fagots')
+    await fagot(vers.slice(6))
   }
   // Les trois saules sont au tas du chantier : on touche le chantier, Firmin tend son plan (lu de près).
   void voir('h-chantier', 1.4)
@@ -1281,7 +1314,7 @@ function planterEtiquettes(ou = { groupe: HU.groupe as Group, sol: HU.sol, en: [
     pied.position.y = 0.11
     const planchette = new Mesh(new BoxGeometry(0.3, 0.11, 0.016), bois)
     planchette.position.y = 0.26
-    const ecrit = plaque(R.renderer, id.replace('-', ' '), POLICES.attachee, 0.27, 0.09, '#2B1A0E', null, 1)
+    const ecrit = plaque(R.renderer, id.replace('-', ' '), POLICES.attachee, 0.27, 0.09, '#2B1A0E', null, 1, undefined, ETIQUETTES.map((x) => x.replace('-', ' ')))
     ecrit.position.set(0, 0.26, 0.0095)
     for (const m of [pied, planchette]) { m.castShadow = true; m.receiveShadow = true }
     g.add(pied, planchette, ecrit)
@@ -1296,6 +1329,14 @@ const pistes = new Set<{ f: (t: number) => unknown; d: number; t: number; tenir:
 const piste = (d: number, f: (t: number) => unknown) => new Promise<void>((tenir) => pistes.add({ f, d, t: 0, tenir }))
 /** Le morceau que Plume tient dans ses ailes (il la suit). */
 let tenu: Objet | null = null
+/** Pendant qu'on lit les cases de près : la place du morceau tenu, à droite du cadre (points d'écran), devant la caméra. */
+const MARGE_TENU = 250
+const aCote = () => {
+  const c = R.camera
+  c.updateMatrixWorld()
+  const d = new Vector3(1 - MARGE_TENU / innerWidth, 0.1, 0.5).unproject(c).sub(c.position).normalize()
+  return c.position.clone().addScaledVector(d, 0.45)
+}
 const dansLesAiles = () => { const r = plume.racine; return r.position.clone().add(new Vector3(Math.sin(r.rotation.y) * 0.2, 0.42, Math.cos(r.rotation.y) * 0.2)) }
 function envoler(o: Objet, a: Vector3, q: Quaternion, d: number): Promise<void> {
   const de = o.position.clone(), q0 = o.tour.clone()
@@ -1353,11 +1394,16 @@ async function recoller(fin: string): Promise<void> {
   tenu = o
   await sautiller(plume, autourDeLaTable(ici2(), PLUME_G).map((c) => auSol(...c)), 0.3)
   lacets.set(plume, -Math.PI / 2)
-  void voir('g-cadre', 1.0)
+  // Les débuts de mots se lisent de près (lot CR1) ; le morceau tenu vient à côté du cadre, dans la marge de droite.
   const libres = PAIRES.filter(([f]) => !recolles.has(f)).map(([, debut]) => debut)
+  void pres.ouvrir(libres.map((debut) => ({ id: `case:${debut}`, plaque: DEBUTS.get(debut)! })), {
+    cacher: [plume.racine, B('lola').racine], avec: [GR.cadre.racine], duree: 1.2 / VITE, marges: { droite: MARGE_TENU },
+  })
   const t = await attendreToucherRelance(libres.map((debut) => ({ vers: `case:${debut}`, zones: [GR.zoneCase(debut)] })), RELANCES_CASE)
   const debut = t.vers.slice(5)
   tenu = null
+  pres.fermer()
+  void voir('g-cadre', 0.8)
   const c = GR.dansLaCase(debut)
   await envoler(o, c.pos, c.q, 0.7)
   // Le moteur juge : la fin de mot apportée, contre le début de la case visée.
@@ -1415,14 +1461,14 @@ async function auGrenier(): Promise<void> {
 async function proposerLaPasse(): Promise<void> {
   jouer('proposer-la-passe')
   await derouler()
-  planterEtiquettes({ groupe: ouest, sol: (x, z) => Math.max(0, hauteur(x, z)), en: [-7.25, 3.95], pas: [0.38, 0.02], regard: VUES.passe })
+  planterEtiquettes({ groupe: ouest, sol: (x, z) => Math.max(0, hauteur(x, z)), en: [-7.25, 3.95], pas: [0.38, 0.02], regard: [-6.87, 2.1, 9] })   // de face : on les lit de près, sans que l'une cache l'autre
   const plan = PLAN(M('plan-ouest'))
   montrerRelire(plan)
   await lireDePres(plan)
-  void voir('passe', 1.2)
   for (;;) {
-    const t = await attendreToucher(ETIQUETTES.map((id) => ({ vers: `etiquette:${id}`, objets: [`etiquette.${id}`] })))
-    const issue = t.vers.slice(10)
+    const vers = await choisirDePres(ETIQUETTES.map((id) => ({ vers: `etiquette:${id}`, objet: `etiquette.${id}`, plaque: ecritDe(ajouts[`etiquette.${id}`]) })), 'passe')
+    void voir('passe', 0.8)
+    const issue = vers.slice(10)
     const w = waiting(H, etat, ctx)!
     const o2 = (w.pas as Geste).issues.find((x) => x.id === issue)!
     etat = step(H, etat, ctx, issue)
@@ -2127,7 +2173,8 @@ canvas.addEventListener('pointerleave', () => { nav.survoler(null); FARCES[ici]?
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)
-  const t = pret && touche ? nav.toucher(rayon) : null
+  const lu = pret && touche ? pres.touche(rayon) : null
+  const t = lu ? { vers: lu } : pret && touche ? nav.toucher(rayon) : null
   if (t) touche!(t)
   else if (farcesOuvertes()) { const f = FARCES[ici].toucher(rayon); if (f) noter(`farce (${ici}) : ${f}`) }
 })
@@ -2141,6 +2188,7 @@ function image(dt: number): void {
   for (const a of prets) a.tenir()
   voix.image(dt)
   cam.image(dt)
+  pres.image(dt)
   // La caméra ne passe pas sous le sol ni sous l'eau de la rivière (commun né à la berge aux saules) ; les autres lieux
   // (hutte, boulangerie, grenier) ont leur propre repère.
   if (ici === 'riviere.rive-ouest') garderAuDessus(R.camera.position, (x, z) => Math.max(hauteur(x, z), niveau(z)))
@@ -2182,8 +2230,8 @@ function image(dt: number): void {
   if (tenu) {
     // Le morceau tenu se tourne vers la caméra, devant les ailes : sa moitié de mot se lit toujours (avant, l'aile la
     // cachait selon l'angle).
-    const p = dansLesAiles(), n = R.camera.position.clone().sub(p).normalize()
-    tenu.position.copy(p).addScaledVector(n, 0.12)
+    const p = pres.ouvert ? aCote() : dansLesAiles(), n = R.camera.position.clone().sub(p).normalize()
+    tenu.position.lerp(p.addScaledVector(n, pres.ouvert ? 0 : 0.12), Math.min(1, dt * 10))
     tenu.tour.slerp(FACE.setFromUnitVectors(HAUT, n).multiply(GR.dansLaCase(PAIRES[0][1]).q), Math.min(1, dt * 8))
     tenu.racine.updateMatrixWorld(true)
   }
@@ -2264,6 +2312,8 @@ window.pont = {
   }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
   ordre: () => [...ORDRE],
+  /** Lire de près pour choisir : la hauteur des mots à l'écran (null : pas ouvert). */
+  pres: () => pres.etat(),
   paires: () => PAIRES.map((x) => [...x]),
   /** Le bric-à-brac du grenier : les farces, où toucher chacune à l'écran, celles qui ont été jouées. */
   farces: () => ({ noms: [...(FARCES[ici]?.noms ?? [])], jouees: FARCES[ici]?.jouees() ?? [], ouvertes: farcesOuvertes() }),

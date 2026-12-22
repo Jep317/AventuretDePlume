@@ -61,10 +61,11 @@ export async function monterHutte(R: Rendu, res: Ressources, png: (c: string) =>
 
   // Les étiquettes des fagots : le bois (« saule-1 » → « saule »), en imprimerie, comme le dit le défi.
   const fagots = indexOf(AVENTURE).defis.get('liste-des-fagots')!.attendu as { parmi: string[] }
+  const bois = [...new Set(fagots.parmi.map((id) => id.replace(/-\d+$/, '')))]
   for (const id of fagots.parmi) {
     const o = T.meubles.get(`fagot.${id}`)
     const e = o?.fiche.etiquettes?.find((x) => x.nom === 'nom')
-    if (o && e) o.racine.add(poserPlaque(plaque(R.renderer, id.replace(/-\d+$/, ''), 'Andika', e.largeur, e.hauteur, '#2A1E14', null), e))
+    if (o && e) o.racine.add(poserPlaque(plaque(R.renderer, id.replace(/-\d+$/, ''), 'Andika', e.largeur, e.hauteur, '#2A1E14', null, 1, undefined, bois), e))
   }
 
   const rive = [...T.meubles.values()].find((o) => o.fiche.id === 'hutte_rive')!

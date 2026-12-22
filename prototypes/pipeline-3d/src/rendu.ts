@@ -9,6 +9,7 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Tableau } from './tableau'
 import { voirPlume, type VuePlume } from './cadrage'
+import { ecrits, type EcritVu } from './lisible'
 import { sonder } from './sonde'
 
 /** Les fichiers rangés dans la page (import.meta.glob ?inline) : un .glb ou un .png en data URL. */
@@ -32,6 +33,8 @@ export interface Rendu {
   cadrer(v: number[]): void
   /** Plume se voit-elle depuis la caméra (contrôle des cadrages, src/cadrage.ts) ? */
   voirPlume(qui?: string): VuePlume | null
+  /** Les écrits du décor dans l'image, et la hauteur de leurs mots en points d'écran (src/lisible.ts). */
+  ecrits(): EcritVu[]
 }
 
 /** Une pièce de la poste : lumière de la fenêtre à gauche, sol de bois (`sansSol` : le décor apporte le sien). */
@@ -160,7 +163,7 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
   // La sonde des traversées en jeu (src/sonde.ts) : `#sonde`, ou un robot qui l'a demandée (outils/sonde.cjs).
   if (params.has('sonde') || (window as unknown as { __SONDE?: boolean }).__SONDE) sonder(monde, { renderer, camera })
   // voirPlume : pour le contrôle des cadrages (outils/espion-cadrages.cjs), Plume se voit-elle d'ici ?
-  const R = { renderer, monde, camera, orbit, image, habiller, cadrer, voirPlume: (qui?: string) => voirPlume(monde, camera, qui) }
+  const R = { renderer, monde, camera, orbit, image, habiller, cadrer, voirPlume: (qui?: string) => voirPlume(monde, camera, qui), ecrits: () => ecrits(monde, camera) }
   ;(window as unknown as { rendu: Rendu }).rendu = R          // pour le banc de fluidité (outils/fluidite.cjs)
   return R
 }
