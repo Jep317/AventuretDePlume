@@ -22,7 +22,7 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   const p = await ctx.newPage()
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
-  const url = 'file://' + path.resolve(__dirname, '../dist-tournee/tournee.html') + '#vite=' + val('--vite', '6') + '&muet'
+  const url = 'file://' + path.resolve(__dirname, '../dist-tournee/tournee.html') + '#vite=' + val('--vite', '6') + '&muet&calme'
   let n = 0
   const capture = async (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.tournee.etat())
@@ -151,11 +151,14 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
     verif(min > 0.3, `T3 : Plume passe à ${min.toFixed(2)} m du pied de la boîte ${c} (elle la traverse)`)
   }
   // V20 : la dernière lettre glissée, Plume revient dans la rue, visible, et se demande quoi faire.
-  verif(e.journal.some((x) => /Toutes les lettres de la rue/.test(x)), 'T3 : Plume ne dit pas V20 après la dernière lettre')
+  // Après la dernière lettre de la rue : UNE réplique (V18a « Cinq lettres remises ! » si elle tient, sinon V20).
+  const apres = e.journal.filter((x) => /Toutes les lettres de la rue|Cinq lettres remises/.test(x))
+  verif(apres.length === 1, `T3 : après la dernière lettre, ${apres.length} répliques (${apres.join(' | ')})`)
+  console.log('T3 : après la dernière lettre : ' + apres[0])
   const vue = await p.evaluate(() => window.tournee.plume())
   verif(Math.abs(vue.x) < 0.95 && Math.abs(vue.y) < 0.95, `T3 : Plume hors de l'image après la dernière lettre (${vue.x.toFixed(2)}, ${vue.y.toFixed(2)})`)
   await capture('t3-et-maintenant')
-  console.log('T3 : Plume devant les boîtes sans les traverser, V20 dite, Plume dans l’image : OK')
+  console.log('T3 : Plume devant les boîtes sans les traverser, une réplique, Plume dans l’image : OK')
   // T4 : la boulangerie.
   await toucher('village.place')
   await toucher('village.boulangerie')
@@ -178,11 +181,33 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   await toucher('village.place')
   await toucher('village.poste')
   e = await toucher('jouer:remettre.l7', 't6-barnabe')
+  // « Ta tournée est finie ? » : deux boutons écrits (21/12). D'abord « Pas encore » (on ressort), puis on revient et « Oui ».
+  const bouton = async (id, nom) => {
+    e = await pret()
+    verif(e.enCours === 'tournee-finie' && e.fiches.includes('option:' + id), `T6 : pas de bouton « ${id} » (${JSON.stringify(e)})`)
+    await p.waitForSelector(`#fin-tournee button[data-option="${id}"]`, { state: 'visible', timeout: 5000 })
+    await capture(nom)
+    await p.click(`#fin-tournee button[data-option="${id}"]`)
+    await p.waitForFunction(() => !window.tournee.etat().pret, null, { timeout: 5000 })
+    return pret()
+  }
+  e = await bouton('pas-encore', 't6-tournee-pas-encore')
+  verif(e.lieu === 'village.place' && !e.joues.includes('fin-du-prologue'), 'T6 : « pas encore » ne ramène pas sur la place')
+  await toucher('village.poste')
+  e = await bouton('fini', 't6-tournee-finie')
+  // La casquette : Barnabé demande d'ouvrir le tiroir du casier.
+  verif(e.ouverts.includes('jouer:fin-du-prologue'), `T6 : pas de tiroir à ouvrir (brille : ${e.ouverts})`)
+  e = await toucher('jouer:fin-du-prologue', 't6-casquette')
   verif(e.ouverts.includes('option:se-promener') && e.ouverts.includes('option:dormir'), `T6 : pas de choix du soir (brille : ${e.ouverts})`)
   await capture('t6-choix-du-soir')
   e = await toucher('option:se-promener', 't6-se-promener')
   verif(e.lieu === 'village.place' && e.joues.includes('fin-du-prologue'), 'T6 : le prologue n’est pas fini')
   await capture('fin')
+  // Les indices oraux (21/12) : comment donner une lettre, la boulangerie, le quai, le retour à la poste, une lettre pour quelqu'un d'ici.
+  const j = (await etat()).journal.join('\n')
+  for (const x of ['Je range les lettres dans ma sacoche', 'Quelque chose bouge, là-haut', 'Une lettre est tombée par ici', 'Cinq lettres remises', 'J’ai une lettre pour quelqu’un, ici'])
+    verif(j.includes(x), `indice jamais dit : « ${x} »`)
+  console.log('indices oraux dits : OK')
   console.log(`OK, ${n} captures dans ${dossier}`)
   await b.close()
 })().catch((err) => { console.error(err); process.exit(1) })

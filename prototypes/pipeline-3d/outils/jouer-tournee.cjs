@@ -83,6 +83,13 @@ const TOUR = [
   await p.reload()
   await pret()
   e = await etat()
+  // Barnabé demande d'ouvrir le tiroir (la casquette) : on le touche, puis viennent ses mots et le choix.
+  if (e.enCours !== 'fin-du-prologue' || !e.ouverts.includes('jouer:fin-du-prologue')) throw new Error(`tiroir de la casquette : ${JSON.stringify(e)}`)
+  await capture('tiroir-de-la-casquette')
+  await toucher('jouer:fin-du-prologue')
+  await pret()
+  e = await etat()
+  bilan.push(`casquette : tiroir touché, ${e.journal.filter((l) => l.startsWith('Barnabé')).length} répliques de Barnabé`)
   if (e.enCours !== 'fin-du-prologue' || !e.ouverts.includes('option:dormir') || !e.ouverts.includes('option:se-promener')) throw new Error(`choix du soir : ${JSON.stringify(e)}`)
   await capture('choix-du-soir')
   bilan.push(`choix du soir : ${e.ouverts.join(', ')}`)
