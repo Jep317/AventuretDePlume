@@ -42,7 +42,7 @@ import { Maintenir } from './maintenir'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { Personnage } from './personnage'
 import { DELAIS, relancer } from './relance'
-import { cacherBoutons, montrerBoutons } from './boutons'
+import { choisirEnLisant, veutOuvrir, type PageJeu } from './passage-jeu'
 import { panneauOuvert, type Dire } from './panneau'
 import { gagnerSouvenir, saitOuvrir } from './passages'
 import { BRASERO, PEINT } from './passages.textes'
@@ -270,8 +270,7 @@ async function lirePres(o: Objet, nom: string, texte: string, style: Style, quoi
 const lireInscription = () => lirePres(M('cloche-des-grottes'), 'inscription', INSCRIPTION, PIERRE, 'l\'inscription')
 // Relire l'inscription pendant qu'on sonne : un petit bouton sur l'image.
 const relire = $<HTMLButtonElement>('#relire')
-relire.onclick = () => { if (!aLu) (sonnerie?.relire ?? relireMots)?.() }
-let relireMots: (() => void) | null = null
+relire.onclick = () => { if (!aLu) sonnerie?.relire() }
 
 // ─── La cloche : maintenir la corde, un appui tenu = un coup ─────────────────────────────────────
 const zoneCorde = (() => {
@@ -564,22 +563,19 @@ async function leBrasero(): Promise<void> {
     noter('le brasero reste froid')
   } else {
     await dire(BRASERO.demande.qui, BRASERO.demande.texte)
-    if (await veutSouffler()) await laSallePeinte()
+    if (await veutOuvrir(pageJeu, { objets: ['brasero#tout'], faire: 'Souffler une flamme', continuer: 'Continuer le chemin', relance: BRASERO.relance })) await laSallePeinte()
     else noter('le brasero : on continue')
   }
   await dire(BRASERO.suite.qui, BRASERO.suite.texte)
   suivre = true
 }
-/** Deux boutons écrits, ou toucher le brasero. */
-async function veutSouffler(): Promise<boolean> {
-  const boutons = montrerBoutons([{ id: 'souffler', texte: 'Souffler une flamme' }, { id: 'continuer', texte: 'Continuer le chemin' }])
-  const image = attendreToucher([{ vers: 'passage:brasero', objets: ['brasero#tout'] }])
-  const choix = Promise.race([boutons, image.then(() => 'souffler')])
-  relancer(choix, [{ apres: DELAIS[0], dire: () => dire(BRASERO.relance.qui, BRASERO.relance.texte) }], () => !$('#bulle').hidden)
-  const c = await choix
-  cacherBoutons()
-  nav.cacher(); pret = false; touche = null
-  return c === 'souffler'
+const pageJeu: PageJeu = {
+  dire: (r, geste) => dire(r.qui, r.texte, geste),
+  toucher: attendreToucher,
+  fermer: () => { nav.cacher(); pret = false; touche = null },
+  occupee: () => !$('#bulle').hidden,
+  pause: (oui) => { pret = !oui },
+  noter,
 }
 async function laSallePeinte(): Promise<void> {
   const g = gens.get('plume')!
@@ -609,23 +605,10 @@ async function laSallePeinte(): Promise<void> {
   await voirSalle('pierres', 1.2)
   await lireMots()
   await dire(BRASERO.consigne.qui, BRASERO.consigne.texte)
-  relire.textContent = '📜 Les mots'
-  for (let rates = 0; ; ) {
-    let enLecture = false
-    relireMots = () => { if (!pret) return; pret = false; enLecture = true; void lireMots().then(() => { pret = true; enLecture = false }) }
-    relire.hidden = false
-    const attente = attendreToucher(SALLE.pierres.map((id) => ({ vers: 'pierre:' + id, objets: [`pierre.${id}#tout`] })))
-    relancer(attente, DELAIS.map((apres) => ({ apres, dire: () => dire(BRASERO.relancePierres.qui, BRASERO.relancePierres.texte) })), () => enLecture || !$('#bulle').hidden)
-    const id = (await attente).vers.slice(7)
-    relireMots = null
-    relire.hidden = true
-    noter(`la pierre ${id}`)
-    if (id === BONNE_PIERRE) break
-    rates++
-    void gens.get(MAMIE)!.vie.jouer('non')
-    await dire(BRASERO.relis.qui, BRASERO.relis.texte, 'non')
-    if (rates % 2 === 0) await lireMots()                     // deux erreurs : on relit ensemble, de près
-  }
+  await choisirEnLisant(pageJeu, {
+    objets: SALLE.pierres.map((id) => ({ id, objet: `pierre.${id}#tout` })), bon: BONNE_PIERRE,
+    lire: lireMots, relis: BRASERO.relis, relance: BRASERO.relancePierres, bouton: '📜 Les mots',
+  })
   if (!params.has('muet')) jouerSon('scintille')
   SALLE.donner(BONNE_PIERRE, plume.racine.position.clone().setY(plume.racine.position.y + 0.5))
   void g.vie.jouer('joie')
