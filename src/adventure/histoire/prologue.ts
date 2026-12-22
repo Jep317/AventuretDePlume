@@ -119,18 +119,18 @@ export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; dit: { qui: strin
     // De retour sur la place (la lettre du banc trouvée), sans être allé chercher celle du port.
     lieu: 'village.place',
     si: { tous: [{ evenement: 'sacoche.recue' }, { joue: 'lettre-sous-le-banc' }, { non: { joue: 'lettre-des-caisses' } }] },
-    dit: { qui: 'plume', texte: 'Margot a dit : il y en a une qui file vers le port !', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'V3a' },
+    dit: { qui: 'plume', texte: 'Margot a dit : il y en a une qui file vers le port !', emotion: { nom: 'determination', force: 1 }, consigne: true, cle: 'V3a' },
   },
   {
     // Rosalie appelle depuis sa boulangerie : on l'entend de la place, la lettre du rebord ne s'y voit pas.
     lieu: 'village.place',
     si: { tous: [{ evenement: 'sacoche.recue' }, { joue: 'lettre-sous-le-banc' }, { non: { joue: 'lettre-de-la-fenetre' } }] },
-    dit: { qui: 'rosalie', texte: 'Le vent a posé quelque chose sur ma fenêtre !', emotion: { nom: 'surprise', force: 2, nuance: 'crie depuis sa boulangerie' }, consigne: true, cle: 'V3b' },
+    dit: { qui: 'rosalie', texte: 'Le vent a posé quelque chose sur ma fenêtre !', emotion: { nom: 'surprise', force: 2, nuance: 'appelle depuis sa fenêtre' }, consigne: true, cle: 'V3b' },
   },
   {
     lieu: 'village.boulangerie',
     si: { tous: [{ evenement: 'sacoche.recue' }, { non: { joue: 'lettre-de-la-fenetre' } }] },
-    dit: { qui: 'plume', texte: 'Quelque chose bouge, là-haut, avec le vent…', emotion: { nom: 'curiosite', force: 2 }, consigne: true, cle: 'V12a' },
+    dit: { qui: 'plume', texte: 'Quelque chose bouge, là-haut, avec le vent…', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'V12a' },
   },
   {
     lieu: 'port.quai',
@@ -138,7 +138,7 @@ export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; dit: { qui: strin
     dit: { qui: 'plume', texte: 'Une lettre est tombée par ici… Elle est peut-être coincée quelque part.', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'V14a' },
   },
   // Cinq lettres remises : il faut le dire à Barnabé (une fois, à la prochaine arrivée hors de la poste).
-  ...DEHORS.map((lieu) => ({ lieu, si: CINQ_REMISES, dit: { qui: 'plume', texte: 'Cinq lettres remises ! Allons le dire à Barnabé, à la poste.', emotion: { nom: 'fierte', force: 2 } as const, consigne: true as const, cle: 'V18a' } })),
+  ...DEHORS.map((lieu) => ({ lieu, si: CINQ_REMISES, dit: { qui: 'plume', texte: 'Cinq lettres remises ! Allons le dire à Barnabé, à la poste.', emotion: { nom: 'fierte' as const, force: 2 as const }, consigne: true as const, cle: 'V18a' } })),
   // V20 (proposée le 21/12 à la demande de Jérémie : « il faut que Plume se demande quoi faire maintenant » ; à relire
   // en jeu) : la dernière lettre de la rue glissée, Plume revient au milieu de la rue et le dit. Après V18a : quand les
   // deux tiennent à la fois, l'écran ne dit que la première (V18a dit où aller).
@@ -148,7 +148,7 @@ export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; dit: { qui: strin
     dit: { qui: 'plume', texte: 'Toutes les lettres de la rue sont dans leur boîte !', emotion: { nom: 'fierte', force: 2 }, consigne: true, cle: 'V20' },
   },
   // Une lettre pour quelqu'un d'ici (sans dire qui : l'enfant lit le nom sur l'enveloppe).
-  ...([['village.boulangerie', 'lettre-recette'], ['port.bout-du-quai', 'lettre.l8'], ['village.poste', 'lettre.l7']] as const).map(([lieu, l]) => ({ lieu, si: { possede: l }, dit: { qui: 'plume', texte: 'J’ai une lettre pour quelqu’un, ici !', emotion: { nom: 'enthousiasme', force: 1 } as const, consigne: true as const, cle: `V5b.${lieu}` } })),
+  ...([['village.boulangerie', 'lettre-recette'], ['port.bout-du-quai', 'lettre.l8'], ['village.poste', 'lettre.l7']] as const).map(([lieu, l]) => ({ lieu, si: { possede: l }, dit: { qui: 'plume', texte: 'J’ai une lettre pour quelqu’un, ici !', emotion: { nom: 'determination' as const, force: 1 as const }, consigne: true as const, cle: `V5b.${lieu}` } })),
 ]
 
 /**
@@ -161,7 +161,7 @@ export const RELANCES_PROLOGUE: Relance[] = [
   // Comment remettre une lettre : dès que la sacoche en tient une.
   { si: { un: LETTRES_DU_PROLOGUE.map((l) => ({ possede: l })) }, apres: 0, dit: { qui: 'plume', texte: 'Je range les lettres dans ma sacoche. Touche une lettre, puis touche à qui la donner.', emotion: { nom: 'calme', force: 1 }, cle: 'V2a' } },
   // L'enfant cherche longtemps la lettre du port sur le quai : Margot passe au-dessus et lance une devinette.
-  { lieux: ['port.quai'], si: { tous: [{ evenement: 'sacoche.recue' }, { non: { joue: 'lettre-des-caisses' } }] }, apres: 45, survol: true, dit: { qui: 'margot', texte: 'Elle est cachée entre deux choses en bois, bien rangées !', emotion: { nom: 'malice', force: 2 }, cle: 'V14b' } },
+  { lieux: ['port.quai'], si: { tous: [{ evenement: 'sacoche.recue' }, { non: { joue: 'lettre-des-caisses' } }] }, apres: 45, survol: true, dit: { qui: 'margot', texte: 'Elle est cachée entre deux choses en bois, bien rangées !', emotion: { nom: 'malice', force: 1, nuance: 'passe en volant, donne un indice' }, cle: 'V14b' } },
 ]
 
 export const MOMENTS_PROLOGUE: Moment[] = [
@@ -391,7 +391,7 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     si: { tous: [{ evenement: 'lettre.livree', min: 5 }, { non: { sait: 'tournee.finie' } }] },
     pas: [
       { t: 'dit', qui: 'barnabe', texte: 'Alors, ta tournée est finie ?', emotion: { nom: 'curiosite', force: 1, nuance: 'bourru' }, cle: 'V18c' },
-      { t: 'dit', qui: 'plume', texte: 'Il en reste encore à trouver…', emotion: { nom: 'inquietude', force: 1 }, si: { un: ['lettre-sous-le-banc', 'lettre-du-tilleul', 'lettre-de-la-fenetre', 'lettre-des-caisses', 'lettre-du-filet'].map((m) => ({ non: { joue: m } })) }, cle: 'V18d' },
+      { t: 'dit', qui: 'plume', texte: 'Il en reste encore à trouver…', emotion: { nom: 'determination', force: 1 }, si: { un: ['lettre-sous-le-banc', 'lettre-du-tilleul', 'lettre-de-la-fenetre', 'lettre-des-caisses', 'lettre-du-filet'].map((m) => ({ non: { joue: m } })) }, cle: 'V18d' },
       {
         t: 'choix',
         options: [
@@ -409,7 +409,7 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     si: { tous: [{ evenement: 'lettre.livree', min: 5 }, { sait: 'tournee.finie' }] },
     pas: [
       // La casquette (validé par Jérémie, 21/12) : Barnabé, plâtré, ne peut pas se lever ; Plume ouvre le tiroir pour lui.
-      { t: 'dit', qui: 'barnabe', texte: 'Plume… Ouvre le tiroir du casier, s’il te plaît.', emotion: { nom: 'gene', force: 1, nuance: 'bourru, ému' }, consigne: true, cle: 'C1' },
+      { t: 'dit', qui: 'barnabe', texte: 'Plume… Ouvre le tiroir du casier, s’il te plaît.', consigne: true, emotion: { nom: 'gene', force: 1, nuance: 'bourru, demande un service' }, cle: 'C1' },
       {
         t: 'geste',
         geste: 'toucher',
@@ -417,8 +417,8 @@ export const MOMENTS_PROLOGUE: Moment[] = [
         issues: [{ id: 'ouvert', montre: 'Plume ouvre le tiroir, en sort une vieille casquette poussiéreuse et la donne à Barnabé' }],
       },
       { t: 'temps', montre: 'Barnabé tourne la casquette dans ses mains et souffle la poussière' },
-      { t: 'dit', qui: 'barnabe', texte: 'Je l’ai portée quarante ans. Sous le vent, sous la pluie… pour chaque lettre.', emotion: { nom: 'tristesse', force: 1, nuance: 'nostalgique' }, cle: 'C2' },
-      { t: 'dit', qui: 'barnabe', texte: 'Avec ma jambe, je ne peux plus faire la tournée. Toi, tu l’as faite comme une vraie factrice. Hmpf. Elle est à toi.', emotion: { nom: 'tendresse', force: 2, nuance: 'bourru, cache son émotion' }, cle: 'C3' },
+      { t: 'dit', qui: 'barnabe', texte: 'Je l’ai portée quarante ans. Sous le vent, sous la pluie… pour chaque lettre.', emotion: { nom: 'tendresse', force: 2, nuance: 'nostalgique, à mi-voix' }, cle: 'C2' },
+      { t: 'dit', qui: 'barnabe', texte: 'Avec ma jambe, je ne peux plus faire la tournée. Toi, tu l’as faite comme une vraie factrice. Hmpf. Elle est à toi.', emotion: { nom: 'fierte', force: 2, nuance: 'bourru, ému, cache son émotion' }, cle: 'C3' },
       { t: 'temps', montre: 'Plume se penche ; Barnabé lui pose la casquette sur la tête' },
       { t: 'dit', qui: 'barnabe', texte: 'Elle est un peu grande. Tu grandiras dedans.', emotion: { nom: 'tendresse', force: 1, nuance: 'bourru, cache son émotion' }, cle: 'C4' },
       { t: 'dit', qui: 'plume', texte: 'Merci, Barnabé. J’en prendrai soin.', emotion: { nom: 'tendresse', force: 2, nuance: 'émue' }, cle: 'C5' },

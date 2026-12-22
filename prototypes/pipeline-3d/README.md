@@ -2766,6 +2766,27 @@ abime] [--pomme 0] [--erreur] [--taille 915x412 --doigt]`. Aperçus hors app : `
   le casier du tri, le plan de la poste la nuit, le nœud au ponton) ; les entrées dans le champ (Plume arrive d'un
   bord en sautillant).
 
+### Les voix enregistrées des personnages (22/12, nuit)
+
+Chaque réplique connue est dite par une voix fabriquée à l'avance, une par personnage, avec l'émotion de la réplique.
+- *Fabrication* (`outils/voix/`, rien dans la page) : `repliques.ts` liste les répliques des histoires avec leur émotion et
+  le réglage `reglageVoix` (caractère + émotion : `exaggeration`, `cfg_weight`) ; `lignes.json` les réunit avec celles
+  écrites dans les pages ; `references/<qui>.flac` est l'extrait qui donne le timbre (fabriqué par `references.py` à
+  partir des voix libres Piper, hauteur décalée) ; `fabriquer.py` fait dire chaque réplique par Chatterbox Multilingual
+  (licence MIT, processeur seul, 20 à 90 s par réplique), la fait transcrire par Whisper et recommence jusqu'à 3 fois
+  si la transcription s'éloigne du texte ; il écrit `apercus/prologue/voix/<clé>.mp3` (40 kbit/s, ~20 Ko) et
+  `index.json` (clé → fichier, durée, ce que Whisper a entendu, ressemblance). Il reprend où il s'est arrêté et refait
+  seulement ce qui a changé (texte ou réglage).
+- *Dans la page* : `src/voix.ts` calcule la clé (FNV-1a de « qui|texte ») et joue le fichier s'il existe ; sinon,
+  ou si le fichier ne se joue pas, ou pour « lire ensemble », la synthèse du navigateur comme avant. `#synthese` dans
+  l'adresse force la synthèse (pour comparer). Un seul lecteur par page, débloqué au premier toucher (iPhone).
+- *Pièges* : la voix Piper MLS invente du texte dès la deuxième phrase : une phrase par appel. Hugging Face sert les
+  modèles par `cas-server.xethub.hf.co`, bloqué ici : `HF_HUB_DISABLE_XET=1`. Le module de filigrane de Chatterbox
+  veut `setuptools<81`.
+- *Ajouter des répliques* : `npx tsx prototypes/pipeline-3d/outils/voix/repliques.ts /tmp/l.json` (racine), réunir avec
+  `lignes.json`, relancer `fabriquer.py` ; un personnage neuf demande sa référence (`references.py`) et une ligne de
+  `reglages.json`. Une réplique écrite autrement que dans les fiches (texte calculé) garde la synthèse.
+
 ### Réunion 2 : les nouveautés de la nuit dans le lien ★ (22/12)
 - Réunis sur w4beqs e23e158, dix-neuf branches : arrivée au pont revue (8nlzw0), boîtes de la rue (d5x3si), place vivante (gi0g4s), grenier (ssz3ho), guidage (hnsqe1), farces (o3h2aa, 7iez8g, i4ne2i, yvsuq2, 1m9tlh), émotions (mgey08), gags (5ol0ol), arbres à l'essai (pga70g), sols (1c1hk0), matin à la poste (m0owaf), « Là-haut » (ob8wh7), Pépin (efphcq), décor au cas par cas et cadrages (ahjtu0).
 - *Le lien ★ continue après la nuit* : `nuit.html` (ou le matin à la rivière) → `montagne.html#voie=…&alpage=…&observatoire=…&pomme=…`, puis « À suivre ». Accès direct : `jouer.html#tableau=montagne`.
