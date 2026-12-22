@@ -234,8 +234,8 @@
   {
    "objet": "quai_pot_fleurs",
    "en": [
-    1.7,
-    -1.75
+    -0.5,
+    -1.95
    ],
    "echelle": 1.4,
    "lacet": 2.5,
@@ -452,8 +452,8 @@
    "id": "abeille",
    "objet": "place_abeille",
    "en": [
-    1.7,
-    -1.75
+    -0.5,
+    -1.95
    ],
    "y": 0.25,
    "lacet": -0.6,
@@ -503,16 +503,16 @@
    "id": "auberge.table",
    "objet": "auberge_table",
    "en": [
-    0.2,
-    -2.85
+    1.5,
+    -2.75
    ]
   },
   {
    "id": "auberge.ardoise",
    "objet": "auberge_ardoise",
    "en": [
-    0.2,
-    -3.75
+    1.25,
+    -3.78
    ],
    "lacet": -0.06
   }
