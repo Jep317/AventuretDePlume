@@ -66,18 +66,21 @@ export const MOMENTS_PONT: Moment[] = [
     auto: true,
     si: { evenement: 'prologue.fini' },
     // Revu le 21/12 (Jérémie, 0 h 08, enchaînement validé à 0 h 11) : en arrivant, DEUX APPELS sans explication. De loin,
-    // une dispute dont on ne comprend pas l'objet (« Non ! » « Si ! ») ; à la lucarne, Lola appelle vers une lueur
+    // une dispute dont on ne comprend pas la raison ; à la lucarne, Lola appelle vers une lueur
     // bizarre ; Lili pousse Plume vers les grognons. L'explication du conflit ne vient qu'en s'approchant (la-dispute).
     pas: [
       { t: 'temps', montre: 'Plume arrive en courant, s’arrête net au bord de l’eau ; les restes du pont pendent' },
       { t: 'dit', qui: 'plume', texte: 'Oh non… Le pont est vraiment tombé.', emotion: { nom: 'surprise', force: 2, nuance: 'consternée' } },
       // Plume vole partout ailleurs (envolée) : elle dit pourquoi pas ici, sinon le pont n'a plus de sens (validée par Jérémie, 22/12).
       { t: 'dit', qui: 'plume', texte: 'Ma sacoche est trop lourde pour voler au-dessus de l’eau.', emotion: { nom: 'tristesse', force: 1, nuance: 'déçue' } },
-      { t: 'temps', montre: 'plus loin, sur la berge, Augustin et Firmin tirent chacun sur une grosse poutre ; de loin, on n’entend que des cris' },
-      { t: 'dit', qui: 'augustin', texte: 'Non !', emotion: { nom: 'colere', force: 3, nuance: 'crié de loin' } },
-      { t: 'dit', qui: 'firmin', texte: 'Si !', emotion: { nom: 'colere', force: 3, nuance: 'crié de loin' } },
-      { t: 'dit', qui: 'augustin', texte: 'Non !', emotion: { nom: 'colere', force: 3, nuance: 'crié de loin' } },
-      { t: 'dit', qui: 'firmin', texte: 'Si !', emotion: { nom: 'colere', force: 3, nuance: 'crié de loin' } },
+      { t: 'temps', montre: 'plus loin, sur la berge, Augustin et Firmin, face à face, tirent chacun sur une grosse poutre ; on les voit de près' },
+      // Revu le 22/12 (Jérémie : « on ne comprend pas qui [dit] non, si, non ») : chacun appelle l'autre par son nom et dit
+      // ce qu'il fait ; Plume met des mots sur la scène. Le POURQUOI reste pour la dispute de près. À relire en jeu.
+      { t: 'dit', qui: 'augustin', texte: 'Non, Firmin ! Ce sont mes poutres !', emotion: { nom: 'colere', force: 2, nuance: 'fâché, il tire sur la poutre' } },
+      { t: 'dit', qui: 'firmin', texte: 'Si, Augustin ! Je les prends !', emotion: { nom: 'colere', force: 2, nuance: 'têtu, il tire sur la poutre' } },
+      { t: 'dit', qui: 'augustin', texte: 'Non ! Tu ne les prends pas !', emotion: { nom: 'colere', force: 3, nuance: 'à bout, il trépigne' } },
+      { t: 'temps', montre: 'Plume, au bout du chemin, se tourne vers nous ; les deux voisins se disputent toujours derrière elle' },
+      { t: 'dit', qui: 'plume', texte: 'Oh là là… Augustin et Firmin se disputent. Mais pourquoi ?', emotion: { nom: 'inquietude', force: 2, nuance: 'étonnée, à mi-voix' } },
       { t: 'temps', montre: 'en haut du moulin, une fenêtre s’ouvre : Lola se penche, une lueur violette derrière elle' },
       { t: 'dit', qui: 'lola', texte: 'Plume ! Ici, en haut !', emotion: { nom: 'enthousiasme', force: 3, nuance: 'crie de la lucarne' } },
       { t: 'dit', qui: 'lola', texte: 'Laisse-les. Ce sont deux grognons, ils se disputent tout le temps.', emotion: { nom: 'malice', force: 2 } },
@@ -103,12 +106,12 @@ export const MOMENTS_PONT: Moment[] = [
       { t: 'dit', qui: 'augustin', texte: 'Mon pont… La crue l’a emporté !', emotion: { nom: 'tristesse', force: 3, nuance: 'désemparé' } },
       { t: 'temps', montre: 'plus haut sur la rivière : chez Firmin, le barrage est crevé, l’eau entre dans la hutte' },
       { t: 'dit', qui: 'firmin', texte: 'Ma hutte ! La crue a crevé mon barrage, l’eau entre partout !', emotion: { nom: 'peur', force: 3, nuance: 'affolé' } },
-      { t: 'temps', montre: 'de retour au pont, Firmin dans l’eau au bout de sa poutre' },
+      { t: 'temps', montre: 'de retour au pont, Augustin et Firmin face à face, chacun à sa poutre' },
       { t: 'dit', qui: 'firmin', texte: 'Un pont ? Moi je fais ça en une heure !', emotion: { nom: 'fierte', force: 2, nuance: 'vantard' } },
       { t: 'dit', qui: 'augustin', texte: 'Toi, tu vas encore boucher ma rivière avec ton barrage !', emotion: { nom: 'colere', force: 2 } },
       { t: 'dit', qui: 'augustin', texte: 'Ces poutres sont à mon pont !', emotion: { nom: 'colere', force: 3, nuance: 'tire sur la poutre' } },
       { t: 'dit', qui: 'firmin', texte: 'Non, il me les faut pour mon barrage !', emotion: { nom: 'colere', force: 3, nuance: 'tire sur la poutre' } },
-      { t: 'temps', montre: 'Firmin sort de l’eau et monte sur la berge, à côté d’Augustin ; chacun pose la patte sur le tas de poutres' },
+      { t: 'temps', montre: 'chacun pose la patte sur le tas de poutres et se tourne vers Plume' },
       { t: 'dit', qui: 'augustin', texte: 'Avec les poutres, je refais mon pont. Le petit train pourra passer !', emotion: { nom: 'determination', force: 2 } },
       { t: 'dit', qui: 'firmin', texte: 'Avec les poutres, je refais mon barrage. Ma hutte sera au sec !', emotion: { nom: 'determination', force: 2 } },
       { t: 'temps', montre: 'Plume regarde l’un, puis l’autre ; elle hésite' },

@@ -2493,21 +2493,6 @@
    "nuance": "consternée"
   }
  },
- "7e008c99": {
-  "qui": "firmin",
-  "texte": "Si !",
-  "fichier": "7e008c99.mp3",
-  "sim": 1.0,
-  "entendu": "Si.",
-  "duree": 0.88,
-  "exag": 0.95,
-  "cfg": 0.5,
-  "emotion": {
-   "nom": "colere",
-   "force": 3,
-   "nuance": "crié de loin"
-  }
- },
  "2f203826": {
   "qui": "lola",
   "texte": "Plume ! Ici, en haut !",
@@ -5778,6 +5763,65 @@
    "nom": "surprise",
    "force": 3,
    "nuance": "conteuse"
+  }
+ },
+ "ead44f46": {
+  "qui": "augustin",
+  "texte": "Non, Firmin ! Ce sont mes poutres !",
+  "fichier": "ead44f46.mp3",
+  "sim": 1.0,
+  "entendu": "Non, Firmin, ce sont mes poutres.",
+  "duree": 2.72,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "colere",
+   "force": 2,
+   "nuance": "fâché, il tire sur la poutre"
+  }
+ },
+ "5f17264e": {
+  "qui": "augustin",
+  "texte": "Non ! Tu ne les prends pas !",
+  "fichier": "5f17264e.mp3",
+  "sim": 1.0,
+  "entendu": "Non. Tu ne les prends pas.",
+  "duree": 2.32,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "colere",
+   "force": 3,
+   "nuance": "à bout, il trépigne"
+  }
+ },
+ "fc08e5b2": {
+  "qui": "plume",
+  "texte": "Oh là là… Augustin et Firmin se disputent. Mais pourquoi ?",
+  "fichier": "fc08e5b2.mp3",
+  "sim": 1.0,
+  "entendu": "Oh là là, Augustin et Firmin se disputent, mais pourquoi ?",
+  "duree": 4.08,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "étonnée, à mi-voix"
+  }
+ },
+ "e008e61f": {
+  "qui": "firmin",
+  "texte": "Si, Augustin ! Je les prends !",
+  "fichier": "e008e61f.mp3",
+  "sim": 0.73,
+  "entendu": "Si, Augustin, je l'y prends.",
+  "duree": 2.96,
+  "exag": 1.0,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "colere",
+   "force": 2
   }
  }
 }
