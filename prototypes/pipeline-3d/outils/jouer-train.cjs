@@ -6,7 +6,7 @@
 //         [--pont emporte] [--ouvertes mirabou,moulin] [--trajet moulin,rive-est,mirabou] [--captures /tmp/train] [--lent]
 const { chromium } = require('playwright')
 const path = require('node:path')
-const { adresse, heros } = require('./heros.cjs')
+const { adresse } = require('./heros.cjs')
 const fs = require('node:fs')
 const { jouerLeTrain } = require('./train-robot.cjs')
 const args = process.argv.slice(2)
