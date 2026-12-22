@@ -3,6 +3,11 @@
 // d'essai ni de journal, rien que l'image ; à la fin, le tableau prévient la page qui l'enchaîne au lieu d'afficher
 // sa fenêtre de fin. `#attendre` : la scène se pose, puis le tableau attend « go » (le toucher de l'enfant dans la
 // page qui l'enchaîne : la voix est alors permise dans le cadre).
+import { repairGame } from '../../../src/adventure/noyau/etat'
+import type { Etat, Histoire } from '../../../src/adventure/noyau/types'
+import { sanitizeGame } from '../../../src/adventure/sauvegarde'
+import { estPoint, type Point } from './reprise'
+
 const params = new URLSearchParams(location.hash.slice(1))
 export const ENCHAINE = params.has('partie')
 if (ENCHAINE) document.documentElement.classList.add('enchaine')
@@ -13,13 +18,29 @@ const vers = (m: Record<string, unknown>) => { if (parent !== window) parent.pos
  *  choisit le tableau d'après : par exemple le pont dit par où Plume a traversé et la voie de la rivière). */
 export function signalerFin(suite?: Record<string, string>): void { vers({ fin: true, suite }) }
 
-/** Attendre le départ donné par la page qui enchaîne (tout de suite sans `#attendre`). */
-export function depart(): Promise<void> {
-  if (!ENCHAINE || !params.has('attendre')) return Promise.resolve()
+/** Attendre le départ donné par la page qui enchaîne (tout de suite sans `#attendre`). Rend le point où l'enfant s'était
+ *  arrêté dans ce tableau, s'il le reprend (à relire avec `relireEtat`) ; null : le tableau commence à son début. */
+export function depart(): Promise<Point | null> {
+  if (!ENCHAINE || !params.has('attendre')) return Promise.resolve(null)
   return new Promise((ok) => {
     addEventListener('message', function go(e) {
-      if ((e.data as { go?: boolean })?.go) { removeEventListener('message', go); ok() }
+      const m = e.data as { go?: boolean; point?: unknown }
+      if (m?.go) { removeEventListener('message', go); ok(estPoint(m.point) ? m.point : null) }
     })
     vers({ pret: true })
   })
 }
+
+/** Un point de reprise (src/reprise.ts) : à appeler quand l'enfant a la main et que le moteur est au repos (au milieu
+ *  d'un moment, rien n'est gardé : le point d'avant reste). `plus` : ce que la page sait et que le moteur ne sait pas. */
+export function garder(etat: Etat, plus: Record<string, unknown> = {}): void {
+  if (!etat.enCours) vers({ point: { etat, plus } satisfies Point })
+}
+/** L'état du moteur d'un point de reprise, vérifié et remis d'aplomb avec les fiches d'aujourd'hui (comme une partie
+ *  rechargée) ; null s'il ne se lit pas : le tableau commence alors à son début. */
+export function relireEtat(h: Histoire, point: Point | null): Etat | null {
+  const e = point && sanitizeGame(point.etat)
+  return e ? repairGame(h, e).etat : null
+}
+/** Une liste de mots du reste de la page. */
+export const mots = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])

@@ -23,7 +23,8 @@ import { issueForValue, type Geste } from '../../../src/adventure/noyau/gestes'
 import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Etat, Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
-import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
+import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import type { Point } from './reprise'
 import { partieDeLaHaut, proposes, type Nuit } from './montagne-partie'
 import { ctx, H, type VoieNuit } from './nuit-partie'
 import { Cadres, type Scene } from './pilote'
@@ -304,6 +305,7 @@ async function aLaHalte(): Promise<boolean> {
 
 async function journee(): Promise<void> {
   for (;;) {
+    garder(etat)
     if (!PAGES[etat.lieu]) return finir()
     sacoche(false)
     if (etat.lieu === 'riviere.rive-est' || etat.lieu === 'foret.lisiere') { if (await aLaHalte()) continue }
@@ -342,10 +344,18 @@ noir('La journée là-haut')
 $('#recit-noir').textContent = 'Le lendemain de la tempête. Deux lettres attendent là-haut.'
 $('#aller').hidden = false
 $('#aller').textContent = '▶ Monter à la halte'
-async function commencer(): Promise<void> {
+async function commencer(reprise: Point | null = null): Promise<void> {
   pleinEcran()
   $('#aller').hidden = true
   attente = 'occupe'
+  // Une partie reprise (src/reprise.ts) : dans le lieu où Plume était.
+  const repris = relireEtat(H, reprise)
+  if (repris) {
+    etat = repris
+    noter(`partie reprise (${etat.lieu}, ${etat.moment})`)
+    await montrerLieu(etat.lieu, null)
+    return journee()
+  }
   const depuis = etat.lieu
   etat = begin(H, etat, ctx, D.arrivee)
   await montrerLieu(etat.lieu, depuis)

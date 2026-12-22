@@ -55,7 +55,8 @@ import { Voix } from './voix'
 import { PassageMargot } from './passage-margot'
 import { remplirSacoche } from './sacoche'
 import './page.css'
-import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
+import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin } from './enchaine'
+import type { Point } from './reprise'
 import './tri.css'
 import './arrivee.css'
 import './gestes-pont.css'
@@ -1104,12 +1105,15 @@ async function revenirEnVue(n: number): Promise<void> {
 
 /** Une partie : on se promène tant qu'on veut (le moteur dit ce qui est ouvert, et ce qu'il y a à faire). */
 async function promenade(n: number, depart0: string | null): Promise<void> {
+  // Repris à la poste après le tiroir : Plume a déjà la casquette de Barnabé sur la tête.
+  if (etat.joues['fin-du-prologue']) await porterCasquette()
   await arriver(n, etat.lieu, depart0)
   majDecor()
   await derouler(n)
   await direArrivee(n)
   for (;;) {
     encore(n)
+    garder(etat, { dits: [...ditsArrivee] })
     const seul = aJouerSeul()
     if (seul && !etat.enCours) {
       noter(`le moment « ${(seul as { moment: string }).moment} » commence`)
@@ -1228,6 +1232,11 @@ async function matin(n: number, id: string): Promise<void> {
   if (!a) throw new Error('le moteur ne propose pas « des-cris-au-loin »')
   etat = begin(H, etat, seance.ctx, a)
   await derouler(n)
+  await versLeMoulin(n)
+}
+/** Ce matin-là, une fois les cris entendus : Plume part au moulin (c'est aussi là qu'une partie reprend). */
+async function versLeMoulin(n: number): Promise<void> {
+  garder(etat, { dits: [...ditsArrivee], matin: true })
   // Ce matin, on ne va qu'au moulin (le reste de la place attend : on y reviendra).
   const vers = 'riviere.rive-ouest'
   const ts = ici.touchables.filter((t) => t.vers === vers)
@@ -1254,7 +1263,7 @@ function aller(e: Etat, a: Action): Etat {
   return suite
 }
 
-async function commencer(choix = false): Promise<void> {
+async function commencer(choix = false, reprise: Point | null = null): Promise<void> {
   const n = ++partie
   voix.couper()
   for (const a of attentes) a.tenir()
@@ -1268,7 +1277,11 @@ async function commencer(choix = false): Promise<void> {
   seance = choix ? jumpToMoment(stock, s0, 7, 'fin-du-prologue', 200000) : lieu ? jumpTo(stock, s0, 7, lieu) : jumpToMoment(stock, s0, 7, 'fin-du-tri', 200000)
   etat = seance.etat
   noter(choix ? 'partie menée jusqu\'au choix de la fin du prologue' : lieu ? `partie neuve menée à ${lieu}` : 'partie neuve : le tri est fini, Plume est à la poste')
+  // Reprise (src/reprise.ts) : le moteur et ce que Plume a déjà dit ; la page se remonte d'après le lieu.
+  const repris = relireEtat(H, reprise)
+  if (repris) { etat = repris; noter('partie reprise') }
   ditsArrivee.clear()
+  if (repris) for (const d of mots(reprise!.plus.dits)) ditsArrivee.add(d)
   attendues.clear()
   prises.clear()
   choisie = null
@@ -1291,7 +1304,12 @@ async function commencer(choix = false): Promise<void> {
   $('#fondu').style.opacity = '1'
   noir = 1
   try {
-    await promenade(n, null)
+    if (repris && reprise!.plus.matin === true) {
+      await porterCasquette()
+      await arriver(n, etat.lieu, null)
+      majDecor()
+      await versLeMoulin(n)
+    } else await promenade(n, null)
   } catch (e) {
     if (!(e instanceof Abandon)) throw e
   }
@@ -1425,8 +1443,7 @@ const boucle = () => {
   R.renderer.render(R.monde, R.camera)
 }
 R.renderer.setAnimationLoop(boucle)
-await departDonne()
-void commencer(params.has('choix'))
+void commencer(params.has('choix'), await departDonne())
 
 // Pour le robot (outils/jouer-tournee.cjs) : ce que la page montre, et où toucher à l'écran.
 declare global { interface Window { tournee: unknown } }

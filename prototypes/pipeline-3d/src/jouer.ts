@@ -5,12 +5,13 @@
 // ce toucher rend la voix permise dans le cadre (même origine) et garde le plein écran.
 // Sans plein écran possible (iPhone), la page s'ajoute à l'écran d'accueil pour être jouée sans barre.
 import './jouer.css'
+import { ecrireReprise, estPoint, lireReprise, type Point, type TableauGarde } from './reprise'
 
 // `enchaine` : le tableau d'avant finit par un toucher de l'enfant DANS L'IMAGE (l'arrivée : il touche le panneau ou la
 // rue de la poste, navigation commune) ; pas de bouton entre les deux, l'écran reste noir le temps que celui-ci se
 // charge, puis il part seul (la voix y est permise : le cadre a `allow="autoplay"` et la page a déjà été touchée).
 // Son `bouton` ne sert que si l'on commence par lui (`#tableau=tri`).
-type Tableau = { page: string; bouton: string; titre?: string; enchaine?: boolean }
+type Tableau = TableauGarde
 const TABLEAUX: Tableau[] = [
   { page: 'arrivee.html', bouton: '⛵ Monter à bord' },
   { page: 'tri.html', bouton: 'Aller à la poste ▶', enchaine: true },
@@ -50,9 +51,27 @@ function suite(page: string, s: Record<string, string> | undefined): Tableau | n
 }
 let liste: Tableau[] = [...TABLEAUX]
 
+// ─── Reprendre où l'on en était (lot CR2, src/reprise.ts) ─────────────────────────────────────────────────────
+// Gardé : le tableau en cours (dès qu'il part), ce que les tableaux se transmettent, et le dernier point de reprise que le
+// tableau a envoyé. `#tableau=…` (un essai) ne lit ni n'écrit rien : il ne remplace pas la partie de l'enfant.
+const PAGES = ['arrivee.html', 'tri.html', 'tournee.html', 'pont.html', 'rive-est.html', 'nuit.html', 'montagne.html', 'grottes-jeu.html', 'bateau.html']
+let point: Point | null = null
+/** Le navigateur peut refuser tout stockage (réglages, cadre d'un autre site) : on joue alors sans reprise. */
+const stockage = (() => { try { return localStorage } catch { return null } })()
+const garderPartie = () => { if (!demande && stockage) ecrireReprise(stockage, { tableau: liste[rang], transmis: { voie: voieRiviere, plan: avecPlan ? '1' : '', laHaut }, point }) }
+function neuve(): void {
+  liste = [...TABLEAUX]
+  voieRiviere = 'aucune'
+  avecPlan = false
+  laHaut = ''
+  ecran('Les aventures de Plume')
+  charger(0)
+}
+
 // La maison : le jeu, à côté de cette page (index.html), ou l'adresse donnée par `#maison=…`.
 const params = new URLSearchParams(location.hash.slice(1))
 const MAISON = params.get('maison') ?? 'index.html'
+const demande = params.get('tableau')
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 
 let rang = 0
@@ -60,8 +79,9 @@ let cadre: HTMLIFrameElement | null = null
 let pret = false
 let seul = false                 // ce tableau part sans bouton (enchaîné au toucher de l'enfant dans le précédent)
 
-function charger(i: number): void {
+function charger(i: number, depuis: Point | null = null): void {
   rang = i
+  point = depuis
   pret = false
   seul = false
   cadre?.remove()
@@ -87,7 +107,7 @@ function ecran(titre: string | null, quitter = false): void {
     const p = document.createElement('div')
     p.className = 'fin'
     const ile = document.createElement('button'); ile.textContent = "🏝️ Retour à l'île"; ile.onclick = () => location.assign(MAISON)
-    const encore = document.createElement('button'); encore.textContent = '↻ Rejouer'; encore.className = 'clair'; encore.onclick = () => { liste = [...TABLEAUX]; rang = 0; ecran('Les aventures de Plume'); charger(0) }
+    const encore = document.createElement('button'); encore.textContent = '↻ Rejouer'; encore.className = 'clair'; encore.onclick = neuve
     p.append(ile, encore)
     $('.boite').append(p)
   }
@@ -95,8 +115,9 @@ function ecran(titre: string | null, quitter = false): void {
 
 addEventListener('message', (e) => {
   if (e.source !== cadre?.contentWindow) return
-  const m = e.data as { plume?: boolean; pret?: boolean; fin?: boolean; suite?: Record<string, string> }
+  const m = e.data as { plume?: boolean; pret?: boolean; fin?: boolean; suite?: Record<string, string>; point?: unknown }
   if (!m?.plume) return
+  if (estPoint(m.point)) { point = m.point; garderPartie() }
   if (m.pret) {
     pret = true
     if (seul) return partir()
@@ -108,6 +129,7 @@ addEventListener('message', (e) => {
     if (rang + 1 >= liste.length) { const t = suite(liste[rang].page, m.suite); if (t) liste.push(t) }
     if (rang + 1 < liste.length) {
       charger(rang + 1)
+      garderPartie()
       seul = !!liste[rang].enchaine
       ecran(liste[rang].titre ?? null)
       if (seul) $('#aller').hidden = true
@@ -122,7 +144,8 @@ function partir(): void {
   if (!pret || !cadre) return
   seul = false
   $('#carte').hidden = true
-  cadre.contentWindow?.postMessage({ go: true }, '*')
+  garderPartie()
+  cadre.contentWindow?.postMessage({ go: true, point }, '*')
   cadre.focus()
 }
 
@@ -140,16 +163,49 @@ $('#maison').onclick = () => location.assign(MAISON)
 // `#tableau=pont` : commencer à ce tableau (pour essayer le dernier sans rejouer tout le prologue).
 // Les tableaux d'après le pont : `#tableau=rive-est&arrivee=radeau`, `#tableau=nuit&voie=B`, `#tableau=montagne`, `#tableau=grottes-jeu`,
 // `#tableau=bateau` (le reste de l'adresse est passé au tableau).
-const demande = params.get('tableau')
 let depart = Math.max(0, TABLEAUX.findIndex((t) => t.page === `${demande}.html`))
 if (demande && !depart && demande !== 'arrivee' && ['rive-est', 'nuit', 'montagne', 'grottes-jeu', 'bateau'].includes(demande)) {
   liste = [...TABLEAUX, { page: `${demande}.html`, bouton: 'Commencer ▶' }]
   depart = liste.length - 1
   if (demande === 'nuit') voieRiviere = Object.entries(VOIE_NUIT).find(([, v]) => v === params.get('voie'))?.[0] ?? 'augustin'
 }
-ecran(depart ? liste[depart].titre ?? null : 'Les aventures de Plume')
-charger(depart)
+
+/** Une partie gardée : « Reprendre » ou « Recommencer du début » (confirmé : un toucher de trop n'efface pas la partie,
+ *  qui n'est remplacée qu'au départ du nouveau premier tableau). Le tableau gardé se charge pendant ce temps. */
+function proposerDeReprendre(g: NonNullable<ReturnType<typeof lireReprise>>): void {
+  voieRiviere = g.transmis.voie ?? 'aucune'
+  avecPlan = g.transmis.plan === '1'
+  laHaut = g.transmis.laHaut ?? ''
+  const i = TABLEAUX.findIndex((t) => t.page === g.tableau.page)
+  if (i < 0) liste = [...TABLEAUX, g.tableau]
+  const r = i < 0 ? liste.length - 1 : i
+  liste[r] = { ...liste[r], bouton: '▶ Reprendre' }
+  charger(r, g.point)
+  const deuxBoutons = () => {
+    ecran('Les aventures de Plume')
+    $('#carte').classList.remove('noir')
+    boutonsDuBas([['↻ Recommencer du début', () => {
+      ecran('Recommencer toute l’histoire ?')
+      $('#carte').classList.remove('noir')
+      $('#aller').hidden = true
+      boutonsDuBas([['Non, je reprends', deuxBoutons], ['Oui, depuis le début', neuve]])
+    }]])
+  }
+  deuxBoutons()
+}
+function boutonsDuBas(l: [string, () => void][]): void {
+  const p = document.createElement('div')
+  p.className = 'fin'
+  for (const [texte, f] of l) { const b = document.createElement('button'); b.textContent = texte; b.className = 'clair'; b.onclick = f; p.append(b) }
+  $('.boite').append(p)
+}
+const gardee = demande || !stockage ? null : lireReprise(stockage, PAGES)
+if (gardee) proposerDeReprendre(gardee)
+else {
+  ecran(depart ? liste[depart].titre ?? null : 'Les aventures de Plume')
+  charger(depart)
+}
 
 // Pour le robot (outils/jouer-prologue.cjs).
 declare global { interface Window { prologue: unknown } }
-window.prologue = { etat: () => ({ rang, page: liste[rang].page, pret, carte: !$('#carte').hidden, bouton: $('#aller').textContent, fin: !!document.querySelector('#carte .fin') }) }
+window.prologue = { etat: () => ({ rang, page: liste[rang].page, pret, carte: !$('#carte').hidden, bouton: $('#aller').textContent, fin: !!document.querySelector('#carte .fin'), garde: point ? point.plus : null }) }

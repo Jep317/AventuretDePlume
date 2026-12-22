@@ -27,7 +27,8 @@ import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { attendreAuBanc, Crepuscule } from './attendre'
 import { Camera } from './camera'
-import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
+import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin } from './enchaine'
+import type { Point } from './reprise'
 import { farcesOuvertes, pourLeRobot } from './farces'
 import { hauteur } from './halte-relief'
 import { monterHalte, type EtatBarometre } from './halte-monde'
@@ -490,6 +491,7 @@ async function confirmerDepart(vers: string): Promise<boolean> {
 /** Le carrefour de la halte (et de la lisière) : on touche, la page fait ce que le moteur dit. */
 async function carrefour(): Promise<void> {
   for (;;) {
+    garder(etat, { dits: [...dits] })
     vueDuCarrefour()
     // Margot prévenue : la tempête arrive (la nuit de tempête est le chapitre suivant).
     if (etat.faits['plume.a-prevenu-margot'] && !waiting(H, etat, ctx)) return finir('La nuit de tempête… à suivre !')
@@ -565,7 +567,23 @@ const INTERTITRES: Record<Arrivee, string> = {
   grottes: 'Mamie Bérénice mène Plume dans le noir…',
   crique: 'Perle conduit le bateau le long de la côte.',
 }
-async function partie(): Promise<void> {
+async function partie(reprise: Point | null): Promise<void> {
+  // Une partie reprise (src/reprise.ts) : Plume est déjà à la halte, ou à la lisière.
+  const repris = relireEtat(H, reprise)
+  if (repris && (repris.lieu === 'riviere.rive-est' || repris.lieu === 'foret.lisiere')) {
+    etat = repris
+    noter(`partie reprise (${etat.lieu}, ${etat.moment})`)
+    for (const d of mots(reprise!.plus.dits)) dits.add(d)
+    montre = etat.lieu
+    train.visible = evalSi({ vue: 'train.roule', vaut: true })
+    ciel.mettre(etat.moment === 'soir' ? 1 : 0)
+    W.barometre(barometreVu())
+    poserPlume(montre === 'foret.lisiere' ? PLACES.lisiere : PLACES.halte)
+    cam.poser(VUES[montre === 'foret.lisiere' ? 'lisiere' : 'carrefour'])
+    sacoche()
+    await fondu(0)
+    return carrefour()
+  }
   noter(`départ : ${D.depuis} (jour ${etat.jour}, ${etat.moment}, voie ${String(etat.faits['riviere.voie'] ?? 'aucune')})`)
   await intertitre(INTERTITRES[ARRIVEE])
   if ('aller' in D.dernier) {
@@ -682,5 +700,4 @@ window.rive = {
 
 ciel.mettre(0)
 cam.poser(VUES.arrivee)
-await departDonne()
-void partie()
+void partie(await departDonne())

@@ -36,7 +36,8 @@ import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/
 import { Camera } from './camera'
 import { apresLaTempete, reconcilier } from './apres-tempete'
 import { ajouter, animer, lire as lireDecor, placer, type Pose } from './decor'
-import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
+import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin } from './enchaine'
+import type { Point } from './reprise'
 import { plaque } from './etiquette'
 import { monterHutte } from './hutte-monde'
 import { ecrireMots, monterGrenierJeu } from './grenier'
@@ -950,6 +951,16 @@ const jouer = (moment: string) => {
 const arriver = async (vers: string) => { etat = begin(H, etat, ctx, { type: 'aller', vers }); noter(`→ ${etat.lieu} (jour ${etat.jour}, ${etat.moment}) : ${etat.enCours?.moment ?? 'rien en cours'}`); await derouler() }
 
 // ─── A : porter et poser une planche ─────────────────────────────────────────────────────────────
+const devantPlanche = (o: Objet) => new Vector3(o.position.x, PASSE_Y, 0.98)
+/** Le geste qui porte une planche du râtelier à une place du pont (Plume est posée devant elle). */
+function porterPlanche(id: string, fente: string): PorterPoser {
+  trajets.delete(plume)
+  plume.racine.position.copy(devantPlanche(T.objets.get(`planche.${id}`)!))
+  plume.racine.rotation.y = 0
+  lacets.set(plume, 0)
+  T.def.geste = { qui: 'plume', fait: 'porter-poser', objet: `planche.${id}`, main: 'L', dans: 'pont', fente }
+  return new PorterPoser(T)
+}
 async function planche(id: string): Promise<void> {
   // Prendre : le moteur le propose si Plume a les ailes libres (après une mauvaise place, elle « tient » encore la planche
   // que le moteur ne distingue pas des autres : elle en reprend une au râtelier, sans rien lui demander).
@@ -957,14 +968,8 @@ async function planche(id: string): Promise<void> {
   const o = T.objets.get(`planche.${id}`)!
   const fente = places.suivant()!
   // Devant la planche, face au râtelier (vers l'aval).
-  const devant = new Vector3(o.position.x, PASSE_Y, 0.98)
-  await sautiller(plume, [devant], 0.25)
-  trajets.delete(plume)
-  plume.racine.position.copy(devant)
-  plume.racine.rotation.y = 0
-  lacets.set(plume, 0)
-  T.def.geste = { qui: 'plume', fait: 'porter-poser', objet: `planche.${id}`, main: 'L', dans: 'pont', fente }
-  const g = new PorterPoser(T)
+  await sautiller(plume, [devantPlanche(o)], 0.25)
+  const g = porterPlanche(id, fente)
   noter(`Plume porte la planche de ${NOMS[id]} (${g.choix.sauts} sauts, chute ${g.choix.chute} m)`)
   // Pendant qu'elle porte, Augustin va déjà à la place suivante sur sa poutre (raccourci, 21/12).
   const xFente = pont.emplacement(fente).pos.x
@@ -1044,10 +1049,9 @@ async function castorsBoudent(): Promise<void> {
   castorsDos()
   await attendre(1.6)
 }
-async function solutionA(): Promise<void> {
+async function solutionA(reprise = false): Promise<void> {
   humeurs.set('augustin', { triste: 0.15 })
-  jouer('lire-la-notice')
-  await derouler()
+  if (!reprise) { jouer('lire-la-notice'); await derouler() }
   // Augustin va sur la poutre, près du trou ; Plume monte sur le passage, devant le râtelier.
   void voir('pont', 2.4)
   void sautiller(augustin, [new Vector3(-6.2, 0, 0.1), new Vector3(-5.4, 0.1, 0.1), new Vector3(-1.8, 0.1, 0.1), PLACES.augustinPoutre], 0.4)
@@ -1057,6 +1061,7 @@ async function solutionA(): Promise<void> {
   await dire(PAROLES_PONT.prendre.qui, PAROLES_PONT.prendre.texte, true)
   // T2 : les planches, jusqu'à ce que le pont soit réparé (le moteur le dit).
   while (etat.faits['pont.etat'] !== 'repare') {
+    garderIci('A')
     const libres = ORDRE.filter((id) => !posees.includes(id))
     void voir('ratelier', 1.2)
     const t = await attendreToucher(libres.map((id) => ({ vers: `planche:${id}`, objets: [`planche.${id}#nom`] })))
@@ -1193,38 +1198,43 @@ async function monter(e: ElementBarrage): Promise<void> {
     await derouler()
   }
 }
-async function solutionB(depuisEst = false): Promise<void> {
-  const titres = depuisEst ? [] : []
-  await changerDeLieu('riviere.hutte', 'h-large', [-3.9, 2.4, Math.PI], titres, [['firmin', FIRMIN_H.x, FIRMIN_H.z, 0.6]])
+async function solutionB(): Promise<void> {
+  await changerDeLieu('riviere.hutte', 'h-large', [-3.9, 2.4, Math.PI], [], [['firmin', FIRMIN_H.x, FIRMIN_H.z, 0.6]])
   firmin.racine.visible = true
   await sautiller(plume, [auSol(-3.7, 1.3), auSol(-3.6, 0.6)], 0.35)
   tourner(plume, FIRMIN_H)
-  passer('riviere.hutte')
-  jouer('chez-firmin')
-  await derouler()
+  // (Une partie reprise ici : Firmin a déjà parlé, des fagots ou des couches sont posés.)
+  if (etat.lieu !== 'riviere.hutte') passer('riviere.hutte')
+  if (!joue('chez-firmin')) { jouer('chez-firmin'); await derouler() }
   montrerRelire(LISTE)
   await sautiller(plume, [auSol(-3.6, 0.6)], 0.3)
   tourner(plume, FIRMIN_H)
   // T3 : les fagots, tant que le moteur en demande (trois saules).
   while (propose('poser-un-fagot')) {
+    garderIci('B')
     void voir('h-fagots', 1.2)
     const t = await attendreToucher(tas.map((id) => ({ vers: `fagot:${id}`, objets: [`fagot.${id}#nom`] })))
     await fagot(t.vers.slice(6))
   }
   // Les trois saules sont au tas du chantier : on touche le chantier, Firmin tend son plan (lu de près).
-  void voir('h-chantier', 1.4)
-  await attendreToucher([{ vers: 'jouer:le-plan-du-barrage', objets: ['chantier'] }])
-  jouer('le-plan-du-barrage')
-  await derouler()
+  if (!joue('le-plan-du-barrage')) {
+    garderIci('B')
+    void voir('h-chantier', 1.4)
+    await attendreToucher([{ vers: 'jouer:le-plan-du-barrage', objets: ['chantier'] }])
+    jouer('le-plan-du-barrage')
+    await derouler()
+  }
   montrerRelire(PLAN_BARRAGE)
   // Monter le barrage d'après le plan : un élément à la fois (le moteur dit lequel), jusqu'à la passerelle.
   while (!etat.faits.passerelle) {
+    garderIci('B')
     const m = ELEMENTS.find((x) => propose(`monter.${x}`))
     if (!m) throw new Error('le moteur ne propose aucun élément du barrage')
     await monter(m)
   }
   montrerRelire(null)
   // La passerelle est là : on la touche pour passer de l'autre côté.
+  garderIci('B')
   void voir('h-passerelle', 1.4)
   await attendreToucher([{ vers: 'passerelle', objets: ['passerelle'] }])
   await sautiller(plume, [auSol(-3.8, 1.6), auSol(-3.1, 2.45), auSol(-1.5, 2.5), auSol(0, 2.5), auSol(1.5, 2.5), auSol(3.0, 2.5), auSol(3.9, 2.7)], 0.35)
@@ -1391,10 +1401,11 @@ async function auGrenier(): Promise<void> {
   await changerDeLieu('riviere.grenier', 'g-large', [GR.trappe.en[0], GR.trappe.en[1], Math.PI], [], [['lola', L.en[0], L.en[1], L.lacet]])
   await sautiller(plume, autourDeLaTable(ici2(), PLUME_G).map((c) => auSol(...c)), 0.3)
   lacets.set(plume, -Math.PI / 2)
-  await arriver('riviere.grenier')
+  if (etat.lieu !== 'riviere.grenier') await arriver('riviere.grenier')
   if (!joue('au-grenier')) { jouer('au-grenier'); await derouler() }
   else if (B('lola').racine.position.distanceTo(auSol(...LOLA_G)) > 0.1) await sautiller(B('lola'), [auSol(...LOLA_G)], 0.25)
   while (!joue('plan-recolle')) {
+    garderIci('grenier')
     void voir('g-morceaux', 1.2)
     const t = await attendreToucherRelance([
       ...PAIRES.filter(([f]) => !recolles.has(f)).map(([f]) => ({ vers: `morceau:${f}`, objets: [`morceau.${f}`] })),
@@ -1661,7 +1672,7 @@ async function solutionC(): Promise<void> {
   // Le sentier : Plume descend jusqu'à la grève.
   void voirB('sentier', 2.0)
   await sautiller(plume, [...SENTIER_BERGE.map(([x, z]) => auSol(x, z)), auSol(...QUAI_BERGE)], 0.4)
-  passer('riviere.berge-aux-saules')
+  if (etat.lieu !== 'riviere.berge-aux-saules') passer('riviere.berge-aux-saules')
   noter(`→ ${etat.lieu}`)
   void voirB('chantier', 1.8)
   const ici0 = placeChantier('plume')
@@ -1672,12 +1683,14 @@ async function solutionC(): Promise<void> {
   montrerRelire(PLAN_RADEAU)
   if (propose('poser-un-tronc')) await dire(PAROLES_RADEAU.troncs.qui, PAROLES_RADEAU.troncs.texte, false, 'expliquer')
   while (propose('poser-un-tronc')) {
+    garderIci('C')
     void voirB('tas', 1.2)
     const libres = [1, 2, 3, 4].filter((k) => M(`tronc.${k}`).racine.parent !== radeau.groupe)
     const t = await attendreToucher(libres.map((k) => ({ vers: `tronc:${k}`, objets: [`tronc.${k}`] })))
     void voirB('chantier', 1.2)
     await tronc(Number(t.vers.slice(6)))
   }
+  garderIci('C')
   await sautiller(plume, [placeChantier('plume').p], 0.35)
   lacets.set(plume, placeChantier('plume').lacet)
   if (propose('attacher-avec-la-corde')) {
@@ -1949,6 +1962,7 @@ async function rentrerAuVillage(): Promise<boolean> {
 /** La rive en carrefour libre, jusqu'au chemin de l'est (ou au radeau). Le même pour la découverte et le matin d'après. */
 async function rive(): Promise<void> {
   for (;;) {
+    garderIci('rive')
     const v = await carrefour()
     if (v === 'chemin:est') return finir()
     if (v === 'dos:firmin') await surLeDosDeFirmin()
@@ -2010,7 +2024,107 @@ async function suivreLeChoix(v: string): Promise<void> {
     aLEst = !!etat.faits.passerelle
   } else if (v === 'jouer:proposer-la-passe') { await proposerLaPasse(); aLEst = true }
 }
-async function partie(): Promise<void> {
+
+// ─── Reprendre où l'enfant s'est arrêté (lot CR2, src/reprise.ts) ───────────────────────────────────────────
+// Un point est gardé chaque fois que l'enfant a la main : sur la rive, et entre deux poses dans chaque voie (planches,
+// fagots, couches du barrage, troncs, morceaux du plan). Le moteur dit presque tout ; `plus` garde ce qu'il ne distingue
+// pas : où l'on en est dans la page, quelle planche et quel fagot sont partis, ce qui a déjà été dit.
+type Endroit = 'rive' | 'A' | 'B' | 'C' | 'grenier'
+function garderIci(ou: Endroit): void {
+  garder(etat, { ou, posees: [...posees], fagots: [...fagotsPartis], aLEst, butDit, firminInvite, traverseesFirmin })
+}
+/** Remonte la page d'après le moteur et le reste gardé, sans rien rejouer, puis rend la main là où l'enfant était. */
+async function reprendre(plus: Record<string, unknown>): Promise<void> {
+  const ou = (['A', 'B', 'C', 'grenier'] as const).find((x) => x === plus.ou) ?? 'rive'
+  noter(`partie reprise (${ou}, ${etat.lieu})`)
+  aLEst = plus.aLEst === true
+  butDit = plus.butDit === true
+  firminInvite = plus.firminInvite === true
+  traverseesFirmin = Number(plus.traverseesFirmin) || 0
+  // Les choses déjà posées.
+  for (const id of new Set(mots(plus.posees).filter((x) => ORDRE.includes(x)))) {
+    const fente = places.suivant()
+    if (!fente) break
+    const g = porterPlanche(id, fente)
+    g.jouer(g.duree)
+    places.occupes.add(fente)
+    posees.push(id)
+  }
+  for (const id of new Set(mots(plus.fagots).filter((x) => FAGOTS.includes(x)))) {
+    const place = TAS_CHANTIER[saulesApportes.length]
+    if (!place) break
+    const o = HM(`fagot.${id}`), [x, z, y] = place
+    tas.splice(tas.indexOf(id), 1)
+    fagotsPartis.add(id)
+    saulesApportes.push(o)
+    o.position.set(x, HU.sol(x, z) + y, z)
+  }
+  tas.forEach((id, k) => HM(`fagot.${id}`).position.copy(TAS[k]))
+  if (joue('le-plan-du-barrage')) { chantier.montrer(true); planHutte.racine.visible = true }
+  voirBarrage()
+  voirPasserelle()
+  radeau.montrer(etatDuRadeau(), etat.sacoche.includes('corde') ? 'corde' : 'lianes')
+  for (const [fin, debut] of PAIRES) if (joue(`recoller.${fin}`)) {
+    const o = GR.morceau(fin), c = GR.dansLaCase(debut)
+    o.position.copy(c.pos)
+    o.tour.copy(c.q)
+    recolles.add(fin)
+  }
+  etatDuPont()
+  // Les gens de la rive, d'après la voie prise (là où la dernière scène les a laissés).
+  const v = voie(), aLaDispute = propose('la-dispute')
+  plume.racine.position.copy(aLEst ? auSol(6.6, 0.95) : auSol(...(aLaDispute ? AU_BOUT_DU_CHEMIN : CARREFOUR)))
+  lacets.set(plume, aLEst ? Math.PI / 2 : 1.9)
+  lolaALaLucarne(!joue('plan-recolle'))
+  firmin.racine.visible = true
+  lacets.set(augustin, 1.3)
+  const nageant = (id: string, p: Vector3, lacet: number) => amener(id, 'riviere.rive-ouest', p, lacet, true)
+  if (v === 'aucune') {
+    augustinALaPoutre()
+    firminALaPoutre()
+    tirage = aLaDispute
+    // La dispute entendue de près, Firmin est monté sur la berge.
+    if (joue('la-dispute')) { amener('firmin', 'riviere.rive-ouest', auSol(...FIRMIN_BERGE), 0); tourner(firmin, plume.racine.position) }
+  } else if (firminPorte()) {
+    nageant('firmin', PLACES.firmin.clone().setY(EAU), -2.6)
+    nageant('brindille', new Vector3(-0.9, EAU, 1.9), 2.6)
+    nageant('copeau', new Vector3(1.1, EAU, 2.05), -2.7)
+    for (const id of ['augustin', 'firmin']) humeurs.set(id, { content: 1 })
+  } else if (v === 'augustin') {
+    for (const id of ['firmin', 'brindille', 'copeau'] as const) nageant(id, BOUDENT[id].clone(), 0)
+    castorsDos()
+  } else amener('firmin', 'riviere.hutte', FIRMIN_H.clone().setY(HU.sol(FIRMIN_H.x, FIRMIN_H.z)), 0.6)
+  if (v === 'augustin' && etat.faits['pont.etat'] === 'repare') { monde.train.roule = true; monde.train.depart = horloge }
+
+  if (ou === 'A') {
+    augustin.racine.position.copy(PLACES.augustinPoutre)
+    plume.racine.position.copy(PLACES.plumeAttente)
+    lacets.set(plume, Math.PI / 2)
+    cam.poser(VUES.pont)
+    await fondu(0)
+    await solutionA(true)
+    aLEst = true
+  } else if (ou === 'B') {
+    await solutionB()
+    aLEst = true
+  } else if (ou === 'C') {
+    cam.poser(VUES.carrefour)
+    await fondu(0)
+    await solutionC()
+    return finir()
+  } else if (ou === 'grenier') {
+    cam.poser(VUES.carrefour)
+    await fondu(0)
+    await auGrenier()
+  } else {
+    cam.poser(VUES[aLEst ? 'est' : aLaDispute ? 'appels' : 'carrefour'])
+    await fondu(0)
+  }
+  return rive()
+}
+async function partie(reprise: Point | null): Promise<void> {
+  const repris = relireEtat(H, reprise)
+  if (repris) { etat = repris; return reprendre(reprise!.plus) }
   if (APRES_TEMPETE) return apresLaNuit()
   if (ESSAI_FIRMIN) {
     firmin.racine.visible = true
@@ -2248,8 +2362,7 @@ R.renderer.setAnimationLoop(() => {
   image(dt * VITE)
   R.renderer.render(R.monde, R.camera)
 })
-await departDonne()
-void partie()
+void partie(await departDonne())
 
 // Pour le robot (outils/jouer-pont.cjs) : ce que la page montre, et où toucher à l'écran.
 declare global { interface Window { pont: unknown } }

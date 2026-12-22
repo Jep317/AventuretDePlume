@@ -24,7 +24,8 @@ import { TEMPETE } from '../../../src/adventure/histoire/tempete'
 import { auDernierGeste, cheminVers, ctx, filer, H, partieDeNuit, VOIES, type VoieNuit } from './nuit-partie'
 import type { Scene } from './pilote'
 import { Voix } from './voix'
-import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
+import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import type { Point } from './reprise'
 import './jouer.css'
 import './nuit.css'
 
@@ -300,6 +301,7 @@ async function veille(): Promise<void> {
 }
 /** Au quartier général, l'enfant a la main : les portraits présents, le plan en grand. */
 async function auPoste(): Promise<void> {
+  garder(etat)
   attente = 'poste'
   await scene?.regler({ ...reglage('village.poste'), vue: 'plan' })
   relancerALaPoste()
@@ -310,6 +312,7 @@ async function auPoste(): Promise<void> {
 // ─── Le matin : les nouvelles à la poste, puis chaque lieu tel que la nuit l'a laissé ───────────────
 async function matin(): Promise<void> {
   attente = 'occupe'
+  garder(etat)
   await attendre(1)
   if (propose('lire-la-lettre-violette')) await laLettreEtLeTableau()
   for (const lieu of ['port.quai', 'port.ponton', 'village.boulangerie', 'riviere.hutte']) {
@@ -377,6 +380,7 @@ async function laLettreEtLeTableau(): Promise<void> {
     break
   }
   await derouler()                                  // MO3 : le but de la journée
+  garder(etat)
   await attendre(2)
 }
 
@@ -385,15 +389,18 @@ noir(MATIN ? 'Le matin après la tempête' : 'La nuit de tempête')
 $('#aller').hidden = false
 $('#aller').textContent = MATIN ? '▶ Le matin' : '▶ Rentrer à la poste'
 $<HTMLButtonElement>('#aller').disabled = false
-async function commencer(): Promise<void> {
+async function commencer(reprise: Point | null = null): Promise<void> {
   pleinEcran()
   $('#aller').hidden = true
   attente = 'occupe'
+  // Une partie reprise (src/reprise.ts) : la poste entre deux veilles, ou le matin.
+  const repris = relireEtat(H, reprise)
+  if (repris) { etat = repris; noter(`partie reprise (${etat.lieu}, ${etat.moment})`); await montrerLieu(etat.lieu) }
   await derouler()
   if (passee()) await matin()
   else await auPoste()
 }
-$('#aller').onclick = commencer
+$('#aller').onclick = () => void commencer()
 // Enchaînée (jouer.html) : le toucher de l'enfant sur la page qui enchaîne lance la nuit (pas de second bouton).
 if (ENCHAINE) { $('#aller').hidden = true; void departDonne().then(commencer) }
 $('#rejouer').onclick = () => location.reload()
