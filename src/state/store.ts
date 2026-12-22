@@ -3,7 +3,7 @@ import { DEFAULT_DICTEES } from '../data/dictees'
 import { byOrder } from '../map/activities'
 import { BADGES, CHEST_GEMS, GEMS_BLUE_STAR, GEMS_PER_DICTATION_PART, GEMS_PER_STAR, HEARTS_BLUE_STAR, HEARTS_CHALLENGE, HEARTS_MAX, HEARTS_TRAINING } from '../data/rewards'
 import { earnsBlueStar, plainText } from '../engine/dictation'
-import { ALL_KEYS, COLOR_PRICE, ITEMS, SHARED_ITEMS, fits, keyOf, normalizeKey, onePerSlot, parseKey } from '../data/wardrobe'
+import { ALL_KEYS, COLOR_PRICE, SHARED_ITEMS, WINNABLE, fits, keyOf, normalizeKey, onePerSlot, parseKey } from '../data/wardrobe'
 import { COMPANION_BY_ID, COMPANION_COLOR_PRICE, DEFAULT_COMPANION, baseColor, colorKey, isCompanion, isCompanionColor, type CompanionId } from '../data/companions'
 import { FURNITURE_BY_ID, houseKey, housePrice, isHouseKey, ownsHouse, type FurnitureId } from '../house/catalog'
 import type { Dictee, DicteeProgress, HistoryEntry, Outcome, WordStats } from '../engine/types'
@@ -568,7 +568,7 @@ export type ChestContent = { kind: 'item'; key: string; equipped: boolean } | { 
 function wardrobeBadges(owned: string[]): string[] {
   const b: string[] = []
   if (SHARED_ITEMS.every((i) => i.colors.some((c) => owned.includes(keyOf(i.id, c))))) b.push('collector')
-  if (ITEMS.some((i) => i.colors.every((c) => owned.includes(keyOf(i.id, c))))) b.push('rainbow')
+  if (WINNABLE.some((i) => i.colors.every((c) => owned.includes(keyOf(i.id, c))))) b.push('rainbow')
   return b
 }
 
@@ -604,8 +604,8 @@ export function openChest(): { content: ChestContent; badges: string[] } | null 
     if (s0.pendingChests <= 0) return s0
     // Seulement des objets qui vont à un compagnon déjà acheté.
     const usable = (k: string) => {
-      const only = parseKey(k)?.item.only
-      return !only || s0.companions.includes(only)
+      const item = parseKey(k)!.item
+      return !item.gift && (!item.only || s0.companions.includes(item.only))
     }
     const missing = ALL_KEYS.filter((k) => !s0.owned.includes(k) && usable(k))
     // Le premier coffre contient toujours un objet, ensuite sept fois sur dix.
@@ -614,7 +614,7 @@ export function openChest(): { content: ChestContent; badges: string[] } | null 
     let content: ChestContent
     if (giveItem) {
       const has = (id: string) => s0.owned.some((k) => k.startsWith(id + ':'))
-      const newItems = ITEMS.filter((i) => !has(i.id) && (!i.only || s0.companions.includes(i.only)))
+      const newItems = WINNABLE.filter((i) => !has(i.id) && (!i.only || s0.companions.includes(i.only)))
       const newColors = missing.filter((k) => has(parseKey(k)!.item.id))
       // Une fois sur deux une nouvelle couleur d'un objet déjà gagné, sinon un nouvel objet.
       const key =
@@ -649,13 +649,18 @@ export function buyItem(key: string): { ok: boolean; badges: string[] } {
   let res = { ok: false, badges: [] as string[] }
   setState((s0) => {
     const price = priceOf(s0.owned, key)
-    if (s0.owned.includes(key) || s0.gems < price) return s0
+    if (s0.owned.includes(key) || s0.gems < price || parseKey(key)?.item.gift) return s0
     const s = gain({ ...s0, gems: s0.gems - price }, key)
     const r = awardBadges(s, wardrobeBadges(s.owned))
     res = { ok: true, badges: r.newBadges }
     return r.s
   })
   return res
+}
+
+/** Un cadeau de l'aventure entre au vestiaire (une fois ; rien d'autre ne change dans la sauvegarde). */
+export function receiveGift(key: string) {
+  setState((s) => (s.owned.includes(key) || !parseKey(key)?.item.gift ? s : { ...s, owned: [...s.owned, key] }))
 }
 
 /** Met un objet gagné au compagnon (remplace celui du même emplacement). */

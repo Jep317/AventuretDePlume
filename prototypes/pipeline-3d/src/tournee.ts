@@ -37,6 +37,11 @@ import { A_QUI } from './mot-doux.textes'
 import { DELAIS, relancer } from './relance'
 import { dernierMot, JEU as MOT_DOUX, jouerMotDoux, tenirMot } from './mot-doux'
 import { fermerPanneau, panneauOuvert } from './panneau'
+import { finDeJournee } from './fin-journee'
+import { choisirImage, lireGazette } from './gazette'
+import imagePont from './attente/gazette-pont.webp'
+import imagePhare from './attente/gazette-phare.webp'
+import imageLaPoste from './attente/gazette-poste.webp'
 import { cahier, JEU as THEATRE, jouerTheatre } from './theatre'
 import { DETOUR, PLACE_PLUME, PRES_ESTRADE, Theatre, VUE_ESTRADE, VUE_SCENE } from './theatre-scene'
 import type { Piece as Histoire } from './theatre.textes'
@@ -60,6 +65,7 @@ import { ajouter as ajouterDecor, animer as animerDecor, cachables as cachablesD
 import { solidesSous } from './solides'
 import { arrivee, contourner, depart, jalonner, lireLieu, Navigation, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { octets, rendu } from './rendu'
+import { avantLaCasquette } from './vestiaire'
 import { detailsDuSol } from './sol-village'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
@@ -152,6 +158,7 @@ const REGLAGES: Record<string, { pitch: number; rate: number }> = {
 // ─── Le rendu, Plume (qui va de lieu en lieu, sa sacoche en bandoulière) ─────────────────────────
 const canvas = $<HTMLCanvasElement>('#vue')
 const R = rendu(canvas, true)
+avantLaCasquette()                               // Plume ne la reçoit qu'au soir de la tournée
 const soleil = R.monde.children.find((o) => (o as DirectionalLight).isDirectionalLight && o.castShadow) as DirectionalLight
 const TP = await Tableau.monter({ nom: 'Plume', meubles: [], objets: [], personnages: [{ id: 'plume', modele: 'plume', en: [0, 0] }], jeu: 0.002 }, res)
 await R.habiller(TP, (c) => PNG['../modele/' + c])
@@ -1068,6 +1075,7 @@ const humeurs = new Map<string, Record<string, number>>()
 /** Ce que montre un pas « temps » : quelques mises en scène connues, sinon un court temps. */
 async function temps(n: number, m: Moment, montre: string): Promise<void> {
   noter(`(temps) ${montre}`)
+  if (m.id === 'gazette-1') return allerVers(n, { vers: '', objets: ['panneau'] }, 0.6)
   if (m.id === 'des-cris-au-loin') {
     if (montre.startsWith('Margot se pose')) {
       // Elle arrive du côté du moulin, en volant, et se pose sur la margelle.
@@ -1294,7 +1302,10 @@ async function derouler(n: number): Promise<void> {
     if (p.t === 'dit' && w.moment.id === 'fin-du-prologue' && casquette && p.qui === 'barnabe' && p.texte.startsWith('Demain')) void cam.aller(ici.vue, 1.2)
     if (p.t === 'dit') await dire(n, p.qui, p.texte, !!p.consigne)
     else if (p.t === 'temps') await temps(n, w.moment, p.montre)
-    else if (p.t === 'defi') {
+    else if (p.t === 'defi' && p.defi === 'gazette-1') {
+      await lireLaGazette(textToShow(H, etat, p.defi, VERSION)?.texte ?? '')
+      encore(n)
+    } else if (p.t === 'defi') {
       // Le mot de Margot : l'enfant le lit (la voix ne le lit pas, sauf « Lire avec Plume »).
       $('#mot-btn').hidden = true
       await montrerLecture(p.defi, p.defi === 'indices-de-margot' ? 'Le mot de Margot :' : 'À lire :')
@@ -1493,6 +1504,8 @@ async function matin(n: number, id: string): Promise<void> {
   if (etat.lieu !== 'village.place') etat = aller(etat, { type: 'aller', vers: 'village.place' })
   if (id !== 'dormir') etat = aller(etat, { type: 'dormir' })
   noter(`(nuit) jour ${etat.jour}, ${etat.moment}`)
+  await finDeJournee({ jour: 'tournee', etat, dire: (q, t) => voix.dire(q, t), vite: VITE > 1, muet: params.has('muet') })
+  encore(n)
   interMatin.textContent = 'Le lendemain matin…'
   interMatin.hidden = false
   await attendre(2.2)
@@ -1501,12 +1514,34 @@ async function matin(n: number, id: string): Promise<void> {
   auMatin = true
   await arriver(n, 'village.place', 'dormir')
   majDecor()
+  await laGazette(n)
   const a = listActions(H, etat, seance.ctx).find((x) => x.type === 'jouer' && x.moment === 'des-cris-au-loin')
   if (!a) throw new Error('le moteur ne propose pas « des-cris-au-loin »')
   etat = begin(H, etat, seance.ctx, a)
   await derouler(n)
   await versLeMoulin(n)
 }
+/** La première gazette de Margot, au panneau de la place : Plume va la lire, l'enfant répond en touchant une image. */
+async function laGazette(n: number): Promise<void> {
+  const a = listActions(H, etat, seance.ctx).find((x) => x.type === 'jouer' && x.moment === 'gazette-1')
+  if (!a) return
+  etat = begin(H, etat, seance.ctx, a)
+  await derouler(n)
+  const texte = textToShow(H, etat, 'gazette-1', VERSION)?.texte ?? ''
+  for (let w = waiting(H, etat, seance.ctx); w?.pas.t === 'geste'; w = waiting(H, etat, seance.ctx)) {
+    const c = voix.consigne!
+    const id = await choisirImage({ question: c.texte, reentendre: () => { voix.couper(); void voix.dire(c.qui, c.texte) },
+      images: [{ id: 'pont', nom: 'le pont', url: imagePont }, { id: 'phare', nom: 'le phare', url: imagePhare }, { id: 'poste', nom: 'la poste', url: imageLaPoste }] })
+    encore(n)
+    voix.couper()
+    noter(`gazette : touché « ${id} »`)
+    const aide = w.pas.issues.find((o) => o.id === id)?.aide
+    etat = step(H, etat, seance.ctx, id)
+    if (aide) { await lireLaGazette(texte); encore(n); await dire(n, c.qui, c.texte, true) }
+    else await derouler(n)
+  }
+}
+const lireLaGazette = (texte: string) => lireGazette({ texte, lireAvec: (t) => void voix.dire('plume', t, { lireEnsemble: true }), taire: () => voix.couper() })
 /** Ce matin-là, une fois les cris entendus : Plume part au moulin (c'est aussi là qu'une partie reprend). */
 async function versLeMoulin(n: number): Promise<void> {
   garder(etat, { dits: [...ditsArrivee], matin: true })

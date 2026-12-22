@@ -548,7 +548,7 @@ export const MOMENTS_MONTAGNE: Moment[] = [
       { t: 'temps', si: auSoir, montre: 'la nuit tombe ; Plume glisse en luge vers le village sous les premières étoiles' },
       { t: 'temps', si: { non: auSoir }, montre: 'Plume glisse en luge vers le village' },
       { t: 'dit', qui: 'plume', texte: 'Qui écrit ces lettres violettes ? Je vais trouver !', emotion: { nom: 'determination', force: 2, nuance: 'intriguée' }, cle: 'MO16' },
-      { t: 'effets', effets: [{ aller: 'village.poste' }, { si: auSoir, alors: [{ dormir: true }] }, { evenement: 'la-haut.fini', public: true }] },
+      { t: 'effets', effets: [{ aller: 'village.poste' }, { evenement: 'la-haut.fini', public: true }] },
     ],
   },
   // Les deux lettres sont remises mais la pomme est encore dans la sacoche : Plume le dit (guidage).
@@ -574,7 +574,23 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     pas: [
       { t: 'temps', montre: 'Barnabé attend devant le tableau d’enquête' },
       { t: 'dit', qui: 'barnabe', texte: 'Hmpf. Montre-moi ce que tu as trouvé là-haut. On le met au tableau.', emotion: { nom: 'curiosite', force: 1, nuance: 'bougon' }, consigne: true, cle: 'MO26' },
-      { t: 'a-ecrire', quoi: 'chapitre « Là-haut » : l’accroche du chapitre suivant (le mystère), après le tableau d’enquête' },
+    ],
+  },
+  // L'accroche du chapitre suivant, une fois au tableau ce qu'elle rapporte (textes 63 à 66, validés le 22/12) ; puis la nuit.
+  {
+    id: 'bruit-sous-le-plancher',
+    tranche: A,
+    lieu: 'village.poste',
+    fois: 'une',
+    auto: true,
+    si: { tous: [{ joue: 'de-retour-a-la-poste' }, ...['indice.poeme-bleu', 'indice.lettres-attachees', 'indice.berenice-etoiles'].map((i): Condition => ({ un: [{ non: { sait: i } }, { fait: pose(i) }] }))] },
+    pas: [
+      { t: 'dit', qui: 'barnabe', texte: 'De l’encre violette. De grosses lettres. Hmpf. Qui écrit comme ça, sur l’île ?', emotion: { nom: 'curiosite', force: 2, nuance: 'bougon' }, cle: 'AC1' },
+      { t: 'temps', montre: 'grat, grat, grat : un petit bruit monte du plancher' },
+      { t: 'dit', qui: 'plume', texte: 'Chut ! Tu entends ? Ça vient de dessous !', emotion: { nom: 'surprise', force: 2, nuance: 'à voix basse' }, cle: 'AC2' },
+      { t: 'dit', qui: 'barnabe', texte: 'Sous le plancher ? Il n’y a rien, sous le plancher.', emotion: { nom: 'surprise', force: 1, nuance: 'bougon' }, cle: 'AC3' },
+      { t: 'dit', qui: 'plume', texte: 'Demain, toi et moi, on mène l’enquête !', emotion: { nom: 'determination', force: 3 }, cle: 'AC4' },
+      { t: 'effets', effets: [{ si: auSoir, alors: [{ dormir: true }] }] },
     ],
   },
 

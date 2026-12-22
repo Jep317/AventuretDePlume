@@ -28,6 +28,7 @@ import { entre, lisse } from './gestes'
 import { depart as cheminDe, lireLieu, Navigation, type ObjetLieu, type Touchable } from './navigation'
 import { Personnage, type Couche } from './personnage'
 import { octets, rendu } from './rendu'
+import { avantLaCasquette } from './vestiaire'
 import { SortirMontrer, T as SORTIR } from './sortir'
 import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, placer as placerDecor } from './decor'
 import { farcesOuvertes, lireFarces, monterFarces, UTILES } from './farces'
@@ -76,6 +77,7 @@ await f.load()
 const CIEL = '#CFE7F3'
 const canvas = $<HTMLCanvasElement>('#vue')
 const R = rendu(canvas, true)
+avantLaCasquette()                               // Plume ne la reçoit qu'au soir de la tournée
 R.monde.background = new Color(CIEL)
 R.monde.fog = new Fog(CIEL, 20, 70)
 R.camera.far = 150

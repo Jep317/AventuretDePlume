@@ -12,7 +12,7 @@
 // seulement où chaque papier est épinglé.
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
-import { AdditiveBlending, Box3, BoxGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Matrix4, Quaternion, Raycaster, Vector2, Vector3, type Object3D } from 'three'
+import { AdditiveBlending, Box3, BoxGeometry, Color, Mesh, MeshBasicMaterial, MeshStandardMaterial, Matrix4, PointLight, Quaternion, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { Camera } from './camera'
 import { ajouter, animer, lire, montrer, orienter, placer } from './decor'
 import { ecrire, Lecture, type Style } from './lire'
@@ -65,6 +65,7 @@ const VUES: Record<string, [number[], string, number?]> = {
   large: [[1.25, 1.3, 2.15, -0.85, 0.85, 0.15], 'La poste, le matin : Barnabé, le grand plan au mur', 56],
   enquete: [[0.15, 1.35, 3.0, -1.55, 0.7, 1.7], 'Le tableau d\'enquête, le vieux meuble, une lettre par terre', 50],
   tableau: [[-0.5, 1.15, 2.3, -1.6, 1.08, 1.97], 'Le tableau : on lit un papier, puis on touche une case', 52],
+  soir: [[1.35, 1.45, 3.0, -1.0, 0.85, 1.15], 'Le soir : Barnabé et Plume devant le tableau', 54],
   meuble: [[-0.1, 1.2, 3.0, -1.25, 0.25, 2.0], 'Le vieux meuble : une lettre violette par terre', 44],
 }
 let vueCourante = 'enquete'
@@ -113,6 +114,8 @@ const papiers: Papier[] = TEXTES.papiers.map((x) => {
 let tenu: Papier | null = null
 /** Piloté (nuit.html) : le geste que le moteur attend de l'enfant ; hors de lui, rien ne se touche. */
 let attendu: { sur: string; ok: (issue: string) => void } | null = null
+/** Le soir : le papier que le moteur attend encore (une case ratée) ; les autres ne se prennent pas. */
+let seul: string | null = null
 const libre = (prefixe: string, n: number) => {
   for (let k = 1; k <= n; k++) if (!papiers.some((p) => p.ou === `${prefixe}.${k}`)) return `${prefixe}.${k}`
   return null
@@ -215,6 +218,7 @@ async function toucher(): Promise<string> {
   }
   if (s.papier) {
     if (tenu === s.papier) { tenu = null; return `lâché ${s.papier.id}` }
+    if (seul && s.papier.id !== seul) return 'rien'
     tenu = null
     await lecture.approcher(s.papier.o, 'texte', s.papier.texte, s.papier.style)
     lu = s.papier
@@ -241,6 +245,7 @@ function poserTenu(n: string): string {
   envoyer(p, ou)
   // Piloté : la case touchée est l'issue du geste ; le moteur dit si c'est la bonne (sinon `regler` rend le papier).
   if (PILOTEE && attendu?.sur === 'tableau-d-enquete') { const a = attendu; attendu = null; a.ok(c) }
+  if (PILOTEE && attendu?.sur === 'papiers') { const a = attendu; attendu = null; a.ok(`${p.id}:${c}`) }
   return `épinglé ${p.id} dans ${c}`
 }
 let lu: Papier | null = null
@@ -261,7 +266,8 @@ canvas.addEventListener('pointerup', async (e) => {
 // « J'ai lu » : on revient, et l'on tient le papier qu'on vient de lire.
 $('#j-ai-lu').onclick = async () => {
   await lecture.revenir()
-  tenu = lu
+  // Le soir, un papier déjà au tableau se relit, sans se reprendre.
+  tenu = attendu?.sur === 'papiers' && lu && !lu.ou.startsWith('tablette.') ? null : lu
   lu = null
   // Piloté : la lettre par terre, lue, est ramassée (Plume la tient).
   if (PILOTEE && attendu?.sur === 'lettre-par-terre' && tenu?.id === 'lettre_violette_2') { const a = attendu; attendu = null; a.ok('lue') }
@@ -290,6 +296,10 @@ function poser(t: number, dt: number): void {
     // Barnabé accroche le tableau : il vient au mur en grandissant un peu, sans rebond qui attire l'œil.
     apparait = Math.min(1, apparait + dt / 0.7)
     tableau.racine.scale.setScalar(0.6 + 0.4 * apparait * apparait * (3 - 2 * apparait))
+  }
+  if (gratte > 0) {
+    gratte = Math.max(0, gratte - dt)
+    M('vieux_meuble').racine.rotation.z = gratte % 0.6 > 0.3 ? Math.sin(t * 70) * 0.008 : 0
   }
   animer(poses, t)
   cam.image(dt)
@@ -338,6 +348,36 @@ window.essai = {
   visibles: () => poses.filter((p) => p.o.racine.visible).map((p) => p.d.id ?? p.d.objet),
 }
 
+// ─── Le soir (montagne.html : le retour de « Là-haut ») : les lampes de la poste, dehors la nuit (celles de qg.ts, sans la tempête) ───
+type Lum = Object3D & { intensity: number; color: Color; groundColor?: Color; isLight?: boolean; isDirectionalLight?: boolean }
+function soir(): void {
+  for (const l of R.monde.children as Lum[]) {
+    if (l.groundColor) { l.intensity = 0.5; l.color.set('#8C93B8'); l.groundColor.set('#4A382A') }
+    else if (l.isDirectionalLight && l.castShadow) { l.intensity = 1.1; l.color.set('#FFC27A'); l.position.set(0.8, 3.2, 2.2) }
+    else if (l.isLight) l.intensity *= 0.5
+  }
+  const lampe = new PointLight('#FFC98A', 2.4, 6, 1.2), bougie = new PointLight('#FFB86B', 1.2, 3, 1.4)
+  lampe.position.set(0.05, 1.5, 0.6)
+  bougie.position.set(-0.7, 1.3, 2.6)
+  R.monde.add(lampe, bougie)
+  R.monde.background = new Color('#1B2238')
+}
+/** Grat, grat, grat : trois petits grattements sous le plancher ; le vieux meuble tremble à peine à chaque fois. */
+let gratte = 0
+function gratter(): void {
+  gratte = 1.8
+  if (params.has('muet') || params.has('vite')) return
+  try {
+    const a = new AudioContext(), n = a.createBuffer(1, a.sampleRate * 1.8, a.sampleRate), d = n.getChannelData(0)
+    for (let i = 0; i < d.length; i++) { const t = (i / a.sampleRate) % 0.6; d[i] = t < 0.3 ? (Math.random() * 2 - 1) * Math.sin((Math.PI * t) / 0.3) * (Math.sin(t * 190) > 0 ? 1 : 0.15) : 0 }
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain()
+    s.buffer = n; f.type = 'bandpass'; f.frequency.value = 900; g.gain.value = 0.5
+    s.connect(f).connect(g).connect(a.destination)
+    s.onended = () => void a.close()
+    s.start()
+  } catch { /* pas de son ici : le récit l'écrit */ }
+}
+
 // ─── Piloté par la page du moteur (nuit.html, lot JL0 : le matin à la poste) ─────────────────────────────────────────
 // La page ne juge rien : `regler` montre ce que le moteur sait (le tableau accroché ou pas, la lettre par terre, ramassée
 // ou épinglée, son texte) ; `geste` attend que l'enfant ramasse la lettre (la lire, « J'ai lu ») ou l'épingle (la case
@@ -349,8 +389,33 @@ if (PILOTEE) {
   const VITE_P = params.has('vite') ? 0.15 : 1
   const pause = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000 * VITE_P))
   const versLaTablette = () => { if (L.ou === 'sol' || !L.ou.startsWith('tablette.')) envoyer(L, libre('tablette', TABLETTE)!) }
+  // Le soir du retour de la montagne : ce que Plume rapporte attend sur la tablette ; l'enfant lit, puis choisit la case.
+  let estSoir = false
+  function reglerLeSoir(e: Record<string, unknown>): void {
+    const nouveau = !estSoir
+    if (nouveau) {
+      estSoir = true
+      soir()
+      tableau.racine.visible = true
+    }
+    for (const x of e.papiers as { id: string; texte: string; ecriture: Style['ecriture']; epingle: Case | null }[]) {
+      const p = papiers.find((y) => y.id === x.id)!
+      if (!p.o.racine.visible || p === L) {
+        p.o.racine.visible = true
+        p.texte = x.texte
+        p.style = { matiere: 'papier', ecriture: x.ecriture }
+        ecrire(R.renderer, p.o, 'texte', p.texte, p.style, 3)
+      }
+      if (x.epingle && !p.ou.startsWith(`${x.epingle}.`)) envoyer(p, libre(x.epingle, PLACES)!)
+      else if (!x.epingle && !p.ou.startsWith('tablette.')) envoyer(p, libre('tablette', TABLETTE)!)
+    }
+    if (nouveau) for (const p of papiers) p.t = 1                     // déjà en place quand on arrive
+    seul = (e.rendre as string | undefined) ?? null
+    tenu = papiers.find((p) => p.id === seul) ?? null
+  }
   piloter({
     regler(e) {
+      if (e.papiers) return reglerLeSoir(e)
       if (typeof e.texte === 'string') {
         L.texte = e.texte
         L.style = { matiere: 'papier', ecriture: (e.ecriture as Style['ecriture']) ?? 'attachee' }
@@ -367,7 +432,9 @@ if (PILOTEE) {
       if (typeof e.vue === 'string') cadrer(e.vue)
     },
     async temps(montre) {
-      if (montre.startsWith('sur le plancher')) { cadrer('meuble'); await pause(2.2) }
+      if (montre.startsWith('Barnabé attend')) { cadrer('soir'); await pause(1.6) }
+      else if (montre.startsWith('grat')) { cadrer('meuble'); gratter(); await pause(2.4); cadrer('soir') }
+      else if (montre.startsWith('sur le plancher')) { cadrer('meuble'); await pause(2.2) }
       else if (montre.startsWith('Barnabé accroche')) {
         cadrer('enquete')
         await pause(0.5)
@@ -379,7 +446,7 @@ if (PILOTEE) {
       } else await pause(1.4)
     },
     geste(sur) {
-      if (sur !== 'lettre-par-terre' && sur !== 'tableau-d-enquete') return Promise.reject(new Error(`geste inconnu ici : ${sur}`))
+      if (sur !== 'lettre-par-terre' && sur !== 'tableau-d-enquete' && sur !== 'papiers') return Promise.reject(new Error(`geste inconnu ici : ${sur}`))
       cadrer(sur === 'lettre-par-terre' ? 'meuble' : 'tableau')
       $('#quoi').textContent = ''
       return new Promise<string>((ok) => (attendu = { sur, ok }))

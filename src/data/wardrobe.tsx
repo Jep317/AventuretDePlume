@@ -1136,6 +1136,7 @@ export function normalizeKey(key: unknown): string | null {
 export function itemName(key: string): string {
   const p = parseKey(key)
   if (!p) return ''
+  if (p.item.gift) return p.item.name // unique : pas de couleur à dire
   const idx = { m: 0, f: 1, mp: 2, fp: 3 }[p.item.g]
   return `${p.item.name} ${COLORS[p.color].words[idx]}`
 }
@@ -1146,11 +1147,13 @@ export function itemPronoun(key: string): string {
   return g === 'f' ? 'la' : g === 'mp' || g === 'fp' ? 'les' : 'le'
 }
 
-/** Tous les objets et toutes les couleurs (pour les coffres et les statistiques). */
+/** Ce qui se gagne avec des gemmes ou des coffres (tout, sauf les cadeaux de l'aventure). */
+export const WINNABLE = ITEMS.filter((i) => !i.gift)
+/** Tous les objets et toutes les couleurs. */
 export const ALL_KEYS = ITEMS.flatMap((i) => i.colors.map((c) => keyOf(i.id, c)))
 
 /** Objets « pour tous » (sans compagnon réservé) : le badge Collectionneur ne compte qu'eux. */
-export const SHARED_ITEMS = ITEMS.filter((i) => !i.only)
+export const SHARED_ITEMS = WINNABLE.filter((i) => !i.only)
 
 /** Garde une seule chose portée par emplacement (la dernière gagne). */
 export function onePerSlot(keys: string[]): string[] {

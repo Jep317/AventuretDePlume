@@ -546,4 +546,28 @@ export const OWL_ITEMS: Item[] = [
       ),
     },
   },
+  {
+    // Le cadeau de la fin du premier jour de l'aventure (la même qu'en 3D : prototypes/pipeline-3d, modele/plume/casquette).
+    id: 'casquette',
+    name: 'la casquette de Barnabé',
+    g: 'f',
+    slot: 'head',
+    price: 0,
+    colors: ['marine'],
+    only: 'owl',
+    gift: true,
+    parts: {
+      head: ({ c }) => (
+        <g>
+          <path d="M54 64 Q50 30 100 26 Q150 30 146 64 Z" fill={c} stroke={edge(c)} strokeWidth="2" />
+          <path d="M58 44 Q100 24 142 44" stroke={shade(c, 0.25)} strokeWidth="3" fill="none" strokeLinecap="round" />
+          <path d="M54 58 Q100 46 146 58 L146 70 Q100 58 54 70 Z" fill={shade(c, -0.35)} />
+          <path d="M54 62 Q100 50 146 62" stroke={GOLD} strokeWidth="3" fill="none" />
+          <path d="M56 70 Q100 56 144 70 Q136 88 100 86 Q64 88 56 70 Z" fill={shade(c, -0.5)} />
+          <rect x="88" y="36" width="24" height="16" rx="2" fill="#FFF6E0" stroke={GOLD} strokeWidth="2" />
+          <path d="M88 37 L100 46 L112 37" stroke={GOLD} strokeWidth="2" fill="none" />
+        </g>
+      ),
+    },
+  },
 ]

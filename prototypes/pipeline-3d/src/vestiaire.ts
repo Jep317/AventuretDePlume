@@ -6,6 +6,7 @@
 // Les modèles sont à côté des pages (vestiaire/<mascotte>/, outils/vestiaire.ts) : une page ne charge que ce qui est
 // porté. Un objet pas encore fait en 3D, ou un fichier absent, est laissé de côté sans bruit : l'aventure se joue sans.
 import { MeshStandardMaterial, type Texture } from 'three'
+import { annexes } from './annexes'
 import { Piece, type FichePiece, type Personnage } from './personnage'
 
 /** L'identifiant du compagnon dans le jeu (src/data/companions.ts) pour chaque mascotte 3D. */
@@ -30,6 +31,33 @@ const rayons = new Map<string, Promise<Rayon>>()
 export function rayon(perso: string): Promise<Rayon> {
   if (!rayons.has(perso)) rayons.set(perso, fetch(`vestiaire/${perso}/index.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})) as Promise<Rayon>)
   return rayons.get(perso)!
+}
+
+// ─── La casquette de Barnabé (lot CR4) : reçue au soir du premier jour, Plume la porte dans toute la suite de l'histoire ───
+/** Dans le registre (src/annexes.ts) : le jeu la lit pour ranger la casquette au vestiaire (src/state/adventureGifts.ts). */
+export const CASQUETTE_RECUE = 'recu:casquette'
+const CASQUETTE = 'casquette:marine'
+let avant = false
+/** Les pages d'avant qu'elle la reçoive (la traversée, le tri, la tournée) l'appellent avant d'habiller Plume. */
+export function avantLaCasquette(): void { avant = true }
+const estTexte = (t: unknown): t is string => typeof t === 'string'
+/** Le chapeau porté au vestiaire du jeu (sa clé), ou ''. */
+export async function chapeauDuJeu(perso: string): Promise<string> {
+  const cles = tenueDe(perso).filter((k) => k !== CASQUETTE)
+  if (!cles.length) return ''
+  const tout = await rayon(perso)
+  return cles.find((k) => tout[k.split(':')[0]]?.emplacement === 'head') ?? ''
+}
+/** Ce que la mascotte porte dans l'histoire : la tenue du jeu, et la casquette à la place du chapeau qu'elle avait quand
+ *  elle l'a reçue. Un chapeau choisi DEPUIS au vestiaire l'emporte : c'est l'enfant qui décide. */
+export async function tenueDeLHistoire(perso: string): Promise<string[]> {
+  const cles = tenueDe(perso)
+  if (!COMPAGNON[perso] || new URLSearchParams(location.hash.slice(1)).has('tenue')) return cles
+  const autres = cles.filter((k) => k !== CASQUETTE)
+  if (avant) return autres
+  const chapeau = await chapeauDuJeu(perso)
+  if (chapeau && chapeau !== (annexes.trace('chapeau', estTexte) ?? chapeau)) return autres
+  return [...autres.filter((k) => k !== chapeau), CASQUETTE]
 }
 
 /** Met ces objets à la mascotte et ôte ceux du vestiaire qui n'y sont plus (les pièces de l'histoire ne sont pas touchées). */

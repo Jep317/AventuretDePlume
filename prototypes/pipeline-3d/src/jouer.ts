@@ -12,6 +12,9 @@ import imagePosteDehors from './attente/poste-dehors.webp'
 import imagePosteNuit from './attente/poste-nuit.webp'
 import imagePoste from './attente/poste.webp'
 import imageRiveEst from './attente/rive-est.webp'
+import imageSuite from './attente/fin-suite.webp'
+import { oublierLesJournees } from './fin-journee'
+import { A_SUIVRE } from './fin-journee.textes'
 import { lireDAvance, suspendre } from './avance'
 import { ecrireReprise, estPoint, lireReprise, type Point, type TableauGarde } from './reprise'
 
@@ -121,11 +124,12 @@ function charger(i: number, depuis: Point | null = null): void {
 function ecran(titre: string | null, quitter = false): void {
   $('#carte').hidden = false
   const carte = $('#carte')
-  const lieu = quitter ? undefined : lieuDe(liste[rang])
+  // La fin du lien : une image du jeu, comme entre deux lieux (jamais l'écran noir).
+  const lieu = quitter ? { image: imageSuite, nom: titre ?? '' } : lieuDe(liste[rang])
   carte.classList.toggle('noir', !lieu && (rang > 0 || quitter))
   if (lieu) attendreLieu(carte, lieu.image)
   else plusAttendre(carte)
-  patienter(carte, !pret)
+  patienter(carte, !pret && !quitter)
   const nom = titre ?? lieu?.nom
   $('.titre').textContent = nom ?? ''
   $('.titre').hidden = !nom
@@ -165,7 +169,7 @@ addEventListener('message', (e) => {
       ecran(liste[rang].titre ?? null)
       if (seul) $('#aller').hidden = true
     }
-    else { cadre?.remove(); cadre = null; ecran('À suivre !', true) }
+    else { const la = liste[rang].page.startsWith('montagne.html'); cadre?.remove(); cadre = null; ecran(la ? A_SUIVRE : 'À suivre !', true) }
   }
 })
 
@@ -183,6 +187,8 @@ function partir(): void {
     patienter($('#carte'), true)
   } else montrer()
   garderPartie()
+  // Une partie qui commence : ses journées se récompensent, son carnet de la fête est vide.
+  if (rang === 0 && !point && !demande) oublierLesJournees()
   cadre.contentWindow?.postMessage({ go: true, point }, '*')
   cadre.focus()
   for (const l of Object.values(LIEUX)) new Image().src = l.image

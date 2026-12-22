@@ -31,6 +31,11 @@ import imageForet from './attente/foret.webp'
 import imageHalte from './attente/halte.webp'
 import imageLuge from './attente/luge.webp'
 import imageObservatoire from './attente/observatoire.webp'
+import imagePosteNuit from './attente/poste-nuit.webp'
+import imageSuite from './attente/fin-suite.webp'
+import { finDeJournee as recompenser } from './fin-journee'
+import { A_SUIVRE } from './fin-journee.textes'
+import { TABLEAU } from '../../../src/adventure/histoire/montagne'
 import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
 import type { Point } from './reprise'
 import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
@@ -89,6 +94,7 @@ const PAGES: Record<string, { page: string; titre: string; image: string }> = {
   'foret.murmures': { page: 'montagne-foret.html', titre: 'La forêt des Murmures', image: imageForet },
   'montagne.alpage': { page: 'montagne-alpage.html', titre: 'L’alpage de Gisèle', image: imageAlpage },
   'montagne.observatoire': { page: 'montagne-observatoire.html', titre: 'L’observatoire', image: imageObservatoire },
+  'village.poste': { page: 'enquete.html', titre: 'De retour à la poste', image: imagePosteNuit },
 }
 const bilan = (p: string) => String(etat.faits[`tempete.bilan.${p}`] ?? 'protege')
 /** Ce que la page d'un lieu doit montrer, d'après le moteur. */
@@ -97,8 +103,21 @@ function reglage(lieu: string): Record<string, unknown> {
   if (lieu === 'foret.murmures') return { moment, voie: NUIT.voie, poeme: texteDe('poeme-bleu'), poemeRamasse: joue('poeme-bleu') }
   if (lieu === 'montagne.alpage') return { moment, bilan: bilan('alpage'), chevrette: etat.faits.chevrette }
   if (lieu === 'montagne.observatoire') return { moment, bilan: bilan('observatoire'), motPorte: texteDe('mot-de-la-porte'), reveille: joue('reveiller-anatole') }
+  if (lieu === 'village.poste') return { papiers: auTableau() }
   return { moment, lieu }
 }
+/** Au tableau d'enquête, le soir : chaque papier de la page, l'indice du moteur, ce qui y est écrit (les fiches). La lettre
+ *  violette du matin y est déjà ; Plume rapporte le reste. */
+const PAPIERS: { id: string; indice: string; ecriture: 'attachee' | 'imprimerie'; texte: () => string }[] = [
+  { id: 'lettre_violette_2', indice: 'indice.porte-fermee', ecriture: 'attachee', texte: () => texteDe('lettre-violette-2') },
+  { id: 'poeme', indice: 'indice.poeme-bleu', ecriture: 'imprimerie', texte: () => texteDe('poeme-bleu') },
+  { id: 'mot', indice: 'indice.lettres-attachees', ecriture: 'attachee', texte: () => texteDe('mot-de-gisele') },
+  // « ce qu'a dit Anatole : Bérénice ne voit plus les étoiles » : la carte garde ce qu'il a dit.
+  { id: 'carte.1', indice: 'indice.berenice-etoiles', ecriture: 'imprimerie', texte: () => `${TABLEAU['indice.berenice-etoiles'].nom.split(' : ')[1]}.` },
+]
+const posee = (indice: string) => indice === 'indice.porte-fermee' || etat.faits[`enquete.pose.${indice.slice(7)}`] === true
+const auTableau = () => PAPIERS.filter((p) => posee(p.indice) || etat.sait.includes(p.indice))
+  .map((p) => ({ id: p.id, texte: p.texte(), ecriture: p.ecriture, epingle: posee(p.indice) ? TABLEAU[p.indice].question : null }))
 const cadres = new Cadres($('#scene'), VITE ? '&vite' : '')
 let scene: Scene | null = null
 let pageCourante = ''
@@ -257,7 +276,7 @@ async function geste(m: Moment, g: Geste): Promise<void> {
 async function derouler(): Promise<void> {
   for (;;) {
     const w = waiting(H, etat, ctx)
-    if (!w || w.pas.t === 'choix') return
+    if (!w || w.pas.t === 'choix' || (w.pas.t === 'geste' && w.moment.id.startsWith('au-tableau.'))) return
     // La journée va finir (le retour part de lui-même) : c'est la dernière occasion de proposer le jeu du lieu.
     if (w.moment.id === 'retour-de-la-montagne' && (await proposerAnnexe())) continue
     const p = w.pas
@@ -275,7 +294,7 @@ async function derouler(): Promise<void> {
 async function apres(avant: { lieu: string; moment: string }): Promise<void> {
   if (etat.lieu !== avant.lieu) {
     if (PAGES[etat.lieu]) await montrerLieu(etat.lieu, avant.lieu)
-    else { noir(etat.lieu === 'village.poste' ? 'De retour à la poste' : null); pageCourante = ''; lieuMontre = etat.lieu }
+    else { noir(null); pageCourante = ''; lieuMontre = etat.lieu }
   } else if (etat.moment !== avant.moment && PAGES[etat.lieu]) await scene?.regler(reglage(etat.lieu))
 }
 
@@ -321,7 +340,7 @@ function ouverts(): { ids: string[]; moments: Record<string, string> } {
   if (etat.lieu === 'montagne.observatoire' && !soirVenu() && actions().some((a) => a.type === 'attendre')) ids.push('attendre:soir')
   return { ids, moments }
 }
-let attente: 'depart' | 'annexe' | 'toucher' | 'choix' | 'luge' | 'vol' | 'occupe' | 'fin' = 'depart'
+let attente: 'depart' | 'annexe' | 'toucher' | 'papiers' | 'choix' | 'luge' | 'vol' | 'occupe' | 'fin' = 'depart'
 let ouvertsIci: string[] = []
 /** L'enfant touche ce que le moteur ouvre (ou change ce qu'il tient dans la sacoche : on recommence). Une relance
  *  redit la dernière consigne s'il ne trouve pas. */
@@ -399,6 +418,7 @@ async function aLaHalte(): Promise<boolean> {
 async function journee(): Promise<void> {
   for (;;) {
     garder(etat)
+    if (etat.lieu === 'village.poste') return auSoir()
     if (!PAGES[etat.lieu]) return finir()
     sacoche(false)
     if (etat.lieu === 'riviere.rive-est' && !etat.enCours && (await proposerAnnexe())) continue
@@ -429,12 +449,37 @@ async function journee(): Promise<void> {
     await derouler()
   }
 }
+/** Le soir, à la poste : l'enfant met au tableau ce que Plume rapporte (le moteur juge la case ; une autre que la bonne :
+ *  Barnabé pose sa question et le papier revient) ; puis le bruit sous le plancher, l'accroche du chapitre suivant. */
+async function auSoir(): Promise<void> {
+  while (auTableau().some((p) => !p.epingle)) {
+    attente = 'papiers'
+    const relance = setInterval(() => { const c = voix.consigne; if (c && !voix.parle) void dire(c.qui, c.texte) }, (VITE ? 4 : 30) * 1000)
+    const [id, c] = (await scene!.geste!('papiers')).split(':')
+    clearInterval(relance)
+    attente = 'occupe'
+    noter(`au tableau : ${id} → ${c}`)
+    const m = `au-tableau.${PAPIERS.find((p) => p.id === id)!.indice.slice(7)}`
+    if (waiting(H, etat, ctx)?.moment.id !== m) { jouer(m); await derouler() }
+    const w = waiting(H, etat, ctx)
+    if (w?.pas.t !== 'geste') throw new Error(`${m} : un geste était attendu`)
+    const o = w.pas.issues.find((x) => x.id === c)!
+    etat = step(H, etat, ctx, c)
+    if (o.dit) await dire(o.dit.qui, o.dit.texte)
+    await scene!.regler({ papiers: auTableau(), ...(o.aide && { rendre: id }) })
+    if (!o.aide) { await attendre(0.9); await derouler(); garder(etat) }
+  }
+  await derouler()
+  garder(etat)
+  await finir()
+}
 async function finir(): Promise<void> {
   attente = 'fin'
   finDeJournee()
+  await recompenser({ jour: 'la-haut', etat, dire: (q, t) => voix.dire(q, t), vite: VITE, muet: params.has('muet') })
   noter('Fin de la journée là-haut : ' + JSON.stringify({ chevrette: etat.faits.chevrette, lumiere: etat.faits['fete.lumiere'] }))
   if (ENCHAINE) return signalerFin({ chevrette: String(etat.faits.chevrette), lumiere: String(etat.faits['fete.lumiere']) })
-  noir('À suivre : le tableau d’enquête')
+  noir(A_SUIVRE, imageSuite)
   $('#fin').hidden = false
 }
 

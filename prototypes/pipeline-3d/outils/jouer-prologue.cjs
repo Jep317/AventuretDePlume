@@ -4,6 +4,7 @@
 // l'écran comme l'enfant (les tableaux sont dans un cadre plein écran) ; il vérifie qu'aucune barre ni bouton d'essai
 // n'est visible, qu'aucune erreur n'arrive, et prend des captures.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-prologue.cjs [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
+const { lireLaGazette, passerLaFin } = require('./fin-journee-robot.cjs')
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -201,6 +202,9 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
   e = await toucher('jouer:fin-du-prologue', 'tournee-casquette')
   verif(e.ouverts.includes('option:dormir'), 'pas de choix du soir')
   await toucher('option:dormir', 'tournee-choix-du-soir', true)
+  // La fin de la première journée, puis la gazette de Margot au panneau de la place (lot CR4).
+  await passerLaFin(f, 'tournee', capture)
+  await lireLaGazette(f, capture)
   // Le lendemain matin, sur la place (revu 21/12) : des cris au loin, Margot ; seul le chemin du moulin s'ouvre, et on
   // le trouve dans l'image (le bras « MOULIN » du poteau ou le chemin), sans bouton.
   await f.waitForFunction(() => window.tournee.etat().pret && window.tournee.etat().ouverts.includes('riviere.rive-ouest'), null, { timeout: 240000 })

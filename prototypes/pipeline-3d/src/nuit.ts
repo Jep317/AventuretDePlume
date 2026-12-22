@@ -31,6 +31,7 @@ import imagePort from './attente/port-nuit.webp'
 import imagePosteMatin from './attente/poste-matin.webp'
 import imagePosteNuit from './attente/poste-nuit.webp'
 import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import { finDeJournee } from './fin-journee'
 import type { Point } from './reprise'
 import './jouer.css'
 import './nuit.css'
@@ -232,6 +233,7 @@ async function derouler(): Promise<void> {
     else if (p.t === 'a-ecrire') noter(`(à écrire : ${p.quoi})`)
     const avant = { lieu: etat.lieu, passee: passee() }
     etat = step(H, etat, ctx)
+    if (passee() && !avant.passee) await finDeJournee({ jour: 'nuit', etat, dire: (q, t) => voix.dire(q, t), vite: VITE, muet: params.has('muet') })
     if (etat.lieu !== avant.lieu && PAGES[etat.lieu]) await montrerLieu(etat.lieu)
     else if (passee() !== avant.passee && PAGES[etat.lieu]) await scene?.regler(reglage(etat.lieu))
   }
@@ -337,7 +339,7 @@ async function matin(): Promise<void> {
   // Dans le lien depuis le début (jouer.html) : la page qui enchaîne décide de la suite (le matin à la rivière si
   // Augustin et Firmin ont veillé ensemble).
   if (ENCHAINE) return signalerFin({ ensemble: etat.faits['tempete.voisins-ensemble'] ? '1' : '', alpage: bilan('alpage'), observatoire: bilan('observatoire'), pomme: etat.sacoche.includes('pomme') ? '1' : '0' })
-  noir('À suivre !')
+  noir('À suivre !', null)
   $('#fin').hidden = false
 }
 
