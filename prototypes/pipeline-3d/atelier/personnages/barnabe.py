@@ -151,7 +151,7 @@ def decrire(vrai=False):
         EYE_R = euler(-0.12, s * 0.34, 0)
         o = p.oeil(nom, s, NECK + V(s * 0.094, 0.192, 0.152), EYE_R, (HEADC, HEADR), rayon=0.066, visible=0.055, iris=(0.016, -0.004),
                couleurs=dict(blanc=K['eye'], iris=K['iris'], irisClair=K['irisLight'], pupille=K['pupil']),
-               paupiere=dict(couleur=K['dark'], repos=0.04, ferme=0.064, **(dict(bas=0.052, creux=0.7, couleurBas=K['white']) if vrai else {})))
+               paupiere=dict(couleur=K['dark'], repos=0.04, ferme=0.064, **(dict(bas=0.052, creux=0.7, couleurBas=K['white'], fronce=(-0.1, 0.75)) if vrai else {})))
         # pour les lunettes : le sommet de l'œil paupière comprise, où il regarde, son haut, son rayon visible
         yeux.update({'sommet' + nom: o['Cc'] + o['RHO'] * 1.03 * EYE_R[:, 2], 'regard' + nom: EYE_R[:, 2], 'haut' + nom: EYE_R[:, 1], 'rayon' + nom: 0.055})
     p.sourcils(haut=0.018, penche=0.4)
@@ -192,7 +192,7 @@ def visage_vrai(p, B, NECK):
     p.expression('ravi', retouches=dict(sourire=0.8, oh=0.35), sourcils=(1.0, 0.15), paupieres=-0.4, rieurs=0.7, machoire=0.6)
     p.expression('surpris', retouches=dict(oh=1.0), sourcils=(1.0, 0.0), paupieres=-0.5, machoire=0.7)
     p.expression('triste', retouches=dict(moue=1.0), sourcils=(0.3, 0.9), paupieres=0.2)
-    p.expression('fache', retouches=dict(moue=0.9, dents=0.9), sourcils=(-0.8, -1.0), paupieres=0.12, machoire=0.12)
+    p.expression('fache', retouches=dict(moue=1.0, dents=0.6), sourcils=(-0.8, -1.0), fronce=1.0, rieurs=0.25, machoire=0.1)
     p.expression('peur', retouches=dict(dents=1.0, moue=0.6), sourcils=(0.9, 0.7), paupieres=-0.5, machoire=0.3)
     p.expression('endormi', sourcils=(-0.3, 0.2), paupieres=0.85)
 

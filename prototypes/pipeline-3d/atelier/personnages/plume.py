@@ -134,7 +134,7 @@ def decrire(vrai=False):
             p.forme(E(f'sourcil{j}{nom}', 'brow' + nom, bc + BR @ V(0.085 * math.sin(a), 0.085 * (math.cos(a) - 1), 0), V(0.018, 0.0105, 0.011), R=BR @ Rz(-a), couleur=K['tuft'], sig=0.004), T_)
         # Les yeux : grands, ronds, bien ouverts.
         o = p.oeil(nom, s, oeil_c[nom], oeil_r[nom], (HEADC, HEADR), rayon=0.079, visible=VISIBLE, aplati=0.5, iris=(0.008, 0.0),
-               couleurs=dict(blanc=K['face'], iris=K['iris'], irisClair=K['irisLight'], pupille=K['pupil']), paupiere=dict(couleur=K['body'], repos=0.05, ferme=0.075, **(dict(bas=0.08, creux=0.95, couleurBas=K['face'], bordBas=(K['rim'], 0.011)) if vrai else {})))
+               couleurs=dict(blanc=K['face'], iris=K['iris'], irisClair=K['irisLight'], pupille=K['pupil']), paupiere=dict(couleur=K['body'], repos=0.05, ferme=0.075, **(dict(bas=0.08, creux=0.95, couleurBas=K['face'], bordBas=(K['rim'], 0.011), fronce=(-0.1, 0.75), bordFronce=(K['deep'], 0.007)) if vrai else {})))
         # pour les lunettes : le sommet de l'œil paupière comprise, où il regarde, son haut, son rayon visible
         yeux.update({'sommet' + nom: o['Cc'] + o['RHO'] * 1.03 * oeil_r[nom][:, 2], 'regard' + nom: oeil_r[nom][:, 2], 'haut' + nom: oeil_r[nom][:, 1], 'rayon' + nom: VISIBLE})
     p.forme(E('menton', 'head', on(0, -0.2, 0.86), V(0.1, 0.075, 0.04), R=Rx(0.2), paint=paint_masque), T_)       # le bas du masque, sous le bec
@@ -170,14 +170,16 @@ def decrire(vrai=False):
         bord = lambda s: BK + V(s * 0.046, 0.0, 0.0)             # les coins du bec
         p.retouche('sourire', [(joue(s), 0.075, V(0, 0.018, 0.006)) for s in (1, -1)] + [(bord(s), 0.028, V(s * 0.003, 0.009, 0)) for s in (1, -1)])
         p.retouche('moue', [(joue(s), 0.06, V(0, -0.012, -0.002)) for s in (1, -1)] + [(bord(s), 0.028, V(0, -0.007, 0)) for s in (1, -1)])
+        # Ses sourcils sont des arcs : ils penchent À L'ENVERS de ceux de Barnabé (penché > 0 = bout intérieur vers le bas, fâché).
+        # Les expressions du jeu (plus bas) ont le signe de Barnabé : sa colère y a l'air inquiète, sa tristesse fâchée.
         p.expression('neutre', retouches=dict(sourire=0.3))
-        p.expression('content', retouches=dict(sourire=1.0), sourcils=(0.7, 0.1), rieurs=0.62, machoire=0.3)
-        p.expression('ravi', retouches=dict(sourire=1.0), sourcils=(1.0, 0.1), rieurs=0.8, machoire=0.85)
+        p.expression('content', retouches=dict(sourire=1.0), sourcils=(0.7, -0.1), rieurs=0.62, machoire=0.3)
+        p.expression('ravi', retouches=dict(sourire=1.0), sourcils=(1.0, -0.1), rieurs=0.8, machoire=0.85)
         p.expression('surpris', sourcils=(1.0, 0.0), paupieres=-0.4, machoire=0.6)
-        p.expression('triste', retouches=dict(moue=1.0), sourcils=(0.3, 0.9), paupieres=0.3)
-        p.expression('fache', retouches=dict(moue=0.6), sourcils=(-0.8, -1.0), paupieres=0.2)
-        p.expression('peur', retouches=dict(moue=0.5), sourcils=(0.9, 0.7), paupieres=-0.4, machoire=0.35)
-        p.expression('endormi', sourcils=(-0.3, 0.2), paupieres=0.85)
+        p.expression('triste', retouches=dict(moue=1.0), sourcils=(0.3, -1.0), paupieres=0.3)
+        p.expression('fache', retouches=dict(moue=1.0), sourcils=(-0.9, 1.3), fronce=1.0, rieurs=0.3)
+        p.expression('peur', retouches=dict(moue=0.5), sourcils=(0.9, -0.8), paupieres=-0.4, machoire=0.5)
+        p.expression('endormi', sourcils=(-0.3, -0.2), paupieres=0.85)
     if not vrai:
         p.retouche('sourire', [(joue(s), 0.06, V(0, 0.012, 0.004)) for s in (1, -1)])
     if not vrai:
