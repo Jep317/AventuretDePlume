@@ -52,9 +52,9 @@ export const DECORS: DecorPose[] = [
   { id: 'grottes', nom: 'Entrée des grottes', fichiers: ['grottes-entree.decor'], en: [-20, -24.8], lacet: S, sur: 'cale', pourquoi: 'la bouche du plan ; son chemin retombe bien sur celui du moulin', plat: { en: [0, 0], r: 3 } },
   { id: 'halte', nom: 'Halte et lisière', fichiers: ['halte.decor'], en: [28, 0], lacet: S, sur: 'exact', pourquoi: 'src/halte-relief.ts : la halte est à 28 m du pont' },
   { id: 'plage', nom: 'Crique de la plage est', fichiers: ['plage', 'plage.decor'], en: [44.4, 57.1], lacet: S, sur: 'cale', pourquoi: 'le débarcadère du plan', quai: 1.1, auQuai: /^(plage_debarcadere|bateau_loutres)$/ },
-  { id: 'murmures', nom: 'Forêt des Murmures', fichiers: ['murmures.decor'], en: [38.3, -22.5], lacet: S, sur: 'suite', pourquoi: 'le bas de son sentier au bout du chemin de la lisière', etat: 'habitee' },
+  { id: 'murmures', nom: 'Forêt des Murmures', fichiers: ['murmures.decor'], en: [50, -22], lacet: -0.2, sur: 'cale', pourquoi: 'la cabane et les lacets du plan', etat: 'habitee' },
   { id: 'observatoire', nom: 'Observatoire', fichiers: ['observatoire.decor'], en: [22, -46], lacet: S, sur: 'exact', pourquoi: "src/observatoire-relief.ts : posé où la halte le voit" },
-  { id: 'alpage', nom: 'Alpage de Gisèle', fichiers: ['alpage.decor'], en: [84, -46.6], lacet: S, sur: 'cale', pourquoi: 'la ferme du plan', etat: 'matin-protege' },
+  { id: 'alpage', nom: 'Alpage de Gisèle', fichiers: ['alpage.decor'], en: [84.7, -47.7], lacet: 0.26, sur: 'cale', pourquoi: 'la ferme du plan, tournée pour voir la Lanterne du bon côté', etat: 'matin-protege' },
 ]
 export const parId = (id: string): DecorPose => DECORS.find((d) => d.id === id)!
 

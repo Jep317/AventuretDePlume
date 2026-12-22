@@ -155,6 +155,11 @@ const ecarts: Ecart[] = [
       montre: o.vrai, vrai: o.plan, motMontre: 'Dans le décor', motVrai: gare ? 'La gare du petit train' : 'Sur le plan' }
   }),
 ].sort((a, b) => b.poids - a.poids)
+/** Vus et gardés par Jérémie (22/12) : la sortie du quai (« à gauche le port, à droite le moulin » va avec), et le fond de la forêt,
+ *  du bon côté mais plus loin que sur l'île. */
+const GARDES = new Set(['Quai : la sortie vers la place', 'Forêt des Murmures : le lac du barrage', 'Forêt des Murmures : la Grande Lanterne'])
+const gardes = ecarts.filter((e) => e.grave && GARDES.has(e.titre))
+for (const e of gardes) e.grave = false
 const graves = ecarts.filter((e) => e.grave)
 
 // ─── Les noms ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -282,16 +287,18 @@ function ouvrirPanneau(titre: string, ...quoi: HTMLElement[]): void {
 }
 const ouvrirListe = () => ouvrirPanneau('Ce qui ne se raccorde pas',
   elem('p', "Touche une ligne : en rouge, ce que le jeu montre ; en vert, la vraie place sur l'île.", 'petit'), ...graves.map(carteEcart),
-  elem('p', `${ecarts.length - graves.length} autres raccords sont vérifiés et tiennent (à quelques mètres ou quelques degrés près).`, 'petit'))
+  elem('h2', 'Gardés exprès'), ...gardes.map(carteEcart),
+  elem('p', `${ecarts.length - graves.length - gardes.length} autres raccords sont vérifiés et tiennent (à quelques mètres ou quelques degrés près).`, 'petit'))
 const D_OU = { exact: 'Place exacte, donnée par le code du jeu', cale: 'Posé d\'après le plan', suite: 'Posé au bout du chemin voisin' }
 function ouvrirLieu(id: string | undefined, titre: string, en: P2): void {
   montrerEcart(null)
-  const d = id ? parId(id) : undefined, siens = ecarts.filter((e) => e.decor === id), mauvais = siens.filter((e) => e.grave), bons = siens.filter((e) => !e.grave && e.depuis)
+  const d = id ? parId(id) : undefined, siens = ecarts.filter((e) => e.decor === id), mauvais = siens.filter((e) => e.grave), bons = siens.filter((e) => !e.grave && e.depuis && !gardes.includes(e)), voulus = siens.filter((e) => gardes.includes(e))
   const dedans: HTMLElement[] = []
   if (!d) dedans.push(elem('p', "Ce lieu n'a pas encore de décor : c'est le plan de l'île qui le place."))
   else {
     dedans.push(elem('p', d.attendu ? `Pas encore de décor ici : ${d.attendu}.` : `${D_OU[d.sur]} : ${d.pourquoi}.`))
     if (mauvais.length) dedans.push(elem('h2', 'Ne se raccorde pas'), ...mauvais.map(carteEcart))
+    if (voulus.length) dedans.push(elem('h2', 'Gardé exprès'), ...voulus.map(carteEcart))
     if (bons.length) dedans.push(elem('h2', 'Se raccorde'), ...bons.map(carteEcart))
   }
   const tout = elem('button', 'Tous les écarts') as HTMLButtonElement
@@ -300,7 +307,7 @@ function ouvrirLieu(id: string | undefined, titre: string, en: P2): void {
   noms.forEach((n) => n.b.classList.toggle('choisi', n.b.firstChild?.textContent === titre))
   voler(en, d ? 42 : 70, 0.85)
 }
-$('#ouvrir').textContent = graves.length ? `${graves.length} écarts à voir` : 'Tout se raccorde'
+$('#ouvrir').textContent = graves.length ? `${graves.length} écart${graves.length > 1 ? 's' : ''} à voir` : 'Tout se raccorde'
 $('#ouvrir').onclick = ouvrirListe
 $('#fermer').onclick = () => { $('#panneau').hidden = true; document.body.classList.remove('ouvert'); montrerEcart(null); noms.forEach((n) => n.b.classList.remove('choisi')) }
 
