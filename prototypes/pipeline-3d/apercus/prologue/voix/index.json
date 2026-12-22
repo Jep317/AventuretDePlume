@@ -4524,5 +4524,171 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "06e5f858": {
+  "qui": "anatole",
+  "texte": "Un cadeau ! Qui va oser l’ouvrir ?",
+  "fichier": "06e5f858.mp3",
+  "sim": 1.0,
+  "entendu": "un cadeau qui va oser l'ouvrir.",
+  "duree": 3.08,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0bb122f7": {
+  "qui": "anatole",
+  "texte": "Une auto ! Là-haut, personne ne klaxonne.",
+  "fichier": "0bb122f7.mp3",
+  "sim": 0.8,
+  "entendu": "une auto. Là-haut, personne ne claque sonne.",
+  "duree": 4.32,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "87a245ce": {
+  "qui": "anatole",
+  "texte": "Des lunettes ! Je les cherchais partout.",
+  "fichier": "87a245ce.mp3",
+  "sim": 1.0,
+  "entendu": "des lunettes, je les cherchais partout.",
+  "duree": 2.76,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "c2bc9cee": {
+  "qui": "anatole",
+  "texte": "Bien. Les étoiles savent attendre.",
+  "fichier": "c2bc9cee.mp3",
+  "sim": 0.73,
+  "entendu": "Bien. Les étoiles savent à timbre.",
+  "duree": 2.72,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "il bâille"
+  }
+ },
+ "b61ce5b4": {
+  "qui": "anatole",
+  "texte": "Oh ! Ma carte du ciel s’est envolée dans la tempête.",
+  "fichier": "b61ce5b4.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, ma carte du ciel s'est envolée dans la tempête.",
+  "duree": 3.76,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1
+  }
+ },
+ "8579dc73": {
+  "qui": "anatole",
+  "texte": "Tu m’aides à retrouver mes étoiles, petite chouette ?",
+  "fichier": "8579dc73.mp3",
+  "sim": 1.0,
+  "entendu": "Tu m'aides à retrouver mes étoiles. Petite chouette.",
+  "duree": 4.28,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b60c4184": {
+  "qui": "anatole",
+  "texte": "Chaque étoile porte une lettre. Relie-les dans l’ordre du mot.",
+  "fichier": "b60c4184.mp3",
+  "sim": 0.87,
+  "entendu": "Chaque étoile porte une lettre, relilée dans l'ordre du mot.",
+  "duree": 5.32,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "c130cbee": {
+  "qui": "anatole",
+  "texte": "Il manque encore des étoiles sur ma carte. On continue ?",
+  "fichier": "c130cbee.mp3",
+  "sim": 1.0,
+  "entendu": "Il manque encore des étoiles sur ma carte.  On continue.",
+  "duree": 4.48,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "738713a6": {
+  "qui": "plume",
+  "texte": "Oh ! Chevrette a aussi mélangé les pancartes d’ici. Je peux les ranger.",
+  "fichier": "738713a6.mp3",
+  "sim": 0.92,
+  "entendu": "Oh ! Chevret a aussi mélangé les pancartes d'ici. Je peux les ranger.",
+  "duree": 5.12,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "998f88c6": {
+  "qui": "plume",
+  "texte": "Voilà ! Tout est rangé. Quelle farceuse, cette Chevrette !",
+  "fichier": "998f88c6.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà, tout est rangé ! Quelle farceuse cette chevrette !",
+  "duree": 4.24,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "3af30e03": {
+  "qui": "gisele",
+  "texte": "Merci ! Chacun retrouve son chemin.",
+  "fichier": "3af30e03.mp3",
+  "sim": 1.0,
+  "entendu": "Merci. Chacun retrouve son chemin.",
+  "duree": 3.14,
+  "exag": 0.63,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f0f28189": {
+  "qui": "plume",
+  "texte": "Chaque pancarte est à sa place !",
+  "fichier": "f0f28189.mp3",
+  "sim": 1.0,
+  "entendu": "Chaque pancarte est à sa place.",
+  "duree": 1.88,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
  }
 }
