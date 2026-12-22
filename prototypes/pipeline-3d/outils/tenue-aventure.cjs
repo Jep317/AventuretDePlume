@@ -25,7 +25,7 @@ const http = require('http'), fs = require('fs'), path = require('path')
     await p.goto(`http://localhost:${srv.address().port}/${page}#partie&muet`)
     await p.waitForFunction(() => { let n = 0; window.rendu?.monde.traverse((o) => { if (o.name === 'perso:plume') n++ }); return n > 0 }, null, { timeout: 180000 })
     await p.waitForTimeout(Number(process.env.ATTENDRE || 3000))
-    const vus = await p.evaluate((ids) => { const s = new Set(); window.rendu.monde.traverse((o) => { if (o.name === 'perso:plume') o.traverse((x) => { if (x.isSkinnedMesh && ids.includes(x.name)) s.add(x.name) }) }); return [...s].sort() }, attendu.concat('butterfly'))
+    const vus = await p.evaluate((ids) => { const s = new Set(); window.rendu.monde.traverse((o) => { if (o.name === 'perso:plume') o.traverse((x) => { if (x.isSkinnedMesh && ids.includes(x.name)) s.add(x.name) }) }); return [...s].sort() }, attendu.concat('inconnu'))
     const ok = vus.join() === [...attendu].sort().join() && !fautes.length
     if (!ok) rate++
     console.log(`${ok ? 'OK    ' : 'DÉFAUT'} ${page} (${cas}) : ${vus.join(', ') || 'rien'}${fautes.length ? ' ; erreurs : ' + fautes.join(' | ') : ''}`)
@@ -37,7 +37,7 @@ const http = require('http'), fs = require('fs'), path = require('path')
     await essai(page, 'equipee', { companion: 'owl', equipped: tenue }, ids)
     if (i) continue
     await essai(page, 'autre-compagnon', { companion: 'dragon', equipped: ['crown:dore'], outfits: { owl: tenue.slice(0, 2) } }, ids.slice(0, 2))
-    await essai(page, 'pas-en-3d', { companion: 'owl', equipped: ['butterfly:rose', tenue[0]] }, ids.slice(0, 1))
+    await essai(page, 'pas-en-3d', { companion: 'owl', equipped: ['inconnu:rose', tenue[0]] }, ids.slice(0, 1))
   }
   await b.close(); srv.close()
   process.exit(rate ? 1 : 0)
