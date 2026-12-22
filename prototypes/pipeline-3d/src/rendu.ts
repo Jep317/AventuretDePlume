@@ -9,14 +9,38 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Tableau } from './tableau'
 import { voirPlume, type VuePlume } from './cadrage'
+import { mettreTenue, tenueDe } from './vestiaire'
 import { sonder } from './sonde'
 
-/** Les fichiers rangés dans la page (import.meta.glob ?inline) : un .glb ou un .png en data URL. */
-export const octets = (url: string): ArrayBuffer => {
+/** Les fichiers d'une page (import.meta.glob ?inline) : un .glb ou un .png en data URL, rangé dans la page (aperçu en
+ *  un seul fichier : rendu tout de suite) ; ou, dans le lien ★ aux fichiers partagés (vite.config.ts, PAGES=…),
+ *  l'adresse d'un fichier à côté de la page : il est lu une seule fois, tous en même temps, et un .glbz (gzip) est
+ *  décompressé ici. Un appelant qui n'a que des data URL (les polices) reçoit toujours les octets tout de suite. */
+const lus = new Map<string, Promise<ArrayBuffer>>()
+export function octets(url: string): ArrayBuffer {
+  if (!url.startsWith('data:')) {
+    // Une adresse : la lecture est une promesse. Les pages demandent toujours un modèle par `async (c) => octets(…)`
+    // (Ressources.glb), qui attend la promesse d'elle-même ; le type reste celui des octets rendus tout de suite pour
+    // ne pas avoir à changer chaque page. Règle : un modèle ou une image de modele/ se lit toujours avec `await`.
+    let p = lus.get(url)
+    if (!p) lus.set(url, (p = lire(url)))
+    return p as unknown as ArrayBuffer
+  }
   const b = atob(url.slice(url.indexOf(',') + 1))
   const out = new Uint8Array(b.length)
   for (let i = 0; i < b.length; i++) out[i] = b.charCodeAt(i)
   return out.buffer
+}
+async function lire(url: string): Promise<ArrayBuffer> {
+  const r = await fetch(url)
+  if (!r.ok) throw new Error(`Fichier introuvable : ${url}`)
+  const brut = await r.arrayBuffer()
+  const tete = new Uint8Array(brut, 0, 2)
+  if (tete[0] !== 0x1f || tete[1] !== 0x8b) return brut      // déjà décompressé (par l'hébergeur) ou jamais compressé
+  if (typeof DecompressionStream !== 'undefined')
+    return new Response(new Blob([brut]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+  const { gunzipSync } = await import('three/examples/jsm/libs/fflate.module.js')   // vieux navigateur
+  return (gunzipSync(new Uint8Array(brut)) as Uint8Array<ArrayBuffer>).buffer
 }
 
 export interface Rendu {
@@ -87,14 +111,24 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
     return t
   }
 
+  // Une image par FICHIER, pas par objet : dix sapins ou trente planches du même modèle partagent la même image,
+  // décodée et envoyée à la carte graphique une seule fois (chacun garde sa matière à lui).
+  const peaux = new Map<string, Promise<Texture>>()
+  const peau = (url: string): Promise<Texture> => {
+    let t = peaux.get(url)
+    if (!t) peaux.set(url, (t = image(url)))
+    return t
+  }
+
   async function habiller(T: Tableau, png: (chemin: string) => string): Promise<void> {
     for (const [id, p] of T.persos) {
-      p.peau.material = new MeshStandardMaterial({ map: await image(png(`${id}/${p.fiche.images['']}`)), roughness: 0.82 })
+      p.peau.material = new MeshStandardMaterial({ map: await peau(png(`${id}/${p.fiche.images['']}`)), roughness: 0.82 })
       p.peau.castShadow = p.peau.receiveShadow = true
       monde.add(p.racine)
+      await mettreTenue(p, tenueDe(p.fiche.id), image)          // ce que l'enfant a mis au vestiaire (src/vestiaire.ts)
     }
     for (const o of T.peaux) {
-      o.mesh.material = new MeshStandardMaterial({ map: await image(png(`objets/${o.fiche.images['']}`)), roughness: 0.78 })
+      o.mesh.material = new MeshStandardMaterial({ map: await peau(png(`objets/${o.fiche.images['']}`)), roughness: 0.78 })
       o.mesh.castShadow = !o.fiche.decor
       o.mesh.receiveShadow = true
     }
