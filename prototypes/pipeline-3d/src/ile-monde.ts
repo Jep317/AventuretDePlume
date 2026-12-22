@@ -13,7 +13,7 @@ import { Eau, coulerTout } from './eau'
 import { lueur } from './grande-lanterne'
 import { hexton, ton } from './matieres'
 import { bosquet, bruit, rochers, semer } from './relief'
-import { BARQUES, BATIMENTS, GROS, PHARE, VOIE, type Pose3 } from './ile-plan'
+import { BARQUES, BATIMENTS, DIGUE, GROS, PHARE, VOIE, type Pose3 } from './ile-plan'
 import { bois, centre, EMBOUCHURE, hauteur, largeur, LITTORAL, niveau, penteEn, SOMMET, SOURCE_Z, surChemin, teinte, terre, voie, ZONE } from './ile-relief'
 import { RAPIDES } from './riviere-relief'
 
@@ -240,7 +240,7 @@ export async function monterIle(glb: ArrayBuffer, nu: (x: number, z: number) => 
   for (const e of eaux) groupe.add(e.mesh)
 
   // ─── La digue du phare : à demi sous l'eau, à marée haute on ne voit que des pierres ───
-  const digue: T3[] = Array.from({ length: 13 }, (_, i) => { const u = i / 12; return [PHARE.x + 6 + (-92 - PHARE.x - 6) * u, PHARE.z - 2 + (52 - PHARE.z + 2) * u + Math.sin(i * 2.1) * 0.7, 0.85 + (i % 3) * 0.2] })
+  const digue: T3[] = Array.from({ length: 19 }, (_, i) => { const u = i / 18, [a, b] = DIGUE; return [a[0] + (b[0] - a[0]) * u + Math.sin(i * 2.1) * 0.7, a[1] + (b[1] - a[1]) * u, 0.85 + (i % 3) * 0.2] })
 
   // ─── Les arbres et les rochers : rien sur l'eau, les chemins, la voie, ni dans les murs ───
   const occupe = (x: number, z: number, m: number) => BATIMENTS.some((b) => Math.hypot(b.en[0] - x, b.en[1] - z) < m + (b.o === 'quai' ? 9 : b.o === 'pont' ? 6 : b.o === 'alpage_ferme' ? 7 : 1.8))
