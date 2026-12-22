@@ -19,11 +19,12 @@ export function morceaux(g: BufferGeometry): Morceau[] {
   const n = pos.count
   const idx = g.index ? Array.from(g.index.array) : Array.from({ length: n }, (_, i) => i)
   // Souder les points confondus (Blender sépare les points à chaque arête vive).
-  const cle = new Map<string, number>()
+  const cle = new Map<number, number>()
   const soude = new Int32Array(n)
-  const q = (v: number) => Math.round(v * 1e5)
+  // Une clé numérique par point soudé (au 1/10 de mm) : un décor de 100 000 points se relit en quelques dizaines de ms.
+  const q = (v: number) => Math.round(v * 1e4)
   for (let i = 0; i < n; i++) {
-    const k = `${q(pos.getX(i))},${q(pos.getY(i))},${q(pos.getZ(i))}`
+    const k = (q(pos.getX(i)) * 73856093) ^ (q(pos.getY(i)) * 19349663) ^ (q(pos.getZ(i)) * 83492791)
     let s = cle.get(k)
     if (s === undefined) cle.set(k, (s = cle.size))
     soude[i] = s

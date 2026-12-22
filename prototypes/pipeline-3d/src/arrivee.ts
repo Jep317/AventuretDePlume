@@ -111,7 +111,9 @@ const lacetMargot = margot.racine.rotation.y
 const amarre = bateau.position.clone()
 const surCaisse = (() => {
   const a = caisses.appui('dessus')
-  return new Vector3(a.centre[0], a.hauteur, a.centre[1]).applyQuaternion(caisses.tour).add(caisses.position)
+  // 6 cm vers le bord libre : au milieu, l'aile de Margot qui gesticule entrait de 5 cm dans la haute caisse voisine
+  // (sonde des traversées, 22/12). Ses pattes restent sur la caisse (17 cm de dessus de chaque côté du milieu).
+  return new Vector3(a.centre[0] + 0.06, a.hauteur, a.centre[1]).applyQuaternion(caisses.tour).add(caisses.position)
 })()
 // Sur le pont (repère du bateau, x vers la proue) : Plume à l'avant ; Ondine à sa place de barreuse (fiche du bateau).
 const A_L_AVANT = new Vector3(0.62, -0.1, 0.02)      // la place de Plume du tableau contrôlé d'Ondine (ondine-barre.json)

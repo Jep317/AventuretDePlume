@@ -78,7 +78,7 @@ export function sonder(monde: Scene, vue?: { renderer: WebGLRenderer; camera: Ca
   const debut = performance.now()
   const liste = new Map<string, Traversee>()
   let images = 0, points = 0, tour = 0, envoi = 0, change = false, vivant = true
-  const p = new Vector3(), loc = new Vector3(), inv = new Matrix4(), boite = new Box3(), mb = new Box3()
+  const p = new Vector3(), loc = new Vector3(), inv = new Matrix4(), boite = new Box3(), mb = new Box3(), lb = new Box3()
   const ecrire = (window as unknown as { __sondeEcrire?: (s: string) => void }).__sondeEcrire
   // Une image de chaque grosse traversée à son pire, prise DANS l'image même (pas un instant plus tard : le
   // personnage aurait bougé), avec un rond rouge sur le point ; seulement si le point est à l'écran.
@@ -100,6 +100,7 @@ export function sonder(monde: Scene, vue?: { renderer: WebGLRenderer; camera: Ca
     const d = oeil.distanceTo(ou)
     rayon.set(oeil, ou.clone().sub(oeil).normalize())
     rayon.far = d - 0.1
+    rayon.camera = vue.camera          // les images toujours face à la caméra (bulles, pictos) en ont besoin
     const vu = !rayon.intersectObject(monde, true).some((h) => h.object !== dans && (h.object as Mesh).isMesh && visible(h.object) && opaque((h.object as Mesh).material))
     vuDernier.set(cle, vu)
     return vu
@@ -147,12 +148,16 @@ export function sonder(monde: Scene, vue?: { renderer: WebGLRenderer; camera: Ca
         if (!mb.intersectsBox(boite)) continue
         inv.copy(s.mesh.matrixWorld).invert()
         const echelle = s.mesh.matrixWorld.getMaxScaleOnAxis()
+        // Seulement les morceaux qui touchent la boîte du personnage (une forêt d'un seul maillage en a des centaines).
+        lb.copy(boite).applyMatrix4(inv)
+        const pres = s.morceaux.filter((m) => m.box.intersectsBox(lb))
+        if (!pres.length) continue
         let pire = 0, ip = -1
         for (let i = 0; i < pos.count; i++) {
           p.set(W[3 * i], W[3 * i + 1], W[3 * i + 2])
           if (!mb.containsPoint(p)) continue
           loc.copy(p).applyMatrix4(inv)
-          for (const m of s.morceaux) {
+          for (const m of pres) {
             const d = profondeur(loc, m) * echelle
             if (d > pire) { pire = d; ip = i }
           }
@@ -187,7 +192,9 @@ export function sonder(monde: Scene, vue?: { renderer: WebGLRenderer; camera: Ca
     }
     if (ecrire && (change || performance.now() - envoi > 3000)) { ecrire(JSON.stringify(rapport())); envoi = performance.now(); change = false }
   }
-  requestAnimationFrame(image)
+  // Après le chargement de la page : relire toutes les formes ne doit pas retarder son ouverture.
+  if (document.readyState === 'complete') requestAnimationFrame(image)
+  else addEventListener('load', () => requestAnimationFrame(image), { once: true })
   const S: Sonde = { rapport, arreter: () => { vivant = false; ecrire?.(JSON.stringify(rapport())) } }
   ;(window as unknown as { sonde: Sonde }).sonde = S
   return S

@@ -281,6 +281,34 @@ npx tsx outils/sonde-essai.ts                                  # l'essai de la g
 l'os le plus enfoncé : la main, la cuisse), dans quoi (l'id du meuble, ou `decor` pour la pièce), la profondeur, le
 nombre d'images, le moment de la page (lieu, moment du moteur) et l'endroit (monde).
 
+**Ce que la chaîne fait d'elle-même depuis (22/12)** :
+- *La queue se range* (`Personnage.rangerQueue`, appelé par `pendre()`, donc par `vivre()` et les gestes) : une queue
+  rigide passe derrière le personnage, là où l'on ne regarde pas en le plaçant (Mila sur son seuil, Lucien à sa
+  fenêtre, Margot devant les caisses, le Capitaine et Barnabé assis). Si sa peau entre de plus de 5 mm dans un meuble
+  ou le décor proche (2 m), elle se relève et s'écarte du plus petit tour qui l'en sort. Le tableau lui donne ses
+  obstacles (`Tableau.monter`, solides des meubles) ; sans image (contrôle sans navigateur), rien ne change.
+- *Le chemin contourne* (`contourner` de `navigation.ts`) : chaque point d'un trajet en petits sauts, sauf le départ
+  et le but, est poussé hors de l'empreinte au sol de ce qui se dresse entre 8 cm et 1 m, gonflée de 22 cm (la
+  demi-largeur de Plume). La tournée s'en sert pour tous les trajets de Plume ; une page qui fait marcher quelqu'un
+  le passe à son `Sautiller` (`contourner(points, solidesSous(meubles))`).
+
+**Les règles, pour qu'elles arrivent moins** (chaque fil 3D, à chaque nouveauté) :
+1. *Une page jouable n'est finie que quand son robot, joué avec `SONDE=`, ne relève aucune grosse traversée « vue »
+   (à l'écran, pas cachée)* ; les grosses traversées « hors champ » sont dites dans le compte rendu. Regarder les
+   images `images/` : elles montrent l'instant exact, un rond rouge sur le point.
+2. *Un robot touche tout ce qui se touche* : ce qu'il ne joue pas n'est jugé par personne.
+3. *Un trajet ne se trace pas à travers le décor* : `contourner` le corrige, mais un chemin déclaré (`chemin` d'un
+   lieu, `acces`) passe à 25 cm au moins de tout meuble ; une sortie par une porte passe par le milieu de l'ouverture.
+4. *Une place se pose sur la vraie surface* : seuil, assise, fenêtre, place devant une chose (`o.place`, `places.plume`)
+   se règlent sur le dessus et le devant réels de la forme, avec la place de la queue derrière ; jamais « devant le
+   centre » d'une façade (le centre est dans la maison).
+5. *Ce dans quoi une main entre a un vrai creux* (case du casier, boîte aux lettres, tiroir) ; sinon la main s'arrête
+   sur la face : la prise (`fente`, `pince`) se déclare à la surface, pas au cœur du volume.
+6. *Un geste près d'un meuble se place depuis la main au repos et le devant réel du meuble* (règle de la barre
+   d'Ondine), jamais à l'œil depuis une vue de face : de face, un bras dans un casier ne se voit pas.
+7. *Un personnage ne traverse pas un objet pour le prendre ou le poser* : s'il doit aller derrière, il en fait le tour
+   (chemin), et ce qu'on lui tend vient à lui.
+
 - *Pour chaque nouveau robot* : `await require('./sonde.cjs')(p, '<nom>')` juste après `newPage`. Tous les robots
   `jouer-*.cjs` l'ont.
 - *Pour chaque nouveau décor ou meuble* : rien à faire, la sonde lit sa forme. Un meuble qu'on doit pouvoir
