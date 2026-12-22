@@ -11,7 +11,8 @@
 //     de lieu, et Plume arrive par le chemin qui mène, dans le nouveau lieu, au lieu d'où elle vient (`arrivee`).
 // Rien de propre à un lieu : tout est dans les fichiers de lieu. Ne dépend pas d'une page (le robot, la tournée, les
 // tableaux de la tournée s'en servent).
-import { AdditiveBlending, Box3, BoxGeometry, CylinderGeometry, CanvasTexture, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Camera, type Object3D, type Raycaster } from 'three'
+import { AdditiveBlending, Box3, BoxGeometry, CylinderGeometry, CanvasTexture, Group, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Camera, type Object3D, type Raycaster } from 'three'
+import type { Morceau } from './solides'
 
 /** Une boîte du lieu (repère du lieu, mètres) : centre et taille. */
 export interface Zone { centre: [number, number, number]; taille: [number, number, number] }
@@ -73,6 +74,80 @@ export function rejoindre(lieu: DeclLieu, sorties: { vers?: string; choix?: stri
     t.objets.push(s.zone ? `${s.touche}#${s.zone}` : s.touche)
   }
   return { ...lieu, touchables }
+}
+
+/**
+ * Un chemin qui CONTOURNE ce qui est solide (22/12, règle des traversées : Plume passait dans la cabane du quai, le
+ * réverbère de la boulangerie, la margelle de la fontaine en suivant un chemin tracé à la main). Chaque point du
+ * chemin, sauf le départ et le but, est poussé hors de l'empreinte au sol de chaque morceau solide qui se dresse à
+ * hauteur du corps (du dessus du sol, 8 cm, à 1 m), gonflée de `rayon` (la demi-largeur du personnage). Le chemin
+ * est relu finement, poussé, puis rejalonné au même pas : les petits sauts gardent leur rythme.
+ * `solides` : src/solides.ts (solidesSous). Ce qu'on touche au bout (une porte, une boîte) reste atteignable : le but
+ * ne bouge pas.
+ */
+export function contourner(points: Vector3[], solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon = 0.22): Vector3[] {
+  if (points.length < 2 || !solides.length) return points
+  let long = 0
+  for (let i = 1; i < points.length; i++) long += points[i].distanceTo(points[i - 1])
+  const pas = long / (points.length - 1)
+  const fin = jalonner(points, 0.08)
+  // Les empreintes : chaque morceau, dans le repère de son maillage, s'il se dresse à hauteur du corps.
+  const inv = new Matrix4(), coin = new Vector3()
+  const emp: { inv: Matrix4; m: Matrix4; box: Box3; r: number }[] = []
+  for (const s of solides) {
+    s.mesh.updateWorldMatrix(true, false)
+    const e = s.mesh.matrixWorld.getMaxScaleOnAxis()
+    for (const m of s.morceaux) {
+      let bas = Infinity, haut = -Infinity
+      for (let k = 0; k < 8; k++) {
+        coin.set(k & 1 ? m.box.max.x : m.box.min.x, k & 2 ? m.box.max.y : m.box.min.y, k & 4 ? m.box.max.z : m.box.min.z).applyMatrix4(s.mesh.matrixWorld)
+        bas = Math.min(bas, coin.y); haut = Math.max(haut, coin.y)
+      }
+      if (haut < 0.08 || bas > 1) continue
+      emp.push({ inv: inv.copy(s.mesh.matrixWorld).invert().clone(), m: s.mesh.matrixWorld, box: m.box, r: rayon / e })
+    }
+  }
+  const l = new Vector3()
+  for (let i = 1; i < fin.length - 1; i++) {
+    const p = fin[i]
+    for (let tour = 0; tour < 4; tour++) {
+      let bouge = false
+      for (const E of emp) {
+        // Dans le repère du maillage ; on suppose son « haut » vertical (meubles et décor sont posés droits).
+        l.copy(p).setY(0.4).applyMatrix4(E.inv)
+        const b = E.box
+        if (l.y < b.min.y - E.r || l.y > b.max.y + E.r) l.y = (b.min.y + b.max.y) / 2
+        const dx0 = l.x - (b.min.x - E.r), dx1 = b.max.x + E.r - l.x, dz0 = l.z - (b.min.z - E.r), dz1 = b.max.z + E.r - l.z
+        if (dx0 <= 0 || dx1 <= 0 || dz0 <= 0 || dz1 <= 0) continue
+        const m = Math.min(dx0, dx1, dz0, dz1)
+        if (m === dx0) l.x -= dx0 + 1e-3; else if (m === dx1) l.x += dx1 + 1e-3; else if (m === dz0) l.z -= dz0 + 1e-3; else l.z += dz1 + 1e-3
+        const y = p.y
+        p.copy(l.applyMatrix4(E.m)).setY(y)
+        bouge = true
+      }
+      if (!bouge) break
+    }
+  }
+  // Rejalonner au pas d'origine, en gardant le départ et le but.
+  return jalonner(rejalonner(fin, pas), pas)
+}
+/** Les points d'une ligne, à `pas` m l'un de l'autre le long d'elle (le dernier gardé). */
+function rejalonner(l: Vector3[], pas: number): Vector3[] {
+  const out = [l[0].clone()]
+  let reste = pas
+  for (let i = 1; i < l.length; i++) {
+    let a = l[i - 1].clone()
+    let d = a.distanceTo(l[i])
+    while (d >= reste) {
+      a = a.lerp(l[i], reste / d)
+      out.push(a.clone())
+      d = a.distanceTo(l[i])
+      reste = pas
+    }
+    reste -= d
+  }
+  if (out[out.length - 1].distanceTo(l[l.length - 1]) > 1e-3) out.push(l[l.length - 1].clone())
+  return out
 }
 
 /** Des points de sol rapprochés (`pas` m au plus entre deux) : un petit saut chacun. */

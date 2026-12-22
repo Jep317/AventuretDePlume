@@ -38,7 +38,8 @@ import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/
 import { Camera } from './camera'
 import { ecrire } from './ecriteaux'
 import { ajouter as ajouterDecor, animer as animerDecor, lever, lire as lireDecor, placer as placerDecor, sorties as sortiesDecor, type Decor as DecorDecl, type Pose } from './decor'
-import { arrivee, depart, jalonner, lireLieu, Navigation, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
+import { solidesSous } from './solides'
+import { arrivee, contourner, depart, jalonner, lireLieu, Navigation, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
@@ -276,7 +277,14 @@ const voix = new Voix({
 let trajet: { s: Sautiller; t: number; tenir: () => void } | null = null
 let lacet = 0
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
-const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: new Sautiller(points, VIF, 0.03), t: 0, tenir } })
+// Plume contourne ce qui est solide dans les lieux visibles (navigation.ts, contourner : règle des traversées du 22/12).
+const solidesDe = new WeakMap<Decor, ReturnType<typeof solidesSous>>()
+const obstacles = () => [...decors.values()].filter((x) => x.groupe.visible).flatMap((x) => {
+  let l = solidesDe.get(x)
+  if (!l) solidesDe.set(x, (l = solidesSous([...x.T.meubles.values()].map((o) => o.racine))))
+  return l
+})
+const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: new Sautiller(contourner(points, obstacles()), VIF, 0.03), t: 0, tenir } })
 function poserPlume(p: Vector3, l: number): void {
   plume.racine.position.copy(p)
   lacet = l
