@@ -216,6 +216,7 @@ export class Personnage {
     this.id = fiche.id
     this.racine.name = 'perso:' + fiche.id
     this.racine.userData.sonde = { nom: fiche.id, genre: 'perso' }          // src/sonde.ts
+    this.racine.userData.personnage = () => this                              // src/ecart.ts (une fonction : une copie de la racine ne la garde pas)
     this.racine.add(scene)
     scene.updateMatrixWorld(true)
     let peau: SkinnedMesh | undefined

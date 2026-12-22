@@ -116,6 +116,7 @@ import { ecrire as ecrireSur, Lecture } from './lire'
 import { ajouter as ajouterDecor, animer as animerDecor, cachables as cachablesDecor, lever, lire as lireDecor, placer as placerDecor, sorties as sortiesDecor, type Decor as DecorDecl, type Pose } from './decor'
 import { solidesSous } from './solides'
 import { arrivee, contourner, depart, jalonner, lireLieu, Navigation, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
+import { ecarter, recul as pourParler } from './ecart'
 import { octets, rendu } from './rendu'
 import { avantLaCasquette } from './vestiaire'
 import { separerArbres } from './arbres'
@@ -592,7 +593,9 @@ const obstacles = () => [...decors.values()].filter((x) => x.groupe.visible).fla
   return l
 }).concat(theatre?.objets.groupe.visible && etat.lieu === 'village.place' ? (solidesTheatre ??= solidesSous([theatre.objets.estrade])) : [])
 let solidesTheatre: ReturnType<typeof solidesSous> | null = null
-const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: enRoute(contourner(points, obstacles()), plume, viePlume, { vole: !decor?.interieur }), t: 0, tenir } })
+/** Ceux qui sont là, sauf Plume : aucun trajet ne finit contre eux (src/ecart.ts). */
+const autour = () => [...(decor?.gens.values() ?? [])].map((g) => g.b).filter((b) => b !== plume && b.racine.visible)
+const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: enRoute(contourner(ecarter(points, plume, autour()), obstacles()), plume, viePlume, { vole: !decor?.interieur }), t: 0, tenir } })
 function poserPlume(p: Vector3, l: number): void {
   plume.racine.position.copy(p)
   lacet = l
@@ -2195,6 +2198,9 @@ function devant(o: { racine: Object3D } | undefined, recul = 0.45, depuis?: Vect
 /** Plume va devant une chose touchée (le premier objet d'une chose touchable), en petits sauts. */
 async function allerVers(n: number, t: Touchable, recul = 0.45): Promise<void> {
   const nom = t.objets?.[0]?.split('#')[0]
+  // Quelqu'un : de quoi se parler sans se coller, selon la carrure des deux (Jérémie, 22/12 : « ils sont trop près »).
+  const g = nom?.startsWith('perso:') ? corpsDe(nom.slice(6)) : null
+  if (g) recul = Math.max(recul, pourParler(plume, g))
   const depart0 = plume.racine.position.clone().setY(0)
   const sol = ([x, z]: [number, number]) => new Vector3(x, 0, z)
   // Les passages du lieu (un portillon) : pour aller à l'objet, et pour repartir d'auprès d'un autre objet.
@@ -2423,7 +2429,7 @@ function poussiere(p: Vector3): void {
  *  scène de la casquette (sonde, 22/12 : 11 cm). */
 async function allerPresDeBarnabe(n: number, recul: number): Promise<void> {
   const salle = new Vector3(ici.plume[0], 0, ici.plume[1] + 0.12), b = corpsDe('barnabe')!
-  const but = devant(b, recul, salle)!
+  const but = devant(b, Math.max(recul, pourParler(plume, b)), salle)!
   await sautiller(jalonner([plume.racine.position.clone().setY(0), ...(plume.racine.position.distanceTo(but) > 0.4 ? [salle] : []), but], 0.36))
   encore(n)
   const c = b.racine.getWorldPosition(new Vector3())
