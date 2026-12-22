@@ -3268,3 +3268,13 @@ Critique du jeu : les grottes, le bateau des loutres et les deux lettres de la r
 - Propre à la scène : panneau et sentier des grottes. Le plus coûteux : placer ce sentier dans une rive déjà pleine.
 - Le sentier des grottes ne s'ouvre qu'après la dispute (avant, la vue de l'arrivée le laisse hors de l'image au téléphone).
 - Robots : `jouer-pont --voie GR` (sentier des grottes) et `--voie PO` (le port) ; allers et retours dans `jouer-suite`.
+
+### Le tas de fagots et la voie jamais sondée (22/12, retour de Jérémie : « rentre complètement dans les fagots du barrage »)
+
+- **Une voie du jeu non jouée sous la sonde n'est pas contrôlée.** Au pont, la sonde n'avait suivi que la voie A (Augustin) :
+  en voie B, Plume traversait le tas de fagots (9,6 cm) et Brindille mettait la tête dans ce qu'elle poussait. Une page à
+  plusieurs voies se sonde voie par voie (`SONDE=… jouer-pont.cjs --voie B`).
+- **Celui qui pousse se tient derrière la chose, à une distance mesurée** (`DEVANT`, barrage-plan.ts : du milieu du nageur au
+  milieu de la chose, selon le sens de poussée) ; s'il change de sens, il fait d'abord le tour.
+- **Un vol stationnaire se place à l'air libre** : Margot planait sous le toit de l'abri de la halte, la tête dans le nid.
+- Propre à la scène : le passage devant le tas (`DEVANT_LE_TAS`, pont.ts).
