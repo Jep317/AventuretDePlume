@@ -224,6 +224,7 @@ function brancherPoste(): void {
 
 async function veille(): Promise<void> {
   attente = 'occupe'
+  scene?.farces?.(false)
   jouer('partir-en-veille')
   await derouler()
   const w = waiting(H, etat, ctx)!
@@ -251,6 +252,8 @@ async function veille(): Promise<void> {
 async function auPoste(): Promise<void> {
   attente = 'poste'
   await scene?.regler({ ...reglage('village.poste'), vue: 'plan' })
+  // L'enfant a la main : les farces de la poste s'ouvrent (lot F5) ; elles se ferment dès qu'on part en veille.
+  scene?.farces?.(true)
 }
 
 // ─── Le matin : les nouvelles à la poste, puis chaque lieu tel que la nuit l'a laissé ───────────────

@@ -25,6 +25,9 @@ export interface Scene {
   geste?(sur: string): Promise<string>
   /** Qui parle (null : personne) : la page anime sa bouche ou un petit geste. */
   parle?(qui: string | null): void
+  /** L'enfant a-t-il la main (la poste, entre deux veilles) ? Les farces du lieu ne s'ouvrent qu'alors (lot F5 des farces :
+   *  jamais pendant une veille, un défi, ni le noir). Sans appel, elles restent fermées. */
+  farces?(ouvertes: boolean): void
   /** Ce que la page du moteur écoute (la poste : un portrait posé, la porte touchée). */
   surPlacer?: (aide: string, lieu: string | null) => boolean
   surPorte?: () => void

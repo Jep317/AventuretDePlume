@@ -2074,3 +2074,27 @@ marrante ». Le grenier (21/12) puis l'aire de jeux de la rue : deuxième fois, 
 - **Vérifié sans rien changer à l'écran** : grenier (8 farces × 5 instants) et rue (repos, 3 instants) identiques au
   pixel près avant et après le passage au commun.
 
+
+#### Les farces de la nuit de tempête (lot F5, 22/12)
+
+À la poste quartier général (`qg.html`, objets `atelier/objets/_qg_farces.py`, anims `src/qg-farces.ts`, déclarées dans
+`scene/qg.decor.json`) : la **bougie** du comptoir vacille au courant d'air et manque de s'éteindre ; le **parapluie** qui
+sèche par terre est soulevé, tourne, sa toile se retourne ; le **chapeau de pluie** quitte la patère, fait un tour dans la
+pièce et revient ; le **volet** du dehors, entrouvert, claque contre la fenêtre puis le vent le rouvre ; le **seau** sous la
+fuite reçoit une goutte de temps en temps, et une grosse « gloup » qui éclabousse quand on le touche.
+- **Où l'enfant a la main, la nuit** : seulement à la poste, entre deux veilles (poser les portraits, partir). Les farces
+  n'y vont pas ailleurs : pendant une veille il y a un geste (le nœud, le volet, la lanterne), le matin se déroule seul.
+  On met les farces là où l'enfant a du temps libre, pas dans chaque lieu.
+- **Scène pilotée** (`src/pilote.ts`) : `scene.farces(ouvertes)` : la page du moteur dit quand l'enfant a la main
+  (`nuit.ts` : ouvertes dans `auPoste`, fermées au départ en veille). Sans cet appel, fermées. La page ferme aussi
+  pendant une réplique (`parle`), une lecture de près, un portrait tenu, et quand Margot est dans la pièce.
+- **Utiles déclarés** : la porte et le grand plan sont dans `utiles` du décor (le contrôle des 30 cm les voit).
+- **Placer pour les deux vues du téléphone** : pilotée, la poste n'a que deux vues (le plan, la porte) ; chaque farce est
+  visible dans l'une d'elles (le volet par la fenêtre du plan, le reste côté porte). Vérifié en capture.
+- **Ce qui est dehors se voit par la fenêtre seulement de biais** : le volet a dû être presque fermé (31°) pour se voir de
+  la vue du plan ; le vent (et Margot qui entre) l'ouvre davantage (`pousse`), hors du chemin de Margot.
+- *Généralisé* : `jet`, `jaillir` exportés de farces.ts (gouttes du seau). `claquer` (volet) et `vaciller` resteront
+  ici jusqu'au deuxième usage (le store de la boulangerie, le volet de l'auberge du lot F2 : alors dans ANIMS).
+- *Propre à la scène* : la fuite du seau (une goutte du plafond), le chapeau qui fait le tour de la pièce.
+- *Robot* : `jouer-nuit.cjs` touche les farces de la poste à l'arrivée (au plan, puis vers la porte ; souris ou `--doigt`),
+  vérifie qu'aucun portrait n'est posé ni la porte touchée, puis qu'elles sont fermées pendant le choix du lieu.

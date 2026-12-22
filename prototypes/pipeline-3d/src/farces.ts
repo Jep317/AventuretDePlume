@@ -146,8 +146,9 @@ export interface Anim {
 }
 
 // Les effets : des gouttes (ou de la farine) qui jaillissent, un rond sur l'eau qui s'élargit.
-interface Jet { m: Mesh[]; dir: Vector3[]; rond: Mesh | null }
-function jet(f: Vive, n: number, couleur: string, rayon: number, rond: boolean): Jet {
+export interface Jet { m: Mesh[]; dir: Vector3[]; rond: Mesh | null }
+/** Un jet de gouttes (ou de farine) préparé au montage d'une anim : `n` grains de `rayon`, et un rond sur l'eau si `rond`. */
+export function jet(f: Vive, n: number, couleur: string, rayon: number, rond: boolean): Jet {
   const mat = new MeshBasicMaterial({ color: couleur, transparent: true, depthWrite: false, opacity: 0 })
   const m = Array.from({ length: n }, () => { const x = new Mesh(new SphereGeometry(rayon, 6, 4), mat); x.visible = false; f.ou.add(x); return x })
   const dir = m.map((_, i) => { const a = (i / n) * Math.PI * 2 * 2.618; return new Vector3(Math.cos(a) * (0.4 + (i % 3) * 0.2), 1, Math.sin(a) * (0.4 + (i % 4) * 0.15)) })
@@ -161,7 +162,7 @@ function jet(f: Vive, n: number, couleur: string, rayon: number, rond: boolean):
   return { m, dir, rond: r }
 }
 /** Montre un jet `w` secondes après son départ, en `p` (repère du lieu), de taille `s`. */
-function jaillir(j: Jet, p: Vector3, w: number, s = 1): void {
+export function jaillir(j: Jet, p: Vector3, w: number, s = 1): void {
   const on = w >= 0 && w < 0.9
   const mat = j.m[0].material as MeshBasicMaterial
   mat.opacity = on ? 0.9 * (1 - w / 0.9) : 0

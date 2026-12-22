@@ -7,6 +7,9 @@
 //     d'avance ; à la souris, ce qu'on survole s'éclaire un peu (règle de Jérémie, 21/12).
 //   - Lire de près : un mot d'aide (bande de liège) ou un petit mot d'appel (src/lire.ts).
 //   - Margot entre par la fenêtre (les battants s'ouvrent dans un coup de vent), reste en l'air, repart.
+//   - Les farces de la nuit (lot F5, src/qg-farces.ts) : bougie, parapluie, chapeau, volet, seau sous la fuite ; pour le
+//     plaisir, seulement quand l'enfant a la main (pilotée : entre deux veilles), jamais pendant une réplique, une
+//     lecture, un portrait tenu ni quand Margot est là. L'utile (portraits, plan, porte) est cherché d'abord.
 // Rien ne décide ici qui va où : ce sera le moteur (lot TM) ; la page dit seulement où chaque portrait est posé.
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import {
@@ -22,6 +25,8 @@ import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau
 import { Vivant, vivre } from './vie'
 import { EnVol } from './voler'
 import { aLEcran, PILOTEE, piloter } from './pilote'
+import { farcesOuvertes, lireFarces, monterFarces } from './farces'
+import { ANIMS_NUIT } from './qg-farces'
 import TRI from '../scene/tri.json'
 import POSTE from '../scene/poste.decor.json'
 import QG from '../scene/qg.decor.json'
@@ -146,6 +151,16 @@ function deplacer(p: Pion, dt: number, t: number): void {
   p.o.position.z = p.t < 1 ? p.o.position.z : p.vers.z + (pris ? 0.025 : 0)
 }
 
+// ─── Les farces de la nuit (lot F5) : déclarées dans qg.decor.json, animées par src/qg-farces.ts ─────────────────────
+// La flamme de la bougie brille d'elle-même (un matériau sans lumière : le survol des farces ne l'éteint pas).
+M('bougie.flamme').racine.traverse((m) => { const x = m as Mesh; if (x.isMesh) x.material = new MeshBasicMaterial({ map: (x.material as MeshStandardMaterial).map, color: '#FFE2A0' }) })
+let ventFarces = 0
+const farces = monterFarces((id) => T.meubles.get(id), R.monde, lireFarces(QG), { anims: ANIMS_NUIT, vent: () => ventFarces })
+/** La page du moteur dit quand l'enfant a la main (entre deux veilles) ; la page d'essai, toujours. */
+let mainLibre = !PILOTEE
+let quiParle: string | null = null
+const farcesLibres = () => farcesOuvertes({ parle: !!quiParle, defi: !$('#lecture-pres').hidden, geste: !!choisi, ailleurs: !mainLibre || margotLa })
+
 // ─── Ce qui se touche : les portraits, les lieux, les cases, les mots ────────────────────────────────────────────────
 interface Cible { nom: string; zone: Mesh; lueur: Mesh }
 const cibles: Cible[] = Object.entries(plan.fiche.zones!).map(([nom, z]) => {
@@ -194,7 +209,10 @@ function survoler(): void {
     porteSurvolee = surPorte
     porte.racine.traverse((m) => { const mat = (m as Mesh).material as MeshStandardMaterial | undefined; if (mat?.emissive) mat.emissive.set(surPorte ? '#2A1E0C' : '#000000') })
   }
-  canvas.style.cursor = (s && (s.pion || cibles.some((c) => c.lueur.visible))) || surPorte ? 'pointer' : ''
+  // Une farce, seulement si rien d'utile n'est sous la souris.
+  const farce = !s && !surPorte && farcesLibres() && farces.survoler(rayon)
+  if (!farce) farces.survoler(null)
+  canvas.style.cursor = (s && (s.pion || cibles.some((c) => c.lueur.visible))) || surPorte || farce ? 'pointer' : ''
 }
 /** Ce que fait un toucher : rend un nom pour le journal (et le robot). */
 const porte = M('porte')
@@ -236,9 +254,11 @@ canvas.addEventListener('pointerup', async (e) => {
   appuiCanvas = null
   if (!a || Math.hypot(e.clientX - a.x, e.clientY - a.y) > 12) return
   versRayon(e.clientX, e.clientY)
-  const quoi = await toucher()
+  const libre = farcesLibres()                 // avant le toucher : un portrait tenu (un geste) n'ouvre pas les farces
+  let quoi = await toucher()
+  if (quoi === 'rien' && libre) { const fa = farces.toucher(rayon); if (fa) quoi = `farce : ${fa}` }
   journal.push(quoi)
-  if (quoi !== 'rien') $('#quoi').textContent = quoi.startsWith('pris') ? `${pions.find((p) => quoi.endsWith(p.id))!.nom} : où va-t-il ?` : VUES[vueCourante][1]
+  if (quoi !== 'rien' && !quoi.startsWith('farce')) $('#quoi').textContent = quoi.startsWith('pris') ? `${pions.find((p) => quoi.endsWith(p.id))!.nom} : où va-t-il ?` : VUES[vueCourante][1]
 })
 $('#j-ai-lu').onclick = () => void lecture.revenir()
 $('#rendre').onclick = () => { for (const p of pions) p.lieu = null; choisi = null; ranger() }
@@ -357,6 +377,10 @@ function poser(t: number, dt: number): void {
   }
   for (const p of pions) deplacer(p, dt, t)
   animer(poses, t)
+  // Le vent des farces : les rafales de la nuit ; quand Margot est là, le volet est poussé grand ouvert (hors de son chemin).
+  const ventVise = margotLa || margot.racine.visible ? 1 : estNuit ? Math.max(0, Math.sin(t * 0.55)) ** 3 : 0
+  ventFarces += (ventVise - ventFarces) * Math.min(1, dt * 3)
+  farces.image(t, dt)
   battre(t, dt)
   if (estNuit) pluie.image(dt, Math.max(0, Math.sin(t * 0.55)) * 0.8 + 0.3)
   eclairer(t)
@@ -399,6 +423,8 @@ function ecran(nom: string): [number, number] | null {
 }
 declare global { interface Window { essai: unknown } }
 window.essai = {
+  /** Avance l'image de `s` secondes (horloge figée en `x` : pas d'éclair), sans rendre (pour les captures des farces). */
+  avancer(s: number, x = 3) { R.renderer.setAnimationLoop(null); for (let i = 0; i < Math.round(s * 30); i++) poser(x, 1 / 30) },
   voir(x: number, vue: string) { R.renderer.setAnimationLoop(null); if (vue) cadrer(vue); for (let i = 0; i < 30; i++) poser(x, 1 / 30); R.renderer.render(R.monde, R.camera) },
   camera(px: number, py: number, pz: number, tx: number, ty: number, tz: number) { R.cadrer([px, py, pz, tx, ty, tz]); R.renderer.render(R.monde, R.camera) },
   option(o: string, on: boolean) { if (o === 'nuit') nuit(on); if (o === 'margot') { margot.racine.visible = on; margot.racine.position.set(-1.2, 1.18, 0.05); vol.planer() } if (o === 'ouvert') ouvrirVers = ouverture = on ? 1.15 : 0 },
@@ -408,6 +434,11 @@ window.essai = {
   margot: () => margotEntre(),
   etat: () => ({ nuit: estNuit, choisi: choisi?.id ?? null, lieux: Object.fromEntries(pions.map((p) => [p.id, p.lieu])), immobiles: pions.every((p) => p.t >= 1), lecture: !$('#lecture-pres').hidden, margot: margotLa, ouverture, journal }),
   visibles: () => poses.filter((p) => p.o.racine.visible).map((p) => p.d.id ?? p.d.objet),
+  /** Les farces (lot F5, outils/farces-robot.cjs) : noms, jouées, ouvertes ; où toucher chacune ; les choses utiles et leur place. */
+  farces: () => ({ noms: farces.noms, jouees: farces.jouees(), ouvertes: farcesLibres() }),
+  ouFarce: (nom: string) => { const p = farces.milieu(nom).project(R.camera); if (Math.abs(p.x) > 0.95 || Math.abs(p.y) > 0.95 || p.z > 1) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
+  poses: () => Object.fromEntries(([['porte', porte.racine], ['plan', plan.racine], ...pions.map((p) => [`pion.${p.id}`, p.o.racine])] as [string, Object3D][]).map(([n, o]) => [n, o.getWorldPosition(new Vector3()).toArray().map((x) => x.toFixed(3)).join()])),
+  jouerFarce: (nom: string) => farces.jouer(nom),
 }
 
 // ─── La nuit jouée (lot TJ) : la page pilotée par nuit.html, qui tient le moteur ─────────────────────────────────────
@@ -459,7 +490,8 @@ if (PILOTEE) {
       else if (montre.startsWith('au matin')) { cadrer('large'); await pause(2.4) }
       else await pause(1.4)
     },
-    parle(qui) { if (qui === 'plume') void viePlume.jouer('oui', 0.7) },
+    parle(qui) { quiParle = qui; if (qui === 'plume') void viePlume.jouer('oui', 0.7) },
+    farces(on) { mainLibre = on; if (!on) farces.survoler(null) },
     etat: () => (window.essai as { etat(): unknown }).etat(),
     ecran: (nom) => nom === 'porte' ? aLEcran(porte.racine.localToWorld(new Vector3(0, 1.0, 0)), R.camera, canvas) : ecran(nom),
   })

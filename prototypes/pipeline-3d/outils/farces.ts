@@ -17,7 +17,7 @@ import { Tableau, type DefTableau, type Objet } from '../src/tableau'
 import { disque, racine } from './ressources'
 
 // Les animations propres à un lieu (elles sont dans le code de sa page) : leur nom suffit ici.
-const PROPRES: Record<string, string[]> = { 'grenier.decor.json': ['araignee', 'chauve-souris', 'toupie', 'cubes'] }
+const PROPRES: Record<string, string[]> = { 'grenier.decor.json': ['araignee', 'chauve-souris', 'toupie', 'cubes'], 'qg.decor.json': ['vaciller', 'retourner', 'emporter', 'claquer', 'fuite'] }
 
 const lireJson = (p: string) => JSON.parse(readFileSync(racine(p), 'utf8'))
 const cleDe = (lieu: string) => (lieu.startsWith('port.') ? 'quai' : lieu.slice(lieu.indexOf('.') + 1).replace('rue-de-mirabou', 'rue'))
