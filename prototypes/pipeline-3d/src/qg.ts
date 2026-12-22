@@ -11,6 +11,7 @@
 //     plaisir, seulement quand l'enfant a la main (pilotée : entre deux veilles), jamais pendant une réplique, une
 //     lecture, un portrait tenu ni quand Margot est là. L'utile (portraits, plan, porte) est cherché d'abord.
 // Rien ne décide ici qui va où : ce sera le moteur (lot TM) ; la page dit seulement où chaque portrait est posé.
+import { tonner } from './ambiance'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import {
   AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, Color, DirectionalLight, LineBasicMaterial, LineSegments,
@@ -324,7 +325,7 @@ $('#nuit').onclick = () => nuit(!estNuit)
 $('#eclair').onclick = () => { eclairA = horloge }
 const matDehors = (dehors.racine.getObjectByProperty('isMesh', true) as Mesh | undefined)?.material as MeshStandardMaterial | undefined
 function eclairer(t: number): void {
-  if (estNuit && t > prochainEclair) { eclairA = t; prochainEclair = t + 7 + ((t * 7.3) % 6) }
+  if (estNuit && t > prochainEclair) { eclairA = t; tonner(true); prochainEclair = t + 7 + ((t * 7.3) % 6) }
   const a = t - eclairA
   // Deux coups brefs, le second plus fort.
   const k = eclairA < 0 ? 0 : a < 0.08 ? 0.6 : a < 0.16 ? 0 : a < 0.3 ? 1 : a < 0.6 ? Math.max(0, 1 - (a - 0.3) / 0.3) * 0.5 : 0
