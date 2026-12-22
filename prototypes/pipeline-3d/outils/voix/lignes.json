@@ -6329,5 +6329,216 @@
   },
   "exag": 0.59,
   "cfg": 0.55
+ },
+ {
+  "qui": "ondine",
+  "texte": "Bien sûr ! Je navigue partout, j’ouvrirai l’œil.",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.63,
+  "cfg": 0.54
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Deux lettres pour l’autre rive. Garde-les bien au sec.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "bourru, tend les deux lettres"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.43,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Voilà l’autre rive ! Où habitent les gens de mes deux lettres ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "C’est loin, là-haut, et le soir va tomber. J’irai un autre jour.",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "La petite aiguille montre l’heure. La grande, tout en haut, dit que c’est l’heure pile.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "capitaine",
+  "texte": "Je ne dormais pas. Je comptais les vagues.",
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "pris en faute, digne"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.48,
+  "cfg": 0.3
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Hmpf. … Pas mal.",
+  "emotion": {
+   "nom": "colere",
+   "force": 1,
+   "nuance": "bougon, un compliment caché"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Je ne boude pas. Je réfléchis.",
+  "emotion": {
+   "nom": "colere",
+   "force": 1,
+   "nuance": "bougon, digne"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "margot",
+  "texte": "Une nouvelle ! Une nouvelle ! … Ah non, c’est un nuage.",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "puis déçue d’un coup"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.95,
+  "cfg": 0.5
+ },
+ {
+  "qui": "margot",
+  "texte": "C’est une catastrophe ! … Il manque une miette sur le quai.",
+  "emotion": {
+   "nom": "peur",
+   "force": 2,
+   "nuance": "exagère tout, pour rire"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "capitaine",
+  "texte": "Il y a si longtemps… quand j’étais jeune… J’avais déjà cette casquette.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "se perd dans ses souvenirs"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.48,
+  "cfg": 0.3
+ },
+ {
+  "qui": "rosalie",
+  "texte": "Je goûte, c’est pour vérifier. Encore une, pour bien vérifier.",
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.71,
+  "cfg": 0.42
+ },
+ {
+  "qui": "augustin",
+  "texte": "Un, deux, trois, quatre… Lino ! Où est Lino ?",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "compte ses enfants sur ses doigts"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.61,
+  "cfg": 0.55
+ },
+ {
+  "qui": "lino",
+  "texte": "Ce n’est pas moi. C’est la confiture.",
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "les doigts collants"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "lucien",
+  "texte": "Bonjour ! … Ou bonsoir ? Quelle heure est-il ?",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "mal réveillé"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.55,
+  "cfg": 0.3
+ },
+ {
+  "qui": "hector",
+  "texte": "Enfin ! Ce caillou est droit.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "très sérieux pour une chose minuscule"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "berenice",
+  "texte": "Mes lunettes ? Je les cherche depuis ce matin.",
+  "emotion": {
+   "nom": "malice",
+   "force": 1,
+   "nuance": "rit doucement"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.63,
+  "cfg": 0.44
+ },
+ {
+  "qui": "copeau",
+  "texte": "Hm.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "un seul mot"
+  },
+  "lot": "/tmp/l9.json",
+  "exag": 0.43,
+  "cfg": 0.3
  }
 ]

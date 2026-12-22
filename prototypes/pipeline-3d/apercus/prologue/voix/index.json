@@ -7195,5 +7195,166 @@
    "force": 1,
    "nuance": "bourru"
   }
+ },
+ "70bd0519": {
+  "qui": "ondine",
+  "texte": "Bien sûr ! Je navigue partout, j’ouvrirai l’œil.",
+  "fichier": "70bd0519.mp3",
+  "sim": 1.0,
+  "entendu": "Bien sûr, je navigue partout, j'ouvrirai l'œil.",
+  "duree": 3.78,
+  "exag": 0.63,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "6c0e30fc": {
+  "qui": "barnabe",
+  "texte": "Deux lettres pour l’autre rive. Garde-les bien au sec.",
+  "fichier": "6c0e30fc.mp3",
+  "sim": 0.91,
+  "entendu": "Deux lettres pour l'autre rive, gardez-les bien au sec.",
+  "duree": 3.48,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "bourru, tend les deux lettres"
+  }
+ },
+ "3abf1d01": {
+  "qui": "plume",
+  "texte": "Voilà l’autre rive ! Où habitent les gens de mes deux lettres ?",
+  "fichier": "3abf1d01.mp3",
+  "sim": 0.92,
+  "entendu": "Voilà l'autre rive, où habite les gens de mes deux lettres.",
+  "duree": 4.6,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "0c91a4b2": {
+  "qui": "plume",
+  "texte": "C’est loin, là-haut, et le soir va tomber. J’irai un autre jour.",
+  "fichier": "0c91a4b2.mp3",
+  "sim": 1.0,
+  "entendu": "C'est loin là-haut et le soir va tomber.  J'irai un autre jour.",
+  "duree": 3.6,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  }
+ },
+ "bcda9816": {
+  "qui": "plume",
+  "texte": "La petite aiguille montre l’heure. La grande, tout en haut, dit que c’est l’heure pile.",
+  "fichier": "bcda9816.mp3",
+  "sim": 0.91,
+  "entendu": "La petite aiguille montre l'heure, la grande, tout en haut, dit que c'est leur pile.",
+  "duree": 5.12,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "aa96272c": {
+  "qui": "capitaine",
+  "texte": "Je ne dormais pas. Je comptais les vagues.",
+  "fichier": "aa96272c.mp3",
+  "sim": 1.0,
+  "entendu": "Je ne dormais pas. Je comptais les vagues.",
+  "duree": 4.12,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "pris en faute, digne"
+  }
+ },
+ "eff8d8fb": {
+  "qui": "barnabe",
+  "texte": "Hmpf. … Pas mal.",
+  "fichier": "eff8d8fb.mp3",
+  "sim": 0.67,
+  "entendu": "Hmm, pas mal.",
+  "duree": 1.88,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "colere",
+   "force": 1,
+   "nuance": "bougon, un compliment caché"
+  }
+ },
+ "2ef9b6ff": {
+  "qui": "barnabe",
+  "texte": "Je ne boude pas. Je réfléchis.",
+  "fichier": "2ef9b6ff.mp3",
+  "sim": 0.83,
+  "entendu": "Je ne boute pas. Je réfléchis.",
+  "duree": 3.0,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "colere",
+   "force": 1,
+   "nuance": "bougon, digne"
+  }
+ },
+ "f53265ae": {
+  "qui": "margot",
+  "texte": "Une nouvelle ! Une nouvelle ! … Ah non, c’est un nuage.",
+  "fichier": "f53265ae.mp3",
+  "sim": 1.0,
+  "entendu": "Une nouvelle, une nouvelle.  Ah non, c'est un nuage.",
+  "duree": 3.92,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "puis déçue d’un coup"
+  }
+ },
+ "aec938ad": {
+  "qui": "margot",
+  "texte": "C’est une catastrophe ! … Il manque une miette sur le quai.",
+  "fichier": "aec938ad.mp3",
+  "sim": 1.0,
+  "entendu": "C'est une catastrophe. Il manque une miette sur le quai.",
+  "duree": 3.12,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "peur",
+   "force": 2,
+   "nuance": "exagère tout, pour rire"
+  }
+ },
+ "9eff618e": {
+  "qui": "capitaine",
+  "texte": "Il y a si longtemps… quand j’étais jeune… J’avais déjà cette casquette.",
+  "fichier": "9eff618e.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a si longtemps, quand j'étais jeune, j'avais déjà cette casquette.",
+  "duree": 5.48,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "se perd dans ses souvenirs"
+  }
  }
 }
