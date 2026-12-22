@@ -3,7 +3,7 @@
 from personnages.rongeur import rongeur
 
 
-def decrire(vrai=False):
+def decrire(vrai=True):
     return rongeur('mila', 'Mila', vrai=vrai, espece='souris', k=0.78, chapeau='noeud',
                    couleurs=dict(fur='#B5AAA0', furDark='#857A70', habit='#EE8FA8', habitDeep='#CF6A86', motif='#FFFFFF',
                                  chapeau='#D93A4A', chapeauDeep='#A82434'),

@@ -7,7 +7,7 @@
 from personnages.rongeur import rongeur
 
 
-def decrire(vrai=False):
+def decrire(vrai=True):
     p = rongeur('pepin', 'Pépin', vrai=vrai, espece='herisson', gestes=('timide', 'flute', 'cacher'), k=0.62, main=0.72,
                 aisance=dict(pencher_ecart=0.42, timide_pli=0.8, timide_ecart=0.25, derriere=0.4), tete=1.15, jambes=0.95, ventre=0.86,
                 museau=0.85, grands_yeux=1.1, sourire=0.55, sourcils=0.3, oreilles=1.0, outil='flute',

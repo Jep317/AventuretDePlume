@@ -6,7 +6,7 @@
 from personnages.rongeur import rongeur
 
 
-def decrire(vrai=False):
+def decrire(vrai=True):
     p = rongeur('moka', 'Moka', vrai=vrai, espece='ecureuil', gestes=('applaudir', 'rire'), k=0.7, tete=1.06, sourire=0.7,
                 sourcils=0.3, grands_yeux=1.1,
                 chapeau='bandeau',

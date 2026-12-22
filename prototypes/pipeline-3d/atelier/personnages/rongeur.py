@@ -45,7 +45,7 @@ from fabrique.ouvrage import Personnage
 def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=0.8, ecran=None,
             tete=1.0, jambes=1.0, ventre=1.0, oreilles=1.0, main=None, sourire=0.6, paupiere=1.0, aisance=None,
             museau=1.0, grands_yeux=1.0, sourcils=0.2, sourcil_haut=(0.0, 0.0), gestes=(),
-            cornes=0.0, barbiche=False, lunettes=False, clochette=False, vrai=False, bouche=None):
+            cornes=0.0, barbiche=False, lunettes=False, clochette=False, vrai=True, bouche=None):
     souris = espece in ('souris', 'mulot')
     mulot = espece == 'mulot'
     loir = espece == 'loir'
@@ -82,7 +82,7 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
     MAIN = dict(xs=[km * -0.031, 0, km * 0.031], y=km * 0.072, len=[km * 0.034, km * 0.03], r=km * 0.0135, open=[0.1, 0.08], closed=[1.0, 1.15], splay=0.2,
                 thumb=dict(x=km * 0.042, y=km * 0.022, z=km * 0.005, len=km * 0.032))
 
-    p = Personnage(ident + ('vrai' if vrai else ''), nom, voxel=0.004 * min(1.0, km / 0.92))
+    p = Personnage(ident, nom, voxel=0.004 * min(1.0, km / 0.92))
     base = dict(fur='#A8A29C', furDark='#7E7770', cream='#F3E6D6', nose='#E58A98', pink='#F2AFB5', earIn='#F2AFB5',
                 ink='#2D2330', eye='#FFFDF6', iris='#3A2A20', irisLight='#6A4A36', pupil='#100A08', bouche='#7A3333',
                 habit='#E7849A', habitDeep='#C9637B', motif='#FFFFFF', col='#FFFFFF', echarpe='#F2C542', echarpeDeep='#D9A21E',

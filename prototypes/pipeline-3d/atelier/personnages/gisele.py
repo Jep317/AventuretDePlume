@@ -6,7 +6,7 @@
 from personnages.rongeur import rongeur
 
 
-def decrire(vrai=False):
+def decrire(vrai=True):
     p = rongeur('gisele', 'Gisèle', vrai=vrai, espece='chevre', gestes=('expliquer', 'applaudir'), k=0.92, tete=0.95, ventre=1.0,
                 museau=1.0, grands_yeux=0.95, sourire=0.6, sourcils=0.25, cornes=1.0, barbiche=True,
                 chapeau='bandeau',

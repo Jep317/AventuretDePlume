@@ -6,7 +6,7 @@
 from personnages.rongeur import rongeur
 
 
-def decrire(vrai=False):
+def decrire(vrai=True):
     p = rongeur('chevrette', 'Chevrette', vrai=vrai, espece='chevre', gestes=('hourra', 'rire'), k=0.62, main=0.72,
                 aisance=dict(pencher_ecart=0.2, timide_pli=0.8, timide_ecart=0.25), tete=1.18, jambes=0.95, ventre=0.86,
                 museau=0.8, grands_yeux=1.12, sourire=0.8, sourcils=0.2, oreilles=0.9, cornes=0.35, clochette=True,

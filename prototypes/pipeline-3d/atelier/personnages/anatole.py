@@ -7,7 +7,7 @@
 from personnages.rongeur import rongeur
 
 
-def decrire(vrai=False):
+def decrire(vrai=True):
     p = rongeur('anatole', 'Professeur Anatole', vrai=vrai, espece='marmotte', gestes=('expliquer',), k=0.88, tete=1.0, ventre=1.0,
                 museau=1.0, grands_yeux=0.95, paupiere=0.78, sourire=0.55, sourcils=0.3, lunettes=True,
                 chapeau='bonnet_nuit',

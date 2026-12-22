@@ -1,6 +1,7 @@
 // Avant / après des visages à vraie bouche (fabrique/bouche.py) : un personnage du jeu à gauche, le même avec son
 // nouveau visage (modèle d'essai <nom>vrai) à droite, la même émotion en même temps. Les modèles se lisent un par un.
 // PAGES=comparer-visages npx vite build → dist-lien/ (la page et ses fichiers à côté).
+// Les modèles d'essai sont retirés du dépôt une fois validés (rongeurs et chèvres : 22/12) : en refaire avant de rouvrir la page.
 // `window.photo(...)` : une image fixe d'un seul visage, pour les planches (outils/planche-visages.cjs).
 import { Box3, Color, PerspectiveCamera, Vector3 } from 'three'
 import { octets, rendu } from './rendu'

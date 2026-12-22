@@ -4,7 +4,7 @@
 from personnages.rongeur import rongeur
 
 
-def decrire(vrai=False):
+def decrire(vrai=True):
     p = rongeur('leo', 'Léo', vrai=vrai, espece='mulot', gestes=('expliquer', 'applaudir'), k=0.64, main=0.72, tete=1.08, jambes=1.1, ventre=0.85, sourire=0.4, sourcils=0.0, sourcil_haut=(-0.004, -0.004),
                 aisance=dict(pencher_bras=0.75, incliner=0.3, pencher_ecart=0.3),
                 chapeau='beret',

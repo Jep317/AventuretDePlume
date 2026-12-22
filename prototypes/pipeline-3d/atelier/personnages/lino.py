@@ -4,7 +4,7 @@
 from personnages.rongeur import rongeur
 
 
-def decrire(vrai=False):
+def decrire(vrai=True):
     p = rongeur('lino', 'Lino', vrai=vrai, espece='mulot', gestes=('rire', 'applaudir'), k=0.44, main=0.54, tete=1.2, jambes=0.92, sourire=0.9, aisance=dict(accroupi=0.26), sourcils=0.05, sourcil_haut=(0.012, -0.002), museau=0.95,
                 chapeau='epi',
                 couleurs=dict(fur='#BC8047', furDark='#8A5A33', cream='#F6F0E6', nose='#DE8590',
