@@ -4,7 +4,7 @@
 // sacoche, on touche Gisèle), son petit mot pour Rosalie (lu avec Plume), et la pomme de Lucie posée sur la pierre
 // plate : Chevrette la croque et donne sa clochette (bêtes à l'abri), ou redescend d'un bond et remonte en riant.
 // Sorties : la forêt des Murmures (en bas), le sentier de crête vers l'observatoire (PROPOSÉ par le moteur, à l'ouest).
-// LES BÊTES DE GISÈLE (brebis ou chèvres : Jérémie choisit) ne sont pas encore faites : l'étable fermée dit qu'elles
+// LES BÊTES DE GISÈLE (des brebis, choix de Jérémie le 22/12) ne sont pas encore faites : l'étable fermée dit qu'elles
 // sont à l'abri ; l'enclos reste vide en attendant (place prête : la terrasse de l'enclos).
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'

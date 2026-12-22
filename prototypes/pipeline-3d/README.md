@@ -2897,3 +2897,10 @@ partout », « Pépin très bien ».
   traverse le toit. Le reculer ou le rapetisser (place, l'arbre derrière la maison du port).
 - *Pépin* : flûte, boule, un œil, puis il bondit en boule dans la bouche noire du tronc (un disque : il y disparaît, rien
   à creuser). Rien ne pousse devant la bouche (`courPepin`, murmures-monde.ts).
+
+
+#### Choix de Jérémie sur la journée là-haut (22/12 matin)
+- Le retour à la poste attend la pomme de Lucie : tant qu'elle est dans la sacoche, Plume le dit (MO16a à l'alpage, MO16b ailleurs : « Je retourne à l'alpage, pour Chevrette »), et la relance redit cette consigne. Sans pomme, rien ne change.
+- Le sentier de crête alpage ↔ observatoire est gardé.
+- Les bêtes de Gisèle sont des brebis (longue-vue de la halte et nouvelles de Margot corrigées ; l'id de connaissance `chevres.a-l-abri` est gardé pour ne pas casser les parties). Les pages qui embarquent le moteur seront reconstruites à la réunion dans ★.
+- Piège du robot : la caméra glisse encore vers la vue large quand il cherche une sortie ; il attend maintenant jusqu'à 4 s qu'elle entre dans l'image avant de conclure.
