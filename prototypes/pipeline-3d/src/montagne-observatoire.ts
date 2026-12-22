@@ -70,7 +70,7 @@ const PLACES: Record<string, Place> = {
   devantAnatole: [0.15, -0.2, Math.PI],
 }
 // Les pancartes que Chevrette mélange ici aussi (jeu annexe 24), une fois celles de l'alpage rangées.
-const pancartes = new Pancartes(R, 'montagne.observatoire', { banc: [-4.7, 3.1, 0.2], miroirs: [5.7, 2.5, -0.2], lunette: [2.6, -0.5, 0], escalier: [0.2, 4.2, 0] }, hauteur)
+const pancartes = new Pancartes(R, 'montagne.observatoire', { banc: [-6.3, 2.2, 0.3], miroirs: [5.7, 2.5, -0.2], lunette: [2.6, -0.5, 0], escalier: [0.2, 4.2, 0] }, hauteur)
 const VUES: Record<string, number[]> = {
   large: (LIEU as unknown as DeclLieu).vue,
   terrasse: [2.4, 1.6, 6.2, -0.8, 1.2, -2.6],
@@ -82,7 +82,7 @@ const VUES: Record<string, number[]> = {
   banc: [b0.position.x + 1.4, 1.3, b0.position.z + 2.6, b0.position.x - 0.5, 0.6, b0.position.z - 0.4],
   escalier: [6.8, 0.4, 10.6, 1.2, -0.6, 4.2],
   // Le ciel au-dessus du dôme (jeu annexe des étoiles) : la tour à droite, le ciel ouvert partout ailleurs.
-  ciel: [2.4, 1.3, 4.3, -4.2, 5.6, -3.7],
+  ciel: [2.4, 1.3, 4.3, -4.2, 4.9, -3.7],
   pancartes: [0.7, 5.6, 9.6, 0.5, 0, 1.0],
   anatole: [1.7, 1.15, 1.9, -0.1, 0.62, -1.0],
 }
@@ -185,7 +185,7 @@ L.piloter({
   async toucher(ids) {
     // Ce qu'il y a à faire sur la terrasse, sinon le plan large (les deux chemins : l'escalier, le sentier de crête).
     const terrasse = ['reveil', 'telescope', 'attendre:soir'].some((x) => ids.includes(x))
-    void L.voir(ids.includes('anatole') || ids.includes('annexe:etoiles') ? 'porte' : terrasse ? 'terrasse' : 'large', 1.4)
+    void L.voir(ids.includes('anatole') || ids.join() === 'annexe:etoiles' ? 'porte' : terrasse ? 'terrasse' : 'large', 1.4)
     return L.toucher(ids)
   },
   // ─── Le jeu annexe des étoiles (src/etoiles.ts ; la page de la montée le joue) ───

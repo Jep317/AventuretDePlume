@@ -10,7 +10,7 @@ import { estCiel, figureDe, HAUT, LARGE, TRACE_CIEL, type Figure } from './etoil
 
 const RAD = Math.PI / 180
 /** Où va la k-ième (0 : la dernière trouvée) : [écart au cap, hauteur], en degrés. Deux rangs, en quinconce. */
-const PLACES: [number, number][] = [[0, 18], [-23, 19], [23, 19], [-12, 30], [12, 30], [-35, 31], [35, 31], [0, 42], [-24, 43], [24, 43]]
+const PLACES: [number, number][] = [[0, 20], [24, 21], [12, 33], [-12, 33], [36, 33], [-24, 21], [-36, 33], [0, 45], [24, 45], [-24, 45]]
 /** La largeur d'une figure dans le ciel (degrés). */
 const TAILLE = 20
 

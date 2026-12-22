@@ -142,3 +142,4 @@ body:has(.annexe.etoiles) #outils, body:has(.annexe.panneaux) #outils { display:
 .annexe .choix-laine { display: flex; align-items: center; gap: 10px; padding: 4px 18px; min-width: 120px; justify-content: center; }
 .annexe .choix-laine.choisi { border-color: #3F8A4B; border-width: 4px; background: #F1FAEF; }
 .pastille { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(0, 0, 0, 0.2); }
+@media (max-height: 420px) { .annexe.laine .annexe-note { position: absolute; top: 7px; left: 112px; right: 12px; box-sizing: border-box; height: 44px; padding: 2px 10px; display: grid; place-items: center; line-height: 1.15; } .annexe.laine:has(.annexe-note:not([hidden])) .annexe-titre { visibility: hidden; } .annexe.laine .comptoir { min-height: 62px; } }

@@ -5,7 +5,7 @@
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { BoxGeometry, Group, IcosahedronGeometry, Mesh, MeshStandardMaterial, PlaneGeometry } from 'three'
 import { Camera } from './camera'
-import { hauteur } from './halte-relief'
+import { QUAI, solDeLaHalte as sol } from './halte-relief'
 import { monterHalte } from './halte-monde'
 import { LieuPilote, type Place } from './lieu-pilote'
 import type { DeclLieu } from './navigation'
@@ -33,9 +33,6 @@ const W = await monterHalte(R, res, (c) => PNG['../modele/' + c])
 W.M('train').racine.visible = false
 W.barometre('beau', true)
 const plume = W.T.persos.get('plume')!
-/** Le sol : le quai (et sa rampe), sinon le terrain (comme rive-est.ts). */
-const QUAI = { x0: -5, x1: 1, z0: -2.6, z1: -1.0, y: 0.32 }
-const sol = (x: number, z: number) => (x >= QUAI.x0 && x <= QUAI.x1 && z >= QUAI.z0 && z <= QUAI.z1 ? QUAI.y : hauteur(x, z))
 const LIEUX: Record<string, DeclLieu> = { 'riviere.rive-est': LIEU_HALTE as unknown as DeclLieu, 'foret.lisiere': LIEU_LISIERE as unknown as DeclLieu }
 const VUES: Record<string, number[]> = {
   large: (LIEU_HALTE as unknown as DeclLieu).vue,
@@ -61,7 +58,7 @@ let caisseDeLaine: Group
     R.monde.add(g)
     return g
   }
-  const pleine = caisse(-1.05, -1.72, 0.72, 0.36, 0.46, bois), panier = caisse(-0.42, -1.78, 0.42, 0.24, 0.36, sombre)
+  const pleine = caisse(-1.05, -1.9, 0.72, 0.36, 0.46, bois), panier = caisse(-0.42, -1.95, 0.42, 0.24, 0.36, sombre)
   const pelote = (g: Group, k: number, x: number, y: number, z: number) => { const o = new Mesh(boule, laines[k]); o.position.set(x, y, z); o.rotation.set(x * 9, y * 7, z * 5); g.add(o) }
   for (let i = 0; i < 15; i++) pelote(pleine, i % 3, -0.27 + (i % 5) * 0.135, 0.3 + ((i * 7) % 3) * 0.035, -0.14 + Math.floor(i / 5) * 0.14)
   for (let k = 0; k < 3; k++) { const g = new Group(); for (let i = 0; i < 3; i++) pelote(g, k, -0.12 + k * 0.12, 0.2 + (i % 2) * 0.03, -0.1 + i * 0.1); g.visible = false; panier.add(g); commande.push(g) }
@@ -72,7 +69,7 @@ let caisseDeLaine: Group
   caisseDeLaine = pleine
   for (const g of [pleine, panier]) g.traverse((o) => { if ((o as Mesh).isMesh) o.castShadow = o.receiveShadow = true })
 }
-const LAINE: Place = [-1.8, -1.35, 1.7], RAMPE: [number, number][] = [[2.2, -1.75], [1, -1.75]]
+const LAINE: Place = [-1.92, -1.22, 1.8], RAMPE: [number, number][] = [...(LIEU_HALTE as unknown as DeclLieu).acces!.station, [0.5, -1.15]]
 const L = new LieuPilote({ R, cam, plume, lieu: LIEUX['riviere.rive-est'], sol, M: (id) => (id === 'laine' ? ({ racine: caisseDeLaine, fiche: {} } as unknown as Objet) : W.T.meubles.get(id) ?? W.T.objets.get(id)), choses: { 'annexe:pelotes': { objets: ['laine'] } }, vues: VUES, image: (t, dt) => W.image(t, dt) })
 cam.poser(VUES.carrefour)
 L.poser(LIEU_HALTE.plume as Place)

@@ -6,7 +6,7 @@
 //   pelotes      la caisse de laine de la halte : une faute et ses aides, trois nombres, l'écharpe pour Anatole.
 // Chaque jeu tourne dans son onglet, en même temps que les autres.
 // Avant : PAGE=montagne, montagne-alpage, montagne-observatoire npx vite build (ou --dossier apercus/prologue).
-// Usage : [CHROMIUM=…] node outils/jouer-annexes-montagne.cjs [--jeu etoiles] [--dossier d] [--captures d] [--taille 1280x720]
+// Usage : [CHROMIUM=…] [SONDE=dossier] node outils/jouer-annexes-montagne.cjs [--jeu etoiles] [--dossier d] [--captures d] [--taille 1280x720]
 const { chromium } = require('playwright')
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path')
 const args = process.argv.slice(2)
@@ -140,6 +140,7 @@ async function ranger({ p }) {
   await Promise.all(Object.keys(JEUX).filter((j) => !args.includes('--jeu') || val('--jeu') === j).map(async (jeu) => {
     const debut = Date.now()
     const p = await (await b.newContext({ viewport: { width, height } })).newPage()
+    await require('./sonde.cjs')(p, `annexes-${jeu}`)
     const fautes = []; let n = 0
     p.setDefaultTimeout(60000); p.on('pageerror', (e) => fautes.push(e.message))
     const capture = (nom) => p.screenshot({ path: `${captures}/${jeu}-${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 82, type: 'jpeg' })

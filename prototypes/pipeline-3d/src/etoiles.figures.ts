@@ -66,12 +66,21 @@ export const estCiel = (t: unknown): t is string[] => Array.isArray(t) && t.ever
 export const TRACE_CIEL = 'etoiles'
 
 const ECART = 23
+/** La distance d'une place au trait le plus proche de la constellation : un piège posé sur le trait semblerait relié. */
+export function auTrait(f: Figure, x: number, y: number): number {
+  return Math.min(...f.points.slice(1).map(([bx, by], i) => {
+    const [ax, ay] = f.points[i], dx = bx - ax, dy = by - ay
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+    return Math.hypot(ax + t * dx - x, ay + t * dy - y)
+  }))
+}
 /** Où sont les trois étoiles en plus : loin des lettres du mot et l'une de l'autre, toujours aux mêmes places. */
 export function placesPieges(f: Figure): [number, number][] {
   const prises = [...f.points], places: [number, number][] = []
   for (let k = 0; k < f.pieges.length; k++) {
     let mieux: [number, number] = [0, 0], score = -1
     for (let x = 12; x <= 188; x += 8) for (let y = 12; y <= 90; y += 6) {
+      if (auTrait(f, x, y) < 13) continue
       const d = Math.min(...prises.map(([a, b]) => Math.hypot(a - x, b - y)))
       // Assez loin des autres, mais près de la figure : une étoile à l'écart se devinerait.
       const s = d < ECART + 3 ? d - 100 : -Math.abs(d - 34) - Math.abs(x - 100) * 0.05 + ((x * 7 + y * 13 + k * 29) % 11)
