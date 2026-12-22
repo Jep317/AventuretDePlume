@@ -1,5 +1,6 @@
 # La Plume du jeu des exercices : celle de l'aventure (plume.py), avec ses trois autres couleurs du vestiaire
 # (src/components/Plume.tsx, OWL_VARIANTS) et les gestes de caractère des mascottes. Rien d'autre ne change.
+# Son visage reste celui d'avant la vraie bouche : le jeu des exercices a ses propres expressions (src/trois).
 from personnages import plume
 
 TEINTES = dict(
@@ -9,9 +10,9 @@ TEINTES = dict(
 
 
 def decrire():
-    p = plume.decrire('plume_jeu')
+    p = plume.decrire('plume_jeu', vrai=False)
     for nom, t in TEINTES.items():
-        q = plume.decrire('plume_jeu', t)
+        q = plume.decrire('plume_jeu', t, vrai=False)
         p.tenues[nom] = {f.nom: f.color for f in q.parts()} | {c['nom']: c['paint'] for c in q.coques}
     p.expression('neutre', retouches=dict(sourire=0.4))
     p.pieces = []
