@@ -10,7 +10,7 @@ from personnages.mascotte import VISIBLE, bras, chaussons, finir, gabarit, musea
 ARC = ['rose', 'lilas', 'ciel', 'pomme', 'soleil']
 
 
-def decrire(vrai=False):
+def decrire(vrai=True):
     g = gabarit('paillette', 'Paillette', vrai, body='#F7F2FB', dark='#E3D6F2', snout='#F9DDE8', nostril='#D98CA8', hoof='#B79CF0', inner='#F4A6B8', ventre='#FFFFFF', cil='#2B2B3A', or_='#F7C948', orDeep='#E3AE2B',
                 rose='#F28AB2', lilas='#B79CF0', ciel='#8FD3F4', pomme='#A4D66E', soleil='#F7D038',
                 blanc='#FFFDF6', iris='#7B5CC4', irisLight='#A88BE8', pupil='#24173F', cheek='#F9B5C8', bouche='#8A3B2A')

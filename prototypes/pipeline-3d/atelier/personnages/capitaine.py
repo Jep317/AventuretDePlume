@@ -19,9 +19,9 @@ MAIN = dict(xs=[-0.031, 0, 0.031], y=0.072, len=[0.032, 0.028], r=0.0125, open=[
             thumb=dict(x=0.042, y=0.022, z=0.005, len=0.031))
 
 
-def decrire(vrai=False):
-    """vrai : le visage refait du 22/12 (vraie bouche, yeux rieurs, regard fâché) ; le modèle s'appelle alors capitainevrai."""
-    p = Personnage('capitainevrai' if vrai else 'capitaine', 'Capitaine Écaille')
+def decrire(vrai=True):
+    """vrai : le visage refait du 22/12 (vraie bouche, yeux rieurs, regard fâché). vrai=False : l'ancien visage."""
+    p = Personnage('capitaine', 'Capitaine Écaille')
     K = p.couleurs(fur='#8FAE6E', furDark='#6F8C52', cream='#ECDDA8', clair='#B9CC98', creamDeep='#C9B67C', nose='#4A5A36', ecaille='#8C6A3C', ecailleClair='#B08A52',
                    ecailleBord='#5C4426', navy='#24365E', navyDeep='#18284A', visiere='#1C1C22', or_='#E2B23C', blanc='#F4F2EA', pink='#E7A59A', ink='#2D2A24',
                    eye='#FFFDF6', iris='#4A3A1C', irisLight='#7A6232', pupil='#120C08', bouche='#7A3333')

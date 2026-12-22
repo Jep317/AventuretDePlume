@@ -17,9 +17,9 @@ from personnages.regards import LANGUE, bec_vrai, volets
 MAIN = dict(xs=[-0.037, 0, 0.037], y=0.055, len=[0.05, 0.042], r=0.0145, open=[0.06, 0.05], closed=[0.85, 0.9], splay=0.16, thumb=dict(x=0.05, y=0.02, z=0.002, len=0.04))
 
 
-def decrire(vrai=False):
-    """vrai : le visage refait du 22/12 (bec sur une langue, yeux rieurs, regard fâché) ; le modèle s'appelle alors hectorvrai."""
-    p = Personnage('hectorvrai' if vrai else 'hector', 'Hector')
+def decrire(vrai=True):
+    """vrai : le visage refait du 22/12 (bec sur une langue, yeux rieurs, regard fâché). vrai=False : l'ancien visage."""
+    p = Personnage('hector', 'Hector')
     K = p.couleurs(body='#8E9BAE', light='#AEB9C8', dark='#6F7C90', deep='#566276', tuft='#2B2D35', tuftLight='#4A4D58', face='#FCFCF9', belly='#F6F7F8',
                    bellyLight='#FFFFFF', scallop='#D9DEE5', tip='#3A3F4C', beak='#EFA83A', beakLight='#FFD27A', beakDark='#C98420', bouche='#8A3B2A',
                    spot='#EFA83A', head='#F8F9FA', headDeep='#E1E5EA', feet='#C9B45A', feetDark='#9C8A3C', iris='#6A4A1E', irisLight='#A07836', pupil='#1B1410',

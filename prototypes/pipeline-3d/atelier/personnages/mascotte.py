@@ -16,10 +16,10 @@ from personnages.regards import regards, volets
 VISIBLE = 0.066                                   # le rayon visible de l'œil, celui de Plume
 
 
-def gabarit(ident, nom, vrai=False, **couleurs):
+def gabarit(ident, nom, vrai=True, **couleurs):
     """Le squelette et les volumes de Plume : rend tout ce qu'il faut pour poser les formes.
-    vrai : le visage refait (vraie bouche ou bec sur une langue, yeux rieurs, regard fâché) ; le modèle s'appelle alors <ident>vrai."""
-    p = Personnage(ident + ('vrai' if vrai else ''), nom)
+    vrai : le visage refait (vraie bouche ou bec sur une langue, yeux rieurs, regard fâché). vrai=False : l'ancien visage."""
+    p = Personnage(ident, nom)
     p.depliage = 60.0         # à 78, le bras et le flanc se recouvraient dans l'image : des taches
     K = p.couleurs(**couleurs)
     M = p.bipede(cheville=0.03, hanche=(0.075, 0.085), cuisse=0.09, jambe=0.1, taille=0.13, cou=0.165, epaule=(0.205, 0.05), bras=0.16, avantbras=0.15,

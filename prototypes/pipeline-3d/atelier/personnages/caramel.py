@@ -6,7 +6,7 @@ from fabrique.base import SIDES, Bo, C, E, V, Yu, Zf, euler
 from personnages.mascotte import bras, chaussons, finir, gabarit, museau, tete, ventre_clair, yeux
 
 
-def decrire(vrai=False):
+def decrire(vrai=True):
     g = gabarit('caramel', 'Caramel', vrai, body='#E2C9A6', dark='#C9AD86', deep='#A98C64', cream='#FFF6EA', pink='#F4A6B8', nose='#E87D99', dent='#FFFFFF',
                 blanc='#FFFDF6', iris='#8A5426', irisLight='#B97A3E', pupil='#22160F', cheek='#F4A6B8', bouche='#8A3B2A')
     p, K, on = g.p, g.K, g.on

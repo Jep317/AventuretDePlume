@@ -3814,11 +3814,10 @@ ou vraie bouche, sept émotions, « Il parle », « De près », « Avec le corp
 - Les sourcils en arc de Plume penchent à l'envers de ceux de Barnabé : vérifier le signe de `penché` en image pour chaque personnage (dans le jeu, la colère de Plume a l'air inquiète et sa tristesse fâchée).
 - Deux fabrications en même temps avec le serveur de pages ouvert : la page se recharge au milieu des photos. Photographier l'une après l'autre.
 
-### Les visages des sept mascottes, de Margot, d'Hector et du Capitaine (essai du 22/12, en attente de Jérémie)
+### Les visages des sept mascottes, de Margot, d'Hector et du Capitaine (22/12, « Oui, tous »)
 
-Dix modèles d'essai `<nom>vrai`, à côté de ceux du jeu, **qui ne changent pas** (`decrire(vrai=True)` ; la fabrication
-habituelle garde `vrai=False`). Page avant / après : `PAGE=visages-tous npx vite build`, puis
-`npx tsx outils/mascottes.ts <dossier> <noms et nomsvrai>` pour poser les modèles dans `<dossier>/mascottes`.
+Les dix visages refaits sont ceux de l'aventure (`decrire(vrai=True)` par défaut ; `vrai=False` : l'ancien visage). La
+page avant / après et les modèles d'essai `<nom>vrai` ne sont plus dans le dépôt (commit e4b77dbc si l'on en a besoin).
 
 - **Commun** : `personnages/regards.py`. `regards(p, …)` donne les yeux et les sourcils des huit expressions, chacun
   ajoute sa bouche ; `bec_vrai` fait un bec dur qui s'ouvre sur une langue. `mascotte.bouche_vraie` fait la bouche des
@@ -3841,6 +3840,9 @@ habituelle garde `vrai=False`). Page avant / après : `PAGE=visages-tous npx vit
 sur cinq mascottes, la barbe sur trois. Pas regardés : monocle, lunettes en cœur, étoile, lune et de nuit ; un vrai
 téléphone ; les scènes de l'histoire.
 
-**Si Jérémie dit oui** : passer `vrai` par défaut et refabriquer sous les noms du jeu, refaire `outils/mascottes.ts`, la
-barbe de chaque mascotte à museau (liste `RETAILLES` de `src/vestiaire.ts`) et les images d'attente ; puis les modèles du
-jeu des exercices (`public/trois`), en gardant leurs teintes.
+**Après avoir refait un visage** : `outils/mascottes.ts` ; la barbe de chaque mascotte à museau (`fabriquer.py vestiaire
+beard <nom>`, puis `outils/vestiaire.ts apercus/prologue <nom>` ; liste `RETAILLES` de `src/vestiaire.ts`) ; les portraits
+(`outils/portraits.cjs`). La barbe touche un peu le buste dans certains mouvements, comme celle de Plume.
+
+**Reste** : les mascottes du jeu des exercices (`public/trois`) ont leurs propres modèles (158bvb 8c0f1db, avec leurs
+teintes) et gardent l'ancien visage.

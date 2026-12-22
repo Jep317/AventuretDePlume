@@ -11,7 +11,7 @@ from personnages.mascotte import VISIBLE, bouche_vraie, expressions, expressions
 MAIN = dict(xs=[-0.037, 0, 0.037], y=0.055, len=[0.042, 0.036], r=0.016, open=[0.06, 0.05], closed=[0.85, 0.9], splay=0.16, thumb=dict(x=0.05, y=0.01, z=0.002, len=0.044))
 
 
-def decrire(vrai=False):
+def decrire(vrai=True):
     g = gabarit('pistache', 'Pistache', vrai, body='#7CC35A', light='#97D476', dark='#5A9E43', face='#C4E8A6', snout='#D8F0C2', nostril='#4E8A3A',
                 belly='#FBE29A', bellyLight='#FFF0BE', stripe='#E7B85C', horn='#FFF1CC', hornDark='#E6CF95', spike='#F4956A', spikeDark='#DB7448',
                 blanc='#FFFDF6', iris='#C77D1A', irisLight='#EDAE4A', pupil='#22160F', rim='#4E8A3A', cheek='#F7A4A0', bouche='#8A3B2A')

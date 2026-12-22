@@ -6,7 +6,7 @@ from fabrique.base import SIDES, C, Cy, E, V, Yu
 from personnages.mascotte import bras, chaussons, finir, gabarit, museau, tete, tronc, yeux
 
 
-def decrire(vrai=False):
+def decrire(vrai=True):
     g = gabarit('boulon', 'Boulon', vrai, body='#9FB8CF', light='#B7CBDD', dark='#6F8BA6', deep='#58728C', visor='#E6EFF6', coral='#F28482', yellow='#F7C948', green='#8BCF4E',
                 blanc='#FFFDF6', iris='#2E86DE', irisLight='#6DB4F5', pupil='#1A2333', trait='#3D4E63', cheek='#F4B3AE', bouche='#3D4E63')
     p, K, on = g.p, g.K, g.on

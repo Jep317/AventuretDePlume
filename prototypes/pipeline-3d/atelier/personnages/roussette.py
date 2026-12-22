@@ -6,7 +6,7 @@ from fabrique.base import SIDES, C, E, V, Yu, Zf, euler
 from personnages.mascotte import bras, chaussons, finir, gabarit, museau, queue, tete, ventre_clair, yeux
 
 
-def decrire(vrai=False):
+def decrire(vrai=True):
     g = gabarit('roussette', 'Roussette', vrai, body='#EE8A3E', dark='#C9682A', cream='#FFF3E2', paw='#5A3A2A', nose='#3A2A22',
                 blanc='#FFFDF6', iris='#C77D1A', irisLight='#EDAE4A', pupil='#22160F', cheek='#F7A4A0', bouche='#8A3B2A')
     p, K, on = g.p, g.K, g.on

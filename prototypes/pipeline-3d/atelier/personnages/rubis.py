@@ -9,7 +9,7 @@ from personnages.mascotte import PLUMES, expressions, finir, gabarit, tete, tron
 from personnages.regards import bec_vrai
 
 
-def decrire(vrai=False):
+def decrire(vrai=True):
     g = gabarit('rubis', 'Rubis', vrai, body='#9A6B4A', light='#B5845F', dark='#7A5136', deep='#64412B', breast='#F26B4A', breastDark='#D95535', cream='#FFF3E2', beak='#3A2A22', beakLight='#6B5143', leg='#5A3A2A',
                 blanc='#FFFDF6', iris='#5A3A26', irisLight='#8A5F42', pupil='#120C08', cheek='#FFA58C', bouche='#8A3B2A')
     p, K, on = g.p, g.K, g.on
