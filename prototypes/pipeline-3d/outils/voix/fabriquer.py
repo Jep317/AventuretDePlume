@@ -69,6 +69,8 @@ for i, l in enumerate(lignes):
         segs, _ = asr.transcribe(a, language='fr', beam_size=3)
         lu = ' '.join(s.text for s in segs)
         sim = difflib.SequenceMatcher(None, norm(texte), norm(lu)).ratio()
+        # Une fin inventée (« Je suis tout mouillé ! Mofa ! ») passe sinon : le dernier mot entendu doit ressembler au dernier écrit.
+        if norm(lu) and difflib.SequenceMatcher(None, norm(texte)[-1], norm(lu)[-1]).ratio() < 0.5: sim = min(sim, 0.7)
         dur = wav.shape[-1] / tts.sr
         if not best or sim > best[0]: best = (sim, wav, lu, dur)
         if sim >= 0.85: break
