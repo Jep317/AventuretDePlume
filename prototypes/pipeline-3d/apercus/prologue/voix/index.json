@@ -5272,5 +5272,231 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "ded356e4": {
+  "qui": "plume",
+  "texte": "J’emporte la laine chez Gisèle, à l’alpage.",
+  "fichier": "ded356e4.mp3",
+  "sim": 0.89,
+  "entendu": "J'emporte la laine chez Giselle, à l'alpage.",
+  "duree": 2.68,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "6e8f232c": {
+  "qui": "plume",
+  "texte": "Prends des pelotes : un panier en contient dix.",
+  "fichier": "6e8f232c.mp3",
+  "sim": 0.88,
+  "entendu": "Prends des pelottes, un panier en contient dix.",
+  "duree": 2.52,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "938373e3": {
+  "qui": "plume",
+  "texte": "Il y a trop de pelotes. Tu peux en reposer.",
+  "fichier": "938373e3.mp3",
+  "sim": 0.9,
+  "entendu": "Il y a trop de pelottes. Tu peux en reposer.",
+  "duree": 3.72,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "99eaee0c": {
+  "qui": "plume",
+  "texte": "Il manque encore des pelotes.",
+  "fichier": "99eaee0c.mp3",
+  "sim": 0.8,
+  "entendu": "Il manque encore des purotes.",
+  "duree": 3.08,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "c34c3d00": {
+  "qui": "plume",
+  "texte": "C’est le bon nombre !",
+  "fichier": "c34c3d00.mp3",
+  "sim": 0.91,
+  "entendu": "C'est le bon nombre, NIN !",
+  "duree": 2.56,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "ddf14468": {
+  "qui": "plume",
+  "texte": "La laine peut attendre. Elle est bien au chaud.",
+  "fichier": "ddf14468.mp3",
+  "sim": 1.0,
+  "entendu": "La laine peut attendre. Elle est bien au chaud.",
+  "duree": 2.84,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "794179ac": {
+  "qui": "plume",
+  "texte": "La commande est prête ! Il reste un peu de laine pour une écharpe.",
+  "fichier": "794179ac.mp3",
+  "sim": 1.0,
+  "entendu": "La commande est prête. Il reste un peu de laine pour une écharpe.",
+  "duree": 4.4,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "a88c33c3": {
+  "qui": "plume",
+  "texte": "Oh ! Une caisse de laine, avec un mot de Gisèle.",
+  "fichier": "a88c33c3.mp3",
+  "sim": 0.9,
+  "entendu": "Oh, une caisse de laine, avec un mot de Giselle.",
+  "duree": 3.44,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "45e8b625": {
+  "qui": "plume",
+  "texte": "C’est sa commande de pelotes. On la prépare ?",
+  "fichier": "45e8b625.mp3",
+  "sim": 0.89,
+  "entendu": "C'est sa commande de pelote. On la prépare ?",
+  "duree": 3.48,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0d499332": {
+  "qui": "plume",
+  "texte": "Je lis le mot, puis je prends le bon nombre de pelotes.",
+  "fichier": "0d499332.mp3",
+  "sim": 0.67,
+  "entendu": "Je lis les mots, puis je prends le bon nombre d'étérates.",
+  "duree": 3.04,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "806d8205": {
+  "qui": "plume",
+  "texte": "La laine de Gisèle est toujours là. On prépare sa commande ?",
+  "fichier": "806d8205.mp3",
+  "sim": 0.91,
+  "entendu": "La laine de Giselle est toujours là. On prépare sa commande ?",
+  "duree": 4.32,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "2e34fb62": {
+  "qui": "hector",
+  "texte": "Il manque des mots dans le texte. C’est toi l’auteur !",
+  "fichier": "2e34fb62.mp3",
+  "sim": 1.0,
+  "entendu": "Il manque des mots dans le texte. C'est toi, l'auteur.",
+  "duree": 4.6,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  }
+ },
+ "e6223394": {
+  "qui": "mila",
+  "texte": "Bravo ! C’est Plume qui a tout écrit !",
+  "fichier": "e6223394.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo, c'est Plume qui a tout écrit.",
+  "duree": 3.72,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  }
+ },
+ "923eef8e": {
+  "qui": "hector",
+  "texte": "Merci, l’auteur. C’était parfaitement droit.",
+  "fichier": "923eef8e.mp3",
+  "sim": 1.0,
+  "entendu": "Merci, l'auteur. C'était parfaitement droit.",
+  "duree": 3.12,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "af12eef8": {
+  "qui": "hector",
+  "texte": "Voici le cahier de tes pièces. Laquelle jouons-nous ?",
+  "fichier": "af12eef8.mp3",
+  "sim": 1.0,
+  "entendu": "Voici le cahier de tes pièces, laquelle jouons-nous ?",
+  "duree": 4.52,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  }
+ },
+ "1b046d45": {
+  "qui": "hector",
+  "texte": "Écris : cheval.",
+  "fichier": "1b046d45.mp3",
+  "sim": 1.0,
+  "entendu": "Écris cheval",
+  "duree": 2.04,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "c4372ae3": {
+  "qui": "hector",
+  "texte": "Écris : chaud.",
+  "fichier": "c4372ae3.mp3",
+  "sim": 1.0,
+  "entendu": "Écris chaud.",
+  "duree": 1.36,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }

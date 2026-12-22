@@ -5750,5 +5750,384 @@
   "lot": "/tmp/l7.json",
   "exag": 0.69,
   "cfg": 0.52
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Hmpf. Qui frappe, par ce temps ?",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "bougon"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Bonsoir… Je m’appelle Bérénice. Il pleut jusque dans ma maison. Je peux m’abriter ici ?",
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "douce, trempée"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "C’est moi, petite chouette. Il pleut jusque dans ma maison… Je peux m’abriter ici ?",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "douce, trempée"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Entre, Bérénice. Mets-toi près du poêle.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "bourru, accueillant"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Je ne vois plus très bien. Alors j’écoute… Et cette nuit, je peux aider.",
+  "emotion": {
+   "nom": "determination",
+   "force": 1,
+   "nuance": "douce"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "augustin",
+  "texte": "Hum. Je suis encore fâché. Mais une tempête, c’est une tempête.",
+  "emotion": {
+   "nom": "colere",
+   "force": 1,
+   "nuance": "bourru, de bonne volonté"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.63,
+  "cfg": 0.54
+ },
+ {
+  "qui": "margot",
+  "texte": "Une nouvelle ! Une nouvelle ! Lis vite, je repars !",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "essoufflée"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.69,
+  "cfg": 0.57
+ },
+ {
+  "qui": "margot",
+  "texte": "Encore une nouvelle ! Elle est toute mouillée. Moi aussi !",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "essoufflée, drôle"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.69,
+  "cfg": 0.57
+ },
+ {
+  "qui": "margot",
+  "texte": "Dernière nouvelle ! Dernière nouvelle ! … Atchoum !",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "enrhumée, drôle"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.64,
+  "cfg": 0.59
+ },
+ {
+  "qui": "capitaine",
+  "texte": "Doucement, petite… Une corde, ça se respecte.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "lent, sûr de lui"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.48,
+  "cfg": 0.3
+ },
+ {
+  "qui": "hector",
+  "texte": "Je ne sais pas trop faire ça… Mais je reste avec toi.",
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "de bonne volonté"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Je ne sais pas trop faire ça… Mais je reste avec toi.",
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "de bonne volonté"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "augustin",
+  "texte": "Je ne sais pas trop faire ça… Mais je reste avec toi.",
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "de bonne volonté"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.56,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Il n’y a personne… Alors je fais de mon mieux !",
+  "emotion": {
+   "nom": "determination",
+   "force": 2,
+   "nuance": "un peu seule"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "hector",
+  "texte": "D’ici, j’attrape le volet. Et je reste très digne.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "digne, trempé"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Écoute… Le volet grince. Il est juste là.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "écoute, la main en cornet"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "capitaine",
+  "texte": "Je ne sais pas trop faire ça… Mais je reste avec toi.",
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "de bonne volonté"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.48,
+  "cfg": 0.3
+ },
+ {
+  "qui": "augustin",
+  "texte": "Un, deux, trois… Tirez !",
+  "emotion": {
+   "nom": "determination",
+   "force": 3
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.66,
+  "cfg": 0.53
+ },
+ {
+  "qui": "margot",
+  "texte": "Là-haut aussi, ça souffle ! Et je n’ai que deux ailes. Je préviens qui ?",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.69,
+  "cfg": 0.57
+ },
+ {
+  "qui": "margot",
+  "texte": "J’y vole ! J’y vole !",
+  "emotion": {
+   "nom": "determination",
+   "force": 3,
+   "nuance": "file déjà"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.74,
+  "cfg": 0.56
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Écoute… Le vent s’en va. Moi aussi, je rentre.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "écoute, puis sourit"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Tout le monde est parti ? Ferme la porte à clé, Plume. Et au lit.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "bougon, fatigué"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Qu’est-ce qui est arrêté ?",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "curieuse"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "hector",
+  "texte": "L’horloge de la gare s’est arrêtée ! Je ne sais plus l’heure. C’est affreux.",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 3,
+   "nuance": "catastrophé, très digne"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.58,
+  "cfg": 0.45
+ },
+ {
+  "qui": "ondine",
+  "texte": "Mon bateau est resté au ponton, parce que la corde était bien attachée !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "soulagée"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.75,
+  "cfg": 0.51
+ },
+ {
+  "qui": "ondine",
+  "texte": "Mon bateau est parti tout seul, parce que la corde a glissé. On le retrouvera !",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "vite courageuse"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.56,
+  "cfg": 0.55
+ },
+ {
+  "qui": "rosalie",
+  "texte": "Ma farine est au sec, parce que le volet a tenu. Le gâteau de la fête est sauvé !",
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.95,
+  "cfg": 0.35
+ },
+ {
+  "qui": "rosalie",
+  "texte": "Ma farine est mouillée, parce que le volet s’est ouvert. J’inventerai un autre gâteau !",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "courageuse"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.64,
+  "cfg": 0.44
+ },
+ {
+  "qui": "margot",
+  "texte": "Là-haut, les brebis sont à l’abri, parce que Gisèle les a rentrées à temps !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "margot",
+  "texte": "Chevrette s’est échappée, parce que je n’ai pas pu prévenir Gisèle ! Elle saute sur les rochers !",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "bavarde, exagère"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.69,
+  "cfg": 0.57
+ },
+ {
+  "qui": "margot",
+  "texte": "Les miroirs du professeur sont entiers, parce qu’il les a couverts à temps !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "margot",
+  "texte": "Des miroirs se sont fêlés, parce que je n’ai pas pu prévenir le professeur. Mais les éclats brillent partout !",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "puis émerveillée"
+  },
+  "lot": "/tmp/l8.json",
+  "exag": 0.64,
+  "cfg": 0.59
  }
 ]
