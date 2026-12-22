@@ -6248,5 +6248,146 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "f3588268": {
+  "qui": "plume",
+  "texte": "Je peux me promener sous les arbres.",
+  "fichier": "f3588268.mp3",
+  "sim": 1.0,
+  "entendu": "Je peux me promener sous les arbres.",
+  "duree": 2.6,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "a796ffce": {
+  "qui": "plume",
+  "texte": "Je peux m’asseoir sur le banc, jusqu’au soir.",
+  "fichier": "a796ffce.mp3",
+  "sim": 0.9,
+  "entendu": "Je peux m'asseoir sur le dent jusqu'au soir.",
+  "duree": 2.64,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "2c75fec2": {
+  "qui": "plume",
+  "texte": "Là-bas, ma lettre est déjà donnée. Je prends l’autre chemin.",
+  "fichier": "2c75fec2.mp3",
+  "sim": 1.0,
+  "entendu": "Là-bas, ma lettre est déjà donnée. Je prends l'autre chemin.",
+  "duree": 3.76,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e2588d24": {
+  "qui": "plume",
+  "texte": "Ce chemin monte tout en haut. D’abord, mes lettres !",
+  "fichier": "e2588d24.mp3",
+  "sim": 1.0,
+  "entendu": "Ce chemin monte tout en haut. D'abord, mes lettres.",
+  "duree": 3.0,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4b538ece": {
+  "qui": "plume",
+  "texte": "Je pars vers le barrage des castors ?",
+  "fichier": "4b538ece.mp3",
+  "sim": 1.0,
+  "entendu": "Je pars vers le barrage des castors.",
+  "duree": 2.4,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e6c918c1": {
+  "qui": "hector",
+  "texte": "D’abord, il faut un héros. Lis les cartes, et choisis.",
+  "fichier": "e6c918c1.mp3",
+  "sim": 0.82,
+  "entendu": "D'abord, il faut un héros, lier les cartes et choisir.",
+  "duree": 4.04,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "232f88a2": {
+  "qui": "hector",
+  "texte": "Et où est-on ?",
+  "fichier": "232f88a2.mp3",
+  "sim": 1.0,
+  "entendu": "Et où est-on ?",
+  "duree": 1.12,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "46dcaee2": {
+  "qui": "hector",
+  "texte": "Il faut un problème. Sans problème, pas d’histoire !",
+  "fichier": "46dcaee2.mp3",
+  "sim": 1.0,
+  "entendu": "Il faut un problème, sans problème, pas d'histoire.",
+  "duree": 4.8,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1,
+   "nuance": "solennel"
+  }
+ },
+ "46b8d631": {
+  "qui": "hector",
+  "texte": "Et comment ça finit ?",
+  "fichier": "46b8d631.mp3",
+  "sim": 1.0,
+  "entendu": "et comment ça finit.",
+  "duree": 1.36,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "eff403a3": {
+  "qui": "hector",
+  "texte": "Voilà ton histoire. Relis-la, puis nous la jouerons.",
+  "fichier": "eff403a3.mp3",
+  "sim": 0.78,
+  "entendu": "Voilà ton histoire.  Relis là, puis nous l'ajourons.",
+  "duree": 4.52,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
  }
 }
