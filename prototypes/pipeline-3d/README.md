@@ -3285,7 +3285,7 @@ Voie B (`src/pont.ts`, `src/barrage-plan.ts`). Les poutres que Firmin et Augusti
 (`emporterLesPoutres`) : Brindille prend celle d'Augustin, Copeau celle de Firmin, la berge reste vide derrière eux. Au
 barrage, les deux remontent la grosse poutre (`remonter`), puis hissent en trois coups deux moitiés de chemin sur les
 pieux (`poserChemin`, objets `barrage_chemin` et `barrage_chemin_moitie`). La passerelle magique en aval n'existe plus ;
-l'identifiant `passerelle` (moteur, parties gardées, nuit) et les répliques n'ont pas changé.
+l'identifiant `passerelle` (moteur, parties gardées, nuit) n'a pas changé ; les textes à l'écran disent « le barrage ».
 
 - **Après une voie finie, la page doit savoir de quel côté est Plume.** Le moteur la met rive est, donc « aller rive est »
   n'est plus proposé : la page concluait que le passage était fermé et la ramenait au pont, côté départ, puis lui faisait

@@ -2051,7 +2051,7 @@ const pontPraticable = () => monde.repare || monde.pietons
 /** De l'autre rive à celle-ci (ou l'inverse) sans le pont : dans le noir, par chez les castors. */
 async function parChezLesCastors([x, z, lacet]: [number, number, number], vue: string): Promise<void> {
   await fondu(1)
-  await intertitre('Plume passe par la passerelle des castors.')
+  await intertitre('Plume passe sur le barrage des castors.')
   ambiance('riviere.rive-ouest')
   amener('plume', 'riviere.rive-ouest', auSol(x, z), lacet)
   cam.poser(VUES[vue])
@@ -2103,7 +2103,7 @@ async function carrefour(): Promise<string> {
     const v = await auBoutDuPont()
     if (v === 'chemin:est' || v === 'dos:firmin') return v
   }
-  await revenirAuPont(auBout && ici === 'riviere.hutte' ? ['Plume repasse par la passerelle des castors.'] : [])
+  await revenirAuPont(auBout && ici === 'riviere.hutte' ? ['Plume repasse sur le barrage des castors.'] : [])
   const t: Touchable[] = []
   // Arrivée revue (21/12) : Augustin, Firmin ou le tas de poutres = s'approcher de la dispute (la première fois), puis
   // le choix annoncé en boutons écrits tant qu'une voie reste à choisir. Plus de voie choisie sans le savoir.
@@ -2483,7 +2483,7 @@ async function finir(enTrain = false): Promise<void> {
   if (!enTrain) await attendre(1.2)
   const fini = enTrain ? 'Le petit train a passé la rivière !' : etat.faits.radeau === 'au-ponton' && etat.faits['pont.etat'] !== 'repare' && !etat.faits.passerelle ? 'Le radeau des écureuils a traversé !'
     : etat.faits['voisins.reconcilies'] ? 'Augustin et Firmin sont réconciliés !'
-    : etat.faits['pont.etat'] === 'repare' ? 'Le pont est réparé !' : 'La passerelle des castors tient bon !'
+    : etat.faits['pont.etat'] === 'repare' ? 'Le pont est réparé !' : 'Le barrage des castors tient bon !'
   if (ENCHAINE) { await fondu(1); return signalerFin({ vers: 'rive-est', arrivee, ...pourLaSuite(), ...(enTrain ? { train: '1' } : {}) }) }
   $('#fin p').textContent = fini
   $('#fin').hidden = false
