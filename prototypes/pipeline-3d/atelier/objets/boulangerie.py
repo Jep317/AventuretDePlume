@@ -11,6 +11,7 @@ import numpy as np
 from fabrique.base import Bo, C, Cy, E, T, V, Rx, Ry, Rz
 from fabrique.ouvrage import Objet
 from objets._quai import bandes, lattes
+from objets._village import repeignable
 
 LX = 1.7                            # demi-largeur de la maison
 PROF = 1.7                          # profondeur
@@ -258,6 +259,10 @@ def maison(id='boulangerie', nom='La boulangerie', nuit=False):
     o.zone('porte', ((px0 + px1) / 2, ph / 2, 0.02), ((px1 - px0) / 2 + 0.04, ph / 2, 0.08))
     o.zone('fenetre', (fc, (fy0 + fy1) / 2 - 0.1, REBORD['z'] / 2), ((fx1 - fx0) / 2 + 0.06, (fy1 - fy0) / 2 + 0.12, REBORD['z'] / 2 + 0.08))
     o.place('plume', (fc + 0.05, 0.55), np.pi, y=0.0)          # devant la fenêtre de la cuisine, face au rebord, au sol
+    if not nuit:                                                # le jeu « Mirabou en couleurs » la repeint (src/peindre.ts)
+        repeignable(o, {'mur': K['mur'], 'volet': K['boiserie'], 'porte': K['boiserie']},
+                    [('facade', 'mur'), ('etage', 'mur'), ('etage', 'volet'), ('volet', 'volet'), ('cadre_vitrine', 'volet'),
+                     ('cadre_cuisine', 'volet'), ('porte', 'porte'), ('cadre_porte', 'porte')], tol=0.06)
     return o
 
 

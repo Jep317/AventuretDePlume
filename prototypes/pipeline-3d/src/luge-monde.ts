@@ -17,9 +17,13 @@ import { ecartDe, hauteur, MER_Y, milieu, neige, NEIGE, piste, ruisseauX, SOMMET
 import { hexton, ton } from './matieres'
 import { bosquet, bruit, rochers, semer, surMaillage, terrain, touffes } from './relief'
 import type { Rendu } from './rendu'
+import type { Habitant } from './facades.textes'
+import { Facades } from './peindre'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 
 /** Les maisons du village, autour de sa place : [modèle, x, z (depuis la place), tournée de]. */
+/** Celles qu'on reconnaît d'en haut : repeintes par l'enfant (jeu annexe 4), elles le sont ici aussi (src/peindre.ts). */
+const CHEZ: Record<string, Habitant> = { 'maison.0': 'mila', 'maison.1': 'lucien', 'maison.2': 'hector', 'maison.4': 'milo', 'maison.8': 'lucie' }
 const MAISONS: [string, number, number, number][] = [
   ['rue_maison_a', -15, 5, 0.35], ['rue_maison_b', -8.5, -3, 0.12], ['rue_maison_c', -1, -6, 0], ['place_poste', 7, -4, -0.15], ['rue_maison_a', 14.5, 2, -0.4],
   ['rue_maison_c', -22, -5, 0.5], ['rue_maison_b', 21, -5, -0.3], ['rue_maison_a', 4, -15, 0.1], ['rue_maison_b', -12, -14, 0.2],
@@ -81,6 +85,7 @@ export async function monterLuge(R: Rendu, res: Ressources, png: (c: string) => 
   const T = await Tableau.monter(def, res)
   const M = (id: string) => { const o = T.meubles.get(id); if (!o) throw new Error(`pas de meuble « ${id} »`); return o }
   await R.habiller(T, png)
+  await new Facades().monter(T, CHEZ, (f) => R.image(png(`objets/${f}`)))
   const groupe = new Group()
   groupe.name = 'luge.monde'
   R.monde.add(groupe)
