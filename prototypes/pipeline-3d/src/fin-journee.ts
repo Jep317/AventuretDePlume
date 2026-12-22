@@ -10,17 +10,25 @@ import { annexes, type Trace } from './annexes'
 import { CASES, estTrouvaille, ranger, TROUVAILLES, trouvaillesDe, type Trouvaille } from './carnet'
 import { FIN_DE, GEMMES_POUR_TOI, LA_CASQUETTE, LE_CARNET, type Journee } from './fin-journee.textes'
 import type { Etat } from '../../../src/adventure/noyau/types'
+import { selonLeHeros } from './attente'
+import { HEROS } from './heros'
 import { chapeauDuJeu, CASQUETTE_RECUE } from './vestiaire'
 import { bouton, element } from './panneau'
 import { GEMME } from './payer'
 import { dessin, COFFRE } from './fin-journee.dessins'
-import imageTournee from './attente/fin-tournee.webp'
-import imageNuit from './attente/fin-nuit.webp'
-import imageLaHaut from './attente/fin-la-haut.webp'
+import plumeTournee from './attente/fin-tournee.webp'
+import sansTournee from './attente/mascottes/fin-tournee.webp'
+import plumeNuit from './attente/fin-nuit.webp'
+import sansNuit from './attente/mascottes/fin-nuit.webp'
+import plumeLaHaut from './attente/fin-la-haut.webp'
+import sansLaHaut from './attente/mascottes/fin-la-haut.webp'
 import imageCasquette from './attente/casquette.webp'
 
 /** Combien de gemmes pour chaque journée (la première : la récompense `fin-du-prologue` des fiches). */
 export const GEMMES_DE: Record<Journee, number> = { tournee: 10, nuit: 15, 'la-haut': 20 }
+const imageTournee = selonLeHeros(plumeTournee, sansTournee)
+const imageNuit = selonLeHeros(plumeNuit, sansNuit)
+const imageLaHaut = selonLeHeros(plumeLaHaut, sansLaHaut)
 const IMAGES: Record<Journee, string> = { tournee: imageTournee, nuit: imageNuit, 'la-haut': imageLaHaut }
 const estCarnet = (t: Trace): t is Trouvaille[] => Array.isArray(t) && t.every(estTrouvaille)
 
@@ -71,7 +79,7 @@ export async function finDeJournee(o: OptionsFin): Promise<void> {
     if (o.jour === 'tournee') {
       // La casquette : notée comme reçue (le vestiaire du jeu l'y prend), avec le chapeau que Plume portait alors :
       // elle le remplace dans l'aventure, jusqu'à ce que l'enfant en choisisse un autre (src/vestiaire.ts).
-      if (!annexes.vu(CASQUETTE_RECUE)) annexes.noter('chapeau', await chapeauDuJeu('plume'))
+      if (!annexes.vu(CASQUETTE_RECUE)) annexes.noter('chapeau', await chapeauDuJeu(HEROS))
       annexes.voir(CASQUETTE_RECUE)
       const c = element('img', 'fj-casquette')
       c.src = imageCasquette

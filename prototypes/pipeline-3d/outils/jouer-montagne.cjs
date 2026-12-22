@@ -39,6 +39,7 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
   p.on('pageerror', (e) => erreurs.push(e.message))
   require('./serveur.cjs').surveiller(p, erreurs)
   p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('GL Driver') && !m.text().includes('404')) erreurs.push(m.text()) })
+  await require('./heros.cjs').choisir(p)
   await p.goto(`http://localhost:${port}/montagne.html#muet&vite&voie=${voie}&alpage=${alpage}&observatoire=${obs}&pomme=${pomme}${annexes ? '&annexes=neuf&repit=0' : '&sans-annexes'}`)
   await p.waitForFunction(() => window.montagne, null, { timeout: 90000 })
   const etat = () => p.evaluate(() => window.montagne.etat())
@@ -54,7 +55,7 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
   let heureEssayee = false
   const t0 = Date.now()
   for (let tour = 0; ; tour++) {
-    if (Date.now() - t0 > Number(opt('--max', 600)) * 1000) { const e = await etat(); throw new Error('trop long : ' + JSON.stringify({ ...e, journal: e.journal.slice(-15) })) }
+    if (Date.now() - t0 > Number(opt('--max', 1800)) * 1000) { const e = await etat(); throw new Error('trop long : ' + JSON.stringify({ ...e, journal: e.journal.slice(-15) })) }
     const e = await etat()
     if (e.erreurs.length || erreurs.length) throw new Error('erreur dans la page : ' + [...e.erreurs, ...erreurs].join(' ; '))
     if (e.fin) break

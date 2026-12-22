@@ -9,7 +9,10 @@
 // Le format est relu avec méfiance (une vieille version, une main curieuse) : ce qui ne se lit pas vaut « pas de partie »,
 // ou « le tableau depuis son début ». Un tableau d'après un lien plus récent garde sa place par sa PAGE, pas son rang.
 
-export const CLE_REPRISE = 'plume.aventure.reprise.essai'
+import { HEROS, ROLE } from './heros'
+
+// Une partie PAR MASCOTTE (choix de Jérémie, 22/12) : la clé de Plume est celle d'avant, chaque mascotte a la sienne.
+export const CLE_REPRISE = 'plume.aventure.reprise.essai' + (HEROS === ROLE ? '' : '.' + HEROS)
 export const VERSION_REPRISE = 1
 
 /** Un tableau tel que jouer.ts l'enchaîne. */

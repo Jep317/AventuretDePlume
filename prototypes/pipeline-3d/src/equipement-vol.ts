@@ -1,10 +1,11 @@
 // Un équipement de vol sur le dos (commun, 22/12) : de petites ailes, ou un sac à fusée. Il s'accroche à l'ancre « dos »
 // que l'atelier écrit dans la fiche de chaque personnage : n'importe quel animal de l'aventure peut le porter, sans pièce
 // taillée pour lui. Il s'anime d'après le vol en cours (vie.ts, PoseVol) ; c'est l'envolée commune (envolee.ts) qui le déplace.
-import { ConeGeometry, CylinderGeometry, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Shape, SphereGeometry, TorusGeometry } from 'three'
+import { ConeGeometry, CylinderGeometry, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Shape, SphereGeometry, TorusGeometry, Vector3 } from 'three'
 import type { Personnage } from './personnage'
 import type { EquipementVol, PoseVol, Vivant } from './vie'
 
+const HAUT = new Vector3(0, 1, 0)
 export type Equipement = 'ailes' | 'fusee'
 const mat = (color: string, roughness = 0.8) => new MeshStandardMaterial({ color, roughness })
 
@@ -81,4 +82,28 @@ export function equiper(b: Personnage, vie: Vivant, genre: Equipement): () => vo
   image(null, 0)
   vie.equipement = eq
   return () => { g.removeFromParent(); sangle.removeFromParent(); if (vie.equipement === eq) vie.equipement = null }
+}
+
+const portes = new WeakMap<Vivant, EquipementVol>()
+/**
+ * Les ailes de papillon ou le réacteur du vestiaire (src/vestiaire.ts), s'il les porte en ce moment : ils servent aussi à
+ * voler, et s'animent par leurs propres os (aileL / aileR, flammeL / flammeR). Retirés, ils ne servent plus.
+ */
+export function equipementPorte(b: Personnage, vie: Vivant): void {
+  const genre = b.pieces.has('butterfly') ? 'butterfly' : b.pieces.has('jetpack') ? 'jetpack' : null
+  const avant = portes.get(vie)
+  if (!genre) { if (avant && vie.equipement === avant) vie.equipement = null; portes.delete(vie); return }
+  if (vie.equipement) return
+  const eq: EquipementVol = {
+    image(vol, t) {
+      if (!b.pieces.has(genre)) return
+      const k = vol?.ailes ?? 0
+      for (const [cote, c] of [['L', 1], ['R', -1]] as const) {
+        if (genre === 'butterfly') b.ajouter('aile' + cote, HAUT, c * (k * (vol?.phase == null ? 0.1 : 0.55 * Math.sin(vol.phase * 26)) + 0.04 * Math.sin(t * 2)))
+        else b.os['flamme' + cote]?.scale.set(1, 1 + k * (0.9 + 1.1 * (vol?.coup ?? 0) + 0.25 * Math.sin(t * 47)), 1)
+      }
+    },
+  }
+  portes.set(vie, eq)
+  vie.equipement = eq
 }

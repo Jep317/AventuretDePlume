@@ -14,17 +14,19 @@ const dossier = val('--captures', '/tmp/mot-doux')
 const [w, h] = val('--taille', '1280x720').split('x').map(Number)
 fs.mkdirSync(dossier, { recursive: true })
 
+let laPage
 ;(async () => {
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
   const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
+  laPage = p
   p.setDefaultTimeout(40000)
   await require('./sonde.cjs')(p, 'mot-doux')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
   require('./serveur.cjs').surveiller(p, fautes)
   const lien = args.includes('--lien') ? require('./serveur.cjs').servir(path.resolve(__dirname, '../apercus/prologue')).serveur : null
-  const page = lien ? `http://127.0.0.1:${lien.address().port}/tournee.html` : 'file://' + path.resolve(__dirname, '../dist-tournee/tournee.html'), reste = `annexe=mot-doux&vite=${val('--vite', '6')}&muet&calme`
+  const page = lien ? `http://127.0.0.1:${lien.address().port}/tournee.html` : 'file://' + path.resolve(__dirname, '../dist-tournee/tournee.html'), reste = `annexe=mot-doux&repit=0&vite=${val('--vite', '6')}&muet&calme`
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.tournee.etat())
@@ -97,6 +99,13 @@ fs.mkdirSync(dossier, { recursive: true })
 
   // À la poste : l'album, présenté une fois.
   await toucher('village.place'); await attendre(() => window.tournee.etat().lieu === 'village.place')
+// Sans répit, la place propose ses jeux l'un après l'autre (le théâtre, l'ardoise) : une autre fois, à chacun.
+  await p.click('[data-choix="annexe-non"]')
+  for (;;) {
+    await p.waitForFunction(() => window.tournee.etat().pret || window.tournee.etat().boutons.includes('annexe-non'))
+    if ((await etat()).pret) break
+    await p.click('[data-choix="annexe-non"]'); await p.waitForTimeout(500)
+  }
   await toucher('village.poste')
   await dit('sous ton aile'); await p.waitForTimeout(150); await capture('barnabe-presente')
   await p.waitForSelector('.annexe.album'); await capture('album')
@@ -120,4 +129,10 @@ fs.mkdirSync(dossier, { recursive: true })
   verif(!fautes.length, 'erreur dans la page : ' + fautes.join(' | '))
   console.log(`rechargé : OK ; ${n} captures dans ${dossier}`)
   await b.close(); lien?.close()
-})().catch((err) => { console.error(err); process.exit(1) })
+})().catch(async (err) => {
+  console.error(err)
+  // Où en était la page : son état et une image.
+  await laPage?.screenshot({ path: `${dossier}/panne.jpg`, quality: 80, type: 'jpeg' }).catch(() => {})
+  console.error(await laPage?.evaluate(() => JSON.stringify(window.tournee?.etat())).catch(() => ''))
+  process.exit(1)
+})

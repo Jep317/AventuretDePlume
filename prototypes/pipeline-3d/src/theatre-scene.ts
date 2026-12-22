@@ -84,11 +84,24 @@ export class Theatre {
     this.attendre()
   }
   private prendre(id: string, a: Acteur): void {
-    const r = a.b.racine, parent = r.parent, p = r.position.clone(), q = r.rotation.clone(), libre = a.vie.libre
-    this.rendre.set(id, () => { parent?.add(r); r.position.copy(p); r.rotation.copy(q); a.vie.libre = libre; reposer(id, a); r.updateMatrixWorld(true); a.b.pendre() })
+    const r = a.b.racine, parent = r.parent, p = r.position.clone(), q = r.rotation.clone(), libre = a.vie.libre, obstacles = a.b.obstacles
+    this.rendre.set(id, () => { parent?.add(r); r.position.copy(p); r.rotation.copy(q); a.vie.libre = libre; a.b.obstacles = obstacles; reposer(id, a); r.updateMatrixWorld(true); a.b.pendre() })
     this.gens.set(id, a)
     this.objets.groupe.add(r)
   }
+  a(id: string): boolean { return this.gens.has(id) }
+  /** `id` quitte l'estrade pour un autre coin de la place, sans changer d'endroit ; `reprendre` ou une pièce le rappelle. */
+  preter(id: string, groupe: Object3D): Acteur {
+    const a = this.gens.get(id)!
+    groupe.attach(a.b.racine)
+    a.b.racine.visible = a.vie.libre = true
+    this.humeurs.delete(id)
+    return a
+  }
+  /** Où Hector attend devant son rideau (repère de la place). */
+  devantLeRideau(): Vector3 { const [x, z] = ATTENTE.hector; return new Vector3(EN[0] + x, 0, EN[2] + z) }
+  /** De retour devant le rideau. */
+  reprendre(id: string): void { const a = this.gens.get(id); if (a) { this.objets.groupe.add(a.b.racine); this.attendreUn(id, a) } }
   /** Tout le monde rentre chez soi. */
   congedier(): void {
     for (const f of this.rendre.values()) f()
@@ -107,16 +120,16 @@ export class Theatre {
   }
   /** Avant et après la pièce : Hector devant son rideau, Lucien endormi ; la salle est vide. */
   private attendre(): void {
-    for (const [id, a] of this.gens) {
-      const p = ATTENTE[id]
-      a.b.racine.visible = !!p
-      if (p) this.placer(id, p)
-      a.vie.libre = id !== 'lucien'
-    }
-    this.gens.get('lucien')?.vie.tenir('somnoler', 1, 0.6)
     this.humeurs.clear()
-    this.humeurs.set('lucien', { endormi: 1 })
-    this.humeurs.set('hector', { content: 0.6 })
+    for (const [id, a] of this.gens) this.attendreUn(id, a)
+    this.gens.get('lucien')?.vie.tenir('somnoler', 1, 0.6)
+  }
+  private attendreUn(id: string, a: Acteur): void {
+    const p = ATTENTE[id]
+    a.b.racine.visible = !!p
+    if (p) this.placer(id, p)
+    a.vie.libre = id !== 'lucien'
+    this.humeurs.set(id, id === 'lucien' ? { endormi: 1 } : { content: 0.6 })
   }
   /** Le nom de ceux qu'on montre (la page les fait vivre). */
   visibles(): Map<string, Acteur> { return new Map([...this.gens].filter(([, a]) => a.b.racine.visible)) }
@@ -150,6 +163,7 @@ export class Theatre {
     const autres = TROUPE.filter((x) => x !== p.hero)
     this.humeurs.clear()
     for (const [id, a] of this.gens) {
+      this.objets.groupe.add(a.b.racine)          // (Milo était peut-être à la table de l'auberge)
       a.b.racine.visible = true
       a.vie.libre = !TROUPE.includes(id as Hero)
       if (id === 'lucien') a.vie.tenir('somnoler', 0, 0.01)

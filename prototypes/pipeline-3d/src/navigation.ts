@@ -227,11 +227,21 @@ function bulle(picto: string): Sprite {
 
 interface Cible { t: Touchable; zones: Mesh[]; lueurs: Mesh[]; mats: MeshStandardMaterial[]; bulles: Sprite[] }
 
+/** Le doigt ou la souris : le dernier pointeur posé (la marge du doigt, `aCote`). */
+let dernierPointeur = 'mouse'
+if (typeof addEventListener === 'function') addEventListener('pointerdown', (e) => { dernierPointeur = (e as PointerEvent).pointerType }, true)
+
 /** Ce qui se touche dans le lieu montré : le survol, le toucher. */
 export class Navigation {
   /** Les zones et les lueurs (à mettre dans la scène, dans le repère du lieu). */
   readonly groupe = new Group()
   private cibles: Cible[] = []
+  private static toutes = new Set<Navigation>()
+  constructor() { Navigation.toutes.add(this) }
+  /** Tout ce qui se touche en ce moment dans la page, la première zone de chaque chose (contrôle des cadrages). */
+  static montrees(): { vers: string; zone: Mesh }[] {
+    return [...Navigation.toutes].flatMap((n) => n.cibles.flatMap((c) => (c.zones[0] ? [{ vers: c.t.vers, zone: c.zones[0] }] : [])))
+  }
   private survolee: Cible | null = null
   private teinte = new MeshBasicMaterial({ color: '#FFD873', transparent: true, opacity: 0.22, blending: AdditiveBlending, depthWrite: false })
   private invisible = new MeshBasicMaterial({ visible: false })
@@ -345,6 +355,34 @@ export class Navigation {
       const t = z.geometry.boundingBox!.getSize(new Vector3()).multiply(z.getWorldScale(new Vector3()))
       const v = c.t.devant ? 0 : Math.max(t.x, 0.05) * Math.max(t.y, 0.05) * Math.max(t.z, 0.05)
       if (!mieux || v < mieux.v - 1e-6 || (Math.abs(v - mieux.v) <= 1e-6 && h.distance < mieux.d)) mieux = { v, d: h.distance, t: c.t }
+    }
+    return mieux?.t ?? null
+  }
+
+  /**
+   * Un DOIGT à côté : la chose dont le cadre à l'écran est à moins de 24 points (22/12, critique CR5 : au téléphone une
+   * chose lointaine, un bout de chemin, n'est haute que de quelques points ; un doigt en couvre 48). À demander en
+   * dernier, quand ni l'utile ni une farce n'est juste sous le doigt. Rien à la souris, qui voit ce qu'elle survole.
+   */
+  aCote(rayon: Raycaster, marge = 24): Touchable | null {
+    if (dernierPointeur === 'mouse' || !rayon.camera) return null
+    const p = rayon.ray.at(1, new Vector3()).project(rayon.camera), ici = { x: (p.x * innerWidth) / 2, y: (p.y * innerHeight) / 2 }
+    let mieux: { d: number; t: Touchable } | null = null
+    const q = new Vector3()
+    for (const c of this.cibles) for (const z of c.zones) {
+      z.updateWorldMatrix(true, false)
+      z.geometry.computeBoundingBox()
+      const b = z.geometry.boundingBox!
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, derriere = false
+      for (let k = 0; k < 8; k++) {
+        z.localToWorld(q.set(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z)).project(rayon.camera)
+        if (q.z > 1) derriere = true
+        const x = (q.x * innerWidth) / 2, y = (q.y * innerHeight) / 2
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y)
+      }
+      if (derriere) continue
+      const d = Math.hypot(Math.max(x0 - ici.x, 0, ici.x - x1), Math.max(y0 - ici.y, 0, ici.y - y1))
+      if (d <= marge && (!mieux || d < mieux.d)) mieux = { d, t: c.t }
     }
     return mieux?.t ?? null
   }

@@ -1,8 +1,9 @@
+import { COMPAGNONS } from './src/heros'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { gzipSync } from 'node:zlib'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, transformWithEsbuild, type Plugin } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import sharp from 'sharp'
 import { alleger } from './outils/alleger'
@@ -64,6 +65,8 @@ function modelesAlleges(): Plugin {
 // programme les demande un par un (une page les demande l'un après l'autre : Tableau.monter). Et `lien.json` dit, page
 // par page et dans l'ordre du jeu, quels fichiers elle lit : jouer.html s'en sert pour lire d'avance la suite
 // pendant que l'enfant joue (src/jouer.ts).
+/** Le modèle et l'image de Plume parmi les fichiers partagés. */
+const MODELE_PLUME = /\/plume-[\w-]+\.(webp|glbz)$/
 function fichiersAnnonces(): Plugin {
   const parPage: Record<string, string[]> = {}
   let sortie = ''
@@ -85,12 +88,19 @@ function fichiersAnnonces(): Plugin {
         }
         voir(ctx.chunk.fileName)
         parPage[ctx.filename.split('/').pop()!] = [...programmes, ...fichiers]
+        // Le modèle du héros dépend de l'appareil : Plume, ou la mascotte choisie (src/heros.ts), annoncé par un petit programme.
+        const plume = [...fichiers].filter((f) => MODELE_PLUME.test(f))
+        const annonce = plume.length ? [{ tag: 'script', injectTo: 'head' as const, children: `(function(){var c=${JSON.stringify(COMPAGNONS)},h,s;`
+          + `try{h=(/[#&]heros=(\\w+)/.exec(top.location.hash+'&'+location.hash)||[])[1]}catch(e){}`
+          + `if(!h)try{s=JSON.parse(localStorage.getItem('plume.save')).companion;for(var m in c)if(c[m]===s)h=m}catch(e){}`
+          + `(h&&h!=='plume'&&c[h]?['./mascottes/'+h+'.glb','./mascottes/'+h+'.webp']:${JSON.stringify(plume.map((f) => './' + f))}).forEach(function(f){`
+          + `var l=document.createElement('link');l.rel='preload';l.as=/webp$/.test(f)?'image':'fetch';l.crossOrigin='anonymous';l.href=f;document.head.append(l)})})()` }] : []
         // `crossorigin` comme la demande de src/rendu.ts (`image`) : sinon l'image serait lue deux fois.
         // (Une image d'attente ne se demande que quand elle sert : elle ne retarde pas le tableau.)
-        return [...fichiers].filter((f) => !f.includes('attente-')).map((f) => ({
+        return [...annonce, ...[...fichiers].filter((f) => !plume.includes(f) && !f.includes('attente-')).map((f) => ({
           tag: 'link', injectTo: 'head' as const,
           attrs: f.endsWith('.webp') ? { rel: 'preload', as: 'image', crossorigin: '', href: `./${f}` } : { rel: 'preload', as: 'fetch', crossorigin: '', href: `./${f}` },
-        }))
+        }))]
       },
     },
     writeBundle() {
@@ -99,11 +109,27 @@ function fichiersAnnonces(): Plugin {
   }
 }
 
+// La pause (src/pause.ts) tient l'horloge de la page : elle doit passer AVANT tout programme, donc elle est écrite en
+// clair en tête de chaque page (un programme `module` attend toujours la fin de la page), après l'annonce de l'alphabet (charset). Pas au vestiaire : rien n'y joue.
+function pause(): Plugin {
+  return {
+    name: 'pause',
+    transformIndexHtml: {
+      order: 'pre',
+      async handler(_html, ctx) {
+        if (basename(ctx.filename) === 'vestiaire.html') return
+        const { code } = await transformWithEsbuild(readFileSync('src/pause.ts', 'utf8'), 'pause.ts', { format: 'iife', minify: true, target: 'es2022', sourcemap: false })
+        return [{ tag: 'script', children: code, injectTo: 'head' as const }]
+      },
+    },
+  }
+}
+
 // Une seule page, dans un seul fichier : le modèle et son image y sont rangés.
 // PAGE=poste npx vite build : la page d'un tableau (poste.html), dans dist-poste/.
 const page = process.env.PAGE
 export default defineConfig({
-  plugins: [modelesAlleges(), ...(pages ? [fichiersAnnonces()] : [viteSingleFile()])],
+  plugins: [modelesAlleges(), pause(), ...(pages ? [fichiersAnnonces()] : [viteSingleFile()])],
   resolve: { dedupe: ['three'] },
   assetsInclude: ['**/*.glb'],
   ...(pages ? { base: './' } : {}),

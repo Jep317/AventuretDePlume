@@ -167,6 +167,27 @@ body:has(.annexe.etoiles) #outils, body:has(.annexe.panneaux) #outils { display:
   position: fixed; right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); z-index: 6; min-height: 44px; padding: 6px 16px;
   border: 0; border-radius: 22px; background: rgba(255, 250, 238, .88); color: #4F3B2B; font: 18px Andika, sans-serif; cursor: pointer;
 }
+/* Le goûter de Rosalie (jeu 1) : le billet du client, en haut, au-dessus du comptoir ; le panier ; le carnet. */
+.billet { position: fixed; left: max(12px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); z-index: 8; width: min(470px, 46vw); box-sizing: border-box; padding: clamp(6px, 2vh, 14px) 16px; border-radius: 4px; border: 2px solid #D9CBAA; background: #FFFDF5; box-shadow: 0 4px 12px rgba(60, 40, 20, 0.3); font-family: 'Andika', system-ui, sans-serif; color: #3B2A1A; touch-action: manipulation; }
+.billet p { margin: 0; }
+.billet .billet-texte { font-size: clamp(19px, 5.4vh, 28px); line-height: 1.35; }
+.billet .billet-note { margin-top: 4px; padding: 2px 8px; border-radius: 8px; background: #FFF1D6; font-size: clamp(15px, 4vh, 19px); line-height: 1.3; }
+.billet [hidden] { display: none; }
+.billet-boutons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.billet button { min-height: 44px; padding: 4px 12px; font: clamp(15px, 4vh, 19px) 'Andika', sans-serif; border: 2px solid #C9A97E; border-radius: 12px; background: #FFFAF0; color: inherit; cursor: pointer; }
+.billet .vert { background: #3F8A4B; border-color: #2F6F3A; color: #fff; font-weight: bold; }
+.en-boutique #barre, .en-boutique #sacoche, body:has(.billet) #bulle { visibility: hidden; }
+#panier { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(64px, env(safe-area-inset-bottom)); z-index: 4; min-height: 48px; padding: 4px 14px; font: bold 19px 'Andika', sans-serif; border: 2px solid #9A6B40; border-radius: 14px; background: #FFF4DC; color: #3B2A1A; box-shadow: 0 2px 6px rgba(80, 50, 20, 0.2); cursor: pointer; }
+#large { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(64px, env(safe-area-inset-bottom)); z-index: 4; min-height: 48px; padding: 4px 14px; font: bold 18px 'Andika', sans-serif; border: 2px solid #C9A97E; border-radius: 14px; background: #FFFAF0; color: #3B2A1A; cursor: pointer; }
+/* La question de Barnabé ne prend le doigt que sur ses boutons : on peut le toucher, lui, pour lui offrir quelque chose. */
+#fin-tournee { pointer-events: none; }
+#fin-tournee button { pointer-events: auto; }
+body:has(#choix-ecrit:not([hidden])) #panier, #large[hidden], #panier[hidden], .en-boutique #panier { display: none; }
+.en-boutique #choix-ecrit { bottom: max(14px, env(safe-area-inset-bottom)); }
+.carnet-panier { margin: 0; font-size: clamp(17px, 4.6vh, 23px); font-weight: bold; }
+.carnet-indices { margin: 0; padding: 0; list-style: none; display: grid; gap: clamp(2px, 1vh, 8px); font-size: clamp(17px, 4.7vh, 24px); line-height: 1.3; }
+.carnet-indices li::before { content: '♡'; margin-right: 10px; color: #C4577A; }
+.carnet-indices li.trouve::before { content: '♥'; }
 
 /* La gazette de Margot (src/gazette.ts) : du papier journal, un texte d'au moins 28 points au téléphone ; une longue défile. */
 .annexe.gazette { width: min(860px, calc(100vw - 16px)); background: #F7F1E0; border-radius: 6px; }

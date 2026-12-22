@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { sfx } from '../audio/sfx'
 import { repeatLast } from '../audio/voice'
+import { pleinEcran } from '../engine/paysage'
 import { useSave } from '../state/store'
 import { EarIcon, FullscreenIcon, GemIcon, StarIcon } from './Icons'
 import { Plume, type Mood } from './Plume'
@@ -176,7 +177,7 @@ export function FullscreenBtn({ discreet }: { discreet?: boolean }) {
       label={on ? 'Quitter le plein écran' : 'Plein écran'}
       onClick={() => {
         if (document.fullscreenElement) void document.exitFullscreen()
-        else void document.documentElement.requestFullscreen().catch(() => {})
+        else void pleinEcran()
       }}
     >
       <FullscreenIcon size={discreet ? 24 : 32} exit={on} />

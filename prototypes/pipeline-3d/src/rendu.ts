@@ -8,9 +8,11 @@ import {
 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Tableau } from './tableau'
-import { voirPlume, type VuePlume } from './cadrage'
+import { mesurerRepos, voirPlume, type Repos, type VuePlume } from './cadrage'
+import { ecrits, type EcritVu } from './lisible'
 import { mettreTenue, tenueDeLHistoire } from './vestiaire'
 import { sonder } from './sonde'
+import { imageDuHeros } from './heros'
 
 /** Les fichiers d'une page (import.meta.glob ?inline) : un .glb ou un .png en data URL, rangé dans la page (aperçu en
  *  un seul fichier : rendu tout de suite) ; ou, dans le lien ★ aux fichiers partagés (vite.config.ts, PAGES=…),
@@ -56,6 +58,11 @@ export interface Rendu {
   cadrer(v: number[]): void
   /** Plume se voit-elle depuis la caméra (contrôle des cadrages, src/cadrage.ts) ? */
   voirPlume(qui?: string): VuePlume | null
+  /** Les écrits du décor dans l'image, et la hauteur de leurs mots en points d'écran (src/lisible.ts). */
+  ecrits(): EcritVu[]
+  mesurerRepos(): Repos | null
+  /** La caméra est en route, ou va se rapprocher (src/camera.ts) : le contrôle des cadrages attend. */
+  bouge?: boolean
 }
 
 /** Une pièce de la poste : lumière de la fenêtre à gauche, sol de bois (`sansSol` : le décor apporte le sien). */
@@ -125,7 +132,7 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
 
   async function habiller(T: Tableau, png: (chemin: string) => string): Promise<void> {
     for (const [id, p] of T.persos) {
-      p.peau.material = new MeshStandardMaterial({ map: await peau(png(`${id}/${p.fiche.images['']}`)), roughness: 0.82 })
+      p.peau.material = new MeshStandardMaterial({ map: await peau(imageDuHeros(p.fiche.id) ?? png(`${id}/${p.fiche.images['']}`)), roughness: 0.82 })
       p.peau.castShadow = p.peau.receiveShadow = true
       monde.add(p.racine)
       await mettreTenue(p, await tenueDeLHistoire(p.fiche.id), image)   // le vestiaire de l'enfant, la casquette de l'histoire (src/vestiaire.ts)
@@ -197,7 +204,7 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
   // La sonde des traversées en jeu (src/sonde.ts) : `#sonde`, ou un robot qui l'a demandée (outils/sonde.cjs).
   if (params.has('sonde') || (window as unknown as { __SONDE?: boolean }).__SONDE) sonder(monde, { renderer, camera })
   // voirPlume : pour le contrôle des cadrages (outils/espion-cadrages.cjs), Plume se voit-elle d'ici ?
-  const R = { renderer, monde, camera, orbit, image, habiller, cadrer, voirPlume: (qui?: string) => voirPlume(monde, camera, qui) }
+  const R: Rendu = { renderer, monde, camera, orbit, image, habiller, cadrer, voirPlume: (qui?: string) => voirPlume(monde, camera, qui), ecrits: () => ecrits(monde, camera), mesurerRepos: () => mesurerRepos(monde, camera) }
   ;(window as unknown as { rendu: Rendu }).rendu = R          // pour le banc de fluidité (outils/fluidite.cjs)
   return R
 }

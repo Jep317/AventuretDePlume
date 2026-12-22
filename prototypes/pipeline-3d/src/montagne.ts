@@ -25,14 +25,21 @@ import { issueForValue, type Geste } from '../../../src/adventure/noyau/gestes'
 import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Etat, Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
-import { attendreLieu, plusAttendre } from './attente'
-import imageAlpage from './attente/alpage.webp'
-import imageForet from './attente/foret.webp'
-import imageHalte from './attente/halte.webp'
-import imageLuge from './attente/luge.webp'
-import imageObservatoire from './attente/observatoire.webp'
-import imagePosteNuit from './attente/poste-nuit.webp'
-import imageSuite from './attente/fin-suite.webp'
+import { attendreLieu, plusAttendre, selonLeHeros } from './attente'
+import plumeAlpage from './attente/alpage.webp'
+import sansAlpage from './attente/mascottes/alpage.webp'
+import plumeForet from './attente/foret.webp'
+import sansForet from './attente/mascottes/foret.webp'
+import plumeHalte from './attente/halte.webp'
+import sansHalte from './attente/mascottes/halte.webp'
+import plumeLuge from './attente/luge.webp'
+import sansLuge from './attente/mascottes/luge.webp'
+import plumeObservatoire from './attente/observatoire.webp'
+import sansObservatoire from './attente/mascottes/observatoire.webp'
+import plumePosteNuit from './attente/poste-nuit.webp'
+import sansPosteNuit from './attente/mascottes/poste-nuit.webp'
+import plumeSuite from './attente/fin-suite.webp'
+import sansSuite from './attente/mascottes/fin-suite.webp'
 import { finDeJournee as recompenser } from './fin-journee'
 import { A_SUIVRE } from './fin-journee.textes'
 import { TABLEAU } from '../../../src/adventure/histoire/montagne'
@@ -50,6 +57,15 @@ import { remplirSacoche } from './sacoche'
 import { Voix } from './voix'
 import './jouer.css'
 import './nuit.css'
+
+// Les images d'attente : avec Plume, ou sans si une mascotte joue.
+const imagePosteNuit = selonLeHeros(plumePosteNuit, sansPosteNuit)
+const imageSuite = selonLeHeros(plumeSuite, sansSuite)
+const imageAlpage = selonLeHeros(plumeAlpage, sansAlpage)
+const imageForet = selonLeHeros(plumeForet, sansForet)
+const imageHalte = selonLeHeros(plumeHalte, sansHalte)
+const imageLuge = selonLeHeros(plumeLuge, sansLuge)
+const imageObservatoire = selonLeHeros(plumeObservatoire, sansObservatoire)
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const params = new URLSearchParams(location.hash.slice(1))
@@ -261,7 +277,8 @@ async function geste(m: Moment, g: Geste): Promise<void> {
       etat = step(H, etat, ctx, issue)
       if (o.montre) await temps(o.montre)
       if (!o.aide) return
-      // Pas la bonne heure : le réveil reste muet ; Plume relit le mot de la porte, puis on retourne aux aiguilles.
+      if (o.dit) await dire(o.dit.qui, o.dit.texte)
+      // Pas la bonne heure : le réveil reste muet ; Plume dit comment on lit l'heure (lot CR7), relit le mot de la porte, puis on retourne aux aiguilles.
       await scene?.lire?.('mot-de-la-porte', texteDe('mot-de-la-porte'))
       const w = waiting(H, etat, ctx)
       if (!w || w.pas.t !== 'geste') return

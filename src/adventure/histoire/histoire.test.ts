@@ -28,10 +28,11 @@ describe('fiches du prologue et du pont : le vérificateur', () => {
     // La rive est, lot RM (21/12) : les textes des deux lettres de la rive est, et la nuit de tempête (deux entrées).
     // La nuit de tempête, lot TM (21/12) : les mots d'appel et des aides, les nouvelles de Margot, les étapes du nœud,
     // la gazette du matin (les deux entrées « nuit de tempête » de la rive est sont écrites).
+    // Lot CR4 (22/12) : la première gazette (sa question, sa version longue) et l'accroche après « Là-haut » sont écrites.
+    // Lot CR7 (22/12) : les textes des deux lettres de la rive est sont écrits.
     // Le chapitre « Là-haut », lot MM (22/12) : l'accroche du chapitre suivant (le mystère).
     // La nuit simplifiée, lot CR3 (22/12) : les quatre entrées de la nuit de tempête sont écrites (textes relus 1 à 48, 59 à 62).
-        // Lot CR4 (22/12) : la première gazette (sa question, sa version longue) et l'accroche après « Là-haut » sont écrites.
-    expect(manques.length).toBe(7)
+    expect(manques.length).toBe(6)
     for (const m of manques) expect(m.quoi.length).toBeGreaterThan(5)
   })
 

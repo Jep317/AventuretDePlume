@@ -21,7 +21,8 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))
   p.on('console', (m) => { if ((m.type() === 'warning' || m.type() === 'error') && !m.text().includes('GL Driver')) erreurs.push(m.text()) })
-  await p.goto('file://' + path.resolve('dist-bateau/bateau.html') + '#vite=' + opt('--vite', '3') + '&muet', { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
+  await require('./heros.cjs').choisir(p)
+  await p.goto(require('./heros.cjs').adresse('bateau', path.join(__dirname, '../dist-bateau/bateau.html')) + '#vite=' + opt('--vite', '3') + '&muet', { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
   await p.waitForFunction(() => window.bateau, null, { timeout: 180000 })
   const etat = () => p.evaluate(() => window.bateau.etat())
   let n = 0

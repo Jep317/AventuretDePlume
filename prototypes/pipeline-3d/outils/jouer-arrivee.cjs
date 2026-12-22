@@ -23,7 +23,8 @@ fs.mkdirSync(dossier, { recursive: true })
   await require('./sonde.cjs')(p, 'arrivee')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
-  await p.goto('file://' + path.resolve(__dirname, '../dist-arrivee/arrivee.html') + `#vite=${val("--vite", "3")}&muet&version=${version}`)
+  await require('./heros.cjs').choisir(p)
+  await p.goto(require('./heros.cjs').adresse('arrivee', path.join(__dirname, '../dist-arrivee/arrivee.html')) + `#vite=${val("--vite", "3")}&muet&version=${version}`)
   await p.waitForFunction(() => window.arrivee, null, { timeout: 120000 })
   let n = 0
   const capture = async (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })

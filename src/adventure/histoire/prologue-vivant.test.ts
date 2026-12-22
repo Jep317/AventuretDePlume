@@ -13,7 +13,7 @@ const parCle = (id: string, cle: string) => moment(id).pas.find((p) => p.t === '
 
 describe('prologue vivant : les répliques validées', () => {
   it("l'arrivée : le dialogue en mer, l'accostage, puis le quai, dans l'ordre", () => {
-    expect(cles(moment('arrivee').pas)).toEqual(['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'R5', 'R6', 'R7', 'R8', 'R8a', 'R8b'])
+    expect(cles(moment('arrivee').pas)).toEqual(['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M7a', 'M8', 'M9', 'M10', 'R5', 'R6', 'R7', 'R8', 'R8a', 'R8b'])
     const types = moment('arrivee').pas.map((p) => (p.t === 'dit' ? p.cle ?? p.qui : p.t))
     // Le défi de la lettre vient juste après la consigne de lecture, Margot répond après la lecture, Plume part ensuite ;
     // un coup de vent emporte des lettres, Margot les suit (elle ne fera que passer à la poste, avec son mot).

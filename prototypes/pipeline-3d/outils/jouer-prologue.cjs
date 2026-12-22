@@ -53,6 +53,7 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
   }
 
   // Le jeu : l'île de Plume, le bateau d'Ondine au ponton.
+  await require('./heros.cjs').choisir(p)
   await p.goto(base + 'index.html')
   await p.waitForTimeout(1500)
   for (let k = 0; k < 6 && !(await p.$('.adventure-dock')); k++) {

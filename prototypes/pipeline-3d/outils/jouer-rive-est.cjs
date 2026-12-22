@@ -13,6 +13,7 @@ const path = require('node:path')
 const fs = require('node:fs')
 const { toucherLesFarces } = require('./farces-robot.cjs')
 const { jouerLeTrain, cadreDuTrain, poserLeTrain } = require('./train-robot.cjs')
+const { lisible } = require('./lire-de-pres.cjs')
 
 const args = process.argv.slice(2)
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
@@ -30,7 +31,8 @@ fs.mkdirSync(dossier, { recursive: true })
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
-  await p.goto('file://' + path.resolve(__dirname, '../dist-rive-est/rive-est.html') + `#arrivee=${arrivee}&vite=${val('--vite', '6')}&muet${args.includes('--train') ? '&train' : ''}`, { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
+  await require('./heros.cjs').choisir(p)
+  await p.goto(require('./heros.cjs').adresse('rive-est', path.join(__dirname, '../dist-rive-est/rive-est.html')) + `#arrivee=${arrivee}&vite=${val('--vite', '6')}&muet${args.includes('--train') ? '&train' : ''}`, { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
   await p.waitForFunction(() => window.rive, null, { timeout: 120000 })
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
@@ -96,7 +98,14 @@ fs.mkdirSync(dossier, { recursive: true })
         const m = `adresse.${l.slice(7)}`
         if (i === 0) {
           const faux = ['foret', 'alpage', 'montagne', 'observatoire'].find((c) => c !== adresses[l])
+          console.log(await lisible(p, 'rive', 4, 'poteau'))
           await capture('lettre-choisie')
+          // « Revenir » : la lettre retourne dans la sacoche, on revoit la clairière ; puis on la reprend.
+          await p.click('#revenir-de-pres')
+          await pret()
+          verifier((await etat()).choisie === null && (await p.evaluate(() => window.rive.pres())) === null, '« Revenir » : la lettre est remise, la clairière entière')
+          await p.click(`#sacoche [data-lettre="${l}"]`)
+          await lisible(p, 'rive', 4, 'poteau, deuxième fois')
           await toucher(`case:${m}:${faux}`)
           await pret()
           e = await etat()
@@ -155,6 +164,7 @@ fs.mkdirSync(dossier, { recursive: true })
       await toucher('jouer:le-barometre')
       await lire('mot-du-professeur')
       await pret()
+      console.log(await lisible(p, 'rive', 4, 'baromètre'))
       await capture('barometre')
       await toucher('case:le-barometre:pluie')
       await pret()

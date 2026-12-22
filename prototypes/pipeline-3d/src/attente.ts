@@ -3,6 +3,10 @@
 // sont prises dans le jeu ; une page n'importe que les siennes. Sans image (le matin après la tempête : elle dirait
 // d'avance ce que la nuit a cassé), un ciel de petit jour.
 import './attente.css'
+import { HEROS, ROLE } from './heros'
+
+/** L'image avec Plume, ou la même recadrée sans elle quand une mascotte joue (outils/attente-mascottes.py). */
+export const selonLeHeros = (avecPlume: string, sansPlume: string): string => (HEROS === ROLE ? avecPlume : sansPlume)
 
 /** Habille l'écran `carte` pour attendre le lieu dont voici l'image ; `null` : le ciel du petit jour. */
 export function attendreLieu(carte: HTMLElement, image: string | null): void {

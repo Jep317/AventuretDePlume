@@ -97,10 +97,12 @@ export async function monterGrenierJeu(R: Rendu, res: Ressources, png: (c: strin
 }
 
 /** Écrit les mots du puzzle : les débuts sur les bandes du cadre (imprimerie, sur le bois), les fins sur les morceaux
- *  (le vieux plan est écrit à la main : en attachée, comme le dit le défi). */
-export function ecrireMots(renderer: WebGLRenderer, G: LieuGrenier, paires: [string, string][]): void {
+ *  (le vieux plan est écrit à la main : en attachée, comme le dit le défi). Rend les débuts, à lire de près. */
+export function ecrireMots(renderer: WebGLRenderer, G: LieuGrenier, paires: [string, string][]): Map<string, Mesh> {
+  const debuts = new Map<string, Mesh>()
   for (const [fin, debut] of paires) {
-    ecrire(renderer, G.cadre, G.caseDe(debut), debut, { matiere: 'bois', ecriture: 'imprimerie' }, 1)
+    debuts.set(debut, ecrire(renderer, G.cadre, G.caseDe(debut), debut, { matiere: 'bois', ecriture: 'imprimerie' }, 1, paires.map(([, d]) => d)))
     ecrire(renderer, G.morceau(fin), 'fin', fin, { matiere: 'papier', ecriture: 'attachee' }, 1)
   }
+  return debuts
 }

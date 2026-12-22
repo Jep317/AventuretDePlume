@@ -21,6 +21,7 @@ class Ouvrage:
     def __init__(self, ident, nom=None, image=512, voxel=0.004):
         self.id, self.nom = ident, nom or ident
         self.image, self.voxel = image, voxel
+        self.depliage = 78.0     # l'angle du dépliage ; plus petit si une zone de peau se replie sur elle-même dans l'image (taches)
         self.bones, self.hinges = {}, {}
         self.morceaux, self.coques = {}, []
         self.K, self.info = {}, {}

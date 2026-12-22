@@ -27,12 +27,13 @@ function teintes(s: Style): { encre: string; fond: string | null; effet?: 'craie
   return { encre: '#2B1A0E', fond: null }                    // peint sur le bois
 }
 
-/** Écrit `texte` sur l'étiquette `nom` de l'objet ; rend la plaque (déjà posée dans l'objet). `lignes` : au plus. */
-export function ecrire(renderer: WebGLRenderer, objet: Objet, nom: string, texte: string, s: Style, lignes = 6): Mesh {
+/** Écrit `texte` sur l'étiquette `nom` de l'objet ; rend la plaque (déjà posée dans l'objet). `lignes` : au plus. `famille` : les
+ *  mots parmi lesquels on choisit, tous à la même taille (etiquette.ts). */
+export function ecrire(renderer: WebGLRenderer, objet: Objet, nom: string, texte: string, s: Style, lignes = 6, famille: string[] = []): Mesh {
   const e = objet.fiche.etiquettes?.find((x) => x.nom === nom)
   if (!e) throw new Error(`« ${objet.id} » n'a pas d'étiquette « ${nom} ».`)
   const t = teintes(s)
-  const m = plaque(renderer, texte, POLICES[s.ecriture], e.largeur, e.hauteur, t.encre, t.fond, lignes, t.effet)
+  const m = plaque(renderer, texte, POLICES[s.ecriture], e.largeur, e.hauteur, t.encre, t.fond, lignes, t.effet, famille)
   objet.racine.add(poser(m, e))
   return m
 }

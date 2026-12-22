@@ -482,10 +482,11 @@ const VITE_P = params.has('vite') ? 0.15 : 1
 const pause = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000 * VITE_P))
 if (PILOTEE) {
   // Un petit rond posé sur l'image : regarder la porte (le plan se rouvre par le bouton de la page du moteur, ou en le touchant).
+  // Le coin bas droit reste libre pour II (src/pause.ts) ; 🗺️ est à gauche de ce rond (src/nuit.css).
   const vues = document.createElement('div')
   vues.className = 'vues-pilote'
   vues.innerHTML = '<button data-v="porte" aria-label="La porte">🚪</button>'
-  Object.assign(vues.style, { position: 'fixed', right: 'max(12px, env(safe-area-inset-right))', bottom: 'max(12px, env(safe-area-inset-bottom))', display: 'flex', gap: '8px', zIndex: '6' })
+  Object.assign(vues.style, { position: 'fixed', right: 'calc(max(12px, env(safe-area-inset-right)) + 60px)', bottom: 'max(12px, env(safe-area-inset-bottom))', display: 'flex', gap: '8px', zIndex: '6' })
   vues.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
     Object.assign(b.style, { width: '56px', height: '56px', borderRadius: '28px', border: '0', fontSize: '26px', background: 'rgba(255,250,240,.9)', boxShadow: '0 2px 8px rgba(40,25,10,.25)', cursor: 'pointer', padding: '0' })
     b.onclick = () => cadrer(vueCourante === 'porte' ? 'large' : b.dataset.v!)

@@ -9,6 +9,8 @@
 //   - Le moyen de voler : ses ailes à lui (Plume, Margot), ou un équipement sur le dos (equipement-vol.ts).
 // Le corps (ailes, pente, pattes) est posé par vivre() d'après `Vivant.vol`. Rien ici ne connaît l'histoire ni un lieu.
 import { Box3, BoxGeometry, CatmullRomCurve3, Matrix4, Mesh, MeshBasicMaterial, SphereGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
+import { equipementPorte } from './equipement-vol'
+import { AILES } from './heros'
 import type { Personnage } from './personnage'
 import { solidesSous } from './solides'
 import { Sautiller, VIF, type FormeSaut, type ImageSaut, type Vivant } from './vie'
@@ -229,13 +231,19 @@ let derniere: Maniere | null = null
 let tour = 0
 const FORCE = typeof location === 'undefined' ? null : new URLSearchParams(location.hash.slice(1)).get('maniere')
 
+/** Peut-il voler ? Ses ailes à lui, ou de quoi voler sur le dos : posé par la page, ou choisi au vestiaire (ailes, réacteur). */
+export function sEnvole(b: Personnage, vie: Vivant): boolean {
+  equipementPorte(b, vie)
+  return AILES.has(b.fiche.id) || !!vie.equipement
+}
+
 /**
  * En route par ces points (au sol) : une envolée s'il y a la distance et la place, sinon les petits sauts. `vole` : la
  * page dit si ce personnage vole ici (dehors, les ailes libres) ; `#maniere=sauts` ou `#maniere=vrille` force, pour comparer.
  */
 export function enRoute(points: Vector3[], b: Personnage, vie: Vivant, o: { vole: boolean; f?: FormeSaut; pause?: number; maniere?: Maniere }): Trajet {
   const sauts = () => noter(new Sautiller(points, o.f ?? VIF, o.pause ?? 0.03))
-  if (!o.vole || FORCE === 'sauts' || points.length < 2 || !b.racine.parent) return sauts()
+  if (!sEnvole(b, vie) || !o.vole || FORCE === 'sauts' || points.length < 2 || !b.racine.parent) return sauts()
   let long = 0
   for (let i = 1; i < points.length; i++) long += points[i].distanceTo(points[i - 1])
   if (long < 1) return sauts()

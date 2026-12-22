@@ -26,11 +26,12 @@ fs.mkdirSync(dossier, { recursive: true })
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
-  await p.goto('file://' + path.resolve(__dirname, '../dist-grottes-jeu/grottes-jeu.html') + '#vite=' + val('--vite', '6') + '&muet&version=' + val('--version', 'P1'), { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
+  await require('./heros.cjs').choisir(p)
+  await p.goto(require('./heros.cjs').adresse('grottes-jeu', path.join(__dirname, '../dist-grottes-jeu/grottes-jeu.html')) + '#vite=' + val('--vite', '6') + '&muet&version=' + val('--version', 'P1'), { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.grottes.etat())
-  const attendre = (f, arg) => p.waitForFunction(f, arg, { timeout: 240000 })
+  const attendre = (f, arg) => p.waitForFunction(f, arg, { timeout: Number(process.env.ATTENTE || 240000) })
   const ouvert = (vers) => attendre((v) => window.grottes && window.grottes.etat().pret && window.grottes.etat().ouverts.includes(v), vers)
   const toucher = async (vers) => {
     await ouvert(vers)
@@ -54,7 +55,8 @@ fs.mkdirSync(dossier, { recursive: true })
       if (!c.dedans) throw new Error('la corde de la cloche n\'est pas dans l\'écran')
       await p.mouse.move(c.x, c.y)
       await p.mouse.down()
-      await p.waitForTimeout(900)
+      // Comme un enfant : tenir jusqu'à ce que la cloche sonne (une machine chargée dessine lentement).
+      await p.waitForFunction((x) => window.grottes.etat().coups > x, i, { timeout: 15000 })
       await p.mouse.up()
       await p.waitForTimeout(450)
     }

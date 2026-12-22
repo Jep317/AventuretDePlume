@@ -180,7 +180,7 @@ export class LieuPilote {
     c.addEventListener('pointerup', (e) => {
       if (this.mener || !appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
       versRayon(e)
-      const t = this.pret && this.touche ? this.nav.toucher(rayon) : null
+      const t = this.pret && this.touche ? this.nav.toucher(rayon) ?? this.nav.aCote(rayon) : null
       if (t) this.touche!(t)
     })
   }
@@ -211,6 +211,7 @@ export class LieuPilote {
     const prets = this.attentes.filter((a) => this.horloge >= a.fin)
     this.attentes = this.attentes.filter((a) => this.horloge < a.fin)
     for (const a of prets) a.tenir()
+    this.o.cam.suivre = !!this.trajet     // au téléphone, un long chemin se suit de plus près
     this.o.cam.image(dt)
     this.o.image(this.horloge, dt)
     const plume = this.plume
