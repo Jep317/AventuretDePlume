@@ -2033,3 +2033,15 @@ dort. Les grottes sont de la tranche 3 : l'état est fabriqué avec l'histoire e
   puis la passe) ; essai sans navigateur : `npx tsx outils/essai-apres-tempete.ts`. Le robot attend jusqu'à 5 min le
   chargement de la page (22,5 Mo, lent dans le conteneur).
 - Répliques NR1-NR6 et mots des aides des dessins : PROPOSÉS (TM), à relire en jeu. Dessins : à valider par Jérémie.
+
+## Les petits gags sans paroles (22/12)
+
+Jérémie : « rajoute aussi parfois de l'humour dans les personnages ». Gestes nouveaux de la bibliothèque
+(`mouvements.py`, `gags()`, seulement pour qui les demande dans `p.gestes`) : `hmpf`, `somnoler` (pose),
+`eternuer`, `ebrouer`. Ils ne bougent que buste, tête, oreilles et queue : rien ne traverse, même assis ou plâtré.
+`src/gags.ts` les enchaîne en petites scènes (geste, pose qui monte lentement, paupières, humeur). Le repos
+vivant (`Vivant`, `src/vie.ts`) les joue de lui-même : **rien à brancher dans les pages**, un personnage a un gag
+dès que son modèle a le geste. Règles : rare (pas avant 25 s, puis toutes les 45 à 85 s), jamais quand quelqu'un
+parle (`vivre()` tient `retenu`), jamais quand la page tient le personnage (`libre`, une pose tenue, un geste en
+cours), jamais si la page le veut immobile (répertoire vide). `vie.jouerGag(nom)` le force pour un essai.
+Leçon : un gag de caractère se fait sans les bras ; ce sont la tête, les paupières et le rythme qui font rire.
