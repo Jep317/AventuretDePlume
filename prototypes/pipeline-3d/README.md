@@ -3377,6 +3377,16 @@ Mesuré sur le lien ★ à 915 × 412 : les mots du casier, des fagots, des piqu
 - *Propre aux scènes* : le poteau et le baromètre se referment au toucher pour laisser voir la réaction de Plume ; au
   grenier, le morceau tenu se range à côté du cadre. Le plan de la nuit relève du lot CR3.
 
+### Ce que Plume montre passe devant ce qu'elle porte (22/12, retour de Jérémie : la barbe cachait la lettre violette)
+
+- **`SortirMontrer` (`src/sortir.ts`) mesure les pièces portées** (`devant()` : leurs vrais sommets, à la verticale de
+  l'étiquette, manches exceptées) et avance la chose juste assez (`degager()`). Bras au bout de sa portée : la chose pivote
+  autour de la main. Aucune liste d'objets : un nouvel accessoire est pris en compte tout seul ; sans rien devant, la pose
+  ne change pas. La caméra suit (elle vise la face de la lettre).
+- **Contrôle** : `node outils/lettre-tenues.cjs <pages> <images> [tenue;tenue…]`, les objets un par un ou des tenues
+  composées. Avant : 10 objets sur 76 devant la lettre (jusqu'à 48 mm, la collerette) ; après : aucun.
+- Robot de l'arrivée à 915 × 412 : la farce « crabe » ne s'éclaire pas au survol, déjà vrai avant ce lot (à 1280 × 720, tout passe).
+
 ### La fin d'une journée : gemmes, casquette, carnet de la fête, gazette (22/12, lot CR4)
 
 Demande de Jérémie : « une belle récompense » à chaque fin de journée, un vrai moment et pas un compteur.

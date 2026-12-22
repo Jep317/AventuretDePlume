@@ -956,6 +956,8 @@ window.arrivee = {
   son: () => son.etat(),
   etat: () => ({ etape, scene, moment: attente?.moment.id ?? null, rang: attente?.rang ?? null, pas: attente?.pas.t ?? null, lecture, joues: { ...(etat?.joues ?? {}) }, fin: !$('#fin').hidden, lettreVisible: lettre.racine.visible, texte: $('#texte-lettre').textContent, parle: voix.parle?.qui ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, temps: horloge }),
   camera: (v: number[]) => R.cadrer(v),
+  /** La lettre montrée tout de suite, vue de près (outils/lettre-tenues.cjs) : ce qui dépasse devant, le geste choisi. */
+  lettreDePres: (texte: string) => { R.renderer.setAnimationLoop(null); scene = 'quai'; montrerScene('quai'); accoste = 1; placerBateau(); plume.racine.position.copy(quai); plume.racine.rotation.set(0, lacetQuai, 0); margot.racine.position.copy(placeMargot); margot.racine.rotation.set(0, lacetMargot, 0); ecrireLettre(texte); const v = vueLettre(); lettre.racine.visible = true; R.cadrer(v); R.renderer.render(R.monde, R.camera); return { ...sortir.devant(), ...sortir.choix, manque: plume.manque.R } },
   // Ce qui se touche maintenant, et où le toucher à l'écran (le robot touche le chemin de la poste comme l'enfant).
   ouverts: () => (touche ? nav.ouverts.map((t) => t.vers) : []),
   ecran: (vers: string) => nav.ecran(vers, R.camera, canvas),
