@@ -2922,3 +2922,15 @@ piloté par `montagne.html`. Seule : `#jour` pour le jour (sinon le soir), `#pau
   l'objet (son squelette ne compte pas l'orientation d'un parent) ; une mer sans brume (`fog: false`) garde une ligne d'horizon
   nette au couchant ; une page pilotée peut remplacer le lieu sans que le moteur ait changé de lieu (`versLaLuge`).
 - *Propre à la scène* : le ciel du soir en dégradé et étoiles, les sapins de neige. À rendre communs s'ils resservent.
+
+### Traverser sur le dos de Firmin (22/12, demande de Jérémie : « ça doit être joli aussi à faire »)
+- `src/dos-firmin.ts` (propre à la rive du pont) : le trajet (un arc en aval du pont, dans les deux sens), le plongeon pour
+  rire, la caméra qui suit, et l'eau (sillage, ronds, gerbe, bulles, reflets, arc-en-ciel, nénuphar sur la tête). La page
+  (`pont.ts`, « Traverser sur le dos de Firmin ») dit quand et fait parler (`PAROLES_FIRMIN`, histoire/pont.ts, proposées).
+- Seulement si `voisins.reconcilies` ; au carrefour et au bout du pont, on touche Firmin ou le bouton écrit. Rien n'est jugé
+  et le moteur n'en sait rien : on revient sur l'une des deux rives, déjà ouvertes par le pont.
+- Essai direct : `pont.html#firmin` (la partie est menée par le moteur jusqu'à la réconciliation). Robot :
+  `jouer-pont.cjs --voie F` ; les autres voies vérifient que Firmin ne propose rien avant la réconciliation.
+- Leçons : un nageur est presque tout sous l'eau, il faut le lever (0,17 m) pour qu'on voie le dos où l'on s'assoit ; pour
+  suivre une course en gardant le beau fond, l'œil reste en aval et un peu devant, et ne dépasse pas les berges ; les boutons
+  écrits se rangent côte à côte (`width: max-content`), sinon ils cachent la scène sur un téléphone couché.

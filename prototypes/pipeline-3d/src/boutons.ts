@@ -4,7 +4,7 @@
 
 const STYLE = `
 #choix-ecrit { position: fixed; left: 50%; bottom: max(64px, env(safe-area-inset-bottom)); transform: translateX(-50%);
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; z-index: 7; max-width: 94vw; }
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; z-index: 7; width: max-content; max-width: 94vw; }
 #choix-ecrit[hidden] { display: none; }
 #choix-ecrit button { font: 600 20px Andika, sans-serif; padding: 10px 18px; border-radius: 12px; border: 2px solid #7A5230;
   background: #FFF6E5; color: #3B2A1A; cursor: pointer; box-shadow: 0 3px 0 #7A5230; }
