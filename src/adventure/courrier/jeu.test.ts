@@ -6,7 +6,7 @@ import { screenProblems } from '../noyau/scene'
 import type { Contexte, Etat } from '../noyau/types'
 import { mayBeSpoken } from '../noyau/voix'
 import { verifyMail } from '../socle/courrier'
-import { BUREAU, COURRIER_DU_JEU, courrierPour, HISTOIRE_DU_COURRIER as H, journeeFinie, lettresEnMain } from './jeu'
+import { BUREAU, COURRIER_DU_JEU, courrierPour, HISTOIRE_DU_COURRIER as H, estPetitMot, journeeFinie, lettresEnMain, motsFaitsAujourdhui } from './jeu'
 import * as TEXTES from './jeu.textes'
 import { envoiOf, mailId, mailProblems, mailStatus } from './fiches'
 import { LETTRES_DU_JOUR } from './lettres'
@@ -16,7 +16,10 @@ const chemin: Record<string, string[]> = {
   barnabe: [], mila: ['village.place', 'village.rue-de-mirabou'], milo: ['village.place', 'village.rue-de-mirabou'], hector: ['village.place', 'village.rue-de-mirabou'],
   capitaine: ['village.place', 'port.quai', 'port.bout-du-quai'],
 }
-const pour = (id: string) => COURRIER_DU_JEU.find((c) => mailId(c) === id)! as { pour: string }
+const routes: Record<string, string[]> = { 'village.poste': [], 'village.place': ['village.place'], 'village.rue-de-mirabou': ['village.place', 'village.rue-de-mirabou'] }
+const parId = (id: string) => COURRIER_DU_JEU.find((c) => mailId(c) === id)!
+const A_PORTER = COURRIER_DU_JEU.flatMap((c) => (c.sorte === 'a-porter' ? [c] : []))
+const PETITS_MOTS = COURRIER_DU_JEU.flatMap((c) => (c.sorte === 'petit-mot' ? [c] : []))
 
 describe('le courrier du jour joué dans le village', () => {
   it('les 38 lettres sont, mot pour mot, celles que Jérémie a validées', () => {
@@ -28,8 +31,10 @@ describe('le courrier du jour joué dans le village', () => {
   it('ce qu’elles demandent existe dans le village, et chaque lettre jouée a sa réponse', () => {
     expect(mailProblems(H, COURRIER_DU_JEU, BUREAU)).toEqual([])
     expect(screenProblems(H)).toEqual([])
-    expect(Object.keys(TEXTES.MERCI).sort()).toEqual(COURRIER_DU_JEU.map(mailId).sort())
-    for (const c of COURRIER_DU_JEU) expect(TEXTES.MERCI[mailId(c)].qui).toBe((c as { pour: string }).pour)
+    expect(Object.keys(TEXTES.MERCI).sort()).toEqual(A_PORTER.map(mailId).sort())
+    for (const c of A_PORTER) expect(TEXTES.MERCI[mailId(c)].qui).toBe(c.pour)
+    expect(Object.keys(TEXTES.FAIT).sort()).toEqual(PETITS_MOTS.map(mailId).sort())
+    for (const c of PETITS_MOTS) expect(H.moments.find((m) => m.id === `suivre.${mailId(c)}`)!.pas.some((p) => p.t === 'a-ecrire')).toBe(false)
   })
 
   it('aucune réplique ne lit une lettre à la place de l’enfant', () => {
@@ -39,25 +44,28 @@ describe('le courrier du jour joué dans le village', () => {
   })
 
   it('sans étoile, une journée pleine ; avec toutes les étoiles, tout le courrier arrive et se remet', () => {
-    expect(courrierPour({}, 1).sort()).toEqual(['d1-2', 'd2-2', 'd3-2'])
-    for (const faux of [null, 'x', { progress: 3 }, { progress: { d1: null, d2: { bestStars: 'a', words: null } } }]) expect(courrierPour(faux, 1)).toHaveLength(3)
+    expect(courrierPour({}, 1).sort()).toEqual(['d1-2', 'd2-1', 'd2-2', 'd3-1', 'd3-2'])
+    for (const faux of [null, 'x', { progress: 3 }, { progress: { d1: null, d2: { bestStars: 'a', words: null } } }]) expect(courrierPour(faux, 1)).toHaveLength(5)
     const progress = Object.fromEntries(DEFAULT_DICTEES.map((d) => [d.id, { bestStars: 3, words: {} }]))
     const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [], arrivages: courrierPour({ progress }, 1) }
     expect(ctx.arrivages).toHaveLength(COURRIER_DU_JEU.length)
     let e: Etat = open(H, start(H, newGame(H, 'owl', 1), ctx), ctx)
     const jouer = (moment: string) => { const a = listActions(H, e, ctx).find((x) => x.type === 'jouer' && x.moment === moment); expect(a, moment).toBeDefined(); e = play(H, e, ctx, a!) }
-    for (let jour = 1; jour <= 3; jour++) {
+    for (let jour = 1; jour <= 5; jour++) {
       expect(e.lieu).toBe('village.poste')
       expect(journeeFinie(e)).toBe(false)
       jouer('courrier.du-jour')
-      expect(lettresEnMain(e)).toHaveLength(3)
+      expect(lettresEnMain(e)).toHaveLength(jour < 5 ? 3 : 1)
       for (const cle of lettresEnMain(e)) {
-        const id = cle.slice('courrier.'.length), route = chemin[pour(id).pour]
+        const id = cle.slice('courrier.'.length), c = parId(id), mot = c.sorte === 'petit-mot', route = mot ? routes[c.ou] : chemin[(c as { pour: string }).pour]
+        expect(estPetitMot(cle)).toBe(mot)
         for (const vers of route) e = play(H, e, ctx, { type: 'aller', vers })
         // La mauvaise personne ne change rien.
-        const refus = listActions(H, e, ctx).find((x) => x.type === 'jouer' && x.moment.startsWith(`refuser.${id}.`))
+        const refus = listActions(H, e, ctx).find((x) => x.type === 'jouer' && x.moment.startsWith(`${mot ? 'chercher' : 'refuser'}.${id}.`))
+        if (mot) expect(refus, `un leurre au même endroit : ${id}`).toBeDefined()
         if (refus) { e = play(H, e, ctx, refus); expect(e.sacoche).toContain(cle) }
-        jouer(`porter.${id}`)
+        jouer(`${mot ? 'suivre' : 'porter'}.${id}`)
+        if (mot) expect(motsFaitsAujourdhui(e)).toContain(cle)
         expect(e.sacoche).not.toContain(cle)
         for (const vers of [...route.slice(0, -1).reverse(), 'village.poste']) if (route.length) e = play(H, e, ctx, { type: 'aller', vers })
       }
