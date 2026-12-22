@@ -3673,3 +3673,15 @@ Retour : « Comment on prévient Margot ? Elle arrive comme ça, pile au bon mom
 - **Celui qui parle est à l'image** (`qg.ts`, `parle`) : la caméra revient sur lui. Firmin et Augustin, absents de la
   pièce, s'entendent derrière la porte. En partant en veille, la phrase de Barnabé est coupée (`nuit.ts`).
 - Propre à la scène : le vol de l'hirondelle (`rive-est.ts`) ; à rendre commun au deuxième oiseau de décor qui voyage.
+
+### Réunion 3 : les lots du 22/12 dans le lien ★, par groupes
+
+- **Par groupes de cinq lots environ** (idée de Jérémie) : chaque fil contrôle ce qu'il touche ; la réunion rejoue toute
+  l'histoire et la sonde une seule fois, avant de publier. Entre deux fusions : compilation et chargement.
+- **À la fusion**, `apercus/prologue/{voix,vestiaire,mascottes,sons}` se gardent de la branche réunie : `lien.cjs` ne les
+  refait pas.
+- **Le coin bas droit est à la pause** : un bouton y tombe sous II au moment où l'enfant le touche, et le jeu se fige.
+  Trouvé trois fois : la nuit (🚪, 🗺️), le plan (« Partir »), « J'ai lu » sur un téléphone tenu debout, où II se couche
+  maintenant avec le tableau. Regarder chaque écran nouveau avec II visible.
+- **Robots** : ils passent par http, comme le lien ; un geste tenu se tient jusqu'à son effet (pas un temps fixe) ; avec
+  `#repit=0`, refuser chaque jeu proposé ; trois robots à la fois au plus sur quatre cœurs.
