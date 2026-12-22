@@ -2900,3 +2900,8 @@ lieux, théâtre, actions).
   un gag entier en une image ; c'est ce qui a permis de régler une quarantaine de scènes.
 - *Limites* : objets du vestiaire en vignettes cintrées, pas en volume ; environ 1 Mo par compagnon à charger ; fluidité
   à juger sur un vrai appareil.
+- *Contrôle des mouvements, à reprendre* : `outils/personnage.ts` lancé sur les huit compagnons, arrêté avant la fin (110 s
+  chacun). Plume est propre sur ce qui est passé, les sept autres ont des traversées : « accroupir » chez tous (0,4 à 1,9 cm ;
+  le jeu s'en sert, presque toujours à moitié), « étirer » et « hausser » (bras dans la joue), et les plus fortes chez
+  Gribouille (« non », « derrière », 3 cm) et Paillette (« étirer », 5 cm), que le jeu n'emploie pas. À corriger dans
+  `mascotte.py` (tête large, bras courts) avant de leur faire jouer l'aventure.
