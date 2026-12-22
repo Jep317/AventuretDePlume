@@ -2047,3 +2047,22 @@ dort. Les grottes sont de la tranche 3 : l'état est fabriqué avec l'histoire e
 - On n'ajoute un objet à la liste que s'il gêne VRAIMENT à une vue qu'on joue (on le voit en jouant, pas en
   théorie) ; jamais le sujet du tableau, ce sur quoi on marche, ni ce qui se touche. Si un objet gêne une seule vue,
   préférer d'abord déplacer la caméra de cette vue.
+
+### Le contrôle des cadrages : Plume se voit-elle ? (22/12, nuit, demande de Jérémie)
+- Jérémie : « tu as revu toutes les caméras et les effaçages de décor entre Plume et la caméra qui ne marchaient
+  pas ? ». Règle : un décor qui cache Plume se corrige D'ABORD par le cadrage (une autre vue, un autre côté) ; on
+  n'efface un objet (`"cache": true`, section précédente) que si aucun cadrage ne convient.
+- *Généralisé* : `src/cadrage.ts` (`rendu.voirPlume()`, dans toutes les pages) : neuf points sur Plume, la ligne de
+  la caméra à chacun ; dit combien se voient, ce qui bouche les autres (le nom du meuble : `Objet.racine.name` = son
+  id, `Personnage.racine.name` = `perso:<id>`) et combien sortent de l'image. `outils/espion-cadrages.cjs` se glisse
+  devant N'IMPORTE QUEL robot sans le changer (`node -r ./outils/espion-cadrages.cjs outils/jouer-….cjs`) : il mesure
+  toutes les 0,4 s pendant que le robot joue (pas pendant un fondu au noir), et rend les cadrages où Plume est
+  bouchée ou sort de l'image, avec une image de chacun pour juger à l'œil (la mesure peut se tromper).
+- *Passage du 22/12* (tous les robots du lien ★ : arrivée, poste, tournée, pont A, B, G, rive est, bateau, nuit,
+  barrage de nuit) : un seul décor cachait vraiment Plume : la cabane du quai, tout le temps où le bateau d'Ondine
+  approche (il arrive juste derrière elle). Nouvelle vue `accoste` (arrivee.ts), de la droite par-dessus l'épaule de
+  Margot : le bateau sort de derrière la cabane. Plume sortait aussi de l'image quand la passerelle des castors
+  apparaît (`h-passerelle`, pont.ts) : vue reculée. Les maisons d'en face dans la rue restent effacées (masque).
+- *Ce qui reste volontaire* : les gros plans où Plume est au bord ou hors de l'image (le râtelier des planches,
+  le casier du tri, le plan de la poste la nuit, le nœud au ponton) ; les entrées dans le champ (Plume arrive d'un
+  bord en sautillant).

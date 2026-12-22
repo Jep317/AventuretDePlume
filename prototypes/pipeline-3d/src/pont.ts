@@ -481,7 +481,8 @@ const VUES: Record<string, number[]> = {
   'h-large': [-2.6, 3.3, 8.4, 0.6, -0.5, -3.8],
   'h-fagots': [-4.55, 1.35, 2.45, -4.45, 0.2, 0.25],
   'h-barrage': [-4.6, 1.6, 2.4, -1.8, -0.35, -2.2],
-  'h-passerelle': [-4.2, 1.6, 7.6, 0.2, -0.3, 3.2],
+  // Recadrée (contrôle des cadrages, 22/12) : Plume, restée sur la berge, sortait de l'image quand la passerelle apparaît.
+  'h-passerelle': [-6.6, 2.4, 7.8, -1.2, -0.1, 2.4],
   'h-plan': [-4.25, 1.45, 1.35, -5.35, 0.3, -0.85],
   'h-firmin': [-5.3, 1.7, 1.7, -3.5, 0.3, -1.3],
   // Le chantier du barrage (J2) : les quatre piquets, l'élément apporté dans l'eau, le barrage derrière.

@@ -158,6 +158,9 @@ const VUES: Record<string, Vue> = {
   ouvre: [0.2, 2.9, 6.2, 0.0, 0.0, -1.2],             // le port en entier : le décor, la mer, le lointain
   bateau: [-0.25, 1.05, 0.9, -0.2, 0.35, -1.55],       // le bateau accosté : Ondine et Plume se disent au revoir
   large: [0.6, 2.4, 5.4, -0.1, 0.1, -1.0],
+  // Le bateau qui accoste, vu de la droite par-dessus l'épaule de Margot : il sort de derrière la cabane (de face,
+  // vue « large », la cabane cachait Plume tout le temps de l'approche ; contrôle des cadrages, 22/12).
+  accoste: [3.6, 2.4, 0.4, -1.4, 0.4, -1.5],
   port: [-1.2, 2.0, 4.6, 0.2, 0.2, -1.2],
   details: [-0.5, 1.3, 3.0, -2.0, 0.35, 0.4],          // le coin du pêcheur, à gauche
   details2: [1.0, 1.3, 3.0, 2.3, 0.45, -0.2],          // le côté de la poste, à droite
@@ -508,7 +511,7 @@ async function arriveeAuPort(n: number): Promise<void> {
   encore(n)
   // Le bateau glisse vers le quai ; Margot le voit, sursaute et bat des ailes ; Plume salue.
   const glisse = (async () => { for (let t = 0; t < 2.6; t += 1 / 30) { accoste = t / 2.6; await attendre(1 / 30); encore(n) } accoste = 1 })()
-  void cam.aller(VUES.large, 3)
+  void cam.aller(VUES.accoste, 2)
   await attendre(0.6)
   encore(n)
   M.humeur = { content: 1 }
