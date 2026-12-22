@@ -120,14 +120,8 @@ class Fumee {
   }
 }
 
-/** Monte l'île. `glb` : modele/ile/miniatures.glb. */
-export async function monterIle(glb: ArrayBuffer): Promise<Ile> {
-  const groupe = new Group()
-  groupe.name = 'ile'
-  groupe.scale.setScalar(ECHELLE)
-  groupe.add(terreSeule(), hautsFonds())
-
-  // ─── Les bâtiments ───
+/** Les formes d'un fichier de miniatures (outils/miniatures.ts), par nom d'objet ; `userData` : ses accroches. */
+export async function lireFormes(glb: ArrayBuffer): Promise<Map<string, BufferGeometry>> {
   const formes = new Map<string, BufferGeometry>()
   const mini = await chargeur().parseAsync(glb, '')
   mini.scene.updateMatrixWorld(true)
@@ -139,8 +133,22 @@ export async function monterIle(glb: ArrayBuffer): Promise<Ile> {
     const p = new Float32Array(P.count * 3), c = new Float32Array(P.count * 3)
     for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld).toArray(p, i * 3); c.set([C.getX(i), C.getY(i), C.getZ(i)], i * 3) }
     g.setAttribute('position', new BufferAttribute(p, 3)).setAttribute('color', new BufferAttribute(c, 3)).setIndex(m.geometry.index)
+    g.userData = { ...o.userData }
     formes.set(o.name, g)
   })
+  return formes
+}
+
+/** Monte l'île. `glb` : modele/ile/miniatures.glb. `nu` : là où aucun arbre ne pousse, en plus (la carte à survoler).
+ *  Chaque bâtiment du plan porte dans `userData.plan` sa ligne du plan. */
+export async function monterIle(glb: ArrayBuffer, nu: (x: number, z: number) => boolean = () => false): Promise<Ile> {
+  const groupe = new Group()
+  groupe.name = 'ile'
+  groupe.scale.setScalar(ECHELLE)
+  groupe.add(terreSeule(), hautsFonds())
+
+  // ─── Les bâtiments ───
+  const formes = await lireFormes(glb)
   const matiere = new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9 })
   const poser = (b: Pose3, y?: number): Mesh => {
     const g = formes.get(b.o)
@@ -153,6 +161,7 @@ export async function monterIle(glb: ArrayBuffer): Promise<Ile> {
     m.position.set(b.en[0], y ?? b.y ?? sol, b.en[1])
     m.rotation.y = l
     m.scale.setScalar(k)
+    m.userData.plan = b
     groupe.add(m)
     return m
   }
@@ -160,8 +169,11 @@ export async function monterIle(glb: ArrayBuffer): Promise<Ile> {
   const fumees: Fumee[] = []
   for (const b of BATIMENTS) {
     const m = poser(b, AU_BORD[b.o])
-    if (/maison_[ac]|auberge|boulangerie/.test(b.o) && fumees.length < 7 && Math.abs(b.en[0] * 7 + b.en[1]) % 3 < 1.9)
-      fumees.push(new Fumee(new Vector3(b.en[0] + 0.6, m.position.y + formes.get(b.o)!.boundingBox!.max.y * m.scale.x, b.en[1] - 1), 1.1, fumees.length * 0.37))
+    if (/maison_[ac]|auberge|boulangerie/.test(b.o) && fumees.length < 7 && Math.abs(b.en[0] * 7 + b.en[1]) % 3 < 1.9) {
+      const f = new Fumee(new Vector3(b.en[0] + 0.6, m.position.y + formes.get(b.o)!.boundingBox!.max.y * m.scale.x, b.en[1] - 1), 1.1, fumees.length * 0.37)
+      f.groupe.userData.plan = b
+      fumees.push(f)
+    }
   }
   for (const f of fumees) groupe.add(f.groupe)
   const roue = poser({ o: 'moulin_roue', en: [-8 + 2.8 * 1.2 * GROS, -3.6 - 1.3 * 1.2 * GROS], k: 1.2 }, niveau(-4) + 0.7)
@@ -233,7 +245,7 @@ export async function monterIle(glb: ArrayBuffer): Promise<Ile> {
   // ─── Les arbres et les rochers : rien sur l'eau, les chemins, la voie, ni dans les murs ───
   const occupe = (x: number, z: number, m: number) => BATIMENTS.some((b) => Math.hypot(b.en[0] - x, b.en[1] - z) < m + (b.o === 'quai' ? 9 : b.o === 'pont' ? 6 : b.o === 'alpage_ferme' ? 7 : 1.8))
   const devant = (x: number, z: number) => BATIMENTS.some((b) => z > b.en[1] && z < b.en[1] + 7 && Math.abs(x - b.en[0]) < 3)          // un arbre ne cache pas une façade
-  const libre = (x: number, z: number, m = 1.6) => { const y = hauteur(x, z); return y > 2 && Math.abs(x - centre(z)) > largeur(z) / 2 + (z > SOURCE_Z ? 2 : 0) && voie(x, z)[0] > 3.2 && !surChemin(x, z, 1.1) && !occupe(x, z, m) && !devant(x, z) }
+  const libre = (x: number, z: number, m = 1.6) => { const y = hauteur(x, z); return y > 2 && Math.abs(x - centre(z)) > largeur(z) / 2 + (z > SOURCE_Z ? 2 : 0) && voie(x, z)[0] > 3.2 && !surChemin(x, z, 1.1) && !occupe(x, z, m) && !devant(x, z) && !nu(x, z) }
   const taille = (l: [number, number][], a: number, b: number): T3[] => l.map(([x, z], i) => [x, z, a + (((i * 37) % 11) / 11) * (b - a)])
   const est = (x: number, z: number) => x > 12 || z < -58
   const sapins = semer(1500, ZONE.x0, ZONE.x1, -170, 60, (x, z) => bois(x, z) > 0.35 + ((x * 13 + z * 7) % 1) * 0.3 && (est(x, z) || (x * 3 + z) % 5 < 1.5) && penteEn(x, z) < 1.25 && libre(x, z), 9)
