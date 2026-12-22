@@ -6,6 +6,8 @@ import { octets } from './rendu'
 import { ouvrirAlbum, gagnerTimbre } from './album'
 import { annexes, JEUX } from './annexes'
 import { ecrireMot, motsPossibles } from './ecrire'
+import { FIGURES } from './etoiles.figures'
+import { relier } from './etoiles'
 import { composerPhrase } from './etiquettes-phrase'
 import { bouton, type Dire } from './panneau'
 import { acheter, composerSomme, gemmes, rendreMonnaie } from './payer'
@@ -28,7 +30,7 @@ const dire: Dire = Object.assign(async (qui: string, texte: string) => {
   $('#bulle').hidden = true
 }, { couper: () => voix.couper() })
 const mots = motsPossibles()
-let rang = 0
+let rang = 0, figure = 0
 const ESSAIS: Record<string, [string, () => Promise<unknown>]> = {
   ecrire: ['✏️ Écrire un mot', () => ecrireMot({ mot: mots[rang++ % mots.length], qui: 'plume', dire })],
   'tout-a-coup': ['✏️ « tout à coup »', () => ecrireMot({ mot: 'tout à coup', qui: 'plume', dire })],
@@ -37,6 +39,7 @@ const ESSAIS: Record<string, [string, () => Promise<unknown>]> = {
   acheter: ['💎 Acheter une brioche', () => acheter({ quoi: 'la brioche', prix: 7, dire })],
   encaisser: ['💎 Encaisser un client', () => composerSomme({ titre: 'Compte ce qu’Hector doit payer.', cible: 13, comptoir: ['Deux tartes et un pain : ', gemmes(13)], dire })],
   rendre: ['💎 Rendre la monnaie', () => rendreMonnaie({ prix: 6, donne: 10, dire })],
+  etoiles: ['✨ Relier des étoiles', () => relier(FIGURES[figure++ % FIGURES.length], { dire })],
   proposer: ['💬 Un habitant propose', () => proposer({ jeu: 'mot-doux', qui: 'mila', repliques: ['J’ai besoin d’aide !', 'Tu viens ?'], dire, taire: () => voix.couper() })],
   timbre: ['📮 Gagner un timbre', () => { const j = JEUX.find((x) => !annexes.timbres().includes(x.id)); return j ? gagnerTimbre(j.id, dire) : Promise.resolve(false) }],
   album: ['📖 L’album', () => ouvrirAlbum()],

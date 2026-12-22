@@ -86,3 +86,60 @@
   .annexe .touches button { width: min(calc(var(--k) * 1.08), calc((100vw - 74px) / 7)); }
 }
 @media (prefers-reduced-motion: reduce) { .tremble, .annexe.gagne .timbre { animation: none; } }
+
+/* Les étoiles d'Anatole (jeu 7) : le panneau est le ciel lui-même. Le champ garde les proportions des figures (2 sur 1). */
+.annexe.etoiles { inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; color: #FBF3E1; background: linear-gradient(rgba(18, 26, 62, 0.55), rgba(18, 26, 62, 0.35) 70%, rgba(18, 26, 62, 0.7)); padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); overflow: hidden; gap: 4px; }
+.annexe.etoiles .annexe-titre { text-shadow: 0 1px 4px #10183C; }
+.annexe.etoiles button { color: #3B2A1A; }
+.annexe.etoiles .vert { color: #fff; }
+.annexe.etoiles .annexe-note { color: #3B2A1A; }
+.annexe.etoiles .annexe-corps { flex: 1; min-height: 0; container-type: size; justify-content: space-between; gap: 4px; }
+.ciel-champ { --h: min(calc(100cqh - 62px), 47cqw, 620px); position: relative; height: var(--h); width: calc(var(--h) * 2); margin: auto 0; }
+.ciel-champ svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ciel-ligne { fill: none; stroke: #FFE9A8; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.ciel-dessin path { fill: none; stroke: #A9C1FF; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.reussie .ciel-dessin path { opacity: 0.95; stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s ease, opacity 0.3s; }
+.annexe .ciel-etoile { --e: clamp(38px, calc(var(--h) * 0.19), 76px); position: absolute; width: var(--e); height: var(--e); min-height: 0; padding: 0; margin: calc(var(--e) / -2) 0 0 calc(var(--e) / -2); border: 0; border-radius: 50%; background: radial-gradient(circle, rgba(255, 246, 214, 0.95) 0 52%, rgba(255, 240, 180, 0.35) 62%, transparent 72%); color: #23305E; font-size: calc(var(--e) * 0.52); line-height: 1; font-weight: bold; }
+.ciel-etoile span { position: relative; top: -0.04em; }
+.annexe .ciel-etoile.prise { background: radial-gradient(circle, #FFD968 0 54%, rgba(255, 217, 104, 0.5) 64%, transparent 76%); }
+.annexe .ciel-etoile.sure { background: radial-gradient(circle, #BFEBB9 0 54%, rgba(160, 230, 160, 0.5) 64%, transparent 76%); }
+.reussie .ciel-etoile:not(.sure) { opacity: 0; transition: opacity 0.6s; }
+.annexe.reussie .ciel-etoile.sure { background: radial-gradient(circle, #FFF3C4 0 50%, rgba(255, 233, 150, 0.6) 62%, transparent 78%); }
+.ciel-pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 20px; width: 100%; }
+.ciel-pied .cases { width: auto; flex-wrap: nowrap; }
+.ciel-pied .case { --l: clamp(26px, 6.4vh, 38px); color: #3B2A1A; }
+.ciel-pied .case.juste { color: #2F7D37; }
+/* Ce que dit Plume prend la place du titre : il ne cache aucune étoile. */
+.annexe.etoiles .annexe-note { position: absolute; top: max(8px, env(safe-area-inset-top)); left: 124px; right: 70px; min-height: 44px; box-sizing: border-box; display: grid; place-items: center; line-height: 1.15; }
+.annexe.etoiles:has(.annexe-note:not([hidden])) .annexe-titre { visibility: hidden; }
+@media (max-width: 640px) and (orientation: portrait) { .ciel-champ { --h: min(calc(100cqh - 120px), 47cqw); } .annexe.etoiles .annexe-note { top: 110px; left: 12px; right: 12px; } }
+@media (prefers-reduced-motion: reduce) { .reussie .ciel-dessin path { transition: none; } }
+
+/* Les panneaux de Chevrette (jeu 24) : le décor reste visible, chaque planche se pose sur sa pancarte. */
+.annexe.panneaux { inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); overflow: hidden; gap: 4px; }
+.annexe.panneaux .annexe-titre { flex: 0 1 auto; margin: 0 auto; padding: 4px 16px; border-radius: 12px; background: rgba(251, 243, 225, 0.94); }
+.annexe.panneaux .annexe-corps { flex: 1; min-height: 0; align-items: stretch; }
+.annexe.panneaux .annexe-note { position: absolute; top: max(8px, env(safe-area-inset-top)); left: 124px; right: 12px; min-height: 44px; box-sizing: border-box; display: grid; place-items: center; line-height: 1.2; }
+.annexe.panneaux:has(.annexe-note:not([hidden])) .annexe-titre { visibility: hidden; }
+.pancartes { position: relative; flex: 1; min-height: 0; }
+.annexe .pancarte { position: absolute; width: min(21vw, 250px); padding: clamp(4px, 1.6vh, 10px) 10px; border: 3px solid #8A5D36; border-radius: 6px; background: #EBD3A4; box-shadow: 0 3px 8px rgba(50, 30, 10, 0.4); font-size: clamp(16px, 4.7vh, 24px); line-height: 1.25; transition: transform 0.15s; }
+.annexe .pancarte.tenue { background: #FFE9A8; border-color: #C98A1E; transform: scale(1.06) rotate(-1.5deg); }
+.annexe .pancarte.sure { background: #E3F5E1; border-color: #57A35C; }
+@media (max-width: 640px) and (orientation: portrait) { .annexe .pancarte { width: 44vw; font-size: 18px; } .annexe.panneaux .annexe-note { top: 60px; left: 12px; } }
+/* Un jeu en plein écran a sa propre sortie : les boutons de la page (maison, plein écran, voix) laissent la place aux siens. */
+body:has(.annexe.etoiles) #outils, body:has(.annexe.panneaux) #outils { display: none; }
+
+/* La commande de Gisèle (jeu 25) : des pelotes par paniers de dix, puis le bon de l'écharpe. */
+.commande { padding: 4px 22px; border-radius: 4px; background: #FFF; border: 2px solid #E0CDA8; border-left: 10px solid var(--laine); font-size: clamp(22px, 6.4vh, 32px); font-weight: bold; }
+.annexe.laine .sac { color: var(--laine) !important; }
+.annexe.laine-rouge { --laine: #C8483A; }
+.annexe.laine-bleu { --laine: #3F78B5; }
+.annexe.laine-jaune { --laine: #E0A92E; }
+.annexe.laine .sac b { top: 56%; font-size: clamp(18px, 5.4vh, 24px); }
+.annexe.laine .comptoir .sac-1 { width: clamp(30px, 9vh, 40px); height: clamp(34px, 10vh, 44px); }
+.annexe.laine .comptoir { gap: 3px; }
+.bon-phrase { margin: 0; padding: 6px 22px; border-radius: 4px; background: #FFF; border: 2px solid #E0CDA8; font-size: clamp(20px, 6vh, 30px); }
+.annexe .choix-laine { display: flex; align-items: center; gap: 10px; padding: 4px 18px; min-width: 120px; justify-content: center; }
+.annexe .choix-laine.choisi { border-color: #3F8A4B; border-width: 4px; background: #F1FAEF; }
+.pastille { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(0, 0, 0, 0.2); }
+@media (max-height: 420px) { .annexe.laine .annexe-note { position: absolute; top: 7px; left: 112px; right: 12px; box-sizing: border-box; height: 44px; padding: 2px 10px; display: grid; place-items: center; line-height: 1.15; } .annexe.laine:has(.annexe-note:not([hidden])) .annexe-titre { visibility: hidden; } .annexe.laine .comptoir { min-height: 62px; } }

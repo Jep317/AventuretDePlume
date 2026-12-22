@@ -30,7 +30,7 @@ import { Camera } from './camera'
 import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin } from './enchaine'
 import type { Point } from './reprise'
 import { farcesOuvertes, pourLeRobot } from './farces'
-import { hauteur } from './halte-relief'
+import { hauteur, QUAI, solDeLaHalte as sol } from './halte-relief'
 import { monterHalte, type EtatBarometre } from './halte-monde'
 import { Lecture, ecrire, type Style } from './lire'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
@@ -105,7 +105,7 @@ const train = M('train').racine
 train.visible = false
 
 // Le ciel, du plein jour au soir (le banc : attendre le soir) : geste commun « attendre » (src/attendre.ts).
-const ciel = new Crepuscule(R)
+const ciel = new Crepuscule(R, { cap: Math.atan2(7.6, -18.2) })
 
 // ─── Les écrits : ce que les fiches disent (cases des éléments, mot du professeur) ────────────────────────────
 const IMPRIME_BOIS: Style = { matiere: 'bois', ecriture: 'imprimerie' }
@@ -131,13 +131,6 @@ function objet(nom: string): ObjetLieu | undefined {
   const o = W.T.meubles.get(nom) ?? W.T.objets.get(nom)
   if (!o) return undefined
   return { racine: o.racine, zones: nom === 'station' ? { ...o.fiche.zones, ...zonesStation } : o.fiche.zones }
-}
-/** Le sol où Plume pose les pieds : le quai (et sa rampe, à l'est), sinon le terrain. */
-const QUAI = { x0: -5, x1: 1, z0: -2.6, z1: -1.0, y: 0.32 }
-function sol(x: number, z: number): number {
-  if (x >= QUAI.x0 && x <= QUAI.x1 && z >= QUAI.z0 && z <= QUAI.z1) return QUAI.y
-  if (x > QUAI.x1 && x < 2.2 && z > -2.2 && z < -1.3) return QUAI.y * (1 - (x - QUAI.x1) / 1.2) + Math.max(0, hauteur(x, z)) * ((x - QUAI.x1) / 1.2)
-  return hauteur(x, z)
 }
 const auSol = (x: number, z: number) => new Vector3(x, sol(x, z), z)
 /** Où Plume se tient pour chaque chose (repère de la halte), tournée de lacet (0 : vers +z). */

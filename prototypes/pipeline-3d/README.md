@@ -3097,3 +3097,29 @@ piloté par `montagne.html`. Seule : `#jour` pour le jour (sinon le soir), `#pau
 - **Au passage** : le bouton « Réentendre » de la nuit et de la montagne était caché sous la maison ; il est à sa droite.
 - **Resté au début du tableau** : l'arrivée en bateau, les grottes et le bateau des loutres (courts).
 - **À mesurer sur un vrai téléphone** : la durée de chaque attente.
+
+### Les étoiles, les panneaux, les pelotes (lot JA2, 22/12)
+
+Trois jeux annexes « là-haut », joués par la page de la montée (`montagne.ts`) dans les pages des lieux
+(`montagne-annexes.ts` : qui propose quoi, où, quand ; les gestes prêtés par chaque lieu ; les essais `#annexe=…`).
+
+- *Une page qui pilote des lieux* : le jeu vit dans la page du moteur (voix, panneau), la page du lieu ne prête que ses
+  gestes (`rejoindre`, `ciel`, `pancartes`, `remplir`, `revenir`). Le registre est commun aux deux (même origine).
+- *Le ciel* (`src/constellations.ts`) : le crépuscule (`attendre.ts`, u de 1 à 2 : la nuit claire) et la météo
+  allument eux-mêmes les étoiles et les constellations trouvées. Donner `cap` (le pan de ciel ouvert) si la vue du soir est
+  étroite. Une vue qui lève les yeux demande `R.orbit.maxPolarAngle` plus grand, sinon l'orbite la rabat sans rien dire.
+- *Compter autre chose que des gemmes* : `composerSomme({ unites })` (`payer.ts`) : quels paquets, leur dessin, leurs notes.
+- *Écrire autrement qu'au clavier* : `aDire` et `peindreCases` (`ecrire.ts`) donnent la correction et les aides à tout
+  jeu qui fait écrire un mot des dictées.
+- *Un habit gagné* : `src/echarpe.ts`, posé par `Tableau.monter` sur tous les personnages : aucune page à changer. Un pan
+  qui pend se couche sur les volumes « buste » et « ventre » de la fiche (l'ancre `corps` ne dit que le buste).
+- *Écrire sur l'image* : une planche lisible (DOM) se pose sur l'objet du décor (`ancres`), le HAUT de la planche au haut de
+  l'objet : elle descend devant et laisse voir l'endroit dont elle parle. Planter l'objet un mètre en avant du lieu.
+- *Le doigt après l'histoire* : quand un jeu annexe est la seule chose à toucher, l'image peut serrer l'habitant ; s'il reste
+  des chemins, elle doit montrer les chemins (le robot s'y est bloqué, un enfant l'aurait été aussi).
+- *Robot* : `outils/jouer-annexes-montagne.cjs` (un onglet par jeu, `SONDE=`) ; `jouer-montagne.cjs --annexes` vérifie que
+  chaque proposition refusée vient une seule fois et que la journée finit pareil.
+
+Bilan. Généralisé : ciel, paquets à compter, aides d'écriture, sol du quai (`solDeLaHalte` : le lendemain de la tempête
+oubliait la rampe, le pied entrait dans le bois). Propre à la scène : pancartes, caisse de laine. Le plus cher : cadrer les
+quatre pancartes sur téléphone. La méthode : capturer tout de suite 640 × 360 et debout, pas seulement 960 × 540.
