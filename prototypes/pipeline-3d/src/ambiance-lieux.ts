@@ -30,6 +30,8 @@ export const LIEUX_SONORES: Record<string, SonDuLieu> = {
   'village.rue-de-mirabou': { fond: { ruisseau: 0.12, vent: 0.14 }, semis: [MERLES] },
   'village.boulangerie': { fond: { ruisseau: 0.12, feu: 0.35 }, semis: [MERLES_LOIN] },
   'village.dedans': { fond: { feu: 0.5 }, dedans: true },
+  // Au jardin, sur le chemin du moulin (jeux annexes) : le petit ruisseau tout près.
+  'village.jardin': { fond: { ruisseau: 0.55, vent: 0.1 }, semis: [MERLES] },
   'port.quai': { fond: { port: 0.6 }, semis: [MOUETTES] },
   'port.bout-du-quai': { fond: { port: 0.6 }, semis: [MOUETTES] },
   'port.ponton': { fond: { port: 0.6 }, semis: [MOUETTES] },
