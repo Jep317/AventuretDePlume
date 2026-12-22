@@ -677,7 +677,8 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
         o = p.oeil(cote, s, OEIL[s], EYE_R, (HEADC, HEADR), rayon=rh(0.05) * grands_yeux, visible=rh(0.041) * grands_yeux, iris=(rh(0.02) * grands_yeux, rh(-0.002)),
                    couleurs=dict(blanc=K['eye'], iris=K['iris'], irisClair=K['irisLight'], pupille=K['pupil']),
                    paupiere=dict(couleur=K['cerne'] if loir else K['fur'], repos=(rh(0.024) if loir else rh(0.043)) * paupiere, ferme=rh(0.048),
-                                 **(dict(bas=rh(0.041) * grands_yeux, creux=0.6, couleurBas=K['cerne'] if loir else K['fur'], fronce=(-0.1, 0.75), peine=(0.95, 0.0)) if vrai else {})))
+                                 **(dict(bas=rh(0.041) * grands_yeux, creux=0.6, couleurBas=K['cerne'] if loir else K['fur'], bordBas=(np.asarray(K['furDark']), rh(0.003)),
+                                         fronce=(-0.1, 0.75), peine=(0.95, 0.0), enrobe=1.9, recule=0.2) if vrai else {})))
         yeux.update({'sommet' + cote: o['Cc'] + o['RHO'] * 1.03 * EYE_R[:, 2], 'regard' + cote: EYE_R[:, 2], 'haut' + cote: EYE_R[:, 1], 'rayon' + cote: rh(0.041) * grands_yeux})
     p.sourcils(haut=rh(0.012), penche=0.35)
 
@@ -986,6 +987,7 @@ def visage_vrai(p, B, joue, e, BO, sourire, loir):
 
     def d(x, y, z, f=1.0):
         return V(x, y, z) * e * f
+    p.depliage = 66.0                                    # plus serré : sinon des bouts de peau se partagent la même image (taches sur l'oreille)
     p.raides = dict(truffe=0.014 * e)
     p.retouche('sourire', [(coin(s), 0.06 * e, d(s * 0.004, 0.017, -0.006, so)) for s in (1, -1)]
                + [(joue(s), 0.08 * e, d(s * 0.006, 0.018, 0.008)) for s in (1, -1)]

@@ -13,9 +13,9 @@ from fabrique.ouvrage import Personnage
 MAIN = dict(xs=[-0.037, 0, 0.037], y=0.055, len=[0.05, 0.042], r=0.0145, open=[0.06, 0.05], closed=[0.85, 0.9], splay=0.16, thumb=dict(x=0.05, y=0.01, z=0.002, len=0.048))
 
 
-def decrire(vrai=False):
+def decrire(vrai=True, essai=False):
     """vrai : l'essai du 22/12, un bec qui s'ouvre et sourit pour de bon (fabrique/bouche.py) ; le modèle s'appelle alors plumevrai."""
-    p = Personnage('plumevrai' if vrai else 'plume', 'Plume')
+    p = Personnage('plumevrai' if essai else 'plume', 'Plume')
     K = p.couleurs(body='#2FB3C2', light='#63D0DA', dark='#1E8FA3', deep='#17788A', tuft='#2A6FB0', tuftLight='#4C93D6', face='#FDF1D6', belly='#FBE29A',
                    bellyLight='#FFF2C2', scallop='#E7B85C', tip='#8BCF4E', beak='#F59A2A', beakLight='#FFC366', beakDark='#D97B12', bouche='#8A3B2A',
                    feet='#F2A33A', feetDark='#D4862A', iris='#8A5426', irisLight='#B97A3E', pupil='#1B1410', cheek='#F7A4A0', rim='#17788A')

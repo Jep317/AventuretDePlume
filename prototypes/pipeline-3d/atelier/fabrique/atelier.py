@@ -462,6 +462,9 @@ def fabriquer(o, out, base=None, mouvements=None):
         for nom, large in getattr(o, 'raides', {}).items():
             t = np.clip(o.part(nom).sdf(FERME) / large, 0, 1)
             ferme_ = ferme_ * t * t * (3 - 2 * t)
+        dure = np.zeros(len(FERME), bool)                    # l'œil et ses paupières ne se déforment pas : une joue qui monte pousserait l'œil à travers la paupière
+        for pc in pieces:
+            dure[pc['v0']:pc['v1']] = 'paint' in pc
         for nom, touches in o.retouches.items():
             D = np.zeros_like(FERME)
             for c, r, d, cote in touches:
@@ -469,6 +472,7 @@ def fabriquer(o, out, base=None, mouvements=None):
                 if cote:
                     k = k * np.clip(COTE if cote == 'haut' else -COTE, 0, 1)
                 D += k[:, None] * d
+            D[dure] = 0
             sk = ob.shape_key_add(name=nom)
             sk.data.foreach_set('co', B3(FERME + D).reshape(-1))
             sk.value = 0.0

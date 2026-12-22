@@ -3,7 +3,7 @@
 from personnages.castor import castor
 
 
-def decrire():
-    return castor('brindille', 'Brindille', k=0.86, parole=1.05,
+def decrire(vrai=False):
+    return castor('brindille', 'Brindille', k=0.86, vrai=vrai, parole=1.05,
                   couleurs=dict(fur='#8E5A32', furDark='#64391C', habit='#C8423A', short='#6E7F5A', foulard='#3E6FA8', foulardDeep='#2C5285'),
                   tenue=dict(genre='bretelles', foulard=True))

@@ -243,15 +243,19 @@ class Personnage(Ouvrage):
             sg, Rl = (1.0 if haut else -1.0), RHO * 1.035 + (0.0015 if haut else 0.0)
             ar = -sg * a0                                          # rangée : tournée vers le haut (haut) ou vers le bas
             eyr, ezr = math.cos(ar) * ey + math.sin(ar) * ez, math.cos(ar) * ez - math.sin(ar) * ey
-            ni, nj = 16, 6
+            ni, nj = 20, 8
             vs, fs = [], []
+            # une calotte en longitudes (a) et latitudes (b) : avec `enrobe` elle fait le tour de l'œil, sinon il ressort sur les côtés
+            tour = paupiere.get('enrobe') or math.asin(min(large / Rl, 0.97))
+            plafond = math.asin(min((1.75 if paupiere.get('enrobe') else 1.25) * visible / Rl, 0.985))
             for i in range(ni + 1):
-                u = large * (2 * i / ni - 1)
+                a = tour * (2 * i / ni - 1)
+                b = 0.0
+                for _ in range(4):                                 # la latitude du bord, là où il suit arc(u)
+                    b = math.asin(max(-0.985, min(0.985, arc(max(-large, min(large, Rl * math.cos(b) * math.sin(a)))) / Rl)))
                 for j in range(nj + 1):
-                    v = arc(u) + (sg * 1.25 * visible - arc(u)) * j / nj
-                    r = math.hypot(u, v)
-                    k = 0.985 * Rl / r if r > 0.985 * Rl else 1.0
-                    vs.append(u * k * ex + v * k * eyr + math.sqrt(max(Rl * Rl - (u * k) ** 2 - (v * k) ** 2, 0)) * ezr)
+                    t = b + (sg * plafond - b) * j / nj
+                    vs.append(Rl * (math.cos(t) * math.sin(a) * ex + math.sin(t) * eyr + math.cos(t) * math.cos(a) * ezr))
             for i in range(ni):
                 for j in range(nj):
                     q0, q1, q2, q3 = i * (nj + 1) + j, (i + 1) * (nj + 1) + j, (i + 1) * (nj + 1) + j + 1, i * (nj + 1) + j + 1
@@ -266,7 +270,7 @@ class Personnage(Ouvrage):
                 col = np.tile(couleur, (len(P), 1))
                 if lisere:
                     q = P - Cb
-                    col[sg * (arc(q @ ex) - (q @ eyr)) > -lisere[1]] = lisere[0]
+                    col[sg * (arc(np.clip(q @ ex, -large, large)) - (q @ eyr)) > -lisere[1]] = lisere[0]
                 return col
             self.coque('paupiere' + suffixe + nom, 'lid' + suffixe + nom, Cc + vs, fs, peint)
             self.os('lid' + suffixe + nom, Cc, Cc + ez * 0.05, 'head')
@@ -279,14 +283,15 @@ class Personnage(Ouvrage):
         if paupiere.get('fronce') is not None:
             # Le regard fâché (22/12) : une paupière du haut au bord EN BIAIS, basse vers le nez, haute vers la tempe.
             # fronce : (hauteur du bord côté nez, côté tempe), en parts du rayon visible ; elle est rangée au-dessus de l'œil.
+            # recule : la ranger plus loin dans la tête, si son bord ressort au front quand le sourcil se lève.
             nez, tempe = paupiere['fronce']
             larg = visible * 1.25
-            volet('Fronce', True, lambda u: visible * ((nez + tempe) / 2 + (tempe - nez) / 2 * (s * u / larg)), larg, paupiere.get('couleurFronce', lc), paupiere.get('bordFronce'), tv - math.asin(max(min(min(nez, tempe) * visible / RHO, 0.99), -0.99)) + 0.1)
+            volet('Fronce', True, lambda u: visible * ((nez + tempe) / 2 + (tempe - nez) / 2 * (s * u / larg)), larg, paupiere.get('couleurFronce', lc), paupiere.get('bordFronce'), tv - math.asin(max(min(min(nez, tempe) * visible / RHO, 0.99), -0.99)) + 0.1 + paupiere.get('recule', 0.0))
         if paupiere.get('peine') is not None:
             # Le regard triste (22/12) : l'inverse de `fronce`, haute vers le nez, tombante vers la tempe.
             nez, tempe = paupiere['peine']
             larg = visible * 1.25
-            volet('Peine', True, lambda u: visible * ((nez + tempe) / 2 + (tempe - nez) / 2 * (s * u / larg)), larg, lc, None, tv - math.asin(max(min(min(nez, tempe) * visible / RHO, 0.99), -0.99)) + 0.1)
+            volet('Peine', True, lambda u: visible * ((nez + tempe) / 2 + (tempe - nez) / 2 * (s * u / larg)), larg, lc, None, tv - math.asin(max(min(min(nez, tempe) * visible / RHO, 0.99), -0.99)) + 0.1 + paupiere.get('recule', 0.0))
         libre = bord_calotte - math.asin(min(visible / RHO, 1))    # de combien l'œil peut tourner sans montrer son bord
         self.info['yeux'][nom] = dict(centre=Ec, regard=ez, pivot=Cc, os='eye' + nom, libre=round(libre * 0.85, 4), haut=ey)
         return dict(Cc=Cc, RHO=RHO)
