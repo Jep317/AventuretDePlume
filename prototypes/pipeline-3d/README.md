@@ -2914,3 +2914,9 @@ sous la pièce (plumes sous un pull, doigts dans une botte). Tout revient quand 
   d'une autre forme : `lunettes.decrire(…, contour=…)`. Un masque se tisse en pastilles posées sur le visage (disques clairs compris), bordées d'un ourlet.
 - Ce qui pend de la tête devant le buste (barbe) : l'os a la tête pour parent, mais `souple(…, parent='chest')`, car c'est dans le repère de `parent`
   que les volumes à éviter sont lus. La barbe tassée contre le buste tête baissée reste comptée comme une traversée : regardée, elle ne se voit pas.
+- Ce qui pend et l'habit dessous : le jeu mesure de combien l'habit porté dépasse du corps près de chaque morceau souple et l'en écarte
+  d'autant (`epaissir`, src/personnage.ts). Rien à écrire dans la pièce. Reste : pan d'écharpe contre la bouée dans « incliner » (1,3 cm, non visible),
+  col de la doudoune entre la barbe et le menton quand Plume dit oui.
+- Un vide caché entre deux épaisseurs tache l'image : remplir (armure : la plaque est pleine jusqu'à la cuirasse) ; peindre selon la place plutôt que selon la forme.
+- Aides des lots B et D dans `_jeu.py` : `manteau`, `coque`, `ligne`, `les`, `tombe`, `tasse_flancs` ; `Nappe`, `habit_ouvert`, `sous_habit`, `ceinture`,
+  `bandeau_tete`, `lune`, `etoile_relief`. Branche et nid : une moitié par patte, le squelette n'a pas d'os au sol commun.

@@ -122,6 +122,17 @@ function dansVolume(v: FicheVolume, p: Vector3, vers: Vector3, grossir = 0): num
   return Math.hypot((d.x * R[0] + d.y * R[3] + d.z * R[6]) / (r[0] + grossir), (d.x * R[1] + d.y * R[4] + d.z * R[7]) / (r[1] + grossir), (d.x * R[2] + d.y * R[5] + d.z * R[8]) / (r[2] + grossir))
 }
 
+/** Les sommets d'une pièce au repos, dans le repère du personnage (la peau allégée est quantifiée : l'échelle est dans l'os). */
+function sommetsAuRepos(e: PiecePortee): Float32Array {
+  const [nom, repos] = [...e.reposSource][0]
+  const sq = e.peau.skeleton
+  const m = new Matrix4().multiplyMatrices(repos, sq.boneInverses[sq.bones.findIndex((b) => b.name === nom)]).multiply(e.peau.bindMatrix)
+  const pos = e.peau.geometry.getAttribute('position')
+  const out = new Float32Array(pos.count * 3), p = new Vector3()
+  for (let i = 0; i < pos.count; i++) p.fromBufferAttribute(pos, i).applyMatrix4(m).toArray(out, i * 3)
+  return out
+}
+
 /** Le repère (x, y, z = x × y) d'une chaîne : sa charnière, son os. */
 function repere(charniere: Vector3, le_long: Vector3, out: Quaternion): Quaternion {
   const z = _v.crossVectors(charniere, le_long).normalize()
@@ -146,7 +157,7 @@ interface Piste { repos?: Interpolant; depart?: Quaternion }
 interface Clip { duree: number; genre: string; libres: boolean; os: Map<string, { val: Interpolant; depart: Quaternion }>; bassin?: { val: Interpolant; depart: Vector3 } }
 export interface Volume { v: FicheVolume; os: Bone; local: Matrix4; a: Vector3; b: Vector3; f?: Vector3; piece?: string }
 
-interface PiecePortee { peau: SkinnedMesh; fiche: FichePiece; os: Bone[]; parents: Bone[]; reposSource: Map<string, Matrix4> }
+interface PiecePortee { peau: SkinnedMesh; fiche: FichePiece; os: Bone[]; parents: Bone[]; reposSource: Map<string, Matrix4>; dehors?: Float32Array }
 
 /** Une main posée sur un objet : la fermeture de chaque doigt et du pouce (0 ouvert, 1 fermé). */
 export interface Fermeture { doigts: number[]; pouce: number }
@@ -194,7 +205,7 @@ export class Personnage {
   readonly rangees = new Map<string, PiecePortee>()
   /** Les chapeaux écartés par un autre : ils reviennent quand celui-ci est retiré. */
   private readonly ecartees = new Map<string, string>()
-  private souples: (FicheSouple & { ignore: boolean[][] })[] = []
+  private souples: (FicheSouple & { ignore: boolean[][]; epais: number[] })[] = []
   /** Assis (Personnage.asseoir) : null s'il est debout. */
   assise: Assise | null = null
   /** Le mouvement du moment laisse les pieds libres (nage) : poserPieds() ne les remet pas au sol. */
@@ -287,7 +298,7 @@ export class Personnage {
         const r = g.r as V3
         return Math.hypot((o[0] - g.c![0]) / r[0], (o[1] - g.c![1]) / r[1], (o[2] - g.c![2]) / r[2]) < 1
       }))
-      this.souples.push({ ...s, ignore })
+      this.souples.push({ ...s, ignore, epais: s.os.map(() => 0) })
     }
   }
 
@@ -366,6 +377,33 @@ export class Personnage {
     this.ajouterVolumes(e.fiche.volumes, (nom) => e.reposSource.get(nom)!, e.fiche.id)
     this.ajouterSouples(e.fiche.souples ?? [])
     if (e.fiche.tasse) this.tasser()
+    this.epaissir()
+  }
+
+  /**
+   * Ce qui pend (écharpe, barbe, cape) n'évite que le corps : l'habit porté dessous l'épaissit. Pour chaque morceau, de
+   * combien l'habit (emplacement « corps ») dépasse, au repos, des volumes que la chaîne évite, autour du bout du morceau.
+   */
+  private epaissir(): void {
+    const habits = [...this.pieces.values()].filter((p) => p.fiche.emplacement === 'corps')
+    const p = new Vector3(), c = new Vector3()
+    for (const S of this.souples) {
+      S.epais.fill(0)
+      const gene = S.evite.map((id) => this.fiche.volumes.find((v) => v.id === id)).filter((v): v is FicheVolume => v?.k === 'e')
+      for (const h of habits) {
+        if (!gene.length || (h.fiche.souples ?? []).some((x) => x.nom === S.nom)) continue
+        h.dehors ??= sommetsAuRepos(h)
+        S.os.forEach((nom, i) => {
+          const o = this.ficheOs(nom), a = v3(o.tete), b = v3(o.bout), m = a.clone().lerp(b, 0.5), loin = a.distanceTo(b) / 2 + 0.09
+          for (let k = 0; k < h.dehors!.length; k += 3) {
+            if (p.fromArray(h.dehors!, k).distanceTo(m) > loin) continue
+            let e = Infinity
+            for (const v of gene) { const n = dansVolume(v, p, c); e = Math.min(e, p.distanceTo(c) * (1 - 1 / n)) }
+            S.epais[i] = Math.max(S.epais[i], e)
+          }
+        })
+      }
+    }
   }
 
   /** Ramène sous les pièces portées ce qu'elles recouvrent (FichePiece.tasse) ; sans elles, la peau est celle d'origine. */
@@ -410,6 +448,7 @@ export class Personnage {
     this.souples = this.souples.filter((s) => !noms.has(s.nom))
     this.pieces.delete(id)
     if (p.fiche.tasse) this.tasser()
+    this.epaissir()
     const ecartee = this.ecartees.get(id)
     if (ecartee) { this.ecartees.delete(id); this.remettre(ecartee) }
     this.rangees.set(id, p)
@@ -882,7 +921,7 @@ export class Personnage {
         const veut = base.clone().add(_v.set(0, -S.chutes[i], 0)).normalize()
         // Le bout du morceau (et ce qu'il porte pour le dernier), vu dans le repère du parent au repos.
         const depart = this.position(nom)
-        const gras = S.rayons[i] + 0.007
+        const gras = S.rayons[i] + 0.007 + S.epais[i]
         const plus = i === S.os.length - 1 ? S.bout : 0
         for (let tour = 0; tour < 5; tour++) {
           const bout = depart.clone().addScaledVector(veut, long + plus).sub(cou).applyQuaternion(inv).add(cou0)
