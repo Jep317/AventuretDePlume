@@ -275,6 +275,10 @@ toucher invisibles, lueurs) n'est pas jugé.
 | 5 mm à 1,5 cm | **frôlement** : listé, toléré |
 | 1,5 cm et plus | **grosse traversée** : la page est à reprendre |
 
+Une paroi mince cache une grosse traversée derrière un petit chiffre : la profondeur ne dépasse jamais la moitié de
+son épaisseur. À la halte, « 2 cm dans l'abri » était Plume passant à travers le mur (4 cm) pour aller au banc. Sur un
+mur, une porte, une barrière, regarder le trajet, pas la profondeur.
+
 ```sh
 PAGE=tournee npx vite build                                    # comme d'habitude
 SONDE=/tmp/sonde CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-tournee.cjs
