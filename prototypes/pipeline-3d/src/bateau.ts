@@ -249,6 +249,8 @@ const VUES: Record<string, number[]> = {
   echelle: [4.3, 0.55, 3.1, 2.7, -0.75, 0.4],
   // Le bateau qui part, la marée haute (le large à droite).
   depart: [-0.6, 2.4, 6.2, 4.0, -0.2, 0.4],
+  // … puis on se tourne avec lui vers le large : le phare sur son îlot, à droite.
+  large_phare: [-0.6, 2.4, 6.2, 7.3, 1.4, 7.6],
   // La crique (lot RP).
   'c-mer': [1.2, 2.6, 9.5, -0.6, -0.2, -3.2],
   'c-debarcadere': [1.0, 1.15, 2.2, -1.9, -0.05, -0.9],
@@ -478,8 +480,10 @@ async function traversee(vite: boolean): Promise<void> {
   void voir('depart', 1.2)
   auPort.retirer()
   auLarge = true
+  let tourne = false
   await pendant(d / VITE, (u) => {
     const k = lisse(u)
+    if (u > 0.45 && !tourne) { tourne = true; void voir('large_phare', d * 0.35) }
     // s'écarte du ponton (z +), puis file vers le large (x +), en virant
     bateau.position.set(p0.x + 14 * k * k, p0.y, p0.z + 2.2 * Math.sin(Math.min(1, u * 2) * Math.PI / 2) + 1.5 * k)
     bateau.racine.rotation.y = l0 - 0.35 * Math.sin(Math.min(1, u * 1.5) * Math.PI / 2)

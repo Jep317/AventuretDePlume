@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { Document, NodeIO } from '@gltf-transform/core'
 import { MeshoptSimplifier } from 'meshoptimizer'
 import sharp from 'sharp'
-import { DECORS, montreEnVrai, type EntreeDecor } from '../src/survol-lieux'
+import { DECORS, EN_PLUS, montreEnVrai, type EntreeDecor } from '../src/survol-lieux'
 
 /** Les objets et le nombre de triangles à garder. */
 const OBJETS: Record<string, number> = {
@@ -23,6 +23,8 @@ const OBJETS: Record<string, number> = {
 }
 /** Côté le plus long d'un triangle avant de lire les couleurs (m) : plus petit qu'un point d'écran à 30 m. */
 const MAILLE = 0.22
+/** Un grand sol plat (ou un quai qui porte des maisons) garde plus de triangles : sinon il se bosselle et les maisons fondent. */
+const PLAT = /_sol$|^ponton_quai$/
 
 /** Ce qui n'entre pas dans la miniature : l'eau dessinée sous le quai (l'île a la sienne) ; tout triangle
  *  entièrement sous cette hauteur est laissé. */
@@ -91,7 +93,7 @@ async function fabriquer(objets: Record<string, number>, fichier: string, scene_
     }
     if (!index.length) { console.log(`${nom} : rien à garder à cette échelle`); continue }
     const pos = new Float32Array(points), col = new Float32Array(couleurs)
-    const [garde, erreur] = MeshoptSimplifier.simplifyWithAttributes(new Uint32Array(index), pos, 3, col, 3, [0.6, 0.6, 0.6], null, Math.min(cible * 3, index.length), /_sol$/.test(nom) ? 0.02 : 0.2, ['Permissive'])   // (un sol plat ne garde que ses couleurs : écart plus serré)
+    const [garde, erreur] = MeshoptSimplifier.simplifyWithAttributes(new Uint32Array(index), pos, 3, col, 3, [0.6, 0.6, 0.6], null, Math.min(cible * 3, index.length), PLAT.test(nom) ? 0.02 : 0.2, ['Permissive'])   // (un sol plat ne garde que ses couleurs : écart plus serré)
     // on ne garde que les points qui servent encore
     const neuf = new Map<number, number>(), p2: number[] = [], c2: number[] = []
     const ix = Array.from(garde, (i) => {
@@ -122,8 +124,9 @@ function objetsDesDecors(): Record<string, number> {
     const d = JSON.parse(readFileSync(`scene/${f}.json`, 'utf8')) as { decor?: EntreeDecor[]; meubles?: EntreeDecor[] }
     for (const e of [...(d.decor ?? []), ...(d.meubles ?? [])]) if (montreEnVrai(e) && existsSync(`modele/objets/${e.objet}.glb`)) o[e.objet] = 0
   }
+  for (const e of Object.values(EN_PLUS).flat()) o[e.objet] = 0
   for (const nom of Object.keys(o)) {
-    if (/_sol$/.test(nom)) { o[nom] = 2500; continue }
+    if (PLAT.test(nom)) { o[nom] = 2500; continue }
     const m = (JSON.parse(readFileSync(`modele/objets/${nom}.json`, 'utf8')) as { mesures: { triangles: number } }).mesures.triangles
     o[nom] = Math.round(Math.min(m, 160 + 0.22 * m, 1100))
   }

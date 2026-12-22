@@ -78,9 +78,9 @@ export function rejoindre(lieu: DeclLieu, sorties: { vers?: string; choix?: stri
   return { ...lieu, touchables }
 }
 
-/** Les empreintes au sol de ce qui se dresse à hauteur du corps (8 cm à 1 m), chacune dans le repère de son maillage, gonflées
- *  de `rayon` ; `dedans(p)` : de combien un point y entre (0 : la place est libre). */
-export function empreintes(solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon: number) {
+/** Les empreintes au sol, gonflées de `rayon`, de ce qui se dresse à hauteur du corps ; `dedans` : de combien un point y entre. */
+function empreintes(solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon: number) {
+  // Les empreintes : chaque morceau, dans le repère de son maillage, s'il se dresse à hauteur du corps.
   const inv = new Matrix4(), coin = new Vector3()
   const emp: { inv: Matrix4; m: Matrix4; box: Box3; r: number }[] = []
   for (const s of solides) {
@@ -109,6 +109,24 @@ export function empreintes(solides: { mesh: Object3D; morceaux: Morceau[] }[], r
     return pire
   }
   return { emp, dedans }
+}
+
+/**
+ * La place où l'on s'arrête devant une chose, hors de tout ce qui est solide (22/12, sonde : Plume cherchait sous la
+ * fontaine une jambe dans la margelle). Si le corps y touche quelque chose, elle recule en s'éloignant de `centre`, par
+ * pas de 4 cm, 80 cm au plus ; si rien n'est libre, la place demandée est rendue telle quelle. `rayon` : le corps avec
+ * ses ailes au repos (plus large que pour un chemin : là, elle reste).
+ */
+export function placeLibre(but: Vector3, centre: Vector3, solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon = 0.36): Vector3 {
+  const { dedans } = empreintes(solides, rayon)
+  const dir = but.clone().sub(centre).setY(0)
+  if (!dedans(but) || dir.length() < 0.01) return but
+  dir.normalize()
+  for (let e = 0.04; e < 0.82; e += 0.04) {
+    const p = but.clone().addScaledVector(dir, e)
+    if (!dedans(p)) return p
+  }
+  return but
 }
 
 /**

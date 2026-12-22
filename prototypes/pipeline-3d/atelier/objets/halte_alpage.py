@@ -1,5 +1,5 @@
 # Le lointain de la halte (lot RE) : l'alpage de Gisèle, vu à la longue-vue (une prairie en pente, un chalet
-# de bois au toit de bardeaux, une barrière, trois vaches, une fontaine-abreuvoir). Grand et simple : on le
+# de bois au toit de bardeaux, une barrière, cinq brebis de Gisèle, une fontaine-abreuvoir). Grand et simple : on le
 # regarde de 70 m. Origine : le pied du chalet ; la page le pose sur le terrain (src/halte-relief.ts).
 import numpy as np
 
@@ -7,12 +7,14 @@ from fabrique.base import Bo, E, Rx, V
 from fabrique.ouvrage import Objet
 from objets._quai import lattes
 
+SOL = 0.3  # le terrain de la page affleure à cette hauteur (l'objet est posé 0,3 m plus bas)
+
 
 def decrire():
     o = Objet('halte_alpage', "L'alpage", image=512, mode='assemble', lisse=False)
     o.decor()
     K = o.couleurs(pre='#8DBF5E', pre2='#7FB052', bois='#8A5A35', joint='#5E3C22', toit='#6E4A30', toit2='#5A3A25', blanc='#F1ECE0',
-                   fenetre='#3E4F5E', vache='#F4EFE6', tache='#6B4A30', fleur='#F1D35A', pierre='#A79F90', eau='#7FB8D6')
+                   fenetre='#3E4F5E', laine='#FBF4E6', laine2='#E9DDC6', tete='#4A3B36', patte='#3B2F2B', fleur='#F1D35A', pierre='#A79F90', eau='#7FB8D6')
     o.forme(E('pre', None, V(0, -1.8, 0), V(10, 2.2, 8), couleur=K['pre'], maille=0.4))
     o.forme(E('pre2', None, V(-5, -0.5, 3), V(5, 0.8, 4), couleur=K['pre2'], maille=0.4))
     o.forme(Bo('socle', None, V(0, 0.4, 0), V(2.3, 0.45, 1.7), couleur=K['pierre']))
@@ -38,18 +40,24 @@ def decrire():
             ang = np.arctan2(-d[2], d[0])
             R = np.array([[np.cos(ang), 0, np.sin(ang)], [0, 1, 0], [-np.sin(ang), 0, np.cos(ang)]])
             o.forme(Bo(f'lisse{k}_{i}', None, V(*m), V(np.linalg.norm(d) / 2, 0.03, 0.03), R=R, couleur=K['bois']))
-    # trois vaches (des formes simples, blanches à taches)
-    def robe(P):
-        col = np.tile(K['vache'], (len(P), 1))
-        col[np.sin(P[:, 0] * 5.1) * np.sin(P[:, 2] * 4.3 + P[:, 1] * 3) > 0.35] = K['tache']
-        return col
-    for i, (x, z, a) in enumerate(((3.0, 4.5, 0.3), (-1.5, 5.6, 2.6), (4.6, 2.4, 1.4))):
+    # les brebis de Gisèle : même allure que le mouton du petit train (train_mouton : laine crème en boules, tête et
+    # pattes brunes), en plus simple ; a = où elle regarde (de profil ou de trois quarts depuis la halte, qui est vers +z), tete = la hauteur du museau
+    # (basse : elle broute)
+    for i, (x, z, a, tete) in enumerate(((-4.4, 4.3, 0.3, 1.0), (-1.9, 5.5, 2.9, 1.0), (0.7, 5.3, -0.5, 0.45), (3.0, 4.9, 3.5, 1.0), (5.0, 3.0, -0.9, 1.0))):
         c, s = np.cos(a), np.sin(a)
-        o.forme(E(f'vache{i}', None, V(x, 0.85, z), V(0.8 * abs(c) + 0.35 * abs(s), 0.42, 0.35 * abs(c) + 0.8 * abs(s)), paint=robe, maille=0.35))
-        o.forme(E(f'tete{i}', None, V(x + 0.85 * c, 1.05, z - 0.85 * s), V(0.22, 0.2, 0.22), paint=robe, maille=0.3))
-        for dx, dz in ((0.45, 0.18), (0.45, -0.18), (-0.45, 0.18), (-0.45, -0.18)):
-            px, pz = x + dx * c + dz * s, z - dx * s + dz * c
-            o.forme(Bo(f'patte{i}_{dx}_{dz}', None, V(px, 0.3, pz), V(0.06, 0.3, 0.06), couleur=K['vache']))
+        pose = lambda d, y, l: V(x + d * c + l * s, y + SOL, z - d * s + l * c)
+        o.forme(E(f'corps{i}', None, pose(0, 0.72, 0), V(0.5, 0.36, 0.5), couleur=K['laine'], maille=0.22))
+        for k in range(9):
+            t, h = k * 2.39996, 1 - 2 * (k + 0.5) / 9
+            r = np.sqrt(1 - h * h)
+            o.forme(E(f'laine{i}_{k}', None, pose(0.56 * r * np.cos(t), 0.76 + 0.26 * h, 0.32 * r * np.sin(t)), V(0.26, 0.22, 0.26), couleur=K['laine'] if k % 3 else K['laine2'], maille=0.22))
+        o.forme(E(f'tete{i}', None, pose(0.76, tete, 0), V(0.21, 0.24, 0.21), couleur=K['tete'], maille=0.2))
+        o.forme(E(f'toupet{i}', None, pose(0.7, tete + 0.21, 0), V(0.19, 0.12, 0.19), couleur=K['laine'], maille=0.2))
+        for l in (-0.27, 0.27):
+            o.forme(E(f'oreille{i}{l}', None, pose(0.71, tete + 0.07, l), V(0.1, 0.05, 0.1), couleur=K['tete'], maille=0.2))
+        for d in (-0.34, 0.34):
+            for l in (-0.17, 0.17):
+                o.forme(Bo(f'patte{i}_{d}_{l}', None, pose(d, 0.25, l), V(0.055, 0.25, 0.055), couleur=K['patte']))
     o.forme(Bo('abreuvoir', None, V(-3.2, 0.3, 2.4), V(0.9, 0.25, 0.3), couleur=K['bois']))
     o.forme(Bo('eau', None, V(-3.2, 0.52, 2.4), V(0.82, 0.02, 0.22), couleur=K['eau']))
     g = np.random.default_rng(5)

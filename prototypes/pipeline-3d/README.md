@@ -300,6 +300,13 @@ nombre d'images, le moment de la page (lieu, moment du moteur) et l'endroit (mon
   et le but, est poussé hors de l'empreinte au sol de ce qui se dresse entre 8 cm et 1 m, gonflée de 22 cm (la
   demi-largeur de Plume). La tournée s'en sert pour tous les trajets de Plume ; une page qui fait marcher quelqu'un
   le passe à son `Sautiller` (`contourner(points, solidesSous(meubles))`).
+- *Le bras se retient* (`Personnage.rangerBras`, appelé par `pendre()`) : pendant un geste libre de la bibliothèque (joie,
+  hausser, s'étirer, saluer, sursauter…), si la main ou l'avant-bras entre de plus de 5 mm dans un meuble proche, ce bras
+  seul revient vers sa pose sans le geste, du moins qu'il faut. Barnabé dans le casier (8 cm) et Hector dans sa boîte
+  (11 cm) : sous 1,2 cm. Un geste qui vise (donner, montrer, poser) n'est pas touché ; un geste libre nouveau s'ajoute à
+  `GESTES_LIBRES`.
+- *La place où l'on s'arrête est libre* (`placeLibre` de `navigation.ts`) : devant une chose touchée, dehors, Plume recule
+  jusqu'à ce que son corps, ailes au repos (36 cm), ne touche plus rien de solide.
 
 **Les règles, pour qu'elles arrivent moins** (chaque fil 3D, à chaque nouveauté) :
 1. *Une page jouable n'est finie que quand son robot, joué avec `SONDE=`, ne relève aucune grosse traversée « vue »
@@ -1223,6 +1230,9 @@ l'échelle) ; rien dans les scènes contrôlées.
 - **Place vivante** (demande de Jérémie : « des petits animaux, des objets animés, parfois cliquables ») : moineaux qui
   picorent et s'envolent au toucher, chat roux qui dort (queue qui bat) et lève la tête, papillons, girouette qui tourne
   d'un tour. Objets entiers animés par la page (position, échelle), pas de squelette : suffisant pour des bêtes de décor.
+- **Les chemins de la place** (22/12, Jérémie) : le port à gauche, le moulin à droite, comme sur le plan de l'île. Le poteau est à
+  droite au premier plan, hors des façades ; la flèche du jardin s'y accroche (même chemin que le moulin). Leçon : deux bras qui
+  partent du même côté se superposent vus de la caméra (toucher la rue menait au port) ; le plus loin va en haut, le plus près en bas.
 - Noms : les boîtes reçoivent les noms des fiches (`ELEMENTS` boites-aux-lettres, Andika) ; les bras du poteau restent
   vierges tant que les fiches ne nomment pas les lieux (**à écrire**).
 - Coût : les sols (une boîte peinte de 28 × 22 m) demandent une image de 2048 pour des pavés nets ; le lointain
@@ -1247,7 +1257,8 @@ l'échelle) ; rien dans les scènes contrôlées.
 - Troisième retour (le fond de la rue), décision de Jérémie sur le plan de l'île (option A) : au fond, la rue
   **tourne** vers la gare (puis l'épicerie et l'école, plus tard). La maison du fond (`rue_maison_fond`, façon `fond`,
   aussi large que la rue, celle de la sixième boîte) fait le mur extérieur du virage ; la ruelle part vers +z puis +x,
-  bordée de maisons ; la **tour de la gare** (`village_gare`) dépasse au-dessus du toit du fond, visible depuis la place.
+  bordée de maisons ; la **tour de la gare** (`village_gare`) dépasse au-dessus du toit du fond, visible depuis la place. (Remplacé le 22/12
+  par la place de la gare : « La place de la gare », plus bas.)
   Rien à toucher au fond pendant le prologue. Leçon : un bout de rue se ferme par des façades qui se touchent (jamais
   des maisons isolées avec de l'herbe entre elles) et on dit où elle va par un repère haut (tour, clocher) vu de loin.
 - Lire les lieux (Jérémie : « on essaie que l'enfant lise ») : chaque devanture a un **bandeau** (`_village.bandeau()`,
@@ -1388,7 +1399,7 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
 - Robots : jouer-arrivee et jouer-prologue touchent le chemin à l'écran (`arrivee.ouverts()`, `arrivee.ecran(vers)`) ; « J'ai lu » cliqué en force (il s'anime, jamais stable : c'était le rouge ancien de jouer-arrivee).
 
 ### Un seul phare, sur son îlot (21/12)
-- Le phare est sur un rocher au large, à l'ouest du port : à droite en regardant la mer depuis le quai, à gauche de l'île vue du bateau. Il n'est plus dans `quai_ile` : l'ouverture en mer pose le même `quai_phare` (scene/quai.decor.json, `scene: mer`, échelle 0,85 pour l'île en miniature). Règle : un repère du paysage est UN objet posé dans chaque scène, jamais redessiné dans un autre.
+- Le phare est sur un rocher au large, devant le port (déplacé le 22/12, voir « Le phare au large du port ») : à droite en regardant la mer depuis le quai, à gauche du village vu du bateau. Il n'est plus dans `quai_ile` : l'ouverture en mer pose le même `quai_phare` (scene/quai.decor.json, `scene: mer`, échelle 0,85 pour l'île en miniature). Règle : un repère du paysage est UN objet posé dans chaque scène, jamais redessiné dans un autre.
 
 ### L'île vue du bateau : esquisse des grandes formes (21/12, REMPLACÉE le 22/12 par « L'île entière »)
 - Demande de Jérémie : une vue globale de l'île à l'arrivée, mais peu coûteuse tant que l'île n'est pas précisée. `quai_ile.py` suit maintenant le plan de l'île (schéma) : port à gauche (jetée, quai, barques), colline des grottes derrière, village au centre sur sa pente, rivière à l'est du village (cascade au flanc ouest de la montagne, vallon, embouchure sur la plage), rive est boisée, montagne à droite avec la Grande Lanterne au sommet, collines à plusieurs hauteurs derrière. Le phare reste à part, sur son îlot.
@@ -2802,8 +2813,9 @@ Page d'essai `alpage.html` (`src/alpage.ts`), lieu `montagne.alpage`. Ce que la 
 - *Généralisé* : rien de nouveau dans les modules communs (charte, `details.ts`, `eau.ts`, `decor.ts` à états,
   `quai_nuage`, `halte_lanterne` suffisaient). `_muret.py` et `_enclos.py` sont communs aux objets du lieu ; un muret de
   pierres sèches resservira (deuxième usage → atelier commun).
-- *Limites* : pas de bêtes (question brebis / chèvres) ; aucune réplique ni moteur ; la longue-vue de la halte montre
-  encore des **vaches** à l'alpage (`halte_alpage`) : à accorder quand les bêtes seront choisies.
+- *Limites* : pas de bêtes dans l'alpage lui-même ; aucune réplique ni moteur. La longue-vue de la halte y montre
+  cinq **brebis** (`halte_alpage`, allure de `train_mouton`) : vues d'en bas, seul le haut dépasse de l'herbe, donc tête
+  haute et de profil pour qu'on les reconnaisse.
 
 ### L'observatoire du professeur Anatole (lot MO du chapitre « Là-haut », 22/12, décor seul) et le geste « attendre » (lot MG)
 
@@ -3337,7 +3349,8 @@ quatre pancartes sur téléphone. La méthode : capturer tout de suite 640 × 36
 
 ### Le petit théâtre (jeu annexe 2, lot JA3, 22/12)
 
-Sur la place, quand la rue a eu ses cinq lettres, une estrade à rideau rouge est là. Hector a une scène mais pas
+Sur la place, entre l'auberge et la boulangerie, une maison est le théâtre du village. Quand la rue a eu ses cinq lettres,
+Hector attend devant sa porte ; si l'enfant dit oui, on entre dans la salle, et la pièce se joue dedans. Hector a une scène mais pas
 d'histoire : l'enfant lit et choisit quatre cartes (qui, où, quel problème, quelle fin : 11 cartes, 54 pièces), écrit les
 quatre mots qui manquent dans le texte, le relit, puis la troupe joue EXACTEMENT ce qui est écrit. L'affiche reste sur le
 rideau ; le cahier garde neuf pièces à revoir et la préférée (`trace('theatre').preferee`, pour le soir de la fête).
@@ -3356,8 +3369,12 @@ rideau ; le cahier garde neuf pièces à revoir et la préférée (`trace('theat
   une seule petite `Machine` (0 → 1) par accessoire.
 - *Le comique vient des caractères, pas des gestes* : tout est joué avec les gestes existants (Lucien somnole, Margot dit sa
   réplique deux fois, Hector ne se relève plus). Aucun geste nouveau.
-- *Un poteau au milieu de la vue* : on ne peut pas reculer devant l'estrade ; l'œil passe devant le poteau et l'angle
-  s'ouvre (`cam.ouvrir`, comme dans une pièce). « Passer ⏭ » est toujours là pendant la pièce.
+- *Une maison, pas une estrade* (22/12, demande de Jérémie : l'estrade prenait toute la place) : `place_theatre` (façade
+  mitoyenne des deux côtés, l'aile qui ferme l'angle prend les couleurs de la boulangerie) et `theatre_dedans` (la salle,
+  lieu `village.theatre`). Ce qui se voit de loin (masques, rideaux de l'entrée) est en relief, pas peint : peint, il
+  pixellise. Les cadres `affiche` et `affiche.2` reçoivent l'affiche de la dernière pièce. Avant de juger une façade, vérifier ce qui
+  la cache dans le plan large (un réverbère cachait la porte).
+- « Passer ⏭ » est toujours là pendant la pièce.
 - *Essayer* : `tournee.html#annexe=theatre&annexes=neuf`. Robot : `outils/jouer-theatre.cjs` (`--pixel7`, `--piece
   hector,foret,boite,dodo`, `--spectacle` : la représentation seule, une image par réplique, avec `SONDE=`). Sans carte
   graphique, il fige la 3D pendant qu'un panneau est ouvert : sinon chaque toucher attend une image.
@@ -4091,4 +4108,52 @@ Outil pour Jérémie, pas un écran du jeu. Chaque décor du jeu est posé à sa
 - **Les écarts sont calculés, pas écrits** (`src/survol-raccords.ts`) : direction des sorties, repères vus au loin (phare, Grande Lanterne), mêmes objets vus de deux décors. Un décor corrigé fait disparaître son écart. Contrôle : `npx vitest run survol`.
 - **Leçon** : chaque décor était juste seul, les erreurs sont entre les décors (la place envoie au moulin par l'ouest, l'île le met au nord-est). Avant de poser une sortie ou un repère au loin, regarder sa direction sur cette carte.
 - **Les ruisseaux des décors** sont dans `RUISSEAUX` (`src/ile-plan.ts`) : le sol se creuse et l'eau se dessine seuls. Un ruisseau nouveau dans un décor s'y ajoute, prolongé jusqu'à la rivière ou la mer.
+- **Ce que le jeu construit dans son code** (la remise du jardin, le gros rocher du moulin, la piste de la forêt…) n'est dans aucun fichier de décor, donc la carte ne le voit pas seule : une ligne dans `FAITS` (`src/survol-code.ts`), qui appelle la même fonction que le jeu ; un objet de l'atelier posé par le code : `EN_PLUS` (`src/survol-lieux.ts`).
+- **Le sol d'un décor cache les chemins du plan** : le carré d'herbe de la place fait 28 m sur 14. Un chemin de `ile-plan.ts` doit arriver au bord de ce carré, là où le décor peint le sien, jamais passer dessous.
 - **Leçon** : un décor fait pour une seule vue triche sur les distances du fond. La carte n'affiche pas ces fonds, elle compare seulement leur direction et leur distance.
+
+### La place de la gare (22/12)
+
+Jérémie : « gare devant avec le train qui passe derrière. Comme ça on a une vraie place un peu plus grande avec la gare d'un côté ».
+- *Ce qui est fait* : au bout de la rue de Mirabou, la rue s'ouvre sur une place pavée (`rue_gare_sol`, `rue_gare_pre`), des maisons au sud et
+  à l'est, la gare en face ; derrière elle le quai, la voie et le petit train. La gare a une deuxième façade, côté quai, et l'heure des deux côtés.
+- *Une seule gare* : `rue.decor.json` pose les mêmes objets que `train.decor.json`, au même endroit de l'île (x île = z - 43,9 ; z île = 18,2 - x) ;
+  `src/survol.test.ts` le vérifie. L'ancienne gare peinte au loin (`village_gare`) n'existe plus. Bouger la gare : les deux décors et `src/ile-plan.ts`.
+- *Le petit train* : la gare est entre la caméra et la voie. Le train s'arrête donc au bout est du long quai (x = -34), à côté d'elle, et le plan
+  large de Mirabou regarde le long du quai.
+- *Leçon* : deux lieux qui montrent la même chose posent le même objet ; une copie « vue de loin » finit par être ailleurs. Et un sol peint
+  s'agrandit en appelant la même fonction de peinture dans le même repère : pas de raccord visible.
+- *Fond de la place du village* : les reliefs sont reculés (z = -46) et `village_fond` est retiré : la vraie place de la gare les remplace.
+
+### Le phare au large du port (22/12, Jérémie : « tu proposes quoi comme correction pour le phare ? »)
+- L'îlot est à (-86, 108) dans `src/ile-plan.ts` (avant : -118, 74, plus à l'ouest que ce que montraient le quai et le ponton). La digue de marée basse (`DIGUE`) va de l'îlot à la pointe à l'ouest du port, 40 m ; la route d'arrivée passe à l'est de l'îlot, là où le bateau passe vraiment (`ILE`, src/arrivee.ts).
+- *Un repère au loin se pose dans la vraie direction, plus près et plus petit* : le quai s'embrume à 70 m et le phare est à 65 m, il est donc posé à 34 m, à l'échelle 1,5. Et de 5 degrés à gauche de sa vraie direction : juste à sa place, le toit de la maison le cachait à moitié. La carte à survoler vérifie le côté (25 degrés) et la distance (du simple au double) ; `src/survol.test.ts` échoue si le phare s'écarte.
+- Bateau des loutres : au départ, la caméra finit tournée vers le large, sinon aucune vue du ponton ne montrait plus le phare.
+- Le terrain de l'île (`ZONE`) va jusqu'à z = 120 : un îlot hors de cette zone disparaît sans rien dire.
+
+### Marcher, et sauter du corps entier (22/12, Jérémie : « les souris sautent », « je veux un ensemble cohérent sur le corps »)
+
+Constat : personne ne marchait. Tout déplacement était `Sautiller` (une suite de petits sauts), avec pour seul geste du
+corps la pose `accroupir` ; les pieds restaient collés sous le bassin et le personnage pivotait d'un coup à chaque saut.
+
+- `src/marche.ts`, **commun** : `Marche` a le contrat de `Sautiller` et d'`Envolee` (des points, `a(t)` à chaque image).
+  Chemin arrondi, départ et arrêt en douceur, lacet qui tourne peu à peu. Le pas suit la DISTANCE parcourue : un pied
+  posé ne glisse pas. Le corps est posé par `vivre()` d'après `Vivant.marche` (fonction `marcher`) : pieds (talon, à
+  plat, pointe), bassin (rebond, passage d'un pied sur l'autre, tour), buste à l'inverse, bras à l'inverse des jambes,
+  queue et oreilles en retard. Tout se déduit de la fiche (longueur des jambes, largeur du bassin) : aucun réglage par
+  personnage, donc rien à refabriquer. Petites pattes : au plus 4,4 pas par seconde, elles trottinent.
+- Qui sautille : `SAUTILLENT` (Plume, Margot, Rubis). Tous les autres marchent. `aPied(points, b, vie)` choisit ;
+  `enRoute` (envolee.ts) passe par lui. Une page qui écrivait `new Sautiller(…)` pour un habitant écrit `aPied(…)`.
+- Le saut d'oiseau : `new Sautiller(points, forme, pause, vie)`. Avec `vie`, `bondir` replie les pattes en l'air, les
+  tend vers le sol, bascule le corps, écarte un peu les ailes, et le lacet tourne peu à peu. Sans `vie`, comme avant.
+- `Personnage.poserPieds(pas?)` (un pied quitte sa place de repos, sa pointe tourne) et `decalerBassin(d)` : communs.
+- Banc : `mouvements.html` (`PAGE=mouvements npx vite build`), boutons Avant / Après, Plume vole, ralenti.
+- Reste à faire : les `new Sautiller` directs d'oiseaux sans `vie` (arrivée, tri, porter, forêt), le vol, les prises
+  d'objets (le buste n'accompagne pas la main), les demi-tours sur place.
+
+### Le port, un seul front de mer (22/12, Jérémie : « quai et ponton manquent un peu de cohérence »)
+- D'ouest en est, au même bord et à la même hauteur : la rive et ses petites maisons, le quai de bois, le quai de pierre d'où part le ponton, la plage. Derrière, une esplanade pavée, puis une rangée de maisons tournées vers la mer. La route de la place descend par l'ouest en un virage et arrive sur l'esplanade : c'est la sortie du quai « vers la droite » du jeu.
+- `PORT` (`src/ile-plan.ts`) donne le plat du front de mer ; `auPort` (`src/ile-relief.ts`) l'adoucit sur 7 m. Un décor construit sur un quai plat se pose sur un terrain plat fait exprès, pas sur un `plat` rond de quelques mètres : le bord faisait des falaises et enterrait les maisons.
+- Les chemins sont des rubans posés sur le sol (`chemin`, `src/ile-monde.ts`), plus une peinture sur la grille de 1,5 m, qui faisait des dents. Pavés : `PAVES_CHEMINS`.
+- *Un grand sol plat ne se réduit pas comme un objet* : `ponton_quai` était bosselé et ses maisons avaient fondu (`PLAT`, `outils/miniatures.ts`).
+- *Un lieu qu'on aborde par une route se compare au début de la route*, pas au centre du lieu suivant (`quai` vers la place, `src/survol-raccords.ts`).

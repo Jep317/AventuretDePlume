@@ -53,6 +53,8 @@ import { BON_CRISTAL } from './salle-cristaux'
 import { BONNE_PIERRE } from './salle-peinte'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import { Sautiller, VIF, Vivant, vivre, type FormeSaut } from './vie'
+import { aPied } from './marche'
+import type { Trajet } from './envolee'
 import { Voix } from './voix'
 import { Droles } from './drole'
 import FICHIER_ENTREE from '../scene/grottes-entree.decor.json'
@@ -200,11 +202,11 @@ function ombrer(b: Personnage): void {
 let horloge = 0
 let attentes: { fin: number; tenir: () => void }[] = []
 const attendre = (s: number) => new Promise<void>((tenir) => attentes.push({ fin: horloge + s, tenir }))
-const trajets = new Map<Personnage, { s: Sautiller; t: number; tenir: () => void }>()
+const trajets = new Map<Personnage, { s: Trajet; t: number; tenir: () => void }>()
 const lacets = new Map<Personnage, number>()
 function sautiller(b: Personnage, pts: Vector3[], pas = 0.4, forme: FormeSaut = VIF): Promise<void> {
   const j = jalonner([b.racine.position.clone(), ...pts], pas)
-  return new Promise((tenir) => trajets.set(b, { s: new Sautiller(j, forme, 0.03), t: 0, tenir }))
+  return new Promise((tenir) => trajets.set(b, { s: aPied(j, b, [...gens.values()].find((g) => g.b === b)!.vie, forme), t: 0, tenir }))
 }
 const tourner = (b: Personnage, vers: Vector3) => lacets.set(b, Math.atan2(vers.x - b.racine.position.x, vers.z - b.racine.position.z))
 /** Des points le long d'une galerie, de u0 à u1, décalés vers la droite de `d` (le sol du milieu suit la pente). */

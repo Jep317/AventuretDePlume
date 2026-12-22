@@ -1,0 +1,9 @@
+{
+ "lieu": "village.theatre",
+ "titre": "Dans le théâtre : l'estrade, le rideau rouge, les bancs (jeu annexe 2)",
+ "decor": "theatre",
+ "vue": [0.5, 1.8, 5.4, 0.02, 1.42, 0.2],
+ "angle": 46,
+ "plume": [0.12, 1.95, 2.75],
+ "touchables": []
+}

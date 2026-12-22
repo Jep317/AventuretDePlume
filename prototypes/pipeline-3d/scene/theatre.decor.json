@@ -1,0 +1,7 @@
+{
+ "nom": "La salle du théâtre du village (jeu annexe 2)",
+ "regle": "La salle est un seul objet (atelier/objets/theatre_dedans.py). L'estrade, le rideau et les cartons sont montés par src/theatre-objets.ts, le milieu de l'estrade à l'origine ; la troupe et la salle sont placées par src/theatre-scene.ts.",
+ "decor": [
+  { "id": "salle", "objet": "theatre_dedans", "en": [0, 0] }
+ ]
+}

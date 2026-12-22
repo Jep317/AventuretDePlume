@@ -9,6 +9,7 @@
 import { Quaternion, Vector3 } from 'three'
 import { gagsPossibles, type Gag } from './gags'
 import { entre } from './gestes'
+import { bondir, marcher, type PoseMarche, type PoseSaut } from './marche'
 import type { Couche, Personnage } from './personnage'
 
 // ─── Les sauts ───────────────────────────────────────────────────────────────
@@ -57,9 +58,14 @@ export function tourner(lacet: number, vers: number, dt: number, vite = 7): numb
 export class Sautiller {
   readonly duree: number
   private readonly pas: number
-  constructor(readonly points: Vector3[], readonly f: FormeSaut = PETIT, readonly pause = 0.08) {
+  private lacet: number | null = null
+  private vu = -1
+  /** `vie` : celui qui saute. Avec lui, le corps entier saute (pattes, bascule, ailes : src/marche.ts, bondir) et il se
+   *  tourne peu à peu vers où il va au lieu de pivoter d'un coup à chaque saut. */
+  constructor(readonly points: Vector3[], readonly f: FormeSaut = PETIT, readonly pause = 0.08, readonly vie?: Vivant) {
     this.pas = dureeSaut(f) + pause
     this.duree = Math.max(0, points.length - 1) * this.pas
+    if (vie) this.lacet = vie.b.racine.rotation.y
   }
   /** Le déplacement à l'instant t : la position, l'accroupi, et le lacet du chemin (vers où l'on va). */
   a(t: number): ImageSaut & { lacet: number; fini: boolean } {
@@ -67,8 +73,15 @@ export class Sautiller {
     if (n <= 0) return { pos: this.points[0].clone(), accroupi: 0, enLair: false, lacet: 0, fini: true }
     const i = Math.min(Math.floor(Math.max(t, 0) / this.pas), n - 1)
     const de = this.points[i], a = this.points[i + 1]
-    const s = sauter(Math.max(t, 0) - i * this.pas, de, a, this.f)
-    return { ...s, lacet: Math.atan2(a.x - de.x, a.z - de.z), fini: t >= this.duree }
+    const ts = Math.max(t, 0) - i * this.pas
+    const s = sauter(ts, de, a, this.f)
+    const vers = Math.atan2(a.x - de.x, a.z - de.z), fini = t >= this.duree
+    if (!this.vie || this.lacet === null) return { ...s, lacet: vers, fini }
+    const dt = this.vu < 0 ? 0 : Math.max(0, Math.min(0.1, t - this.vu))
+    this.vu = t
+    if (de.distanceTo(a) > 1e-3) this.lacet = tourner(this.lacet, vers, dt, 14)
+    if (!fini) this.vie.saut = { air: s.enLair ? Math.min(1, entre(ts, this.f.elan, this.f.elan + 0.05), 1 - entre(ts, this.f.elan + this.f.vol - 0.04, this.f.elan + this.f.vol)) : 0, u: Math.min(1, Math.max(0, (ts - this.f.elan) / this.f.vol)) }
+    return { ...s, lacet: this.lacet, fini }
   }
 }
 
@@ -98,6 +111,9 @@ export class Vivant {
   readonly retenue = new Map<string, number>()
   /** En vol (envolee.ts le pose à chaque image du trajet ; vivre() le lit et l'efface). */
   vol: PoseVol | null = null
+  /** En marche, ou pendant un petit saut (src/marche.ts : Marche et Sautiller le posent à chaque image ; vivre() le lit et l'efface). */
+  marche: PoseMarche | null = null
+  saut: PoseSaut | null = null
   penche = false
   equipement: EquipementVol | null = null
   /** De petits effets (poussière, vent) avancés avec lui : chacun rend faux quand il est fini. */
@@ -273,7 +289,10 @@ export function vivre(b: Personnage, vie: Vivant, o: { t: number; plus?: Couche[
   // En vol (src/envolee.ts) : le corps penché, les ailes qui battent, les pattes repliées en arrière, les yeux devant.
   const vol = vie.vol
   vie.vol = null          // la page le redonne à chaque image du trajet : un trajet coupé ne laisse rien
-  vie.retenu = !!o.ecoute || (o.bouche ?? 0) > 0 || !!vol
+  const marche = vol ? null : vie.marche, saut = vol || marche ? null : vie.saut
+  vie.marche = null
+  vie.saut = null
+  vie.retenu = !!o.ecoute || (o.bouche ?? 0) > 0 || !!vol || !!marche
   if (vol || vie.penche) {
     b.racine.rotation.order = 'YXZ'
     b.racine.rotation.x = vol?.pente ?? 0
@@ -284,8 +303,13 @@ export function vivre(b: Personnage, vie: Vivant, o: { t: number; plus?: Couche[
   const plus = [...(o.plus ?? [])]
   // Le battement de la bibliothèque : quatre battements de 0,2 à 1,267 s, repris en boucle ; ailes ouvertes à 0,333 s.
   if (vol && vol.ailes > 0.001) plus.push({ nom: 'battre', t: vie.equipement ? 0.2 : vol.phase === null ? 0.333 : 0.2 + ((vol.phase * 1.5) % 1.0667), poids: vol.ailes * (vie.equipement ? 0.45 : 1) })
+  // Un petit saut : les ailes s'écartent un instant pour l'équilibre (celui qui en a).
+  if (saut && saut.air > 0.001 && b.fiche.mouvements.some((m) => m.nom === 'battre')) plus.push({ nom: 'battre', t: 0.333, poids: 0.2 * saut.air * Math.sin(Math.PI * saut.u) })
   b.mouvoir(o.t, vie.couches(plus), o.fond)
-  if (!o.fond) b.poserPieds()
+  if (o.fond) { /* dans l'eau : les jambes jouent le mouvement */ }
+  else if (marche && marche.k > 0.001) marcher(b, marche)
+  else if (saut && saut.air > 0.001) bondir(b, saut)
+  else b.poserPieds()
   if (vol && vol.air > 0.001) for (const c of ['L', 'R'] as const) {
     const [cuisse, jambe] = b.fiche.pieds[c].os
     b.ajouter(cuisse, DROITE, 0.55 * vol.air)

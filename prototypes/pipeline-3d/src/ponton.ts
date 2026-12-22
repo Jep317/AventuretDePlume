@@ -106,7 +106,7 @@ const VUES: Record<string, Vues> = {
     echelle: [fixe([4.3, 0.55, 3.1, 2.7, -0.75, 0.4]), 'Échelle', 'L\'échelle et les pieux : mouillés et verts d\'algues sous la laisse de haute mer', 50],
     bateau: [fixe([0.9, 0.9, 1.4, 2.7, -0.4, -1.3]), 'Bateau', 'Le bateau des loutres : posé sur le sable à marée basse, à flot à marée haute', 50],
     loin: [fixe([5.3, 3.2, 1.0, -7.32, 6.48, -6.42]), 'Au loin', 'La côte, les collines et la montagne au loin', 55],
-    mer: [fixe([3.5, 1.3, 1.8, 16.68, 0.83, -5.35]), 'Le large', 'Vers le large : l\'îlot du phare, les voiliers', 55],
+    mer: [fixe([3.5, 1.3, 1.8, 14.9, 0.83, 10.0]), 'Le large', 'Vers le large : l\'îlot du phare, les voiliers', 55],
     remise: [fixe([-0.55, 1.05, -2.55, -2.6, 0.45, -4.3]), 'Remise', 'La vieille remise du port : sa porte, sa barre sur deux crochets, son toit de tôle', 50],
     dedans: [fixe([-1.7, 2.3, -3.2, -2.8, 0.15, -4.25]), 'Dedans', 'Dans la remise, vu d\'en haut (toit parti) : la lentille du vieux phare et sa bâche', 50],
     bitte: [fixe([4.75, 0.85, 1.55, 3.8, 0.02, 0.45]), 'Bitte', 'La bitte du bout du ponton, où l\'on fait le nœud d\'amarrage', 50],
