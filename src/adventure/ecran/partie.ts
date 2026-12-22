@@ -1,3 +1,4 @@
+import { withTrialMail } from '../courrier/essai'
 import { AVENTURE } from '../histoire'
 import { begin, listActions, open, play, start } from '../noyau/actions'
 import { newGame, repairGame } from '../noyau/etat'
@@ -14,8 +15,22 @@ import { readingLevel, versionOf, type ReglagePalier } from '../socle/palier'
  * L'écran ne décide rien : il passe par ici pour ouvrir, avancer et enregistrer.
  */
 
-/** Ce qui est livré à l'essai : le début de l'histoire seulement. */
-export const HISTOIRE = upToTranche(AVENTURE, 1)
+/**
+ * Essai du courrier du jour : l'aperçu construit avec VITE_ADVENTURE_PREVIEW=courrier
+ * (ou ouvert avec #courrier) ajoute au début de l'histoire le courrier d'essai.
+ * Ce courrier n'est pas dans l'aventure : il ne se voit que dans cet essai.
+ */
+export const ESSAI_COURRIER = import.meta.env.VITE_ADVENTURE_PREVIEW === 'courrier' || (typeof location !== 'undefined' && location.hash === '#courrier')
+
+/** Ce qui est livré à l'essai : le début de l'histoire seulement (avec le courrier d'essai, dans l'essai du courrier). */
+export const HISTOIRE = ESSAI_COURRIER ? withTrialMail(upToTranche(AVENTURE, 1)) : upToTranche(AVENTURE, 1)
+
+/** Un stockage à part : la même sauvegarde d'essai, rangée sous une clé qui porte ce suffixe. */
+export const besideStorage = (s: Stockage, suffixe: string): Stockage => ({
+  getItem: (k) => s.getItem(k + suffixe),
+  setItem: (k, v) => s.setItem(k + suffixe, v),
+  removeItem: (k) => s.removeItem(k + suffixe),
+})
 
 export interface Seance {
   data: SauvegardeAventure
@@ -34,6 +49,8 @@ export interface Joueur {
   reglage?: ReglagePalier
   /** Mots que l'enfant peut écrire sous la dictée, les moins sûrs d'abord (lus dans le jeu habituel). */
   dictables?: string[]
+  /** Le courrier qui attend l'enfant, dans l'ordre où il arrivera (d'après ses étoiles et la sûreté de ses mots). */
+  arrivages?: string[]
 }
 
 export const contextOf = (j: Joueur): Contexte => ({
@@ -43,6 +60,7 @@ export const contextOf = (j: Joueur): Contexte => ({
   outils: [],
   version: versionOf(readingLevel(j.etoiles, j.reglage ?? 'auto')),
   dictables: j.dictables,
+  ...(j.arrivages ? { arrivages: j.arrivages } : {}),
 })
 
 /** Ouvre la partie du compagnon : celle de l'essai si elle existe (réparée sans rien retirer), sinon une neuve. */

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_DICTEES } from '../data/dictees'
 import { HINT_FOCUS } from '../data/hintFocus'
 import { chooseHint, focusOf, foundPositions, parseFocus } from './hintFocus'
-import { newAttempt, typeChar, validate } from './training'
+import { askHelp, newAttempt, typeChar, validate } from './training'
 
 const D = Object.fromEntries(DEFAULT_DICTEES.map((d) => [d.id, d]))
 const word = (key: string) => {
@@ -73,5 +73,47 @@ describe("choix de l'indice", () => {
     // l'enfant corrige la muette mais se trompe sur « eau »
     r = validate(typed('bocoup', { ...r.attempt, input: [], locked: 0 }), w)
     expect(r.feedback).toMatchObject({ type: 'hint', hint: { text: 'Le son [o] s\u2019écrit eau.' } })
+  })
+  it('« pendant » sans t : indice sur la lettre muette, pas sur les « en » / « an » (retour de Jérémie, 21/12)', () => {
+    const w = word('d9/pendant')
+    expect(chooseHint(w, [], A('pendan'))).toBe(2)
+    expect(chooseHint(w, [2], A('pendan'))).toBe(3)
+    expect(chooseHint(w, [], A('pandant'))).toBe(0)
+    // dans le jeu : 3 fois « pendan »
+    let r = validate(typed('pendan'), w)
+    r = validate(typed('pendan', { ...r.attempt, input: [] }), w)
+    expect(r.feedback.type).toBe('locate')
+    r = validate(typed('', r.attempt), w)
+    expect(r.feedback).toMatchObject({ type: 'hint', hint: { text: 'Il y a une lettre muette à la fin du mot.' } })
+    // avec l'ampoule après une erreur
+    const b = validate(typed('pendan'), w)
+    expect(askHelp(b.attempt, w).feedback).toMatchObject({ type: 'hint', hint: { text: 'Il y a une lettre muette à la fin du mot.' } })
+  })
+  it('mots voisins : deux graphies d\u2019un son et une lettre muette oubliée', () => {
+    const cas: [string, string][] = [
+      ['d5/enfant', 'enfan'],
+      ['d5/temps', 'tem'],
+      ['d7/quand', 'quan'],
+      ['d7-plus/devant', 'devan'],
+      ['d8/dent', 'den'],
+      ['d9/apres', 'aprè'],
+    ]
+    for (const [k, a] of cas) {
+      const w = word(k)
+      expect(w.hints![chooseHint(w, [], A(a))!].text, k).toMatch(/lettres? muettes?/)
+    }
+  })
+})
+
+describe('chaque mot à plusieurs sortes d\u2019indices a ses repères', () => {
+  it('sinon l\u2019indice suit l\u2019ordre et peut viser des lettres déjà justes', () => {
+    const seule = (t: string[]) =>
+      t.length === 3 && /lettres? muettes?/.test(t[0]) && /muettes?|lettres/.test(t[1]) && /muettes?/.test(t[2])
+    for (const d of DEFAULT_DICTEES)
+      for (const w of d.words) {
+        const t = (w.hints ?? []).map((h) => h.text)
+        if (t.length < 2 || seule(t)) continue
+        expect(HINT_FOCUS[`${d.id}/${w.id}`], `${d.id}/${w.id}`).toBeTruthy()
+      }
   })
 })

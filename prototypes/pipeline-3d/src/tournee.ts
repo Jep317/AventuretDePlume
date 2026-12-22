@@ -33,6 +33,7 @@
 // LE PASSAGE DE RUBIS (src/passages.ts, horloge-chambre.ts) : à la poste, l'oiseau de l'horloge ne chante plus ; seul Rubis
 // lui rend sa chanson. `#horloge` : tout de suite devant elle.
 // `#annexe=mot-doux`, `boulangerie`, `ardoise`, `theatre` : la page s'ouvre au bon endroit, la tournée déjà faite.
+import { SonDesLieux } from './ambiance-lieux'
 import { cacherBoutons, montrerBoutons } from './boutons'
 import { annexes, SANS_ANNEXES } from './annexes'
 import { ouvrirAlbum, VU_ALBUM } from './album'
@@ -98,6 +99,7 @@ import { Masque } from './masque'
 import { farcesOuvertes, jouerSon, lireFarces, monterFarces, UTILES, type Farces } from './farces'
 import { ANIMS_PORT } from './port-farces'
 import { Voix } from './voix'
+import { Droles } from './drole'
 import { PassageMargot } from './passage-margot'
 import { remplirSacoche } from './sacoche'
 import './page.css'
@@ -2251,6 +2253,8 @@ const versRayon = (e: PointerEvent) => {
 const vieOuverte = () => noir < 0.5 && $('#lecture').hidden && !panneauOuvert()
 // Les farces (lot F0, src/farces.ts) : ce que la navigation ne prend pas peut faire une farce, pour le plaisir ; le
 // verrou commun : jamais pendant une réplique, un défi (la lecture), quand Plume part ou vole, ni dans le noir.
+/** Les personnages du lieu, à toucher pour rire (src/drole.ts). */
+const droles = new Droles(() => decor?.gens ?? [])
 const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: !$('#lecture').hidden || !$('#lecture-pres').hidden || panneauOuvert(), geste: !!trajet || !!vol, noir })
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
@@ -2259,7 +2263,8 @@ canvas.addEventListener('pointermove', (e) => {
   const n = nav.survoler(!v && pret && touche ? rayon : null)
   const f = !!decor?.farces.survoler(!v && !n && farcesLibres() ? rayon : null)
   const b = !v && !n && !!decor?.vie.survoler(vieOuverte() && !f ? rayon : null)
-  canvas.style.cursor = v || n || f || b ? 'pointer' : ''
+  const d = !v && !n && !f && !b && farcesLibres() && droles.survoler(rayon)
+  canvas.style.cursor = v || n || f || b || d ? 'pointer' : ''
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); decor?.vie.survoler(null); decor?.farces.survoler(null); canvas.style.cursor = '' })
 canvas.addEventListener('pointerup', (e) => {
@@ -2268,13 +2273,28 @@ canvas.addEventListener('pointerup', (e) => {
   const bete = vieOuverte() ? decor?.vie.toucher(rayon, true) : null
   if (bete) { noter(`pour le plaisir : ${bete}`); return }
   let t = pret && touche ? nav.toucher(rayon) : null
+  // Une boîte aux lettres à lire CACHÉE par son habitant (Hector devant la sienne) : le doigt sur l'habitant lui parle ;
+  // la boîte se touche à côté de lui. Seulement une boîte à lire, jamais un chemin ni ce que l'histoire attend d'autre.
+  if (t && t.vers.startsWith('lire:') && farcesLibres()) {
+    const s = droles.sousLoin(rayon)
+    if (s && s.loin < nav.distance(rayon, t) - 0.05) {
+      const r = droles.toucher(rayon, s.id)
+      if (r) { dire(partie, r.qui, r.texte).catch(() => {}); return }
+      t = null
+    }
+  }
   // L'utile d'abord (ce que l'histoire attend) ; la farce, puis la boîte d'une bête, si le doigt n'a rien trouvé.
   if (!t) {
     const fa = farcesLibres() ? decor?.farces.toucher(rayon) : null
     if (fa) { noter(`farce : ${fa}`); return }
     const b = vieOuverte() ? decor?.vie.toucher(rayon) : null; if (b) { noter(`pour le plaisir : ${b}`); return }
     t = pret && touche ? nav.aCote(rayon) : null   // le doigt juste à côté de ce que l'histoire attend
-    if (!t) return
+    if (!t) {
+      // Un personnage touché pour rire (src/drole.ts) : sa réplique drôle, en dernier.
+      const r = farcesLibres() ? droles.toucher(rayon) : null
+      if (r) dire(partie, r.qui, r.texte).catch(() => {})
+      return
+    }
   }
   const f = touche!
   touche = null
@@ -2291,7 +2311,11 @@ addEventListener('resize', caler)
 caler()
 const masque = new Masque()
 const vise = new Vector3()
+// Ce qu'on entend ici (src/ambiance-lieux.ts).
+// (Les premières images passent avant que la partie soit prête : `etat` n'est pas encore là.)
+const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parle, lieu: () => `${ici.lieu}${etat?.moment === 'soir' ? '@soir' : ''}`, defi: () => !$('#lecture').hidden || !$('#lecture-pres').hidden })
 function image(dt: number): void {
+  son.image(dt)
   horloge += dt
   const prets = attentes.filter((a) => horloge >= a.fin)
   attentes = attentes.filter((a) => horloge < a.fin)
@@ -2404,6 +2428,8 @@ window.tournee = {
   ouFarce: (nom: string) => { const m = decor?.farces.milieu(nom); if (!m) return null; const p = m.project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; rayon.setFromCamera(new Vector2(p.x, p.y), R.camera); if (nav.toucher(rayon)) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
   /** Les objets utiles du lieu (UTILES : lettres, boîtes, poteau…) et leur place, pour vérifier qu'une farce n'en déplace aucun. */
   poses: () => Object.fromEntries([...(decor?.T.meubles ?? []), ...(decor?.T.objets ?? [])].filter(([id]) => UTILES.test(id)).map(([id, o]) => { const p = o.racine.getWorldPosition(new Vector3()); return [id, [p.x, p.y, p.z].map((v) => Math.round(v * 1000) / 1000).join(',')] })),
+  /** Où toucher un personnage pour rire (src/drole.ts) à l'écran, à `haut` de ses pieds à sa tête ; null hors de l'écran. */
+  ouPerso: (id: string, haut = 0.55) => { const b = decor?.gens.get(id)?.b; if (!b) return null; const p = b.racine.getWorldPosition(new Vector3()).lerp(b.versMonde(b.position('head')), haut).project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
   ouEst: (nom: string) => { const o = nom === 'plume' ? plume.racine : decor?.objet(nom)?.racine; if (!o) return null; const p = o.getWorldPosition(new Vector3()); return { x: p.x, y: p.y, z: p.z, parent: o.parent?.name ?? o.parent?.type, visible: o.visible } },
 
 }

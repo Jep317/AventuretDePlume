@@ -3,7 +3,7 @@
 #lecture-pres[hidden] { display: none; }
 #ecrit { margin: 0; white-space: pre-line; font-size: 24px; line-height: 1.7; }
 .lecture-pres.imprimerie #ecrit, .lecture-pres.gravee #ecrit { font-family: 'Andika', sans-serif; }
-.lecture-pres.attachee #ecrit { font-family: 'Playwrite FR Trad', cursive; font-size: 22px; line-height: 2; }
+.lecture-pres.attachee #ecrit { font-family: 'Playwrite FR Trad', cursive; font-size: 22px; line-height: 2.4; }
 .lecture-pres.papier { background: #f6efdc; border: 1px solid #d8c9a6; color: #2a1e14; }
 .lecture-pres.bois { background: #b98552; border: 1px solid #7a5232; color: #2b1a0e; }
 .lecture-pres.craie { background: #6b4a2e; border: 1px solid #4a3020; color: #f4f1ea; }

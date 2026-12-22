@@ -8,6 +8,13 @@ const STYLE = `
 #choix-ecrit[hidden] { display: none; }
 #choix-ecrit button { font: 600 20px Andika, sans-serif; padding: 10px 18px; border-radius: 12px; border: 2px solid #7A5230;
   background: #FFF6E5; color: #3B2A1A; cursor: pointer; box-shadow: 0 3px 0 #7A5230; }
+/* Au téléphone couché : plus bas et moins hauts, pour ne pas couvrir ce qui se touche dans l'image (la coccinelle et le
+   poteau de la halte, 22/12). La page d'essai garde sa barre au-dessous. */
+@media (max-height: 480px) {
+  #choix-ecrit { bottom: 50px; gap: 10px; }
+  .enchaine #choix-ecrit { bottom: max(10px, env(safe-area-inset-bottom)); }
+  #choix-ecrit button { font-size: 17px; padding: 5px 14px; }
+}
 #choix-ecrit button:active { transform: translateY(2px); box-shadow: 0 1px 0 #7A5230; }
 `
 

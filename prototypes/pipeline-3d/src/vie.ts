@@ -124,6 +124,9 @@ export class Vivant {
 
   /** Le gag en cours (son nom), ou null. */
   gagEnCours(): string | null { return this.gag?.g.nom ?? null }
+  private finis = new Map<string, number>()
+  /** Depuis combien de secondes ce gag a fini (Infinity s'il n'a jamais été joué). */
+  depuisGag(nom: string): number { const f = this.finis.get(nom); return f === undefined ? Infinity : this.horloge - f }
 
   /** Joue un gag tout de suite (s'il le sait) : pour les essais et les robots. */
   jouerGag(nom: string): boolean {
@@ -162,7 +165,7 @@ export class Vivant {
           else this.humeurGag.cible = 0
         }
       }
-      if (G.t >= G.g.duree) { this.gag = null; this.yeux.cible = 0; this.humeurGag.cible = 0 }
+      if (G.t >= G.g.duree) { this.finis.set(G.g.nom, this.horloge); this.gag = null; this.yeux.cible = 0; this.humeurGag.cible = 0 }
     }
     const y = this.yeux
     y.u += Math.sign(y.cible - y.u) * Math.min(Math.abs(y.cible - y.u), dt / Math.max(0.02, y.montee))

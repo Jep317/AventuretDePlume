@@ -33,6 +33,8 @@ export interface MondeRiviere {
   pietons: boolean
   /** Les deux poutres qu'on tire : de combien elles ont glissé le long de leur axe (m ; + vers l'eau, - vers la berge). */
   poutres: { augustin: number; firmin: number }
+  /** Les castors les emportent (voie B) : la page les tient elle-même. */
+  emportees: boolean
   /** Les arbres proches (copies des modèles) et leurs places [x, z, échelle] : la page d'essai des arbres (arbres.html)
    *  les cache et plante d'autres arbres aux mêmes places. */
   arbres: { groupe: Group; sapins: [number, number, number][]; feuillus: [number, number, number][] }
@@ -180,6 +182,7 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
     lueur: false,
     pietons: false,
     poutres: { augustin: 0, firmin: 0 },
+    emportees: false,
     arbres: { groupe: arbres, ...places },
     image(t: number) {
       coulerTout(eaux, t)
@@ -190,7 +193,7 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
       if (battants[0]) battants[0].racine.rotation.set(0, -ouvert, 0)
       if (battants[1]) battants[1].racine.rotation.set(0, Math.PI + ouvert, 0)
       if (pietons) pietons.racine.visible = m.pietons
-      glisse.forEach((g, i) => { if (g) g.o.position.copy(g.depart).addScaledVector(g.axe, i ? m.poutres.firmin : m.poutres.augustin) })
+      if (!m.emportees) glisse.forEach((g, i) => { if (g) g.o.position.copy(g.depart).addScaledVector(g.axe, i ? m.poutres.firmin : m.poutres.augustin) })
       feu.scale.setScalar(1 + 0.12 * Math.sin(t * 2.3) * Math.sin(t * 0.7))
       angle += dt * m.roue
       avant = t

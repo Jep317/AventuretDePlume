@@ -20,6 +20,7 @@
 // La page ne décide rien : ce qui se touche est ce que le moteur propose ; rien ne le désigne (au doigt rien ne
 // brille ; à la souris, ce qu'on survole s'éclaire un peu). Trois lieux montés dans la même page, un groupe chacun :
 // la rive ouest (riviere-monde.ts), la hutte (hutte-monde.ts), la boulangerie (son tableau du lot I).
+import { SonDesLieux } from './ambiance-lieux'
 import { Box3, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, Fog, Group, Mesh, MeshStandardMaterial, Quaternion, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, leave, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf, newGame } from '../../../src/adventure/noyau/etat'
@@ -30,7 +31,7 @@ import { upToTranche } from '../../../src/adventure/noyau/tranche'
 import type { Contexte, Etat, Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { AVENTURE } from '../../../src/adventure/histoire'
-import { PAROLES_FIRMIN, PAROLES_PONT, PONT_TROIS_VOIES } from '../../../src/adventure/histoire/pont'
+import { PAROLES_BARRAGE, PAROLES_FIRMIN, PAROLES_PONT, PONT_TROIS_VOIES } from '../../../src/adventure/histoire/pont'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
@@ -76,6 +77,7 @@ import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau
 import { avance, enRoute, type Trajet } from './envolee'
 import { GRAND, Sautiller, Vivant, vivre } from './vie'
 import { Voix } from './voix'
+import { Droles } from './drole'
 import './page.css'
 import './tri.css'
 import './arrivee.css'
@@ -232,6 +234,8 @@ for (const k of [1, 2, 3, 4]) T.objets.set(`tronc.${k}`, M(`tronc.${k}`))
 // ─── La hutte des castors (lot PD) : Firmin y vient de la rive, ses deux aides nagent devant le barrage ─────
 const AIDES = { brindille: new Vector3(-1.25, 0, -1.75), copeau: new Vector3(1.15, 0, -1.55) }
 const LISTE_EN: [number, number] = [-5.35, 0.55]
+/** Du côté de l'eau à la liste clouée, on passe devant le tas de fagots, pas au travers (22/12). */
+const DEVANT_LE_TAS = () => [auSol(-3.45, 1.3), auSol(-3.9, 1.65), auSol(-4.6, 1.55)]
 const HU = await monterHutte(R, res, png, {
   meubles: [{ id: 'liste', objet: 'poteau_notice', en: LISTE_EN, lacet: 0.35 }, ...MEUBLES_CHANTIER],
   personnages: [
@@ -382,6 +386,10 @@ function etatDuPont(): void {
   M('repare').racine.visible = repare
   monde.pietons = partage
   monde.repare = repare
+  // Les poutres de la dispute sont parties : au barrage (voie B), ou dans le pont réparé (voie A).
+  const parties = etat.faits['riviere.voie'] === 'firmin' || repare
+  monde.emportees = parties
+  for (const id of ['poutres', 'poutre.augustin', 'poutre.firmin']) M(id).racine.visible = !parties
   monde.roue = evalCondition(H, etat, ctx, { vue: 'moulin.roue', vaut: 'lente' }) ? 0.1 : 0.55
 }
 /** Le barrage d'après le moteur : la passe (voie partagée), le chantier de la voie B (un cran par bonne pose, les crans
@@ -392,7 +400,7 @@ function voirBarrage(): void {
     // La passe de la voie partagée : un barrage bas (les poutres ont été partagées).
     const e: EtatBarrage = etat.faits['riviere.voie'] === 'partagee' ? 'bas-avec-passe' : 'avec-passe'
     if (HU.barrage.etat !== e) HU.barrage.montrer(e)
-  } else if (etat.faits['riviere.voie'] === 'firmin') chantier.voir(Number(etat.faits['barrage.crans'] ?? 0))
+  } else if (etat.faits['riviere.voie'] === 'firmin') { chantier.voir(Number(etat.faits['barrage.crans'] ?? 0)); chantier.amarrer(!etat.faits.passerelle) }
   else if (HU.barrage.etat !== 'ouvert') HU.barrage.montrer('ouvert')
   for (const id of ['brindille', 'copeau']) { const b = B(id); if (ICI(b) && nageurs.has(id) && !nages.has(b)) b.racine.position.y = HU.barrage.niveauAval }
 }
@@ -427,27 +435,49 @@ function lolaALaLucarne(oui: boolean): void {
   monde.lueur = oui
 }
 
-/** Arrivée revue (21/12) : où Plume s'arrête pour écouter la dispute de près ; où Firmin monte sur la berge (à côté
- *  d'Augustin, la patte sur le tas). */
-const PRES_DES_POUTRES: [number, number] = [-7.35, 2.75]
+/** Arrivée revue (21/12, puis 22/12) : où Plume s'arrête au bout du chemin, puis pour écouter la dispute de près ; les
+ *  deux voisins FACE À FACE sur la berge, chacun au bout haut de sa poutre (avant, Firmin parlait caché dans l'eau). */
+const PRES_DES_POUTRES: [number, number] = [-8.1, 3.0]
 const AU_BOUT_DU_CHEMIN: [number, number] = [-8.3, 0.95]
-const FIRMIN_BERGE: [number, number] = [-6.25, 3.55]
-/** Les deux voisins à leur poutre : Augustin au bout haut (sur la berge), Firmin au bout qui trempe (dans l'eau). */
-function augustinALaPoutre(): void {
-  const ha = bout('augustin', 'bout.haut'), aa = axePoutre('augustin')
-  augustin.racine.position.copy(auSol(ha.x - aa.x * 0.4, ha.z - aa.z * 0.4))
-  tourner(augustin, ha)
+const AUX_POUTRES: Record<'augustin' | 'firmin', [number, number]> = { augustin: [-6.75, 2.7], firmin: [-6.75, 3.95] }
+function auxPoutres(): void {
+  for (const id of ['augustin', 'firmin'] as const) amener(id, 'riviere.rive-ouest', auSol(...AUX_POUTRES[id]), 0)
+  faceAFace()
 }
-function firminALaPoutre(): void {
-  const bf = bout('firmin', 'bout.bas'), af = axePoutre('firmin')
-  amener('firmin', 'riviere.rive-ouest', new Vector3(bf.x + af.x * 0.35, EAU, bf.z + af.z * 0.35), 0, true)
-  tourner(firmin, bf)
+function faceAFace(): void { tourner(augustin, auSol(...AUX_POUTRES.firmin)); tourner(firmin, auSol(...AUX_POUTRES.augustin)) }
+/** Le jeu de chaque réplique de la dispute (à l'arrivée, puis de près) : on voit qui parle, et à qui. `pose` : tenue
+ *  pendant toute la réplique (le tas est à la gauche d'Augustin, à la droite de Firmin) ; `geste` : joué une fois ; `vue` : la caméra glisse vers celui qui parle. */
+interface JeuDispute { vers: 'autre' | 'plume'; pose?: string; geste?: string; vue?: string }
+const DISPUTE: Record<string, JeuDispute> = {
+  'Non, Firmin ! Ce sont mes poutres !': { vers: 'autre', pose: 'montrerL', geste: 'trepigner', vue: 'querelle-augustin' },
+  'Si, Augustin ! Je les prends !': { vers: 'autre', pose: 'montrerR', geste: 'trepigner', vue: 'querelle-firmin' },
+  'Non ! Tu ne les prends pas !': { vers: 'autre', geste: 'battre', vue: 'querelle-augustin' },
+  'Mon pont… La crue l’a emporté !': { vers: 'plume', pose: 'triste' },
+  'Un pont ? Moi je fais ça en une heure !': { vers: 'autre', geste: 'diriger' },
+  'Toi, tu vas encore boucher ma rivière avec ton barrage !': { vers: 'autre', pose: 'montrerL' },
+  'Ces poutres sont à mon pont !': { vers: 'autre', pose: 'montrerL', geste: 'trepigner' },
+  'Non, il me les faut pour mon barrage !': { vers: 'autre', geste: 'battre' },
+  'Avec les poutres, je refais mon pont. Le petit train pourra passer !': { vers: 'autre', pose: 'montrerL' },
+  'Avec les poutres, je refais mon barrage. Ma hutte sera au sec !': { vers: 'autre', pose: 'montrerR' },
+}
+/** Dit une réplique de la dispute : celui qui parle se tourne vers l'autre (ou vers Plume) et joue ; l'autre fait non. */
+async function direDispute(qui: 'augustin' | 'firmin', texte: string, d: JeuDispute): Promise<void> {
+  const vie = gens.get(qui)!.vie
+  faceAFace()
+  if (d.vers === 'plume') tourner(B(qui), plume.racine.position)
+  else void gens.get(qui === 'augustin' ? 'firmin' : 'augustin')!.vie.jouer('non', 0.8)
+  if (d.vue) void voir(d.vue, 0.7)
+  if (d.pose) vie.tenir(d.pose, 1, 0.3)
+  if (d.geste) void vie.jouer(d.geste)
+  await dire(qui, texte)
+  if (d.pose) vie.tenir(d.pose, 0)
 }
 /** Firmin, s'il est sur la berge, retourne à l'eau (avant de nager ailleurs). */
 async function firminALEau(): Promise<void> {
   if (nageurs.has('firmin') || !ICI(firmin)) return
-  await sautiller(firmin, [auSol(-5.75, firmin.racine.position.z)], 0.3)
-  amener('firmin', 'riviere.rive-ouest', new Vector3(-5.3, EAU, firmin.racine.position.z), lacets.get(firmin) ?? 0, true)
+  // Il contourne le tas de poutres par l'aval (22/12 : il passait au travers).
+  await sautiller(firmin, [auSol(-6.7, 4.75), auSol(-5.75, 4.75)], 0.3)
+  amener('firmin', 'riviere.rive-ouest', new Vector3(-5.3, EAU, 4.75), lacets.get(firmin) ?? 0, true)
 }
 
 // ─── Le temps de la page ─────────────────────────────────────────────────────────────────────────
@@ -493,12 +523,12 @@ function bulle(qui: string | null, texte = ''): void {
   $('#qui').textContent = nomDe(qui) + ' : '
   $('#dit').textContent = texte
 }
-async function dire(qui: string, texte: string, consigne = false, geste?: string, loin = false): Promise<void> {
+async function dire(qui: string, texte: string, consigne = false, geste?: string): Promise<void> {
   bulle(qui, texte)
-  noter(`${nomDe(qui)} : ${texte}${loin ? ' (de loin)' : ''}`)
+  noter(`${nomDe(qui)} : ${texte}`)
   const g = gens.get(qui)
-  if (g && !g.vie.occupe() && !nageurs.has(qui) && !loin) void g.vie.jouer(geste ?? (qui === 'plume' ? 'oui' : 'saluer'), 0.7)
-  await voix.dire(qui, texte, { consigne, loin })
+  if (g && !g.vie.occupe() && !nageurs.has(qui)) void g.vie.jouer(geste ?? (qui === 'plume' ? 'oui' : 'saluer'), 0.7)
+  await voix.dire(qui, texte, { consigne })
   await attendre(0.25)
   bulle(null)
 }
@@ -553,11 +583,16 @@ const VUES: Record<string, number[]> = {
   // La hutte (lot PD).
   'h-large': [-2.6, 3.3, 8.4, 0.6, -0.5, -3.8],
   'h-fagots': [-4.55, 1.35, 2.45, -4.45, 0.2, 0.25],
+  // Voie B (22/12) : les castors emportent les poutres de la dispute.
+  emporter: [1.9, 1.15, 7.2, -2.6, -1.0, 2.4],
   'h-barrage': [-4.6, 1.6, 2.4, -1.8, -0.35, -2.2],
   // Recadrée (contrôle des cadrages, 22/12) : Plume, restée sur la berge, sortait de l'image quand la passerelle apparaît.
-  'h-passerelle': [-6.6, 2.4, 7.8, -1.2, -0.1, 2.4],
+  // (22/12 : le chemin de poutres est sur le barrage ; les castors remontent les poutres du bas de l'image)
+  'h-passerelle': [-4.9, 2.7, 3.6, -0.6, -0.3, -1.7],
   // De l'autre côté (voie B) : Plume sur la rive est, le barrage et la hutte derrière elle.
-  'h-est': [0.6, 2.2, 6.2, 3.3, 0.35, 0.6],
+  // Plume sur le barrage : de l'aval, à hauteur des poutres, les castors dans l'eau devant.
+  'h-traverse': [-0.6, 1.5, 1.7, 0.7, 0.15, -2.6],
+  'h-est': [0.9, 1.9, 1.6, 3.2, 0.45, -2.6],
   'h-plan': [-4.25, 1.45, 1.35, -5.35, 0.3, -0.85],
   'h-firmin': [-5.3, 1.7, 1.7, -3.5, 0.3, -1.3],
   // Le chantier du barrage (J2) : les quatre piquets, l'élément apporté dans l'eau, le barrage derrière.
@@ -587,6 +622,12 @@ const VUES: Record<string, number[]> = {
   grottes: [-10.8, 2.6, 6.2, -11.0, 0.9, -5.0],
   // (22/12 : tournée un peu vers l'aval, pour qu'on voie aussi les balançoires de la liane)
   appels: [-12.6, 3.3, 5.3, -6.05, 1.15, 0.8],
+  // La dispute (22/12) : les deux voisins de profil, face à face ; puis Plume qui la commente, eux derrière elle ; de près.
+  querelle: [-9.5, 1.15, 3.5, -6.7, 0.5, 3.3],
+  'querelle-augustin': [-9.1, 1.05, 3.6, -6.7, 0.52, 3.0],
+  'querelle-firmin': [-9.1, 1.05, 3.1, -6.7, 0.52, 3.6],
+  commente: [-10.2, 1.25, 4.4, -7.65, 0.5, 2.35],
+  'dispute-pres': [-9.2, 1.3, 5.5, -7.35, 0.42, 3.1],
   lili: [-6.5, 1.3, 3.0, -8.1, 0.5, 0.9],
   lucarne: [-6.0, 2.4, 1.6, -7.0, 2.95, -3.0],
   passe: [-8.4, 2.1, 6.2, -5.8, 0.2, 3.1],
@@ -703,6 +744,7 @@ relire.onclick = () => { if (!aLu && pret && aRelire) void (async () => { const 
 let sortir: { t: number } | null = null
 let regardPlume: Personnage | null = null
 const humeurs = new Map<string, Record<string, number>>([['augustin', { triste: 0.6 }], ['firmin', { content: 0.7 }]])
+const fachesTousDeux = () => { for (const id of ['augustin', 'firmin']) humeurs.set(id, { fache: 1 }) }
 const jouerTous = (ids: string[], g: string) => { for (const id of ids) void gens.get(id)!.vie.jouer(g) }
 /** Ce que montre un pas « temps » : la mise en scène connue de chaque moment du pont, sinon un court temps. */
 async function temps(m: Moment, montre: string): Promise<void> {
@@ -742,11 +784,16 @@ async function temps(m: Moment, montre: string): Promise<void> {
     sortir = { t: 0 }
     await attendre(1.2)
   } else if (montre.startsWith('plus loin, sur la berge')) {
-    // Arrivée revue (21/12) : Plume reste au bord ; plus loin, les deux voisins tirent chacun sur sa poutre.
-    void voir('appels', 1.6)
+    // Plume reste au bout du chemin ; la caméra va aux deux voisins (22/12 : de loin, on ne voyait pas qui parlait).
+    void voir('querelle', 1.4)
     regardPlume = augustin
     await attendre(1.4)
     regardPlume = null
+  } else if (montre.startsWith('Plume, au bout du chemin')) {
+    void voir('commente', 1.2)
+    lacets.set(plume, -0.5)
+    void gens.get('plume')!.vie.jouer('hausser')
+    await attendre(0.7)
   } else if (montre.startsWith('Lili vient tirer')) {
     // Lili descend du passage jusqu'à Plume et la tire par l'aile, vers les grognons.
     const lili = B('lili')
@@ -761,27 +808,25 @@ async function temps(m: Moment, montre: string): Promise<void> {
     // La dispute de près : Plume va aux poutres ; Lili retourne au bord ; les deux voisins lâchent leur poutre.
     const lili = B('lili')
     void sautiller(lili, [auSol(-6.2, 1.1), new Vector3(-5.3, PASSE_Y, 0.95), new Vector3(PLACES.enfants[2][0], PASSE_Y, PLACES.enfants[2][1])], 0.3).then(() => lacets.set(lili, 0.74))
-    void voir('poutres', 1.6)
+    void voir('dispute-pres', 1.6)
     await sautiller(plume, [auSol(...PRES_DES_POUTRES)], 0.4)
     tirage = false
     tourner(plume, M('poutres').racine.position)
     tourner(augustin, plume.racine.position); tourner(firmin, plume.racine.position)
+    for (const id of ['augustin', 'firmin']) humeurs.delete(id)
     await attendre(0.6)
   } else if (montre.startsWith('de retour au pont')) {
     await fondu(1)
     ambiance('riviere.rive-ouest')
-    firminALaPoutre()
-    cam.poser(VUES.poutres)
+    auxPoutres()
+    fachesTousDeux()
+    cam.poser(VUES['dispute-pres'])
     await fondu(0)
     await attendre(0.4)
-  } else if (montre.startsWith('Firmin sort de l’eau')) {
-    // Firmin monte sur la berge, à côté d'Augustin : les deux, la patte sur le tas de poutres.
-    await nager(firmin, new Vector3(-5.55, EAU, FIRMIN_BERGE[1]), 1.0)
-    nageurs.delete('firmin')
-    firmin.racine.position.y = sol(-5.55, FIRMIN_BERGE[1])
-    await sautiller(firmin, [auSol(...FIRMIN_BERGE)], 0.3)
+  } else if (montre.startsWith('chacun pose la patte')) {
     tourner(firmin, plume.racine.position)
     tourner(augustin, plume.racine.position)
+    for (const id of ['augustin', 'firmin']) humeurs.delete(id)
     jouerTous(['augustin', 'firmin'], 'montrerL')
     await attendre(0.8)
   } else if (montre.startsWith('Plume regarde l’un')) {
@@ -811,7 +856,7 @@ async function temps(m: Moment, montre: string): Promise<void> {
     // La liste est clouée sur un petit poteau, près du tas de fagots : Firmin la montre, Plume s'en approche.
     tourner(firmin, HM('liste').racine.position)
     void gens.get('firmin')!.vie.jouer('montrerL')
-    await sautiller(plume, [auSol(LISTE_EN[0] + 0.55, LISTE_EN[1] + 0.55)])
+    await sautiller(plume, [...DEVANT_LE_TAS(), auSol(LISTE_EN[0] + 0.55, LISTE_EN[1] + 0.65)])
     tourner(plume, HM('liste').racine.position)
     await attendre(0.4)
   } else if (montre.startsWith('le barrage est fini')) {
@@ -843,11 +888,13 @@ async function temps(m: Moment, montre: string): Promise<void> {
     planHutte.racine.visible = true
     await attendre(0.8)
   } else if (montre.startsWith('les castors posent la passerelle')) {
-    // Les deux aides nagent jusqu'à la passerelle ; trois coups de queue : elle apparaît d'un coup.
+    // Le barrage fini, les deux aides remontent les autres poutres de la dispute et les hissent dessus (barrage-plan.ts).
     void voir('h-passerelle', 1.6)
-    await Promise.all([nager(B('brindille'), new Vector3(-0.9, HU.barrage.niveauAval, 2.0)), nager(B('copeau'), new Vector3(0.9, HU.barrage.niveauAval, 2.15))])
-    for (let k = 0; k < 3; k++) { jouerTous(['brindille', 'copeau'], 'queue'); await attendre(0.75) }
+    tourner(firmin, new Vector3(0, 0, -2.0))
+    await chantier.poserChemin()
+    chantier.amarrer(false)
     voirPasserelle(true)
+    jouerTous(['brindille', 'copeau'], 'queue')
     void gens.get('plume')!.vie.jouer('sursauter')
     await attendre(1.0)
   } else if (montre.startsWith('au loin, Augustin')) {
@@ -999,8 +1046,8 @@ async function derouler(): Promise<void> {
     const w = waiting(H, etat, ctx)
     if (!w || w.pas.t === 'choix' || w.pas.t === 'geste') return
     const p = w.pas
-    // L'arrivée (revue 21/12) : la dispute s'entend de loin, sans qu'on comprenne de quoi elle parle.
-    if (p.t === 'dit') await dire(p.qui, p.texte, !!p.consigne, undefined, w.moment.id === 'le-pont-emporte' && (p.qui === 'augustin' || p.qui === 'firmin'))
+    if (p.t === 'dit' && DISPUTE[p.texte]) await direDispute(p.qui as 'augustin' | 'firmin', p.texte, DISPUTE[p.texte])
+    else if (p.t === 'dit') await dire(p.qui, p.texte, !!p.consigne)
     else if (p.t === 'temps') await temps(w.moment, p.montre)
     else if (p.t === 'defi') await lireDePres(p.defi === 'les-deux-mots' ? DEUX_MOTS : p.defi === 'notice-du-pont' ? NOTICE : p.defi === 'liste-des-fagots' ? LISTE : p.defi === 'plan-du-barrage' ? PLAN_BARRAGE : PLAN(ici === 'riviere.hutte' ? planHutte : M('plan-ouest')))
     else if (p.t === 'effets') noter(`(effets) ${w.moment.id}`)
@@ -1193,18 +1240,20 @@ async function fagot(id: string): Promise<void> {
   const x0 = o.position.x
   // Plume vient devant le tas, tire le fagot hors du tas (les autres tombent à sa place), puis le pousse vers Firmin.
   void voir('h-fagots', 1.0)
-  await sautiller(plume, [auSol(x0 + 0.1, 1.55)], 0.3)
+  // Toujours AUTOUR du tas (il va de x -4,9 à -4,03 et de z -0,39 à 0,69), par le côté de l'eau : tout droit, Plume et son
+  // fagot passaient au travers (Jérémie, 22/12).
+  await sautiller(plume, [auSol(-3.45, 1.3), auSol(x0 + 0.1, 1.65)], 0.3)
   tourner(plume, new Vector3(x0, 0, 0))
   void gens.get('plume')!.vie.jouer('pencher')
   tas.splice(tas.indexOf(id), 1)
   await new Promise<void>((tenir) => glisses.set(o, { de: o.position.clone(), a: auSol(x0, 0.85), t: 0, d: 0.7, tenir }))
   void tasser()
-  const ch = cheminSol([[x0, 0.85], [-4.05, -0.1], [-3.6, -0.95]])
+  const ch = cheminSol([[x0, 0.85], [-4.05, 1.05], [-3.5, 0.6], [-3.5, -0.95]])
   const long = [0]
   for (let k = 1; k < ch.length; k++) long.push(long[k - 1] + ch[k].distanceTo(ch[k - 1]))
-  pousse = { o, chemin: ch, long, avance: 0.7 }
+  pousse = { o, chemin: ch, long, avance: 1.0 }
   void voir('h-barrage', 2.2)
-  const derriere = cheminSol([[x0 + 0.05, 1.55], [x0, 1.45], [-4.25, 0.55], [-3.95, -0.3]])
+  const derriere = cheminSol([[x0 + 0.1, 1.65], [-3.9, 1.65], [-3.45, 1.3], [-3.45, 0.05]])
   await sautiller(plume, derriere.filter((_, k) => k % 3 === 0).concat(derriere.at(-1)!), 0.3)
   pousse = null
   lacets.set(plume, Math.PI)
@@ -1221,7 +1270,7 @@ async function fagot(id: string): Promise<void> {
     if (etat.enCours) etat = leave(H, etat, ctx)
     // Firmin le repose sur le tas (le fagot y retourne en haut).
     tas.push(id)
-    void sautiller(plume, [auSol(-4.6, 1.35)], 0.3)
+    void sautiller(plume, [auSol(-3.45, 1.3)], 0.3)
     await attendre(0.3)
     o.racine.rotation.y = 0
     o.racine.userData.s = 0
@@ -1238,12 +1287,16 @@ async function fagot(id: string): Promise<void> {
     await attendre(0.4)
     await derouler()
   }
-  if (!etat.faits.passerelle) { await sautiller(plume, [auSol(-3.6, 0.6)], 0.3); tourner(plume, FIRMIN_H) }
+  if (!etat.faits.passerelle) { await sautiller(plume, [auSol(-3.4, 0.6)], 0.3); tourner(plume, FIRMIN_H) }
 }
+/** Ce que Firmin a déjà nommé : une place ratée ne le fait pas répéter. */
+const nommes = new Set<ElementBarrage>()
 /** Un élément du barrage : les castors l'apportent devant les piquets ; l'enfant touche une place ; le moteur juge. */
 async function monter(e: ElementBarrage): Promise<void> {
   void voir('h-chantier', 1.2)
-  await chantier.apporter(e)
+  // Firmin le nomme pendant qu'il arrive, avant que l'enfant ait la main.
+  const nommer = async () => { if (nommes.has(e)) return; nommes.add(e); await attendre(0.8); await dire(PAROLES_BARRAGE[e].qui, PAROLES_BARRAGE[e].texte, false, 'diriger') }
+  await Promise.all([chantier.apporter(e), nommer()])
   tourner(plume, new Vector3(0, 0, -1.5))
   await attendre(0.8)                    // on voit d'abord ce que les castors apportent
   const cases = new Map((ix.elements.get('chantier-du-barrage')?.cases ?? []).map((c) => [c.id, c.etiquette ?? c.id]))
@@ -1265,16 +1318,20 @@ async function monter(e: ElementBarrage): Promise<void> {
     await derouler()
   }
 }
+/** De la berge ouest à l'autre bout du barrage : derrière Firmin, sur l'ancrage de branches, puis sur les poutres. */
+const SUR_LE_BARRAGE: [number, number][] = [[-3.85, -0.6], [-3.95, -2.1], [-3.62, -2.6]]
+/** Un point du chemin de poutres (la hauteur prise sur une poutre : le milieu tombe dans le joint entre les deux). */
+const surLesPoutres = (x: number) => new Vector3(x, HU.sol(x, -2.5), -2.6)
 async function solutionB(): Promise<void> {
   await changerDeLieu('riviere.hutte', 'h-large', [-3.9, 2.4, Math.PI], [], [['firmin', FIRMIN_H.x, FIRMIN_H.z, 0.6]])
   firmin.racine.visible = true
-  await sautiller(plume, [auSol(-3.7, 1.3), auSol(-3.6, 0.6)], 0.35)
+  await sautiller(plume, [auSol(-3.7, 1.3), auSol(-3.4, 0.6)], 0.35)
   tourner(plume, FIRMIN_H)
   // (Une partie reprise ici : Firmin a déjà parlé, des fagots ou des couches sont posés.)
   if (etat.lieu !== 'riviere.hutte') passer('riviere.hutte')
   if (!joue('chez-firmin')) { jouer('chez-firmin'); await derouler() }
   montrerRelire(LISTE)
-  await sautiller(plume, [auSol(-3.6, 0.6)], 0.3)
+  await sautiller(plume, [...DEVANT_LE_TAS().reverse(), auSol(-3.4, 0.6)], 0.3)
   tourner(plume, FIRMIN_H)
   // T3 : les fagots, tant que le moteur en demande (trois saules).
   while (propose('poser-un-fagot')) {
@@ -1303,7 +1360,9 @@ async function solutionB(): Promise<void> {
   garderIci('B')
   void voir('h-passerelle', 1.4)
   await attendreToucher([{ vers: 'passerelle', objets: ['passerelle'] }])
-  await sautiller(plume, [auSol(-3.8, 1.6), auSol(-3.1, 2.45), auSol(-1.5, 2.5), auSol(0, 2.5), auSol(1.5, 2.5), auSol(3.0, 2.5), auSol(3.9, 2.7)], 0.35)
+  await sautiller(plume, SUR_LE_BARRAGE.map(([x, z]) => auSol(x, z)), 0.35)
+  void voir('h-traverse', 1.8)
+  await sautiller(plume, [surLesPoutres(-2.75), surLesPoutres(3.4), auSol(3.72, -2.57), auSol(...HUTTE_EST)], 0.35)
   void gens.get('plume')!.vie.jouer('joie')
   // Le moteur : la rive est, par la passerelle (la sortie de la rive ouest « par le pont », franchissable).
   passer('riviere.rive-ouest')
@@ -2092,7 +2151,7 @@ const pontPraticable = () => monde.repare || monde.pietons
 /** De l'autre rive à celle-ci (ou l'inverse) sans le pont : dans le noir, par chez les castors. */
 async function parChezLesCastors([x, z, lacet]: [number, number, number], vue: string): Promise<void> {
   await fondu(1)
-  await intertitre('Plume passe par la passerelle des castors.')
+  await intertitre('Plume passe sur le barrage des castors.')
   ambiance('riviere.rive-ouest')
   amener('plume', 'riviere.rive-ouest', auSol(x, z), lacet)
   cam.poser(VUES[vue])
@@ -2134,8 +2193,8 @@ async function auBoutDuPont(): Promise<string> {
 }
 
 /** Voie B : où Plume s'arrête après avoir traversé (rive est, chez les castors), et le départ du chemin de berge. */
-const HUTTE_EST: [number, number] = [3.9, 2.7]
-const CHEMIN_DE_BERGE: [number, number] = [4.1, 4.4]
+const HUTTE_EST: [number, number] = [4.0, -2.55]
+const CHEMIN_DE_BERGE: [number, number] = [5.0, -2.7]
 let tourDePiste = 0
 async function carrefour(): Promise<string> {
   // (La marque s'efface à chaque passage : gardée, elle faisait traverser Plume plus tard, sur le pont cassé.)
@@ -2145,7 +2204,7 @@ async function carrefour(): Promise<string> {
     const v = await auBoutDuPont()
     if (v === 'chemin:est' || v === 'dos:firmin') return v
   }
-  await revenirAuPont(auBout && ici === 'riviere.hutte' ? ['Plume repasse par la passerelle des castors.'] : [])
+  await revenirAuPont(auBout && ici === 'riviere.hutte' ? ['Plume repasse sur le barrage des castors.'] : [])
   if (rocherAPresenter()) await auRocher(true)
   const t: Touchable[] = []
   // Arrivée revue (21/12) : Augustin, Firmin ou le tas de poutres = s'approcher de la dispute (la première fois), puis
@@ -2251,7 +2310,7 @@ const devantLeRocher = (): void => {
 const versLe = (b: Personnage, p?: Vector3) => { if (p) tourner(b, p) }
 const pageRocher: PageRocher = {
   rocher,
-  dire: async (r, geste) => { await dire(r.qui, r.texte, false, geste, r.qui !== 'plume' && !avantRocher) },
+  dire: async (r, geste) => { await dire(r.qui, r.texte, false, geste) },
   toucher: attendreToucher,
   fermer: () => { nav.cacher(); pret = false; touche = null },
   occupee: () => !$('#bulle').hidden || !!aLu,
@@ -2381,12 +2440,59 @@ async function choisirUneVoie(dejaDit: boolean): Promise<string> {
   noter(`choix : ${vers}`)
   return vers
 }
+/** Voie B : les poutres de la dispute partent au barrage (22/12). Brindille et Copeau arrivent à la nage, font glisser
+ *  chacun la sienne dans l'eau, et la remontent vers le pont ; Firmin plonge devant, Augustin les regarde partir. */
+async function emporterLesPoutres(): Promise<void> {
+  tirage = false
+  void voir('emporter', 1.6)
+  await attendre(0.4)
+  void gens.get('firmin')!.vie.jouer('joie')
+  const aides = [['brindille', 'augustin'], ['copeau', 'firmin']] as const
+  aides.forEach(([c], k) => amener(c, 'riviere.rive-ouest', new Vector3(-0.6, EAU, 6.4 + k), Math.PI, true))
+  await Promise.all([firminALEau(), ...aides.map(([c, p]) => { const b = bout(p, 'bout.bas'); return nager(B(c), new Vector3(b.x + 0.55, EAU, b.z), 2.2) })])
+  void nager(firmin, new Vector3(-0.25, EAU, 0.5), 4.0)
+  tourner(augustin, new Vector3(-2, 0, 3))
+  humeurs.set('augustin', { triste: 0.6 })
+  monde.emportees = true
+  await Promise.all(aides.map(async ([c, p], k) => {
+    const o = M(`poutre.${p}`), b = B(c)
+    const h = o.fiche.accroches!.find((x) => x.nom === 'bout.haut')!.centre, l = o.fiche.accroches!.find((x) => x.nom === 'bout.bas')!.centre
+    const haut = new Vector3(...h), bas = new Vector3(...l), milieu = haut.clone().add(bas).multiplyScalar(0.5), demi = haut.distanceTo(bas) / 2
+    const pose = (c0: Vector3, q: Quaternion) => { o.tour.copy(q); o.position.copy(c0).sub(milieu.clone().applyQuaternion(q)) }
+    const axe = bas.clone().sub(haut).normalize(), droit = new Quaternion()
+    // à plat sur l'eau, d'abord en travers, puis le long du courant
+    const plat = new Quaternion().setFromUnitVectors(axe, new Vector3(1, 0, 0)), long = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2).multiply(plat)
+    const c0 = o.position.clone().add(milieu), c1 = new Vector3(-2.15, EAU + 0.03, c0.z), c2 = new Vector3(k ? -0.6 : 0.55, EAU + 0.03, 1.9 + k * 0.6)
+    await attendre(k * 0.5)
+    void gens.get(c)!.vie.jouer('repecher')
+    // Elle glisse le long de la berge (le bas d'abord), puis se couche sur l'eau.
+    await pendant(1.8, (u) => {
+      const v = lisse(u), glisse = c0.clone().addScaledVector(axe, 1.1 * v)
+      pose(glisse.lerp(c1, v * v), droit.identity().slerp(plat, v * v))
+      b.racine.position.set(o.racine.localToWorld(bas.clone()).x + 0.55, EAU, c0.z)
+    })
+    // L'une après l'autre : en tournant ensemble, elles se croisaient.
+    await attendre(k * 1.3)
+    fonds.set(c, 'pousser')
+    const p0 = b.racine.position.clone(), de = c1.clone()
+    lacets.set(b, Math.PI)
+    await pendant(3.0, (u) => {
+      const v = lisse(u), q = plat.clone().slerp(long, Math.min(1, v * 1.4))
+      // la première part vers le milieu ; la seconde tourne d'abord sur place, puis la suit
+      pose(de.clone().lerp(c2, k ? v * v * v : v), q)
+      // derrière elle, à l'arrière (en aval)
+      b.racine.position.lerpVectors(p0, new Vector3(c2.x, EAU, c2.z + demi + 0.35), Math.min(1, v * 1.4))
+      if (v > 0.71) b.racine.position.z = o.position.clone().add(milieu.clone().applyQuaternion(q)).z + demi + 0.35
+    })
+    fonds.delete(c)
+  }))
+}
 async function suivreLeChoix(v: string): Promise<void> {
   // `aLEst` : la voie finie, Plume est de l'autre côté ; le guidage dit le but suivant (auBoutDuPont).
   if (v === 'jouer:lire-la-notice') { await solutionA(); aLEst = true }
   else if (v === 'aller:riviere.hutte') {
     // Plume suit Firmin jusqu'à sa hutte (B).
-    if (!chezPlume()) await sautiller(plume, [auSol(...CARREFOUR)], 0.4)
+    if (!joue('chez-firmin')) await emporterLesPoutres()
     await solutionB()
     aLEst = !!etat.faits.passerelle
   } else if (v === 'jouer:proposer-la-passe') { await proposerLaPasse(); aLEst = true }
@@ -2453,11 +2559,10 @@ async function reprendre(plus: Record<string, unknown>): Promise<void> {
   lacets.set(augustin, 1.3)
   const nageant = (id: string, p: Vector3, lacet: number) => amener(id, 'riviere.rive-ouest', p, lacet, true)
   if (v === 'aucune') {
-    augustinALaPoutre()
-    firminALaPoutre()
+    auxPoutres()
     tirage = aLaDispute
-    // La dispute entendue de près, Firmin est monté sur la berge.
-    if (joue('la-dispute')) { amener('firmin', 'riviere.rive-ouest', auSol(...FIRMIN_BERGE), 0); tourner(firmin, plume.racine.position) }
+    if (aLaDispute) fachesTousDeux()
+    else for (const b of [augustin, firmin]) tourner(b, plume.racine.position)
   } else if (firminPorte()) {
     nageant('firmin', PLACES.firmin.clone().setY(EAU), -2.6)
     nageant('brindille', new Vector3(-0.9, EAU, 1.9), 2.6)
@@ -2510,8 +2615,8 @@ async function partie(reprise: Point | null): Promise<void> {
     return rive()
   }
   // Arrivée revue (21/12) : plus loin, Augustin et Firmin se disputent déjà, chacun tirant sur sa poutre.
-  augustinALaPoutre()
-  firminALaPoutre()
+  auxPoutres()
+  fachesTousDeux()
   tirage = true
   await fondu(0)
   await sautiller(plume, [auSol(-10.5, 0.86), auSol(-8.6, 0.86)])
@@ -2562,7 +2667,7 @@ async function finir(enTrain = false): Promise<void> {
   if (!enTrain) await attendre(1.2)
   const fini = enTrain ? 'Le petit train a passé la rivière !' : etat.faits.radeau === 'au-ponton' && etat.faits['pont.etat'] !== 'repare' && !etat.faits.passerelle ? 'Le radeau des écureuils a traversé !'
     : etat.faits['voisins.reconcilies'] ? 'Augustin et Firmin sont réconciliés !'
-    : etat.faits['pont.etat'] === 'repare' ? 'Le pont est réparé !' : 'La passerelle des castors tient bon !'
+    : etat.faits['pont.etat'] === 'repare' ? 'Le pont est réparé !' : 'Le barrage des castors tient bon !'
   if (ENCHAINE) { await fondu(1); return signalerFin({ vers: 'rive-est', arrivee, ...pourLaSuite(), ...(enTrain ? { train: '1' } : {}) }) }
   $('#fin p').textContent = fini
   $('#fin').hidden = false
@@ -2612,6 +2717,9 @@ canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clie
 // Au grenier, ce que le puzzle ne prend pas peut faire une farce (le bric-à-brac, juste pour le plaisir) ; le verrou
 // commun (src/farces.ts) : jamais pendant une réplique, un défi (lire de près), un geste (un morceau tenu), dans le noir.
 const farcesOuvertes = () => farcesOuvertesCommun({ ailleurs: !FARCES[ici], noir, parle: !!voix.parle, defi: !!aLu || !$('#lecture-pres').hidden, geste: !!tenu || !!maintenu || !!noeud || suivreLiane })
+/** Les personnages à toucher pour rire (src/drole.ts) : même verrou que les farces, dans tous les lieux. */
+const droles = new Droles(() => gens)
+const drolesOuverts = () => farcesOuvertesCommun({ noir, parle: !!voix.parle, defi: !!aLu || !$('#lecture-pres').hidden, geste: !!tenu || !!maintenu || !!noeud || suivreLiane || !!liane.enRoute })
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
@@ -2619,7 +2727,8 @@ canvas.addEventListener('pointermove', (e) => {
   if (maintenu) { canvas.style.cursor = surRadeau(e.offsetX, e.offsetY) ? 'grab' : ''; return }
   const n = !!nav.survoler(pret && touche ? rayon : null)
   const f = !!FARCES[ici]?.survoler(!n && farcesOuvertes() ? rayon : null)
-  canvas.style.cursor = n || f ? 'pointer' : ''
+  const d = !n && !f && drolesOuverts() && droles.survoler(rayon)
+  canvas.style.cursor = n || f || d ? 'pointer' : ''
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); FARCES[ici]?.survoler(null); canvas.style.cursor = '' })
 canvas.addEventListener('pointerup', (e) => {
@@ -2633,12 +2742,18 @@ canvas.addEventListener('pointerup', (e) => {
   if (f) return noter(`farce (${ici}) : ${f}`)
   // Le doigt juste à côté de ce que l'histoire attend.
   const u = pret && touche ? nav.aCote(rayon) : null
-  if (u) touche!(u)
+  if (u) return touche!(u)
+  // Un personnage touché pour rire (src/drole.ts), en dernier : partout, même sans farces dans le lieu.
+  const r = drolesOuverts() ? droles.toucher(rayon) : null
+  if (r) void dire(r.qui, r.texte)
 })
 
 // ─── L'image ─────────────────────────────────────────────────────────────────────────────────────
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
+// Ce qu'on entend ici (src/ambiance-lieux.ts).
+const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parle, lieu: () => `${ici}${etat.moment === 'soir' ? '@soir' : ''}`, defi: () => !$('#lecture-pres').hidden || pres.ouvert })
 function image(dt: number): void {
+  son.image(dt)
   horloge += dt
   const prets = attentes.filter((a) => horloge >= a.fin)
   attentes = attentes.filter((a) => horloge < a.fin)
@@ -2679,7 +2794,8 @@ function image(dt: number): void {
     const p = plume.racine.position
     let best = 0, d = Infinity
     pousse.chemin.forEach((c, k) => { const e = (c.x - p.x) ** 2 + (c.z - p.z) ** 2; if (e < d) { d = e; best = k } })
-    const s = Math.min(pousse.long.at(-1)!, pousse.long[best] + pousse.avance)
+    // Il prend son avance peu à peu (2 m/s au plus), sans saut au départ.
+    const s = Math.min(pousse.long.at(-1)!, pousse.long[best] + pousse.avance, (pousse.o.racine.userData.s ?? 0) + 2 * dt)
     const { p: q, dir } = surChemin(pousse.chemin, pousse.long, s)
     const o = pousse.o
     if (s > (o.racine.userData.s ?? 0)) { o.position.copy(q); o.racine.rotation.y = Math.atan2(dir.x, dir.z); o.racine.userData.s = s }
@@ -2697,7 +2813,7 @@ function image(dt: number): void {
   monde.lucarne += Math.sign(lucarneVise - monde.lucarne) * Math.min(Math.abs(lucarneVise - monde.lucarne), dt / 0.9)
   bouge = Math.max(0, bouge - dt)
   const va = Math.sin(horloge * 3.1)
-  monde.poutres = tirage ? { augustin: -0.07 * (1 + va), firmin: 0.07 * (1 - va) } : bouge > 0 ? { augustin: 0.09 * Math.sin(horloge * 7) * Math.min(1, bouge), firmin: 0.11 * Math.sin(horloge * 6 + 1) * Math.min(1, bouge) } : { augustin: 0, firmin: 0 }
+  monde.poutres = tirage ? { augustin: -0.07 * (1 + va), firmin: -0.07 * (1 - va) } : bouge > 0 ? { augustin: 0.09 * Math.sin(horloge * 7) * Math.min(1, bouge), firmin: 0.11 * Math.sin(horloge * 6 + 1) * Math.min(1, bouge) } : { augustin: 0, firmin: 0 }
   // Firmin sort la tête de l'eau (il remonte en une seconde), puis nage sur place.
   if (sortir) { sortir.t += dt; firmin.racine.position.y = EAU - 0.9 * Math.max(0, 1 - sortir.t); if (sortir.t > 1) sortir = null }
   if (ici === 'riviere.rive-ouest') liane.image(horloge, dt)

@@ -7,7 +7,7 @@ import TARGETS from '../data/pronunciada-targets.json'
 import { piegesOf } from '../data/lectures'
 import { Segmenter, type SegmentInfo } from './segmenter'
 import { confused, type ConfuseOptions } from './confusions'
-import { soundOutside, sustained } from './voicing'
+import { soundOutside, sustained, voicedTime } from './voicing'
 import { findFault, fmtLlr, gains, LIMITS, type Fault } from './decide'
 
 export { fmtLlr }
@@ -291,6 +291,8 @@ export interface WordVerdict {
   trap?: string
   /** Indice de la lettre muette (son ajouté), même quand le mot est accepté. */
   extra?: number
+  /** Note du son de la lettre muette quand il est obligatoire (0 à 1). */
+  extraForced?: number
   /** Mesures contre le bruit : durée du mot reconnu, son net en dehors du mot, plus long son tenu (s). */
   sound?: { word: number; outside: number; held: number }
 }
@@ -392,6 +394,8 @@ export function noiseFault(m: { word: number; outside: number; held: number }, p
 
 /** Un piège de longueur différente gagne s'il obtient nettement une meilleure note que le mot. */
 export const TRAP_MARGIN = 0.03
+/** Voix chantée (voicing.ts, voicedTime) sous laquelle un morceau de mot est un bruit. */
+export const MIN_VOICED_TIME = 0.12
 
 /**
  * Le morceau sans ses silences : 0,1 s gardé avant la voix, 0,25 s après. Un mot court est noté
@@ -423,14 +427,32 @@ export function trimSilence(x: Float32Array, rate = 16000): Float32Array {
  * (mot exact, mot avec confusions), en même temps quand l'appareil a deux fils d'analyse.
  * Décision : note du mot au seuil (comme le conseille la documentation), puis erreurs (decide.ts).
  */
-export async function scoreWord(samples: Float32Array, word: string): Promise<WordVerdict | null> {
+/** Le mot « avec confusions » où le son de la lettre muette (les `n` derniers sons) n'est plus facultatif. */
+function withExtraForced(w: TWord, n: number): TWord {
+  const c = structuredClone(w)
+  const ph = c.syllables[c.syllables.length - 1].phones
+  for (const p of ph.slice(-n)) p.alts = ((p.alts ?? []) as [string, number][]).filter((a) => a[0] !== '')
+  return c
+}
+
+/**
+ * `retry` : le même mot vient d'être refusé (consonnes qui claquent plus tolérées, voir decide.ts).
+ */
+export async function scoreWord(samples: Float32Array, word: string, opts: { retry?: boolean } = {}): Promise<WordVerdict | null> {
   const t = targetOf(word) as Target | undefined
   if (!ready || !t) return null
   const w = t.words[0]
   const x = trimSilence(samples)
+  // Grincement, toux, souffle : presque pas de voix chantée. Ni analysé, ni validé, ni compté comme essai raté.
+  const voiced = voicedTime(x)
+  if (voiced < MIN_VOICED_TIME)
+    return { ok: false, prob: 0, omitted: false, phones: [], fault: { kind: 'bruit', label: `pas de voix (${voiced.toFixed(2).replace('.', ',')} s de voix chantée)`, llr: 0 } }
   const cmp = comparing()
   const { cf, same, other } = confuseWord(word, w, { contrast: true })
-  const more = cmp ? [buildTarget(t, [cf.word]), ...other.map((o) => buildTarget(t, [{ ...structuredClone(o.word), text: w.text }]))] : []
+  // Lettre muette, 2e regard : le mot avec ce son obligatoire (le son facultatif de B le voit mal sur une
+  // voix d'enfant : « bras » dit « brasse » donnait +0,1). Dernière cible, pour garder l'ordre des autres.
+  const forced = cmp && cf.extra ? buildTarget(t, [withExtraForced(cf.word, cf.extra)]) : undefined
+  const more = cmp ? [buildTarget(t, [cf.word]), ...other.map((o) => buildTarget(t, [{ ...structuredClone(o.word), text: w.text }])), ...(forced ? [forced] : [])] : []
   let rs: SentenceScore[]
   if (analysisThreads() >= 2 || !more.length) rs = await scoreAll(x, [t, ...more])
   else {
@@ -454,6 +476,9 @@ export async function scoreWord(samples: Float32Array, word: string): Promise<Wo
     v.phones.forEach((p, i) => ((p.gain = g[i]), (p.other = b.phones?.[i]?.llr_sub), cf.contrast[i] && (p.versus = cf.confusions[i][0])))
     const ex = b.phones?.[v.phones.length]?.llr_del
     if (cf.extra && typeof ex === 'number') v.extra = ex
+    const fw = forced ? rs[more.length]?.words[0] : undefined
+    const fp = fw?.phones?.[v.phones.length]?.prob
+    if (fw && !fw.omitted && typeof fp === 'number') v.extraForced = fp
   }
   // Bruit ou autre chose : pas de son tenu (clavier, chocs), ou beaucoup de son en dehors du mot reconnu.
   if (!omitted && typeof a.start === 'number' && typeof a.end === 'number') {
@@ -467,7 +492,9 @@ export async function scoreWord(samples: Float32Array, word: string): Promise<Wo
   }
   if (!cmp) return v
   // Le mot de la paire est-il mieux reconnu ? (rappel « regarde bien », même si le mot est sous le seuil)
-  const fault = omitted ? null : findFault(a, b, cf, LIMITS.word)
+  let fault = omitted ? null : findFault(a, b, cf, LIMITS.word, { retry: opts.retry })
+  if (!fault && !omitted && v.extraForced !== undefined && v.extraForced >= LIMITS.word.extraForced)
+    fault = { kind: 'ajout', label: `${cf.extraLabels[0]} prononcé (${Math.round(v.extraForced * 100)} % quand on le cherche)`, llr: v.extraForced }
   if (fault) {
     const trap = fault.kind === 'confusion' ? trapAt(w, same, fault.slot) : undefined
     if (trap) v.trap = trap

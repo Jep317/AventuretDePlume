@@ -6,6 +6,7 @@
 // À appeler par la page du moteur, à la fin de la journée et avant `signalerFin`. Les gemmes ne se donnent qu'une fois par
 // partie (registre, `fin:<jour>`), dans la bourse d'ESSAI de l'aventure (src/annexes.ts) : jamais dans la sauvegarde du jeu.
 import './fin-journee.css'
+import { musiqueIci } from './ambiance'
 import { annexes, type Trace } from './annexes'
 import { CASES, estTrouvaille, ranger, TROUVAILLES, trouvaillesDe, type Trouvaille } from './carnet'
 import { FIN_DE, GEMMES_POUR_TOI, LA_CASQUETTE, LE_CARNET, type Journee } from './fin-journee.textes'
@@ -67,6 +68,7 @@ export async function finDeJournee(o: OptionsFin): Promise<void> {
   const continuer = () => new Promise<void>((ok) => {
     pied.replaceChildren(bouton('Continuer ▶', () => { pied.replaceChildren(); ok() }, 'fj-continuer'))
   })
+  musiqueIci('musique-soir', 0.5)
   try {
     son(523, 0); son(659, 0.12); son(784, 0.24)
     await dire('journee', FIN_DE[o.jour])
@@ -95,6 +97,7 @@ export async function finDeJournee(o: OptionsFin): Promise<void> {
     ecran.classList.add('part')
     await attendre(0.5)
   } finally {
+    musiqueIci(null, 0, 2)
     ecran.remove()
     document.body.classList.remove('annexe-ouverte')
   }

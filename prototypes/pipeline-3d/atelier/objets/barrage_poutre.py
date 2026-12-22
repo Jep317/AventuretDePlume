@@ -3,31 +3,23 @@
 # entailles où reposaient les planches du pont et quelques boulons rouillés. Couchée le long de x, origine au milieu
 # du dessous (posée : origine sur l'emplacement « en-bas » du barrage). Les castors la tirent et la poussent dans l'eau
 # par ses deux bouts (prises « bout.L », « bout.R », main à plat sur le dessus) ; Copeau la taille à un bout.
-# À la réunion avec le lot T1 (tas de poutres sur la berge du pont) : la même poutre peut servir, à la deuxième fois.
+# C'est une des poutres que se disputent Augustin et Firmin : même bois, mêmes ferrures (_poutres.py).
 import numpy as np
 
 from fabrique.base import Bo, C, Cy, E, V, Rx, Ry
 from fabrique.ouvrage import Objet
 from objets._hutte import POUTRE_H, POUTRE_L, POUTRE_LONG
-
-
-def bois_gris(K):
-    """Le bois du vieux pont : gris-brun, veiné le long de x, plus sombre là où l'eau est restée."""
-    def f(P):
-        n = np.sin(P[:, 1] * 160 + np.sin(P[:, 0] * 3.1) * 2.2) + 0.6 * np.sin(P[:, 2] * 120 + P[:, 0] * 0.8)
-        col = np.tile(K['bois'], (len(P), 1))
-        col[n > 0.9] = K['veine']
-        col[n < -1.1] = K['clair']
-        col[P[:, 1] < 0.05] = col[P[:, 1] < 0.05] * 0.82          # le bas, resté dans l'eau
-        return col
-    return f
+from objets._poutres import bois_vieux, couleurs
 
 
 def decrire():
     o = Objet('barrage_poutre', 'Une grosse poutre du vieux pont', image=512, mode='assemble', lisse=False, tris=2500)
-    K = o.couleurs(bois='#8A7A66', veine='#6E604F', clair='#A29380', bout='#C9B28C', cerne='#9C8462', rouille='#8A4E2A', mousse='#5E7A3C')
+    # Le bois, les ferrures et le bout éclaté des poutres de la dispute (_poutres.py) : on la reconnaît (22/12).
+    K = couleurs(o)
+    K.update(o.couleurs(bout='#C9B28C', cerne='#9C8462', rouille='#8A4E2A', mousse='#5E7A3C'))
+    K['fente'] = K['veine']                # (couchée, les fentes de _poutres.py feraient de grands carrés sombres)
     h, l, L = POUTRE_H, POUTRE_L, POUTRE_LONG
-    peint = bois_gris(K)
+    peint = bois_vieux(K)
     # Le corps : une boîte un peu irrégulière (trois tronçons légèrement décalés : elle a été taillée à la main).
     n = 3
     for i in range(n):
@@ -44,9 +36,10 @@ def decrire():
     for s in (-1, 1):
         o.forme(Bo(f'bout{s}', None, V(s * (L / 2 + 0.001), h / 2, 0), V(0.006, h / 2 - 0.006, l / 2 - 0.006), paint=bout))
     o.forme(Bo('fente', None, V(-L / 2 + 0.12, h * 0.62, 0.02), V(0.13, 0.006, 0.004), couleur='#3A3026'))
-    # Les entailles du pont (où reposaient les planches) : des creux sombres sur le dessus.
-    for i, x in enumerate(np.linspace(-L / 2 + 0.6, L / 2 - 0.6, 6)):
-        o.forme(Bo(f'entaille{i}', None, V(x, h - 0.012, 0), V(0.05, 0.014, l / 2 + 0.002), couleur=K['veine']))
+    for i, x in enumerate((-L * 0.22, L * 0.22)):
+        o.forme(Bo(f'fer{i}', None, V(x, h / 2, 0), V(0.025, h / 2 + 0.007, l / 2 + 0.007), couleur=K['fer']))
+    for i, (y, z, e) in enumerate(((0.19, -0.05, 0.12), (0.08, 0.04, 0.08), (0.15, 0.07, 0.1))):
+        o.forme(Bo(f'echarde{i}', None, V(L / 2 + e / 2, y, z), V(e / 2 + 0.02, 0.018, 0.014), couleur=K['clair']))
     # Des boulons rouillés qui dépassent sur le côté, et de la mousse au ras de l'eau.
     for i, x in enumerate((-1.9, -0.4, 1.1, 2.3)):
         o.forme(Cy(f'boulon{i}', None, V(x, h * 0.55, l / 2 - 0.005), V(x, h * 0.55, l / 2 + 0.022), 0.016, couleur=K['rouille'], cotes=6))

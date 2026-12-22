@@ -6,8 +6,8 @@ from fabrique.base import SIDES, Bo, C, E, V, Yu, Zf, euler
 from personnages.mascotte import bras, chaussons, finir, gabarit, museau, tete, ventre_clair, yeux
 
 
-def decrire():
-    g = gabarit('caramel', 'Caramel', body='#E2C9A6', dark='#C9AD86', deep='#A98C64', cream='#FFF6EA', pink='#F4A6B8', nose='#E87D99', dent='#FFFFFF',
+def decrire(vrai=True):
+    g = gabarit('caramel', 'Caramel', vrai, body='#E2C9A6', dark='#C9AD86', deep='#A98C64', cream='#FFF6EA', pink='#F4A6B8', nose='#E87D99', dent='#FFFFFF',
                 blanc='#FFFDF6', iris='#8A5426', irisLight='#B97A3E', pupil='#22160F', cheek='#F4A6B8', bouche='#8A3B2A')
     p, K, on = g.p, g.K, g.on
     ventre_clair(g, lambda P: np.tile(K['body'], (len(P), 1)), K['cream'], largeur=0.15, haut=0.2, y=0.0)
@@ -27,17 +27,19 @@ def decrire():
         p.forme(C('oreilleBout' + nom, 'ear' + nom, base + ax * 0.15, base + ax * 0.205, 0.058, 0.042, plat=0.48, face=R @ Zf, couleur=K['body'], proxy='corps', partie='head'), 'tete')
         c = base + R @ V(0, 0.035, 0.02)
         p.forme(C('oreilleRose' + nom, 'ear' + nom, c, c + ax * 0.15, 0.028, 0.03, plat=0.42, face=R @ Zf, couleur=K['pink']), 'tete')
-    yeux(g, sourcil=K['deep'], paupiere=K['body'])
-    MU = museau(g, K['cream'], K['bouche'], r=(0.084, 0.05, 0.062), sourire=False)
+    yeux(g, sourcil=K['deep'], paupiere=K['body'], joue=K['body'], tour=K['deep'])
+    MU = on(0, -0.24, 0.93)                                       # le milieu du museau (mascotte.py)
     for s in (1, -1):                                             # les deux joues du museau
         c = MU + V(s * 0.036, 0.004, 0.028)
 
         def babine(P, c=c):
             q = P - c
             col = np.tile(K['cream'], (len(P), 1))
-            col[(q[:, 2] > 0) & (np.abs(q[:, 0]) < 0.031) & (np.abs(q[:, 1] - (-0.022 + 15 * q[:, 0] ** 2)) < 0.0034)] = K['bouche']     # le sourire, un arc par joue
+            if not vrai:
+                col[(q[:, 2] > 0) & (np.abs(q[:, 0]) < 0.031) & (np.abs(q[:, 1] - (-0.022 + 15 * q[:, 0] ** 2)) < 0.0034)] = K['bouche']     # le sourire, un arc par joue
             return col
         p.forme(E('babine' + ('L' if s > 0 else 'R'), 'head', c, V(0.044, 0.034, 0.04), paint=babine), 'tete')
+    museau(g, K['cream'], K['bouche'], r=(0.084, 0.05, 0.062), sourire=False)
     p.forme(E('nez', 'head', MU + V(0, 0.034, 0.064), V(0.021, 0.014, 0.014), couleur=K['nose']), 'tete')
     p.morceau('dents', tris=300, mode='assemble', planche=1, lisse=False, plusieurs=True)
     for s in (1, -1):

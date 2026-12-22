@@ -38,7 +38,7 @@ function auPont(): Etat {
 function laNuit(e: Etat): Etat {
   if (e.lieu !== 'riviere.rive-est') e = aller(e, 'riviere.rive-est')
   while (e.moment !== 'soir') e = jusqua(play(h, e, ctx, { type: 'attendre', jusqua: 'soir' }))
-  return geste(jouer(e, 'le-barometre'), 'tempete')
+  return geste(geste(jouer(e, 'le-barometre'), 'tempete'), 'envoyee')
 }
 // Deux vraies parties : voie A (le pont d'Augustin) et voie « aucune » (par les grottes avec Mamie, la dispute reste ouverte).
 const base = auPont()
@@ -86,10 +86,10 @@ describe('la nuit de tempête : de l’alerte au matin', () => {
       return vus
     }
     const soir = (e: Etat) => { let x = e.lieu !== 'riviere.rive-est' ? aller(e, 'riviere.rive-est') : e; while (x.moment !== 'soir') x = jusqua(play(h, x, ctx, { type: 'attendre', jusqua: 'soir' })); return x }
-    const barometre = (e: Etat) => step(h, jouer(soir(e), 'le-barometre'), ctx, 'tempete')
+    const barometre = (e: Etat) => step(h, geste(jouer(soir(e), 'le-barometre'), 'tempete'), ctx, 'envoyee')
     // Voie A, par le pont : Bérénice jamais vue (N19), Firmin boude (N23).
     const a = qg(barometre(parLePont))
-    expect(a).toEqual(expect.arrayContaining(['N1', 'N18', 'N19', 'N21', 'N22', 'N23', 'N1b', 'N1c', 'N2']))
+    expect(a).toEqual(expect.arrayContaining(['N1', 'N18', 'N19', 'N21', 'N22', 'N23', 'N1b', 'N1c', 'N1d', 'N2']))
     expect(a).not.toContain('N20')
     expect(a).not.toContain('N24')
     // Par les grottes : Mamie est déjà venue (N20), personne n'est fâché avec Plume.

@@ -387,6 +387,13 @@ export class Navigation {
     return mieux?.t ?? null
   }
 
+  /** À quelle distance le rayon rencontre une chose touchable (Infinity s'il la manque). */
+  distance(rayon: Raycaster, t: Touchable): number {
+    let d = Infinity
+    for (const c of this.cibles) if (c.t === t) for (const h of rayon.intersectObjects(c.zones, false)) d = Math.min(d, h.distance)
+    return d
+  }
+
   /** Le milieu d'une chose touchable, dans le monde (pour le robot). */
   milieu(vers: string): Vector3 | null {
     const c = this.cibles.find((x) => x.t.vers === vers)

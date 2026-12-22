@@ -35,7 +35,7 @@ function auPont(): Etat {
 function laNuit(e: Etat): Etat {
   if (e.lieu !== 'riviere.rive-est') e = aller(e, 'riviere.rive-est')
   e = attendreLeSoir(e)
-  return faire(e, 'le-barometre', 'tempete')
+  return geste(faire(e, 'le-barometre', 'tempete'), 'envoyee')
 }
 const veille = (e: Etat, poste: string) => faire(faire(e, 'partir-en-veille', poste), `veille.${poste}`, 'fait')
 /** La nuit. Depuis le lot CR3 (22/12), Margot ne prévient que Gisèle ou le professeur : `haut` pose à la main les deux

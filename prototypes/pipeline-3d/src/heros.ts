@@ -30,7 +30,8 @@ function duVestiaire(): string {
 
 function choisi(): string {
   if (typeof window === 'undefined') {                    // le contrôle sans navigateur : HEROS=pistache npx tsx outils/controle.ts …
-    const h = process.env.HEROS ?? ROLE
+    // Le jeu des exercices compile aussi ce fichier, sans les types de Node.
+    const h = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.HEROS ?? ROLE
     return h in MASCOTTES ? h : ROLE
   }
   try {
