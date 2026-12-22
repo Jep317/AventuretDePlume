@@ -13,7 +13,8 @@
 #plan-nuit .pn-poses { display: flex; gap: 5px; min-height: 50px; align-items: center; }
 #plan-nuit button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #plan-nuit .pn-pose img { display: block; width: 48px; height: 48px; border-radius: 50%; border: 2px solid #8a6a42; background: #f3e6c8; }
-#plan-nuit .pn-bande { height: 90px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 14px; background: #6b4a2b; box-shadow: inset 0 2px 0 #8a6a42, 0 6px 14px rgba(0, 0, 0, 0.35); }
+/* À droite, 74 points libres : le coin de la pause (II, src/pause.ts), même sur un petit téléphone. */
+#plan-nuit .pn-bande { height: 90px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 74px 0 10px; border-radius: 14px; background: #6b4a2b; box-shadow: inset 0 2px 0 #8a6a42, 0 6px 14px rgba(0, 0, 0, 0.35); }
 #plan-nuit .pn-aides { display: flex; gap: 6px; height: 100%; align-items: center; cursor: pointer; }
 #plan-nuit .pn-place { width: 74px; height: 84px; border-radius: 12px; background: rgba(0, 0, 0, 0.18); display: flex; align-items: center; justify-content: center; }
 #plan-nuit .pn-aide { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 74px; }

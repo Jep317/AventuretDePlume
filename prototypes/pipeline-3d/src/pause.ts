@@ -189,7 +189,8 @@ function fabriquer(): void {
   </style>
   <button id="pause-ii" title="Pause" aria-label="Pause"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
   <div id="pause-voile" hidden><button id="pause-reprise" title="Continuer" aria-label="Continuer"><svg width="56" height="56" viewBox="0 0 20 20"><path d="M6 3.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.8L7.5 2.3A1 1 0 0 0 6 3.2z"/></svg></button></div>`
-  document.body.append(boite)
+  // Dans `#tout` (jouer.html) : il se couche avec le tableau quand le téléphone reste debout (sinon II tombait sur « J'ai lu »).
+  ;(document.querySelector('#tout') ?? document.body).append(boite)
   deux = boite.querySelector('#pause-ii')!
   voile = boite.querySelector('#pause-voile')!
   reprise = boite.querySelector('#pause-reprise')!

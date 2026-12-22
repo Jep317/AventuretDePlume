@@ -3552,3 +3552,15 @@ très court par aide ; Bérénice s'abrite à la poste et aide.
   robot. Le plus coûteux : tenir 28 points pour trois appels, cinq portraits et un mot sur 412 points de haut ; c'est ce
   qui a fait quitter le mur 3D pour une table écrite. `apercus/prologue` est reconstruit dans la branche pour le lien
   d'essai (9853aa2) ; à refaire par `node outils/lien.cjs` à la réunion.
+
+### Réunion 3 : les lots du 22/12 dans le lien ★, par groupes
+
+- **Par groupes de cinq lots environ** (idée de Jérémie) : chaque fil contrôle ce qu'il touche ; la réunion rejoue toute
+  l'histoire et la sonde une seule fois, avant de publier. Entre deux fusions : compilation et chargement.
+- **À la fusion**, `apercus/prologue/{voix,vestiaire,mascottes,sons}` se gardent de la branche réunie : `lien.cjs` ne les
+  refait pas.
+- **Le coin bas droit est à la pause** : un bouton y tombe sous II au moment où l'enfant le touche, et le jeu se fige.
+  Trouvé trois fois : la nuit (🚪, 🗺️), le plan (« Partir »), « J'ai lu » sur un téléphone tenu debout, où II se couche
+  maintenant avec le tableau. Regarder chaque écran nouveau avec II visible.
+- **Robots** : ils passent par http, comme le lien ; un geste tenu se tient jusqu'à son effet (pas un temps fixe) ; avec
+  `#repit=0`, refuser chaque jeu proposé ; trois robots à la fois au plus sur quatre cœurs.
