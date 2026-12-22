@@ -131,9 +131,10 @@ async function ranger({ p }) {
 
 ;(async () => {
   const serveur = http.createServer((q, r) => {
-    const nom = path.basename(q.url.split('?')[0]), f = dossier ? path.join(dossier, nom) : path.join(__dirname, '..', `dist-${nom.replace('.html', '')}`, nom)
+    const nom = path.basename(q.url.split('?')[0]), f = dossier ? path.join(dossier, path.normalize(decodeURIComponent(q.url.split('?')[0]))) : path.join(__dirname, '..', `dist-${nom.replace('.html', '')}`, nom)
     if (!fs.existsSync(f)) { r.writeHead(404); return r.end() }
-    r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); fs.createReadStream(f).pipe(r)
+    // (Le lien ★ lit ses fichiers partagés à côté : chacun avec son type.)
+    r.writeHead(200, { 'content-type': { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' }[path.extname(f)] ?? 'application/octet-stream' }); fs.createReadStream(f).pipe(r)
   }).listen(0)
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   let rate = 0

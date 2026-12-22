@@ -483,6 +483,23 @@
    ],
    "sur": "facade.auberge",
    "accroche": "volet"
+  },
+  {
+   "id": "auberge.table",
+   "objet": "auberge_table",
+   "en": [
+    0.2,
+    -2.85
+   ]
+  },
+  {
+   "id": "auberge.ardoise",
+   "objet": "auberge_ardoise",
+   "en": [
+    0.2,
+    -3.75
+   ],
+   "lacet": -0.06
   }
  ],
  "sorties": [

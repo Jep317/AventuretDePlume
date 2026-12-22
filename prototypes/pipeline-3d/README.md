@@ -3238,3 +3238,30 @@ Seul : `montagne-alpage.html#planer` (ou `#planer=retour`), qui enchaîne l'alle
 - Leçons : les bras sont trop courts pour pendre par les mains au-dessus de la tête, d'où l'assise ; une course à plusieurs
   se filme de côté (de face, le premier cache les autres) et ce qui porte la liane se met du côté opposé à la caméra ; un tas
   de feuilles est un InstancedMesh, pas un solide : on doit pouvoir s'y enfoncer.
+
+### Le goûter de Rosalie et l'ardoise de l'auberge (lot JA1, 22/12) : jeux annexes 1 et 28
+
+- *Jouer* : `tournee.html#annexe=boulangerie&annexes=neuf` et `#annexe=ardoise&annexes=neuf` (cinq lettres remises).
+  La boulangerie : on touche Rosalie, on entre (`village.dedans`), trois clients tendent un billet, on garnit le
+  plateau, on compte les gemmes, on rend la monnaie. Puis une gourmandise à offrir : le panier garde ce qu'on a, le carnet
+  donne un indice par habitant, le péché mignon trouvé vaut une confidence. L'ardoise : une phrase à trois étiquettes, le
+  plat écrit arrive sur la table d'Hector et Milo ; le menu reste écrit.
+- *Fichiers* : `gouter.ts` (règles, `Hote`) et `gouter.textes.ts` ; `ardoise.ts` et `ardoise.textes.ts` ; `boutique.ts`
+  (le comptoir en 3D). Traces : `boulangerie {panier, offerts, trouves}` (`plusOfferte()` : la gourmandise de la fête
+  finale) et `ardoise {base, garni, sauce, jour}`.
+- *Robot* : `outils/jouer-boulangerie.cjs gouter|offrir|acheter|ardoise`, quatre parties à lancer en même temps.
+- *Leçon : un habitant change de lieu.* `inviter` / `rentrer` (tournee.ts) empruntent un habitant de la rue pour un autre
+  lieu et le rendent. Il emporte ses touchables, son regard et sa voix : ne rien poser en dur sur son lieu d'origine.
+- *Leçon : une grande vue ne suffit pas au doigt.* Offrir dans la rue vue de loin donnait des personnes de 30 px sur
+  téléphone. Les flèches ◀ ▶ du panier vont de l'une à l'autre, cadrées de près, sans dire à qui offrir.
+- *Leçon : deux touchables l'un devant l'autre.* Les bras du poteau couvraient l'ardoise : c'est `Touchable.devant` qui
+  départage, pas un déplacement du décor.
+- *Bogue trouvé au passage* : `revenirEnVue` prenait le lacet de Plume pour sa profondeur et la posait dans la fontaine.
+- *Laissé de côté* : la farine qui manque et les crêpes de châtaignes (voie des castors) ; cette page ne connaît pas
+  encore la voie choisie au pont.
+
+Bilan. Généralisé : inviter et rendre un habitant, `obstaclesDes` (tableau.ts), les objets qui volent d'un point à
+l'autre (`objets-volants.ts`), les flèches de personne en personne. Propre à la scène : la boutique et son comptoir, les
+gourmandises, les plats. Le plus cher : la mise en scène d'une petite pièce (pieds dans la marche, queue dans le four,
+doigts dans le comptoir). Méthode : poser d'abord les personnes, passer la sonde, et seulement ensuite placer les meubles
+autour d'elles.

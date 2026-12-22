@@ -96,6 +96,7 @@ fs.mkdirSync(dossier, { recursive: true })
 
   // À la poste : l'album, présenté une fois.
   await toucher('village.place'); await attendre(() => window.tournee.etat().lieu === 'village.place')
+  await p.click('[data-choix="annexe-non"]')          // Hector et Milo proposent l'ardoise (jeu 28) : une autre fois
   await toucher('village.poste')
   await dit('sous ton aile'); await p.waitForTimeout(150); await capture('barnabe-presente')
   await p.waitForSelector('.annexe.album'); await capture('album')
