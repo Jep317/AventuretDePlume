@@ -65,7 +65,9 @@ function versLaHalte(matin: Etat): Etat {
 }
 const alpage = (e: Etat) => {
   e = faire(e, 'livrer.gisele', 'donnee')
-  return faire(e, 'mot-de-gisele', 'lu')
+  e = faire(e, 'mot-de-gisele', 'lu')
+  // Jérémie (22/12) : le retour attend la pomme de Lucie ; l'enfant guidé la pose.
+  return e.sacoche.includes('pomme') ? faire(e, 'la-pomme-de-chevrette', 'posee') : e
 }
 const observatoire = (e: Etat) => {
   e = attendreLeSoir(e)
@@ -174,6 +176,20 @@ describe('Là-haut : Chevrette des deux façons, les miroirs des deux façons', 
     expect([e.faits.chevrette, e.sacoche.includes('clochette-de-chevrette')]).toEqual(['au-sommet', false])
     e = observatoire(aller(alpage(e), 'montagne.observatoire'))
     expect(e.faits['fete.lumiere']).toBe('guirlande')
+  })
+})
+
+describe('Là-haut : le retour attend la pomme de Chevrette (Jérémie, 22/12)', () => {
+  it('observatoire d’abord, puis Gisèle : avec la pomme, Plume le dit et on ne rentre qu’après Chevrette', () => {
+    let e = geste(jouer(versLaHalte(MATIN_A), 'deux-chemins'), 'observatoire')
+    e = observatoire(e)
+    e = aller(e, 'montagne.alpage')
+    e = faire(faire(e, 'livrer.gisele', 'donnee'), 'mot-de-gisele', 'lu')
+    expect(e.sacoche.includes('pomme')).toBe(true)
+    expect(e.joues['retour-de-la-montagne']).toBeUndefined()
+    expect(e.joues['la-pomme-pas-oubliee']).toBe(1)
+    e = faire(e, 'la-pomme-de-chevrette', 'posee')
+    expect(e.joues['retour-de-la-montagne']).toBe(1)
   })
 })
 
