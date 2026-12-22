@@ -2897,7 +2897,8 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Équipement* (`src/equipement-vol.ts`) : `equiper(perso, vie, 'ailes' | 'fusee')`, accroché à l'ancre « dos » que toutes les
   fiches ont : aucun modèle à refabriquer. Banc : `vol.html` (Plume, Firmin en fusée, Mila en ailes) ; pas dans l'histoire.
 - *Propre aux scènes* : dedans (poste, grottes, grenier, hutte) et pour TRAVERSER la rivière, Plume ne vole pas : sinon le pont
-  à réparer n'a plus de sens. Aucune réplique ne l'explique encore (à écrire par Jérémie).
+  à réparer n'a plus de sens. Elle le dit en découvrant le pont : « Ma sacoche est trop
+  lourde pour voler au-dessus de l’eau. »
 - *Leçon* : juger la place par les boîtes alignées sur le monde bloquait presque tout (maisons de biais) ; chaque morceau se
   juge dans son propre repère, comme `contourner`.
 
