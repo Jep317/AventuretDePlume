@@ -2975,3 +2975,26 @@ piloté par `montagne.html`. Seule : `#jour` pour le jour (sinon le soir), `#pau
   carte et la compilation des matières, pas la lecture.
 - **À vérifier sur le vrai lien** : githack n'est pas joignable d'ici ; la première lecture d'un tableau y fait une
   centaine de requêtes au lieu d'une.
+
+### Reprendre où l'enfant s'est arrêté, et l'attente entre deux lieux (22/12, lot CR2)
+
+- **Le besoin** : rien n'était gardé, tout repartait du bateau ; et entre deux tableaux l'écran restait noir.
+- **La partie gardée** (src/reprise.ts, clé `plume.aventure.reprise.essai`, dans le navigateur) : le tableau en cours, ce
+  que les tableaux se transmettent, et le dernier POINT DE REPRISE du tableau, c'est-à-dire l'état du moteur au repos plus
+  ce que la page seule sait (`plus` : planches posées, consignes déjà dites). Seul `jouer.html` lit et écrit. La
+  sauvegarde du vrai jeu (`plume.save`) et le registre des annexes ne sont jamais touchés. `#tableau=…` (un essai) ne lit ni
+  n'écrit rien. Une partie illisible = pas de partie ; un état illisible = le tableau recommence à son début.
+- **Dans une page de tableau** (src/enchaine.ts) : `garder(etat, plus)` quand l'enfant a la main et que rien n'est en
+  cours ; au départ, `const point = await depart()` puis `relireEtat(H, point)`, et la page se remonte d'après cet état, sans
+  rejouer les scènes déjà vues. Au milieu d'une scène, on reprend au point d'avant.
+- **Règle** : une page nouvelle appelle `garder` / `relireEtat`, et ajoute un endroit à `outils/reprise-parties.ts` (une
+  partie fabriquée par le moteur, et ce que `etat()` de la page doit dire après la reprise).
+  Robot : `node outils/jouer-reprise.cjs [--lien dossier] [--seulement pont] [--part 1/3]` (24 essais, 2 à 3 min en trois parts).
+- **L'accueil** : « Reprendre » ou « Recommencer du début » (redemandé ; l'ancienne partie n'est remplacée qu'au nouveau départ).
+- **L'attente** (src/attente.ts) : l'image du lieu où Plume va, son nom, trois plumes qui sautillent ; dans jouer, nuit et montagne.
+  Images prises dans le jeu, `src/attente/*.webp` (1100 × 510, 412 ko en tout), à refaire si le décor change beaucoup.
+  Le matin après la tempête, un ciel sans lieu : l'image dirait d'avance ce que la nuit a cassé. Un tableau qui
+  prépare encore son décor une fois parti (la tournée) appelle `depart(true)` puis `signalerVu()`.
+- **Au passage** : le bouton « Réentendre » de la nuit et de la montagne était caché sous la maison ; il est à sa droite.
+- **Resté au début du tableau** : l'arrivée en bateau, les grottes et le bateau des loutres (courts).
+- **À mesurer sur un vrai téléphone** : la durée de chaque attente.
