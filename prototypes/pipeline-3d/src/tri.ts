@@ -35,6 +35,7 @@ import { DonnerGlisser, T as TEMPS } from './donner'
 import { plaque } from './etiquette'
 import { octets, rendu } from './rendu'
 import { avantLaCasquette } from './vestiaire'
+import { Tiroir } from './tiroir'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
 import { montrerVers, PETIT, Sautiller, tourner, Vivant, vivre } from './vie'
@@ -811,6 +812,9 @@ void commencer(await depart())
 
 // Pour le robot (outils/jouer-tri.cjs) : ce que la page montre, et où toucher une case à l'écran.
 declare global { interface Window { tri: unknown } }
+// Le tiroir du socle, fermé : celui que Plume ouvrira le soir (src/tournee.ts) est déjà là.
+casier.racine.add(new Tiroir().groupe)
+
 window.tri = {
   etat: () => ({ etape, moment: attente?.moment.id ?? null, pas: attente?.pas.t ?? null, aides: attente?.aides ?? 0, pret, joues: { ...etat.joues }, fin: !$('#fin').hidden, lettres: rangees.length, sacochePortee: plume.pieces.has('sacoche'), parle: voix.parle?.qui ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, brille: brillent.length, temps: horloge }),
   cases: () => casesVues.map((c) => c.id),
