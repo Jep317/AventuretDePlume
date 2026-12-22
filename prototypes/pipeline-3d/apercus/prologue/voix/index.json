@@ -2448,5 +2448,697 @@
    "force": 1,
    "nuance": "passe en volant, donne un indice"
   }
+ },
+ "47b13fb6": {
+  "qui": "margot",
+  "texte": "Plume ! Tu entends ? Ça crie, du côté du moulin !",
+  "fichier": "47b13fb6.mp3",
+  "sim": 1.0,
+  "entendu": "Plume, tu entends ? Ça crie du côté du moulin.",
+  "duree": 4.04,
+  "exag": 0.69,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "intriguée, pressée"
+  }
+ },
+ "0e8019f7": {
+  "qui": "plume",
+  "texte": "Et mon courrier est pour l’autre rive… Je vais voir !",
+  "fichier": "0e8019f7.mp3",
+  "sim": 0.82,
+  "entendu": "et mon courrier et pour l'autre Riz, je vais voir.",
+  "duree": 3.96,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "51b3d9ad": {
+  "qui": "plume",
+  "texte": "Oh non… Le pont est vraiment tombé.",
+  "fichier": "51b3d9ad.mp3",
+  "sim": 1.0,
+  "entendu": "Oh non, le pont est vraiment tombé.",
+  "duree": 4.2,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "consternée"
+  }
+ },
+ "7e008c99": {
+  "qui": "firmin",
+  "texte": "Si !",
+  "fichier": "7e008c99.mp3",
+  "sim": 1.0,
+  "entendu": "Si.",
+  "duree": 0.88,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "colere",
+   "force": 3,
+   "nuance": "crié de loin"
+  }
+ },
+ "2f203826": {
+  "qui": "lola",
+  "texte": "Plume ! Ici, en haut !",
+  "fichier": "2f203826.mp3",
+  "sim": 0.75,
+  "entendu": "Plume, ici, au haut.",
+  "duree": 4.22,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie de la lucarne"
+  }
+ },
+ "2a793634": {
+  "qui": "lola",
+  "texte": "Laisse-les. Ce sont deux grognons, ils se disputent tout le temps.",
+  "fichier": "2a793634.mp3",
+  "sim": 0.92,
+  "entendu": "Laisse-les, ce sont deux cronions, ils se disputent tout le temps.",
+  "duree": 3.94,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "534f477d": {
+  "qui": "lola",
+  "texte": "Moi, j’ai plus important : il y a une lueur bizarre au grenier !",
+  "fichier": "534f477d.mp3",
+  "sim": 0.81,
+  "entendu": "Moi, j'ai plus un portom, il y a une lueur bizarre au gogné.",
+  "duree": 5.42,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2,
+   "nuance": "mystérieuse"
+  }
+ },
+ "3d4af748": {
+  "qui": "lili",
+  "texte": "Non… Moi, je suis sûre que tu peux les aider.",
+  "fichier": "3d4af748.mp3",
+  "sim": 1.0,
+  "entendu": "Non, moi je suis sûre que tu peux les aider.",
+  "duree": 3.84,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "timide mais sûre"
+  }
+ },
+ "1e4364ed": {
+  "qui": "augustin",
+  "texte": "Mon pont… La crue l’a emporté !",
+  "fichier": "1e4364ed.mp3",
+  "sim": 1.0,
+  "entendu": "Mon pont, la crue l'a emporté.",
+  "duree": 2.4,
+  "exag": 0.66,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "tristesse",
+   "force": 3,
+   "nuance": "désemparé"
+  }
+ },
+ "cfa60fdf": {
+  "qui": "augustin",
+  "texte": "Avec les poutres, je refais mon pont. Le petit train pourra passer !",
+  "fichier": "cfa60fdf.mp3",
+  "sim": 1.0,
+  "entendu": "Avec les poutres, je refais mon pont, le petit train pourra passer.",
+  "duree": 5.2,
+  "exag": 0.61,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "f8aab6dd": {
+  "qui": "firmin",
+  "texte": "Avec les poutres, je refais mon barrage. Ma hutte sera au sec !",
+  "fichier": "f8aab6dd.mp3",
+  "sim": 1.0,
+  "entendu": "Avec les poutres, je refais mon barrage, ma hutte sera au sec.",
+  "duree": 4.24,
+  "exag": 0.69,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "e30f7627": {
+  "qui": "plume",
+  "texte": "Les poutres, c’est pour le pont ou pour le barrage. Pas les deux… Qui est-ce que j’aide ?",
+  "fichier": "e30f7627.mp3",
+  "sim": 1.0,
+  "entendu": "Les poutres, c'est pour le pont ou pour le barrage, pas les deux, qui est-ce que j'aide.",
+  "duree": 4.84,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "elle hésite"
+  }
+ },
+ "26c570fe": {
+  "qui": "plume",
+  "texte": "Regarde, Lola ! Une passe, sur le côté du barrage !",
+  "fichier": "26c570fe.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde Lola, une passe sur le côté du barrage.",
+  "duree": 3.16,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "8ac6e926": {
+  "qui": "lola",
+  "texte": "Trop tard, la rivière est déjà traversée… Mais regarde : des chemins passent sous le moulin, vers les grottes !",
+  "fichier": "8ac6e926.mp3",
+  "sim": 1.0,
+  "entendu": "Trop tard, la rivière est déjà traversée, mais regarde, des chemins passent sous le moulin vers les grottes.",
+  "duree": 7.14,
+  "exag": 0.71,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "malice",
+   "force": 1,
+   "nuance": "déçue puis intriguée"
+  }
+ },
+ "81c3446f": {
+  "qui": "plume",
+  "texte": "Je garde le plan. Il nous servira !",
+  "fichier": "81c3446f.mp3",
+  "sim": 1.0,
+  "entendu": "Je garde le plan. Il nous servira.",
+  "duree": 3.76,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "522aa474": {
+  "qui": "barnabe",
+  "texte": "Encore une lettre violette ! Et la porte était fermée à clé…",
+  "fichier": "522aa474.mp3",
+  "sim": 0.86,
+  "entendu": "Encore une lettre violette et la porte décharmée à clé.",
+  "duree": 3.4,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "9b732b3f": {
+  "qui": "plume",
+  "texte": "Je la ramasse, et je la lis.",
+  "fichier": "9b732b3f.mp3",
+  "sim": 0.86,
+  "entendu": "Je la remasse et je la lis.",
+  "duree": 2.0,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "1bc8c4f7": {
+  "qui": "barnabe",
+  "texte": "On va tout noter ici : qui, comment, pourquoi.",
+  "fichier": "1bc8c4f7.mp3",
+  "sim": 1.0,
+  "entendu": "On va tout noter ici, qui, comment, pourquoi.",
+  "duree": 3.16,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "3676781e": {
+  "qui": "barnabe",
+  "texte": "Épingle la lettre dans la bonne case.",
+  "fichier": "3676781e.mp3",
+  "sim": 0.86,
+  "entendu": "épargne la lettre dans la bonne case.",
+  "duree": 2.8,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "526e794d": {
+  "qui": "barnabe",
+  "texte": "Et ces deux lettres-là attendent là-haut. Va, Plume !",
+  "fichier": "526e794d.mp3",
+  "sim": 1.0,
+  "entendu": "Et ces deux lettres-là attendent là-haut.  Va plume !",
+  "duree": 3.48,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "ebd6eb8b": {
+  "qui": "barnabe",
+  "texte": "Hmpf. Est-ce que ça nous dit COMMENT la lettre est entrée ?",
+  "fichier": "ebd6eb8b.mp3",
+  "sim": 0.92,
+  "entendu": "Hum... Est-ce que ça nous dit comment la lettre est entrée ?",
+  "duree": 3.4,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "bougon"
+  }
+ },
+ "e6c6f609": {
+  "qui": "barnabe",
+  "texte": "Hmpf. Est-ce que ça nous dit POURQUOI on nous écrit ?",
+  "fichier": "e6c6f609.mp3",
+  "sim": 0.95,
+  "entendu": "Est-ce que ça nous dit pourquoi on nous écrit ?",
+  "duree": 3.4,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "bougon"
+  }
+ },
+ "602e3105": {
+  "qui": "barnabe",
+  "texte": "Hmpf. Est-ce que ça nous dit QUI écrit les lettres ?",
+  "fichier": "602e3105.mp3",
+  "sim": 0.75,
+  "entendu": "Hum, est-ce que ça nous dit qu'il écrit les lettres ?  Heu...",
+  "duree": 3.56,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "bougon"
+  }
+ },
+ "c27727d7": {
+  "qui": "plume",
+  "texte": "L’alpage ou l’observatoire ? Je choisis mon chemin.",
+  "fichier": "c27727d7.mp3",
+  "sim": 1.0,
+  "entendu": "L'alpage ou l'observatoire. Je choisis mon chemin.",
+  "duree": 3.48,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "2202b127": {
+  "qui": "plume",
+  "texte": "Tu entends ? Quelqu’un joue de la flûte.",
+  "fichier": "2202b127.mp3",
+  "sim": 0.88,
+  "entendu": "Tu entends ? Quelqu'un joue de la fuite.",
+  "duree": 3.4,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "chuchoté"
+  }
+ },
+ "8ec59457": {
+  "qui": "plume",
+  "texte": "Pas de nom… Juste une petite note de musique.",
+  "fichier": "8ec59457.mp3",
+  "sim": 1.0,
+  "entendu": "Pas de nom, juste une petite note de musique.",
+  "duree": 2.64,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "fa1d90f8": {
+  "qui": "gisele",
+  "texte": "Mes bêtes ont dormi au sec. Merci, Plume !",
+  "fichier": "fa1d90f8.mp3",
+  "sim": 1.0,
+  "entendu": "Mes bêtes ont dormi au sec, merci Plume.",
+  "duree": 2.98,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "e92ff4bf": {
+  "qui": "gisele",
+  "texte": "Ma Chevrette est partie tout là-haut… Elle n’en fait qu’à sa tête !",
+  "fichier": "e92ff4bf.mp3",
+  "sim": 1.0,
+  "entendu": "Ma chevrette est partie tout là-haut, elle n'en fait qu'à sa tête.",
+  "duree": 3.3,
+  "exag": 0.61,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  }
+ },
+ "13ad9360": {
+  "qui": "plume",
+  "texte": "Bonjour, Gisèle ! J’ai une lettre pour vous.",
+  "fichier": "13ad9360.mp3",
+  "sim": 0.88,
+  "entendu": "Bonjour Giselle, j'ai une lettre pour vous.",
+  "duree": 3.28,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "e22c5a91": {
+  "qui": "gisele",
+  "texte": "Viens à la fête avec nous ? Je tricote une écharpe pour l’occasion.",
+  "fichier": "e22c5a91.mp3",
+  "sim": 1.0,
+  "entendu": "Viens à la fête avec nous, je tricote une écharpe pour l'occasion.",
+  "duree": 4.1,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "fed0c9e3": {
+  "qui": "plume",
+  "texte": "Je lis votre mot, et je le porte à Rosalie.",
+  "fichier": "fed0c9e3.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis votre mot et je le porte à Rosalie.",
+  "duree": 2.8,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "44b83202": {
+  "qui": "plume",
+  "texte": "Il reste la lettre du professeur.",
+  "fichier": "44b83202.mp3",
+  "sim": 1.0,
+  "entendu": "Il reste la lettre du professeur.",
+  "duree": 2.12,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "2cbae99f": {
+  "qui": "margot",
+  "texte": "Elle sera au sommet le jour de la fête, je te le dis !",
+  "fichier": "2cbae99f.mp3",
+  "sim": 1.0,
+  "entendu": "Elle sera au sommet le jour de la fête, je te le dis.",
+  "duree": 2.88,
+  "exag": 0.71,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "f8a0cbcb": {
+  "qui": "plume",
+  "texte": "Il dort jusqu’au soir. On va voir Gisèle en attendant ?",
+  "fichier": "f8a0cbcb.mp3",
+  "sim": 0.73,
+  "entendu": "Ils dorment jusqu'au soir. On va voir Giselle en attendant.",
+  "duree": 4.44,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "chuchoté"
+  }
+ },
+ "c3076bf5": {
+  "qui": "plume",
+  "texte": "Il dort jusqu’au soir. On attend sur le banc ?",
+  "fichier": "c3076bf5.mp3",
+  "sim": 0.8,
+  "entendu": "Ils dorent jusqu'au soir. On attend sur le banc ?",
+  "duree": 4.08,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "chuchoté"
+  }
+ },
+ "52a1e70d": {
+  "qui": "plume",
+  "texte": "C’est le soir. Il faut le réveiller !",
+  "fichier": "52a1e70d.mp3",
+  "sim": 0.88,
+  "entendu": "C'est le soir. Il faut le déveiller.",
+  "duree": 4.32,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "302662b6": {
+  "qui": "anatole",
+  "texte": "Qui me réveille ? Ah, c’est l’heure des étoiles !",
+  "fichier": "302662b6.mp3",
+  "sim": 1.0,
+  "entendu": "Qui me réveille ? Ah, c'est l'heure des étoiles !",
+  "duree": 4.56,
+  "exag": 0.75,
+  "cfg": 0.26,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "ensommeillé puis ravi"
+  }
+ },
+ "a973d683": {
+  "qui": "plume",
+  "texte": "Bonsoir, professeur ! J’ai une lettre pour vous.",
+  "fichier": "a973d683.mp3",
+  "sim": 1.0,
+  "entendu": "Bonsoir, professeur. J'ai une lettre pour vous.",
+  "duree": 3.32,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "af5a920d": {
+  "qui": "anatole",
+  "texte": "L’heure de la première étoile ? Viens, je vais te montrer le ciel.",
+  "fichier": "af5a920d.mp3",
+  "sim": 1.0,
+  "entendu": "L'heure de la première étoile.  Viens, je vais te montrer le ciel.",
+  "duree": 5.24,
+  "exag": 0.75,
+  "cfg": 0.26,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "8794fefe": {
+  "qui": "anatole",
+  "texte": "Regarde la Lanterne. Son cristal est fendu, il faut une nouvelle lumière.",
+  "fichier": "8794fefe.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde la lanterne. Son cristal est fendu. Il faut une nouvelle lumière.",
+  "duree": 5.36,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  }
+ },
+ "4814138b": {
+  "qui": "anatole",
+  "texte": "Bérénice montait voir les étoiles avec moi. Maintenant, elle ne les voit plus.",
+  "fichier": "4814138b.mp3",
+  "sim": 1.0,
+  "entendu": "Bérénice montait voir les étoiles avec moi. Maintenant, elle ne les voit plus.",
+  "duree": 5.4,
+  "exag": 0.61,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tristesse",
+   "force": 2,
+   "nuance": "nostalgique"
+  }
+ },
+ "1baa0b11": {
+  "qui": "anatole",
+  "texte": "Mes miroirs ont tenu ! Leur lumière est toute rose.",
+  "fichier": "1baa0b11.mp3",
+  "sim": 1.0,
+  "entendu": "Mes miroirs ont tenu. Leur lumière est toute rose.",
+  "duree": 3.32,
+  "exag": 0.75,
+  "cfg": 0.26,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "685d69bd": {
+  "qui": "anatole",
+  "texte": "Mes miroirs sont cassés… Mais les éclats brillent encore.",
+  "fichier": "685d69bd.mp3",
+  "sim": 1.0,
+  "entendu": "Mes miroirs sont cassés, mais les éclats brillent encore.",
+  "duree": 4.32,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "puis une lueur d’espoir"
+  }
+ },
+ "9383b81e": {
+  "qui": "plume",
+  "texte": "Il reste la lettre de Gisèle.",
+  "fichier": "9383b81e.mp3",
+  "sim": 1.0,
+  "entendu": "Il reste la lettre de Gisèle.",
+  "duree": 4.16,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "3ba42bc4": {
+  "qui": "plume",
+  "texte": "Qui écrit ces lettres violettes ? Je vais trouver !",
+  "fichier": "3ba42bc4.mp3",
+  "sim": 1.0,
+  "entendu": "qui écrit ces lettres violettes, je vais trouver.",
+  "duree": 3.64,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "determination",
+   "force": 2,
+   "nuance": "intriguée"
+  }
+ },
+ "0c9b8f40": {
+  "qui": "barnabe",
+  "texte": "Hmpf. Montre-moi ce que tu as trouvé là-haut. On le met au tableau.",
+  "fichier": "0c9b8f40.mp3",
+  "sim": 0.93,
+  "entendu": "Hum, montre-moi ce que tu as trouvé là-haut, on le met au tableau.",
+  "duree": 6.8,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "bougon"
+  }
+ },
+ "be5952ac": {
+  "qui": "rosalie",
+  "texte": "Le lait de Gisèle arrive ! Mon gâteau sera parfait.",
+  "fichier": "be5952ac.mp3",
+  "sim": 0.89,
+  "entendu": "Le lait de Giselle arrive. Mon gâteau sera parfait.",
+  "duree": 3.9,
+  "exag": 0.83,
+  "cfg": 0.38,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "b84d7fd2": {
+  "qui": "plume",
+  "texte": "Toutes les lettres de la rue sont dans leur boîte !",
+  "fichier": "b84d7fd2.mp3",
+  "sim": 1.0,
+  "entendu": "Toutes les lettres de la rue sont dans leur boîte.",
+  "duree": 4.16,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
  }
 }
