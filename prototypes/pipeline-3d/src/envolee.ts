@@ -157,6 +157,8 @@ const porte = (o: Object3D | null): boolean => { for (; o; o = o.parent) if ((o.
 const nomDe = (m: Object3D): string => { for (let o: Object3D | null = m; o; o = o.parent) { const n = (o.userData?.sonde as { nom?: string } | undefined)?.nom ?? o.name; if (n) return n === 'Scene' ? `page ${m.type} ${m.getWorldPosition(new Vector3()).toArray().map((v) => v.toFixed(1))}` : n } return m.type }
 /** Le plus haut qu'elle vole pour passer par-dessus quelque chose (une fontaine, un banc). */
 const HAUT_MAX = 1.15
+/** Le plus bas qu'elle vole pour passer sous quelque chose (un feuillage) ; plus bas, ce sont les petits sauts. */
+const BAS_MIN = 0.15
 /**
  * Y a-t-il la place de voler ailes ouvertes le long de ces points ? Rend la hauteur du vol (au moins `haut`, plus s'il
  * faut passer par-dessus une chose basse) et les endroits serrés, où elle replie ses ailes ; ou null si quelque chose barre
@@ -180,8 +182,10 @@ export function place(points: Vector3[], lieu: Object3D, rayon: number, haut: nu
     }
   }
   const p = new Vector3(), q = new Vector3()
-  let vol = haut, vus = 0
-  const serres: Vector3[] = []
+  // `mini` : ce qu'il faut pour passer par-dessus ; `plafond` : ce qu'il ne faut pas dépasser pour passer dessous.
+  // `large` : ce qu'il faudrait pour que les ailes ouvertes passent aussi par-dessus ce qui est à côté.
+  let mini = 0, large = 0, plafond = Infinity, vus = 0
+  const serres: Vector3[] = [], aCote: { dessus: number; ici: Vector3 }[] = []
   // Tout près du départ et du but, elle a encore les ailes contre elle.
   const bouts = [points[0], points[points.length - 1]].map((x) => x.clone().applyMatrix4(lieu.matrixWorld))
   for (let i = 1; i < points.length; i++) for (let k = i === 1 ? 0 : 1; k <= 4; k++) {
@@ -197,9 +201,16 @@ export function place(points: Vector3[], lieu: Object3D, rayon: number, haut: nu
       const loin = Math.hypot(Math.max(b.min.x - q.x, 0, q.x - b.max.x), Math.max(b.min.z - q.z, 0, q.z - b.max.z)) * g.e
       if (loin > rayon) continue
       const dessus = (b.max.y - q.y) * g.e, dessous = (b.min.y - q.y) * g.e
-      if (dessus < 0.1 || dessous > vol + corps + 0.1) continue
+      if (dessus < 0.1 || dessous > Math.max(haut, mini, large) + corps + 0.1) continue
       // Assez loin des deux bouts pour être déjà en l'air, et assez bas : elle passe par-dessus.
-      if (d > 0.25 + dessus && dessus + 0.12 <= HAUT_MAX) { vol = Math.max(vol, dessus + 0.12); continue }
+      if (d > 0.25 + dessus && dessus + 0.12 <= HAUT_MAX) {
+        if (loin > r) { large = Math.max(large, dessus + 0.12); aCote.push({ dessus: dessus + 0.12, ici: points[i - 1].clone().lerp(points[i], k / 4).setY(0) }) }
+        else if (dessus >= 0.45 || d <= 0.3) mini = Math.max(mini, dessus + 0.12)
+        else large = Math.max(large, dessus + 0.12)
+        continue
+      }
+      // Un feuillage, une enseigne au-dessus de sa tête : elle vole plus bas et passe dessous.
+      if (dessous - corps - 0.05 >= BAS_MIN) { plafond = Math.min(plafond, dessous - corps - 0.05); continue }
       if (loin > r) { serre = true; continue }
       if (d > 0.3 && dessus < 0.45) continue          // un rail, une bordure, un bac : elle a déjà ou encore de la hauteur
       const qui = `${g.nom} ${dessous.toFixed(1)}-${dessus.toFixed(1)} à ${d.toFixed(1)} m`
@@ -208,7 +219,10 @@ export function place(points: Vector3[], lieu: Object3D, rayon: number, haut: nu
     }
     if (serre) serres.push(points[i - 1].clone().lerp(points[i], k / 4).setY(0))
   }
-  return serres.length > 0.7 * vus ? null : { haut: vol, serres }
+  if (mini > plafond) return null
+  const h = Math.min(plafond, Math.max(haut, mini, large))
+  for (const c of aCote) if (c.dessus > h) serres.push(c.ici)          // trop bas pour passer les ailes ouvertes : repliées
+  return serres.length > 0.7 * vus ? null : { haut: h, serres }
 }
 /** Pour régler : ce qui a empêché de voler. */
 const genes: Record<string, number> = {}

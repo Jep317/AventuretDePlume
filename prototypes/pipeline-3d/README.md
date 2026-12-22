@@ -2908,6 +2908,26 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Un seul ordre pour le toucher* (`tournee.ts`) : la bête elle-même, puis ce qui est utile, puis une farce, puis la zone large de la bête. Une farce rend la main (`ouFarce` → null) dès que la navigation prend le doigt.
 - *Relances* : une seule façon (`relance.ts`), le grenier y est passé.
 
+<<<<<<< HEAD
+=======
+### S'envoler pour se déplacer : l'envolée commune (22/12, « Plume, elle vole, elle peut accélérer, c'est plus marrant »)
+
+- *Généralisé* (`src/envolee.ts`) : `Envolee` tient le même contrat que `Sautiller` (`a(t)`), donc une page change une ligne :
+  `enRoute(points, perso, vie, { vole })` au lieu de `new Sautiller(…)`, et `t += avance(s, dt)`. Quatre manières : voleter
+  (zigzag), filer (fonce, freine, deux rebonds), planer, vrille ; jamais deux fois de suite la même. Toucher l'image pendant
+  le vol donne un coup d'ailes (jusqu'à trois fois plus vite). `#maniere=sauts` ou `#maniere=vrille` force, pour comparer.
+- *La place* (`place`) : elle lit les vrais solides du lieu ; elle passe par-dessus une chose basse (fontaine, banc : 1,15 m au
+  plus), vole plus bas sous un feuillage, replie ses ailes là où c'est étroit, et garde les petits sauts si le chemin est court (moins d'1 m) ou trop serré. `window.genes` dit ce qui l'a empêchée.
+- *Le corps* est posé par `vivre()` d'après `Vivant.vol` (effacé à chaque image : un trajet coupé ne laisse rien).
+- *Équipement* (`src/equipement-vol.ts`) : `equiper(perso, vie, 'ailes' | 'fusee')`, accroché à l'ancre « dos » que toutes les
+  fiches ont : aucun modèle à refabriquer. Banc : `vol.html` (Plume, Firmin en fusée, Mila en ailes) ; pas dans l'histoire.
+- *Propre aux scènes* : dedans (poste, grottes, grenier, hutte) et pour TRAVERSER la rivière, Plume ne vole pas : sinon le pont
+  à réparer n'a plus de sens. Elle le dit en découvrant le pont : « Ma sacoche est trop
+  lourde pour voler au-dessus de l’eau. »
+- *Leçon* : juger la place par les boîtes alignées sur le monde bloquait presque tout (maisons de biais) ; chaque morceau se
+  juge dans son propre repère, comme `contourner`.
+
+>>>>>>> origin/claude/project-thread-4dmmjl
 ### Le vrai vestiaire du jeu, en 3D (22/12, demande de Jérémie) : un objet du jeu = une pièce de l'atelier
 
 Ce qu'on équipe dans le vestiaire du jeu se voit dans l'aventure 3D. La page lit la sauvegarde sans jamais l'écrire
@@ -2944,6 +2964,7 @@ sous la pièce (plumes sous un pull, doigts dans une botte). Tout revient quand 
 - Aides des lots B et D dans `_jeu.py` : `manteau`, `coque`, `ligne`, `les`, `tombe`, `tasse_flancs` ; `Nappe`, `habit_ouvert`, `sous_habit`, `ceinture`,
   `bandeau_tete`, `lune`, `etoile_relief`. Branche et nid : une moitié par patte, le squelette n'a pas d'os au sol commun.
 
+<<<<<<< HEAD
 ### S'envoler pour se déplacer : l'envolée commune (22/12, « Plume, elle vole, elle peut accélérer, c'est plus marrant »)
 
 - *Généralisé* (`src/envolee.ts`) : `Envolee` tient le même contrat que `Sautiller` (`a(t)`), donc une page change une ligne :
@@ -2960,6 +2981,8 @@ sous la pièce (plumes sous un pull, doigts dans une botte). Tout revient quand 
   lourde pour voler au-dessus de l’eau. »
 - *Leçon* : juger la place par les boîtes alignées sur le monde bloquait presque tout (maisons de biais) ; chaque morceau se
   juge dans son propre repère, comme `contourner`.
+=======
+>>>>>>> origin/claude/project-thread-4dmmjl
 
 **Les arbres noueux partout, et Pépin dans la forêt (22 décembre, matin)**. Jérémie : « Les arbres sont les noueux
 partout », « Pépin très bien ».
