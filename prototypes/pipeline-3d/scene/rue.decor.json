@@ -631,5 +631,59 @@
    "touche": "sol",
    "zone": "chemin.place"
   }
+ ],
+ "farces": [
+  {
+   "id": "toboggan",
+   "anim": "glisser",
+   "bouge": "toboggan.ourson",
+   "objets": [
+    "toboggan",
+    "toboggan.ourson"
+   ],
+   "pres": "l'aire de jeux est sous le tilleul depuis le lot H (21/12) : la boîte du tilleul couvre toute sa ramure, la lettre l5 est haut dans les branches ; la navigation est cherchée d'abord (tournee.ts)"
+  },
+  {
+   "id": "sable",
+   "anim": "culbute",
+   "bouge": "sable.seau",
+   "objets": [
+    "sable",
+    "sable.seau"
+   ]
+  },
+  {
+   "id": "ballon",
+   "anim": "rebondir",
+   "pres": "l'aire de jeux est sous le tilleul depuis le lot H (21/12) : la boîte du tilleul couvre toute sa ramure, la lettre l5 est haut dans les branches ; la navigation est cherchée d'abord (tournee.ts)"
+  },
+  {
+   "id": "escargot",
+   "anim": "rentrer",
+   "r": {
+    "va": 1.3,
+    "vit": 0.04,
+    "phase": 122.4
+   },
+   "pres": "l'aire de jeux est sous le tilleul depuis le lot H (21/12) : la boîte du tilleul couvre toute sa ramure, la lettre l5 est haut dans les branches ; la navigation est cherchée d'abord (tournee.ts)"
+  },
+  {
+   "id": "balancoire",
+   "anim": "balancer",
+   "bouge": "balancoire.siege",
+   "objets": [
+    "balancoire",
+    "balancoire.siege"
+   ],
+   "duree": 8,
+   "r": {
+    "repos": 0.06,
+    "vitRepos": 1.1,
+    "amp": 0.55,
+    "amort": 0.35,
+    "freq": 3.2,
+    "travers": 0
+   }
+  }
  ]
 }

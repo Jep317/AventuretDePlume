@@ -1,0 +1,1 @@
+{"id":"poste_boule_papier","nom":"Boule de papier","genre":"objet","images":{"":"poste_boule_papier.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":268,"triangles":520,"os":0,"image":[64,64],"formes":4,"blender":"5.3.1","glb":41184,"png":1162,"secondes":0.3},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.546}}

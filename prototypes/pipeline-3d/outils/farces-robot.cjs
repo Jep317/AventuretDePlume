@@ -1,0 +1,36 @@
+// Le geste commun des robots pour les farces (lot F0, 22/12) : dans le lieu qu'on voit, toucher chaque farce visible
+// À L'ÉCRAN (souris : le survol doit l'éclairer ; téléphone : un tapotement), vérifier qu'elle part, et qu'aucun objet
+// utile du lieu n'a bougé. La page doit offrir, sur son objet de robot (window.tournee, window.pont…) :
+//   farces() → { noms, jouees, ouvertes? } ; ouFarce(nom) → { x, y } ou null (hors de l'écran) ;
+//   poses?() → { id: "x,y,z" } des objets qui ne sont pas des farces (pour voir que rien d'utile ne bouge).
+// Usage dans un robot :  const { toucherLesFarces } = require('./farces-robot.cjs')
+//                        bilan.push(await toucherLesFarces(p, 'tournee', { mobile, capture, minimum: 3, lieu: 'rue' }))
+async function toucherLesFarces(p, api, { mobile = false, capture = null, minimum = 1, lieu = '', attente = 250 } = {}) {
+  const f0 = await p.evaluate((a) => window[a].farces(), api)
+  if (f0.ouvertes === false) throw new Error(`${lieu} : les farces sont fermées (une réplique, un défi, le noir ?)`)
+  const avant = await p.evaluate((a) => (window[a].poses ? window[a].poses() : {}), api)
+  const vues = []
+  for (const nom of f0.noms) {
+    const o = await p.evaluate(([a, x]) => window[a].ouFarce(x), [api, nom])
+    if (!o) continue
+    if (!mobile) {
+      await p.mouse.move(o.x, o.y)
+      await p.waitForTimeout(80)
+      if ((await p.evaluate(() => document.querySelector('#vue').style.cursor)) !== 'pointer') throw new Error(`${lieu} : le survol de la farce « ${nom} » ne l'éclaire pas`)
+      await p.mouse.click(o.x, o.y)
+    } else await p.touchscreen.tap(o.x, o.y)
+    await p.waitForTimeout(attente)
+    const f = await p.evaluate((a) => window[a].farces(), api)
+    // Une autre farce plus petite sous le doigt a pu partir à sa place : c'est une faute de placement.
+    if (!f.jouees.includes(nom)) throw new Error(`${lieu} : la farce « ${nom} » n'est pas partie (jouées : ${f.jouees})`)
+    vues.push(nom)
+    if (vues.length === Math.min(3, f0.noms.length) && capture) await capture(`farces-${lieu || api}`)
+  }
+  if (!mobile) await p.mouse.move(2, 2)
+  const apres = await p.evaluate((a) => (window[a].poses ? window[a].poses() : {}), api)
+  const bouges = Object.keys(avant).filter((id) => apres[id] !== avant[id])
+  if (bouges.length) throw new Error(`${lieu} : une farce a déplacé ${bouges.join(', ')}`)
+  if (vues.length < minimum) throw new Error(`${lieu} : trop peu de farces dans l'écran (${vues.length} sur ${f0.noms.length} : ${vues})`)
+  return `farces ${lieu} : ${vues.join(', ')} (${vues.length}/${f0.noms.length} dans l'écran ; rien d'utile n'a bougé)`
+}
+module.exports = { toucherLesFarces }

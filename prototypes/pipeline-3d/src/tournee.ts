@@ -47,6 +47,8 @@ import { Personnage, Piece, type FichePiece } from './personnage'
 import { Sautiller, tourner, VIF, Vivant, vivre } from './vie'
 import { monterVie, type VieDuVillage } from './place-vie'
 import { Masque } from './masque'
+import { farcesOuvertes, lireFarces, monterFarces, UTILES, type Farces } from './farces'
+import { ANIMS_PORT } from './port-farces'
 import { Voix } from './voix'
 import { PassageMargot } from './passage-margot'
 import { remplirSacoche } from './sacoche'
@@ -144,7 +146,9 @@ const margot = new PassageMargot(TM.persos.get('margot')!)
 
 // ─── Les décors : montés la première fois qu'on y va, gardés ensuite ─────────────────────────────
 interface Gens { b: Personnage; vie: Vivant }
-interface Decor { groupe: Group; interieur: boolean; objet(nom: string): ObjetLieu | undefined; poses: Pose[]; gens: Map<string, Gens>; T: Tableau; vie: VieDuVillage }
+interface Decor { groupe: Group; interieur: boolean; objet(nom: string): ObjetLieu | undefined; poses: Pose[]; gens: Map<string, Gens>; T: Tableau; vie: VieDuVillage
+  /** Les farces du lieu, déclarées dans son fichier de décor (« farces » : src/farces.ts) ; vide s'il n'en a pas. */
+  farces: Farces }
 const decors = new Map<string, Decor>()
 // Un seul village (lot H, scene/village.json) : depuis la place on voit la vraie rue de Mirabou (son virage vers la
 // gare, l'aire de jeux), et depuis la rue la place. Le lieu où l'on est reste à l'origine (ses vues, ses chemins, la
@@ -164,6 +168,8 @@ const parNom = (T: Tableau, poses: Pose[]) => (nom: string): ObjetLieu | undefin
   const o = T.meubles.get(nom) ?? T.objets.get(nom) ?? poses.find((p) => p.d.objet === nom)?.o
   return o && { racine: o.racine, zones: o.fiche.zones, places: o.fiche.places }
 }
+/** Les farces d'un lieu (lot F0) : celles que déclare son fichier de décor, montées dans son groupe (et celles propres au port, lot F1). */
+const farcesDe = (T: Tableau, g: Group, fichier: unknown) => monterFarces((id) => T.meubles.get(id) ?? T.objets.get(id), g, lireFarces(fichier), { anims: ANIMS_PORT })
 /** Les habitants du lieu (ceux qui sont fabriqués), à leur place. */
 const habitants = (cle: string) => (HABITANTS[cle] ?? []).filter((h) => fabrique(h.id)).map((h) => ({ ...h, modele: h.id }))
 /** Ce que chacun fait de lui-même, de temps en temps (vie.ts) : Milo ne tient pas en place, Hector est posé. */
@@ -220,7 +226,7 @@ async function monterDecor(cle: string): Promise<Decor> {
     for (const m of [facade, caisse, bouton]) { m.castShadow = true; tiroir.add(m) }
     tiroir.position.set(0, 0.2, 0)
     T.meubles.get('casier')!.racine.add(tiroir)
-    return { groupe: g, interieur: true, objet: (n) => (n === 'mot' ? { racine: mot } : n === 'tiroir' ? { racine: tiroir! } : parNom(T, poses)(n)), poses, gens: gensDe(T), T, vie: monterVie(poses) }
+    return { groupe: g, interieur: true, objet: (n) => (n === 'mot' ? { racine: mot } : n === 'tiroir' ? { racine: tiroir! } : parNom(T, poses)(n)), poses, gens: gensDe(T), T, vie: monterVie(poses), farces: farcesDe(T, g, fichierDecor('poste')) }
   }
   if (cle === 'quai') {
     // Le quai (scene/quai.json, sans la lettre ni Plume) et son décor (lot A), sans l'ouverture en mer.
@@ -232,7 +238,7 @@ async function monterDecor(cle: string): Promise<Decor> {
     const poses = placerDecor(T, DECOR)
     await R.habiller(T, (c) => PNG['../modele/' + c])
     ranger(T, g)
-    return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T, vie: monterVie(poses) }
+    return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T, vie: monterVie(poses), farces: farcesDe(T, g, fichierDecor('quai')) }
   }
   // Un lieu dehors décrit par son fichier de décor (la place, la rue : lot H) ; la boulangerie a aussi son tableau (lot I).
   const base = cle === 'boulangerie' ? ((await import('../scene/boulangerie.json')).default as unknown as DefTableau) : { nom: cle, meubles: [], objets: [], personnages: [], jeu: 0.002 }
@@ -248,7 +254,7 @@ async function monterDecor(cle: string): Promise<Decor> {
   // se soulève au vent de temps en temps (rien ne la désigne : ni lueur, ni doigt).
   const rebord = cle === 'boulangerie' ? parNom(T, poses)('lettre')?.racine : undefined
   if (rebord) { rebord.scale.multiplyScalar(2.2); auVent = { o: rebord, rx: rebord.rotation.x, rz: rebord.rotation.z } }
-  return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T, vie: monterVie(poses) }
+  return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T, vie: monterVie(poses), farces: farcesDe(T, g, fichierDecor(cle)) }
 }
 /** La lettre du rebord de la boulangerie, qui frémit au vent (un coup de vent toutes les quelques secondes). */
 let auVent: { o: Object3D; rx: number; rz: number } | null = null
@@ -1295,22 +1301,32 @@ const versRayon = (e: PointerEvent) => {
 // Les petites bêtes et les farces de la place et de la rue (src/place-vie.ts), juste pour le plaisir : le doigt
 // SUR une bête la fait partir avant tout (le chat couché sur le banc), sinon le jeu, sinon la boîte de la bête.
 const vieOuverte = () => noir < 0.5 && $('#lecture').hidden
+// Les farces (lot F0, src/farces.ts) : ce que la navigation ne prend pas peut faire une farce, pour le plaisir ; le
+// verrou commun : jamais pendant une réplique, un défi (la lecture), quand Plume part ou vole, ni dans le noir.
+const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: !$('#lecture').hidden || !$('#lecture-pres').hidden, geste: !!trajet || !!vol, noir })
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
   const v = vieOuverte() && !!decor?.vie.survoler(rayon, true)
   const n = nav.survoler(!v && pret && touche ? rayon : null)
-  if (!v && !n) decor?.vie.survoler(vieOuverte() ? rayon : null)
-  canvas.style.cursor = v || n || (vieOuverte() && decor?.vie.survoler(rayon)) ? 'pointer' : ''
+  const f = !!decor?.farces.survoler(!v && !n && farcesLibres() ? rayon : null)
+  const b = !v && !n && !!decor?.vie.survoler(vieOuverte() && !f ? rayon : null)
+  canvas.style.cursor = v || n || f || b ? 'pointer' : ''
 })
-canvas.addEventListener('pointerleave', () => { nav.survoler(null); decor?.vie.survoler(null); canvas.style.cursor = '' })
+canvas.addEventListener('pointerleave', () => { nav.survoler(null); decor?.vie.survoler(null); decor?.farces.survoler(null); canvas.style.cursor = '' })
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)
   const bete = vieOuverte() ? decor?.vie.toucher(rayon, true) : null
   if (bete) { noter(`pour le plaisir : ${bete}`); return }
   const t = pret && touche ? nav.toucher(rayon) : null
-  if (!t) { const b = vieOuverte() ? decor?.vie.toucher(rayon) : null; if (b) noter(`pour le plaisir : ${b}`); return }
+  // L'utile d'abord (ce que l'histoire attend) ; la farce, puis la boîte d'une bête, si le doigt n'a rien trouvé.
+  if (!t) {
+    const fa = farcesLibres() ? decor?.farces.toucher(rayon) : null
+    if (fa) { noter(`farce : ${fa}`); return }
+    const b = vieOuverte() ? decor?.vie.toucher(rayon) : null; if (b) noter(`pour le plaisir : ${b}`)
+    return
+  }
   const f = touche!
   touche = null
   pret = false
@@ -1371,6 +1387,7 @@ function image(dt: number): void {
   if (decor) animerDecor(decor.poses, horloge)
   // La place et la rue vivent (les voisins aussi : la rue se voit depuis la place).
   for (const d of decors.values()) if (d.groupe.visible) d.vie.image(horloge)
+  for (const d of decors.values()) d.farces.image(horloge, dt)
   // Les drapeaux des boîtes livrées se lèvent doucement.
   for (const [p, k] of drapeaux) {
     const u = Math.min(k, ((p as unknown as { k?: number }).k ?? 0) + dt * 1.5)
@@ -1414,6 +1431,12 @@ window.tournee = {
   vie: () => ({ noms: [...(decor?.vie.noms ?? [])], jouees: decor?.vie.jouees() ?? [] }),
   ouVie: (nom: string) => { const v = decor?.vie; if (!v?.noms.includes(nom)) return null; const p = v.milieu(nom).project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
   ouObjetVie: (id: string) => { const o = decor?.objet(id)?.racine; return o ? { p: o.getWorldPosition(new Vector3()).toArray(), s: o.scale.x, r: [o.rotation.x, o.rotation.y, o.rotation.z] } : null },
+  /** Les farces du lieu (lot F0) : leurs noms, celles qui ont été jouées, où toucher chacune à l'écran. */
+  farces: () => ({ noms: [...(decor?.farces.noms ?? [])], jouees: decor?.farces.jouees() ?? [], ouvertes: farcesLibres() }),
+  // Hors de l'écran, ou là où ce qui est utile prend le doigt d'abord (une farce vue derrière un chemin) : null.
+  ouFarce: (nom: string) => { const m = decor?.farces.milieu(nom); if (!m) return null; const p = m.project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; rayon.setFromCamera(new Vector2(p.x, p.y), R.camera); if (nav.toucher(rayon)) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
+  /** Les objets utiles du lieu (UTILES : lettres, boîtes, poteau…) et leur place, pour vérifier qu'une farce n'en déplace aucun. */
+  poses: () => Object.fromEntries([...(decor?.T.meubles ?? []), ...(decor?.T.objets ?? [])].filter(([id]) => UTILES.test(id)).map(([id, o]) => { const p = o.racine.getWorldPosition(new Vector3()); return [id, [p.x, p.y, p.z].map((v) => Math.round(v * 1000) / 1000).join(',')] })),
   ouEst: (nom: string) => { const o = decor?.objet(nom)?.racine; if (!o) return null; const p = o.getWorldPosition(new Vector3()); return { x: p.x, y: p.y, z: p.z, parent: o.parent?.name ?? o.parent?.type, visible: o.visible } },
 
 }
