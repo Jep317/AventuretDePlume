@@ -3156,21 +3156,6 @@
    "nuance": ""
   }
  },
- "243adc49": {
-  "qui": "augustin",
-  "texte": "Je dois rester sur la poutre pour clouer. Tu m'apportes les planches ? La notice dit dans quel ordre.",
-  "fichier": "7909574b.mp3",
-  "sim": 1.0,
-  "entendu": "Je dois rester sur la poutre pour clouer.  Tu m'apportes les planches, la notice dit dans quel ordre.",
-  "duree": 5.68,
-  "exag": 0.56,
-  "cfg": 0.55,
-  "emotion": {
-   "nom": "determination",
-   "force": 1,
-   "nuance": ""
-  }
- },
  "502f1ad3": {
   "qui": "margot",
   "texte": "Là-haut, les brebis sont à l’abri, parce que quelqu’un les a rentrées ! Gisèle dit merci !",
@@ -8509,8 +8494,8 @@
   "texte": "Un, deux, trois, quatre… Lino ! Où est Lino ?",
   "fichier": "0f8556b1.mp3",
   "sim": 0.5,
-  "entendu": "1, 2, 3, 4, lino. Où est lino ?",
-  "duree": 4.96,
+  "entendu": "1, 2, 3, 4, lino, où est lino ?",
+  "duree": 2.92,
   "exag": 0.61,
   "cfg": 0.55,
   "emotion": {
@@ -8523,9 +8508,9 @@
   "qui": "plume",
   "texte": "Vole, petite hirondelle ! Ramène Margot !",
   "fichier": "8c05717e.mp3",
-  "sim": 0.4,
-  "entendu": "Voil petit Tyrandelle, ramène Margot.",
-  "duree": 3.92,
+  "sim": 0.6,
+  "entendu": "Vole petit Tyrandele, ramène Margot.",
+  "duree": 3.72,
   "exag": 0.83,
   "cfg": 0.48,
   "emotion": {
@@ -8537,9 +8522,9 @@
   "qui": "plume",
   "texte": "Qu’est-ce qui est tombé ?",
   "fichier": "9d3416a9.mp3",
-  "sim": 0.53,
-  "entendu": "Qu'est-ce qu'il tombe ?  C'est...  B6 !",
-  "duree": 3.8,
+  "sim": 1.0,
+  "entendu": "Qu'est-ce qui est tombé ?",
+  "duree": 1.32,
   "exag": 0.69,
   "cfg": 0.52,
   "emotion": {
@@ -8551,9 +8536,9 @@
   "qui": "plume",
   "texte": "Où habite Gisèle ?",
   "fichier": "59a3adc8.mp3",
-  "sim": 0.4,
-  "entendu": "Ou Abidjizel.",
-  "duree": 2.6,
+  "sim": 1.0,
+  "entendu": "Où habite Gisèle ?",
+  "duree": 1.68,
   "exag": 0.59,
   "cfg": 0.55,
   "emotion": null
@@ -8562,9 +8547,9 @@
   "qui": "margot",
   "texte": "En avant ! En avant !",
   "fichier": "4cbded6f.mp3",
-  "sim": 0.0,
-  "entendu": "On a fun, on a fun, on a fun.",
-  "duree": 2.6,
+  "sim": 1.0,
+  "entendu": "En avant, en avant.",
+  "duree": 1.68,
   "exag": 0.95,
   "cfg": 0.5,
   "emotion": {
@@ -8576,9 +8561,9 @@
   "qui": "plume",
   "texte": "Hector est dans la forêt.",
   "fichier": "c81263cd.mp3",
-  "sim": 0.48,
-  "entendu": "Héctor est dans la forêt. Bossez. Apprenons ces pauvres teussies curins.  Rose Héctor est dans la...",
-  "duree": 5.2,
+  "sim": 1.0,
+  "entendu": "Hector est dans la forêt.",
+  "duree": 1.4,
   "exag": 0.59,
   "cfg": 0.55,
   "emotion": {
@@ -8591,9 +8576,9 @@
   "qui": "plume",
   "texte": "Margot est dans la forêt.",
   "fichier": "461d990c.mp3",
-  "sim": 0.44,
-  "entendu": "Margot est dans la souris. Genne, pour chavoux assez proie.  Et dans la...",
-  "duree": 4.96,
+  "sim": 0.8,
+  "entendu": "Margot et dans la forêt",
+  "duree": 1.8,
   "exag": 0.59,
   "cfg": 0.55,
   "emotion": {
@@ -8606,9 +8591,9 @@
   "qui": "plume",
   "texte": "Mmh… J’ai des miettes plein les plumes !",
   "fichier": "175ceca5.mp3",
-  "sim": 0.5,
-  "entendu": "M'y aimer, j'ai des miettes plein les plumes.  M'y aimer, c'est beau, six.  R'a pourquoi ?",
-  "duree": 5.88,
+  "sim": 0.88,
+  "entendu": "Mimaa, j'ai des miettes plein les plumes.",
+  "duree": 3.88,
   "exag": 0.83,
   "cfg": 0.48,
   "emotion": {
@@ -8635,8 +8620,8 @@
   "texte": "Voilà la grosse poutre !",
   "fichier": "a04946d0.mp3",
   "sim": 1.0,
-  "entendu": "Voilà la grosse poudre !",
-  "duree": 1.09,
+  "entendu": "Voilà la grosse poutre.",
+  "duree": 1.13,
   "exag": 0.95,
   "cfg": 0.3,
   "emotion": {
@@ -8684,47 +8669,6 @@
   "emotion": {
    "nom": "enthousiasme",
    "force": 1
-  }
- },
- "7e008c99": {
-  "qui": "firmin",
-  "texte": "Si !",
-  "fichier": "7e008c99.mp3",
-  "sim": 1.0,
-  "entendu": "Si.",
-  "duree": 0.88,
-  "exag": 0.95,
-  "cfg": 0.5,
-  "emotion": {
-   "nom": "colere",
-   "force": 3,
-   "nuance": "crié de loin"
-  }
- },
- "940e1df5": {
-  "qui": "moka",
-  "texte": "Youhou ! Je vole !",
-  "fichier": "940e1df5.mp3",
-  "sim": 0.29,
-  "entendu": "D'où je vois ?",
-  "duree": 2.28,
-  "exag": 0.8,
-  "cfg": 0.3,
-  "emotion": null
- },
- "3941a03d": {
-  "qui": "copeau",
-  "texte": "Hm.",
-  "fichier": "3941a03d.mp3",
-  "sim": 0.0,
-  "entendu": "Heu.",
-  "duree": 0.46,
-  "exag": 0.43,
-  "cfg": 0.3,
-  "emotion": {
-   "nom": "calme",
-   "force": 1,
-   "nuance": "un seul mot"
   }
  }
 }
