@@ -37,7 +37,8 @@ export function dessin(c: Case, l: Trouvaille[]): string {
   if (!l.length) return svg([[34, 54], [86, 54], [60, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="17" fill="#E0D3B4"/>`).join('') + '<path d="M14 88q46-34 92 0z" fill="#E0D3B4"/>')
   const g: string[] = []
   if (a('ile')) g.push(tete(20, 34, 11, '#8A6B4F', RONDES), tete(100, 34, 11, '#7E9A6B', RONDES), tete(60, 26, 11, '#A0705A', POINTUES))
-  if (a('gisele')) g.push(tete(82, 30, 12, '#EFE6D8', CORNES))
+  if (l.join() === 'gisele') g.push(tete(60, 54, 24, '#EFE6D8', CORNES))
+  else if (a('gisele')) g.push(tete(82, 30, 12, '#EFE6D8', CORNES))
   // Seuls dans la case, ils la remplissent.
   if (l.join() === 'amis') g.push(tete(26, 50, 19, '#C9B29A', RONDES), tete(94, 50, 19, '#D98E5A', POINTUES), tete(60, 56, 19, '#9AA6B8', RONDES))
   else if (a('amis') || a('ile')) g.push(tete(34, 60, 14, '#C9B29A', RONDES), tete(62, 62, 14, '#9AA6B8', RONDES), tete(90, 60, 14, '#D98E5A', POINTUES))

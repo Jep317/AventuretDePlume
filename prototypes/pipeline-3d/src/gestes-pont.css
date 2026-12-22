@@ -11,4 +11,4 @@
 .lecture-pres.gravee #ecrit { text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.45), -1px -1px 0 rgba(0, 0, 0, 0.25); }
 #lecture-pres .boutons { display: flex; justify-content: flex-end; }
 #j-ai-lu { background: #3f9b4f; color: #fff; border-color: #2f7a3c; font-weight: bold; }
-@media (max-height: 500px) { #ecrit { display: none; } #lecture-pres { left: auto; right: 12px; transform: none; padding: 6px; background: transparent !important; border: none !important; box-shadow: none; } }
+@media (max-height: 500px) { #ecrit { display: none; } #lecture-pres { left: auto; right: 12px; transform: none; padding: 6px; background: transparent !important; border: none !important; box-shadow: none; } #lecture-pres .boutons button { font-size: 22px; padding: 6px 18px; } }

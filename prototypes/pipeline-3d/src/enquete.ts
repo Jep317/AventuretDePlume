@@ -79,6 +79,7 @@ function cadrer(nom: string): void {
 }
 document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => (b.onclick = () => cadrer(b.dataset.vue!)))
 R.orbit.maxDistance = 9
+R.orbit.minDistance = 0.12                              // lire de près : le papier remplit l'écran
 
 // ─── Les écrits : titres des cases (proposés), papiers (à écrire) ────────────────────────────────────────────────────
 const CARTON: Style = { matiere: 'papier', ecriture: 'imprimerie' }
