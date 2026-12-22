@@ -6,6 +6,9 @@ import type { FicheObjet } from './tableau'
 
 type Etiquette = NonNullable<FicheObjet['etiquettes']>[number]
 
+/** Les espaces qui ne se coupent pas en bout de ligne : après « et avant » ! ? : et ;. */
+export const insecable = (texte: string): string => texte.replace(/« /g, '«\u00a0').replace(/ ([»!?:;])/g, '\u00a0$1')
+
 /** Le texte sur une plaque de l × h mètres. `famille` : les autres mots parmi lesquels l'enfant choisit : tous écrits à la
  *  même taille (sinon un mot court, plus gros, se remarque avant d'être lu). `lignes` : jusqu'à combien de lignes il peut passer (1 : un nom). `effet` (lire de
  *  près, lot PE) : `craie`, un trait poudreux ; `grave`, un creux (le bord clair en bas, l'ombre en haut). */
@@ -54,9 +57,11 @@ export function plaque(renderer: WebGLRenderer, texte: string, police: string, l
   } else {
     // Plusieurs lignes : la plus grande écriture où tous les mots tiennent, coupés entre deux mots. Un retour à la ligne
     // écrit dans la fiche est gardé (une liste : un élément par ligne, lignes plus serrées, numéros alignés à gauche).
-    const paragraphes = texte.split('\n').map((x) => x.trim().split(/\s+/))
+    const paragraphes = insecable(texte).split('\n').map((x) => x.trim().split(/[ \t]+/))
     const inter = paragraphes.length > 1 ? 1.28 : 1.5
-    let taille = py * 0.6, rangs: string[] = []
+    // Les lignes ne se touchent jamais : le pas laisse passer la plus longue queue (« g ») au-dessus du plus haut trait (« l »,
+    // « Ê ») de la ligne d'après. L'écriture attachée en demande bien plus que l'imprimerie (Jérémie, 22/12, le baromètre).
+    let taille = py * 0.6, rangs: string[] = [], pas = 0, monte = 0, descend = 0
     for (; taille > 6; taille *= 0.94) {
       g.font = `${taille}px '${police}'`
       rangs = []
@@ -68,13 +73,18 @@ export function plaque(renderer: WebGLRenderer, texte: string, police: string, l
         }
         rangs.push(r)
       }
-      if (rangs.length <= lignes && rangs.length * taille * inter <= py * 0.95 && rangs.every((x) => g.measureText(x).width <= px * 0.92)) break
+      const encres = rangs.map((x) => g.measureText(x))
+      pas = Math.max(taille * inter, ...encres.slice(1).map((m, i) => encres[i].actualBoundingBoxDescent + m.actualBoundingBoxAscent + taille * 0.08))
+      monte = encres[0].actualBoundingBoxAscent
+      descend = encres[encres.length - 1].actualBoundingBoxDescent
+      const haut = Math.max(rangs.length * taille * inter, monte + (rangs.length - 1) * pas + descend)
+      if (rangs.length <= lignes && haut <= py * 0.95 && rangs.every((x) => g.measureText(x).width <= px * 0.92)) break
     }
     mesurer()
-    const pas = taille * inter, y0 = py / 2 - ((rangs.length - 1) * pas) / 2
+    const y0 = (py - (monte + (rangs.length - 1) * pas + descend)) / 2 + monte   // l'encre au milieu de la plaque
     const numero = (x: string) => /^\d+\. /.test(x)
     const large = Math.max(0, ...rangs.filter(numero).map((x) => g.measureText(x).width))
-    rangs.forEach((x, i) => ecrire(x, px / 2 - (numero(x) ? (large - g.measureText(x).width) / 2 : 0), y0 + i * pas + taille * (bas - 0.5)))
+    rangs.forEach((x, i) => ecrire(x, px / 2 - (numero(x) ? (large - g.measureText(x).width) / 2 : 0), y0 + i * pas))
   }
   const t = new CanvasTexture(c)
   t.colorSpace = SRGBColorSpace

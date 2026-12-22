@@ -1111,7 +1111,7 @@ trouvés. Looks proposés, à valider par Jérémie. Aucun fichier commun touch�
 Le lieu `riviere.hutte` (solution B du pont, tableau T3 et réconciliation à venir au lot PF), en décor seulement : page
 `hutte.html` (`src/hutte.ts`), `scene/hutte.json` (la souche et le vieux plan), `scene/hutte.decor.json`, `scene/hutte.lieu.json`
 (sortie vers la rive ouest par le chemin de la berge). Repère et mesures communes : `atelier/objets/_hutte.py` (la rivière vient
-du fond -z, rive ouest à gauche où l'on joue, barrage en z = -2,6, lac des castors derrière, passerelle en z = 2,5).
+du fond -z, rive ouest à gauche où l'on joue, barrage en z = -2,6, lac des castors derrière, passerelle en z = 2,5 ; depuis le 22/12 elle est posée SUR le barrage, voir la fin du carnet).
 
 - **Barrage à états** (ceux des fiches : ouvert, cran-1, cran-2, ferme, avec-passe) : seuil de pierres et pieux
   (`hutte_barrage`), trois crans de fagots de saule (`hutte_cran`), leur bout gauche à part (`hutte_cran_bout`) que la passe
@@ -2398,8 +2398,7 @@ voyait pas où toucher pour aider les castors. Enchaînement validé (21/12, 0 h
   enchaîné ou avec `#matin`) : « Le lendemain matin… », Plume sort de l'auberge, des cris au loin (bulle sans mots),
   Margot se pose sur la fontaine (`PassageMargot.seposer`, deuxième usage du vol), P0. Seule la sortie
   `riviere.rive-ouest` se touche (bras « MOULIN » du poteau, chemin). Le pont part ensuite seul (jouer.ts, `enchaine`).
-- **Deux appels** (moment `le-pont-emporte` réécrit) : la dispute s'entend DE LOIN (`Voix.dire(…, { loin })`, volume
-  bas : « Non ! » « Si ! »), Lola appelle à la lucarne, Lili pousse Plume vers les grognons. Vue `appels`.
+- **Deux appels** (moment `le-pont-emporte` réécrit) : la dispute s'entend sans sa raison, Lola appelle à la lucarne, Lili pousse Plume vers les grognons. Vue `appels`.
 - **La dispute de près** (nouveau moment `la-dispute`) : seulement au toucher d'Augustin, de Firmin ou du tas de
   poutres ; Firmin monte sur la berge à côté d'Augustin ; chacun dit en une phrase ce qu'il ferait des poutres ; P2
   annonce le choix. Les voies (`lire-la-notice`, `chez-firmin`, `proposer-la-passe`) demandent `dispute.entendue`.
@@ -2411,6 +2410,14 @@ voyait pas où toucher pour aider les castors. Enchaînement validé (21/12, 0 h
 - Grenier : Plume contourne la table (`autourDeLaTable`), sa place est hors du plateau.
 - Pont : une pente de planches au bout du passage des piétons, des deux côtés (atelier/objets/pont.py : RAMPE), le sol
   de la page la suit (`marche`).
+
+**Revu le 22/12** (Jérémie : « on ne comprend pas qui [dit] non, si, non ») : Firmin parlait dans l'eau, caché par la berge ;
+Augustin, de dos, tenait 60 points de haut. Les deux voisins sont maintenant face à face sur la berge (`AUX_POUTRES`),
+de près (vues `querelle*`), à l'arrivée comme dans la dispute de près ; ils s'appellent par leur nom ; Plume conclut
+(« Mais pourquoi ? » : la raison reste pour la suite). `DISPUTE` donne, par réplique, vers qui se tourner, la pose tenue
+et le glissement de caméra. `Voix.dire(…, { loin })` n'avait plus d'usage : retiré.
+Leçon : une réplique se dit dans l'image, visage visible, et la caméra est assez près pour voir la bouche ; une pose
+(`montrerL`…) jouée par `jouer` ne dure que 0,7 s, pour toute une phrase c'est `tenir`.
 
 Leçons : une sortie « imposée » se fait en ne montrant qu'elle dans l'image (pas de bouton) ; un choix qui engage la
 suite se dit à voix haute et se fait en boutons écrits, le toucher d'un personnage n'engage jamais une voie.
@@ -2902,6 +2909,13 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Pièges* : la voix Piper MLS invente du texte dès la deuxième phrase : une phrase par appel. Hugging Face sert les
   modèles par `cas-server.xethub.hf.co`, bloqué ici : `HF_HUB_DISABLE_XET=1`. Le module de filigrane de Chatterbox
   veut `setuptools<81`.
+- *Une voix plate* (Firmin, 22/12) : la cause est la référence, pas le réglage. Chatterbox recopie la mélodie de
+  l'extrait ; monter `exaggeration` sur un extrait plat ne change presque rien. `references-vives.py` fabrique un extrait
+  vivant (phrases exclamatives, mélodie élargie) : l'écart de mélodie passe de 2 à 4 ou 5 demi-tons.
+- *Prendre l'intonation d'une voix et le timbre d'une autre* : `"timbre": "<référence>"` dans `reglages.json`.
+  L'intonation vient de `references/<qui>.flac`, le timbre de la référence nommée. `exag_plus`, `exag_mini`, `exag_maxi`
+  et `cfg_fixe` poussent un personnage sans toucher aux émotions des répliques. Ne pas convertir un son déjà fabriqué
+  (ChatterboxVC) : l'intonation reste, mais les mots deviennent moins nets.
 - *Ajouter des répliques* : `npx tsx prototypes/pipeline-3d/outils/voix/repliques.ts /tmp/l.json` (racine), réunir avec
   `lignes.json`, relancer `fabriquer.py` ; un personnage neuf demande sa référence (`references.py`) et une ligne de
   `reglages.json`. Une réplique écrite autrement que dans les fiches (texte calculé) garde la synthèse.
@@ -2953,6 +2967,27 @@ doigt). Propre à la rue : glisser un mot dans une boîte, le cœur collé, le c
 Lucien « à sa fenêtre » était DANS sa maison, invisible ; il est sur son seuil. Le plus cher : la mise en scène dans la
 page (cadrer une personne sans que Plume la cache : la caméra se met du côté où Plume n'est pas), pas les outils.
 Régler l'outil au banc d'abord, puis une seule fois la mise en scène en 3D.
+
+
+### S'envoler pour se déplacer : l'envolée commune (22/12, « Plume, elle vole, elle peut accélérer, c'est plus marrant »)
+
+- *Généralisé* (`src/envolee.ts`) : `Envolee` tient le même contrat que `Sautiller` (`a(t)`), donc une page change une ligne :
+  `enRoute(points, perso, vie, { vole })` au lieu de `new Sautiller(…)`, et `t += avance(s, dt)`. Quatre manières : voleter
+  (zigzag), filer (fonce, freine, deux rebonds), planer, vrille ; jamais deux fois de suite la même. Toucher l'image pendant
+  le vol donne un coup d'ailes (jusqu'à trois fois plus vite). `#maniere=sauts` ou `#maniere=vrille` force, pour comparer.
+- *La place* (`place`) : elle lit les vrais solides du lieu ; elle passe par-dessus une chose basse (fontaine, banc : 1,15 m au
+  plus), vole plus bas sous un feuillage, replie ses ailes là où c'est étroit, et garde les petits sauts si le chemin est court (moins d'1 m) ou trop serré. `window.genes` dit ce qui l'a empêchée.
+- *Vol bas* (`bas`, en mètres ; départ du quai, 22/12) : dans un cadre serré, elle ne monte pas plus haut pour ouvrir ses ailes, elle
+  les replie en passant ; sinon sa tête sort de l'image. Un vol qui ne part pas : lire `window.genes` (ici, le bras du poteau à 18 cm
+  du chemin faisait garder les petits sauts, 9 s au lieu de 2,7 s) et écarter le chemin du fichier de lieu.
+- *Le corps* est posé par `vivre()` d'après `Vivant.vol` (effacé à chaque image : un trajet coupé ne laisse rien).
+- *Équipement* (`src/equipement-vol.ts`) : `equiper(perso, vie, 'ailes' | 'fusee')`, accroché à l'ancre « dos » que toutes les
+  fiches ont : aucun modèle à refabriquer. Banc : `vol.html` (Plume, Firmin en fusée, Mila en ailes) ; pas dans l'histoire.
+- *Propre aux scènes* : dedans (poste, grottes, grenier, hutte) et pour TRAVERSER la rivière, Plume ne vole pas : sinon le pont
+  à réparer n'a plus de sens. Elle le dit en découvrant le pont : « Ma sacoche est trop
+  lourde pour voler au-dessus de l’eau. »
+- *Leçon* : juger la place par les boîtes alignées sur le monde bloquait presque tout (maisons de biais) ; chaque morceau se
+  juge dans son propre repère, comme `contourner`.
 
 ### Le vrai vestiaire du jeu, en 3D (22/12, demande de Jérémie) : un objet du jeu = une pièce de l'atelier
 
@@ -3404,9 +3439,24 @@ Mesuré sur le lien ★ à 915 × 412 : les mots du casier, des fagots, des piqu
   délave son encre (`emissiveMap`) ; les gros boutons ronds et la barre mangent les bords, d'où `marges` ; une aiguille ne
   doit pas barrer le mot qu'elle montre ; mesurer la hauteur ne suffit pas, un mot énorme peut sortir de l'image (« forêt », vu
   seulement sur la capture) ; un écriteau agrandi déborde de la vue faite pour sa taille, on recadre pour lui.
+- **L'écriture attachée** (Jérémie, 22/12, le baromètre) : jamais un mot entier en majuscules attachées, il devient illisible ;
+  on l'écrit en minuscules, entre guillemets, comme sur l'objet à comparer (« tempête » au cadran). Ses lignes ne se touchent
+  pas : `plaque` règle le pas sur les queues et les traits hauts des lignes voisines ; en CSS, `line-height: 2.4`.
+  `insecable` garde « et ! avec leur mot.
 - *Laissé petit, ce n'est pas un défi* : le panneau du village (9 à 12 points) et les enseignes (8 à 9).
 - *Propre aux scènes* : le poteau et le baromètre se referment au toucher pour laisser voir la réaction de Plume ; au
   grenier, le morceau tenu se range à côté du cadre. Le plan de la nuit relève du lot CR3.
+
+### Ce que Plume montre passe devant ce qu'elle porte (22/12, retour de Jérémie : la barbe cachait la lettre violette)
+
+- **`SortirMontrer` (`src/sortir.ts`) mesure les pièces portées** (`devant()` : leurs vrais sommets, à la verticale de
+  l'étiquette, manches exceptées) et avance la chose juste assez (`degager()`). Bras au bout de sa portée : la chose pivote
+  autour de la main. Aucune liste d'objets : un nouvel accessoire est pris en compte tout seul ; sans rien devant, la pose
+  ne change pas. La caméra suit (elle vise la face de la lettre).
+- **Contrôle** : `node outils/lettre-tenues.cjs <pages> <images> [tenue;tenue…]`, les objets un par un ou des tenues
+  composées. Avant : 10 objets sur 76 devant la lettre (jusqu'à 48 mm, la collerette) ; après : aucun.
+- Robot de l'arrivée à 915 × 412 : la farce « crabe » ne s'éclaire pas au survol, déjà vrai avant ce lot (à 1280 × 720, tout passe).
+
 
 ### La fin d'une journée : gemmes, casquette, carnet de la fête, gazette (22/12, lot CR4)
 
@@ -3505,12 +3555,17 @@ Critique du jeu : les grottes, le bateau des loutres et les deux lettres de la r
 
 ### L'ambiance sonore et la musique (22/12, Jérémie : « des scènes avec des grands silences »)
 
-Essai sur la traversée et le port ; le reste attend son avis à l'oreille. Tout est dans `src/ambiance.ts`, une page n'écrit que ce qu'elle veut entendre :
+Né sur la traversée et le port ; étendu le même jour à tous les lieux après son avis (« la musique du port c'est bien aussi »). Le mélangeur est dans `src/ambiance.ts`, une page n'écrit que ce qu'elle veut entendre :
 - `son.fond({ mer: 0.5 })` : le lieu (boucle sans couture, fondu d'un lieu à l'autre) ; `son.semer([...])` : une mouette de temps en temps ; `son.bruit('accoste')` : un geste vu à l'écran ; `son.musique('musique-arrivee')` : une fois, aux grands moments seulement ; `son.calme(true)` pendant une lecture (plus de musique, fond très bas) ; `son.image(dt)` dans la boucle.
 - Sous une voix, le fond et la musique baissent d'eux-mêmes. Le bouton 🎵 de `jouer.html` coupe la musique et l'ambiance, jamais les voix ; il n'apparaît que si le tableau a une ambiance. La pause (`src/pause.ts`) arrête et reprend le son sans rien brancher.
 - Les fichiers sont dans `apercus/prologue/sons/` (`lien.cjs` n'y touche pas), avec leur origine dans `LICENCES.md`. Refaire : `python3 outils/sons/musique.py|bruits.py|nature.py apercus/prologue/sons`. Un nouveau son vient de FSD50K (une licence par son, téléchargement direct ; Wikimedia Commons refuse vite les téléchargements) : garder CC0 ou CC BY, et l'écrire dans `LICENCES.md`.
 - Pièges : lire un son par `fetch`, jamais par une balise `<audio>` branchée au mélangeur (githack renvoie les fichiers ailleurs : elle serait muette) ; un mp3 ne boucle pas proprement (blanc aux bouts), d'où le recouvrement ; l'iPhone ne permet le son que DANS un toucher (`plumeSon`, appelé par le bouton de `jouer.html`).
 - Robot : `node outils/jouer-son.cjs [--pixel7]`, le seul qui joue son ouvert (2 minutes). Il vérifie les volumes, pas la beauté : c'est une oreille humaine qui juge.
+- **Les autres lieux** : une seule table, `src/ambiance-lieux.ts` (`LIEUX_SONORES`, par identifiant de lieu des fiches, avec un moment si besoin : `village.poste@nuit`). Une page de plus : `const son = new SonDesLieux({ muet, parle, lieu, defi })` et `son.image(dt)` ; le reste (fondus, grillon du soir, silence pendant une lecture ou un jeu annexe, page dans une page) est commun. Un lieu de plus : une ligne dans la table.
+- **Un module ou une page de lieu sans ambiance à elle** (fin de journée, luge, éclairs) demande `musiqueIci`, `bruitIci` ou `tonner` : ils trouvent celle de la page, ou de la page du moteur au-dessus. `signalerFin` éteint le son en douceur avant de partir.
+- Musiques : traversée, arrivée, départ dans la tempête, vol plané, luge, fins de journée ; la flûte de Pépin s'arrête net quand il voit Plume. Le tonnerre suit l'éclair vu, toujours au loin.
+- Pièges : la boucle d'une page tourne avant que la partie soit prête (`etat?.`) ; 🎵 est un troisième rond en bas à gauche, il couvre ce qui comptait sur deux (`#flottants`, `#outils` de la nuit : 168 points ; le plan de la nuit cache 🎵 le temps qu'il est ouvert : `son.bouton(false)`) ; la cloche des grottes se compte à l'oreille : ni goutte ni merle à ce moment (`defi`).
+- Robots : `node outils/jouer-son-lieux.cjs [tableau…]` (son ouvert, huit tableaux) ; `jouer-nuit` et `jouer-montagne` vérifient les musiques et le tonnerre au fil de l'histoire ; `npx vitest run --root . src/ambiance-lieux.test.ts` : aucun lieu muet, aucun fichier ni licence manquant.
 
 ### L'île entière, vue du bateau et sur la carte (22/12, Jérémie : « même dessin et bonne position », « respecte un peu plus les échelles »)
 
@@ -3585,11 +3640,91 @@ très court par aide ; Bérénice s'abrite à la poste et aide.
   suite (« Margot te dira où on a besoin de toi »), le bouton « Partir » bat, et si le plan est rangé la relance cadre la
   porte. Un écran de choix nouveau commence toujours par pourquoi, puis quoi faire, puis ce qui vient après ; le robot
   le vérifie dans le journal. Plus aucune carte « à écrire » dans `qg.ts`, même seule.
+  Puis (« on a l'impression qu'il faut juste remplir les trous ») : Barnabé dit aussi l'enjeu, « Choisis bien […] Sinon,
+  le lieu sera abîmé. » Un choix qui a des suites le dit avant, pas seulement au matin.
 - **Contrôles** : voie B plan mieux et voie A plan abîmé au doigt, à 915 × 412. Pas d'histoire entière (réunion).
 - **Bilan** : généralisé, le défi sous condition, l'équipe, la lueur, la légende à lire, la mesure des tailles par le
   robot. Le plus coûteux : tenir 28 points pour trois appels, cinq portraits et un mot sur 412 points de haut ; c'est ce
   qui a fait quitter le mur 3D pour une table écrite. `apercus/prologue` est reconstruit dans la branche pour le lien
   d'essai (9853aa2) ; à refaire par `node outils/lien.cjs` à la réunion.
+
+
+### Raccorder les tableaux : partir ailleurs et revenir (lot CR7, 22/12)
+
+Critique du jeu : les grottes, le bateau des loutres et les deux lettres de la rive est existaient sans que l'histoire y mène.
+
+- **Une page dit où l'on va, `jouer.ts` décide de la page.** `signalerFin({ vers: 'grottes' | 'bateau' | 'riviere' | 'rive-est' | 'nuit', … })`.
+  Un lieu nouveau = une branche dans `suite()`, une image d'attente dans `LIEUX`, une phrase dans `attente.textes.ts`.
+- **On peut revenir.** `jouer.ts` garde le tableau quitté AVEC son point de reprise (`pontQuitte`, écrit aussi dans la partie) :
+  au retour, le pont repart de ce point, rien n'est perdu. Aujourd'hui pour le pont seulement ; à rendre commun au deuxième besoin.
+- **Ce que l'enfant a déjà reçu se vérifie, il ne se suppose pas.** Barnabé donne maintenant les deux lettres le soir (deux
+  effets dans CHAQUE option du choix : le vérificateur refuse un effet entre une réplique et son choix) ; la rive est les
+  donne encore si une vieille partie ne les a pas.
+- **Chaque piste ouverte a sa relance, chacune son tour** (`pistes`, `tourDePiste` de pont.ts) : le grenier, la passe, la berge,
+  les grottes, le port. Avant, seule la première était dite, et la troisième voie du pont restait introuvable.
+- **Dégager un sentier sans déplacer la forêt** : filtrer APRÈS `semer` (`horsSentier`). Changer la condition donnée à `semer`
+  change le tirage et déplace tous les arbres du décor.
+- **Un personnage perché se cadre avec ce qu'on touche.** Chevrette, tout en haut (4,7 m), sortait de l'image quand Plume posait
+  la pomme. Elle attend sur le deuxième rocher, et la vue tient la pierre plate ET elle : essayer au format 915 × 412.
+- Propre à la scène : panneau et sentier des grottes. Le plus coûteux : placer ce sentier dans une rive déjà pleine.
+- Le sentier des grottes ne s'ouvre qu'après la dispute (avant, la vue de l'arrivée le laisse hors de l'image au téléphone).
+- Robots : `jouer-pont --voie GR` (sentier des grottes) et `--voie PO` (le port) ; allers et retours dans `jouer-suite`.
+
+### Le tas de fagots et la voie jamais sondée (22/12, retour de Jérémie : « rentre complètement dans les fagots du barrage »)
+
+- **Une voie du jeu non jouée sous la sonde n'est pas contrôlée.** Au pont, la sonde n'avait suivi que la voie A (Augustin) :
+  en voie B, Plume traversait le tas de fagots (9,6 cm) et Brindille mettait la tête dans ce qu'elle poussait. Une page à
+  plusieurs voies se sonde voie par voie (`SONDE=… jouer-pont.cjs --voie B`).
+- **Celui qui pousse se tient derrière la chose, à une distance mesurée** (`DEVANT`, barrage-plan.ts : du milieu du nageur au
+  milieu de la chose, selon le sens de poussée) ; s'il change de sens, il fait d'abord le tour.
+- **Un vol stationnaire se place à l'air libre** : Margot planait sous le toit de l'abri de la halte, la tête dans le nid.
+- Propre à la scène : le passage devant le tas (`DEVANT_LE_TAS`, pont.ts).
+
+### Le barrage se fait avec les poutres de la dispute, et l'on passe dessus (22/12, trois retours de Jérémie)
+
+Voie B (`src/pont.ts`, `src/barrage-plan.ts`). Les poutres que Firmin et Augustin se disputaient partent par l'eau
+(`emporterLesPoutres`) : Brindille prend celle d'Augustin, Copeau celle de Firmin, la berge reste vide derrière eux. Au
+barrage, les deux remontent la grosse poutre (`remonter`), puis hissent en trois coups deux moitiés de chemin sur les
+pieux (`poserChemin`, objets `barrage_chemin` et `barrage_chemin_moitie`). La passerelle magique en aval n'existe plus ;
+l'identifiant `passerelle` (moteur, parties gardées, nuit) n'a pas changé ; les textes à l'écran disent « le barrage ».
+
+- **Après une voie finie, la page doit savoir de quel côté est Plume.** Le moteur la met rive est, donc « aller rive est »
+  n'est plus proposé : la page concluait que le passage était fermé et la ramenait au pont, côté départ, puis lui faisait
+  traverser le trou. `parChezLesCastors()` et `pontPraticable()` (pont.ts) tranchent ; le robot échoue si Plume est un
+  instant au-dessus du trou (`jamaisSurLeTrou`), et `--voie BE` continue vers la rive est puis revient.
+- **Reconnaître une matière molle à côté d'une pierre** : ni la couleur ni une bosse ne suffisent. Ce qui fait la boue :
+  un contour irrégulier qui s'étale, plusieurs bosses inégales, des coulures d'un seul côté (tout autour, elles font des
+  pattes de tortue), un support qui n'est pas du caillou (une feuille de nénuphar), une traînée brune dans l'eau, et le
+  LUISANT : `o.info['luisant'] = 0.24` dans la description d'atelier donne la rugosité du matériau (src/rendu.ts), commun
+  à tous les objets.
+- **Une longue poutre dans une rivière étroite** (5,7 m) : on la remonte dans le sens de la longueur, par le couloir
+  entre les rochers (`COULOIR`), et on ne la tourne qu'à l'arrivée, de biais. Deux poutres : l'une part, l'autre tourne.
+- **Un joint entre deux poutres** laisse passer le rayon qui cherche le sol : viser le plein du bois (`surLesPoutres`).
+
+### Un poteau qui répond toujours (22/12, halte de la rive est)
+
+Jérémie, en jeu : « pourquoi je clique sur les panneaux et pourquoi ma chouette ne bouge pas après ? Il faut que je fasse quoi ? »
+- **Ce qui a l'air de se toucher répond**, même quand le moteur ne l'ouvre pas : Plume dit quoi faire d'abord, ou pourquoi pas
+  maintenant (`bras:<id>` dans rive-est.ts et montagne.ts ; textes dans src/poteau.textes.ts, sans jamais dire le mot du bras).
+- **Une bonne réponse se voit** : Plume fait quelques pas sur le chemin trouvé (`versLeChemin`), dit qu'elle le retient, revient.
+- **Un défi fini, on dit la suite** : `choixIci()` cite les choix que le moteur ouvre, un par phrase et un par bouton écrit ;
+  l'enfant peut toucher sans attendre la fin (`direEnsuite`, `seTaire`).
+- **Un bouton écrit et l'image valent le même choix** : `demander(…, image)` dans montagne.ts ; les boutons sont alors en bas,
+  sans voile (`#choix.en-bas`). Une lettre en main, les boutons du carrefour se retirent (ils couvraient un bras au téléphone).
+
+### L'alerte à Margot : une cause qu'on voit, et chacun parle dans sa page (22/12, retour de Jérémie)
+
+Retour : « Comment on prévient Margot ? Elle arrive comme ça, pile au bon moment ? […] Barnabé commence à parler alors qu'on est au quai. »
+
+- **Un personnage qui arrive a une raison d'arriver.** Le soir du baromètre, Margot est au village : l'enfant touche
+  l'hirondelle de l'abri (geste du moteur, `hirondelle`), on la voit filer, le ciel reste vide un instant, Margot grandit au
+  loin, l'hirondelle rentre au nid. Un vol qui dure plusieurs pas du moment se garde dans une promesse (`margotVient`).
+- **Un moment automatique ne se joue que dans la page qui montre son lieu.** La rive est jouait la suite du moteur
+  jusqu'au bout : le retour à la poste et le quartier général passaient sur l'image de la halte, Barnabé compris, puis
+  une seconde fois dans `nuit.html`. `derouler` s'arrête à « retour-a-la-poste ». Le robot vérifie que Barnabé n'y dit rien.
+- **Celui qui parle est à l'image** (`qg.ts`, `parle`) : la caméra revient sur lui. Firmin et Augustin, absents de la
+  pièce, s'entendent derrière la porte. En partant en veille, la phrase de Barnabé est coupée (`nuit.ts`).
+- Propre à la scène : le vol de l'hirondelle (`rive-est.ts`) ; à rendre commun au deuxième oiseau de décor qui voyage.
 
 ### Réunion 3 : les lots du 22/12 dans le lien ★, par groupes
 
@@ -3602,3 +3737,99 @@ très court par aide ; Bérénice s'abrite à la poste et aide.
   maintenant avec le tableau. Regarder chaque écran nouveau avec II visible.
 - **Robots** : ils passent par http, comme le lien ; un geste tenu se tient jusqu'à son effet (pas un temps fixe) ; avec
   `#repit=0`, refuser chaque jeu proposé ; trois robots à la fois au plus sur quatre cœurs.
+
+## Toucher un personnage pour rire (22/12)
+
+`src/drole.ts` (commun) et `src/drole.textes.ts` (les 14 répliques drôles validées par Jérémie) : hors d'un défi et
+quand personne ne parle, le personnage touché dit une réplique, la suivante au toucher d'après. Il passe EN DERNIER,
+après l'utile et les farces ; une seule exception, dans la tournée : une boîte aux lettres à lire cachée par son
+habitant (Hector devant la sienne), le doigt sur l'habitant lui parle (`Navigation.distance`). Le doigt touche un
+personnage s'il passe près de l'axe pieds-tête (rayon tiré de sa taille). Branché : tournée, pont, grottes, arrivée
+(Margot posée). Le Capitaine touché pendant ou juste après avoir piqué du nez se défend (`APRES_SOMME`,
+`Vivant.depuisGag`). Robot : `outils/jouer-droles.cjs`. Les répliques sont dans `outils/voix/repliques.ts`.
+**Les mascottes dans le jeu, la carte et la maison en 3D (22/12, essai)** : les huit compagnons passent par la chaîne
+(`atelier/personnages/mascotte.py`, base commune), sont allégés par `outils/compagnons.ts` et rangés dans `public/trois/`.
+Le jeu les joue avec `src/trois/` : `acteur.ts` (un personnage vivant), `numeros.ts` (les gestes), `maison/` (décor,
+lieux, théâtre, actions).
+- *Généralisé* : une `Pose` en langage de dessin animé (écrasé, étiré, salto, joues gonflées) au-dessus du squelette ;
+  un petit langage de scène à attentes (`bondir`, `lancer`, `animer`, `attendre`) réglé sur l'horloge de la scène, donc
+  rejouable image par image dans un test ; `Modele` pour les objets et décors fabriqués au vol, sans fichier à charger.
+- *Propre à la maison* : les douze lieux, les gags, les cachettes.
+- *Ce qui a coûté* : les normales du modèle allégé (8 bits font des facettes, il en faut 12) ; un personnage enfant d'un
+  objet qui bouge (la balançoire) doit remettre à jour la matrice de ses parents avant la sienne ; les objets tenus se
+  placent entre les deux mains, pas devant le ventre, sinon ils traversent le corps pendant un salto.
+- *Méthode* : une planche d'images par action (8 instants, horloge arrêtée, rendu seulement aux instants regardés) montre
+  un gag entier en une image ; c'est ce qui a permis de régler une quarantaine de scènes.
+- *Limites* : objets du vestiaire en vignettes cintrées, pas en volume ; environ 1 Mo par compagnon à charger ; fluidité
+  à juger sur un vrai appareil.
+- *Contrôle des mouvements, à reprendre* : `outils/personnage.ts` lancé sur les huit compagnons, arrêté avant la fin (110 s
+  chacun). Plume est propre sur ce qui est passé, les sept autres ont des traversées : « accroupir » chez tous (0,4 à 1,9 cm ;
+  le jeu s'en sert, presque toujours à moitié), « étirer » et « hausser » (bras dans la joue), et les plus fortes chez
+  Gribouille (« non », « derrière », 3 cm) et Paillette (« étirer », 5 cm), que le jeu n'emploie pas. À corriger dans
+  `mascotte.py` (tête large, bras courts) avant de leur faire jouer l'aventure.
+
+**Le jeu en 3D réuni avec l'aventure (22/12, après-midi).**
+- *Carte au téléphone* (`src/map/atlas.ts`) : sur petit écran, la carte n'est plus une page qui défile mais un plan qu'on
+  glisse et qu'on pince, avec un bouton pour tout voir. De loin, un toucher rapproche au lieu d'ouvrir une étape.
+- *Maison au téléphone couché* : la scène à gauche, les commandes à droite, sans défilement (fin de `app.css`).
+- *Un seul vestiaire* : le jeu porte les pièces 3D de l'aventure (`public/vestiaire` est un lien vers
+  `apercus/prologue/vestiaire`). Les objets propres à une mascotte, pas encore modelés, restent en vignettes.
+- *Une chaussure taillée pour un autre* : elle cache les pieds de Plume, pas ceux, plus gros, d'une autre mascotte. On ajoute
+  les pieds de celle qui la porte à ce que la pièce tasse (`chausser`, `src/trois/tenues.tsx`) : rien à refabriquer.
+- `outils/lien.cjs` recopie aussi les mascottes du jeu (`trois/`). Après une réunion, le relancer, sinon le lien garde l'ancien jeu.
+
+### Une vraie bouche : des lèvres qui s'étirent, un intérieur, des dents, une langue (essai du 22/12)
+
+**Pourquoi.** Jérémie n'était content d'aucun essai d'émotions (réglages plus forts, pose, signes, bouche dessinée,
+paupière du bas) et a demandé si le maillage des visages ne devait pas être revu. Il avait raison : la bouche était un
+**trait peint** sur le museau et la mâchoire un morceau à part qui tournait dessous. Il n'y avait rien à étirer : une
+retouche de forme ne pouvait que déplacer un peu la peau autour du trait. Essai sur deux personnages d'essai,
+`barnabevrai` (museau) et `plumevrai` (bec) ; **aucun personnage du jeu n'est changé**.
+
+**La méthode (`atelier/fabrique/bouche.py`, `p.bouche(...)` dans `ouvrage.py`).**
+- Les formes du bas du visage (tête, museau, mâchoire ; pour un bec : tête, masque, menton, bec) sont décrites **bouche
+  fermée**, comme avant, puis fondues ensemble **bouche ouverte** : un coin de vide tourne autour de la charnière de la
+  mâchoire, plein au milieu, nul aux commissures et au fond. Le plancher du vide est son toit tourné : en refermant,
+  les lèvres se rejoignent exactement. Cette fonte se fait à part (cubes baladeurs de `scikit-image`, 2,5 mm), puis
+  passe dans la fonte ordinaire avec les autres formes de la tête (oreilles, sourcils, mèches).
+- Dans le vide : des dents (une bande qui pend du toit, une qui monte du plancher) et une langue, peintes par leur place.
+  Tout ce qui est à plus de 2 mm sous la peau fermée est peint couleur `bouche` : la ligne des lèvres se dessine seule.
+- Chaque point sait de combien il suit la mâchoire : c'est son poids sur l'os `jaw` (0 en haut, 1 en bas, fondu
+  autour). Le modèle est écrit **bouche fermée** ; le jeu l'ouvre par la même charnière `jaw` qu'avant : la parole,
+  `exprimer`, `machoire()` marchent sans rien changer dans `src/`.
+- Fermée, la lèvre du haut et celle du bas sont au même endroit : une retouche qui déplace une zone (coins relevés,
+  coins tombants) garde donc la bouche jointe. Une touche peut ne prendre qu'une lèvre : `(centre, rayon,
+  déplacement, 'haut' | 'bas')`, c'est ce qui découvre les dents. `B.coin(s)` donne la commissure, `B.coin(0, 0)` le milieu.
+- Autour de la bouche la peau garde tous ses points (c'est là qu'elle se déforme), le reste de la tête est allégé comme avant.
+
+**Réglages par personnage** : `pivot`, `levre` (un point de la ligne, au milieu), `largeur`, `courbe` (reste de sourire
+au repos), `profondeur`, `retrait` (lèvre du bas en retrait), `dents`, `langue`, `portee`. Puis quatre retouches
+(`sourire`, `moue`, `dents`, `oh`) et les expressions (`neutre`, `content`, `ravi`, `surpris`, `triste`, `fache`, `peur`).
+
+**Pièges rencontrés.**
+- `dents=dict()` est « faux » en Python : tester `is None`.
+- Une bande de dents ou une langue de hauteur nulle fait une lame infinie le long du toit : exiger une hauteur minimale.
+- Sans décalage, l'arrondi des lèvres creuse une feuille de vide le long de toute la ligne, même là où la bouche ne
+  s'ouvre pas : le vide n'existe que là où il ferait plus de 8 mm de haut.
+- Les dents trop près de la lèvre se voient bouche fermée (elles dépassent du toit dans la mâchoire) : les reculer de 12 mm.
+- Un vide trop profond pour une petite tête ressort sous le menton (Plume) : `profondeur` et `portee` plus petites.
+- La paupière du bas (`paupiere bas=`) fait des bandes sombres sur Barnabé et mord l'œil de Plume : elle n'est pas
+  utilisée ici, les joues montent par la retouche `sourire`.
+
+**Ce que ça coûte.** Fabrication : +20 s pour Barnabé. Modèle : 1,83 → 2,57 Mo pour Barnabé (tête 12 000 → 20 800
+triangles), 1,93 → 2,04 Mo pour Plume. Une pièce portée se fabrique comme avant (bonnet, pyjama, plâtre refaits).
+
+**Pas fait** : le contrôle des traversées (`outils/personnage.ts`) et les pièces du visage (lunettes, écharpe, barbes)
+sur ces deux modèles ; la colère de Barnabé (les dents serrées se lisent mal) ; un petit point sur le bec de Plume.
+
+**Page d'essai** : `visages.html` (`src/visages.ts`, `PAGE=visages npx vite build`) : la poste et le quai, visage du jeu
+ou vraie bouche, sept émotions, « Il parle », « De près », « Avec le corps ».
+
+**Deuxième essai (22/12 au soir), après l'avis de Jérémie : « bec loupé », « joie effrayante ».**
+
+- Un grand sourire fait peur dès que les coins montent haut et s'écartent, que la bouche s'ouvre grand et que les dents font une barre. Joie = coins qui montent PEU (1,7 cm, pas 3,6), bouche ouverte ronde (un peu de la retouche « oh »), dents courtes (6 mm), bord des lèvres en trait sombre et non rouge (`couleurs=dict(levre=…)`).
+- La joie se lit d'abord dans les YEUX : paupières plus ouvertes, sourcils hauts, et la paupière du bas qui monte en arc (`paupiere=dict(bas=largeur, creux=…, couleurBas=…, bordBas=(couleur, largeur))`, expression `rieurs=0..1`, `Personnage.rieurs()` dans le jeu, sans effet sur un modèle qui n'en a pas). Elle est dessinée levée, vue de face, avec un bord en arc, puis rangée sous l'œil : une simple calotte de boule donne un bord droit (œil mi-clos, pas rieur).
+- Un BEC ne se fond pas : mou, il devient une pâte. Il reste dur et petit, comme chez les chouettes de dessin animé ; le bas du bec est large, s'ouvre peu (0,45 rad) sur une langue rose (forme nommée `langue` dans la mâchoire : elle garde sa couleur), les coins du bec et les joues montent par une retouche. La vraie bouche (bouche.py) est pour les museaux.
+- La COLÈRE ne se lit pas avec les sourcils seuls (descendus de plus de 2 cm, ils s'enfoncent dans la tête) : il faut le regard coupé en biais. `paupiere=dict(fronce=(nez, tempe))` ajoute une paupière au bord en biais, basse vers le nez, rangée au-dessus de l'œil ; expression `fronce=0..1`, `Personnage.fronce()`. Avec un peu de `rieurs` (0,3) l'œil se plisse.
+- Les sourcils en arc de Plume penchent à l'envers de ceux de Barnabé : vérifier le signe de `penché` en image pour chaque personnage (dans le jeu, la colère de Plume a l'air inquiète et sa tristesse fâchée).
+- Deux fabrications en même temps avec le serveur de pages ouvert : la page se recharge au milieu des photos. Photographier l'une après l'autre.

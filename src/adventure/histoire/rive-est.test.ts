@@ -117,6 +117,9 @@ describe('la halte : la longue-vue, le poteau, le baromètre', () => {
     e = viser(e, 'pluie')
     expect(evenements(e, 'tempete.annoncee')).toBe(0)
     e = viser(e, 'tempete')
+    // Margot est au village : rien n'est annoncé tant que l'enfant n'a pas envoyé l'hirondelle.
+    expect(evenements(e, 'tempete.annoncee')).toBe(0)
+    e = viser(e, 'envoyee')
     expect([evenements(e, 'tempete.annoncee'), e.faits['plume.a-prevenu-margot']]).toEqual([1, true])
   })
 

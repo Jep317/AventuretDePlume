@@ -11,6 +11,9 @@ import type { FichePrise, Objet, Tableau } from './tableau'
 
 // Le déroulé, en secondes. Exporté pour la page (qui s'arrête à `montre` et garde la chose levée).
 export const T = { regarde: 0.4, part: 0.3, poche: 1.2, serre: 1.4, leve: 1.6, montre: 2.8, fin: 3.2 }
+/** Ce qu'on laisse entre un accessoire et la chose montrée (m), de combien elle avance à chaque pas (m), jusqu'où le bras
+ *  se tend (part de sa longueur) et jusqu'où elle pivote autour de la main (radians). */
+const JOUR = 0.004, PAS = 0.005, PORTEE = 0.97, PIVOT = 0.6
 const TOURS = [0, -0.3, 0.3, -0.6, 0.6]
 interface Pose { pos: Vector3; q: Quaternion }
 
@@ -26,7 +29,7 @@ export class SortirMontrer implements Geste {
   private signe = 1
   private poche!: Pose          // repère du personnage
   private montre!: Pose
-  choix!: { prise: string; tourne: number; fond: number; poignet: number; gene?: string }
+  choix!: { prise: string; tourne: number; fond: number; poignet: number; gene?: string; avance?: number; pivot?: number }
 
   /** `qui` sort `objet` de sa `main`. La chose est cachée avant d'arriver dans la main. */
   constructor(readonly tableau: Tableau) {
@@ -60,6 +63,45 @@ export class SortirMontrer implements Geste {
     this.signe = mieux.s
     this.poser()
     this.choix = { prise: this.prise.nom, tourne: mieux.k, fond: this.pince.fond, poignet: Math.round(mieux.a), ...(this.pince.gene ? { gene: this.pince.gene } : {}) }
+    this.degager()
+  }
+
+  /**
+   * Une barbe, une écharpe, un gros nœud passent devant la chose montrée : elle s'avance d'autant (mesuré sur les pièces
+   * portées, pas une liste d'objets). Quand le bras ne peut pas aller plus loin (PORTEE), la chose pivote autour de la
+   * main : son bord libre vient vers l'avant. Sans rien devant, la pose ne change pas.
+   */
+  private degager(): void {
+    if (!this.b.pieces.size) return
+    const { visible } = this.objet.racine
+    const pos = this.objet.position.clone(), tour = this.objet.tour.clone()
+    const depart = this.montre, E = this.b.fiche.bras[this.c].epaule
+    const point = this.centre.clone().applyQuaternion(depart.q).add(depart.pos)
+    const epaule = () => this.b.position(this.b.fiche.bras[this.c].os[0])
+    let avance = 0, pivot = 0
+    // Par petits pas : d'abord avancer, puis pivoter ; le regard et ce qui pend bougent avec la chose, on remesure donc à chaque pas.
+    for (;;) {
+      this.jouer(T.montre)
+      const { de } = this.devant()
+      if (de <= -JOUR || (de <= 0 && !avance && !pivot)) break
+      const placer = (a: number, p: number): Pose => {
+        const q = depart.q.clone().premultiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.sign(E[0]) * p))
+        return { pos: point.clone().setZ(point.z + a).sub(this.centre.clone().applyQuaternion(q)), q }
+      }
+      const loin = placer(avance + PAS, pivot), m = this.main(loin)
+      this.b.mouvoir(0)
+      if (epaule().distanceTo(this.b.poignetPour(this.c, m.centre, m.repere)) / this.b.longueurBras <= PORTEE) { avance += PAS; this.montre = loin }
+      else if (pivot < PIVOT) { pivot += 0.05; this.montre = placer(avance, pivot) }
+      else break
+    }
+    if (avance || pivot) {
+      this.choix.avance = Math.round(avance * 1000) / 1000
+      this.choix.pivot = Math.round(pivot * 100) / 100
+      this.choix.poignet = Math.max(this.choix.poignet, Math.round(this.b.poignet(this.c)))
+    }
+    this.objet.racine.visible = visible
+    this.objet.position.copy(pos)
+    this.objet.tour.copy(tour)
   }
 
   private pincer(tourne: number): void {
@@ -122,6 +164,32 @@ export class SortirMontrer implements Geste {
     } else b.poserMain(this.c, m.centre, m.repere, pole)
     const f = this.pince.fermeture
     b.fermer(this.c, { doigts: f.doigts, pouce: mix(0.02, f.pouce, serre) })
+  }
+
+  /** De combien les pièces portées dépassent devant la face de la chose montrée, à sa verticale (m ; ≤ 0 : rien devant).
+   *  Les manches ne comptent pas : elles suivent le bras qui tient. À appeler sur la pose levée (`jouer(T.montre)`). */
+  devant(): { de: number; piece: string } {
+    const b = this.b
+    const e = this.objet.fiche.etiquettes?.[0]
+    const pire = { de: -Infinity, piece: '' }
+    if (!e) return pire
+    const face = new Vector3(...e.normale), haut = new Vector3(...(e.haut ?? [0, 0, -1])), cote = new Vector3().crossVectors(haut, face)
+    const milieu = new Vector3(...e.centre), inv = this.objet.racine.matrixWorld.clone().invert(), p = new Vector3()
+    const bras = new Set(['L', 'R'].flatMap((c) => { const o: string[] = []; b.os[b.fiche.bras[c as Cote].os[0]].traverse((x) => o.push(x.name)); return o }))
+    for (const [id, { peau }] of b.pieces) {
+      const { position, skinIndex, skinWeight } = peau.geometry.attributes
+      peau.updateMatrixWorld(true)
+      for (let i = 0; i < position.count; i++) {
+        let k = 0
+        for (let j = 1; j < 4; j++) if (skinWeight.getComponent(i, j) > skinWeight.getComponent(i, k)) k = j
+        if (bras.has(peau.skeleton.bones[skinIndex.getComponent(i, k)].name)) continue
+        peau.getVertexPosition(i, p).applyMatrix4(peau.matrixWorld).applyMatrix4(inv).sub(milieu)
+        if (Math.abs(p.dot(cote)) > e.largeur * 0.58 || Math.abs(p.dot(haut)) > e.hauteur * 0.58) continue
+        const de = p.dot(face)
+        if (de > pire.de) { pire.de = de; pire.piece = id }
+      }
+    }
+    return pire
   }
 
   private poseObjet(t: number): Pose {

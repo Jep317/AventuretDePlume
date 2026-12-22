@@ -11,7 +11,7 @@ from objets._hutte import DESSUS_BOUE, DESSUS_FAGOTS, RANG_H, RIV
 def decrire():
     o = Objet('barrage_rang_boue', 'La boue tassée du barrage', image=512, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(boue=hexton('terre', 0.5), boue2=hexton('terre', 0.9), herbe=hexton('herbe', 1.2))
+    K = o.couleurs(boue='#4A3122', boue2='#5E4030', herbe=hexton('herbe', 1.2))
 
     def peint(P):
         n = np.sin(P[:, 0] * 17 + P[:, 2] * 9) + 0.5 * np.sin(P[:, 0] * 43)
@@ -27,4 +27,5 @@ def decrire():
         o.forme(E(f'coiffe{i}', None, V(x + lx / 2, DESSUS_BOUE - 0.05, rng.uniform(-0.04, 0.02)), V(lx / 2 + 0.04, 0.05, 0.17), paint=peint, maille=0.4))
         x += lx
         i += 1
+    o.info['luisant'] = 0.4            # encore mouillée, comme sur la feuille (barrage_boue)
     return o

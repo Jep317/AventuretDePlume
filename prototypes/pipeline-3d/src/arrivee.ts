@@ -40,6 +40,7 @@ import { avance, enRoute, type Trajet } from './envolee'
 import { GRAND, PETIT, Sautiller, Vivant, dureeSaut, sauter, vivre, type FormeSaut } from './vie'
 import { Voix } from './voix'
 import { Ambiance } from './ambiance'
+import { Droles } from './drole'
 import { EnVol, PapiersAuVent } from './voler'
 import './page.css'
 import './tri.css'
@@ -837,7 +838,7 @@ const decorDe = (nom: string): ObjetLieu | undefined => {
 const VERS_POSTE = 'village.place'          // le chemin du quai qui monte au village, où est la poste
 let touche: ((t: Touchable) => void) | null = null
 
-/** L'enfant touche le panneau ou la rue ; Plume y va en petits sauts ; fondu. */
+/** L'enfant touche le panneau ou la rue ; Plume y va en voletant ; fondu. */
 async function versLaPoste(n: number): Promise<void> {
   etape = 'chemin'
   P.humeur = { content: 1 }
@@ -854,7 +855,8 @@ async function versLaPoste(n: number): Promise<void> {
   etape = 'depart'
   noter("l'enfant a touché le chemin de la poste")
   P.regard = () => plume.racine.position.clone().add(new Vector3(2, 0.6, 0))
-  await deplacer(P, { s: enRoute(cheminDe(t, plume.racine.position), plume, viePlume, { vole: true, f: PETIT, pause: 0.08 }), t: 0 })
+  // Elle passe entre le poteau et les paniers en voletant, pour aller vite (Jérémie, 22/12) ; sans ailes, des sauts vifs.
+  await deplacer(P, { s: enRoute(cheminDe(t, plume.racine.position, 0.45), plume, viePlume, { vole: true, maniere: 'voleter', bas: 0.45 }), t: 0 })
   encore(n)
   await fondu(1)
   encore(n)
@@ -868,13 +870,16 @@ const versRayon = (e: PointerEvent) => {
   const r = canvas.getBoundingClientRect()
   rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
 }
+/** Margot, à toucher pour rire quand elle est posée (src/drole.ts). */
+const droles = new Droles(() => (vieMargot.libre ? [['margot', { b: margot, vie: vieMargot }]] : []))
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
   const n = nav.survoler(touche ? rayon : null)
   const fa = farces.survoler(!n && farcesLibres() ? rayon : null)
-  canvas.style.cursor = n || fa ? 'pointer' : ''
+  const d = !n && !fa && farcesLibres() && droles.survoler(rayon)
+  canvas.style.cursor = n || fa || d ? 'pointer' : ''
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); farces.survoler(null); canvas.style.cursor = '' })
 canvas.addEventListener('pointerup', (e) => {
@@ -886,7 +891,12 @@ canvas.addEventListener('pointerup', (e) => {
     const fa = farcesLibres() ? farces.toucher(rayon) : null
     if (fa) return noter(`farce : ${fa}`)
     t = touche ? nav.aCote(rayon) : null           // le doigt juste à côté de ce que l'histoire attend
-    if (!t) return
+    if (!t) {
+      // Margot touchée pour rire (src/drole.ts), quand elle est posée.
+      const r = farcesLibres() ? droles.toucher(rayon) : null
+      if (r) void dire(r.qui, r.texte)
+      return
+    }
   }
   const f = touche!
   touche = null
@@ -956,6 +966,8 @@ window.arrivee = {
   son: () => son.etat(),
   etat: () => ({ etape, scene, moment: attente?.moment.id ?? null, rang: attente?.rang ?? null, pas: attente?.pas.t ?? null, lecture, joues: { ...(etat?.joues ?? {}) }, fin: !$('#fin').hidden, lettreVisible: lettre.racine.visible, texte: $('#texte-lettre').textContent, parle: voix.parle?.qui ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, temps: horloge }),
   camera: (v: number[]) => R.cadrer(v),
+  /** La lettre montrée tout de suite, vue de près (outils/lettre-tenues.cjs) : ce qui dépasse devant, le geste choisi. */
+  lettreDePres: (texte: string) => { R.renderer.setAnimationLoop(null); scene = 'quai'; montrerScene('quai'); accoste = 1; placerBateau(); plume.racine.position.copy(quai); plume.racine.rotation.set(0, lacetQuai, 0); margot.racine.position.copy(placeMargot); margot.racine.rotation.set(0, lacetMargot, 0); ecrireLettre(texte); const v = vueLettre(); lettre.racine.visible = true; R.cadrer(v); R.renderer.render(R.monde, R.camera); return { ...sortir.devant(), ...sortir.choix, manque: plume.manque.R } },
   // Ce qui se touche maintenant, et où le toucher à l'écran (le robot touche le chemin de la poste comme l'enfant).
   ouverts: () => (touche ? nav.ouverts.map((t) => t.vers) : []),
   ecran: (vers: string) => nav.ecran(vers, R.camera, canvas),

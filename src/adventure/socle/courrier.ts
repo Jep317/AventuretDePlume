@@ -1,5 +1,5 @@
 import { shuffle } from '../noyau/hasard'
-import type { DicteeDuJeu, Surete } from './dictables'
+import { single, type DicteeDuJeu, type Surete } from './dictables'
 import { plain, type Decoupage } from './ecritures'
 import { readability, type Socle } from './socle'
 
@@ -26,11 +26,34 @@ export interface LettreDuJour {
   texte: string
 }
 
-/** Une lettre s'ouvre quand toutes ses dictées ont au moins une étoile. */
-export const isOpen = (l: LettreDuJour, etoiles: Record<string, number>) => l.dictees.length > 0 && l.dictees.every((d) => (etoiles[d] ?? 0) >= 1)
+/**
+ * Un colis : rien à lire, une étiquette à écrire. Le personnage du bureau dicte
+ * un des mots du colis (un seul mot, sans espace), le moins sûr d'abord.
+ */
+export interface ColisDuJour {
+  id: string
+  dictees: string[]
+  /** Les mots qui peuvent être dictés pour ce colis. */
+  mots: { dictee: string; mot: string }[]
+}
+
+/** Tout ce qui arrive au courrier : une lettre (un texte à lire) ou un colis (un mot à écrire). */
+export type EnvoiDuJour = LettreDuJour | ColisDuJour
+
+/** Une lettre a un texte ; un colis n'en a pas. */
+export const isParcel = (e: EnvoiDuJour): boolean => !('texte' in e)
+
+/** Le colis d'une dictée : tous ses mots d'un seul tenant peuvent être dictés. */
+export const parcelOf = (id: string, d: DicteeDuJeu): ColisDuJour => ({ id, dictees: [d.id], mots: d.words.filter((w) => single(w.text)).map((w) => ({ dictee: d.id, mot: w.id })) })
+
+/** Étoiles demandées à chaque dictée : une pour lire une lettre, deux pour écrire un mot sous la dictée. */
+export const starsToOpen = (e: EnvoiDuJour) => (isParcel(e) ? 2 : 1)
+
+/** Une lettre s'ouvre quand toutes ses dictées ont au moins une étoile ; un colis, quand elles en ont deux. */
+export const isOpen = (l: EnvoiDuJour, etoiles: Record<string, number>) => l.dictees.length > 0 && l.dictees.every((d) => (etoiles[d] ?? 0) >= starsToOpen(l))
 
 /** La sûreté du mot le moins sûr de la lettre (0 : jamais réussi, 5 : très sûr), puis la moyenne pour départager. */
-export function sureness(l: LettreDuJour, surete: Surete): { min: number; moyenne: number } {
+export function sureness(l: EnvoiDuJour, surete: Surete): { min: number; moyenne: number } {
   const notes = l.mots.map((m) => surete[m.dictee]?.[m.mot] ?? 0)
   if (!notes.length) return { min: 0, moyenne: 0 }
   return { min: Math.min(...notes), moyenne: notes.reduce((a, b) => a + b, 0) / notes.length }
@@ -48,20 +71,20 @@ export interface Tournee {
 }
 
 /**
- * Les lettres qui restent à recevoir, dans l'ordre où elles arriveront :
- * ouvertes par les étoiles, pas encore reçues, les mots les moins sûrs d'abord.
+ * Les lettres et les colis qui restent à recevoir, dans l'ordre où ils arriveront :
+ * ouverts par les étoiles, pas encore reçus, les mots les moins sûrs d'abord.
  */
-export function waitingMail(lettres: readonly LettreDuJour[], t: Tournee): LettreDuJour[] {
+export function waitingMail<T extends EnvoiDuJour>(lettres: readonly T[], t: Tournee): T[] {
   const recues = new Set(t.recues ?? [])
   const pretes = lettres.filter((l) => isOpen(l, t.etoiles) && !recues.has(l.id))
   const rang = new Map(shuffle(pretes.map((l) => l.id), t.graine ?? 0, 'courrier-du-jour').map((id, i) => [id, i]))
   const note = new Map(pretes.map((l) => [l.id, sureness(l, t.surete ?? {})]))
-  const de = (l: LettreDuJour) => note.get(l.id) as { min: number; moyenne: number }
+  const de = (l: T) => note.get(l.id) as { min: number; moyenne: number }
   return pretes.sort((a, b) => de(a).min - de(b).min || de(a).moyenne - de(b).moyenne || (rang.get(a.id) ?? 0) - (rang.get(b.id) ?? 0))
 }
 
 /** Le courrier d'aujourd'hui : les `combien` premières lettres qui attendent. Moins s'il en reste moins, aucune s'il n'en reste pas. */
-export const mailOfTheDay = (lettres: readonly LettreDuJour[], t: Tournee, combien = 3): LettreDuJour[] => waitingMail(lettres, t).slice(0, Math.max(0, combien))
+export const mailOfTheDay = <T extends EnvoiDuJour>(lettres: readonly T[], t: Tournee, combien = 3): T[] => waitingMail(lettres, t).slice(0, Math.max(0, combien))
 
 // ─── Une lettre est-elle bien faite ? ───────────────────────────────
 export interface ProblemeLettre {
@@ -86,15 +109,17 @@ export function carries(texte: string, mot: string): boolean {
  * trois dictées qui existent, des mots qui sont bien dans ces dictées, au moins
  * un mot par dictée, et chaque mot annoncé réellement écrit dans le texte.
  */
-export function verifyMail(lettres: readonly LettreDuJour[], dictees: readonly DicteeDuJeu[]): ProblemeLettre[] {
+export function verifyMail(lettres: readonly EnvoiDuJour[], dictees: readonly DicteeDuJeu[]): ProblemeLettre[] {
   const out: ProblemeLettre[] = []
   const parId = new Map(dictees.map((d) => [d.id, d]))
   const vus = new Set<string>()
   for (const l of lettres) {
-    const ou = `lettre ${l.id}`
+    const texte = 'texte' in l ? l.texte : null
+    const colis = texte === null
+    const ou = `${colis ? 'colis' : 'lettre'} ${l.id}`
     if (vus.has(l.id)) out.push({ ou, quoi: 'identifiant déjà pris par une autre lettre' })
     vus.add(l.id)
-    if (!l.texte.trim()) out.push({ ou, quoi: 'texte vide' })
+    if (texte !== null && !texte.trim()) out.push({ ou, quoi: 'texte vide' })
     if (l.dictees.length < 1 || l.dictees.length > 3) out.push({ ou, quoi: `une lettre porte les mots d\u2019une à trois dictées (ici ${l.dictees.length})` })
     if (new Set(l.dictees).size !== l.dictees.length) out.push({ ou, quoi: 'la même dictée est citée deux fois' })
     for (const d of l.dictees) {
@@ -105,7 +130,8 @@ export function verifyMail(lettres: readonly LettreDuJour[], dictees: readonly D
       const mot = parId.get(m.dictee)?.words.find((w) => w.id === m.mot)
       if (!l.dictees.includes(m.dictee)) out.push({ ou, quoi: `le mot ${m.mot} vient de ${m.dictee}, qui n\u2019est pas une dictée de la lettre` })
       else if (!mot) out.push({ ou, quoi: `mot inconnu dans la dictée ${m.dictee} : ${m.mot}` })
-      else if (!carries(l.texte, mot.text)) out.push({ ou, quoi: `« ${mot.text} » n\u2019est pas écrit dans le texte` })
+      else if (colis && !single(mot.text)) out.push({ ou, quoi: `« ${mot.text} » ne tient pas en un seul mot : il ne peut pas être dicté pour une étiquette` })
+      else if (texte !== null && !carries(texte, mot.text)) out.push({ ou, quoi: `« ${mot.text} » n\u2019est pas écrit dans le texte` })
     }
   }
   return out

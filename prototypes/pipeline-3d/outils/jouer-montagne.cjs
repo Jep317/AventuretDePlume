@@ -133,6 +133,20 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
           continue
         }
       }
+      // Le poteau répond aussi : « montagne » dit pourquoi pas maintenant ; puis le bras du chemin voulu fait partir Plume.
+      const bras = async (id) => { let ou = null; for (let i = 0; i < 24 && !ou; i++) { await p.waitForTimeout(250); ou = await c.evaluate((x) => window.scene.ou(x), id) } verifier(ou, `${id} à l'écran`, e); await toucher(ou) }
+      if (!vus.has('poteau')) {
+        vus.add('poteau')
+        await p.waitForTimeout(2500)
+        await photo('halte-poteau')
+        await bras('bras:montagne')
+        await p.waitForFunction(() => window.montagne.etat().journal.some((l) => l.includes('Ce chemin monte tout en haut')), null, { timeout: 20000 })
+        await p.waitForFunction(() => window.montagne.etat().attente === 'choix', null, { timeout: 20000 })
+        const v = e.choix.includes(voulu) ? voulu : e.choix[0]
+        await bras(`bras:${v}`)
+        await p.waitForFunction((x) => window.montagne.etat().journal.some((l) => l.includes(`Plume choisit : ${x} (en touchant`)), v, { timeout: 20000 })
+        continue
+      }
       await p.click(`#choix button[data-id="${e.choix.includes(voulu) ? voulu : e.choix[0]}"]`)
       await p.waitForTimeout(400)
       continue
@@ -191,6 +205,8 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
   verifier(e.lumiere === (obs === 'abime' ? 'guirlande' : 'rose'), 'la lumière selon les miroirs', e)
   verifier(e.vues.includes('montagne-alpage.html') && e.vues.includes('montagne-observatoire.html') && (ordre !== 'alpage' || e.vues.includes('montagne-foret.html')), 'les lieux vus', e)
   verifier(vus.has('luge-touche') && e.vues.includes('montagne-luge.html') && e.vues.at(-1) === 'enquete.html', 'le retour en luge, puis la poste', e)
+  const son = await p.evaluate(() => window.plumeAmbiance.journal)
+  for (const x of ['fond vent', 'fond glisse+vent', 'musique musique-luge', 'musique musique-soir', ...(ordre === 'alpage' ? ['musique flute-pepin'] : []), ...(vus.has('vol') ? ['musique musique-vol'] : [])]) verifier(son.some((l) => l === x || l.startsWith(x + '+')), `le son : « ${x} »`, son)
   const proposes = e.annexes.vus.filter((x) => x.startsWith('propose.')).map((x) => x.slice(8)).sort().join()
   verifier(proposes === (annexes ? 'etoiles,panneaux,pelotes' : ''), `les petits jeux proposés (${proposes})`, e)
   for (const j of annexes ? ['etoiles', 'panneaux', 'pelotes'] : []) verifier(e.journal.filter((l) => l === `jeu annexe : ${j}`).length <= 1, `${j} proposé deux fois`, e)

@@ -140,6 +140,8 @@ function appliquer(): void {
   else if (voie === 'passe') b.montrer(cede ? 'cran-1' : 'avec-passe')
   else b.montrer(cede ? 'ouvert' : 'bas-avec-passe')
   b.inonder(nuit ? 1 : 0.15)
+  // Voie B : le chemin de poutres est sur le barrage (22/12), tant que le barrage tient.
+  M('passerelle').racine.visible = voie === 'B' && !cede
   M('eboulis').racine.visible = cede && voie === 'A'
   M('epaves').racine.visible = cede && voie !== 'A'
   M('laisse').racine.visible = !nuit

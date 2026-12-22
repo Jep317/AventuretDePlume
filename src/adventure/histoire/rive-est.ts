@@ -176,7 +176,16 @@ export const MOMENTS_RIVE_EST: Moment[] = [
       },
       // À relire en jeu (RM).
       { t: 'dit', qui: 'plume', texte: 'Une tempête ! Il faut prévenir Margot !', emotion: { nom: 'peur', force: 2 }, cle: 'RE6' },
-      { t: 'temps', montre: 'Plume siffle ; Margot arrive à tire-d’aile' },
+      // Comment prévenir Margot (Jérémie, 22/12 : « Comment on prévient Margot ? Elle arrive comme ça, pile au bon
+      // moment ? ») : elle est au village ; l'enfant envoie l'hirondelle de l'abri, on la voit partir, puis Margot
+      // arriver de loin. Répliques PROPOSÉES, à relire en jeu.
+      { t: 'dit', qui: 'plume', texte: 'Margot est au village, elle ne m’entend pas. Et si l’hirondelle de l’abri allait la chercher ?', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'RE6a' },
+      { t: 'geste', geste: 'toucher', sur: 'hirondelle', issues: [{ id: 'envoyee', montre: 'l’hirondelle quitte son nid et file vers le village' }] },
+      { t: 'dit', qui: 'plume', texte: 'Vole, petite hirondelle ! Ramène Margot !', emotion: { nom: 'enthousiasme', force: 2 }, cle: 'RE6b' },
+      { t: 'temps', montre: 'le vent souffle ; au loin, vers le village, deux ailes blanches grandissent' },
+      { t: 'dit', qui: 'plume', texte: 'Là-bas ! La voilà !', emotion: { nom: 'joie', force: 2 }, cle: 'RE6c' },
+      { t: 'temps', montre: 'Margot arrive à tire-d’aile ; l’hirondelle rentre au nid' },
+      { t: 'dit', qui: 'plume', texte: 'Margot ! Le baromètre annonce une tempête !', emotion: { nom: 'peur', force: 2 }, cle: 'RE6d' },
       // À relire en jeu (RM).
       { t: 'dit', qui: 'margot', texte: 'Une tempête ? J’y vole ! Tout le monde doit savoir !', emotion: { nom: 'determination', force: 3 }, cle: 'RE7' },
       { t: 'temps', montre: 'Margot file vers le village en criant la nouvelle' },
@@ -234,15 +243,15 @@ export const DEFIS_RIVE_EST: Defi[] = [
     consigne: 'attachee',
     reponse: 'geste',
     mots: ['tempête', 'pluie', 'variable', 'beau', 'Margot'],
-    constantes: ['TEMPÊTE', 'Margot'],
+    constantes: ['tempête', 'Margot'],
     erreurs: ['aiguille lue sur le mot voisin', 'condition « si » (version longue)'],
     versions: {
       // Proposées (RM, 21/12), à relire.
-      P1: { texte: 'Si l’aiguille montre TEMPÊTE, préviens Margot !' },
-      P3: { texte: 'Regarde l’aiguille. Si elle montre TEMPÊTE, préviens vite Margot : elle dira à tout le monde de rentrer.' },
+      P1: { texte: 'Si l’aiguille montre « tempête », préviens Margot !' },
+      P3: { texte: 'Regarde l’aiguille. Si elle montre « tempête », préviens vite Margot : elle dira à tout le monde de rentrer.' },
       P5: {
         texte:
-          'Chaque soir, regarde l’aiguille. Beau temps ou variable : tout va bien. Pluie : prends ton parapluie. Si l’aiguille montre TEMPÊTE, préviens vite Margot : elle dira à tout le village de rentrer.',
+          'Chaque soir, regarde l’aiguille. Beau temps ou variable : tout va bien. Pluie : prends ton parapluie. Si l’aiguille montre « tempête », préviens vite Margot : elle dira à tout le village de rentrer.',
       },
     },
   },

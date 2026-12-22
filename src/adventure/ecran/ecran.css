@@ -22,7 +22,7 @@
 }
 .av-attachee {
   font-family: 'Playwrite FR Trad', cursive;
-  line-height: 2.1;
+  line-height: 2.4;
 }
 .av-imprimerie {
   font-family: 'Andika', system-ui, sans-serif;
@@ -306,6 +306,25 @@
   border-radius: 20px;
   color: var(--ink);
 }
+/* Une lettre reçue : elle se touche pour la relire. */
+.av-lisible {
+  min-height: 44px;
+  background: #fff;
+  border-color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.av-essai {
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--sky);
+  font-size: 0.8rem;
+}
+.av-courrier {
+  margin: 0 0 8px;
+  padding-left: 20px;
+  font-size: 0.9rem;
+}
 
 .av-outils {
   padding: 8px 12px;
@@ -468,7 +487,9 @@
   }
   .av-plein .av-retour,
   .av-plein .av-gagne,
-  .av-plein > .av-note {
+  .av-plein > .av-note,
+  .av-plein > .av-deplie {
+    position: fixed;
     top: 56px;
     left: 50%;
     transform: translateX(-50%);
@@ -574,6 +595,13 @@
     top: 8px;
     width: min(44vw, 520px);
   }
+  /* Sur un petit écran, la bulle couvre parfois ce qui se touche (le casier de tri) : le doigt passe au travers, sauf ses boutons. */
+  .av-plein .av-retour {
+    pointer-events: none;
+  }
+  .av-plein .av-retour button {
+    pointer-events: auto;
+  }
   .av-plein .av-bulle {
     padding: 8px 14px;
     font-size: 1.05rem;
@@ -611,6 +639,16 @@
     flex-wrap: nowrap;
     overflow: hidden;
     white-space: nowrap;
+  }
+  /* Les lettres à relire passent devant : elles restent sous le doigt même quand la sacoche est pleine. */
+  .av-plein .av-sac {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .av-plein .av-lisible {
+    order: -1;
+    min-height: 36px;
+    flex: none;
   }
   .av-plein .av-retour,
   .av-plein .av-gagne,
@@ -734,6 +772,30 @@
 }
 .av-plusieurs {
   scroll-margin-block: 16px;
+}
+/* Une lettre entière (pas un nom sur une enveloppe) : elle prend toute la largeur, pour se lire comme une lettre. */
+.av-plusieurs .av-longue {
+  flex: 1 1 100%;
+  align-items: flex-start;
+  text-align: left;
+}
+.av-longue > span {
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+@media (orientation: landscape) {
+  .av-plein .av-plusieurs:has(.av-longue) {
+    width: min(88vw, 680px);
+    max-height: calc(100dvh - 132px);
+    overflow-y: auto;
+    z-index: 3;
+  }
+  .av-plein .av-sac-titre {
+    order: -2;
+  }
+  .av-plein .av-essai {
+    display: none;
+  }
 }
 
 /* Téléphone couché, lieu sans tableau : ce qu'il faut toucher tient dans l'écran avec ce qu'il faut lire. */

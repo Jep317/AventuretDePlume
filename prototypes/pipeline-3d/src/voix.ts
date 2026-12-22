@@ -110,13 +110,12 @@ export class Voix {
 
   /**
    * Dit une réplique, après celles déjà en file ; la promesse est tenue quand elle est finie.
-   * `consigne` : elle se réentendra au bouton haut-parleur. `loin` : dite de loin (volume bas), pour une dispute qu'on
-   * entend sans la comprendre.
+   * `consigne` : elle se réentendra au bouton haut-parleur.
    */
-  dire(qui: string, texte: string, o: { lireEnsemble?: boolean; consigne?: boolean; loin?: boolean } = {}): Promise<void> {
+  dire(qui: string, texte: string, o: { lireEnsemble?: boolean; consigne?: boolean } = {}): Promise<void> {
     if (o.consigne) this.consigne = { qui, texte }
     const g = this.generation
-    this.file = this.file.then(() => (g === this.generation ? this.direMaintenant(qui, texte, !!o.lireEnsemble, !!o.loin) : undefined))
+    this.file = this.file.then(() => (g === this.generation ? this.direMaintenant(qui, texte, !!o.lireEnsemble) : undefined))
     return this.file
   }
 
@@ -140,22 +139,22 @@ export class Voix {
     a?.tenir()
   }
 
-  private async direMaintenant(qui: string, texte: string, lireEnsemble: boolean, loin = false): Promise<void> {
+  private async direMaintenant(qui: string, texte: string, lireEnsemble: boolean): Promise<void> {
     const g = this.generation
     const enr = !this.o.muet && !lireEnsemble && this.o.permis(texte, lireEnsemble) ? (await chargerEnregistrees())[cleReplique(qui, pourHeros(texte))] : undefined
     if (g !== this.generation) return // coupée pendant le chargement
-    if (enr && (await this.jouer(qui, texte, enr, loin))) return
+    if (enr && (await this.jouer(qui, texte, enr))) return
     if (g !== this.generation) return // coupée avant que le fichier parte
-    return this.synthese(qui, texte, lireEnsemble, loin)
+    return this.synthese(qui, texte, lireEnsemble)
   }
 
   /** Joue le fichier d'une réplique ; rend false (rien n'a été dit) s'il ne se joue pas : la synthèse prend le relais. */
-  private jouer(qui: string, texte: string, enr: Enregistrement, loin: boolean): Promise<boolean> {
+  private jouer(qui: string, texte: string, enr: Enregistrement): Promise<boolean> {
     const parle: Parole = { qui, texte, debut: this.horloge, fin: null }
     const son = lecteur()
     son.onended = son.onerror = null
     son.src = 'voix/' + enr.fichier
-    son.volume = loin ? 0.35 : 1
+    son.volume = 1
     const h = hauteur(qui)
     son.preservesPitch = h === 1
     son.defaultPlaybackRate = son.playbackRate = h
@@ -183,7 +182,7 @@ export class Voix {
     })
   }
 
-  private synthese(qui: string, texte: string, lireEnsemble: boolean, loin: boolean): Promise<void> {
+  private synthese(qui: string, texte: string, lireEnsemble: boolean): Promise<void> {
     const estime = this.estimer(qui, texte, lireEnsemble)
     const parle: Parole = { qui, texte, debut: this.horloge, fin: null }
     this.parle = parle
@@ -203,7 +202,6 @@ export class Voix {
       const v = this.o.reglages[qui] ?? { pitch: 1, rate: 1 }
       u.pitch = v.pitch * hauteur(qui) ** 2
       u.rate = v.rate * (lireEnsemble ? 0.75 : 1)
-      if (loin) u.volume = 0.35
       u.onend = u.onerror = () => { if (this.parle === parle || this.attente?.tenir === fini) fini() }
       speechSynthesis.cancel()
       speechSynthesis.speak(u)

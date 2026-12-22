@@ -42,6 +42,8 @@ export interface Scene {
   arriver?(depuis: string | null): Promise<void>
   /** L'enfant touche l'un des ids ouverts par le moteur (une sortie, une chose) ; Plume y va ; rend l'id. */
   toucher?(ids: string[]): Promise<string>
+  /** Oublier le toucher attendu (l'enfant a pris un bouton écrit). */
+  cesser?(): void
   /** Lire de près l'écrit de `sur` (le texte vient des fiches) ; tenu quand l'enfant a touché « J'ai lu ». */
   lire?(sur: string, texte: string): Promise<void>
   /** Un geste qui rend une valeur (les aiguilles : « 19:00 ») que le moteur juge. */

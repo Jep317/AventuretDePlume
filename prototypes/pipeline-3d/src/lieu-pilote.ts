@@ -14,6 +14,7 @@
 import { Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import type { Camera } from './camera'
 import { Lecture, type Style } from './lire'
+import { insecable } from './etiquette'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable, type Zone } from './navigation'
 import { Personnage } from './personnage'
 import type { PageJeu } from './passage-jeu'
@@ -158,7 +159,7 @@ export class LieuPilote {
     this.pret = true
     return new Promise((ok) => {
       this.touche = async (x) => {
-        this.fermer()
+        this.cesser()
         if (typeof aller === 'function' ? aller(x.vers) : aller) {
           const c = this.o.choses[x.vers]
           if (c?.place) await this.allerA(c.place)
@@ -177,15 +178,16 @@ export class LieuPilote {
         this.ouvertsIci = t
         this.nav.montrer({ ...this.o.lieu, touchables: t }, new Set(t.map((x) => x.vers)), this.objet)
         this.pret = true
-        return new Promise((ok) => (this.touche = suite = (x) => { this.fermer(); ok(x) }))
+        return new Promise((ok) => (this.touche = suite = (x) => { this.cesser(); ok(x) }))
       },
-      fermer: () => this.fermer(),
+      fermer: () => this.cesser(),
       occupee: () => parle || this.enTrainDeLire,
       pause: (oui) => { this.pret = !oui && this.touche === suite },
       noter: () => {},
     }
   }
-  private fermer(): void { this.nav.cacher(); this.pret = false; this.touche = null; this.ouvertsIci = [] }
+  /** L'enfant a choisi autrement (un bouton écrit) : plus rien ne se touche, la promesse de `toucher` est oubliée. */
+  cesser(): void { this.nav.cacher(); this.pret = false; this.touche = null; this.ouvertsIci = [] }
   /** Le robot : où toucher à l'écran pour un id ouvert (pixels de la page). */
   ou(id: string): [number, number] | null {
     const p = this.nav.ecran(id, this.o.R.camera, this.canvas)
@@ -212,7 +214,7 @@ export class LieuPilote {
   async lire(o: Objet | null, nom: string, texte: string, style: Style): Promise<void> {
     this.enLecture = texte
     if (o) await this.lecture.approcher(o, nom, texte, style, 1.4 / VITE)
-    else { this.ecran.texte.textContent = texte; this.ecran.boite.className = `lecture-pres ${style.matiere} ${style.ecriture}`; this.ecran.boite.hidden = false }
+    else { this.ecran.texte.textContent = insecable(texte); this.ecran.boite.className = `lecture-pres ${style.matiere} ${style.ecriture}`; this.ecran.boite.hidden = false }
     await new Promise<void>((r) => (this.aLu = r))
     if (o) await this.lecture.revenir(1.1 / VITE)
     else this.ecran.boite.hidden = true

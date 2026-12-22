@@ -17,6 +17,7 @@
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont), #alpage=protege|abime, #observatoire=protege|abime (la
 // nuit là-haut), #pomme=0 (sans la pomme de Lucie), #version=P1|P3|P5, #muet, #vite (robot),
 // #annexe=etoiles|panneaux|panneaux-observatoire|pelotes (un jeu annexe tout de suite), #ravin (le passage de Caramel), #sans-annexes (aucun habitant ne propose de jeu).
+import { SonDesLieux } from './ambiance-lieux'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { begin, listActions, play, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -52,6 +53,7 @@ import { ctx, H, type VoieNuit } from './nuit-partie'
 import { annexeProposee, annexesIci, boutonIci, ESSAIS, finDeJournee, jouerLaHaut, leRavin, RAVIN, ravinAPresenter, registre, remarquerIci } from './montagne-annexes'
 import { respirer } from './proposer'
 import { Cadres, type Scene } from './pilote'
+import { DEJA_DONNEE, PLUS_HAUT } from './poteau.textes'
 import { octets } from './rendu'
 import { remplirSacoche } from './sacoche'
 import { Voix } from './voix'
@@ -120,7 +122,7 @@ function reglage(lieu: string): Record<string, unknown> {
   if (lieu === 'montagne.alpage') return { moment, bilan: bilan('alpage'), chevrette: etat.faits.chevrette }
   if (lieu === 'montagne.observatoire') return { moment, bilan: bilan('observatoire'), motPorte: texteDe('mot-de-la-porte'), reveille: joue('reveiller-anatole') }
   if (lieu === 'village.poste') return { papiers: auTableau() }
-  return { moment, lieu }
+  return { moment, lieu, poteau: ix.elements.get('poteau')?.cases }
 }
 /** Au tableau d'enquête, le soir : chaque papier de la page, l'indice du moteur, ce qui y est écrit (les fiches). La lettre
  *  violette du matin y est déjà ; Plume rapporte le reste. */
@@ -216,13 +218,16 @@ async function planer(): Promise<void> {
   const vol = scene!.planer!(retour ? 'retour' : 'aller')
   rideau(false)
   attente = 'vol'
+  void son.musique('musique-vol', 0.5)
   await vol
+  void son.musique(null, 0, 3)
   attente = 'occupe'
   enVol = retour
 }
 /** Un pas « temps » (ou ce que montre une issue) : le lieu le met en scène ; le récit s'écrit en petit, sans voix. */
 async function temps(montre: string): Promise<void> {
   noter(`(${montre})`)
+  if (montre.startsWith('une petite flûte')) void son.musique('flute-pepin', 0.5)
   if (montre.startsWith('une luge attend')) await versLaLuge()
   else if (pageCourante === LUGE && scene?.descendre) { attente = 'luge'; await scene.descendre(); attente = 'occupe'; return }
   if (montre.startsWith('Plume se laisse porter')) return planer()
@@ -233,15 +238,20 @@ async function temps(montre: string): Promise<void> {
   await (scene?.temps?.(montre) ?? attendre(1.6))
   $('#recit').hidden = true
 }
-function choisir(options: { id: string; bouton: string }[]): Promise<string> {
-  return new Promise((ok) => {
+/** `image` : ce qui se touche dans l'image et vaut un choix (rend l'id touché) ; le premier des deux gagne. */
+function choisir(options: { id: string; bouton: string }[], image?: () => Promise<string>): Promise<string> {
+  return new Promise((rendre) => {
+    const ok = (id: string) => { $('#choix').hidden = true; if (image) scene?.cesser?.(); rendre(id) }
+    void image?.().then(ok)
     const boite = $('#choix')
     boite.innerHTML = ''
+    // Quand l'image répond aussi, les boutons descendent et ne la voilent pas (Plume et le poteau étaient dessous).
+    boite.classList.toggle('en-bas', !!image)
     for (const o of options) {
       const b = document.createElement('button')
       b.textContent = o.bouton
       b.dataset.id = o.id
-      b.onclick = () => { boite.hidden = true; ok(o.id) }
+      b.onclick = () => ok(o.id)
       boite.append(b)
     }
     boite.hidden = false
@@ -379,18 +389,22 @@ async function attendreToucher(ids: string[]): Promise<string | null> {
 }
 
 /** Le choix que le moteur attend, en boutons écrits ; rend l'option touchée (null : il n'attend pas de choix). `autres` :
- *  des boutons que le moteur ne connaît pas (le train, un jeu annexe) ; `faire` les joue, puis le choix revient. */
-async function demander(autres: () => { id: string; bouton: string }[] = () => [], faire?: (id: string) => Promise<void>): Promise<string | null> {
+ *  des boutons que le moteur ne connaît pas (le train, un jeu annexe) ; `faire` les joue, puis le choix revient.
+ *  `image` : ce qui se touche aussi dans l'image, et l'option (ou l'autre chose à faire) que cela vaut. */
+async function demander(autres: () => { id: string; bouton: string }[] = () => [], faire?: (id: string) => Promise<void>, image?: Record<string, string>): Promise<string | null> {
   const w = waiting(H, etat, ctx)
   if (w?.pas.t !== 'choix') return null
   const options = w.pas.options.filter((o) => !o.si || evalCondition(H, etat, ctx, o.si)).map((o) => ({ id: o.id, bouton: o.bouton ?? o.id }))
   for (;;) {
     const plus = autres()
     attente = 'choix'
-    const id = await choisir([...options, ...plus])
+    const relance = image && setInterval(() => { const c = voix.consigne; if (c && !voix.parle) void voix.dire(c.qui, c.texte) }, (VITE ? 4 : 30) * 1000)
+    const touche = await choisir([...options, ...plus], image && (() => scene!.toucher!(Object.keys(image))))
+    clearInterval(relance)
     attente = 'occupe'
-    noter(`Plume choisit : ${id}`)
-    if (!plus.some((x) => x.id === id)) return id
+    const id = image?.[touche] ?? touche
+    noter(`Plume choisit : ${id}${id === touche ? '' : ` (en touchant ${touche})`}`)
+    if (options.some((x) => x.id === id)) return id
     await faire!(id)
   }
 }
@@ -404,6 +418,11 @@ async function parLaCrete(): Promise<void> {
   await derouler()
 }
 
+/** Le poteau et les chemins de la halte : toucher le bras ou le sentier vaut le bouton écrit (on va à l'alpage par la forêt). */
+const AU_POTEAU: Record<string, string> = {
+  'bras:foret': 'alpage', 'bras:alpage': 'alpage', 'foret.lisiere': 'alpage',
+  'bras:observatoire': 'observatoire', 'montagne.observatoire': 'observatoire', 'bras:montagne': 'plus-haut',
+}
 /** La halte et la lisière : les deux boutons écrits du poteau ; de la lisière, le sentier redescend à la halte. */
 async function aLaHalte(): Promise<boolean> {
   if (etat.lieu === 'foret.lisiere') {
@@ -423,8 +442,10 @@ async function aLaHalte(): Promise<boolean> {
     () => [...(gares.includes('rive-est') ? [{ id: 'train', bouton: BOUTON_TRAIN }] : []), ...[boutonIci(ouEnEstOn()) ?? []].flat()],
     async (autre) => {
       if (autre === 'train') noter(`Plume descend du train : ${await prendreLeTrain({ depuis: 'rive-est', ouvertes: gares, descendre: ['rive-est'], pont: 'repare', vite: VITE, muet: params.has('muet') })}`)
-      else await jouerAnnexe(autre.slice(7))
-    })
+      else if (autre.startsWith('annexe:')) await jouerAnnexe(autre.slice(7))
+      // Un chemin où Plume n'a rien à faire aujourd'hui : elle dit pourquoi, et le choix revient.
+      else { const r = autre === 'plus-haut' ? PLUS_HAUT : DEJA_DONNEE; await dire(r.qui, r.texte) }
+    }, AU_POTEAU)
   if (!id) return true
   const vers = id === 'alpage' ? 'foret.murmures' : 'montagne.observatoire'
   await (scene as Scene & { partir(v: string): Promise<void> }).partir(vers)
@@ -547,8 +568,14 @@ function pleinEcran(): void {
 $('#plein').hidden = !peutPlein
 $('#plein').onclick = () => (document.fullscreenElement ? void document.exitFullscreen() : pleinEcran())
 $('#rejoue-consigne').onclick = () => { const c = voix.consigne; if (c) void voix.dire(c.qui, c.texte) }
+// Ce qu'on entend (src/ambiance-lieux.ts) : le lieu montré ; les patins seulement quand la luge glisse.
+const glisse = () => (scene?.etat?.() as { phase?: string } | undefined)?.phase === 'glisse'
+const son = new SonDesLieux({
+  muet: params.has('muet'), parle: () => !!voix.parle,
+  lieu: () => (pageCourante === LUGE ? (glisse() ? 'montagne.luge' : 'montagne.haut-de-la-luge') : lieuMontre + (soirVenu() ? '@soir' : '')),
+})
 let avantT = performance.now()
-const boucle = () => { const n = performance.now(); voix.image(Math.min(0.2, (n - avantT) / 1000) * (VITE ? 8 : 1)); avantT = n; requestAnimationFrame(boucle) }
+const boucle = () => { const n = performance.now(); son.image(Math.min(0.2, (n - avantT) / 1000)); voix.image(Math.min(0.2, (n - avantT) / 1000) * (VITE ? 8 : 1)); avantT = n; requestAnimationFrame(boucle) }
 requestAnimationFrame(boucle)
 setInterval(() => { const n = performance.now(); if (n - avantT > 150) { voix.image((n - avantT) / 1000 * (VITE ? 8 : 1)); avantT = n } }, 100)
 addEventListener('error', (e) => noter('Erreur : ' + e.message))

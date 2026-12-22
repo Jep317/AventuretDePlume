@@ -12,9 +12,12 @@
 /* Enchaînée dans le lien depuis le début (jouer.html) : la page qui enchaîne tient le retour à l'île et le plein écran. */
 .enchaine #outils #maison, .enchaine #outils #plein { display: none !important; }
 /* … et ses deux ronds sont au même endroit : « Réentendre » se range à leur droite. */
-.enchaine #outils { left: calc(max(12px, env(safe-area-inset-left)) + 112px); }
+.enchaine #outils { left: calc(max(12px, env(safe-area-inset-left)) + 168px); }
 
 /* Le grand plan est ouvert : il tient tout l'écran, et porte lui-même « réentendre » ; les outils reviennent avec la poste. */
 .plan-ouvert #outils { display: none !important; }
 #rouvrir-plan { position: fixed; right: calc(max(12px, env(safe-area-inset-right)) + 124px); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 6; width: 56px; height: 56px; border-radius: 28px; border: 0; padding: 0;
   font-size: 26px; background: #fffaf0; box-shadow: 0 3px 0 #c9a97e, 0 6px 12px rgba(40, 25, 10, 0.3); cursor: pointer; }
+/* Des boutons en bas d'une image qui se touche aussi (la halte du lendemain, montagne.ts). */
+#choix.en-bas { background: none; align-items: flex-end; align-content: flex-end; pointer-events: none; padding-bottom: max(72px, env(safe-area-inset-bottom)); }
+#choix.en-bas button { pointer-events: auto; }

@@ -29,12 +29,18 @@ export function chooseVersion(d: Defi, preferee: Version, objet?: string): Versi
   return ordre.find((v) => textIn(d.versions[v], o) !== undefined) ?? null
 }
 
+/** Clé du texte gardé en toutes lettres dans la partie. */
+export const wholeKey = (cle: string) => `${cle}#texte`
+
 /** Le texte à montrer, sans rien changer : celui déjà montré s'il y en a un, sinon celui du palier. */
 export function textToShow(h: Histoire, etat: Etat, defi: string, preferee: Version, objet?: string): { version: Version; texte: string } | null {
   const d = indexOf(h).defis.get(defi)
   if (!d) throw new Error(`Défi inconnu : ${defi}`)
   const o = perObject(d) ? objet : undefined
   const gardee = etat.textes[textKey(d, objet)] as Version | undefined
+  // Un texte gardé en toutes lettres ne change plus, même si la fiche a été réécrite depuis.
+  const entier = etat.textes[wholeKey(textKey(d, objet))]
+  if (entier !== undefined) return { version: gardee && VERSIONS.includes(gardee) ? gardee : preferee, texte: entier }
   const version = gardee && textIn(d.versions[gardee], o) !== undefined ? gardee : chooseVersion(d, preferee, objet)
   const texte = version ? textIn(d.versions[version], o) : undefined
   return version && texte !== undefined ? { version, texte } : null
@@ -46,6 +52,19 @@ export function freezeText(h: Histoire, etat: Etat, defi: string, preferee: Vers
   if (!d) return
   const montre = textToShow(h, etat, defi, preferee, objet)
   if (montre) etat.textes[textKey(d, objet)] = montre.version
+}
+
+/**
+ * Garde dans la partie le texte lui-même, en toutes lettres (une lettre reçue
+ * ne change plus). Rien n'est gardé tant que le texte n'est pas écrit. Modifie `etat`.
+ */
+export function freezeWhole(h: Histoire, etat: Etat, defi: string, preferee: Version) {
+  const d = indexOf(h).defis.get(defi)
+  if (!d) return
+  const montre = textToShow(h, etat, defi, preferee)
+  if (!montre) return
+  etat.textes[textKey(d)] = montre.version
+  etat.textes[wholeKey(textKey(d))] = montre.texte
 }
 
 // ─── Le mot dicté ───────────────────────────────────────────────────
@@ -64,7 +83,9 @@ export function wordToDictate(h: Histoire, etat: Etat, ctx: Contexte, defi: stri
   if (!isDictation(d)) return null
   const garde = etat.textes[d.id]
   if (garde !== undefined) return garde
-  const mots = ctx.dictables ?? []
+  // Un défi peut ne dicter que certains mots (ceux des dictées d'un colis).
+  const parmi = d.attendu.type === 'ecrire-mot-dicte' ? d.attendu.parmi : undefined
+  const mots = (ctx.dictables ?? []).filter((m) => !parmi || parmi.includes(m))
   const deja = dictated(h, etat)
   return mots.find((m) => !deja.includes(m)) ?? mots[0] ?? null
 }

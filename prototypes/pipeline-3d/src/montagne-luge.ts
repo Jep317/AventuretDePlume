@@ -5,6 +5,7 @@
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Quaternion, Vector3 } from 'three'
 import { PILOTEE, piloter } from './pilote'
+import { musiqueIci } from './ambiance'
 import { jouerSon } from './farces'
 import { Course, RANGEES, TREMPLIN, type Evenement } from './luge-course'
 import { monterLuge, type Ciel } from './luge-monde'
@@ -165,7 +166,9 @@ async function descendre(): Promise<void> {
   depuis = 0
   boutons(true)
   jouerSon('fiou')
+  musiqueIci('musique-luge', 0.55)
   await quand(() => phase === 'arrivee' && depuis > 3.4)
+  musiqueIci(null, 0, 3)
 }
 
 remettre(params.has('jour') ? 'jour' : 'soir')

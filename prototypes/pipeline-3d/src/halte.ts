@@ -51,7 +51,7 @@ const ESSAI: [string, string, string, Style][] = [
   ['station', 'mot.pluie', 'pluie', { matiere: 'pierre', ecriture: 'imprimerie' }],
   ['station', 'mot.variable', 'variable', { matiere: 'pierre', ecriture: 'imprimerie' }],
   ['station', 'mot.beau', 'beau temps', { matiere: 'pierre', ecriture: 'imprimerie' }],
-  ['station', 'mot', 'Si l\'aiguille montre TEMPÊTE, préviens Margot !', { matiere: 'papier', ecriture: 'attachee' }],
+  ['station', 'mot', 'Si l\'aiguille montre « tempête », préviens Margot !', { matiere: 'papier', ecriture: 'attachee' }],
   ['butoir', 'panneau', 'Fin de la ligne. La suite, à pied !', { matiere: 'bois', ecriture: 'imprimerie' }],
 ]
 const ecrits: Mesh[] = []

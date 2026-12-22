@@ -78,6 +78,9 @@ Object.entries(PONT_TROIS_VOIES.PLACES_DU_BARRAGE).forEach(([x, place], k) => {
   if (k === 1) garder('pont-B-2-couches', 'pont.html', poser(H, e), { ici: 'riviere.hutte', crans: 2, pret: true }, { ou: 'B', fagots: saules })
 })
 garder('pont-B-passerelle', 'pont.html', poser(H, e), { ici: 'riviere.hutte', passerelle: true, ouverts: ['passerelle'], pret: true }, { ou: 'B', fagots: saules })
+// De l'autre côté du barrage (22/12) : Plume y reste ; et une partie gardée avant la correction, ramenée au moulin.
+garder('pont-B-traverse', 'pont.html', aller(H, aller(H, poser(H, e), 'riviere.rive-ouest'), 'riviere.rive-est'), { ici: 'riviere.hutte', lieu: 'riviere.rive-est', pret: true }, { ou: 'rive', fagots: saules, aLEst: true, butDit: true })
+garder('pont-B-au-moulin', 'pont.html', aller(H, poser(H, e), 'riviere.rive-ouest'), { ici: 'riviere.rive-ouest', ouvertsAvec: 'chemin:est', pret: true }, { ou: 'rive', fagots: saules, butDit: true })
 e = faire(H, aller(H, dispute, 'riviere.berge-aux-saules'), 'berge-aux-saules')
 e = faire(H, faire(H, e, 'poser-un-tronc', 'pose'), 'poser-un-tronc', 'pose')
 garder('pont-C-2-troncs', 'pont.html', poser(H, e), { lieu: 'riviere.berge-aux-saules', troncs: 2, pret: true }, { ou: 'C' })
