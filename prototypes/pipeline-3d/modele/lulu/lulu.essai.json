@@ -1,7 +1,7 @@
 {
  "personnage": "lulu",
  "pieces": [],
- "points": 27066,
+ "points": 28742,
  "jointes": [],
  "lignes": [
   {
@@ -122,7 +122,7 @@
    "quoi": "mouvement « rire »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.003251295295491302
+   "pliure": 0
   },
   {
    "quoi": "mouvement « eternuer »",
@@ -143,6 +143,12 @@
    "pliure": 0
   },
   {
+   "quoi": "expression « ravi »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
    "quoi": "expression « surpris »",
    "propre": true,
    "endroits": [],
@@ -156,6 +162,12 @@
   },
   {
    "quoi": "expression « fache »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « peur »",
    "propre": true,
    "endroits": [],
    "pliure": 0

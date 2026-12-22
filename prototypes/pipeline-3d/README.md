@@ -3875,3 +3875,12 @@ beard <nom>`, puis `outils/vestiaire.ts apercus/prologue <nom>` ; liste `RETAILL
 
 **Reste** : les mascottes du jeu des exercices (`public/trois`) ont leurs propres modèles (158bvb 8c0f1db, avec leurs
 teintes) et gardent l'ancien visage.
+
+- **La base rongeur (17 personnages : souris, loirs, mulots, écureuils, chèvres, taupe, hérisson, marmotte ; essai du 22/12, validé par Jérémie et mis dans le jeu le même jour)** : `rongeur(…, bouche=dict(…))` ; `vrai=False` redonne l'ancien trait peint. Un personnage ne règle que ses écarts (`bouche=dict(y, largeur, voile, levre…)`, voir Bérénice). Planche d'images, toutes les émotions d'un coup : `outils/planche-visages.cjs`. La page avant / après (`PAGES=comparer-visages npx vite build`) compare `modele/<nom>` à un modèle d'essai `modele/<nom>vrai` (retirés une fois validés). Après une refabrication : `outils/peau-de-nuit.py` (Bérénice) et `outils/portraits.cjs` (portraits des aides).
+  - Petites têtes : `Bouche(echelle=…)` (la tête de Barnabé vaut 1) met à l'échelle les épaisseurs en mètres ; sans elle, la bouche d'un bébé mulot se remplit.
+  - `net=True` : l'intérieur de la bouche se déplie à part de la peau (sinon une tache sombre à la commissure : deux bouts de peau sur la même image). `p.depliage = 66` évite le même défaut ailleurs (oreilles de Chevrette).
+  - `pointu=1` : en dessous, une ride verticale se creuse sous chaque coin de la bouche.
+  - `p.raides = dict(truffe=…)` : les retouches ne déforment pas la truffe, trop proche de la bouche sur un petit museau.
+  - Le regard TRISTE : `paupiere=dict(peine=(nez, tempe))`, l'inverse de `fronce`, expression `peine=0..1`. Des paupières simplement baissées font un air endormi ou moqueur.
+  - Deux incisives : `dents=dict(large=0.3, fente=…)`. La confiture de Lino passe du rouge à l'abricot : près d'une bouche ouverte, le rouge ressemble à une blessure.
+  - Un sourcil relevé (`sourcil_haut`) doit aussi reculer (le front est rond), sinon il se détache et disparaît (l'ancien Lino n'en avait qu'un).
