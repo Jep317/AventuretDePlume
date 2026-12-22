@@ -6122,5 +6122,131 @@
    "force": 1,
    "nuance": "digne"
   }
+ },
+ "b365db94": {
+  "qui": "plume",
+  "texte": "D’abord, je choisis une lettre dans ma sacoche.",
+  "fichier": "b365db94.mp3",
+  "sim": 1.0,
+  "entendu": "D'abord, je choisis une lettre dans ma sacoche.",
+  "duree": 3.0,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "1399e3a0": {
+  "qui": "plume",
+  "texte": "Je lis l’adresse, puis je touche le même mot sur le poteau.",
+  "fichier": "1399e3a0.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis l'adresse, puis je touche le même mot sur le poteau.",
+  "duree": 3.16,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ceae132d": {
+  "qui": "plume",
+  "texte": "Ce n’est pas le même mot. Je relis l’adresse.",
+  "fichier": "ceae132d.mp3",
+  "sim": 0.91,
+  "entendu": "Ce n'est pas le même mot. Je reis l'adresse.",
+  "duree": 3.64,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "978f1ba9": {
+  "qui": "plume",
+  "texte": "C’est par là ! Je retiens ce chemin.",
+  "fichier": "978f1ba9.mp3",
+  "sim": 0.88,
+  "entendu": "C'est par là. Je retire ce chemin.",
+  "duree": 3.92,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "ea4ffbe1": {
+  "qui": "plume",
+  "texte": "Et mon autre lettre ? Je cherche son chemin aussi.",
+  "fichier": "ea4ffbe1.mp3",
+  "sim": 1.0,
+  "entendu": "Et mon autre lettre, je cherche son chemin aussi.",
+  "duree": 3.04,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "1c45c6e2": {
+  "qui": "plume",
+  "texte": "C’est trop loin pour ce soir. J’irai un autre jour.",
+  "fichier": "1c45c6e2.mp3",
+  "sim": 0.88,
+  "entendu": "C'est trop loin pour ce soir. J'y vais un autre jour.",
+  "duree": 2.88,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "1130b8cd": {
+  "qui": "plume",
+  "texte": "Et maintenant, je fais quoi ?",
+  "fichier": "1130b8cd.mp3",
+  "sim": 1.0,
+  "entendu": "Et maintenant, je fais quoi ?",
+  "duree": 3.16,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "1b6af38f": {
+  "qui": "plume",
+  "texte": "Je peux regarder dans la longue-vue.",
+  "fichier": "1b6af38f.mp3",
+  "sim": 1.0,
+  "entendu": "Je peux regarder dans la longue vue.",
+  "duree": 3.44,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d7276760": {
+  "qui": "plume",
+  "texte": "Je peux faire un tour de petit train.",
+  "fichier": "d7276760.mp3",
+  "sim": 1.0,
+  "entendu": "Je peux faire un tour de petit train.",
+  "duree": 3.72,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }
