@@ -1459,7 +1459,7 @@ animations cliquables juste pour le plaisir. » Atelier : `atelier/objets/_greni
   qui se balance, tour de cubes qui s'écroule et se remonte ; et la poussière qui danse dans le rayon de la lucarne.
   Même façon que l'aire de jeux de la rue : « depuis quand on l'a touché » → une pose, puis retour au repos.
 - **Ne pas gêner le puzzle** : la page cherche d'abord ce que le moteur ouvre (`nav.toucher`) ; la farce seulement si
-  rien n'a été pris, même pendant qu'on parle, jamais dans le noir. Rien ne brille au repos ; à la souris, survol léger.
+  rien n'a été pris, jamais dans le noir (depuis le lot F0 : ni pendant une réplique, voir « Les farces au toucher »). Rien ne brille au repos ; à la souris, survol léger.
   Piège trouvé par le robot : une farce posée près de la trappe ou d'un morceau est « volée » par sa boîte de toucher
   (le rayon traverse la boîte agrandie) : la toupie a dû s'éloigner. Garder 30 cm entre une farce et ce qui se touche
   pour le jeu, et la tester au robot.
@@ -2033,3 +2033,44 @@ dort. Les grottes sont de la tranche 3 : l'état est fabriqué avec l'histoire e
   puis la passe) ; essai sans navigateur : `npx tsx outils/essai-apres-tempete.ts`. Le robot attend jusqu'à 5 min le
   chargement de la page (22,5 Mo, lent dans le conteneur).
 - Répliques NR1-NR6 et mots des aides des dessins : PROPOSÉS (TM), à relire en jeu. Dessins : à valider par Jérémie.
+
+### Les farces au toucher, dans tous les tableaux (lot F0, 22/12)
+
+Demande de Jérémie (21/12) : « sous tous les tableaux rajouter des éléments optionnels cliquables d'animation
+marrante ». Le grenier (21/12) puis l'aire de jeux de la rue : deuxième fois, donc commun. `src/farces.ts`.
+
+- **Déclarer, pas coder** : une farce s'écrit dans le fichier de décor du lieu, à côté de `decor` et `sorties` :
+  `"farces": [{ "id": "ballon", "anim": "rebondir" }]`. Champs : `anim` (commune ou propre au lieu), `objets` (ce
+  qu'on touche ; défaut : ce qui bouge), `bouge` (défaut : `id` ; ses parties sont `<bouge>.<nom>` : `coffre.couvercle`,
+  `moineau.g`), `duree`, `rejouable` (faux : une seule fois), `son` (ou `false`), `r` (réglages de l'anim), `pres`
+  (voir plus bas). L'objet lui-même s'ajoute au `decor` comme les autres ; on n'en déplace aucun.
+- **Animations communes** (`ANIMS`, réglages et défauts écrits à chacune) : `secouer`, `sautiller`, `rebondir` (ballon),
+  `culbute` (seau), `tourner` (globe), `basculer` (cheval), `balancer` (lanterne, balançoire, enseigne ; repos et vent),
+  `diable` (couvercle + diable), `nuage` (farine, poussière), `glisser` (toboggan, baguette), `rentrer` (escargot,
+  hérisson ; promenade au repos), `envoler` (moineau, coccinelle ; ailes `g`/`d`), `trou` (coucou, crabe : caché au
+  repos, sort, regarde, rentre), `plouf` (grenouille : saute dans l'eau, éclabousse, revient), `sautEau` (poisson),
+  `bourdonner` (abeille ; ailes), `ricochet` (galet). Une anim propre au lieu se passe à `monterFarces(…, { anims })`
+  (le grenier : araignée, chauve-souris, toupie, cubes, dans `grenier-farces.ts`) ; la deuxième fois, elle va dans ANIMS.
+- **Une anim** : `image(f, u, t)` avec `u` = secondes depuis le toucher. Elle n'est appelée que pendant la farce (et
+  une fois après, pour le repos) : le reste du temps, l'objet suit le décor (`decor.ts` : ce qui flotte tangue).
+  `toujours` pour une anim qui vit au repos (la lanterne se balance, l'escargot se promène). `f.poser(o, d, r)` : le
+  repos, déplacé de `d` (repère du lieu, ou du parent pour un objet accroché), tourné de `r`.
+- **Le verrou commun** : `farcesOuvertes({ parle, defi, geste, noir, ailleurs })` ; chaque page dit son état (une
+  réplique en cours = `voix.parle`, un défi = la lecture à l'écran, un geste = une chose tenue, Plume qui part).
+- **L'utile d'abord** : la page appelle `nav.toucher` (ou son puzzle) d'abord, `farces.toucher` seulement si rien n'a
+  été pris ; au survol pareil. Au doigt (téléphone), rien n'éclaire : les farces se découvrent (oui de Jérémie, 22/12).
+- **Un petit bruit, rien à gagner** (Jérémie, 22/12) : chaque anim a son bruit synthétisé (`SONS` : boing, pouf, plouf,
+  cui, bzz, toc, grince, tic, fiou, flap, ding, roule) ; aucune gemme, aucune voix, personne ne bouge.
+- **30 cm** : `npx tsx outils/farces.ts` monte chaque décor qui a des farces et mesure l'écart entre chaque farce et les
+  cibles utiles (sorties, touchables des fichiers de lieu du même décor, objets UTILES, `utiles` du décor). Sous 30 cm :
+  à reprendre (code 1). Seule exception : une farce déjà là avant la règle, qu'on ne déplace pas, dit `pres` (la raison)
+  et un robot prouve que l'utile garde son toucher (grenier, aire de jeux sous le tilleul). `--detail` les montre.
+- **Brancher une page** (fait : `tournee.ts` pour tous les lieux du village, `pont.ts` au grenier, `village.ts`) :
+  `monterFarces(M, groupe, lireFarces(fichierDecor))` au montage du lieu, `farces.image(horloge, dt)` à chaque image,
+  survol et toucher après la navigation, et pour le robot `farces()`, `ouFarce(nom)`, `poses()` (les objets UTILES).
+- **Robot** : `outils/farces-robot.cjs` (`toucherLesFarces`) touche chaque farce dans l'écran (survol qui éclaire, puis
+  clic ; tapotement au téléphone), vérifie qu'elle part et qu'aucun objet utile n'a bougé. `jouer-tournee.cjs` le fait
+  dans chaque lieu qui a des farces ; `jouer-pont.cjs --voie G` au grenier.
+- **Vérifié sans rien changer à l'écran** : grenier (8 farces × 5 instants) et rue (repos, 3 instants) identiques au
+  pixel près avant et après le passage au commun.
+

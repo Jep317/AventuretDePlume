@@ -44,6 +44,7 @@ import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
 import { Sautiller, VIF, Vivant, vivre } from './vie'
 import { Masque } from './masque'
+import { farcesOuvertes, lireFarces, monterFarces, UTILES, type Farces } from './farces'
 import { Voix } from './voix'
 import { PassageMargot } from './passage-margot'
 import { remplirSacoche } from './sacoche'
@@ -139,7 +140,9 @@ const margot = new PassageMargot(TM.persos.get('margot')!)
 
 // ─── Les décors : montés la première fois qu'on y va, gardés ensuite ─────────────────────────────
 interface Gens { b: Personnage; vie: Vivant }
-interface Decor { groupe: Group; interieur: boolean; objet(nom: string): ObjetLieu | undefined; poses: Pose[]; gens: Map<string, Gens>; T: Tableau }
+interface Decor { groupe: Group; interieur: boolean; objet(nom: string): ObjetLieu | undefined; poses: Pose[]; gens: Map<string, Gens>; T: Tableau
+  /** Les farces du lieu, déclarées dans son fichier de décor (« farces » : src/farces.ts) ; vide s'il n'en a pas. */
+  farces: Farces }
 const decors = new Map<string, Decor>()
 // Un seul village (lot H, scene/village.json) : depuis la place on voit la vraie rue de Mirabou (son virage vers la
 // gare, l'aire de jeux), et depuis la rue la place. Le lieu où l'on est reste à l'origine (ses vues, ses chemins, la
@@ -159,6 +162,8 @@ const parNom = (T: Tableau, poses: Pose[]) => (nom: string): ObjetLieu | undefin
   const o = T.meubles.get(nom) ?? T.objets.get(nom) ?? poses.find((p) => p.d.objet === nom)?.o
   return o && { racine: o.racine, zones: o.fiche.zones, places: o.fiche.places }
 }
+/** Les farces d'un lieu (lot F0) : celles que déclare son fichier de décor, montées dans son groupe. */
+const farcesDe = (T: Tableau, g: Group, fichier: unknown) => monterFarces((id) => T.meubles.get(id) ?? T.objets.get(id), g, lireFarces(fichier))
 /** Les habitants du lieu (ceux qui sont fabriqués), à leur place. */
 const habitants = (cle: string) => (HABITANTS[cle] ?? []).filter((h) => fabrique(h.id)).map((h) => ({ ...h, modele: h.id }))
 /** Ce que chacun fait de lui-même, de temps en temps (vie.ts) : Milo ne tient pas en place, Hector est posé. */
@@ -201,7 +206,7 @@ async function monterDecor(cle: string): Promise<Decor> {
     mot.visible = false
     mot.castShadow = true
     g.add(mot)
-    return { groupe: g, interieur: true, objet: (n) => (n === 'mot' ? { racine: mot } : parNom(T, poses)(n)), poses, gens: gensDe(T), T }
+    return { groupe: g, interieur: true, objet: (n) => (n === 'mot' ? { racine: mot } : parNom(T, poses)(n)), poses, gens: gensDe(T), T, farces: farcesDe(T, g, fichierDecor('poste')) }
   }
   if (cle === 'quai') {
     // Le quai (scene/quai.json, sans la lettre ni Plume) et son décor (lot A), sans l'ouverture en mer.
@@ -213,7 +218,7 @@ async function monterDecor(cle: string): Promise<Decor> {
     const poses = placerDecor(T, DECOR)
     await R.habiller(T, (c) => PNG['../modele/' + c])
     ranger(T, g)
-    return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T }
+    return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T, farces: farcesDe(T, g, fichierDecor('quai')) }
   }
   // Un lieu dehors décrit par son fichier de décor (la place, la rue : lot H) ; la boulangerie a aussi son tableau (lot I).
   const base = cle === 'boulangerie' ? ((await import('../scene/boulangerie.json')).default as unknown as DefTableau) : { nom: cle, meubles: [], objets: [], personnages: [], jeu: 0.002 }
@@ -225,7 +230,7 @@ async function monterDecor(cle: string): Promise<Decor> {
   // Les noms des boîtes, les enseignes, les bras du poteau (fiches).
   ecrire(R.renderer, (id) => T.meubles.get(id))
   ranger(T, g)
-  return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T }
+  return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T, farces: farcesDe(T, g, fichierDecor(cle)) }
 }
 async function decorDe(lieu: string): Promise<Decor> {
   const cle = cleDe(lieu)
@@ -858,19 +863,29 @@ const versRayon = (e: PointerEvent) => {
   const r = canvas.getBoundingClientRect()
   return rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
 }
+// Les farces (lot F0, src/farces.ts) : ce que la navigation ne prend pas peut faire une farce, pour le plaisir ; le
+// verrou commun : jamais pendant une réplique, un défi (la lecture), quand Plume part ou vole, ni dans le noir.
+const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: !$('#lecture').hidden, geste: !!trajet || !!vol, noir })
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
-  canvas.style.cursor = nav.survoler(pret && touche ? rayon : null) ? 'pointer' : ''
+  const n = nav.survoler(pret && touche ? rayon : null)
+  const f = !!decor?.farces.survoler(!n && farcesLibres() ? rayon : null)
+  canvas.style.cursor = n || f ? 'pointer' : ''
 })
-canvas.addEventListener('pointerleave', () => { nav.survoler(null); canvas.style.cursor = '' })
+canvas.addEventListener('pointerleave', () => { nav.survoler(null); decor?.farces.survoler(null); canvas.style.cursor = '' })
 canvas.addEventListener('pointerup', (e) => {
-  if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8 || !pret || !touche) return
+  if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   const r = canvas.getBoundingClientRect()
   rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
-  const t = nav.toucher(rayon)
-  if (!t) return
-  const f = touche
+  // L'utile d'abord (ce que l'histoire attend) ; la farce seulement si le doigt n'a rien trouvé.
+  const t = pret && touche ? nav.toucher(rayon) : null
+  if (!t) {
+    const fa = farcesLibres() ? decor?.farces.toucher(rayon) : null
+    if (fa) noter(`farce : ${fa}`)
+    return
+  }
+  const f = touche!
   touche = null
   pret = false
   f(t)
@@ -924,6 +939,7 @@ function image(dt: number): void {
     vivre(g.b, g.vie, { t: horloge, regard: tete(plume), ecoute: !!voix.parle, humeur: humeurs.get(id) ?? { content: 0.4 }, bouche: voix.bouche(id, g.b.fiche.parole?.rythme, Personnage.parole) })
   }
   if (decor) animerDecor(decor.poses, horloge)
+  for (const d of decors.values()) d.farces.image(horloge, dt)
   // Les drapeaux des boîtes livrées se lèvent doucement.
   for (const [p, k] of drapeaux) {
     const u = Math.min(k, ((p as unknown as { k?: number }).k ?? 0) + dt * 1.5)
@@ -961,6 +977,11 @@ window.tournee = {
   rendre: () => R.renderer.render(R.monde, R.camera),
   // Pour juger un lieu à l'œil (vue de haut, de côté) : la caméra posée ailleurs, une image (la page figée d'abord).
   regarder: (px: number, py: number, pz: number, tx: number, ty: number, tz: number) => { R.camera.position.set(px, py, pz); R.camera.lookAt(tx, ty, tz); R.camera.updateMatrixWorld(); R.renderer.render(R.monde, R.camera) },
+  /** Les farces du lieu (lot F0) : leurs noms, celles qui ont été jouées, où toucher chacune à l'écran. */
+  farces: () => ({ noms: [...(decor?.farces.noms ?? [])], jouees: decor?.farces.jouees() ?? [], ouvertes: farcesLibres() }),
+  ouFarce: (nom: string) => { const m = decor?.farces.milieu(nom); if (!m) return null; const p = m.project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
+  /** Les objets utiles du lieu (UTILES : lettres, boîtes, poteau…) et leur place, pour vérifier qu'une farce n'en déplace aucun. */
+  poses: () => Object.fromEntries([...(decor?.T.meubles ?? []), ...(decor?.T.objets ?? [])].filter(([id]) => UTILES.test(id)).map(([id, o]) => { const p = o.racine.getWorldPosition(new Vector3()); return [id, [p.x, p.y, p.z].map((v) => Math.round(v * 1000) / 1000).join(',')] })),
   ouEst: (nom: string) => { const o = decor?.objet(nom)?.racine; if (!o) return null; const p = o.getWorldPosition(new Vector3()); return { x: p.x, y: p.y, z: p.z, parent: o.parent?.name ?? o.parent?.type, visible: o.visible } },
 
 }

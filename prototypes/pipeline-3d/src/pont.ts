@@ -41,6 +41,7 @@ import { plaque } from './etiquette'
 import { monterHutte } from './hutte-monde'
 import { ecrireMots, monterGrenierJeu } from './grenier'
 import { PENOMBRE } from './grenier-monde'
+import { farcesOuvertes as farcesOuvertesCommun } from './farces'
 import { ChantierDuBarrage, ELEMENTS, MEUBLES_CHANTIER, type Element as ElementBarrage } from './barrage-plan'
 import { CHANTIER, type EtatBarrage, type PlaceChantier } from './barrage'
 import { Lecture, ecrire, POLICES, type Style } from './lire'
@@ -1755,9 +1756,9 @@ const rayon = new Raycaster()
 let appui: { x: number; y: number } | null = null
 const versRayon = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera) }
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
-// Au grenier, ce que le puzzle ne prend pas peut faire une farce (le bric-à-brac, juste pour le plaisir), même pendant
-// qu'on parle ; jamais dans le noir d'un changement de lieu.
-const farcesOuvertes = () => ici === 'riviere.grenier' && noir < 0.5
+// Au grenier, ce que le puzzle ne prend pas peut faire une farce (le bric-à-brac, juste pour le plaisir) ; le verrou
+// commun (src/farces.ts) : jamais pendant une réplique, un défi (lire de près), un geste (un morceau tenu), dans le noir.
+const farcesOuvertes = () => farcesOuvertesCommun({ ailleurs: ici !== 'riviere.grenier', noir, parle: !!voix.parle, defi: !!aLu || !$('#lecture-pres').hidden, geste: !!tenu || !!maintenu || !!noeud })
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)

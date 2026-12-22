@@ -2,11 +2,13 @@
 // et se promène EN TOUCHANT L'ÉCRAN là où la porte, le bras du poteau, le chemin ou le bateau sont dessinés (aucun
 // appel direct au moteur). Il vérifie à chaque pas : ce qui se touche est ce que le moteur ouvre (monde.ts), rien ne
 // brille au repos et le survol de la souris éclaire, Plume arrive dans le bon lieu, aucune erreur. Puis « le choix du soir » : les deux options dans
-// l'image, « se promener » touché, arrivée sur la place. Captures dans le dossier donné.
+// l'image, « se promener » touché, arrivée sur la place. Dans chaque lieu qui a des farces (lot F0), il les touche toutes
+// (outils/farces-robot.cjs). Captures dans le dossier donné.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-tournee.cjs [--captures dossier] [--taille 1280x720 | --pixel7 (couché)] [--vite 4]
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
+const { toucherLesFarces } = require('./farces-robot.cjs')
 
 const args = process.argv.slice(2)
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
@@ -67,6 +69,7 @@ const TOUR = [
   let e = await verifier('village.poste')
   await capture('poste')
   bilan.push(`poste : ${e.ouverts.join(', ')} ; rien ne brille au repos, le survol éclaire`)
+  const farcesVues = new Set()
   for (const vers of TOUR) {
     const de = e.lieu
     await toucher(vers)
@@ -76,6 +79,13 @@ const TOUR = [
     e = await verifier(vers === 'dormir' ? 'village.place' : vers)
     await capture(e.lieu.split('.')[1] + (vers === 'dormir' ? '-lendemain' : ''))
     bilan.push(`${de} → ${vers} : ${e.lieu} (jour ${e.jour}, ${e.moment}) ; touchable : ${e.ouverts.join(', ')}`)
+    // Les farces (lot F0) : la première fois dans un lieu qui en a, chacune se touche, part, et ne déplace rien d'utile ;
+    // puis la navigation marche toujours (le pas suivant du tour).
+    if (!farcesVues.has(e.lieu) && (await p.evaluate(() => window.tournee.farces().noms.length))) {
+      farcesVues.add(e.lieu)
+      bilan.push(await toucherLesFarces(p, 'tournee', { mobile, capture, lieu: e.lieu.split('.')[1] }))
+      await p.waitForTimeout(1500)
+    }
   }
 
   // Le choix du soir : à la poste, les deux options dans l'image.
