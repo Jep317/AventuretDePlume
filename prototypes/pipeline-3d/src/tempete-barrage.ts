@@ -17,6 +17,7 @@ import { CHANTIER, CRUE, HUTTE } from './barrage'
 import { Camera } from './camera'
 import { monterHutte } from './hutte-monde'
 import { Lanterne } from './lanterne'
+import { equipeDeNuit } from './equipe-nuit'
 import { Meteo } from './meteo'
 import { Emplacements } from './poser'
 import type { Personnage } from './personnage'
@@ -231,7 +232,7 @@ async function caler(place: string): Promise<void> {
 }
 
 // ─── Le temps qu'il fait et la lanterne de Plume (communs, lot TA) ─────────────────────────────────────
-const meteo = new Meteo(R, { cap: 0.4 })
+const meteo = new Meteo(R, { cap: 0.4, lueur: 0.14 })
 meteo.plierDecor(HU.poses)
 meteo.agiter(HU.barrage.eaux)
 const lanterne = new Lanterne(M('lanterne'), { force: 3 })
@@ -259,6 +260,7 @@ const VUES: Record<string, [number[], string]> = {
   branche: [[-3.2, 1.9, 2.2, -0.7, -1.1, -3.94], 'La grosse branche, Firmin et Copeau, Plume et sa lanterne'],
   hutte: [[0.6, 1.4, -1.6, 3.4, 0.1, -6.9], 'La hutte des castors au milieu du lac'],
   aval: [[-4.2, 1.6, 7.6, 0.2, -0.3, 3.2], 'En aval : ce que la rivière a emporté'],
+  equipe: [[-0.9, 1.7, 3.3, -3.6, 0.45, 0.2], 'La nuit de tempête : Plume et son équipe sur la berge'],
 }
 function cadrer(nom: string): void {
   const [v, quoi] = VUES[nom] ?? VUES.large
@@ -267,6 +269,11 @@ function cadrer(nom: string): void {
   $('#quoi').textContent = quoi
   document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((x) => x.classList.toggle('actif', x.dataset.vue === nom))
 }
+
+// ─── L'équipe de la veille (lot CR3) : ceux que l'enfant a posés à la rivière, sur la berge, derrière Plume ─────────────
+// (hors du cadre de la vue « branche », celle du geste : rien ne passe devant Plume et sa lanterne)
+const equipe = equipeDeNuit(R, [{ en: [-3.95, 0.6], lacet: 1.0 }, { en: [-4.4, 1.0], lacet: 1.0 }, { en: [-4.85, 1.4], lacet: 1.0 }, { en: [-5.3, 1.8], lacet: 1.0 }],
+  { lampe: [-3.6, 1.6, 1.1], force: 3.2, portee: 7, sol: (x, z) => HU.sol(x, z), regard: () => plume.versMonde(plume.position('head')) })
 
 // ─── L'image ─────────────────────────────────────────────────────────────────────────────────────────
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
@@ -285,6 +292,7 @@ function image(dt: number): void {
     const regard = id === 'plume' ? (etat.moment === 'nuit' ? M('branche').position : tete(firmin)) : tete(plume)
     vivre(g.b, g.vie, { t: horloge, regard, humeur: etat.moment === 'nuit' ? { surpris: 0.25 } : etat.issue === 'cede' ? { triste: 0.4 } : { content: 0.7 }, fond })
   }
+  equipe.image(horloge, dt)
   meteo.avancer(horloge)
   lanterne.avancer(horloge, Math.min(0.1, Math.max(0, horloge - tLanterne)), meteo)
   tLanterne = horloge
@@ -389,14 +397,20 @@ function zonePlume(): Mesh {
 const pauseH = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000 * (params.has('vite') ? 0.15 : 1)))
 if (PILOTEE) {
   piloter({
-    regler(e) {
+    async regler(e) {
       Object.assign(etat, { voie: e.voie as Voie, moment: e.moment as Moment, issue: e.bilan === 'protege' ? 'tient' : 'cede' })
       tiree = 0
       appliquer()
       cadrer('large')
+      // L'équipe posée à la rivière (lot CR3) : sur la berge, près de Plume. Firmin, lui, est déjà de la scène (dans l'eau,
+      // avec Copeau qui habite là) : la nuit, on ne le voit que s'il a été posé ici.
+      const aides = (e.aides as string[] | undefined) ?? []
+      equipe.regler(etat.moment === 'nuit')
+      if (etat.moment === 'nuit') { firmin.racine.visible = aides.includes('firmin'); await equipe.montrer(aides.filter((a) => a !== 'firmin')) } else firmin.racine.visible = true
     },
     async temps(montre) {
-      if (montre.startsWith('dans la nuit')) { cadrer('large'); await pauseH(2.2) } else await pauseH(1.4)
+      // Le lieu dans la tempête, puis Plume et son équipe de près : on voit qui est venu.
+      if (montre.startsWith('dans la nuit')) { cadrer('large'); await pauseH(2.2); cadrer('equipe'); await pauseH(1.2) } else await pauseH(1.4)
     },
     async geste() {
       // Proposé (à relire) : la consigne du geste.
@@ -416,11 +430,12 @@ if (PILOTEE) {
       for (const c of [firmin, copeau]) nageurs.set(c, 'nager')
       void gens.get('firmin')!.vie.jouer('queue')
       legende(null)
-      await pauseH(1.2)
+      cadrer('equipe')
+      await pauseH(1.4)
       return 'fait'
     },
-    parle(qui) { if (qui && gens.has(qui) && qui !== 'plume') void gens.get(qui)!.vie.jouer('queue', 0.6) },
-    etat: () => ({ ...etat, tiree }),
+    parle(qui) { if (!equipe.parle(qui) && qui && gens.has(qui) && qui !== 'plume') void gens.get(qui)!.vie.jouer('queue', 0.6) },
+    etat: () => ({ ...etat, tiree, equipe: [...equipe.presents, ...(firmin.racine.visible ? ['firmin'] : [])] }),
     ecran: () => aLEcran(zonePlume().position, R.camera, R.renderer.domElement),
   })
 }

@@ -7,9 +7,9 @@ import { octets, rendu } from './rendu'
 import { Tableau, type Ressources } from './tableau'
 
 // Les personnages dont on fait le portrait (le nom du modèle). On en ajoute un ici quand il devient un aide.
-const GLB = import.meta.glob('../modele/{ondine,perle,capitaine,rosalie,hector,augustin,lola,firmin,brindille,noisette,moka,margot,barnabe,plume}/*.glb', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob('../modele/{ondine,perle,capitaine,rosalie,hector,augustin,lola,firmin,brindille,noisette,moka,margot,barnabe,plume}/*.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob('../modele/{ondine,perle,capitaine,rosalie,hector,augustin,lola,firmin,brindille,noisette,moka,margot,barnabe,plume}/*.json', { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob('../modele/{ondine,perle,capitaine,rosalie,hector,augustin,lola,firmin,brindille,noisette,moka,margot,barnabe,plume,berenice}/*.glb', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob('../modele/{ondine,perle,capitaine,rosalie,hector,augustin,lola,firmin,brindille,noisette,moka,margot,barnabe,plume,berenice}/*.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob('../modele/{ondine,perle,capitaine,rosalie,hector,augustin,lola,firmin,brindille,noisette,moka,margot,barnabe,plume,berenice}/*.json', { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 
 const canvas = document.querySelector<HTMLCanvasElement>('#vue')!
@@ -27,7 +27,8 @@ R.monde.background = new Color('#F3E6C8')
 async function portrait(nom: string): Promise<string> {
   const fiche = (await res.fiche(`${nom}/${nom}.json`)) as { tenue?: string[] }
   const T = await Tableau.monter({ nom, meubles: [], objets: [], personnages: [{ id: nom, modele: nom, porte: fiche.tenue ?? [], en: [0, 0], lacet: 0 }], jeu: 0.002 }, res)
-  await R.habiller(T, (c) => PNG['../modele/' + c])
+  // Bérénice : son portrait sert la nuit de tempête, où elle ne porte pas son châle violet (outils/peau-de-nuit.py).
+  await R.habiller(T, (c) => PNG['../modele/' + (c === 'berenice/berenice.png' ? 'berenice/berenice_nuit.png' : c)])
   const b = T.persos.get(nom)!
   b.mouvoir(0)
   b.poserPieds()

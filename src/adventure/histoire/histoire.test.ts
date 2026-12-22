@@ -30,7 +30,9 @@ describe('fiches du prologue et du pont : le vérificateur', () => {
     // la gazette du matin (les deux entrées « nuit de tempête » de la rive est sont écrites).
     // Lot CR4 (22/12) : la première gazette (sa question, sa version longue) et l'accroche après « Là-haut » sont écrites.
     // Lot CR7 (22/12) : les textes des deux lettres de la rive est sont écrits.
-    expect(manques.length).toBe(10)
+    // Le chapitre « Là-haut », lot MM (22/12) : l'accroche du chapitre suivant (le mystère).
+    // La nuit simplifiée, lot CR3 (22/12) : les quatre entrées de la nuit de tempête sont écrites (textes relus 1 à 48, 59 à 62).
+    expect(manques.length).toBe(6)
     for (const m of manques) expect(m.quoi.length).toBeGreaterThan(5)
   })
 
@@ -249,7 +251,7 @@ describe('prêt pour l’écran : les fiches du prologue et du pont', () => {
     expect([s.lieu, s.personnages]).toEqual(['village.poste', ['barnabe']])
     // Lot MM : le tableau d'enquête (absent jusqu'au matin d'après la tempête), le vieux meuble, la 2e lettre violette.
     // Lot TM : le grand plan de l'île (rangé jusqu'à la nuit de tempête) et la porte, d'où l'on part pendant les veilles.
-    expect(s.elements.map((x) => [x.id, x.etat, x.cases.length])).toEqual([['casier-de-tri', 'vide', 6], ['tiroir-du-casier', 'ferme', 0], ['bureau', 'range', 0], ['plan-de-l-ile', 'range', 6], ['porte-de-la-poste', 'porte', 0], ['tableau-d-enquete', 'absent', 3], ['vieux-meuble', 'vieux-meuble', 0], ['lettre-par-terre', 'absente', 0]])
+    expect(s.elements.map((x) => [x.id, x.etat, x.cases.length])).toEqual([['casier-de-tri', 'vide', 6], ['tiroir-du-casier', 'ferme', 0], ['bureau', 'range', 0], ['plan-de-l-ile', 'range', 3], ['porte-de-la-poste', 'porte', 0], ['fenetre-de-la-poste', 'fenetre', 0], ['tableau-d-enquete', 'absent', 3], ['vieux-meuble', 'vieux-meuble', 0], ['lettre-par-terre', 'absente', 0]])
     expect(s.moments).toEqual([{ id: 'trier.l1', ancre: 'casier-de-tri' }, { id: 'colis-de-milo', ancre: 'barnabe' }])
     expect(s.sorties).toEqual([{ vers: 'village.place' }])
   })

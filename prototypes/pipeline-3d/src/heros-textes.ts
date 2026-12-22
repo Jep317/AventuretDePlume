@@ -36,6 +36,7 @@ function phrases(h: string): [string, string][] {
     ['Une chouette est arrivée. Elle porte', `${p.un} est ${f ? 'arrivée. Elle' : 'arrivé. Il'} porte`],
     ['Cinq lettres remises !', `Cinq lettres remises ! ${p.reussi}`],
     ['Grande nouvelle : une chouette porte le courrier ! Elle a déjà', `Grande nouvelle : ${p.un.toLowerCase()} porte le courrier ! ${f ? 'Elle' : 'Il'} a déjà`],
+    ['Cette nuit, une chouette a guidé', `Cette nuit, ${p.un.toLowerCase()} a guidé`],
     ['Il fait trop noir…', `Il fait trop noir… ${p.noir}`],
   ]
   if (p.bonjour) l.push(['Bonjour ! Je m’appelle Plume.', p.bonjour])
@@ -44,7 +45,7 @@ function phrases(h: string): [string, string][] {
   if (!AILES.has(h)) l.push(['Je m’envole !', 'Je saute !'], ['trop lourde pour voler au-dessus de l’eau', 'trop lourde pour sauter par-dessus l’eau'])
   if (h !== 'rubis') l.push(['plein les plumes', 'partout'])
   if (!f) l.push(
-    ['tu es arrivée', 'tu es arrivé'], ['une vraie factrice', 'un vrai facteur'], ['Tiens, petite.', 'Tiens, petit.'], ['Merci, petite.', 'Merci, petit.'], ['jamais allée', 'jamais allé'],
+    ['tu es arrivée', 'tu es arrivé'], ['une vraie factrice', 'un vrai facteur'], ['Tiens, petite.', 'Tiens, petit.'], ['Merci, petite.', 'Merci, petit.'], ['Doucement, petite', 'Doucement, petit'], ['jamais allée', 'jamais allé'],
     ['passe la première', 'passe le premier'], ['Passe la première', 'Passe le premier'],
     ['toute seule', 'tout seul'], ['Je suis toute mouillée', 'Je suis tout mouillé'], ['Plume est sortie', 'Plume est sorti'],
   )

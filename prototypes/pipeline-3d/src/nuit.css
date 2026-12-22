@@ -1,11 +1,11 @@
 @import './bulle.css';
 /* La nuit de tempête (nuit.html) : la page du moteur, posée sur le cadre du lieu. */
-#tri-haut { z-index: 8; }
+#tri-haut { z-index: 12; }   /* au-dessus de l'écran noir et des écrits à lire (la question de Plume sur la gazette) */
 #scene iframe.cache { visibility: hidden; }
 #scene iframe.dort { display: none; }
 #recit-noir { margin: 0; max-width: 560px; color: #d8cfbc; font-style: italic; font-size: clamp(14px, 2.6vmin, 18px); min-height: 1.4em; }
 #choix { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; gap: clamp(10px, 3vmin, 26px); flex-wrap: wrap; background: rgba(10, 14, 28, 0.35); }
-#choix button { font-family: 'Andika', system-ui, sans-serif; font-size: clamp(20px, 4.5vmin, 30px); font-weight: 600; padding: 14px 28px; border: 0; border-radius: 40px;
+#choix button { font-family: 'Andika', system-ui, sans-serif; font-size: clamp(20px, 6.8vh, 30px); font-weight: 600; padding: 14px 28px; border: 0; border-radius: 40px;
   background: #fffaf0; color: #3a2a1a; box-shadow: 0 4px 0 #c9a97e, 0 8px 18px rgba(0, 0, 0, 0.3); cursor: pointer; }
 #journal { display: none; }
 
@@ -13,3 +13,8 @@
 .enchaine #outils #maison, .enchaine #outils #plein { display: none !important; }
 /* … et ses deux ronds sont au même endroit : « Réentendre » se range à leur droite. */
 .enchaine #outils { left: calc(max(12px, env(safe-area-inset-left)) + 112px); }
+
+/* Le grand plan est ouvert : il tient tout l'écran, et porte lui-même « réentendre » ; les outils reviennent avec la poste. */
+.plan-ouvert #outils { display: none !important; }
+#rouvrir-plan { position: fixed; right: calc(max(12px, env(safe-area-inset-right)) + 60px); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 6; width: 56px; height: 56px; border-radius: 28px; border: 0; padding: 0;
+  font-size: 26px; background: #fffaf0; box-shadow: 0 3px 0 #c9a97e, 0 6px 12px rgba(40, 25, 10, 0.3); cursor: pointer; }

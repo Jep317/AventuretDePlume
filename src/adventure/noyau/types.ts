@@ -212,7 +212,8 @@ export type Pas =
    * `emotion` : ce que ressent celui qui parle (visage, geste, voix) ; absent : calme.
    */
   | { t: 'dit'; qui: string; texte: string; parceQue?: boolean; si?: Condition; consigne?: boolean; cle?: string; emotion?: Emotion }
-  | { t: 'defi'; defi: string }
+  /** Un texte à lire. `si` : montré seulement dans ce cas (une nouvelle parmi plusieurs, selon ce qui se passe). */
+  | { t: 'defi'; defi: string; si?: Condition }
   /**
    * Un geste de l'enfant. Chaque geste glissé a un équivalent en deux touchers.
    * `sur` : un élément du décor, ou un personnage (remettre en main propre, là où il se trouve).

@@ -21,8 +21,9 @@ export interface Scene {
   regler(e: Record<string, unknown>): void | Promise<void>
   /** Mettre en scène un pas « temps » du moteur ; tenu quand c'est fini (par défaut : un temps court). */
   temps?(montre: string): Promise<void>
-  /** L'enfant fait le geste demandé sur `sur` (l'ancre du moteur) ; rend l'issue. */
-  geste?(sur: string): Promise<string>
+  /** L'enfant fait le geste demandé sur `sur` (l'ancre du moteur) ; rend l'issue. `texte` : l'écrit à lire pendant le
+   *  geste, s'il y en a un (le nœud d'Ondine) : la page l'écrit en grand. */
+  geste?(sur: string, texte?: string): Promise<string>
   /** Qui parle (null : personne) : la page anime sa bouche ou un petit geste. */
   parle?(qui: string | null): void
   /** L'enfant a-t-il la main (la poste, entre deux veilles) ? Les farces du lieu ne s'ouvrent qu'alors (lot F5 des farces :
@@ -31,6 +32,8 @@ export interface Scene {
   /** Ce que la page du moteur écoute (la poste : un portrait posé, la porte touchée). */
   surPlacer?: (aide: string, lieu: string | null) => boolean
   surPorte?: () => void
+  /** La poste : l'enfant touche le plan du mur (la page du moteur ouvre le grand plan à lire). */
+  surPlan?: () => void
   // Les lieux de plein air (la montée, lot JLM : src/lieu-pilote.ts) :
   /** Plume arrive par la sortie `depuis` (le lieu d'où elle vient), ou paraît à sa place d'attente. */
   arriver?(depuis: string | null): Promise<void>
@@ -68,8 +71,10 @@ export const attendre = (s: number) => new Promise<void>((ok) => setTimeout(ok, 
 
 let boite: HTMLDivElement | null = null
 /** Une petite légende posée en bas de l'image, entre les boutons, pendant un geste (les étapes d'Ondine…) ; null : l'enlever.
- *  En haut, c'est la place de la bulle (bulle.css). */
-export function legende(texte: string | null): void {
+ *  En haut, c'est la place de la bulle (bulle.css).
+ *  `aLire` : c'est un écrit que l'enfant doit lire pendant le geste (le nœud d'Ondine, lot CR3) : en grand (28 points au
+ *  moins sur un téléphone couché, règle du carnet), en haut et au milieu : personne ne parle pendant un geste. */
+export function legende(texte: string | null, aLire = false): void {
   if (!boite) {
     boite = document.createElement('div')
     Object.assign(boite.style, { position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 'max(16px, env(safe-area-inset-bottom))', zIndex: '6', width: 'max-content', maxWidth: 'min(620px, calc(100% - 380px))', pointerEvents: 'none',
@@ -78,6 +83,9 @@ export function legende(texte: string | null): void {
   }
   boite.hidden = !texte
   boite.textContent = texte ?? ''
+  Object.assign(boite.style, aLire
+    ? { font: '600 clamp(20px, 6.8vh, 34px)/1.2 Andika, system-ui, sans-serif', maxWidth: 'min(880px, calc(100% - 24px))', top: 'max(8px, env(safe-area-inset-top))', bottom: 'auto', textWrap: 'balance' }
+    : { font: '600 clamp(14px, 2.4vmin, 18px) Andika, system-ui, sans-serif', maxWidth: 'min(620px, calc(100% - 380px))', top: 'auto', bottom: 'max(16px, env(safe-area-inset-bottom))', textWrap: 'wrap' })
 }
 /** Où est un point du monde à l'écran (pixels de la page), pour le robot. */
 export function aLEcran(p: Vector3, camera: Camera, canvas: HTMLElement): [number, number] {
