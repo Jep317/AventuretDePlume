@@ -14,7 +14,7 @@ export type Vue = 'tout' | 'chambre' | 'jeux' | 'salon' | 'cuisine' | 'arbre' | 
 interface Cadre { c: V3; l: number; h: number; inc: number; tour?: number }
 /** Les cadrages : le point regardé, la largeur et la hauteur à montrer, l'inclinaison. */
 export const VUES: Record<Vue, Cadre> = {
-  tout: { c: [-0.35, 2.75, 0], l: 12.4, h: 7.7, inc: 0.17 },
+  tout: { c: [-0.35, 2.25, 0.8], l: 12.4, h: 8.4, inc: 0.215 },
   chambre: { c: [-1.72, 3.02, -0.1], l: 3.5, h: 2.15, inc: 0.09 },
   jeux: { c: [1.72, 3.02, -0.1], l: 3.5, h: 2.15, inc: 0.09 },
   salon: { c: [-1.72, 0.9, -0.1], l: 3.5, h: 2.15, inc: 0.12 },

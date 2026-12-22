@@ -344,7 +344,7 @@ button {
 }
 .home-row > .map-inner {
   flex: 1 1 auto;
-  max-width: 560px;
+  max-width: 660px;
 }
 /* Sur grand écran, les deux îles se voient ensemble. */
 @media (min-width: 900px) {
@@ -1552,12 +1552,12 @@ button {
   box-shadow: 0 9px 0 #c9b384, 0 14px 12px rgba(40, 50, 30, 0.25);
 }
 .relief .home-house {
-  top: 88px;
-  width: 270px;
-  height: 260px;
+  top: 72px;
+  width: min(310px, 60%);
+  height: 290px;
 }
 .relief .home-friends {
-  top: 372px;
+  top: 432px;
   gap: 0;
 }
 .relief .home-friends > * {
@@ -2735,6 +2735,9 @@ button {
   width: 410px;
   max-width: none;
   min-height: 0;
+}
+.atlas .home-row > .map-inner {
+  width: 500px;
 }
 .atlas .home-house svg,
 .atlas .adventure-dock > svg {
