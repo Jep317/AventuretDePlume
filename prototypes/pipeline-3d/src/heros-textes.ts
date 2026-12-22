@@ -32,6 +32,7 @@ function phrases(h: string): [string, string][] {
   const l: [string, string][] = [
     ['Une chouette facteur ? … Bon. On n’a pas le choix.', `${p.un} facteur ? … Bon. On n’a pas le choix.${p.barnabe ? ' ' + p.barnabe : ''}`],
     ['petite chouette', `${f ? 'petite' : 'petit'} ${p.espece}`],
+    ['Petite chouette', `${f ? 'Petite' : 'Petit'} ${p.espece}`],
     ['Une chouette est arrivée. Elle porte', `${p.un} est ${f ? 'arrivée. Elle' : 'arrivé. Il'} porte`],
     ['Cinq lettres remises !', `Cinq lettres remises ! ${p.reussi}`],
     ['Il fait trop noir…', `Il fait trop noir… ${p.noir}`],
@@ -40,8 +41,9 @@ function phrases(h: string): [string, string][] {
   if (p.ile) l.push(['Oh, qu’elle est jolie !', p.ile])
   // Sans ailes à lui, il saute.
   if (!AILES.has(h)) l.push(['Je m’envole !', 'Je saute !'], ['trop lourde pour voler au-dessus de l’eau', 'trop lourde pour sauter par-dessus l’eau'])
+  if (h !== 'rubis') l.push(['plein les plumes', 'partout'])
   if (!f) l.push(
-    ['tu es arrivée', 'tu es arrivé'], ['une vraie factrice', 'un vrai facteur'], ['Tiens, petite.', 'Tiens, petit.'],
+    ['tu es arrivée', 'tu es arrivé'], ['une vraie factrice', 'un vrai facteur'], ['Tiens, petite.', 'Tiens, petit.'], ['Merci, petite.', 'Merci, petit.'], ['jamais allée', 'jamais allé'],
     ['passe la première', 'passe le premier'], ['Passe la première', 'Passe le premier'],
     ['toute seule', 'tout seul'], ['Je suis toute mouillée', 'Je suis tout mouillé'], ['Plume est sortie', 'Plume est sorti'],
   )

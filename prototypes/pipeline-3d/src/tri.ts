@@ -37,7 +37,8 @@ import { Personnage, Piece, type FichePiece } from './personnage'
 import { montrerVers, Sautiller, tourner, Vivant, vivre } from './vie'
 import { Voix } from './voix'
 import './page.css'
-import { depart, ENCHAINE, signalerFin } from './enchaine'
+import { depart, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import type { Point } from './reprise'
 import './tri.css'
 import './arrivee.css'
 
@@ -309,7 +310,7 @@ let etape = 'entree'
 
 /** Une partie neuve menée par le moteur jusqu'à la sacoche (l'arrivée jouée en coulisse). `#tri` : directement au premier tri. */
 const DEPART = params.has('tri') ? 'trier.l1' : 'la-sacoche'
-async function commencer(): Promise<void> {
+async function commencer(reprise: Point | null = null): Promise<void> {
   const n = ++partie
   voix.couper()
   for (const a of attentes) a.tenir()
@@ -317,7 +318,9 @@ async function commencer(): Promise<void> {
   memoire.clear()
   const s0 = openSession(stock, { compagnon: 'owl', etoiles: {} }, 7)
   seance = jumpToMoment(stock, { ...s0, ctx: { ...s0.ctx, version: VERSION } }, 7, DEPART)
-  etat = seance.etat
+  // Reprise (src/reprise.ts) : la sacoche est portée, des lettres sont déjà dans le casier.
+  const repris = relireEtat(H, reprise)
+  etat = repris ?? seance.etat
   journal.length = 0
   noter(`partie neuve, version ${VERSION} ; le moteur a joué ce qui précède, puis commencé « ${DEPART} »`)
   for (const r of rangees.splice(0)) R.monde.remove(r)
@@ -333,10 +336,21 @@ async function commencer(): Promise<void> {
   trajet = null
   cam.libre = false
   boutonsVue('')
-  const auTri = DEPART !== 'la-sacoche'
+  const auTri = !!repris || DEPART !== 'la-sacoche'
   porterSacoche(auTri)
   lettre.racine.visible = auTri
-  montrerTas(auTri ? tas.length - 1 : tas.length)
+  if (repris) {
+    noter('partie reprise')
+    for (const m of ix.moments.values()) if (m.id.startsWith('trier.') && etat.joues[m.id]) {
+      const g = m.pas.find((p): p is Geste => p.t === 'geste')!
+      poserCases(casesOf(H, g))
+      ecrireLettre(textToShow(H, etat, g.defi!, VERSION, g.objet)?.texte ?? '')
+      const fente = casesVues.find((c) => c.id === expectedCase(H, g))!.fente
+      gestes[fentes.indexOf(fente)].jouer(TEMPS.fin - 0.02)      // la lettre au bout du geste, sans le montrer
+      ranger(fente)
+    }
+  }
+  montrerTas(auTri ? tas.length - 1 - rangees.length : tas.length)
   vieBarnabe.tenir('montrerR', 0)
   plume.racine.position.copy(placePlume)
   lacet = lacetPlume
@@ -355,6 +369,14 @@ async function commencer(): Promise<void> {
   } catch (e) {
     if (!(e instanceof Abandon)) throw e
   }
+}
+
+/** Une copie de la lettre reste dans sa case ; elle dépasse un peu, pour qu'on la voie rangée (le geste la pousse au fond). */
+function ranger(fente: string): void {
+  const copie = lettre.racine.clone(true)
+  copie.position.addScaledVector(casier.priseMonde(fente).entree, -0.045)
+  R.monde.add(copie)
+  rangees.push(copie)
 }
 
 /** L'entrée : le plan large de la pièce, puis Plume arrive par la porte en sautillant jusqu'à sa place. */
@@ -388,6 +410,7 @@ async function avancer(n: number): Promise<void> {
       if (!a || a.type !== 'jouer') return finir(n)
       // Enchaîné : la fin du tri se joue dans la tournée (T1), qui la reprend du début.
       if (ENCHAINE && a.moment === 'fin-du-tri') return finir(n)
+      if (a.moment.startsWith('trier.')) garder(etat)
       noter(`le moteur propose « ${a.moment} » : commencé`)
       etat = begin(H, etat, seance.ctx, a)
       continue
@@ -572,11 +595,7 @@ async function attendreCase(n: number, a: Attente, pas: Geste): Promise<string> 
   await jouerGeste(gestes[fentes.indexOf(c.fente)], TEMPS.vu, TEMPS.fin - 0.02)
   encore(n)
   // La lettre reste dans sa case ; la suivante repartira de la main de Barnabé.
-  // Elle dépasse un peu de la case, pour qu'on la voie rangée (le geste la pousse tout au fond).
-  const copie = lettre.racine.clone(true)
-  copie.position.addScaledVector(casier.priseMonde(c.fente).entree, -0.045)
-  R.monde.add(copie)
-  rangees.push(copie)
+  ranger(c.fente)
   lettre.racine.visible = false
   auRepos()
   void feter('joie', 0.8)
@@ -773,8 +792,7 @@ R.renderer.setAnimationLoop(() => {
   image(dt * VITE)
   R.renderer.render(R.monde, R.camera)
 })
-await depart()
-void commencer()
+void commencer(await depart())
 
 // Pour le robot (outils/jouer-tri.cjs) : ce que la page montre, et où toucher une case à l'écran.
 declare global { interface Window { tri: unknown } }

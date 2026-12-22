@@ -1,0 +1,7 @@
+{
+ "nom": "L'intérieur de la boulangerie de Rosalie (jeu annexe 1, lot JA1)",
+ "regle": "Tout est dans un seul objet (atelier/objets/boulangerie_dedans.py) : la pièce, le comptoir, les assiettes, les places des clients. Les gourmandises et les gens sont mis par src/boutique.ts.",
+ "decor": [
+  { "id": "dedans", "objet": "boulangerie_dedans", "en": [0, 0] }
+ ]
+}

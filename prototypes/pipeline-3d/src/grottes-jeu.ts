@@ -5,8 +5,9 @@
 //      tenu = un coup de cloche ; quand l'enfant s'arrête, le moteur reçoit le nombre de coups (trois / trop / trop-peu) ;
 //      trop peu : seul l'écho répond, on recommence ; trois (ou trop : « Trois, pas quatre ! ») : Mamie Bérénice sort de
 //      l'ombre, prend le rouleau de la corde-guide ; la bouche se touche de nouveau : on entre avec elle ;
-//   D2 la galerie : dans le noir (Penombre), la lumière accompagne Plume ; Mamie, devant, tâte la paroi gauche et
-//      déroule la corde (elle sort au fur et à mesure de ses pas) ; on passe la porte de bois fermée ;
+//   D2 la galerie : dans le noir, à l'écho (22/12) : Mamie passe devant, déroule la corde et sonne sa clochette ; l'onde
+//      de lumière dessine un instant la grotte ; l'enfant touche du côté où elle a sonné et Plume, qui tremble, y va à
+//      petits pas ; de l'autre côté, une flaque (elle se mouille les pattes et revient) ; jamais perdu, jamais pressé ;
 //   D3 le carrefour : « Lis-moi les plaques » ; Mamie dit où elle veut aller (version courte : « Il faut sortir. »,
 //      longue : « là où il y a des arbres ») ; on touche une plaque : le moteur juge ; la salle des cristaux : Mamie dit
 //      non (réplique PROPOSÉE) et on relit ; la sortie : on monte la galerie de gauche ;
@@ -16,7 +17,7 @@
 // La page ne décide rien : ce qui se touche est ce que le moteur propose ; rien ne désigne la réponse (au doigt rien ne
 // brille ; à la souris, ce qu'on survole s'éclaire un peu). Sans Mamie, Plume n'entre pas (le moteur ne propose pas la
 // galerie) : la bouche ne mène qu'à la cloche.
-import { Box3, BoxGeometry, DirectionalLight, Mesh, MeshBasicMaterial, Raycaster, Vector2, Vector3, type Object3D } from 'three'
+import { Box3, BoxGeometry, CircleGeometry, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Raycaster, SphereGeometry, TorusGeometry, Vector2, Vector3, type Object3D } from 'three'
 import { begin, leave, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
 import { indexOf, newGame } from '../../../src/adventure/noyau/etat'
 import { search } from '../../../src/adventure/noyau/explorer'
@@ -25,20 +26,23 @@ import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Contexte, Etat, Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { AVENTURE } from '../../../src/adventure/histoire'
+import { PAROLES_ECHO } from '../../../src/adventure/histoire/pont'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
 import { ajouter, lire as lireDecor, placer } from './decor'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
+import { Echo, clochette, tinter } from './echo'
 import { monterEntree, monterGalerie } from './grottes-monde'
-import { CHEMINS, cheminCorde, hauteur, le_long } from './grottes-relief'
+import { CHEMINS, cheminCorde, hauteur, le_long, surParoi } from './grottes-relief'
 import { Lecture, ecrire, type Style } from './lire'
-import { farcesOuvertes, pourLeRobot } from './farces'
+import { farcesOuvertes, jouerSon, pourLeRobot } from './farces'
 import { Maintenir } from './maintenir'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { Personnage } from './personnage'
+import { DELAIS, relancer } from './relance'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
-import { Sautiller, VIF, Vivant, vivre } from './vie'
+import { Sautiller, VIF, Vivant, vivre, type FormeSaut } from './vie'
 import { Voix } from './voix'
 import FICHIER_ENTREE from '../scene/grottes-entree.decor.json'
 import FICHIER_GALERIE from '../scene/galerie.decor.json'
@@ -170,9 +174,9 @@ let attentes: { fin: number; tenir: () => void }[] = []
 const attendre = (s: number) => new Promise<void>((tenir) => attentes.push({ fin: horloge + s, tenir }))
 const trajets = new Map<Personnage, { s: Sautiller; t: number; tenir: () => void }>()
 const lacets = new Map<Personnage, number>()
-function sautiller(b: Personnage, pts: Vector3[], pas = 0.4): Promise<void> {
+function sautiller(b: Personnage, pts: Vector3[], pas = 0.4, forme: FormeSaut = VIF): Promise<void> {
   const j = jalonner([b.racine.position.clone(), ...pts], pas)
-  return new Promise((tenir) => trajets.set(b, { s: new Sautiller(j, VIF, 0.03), t: 0, tenir }))
+  return new Promise((tenir) => trajets.set(b, { s: new Sautiller(j, forme, 0.03), t: 0, tenir }))
 }
 const tourner = (b: Personnage, vers: Vector3) => lacets.set(b, Math.atan2(vers.x - b.racine.position.x, vers.z - b.racine.position.z))
 /** Des points le long d'une galerie, de u0 à u1, décalés vers la droite de `d` (le sol du milieu suit la pente). */
@@ -273,6 +277,7 @@ const corde = new Maintenir(canvas, {
     coups++
     dernierCoup = performance.now()
     entree.sonner()
+    if (!params.has('muet')) tinter(330, -0.3, 1, 3)
     noter(`la cloche : ${coups} coup${coups > 1 ? 's' : ''}`)
     void gens.get('plume')!.vie.jouer('pencher', 0.6)
     setTimeout(() => sonnerie && corde.armer(true), 250)
@@ -323,7 +328,7 @@ async function temps(m: Moment, montre: string): Promise<void> {
     await attendre(0.6)
   } else if (montre.startsWith('à l’entrée, un rouleau de corde')) {
     void voir('rouleau', 1.6)
-    const devant = auSol(1.0, -1.2)
+    const devant = auSol(0.55, -1.1)
     await sautiller(mamie, [devant], 0.3)
     tourner(mamie, M('crochet').position.clone())
     void gens.get(MAMIE)!.vie.jouer('pencher')
@@ -335,15 +340,7 @@ async function temps(m: Moment, montre: string): Promise<void> {
     tourner(mamie, plume.racine.position)
     void voir('large', 1.6)
   } else if (montre.startsWith('il fait tout noir')) {
-    // La galerie : Mamie devant, contre la paroi gauche, qui déroule ; Plume la suit ; la lumière sur Plume.
-    derouleSuit = true
-    suivre = true
-    const fin = aZ(-10.2)
-    const a = sautiller(mamie, leLong('entree', 0.07, fin + 0.02, -0.38), 0.3)
-    await attendre(0.6)
-    const b = sautiller(plume, leLong('entree', 0.03, fin - 0.04, 0.05), 0.3)
-    await Promise.all([a, b])
-    suivre = false
+    await aLEcho()
   } else if (montre.startsWith('à un carrefour, deux plaques')) {
     const pp = place('carrefour', 'plume'), pm = place('carrefour', 'mamie')
     void voir('carrefour', 1.4)
@@ -361,7 +358,7 @@ async function temps(m: Moment, montre: string): Promise<void> {
     suivre = true
     const a = sautiller(mamie, leLong('sortie', 0.02, 0.9, -0.35, 30), 0.3)
     await attendre(0.6)
-    const b = sautiller(plume, leLong('sortie', 0.0, 0.84, 0.05, 30), 0.3)
+    const b = sautiller(plume, [new Vector3(-0.75, 0.35, -10.6), ...leLong('sortie', 0.03, 0.84, -0.1, 30)], 0.3)
     await attendre(3.2 / VITE)
     void gens.get('plume')!.vie.jouer('incliner')
     noter('Plume sent une odeur de mûre')
@@ -376,6 +373,146 @@ async function temps(m: Moment, montre: string): Promise<void> {
     noter('la tache violette sur la corde, nouée au crochet de sortie')
     await attendre(2.4)
   } else await attendre(1.2)
+}
+
+// ─── D2 : avancer à l'écho ──────────────────────────────────────────────────────────────────────
+/** Les haltes de Mamie le long de la galerie : `u` le long, `cote` où elle sonne (-1 gauche, 1 droite) ; en face, une flaque. */
+const HALTES = [{ u: 0.21, cote: 1 }, { u: 0.33, cote: -1 }, { u: 0.45, cote: 1 }, { u: 0.57, cote: -1 }, { u: 0.69, cote: -1 }, { u: 0.81, cote: 1 }]
+/** De tout petits pas, ramassés : elle n'ose pas décoller les pattes. */
+const TIMIDE: FormeSaut = { hauteur: 0.03, elan: 0.08, vol: 0.15, recue: 0.08, accroupi: 0.35 }
+const ECART = 0.42
+const surCote = (u: number, d: number) => { const a = le_long(CHEMINS.entree, u); return a.p.clone().addScaledVector(a.droite, d) }
+const echo = new Echo(plume.racine)
+const FOND = le_long(CHEMINS.entree, 0.97).p.setY(1.2)
+/** De 1 (elle tremble) à 0 : la peur de Plume ; elle passe un peu à chaque halte. */
+let peur = 0
+let enEcho = false, sensCam: Vector3 | null = null
+let halte = -1, ecouter: ((cote: number) => void) | null = null, flaques = 0, tintements = 0
+const cloche2 = clochette()
+cloche2.scale.setScalar(1.6)
+let penche = 0                                                 // la caméra se décale du côté de la clochette (Plume ne la cache pas)
+cloche2.visible = false
+const eaux = HALTES.map((h) => {
+  const g = new Group()
+  g.position.copy(surCote(h.u, -h.cote * ECART)).y += 0.014
+  const f = new Mesh(new CircleGeometry(0.27, 18), new MeshStandardMaterial({ color: '#35586B', roughness: 0.08, metalness: 0.3 }))
+  f.rotation.x = -Math.PI / 2
+  f.scale.set(1, 0.75, 1)
+  const ronds = [0, 1].map(() => { const r = new Mesh(new TorusGeometry(0.1, 0.006, 4, 20), new MeshBasicMaterial({ color: '#CFEFFF', transparent: true })); r.rotation.x = Math.PI / 2; r.visible = false; return r })
+  g.add(f, ...ronds)
+  return { g, ronds, t: 9 }
+})
+galerie.groupe.add(cloche2, ...eaux.map((e) => e.g))
+for (const r of [galerie.groupe, plume.racine, mamie.racine]) echo.brancher(r)
+// Des yeux dans le noir : ils s'ouvrent quand l'onde les réveille (les chauves-souris, voisines de Mamie). Pas branchés à
+// l'écho : ils luisent d'eux-mêmes, mais fermés ils n'existent pas (rien ne luit au repos).
+const noirYeux = new MeshBasicMaterial({ color: '#1A1208', fog: false })
+const jauneYeux = new MeshBasicMaterial({ color: '#FFE27A', fog: false })
+const yeux = [[0.5, 1.15], [0.53, 2.1], [0.56, 0.95], [0.6, 1.9], [0.63, 1.3], [0.67, 2.3], [0.72, 1.0], [0.76, 1.8], [0.86, 1.25], [0.9, 2.05]].map(([u, a], i) => {
+  const g = new Group()
+  const { droite, t } = le_long(CHEMINS.entree, u)
+  g.position.copy(surParoi(CHEMINS.entree, 1.0, u, a, 0.74))
+  for (const k of [-1, 1]) { const o = new Mesh(new SphereGeometry(0.018, 10, 8), jauneYeux); o.position.copy(droite).multiplyScalar(k * 0.03); const n = new Mesh(new SphereGeometry(0.008, 6, 5), noirYeux); n.position.copy(o.position).addScaledVector(t, -0.014); g.add(o, n) }
+  g.visible = false
+  galerie.groupe.add(g)
+  return { g, i, ouvert: 0 }
+})
+
+/** Mamie agite sa clochette : le son vient de son côté, l'onde part de là, la grotte répond. */
+function carillon(): void {
+  if (halte < 0) return
+  const p = cloche2.position.clone()
+  if (!gens.get(MAMIE)!.vie.occupe()) void gens.get(MAMIE)!.vie.jouer('saluer', 0.8)
+  echo.sonner(p, FOND)
+  tintements++
+  if (!params.has('muet')) tinter(1250, HALTES[halte].cote * 0.9, 0.8 + 0.04 * halte, 3)
+}
+/** Où aller la rejoindre : Mamie elle-même, à mi-hauteur (sa clochette, dans la main droite, penche vers le milieu). */
+const ouMamie = () => mamie.racine.position.clone().setY(mamie.racine.position.y + 0.4)
+/** Le côté touché : le plus proche, à l'écran, de Mamie ou de la flaque (n'importe où : pas besoin de viser ; le doute lui profite). */
+function coteTouche(e: { clientX: number }): number {
+  const r = canvas.getBoundingClientRect(), h = HALTES[halte]
+  const x = (p: Vector3) => r.left + ((p.clone().project(R.camera).x + 1) / 2) * r.width
+  const bon = x(ouMamie()), non = x(eaux[halte].g.position)
+  return Math.abs(e.clientX - bon) <= Math.abs(e.clientX - non) * 1.25 ? h.cote : -h.cote
+}
+/** On attend que l'enfant touche un côté ; la clochette retinte d'elle-même, et Mamie appelle s'il ne fait rien. */
+function choisirCote(): Promise<number> {
+  const a = new Promise<number>((r) => (ecouter = (c) => { ecouter = null; r(c) }))
+  relancer(a, [PAROLES_ECHO.parIci, PAROLES_ECHO.brille].map((p, i) => ({ apres: DELAIS[i], dire: async () => { if (ecouter) { carillon(); await dire(p.qui, p.texte, 'saluer') } } })), () => !!voix.parle)
+  let ouvert = true
+  void a.then(() => (ouvert = false))
+  void (async () => { while (ouvert) { await attendre(4.8); if (ouvert && !voix.parle) carillon() } })()
+  return a
+}
+async function parler(p: { qui: string; texte: string }, geste?: string): Promise<void> { await dire(p.qui, p.texte, geste) }
+/** Plume à petits pas ; chaque pas s'entend à peine. */
+async function petitsPas(pts: Vector3[]): Promise<void> {
+  let marche = true
+  void (async () => { while (marche) { if (!params.has('muet')) jouerSon('tic'); await attendre(0.34) } })()
+  await sautiller(plume, pts, 0.2, TIMIDE)
+  marche = false
+}
+const devantElle = (u: number) => { const t = le_long(CHEMINS.entree, Math.min(1, u)).t; return Math.atan2(t.x, t.z) }
+
+async function aLEcho(): Promise<void> {
+  derouleSuit = true
+  enEcho = true
+  peur = 1
+  echo.halo = 1.35
+  let u = 0.05
+  sensCam = le_long(CHEMINS.entree, u + 0.05).t
+  suivre = true
+  echo.noir(true)
+  void gens.get('plume')!.vie.jouer('sursauter')
+  await parler(PAROLES_ECHO.noir, 'sursauter')
+  await parler(PAROLES_ECHO.devant)
+  cloche2.visible = true
+  for (const [i, h] of HALTES.entries()) {
+    // Mamie file dans le noir jusqu'à sa halte (on l'entend trottiner), se retourne et sonne.
+    await sautiller(mamie, [surCote(h.u - 0.05, 0.1 * h.cote), surCote(h.u, h.cote * (ECART + 0.06))], 0.34)
+    tourner(mamie, plume.racine.position)
+    halte = i
+    await attendre(0.25)
+    carillon()
+    await attendre(0.7)
+    if (i === 0) await parler(PAROLES_ECHO.consigne)
+    if (i === 2) { await parler(PAROLES_ECHO.yeux, 'sursauter'); await parler(PAROLES_ECHO.voisines) }
+    for (let rates = 0; ; rates++) {
+      let c = await choisirCote()
+      if (rates >= 2) c = h.cote                               // deux flaques de suite : la prochaine fois, elle y va
+      noter(`l'écho, halte ${i + 1} : ${c === h.cote ? 'vers la clochette' : 'dans la flaque'}`)
+      if (c === h.cote) break
+      flaques++
+      const ici = plume.racine.position.clone()
+      await petitsPas([surCote(h.u - 0.035, -h.cote * (ECART - 0.06)), surCote(h.u, -h.cote * ECART)])
+      eaux[i].t = 0
+      if (!params.has('muet')) jouerSon('plouf')
+      void gens.get('plume')!.vie.jouer('trepigner', 0.8)
+      await parler(flaques === 1 ? PAROLES_ECHO.flaque : PAROLES_ECHO.encore, 'sursauter')
+      await petitsPas([ici])
+      lacets.set(plume, devantElle(u + 0.05))
+      carillon()
+    }
+    peur = Math.max(0.12, 1 - (i + 1) * 0.17)
+    echo.halo = 1.35 + (i + 1) * 0.2
+    u = h.u - 0.06
+    await petitsPas([surCote(u, h.cote * 0.16)])
+    lacets.set(plume, devantElle(u + 0.05))
+    sensCam = le_long(CHEMINS.entree, u + 0.06).t
+    if (i === 3) await parler(PAROLES_ECHO.moins, 'oui')
+  }
+  // Le noir se lève : la lumière revient autour d'elles, jusqu'au carrefour.
+  halte = -1
+  peur = 0
+  echo.noir(false)
+  await parler(PAROLES_ECHO.fin, 'joie')
+  cloche2.visible = false
+  enEcho = false
+  sensCam = null
+  const fin = aZ(-10.2)
+  await Promise.all([sautiller(mamie, leLong('entree', 0.83, fin + 0.01, -0.1, 6), 0.3), sautiller(plume, leLong('entree', 0.77, fin - 0.05, 0.05, 6), 0.3)])
+  suivre = false
 }
 const aZ = (z: number) => { let best = 0, d = Infinity; for (let i = 0; i <= 200; i++) { const e = Math.abs(le_long(CHEMINS.entree, i / 200).p.z - z); if (e < d) { d = e; best = i / 200 } } return best }
 async function derouler(): Promise<void> {
@@ -499,8 +636,23 @@ async function finir(): Promise<void> {
 
 // ─── La partie ─────────────────────────────────────────────────────────────────────────────────────
 const VERS_RIVIERE = LIEU_ENTREE.touchables.find((t) => t.vers === 'riviere.rive-ouest')!
+/** `#echo` : commencer devant la bouche, la cloche déjà sonnée, pour essayer tout de suite l'avancée dans le noir. */
+async function directALEcho(): Promise<void> {
+  arriver('grottes.entree')
+  jouer('entree-des-grottes')
+  for (let w = waiting(H, etat, ctx); w && MOMENTS.has(w.moment.id); w = waiting(H, etat, ctx)) etat = w.pas.t === 'geste' ? step(H, etat, ctx, 'trois') : step(H, etat, ctx)
+  entree.rouleau(false)
+  plume.racine.position.copy(auSol(0.6, 0.2))
+  mamie.racine.position.copy(auSol(-0.45, -1.15))
+  mamie.racine.visible = true
+  lacets.set(plume, Math.PI)
+  cam.poser(VUES.large)
+  await fondu(0)
+  return laGalerie()
+}
 async function partie(): Promise<void> {
   ambiance('grottes.entree')
+  if (params.has('echo')) return directALEcho()
   plume.racine.position.copy(auSol(4.6, 8.4))
   cam.poser(VUES.arrivee)
   await fondu(0)
@@ -540,13 +692,14 @@ canvas.addEventListener('pointermove', (e) => {
   const n = !!nav.survoler(pret && touche ? rayon : null)
   const c = !!sonnerie && rayon.intersectObject(zoneCorde, false).length > 0
   const f = entree.farces.survoler(!n && !c && farcesLibres() ? rayon : null)
-  canvas.style.cursor = n || f ? 'pointer' : c ? 'grab' : ''
+  canvas.style.cursor = n || f || ecouter ? 'pointer' : c ? 'grab' : ''
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); entree.farces.survoler(null); canvas.style.cursor = '' })
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)
   // L'utile d'abord (ce que l'histoire attend) ; la farce seulement si le doigt n'a rien trouvé.
+  if (ecouter) return ecouter(coteTouche(e))
   const t = pret && touche ? nav.toucher(rayon) : null
   if (t) return touche!(t)
   const fa = farcesLibres() ? entree.farces.toucher(rayon) : null
@@ -558,12 +711,24 @@ $('#journal-btn').onclick = () => { $('#journal').hidden = !$('#journal').hidden
 
 // ─── L'image ─────────────────────────────────────────────────────────────────────────────────────
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
+const versCamera = new Raycaster()
+const PAROIS = galerie.groupe.children.filter((o) => ((o as Mesh).material as MeshStandardMaterial | undefined)?.vertexColors)
 /** La caméra de la galerie : derrière Plume, un peu au-dessus, le regard devant elle. */
 function cadrerSuivi(k: number): void {
   const p = plume.racine.position, l = plume.racine.rotation.y
-  const d = new Vector3(Math.sin(l), 0, Math.cos(l))
-  const o = p.clone().addScaledVector(d, -2.1).setY(p.y + 1.45)
-  const c = p.clone().addScaledVector(d, 2.2).setY(p.y + 0.6)
+  // (à l'écho, la caméra regarde le long de la galerie, pas où Plume se tourne ; plus haute, pour voir la clochette)
+  const d = sensCam ? sensCam.clone().setY(0).normalize() : new Vector3(Math.sin(l), 0, Math.cos(l))
+  penche += ((sensCam && halte >= 0 ? HALTES[halte].cote * 0.38 : 0) - penche) * k
+  const o = p.clone().addScaledVector(d, -2.1).add(new Vector3(-d.z, 0, d.x).multiplyScalar(penche)).setY(p.y + (sensCam ? 1.6 : 1.45))
+  if (sensCam) {
+    // la paroi n'est jamais entre Plume et la caméra : elle se rapproche s'il le faut
+    const de = p.clone().setY(p.y + 1.05), vers = o.clone().sub(de), l0 = vers.length()
+    versCamera.set(de, vers.normalize())
+    versCamera.far = l0 + 0.3
+    const h = versCamera.intersectObjects(PAROIS, false)[0]
+    if (h) o.copy(de).addScaledVector(vers, Math.max(0.9, h.distance - 0.3))
+  }
+  const c = p.clone().addScaledVector(d, 2.2).setY(p.y + (sensCam ? 0.55 : 0.6))
   const v = cam.vue()
   const a = new Vector3().fromArray(v).lerp(o, k), b = new Vector3().fromArray(v, 3).lerp(c, k)
   R.cadrer([a.x, a.y, a.z, b.x, b.y, b.z])
@@ -599,7 +764,28 @@ function image(dt: number): void {
     const autre = parle && parle !== id && gens.get(parle)?.b.racine.visible ? tete(gens.get(parle)!.b) : null
     const regard = id === 'plume' ? autre ?? (mamie.racine.visible ? tete(mamie) : R.camera.position) : autre ?? tete(plume)
     const tr = trajets.get(g.b)
-    vivre(g.b, g.vie, { t: horloge, regard, ecoute: !!parle, humeur: { content: id === MAMIE ? 0.8 : 0.5 }, bouche: voix.bouche(id, g.b.fiche.parole?.rythme, Personnage.parole), plus: tr ? [{ nom: 'accroupir', u: tr.s.a(tr.t).accroupi }] : [] })
+    // La peur dans le noir : elle tremble, se ramasse, les yeux ronds.
+    const peureuse = id === 'plume' ? peur : 0
+    g.b.racine.rotation.z = peureuse * 0.014 * Math.sin(horloge * 41)
+    if (id === 'plume' && (enEcho || g.vie.dose('accroupir') > 0)) g.vie.tenir('accroupir', enEcho ? 0.22 * peur : 0)
+    vivre(g.b, g.vie, { t: horloge, regard, ecoute: !!parle, humeur: peureuse ? { surpris: 0.7 * peureuse, triste: 0.35 * peureuse, content: 0.5 * (1 - peureuse) } : { content: id === MAMIE ? 0.8 : 0.5 }, bouche: voix.bouche(id, g.b.fiche.parole?.rythme, Personnage.parole), plus: tr ? [{ nom: 'accroupir', u: tr.s.a(tr.t).accroupi }] : [] })
+  }
+  if (cloche2.visible) {
+    // dans sa main droite, la jupe en bas ; elle balance avec le geste
+    cloche2.position.copy(mamie.versMonde(mamie.mainLibre('R').centre.clone()))
+    cloche2.rotation.set(0, mamie.racine.rotation.y, gens.get(MAMIE)!.vie.occupe() ? Math.sin(horloge * 17) * 0.45 : 0)
+  }
+  echo.image(dt)
+  for (const e of eaux) {
+    e.t += dt
+    e.ronds.forEach((r, k) => { const x = (e.t - k * 0.22) / 1.1; r.visible = x > 0 && x < 1; r.scale.setScalar(0.5 + x * 2); (r.material as MeshBasicMaterial).opacity = 0.8 * (1 - x) })
+  }
+  for (const y of yeux) {
+    const a = enEcho && halte >= 2 ? echo.passee(y.g.position) : -1
+    const vise = R.camera.position.distanceTo(y.g.position) > 2 && a > 0.15 && a < 3.4 + (y.i % 3) * 0.5 && !(Math.abs(a - 1.2 - (y.i % 4) * 0.3) < 0.08) ? 1 : 0   // un clin d'œil au milieu
+    y.ouvert += (vise - y.ouvert) * Math.min(1, dt * 16)
+    y.g.visible = y.ouvert > 0.04
+    y.g.scale.set(1, y.ouvert, 1)
   }
   if (suivre) cadrerSuivi(Math.min(1, dt * 2.5))
   if (ici === 'grottes.entree') entree.image(horloge, dt)
@@ -627,6 +813,7 @@ window.grottes = {
     ici, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, pret, ouverts: nav.ouverts.map((t) => t.vers), avec: etat.avec ?? null,
     corde: etat.faits['galerie.corde-guide'], deroule, coups, sonne: !!sonnerie, rouleau: M('rouleau').racine.visible, mamie: mamie.racine.visible,
     sait: [...etat.sait], joues: { ...etat.joues }, enCours: etat.enCours?.moment ?? null, lecture: !$('#lecture-pres').hidden,
+    echo: ecouter ? halte : null, peur, flaques, tintements, haltes: HALTES.length,
     bulle: $('#bulle').hidden ? null : $('#dit').textContent, fin: !$('#fin').hidden, noir, journal: [...journal],
     evenements: etat.journal.flatMap((j) => j.evenements.map((v) => v.id)),
   }),
@@ -636,6 +823,11 @@ window.grottes = {
     const p = new Box3().setFromObject(zoneCorde).getCenter(new Vector3()).project(R.camera)
     const r = canvas.getBoundingClientRect()
     return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height, dedans: Math.abs(p.x) < 1 && Math.abs(p.y) < 1 && p.z < 1 }
+  },
+  /** À l'écho : où toucher pour aller vers la clochette, ou dans la flaque. */
+  ouEcho: (bon: boolean) => {
+    const p = (bon ? ouMamie() : eaux[halte].g.position.clone()).project(R.camera), r = canvas.getBoundingClientRect()
+    return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height, dedans: Math.abs(p.x) < 1 && Math.abs(p.y) < 1 }
   },
   attendu: () => (ix.defis.get('inscription-de-la-cloche')!.attendu as { valeur: number }).valeur,
   bonne: () => (ix.defis.get('plaques-du-carrefour')!.attendu as { bon: string }).bon,

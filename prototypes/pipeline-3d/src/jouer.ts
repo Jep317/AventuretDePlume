@@ -5,15 +5,48 @@
 // ce toucher rend la voix permise dans le cadre (même origine) et garde le plein écran.
 // Sans plein écran possible (iPhone), la page s'ajoute à l'écran d'accueil pour être jouée sans barre.
 import './jouer.css'
+import { attendreLieu, patienter, plusAttendre, selonLeHeros } from './attente'
+import plumeHalte from './attente/halte.webp'
+import sansHalte from './attente/mascottes/halte.webp'
+import plumePont from './attente/pont.webp'
+import sansPont from './attente/mascottes/pont.webp'
+import plumePosteDehors from './attente/poste-dehors.webp'
+import sansPosteDehors from './attente/mascottes/poste-dehors.webp'
+import plumePosteNuit from './attente/poste-nuit.webp'
+import sansPosteNuit from './attente/mascottes/poste-nuit.webp'
+import plumePoste from './attente/poste.webp'
+import sansPoste from './attente/mascottes/poste.webp'
+import plumeRiveEst from './attente/rive-est.webp'
+import sansRiveEst from './attente/mascottes/rive-est.webp'
+import { PHRASE_LONGUE, phraseVers } from './attente.textes'
 import { lireDAvance, suspendre } from './avance'
-import { HEROS } from './heros'
 import { pourHeros } from './heros-textes'
+import { Voix } from './voix'
+import { ecrireReprise, estPoint, lireReprise, type Point, type TableauGarde } from './reprise'
+
+// Les images d'attente : avec Plume, ou sans si une mascotte joue.
+const imageHalte = selonLeHeros(plumeHalte, sansHalte)
+const imagePont = selonLeHeros(plumePont, sansPont)
+const imagePosteDehors = selonLeHeros(plumePosteDehors, sansPosteDehors)
+const imagePosteNuit = selonLeHeros(plumePosteNuit, sansPosteNuit)
+const imagePoste = selonLeHeros(plumePoste, sansPoste)
+const imageRiveEst = selonLeHeros(plumeRiveEst, sansRiveEst)
 
 // `enchaine` : le tableau d'avant finit par un toucher de l'enfant DANS L'IMAGE (l'arrivée : il touche le panneau ou la
 // rue de la poste, navigation commune) ; pas de bouton entre les deux, l'écran reste noir le temps que celui-ci se
 // charge, puis il part seul (la voix y est permise : le cadre a `allow="autoplay"` et la page a déjà été touchée).
 // Son `bouton` ne sert que si l'on commence par lui (`#tableau=tri`).
-type Tableau = { page: string; bouton: string; titre?: string; enchaine?: boolean }
+type Tableau = TableauGarde
+/** Ce qu'on voit en attendant un tableau (src/attente.ts) : l'image du lieu, et son nom si le tableau n'a pas de titre. */
+const LIEUX: Record<string, { image: string; nom: string }> = {
+  'tri.html': { image: imagePosteDehors, nom: 'La poste' },
+  'tournee.html': { image: imagePoste, nom: 'La tournée du village' },
+  'pont.html': { image: imagePont, nom: 'Le pont du moulin' },
+  'rive-est.html': { image: imageRiveEst, nom: 'Sur la rive est…' },
+  'nuit.html': { image: imagePosteNuit, nom: 'La nuit de tempête' },
+  'montagne.html': { image: imageHalte, nom: 'La journée là-haut' },
+}
+const lieuDe = (t: Tableau) => LIEUX[t.page.split('#')[0]]
 const TABLEAUX: Tableau[] = [
   { page: 'arrivee.html', bouton: '⛵ Monter à bord' },
   { page: 'tri.html', bouton: 'Aller à la poste ▶', enchaine: true },
@@ -41,7 +74,7 @@ function suite(page: string, s: Record<string, string> | undefined): Tableau | n
   if (s?.vers === 'rive-est') {
     voieRiviere = s.voie ?? 'aucune'
     avecPlan = s.plan === '1'
-    return { page: `rive-est.html#arrivee=${s.arrivee ?? 'pont'}`, bouton: 'Continuer ▶', titre: 'Sur la rive est…' }
+    return { page: `rive-est.html#arrivee=${s.arrivee ?? 'pont'}${s.train ? '&train' : ''}`, bouton: 'Continuer ▶', titre: 'Sur la rive est…' }
   }
   if (nom === 'grottes-jeu.html') return { page: 'rive-est.html#arrivee=grottes', bouton: 'Continuer ▶' }
   if (nom === 'bateau.html') return { page: 'rive-est.html#arrivee=crique', bouton: 'Continuer ▶' }
@@ -51,54 +84,74 @@ function suite(page: string, s: Record<string, string> | undefined): Tableau | n
   if (nom === 'nuit.html') return montagne()
   return null
 }
+const TITRE = pourHeros('Les aventures de Plume')
 let liste: Tableau[] = [...TABLEAUX]
 
-// La maison : le jeu, à côté de cette page (index.html), ou l'adresse donnée par `#maison=…`.
-const params = new URLSearchParams(location.hash.slice(1))
-const MAISON = params.get('maison') ?? 'index.html'
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
-
-// ─── Une aventure par mascotte, chacune gardée (choix de Jérémie, 22/12) ───
-// Le dernier tableau commencé par chaque mascotte, sur l'appareil, à part de la sauvegarde du jeu. On reprend au DÉBUT de ce
-// tableau. « Recommencer » n'efface rien tout de suite : la partie gardée n'est remplacée qu'au deuxième tableau atteint.
-const CLE = 'plume.aventure3d'
-interface Gardee { tableau: Tableau; voieRiviere: string; avecPlan: boolean; laHaut: string }
-const gardees = (): Record<string, Gardee> => { try { return JSON.parse(localStorage.getItem(CLE) ?? '{}') ?? {} } catch { return {} } }
-function garder(): void {
-  if (!rang || params.has('tableau') || params.has('seulement')) return
-  try { localStorage.setItem(CLE, JSON.stringify({ ...gardees(), [HEROS]: { tableau: liste[rang], voieRiviere, avecPlan, laHaut } satisfies Gardee })) } catch { /* stockage refusé : on joue sans garder */ }
-}
-/** Se remet au tableau gardé ; faux s'il n'y en a pas (ou s'il vient d'une page qui n'existe plus). */
-function reprendre(): boolean {
-  const g = gardees()[HEROS]
-  if (!g?.tableau?.page || !/^[a-z-]+\.html(#[\w=&.-]*)?$/.test(g.tableau.page)) return false
-  const i = TABLEAUX.findIndex((t) => t.page === g.tableau.page)
-  if (i === 0) return false
-  liste = i > 0 ? [...TABLEAUX] : [...TABLEAUX, g.tableau]
-  rang = i > 0 ? i : liste.length - 1
-  voieRiviere = g.voieRiviere; avecPlan = g.avecPlan; laHaut = g.laHaut
-  return true
-}
-function duDebut(): void {
+// ─── Reprendre où l'on en était (lot CR2, src/reprise.ts) ─────────────────────────────────────────────────────
+// Gardé : le tableau en cours (dès qu'il part), ce que les tableaux se transmettent, et le dernier point de reprise que le
+// tableau a envoyé. `#tableau=…` (un essai) ne lit ni n'écrit rien : il ne remplace pas la partie de l'enfant.
+const PAGES = ['arrivee.html', 'tri.html', 'tournee.html', 'pont.html', 'rive-est.html', 'nuit.html', 'montagne.html', 'grottes-jeu.html', 'bateau.html']
+let point: Point | null = null
+/** Le navigateur peut refuser tout stockage (réglages, cadre d'un autre site) : on joue alors sans reprise. */
+const stockage = (() => { try { return localStorage } catch { return null } })()
+const garderPartie = () => { if (!demande && stockage) ecrireReprise(stockage, { tableau: liste[rang], transmis: { voie: voieRiviere, plan: avecPlan ? '1' : '', laHaut }, point }) }
+function neuve(): void {
   if (!params.has('seulement')) liste = [...TABLEAUX]
-  voieRiviere = 'aucune'; avecPlan = false; laHaut = ''
-  rang = 0
+  voieRiviere = 'aucune'
+  avecPlan = false
+  laHaut = ''
   ecran(TITRE)
   charger(0)
 }
 
-const TITRE = pourHeros('Les aventures de Plume')
+// La maison : le jeu, à côté de cette page (index.html), ou l'adresse donnée par `#maison=…`.
+const params = new URLSearchParams(location.hash.slice(1))
+const MAISON = params.get('maison') ?? 'index.html'
+const demande = params.get('tableau')
+const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
+
 let rang = 0
 let cadre: HTMLIFrameElement | null = null
 let pret = false
-/** Le tableau gardé qu'on propose de continuer (son bouton le dit). */
-let reprise = ''
+let attendVu = false             // le tableau préviendra (`vu`) quand son image sera là
+let enRoute = false              // parti, mais pas encore d'image
 let seul = false                 // ce tableau part sans bouton (enchaîné au toucher de l'enfant dans le précédent)
 
-function charger(i: number): void {
+// ─── Ce que Plume dit en chemin (src/attente.textes.ts) ───────────────────────────────────────────────────────
+const MUET = params.has('muet')
+const voix = new Voix({ reglages: { plume: { pitch: 1.1, rate: 1 } }, muet: MUET, permis: () => true })
+let tic = 0
+let longue = 0
+/** Tenue quand Plume a fini sa phrase (un tableau enchaîné ne part pas au milieu : sa voix se mêlerait à la sienne). */
+let dite: Promise<void> = Promise.resolve()
+function direEnChemin(r: { qui: string; texte: string }): void {
+  $('#phrase').textContent = r.texte
+  $('#phrase').hidden = false
+  if (!tic) { let t = performance.now(); tic = window.setInterval(() => { const n = performance.now(); voix.image((n - t) / 1000); t = n }, 100) }
+  dite = MUET ? Promise.resolve() : voix.dire(r.qui, r.texte)
+}
+/** En route vers le tableau `rang` : sa phrase, puis une autre si c'est long. */
+function enChemin(phrase: boolean): void {
+  taireEnChemin()
+  const r = phrase ? phraseVers(liste[rang].page) : null
+  if (r) direEnChemin(r)
+  longue = window.setTimeout(() => { if (!$('#carte').hidden && (!pret || enRoute)) direEnChemin(PHRASE_LONGUE) }, 9000)
+}
+function taireEnChemin(): void {
+  clearTimeout(longue)
+  clearInterval(tic)
+  tic = 0
+  voix.couper()
+  dite = Promise.resolve()
+  $('#phrase').hidden = true
+}
+
+function charger(i: number, depuis: Point | null = null): void {
   suspendre()                    // la lecture d'avance (src/avance.ts) laisse la ligne au tableau qui se charge
   rang = i
+  point = depuis
   pret = false
+  attendVu = enRoute = false
   seul = false
   cadre?.remove()
   cadre = document.createElement('iframe')
@@ -113,19 +166,23 @@ function charger(i: number): void {
 }
 
 function ecran(titre: string | null, quitter = false): void {
-  reprise = ''
-  document.querySelector('#du-debut')?.remove()
   $('#carte').hidden = false
-  $('#carte').classList.toggle('noir', rang > 0 || quitter)
-  $('.titre').textContent = titre ?? ''
-  $('.titre').hidden = !titre
+  const carte = $('#carte')
+  const lieu = quitter ? undefined : lieuDe(liste[rang])
+  carte.classList.toggle('noir', !lieu && (rang > 0 || quitter))
+  if (lieu) attendreLieu(carte, lieu.image)
+  else plusAttendre(carte)
+  patienter(carte, !pret)
+  const nom = titre ?? lieu?.nom
+  $('.titre').textContent = nom ?? ''
+  $('.titre').hidden = !nom
   $('#aller').hidden = quitter
   document.querySelectorAll('#carte .fin').forEach((e) => e.remove())
   if (quitter) {
     const p = document.createElement('div')
     p.className = 'fin'
     const ile = document.createElement('button'); ile.textContent = "🏝️ Retour à l'île"; ile.onclick = () => location.assign(MAISON)
-    const encore = document.createElement('button'); encore.textContent = '↻ Rejouer'; encore.className = 'clair'; encore.onclick = duDebut
+    const encore = document.createElement('button'); encore.textContent = '↻ Rejouer'; encore.className = 'clair'; encore.onclick = neuve
     p.append(ile, encore)
     $('.boite').append(p)
   }
@@ -133,22 +190,28 @@ function ecran(titre: string | null, quitter = false): void {
 
 addEventListener('message', (e) => {
   if (e.source !== cadre?.contentWindow) return
-  const m = e.data as { plume?: boolean; pret?: boolean; fin?: boolean; suite?: Record<string, string> }
+  const m = e.data as { plume?: boolean; pret?: boolean; fin?: boolean; suite?: Record<string, string>; point?: unknown; vu?: boolean; attendVu?: boolean }
   if (!m?.plume) return
+  if (estPoint(m.point)) { point = m.point; garderPartie() }
+  if (m.vu && enRoute) montrer()
   if (m.pret) {
     pret = true
-    if (seul) return partir()
+    attendVu = !!m.attendVu
+    patienter($('#carte'), false)
+    if (seul) { const c = cadre; return void dite.then(() => { if (c === cadre) partir() }) }
     const b = $<HTMLButtonElement>('#aller')
     b.disabled = false
-    b.textContent = reprise === liste[rang].page ? '▶ Continuer l’aventure' : liste[rang].bouton
+    b.textContent = liste[rang].bouton
   }
   if (m.fin) {
     if (rang + 1 >= liste.length && !params.has('seulement')) { const t = suite(liste[rang].page, m.suite); if (t) liste.push(t) }
     if (rang + 1 < liste.length) {
       charger(rang + 1)
+      garderPartie()
       seul = !!liste[rang].enchaine
       ecran(liste[rang].titre ?? null)
       if (seul) $('#aller').hidden = true
+      enChemin(true)
     }
     else { cadre?.remove(); cadre = null; ecran('À suivre !', true) }
   }
@@ -156,13 +219,22 @@ addEventListener('message', (e) => {
 
 // Le toucher de l'enfant : plein écran (couché sur un téléphone), puis le tableau part.
 $('#aller').onclick = () => { pleinEcran(); partir() }
+function montrer(): void { enRoute = false; taireEnChemin(); $('#carte').hidden = true }
 function partir(): void {
   if (!pret || !cadre) return
   seul = false
-  $('#carte').hidden = true
-  garder()
-  cadre.contentWindow?.postMessage({ go: true }, '*')
+  // Un tableau qui prépare encore son décor une fois parti (la tournée) dit quand il y a quelque chose à voir.
+  if (attendVu) {
+    enRoute = true
+    ecran(liste[rang].titre ?? null)
+    $('#aller').hidden = true
+    if ($('#phrase').hidden) enChemin(false)
+    patienter($('#carte'), true)
+  } else montrer()
+  garderPartie()
+  cadre.contentWindow?.postMessage({ go: true, point }, '*')
   cadre.focus()
+  for (const l of Object.values(LIEUX)) new Image().src = l.image
   void lireDAvance(liste[rang].page)   // pendant que l'enfant joue, la suite se lit d'avance
 }
 
@@ -180,7 +252,6 @@ $('#maison').onclick = () => location.assign(MAISON)
 // `#tableau=pont` : commencer à ce tableau (pour essayer le dernier sans rejouer tout le prologue).
 // Les tableaux d'après le pont : `#tableau=rive-est&arrivee=radeau`, `#tableau=nuit&voie=B`, `#tableau=montagne`, `#tableau=grottes-jeu`,
 // `#tableau=bateau` (le reste de l'adresse est passé au tableau).
-const demande = params.get('tableau')
 let depart = Math.max(0, TABLEAUX.findIndex((t) => t.page === `${demande}.html`))
 if (demande && !depart && demande !== 'arrivee' && ['rive-est', 'nuit', 'montagne', 'grottes-jeu', 'bateau'].includes(demande)) {
   liste = [...TABLEAUX, { page: `${demande}.html`, bouton: 'Commencer ▶' }]
@@ -189,21 +260,41 @@ if (demande && !depart && demande !== 'arrivee' && ['rive-est', 'nuit', 'montagn
 }
 // `&seulement` : rien que ce tableau, puis « À suivre » (essayer une mascotte sur un tableau, src/heros.ts).
 if (params.has('seulement')) { liste = [liste[depart]]; depart = 0 }
-if (!demande && !params.has('seulement') && reprendre()) {
-  // Une partie gardée : le grand bouton la continue, l'autre recommence du début.
-  const page = liste[rang].page
-  ecran(TITRE)
-  $('#carte').classList.remove('noir')
-  charger(rang)
-  reprise = page
-  const b = document.createElement('button'); b.id = 'du-debut'; b.className = 'clair'; b.textContent = '↻ Recommencer du début'
-  b.onclick = duDebut
-  $('.boite').append(b)
-} else {
+
+/** Une partie gardée : « Reprendre » ou « Recommencer du début » (confirmé : un toucher de trop n'efface pas la partie,
+ *  qui n'est remplacée qu'au départ du nouveau premier tableau). Le tableau gardé se charge pendant ce temps. */
+function proposerDeReprendre(g: NonNullable<ReturnType<typeof lireReprise>>): void {
+  voieRiviere = g.transmis.voie ?? 'aucune'
+  avecPlan = g.transmis.plan === '1'
+  laHaut = g.transmis.laHaut ?? ''
+  const i = TABLEAUX.findIndex((t) => t.page === g.tableau.page)
+  if (i < 0) liste = [...TABLEAUX, g.tableau]
+  const r = i < 0 ? liste.length - 1 : i
+  liste[r] = { ...liste[r], bouton: '▶ Reprendre' }
+  charger(r, g.point)
+  const deuxBoutons = () => {
+    ecran(TITRE)
+    boutonsDuBas([['↻ Recommencer du début', () => {
+      ecran('Recommencer toute l’histoire ?')
+      $('#aller').hidden = true
+      boutonsDuBas([['Non, je reprends', deuxBoutons], ['Oui, depuis le début', neuve]])
+    }]])
+  }
+  deuxBoutons()
+}
+function boutonsDuBas(l: [string, () => void][]): void {
+  const p = document.createElement('div')
+  p.className = 'fin'
+  for (const [texte, f] of l) { const b = document.createElement('button'); b.textContent = texte; b.className = 'clair'; b.onclick = f; p.append(b) }
+  $('.boite').append(p)
+}
+const gardee = demande || !stockage ? null : lireReprise(stockage, PAGES)
+if (gardee) proposerDeReprendre(gardee)
+else {
   ecran(depart ? liste[depart].titre ?? null : TITRE)
   charger(depart)
 }
 
 // Pour le robot (outils/jouer-prologue.cjs).
 declare global { interface Window { prologue: unknown } }
-window.prologue = { etat: () => ({ rang, page: liste[rang].page, pret, carte: !$('#carte').hidden, bouton: $('#aller').textContent, fin: !!document.querySelector('#carte .fin') }) }
+window.prologue = { etat: () => ({ rang, page: liste[rang].page, pret, carte: !$('#carte').hidden, bouton: $('#aller').textContent, fin: !!document.querySelector('#carte .fin'), garde: point ? point.plus : null }) }

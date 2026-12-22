@@ -5,11 +5,14 @@
 // puis le bon ; l'autre lettre), la lisière et retour, le banc (le soir), la station (le mot lu, un mauvais mot, puis
 // « tempête »), Margot prévenue, la fin. À chaque pas : ce qui se touche est dans l'écran, le survol de la souris
 // l'éclaire ; aucune erreur dans la page. Captures dans le dossier donné.
+// Le petit train (22/12) : en voie A, `--tout` prend aussi le train au butoir (une escale au moulin, puis retour) ; `--train` :
+// Plume est arrivée en train (rive-est.html#train).
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-rive-est.cjs [--arrivee pont] [--tout] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
 const { toucherLesFarces } = require('./farces-robot.cjs')
+const { jouerLeTrain, cadreDuTrain, poserLeTrain } = require('./train-robot.cjs')
 
 const args = process.argv.slice(2)
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
@@ -28,7 +31,7 @@ fs.mkdirSync(dossier, { recursive: true })
   p.on('pageerror', (e) => fautes.push(String(e)))
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
   await require('./heros.cjs').choisir(p)
-  await p.goto(require('./heros.cjs').adresse('rive-est', path.join(__dirname, '../dist-rive-est/rive-est.html')) + `#arrivee=${arrivee}&vite=${val('--vite', '6')}&muet`, { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
+  await p.goto(require('./heros.cjs').adresse('rive-est', path.join(__dirname, '../dist-rive-est/rive-est.html')) + `#arrivee=${arrivee}&vite=${val('--vite', '6')}&muet${args.includes('--train') ? '&train' : ''}`, { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
   await p.waitForFunction(() => window.rive, null, { timeout: 120000 })
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
@@ -116,6 +119,18 @@ fs.mkdirSync(dossier, { recursive: true })
         await pret()
         e = await etat()
         verifier(e.montre === 'riviere.rive-est' && !e.fin, 'guidage : « Rester à la halte » garde Plume à la halte')
+      }
+      if (e.train) {
+        poserLeTrain('dist-rive-est')
+        await toucher('train')
+        const c = await cadreDuTrain(p)
+        await c.waitForFunction(() => window.train.etat().billets.length, null, { timeout: 120000 })
+        await jouerLeTrain(p, c, ['moulin', 'rive-est'], { doigt: mobile, captures: dossier })
+        await p.waitForSelector('#cadre-train', { state: 'detached', timeout: 60000 })
+        await pret()
+        e = await etat()
+        verifier(e.montre === 'riviere.rive-est' && !e.fin && e.ouverts.includes('train'), 'le petit train : au moulin et retour, Plume est à la halte')
+        await capture('retour-du-train')
       }
       await toucher('foret.lisiere')
       await pret()

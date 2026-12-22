@@ -4,7 +4,7 @@
 // l'ombre, prend le rouleau) ; la bouche de nouveau : la galerie dans le noir, la corde déroulée ; au carrefour, la
 // salle des cristaux d'abord (Mamie dit non, on reste), puis la sortie ; la tache violette, la lisière.
 // `--voie trop` : quatre coups d'abord (« Trois, pas quatre ! »). `--voie retour` : on redescend vers la rivière sans entrer.
-// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-grottes.cjs [--voie D|trop|retour] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6] [--version P1|P3|P5]
+// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-grottes.cjs [--voie D|trop|retour] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6] [--version P1|P3|P5] [--patience]
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -97,8 +97,38 @@ fs.mkdirSync(dossier, { recursive: true })
       await capture('bouche-avec-mamie')
       await toucher('aller:grottes.galerie')
       await attendre(() => window.grottes.etat().ici === 'grottes.galerie' && window.grottes.etat().noir < 0.1)
-      await p.waitForTimeout(2500)
-      await capture('galerie-noir')
+      // À l'écho : à chaque halte, toucher le côté de la clochette ; à la deuxième, d'abord la flaque (elle en revient) ;
+      // avec --patience, ne rien faire à la première : Mamie appelle (la relance).
+      const { haltes } = await etat()
+      for (let i = 0; i < haltes; i++) {
+        const pret = () => attendre((k) => window.grottes.etat().echo === k, i)
+        const cote = async (bon) => {
+          const o = await p.evaluate((x) => window.grottes.ouEcho(x), bon)
+          if (!o.dedans) throw new Error(`halte ${i + 1} : ${bon ? 'la clochette' : 'la flaque'} n'est pas dans l'écran`)
+          if (mobile) await p.touchscreen.tap(o.x, o.y)
+          else await p.mouse.click(o.x, o.y)
+        }
+        await pret()
+        if (i === 0 && args.includes('--patience')) {
+          await attendre(() => window.grottes.etat().journal.some((j) => j.includes('Je suis par ici')))
+          verifier(true, 'l\'enfant ne fait rien : Mamie l\'appelle')
+          await pret()
+        }
+        if (i === 1) {
+          await cote(false)
+          await attendre(() => window.grottes.etat().flaques === 1 && window.grottes.etat().echo === null)
+          await capture('echo-flaque')
+          await pret()
+        }
+        const [bonne, autre] = await p.evaluate(() => [window.grottes.ouEcho(true), window.grottes.ouEcho(false)])
+        bilan.push(`   halte ${i + 1} : clochette et flaque à ${Math.round(Math.abs(bonne.x - autre.x) / p.viewportSize().height * 100)} % de la hauteur l'une de l'autre`)
+        if (Math.abs(bonne.x - autre.x) < 0.12 * p.viewportSize().height) throw new Error(`halte ${i + 1} : la clochette et la flaque se confondent à l'écran`)
+        await capture(`echo-${i + 1}`)
+        await cote(true)
+        await attendre((k) => window.grottes.etat().echo !== k, i)
+      }
+      e = await etat()
+      verifier(e.flaques === 1 && e.tintements >= haltes, `à l'écho : ${haltes} haltes, une flaque, ${e.tintements} tintements`)
       await ouvert('case:salle')
       e = await etat()
       verifier(e.deroule > 0.3 && e.deroule < 0.7, `la corde déroulée jusqu'au carrefour (${e.deroule.toFixed(2)})`)

@@ -15,6 +15,8 @@ async function choisir(p) {
   await p.addInitScript((s) => { try { if (!localStorage.getItem('plume.save')) localStorage.setItem('plume.save', JSON.stringify(s)) } catch { /* file:// ou page vide */ } },
     { companion: c, companions: ['owl', c], owned: tenue, equipped: tenue })
 }
+/** La clé d'une partie ou d'un registre gardé : une par mascotte (src/reprise.ts, src/annexes.ts). */
+const cle = (base) => base + (heros && heros !== 'plume' ? '.' + heros : '')
 let serveur = null
 function adresse(page, fichier) {
   if (!heros) return 'file://' + path.resolve(fichier)
@@ -22,4 +24,4 @@ function adresse(page, fichier) {
   serveur.serveur.unref()
   return serveur.base + page + '.html'
 }
-module.exports = { choisir, adresse, heros }
+module.exports = { choisir, adresse, cle, heros, COMPAGNONS }

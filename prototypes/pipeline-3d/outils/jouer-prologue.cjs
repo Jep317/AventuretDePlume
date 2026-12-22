@@ -66,7 +66,7 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
   verif(!(await p.$('.dock-maquette')), 'la barre « Maquette » est là')
   await capture('ile-bateau')
   await Promise.all([p.waitForURL(/jouer\.html/), dock.click()])
-  await p.evaluate((v) => { location.hash = `vite=${v}&muet`; location.reload() }, vite)
+  await p.evaluate((v) => { location.hash = `vite=${v}&muet&sans-annexes`; location.reload() }, vite)
 
   // 1. La traversée et l'arrivée au quai : la lettre violette à lire.
   let f = await partir(0, 'arrivee')
