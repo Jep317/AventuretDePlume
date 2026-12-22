@@ -5779,5 +5779,474 @@
    "force": 3,
    "nuance": "conteuse"
   }
+ },
+ "13a99aac": {
+  "qui": "plume",
+  "texte": "Il trouve un cadeau.",
+  "fichier": "13a99aac.mp3",
+  "sim": 1.0,
+  "entendu": "Il trouve un cadeau.",
+  "duree": 1.92,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "9d0564bc": {
+  "qui": "plume",
+  "texte": "Tout à coup, un gros ballon sort de la boîte !",
+  "fichier": "9d0564bc.mp3",
+  "sim": 1.0,
+  "entendu": "Tout à coup, un gros ballon sort de la boîte.",
+  "duree": 3.0,
+  "exag": 0.95,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "conteuse"
+  }
+ },
+ "c81263cd": {
+  "qui": "plume",
+  "texte": "Hector est dans la forêt.",
+  "fichier": "c81263cd.mp3",
+  "sim": 0.48,
+  "entendu": "Héctor est dans la forêt. Bossez. Apprenons ces pauvres teussies curins.  Rose Héctor est dans la...",
+  "duree": 5.2,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "cd43cc07": {
+  "qui": "plume",
+  "texte": "Lucien est au bord de la mer.",
+  "fichier": "cd43cc07.mp3",
+  "sim": 1.0,
+  "entendu": "Lucien est au bord de la mer.",
+  "duree": 1.64,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "c26cd202": {
+  "qui": "plume",
+  "texte": "Lucien est dans la forêt.",
+  "fichier": "c26cd202.mp3",
+  "sim": 1.0,
+  "entendu": "Lucien est dans la forêt.",
+  "duree": 3.16,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "164ce7d9": {
+  "qui": "plume",
+  "texte": "Margot est au bord de la mer.",
+  "fichier": "164ce7d9.mp3",
+  "sim": 1.0,
+  "entendu": "Margot est au bord de la mer.",
+  "duree": 1.8,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "01262e4b": {
+  "qui": "plume",
+  "texte": "Elle cherche son cheval.",
+  "fichier": "01262e4b.mp3",
+  "sim": 0.75,
+  "entendu": "Il cherche son cheval.",
+  "duree": 1.72,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "eec59e49": {
+  "qui": "plume",
+  "texte": "Elle a très chaud.",
+  "fichier": "eec59e49.mp3",
+  "sim": 1.0,
+  "entendu": "Elle a très chaud.",
+  "duree": 2.28,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "e32e609f": {
+  "qui": "plume",
+  "texte": "Elle trouve un cadeau.",
+  "fichier": "e32e609f.mp3",
+  "sim": 1.0,
+  "entendu": "Elle trouve un cadeau.",
+  "duree": 3.04,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "461d990c": {
+  "qui": "plume",
+  "texte": "Margot est dans la forêt.",
+  "fichier": "461d990c.mp3",
+  "sim": 0.44,
+  "entendu": "Margot est dans la souris. Genne, pour chavoux assez proie.  Et dans la...",
+  "duree": 4.96,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "0340c565": {
+  "qui": "hector",
+  "texte": "Mon cheval ! Il devait être là à trois heures !",
+  "fichier": "0340c565.mp3",
+  "sim": 1.0,
+  "entendu": "Mon cheval, il devait être là à trois heures.",
+  "duree": 3.16,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "tragédien"
+  }
+ },
+ "908e06ff": {
+  "qui": "hector",
+  "texte": "Quelle chaleur ! Mon nœud papillon va fondre.",
+  "fichier": "908e06ff.mp3",
+  "sim": 0.8,
+  "entendu": "Quelle chaleur ! Mon noeud papillon va fondre !",
+  "duree": 3.36,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "tragédien"
+  }
+ },
+ "16158801": {
+  "qui": "hector",
+  "texte": "Un cadeau ? Il est posé de travers.",
+  "fichier": "16158801.mp3",
+  "sim": 1.0,
+  "entendu": "Un cadeau, il est posé de travers.",
+  "duree": 2.96,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "tragédien"
+  }
+ },
+ "b792bde4": {
+  "qui": "lucien",
+  "texte": "Hmm… Mon cheval… Il dort peut-être.",
+  "fichier": "b792bde4.mp3",
+  "sim": 0.86,
+  "entendu": "Hum, mon cheval, il dort peut-être.",
+  "duree": 4.0,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "ensommeillé"
+  }
+ },
+ "b82e11a9": {
+  "qui": "lucien",
+  "texte": "Hmm… Il fait chaud… C’est bien pour la sieste.",
+  "fichier": "b82e11a9.mp3",
+  "sim": 0.95,
+  "entendu": "Il fait chaud. C'est bien pour la sieste.",
+  "duree": 4.0,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "ensommeillé"
+  }
+ },
+ "ceddb92d": {
+  "qui": "lucien",
+  "texte": "Hmm… Un cadeau… J’espère que c’est un oreiller.",
+  "fichier": "ceddb92d.mp3",
+  "sim": 0.95,
+  "entendu": "un cadeau. J'espère que c'est un oreiller.",
+  "duree": 4.12,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "ensommeillé"
+  }
+ },
+ "219878c1": {
+  "qui": "margot",
+  "texte": "Plus de cheval ! C’est une catastrophe !",
+  "fichier": "219878c1.mp3",
+  "sim": 1.0,
+  "entendu": "Plus de cheval, c'est une catastrophe.",
+  "duree": 2.8,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "peur",
+   "force": 3,
+   "nuance": "elle exagère"
+  }
+ },
+ "0bef8589": {
+  "qui": "margot",
+  "texte": "J’ai chaud ! Je vais cuire comme un œuf !",
+  "fichier": "0bef8589.mp3",
+  "sim": 0.89,
+  "entendu": "J'ai chaud, je vais cuire comme un oeuf.",
+  "duree": 2.6,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "peur",
+   "force": 3,
+   "nuance": "elle exagère"
+  }
+ },
+ "5f49bf00": {
+  "qui": "margot",
+  "texte": "Un cadeau ! C’est pour moi ! C’est pour moi !",
+  "fichier": "5f49bf00.mp3",
+  "sim": 0.83,
+  "entendu": "Un cadeau. C'est pour moi. C'est pour moi. C'est pour moi.",
+  "duree": 3.48,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  }
+ },
+ "04d8e0ce": {
+  "qui": "hector",
+  "texte": "Très bien. Le rideau t’attendra.",
+  "fichier": "04d8e0ce.mp3",
+  "sim": 1.0,
+  "entendu": "Très bien, le rideau t'attendra.",
+  "duree": 4.24,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "digne"
+  }
+ },
+ "26329733": {
+  "qui": "hector",
+  "texte": "Ta préférée ! Nous la garderons pour un grand soir.",
+  "fichier": "26329733.mp3",
+  "sim": 0.74,
+  "entendu": "T'as préféré, nous la garderons pour un grand soir.",
+  "duree": 3.36,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "8fa787a2": {
+  "qui": "hector",
+  "texte": "Petite chouette ! Nous avons une scène et un rideau rouge. Mais nous n’avons pas d’histoire !",
+  "fichier": "8fa787a2.mp3",
+  "sim": 1.0,
+  "entendu": "Petite chouette, nous avons une scène et un rideau rouge, mais nous n'avons pas d'histoire.",
+  "duree": 5.04,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "solennel"
+  }
+ },
+ "236067aa": {
+  "qui": "hector",
+  "texte": "Tu veux bien nous en écrire une ?",
+  "fichier": "236067aa.mp3",
+  "sim": 1.0,
+  "entendu": "Tu veux bien nous en écrire une ?",
+  "duree": 1.92,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "digne"
+  }
+ },
+ "b365db94": {
+  "qui": "plume",
+  "texte": "D’abord, je choisis une lettre dans ma sacoche.",
+  "fichier": "b365db94.mp3",
+  "sim": 1.0,
+  "entendu": "D'abord, je choisis une lettre dans ma sacoche.",
+  "duree": 3.0,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "1399e3a0": {
+  "qui": "plume",
+  "texte": "Je lis l’adresse, puis je touche le même mot sur le poteau.",
+  "fichier": "1399e3a0.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis l'adresse, puis je touche le même mot sur le poteau.",
+  "duree": 3.16,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ceae132d": {
+  "qui": "plume",
+  "texte": "Ce n’est pas le même mot. Je relis l’adresse.",
+  "fichier": "ceae132d.mp3",
+  "sim": 0.91,
+  "entendu": "Ce n'est pas le même mot. Je reis l'adresse.",
+  "duree": 3.64,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "978f1ba9": {
+  "qui": "plume",
+  "texte": "C’est par là ! Je retiens ce chemin.",
+  "fichier": "978f1ba9.mp3",
+  "sim": 0.88,
+  "entendu": "C'est par là. Je retire ce chemin.",
+  "duree": 3.92,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "ea4ffbe1": {
+  "qui": "plume",
+  "texte": "Et mon autre lettre ? Je cherche son chemin aussi.",
+  "fichier": "ea4ffbe1.mp3",
+  "sim": 1.0,
+  "entendu": "Et mon autre lettre, je cherche son chemin aussi.",
+  "duree": 3.04,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "1c45c6e2": {
+  "qui": "plume",
+  "texte": "C’est trop loin pour ce soir. J’irai un autre jour.",
+  "fichier": "1c45c6e2.mp3",
+  "sim": 0.88,
+  "entendu": "C'est trop loin pour ce soir. J'y vais un autre jour.",
+  "duree": 2.88,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "1130b8cd": {
+  "qui": "plume",
+  "texte": "Et maintenant, je fais quoi ?",
+  "fichier": "1130b8cd.mp3",
+  "sim": 1.0,
+  "entendu": "Et maintenant, je fais quoi ?",
+  "duree": 3.16,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "1b6af38f": {
+  "qui": "plume",
+  "texte": "Je peux regarder dans la longue-vue.",
+  "fichier": "1b6af38f.mp3",
+  "sim": 1.0,
+  "entendu": "Je peux regarder dans la longue vue.",
+  "duree": 3.44,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d7276760": {
+  "qui": "plume",
+  "texte": "Je peux faire un tour de petit train.",
+  "fichier": "d7276760.mp3",
+  "sim": 1.0,
+  "entendu": "Je peux faire un tour de petit train.",
+  "duree": 3.72,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

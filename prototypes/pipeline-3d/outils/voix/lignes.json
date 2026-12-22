@@ -6129,5 +6129,145 @@
   "lot": "/tmp/l8.json",
   "exag": 0.64,
   "cfg": 0.59
+ },
+ {
+  "qui": "plume",
+  "texte": "Et maintenant, je fais quoi ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Je peux regarder dans la longue-vue.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Je peux faire un tour de petit train.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Je peux me promener sous les arbres.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Je peux m’asseoir sur le banc, jusqu’au soir.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Là-bas, ma lettre est déjà donnée. Je prends l’autre chemin.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Ce chemin monte tout en haut. D’abord, mes lettres !",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Je pars vers le barrage des castors ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "D’abord, je choisis une lettre dans ma sacoche.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Je lis l’adresse, puis je touche le même mot sur le poteau.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Ce n’est pas le même mot. Je relis l’adresse.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "C’est par là ! Je retiens ce chemin.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Et mon autre lettre ? Je cherche son chemin aussi.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "C’est trop loin pour ce soir. J’irai un autre jour.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
  }
 ]
