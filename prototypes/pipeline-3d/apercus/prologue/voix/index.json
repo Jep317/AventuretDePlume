@@ -6739,5 +6739,115 @@
   "exag": 0.8,
   "cfg": 0.3,
   "emotion": null
+ },
+ "9bc8fe93": {
+  "qui": "plume",
+  "texte": "Mon courrier est pour l’autre rive. Je prends le chemin de la forêt !",
+  "fichier": "9bc8fe93.mp3",
+  "sim": 1.0,
+  "entendu": "Mon courrier est pour l'autre rive. Je prends le chemin de la forêt.",
+  "duree": 4.2,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": null
+ },
+ "ca44e908": {
+  "qui": "plume",
+  "texte": "Le chemin de la forêt monte, là-bas, au bout du pont.",
+  "fichier": "ca44e908.mp3",
+  "sim": 1.0,
+  "entendu": "Le chemin de la forêt monte là-bas au bout du pont.",
+  "duree": 3.56,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": null
+ },
+ "7df1ac3f": {
+  "qui": "lola",
+  "texte": "Plume ! Ton courrier, c’est par le chemin qui monte, de l’autre côté !",
+  "fichier": "7df1ac3f.mp3",
+  "sim": 1.0,
+  "entendu": "Plume, ton courrier, c'est par le chemin qui monte de l'autre côté.",
+  "duree": 5.78,
+  "exag": 0.75,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "51d98bd0": {
+  "qui": "plume",
+  "texte": "Mon courrier m’attend de l’autre côté du pont.",
+  "fichier": "51d98bd0.mp3",
+  "sim": 1.0,
+  "entendu": "Mon courrier m'attend de l'autre côté du pont.",
+  "duree": 3.68,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": null
+ },
+ "44cd2e70": {
+  "qui": "plume",
+  "texte": "Ils crient toujours, près des poutres. Je vais les voir !",
+  "fichier": "44cd2e70.mp3",
+  "sim": 0.8,
+  "entendu": "Il crie toujours, près des poutres. Je vais les voir.",
+  "duree": 4.08,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": null
+ },
+ "01dbc683": {
+  "qui": "plume",
+  "texte": "Augustin veut son pont, Firmin veut son barrage… Lequel j’aide ?",
+  "fichier": "01dbc683.mp3",
+  "sim": 0.91,
+  "entendu": "Obustin veut son pont, Firmin veut son barrage, lequel j'aide.",
+  "duree": 4.52,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": null
+ },
+ "b036ebdd": {
+  "qui": "lola",
+  "texte": "Plume ! Viens voir au grenier !",
+  "fichier": "b036ebdd.mp3",
+  "sim": 0.6,
+  "entendu": "Prune, viens voir au Cronier.",
+  "duree": 4.02,
+  "exag": 0.75,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "b7f7b39d": {
+  "qui": "plume",
+  "texte": "Et si je montrais le vieux plan aux deux voisins, près des grosses poutres ?",
+  "fichier": "b7f7b39d.mp3",
+  "sim": 0.93,
+  "entendu": "Et si je montrais le vieux plan aux deux voisins, près des grosses troutes ?",
+  "duree": 3.92,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": null
+ },
+ "b77f122c": {
+  "qui": "lola",
+  "texte": "Les écureuils fabriquent un drôle de truc, à la berge aux saules !",
+  "fichier": "b77f122c.mp3",
+  "sim": 0.75,
+  "entendu": "Les écureuils fabriquent un drôle de trucs, à la berge au sol.",
+  "duree": 4.06,
+  "exag": 0.75,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "37453607": {
+  "qui": "plume",
+  "texte": "Je rentre au village pour ce soir ?",
+  "fichier": "37453607.mp3",
+  "sim": 0.93,
+  "entendu": "Je rentre au village pour ce soir, mais...",
+  "duree": 3.44,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": null
  }
 }
