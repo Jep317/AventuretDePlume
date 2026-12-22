@@ -165,11 +165,11 @@ export class Ambiance {
     if (this.ctx) this.glisser(this.general.gain, oui ? 1 : 0, 0.4)
   }
 
-  /** Pour les robots : ce qui sonne vraiment. */
+  /** Pour les robots : ce qui sonne vraiment (sans morceau, le navigateur ne tient plus à jour le volume de la musique). */
   etat(): { contexte: string; fonds: string[]; musique: string | null; volumes: { fond: number; musique: number; general: number } | null; journal: string[] } {
     return {
       contexte: this.ctx?.state ?? 'aucun', fonds: [...this.fonds].filter(([, f]) => f.sources.size).map(([n]) => n), musique: this.morceau?.nom ?? null,
-      volumes: this.ctx && { fond: this.bus.fond.gain.value, musique: this.bus.musique.gain.value, general: this.general.gain.value }, journal: [...this.journal],
+      volumes: this.ctx && { fond: this.bus.fond.gain.value, musique: this.morceau ? this.bus.musique.gain.value : 0, general: this.general.gain.value }, journal: [...this.journal],
     }
   }
 
