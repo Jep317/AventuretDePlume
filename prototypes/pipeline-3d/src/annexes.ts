@@ -47,7 +47,7 @@ export const JEUX: readonly JeuAnnexe[] = [
   { id: 'facades', numero: 4, titre: 'Les couleurs', page: 'rue', ou: 'Cherche Lili et ses pinceaux.' },
   { id: 'reves', numero: 19, titre: 'Le rêve', page: 'rue', ou: 'Lucien dort. À quoi rêve-t-il ?' },
   { id: 'mot-doux', numero: 27, titre: 'Le mot doux', page: 'rue', ou: 'Va parler à Mila, dans la rue.', pret: true },
-  { id: 'theatre', numero: 2, titre: 'Le théâtre', page: 'place', ou: 'Regarde l’estrade, sur la place.' },
+  { id: 'theatre', numero: 2, titre: 'Le théâtre', page: 'place', ou: 'Regarde l’estrade, sur la place.', pret: true },
   { id: 'gazette', numero: 5, titre: 'La gazette', page: 'place', ou: 'Margot cherche un reporter.' },
   { id: 'souhaits', numero: 13, titre: 'Les souhaits', page: 'place', ou: 'Il y a une boîte sur la place.' },
   { id: 'marelle', numero: 20, titre: 'La marelle', page: 'place', ou: 'Les petits mulots sautent sur la place.' },

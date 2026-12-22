@@ -7,7 +7,8 @@
 import { annexes, type Trace } from './annexes'
 import { gagnerTimbre } from './album'
 import { proposer } from './proposer'
-import { bouton, element, ouvrirPanneau, type Dire } from './panneau'
+import { choisirCarte } from './cartes'
+import { bouton, element, type Dire } from './panneau'
 import { A_QUI, CHEZ_MILA, LIRE, MERCI, MOTS, PLUS_TARD, PROPOSER, REACTIONS, REPROPOSER } from './mot-doux.textes'
 
 export const JEU = 'mot-doux'
@@ -39,28 +40,9 @@ export interface Hote {
 /** Trois mots parmi quatre ; la fois d'après, on tourne. */
 export const troisMots = (fois: number) => [0, 1, 2].map((i) => MOTS[(fois + i) % MOTS.length])
 
-function choisirMot(h: Hote, mots: typeof MOTS): Promise<(typeof MOTS)[number] | null> {
-  let choisi: (typeof MOTS)[number] | null = null
-  return new Promise((rendre) => {
-    const finir = (m: typeof choisi) => { p.fermer(); rendre(m) }
-    const p = ouvrirPanneau({ titre: 'Lis les mots doux, et choisis-en un.', classe: 'mots', arreter: () => finir(null) })
-    const tas = element('div', 'mots-doux'), boutons = element('div', 'annexe-boutons')
-    const lire = bouton('Lire avec Plume', () => { if (choisi) h.lireEnsemble(choisi.texte) })
-    const prendre = bouton('💌 Je prends celui-là', () => finir(choisi), 'vert')
-    lire.disabled = prendre.disabled = true
-    for (const m of mots) {
-      const b = bouton(m.texte, () => {
-        choisi = m
-        tas.querySelectorAll('button').forEach((x) => x.classList.toggle('choisi', x === b))
-        lire.disabled = prendre.disabled = false
-      }, 'mot-doux')
-      b.dataset.mot = m.id
-      tas.append(b)
-    }
-    boutons.append(lire, prendre)
-    p.corps.append(tas, boutons)
-  })
-}
+const choisirMot = (h: Hote, mots: typeof MOTS) => choisirCarte({
+  titre: 'Lis les mots doux, et choisis-en un.', cartes: mots, prendre: '💌 Je prends celui-là', classe: 'mots', classeCarte: 'mot-doux', lireEnsemble: h.lireEnsemble,
+})
 
 /** Le mot tenu, écrit en haut à droite pendant qu'on cherche la boîte : on peut le relire, en changer, ou arrêter. */
 export function tenirMot(texte: string, changer: () => void, arreter: () => void): { lacher(): void; libre(oui: boolean): void } {
