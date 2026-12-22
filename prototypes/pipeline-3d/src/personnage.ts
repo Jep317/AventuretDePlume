@@ -1132,8 +1132,9 @@ export class Personnage {
   }
 }
 
-/** Les gestes de la bibliothèque que l'on fait en l'air, sans rien viser : leurs bras évitent les meubles (rangerBras). */
-const GESTES_LIBRES = new Set(['saluer', 'joie', 'hausser', 'etirer', 'sursauter', 'incliner', 'trepigner', 'balancer'])
+/** Les gestes de la bibliothèque que l'on fait en l'air, sans rien viser (et l'accroupi de chaque petit saut) : leurs bras
+ *  évitent les meubles (rangerBras). */
+const GESTES_LIBRES = new Set(['saluer', 'joie', 'hausser', 'etirer', 'sursauter', 'incliner', 'trepigner', 'balancer', 'accroupir'])
 
 /** Les tours essayés pour sortir une queue d'un solide (levée autour de x, négatif = vers le haut ; côté autour de y),
  *  du plus petit au plus grand. */
