@@ -3026,6 +3026,8 @@ piloté par `montagne.html`. Seule : `#jour` pour le jour (sinon le soir), `#pau
     hébergeur ne compresse que les textes : il est écrit déjà compressé (`.glbz`) et `octets` (src/rendu.ts) le
     décompresse en le lisant. Les fichiers de moins de 8 ko (la moitié des fichiers, 1 Mo) restent dans le programme.
   - `node outils/lien.cjs` refait tout `apercus/prologue/` ainsi (les pages 3D, le jeu, sans toucher aux voix).
+    Les objets du vestiaire (`apercus/prologue/vestiaire/`) restent aussi en place : si un objet change, relancer
+    `npx tsx outils/vestiaire.ts apercus/prologue`.
     **Une page ajoutée au lien ★ s'ajoute à sa liste `PAGES`**, à sa place dans l'ordre du jeu.
   - Chaque page annonce ses fichiers dans son en-tête (`<link rel="preload">`, greffon `fichiers-annonces`) : le
     navigateur les lit tous en même temps dès l'arrivée, alors que `Tableau.monter` les demande un par un.

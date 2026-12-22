@@ -3,7 +3,8 @@
 // qu'elle montre, et ce qu'une page a lu sert aux suivantes ; jouer.html lit d'avance la suite pendant que l'enfant
 // joue (lien.json, src/avance.ts). Le dossier pèse environ quatre fois moins qu'avec une page = un fichier.
 // Une page AJOUTÉE au lien ★ s'ajoute à la liste PAGES ci-dessous, à sa place dans l'ordre du jeu (c'est l'ordre de
-// la lecture d'avance). Les voix (apercus/prologue/voix/) ne sont pas touchées.
+// la lecture d'avance). Les voix (apercus/prologue/voix/) et les objets du vestiaire
+// (apercus/prologue/vestiaire/, à refaire avec outils/vestiaire.ts si un objet change) ne sont pas touchés.
 // Usage : node outils/lien.cjs [--sans-jeu] [--vers dossier]
 //   --sans-jeu : garde le index.html (le jeu, l'île de Plume) déjà là au lieu de le reconstruire à la racine du dépôt.
 const { execSync } = require('node:child_process')
@@ -15,6 +16,7 @@ const PAGES = [
   'nuit', 'qg', 'ponton', 'boulangerie-nuit', 'tempete-barrage', 'enquete',
   'montagne', 'montagne-halte', 'montagne-foret', 'montagne-alpage', 'montagne-observatoire', 'montagne-luge',
   'grottes-jeu', 'bateau',
+  'vestiaire',
 ]
 const args = process.argv.slice(2)
 const ici = path.resolve(__dirname, '..')
