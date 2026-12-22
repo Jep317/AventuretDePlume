@@ -1,0 +1,1 @@
+{"id":"observatoire_lunette_tube","nom":"Tube de la grande lunette","genre":"objet","images":{"":"observatoire_lunette_tube.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":268,"triangles":496,"os":0,"image":[256,256],"formes":10,"blender":"5.3.1","glb":28828,"png":1645,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.676}}

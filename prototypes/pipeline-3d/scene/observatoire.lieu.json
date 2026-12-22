@@ -1,0 +1,108 @@
+{
+ "lieu": "montagne.observatoire",
+ "titre": "L'observatoire du professeur Anatole : la tour et son dôme, la porte et son mot, la fenêtre de la chambre et le réveil sur le rebord, la grande lunette, les grands miroirs, le banc ; l'escalier descend vers la halte",
+ "decor": "observatoire",
+ "note": "Lot MO (décor seul, pas de moteur). Repère : atelier/objets/_observatoire.py (terrasse y = 0, caméra au sud). Les « vers » sont PROVISOIRES (le moteur du chapitre, lot MM, dira les vrais : défis mot-de-la-porte et reveil, attendre jusqu'au soir, regarder au loin). Le chemin de la halte ne se touche qu'en bas de l'escalier ; le reste se touche sur les objets (zones déclarées par l'atelier). Rien ne brille d'avance : survol léger à la souris seulement (navigation.ts).",
+ "vue": [
+  -7.5,
+  2.4,
+  17.5,
+  1.5,
+  7.5,
+  -8
+ ],
+ "fov": 58,
+ "vueEtroite": [
+  -5.5,
+  4.6,
+  17.5,
+  0.4,
+  1.0,
+  -2.2
+ ],
+ "plume": [
+  1.3,
+  3.3,
+  0
+ ],
+ "touchables": [
+  {
+   "vers": "riviere.rive-est",
+   "zones": [
+    {
+     "centre": [
+      2.9,
+      -0.7,
+      8.9
+     ],
+     "taille": [
+      1.3,
+      0.06,
+      1.1
+     ]
+    }
+   ],
+   "chemin": [
+    [
+     1.3,
+     3.3
+    ],
+    [
+     1.4,
+     4.6
+    ],
+    [
+     1.8,
+     6.6
+    ],
+    [
+     3.0,
+     9.0
+    ],
+    [
+     1.9,
+     11.6
+    ]
+   ]
+  },
+  {
+   "vers": "lire:porte.mot",
+   "objets": [
+    "tour#mot"
+   ]
+  },
+  {
+   "vers": "regarder:fenetre",
+   "objets": [
+    "maison#fenetre"
+   ]
+  },
+  {
+   "vers": "aiguilles:reveil",
+   "objets": [
+    "reveil#cadran"
+   ]
+  },
+  {
+   "vers": "regarder-au-loin:lunette",
+   "objets": [
+    "lunette#oculaire"
+   ]
+  },
+  {
+   "vers": "attendre:soir",
+   "objets": [
+    "banc"
+   ]
+  },
+  {
+   "vers": "regarder:miroirs",
+   "objets": [
+    "miroir.1#miroir",
+    "miroir.2#miroir",
+    "miroir.3#miroir"
+   ]
+  }
+ ],
+ "acces": {}
+}

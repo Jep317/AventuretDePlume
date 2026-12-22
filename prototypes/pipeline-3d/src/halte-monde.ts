@@ -3,9 +3,9 @@
 // sa lueur qui vacille, le baromètre (l'aiguille sur l'un des quatre mots), la longue-vue et ce qu'elle regarde.
 // Sorti de halte.ts au deuxième usage (21/12, lot JR). Rien ici ne connaît l'histoire ni les boutons d'une page.
 import { Color, Fog, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Quaternion, Vector3, type DirectionalLight, type Object3D } from 'three'
-import { lueurGrandeLanterne } from './grande-lanterne'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
 import { Eau, coulerTout } from './eau'
+import { HaloLanterne } from './grande-lanterne'
 import { bosquet, rochers, semer, terrain } from './relief'
 import { distLigne, hauteur, sommet, LARGEUR_RUISSEAU, LISIERE, MER, niveauRuisseau, riviereLargeur, riviereNiveau, riviereX, RUISSEAU, SOMMET, surChemin, teinte, VOIE_Z } from './halte-relief'
 import type { Rendu } from './rendu'
@@ -137,9 +137,10 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
   planter(M('modele.arbre').racine, semer(16, -16, 16, -14, 14, (x, z) => libre(x, z, 1.6) && !devant(x, z), 6), 0.85, 1.2)
   M('modele.sapin').racine.visible = M('modele.arbre').racine.visible = false
 
-  // ─── La Grande Lanterne : une lueur faible, qui vacille (le cristal fendu brille mal) ─────────────
-  const { halo, cristal, briller } = lueurGrandeLanterne(lanterne)
-  R.monde.add(halo)
+  // ─── La Grande Lanterne : une lueur faible, qui vacille (le cristal fendu brille mal : src/grande-lanterne.ts) ─
+  const grande = new HaloLanterne(lanterne)
+  const cristal = grande.cristal
+  R.monde.add(grande.halo)
 
   // ─── Le baromètre : l'aiguille sur l'un des quatre mots ─────────────────────────────────────────
   const aiguille = M('aiguille').racine
@@ -175,7 +176,7 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
         p.o.racine.scale.set(1, 1, 0.25 + 0.75 * Math.abs(Math.sin(t * 14 + i)))
       }
       coulerTout(eaux, t)
-      briller(t)
+      grande.image(t)
       bouger(dt, t)
     },
   }

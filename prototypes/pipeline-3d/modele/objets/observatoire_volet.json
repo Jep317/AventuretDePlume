@@ -1,0 +1,1 @@
+{"id":"observatoire_volet","nom":"Volet du dôme","genre":"objet","images":{"":"observatoire_volet.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":88,"triangles":132,"os":0,"image":[256,256],"formes":11,"blender":"5.3.1","glb":10508,"png":1010,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.713}}

@@ -1,0 +1,1 @@
+{"id":"observatoire_bache","nom":"Bâche","genre":"objet","images":{"":"observatoire_bache.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":336,"triangles":664,"os":0,"image":[256,256],"formes":3,"blender":"5.3.1","glb":47888,"png":3093,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.376}}
