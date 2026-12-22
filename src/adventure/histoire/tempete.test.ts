@@ -35,10 +35,10 @@ function auPont(): Etat {
   return jouer(aller(e, 'riviere.rive-ouest'), 'la-dispute')
 }
 /** Le soir à la halte, le baromètre lu : Plume est rentrée à la poste, la nuit commence. */
-function laNuit(e: Etat): Etat {
+function laNuit(e: Etat, mot = 'ondine'): Etat {
   if (e.lieu !== 'riviere.rive-est') e = aller(e, 'riviere.rive-est')
   while (e.moment !== 'soir') e = jusqua(play(h, e, ctx, { type: 'attendre', jusqua: 'soir' }))
-  return geste(geste(jouer(e, 'le-barometre'), 'tempete'), 'envoyee')
+  return geste(geste(geste(jouer(e, 'le-barometre'), 'tempete'), 'envoyee'), mot)
 }
 // Deux vraies parties : voie A (le pont d'Augustin) et voie « aucune » (par les grottes avec Mamie, la dispute reste ouverte).
 const base = auPont()
@@ -86,7 +86,7 @@ describe('la nuit de tempête : de l’alerte au matin', () => {
       return vus
     }
     const soir = (e: Etat) => { let x = e.lieu !== 'riviere.rive-est' ? aller(e, 'riviere.rive-est') : e; while (x.moment !== 'soir') x = jusqua(play(h, x, ctx, { type: 'attendre', jusqua: 'soir' })); return x }
-    const barometre = (e: Etat) => step(h, geste(jouer(soir(e), 'le-barometre'), 'tempete'), ctx, 'envoyee')
+    const barometre = (e: Etat) => step(h, geste(geste(jouer(soir(e), 'le-barometre'), 'tempete'), 'envoyee'), ctx, 'ondine')
     // Voie A, par le pont : Bérénice jamais vue (N19), Firmin boude (N23).
     const a = qg(barometre(parLePont))
     expect(a).toEqual(expect.arrayContaining(['N1', 'N18', 'N19', 'N21', 'N22', 'N23', 'N1b', 'N1c', 'N2']))
@@ -121,6 +121,22 @@ describe('la nuit de tempête : de l’alerte au matin', () => {
     const port = aller(e, 'village.place', 'port.quai', 'port.ponton')
     expect(port.joues['matin.port.protege']).toBe(1)
     expect(port.joues['matin.remise.protege']).toBe(1)
+  })
+
+  it('le mot de l’hirondelle arrivé tout droit chez Margot : elle a prévenu l’alpage ET l’observatoire, et le dit au matin', () => {
+    let e = laNuit(parLePont, 'margot')
+    e = veille(e, 'port')
+    expect(propose(e, 'prevenir-la-haut')).toBe(false)
+    e = jouer(e, 'tous-prevenus-la-haut')
+    expect(propose(e, 'tous-prevenus-la-haut')).toBe(false)
+    e = veille(veille(e, 'boulangerie'), 'riviere')
+    expect(bilans(e)).toMatchObject({ alpage: 'protege', observatoire: 'protege' })
+    expect(e.joues['matin.mot-bien-envoye']).toBe(1)
+    // Passé par quelqu'un d'autre : Margot demande qui prévenir, comme avant ; rien de tel au matin.
+    for (const mot of ['ondine', 'rosalie']) {
+      const f = veille(laNuit(parLePont, mot), 'port')
+      expect([propose(f, 'prevenir-la-haut'), propose(f, 'tous-prevenus-la-haut')]).toEqual([true, false])
+    }
   })
 
   it('si l’on dort avant la fin des veilles, le matin fige quand même la nuit telle qu’elle est', () => {
@@ -164,7 +180,7 @@ describe('la règle : trois lieux qu’on peut tous sauver, et là-haut un seul'
     expect(resultats(tous)).toMatchObject({ port: 'abime', boulangerie: 'abime', riviere: 'protege' })
   })
 
-  it('là-haut, Margot ne prévient que l’un des deux : jamais l’alpage ET l’observatoire', () => {
+  it('là-haut, sans mot arrivé tout droit, Margot ne prévient que l’un des deux : jamais l’alpage ET l’observatoire', () => {
     const hasard = randomOf(42)
     const choix = ['aucun', ...TEMPETE.LIEUX]
     for (const nuit of Object.values(NUITS)) for (let n = 0; n < 200; n++) {

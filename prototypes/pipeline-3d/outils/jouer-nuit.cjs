@@ -44,8 +44,10 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   require('./serveur.cjs').surveiller(p, erreurs)
   p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('GL Driver') && !m.text().includes('404')) erreurs.push(m.text()) })
   const MATIN = args.includes('--matin')
+  // `--mot` : l'hirondelle a porté le mot tout droit à Margot (rive est) ; elle a prévenu les deux, là-haut.
+  const MOT = args.includes('--mot')
   await require('./heros.cjs').choisir(p)
-  await p.goto(`http://localhost:${port}/nuit.html#muet&vite&voie=${voie}${MATIN ? '&matin' : ''}`)
+  await p.goto(`http://localhost:${port}/nuit.html#muet&vite&voie=${voie}${MATIN ? '&matin' : ''}${MOT ? '&mot=margot' : ''}`)
   await p.waitForFunction(() => window.nuit, null, { timeout: 60000 })
   const etat = () => p.evaluate(() => window.nuit.etat())
   const attendre = async (f, quoi, ms = 240000) => {
@@ -266,7 +268,7 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
     }
     if (plan === 'mieux') await photo(`fait-${v}`)
     e = await attendre((x) => x.attente !== 'geste', `après la veille ${v}`, 30000)
-    if (i === 0) {
+    if (i === 0 && !MOT) {
       // Après la première veille : Margot n'a que deux ailes. Deux boutons écrits ; on prévient Gisèle.
       e = await attendre((x) => x.attente === 'choix' && x.choix.join() === 'alpage,observatoire', 'qui Margot prévient là-haut')
       verifier(e.journal.some((l) => /^Margot : Là-haut aussi, ça souffle/.test(l)), 'Margot demande qui prévenir', e.journal)
@@ -276,7 +278,7 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
     }
     if (i < 2) {
       e = await attendre((x) => x.attente === 'poste', 'le retour à la poste')
-      verifier(e.veilles === i + 1 && e.plan && e.prevenu === 'alpage', 'une veille de plus, le plan rouvert, Gisèle prévenue', e)
+      verifier(e.veilles === i + 1 && e.plan && e.prevenu === (MOT ? 'les-deux' : 'alpage'), 'une veille de plus, le plan rouvert, là-haut prévenu', e)
     }
   }
 
@@ -324,10 +326,11 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
     await b.close(); serveur.close(); return
   }
   const bilans = Object.values(e.bilans)
-  if (plan === 'mieux') verifier(bilans.filter((x) => x === 'protege').length === 5 && e.bilans.observatoire === 'abime', 'cinq postes protégés sur six', e.bilans)
+  if (plan === 'mieux' && MOT) verifier(bilans.every((x) => x === 'protege'), 'le mot bien envoyé : tout est protégé', e.bilans)
+  else if (plan === 'mieux') verifier(bilans.filter((x) => x === 'protege').length === 5 && e.bilans.observatoire === 'abime', 'cinq postes protégés sur six', e.bilans)
   else verifier(bilans.filter((x) => x === 'abime').length === 5 && e.bilans.alpage === 'protege', 'tout est abîmé, sauf l’alpage que Margot a prévenu', e.bilans)
-  const SUITES = plan === 'mieux' ? ['bateau.au-ponton', 'piste.lentille-du-capitaine', 'gateau.habituel', 'riviere.a-tenu', 'chevres.a-l-abri', 'eclats.guirlande']
-    : ['piste.bateau-a-la-crique', 'lentille.trouvee', 'recette.a-inventer', 'riviere.a-deborde', 'chevres.a-l-abri', 'eclats.guirlande']
+  const SUITES = plan === 'mieux' ? ['bateau.au-ponton', 'piste.lentille-du-capitaine', 'gateau.habituel', 'riviere.a-tenu', 'chevres.a-l-abri', MOT ? 'lumiere.rose' : 'eclats.guirlande']
+    : ['piste.bateau-a-la-crique', 'lentille.trouvee', 'recette.a-inventer', 'riviere.a-deborde', 'chevres.a-l-abri', MOT ? 'lumiere.rose' : 'eclats.guirlande']
   verifier(SUITES.every((s) => e.sait.includes(s)), 'une suite apprise par poste', e.sait)
   if (plan === 'mieux') verifier(e.portesDites >= 1, `guidage : Barnabé dit d'aller à la porte quand tout le monde est posé (${e.portesDites} fois)`, e.journal)
   const dits = e.journal.filter((l) => /parce qu/.test(l))

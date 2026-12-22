@@ -3,6 +3,7 @@ import { begin, leave, listActions, play, start, step, waiting } from '../noyau/
 import { newGame } from '../noyau/etat'
 import { issueAt, type Geste } from '../noyau/gestes'
 import { search } from '../noyau/explorer'
+import { wordToDictate } from '../noyau/textes'
 import type { Contexte, Etat } from '../noyau/types'
 import { AVENTURE as h } from './index'
 import { RIVE_EST } from './rive-est'
@@ -120,7 +121,14 @@ describe('la halte : la longue-vue, le poteau, le baromètre', () => {
     // Margot est au village : rien n'est annoncé tant que l'enfant n'a pas envoyé l'hirondelle.
     expect(evenements(e, 'tempete.annoncee')).toBe(0)
     e = viser(e, 'envoyee')
-    expect([evenements(e, 'tempete.annoncee'), e.faits['plume.a-prevenu-margot']]).toEqual([1, true])
+    // Le mot : « dehors » à écrire (même si sa dictée n'est pas encore réussie), puis à qui ; Margot l'apprend toujours.
+    expect(wordToDictate(h, e, { ...ctx, dictables: [] }, 'mot-de-l-hirondelle')).toBe('dehors')
+    expect(waiting(h, e, ctx)!.reponses).toEqual(['ondine', 'margot', 'rosalie'])
+    expect(evenements(e, 'tempete.annoncee')).toBe(0)
+    for (const qui of ['margot', 'ondine', 'rosalie']) {
+      const f = geste(e, qui)
+      expect([evenements(f, 'tempete.annoncee'), f.faits['plume.a-prevenu-margot'], f.faits['tempete.mot']]).toEqual([1, true, qui])
+    }
   })
 
   it('si Plume n’est pas sur la rive est le soir, Margot annonce elle-même la tempête', () => {
