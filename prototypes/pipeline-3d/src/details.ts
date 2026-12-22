@@ -4,7 +4,7 @@
 // FORME. Ici, des formes variées, petites et nombreuses, semées sur un terrain (relief.ts) :
 //   - arbustes(liste, h)     : cinq sortes de petits buissons (boule, touffe haute, coussin bas, buisson fleuri, genêt) ;
 //   - amas(liste, h)         : des tas de 3 à 8 cailloux de tailles et de formes différentes, parfois moussus ;
-//   - arbrisseaux(liste, h)  : de jeunes arbres détaillés (tronc, branches, plusieurs touffes) et de jeunes sapins ;
+//   - arbrisseaux(liste, h)  : de jeunes arbres noueux (src/arbres.ts) ;
 //   - boisMort(liste, h)     : des branches tombées et des bûches couchées ;
 //   - fleurettes(liste, h)   : de petites taches de fleurs sauvages dans l'herbe.
 // Chaque sorte est UNE forme répétée (InstancedMesh) : des centaines d'éléments coûtent quelques appels de dessin.
@@ -12,6 +12,7 @@
 // (sorte, rotation, couleur) est tirée de la position : la même liste redonne la même image.
 import { BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, DodecahedronGeometry, Group, IcosahedronGeometry, InstancedMesh, Matrix4, MeshStandardMaterial, Object3D, Quaternion, Vector3 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { jeunesArbres } from './arbres'
 import { ton, type Famille } from './matieres'
 import type { Hauteur } from './relief'
 
@@ -125,31 +126,8 @@ export function amas(liste: Liste, h: Hauteur): Group {
 }
 
 // ─── Jeunes arbres ───────────────────────────────────────────────────────────────────────────────
-function sortesArbrisseaux(): BufferGeometry[] {
-  const F = (k: number) => ton('feuillage', k), B = (k: number) => ton('bois', k), S = (k: number) => ton('sapin', k)
-  // un jeune feuillu : tronc, deux branches, six touffes à des hauteurs différentes
-  const feuillu = (graine: number) => {
-    const parts = [piece(tige(0.06, 0.035, 1.3), B(1.4))]
-    for (let i = 0; i < 2; i++) parts.push(piece(tige(0.025, 0.015, 0.5), B(1.2), [0, 0.8 + i * 0.2, 0], [1, 1, 1], i * 3.1 + graine, 0.8))
-    for (let i = 0; i < 6; i++) {
-      const a = i * 1.9 + graine, d = i === 0 ? 0 : 0.28, y = 1.35 + (i === 0 ? 0.15 : hasard(i, graine, 1) * 0.35 - 0.1)
-      const r = i === 0 ? 0.45 : 0.25 + hasard(i, graine, 2) * 0.12
-      parts.push(piece(boule(), F(1 + hasard(i, graine, 3) * 1.3), [Math.cos(a) * d, y, Math.sin(a) * d], [r, r * 0.85, r]))
-    }
-    return mergeGeometries(parts)
-  }
-  // un jeune sapin : quatre étages qui s'écartent, un peu de travers
-  const sapin = mergeGeometries([piece(tige(0.05, 0.04, 0.4), B(1)), ...[0, 1, 2, 3].map((i) => piece(cone(0.55 - i * 0.11, 0.75 - i * 0.08, 7), S(1 + i * 0.4), [0.02 * i, 0.3 + i * 0.38, 0], [1, 1, 1], i * 0.5))])
-  // un arbre mince en fuseau (comme un peuplier, un cyprès)
-  const fuseau = mergeGeometries([piece(tige(0.05, 0.03, 0.6), B(1.2)), piece(boule(), F(0.9), [0, 1.3, 0], [0.32, 0.9, 0.32]), piece(boule(), F(1.6), [0.08, 1.75, 0.05], [0.22, 0.5, 0.22])])
-  return [feuillu(0), feuillu(2.3), sapin, fuseau]
-}
-/** De jeunes arbres détaillés (≈ 2 m pour une taille 1) : deux feuillus, un sapin, un arbre en fuseau. */
-export function arbrisseaux(liste: Liste, h: Hauteur): Group {
-  const g = new Group(), sortes = sortesArbrisseaux(), parts = trier(liste, sortes.length, 13)
-  sortes.forEach((s, k) => g.add(semis(s, parts[k], h, ([x, z, t]) => { const v = t * (0.85 + hasard(x, z, 7) * 0.35); return [0.05, v, t * (0.85 + hasard(x, z, 8) * 0.4), v] })))
-  return g
-}
+/** De jeunes arbres noueux (≈ 2 m pour une taille 1), du même style que les grands (src/arbres.ts). */
+export function arbrisseaux(liste: Liste, h: Hauteur): Group { return jeunesArbres(liste, h) }
 
 // ─── Bois mort ───────────────────────────────────────────────────────────────────────────────────
 function sortesBois(): BufferGeometry[] {

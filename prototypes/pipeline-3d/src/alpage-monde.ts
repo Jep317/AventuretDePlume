@@ -10,6 +10,7 @@ import { ajouter, lire, montrer, placer, type Pose } from './decor'
 import { nature as details } from './details'
 import { Eau, coulerTout } from './eau'
 import { hexton } from './matieres'
+import { varier } from './arbres'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
 import { ABREUVOIR, CHEMIN, MER_Y, ROCHERS, RUISSEAU_BAS, RUISSEAU_HAUT, SENTIER, TERRASSE, hauteur, pres, teinte } from './alpage-relief'
 import type { Rendu } from './rendu'
@@ -121,6 +122,7 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
       c.position.set(x, h(x, z) - 0.05, z)
       c.rotation.y = i * 2.4
       c.scale.setScalar(e0 + ((i * 37) % 10) / 10 * (e1 - e0))
+      varier(c)
       arbres.add(c)
     })
   }

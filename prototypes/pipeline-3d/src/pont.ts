@@ -30,18 +30,18 @@ import { upToTranche } from '../../../src/adventure/noyau/tranche'
 import type { Contexte, Etat, Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { AVENTURE } from '../../../src/adventure/histoire'
-import { PAROLES_PONT, PONT_TROIS_VOIES } from '../../../src/adventure/histoire/pont'
+import { PAROLES_FIRMIN, PAROLES_PONT, PONT_TROIS_VOIES } from '../../../src/adventure/histoire/pont'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
-import { apresLaTempete } from './apres-tempete'
+import { apresLaTempete, reconcilier } from './apres-tempete'
 import { ajouter, animer, lire as lireDecor, placer, type Pose } from './decor'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
 import { plaque } from './etiquette'
 import { monterHutte } from './hutte-monde'
 import { ecrireMots, monterGrenierJeu } from './grenier'
 import { PENOMBRE } from './grenier-monde'
-import { farcesOuvertes as farcesOuvertesCommun, lireFarces, monterFarces, type Farces } from './farces'
+import { farcesOuvertes as farcesOuvertesCommun, jouerSon, lireFarces, monterFarces, type Farces } from './farces'
 import { ANIMS_RIVIERE, farcesAvecFlotte } from './riviere-farces'
 import { ChantierDuBarrage, ELEMENTS, MEUBLES_CHANTIER, type Element as ElementBarrage } from './barrage-plan'
 import { CHANTIER, type EtatBarrage, type PlaceChantier } from './barrage'
@@ -50,6 +50,7 @@ import { Maintenir } from './maintenir'
 import { Masque } from './masque'
 import { Corde, Nouer, type Etape, type Poteau } from './corde'
 import { Radeau, type EtatRadeau } from './radeau'
+import { DosDeFirmin, DUREE as DUREE_DOS, PLONGEON, type Bord } from './dos-firmin'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { cacherBoutons, montrerBoutons } from './boutons'
 import { DELAIS, relancer, type Relance } from './relance'
@@ -114,6 +115,9 @@ if (params.has('sans-corde')) etat = { ...etat, sacoche: etat.sacoche.filter((x)
 // par les grottes). La page fabrique elle-même la partie par le moteur (apres-tempete.ts), comme le test du moteur.
 const APRES_TEMPETE = params.has('apres-tempete')
 if (APRES_TEMPETE) etat = apresLaTempete(AVENTURE, ctx, etat, params.get('apres-tempete') === 'plan', PONT_TROIS_VOIES.MORCEAUX)
+// `#firmin` (essai, robot) : les deux voisins sont déjà réconciliés (la passe, par le moteur) ; on ouvre sur le carrefour.
+const ESSAI_FIRMIN = params.has('firmin')
+if (ESSAI_FIRMIN) etat = reconcilier(H, ctx, apresLaTempete(AVENTURE, ctx, etat, true, PONT_TROIS_VOIES.MORCEAUX))
 const journal: string[] = []
 function noter(s: string): void { journal.push(s); $('#journal').textContent = journal.slice(-18).join('\n') }
 const NOMS_PERSOS: Record<string, string> = { plume: 'Plume', leo: 'Léo', lola: 'Lola', lili: 'Lili', lino: 'Lino', lulu: 'Lulu', brindille: 'Brindille', copeau: 'Copeau' }
@@ -538,6 +542,12 @@ const VUES: Record<string, number[]> = {
   'b-large': [0.15, 1.45, 5.6, 0.05, 1.2, -0.2],
   // Le carrefour (PF3) : Augustin, le poteau, Firmin dans l'eau, le chemin du village, le pont et le chemin de l'est.
   carrefour: [-3.4, 3.9, 11.0, -3.2, 0.3, 0.9],
+  // Traverser sur le dos de Firmin : Plume descend la berge jusqu'à lui (chaque rive).
+  'dos-ouest': [-1.6, 0.4, 9.4, -4.3, -0.9, 5.0],
+  'dos-est': [1.6, 0.4, 9.2, 4.3, -0.9, 4.8],
+  // Le carrefour et le bout du pont quand Firmin attend au bord pour porter Plume : on le voit, à côté des boutons.
+  'carrefour-dos': [-0.6, 4.0, 15.6, -0.9, -1.95, 1.6],
+  'est-dos': [-1.6, 2.6, 11.8, 2.0, -1.45, 2.2],
   // Le même, plus large, quand le chemin de l'est (au bout du pont) se touche aussi.
   'carrefour-est': [-1.2, 4.6, 13.5, -1.2, 0.2, 0.6],
   // Lot J1 : les grosses poutres (Augustin au bout haut, Firmin au bout qui trempe), la lucarne du grenier, la passe
@@ -1735,6 +1745,82 @@ async function traverserEnRadeau(): Promise<void> {
   await attendre(1.2)
 }
 
+// ─── Traverser sur le dos de Firmin (22/12, demande de Jérémie) : seulement une fois les voisins réconciliés ────────
+// Pour le plaisir (src/dos-firmin.ts) : Firmin attend au bord, Plume saute sur son dos, il nage en arc en aval du pont, et
+// plonge une fois pour rire. Dans les deux sens, autant de fois qu'on veut ; le pont reste là pour qui préfère marcher.
+const dosFirmin = new DosDeFirmin(firmin, plume, niveau, M('poisson').racine.clone())
+ouest.add(dosFirmin.groupe)
+const firminPorte = () => !!etat.faits['voisins.reconcilies']
+let traverseesFirmin = 0
+let firminInvite = false
+/** La caméra suit la traversée ; `depuis` : la vue d'où elle part, rejointe en douceur. */
+let suivi: { depuis: number[]; t: number } | null = null
+R.orbit.addEventListener('start', () => (suivi = null))      // l'adulte prend la main : la caméra ne suit plus
+/** Du sentier jusqu'au bord de l'eau, à pied sur la pente de la berge (le sol des lieux est plat au-dessus d'elle). */
+const PENTE: Record<Bord, [number, number][]> = { ouest: [[-7.3, 1.5], [-7.55, 2.6], [-7.0, 4.9], [-6.1, 5.7], [-5.1, 6.0], [-4.3, 5.8]], est: [[6.3, 2.2], [5.8, 4.0], [4.95, 5.1], [4.25, 5.4]] }
+const surPente = (l: [number, number][]) => l.map(([x, z]) => new Vector3(x, hauteur(x, z), z))
+const deFirmin = (cle: keyof typeof PAROLES_FIRMIN) => dire(PAROLES_FIRMIN[cle].qui, PAROLES_FIRMIN[cle].texte)
+/** Firmin vient attendre au bord où est Plume. */
+async function firminAuBord(bord: Bord, d = 2.2): Promise<void> {
+  const q = dosFirmin.quai(bord)
+  if (firmin.racine.position.distanceTo(q) > 0.05) await nager(firmin, q, d)
+  lacets.set(firmin, dosFirmin.cap(bord))
+}
+async function surLeDosDeFirmin(): Promise<void> {
+  const bord: Bord = plume.racine.position.x > 0 ? 'est' : 'ouest', autre: Bord = bord === 'est' ? 'ouest' : 'est'
+  const premiere = traverseesFirmin++ === 0
+  noter(`sur le dos de Firmin : de la rive ${bord} à la rive ${autre}`)
+  gens.get('firmin')!.vie.tenir('bouder', 0)
+  humeurs.set('firmin', { content: 1 })
+  void voir(bord === 'ouest' ? 'dos-ouest' : 'dos-est', 1.6)
+  await Promise.all([firminAuBord(bord), sautiller(plume, surPente(PENTE[bord]), 0.4)])
+  tourner(plume, firmin.racine.position)
+  if (premiere) { await deFirmin('promets'); await deFirmin('jamais') } else await deFirmin('encoreUnTour')
+  await sautiller(plume, [dosFirmin.dos()], 2)
+  dosFirmin.partir(bord)
+  jouerSon('ploc')
+  suivi = { depuis: cam.vue(), t: 0 }
+  // Jusqu'au milieu ; un poisson saute devant eux, Firmin en profite.
+  const jusqua = (de: number, a: number, d: number) => pendant(d, (k) => (dosFirmin.u = de + (a - de) * k))
+  const adoucir = (de: number, a: number, d: number, bout: 'debut' | 'fin') => pendant(d, (k) => (dosFirmin.u = de + (a - de) * (bout === 'debut' ? k * k : 1 - (1 - k) ** 2)))
+  await adoucir(0, 0.08, DUREE_DOS * 0.16, 'debut')
+  await jusqua(0.08, PLONGEON - 0.08, DUREE_DOS * (PLONGEON - 0.16))
+  dosFirmin.poissonSaute()
+  jouerSon('ploc')
+  await Promise.all([adoucir(PLONGEON - 0.08, PLONGEON, DUREE_DOS * 0.16, 'fin'), deFirmin('poisson')])
+  // Le plongeon : la queue claque, il disparaît ; Plume, assise sur l'eau, tourne doucement et l'appelle.
+  void gens.get('firmin')!.vie.jouer('plonger')
+  await attendre(0.45)
+  jouerSon('plouf')
+  humeurs.set('plume', { surpris: 1 })
+  void gens.get('plume')!.vie.jouer('sursauter', 0.6)
+  await pendant(0.9, (k) => dosFirmin.plonger(k))
+  await attendre(0.7)
+  await deFirmin('appelle')
+  jouerSon('plouf')
+  await pendant(1.1, (k) => dosFirmin.remonter(k))
+  jouerSon('scintille')
+  humeurs.set('plume', { content: 1 })
+  void gens.get('plume')!.vie.jouer('battre')
+  jouerTous(ENFANTS.filter((id) => ICI(B(id))), 'applaudir')      // sur le pont, les enfants ont tout vu
+  await deFirmin('coucou')
+  void gens.get('plume')!.vie.jouer('joie', 0.7)
+  await deFirmin('rit')
+  await adoucir(PLONGEON, PLONGEON + 0.08, DUREE_DOS * 0.16, 'debut')
+  await jusqua(PLONGEON + 0.08, 0.92, DUREE_DOS * (0.84 - PLONGEON))
+  await adoucir(0.92, 1, DUREE_DOS * 0.16, 'fin')
+  await deFirmin('terminus')
+  suivi = null
+  dosFirmin.arriver()
+  void voir(autre === 'ouest' ? 'dos-ouest' : 'dos-est', 1.4)
+  await sautiller(plume, surPente([...PENTE[autre]].reverse()), 0.4)
+  humeurs.delete('plume')
+  if (autre === 'est') await sautiller(plume, [auSol(6.6, 0.95)], 0.4)
+  else await sautiller(plume, [auSol(...CARREFOUR)], 0.4)
+  dosFirmin.ranger()
+  aLEst = autre === 'est'
+}
+
 // ─── La partie : la découverte, puis la rive en carrefour libre (lot PF3) ─────────────────────────────────
 // Plus de question fermée : sur la rive, on touche Augustin, Firmin, le chemin du village, et le chemin de l'est une
 // fois qu'on peut passer. A et B se font dans l'ordre qu'on veut ; rien ne se referme. Ce qui se touche, c'est ce que
@@ -1772,10 +1858,11 @@ const GUIDE = {
   lequel: { qui: 'plume', texte: 'Augustin veut son pont, Firmin veut son barrage… Lequel j’aide ?' },
   grenier: { qui: 'lola', texte: 'Plume ! Viens voir au grenier !' },
   passe: { qui: 'plume', texte: 'Et si je montrais le vieux plan aux deux voisins, près des grosses poutres ?' },
+  firmin: { qui: 'plume', texte: 'Firmin nage là, tout près. Il veut bien me porter !' },
   berge: { qui: 'lola', texte: 'Les écureuils fabriquent un drôle de truc, à la berge aux saules !' },
   village: { qui: 'plume', texte: 'Je rentre au village pour ce soir ?' },
 }
-const BOUTONS = { foret: '🌲 Prendre le chemin de la forêt', moulin: '↩ Revenir au moulin', village: '🏡 Rentrer au village', rester: 'Rester au pont' }
+const BOUTONS = { foret: '🌲 Prendre le chemin de la forêt', moulin: '↩ Revenir au moulin', village: '🏡 Rentrer au village', rester: 'Rester au pont', firmin: '🦫 Monter sur le dos de Firmin' }
 const occupe = () => !$('#bulle').hidden || !!aLu || trajets.size > 0 || noir > 0.05
 const parole = (d: { qui: string; texte: string }) => () => dire(d.qui, d.texte)
 /** Attendre un toucher dans l'image, avec des relances et, s'il y en a, des boutons écrits (qui valent un toucher). */
@@ -1800,10 +1887,16 @@ async function auBoutDuPont(): Promise<string> {
   else if (plume.racine.position.x < 5) await sautiller(plume, [new Vector3(-0.3, PASSE_Y, 0.72), new Vector3(5.2, PASSE_Y, 0.86), auSol(6.6, 0.95)], 0.4)
   lacets.set(plume, Math.PI / 2)
   etatDuPont()
-  void voir('est', 1.6)
+  void voir(firminPorte() ? 'est-dos' : 'est', 1.6)
   if (!butDit) { butDit = true; await dire(GUIDE.versLEst.qui, GUIDE.versLEst.texte, true) }
-  const v = await attendreGuide([{ vers: 'chemin:est', objets: ['chemin-est'] }], relances(parole(GUIDE.versLEst2), parole(GUIDE.versLEst3)),
-    [{ id: 'chemin:est', texte: BOUTONS.foret }, { id: 'retour', texte: BOUTONS.moulin }])
+  // Réconcilié, Firmin nage au bord et propose de porter Plume (22/12).
+  const porte = firminPorte()
+  if (porte) {
+    await firminAuBord('est', 2.6)
+    if (!firminInvite) { firminInvite = true; await deFirmin('invite') }
+  }
+  const v = await attendreGuide([{ vers: 'chemin:est', objets: ['chemin-est'] }, ...(porte ? [{ vers: 'dos:firmin', objets: ['perso:firmin'] }] : [])], relances(parole(GUIDE.versLEst2), parole(GUIDE.versLEst3)),
+    [{ id: 'chemin:est', texte: BOUTONS.foret }, ...(porte ? [{ id: 'dos:firmin', texte: BOUTONS.firmin }] : []), { id: 'retour', texte: BOUTONS.moulin }])
   noter(`au bout du pont : ${v}`)
   return v
 }
@@ -1811,7 +1904,8 @@ async function auBoutDuPont(): Promise<string> {
 async function carrefour(): Promise<string> {
   if (aLEst && estOuvert()) {
     aLEst = false
-    if ((await auBoutDuPont()) === 'chemin:est') return 'chemin:est'
+    const v = await auBoutDuPont()
+    if (v === 'chemin:est' || v === 'dos:firmin') return v
   }
   await revenirAuPont()
   const t: Touchable[] = []
@@ -1831,11 +1925,13 @@ async function carrefour(): Promise<string> {
   if (etat.faits.radeau !== 'au-ponton' && listActions(H, etat, ctx).some((a) => a.type === 'aller' && a.vers === 'riviere.berge-aux-saules')) t.push({ vers: 'aller:riviere.berge-aux-saules', objets: ['chemin-berge'] })
   const est = estOuvert()
   if (est) t.push({ vers: 'chemin:est', objets: ['chemin-est'] })
+  const porte = est && firminPorte()
+  if (porte) { t.push({ vers: 'dos:firmin', objets: ['perso:firmin'] }); void firminAuBord('ouest', 3) }
   // Avant la dispute, la vue des deux appels (Plume, les poutres au loin, la lucarne) ; ensuite, le carrefour.
-  void voir(est ? 'carrefour-est' : propose('la-dispute') ? 'appels' : 'carrefour', 1.6)
+  void voir(porte ? 'carrefour-dos' : est ? 'carrefour-est' : propose('la-dispute') ? 'appels' : 'carrefour', 1.6)
   noter(`le carrefour : ${t.map((x) => x.vers).join(', ')}`)
   // Le guidage : chemin de l'est ouvert, le but redit et un bouton ; sinon, qui aider, puis la piste qui reste.
-  if (est) return attendreGuide(t, relances(parole(GUIDE.attendDeLautreCote), parole(GUIDE.versLEst3)), [{ id: 'chemin:est', texte: BOUTONS.foret }])
+  if (est) return attendreGuide(t, relances(parole(GUIDE.attendDeLautreCote), parole(porte ? GUIDE.firmin : GUIDE.versLEst3)), [{ id: 'chemin:est', texte: BOUTONS.foret }, ...(porte ? [{ id: 'dos:firmin', texte: BOUTONS.firmin }] : [])])
   const ensuite = t.some((x) => x.vers === 'aller:riviere.grenier') ? GUIDE.grenier
     : propose('proposer-la-passe') ? GUIDE.passe
       : t.some((x) => x.vers === 'aller:riviere.berge-aux-saules') ? GUIDE.berge : null
@@ -1855,7 +1951,8 @@ async function rive(): Promise<void> {
   for (;;) {
     const v = await carrefour()
     if (v === 'chemin:est') return finir()
-    if (v === 'jouer:la-dispute') {
+    if (v === 'dos:firmin') await surLeDosDeFirmin()
+    else if (v === 'jouer:la-dispute') {
       jouer('la-dispute')
       await derouler()
       await suivreLeChoix(await choisirUneVoie(true))
@@ -1915,6 +2012,15 @@ async function suivreLeChoix(v: string): Promise<void> {
 }
 async function partie(): Promise<void> {
   if (APRES_TEMPETE) return apresLaNuit()
+  if (ESSAI_FIRMIN) {
+    firmin.racine.visible = true
+    firmin.racine.position.y = EAU
+    lolaALaLucarne(false)
+    plume.racine.position.copy(auSol(...CARREFOUR))
+    etatDuPont()
+    await fondu(0)
+    return rive()
+  }
   // Arrivée revue (21/12) : plus loin, Augustin et Firmin se disputent déjà, chacun tirant sur sa poutre.
   augustinALaPoutre()
   firminALaPoutre()
@@ -2088,6 +2194,16 @@ function image(dt: number): void {
   monde.poutres = tirage ? { augustin: -0.07 * (1 + va), firmin: 0.07 * (1 - va) } : bouge > 0 ? { augustin: 0.09 * Math.sin(horloge * 7) * Math.min(1, bouge), firmin: 0.11 * Math.sin(horloge * 6 + 1) * Math.min(1, bouge) } : { augustin: 0, firmin: 0 }
   // Firmin sort la tête de l'eau (il remonte en une seconde), puis nage sur place.
   if (sortir) { sortir.t += dt; firmin.racine.position.y = EAU - 0.9 * Math.max(0, 1 - sortir.t); if (sortir.t > 1) sortir = null }
+  // Sur le dos de Firmin : le trajet tient Plume et Firmin, la caméra les suit.
+  if (ici === 'riviere.rive-ouest') {
+    const caps = dosFirmin.image(horloge, dt, R.camera.position)
+    if (caps) { lacets.set(firmin, caps.firmin); lacets.set(plume, caps.plume) }
+    if (suivi) {
+      suivi.t += dt
+      const k = lisse(Math.min(1, suivi.t / 2.4)), v = cam.ajuster(dosFirmin.vue())
+      cam.poser(v.map((x, i) => suivi!.depuis[i] + (x - suivi!.depuis[i]) * k), true)
+    }
+  }
   const parle = voix.parle?.qui
   for (const [id, g] of gens) {
     if (!ICI(g.b)) continue
@@ -2143,7 +2259,7 @@ window.pont = {
     crans: etat.faits['barrage.crans'] ?? 0, fagots: etat.faits['barrage.fagots'] ?? 0, chantier: [...chantier.posees], barrage: etat.faits.barrage ?? 'ouvert', passerelle: !!etat.faits.passerelle, reconcilies: !!etat.faits['voisins.reconcilies'], roue: monde.roue,
     choix: boutonsChoix.hidden ? [] : Array.from(boutonsChoix.querySelectorAll('button'), (b) => (b as HTMLButtonElement).dataset.vers), traversee: etat.journal.some((j) => j.evenements.some((v) => v.id === 'riviere.traversee')), joues: { ...etat.joues },
     radeau: etatDuRadeau(), troncs: Number(etat.faits['radeau.troncs'] ?? 0), corde: etat.sacoche.includes('corde'), maintenir: maintenu ? maintenu.p : null, noeud: noeud ? noeud.nouer.etape : null,
-    voie: voie(), morceaux: Number(etat.faits['plan.morceaux'] ?? 0), sait: [...etat.sait], lucarne: monde.lucarne, pietons: monde.pietons,
+    voie: voie(), dos: { enRoute: dosFirmin.enRoute, u: dosFirmin.u, plongee: dosFirmin.plongee, fois: traverseesFirmin, x: plume.racine.position.x, firmin: firmin.racine.position.toArray(), os: Object.fromEntries(['head', 'chest', 'hips', 'tail', 'footL', 'handL'].map((n) => [n, firmin.os[n] ? firmin.position(n).toArray().map((v) => +v.toFixed(3)) : null])) }, morceaux: Number(etat.faits['plan.morceaux'] ?? 0), sait: [...etat.sait], lucarne: monde.lucarne, pietons: monde.pietons,
     mains: [...etat.mains], lecture: !$('#lecture-pres').hidden, enCours: etat.enCours?.moment ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, fin: !$('#fin').hidden, noir, journal: [...journal],
   }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),

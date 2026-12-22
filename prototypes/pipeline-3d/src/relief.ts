@@ -9,6 +9,7 @@
 //   - bosquet(liste)    : une forêt lointaine de sapins simples (une seule forme répétée), pour les pentes au loin.
 // Un lieu garde sa forme dans son propre fichier (src/riviere-relief.ts pour la rive ouest).
 import { BufferAttribute, BufferGeometry, Color, ConeGeometry, DodecahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Vector3 } from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 export type Hauteur = (x: number, z: number) => number
 /** La couleur d'un point : sa position, sa pente (0 plat, 1 à 45°, plus raide au-delà) et un bruit (0 à 1). */
@@ -104,8 +105,16 @@ export function rochers(liste: [number, number, number][], h: Hauteur, couleur =
 
 /** Une forêt lointaine : des sapins simples (un cône) en [x, z, taille], posés sur le terrain. */
 export function bosquet(liste: [number, number, number][], h: Hauteur, couleur = '#2F6B3E'): InstancedMesh {
-  const g = new ConeGeometry(0.45, 1, 7)
-  g.translate(0, 0.5, 0)
+  // la silhouette des sapins noueux (src/arbres.ts) vue de loin : trois étages aux bords inégaux qui retombent
+  const g = mergeGeometries([0, 1, 2].map((e) => {
+    const c = new ConeGeometry(0.5 - e * 0.12, 0.5, 7, 1, true), P = c.attributes.position
+    c.translate(0, 0.35 + e * 0.23, 0)
+    for (let i = 8; i < P.count; i++) {
+      const k = 0.72 + h2(i % 7, e + 5) * 0.5
+      P.setXYZ(i, P.getX(i) * k, P.getY(i) - h2(i % 7, e + 9) * 0.12, P.getZ(i) * k)
+    }
+    return c
+  }))
   const m = new InstancedMesh(g, new MeshStandardMaterial({ color: '#FFFFFF', flatShading: true, roughness: 0.9 }), liste.length)
   const M = new Matrix4(), q = new Quaternion()
   liste.forEach(([x, z, t], i) => {
