@@ -15,9 +15,9 @@ from fabrique.visage import expressions_museau
 MAIN = dict(xs=[-0.035, 0, 0.035], y=0.09, len=[0.04, 0.034], r=0.017, open=[0.1, 0.08], closed=[1.0, 1.15], splay=0.2, thumb=dict(x=0.052, y=0.03, z=0.006, len=0.036))
 
 
-def decrire(vrai=False):
-    """vrai : une vraie bouche (fabrique/bouche.py) au lieu du trait peint ; le modèle s'appelle alors rosalievrai."""
-    p = Personnage('rosalievrai' if vrai else 'rosalie', 'Rosalie')
+def decrire(vrai=True, essai=False):
+    """vrai : une vraie bouche (fabrique/bouche.py) au lieu du trait peint ; avec essai, le modèle s'appelle rosalievrai."""
+    p = Personnage('rosalievrai' if essai else 'rosalie', 'Rosalie')
     K = p.couleurs(fur='#9C6A3E', dark='#7A4F2C', white='#F3DDB8', nose='#2E2019', robe='#E58FA0', robeDeep='#C9707F', tablier='#FCFAF4', tablierDeep='#E6E0D2',
                    farine='#FFFFFF', fichu='#D2453C', pois='#FFF6EE', cream='#FFF3D6', pink='#F09A90',
                    ink='#3A2420', eye='#FFFDF6', iris='#5A3820', irisLight='#8A5A34', pupil='#1B1410', bouche='#8A3B3B')

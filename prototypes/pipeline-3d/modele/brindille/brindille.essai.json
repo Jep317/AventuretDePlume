@@ -1,7 +1,7 @@
 {
  "personnage": "brindille",
  "pieces": [],
- "points": 26602,
+ "points": 28441,
  "jointes": [],
  "lignes": [
   {
@@ -26,7 +26,7 @@
    "quoi": "mouvement « oui »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.003640660922602795
+   "pliure": 0
   },
   {
    "quoi": "mouvement « non »",
@@ -44,7 +44,7 @@
    "quoi": "mouvement « triste »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.004184834738427025
+   "pliure": 0
   },
   {
    "quoi": "mouvement « hausser »",
@@ -128,7 +128,7 @@
    "quoi": "mouvement « plan »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.0030652250223047557
+   "pliure": 0
   },
   {
    "quoi": "mouvement « bouder »",
@@ -140,31 +140,31 @@
    "quoi": "mouvement « nager »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.03441457707045993
+   "pliure": 0.03369723626947663
   },
   {
    "quoi": "mouvement « plonger »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.032297763958883056
+   "pliure": 0.03124374901487136
   },
   {
    "quoi": "mouvement « caler »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.032508244475083936
+   "pliure": 0.031488134990008756
   },
   {
    "quoi": "mouvement « pousser »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.03441457707045993
+   "pliure": 0.03369723626947663
   },
   {
    "quoi": "mouvement « repecher »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.03397260035391317
+   "pliure": 0.03318586748868265
   },
   {
    "quoi": "mouvement « queue »",
@@ -180,6 +180,12 @@
   },
   {
    "quoi": "expression « content »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « ravi »",
    "propre": true,
    "endroits": [],
    "pliure": 0
@@ -203,6 +209,12 @@
    "pliure": 0
   },
   {
+   "quoi": "expression « peur »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
    "quoi": "expression « endormi »",
    "propre": true,
    "endroits": [],
@@ -212,7 +224,7 @@
    "quoi": "bouche grande ouverte, tête baissée",
    "propre": true,
    "endroits": [],
-   "pliure": 0.0349625648250069
+   "pliure": 0.026580129260424853
   },
   {
    "quoi": "regard au bout de sa course",
