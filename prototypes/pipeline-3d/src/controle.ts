@@ -42,6 +42,8 @@ const JOINTES = 1
 export const MINCE = SEUIL
 /** OS=1 dans l'environnement : un objet mince traversé dit aussi par quel os (quel doigt). */
 const OS = typeof process !== 'undefined' && !!process.env?.OS
+/** VOLUME=1 dans l'environnement : un meuble traversé dit aussi quel volume (la porte d'un décor, pas « decor »). */
+const VOLUME = typeof process !== 'undefined' && !!process.env?.VOLUME
 /** Les arêtes d'un maillage (chaque paire de points reliés, une fois). */
 function aretes(index: ArrayLike<number> | null, n: number): Uint32Array {
   const vu = new Set<number>()
@@ -312,7 +314,7 @@ export class Controle {
     const desc = this.releve.desc
     const pire = new Map<string, number>()
     const note = (quoi: string, d: number) => { if (d > (pire.get(quoi) ?? 0)) pire.set(quoi, d) }
-    const nom = (j: number) => (desc[j].genre === 'meuble' || desc[j].genre === 'objet' ? desc[j].qui + (tenus.has(desc[j].qui) ? ' (tenu)' : '') : desc[j].id)
+    const nom = (j: number) => (desc[j].genre === 'meuble' || desc[j].genre === 'objet' ? (VOLUME ? desc[j].id : desc[j].qui) + (tenus.has(desc[j].qui) ? ' (tenu)' : '') : desc[j].id)
     for (const c of this.corps) {
       const actives = seulement ? c.parties.map(seulement) : null
       // À plusieurs, chaque défaut dit de qui est la peau.

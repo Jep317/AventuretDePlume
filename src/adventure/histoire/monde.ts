@@ -199,6 +199,8 @@ export const ELEMENTS: Element[] = [
     cases: auNom('Mila', 'Hector', 'Lucien', 'Rosalie', 'Augustin', 'Firmin'),
   },
   // Ajouts : le bureau (où Barnabé tend la sacoche), la fenêtre de la boulangerie (L6), le comptoir.
+  // Le tiroir (sous le casier de tri) où Barnabé range sa vieille casquette (fin du prologue) ; il est plâtré, c'est Plume qui l'ouvre.
+  { id: 'tiroir-du-casier', lieu: 'village.poste', etats: [{ id: 'ferme' }], gestes: 'toucher pour l’ouvrir' },
   { id: 'bureau', lieu: 'village.poste', etats: [{ id: 'range', si: { joue: 'la-sacoche' } }, { id: 'lettres-en-vrac' }] },
   { id: 'tilleul', lieu: 'village.rue-de-mirabou', etats: [{ id: 'sans-lettre', si: { joue: 'lettre-du-tilleul' } }, { id: 'lettre-coincee' }], gestes: 'toucher : Plume fait un petit vol' },
   { id: 'banc', lieu: 'village.place', etats: [{ id: 'sans-lettre', si: { joue: 'lettre-sous-le-banc' } }, { id: 'lettre-cachee' }], gestes: 'toucher pour regarder dessous, derrière, devant' },
@@ -381,6 +383,7 @@ export const CONNAISSANCES = [
   'indice.passages-sous-le-moulin',
   'dispute.augustin-firmin',
   'indices-de-margot.lus',
+  'tournee.finie',
   'piste.bateau',
   'piste.radeau',
   // Lot RM : la rive est.

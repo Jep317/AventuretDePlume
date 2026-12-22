@@ -19,7 +19,7 @@ const fs = require('fs')
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))
   p.on('console', (m) => { if ((m.type() === 'warning' || m.type() === 'error') && !m.text().includes('GL Driver')) erreurs.push(m.text()) })
-  await p.goto('file://' + path.resolve('dist-bateau/bateau.html') + '#vite=' + opt('--vite', '3') + '&muet')
+  await p.goto('file://' + path.resolve('dist-bateau/bateau.html') + '#vite=' + opt('--vite', '3') + '&muet', { timeout: 300000 })
   await p.waitForFunction(() => window.bateau, null, { timeout: 180000 })
   const etat = () => p.evaluate(() => window.bateau.etat())
   let n = 0

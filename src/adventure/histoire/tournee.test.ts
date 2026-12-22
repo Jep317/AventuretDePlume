@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { mayBeSpoken, speechOf } from '../noyau/voix'
 import { QUI_CASE, type Pas } from '../noyau/types'
 import { AVENTURE } from './index'
-import { ARRIVEES_PROLOGUE } from './prologue'
+import { ARRIVEES_PROLOGUE, RELANCES_PROLOGUE } from './prologue'
 
 /**
  * La tournée du village (fin du prologue) : répliques V1 à V19, validées provisoirement par Jérémie le 21/12
@@ -21,8 +21,26 @@ describe('tournée du village : les répliques V1 à V19', () => {
     expect(p[v2 + 1]).toMatchObject({ t: 'defi', defi: 'indices-de-margot' })
   })
   it('en arrivant : V3 sur la place (avant le banc), V5 dans la rue (avec une lettre à livrer)', () => {
-    expect(ARRIVEES_PROLOGUE.map((a) => [a.lieu, a.dit.cle])).toEqual([['village.place', 'V3'], ['village.rue-de-mirabou', 'V5']])
+    expect(ARRIVEES_PROLOGUE.map((a) => [a.lieu, a.dit.cle])).toEqual([
+      ['village.place', 'V3'], ['village.rue-de-mirabou', 'V5'],
+      // Les indices des lettres cachées (21/12) : retour sur la place, Rosalie qui appelle, la boulangerie, le quai.
+      ['village.place', 'V3a'], ['village.place', 'V3b'], ['village.boulangerie', 'V12a'], ['port.quai', 'V14a'],
+      // Cinq lettres remises : retour à la poste (une seule fois, où qu'on arrive dehors).
+      ['village.place', 'V18a'], ['village.rue-de-mirabou', 'V18a'], ['village.boulangerie', 'V18a'], ['port.quai', 'V18a'], ['port.bout-du-quai', 'V18a'],
+      // Une lettre pour quelqu'un d'ici.
+      ['village.boulangerie', 'V5b.village.boulangerie'], ['port.bout-du-quai', 'V5b.port.bout-du-quai'], ['village.poste', 'V5b.village.poste'],
+    ])
     for (const a of ARRIVEES_PROLOGUE) expect(mayBeSpoken(AVENTURE, a.dit.texte)).toBe(true)
+    for (const r of RELANCES_PROLOGUE) expect(mayBeSpoken(AVENTURE, r.dit.texte)).toBe(true)
+    expect(RELANCES_PROLOGUE.map((r) => [r.dit.cle, r.apres])).toEqual([['V2a', 0], ['V14b', 45]])
+  })
+  it('les indices ne disent rien avant leur heure, et se taisent une fois la lettre trouvée', () => {
+    const quand = (cle: string) => ARRIVEES_PROLOGUE.find((a) => a.dit.cle === cle)!.si
+    expect(JSON.stringify(quand('V3a'))).toContain('lettre-des-caisses')
+    expect(JSON.stringify(quand('V3b'))).toContain('lettre-de-la-fenetre')
+    expect(JSON.stringify(quand('V12a'))).toContain('lettre-de-la-fenetre')
+    expect(JSON.stringify(quand('V14a'))).toContain('lettre-des-caisses')
+    expect(JSON.stringify(RELANCES_PROLOGUE.find((r) => r.dit.cle === 'V14b')!.si)).toContain('lettre-des-caisses')
   })
   it('trouver une lettre : Plume le dit (V4, V6, V13, V15, V16)', () => {
     const trouve = (id: string) => geste(id).issues.find((o) => !o.aide)?.dit
