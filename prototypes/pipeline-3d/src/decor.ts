@@ -21,8 +21,9 @@ export interface Decor { objet: string; en: [number, number]; y?: number; lacet?
   /** Un rocher au large (phare, îlot) : la page lui fait un socle de roche de ce rayon, posé sur le fond, que la marée basse découvre. */
   socle?: number
   /** Peut s'effacer quand il est entre la caméra et Plume (src/masque.ts). Au cas par cas, seulement ce qui gêne
-   *  vraiment (Jérémie, 21/12 : les maisons d'en face dans la rue) ; rien d'autre ne s'efface. */
-  cache?: boolean }
+   *  vraiment (Jérémie, 21/12 : les maisons d'en face dans la rue) ; rien d'autre ne s'efface.
+   *  Un nom au lieu de `true` : tous ceux qui portent ce nom s'effacent ensemble (une rangée de maisons). */
+  cache?: boolean | string }
 /** Une sortie d'un lieu : on touche la `zone` du meuble `touche` (sans zone : le meuble entier) pour aller `vers` un lieu,
  *  ou pour faire un `choix` des fiches (dormir à l'auberge). */
 export interface Sortie { vers?: string; choix?: string; touche: string; zone?: string }
@@ -60,8 +61,15 @@ export function placer(T: Tableau, decor: Decor[]): Pose[] {
   })
 }
 
-/** Ce qui, dans le décor posé, a le droit de s'effacer quand il gêne la caméra (`cache: true`). */
-export const cachables = (liste: Pose[]): Object3D[] => liste.filter((p) => p.d.cache).map((p) => p.o.racine)
+/** Ce qui, dans le décor posé, a le droit de s'effacer quand il gêne la caméra (`cache`) ; ceux d'un même nom, ensemble. */
+export function cachables(liste: Pose[]): (Object3D | Object3D[])[] {
+  const seuls: Object3D[] = [], ensemble = new Map<string, Object3D[]>()
+  for (const { d, o } of liste) {
+    if (typeof d.cache === 'string') ensemble.set(d.cache, [...(ensemble.get(d.cache) ?? []), o.racine])
+    else if (d.cache) seuls.push(o.racine)
+  }
+  return [...seuls, ...ensemble.values()]
+}
 
 const FLOTTE = new Set(['quai_barque', 'quai_bouee_eau', 'quai_voilier'])
 /** Ce qui pend du plafond, et la hauteur où il est accroché (m) : il se balance autour de ce point. */

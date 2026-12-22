@@ -2876,6 +2876,9 @@ abime] [--pomme 0] [--erreur] [--taille 915x412 --doigt]`. Aperçus hors app : `
   `"cache": true` sur sa ligne du fichier de décor (`scene/<lieu>.decor.json`, decor.ts `cachables(poses)`), ou une
   liste explicite donnée par la page (`Masque.preparer(objets)` : le moulin à la rive ouest, la hutte et ses trois
   arbres au barrage). Aujourd'hui : les 7 maisons d'en face dans la rue (z = 2,4), le moulin, la hutte et ses arbres.
+- Ensemble (22/12) : `"cache": "<nom>"` au lieu de `true` fait s'effacer d'un coup tous les objets qui portent ce nom
+  (`Masque.preparer` : une liste dans la liste). La rue : une seule maison d'en face s'effaçait, sa voisine bouchait
+  encore un tiers de l'image ; toute la rangée s'efface maintenant dès que l'une gêne.
 - On n'ajoute un objet à la liste que s'il gêne VRAIMENT à une vue qu'on joue (on le voit en jouant, pas en
   théorie) ; jamais le sujet du tableau, ce sur quoi on marche, ni ce qui se touche. Si un objet gêne une seule vue,
   préférer d'abord déplacer la caméra de cette vue.
@@ -3449,6 +3452,34 @@ l'autre (`objets-volants.ts`), les flèches de personne en personne. Propre à l
 gourmandises, les plats. Le plus cher : la mise en scène d'une petite pièce (pieds dans la marche, queue dans le four,
 doigts dans le comptoir). Méthode : poser d'abord les personnes, passer la sonde, et seulement ensuite placer les meubles
 autour d'elles.
+
+### Le jardin des mots, les rêves de Lucien, le bateau de papier (lot JA5, 22/12) : jeux annexes 6, 19 et 23
+
+Essais : `tournee.html#annexe=jardin | reves | bateau-papier` (`&annexes=neuf` : registre vide). Robot :
+`outils/jouer-jardin.cjs jardin|reves|bateau|recroiser` (`--pixel7`) ; au port et en mer : `outils/jouer-bateau.cjs --papier`.
+
+- **Une collection « mot → objet »** (`mots-objets.ts`) : treize mots des dictées, chacun en deux genres, le vrai et la
+  plante (`objetDuMot(mot, genre)`), et leurs images (`images`). Un test vérifie que chaque mot est dans les dictées et a sa
+  réplique au jardin et chez Lucien : un mot de plus se dit à un seul endroit, le test réclame le reste.
+- **Choisir par l'image, puis écrire** (`image-mot.ts`, trois jeux s'en servent) : trois images, « D'autres images »,
+  jamais le mot écrit ni dit avant que l'enfant ait choisi. Arrêter l'écriture ramène aux images.
+- **Recroiser un objet d'une page à l'autre** (`Passage`, `bateau-papier.ts`) : la page donne un chemin sur l'eau, un moment
+  où Plume est libre, et une ligne dans sa boucle. À marée basse (`fond`), il se pose sur le sable, et flotte quand l'eau
+  monte.
+- **Un toucher dans l'image qui ouvre un panneau** : au doigt, le « clic » qui suit le toucher tombe sur le panneau et choisit
+  une carte sans qu'on l'ait voulu. Attendre 350 ms avant de l'ouvrir. (Vu par le robot `--pixel7`, jamais à la souris.)
+- **Une vue large après une vue de près** : `voirTout` part de la caméra du moment. `revenirEnVue` attend donc que le recul
+  soit fini, même quand Plume est déjà à sa place (le Capitaine sortait de l'image après un « Une autre fois »).
+- **Deux rangs de plantes** : juger le jardin PLEIN et GRAND, pas vide. Il a fallu surélever le rang du fond (0,62), décaler
+  ses places entre celles de devant vues depuis l'œil, et regarder de plus haut quand on y va.
+- **Placer un lieu annexe sur la carte avant de le dessiner** (`src/ile-plan.ts`). Le jardin était « derrière la poste » avec
+  un ruisseau : Jérémie a cru à une deuxième poste, puis a vu que l'eau aurait traversé le village. Il est maintenant hors du
+  village, au bord du chemin du moulin, où le ruisseau rejoint la rivière ; une remise en planches, aucune maison.
+- **Lucie et Lucien habitent à dix mètres** : un fondu l'amène près de lui, un autre la ramène ; on ne la fait pas marcher.
+
+Bilan. Généralisé : la collection, le choix par l'image, `Passage`. Propre à la scène : le relief du jardin, le muret, la
+bulle. Le plus cher : les treize objets en deux genres et le relief du ruisseau. Les graines sont sans limite pendant
+l'essai (`graines()`, `jardin.ts`) ; dans le vrai jeu, une dictée gagnée en donnera.
 
 ### Les objets trouvés et la carte postale (lot JA4, 22/12) : jeux annexes 12 et 18, à la poste
 
