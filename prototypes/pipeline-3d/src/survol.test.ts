@@ -26,6 +26,11 @@ describe('la carte à survoler', () => {
   it('la halte voit la Grande Lanterne et l\'observatoire à leur place', () => {
     for (const v of vus().filter((x) => x.decor === 'halte')) expect(v.grave, v.quoi).toBe(false)
   })
+  it('le quai et le ponton voient le phare à sa place', () => {
+    const l = vus().filter((x) => x.quoi === 'le phare')
+    expect(l.map((x) => x.decor).sort()).toEqual(['ponton', 'quai'])
+    for (const v of l) expect(v.grave, v.decor).toBe(false)
+  })
   it('chaque lieu a des sorties ou des objets lus dans les fichiers, et des distances vraies', () => {
     expect(sortiesVues().length).toBeGreaterThan(20)
     for (const o of memesObjets(BATIMENTS)) expect(Number.isFinite(o.ecart)).toBe(true)
