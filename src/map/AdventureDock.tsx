@@ -187,10 +187,13 @@ export function AdventureDock({ state, onOpen }: { state: DockState; onOpen: () 
     let fini = false
     const tard = setTimeout(() => setDessin(true), PATIENCE)
     void import('../trois/ponton').then(async (m) => {
-      const p = await m.monterPonton(canvas.current!, state)
+      const p = await m.monterPonton(canvas.current!, state, (oui) => {
+        if (fini) return
+        setPret(oui)
+        if (!oui) setDessin(true)
+      })
       if (fini) return p.detruire()
       ponton.current = p
-      setPret(true)
     }).catch((e) => {
       console.warn('ponton en 3D impossible', e)
       if (!fini) setDessin(true)

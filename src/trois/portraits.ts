@@ -1,10 +1,11 @@
-import { AmbientLight, CanvasTexture, DirectionalLight, HemisphereLight, Mesh, MeshBasicMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer, type Camera } from 'three'
+import { AmbientLight, CanvasTexture, DirectionalLight, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Vector3, type Camera } from 'three'
 import type { CompanionId } from '../data/companions'
 import type { Mood } from '../components/Plume'
 import { Acteur } from './acteur'
-import { chargerCompagnon, FINESSE, teindre } from './chargement'
+import { chargerCompagnon, teindre } from './chargement'
 import { Effets } from './effets'
 import { N, reaction, VISAGE, type NomNumero } from './numeros'
+import { absence, CADENCE, cadrer, COUPURE, FINESSE, prendre, recopier } from './moteur'
 import { habiller } from './tenues'
 
 /**
@@ -60,6 +61,12 @@ export class Portrait {
     this.vu = true
     this.pret(true)
   }
+  /** Le moteur ne revient pas : le dessin 2D prend le relais. */
+  cacher(): void {
+    if (!this.vu) return
+    this.vu = false
+    this.pret(false)
+  }
   private visage(): void {
     this.acteur!.humeur = VISAGE[this.etat.mood] ?? {}
     this.acteur!.parle = this.etat.parle
@@ -88,38 +95,14 @@ export class Portrait {
 }
 
 const portraits = new Set<Portrait>()
-let moteur: WebGLRenderer | null = null
-/** Moteurs perdus et non rendus : au-delà de trois, on garde la dernière image. */
-let perdus = 0
-/**
- * Le moteur, ou null si la carte graphique vient de le reprendre (téléphone saturé, retour d'une autre application).
- * Chaque canvas garde alors sa dernière image, au lieu de se vider, jusqu'à ce que le moteur revienne ou soit refait.
- */
-function prendre(): WebGLRenderer | null {
-  moteur ??= preparer()
-  return moteur.getContext().isContextLost() ? null : moteur
-}
 const scene = new Scene()
 const camera = new PerspectiveCamera(18, 1, 0.5, 20)
 const doigt = { x: 0, y: 0, a: -1e9 }
 let ombre: Mesh | null = null
 const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function preparer(): WebGLRenderer {
-  const r = new WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true })
-  r.domElement.addEventListener('webglcontextlost', () => {
-    setTimeout(() => {
-      if (moteur !== r || !r.getContext().isContextLost() || ++perdus > 3) return
-      r.dispose()
-      moteur = null
-    }, 2000)
-  })
-  r.setPixelRatio(1)
-  r.setClearColor(0, 0)
-  r.shadowMap.enabled = true
-  r.shadowMap.type = PCFSoftShadowMap
-  r.localClippingEnabled = true
-  if (ombre) return r // la scène est déjà éclairée
+/** La lumière et l'ombre au sol, une fois. */
+function eclairer(): void {
   const cle = new DirectionalLight('#fff3df', 2.1)
   cle.position.set(-2, 4, 5)
   const contre = new DirectionalLight('#cfe4ff', 1.1)
@@ -138,7 +121,6 @@ function preparer(): WebGLRenderer {
   scene.add(ombre)
   addEventListener('pointermove', (e) => { doigt.x = e.clientX; doigt.y = e.clientY; doigt.a = performance.now() }, { passive: true })
   addEventListener('pointerdown', (e) => { doigt.x = e.clientX; doigt.y = e.clientY; doigt.a = performance.now() }, { passive: true })
-  return r
 }
 
 function dessiner(p: Portrait): void {
@@ -149,8 +131,8 @@ function dessiner(p: Portrait): void {
   if (!moteur) return
   const dpr = Math.min(FINESSE, devicePixelRatio || 1)
   const l = Math.round(L * dpr), h = Math.round(H * dpr)
-  const T = moteur.domElement
-  if (T.width < l || T.height < h) moteur.setSize(Math.max(T.width, l), Math.max(T.height, h), false)
+  if (!ombre) eclairer()
+  cadrer(moteur, l, h)
   // tout le cadre mesure CADRE.h fois le dessin ; les pieds sont à `bas` du dessin d'origine
   const haut = HAUT * CADRE.h
   const milieu = haut / 2 - HAUT * CADRE.bas
@@ -165,37 +147,16 @@ function dessiner(p: Portrait): void {
     ombre.position.set(a.corps.position.x, 0.002, 0.02 + a.corps.position.z)
     ombre.scale.setScalar(k)
   }
-  moteur.setViewport(0, 0, l, h)
-  moteur.setScissor(0, 0, l, h)
-  moteur.setScissorTest(true)
   moteur.render(scene, camera)
   scene.remove(a.racine, p.effets.groupe)
   if (recopier(moteur, p.canvas, l, h)) p.montrer()
-}
-
-/** Recopie l'image dans son canvas en un seul geste (jamais vide entre deux), sauf si le moteur vient d'être perdu. */
-function recopier(moteur: WebGLRenderer, canvas: HTMLCanvasElement, l: number, h: number): boolean {
-  if (moteur.getContext().isContextLost()) return false
-  if (canvas.width !== l || canvas.height !== h) {
-    canvas.width = l
-    canvas.height = h
-  }
-  const T = moteur.domElement
-  const g = canvas.getContext('2d')!
-  g.globalCompositeOperation = 'copy'
-  g.drawImage(T, 0, T.height - h, l, h, 0, 0, l, h)
-  return true
 }
 
 /** Dessine une autre scène avec le même moteur et la recopie dans son canvas (le ponton de la carte). Faux : pas d'image. */
 export function dessinerScene(canvas: HTMLCanvasElement, sc: Scene, cam: Camera, l: number, h: number): boolean {
   const moteur = prendre()
   if (!moteur) return false
-  const T = moteur.domElement
-  if (T.width < l || T.height < h) moteur.setSize(Math.max(T.width, l), Math.max(T.height, h), false)
-  moteur.setViewport(0, 0, l, h)
-  moteur.setScissor(0, 0, l, h)
-  moteur.setScissorTest(true)
+  cadrer(moteur, l, h)
   moteur.render(sc, cam)
   return recopier(moteur, canvas, l, h)
 }
@@ -216,14 +177,15 @@ function boucle(t: number): void {
   }
   requestAnimationFrame(boucle)
   const dt = (t - avant) / 1000
-  if (dt < 0.03) return // une trentaine d'images par seconde suffit
+  if (dt < CADENCE) return
   avant = t
   const lent = calme()
+  if (absence() > COUPURE) for (const p of portraits) p.cacher()
   for (const p of portraits) {
     const a = p.acteur
     if (!a) continue
     const r = p.canvas.getBoundingClientRect()
-    if (r.bottom < 0 || r.top > innerHeight || !r.width) continue
+    if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth || !r.width) continue
     // elle suit le doigt (ou la souris) quelques secondes, sinon elle nous regarde
     if (t - doigt.a < 3500) regard.set(((doigt.x - r.left - r.width / 2) / r.height) * 2.6, 0.75 - ((doigt.y - r.top - r.height * 0.5) / r.height) * 2.2, 2.2)
     else regard.set(0, 0.72, 5)

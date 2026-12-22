@@ -1,10 +1,11 @@
 import {
   BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, Group, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, OrthographicCamera,
-  PCFSoftShadowMap, Plane, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
+  Plane, Quaternion, Scene, SRGBColorSpace, Vector3,
 } from 'three'
 import { dalle } from './maison/dehors'
 import { LAYERS, edgeAt } from '../map/scenery'
 import { F, Modele, bruit, hasard } from './modeler'
+import { TACTILE, cadrer, prendre } from './moteur'
 import {
   VERTS, arbreRond, barriere, buisson, champignon, fleurs, lanterne, livreOuvert, maisonnette, moulin, peuplier, pileLivres, rocher, roseau, sapin, toitTuiles, type Verts,
 } from './nature'
@@ -140,28 +141,10 @@ export const THEMES: Record<string, ThemeIle> = {
 THEMES.syllabes = { ...THEMES.dictees, herbe: ['#d9b56a', '#ecd08c', '#f8e6b4'] }
 THEMES.home = { ...THEMES.dictees, scenes: [verger, mare, champ(['#ef6b6b', '#ffd23f', '#f28ab2', '#b79cf0'])] }
 
-let moteur: WebGLRenderer | null = null
-let repos = 0
-function prendre(): WebGLRenderer {
-  clearTimeout(repos)
-  if (!moteur) {
-    moteur = new WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
-    moteur.setPixelRatio(1)
-    moteur.shadowMap.enabled = true
-    moteur.shadowMap.type = PCFSoftShadowMap
-    moteur.setClearColor(0, 0)
-    moteur.clippingPlanes = [new Plane(new Vector3(0, 1, 0), 0)] // la terre s'arrête net au ras de l'eau
-  }
-  // rendu à la carte graphique une fois les îles peintes
-  repos = window.setTimeout(() => {
-    moteur?.dispose()
-    moteur?.forceContextLoss()
-    moteur = null
-  }, 4000)
-  return moteur
-}
+/** La terre s'arrête net au ras de l'eau. */
+const RAS = [new Plane(new Vector3(0, 1, 0), 0)]
 
-export function peindreIle(canvas: HTMLCanvasElement, P: PlanIle, dpr = Math.min(2, devicePixelRatio || 1)): void {
+export async function peindreIle(canvas: HTMLCanvasElement, P: PlanIle, dpr = Math.min(2, devicePixelRatio || 1)): Promise<void> {
   const { W, H, theme } = P
   const r = hasard(Math.round(P.graine * 1000) + 3)
   const g = P.graine
@@ -322,18 +305,20 @@ const dx = Math.min(x - (e.l / 100) * W, (e.r / 100) * W - x), dy = Math.min(y -
     o.rotation.y = tour
     scene.add(o)
   }
+  const semis: { I: InstancedMesh; L: { y: number }[]; M: Matrix4[] }[] = []
   /** Sème la même forme à plusieurs endroits, en un seul dessin. */
   const semer = (faire: (m: Modele) => void, L: { x: number; y: number; k: number; tour?: number }[]) => {
     if (!L.length) return
     const m = new Modele()
     faire(m)
     const G = m.fini()
-    const M = new Matrix4(), q = new Quaternion(), Y = new Vector3(0, 1, 0)
+    const q = new Quaternion(), Y = new Vector3(0, 1, 0)
     for (const x of G.children as Mesh[]) {
       const I = new InstancedMesh(x.geometry, x.material, L.length)
       I.castShadow = I.receiveShadow = true
       I.frustumCulled = false
-      L.forEach((p, n) => I.setMatrixAt(n, M.compose(new Vector3(p.x, haut(p.x, p.y) - 0.6, p.y / S), q.setFromAxisAngle(Y, p.tour ?? 0), new Vector3(p.k, p.k, p.k))))
+      const places = L.map((p) => new Matrix4().compose(new Vector3(p.x, haut(p.x, p.y) - 0.6, p.y / S), q.setFromAxisAngle(Y, p.tour ?? 0), new Vector3(p.k, p.k, p.k)))
+      semis.push({ I, L, M: places })
       scene.add(I)
     }
   }
@@ -384,7 +369,7 @@ const dx = Math.min(x - (e.l / 100) * W, (e.r / 100) * W - x), dy = Math.min(y -
   scene.add(new HemisphereLight('#f4fbff', '#c7a97c', 1.55))
   const soleil = new DirectionalLight('#fff0d2', 2.5)
   soleil.castShadow = true
-  soleil.shadow.mapSize.set(2048, 2048)
+  soleil.shadow.mapSize.setScalar(TACTILE ? 1024 : 2048)
   soleil.shadow.radius = 5
   soleil.shadow.bias = -0.0006
   soleil.shadow.normalBias = 1.2
@@ -392,32 +377,52 @@ const dx = Math.min(x - (e.l / 100) * W, (e.r / 100) * W - x), dy = Math.min(y -
   const L = W + 2 * BORD, HT = H + 2 * BORD
   canvas.width = Math.round(L * dpr)
   canvas.height = Math.round(HT * dpr)
-  const G = canvas.getContext('2d')!
+  // en mémoire ordinaire : un téléphone saturé vide les canvas de sa carte graphique
+  const G = canvas.getContext('2d', { willReadFrequently: true })!
   eau(G, L, HT, dpr, loin)
   const R = prendre()
-  const bande = Math.min(620, HT)
-  R.setSize(Math.round(L * dpr), Math.round(bande * dpr), false)
-  const cam = new OrthographicCamera(-L / 2, L / 2, bande / 2, -bande / 2, 1, 6000)
-  for (let y0 = -BORD; y0 < H + BORD; y0 += bande) {
-    // le plateau tombe exactement sur les coordonnées de la carte
-    const yc = y0 + bande / 2 + PLATEAU * -C
-    const cible = new Vector3(W / 2, 0, yc / S)
-    cam.position.copy(cible).add(new Vector3(0, S, C).multiplyScalar(3000))
-    cam.lookAt(cible)
-    const B = soleil.shadow.camera
-    B.left = -L * 0.75; B.right = L * 0.75; B.top = bande * 0.95; B.bottom = -bande * 0.95; B.near = 10; B.far = 3000
-    B.updateProjectionMatrix()
-    soleil.target.position.copy(cible)
-    soleil.position.copy(cible).add(new Vector3(-0.55, 1, 0.35).multiplyScalar(1300))
-    R.render(scene, cam)
-    if (R.getContext().isContextLost()) {
-      moteur = null // le prochain essai repart d'un moteur neuf
-      throw new Error('carte graphique saturée')
+  if (!R) throw new Error('moteur 3D perdu')
+  // des bandes basses au téléphone, et une pause entre deux : un seul gros dessin lui fait couper la 3D
+  const bande = Math.min(TACTILE ? 310 : 620, HT)
+  try {
+    const cam = new OrthographicCamera(-L / 2, L / 2, bande / 2, -bande / 2, 1, 6000)
+    for (let y0 = -BORD; y0 < H + BORD; y0 += bande) {
+      // le plateau tombe exactement sur les coordonnées de la carte
+      const yc = y0 + bande / 2 + PLATEAU * -C
+      const cible = new Vector3(W / 2, 0, yc / S)
+      cam.position.copy(cible).add(new Vector3(0, S, C).multiplyScalar(3000))
+      cam.lookAt(cible)
+      const B = soleil.shadow.camera
+      B.left = -L * 0.75; B.right = L * 0.75; B.top = bande * 0.95; B.bottom = -bande * 0.95; B.near = 10; B.far = 3000
+      B.updateProjectionMatrix()
+      soleil.target.position.copy(cible)
+      soleil.position.copy(cible).add(new Vector3(-0.55, 1, 0.35).multiplyScalar(1300))
+      // seulement ce qui se voit dans la bande (un arbre et son ombre débordent)
+      for (const { I, L: places, M } of semis) {
+        let n = 0
+        places.forEach((p, i) => { if (p.y > y0 - 130 && p.y < y0 + bande + 190) I.setMatrixAt(n++, M[i]) })
+        I.count = n
+        I.visible = n > 0
+        I.instanceMatrix.clearUpdateRanges()
+        I.instanceMatrix.needsUpdate = true
+      }
+      if (y0 > -BORD) await new Promise((r) => setTimeout(r, TACTILE ? 60 : 0))
+      cadrer(R, Math.round(L * dpr), Math.round(bande * dpr))
+      R.clippingPlanes = RAS
+      R.render(scene, cam)
+      R.clippingPlanes = [] // les mascottes se dessinent entre deux bandes
+      if (R.getContext().isContextLost()) throw new Error('moteur 3D perdu')
+      const l = Math.round(L * dpr), h = Math.round(bande * dpr), T = R.domElement
+      G.drawImage(T, 0, T.height - h, l, h, 0, Math.round((y0 + BORD) * dpr), l, h)
     }
-    G.drawImage(R.domElement, 0, Math.round((y0 + BORD) * dpr))
+  } finally {
+    R.clippingPlanes = []
+    for (const { I } of semis) I.dispose()
+    R.setSize(1, 1, false) // la place de la grande image est rendue tout de suite
+    soleil.dispose()
+    scene.traverse((o) => (o as Mesh).geometry?.dispose())
+    tex.dispose()
   }
-  scene.traverse((o) => (o as Mesh).geometry?.dispose())
-  tex.dispose()
 }
 
 /** Le lagon : turquoise au bord, des rubans d'écume qui suivent la côte, transparent au large. */

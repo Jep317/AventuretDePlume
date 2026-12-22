@@ -5,8 +5,9 @@ import {
 import { chargeur } from '../../prototypes/pipeline-3d/src/chargeur'
 import { Tenir } from '../../prototypes/pipeline-3d/src/tenir'
 import type { DockState } from '../map/AdventureDock'
-import { chargerCompagnon, FINESSE, image, lire } from './chargement'
+import { chargerCompagnon, image, lire } from './chargement'
 import { F, Modele } from './modeler'
+import { absence, CADENCE, COUPURE, FINESSE, TACTILE } from './moteur'
 import { dessinerScene } from './portraits'
 
 /**
@@ -104,7 +105,8 @@ const doux = (x: number) => { const t = Math.min(1, Math.max(0, x)); return 1 - 
 
 export interface Ponton { regler(e: DockState): void; detruire(): void }
 
-export async function monterPonton(canvas: HTMLCanvasElement, depart: DockState): Promise<Ponton> {
+/** `voir` : la 3D est à l'écran (vrai), ou la carte graphique l'a reprise (faux). */
+export async function monterPonton(canvas: HTMLCanvasElement, depart: DockState, voir: (oui: boolean) => void): Promise<Ponton> {
   const [ondine, coque, fiche, peau] = await Promise.all([
     chargerCompagnon('ondine', 'marine'),
     lire('bateau_loutres.glb').then((r) => r.arrayBuffer()).then((b) => chargeur().parseAsync(b, '')),
@@ -118,7 +120,7 @@ export async function monterPonton(canvas: HTMLCanvasElement, depart: DockState)
   soleil.target.position.set(190, 0, 200)
   soleil.position.copy(soleil.target.position).add(new Vector3(-0.55, 1, 0.35).multiplyScalar(500))
   soleil.castShadow = true
-  soleil.shadow.mapSize.set(1024, 1024)
+  soleil.shadow.mapSize.setScalar(TACTILE ? 512 : 1024)
   Object.assign(soleil.shadow.camera, { left: -300, right: 300, top: 260, bottom: -260, near: 10, far: 1100 })
   soleil.shadow.radius = 4
   soleil.shadow.bias = -0.0006
@@ -188,6 +190,7 @@ export async function monterPonton(canvas: HTMLCanvasElement, depart: DockState)
   const versNous = new Vector3(0, S, S)
 
   let etat = depart
+  let vu = false
   let t = 0, debut = 0, avant = 0, mort = false
   const image1 = (dt: number) => {
     t += dt
@@ -235,22 +238,23 @@ export async function monterPonton(canvas: HTMLCanvasElement, depart: DockState)
       place.add(ondine.racine)
     }
     const dpr = Math.min(FINESSE, devicePixelRatio || 1)
-    return dessinerScene(canvas, scene, cam, Math.round(C.l * dpr), Math.round(C.h * dpr))
+    const oui = dessinerScene(canvas, scene, cam, Math.round(C.l * dpr), Math.round(C.h * dpr))
+    if (oui !== vu && (oui || absence() > COUPURE)) voir((vu = oui))
   }
   const boucle = (ms: number) => {
     if (mort) return
     requestAnimationFrame(boucle)
     const dt = (ms - avant) / 1000
-    if (dt < 0.03) return // une trentaine d'images par seconde suffit
+    if (dt < CADENCE) return
     avant = ms
     const r = canvas.getBoundingClientRect()
-    if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) {
+    if (vu && (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth)) {
       if (etat === 'premiere' && t < 3) debut = t // il attend qu'on le voie pour arriver
       return
     }
     image1(Math.min(0.1, dt))
   }
-  if (!image1(0)) throw new Error('carte graphique saturée')
+  image1(0)
   requestAnimationFrame(boucle)
   return {
     regler(e) {
