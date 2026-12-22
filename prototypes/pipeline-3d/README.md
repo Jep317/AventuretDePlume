@@ -4134,8 +4134,6 @@ corps la pose `accroupir` ; les pieds restaient collés sous le bassin et le per
   tend vers le sol, bascule le corps, écarte un peu les ailes, et le lacet tourne peu à peu. Sans `vie`, comme avant.
 - `Personnage.poserPieds(pas?)` (un pied quitte sa place de repos, sa pointe tourne) et `decalerBassin(d)` : communs.
 - Banc : `mouvements.html` (`PAGE=mouvements npx vite build`), boutons Avant / Après, Plume vole, ralenti.
-- Reste à faire : les `new Sautiller` directs d'oiseaux sans `vie` (arrivée, tri, porter, forêt), le vol, les prises
-  d'objets (le buste n'accompagne pas la main), les demi-tours sur place.
 
 ### Le port, un seul front de mer (22/12, Jérémie : « quai et ponton manquent un peu de cohérence »)
 - D'ouest en est, au même bord et à la même hauteur : la rive et ses petites maisons, le quai de bois, le quai de pierre d'où part le ponton, la plage. Derrière, une esplanade pavée, puis une rangée de maisons tournées vers la mer. La route de la place descend par l'ouest en un virage et arrive sur l'esplanade : c'est la sortie du quai « vers la droite » du jeu.
@@ -4143,3 +4141,27 @@ corps la pose `accroupir` ; les pieds restaient collés sous le bassin et le per
 - Les chemins sont des rubans posés sur le sol (`chemin`, `src/ile-monde.ts`), plus une peinture sur la grille de 1,5 m, qui faisait des dents. Pavés : `PAVES_CHEMINS`.
 - *Un grand sol plat ne se réduit pas comme un objet* : `ponton_quai` était bosselé et ses maisons avaient fondu (`PLAT`, `outils/miniatures.ts`).
 - *Un lieu qu'on aborde par une route se compare au début de la route*, pas au centre du lieu suivant (`quai` vers la place, `src/survol-raccords.ts`).
+
+- Lot 2 : voir la section suivante.
+### Le vol, la main qui prend, les demi-tours (22/12, lot 2 des mouvements)
+
+- **Le vol lié aux ailes** (`porter`, src/marche.ts, appelé par `vivre()`) : le corps monte quand les ailes s'abaissent
+  et retombe quand elles remontent, la queue et les pattes suivent en retard. Tout se LIT sur les ailes que « battre »
+  vient de poser (hauteur du poignet sous l'épaule, moins sa moyenne) : rien à régler si le battement change, rien ne
+  bouge en planant. Margot (`EnVol`, voler.ts) en profite par `Vivant.porte`.
+- **Se poser** (`PoseVol.pose`, envolee.ts) : les pattes passent devant, le corps se redresse, les ailes restent grandes
+  ouvertes jusqu'au sol puis se referment une fois posée (`Vivant.ailes`). Au départ, elle se tourne en prenant son élan
+  au lieu de pivoter d'un coup.
+- **Le buste accompagne la main** (`Personnage.poserMain`, donc tous les gestes) : chaque épaule fait une part du chemin
+  de sa main. Surtout en tournant ; pencher compte moitié moins, la tête n'en suit qu'une part, et une main libre reste
+  où elle était. Leçon : chez un personnage rond (Plume), un bras qui suit le buste entre aussitôt dans le ventre.
+  Éteint assis, et pour les gestes réglés sur la place des épaules (`poserMain(…, false)` : porter à deux mains,
+  donner de la main à la main), où il faisait toucher les doigts de l'un et de l'autre.
+- **Se tourner sur place** : `Marche` pivote d'abord à petits pas quand le but est derrière (plus de 50°), puis part ;
+  `pivoter` (appelé par `vivre()`) fait lever les pieds de tout personnage debout qu'une page fait tourner.
+- `NATUREL` (personnage.ts) éteint ces trois choses : le banc s'en sert pour « Avant » ; `BUSTE=0` devant le contrôle.
+- **Faiblesse de la chaîne trouvée** : `outils/controle.ts` ne démarrait plus (tableau.ts tire une feuille de style par
+  les objets trouvés). `npx tsx --import ./outils/sans-css.mjs outils/controle.ts …`. Et `porter-planche*` n'est plus
+  propre, avec ou sans ce lot (paume à 22 cm de la prise) : à reprendre à part.
+- Contrôlé : 15 tableaux rejoués avec et sans (`BUSTE=0`), aucun défaut nouveau ; robots tri, arrivée, tournée, pont.
+- Reste : `porter.ts` et le banc gestes-pont gardent les petits sauts sans corps ; allure par caractère si demandée.

@@ -230,8 +230,8 @@ export class DonnerGlisser implements Geste {
       centre = chemin(libre.centre, centre, passage, k)
       repere = libre.repere.slerp(repere, k)
       const pole = libre.coude.lerp(this.pole(t), lisse(k * 2.5)).normalize()
-      t.b.poserMain(t.c, centre, repere, pole)
-    } else t.b.poserMain(t.c, centre, repere, this.pole(t))
+      t.b.poserMain(t.c, centre, repere, pole, false)
+    } else t.b.poserMain(t.c, centre, repere, this.pole(t), false)
     // Une pince s'ouvre par le pouce : les doigts restent où ils serrent (ils ne balaient pas la chose en se posant).
     const ouvert = { doigts: t.pince.fermeture.doigts, pouce: 0.02 }
     t.b.fermer(t.c, { doigts: t.pince.fermeture.doigts.map((g, i) => mix(ouvert.doigts[i], g, serre)), pouce: mix(ouvert.pouce, t.pince.fermeture.pouce, serre) })
