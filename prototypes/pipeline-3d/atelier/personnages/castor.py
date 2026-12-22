@@ -17,8 +17,8 @@ from fabrique.ouvrage import Personnage
 from fabrique.visage import expressions_museau
 
 
-def castor(ident, nom, *, couleurs, tenue, porte=(), k=0.9, parole=1.0, vrai=False):
-    """vrai : une vraie bouche (fabrique/bouche.py) au lieu du trait peint ; le modèle s'appelle alors <ident>vrai."""
+def castor(ident, nom, *, couleurs, tenue, porte=(), k=0.9, parole=1.0, vrai=True, essai=False):
+    """vrai : une vraie bouche (fabrique/bouche.py) au lieu du trait peint ; avec essai, le modèle s'appelle <ident>vrai."""
     def v(x, y, z):
         return V(x, y, z) * k
 
@@ -29,7 +29,7 @@ def castor(ident, nom, *, couleurs, tenue, porte=(), k=0.9, parole=1.0, vrai=Fal
     MAIN = dict(xs=[km * -0.031, 0, km * 0.031], y=km * 0.072, len=[km * 0.032, km * 0.028], r=km * 0.0135, open=[0.1, 0.08], closed=[1.0, 1.15], splay=0.2,
                 thumb=dict(x=km * 0.042, y=km * 0.022, z=km * 0.005, len=km * 0.031))
 
-    p = Personnage(ident + ('vrai' if vrai else ''), nom)
+    p = Personnage(ident + ('vrai' if essai else ''), nom)
     base = dict(fur='#7A4B2A', furDark='#553219', ventre='#C49A6C', museau='#B88B62', nose='#231915', patte='#3B2A22', griffe='#BDB0A0',
                 queue='#45372F', queueClair='#6A584C', dent='#E9962F', dentClair='#F6C46A', pink='#D9907A', ink='#2D2330',
                 eye='#FFFDF6', iris='#3A2414', irisLight='#6A4426', pupil='#0E0805', bouche='#6A2E2A',

@@ -30,9 +30,9 @@ def volets_loutre(K):
     return dict(bas=0.052, creux=0.42, couleurBas=K['fur'], bordBas=(np.asarray(K['furDark']), 0.004), fronce=(-0.1, 0.75), enrobe=1.9, recule=0.2)
 
 
-def decrire(vrai=False):
-    """vrai : une vraie bouche (fabrique/bouche.py) au lieu du trait peint ; le modèle s'appelle alors ondinevrai."""
-    p = Personnage('ondinevrai' if vrai else 'ondine', 'Ondine')
+def decrire(vrai=True, essai=False):
+    """vrai : une vraie bouche (fabrique/bouche.py) au lieu du trait peint ; avec essai, le modèle s'appelle ondinevrai."""
+    p = Personnage('ondinevrai' if essai else 'ondine', 'Ondine')
     K = p.couleurs(fur='#8A5A3B', furDark='#6B4329', cream='#F1DEC0', nose='#2A1E1A', mar='#FBF7EE', navy='#2E4A7A', navyDeep='#22385F',
                    rouge='#D04A3A', bonnet='#2E4A7A', pompon='#D04A3A', pink='#E9A39A', ink='#2D2330',
                    eye='#FFFDF6', iris='#4A2E1C', irisLight='#7A5030', pupil='#120C08', bouche='#7A3333')

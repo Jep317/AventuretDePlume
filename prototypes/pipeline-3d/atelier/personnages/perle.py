@@ -17,9 +17,9 @@ MAIN = dict(xs=[-0.031, 0, 0.031], y=0.072, len=[0.032, 0.028], r=0.0125, open=[
             thumb=dict(x=0.042, y=0.022, z=0.005, len=0.031))
 
 
-def decrire(vrai=False):
-    """vrai : une vraie bouche (fabrique/bouche.py) au lieu du trait peint ; le modèle s'appelle alors perlevrai."""
-    p = Personnage('perlevrai' if vrai else 'perle', 'Perle')
+def decrire(vrai=True, essai=False):
+    """vrai : une vraie bouche (fabrique/bouche.py) au lieu du trait peint ; avec essai, le modèle s'appelle perlevrai."""
+    p = Personnage('perlevrai' if essai else 'perle', 'Perle')
     K = p.couleurs(fur='#A08B78', furDark='#76634F', cream='#F4ECE2', nose='#2A1E1A', cire='#F2C230', cireDeep='#C9971C', corne='#6B4A2A',
                    gris='#5F6F80', grisDeep='#4A5868', bonnet='#5FA59A', bonnetDeep='#468177', pink='#E9A39A', ink='#2D2330',
                    eye='#FFFDF6', iris='#3E4A56', irisLight='#6A7A88', pupil='#120C08', bouche='#7A3333')
