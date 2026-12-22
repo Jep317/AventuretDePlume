@@ -1,4 +1,4 @@
-import { AmbientLight, CanvasTexture, DirectionalLight, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer } from 'three'
+import { AmbientLight, CanvasTexture, DirectionalLight, HemisphereLight, Mesh, MeshBasicMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer, type Camera } from 'three'
 import type { CompanionId } from '../data/companions'
 import type { Mood } from '../components/Plume'
 import { Acteur } from './acteur'
@@ -93,6 +93,9 @@ function preparer(): WebGLRenderer {
   const r = new WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true })
   r.setPixelRatio(1)
   r.setClearColor(0, 0)
+  r.shadowMap.enabled = true
+  r.shadowMap.type = PCFSoftShadowMap
+  r.localClippingEnabled = true
   const cle = new DirectionalLight('#fff3df', 2.1)
   cle.position.set(-2, 4, 5)
   const contre = new DirectionalLight('#cfe4ff', 1.1)
@@ -147,6 +150,24 @@ function dessiner(p: Portrait): void {
   moteur.render(scene, camera)
   scene.remove(a.racine, p.effets.groupe)
   const g = p.canvas.getContext('2d')!
+  g.clearRect(0, 0, l, h)
+  g.drawImage(T, 0, T.height - h, l, h, 0, 0, l, h)
+}
+
+/** Dessine une autre scène avec le même moteur et la recopie dans son canvas (le ponton de la carte). */
+export function dessinerScene(canvas: HTMLCanvasElement, sc: Scene, cam: Camera, l: number, h: number): void {
+  moteur ??= preparer()
+  if (canvas.width !== l || canvas.height !== h) {
+    canvas.width = l
+    canvas.height = h
+  }
+  const T = moteur.domElement
+  if (T.width < l || T.height < h) moteur.setSize(Math.max(T.width, l), Math.max(T.height, h), false)
+  moteur.setViewport(0, 0, l, h)
+  moteur.setScissor(0, 0, l, h)
+  moteur.setScissorTest(true)
+  moteur.render(sc, cam)
+  const g = canvas.getContext('2d')!
   g.clearRect(0, 0, l, h)
   g.drawImage(T, 0, T.height - h, l, h, 0, 0, l, h)
 }
