@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { Document, NodeIO } from '@gltf-transform/core'
 import { MeshoptSimplifier } from 'meshoptimizer'
 import sharp from 'sharp'
-import { DECORS, montreEnVrai, type EntreeDecor } from '../src/survol-lieux'
+import { DECORS, EN_PLUS, montreEnVrai, type EntreeDecor } from '../src/survol-lieux'
 
 /** Les objets et le nombre de triangles à garder. */
 const OBJETS: Record<string, number> = {
@@ -122,6 +122,7 @@ function objetsDesDecors(): Record<string, number> {
     const d = JSON.parse(readFileSync(`scene/${f}.json`, 'utf8')) as { decor?: EntreeDecor[]; meubles?: EntreeDecor[] }
     for (const e of [...(d.decor ?? []), ...(d.meubles ?? [])]) if (montreEnVrai(e) && existsSync(`modele/objets/${e.objet}.glb`)) o[e.objet] = 0
   }
+  for (const e of Object.values(EN_PLUS).flat()) o[e.objet] = 0
   for (const nom of Object.keys(o)) {
     if (/_sol$/.test(nom)) { o[nom] = 2500; continue }
     const m = (JSON.parse(readFileSync(`modele/objets/${nom}.json`, 'utf8')) as { mesures: { triangles: number } }).mesures.triangles

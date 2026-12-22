@@ -12,8 +12,9 @@ import { ECHELLE, lireFormes, monterIle, monterMer } from './ile-monde'
 import { BATIMENTS, LIEUX, PASSAGES, PONT_Y, REPLATS } from './ile-plan'
 import { centre, hauteur, hauteurVraie, largeur, niveau } from './ile-relief'
 import { octets, rendu } from './rendu'
-import { DECORS, montreEnVrai, parId, surIle, type DecorPose, type EntreeDecor, type P2 } from './survol-lieux'
+import { DECORS, EN_PLUS, montreEnVrai, parId, surIle, type DecorPose, type EntreeDecor, type P2 } from './survol-lieux'
 import { entrees, memesObjets, sortiesVues, vent, vus } from './survol-raccords'
+import { monterFaits, surUnFait } from './survol-code'
 import './survol.css'
 import MINIATURES from '../modele/ile/miniatures.glb?inline'
 import OBJETS from '../modele/ile/decors.glb?inline'
@@ -38,10 +39,10 @@ R.orbit.listenToKeyEvents(window as unknown as HTMLElement)
 const presents = DECORS.filter((d) => entrees(d.fichiers).length)
 for (const d of presents) if (d.plat) { const [x, z] = surIle(d, d.plat.en); REPLATS.push([x, z, d.plat.r, d.plat.h ?? hauteurVraie(x, z)]) }
 interface Posee { d: DecorPose; e: EntreeDecor; en: P2; lacet: number; k: number }
-const posees: Posee[] = presents.flatMap((d) => entrees(d.fichiers)
+const posees: Posee[] = presents.flatMap((d) => [...entrees(d.fichiers), ...(EN_PLUS[d.id] ?? [])]
   .filter((e) => montreEnVrai(e) && !d.sauf?.(e) && (!e.etats || (d.etat !== undefined && e.etats.includes(d.etat))))
   .map((e) => ({ d, e, en: surIle(d, e.en ?? [0, 0]), lacet: (e.lacet ?? 0) + d.lacet, k: e.echelle ?? 1 })))
-const surDecor = (x: number, z: number) => posees.some((p) => !p.e.sur && Math.abs(p.en[0] - x) < 2.4 && Math.abs(p.en[1] - z) < 2.4)
+const surDecor = (x: number, z: number) => surUnFait(x, z) || posees.some((p) => !p.e.sur && Math.abs(p.en[0] - x) < 2.4 && Math.abs(p.en[1] - z) < 2.4)
   || presents.some((d) => { if (!d.plat) return false; const [a, b] = surIle(d, d.plat.en); return Math.hypot(a - x, b - z) < d.plat.r })
 
 const ile = await monterIle(await octets(MINIATURES), surDecor)
@@ -86,6 +87,7 @@ function batir(posees: Posee[]): Group {
   return vrais
 }
 const vrais = batir(posees)
+vrais.add(monterFaits(hauteur))
 ile.groupe.add(vrais)
 /** Les bâtiments du plan que les vrais décors remplacent (le reste, prévu pour plus tard, se voit toujours). */
 const nomsPoses = new Set(posees.map((p) => p.e.objet)), rue = parId('rue')
