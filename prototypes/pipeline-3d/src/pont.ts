@@ -41,7 +41,8 @@ import { plaque } from './etiquette'
 import { monterHutte } from './hutte-monde'
 import { ecrireMots, monterGrenierJeu } from './grenier'
 import { PENOMBRE } from './grenier-monde'
-import { farcesOuvertes as farcesOuvertesCommun } from './farces'
+import { farcesOuvertes as farcesOuvertesCommun, lireFarces, monterFarces, type Farces } from './farces'
+import { ANIMS_RIVIERE, farcesAvecFlotte } from './riviere-farces'
 import { ChantierDuBarrage, ELEMENTS, MEUBLES_CHANTIER, type Element as ElementBarrage } from './barrage-plan'
 import { CHANTIER, type EtatBarrage, type PlaceChantier } from './barrage'
 import { Lecture, ecrire, POLICES, type Style } from './lire'
@@ -238,6 +239,12 @@ const PAIRES = Object.entries(PONT_TROIS_VOIES.MORCEAUX).map(([m, debut]) => [m.
 const GR = await monterGrenierJeu(R, res, png, PAIRES)
 ecrireMots(R.renderer, GR, PAIRES)
 GR.groupe.visible = false
+// Lot F3 : les farces de la rive et de la berge (un même lieu), de la hutte (celles du lac suivent le barrage), du grenier.
+const FARCES: Record<string, Farces> = {
+  'riviere.rive-ouest': monterFarces((id) => T.meubles.get(id), ouest, [...lireFarces((await import('../scene/riviere-ouest.decor.json')).default), ...lireFarces((await import('../scene/berge.decor.json')).default)], { anims: ANIMS_RIVIERE }),
+  'riviere.hutte': farcesAvecFlotte((id) => HU.T.meubles.get(id), HU.groupe, lireFarces((await import('../scene/hutte.decor.json')).default), () => HU.barrage.niveauLac),
+  'riviere.grenier': GR.farces,
+}
 
 // ─── Les gens : tous dans une table ; chacun vit dans le groupe du lieu où il est ────────────────────────
 const gens = new Map<string, { b: Personnage; vie: Vivant }>()
@@ -1758,23 +1765,23 @@ const versRayon = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
 // Au grenier, ce que le puzzle ne prend pas peut faire une farce (le bric-à-brac, juste pour le plaisir) ; le verrou
 // commun (src/farces.ts) : jamais pendant une réplique, un défi (lire de près), un geste (un morceau tenu), dans le noir.
-const farcesOuvertes = () => farcesOuvertesCommun({ ailleurs: ici !== 'riviere.grenier', noir, parle: !!voix.parle, defi: !!aLu || !$('#lecture-pres').hidden, geste: !!tenu || !!maintenu || !!noeud })
+const farcesOuvertes = () => farcesOuvertesCommun({ ailleurs: !FARCES[ici], noir, parle: !!voix.parle, defi: !!aLu || !$('#lecture-pres').hidden, geste: !!tenu || !!maintenu || !!noeud })
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
   // Lot JC : à la souris, la main « prend » quand on survole le radeau qu'on peut tenir ou pousser (rien ne brille).
   if (maintenu) { canvas.style.cursor = surRadeau(e.offsetX, e.offsetY) ? 'grab' : ''; return }
   const n = !!nav.survoler(pret && touche ? rayon : null)
-  const f = GR.farces.survoler(!n && farcesOuvertes() ? rayon : null)
+  const f = !!FARCES[ici]?.survoler(!n && farcesOuvertes() ? rayon : null)
   canvas.style.cursor = n || f ? 'pointer' : ''
 })
-canvas.addEventListener('pointerleave', () => { nav.survoler(null); GR.farces.survoler(null); canvas.style.cursor = '' })
+canvas.addEventListener('pointerleave', () => { nav.survoler(null); FARCES[ici]?.survoler(null); canvas.style.cursor = '' })
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)
   const t = pret && touche ? nav.toucher(rayon) : null
   if (t) touche!(t)
-  else if (farcesOuvertes()) { const f = GR.farces.toucher(rayon); if (f) noter(`farce du grenier : ${f}`) }
+  else if (farcesOuvertes()) { const f = FARCES[ici].toucher(rayon); if (f) noter(`farce (${ici}) : ${f}`) }
 })
 
 // ─── L'image ─────────────────────────────────────────────────────────────────────────────────────
@@ -1850,6 +1857,7 @@ function image(dt: number): void {
     anim.g.jouer(anim.t)
     if (anim.t >= anim.jusqua) { const p = anim.puis; anim = null; p() }
   }
+  if (ici !== 'riviere.grenier') FARCES[ici]?.image(horloge, dt)   // le grenier anime les siennes (GR.image)
   if (ici === 'riviere.rive-ouest') {
     animer(poses, horloge)
     monde.image(horloge)
@@ -1893,8 +1901,8 @@ window.pont = {
   ordre: () => [...ORDRE],
   paires: () => PAIRES.map((x) => [...x]),
   /** Le bric-à-brac du grenier : les farces, où toucher chacune à l'écran, celles qui ont été jouées. */
-  farces: () => ({ noms: [...GR.farces.noms], jouees: GR.farces.jouees() }),
-  ouFarce: (nom: string) => { const p = GR.farces.milieu(nom).project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
+  farces: () => ({ noms: [...(FARCES[ici]?.noms ?? [])], jouees: FARCES[ici]?.jouees() ?? [], ouvertes: farcesOuvertes() }),
+  ouFarce: (nom: string) => { const p = FARCES[ici].milieu(nom).project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
   places: () => ({ ...PONT_TROIS_VOIES.PLACES_DU_BARRAGE }),
   /** Lot JC : où est le radeau à l'écran (pour y garder le doigt) ; le geste du nœud (points d'un tour, d'une traction). */
   ouRadeau: () => { const v = new Vector3().setFromMatrixPosition(zoneRadeau.matrixWorld).project(R.camera); const r = canvas.getBoundingClientRect(); return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height } },

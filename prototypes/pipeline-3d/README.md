@@ -2074,3 +2074,25 @@ marrante ». Le grenier (21/12) puis l'aire de jeux de la rue : deuxième fois, 
 - **Vérifié sans rien changer à l'écran** : grenier (8 farces × 5 instants) et rue (repos, 3 instants) identiques au
   pixel près avant et après le passage au commun.
 
+
+### Les farces de la rivière (lot F3, 22/12)
+
+Rive du moulin : grenouille sur un nénuphar (plouf), truite cachée qui saute (sautEau), pomme de pin qui tombe d'un sapin
+ajouté (tomber), demoiselle sur des roseaux (envoler, bruit bzz). Berge aux saules (même lieu que la rive dans
+`pont.ts`) : galet qui ricoche, cane et canetons qui filent (filer), rideau d'un jeune saule (balancer, son rideau à part).
+Hutte : martin-pêcheur qui plonge de sa branche (plouf), champignons qui font pouf (nuage, gris), colvert cul en l'air
+(culEnLair). Objets neufs : `atelier/objets/berge_*` et `hutte_*` (leur nom les fait entrer dans la page du pont sans
+toucher à ses listes de modèles).
+
+- *Propre à la rivière* : `src/riviere-farces.ts` (anims `tomber`, `culEnLair`, `filer` ; leurs noms sont dans `PROPRES`
+  de `outils/farces.ts`). À la deuxième fois (un gland de la lisière qui tombe, un canard ailleurs), les passer dans ANIMS.
+- *Ce qui flotte sur une eau qui monte* (le lac de la hutte, que le barrage lève) : l'objet est accroché (`sur`) à un
+  flotteur `flotte.*` (rides, branche morte) que `barrage.ts` lève avec les roseaux ; la farce dit `"flotte": true` et
+  `farcesAvecFlotte` la monte dans un groupe qui suit le niveau du lac (son toucher et ses éclaboussures montent avec).
+- *Dans pont.ts* : une table `FARCES` par lieu (rive, hutte, grenier) ; le survol, le toucher, le verrou et le robot la
+  lisent au lieu de `GR.farces`.
+- *Placer* : la vue du carrefour ne montre que z < 4 environ (au-delà, c'est sous l'écran) ; les farces de la rive sont
+  donc en amont du pont ou juste en aval, rive est ; celles de la berge se voient aussi depuis la berge.
+- *Robot* : `jouer-pont.cjs` touche les farces de la rive au premier carrefour (toutes les voies sauf TS/TP), de la hutte
+  (voie B) et de la berge (voie C). La voie C ne passe pas le sentier de la berge depuis le carrefour (déjà avant ce lot) :
+  la berge a été essayée à part, vue posée à la main, souris et doigt (7/7, rien d'utile n'a bougé).
