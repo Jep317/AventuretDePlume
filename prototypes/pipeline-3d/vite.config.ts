@@ -25,6 +25,11 @@ function modelesAlleges(): Plugin {
     enforce: 'pre',
     async load(id) {
       const glb = /\.glb\?inline$/.test(id)
+      // Les images d'attente (src/attente.ts) sont déjà prêtes : un fichier chacune dans le lien partagé.
+      if (pages && /\/src\/attente\/.*\.webp$/.test(id)) {
+        const ref = this.emitFile({ type: 'asset', name: `attente-${basename(id)}`, source: readFileSync(id) })
+        return `export default import.meta.ROLLUP_FILE_URL_${ref}`
+      }
       if (process.env.ALLEGER === '0' || !(glb || /\/modele\/.*\.png\?inline$/.test(id))) return
       const brut = readFileSync(id.slice(0, id.indexOf('?')))
       const cle = `${cache}/${createHash('sha1').update(brut).update(glb ? '' : 'v2').digest('hex')}.${glb ? 'glb' : 'webp'}`
@@ -80,7 +85,8 @@ function fichiersAnnonces(): Plugin {
         }
         voir(ctx.chunk.fileName)
         parPage[ctx.filename.split('/').pop()!] = [...programmes, ...fichiers]
-        return [...fichiers].map((f) => ({
+        // (Une image d'attente ne se demande que quand elle sert : elle ne retarde pas le tableau.)
+        return [...fichiers].filter((f) => !f.includes('attente-')).map((f) => ({
           tag: 'link', injectTo: 'head' as const,
           attrs: f.endsWith('.webp') ? { rel: 'preload', as: 'image', href: `./${f}` } : { rel: 'preload', as: 'fetch', crossorigin: '', href: `./${f}` },
         }))

@@ -23,7 +23,14 @@ import { issueForValue, type Geste } from '../../../src/adventure/noyau/gestes'
 import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Etat, Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
-import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
+import { attendreLieu, plusAttendre } from './attente'
+import imageAlpage from './attente/alpage.webp'
+import imageForet from './attente/foret.webp'
+import imageHalte from './attente/halte.webp'
+import imageLuge from './attente/luge.webp'
+import imageObservatoire from './attente/observatoire.webp'
+import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import type { Point } from './reprise'
 import { partieDeLaHaut, proposes, type Nuit } from './montagne-partie'
 import { ctx, H, type VoieNuit } from './nuit-partie'
 import { Cadres, type Scene } from './pilote'
@@ -70,12 +77,12 @@ function jouer(m: string): void {
 const texteDe = (defi: string, objet?: string) => (textToShow(H, etat, defi, VERSION, objet) ?? textToShow(H, etat, defi, 'P3', objet))?.texte ?? ''
 
 // ─── Les lieux : une page par lieu du moteur ──────────────────────────────────────────────────────────
-const PAGES: Record<string, { page: string; titre: string }> = {
-  'riviere.rive-est': { page: 'montagne-halte.html', titre: 'À la halte' },
-  'foret.lisiere': { page: 'montagne-halte.html', titre: 'À la lisière' },
-  'foret.murmures': { page: 'montagne-foret.html', titre: 'La forêt des Murmures' },
-  'montagne.alpage': { page: 'montagne-alpage.html', titre: 'L’alpage de Gisèle' },
-  'montagne.observatoire': { page: 'montagne-observatoire.html', titre: 'L’observatoire' },
+const PAGES: Record<string, { page: string; titre: string; image: string }> = {
+  'riviere.rive-est': { page: 'montagne-halte.html', titre: 'À la halte', image: imageHalte },
+  'foret.lisiere': { page: 'montagne-halte.html', titre: 'À la lisière', image: imageHalte },
+  'foret.murmures': { page: 'montagne-foret.html', titre: 'La forêt des Murmures', image: imageForet },
+  'montagne.alpage': { page: 'montagne-alpage.html', titre: 'L’alpage de Gisèle', image: imageAlpage },
+  'montagne.observatoire': { page: 'montagne-observatoire.html', titre: 'L’observatoire', image: imageObservatoire },
 }
 const bilan = (p: string) => String(etat.faits[`tempete.bilan.${p}`] ?? 'protege')
 /** Ce que la page d'un lieu doit montrer, d'après le moteur. */
@@ -96,7 +103,7 @@ async function montrerLieu(lieu: string, depuis: string | null): Promise<void> {
   const p = PAGES[lieu]
   if (!p) return
   if (p.page !== pageCourante) {
-    noir(p.titre)
+    noir(p.titre, p.image)
     pageCourante = p.page
     scene = await cadres.charger(p.page, p.titre)
     scene.lireAvec?.((t) => void voix.dire('plume', t, { lireEnsemble: true }))
@@ -110,8 +117,10 @@ async function montrerLieu(lieu: string, depuis: string | null): Promise<void> {
 }
 
 // ─── L'écran noir, les bulles, le récit, les choix, la sacoche ─────────────────────────────────────────
-function noir(titre: string | null): void {
+function noir(titre: string | null, image: string | null = null): void {
   $('#carte').hidden = false
+  if (image) attendreLieu($('#carte'), image)
+  else plusAttendre($('#carte'))
   $('.titre').textContent = titre ?? ''
   $('.titre').hidden = !titre
   $('#aller').hidden = true
@@ -140,7 +149,7 @@ const phrase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/\s
 /** Le retour en luge : la page de la descente remplace le lieu (le moteur, lui, est encore là-haut). */
 const LUGE = 'montagne-luge.html'
 async function versLaLuge(): Promise<void> {
-  noir('La descente en luge')
+  noir('La descente en luge', imageLuge)
   pageCourante = LUGE
   scene = await cadres.charger(LUGE, 'La descente en luge')
   scene.surRelance?.(() => { const c = voix.consigne; if (c && !voix.parle) void voix.dire(c.qui, c.texte) })
@@ -304,6 +313,7 @@ async function aLaHalte(): Promise<boolean> {
 
 async function journee(): Promise<void> {
   for (;;) {
+    garder(etat)
     if (!PAGES[etat.lieu]) return finir()
     sacoche(false)
     if (etat.lieu === 'riviere.rive-est' || etat.lieu === 'foret.lisiere') { if (await aLaHalte()) continue }
@@ -342,10 +352,18 @@ noir('La journée là-haut')
 $('#recit-noir').textContent = 'Le lendemain de la tempête. Deux lettres attendent là-haut.'
 $('#aller').hidden = false
 $('#aller').textContent = '▶ Monter à la halte'
-async function commencer(): Promise<void> {
+async function commencer(reprise: Point | null = null): Promise<void> {
   pleinEcran()
   $('#aller').hidden = true
   attente = 'occupe'
+  // Une partie reprise (src/reprise.ts) : dans le lieu où Plume était.
+  const repris = relireEtat(H, reprise)
+  if (repris) {
+    etat = repris
+    noter(`partie reprise (${etat.lieu}, ${etat.moment})`)
+    await montrerLieu(etat.lieu, null)
+    return journee()
+  }
   const depuis = etat.lieu
   etat = begin(H, etat, ctx, D.arrivee)
   await montrerLieu(etat.lieu, depuis)
