@@ -40,6 +40,9 @@ export interface Scene {
   lire?(sur: string, texte: string): Promise<void>
   /** Un geste qui rend une valeur (les aiguilles : « 19:00 ») que le moteur juge. */
   valeur?(sur: string): Promise<string>
+  /** La descente en luge : l'enfant la lance et la joue ; tenu à l'arrivée. `surRelance` : redire comment faire. */
+  descendre?(): Promise<void>
+  surRelance?(f: () => void): void
   /** « Lire avec Plume » : la page du moteur donne la voix. */
   lireAvec?(f: (texte: string) => void): void
   /** Pour le robot : où toucher un id ouvert. */

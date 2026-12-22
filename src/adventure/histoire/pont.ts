@@ -697,6 +697,19 @@ export const PAROLES_PONT = {
   ],
 } as const
 
+/** Traverser sur le dos de Firmin, une fois les voisins réconciliés (22/12, pour le plaisir). PROPOSÉES, à relire en jeu. */
+export const PAROLES_FIRMIN = {
+  invite: { qui: 'firmin', texte: 'Hé, Plume ! Monte sur mon dos, je fais le bateau !', emotion: { nom: 'enthousiasme', force: 2 } },
+  promets: { qui: 'plume', texte: 'Tu ne plonges pas, hein ?', emotion: { nom: 'inquietude', force: 1 } },
+  jamais: { qui: 'firmin', texte: 'Moi ? Jamais !', emotion: { nom: 'malice', force: 2 } },
+  encoreUnTour: { qui: 'firmin', texte: 'Encore un tour ? Accroche-toi !', emotion: { nom: 'enthousiasme', force: 2 } },
+  poisson: { qui: 'firmin', texte: 'Oh ! Un poisson !', emotion: { nom: 'malice', force: 2 } },
+  appelle: { qui: 'plume', texte: 'Firmin ? Où es-tu ?', emotion: { nom: 'surprise', force: 2 } },
+  coucou: { qui: 'firmin', texte: 'Coucou ! C’était pour rire !', emotion: { nom: 'joie', force: 3 } },
+  rit: { qui: 'plume', texte: 'Je suis toute mouillée !', emotion: { nom: 'joie', force: 2, nuance: 'elle rit' } },
+  terminus: { qui: 'firmin', texte: 'Terminus ! Tout le monde descend !', emotion: { nom: 'joie', force: 2 } },
+} satisfies Record<string, { qui: string; texte: string; emotion: Emotion }>
+
 const P3_RADEAU = 'Mets les quatre troncs côte à côte. Attache-les avec deux tours de corde. Quand c’est solide, pousse le radeau dans l’eau.'
 const P3_PLAN = 'Un barrage arrête l’eau. Mais si on laisse un passage sur le côté, une passe, l’eau continue de couler. La roue du moulin peut tourner, et le lac reste plein.'
 

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Les aventures de Plume : La descente en luge</title>
+    <meta name="claude:search" content="L'aventure de Plume en 3D : redescendre de la montagne en luge ; on touche à gauche ou à droite pour éviter les bosses, on saute par-dessus le ruisseau, on arrive au village.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <button class="cote" id="gauche" aria-label="À gauche" hidden><svg viewBox="0 0 40 40"><path d="M25 7 L11 20 L25 33" /></svg></button>
+    <button class="cote" id="droite" aria-label="À droite" hidden><svg viewBox="0 0 40 40"><path d="M15 7 L29 20 L15 33" /></svg></button>
+    <button id="glisser" hidden>En luge !</button>
+    <script type="module" src="/src/montagne-luge.ts"></script>
+  </body>
+</html>

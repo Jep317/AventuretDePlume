@@ -3244,5 +3244,171 @@
    "force": 1,
    "nuance": "se souvient"
   }
+ },
+ "a443dd17": {
+  "qui": "plume",
+  "texte": "Une luge ! On redescend au village ?",
+  "fichier": "a443dd17.mp3",
+  "sim": 1.0,
+  "entendu": "Une luge. On redescend au village ?",
+  "duree": 2.52,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "8e833d7c": {
+  "qui": "plume",
+  "texte": "Touche à gauche ou à droite pour éviter les bosses.",
+  "fichier": "8e833d7c.mp3",
+  "sim": 1.0,
+  "entendu": "Touche à gauche ou à droite pour éviter les bosses.",
+  "duree": 3.72,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "aba9a4d2": {
+  "qui": "firmin",
+  "texte": "Hé, Plume ! Monte sur mon dos, je fais le bateau !",
+  "fichier": "aba9a4d2.mp3",
+  "sim": 1.0,
+  "entendu": "Hé, plume, monte sur mon dos, je fais le bateau.",
+  "duree": 5.56,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "0c3b275d": {
+  "qui": "plume",
+  "texte": "Tu ne plonges pas, hein ?",
+  "fichier": "0c3b275d.mp3",
+  "sim": 1.0,
+  "entendu": "Tu ne plonges pas, hein ?",
+  "duree": 2.32,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  }
+ },
+ "bfdb8e3c": {
+  "qui": "firmin",
+  "texte": "Moi ? Jamais !",
+  "fichier": "bfdb8e3c.mp3",
+  "sim": 1.0,
+  "entendu": "Moi, jamais.",
+  "duree": 2.52,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "79ddbffa": {
+  "qui": "firmin",
+  "texte": "Encore un tour ? Accroche-toi !",
+  "fichier": "79ddbffa.mp3",
+  "sim": 1.0,
+  "entendu": "Encore un tour, accroche-toi.",
+  "duree": 2.16,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "085085f1": {
+  "qui": "firmin",
+  "texte": "Oh ! Un poisson !",
+  "fichier": "085085f1.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, un poisson !",
+  "duree": 1.84,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "417ae655": {
+  "qui": "plume",
+  "texte": "Firmin ? Où es-tu ?",
+  "fichier": "417ae655.mp3",
+  "sim": 0.75,
+  "entendu": "Zirma, où es-tu ?",
+  "duree": 2.2,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "7740986b": {
+  "qui": "firmin",
+  "texte": "Coucou ! C’était pour rire !",
+  "fichier": "7740986b.mp3",
+  "sim": 1.0,
+  "entendu": "Coucou, c'était pour rire.",
+  "duree": 2.04,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "10bfada1": {
+  "qui": "plume",
+  "texte": "Je suis toute mouillée !",
+  "fichier": "10bfada1.mp3",
+  "sim": 1.0,
+  "entendu": "Je suis toute mouillée.",
+  "duree": 1.4,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "elle rit"
+  }
+ },
+ "17ce6aa3": {
+  "qui": "firmin",
+  "texte": "Terminus ! Tout le monde descend !",
+  "fichier": "17ce6aa3.mp3",
+  "sim": 1.0,
+  "entendu": "Terminus, tout le monde descend.",
+  "duree": 2.4,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "27f85ee9": {
+  "qui": "plume",
+  "texte": "Firmin nage là, tout près. Il veut bien me porter !",
+  "fichier": "27f85ee9.mp3",
+  "sim": 0.76,
+  "entendu": "C'est remanage, là, tout près. Il veut bien me porter.",
+  "duree": 3.44,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": null
  }
 }

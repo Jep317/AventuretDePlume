@@ -2235,5 +2235,121 @@
   },
   "exag": 0.56,
   "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Une luge ! On redescend au village ?",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "Touche à gauche ou à droite pour éviter les bosses.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "firmin",
+  "texte": "Hé, Plume ! Monte sur mon dos, je fais le bateau !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "plume",
+  "texte": "Tu ne plonges pas, hein ?",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "firmin",
+  "texte": "Moi ? Jamais !",
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "firmin",
+  "texte": "Encore un tour ? Accroche-toi !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "firmin",
+  "texte": "Oh ! Un poisson !",
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "plume",
+  "texte": "Firmin ? Où es-tu ?",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "firmin",
+  "texte": "Coucou ! C’était pour rire !",
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  },
+  "exag": 0.95,
+  "cfg": 0.5
+ },
+ {
+  "qui": "plume",
+  "texte": "Je suis toute mouillée !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "elle rit"
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "firmin",
+  "texte": "Terminus ! Tout le monde descend !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "plume",
+  "texte": "Firmin nage là, tout près. Il veut bien me porter !",
+  "emotion": null
  }
 ]
