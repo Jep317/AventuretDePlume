@@ -598,6 +598,9 @@ export const MOMENTS_TEMPETE: Moment[] = [
       // Les fâchés du pont viennent quand même.
       { t: 'dit', qui: 'firmin', si: voie('augustin'), texte: 'Je boude encore. Mais ma queue, elle, veut bien aider !', emotion: { nom: 'colere', force: 1, nuance: 'boudeur, de bonne volonté' }, cle: 'N23' },
       { t: 'dit', qui: 'augustin', si: voie('firmin'), texte: 'Hum. Je suis encore fâché. Mais une tempête, c’est une tempête.', emotion: { nom: 'colere', force: 1, nuance: 'bourru, de bonne volonté' }, cle: 'N24' },
+      // Le but, dit avant le plan (Jérémie, 22/12 : « on explique que c'est une création d'équipe pour gérer les dégâts »). PROPOSÉES, à relire.
+      { t: 'dit', qui: 'barnabe', texte: 'La tempête va faire des dégâts, cette nuit. Toute seule, tu ne peux pas tout protéger.', emotion: { nom: 'inquietude', force: 1, nuance: 'grave, posé' }, cle: 'N1b' },
+      { t: 'dit', qui: 'barnabe', texte: 'Alors on forme une équipe ! Chacun part protéger un lieu.', emotion: { nom: 'determination', force: 2, nuance: 'bourru, entraînant' }, cle: 'N1c' },
       // Les trois appels, à lire sur le plan.
       ...LIEUX.map((p): Pas => ({ t: 'defi', defi: `appel.${p}` })),
       { t: 'dit', qui: 'plume', texte: 'Qui va où ? Je lis leurs mots, et je pose les portraits sur le plan.', emotion: { nom: 'determination', force: 2 }, consigne: true, cle: 'N2' },

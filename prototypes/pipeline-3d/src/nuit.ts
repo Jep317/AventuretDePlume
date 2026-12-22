@@ -350,12 +350,15 @@ function brancherPoste(): void {
 
 // ─── Guider l'enfant (règle de Jérémie, 22/12) : à la poste, la porte. Répliques PROPOSÉES, à relire en jeu. ───
 const GUIDE = {
-  porte: { qui: 'barnabe', texte: 'Tout le monde est à son poste. À toi, maintenant : file par la porte !' },
-  poser: { qui: 'plume', texte: 'Je pose chaque portrait sur le plan, puis je file par la porte.' },
-  vite: { qui: 'barnabe', texte: 'La porte, Plume ! On a besoin de toi dehors !' },
+  // Le départ dit où l'on va et pourquoi (Jérémie, 22/12 : « je ne sais pas où je vais ») : Margot apporte la nouvelle, l'enfant la lit et choisit.
+  porte: { qui: 'barnabe', texte: 'L’équipe est prête ! À toi de partir, Plume. Margot te dira où on a besoin de toi.' },
+  poser: { qui: 'plume', texte: 'Je pose chaque portrait sur un lieu. Puis je pars aider, moi aussi.' },
+  vite: { qui: 'barnabe', texte: 'Il faut partir, Plume ! Touche la porte.' },
 }
 let porteDite = false
 let portesDites = 0
+/** Le plan rangé (👀), la porte doit être à l'image quand on dit de partir ; le plan ouvert, c'est son bouton « Partir ». */
+const montrerLaSortie = () => { if (!plan.ouvert) void scene?.regler({ vue: 'porte' }) }
 let remettreAZero = () => {}
 let quitterLaPoste: (() => void) | null = null
 function relancerALaPoste(): void {
@@ -363,8 +366,8 @@ function relancerALaPoste(): void {
   const p = new Promise<void>((ok) => (quitterLaPoste = ok))
   const occupe = () => attente !== 'poste' || !$('#bulle').hidden
   remettreAZero = relancer(p, [
-    { apres: DELAIS[0], dire: () => (tousPoses() ? dire(GUIDE.porte.qui, GUIDE.porte.texte) : dire(GUIDE.poser.qui, GUIDE.poser.texte)) },
-    { apres: DELAIS[1], dire: () => dire(GUIDE.vite.qui, GUIDE.vite.texte) },
+    { apres: DELAIS[0], dire: () => { if (!tousPoses()) return dire(GUIDE.poser.qui, GUIDE.poser.texte); montrerLaSortie(); return dire(GUIDE.porte.qui, GUIDE.porte.texte) } },
+    { apres: DELAIS[1], dire: () => { montrerLaSortie(); return dire(GUIDE.vite.qui, GUIDE.vite.texte) } },
   ], occupe)
 }
 
