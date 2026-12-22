@@ -1,7 +1,7 @@
 {
  "personnage": "lino",
  "pieces": [],
- "points": 26821,
+ "points": 27568,
  "jointes": [],
  "lignes": [
   {
@@ -26,7 +26,7 @@
    "quoi": "mouvement « oui »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.003361086376335177
+   "pliure": 0.0033310479270013417
   },
   {
    "quoi": "mouvement « non »",
@@ -44,13 +44,13 @@
    "quoi": "mouvement « triste »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.0036817581619494836
+   "pliure": 0.0036481014947825517
   },
   {
    "quoi": "mouvement « hausser »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.0034867690615522375
+   "pliure": 0
   },
   {
    "quoi": "mouvement « etirer »",
@@ -137,6 +137,12 @@
    "pliure": 0
   },
   {
+   "quoi": "expression « ravi »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
    "quoi": "expression « surpris »",
    "propre": true,
    "endroits": [],
@@ -150,6 +156,12 @@
   },
   {
    "quoi": "expression « fache »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « peur »",
    "propre": true,
    "endroits": [],
    "pliure": 0
