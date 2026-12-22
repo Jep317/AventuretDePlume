@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointer
 import { FullscreenBtn } from '../../components/ui'
 import { COMPANION_BY_ID } from '../../data/companions'
 import { getState } from '../../state/store'
+import { COURRIER_D_ESSAI, trialMailOf } from '../courrier/essai'
+import { DU_JOUR, mailId, mailStatus } from '../courrier/fiches'
 import { begin, leave, step, waiting, type Attente } from '../noyau/actions'
 import { indexOf } from '../noyau/etat'
 import { casesOf, expectedCase, issueAt, type Geste } from '../noyau/gestes'
@@ -13,7 +15,7 @@ import { compareLetters, cutText, isWord } from '../socle/aides'
 import { dictableWords, type Surete } from '../socle/dictables'
 import type { ReglagePalier } from '../socle/palier'
 import { Dictation } from './Dictee'
-import { HISTOIRE as H, jumpTo, jumpToMoment, keep, openSession, restartSession, type Seance } from './partie'
+import { besideStorage, ESSAI_COURRIER, HISTOIRE as H, jumpTo, jumpToMoment, keep, openSession, restartSession, type Seance } from './partie'
 import { hasTableau, Tableau, type Rendu } from './tableaux'
 import { hush, setVoice, speak, voiceOf, VOIX_DEPART } from './voix'
 import './ecran.css'
@@ -26,12 +28,14 @@ import './ecran.css'
  */
 
 const ix = indexOf(H)
+/** L'essai du courrier a sa propre sauvegarde d'essai : il ne se mélange pas avec l'essai du prologue. */
+const STOCKAGE = ESSAI_COURRIER && typeof localStorage !== 'undefined' ? besideStorage(localStorage, '.courrier') : localStorage
 const today = () => new Date().toISOString().slice(0, 10)
 const seed = () => Math.floor(Math.random() * 2 ** 31)
 
 /** Essai d'un tableau : l'aperçu construit avec VITE_ADVENTURE_PREVIEW=poste (ou ouvert avec #poste) s'ouvre dans la poste. */
 const DIRECT = import.meta.env.VITE_ADVENTURE_PREVIEW === 'poste' || (typeof location !== 'undefined' && location.hash === '#poste') ? 'village.poste' : null
-const direct = (s: Seance) => (DIRECT && s.etat.lieu !== DIRECT ? jumpTo(localStorage, s, seed(), DIRECT) : s)
+const direct = (s: Seance) => (DIRECT && s.etat.lieu !== DIRECT ? jumpTo(STOCKAGE, s, seed(), DIRECT) : s)
 /** Essai d'un moment : ouvert avec #colis, l'aperçu commence au colis de Milo (la dictée de Barnabé). */
 const MOMENT_DIRECT = typeof location !== 'undefined' && location.hash === '#colis' ? 'colis-de-milo' : null
 
@@ -55,21 +59,36 @@ function player(reglage: ReglagePalier, motsDEssai = false) {
   const etoiles = Object.fromEntries(Object.entries(s.progress).map(([id, p]) => [id, p.bestStars]))
   const surete: Surete = Object.fromEntries(Object.entries(s.progress).map(([id, p]) => [id, Object.fromEntries(Object.entries(p.words).map(([w, x]) => [w, x.mastery]))]))
   const graine = [...s.companion].reduce((n, c) => n + c.charCodeAt(0), 0)
+  // Dans l'essai du courrier, tout doit pouvoir arriver : les dictées du courrier d'essai comptent pour deux étoiles au moins.
+  if (ESSAI_COURRIER) return { compagnon: s.companion, etoiles, reglage, ...trialMailOf(s.dictees, etoiles, surete, graine) }
   let dictables = dictableWords(s.dictees, etoiles, surete, graine)
   if (motsDEssai && dictables.length === 0 && s.dictees[0]) dictables = dictableWords(s.dictees, { [s.dictees[0].id]: 2 }, {}, graine)
   return { compagnon: s.companion, etoiles, reglage, dictables }
 }
 
+/** L'essai du courrier commence à la poste, sacoche reçue, devant le courrier du jour (une partie déjà commencée se reprend). */
+function mailTrial(reglage: ReglagePalier, neuve = false): Seance {
+  const s = openSession(STOCKAGE, player(reglage), seed())
+  return neuve || !s.etat.sacoche.includes('sacoche') ? jumpToMoment(STOCKAGE, s, seed(), DU_JOUR) : s
+}
+
 interface Retour {
   montre?: string
   dit?: { qui: string; texte: string }
+  /** Une réplique qui reste à écrire. */
+  aEcrire?: string
 }
 
 export default function AventureEssai() {
   const [reglage, setReglage] = useState<ReglagePalier>('auto')
   const [seance, setSeance] = useState<Seance>(() =>
-    MOMENT_DIRECT ? jumpToMoment(localStorage, openSession(localStorage, player('auto', true), seed()), seed(), MOMENT_DIRECT) : direct(openSession(localStorage, player('auto'), seed())),
+    ESSAI_COURRIER
+      ? mailTrial('auto')
+      : MOMENT_DIRECT
+        ? jumpToMoment(STOCKAGE, openSession(STOCKAGE, player('auto', true), seed()), seed(), MOMENT_DIRECT)
+        : direct(openSession(STOCKAGE, player('auto'), seed())),
   )
+  const [papier, setPapier] = useState<string | null>(null)
   const [retour, setRetour] = useState<Retour | null>(null)
   const [rendu, setRendu] = useState<Rendu>({ riche: true, volume: true })
   const { etat, ctx } = seance
@@ -84,13 +103,21 @@ export default function AventureEssai() {
   const go = (suivant: Etat, r: Retour | null = null) => {
     hush()
     setRetour(r)
+    setPapier(null)
     if (r?.dit) speak(r.dit.qui, r.dit.texte)
-    setSeance(keep(localStorage, seance, suivant, today()))
+    setSeance(keep(STOCKAGE, seance, suivant, today()))
   }
   const changeLevel = (r: ReglagePalier) => {
     setReglage(r)
-    setSeance(openSession(localStorage, player(r), seed()))
+    setSeance(openSession(STOCKAGE, player(r), seed()))
   }
+  // Ce qui est écrit sur un objet de la sacoche (une lettre reçue) : l'enfant peut le relire quand il veut.
+  const ecrit = (objet: string) => {
+    const defi = ix.objets.get(objet)?.defi
+    const texte = defi ? textToShow(H, etat, defi, ctx.version ?? 'P1') : null
+    return defi && texte ? { texte: texte.texte, ecriture: ix.defis.get(defi)?.consigne } : null
+  }
+  const ouvert = papier !== null && etat.sacoche.includes(papier) ? ecrit(papier) : null
 
   return (
     <div className={`av${hasTableau(scene.lieu) ? ' av-plein' : ''}`}>
@@ -99,6 +126,7 @@ export default function AventureEssai() {
           {scene.nomDuJour}, {plain(scene.moment)}
         </strong>
         <span>{plain(scene.lieu)}</span>
+        {ESSAI_COURRIER && <span className="av-essai">courrier d’essai</span>}
         <span className="av-gains">{seance.data.gains.gemmes} gemmes dans l’essai</span>
         <FullscreenBtn discreet />
       </header>
@@ -116,21 +144,42 @@ export default function AventureEssai() {
       )}
 
       <footer className="av-sac">
-        <span>Dans la sacoche :</span>
-        {scene.sacoche.length === 0 ? <em>rien</em> : scene.sacoche.map((o) => <span key={o} className="av-objet">{nameOf(o)}</span>)}
+        <span className="av-sac-titre">Dans la sacoche :</span>
+        {scene.sacoche.length === 0 ? (
+          <em>rien</em>
+        ) : (
+          scene.sacoche.map((o) =>
+            ecrit(o) ? (
+              // Une lettre reçue se relit quand on veut : la toucher la déplie, la toucher encore la replie.
+              <button key={o} className={`av-objet av-lisible${papier === o ? ' av-choisi' : ''}`} data-objet={o} aria-pressed={papier === o} onClick={() => setPapier(papier === o ? null : o)}>
+                {nameOf(o)}
+              </button>
+            ) : (
+              <span key={o} className="av-objet">
+                {nameOf(o)}
+              </span>
+            ),
+          )
+        )}
         {scene.mains.map((o) => (
           <span key={o} className="av-objet av-main">
             dans les mains : {nameOf(o)}
           </span>
         ))}
       </footer>
+      {ouvert && (
+        <p className={`av-papier av-deplie ${fontOf(ouvert.ecriture)}`} data-papier={papier}>
+          {ouvert.texte}
+        </p>
+      )}
 
-      <Tools rendu={rendu} onRendu={setRendu} reglage={reglage} version={ctx.version ?? 'P1'} compagnon={ctx.compagnon} onLevel={changeLevel} onRestart={() => setSeance(direct(restartSession(localStorage, seance, seed())))}
+      <Tools rendu={rendu} onRendu={setRendu} reglage={reglage} version={ctx.version ?? 'P1'} compagnon={ctx.compagnon} onLevel={changeLevel} onRestart={() => setSeance(ESSAI_COURRIER ? mailTrial(reglage, true) : direct(restartSession(STOCKAGE, seance, seed())))}
+        courrier={ESSAI_COURRIER ? mailStatus(COURRIER_D_ESSAI, etat.journal) : null}
         dictables={ctx.dictables ?? []}
         onDictation={() => {
           hush()
           setRetour(null)
-          setSeance(jumpToMoment(localStorage, openSession(localStorage, player(reglage, true), seed()), seed(), 'colis-de-milo'))
+          setSeance(jumpToMoment(STOCKAGE, openSession(STOCKAGE, player(reglage, true), seed()), seed(), 'colis-de-milo'))
         }}
       />
     </div>
@@ -141,6 +190,7 @@ function Feedback({ retour }: { retour: Retour }) {
   return (
     <div className="av-retour">
       {retour.montre && <p className="av-image">{retour.montre}</p>}
+      {retour.aEcrire && <p className="av-a-ecrire">Texte à écrire : {retour.aEcrire}</p>}
       {retour.dit && (
         <p className="av-bulle">
           <b>{nameOf(retour.dit.qui)}</b> {retour.dit.texte}
@@ -165,14 +215,15 @@ function Free({ scene, etat, rendu, version, onAction }: { scene: Scene; etat: E
       <div className="av-plusieurs" ref={(el) => el?.scrollIntoView({ block: 'nearest' })}>
         {at(ancre).map((m) => {
           // Un moment qui commence par un geste avec un objet tenu (une lettre à livrer) : l'enfant choisit l'objet, tel qu'il le voit.
+          // Pareil pour un geste qui répond à un texte tenu (un petit mot) : on montre le texte.
           const p = ix.moments.get(m.id)?.pas[0]
-          const tenu = p?.t === 'geste' && p.objet ? p : null
+          const tenu = p?.t === 'geste' && (p.objet || (p.defi && ix.objets.get(p.defi)?.defi === p.defi)) ? p : null
           const texte = tenu?.defi ? textToShow(H, etat, tenu.defi, version, tenu.objet) : null
           const jouer = () => onAction({ type: 'jouer', moment: m.id, branches: [] })
-          return tenu?.objet ? (
-            <button key={m.id} className="av-lettre av-petite" data-moment={m.id} onClick={jouer}>
+          return tenu ? (
+            <button key={m.id} className={`av-lettre av-petite${texte && texte.texte.split(' ').length > 3 ? ' av-longue' : ''}`} data-moment={m.id} onClick={jouer}>
               {texte ? <span className={fontOf(ix.defis.get(tenu.defi ?? '')?.consigne)}>{texte.texte}</span> : <i className="av-manque">enveloppe à écrire</i>}
-              <small>{nameOf(tenu.objet)}</small>
+              <small>{nameOf(tenu.objet ?? tenu.defi ?? '')}</small>
             </button>
           ) : (
             <button key={m.id} className="av-btn" data-moment={m.id} onClick={jouer}>
@@ -370,7 +421,7 @@ function Gesture({ etat, attente, pas, version, onStep }: { etat: Etat; attente:
   // La dernière case visée à tort : c'est avec elle que l'aide « comparer » met le texte tenu côte à côte.
   const [fausse, setFausse] = useState<string | null>(null)
   const aide = aidAfter(attente.aides)
-  const answer = (issue: Issue | undefined) => issue && onStep(issue.id, issue.montre || issue.dit ? { montre: issue.montre, dit: issue.dit } : null)
+  const answer = (issue: Issue | undefined) => issue && onStep(issue.id, issue.montre || issue.dit || issue.aEcrire ? { montre: issue.montre, dit: issue.dit, aEcrire: issue.aEcrire } : null)
 
   // Sans case à viser : l'enfant touche ce que le geste vise (plusieurs issues : une par bouton).
   if (bonne === null) {
@@ -577,15 +628,40 @@ interface ToolsProps {
   /** Mots que Barnabé peut dicter, d'après le jeu. */
   dictables: string[]
   onDictation: () => void
+  /** Dans l'essai du courrier : ce qui est arrivé et ce qui est fait. */
+  courrier: { arrives: string[]; faits: string[] } | null
 }
 
-function Tools({ rendu, onRendu, reglage, version, compagnon, onLevel, onRestart, dictables, onDictation }: ToolsProps) {
+const SORTES = { 'a-porter': 'lettre à porter', 'petit-mot': 'petit mot', colis: 'colis' } as const
+
+function Tools({ rendu, onRendu, reglage, version, compagnon, onLevel, onRestart, dictables, onDictation, courrier }: ToolsProps) {
   const [, redraw] = useState(0)
   const [sur, setSur] = useState(false)
   const paliers: ReglagePalier[] = ['auto', 1, 2, 3, 4, 5]
   return (
     <details className="av-outils">
       <summary>Outils de l’essai (parent)</summary>
+
+      {courrier && (
+        <>
+          <h3>Courrier du jour (essai)</h3>
+          <p className="av-note">
+            Ces lettres sont des exemples à relire, pas des textes du jeu. Sept courriers d’essai : cinq lettres d’exemple du document à relire et deux colis. Barnabé en donne trois par jour à la poste ; « Dormir » fait venir la suite. Pour l’essai, les dictées 1 à 3 comptent pour deux
+            étoiles. Un courrier touché dans la sacoche se relit.
+          </p>
+          <ul className="av-courrier">
+            {COURRIER_D_ESSAI.map((c) => {
+              const id = mailId(c)
+              const etat = courrier.faits.includes(id) ? 'fait' : courrier.arrives.includes(id) ? 'arrivé' : 'pas encore arrivé'
+              return (
+                <li key={id} data-courrier={id} data-etat={etat}>
+                  {SORTES[c.sorte]} {id} : {etat}
+                </li>
+              )
+            })}
+          </ul>
+        </>
+      )}
 
       <h3>Dessin des personnages</h3>
       <div className="av-choix">
