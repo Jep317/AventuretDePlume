@@ -2544,7 +2544,7 @@ async function casquetteDuTiroir(n: number): Promise<void> {
   encore(n)
   // Elle l'apporte à Barnabé, qui la prend à deux mains.
   void cam.aller(VUE_CASQUETTE, 1.2)
-  void capVers(devantLui(plume, -0.05, 0.38), 0.4, visiereA(plume, 0))
+  void capVers(devantLui(plume, -0.09, 0.41), 0.4, visiereA(plume, 0))
   await sautiller(jalonner([plume.racine.position.clone().setY(0), FACE_A_LUI], 0.3))
   encore(n)
   seTourner(b.b.racine.getWorldPosition(new Vector3()))
