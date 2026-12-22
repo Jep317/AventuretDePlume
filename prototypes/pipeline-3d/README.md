@@ -3937,3 +3937,17 @@ change se refait donc deux fois : `fabriquer.py personnage <nom>`, puis `<nom>_j
   de Boulon couvrent son visage ; les lunettes sont un peu plus loin de la peau, à cause des sourcils et du museau en relief.
 - Contrôles : les huit propres dans tous leurs essais ; 32 couleurs, 30 objets communs et les 154 objets propres vus en image ;
   carte, maison, vestiaire, exercice au téléphone (navigateur d'essai, pas un vrai téléphone).
+
+### Le courrier du jour, joué dans le village (22/12, lot 1 : les lettres à porter)
+
+- **Une autre histoire du moteur, les mêmes lieux.** `tournee.html#courrier` joue `HISTOIRE_DU_COURRIER`
+  (src/adventure/courrier/jeu.ts) : le village sans les moments de l'histoire, plus les fiches de `withMail`. L'histoire ne
+  peut donc être ni bloquée ni avancée, et chacune a sa partie gardée (`CLE_COURRIER`, `CLE_REPRISE` : src/reprise.ts).
+- **Où.** jouer.html : bouton « 📬 Le courrier du jour » à la reprise et à la fin, une fois la tournée faite ;
+  `jouer.html#courrier` l'ouvre tout de suite.
+- **Une lettre sans nom.** On ne la choisit qu'en la lisant ; elle reste en main d'un lieu à l'autre ; tous les gens présents
+  se touchent pareil (rien ne désigne le bon) ; la boîte de quelqu'un vaut sa main ; un refus ne coûte rien.
+- **De près sans se perdre.** Avec une lettre qui reste en main, la vue rapprochée de la rue ne doit pas s'imposer : on n'y voit
+  plus le chemin de la place. Plan large d'abord, flèches pour s'approcher, « Voir toute la rue » pour en sortir.
+- **Reste** : Perle et Margot (d8-2, d9-2 : pas posées dans ces lieux), les petits mots, les colis.
+- Robot : `node outils/jouer-courrier.cjs [--etoiles]` (sur le lien construit). Répliques : courrier/jeu.textes.ts.
