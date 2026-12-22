@@ -17,7 +17,7 @@ const [w, h] = val('--taille', '1280x720').split('x').map(Number)
 const vite = val('--vite', '6')
 fs.mkdirSync(dossier, { recursive: true })
 const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hector', 'lettre.l4': 'milo', 'lettre.l5': 'lucie' }
-const racine = path.resolve(__dirname, '../apercus/prologue')
+const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prologue')))
 
 ;(async () => {
   // Un petit serveur, comme githack : même origine pour le jeu, la page qui enchaîne et les tableaux.

@@ -11,7 +11,10 @@ const fs = require('fs'), path = require('path')
   const srv = require('./serveur.cjs').servir(dossier).serveur
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   let rate = 0
-  const essai = async (page, cas, save, attendu) => {
+  // Après la première journée, la casquette de Barnabé remplace le chapeau (tant qu'il n'a pas été choisi depuis).
+  const AVANT = ['arrivee.html', 'tri.html', 'tournee.html'], CHAPEAUX = ['beanie', 'crown', 'casquette']
+  const essai = async (page, cas, save, ids) => {
+    const attendu = AVANT.includes(page) ? ids : [...ids.filter((x) => !CHAPEAUX.includes(x)), 'casquette']
     const c = await b.newContext({ viewport: { width: 1280, height: 720 } })
     await c.addInitScript((s) => localStorage.setItem('plume.save', JSON.stringify(s)), save)
     const p = await c.newPage()

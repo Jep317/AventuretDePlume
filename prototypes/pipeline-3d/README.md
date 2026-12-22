@@ -3238,3 +3238,29 @@ Seul : `montagne-alpage.html#planer` (ou `#planer=retour`), qui enchaîne l'alle
 - Leçons : les bras sont trop courts pour pendre par les mains au-dessus de la tête, d'où l'assise ; une course à plusieurs
   se filme de côté (de face, le premier cache les autres) et ce qui porte la liane se met du côté opposé à la caméra ; un tas
   de feuilles est un InstancedMesh, pas un solide : on doit pouvoir s'y enfoncer.
+
+### La fin d'une journée : gemmes, casquette, carnet de la fête, gazette (22/12, lot CR4)
+
+Demande de Jérémie : « une belle récompense » à chaque fin de journée, un vrai moment et pas un compteur.
+- **Le moment** (`src/fin-journee.ts`, commun aux trois journées) : `await finDeJournee({ jour, etat, dire, vite, muet })`.
+  L'image de la journée, le coffre qu'on touche (il s'ouvre seul après un moment), les gemmes qui volent vers la bourse
+  (10, 15, 20), le cadeau s'il y en a un, puis les quatre cases du carnet. Chaque écran attend « Continuer ».
+  Payé UNE fois par partie (`fin:<jour>` dans les `vus` des annexes) ; `oublierLesJournees()` au départ d'une partie neuve.
+  Une journée de plus = une entrée dans `GEMMES_DE`, une image dans `src/attente/`, un texte dans `fin-journee.textes.ts`.
+- **Le carnet** (`src/carnet.ts`) se CALCULE depuis l'état du moteur, il ne se garde pas : seul ce qui est neuf brille.
+- **La casquette** : `recu:casquette` dans les `vus`. `tenueDeLHistoire` (src/vestiaire.ts) la pose dans toutes les pages
+  d'après, à la place du chapeau du jeu ; un chapeau choisi depuis au vestiaire l'emporte. `avantLaCasquette()` dans les
+  pages d'avant (arrivée, tri, tournée). Le vestiaire du JEU la reçoit en s'ouvrant (`src/state/adventureGifts.ts`) :
+  l'aventure n'écrit toujours jamais `plume.save`. Un objet offert (`gift`) ne s'achète pas et ne sort d'aucun coffre.
+- **La gazette** (`src/gazette.ts`) : `lireGazette` puis `choisirImage`, une question en images. Les images sont prises dans
+  le jeu. La gazette 2 peut s'en servir telle quelle.
+- **Le soir à la poste** : après « Là-haut », les papiers rapportés vont au tableau (geste `papiers`, issue `papier:case`),
+  un bruit monte du plancher, et la dernière image reste derrière « À suivre ».
+- **Robots** : `jouer-fin-journee.cjs` (récompense, gazette, casquette, sauvegarde intacte) ; `fin-journee-robot.cjs` donne
+  aux autres robots `passerLaFin`, `lireLaGazette`, `mettreAuTableau`.
+
+Bilan court. Généralisé : le moment de fin, la question en images, le cadeau de l'aventure au vestiaire du jeu. Propre à la
+scène : le soir au tableau d'enquête. Corrigé à la source : `minDistance` de la caméra (0,4 m) empêchait de lire un papier de
+près dans enquete.html, la lettre violette comprise : toute page où l'on lit de près met `R.orbit.minDistance = 0.12`.
+Le plus coûteux : les robots, qui connaissaient chaque fin par cœur. Méthode : regarder la planche des captures en 915 × 412
+AVANT de fusionner ; les tailles mesurées étaient bonnes, le coffre vide et la casquette trop grande ne se voyaient qu'à l'œil.
