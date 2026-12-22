@@ -234,15 +234,15 @@ export const DEFIS_RIVE_EST: Defi[] = [
     consigne: 'attachee',
     reponse: 'geste',
     mots: ['tempête', 'pluie', 'variable', 'beau', 'Margot'],
-    constantes: ['TEMPÊTE', 'Margot'],
+    constantes: ['tempête', 'Margot'],
     erreurs: ['aiguille lue sur le mot voisin', 'condition « si » (version longue)'],
     versions: {
       // Proposées (RM, 21/12), à relire.
-      P1: { texte: 'Si l’aiguille montre TEMPÊTE, préviens Margot !' },
-      P3: { texte: 'Regarde l’aiguille. Si elle montre TEMPÊTE, préviens vite Margot : elle dira à tout le monde de rentrer.' },
+      P1: { texte: 'Si l’aiguille montre « tempête », préviens Margot !' },
+      P3: { texte: 'Regarde l’aiguille. Si elle montre « tempête », préviens vite Margot : elle dira à tout le monde de rentrer.' },
       P5: {
         texte:
-          'Chaque soir, regarde l’aiguille. Beau temps ou variable : tout va bien. Pluie : prends ton parapluie. Si l’aiguille montre TEMPÊTE, préviens vite Margot : elle dira à tout le village de rentrer.',
+          'Chaque soir, regarde l’aiguille. Beau temps ou variable : tout va bien. Pluie : prends ton parapluie. Si l’aiguille montre « tempête », préviens vite Margot : elle dira à tout le village de rentrer.',
       },
     },
   },

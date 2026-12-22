@@ -14,6 +14,7 @@
 import { Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import type { Camera } from './camera'
 import { Lecture, type Style } from './lire'
+import { insecable } from './etiquette'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable, type Zone } from './navigation'
 import { Personnage } from './personnage'
 import { PILOTEE, piloter, type Scene } from './pilote'
@@ -190,7 +191,7 @@ export class LieuPilote {
   async lire(o: Objet | null, nom: string, texte: string, style: Style): Promise<void> {
     this.enLecture = texte
     if (o) await this.lecture.approcher(o, nom, texte, style, 1.4 / VITE)
-    else { this.ecran.texte.textContent = texte; this.ecran.boite.className = `lecture-pres ${style.matiere} ${style.ecriture}`; this.ecran.boite.hidden = false }
+    else { this.ecran.texte.textContent = insecable(texte); this.ecran.boite.className = `lecture-pres ${style.matiere} ${style.ecriture}`; this.ecran.boite.hidden = false }
     await new Promise<void>((r) => (this.aLu = r))
     if (o) await this.lecture.revenir(1.1 / VITE)
     else this.ecran.boite.hidden = true

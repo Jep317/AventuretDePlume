@@ -8,7 +8,7 @@
 //     la même matière et la même écriture, puis la caméra revient d'où elle venait.
 import { Mesh, PerspectiveCamera, Vector3, type WebGLRenderer } from 'three'
 import type { Camera, Vue } from './camera'
-import { plaque, poser } from './etiquette'
+import { insecable, plaque, poser } from './etiquette'
 import type { Objet } from './tableau'
 
 export type Matiere = 'papier' | 'bois' | 'pierre' | 'craie'
@@ -67,7 +67,7 @@ export class Lecture {
     this.avant ??= this.camera.vue()
     this.ecran.boite.hidden = true
     await this.camera.aller(vueDePres(objet, nom, this.camera.R.camera as PerspectiveCamera), duree, { brute: true })
-    this.ecran.texte.textContent = texte
+    this.ecran.texte.textContent = insecable(texte)
     this.ecran.boite.className = `lecture-pres ${s.matiere} ${s.ecriture}`
     this.ecran.boite.hidden = false
   }
