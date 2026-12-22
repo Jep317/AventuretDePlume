@@ -49,6 +49,7 @@ const fs = require('fs')
   const toucher = async ([x, y]) => { if (doigt) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y) }
   await photo('depart')
   await p.click('#aller', { force: true })
+  let enChemin = 0
   const vus = new Set()
   let heureEssayee = false
   const t0 = Date.now()
@@ -123,8 +124,6 @@ const fs = require('fs')
       continue
     }
     if (e.attente !== 'toucher') { await p.waitForTimeout(250); continue }
-    // Déjà touché : Plume est encore en chemin (long, sur une machine lente).
-    if (c && await c.evaluate(() => window.scene.etat().pret === false).catch(() => false)) { await p.waitForTimeout(250); continue }
     // Ce que l'enfant touche : d'abord ce qui fait avancer ici, puis le chemin.
     const o = e.ouverts, a = (x) => o.includes(x)
     const possede = (x) => e.possede.includes(x)
@@ -159,10 +158,14 @@ const fs = require('fs')
     const dedans = (q) => q && q[0] > 0 && q[1] > 0 && q[0] < taille[0] && q[1] < taille[1]
     let ou = await c.evaluate((id) => window.scene.ou(id), cible)
     for (let i = 0; i < 16 && !dedans(ou); i++) { await p.waitForTimeout(250); ou = await c.evaluate((id) => window.scene.ou(id), cible) }
+    // Plume est encore en chemin (la page du lieu a déjà pris le toucher d'avant) : ce n'est pas un blocage, on relit l'état.
+    if (!ou && enChemin++ < 20 && !(await c.evaluate(() => window.scene?.etat?.().pret ?? false).catch(() => false))) { await p.waitForTimeout(1500); continue }
+    enChemin = 0
     verifier(ou && ou[0] > 0 && ou[1] > 0 && ou[0] < taille[0] && ou[1] < taille[1], `${cible} devrait être à l'écran (${JSON.stringify(ou)})`, e)
     if (!vus.has(e.lieu + e.moment)) { vus.add(e.lieu + e.moment); await photo(`${e.lieu}-${e.moment}`) }
     await toucher(ou)
-    await p.waitForFunction((av) => { const s = window.montagne.etat(); return s.attente !== 'toucher' || s.ouverts.join() !== av }, o.join(), { timeout: 20000 }).catch(() => {})
+    // Large : Plume monte tout le sentier à pied, et une machine chargée dessine lentement.
+    await p.waitForFunction((av) => { const s = window.montagne.etat(); return s.attente !== 'toucher' || s.ouverts.join() !== av }, o.join(), { timeout: 90000 }).catch(() => {})
   }
   const e = await etat()
   await photo('fin')

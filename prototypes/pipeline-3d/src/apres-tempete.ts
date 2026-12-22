@@ -50,3 +50,17 @@ export function apresLaTempete(h: Histoire, ctx: Contexte, depart: Etat, avecPla
   if (!e.faits['tempete.voisins-ensemble']) throw new Error('après la tempête : Augustin et Firmin n’ont pas travaillé ensemble')
   return e
 }
+
+/** `#firmin` (essai) : depuis le matin d'après la tempête, le vieux plan en main, la passe proposée aux deux voisins : ils
+ *  sont réconciliés, Plume est sur la rive ouest. */
+export function reconcilier(h: Histoire, ctx: Contexte, depart: Etat): Etat {
+  let e = depart
+  const jusqua = () => { while (waiting(h, e, ctx) && !['geste', 'choix'].includes(waiting(h, e, ctx)!.pas.t)) e = step(h, e, ctx) }
+  e = begin(h, e, ctx, { type: 'aller', vers: 'riviere.rive-ouest' }); jusqua()
+  const a = listActions(h, e, ctx).find((x) => x.type === 'jouer' && x.moment === 'proposer-la-passe')
+  if (!a) throw new Error('réconcilier : le moteur ne propose pas la passe')
+  e = begin(h, e, ctx, a); jusqua()
+  e = step(h, e, ctx, 'une-passe'); jusqua()
+  if (!e.faits['voisins.reconcilies']) throw new Error('réconcilier : les voisins ne le sont pas')
+  return e
+}

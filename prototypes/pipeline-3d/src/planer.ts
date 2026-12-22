@@ -308,14 +308,14 @@ export class Planeur {
     const h = Math.min(1, this.couche)
     r.position.set(V.x, V.y + CORPS * h, V.z).sub(new Vector3(0, CORPS * h, 0).applyQuaternion(r.quaternion))
     r.updateMatrixWorld(true)
-    // Les ailes : ouvertes (planer), avec un petit frémissement ; elles battent au départ, pour se poser, et de temps en temps.
+    // Les ailes : ouvertes (planer) ; elles battent au départ, pour se poser, et de temps en temps.
     this.battre = Math.max(0, this.battre - dt)
     const bat = this.battre > 0 || V.phase === 'pose' || (V.phase === 'vers' && V.t < 1) || (V.phase === 'fin' && V.t % 5 > 4)
-    const tb = bat ? 0.2 + ((this.horloge * 1.25) % 1) * (8 / 30) : 0.272 + 0.012 * Math.sin(this.horloge * 5)
     if (this.joie >= 0) { this.joie += dt; if (this.joie > 2.5) this.joie = -1 }
-    const plus = enLair ? [{ nom: 'battre', t: tb, poids: 1 }] : []
+    // la pose en l'air est la commune (vie.ts) : l'orientation d'ici, relue en lacet, pente et roulis
+    if (enLair) vie.vol = { air: h, ailes: 1, pente: r.rotation.x, roulis: r.rotation.z, phase: bat ? this.horloge : null, coup: 0 }
     const regard = enLair ? new Vector3(V.x, V.y + 0.6, V.z).addScaledVector(file, 9) : this.o.R.camera.position
-    vivre(plume, vie, { t: this.horloge, plus, regard, humeur: this.joie >= 0 || this.vrille >= 0 ? { content: 1, surpris: 0.35 } : { content: 1 }, bouche: this.parle ? 0.5 + 0.5 * Math.sin(this.horloge * 18) : 0, ...(enLair ? { fond: 'repos' } : {}) })
+    vivre(plume, vie, { t: this.horloge, regard, humeur: this.joie >= 0 || this.vrille >= 0 ? { content: 1, surpris: 0.35 } : { content: 1 }, bouche: this.parle ? 0.5 + 0.5 * Math.sin(this.horloge * 18) : 0 })
     vie.image(dt)
     this.camera(dt)
     const cam = this.o.R.camera as PerspectiveCamera
