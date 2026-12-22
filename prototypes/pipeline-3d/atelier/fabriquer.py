@@ -18,10 +18,12 @@ RACINE = os.path.dirname(ICI)
 from fabrique.atelier import fabriquer, log          # noqa: E402
 from fabrique.mouvements import bibliotheque         # noqa: E402
 
-PERSONNAGES = ['barnabe', 'plume', 'margot', 'ondine', 'rosalie', 'hector', 'capitaine', 'mila', 'milo', 'lucie', 'lucien', 'augustin', 'leo', 'lola', 'lili', 'lino', 'lulu', 'firmin', 'brindille', 'copeau', 'noisette', 'moka', 'berenice', 'perle', 'gisele', 'chevrette', 'anatole', 'pepin', 'pistache', 'boulon', 'gribouille', 'roussette', 'rubis', 'caramel', 'paillette', 'plume_jeu']
+PERSONNAGES = ['barnabe', 'plume', 'margot', 'ondine', 'rosalie', 'hector', 'capitaine', 'mila', 'milo', 'lucie', 'lucien', 'augustin', 'leo', 'lola', 'lili', 'lino', 'lulu', 'firmin', 'brindille', 'copeau', 'noisette', 'moka', 'berenice', 'perle', 'gisele', 'chevrette', 'anatole', 'pepin', 'pistache', 'boulon', 'gribouille', 'roussette', 'rubis', 'caramel', 'paillette', 'plume_jeu', 'pistache_jeu', 'boulon_jeu', 'gribouille_jeu', 'roussette_jeu', 'rubis_jeu', 'caramel_jeu', 'paillette_jeu']
 
 
 def personnage(nom):
+    if nom.endswith('_jeu') and nom != 'plume_jeu':          # une mascotte du jeu des exercices
+        return importlib.import_module('personnages.jeu').decrire(nom[:-4])
     return importlib.import_module(f'personnages.{nom}').decrire()
 
 
@@ -59,7 +61,7 @@ if __name__ == '__main__':
     travaux = []
     if args[0] == 'tout':
         for n in PERSONNAGES:
-            if existe('personnages', n):
+            if existe('personnages', n) or n.endswith('_jeu'):
                 travaux.append(('personnage', n, None))
                 for pc in getattr(personnage(n), 'pieces', []):
                     travaux.append(('piece', pc, n))

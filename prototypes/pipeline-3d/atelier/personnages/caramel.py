@@ -6,8 +6,8 @@ from fabrique.base import SIDES, Bo, C, E, V, Yu, Zf, euler
 from personnages.mascotte import bras, chaussons, finir, gabarit, museau, tete, ventre_clair, yeux
 
 
-def decrire(vrai=True):
-    g = gabarit('caramel', 'Caramel', vrai, body='#E2C9A6', dark='#C9AD86', deep='#A98C64', cream='#FFF6EA', pink='#F4A6B8', nose='#E87D99', dent='#FFFFFF',
+def decrire(vrai=True, jeu=None):
+    g = gabarit('caramel', 'Caramel', vrai, jeu, body='#E2C9A6', dark='#C9AD86', deep='#A98C64', cream='#FFF6EA', pink='#F4A6B8', nose='#E87D99', dent='#FFFFFF',
                 blanc='#FFFDF6', iris='#8A5426', irisLight='#B97A3E', pupil='#22160F', cheek='#F4A6B8', bouche='#8A3B2A')
     p, K, on = g.p, g.K, g.on
     ventre_clair(g, lambda P: np.tile(K['body'], (len(P), 1)), K['cream'], largeur=0.15, haut=0.2, y=0.0)
@@ -24,9 +24,14 @@ def decrire(vrai=True):
         ax, base = R @ Yu, on(s * 0.62, 1.02, 0.92)
         p.os('ear' + nom, base - ax * 0.02, base + ax * 0.24, 'head')
         p.forme(C('oreille' + nom, 'ear' + nom, base, base + ax * 0.15, 0.047, 0.058, plat=0.48, face=R @ Zf, couleur=K['body'], proxy='corps', partie='head'), 'tete')
-        p.forme(C('oreilleBout' + nom, 'ear' + nom, base + ax * 0.15, base + ax * 0.205, 0.058, 0.042, plat=0.48, face=R @ Zf, couleur=K['body'], proxy='corps', partie='head'), 'tete')
+        bout = 'ear' + nom
+        if g.jeu:                                                 # au jeu, le bout des oreilles retombe
+            bout = 'oreille2' + nom
+            p.os(bout, base + ax * 0.12, base + ax * 0.26, 'ear' + nom)
+        p.forme(C('oreilleBout' + nom, bout, base + ax * 0.15, base + ax * 0.205, 0.058, 0.042, plat=0.48, face=R @ Zf, couleur=K['body'], proxy='corps', partie='head'), 'tete')
         c = base + R @ V(0, 0.035, 0.02)
-        p.forme(C('oreilleRose' + nom, 'ear' + nom, c, c + ax * 0.15, 0.028, 0.03, plat=0.42, face=R @ Zf, couleur=K['pink']), 'tete')
+        for j, (o, u, v, ra, rb) in enumerate([('ear' + nom, 0, 0.1, 0.028, 0.0293), (bout, 0.1, 0.15, 0.0293, 0.03)] if g.jeu else [('ear' + nom, 0, 0.15, 0.028, 0.03)]):
+            p.forme(C('oreilleRose' + (str(j) if j else '') + nom, o, c + ax * u, c + ax * v, ra, rb, plat=0.42, face=R @ Zf, couleur=K['pink']), 'tete')
     yeux(g, sourcil=K['deep'], paupiere=K['body'], joue=K['body'], tour=K['deep'])
     MU = on(0, -0.24, 0.93)                                       # le milieu du museau (mascotte.py)
     for s in (1, -1):                                             # les deux joues du museau
