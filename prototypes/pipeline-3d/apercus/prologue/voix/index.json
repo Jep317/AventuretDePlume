@@ -3140,5 +3140,50 @@
    "nom": "fierte",
    "force": 2
   }
+ },
+ "5fd5eb96": {
+  "qui": "augustin",
+  "texte": "Mes cinq enfants ont écrit leur nom sur les planches.",
+  "fichier": "5fd5eb96.mp3",
+  "sim": 0.9,
+  "entendu": "mais cinq enfants ont écrit leur nom sur les planches.",
+  "duree": 2.88,
+  "exag": 0.61,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "papa fier"
+  }
+ },
+ "7909574b": {
+  "qui": "augustin",
+  "texte": "Je dois rester sur la poutre pour clouer. Tu m’apportes les planches ? La notice dit dans quel ordre.",
+  "fichier": "7909574b.mp3",
+  "sim": 1.0,
+  "entendu": "Je dois rester sur la poutre pour clouer.  Tu m'apportes les planches, la notice dit dans quel ordre.",
+  "duree": 5.68,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "determination",
+   "force": 1,
+   "nuance": ""
+  }
+ },
+ "243adc49": {
+  "qui": "augustin",
+  "texte": "Je dois rester sur la poutre pour clouer. Tu m'apportes les planches ? La notice dit dans quel ordre.",
+  "fichier": "7909574b.mp3",
+  "sim": 1.0,
+  "entendu": "Je dois rester sur la poutre pour clouer.  Tu m'apportes les planches, la notice dit dans quel ordre.",
+  "duree": 5.68,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "determination",
+   "force": 1,
+   "nuance": ""
+  }
  }
 }
