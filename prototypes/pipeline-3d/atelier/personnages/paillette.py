@@ -10,8 +10,8 @@ from personnages.mascotte import VISIBLE, bras, chaussons, finir, gabarit, musea
 ARC = ['rose', 'lilas', 'ciel', 'pomme', 'soleil']
 
 
-def decrire():
-    g = gabarit('paillette', 'Paillette', body='#F7F2FB', dark='#E3D6F2', snout='#F9DDE8', nostril='#D98CA8', hoof='#B79CF0', inner='#F4A6B8', ventre='#FFFFFF', cil='#2B2B3A', or_='#F7C948', orDeep='#E3AE2B',
+def decrire(vrai=False):
+    g = gabarit('paillette', 'Paillette', vrai, body='#F7F2FB', dark='#E3D6F2', snout='#F9DDE8', nostril='#D98CA8', hoof='#B79CF0', inner='#F4A6B8', ventre='#FFFFFF', cil='#2B2B3A', or_='#F7C948', orDeep='#E3AE2B',
                 rose='#F28AB2', lilas='#B79CF0', ciel='#8FD3F4', pomme='#A4D66E', soleil='#F7D038',
                 blanc='#FFFDF6', iris='#7B5CC4', irisLight='#A88BE8', pupil='#24173F', cheek='#F9B5C8', bouche='#8A3B2A')
     p, K, on = g.p, g.K, g.on
@@ -60,7 +60,7 @@ def decrire():
         pts = [T0 + o * 0.5, T0 + o + V(0.08, 0.02, -0.085), T0 + o + V(0.17, 0.0, -0.11), T0 + o + V(0.225, 0.055, -0.1)]
         for j, (ra, rb) in enumerate([(0.03, 0.036), (0.036, 0.032), (0.032, 0.01)]):
             p.forme(C(f'queue{i}{j}', 'tail', pts[j], pts[j + 1], ra, rb, couleur=K[k], proxy='corps', partie='hips'), 'criniere')
-    yeux(g, sourcil=K['lilas'], paupiere=K['dark'])
+    yeux(g, sourcil=K['lilas'], paupiere=K['dark'], joue=K['body'], tour=K['lilas'])
     p.morceau('cils', tris=300, mode='assemble', planche=1, lisse=False, plusieurs=True)
     for nom, s in SIDES:
         for j, a in enumerate((0.5, 0.85)):

@@ -6,10 +6,11 @@ import numpy as np
 
 from fabrique.base import SIDES, C, E, Rx, Ry, V, Xl, Yu, Zf, ecailles, unit
 from personnages.mascotte import PLUMES, expressions, finir, gabarit, tete, tronc, yeux
+from personnages.regards import bec_vrai
 
 
-def decrire():
-    g = gabarit('rubis', 'Rubis', body='#9A6B4A', light='#B5845F', dark='#7A5136', deep='#64412B', breast='#F26B4A', breastDark='#D95535', cream='#FFF3E2', beak='#3A2A22', beakLight='#6B5143', leg='#5A3A2A',
+def decrire(vrai=False):
+    g = gabarit('rubis', 'Rubis', vrai, body='#9A6B4A', light='#B5845F', dark='#7A5136', deep='#64412B', breast='#F26B4A', breastDark='#D95535', cream='#FFF3E2', beak='#3A2A22', beakLight='#6B5143', leg='#5A3A2A',
                 blanc='#FFFDF6', iris='#5A3A26', irisLight='#8A5F42', pupil='#120C08', cheek='#FFA58C', bouche='#8A3B2A')
     p, K, on = g.p, g.K, g.on
 
@@ -61,12 +62,18 @@ def decrire():
     for i, a in enumerate((-0.35, 0.0, 0.35)):
         b = g.HEADC + V(0.03 * (i - 1), 0.2, -0.01)
         p.forme(C(f'epi{i}', 'head', b, b + unit(V(a, 1, -0.45)) * (0.075 if i == 1 else 0.055), 0.02, 0.005, plat=0.6, face=Zf, couleur=K['dark']), 'tete')
-    yeux(g, sourcil=K['dark'], paupiere=K['body'])
+    yeux(g, sourcil=K['dark'], paupiere=K['body'], joue=K['breast'], tour=K['breastDark'])
     # Le bec : fin et pointu ; le bas est la mâchoire.
     BK = on(0, -0.04, 0.99)
     du, db = unit(V(0, -0.62, 0.78)), unit(V(0, -0.5, 0.87))
     p.forme(E('becHaut', 'head', BK + V(0, 0.004, 0.004), V(0.04, 0.024, 0.034), couleur=K['beak']), 'tete')
     p.forme(C('bec', 'head', BK + V(0, 0, 0.012), BK + V(0, 0, 0.012) + du * 0.058, 0.032, 0.005, plat=0.8, face=Zf, couleur=K['beak'], proxy='corps', partie='head'), 'tete')
+    if vrai:
+        JB = BK + V(0, -0.025, 0.011)
+        bec_vrai(p, JB, BK + V(0, -0.014, -0.032), db, (0.031, 0.013, 0.036), Rx(0.3), parle=0.36, langue=0.78, monte=0.008, couleur=K['beakLight'],
+                 joue=g.joue, coin=lambda s: BK + V(s * 0.038, 0, 0))
+        p.parole['rythme'] = 1.3
+        return finir(g)
     JB = BK + V(0, -0.022, 0.012)
     p.machoire(BK + V(0, -0.012, -0.02), JB + db * 0.04, 0.5,
                [C('machoire', 'jaw', JB, JB + db * 0.034, 0.026, 0.007, plat=0.7, face=Zf, couleur=K['beakLight'], proxy='corps', partie='head')], tris=600)

@@ -3758,3 +3758,34 @@ ou vraie bouche, sept émotions, « Il parle », « De près », « Avec le corp
 - La COLÈRE ne se lit pas avec les sourcils seuls (descendus de plus de 2 cm, ils s'enfoncent dans la tête) : il faut le regard coupé en biais. `paupiere=dict(fronce=(nez, tempe))` ajoute une paupière au bord en biais, basse vers le nez, rangée au-dessus de l'œil ; expression `fronce=0..1`, `Personnage.fronce()`. Avec un peu de `rieurs` (0,3) l'œil se plisse.
 - Les sourcils en arc de Plume penchent à l'envers de ceux de Barnabé : vérifier le signe de `penché` en image pour chaque personnage (dans le jeu, la colère de Plume a l'air inquiète et sa tristesse fâchée).
 - Deux fabrications en même temps avec le serveur de pages ouvert : la page se recharge au milieu des photos. Photographier l'une après l'autre.
+
+### Les visages des sept mascottes, de Margot, d'Hector et du Capitaine (essai du 22/12, en attente de Jérémie)
+
+Dix modèles d'essai `<nom>vrai`, à côté de ceux du jeu, **qui ne changent pas** (`decrire(vrai=True)` ; la fabrication
+habituelle garde `vrai=False`). Page avant / après : `PAGE=visages-tous npx vite build`, puis
+`npx tsx outils/mascottes.ts <dossier> <noms et nomsvrai>` pour poser les modèles dans `<dossier>/mascottes`.
+
+- **Commun** : `personnages/regards.py`. `regards(p, …)` donne les yeux et les sourcils des huit expressions, chacun
+  ajoute sa bouche ; `bec_vrai` fait un bec dur qui s'ouvre sur une langue. `mascotte.bouche_vraie` fait la bouche des
+  mascottes à museau. `bouche.py` n'est pas touché.
+- **Joie** : petite bouche, coins peu écartés, yeux rieurs. Pas de dents (sauf celles de Caramel) : à cette taille elles
+  laissent un liseré pâle quand la bouche est fermée.
+- **Sens des sourcils** : les sourcils en arc (mascottes, Plume, Margot, Hector) penchent à l'envers de ceux de Barnabé.
+  Ici `penché > 0` descend le bout intérieur, donc fâche. Dans les modèles d'avant, la colère avait l'air inquiète et la
+  tristesse fâchée. À vérifier en image pour chaque nouveau personnage.
+- **Taches noires au coin des lèvres** : l'intérieur de la bouche se dépliait par-dessus les lèvres dans l'image peinte.
+  Dépliage à 50 pour ces bouches (`depliage`), et `atelier.py` en tient compte aussi pour les lots assemblés (rien ne
+  change à partir de 66). `outils/superpositions.py <nom>` compte les triangles qui se recouvrent : 0 attendu au visage.
+- **Petites pièces près de la bouche** (narines en bosse, truffe) : fondues, elles prennent les taches de la bouche.
+  Les peindre, ou en faire un morceau à part.
+- **Bec** : le bas du bec doit dépasser du masque du visage, sinon il s'ouvre sans se voir (Rubis) ; long et fin pour un
+  long bec, sinon il fait un bavoir (Hector).
+- **Barbe du vestiaire** : son milieu suit maintenant le menton quand le personnage a une vraie bouche.
+
+**Contrôles** : les dix passent tous leurs essais de mouvement et de visage. Lunettes, masque, tuba et écharpe regardés
+sur cinq mascottes, la barbe sur trois. Pas regardés : monocle, lunettes en cœur, étoile, lune et de nuit ; un vrai
+téléphone ; les scènes de l'histoire.
+
+**Si Jérémie dit oui** : passer `vrai` par défaut et refabriquer sous les noms du jeu, refaire `outils/mascottes.ts`, la
+barbe de chaque mascotte à museau (liste `RETAILLES` de `src/vestiaire.ts`) et les images d'attente ; puis les modèles du
+jeu des exercices (`public/trois`), en gardant leurs teintes.

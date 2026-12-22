@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Visages des mascottes et des oiseaux</title>
+    <meta name="claude:search" content="Comparaison en 3D de visages de personnages pour un jeu pour enfants : un dragon, un robot, un tricératops, une renarde, un rouge-gorge, un lapin, une licorne, une mouette, un héron et une tortue. À gauche le visage actuel, à droite le nouveau. Des boutons choisissent le personnage et son émotion, le font parler et le montrent en entier." />
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #f3e6c8; font: 15px/1.3 system-ui, sans-serif; color: #1f3a38 }
+      #vue { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab }
+      .t { position: fixed; top: 10px; padding: 5px 14px; border-radius: 12px; font-weight: 700; transform: translateX(-50%); white-space: nowrap }
+      #ta { left: 25%; background: #fff } #tb { left: 75%; background: #1f6f6a; color: #fff }
+      #barre { position: fixed; left: 0; right: 0; bottom: 0; padding: 8px; background: #fbf6ea; display: grid; gap: 6px; border-top: 2px solid #1f6f6a }
+      #barre .l { display: flex; flex-wrap: wrap; gap: 6px }
+      #barre button { min-height: 44px; padding: 6px 12px; border-radius: 10px; border: 2px solid #1f6f6a; background: #fff; color: #1f3a38; font: inherit; font-weight: 700; cursor: pointer }
+      #barre button[aria-pressed=true] { background: #1f6f6a; color: #fff }
+      #barre button:focus-visible { outline: 3px solid #e8675c; outline-offset: 1px }
+      #attente { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); background: #1f3a38; color: #fff; padding: 8px 14px; border-radius: 12px; text-align: center }
+      @media (max-width: 600px), (max-height: 500px) { #barre .l { flex-wrap: nowrap; overflow-x: auto } #barre button { flex: none } }
+      @media (max-height: 500px) { #barre { grid-template-columns: minmax(0, 1fr) auto } #barre .l:first-child { grid-column: 1 / -1 } }
+    </style>
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div class="t" id="ta">Aujourd’hui</div>
+    <div class="t" id="tb">Nouveau visage</div>
+    <div id="attente">Chargement du personnage…</div>
+    <div id="barre"></div>
+    <script type="module" src="/src/visages-tous.ts"></script>
+  </body>
+</html>

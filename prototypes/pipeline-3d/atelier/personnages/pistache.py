@@ -6,13 +6,13 @@ import math
 import numpy as np
 
 from fabrique.base import SIDES, C, E, Rx, Ry, V, Xl, Yu, Zf, ecailles, ellipse, euler, unit
-from personnages.mascotte import VISIBLE, expressions, finir, gabarit, pattes, tronc, yeux
+from personnages.mascotte import VISIBLE, bouche_vraie, expressions, expressions_vraies, finir, gabarit, pattes, tronc, yeux
 
 MAIN = dict(xs=[-0.037, 0, 0.037], y=0.055, len=[0.042, 0.036], r=0.016, open=[0.06, 0.05], closed=[0.85, 0.9], splay=0.16, thumb=dict(x=0.05, y=0.01, z=0.002, len=0.044))
 
 
-def decrire():
-    g = gabarit('pistache', 'Pistache', body='#7CC35A', light='#97D476', dark='#5A9E43', face='#C4E8A6', snout='#D8F0C2', nostril='#4E8A3A',
+def decrire(vrai=False):
+    g = gabarit('pistache', 'Pistache', vrai, body='#7CC35A', light='#97D476', dark='#5A9E43', face='#C4E8A6', snout='#D8F0C2', nostril='#4E8A3A',
                 belly='#FBE29A', bellyLight='#FFF0BE', stripe='#E7B85C', horn='#FFF1CC', hornDark='#E6CF95', spike='#F4956A', spikeDark='#DB7448',
                 blanc='#FFFDF6', iris='#C77D1A', irisLight='#EDAE4A', pupil='#22160F', rim='#4E8A3A', cheek='#F7A4A0', bouche='#8A3B2A')
     p, K, on = g.p, g.K, g.on
@@ -95,7 +95,7 @@ def decrire():
                                 ('N1', g.HEADC + V(0, 0.155, -0.15), V(0, 0.75, -0.65), 0.07, 0.036), ('N2', g.HEADC + V(0, 0.06, -0.21), V(0, 0.35, -0.95), 0.055, 0.03)]:
         ax = unit(ax)
         p.forme(C('crete' + nom, 'head', base, base + ax * l, w, 0.006, plat=0.5, face=(Zf if nom in 'MLR' else Xl), couleur=K['spike']), 'cornes')
-    yeux(g, sourcil=K['dark'], paupiere=K['body'])
+    yeux(g, sourcil=K['dark'], paupiere=K['body'], joue=K['face'], tour=K['rim'])
 
     # Le museau : un œuf clair, deux narines, un sourire peint ; la mâchoire s'ouvre dessous.
     MU = on(0, -0.24, 0.93)
@@ -107,13 +107,18 @@ def decrire():
         devant = q[:, 2] > 0.0
         for s in (1, -1):
             col[devant & (np.hypot((q[:, 0] - s * 0.031) / 1.35, q[:, 1] - 0.024) < 0.0085)] = K['nostril']
-        arc = np.abs(q[:, 1] - (-0.040 + 9.0 * q[:, 0] ** 2)) < 0.0036
-        col[devant & arc & (np.abs(q[:, 0]) < 0.058)] = K['bouche']
+        if not vrai:
+            arc = np.abs(q[:, 1] - (-0.040 + 9.0 * q[:, 0] ** 2)) < 0.0036
+            col[devant & arc & (np.abs(q[:, 0]) < 0.058)] = K['bouche']
         return col
     p.forme(E('museau', 'head', MU, MR, paint=paint_museau, proxy='corps'), T_)
+    p.parole['rythme'] = 1.1
+    if vrai:
+        p.forme(E('menton', 'head', on(0, -0.42, 0.85), V(0.1, 0.06, 0.04), R=Rx(0.45), couleur=K['face']), T_)     # entre les deux disques
+        expressions_vraies(g, bouche_vraie(g, MU, MR, K['snout']))
+        return finir(g)
     J = MU + V(0, -0.039, 0.004)
     p.machoire(J + V(0, 0.004, -0.05), J + V(0, -0.008, 0.05), 0.42,
                [E('machoire', 'jaw', J, V(0.054, 0.02, 0.047), couleur=K['snout'], proxy='corps', partie='head')], tris=900)
     expressions(g, lambda s: MU + V(s * 0.052, -0.012, 0.052))
-    p.parole['rythme'] = 1.1
     return finir(g)
