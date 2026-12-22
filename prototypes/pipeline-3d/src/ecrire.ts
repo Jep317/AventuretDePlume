@@ -41,6 +41,7 @@ export function peindreCases(cases: HTMLElement, a: WordAttempt, mot: Word, reus
   // Plusieurs mots (« tout à coup ») : un par ligne, les cases restent grandes.
   const long = Math.max(...Array.from({ length: combien }, (_, i) => ecrit[i] ?? '.').join('').split(' ').map((m) => m.length))
   cases.style.setProperty('--n', String(Math.max(long, 6)))
+  cases.classList.toggle('en-lignes', ecrit.includes(' '))
   cases.replaceChildren(...Array.from({ length: combien }, (_, i) => {
     const c = element('span', 'case', ecrit[i] === ' ' ? '' : ecrit[i] ?? '')
     if (ecrit[i] === ' ') c.classList.add('vide')
@@ -65,8 +66,8 @@ export interface OptionsEcrire {
   /** Qui dicte. */
   qui: string
   dire: Dire
-  /** Écrit au-dessus des cases (jamais le mot). */
-  titre?: string
+  /** Écrit au-dessus des cases (jamais le mot) ; des morceaux : une phrase à trous. */
+  titre?: string | (string | Node)[]
   /** Une phrase dite avant le mot, une fois (« Il manque un mot sur mon étiquette. »). */
   avant?: string
 }
@@ -110,7 +111,7 @@ export function ecrireMot(o: OptionsEcrire): Promise<Outcome | null> {
       const b = bouton('â…', () => { plus = !plus; monterTouches() }, plus ? 'plus ouvert' : 'plus')
       b.setAttribute('aria-label', 'Autres signes')
       derniere.append(b)
-      touches.replaceChildren(...(plus ? [rangee(AUTRES.slice(0, 5), 'accents'), rangee(AUTRES.slice(5), 'accents')] : [...LETTRES.slice(0, 3).map((r) => rangee(r))]), derniere, rangee(ACCENTS, 'accents'), ...(lettres.includes(' ') ? [rangee([' '])] : []))
+      touches.replaceChildren(...(plus ? [rangee(AUTRES.slice(0, 5), 'accents'), rangee(AUTRES.slice(5), 'accents')] : [...LETTRES.slice(0, 3).map((r) => rangee(r))]), derniere, rangee([...ACCENTS, ...(lettres.includes(' ') ? [' '] : [])], 'accents'))
     }
     function peindre(): void {
       peindreCases(cases, a, mot, !!reussi)

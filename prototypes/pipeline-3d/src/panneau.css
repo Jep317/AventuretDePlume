@@ -20,6 +20,8 @@
 .ecrire-gauche { flex: 1 1 340px; width: 340px; min-width: 200px; display: flex; flex-direction: column; gap: clamp(8px, 3vh, 22px); align-items: center; container-type: inline-size; }
 .cases { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; width: 100%; }
 .case { --l: min(54px, calc((100cqw - (var(--n) - 1) * 5px) / var(--n))); box-sizing: border-box; width: var(--l); height: calc(var(--l) * 1.25); display: grid; place-items: center; border: 3px solid #D9CBAA; border-radius: 10px; background: #fff; font-size: calc(var(--l) * 0.66); font-weight: bold; line-height: 1; }
+/* Trois lignes (« tout à coup ») tiennent aussi sur un téléphone couché, avec la note dessous. */
+.cases.en-lignes .case { --l: min(54px, 8.4vh, calc((100cqw - (var(--n) - 1) * 5px) / var(--n))); }
 .case.suivante { border-style: dashed; border-color: #3E8E9E; }
 .case.juste { background: #E3F5E1; border-color: #57A35C; color: #2F7D37; }
 .case.erreur { background: #FFF1E3; border-color: #E98A2B; border-width: 4px; }
@@ -32,7 +34,8 @@
 .annexe .touches .accents button { background: #F4EAD3; }
 .annexe .touches .plus { font-size: calc(var(--k) * 0.4); color: #6B5540; }
 .annexe .touches .plus.ouvert { background: #F6D77A; }
-.annexe .touches .espace { width: calc(var(--k) * 5); color: #6B5540; font-size: calc(var(--k) * 0.4); }
+/* Au bout des accents, pas sur une rangée de plus : un téléphone couché n'a pas la place pour six rangées et la note. */
+.annexe .touches .espace { width: calc(var(--k) * 2.1); color: #6B5540; background: #fffaf0; font-size: calc(var(--k) * 0.4); }
 
 /* Composer une phrase. */
 .phrase-ligne, .phrase-tas { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
@@ -71,18 +74,32 @@
 .annexe.gagne .timbre { width: clamp(120px, 42vh, 200px); animation: tampon 0.6s cubic-bezier(0.2, 1.4, 0.4, 1); }
 @keyframes tampon { from { transform: scale(2.2) rotate(-14deg); opacity: 0; } }
 
-/* Les mots doux (jeu 27). */
-.mots-doux { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+/* Choisir une carte en la lisant (src/cartes.ts) ; les mots doux (jeu 27). */
+.cartes { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 .annexe .mot-doux { width: min(250px, 28vw); min-width: 170px; min-height: clamp(96px, 32vh, 150px); padding: 10px 14px; border-radius: 4px; border-color: #E3B8C0; background: #FFF4F2; font-size: clamp(20px, 5.6vh, 27px); line-height: 1.35; box-shadow: 0 3px 6px rgba(80, 40, 30, 0.2); }
 .annexe .mot-doux.choisi { border-color: #C4577A; border-width: 4px; }
+
+/* Le petit théâtre (jeu 2) : les cartes, le texte à trous, le cahier des pièces. */
+.annexe .carte-theatre { width: min(250px, 28vw); min-width: 170px; min-height: clamp(76px, 28vh, 140px); padding: 10px 14px; border-width: 3px; border-color: #B98552; background: #FFF8E8; font-size: clamp(20px, 5.6vh, 27px); line-height: 1.3; box-shadow: 0 3px 6px rgba(80, 40, 30, 0.2); }
+.annexe .carte-theatre.choisi, .annexe .page-cahier.choisi { border-color: #B8322E; background: #FFEFE6; box-shadow: 0 0 0 2px #B8322E; }
+.texte-piece { margin: 0; align-self: stretch; padding: clamp(6px, 2vh, 14px) 18px; border-radius: 10px; background: #FFFDF6; border: 1px solid #E0CDA8; font-size: clamp(19px, 5.4vh, 28px); line-height: 1.5; }
+.texte-piece p { margin: 0; }
+.trou { display: inline-block; min-width: 3.2em; border-bottom: 3px dashed #3E8E9E; line-height: 1; }
+.trou.plus-tard { min-width: 2em; border-bottom: 2px dotted #C9A97E; }
+.mot-ecrit { color: #2F7D37; font-weight: bold; }
+.annexe.cahier .cartes { gap: 8px; }
+.annexe .page-cahier { width: min(290px, 30vw); min-width: 200px; padding: 4px 10px; font-size: clamp(15px, 4.1vh, 20px); line-height: 1.2; border-width: 2px; }
+.annexe .page-cahier small { display: block; font-size: 0.78em; color: #7A5B3C; }
 
 .mot-tenu { position: fixed; right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); z-index: 8; width: min(230px, 26vw); display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-radius: 4px; border: 2px solid #E3B8C0; background: #FFF4F2; box-shadow: 0 3px 8px rgba(80, 40, 30, 0.3); font-family: 'Andika', system-ui, sans-serif; color: #3B2A1A; }
 .mot-tenu p { flex-basis: 100%; margin: 0; font-size: clamp(17px, 4.6vh, 23px); line-height: 1.3; }
 .mot-tenu button { flex: 1; min-height: 40px; padding: 4px 8px; font: 15px 'Andika', sans-serif; border: 1px solid #C9A97E; border-radius: 8px; background: #FFFAF0; color: inherit; }
 
-@media (max-width: 640px) {
+@media (max-width: 640px) and (orientation: portrait) {
   .annexe.ecrire .annexe-corps { flex-direction: column; align-items: stretch; }
   .ecrire-gauche { flex: none; width: 100%; }
+  .touches .accents { flex-wrap: wrap; }
+  .annexe .touches .espace { width: calc(var(--k) * 4) !important; }
   .annexe .touches button { width: min(calc(var(--k) * 1.08), calc((100vw - 74px) / 7)); }
 }
 @media (prefers-reduced-motion: reduce) { .tremble, .annexe.gagne .timbre { animation: none; } }
@@ -143,3 +160,10 @@ body:has(.annexe.etoiles) #outils, body:has(.annexe.panneaux) #outils { display:
 .annexe .choix-laine.choisi { border-color: #3F8A4B; border-width: 4px; background: #F1FAEF; }
 .pastille { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(0, 0, 0, 0.2); }
 @media (max-height: 420px) { .annexe.laine .annexe-note { position: absolute; top: 7px; left: 112px; right: 12px; box-sizing: border-box; height: 44px; padding: 2px 10px; display: grid; place-items: center; line-height: 1.15; } .annexe.laine:has(.annexe-note:not([hidden])) .annexe-titre { visibility: hidden; } .annexe.laine .comptoir { min-height: 62px; } }
+
+/* Le petit théâtre : la lumière posée sur l'image (l'éclair, la nuit), et « Passer » pendant la pièce. */
+.lumiere-theatre { position: fixed; inset: 0; opacity: 0; pointer-events: none; transition: opacity linear; z-index: 2; }
+.theatre-passer {
+  position: fixed; right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); z-index: 6; min-height: 44px; padding: 6px 16px;
+  border: 0; border-radius: 22px; background: rgba(255, 250, 238, .88); color: #4F3B2B; font: 18px Andika, sans-serif; cursor: pointer;
+}

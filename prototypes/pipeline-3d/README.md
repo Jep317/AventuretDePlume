@@ -2897,10 +2897,13 @@ qui joue l'histoire ne les connaît pas, et une histoire finie sans eux est comp
   Une trace mal formée est ignorée, jamais une erreur : la garde est obligatoire.
 - *Proposer* (`src/proposer.ts`) : `proposer({ jeu, qui, repliques, dire, taire, approcher })`. L'habitant appelle de
   loin (première réplique) pendant que Plume le rejoint et que l'image va vers eux ; deux boutons écrits. De lui-même il
-  ne propose qu'UNE fois (`peutProposer`) ; ensuite on le touche. Jamais au milieu d'une tâche de l'histoire.
+  ne propose qu'UNE fois (`peutProposer`), et jamais dans les trois minutes qui suivent un autre jeu (`respirer`) ;
+  ensuite on le touche. Jamais au milieu d'une tâche de l'histoire.
 - *Écrire un mot* (`src/ecrire.ts`) : `ecrireMot({ mot, qui, dire })`. Seulement un mot des dictées (`motAEcrire` lève une
   erreur sinon). Correction et aides : celles de l'entraînement du jeu. Le mot est dit, jamais écrit (la bulle de la
   page se cache). « tout à coup » : un mot par ligne.
+- *Choisir une carte en la lisant* (`src/cartes.ts`) : `choisirCarte({ titre, cartes, prendre, classe, classeCarte })`, avec
+  « Lire avec Plume » et, au besoin, un bouton de plus par carte (lot JA3).
 - *Composer une phrase* (`src/etiquettes-phrase.ts`), *payer et rendre la monnaie* (`src/payer.ts`), *le panneau commun*
   (`src/panneau.ts` : titre, « Arrêter » toujours là, note de Plume). Dans un panneau, dire par `p.dire(...)` : une aide
   nouvelle coupe la précédente et la fermeture fait taire (sinon un enfant rapide entend une file de vieilles aides).
@@ -3123,3 +3126,40 @@ Trois jeux annexes « là-haut », joués par la page de la montée (`montagne.t
 Bilan. Généralisé : ciel, paquets à compter, aides d'écriture, sol du quai (`solDeLaHalte` : le lendemain de la tempête
 oubliait la rampe, le pied entrait dans le bois). Propre à la scène : pancartes, caisse de laine. Le plus cher : cadrer les
 quatre pancartes sur téléphone. La méthode : capturer tout de suite 640 × 360 et debout, pas seulement 960 × 540.
+
+### Le petit théâtre (jeu annexe 2, lot JA3, 22/12)
+
+Sur la place, quand la rue a eu ses cinq lettres, une estrade à rideau rouge est là. Hector a une scène mais pas
+d'histoire : l'enfant lit et choisit quatre cartes (qui, où, quel problème, quelle fin : 11 cartes, 54 pièces), écrit les
+quatre mots qui manquent dans le texte, le relit, puis la troupe joue EXACTEMENT ce qui est écrit. L'affiche reste sur le
+rideau ; le cahier garde neuf pièces à revoir et la préférée (`trace('theatre').preferee`, pour le soir de la fête).
+
+- *Quatre fichiers, quatre métiers* : `theatre.textes.ts` (cartes, phrases à trous, cahier, tout ce qui se dit ; testé
+  sans écran), `theatre.ts` (le déroulé, sans 3D, avec une interface `Hote` comme le mot doux), `theatre-objets.ts` (les
+  cartons), `theatre-scene.ts` (la représentation, sans moteur ni registre). La page ne fait que prêter.
+- *Une histoire à trous se conçoit par les VOIX* : chaque phrase ne dépend que d'une carte ou deux, donc 54 pièces tiennent
+  en 18 phrases à enregistrer. Une carte ne montre jamais un mot que l'enfant aura à écrire (un test le vérifie).
+- *Emprunter les habitants, ne pas les refaire* : un personnage pèse 0,7 Mo. Hector, Lucien, Mila, Milo quittent la rue
+  pour la place (`dresserTheatre` : leur `racine` change de groupe) et sont rendus à leur place exacte dès qu'on arrive
+  ailleurs ; Margot est celle qui passe. Tout le monde se place dans le NOIR (un fondu avant, un après) : aucun trajet à
+  régler, aucune traversée du rideau.
+- *Du carton se fait dans la page* : contours lissés extrudés, toiles peintes sur un canevas avec les mêmes silhouettes
+  (l'affiche aussi) ; aucun modèle, moins de 20 Ko. Ce qui arrive monte par la trappe ou descend des cintres :
+  une seule petite `Machine` (0 → 1) par accessoire.
+- *Le comique vient des caractères, pas des gestes* : tout est joué avec les gestes existants (Lucien somnole, Margot dit sa
+  réplique deux fois, Hector ne se relève plus). Aucun geste nouveau.
+- *Un poteau au milieu de la vue* : on ne peut pas reculer devant l'estrade ; l'œil passe devant le poteau et l'angle
+  s'ouvre (`cam.ouvrir`, comme dans une pièce). « Passer ⏭ » est toujours là pendant la pièce.
+- *Essayer* : `tournee.html#annexe=theatre&annexes=neuf`. Robot : `outils/jouer-theatre.cjs` (`--pixel7`, `--piece
+  hector,foret,boite,dodo`, `--spectacle` : la représentation seule, une image par réplique, avec `SONDE=`). Sans carte
+  graphique, il fige la 3D pendant qu'un panneau est ouvert : sinon chaque toucher attend une image.
+
+Bilan. Généralisé (deuxième usage) : *choisir une carte en la lisant* (`src/cartes.ts`, partagé avec le mot doux), le titre
+d'un panneau en morceaux (une phrase à trous pendant qu'on écrit), cinq bruits (`jouerSon`). Corrigé dans le socle : la
+touche espace de « tout à coup » a rejoint la rangée des accents (six rangées et la note débordaient d'un téléphone couché :
+le robot du socle ne regardait pas cet écran avec la note). Propre à la scène : les cartons, le déroulé, la vue. Le plus cher :
+la mise en scène dans la page, encore ; juger sur une planche d'images d'une pièce entière a évité les allers-retours.
+
+Corrigé aussi dans le socle : après un jeu, Plume revenait à une place fausse (`revenirEnVue` lisait son orientation à la
+place de sa profondeur ; dans la rue, les deux se valaient). Sur la place, elle finissait dans la fontaine, et la sonde la
+disait « hors champ » : une grosse traversée « hors champ » d'un personnage qu'on suit se regarde quand même à l'image.

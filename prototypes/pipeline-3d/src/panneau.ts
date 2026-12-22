@@ -23,7 +23,8 @@ export interface Panneau {
   fermer(): void
 }
 export interface OptionsPanneau {
-  titre: string
+  /** Ce qu'on fait ; des morceaux (texte et nœuds) pour une phrase à trous. */
+  titre: string | (string | Node)[]
   /** La voix de la page, pour `Panneau.dire`. */
   dire?: Dire
   /** La classe du jeu (panneau.css). */
@@ -44,10 +45,12 @@ export function ouvrirPanneau(o: OptionsPanneau): Panneau {
   ouvert?.fermer()
   const boite = element('div', `annexe ${o.classe ?? ''}`)
   boite.setAttribute('role', 'dialog')
-  boite.setAttribute('aria-label', o.titre)
+  const titre = element('p', 'annexe-titre')
+  titre.append(...[o.titre].flat())
+  boite.setAttribute('aria-label', titre.textContent!)
   const haut = element('div', 'annexe-haut')
   if (o.arreter) haut.append(bouton(o.sortie ?? '◀ Arrêter', () => o.arreter!(), 'annexe-sortie'))
-  haut.append(element('p', 'annexe-titre', o.titre))
+  haut.append(titre)
   if (o.reentendre) { const b = bouton('🔊', o.reentendre, 'annexe-son'); b.setAttribute('aria-label', 'Réécouter'); haut.append(b) }
   const corps = element('div', 'annexe-corps')
   const note = element('p', 'annexe-note')

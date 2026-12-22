@@ -26,6 +26,8 @@
 // LES JEUX ANNEXES (facultatifs, lot JA0) : Mila propose le mot doux dans la rue (src/mot-doux.ts), l'album de timbres
 // de Barnabé s'ouvre à la poste (src/album.ts). Ils ne passent pas par le moteur : leur registre est à part
 // (src/annexes.ts). `#annexe=mot-doux` : la page s'ouvre dans la rue, les cinq lettres déjà remises.
+// Le petit théâtre (src/theatre.ts, theatre-scene.ts) : une estrade apparaît sur la place quand la rue a eu ses lettres ;
+// Hector propose, la troupe joue la pièce de l'enfant. `#annexe=theatre` : la page s'ouvre sur la place, à ce moment-là.
 import { cacherBoutons, montrerBoutons } from './boutons'
 import { annexes, SANS_ANNEXES } from './annexes'
 import { ouvrirAlbum, VU_ALBUM } from './album'
@@ -35,7 +37,10 @@ import { A_QUI } from './mot-doux.textes'
 import { DELAIS, relancer } from './relance'
 import { dernierMot, JEU as MOT_DOUX, jouerMotDoux, tenirMot } from './mot-doux'
 import { fermerPanneau, panneauOuvert } from './panneau'
-import { peutProposer } from './proposer'
+import { cahier, JEU as THEATRE, jouerTheatre } from './theatre'
+import { DETOUR, PLACE_PLUME, PRES_ESTRADE, Theatre, VUE_ESTRADE, VUE_SCENE } from './theatre-scene'
+import type { Piece as Histoire } from './theatre.textes'
+import { peutProposer, respirer } from './proposer'
 import { Box3, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, DoubleSide, Euler, Fog, Group, Matrix4, Mesh, MeshStandardMaterial, CircleGeometry, Quaternion, Raycaster, Shape, ShapeGeometry, SphereGeometry, Vector2, Vector3, type Object3D, type SkinnedMesh } from 'three'
 import { begin, leave, listActions, play, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
@@ -281,7 +286,10 @@ async function monterDecor(cle: string): Promise<Decor> {
   // se soulève au vent de temps en temps (rien ne la désigne : ni lueur, ni doigt).
   const rebord = cle === 'boulangerie' ? parNom(T, poses)('lettre')?.racine : undefined
   if (rebord) { rebord.scale.multiplyScalar(2.2); auVent = { o: rebord, rx: rebord.rotation.x, rz: rebord.rotation.z } }
-  return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T, vie: monterVie(poses), farces: farcesDe(T, g, fichierDecor(cle)) }
+  // Sur la place, l'estrade du petit théâtre et Hector, qui y vient de la rue (dresserTheatre).
+  const gens = gensDe(T), nom = parNom(T, poses)
+  const objet = cle !== 'place' ? nom : (n: string) => (n === 'theatre' ? theatre && { racine: theatre.objets.estrade } : n === 'perso:hector' ? gens.has('hector') && { racine: gens.get('hector')!.b.racine } : null) || nom(n)
+  return { groupe: g, interieur: false, objet, poses, gens, T, vie: monterVie(poses), farces: farcesDe(T, g, fichierDecor(cle)) }
 }
 /** La lettre du rebord de la boulangerie, qui frémit au vent (un coup de vent toutes les quelques secondes). */
 let auVent: { o: Object3D; rx: number; rz: number } | null = null
@@ -346,7 +354,8 @@ const obstacles = () => [...decors.values()].filter((x) => x.groupe.visible).fla
   let l = solidesDe.get(x)
   if (!l) solidesDe.set(x, (l = solidesSous([...x.T.meubles.values()].map((o) => o.racine))))
   return l
-})
+}).concat(theatre?.objets.groupe.visible && etat.lieu === 'village.place' ? (solidesTheatre ??= solidesSous([theatre.objets.estrade])) : [])
+let solidesTheatre: ReturnType<typeof solidesSous> | null = null
 const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: enRoute(contourner(points, obstacles()), plume, viePlume, { vole: !decor?.interieur }), t: 0, tenir } })
 function poserPlume(p: Vector3, l: number): void {
   plume.racine.position.copy(p)
@@ -562,6 +571,7 @@ function annexesATrouver(o: { vers: Set<string>; plus: Touchable[] }): { vers: S
   const plus = (vers: string, objet: string) => { o.vers.add(vers); o.plus.push({ vers, objets: [objet] }) }
   if (motDouxOuvert()) { plus('annexe:mot-doux', 'perso:mila'); o.plus.at(-1)!.devant = true }
   if (etat.lieu === 'village.poste') plus('annexe:album', 'album')
+  if (theatreOuvert()) { plus(`annexe:${THEATRE}`, 'theatre'); o.plus.at(-1)!.objets!.push('perso:hector') }
   return o
 }
 /** Si la page recommence, un jeu annexe reste en suspens (il ne rend pas d'erreur). */
@@ -577,6 +587,7 @@ async function jouerAnnexe(n: number, quoi: string): Promise<void> {
     encore(n)
     return
   }
+  if (quoi === THEATRE) return jouerAuTheatre(n)
   const reussi = await jouerMotDoux({
     dire: Object.assign((qui: string, texte: string) => direAnnexe(n, qui, texte), { couper: () => voix.couper() }),
     taire: () => voix.couper(),
@@ -590,6 +601,110 @@ async function jouerAnnexe(n: number, quoi: string): Promise<void> {
   encore(n)
   noter(reussi ? 'le mot doux est donné' : 'le mot doux : une autre fois')
   await revenirEnVue(n)
+}
+// ─── Le petit théâtre, sur la place ──────────────────────────────────────────────────────────────────────────────
+let theatre: Theatre | null = null
+/** Ce matin-là (les cris au loin), l'estrade est là mais personne n'y joue : on part au moulin. */
+let auMatin = false
+const lettresDeLaRue = () => ['l1', 'l2', 'l3', 'l4', 'l5'].every((l) => etat.joues[`livrer.${l}`])
+const theatreOuvert = () => etat.lieu === 'village.place' && !etat.enCours && !auMatin && !!theatre && !!decor?.gens.has('hector')
+/** En arrivant quelque part : l'estrade se dresse sur la place quand la rue a eu ses lettres (la troupe vient de la rue : les
+ *  mêmes habitants, pas des copies) ; ailleurs, chacun est rentré chez soi. */
+async function dresserTheatre(lieu: string, d: Decor): Promise<void> {
+  theatre?.congedier()
+  const place = decors.get('place'), rue = decors.get('rue'), dresse = lettresDeLaRue()
+  if (place) for (const id of ['hector', 'lucien', 'mila', 'milo', 'margot']) place.gens.delete(id)
+  if (dresse && !theatre && lieu === 'village.place') {
+    theatre = new Theatre(R.renderer)
+    d.groupe.add(theatre.objets.groupe)
+  }
+  if (!theatre || !place) return
+  theatre.objets.groupe.visible = dresse
+  // Les deux tonneaux du coin se poussent pour faire de la place.
+  for (const [id, x, z] of [['tonneau.a', 5.05, -3.35], ['tonneau.b', 5.3, -3.0]] as const) {
+    const o = place.objet(id)?.racine
+    if (!o) continue
+    o.userData.coin ??= o.position.clone()
+    if (dresse) o.position.set(x, o.position.y, z)
+    else o.position.copy(o.userData.coin as Vector3)
+  }
+  if (lieu !== 'village.place' || !dresse) return
+  theatre.afficher(cahier().pieces.at(-1) ?? null)
+  if (auMatin || !rue) return
+  theatre.accueillir(new Map(['hector', 'lucien', 'mila', 'milo'].flatMap((id) => { const g = rue.gens.get(id); return g ? [[id, g] as const] : [] })))
+  for (const [id, g] of theatre.visibles()) d.gens.set(id, g)
+}
+/** La lumière du théâtre, posée sur l'image (l'éclair, la nuit). */
+const lumiere = document.createElement('div')
+lumiere.className = 'lumiere-theatre'
+document.body.append(lumiere)
+const passer = document.createElement('button')
+passer.className = 'theatre-passer'
+passer.textContent = 'Passer ⏭'
+passer.hidden = true
+passer.onclick = () => { voix.couper(); theatre?.abreger() }
+document.body.append(passer)
+
+async function jouerAuTheatre(n: number): Promise<void> {
+  const reussi = await jouerTheatre({
+    dire: Object.assign((qui: string, texte: string) => direAnnexe(n, qui, texte), { couper: () => voix.couper() }),
+    taire: () => voix.couper(),
+    approcher: () => suspendre(approcherEstrade(n)),
+    lireEnsemble: (texte) => { voix.couper(); void voix.dire('plume', texte, { lireEnsemble: true }) },
+    jouer: (p) => suspendre(representer(n, p)),
+  })
+  encore(n)
+  noter(reussi ? 'la pièce est jouée' : 'le théâtre : une autre fois')
+  // Devant l'estrade, l'angle est ouvert (on ne peut pas reculer : le poteau) ; il se referme en revenant au plan large.
+  await suspendre(cam.aller([...ici.vue, ici.fov ?? 32], 1.1).then(() => encore(n)))
+  ambiance(decor!, ici)
+  cam.poser(ici.vue)
+  await revenirEnVue(n, DETOUR)
+}
+/** Plume rejoint Hector devant l'estrade ; on voit le rideau, Hector, et Lucien qui dort. */
+async function approcherEstrade(n: number): Promise<void> {
+  const ou = new Vector3(PRES_ESTRADE[0], 0, PRES_ESTRADE[1])
+  cam.ouvrir(R.camera.fov)
+  void cam.aller(VUE_ESTRADE, 1.6)
+  await sautiller(jalonner([plume.racine.position.clone().setY(0), new Vector3(DETOUR[0], 0, DETOUR[1]), ou], 0.45))
+  encore(n)
+  lacet = PRES_ESTRADE[2]
+}
+/** La représentation : le noir se fait, chacun prend sa place, la pièce se joue, le noir, et la place comme avant. */
+async function representer(n: number, p: Histoire): Promise<void> {
+  const d = decor!, th = theatre!
+  const pause = (s: number) => suspendre(attendre(s).then(() => encore(n)))
+  await fondu(1)
+  encore(n)
+  margot.effacer()
+  th.installer(p, margot)
+  for (const [id, g] of th.visibles()) d.gens.set(id, g)
+  poserPlume(new Vector3(PLACE_PLUME[0], 0, PLACE_PLUME[1]), PLACE_PLUME[2])
+  // Une salle de spectacle : l'angle s'ouvre sur un écran étroit, on ne recule pas dans le poteau.
+  cam.ouvrir(VUE_SCENE[6])
+  cam.poser(VUE_SCENE)
+  await fondu(0)
+  encore(n)
+  passer.hidden = false
+  noter(`on joue : ${p.hero}, ${p.ou}, ${p.probleme}, ${p.fin}`)
+  await th.jouer(p, {
+    dire: (qui, texte) => direAnnexe(n, qui, texte),
+    attendre: pause,
+    lumiere: (couleur, force, duree) => { lumiere.style.transitionDuration = `${duree / VITE}s`; if (force) lumiere.style.backgroundColor = couleur; lumiere.style.opacity = String(force) },
+  })
+  encore(n)
+  passer.hidden = true
+  bulle(null)
+  await fondu(1)
+  encore(n)
+  th.finir(p)
+  for (const id of ['margot', 'mila', 'milo']) d.gens.delete(id)
+  margot.effacer()
+  poserPlume(new Vector3(PRES_ESTRADE[0], 0, PRES_ESTRADE[1]), PRES_ESTRADE[2])
+  cam.ouvrir(VUE_ESTRADE[6])
+  cam.poser(VUE_ESTRADE)
+  await fondu(0)
+  encore(n)
 }
 /** Plume rejoint quelqu'un de la rue, sur le trottoir devant sa porte ; l'image les montre tous les deux. */
 async function approcherDe(n: number, qui: string): Promise<void> {
@@ -781,6 +896,8 @@ async function arriver(n: number, lieu: string, depuis: string | null): Promise<
       v.groupe.visible = true
     }
   }
+  await dresserTheatre(lieu, d)
+  encore(n)
   decor = d
   ici = decl
   presX = null
@@ -855,7 +972,8 @@ async function dire(n: number, qui: string, texte: string, consigne = false): Pr
   const moi = ++bullesDites
   noter(`${nomDe(qui)} : ${texte}`)
   const g = decor?.gens.get(qui)
-  if (g && !g.vie.occupe()) void g.vie.jouer(qui === 'barnabe' || qui === 'capitaine' ? 'oui' : 'saluer', 0.7)
+  // (Sur scène, c'est la pièce qui dit les gestes.)
+  if (g && !g.vie.occupe() && !theatre?.enScene) void g.vie.jouer(qui === 'barnabe' || qui === 'capitaine' ? 'oui' : 'saluer', 0.7)
   await voix.dire(qui, texte, { consigne })
   encore(n)
   await attendre(0.25)
@@ -1233,16 +1351,17 @@ async function direArrivee(n: number, revenir = false): Promise<void> {
   }
 }
 
-/** Plume revient à sa place dans le lieu (celle de l'arrivée, dans le plan large) ; la caméra reprend le plan large. */
-async function revenirEnVue(n: number): Promise<void> {
+/** Plume revient à sa place dans le lieu (celle de l'arrivée, dans le plan large) ; la caméra reprend le plan large ; `par` : un point de passage. */
+async function revenirEnVue(n: number, par?: [number, number]): Promise<void> {
   if (presX !== null) { presX = null; $('#longer-g').hidden = $('#longer-d').hidden = true }
   void cam.aller(ici.vue, 0.9)
   // Sa place d'arrivée est au bord du plan large : un peu plus vers le milieu de l'image, pour qu'on la voie bien.
-  const ou = new Vector3(ici.plume[0], 0, ici.plume[2]).lerp(new Vector3(ici.vue[3], 0, ici.vue[5]), 0.3)
+  const ou = new Vector3(ici.plume[0], 0, ici.plume[1]).lerp(new Vector3(ici.vue[3], 0, ici.vue[5]), 0.3)
   const depart0 = plume.racine.position.clone().setY(0)
   if (depart0.distanceTo(ou) > 0.2) {
     const pts = [depart0]
     // Depuis une boîte : d'abord s'en écarter (dans la rue), sans la traverser.
+    if (par) pts.push(new Vector3(par[0], 0, par[1]))
     if (ici.pres) pts.push(new Vector3(depart0.x, 0, Math.max(depart0.z, ou.z)))
     await sautiller(jalonner([...pts, ou], 0.45))
     encore(n)
@@ -1271,8 +1390,8 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       continue
     }
     // Un jeu annexe proposé de lui-même, une seule fois : Barnabé présente l'album, Mila a une idée.
-    const annexe = SANS_ANNEXES ? null : albumAPresenter() ? 'album' : motDouxOuvert() && peutProposer(MOT_DOUX) ? 'mot-doux' : null
-    if (annexe) { await jouerAnnexe(n, annexe); continue }
+    const annexe = SANS_ANNEXES ? null : albumAPresenter() ? 'album' : motDouxOuvert() && peutProposer(MOT_DOUX) ? 'mot-doux' : theatreOuvert() && peutProposer(THEATRE) ? THEATRE : null
+    if (annexe) { await jouerAnnexe(n, annexe); if (annexe !== 'album') respirer(); continue }
     let t: Touchable | Relance = await Promise.race([attendreToucher(), guetterRelance()])
     encore(n)
     if ('apres' in t) {
@@ -1295,7 +1414,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       if (!suite) continue
       t = suite
     }
-    if (t.vers.startsWith('annexe:')) { nav.cacher(); await jouerAnnexe(n, t.vers.slice(7)); continue }
+    if (t.vers.startsWith('annexe:')) { nav.cacher(); await jouerAnnexe(n, t.vers.slice(7)); respirer(); continue }
     $('#mot-btn').classList.remove('attend')
     const f = faires.get(t.vers)
     if (f) {
@@ -1379,6 +1498,7 @@ async function matin(n: number, id: string): Promise<void> {
   await attendre(2.2)
   encore(n)
   interMatin.hidden = true
+  auMatin = true
   await arriver(n, 'village.place', 'dormir')
   majDecor()
   const a = listActions(H, etat, seance.ctx).find((x) => x.type === 'jouer' && x.moment === 'des-cris-au-loin')
@@ -1434,9 +1554,9 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   if (annexe) {
     while (waiting(H, etat, seance.ctx)?.pas.t === 'dit') etat = step(H, etat, seance.ctx)
     etat = step(H, etat, seance.ctx, 'pas-encore')
-    for (const vers of ['village.place', 'village.rue-de-mirabou']) if (etat.lieu !== vers) etat = play(H, etat, seance.ctx, { type: 'aller', vers })
+    for (const vers of ['village.place', ...(params.get('annexe') === THEATRE ? [] : ['village.rue-de-mirabou'])]) if (etat.lieu !== vers) etat = play(H, etat, seance.ctx, { type: 'aller', vers })
   }
-  noter(annexe ? 'partie menée dans la rue, les cinq lettres remises' : choix ? 'partie menée jusqu\'au choix de la fin du prologue' : lieu ? `partie neuve menée à ${lieu}` : 'partie neuve : le tri est fini, Plume est à la poste')
+  noter(annexe ? `partie menée à ${etat.lieu}, les cinq lettres de la rue remises` : choix ? 'partie menée jusqu\'au choix de la fin du prologue' : lieu ? `partie neuve menée à ${lieu}` : 'partie neuve : le tri est fini, Plume est à la poste')
   // Reprise (src/reprise.ts) : le moteur et ce que Plume a déjà dit ; la page se remonte d'après le lieu.
   const repris = relireEtat(H, reprise)
   if (repris) { etat = repris; noter('partie reprise') }
@@ -1458,6 +1578,10 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   if (lue) { lue = null; finLecture = null; $('#boite-glisser').hidden = true; void lecture.revenir(0.01) }
   fermerPanneau()
   cacherBoutons()
+  auMatin = false
+  theatre?.congedier()
+  passer.hidden = true
+  lumiere.style.opacity = '0'
   lacherMot?.()
   bulle(null)
   nav.cacher()
@@ -1568,7 +1692,7 @@ function image(dt: number): void {
     if (u >= 1) { plume.racine.position.y = 0; const f = vol.tenir; vol = null; f() }
   }
   imageCasquette(dt)
-  margot.image(dt, horloge, tete(plume), voix.bouche('margot', margot.b.fiche.parole?.rythme, Personnage.parole))
+  if (!theatre?.enScene) margot.image(dt, horloge, tete(plume), voix.bouche('margot', margot.b.fiche.parole?.rythme, Personnage.parole))
   venter(horloge)
   compterRelances(dt)
   plume.racine.rotation.y = lacet
@@ -1577,12 +1701,13 @@ function image(dt: number): void {
   const parleur = voix.parle && voix.parle.qui !== 'plume' ? decor?.gens.get(voix.parle.qui) : undefined
   const premier = decor?.gens.values().next().value as Gens | undefined
   const devant0 = plume.racine.position.clone().add(new Vector3(Math.sin(lacet), 0.45, Math.cos(lacet)))
-  const regardPlume = trajet ? devant0 : margot.b.racine.visible ? tete(margot.b) : parleur ? tete(parleur.b) : premier ? tete(premier.b) : R.camera.position
+  const regardPlume = trajet ? devant0 : theatre?.enScene ? theatre.milieu() : margot.b.racine.visible ? tete(margot.b) : parleur ? tete(parleur.b) : premier ? tete(premier.b) : R.camera.position
   vivre(plume, viePlume, { t: horloge, plus: accroupi > 0.001 ? [{ nom: 'accroupir', u: accroupi }] : [], regard: regardPlume, ecoute: !!voix.parle, humeur: { content: 0.6 }, bouche: voix.bouche('plume', plume.fiche.parole?.rythme, Personnage.parole) })
   for (const [id, g] of decor?.gens ?? []) {
     g.vie.image(dt)
-    vivre(g.b, g.vie, { t: horloge, regard: tete(plume), ecoute: !!voix.parle, humeur: humeurs.get(id) ?? { content: 0.4 }, bouche: voix.bouche(id, g.b.fiche.parole?.rythme, Personnage.parole) })
+    vivre(g.b, g.vie, { t: horloge, regard: theatre?.regard(id) ?? tete(plume), ecoute: !!voix.parle, humeur: theatre?.humeur(id) ?? humeurs.get(id) ?? { content: 0.4 }, bouche: voix.bouche(id, g.b.fiche.parole?.rythme, Personnage.parole) })
   }
+  if (theatre?.objets.groupe.visible) theatre.image(dt)
   if (decor) animerDecor(decor.poses, horloge)
   // La place et la rue vivent (les voisins aussi : la rue se voit depuis la place).
   for (const d of decors.values()) if (d.groupe.visible) d.vie.image(horloge)
@@ -1619,6 +1744,9 @@ window.tournee = {
   lettre: (l: string) => { const b = document.querySelector<HTMLElement>(`#sacoche [data-lettre="${l}"]`); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } },
   plume: () => { const p = plume.racine.position.clone().setY(0.3).project(R.camera); return { x: p.x, y: p.y } },
   plumeSol: () => ({ x: plume.racine.position.x, y: plume.racine.position.y, z: plume.racine.position.z }),
+  /** Le petit théâtre : jouer tout de suite une pièce (essai à l'œil), et ce qu'il montre. */
+  jouerPiece: (p: Histoire) => representer(partie, p),
+  theatre: () => ({ dresse: !!theatre?.objets.groupe.visible, enScene: !!theatre?.enScene }),
   figer: () => R.renderer.setAnimationLoop(null),
   reprendre: () => { avant = performance.now(); R.renderer.setAnimationLoop(boucle) },
   lueurs: () => { let n = 0, v = 0; R.monde.traverse((o) => { const m = (o as Mesh).material as { blending?: number; opacity?: number } | undefined; if (m?.blending === 2) { n++; let p: typeof o | null = o, vis = true; while (p) { vis &&= p.visible; p = p.parent } if (vis) v++ } }); return { n, v } },
@@ -1636,6 +1764,6 @@ window.tournee = {
   ouFarce: (nom: string) => { const m = decor?.farces.milieu(nom); if (!m) return null; const p = m.project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; rayon.setFromCamera(new Vector2(p.x, p.y), R.camera); if (nav.toucher(rayon)) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
   /** Les objets utiles du lieu (UTILES : lettres, boîtes, poteau…) et leur place, pour vérifier qu'une farce n'en déplace aucun. */
   poses: () => Object.fromEntries([...(decor?.T.meubles ?? []), ...(decor?.T.objets ?? [])].filter(([id]) => UTILES.test(id)).map(([id, o]) => { const p = o.racine.getWorldPosition(new Vector3()); return [id, [p.x, p.y, p.z].map((v) => Math.round(v * 1000) / 1000).join(',')] })),
-  ouEst: (nom: string) => { const o = decor?.objet(nom)?.racine; if (!o) return null; const p = o.getWorldPosition(new Vector3()); return { x: p.x, y: p.y, z: p.z, parent: o.parent?.name ?? o.parent?.type, visible: o.visible } },
+  ouEst: (nom: string) => { const o = nom === 'plume' ? plume.racine : decor?.objet(nom)?.racine; if (!o) return null; const p = o.getWorldPosition(new Vector3()); return { x: p.x, y: p.y, z: p.z, parent: o.parent?.name ?? o.parent?.type, visible: o.visible } },
 
 }

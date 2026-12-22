@@ -60,7 +60,7 @@ export interface EtatPage { parle?: boolean; defi?: boolean; geste?: boolean; no
 export const farcesOuvertes = (e: EtatPage): boolean => !e.parle && !e.defi && !e.geste && !e.ailleurs && (e.noir ?? 0) < 0.5
 
 // ─── Les petits bruits (synthétisés : aucun fichier) ───────────────────────────────────────────────────────────
-export type Son = 'boing' | 'pouf' | 'plouf' | 'cui' | 'bzz' | 'toc' | 'grince' | 'tic' | 'fiou' | 'flap' | 'ding' | 'roule' | 'pschit' | 'ploc' | 'scintille'
+export type Son = 'boing' | 'pouf' | 'plouf' | 'cui' | 'bzz' | 'toc' | 'grince' | 'tic' | 'fiou' | 'flap' | 'ding' | 'roule' | 'pschit' | 'ploc' | 'scintille' | 'tonnerre' | 'trois-coups' | 'rideau' | 'bravos' | 'air'
 let ctx: AudioContext | null = null
 let sonsOuverts = true
 /** Couper ou rouvrir les bruits des farces (la page, une option des parents). */
@@ -103,6 +103,12 @@ const SONS: Record<Son, (c: AudioContext) => void> = {
   pschit: (c) => { souffle(c, 0, 0.7, 0.14, 3200); note(c, 300, 700, 0, 0.25, 'sine', 0.04) },
   roule: (c) => [0, 0.09, 0.18, 0.27].forEach((d, i) => note(c, 300 - i * 30, 260 - i * 30, d, 0.06, 'triangle', 0.08)),
   ploc: (c) => { note(c, 1400, 520, 0.0, 0.09, 'sine', 0.1); note(c, 900, 700, 0.12, 0.05, 'sine', 0.03) },
+  // Le petit théâtre (jeu annexe 2) : une tôle secouée, les trois coups, le rideau, les bravos, quelques notes.
+  tonnerre: (c) => { souffle(c, 0, 1.8, 0.5, 260); [0, 0.13, 0.3, 0.5, 0.75].forEach((d) => souffle(c, d, 0.5, 0.28, 700)); note(c, 70, 38, 0, 1.4, 'sine', 0.2) },
+  'trois-coups': (c) => [0, 0.55, 1.1].forEach((d) => { note(c, 190, 90, d, 0.16, 'triangle', 0.3); souffle(c, d, 0.09, 0.25, 700) }),
+  rideau: (c) => souffle(c, 0, 1.1, 0.07, 1500),
+  bravos: (c) => { for (let i = 0; i < 46; i++) souffle(c, Math.random() * 2.4, 0.05, 0.1 + Math.random() * 0.08, 2200 + Math.random() * 1800) },
+  air: (c) => [523, 659, 784, 659, 523, 659, 784, 1047].forEach((f, i) => note(c, f, f, i * 0.28, 0.42, 'triangle', 0.07)),
   scintille: (c) => [0, 0.09, 0.18, 0.27].forEach((d, i) => note(c, 1760 + i * 220, 1760 + i * 220, d, 0.25, 'sine', 0.035)),
 }
 /** Joue un petit bruit (sans bruit si le navigateur n'a pas de son, ou si les bruits sont coupés). */
