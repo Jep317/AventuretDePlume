@@ -4441,126 +4441,6 @@
    "force": 1
   }
  },
- "552cbf39": {
-  "qui": "anatole",
-  "texte": "fleur.",
-  "fichier": "552cbf39.mp3",
-  "sim": 0.0,
-  "entendu": "Shlöööööööööö",
-  "duree": 0.92,
-  "exag": 0.51,
-  "cfg": 0.3,
-  "emotion": {
-   "nom": "calme",
-   "force": 1,
-   "nuance": "lentement"
-  }
- },
- "611c86a5": {
-  "qui": "anatole",
-  "texte": "bateau.",
-  "fichier": "611c86a5.mp3",
-  "sim": 1.0,
-  "entendu": "Bateau",
-  "duree": 2.04,
-  "exag": 0.51,
-  "cfg": 0.3,
-  "emotion": {
-   "nom": "calme",
-   "force": 1,
-   "nuance": "lentement"
-  }
- },
- "fb854d6e": {
-  "qui": "anatole",
-  "texte": "cheval.",
-  "fichier": "fb854d6e.mp3",
-  "sim": 1.0,
-  "entendu": "Cheval.",
-  "duree": 0.88,
-  "exag": 0.51,
-  "cfg": 0.3,
-  "emotion": {
-   "nom": "calme",
-   "force": 1,
-   "nuance": "lentement"
-  }
- },
- "9e907705": {
-  "qui": "anatole",
-  "texte": "ballon.",
-  "fichier": "9e907705.mp3",
-  "sim": 1.0,
-  "entendu": "Ballon.",
-  "duree": 1.08,
-  "exag": 0.51,
-  "cfg": 0.3,
-  "emotion": {
-   "nom": "calme",
-   "force": 1,
-   "nuance": "lentement"
-  }
- },
- "2bde5300": {
-  "qui": "anatole",
-  "texte": "chien.",
-  "fichier": "2bde5300.mp3",
-  "sim": 0.67,
-  "entendu": "chien bleu",
-  "duree": 1.72,
-  "exag": 0.51,
-  "cfg": 0.3,
-  "emotion": {
-   "nom": "calme",
-   "force": 1,
-   "nuance": "lentement"
-  }
- },
- "2c4ba27e": {
-  "qui": "anatole",
-  "texte": "cadeau.",
-  "fichier": "2c4ba27e.mp3",
-  "sim": 0.67,
-  "entendu": "Cadeau.  Cadeau.",
-  "duree": 1.6,
-  "exag": 0.51,
-  "cfg": 0.3,
-  "emotion": {
-   "nom": "calme",
-   "force": 1,
-   "nuance": "lentement"
-  }
- },
- "554fe70c": {
-  "qui": "anatole",
-  "texte": "auto.",
-  "fichier": "554fe70c.mp3",
-  "sim": 0.0,
-  "entendu": "Où tu ?",
-  "duree": 1.08,
-  "exag": 0.51,
-  "cfg": 0.3,
-  "emotion": {
-   "nom": "calme",
-   "force": 1,
-   "nuance": "lentement"
-  }
- },
- "07142493": {
-  "qui": "anatole",
-  "texte": "lunettes.",
-  "fichier": "07142493.mp3",
-  "sim": 1.0,
-  "entendu": "Lunettes.",
-  "duree": 2.08,
-  "exag": 0.51,
-  "cfg": 0.3,
-  "emotion": {
-   "nom": "calme",
-   "force": 1,
-   "nuance": "lentement"
-  }
- },
  "133116f6": {
   "qui": "anatole",
   "texte": "Quel beau ciel ! Je le note vite, avant de bâiller.",
@@ -4573,6 +4453,76 @@
   "emotion": {
    "nom": "joie",
    "force": 2
+  }
+ },
+ "0357db42": {
+  "qui": "anatole",
+  "texte": "Une fleur ! Celle-là ne fane jamais.",
+  "fichier": "0357db42.mp3",
+  "sim": 0.86,
+  "entendu": "Une fleur, celle-là ne finne jamais.",
+  "duree": 5.16,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "8db8b039": {
+  "qui": "anatole",
+  "texte": "Un bateau ! Il navigue sans se mouiller.",
+  "fichier": "8db8b039.mp3",
+  "sim": 1.0,
+  "entendu": "un bateau. Il navigue sans se mouiller.",
+  "duree": 4.44,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "24171d6d": {
+  "qui": "anatole",
+  "texte": "Un cheval ! Il galope toute la nuit. Moi, ça m’épuise.",
+  "fichier": "24171d6d.mp3",
+  "sim": 0.82,
+  "entendu": "À cheval, il galopte toute la nuit.  Moi, ça m'épuise.",
+  "duree": 5.52,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "4daf0fbf": {
+  "qui": "anatole",
+  "texte": "Un ballon ! Voilà donc où il était parti.",
+  "fichier": "4daf0fbf.mp3",
+  "sim": 1.0,
+  "entendu": "un ballon. Voilà donc où il était parti.",
+  "duree": 3.04,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "165f98a1": {
+  "qui": "anatole",
+  "texte": "Un chien ! Il garde la Lune. Il ne mord pas.",
+  "fichier": "165f98a1.mp3",
+  "sim": 0.9,
+  "entendu": "Un chien. Il garde la lune. Il ne mort pas.",
+  "duree": 4.12,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
   }
  }
 }
