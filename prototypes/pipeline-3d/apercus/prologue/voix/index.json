@@ -8528,17 +8528,6 @@
    "nuance": "conteuse"
   }
  },
- "940e1df5": {
-  "qui": "moka",
-  "texte": "Youhou ! Je vole !",
-  "fichier": "940e1df5.mp3",
-  "sim": 0.0,
-  "entendu": "Yuhou, j'avale.",
-  "duree": 2.6,
-  "exag": 0.8,
-  "cfg": 0.3,
-  "emotion": null
- },
  "175ceca5": {
   "qui": "plume",
   "texte": "Mmh… J’ai des miettes plein les plumes !",
