@@ -138,6 +138,14 @@ export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; dit: { qui: strin
   },
   // Cinq lettres remises : il faut le dire à Barnabé (une fois, à la prochaine arrivée hors de la poste).
   ...DEHORS.map((lieu) => ({ lieu, si: CINQ_REMISES, dit: { qui: 'plume', texte: 'Cinq lettres remises ! Allons le dire à Barnabé, à la poste.', consigne: true as const, cle: 'V18a' } })),
+  // V20 (proposée le 21/12 à la demande de Jérémie : « il faut que Plume se demande quoi faire maintenant » ; à relire
+  // en jeu) : la dernière lettre de la rue glissée, Plume revient au milieu de la rue et le dit. Après V18a : quand les
+  // deux tiennent à la fois, l'écran ne dit que la première (V18a dit où aller).
+  {
+    lieu: 'village.rue-de-mirabou',
+    si: { tous: ['l1', 'l2', 'l3', 'l4', 'l5'].map((l) => ({ joue: `livrer.${l}` })) },
+    dit: { qui: 'plume', texte: 'Toutes les lettres de la rue sont dans leur boîte !', consigne: true, cle: 'V20' },
+  },
   // Une lettre pour quelqu'un d'ici (sans dire qui : l'enfant lit le nom sur l'enveloppe).
   ...([['village.boulangerie', 'lettre-recette'], ['port.bout-du-quai', 'lettre.l8'], ['village.poste', 'lettre.l7']] as const).map(([lieu, l]) => ({ lieu, si: { possede: l }, dit: { qui: 'plume', texte: 'J’ai une lettre pour quelqu’un, ici !', consigne: true as const, cle: `V5b.${lieu}` } })),
 ]

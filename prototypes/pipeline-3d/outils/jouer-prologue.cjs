@@ -133,6 +133,33 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
     console.log(`  ${vers} → ${e.lieu} ; livrées : ${e.livrees}`)
     return e
   }
+  // Une boîte : on la touche, elle se lit de près (son nom en grand) ; on y glisse la lettre choisie, ou on revient.
+  const lireBoite = async (c, glisser, nom) => {
+    let e = await pret()
+    verif(e.ouverts.includes(`lire:${c}`), `${e.lieu} : la boîte ${c} ne se touche pas (${e.ouverts.join(', ')})`)
+    await f.waitForTimeout(300)
+    let o = await f.evaluate((x) => window.tournee.ou(x), `lire:${c}`)
+    for (let k = 0; !o && k < 12; k++) {
+      const fl = k < 5 ? '#longer-d' : '#longer-g'
+      if (!(await f.$eval(fl, (b) => !b.hidden && !b.disabled).catch(() => false))) continue
+      await f.click(fl); await p.waitForTimeout(1000)
+      o = await f.evaluate((x) => window.tournee.ou(x), `lire:${c}`)
+    }
+    verif(o, `la boîte ${c} n'est pas dans l'écran`)
+    await p.mouse.click(o.x, o.y)
+    await f.waitForFunction((x) => window.tournee.etat().boite?.lue === x, c, { timeout: 15000 })
+    await p.waitForTimeout(500)
+    e = await etat()
+    verif(e.boite.nom.toLowerCase() === c, `la boîte ${c} montre « ${e.boite.nom} »`)
+    verif(e.boite.glisser === !!glisser, `boîte ${c} : « Glisser la lettre » ${e.boite.glisser ? 'montré' : 'caché'} à tort`)
+    if (nom) await capture(nom)
+    await f.click(glisser ? '#boite-glisser' : '#boite-revenir')
+    await f.waitForFunction(() => !window.tournee.etat().boite, null, { timeout: 15000 })
+    if (glisser) await f.waitForFunction(() => !window.tournee.etat().pret, null, { timeout: 15000 }).catch(() => {})
+    e = await pret()
+    console.log(`${glisser ? 'glissée dans' : 'lue :'} ${c} ; livrées : ${e.livrees}`)
+    return e
+  }
   const choisir = async (l) => {
     const e = await pret()
     if (e.choisie === l) return
@@ -151,7 +178,7 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
   await capture('tournee-place')
   await toucher('village.rue-de-mirabou')
   await toucher('jouer:lettre-du-tilleul')
-  for (const [l, c] of Object.entries(BOITES)) { await choisir(l); await toucher(`case:livrer.${l.slice(-2)}:${c}`) }
+  for (const [l, c] of Object.entries(BOITES)) { await choisir(l); await lireBoite(c, true) }
   await capture('tournee-rue')
   await toucher('village.place')
   await toucher('village.boulangerie')

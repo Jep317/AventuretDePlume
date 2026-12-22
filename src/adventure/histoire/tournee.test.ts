@@ -26,7 +26,7 @@ describe('tournée du village : les répliques V1 à V19', () => {
       // Les indices des lettres cachées (21/12) : retour sur la place, Rosalie qui appelle, la boulangerie, le quai.
       ['village.place', 'V3a'], ['village.place', 'V3b'], ['village.boulangerie', 'V12a'], ['port.quai', 'V14a'],
       // Cinq lettres remises : retour à la poste (une seule fois, où qu'on arrive dehors).
-      ['village.place', 'V18a'], ['village.rue-de-mirabou', 'V18a'], ['village.boulangerie', 'V18a'], ['port.quai', 'V18a'], ['port.bout-du-quai', 'V18a'],
+      ['village.place', 'V18a'], ['village.rue-de-mirabou', 'V18a'], ['village.boulangerie', 'V18a'], ['port.quai', 'V18a'], ['port.bout-du-quai', 'V18a'], ['village.rue-de-mirabou', 'V20'],
       // Une lettre pour quelqu'un d'ici.
       ['village.boulangerie', 'V5b.village.boulangerie'], ['port.bout-du-quai', 'V5b.port.bout-du-quai'], ['village.poste', 'V5b.village.poste'],
     ])

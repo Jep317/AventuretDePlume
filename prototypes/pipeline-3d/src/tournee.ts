@@ -31,12 +31,13 @@ import { textToShow } from '../../../src/adventure/noyau/textes'
 import { QUI_CASE, type Action, type Etat, type Issue, type Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { ARRIVEES_PROLOGUE, RELANCES_PROLOGUE, type Relance } from '../../../src/adventure/histoire/prologue'
-import { LETTRES } from '../../../src/adventure/histoire/monde'
+import { ELEMENTS, LETTRES } from '../../../src/adventure/histoire/monde'
 import { HISTOIRE as H, jumpTo, jumpToMoment, openSession, type Seance } from '../../../src/adventure/ecran/partie'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
 import { ecrire } from './ecriteaux'
+import { Lecture } from './lire'
 import { ajouter as ajouterDecor, animer as animerDecor, lever, lire as lireDecor, placer as placerDecor, sorties as sortiesDecor, type Decor as DecorDecl, type Pose } from './decor'
 import { arrivee, depart, jalonner, lireLieu, Navigation, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { octets, rendu } from './rendu'
@@ -51,6 +52,7 @@ import './page.css'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
 import './tri.css'
 import './arrivee.css'
+import './gestes-pont.css'
 
 // Les habitants de la tournée (lots F et G) : ceux qui sont fabriqués entrent dans la page.
 const GLB = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien}.glb', '../modele/barnabe/{barnabe,platre}.glb', '../modele/plume/{plume,sacoche,casquette}.glb', '../modele/margot/margot.glb', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.glb', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -432,7 +434,7 @@ function montrerTout(): void {
   if (choisie && !donner.includes(choisie)) choisie = null
   if (!choisie && donner.length === 1) choisie = donner[0]
   sacoche()
-  const o = ouverts()
+  const o = boitesALire(ouverts())
   ouvertsVus = [...o.vers]
   boutonsDuChoix(w)
   // Une sortie des fiches que le lieu ne montre pas encore : dite au journal (et au robot), pas inventée.
@@ -446,6 +448,54 @@ function montrerTout(): void {
   else voirTout()
   $('#longer-g').hidden = $('#longer-d').hidden = presX === null
 }
+
+// ─── Lire de près le nom d'une boîte (geste commun lire.ts) ─────────────────────────────────────────────────
+// Jérémie (21/12) : dans la rue, on doit pouvoir lire les noms des boîtes. Toucher une boîte, c'est d'abord la lire :
+// la caméra s'approche de son nom, le nom s'écrit aussi en grand ; « ◀ Revenir », ou, une lettre choisie dans la
+// sacoche, « Glisser la lettre » dans CETTE boîte (le moteur juge la case). Toutes les boîtes se lisent de la même
+// façon, avec ou sans lettre : rien ne désigne la bonne. La voix ne lit pas le nom (c'est à l'enfant de le lire).
+const CASES = ELEMENTS.find((e) => e.id === 'boites-aux-lettres')?.cases ?? []
+const STYLE_BOITE = { matiere: 'papier', ecriture: 'imprimerie' } as const
+/** Pour chaque case, ce qu'il faut toucher pour y glisser la lettre choisie (les gestes des fiches). */
+const livrer = new Map<string, Touchable>()
+function boitesALire(o: { vers: Set<string>; plus: Touchable[] }): { vers: Set<string>; plus: Touchable[] } {
+  livrer.clear()
+  const plus = o.plus.filter((t) => !(t.vers.startsWith('case:') && livrer.set(faires.get(t.vers)!.case!, t)))
+  const vers = new Set([...o.vers].filter((v) => !v.startsWith('case:')))
+  for (const c of CASES) {
+    if (!decor?.T.meubles.get(`boite.${c.id}`)) continue
+    plus.push({ vers: `lire:${c.id}`, objets: [`boite.${c.id}`] })
+    vers.add(`lire:${c.id}`)
+  }
+  return { vers, plus }
+}
+const lecture = new Lecture(cam, { boite: $('#lecture-pres'), texte: $('#ecrit') })
+let lue: string | null = null
+let finLecture: ((t: Touchable | null) => void) | null = null
+/** Lit la boîte de près ; rend ce qu'il faut jouer ensuite (la lettre glissée dans cette case) ou null (revenir). */
+async function lireBoite(n: number, c: string): Promise<Touchable | null> {
+  const texte = CASES.find((x) => x.id === c)?.etiquette ?? ''
+  noter(`lit de près la boîte « ${c} »`)
+  lue = c
+  $('#ecrit').hidden = !texte
+  await lecture.approcher(decor!.T.meubles.get(`boite.${c}`)!, 'nom', texte, STYLE_BOITE)
+  encore(n)
+  majGlisser()
+  const t = await new Promise<Touchable | null>((r) => (finLecture = r))
+  lue = null
+  $('#boite-glisser').hidden = true
+  await lecture.revenir()
+  encore(n)
+  return t
+}
+/** « Glisser la lettre » : seulement quand une lettre choisie peut être donnée ici (dans n'importe quelle boîte). */
+function majGlisser(): void {
+  const t = lue && choisie ? (boitesALire(ouverts()), livrer.get(lue)) : undefined
+  $('#boite-glisser').hidden = !t
+}
+const finir = (t: Touchable | null) => { const f = finLecture; finLecture = null; f?.(t) }
+$('#boite-revenir').onclick = () => finir(null)
+$('#boite-glisser').onclick = () => { if (lue) { boitesALire(ouverts()); const t = livrer.get(lue); if (t) finir(t) } }
 
 // ─── Voir de près en longeant le lieu (la rue : lire les noms des boîtes aux lettres) ──────────────────────────
 let presX: number | null = null
@@ -467,6 +517,7 @@ function sacoche(): void {
     choisie = choisie === l ? null : l
     if (pret) montrerTout()
     else sacoche()
+    if (lue) majGlisser()
   })
 }
 
@@ -504,11 +555,13 @@ function voirTout(): void {
   const bas = canvas.getBoundingClientRect().bottom - $('#barre').offsetHeight - 12
   // La sacoche (à droite, en haut) cache ce qui est derrière elle.
   const sac = $('#sacoche').hidden ? null : $('#sacoche').getBoundingClientRect()
-  const dedans = () => nav.ouverts.every((t) => { const o = nav.ecran(t.vers, R.camera, canvas); return o && o.y < bas && o.x > 16 && o.x < innerWidth - 16 && !(sac && o.x > sac.left - 12 && o.y < sac.bottom + 12) })
+  // Les boîtes à lire (toujours touchables dans la rue) ne forcent pas le cadre : on les trouve en se promenant.
+  const aVoir = nav.ouverts.filter((t) => !t.vers.startsWith('lire:'))
+  const dedans = () => aVoir.every((t) => { const o = nav.ecran(t.vers, R.camera, canvas); return o && o.y < bas && o.x > 16 && o.x < innerWidth - 16 && !(sac && o.x > sac.left - 12 && o.y < sac.bottom + 12) })
   if (dedans()) return
   // Reculer d'abord ; si cela ne suffit pas (un téléphone debout sur une place très large), viser aussi le milieu de
   // ce qui se touche (Plume peut alors sortir du cadre : c'est le chemin qu'il faut voir).
-  const pts = nav.ouverts.map((t) => nav.milieu(t.vers)!).filter(Boolean)
+  const pts = aVoir.map((t) => nav.milieu(t.vers)!).filter(Boolean)
   const mil = pts.reduce((a, b) => a.add(b), new Vector3()).divideScalar(Math.max(1, pts.length)).setY(c0.y)
   let vue: number[] | null = null
   // Le moins de recul possible : à chaque recul, on essaie aussi en visant le milieu de ce qui se touche (sur un
@@ -663,6 +716,29 @@ async function allerVers(n: number, t: Touchable, recul = 0.45): Promise<void> {
   await sautiller(jalonner([depart0, ...retour, ...aller, but], decor!.interieur ? 0.36 : 0.45))
   encore(n)
   tourne()
+}
+/**
+ * Une boîte aux lettres : Plume se met DEVANT elle (du côté de son nom, sur la normale de l'étiquette « nom »), en
+ * passant par la rue : elle s'écarte d'abord de la boîte où elle est, puis revient devant la suivante ; elle ne
+ * traverse jamais les boîtes (Jérémie, 21/12 : « elle pourrait juste être devant »).
+ */
+async function allerDevantBoite(n: number, t: Touchable): Promise<void> {
+  const o = decor!.T.meubles.get(t.objets![0])
+  const e = o?.fiche.etiquettes?.find((x) => x.nom === 'nom')
+  if (!o || !e) return allerVers(n, t, 0.55)
+  o.racine.updateMatrixWorld(true)
+  const c = new Box3().setFromObject(o.racine).getCenter(new Vector3()).setY(0)
+  const nrm = new Vector3(...e.normale).transformDirection(o.racine.matrixWorld).setY(0)
+  if (nrm.lengthSq() < 1e-4) return allerVers(n, t, 0.55)
+  nrm.normalize()
+  const but = c.clone().addScaledVector(nrm, 0.5)
+  const depart0 = plume.racine.position.clone().setY(0)
+  if (depart0.distanceTo(but) < 0.1) return
+  // S'écarter dans la rue (à 0,9 m de la rangée des boîtes), longer, puis venir devant.
+  const ecart = (p: Vector3) => { const d = p.clone().sub(c).dot(nrm); return p.clone().addScaledVector(nrm, Math.max(0, 0.9 - d)) }
+  await sautiller(jalonner([depart0, ecart(depart0), ecart(but), but], 0.45))
+  encore(n)
+  lacet = Math.atan2(-nrm.x, -nrm.z)
 }
 /** Un petit vol (le tilleul) : Plume monte jusqu'à `haut` (m), bat des ailes, redescend. */
 let vol: { t: number; duree: number; haut: number; tenir: () => void; enHaut?: () => void } | null = null
@@ -882,7 +958,8 @@ async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promis
   noter(`touché : ${t.vers} → le moteur répond « ${o.id} »${o.montre ? ` (${o.montre})` : ''}`)
   if (f.moment === 'fin-du-prologue') return casquetteDuTiroir(n, t)
   // Plume va à ce qu'elle a touché.
-  await allerVers(n, t, f.case ? 0.55 : 0.5)
+  if (f.case) await allerDevantBoite(n, t)
+  else await allerVers(n, t, 0.5)
   // Le tilleul : Plume dit qu'elle s'envole, puis s'envole ; la lettre est prise en haut.
   const envol = f.moment === 'lettre-du-tilleul' && !o.aide
   if (envol && o.dit) await dire(n, o.dit.qui, o.dit.texte)
@@ -958,12 +1035,37 @@ function compterRelances(dt: number): void {
     if (t >= r.apres) { ditsArrivee.add(r.dit.cle); const f = reveil; reveil = null; f(r); return }
   }
 }
-async function direArrivee(n: number): Promise<void> {
+async function direArrivee(n: number, revenir = false): Promise<void> {
   for (const a of ARRIVEES_PROLOGUE) {
     if (a.lieu !== etat.lieu || ditsArrivee.has(a.dit.cle) || !evalCondition(H, etat, seance.ctx, a.si)) continue
     ditsArrivee.add(a.dit.cle)
+    if (revenir) {
+      // Après un geste (une tâche du lieu finie) : une seule réplique, Plume revenue au milieu de l'image ; celles
+      // qui tiennent aussi sont tenues pour dites (pas deux répliques à la suite : V18a puis V20).
+      for (const b of ARRIVEES_PROLOGUE) if (b.lieu === etat.lieu && evalCondition(H, etat, seance.ctx, b.si)) ditsArrivee.add(b.dit.cle)
+      await revenirEnVue(n)
+    }
     await dire(n, a.dit.qui, a.dit.texte, true)
+    if (revenir) return
   }
+}
+
+/** Plume revient à sa place dans le lieu (celle de l'arrivée, dans le plan large) ; la caméra reprend le plan large. */
+async function revenirEnVue(n: number): Promise<void> {
+  if (presX !== null) { presX = null; $('#longer-g').hidden = $('#longer-d').hidden = true }
+  void cam.aller(ici.vue, 0.9)
+  // Sa place d'arrivée est au bord du plan large : un peu plus vers le milieu de l'image, pour qu'on la voie bien.
+  const ou = new Vector3(ici.plume[0], 0, ici.plume[2]).lerp(new Vector3(ici.vue[3], 0, ici.vue[5]), 0.3)
+  const depart0 = plume.racine.position.clone().setY(0)
+  if (depart0.distanceTo(ou) > 0.2) {
+    const pts = [depart0]
+    // Depuis une boîte : d'abord s'en écarter (dans la rue), sans la traverser.
+    if (ici.pres) pts.push(new Vector3(depart0.x, 0, Math.max(depart0.z, ou.z)))
+    await sautiller(jalonner([...pts, ou], 0.45))
+    encore(n)
+  }
+  const v = ici.vue
+  lacet = Math.atan2(v[0] - ou.x, v[2] - ou.z)
 }
 
 /** Une partie : on se promène tant qu'on veut (le moteur dit ce qui est ouvert, et ce qu'il y a à faire). */
@@ -981,20 +1083,28 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       await derouler(n)
       continue
     }
-    const t = await Promise.race([attendreToucher(), guetterRelance()])
+    let t: Touchable | Relance = await Promise.race([attendreToucher(), guetterRelance()])
     encore(n)
     if ('apres' in t) {
       // Une relance (comment donner une lettre, la lettre du port, le retour à la poste) ; Margot passe au-dessus pour la sienne.
       pret = false
       touche = null
       nav.cacher()
-      const dite = () => dire(n, t.dit.qui, t.dit.texte, true)
+      const r = t
+      const dite = () => dire(n, r.dit.qui, r.dit.texte, true)
       await (t.survol ? margot.survoler(plume.racine.position, dite) : dite())
       encore(n)
       continue
     }
     pret = false
     touche = null
+    // Une boîte touchée : on la lit de près ; puis on revient, ou on y glisse la lettre choisie.
+    if (t.vers.startsWith('lire:')) {
+      nav.cacher()
+      const suite = await lireBoite(n, t.vers.slice(5))
+      if (!suite) continue
+      t = suite
+    }
     $('#mot-btn').classList.remove('attend')
     const f = faires.get(t.vers)
     if (f) {
@@ -1015,6 +1125,9 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       if (f.case && w2?.pas.t === 'geste' && w2.quittable) { etat = leave(H, etat, seance.ctx); choisie = null }
       await derouler(n)
       sacoche()
+      // Ce que Plume se dit quand une tâche du lieu est finie (V20 : toutes les lettres de la rue) : elle revient
+      // d'abord à sa place dans la rue, pour qu'on la voie.
+      await direArrivee(n, true)
       continue
     }
     const de = etat.lieu
@@ -1134,6 +1247,8 @@ async function commencer(choix = false): Promise<void> {
   for (const d of decors.values()) { const b = d.gens.get('barnabe'); if (b) { b.vie.tenir('montrerR', 0); b.vie.libre = true } }
   $('#lecture').hidden = true
   aLu = null
+  // Une boîte lue de près quand on recommence : on referme.
+  if (lue) { lue = null; finLecture = null; $('#boite-glisser').hidden = true; void lecture.revenir(0.01) }
   bulle(null)
   nav.cacher()
   pret = false
@@ -1261,7 +1376,7 @@ void commencer(params.has('choix'))
 // Pour le robot (outils/jouer-tournee.cjs) : ce que la page montre, et où toucher à l'écran.
 declare global { interface Window { tournee: unknown } }
 window.tournee = {
-  etat: () => ({ lieu: etat.lieu, decor: ici.lieu, pret, ouverts: nav.ouverts.map((t) => t.vers), fiches: ouvertsVus, sacoche: [...etat.sacoche], choisie, lecture: !$('#lecture').hidden, livrees: etat.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').length, joues: Object.keys(etat.joues), gens: [...(decor?.gens.keys() ?? [])], noir, moment: etat.moment, jour: etat.jour, enCours: etat.enCours?.moment ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, journal: [...journal] }),
+  etat: () => ({ lieu: etat.lieu, decor: ici.lieu, pret, ouverts: nav.ouverts.map((t) => t.vers), fiches: ouvertsVus, sacoche: [...etat.sacoche], choisie, lecture: !$('#lecture').hidden, boite: lue && !$('#lecture-pres').hidden ? { lue, nom: $('#ecrit').textContent, glisser: !$('#boite-glisser').hidden } : null, livrees: etat.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').length, joues: Object.keys(etat.joues), gens: [...(decor?.gens.keys() ?? [])], noir, moment: etat.moment, jour: etat.jour, enCours: etat.enCours?.moment ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, journal: [...journal] }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
   lettre: (l: string) => { const b = document.querySelector<HTMLElement>(`#sacoche [data-lettre="${l}"]`); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } },
   plume: () => { const p = plume.racine.position.clone().setY(0.3).project(R.camera); return { x: p.x, y: p.y } },
