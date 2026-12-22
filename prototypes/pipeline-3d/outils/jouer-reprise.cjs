@@ -62,7 +62,9 @@ const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
     const nom = x.page.split('.')[0]
     const p = await page({ [CLE]: JSON.stringify({ version: 1, tableau: { page: x.page, bouton: 'Continuer ▶' }, transmis: x.transmis, point: { etat: x.etat, plus: x.plus } }) })
     await pret(p)
-    verif(pareil(await boutons(p), ['▶ Reprendre', '↻ Recommencer du début']), 'boutons : ' + (await boutons(p)).join(', '))
+    // une fois la tournée du village faite, le courrier du jour est proposé aussi (src/jouer.ts, tourneeFaite)
+    const courrier = !['arrivee', 'tri', 'tournee'].includes(nom)
+    verif(pareil(await boutons(p), ['▶ Reprendre', ...(courrier ? ['📬 Le courrier du jour'] : []), '↻ Recommencer du début']), 'boutons : ' + (await boutons(p)).join(', '))
     await p.click('#aller', { force: true })
     const f = p.frames().find((y) => y.url().includes(`/${nom}.html`))
     let e
