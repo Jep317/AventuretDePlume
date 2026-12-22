@@ -3020,15 +3020,28 @@ piloté par `montagne.html`. Seule : `#jour` pour le jour (sinon le soir), `#pau
 ### Le héros réglable : une mascotte à la place de Plume (22/12)
 - `src/heros.ts` : dans les tableaux, 'plume' est un RÔLE. Scènes, places, gestes, moteur et robots continuent de dire
   'plume' ; seul le modèle change, au chargement (`tableau.ts`) et à l'habillage (`rendu.ts`). Aucun tableau à réécrire.
-- `#heros=pistache` dans l'adresse (la page, ou une page qui l'enchaîne). Un nom inconnu : Plume. `jouer.html#tableau=tri&seulement&heros=pistache` :
-  ce tableau seul.
-- `npx tsx outils/mascottes.ts [dossier] [mascotte…]` écrit `mascottes/` à côté des pages (0,9 Mo par mascotte) ; seule celle
-  qui joue est lue. Il faut donc un serveur : `outils/jouer-tri.cjs --heros pistache` en ouvre un (`outils/serveur.cjs`, repris de 7cwn6u).
-- `HEROS=pistache npx tsx outils/controle.ts scene/tri.json` : le contrôle de peau avec la mascotte.
-- Les pièces taillées pour Plume se portent telles quelles sur une mascotte (`vaA`) : la sacoche tombe bien sur Pistache.
-- *Essayé* : Pistache au tri seulement. Mêmes défauts que Plume au contrôle et à la sonde, aucun de plus.
-- *Reste* : le nom écrit à l'écran (`NOM_HEROS`) à mettre dans les autres pages au fur et à mesure ; la voix et les répliques
-  sont encore celles de Plume (elles la nomment et l'accordent au féminin) ; la page embarque toujours le modèle de Plume.
+- Qui joue : `#heros=pistache` dans l'adresse (la page, ou celle qui l'enchaîne), sinon le compagnon choisi au vestiaire du jeu
+  (`plume.save`, lue seulement), sinon Plume. `jouer.html#tableau=tri&seulement&heros=pistache` : ce tableau seul.
+- `npx tsx outils/mascottes.ts [dossier] [mascotte…]` écrit `mascottes/` à côté des pages (0,9 Mo chacune) ; seule celle qui
+  joue est lue, et le modèle de Plume ne l'est plus (`vite.config.ts`, `avance.ts`). Il faut un serveur, pas `file://`.
+- *Textes* (`src/heros-textes.ts`) : les fiches et les pages restent écrites pour Plume ; tout se traduit à la SORTIE, en un seul
+  endroit : un observateur sur la page (bulles, boutons, titres) et la voix. Une nouvelle page n'a rien à faire, à part
+  charger la voix ou `heros-textes`. Une phrase qui accorde ou dit « une chouette » s'ajoute à `phrases`.
+  *Piège* : une règle dont le résultat est le début de l'original (« arrivée » → « arrivé ») ; ne jamais tester « déjà fait »
+  par la présence du résultat, sauf quand la règle allonge la phrase.
+- *Voix* (`src/voix.ts`) : l'enregistrement de Plume joué plus vite ou plus lentement (`VOIX_HEROS`). Une phrase changée n'a pas
+  d'enregistrement : la voix du navigateur la dit, en attendant de la fabriquer (clé : `plume|phrase de la mascotte`).
+- *Une partie par mascotte* (`src/jouer.ts`, `plume.aventure3d` sur l'appareil, à part de la sauvegarde du jeu) : le dernier
+  tableau commencé et ce dont la suite dépend. « Continuer » le reprend au début ; « Recommencer » n'efface qu'au 2e tableau.
+- *Vestiaire* : les objets de Plume vont tels quels aux sept (cornes et oreilles dépassent du chapeau, et c'est joli) ; rien à
+  refabriquer, donc pas 7 × 13 Mo. Exception : les chaussures de Caramel (grands pieds), retaillées (`vestiaire/caramel/`,
+  `RETAILLES`, ancre `pieds` de `mascotte.py`). À essayer : `HEROS=caramel node outils/planche-vestiaire.cjs …`.
+- *Voler* (`sEnvole`, `src/envolee.ts`) : ses ailes à lui (`AILES` : Plume, Pistache, Rubis), ou les ailes de papillon ou le
+  réacteur du vestiaire, qui s'animent ; sinon il sautille, et saute pour la lettre du tilleul.
+- *Robots* : `HEROS=boulon TENUE=jetpack:argent` devant n'importe quel `outils/jouer-*.cjs` (`outils/heros.cjs` : il écrit la
+  sauvegarde du jeu et sert le lien ★). `HEROS=pistache npx tsx outils/controle.ts scene/tri.json` : le contrôle de peau.
+- *Leçon* : quatre robots à la fois sur 4 cœurs, la cloche des grottes perd des coups (elle échoue, puis passe seule).
+- *Reste* : les phrases enregistrées de chaque mascotte, le passage propre à chacune.
 
 ### Le lien ★ aux fichiers partagés : poids et vitesse (22/12, « la page du pont pèse 26 Mo »)
 

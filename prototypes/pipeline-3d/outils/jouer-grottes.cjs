@@ -31,7 +31,7 @@ fs.mkdirSync(dossier, { recursive: true })
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.grottes.etat())
-  const attendre = (f, arg) => p.waitForFunction(f, arg, { timeout: 240000 })
+  const attendre = (f, arg) => p.waitForFunction(f, arg, { timeout: Number(process.env.ATTENTE || 240000) })
   const ouvert = (vers) => attendre((v) => window.grottes && window.grottes.etat().pret && window.grottes.etat().ouverts.includes(v), vers)
   const toucher = async (vers) => {
     await ouvert(vers)

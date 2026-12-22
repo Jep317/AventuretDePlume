@@ -52,7 +52,7 @@ function phrases(h: string): [string, string][] {
 export function pourHeros(texte: string, h: string = HEROS): string {
   if (!(h in PARLERS)) return texte
   let t = texte
-  for (const [avant, apres] of phrases(h)) if (t.includes(avant) && !t.includes(apres)) t = t.replaceAll(avant, apres)
+  for (const [avant, apres] of phrases(h)) if (t.includes(avant) && !(apres.includes(avant) && t.includes(apres))) t = t.replaceAll(avant, apres)
   // « Retour à l'île de Plume » : c'est le nom de l'île du jeu, il reste.
   return t.replace(/(?<!île de )\bPlume\b/g, MASCOTTES[h])
 }

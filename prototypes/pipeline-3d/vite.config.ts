@@ -1,3 +1,4 @@
+import { COMPAGNONS } from './src/heros'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename } from 'node:path'
@@ -59,6 +60,8 @@ function modelesAlleges(): Plugin {
 // programme les demande un par un (une page les demande l'un après l'autre : Tableau.monter). Et `lien.json` dit, page
 // par page et dans l'ordre du jeu, quels fichiers elle lit : jouer.html s'en sert pour lire d'avance la suite
 // pendant que l'enfant joue (src/jouer.ts).
+/** Le modèle et l'image de Plume parmi les fichiers partagés. */
+const MODELE_PLUME = /\/plume-[\w-]+\.(webp|glbz)$/
 function fichiersAnnonces(): Plugin {
   const parPage: Record<string, string[]> = {}
   let sortie = ''
@@ -80,10 +83,17 @@ function fichiersAnnonces(): Plugin {
         }
         voir(ctx.chunk.fileName)
         parPage[ctx.filename.split('/').pop()!] = [...programmes, ...fichiers]
-        return [...fichiers].map((f) => ({
+        // Le modèle du héros dépend de l'appareil : Plume, ou la mascotte choisie (src/heros.ts), annoncé par un petit programme.
+        const plume = [...fichiers].filter((f) => MODELE_PLUME.test(f))
+        const annonce = plume.length ? [{ tag: 'script', injectTo: 'head' as const, children: `(function(){var c=${JSON.stringify(COMPAGNONS)},h,s;`
+          + `try{h=(/[#&]heros=(\\w+)/.exec(top.location.hash+'&'+location.hash)||[])[1]}catch(e){}`
+          + `if(!h)try{s=JSON.parse(localStorage.getItem('plume.save')).companion;for(var m in c)if(c[m]===s)h=m}catch(e){}`
+          + `(h&&h!=='plume'&&c[h]?['./mascottes/'+h+'.glb','./mascottes/'+h+'.webp']:${JSON.stringify(plume.map((f) => './' + f))}).forEach(function(f){`
+          + `var l=document.createElement('link');l.rel='preload';l.as=/webp$/.test(f)?'image':'fetch';if(l.as==='fetch')l.crossOrigin='';l.href=f;document.head.append(l)})})()` }] : []
+        return [...annonce, ...[...fichiers].filter((f) => !plume.includes(f)).map((f) => ({
           tag: 'link', injectTo: 'head' as const,
           attrs: f.endsWith('.webp') ? { rel: 'preload', as: 'image', href: `./${f}` } : { rel: 'preload', as: 'fetch', crossorigin: '', href: `./${f}` },
-        }))
+        }))]
       },
     },
     writeBundle() {

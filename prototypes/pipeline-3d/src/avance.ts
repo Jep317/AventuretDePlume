@@ -3,6 +3,8 @@
 // (`lien.json`, écrit à la construction). Le navigateur les garde : quand le tableau suivant arrive, il n'a plus rien
 // à attendre du réseau. Rien n'est décodé ni montré ici, seulement lu. Sans `lien.json` (aperçu en un seul fichier),
 // en mode « économie de données », ou si l'hébergeur interdit de garder les fichiers, il ne se passe rien.
+import { HEROS, ROLE } from './heros'
+
 type Lien = { pages: { page: string; fichiers: string[] }[] }
 let lien: Promise<Lien | null> | undefined
 const lus = new Set<string>()
@@ -21,7 +23,7 @@ export async function lireDAvance(page: string, delai = 3000): Promise<void> {
   if (!l) return
   const i = l.pages.findIndex((p) => p.page === page.split('#')[0])
   for (const f of l.pages[i]?.fichiers ?? []) lus.add(f)          // ceux-là, le tableau en cours les a lus lui-même
-  const file = [...new Set(l.pages.slice(i + 1).flatMap((p) => p.fichiers))].filter((f) => !lus.has(f))
+  const file = [...new Set(l.pages.slice(i + 1).flatMap((p) => p.fichiers))].filter((f) => !lus.has(f) && !(HEROS !== ROLE && /\/plume-[\w-]+\.(webp|glbz)$/.test(f)))   // une mascotte joue : pas le modèle de Plume
   await new Promise((ok) => setTimeout(ok, delai))
   const un = async (): Promise<void> => {
     while (file.length && moi === tour && garde !== false) {
