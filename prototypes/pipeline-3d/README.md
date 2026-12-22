@@ -3394,6 +3394,10 @@ Mesuré sur le lien ★ à 915 × 412 : les mots du casier, des fagots, des piqu
   délave son encre (`emissiveMap`) ; les gros boutons ronds et la barre mangent les bords, d'où `marges` ; une aiguille ne
   doit pas barrer le mot qu'elle montre ; mesurer la hauteur ne suffit pas, un mot énorme peut sortir de l'image (« forêt », vu
   seulement sur la capture) ; un écriteau agrandi déborde de la vue faite pour sa taille, on recadre pour lui.
+- **L'écriture attachée** (Jérémie, 22/12, le baromètre) : jamais un mot entier en majuscules attachées, il devient illisible ;
+  on l'écrit en minuscules, entre guillemets, comme sur l'objet à comparer (« tempête » au cadran). Ses lignes ne se touchent
+  pas : `plaque` règle le pas sur les queues et les traits hauts des lignes voisines ; en CSS, `line-height: 2.4`.
+  `insecable` garde « et ! avec leur mot.
 - *Laissé petit, ce n'est pas un défi* : le panneau du village (9 à 12 points) et les enseignes (8 à 9).
 - *Propre aux scènes* : le poteau et le baromètre se referment au toucher pour laisser voir la réaction de Plume ; au
   grenier, le morceau tenu se range à côté du cadre. Le plan de la nuit relève du lot CR3.
