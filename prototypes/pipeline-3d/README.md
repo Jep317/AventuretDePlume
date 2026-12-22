@@ -2033,3 +2033,20 @@ dort. Les grottes sont de la tranche 3 : l'état est fabriqué avec l'histoire e
   puis la passe) ; essai sans navigateur : `npx tsx outils/essai-apres-tempete.ts`. Le robot attend jusqu'à 5 min le
   chargement de la page (22,5 Mo, lent dans le conteneur).
 - Répliques NR1-NR6 et mots des aides des dessins : PROPOSÉS (TM), à relire en jeu. Dessins : à valider par Jérémie.
+
+### Les arbres : quatre styles à l'essai (22/12, ESSAI, rien n'est repeint)
+
+Jérémie (22/12 0 h 52) : « propose une amélioration graphique pour les arbres ou plusieurs choix ». `src/arbres.ts` fabrique
+les arbres **dans la page** (zéro modèle, zéro image) : quatre essences (feuillu, sapin, saule, bouleau) × quatre styles
+(`grappes` : feuillage en grappes au bout de branches visibles ; `noueux` : troncs tordus à racines, branches qui
+fourchent, plateaux de feuillage, sapins en étoiles qui retombent ; `pinceau` : grosses masses douces, fort dégradé,
+chaque arbre sa teinte ; `facettes` : formes taillées, sapins à étages dentelés). Communs à tous : couleurs de la palette
+(`ton`), **fausse ombre peinte aux sommets** (dessous et cœur plus sombres, dessus et bord plus clairs : le volume sans
+texture), **vent dans le dessin** (`ventArbres(t, force)` : balancement qui croît avec la hauteur, rafales qui passent
+d'ouest en est, frisson des feuilles ; force 3 = tempête), 4 variantes par essence en InstancedMesh, `foret(style,
+[essence, x, z, échelle][], hauteur)`. Page d'essai : `arbres.html` (décor du pont, `monterRiviere` expose maintenant
+`arbres` : le groupe des copies et leurs places). Poids par arbre (triangles) : aujourd'hui sapin 136, feuillu 2432,
+bouleau 896, saule 2968 ; A 114/825/979/1225 ; B 524/1023/1014/1100 ; C 552/595/939/1748 ; D 150/455/659/832. Les
+feuillus sont plus légers qu'aujourd'hui, les sapins de B et C plus lourds (×4 : la scène du pont passe de 210 000 à
+~295 000 triangles). *À décider par Jérémie* ; ensuite seulement, remplacer arbre_sapin / village_arbre / hutte_saule /
+hutte_bouleau dans les lieux (un commit par lieu), et décider si le lointain (`bosquet`) suit.
