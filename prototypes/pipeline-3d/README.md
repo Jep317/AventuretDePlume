@@ -3123,7 +3123,25 @@ piloté par `montagne.html`. Seule : `#jour` pour le jour (sinon le soir), `#pau
 - *Robots* : `HEROS=boulon TENUE=jetpack:argent` devant n'importe quel `outils/jouer-*.cjs` (`outils/heros.cjs` : il écrit la
   sauvegarde du jeu et sert le lien ★). `HEROS=pistache npx tsx outils/controle.ts scene/tri.json` : le contrôle de peau.
 - *Leçon* : quatre robots à la fois sur 4 cœurs, la cloche des grottes perd des coups (elle échoue, puis passe seule).
-- *Reste* : les phrases enregistrées de chaque mascotte, le passage propre à chacune.
+- *Reste* : les phrases enregistrées de chaque mascotte, le passage propre à six d'entre elles (celui de Pistache : ci-dessous).
+
+### Le passage que seule une mascotte ouvre : Pistache et le brasero des grottes (22/12)
+Essai direct : `jouer.html#tableau=grottes-jeu&seulement&brasero&heros=pistache` (avec un autre héros : le brasero reste froid).
+- *La forme, la même pour les sept* : un endroit fermé que tout le monde voit et dont on parle ; la mascotte qui sait l'ouvre ;
+  un petit coin caché, un mot à lire, un souvenir. Jamais obligatoire : deux boutons écrits (faire le geste, continuer), une relance.
+- **Commun : `src/passages.ts`** (et `passages.textes.ts`, lu par `outils/voix/repliques.ts`). `PASSAGES` : une ligne par mascotte
+  (id, souvenir : titre, page de l'album, où chercher, dessin). `saitOuvrir(id)`, `gagnerSouvenir(dire)` (gardé dans le registre
+  de la mascotte, montré en grand). L'album lui garde une place, à la page du lieu : vide, elle dit où chercher.
+  Pour la mascotte suivante : une ligne, ses répliques, et le décor dans son tableau. Rien dans le moteur de l'histoire.
+- *Propre à la scène* : `src/salle-peinte.ts` (la salle, le feu, le souffle, les pierres), `galerie({ trou })` pour percer un
+  tunnel. Le bord percé est en dents de scie : deux rangs de blocs et une dalle au seuil le cachent.
+- *Peindre sur la roche* (`peindre`) : une grille dont chaque point est posé sur la paroi par un rayon ; à rendre commun au
+  deuxième usage.
+- *Pièges* : une lampe sans ombre traverse la roche : la salle se voyait avant le feu, d'où le voile noir (matière Lambert
+  noire : ni les lampes ni l'écho ne l'éclairent). Les lampes du feu existent dès le départ, à zéro : rien ne se recompile
+  quand il prend. Le meuble qu'on montre se place du côté opposé au héros, sinon il est caché derrière lui.
+- *À relire en jeu* : toutes les répliques (PROPOSÉES, sans voix enregistrée). Robot : `HEROS=pistache node outils/jouer-grottes.cjs
+  [--passage non] [--patience]`.
 
 ### Le lien ★ aux fichiers partagés : poids et vitesse (22/12, « la page du pont pèse 26 Mo »)
 

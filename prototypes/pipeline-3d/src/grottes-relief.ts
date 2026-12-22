@@ -113,8 +113,9 @@ export function aZ(chemin: Vector3[], z: number): number {
 /** La sortie du haut : le jour, au bout de la galerie de gauche. */
 export const SORTIE = CHEMINS.sortie[CHEMINS.sortie.length - 1]
 
-/** Une galerie : un tube de roche le long d'un chemin (sol), creusé de bosses ; `rayon(u)` : son rayon le long (0 à 1). */
-export function galerie(chemin: Vector3[], rayon: (u: number) => number, o: { graine?: number; niche?: boolean; teinte?: string } = {}): Mesh {
+/** Une galerie : un tube de roche le long d'un chemin (sol), creusé de bosses ; `rayon(u)` : son rayon le long (0 à 1) ;
+ *  `trou` : une ouverture dans la paroi droite, autour de `z` (une salle s'ouvre là ; ses bords sont à cacher par des pierres). */
+export function galerie(chemin: Vector3[], rayon: (u: number) => number, o: { graine?: number; niche?: boolean; teinte?: string; trou?: { z: number; demi: number; haut: number } } = {}): Mesh {
   const courbe = new CatmullRomCurve3(chemin)
   const L = courbe.getLength(), n = Math.max(8, Math.round(L / 0.22)), m = 24
   const pos = new Float32Array((n + 1) * m * 3), col = new Float32Array((n + 1) * m * 3)
@@ -151,6 +152,11 @@ export function galerie(chemin: Vector3[], rayon: (u: number) => number, o: { gr
   const idx: number[] = []
   for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
     const a = i * m + j, b = i * m + ((j + 1) % m), d = (i + 1) * m + j, e = (i + 1) * m + ((j + 1) % m)
+    if (o.trou) {
+      const t = o.trou, u = (i + 0.5) / n, angle = ((j + 0.5) / m) * Math.PI * 2
+      const milieu = (pos[a * 3 + 1] + pos[b * 3 + 1] + pos[d * 3 + 1] + pos[e * 3 + 1]) / 4 - courbe.getPointAt(u).y
+      if (Math.cos(angle) > 0.3 && Math.abs(courbe.getPointAt(u).z - t.z) < t.demi && milieu > 0.06 && milieu < t.haut) continue
+    }
     idx.push(a, b, d, b, e, d)
   }
   const geo = new BufferGeometry()

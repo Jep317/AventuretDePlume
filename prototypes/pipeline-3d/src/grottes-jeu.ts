@@ -14,6 +14,8 @@
 //   D4 la sortie du haut : l'odeur de mûre, la tache violette sur la corde nouée au crochet, le jour ; Mamie dit au
 //      revoir (PROPOSÉ) et retourne dans le noir ; Plume sort à la lisière. La suite (le sentier jusqu'à la halte) est
 //      celle de la page de la rive est (lot JR) : cette page s'arrête au seuil de la lisière.
+//   D2 bis le brasero froid, juste avant le carrefour : le passage que seul Pistache ouvre (src/passages.ts,
+//      salle-peinte.ts). Les autres le voient, en parlent, et continuent. Hors du moteur, jamais obligatoire.
 // La page ne décide rien : ce qui se touche est ce que le moteur propose ; rien ne désigne la réponse (au doigt rien ne
 // brille ; à la souris, ce qu'on survole s'éclaire un peu). Sans Mamie, Plume n'entre pas (le moteur ne propose pas la
 // galerie) : la bouche ne mène qu'à la cloche.
@@ -40,7 +42,12 @@ import { Maintenir } from './maintenir'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { Personnage } from './personnage'
 import { DELAIS, relancer } from './relance'
+import { cacherBoutons, montrerBoutons } from './boutons'
+import { panneauOuvert, type Dire } from './panneau'
+import { gagnerSouvenir, saitOuvrir } from './passages'
+import { BRASERO, PEINT } from './passages.textes'
 import { octets, rendu } from './rendu'
+import { BONNE_PIERRE } from './salle-peinte'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import { Sautiller, VIF, Vivant, vivre, type FormeSaut } from './vie'
 import { Voix } from './voix'
@@ -233,7 +240,7 @@ const nav = new Navigation()
 R.monde.add(nav.groupe)
 let touche: ((t: Touchable) => void) | null = null
 let pret = false
-const objetLieu = (nom: string): ObjetLieu | undefined => { const o = T.meubles.get(nom); return o && { racine: o.racine, zones: o.fiche.zones } }
+const objetLieu = (nom: string): ObjetLieu | undefined => { if (nom in galerie.salle.objets) return galerie.salle.objets[nom]; const o = T.meubles.get(nom); return o && { racine: o.racine, zones: o.fiche.zones } }
 function attendreToucher(touchables: Touchable[]): Promise<Touchable> {
   const decl: DeclLieu = { lieu: ici, titre: 'Les grottes', vue: VUES.large, plume: [0, 0, 0], touchables }
   nav.montrer(decl, new Set(touchables.map((t) => t.vers)), objetLieu)
@@ -252,16 +259,20 @@ ecrire(R.renderer, M('cloche-des-grottes'), 'inscription', INSCRIPTION, PIERRE, 
 const PLAQUES = ix.defis.get('plaques-du-carrefour')!.versions[VERSION]!.parObjet!
 for (const nom of ['sortie', 'salle']) ecrire(R.renderer, M('carrefour'), nom, PLAQUES[nom], BOIS, 2)
 $('#j-ai-lu').onclick = () => { voix.couper(); const f = aLu; aLu = null; f?.() }
-$('#lire-ensemble').onclick = () => { voix.couper(); void voix.dire('plume', INSCRIPTION, { lireEnsemble: true }) }
-async function lireInscription(): Promise<void> {
-  await lecture.approcher(M('cloche-des-grottes'), 'inscription', INSCRIPTION, PIERRE, 1.4 / VITE)
+let aLire = INSCRIPTION
+$('#lire-ensemble').onclick = () => { voix.couper(); void voix.dire('plume', aLire, { lireEnsemble: true }) }
+async function lirePres(o: Objet, nom: string, texte: string, style: Style, quoi: string): Promise<void> {
+  aLire = texte
+  await lecture.approcher(o, nom, texte, style, 1.4 / VITE)
   await new Promise<void>((r) => (aLu = r))
-  noter('l\'enfant a lu l\'inscription')
+  noter(`l'enfant a lu ${quoi}`)
   await lecture.revenir(1.1 / VITE)
 }
+const lireInscription = () => lirePres(M('cloche-des-grottes'), 'inscription', INSCRIPTION, PIERRE, 'l\'inscription')
 // Relire l'inscription pendant qu'on sonne : un petit bouton sur l'image.
 const relire = $<HTMLButtonElement>('#relire')
-relire.onclick = () => { if (!aLu && sonnerie) { sonnerie.relire() } }
+relire.onclick = () => { if (!aLu) (sonnerie?.relire ?? relireMots)?.() }
+let relireMots: (() => void) | null = null
 
 // ─── La cloche : maintenir la corde, un appui tenu = un coup ─────────────────────────────────────
 const zoneCorde = (() => {
@@ -460,6 +471,12 @@ async function petitsPas(pts: Vector3[]): Promise<void> {
 const devantElle = (u: number) => { const t = le_long(CHEMINS.entree, Math.min(1, u)).t; return Math.atan2(t.x, t.z) }
 
 async function aLEcho(): Promise<void> {
+  if (params.has('brasero')) {                                 // `#brasero` : tout de suite devant le brasero (essai)
+    derouleSuit = true
+    plume.racine.position.copy(le_long(CHEMINS.entree, 0.75).p)
+    mamie.racine.position.copy(surCote(0.79, -0.2))
+    return finDeLEcho()
+  }
   derouleSuit = true
   enEcho = true
   peur = 1
@@ -513,10 +530,114 @@ async function aLEcho(): Promise<void> {
   await parler(PAROLES_ECHO.fin, 'joie')
   cloche2.visible = false
   enEcho = false
+  await finDeLEcho()
+}
+async function finDeLEcho(): Promise<void> {
+  await leBrasero()
   sensCam = null
   const fin = aZ(-10.2)
   await Promise.all([sautiller(mamie, leLong('entree', 0.83, fin + 0.01, -0.1, 6), 0.3), sautiller(plume, leLong('entree', 0.77, fin - 0.05, 0.05, 6), 0.3)])
   suivre = false
+}
+// ─── D2 bis : le brasero froid et la salle peinte (le passage de Pistache) ───────────────────────────────────────
+const SALLE = galerie.salle
+const MOTS = VERSION === 'P5' ? PEINT.long : PEINT.court
+const PEINTURE: Style = { matiere: 'pierre', ecriture: 'imprimerie' }
+ecrire(R.renderer, SALLE.stele, 'mots', MOTS, PEINTURE, 3)
+const VUES_SALLE = {
+  brasero: [0.1, 1.45, 1.0, -0.1, 0.72, -1.2],
+  entree: [0.15, 1.5, -1.45, 0, 1.05, -4.2],
+  dessins: [0, 1.5, -2.15, 0, 1.42, -4.7],
+  pierres: [0, 1.15, -1.7, 0, 0.66, -3.7],
+}
+const voirSalle = (v: keyof typeof VUES_SALLE, duree = 1.4) => cam.aller(SALLE.vue(VUES_SALLE[v]), duree / VITE, { brute: true })
+const direPanneau: Dire = Object.assign((qui: string, texte: string) => voix.dire(qui, texte, {}), { couper: () => voix.couper() })
+async function leBrasero(): Promise<void> {
+  suivre = false
+  halte = -1
+  void voirSalle('brasero', 1.8)
+  await Promise.all([sautiller(plume, [SALLE.point(0.55, -0.15)], 0.3), sautiller(mamie, [SALLE.point(-1.0, -0.1)], 0.3)])
+  tourner(plume, SALLE.point(-0.42, -1.22))
+  tourner(mamie, plume.racine.position)
+  await dire(BRASERO.vu.qui, BRASERO.vu.texte, 'pencher')
+  if (!saitOuvrir('brasero')) {
+    await dire(BRASERO.attend.qui, BRASERO.attend.texte)
+    noter('le brasero reste froid')
+  } else {
+    await dire(BRASERO.demande.qui, BRASERO.demande.texte)
+    if (await veutSouffler()) await laSallePeinte()
+    else noter('le brasero : on continue')
+  }
+  await dire(BRASERO.suite.qui, BRASERO.suite.texte)
+  suivre = true
+}
+/** Deux boutons écrits, ou toucher le brasero. */
+async function veutSouffler(): Promise<boolean> {
+  const boutons = montrerBoutons([{ id: 'souffler', texte: 'Souffler une flamme' }, { id: 'continuer', texte: 'Continuer le chemin' }])
+  const image = attendreToucher([{ vers: 'passage:brasero', objets: ['brasero#tout'] }])
+  const choix = Promise.race([boutons, image.then(() => 'souffler')])
+  relancer(choix, [{ apres: DELAIS[0], dire: () => dire(BRASERO.relance.qui, BRASERO.relance.texte) }], () => !$('#bulle').hidden)
+  const c = await choix
+  cacherBoutons()
+  nav.cacher(); pret = false; touche = null
+  return c === 'souffler'
+}
+async function laSallePeinte(): Promise<void> {
+  const g = gens.get('plume')!
+  void dire(BRASERO.pret.qui, BRASERO.pret.texte, 'pencher')
+  await sautiller(plume, [SALLE.point(0.4, -0.6)], 0.25)
+  lacets.set(plume, Math.atan2(SALLE.point(-0.42, -1.22).x - plume.racine.position.x, SALLE.point(-0.42, -1.22).z - plume.racine.position.z))
+  while (!$('#bulle').hidden) await attendre(0.1)
+  g.vie.tenir('accroupir', 0.35, 0.3)
+  await attendre(0.5)
+  g.vie.tenir('accroupir', 0, 0.12)
+  if (!params.has('muet')) jouerSon('pschit')
+  plume.racine.updateMatrixWorld(true)
+  SALLE.souffler(tete(plume).add(new Vector3(Math.sin(plume.racine.rotation.y), 0, Math.cos(plume.racine.rotation.y)).multiplyScalar(0.27)))
+  noter('la flamme allume le brasero : la salle peinte apparaît')
+  await attendre(1.6)
+  void g.vie.jouer('joie')
+  await attendre(0.8)
+  void voirSalle('entree', 2.2)
+  await dire(BRASERO.dessins.qui, BRASERO.dessins.texte, 'sursauter')
+  await Promise.all([sautiller(plume, [SALLE.point(0.4, -1.15), SALLE.point(0.55, -1.9), SALLE.point(1.05, -3.0)], 0.3), (async () => { await attendre(0.9); await sautiller(mamie, [SALLE.point(0.1, -0.5), SALLE.point(0.32, -1.2), SALLE.point(-0.2, -2.0), SALLE.point(-1.05, -2.95)], 0.3) })()])
+  tourner(plume, SALLE.point(0, -4)); tourner(mamie, SALLE.point(0, -4))
+  await dire(BRASERO.salle.qui, BRASERO.salle.texte, 'ecouter')
+  await voirSalle('dessins', 1.6)
+  await dire(BRASERO.dragon.qui, BRASERO.dragon.texte, 'montrerR')
+  await dire(BRASERO.mots.qui, BRASERO.mots.texte, 'pencher')
+  const lireMots = () => lirePres(SALLE.stele, 'mots', MOTS, PEINTURE, 'les mots peints')
+  await voirSalle('pierres', 1.2)
+  await lireMots()
+  await dire(BRASERO.consigne.qui, BRASERO.consigne.texte)
+  relire.textContent = '📜 Les mots'
+  for (let rates = 0; ; ) {
+    let enLecture = false
+    relireMots = () => { if (!pret) return; pret = false; enLecture = true; void lireMots().then(() => { pret = true; enLecture = false }) }
+    relire.hidden = false
+    const attente = attendreToucher(SALLE.pierres.map((id) => ({ vers: 'pierre:' + id, objets: [`pierre.${id}#tout`] })))
+    relancer(attente, DELAIS.map((apres) => ({ apres, dire: () => dire(BRASERO.relancePierres.qui, BRASERO.relancePierres.texte) })), () => enLecture || !$('#bulle').hidden)
+    const id = (await attente).vers.slice(7)
+    relireMots = null
+    relire.hidden = true
+    noter(`la pierre ${id}`)
+    if (id === BONNE_PIERRE) break
+    rates++
+    void gens.get(MAMIE)!.vie.jouer('non')
+    await dire(BRASERO.relis.qui, BRASERO.relis.texte, 'non')
+    if (rates % 2 === 0) await lireMots()                     // deux erreurs : on relit ensemble, de près
+  }
+  if (!params.has('muet')) jouerSon('scintille')
+  SALLE.donner(BONNE_PIERRE, plume.racine.position.clone().setY(plume.racine.position.y + 0.5))
+  void g.vie.jouer('joie')
+  await attendre(1.4)
+  await dire(BRASERO.trouve.qui, BRASERO.trouve.texte, 'saluer')
+  await gagnerSouvenir(direPanneau)
+  noter('le souvenir est rapporté')
+  void voirSalle('entree', 1.0)
+  void attendre(1.9).then(() => voirSalle('brasero', 1.2))
+  await Promise.all([sautiller(mamie, [SALLE.point(-0.2, -2.0), SALLE.point(0.32, -1.2), SALLE.point(-0.3, 0.0), SALLE.point(-1.0, -0.1)], 0.3), (async () => { await attendre(0.8); await sautiller(plume, [SALLE.point(0.55, -1.9), SALLE.point(0.4, -1.15), SALLE.point(0.55, -0.15)], 0.3) })()])
+  tourner(mamie, plume.racine.position)
 }
 const aZ = (z: number) => { let best = 0, d = Infinity; for (let i = 0; i <= 200; i++) { const e = Math.abs(le_long(CHEMINS.entree, i / 200).p.z - z); if (e < d) { d = e; best = i / 200 } } return best }
 async function derouler(): Promise<void> {
@@ -657,7 +778,7 @@ async function directALEcho(): Promise<void> {
 }
 async function partie(): Promise<void> {
   ambiance('grottes.entree')
-  if (params.has('echo')) return directALEcho()
+  if (params.has('echo') || params.has('brasero')) return directALEcho()
   plume.racine.position.copy(auSol(4.6, 8.4))
   cam.poser(VUES.arrivee)
   await fondu(0)
@@ -830,6 +951,7 @@ window.grottes = {
     ici, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, pret, ouverts: nav.ouverts.map((t) => t.vers), avec: etat.avec ?? null,
     corde: etat.faits['galerie.corde-guide'], deroule, coups, sonne: !!sonnerie, rouleau: M('rouleau').racine.visible, mamie: mamie.racine.visible,
     sait: [...etat.sait], joues: { ...etat.joues }, enCours: etat.enCours?.moment ?? null, lecture: !$('#lecture-pres').hidden,
+    panneau: panneauOuvert(), feu: SALLE.feu,
     echo: ecouter ? halte : null, peur, flaques, tintements, haltes: HALTES.length,
     bulle: $('#bulle').hidden ? null : $('#dit').textContent, fin: !$('#fin').hidden, noir, journal: [...journal],
     evenements: etat.journal.flatMap((j) => j.evenements.map((v) => v.id)),
