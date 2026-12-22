@@ -805,7 +805,7 @@ function annexesATrouver(o: { vers: Set<string>; plus: Touchable[] }): { vers: S
   const w = waiting(H, etat, seance.ctx)
   if (panier().length && (!etat.enCours || w?.pas.t === 'choix')) for (const id of decor?.gens.keys() ?? []) if (aUnGout(id) && !pris(id) && !emprunte(id)) { plus(`annexe:offrir:${id}`, `perso:${id}`); o.plus.at(-1)!.devant = true }
   if (etat.lieu === 'port.bout-du-quai' && !etat.enCours) plus('annexe:machine', 'machine')
-  // Hector passe devant la porte de l'auberge (dormir) : `devant` ; Milo est derrière les bras du poteau, qui gardent le doigt.
+  // Hector est devant la porte de l'auberge (dormir) : `devant`.
   if (ardoiseOuverte() && aTable.size) {
     for (const id of aTable) if (!pris(id)) { plus(`annexe:table:${id}`, `perso:${id}`); if (id === 'hector') o.plus.at(-1)!.devant = true }
     plus('annexe:ardoise', 'auberge.ardoise')
@@ -1604,11 +1604,12 @@ async function offrirA(n: number, qui: string, autre?: string): Promise<'offert'
   return r
 }
 
-// L'auberge de la place : la table, l'ardoise (devant son mur de gauche ; à droite, c'est le théâtre).
-const A_TABLE: Record<string, [number, number, number]> = { hector: [-0.5, -2.95, 1.35], milo: [0.92, -2.75, -1.3] }
-const LARGE_FONTAINE = [new Vector3(1.9, 0, -0.1), new Vector3(1.6, 0, -1.0)]          // entre la fontaine et les fleurs
-/** De la porte du théâtre à la table, pour Hector : au large des fleurs et de la fontaine, et derrière la table. */
-const HECTOR_A_TABLE = [new Vector3(2.05, 0, -1.3), new Vector3(1.45, 0, -1.6), new Vector3(1.4, 0, -2.6), new Vector3(0.95, 0, -3.35), new Vector3(-0.35, 0, -3.4)]
+// L'auberge de la place : la table et l'ardoise, à gauche de sa porte. Vues du plan large, elles sont à droite de la
+// fontaine (qui cache ce qui est derrière elle, x < 1,2) et laissent la porte libre : Milo s'assoit à gauche.
+const A_TABLE: Record<string, [number, number, number]> = { hector: [2.22, -2.85, -1.35], milo: [0.78, -2.65, 1.3] }
+const LARGE_FONTAINE = [new Vector3(1.9, 0, -0.1), new Vector3(2.2, 0, -1.2)]
+/** De la porte du théâtre à la table, pour Hector : devant Lucien et les tonneaux. */
+const HECTOR_A_TABLE = [new Vector3(5.0, 0, -2.55), new Vector3(3.4, 0, -2.55), new Vector3(2.85, 0, -2.9)]
 /** Qui est assis à la table de l'auberge. */
 const aTable = new Set<string>()
 /** Quelqu'un de la rue venu ici pour un jeu (il ne se touche que pour ce jeu). */
@@ -1636,11 +1637,11 @@ function preter(id: string, ou?: Vector3, l?: number): void {
   d.gens.set(id, g)
 }
 async function allerALaTable(n: number): Promise<void> {
-  const ou = new Vector3(0.98, 0, -2.02), de = plume.racine.position.clone().setY(0)
-  void cam.aller([-1.35, 1.25, -0.2, 0.2, 0.55, -2.8], 1.4)
+  const ou = new Vector3(2.5, 0, -2.05), de = plume.racine.position.clone().setY(0)
+  void cam.aller([1.25, 1.2, 0.2, 1.55, 0.6, -2.8], 1.4)
   await sautiller(jalonner([de, ...LARGE_FONTAINE, ou], 0.45))
   encore(n)
-  lacet = Math.atan2(0.2 - ou.x, -2.85 - ou.z)
+  lacet = Math.atan2(1.5 - ou.x, -2.75 - ou.z)
 }
 /** De la table à sa place dans le plan large, au large de la fontaine. */
 async function quitterLaTable(n: number): Promise<void> {
@@ -1694,13 +1695,13 @@ async function jouerLArdoise(n: number): Promise<void> {
     ecrire: async (m) => {
       menuMontre = ecrit(m)
       plat?.removeFromParent()
-      await cam.aller([0.15, 1.25, -1.95, 0.2, 0.68, -3.6], 1.0)
+      await cam.aller([1.2, 1.25, -2.0, 1.25, 0.68, -3.65], 1.0)
       ecrireMenu(m)
       await attendre(2.6)
     },
     servir: async (m) => {
       const g = await dresser(m), y = g.position.y
-      void cam.aller([-0.95, 1.35, -0.75, 0.2, 0.66, -2.9], 1.0)
+      void cam.aller([1.25, 1.35, -0.35, 1.5, 0.66, -2.8], 1.0)
       await volants.animer(0.7, (u) => { g.scale.setScalar(1.45 * Math.max(0.01, 1 - (1 - u) ** 3)); g.position.y = y + 0.25 * (1 - u) ** 2 })
     },
     gouter: async (qui) => {
