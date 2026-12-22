@@ -795,7 +795,7 @@ const decorDe = (nom: string): ObjetLieu | undefined => {
 const VERS_POSTE = 'village.place'          // le chemin du quai qui monte au village, où est la poste
 let touche: ((t: Touchable) => void) | null = null
 
-/** L'enfant touche le panneau ou la rue ; Plume y va en petits sauts ; fondu. */
+/** L'enfant touche le panneau ou la rue ; Plume y va en voletant ; fondu. */
 async function versLaPoste(n: number): Promise<void> {
   etape = 'chemin'
   P.humeur = { content: 1 }
@@ -812,7 +812,8 @@ async function versLaPoste(n: number): Promise<void> {
   etape = 'depart'
   noter("l'enfant a touché le chemin de la poste")
   P.regard = () => plume.racine.position.clone().add(new Vector3(2, 0.6, 0))
-  await deplacer(P, { s: enRoute(cheminDe(t, plume.racine.position), plume, viePlume, { vole: true, f: PETIT, pause: 0.08 }), t: 0 })
+  // Elle passe entre le poteau et les paniers en voletant, pour aller vite (Jérémie, 22/12) ; sans ailes, des sauts vifs.
+  await deplacer(P, { s: enRoute(cheminDe(t, plume.racine.position, 0.45), plume, viePlume, { vole: true, maniere: 'voleter', bas: 0.45 }), t: 0 })
   encore(n)
   await fondu(1)
   encore(n)
