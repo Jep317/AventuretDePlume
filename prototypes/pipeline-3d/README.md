@@ -2879,6 +2879,9 @@ abime] [--pomme 0] [--erreur] [--taille 915x412 --doigt]`. Aperçus hors app : `
 - Ensemble (22/12) : `"cache": "<nom>"` au lieu de `true` fait s'effacer d'un coup tous les objets qui portent ce nom
   (`Masque.preparer` : une liste dans la liste). La rue : une seule maison d'en face s'effaçait, sa voisine bouchait
   encore un tiers de l'image ; toute la rangée s'efface maintenant dès que l'une gêne.
+- Ce qui reste (22/12) : `"bas": 0.36` laisse voir le bas de la maison effacée, coupée à hauteur de genou avec son
+  plancher (src/bas.ts, `Masque.laisser`) ; sans lui, la rangée effacée laissait une pelouse vide. Effacer une maison
+  montre aussi ce qui était caché DEDANS : un arbre de la place y était planté, on l'a sorti.
 - On n'ajoute un objet à la liste que s'il gêne VRAIMENT à une vue qu'on joue (on le voit en jouant, pas en
   théorie) ; jamais le sujet du tableau, ce sur quoi on marche, ni ce qui se touche. Si un objet gêne une seule vue,
   préférer d'abord déplacer la caméra de cette vue.

@@ -117,6 +117,7 @@ import { Personnage, Piece, type FichePiece } from './personnage'
 import { avance, enRoute, sEnvole, type Trajet } from './envolee'
 import { Sautiller, tourner, VIF, Vivant, vivre } from './vie'
 import { monterVie, type VieDuVillage } from './place-vie'
+import { basDeMaison } from './bas'
 import { Masque } from './masque'
 import { farcesOuvertes, jouerSon, lireFarces, monterFarces, UTILES, type Farces } from './farces'
 import { ANIMS_PORT } from './port-farces'
@@ -1950,6 +1951,7 @@ async function arriver(n: number, lieu: string, depuis: string | null): Promise<
   poserPlume(fin, decl.plume[2])
   // Seul ce que les fichiers de décor désignent (`"cache": true` : les maisons d'en face dans la rue) s'efface quand
   // il est devant la caméra (src/masque.ts) ; tout le reste reste toujours visible (Jérémie, 21/12 : au cas par cas).
+  for (const { d: x, o } of [...decors.values()].flatMap((x) => x.poses)) if (x.cache && x.bas) masque.laisser(o.racine, () => basDeMaison(o.racine, x.bas!))
   masque.preparer([...decors.values()].filter((x) => x.groupe.visible && !x.interieur).flatMap((x) => cachablesDecor(x.poses)))
   noter(`→ ${lieu} (jour ${etat.jour}, ${etat.moment})`)
 }
