@@ -3,12 +3,13 @@
 // au loin, les grands arbres, le sous-bois (fougères, buissons, bois mort, cailloux), la Grande Lanterne au fond. Rien
 // ici ne connaît l'histoire ni les boutons d'une page : la page dit seulement les états (`habitee`, `voieB`).
 import { Color, Fog, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Vector3, type DirectionalLight, type Object3D } from 'three'
+import { cheminDoux } from './chemins'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
 import { nature } from './details'
 import { Eau, coulerTout } from './eau'
 import { lueurGrandeLanterne } from './grande-lanterne'
-import { hexton } from './matieres'
-import { BUTTE, CHEMIN, JARDIN, LAC, LARGEUR_RUISSEAU, PASSERELLE, POINTS_RUISSEAU, SOMMET, VASQUES, rayonLac, distLigne, hautChemin, hauteur, sommet, surChemin, surPiste, surRuisseau, teinte, vueDuJardin } from './murmures-relief'
+import { hexton, ton } from './matieres'
+import { BUTTE, CHEMIN, JARDIN, LAC, LARGEUR_RUISSEAU, PASSERELLE, POINTS_RUISSEAU, SOMMET, VASQUES, rayonLac, distLigne, hautChemin, hauteur, sommet, surChemin, surPiste, terreBattue, surRuisseau, teinte, vueDuJardin } from './murmures-relief'
 import { varier } from './arbres'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
 import type { Rendu } from './rendu'
@@ -71,7 +72,7 @@ export async function monterMurmures(R: Rendu, res: Ressources, png: (c: string)
   const FIN = { x0: -34, x1: 30, z0: -58, z1: 26, pas: 0.45 }
   const MOYEN = { x0: -150, x1: 60, z0: -120, z1: 70, pas: 1.6, trou: [-33, 29, -57, 25] as [number, number, number, number] }
   const LARGE = { x0: -380, x1: 340, z0: -360, z1: 260, pas: 5, trou: [-149, 59, -119, 69] as [number, number, number, number] }
-  R.monde.add(terrain(hauteur, teinte, FIN), terrain(hauteur, teinte, MOYEN), terrain(hauteur, teinte, LARGE))
+  R.monde.add(cheminDoux(terrain(hauteur, (x, y, z, p, b) => teinte(x, y, z, p, b, false), FIN), terreBattue, [ton('terre', 1.9), ton('terre', 2.35)], FIN), terrain(hauteur, teinte, MOYEN), terrain(hauteur, teinte, LARGE))
   const hMoyen = surMaillage(hauteur, MOYEN), hLarge = surMaillage(hauteur, LARGE)
   const dessine = (x: number, z: number) => (x > -33 && x < 29 && z > -57 && z < 25 ? hauteur(x, z) : x > -149 && x < 59 && z > -119 && z < 69 ? hMoyen(x, z) : hLarge(x, z))
   const mer = new Mesh(new PlaneGeometry(1800, 1800), new MeshStandardMaterial({ color: '#4E9CC2', roughness: 0.35 }))

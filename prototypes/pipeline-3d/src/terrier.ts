@@ -2,7 +2,8 @@
 // au bout un terrier où quelqu'un range ses trésors. Le décor seulement ; qui parle et quand est dans passage-piste.ts.
 //   - `monterPiste` : dans la forêt, vue par tout le monde ; les fougères cachent l'entrée, elles s'écartent ;
 //   - `monterTerrier` : une petite chambre ronde sous la terre, à part.
-import { BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CatmullRomCurve3, CircleGeometry, Color, ConeGeometry, CylinderGeometry, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3, type Material, type Object3D } from 'three'
+import { BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CatmullRomCurve3, CircleGeometry, Color, ConeGeometry, CylinderGeometry, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3, type Material, type Object3D, Raycaster } from 'three'
+import { cheminDoux } from './chemins'
 import { alea, bloc, Don, lisse, mat, pose } from './coin-formes'
 import { Lueur } from './lueur'
 import { hexton, nappe, ton } from './matieres'
@@ -138,7 +139,10 @@ export function monterTerrier(): Coin {
   voute.computeVertexNormals()
   const mur = new Mesh(voute, new MeshStandardMaterial({ vertexColors: true, roughness: 1, side: BackSide, flatShading: true }))
   groupe.add(mur)
-  const sol = terrain(h, (x, _y, z, _p, b) => (Math.hypot(x - 1.7, z + 0.7) < 0.95 ? nappe('herbe', b, 1.2, 1.9) : nappe('terre', b, 1.9, 2.6)), { x0: -3.3, x1: 3.3, z0: -4.2, z1: 4.2, pas: 0.3 })
+  // Le tapis de mousse sous le lit : posé comme un chemin (un bord doux), un peu ondulé.
+  const Z = { x0: -3.3, x1: 3.3, z0: -4.2, z1: 4.2, pas: 0.3 }
+  const mousseLa = (x: number, z: number) => Math.hypot(x - 1.7, z + 0.7) < 0.98 + 0.06 * Math.sin(Math.atan2(z + 0.7, x - 1.7) * 5)
+  const sol = cheminDoux(terrain(h, (_x, _y, _z, _p, b) => nappe('terre', b, 1.9, 2.6), Z), mousseLa, [ton('herbe', 1.3), ton('herbe', 1.6)], Z, 0.05)
   groupe.add(sol)
 
   // Des racines qui descendent, des pierres prises dans la terre.
@@ -168,12 +172,17 @@ export function monterTerrier(): Coin {
   // Le lit de mousse et de feuilles, et son oreiller.
   const lit = pose(groupe, bloc(0.7, 9, 2), mat('herbe', 1.7), 1.75, 0.12, -0.75)
   lit.scale.set(1.05, 0.3, 0.8)
+  lit.updateMatrixWorld(true)
+  const versLit = new Raycaster(), surLit = (x: number, z: number) => { versLit.set(V(x, 2, z), V(0, -1, 0)); return versLit.intersectObject(lit)[0] }
   const feuilles = [lisse(hexton('toit', 2.2)), lisse(hexton('fleur', 1)), lisse(hexton('terre', 2.4))]
   for (let i = 0; i < 26; i++) {
     const a = alea(i, 1) * 6.28, r = Math.sqrt(alea(i, 2)) * 0.62, dansLeLit = i < 17
     const x = dansLeLit ? 1.75 + Math.cos(a) * r : -2.2 + alea(i, 5) * 4, z = dansLeLit ? -0.75 + Math.sin(a) * r * 0.75 : 1.2 + alea(i, 6) * 1.4
-    const f = pose(groupe, new CircleGeometry(0.07, 5), feuilles[i % 3], x, dansLeLit ? 0.43 - r * r * 0.22 : h(x, z) + 0.02, z)
-    f.rotation.set(-Math.PI / 2 + (alea(i, 3) - 0.5) * 0.5, 0, a)
+    // Chaque feuille se couche sur la facette du lit qu'elle touche (sinon la mousse la traverse).
+    const t = dansLeLit ? surLit(x, z) : undefined
+    const f = pose(groupe, new CircleGeometry(dansLeLit ? 0.055 : 0.07, 5), feuilles[i % 3], x, t ? t.point.y + 0.012 : h(x, z) + 0.02, z)
+    if (t) { f.quaternion.setFromUnitVectors(V(0, 0, 1), t.face!.normal.clone().divide(lit.scale).normalize()); f.rotateZ(a) }
+    else f.rotation.set(-Math.PI / 2 + (alea(i, 3) - 0.5) * 0.5, 0, a)
     f.scale.y = 1.6
   }
 

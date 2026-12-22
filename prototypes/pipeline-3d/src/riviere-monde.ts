@@ -2,14 +2,15 @@
 // (pont.ts, lot PF) : le terrain de près et au loin, la mer, la rivière qui coule (rapides, écume derrière les piles),
 // les rochers, les arbres (copies des modèles du décor), les forêts lointaines, la lanterne du Grand Sapin, et le
 // petit train qui s'arrête avant le pont cassé ou le traverse réparé. Sorti de riviere.ts au deuxième usage (21/12).
+import { cheminDoux } from './chemins'
 import { varier } from './arbres'
 import { CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, Vector3, type Object3D } from 'three'
 import { Eau, coulerTout } from './eau'
 import { Lueur } from './lueur'
-import { hexton } from './matieres'
+import { hexton, ton } from './matieres'
 import { nature as details } from './details'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
-import { centre, devantRocher, EAU, hauteur, largeur, MER, niveau, RAPIDES, SOMMET, SOURCE_Z, surChemin, surNu, surReplat, surSentierGrottes, teinte, VOIE_Z } from './riviere-relief'
+import { centre, devantRocher, EAU, hauteur, largeur, MER, niveau, RAPIDES, SOMMET, SOURCE_Z, surChemin, surNu, surReplat, surSentierGrottes, teinte, terreBattue, VOIE_Z } from './riviere-relief'
 import { surSentierBerge } from './berge-relief'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
@@ -40,7 +41,8 @@ export interface MondeRiviere {
 /** Monte le monde de la rive ouest autour des meubles du décor (`M` : un meuble par son id). */
 export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere {
   // ─── Le terrain, de près et au loin, et la mer ──────────────────────────────────────────────────
-  R.monde.add(terrain(hauteur, teinte, { x0: -36, x1: 36, z0: -42, z1: 30, pas: 0.5 }))
+  const PRES = { x0: -36, x1: 36, z0: -42, z1: 30, pas: 0.5 }
+  R.monde.add(cheminDoux(terrain(hauteur, (x, y, z, p, b) => teinte(x, y, z, p, b, false), PRES), terreBattue, [ton('terre', 2.2), ton('terre', 2.6)], PRES))
   R.monde.add(terrain(hauteur, teinte, { x0: -300, x1: 300, z0: -300, z1: 160, pas: 5, trou: [-35, 35, -41, 29] }))
   const mer = new Mesh(new PlaneGeometry(1400, 1400), new MeshStandardMaterial({ color: '#4E9CC2', roughness: 0.35 }))
   mer.rotation.x = -Math.PI / 2

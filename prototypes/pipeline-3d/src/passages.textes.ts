@@ -77,7 +77,7 @@ export const ROCHER = {
   encore: d('plume', 'Le sentier est ouvert, maintenant. C’est moi qui ai poussé !', 'joie'),
 }
 /** Peint sur le panneau de la cascade (lu par l'enfant). */
-export const PANNEAU_CASCADE = { court: 'Prends la fleur, pas la feuille.', long: 'Prends la fleur, mais laisse la feuille et la plume.' }
+export const PANNEAU_CASCADE = { court: 'Prends la fleur rouge.', long: 'Prends la fleur, mais laisse la feuille et la plume.' }
 /** Rubis : l'horloge à oiseau de la poste, dont l'oiseau ne chante plus, et sa petite chambre. */
 export const HORLOGE = {
   // Tout le monde.

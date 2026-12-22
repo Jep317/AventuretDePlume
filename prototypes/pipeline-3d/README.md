@@ -3145,6 +3145,13 @@ Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&mach
 - *Pièges* : la fougère commune est basse et étalée, elle ne cache rien : une grande fougère faite dans le code (`fougere`).
   Un objet qui n'a pas de matière (un numéro négatif dans une liste) se dessine tout blanc, sans erreur. Pour un robot, « aucun
   bouton » veut dire aucun bouton du passage : la page peut montrer les siens.
+- **Commun : `src/chemins.ts`, `cheminDoux(terrain, sur, tons, zone)`** (Jérémie : « pas très beau le sentier ») : peint triangle par
+  triangle, un sentier étroit a des bords en dents de scie. Un masque adouci dit où est la terre, le terrain garde ses facettes.
+  La `teinte` du lieu ne peint alors plus le chemin (`avecChemins = false`). Fait : la rive ouest et le pont, la cascade, la forêt, la
+  mousse du terrier. À faire de la même façon quand on y touche : la halte, l'observatoire, l'alpage, l'entrée des grottes.
+- *Un battant qui s'ouvre* (trappe, porte) : regarder l'image OUVERTE, pas seulement fermée. Celui du quai traversait la machine ; il
+  s'ouvre du côté libre. Une lueur (toujours face à la caméra) se pose au ras de sa source, sinon elle tache ce qui est derrière.
+- *L'écrit court* des passages : une seule consigne, positive (« pas la feuille » retiré) ; la version longue garde « mais laisse… ».
 - *À relire en jeu* : toutes les répliques et les trois écrits (PROPOSÉS, sans voix enregistrée).
 
 ### Le lien ★ aux fichiers partagés : poids et vitesse (22/12, « la page du pont pèse 26 Mo »)

@@ -130,15 +130,15 @@ export function monterMachine(ou: Group, o: { en: [number, number]; lacet: numbe
   trou.position.y = 0.004
   T.add(trou)
   const lueurTrou = new Lueur('#FFC877', 0.42)
-  lueurTrou.o.position.y = 0.3
+  lueurTrou.o.position.set(0, 0.06, 0.05)          // au ras du trou : plus haut, elle ferait une tache sur la machine
   lueurTrou.o.visible = false
   T.add(lueurTrou.o)
-  // le battant tourne autour du bord du fond
+  // le battant tourne autour du bord gauche, loin de la machine : ouvert vers le fond, il la traversait et la cachait
   const battant = new Group()
-  battant.position.set(0, 0.012, -l / 2)
-  for (let i = 0; i < 4; i++) pose(battant, new BoxGeometry(L / 4 - 0.006, 0.018, l - 0.01), mat('planche', 0.9 + (i % 2) * 0.35), -L / 2 + (i + 0.5) * (L / 4), 0.002, l / 2)
-  for (const z of [0.1, 0.4]) pose(battant, new BoxGeometry(L - 0.04, 0.006, 0.035), fer, 0, 0.014, z)
-  const anneau = pose(battant, new TorusGeometry(0.04, 0.007, 6, 16), fer, 0, 0.02, 0.27)
+  battant.position.set(-L / 2, 0.012, 0)
+  for (let i = 0; i < 4; i++) pose(battant, new BoxGeometry(L / 4 - 0.006, 0.018, l - 0.01), mat('planche', 0.9 + (i % 2) * 0.35), (i + 0.5) * (L / 4), 0.002, 0)
+  for (const z of [-0.14, 0.16]) pose(battant, new BoxGeometry(L - 0.04, 0.006, 0.035), fer, L / 2, 0.014, z)
+  const anneau = pose(battant, new TorusGeometry(0.04, 0.007, 6, 16), fer, L - 0.09, 0.02, 0)
   anneau.rotation.x = -Math.PI / 2 + 0.15
   T.add(battant)
 
@@ -164,7 +164,7 @@ export function monterMachine(ou: Group, o: { en: [number, number]; lacet: numbe
       verre.emissiveIntensity = 1.5 * marche
       halo.o.visible = ouverture > 0.05          // au repos, rien ne luit sur le quai
       halo.o.scale.setScalar(Math.max(0.01, ouverture * (0.95 + 0.05 * Math.sin(t * 9))))
-      battant.rotation.x = -1.9 * ouverture
+      battant.rotation.z = 1.85 * ouverture
       lueurTrou.o.visible = ouverture > 0.05
       lueurTrou.o.scale.setScalar(Math.max(0.01, ouverture))
       if (main) {

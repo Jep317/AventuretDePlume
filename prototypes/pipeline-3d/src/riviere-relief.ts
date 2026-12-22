@@ -149,8 +149,14 @@ export function hauteur(x: number, z: number): number {
   return retoucherBerge(x, z, Math.min(s, berge), n)     // la berge aux saules et le débarcadère (lot RS)
 }
 
+const surUnChemin = (x: number, z: number): boolean => surChemin(x, z) || surSentierBerge(x, z) || surSentierGrottes(x, z) || surSentierCascade(x, z)
+/** Là où la terre des chemins se voit (chemins.ts) : ni dans l'eau, ni sur les galets de la rive. */
+export function terreBattue(x: number, z: number): boolean {
+  return surUnChemin(x, z) && !(Math.abs(x - centre(z)) < largeur(z) / 2 + 1.2 && hauteur(x, z) < niveau(z) + 0.4)
+}
+
 /** Les couleurs du terrain (charte des matières, README § 9 : nappes douces prises dans la palette, comme aux grottes). */
-export function teinte(x: number, y: number, z: number, p: number, b: number): Color {
+export function teinte(x: number, y: number, z: number, p: number, b: number, avecChemins = true): Color {
   const c = centre(z), d = Math.abs(x - c), n = niveau(z)
   const large = bruit(x + 40, z - 13, 7)                                                 // de grandes taches (7 m)
   if (y < MER + 0.6 && z > 25) return lointain(nappe('sable', b, 1.5, 2.5), Math.hypot(x, z))   // la plage, vers la mer
@@ -159,7 +165,7 @@ export function teinte(x: number, y: number, z: number, p: number, b: number): C
   let k: Color
   if (y > 46) k = p > 1.6 ? ton('pierre', 2.2) : nappe('neige', large, 2, 3)              // la neige
   else if (y > 28) k = nappe('pierre', large, 1, 2)                                       // la roche
-  else if (surChemin(x, z) || surSentierBerge(x, z) || surSentierGrottes(x, z) || surSentierCascade(x, z)) k = nappe('terre', b, 2.2, 2.8)      // les chemins : un ton de terre
+  else if (avecChemins && surUnChemin(x, z)) k = nappe('terre', b, 2.2, 2.8)      // les chemins : un ton de terre
   else {
     // herbe, terre puis pierre selon la pente ; en hauteur, l'herbe fonce d'un demi-ton ; les berges nues près de l'eau
     const pres = d < largeur(z) / 2 + 4 ? 0.25 : 0

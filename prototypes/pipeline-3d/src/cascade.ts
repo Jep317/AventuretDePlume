@@ -3,11 +3,12 @@
 //   - `monterRocher` : sur la rive du moulin (la page du pont), vu par tout le monde ; il roule quand Gribouille pousse ;
 //   - `monterCascade` : une clairière à part, au creux des rochers.
 import { BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DodecahedronGeometry, DoubleSide, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, RingGeometry, Shape, ShapeGeometry, SphereGeometry, SRGBColorSpace, Vector3, type Material } from 'three'
+import { cheminDoux } from './chemins'
 import { foret } from './arbres'
 import { alea, bloc, Don, lisse, mat, pose, toile } from './coin-formes'
 import { nature } from './details'
 import { coulerTout, Eau } from './eau'
-import { hexton, nappe, pente, type Famille } from './matieres'
+import { hexton, nappe, pente, ton, type Famille } from './matieres'
 import type { ObjetLieu } from './navigation'
 import { etiquettes, type Coin } from './passage-coin'
 import { bruit, doux, rochers, semer, terrain, touffes, type Hauteur } from './relief'
@@ -85,9 +86,14 @@ const sousBois = () => toile(256, 314, (g) => {
   const d = g.createRadialGradient(128, 118, 12, 128, 140, 190)
   d.addColorStop(0, '#EAF6DC'); d.addColorStop(0.28, hexton('herbe', 3)); d.addColorStop(0.62, hexton('feuillage', 1)); d.addColorStop(1, '#16261A')
   g.fillStyle = d; g.fillRect(0, 0, 256, 314)
-  g.fillStyle = '#F2FAFC'; g.fillRect(118, 82, 22, 58)
-  g.fillStyle = hexton('eau', 3); for (const x of [122, 129, 135]) g.fillRect(x, 82, 2, 58)
-  g.fillStyle = hexton('terre', 2.6); g.beginPath(); g.moveTo(40, 314); g.quadraticCurveTo(150, 220, 116, 150); g.lineTo(132, 150); g.quadraticCurveTo(196, 220, 212, 314); g.fill()
+  // La chute au loin : un voile blanc qui s'élargit et se perd dans la brume du bas.
+  const c = g.createLinearGradient(0, 78, 0, 150)
+  c.addColorStop(0, 'rgba(244,251,253,0.95)'); c.addColorStop(0.7, 'rgba(226,243,249,0.9)'); c.addColorStop(1, 'rgba(234,246,220,0)')
+  g.fillStyle = c; g.beginPath(); g.moveTo(120, 78); g.quadraticCurveTo(128, 72, 136, 78); g.quadraticCurveTo(138, 112, 144, 150); g.lineTo(112, 150); g.quadraticCurveTo(118, 112, 120, 78); g.fill()
+  // Le sentier : de la couleur du sol au ras de l'entrée, il serpente et s'éclaire vers la lumière.
+  const s = g.createLinearGradient(0, 314, 0, 148)
+  s.addColorStop(0, hexton('terre', 1.9)); s.addColorStop(0.55, hexton('terre', 2.4)); s.addColorStop(1, '#DCE6BE')
+  g.fillStyle = s; g.beginPath(); g.moveTo(48, 314); g.bezierCurveTo(70, 262, 158, 240, 142, 204); g.bezierCurveTo(132, 184, 116, 172, 124, 148); g.lineTo(131, 148); g.bezierCurveTo(128, 170, 160, 182, 170, 206); g.bezierCurveTo(184, 244, 190, 270, 206, 314); g.fill()
   for (let i = 0; i < 46; i++) { const s = i % 2 ? 1 : -1, y = 40 + alea(i, 1) * 274, x = 128 + s * (70 + (y - 40) * 0.12 + alea(i, 2) * 58); g.fillStyle = hexton('feuillage', alea(i, 3) * 2); g.beginPath(); g.ellipse(x, y, 20, 9, s * 0.7, 0, 7); g.fill() }
 })
 
@@ -123,13 +129,14 @@ export function monterCascade(): Coin {
   const groupe = new Group()
   groupe.name = 'petite-cascade'
   const h = solCascade
-  groupe.add(terrain(h, (x, y, z, p, b) => {
+  // Le petit chemin de terre, de l'entrée jusqu'au panneau.
+  const Z = { x0: -13, x1: 13, z0: -13, z1: 9, pas: 0.3 }
+  const chemin = (x: number, z: number) => z > -0.7 && Math.abs(x - (0.2 - 0.75 * doux(3.6, -0.6, z))) < 0.32 + 0.05 * Math.sin(z * 4) && auBassin(x, z) > 1.12 && auRuisseau(x, z) > 0.42
+  groupe.add(cheminDoux(terrain(h, (x, y, z, p, b) => {
     if (auBassin(x, z) < 1.12 || auRuisseau(x, z) < 0.42) return y < NIVEAU ? nappe('pierre', b, 0.4, 1.2) : nappe('pierre', b, 1.6, 2.4)
     if (z < -2.6 && z > -3.7 && p > 0.8) return nappe('pierre', b, 1.0, 2.0)
-    // Le petit chemin de terre, de l'entrée jusqu'au panneau.
-    if (Math.abs(x - (0.2 - 0.75 * doux(3.6, -0.6, z))) < 0.32 + 0.05 * Math.sin(z * 4) && z > -0.7) return nappe('terre', b, 2.2, 2.8)
     return pente(bruit(x + 40, z - 13, 5) * 0.7 + b * 0.3, p, [0.85, 1.15, 1.2, 1.6])
-  }, { x0: -13, x1: 13, z0: -13, z1: 9, pas: 0.3 }))
+  }, Z), chemin, [ton('terre', 2.2), ton('terre', 2.6)], Z))
 
   // ─── L'eau : elle arrive sur la falaise, tombe, tourne dans le bassin et s'en va ───
   const F = (x: number, y: number, z: number) => new Vector3(x, y, z)
