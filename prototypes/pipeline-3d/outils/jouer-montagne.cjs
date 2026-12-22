@@ -112,7 +112,9 @@ const fs = require('fs')
     verifier(cible && o.includes(cible), `${cible} devrait être ouvert à ${e.lieu}`, e)
     // Rien ne désigne : la page du lieu ne fait rien briller ; on touche là où est la chose.
     await p.waitForTimeout(600)
-    const ou = await c.evaluate((id) => window.scene.ou(id), cible)
+    // La caméra peut encore bouger (Plume vole : elle arrive avant elle) : comme un enfant, on attend de voir la chose.
+    let ou = null
+    for (let k = 0; k < 12 && !ou; k++) { ou = await c.evaluate((id) => window.scene.ou(id), cible); if (!ou) await p.waitForTimeout(400) }
     verifier(ou && ou[0] > 0 && ou[1] > 0 && ou[0] < taille[0] && ou[1] < taille[1], `${cible} devrait être à l'écran (${JSON.stringify(ou)})`, e)
     if (!vus.has(e.lieu + e.moment)) { vus.add(e.lieu + e.moment); await photo(`${e.lieu}-${e.moment}`) }
     await toucher(ou)

@@ -61,7 +61,8 @@ import { monterRiviere } from './riviere-monde'
 import { EAU, hauteur, niveau } from './riviere-relief'
 import { garderAuDessus } from './relief'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
-import { Sautiller, VIF, Vivant, vivre } from './vie'
+import { avance, enRoute, type Trajet } from './envolee'
+import { Vivant, vivre } from './vie'
 import { Voix } from './voix'
 import './page.css'
 import './tri.css'
@@ -476,12 +477,14 @@ async function dire(qui: string, texte: string, consigne = false, geste?: string
 
 // ─── Se déplacer en petits sauts (le sol du lieu), nager, pousser un fagot ─────────────────────────
 const sol = (x: number, z: number) => LIEUX[ici].sol(x, z)
-const trajets = new Map<Personnage, { s: Sautiller; t: number; tenir: () => void }>()
+const trajets = new Map<Personnage, { s: Trajet; t: number; tenir: () => void }>()
 const nages = new Map<Personnage, { de: Vector3; a: Vector3; t: number; d: number; tenir: () => void }>()
 const lacets = new Map<Personnage, number>()
 function sautiller(b: Personnage, pts: Vector3[], pas = 0.4): Promise<void> {
   const j = jalonner([b.racine.position.clone(), ...pts], pas)
-  return new Promise((tenir) => trajets.set(b, { s: new Sautiller(j, VIF, 0.03), t: 0, tenir }))
+  // Plume s'envole sur les berges de la rivière. Pour TRAVERSER, elle passe à pied : sinon, à quoi bon réparer le pont ?
+  const berge = ici === 'riviere.rive-ouest' && (j.every((p) => p.x < -5) || j.every((p) => p.x > 5.4))
+  return new Promise((tenir) => trajets.set(b, { s: enRoute(j, b, [...gens.values()].find((g) => g.b === b)!.vie, { vole: b === plume && berge }), t: 0, tenir }))
 }
 /** Un nageur glisse à la surface jusqu'à `a` (la nage n'avance pas d'elle-même : la page le déplace). */
 function nager(b: Personnage, a: Vector3, d = 1.6): Promise<void> {
@@ -2039,7 +2042,7 @@ function image(dt: number): void {
   // (hutte, boulangerie, grenier) ont leur propre repère.
   if (ici === 'riviere.rive-ouest') garderAuDessus(R.camera.position, (x, z) => Math.max(hauteur(x, z), niveau(z)))
   for (const [b, tr] of trajets) {
-    tr.t += dt
+    tr.t += avance(tr.s, dt)
     const a = tr.s.a(tr.t)
     b.racine.position.copy(a.pos)
     lacets.set(b, a.lacet)

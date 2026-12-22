@@ -34,6 +34,7 @@ import { farcesOuvertes, lireFarces, monterFarces, UTILES } from './farces'
 import { ANIMS_PORT } from './port-farces'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Tenir } from './tenir'
+import { avance, enRoute, type Trajet } from './envolee'
 import { GRAND, PETIT, Sautiller, Vivant, dureeSaut, sauter, vivre, type FormeSaut } from './vie'
 import { Voix } from './voix'
 import { EnVol, PapiersAuVent } from './voler'
@@ -269,7 +270,7 @@ R.monde.add(papiers.groupe)
 
 interface EtatPerso {
   /** un déplacement en cours (sauts) et son instant */
-  trajet: { s: Sautiller | null; saut?: { de: Vector3; a: Vector3; f: FormeSaut }; t: number; tenir?: () => void } | null
+  trajet: { s: Trajet | null; saut?: { de: Vector3; a: Vector3; f: FormeSaut }; t: number; tenir?: () => void } | null
   lacet: number
   lacetVise: number
   regard: () => Vector3
@@ -314,7 +315,7 @@ function jouerPlume(dt: number): void {
   let accroupi = 0
   const tr = P.trajet
   if (tr) {
-    tr.t += dt
+    tr.t += tr.s ? avance(tr.s, dt) : dt
     if (tr.s) {
       const a = tr.s.a(tr.t)
       plume.racine.position.copy(a.pos)
@@ -807,7 +808,7 @@ async function versLaPoste(n: number): Promise<void> {
   etape = 'depart'
   noter("l'enfant a touché le chemin de la poste")
   P.regard = () => plume.racine.position.clone().add(new Vector3(2, 0.6, 0))
-  await deplacer(P, { s: new Sautiller(cheminDe(t, plume.racine.position)), t: 0 })
+  await deplacer(P, { s: enRoute(cheminDe(t, plume.racine.position), plume, viePlume, { vole: true, f: PETIT, pause: 0.08 }), t: 0 })
   encore(n)
   await fondu(1)
   encore(n)

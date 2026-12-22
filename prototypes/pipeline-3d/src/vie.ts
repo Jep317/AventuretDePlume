@@ -72,6 +72,12 @@ export class Sautiller {
   }
 }
 
+/** Le corps en vol à cette image (posé par envolee.ts, lu par vivre()). `air`, `ailes` : 0 à 1 ; `phase` : l'instant du
+ *  battement, null quand elle plane, ailes ouvertes ; `coup` : la force du coup d'ailes. */
+export interface PoseVol { air: number; ailes: number; pente: number; roulis: number; phase: number | null; coup: number }
+/** Un équipement de vol sur le dos (equipement-vol.ts) : il s'anime d'après le vol ; ses bras à lui ne battent pas. */
+export interface EquipementVol { image(vol: PoseVol | null, t: number): void }
+
 // ─── Le repos vivant ─────────────────────────────────────────────────────────
 interface GesteEnCours { nom: string; t: number; duree: number; poids: number; tenir: () => void }
 
@@ -90,6 +96,12 @@ export class Vivant {
   /** Ce que la page retient d'un geste en cours (0 : rien du geste, 1 : tout) : un oiseau replie ses ailes pour passer une
    *  porte (voler.ts, EnVol.passages). */
   readonly retenue = new Map<string, number>()
+  /** En vol (envolee.ts le pose à chaque image du trajet ; vivre() le lit et l'efface). */
+  vol: PoseVol | null = null
+  penche = false
+  equipement: EquipementVol | null = null
+  /** De petits effets (poussière, vent) avancés avec lui : chacun rend faux quand il est fini. */
+  effets: ((dt: number) => boolean)[] = []
   /** Quelqu'un parle (vivre() le tient à jour) : pas de gag, et un gag en cours s'arrête. */
   retenu = false
   // Les petits gags sans paroles (src/gags.ts) : ceux que son modèle sait jouer, rares.
@@ -187,6 +199,7 @@ export class Vivant {
 
   image(dt: number): void {
     this.horloge += dt
+    if (this.effets.length) this.effets = this.effets.filter((f) => f(dt))
     for (const g of this.gestes) g.t += dt
     for (const g of this.gestes.filter((x) => x.t >= x.duree)) g.tenir()
     this.gestes = this.gestes.filter((g) => g.t < g.duree)
@@ -243,6 +256,8 @@ export class Vivant {
   }
 }
 
+const DROITE = new Vector3(1, 0, 0)
+
 // ─── Une image de repos vivant ───────────────────────────────────────────────
 /**
  * Joue une image d'un personnage au repos vivant : ses couches (gestes, poses, plus celles de la page), les pieds
@@ -252,10 +267,30 @@ export class Vivant {
 export function vivre(b: Personnage, vie: Vivant, o: { t: number; plus?: Couche[]; regard: Vector3; ecoute?: boolean; humeur?: Record<string, number>; bouche?: number; fond?: string }): void {
   // `fond` : le mouvement de fond (« nager » pour un castor dans l'eau : ses pieds restent libres).
   // Quelqu'un parle (ou il parle lui-même) : pas de gag (src/gags.ts).
-  vie.retenu = !!o.ecoute || (o.bouche ?? 0) > 0
-  b.mouvoir(o.t, vie.couches(o.plus ?? []), o.fond)
+  // En vol (src/envolee.ts) : le corps penché, les ailes qui battent, les pattes repliées en arrière, les yeux devant.
+  const vol = vie.vol
+  vie.vol = null          // la page le redonne à chaque image du trajet : un trajet coupé ne laisse rien
+  vie.retenu = !!o.ecoute || (o.bouche ?? 0) > 0 || !!vol
+  if (vol || vie.penche) {
+    b.racine.rotation.order = 'YXZ'
+    b.racine.rotation.x = vol?.pente ?? 0
+    b.racine.rotation.z = vol?.roulis ?? 0
+    b.racine.updateMatrixWorld(true)
+    vie.penche = !!vol
+  }
+  const plus = [...(o.plus ?? [])]
+  // Le battement de la bibliothèque : quatre battements de 0,2 à 1,267 s, repris en boucle ; ailes ouvertes à 0,333 s.
+  if (vol && vol.ailes > 0.001) plus.push({ nom: 'battre', t: vie.equipement ? 0.2 : vol.phase === null ? 0.333 : 0.2 + ((vol.phase * 1.5) % 1.0667), poids: vol.ailes * (vie.equipement ? 0.45 : 1) })
+  b.mouvoir(o.t, vie.couches(plus), o.fond)
   if (!o.fond) b.poserPieds()
+  if (vol && vol.air > 0.001) for (const c of ['L', 'R'] as const) {
+    const [cuisse, jambe] = b.fiche.pieds[c].os
+    b.ajouter(cuisse, DROITE, 0.55 * vol.air)
+    b.ajouter(jambe, DROITE, 0.5 * vol.air)
+  }
+  vie.equipement?.image(vol, o.t)
   const cl = b.duMonde(vie.regard(o.regard, o.ecoute ? 0.2 : 1).clone())
+  if (vol) cl.lerp(new Vector3(0, b.fiche.taille * 0.8, 2.5), Math.min(1, 1.5 * vol.air))
   const cou = b.fiche.cou
   b.regarder(cl, 0.8, cou.lacet, cou.haut, cou.bas)
   b.exprimer(vie.humeur(o.humeur ?? {}), { paupieres: vie.clin(), machoire: o.bouche ?? 0 })
