@@ -3765,3 +3765,11 @@ ou vraie bouche, sept émotions, « Il parle », « De près », « Avec le corp
 - Une retouche de joue ne doit pas bouger l'œil ni les paupières, sinon du blanc sort sous la paupière du bas : atelier.py met ces retouches à zéro sur les coques.
 - Paupière : `enrobe` (angle dont elle entoure l'œil) et `recule` (où se range la paupière fâchée) évitent les éclats blancs près du nez.
 - Garder des dents du bas même cachées (`bas=0.004`) : sans elles, la peau se déchire aux coins de la bouche de Rosalie.
+- **La base rongeur (17 personnages : souris, loirs, mulots, écureuils, chèvres, taupe, hérisson, marmotte ; essai du 22/12)** : `rongeur(…, vrai=True, bouche=dict(…))`, modèles `<nom>vrai` fabriqués sans fichier de plus (`fabriquer.py personnage milavrai`). Un personnage ne règle que ses écarts (`bouche=dict(y, largeur, voile, levre…)`, voir Bérénice). Page avant / après : `PAGES=comparer-visages npx vite build` ; planche d'images : `outils/planche-visages.cjs`.
+  - Petites têtes : `Bouche(echelle=…)` (la tête de Barnabé vaut 1) met à l'échelle les épaisseurs en mètres ; sans elle, la bouche d'un bébé mulot se remplit.
+  - `net=True` : l'intérieur de la bouche se déplie à part de la peau (sinon une tache sombre à la commissure : deux bouts de peau sur la même image). `p.depliage = 66` évite le même défaut ailleurs (oreilles de Chevrette).
+  - `pointu=1` : en dessous, une ride verticale se creuse sous chaque coin de la bouche.
+  - `p.raides = dict(truffe=…)` : les retouches ne déforment pas la truffe, trop proche de la bouche sur un petit museau.
+  - Le regard TRISTE : `paupiere=dict(peine=(nez, tempe))`, l'inverse de `fronce`, expression `peine=0..1`. Des paupières simplement baissées font un air endormi ou moqueur.
+  - Deux incisives : `dents=dict(large=0.3, fente=…)`. La confiture de Lino passe du rouge à l'abricot : près d'une bouche ouverte, le rouge ressemble à une blessure.
+  - Un sourcil relevé (`sourcil_haut`) doit aussi reculer (le front est rond), sinon il se détache et disparaît : dans le jeu, il manque un sourcil à Lino.

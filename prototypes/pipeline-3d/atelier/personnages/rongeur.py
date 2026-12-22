@@ -573,7 +573,7 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
     # courbe, profondeur, dents, large_dents, sourire, moue, oh, joie (combien la bouche s'ouvre de joie), voile (la
     # paupière du haut baissée sous le regard triste ou fâché : de petits yeux y laisseraient un filet blanc), levre (sa couleur).
     BO = dict(largeur=0.55, y=0.062, ouverture=0.42, parle=0.25, courbe=0.12, profondeur=0.055, dents=0.008, large_dents=0.3, fente=0.0007,
-              sourire=1.0, moue=1.0, oh=1.0, joie=0.6, voile=0.0, levre=None)
+              sourire=1.0, moue=1.0, oh=1.0, joie=0.6, voile=0.0, levre=None, retrait=0.0025, pointu=1.0)   # pointu < 1 : une ride verticale sous chaque coin
     BO.update(bouche or {})
     LEVRE_Y = rh(BO['y'])
 
@@ -620,7 +620,7 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
         yl = (LEVRE_Y - MUSC[1]) / MUSR[1]
         B = p.bouche(['tete', 'museau', 'machoire'], NECK + vh(0, 0.045, 0.08), NECK + V(0, LEVRE_Y, MUSC[2] + MUSR[2] * np.sqrt(1 - yl * yl)),
                      largeur=MUSR[0] * BO['largeur'], ouverture=BO['ouverture'], parle=BO['parle'], courbe=BO['courbe'], profondeur=rh(BO['profondeur']),
-                     pointu=0.5, retrait=0.002 * ech, arrondi=0.003 * ech, tris=11000, voxel=0.003 * ech, pas=0.0025 * ech, echelle=ech, net=True,
+                     pointu=BO['pointu'], retrait=BO['retrait'] * ech, arrondi=0.003 * ech, tris=11000, voxel=0.003 * ech, pas=0.0025 * ech, echelle=ech, net=True,
                      dents=dict(hauteur=rh(BO['dents']), large=BO['large_dents'], recul=0.012 * ech, epais=0.004 * ech, fente=rh(BO['fente'])),
                      langue=dict(large=0.45, recul=0.03 * ech, hauteur=0.012 * ech),
                      couleurs=dict(bouche=np.asarray(K['bouche']) * 0.75, levre=np.asarray(K['ink']) * 0.6 + np.asarray(K['bouche']) * 0.4 if BO['levre'] is None else K[BO['levre']]))
@@ -1005,4 +1005,4 @@ def visage_vrai(p, B, joue, e, BO, sourire, loir):
     p.expression('triste', retouches=dict(moue=1.0), sourcils=(0.4, -1.3), peine=1.0, paupieres=BO['voile'])
     p.expression('fache', retouches=dict(moue=1.0, dents=0.6), sourcils=(-0.8, 1.0), fronce=1.0, paupieres=BO['voile'], machoire=0.1)
     p.expression('peur', retouches=dict(dents=1.0, moue=0.6), sourcils=(0.9, -0.7), paupieres=-1.0 if loir else -0.5, machoire=0.3)
-    p.expression('endormi', sourcils=(-0.3, 0.2), paupieres=0.85)
+    p.expression('endormi', sourcils=(-0.3, 0.2), paupieres=0.85, **(dict(peine=1.0) if loir else {}))   # la paupière lourde du loir laisse un filet blanc en haut
