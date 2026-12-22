@@ -2169,3 +2169,24 @@ voyait pas où toucher pour aider les castors. Enchaînement validé (21/12, 0 h
 
 Leçons : une sortie « imposée » se fait en ne montrant qu'elle dans l'image (pas de bouton) ; un choix qui engage la
 suite se dit à voix haute et se fait en boutons écrits, le toucher d'un personnage n'engage jamais une voie.
+
+
+### La place vit aussi dans la tournée jouable (22/12, retour de Jérémie du 21/12 à 23 h 35)
+- *Besoin* : « les oiseaux sur la place ne bougent plus et ne s'envolent plus au clic », « le chat non plus […] pouvoir
+  cliquer sur lui ou sur le banc sans se tromper », « la fontaine n'est plus animée ».
+- *Cause* : pas une régression d'une réunion. La vie de la place (lot H) n'existait que dans la page d'essai
+  `village.ts` ; la tournée jouable (lot J) a repris le décor mais jamais son animation. Leçon : quand une page jouable
+  reprend un décor, reprendre aussi ce qui le fait vivre, et le robot du lieu le vérifie.
+- *Commun* : `src/place-vie.ts`, `monterVie(poses, meteo?)` : moineaux (picorent ; la bande s'envole au toucher), chat
+  (respire, queue ; toilette au toucher), papillons, girouette, eau et jets de la fontaine ; météo facultative (girouette
+  dans le vent, papillons à l'abri). Un par décor monté dans la tournée ; tous les décors visibles vivent. Les farces de
+  l'aire de jeux sont aux farces communes (`src/farces.ts`, lot F0). `village.ts` garde sa copie : à la réunion des
+  farces, la brancher sur place-vie (2e usage) et retirer la copie.
+- *Toucher* (tournée) : 1) le doigt SUR une bête (son maillage ; un moineau : sa boîte élargie, trop petit pour un
+  doigt) la fait partir avant tout, si rien du décor n'est devant (sinon la boîte d'Hector touchait le bac à sable
+  derrière sa maison) ; 2) sinon le jeu (navigation) ; 3) sinon la boîte de la bête. Le moteur n'en sait rien (journal
+  « pour le plaisir »). Survol souris : léger éclairage.
+- *Propre à la scène* : moineaux de la place avancés entre le banc et la fontaine (x -1,75 à -1,2 ; z -0,3 à 0,1) :
+  devant la fontaine, ils étaient sous la barre du bas sur un téléphone couché.
+- *Contrôle* : `outils/jouer-tournee.cjs` (fontaine, queue, moineaux qui picorent ; un moineau touché à l'écran monte ;
+  le chat touché se redresse ; le moteur n'a rien joué), ordinateur et Pixel 7.

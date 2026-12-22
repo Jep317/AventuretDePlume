@@ -44,6 +44,7 @@ import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
 import { Sautiller, tourner, VIF, Vivant, vivre } from './vie'
+import { monterVie, type VieDuVillage } from './place-vie'
 import { Masque } from './masque'
 import { Voix } from './voix'
 import { PassageMargot } from './passage-margot'
@@ -142,7 +143,7 @@ const margot = new PassageMargot(TM.persos.get('margot')!)
 
 // ─── Les décors : montés la première fois qu'on y va, gardés ensuite ─────────────────────────────
 interface Gens { b: Personnage; vie: Vivant }
-interface Decor { groupe: Group; interieur: boolean; objet(nom: string): ObjetLieu | undefined; poses: Pose[]; gens: Map<string, Gens>; T: Tableau }
+interface Decor { groupe: Group; interieur: boolean; objet(nom: string): ObjetLieu | undefined; poses: Pose[]; gens: Map<string, Gens>; T: Tableau; vie: VieDuVillage }
 const decors = new Map<string, Decor>()
 // Un seul village (lot H, scene/village.json) : depuis la place on voit la vraie rue de Mirabou (son virage vers la
 // gare, l'aire de jeux), et depuis la rue la place. Le lieu où l'on est reste à l'origine (ses vues, ses chemins, la
@@ -218,7 +219,7 @@ async function monterDecor(cle: string): Promise<Decor> {
     for (const m of [facade, caisse, bouton]) { m.castShadow = true; tiroir.add(m) }
     tiroir.position.set(0, 0.2, 0)
     T.meubles.get('casier')!.racine.add(tiroir)
-    return { groupe: g, interieur: true, objet: (n) => (n === 'mot' ? { racine: mot } : n === 'tiroir' ? { racine: tiroir! } : parNom(T, poses)(n)), poses, gens: gensDe(T), T }
+    return { groupe: g, interieur: true, objet: (n) => (n === 'mot' ? { racine: mot } : n === 'tiroir' ? { racine: tiroir! } : parNom(T, poses)(n)), poses, gens: gensDe(T), T, vie: monterVie(poses) }
   }
   if (cle === 'quai') {
     // Le quai (scene/quai.json, sans la lettre ni Plume) et son décor (lot A), sans l'ouverture en mer.
@@ -230,7 +231,7 @@ async function monterDecor(cle: string): Promise<Decor> {
     const poses = placerDecor(T, DECOR)
     await R.habiller(T, (c) => PNG['../modele/' + c])
     ranger(T, g)
-    return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T }
+    return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T, vie: monterVie(poses) }
   }
   // Un lieu dehors décrit par son fichier de décor (la place, la rue : lot H) ; la boulangerie a aussi son tableau (lot I).
   const base = cle === 'boulangerie' ? ((await import('../scene/boulangerie.json')).default as unknown as DefTableau) : { nom: cle, meubles: [], objets: [], personnages: [], jeu: 0.002 }
@@ -246,7 +247,7 @@ async function monterDecor(cle: string): Promise<Decor> {
   // se soulève au vent de temps en temps (rien ne la désigne : ni lueur, ni doigt).
   const rebord = cle === 'boulangerie' ? parNom(T, poses)('lettre')?.racine : undefined
   if (rebord) { rebord.scale.multiplyScalar(2.2); auVent = { o: rebord, rx: rebord.rotation.x, rz: rebord.rotation.z } }
-  return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T }
+  return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T, vie: monterVie(poses) }
 }
 /** La lettre du rebord de la boulangerie, qui frémit au vent (un coup de vent toutes les quelques secondes). */
 let auVent: { o: Object3D; rx: number; rz: number } | null = null
@@ -1280,19 +1281,26 @@ const versRayon = (e: PointerEvent) => {
   const r = canvas.getBoundingClientRect()
   return rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
 }
+// Les petites bêtes et les farces de la place et de la rue (src/place-vie.ts), juste pour le plaisir : le doigt
+// SUR une bête la fait partir avant tout (le chat couché sur le banc), sinon le jeu, sinon la boîte de la bête.
+const vieOuverte = () => noir < 0.5 && $('#lecture').hidden
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
-  canvas.style.cursor = nav.survoler(pret && touche ? rayon : null) ? 'pointer' : ''
+  const v = vieOuverte() && !!decor?.vie.survoler(rayon, true)
+  const n = nav.survoler(!v && pret && touche ? rayon : null)
+  if (!v && !n) decor?.vie.survoler(vieOuverte() ? rayon : null)
+  canvas.style.cursor = v || n || (vieOuverte() && decor?.vie.survoler(rayon)) ? 'pointer' : ''
 })
-canvas.addEventListener('pointerleave', () => { nav.survoler(null); canvas.style.cursor = '' })
+canvas.addEventListener('pointerleave', () => { nav.survoler(null); decor?.vie.survoler(null); canvas.style.cursor = '' })
 canvas.addEventListener('pointerup', (e) => {
-  if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8 || !pret || !touche) return
-  const r = canvas.getBoundingClientRect()
-  rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
-  const t = nav.toucher(rayon)
-  if (!t) return
-  const f = touche
+  if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
+  versRayon(e)
+  const bete = vieOuverte() ? decor?.vie.toucher(rayon, true) : null
+  if (bete) { noter(`pour le plaisir : ${bete}`); return }
+  const t = pret && touche ? nav.toucher(rayon) : null
+  if (!t) { const b = vieOuverte() ? decor?.vie.toucher(rayon) : null; if (b) noter(`pour le plaisir : ${b}`); return }
+  const f = touche!
   touche = null
   pret = false
   f(t)
@@ -1350,6 +1358,8 @@ function image(dt: number): void {
     vivre(g.b, g.vie, { t: horloge, regard: tete(plume), ecoute: !!voix.parle, humeur: humeurs.get(id) ?? { content: 0.4 }, bouche: voix.bouche(id, g.b.fiche.parole?.rythme, Personnage.parole) })
   }
   if (decor) animerDecor(decor.poses, horloge)
+  // La place et la rue vivent (les voisins aussi : la rue se voit depuis la place).
+  for (const d of decors.values()) if (d.groupe.visible) d.vie.image(horloge)
   // Les drapeaux des boîtes livrées se lèvent doucement.
   for (const [p, k] of drapeaux) {
     const u = Math.min(k, ((p as unknown as { k?: number }).k ?? 0) + dt * 1.5)
@@ -1363,13 +1373,14 @@ function image(dt: number): void {
   if (decor && !decor.interieur) masque.image(R.camera.position, [plume.racine.position.clone().setY(plume.racine.position.y + 0.3), vise.copy(R.orbit.target)])
 }
 let avant = performance.now()
-R.renderer.setAnimationLoop(() => {
+const boucle = () => {
   const now = performance.now()
   const dt = Math.min(Math.max((now - avant) / 1000, 0), 0.2)
   avant = now
   image(dt * VITE)
   R.renderer.render(R.monde, R.camera)
-})
+}
+R.renderer.setAnimationLoop(boucle)
 await departDonne()
 void commencer(params.has('choix'))
 
@@ -1382,11 +1393,16 @@ window.tournee = {
   plume: () => { const p = plume.racine.position.clone().setY(0.3).project(R.camera); return { x: p.x, y: p.y } },
   plumeSol: () => ({ x: plume.racine.position.x, y: plume.racine.position.y, z: plume.racine.position.z }),
   figer: () => R.renderer.setAnimationLoop(null),
+  reprendre: () => { avant = performance.now(); R.renderer.setAnimationLoop(boucle) },
   lueurs: () => { let n = 0, v = 0; R.monde.traverse((o) => { const m = (o as Mesh).material as { blending?: number; opacity?: number } | undefined; if (m?.blending === 2) { n++; let p: typeof o | null = o, vis = true; while (p) { vis &&= p.visible; p = p.parent } if (vis) v++ } }); return { n, v } },
   avancer: (s: number, pas = 1 / 30) => { for (let t = 0; t < s; t += pas) image(pas); R.renderer.render(R.monde, R.camera) },
   rendre: () => R.renderer.render(R.monde, R.camera),
   // Pour juger un lieu à l'œil (vue de haut, de côté) : la caméra posée ailleurs, une image (la page figée d'abord).
   regarder: (px: number, py: number, pz: number, tx: number, ty: number, tz: number) => { R.camera.position.set(px, py, pz); R.camera.lookAt(tx, ty, tz); R.camera.updateMatrixWorld(); R.renderer.render(R.monde, R.camera) },
+  /** La vie de la place ou de la rue : ce qui se touche, où le toucher à l'écran, ce qui a été touché, où est un objet. */
+  vie: () => ({ noms: [...(decor?.vie.noms ?? [])], jouees: decor?.vie.jouees() ?? [] }),
+  ouVie: (nom: string) => { const v = decor?.vie; if (!v?.noms.includes(nom)) return null; const p = v.milieu(nom).project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
+  ouObjetVie: (id: string) => { const o = decor?.objet(id)?.racine; return o ? { p: o.getWorldPosition(new Vector3()).toArray(), s: o.scale.x, r: [o.rotation.x, o.rotation.y, o.rotation.z] } : null },
   ouEst: (nom: string) => { const o = decor?.objet(nom)?.racine; if (!o) return null; const p = o.getWorldPosition(new Vector3()); return { x: p.x, y: p.y, z: p.z, parent: o.parent?.name ?? o.parent?.type, visible: o.visible } },
 
 }
