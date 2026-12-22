@@ -3,9 +3,9 @@
   "qui": "caramel",
   "texte": "Hop hop ! On y va ? Je vois un phare… et des petites maisons !",
   "fichier": "d284116c.mp3",
-  "sim": 1.0,
-  "entendu": "Hop hop, on y va, je vois un phare et des petites maisons.",
-  "duree": 5.12,
+  "sim": 0.92,
+  "entendu": "On y va, je vois un phare et des petites maisons.",
+  "duree": 3.65,
   "exag": 1,
   "cfg": 0.3,
   "emotion": {

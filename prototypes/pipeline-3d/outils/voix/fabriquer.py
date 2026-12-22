@@ -7,6 +7,8 @@ import numpy as np, torch, torchaudio as ta
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 from faster_whisper import WhisperModel
 torch.set_num_threads(int(os.environ.get('FILS', '4')))
+sys.path.insert(0, 'outils/voix')
+from bouts import bout_en_trop
 LIGNES, REF, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 os.makedirs(OUT, exist_ok=True)
 VOIX = json.load(open(sys.argv[4]))   # qui -> {exag, cfg, plus vif : exag_plus, exag_mini, exag_maxi, cfg_fixe, timbre, effet (filtre ffmpeg : Boulon)}
@@ -66,7 +68,12 @@ for i, l in enumerate(lignes):
             print(f'  essai {essai} raté : {err}', flush=True); continue
         wav = couper_queue(wav)
         a = ta.functional.resample(wav, tts.sr, 16000).squeeze().numpy().astype(np.float32)
-        segs, _ = asr.transcribe(a, language='fr', beam_size=3)
+        segs = list(asr.transcribe(a, language='fr', beam_size=3, word_timestamps=True)[0])
+        # Le bout en trop (une répétition, un marmonnement après un blanc) est coupé, et ce qui reste est réécouté.
+        fin = bout_en_trop(a, 16000, texte, [(w.word, w.start, w.end) for s in segs for w in s.words])
+        if fin:
+            wav = wav[:, :int(fin * tts.sr)]
+            segs = list(asr.transcribe(a[:int(fin * 16000)], language='fr', beam_size=3)[0])
         lu = ' '.join(s.text for s in segs)
         sim = difflib.SequenceMatcher(None, norm(texte), norm(lu)).ratio()
         # Une fin inventée (« Je suis tout mouillé ! Mofa ! ») passe sinon : le dernier mot entendu doit ressembler au dernier écrit.
