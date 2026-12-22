@@ -17,6 +17,7 @@ import type { DeclLieu } from './navigation'
 import { monterObservatoire } from './observatoire-monde'
 import { hauteur } from './observatoire-relief'
 import { LongueVue, viser } from './regarder'
+import { habillerEcharpe } from './echarpe'
 import { Pancartes } from './pancartes'
 import { octets, rendu } from './rendu'
 import { Tableau, type Ressources } from './tableau'
@@ -69,7 +70,7 @@ const PLACES: Record<string, Place> = {
   devantAnatole: [0.15, -0.2, Math.PI],
 }
 // Les pancartes que Chevrette mélange ici aussi (jeu annexe 24), une fois celles de l'alpage rangées.
-const pancartes = new Pancartes(R, 'montagne.observatoire', { banc: [-4.7, 3.1, 0.2], miroirs: [5.7, 2.5, -0.2], lunette: [2.3, -0.1, 0], escalier: [0.2, 4.2, 0] }, hauteur)
+const pancartes = new Pancartes(R, 'montagne.observatoire', { banc: [-4.7, 3.1, 0.2], miroirs: [5.7, 2.5, -0.2], lunette: [2.6, -0.5, 0], escalier: [0.2, 4.2, 0] }, hauteur)
 const VUES: Record<string, number[]> = {
   large: (LIEU as unknown as DeclLieu).vue,
   terrasse: [2.4, 1.6, 6.2, -0.8, 1.2, -2.6],
@@ -132,6 +133,7 @@ function seLever(): void {
 L.piloter({
   regler(e) {
     pancartes.suivre()
+    habillerEcharpe([anatole])
     bilan = String(e.bilan ?? 'protege')
     const s = e.moment === 'soir'
     if (s !== soir) { soir = s; ciel.mettre(s ? 1 : 0) }

@@ -1,4 +1,5 @@
-// Payer en gemmes (commun aux jeux annexes, lot JA0) : la seule monnaie du jeu, en petits sacs de 1, 2, 5 et 10. On pose
+// Composer un nombre avec des paquets (commun aux jeux annexes, lot JA0) : payer en gemmes, et compter toute autre chose
+// (des pelotes par paniers de dix : `unites`, lot JA2). Payer en gemmes : la seule monnaie du jeu, en petits sacs de 1, 2, 5 et 10. On pose
 // des sacs sur le comptoir jusqu'à la somme, on en reprend un en le touchant, on valide. Trois usages :
 //   - `composerSomme` : faire une somme (encaisser un client, compter une commande) ;
 //   - `acheter` : la même chose avec SES gemmes (bourse d'essai, src/annexes.ts), qui sont dépensées à la fin ;
@@ -10,19 +11,20 @@ import { NOTES_PAYER as NOTES } from './annexes.textes'
 import { bouton, element, ouvrirPanneau, trembler, type Dire } from './panneau'
 
 export const SACS = [10, 5, 2, 1] as const
-export type Sac = (typeof SACS)[number]
+/** Ce que vaut un sac (ou un paquet, un panier…). */
+export type Sac = number
 
-/** Le plus petit nombre de sacs pour une somme. */
-export function enSacs(n: number): Sac[] {
+/** Le plus petit nombre de sacs pour une somme (`sortes` : du plus gros au plus petit, qui vaut 1). */
+export function enSacs(n: number, sortes: readonly number[] = SACS): Sac[] {
   const out: Sac[] = []
-  for (const s of SACS) while (n >= s) { out.push(s); n -= s }
+  for (const s of sortes) while (n >= s) { out.push(s); n -= s }
   return out
 }
 /** Les sacs posés (sans écran : essayé dans payer.test.ts). */
 export class Somme {
   poses: Sac[] = []
   erreurs = 0
-  constructor(readonly cible: number) {
+  constructor(readonly cible: number, readonly sortes: readonly number[] = SACS) {
     if (!Number.isSafeInteger(cible) || cible < 1) throw new Error(`Une somme est un entier d'au moins 1 (${cible})`)
   }
   get total(): number { return this.poses.reduce((a, b) => a + b, 0) }
@@ -42,7 +44,7 @@ export class Somme {
     const garde: Sac[] = []
     let t = 0
     for (const s of [...this.poses].sort((a, b) => b - a)) if (t + s <= this.cible) { garde.push(s); t += s }
-    const manque = enSacs(this.cible - t)
+    const manque = enSacs(this.cible - t, this.sortes)
     if (manque.length > 1) garde.push(manque[0])
     this.poses = garde
   }
@@ -56,11 +58,21 @@ export function gemmes(n: number): HTMLSpanElement {
   s.setAttribute('aria-label', `${n} gemme${n > 1 ? 's' : ''}`)
   return s
 }
-function sac(v: Sac, faire: () => void): HTMLButtonElement {
+/** Ce qu'on compte, quand ce ne sont pas des gemmes. */
+export interface Unites {
+  sortes: readonly number[]
+  /** Le dessin d'un paquet de `v` (html), et comment il se dit (« panier de 10 »). */
+  dessin(v: number): string
+  nom(v: number): string
+  /** Le total écrit après deux erreurs. */
+  total(n: number): string
+  notes: Record<'vide' | 'trop' | 'pas-assez' | 'arrange' | 'juste', string>
+}
+function sac(v: Sac, faire: () => void, u?: Unites): HTMLButtonElement {
   const b = bouton('', faire, `sac sac-${v}`)
   b.dataset.sac = String(v)
-  b.setAttribute('aria-label', `sac de ${v}`)
-  b.innerHTML = `<svg viewBox="0 0 48 52" aria-hidden="true"><path d="M17 13C6 20 2 32 4 41c2 8 38 8 40 0 2-9-2-21-13-28z" fill="currentColor"/><path d="M15 4c5 3 13 3 18 0l-3 9H18z" fill="currentColor"/><path d="M16 13h16" stroke="#5B3A1E" stroke-width="3" stroke-linecap="round"/></svg><b>${v}</b>`
+  b.setAttribute('aria-label', u ? u.nom(v) : `sac de ${v}`)
+  b.innerHTML = u ? u.dessin(v) : `<svg viewBox="0 0 48 52" aria-hidden="true"><path d="M17 13C6 20 2 32 4 41c2 8 38 8 40 0 2-9-2-21-13-28z" fill="currentColor"/><path d="M15 4c5 3 13 3 18 0l-3 9H18z" fill="currentColor"/><path d="M16 13h16" stroke="#5B3A1E" stroke-width="3" stroke-linecap="round"/></svg><b>${v}</b>`
   return b
 }
 
@@ -72,37 +84,42 @@ export interface OptionsSomme {
   dire: Dire
   /** Ce sont SES gemmes : la bourse s'écrit à côté des sacs, et on ne pose pas plus qu'elle ne contient. */
   bourse?: number
+  /** Ce ne sont pas des gemmes (la réserve offre alors ces paquets-là). */
+  unites?: Unites
+  /** Une aide écrite à partir de la deuxième erreur (« quinze », c'est 15). */
+  indice?: string
+  classe?: string
 }
 /** Fait composer la somme ; vrai quand le compte est bon, faux si l'enfant a arrêté. */
 export function composerSomme(o: OptionsSomme): Promise<boolean> {
-  const s = new Somme(o.cible)
+  const s = new Somme(o.cible, o.unites?.sortes), u = o.unites, notes = u?.notes ?? NOTES
   let fini = false
   return new Promise((rendre) => {
     const finir = (r: boolean) => { p.fermer(); rendre(r) }
-    const p = ouvrirPanneau({ titre: o.titre, classe: 'payer', dire: o.dire, arreter: () => finir(false) })
+    const p = ouvrirPanneau({ titre: o.titre, classe: `payer ${o.classe ?? ''}`, dire: o.dire, arreter: () => finir(false) })
     const prix = element('p', 'payer-prix')
     prix.append(...o.comptoir)
     const comptoir = element('div', 'comptoir'), total = element('p', 'payer-total'), reserve = element('div', 'reserve'), boutons = element('div', 'annexe-boutons')
-    for (const v of SACS) reserve.append(sac(v, () => { if (!fini && s.poser(v)) { p.note(''); peindre() } }))
+    for (const v of s.sortes) reserve.append(sac(v, () => { if (!fini && s.poser(v)) { p.note(''); peindre() } }, u))
     if (o.bourse !== undefined) { const b = element('p', 'payer-bourse', 'Ta bourse : '); b.append(gemmes(o.bourse)); reserve.append(b) }
     const valider = bouton('Valider', () => {
       if (fini) return finir(true)
       const r = s.valider()
       fini = r === 'juste'
       if (!fini) trembler(comptoir)
-      const note = NOTES[r !== 'vide' && !fini && s.erreurs >= 3 ? 'arrange' : r]
-      p.note(note)
+      const note = notes[r !== 'vide' && !fini && s.erreurs >= 3 ? 'arrange' : r]
+      p.note(!fini && s.erreurs >= 2 && o.indice ? `${note} ${o.indice}` : note)
       void p.dire(['plume', note])
       peindre()
     }, 'vert')
     boutons.append(valider)
     p.corps.append(prix, comptoir, total, reserve, boutons)
     function peindre(): void {
-      comptoir.replaceChildren(...s.poses.map((v, k) => sac(v, () => { if (!fini) { s.retirer(k); p.note(''); peindre() } })))
+      comptoir.replaceChildren(...s.poses.map((v, k) => sac(v, () => { if (!fini) { s.retirer(k); p.note(''); peindre() } }, u)))
       comptoir.classList.toggle('juste', fini)
       if (o.bourse !== undefined) { const b0 = o.bourse; reserve.querySelectorAll<HTMLButtonElement>('.sac').forEach((b) => { b.disabled = s.total + Number(b.dataset.sac) > b0 }) }
       total.hidden = !s.totalMontre && !fini
-      total.replaceChildren('Total : ', gemmes(s.total))
+      total.replaceChildren(...(u ? [u.total(s.total)] : ['Total : ', gemmes(s.total)]))
       if (fini) { valider.textContent = 'Continuer ▶'; reserve.hidden = true }
     }
     peindre()

@@ -2,7 +2,8 @@
 //   etoiles      Anatole propose, on refuse, on le touche, on accepte ; fautes et aides sur un mot ; trois constellations ;
 //                le timbre ; on arrête au milieu sans rien perdre ;
 //   panneaux     Gisèle propose ; fautes jusqu'aux aides (vert, question, une posée) ; Chevrette rit ; le timbre ;
-//   observatoire les pancartes d'en haut, rangées du premier coup.
+//   panneaux-observatoire : les pancartes d'en haut, rangées du premier coup ;
+//   pelotes      la caisse de laine de la halte : une faute et ses aides, trois nombres, l'écharpe pour Anatole.
 // Chaque jeu tourne dans son onglet, en même temps que les autres.
 // Avant : PAGE=montagne, montagne-alpage, montagne-observatoire npx vite build (ou --dossier apercus/prologue).
 // Usage : [CHROMIUM=…] node outils/jouer-annexes-montagne.cjs [--jeu etoiles] [--dossier d] [--captures d] [--taille 1280x720]
@@ -86,6 +87,34 @@ const JEUX = {
     await p.waitForFunction(() => montagne.etat().annexes.reussis.panneaux === 1)
     await p.waitForTimeout(2500); await capture('apres')
     verif((await etat()).annexes.traces.panneaux.join() === 'montagne.observatoire', 'registre')
+  },
+  async pelotes({ p, capture, choix, etat, retoucher }) {
+    await capture('proposition')
+    await choix('annexe-non')
+    await retoucher('annexe:pelotes')
+    await choix('annexe-oui')
+    const prendre = async (dix, un) => { for (const [v, n] of [[10, dix], [1, un]]) for (let i = 0; i < n; i++) await p.click(`.reserve [data-sac="${v}"]`) }
+    const valider = () => p.click('.payer .annexe-boutons .vert')
+    const nombres = { quinze: [1, 5], trente: [3, 0], quarante: [4, 0] }
+    for (const [k, [mot, [dix, un]]] of Object.entries(nombres).entries()) {
+      await p.waitForFunction((m) => document.querySelector('.commande')?.textContent.startsWith(m), mot)
+      if (!k) {
+        await capture('commande')
+        await prendre(1, 3); await valider(); await valider()
+        verif((await p.textContent('.payer .annexe-note')).includes('15') && (await p.locator('.payer-total').isVisible()), 'pas d’aide après deux erreurs')
+        await capture('aide')
+        await prendre(0, 2)
+      } else await prendre(dix, un)
+      await valider()
+      await p.waitForFunction(() => document.querySelector('.payer .annexe-boutons .vert')?.textContent.includes('Continuer'))
+      await capture(mot)
+      await valider()
+    }
+    await p.waitForSelector('.annexe.bon-echarpe'); await p.click('[data-id="bleu"]'); await p.click('[data-id="anatole"]'); await capture('echarpe'); await p.click('.bon-echarpe .vert')
+    await p.waitForSelector('.annexe.gagne'); await p.click('.annexe .vert')
+    const { traces, timbres } = (await etat()).annexes
+    verif(traces.laine === 'en-route' && traces.echarpe.pour === 'anatole' && traces.echarpe.couleur === 'bleu' && !traces.echarpe.tricotee && timbres.join() === 'pelotes', 'registre : ' + JSON.stringify(traces))
+    await p.waitForTimeout(2000); await capture('apres')
   },
 }
 /** Lit chaque pancarte et la met à sa place, puis valide. */

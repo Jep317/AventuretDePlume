@@ -8,6 +8,9 @@ import * as RIVE from '../../../../src/adventure/histoire/rive-est'
 import * as TEMPETE from '../../../../src/adventure/histoire/tempete'
 import * as SOCLE_ANNEXES from '../../src/annexes.textes'
 import * as MOT_DOUX from '../../src/mot-doux.textes'
+import * as ETOILES from '../../src/etoiles.textes'
+import * as PANNEAUX from '../../src/panneaux.textes'
+import * as PELOTES from '../../src/pelotes.textes'
 import { CARACTERES } from '../../../../src/adventure/histoire/caracteres'
 import { reglageVoix, type Emotion } from '../../../../src/adventure/noyau/emotions'
 
@@ -26,7 +29,7 @@ import { reglageVoix, type Emotion } from '../../../../src/adventure/noyau/emoti
   // Les répliques dites hors des moments (arrivées dans un lieu, indices) : tout ce que les fiches exportent.
   for (const m of [PROLOGUE, PONT, RIVE, TEMPETE]) fouiller(Object.values(m))
   // Les jeux annexes (hors du moteur) : le socle, puis un fichier de textes par jeu.
-  for (const m of [SOCLE_ANNEXES, MOT_DOUX]) fouiller(Object.values(m))
+  for (const m of [SOCLE_ANNEXES, MOT_DOUX, ETOILES, PANNEAUX, PELOTES]) fouiller(Object.values(m))
   const lignes = [...vu.values()].map((l) => ({ ...l, reglage: reglageVoix(car.get(l.qui), l.emotion), timbre: car.get(l.qui)?.voix.timbre }))
   writeFileSync(sortie, JSON.stringify({ lignes, caracteres: CARACTERES.map((c) => ({ id: c.id, nom: (c as { nom?: string }).nom, voix: c.voix })) }, null, 1))
 }

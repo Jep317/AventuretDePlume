@@ -14,7 +14,7 @@
 // boutons écrits. Les répliques, défis et récits viennent des fiches (PROPOSÉS, à relire par Jérémie).
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont), #alpage=protege|abime, #observatoire=protege|abime (la
 // nuit là-haut), #pomme=0 (sans la pomme de Lucie), #version=P1|P3|P5, #muet, #vite (robot),
-// #annexe=etoiles|panneaux|panneaux-observatoire (un jeu annexe tout de suite), #sans-annexes (aucun habitant ne propose de jeu).
+// #annexe=etoiles|panneaux|panneaux-observatoire|pelotes (un jeu annexe tout de suite), #sans-annexes (aucun habitant ne propose de jeu).
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { begin, listActions, play, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -26,7 +26,7 @@ import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
 import { partieDeLaHaut, proposes, type Nuit } from './montagne-partie'
 import { ctx, H, type VoieNuit } from './nuit-partie'
-import { annexeProposee, annexesIci, ESSAIS, jouerLaHaut, registre, remarquerIci } from './montagne-annexes'
+import { annexeProposee, annexesIci, boutonIci, ESSAIS, finDeJournee, jouerLaHaut, registre, remarquerIci } from './montagne-annexes'
 import { Cadres, type Scene } from './pilote'
 import { octets } from './rendu'
 import { remplirSacoche } from './sacoche'
@@ -302,10 +302,16 @@ async function aLaHalte(): Promise<boolean> {
   await derouler()
   const w = waiting(H, etat, ctx)
   if (w?.pas.t !== 'choix') return true
-  const options = w.pas.options.filter((o) => !o.si || evalCondition(H, etat, ctx, o.si)).map((o) => ({ id: o.id, bouton: o.bouton ?? o.id }))
-  attente = 'choix'
-  const id = await choisir(options)
-  attente = 'occupe'
+  const chemins = w.pas.options.filter((o) => !o.si || evalCondition(H, etat, ctx, o.si)).map((o) => ({ id: o.id, bouton: o.bouton ?? o.id }))
+  let id: string
+  for (;;) {
+    const aussi = boutonIci(ouEnEstOn())
+    attente = 'choix'
+    id = await choisir(aussi ? [...chemins, aussi] : chemins)
+    attente = 'occupe'
+    if (!id.startsWith('annexe:')) break
+    await jouerAnnexe(id.slice(7))
+  }
   noter(`Plume choisit : ${id}`)
   const vers = id === 'alpage' ? 'foret.murmures' : 'montagne.observatoire'
   await (scene as Scene & { partir(v: string): Promise<void> }).partir(vers)
@@ -320,9 +326,10 @@ async function journee(): Promise<void> {
   for (;;) {
     if (!PAGES[etat.lieu]) return finir()
     sacoche(false)
+    if (etat.lieu === 'riviere.rive-est' && !etat.enCours && (await proposerAnnexe())) continue
     if (etat.lieu === 'riviere.rive-est' || etat.lieu === 'foret.lisiere') { if (await aLaHalte()) continue }
     if (!etat.enCours && (await proposerAnnexe())) continue
-    if (!etat.enCours) await remarquerIci(etat.lieu, direAnnexe)
+    if (!etat.enCours) await remarquerIci(ouEnEstOn(), direAnnexe)
     sacoche()
     const { ids, moments } = ouverts()
     const t = await attendreToucher(ids)
@@ -348,6 +355,7 @@ async function journee(): Promise<void> {
 }
 async function finir(): Promise<void> {
   attente = 'fin'
+  finDeJournee()
   noter('Fin de la journée là-haut : ' + JSON.stringify({ chevrette: etat.faits.chevrette, lumiere: etat.faits['fete.lumiere'] }))
   if (ENCHAINE) return signalerFin({ chevrette: String(etat.faits.chevrette), lumiere: String(etat.faits['fete.lumiere']) })
   noir('À suivre : le tableau d’enquête')
