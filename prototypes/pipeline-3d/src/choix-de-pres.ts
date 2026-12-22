@@ -160,6 +160,7 @@ export class ChoixDePres {
   async ouvrir(mots: MotAChoisir[], o: Options = {}): Promise<void> {
     if (this.cam.libre) return              // l'adulte tient la caméra
     this.rapetisser()
+    this.cam.figee = true
     this.mots = mots
     this.quandRevenir = o.revenir ?? null
     this.bouton.hidden = !o.revenir
@@ -187,6 +188,7 @@ export class ChoixDePres {
   /** Les écriteaux reprennent leur taille, les personnages reviennent (la page déplace la caméra). */
   fermer(): void {
     this.rapetisser()
+    this.cam.figee = false
     this.mots = []
     this.quandRevenir = null
     this.bouton.hidden = true

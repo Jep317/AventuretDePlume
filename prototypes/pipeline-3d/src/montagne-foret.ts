@@ -47,6 +47,8 @@ const y = W.sol
 const t0 = tronc.position, p0 = poeme.position
 const VUES: Record<string, number[]> = {
   large: (LIEU as unknown as DeclLieu).vue,
+  // Quand l'enfant peut toucher (critique CR5) : le tronc, le papier, le sentier qui descend et celui qui monte.
+  jeu: [2.2, 6.6, 9.5, -0.9, 3.2, -6],
   bas: [1.2, y(1.5, 13) + 1.7, 15.5, 0.5, y(0, 3) + 1.2, 2],
   tronc: [t0.x - 3.4, t0.y + 1.5, t0.z + 1.9, t0.x + 0.3, t0.y + 0.4, t0.z],
   pepin: [t0.x - 2.5, t0.y + 1.0, t0.z + 3.6, t0.x - 0.75, t0.y + 0.35, t0.z + 0.95],
@@ -186,8 +188,8 @@ L.piloter({
   async lire(sur, texte) {
     if (sur === 'papier-bleu') { void L.vies.get(plume)!.jouer('pencher'); await L.lire(poeme, 'texte', texte, { matiere: 'papier', ecriture: 'imprimerie' }) }
   },
-  /** Le moteur a ouvert des choses : la vue large les montre toutes (sentier, tronc, papier). */
-  async toucher(ids) { void L.voir(ids.includes('papier-bleu') ? 'tronc' : 'large', 1.4); return L.toucher(ids) },
+  /** Le moteur a ouvert des choses : la vue `jeu` les montre toutes (sentier, tronc, papier). */
+  async toucher(ids) { void L.voir(ids.includes('papier-bleu') ? 'tronc' : 'jeu', 1.4); return L.toucher(ids) },
   etat: () => ({ ouverts: L.ouverts, pret: L.pret, pepin: pepin.racine.visible, poeme: poeme.racine.visible, lecture: L.enTrainDeLire }),
   figer: () => R.renderer.setAnimationLoop(null),
 })

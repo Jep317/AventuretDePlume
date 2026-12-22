@@ -2030,13 +2030,14 @@ canvas.addEventListener('pointerup', (e) => {
   versRayon(e)
   const bete = vieOuverte() ? decor?.vie.toucher(rayon, true) : null
   if (bete) { noter(`pour le plaisir : ${bete}`); return }
-  const t = pret && touche ? nav.toucher(rayon) : null
+  let t = pret && touche ? nav.toucher(rayon) : null
   // L'utile d'abord (ce que l'histoire attend) ; la farce, puis la boîte d'une bête, si le doigt n'a rien trouvé.
   if (!t) {
     const fa = farcesLibres() ? decor?.farces.toucher(rayon) : null
     if (fa) { noter(`farce : ${fa}`); return }
-    const b = vieOuverte() ? decor?.vie.toucher(rayon) : null; if (b) noter(`pour le plaisir : ${b}`)
-    return
+    const b = vieOuverte() ? decor?.vie.toucher(rayon) : null; if (b) { noter(`pour le plaisir : ${b}`); return }
+    t = pret && touche ? nav.aCote(rayon) : null   // le doigt juste à côté de ce que l'histoire attend
+    if (!t) return
   }
   const f = touche!
   touche = null

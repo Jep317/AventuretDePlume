@@ -709,7 +709,10 @@ canvas.addEventListener('pointerup', (e) => {
   const t = pret && touche ? nav.toucher(rayon) : null
   if (t) return touche!(t)
   const fa = farcesLibres() ? entree.farces.toucher(rayon) : null
-  if (fa) noter(`farce : ${fa}`)
+  if (fa) return noter(`farce : ${fa}`)
+  // Le doigt juste à côté de ce que l'histoire attend.
+  const u = pret && touche ? nav.aCote(rayon) : null
+  if (u) touche!(u)
 })
 $('#rejouer').onclick = () => location.reload()
 $('#recommencer').onclick = () => location.reload()

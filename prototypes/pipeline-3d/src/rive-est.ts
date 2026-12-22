@@ -471,7 +471,7 @@ function vueDuCarrefour(): void {
   const nom = montre === 'foret.lisiere' ? 'lisiere' : g === 'station' ? 'station' : g === 'poteau' || choisie ? 'poteau' : 'carrefour'
   if (nom === 'poteau' || nom === 'station') void lireLesMots(nom, w?.moment.id ?? null)
   else if (pres.ouvert) pres.fermer()
-  if (nom !== 'poteau' && nom !== 'station' && cam.vue().some((x, k) => Math.abs(x - VUES[nom][k]) > 0.05)) void voir(nom, 1.2)
+  if (nom !== 'poteau' && nom !== 'station' && cam.demandee().some((x, k) => Math.abs(x - VUES[nom][k]) > 0.05)) void voir(nom, 1.2)
   if (nom === 'poteau' && plume.racine.position.distanceTo(auSol(PLACES.poteau[0], PLACES.poteau[1])) > 0.3 && !trajet) void allerA(PLACES.poteau)
 }
 // ─── Guider l'enfant (règle de Jérémie, 22/12) : le but suivant dit une fois, des relances s'il tourne en rond, des
@@ -665,7 +665,10 @@ canvas.addEventListener('pointerup', (e) => {
   const t = (lu && nav.ouverts.find((x) => x.vers.startsWith('case:') && x.vers.endsWith(`:${lu}`))) || (pret && touche ? nav.toucher(rayon) : null)
   if (t) return touche!(t)
   const fa = farcesLibres() ? W.farces.toucher(rayon) : null
-  if (fa) noter(`farce : ${fa}`)
+  if (fa) return noter(`farce : ${fa}`)
+  // Le doigt juste à côté de ce que l'histoire attend.
+  const u = pret && touche ? nav.aCote(rayon) : null
+  if (u) touche!(u)
 })
 $('#rejouer').onclick = () => location.reload()
 $('#journal-btn').onclick = () => { $('#journal').hidden = !$('#journal').hidden }
@@ -678,6 +681,7 @@ function image(dt: number): void {
   attentes = attentes.filter((a) => horloge < a.fin)
   for (const a of prets) a.tenir()
   voix.image(dt)
+  cam.suivre = !!trajet       // au téléphone, un long chemin se suit de plus près
   cam.image(dt)
   pres.image(dt)
   lv.image(dt)

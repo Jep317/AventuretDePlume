@@ -3377,3 +3377,33 @@ Critique du jeu : les grottes, le bateau des loutres et les deux lettres de la r
   toile, donc on redessine sans avancer l'heure ; la pause de la synthèse ne marche pas sur Android : on coupe et on redit.
 - Robot : `node outils/jouer-pause.cjs [--souris] [--tableau nuit --plus '&voie=A']`.
 - *À essayer sur un vrai appareil* : la reprise du son sur iPhone et la voix du navigateur sur Android.
+
+### Les cadrages au téléphone : assez grand, à portée de doigt, couché (lot CR5, 22/12)
+- Critique du jeu : « Plume et ce qui se touche font quelques points ». Jérémie : « travailler sur le mode paysage sur
+  téléphone et le forcer, peut-être pour tout le jeu ».
+- **La règle** (téléphone couché, 915 × 412, quand l'enfant peut toucher) : Plume fait au moins **un sixième** de la
+  hauteur de l'image ; ce qui se touche fait au moins **48 points** dans sa plus grande dimension ; rien ne se tient
+  devant l'action. On rapproche l'œil, on n'efface pas le décor.
+- *Généralisé* :
+  - `src/serrer.ts` (calcul seul, essai `npx tsx outils/serrer-essai.ts`) et `Camera.repos` : sur un écran de moins de
+    480 points de haut, l'œil avance de lui-même, dans la même direction, juste ce qu'il faut pour que Plume soit assez
+    grande et que tout ce qui se touchait reste dans l'image, au-dessus des boutons écrits. Un décor sur le passage :
+    il avance moins. Aucune page n'a de seconde vue à régler. `cam.suivre` : la caméra accompagne Plume dans un long
+    trajet. Une page qui compare sa vue à une autre lit `cam.demandee()` (la vue voulue), pas `cam.vue()`.
+  - La marge du doigt (`Navigation.aCote`) : au doigt seulement, un toucher à moins de 24 points d'une cible la prend,
+    après l'utile et les farces. C'est elle qui rattrape une petite chose lointaine (la longue-vue de la halte).
+  - `outils/espion-cadrages.cjs` mesure aussi au repos sur un petit écran (« AU REPOS » : hauteur de Plume, cibles trop
+    petites ou hors de l'image, une image de chaque) ; `ESPION_REPOS=1` : seulement cela, bien plus léger.
+  - La page `jouer.html` se couche d'un quart de tour quand le téléphone est debout et ne sait pas se verrouiller
+    (iPhone) ; ailleurs, plein écran et verrou paysage. Robot : `node outils/jouer-debout.cjs`.
+- *Dans le jeu* (`src/`, hors de cette chaîne) : `engine/paysage.ts` et `components/Paysage.tsx` : « Jouer » passe en
+  plein écran couché ; un téléphone debout voit « Tourne ton téléphone ! » (et peut rester debout si l'appareil ne sait
+  pas se verrouiller). Le niveau et la dictée tiennent en deux colonnes sur 412 points de haut.
+- *Propre aux lieux* : une vue `jeu` à l'alpage, à la forêt et à l'observatoire (la vue large reste pour l'arrivée) ;
+  des zones de sortie rapprochées (alpage, forêt, observatoire, halte, lisière) : plusieurs étaient hors de l'image,
+  même sur ordinateur ; la coccinelle et le papillon de la halte, trop en avant, passés près du poteau.
+- *Ce qui a coûté* : trop serrer fait perdre le lieu et ses farces (0,3 de la hauteur : trop ; 0,2 suffit) ; garder
+  toutes les farces ramène au plan large plein d'herbe : une farce au bord n'est gardée que si elle ne coûte presque
+  rien. La boîte de Plume projetée la grandit d'un tiers : sa hauteur se mesure au milieu d'elle.
+- *Pour un nouveau lieu* : régler la vue sur ordinateur, poser les sorties et les farces dans cette vue, puis lancer son
+  robot en `--taille 915x412` avec l'espion. Les mots à lire de près : lot CR1 (`choix-de-pres.ts`).

@@ -839,11 +839,12 @@ canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)
   // L'utile d'abord (le chemin de la poste) ; la farce seulement si le doigt n'a rien trouvé.
-  const t = touche ? nav.toucher(rayon) : null
+  let t = touche ? nav.toucher(rayon) : null
   if (!t) {
     const fa = farcesLibres() ? farces.toucher(rayon) : null
-    if (fa) noter(`farce : ${fa}`)
-    return
+    if (fa) return noter(`farce : ${fa}`)
+    t = touche ? nav.aCote(rayon) : null           // le doigt juste à côté de ce que l'histoire attend
+    if (!t) return
   }
   const f = touche!
   touche = null
