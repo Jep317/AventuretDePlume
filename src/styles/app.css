@@ -2948,3 +2948,18 @@ button {
     line-height: 1.2;
   }
 }
+/* Téléphone couché : le titre et le gros bouton à droite de Plume, sans défiler. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .splash {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-content: center;
+    justify-items: center;
+    column-gap: 48px;
+  }
+  .splash > .plume {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+}
