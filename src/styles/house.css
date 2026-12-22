@@ -1460,3 +1460,85 @@
 .dock-maquette button.on {
   background: #9b6fe0;
 }
+
+/* ─── La maison en 3D ─── */
+.house-stage {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.house-stage canvas {
+  display: block;
+  width: 100%;
+  height: clamp(300px, min(58dvh, 105vw), 760px);
+}
+.house-stage.shop canvas,
+.house-stage.album canvas {
+  height: clamp(220px, 40dvh, 460px);
+}
+.stage-wait {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  background: rgba(255, 253, 246, 0.92);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.house-rooms {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.house-rooms.is-off {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.house-rooms button {
+  border: none;
+  background: var(--card);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.12);
+  border-radius: 14px;
+  width: 46px;
+  height: 44px;
+  font-size: 1.45rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.house-rooms .room.is-on {
+  background: #ffe3a3;
+  transform: translateY(-3px);
+}
+.house-rooms .room-arrow {
+  color: #2c5a85;
+  background: #e8f3ff;
+  font-size: 2rem;
+  font-weight: 700;
+}
+.house-panel.is-playing .house-act {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.album-photo img,
+.album-wait {
+  display: block;
+  width: 100%;
+  aspect-ratio: 480 / 340;
+  border-radius: 6px;
+}
+.album-wait {
+  background: #e8f3ff;
+}
+@media (max-width: 480px) {
+  .house-rooms {
+    gap: 3px;
+  }
+  .house-rooms button {
+    width: 34px;
+    height: 40px;
+    font-size: 1.2rem;
+    border-radius: 11px;
+  }
+}

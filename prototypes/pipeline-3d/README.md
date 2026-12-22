@@ -2884,3 +2884,19 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Leçon, mesurer avant d'alléger* : la page du pont mettait 4 à 6 min à charger sous robot. Ce n'était pas ses 26 Mo mais une recherche du moteur (`search`) qui épuisait 50 000 parties à chaque ouverture pour ne rien trouver, avant une seconde qui répond en 22 ms. Retirée (aussi dans les grottes) : 274 s → 30 s. Une `search` appelée dans une page doit toujours aboutir ; sinon la remplacer par une suite de gestes écrite.
 - *Un seul ordre pour le toucher* (`tournee.ts`) : la bête elle-même, puis ce qui est utile, puis une farce, puis la zone large de la bête. Une farce rend la main (`ouFarce` → null) dès que la navigation prend le doigt.
 - *Relances* : une seule façon (`relance.ts`), le grenier y est passé.
+
+**Les mascottes dans le jeu, la carte et la maison en 3D (22/12, essai)** : les huit compagnons passent par la chaîne
+(`atelier/personnages/mascotte.py`, base commune), sont allégés par `outils/compagnons.ts` et rangés dans `public/trois/`.
+Le jeu les joue avec `src/trois/` : `acteur.ts` (un personnage vivant), `numeros.ts` (les gestes), `maison/` (décor,
+lieux, théâtre, actions).
+- *Généralisé* : une `Pose` en langage de dessin animé (écrasé, étiré, salto, joues gonflées) au-dessus du squelette ;
+  un petit langage de scène à attentes (`bondir`, `lancer`, `animer`, `attendre`) réglé sur l'horloge de la scène, donc
+  rejouable image par image dans un test ; `Modele` pour les objets et décors fabriqués au vol, sans fichier à charger.
+- *Propre à la maison* : les douze lieux, les gags, les cachettes.
+- *Ce qui a coûté* : les normales du modèle allégé (8 bits font des facettes, il en faut 12) ; un personnage enfant d'un
+  objet qui bouge (la balançoire) doit remettre à jour la matrice de ses parents avant la sienne ; les objets tenus se
+  placent entre les deux mains, pas devant le ventre, sinon ils traversent le corps pendant un salto.
+- *Méthode* : une planche d'images par action (8 instants, horloge arrêtée, rendu seulement aux instants regardés) montre
+  un gag entier en une image ; c'est ce qui a permis de régler une quarantaine de scènes.
+- *Limites* : objets du vestiaire en vignettes cintrées, pas en volume ; environ 1 Mo par compagnon à charger ; fluidité
+  à juger sur un vrai appareil.

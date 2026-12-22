@@ -134,7 +134,7 @@ export function toitTuiles(m: Modele, l: number, h: number, p: number, y: number
       p: [s * (l / 2) * (1 - u), y + h * u + 0.012 * l, 0], r: [0, 0, -s * (pente - 0.06)], haut: melange(c, '#ffffff', 0.12),
     })
   }
-  m.add(F.cylindre(0.035 * l, p * 1.03, 0.035 * l, 10), sombre, { p: [0, y + h + 0.03 * l, 0], r: [Math.PI / 2, 0, 0] })
+  m.add(F.cylindre(Math.min(0.17, 0.035 * l), p * 1.03, Math.min(0.17, 0.035 * l), 14), sombre, { p: [0, y + h + 0.03 * l, 0], r: [Math.PI / 2, 0, 0] })
 }
 export interface Maisonnette { l?: number; h?: number; p?: number; mur?: string; toit?: string; toitSombre?: string; volets?: string; cheminee?: boolean; coeur?: boolean; etage?: boolean }
 /** Une petite maison vue de face : crépi, colombages, fenêtres fleuries. Largeur 1. */

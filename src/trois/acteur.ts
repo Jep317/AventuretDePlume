@@ -74,6 +74,9 @@ export class Acteur {
   private local(p: Vector3): Vector3 {
     return this.racine.worldToLocal(p.clone())
   }
+  private local2(p: Vector3, out: Vector3): Vector3 {
+    return out.copy(this.racine.worldToLocal(p))
+  }
   /** Où est un os, dans le monde. */
   os(nom: string, out = new Vector3()): Vector3 {
     return (this.b.os[nom] ?? this.b.os.head).getWorldPosition(out)
@@ -82,10 +85,17 @@ export class Acteur {
   gueule(out = new Vector3()): Vector3 {
     return this.b.os.head.localToWorld(out.set(0, 0, 0)).add(new Vector3(0, 0.04, 0.24).applyQuaternion(this.racine.getWorldQuaternion(this.dedans.quaternion.clone())))
   }
-  /** Accroche un objet dans une main : il la suit. */
-  tenir(o: Object3D, main: 'L' | 'R' = 'R'): void {
-    this.b.os['hand' + main].add(o)
+  /** Tient un objet dans une main : il la suit, mais reste droit (décalé de `dec`). */
+  porter<T extends Object3D>(o: T, main: 'L' | 'R' = 'R', dec: [number, number, number] = [0, 0, 0]): T {
+    this.racine.add(o)
+    this.portes.push({ o, main, dec: new Vector3(...dec) })
+    return o
   }
+  lacher(o?: Object3D): void {
+    for (const p of this.portes) if (!o || p.o === o) p.o.removeFromParent()
+    this.portes = o ? this.portes.filter((p) => p.o !== o) : []
+  }
+  private portes: { o: Object3D; main: 'L' | 'R'; dec: Vector3 }[] = []
 
   image(dt: number): void {
     this.t += dt
@@ -156,7 +166,12 @@ export class Acteur {
     this.corps.rotation.set(p.rx, p.ry, p.rz, 'YXZ')
     this.dedans.position.set(0, -C, 0)
     this.dedans.scale.set(sx, sy, sx)
+    this.racine.updateWorldMatrix(true, false) // la balançoire a pu bouger
     this.racine.updateMatrixWorld(true)
+    for (const o of this.portes) {
+      this.local2(this.os('hand' + o.main), o.o.position).add(o.dec)
+      o.o.updateMatrixWorld(true)
+    }
   }
 
   detruire(): void {

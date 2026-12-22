@@ -13,6 +13,8 @@ import { CollectionScreen } from './screens/CollectionScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { ParentScreen } from './screens/ParentScreen'
 import { HouseScreen } from './screens/HouseScreen'
+import { House3D } from './screens/House3D'
+import { troisPossible } from './trois/chargement'
 import { stopSpeaking } from './audio/voice'
 
 export type Route =
@@ -93,7 +95,7 @@ export default function App() {
       screen = <ParentScreen go={go} />
       break
     case 'house':
-      screen = <HouseScreen go={go} />
+      screen = troisPossible() ? <House3D go={go} /> : <HouseScreen go={go} />
       break
   }
 
