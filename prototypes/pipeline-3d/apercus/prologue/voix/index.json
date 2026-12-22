@@ -7741,5 +7741,202 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "a60a858c": {
+  "qui": "plume",
+  "texte": "Je touche une assiette pour choisir.",
+  "fichier": "a60a858c.mp3",
+  "sim": 1.0,
+  "entendu": "Je touche une assiette pour choisir.",
+  "duree": 1.92,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "4ba8a24e": {
+  "qui": "plume",
+  "texte": "Je relis le billet, puis je touche les assiettes.",
+  "fichier": "4ba8a24e.mp3",
+  "sim": 0.89,
+  "entendu": "Je relais le billet, puis je touche les assiettes.",
+  "duree": 2.84,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "bb91e808": {
+  "qui": "rosalie",
+  "texte": "Te revoilà, petite chouette ! Tu viens m’aider, ou choisir une gourmandise ?",
+  "fichier": "bb91e808.mp3",
+  "sim": 0.8,
+  "entendu": "Tu revois là, petite chouette. Tu viens m'aider ou choisir une gourmandise.",
+  "duree": 5.06,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "59aa9f4d": {
+  "qui": "hector",
+  "texte": "Parfait. Rien ne dépasse. Merci bien.",
+  "fichier": "59aa9f4d.mp3",
+  "sim": 1.0,
+  "entendu": "Parfait, rien ne dépasse, merci bien.",
+  "duree": 2.76,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  }
+ },
+ "a7155995": {
+  "qui": "milo",
+  "texte": "Miam ! Je vais tout tenir. Enfin… presque tout !",
+  "fichier": "a7155995.mp3",
+  "sim": 0.88,
+  "entendu": "Maïam, je vais tout tenir. Enfin, presque tout.",
+  "duree": 4.56,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "dd307775": {
+  "qui": "mila",
+  "texte": "Tu as bien lu, petite chouette. Merci !",
+  "fichier": "dd307775.mp3",
+  "sim": 1.0,
+  "entendu": "Tu as bien lu, petite chouette. Merci.",
+  "duree": 3.44,
+  "exag": 0.63,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f239c420": {
+  "qui": "lucie",
+  "texte": "Ça sent bon… Merci beaucoup.",
+  "fichier": "f239c420.mp3",
+  "sim": 1.0,
+  "entendu": "Ça sent bon, merci beaucoup.",
+  "duree": 1.84,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "fc815abd": {
+  "qui": "lucien",
+  "texte": "Hmm… Merci. Je le mange, puis je dors.",
+  "fichier": "fc815abd.mp3",
+  "sim": 0.88,
+  "entendu": "Hum, merci. Je le mange puis je dors.",
+  "duree": 3.48,
+  "exag": 0.55,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "ensommeillé"
+  }
+ },
+ "1efba30e": {
+  "qui": "hector",
+  "texte": "À table ! Ce qui est écrit est écrit.",
+  "fichier": "1efba30e.mp3",
+  "sim": 1.0,
+  "entendu": "à table, ce qui est écrit est écrit.",
+  "duree": 2.56,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  }
+ },
+ "28896e91": {
+  "qui": "hector",
+  "texte": "Des cailloux… Croc. Aïe ! Mon bec !",
+  "fichier": "28896e91.mp3",
+  "sim": 0.83,
+  "entendu": "Des cailloux, cros, aïe mon bec !",
+  "duree": 4.24,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "f37d70c7": {
+  "qui": "hector",
+  "texte": "Des nuages. C’est léger. Hé ! Mon repas s’envole !",
+  "fichier": "f37d70c7.mp3",
+  "sim": 0.9,
+  "entendu": "Des nuages. C'est léger.  Et mon repas s'envole.",
+  "duree": 3.88,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "dd49c77c": {
+  "qui": "hector",
+  "texte": "Des chaussettes ! J’espère qu’elles sont propres.",
+  "fichier": "dd49c77c.mp3",
+  "sim": 1.0,
+  "entendu": "Des chaussettes, j'espère qu'elles sont propres.",
+  "duree": 3.28,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  }
+ },
+ "dbb0c174": {
+  "qui": "hector",
+  "texte": "Des carottes, bien droites. Enfin un plat sérieux.",
+  "fichier": "dbb0c174.mp3",
+  "sim": 0.75,
+  "entendu": "Des carottes, bien droites, enfin un placé vieux.",
+  "duree": 3.88,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1
+  }
+ },
+ "8a3a9439": {
+  "qui": "milo",
+  "texte": "Tu peux écrire un plat très, très bizarre !",
+  "fichier": "8a3a9439.mp3",
+  "sim": 1.0,
+  "entendu": "Tu peux écrire un plat très, très bizarre.",
+  "duree": 4.16,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
  }
 }
