@@ -7,29 +7,48 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="theme-color" content="#000000" />
     <title>Les aventures de Plume : la nuit de tempête</title>
-    <meta name="claude:search" content="L'aventure de Plume en 3D, la nuit de tempête jouable (lot TJ) : retour à la poste devenue quartier général, les portraits des aides posés sur le grand plan de l'île, trois veilles où Plume va au port (nœud d'amarrage), à la boulangerie (maintenir un volet) ou à la rivière (tenir la lanterne pendant qu'on tire la branche), puis le matin où chaque lieu est protégé ou abîmé. On ne peut pas tout sauver.">
-    <script type="module" crossorigin src="./assets/nuit-CQJUo3us.js"></script>
+    <meta name="claude:search" content="L'aventure de Plume en 3D, la nuit de tempête jouable (lot TJ) : retour à la poste devenue quartier général, cinq aides (le Capitaine, Hector, Bérénice, Augustin, Firmin) dont on lit le mot avant de poser leur portrait sur un grand plan à trois lieux, une nouvelle de Margot à lire, trois veilles où Plume va au port (nœud d'amarrage), à la boulangerie (maintenir un volet) ou à la rivière (tenir la lanterne pendant qu'on tire la branche), puis le matin où chaque lieu est protégé ou abîmé. On ne peut pas tout sauver.">
+    <script type="module" crossorigin src="./assets/nuit-Day52Bck.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/vestiaire-kXGFE2FF.js">
     <link rel="modulepreload" crossorigin href="./assets/relance-v1yrlYJt.js">
-    <link rel="modulepreload" crossorigin href="./assets/index-DMRHPZt_.js">
+    <link rel="modulepreload" crossorigin href="./assets/index-DVHS5TKW.js">
     <link rel="modulepreload" crossorigin href="./assets/reprise-DloybA6J.js">
-    <link rel="modulepreload" crossorigin href="./assets/enchaine-BkLZ6oGq.js">
+    <link rel="modulepreload" crossorigin href="./assets/enchaine-Z0cDOdOu.js">
     <link rel="modulepreload" crossorigin href="./assets/voix-CLk-iQ_M.js">
-    <link rel="modulepreload" crossorigin href="./assets/nuit-C1lnwy3w.js">
+    <link rel="modulepreload" crossorigin href="./assets/qg.textes-BxDInbKs.js">
+    <link rel="modulepreload" crossorigin href="./assets/nuit-usR0cd4P.js">
     <link rel="modulepreload" crossorigin href="./assets/voix-lW34tiRZ.js">
     <link rel="modulepreload" crossorigin href="./assets/poste-nuit-COVHo81j.js">
     <link rel="modulepreload" crossorigin href="./assets/annexes.textes-CeijHAla.js">
     <link rel="modulepreload" crossorigin href="./assets/fin-journee-kq9W0NBi.js">
-    <link rel="stylesheet" crossorigin href="./assets/nuit-Dyf53zwS.css">
+    <link rel="modulepreload" crossorigin href="./assets/gazette-OUpQ38NC.js">
+    <link rel="stylesheet" crossorigin href="./assets/nuit-BYFV1Vsp.css">
     <link rel="stylesheet" crossorigin href="./assets/poste-nuit-Cjuo52oD.css">
     <link rel="stylesheet" crossorigin href="./assets/annexes-D0l4WwMr.css">
     <link rel="stylesheet" crossorigin href="./assets/fin-journee-B7UoEPYb.css">
+    <link rel="stylesheet" crossorigin href="./assets/nuit-BcxXoeQT.css">
+    <link rel="preload" as="image" crossorigin="" href="./assets/augustin-Df6CM14d.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/berenice-rOwcLBq4.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/brindille-D6V1JG9L.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/capitaine-D2dJMQQk.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/firmin-BtK6CUJY.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/hector-CCKwtlBZ.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/lola-gxIYXq1n.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/moka-D6DFEWoi.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/noisette-BDhGffPn.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/ondine-jy2ah-0s.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/perle-69u77FpW.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/rosalie-CjVsKI65.webp">
   </head>
   <body>
     <div id="scene"></div>
-    <div id="recit" hidden></div>
-    <div id="bulle" hidden><b id="qui"></b><span id="dit"></span></div>
+    <div id="tri-haut">
+      <div id="bulle" hidden><b id="qui"></b><span id="dit"></span></div>
+      <div id="recit" hidden></div>
+    </div>
     <div id="choix" hidden></div>
+    <div id="ecrit-nuit" hidden><div class="en-table"><p class="en-papier"></p><div class="en-boutons"></div></div></div>
+    <button id="rouvrir-plan" title="Le plan" aria-label="Le plan" hidden>🗺️</button>
     <div id="carte" class="ecran noir">
       <div class="boite">
         <p class="titre">La nuit de tempête</p>

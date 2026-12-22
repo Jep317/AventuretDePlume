@@ -8,22 +8,22 @@
     <meta name="theme-color" content="#000000" />
     <title>Les aventures de Plume : la journée là-haut</title>
     <meta name="claude:search" content="L'aventure de Plume en 3D, chapitre Là-haut jouable (lot JLM) : le matin d'après la tempête, de la halte de la rive est (deux boutons : Vers l'alpage, Vers l'observatoire) à la forêt des Murmures (flûte, boule à piquants, poème bleu), l'alpage de Gisèle (lettre de Rosalie, mot en attachées, la pomme de Chevrette) et l'observatoire d'Anatole (attendre le soir, le mot de la porte, régler le réveil, la lettre d'Hector, la Grande Lanterne au télescope), puis le retour à la poste.">
-    <script type="module" crossorigin src="./assets/montagne-Ac-lYQuB.js"></script>
+    <script type="module" crossorigin src="./assets/montagne-D5015Lcm.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/vestiaire-kXGFE2FF.js">
     <link rel="modulepreload" crossorigin href="./assets/andika-latin-400-normal-IK954c-2.js">
     <link rel="modulepreload" crossorigin href="./assets/playwrite-fr-trad-latin-400-normal-DTT_pn7t.js">
-    <link rel="modulepreload" crossorigin href="./assets/index-DMRHPZt_.js">
+    <link rel="modulepreload" crossorigin href="./assets/index-DVHS5TKW.js">
     <link rel="modulepreload" crossorigin href="./assets/reprise-DloybA6J.js">
-    <link rel="modulepreload" crossorigin href="./assets/enchaine-BkLZ6oGq.js">
-    <link rel="modulepreload" crossorigin href="./assets/gestes-BTHiavPG.js">
+    <link rel="modulepreload" crossorigin href="./assets/enchaine-Z0cDOdOu.js">
+    <link rel="modulepreload" crossorigin href="./assets/gestes-iB5hyS-Z.js">
     <link rel="modulepreload" crossorigin href="./assets/voix-CLk-iQ_M.js">
     <link rel="modulepreload" crossorigin href="./assets/poste-nuit-COVHo81j.js">
     <link rel="modulepreload" crossorigin href="./assets/fin-suite-CjGN-Q89.js">
     <link rel="modulepreload" crossorigin href="./assets/annexes.textes-CeijHAla.js">
     <link rel="modulepreload" crossorigin href="./assets/fin-journee-kq9W0NBi.js">
     <link rel="modulepreload" crossorigin href="./assets/prendre-train-D6vt-5us.js">
-    <link rel="modulepreload" crossorigin href="./assets/train-5FK6xEFa.js">
-    <link rel="modulepreload" crossorigin href="./assets/nuit-C1lnwy3w.js">
+    <link rel="modulepreload" crossorigin href="./assets/train-TMMr8_rK.js">
+    <link rel="modulepreload" crossorigin href="./assets/nuit-usR0cd4P.js">
     <link rel="modulepreload" crossorigin href="./assets/ecrire-Dv8MIkwW.js">
     <link rel="modulepreload" crossorigin href="./assets/boutons-CCpTN-sG.js">
     <link rel="modulepreload" crossorigin href="./assets/relance-v1yrlYJt.js">
@@ -31,18 +31,21 @@
     <link rel="modulepreload" crossorigin href="./assets/etoiles.figures-IlnDfoZU.js">
     <link rel="modulepreload" crossorigin href="./assets/panneaux-BDwqtQ8R.js">
     <link rel="modulepreload" crossorigin href="./assets/echarpe-CXWtSE_A.js">
-    <link rel="modulepreload" crossorigin href="./assets/pilote-BjtuaPia.js">
-    <link rel="modulepreload" crossorigin href="./assets/sacoche-RcA04sbx.js">
+    <link rel="modulepreload" crossorigin href="./assets/pilote-DElKE4o4.js">
+    <link rel="modulepreload" crossorigin href="./assets/sacoche-CCA1WFOc.js">
     <link rel="modulepreload" crossorigin href="./assets/voix-lW34tiRZ.js">
     <link rel="stylesheet" crossorigin href="./assets/poste-nuit-Cjuo52oD.css">
     <link rel="stylesheet" crossorigin href="./assets/annexes-D0l4WwMr.css">
     <link rel="stylesheet" crossorigin href="./assets/fin-journee-B7UoEPYb.css">
-    <link rel="stylesheet" crossorigin href="./assets/nuit-Dyf53zwS.css">
+    <link rel="stylesheet" crossorigin href="./assets/nuit-BYFV1Vsp.css">
+    <link rel="stylesheet" crossorigin href="./assets/sacoche-mOFie2wz.css">
   </head>
   <body>
     <div id="scene"></div>
-    <div id="recit" hidden></div>
-    <div id="bulle" hidden><b id="qui"></b><span id="dit"></span></div>
+    <div id="tri-haut">
+      <div id="bulle" hidden><b id="qui"></b><span id="dit"></span></div>
+      <div id="recit" hidden></div>
+    </div>
     <div id="choix" hidden></div>
     <div id="sacoche" hidden></div>
     <div id="carte" class="ecran noir">
@@ -59,14 +62,5 @@
       <button id="plein" title="Plein écran" aria-label="Plein écran">⛶</button>
       <button id="rejoue-consigne" title="Réentendre" aria-label="Réentendre">🔊</button>
     </div>
-    <style>
-      /* La sacoche : ce qu'on peut donner ici (une lettre, la pomme), en haut à droite ; on choisit, puis on touche. */
-      #sacoche { position: fixed; right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 8px; z-index: 9; }
-      #sacoche[hidden] { display: none; }
-      #sacoche .enveloppe { max-width: 34vw; min-height: 54px; padding: 4px 12px; border-radius: 6px; background: #fbf5e6; border: 2px solid #d9cbaa; box-shadow: 0 2px 6px rgba(80, 50, 20, 0.18); font-size: 20px; color: #2b3a8c; cursor: pointer; text-align: left; }
-      #sacoche .enveloppe .attachee { font-family: 'Playwrite FR Trad', cursive; font-size: 17px; line-height: 1.6; }
-      #sacoche .enveloppe.choisie { border-color: #e0a526; background: #fff1c4; transform: translateX(-8px); box-shadow: 0 6px 14px rgba(200, 140, 20, 0.35); }
-      @media (max-height: 500px) { #sacoche { gap: 5px; } #sacoche .enveloppe { min-height: 44px; } #sacoche .enveloppe .attachee { font-size: 14px; } }
-    </style>
   </body>
 </html>

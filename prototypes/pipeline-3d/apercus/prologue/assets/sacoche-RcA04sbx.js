@@ -1,1 +1,0 @@
-function o(a,t,s,p,r){a.hidden=!t.length,a.replaceChildren(...t.map(n=>{const e=document.createElement("button");e.className="enveloppe"+(n===s?" choisie":""),e.dataset.lettre=n;const c=p(n);return e.innerHTML=c?`<span class="attachee">${c.replace(/</g,"&lt;")}</span>`:"<span>✉️</span>",e.onclick=()=>r(n),e}))}export{o as r};
