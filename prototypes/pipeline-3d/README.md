@@ -3088,7 +3088,7 @@ piloté par `montagne.html`. Seule : `#jour` pour le jour (sinon le soir), `#pau
 - *Robots* : `HEROS=boulon TENUE=jetpack:argent` devant n'importe quel `outils/jouer-*.cjs` (`outils/heros.cjs` : il écrit la
   sauvegarde du jeu et sert le lien ★). `HEROS=pistache npx tsx outils/controle.ts scene/tri.json` : le contrôle de peau.
 - *Leçon* : quatre robots à la fois sur 4 cœurs, la cloche des grottes perd des coups (elle échoue, puis passe seule).
-- *Reste* : les phrases enregistrées de chaque mascotte, le passage propre à six d'entre elles (celui de Pistache : ci-dessous).
+- *Reste* : les phrases enregistrées de chaque mascotte, le passage propre à trois d'entre elles (Boulon, Gribouille, Roussette ; les quatre autres : ci-dessous).
 
 ### Le passage que seule une mascotte ouvre : Pistache et le brasero des grottes (22/12)
 Essai direct : `jouer.html#tableau=grottes-jeu&seulement&brasero&heros=pistache` (avec un autre héros : le brasero reste froid).
@@ -3100,13 +3100,33 @@ Essai direct : `jouer.html#tableau=grottes-jeu&seulement&brasero&heros=pistache`
   Pour la mascotte suivante : une ligne, ses répliques, et le décor dans son tableau. Rien dans le moteur de l'histoire.
 - *Propre à la scène* : `src/salle-peinte.ts` (la salle, le feu, le souffle, les pierres), `galerie({ trou })` pour percer un
   tunnel. Le bord percé est en dents de scie : deux rangs de blocs et une dalle au seuil le cachent.
-- *Peindre sur la roche* (`peindre`) : une grille dont chaque point est posé sur la paroi par un rayon ; à rendre commun au
-  deuxième usage.
+- *Peindre sur la roche* (`peindre`) : une grille dont chaque point est posé sur la paroi par un rayon ; commun
+  depuis Paillette (`src/peinture-roche.ts`).
 - *Pièges* : une lampe sans ombre traverse la roche : la salle se voyait avant le feu, d'où le voile noir (matière Lambert
   noire : ni les lampes ni l'écho ne l'éclairent). Les lampes du feu existent dès le départ, à zéro : rien ne se recompile
   quand il prend. Le meuble qu'on montre se place du côté opposé au héros, sinon il est caché derrière lui.
 - *À relire en jeu* : toutes les répliques (PROPOSÉES, sans voix enregistrée). Robot : `HEROS=pistache node outils/jouer-grottes.cjs
   [--passage non] [--patience]`.
+
+#### Rubis, Caramel, Paillette (22/12)
+Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&horloge` (Rubis, la poste), `tableau=montagne&ravin`
+(Caramel, la forêt), `tableau=grottes-jeu&cristaux` (Paillette). Robot : `HEROS=rubis node outils/jouer-passages.cjs horloge`
+(`ravin`, `cristaux` ; avec un autre héros, il vérifie que rien ne s'ouvre et que le jeu continue).
+- **Commun** : le déroulé (`src/passage-jeu.ts` : `veutOuvrir`, `choisirEnLisant` ; la page prête une `PageJeu`). Une page de lieu
+  pilotée (la montée) l'a par `LieuPilote.pagePassage(dire)` et `passage` de la `Scene` ; la voix et le souvenir restent à la page
+  du moteur. `enPlus` : des objets à toucher qui ne viennent pas de l'atelier. `figer`, `avancer`, `rendre` : tout lieu piloté se
+  joue pas à pas, sans attendre le rendu.
+- *Un seul mot décide, jamais le même genre* : la couleur (Pistache), la taille (Rubis), la place (Caramel), la forme (Paillette).
+- *Quand le passage se présente* : après l'histoire du lieu, jamais au milieu (la poste rangée ; le papier bleu ramassé ; la plaque
+  « sortie » lue). Puis le but est redit. L'horloge et le ravin se touchent ensuite quand on veut.
+- *Une raison qui vaut pour tous* : Plume, Pistache et Rubis volent ; au ravin, c'est le vent qui les en empêche.
+- *Propre à la scène* : `horloge-chambre.ts`, `jardin-cache.ts`, `salle-cristaux.ts`.
+- *Pièges* : un trou dans un objet et un mur sans les remodeler = plans de coupe sur leurs matières, une boîte par objet (celle du mur
+  plus large, sinon elle cache les côtés de la chambre). Dégager une vue dans une forêt semée : retirer APRÈS le semis (filtrer
+  dedans déplace tous les autres arbres). Une salle à part, rejointe par un fondu : rien à percer, et ses lampes ne coûtent rien
+  tant qu'elle est cachée. Ce qui se lit après la surprise reste caché avant elle. Un arc qui se trace : `TubeGeometry` (ses
+  triangles suivent le tracé), pas `TorusGeometry`.
+- *À relire en jeu* : toutes les répliques (PROPOSÉES, sans voix enregistrée).
 
 ### Le lien ★ aux fichiers partagés : poids et vitesse (22/12, « la page du pont pèse 26 Mo »)
 

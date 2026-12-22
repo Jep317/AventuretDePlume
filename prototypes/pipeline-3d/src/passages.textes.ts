@@ -74,3 +74,26 @@ export const RAVIN = {
 }
 /** Écrit sur la pancarte du jardin. */
 export const PANCARTE_JARDIN = { court: 'Tire la carotte près du seau.', long: 'Tire la carotte près du seau, mais laisse celle du panier.' }
+
+/** Paillette : la salle des cristaux, au fond de la galerie de droite. */
+export const CRISTAUX = {
+  // Tout le monde.
+  viens: d(MAMIE, 'Oui, la sortie est par là ! Mais viens d’abord voir la salle des cristaux.', 'tendresse'),
+  vu: d('plume', 'Oh, des cristaux partout ! Mais ils sont tout éteints.', 'curiosite'),
+  attend: d(MAMIE, 'Ils dorment. Seule la corne d’une licorne les fait chanter.', 'tendresse'),
+  suite: d(MAMIE, 'Allez, en route vers la sortie !', 'tendresse'),
+  // Paillette.
+  demande: d(MAMIE, 'Ils dorment. Seule la corne d’une licorne les fait chanter… et toi, tu en as une ! Tu essaies ?', 'malice'),
+  relance: d('plume', 'Je touche un cristal avec ma corne ? Ou on va vers la sortie ?', 'curiosite'),
+  pret: d('plume', 'Tout doucement, avec le bout de ma corne… Tadam !', 'joie'),
+  chantent: d(MAMIE, 'Écoute ! Ils chantent !', 'surprise', 2),
+  arc: d('plume', 'Un arc-en-ciel ! Ça fait des paillettes partout !', 'joie', 2),
+  dessin: d('plume', 'Oh, un dessin sur la roche ! C’est une licorne, comme moi !', 'surprise', 2),
+  mots: d('plume', 'Et là, il y a des mots. Je les lis.', 'curiosite'),
+  consigne: d('plume', 'Voilà trois petits cristaux. Je touche celui que les mots demandent.', 'curiosite'),
+  relis: d(MAMIE, 'Hum… Non, pas celui-là. Relis bien les mots.', 'tendresse'),
+  relanceCristaux: d(MAMIE, 'Lis encore les mots, puis touche un petit cristal.', 'tendresse'),
+  trouve: d(MAMIE, 'Oui ! La lune de cristal ! Elle brille pour toi.', 'joie'),
+}
+/** Peint sous la licorne. */
+export const MOTS_CRISTAUX = { court: 'Prends la lune de cristal.', long: 'Prends la lune de cristal, mais laisse l’étoile et le cœur.' }

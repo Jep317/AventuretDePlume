@@ -43,6 +43,13 @@ export const PASSAGES: Record<string, Passage> = {
       dessin: '<g transform="rotate(28 32 32)"><path d="M31 22C24 14 20 9 21 3c5 2 8 7 10 14C31 10 32 5 35 1c3 5 2 11 0 17 3-5 7-8 12-9 0 6-5 10-12 14z" fill="#4E9A45"/><path d="M20 26c0-6 26-6 26 0 0 12-8 28-13 36-5-8-13-24-13-36z" fill="#F0C04A"/><path d="M38 22c5 0 8 1 8 4 0 12-8 28-13 36 4-14 6-28 5-40z" fill="#D99A25"/><path d="M22 34h8M35 42h7M26 48h6" stroke="#B9821B" stroke-width="2" stroke-linecap="round"/></g>',
     },
   },
+  paillette: {
+    id: 'cristaux',
+    souvenir: {
+      titre: 'La lune de cristal', page: 'rive-est', ou: 'Fais chanter les cristaux, dans les grottes.',
+      dessin: '<ellipse cx="32" cy="58" rx="18" ry="3.5" fill="#000" opacity=".15"/><path d="M40 6A26 26 0 1 0 56 44 21 21 0 0 1 40 6z" fill="#A9D8F5"/><path d="M40 6A26 26 0 0 0 16 20l16 6A21 21 0 0 1 40 6z" fill="#E3F4FF"/><path d="M56 44A26 26 0 0 1 20 50l12-10a21 21 0 0 0 24 4z" fill="#7FB4E2"/><path d="M50 12l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#F7C6E4"/>',
+    },
+  },
 }
 /** Le passage de celui qui joue (null : aucun, ou pas encore fait). */
 export const monPassage = (): Passage | null => PASSAGES[HEROS] ?? null
