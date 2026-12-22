@@ -27,6 +27,7 @@ import { plaque, poser } from './etiquette'
 import { entre, lisse } from './gestes'
 import { depart as cheminDe, lireLieu, Navigation, type ObjetLieu, type Touchable } from './navigation'
 import { Personnage, type Couche } from './personnage'
+import { monterIle, monterMer } from './ile-monde'
 import { octets, rendu } from './rendu'
 import { SortirMontrer, T as SORTIR } from './sortir'
 import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, placer as placerDecor } from './decor'
@@ -45,6 +46,7 @@ import './arrivee.css'
 const GLB = import.meta.glob(['../modele/{plume/plume,margot/margot,ondine/ondine}.glb', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.glb', '../modele/objets/{quai,ile}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const PNG = import.meta.glob(['../modele/{plume/plume,margot/margot,ondine/ondine}.png', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.png', '../modele/objets/{quai,ile}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{plume/plume,margot/margot,ondine/ondine}.json', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.json', '../modele/objets/{quai,ile}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+import MINIATURES from '../modele/ile/miniatures.glb?inline'
 // Le décor du quai et de la mer (lot A) : autour de la zone de jeu, jamais jugé ; « scene: mer » pour l'ouverture.
 const DECOR_JSON = (await import('../scene/quai.decor.json')).default
 const DECOR = lireDecor(DECOR_JSON)
@@ -95,18 +97,34 @@ const EAU = -0.32
 // Le décor : au quai, ou en mer (le quai disparaît, le bateau est au large, l'île au loin).
 const decors = placerDecor(T, DECOR)
 const decorQuai: Object3D[] = [T.meubles.get('decor')!.racine, caisses.racine, ...decors.filter((x) => x.d.scene !== 'mer').map((x) => x.o.racine)]
-const decorMer: Object3D[] = decors.filter((x) => x.d.scene === 'mer').map((x) => x.o.racine)
+const decorMer: Object3D[] = decors.filter((x) => x.d.scene === 'mer' && x.d.objet !== 'quai_mer').map((x) => x.o.racine)
+for (const x of decors) if (x.d.scene === 'mer') x.o.racine.visible = false
 // Les farces du quai (lot F1, src/farces.ts et port-farces.ts) : le crabe, le poisson, la canne… pour le plaisir, quand
 // rien d'autre ne se passe : jamais en mer, pendant une réplique, la lecture de la lettre, un geste, ni dans le noir.
 const farces = monterFarces((id) => T.meubles.get(id) ?? T.objets.get(id), R.monde, lireFarces(DECOR_JSON), { anims: ANIMS_PORT })
 const peint = (c: string) => new MeshStandardMaterial({ color: c, roughness: 0.9 })
-const ileD = decors.find((x) => x.d.scene === 'mer' && x.d.objet === 'quai_ile')
-const ileBase = ileD ? new Vector3(ileD.d.en[0], 0, ileD.d.en[1]) : new Vector3(0, 0, -28)
-const ile = (): Vector3 => ileD ? ileD.o.position.clone() : ileBase.clone()
+// L'île entière (22/12, src/ile-monde.ts, plan : src/ile-plan.ts) : les vrais lieux du jeu en petit, à leur place. Le bateau
+// met le cap sur le port ; l'origine de l'île est le pont du moulin, à droite du port.
+const ileMonde = await monterIle(await octets(MINIATURES))
+const ILE = new Vector3(7, EAU, -54)
+/** Le cap du bateau : droit vers la côte, devant le port. */
+const CAP = new Vector3(0, 0, -1)
+R.monde.add(ileMonde.groupe)
+// La mer jusqu'à l'horizon (la mer du décor du quai s'arrête à 60 m, avec un bord qui se voyait : cachée ici).
+const large = monterMer()
+large.groupe.position.y = EAU - 0.03
+R.monde.add(large.groupe)
+/** Le port, là où l'île est maintenant : ce que Plume et Ondine regardent. */
+const ile = (): Vector3 => ileMonde.groupe.position.clone().add(new Vector3(-6, 0, 6))
 
 function montrerScene(s: 'mer' | 'quai'): void {
   for (const o of decorQuai) o.visible = s === 'quai'
   for (const o of decorMer) o.visible = s === 'mer'
+  ileMonde.groupe.visible = large.groupe.visible = s === 'mer'
+  // En mer, l'air est clair : on voit jusqu'à la montagne ; au quai, la brume ferme le fond comme avant.
+  Object.assign(R.monde.fog as Fog, s === 'mer' ? { near: 45, far: 190 } : { near: 20, far: 70 })
+  R.camera.far = s === 'mer' ? 400 : 150
+  R.camera.updateProjectionMatrix()
   margot.racine.visible = s === 'quai'
 }
 
@@ -187,9 +205,9 @@ function vueBateau(v: number[]): Vue {
 const MER: Record<string, number[]> = {
   // Réglées pour le bateau agrandi du lot E (2,4 m) : Ondine à la barre en x -0,82, Plume à l'avant en x 0,62.
   large: [-5.2, 2.6, 4.6, 3, 0.2, -0.6],
-  ile: [-5.0, 2.2, 3.6, 10, 1.6, 2.6],                  // l'île en entier : le phare sur son îlot, le port, le village, la rivière, la montagne
+  ile: [-7.2, 1.4, 2.0, 0, 1.87, 1.75],                 // l'île en entier, derrière les deux de dos : le phare, le port, le village, la rivière, la montagne
   ondine: [-1.05, 0.95, 2.15, -0.35, 0.5, 0.1],       // Ondine à la barre, Plume à droite
-  epaule: [-0.2, 1.2, -0.35, 8, 0.8, 0.9],             // par-dessus l'épaule de Plume : l'île
+  epaule: [-1.0, 0.42, 0.6, 4, 0.78, 0.85],             // par-dessus l'épaule de Plume : l'île
   deux: [-0.1, 1.05, 3.0, -0.1, 0.5, 0.1],            // les deux, de côté
   enfant: [1.75, 0.95, 1.6, 0.62, 0.6, 0],            // Plume tournée vers l'enfant
 }
@@ -296,10 +314,12 @@ const lacetVers = (de: Vector3, vers: Vector3) => Math.atan2(vers.x - de.x, vers
 function placerBateau(): void {
   if (scene === 'mer') {
     bateau.position.set(0, Math.sin(horloge * 1.1) * 0.02, 0)
-    bateau.racine.rotation.set(Math.sin(horloge * 0.8) * 0.025, Math.atan2(-(ileBase.z), ileBase.x), Math.sin(horloge * 0.6) * 0.012)
+    bateau.racine.rotation.set(Math.sin(horloge * 0.8) * 0.025, Math.PI / 2, Math.sin(horloge * 0.6) * 0.012)
     // C'est la mer qui vient : tout ce qui est en mer recule vers le bateau (l'île grossit, l'eau défile).
-    const dir = new Vector3(ileBase.x, 0, ileBase.z).normalize()
-    animerDecor(decors, horloge, (p) => (p.d.scene === 'mer' ? [-dir.x * avanceBateau, -dir.z * avanceBateau] : [0, 0]))
+    animerDecor(decors, horloge, (p) => (p.d.scene === 'mer' ? [-CAP.x * avanceBateau, -CAP.z * avanceBateau] : [0, 0]))
+    ileMonde.groupe.position.copy(ILE).addScaledVector(CAP, -avanceBateau)
+    ileMonde.image(horloge)
+    large.image(horloge, avanceBateau)
   } else {
     const k = lisse(accoste)
     bateau.position.set(amarre.x - 2.6 * (1 - k), amarre.y + Math.sin(horloge * 1.3) * 0.008, amarre.z)
@@ -406,7 +426,7 @@ async function ouverture(n: number): Promise<void> {
   scene = 'mer'
   montrerScene('mer')
   surBateau = true
-  const proue = Math.atan2(-ileBase.z, ileBase.x) + Math.PI / 2        // le lacet « face à la proue »
+  const proue = Math.PI         // le lacet « face à la proue »
   P.lacet = P.lacetVise = proue
   P.regard = versIle
   P.humeur = { content: 0.5 }
@@ -420,6 +440,7 @@ async function ouverture(n: number): Promise<void> {
   noir = 1
   await fondu(0)
   await cam.aller(vueBateau(MER.ile), 3.5)
+  await attendre(1.6)                                  // le temps de regarder l'île
   encore(n)
   // Ondine, à la barre, montre l'île (M1) ; Plume se retourne vers elle.
   await cam.aller(vueBateau(MER.ondine), 1.4)
@@ -490,14 +511,14 @@ async function ouverture(n: number): Promise<void> {
   tourner(P, proue)
   P.regard = versIle
   void cam.aller(vueBateau(MER.ile), 3.5)
-  vite = 3
-  await attendre(3.2)
+  vite = 4
+  await attendre(3.6)
   encore(n)
   await fondu(1)
   encore(n)
   vite = 0.15
 }
-let vite = 0.15                  // la vitesse du bateau en mer (m/s) : l'île est à 28 m, on en fait une vingtaine
+let vite = 0.15                  // la vitesse du bateau en mer (m/s) : la côte est à 42 m, on en fait une quinzaine
 
 // ─── 1. Le quai ──────────────────────────────────────────────────────────────
 async function arriveeAuPort(n: number): Promise<void> {
