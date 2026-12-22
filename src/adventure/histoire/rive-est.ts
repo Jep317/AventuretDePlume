@@ -211,8 +211,7 @@ export const DEFIS_RIVE_EST: Defi[] = [
     consigne: 'attachee',
     reponse: 'etiquette-imprimerie',
     mots: ['forêt', 'alpage', 'montagne', 'observatoire'],
-    // g doux et gn : aucune dictée ne les apporte encore ; lus avec Plume.
-    horsSocle: ['alpage', 'montagne'],
+    // g doux et gn : aucune dictée ne les apporte, mais les fiches sons de l'école les apportent en lecture (21/12).
     erreurs: ['nom du destinataire lu à la place du lieu', 'version longue : un autre lieu cité dans l’adresse (« au-dessus de la forêt »)'],
     versions: {
       // Proposées (RM, 21/12), à relire.
