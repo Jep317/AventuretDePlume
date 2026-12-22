@@ -397,7 +397,7 @@ describe('socle : les fiches sons de l’école (21/12, lecture seulement)', () 
     expect(tri(ECRITURES.map((x) => x.id).filter((x) => !toutes.has(x)))).toEqual(['ein', 'oeu'])
   })
 
-  it('aujourd’hui (cahier et fiches intégrés, dictée 1 acquise) : les 54 mots d’action se lisent seuls, Rosalie, Lucie, Lucien et « place » compris', () => {
+  it('aujourd’hui (cahier et fiches intégrés, dictée 1 acquise) : tous les mots d’action se lisent seuls, Rosalie, Lucie, Lucien, alpage, montagne et « place » compris', () => {
     const s = buildSocle({ etoiles: { d1: 2 } })
     const seuls = Object.keys(MOTS_D_ACTION).filter((m) => readability(MOTS_D_ACTION[m], s).seul)
     expect(tri(seuls)).toEqual(tri(Object.keys(MOTS_D_ACTION)))
