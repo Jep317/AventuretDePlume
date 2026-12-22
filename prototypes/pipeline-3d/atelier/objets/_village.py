@@ -11,6 +11,7 @@ import numpy as np
 from fabrique.base import Bo, Cy, E, Rx, V, hexa
 
 PORTE_H, PORTE_L = 1.35, 0.42          # hauteur de la porte, demi-largeur
+PORTE_L2 = 0.6                          # demi-largeur d'une double porte (la poste : Plume et Margot y passent de front)
 REZ = 1.75                              # hauteur du rez-de-chaussée (le premier étage commence là)
 ETAGE = 1.35
 
@@ -128,12 +129,14 @@ def planches(bois, joint, axe=0, pas=0.09, part=0.1):
 def facade(o, n, x0, *, lx, lz=0.7, h, mur, toit='#C0533A', toit2='#943C2A', porte='#3E7DB8', cadre='#F4F0E6',
            volet='#5E8F45', vitre='#7FA9C6', pierre='#B5AC9C', joint='#8F887B', porte_x=0.0, fenetres=(),
            vitrine=None, store=None, cheminee=True, fleurs=('#E0414B', '#F4C542'), balcon=False, lucarne=False,
-           enseigne=None, z0=0.0, lacet=0.0, socle=0.32):
+           enseigne=None, z0=0.0, lacet=0.0, socle=0.32, porte_double=False):
     """Une façade de maison vue de près, au pied (x0, z0) du milieu du mur de devant, tournée de `lacet`.
 
     `lx` : demi-largeur ; `lz` : profondeur (le mur part vers -z) ; `h` : hauteur des murs ;
     `porte_x` : où est la porte (None : pas de porte) ; `fenetres` : liste de (x, étage) ; étage 0 au
     rez-de-chaussée, 1 au premier ; `vitrine` : (x, demi-largeur) d'une grande vitrine au rez ;
+    `porte_double` : une double porte grande ouverte (ses deux battants rabattus vers la rue, de part et d'autre),
+    large de 2 × PORTE_L2 : on voit la pièce sombre derrière ; elle répond à la porte vue de l'intérieur (poste.py) ;
     `store` : couleurs (fond, rayure) d'un store au-dessus de la vitrine ; `enseigne` : (côté ±1,
     pictogramme, couleur du fond, couleur du dessin) d'une enseigne pendue à une potence.
     Rend les points utiles (repère de l'objet) : la porte, le seuil, les fenêtres, l'enseigne."""
@@ -169,7 +172,31 @@ def facade(o, n, x0, *, lx, lz=0.7, h, mur, toit='#C0533A', toit2='#943C2A', por
         o.forme(Bo(f'cheminee{n}', None, P_(lx * 0.55, h + d * 0.62, -lz * 0.9), V(0.13, 0.32, 0.13), R=Ry_, couleur=K['brique']))
         o.forme(Bo(f'chapeau{n}', None, P_(lx * 0.55, h + d * 0.62 + 0.33, -lz * 0.9), V(0.16, 0.03, 0.16), R=Ry_, couleur=K['pierre']))
 
-    if porte_x is not None:
+    if porte_x is not None and porte_double:
+        px, PL = porte_x, PORTE_L2
+        o.forme(Bo(f'chambranle{n}', None, P_(px, PORTE_H / 2 + 0.04, 0.025), V(PL + 0.07, PORTE_H / 2 + 0.06, 0.025), R=Ry_, couleur=K['cadre']))
+        # L'ouverture : la pièce sombre derrière, un bout de plancher au pied.
+        def ouverture(Q):
+            col = np.tile(hexa('#3B2A20'), (len(Q), 1))
+            col[Q[:, 1] < 0.12] = hexa('#8A6040')
+            col[(Q[:, 1] > 0.5) & (Q[:, 1] < 1.0) & (np.abs(Q[:, 0] - px - 0.2) < 0.22)] = hexa('#5A4030')
+            return col
+        o.forme(Bo(f'ouverture{n}', None, P_(px, PORTE_H / 2 + 0.02, 0.052), V(PL, PORTE_H / 2, 0.003), R=Ry_, paint=local(ouverture)))
+        battant = planches(K['porte'], K['porte'] * 0.72, axe=2, pas=0.105, part=0.09)
+        for j, sx in enumerate((-1, 1)):
+            # Chaque battant, rabattu à angle droit vers la rue, contre le bord de l'ouverture.
+            bx = px + sx * (PL + 0.035)
+            o.forme(Bo(f'porte{n}_{j}', None, P_(bx, PORTE_H / 2 + 0.02, 0.07 + PL / 2), V(0.02, PORTE_H / 2, PL / 2), R=Ry_, paint=local(battant)))
+            o.forme(E(f'poignee{n}_{j}', None, P_(bx - sx * 0.03, PORTE_H * 0.47, 0.07 + PL * 0.85), V(0.02, 0.025, 0.025), R=Ry_, couleur=hexa('#D9B44A'), maille=0.3))
+        o.forme(Bo(f'seuil{n}', None, P_(px, 0.035, 0.16), V(PL + 0.12, 0.035, 0.13), R=Ry_, couleur=K['pierre']))
+        o.forme(Bo(f'linteau{n}', None, P_(px, PORTE_H + 0.13, 0.04), V(PL + 0.12, 0.05, 0.04), R=Ry_, couleur=K['pierre']))
+        info['porte'] = dict(centre=P_(px, PORTE_H / 2, 0.06), demi=(PL + 0.08, PORTE_H / 2 + 0.08, 0.1), seuil=P_(px, 0, 0.55))
+        if fleurs:
+            for j, sx in enumerate((-1, 1)):
+                xx = px + sx * (PL + 0.34)
+                if abs(xx) < lx - 0.15 and not any(abs(xx - fx) < 0.45 and e == 0 for fx, e in fenetres) and not (vitrine and abs(xx - vitrine[0]) < vitrine[1] + 0.25):
+                    pot(o, f'pot{n}{j}', P_(xx, 0, 0.2), K, fleurs[j % len(fleurs)])
+    elif porte_x is not None:
         px = porte_x
         o.forme(Bo(f'chambranle{n}', None, P_(px, PORTE_H / 2 + 0.04, 0.025), V(PORTE_L + 0.07, PORTE_H / 2 + 0.06, 0.025), R=Ry_, couleur=K['cadre']))
         battant = planches(K['porte'], K['porte'] * 0.72, axe=0, pas=0.105, part=0.09)
