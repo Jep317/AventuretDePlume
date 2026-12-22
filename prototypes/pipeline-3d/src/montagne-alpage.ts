@@ -54,6 +54,14 @@ const poserA = (p: Personnage, pl: Place & { y?: number }) => { p.racine.positio
 }
 const PLACES = { ferme: placeDe(ferme, 'plume'), rochers: placeDe(rochers, 'plume') }
 const CHEVRETTE = { haut: placeDe(rochers, 'chevrette.haut'), bas: placeDe(rochers, 'chevrette.bas'), cache: placeDe(rochers, 'chevrette.cache') }
+/** Le deuxième rocher (le dessus « marche1 » de la fiche) : assez haut pour narguer, assez près pour qu'on la voie avec la
+ *  pierre plate (lot CR7 : tout en haut, elle sortait de l'image quand Plume posait la pomme). */
+const PERCHOIR = (() => {
+  const a = rochers.fiche.appuis.find((x) => x.nom === 'marche1')!
+  rochers.racine.updateMatrixWorld(true)
+  const w = new Vector3(a.centre[0] - 0.3, a.hauteur, a.centre[1] + 0.35).applyMatrix4(rochers.racine.matrixWorld)
+  return Object.assign([w.x, w.z, rochers.racine.rotation.y - 0.2] as Place, { y: w.y })
+})()
 poserA(chevrette, CHEVRETTE.bas)
 
 // La pomme de Lucie, posée sur la pierre plate (zone « pomme » des rochers) : une petite pomme rouge.
@@ -74,6 +82,11 @@ function bondir(a: Vector3, d = 0.7, h = 0.9): Promise<void> {
   return new Promise((fin) => (bond = { de, a, t: 0, d, h, fin }))
 }
 const vers = (pl: Place & { y?: number }) => new Vector3(pl[0], pl.y ?? hauteur(pl[0], pl[1]), pl[1])
+/** Un bond jusqu'à une place ; à l'arrivée elle se retourne comme la place le dit (vers nous). */
+async function bondirSur(pl: Place & { y?: number }, d?: number, h?: number): Promise<void> {
+  await bondir(vers(pl), d, h)
+  chevrette.racine.rotation.y = pl[2]
+}
 
 // Les pancartes que Chevrette mélange (jeu annexe 24) : chacune devant ce dont elle parle.
 const pancartes = new Pancartes(R, 'montagne.alpage', { etable: [-8.3, -1.7, 0.4], ferme: [-4.5, -0.9, 0.15], abreuvoir: [0.4, -0.3, 0], enclos: [5.0, -2.9, -0.25] }, hauteur)
@@ -83,8 +96,9 @@ const VUES: Record<string, number[]> = {
   large: (LIEU as unknown as DeclLieu).vue,
   ferme: [-1.2, 1.7, 3.6, -4.6, 1.3, -3.4],
   enclos: [1.2, 3.2, 2.6, 6.6, 0.9, -6.6],
-  rochers: [12.4, 3.4, -7.0, 8.2, 2.8, -14.0],
-  pierre: [r0.x - 2.6, r0.y + 2.2, r0.z + 3.6, r0.x - 0.6, r0.y + 1.0, r0.z],
+  rochers: [r0.x - 1.2, r0.y + 4.2, r0.z + 1.4, r0.x + 0.4, r0.y + 4.1, r0.z - 4.0],
+  pierre: [r0.x - 2.1, r0.y + 1.5, r0.z + 2.7, r0.x - 0.6, r0.y + 1.15, r0.z - 0.4],
+  perchoir: [r0.x - 2.5, r0.y + 1.6, r0.z + 3.6, r0.x - 0.4, r0.y + 1.6, r0.z - 0.9],
   sommet: [0.5, 1.8, 3.0, 0.5 + (M('lanterne').position.x - 0.5) * 0.4, 1.8 + (M('lanterne').position.y + 1 - 1.8) * 0.4, 3.0 + (M('lanterne').position.z - 3.0) * 0.4],
   pancartes: [-1.0, 5.0, 7.6, -1.2, 0.2, -2.6],
   mer: [0.5, 15, -5, -6, -9, 40],
@@ -183,6 +197,8 @@ function atterrir(): void {
 }
 
 let bilan = 'protege'
+/** La vue de la pierre plate : avec Chevrette, où qu'elle soit perchée ce matin. */
+const vuePierre = () => (bilan === 'abime' ? 'perchoir' : 'pierre')
 L.piloter({
   regler(e) {
     bilan = String(e.bilan ?? 'protege')
@@ -191,7 +207,7 @@ L.piloter({
     // Chevrette : tout en haut d'un rocher quand l'enclos est couché ; sinon au pied des rochers. Après la pomme :
     // partie au sommet (on ne la voit plus) ou revenue jouer au pied.
     if (e.chevrette === 'au-sommet') chevrette.racine.visible = false
-    else poserA(chevrette, bilan === 'abime' && e.chevrette !== 'clochette' ? CHEVRETTE.haut : CHEVRETTE.bas)
+    else poserA(chevrette, bilan === 'abime' && e.chevrette !== 'clochette' ? PERCHOIR : CHEVRETTE.bas)
   },
   partir: (vers: string) => L.partir(vers),
   planer,
@@ -211,9 +227,9 @@ L.piloter({
     else if (s('elle tricote')) { void L.vies.get(gisele)!.jouer('expliquer'); await L.attendre(1.8) }
     else if (s('Gisèle griffonne')) { void L.vies.get(gisele)!.jouer('pencher'); await L.attendre(1.6) }
     else if (s('Plume range le petit mot')) { void L.vies.get(plume)!.jouer('oui'); await L.attendre(1.0) }
-    else if (s('Chevrette joue à cache-cache')) { await L.voir('pierre', 1.6); await bondir(vers(CHEVRETTE.cache), 0.6, 0.5); await L.attendre(0.6); await bondir(vers(CHEVRETTE.bas), 0.6, 0.5) }
-    else if (s('Chevrette saute de rocher en rocher')) { await L.voir('rochers', 1.6); void L.vies.get(chevrette)!.jouer('hourra'); await L.attendre(1.6) }
-    else if (s('Plume pose la pomme')) { void L.voir('pierre', 1.2); void L.vies.get(plume)!.jouer('pencher'); await L.attendre(0.7); pomme.visible = true; await L.attendre(0.8) }
+    else if (s('Chevrette joue à cache-cache')) { await L.voir('pierre', 1.6); await bondir(vers(CHEVRETTE.cache), 0.6, 0.5); await L.attendre(0.6); await bondirSur(CHEVRETTE.bas, 0.6, 0.5) }
+    else if (s('Chevrette saute de rocher en rocher')) { await L.voir('rochers', 1.6); await bondirSur(CHEVRETTE.haut, 0.8, 0.8); void L.vies.get(chevrette)!.jouer('hourra'); await L.attendre(1.6); await bondirSur(PERCHOIR, 0.7, 0.5) }
+    else if (s('Plume pose la pomme')) { void L.voir(vuePierre(), 1.2); void L.vies.get(plume)!.jouer('pencher'); await L.attendre(0.7); pomme.visible = true; await L.attendre(0.8) }
     else if (s('Chevrette croque la pomme')) {
       await bondir(pommeMonde().add(new Vector3(0.25, 0, 0.1)), 0.6, 0.4)
       await L.attendre(0.8); pomme.visible = false
@@ -223,7 +239,7 @@ L.piloter({
       await bondir(pommeMonde().add(new Vector3(0.25, 0, 0.1)), 1.0, 1.6)
       await L.attendre(0.7); pomme.visible = false
       void L.vies.get(chevrette)!.jouer('rire'); await L.attendre(0.8)
-      await bondir(vers(CHEVRETTE.haut), 1.1, 1.8)
+      await bondirSur(PERCHOIR, 1.0, 1.4)
     } else await L.attendre(1.2)
   },
   async lire(sur, texte) {
@@ -231,7 +247,7 @@ L.piloter({
     if (sur === 'gisele') { await L.voir('gisele', 1.0); await L.lire(null, '', texte, { matiere: 'papier', ecriture: 'attachee' }) }
   },
   async toucher(ids) {
-    void L.voir(ids.includes('pierre-plate') ? 'pierre' : ids.includes('gisele') ? 'ferme' : 'large', 1.4)
+    void L.voir(ids.includes('pierre-plate') ? vuePierre() : ids.includes('gisele') ? 'ferme' : 'large', 1.4)
     // vers l'observatoire, la page du moteur demande d'abord comment (planer, ou le sentier)
     return L.toucher(ids, (id) => id !== 'montagne.observatoire')
   },
