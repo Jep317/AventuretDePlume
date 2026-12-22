@@ -1,6 +1,6 @@
 {
  "nom": "Décor de la crique de la plage est (lot RP)",
- "regle": "comme le ponton",
+ "regle": "comme le ponton ; farces au toucher (lot F4, 22/12) : coquillage qui claque, bois flotté qui roule (basculer), crabe qui file dans l'eau (plouf)",
  "decor": [
   {
    "id": "modele.algues",
@@ -148,6 +148,79 @@
     5
    ],
    "y": 3.0
+  },
+  {
+   "id": "coquillage",
+   "objet": "nature_coquillage",
+   "en": [
+    2.0,
+    -3.15
+   ],
+   "lacet": 0.5,
+   "echelle": 2.2,
+   "terrain": true
+  },
+  {
+   "id": "coquillage.valve",
+   "objet": "nature_coquillage_valve",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "coquillage",
+   "accroche": "valve",
+   "echelle": 2.2
+  },
+  {
+   "id": "bois",
+   "objet": "plage_bois_flotte",
+   "en": [
+    -0.9,
+    -3.7
+   ],
+   "lacet": 0.1,
+   "terrain": true
+  },
+  {
+   "id": "crabe",
+   "objet": "nature_crabe",
+   "en": [
+    3.4,
+    -2.45
+   ],
+   "lacet": 0.2,
+   "echelle": 2.0,
+   "terrain": true
+  }
+ ],
+ "farces": [
+  {
+   "id": "coquillage",
+   "anim": "refermer",
+   "objets": [
+    "coquillage",
+    "coquillage.valve"
+   ]
+  },
+  {
+   "id": "bois",
+   "anim": "basculer",
+   "son": "roule",
+   "r": {
+    "rayon": 0.07,
+    "amp": 1.1,
+    "amort": 0.7,
+    "freq": 3.0
+   }
+  },
+  {
+   "id": "crabe",
+   "anim": "plouf",
+   "r": {
+    "loin": 0.6,
+    "haut": 0.25,
+    "eau": 0.1
+   }
   }
  ]
 }

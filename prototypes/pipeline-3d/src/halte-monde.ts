@@ -4,6 +4,7 @@
 // Sorti de halte.ts au deuxième usage (21/12, lot JR). Rien ici ne connaît l'histoire ni les boutons d'une page.
 import { AdditiveBlending, CanvasTexture, Color, Fog, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Quaternion, Sprite, SpriteMaterial, Vector3, type DirectionalLight, type Object3D } from 'three'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
+import { lireFarces, monterFarces, type Farces } from './farces'
 import { Eau, coulerTout } from './eau'
 import { bosquet, rochers, semer, terrain } from './relief'
 import { distLigne, hauteur, sommet, LARGEUR_RUISSEAU, LISIERE, MER, niveauRuisseau, riviereLargeur, riviereNiveau, riviereX, RUISSEAU, SOMMET, surChemin, teinte, VOIE_Z } from './halte-relief'
@@ -29,6 +30,9 @@ export interface MondeHalte {
   tube: Object3D
   /** L'aiguille du baromètre va vers ce mot (`tout de suite` : sans tourner). */
   barometre(e: EtatBarometre, toutDeSuite?: boolean): void
+  /** Les farces au toucher de la halte et de la lisière (lot F4 ; déclarées dans scene/halte.decor.json). La page les
+   *  touche après la navigation, sous son verrou (src/farces.ts). */
+  farces: Farces
   /** Le monde à l'instant t : l'eau coule, la lanterne vacille, les papillons volent, l'aiguille tourne. */
   image(t: number, dt: number): void
 }
@@ -57,6 +61,7 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
   for (const p of poses) if (!p.d.sur) { p.o.position.y += hauteur(p.d.en[0], p.d.en[1]); p.y = p.o.position.y }
   await R.habiller(T, png)
   const M = (id: string) => T.meubles.get(id)!
+  const farces = monterFarces((id) => T.meubles.get(id), M('quai').racine.parent!, lireFarces(FICHIER))
   const plume = T.persos.get('plume')!
   plume.racine.position.y = 0.32
 
@@ -178,7 +183,7 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
   }
 
   return {
-    T, poses, M, tube,
+    T, poses, M, tube, farces,
     cible: (nom) => CIBLES[nom](),
     oculaire: () => { tube.updateMatrixWorld(true); return new Vector3(0, 0, -0.7).applyMatrix4(tube.matrixWorld) },
     barometre(e, toutDeSuite = false) { etat = e; vise = ETATS[e]; if (toutDeSuite) angle = vise },
@@ -194,6 +199,7 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
       coulerTout(eaux, t)
       briller(t)
       bouger(dt, t)
+      farces.image(t, dt)
     },
   }
 }

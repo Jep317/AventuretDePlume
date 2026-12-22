@@ -27,7 +27,7 @@
 //   - le verrou (`farcesOuvertes`) : aucune farce pendant une réplique, un défi, un geste guidé, ni dans le noir ;
 //   - une farce ne déplace personne, ne dit rien (pas de voix), ne donne rien (on ne gagne rien) : un petit bruit, oui ;
 //   - jamais sur un personnage de l'histoire ni un objet utile (UTILES) ; on AJOUTE des objets au décor, on n'en déplace pas.
-import { AdditiveBlending, Box3, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Ray, RingGeometry, SphereGeometry, Vector3, type MeshStandardMaterial, type Object3D, type Raycaster } from 'three'
+import { AdditiveBlending, Box3, CanvasTexture, Matrix4, Sprite, SpriteMaterial, Mesh, MeshBasicMaterial, Quaternion, Ray, RingGeometry, SphereGeometry, Vector3, type Camera, type MeshStandardMaterial, type Object3D, type Raycaster } from 'three'
 import type { Objet } from './tableau'
 
 /** L'écart minimal entre une farce et une cible utile (m) : sinon la farce « vole » le toucher (piège du grenier, 21/12). */
@@ -60,7 +60,7 @@ export interface EtatPage { parle?: boolean; defi?: boolean; geste?: boolean; no
 export const farcesOuvertes = (e: EtatPage): boolean => !e.parle && !e.defi && !e.geste && !e.ailleurs && (e.noir ?? 0) < 0.5
 
 // ─── Les petits bruits (synthétisés : aucun fichier) ───────────────────────────────────────────────────────────
-export type Son = 'boing' | 'pouf' | 'plouf' | 'cui' | 'bzz' | 'toc' | 'grince' | 'tic' | 'fiou' | 'flap' | 'ding' | 'roule' | 'pschit'
+export type Son = 'boing' | 'pouf' | 'plouf' | 'cui' | 'bzz' | 'toc' | 'grince' | 'tic' | 'fiou' | 'flap' | 'ding' | 'roule' | 'pschit' | 'ploc' | 'scintille'
 let ctx: AudioContext | null = null
 let sonsOuverts = true
 /** Couper ou rouvrir les bruits des farces (la page, une option des parents). */
@@ -102,6 +102,8 @@ const SONS: Record<Son, (c: AudioContext) => void> = {
   ding: (c) => note(c, 1568, 1560, 0, 0.6, 'sine', 0.06),
   pschit: (c) => { souffle(c, 0, 0.7, 0.14, 3200); note(c, 300, 700, 0, 0.25, 'sine', 0.04) },
   roule: (c) => [0, 0.09, 0.18, 0.27].forEach((d, i) => note(c, 300 - i * 30, 260 - i * 30, d, 0.06, 'triangle', 0.08)),
+  ploc: (c) => { note(c, 1400, 520, 0.0, 0.09, 'sine', 0.1); note(c, 900, 700, 0.12, 0.05, 'sine', 0.03) },
+  scintille: (c) => [0, 0.09, 0.18, 0.27].forEach((d, i) => note(c, 1760 + i * 220, 1760 + i * 220, d, 0.25, 'sine', 0.035)),
 }
 /** Joue un petit bruit (sans bruit si le navigateur n'a pas de son, ou si les bruits sont coupés). */
 export function jouerSon(s: Son): void {
@@ -521,6 +523,104 @@ export const ANIMS: Record<string, Anim> = {
       }
     },
   },
+  // Lot F4 (rive est et grottes, 22/12) : la chauve-souris du grenier sert une deuxième fois (bouche des grottes) et
+  // devient commune ; tomber, ploc, luire et refermer sont nés là.
+  /** La chauve-souris (grenier, bouche des grottes) : dort et respire ; touchée, elle déplie ses ailes (parties
+   *  « aile.g », « aile.d »), bat, fait un tour sur elle-même, se rendort. */
+  'chauve-souris': {
+    duree: 3, toujours: () => true,
+    image(f, u, t) {
+      const reveil = u < 3 ? Math.min(1, u / 0.25, (3 - u) / 0.5) : 0
+      const bat = reveil * (0.9 + 0.5 * Math.sin(u * 22))
+      f.poser(f.o, undefined, q(Y, u < 3 ? lisse(u / 2.6) * Math.PI * 2 : 0).multiply(q(Z, 0.04 * Math.sin(t * 0.8) + 0.15 * reveil * Math.sin(u * 5))))
+      f.o?.racine.scale.set(1, 1 + 0.03 * Math.sin(t * 1.6), 1)
+      f.poser(f.partie('aile.g'), undefined, q(Z, -bat * 1.3).multiply(q(Y, bat * 0.4)))
+      f.poser(f.partie('aile.d'), undefined, q(Z, bat * 1.3).multiply(q(Y, -bat * 0.4)))
+    },
+  },
+  /** Tomber (le gland du chêne sur son tas) : caché au repos ; touché (on touche le tas), il tombe de `haut` m au-dessus
+   *  de sa place, rebondit deux fois en roulant un peu, reste, puis disparaît. r : haut (2,5 m), roule (0,12 m le long de x). */
+  tomber: {
+    duree: 3.2, son: 'toc',
+    monter(f) { if (f.o) { f.etat.e = f.o.racine.scale.x; f.o.racine.visible = false } },
+    image(f, u) {
+      const o = f.o
+      if (!o) return
+      const H = f.r('haut', 2.5), tc = Math.sqrt((2 * H) / 9.8)
+      o.racine.visible = u < 3.2
+      if (u >= 3.2) return f.poser(o)
+      let y = 0, x = 0, rz = 0
+      if (u < tc) y = H - 4.9 * u * u
+      else {
+        // deux rebonds de plus en plus petits, en roulant de `roule` mètres
+        const w = u - tc, b1 = 0.28, b2 = 0.16
+        if (w < b1) y = 0.1 * 4 * (w / b1) * (1 - w / b1)
+        else if (w < b1 + b2) { const v = (w - b1) / b2; y = 0.03 * 4 * v * (1 - v) }
+        const k = Math.min(1, w / (b1 + b2 + 0.3))
+        x = f.r('roule', 0.12) * (1 - (1 - k) * (1 - k))
+        rz = -x / 0.02
+      }
+      f.poser(o, new Vector3(x, y, 0).applyQuaternion(f.base(o).q), q(Z, rz))
+      const s = u > 2.7 ? 1 - lisse((u - 2.7) / 0.5) : 1
+      o.racine.scale.setScalar((f.etat.e as number) * Math.max(0.01, s))
+    },
+  },
+  /** Ploc (la goutte des grottes) : caché au repos ; une goutte tombe de `haut` m dans la flaque, fait une petite
+   *  couronne d'eau et un rond. r : haut (1,1 m). */
+  ploc: {
+    duree: 1.8,
+    monter(f) { if (f.o) { f.etat.e = f.o.racine.scale.x; f.o.racine.visible = false } f.etat.jet = jet(f, 7, '#E6F4FA', 0.008, true) },
+    image(f, u) {
+      const o = f.o
+      if (!o) return
+      const H = f.r('haut', 1.1), tc = Math.sqrt((2 * H) / 9.8), b = f.base(o)
+      o.racine.visible = u < tc
+      f.poser(o, new Vector3(0, u < tc ? H - 4.9 * u * u : 0, 0))
+      o.racine.scale.set(f.etat.e as number, (f.etat.e as number) * (u < tc ? 1 + u : 1), f.etat.e as number)
+      if (u >= tc && !f.etat.sonne) { f.etat.sonne = true; jouerSon('ploc') }
+      if (u < tc) f.etat.sonne = false
+      jaillir(f.etat.jet as Jet, b.p, u - tc, 0.5)
+    },
+  },
+  /** Luire (le champignon des grottes) : touché, il s'allume doucement d'une lueur vert d'eau, palpite, puis s'éteint.
+   *  Rien ne luit au repos. r : haut (0,08 m : le centre de la lueur au-dessus de l'origine), large (0,35 m). */
+  luire: {
+    duree: 3.4, son: 'scintille',
+    monter(f) {
+      const c = typeof document === 'undefined' ? null : document.createElement('canvas')
+      if (c) c.width = c.height = 64
+      const g = c?.getContext('2d')
+      if (g) { const d = g.createRadialGradient(32, 32, 0, 32, 32, 32); d.addColorStop(0, '#D8FFF0'); d.addColorStop(0.35, '#8FE8C888'); d.addColorStop(1, '#8FE8C800'); g.fillStyle = d; g.fillRect(0, 0, 64, 64) }
+      const halo = new Sprite(new SpriteMaterial({ map: c ? new CanvasTexture(c) : null, blending: AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }))
+      halo.visible = false
+      f.ou.add(halo)
+      f.etat.halo = halo
+    },
+    image(f, u, t) {
+      const halo = f.etat.halo as Sprite, o = f.o
+      if (!o) return
+      const e = u < 3.4 ? Math.min(1, u / 0.6) * (1 - lisse((u - 2.4) / 1)) : 0
+      halo.visible = e > 0.01
+      const k = o.racine.scale.x
+      halo.position.copy(f.base(o).p).add(new Vector3(0, f.r('haut', 0.08) * k, 0))
+      halo.scale.setScalar(f.r('large', 0.35) * k * (0.8 + 0.2 * e + 0.05 * Math.sin(t * 7)))
+      ;(halo.material as SpriteMaterial).opacity = 0.9 * e * (0.85 + 0.15 * Math.sin(t * 7))
+      f.poser(o)
+      o.racine.scale.setScalar(k)
+    },
+  },
+  /** Refermer (le coquillage) : la valve du haut (partie « valve ») se referme d'un coup, le coquillage frissonne, puis
+   *  se rouvre lentement. r : ferme (-1,2 rad, autour du z de la valve). */
+  refermer: {
+    duree: 3, son: 'toc',
+    image(f, u) {
+      const v = f.partie('valve')
+      const k = u < 0.12 ? lisse(u / 0.12) : u < 1.6 ? 1 : u < 3 ? 1 - lisse((u - 1.6) / 1.4) : 0
+      f.poser(v, undefined, q(Z, f.r('ferme', -1.2) * k))
+      const fr = u > 0.12 && u < 0.7 ? 0.06 * Math.exp(-(u - 0.12) * 6) * Math.sin(u * 60) : 0
+      f.poser(f.o, undefined, q(X, fr))
+    },
+  },
 }
 
 // ─── Monter les farces d'un lieu ────────────────────────────────────────────────────────────────────────────────
@@ -679,4 +779,22 @@ export function boiteDistance(a: Box3, b: Box3): number {
 export function toucherOuFarce(rayon: Raycaster, utile: () => boolean, farces: Farces | null | undefined, ouvert: boolean): string | null {
   if (utile()) return null
   return ouvert && farces ? farces.toucher(rayon) : null
+}
+
+/** Ce qu'une page offre au robot des farces (outils/farces-robot.cjs), écrit une fois pour toutes (tournee.ts l'a en
+ *  ligne ; à la troisième page, lot F4, c'est devenu commun) : les farces du lieu vu, où toucher chacune à l'écran
+ *  (null hors de l'écran), et la place des objets utiles (pour voir qu'aucune farce n'en déplace). */
+export function pourLeRobot(farces: () => Farces | null | undefined, camera: Camera, canvas: HTMLElement, objets: () => Iterable<[string, Objet]>, ouvertes: () => boolean) {
+  return {
+    farces: () => { const f = farces(); return { noms: [...(f?.noms ?? [])], jouees: f?.jouees() ?? [], ouvertes: ouvertes() } },
+    ouFarce: (nom: string) => {
+      const f = farces()
+      if (!f?.noms.includes(nom)) return null
+      const p = f.milieu(nom).project(camera)
+      if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null
+      const r = canvas.getBoundingClientRect()
+      return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height }
+    },
+    poses: () => Object.fromEntries([...objets()].filter(([id]) => UTILES.test(id)).map(([id, o]) => { const p = o.racine.getWorldPosition(new Vector3()); return [id, [p.x, p.y, p.z].map((v) => Math.round(v * 1000) / 1000).join(',')] })),
+  }
 }

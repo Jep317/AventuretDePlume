@@ -6,6 +6,7 @@
 import { Group, Vector3, type Object3D } from 'three'
 import { Aiguilles } from './aiguilles'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
+import { lireFarces, monterFarces, type Farces } from './farces'
 import { Eau, Maree, flotter } from './eau'
 import { cheminPlage, cotePlage, EAU_HAUTE, hauteurPlage, hauteurPonton, MAREE, PONTON, surCheminPlage, teintePlage, teintePonton, cotePonton } from './littoral-relief'
 import { bosquet, rochers, semer, terrain, type Hauteur } from './relief'
@@ -34,6 +35,9 @@ export interface MondeLittoral {
   eaux: Eau[]
   /** Le vent sur le décor (0 à 1 ; la page y met meteo.souffle) : ce qui flotte tangue plus, ce qui pend se balance. */
   agite: number
+  /** Les farces au toucher du lieu (lot F4 ; déclarées dans son fichier de décor) : la page les touche après la
+   *  navigation, sous son verrou (src/farces.ts). */
+  farces: Farces
   image(t: number): void
 }
 
@@ -70,7 +74,9 @@ async function monter(R: Rendu, res: Ressources, png: (c: string) => string, sce
   const groupe = new Group()
   for (const o of [...R.monde.children]) if (!avant.has(o)) groupe.add(o)
   R.monde.add(groupe)
-  return { T, poses, groupe, nappe, DECOR }
+  // les farces au toucher (lot F4) : montées quand tout est posé (le terrain a levé ce qui est dessus)
+  const farces = monterFarces((id) => T.meubles.get(id), groupe, lireFarces(decorJson))
+  return { T, poses, groupe, nappe, DECOR, farces }
 }
 
 /** Plante des copies d'un modèle du décor sur le terrain (arbres, algues), et cache le modèle. */
@@ -122,7 +128,7 @@ const versMonde = (o: Objet, en: [number, number], lacet: number): { en: [number
 // ─── Le ponton du port ──────────────────────────────────────────────────────────────────────────────────────
 export async function monterPonton(R: Rendu, res: Ressources, png: (c: string) => string, plus: Plus = {}): Promise<MondePonton> {
   const h = hauteurPonton
-  const { T, poses, groupe, nappe } = await monter(R, res, png, scenePonton, decorPonton, plus, h, teintePonton, [-26, 22, -24, 22], [new Vector3(-40, EAU_HAUTE, 0), new Vector3(520, EAU_HAUTE, 0)])
+  const { T, poses, groupe, nappe, farces } = await monter(R, res, png, scenePonton, decorPonton, plus, h, teintePonton, [-26, 22, -24, 22], [new Vector3(-40, EAU_HAUTE, 0), new Vector3(520, EAU_HAUTE, 0)])
   const M = (id: string) => T.meubles.get(id)!
   // l'estran : des rochers, des algues et des coquillages que la marée basse découvre
   const estran = (x: number, z: number) => x > cotePonton(z) + 0.6 && !(Math.abs(z) < 1.2 && x < PONTON.x0 + 7.2) && !(x > 1 && x < 4.3 && z > 0.5 && z < 2)
@@ -143,10 +149,13 @@ export async function monterPonton(R: Rendu, res: Ressources, png: (c: string) =
   aiguilles.chiffres()
   const panneau = M('panneau')
   const places: MondePonton['places'] = { plume: { en: [0.35, 0.25], lacet: -0.6 }, ondine: { en: [1.9, 0.4], lacet: 2.6 }, perle: { en: [3.05, 0.4], lacet: -2.6 }, panneau: { en: [-0.55, 0.12], lacet: Math.PI }, horloge: { en: [0.15, 0.08], lacet: Math.PI } }
+  let avant = 0
   const m: MondePonton = {
     T, groupe, poses, hauteur: h, places, niveau: EAU_HAUTE, bateauPose: false, panneau, horloge, aiguilles,
-    cachables: [M('quai').racine], eaux: [nappe], agite: 0,
+    cachables: [M('quai').racine], eaux: [nappe], agite: 0, farces,
     image(t) {
+      farces.image(t, Math.max(0, Math.min(0.2, t - avant)))
+      avant = t
       nappe.hausser(m.niveau - EAU_HAUTE)
       nappe.couler(t)
       animer(fixes, t, undefined, m.agite)
@@ -161,7 +170,7 @@ export async function monterPonton(R: Rendu, res: Ressources, png: (c: string) =
 // ─── La crique de la plage est ───────────────────────────────────────────────────────────────────────────────
 export async function monterPlage(R: Rendu, res: Ressources, png: (c: string) => string, plus: Plus = {}): Promise<MondePlage> {
   const h = hauteurPlage
-  const { T, poses, groupe, nappe } = await monter(R, res, png, scenePlage, decorPlage, plus, h, teintePlage, [-24, 24, -30, 20], [new Vector3(0, EAU_HAUTE, -20), new Vector3(0, EAU_HAUTE, 520)])
+  const { T, poses, groupe, nappe, farces } = await monter(R, res, png, scenePlage, decorPlage, plus, h, teintePlage, [-24, 24, -30, 20], [new Vector3(0, EAU_HAUTE, -20), new Vector3(0, EAU_HAUTE, 520)])
   const M = (id: string) => T.meubles.get(id)!
   // les rochers des deux avancées, ceux de l'estran
   const avancee = (x: number, z: number) => Math.abs(x) > 4.6 && z > cotePlage(x) - 3 && z < cotePlage(x) + 2.5
@@ -209,11 +218,14 @@ export async function monterPlage(R: Rendu, res: Ressources, png: (c: string) =>
     plume: versMonde(deb, [0.75, -0.05], -Math.PI / 2),
     chemin: { en: [cheminPlage(-4.0), -4.0], lacet: Math.PI },
   }
+  let avant = 0
   const m: MondePlage = {
     T, groupe, poses, hauteur: h, places, niveau: EAU_HAUTE, bateauPose: false,
     bateau: { etat: 'la', depuis: 0 },
-    cachables: [], eaux: [nappe, ressac], agite: 0,
+    cachables: [], eaux: [nappe, ressac], agite: 0, farces,
     image(t) {
+      farces.image(t, Math.max(0, Math.min(0.2, t - avant)))
+      avant = t
       nappe.hausser(m.niveau - EAU_HAUTE)
       nappe.couler(t)
       poserRessac(m.niveau)

@@ -8,6 +8,7 @@
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
+const { toucherLesFarces } = require('./farces-robot.cjs')
 
 const args = process.argv.slice(2)
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
@@ -24,7 +25,7 @@ fs.mkdirSync(dossier, { recursive: true })
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
-  await p.goto('file://' + path.resolve(__dirname, '../dist-grottes-jeu/grottes-jeu.html') + '#vite=' + val('--vite', '6') + '&muet&version=' + val('--version', 'P1'), { timeout: 300000 })
+  await p.goto('file://' + path.resolve(__dirname, '../dist-grottes-jeu/grottes-jeu.html') + '#vite=' + val('--vite', '6') + '&muet&version=' + val('--version', 'P1'), { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.grottes.etat())
@@ -63,6 +64,9 @@ fs.mkdirSync(dossier, { recursive: true })
   try {
     await ouvert('jouer:entree-des-grottes')
     await capture('entree')
+    // Les farces de l'entrée (lot F4) : chacune touchée (survol puis clic, ou tapotement), rien d'utile ne bouge ;
+    // ensuite la bouche doit toujours se toucher (l'utile garde son toucher).
+    bilan.push(await toucherLesFarces(p, 'grottes', { mobile, capture, minimum: 3, lieu: 'entree' }))
     if (voie === 'retour') {
       await toucher('aller:riviere.rive-ouest')
       await attendre(() => window.grottes.etat().fin)

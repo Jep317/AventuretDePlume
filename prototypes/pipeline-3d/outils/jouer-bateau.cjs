@@ -6,6 +6,7 @@
 const { chromium } = require('playwright')
 const path = require('path')
 const fs = require('fs')
+const { toucherLesFarces } = require('./farces-robot.cjs')
 ;(async () => {
   const args = process.argv.slice(2)
   const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
@@ -19,7 +20,7 @@ const fs = require('fs')
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))
   p.on('console', (m) => { if ((m.type() === 'warning' || m.type() === 'error') && !m.text().includes('GL Driver')) erreurs.push(m.text()) })
-  await p.goto('file://' + path.resolve('dist-bateau/bateau.html') + '#vite=' + opt('--vite', '3') + '&muet', { timeout: 300000 })
+  await p.goto('file://' + path.resolve('dist-bateau/bateau.html') + '#vite=' + opt('--vite', '3') + '&muet', { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
   await p.waitForFunction(() => window.bateau, null, { timeout: 180000 })
   const etat = () => p.evaluate(() => window.bateau.etat())
   let n = 0
@@ -51,6 +52,9 @@ const fs = require('fs')
   let e = await attendre('le ponton', (x) => x.pret)
   if (!e.bateauPose) throw new Error('le matin, le bateau devrait être posé sur le sable')
   await photo('ponton-maree-basse')
+  // Les farces du ponton (lot F4) : chacune touchée dans l'écran, rien d'utile ne bouge, puis le jeu continue.
+  console.log(await toucherLesFarces(p, 'bateau', { mobile: doigt, capture: photo, minimum: 2, lieu: 'ponton' }))
+  await p.waitForTimeout(3600)
   await toucher('jouer:au-ponton')
   // E2 : le panneau, puis l'horloge
   await attendre('le panneau lu de près', (x) => x.lecture)
