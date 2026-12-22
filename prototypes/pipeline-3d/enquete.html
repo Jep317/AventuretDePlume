@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Là-haut : le tableau d'enquête de la poste</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D, chapitre « Là-haut », lot MQ : le tableau d'enquête de la poste, le matin qui suit la tempête. Au mur de gauche, à côté du grand plan, un liège à trois cases (Qui ? Comment ? Pourquoi ?) ; la deuxième lettre violette par terre devant le vieux meuble ; le poème bleu, le mot de Gisèle et deux cartes d'indice sur la tablette ; on lit un papier de près puis on l'épingle dans une case.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="haut"><span id="quoi"></span></div>
+    <div id="mesures" hidden></div>
+    <div id="lecture-pres" class="lecture-pres" hidden><p id="ecrit"></p><div class="boutons"><button id="j-ai-lu" class="vert">J'ai lu</button></div></div>
+    <div id="barre">
+      <span class="groupe">
+        <button data-vue="large">La poste</button><button data-vue="enquete">L'enquête</button><button data-vue="tableau">Le tableau</button><button data-vue="meuble">Le vieux meuble</button>
+      </span>
+      <span class="groupe"><button id="rendre">Tout reposer</button></span>
+      <button id="chiffres">Mesures</button>
+    </div>
+    <script type="module" src="/src/enquete.ts"></script>
+  </body>
+</html>

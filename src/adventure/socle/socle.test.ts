@@ -230,11 +230,13 @@ describe('socle : le tableau des seuils du document, mot par mot', () => {
     // Nuit de tempête (lot TM, 21/12) : les deux mots d'Augustin et de Firmin.
     [['eau', 'coule'], 'd2', undefined],
     [['reste'], 'd7', undefined],
+    // Chapitre « Là-haut » (lot MM, 22/12) : le mot de la porte d'Anatole (oi, comme observatoire).
+    [['soir'], null, undefined],
   ]
 
-  it('le tableau couvre les 75 mots du lexique (72 mots d’action et 3 prénoms particuliers)', () => {
+  it('le tableau couvre les 76 mots du lexique (73 mots d’action et 3 prénoms particuliers)', () => {
     expect(tri(tableau.flatMap(([mots]) => mots))).toEqual(tri(Object.keys(MOTS_D_ACTION)))
-    expect(Object.keys(MOTS_D_ACTION)).toHaveLength(75)
+    expect(Object.keys(MOTS_D_ACTION)).toHaveLength(76)
   })
 
   for (const [mots, dictee, lecture] of tableau) {
@@ -303,8 +305,8 @@ describe('socle : le bilan du document', () => {
 
   it('sans le cahier, les seuils vont de la dictée 1 à la dictée 9, et « forêt » ne se lit jamais seul', () => {
     const tout = Object.fromEntries(dictees.map((s) => [s.id, 3]))
-    // Rive est (21/12) : observatoire (oi), tempête (ê) et pluie (ui) ne viennent aussi que du cahier.
-    expect(tri(seuls(tout, dictees))).toEqual(sauf('forêt', 'observatoire', 'tempête', 'pluie', ...prenoms))
+    // Rive est (21/12) : observatoire (oi), tempête (ê) et pluie (ui) ne viennent aussi que du cahier. Là-haut (22/12) : soir (oi).
+    expect(tri(seuls(tout, dictees))).toEqual(sauf('forêt', 'observatoire', 'tempête', 'pluie', 'soir', ...prenoms))
     const rangs = new Set(Object.values(MOTS_D_ACTION).map((d) => thresholdOf(d).dictee))
     expect(rangs).toEqual(new Set(['d1', 'd2', 'd3', 'd5', 'd6', 'd7', 'd7-plus', 'd8', 'd9', null]))
   })

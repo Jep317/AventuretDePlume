@@ -7,6 +7,9 @@
 // le choix du lieu (Margot parle, on part en veille).
 // --plan mieux : dix aides posés pour protéger cinq postes sur six (on ne peut pas tout sauver) ;
 // --plan abime : personne n'est posé, Plume va trois fois au port toute seule : tout est abîmé.
+// Au matin (lot JL0) : la 2e lettre violette à la poste (attendre la relance, la ramasser, la lire, « J'ai lu »), le
+// tableau d'enquête (une mauvaise case d'abord : Barnabé pose la question, puis la bonne), le but dit.
+// --matin : commencer au dernier geste de la nuit (nuit.html#matin), pour n'essayer que le matin.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-nuit.cjs [dossier des pages] --voie A|B|passe|aucune
 //         --plan mieux|abime [--taille 915x412] [--doigt] [--captures /tmp/nuit]
 const { chromium } = require('playwright')
@@ -37,7 +40,8 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))
   p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('GL Driver') && !m.text().includes('404')) erreurs.push(m.text()) })
-  await p.goto(`http://localhost:${port}/nuit.html#muet&vite&voie=${voie}`)
+  const MATIN = args.includes('--matin')
+  await p.goto(`http://localhost:${port}/nuit.html#muet&vite&voie=${voie}${MATIN ? '&matin' : ''}`)
   await p.waitForFunction(() => window.nuit, null, { timeout: 60000 })
   const etat = () => p.evaluate(() => window.nuit.etat())
   const attendre = async (f, quoi, ms = 240000) => {
@@ -82,10 +86,53 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   const dansPoste = () => ({ evaluate: (f, a) => cadre('qg.html').evaluate(f, a), mouse: p.mouse, touchscreen: p.touchscreen, waitForTimeout: (ms) => p.waitForTimeout(ms) })
   const farcesPoste = () => cadre('qg.html').evaluate(() => window.essai.farces())
 
+  let e
+  // Le matin à la poste (lot JL0) : la lettre, le tableau, une mauvaise case puis la bonne, le but.
+  const scene = () => cadre('enquete.html').evaluate(() => window.scene.etat())
+  const attendreScene = async (f, quoi, ms = 60000) => {
+    const t0 = Date.now()
+    for (;;) {
+      const s = await scene()
+      if (f(s)) return s
+      if (Date.now() - t0 > ms) throw new Error(`trop long : ${quoi} — ${JSON.stringify(s)}`)
+      await p.waitForTimeout(200)
+    }
+  }
+  const laLettreEtLeTableau = async () => {
+    let s = await attendreScene((x) => x.attendu === 'lettre-par-terre', 'la lettre par terre')
+    verifier(!s.tableau && s.papiers.lettre_violette_2 === 'sol', 'au début, la lettre est par terre et le tableau pas encore là', s)
+    await photo('matin-lettre-par-terre')
+    // L'enfant ne fait rien : la consigne revient (relance).
+    e = await attendre((x) => x.journal.some((l) => l.startsWith('(relance)')), 'la relance', 30000)
+    await toucher(await ecran('enquete.html', 'papier.lettre_violette_2'))
+    s = await attendreScene((x) => x.lecture, 'la lettre lue de près')
+    await photo('matin-lettre-de-pres')
+    await cadre('enquete.html').click('#j-ai-lu')
+    s = await attendreScene((x) => x.attendu === 'tableau-d-enquete' && x.immobiles, 'le tableau accroché')
+    e = await etat()
+    verifier(s.tableau && s.tenu === 'lettre_violette_2' && /^tablette\./.test(s.papiers.lettre_violette_2), 'le tableau est là, Plume tient la lettre', s)
+    verifier(e.enquete.lettre && e.enquete.ouverte && !e.enquete.but, 'lettre ramassée, tableau ouvert, but pas encore dit', e.enquete)
+    verifier(e.journal.some((l) => l.startsWith('Barnabé : Épingle la lettre')), 'Barnabé dit d’épingler la lettre', e.journal)
+    await photo('matin-tableau')
+    await toucher(await ecran('enquete.html', 'case.qui'))
+    e = await attendre((x) => x.attente === 'geste' && x.journal.some((l) => l.startsWith('Barnabé : Hmpf. Est-ce que ça nous dit QUI')), 'la question de Barnabé', 30000)
+    s = await attendreScene((x) => x.tenu === 'lettre_violette_2' && x.immobiles && /^tablette\./.test(x.papiers.lettre_violette_2), 'la lettre revenue, tenue')
+    verifier(!e.enquete.epinglee, 'mauvaise case : rien n’est épinglé', e.enquete)
+    await toucher(await ecran('enquete.html', 'case.comment'))
+    s = await attendreScene((x) => x.immobiles && /^comment\./.test(x.papiers.lettre_violette_2), 'la lettre épinglée')
+    await photo('matin-lettre-epinglee')
+    e = await attendre((x) => x.enquete.but, 'le but de la journée', 30000)
+    verifier(e.enquete.epinglee && /^comment\./.test(s.papiers.lettre_violette_2), 'la lettre épinglée dans « Comment ? »', s)
+    verifier(e.journal.some((l) => l.startsWith('Barnabé : Et ces deux lettres-là attendent là-haut')), 'Barnabé dit le but (MO3)', e.journal)
+  }
+
+  if (MATIN) {
+    await p.click('#aller', { force: true })
+  } else {
   // 1. Le premier toucher : le retour à la poste, le quartier général
   await photo('depart')
   await p.click('#aller', { force: true })
-  let e = await attendre((x) => x.attente === 'poste', 'le quartier général')
+  e = await attendre((x) => x.attente === 'poste', 'le quartier général')
   verifier(e.page === 'qg.html' && e.lieu === 'village.poste' && e.veilles === 0, 'la nuit devrait commencer à la poste', e)
   await photo('poste-plan')
 
@@ -173,17 +220,29 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
     }
   }
 
-  // 4. La fin de la nuit, le matin : les nouvelles à la poste, puis chaque lieu
+  }
+  // 4. La fin de la nuit, le matin : les nouvelles à la poste, la 2e lettre violette, puis chaque lieu
   e = await attendre((x) => x.passee, 'le matin', 120000)
   const vus = new Set()
+  let lettre = false
   for (;;) {
     e = await etat()
+    if (!lettre && e.attente === 'geste' && e.page === 'enquete.html') { lettre = true; await laLettreEtLeTableau(); continue }
     if (!vus.has(e.page) && !e.carte) { vus.add(e.page); await p.waitForTimeout(700); await photo(`matin-${e.page.replace('.html', '')}`) }
     if (e.attente === 'fin') break
     if (e.erreurs.length) throw new Error(e.erreurs.join(' ; '))
     await p.waitForTimeout(250)
   }
   await photo('fin')
+  verifier(lettre && e.enquete.but, 'le matin passe par la lettre et le tableau', e.enquete)
+  // (la poste du retour est vue « nuit » : le matin se lève pendant que Plume y est)
+  const ie = e.vues.indexOf('matin:enquete.html')
+  verifier(ie > 0 && e.vues[ie - 1].endsWith(':qg.html'), 'au matin, la poste (les nouvelles) puis le tableau', e.vues)
+  if (MATIN) {
+    if (erreurs.length) throw new Error(erreurs.join(' ; '))
+    console.log(`Matin à la poste, voie ${voie} : OK (${doigt ? 'au doigt' : 'à la souris'}, ${taille.join('x')}) — ${e.vues.join(', ')}`)
+    await b.close(); serveur.close(); return
+  }
   const bilans = Object.values(e.bilans)
   if (plan === 'mieux') verifier(bilans.filter((x) => x === 'protege').length === 5 && e.bilans.observatoire === 'abime', 'cinq postes protégés sur six', e.bilans)
   else verifier(bilans.every((x) => x === 'abime'), 'tout est abîmé', e.bilans)

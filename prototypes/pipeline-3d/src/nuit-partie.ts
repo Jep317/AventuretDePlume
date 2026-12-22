@@ -79,3 +79,19 @@ export function cheminVers(e: Etat, lieu: string): Action[] {
   }
   throw new Error(`Pas de chemin vers ${lieu} depuis ${e.lieu}`)
 }
+
+/**
+ * La partie au dernier geste de la nuit (lot JL0, pour essayer vite le matin à la poste : `nuit.html#matin`) : personne
+ * n'est posé, Plume veille au port, à la boulangerie et à la rivière ; la partie rendue s'arrête juste après la dernière
+ * issue, avant le matin (la page le déroule et le montre).
+ */
+export function auDernierGeste(voie: VoieNuit): Etat {
+  let e = filer(partieDeNuit(voie))
+  const POSTES = ['port', 'boulangerie', 'riviere']
+  for (const p of POSTES) {
+    e = filer(step(H, filer(jouerMoment(e, 'partir-en-veille')), ctx, p))
+    e = step(H, filer(jouerMoment(e, `veille.${p}`)), ctx, 'fait')
+    if (p !== 'riviere') e = filer(e)
+  }
+  return e
+}

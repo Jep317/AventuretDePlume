@@ -28,7 +28,8 @@ describe('fiches du prologue et du pont : le vérificateur', () => {
     // La rive est, lot RM (21/12) : les textes des deux lettres de la rive est, et la nuit de tempête (deux entrées).
     // La nuit de tempête, lot TM (21/12) : les mots d'appel et des aides, les nouvelles de Margot, les étapes du nœud,
     // la gazette du matin (les deux entrées « nuit de tempête » de la rive est sont écrites).
-    expect(manques.length).toBe(13)
+    // Le chapitre « Là-haut », lot MM (22/12) : l'accroche du chapitre suivant (le mystère).
+    expect(manques.length).toBe(14)
     for (const m of manques) expect(m.quoi.length).toBeGreaterThan(5)
   })
 
@@ -245,8 +246,9 @@ describe('prêt pour l’écran : les fiches du prologue et du pont', () => {
     const e = suivre(start(h, newGame(h, 'owl', 1), ctx), PROLOGUE.slice(0, 3))
     const s = sceneOf(h, e, ctx)
     expect([s.lieu, s.personnages]).toEqual(['village.poste', ['barnabe']])
+    // Lot MM : le tableau d'enquête (absent jusqu'au matin d'après la tempête), le vieux meuble, la 2e lettre violette.
     // Lot TM : le grand plan de l'île (rangé jusqu'à la nuit de tempête) et la porte, d'où l'on part pendant les veilles.
-    expect(s.elements.map((x) => [x.id, x.etat, x.cases.length])).toEqual([['casier-de-tri', 'vide', 6], ['tiroir-du-casier', 'ferme', 0], ['bureau', 'range', 0], ['plan-de-l-ile', 'range', 6], ['porte-de-la-poste', 'porte', 0]])
+    expect(s.elements.map((x) => [x.id, x.etat, x.cases.length])).toEqual([['casier-de-tri', 'vide', 6], ['tiroir-du-casier', 'ferme', 0], ['bureau', 'range', 0], ['plan-de-l-ile', 'range', 6], ['porte-de-la-poste', 'porte', 0], ['tableau-d-enquete', 'absent', 3], ['vieux-meuble', 'vieux-meuble', 0], ['lettre-par-terre', 'absente', 0]])
     expect(s.moments).toEqual([{ id: 'trier.l1', ancre: 'casier-de-tri' }, { id: 'colis-de-milo', ancre: 'barnabe' }])
     expect(s.sorties).toEqual([{ vers: 'village.place' }])
   })

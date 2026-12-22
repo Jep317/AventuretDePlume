@@ -104,4 +104,6 @@ export const MOTS_D_ACTION: Record<string, Decoupage> = {
   eau: 'eau',
   coule: 'c-k ou l muet-e',
   reste: 'r e-ouvert s t muet-e',
+  // Chapitre « Là-haut » (lot MM, 22/12) : le mot de la porte d'Anatole.
+  soir: 's oi r',
 }

@@ -2038,6 +2038,35 @@ raccrocher un portrait ; lire un mot d'aide et un appel ; Margot par la fenêtre
 - Poids : page 5,6 Mo. Limites : Plume ne fait pas de geste vers le plan ; Margot vole mais ne dit rien (TJ) ; le matin
   (état « matin ») n'a pas encore d'objet propre.
 
+### Le tableau d'enquête de la poste (lot MQ du chapitre « Là-haut », 22/12)
+
+Page `enquete.html` (`src/enquete.ts`), sans moteur : la poste du tri (Barnabé assis), le grand plan du quartier général
+au matin (sans les portraits) et une couche `scene/enquete.decor.json` posée par-dessus. Robot :
+`node outils/jouer-enquete.cjs [dossier] [--pixel7]` (lire la lettre par terre et l'épingler, déplacer un papier, case
+pleine qui refuse, reposer sur la tablette, lâcher ailleurs, rien qui brille au repos, aucune erreur) : vert à 1280x720 et Pixel 7.
+
+- **Le tableau** (`qg_enquete`, `_enquete.py`) : au mur de gauche, à côté du grand plan, vers l'avant de la pièce. Trois
+  cases séparées par des fils de laine, un carton de titre par case (étiquettes `enquete.qui|comment|pourquoi`, textes
+  proposés dans `scene/enquete.textes.json`), trois places par case (accroches `<case>.1-3`), une zone par case
+  (`case.<case>` : le papier va à la première place libre, l'enfant n'a pas à viser) ; dessous, une tablette (zone
+  `tablette`, accroches `tablette.1-4`) où les papiers pas encore épinglés s'appuient au liège.
+- **Commun, les papiers couchés** (`_enquete.papier`) : une feuille, une étiquette vierge `texte`, un dessin peint (la
+  note de musique du poème, le brin de laine du mot de Gisèle) ; fabriqués couchés comme la lettre violette, le même objet
+  va par terre, sur la tablette ou au tableau. Types : `qg_poeme_bleu`, `qg_mot_attache`, `qg_carte_indice` (une pour
+  toutes les cartes) ; la 2e lettre violette réutilise `lettre_violette`.
+- **Appui d'un papier sur une tablette** : l'accroche est le point d'appui du bas, la page monte chaque papier de sa
+  demi-hauteur le long de « haut » (un seul point pour des papiers de tailles différentes).
+- **Le geste** (propre à la page, en attendant le moteur MM) : toucher un papier le lit de près ; « J'ai lu » : on le
+  tient (il se décolle et se balance) ; toucher une case l'épingle en arc. Un papier tenu touché sur un papier épinglé =
+  sa case (les papiers couvrent leur case). Rien ne décide la bonne case : c'est le moteur.
+- **Le vieux meuble** (`qg_vieux_meuble`) : vieille commode sombre, un pied de travers, sans terre fraîche. Il est dans
+  `enquete.decor.json` sans état ; quand le mystère le fera pousser, le reporter dans `poste.decor.json`.
+- **Piège** : le mur de gauche s'arrête à z = 3 (`AVANT`) ; une vue qui regarde ce mur depuis l'intérieur voit au-delà
+  (le vide crème). Regarder depuis l'avant-droite, vers le fond (vues `enquete`, `meuble`) ; sur Pixel 7 couché, un mince
+  bord reste visible à gauche de la vue `enquete`.
+- Poids : page 3,8 Mo (pas de portraits ni de Margot). Limites : Plume ne fait pas de geste vers le tableau ; textes des
+  papiers « à écrire » ; titres des cases proposés.
+
 ### Le port dans la nuit de tempête (lot TQ de la nuit de tempête, 21/12)
 
 Sur la page du ponton (`ponton.html`, lot RP), sans changer le lieu : `src/port-nuit.ts` (propre au port cette nuit-là),
@@ -2467,3 +2496,65 @@ riviere-, grottes-, littoral-, halte-monde) appellent `varier(copie)` : une des 
 *Gardé* : `rue_tilleul` (sa fourche porte la lettre, son banc), les jeunes arbres de `details.ts`, le lointain `bosquet`.
 La page d'essai `arbres.html` n'a plus d'« Aujourd'hui » réel (les modèles y sont remplacés aussi). Changer de style
 = changer `STYLE`.
+
+
+### Le moteur du chapitre « Là-haut » (lot MM, 22/12) : ce que les pages JL0 et JLM y trouvent
+
+Fiches : `src/adventure/histoire/montagne.ts`. Tests : `montagne.test.ts`, `parties-types-la-haut.test.ts` (parties
+types dans `parties-types/la-haut/`, dont des parties enregistrées AVANT le chapitre, au matin d'après la tempête).
+- **Choix pris sans Jérémie** : tous dans `CHOIX` en tête du fichier (Q2 `betes: 'brebis'`, Q4 `reveilARegler`, Q6
+  `clochette`). Les textes (lettres de Rosalie et d'Hector dans `LETTRES_LA_HAUT`, défis, répliques MO1 à MO27) sont
+  PROPOSÉS.
+- **Lieux** (tranche 2, ouverts par `tempete.passee`, vue `montagne.ouverte`) : `foret.murmures` (lisière ↔ alpage),
+  `montagne.alpage`, `montagne.observatoire` (halte ↔ observatoire ↔ alpage par un sentier de crête).
+- **L0, poste** : `deuxieme-lettre-violette` (auto au matin d'après, MO1, consigne MO1a) → `lire-la-lettre-violette`
+  (ancre `lettre-par-terre`, défi accompagné `lettre-violette-2`, issue `lue`) → `le-tableau-d-enquete` (auto, MO2,
+  MO2a « épingle la lettre » ; depuis JL0, MO3 dit le but dans `en-route-pour-la-haut`, une fois la lettre épinglée). Puis `au-tableau.<indice>` (ancre `tableau-d-enquete`, geste glisser, issues `qui`, `comment`,
+  `pourquoi` : la bonne épingle, les autres = Barnabé pose la question de la case). Données : `TABLEAU`.
+- **L1, halte** : `la-halte-apres-la-tempete` (auto, MO17) ; `deux-chemins` (ancre `poteau`, boutons « Vers l'alpage »
+  → `foret.murmures`, « Vers l'observatoire » → `montagne.observatoire`). La page peut l'ouvrir d'elle-même.
+- **F1, forêt** : `dans-les-murmures` (auto, MO4, événement `pepin.entrevu`, fanal si voie B), `poeme-bleu` (ancre
+  `papier-bleu`, défi accompagné), `le-tronc-creux` (farce, répétable).
+- **A, alpage** : `a-l-alpage` (auto, états selon `tempete.bilan.alpage`, MO6/MO7, consigne MO18), `livrer.gisele`
+  (glisser la lettre sur Gisèle ; MO8, MO19), `mot-de-gisele` (défi accompagné en attachée ; MO20 s'il reste
+  Anatole), `la-pomme-de-chevrette` (ancre `pierre-plate`, si la pomme de Lucie est dans la sacoche ; fait `chevrette`
+  = `clochette` ou `au-sommet`).
+- **O, observatoire** : `a-l-observatoire` (auto ; MO10/MO21 le jour, MO22 le soir), `reveiller-anatole` (quand le
+  soir ; ancre `reveil`, défi `mot-de-la-porte`, geste tourner, issues `sept-heures` / `autre-heure` en aide),
+  `anatole-se-reveille` (auto, MO11, MO23), `livrer.anatole` (MO24), `au-telescope` (ancre `telescope` ; MO12, MO13,
+  MO14 ou MO15 selon `lumiere.rose` / `eclats.guirlande` ; fait `fete.lumiere`).
+- **Retour** : `retour-de-la-montagne` (auto quand le télescope et le mot de Gisèle sont faits : `aller` à la poste,
+  dort si c'est le soir, MO16, `la-haut.fini`) → `de-retour-a-la-poste` (auto, MO26). `mot-pour-rosalie` à la
+  boulangerie ou sur la place.
+- **Éléments** : poste `tableau-d-enquete` (cases Qui ?, Comment ?, Pourquoi ?), `vieux-meuble`, `lettre-par-terre` ;
+  forêt `papier-bleu`, `tronc-creux` ; alpage `enclos`, `rochers`, `pierre-plate` ; observatoire `mot-de-la-porte`,
+  `reveil`, `telescope`, `miroirs`.
+
+### Le matin à la poste jouable (lot JL0 du chapitre « Là-haut », 22/12) : la 2e lettre violette, le tableau d'enquête
+
+Dans `nuit.html`, au matin, avant la tournée des dégâts : la poste devient la page `enquete.html` (lot MQ) pilotée
+(`#partie&pilote`). Essayer vite : `nuit.html#matin` (la partie au dernier geste de la nuit, `auDernierGeste` dans
+`nuit-partie.ts` : personne n'est posé, Plume veille au port, à la boulangerie, à la rivière). Robot : `node
+outils/jouer-nuit.cjs [dossier] --matin --voie A|B|passe|aucune [--taille 915x412 --doigt]` (sans `--matin`, la nuit
+entière passe aussi par la lettre).
+- **Déroulé** : nouvelles de Margot (page du quartier général) → MO1, MO1a (« Je la ramasse, et je la lis. ») sur la vue du
+  vieux meuble → l'enfant touche la lettre, la lit de près (texte du défi `lettre-violette-2` en attachée, jamais lu par la
+  voix), « J'ai lu » : Plume la tient → Barnabé accroche le tableau (il grandit au mur), la lettre va sur la tablette →
+  MO2, **MO2a** (« Épingle la lettre dans la bonne case. ») → l'enfant touche une case : le moteur juge ; une autre case
+  que « Comment ? » = Barnabé pose la question de la case, la lettre revient sur la tablette, Plume la tient encore →
+  la bonne case : épinglée → **MO3** (le but de la journée) → la tournée du matin comme avant.
+- **Moteur changé (petit)** : MO3 sortait avant que l'enfant ait rien épinglé (« Va, Plume ! » puis il restait au tableau).
+  `le-tableau-d-enquete` dit maintenant MO2a (consigne) ; MO3 est un moment auto à part, `en-route-pour-la-haut`, quand la
+  lettre est épinglée (sans elle, la halte dit MO17). Tests mis à jour (montagne, liste des consignes).
+- **Relance** (première fois écrite ici, `avecRelance` dans `nuit.ts`) : l'enfant ne fait rien, la consigne en cours est
+  redite à 20 s puis 25 s plus tard, deux fois au plus ; rien ne brille. À rendre commune à la deuxième page qui en a besoin.
+- **La page `enquete.html` pilotée** : `regler({ tableau, lettre, texte, ecriture, epinglee, rendre })` ; `temps`
+  (« sur le plancher… » → vue du meuble ; « Barnabé accroche… » → le tableau apparaît) ; `geste('lettre-par-terre')` rend
+  `lue` après « J'ai lu » ; `geste('tableau-d-enquete')` rend la case touchée. Hors d'un geste attendu, rien ne se touche.
+  Seule la 2e lettre est là ce matin (les autres papiers viendront de la montagne : lot JLM). *Piège* : le rayon de three
+  touche aussi les objets cachés : filtrer sur `visible`.
+- *Limites* : les deux indices de la première lettre (`encre-violette`, `grosses-lettres`) ne sont pas proposés au tableau
+  ce matin (pas de papier pour eux ; au retour de la montagne) ; Barnabé ne fait pas le geste d'accrocher ; sur téléphone
+  couché, la lettre par terre est petite (vue du meuble) mais se touche ; Plume grande au premier plan de cette vue.
+- *Bilan* : généralisé : rien de nouveau (scène pilotée, lecture de près, papiers du tableau réutilisés) ; propre à la
+  scène : l'enchaînement dans `nuit.ts`, `#matin` ; ce qui a coûté : peu (robot du matin seul en 1 min 30).
