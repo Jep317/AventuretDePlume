@@ -60,13 +60,13 @@ export const MOMENTS_RIVE_EST: Moment[] = [
       // Le terminus des promeneurs : le panneau du butoir (étiquette, lue par l'enfant, jamais par la voix).
       { t: 'temps', montre: 'au bout des rails, le butoir et son panneau ; après, la forêt sauvage' },
       // À relire en jeu (RM).
-      { t: 'dit', qui: 'plume', texte: 'On voit toute la montagne d’ici !', cle: 'RE1' },
+      { t: 'dit', qui: 'plume', texte: 'On voit toute la montagne d’ici !', emotion: { nom: 'joie', force: 3, nuance: 'émerveillée' }, cle: 'RE1' },
       // Les deux lettres de la rive est, restées au fond de la sacoche depuis la poste.
       { t: 'temps', montre: 'au fond de la sacoche, Plume trouve deux lettres de plus, pour cette rive-ci' },
       { t: 'a-ecrire', quoi: 'textes des deux lettres de la rive est (Gisèle, à l’alpage ; le professeur Anatole, à l’observatoire), à faire relire' },
       { t: 'effets', effets: [{ donner: 'lettre.gisele' }, { donner: 'lettre.anatole' }, { evenement: 'halte.atteinte', public: true }] },
       // À relire en jeu (RM). On touche la longue-vue, le poteau ou la station du professeur, dans l'ordre qu'on veut.
-      { t: 'dit', qui: 'plume', texte: 'Qu’est-ce qu’il y a à voir, ici ?', consigne: true, cle: 'RE2' },
+      { t: 'dit', qui: 'plume', texte: 'Qu’est-ce qu’il y a à voir, ici ?', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'RE2' },
     ],
   },
 
@@ -82,7 +82,7 @@ export const MOMENTS_RIVE_EST: Moment[] = [
       { t: 'geste', geste: 'toucher', sur: 'longue-vue', issues: [{ id: 'regarde', montre: 'Plume met l’œil à la longue-vue ; tout se rapproche' }] },
       { t: 'temps', montre: 'tout là-haut, la Grande Lanterne ; son cristal est fendu, elle brille mal' },
       // À relire en jeu (RM).
-      { t: 'dit', qui: 'plume', texte: 'La Grande Lanterne ! Son cristal est fendu…', cle: 'RE3' },
+      { t: 'dit', qui: 'plume', texte: 'La Grande Lanterne ! Son cristal est fendu…', emotion: { nom: 'surprise', force: 2, nuance: 'puis triste' }, cle: 'RE3' },
       { t: 'temps', montre: 'plus bas, l’alpage et ses prés ; sur une colline, le dôme de l’observatoire' },
       // Voie B seulement : l'accroche de l'île du lac (le fanal des gardiens).
       { t: 'temps', si: { fait: 'riviere.voie', vaut: 'firmin' }, montre: 'sur le lac du barrage, une petite île ; une vieille tour de pierre, avec un fanal éteint' },
@@ -108,7 +108,7 @@ export const MOMENTS_RIVE_EST: Moment[] = [
     pas: [
       { t: 'temps', montre: 'un poteau à quatre bras ; Plume sort les deux lettres de la sacoche' },
       // À relire en jeu (RM).
-      { t: 'dit', qui: 'plume', texte: 'Je lis l’adresse, et je cherche le bon chemin.', consigne: true, cle: 'RE4' },
+      { t: 'dit', qui: 'plume', texte: 'Je lis l’adresse, et je cherche le bon chemin.', emotion: { nom: 'determination', force: 1 }, consigne: true, cle: 'RE4' },
     ],
   },
   ...Object.entries(ADRESSES).map(([lettre, bras]): Moment => ({
@@ -140,7 +140,7 @@ export const MOMENTS_RIVE_EST: Moment[] = [
     si: { tous: Object.keys(ADRESSES).map((l) => ({ joue: `adresse.${l.slice(7)}` })) },
     pas: [
       // On ne monte pas encore : forêt et montagne restent fermées jusqu'après la tempête. À relire en jeu (RM).
-      { t: 'dit', qui: 'plume', texte: 'C’est loin, là-haut… Je les porterai un autre jour.', cle: 'RE5' },
+      { t: 'dit', qui: 'plume', texte: 'C’est loin, là-haut… Je les porterai un autre jour.', emotion: { nom: 'inquietude', force: 1 }, cle: 'RE5' },
       { t: 'effets', effets: [{ evenement: 'adresses.trouvees' }] },
     ],
   },
@@ -169,10 +169,10 @@ export const MOMENTS_RIVE_EST: Moment[] = [
         ],
       },
       // À relire en jeu (RM).
-      { t: 'dit', qui: 'plume', texte: 'Une tempête ! Il faut prévenir Margot !', cle: 'RE6' },
+      { t: 'dit', qui: 'plume', texte: 'Une tempête ! Il faut prévenir Margot !', emotion: { nom: 'peur', force: 2 }, cle: 'RE6' },
       { t: 'temps', montre: 'Plume siffle ; Margot arrive à tire-d’aile' },
       // À relire en jeu (RM).
-      { t: 'dit', qui: 'margot', texte: 'Une tempête ? J’y vole ! Tout le monde doit savoir !', cle: 'RE7' },
+      { t: 'dit', qui: 'margot', texte: 'Une tempête ? J’y vole ! Tout le monde doit savoir !', emotion: { nom: 'determination', force: 3 }, cle: 'RE7' },
       { t: 'temps', montre: 'Margot file vers le village en criant la nouvelle' },
       { t: 'effets', effets: [{ mettre: 'plume.a-prevenu-margot', a: true }, { evenement: 'tempete.annoncee', public: true }] },
       // La suite : la nuit de tempête (tempete.ts, lot TM).
@@ -189,7 +189,7 @@ export const MOMENTS_RIVE_EST: Moment[] = [
     pas: [
       { t: 'temps', montre: 'le vent se lève ; Margot passe au-dessus des toits en criant' },
       // À relire en jeu (RM).
-      { t: 'dit', qui: 'margot', texte: 'Le baromètre du professeur montre « tempête » ! Tout le monde à l’abri cette nuit !', cle: 'RE8' },
+      { t: 'dit', qui: 'margot', texte: 'Le baromètre du professeur montre « tempête » ! Tout le monde à l’abri cette nuit !', emotion: { nom: 'peur', force: 2, nuance: 'crie l’alarme' }, cle: 'RE8' },
       { t: 'effets', effets: [{ evenement: 'tempete.annoncee', public: true }] },
     ],
   },

@@ -1,3 +1,4 @@
+import type { Emotion } from './emotions'
 import type { Histoire, Pas } from './types'
 
 /**
@@ -48,11 +49,12 @@ export function mayBeSpoken(h: Histoire, texte: string, lireEnsemble = false): b
 export interface Parole {
   qui: string
   texte: string
+  emotion?: Emotion
 }
 
 /** Ce que la voix dit pour un pas : la réplique d'un personnage. Rien pour un texte à lire. */
 export function speechOf(h: Histoire, pas: Pas): Parole | null {
   if (pas.t !== 'dit') return null
   if (!mayBeSpoken(h, pas.texte)) throw new Error(`La voix ne lit pas un texte à lire : « ${pas.texte} »`)
-  return { qui: pas.qui, texte: pas.texte }
+  return { qui: pas.qui, texte: pas.texte, ...(pas.emotion ? { emotion: pas.emotion } : {}) }
 }
