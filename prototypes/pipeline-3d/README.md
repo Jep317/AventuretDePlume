@@ -2765,3 +2765,11 @@ abime] [--pomme 0] [--erreur] [--taille 915x412 --doigt]`. Aperçus hors app : `
 - *Ce qui reste volontaire* : les gros plans où Plume est au bord ou hors de l'image (le râtelier des planches,
   le casier du tri, le plan de la poste la nuit, le nœud au ponton) ; les entrées dans le champ (Plume arrive d'un
   bord en sautillant).
+
+### Réunion 2 : les nouveautés de la nuit dans le lien ★ (22/12)
+- Réunis sur w4beqs e23e158, dix-neuf branches : arrivée au pont revue (8nlzw0), boîtes de la rue (d5x3si), place vivante (gi0g4s), grenier (ssz3ho), guidage (hnsqe1), farces (o3h2aa, 7iez8g, i4ne2i, yvsuq2, 1m9tlh), émotions (mgey08), gags (5ol0ol), arbres à l'essai (pga70g), sols (1c1hk0), matin à la poste (m0owaf), « Là-haut » (ob8wh7), Pépin (efphcq), décor au cas par cas et cadrages (ahjtu0).
+- *Le lien ★ continue après la nuit* : `nuit.html` (ou le matin à la rivière) → `montagne.html#voie=…&alpage=…&observatoire=…&pomme=…`, puis « À suivre ». Accès direct : `jouer.html#tableau=montagne`.
+- *Leçon, une fusion sans conflit peut casser une histoire* : l'arrivée au pont revue exige d'avoir entendu la dispute ; la nuit, la rive est et le matin après la tempête fabriquent leur partie sans passer par le pont et restaient bloqués. Après toute condition ajoutée à un moment, chercher les pages qui fabriquent une partie (`nuit-partie.ts`, `rive-est-depart.ts`, `#apres-tempete`) et rejouer leurs robots.
+- *Leçon, mesurer avant d'alléger* : la page du pont mettait 4 à 6 min à charger sous robot. Ce n'était pas ses 26 Mo mais une recherche du moteur (`search`) qui épuisait 50 000 parties à chaque ouverture pour ne rien trouver, avant une seconde qui répond en 22 ms. Retirée (aussi dans les grottes) : 274 s → 30 s. Une `search` appelée dans une page doit toujours aboutir ; sinon la remplacer par une suite de gestes écrite.
+- *Un seul ordre pour le toucher* (`tournee.ts`) : la bête elle-même, puis ce qui est utile, puis une farce, puis la zone large de la bête. Une farce rend la main (`ouFarce` → null) dès que la navigation prend le doigt.
+- *Relances* : une seule façon (`relance.ts`), le grenier y est passé.

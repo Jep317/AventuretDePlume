@@ -332,10 +332,12 @@ fs.mkdirSync(dossier, { recursive: true })
   let e = await etat()
   bilan.push(`découverte jouée ; ouvert : ${e.ouverts}`)
   if (e.ouverts.includes('chemin:est')) throw new Error('le chemin de l’est se touche avant toute solution')
-  if (!e.journal.some((j) => j.startsWith('Lili : Non… Moi, je suis sûre'))) throw new Error('Lili n’a pas poussé Plume vers les grognons')
-  if (!e.journal.some((j) => j.includes('(de loin)'))) throw new Error('la dispute ne s’entend pas de loin')
-  if (e.journal.some((j) => j.startsWith('Augustin : Mon pont'))) throw new Error('la dispute s’explique avant qu’on s’approche')
-  for (const x of ['jouer:la-dispute', 'aller:riviere.grenier']) if (!e.ouverts.includes(x)) throw new Error(`« ${x} » ne se touche pas à l’arrivée`)
+  if (!['TS', 'TP'].includes(voie)) {   // la découverte : seulement le premier jour (TS et TP ouvrent au matin d'après la tempête)
+    if (!e.journal.some((j) => j.startsWith('Lili : Non… Moi, je suis sûre'))) throw new Error('Lili n’a pas poussé Plume vers les grognons')
+    if (!e.journal.some((j) => j.includes('(de loin)'))) throw new Error('la dispute ne s’entend pas de loin')
+    if (e.journal.some((j) => j.startsWith('Augustin : Mon pont'))) throw new Error('la dispute s’explique avant qu’on s’approche')
+    for (const x of ['jouer:la-dispute', 'aller:riviere.grenier']) if (!e.ouverts.includes(x)) throw new Error(`« ${x} » ne se touche pas à l’arrivée`)
+  }
   const carrefour = async (nom) => { await pret(); e = await etat(); await capture('carrefour-' + nom); bilan.push(`carrefour (${nom}) : ${e.ouverts}`) }
   // Arrivée revue (21/12) : la première fois, on touche un des deux voisins (ou le tas de poutres) : la dispute de près ;
   // ensuite le choix annoncé, en boutons écrits ; « Pas encore » laisse la rive libre.
@@ -440,6 +442,7 @@ fs.mkdirSync(dossier, { recursive: true })
     } else {
       if (!dits.includes('le vieux plan du grenier')) throw new Error('NR3 absent')
       if (e.ouverts.includes('jouer:les-deux-mots') || !e.ouverts.includes('jouer:proposer-la-passe')) throw new Error(`avec le plan, la passe devrait se proposer (ouverts : ${e.ouverts})`)
+      await toucher('jouer:proposer-la-passe')
       await passe()
     }
     await carrefour('apres-matin')
