@@ -16,7 +16,8 @@ import type { Camera } from './camera'
 import { Lecture, type Style } from './lire'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable, type Zone } from './navigation'
 import { Personnage } from './personnage'
-import { PILOTEE, piloter, type Scene } from './pilote'
+import type { PageJeu } from './passage-jeu'
+import { PILOTEE, piloter, type Paroles, type Scene } from './pilote'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
 import { avance, enRoute, type Trajet } from './envolee'
@@ -132,7 +133,10 @@ export class LieuPilote {
   }
 
   // ─── Toucher ce que le moteur ouvre ───
+  /** Des objets de la page qui ne sont pas du décor de l'atelier (le jardin caché de Caramel) : par leur nom. */
+  readonly enPlus: Record<string, ObjetLieu> = {}
   private objet = (nom: string): ObjetLieu | undefined => {
+    if (this.enPlus[nom]) return this.enPlus[nom]
     if (nom.startsWith('perso:')) { const p = this.o.autres?.[nom.slice(6)]; return p ? { racine: p.racine } : undefined }
     const o = this.o.M(nom)
     return o ? { racine: o.racine, zones: o.fiche.zones } : undefined
@@ -154,7 +158,7 @@ export class LieuPilote {
     this.pret = true
     return new Promise((ok) => {
       this.touche = async (x) => {
-        this.nav.cacher(); this.pret = false; this.touche = null; this.ouvertsIci = []
+        this.fermer()
         if (typeof aller === 'function' ? aller(x.vers) : aller) {
           const c = this.o.choses[x.vers]
           if (c?.place) await this.allerA(c.place)
@@ -164,6 +168,24 @@ export class LieuPilote {
       }
     })
   }
+  /** Ce que la page prête au passage d'une mascotte (src/passage-jeu.ts) ; `dire` : la voix de la page du moteur. */
+  pagePassage(dire: Paroles): PageJeu {
+    let suite: ((t: Touchable) => void) | null = null, parle = false
+    return {
+      dire: async (r) => { parle = true; try { await dire(r.qui, r.texte) } finally { parle = false } },
+      toucher: (t) => {
+        this.ouvertsIci = t
+        this.nav.montrer({ ...this.o.lieu, touchables: t }, new Set(t.map((x) => x.vers)), this.objet)
+        this.pret = true
+        return new Promise((ok) => (this.touche = suite = (x) => { this.fermer(); ok(x) }))
+      },
+      fermer: () => this.fermer(),
+      occupee: () => parle || this.enTrainDeLire,
+      pause: (oui) => { this.pret = !oui && this.touche === suite },
+      noter: () => {},
+    }
+  }
+  private fermer(): void { this.nav.cacher(); this.pret = false; this.touche = null; this.ouvertsIci = [] }
   /** Le robot : où toucher à l'écran pour un id ouvert (pixels de la page). */
   ou(id: string): [number, number] | null {
     const p = this.nav.ecran(id, this.o.R.camera, this.canvas)
@@ -261,6 +283,10 @@ export class LieuPilote {
       toucher: (ids: string[]) => this.toucher(ids),
       parle: (qui: string | null) => { this.parle = qui; if (qui === 'plume') void this.vies.get(this.plume)!.jouer('oui', 0.7) },
       ou: (id: string) => this.ou(id),
+      // Pour le robot : la boucle arrêtée, il avance le temps lui-même et ne dessine que ce qu'il regarde.
+      figer: () => this.o.R.renderer.setAnimationLoop(null),
+      avancer: (dt: number) => this.image(dt),
+      rendre: () => this.o.R.renderer.render(this.o.R.monde, this.o.R.camera),
       lireAvec: (f: (t: string) => void) => { this.lireAvec = f },
       ...s,
     } as Scene)

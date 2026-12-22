@@ -36,6 +36,13 @@ export const PASSAGES: Record<string, Passage> = {
       dessin: '<g transform="rotate(38 32 32)"><circle cx="32" cy="16" r="11" fill="none" stroke="#B9821B" stroke-width="8"/><circle cx="32" cy="16" r="11" fill="none" stroke="#F0C04A" stroke-width="5"/><path d="M29 27h6v31h-6z" fill="#F0C04A"/><path d="M35 45h9v5h-9zM35 53h12v5H35z" fill="#F0C04A"/><path d="M33 27h2v31h-2z" fill="#B9821B"/><path d="M26 27h12v4H26z" fill="#B9821B"/></g>',
     },
   },
+  caramel: {
+    id: 'ravin',
+    souvenir: {
+      titre: 'La carotte dorée', page: 'montagne', ou: 'Saute par-dessus le ravin, dans la forêt.',
+      dessin: '<g transform="rotate(28 32 32)"><path d="M31 22C24 14 20 9 21 3c5 2 8 7 10 14C31 10 32 5 35 1c3 5 2 11 0 17 3-5 7-8 12-9 0 6-5 10-12 14z" fill="#4E9A45"/><path d="M20 26c0-6 26-6 26 0 0 12-8 28-13 36-5-8-13-24-13-36z" fill="#F0C04A"/><path d="M38 22c5 0 8 1 8 4 0 12-8 28-13 36 4-14 6-28 5-40z" fill="#D99A25"/><path d="M22 34h8M35 42h7M26 48h6" stroke="#B9821B" stroke-width="2" stroke-linecap="round"/></g>',
+    },
+  },
 }
 /** Le passage de celui qui joue (null : aucun, ou pas encore fait). */
 export const monPassage = (): Passage | null => PASSAGES[HEROS] ?? null

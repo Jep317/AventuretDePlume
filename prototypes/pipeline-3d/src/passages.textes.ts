@@ -52,3 +52,25 @@ export const HORLOGE = {
 }
 /** Écrit au mur de la petite chambre. */
 export const MUR_HORLOGE = { court: 'Prends la plus petite clé.', long: 'Prends la plus petite clé, mais laisse la plus grande.' }
+
+/** Caramel : le vieux jardin de l'autre côté du ravin, dans la forêt des Murmures (il y est seul : il se parle). */
+export const RAVIN = {
+  // Tout le monde.
+  vu: d('plume', 'Oh, un vieux jardin, de l’autre côté du ravin ! Mais le pont est cassé.', 'curiosite'),
+  attend: d('plume', 'Le vent souffle trop fort pour voler. Il faudrait un grand saut de lapin !', 'curiosite'),
+  // Caramel.
+  demande: d('plume', 'Un grand saut de lapin ? Ça, je sais faire ! Je saute ?', 'malice'),
+  relance: d('plume', 'Je saute par-dessus le ravin ? Ou je continue sur le sentier ?', 'curiosite'),
+  plusTard: d('plume', 'Une autre fois ! Le jardin m’attendra.', 'tendresse'),
+  pret: d('plume', 'Je prends mon élan… Hop hop !', 'joie', 2),
+  jardin: d('plume', 'J’y suis ! Un jardin caché, avec des carottes !', 'joie', 2),
+  mots: d('plume', 'Il y a des mots sur la pancarte. Je les lis.', 'curiosite'),
+  consigne: d('plume', 'Voilà trois carottes. Je tire celle que les mots demandent.', 'curiosite'),
+  relis: d('plume', 'Hum… Non, pas celle-là. Je relis bien les mots.', 'curiosite'),
+  relanceCarottes: d('plume', 'Je lis encore la pancarte, puis je touche une carotte.', 'curiosite'),
+  trouve: d('plume', 'Oh ! Une carotte dorée ! Je fais trois bonds de joie !', 'joie', 2),
+  retour: d('plume', 'Et hop, je retourne sur le sentier !', 'joie'),
+  encore: d('plume', 'Mon jardin caché ! C’est là que j’ai trouvé ma carotte dorée.', 'tendresse'),
+}
+/** Écrit sur la pancarte du jardin. */
+export const PANCARTE_JARDIN = { court: 'Tire la carotte près du seau.', long: 'Tire la carotte près du seau, mais laisse celle du panier.' }

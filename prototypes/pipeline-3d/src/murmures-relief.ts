@@ -21,6 +21,11 @@ export const RUISSEAU: [number, number][] = [[15, -52], [13.4, -44], [11.8, -36]
 export const PASSERELLE = { x: 10.5, z: -29.6 }
 /** La butte de la cabane des écureuils, de l'autre côté du ravin (à gauche). */
 export const BUTTE = { x: -21, z: -21 }
+/** Le vieux jardin caché (le passage de Caramel, src/jardin-cache.ts) : un replat de l'autre côté du ravin, en face du
+ *  premier lacet de gauche ; le ravin y est plus creux et plus étroit, on voit le jardin sans pouvoir y aller. */
+export const JARDIN = { x: -20, y: 3.6, z: -4.5 }
+/** Là où rien de haut ne pousse : le jardin, et ce qu'on en voit depuis le sentier. */
+export const vueDuJardin = (x: number, z: number) => Math.hypot(x - JARDIN.x, z - JARDIN.z) < 5.4 || (x > -17 && x < -5 && z > -8 && z < 4)
 /** Le lac du barrage, loin en bas à gauche (voie B : son île et le vieux fanal). */
 export const LAC = { x: -128, z: 26, r: 38, y: -30 }
 export const ILE = { x: -122, z: 22 }
@@ -67,6 +72,8 @@ function sol(x: number, z: number): number {
   y -= 0.55 * sp(-16 - x, 3)                                                       // la descente vers la vallée du lac
   y -= 2.6 * Math.exp(-(((x + 13.5) / 3.2) ** 2)) * doux(14, 0, z)                 // le ravin entre le sentier et la butte
   y += 3.2 * (1 - doux(2, 9, Math.hypot(x - BUTTE.x, z - BUTTE.z)))               // la butte de la cabane
+  y += (JARDIN.y - y) * (1 - doux(4.4, 7.6, Math.hypot(x - JARDIN.x, z - JARDIN.z)))      // le replat du jardin
+  y -= 2.8 * Math.exp(-(((x + 13) / 1.5) ** 4)) * doux(4, -1, z) * doux(-13, -8, z)       // devant lui, le ravin se creuse
   y += 3.5 * doux(14, 24, x) * doux(10, -6, z)                                     // à droite, une crête boisée au-delà du ruisseau
   y += (bruit(x + 7, z - 11, 7) - 0.5) * 1.4
   y += 10 * doux(60, 120, Math.hypot(x, z + 20)) * bruit(x, z, 26)                 // les collines autour
