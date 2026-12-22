@@ -3467,12 +3467,17 @@ Critique du jeu : les grottes, le bateau des loutres et les deux lettres de la r
 
 ### L'ambiance sonore et la musique (22/12, Jérémie : « des scènes avec des grands silences »)
 
-Essai sur la traversée et le port ; le reste attend son avis à l'oreille. Tout est dans `src/ambiance.ts`, une page n'écrit que ce qu'elle veut entendre :
+Né sur la traversée et le port ; étendu le même jour à tous les lieux après son avis (« la musique du port c'est bien aussi »). Le mélangeur est dans `src/ambiance.ts`, une page n'écrit que ce qu'elle veut entendre :
 - `son.fond({ mer: 0.5 })` : le lieu (boucle sans couture, fondu d'un lieu à l'autre) ; `son.semer([...])` : une mouette de temps en temps ; `son.bruit('accoste')` : un geste vu à l'écran ; `son.musique('musique-arrivee')` : une fois, aux grands moments seulement ; `son.calme(true)` pendant une lecture (plus de musique, fond très bas) ; `son.image(dt)` dans la boucle.
 - Sous une voix, le fond et la musique baissent d'eux-mêmes. Le bouton 🎵 de `jouer.html` coupe la musique et l'ambiance, jamais les voix ; il n'apparaît que si le tableau a une ambiance. La pause (`src/pause.ts`) arrête et reprend le son sans rien brancher.
 - Les fichiers sont dans `apercus/prologue/sons/` (`lien.cjs` n'y touche pas), avec leur origine dans `LICENCES.md`. Refaire : `python3 outils/sons/musique.py|bruits.py|nature.py apercus/prologue/sons`. Un nouveau son vient de FSD50K (une licence par son, téléchargement direct ; Wikimedia Commons refuse vite les téléchargements) : garder CC0 ou CC BY, et l'écrire dans `LICENCES.md`.
 - Pièges : lire un son par `fetch`, jamais par une balise `<audio>` branchée au mélangeur (githack renvoie les fichiers ailleurs : elle serait muette) ; un mp3 ne boucle pas proprement (blanc aux bouts), d'où le recouvrement ; l'iPhone ne permet le son que DANS un toucher (`plumeSon`, appelé par le bouton de `jouer.html`).
 - Robot : `node outils/jouer-son.cjs [--pixel7]`, le seul qui joue son ouvert (2 minutes). Il vérifie les volumes, pas la beauté : c'est une oreille humaine qui juge.
+- **Les autres lieux** : une seule table, `src/ambiance-lieux.ts` (`LIEUX_SONORES`, par identifiant de lieu des fiches, avec un moment si besoin : `village.poste@nuit`). Une page de plus : `const son = new SonDesLieux({ muet, parle, lieu, defi })` et `son.image(dt)` ; le reste (fondus, grillon du soir, silence pendant une lecture ou un jeu annexe, page dans une page) est commun. Un lieu de plus : une ligne dans la table.
+- **Un module ou une page de lieu sans ambiance à elle** (fin de journée, luge, éclairs) demande `musiqueIci`, `bruitIci` ou `tonner` : ils trouvent celle de la page, ou de la page du moteur au-dessus. `signalerFin` éteint le son en douceur avant de partir.
+- Musiques : traversée, arrivée, départ dans la tempête, vol plané, luge, fins de journée ; la flûte de Pépin s'arrête net quand il voit Plume. Le tonnerre suit l'éclair vu, toujours au loin.
+- Pièges : la boucle d'une page tourne avant que la partie soit prête (`etat?.`) ; un quatrième rond en bas à gauche couvre ce qui comptait sur deux (le plan de la nuit cache 🎵 le temps qu'il est ouvert : `son.bouton(false)`) ; la cloche des grottes se compte à l'oreille : ni goutte ni merle à ce moment (`defi`).
+- Robots : `node outils/jouer-son-lieux.cjs [tableau…]` (son ouvert, huit tableaux) ; `jouer-nuit` et `jouer-montagne` vérifient les musiques et le tonnerre au fil de l'histoire ; `npx vitest run --root . src/ambiance-lieux.test.ts` : aucun lieu muet, aucun fichier ni licence manquant.
 
 ### L'île entière, vue du bateau et sur la carte (22/12, Jérémie : « même dessin et bonne position », « respecte un peu plus les échelles »)
 
