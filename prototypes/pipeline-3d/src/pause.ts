@@ -183,6 +183,9 @@ function fabriquer(): void {
     #pause-ii.vu { opacity: 1; visibility: visible; }
     #pause-voile { position: fixed; inset: 0; z-index: 2147483001; background: rgba(20, 24, 40, 0.38); touch-action: none; }
     #pause #pause-reprise { left: 50%; top: 50%; width: 116px; height: 116px; margin: -58px 0 0 -58px; border-radius: 58px; background: #f2c443; box-shadow: 0 4px 0 #c99a1e, 0 8px 18px rgba(0, 0, 0, 0.3); }
+    /* La maison et le plein écran servent aussi en pause : ils passent au-dessus du voile ; les autres boutons du jeu attendent. */
+    .en-pause #outils { z-index: 2147483002 !important; }
+    .en-pause #outils > :not(#maison, #plein) { visibility: hidden; }
   </style>
   <button id="pause-ii" title="Pause" aria-label="Pause"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
   <div id="pause-voile" hidden><button id="pause-reprise" title="Continuer" aria-label="Continuer"><svg width="56" height="56" viewBox="0 0 20 20"><path d="M6 3.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.8L7.5 2.3A1 1 0 0 0 6 3.2z"/></svg></button></div>`
@@ -198,10 +201,12 @@ function fabriquer(): void {
     moi.figer()
     deux.classList.remove('vu')
     voile.hidden = false
+    document.documentElement.classList.add('en-pause')
     reprise.focus({ preventScroll: true })
   }
   reprise.onclick = () => {
     voile.hidden = true
+    document.documentElement.classList.remove('en-pause')
     foyer?.focus({ preventScroll: true })
     moi.repartir()
   }
@@ -231,7 +236,7 @@ if (chef.plumePause!.fige) figerIci()
 const montrer = (e: PointerEvent): void => { if (e.type === 'pointerdown' || e.pointerType === 'mouse') chef.plumePause!.montrer() }
 addEventListener('pointerdown', montrer, true)
 addEventListener('pointermove', montrer, true)
-// En pause, le clavier ne joue pas non plus (sauf sur ▶ : espace ou entrée).
-for (const t of ['keydown', 'keyup'] as const) addEventListener(t, (e) => { if (fige && !boite?.contains(e.target as Node)) { e.stopImmediatePropagation(); e.preventDefault() } }, true)
+// En pause, le clavier ne joue pas non plus (sauf sur ▶, la maison et le plein écran : espace ou entrée).
+for (const t of ['keydown', 'keyup'] as const) addEventListener(t, (e) => { if (fige && !boite?.contains(e.target as Node) && !(e.target as Element).closest?.('#maison, #plein')) { e.stopImmediatePropagation(); e.preventDefault() } }, true)
 
 export {}
