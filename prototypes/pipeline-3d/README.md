@@ -2916,6 +2916,14 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
   L'intonation vient de `references/<qui>.flac`, le timbre de la référence nommée. `exag_plus`, `exag_mini`, `exag_maxi`
   et `cfg_fixe` poussent un personnage sans toucher aux émotions des répliques. Ne pas convertir un son déjà fabriqué
   (ChatterboxVC) : l'intonation reste, mais les mots deviennent moins nets.
+- *Une voix par mascotte* (22/12, choisies par Jérémie) : ses sons sont dans `apercus/prologue/voix/<mascotte>/` avec leur
+  propre `index.json`, chargé seulement quand elle joue. On y met ses phrases (clé « <mascotte>|texte ») et ce que les
+  autres lui disent autrement qu'à Plume (clé « <qui>|texte ») ; `src/voix.ts` cherche là d'abord, puis dans `voix/`
+  (la voix de Plume, plus aiguë ou plus grave). Le texte est celui rendu par `pourHeros` (src/heros-textes.ts).
+- *Une voix « robotique »* : la référence passée par WORLD l'était déjà. `references-deux-temps.py` : Piper joué plus vite,
+  puis trois phrases très expressives dites par Chatterbox, et c'est ce son qui sert de référence.
+- *Une fin inventée* (« Je suis tout mouillé ! Mofa ! ») est refaite d'elle-même : le dernier mot entendu est comparé.
+  `dit` dans la liste donne une écriture mieux prononcée (« Grrr… »). Deux fabrications à la fois au plus (15 Go).
 - *Ajouter des répliques* : `npx tsx prototypes/pipeline-3d/outils/voix/repliques.ts /tmp/l.json` (racine), réunir avec
   `lignes.json`, relancer `fabriquer.py` ; un personnage neuf demande sa référence (`references.py`) et une ligne de
   `reglages.json`. Une réplique écrite autrement que dans les fiches (texte calculé) garde la synthèse.

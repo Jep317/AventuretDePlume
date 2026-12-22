@@ -1,6 +1,7 @@
 # Références des sept mascottes (22/12) : une voix à chacune, d'après « Une aventure par mascotte » (garçon vif et chaud,
 # robot net, tricératops rond et lent…). Trois phrases dans son caractère (une par appel de Piper), puis WORLD pose la
 # hauteur voulue (en Hz), élargit ou aplatit la mélodie et rapetisse la gorge (formants) pour une voix d'enfant.
+# Boulon et Roussette ont été refaits autrement (trop robotiques ainsi) : references-deux-temps.py. Ne pas les relancer ici.
 # Usage : python outils/voix/references-mascottes.py <dossier des voix Piper> <commande piper> outils/voix/references [mascotte…]
 import subprocess, sys, tempfile, os
 import numpy as np, soundfile as sf, pyworld as pw
@@ -26,7 +27,7 @@ def poser(x, sr, hz, melodie, formants):
 
 if __name__ == '__main__':
     voix, piper, sortie = sys.argv[1:4]
-    for nom in sys.argv[4:] or C:
+    for nom in sys.argv[4:] or [n for n in C if n not in ('boulon', 'roussette')]:
         modele, locuteur, debit, hz, melodie, formants, phrases = C[nom]
         morceaux = []
         with tempfile.TemporaryDirectory() as d:
