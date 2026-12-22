@@ -4,26 +4,31 @@
 // sacoche, on touche Gisèle), son petit mot pour Rosalie (lu avec Plume), et la pomme de Lucie posée sur la pierre
 // plate : Chevrette la croque et donne sa clochette (bêtes à l'abri), ou redescend d'un bond et remonte en riant.
 // Sorties : la forêt des Murmures (en bas), le sentier de crête vers l'observatoire (PROPOSÉ par le moteur, à l'ouest).
+// Par la crête, Plume peut aussi PLANER d'un courant d'air à l'autre (22/12, src/planer.ts) : `planer('aller')` vers
+// l'observatoire, `planer('retour')` pour en revenir. L'essai seul : montagne-alpage.html#planer (ou #planer=retour).
 // LES BÊTES DE GISÈLE (des brebis, choix de Jérémie le 22/12) ne sont pas encore faites : l'étable fermée dit qu'elles
 // sont à l'abri ; l'enclos reste vide en attendant (place prête : la terrasse de l'enclos).
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
-import { Mesh, MeshStandardMaterial, SphereGeometry, Vector3 } from 'three'
+import { CanvasTexture, Mesh, MeshStandardMaterial, SphereGeometry, Sprite, SpriteMaterial, Vector3 } from 'three'
 import { Camera } from './camera'
 import { hauteur } from './alpage-relief'
 import { monterAlpage } from './alpage-monde'
 import { LieuPilote, placeDe, type Place } from './lieu-pilote'
 import type { DeclLieu } from './navigation'
 import type { Personnage } from './personnage'
+import { legende, PILOTEE } from './pilote'
+import { Planeur } from './planer'
+import { ALLER, RETOUR } from './planer-trajets'
 import { octets, rendu } from './rendu'
 import type { Ressources } from './tableau'
 import LIEU from '../scene/alpage.lieu.json'
 import './page.css'
 import './gestes-pont.css'
 
-const GLB = import.meta.glob(['../modele/{plume,gisele,chevrette}/{plume,gisele,chevrette}.glb', '../modele/objets/{alpage_*,halte_lanterne,tempete_branche,tempete_debris,arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,quai_nuage,place_papillon}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{plume,gisele,chevrette}/{plume,gisele,chevrette}.png', '../modele/objets/{alpage_*,halte_lanterne,tempete_branche,tempete_debris,arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,quai_nuage,place_papillon}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{plume,gisele,chevrette}/{plume,gisele,chevrette}.json', '../modele/objets/{alpage_*,halte_lanterne,tempete_branche,tempete_debris,arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,quai_nuage,place_papillon}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{plume,gisele,chevrette}/{plume,gisele,chevrette}.glb', '../modele/objets/{alpage_*,halte_{lanterne,observatoire},tempete_branche,tempete_debris,arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,quai_nuage,place_papillon}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{plume,gisele,chevrette}/{plume,gisele,chevrette}.png', '../modele/objets/{alpage_*,halte_{lanterne,observatoire},tempete_branche,tempete_debris,arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,quai_nuage,place_papillon}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{plume,gisele,chevrette}/{plume,gisele,chevrette}.json', '../modele/objets/{alpage_*,halte_{lanterne,observatoire},tempete_branche,tempete_debris,arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,quai_nuage,place_papillon}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 for (const [nom, url] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
   const f = new FontFace(nom, octets(url))
@@ -41,7 +46,11 @@ const { M } = W
 const plume = W.T.persos.get('plume')!, gisele = W.T.persos.get('gisele')!, chevrette = W.T.persos.get('chevrette')!
 const ferme = M('ferme'), rochers = M('rochers')
 const poserA = (p: Personnage, pl: Place & { y?: number }) => { p.racine.position.set(pl[0], pl.y ?? hauteur(pl[0], pl[1]), pl[1]); p.racine.rotation.y = pl[2] }
-poserA(gisele, placeDe(ferme, 'gisele'))
+{
+  // un pas devant le seuil : à sa place exacte, son pied entrait dans la marche et sa main dans le banc (sonde, 22/12)
+  const g = placeDe(ferme, 'gisele')
+  poserA(gisele, Object.assign([g[0] - 0.06, g[1] + 0.16, g[2]] as Place, { y: g.y }))
+}
 const PLACES = { ferme: placeDe(ferme, 'plume'), rochers: placeDe(rochers, 'plume') }
 const CHEVRETTE = { haut: placeDe(rochers, 'chevrette.haut'), bas: placeDe(rochers, 'chevrette.bas'), cache: placeDe(rochers, 'chevrette.cache') }
 poserA(chevrette, CHEVRETTE.bas)
@@ -100,6 +109,73 @@ cam.poser(VUES.large)
 L.poser(LIEU.plume as Place)
 L.demarrer()
 
+// ─── Planer d'un courant d'air à l'autre ───
+// Des nuages que l'on traverse en haut du voyage (montrés seulement pendant le vol).
+const nuees: Sprite[] = []
+{
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')!
+  for (const [x, y, r] of [[64, 74, 44], [38, 80, 30], [92, 80, 31], [54, 54, 28], [80, 58, 25]]) {
+    const d = g.createRadialGradient(x, y, 0, x, y, r)
+    d.addColorStop(0, 'rgba(255,255,255,.75)'); d.addColorStop(0.55, 'rgba(255,255,255,.35)'); d.addColorStop(1, 'rgba(255,255,255,0)')
+    g.fillStyle = d
+    g.fillRect(0, 0, 128, 128)
+  }
+  const map = new CanvasTexture(c)
+  for (const [x, y, z, s] of [[-22, 25, -46, 13], [-7, 27, -47, 12], [6, 25, -48, 13], [22, 27, -47, 13], [-27, 23, -30, 8], [26, 23, -31, 8], [0, 30, -56, 18], [-33, 26, -40, 13], [32, 25, -40, 12], [-50, 19, -24, 14], [-48, 14, 24, 13], [-70, 17, -20, 15]]) {
+    const n = new Sprite(new SpriteMaterial({ map, transparent: true, depthWrite: false, opacity: 0.9, fog: false }))
+    n.position.set(x, y, z)
+    n.scale.set(s * 1.5, s * 0.8, 1)
+    n.visible = false
+    R.monde.add(n)
+    nuees.push(n)
+  }
+}
+let planeur: Planeur | null = null
+let relancer: (() => void) | null = null
+/** Plume plane : tenu quand elle s'est posée dans la cour (retour), ou quand elle file vers l'observatoire (aller). */
+async function planer(sens: string): Promise<void> {
+  const retour = sens === 'retour'
+  const P = new Planeur({
+    R, plume, vie: L.vies.get(plume)!, trajet: retour ? RETOUR : ALLER, sol: hauteur, vueDepart: [0.4, 3.0, 13.6, 1.3, 2.7, 2.0],
+    surEvenement(e) {
+      if (e.quoi === 'relance') relancer?.()
+      // ceux d'en bas la regardent passer
+      else if (e.quoi === 'choisi' && e.id === 'cour') void L.vies.get(gisele)!.jouer('saluer')
+      else if (e.quoi === 'entre' && e.id === 'rochers' && chevrette.racine.visible) void L.vies.get(chevrette)!.jouer('hourra')
+    },
+  })
+  if (!retour) L.poser(LIEU.plume as Place)
+  cam.arreter()
+  R.orbit.enabled = false
+  for (const n of nuees) n.visible = true
+  planeur = P
+  L.mener = (dt) => { P.parle = L.parle === 'plume'; P.image(dt) }
+  await P.jouer()
+  if (!retour) return                       // elle file au loin : la page du moteur ferme l'image, `atterrir` remet tout
+  atterrir()
+  await L.voir('large', 1.8)
+}
+/** Le vol est fini : Plume reprend ses pas dans la cour. */
+function atterrir(): void {
+  if (!planeur) return
+  planeur.enlever()
+  planeur = null
+  L.mener = null
+  for (const n of nuees) n.visible = false
+  R.orbit.enabled = true
+  L.poser(LIEU.plume as Place)
+}
+{
+  const c = L.canvas
+  let appui: [number, number] | null = null
+  c.addEventListener('pointerdown', (e) => { appui = [e.clientX, e.clientY] })
+  c.addEventListener('pointerup', (e) => { if (planeur && appui && Math.hypot(e.clientX - appui[0], e.clientY - appui[1]) < 24) planeur.toucher(e.clientX, e.clientY); appui = null })
+  c.addEventListener('pointermove', (e) => { if (planeur && e.pointerType === 'mouse') c.style.cursor = planeur.survoler(e.clientX, e.clientY) ? 'pointer' : '' })
+  addEventListener('keydown', (e) => { if (!e.repeat) planeur?.touche(e.key) })
+}
+
 let bilan = 'protege'
 L.piloter({
   regler(e) {
@@ -110,7 +186,11 @@ L.piloter({
     if (e.chevrette === 'au-sommet') chevrette.racine.visible = false
     else poserA(chevrette, bilan === 'abime' && e.chevrette !== 'clochette' ? CHEVRETTE.haut : CHEVRETTE.bas)
   },
+  partir: (vers: string) => L.partir(vers),
+  planer,
+  surRelance(f: () => void) { relancer = f },
   async arriver(depuis) {
+    atterrir()
     void L.voir('large', 0.1)
     await L.arriver(depuis)
   },
@@ -145,8 +225,40 @@ L.piloter({
   },
   async toucher(ids) {
     void L.voir(ids.includes('pierre-plate') ? 'pierre' : ids.includes('gisele') ? 'ferme' : 'large', 1.4)
-    return L.toucher(ids)
+    // vers l'observatoire, la page du moteur demande d'abord comment (planer, ou le sentier)
+    return L.toucher(ids, (id) => id !== 'montagne.observatoire')
   },
-  etat: () => ({ ouverts: L.ouverts, pret: L.pret, pomme: pomme.visible, chevrette: chevrette.racine.visible ? chevrette.racine.position.toArray().map((v) => +v.toFixed(2)) : null, bilan, lecture: L.enTrainDeLire }),
+  etat: () => ({ vol: planeur && { phase: planeur.vol.phase, etape: planeur.vol.etape, offerts: planeur.vol.offerts.map((c) => c.id), ou: planeur.vol.offerts.map((c) => planeur!.ou(c.id)) }, ouverts: L.ouverts, pret: L.pret, pomme: pomme.visible, chevrette: chevrette.racine.visible ? chevrette.racine.position.toArray().map((v) => +v.toFixed(2)) : null, bilan, lecture: L.enTrainDeLire }),
   figer: () => R.renderer.setAnimationLoop(null),
 })
+
+// ─── L'essai seul : #planer (vers l'observatoire), #planer=retour ───
+const essai = new URLSearchParams(location.hash.slice(1))
+if (!PILOTEE && essai.has('planer')) {
+  W.etat('matin-protege')
+  if (!essai.has('pause')) void (async () => {
+    const consigne = 'Touche un courant d’air : il me porte plus haut !'
+    relancer = () => legende(consigne)
+    for (let sens = essai.get('planer') === 'retour' ? 'retour' : 'aller'; ; sens = sens === 'aller' ? 'retour' : 'aller') {
+      legende(consigne)
+      await planer(sens)
+      atterrir()
+    }
+  })()
+}
+// Pour les captures et la mesure (`#planer&pause`) : on avance le temps à la main.
+declare global { interface Window { alpage: unknown } }
+window.alpage = {
+  planer: (sens: string) => { void planer(sens) },
+  vol: () => planeur?.vol ?? null,
+  planeur: () => planeur,
+  figer: () => R.renderer.setAnimationLoop(null),
+  avancer(s: number, choix?: number) {
+    for (let t = 0; t < s; t += 1 / 30) {
+      const v = planeur?.vol
+      if (choix !== undefined && v && v.phase === 'attente' && v.t > 1.2) planeur!.choisir(v.offerts[Math.min(choix, v.offerts.length - 1)].id)
+      L.image(1 / 30)
+    }
+  },
+  dessiner() { R.renderer.render(R.monde, R.camera); return { appels: R.renderer.info.render.calls, triangles: R.renderer.info.render.triangles } },
+}

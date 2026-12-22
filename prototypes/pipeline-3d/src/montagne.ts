@@ -7,6 +7,7 @@
 //   - l'alpage (montagne-alpage.html) : Gisèle, la lettre de Rosalie, son mot, la pomme de Chevrette ;
 //   - l'observatoire (montagne-observatoire.html) : attendre le soir, le mot de la porte, le réveil, Anatole, la
 //     lettre d'Hector, le télescope ;
+//   - entre l'alpage et l'observatoire (22/12) : planer d'un courant d'air à l'autre, ou marcher par la crête (boutons) ;
 //   - la descente en luge (montagne-luge.html, 22/12) : le retour ; l'enfant touche à gauche ou à droite ;
 //   puis le retour à la poste (écran noir : la poste et son tableau d'enquête sont au lot JL0).
 // Partout, ce qui se touche est ce que le moteur ouvre ; rien n'est désigné (au doigt rien ne brille ; à la souris,
@@ -90,6 +91,8 @@ const cadres = new Cadres($('#scene'), VITE ? '&vite' : '')
 let scene: Scene | null = null
 let pageCourante = ''
 let lieuMontre = ''
+/** Plume arrive en planant : elle est déjà posée, elle ne remonte pas le chemin. */
+let enVol = false
 const pagesVues: string[] = []
 /** Montre le lieu du moteur (écran noir et titre pendant le chargement), puis Plume y arrive depuis `depuis`. */
 async function montrerLieu(lieu: string, depuis: string | null): Promise<void> {
@@ -104,7 +107,8 @@ async function montrerLieu(lieu: string, depuis: string | null): Promise<void> {
   }
   lieuMontre = lieu
   await scene!.regler(reglage(lieu))
-  const arrivee = scene!.arriver?.(depuis) ?? Promise.resolve()
+  const arrivee = enVol ? Promise.resolve() : scene!.arriver?.(depuis) ?? Promise.resolve()
+  enVol = false
   rideau(false)
   await arrivee
 }
@@ -148,11 +152,32 @@ async function versLaLuge(): Promise<void> {
   await scene.regler({ moment: soirVenu() ? 'soir' : 'jour' })
   rideau(false)
 }
+/** Par la crête en planant : le ciel est celui de la page de l'alpage, dans les deux sens (le moteur change de lieu après). */
+async function planer(): Promise<void> {
+  const retour = etat.lieu === 'montagne.observatoire'
+  if (retour) {
+    noir(PAGES['montagne.alpage'].titre)
+    pageCourante = PAGES['montagne.alpage'].page
+    scene = await cadres.charger(pageCourante, PAGES['montagne.alpage'].titre)
+    scene.lireAvec?.((t) => void voix.dire('plume', t, { lireEnsemble: true }))
+    pagesVues.push(pageCourante)
+    await scene.regler(reglage('montagne.alpage'))
+  }
+  scene!.surRelance?.(() => { const c = voix.consigne; if (c && !voix.parle) void voix.dire(c.qui, c.texte) })
+  const vol = scene!.planer!(retour ? 'retour' : 'aller')
+  rideau(false)
+  attente = 'vol'
+  await vol
+  attente = 'occupe'
+  enVol = retour
+}
 /** Un pas « temps » (ou ce que montre une issue) : le lieu le met en scène ; le récit s'écrit en petit, sans voix. */
 async function temps(montre: string): Promise<void> {
   noter(`(${montre})`)
   if (montre.startsWith('une luge attend')) await versLaLuge()
   else if (pageCourante === LUGE && scene?.descendre) { attente = 'luge'; await scene.descendre(); attente = 'occupe'; return }
+  if (montre.startsWith('Plume se laisse porter')) return planer()
+  if (montre.startsWith('Plume prend le sentier de crête')) return scene?.partir?.(etat.lieu === 'montagne.alpage' ? 'montagne.observatoire' : 'montagne.alpage')
   if (!$('#carte').hidden) { $('#recit-noir').textContent = phrase(montre); await attendre(2.4); return }
   $('#recit').textContent = phrase(montre)
   $('#recit').hidden = false
@@ -255,7 +280,7 @@ function ouverts(): { ids: string[]; moments: Record<string, string> } {
   if (etat.lieu === 'montagne.observatoire' && !soirVenu() && actions().some((a) => a.type === 'attendre')) ids.push('attendre:soir')
   return { ids, moments }
 }
-let attente: 'depart' | 'toucher' | 'choix' | 'luge' | 'occupe' | 'fin' = 'depart'
+let attente: 'depart' | 'toucher' | 'choix' | 'luge' | 'vol' | 'occupe' | 'fin' = 'depart'
 let ouvertsIci: string[] = []
 /** L'enfant touche ce que le moteur ouvre (ou change ce qu'il tient dans la sacoche : on recommence). Une relance
  *  redit la dernière consigne s'il ne trouve pas. */
@@ -273,6 +298,27 @@ async function attendreToucher(ids: string[]): Promise<string | null> {
   }
 }
 
+/** Le choix que le moteur attend, en boutons écrits ; rend l'option touchée (null : il n'attend pas de choix). */
+async function demander(): Promise<string | null> {
+  const w = waiting(H, etat, ctx)
+  if (w?.pas.t !== 'choix') return null
+  const options = w.pas.options.filter((o) => !o.si || evalCondition(H, etat, ctx, o.si)).map((o) => ({ id: o.id, bouton: o.bouton ?? o.id }))
+  attente = 'choix'
+  const id = await choisir(options)
+  attente = 'occupe'
+  noter(`Plume choisit : ${id}`)
+  return id
+}
+/** Entre l'alpage et l'observatoire : planer, ou marcher par la crête (moments `par-la-crete.*`) ; le moteur change de lieu. */
+const crete = () => `par-la-crete.${etat.lieu.slice(9)}`
+async function parLaCrete(): Promise<void> {
+  jouer(crete())
+  await derouler()
+  const id = await demander()
+  if (id) etat = step(H, etat, ctx, id)
+  await derouler()
+}
+
 /** La halte et la lisière : les deux boutons écrits du poteau ; de la lisière, le sentier redescend à la halte. */
 async function aLaHalte(): Promise<boolean> {
   if (etat.lieu === 'foret.lisiere') {
@@ -286,13 +332,8 @@ async function aLaHalte(): Promise<boolean> {
   if (!propose('deux-chemins')) return false
   jouer('deux-chemins')
   await derouler()
-  const w = waiting(H, etat, ctx)
-  if (w?.pas.t !== 'choix') return true
-  const options = w.pas.options.filter((o) => !o.si || evalCondition(H, etat, ctx, o.si)).map((o) => ({ id: o.id, bouton: o.bouton ?? o.id }))
-  attente = 'choix'
-  const id = await choisir(options)
-  attente = 'occupe'
-  noter(`Plume choisit : ${id}`)
+  const id = await demander()
+  if (!id) return true
   const vers = id === 'alpage' ? 'foret.murmures' : 'montagne.observatoire'
   await (scene as Scene & { partir(v: string): Promise<void> }).partir(vers)
   const avant = { lieu: etat.lieu, moment: etat.moment }
@@ -313,6 +354,7 @@ async function journee(): Promise<void> {
     if (t === null) continue
     noter(`touché : ${t}`)
     sacoche(false)
+    if (['montagne.alpage', 'montagne.observatoire'].includes(t) && propose(crete())) { await parLaCrete(); continue }
     const avant = { lieu: etat.lieu, moment: etat.moment }
     if (t === 'attendre:soir') {
       await (scene as Scene & { soir(): Promise<void> }).soir()

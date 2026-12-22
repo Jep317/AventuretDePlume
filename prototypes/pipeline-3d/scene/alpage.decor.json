@@ -254,6 +254,18 @@
    ]
   },
   {
+   "id": "observatoire.loin",
+   "objet": "halte_observatoire",
+   "en": [
+    -86,
+    -4
+   ],
+   "y": -0.4,
+   "lacet": 1.3,
+   "echelle": 1.6,
+   "terrain": true
+  },
+  {
    "id": "papillon.1",
    "objet": "place_papillon",
    "en": [

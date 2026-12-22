@@ -16,9 +16,11 @@ const fs = require('fs')
 ;(async () => {
   const args = process.argv.slice(2)
   const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
-  const AVEC = ['--max', '--ordre', '--voie', '--alpage', '--observatoire', '--pomme', '--taille', '--captures']
+  const AVEC = ['--max', '--ordre', '--voie', '--alpage', '--observatoire', '--pomme', '--taille', '--captures', '--crete']
   const dossier = path.resolve(args.find((a, i) => !a.startsWith('--') && !AVEC.includes(args[i - 1])) ?? 'apercus/montagne')
   const ordre = opt('--ordre', 'alpage'), voie = opt('--voie', 'A'), alpage = opt('--alpage', 'protege'), obs = opt('--observatoire', 'protege'), pomme = opt('--pomme', '1')
+  // --crete planer (défaut) | sentier : comment on passe de l'alpage à l'observatoire (et retour)
+  const crete = opt('--crete', 'planer')
   const erreur = args.includes('--erreur')
   const taille = opt('--taille', '1280x720').split('x').map(Number)
   const doigt = args.includes('--doigt')
@@ -33,6 +35,7 @@ const fs = require('fs')
   const port = serveur.address().port
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
   const p = await b.newPage({ viewport: { width: taille[0], height: taille[1] }, hasTouch: doigt })
+  await require('./sonde.cjs')(p, 'montagne')
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))
   p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('GL Driver') && !m.text().includes('404')) erreurs.push(m.text()) })
@@ -86,6 +89,30 @@ const fs = require('fs')
       await p.waitForTimeout(40)
       continue
     }
+    // Planer : on touche l'un des courants proposés, là où il est à l'écran (l'un, puis l'autre).
+    if (e.attente === 'vol') {
+      const v = (await c.evaluate(() => window.scene.etat())).vol
+      const k = v ? (v.etape % 2) % Math.max(1, v.offerts.length) : 0
+      if (v && v.phase === 'attente' && v.offerts.length && v.ou.every((q) => q)) {
+        if (v.etape === 0) await photo('vol-depart')
+        await toucher(v.ou[k])
+        await p.waitForTimeout(80)
+        const v2 = (await c.evaluate(() => window.scene.etat())).vol
+        verifier(!v2 || v2.phase !== 'attente' || v2.etape !== v.etape, `toucher un courant (${v.offerts[k]}) y emmène Plume`, e)
+        vus.add('vol')
+        await photo(`vol-${v.offerts[k]}`)
+      }
+      await p.waitForTimeout(60)
+      continue
+    }
+    if (e.attente === 'choix' && e.choix.includes('planer')) {
+      verifier(e.choix.join() === 'planer,sentier', 'les deux boutons Planer / Prendre le sentier', e)
+      await photo('crete-boutons')
+      vus.add('crete')
+      await p.click(`#choix button[data-id="${crete}"]`)
+      await p.waitForTimeout(400)
+      continue
+    }
     if (e.attente === 'choix') {
       const voulu = !vus.has('choix') ? ordre : e.choix[0]
       vus.add('choix')
@@ -96,6 +123,8 @@ const fs = require('fs')
       continue
     }
     if (e.attente !== 'toucher') { await p.waitForTimeout(250); continue }
+    // Déjà touché : Plume est encore en chemin (long, sur une machine lente).
+    if (c && await c.evaluate(() => window.scene.etat().pret === false).catch(() => false)) { await p.waitForTimeout(250); continue }
     // Ce que l'enfant touche : d'abord ce qui fait avancer ici, puis le chemin.
     const o = e.ouverts, a = (x) => o.includes(x)
     const possede = (x) => e.possede.includes(x)
@@ -144,6 +173,7 @@ const fs = require('fs')
   verifier(e.lumiere === (obs === 'abime' ? 'guirlande' : 'rose'), 'la lumière selon les miroirs', e)
   verifier(e.vues.includes('montagne-alpage.html') && e.vues.includes('montagne-observatoire.html') && (ordre !== 'alpage' || e.vues.includes('montagne-foret.html')), 'les lieux vus', e)
   verifier(vus.has('luge-touche') && e.vues.at(-1) === 'montagne-luge.html', 'le retour en luge', e)
+  verifier(!vus.has('crete') || vus.has('vol') === (crete === 'planer'), 'par la crête : en planant si on l’a choisi, à pied sinon', e)
   if (erreur) verifier(e.journal.some((l) => l.includes('autre-heure')), 'une mauvaise heure : le réveil reste muet', e)
   console.log(`OK ${ordre} voie ${voie}, alpage ${alpage}, observatoire ${obs}, pomme ${pomme} (${taille.join('x')}${doigt ? ', doigt' : ''}) : lieux ${e.vues.join(' → ')} ; Chevrette ${e.chevrette}, lumière ${e.lumiere} ; ${Math.round((Date.now() - t0) / 1000)} s`)
   await b.close()
