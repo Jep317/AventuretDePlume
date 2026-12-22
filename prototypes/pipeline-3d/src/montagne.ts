@@ -17,6 +17,7 @@
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont), #alpage=protege|abime, #observatoire=protege|abime (la
 // nuit là-haut), #pomme=0 (sans la pomme de Lucie), #version=P1|P3|P5, #muet, #vite (robot),
 // #annexe=etoiles|panneaux|panneaux-observatoire|pelotes (un jeu annexe tout de suite), #sans-annexes (aucun habitant ne propose de jeu).
+import { SonDesLieux } from './ambiance-lieux'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { begin, listActions, play, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -216,13 +217,16 @@ async function planer(): Promise<void> {
   const vol = scene!.planer!(retour ? 'retour' : 'aller')
   rideau(false)
   attente = 'vol'
+  void son.musique('musique-vol', 0.5)
   await vol
+  void son.musique(null, 0, 3)
   attente = 'occupe'
   enVol = retour
 }
 /** Un pas « temps » (ou ce que montre une issue) : le lieu le met en scène ; le récit s'écrit en petit, sans voix. */
 async function temps(montre: string): Promise<void> {
   noter(`(${montre})`)
+  if (montre.startsWith('une petite flûte')) void son.musique('flute-pepin', 0.5)
   if (montre.startsWith('une luge attend')) await versLaLuge()
   else if (pageCourante === LUGE && scene?.descendre) { attente = 'luge'; await scene.descendre(); attente = 'occupe'; return }
   if (montre.startsWith('Plume se laisse porter')) return planer()
@@ -541,8 +545,14 @@ function pleinEcran(): void {
 $('#plein').hidden = !peutPlein
 $('#plein').onclick = () => (document.fullscreenElement ? void document.exitFullscreen() : pleinEcran())
 $('#rejoue-consigne').onclick = () => { const c = voix.consigne; if (c) void voix.dire(c.qui, c.texte) }
+// Ce qu'on entend (src/ambiance-lieux.ts) : le lieu montré ; les patins seulement quand la luge glisse.
+const glisse = () => (scene?.etat?.() as { phase?: string } | undefined)?.phase === 'glisse'
+const son = new SonDesLieux({
+  muet: params.has('muet'), parle: () => !!voix.parle,
+  lieu: () => (pageCourante === LUGE ? (glisse() ? 'montagne.luge' : 'montagne.haut-de-la-luge') : lieuMontre + (soirVenu() ? '@soir' : '')),
+})
 let avantT = performance.now()
-const boucle = () => { const n = performance.now(); voix.image(Math.min(0.2, (n - avantT) / 1000) * (VITE ? 8 : 1)); avantT = n; requestAnimationFrame(boucle) }
+const boucle = () => { const n = performance.now(); son.image(Math.min(0.2, (n - avantT) / 1000)); voix.image(Math.min(0.2, (n - avantT) / 1000) * (VITE ? 8 : 1)); avantT = n; requestAnimationFrame(boucle) }
 requestAnimationFrame(boucle)
 setInterval(() => { const n = performance.now(); if (n - avantT > 150) { voix.image((n - avantT) / 1000 * (VITE ? 8 : 1)); avantT = n } }, 100)
 addEventListener('error', (e) => noter('Erreur : ' + e.message))
