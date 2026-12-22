@@ -11,6 +11,7 @@ import { Barrage, ETATS_BARRAGE, type EtatBarrage } from './barrage'
 import { Camera } from './camera'
 import { ajouter, animer, lire, placer } from './decor'
 import { Eau } from './eau'
+import { solDetaille } from './hutte-monde'
 import { plaque, poser as poserPlaque } from './etiquette'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
@@ -50,6 +51,7 @@ await R.habiller(T, (c) => PNG['../modele/' + c])
 const cam = new Camera(R)
 const plume = T.persos.get('plume')!
 const barrage = new Barrage(T, R.monde)
+R.monde.add(solDetaille())       // les petits détails du sol (charte, README § 9), comme dans les pages jouables
 // La petite cascade du fond, qui tombe du rocher dans le lac (hutte_lointain) : elle suit le niveau du lac.
 const cascade = new Eau([new Vector3()], { genre: 'chute', largeur: 1.1, travers: new Vector3(1, 0, 0), vitesse: 1.8, motif: 0.9 })
 const pied = new Eau([new Vector3()], { genre: 'ecume', largeur: 1.4, travers: new Vector3(1, 0, 0) })

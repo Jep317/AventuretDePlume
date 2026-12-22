@@ -4,16 +4,17 @@
 import numpy as np
 
 from fabrique.base import E, V
+from fabrique.matieres import hexton, pierre
 from fabrique.ouvrage import Objet
 
 
 def decrire():
     o = Objet('barrage_pierre', 'Une pierre plate', image=256, mode='fondu', lisse=True, tris=1200)
-    K = o.couleurs(pierre='#8C8A80', pierre2='#A3A094', mousse='#5E7A3C')
+    K = o.couleurs(mousse=hexton('herbe', 0.8))
+    base = pierre(0.12)
 
     def peint(P):
-        col = np.tile(K['pierre'], (len(P), 1))
-        col[(np.sin(P[:, 0] * 31) + np.sin(P[:, 2] * 27 + P[:, 1] * 13)) > 1.0] = K['pierre2']
+        col = base(P)
         col[(P[:, 0] > 0.12) & (P[:, 1] > 0.05)] = K['mousse']
         return col
     o.forme(E('pierre', None, V(0, 0.045, 0), V(0.19, 0.045, 0.15), paint=peint, proxy='objet', partie='objet'))
