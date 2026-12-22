@@ -13,7 +13,7 @@ const parCle = (id: string, cle: string) => moment(id).pas.find((p) => p.t === '
 
 describe('prologue vivant : les répliques validées', () => {
   it("l'arrivée : le dialogue en mer, l'accostage, puis le quai, dans l'ordre", () => {
-    expect(cles(moment('arrivee').pas)).toEqual(['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'R5', 'R6', 'R7', 'R8', 'R8a', 'R8b'])
+    expect(cles(moment('arrivee').pas)).toEqual(['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M7a', 'M8', 'M9', 'M10', 'R5', 'R6', 'R7', 'R8', 'R8a', 'R8b'])
     const types = moment('arrivee').pas.map((p) => (p.t === 'dit' ? p.cle ?? p.qui : p.t))
     // Le défi de la lettre vient juste après la consigne de lecture, Margot répond après la lecture, Plume part ensuite ;
     // un coup de vent emporte des lettres, Margot les suit (elle ne fera que passer à la poste, avec son mot).
@@ -49,9 +49,9 @@ describe('prologue vivant : les répliques validées', () => {
       expect(g.issues.find((i) => i.id === 'bonne-case')?.dit).toMatchObject({ qui: 'plume', cle: 'R12' })
     }
   })
-  it('les consignes (ce que l’enfant doit faire) sont marquées : R7, R10, R11, et V2, C1, V19 dans la tournée, GZ1, GZ2 (la gazette) et P0 sur la place le matin, P2 au pont, G1 et G2 au grenier et pour la passe, RE2 et RE4 à la halte, N2, N3, N28, N62, NR3 et NR4 pendant la tempête, et celles du chapitre « Là-haut » (MO)', () => {
+  it('les consignes (ce que l’enfant doit faire) sont marquées : R7, R10, R11, et V2, C1, V19 dans la tournée, GZ1, GZ2 (la gazette) et P0 sur la place le matin, P2 au pont, G1 et G2 au grenier et pour la passe, RE2, RE4 et RE6a à la halte, N2, N3, N28, N62, NR3 et NR4 pendant la tempête, et celles du chapitre « Là-haut » (MO)', () => {
     const consignes = AVENTURE.moments.flatMap((m) => m.pas.flatMap((p) => (p.t === 'dit' && p.consigne ? [p.cle] : [])))
-    expect(consignes).toEqual(['R7', 'R10', 'R11', 'V2', 'C1', 'V19', 'GZ1', 'GZ2', 'P0', 'P2', 'G1', 'G2', 'RE2', 'RE4', 'N2', 'N3', 'N28', 'N62', 'NR3', 'NR4', 'MO1a', 'MO2a', 'MO3', 'MO17', 'MO18', 'MO19', 'MO20', 'MO30', 'MO31', 'MO30', 'MO31', 'MO10', 'MO21', 'MO22', 'MO23', 'MO24', 'MO25', 'MO29', 'MO16a', 'MO16b', 'MO26'])
+    expect(consignes).toEqual(['R7', 'R10', 'R11', 'V2', 'C1', 'V19', 'GZ1', 'GZ2', 'P0', 'P2', 'G1', 'G2', 'RE2', 'RE4', 'RE6a', 'N2', 'N3', 'N28', 'N62', 'NR3', 'NR4', 'MO1a', 'MO2a', 'MO3', 'MO17', 'MO18', 'MO19', 'MO20', 'MO30', 'MO31', 'MO30', 'MO31', 'MO10', 'MO21', 'MO22', 'MO23', 'MO24', 'MO25', 'MO29', 'MO16a', 'MO16b', 'MO26'])
   })
   it('la voix peut toutes les dire, et personne ne dit le nom de l’île avant la lecture de la lettre', () => {
     const p = moment('arrivee').pas

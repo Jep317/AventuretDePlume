@@ -73,6 +73,9 @@ const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('vers
 const PROPOSE = {
   salle: 'Hum… par là, ça descend. Moi, je veux sortir ! Relis bien.',
   salleLongue: 'Hum… par là, ça descend vers l’eau. Moi, je veux voir des arbres ! Relis bien.',
+  // Les relances de l'entrée (lot CR7).
+  ouverture: 'Il y a une grande ouverture toute noire, dans la colline…',
+  mamieAttend: 'Mamie Bérénice m’attend devant l’ouverture.',
   revoir: 'Voilà le jour ! Moi, je retourne dans mon noir. À bientôt, Plume !',
 }
 
@@ -629,7 +632,8 @@ async function laGalerie(): Promise<void> {
 async function finir(): Promise<void> {
   await fondu(1)
   noter(`fin : ${etat.lieu}, corde ${etat.faits['galerie.corde-guide']}, avec ${etat.avec ?? 'personne'}`)
-  if (ENCHAINE) return signalerFin()
+  // Par la lisière, la rive est ; par le sentier, retour au pont (jouer.html garde où l'on en était là-bas).
+  if (ENCHAINE) return signalerFin(etat.lieu === 'foret.lisiere' ? { berenice: '1' } : { vers: 'riviere' })
   $('#fin p').textContent = etat.lieu === 'foret.lisiere' ? 'Plume est sortie des grottes, à la lisière de la forêt !' : 'Plume redescend vers la rivière.'
   $('#fin').hidden = false
 }
@@ -667,7 +671,9 @@ async function partie(): Promise<void> {
     t.push({ vers: 'aller:riviere.rive-ouest', zones: VERS_RIVIERE.zones as Touchable['zones'] })
     void voir('large', 1.4)
     noter(`l'entrée : ${t.map((x) => x.vers).join(', ')}`)
-    const v = (await attendreToucher(t)).vers
+    const attente = attendreToucher(t)
+    relancer(attente, [{ apres: DELAIS[0], dire: () => dire('plume', t[0].vers.startsWith('jouer:') ? PROPOSE.ouverture : PROPOSE.mamieAttend) }], () => !$('#bulle').hidden || trajets.size > 0 || noir > 0.05)
+    const v = (await attente).vers
     if (v === 'jouer:entree-des-grottes') await laCloche()
     else if (v === 'aller:grottes.galerie') return laGalerie()
     else {

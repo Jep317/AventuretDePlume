@@ -245,6 +245,8 @@ export const ELEMENTS: Element[] = [
     ecriture: 'imprimerie',
     cases: [{ id: 'beau', etiquette: 'beau' }, { id: 'variable', etiquette: 'variable' }, { id: 'pluie', etiquette: 'pluie' }, { id: 'tempete', etiquette: 'tempête' }],
   },
+  // Le nid sur le toit de l'abri (déjà une farce) : le soir de la tempête, l'hirondelle va chercher Margot (22/12).
+  { id: 'hirondelle', lieu: 'riviere.rive-est', etats: [{ id: 'au-nid' }], gestes: 'toucher pour l’envoyer chercher Margot' },
   { id: 'panneau-d-affichage', lieu: 'village.place', etats: [{ id: 'gazette', si: { fait: 'prologue', vaut: 'fini', depuisNuits: 1 } }, { id: 'vide' }], gestes: 'toucher pour lire la gazette' },
 ]
 
@@ -297,7 +299,7 @@ export const OBJETS: Objet[] = [
   // Trois voies (21/12) : les morceaux du plan déchiré (la fin d'un mot sur chacun) et les éléments du barrage.
   ...['lin', 'viere', 'se', 'rage', 'tes', 'min'].map((fin) => ({ id: `morceau.${fin}`, nom: `un morceau du plan (« ${fin} »)`, encombrant: false, usage: 'à recoller au grenier' })),
   ...['poutre', 'fagots', 'boue', 'pierres'].map((x) => ({ id: `barrage.${x}`, nom: `l’élément du barrage : ${x}`, encombrant: false, usage: 'apporté par les castors, placé d’après le plan' })),
-  // Les deux lettres de la rive est (lot RM) : textes à écrire, à faire relire.
+  // Les deux lettres de la rive est (lot RM) : données par Barnabé à la fin du prologue ; textes dans montagne.ts.
   { id: 'lettre.gisele', nom: 'la lettre pour Gisèle', encombrant: false, usage: 'à porter à l’alpage (plus tard)' },
   { id: 'lettre.anatole', nom: 'la lettre pour le professeur Anatole', encombrant: false, usage: 'à porter à l’observatoire (plus tard)' },
   { id: 'pomme', nom: 'la pomme de Lucie', encombrant: false, usage: 'servira à attirer Chevrette, plus tard' },

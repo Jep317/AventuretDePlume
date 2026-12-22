@@ -3323,3 +3323,48 @@ très court par aide ; Bérénice s'abrite à la poste et aide.
   robot. Le plus coûteux : tenir 28 points pour trois appels, cinq portraits et un mot sur 412 points de haut ; c'est ce
   qui a fait quitter le mur 3D pour une table écrite. `apercus/prologue` est reconstruit dans la branche pour le lien
   d'essai (9853aa2) ; à refaire par `node outils/lien.cjs` à la réunion.
+
+### Raccorder les tableaux : partir ailleurs et revenir (lot CR7, 22/12)
+
+Critique du jeu : les grottes, le bateau des loutres et les deux lettres de la rive est existaient sans que l'histoire y mène.
+
+- **Une page dit où l'on va, `jouer.ts` décide de la page.** `signalerFin({ vers: 'grottes' | 'bateau' | 'riviere' | 'rive-est' | 'nuit', … })`.
+  Un lieu nouveau = une branche dans `suite()`, une image d'attente dans `LIEUX`, une phrase dans `attente.textes.ts`.
+- **On peut revenir.** `jouer.ts` garde le tableau quitté AVEC son point de reprise (`pontQuitte`, écrit aussi dans la partie) :
+  au retour, le pont repart de ce point, rien n'est perdu. Aujourd'hui pour le pont seulement ; à rendre commun au deuxième besoin.
+- **Ce que l'enfant a déjà reçu se vérifie, il ne se suppose pas.** Barnabé donne maintenant les deux lettres le soir (deux
+  effets dans CHAQUE option du choix : le vérificateur refuse un effet entre une réplique et son choix) ; la rive est les
+  donne encore si une vieille partie ne les a pas.
+- **Chaque piste ouverte a sa relance, chacune son tour** (`pistes`, `tourDePiste` de pont.ts) : le grenier, la passe, la berge,
+  les grottes, le port. Avant, seule la première était dite, et la troisième voie du pont restait introuvable.
+- **Dégager un sentier sans déplacer la forêt** : filtrer APRÈS `semer` (`horsSentier`). Changer la condition donnée à `semer`
+  change le tirage et déplace tous les arbres du décor.
+- **Un personnage perché se cadre avec ce qu'on touche.** Chevrette, tout en haut (4,7 m), sortait de l'image quand Plume posait
+  la pomme. Elle attend sur le deuxième rocher, et la vue tient la pierre plate ET elle : essayer au format 915 × 412.
+- Propre à la scène : panneau et sentier des grottes. Le plus coûteux : placer ce sentier dans une rive déjà pleine.
+- Le sentier des grottes ne s'ouvre qu'après la dispute (avant, la vue de l'arrivée le laisse hors de l'image au téléphone).
+- Robots : `jouer-pont --voie GR` (sentier des grottes) et `--voie PO` (le port) ; allers et retours dans `jouer-suite`.
+
+### Le tas de fagots et la voie jamais sondée (22/12, retour de Jérémie : « rentre complètement dans les fagots du barrage »)
+
+- **Une voie du jeu non jouée sous la sonde n'est pas contrôlée.** Au pont, la sonde n'avait suivi que la voie A (Augustin) :
+  en voie B, Plume traversait le tas de fagots (9,6 cm) et Brindille mettait la tête dans ce qu'elle poussait. Une page à
+  plusieurs voies se sonde voie par voie (`SONDE=… jouer-pont.cjs --voie B`).
+- **Celui qui pousse se tient derrière la chose, à une distance mesurée** (`DEVANT`, barrage-plan.ts : du milieu du nageur au
+  milieu de la chose, selon le sens de poussée) ; s'il change de sens, il fait d'abord le tour.
+- **Un vol stationnaire se place à l'air libre** : Margot planait sous le toit de l'abri de la halte, la tête dans le nid.
+- Propre à la scène : le passage devant le tas (`DEVANT_LE_TAS`, pont.ts).
+
+### L'alerte à Margot : une cause qu'on voit, et chacun parle dans sa page (22/12, retour de Jérémie)
+
+Retour : « Comment on prévient Margot ? Elle arrive comme ça, pile au bon moment ? […] Barnabé commence à parler alors qu'on est au quai. »
+
+- **Un personnage qui arrive a une raison d'arriver.** Le soir du baromètre, Margot est au village : l'enfant touche
+  l'hirondelle de l'abri (geste du moteur, `hirondelle`), on la voit filer, le ciel reste vide un instant, Margot grandit au
+  loin, l'hirondelle rentre au nid. Un vol qui dure plusieurs pas du moment se garde dans une promesse (`margotVient`).
+- **Un moment automatique ne se joue que dans la page qui montre son lieu.** La rive est jouait la suite du moteur
+  jusqu'au bout : le retour à la poste et le quartier général passaient sur l'image de la halte, Barnabé compris, puis
+  une seconde fois dans `nuit.html`. `derouler` s'arrête à « retour-a-la-poste ». Le robot vérifie que Barnabé n'y dit rien.
+- **Celui qui parle est à l'image** (`qg.ts`, `parle`) : la caméra revient sur lui. Firmin et Augustin, absents de la
+  pièce, s'entendent derrière la porte. En partant en veille, la phrase de Barnabé est coupée (`nuit.ts`).
+- Propre à la scène : le vol de l'hirondelle (`rive-est.ts`) ; à rendre commun au deuxième oiseau de décor qui voyage.

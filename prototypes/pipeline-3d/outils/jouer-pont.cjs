@@ -27,10 +27,11 @@
 // 22/12 : `F` (#firmin, les voisins réconciliés) : Firmin touché dans l'image, la traversée sur son dos (il plonge, il
 // remonte sous Plume), l'autre rive ; le retour par le bouton ; puis le chemin de la forêt. Avant la réconciliation (A, B,
 // G…), Firmin ne propose jamais de porter Plume.
+// Lot CR7 : `GR` (le sentier des grottes, rester puis y aller), `PO` (le chemin du village : le port et le bateau).
 // Le petit train (22/12, PAGE=train construite) : `TR` : pas de train avant la dispute ; « Pas encore », puis le train jusqu'à
 // Mirabou et retour (Rive est n'est pas proposée, la voie est coupée) ; le train jusqu'au village, la nuit, le retour au
 // pont. `TRA` : A d'abord ; le train passe alors la rivière et la page finit à la rive est.
-// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|G|GA|PG] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
+// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|G|GA|PG|GR|PO|TR|TRA] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -428,9 +429,38 @@ fs.mkdirSync(dossier, { recursive: true })
   /** Firmin ne porte Plume qu'une fois les voisins réconciliés. */
   const porte = () => { if (e.ouverts.includes('dos:firmin') !== !!e.reconcilies) throw new Error(`le dos de Firmin : ${e.ouverts} (réconciliés : ${e.reconcilies})`) }
   const est = async () => { await carrefour('fin'); porte(); await toucher('chemin:est'); await fin() }
-  if (voie === 'A') {
+  if (voie === 'GR') {
+    // Lot CR7 : le sentier des grottes (« Rester au pont » d'abord), puis la page finit pour laisser place aux grottes.
+    if (e.ouverts.includes('aller:grottes.entree')) throw new Error('le sentier des grottes est ouvert avant la dispute')
+    await aider('pas-encore')
+    await carrefour('pas-encore')
+    await toucher('aller:grottes.entree')
+    await bouton('rester')
+    await carrefour('reste-au-pont')
+    await toucher('aller:grottes.entree')
+    await attendre(() => window.pont.etat().boutons.includes('grottes'))
+    await capture('sentier-des-grottes')
+    await bouton('grottes')
+    await attendre(() => window.pont.etat().fin)
+    e = await etat()
+    if (e.voie !== 'aucune' || !e.journal.some((j) => j.startsWith('(fin) Plume monte vers les grottes'))) throw new Error('le sentier des grottes n’a pas fini la page')
+    bilan.push('sentier des grottes : rester, puis y aller')
+  } else if (voie === 'PO') {
+    // Lot CR7 : le chemin du village, trois boutons tant que la rive est n'est pas ouverte ; le port.
+    await aider('pas-encore')
+    await carrefour('pas-encore')
+    await toucher('aller:village.place')
+    await attendre(() => window.pont.etat().boutons.length > 0)
+    e = await etat()
+    await capture('village-ou-port')
+    if (e.boutons.join() !== 'village,port,rester') throw new Error(`boutons du chemin du village : ${e.boutons}`)
+    await bouton('port')
+    await attendre(() => window.pont.etat().fin)
+    bilan.push('chemin du village : trois boutons, le port')
+  } else if (voie === 'A') {
     // « Pas encore » d'abord : la rive reste libre, le choix revient.
     await aider('pas-encore', ['jouer:lire-la-notice', 'aller:riviere.hutte', 'pas-encore']); await carrefour('pas-encore')
+    if (!e.journal.some((j) => j.includes('Viens au grenier'))) throw new Error('« Pas encore » : Lola n’a pas parlé du grenier')
     if (e.voie !== 'aucune' || !e.ouverts.includes('choix')) throw new Error('« Pas encore » a choisi, ou le choix ne revient pas')
     await aider('jouer:lire-la-notice', ['jouer:lire-la-notice', 'aller:riviere.hutte', 'pas-encore']); await voieA(); await carrefour('apres-A'); porte()
     if (e.ouverts.includes('choix')) throw new Error('après A, le choix ne devrait plus revenir')

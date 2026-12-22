@@ -290,6 +290,7 @@ document.body.append(relire)
 let lacher: (() => void) | null = null
 let voila: (() => void) | null = null
 $('#voila').onclick = () => { const f = voila; voila = null; f?.() }
+const AIDE_HEURE = 'Regarde bien : la petite aiguille montre l’heure. La grande, tout en haut, dit que c’est l’heure pile.'
 async function mettreLHeure(w: { moment: Moment; pas: Geste }): Promise<void> {
   for (;;) {
     await voir(vueHorloge(), 1.4)
@@ -313,6 +314,8 @@ async function mettreLHeure(w: { moment: Moment; pas: Geste }): Promise<void> {
     void gens.get('perle')!.vie.jouer('montrerR')
     humeurs.set('perle', { content: 0.3 })
     await attendre(2.4)
+    // L'aide de lecture de l'heure (lot CR7) : la méthode, jamais l'heure à mettre. PROPOSÉE, à relire en jeu.
+    await dire('perle', AIDE_HEURE)
   }
 }
 

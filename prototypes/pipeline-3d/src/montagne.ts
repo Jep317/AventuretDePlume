@@ -261,7 +261,8 @@ async function geste(m: Moment, g: Geste): Promise<void> {
       etat = step(H, etat, ctx, issue)
       if (o.montre) await temps(o.montre)
       if (!o.aide) return
-      // Pas la bonne heure : le réveil reste muet ; Plume relit le mot de la porte, puis on retourne aux aiguilles.
+      if (o.dit) await dire(o.dit.qui, o.dit.texte)
+      // Pas la bonne heure : le réveil reste muet ; Plume dit comment on lit l'heure (lot CR7), relit le mot de la porte, puis on retourne aux aiguilles.
       await scene?.lire?.('mot-de-la-porte', texteDe('mot-de-la-porte'))
       const w = waiting(H, etat, ctx)
       if (!w || w.pas.t !== 'geste') return

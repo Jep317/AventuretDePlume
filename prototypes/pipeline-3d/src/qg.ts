@@ -372,7 +372,9 @@ $('#margot').onclick = () => void margotEntre()
 const viePlume = new Vivant(plume, { graine: 3 }), vieBarnabe = new Vivant(barnabe, { graine: 5, repertoire: [], calme: 99 })
 const vieBerenice = new Vivant(berenice, { graine: 17, repertoire: [], calme: 99 })
 /** Où est Bérénice : sur le seuil (elle vient d'entrer) ou au chaud dans la pièce. */
+let bereniceOu: 'seuil' | 'chaud' | null = null
 function placerBerenice(ou: 'seuil' | 'chaud' | null): void {
+  bereniceOu = ou
   berenice.racine.visible = !!ou
   if (!ou) return
   const [x, z, lacet] = ou === 'seuil' ? [1.2, 0.05, -1.25] : [0.5, -0.12, 0.45]
@@ -528,7 +530,16 @@ if (PILOTEE) {
       else if (montre.startsWith('au matin')) { cadrer('large'); await pause(2.4) }
       else await pause(1.4)
     },
-    parle(qui) { quiParle = qui; if (qui === 'plume') void viePlume.jouer('oui', 0.7) },
+    parle(qui) {
+      quiParle = qui
+      // Celui qui parle est à l'image (Jérémie, 22/12 : Barnabé parlait hors du cadre). Firmin et Augustin ne sont pas
+      // dans la pièce : on les entend derrière la porte.
+      // Quand l'enfant a la main (une relance), il regarde où il veut : l'image ne bouge pas.
+      if (mainLibre) { if (qui === 'plume') void viePlume.jouer('oui', 0.7); return }
+      if (qui === 'firmin' || qui === 'augustin') { if (vueCourante !== 'porte') cadrer('porte') }
+      else if (qui === 'berenice' && bereniceOu === 'seuil') { if (vueCourante !== 'seuil') cadrer('seuil') }
+      else if (qui && vueCourante !== 'large') cadrer('large')
+      if (qui === 'plume') void viePlume.jouer('oui', 0.7) },
     farces(on) { mainLibre = on; if (!on) farces.survoler(null) },
     etat: () => ({ ...(window.essai as { etat(): Record<string, unknown> }).etat(), berenice: berenice.racine.visible, vue: vueCourante }),
     ecran: (nom) => nom === 'porte' ? aLEcran(porte.racine.localToWorld(new Vector3(0, 1.0, 0)), R.camera, canvas) : nom === 'plan' ? aLEcran(plan.racine.localToWorld(new Vector3(0, 0.95, 0.03)), R.camera, canvas) : ecran(nom),

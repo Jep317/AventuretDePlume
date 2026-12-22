@@ -480,11 +480,13 @@ async function ouverture(n: number): Promise<void> {
   await replique('M7')
   encore(n)
   await attendre(0.6)
-  // Ondine rêve de partir loin, puis met le cap sur le port (M8).
+  // Ondine répond (M7a), puis rêve de partir loin et met le cap sur le port (M8).
   ondine.regard = versIle
   tourner(P, versOndine())
   P.regard = () => ondine.tete()
   await cam.aller(vueBateau(MER.deux), 1.0)
+  encore(n)
+  await replique('M7a')
   encore(n)
   await replique('M8')
   encore(n)

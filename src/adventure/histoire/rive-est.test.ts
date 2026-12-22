@@ -57,6 +57,15 @@ describe('la rive est : toutes les arrivées mènent à la halte', () => {
     expect(evenements(e, 'riviere.traversee')).toBe(1)
   })
 
+  it('Barnabé donne les deux lettres à la fin du prologue ; une partie d’avant les reçoit à la halte, une seule fois', () => {
+    const deux = (e: Etat) => e.sacoche.filter((o) => o in RIVE_EST.ADRESSES).sort()
+    expect(deux(auPont())).toEqual(['lettre.anatole', 'lettre.gisele'])
+    expect(deux(aLaHalte())).toEqual(['lettre.anatole', 'lettre.gisele'])
+    const ancienne = auPont()
+    ancienne.sacoche = ancienne.sacoche.filter((o) => !(o in RIVE_EST.ADRESSES))
+    expect(deux(parLesGrottes(ancienne))).toEqual(['lettre.anatole', 'lettre.gisele'])
+  })
+
   it('par les grottes : de la lisière, le sentier mène à la halte ; la dispute reste ouverte', () => {
     let e = parLesGrottes(auPont())
     expect([e.lieu, e.faits['riviere.voie']]).toEqual(['riviere.rive-est', 'aucune'])
@@ -108,6 +117,9 @@ describe('la halte : la longue-vue, le poteau, le baromètre', () => {
     e = viser(e, 'pluie')
     expect(evenements(e, 'tempete.annoncee')).toBe(0)
     e = viser(e, 'tempete')
+    // Margot est au village : rien n'est annoncé tant que l'enfant n'a pas envoyé l'hirondelle.
+    expect(evenements(e, 'tempete.annoncee')).toBe(0)
+    e = viser(e, 'envoyee')
     expect([evenements(e, 'tempete.annoncee'), e.faits['plume.a-prevenu-margot']]).toEqual([1, true])
   })
 
