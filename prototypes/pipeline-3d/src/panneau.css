@@ -114,3 +114,17 @@
 .annexe.etoiles:has(.annexe-note:not([hidden])) .annexe-titre { visibility: hidden; }
 @media (max-width: 640px) and (orientation: portrait) { .ciel-champ { --h: min(calc(100cqh - 120px), 47cqw); } .annexe.etoiles .annexe-note { top: 110px; left: 12px; right: 12px; } }
 @media (prefers-reduced-motion: reduce) { .reussie .ciel-dessin path { transition: none; } }
+
+/* Les panneaux de Chevrette (jeu 24) : le décor reste visible, chaque planche se pose sur sa pancarte. */
+.annexe.panneaux { inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); overflow: hidden; gap: 4px; }
+.annexe.panneaux .annexe-titre { flex: 0 1 auto; margin: 0 auto; padding: 4px 16px; border-radius: 12px; background: rgba(251, 243, 225, 0.94); }
+.annexe.panneaux .annexe-corps { flex: 1; min-height: 0; align-items: stretch; }
+.annexe.panneaux .annexe-note { position: absolute; top: max(8px, env(safe-area-inset-top)); left: 124px; right: 12px; min-height: 44px; box-sizing: border-box; display: grid; place-items: center; line-height: 1.2; }
+.annexe.panneaux:has(.annexe-note:not([hidden])) .annexe-titre { visibility: hidden; }
+.pancartes { position: relative; flex: 1; min-height: 0; }
+.annexe .pancarte { position: absolute; width: min(21vw, 250px); padding: clamp(4px, 1.6vh, 10px) 10px; border: 3px solid #8A5D36; border-radius: 6px; background: #EBD3A4; box-shadow: 0 3px 8px rgba(50, 30, 10, 0.4); font-size: clamp(16px, 4.7vh, 24px); line-height: 1.25; transition: transform 0.15s; }
+.annexe .pancarte.tenue { background: #FFE9A8; border-color: #C98A1E; transform: scale(1.06) rotate(-1.5deg); }
+.annexe .pancarte.sure { background: #E3F5E1; border-color: #57A35C; }
+@media (max-width: 640px) and (orientation: portrait) { .annexe .pancarte { width: 44vw; font-size: 18px; } .annexe.panneaux .annexe-note { top: 60px; left: 12px; } }
+/* Un jeu en plein écran a sa propre sortie : les boutons de la page (maison, plein écran, voix) laissent la place aux siens. */
+body:has(.annexe.etoiles) #outils, body:has(.annexe.panneaux) #outils { display: none; }

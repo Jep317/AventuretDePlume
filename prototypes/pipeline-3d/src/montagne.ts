@@ -14,7 +14,7 @@
 // boutons écrits. Les répliques, défis et récits viennent des fiches (PROPOSÉS, à relire par Jérémie).
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont), #alpage=protege|abime, #observatoire=protege|abime (la
 // nuit là-haut), #pomme=0 (sans la pomme de Lucie), #version=P1|P3|P5, #muet, #vite (robot),
-// #annexe=etoiles (un jeu annexe tout de suite), #sans-annexes (aucun habitant ne propose de jeu).
+// #annexe=etoiles|panneaux|panneaux-observatoire (un jeu annexe tout de suite), #sans-annexes (aucun habitant ne propose de jeu).
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { begin, listActions, play, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -26,7 +26,7 @@ import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
 import { partieDeLaHaut, proposes, type Nuit } from './montagne-partie'
 import { ctx, H, type VoieNuit } from './nuit-partie'
-import { annexeProposee, annexesIci, ESSAIS, jouerLaHaut, registre } from './montagne-annexes'
+import { annexeProposee, annexesIci, ESSAIS, jouerLaHaut, registre, remarquerIci } from './montagne-annexes'
 import { Cadres, type Scene } from './pilote'
 import { octets } from './rendu'
 import { remplirSacoche } from './sacoche'
@@ -231,11 +231,11 @@ async function apres(avant: { lieu: string; moment: string }): Promise<void> {
 // ─── Les jeux annexes de là-haut (src/montagne-annexes.ts) ─────────────────────────────────────────────
 const direAnnexe = Object.assign((qui: string, texte: string) => dire(qui, texte), { couper: () => voix.couper() })
 const ouEnEstOn = () => ({ lieu: etat.lieu, joue })
-async function jouerAnnexe(jeu: string): Promise<void> {
+async function jouerAnnexe(jeu: string, lieu = etat.lieu): Promise<void> {
   noter(`jeu annexe : ${jeu}`)
   sacoche(false)
   attente = 'annexe'
-  await jouerLaHaut(jeu, scene!, direAnnexe, () => voix.couper())
+  await jouerLaHaut(jeu, lieu, scene!, direAnnexe, () => voix.couper())
   attente = 'occupe'
 }
 /** Un habitant propose son jeu de lui-même (une seule fois) ; vrai s'il l'a fait. */
@@ -245,11 +245,11 @@ async function proposerAnnexe(): Promise<boolean> {
   return !!jeu
 }
 /** `#annexe=etoiles` : le jeu tout de suite, sans la journée ; on le rejoue en touchant l'habitant. */
-async function essayerAnnexe(jeu: string): Promise<void> {
-  const e = ESSAIS[jeu]
+async function essayerAnnexe(essai: string): Promise<void> {
+  const e = ESSAIS[essai], { jeu } = e
   await montrerLieu(e.lieu, null, e.reglage)
-  await jouerAnnexe(jeu)
-  for (;;) { await attendreToucher([`annexe:${jeu}`]); await jouerAnnexe(jeu) }
+  await jouerAnnexe(jeu, e.lieu)
+  for (;;) { await attendreToucher([`annexe:${jeu}`]); await jouerAnnexe(jeu, e.lieu) }
 }
 
 // ─── Ce qui se touche ────────────────────────────────────────────────────────────────────────────────
@@ -322,6 +322,7 @@ async function journee(): Promise<void> {
     sacoche(false)
     if (etat.lieu === 'riviere.rive-est' || etat.lieu === 'foret.lisiere') { if (await aLaHalte()) continue }
     if (!etat.enCours && (await proposerAnnexe())) continue
+    if (!etat.enCours) await remarquerIci(etat.lieu, direAnnexe)
     sacoche()
     const { ids, moments } = ouverts()
     const t = await attendreToucher(ids)

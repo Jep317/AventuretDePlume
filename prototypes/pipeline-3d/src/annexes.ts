@@ -70,7 +70,7 @@ export const JEUX: readonly JeuAnnexe[] = [
   { id: 'machine', numero: 3, titre: 'La machine', page: 'montagne', ou: 'Va chez Noisette et Moka.' },
   { id: 'etoiles', numero: 7, titre: 'Les étoiles', page: 'montagne', ou: 'Monte voir Anatole, le soir.', pret: true },
   { id: 'chanson', numero: 15, titre: 'La chanson', page: 'montagne', ou: 'Écoute la flûte, dans la forêt.' },
-  { id: 'panneaux', numero: 24, titre: 'Les panneaux', page: 'montagne', ou: 'Chevrette a fait une farce.' },
+  { id: 'panneaux', numero: 24, titre: 'Les panneaux', page: 'montagne', ou: 'Chevrette a fait une farce, chez Gisèle.', pret: true },
 ]
 export const jeuDe = (id: string): JeuAnnexe => {
   const j = JEUX.find((x) => x.id === id)

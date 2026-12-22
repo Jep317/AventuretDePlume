@@ -15,6 +15,7 @@ import { monterAlpage } from './alpage-monde'
 import { LieuPilote, placeDe, type Place } from './lieu-pilote'
 import type { DeclLieu } from './navigation'
 import type { Personnage } from './personnage'
+import { Pancartes } from './pancartes'
 import { octets, rendu } from './rendu'
 import type { Ressources } from './tableau'
 import LIEU from '../scene/alpage.lieu.json'
@@ -65,6 +66,9 @@ function bondir(a: Vector3, d = 0.7, h = 0.9): Promise<void> {
 }
 const vers = (pl: Place & { y?: number }) => new Vector3(pl[0], pl.y ?? hauteur(pl[0], pl[1]), pl[1])
 
+// Les pancartes que Chevrette mélange (jeu annexe 24) : chacune devant ce dont elle parle.
+const pancartes = new Pancartes(R, 'montagne.alpage', { etable: [-8.3, -1.7, 0.4], ferme: [-4.5, -0.9, 0.15], abreuvoir: [0.4, -0.3, 0], enclos: [5.0, -2.9, -0.25] }, hauteur)
+
 const r0 = rochers.position, f0 = ferme.position
 const VUES: Record<string, number[]> = {
   large: (LIEU as unknown as DeclLieu).vue,
@@ -73,16 +77,18 @@ const VUES: Record<string, number[]> = {
   rochers: [12.4, 3.4, -7.0, 8.2, 2.8, -14.0],
   pierre: [r0.x - 2.6, r0.y + 2.2, r0.z + 3.6, r0.x - 0.6, r0.y + 1.0, r0.z],
   sommet: [0.5, 1.8, 3.0, 0.5 + (M('lanterne').position.x - 0.5) * 0.4, 1.8 + (M('lanterne').position.y + 1 - 1.8) * 0.4, 3.0 + (M('lanterne').position.z - 3.0) * 0.4],
+  pancartes: [-1.0, 5.0, 7.6, -1.2, 0.2, -2.6],
   mer: [0.5, 15, -5, -6, -9, 40],
   gisele: [f0.x + 2.4, 1.5, f0.z + 4.6, f0.x + 0.2, 1.1, f0.z + 0.6],
   crete: [3.0, 3.0, 6.0, -14, 1.0, -1.0],
 }
 const L = new LieuPilote({
-  R, cam, plume, lieu: LIEU as unknown as DeclLieu, sol: hauteur, M: (id) => W.T.meubles.get(id) ?? W.T.objets.get(id),
+  R, cam, plume, lieu: LIEU as unknown as DeclLieu, sol: hauteur, M: (id) => W.T.meubles.get(id) ?? W.T.objets.get(id) ?? pancartes.objet(id),
   vues: VUES,
   autres: { gisele, chevrette },
   choses: {
     gisele: { objets: ['perso:gisele', 'ferme#porte'], place: PLACES.ferme },
+    'annexe:panneaux': { objets: ['perso:gisele', 'ferme#porte', ...pancartes.noms], place: PLACES.ferme },
     'pierre-plate': { objets: ['rochers#pomme'], place: PLACES.rochers },
   },
   image(t, dt) {
@@ -104,6 +110,7 @@ let bilan = 'protege'
 L.piloter({
   regler(e) {
     bilan = String(e.bilan ?? 'protege')
+    pancartes.suivre()
     W.etat(bilan === 'abime' ? 'matin-abime' : 'matin-protege')
     // Chevrette : tout en haut d'un rocher quand l'enclos est couché ; sinon au pied des rochers. Après la pomme :
     // partie au sommet (on ne la voit plus) ou revenue jouer au pied.
@@ -147,6 +154,13 @@ L.piloter({
     void L.voir(ids.includes('pierre-plate') ? 'pierre' : ids.includes('gisele') ? 'ferme' : 'large', 1.4)
     return L.toucher(ids)
   },
+  // ─── Le jeu annexe des pancartes (src/panneaux.ts ; la page de la montée le joue) ───
+  async rejoindre() { void L.voir('gisele', 1.4); await L.allerA(PLACES.ferme) },
+  async pancartes(oui: boolean) { await L.voir(oui ? cam.ajuster(VUES.pancartes) : 'ferme', 1.8) },
+  ancres: () => pancartes.ancres(L.canvas),
+  ecrirePancartes: (t: Record<string, string>) => pancartes.ecrire(t),
+  /** Chevrette rit de sa farce, sur son rocher (si on la voit encore). */
+  async rire() { if (chevrette.racine.visible) { await L.voir('rochers', 1.6); void L.vies.get(chevrette)!.jouer('rire'); await L.attendre(0.8) } },
   etat: () => ({ ouverts: L.ouverts, pret: L.pret, pomme: pomme.visible, chevrette: chevrette.racine.visible ? chevrette.racine.position.toArray().map((v) => +v.toFixed(2)) : null, bilan, lecture: L.enTrainDeLire }),
   figer: () => R.renderer.setAnimationLoop(null),
 })

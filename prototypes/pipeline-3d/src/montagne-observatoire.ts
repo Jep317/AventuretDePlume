@@ -17,6 +17,7 @@ import type { DeclLieu } from './navigation'
 import { monterObservatoire } from './observatoire-monde'
 import { hauteur } from './observatoire-relief'
 import { LongueVue, viser } from './regarder'
+import { Pancartes } from './pancartes'
 import { octets, rendu } from './rendu'
 import { Tableau, type Ressources } from './tableau'
 import LIEU from '../scene/observatoire.lieu.json'
@@ -67,6 +68,8 @@ const PLACES: Record<string, Place> = {
   anatole: [0.05, -1.05, 0],
   devantAnatole: [0.15, -0.2, Math.PI],
 }
+// Les pancartes que Chevrette mélange ici aussi (jeu annexe 24), une fois celles de l'alpage rangées.
+const pancartes = new Pancartes(R, 'montagne.observatoire', { banc: [-4.7, 3.1, 0.2], miroirs: [5.7, 2.5, -0.2], lunette: [2.3, -0.1, 0], escalier: [0.2, 4.2, 0] }, hauteur)
 const VUES: Record<string, number[]> = {
   large: (LIEU as unknown as DeclLieu).vue,
   terrasse: [2.4, 1.6, 6.2, -0.8, 1.2, -2.6],
@@ -79,11 +82,12 @@ const VUES: Record<string, number[]> = {
   escalier: [6.8, 0.4, 10.6, 1.2, -0.6, 4.2],
   // Le ciel au-dessus du dôme (jeu annexe des étoiles) : la tour à droite, le ciel ouvert partout ailleurs.
   ciel: [2.4, 1.3, 4.3, -4.2, 5.6, -3.7],
+  pancartes: [0.7, 5.6, 9.6, 0.5, 0, 1.0],
   anatole: [1.7, 1.15, 1.9, -0.1, 0.62, -1.0],
 }
 let sonne = 0
 const L = new LieuPilote({
-  R, cam, plume, lieu: LIEU as unknown as DeclLieu, sol: hauteur, M: (id) => W.T.meubles.get(id) ?? W.T.objets.get(id),
+  R, cam, plume, lieu: LIEU as unknown as DeclLieu, sol: hauteur, M: (id) => W.T.meubles.get(id) ?? W.T.objets.get(id) ?? pancartes.objet(id),
   vues: VUES,
   autres: { anatole },
   choses: {
@@ -91,6 +95,7 @@ const L = new LieuPilote({
     telescope: { objets: ['lunette#oculaire', 'lunette', 'tube'], place: PLACES.lunette },
     'attendre:soir': { objets: ['banc'] },
     anatole: { objets: ['perso:anatole', 'tour#porte'], place: PLACES.devantAnatole },
+    'annexe:panneaux': { objets: pancartes.noms },
     'annexe:etoiles': { objets: ['perso:anatole', 'tour#porte'], place: PLACES.devantAnatole },
   },
   image(t, dt) {
@@ -126,6 +131,7 @@ function seLever(): void {
 }
 L.piloter({
   regler(e) {
+    pancartes.suivre()
     bilan = String(e.bilan ?? 'protege')
     const s = e.moment === 'soir'
     if (s !== soir) { soir = s; ciel.mettre(s ? 1 : 0) }
@@ -188,6 +194,10 @@ L.piloter({
     if (oui) { void ciel.vers(2, 2.5 / VITE); await L.voir('ciel', 2.4) } else await L.voir('terrasse', 2.0)
   },
   constellations: async (mots: string[], neuve: string | null) => { ciel.etoiles.montrer(mots, neuve); if (neuve) await L.attendre(3.2) },
+  // ─── Le jeu annexe des pancartes (src/panneaux.ts) ───
+  async pancartes(oui: boolean) { await L.voir(oui ? cam.ajuster(VUES.pancartes) : 'terrasse', 1.8) },
+  ancres: () => pancartes.ancres(L.canvas),
+  ecrirePancartes: (t: Record<string, string>) => pancartes.ecrire(t),
   /** Pour le robot : mettre les aiguilles (sans tracer au doigt). */
   heure: (minutes: number) => A.regler(minutes),
   etat: () => ({ ouverts: L.ouverts, pret: L.pret, soir, debout, reveil: A.valeur(true), lecture: L.enTrainDeLire, lunette: !voile.hidden, ciel: ciel.u, constellations: ciel.etoiles.visibles }),
