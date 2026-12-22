@@ -7356,5 +7356,207 @@
    "force": 1,
    "nuance": "se perd dans ses souvenirs"
   }
+ },
+ "e3d45949": {
+  "qui": "rosalie",
+  "texte": "Je goûte, c’est pour vérifier. Encore une, pour bien vérifier.",
+  "fichier": "e3d45949.mp3",
+  "sim": 1.0,
+  "entendu": "Je goûte c'est pour vérifier. Encore une pour bien vérifier.",
+  "duree": 4.78,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "0f8556b1": {
+  "qui": "augustin",
+  "texte": "Un, deux, trois, quatre… Lino ! Où est Lino ?",
+  "fichier": "0f8556b1.mp3",
+  "sim": 0.5,
+  "entendu": "1, 2, 3, 4, lino. Où est lino ?",
+  "duree": 4.96,
+  "exag": 0.61,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "compte ses enfants sur ses doigts"
+  }
+ },
+ "c7490309": {
+  "qui": "lino",
+  "texte": "Ce n’est pas moi. C’est la confiture.",
+  "fichier": "c7490309.mp3",
+  "sim": 1.0,
+  "entendu": "Ce n'est pas moi, c'est la confiture.",
+  "duree": 4.0,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "les doigts collants"
+  }
+ },
+ "94f421b8": {
+  "qui": "lucien",
+  "texte": "Bonjour ! … Ou bonsoir ? Quelle heure est-il ?",
+  "fichier": "94f421b8.mp3",
+  "sim": 1.0,
+  "entendu": "Bonjour ou bonsoir, quelle heure est-il ?",
+  "duree": 4.24,
+  "exag": 0.55,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "mal réveillé"
+  }
+ },
+ "54db5922": {
+  "qui": "hector",
+  "texte": "Enfin ! Ce caillou est droit.",
+  "fichier": "54db5922.mp3",
+  "sim": 1.0,
+  "entendu": "Enfin, ce caillou est droit.",
+  "duree": 2.2,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "très sérieux pour une chose minuscule"
+  }
+ },
+ "099a8ad6": {
+  "qui": "berenice",
+  "texte": "Mes lunettes ? Je les cherche depuis ce matin.",
+  "fichier": "099a8ad6.mp3",
+  "sim": 1.0,
+  "entendu": "Mes lunettes, je les cherche depuis ce matin.",
+  "duree": 3.48,
+  "exag": 0.63,
+  "cfg": 0.44,
+  "emotion": {
+   "nom": "malice",
+   "force": 1,
+   "nuance": "rit doucement"
+  }
+ },
+ "3941a03d": {
+  "qui": "copeau",
+  "texte": "Hm.",
+  "fichier": "3941a03d.mp3",
+  "sim": 0.0,
+  "entendu": "Heu.",
+  "duree": 0.46,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "un seul mot"
+  }
+ },
+ "95cb03a8": {
+  "qui": "rosalie",
+  "texte": "Passe derrière le comptoir ! Lis le billet, et mets ce qu’il faut sur le plateau.",
+  "fichier": "95cb03a8.mp3",
+  "sim": 1.0,
+  "entendu": "Passe derrière le comptoir, lis le billet et mets ce qu'il faut sur le plateau.",
+  "duree": 5.18,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "57f812d0": {
+  "qui": "rosalie",
+  "texte": "Tout le monde a son goûter. Bravo ! Choisis une gourmandise : elle est pour toi.",
+  "fichier": "57f812d0.mp3",
+  "sim": 1.0,
+  "entendu": "Tout le monde a son goûter. Bravo ! Choisis une gourmandise. Elle est pour toi.",
+  "duree": 4.82,
+  "exag": 0.69,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "43c949a3": {
+  "qui": "plume",
+  "texte": "Miam ! C’est tout chaud !",
+  "fichier": "43c949a3.mp3",
+  "sim": 1.0,
+  "entendu": "Miam, c'est tout chaud !",
+  "duree": 2.72,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "175ceca5": {
+  "qui": "plume",
+  "texte": "Mmh… J’ai des miettes plein les plumes !",
+  "fichier": "175ceca5.mp3",
+  "sim": 0.5,
+  "entendu": "M'y aimer, j'ai des miettes plein les plumes.  M'y aimer, c'est beau, six.  R'a pourquoi ?",
+  "duree": 5.88,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "84976bca": {
+  "qui": "plume",
+  "texte": "C’est trop bon ! Je mange même les miettes.",
+  "fichier": "84976bca.mp3",
+  "sim": 1.0,
+  "entendu": "C'est trop bon, je mange même les miettes.",
+  "duree": 2.84,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "37cbd093": {
+  "qui": "mila",
+  "texte": "Je n’ai qu’un sac de dix gemmes. Tu me rends la monnaie ?",
+  "fichier": "37cbd093.mp3",
+  "sim": 0.89,
+  "entendu": "Je n'ai qu'un sac de dixième. Tu me rends la monnaie ?",
+  "duree": 3.36,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "gene",
+   "force": 1
+  }
+ },
+ "18196a49": {
+  "qui": "milo",
+  "texte": "J’ai un gros sac de dix gemmes ! Tu me rends la monnaie ?",
+  "fichier": "18196a49.mp3",
+  "sim": 0.88,
+  "entendu": "J'ai un gros sac de dixièmes. Tu me rends la monnaie ?",
+  "duree": 5.4,
+  "exag": 0.71,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }
