@@ -9,3 +9,11 @@
 #vois, #recit { padding: 4px 10px; border-radius: 8px; background: rgba(255, 250, 240, 0.8); font-size: 14px; font-style: italic; color: #6b5540; }
 #bulle[hidden], #vois[hidden], #recit[hidden] { display: none; }
 @media (max-height: 500px) { #bulle { font-size: 16px; padding: 5px 12px; } }
+
+/* La consigne qu'un toucher a coupée (src/passer.ts) : elle reste écrite, à la place de la bulle, avec de quoi la réentendre. */
+#rappel { max-width: min(560px, calc(100% - var(--sacoche, 0px))); box-sizing: border-box; padding: 5px 12px 5px 6px; border-radius: 14px; background: rgba(255, 250, 240, 0.92); border: 1px dashed #c9a97e; font: 16px/1.35 'Andika', system-ui, sans-serif; color: #3a2a1a; }
+#rappel button { min-width: 40px; min-height: 40px; margin-right: 6px; border: 0; border-radius: 20px; background: #f2e3c6; font-size: 18px; cursor: pointer; }
+#bulle:not([hidden]) ~ #rappel { display: none; }
+/* Un petit signe au bout de la bulle : toucher l'image passe à la suite. */
+#tri-haut > #bulle::after { content: ' ▸'; color: #b08a55; }
+#tri-haut:has(#rappel) #reentendre { display: none; }   /* un seul 🔊 à la fois */

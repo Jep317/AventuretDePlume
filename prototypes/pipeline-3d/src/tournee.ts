@@ -855,6 +855,8 @@ function annexesATrouver(o: { vers: Set<string>; plus: Touchable[] }): { vers: S
 const suspendre = <X>(p: Promise<X>): Promise<X> => p.catch((e) => { if (e instanceof Abandon) return new Promise<X>(() => {}); throw e })
 const direAnnexe = (n: number, qui: string, texte: string): Promise<void> => suspendre(dire(n, qui, texte))
 async function jouerAnnexe(n: number, quoi: string): Promise<void> {
+  await voix.place()
+  encore(n)
   while (noir > 0.2) { await attendre(0.1); encore(n) }     // on arrive : que l'image soit là avant la voix
   noter(`jeu annexe : ${quoi}`)
   if (quoi === 'album') {
@@ -2203,6 +2205,8 @@ function boutonsDuChoix(w: ReturnType<typeof waiting>): void {
 let bullesDites = 0
 /** Une réplique : la bulle, la voix, la bouche de celui qui parle ; il fait un petit geste. */
 async function dire(n: number, qui: string, texte: string, consigne = false): Promise<void> {
+  if (voix.occupee && !(await voix.place())) return encore(n)
+  encore(n)
   bulle(qui, texte)
   const moi = ++bullesDites
   noter(`${nomDe(qui)} : ${texte}`)
@@ -2671,7 +2675,7 @@ async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promis
     // L'habitant de la mauvaise boîte le dit à sa fenêtre (la sixième : personne) ; la lettre revient.
     if (o.dit) {
       const qui = o.dit.qui === QUI_CASE ? f.case! : o.dit.qui
-      if (o.dit.qui !== QUI_CASE || decor!.gens.has(qui)) await dire(n, qui, o.dit.texte)
+      if (o.dit.qui !== QUI_CASE || decor!.gens.has(qui)) await dire(n, qui, o.dit.texte, true)      // une aide : coupée, elle reste écrite
     }
     if (f.moment === 'lettre-sous-le-banc') $('#mot-btn').classList.add('attend')
     return
@@ -2689,6 +2693,8 @@ async function allerVoir(n: number, qui: string): Promise<void> {
   await allerVers(n, { vers: '', objets: [`perso:${qui}`] }, 0.9)
 }
 
+/** Après ce pas, le moteur attend-il l'enfant (un geste, un choix) ? La réplique se dit alors pendant qu'il a la main. */
+const laMain = () => { const t = waiting(H, step(H, etat, seance.ctx), seance.ctx)?.pas.t; return t === 'geste' || t === 'choix' }
 /** Le moment en cours, pas à pas, jusqu'à ce qu'il attende un geste ou un choix dans l'image (ou qu'il finisse). */
 async function derouler(n: number): Promise<void> {
   for (;;) {
@@ -2700,7 +2706,7 @@ async function derouler(n: number): Promise<void> {
     if (p.t === 'dit' && w.moment.id === 'fin-du-prologue' && casquette && p.qui === 'barnabe' && p.texte.startsWith('Demain')) void cam.aller(planLarge(), 1.2)
     if (p.t === 'dit' && p.cle === 'C6') { deuxLettres = true; sacoche(); void decor!.gens.get('barnabe')?.vie.jouer('montrerR') }
     if (p.t === 'dit' && p.cle === 'C1') montrerLeTiroir()
-    if (p.t === 'dit') await dire(n, p.qui, p.texte, !!p.consigne)
+    if (p.t === 'dit') { const d = dire(n, p.qui, p.texte, !!p.consigne); if (laMain()) voix.libre(d); else await d }
     else if (p.t === 'temps') await temps(n, w.moment, p.montre)
     else if (p.t === 'defi' && p.defi === 'gazette-1') {
       await lireLaGazette(textToShow(H, etat, p.defi, VERSION)?.texte ?? '')
@@ -2760,7 +2766,7 @@ async function direArrivee(n: number, revenir = false): Promise<void> {
       for (const b of ARRIVEES_PROLOGUE) if (b.lieu === etat.lieu && evalCondition(H, etat, seance.ctx, b.si)) ditsArrivee.add(b.dit.cle)
       await revenirEnVue(n)
     }
-    await dire(n, a.dit.qui, a.dit.texte, true)
+    voix.libre(dire(n, a.dit.qui, a.dit.texte, true))     // l'enfant a la main tout de suite
     if (revenir) return
   }
 }
@@ -2810,6 +2816,8 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     }
     const seul = aJouerSeul()
     if (seul && !etat.enCours) {
+      await voix.place()
+      encore(n)
       noter(`le moment « ${(seul as { moment: string }).moment} » commence`)
       etat = begin(H, etat, seance.ctx, seul)
       await derouler(n)

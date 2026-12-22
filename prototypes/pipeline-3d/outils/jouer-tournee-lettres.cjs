@@ -194,7 +194,8 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
     await p.waitForSelector(`#fin-tournee button[data-option="${id}"]`, { state: 'visible', timeout: 5000 })
     await capture(nom)
     await p.click(`#fin-tournee button[data-option="${id}"]`)
-    await p.waitForFunction(() => !window.tournee.etat().pret, null, { timeout: 5000 })
+    // (La demande de Barnabé se dit pendant que l'enfant a déjà la main, src/passer.ts : `pret` peut revenir aussitôt.)
+    await p.waitForFunction(() => !window.tournee.etat().pret || window.tournee.etat().enCours !== 'tournee-finie', null, { timeout: 5000 })
     return pret()
   }
   e = await bouton('pas-encore', 't6-tournee-pas-encore')

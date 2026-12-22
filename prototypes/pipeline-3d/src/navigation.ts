@@ -12,6 +12,7 @@
 // Rien de propre à un lieu : tout est dans les fichiers de lieu. Ne dépend pas d'une page (le robot, la tournée, les
 // tableaux de la tournée s'en servent).
 import { AdditiveBlending, Box3, BoxGeometry, CylinderGeometry, CanvasTexture, Group, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Camera, type Object3D, type Raycaster } from 'three'
+import { signalerAgi } from './passer'
 import type { Morceau } from './solides'
 
 /** Une boîte du lieu (repère du lieu, mètres) : centre et taille. */
@@ -253,7 +254,7 @@ export class Navigation {
    * `objet(nom)` : l'objet du lieu qui porte ce nom (pour l'éclairer et le toucher).
    */
   montrer(lieu: DeclLieu, ouverts: Set<string>, objet: (nom: string) => ObjetLieu | undefined): void {
-    this.cacher()
+    this.ranger()
     for (const t of lieu.touchables) {
       if (!ouverts.has(t.vers)) continue
       const c: Cible = { t, zones: [], lueurs: [], mats: [], bulles: [] }
@@ -329,6 +330,10 @@ export class Navigation {
 
   /** Plus rien ne brille ni ne se touche (pendant un trajet, une parole). `garder` : ce qui reste allumé (le choix fait). */
   cacher(garder?: string): void {
+    if (this.cibles.length) signalerAgi()
+    this.ranger(garder)
+  }
+  private ranger(garder?: string): void {
     for (const c of this.cibles) {
       if (c.t.vers === garder) continue
       for (const m of c.mats) m.emissive.set('#000000')

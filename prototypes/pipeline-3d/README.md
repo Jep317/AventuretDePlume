@@ -4185,3 +4185,21 @@ corps la pose `accroupir` ; les pieds restaient collés sous le bassin et le per
 - `quai_rive` : trois cabanes de pêcheurs au lieu de trois maisons de 1 m de large. *Une chose trop petite pour ce qu'elle dit être change de nature, pas de taille* : la grossir aurait mangé le quai.
 - Rendus communs à la deuxième fois : `cabane()` et `pave()` (`atelier/objets/_quai.py`). Une surface qui tourne et qui monte se fait avec `o.coque` et une grille de points (`ruban`, dans `quai_route.py`) ; à l'envers, elle est invisible d'un côté : la regarder d'en haut.
 - *Une sortie se cadre* : la route n'entrait pas dans l'image ; les vues `quai.lieu.json` et `chemin` (`arrivee.ts`) regardent un peu plus à droite.
+
+## Couper une réplique et passer à la suite (22/12)
+
+Demande de Jérémie : « Les répliques bloquent trop le jeu […] débloque les autres pour permettre au joueur de couper les
+dialogues ». Tout est dans le commun (`src/passer.ts`, branché par `src/voix.ts`) ; une page n'a rien à appeler.
+
+- *Toucher l'image* (souris ou doigt) finit la réplique en cours, la suivante part. Dans un cadre piloté, le toucher est
+  transmis à la page du moteur (`src/pilote.ts`). Le coin bas droit ne coupe rien (il fait paraître la pause).
+- *Ce qui tient* : une `consigne` tient 1,5 s, pour qu'on ne la saute pas en tapotant ; « Lire avec Plume » ne se coupe
+  que par ses boutons ; un jeu où toucher, c'est jouer, le dit par `jeuEnCours` (planer, luge, liane, sifflet du train).
+- *Une consigne coupée n'est pas perdue* : elle reste écrite à la place de la bulle avec 🔊 (`#rappel`), jusqu'à ce que
+  l'enfant agisse (`signalerAgi` : `Navigation.cacher`, `montrerBoutons`, `choisir`), 20 s au plus ; puis les relances.
+- *Une réplique suivie de la main de l'enfant ne le fait plus attendre* : `voix.libre(dire(…))` au lieu de `await dire(…)`.
+  Les boucles `derouler` le font seules quand le pas suivant est un geste ou un choix (`laMain`). Le `dire` d'une page
+  commence par `if (voix.occupee && !(await voix.place())) return` : ce qui suit attend son tour, ou s'oublie si
+  l'enfant a déjà agi.
+- *Règle* : toute réplique qui dit quoi faire porte `consigne`, sinon elle se perd quand on la coupe.
+- *Robot* : `node outils/jouer-couper.cjs <page> [--doigt]` (dans le lien, avec les voix enregistrées).
