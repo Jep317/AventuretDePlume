@@ -97,11 +97,11 @@ while (e.moment !== 'soir') e = play(H, e, c, { type: 'attendre', jusqua: 'soir'
 garder('rive-est-soir', 'rive-est.html#arrivee=pont', e, { montre: 'riviere.rive-est', soir: 1, pret: true })
 garder('rive-est-lisiere', 'rive-est.html#arrivee=pont', aller(H, halte, 'foret.lisiere'), { montre: 'foret.lisiere', pret: true })
 
-// La nuit : à la poste, une veille faite, un aide posé ; puis le matin.
+// La nuit : à la poste, une veille faite, l'alpage prévenu, un aide posé ; puis le matin.
 const fairN = (x: Etat, m: string, i: string) => filer(step(HN, filer(jouerMoment(x, m)), cn, i))
 let n = filer(partieDeNuit('B'))
 n = fairN(fairN(n, 'partir-en-veille', 'port'), 'veille.port', 'fait')
-n = fairN(n, 'placer.ondine', 'port')
+n = fairN(fairN(n, 'prevenir-la-haut', 'alpage'), 'placer.capitaine', 'port')
 garder('nuit-une-veille', 'nuit.html#voie=B', n, { attente: 'poste', veilles: 1 }, {}, { voie: 'firmin' })
 garder('nuit-matin', 'nuit.html#voie=B', filer(auDernierGeste('B')), { passee: true, attente: 'geste' }, {}, { voie: 'firmin' })
 

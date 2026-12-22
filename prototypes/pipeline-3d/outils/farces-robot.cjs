@@ -56,7 +56,7 @@ async function toucherLesFarces(p, api, { mobile = false, capture = null, minimu
   const apres = await p.evaluate((a) => (window[a].poses ? window[a].poses() : {}), api)
   const bouges = Object.keys(avant).filter((id) => apres[id] !== avant[id])
   if (bouges.length) throw new Error(`${lieu} : une farce a déplacé ${bouges.join(', ')}`)
-  if (vues.length < minimum) throw new Error(`${lieu} : trop peu de farces dans l'écran (${vues.length} sur ${f0.noms.length} : ${vues})`)
+  if (vues.length < minimum) throw new Error(`${lieu} : trop peu de farces dans l'écran (${vues.length} sur ${f0.noms.length} : ${vues} ; cachées : ${cachees})`)
   return `farces ${lieu} : ${vues.join(', ')} (${vues.length}/${f0.noms.length} dans l'écran${cachees.length ? ', cachées : ' + cachees.join(', ') : ''} ; rien d'utile n'a bougé)`
 }
 module.exports = { toucherLesFarces }

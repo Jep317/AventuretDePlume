@@ -55,7 +55,8 @@ fs.mkdirSync(dossier, { recursive: true })
       if (!c.dedans) throw new Error('la corde de la cloche n\'est pas dans l\'écran')
       await p.mouse.move(c.x, c.y)
       await p.mouse.down()
-      await p.waitForTimeout(900)
+      // Comme un enfant : tenir jusqu'à ce que la cloche sonne (une machine chargée dessine lentement).
+      await p.waitForFunction((x) => window.grottes.etat().coups > x, i, { timeout: 15000 })
       await p.mouse.up()
       await p.waitForTimeout(450)
     }
