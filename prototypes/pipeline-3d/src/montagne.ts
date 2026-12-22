@@ -7,6 +7,7 @@
 //   - l'alpage (montagne-alpage.html) : Gisèle, la lettre de Rosalie, son mot, la pomme de Chevrette ;
 //   - l'observatoire (montagne-observatoire.html) : attendre le soir, le mot de la porte, le réveil, Anatole, la
 //     lettre d'Hector, le télescope ;
+//   - la descente en luge (montagne-luge.html, 22/12) : le retour ; l'enfant touche à gauche ou à droite ;
 //   puis le retour à la poste (écran noir : la poste et son tableau d'enquête sont au lot JL0).
 // Partout, ce qui se touche est ce que le moteur ouvre ; rien n'est désigné (au doigt rien ne brille ; à la souris,
 // ce qu'on survole s'éclaire un peu). La direction est toujours guidée : chaque arrivée dit le but (consignes MO17 à
@@ -136,9 +137,22 @@ async function dire(qui: string, texte: string, consigne = false): Promise<void>
   $('#bulle').hidden = true
 }
 const phrase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/\s*;\s*/g, '. ').replace(/[.!…]?$/, (m) => m || '.')
+/** Le retour en luge : la page de la descente remplace le lieu (le moteur, lui, est encore là-haut). */
+const LUGE = 'montagne-luge.html'
+async function versLaLuge(): Promise<void> {
+  noir('La descente en luge')
+  pageCourante = LUGE
+  scene = await cadres.charger(LUGE, 'La descente en luge')
+  scene.surRelance?.(() => { const c = voix.consigne; if (c && !voix.parle) void voix.dire(c.qui, c.texte) })
+  pagesVues.push(LUGE)
+  await scene.regler({ moment: soirVenu() ? 'soir' : 'jour' })
+  rideau(false)
+}
 /** Un pas « temps » (ou ce que montre une issue) : le lieu le met en scène ; le récit s'écrit en petit, sans voix. */
 async function temps(montre: string): Promise<void> {
   noter(`(${montre})`)
+  if (montre.startsWith('une luge attend')) await versLaLuge()
+  else if (pageCourante === LUGE && scene?.descendre) { attente = 'luge'; await scene.descendre(); attente = 'occupe'; return }
   if (!$('#carte').hidden) { $('#recit-noir').textContent = phrase(montre); await attendre(2.4); return }
   $('#recit').textContent = phrase(montre)
   $('#recit').hidden = false
@@ -241,7 +255,7 @@ function ouverts(): { ids: string[]; moments: Record<string, string> } {
   if (etat.lieu === 'montagne.observatoire' && !soirVenu() && actions().some((a) => a.type === 'attendre')) ids.push('attendre:soir')
   return { ids, moments }
 }
-let attente: 'depart' | 'toucher' | 'choix' | 'occupe' | 'fin' = 'depart'
+let attente: 'depart' | 'toucher' | 'choix' | 'luge' | 'occupe' | 'fin' = 'depart'
 let ouvertsIci: string[] = []
 /** L'enfant touche ce que le moteur ouvre (ou change ce qu'il tient dans la sacoche : on recommence). Une relance
  *  redit la dernière consigne s'il ne trouve pas. */
