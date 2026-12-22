@@ -2362,5 +2362,633 @@
   },
   "exag": 0.64,
   "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Encore un timbre pour l’album de Barnabé !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "52ee11d",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "Touche les lettres pour écrire le mot.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Bravo ! Tu as trouvé !",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Bravo ! Tu as réussi !",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Voilà le mot ! On le retrouvera plus tard pour s’entraîner.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Presque ! Tu peux essayer encore.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Le début est juste ! Regarde la case orange : c’est là qu’il faut changer.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Regarde la case orange : la première lettre n’est pas la bonne.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Le début est juste ! Il manque des lettres à la fin.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Tout est juste, mais il y a trop de lettres à la fin.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Je t’aide un peu.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Écoute bien chaque son.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Je te montre une lettre. À toi de continuer !",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Regarde bien comment on l’écrit, puis touche Valider.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Il reste des places vides.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Relis ta phrase. Quelque chose n’est pas à sa place.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Le début est juste ! Continue à partir de là.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Je te pose une étiquette. À toi pour la suite !",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Oui ! C’est une belle phrase.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Pose des petits sacs de gemmes sur le comptoir.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "C’est un peu trop. Tu peux reprendre un sac.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Il manque encore des gemmes.",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Comptons ensemble. Regarde le total, et finis !",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Le compte est bon !",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Je n’ai pas assez de gemmes. Ce sera pour une autre fois !",
+  "emotion": null,
+  "lot": "52ee11d",
+  "exag": 0.59,
+  "cfg": 0.55
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Hmpf. C’est quoi, sous ton aile ? Un timbre ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  },
+  "lot": "52ee11d",
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Quarante ans que je les garde. Regarde mon album. Il a des trous.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 1,
+   "nuance": "bougon qui cache sa joie"
+  },
+  "lot": "52ee11d",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Tu aides quelqu’un, tu gagnes un timbre. Quand tu veux. Rien ne presse.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "bougon"
+  },
+  "lot": "52ee11d",
+  "exag": 0.48,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Un timbre ! C’est pour l’album de Barnabé, à la poste.",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "52ee11d",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "À qui va-t-il faire plaisir ? Lis les noms sur les boîtes.",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "52ee11d",
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "mila",
+  "texte": "Mais c’est ma boîte ! Choisis quelqu’un d’autre.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "elle rit"
+  },
+  "lot": "52ee11d",
+  "exag": 0.63,
+  "cfg": 0.54
+ },
+ {
+  "qui": "mila",
+  "texte": "Lis-les bien, et choisis celui que tu veux donner.",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "52ee11d",
+  "exag": 0.51,
+  "cfg": 0.55
+ },
+ {
+  "qui": "mila",
+  "texte": "Tu as vu son sourire ? C’est grâce à toi !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "52ee11d",
+  "exag": 0.75,
+  "cfg": 0.51
+ },
+ {
+  "qui": "mila",
+  "texte": "D’accord. Si tu changes d’avis, viens me voir !",
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  },
+  "lot": "52ee11d",
+  "exag": 0.51,
+  "cfg": 0.55
+ },
+ {
+  "qui": "mila",
+  "texte": "Psst, petite chouette ! J’ai écrit des mots doux, mais je n’ose pas les donner.",
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "chuchoté"
+  },
+  "lot": "52ee11d",
+  "exag": 0.56,
+  "cfg": 0.55
+ },
+ {
+  "qui": "mila",
+  "texte": "Tu veux en glisser un dans une boîte, pour moi ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  },
+  "lot": "52ee11d",
+  "exag": 0.56,
+  "cfg": 0.55
+ },
+ {
+  "qui": "hector",
+  "texte": "Toujours à l’heure ! Enfin quelqu’un qui l’a remarqué. Merci bien.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  },
+  "lot": "52ee11d",
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "hector",
+  "texte": "Un mot, pour moi ? Je le range dans ma poche. Bien droit.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  },
+  "lot": "52ee11d",
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "milo",
+  "texte": "C’est vrai, je suis drôle ! Je vais le dire à tout le monde !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "lot": "52ee11d",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "milo",
+  "texte": "Un mot doux ! Celui-là, je ne le perds pas. Promis !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "52ee11d",
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "lucien",
+  "texte": "Hmm… De beaux rêves… J’y retourne tout de suite.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "ensommeillé"
+  },
+  "lot": "52ee11d",
+  "exag": 0.48,
+  "cfg": 0.3
+ },
+ {
+  "qui": "lucien",
+  "texte": "Hmm… Un mot doux… Ça réveille en douceur.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "ensommeillé"
+  },
+  "lot": "52ee11d",
+  "exag": 0.55,
+  "cfg": 0.3
+ },
+ {
+  "qui": "lucie",
+  "texte": "Oh, la pomme ! Je t’en garde une autre.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  },
+  "lot": "52ee11d",
+  "exag": 0.53,
+  "cfg": 0.3
+ },
+ {
+  "qui": "lucie",
+  "texte": "Que c’est gentil… Je le mets sous mon oreiller.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  },
+  "lot": "52ee11d",
+  "exag": 0.48,
+  "cfg": 0.3
+ },
+ {
+  "qui": "mila",
+  "texte": "J’ai encore des mots doux, petite chouette. On en donne un ?",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "52ee11d",
+  "exag": 0.63,
+  "cfg": 0.54
+ },
+ {
+  "qui": "plume",
+  "texte": "Oh là là… On ne voit plus rien du tout !",
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  },
+  "lot": "d2299cb",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Écoute… Je passe devant avec ma clochette. Suis l’écho !",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  },
+  "lot": "d2299cb",
+  "exag": 0.61,
+  "cfg": 0.3
+ },
+ {
+  "qui": "plume",
+  "texte": "Touche du côté où la clochette a sonné : j’irai à petits pas.",
+  "emotion": {
+   "nom": "peur",
+   "force": 1
+  },
+  "lot": "d2299cb",
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Brrr ! Une flaque !",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  },
+  "lot": "d2299cb",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "Oups… Encore les pattes mouillées !",
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  },
+  "lot": "d2299cb",
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Il y a des yeux… partout !",
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  },
+  "lot": "d2299cb",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Ce sont mes voisines, les chauves-souris. Elles te disent bonsoir !",
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  },
+  "lot": "d2299cb",
+  "exag": 0.75,
+  "cfg": 0.26
+ },
+ {
+  "qui": "plume",
+  "texte": "Tiens… J’ai un peu moins peur !",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "lot": "d2299cb",
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Ding, ding ! Je suis par ici, Plume !",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  },
+  "lot": "d2299cb",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Touche le côté où la lumière commence. Je t’attends.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  },
+  "lot": "d2299cb",
+  "exag": 0.56,
+  "cfg": 0.3
+ },
+ {
+  "qui": "mamie-berenice",
+  "texte": "Tu vois ? Le noir, ça s’écoute.",
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  },
+  "lot": "d2299cb",
+  "exag": 0.61,
+  "cfg": 0.3
+ },
+ {
+  "qui": "hector",
+  "texte": "Bonjour Plume ! Choisis ton billet.",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "hector",
+  "texte": "Nous y voilà ! Tu descends, ou tu repars ?",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "hector",
+  "texte": "Petit arrêt ! Quand tu veux repartir, choisis un billet.",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "hector",
+  "texte": "Un seul wagon va là où tu vas. Lis bien, et monte !",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "plume",
+  "texte": "Je relis mon billet, puis je lis les wagons.",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "hector",
+  "texte": "En voiture ! Attention au départ !",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "plume",
+  "texte": "Si je touche l’image, le train siffle !",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "plume",
+  "texte": "Oh pardon, monsieur le mouton !",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "plume",
+  "texte": "Des journaux partout ! Il n’y a pas de place pour moi.",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "plume",
+  "texte": "Miam, des petites prunes ! Mais ce n’est pas mon wagon.",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "plume",
+  "texte": "Tiens, je me vois ! Mais ce n’est pas mon wagon.",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "plume",
+  "texte": "Chut… Ici, on dort. Ce n’est pas mon wagon.",
+  "emotion": null,
+  "lot": "2ae8e46"
+ },
+ {
+  "qui": "plume",
+  "texte": "Aïe, c’est dur ! Ce n’est pas mon wagon.",
+  "emotion": null,
+  "lot": "2ae8e46"
  }
 ]
