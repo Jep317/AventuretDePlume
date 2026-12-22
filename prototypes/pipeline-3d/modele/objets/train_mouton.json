@@ -1,0 +1,1 @@
+{"id":"train_mouton","nom":"Le mouton du wagon","genre":"objet","images":{"":"train_mouton.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":3771,"triangles":7318,"os":0,"image":[256,256],"formes":56,"blender":"5.3.1","glb":558376,"png":4378,"secondes":1.0},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.457}}

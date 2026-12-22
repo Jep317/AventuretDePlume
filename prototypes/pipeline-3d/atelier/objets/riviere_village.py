@@ -20,13 +20,7 @@ MAISONS = [
 GARE = (1.0, -3.6)                  # le pied de la gare, au nord de la voie (voie en z = -0,45 - origine)
 
 
-def decrire():
-    o = Objet('riviere_village', 'Mirabou vu du pont', image=1024, mode='assemble', lisse=False)
-    o.decor()
-    K = o.couleurs(pierre='#CFC5B2', toit='#8E5A3C', ardoise='#5E6670', cadran='#FBF6EC', aiguille='#2A2C30',
-                   quai='#B9AE9A', bois='#7A5232')
-    for i, (x, z, lx, lz, h, mur, toit) in enumerate(MAISONS):
-        maison(o, i, (x, 0.0, z), lx, lz, h, mur, toit, lacet=np.pi / 2, fenetre=0.16)
+def dessiner_gare(o, K):
     # La gare : un long bâtiment le long de la voie, et sa tour à horloge.
     gx, gz = GARE
     maison(o, 'gare', (gx, 0.0, gz), 2.6, 1.3, 2.8, '#EAD9B6', '#7A4A35', lacet=np.pi, fenetre=0.15)
@@ -50,5 +44,18 @@ def decrire():
     # Le quai de la gare, le long de la voie, et un banc.
     o.forme(Bo('quai', None, V(gx, 0.15, gz + 1.95), V(3.4, 0.15, 0.55), couleur=K['quai']))
     o.forme(Bo('banc', None, V(gx - 1.0, 0.45, gz + 1.65), V(0.5, 0.04, 0.15), couleur=K['bois']))
+
+
+def decrire(gare=True):
+    """`gare=False` (train_village) : les maisons seules, façades vers la voie, quand la page du petit train montre la vraie gare de près."""
+    nom, titre = ('riviere_village', 'Mirabou vu du pont') if gare else ('train_village', 'Mirabou, sans sa gare')
+    o = Objet(nom, titre, image=1024, mode='assemble', lisse=False)
+    o.decor()
+    K = o.couleurs(pierre='#CFC5B2', toit='#8E5A3C', ardoise='#5E6670', cadran='#FBF6EC', aiguille='#2A2C30',
+                   quai='#B9AE9A', bois='#7A5232')
+    for i, (x, z, lx, lz, h, mur, toit) in enumerate(MAISONS):
+        maison(o, i, (x, 0.0, z), lx, lz, h, mur, toit, lacet=np.pi / 2 if gare else np.pi + 0.12 * (i % 3 - 1), fenetre=0.16)
+    if gare:
+        dessiner_gare(o, K)
     # Les arbres entre les maisons : plantés par la page (PLANTES, src/arbres.ts).
     return o

@@ -1,0 +1,1 @@
+{"id":"train_mirabelles","nom":"Les cageots de mirabelles","genre":"objet","images":{"":"train_mirabelles.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":2752,"triangles":5308,"os":0,"image":[256,256],"formes":49,"blender":"5.3.1","glb":408924,"png":4536,"secondes":0.9},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.548}}

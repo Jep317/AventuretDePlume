@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr" class="train">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Le petit train : de gare en gare</title>
+    <meta name="claude:search" content="Aventure de Plume en 3D : prendre le petit train de gare en gare (Mirabou, Le Moulin, Rive est). L'enfant choisit son billet, lit le mot de chaque wagon, monte dans le bon, puis voyage le long de la rivière ; toucher l'image fait siffler le train.">
+  </head>
+  <body>
+    <canvas id="vue"></canvas>
+    <div id="fondu"></div>
+    <div id="guichet" hidden><div id="billets"></div><div id="sorties"></div></div>
+    <button id="mon-billet" hidden>🎫 Relire mon billet</button>
+    <button id="billet-grand" hidden aria-label="Fermer le billet"><span class="billet"></span></button>
+    <button id="encore" title="Réentendre" aria-label="Réentendre">🔊</button>
+    <div id="bulle" hidden><b id="qui"></b><span id="dit"></span></div>
+    <div id="fin" hidden><p></p><button id="rejouer">↻ Rejouer</button></div>
+    <script type="module" src="/src/train.ts"></script>
+  </body>
+</html>

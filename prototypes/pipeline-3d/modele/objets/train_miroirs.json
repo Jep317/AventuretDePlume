@@ -1,0 +1,1 @@
+{"id":"train_miroirs","nom":"Les miroirs","genre":"objet","images":{"":"train_miroirs.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":1376,"triangles":2712,"os":0,"image":[256,256],"formes":10,"blender":"5.3.1","glb":204720,"png":2858,"secondes":0.7},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.613}}

@@ -57,7 +57,7 @@ function suite(page: string, s: Record<string, string> | undefined): Tableau | n
   if (s?.vers === 'rive-est') {
     voieRiviere = s.voie ?? 'aucune'
     avecPlan = s.plan === '1'
-    return { page: `rive-est.html#arrivee=${s.arrivee ?? 'pont'}`, bouton: 'Continuer ▶', titre: 'Sur la rive est…' }
+    return { page: `rive-est.html#arrivee=${s.arrivee ?? 'pont'}${s.train ? '&train' : ''}`, bouton: 'Continuer ▶', titre: 'Sur la rive est…' }
   }
   if (nom === 'grottes-jeu.html') return { page: 'rive-est.html#arrivee=grottes', bouton: 'Continuer ▶' }
   if (nom === 'bateau.html') return { page: 'rive-est.html#arrivee=crique', bouton: 'Continuer ▶' }

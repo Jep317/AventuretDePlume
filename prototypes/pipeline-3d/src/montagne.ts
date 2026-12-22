@@ -32,6 +32,8 @@ import imageLuge from './attente/luge.webp'
 import imageObservatoire from './attente/observatoire.webp'
 import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
 import type { Point } from './reprise'
+import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
+import { garesOuvertes } from '../../../src/adventure/histoire/train'
 import { partieDeLaHaut, proposes, type Nuit } from './montagne-partie'
 import { ctx, H, type VoieNuit } from './nuit-partie'
 import { annexeProposee, annexesIci, boutonIci, ESSAIS, finDeJournee, jouerLaHaut, registre, remarquerIci } from './montagne-annexes'
@@ -326,14 +328,18 @@ async function aLaHalte(): Promise<boolean> {
   const w = waiting(H, etat, ctx)
   if (w?.pas.t !== 'choix') return true
   const chemins = w.pas.options.filter((o) => !o.si || evalCondition(H, etat, ctx, o.si)).map((o) => ({ id: o.id, bouton: o.bouton ?? o.id }))
+  // Le petit train attend à la halte (22/12) : un tour quand on veut, puis on choisit son chemin.
+  const gares = garesOuvertes(H, etat, ctx)
+  if (gares.includes('rive-est')) chemins.push({ id: 'train', bouton: BOUTON_TRAIN })
   let id: string
   for (;;) {
     const aussi = boutonIci(ouEnEstOn())
     attente = 'choix'
     id = await choisir(aussi ? [...chemins, aussi] : chemins)
     attente = 'occupe'
-    if (!id.startsWith('annexe:')) break
-    await jouerAnnexe(id.slice(7))
+    if (id === 'train') noter(`Plume descend du train : ${await prendreLeTrain({ depuis: 'rive-est', ouvertes: gares, descendre: ['rive-est'], pont: 'repare', vite: VITE, muet: params.has('muet') })}`)
+    else if (id.startsWith('annexe:')) await jouerAnnexe(id.slice(7))
+    else break
   }
   noter(`Plume choisit : ${id}`)
   const vers = id === 'alpage' ? 'foret.murmures' : 'montagne.observatoire'

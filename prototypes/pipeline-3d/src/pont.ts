@@ -54,6 +54,8 @@ import { Radeau, type EtatRadeau } from './radeau'
 import { DosDeFirmin, DUREE as DUREE_DOS, PLONGEON, type Bord } from './dos-firmin'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { cacherBoutons, montrerBoutons } from './boutons'
+import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
+import { garesOuvertes } from '../../../src/adventure/histoire/train'
 import { DELAIS, relancer, type Relance } from './relance'
 import { Personnage } from './personnage'
 import { PorterPoser } from './porter'
@@ -1947,13 +1949,28 @@ async function carrefour(): Promise<string> {
   void voir(porte ? 'carrefour-dos' : est ? 'carrefour-est' : propose('la-dispute') ? 'appels' : 'carrefour', 1.6)
   noter(`le carrefour : ${t.map((x) => x.vers).join(', ')}`)
   // Le guidage : chemin de l'est ouvert, le but redit et un bouton ; sinon, qui aider, puis la piste qui reste.
-  if (est) return attendreGuide(t, relances(parole(GUIDE.attendDeLautreCote), parole(porte ? GUIDE.firmin : GUIDE.versLEst3)), [{ id: 'chemin:est', texte: BOUTONS.foret }, ...(porte ? [{ id: 'dos:firmin', texte: BOUTONS.firmin }] : [])])
+  const train = trainPossible() ? [{ id: 'train', texte: BOUTON_TRAIN }] : []
+  if (est) return attendreGuide(t, relances(parole(GUIDE.attendDeLautreCote), parole(porte ? GUIDE.firmin : GUIDE.versLEst3)), [{ id: 'chemin:est', texte: BOUTONS.foret }, ...(porte ? [{ id: 'dos:firmin', texte: BOUTONS.firmin }] : []), ...train])
   const ensuite = t.some((x) => x.vers === 'aller:riviere.grenier') ? GUIDE.grenier
     : propose('proposer-la-passe') ? GUIDE.passe
       : t.some((x) => x.vers === 'aller:riviere.berge-aux-saules') ? GUIDE.berge : null
   // Tant que la dispute n'est pas entendue de près, on ne dit pas ce que chacun veut : on dit seulement d'y aller.
   const premier = propose('la-dispute') ? GUIDE.crient : voie() === 'aucune' && t.some((x) => x.vers === 'choix') ? GUIDE.lequel : null
-  return attendreGuide(t, relances(...[premier, ensuite].filter((d) => !!d).map((d) => parole(d!))))
+  return attendreGuide(t, relances(...[premier, ensuite].filter((d) => !!d).map((d) => parole(d!))), train)
+}
+/** Le petit train (22/12, src/prendre-train.ts) : dès que la dispute est entendue, quand la voie est ouverte. */
+const trainPossible = () => !propose('la-dispute') && garesOuvertes(H, etat, ctx).length > 0
+/** Plume prend le train au moulin ; rend vrai si elle descend à la rive est (la page finit alors là-bas). */
+async function auTrain(): Promise<boolean> {
+  noter('Plume prend le petit train')
+  await fondu(1)
+  const ouvertes = garesOuvertes(H, etat, ctx)
+  const gare = await prendreLeTrain({ depuis: 'moulin', ouvertes, descendre: ouvertes, pont: monde.repare ? 'repare' : monde.pietons ? 'pietons' : evalCondition(H, etat, ctx, { evenement: 'pont.decouvert' }) ? 'emporte' : 'sans', vite: VITE > 1, muet: params.has('muet') })
+  noter(`Plume descend du train : ${gare}`)
+  if (gare === 'mirabou') await auVillage()
+  else if (gare === 'moulin') await fondu(0)
+  else await arriver('riviere.rive-est')
+  return gare === 'rive-est'
 }
 /** Le chemin du village fait passer la nuit : on le confirme par deux boutons écrits. */
 async function rentrerAuVillage(): Promise<boolean> {
@@ -1968,6 +1985,7 @@ async function rive(): Promise<void> {
     garderIci('rive')
     const v = await carrefour()
     if (v === 'chemin:est') return finir()
+    if (v === 'train') { if (await auTrain()) return finir(true); continue }
     if (v === 'dos:firmin') await surLeDosDeFirmin()
     else if (v === 'jouer:la-dispute') {
       jouer('la-dispute')
@@ -2164,11 +2182,13 @@ async function apresLaNuit(): Promise<void> {
   void nager(firmin, PLACES.firmin.clone(), 2.0)
   return rive()
 }
-async function finir(): Promise<void> {
+async function finir(enTrain = false): Promise<void> {
   // Pour la page qui enchaîne (jouer.html) : par où Plume arrive à la rive est, la voie de la rivière, le vieux plan.
   const arrivee = etat.lieu === 'riviere.berge-aux-saules' ? 'radeau' : etat.faits['pont.etat'] === 'repare' ? 'pont' : 'passerelle'
   // Vers le chemin de l'est : par le pont s'il est là, sinon par la passerelle des castors (en amont).
-  if (etat.lieu === 'riviere.berge-aux-saules') {
+  if (enTrain) {
+    // Elle y est déjà : le petit train l'a déposée à la halte.
+  } else if (etat.lieu === 'riviere.berge-aux-saules') {
     // Lot JC : le radeau a accosté au débarcadère, juste sous la halte.
   } else if (ici === 'riviere.rive-ouest' && plume.racine.position.x > 5) {
     // Déjà au bout du pont (guidage) : quelques pas sur le chemin.
@@ -2186,11 +2206,11 @@ async function finir(): Promise<void> {
   }
   if (etat.lieu === 'riviere.hutte') passer('riviere.rive-ouest')
   if (etat.lieu !== 'riviere.rive-est') await arriver('riviere.rive-est')
-  await attendre(1.2)
-  const fini = etat.faits.radeau === 'au-ponton' && etat.faits['pont.etat'] !== 'repare' && !etat.faits.passerelle ? 'Le radeau des écureuils a traversé !'
+  if (!enTrain) await attendre(1.2)
+  const fini = enTrain ? 'Le petit train a passé la rivière !' : etat.faits.radeau === 'au-ponton' && etat.faits['pont.etat'] !== 'repare' && !etat.faits.passerelle ? 'Le radeau des écureuils a traversé !'
     : etat.faits['voisins.reconcilies'] ? 'Augustin et Firmin sont réconciliés !'
     : etat.faits['pont.etat'] === 'repare' ? 'Le pont est réparé !' : 'La passerelle des castors tient bon !'
-  if (ENCHAINE) { await fondu(1); return signalerFin({ vers: 'rive-est', arrivee, voie: voie(), plan: Number(etat.faits['plan.morceaux'] ?? 0) >= 6 ? '1' : '' }) }
+  if (ENCHAINE) { await fondu(1); return signalerFin({ vers: 'rive-est', arrivee, voie: voie(), plan: Number(etat.faits['plan.morceaux'] ?? 0) >= 6 ? '1' : '', ...(enTrain ? { train: '1' } : {}) }) }
   $('#fin p').textContent = fini
   $('#fin').hidden = false
 }

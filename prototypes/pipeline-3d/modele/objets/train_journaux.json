@@ -1,0 +1,1 @@
+{"id":"train_journaux","nom":"Les piles de journaux","genre":"objet","images":{"":"train_journaux.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":192,"triangles":288,"os":0,"image":[256,256],"formes":24,"blender":"5.3.1","glb":21420,"png":3288,"secondes":0.3},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.664}}
