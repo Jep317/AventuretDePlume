@@ -1,5 +1,7 @@
 # Page d'écoute de la distribution : python3 outils/voix/page-ecoute.py apercus/prologue/voix /tmp/lignes-caracteres.json sortie/index.html
-import json, sys, html, collections
+import json, sys, html, collections, re
+W = lambda t: re.findall(r'\w+', t.lower())
+def douteuse(v): return v['sim'] < 0.85 or len(W(v['entendu'])) > len(W(v['texte'])) + 1
 VOIX, CAR, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 man = json.load(open(f'{VOIX}/index.json'))
 car = {c['id']: c for c in json.load(open(CAR))['caracteres']}
@@ -12,7 +14,7 @@ par = collections.defaultdict(list)
 for k, v in man.items(): par[v['qui']].append(v)
 ordre = sorted(par, key=lambda q: -len(par[q]))
 e = html.escape
-douteux = sum(1 for v in man.values() if v['sim'] < 0.85)
+douteux = sum(1 for v in man.values() if douteuse(v))
 cartes = []
 for q in ordre:
     c = car.get(q, {}); vx = c.get('voix', {}); m, s, l, p = C[q]
@@ -20,7 +22,7 @@ for q in ordre:
         f"<li><audio controls preload=none src='voix/{e(v['fichier'])}'></audio><div><p>« {e(v['texte'])} »</p>"
         f"<small>{e((v.get('emotion') or {}).get('nom', 'calme'))}{' ' + str(v['emotion']['force']) if v.get('emotion') else ''}"
         f"{' · ' + e(v['emotion'].get('nuance', '')) if v.get('emotion') and v['emotion'].get('nuance') else ''}"
-        f" · exagération {v['exag']}{' · <b>à réécouter</b> (entendu : « ' + e(v['entendu']) + ' »)' if v['sim'] < 0.85 else ''}</small></div></li>"
+        f" · exagération {v['exag']}{' · <b>à réécouter</b> (entendu : « ' + e(v['entendu']) + ' »)' if douteuse(v) else ''}</small></div></li>"
         for v in par[q])
     cartes.append(f"<section id='{e(q)}'><h2>{e(NOMS.get(q, q))} <span>{len(par[q])} répliques</span></h2>"
                   f"<p class=fiche>Voulu : {e(vx.get('timbre', '?'))}, débit {e(vx.get('debit', '?'))}, expressivité {vx.get('expressivite', '?')}/3.<br>"
@@ -36,6 +38,6 @@ nav{{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}}nav a{{padding:6px 10px;
 section{{background:var(--card);border-radius:14px;padding:16px;margin:14px 0}}.fiche{{margin:6px 0 10px;font-size:14px;opacity:.85}}
 ol{{list-style:none;padding:0;margin:0}}li{{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:4px 14px;align-items:center;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}}
 li p{{margin:0}}small{{opacity:.7}}b{{color:var(--ac)}}audio{{width:100%}}@media(max-width:600px){{li{{grid-template-columns:1fr}}}}</style></head><body><main>
-<h1>La distribution des voix</h1><p>{len(man)} répliques, {len(ordre)} personnages, fabriquées cette nuit avec Chatterbox sur un ordinateur sans carte graphique. Chaque réplique a été réécoutée par une transcription automatique ; {douteux} sont marquées <b>à réécouter</b> (la transcription s'éloignait du texte). Les mêmes fichiers jouent dans le lien d'essai du jeu.</p>
+<h1>La distribution des voix</h1><p>{len(man)} répliques, {len(ordre)} personnages, fabriquées cette nuit avec Chatterbox sur un ordinateur sans carte graphique. Chaque réplique a été réécoutée par une transcription automatique ; {douteux} sont marquées <b>à réécouter</b> (la transcription s'éloignait du texte ou entendait des mots en trop ; souvent c'est la transcription qui se trompe, « saule » entendu « sol »). Les mêmes fichiers jouent dans le lien d'essai du jeu.</p>
 <nav>{nav}</nav>{''.join(cartes)}</main></body></html>""")
 print('page', OUT, len(man), 'répliques', douteux, 'douteuses')

@@ -29,10 +29,12 @@ for i, l in enumerate(lignes):
     # Réglage de la réplique (reglageVoix : caractère + émotion, src/adventure/noyau/emotions.ts), sinon celui du personnage.
     ex = l.get('exag') or VOIX[qui]['exag']; cfg = l.get('cfg') or VOIX[qui]['cfg']
     deja = man.get(k)
-    if deja and deja.get('texte') == texte and deja.get('exag') == round(ex, 2) and deja.get('cfg') == cfg: continue
+    refaire = float(os.environ.get('REFAIRE_SOUS', '0'))  # 2e passe : refait les répliques douteuses, garde la meilleure
+    if deja and deja.get('texte') == texte and deja.get('exag') == round(ex, 2) and deja.get('cfg') == cfg and deja.get('sim', 1) >= refaire: continue
+    passe = 1 if deja and refaire else 0
     best = None; t0 = time.time()
-    for essai in range(3):
-        torch.manual_seed(1000 + essai * 7 + i)
+    for essai in range(int(os.environ.get('ESSAIS', '3'))):
+        torch.manual_seed(1000 + essai * 7 + i + passe * 5000)
         wav = tts.generate(pourtts(texte), language_id='fr', audio_prompt_path=next(p for p in (f'{REF}/{qui}.wav', f'{REF}/{qui}.flac') if os.path.exists(p)), exaggeration=ex, cfg_weight=cfg)
         a = ta.functional.resample(wav, tts.sr, 16000).squeeze().numpy().astype(np.float32)
         segs, _ = asr.transcribe(a, language='fr', beam_size=3)
@@ -42,6 +44,8 @@ for i, l in enumerate(lignes):
         if not best or sim > best[0]: best = (sim, wav, lu, dur)
         if sim >= 0.85: break
     sim, wav, lu, dur = best
+    if passe and sim <= deja.get('sim', 0):
+        print(f'{i+1}/{len(lignes)} {qui} garde l’ancienne ({deja["sim"]} >= {sim:.2f}) | {texte}', flush=True); continue
     tmp = os.path.join(OUT, f'_{k}.wav'); ta.save(tmp, wav, tts.sr)
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', tmp, '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-18:TP=-2', '-ar', '24000', '-ac', '1', '-b:a', '40k', os.path.join(OUT, f'{k}.mp3')])
     os.remove(tmp)
