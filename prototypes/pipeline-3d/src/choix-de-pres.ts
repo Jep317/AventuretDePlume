@@ -30,21 +30,22 @@ interface Options {
 /** On vise un peu plus que le seuil (l'arrondi, le biais), et plus encore sur un grand écran, regardé de plus loin. */
 const viser = () => Math.max(SEUIL * 1.15, innerHeight * 0.055)
 /** Les bords pris d'office : dans le prologue enchaîné, les deux boutons ronds en bas à gauche ; sinon la barre d'essai. */
-const marges = (m: Partial<Marges> = {}): Marges => ({ gauche: Math.max(ENCHAINE ? 136 : 24, m.gauche ?? 0), droite: m.droite ?? 24, haut: m.haut ?? 16, bas: (m.bas ?? 16) + (ENCHAINE ? 0 : document.querySelector<HTMLElement>('#barre')?.offsetHeight ?? 0) })
+const barre = () => (ENCHAINE ? 0 : document.querySelector<HTMLElement>('#barre')?.offsetHeight ?? 0)
+const marges = (m: Partial<Marges> = {}): Marges => ({ gauche: Math.max(ENCHAINE ? 136 : 24, m.gauche ?? 0), droite: m.droite ?? 24, haut: m.haut ?? 16, bas: (m.bas ?? 16) + barre() })
 const PLATEAU = { clair: '#E9CFA0', sombre: '#7A5232' }
 
-/** Les quatre coins d'une plaque, dans le monde. */
-function coins(m: Mesh): Vector3[] {
+/** Les quatre coins d'une plaque, dans le monde (`k` : si elle était agrandie d'autant). */
+function coins(m: Mesh, k = 1): Vector3[] {
   const { width, height } = (m.geometry as PlaneGeometry).parameters
   m.updateWorldMatrix(true, false)
-  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => new Vector3((x * width) / 2, (y * height) / 2, 0).applyMatrix4(m.matrixWorld))
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => new Vector3((x * k * width) / 2, (y * k * height) / 2, 0).applyMatrix4(m.matrixWorld))
 }
 
 /**
  * La vue en face de plusieurs plaques : tous leurs points dans la partie libre de l'écran, au plus près. Des plaques en
  * éventail (les bras d'un poteau) n'ont pas de « face » commune : on tourne vers la plus de biais jusqu'à ce qu'elle se lise.
  */
-export function vueDeFace(plaques: Mesh[], camera: PerspectiveCamera, bords: Marges, avec: Object3D[] = []): Vue {
+export function vueDeFace(plaques: Mesh[], camera: PerspectiveCamera, bords: Marges, avec: Object3D[] = [], k = 1): Vue {
   const n = new Vector3(), haut = new Vector3()
   for (const m of plaques) {
     m.updateWorldMatrix(true, false)
@@ -63,17 +64,17 @@ export function vueDeFace(plaques: Mesh[], camera: PerspectiveCamera, bords: Mar
     const normale = new Vector3(0, 0, 1).transformDirection(m.matrixWorld)
     return { normale, cos: normale.dot(new Vector3().fromArray(v).sub(new Vector3().setFromMatrixPosition(m.matrixWorld)).normalize()) }
   }).reduce((a, b) => (b.cos < a.cos ? b : a))
-  let v = cadrer(plaques, camera, bords, avec, n)
-  for (let k = 0; k < 12; k++) {
+  let v = cadrer(plaques, camera, bords, avec, n, k)
+  for (let tour = 0; tour < 12; tour++) {
     const pire = biais(v)
     if (pire.cos > 0.5) break
     n.addScaledVector(pire.normale, 0.15).setY(Math.max(n.y, 0.08)).normalize()
-    v = cadrer(plaques, camera, bords, avec, n)
+    v = cadrer(plaques, camera, bords, avec, n, k)
   }
   return v
 }
-function cadrer(plaques: Mesh[], camera: PerspectiveCamera, bords: Marges, avec: Object3D[], n: Vector3): Vue {
-  const points = plaques.flatMap(coins)
+function cadrer(plaques: Mesh[], camera: PerspectiveCamera, bords: Marges, avec: Object3D[], n: Vector3, agrandi: number): Vue {
+  const points = plaques.flatMap((m) => coins(m, agrandi))
   for (const o of avec) {
     const b = new Box3().setFromObject(o)
     for (let k = 0; k < 8; k++) points.push(new Vector3(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z))
@@ -82,8 +83,9 @@ function cadrer(plaques: Mesh[], camera: PerspectiveCamera, bords: Marges, avec:
   const c = new PerspectiveCamera(camera.fov, camera.aspect, 0.01, 200)
   const libreL = Math.max(120, innerWidth - bords.gauche - bords.droite), libreH = Math.max(80, innerHeight - bords.haut - bords.bas)
   const droite = new Vector3(), dessus = new Vector3(), q = new Vector3()
+  const PAS = 0.4
   let d = 1
-  for (let tour = 0; tour < 14; tour++) {
+  for (let tour = 0; tour < 80; tour++) {
     c.position.copy(vise).addScaledVector(n, d)
     c.lookAt(vise)
     c.updateMatrixWorld()
@@ -99,9 +101,11 @@ function cadrer(plaques: Mesh[], camera: PerspectiveCamera, bords: Marges, avec:
     const m = (2 * d * Math.tan(MathUtils.degToRad(c.fov / 2))) / innerHeight
     droite.setFromMatrixColumn(c.matrixWorld, 0)
     dessus.setFromMatrixColumn(c.matrixWorld, 1)
-    vise.addScaledVector(droite, ((x0 + x1) / 2 - (bords.gauche + libreL / 2)) * m)
-    vise.addScaledVector(dessus, -((y0 + y1) / 2 - (bords.haut + libreH / 2)) * m)
-    d = Math.max(0.42, d * Math.max((x1 - x0) / libreL, (y1 - y0) / libreH))
+    vise.addScaledVector(droite, ((x0 + x1) / 2 - (bords.gauche + libreL / 2)) * m * PAS)
+    vise.addScaledVector(dessus, -((y0 + y1) / 2 - (bords.haut + libreH / 2)) * m * PAS)
+    // À petits pas : tout près d'un éventail (le poteau), le bras le plus proche grossit bien plus vite que les autres, et un
+    // pas entier saute d'un côté à l'autre de la bonne distance sans jamais s'y poser.
+    d = Math.max(0.42, d * Math.max((x1 - x0) / libreL, (y1 - y0) / libreH) ** PAS)
   }
   const p = vise.clone().addScaledVector(n, d)
   return [p.x, p.y, p.z, vise.x, vise.y, vise.z]
@@ -131,6 +135,7 @@ export class ChoixDePres {
   private mots: MotAChoisir[] = []
   private grandies: { m: Mesh; p: Vector3; e: Vector3; plateau: Mesh | null }[] = []
   private k = 1
+  private bords: Marges = marges()
   private u = 0
   private effaces: Efface[] = []
   private voile = 0                 // 0 : tout le monde est là ; 1 : effacés
@@ -159,12 +164,20 @@ export class ChoixDePres {
     this.quandRevenir = o.revenir ?? null
     this.bouton.hidden = !o.revenir
     const camera = this.cam.R.camera, plaques = mots.map((x) => x.plaque)
-    const v = vueDeFace(plaques, camera, marges(o.marges), o.avec)
+    this.bords = marges(o.marges)
     const la = new PerspectiveCamera(camera.fov, camera.aspect, 0.01, 200)
-    la.position.fromArray(v)
-    la.lookAt(new Vector3().fromArray(v, 3))
-    la.updateMatrixWorld()
-    this.k = agrandissement(plaques, la)
+    // Des écriteaux agrandis débordent de la vue faite pour leur taille : on recule pour eux, et ainsi de suite.
+    let v: Vue
+    this.k = 1
+    for (let tour = 0; ; tour++) {
+      v = vueDeFace(plaques, camera, this.bords, o.avec, this.k)
+      la.position.fromArray(v)
+      la.lookAt(new Vector3().fromArray(v, 3))
+      la.updateMatrixWorld()
+      const k = agrandissement(plaques, la)
+      if (tour === 6 || k <= this.k * 1.01) break
+      this.k = k
+    }
     this.u = 0
     if (this.k > 1.01) this.grandies = plaques.map((m) => ({ m, p: m.position.clone(), e: m.scale.clone(), plateau: this.plateau(m) }))
     for (const r of o.cacher ?? []) if (r.visible && !this.effaces.some((x) => x.racine === r)) this.effaces.push(this.preparer(r))
@@ -208,12 +221,22 @@ export class ChoixDePres {
     }
   }
 
-  /** Pour les robots : la hauteur de chaque mot à l'écran, en points, et l'agrandissement. */
-  etat(): { k: number; pret: boolean; mots: { id: string; px: number }[] } | null {
+  /** Pour les robots : la hauteur de chaque mot à l'écran, en points, s'il est tout entier dans la partie libre, et l'agrandissement. */
+  etat(): { k: number; pret: boolean; mots: { id: string; px: number; entier: boolean }[] } | null {
     if (!this.mots.length) return null
     const c = this.cam.R.camera
     c.updateMatrixWorld()
-    return { k: this.k, pret: !this.grandies.length || this.u === 1, mots: this.mots.map((x) => ({ id: x.id, px: Math.round(hauteurEcran(x.plaque, c) * 10) / 10 })) }
+    return { k: this.k, pret: !this.grandies.length || this.u === 1, mots: this.mots.map((x) => ({ id: x.id, px: Math.round(hauteurEcran(x.plaque, c) * 10) / 10, entier: this.entier(x.plaque, c) })) }
+  }
+
+  /** L'écriteau est-il tout entier dans la partie libre de l'écran (au bord près : 16 points) ? */
+  private entier(m: Mesh, c: PerspectiveCamera): boolean {
+    const b = this.bords, jeu = 16
+    return coins(m).every((p) => {
+      p.project(c)
+      const x = ((p.x + 1) / 2) * innerWidth, y = ((1 - p.y) / 2) * innerHeight
+      return p.z < 1 && x > b.gauche - jeu && x < innerWidth - b.droite + jeu && y > Math.max(0, b.haut - jeu) && y < innerHeight - Math.max(barre(), b.bas - jeu)
+    })
   }
 
   private rapetisser(): void {

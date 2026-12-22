@@ -2942,7 +2942,8 @@ Mesuré sur le lien ★ à 915 × 412 : les mots du casier, des fagots, des piqu
 
 - **La règle : à 915 × 412, un mot à lire fait 28 points de haut au moins** (du haut du « l » au bas du « p »). Sinon il se
   lit de près avant qu'on puisse répondre. `src/lisible.ts` mesure (`SEUIL`, `hauteurEcran`, `ecrits`) ; chaque robot le
-  vérifie avec `outils/lire-de-pres.cjs` (`await lisible(p, page, combien, 'le casier')`), qui échoue sous 28.
+  vérifie avec `outils/lire-de-pres.cjs` (`await lisible(p, page, combien, 'le casier')`), qui échoue sous 28, ou si un mot est
+  coupé par le bord de l'image ou caché par la barre.
 - **Commun : `src/choix-de-pres.ts`.** `Lecture` montre UN écrit ; `ChoixDePres` montre TOUS les mots d'un choix, là où ils
   sont : `ouvrir(mots, { cacher, avec, marges, duree, revenir })`, `touche(rayon)`, `fermer()`. La caméra se met de face,
   les personnages s'effacent, et si les mots restent trop petits ils grandissent TOUS du même facteur. Rien ne désigne la
@@ -2953,7 +2954,8 @@ Mesuré sur le lien ★ à 915 × 412 : les mots du casier, des fagots, des piqu
   le robot et note la plus grande hauteur de chaque texte du décor.
 - *Leçons* : un bras de poteau vu de dos ne se lit pas, tous les mots se posent du même côté ; une étiquette qui luit
   délave son encre (`emissiveMap`) ; les gros boutons ronds et la barre mangent les bords, d'où `marges` ; une aiguille ne
-  doit pas barrer le mot qu'elle montre.
+  doit pas barrer le mot qu'elle montre ; mesurer la hauteur ne suffit pas, un mot énorme peut sortir de l'image (« forêt », vu
+  seulement sur la capture) ; un écriteau agrandi déborde de la vue faite pour sa taille, on recadre pour lui.
 - *Laissé petit, ce n'est pas un défi* : le panneau du village (9 à 12 points) et les enseignes (8 à 9).
 - *Propre aux scènes* : le poteau et le baromètre se referment au toucher pour laisser voir la réaction de Plume ; au
   grenier, le morceau tenu se range à côté du cadre. Le plan de la nuit relève du lot CR3.

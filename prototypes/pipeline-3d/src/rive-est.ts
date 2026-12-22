@@ -456,7 +456,7 @@ function lireLesMots(sur: 'poteau' | 'station', enCours: string | null): Promise
   const mots = sur === 'poteau' ? bras.map((b) => ({ id: b.id, plaque: b.faces[cote] })) : motsStation
   return pres.ouvrir(mots, {
     cacher: [plume.racine], avec: sur === 'station' ? [M('aiguille').racine] : [], duree: 1.2 / VITE,
-    marges: { droite: $('#sacoche').hidden ? 24 : $('#sacoche').offsetWidth + 28, gauche: 24 },
+    marges: { droite: $('#sacoche').hidden ? 24 : $('#sacoche').offsetWidth + 28, gauche: 24, haut: 8, bas: 8 },
     // Une lettre choisie mais pas encore montrée : on peut la remettre dans la sacoche et revoir la clairière.
     revenir: enCours ? undefined : () => { choisie = null; sacoche(); vueDuCarrefour(); relancer?.() },
   })
