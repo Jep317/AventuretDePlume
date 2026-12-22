@@ -410,6 +410,10 @@ const dx = Math.min(x - (e.l / 100) * W, (e.r / 100) * W - x), dy = Math.min(y -
     soleil.target.position.copy(cible)
     soleil.position.copy(cible).add(new Vector3(-0.55, 1, 0.35).multiplyScalar(1300))
     R.render(scene, cam)
+    if (R.getContext().isContextLost()) {
+      moteur = null // le prochain essai repart d'un moteur neuf
+      throw new Error('carte graphique saturée')
+    }
     G.drawImage(R.domElement, 0, Math.round((y0 + BORD) * dpr))
   }
   scene.traverse((o) => (o as Mesh).geometry?.dispose())

@@ -2,7 +2,7 @@ import { AmbientLight, CanvasTexture, DirectionalLight, HemisphereLight, Mesh, M
 import type { CompanionId } from '../data/companions'
 import type { Mood } from '../components/Plume'
 import { Acteur } from './acteur'
-import { chargerCompagnon, teindre } from './chargement'
+import { chargerCompagnon, FINESSE, teindre } from './chargement'
 import { Effets } from './effets'
 import { N, reaction, VISAGE, type NomNumero } from './numeros'
 import { habiller } from './tenues'
@@ -22,6 +22,7 @@ export class Portrait {
   acteur: Acteur | null = null
   readonly effets = new Effets()
   private mort = false
+  private vu = false
   private cle = ''
   constructor(readonly canvas: HTMLCanvasElement, private etat: Etat, private readonly pret: (oui: boolean) => void) {
     void this.regler(etat)
@@ -44,7 +45,6 @@ export class Portrait {
         this.visage()
         if (neuf && this.attend) this.reagir()
         dessiner(this)
-        this.pret(true)
       } else if (this.acteur) {
         const b = this.acteur.b
         this.visage()
@@ -53,6 +53,12 @@ export class Portrait {
     } catch {
       if (!this.mort && this.cle === cle && !this.acteur) this.pret(false) // le dessin 2D reste
     }
+  }
+  /** Une première image est là : le canvas peut se montrer. */
+  montrer(): void {
+    if (this.vu) return
+    this.vu = true
+    this.pret(true)
   }
   private visage(): void {
     this.acteur!.humeur = VISAGE[this.etat.mood] ?? {}
@@ -83,6 +89,16 @@ export class Portrait {
 
 const portraits = new Set<Portrait>()
 let moteur: WebGLRenderer | null = null
+/** Moteurs perdus et non rendus : au-delà de trois, on garde la dernière image. */
+let perdus = 0
+/**
+ * Le moteur, ou null si la carte graphique vient de le reprendre (téléphone saturé, retour d'une autre application).
+ * Chaque canvas garde alors sa dernière image, au lieu de se vider, jusqu'à ce que le moteur revienne ou soit refait.
+ */
+function prendre(): WebGLRenderer | null {
+  moteur ??= preparer()
+  return moteur.getContext().isContextLost() ? null : moteur
+}
 const scene = new Scene()
 const camera = new PerspectiveCamera(18, 1, 0.5, 20)
 const doigt = { x: 0, y: 0, a: -1e9 }
@@ -91,11 +107,19 @@ const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function preparer(): WebGLRenderer {
   const r = new WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true })
+  r.domElement.addEventListener('webglcontextlost', () => {
+    setTimeout(() => {
+      if (moteur !== r || !r.getContext().isContextLost() || ++perdus > 3) return
+      r.dispose()
+      moteur = null
+    }, 2000)
+  })
   r.setPixelRatio(1)
   r.setClearColor(0, 0)
   r.shadowMap.enabled = true
   r.shadowMap.type = PCFSoftShadowMap
   r.localClippingEnabled = true
+  if (ombre) return r // la scène est déjà éclairée
   const cle = new DirectionalLight('#fff3df', 2.1)
   cle.position.set(-2, 4, 5)
   const contre = new DirectionalLight('#cfe4ff', 1.1)
@@ -121,13 +145,10 @@ function dessiner(p: Portrait): void {
   const a = p.acteur
   const L = p.canvas.clientWidth, H = p.canvas.clientHeight
   if (!a || !L || !H) return
-  moteur ??= preparer()
-  const dpr = Math.min(2, devicePixelRatio || 1)
+  const moteur = prendre()
+  if (!moteur) return
+  const dpr = Math.min(FINESSE, devicePixelRatio || 1)
   const l = Math.round(L * dpr), h = Math.round(H * dpr)
-  if (p.canvas.width !== l || p.canvas.height !== h) {
-    p.canvas.width = l
-    p.canvas.height = h
-  }
   const T = moteur.domElement
   if (T.width < l || T.height < h) moteur.setSize(Math.max(T.width, l), Math.max(T.height, h), false)
   // tout le cadre mesure CADRE.h fois le dessin ; les pieds sont à `bas` du dessin d'origine
@@ -149,27 +170,34 @@ function dessiner(p: Portrait): void {
   moteur.setScissorTest(true)
   moteur.render(scene, camera)
   scene.remove(a.racine, p.effets.groupe)
-  const g = p.canvas.getContext('2d')!
-  g.clearRect(0, 0, l, h)
-  g.drawImage(T, 0, T.height - h, l, h, 0, 0, l, h)
+  if (recopier(moteur, p.canvas, l, h)) p.montrer()
 }
 
-/** Dessine une autre scène avec le même moteur et la recopie dans son canvas (le ponton de la carte). */
-export function dessinerScene(canvas: HTMLCanvasElement, sc: Scene, cam: Camera, l: number, h: number): void {
-  moteur ??= preparer()
+/** Recopie l'image dans son canvas en un seul geste (jamais vide entre deux), sauf si le moteur vient d'être perdu. */
+function recopier(moteur: WebGLRenderer, canvas: HTMLCanvasElement, l: number, h: number): boolean {
+  if (moteur.getContext().isContextLost()) return false
   if (canvas.width !== l || canvas.height !== h) {
     canvas.width = l
     canvas.height = h
   }
+  const T = moteur.domElement
+  const g = canvas.getContext('2d')!
+  g.globalCompositeOperation = 'copy'
+  g.drawImage(T, 0, T.height - h, l, h, 0, 0, l, h)
+  return true
+}
+
+/** Dessine une autre scène avec le même moteur et la recopie dans son canvas (le ponton de la carte). Faux : pas d'image. */
+export function dessinerScene(canvas: HTMLCanvasElement, sc: Scene, cam: Camera, l: number, h: number): boolean {
+  const moteur = prendre()
+  if (!moteur) return false
   const T = moteur.domElement
   if (T.width < l || T.height < h) moteur.setSize(Math.max(T.width, l), Math.max(T.height, h), false)
   moteur.setViewport(0, 0, l, h)
   moteur.setScissor(0, 0, l, h)
   moteur.setScissorTest(true)
   moteur.render(sc, cam)
-  const g = canvas.getContext('2d')!
-  g.clearRect(0, 0, l, h)
-  g.drawImage(T, 0, T.height - h, l, h, 0, 0, l, h)
+  return recopier(moteur, canvas, l, h)
 }
 
 const regard = new Vector3()
