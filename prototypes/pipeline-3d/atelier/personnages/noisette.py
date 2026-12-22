@@ -5,8 +5,8 @@
 from personnages.rongeur import rongeur
 
 
-def decrire():
-    p = rongeur('noisette', 'Noisette', espece='ecureuil', gestes=('expliquer', 'hourra'), k=0.72, tete=1.05, sourire=0.8,
+def decrire(vrai=False):
+    p = rongeur('noisette', 'Noisette', vrai=vrai, espece='ecureuil', gestes=('expliquer', 'hourra'), k=0.72, tete=1.05, sourire=0.8,
                 sourcils=0.15, sourcil_haut=(0.006, 0.0), grands_yeux=1.05,
                 chapeau='lunettes_aviateur',
                 couleurs=dict(fur='#C8662E', furDark='#8E4220', cream='#F5E6CF', nose='#5A3424', pink='#C98F78', earIn='#E2957F',

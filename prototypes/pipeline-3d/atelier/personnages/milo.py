@@ -3,8 +3,8 @@
 from personnages.rongeur import rongeur
 
 
-def decrire():
-    return rongeur('milo', 'Milo', espece='souris', k=0.78, chapeau='casquette',
+def decrire(vrai=False):
+    return rongeur('milo', 'Milo', vrai=vrai, espece='souris', k=0.78, chapeau='casquette',
                    couleurs=dict(fur='#B5AAA0', furDark='#857A70', habit='#4A78C2', habitDeep='#F5E6A8', col='#F5E6A8',
                                  echarpe='#F2C542', echarpeDeep='#E0873A', chapeau='#4C9A5B', chapeauDeep='#357444'),
                    tenue=dict(genre='salopette', echarpe=True))

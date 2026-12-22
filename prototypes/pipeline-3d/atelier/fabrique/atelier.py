@@ -369,8 +369,14 @@ def fabriquer(o, out, base=None, mouvements=None):
         n0, vs, fs = 0, [], []
         for pc in lot:
             vs.append(pc['verts'])
-            fs.append(pc['faces'] + n0)
-            n0 += len(pc['verts'])
+            fc = pc['faces']
+            b = pc.get('bouche')
+            if b is not None and getattr(b, 'net', False):       # l'intérieur de la bouche : des points à lui, donc des îles à lui
+                dans = b.dedans(pc['verts'][fc].mean(axis=1))
+                vs.append(pc['verts'])
+                fc = fc + (len(pc['verts']) * dans)[:, None]
+            fs.append(fc + n0)
+            n0 += sum(len(x) for x in vs) - n0
         uv = deplier(scene, lot[0]['nom'], np.concatenate(vs), np.concatenate(fs), 66.0 if any(pc.get('qui') is not None for pc in lot) else o.depliage,
                      'CONCAVE' if o.genre == 'personnage' else 'AABB')   # serré pour un personnage (40 s), rapide pour le reste
         l0, l1 = lot[0]['f0'] * 3, lot[-1]['f1'] * 3
@@ -452,10 +458,14 @@ def fabriquer(o, out, base=None, mouvements=None):
     # 5a. Les retouches de forme : des clés de forme, que le jeu dose de 0 à 1.
     if o.retouches:
         ob.shape_key_add(name='Basis')
+        ferme_ = 1.0                                              # ce qui ne se déforme pas (o.raides : nom de forme -> largeur du fondu autour) : la truffe
+        for nom, large in getattr(o, 'raides', {}).items():
+            t = np.clip(o.part(nom).sdf(FERME) / large, 0, 1)
+            ferme_ = ferme_ * t * t * (3 - 2 * t)
         for nom, touches in o.retouches.items():
             D = np.zeros_like(FERME)
             for c, r, d, cote in touches:
-                k = np.clip(1 - (np.linalg.norm(FERME - c, axis=1) / r) ** 2, 0, 1) ** 2
+                k = np.clip(1 - (np.linalg.norm(FERME - c, axis=1) / r) ** 2, 0, 1) ** 2 * ferme_
                 if cote:
                     k = k * np.clip(COTE if cote == 'haut' else -COTE, 0, 1)
                 D += k[:, None] * d

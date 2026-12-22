@@ -22,6 +22,8 @@ PERSONNAGES = ['barnabe', 'plume', 'margot', 'ondine', 'rosalie', 'hector', 'cap
 
 
 def personnage(nom):
+    if nom.endswith('vrai') and not existe('personnages', nom):          # <nom>vrai : le même, avec une vraie bouche (essai, hors PERSONNAGES)
+        return importlib.import_module(f'personnages.{nom[:-4]}').decrire(vrai=True)
     return importlib.import_module(f'personnages.{nom}').decrire()
 
 

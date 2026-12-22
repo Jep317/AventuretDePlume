@@ -6,8 +6,8 @@
 from personnages.rongeur import rongeur
 
 
-def decrire():
-    p = rongeur('moka', 'Moka', espece='ecureuil', gestes=('applaudir', 'rire'), k=0.7, tete=1.06, sourire=0.7,
+def decrire(vrai=False):
+    p = rongeur('moka', 'Moka', vrai=vrai, espece='ecureuil', gestes=('applaudir', 'rire'), k=0.7, tete=1.06, sourire=0.7,
                 sourcils=0.3, grands_yeux=1.1,
                 chapeau='bandeau',
                 couleurs=dict(fur='#8A5A3C', furDark='#5E3B26', cream='#F2E2CC', nose='#3E2A20', pink='#BE8A74', earIn='#D99482',

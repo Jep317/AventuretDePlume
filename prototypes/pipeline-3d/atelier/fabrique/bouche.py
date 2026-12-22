@@ -27,11 +27,15 @@ class Bouche:
     nom, os, k, proxy, epouse, paint = 'bouche', 'head', 'x', None, False, None
 
     def __init__(self, formes, pivot, levre, largeur, ouverture=0.45, courbe=0.0, profondeur=0.07, pointu=0.6, arrondi=0.004, retrait=0.0,
-                 dents=None, langue=None, couleurs=None, pas=0.0025, delta=0.35, portee=1.0):
+                 dents=None, langue=None, couleurs=None, pas=0.0025, delta=0.35, portee=1.0, echelle=1.0, net=False):
         """formes : les formes fondues ensemble (décrites bouche fermée). pivot : la charnière.
         levre : un point de la ligne des lèvres, au milieu, sur la peau. largeur : demi-largeur de la bouche.
         ouverture : l'angle auquel elle est fabriquée ouverte. courbe : de combien la ligne monte aux coins
-        (en angle : un reste de sourire au repos). profondeur : jusqu'où le vide entre, au milieu."""
+        (en angle : un reste de sourire au repos). profondeur : jusqu'où le vide entre, au milieu.
+        echelle : la taille de la tête par rapport à celle de Barnabé (1) : les épaisseurs écrites ici en mètres la suivent.
+        net : l'intérieur se déplie à part de la peau (sinon ils peuvent se partager un bout d'image : une tache sombre à la
+        commissure), et la langue est peinte d'après sa place au sol (bord lisse)."""
+        self.e, self.net = echelle, net
         self.formes = list(formes)
         self.pivot, self.levre = np.asarray(pivot, float), np.asarray(levre, float)
         self.w, self.theta, self.courbe, self.prof, self.q, self.k_arr = largeur, ouverture, courbe, profondeur, pointu, arrondi
@@ -81,7 +85,7 @@ class Bouche:
         t = self.large(x)
         surf = np.interp(x, self._xs, self._surf)
         fond = surf - self.prof * (0.4 + 0.6 * t)
-        return self.theta * t * _lisse((rho - fond) / 0.02)
+        return self.theta * t * _lisse((rho - fond) / (0.02 * self.e))
 
     def tourne(self, u, A, t):
         """De combien un point fermé, à l'angle u sous la ligne, descend quand la bouche s'ouvre en grand."""
@@ -126,21 +130,21 @@ class Bouche:
         b = self.toit(x)                                          # la profondeur derrière la lèvre, mesurée sur la ligne des lèvres
         prof = -self.ferme(np.stack([x, self.pivot[1] + rho * np.sin(b), self.pivot[2] + rho * np.cos(b)], axis=1))
         # > 0 dans le vide ; là où le vide ferait moins de 8 mm de haut (commissures, fond), il n'y en a pas
-        creux = np.minimum(u, A - u) * rho - np.maximum(0.0, 0.004 - A * rho * 0.5)
+        creux = np.minimum(u, A - u) * rho - np.maximum(0.0, 0.004 * self.e - A * rho * 0.5)
         return dict(x=x, rho=rho, A=A, u=u, C=C, w=w, bas=bas, peau=peau, creux=creux, t=self.large(x), prof=prof)
 
     def _dents(self, d):
         """Les dents du haut : une bande qui pend du toit, juste derrière la lèvre."""
         if self.dents is None:
             return np.full(len(d['x']), 1.0)
-        k = self.dents
+        k, e = self.dents, self.e
         haut = k.get('hauteur', 0.009) * np.sqrt(np.clip(1 - (d['x'] / (k.get('large', 0.8) * self.w)) ** 2, 0, 1))
         prof = d['prof']
         bande = np.abs(prof - k.get('recul', 0.011)) - k.get('epais', 0.005)
-        f = np.maximum.reduce([d['u'] * d['rho'] - haut, -d['u'] * d['rho'] - 0.004, 0.002 - haut, bande])
+        f = np.maximum.reduce([d['u'] * d['rho'] - haut, -d['u'] * d['rho'] - 0.004 * e, 0.002 * e - haut, bande])
         if k.get('bas'):                                          # les dents du bas : elles montent du plancher
             v, hb = (d['A'] - d['u']) * d['rho'], haut * k['bas'] / k.get('hauteur', 0.009)
-            f = np.minimum(f, np.maximum.reduce([v - hb, -v - 0.004, 0.002 - hb, bande]))
+            f = np.minimum(f, np.maximum.reduce([v - hb, -v - 0.004 * e, 0.002 * e - hb, bande]))
         return f
 
     def _langue(self, d):
@@ -148,9 +152,9 @@ class Bouche:
             return np.full(len(d['x']), 1.0)
         k = self.langue
         prof = d['prof']
-        bosse = k.get('hauteur', 0.013) * np.clip(1 - (d['x'] / (k.get('large', 0.55) * self.w)) ** 2, 0, 1) * _lisse((prof - k.get('recul', 0.012)) / 0.012)
+        bosse = k.get('hauteur', 0.013) * np.clip(1 - (d['x'] / (k.get('large', 0.55) * self.w)) ** 2, 0, 1) * _lisse((prof - k.get('recul', 0.012)) / (0.012 * self.e))
         v = (d['A'] - d['u']) * d['rho']                          # hauteur au-dessus du plancher
-        return np.maximum.reduce([v - bosse, -v - 0.004, 0.002 - bosse])
+        return np.maximum.reduce([v - bosse, -v - 0.004 * self.e, 0.002 * self.e - bosse])
 
     def sdf(self, P):
         """La peau bouche OUVERTE (négatif dedans)."""
@@ -162,8 +166,8 @@ class Bouche:
     def mesh(self):
         from skimage import measure
         pts = np.concatenate([p.mesh()[0] for p in self.formes])
-        lo, hi = pts.min(axis=0) - 0.012, pts.max(axis=0) + 0.012
-        lo[1] -= 0.03                                             # la mâchoire descend
+        lo, hi = pts.min(axis=0) - 0.012 * self.e, pts.max(axis=0) + 0.012 * self.e
+        lo[1] -= 0.03 * self.e                                             # la mâchoire descend
         n = np.ceil((hi - lo) / self.pas).astype(int) + 1
         xs, ys, zs = (lo[i] + self.pas * np.arange(n[i]) for i in range(3))
         F = np.empty(tuple(n), np.float32)
@@ -177,29 +181,41 @@ class Bouche:
     # ── la peinture ─────────────────────────────────────────────────────────────
     def color(self, P):
         d = self._dedans(P)
-        C = d['C']
+        C, e = d['C'], self.e
         qui = np.argmin(np.stack([p.sdf(C) for p in self.formes], axis=1), axis=1)
         col = np.zeros((len(P), 3))
         for i, p in enumerate(self.formes):
             k = qui == i
             if k.any():
                 col[k] = p.color(C[k])
-        pres = d['creux'] > -0.003                                # dans le vide ou à son bord
-        dans = pres & (d['peau'] < -self.K.get('trait', 0.0022))
+        pres = d['creux'] > -0.003 * e                                # dans le vide ou à son bord
+        dans = pres & (d['peau'] < -self.K.get('trait', 0.0022 * e))
         col[dans] = self.K.get('bouche', np.array([0.36, 0.15, 0.16]))
         if 'levre' in self.K:                                     # le bord des lèvres : un trait sobre, pas un rouge à lèvres
-            col[dans & (d['peau'] > -self.K.get('bord', 0.006))] = self.K['levre']
-        if self.langue is not None:
-            col[dans & (self._langue(d) < 0.002) & ((d['A'] - d['u']) * d['rho'] > 0.0015)] = self.K.get('langue', np.array([0.93, 0.47, 0.5]))
+            col[dans & (d['peau'] > -self.K.get('bord', 0.006 * e))] = self.K['levre']
+        if self.langue is not None and self.net:
+            k = self.langue
+            bosse = k.get('hauteur', 0.013) * np.clip(1 - (d['x'] / (k.get('large', 0.55) * self.w)) ** 2, 0, 1) * _lisse((d['prof'] - k.get('recul', 0.012)) / (0.012 * e))
+            col[dans & (bosse > 0.003 * e) & ((d['A'] - d['u']) * d['rho'] < bosse + 0.004 * e)] = self.K.get('langue', np.array([0.93, 0.47, 0.5]))
+        elif self.langue is not None:
+            col[dans & (self._langue(d) < 0.002 * e) & ((d['A'] - d['u']) * d['rho'] > 0.0015 * e)] = self.K.get('langue', np.array([0.93, 0.47, 0.5]))
         if self.dents is not None:
-            col[pres & (self._dents(d) < 0.0018)] = self.K.get('dents', np.array([1.0, 0.98, 0.93]))
+            blanc, dent = self.K.get('dents', np.array([1.0, 0.98, 0.93])), pres & (self._dents(d) < 0.0018 * e)
+            col[dent] = blanc
+            if self.dents.get('fente'):                           # le trait entre les deux incisives d'un rongeur (sa demi-largeur)
+                col[dent & (np.abs(d['x']) < self.dents['fente'])] = np.asarray(blanc) * 0.62
         return col
+
+    def dedans(self, P):
+        """L'intérieur de la bouche (points bouche ouverte) : ce qui se déplie à part de la peau."""
+        d = self._dedans(P)
+        return (d['creux'] > -0.003 * self.e) & (d['peau'] < -0.0015 * self.e)
 
     # ── le modèle fermé ─────────────────────────────────────────────────────────
     def fin(self, P):
         """Là où la peau garde tous ses points : les lèvres et le tour de la bouche, pas le fond."""
         C = self.refermer(P)[0]
-        return (np.linalg.norm((P - self.levre) * [1, 1, 0.8], axis=1) < self.w * 1.3) & (self.ferme(C) > -0.012)
+        return (np.linalg.norm((P - self.levre) * [1, 1, 0.8], axis=1) < self.w * 1.3) & (self.ferme(C) > -0.012 * self.e)
 
     def souder(self, verts):
         """Referme la bouche : rend (points fermés, poids sur la mâchoire, côté bas ?, 1 au milieu de la bouche)."""
