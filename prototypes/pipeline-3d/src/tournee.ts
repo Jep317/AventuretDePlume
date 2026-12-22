@@ -23,7 +23,7 @@
 // les habitants de la tournée ne sont pas encore là (lots F, G).
 // « Le choix du soir » : le moteur va jusqu'au choix de la fin du prologue (à la poste) ; les deux options sont dans
 // l'image (la porte pour se promener, la fenêtre et sa lune pour aller dormir).
-import { Box3, BoxGeometry, Color, DirectionalLight, Fog, Group, Matrix4, Mesh, MeshStandardMaterial, CircleGeometry, Raycaster, Vector2, Vector3, type Object3D } from 'three'
+import { Box3, BoxGeometry, Color, DirectionalLight, Euler, Quaternion, Fog, Group, Matrix4, Mesh, MeshStandardMaterial, CircleGeometry, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, leave, listActions, play, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
 import { casesOf, issueAt, type Geste } from '../../../src/adventure/noyau/gestes'
@@ -46,6 +46,7 @@ import { Sautiller, VIF, Vivant, vivre } from './vie'
 import { Masque } from './masque'
 import { Voix } from './voix'
 import { PassageMargot } from './passage-margot'
+import { remplirSacoche } from './sacoche'
 import './page.css'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
 import './tri.css'
@@ -55,7 +56,9 @@ import './arrivee.css'
 const GLB = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien}.glb', '../modele/barnabe/{barnabe,platre}.glb', '../modele/plume/{plume,sacoche,casquette}.glb', '../modele/margot/margot.glb', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.glb', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const PNG = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien}.png', '../modele/barnabe/{barnabe,platre}.png', '../modele/plume/{plume,sacoche,casquette}.png', '../modele/margot/margot.png', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.png', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien}.json', '../modele/barnabe/{barnabe,platre}.json', '../modele/plume/{plume,sacoche,casquette}.json', '../modele/margot/margot.json', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.json', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
-const DECLS = import.meta.glob('../scene/*.lieu.json', { import: 'default', eager: true }) as Record<string, unknown>
+// Le ponton du port : la tournée garde son ponton provisoire, dans le décor du quai (scene/tournee/ponton.lieu.json) ;
+// le vrai ponton du lot RP (scene/ponton.lieu.json) est monté par la page du bateau (bateau.html, lot JE).
+const DECLS = import.meta.glob(['../scene/*.lieu.json', '!../scene/ponton.lieu.json', '../scene/tournee/*.lieu.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const FICHIERS_DECOR = import.meta.glob('../scene/{place,rue,boulangerie,quai,poste}.decor.json', { import: 'default', eager: true }) as Record<string, unknown>
 const fichierDecor = (nom: string) => FICHIERS_DECOR[`../scene/${nom}.decor.json`]
 // Un lieu : son fichier (vue, place de Plume, chemins), et ce que son décor dit qui se touche (ses sorties, lot H).
@@ -154,7 +157,7 @@ function ranger(T: Tableau, g: Group): void {
 const parNom = (T: Tableau, poses: Pose[]) => (nom: string): ObjetLieu | undefined => {
   if (nom.startsWith('perso:')) { const p = T.persos.get(nom.slice(6)); return p && { racine: p.racine } }
   const o = T.meubles.get(nom) ?? T.objets.get(nom) ?? poses.find((p) => p.d.objet === nom)?.o
-  return o && { racine: o.racine, zones: o.fiche.zones }
+  return o && { racine: o.racine, zones: o.fiche.zones, places: o.fiche.places }
 }
 /** Les habitants du lieu (ceux qui sont fabriqués), à leur place. */
 const habitants = (cle: string) => (HABITANTS[cle] ?? []).filter((h) => fabrique(h.id)).map((h) => ({ ...h, modele: h.id }))
@@ -421,23 +424,12 @@ $('#longer-d').onclick = () => { if (presX !== null) longer(presX + 2.3) }
 
 // ─── La sacoche (en bas) : les lettres à donner ; on en choisit une, puis on touche à qui la donner ───────────
 function sacoche(): void {
-  const el = $('#sacoche')
-  const lettres = etat.sacoche.filter((o) => o.startsWith('lettre'))
-  el.hidden = !lettres.length
-  el.replaceChildren(...lettres.map((l) => {
-    const b = document.createElement('button')
-    b.className = 'enveloppe' + (l === choisie ? ' choisie' : '')
-    b.dataset.lettre = l
-    // Le nom sur l'enveloppe, en lettres attachées (les fiches ne l'écrivent que pour les lettres de la rue).
-    const nom = textToShow(H, etat, 'nom-sur-enveloppe', VERSION, l)?.texte
-    b.innerHTML = nom ? `<span class="attachee">${nom.replace(/</g, '&lt;')}</span>` : '<span>✉️</span>'
-    b.onclick = () => {
-      choisie = choisie === l ? null : l
-      if (pret) montrerTout()
-      else sacoche()
-    }
-    return b
-  }))
+  // Le nom sur l'enveloppe, en lettres attachées (les fiches ne l'écrivent que pour les lettres de la rue).
+  remplirSacoche($('#sacoche'), etat.sacoche.filter((o) => o.startsWith('lettre')), choisie, (l) => textToShow(H, etat, 'nom-sur-enveloppe', VERSION, l)?.texte, (l) => {
+    choisie = choisie === l ? null : l
+    if (pret) montrerTout()
+    else sacoche()
+  })
 }
 
 // ─── Le mot de Margot (et toute lecture) : l'enfant lit, puis touche le bouton vert ───────────────────────────
@@ -590,13 +582,22 @@ async function allerVers(n: number, t: Touchable, recul = 0.45): Promise<void> {
     const r = decor!.objet(o)?.racine
     return r && new Box3().setFromObject(r).getCenter(new Vector3()).setY(0).distanceTo(depart0) < 1.6 ? pts.map(sol).reverse() : []
   })
-  const but = nom ? devant(decor!.objet(nom), recul, aller.at(-1)) : null
+  // Une place « plume » que l'atelier a déclarée sur l'objet (devant la fenêtre de la boulangerie) : Plume s'y tient,
+  // au sol, tournée comme la place le dit. Sans elle, devant le centre de l'objet : sur une façade, ce centre est dans
+  // la maison, et Plume entrait dans la vitrine (Jérémie, 21/12).
+  const ol = nom ? decor!.objet(nom) : undefined
+  const pl = ol?.places?.plume
+  const but = pl ? ol!.racine.localToWorld(new Vector3(pl.en[0], 0, pl.en[1])).setY(0) : nom ? devant(ol, recul, aller.at(-1)) : null
   if (!but) return
-  if (depart0.distanceTo(but) < 0.1) return
+  const tourne = () => {
+    if (pl) { lacet = new Euler().setFromQuaternion(ol!.racine.getWorldQuaternion(new Quaternion()), 'YXZ').y + pl.lacet; return }
+    const c = ol!.racine.getWorldPosition(new Vector3())
+    lacet = Math.atan2(c.x - but.x, c.z - but.z)
+  }
+  if (depart0.distanceTo(but) < 0.1) return tourne()
   await sautiller(jalonner([depart0, ...retour, ...aller, but], decor!.interieur ? 0.36 : 0.45))
   encore(n)
-  const c = decor!.objet(nom!)!.racine.getWorldPosition(new Vector3())
-  lacet = Math.atan2(c.x - but.x, c.z - but.z)
+  tourne()
 }
 /** Un petit vol (le tilleul) : Plume monte jusqu'à `haut` (m), bat des ailes, redescend. */
 let vol: { t: number; duree: number; haut: number; tenir: () => void; enHaut?: () => void } | null = null
@@ -826,7 +827,9 @@ async function matin(n: number, id: string): Promise<void> {
   encore(n)
   await fondu(1)
   encore(n)
-  if (id !== 'dormir') { etat = aller(etat, { type: 'aller', vers: 'village.place' }); etat = aller(etat, { type: 'dormir' }) }
+  // Le choix se fait à la poste : le moteur passe sur la place ; « se promener » finit aussi par une nuit à l'auberge.
+  if (etat.lieu !== 'village.place') etat = aller(etat, { type: 'aller', vers: 'village.place' })
+  if (id !== 'dormir') etat = aller(etat, { type: 'dormir' })
   noter(`(nuit) jour ${etat.jour}, ${etat.moment}`)
   interMatin.textContent = 'Le lendemain matin…'
   interMatin.hidden = false
@@ -1019,6 +1022,8 @@ window.tournee = {
   lueurs: () => { let n = 0, v = 0; R.monde.traverse((o) => { const m = (o as Mesh).material as { blending?: number; opacity?: number } | undefined; if (m?.blending === 2) { n++; let p: typeof o | null = o, vis = true; while (p) { vis &&= p.visible; p = p.parent } if (vis) v++ } }); return { n, v } },
   avancer: (s: number, pas = 1 / 30) => { for (let t = 0; t < s; t += pas) image(pas); R.renderer.render(R.monde, R.camera) },
   rendre: () => R.renderer.render(R.monde, R.camera),
+  // Pour juger un lieu à l'œil (vue de haut, de côté) : la caméra posée ailleurs, une image (la page figée d'abord).
+  regarder: (px: number, py: number, pz: number, tx: number, ty: number, tz: number) => { R.camera.position.set(px, py, pz); R.camera.lookAt(tx, ty, tz); R.camera.updateMatrixWorld(); R.renderer.render(R.monde, R.camera) },
   ouEst: (nom: string) => { const o = decor?.objet(nom)?.racine; if (!o) return null; const p = o.getWorldPosition(new Vector3()); return { x: p.x, y: p.y, z: p.z, parent: o.parent?.name ?? o.parent?.type, visible: o.visible } },
 
 }

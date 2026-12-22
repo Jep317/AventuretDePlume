@@ -91,4 +91,17 @@ export const MOTS_D_ACTION: Record<string, Decoupage> = {
   dessus: 'd e ss u muet-s',
   entre: 'en t r muet-e',
   devant: 'd e v an muet-t',
+  // Rive est (lot RM, 21/12) : les bras du poteau, les mots du baromètre, le mot du professeur.
+  alpage: 'a l p a g-doux muet-e',
+  montagne: 'm on t a gn muet-e',
+  observatoire: 'o b s e-ouvert r v a t oi r muet-e',
+  tempête: 't em p e-circ t muet-e',
+  pluie: 'p l ui muet-e',
+  variable: 'v a r i a b l muet-e',
+  beau: 'b eau',
+  Margot: 'm a r g-dur o muet-t',
+  // Nuit de tempête (lot TM, 21/12) : les deux mots d'Augustin et de Firmin.
+  eau: 'eau',
+  coule: 'c-k ou l muet-e',
+  reste: 'r e-ouvert s t muet-e',
 }

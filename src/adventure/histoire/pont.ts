@@ -527,6 +527,8 @@ export const MOMENTS_PONT: Moment[] = [
     si: { fait: 'galerie.corde-guide', vaut: 'absente' },
     pas: [
       { t: 'temps', montre: 'Plume s’approche de l’ouverture noire, recule d’un pas ; elle hésite' },
+      // Lot RM (Jérémie, 21/12 21 h 56) : sans Mamie, Plume et sa mascotte n'osent pas entrer. À relire en jeu (RM).
+      { t: 'dit', qui: 'plume', texte: 'Il fait trop noir… Je n’ose pas y aller toute seule.', cle: 'RD1' },
       { t: 'temps', montre: 'une inscription gravée à côté d’une vieille cloche' },
       { t: 'defi', defi: 'inscription-de-la-cloche' },
       {
@@ -551,9 +553,9 @@ export const MOMENTS_PONT: Moment[] = [
     si: { fait: 'galerie.corde-guide', vaut: 'absente' },
     pas: [
       { t: 'temps', si: { avec: 'mamie-berenice' }, montre: 'il fait tout noir ; Mamie tient Plume par l’aile, avance en tâtant la paroi et déroule la corde' },
-      { t: 'temps', si: { non: { avec: 'mamie-berenice' } }, montre: 'le compagnon éclaire la galerie ; Plume déroule la corde elle-même' },
+      // ACCROCHE (plus tard) : un compagnon qui éclaire la galerie, Plume déroule la corde elle-même.
       { t: 'temps', montre: 'à un carrefour, deux plaques gravées' },
-      { t: 'dit', si: { avec: 'mamie-berenice' }, qui: 'mamie-berenice', texte: 'Lis-moi les plaques, je n’ai pas mes lunettes.' },
+      { t: 'dit', qui: 'mamie-berenice', texte: 'Lis-moi les plaques, je n’ai pas mes lunettes.' },
       { t: 'temps', montre: 'Mamie dit où elle veut aller : « Il faut sortir. » (versions courte et moyenne) ; « Je veux aller là où il y a des arbres. » (version longue)' },
       { t: 'defi', defi: 'plaques-du-carrefour' },
       {

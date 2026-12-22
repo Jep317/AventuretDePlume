@@ -11,11 +11,13 @@ import { plaque, poser } from './etiquette'
 import { octets, rendu } from './rendu'
 import { Releve, Tableau, type DefTableau, type Ressources } from './tableau'
 import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, placer as placerDecor } from './decor'
+import { Lanterne } from './lanterne'
+import { Meteo, TEMPS } from './meteo'
 import './page.css'
 
-const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette,lettre}.glb', '../modele/objets/{quai,ile}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette,lettre}.png', '../modele/objets/{quai,ile}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette,lettre}.json', '../modele/objets/{quai,ile}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette,lettre,grenier_lanterne}.glb', '../modele/objets/{quai,ile}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette,lettre,grenier_lanterne}.png', '../modele/objets/{quai,ile}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette,lettre,grenier_lanterne}.json', '../modele/objets/{quai,ile}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const DEF = (await import('../scene/quai.json')).default as unknown as DefTableau
 // Le décor autour de la zone de jeu (scene/quai.decor.json) : des meubles de plus, jamais surveillés
 // (aucun volume de contrôle). Ceux marqués « scene: mer » sont pour l'ouverture en mer.
@@ -23,7 +25,7 @@ const DECOR = lireDecor((await import('../scene/quai.decor.json')).default)
 const avant = DEF.meubles.length
 DEF.meubles = ajouterDecor(DEF, DECOR).meubles
 // Au bout du quai, la lettre prise dans le grand filet (tableau T5) : le filet déclare où (fiche.accroches).
-DEF.objets = [...DEF.objets, { id: 'lettre_filet', objet: 'lettre', en: [0, 0] }]
+DEF.objets = [...DEF.objets, { id: 'lettre_filet', objet: 'lettre', en: [0, 0] }, { id: 'lanterne', objet: 'grenier_lanterne', en: [0, 0] }]
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const params = new URLSearchParams(location.hash.slice(1))
@@ -47,6 +49,15 @@ const quaiSeul = [...T.meubles.values()].slice(0, avant)
 const plume = T.persos.get('plume')!
 const bateau = T.meubles.get('bateau')!
 const lettre = T.objets.get('lettre')!
+
+// ─── Le temps qu'il fait (src/meteo.ts, lot TA) : #temps=nuit, tempete, matin… ; la lanterne de Plume la nuit ─────
+const meteo = new Meteo(R, { cap: -0.5 })
+meteo.plierDecor(decors)
+const lanterne = new Lanterne(T.objets.get('lanterne')!)
+lanterne.porter(plume)
+R.monde.add(lanterne.lumiere.lumiere)
+meteo.regler((params.get('temps') ?? 'jour') as 'jour', true)
+let tAvant = 0
 
 // ─── Le bout du quai : la lettre accrochée au filet, à la place que le filet déclare ─────────────
 const filet = decors.find((x) => x.d.objet === 'quai_filet_lettre')!.o
@@ -149,9 +160,18 @@ function cadrer(nom: string): void {
 const fond = bateau.position.y
 function poser_(t: number): void {
   plume.mouvoir(t)
-  bateau.position.y = fond + Math.sin(t * 1.3) * 0.008
-  bateau.racine.rotation.x = Math.sin(t * 0.9) * 0.012
-  animerDecor(decors, t)        // le décor vit un peu : ce qui flotte tangue, les mouettes tournent au loin
+  meteo.avancer(t)
+  // le bateau tangue, beaucoup plus par gros temps
+  const houle = 1 + 6 * meteo.souffle
+  bateau.position.y = fond + Math.sin(t * (1.3 + meteo.souffle)) * 0.008 * houle
+  bateau.racine.rotation.x = Math.sin(t * (0.9 + meteo.souffle)) * 0.012 * houle
+  bateau.racine.rotation.z = Math.sin(t * 0.7 + 1) * 0.01 * (houle - 1)
+  animerDecor(decors, t, undefined, Math.min(1, meteo.souffle))        // le décor vit un peu : ce qui flotte tangue, les mouettes tournent au loin
+  for (const x of decors) if (x.d.objet === 'quai_mouette_loin') x.o.racine.visible = !enMer && meteo.actuel.nuit < 0.5 && meteo.actuel.pluie < 0.3
+  lanterne.o.racine.visible = meteo.actuel.nuit > 0.3 && plume.racine.visible
+  lanterne.lumiere.allumee = lanterne.o.racine.visible
+  lanterne.avancer(t, Math.min(0.1, Math.max(0, t - tAvant)), meteo)
+  tAvant = t
   if (volumes.visible) montrerVolumes()
 }
 
@@ -171,6 +191,9 @@ $('#mesures').innerHTML = `
   ${['quai', 'caisses', 'bateau_loutres', 'lettre_violette', 'lettre', ...new Set(DECOR.map((d) => d.objet))].map(ligne).join('')}</table>
   <p>Plume (épaule à 0,48 m) est là pour l'échelle. Le texte de la lettre vient des fiches (défi lettre-violette-1), rien n'est peint.</p>`
 
+const tempsBoutons = () => document.querySelectorAll<HTMLButtonElement>('[data-temps]').forEach((b) => b.classList.toggle('actif', Object.entries(meteo.cible).every(([k, v]) => TEMPS[b.dataset.temps!][k as 'nuit'] === v)))
+document.querySelectorAll<HTMLButtonElement>('[data-temps]').forEach((b) => (b.onclick = () => { meteo.regler(b.dataset.temps as 'jour'); tempsBoutons() }))
+tempsBoutons()
 ecrire()
 mer(false)
 cadrer(params.get('vue') ?? 'large')
@@ -187,4 +210,6 @@ window.essai = {
   camera(px: number, py: number, pz: number, tx: number, ty: number, tz: number) { R.cadrer([px, py, pz, tx, ty, tz]); R.renderer.render(R.monde, R.camera) },
   option(o: string, on: boolean) { if (o === 'volumes') { volumes.visible = on; poser_(0) } },
   regler() {},
+  /** Le temps tout de suite (captures) ; `foudre` : un éclair à la prochaine image. */
+  temps(nom: string, foudre = false) { meteo.regler(nom as 'jour', true); if (foudre) meteo.foudre(); tempsBoutons() },
 }

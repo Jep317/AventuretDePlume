@@ -1,0 +1,1 @@
+{"id":"port_remise_toit","nom":"Le toit de la remise","genre":"objet","images":{"":"port_remise_toit.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":78,"triangles":120,"os":0,"image":[256,256],"formes":9,"blender":"5.3.1","glb":9336,"png":4646,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.552}}

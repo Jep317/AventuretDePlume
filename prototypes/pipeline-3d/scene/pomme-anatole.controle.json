@@ -1,0 +1,134 @@
+{
+ "nom": "Le professeur Anatole prend la pomme sur la table basse, la regarde, la repose",
+ "images": 696,
+ "points": 58264,
+ "traversees": 0,
+ "endroits": [],
+ "pliures": [
+  {
+   "quoi": "pliure (chest) × head.tete",
+   "max": 0.0341855784683584,
+   "duree": 9.466666666666667,
+   "quand": 6.05
+  },
+  {
+   "quoi": "pliure (chest) × head.machoire",
+   "max": 0.022947492611962828,
+   "duree": 8.833333333333334,
+   "quand": 6.05
+  },
+  {
+   "quoi": "pliure (head) × chest.buste",
+   "max": 0.022614809017025162,
+   "duree": 9.4,
+   "quand": 6.033333333333333
+  },
+  {
+   "quoi": "pliure (upperArmR) × foreArmR.avantbrasR",
+   "max": 0.02168806666727427,
+   "duree": 1.1333333333333333,
+   "quand": 9.866666666666667
+  },
+  {
+   "quoi": "pliure (foreArmR) × upperArmR.brasR",
+   "max": 0.019812982658237468,
+   "duree": 1.0666666666666667,
+   "quand": 9.866666666666667
+  },
+  {
+   "quoi": "pliure (chest) × head.museau",
+   "max": 0.018519451547715896,
+   "duree": 8.966666666666667,
+   "quand": 6.033333333333333
+  },
+  {
+   "quoi": "pliure (chest) × upperArmR.brasR",
+   "max": 0.017742133596351073,
+   "duree": 4.883333333333333,
+   "quand": 4.383333333333334
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.paumeR",
+   "max": 0.015311342806601295,
+   "duree": 8.266666666666666,
+   "quand": 9.716666666666667
+  },
+  {
+   "quoi": "pliure (upperArmR) × chest.buste",
+   "max": 0.013540805936943725,
+   "duree": 4.416666666666667,
+   "quand": 4.383333333333334
+  },
+  {
+   "quoi": "pliure (handR) × foreArmR.avantbrasR",
+   "max": 0.012015010062670556,
+   "duree": 8.049999999999999,
+   "quand": 9.716666666666667
+  },
+  {
+   "quoi": "pliure (thighR) × hips.ventre",
+   "max": 0.005739457441850711,
+   "duree": 4.25,
+   "quand": 2.3
+  },
+  {
+   "quoi": "pliure (thighL) × hips.ventre",
+   "max": 0.005503781477005916,
+   "duree": 4.133333333333333,
+   "quand": 2.3
+  }
+ ],
+ "prise": 0.000004601259235279224,
+ "glisse": 4.1238630282641694e-7,
+ "horsPortee": 0,
+ "poignet": 0.9840061698695707,
+ "choix": {
+  "plan": {
+   "elev": 0.87,
+   "azim": 0,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0,
+   "tete": 1,
+   "montre": 0
+  },
+  "penche": 0.5499999999999999,
+  "fermeture": {
+   "doigts": [
+    0.2800000000000001,
+    0.7100000000000004,
+    0.8800000000000006
+   ],
+   "pouce": 1.0000000000000007
+  },
+  "ecartPaume": 0.05224,
+  "portee": 0.92602827607329
+ },
+ "recherche": {
+  "plan": {
+   "elev": 0.87,
+   "azim": 0,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0,
+   "tete": 1,
+   "montre": 0
+  },
+  "trouve": true,
+  "essayes": 1,
+  "tours": 0,
+  "secondes": 39.2,
+  "reste": []
+ },
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.006339979943300181,
+ "secondes": 72.8,
+ "propre": true
+}

@@ -1,0 +1,81 @@
+// La nuit de tempête jouée (lot TJ, 21/12) : la partie que la page fabrique pour commencer la nuit, selon la voie du pont.
+// Même recette que les tests du moteur (src/adventure/histoire/tempete.test.ts) : une vraie partie jusqu'au pont (le
+// prologue, la tournée), puis la voie A jouée (la notice, cinq planches) ou les grottes avec Mamie (la dispute reste
+// ouverte : « aucune ») ; B et la passe sont posées à la main sur la partie par les grottes, comme dans les tests.
+// Le soir à la halte, le baromètre lu : la partie rendue s'arrête juste avant le retour à la poste (la page le montre).
+// Chaque page qui commence après la nuit (la réconciliation à la rive ouest) peut partir de `partieDeNuit` aussi.
+import { begin, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
+import { newGame } from '../../../src/adventure/noyau/etat'
+import { search } from '../../../src/adventure/noyau/explorer'
+import type { Action, Contexte, Etat } from '../../../src/adventure/noyau/types'
+import { AVENTURE } from '../../../src/adventure/histoire'
+
+/** Toute l'histoire (la rive est et les grottes sont de la tranche 3). */
+export const H = AVENTURE
+export const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
+
+/** Les voies du pont, comme la page les nomme (#voie=) : A, B, passe, aucune (C, D, E : la dispute reste ouverte). */
+export type VoieNuit = 'A' | 'B' | 'passe' | 'aucune'
+export const VOIES: Record<VoieNuit, string> = { A: 'augustin', B: 'firmin', passe: 'partagee', aucune: 'aucune' }
+
+const enAttente = (e: Etat) => { const w = waiting(H, e, ctx); return !!w && !['geste', 'choix'].includes(w.pas.t) }
+/** Avance tant que le moteur n'attend pas l'enfant (sans rien montrer). */
+export function filer(e: Etat): Etat { while (enAttente(e)) e = step(H, e, ctx); return e }
+export function jouerMoment(e: Etat, moment: string): Etat {
+  const a = listActions(H, e, ctx).find((x) => x.type === 'jouer' && x.moment === moment)
+  if (!a) throw new Error(`Le moteur ne propose pas « ${moment} »`)
+  return begin(H, e, ctx, a)
+}
+const aller = (e: Etat, ...vers: string[]) => { for (const v of vers) e = filer(begin(H, e, ctx, { type: 'aller', vers: v })); return e }
+const geste = (e: Etat, issue: string) => filer(step(H, e, ctx, issue))
+
+function auPont(): Etat {
+  let e = start(H, newGame(H, 'owl', 7), ctx)
+  for (const a of search(H, ctx, { depuis: e, but: (x) => x.faits.prologue === 'fini', jourMax: 2 }) ?? []) e = play(H, e, ctx, a)
+  if (e.lieu !== 'village.place') e = play(H, e, ctx, { type: 'aller', vers: 'village.place' })
+  return aller(e, 'riviere.rive-ouest')
+}
+
+/** La partie au début de la nuit : le baromètre vient d'annoncer la tempête, le retour à la poste va commencer. */
+export function partieDeNuit(voie: VoieNuit): Etat {
+  const base = auPont()
+  let e: Etat
+  if (voie === 'A') {
+    e = filer(jouerMoment(base, 'lire-la-notice'))
+    for (let i = 0; i < 5; i++) e = geste(filer(jouerMoment(geste(filer(jouerMoment(e, 'prendre-une-planche')), 'prise'), 'poser-une-planche')), 'bonne')
+  } else {
+    e = aller(base, 'grottes.entree')
+    e = geste(filer(jouerMoment(e, 'entree-des-grottes')), 'trois')
+    e = geste(filer(jouerMoment(aller(e, 'grottes.galerie'), 'la-galerie')), 'sortie')
+  }
+  if (e.lieu !== 'riviere.rive-est') e = aller(e, 'riviere.rive-est')
+  while (e.moment !== 'soir') e = filer(play(H, e, ctx, { type: 'attendre', jusqua: 'soir' }))
+  // Les voies posées à la main (comme les tests du moteur) : B, le grand barrage de Firmin ; la passe, déjà réconciliés.
+  if (voie === 'B') e = { ...e, faits: { ...e.faits, 'riviere.voie': 'firmin', barrage: 'ferme', passerelle: true } }
+  if (voie === 'passe') e = { ...e, faits: { ...e.faits, 'riviere.voie': 'partagee', barrage: 'avec-passe', 'voisins.reconcilies': true } }
+  // Le baromètre : on lit « tempête ». Ce qu'il en reste (l'alerte de Margot, à la halte) passe sans être montré.
+  e = step(H, filer(jouerMoment(e, 'le-barometre')), ctx, 'tempete')
+  while (enAttente(e) && waiting(H, e, ctx)!.moment.id === 'le-barometre') e = step(H, e, ctx)
+  return e
+}
+
+/** Le chemin du moteur jusqu'à un lieu (les lieux traversés ne sont pas montrés). */
+export function cheminVers(e: Etat, lieu: string): Action[] {
+  if (e.lieu === lieu) return []
+  const vus = new Set([e.lieu])
+  let front: { e: Etat; chemin: Action[] }[] = [{ e, chemin: [] }]
+  for (let d = 0; d < 6 && front.length; d++) {
+    const suivant: typeof front = []
+    for (const f of front) {
+      for (const a of listActions(H, f.e, ctx)) {
+        if (a.type !== 'aller' || vus.has(a.vers)) continue
+        vus.add(a.vers)
+        const chemin = [...f.chemin, a]
+        if (a.vers === lieu) return chemin
+        suivant.push({ e: filer(play(H, f.e, ctx, a)), chemin })
+      }
+    }
+    front = suivant
+  }
+  throw new Error(`Pas de chemin vers ${lieu} depuis ${e.lieu}`)
+}

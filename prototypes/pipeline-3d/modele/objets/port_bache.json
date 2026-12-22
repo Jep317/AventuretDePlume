@@ -1,0 +1,1 @@
+{"id":"port_bache","nom":"La bâche de la lentille","genre":"objet","images":{"":"port_bache.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":291,"triangles":554,"os":0,"image":[128,128],"formes":8,"blender":"5.3.1","glb":41060,"png":2920,"secondes":0.3},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.485}}
