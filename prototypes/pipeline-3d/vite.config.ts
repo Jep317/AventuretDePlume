@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { gzipSync } from 'node:zlib'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, transformWithEsbuild, type Plugin } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import sharp from 'sharp'
 import { alleger } from './outils/alleger'
@@ -98,11 +98,27 @@ function fichiersAnnonces(): Plugin {
   }
 }
 
+// La pause (src/pause.ts) tient l'horloge de la page : elle doit passer AVANT tout programme, donc elle est écrite en
+// clair en tête de chaque page (un programme `module` attend toujours la fin de la page), après l'annonce de l'alphabet (charset). Pas au vestiaire : rien n'y joue.
+function pause(): Plugin {
+  return {
+    name: 'pause',
+    transformIndexHtml: {
+      order: 'pre',
+      async handler(_html, ctx) {
+        if (basename(ctx.filename) === 'vestiaire.html') return
+        const { code } = await transformWithEsbuild(readFileSync('src/pause.ts', 'utf8'), 'pause.ts', { format: 'iife', minify: true, target: 'es2022', sourcemap: false })
+        return [{ tag: 'script', children: code, injectTo: 'head' as const }]
+      },
+    },
+  }
+}
+
 // Une seule page, dans un seul fichier : le modèle et son image y sont rangés.
 // PAGE=poste npx vite build : la page d'un tableau (poste.html), dans dist-poste/.
 const page = process.env.PAGE
 export default defineConfig({
-  plugins: [modelesAlleges(), ...(pages ? [fichiersAnnonces()] : [viteSingleFile()])],
+  plugins: [modelesAlleges(), pause(), ...(pages ? [fichiersAnnonces()] : [viteSingleFile()])],
   resolve: { dedupe: ['three'] },
   assetsInclude: ['**/*.glb'],
   ...(pages ? { base: './' } : {}),
