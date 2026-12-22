@@ -411,27 +411,49 @@ function lolaALaLucarne(oui: boolean): void {
   monde.lueur = oui
 }
 
-/** Arrivée revue (21/12) : où Plume s'arrête pour écouter la dispute de près ; où Firmin monte sur la berge (à côté
- *  d'Augustin, la patte sur le tas). */
-const PRES_DES_POUTRES: [number, number] = [-7.35, 2.75]
+/** Arrivée revue (21/12, puis 22/12) : où Plume s'arrête au bout du chemin, puis pour écouter la dispute de près ; les
+ *  deux voisins FACE À FACE sur la berge, chacun au bout haut de sa poutre (avant, Firmin parlait caché dans l'eau). */
+const PRES_DES_POUTRES: [number, number] = [-8.1, 3.0]
 const AU_BOUT_DU_CHEMIN: [number, number] = [-8.3, 0.95]
-const FIRMIN_BERGE: [number, number] = [-6.25, 3.55]
-/** Les deux voisins à leur poutre : Augustin au bout haut (sur la berge), Firmin au bout qui trempe (dans l'eau). */
-function augustinALaPoutre(): void {
-  const ha = bout('augustin', 'bout.haut'), aa = axePoutre('augustin')
-  augustin.racine.position.copy(auSol(ha.x - aa.x * 0.4, ha.z - aa.z * 0.4))
-  tourner(augustin, ha)
+const AUX_POUTRES: Record<'augustin' | 'firmin', [number, number]> = { augustin: [-6.75, 2.7], firmin: [-6.75, 3.95] }
+function auxPoutres(): void {
+  for (const id of ['augustin', 'firmin'] as const) amener(id, 'riviere.rive-ouest', auSol(...AUX_POUTRES[id]), 0)
+  faceAFace()
 }
-function firminALaPoutre(): void {
-  const bf = bout('firmin', 'bout.bas'), af = axePoutre('firmin')
-  amener('firmin', 'riviere.rive-ouest', new Vector3(bf.x + af.x * 0.35, EAU, bf.z + af.z * 0.35), 0, true)
-  tourner(firmin, bf)
+function faceAFace(): void { tourner(augustin, auSol(...AUX_POUTRES.firmin)); tourner(firmin, auSol(...AUX_POUTRES.augustin)) }
+/** Le jeu de chaque réplique de la dispute (à l'arrivée, puis de près) : on voit qui parle, et à qui. `pose` : tenue
+ *  pendant toute la réplique (le tas est à la gauche d'Augustin, à la droite de Firmin) ; `geste` : joué une fois ; `vue` : la caméra glisse vers celui qui parle. */
+interface JeuDispute { vers: 'autre' | 'plume'; pose?: string; geste?: string; vue?: string }
+const DISPUTE: Record<string, JeuDispute> = {
+  'Non, Firmin ! Ce sont mes poutres !': { vers: 'autre', pose: 'montrerL', geste: 'trepigner', vue: 'querelle-augustin' },
+  'Si, Augustin ! Je les prends !': { vers: 'autre', pose: 'montrerR', geste: 'trepigner', vue: 'querelle-firmin' },
+  'Non ! Tu ne les prends pas !': { vers: 'autre', geste: 'battre', vue: 'querelle-augustin' },
+  'Mon pont… La crue l’a emporté !': { vers: 'plume', pose: 'triste' },
+  'Un pont ? Moi je fais ça en une heure !': { vers: 'autre', geste: 'diriger' },
+  'Toi, tu vas encore boucher ma rivière avec ton barrage !': { vers: 'autre', pose: 'montrerL' },
+  'Ces poutres sont à mon pont !': { vers: 'autre', pose: 'montrerL', geste: 'trepigner' },
+  'Non, il me les faut pour mon barrage !': { vers: 'autre', geste: 'battre' },
+  'Avec les poutres, je refais mon pont. Le petit train pourra passer !': { vers: 'autre', pose: 'montrerL' },
+  'Avec les poutres, je refais mon barrage. Ma hutte sera au sec !': { vers: 'autre', pose: 'montrerR' },
+}
+/** Dit une réplique de la dispute : celui qui parle se tourne vers l'autre (ou vers Plume) et joue ; l'autre fait non. */
+async function direDispute(qui: 'augustin' | 'firmin', texte: string, d: JeuDispute): Promise<void> {
+  const vie = gens.get(qui)!.vie
+  faceAFace()
+  if (d.vers === 'plume') tourner(B(qui), plume.racine.position)
+  else void gens.get(qui === 'augustin' ? 'firmin' : 'augustin')!.vie.jouer('non', 0.8)
+  if (d.vue) void voir(d.vue, 0.7)
+  if (d.pose) vie.tenir(d.pose, 1, 0.3)
+  if (d.geste) void vie.jouer(d.geste)
+  await dire(qui, texte)
+  if (d.pose) vie.tenir(d.pose, 0)
 }
 /** Firmin, s'il est sur la berge, retourne à l'eau (avant de nager ailleurs). */
 async function firminALEau(): Promise<void> {
   if (nageurs.has('firmin') || !ICI(firmin)) return
-  await sautiller(firmin, [auSol(-5.75, firmin.racine.position.z)], 0.3)
-  amener('firmin', 'riviere.rive-ouest', new Vector3(-5.3, EAU, firmin.racine.position.z), lacets.get(firmin) ?? 0, true)
+  // Il contourne le tas de poutres par l'aval (22/12 : il passait au travers).
+  await sautiller(firmin, [auSol(-6.7, 4.75), auSol(-5.75, 4.75)], 0.3)
+  amener('firmin', 'riviere.rive-ouest', new Vector3(-5.3, EAU, 4.75), lacets.get(firmin) ?? 0, true)
 }
 
 // ─── Le temps de la page ─────────────────────────────────────────────────────────────────────────
@@ -477,12 +499,12 @@ function bulle(qui: string | null, texte = ''): void {
   $('#qui').textContent = nomDe(qui) + ' : '
   $('#dit').textContent = texte
 }
-async function dire(qui: string, texte: string, consigne = false, geste?: string, loin = false): Promise<void> {
+async function dire(qui: string, texte: string, consigne = false, geste?: string): Promise<void> {
   bulle(qui, texte)
-  noter(`${nomDe(qui)} : ${texte}${loin ? ' (de loin)' : ''}`)
+  noter(`${nomDe(qui)} : ${texte}`)
   const g = gens.get(qui)
-  if (g && !g.vie.occupe() && !nageurs.has(qui) && !loin) void g.vie.jouer(geste ?? (qui === 'plume' ? 'oui' : 'saluer'), 0.7)
-  await voix.dire(qui, texte, { consigne, loin })
+  if (g && !g.vie.occupe() && !nageurs.has(qui)) void g.vie.jouer(geste ?? (qui === 'plume' ? 'oui' : 'saluer'), 0.7)
+  await voix.dire(qui, texte, { consigne })
   await attendre(0.25)
   bulle(null)
 }
@@ -569,6 +591,12 @@ const VUES: Record<string, number[]> = {
   grottes: [-10.8, 2.6, 6.2, -11.0, 0.9, -5.0],
   // (22/12 : tournée un peu vers l'aval, pour qu'on voie aussi les balançoires de la liane)
   appels: [-12.6, 3.3, 5.3, -6.05, 1.15, 0.8],
+  // La dispute (22/12) : les deux voisins de profil, face à face ; puis Plume qui la commente, eux derrière elle ; de près.
+  querelle: [-9.5, 1.15, 3.5, -6.7, 0.5, 3.3],
+  'querelle-augustin': [-9.1, 1.05, 3.6, -6.7, 0.52, 3.0],
+  'querelle-firmin': [-9.1, 1.05, 3.1, -6.7, 0.52, 3.6],
+  commente: [-10.2, 1.25, 4.4, -7.65, 0.5, 2.35],
+  'dispute-pres': [-9.2, 1.3, 5.5, -7.35, 0.42, 3.1],
   lili: [-6.5, 1.3, 3.0, -8.1, 0.5, 0.9],
   lucarne: [-6.0, 2.4, 1.6, -7.0, 2.95, -3.0],
   passe: [-8.4, 2.1, 6.2, -5.8, 0.2, 3.1],
@@ -653,6 +681,7 @@ relire.onclick = () => { if (!aLu && pret && aRelire) void (async () => { const 
 let sortir: { t: number } | null = null
 let regardPlume: Personnage | null = null
 const humeurs = new Map<string, Record<string, number>>([['augustin', { triste: 0.6 }], ['firmin', { content: 0.7 }]])
+const fachesTousDeux = () => { for (const id of ['augustin', 'firmin']) humeurs.set(id, { fache: 1 }) }
 const jouerTous = (ids: string[], g: string) => { for (const id of ids) void gens.get(id)!.vie.jouer(g) }
 /** Ce que montre un pas « temps » : la mise en scène connue de chaque moment du pont, sinon un court temps. */
 async function temps(m: Moment, montre: string): Promise<void> {
@@ -692,11 +721,16 @@ async function temps(m: Moment, montre: string): Promise<void> {
     sortir = { t: 0 }
     await attendre(1.2)
   } else if (montre.startsWith('plus loin, sur la berge')) {
-    // Arrivée revue (21/12) : Plume reste au bord ; plus loin, les deux voisins tirent chacun sur sa poutre.
-    void voir('appels', 1.6)
+    // Plume reste au bout du chemin ; la caméra va aux deux voisins (22/12 : de loin, on ne voyait pas qui parlait).
+    void voir('querelle', 1.4)
     regardPlume = augustin
     await attendre(1.4)
     regardPlume = null
+  } else if (montre.startsWith('Plume, au bout du chemin')) {
+    void voir('commente', 1.2)
+    lacets.set(plume, -0.5)
+    void gens.get('plume')!.vie.jouer('hausser')
+    await attendre(0.7)
   } else if (montre.startsWith('Lili vient tirer')) {
     // Lili descend du passage jusqu'à Plume et la tire par l'aile, vers les grognons.
     const lili = B('lili')
@@ -711,27 +745,25 @@ async function temps(m: Moment, montre: string): Promise<void> {
     // La dispute de près : Plume va aux poutres ; Lili retourne au bord ; les deux voisins lâchent leur poutre.
     const lili = B('lili')
     void sautiller(lili, [auSol(-6.2, 1.1), new Vector3(-5.3, PASSE_Y, 0.95), new Vector3(PLACES.enfants[2][0], PASSE_Y, PLACES.enfants[2][1])], 0.3).then(() => lacets.set(lili, 0.74))
-    void voir('poutres', 1.6)
+    void voir('dispute-pres', 1.6)
     await sautiller(plume, [auSol(...PRES_DES_POUTRES)], 0.4)
     tirage = false
     tourner(plume, M('poutres').racine.position)
     tourner(augustin, plume.racine.position); tourner(firmin, plume.racine.position)
+    for (const id of ['augustin', 'firmin']) humeurs.delete(id)
     await attendre(0.6)
   } else if (montre.startsWith('de retour au pont')) {
     await fondu(1)
     ambiance('riviere.rive-ouest')
-    firminALaPoutre()
-    cam.poser(VUES.poutres)
+    auxPoutres()
+    fachesTousDeux()
+    cam.poser(VUES['dispute-pres'])
     await fondu(0)
     await attendre(0.4)
-  } else if (montre.startsWith('Firmin sort de l’eau')) {
-    // Firmin monte sur la berge, à côté d'Augustin : les deux, la patte sur le tas de poutres.
-    await nager(firmin, new Vector3(-5.55, EAU, FIRMIN_BERGE[1]), 1.0)
-    nageurs.delete('firmin')
-    firmin.racine.position.y = sol(-5.55, FIRMIN_BERGE[1])
-    await sautiller(firmin, [auSol(...FIRMIN_BERGE)], 0.3)
+  } else if (montre.startsWith('chacun pose la patte')) {
     tourner(firmin, plume.racine.position)
     tourner(augustin, plume.racine.position)
+    for (const id of ['augustin', 'firmin']) humeurs.delete(id)
     jouerTous(['augustin', 'firmin'], 'montrerL')
     await attendre(0.8)
   } else if (montre.startsWith('Plume regarde l’un')) {
@@ -949,8 +981,8 @@ async function derouler(): Promise<void> {
     const w = waiting(H, etat, ctx)
     if (!w || w.pas.t === 'choix' || w.pas.t === 'geste') return
     const p = w.pas
-    // L'arrivée (revue 21/12) : la dispute s'entend de loin, sans qu'on comprenne de quoi elle parle.
-    if (p.t === 'dit') await dire(p.qui, p.texte, !!p.consigne, undefined, w.moment.id === 'le-pont-emporte' && (p.qui === 'augustin' || p.qui === 'firmin'))
+    if (p.t === 'dit' && DISPUTE[p.texte]) await direDispute(p.qui as 'augustin' | 'firmin', p.texte, DISPUTE[p.texte])
+    else if (p.t === 'dit') await dire(p.qui, p.texte, !!p.consigne)
     else if (p.t === 'temps') await temps(w.moment, p.montre)
     else if (p.t === 'defi') await lireDePres(p.defi === 'les-deux-mots' ? DEUX_MOTS : p.defi === 'notice-du-pont' ? NOTICE : p.defi === 'liste-des-fagots' ? LISTE : p.defi === 'plan-du-barrage' ? PLAN_BARRAGE : PLAN(ici === 'riviere.hutte' ? planHutte : M('plan-ouest')))
     else if (p.t === 'effets') noter(`(effets) ${w.moment.id}`)
@@ -2280,11 +2312,10 @@ async function reprendre(plus: Record<string, unknown>): Promise<void> {
   lacets.set(augustin, 1.3)
   const nageant = (id: string, p: Vector3, lacet: number) => amener(id, 'riviere.rive-ouest', p, lacet, true)
   if (v === 'aucune') {
-    augustinALaPoutre()
-    firminALaPoutre()
+    auxPoutres()
     tirage = aLaDispute
-    // La dispute entendue de près, Firmin est monté sur la berge.
-    if (joue('la-dispute')) { amener('firmin', 'riviere.rive-ouest', auSol(...FIRMIN_BERGE), 0); tourner(firmin, plume.racine.position) }
+    if (aLaDispute) fachesTousDeux()
+    else for (const b of [augustin, firmin]) tourner(b, plume.racine.position)
   } else if (firminPorte()) {
     nageant('firmin', PLACES.firmin.clone().setY(EAU), -2.6)
     nageant('brindille', new Vector3(-0.9, EAU, 1.9), 2.6)
@@ -2336,8 +2367,8 @@ async function partie(reprise: Point | null): Promise<void> {
     return rive()
   }
   // Arrivée revue (21/12) : plus loin, Augustin et Firmin se disputent déjà, chacun tirant sur sa poutre.
-  augustinALaPoutre()
-  firminALaPoutre()
+  auxPoutres()
+  fachesTousDeux()
   tirage = true
   await fondu(0)
   await sautiller(plume, [auSol(-10.5, 0.86), auSol(-8.6, 0.86)])
@@ -2518,7 +2549,7 @@ function image(dt: number): void {
   monde.lucarne += Math.sign(lucarneVise - monde.lucarne) * Math.min(Math.abs(lucarneVise - monde.lucarne), dt / 0.9)
   bouge = Math.max(0, bouge - dt)
   const va = Math.sin(horloge * 3.1)
-  monde.poutres = tirage ? { augustin: -0.07 * (1 + va), firmin: 0.07 * (1 - va) } : bouge > 0 ? { augustin: 0.09 * Math.sin(horloge * 7) * Math.min(1, bouge), firmin: 0.11 * Math.sin(horloge * 6 + 1) * Math.min(1, bouge) } : { augustin: 0, firmin: 0 }
+  monde.poutres = tirage ? { augustin: -0.07 * (1 + va), firmin: -0.07 * (1 - va) } : bouge > 0 ? { augustin: 0.09 * Math.sin(horloge * 7) * Math.min(1, bouge), firmin: 0.11 * Math.sin(horloge * 6 + 1) * Math.min(1, bouge) } : { augustin: 0, firmin: 0 }
   // Firmin sort la tête de l'eau (il remonte en une seconde), puis nage sur place.
   if (sortir) { sortir.t += dt; firmin.racine.position.y = EAU - 0.9 * Math.max(0, 1 - sortir.t); if (sortir.t > 1) sortir = null }
   if (ici === 'riviere.rive-ouest') liane.image(horloge, dt)

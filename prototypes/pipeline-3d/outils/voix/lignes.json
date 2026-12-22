@@ -808,25 +808,47 @@
  },
  {
   "qui": "augustin",
-  "texte": "Non !",
+  "texte": "Non, Firmin ! Ce sont mes poutres !",
+  "emotion": {
+   "nom": "colere",
+   "force": 2,
+   "nuance": "fâché, il tire sur la poutre"
+  },
+  "exag": 0.75,
+  "cfg": 0.51
+ },
+ {
+  "qui": "firmin",
+  "texte": "Si, Augustin ! Je les prends !",
+  "emotion": {
+   "nom": "colere",
+   "force": 2,
+   "nuance": "têtu, il tire sur la poutre"
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "augustin",
+  "texte": "Non ! Tu ne les prends pas !",
   "emotion": {
    "nom": "colere",
    "force": 3,
-   "nuance": "crié de loin"
+   "nuance": "à bout, il trépigne"
   },
   "exag": 0.87,
   "cfg": 0.47
  },
  {
-  "qui": "firmin",
-  "texte": "Si !",
+  "qui": "plume",
+  "texte": "Oh là là… Augustin et Firmin se disputent. Mais pourquoi ?",
   "emotion": {
-   "nom": "colere",
-   "force": 3,
-   "nuance": "crié de loin"
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "étonnée, à mi-voix"
   },
-  "exag": 0.95,
-  "cfg": 0.5
+  "exag": 0.69,
+  "cfg": 0.52
  },
  {
   "qui": "lola",

@@ -407,7 +407,7 @@ fs.mkdirSync(dossier, { recursive: true })
   if (e.ouverts.includes('chemin:est')) throw new Error('le chemin de l’est se touche avant toute solution')
   if (!['TS', 'TP'].includes(voie)) {   // la découverte : seulement le premier jour (TS et TP ouvrent au matin d'après la tempête)
     if (!e.journal.some((j) => j.startsWith('Lili : Non… Moi, je suis sûre'))) throw new Error('Lili n’a pas poussé Plume vers les grognons')
-    if (!e.journal.some((j) => j.includes('(de loin)'))) throw new Error('la dispute ne s’entend pas de loin')
+    if (!e.journal.some((j) => j.startsWith('Plume : Oh là là… Augustin et Firmin se disputent'))) throw new Error('Plume ne dit pas que les deux voisins se disputent')
     if (e.journal.some((j) => j.startsWith('Augustin : Mon pont'))) throw new Error('la dispute s’explique avant qu’on s’approche')
     for (const x of ['jouer:la-dispute', 'aller:riviere.grenier']) if (!e.ouverts.includes(x)) throw new Error(`« ${x} » ne se touche pas à l’arrivée`)
   }

@@ -2369,8 +2369,7 @@ voyait pas où toucher pour aider les castors. Enchaînement validé (21/12, 0 h
   enchaîné ou avec `#matin`) : « Le lendemain matin… », Plume sort de l'auberge, des cris au loin (bulle sans mots),
   Margot se pose sur la fontaine (`PassageMargot.seposer`, deuxième usage du vol), P0. Seule la sortie
   `riviere.rive-ouest` se touche (bras « MOULIN » du poteau, chemin). Le pont part ensuite seul (jouer.ts, `enchaine`).
-- **Deux appels** (moment `le-pont-emporte` réécrit) : la dispute s'entend DE LOIN (`Voix.dire(…, { loin })`, volume
-  bas : « Non ! » « Si ! »), Lola appelle à la lucarne, Lili pousse Plume vers les grognons. Vue `appels`.
+- **Deux appels** (moment `le-pont-emporte` réécrit) : la dispute s'entend sans sa raison, Lola appelle à la lucarne, Lili pousse Plume vers les grognons. Vue `appels`.
 - **La dispute de près** (nouveau moment `la-dispute`) : seulement au toucher d'Augustin, de Firmin ou du tas de
   poutres ; Firmin monte sur la berge à côté d'Augustin ; chacun dit en une phrase ce qu'il ferait des poutres ; P2
   annonce le choix. Les voies (`lire-la-notice`, `chez-firmin`, `proposer-la-passe`) demandent `dispute.entendue`.
@@ -2382,6 +2381,14 @@ voyait pas où toucher pour aider les castors. Enchaînement validé (21/12, 0 h
 - Grenier : Plume contourne la table (`autourDeLaTable`), sa place est hors du plateau.
 - Pont : une pente de planches au bout du passage des piétons, des deux côtés (atelier/objets/pont.py : RAMPE), le sol
   de la page la suit (`marche`).
+
+**Revu le 22/12** (Jérémie : « on ne comprend pas qui [dit] non, si, non ») : Firmin parlait dans l'eau, caché par la berge ;
+Augustin, de dos, tenait 60 points de haut. Les deux voisins sont maintenant face à face sur la berge (`AUX_POUTRES`),
+de près (vues `querelle*`), à l'arrivée comme dans la dispute de près ; ils s'appellent par leur nom ; Plume conclut
+(« Mais pourquoi ? » : la raison reste pour la suite). `DISPUTE` donne, par réplique, vers qui se tourner, la pose tenue
+et le glissement de caméra. `Voix.dire(…, { loin })` n'avait plus d'usage : retiré.
+Leçon : une réplique se dit dans l'image, visage visible, et la caméra est assez près pour voir la bouche ; une pose
+(`montrerL`…) jouée par `jouer` ne dure que 0,7 s, pour toute une phrase c'est `tenir`.
 
 Leçons : une sortie « imposée » se fait en ne montrant qu'elle dans l'image (pas de bouton) ; un choix qui engage la
 suite se dit à voix haute et se fait en boutons écrits, le toucher d'un personnage n'engage jamais une voie.
