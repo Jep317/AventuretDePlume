@@ -4,7 +4,6 @@ import VILLAGE from '../scene/village.json'
 import { DECORS, parId, RUE_DANS_PLACE, surIle } from './survol-lieux'
 import { memesObjets, sortiesVues, vent, vus } from './survol-raccords'
 import { BATIMENTS } from './ile-plan'
-import { DEPLACES } from './survol-essais'
 import { entrees } from './survol-raccords'
 
 describe('la carte à survoler', () => {
@@ -31,7 +30,11 @@ describe('la carte à survoler', () => {
     for (const o of memesObjets(BATIMENTS)) expect(Number.isFinite(o.ecart)).toBe(true)
     expect(new Set(DECORS.map((d) => d.id)).size).toBe(DECORS.length)
   })
-  it("l'essai d'aménagement ne déplace que des objets qui sont dans les décors", () => {
-    for (const { decor, cle } of DEPLACES) expect(entrees(parId(decor).fichiers).some((e) => e.id === cle || `${e.objet}@${e.en?.join(',')}` === cle), `${decor} ${cle}`).toBe(true)
+  it('la gare, les quais et la voie du bout de la rue sont ceux du petit train', () => {
+    const poses = (id: string, o: string) => entrees(parId(id).fichiers).filter((e) => e.objet === o).map((e) => surIle(parId(id), e.en!))
+    for (const o of ['train_gare', 'train_quai', 'voie_ferree']) {
+      const vraies = poses('train', o)
+      for (const p of poses('rue', o)) expect(Math.min(...vraies.map((v) => Math.hypot(v[0] - p[0], v[1] - p[1]))), `${o} ${p}`).toBeLessThan(0.05)
+    }
   })
 })

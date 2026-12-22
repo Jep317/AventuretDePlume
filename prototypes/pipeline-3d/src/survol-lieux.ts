@@ -41,7 +41,7 @@ export const RUE_DANS_PLACE = { en: [-1.1, -14.4] as P2, lacet: Q }
 
 export const DECORS: DecorPose[] = [
   { id: 'place', nom: 'Place de Mirabou', fichiers: ['place.decor'], en: PLACE, lacet: S, sur: 'cale', pourquoi: 'poste, auberge, boulangerie et fontaine du plan (moyenne des quatre)', plat: { en: [0, -1.5], r: 9 } },
-  { id: 'rue', nom: 'Rue de la Gare', fichiers: ['rue.decor'], en: [PLACE[0] + RUE_DANS_PLACE.en[0], PLACE[1] + RUE_DANS_PLACE.en[1]], lacet: RUE_DANS_PLACE.lacet, sur: 'exact', pourquoi: 'scene/village.json la place par rapport à la place du village', plat: { en: [2, 1.5], r: 12 } },
+  { id: 'rue', nom: 'Rue de la Gare', fichiers: ['rue.decor'], en: [PLACE[0] + RUE_DANS_PLACE.en[0], PLACE[1] + RUE_DANS_PLACE.en[1]], lacet: RUE_DANS_PLACE.lacet, sur: 'exact', pourquoi: 'scene/village.json la place par rapport à la place du village', plat: { en: [4.5, 3], r: 14 }, sauf: (e) => /^(train_|voie_ferree|petit_train)/.test(e.objet) },
   { id: 'quai', nom: 'Quai', fichiers: ['quai', 'quai.decor'], en: [-52, 52], lacet: N, sur: 'cale', pourquoi: 'le quai du plan ; dans le jeu la mer est du côté -z', quai: 1.1 },
   { id: 'ponton', nom: 'Ponton', fichiers: ['ponton', 'ponton.decor'], en: [-38, 53.8], lacet: -Q, sur: 'cale', pourquoi: 'la jetée du plan ; dans le jeu elle avance vers +x', quai: 1.2, plat: { en: [-4, 0], r: 8, h: 1.05 } },
   { id: 'jardin', nom: 'Jardin des mots', fichiers: ['jardin.decor'], en: [-13, 12], lacet: S, sur: 'suite', pourquoi: 'au bord du chemin du moulin, où son ruisseau rejoint la rivière ; place choisie pour la carte, le plan ne la donne pas encore', plat: { en: [0, 0], r: 4 } },
@@ -65,7 +65,7 @@ export function surIle(d: Pick<DecorPose, 'en' | 'lacet'>, [x, z]: P2): P2 {
 }
 
 /** Ce qu'un décor peint au fond (ciel, lointain, morceaux de terrain que l'île a déjà) ou qui ne se voit pas d'en haut. */
-const TOILE = /^(quai_nuage|quai_mer|quai_mouette_loin|quai_voilier|ile_reliefs|village_fond|village_gare|riviere_village|train_village|hutte_lointain|hutte_rive|place_papillon|hutte_libellule|nature_goutte|berge_poisson|berge_grenouille|.*_aile.*|.*_elytre.*|train_(mouton|journaux|mirabelles|miroirs|reves|rivets|volet))$/
+const TOILE = /^(quai_nuage|quai_mer|quai_mouette_loin|quai_voilier|ile_reliefs|village_fond|rue_gare_pre|riviere_village|train_village|hutte_lointain|hutte_rive|place_papillon|hutte_libellule|nature_goutte|berge_poisson|berge_grenouille|.*_aile.*|.*_elytre.*|train_(mouton|journaux|mirabelles|miroirs|reves|rivets|volet))$/
 /** Ce que le décor montre au loin et qui est, sur l'île, un autre lieu : la carte compare (src/survol-raccords.ts), elle ne le pose pas. */
 export const AU_LOIN = /^(halte_lanterne|quai_phare|quai_ilot|halte_observatoire|halte_alpage|murmures_ile)$/
 /** Un objet du décor que la carte pose pour de vrai : ni la toile de fond, ni un modèle garé hors du lieu pour être copié. */
