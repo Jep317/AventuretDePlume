@@ -46,6 +46,7 @@ import { Sautiller, VIF, Vivant, vivre } from './vie'
 import { Masque } from './masque'
 import { Voix } from './voix'
 import { PassageMargot } from './passage-margot'
+import { remplirSacoche } from './sacoche'
 import './page.css'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
 import './tri.css'
@@ -55,7 +56,9 @@ import './arrivee.css'
 const GLB = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien}.glb', '../modele/barnabe/{barnabe,platre}.glb', '../modele/plume/{plume,sacoche,casquette}.glb', '../modele/margot/margot.glb', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.glb', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const PNG = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien}.png', '../modele/barnabe/{barnabe,platre}.png', '../modele/plume/{plume,sacoche,casquette}.png', '../modele/margot/margot.png', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.png', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien}.json', '../modele/barnabe/{barnabe,platre}.json', '../modele/plume/{plume,sacoche,casquette}.json', '../modele/margot/margot.json', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.json', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
-const DECLS = import.meta.glob('../scene/*.lieu.json', { import: 'default', eager: true }) as Record<string, unknown>
+// Le ponton du port : la tournée garde son ponton provisoire, dans le décor du quai (scene/tournee/ponton.lieu.json) ;
+// le vrai ponton du lot RP (scene/ponton.lieu.json) est monté par la page du bateau (bateau.html, lot JE).
+const DECLS = import.meta.glob(['../scene/*.lieu.json', '!../scene/ponton.lieu.json', '../scene/tournee/*.lieu.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const FICHIERS_DECOR = import.meta.glob('../scene/{place,rue,boulangerie,quai,poste}.decor.json', { import: 'default', eager: true }) as Record<string, unknown>
 const fichierDecor = (nom: string) => FICHIERS_DECOR[`../scene/${nom}.decor.json`]
 // Un lieu : son fichier (vue, place de Plume, chemins), et ce que son décor dit qui se touche (ses sorties, lot H).
@@ -436,23 +439,12 @@ $('#longer-d').onclick = () => { if (presX !== null) longer(presX + 2.3) }
 
 // ─── La sacoche (en bas) : les lettres à donner ; on en choisit une, puis on touche à qui la donner ───────────
 function sacoche(): void {
-  const el = $('#sacoche')
-  const lettres = etat.sacoche.filter((o) => o.startsWith('lettre'))
-  el.hidden = !lettres.length
-  el.replaceChildren(...lettres.map((l) => {
-    const b = document.createElement('button')
-    b.className = 'enveloppe' + (l === choisie ? ' choisie' : '')
-    b.dataset.lettre = l
-    // Le nom sur l'enveloppe, en lettres attachées (les fiches ne l'écrivent que pour les lettres de la rue).
-    const nom = textToShow(H, etat, 'nom-sur-enveloppe', VERSION, l)?.texte
-    b.innerHTML = nom ? `<span class="attachee">${nom.replace(/</g, '&lt;')}</span>` : '<span>✉️</span>'
-    b.onclick = () => {
-      choisie = choisie === l ? null : l
-      if (pret) montrerTout()
-      else sacoche()
-    }
-    return b
-  }))
+  // Le nom sur l'enveloppe, en lettres attachées (les fiches ne l'écrivent que pour les lettres de la rue).
+  remplirSacoche($('#sacoche'), etat.sacoche.filter((o) => o.startsWith('lettre')), choisie, (l) => textToShow(H, etat, 'nom-sur-enveloppe', VERSION, l)?.texte, (l) => {
+    choisie = choisie === l ? null : l
+    if (pret) montrerTout()
+    else sacoche()
+  })
 }
 
 // ─── Le mot de Margot (et toute lecture) : l'enfant lit, puis touche le bouton vert ───────────────────────────

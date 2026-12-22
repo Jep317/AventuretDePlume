@@ -51,3 +51,15 @@ export function issueInOrder(h: Histoire, etat: Etat, pas: Geste, element: strin
   if (!issue) throw new Error(`Aucune issue pour ${element}`)
   return issue.id
 }
+
+/**
+ * Un défi qui attend une valeur que l'enfant règle lui-même (une heure mise sur une horloge à aiguilles) : l'écran
+ * dit seulement la valeur réglée ; elle mène à l'issue qui fait avancer si c'est celle des fiches, sinon à l'aide.
+ */
+export function issueForValue(h: Histoire, pas: Geste, valeur: string): string {
+  const attendu = pas.defi ? indexOf(h).defis.get(pas.defi)?.attendu : undefined
+  if (attendu?.type !== 'heure') throw new Error(`Ce geste n'attend pas de valeur : ${pas.sur}`)
+  const issue = valeur === attendu.valeur ? pas.issues.find((o) => !o.aide) : pas.issues.find((o) => o.aide)
+  if (!issue) throw new Error(`Aucune issue pour la valeur ${valeur}`)
+  return issue.id
+}

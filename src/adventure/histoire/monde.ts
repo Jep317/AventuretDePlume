@@ -57,7 +57,8 @@ export const LIEUX: Lieu[] = [
       { vers: 'riviere.rive-est', si: franchissable, par: 'pont' },
     ],
   },
-  { id: 'riviere.hutte', region: 'riviere', tranche: 2, sorties: [{ vers: 'riviere.rive-ouest' }] },
+  // Lot RM : la passerelle des castors (en amont, près de la hutte) mène à la rive est par le chemin de berge.
+  { id: 'riviere.hutte', region: 'riviere', tranche: 2, sorties: [{ vers: 'riviere.rive-ouest' }, { vers: 'riviere.rive-est', si: { fait: 'passerelle' }, par: 'passerelle' }] },
   { id: 'riviere.grenier', region: 'riviere', tranche: 2, sorties: [{ vers: 'riviere.rive-ouest' }] },
   { id: 'riviere.berge-aux-saules', region: 'riviere', tranche: 3, sorties: [{ vers: 'riviere.rive-ouest' }, { vers: 'riviere.rive-est', si: radeau, par: 'radeau' }] },
   {
@@ -68,11 +69,16 @@ export const LIEUX: Lieu[] = [
       { vers: 'riviere.rive-ouest', si: franchissable, par: 'pont' },
       // Ajout : le retour en radeau arrive à la berge d'où il est parti.
       { vers: 'riviere.berge-aux-saules', si: radeau, par: 'radeau' },
+      // Lot RM : le chemin de berge vers la passerelle des castors, en amont.
+      { vers: 'riviere.hutte', si: { fait: 'passerelle' }, par: 'passerelle' },
       { vers: 'foret.lisiere' },
     ],
   },
   { id: 'foret.plage-est', region: 'foret', tranche: 3, sorties: [{ vers: 'foret.lisiere' }] },
-  { id: 'grottes.entree', region: 'grottes', tranche: 3, sorties: [{ vers: 'riviere.rive-ouest' }, { vers: 'grottes.galerie', si: { un: [{ capacite: 'guide-dans-le-noir' }, { capacite: 'eclairer' }, corde] } }] },
+  // Lot RM (Jérémie, 21/12 21 h 56) : pour l'instant, seule Mamie Bérénice guide dans le noir ; le compagnon qui éclaire
+  // viendra plus tard (la capacité « éclairer » est gardée, elle n'ouvre plus la galerie). Sans Mamie, Plume n'ose pas
+  // entrer : elle reste au seuil, la cloche reste là.
+  { id: 'grottes.entree', region: 'grottes', tranche: 3, sorties: [{ vers: 'riviere.rive-ouest' }, { vers: 'grottes.galerie', si: { un: [{ capacite: 'guide-dans-le-noir' }, corde] } }] },
   { id: 'grottes.galerie', region: 'grottes', tranche: 3, sorties: [{ vers: 'grottes.entree' }, { vers: 'foret.lisiere', si: corde }] },
   // La forêt n'est ici qu'un point d'arrivée : le début du chapitre suivant.
   { id: 'foret.lisiere', region: 'foret', tranche: 2, sorties: [{ vers: 'riviere.rive-est' }, { vers: 'foret.plage-est' }, { vers: 'grottes.galerie', si: corde }] },
@@ -207,10 +213,38 @@ export const ELEMENTS: Element[] = [
   { id: 'panneau-des-marees', lieu: 'port.ponton', etats: [{ id: 'panneau' }] },
   { id: 'horloge-du-ponton', lieu: 'port.ponton', etats: [{ id: 'horloge' }] },
   { id: 'bateau-des-loutres', lieu: 'port.ponton', etats: [{ id: 'navette', si: { fait: 'bateau.navette' } }, { id: 'amarre' }], gestes: 'toucher l’amarre pour la larguer' },
-  { id: 'petite-crique', lieu: 'foret.plage-est', etats: [{ id: 'bateau-arrive', si: { fait: 'bateau.navette' } }, { id: 'vide' }] },
+  { id: 'petite-crique', lieu: 'foret.plage-est', etats: [{ id: 'bateau-echoue', si: { fait: 'tempete.bilan.port', vaut: 'abime' } }, { id: 'bateau-arrive', si: { fait: 'bateau.navette' } }, { id: 'vide' }] },
   { id: 'cloche-des-grottes', lieu: 'grottes.entree', etats: [{ id: 'immobile' }], gestes: 'maintenir pour tirer la corde, autant de fois que l’inscription le dit' },
   { id: 'carrefour', lieu: 'grottes.galerie', etats: [{ id: 'deux-plaques' }] },
   { id: 'porte-en-bois', lieu: 'grottes.galerie', etats: [{ id: 'fermee' }] },
+  // ─── La halte de la rive est (lot RM) : étiquettes PROPOSÉES, à relire en jeu ───
+  // Le terminus des promeneurs : le panneau du butoir (Jérémie, 21/12 21 h 54).
+  {
+    id: 'butoir',
+    lieu: 'riviere.rive-est',
+    etats: [{ id: 'train-arrive', si: { vue: 'train.roule', vaut: true } }, { id: 'vide' }],
+    ecriture: 'imprimerie',
+    cases: [{ id: 'panneau', etiquette: 'Fin de la ligne. La suite, à pied !' }],
+  },
+  { id: 'longue-vue', lieu: 'riviere.rive-est', etats: [{ id: 'longue-vue' }], gestes: 'toucher pour regarder au loin' },
+  // Le poteau à quatre bras : seulement des mots, aucun dessin (la page les écrit sur les bras).
+  {
+    id: 'poteau',
+    lieu: 'riviere.rive-est',
+    etats: [{ id: 'quatre-bras' }],
+    gestes: 'toucher le bras qui mène chez le destinataire de la lettre tenue',
+    ecriture: 'imprimerie',
+    cases: [{ id: 'foret', etiquette: 'forêt' }, { id: 'alpage', etiquette: 'alpage' }, { id: 'montagne', etiquette: 'montagne' }, { id: 'observatoire', etiquette: 'observatoire' }],
+  },
+  // La station du professeur : le baromètre à mots ; l'aiguille montre « tempête » le soir (avant : « variable »).
+  {
+    id: 'station',
+    lieu: 'riviere.rive-est',
+    etats: [{ id: 'tempete', si: { tous: [{ moment: ['soir'] }, { evenement: 'halte.atteinte' }] } }, { id: 'variable' }],
+    gestes: 'toucher le mot que montre l’aiguille',
+    ecriture: 'imprimerie',
+    cases: [{ id: 'beau', etiquette: 'beau' }, { id: 'variable', etiquette: 'variable' }, { id: 'pluie', etiquette: 'pluie' }, { id: 'tempete', etiquette: 'tempête' }],
+  },
   { id: 'panneau-d-affichage', lieu: 'village.place', etats: [{ id: 'gazette', si: { fait: 'prologue', vaut: 'fini', depuisNuits: 1 } }, { id: 'vide' }], gestes: 'toucher pour lire la gazette' },
 ]
 
@@ -262,6 +296,9 @@ export const OBJETS: Objet[] = [
   // Trois voies (21/12) : les morceaux du plan déchiré (la fin d'un mot sur chacun) et les éléments du barrage.
   ...['lin', 'viere', 'se', 'rage', 'tes', 'min'].map((fin) => ({ id: `morceau.${fin}`, nom: `un morceau du plan (« ${fin} »)`, encombrant: false, usage: 'à recoller au grenier' })),
   ...['poutre', 'fagots', 'boue', 'pierres'].map((x) => ({ id: `barrage.${x}`, nom: `l’élément du barrage : ${x}`, encombrant: false, usage: 'apporté par les castors, placé d’après le plan' })),
+  // Les deux lettres de la rive est (lot RM) : textes à écrire, à faire relire.
+  { id: 'lettre.gisele', nom: 'la lettre pour Gisèle', encombrant: false, usage: 'à porter à l’alpage (plus tard)' },
+  { id: 'lettre.anatole', nom: 'la lettre pour le professeur Anatole', encombrant: false, usage: 'à porter à l’observatoire (plus tard)' },
   { id: 'pomme', nom: 'la pomme de Lucie', encombrant: false, usage: 'servira à attirer Chevrette, plus tard' },
   { id: 'casquette-de-facteur', nom: 'la casquette de facteur', encombrant: false, usage: 'décorative (à dessiner pour le vestiaire)' },
 ]
@@ -308,6 +345,7 @@ export const FAITS: FaitDef[] = [
   nomme('mamie.a-guide-plume', 'Mamie Bérénice a guidé Plume'),
   nomme('perle.a-vu-ondine-naviguer', 'Perle a vu qu’Ondine sait naviguer'),
   nomme('perle.a-conduit-plume', 'Perle a conduit Plume'),
+  nomme('plume.a-prevenu-margot', 'Plume a prévenu Margot de la tempête'),
 ]
 
 export const VUES: VueDef[] = [
@@ -347,4 +385,9 @@ export const CONNAISSANCES = [
   'indices-de-margot.lus',
   'piste.bateau',
   'piste.radeau',
+  // Lot RM : la rive est.
+  'lanterne.fendue',
+  'piste.fanal-de-l-ile',
+  'chemin.alpage',
+  'chemin.observatoire',
 ]

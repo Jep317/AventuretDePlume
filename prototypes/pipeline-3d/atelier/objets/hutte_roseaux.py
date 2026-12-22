@@ -4,13 +4,14 @@
 import numpy as np
 
 from fabrique.base import C, Cy, E, V
+from fabrique.matieres import hexton
 from fabrique.ouvrage import Objet
 
 
 def decrire():
     o = Objet('hutte_roseaux', 'Une touffe de roseaux', image=256, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(tige='#6E9A44', tige2='#88AE56', sec='#B8A46A', massette='#6A4426', feuille='#4F8A3C', fleur='#F6E8F0', coeur='#F2D24A')
+    K = o.couleurs(tige=hexton('herbe', 1.3), tige2=hexton('herbe', 2), sec=hexton('sable', 0.5), massette=hexton('bois', 1), feuille=hexton('feuillage', 1.5), fleur='#F6E8F0', coeur='#F2D24A')
     g = np.random.default_rng(6)
     for i in range(14):
         a, d = g.uniform(0, 2 * np.pi), g.uniform(0, 0.18)

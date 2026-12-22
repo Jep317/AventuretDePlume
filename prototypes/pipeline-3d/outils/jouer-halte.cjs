@@ -21,7 +21,7 @@ const fs = require('fs')
   await p.waitForFunction(() => window.essai, null, { timeout: 90000 })
   const ok = []
   const verifier = (c, quoi) => { ok.push([c, quoi]); console.log(c ? 'OK ' : 'RATÉ', quoi) }
-  verifier((await p.evaluate(() => window.essai.ecrits())) === 13, 'écrits d\'essai : 8 faces des bras, 4 mots du baromètre, le mot du professeur')
+  verifier((await p.evaluate(() => window.essai.ecrits())) === 14, 'écrits d\'essai : 8 faces des bras, 4 mots du baromètre, le mot du professeur, le panneau du butoir')
   for (const e of ['tempete', 'pluie', 'variable', 'beau']) {
     await p.click(`[data-etat="${e}"]`)
     verifier(await p.evaluate((e) => document.querySelector(`[data-etat="${e}"]`).classList.contains('actif'), e), `baromètre sur ${e}`)
