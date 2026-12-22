@@ -13,4 +13,5 @@ def decrire():
                               iris='#1E1410', irisLight='#3A2A20'),
                 tenue=dict(genre='chemise', motif='rayures', manches=0.2, tablier=True, farine=True))
     p.parole['rythme'] = 1.1                 # vif, un peu pressé quand il s'inquiète
+    p.gestes = list(getattr(p, 'gestes', ())) + ['eternuer']   # gags sans paroles (mouvements.py, gags() ; src/gags.ts)
     return p
