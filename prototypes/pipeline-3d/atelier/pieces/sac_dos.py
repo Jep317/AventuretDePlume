@@ -42,6 +42,7 @@ def decrire(p, ident='sac_dos', nom='Petit sac à dos', taille=1.0, marge=0.0, l
             ang = k * math.pi                                      # 0 : dans le dos ; pi : devant
             d = unit(n * math.cos(ang) + Yu * math.sin(ang))
             pts.append(sortir(tout, centre + V(x, 0.2 * by, 0), d, 1.2 * ep / large + 0.6 * marge))
+        epaule = len(pts)                                          # au-delà, sous le bras, elles tiennent au buste : l'aile levée ne les emporte pas
         if boucle:
             y0, y1 = pts[-1][1], c[1] - 0.45 * rs[1]
             a0, a1 = math.atan2(s * pts[-1][0], pts[-1][2] - centre[2]), math.pi - 0.45
@@ -50,5 +51,5 @@ def decrire(p, ident='sac_dos', nom='Petit sac à dos', taille=1.0, marge=0.0, l
                 pts.append(sortir(corps, V(centre[0], y0 + (y1 - y0) * k, centre[2]), V(s * math.sin(t), 0, math.cos(t)), 1.2 * ep / large + 0.6 * marge))
         pts.insert(0, c + V(s * 0.55 * rs[0], 0, 0) + F @ V(0, 0.6 * rs[1], -0.4 * rs[2]))
         for i in range(len(pts) - 1):
-            a.forme(C(f'bretelle{i}{nom}', 'chest', pts[i], pts[i + 1], ep, plat=0.5, face=unit(pts[i] - centre), couleur=K['sangle'], epouse=True))
+            a.forme(C(f'bretelle{i}{nom}', 'chest', pts[i], pts[i + 1], ep, plat=0.5, face=unit(pts[i] - centre), couleur=K['sangle'], epouse=i < epaule))
     return a

@@ -346,3 +346,78 @@ def manteau(a, p, c, paint, ouvre=(0.3, 0.42, 0.3), bas=0.186, marge=0.011, evas
     G = les(a, 'drap', S, bord, lambda t: sommet, fin, c, paint, colonnes=48, pend=ventre - 0.02)
     tasse_flancs(a, p, marge - 0.004)
     return S, G[:, 0], G[:, -1], G[-1]
+
+
+def pied_leve(a, p, nom, peinture, c, bas, os_=None):
+    """Le bas d'une chaussure perchée (roues, crampons) : comme `pied_chausse`, mais son dessous est à la hauteur `bas`
+    au-dessus du sol ; la patte y est tassée, donc Plume ne grandit pas. Rend les formes où tasser le pied."""
+    from fabrique.base import E, Zf
+    pd = p.info['ancres']['pieds']
+    an, w, long, h = pd['cheville' + nom], pd['largeur'], pd['longueur'], pd['hauteur']
+    d = 0.5 * (h - bas)
+    av = V(an[0], bas + d, an[2])
+    return [a.forme(E('pointe' + nom, 'foot' + nom, av + Zf * 0.55 * long, V(w, d, 0.5 * long), paint=peinture, couleur=c, proxy='corps')),
+            a.forme(E('talon' + nom, 'foot' + nom, av + Zf * 0.08 * long, V(0.82 * w, d, 0.45 * long), paint=peinture, couleur=c, proxy='corps'))]
+
+
+def tige(a, p, nom, peinture, c, large=0.8, evase=1.0, bas=0.0):
+    """La tige d'une botte, sur le tibia (pas sur le pied : elle entrerait dans la cuisse). `large` : son rayon, en part
+    de la largeur du pied ; `evase` : combien elle s'ouvre en haut. Rend la forme, le centre de son bord, son rayon et
+    le repère de ce bord (y le long de la jambe)."""
+    from fabrique.base import Cy, Zf, frame_y
+    pd = p.info['ancres']['pieds']
+    an, kn, long = pd['cheville' + nom], pd['genou' + nom], pd['longueur']
+    r = large * pd['largeur']
+    b, h = an + V(0, bas + 0.92 * r + 0.005 - an[1], 0.1 * long), an + V(0, pd['tige'] - an[1], 0.1 * long)
+    y = unit(h - b)
+
+    def cuir(P):                                                   # le dessus, à plat, est l'ombre du dedans
+        col = np.array(peinture(P), float)
+        q = P - h
+        v = q @ y
+        col[(v > -0.002) & (np.linalg.norm(q - v[:, None] * y, axis=1) < 0.86 * evase * r)] = nuance(c, -0.55)
+        return col
+    f = a.forme(Cy('tige' + nom, 'shin' + nom, b, h, 0.92 * r, evase * r, paint=cuir, couleur=c, proxy='membre'))
+    return f, h, evase * r, frame_y(kn - an, Zf)
+
+
+def harnais(a, p, attache, ep, couleur, x=0.72, marge=0.013):
+    """Les deux bretelles de ce qui se porte sur le dos : du point `attache(s)` (dans l'objet) par-dessus l'épaule, puis
+    sous le bras jusqu'au bas du dos. Elles suivent la peau. `marge` laisse la place d'un pull. Rend les points du devant de chaque côté (une boucle s'y pose)."""
+    from fabrique.base import SIDES, C
+    from pieces._outils import peau, sortir
+    dos = p.info['ancres']['dos']
+    bx, by, bz = dos['rayons']
+    centre = dos['centre'] - unit(dos['normale']) * bz
+    corps = peau(p, os_=('chest', 'hips'), genres=('corps',))
+    devant = {}
+    for nom, s in SIDES:
+        pts = bretelle(p, s * x * bx, 0.12, 1.02, 0.6 * ep + marge)
+        devant[nom], epaule = pts[-3], len(pts) - 2
+        y0, y1 = pts[-1][1], dos['centre'][1] - 0.62 * by
+        a0, a1 = np.arctan2(s * pts[-1][0], pts[-1][2] - centre[2]), np.pi - 0.3
+        for k in np.linspace(0, 1, 11)[1:]:
+            t = a0 + (a1 - a0) * k ** 1.5                          # elle descend d'abord, puis tourne : pas d'angle droit
+            pts.append(sortir(corps, V(centre[0], y0 + (y1 - y0) * (1 - (1 - k) ** 2), centre[2]), V(s * np.sin(t), 0, np.cos(t)), 0.6 * ep + marge))
+        pts.insert(0, np.asarray(attache(s), float))
+        for i in range(len(pts) - 1):
+            a.forme(C(f'bretelle{i}{nom}', 'chest', pts[i], pts[i + 1], ep, plat=0.5, face=unit(pts[i] - centre), couleur=couleur,
+                      epouse=i < epaule))                         # sous le bras elles tiennent au buste : l'aile levée ne les emporte pas
+    return devant
+
+
+def cercle(a, nom, os_, c, rx, rz, m, n=24, **kw):
+    """Comme `anneau`, mais rigide sur son os : le bord d'un panier ou d'un chausson, qui ne doit pas suivre la peau d'à côté."""
+    from fabrique.base import C
+    pts = [c + V(rx * np.sin(t), 0, rz * np.cos(t)) for t in np.linspace(0, 2 * np.pi, n + 1)]
+    for i in range(n):
+        a.forme(C(f'{nom}{i}', os_, pts[i], pts[i + 1], m, **kw))
+
+
+def dossier(a, p, o, large, haut, couleur):
+    """Le coussin entre le dos et ce qu'on y porte (centré en o) : il comble le vide que laisse la tête."""
+    from fabrique.base import E
+    from pieces._outils import peau, poser
+    dos = p.info['ancres']['dos']
+    s = poser(peau(p, os_=('chest', 'hips'), genres=('corps',)), V(0, o[1], dos['centre'][2]), dos['normale'], 0.004)
+    a.forme(E('dossier', 'chest', V(0, o[1], (s[2] + o[2]) / 2), V(large, haut, (s[2] - o[2]) / 2 + 0.004), couleur=couleur))

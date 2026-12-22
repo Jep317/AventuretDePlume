@@ -2943,6 +2943,12 @@ partout », « Pépin très bien ».
 - Le sentier de crête alpage ↔ observatoire est gardé.
 - Les bêtes de Gisèle sont des brebis (longue-vue de la halte et nouvelles de Margot corrigées ; l'id de connaissance `chevres.a-l-abri` est gardé pour ne pas casser les parties). Les pages qui embarquent le moteur seront reconstruites à la réunion dans ★.
 - Piège du robot : la caméra glisse encore vers la vue large quand il cherche une sortie ; il attend maintenant jusqu'à 4 s qu'elle entre dans l'image avant de conclure.
+- `epouse=True` près de l'aisselle ou loin du corps suit l'aile et étire la pièce : là, rester rigide sur `chest` ou `shin` (`cercle`, `harnais`).
+- Une tige de botte est un cylindre à fond plat (`tige`), pas un boudin : sinon un dôme dépasse du bord. Pompon et lacets d'une chaussure basse
+  vont vers la pointe, sinon ils touchent la cuisse accroupie.
+- Pour animer plus tard : `butterfly` a les os aileL / aileR, `jetpack` flammeL / flammeR.
+- **Bilan (22/12)** : 76 objets en une matinée, en quatre lots parallèles. Généralisé : bords de chapeau, serre-tête, manteaux, harnais, chaussures, ce qui
+  pend par-dessus un habit. Resté propre à l'objet : la barbe, le masque de super-héros. Le plus coûteux : les draps et les masques posés sur la peau.
 
 ### La descente en luge (22/12, Jérémie : « on tente la luge », « ça doit être joli aussi à faire »)
 
