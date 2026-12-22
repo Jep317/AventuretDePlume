@@ -5,7 +5,7 @@ import {
 import { chargeur } from '../../prototypes/pipeline-3d/src/chargeur'
 import { Tenir } from '../../prototypes/pipeline-3d/src/tenir'
 import type { DockState } from '../map/AdventureDock'
-import { chargerCompagnon, image, lire } from './chargement'
+import { chargerCompagnon, FINESSE, image, lire } from './chargement'
 import { F, Modele } from './modeler'
 import { dessinerScene } from './portraits'
 
@@ -234,8 +234,8 @@ export async function monterPonton(canvas: HTMLCanvasElement, depart: DockState)
       ondine.pendre()
       place.add(ondine.racine)
     }
-    const dpr = Math.min(2, devicePixelRatio || 1)
-    dessinerScene(canvas, scene, cam, Math.round(C.l * dpr), Math.round(C.h * dpr))
+    const dpr = Math.min(FINESSE, devicePixelRatio || 1)
+    return dessinerScene(canvas, scene, cam, Math.round(C.l * dpr), Math.round(C.h * dpr))
   }
   const boucle = (ms: number) => {
     if (mort) return
@@ -250,7 +250,7 @@ export async function monterPonton(canvas: HTMLCanvasElement, depart: DockState)
     }
     image1(Math.min(0.1, dt))
   }
-  image1(0)
+  if (!image1(0)) throw new Error('carte graphique saturée')
   requestAnimationFrame(boucle)
   return {
     regler(e) {

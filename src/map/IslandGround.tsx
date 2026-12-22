@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { FINESSE, webgl } from '../trois/chargement'
 import { BORD, peindreIle, type PlanIle } from '../trois/ile'
 
 /** Les îles déjà peintes (revenir sur la carte est immédiat). */
@@ -25,11 +26,7 @@ let can: boolean | null = null
 /** Peut-on peindre les îles en relief ici ? (`#2d` garde l'ancienne carte, pour comparer.) */
 export function reliefPossible(): boolean {
   if (can === null) {
-    try {
-      can = !/(^|[#&])2d\b/.test(location.hash) && !!document.createElement('canvas').getContext('webgl2')
-    } catch {
-      can = false
-    }
+    can = !/(^|[#&])2d\b/.test(location.hash) && webgl()
   }
   return can
 }
@@ -57,7 +54,7 @@ export function IslandGround({ id, plan, children }: { id: string; plan: PlanIle
         if (gone) return
         const c = document.createElement('canvas')
         try {
-          peindreIle(c, plan)
+          peindreIle(c, plan, Math.min(FINESSE, devicePixelRatio || 1))
           for (const k of done.keys()) if (k.startsWith(`${id}|`)) done.delete(k)
           done.set(key, c)
           show(c)
