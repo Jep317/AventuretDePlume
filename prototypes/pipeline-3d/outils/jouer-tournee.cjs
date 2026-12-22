@@ -26,6 +26,7 @@ const TOUR = [
   // --pixel7 : le téléphone couché (on joue ainsi : debout, la place est trop large, la page demande de le tourner).
   const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
+  await require('./sonde.cjs')(p, 'tournee')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
   const url = 'file://' + path.resolve(__dirname, '../dist-tournee/tournee.html') + '#vite=' + val('--vite', '4') + '&muet'

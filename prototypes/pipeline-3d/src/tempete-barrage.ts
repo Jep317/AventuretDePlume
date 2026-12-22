@@ -167,7 +167,7 @@ function appliquer(): void {
     br.tour.copy(lacet(BRANCHE_MATIN.l))
     nageurs.clear()
     firmin.racine.position.set(-3.25, 0, 0.35)
-    copeau.racine.position.set(-4.3, 0, 0.2)
+    copeau.racine.position.set(-4.3, 0, 0.75)          // devant le tas de fagots (x -4,7 à -4,2, z 0,15), pas dedans (sonde, 22/12)
     for (const c of [firmin, copeau]) { c.racine.position.y = HU.sol(c.racine.position.x, c.racine.position.z); tourner(c, plume.racine.position) }
   }
   meteo.regler(nuit ? 'tempete' : 'matin', true)
@@ -191,7 +191,8 @@ function placerBranche(k: number): void {
   for (const [c, prise, s] of [[firmin, 'tirer.a', -1], [copeau, 'tirer.b', 1]] as const) {
     const bout = br.priseMonde(prise).centre
     const axe = new Vector3(1, 0, 0).applyQuaternion(br.tour).setY(0).normalize()
-    const ici = bout.clone().addScaledVector(axe, s * 0.3).addScaledVector(vers, 0.25)
+    // au-delà du bout et devant lui, assez pour que sa queue reste hors de la branche (sonde, 22/12 : 14 cm dedans)
+    const ici = bout.clone().addScaledVector(axe, s * 0.35).addScaledVector(vers, 0.45)
     c.racine.position.set(ici.x, eauEn(ici.z), ici.z)
     c.racine.rotation.y = Math.atan2(vers.x, vers.z)
     if (!nageurs.has(c)) nageurs.set(c, 'nager')

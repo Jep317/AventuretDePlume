@@ -5,6 +5,7 @@
 // Tout vient de l'atelier : chaque modèle arrive avec sa fiche (volumes de contrôle, prises,
 // appuis), et c'est la fiche que lisent les gestes et le contrôle. Ce fichier ne dépend pas d'un
 // écran : le contrôle sans navigateur monte le même tableau.
+import { solidesSous } from './solides'
 import { Group, Matrix3, Matrix4, Mesh, Quaternion, Vector3 } from 'three'
 import { chargeur } from './chargeur'
 import { remplacerArbre } from './arbres'
@@ -99,6 +100,7 @@ export class Objet {
     this.racine.name = id
     if (modele) this.racine.add(modele)
     this.racine.scale.setScalar(echelle)
+    this.racine.userData.sonde = { nom: /^decor\d*$/.test(id) ? `${fiche.id} (${id})` : id, genre: fiche.decor ? 'decor' : meuble ? 'meuble' : 'objet' }          // src/sonde.ts
   }
 
   appui(nom = 'dessus') {
@@ -184,6 +186,15 @@ export class Tableau {
       for (const nom of d.porte ?? []) p.porter(await Piece.lire(await res.glb(`${d.modele}/${nom}.glb`), (await res.fiche(`${d.modele}/${nom}.json`)) as FichePiece))
       T.persos.set(d.id, p)
       T.placer(d.id, 0)
+    }
+    // Ce que les queues évitent (Personnage.rangerQueue) : les solides des meubles et du décor, lus une fois montés,
+    // gardés seulement s'ils sont près du personnage (2 m).
+    let solides: ReturnType<typeof solidesSous> | undefined
+    const pres = new Vector3(), centre = new Vector3()
+    for (const p of T.persos.values()) p.obstacles = () => {
+      solides ??= solidesSous([...T.meubles.values()].map((o) => o.racine))
+      p.racine.getWorldPosition(pres)
+      return solides.filter((s) => s.mesh.visible && (s.mesh.geometry.boundingSphere ?? (s.mesh.geometry.computeBoundingSphere(), s.mesh.geometry.boundingSphere!)) && s.mesh.localToWorld(centre.copy(s.mesh.geometry.boundingSphere!.center)).distanceTo(pres) < 2 + s.mesh.geometry.boundingSphere!.radius * s.mesh.matrixWorld.getMaxScaleOnAxis())
     }
     return T
   }

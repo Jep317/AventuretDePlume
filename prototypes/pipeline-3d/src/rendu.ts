@@ -9,6 +9,7 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Tableau } from './tableau'
 import { voirPlume, type VuePlume } from './cadrage'
+import { sonder } from './sonde'
 
 /** Les fichiers rangés dans la page (import.meta.glob ?inline) : un .glb ou un .png en data URL. */
 export const octets = (url: string): ArrayBuffer => {
@@ -156,6 +157,8 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
     if (auto && tri.length >= 4 && med > 22 && now - debut > 3000) cran()
   }
   requestAnimationFrame(veille)
+  // La sonde des traversées en jeu (src/sonde.ts) : `#sonde`, ou un robot qui l'a demandée (outils/sonde.cjs).
+  if (params.has('sonde') || (window as unknown as { __SONDE?: boolean }).__SONDE) sonder(monde, { renderer, camera })
   // voirPlume : pour le contrôle des cadrages (outils/espion-cadrages.cjs), Plume se voit-elle d'ici ?
   const R = { renderer, monde, camera, orbit, image, habiller, cadrer, voirPlume: (qui?: string) => voirPlume(monde, camera, qui) }
   ;(window as unknown as { rendu: Rendu }).rendu = R          // pour le banc de fluidité (outils/fluidite.cjs)

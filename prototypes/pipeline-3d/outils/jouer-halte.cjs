@@ -14,6 +14,7 @@ const fs = require('fs')
   if (images) fs.mkdirSync(images, { recursive: true })
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   const p = await b.newPage({ viewport: { width: w, height: h } })
+  await require('./sonde.cjs')(p, 'halte')
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))
   p.on('console', (m) => m.type() === 'error' && erreurs.push(m.text()))

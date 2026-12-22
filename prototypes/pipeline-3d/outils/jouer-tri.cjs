@@ -18,6 +18,7 @@ fs.mkdirSync(dossier, { recursive: true })
 ;(async () => {
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
   const p = await b.newPage({ viewport: { width: w, height: h } })
+  await require('./sonde.cjs')(p, 'tri')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
   await p.goto('file://' + path.resolve(__dirname, '../dist-tri/tri.html') + '#vite=' + val('--vite', '3') + '&muet')

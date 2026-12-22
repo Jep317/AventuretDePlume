@@ -208,6 +208,7 @@ quel par le jeu. S'il n'existe aucun plan propre, le contrôle le dit : le table
 | avant de mettre en scène | chaque mouvement, chaque expression, la bouche, le regard ; jusqu'où chaque articulation reste propre | `outils/personnage.ts` |
 | pour chaque tableau | la peau, point par point, à 60 images par seconde, contre les meubles, les objets, le sol, les autres personnages et les autres parties du corps ; la paume sur la prise ; les pieds ; les sauts | `outils/controle.ts` |
 | pour savoir si ça se transporte | le même tableau avec l'objet ailleurs, plus petit, plus gros, l'autre main, le personnage plus loin | `outils/variantes.ts` |
+| **en jeu, page jouable entière** | la peau de chaque personnage, à chaque image, contre la **vraie forme** de tout ce qui est solide (meubles, décor, objets, formes de la page) ; gros = échec, frôlement toléré | `src/sonde.ts`, robots avec `SONDE=dossier`, `outils/sonde-bilan.cjs` |
 
 Le seuil est de 3 mm, même pendant une seule image. Le contrôle des tableaux garde aussi la
 lecture commune du banc d'essai (`prototypes/banc-essai/outils/controle.cjs`) sur les volumes.
@@ -241,6 +242,95 @@ le doigt de Plume est passé inaperçu jusqu'à l'audit du 21 décembre) ; la pa
 de forme (sourire) ; les **pliures** entre deux parties voisines (aisselle, coude, menton contre le
 buste). Les pliures sont mesurées et signalées « à regarder » au-delà de 3 cm, mais jamais comptées
 comme des traversées : à une articulation les deux peaux se fondent par construction.
+
+### Les traversées en jeu : la sonde (22 décembre)
+
+Jérémie, 21/12 : « Ta détection de collision laisse passer de trop grosses collisions trop souvent. Les petites ok,
+mais là c'est trop gros et ce n'est pas la première. » Plume dans la table du grenier, dans la vitrine de la
+boulangerie, à travers les boîtes de la rue ; le Capitaine dans son banc ; Plume et Margot dans la porte et le casier
+de la poste ; Plume dans les objets du bout du quai.
+
+**Pourquoi ça passait.** Trois trous, tous dans la chaîne, aucun dans un réglage :
+1. *Le décor n'était jugé par rien.* Le contrôle ne voit que les volumes déclarés (`proxy=`) ; les objets de décor
+   n'en ont pas (règle des lots A et B : « aucune forme surveillée, le contrôle ne le voit pas »). La table du grenier,
+   la vitrine, les boîtes de la rue, le banc, la pièce de la poste étaient invisibles.
+2. *Les pages jouables n'étaient jugées par personne.* `outils/controle.ts` rejoue un geste rangé (`scene/*.json`).
+   Les marches, sauts, poses assises, livraisons, entrées par une porte se passent dans les pages (`tournee.ts`,
+   `pont.ts`, `tri.ts`…) ; les robots ne vérifiaient que le déroulé (ce qui se touche, les répliques, les erreurs).
+3. *Un volume simplifié n'est pas la forme.* Le casier est déclaré en un seul bloc « avec une fente » : le contrôle
+   laisse passer tout ce qui suit la fente, même une main qui y entre de 10 cm.
+
+**La règle.** Une page jouable n'est propre que si son robot, joué avec la sonde, ne relève **aucune grosse
+traversée**. La sonde relit à chaque image tous les points de la peau de chaque personnage (os et formes appliqués)
+contre la **vraie forme** de chaque chose solide de la scène : chaque morceau **fermé** d'un maillage (arêtes toutes
+partagées, points confondus soudés). Un point est dedans si deux rayons en sortent un nombre impair de fois ; sa
+profondeur est sa distance à la surface. Ce qui n'a pas d'intérieur (tapis, eau, sol, terrain, affiche, zones à
+toucher invisibles, lueurs) n'est pas jugé.
+
+| profondeur, même une seule image | verdict |
+|---|---|
+| moins de 5 mm | rien (un pied posé, une main qui touche) |
+| 5 mm à 1,5 cm | **frôlement** : listé, toléré |
+| 1,5 cm et plus | **grosse traversée** : la page est à reprendre |
+
+```sh
+PAGE=tournee npx vite build                                    # comme d'habitude
+SONDE=/tmp/sonde CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-tournee.cjs
+node outils/sonde-bilan.cjs /tmp/sonde --md /tmp/sonde.md        # la liste ; code 1 s'il reste une grosse traversée
+npx tsx outils/sonde-essai.ts                                  # l'essai de la géométrie de la sonde (sans navigateur)
+```
+À la main : `#sonde` dans l'adresse d'une page, puis `sonde.rapport()` dans la console. Chaque ligne dit qui (et
+l'os le plus enfoncé : la main, la cuisse), dans quoi (l'id du meuble, ou `decor` pour la pièce), la profondeur, le
+nombre d'images, le moment de la page (lieu, moment du moteur) et l'endroit (monde).
+
+**Ce que la chaîne fait d'elle-même depuis (22/12)** :
+- *La queue se range* (`Personnage.rangerQueue`, appelé par `pendre()`, donc par `vivre()` et les gestes) : une queue
+  rigide passe derrière le personnage, là où l'on ne regarde pas en le plaçant (Mila sur son seuil, Lucien à sa
+  fenêtre, Margot devant les caisses, le Capitaine et Barnabé assis). Si sa peau entre de plus de 5 mm dans un meuble
+  ou le décor proche (2 m), elle se relève et s'écarte du plus petit tour qui l'en sort. Le tableau lui donne ses
+  obstacles (`Tableau.monter`, solides des meubles) ; sans image (contrôle sans navigateur), rien ne change.
+- *Le chemin contourne* (`contourner` de `navigation.ts`) : chaque point d'un trajet en petits sauts, sauf le départ
+  et le but, est poussé hors de l'empreinte au sol de ce qui se dresse entre 8 cm et 1 m, gonflée de 22 cm (la
+  demi-largeur de Plume). La tournée s'en sert pour tous les trajets de Plume ; une page qui fait marcher quelqu'un
+  le passe à son `Sautiller` (`contourner(points, solidesSous(meubles))`).
+
+**Les règles, pour qu'elles arrivent moins** (chaque fil 3D, à chaque nouveauté) :
+1. *Une page jouable n'est finie que quand son robot, joué avec `SONDE=`, ne relève aucune grosse traversée « vue »
+   (à l'écran, pas cachée)* ; les grosses traversées « hors champ » sont dites dans le compte rendu. Regarder les
+   images `images/` : elles montrent l'instant exact, un rond rouge sur le point.
+2. *Un robot touche tout ce qui se touche* : ce qu'il ne joue pas n'est jugé par personne.
+3. *Un trajet ne se trace pas à travers le décor* : `contourner` le corrige, mais un chemin déclaré (`chemin` d'un
+   lieu, `acces`) passe à 25 cm au moins de tout meuble ; une sortie par une porte passe par le milieu de l'ouverture.
+4. *Une place se pose sur la vraie surface* : seuil, assise, fenêtre, place devant une chose (`o.place`, `places.plume`)
+   se règlent sur le dessus et le devant réels de la forme, avec la place de la queue derrière ; jamais « devant le
+   centre » d'une façade (le centre est dans la maison).
+5. *Ce dans quoi une main entre a un vrai creux* (case du casier, boîte aux lettres, tiroir) ; sinon la main s'arrête
+   sur la face : la prise (`fente`, `pince`) se déclare à la surface, pas au cœur du volume.
+6. *Un geste près d'un meuble se place depuis la main au repos et le devant réel du meuble* (règle de la barre
+   d'Ondine), jamais à l'œil depuis une vue de face : de face, un bras dans un casier ne se voit pas.
+7. *Un personnage ne traverse pas un objet pour le prendre ou le poser* : s'il doit aller derrière, il en fait le tour
+   (chemin), et ce qu'on lui tend vient à lui.
+
+- *Pour chaque nouveau robot* : `await require('./sonde.cjs')(p, '<nom>')` juste après `newPage`. Tous les robots
+  `jouer-*.cjs` l'ont.
+- *Pour chaque nouveau décor ou meuble* : rien à faire, la sonde lit sa forme. Un meuble qu'on doit pouvoir
+  « entrer » (une case, une boîte aux lettres, une porte) doit avoir un **vrai creux** dans sa forme, pas un creux
+  peint : sinon la main qui y entre est (justement) une grosse traversée.
+- *Un personnage assis* : la cuisse s'enfonce dans le coussin si l'assise est mal placée ; la place (`o.place`) se
+  règle sur le dessus réel du siège, pas sur son volume.
+- *Ce que la sonde ne voit pas* : un personnage contre un autre personnage, ses propres parties (c'est
+  `outils/controle.ts`) ; un terrain ouvert (Plume qui entrerait dans une colline) ; ce qui passe entre deux points
+  de la peau (un doigt fin à travers une planche très mince) ; ce que le robot ne joue pas (chaque chemin pas joué
+  n'est pas jugé : un robot qui joue tout ce qui se touche juge tout).
+
+**Bilan de la nuit du 22/12** (base ★ w4beqs 3a3bf2a, 17 robots ; grottes et bateau exclus, leurs robots échouent déjà
+sans la sonde). Avant : 118 grosses dont 93 vues. Après : 112 grosses dont 32 vues (la nuit compte désormais ses
+quatre pages à part ; listes et images dans les fichiers du projet, `aventure/traversees/`). *Généralisé* : la sonde,
+la queue qui se range, `contourner`. *Propre aux scènes* : Margot sur sa caisse, Copeau et les castors de la tempête.
+*Reste* : surtout des places et des gestes (casier et porte de la poste, boîtes de la rue, pont, banc du bout du
+quai, castors autour des huttes) ; les « hors champ » profonds (Lucien dans sa maison, queues dans les murs) ne se
+voient pas mais disent une place fausse. *Ce qui a coûté* : savoir ce qui est « vu » (le rayon depuis la caméra, le
+solide qui se cache lui-même) et faire rejouer à chaque robot un état où les voisins sont figés.
 
 ## 7. Mettre un personnage dans un tableau du jeu
 
