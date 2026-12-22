@@ -14,7 +14,9 @@ import imagePosteDehors from './attente/poste-dehors.webp'
 import imagePosteNuit from './attente/poste-nuit.webp'
 import imagePoste from './attente/poste.webp'
 import imageRiveEst from './attente/rive-est.webp'
+import { PHRASE_LONGUE, phraseVers } from './attente.textes'
 import { lireDAvance, suspendre } from './avance'
+import { Voix } from './voix'
 import { ecrireReprise, estPoint, lireReprise, type Point, type TableauGarde } from './reprise'
 
 // `enchaine` : le tableau d'avant finit par un toucher de l'enfant DANS L'IMAGE (l'arrivée : il touche le panneau ou la
@@ -68,7 +70,7 @@ function suite(page: string, s: Record<string, string> | undefined): Tableau | n
   if (s?.vers === 'rive-est') {
     voieRiviere = s.voie ?? 'aucune'
     avecPlan = s.plan === '1'
-    return { page: `rive-est.html#arrivee=${s.arrivee ?? 'pont'}`, bouton: 'Continuer ▶', titre: 'Sur la rive est…' }
+    return { page: `rive-est.html#arrivee=${s.arrivee ?? 'pont'}${s.train ? '&train' : ''}`, bouton: 'Continuer ▶', titre: 'Sur la rive est…' }
   }
   if (s?.vers === 'grottes' || s?.vers === 'bateau') {
     voieRiviere = s.voie ?? 'aucune'
@@ -124,6 +126,35 @@ let attendVu = false             // le tableau préviendra (`vu`) quand son imag
 let enRoute = false              // parti, mais pas encore d'image
 let seul = false                 // ce tableau part sans bouton (enchaîné au toucher de l'enfant dans le précédent)
 
+// ─── Ce que Plume dit en chemin (src/attente.textes.ts) ───────────────────────────────────────────────────────
+const MUET = params.has('muet')
+const voix = new Voix({ reglages: { plume: { pitch: 1.1, rate: 1 } }, muet: MUET, permis: () => true })
+let tic = 0
+let longue = 0
+/** Tenue quand Plume a fini sa phrase (un tableau enchaîné ne part pas au milieu : sa voix se mêlerait à la sienne). */
+let dite: Promise<void> = Promise.resolve()
+function direEnChemin(r: { qui: string; texte: string }): void {
+  $('#phrase').textContent = r.texte
+  $('#phrase').hidden = false
+  if (!tic) { let t = performance.now(); tic = window.setInterval(() => { const n = performance.now(); voix.image((n - t) / 1000); t = n }, 100) }
+  dite = MUET ? Promise.resolve() : voix.dire(r.qui, r.texte)
+}
+/** En route vers le tableau `rang` : sa phrase, puis une autre si c'est long. */
+function enChemin(phrase: boolean): void {
+  taireEnChemin()
+  const r = phrase ? phraseVers(liste[rang].page) : null
+  if (r) direEnChemin(r)
+  longue = window.setTimeout(() => { if (!$('#carte').hidden && (!pret || enRoute)) direEnChemin(PHRASE_LONGUE) }, 9000)
+}
+function taireEnChemin(): void {
+  clearTimeout(longue)
+  clearInterval(tic)
+  tic = 0
+  voix.couper()
+  dite = Promise.resolve()
+  $('#phrase').hidden = true
+}
+
 function charger(i: number, depuis: Point | null = null): void {
   suspendre()                    // la lecture d'avance (src/avance.ts) laisse la ligne au tableau qui se charge
   rang = i
@@ -176,7 +207,7 @@ addEventListener('message', (e) => {
     pret = true
     attendVu = !!m.attendVu
     patienter($('#carte'), false)
-    if (seul) return partir()
+    if (seul) { const c = cadre; return void dite.then(() => { if (c === cadre) partir() }) }
     const b = $<HTMLButtonElement>('#aller')
     b.disabled = false
     b.textContent = liste[rang].bouton
@@ -189,6 +220,7 @@ addEventListener('message', (e) => {
       seul = !!liste[rang].enchaine
       ecran(liste[rang].titre ?? null)
       if (seul) $('#aller').hidden = true
+      enChemin(true)
     }
     else { cadre?.remove(); cadre = null; ecran('À suivre !', true) }
   }
@@ -196,7 +228,7 @@ addEventListener('message', (e) => {
 
 // Le toucher de l'enfant : plein écran (couché sur un téléphone), puis le tableau part.
 $('#aller').onclick = () => { pleinEcran(); partir() }
-function montrer(): void { enRoute = false; $('#carte').hidden = true }
+function montrer(): void { enRoute = false; taireEnChemin(); $('#carte').hidden = true }
 function partir(): void {
   if (!pret || !cadre) return
   seul = false
@@ -205,6 +237,7 @@ function partir(): void {
     enRoute = true
     ecran(liste[rang].titre ?? null)
     $('#aller').hidden = true
+    if ($('#phrase').hidden) enChemin(false)
     patienter($('#carte'), true)
   } else montrer()
   garderPartie()

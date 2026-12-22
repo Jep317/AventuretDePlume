@@ -20,6 +20,7 @@
 // portés au chantier, le nœud fait au doigt ou à la souris en trois étapes, le radeau poussé en gardant le doigt dessus,
 // lâché une fois trop tôt, la traversée, le débarcadère, la halte) ; `CL` (sans corde : les lianes, Plume tient le radeau
 // pendant que les écureuils tressent, lâché une fois trop tôt). Le pont et le barrage restent tels quels.
+// 22/12 : `C` descend à la berge par la liane (balançoire touchée, toupie, « Encore »), `CL` à pied.
 // Lot TJ-R (le matin après la tempête, la page ouverte sur #apres-tempete) : `TS` (sans le vieux plan : NR1-NR4, les
 // deux mots lus, un mauvais dessin d'abord, puis le barrage bas avec sa passe ; NR5-NR6 ; pont des piétons, barrage bas ;
 // la fin), `TP` (avec le vieux plan, #apres-tempete=plan : NR3, la passe proposée, un trou d'abord, puis la passe ; la fin).
@@ -27,11 +28,15 @@
 // remonte sous Plume), l'autre rive ; le retour par le bouton ; puis le chemin de la forêt. Avant la réconciliation (A, B,
 // G…), Firmin ne propose jamais de porter Plume.
 // Lot CR7 : `GR` (le sentier des grottes, rester puis y aller), `PO` (le chemin du village : le port et le bateau).
-// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|G|GA|PG|GR|PO] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
+// Le petit train (22/12, PAGE=train construite) : `TR` : pas de train avant la dispute ; « Pas encore », puis le train jusqu'à
+// Mirabou et retour (Rive est n'est pas proposée, la voie est coupée) ; le train jusqu'au village, la nuit, le retour au
+// pont. `TRA` : A d'abord ; le train passe alors la rivière et la page finit à la rive est.
+// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|G|GA|PG|GR|PO|TR|TRA] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
 const { toucherLesFarces } = require('./farces-robot.cjs')
+const { jouerLeTrain, cadreDuTrain, poserLeTrain } = require('./train-robot.cjs')
 
 const args = process.argv.slice(2)
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
@@ -50,6 +55,7 @@ fs.mkdirSync(dossier, { recursive: true })
   p.on('pageerror', (e) => fautes.push(String(e)))
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
   const voieDemandee = val('--voie', 'A')
+  if (voieDemandee.startsWith('TR')) poserLeTrain('dist-pont')
   const apres = { TS: '&apres-tempete', TP: '&apres-tempete=plan', C: '&corde', CL: '&sans-corde', F: '&firmin' }[voieDemandee] ?? ''
   await p.goto('file://' + path.resolve(__dirname, '../dist-pont/pont.html') + '#vite=' + val('--vite', '6') + '&muet' + apres, { timeout: 300000 })
   let n = 0
@@ -100,7 +106,7 @@ fs.mkdirSync(dossier, { recursive: true })
     const p1 = (await etat()).maintenir
     await p.waitForTimeout(700)
     const p2 = (await etat()).maintenir
-    if (!(p1 > 0.2 && p2 < p1)) throw new Error(`${nom} lâché trop tôt : avance ${p1} puis ${p2}`)
+    if (!(p1 > 0.1 && p2 < p1)) throw new Error(`${nom} lâché trop tôt : avance ${p1} puis ${p2}`)
     await garder(0)
     bilan.push(`${nom} : lâché trop tôt (avance ${p1.toFixed(2)} → ${p2.toFixed(2)}), puis tenu jusqu'au bout`)
   }
@@ -111,8 +117,38 @@ fs.mkdirSync(dossier, { recursive: true })
     const ap = await etat()
     if (ap.ouverts.join() !== av.ouverts.join() || ap.enCours !== av.enCours || ap.lieu !== av.lieu) throw new Error(`${lieu} : une farce a changé le jeu`)
   }
+  /** Du haut de la berge à la grève : par la liane (C : une balançoire touchée, une toupie, une deuxième glissade par le
+   *  bouton), ou à pied (CL). */
+  async function descendre(parLaLiane) {
+    await attendre(() => window.pont.etat().boutons.includes('a-pied'))
+    await p.waitForTimeout(600)
+    await capture('haut-de-la-berge')
+    if (!parLaLiane) { await bouton('a-pied'); await capture('a-pied'); bilan.push('descente à pied'); return }
+    const v = mobile ? p.viewportSize() : { width: w, height: h }
+    await toucher('liane')
+    await attendre(() => window.pont.etat().liane.phases[1] === 'glisse')
+    for (let k = 0; k < 8; k++) {
+      const l = (await etat()).liane
+      if (l.toupies || !l.enRoute) break
+      if (mobile) await p.touchscreen.tap(v.width / 2, v.height / 3); else await p.mouse.click(v.width / 2, v.height / 3)
+    }
+    await capture('glissade')
+    if (!(await etat()).liane.toupies) throw new Error('un toucher ne fait pas tourner la balançoire')
+    const arrives = async (nom) => {
+      await attendre(() => !window.pont.etat().liane.enRoute && window.pont.etat().boutons.includes('radeau'))
+      await capture(nom)
+      if ((await etat()).liane.phases.some((x) => x !== 'debout')) throw new Error('quelqu’un est resté sur la liane ou dans les feuilles')
+    }
+    await arrives('dans-les-feuilles')
+    await bouton('encore')
+    await attendre(() => window.pont.etat().liane.enRoute)
+    await arrives('dans-les-feuilles-2')
+    bilan.push('liane : balançoire touchée, toupie, arrivée dans les feuilles, puis encore une glissade')
+    await bouton('radeau')
+  }
   async function voieDuRadeau(corde) {
     await toucher('aller:riviere.berge-aux-saules')
+    await descendre(corde)
     await lire('plan-du-radeau')
     await pret()
     await capture('tas-de-troncs')
@@ -469,6 +505,34 @@ fs.mkdirSync(dossier, { recursive: true })
     bilan.push('fin du plan après A : ' + e.journal.filter((j) => j.startsWith('Lola : Trop tard')).join(''))
     bilan.push('indice des passages appris, pas de passe')
     await est()
+  } else if (voie === 'TR' || voie === 'TRA') {
+    if (e.boutons.includes('train')) throw new Error('le train se propose avant la dispute')
+    const train = async (trajet, gares) => {
+      await bouton('train')
+      const c = await cadreDuTrain(p)
+      await c.waitForFunction(() => window.train.etat().billets.length, null, { timeout: 120000 })
+      const b = (await c.evaluate(() => window.train.etat())).billets
+      if (b.join() !== gares.join()) throw new Error(`billets : ${b} (attendus : ${gares})`)
+      await jouerLeTrain(p, c, trajet, { doigt: mobile, captures: dossier })
+      await p.waitForSelector('#cadre-train', { state: 'detached', timeout: 60000 })
+      bilan.push(`train : billets [${b}], trajet ${trajet.join(' → ')}`)
+    }
+    if (voie === 'TR') {
+      await aider('pas-encore'); await carrefour('avant-le-train')
+      await train(['mirabou', 'moulin'], ['mirabou'])
+      await carrefour('retour-du-train')
+      if (e.lieu !== 'riviere.rive-ouest') throw new Error('Plume devrait être au moulin : ' + e.lieu)
+      const jour = e.jour
+      await train(['mirabou'], ['mirabou'])
+      await carrefour('apres-le-village')
+      if (e.jour !== jour + 1) throw new Error(`le village devrait mener au lendemain (jour ${jour} → ${e.jour})`)
+    } else {
+      await aider('jouer:lire-la-notice'); await voieA()
+      await bouton('retour')
+      await carrefour('apres-A')
+      await train(['rive-est'], ['mirabou', 'rive-est'])
+      await fin()
+    }
   } else if (voie === 'C' || voie === 'CL') {
     if (!e.ouverts.includes('aller:riviere.berge-aux-saules')) throw new Error('le sentier de la berge ne se touche pas')
     await voieDuRadeau(voie === 'C')

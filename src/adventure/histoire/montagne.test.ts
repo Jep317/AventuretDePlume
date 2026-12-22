@@ -135,6 +135,16 @@ describe('Là-haut : la journée, dans l’ordre qu’on veut', () => {
     expect(e.faits['rosalie.a-le-mot-de-gisele']).toBe(true)
   })
 
+  it('par la crête, dans les deux sens : planer ou marcher (boutons écrits), on arrive pareil', () => {
+    let e = aller(geste(jouer(versLaHalte(MATIN_A), 'deux-chemins'), 'alpage'), 'montagne.alpage')
+    const w = waiting(h, jouer(e, 'par-la-crete.alpage'), ctx)
+    expect(w?.pas.t === 'choix' && w.pas.options.map((o) => o.bouton)).toEqual(['Planer avec le vent', 'Prendre le sentier'])
+    e = faire(e, 'par-la-crete.alpage', 'planer')
+    expect([e.lieu, e.faits['crete.facon'], e.joues['a-l-observatoire']]).toEqual(['montagne.observatoire', 'vent', 1])
+    e = faire(e, 'par-la-crete.observatoire', 'sentier')
+    expect([e.lieu, e.faits['crete.facon']]).toEqual(['montagne.alpage', 'sentier'])
+  })
+
   it('observatoire d’abord, le jour : Anatole dort, Plume propose Gisèle ; on ne peut pas le réveiller avant le soir', () => {
     let e = geste(jouer(versLaHalte(MATIN_A), 'deux-chemins'), 'observatoire')
     expect([e.lieu, e.moment, e.joues['a-l-observatoire']]).toEqual(['montagne.observatoire', 'matin', 1])

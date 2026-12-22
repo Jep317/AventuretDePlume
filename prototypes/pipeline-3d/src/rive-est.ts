@@ -12,7 +12,9 @@
 //   les chemins : la lisière (dans cette page), le pont, le débarcadère, la passerelle (ils quittent la page).
 // La page ne décide rien et n'écrit aucun texte de l'histoire : étiquettes, adresses, mot du professeur et répliques
 // viennent des fiches (tous PROPOSÉS par le lot RM, à relire en jeu). Les intertitres des arrivées sont proposés ici.
-import { montrerBoutons } from './boutons'
+import { cacherBoutons, montrerBoutons } from './boutons'
+import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
+import { garesOuvertes } from '../../../src/adventure/histoire/train'
 import { DELAIS, relancer as relancerEnfant } from './relance'
 import { Box3, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, listActions, play, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -31,7 +33,7 @@ import { Camera } from './camera'
 import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin } from './enchaine'
 import type { Point } from './reprise'
 import { farcesOuvertes, pourLeRobot } from './farces'
-import { hauteur } from './halte-relief'
+import { hauteur, QUAI, solDeLaHalte as sol } from './halte-relief'
 import { monterHalte, type EtatBarometre } from './halte-monde'
 import { Lecture, ecrire, type Style } from './lire'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
@@ -106,7 +108,7 @@ const train = M('train').racine
 train.visible = false
 
 // Le ciel, du plein jour au soir (le banc : attendre le soir) : geste commun « attendre » (src/attendre.ts).
-const ciel = new Crepuscule(R)
+const ciel = new Crepuscule(R, { cap: Math.atan2(7.6, -18.2) })
 
 // ─── Les écrits : ce que les fiches disent (cases des éléments, mot du professeur) ────────────────────────────
 const IMPRIME_BOIS: Style = { matiere: 'bois', ecriture: 'imprimerie' }
@@ -132,13 +134,6 @@ function objet(nom: string): ObjetLieu | undefined {
   const o = W.T.meubles.get(nom) ?? W.T.objets.get(nom)
   if (!o) return undefined
   return { racine: o.racine, zones: nom === 'station' ? { ...o.fiche.zones, ...zonesStation } : o.fiche.zones }
-}
-/** Le sol où Plume pose les pieds : le quai (et sa rampe, à l'est), sinon le terrain. */
-const QUAI = { x0: -5, x1: 1, z0: -2.6, z1: -1.0, y: 0.32 }
-function sol(x: number, z: number): number {
-  if (x >= QUAI.x0 && x <= QUAI.x1 && z >= QUAI.z0 && z <= QUAI.z1) return QUAI.y
-  if (x > QUAI.x1 && x < 2.2 && z > -2.2 && z < -1.3) return QUAI.y * (1 - (x - QUAI.x1) / 1.2) + Math.max(0, hauteur(x, z)) * ((x - QUAI.x1) / 1.2)
-  return hauteur(x, z)
 }
 const auSol = (x: number, z: number) => new Vector3(x, sol(x, z), z)
 /** Où Plume se tient pour chaque chose (repère de la halte), tournée de lacet (0 : vers +z). */
@@ -421,6 +416,8 @@ function ouverts(): Touchable[] {
   for (const a of actions()) if (a.type === 'jouer') { const g = premierGeste(ix.moments.get(a.moment)!); if (g?.objet && g.objet === choisie) t.push(...casesTouchables(a.moment, g)) }
   if (propose('le-barometre')) t.push({ vers: 'jouer:le-barometre', objets: ['station#cadran', 'station#mot'] })
   if (joue('a-la-halte') && etat.moment !== 'soir' && actions().some((a) => a.type === 'attendre' && a.jusqua === 'soir')) t.push({ vers: 'attendre:soir', objets: ['banc'] })
+  // Le petit train au butoir (22/12) : on peut le prendre quand on veut (src/prendre-train.ts).
+  if (joue('a-la-halte') && train.visible && garesOuvertes(H, etat, ctx).includes('rive-est')) t.push({ vers: 'train', objets: ['train'] })
   return t
 }
 /** L'enfant touche ce qui est ouvert ; tenu quand il a touché. Rien n'est désigné. */
@@ -503,6 +500,10 @@ async function carrefour(): Promise<void> {
     if (g.but && !dits.has(g.but)) { dits.add(g.but); await dire('plume', g.but, true) }
     const attente = attendreToucher()
     relancerEnfant(attente, g.relances.map((x, k) => ({ apres: DELAIS[Math.min(k, DELAIS.length - 1)], dire: plumeDit(x) })), occupe)
+    if (ouverts().some((x) => x.vers === 'train')) {
+      void montrerBoutons([{ id: 'train', texte: BOUTON_TRAIN }]).then((id) => { if (id) touche?.({ vers: id }) })
+      void attente.finally(cacherBoutons)
+    }
     const t = (await attente).vers
     noter(`touché : ${t}`)
     const w = waiting(H, etat, ctx)
@@ -519,6 +520,13 @@ async function carrefour(): Promise<void> {
       else { void vies.get(plume)!.jouer('joie'); await attendre(0.8) }
       await derouler()
       if (!waiting(H, etat, ctx)) { choisie = null; await quitterLaLongueVue() }
+    } else if (t === 'train') {
+      // Un tour en train : cette page n'a que la rive est à montrer ; aux autres gares, le train fait une escale.
+      await fondu(1)
+      const gare = await prendreLeTrain({ depuis: 'rive-est', ouvertes: garesOuvertes(H, etat, ctx), descendre: ['rive-est'], pont: 'repare', vite: VITE > 1, muet: params.has('muet') })
+      noter(`Plume descend du train : ${gare}`)
+      poserPlume(PLACES.halte)
+      await fondu(0)
     } else if (t.startsWith('jouer:')) {
       const m = t.slice(6)
       if (m === 'regarder-au-loin') {
@@ -589,11 +597,13 @@ async function partie(reprise: Point | null): Promise<void> {
     return carrefour()
   }
   noter(`départ : ${D.depuis} (jour ${etat.jour}, ${etat.moment}, voie ${String(etat.faits['riviere.voie'] ?? 'aucune')})`)
-  await intertitre(INTERTITRES[ARRIVEE])
+  const enTrain = ARRIVEE === 'pont' && params.has('train')
+  await intertitre(enTrain ? 'Le petit train dépose Plume à la halte.' : INTERTITRES[ARRIVEE])
   if ('aller' in D.dernier) {
     // Pont, passerelle, radeau : Plume arrive à la halte par le chemin qui y mène (à l'envers).
     const depuis = { 'riviere.rive-ouest': 'riviere.rive-ouest', 'riviere.hutte': 'riviere.hutte', 'riviere.berge-aux-saules': 'riviere.berge-aux-saules' }[D.depuis]!
     const ch = cheminVers('riviere.rive-est', depuis).reverse()
+    if (enTrain) ch.splice(0, ch.length, auSol(0.2, 0.75), auSol(PLACES.halte[0], PLACES.halte[1]))
     poserPlume([ch[0].x, ch[0].z, 0])
     montre = 'riviere.rive-est'
     train.visible = evalSi({ vue: 'train.roule', vaut: true })

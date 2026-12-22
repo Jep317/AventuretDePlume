@@ -32,7 +32,7 @@ const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
     p.on('pageerror', (e) => p.fautes.push(String(e)))
     await p.goto(s.base + 'lien.json')
     await p.evaluate((x) => { for (const [k, v] of Object.entries(x)) localStorage.setItem(k, v) }, { 'plume.save': VRAI, ...stockage })
-    await p.goto(s.base + 'jouer.html#vite=6&muet')
+    await p.goto(s.base + 'jouer.html#vite=6&muet&sans-annexes')
     return p
   }
   const pret = (p) => p.waitForFunction(() => window.prologue?.etat().pret, null, { timeout: 120000 })

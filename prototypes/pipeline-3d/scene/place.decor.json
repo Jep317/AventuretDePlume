@@ -189,6 +189,7 @@
    "echelle": 1.4
   },
   {
+   "id": "tonneau.a",
    "objet": "quai_tonneau",
    "en": [
     3.85,
@@ -197,6 +198,7 @@
    "echelle": 1.6
   },
   {
+   "id": "tonneau.b",
    "objet": "quai_tonneau",
    "en": [
     4.15,

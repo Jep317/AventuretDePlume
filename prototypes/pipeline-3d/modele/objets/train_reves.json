@@ -1,0 +1,1 @@
+{"id":"train_reves","nom":"Le wagon des rêves","genre":"objet","images":{"":"train_reves.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":2729,"triangles":5310,"os":0,"image":[256,256],"formes":37,"blender":"5.3.1","glb":408664,"png":4283,"secondes":0.7},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.47}}

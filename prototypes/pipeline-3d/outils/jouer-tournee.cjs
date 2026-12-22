@@ -29,7 +29,7 @@ const TOUR = [
   await require('./sonde.cjs')(p, 'tournee')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
-  const url = 'file://' + path.resolve(__dirname, '../dist-tournee/tournee.html') + '#vite=' + val('--vite', '4') + '&muet'
+  const url = 'file://' + path.resolve(__dirname, '../dist-tournee/tournee.html') + '#vite=' + val('--vite', '4') + '&muet&sans-annexes'
   let n = 0
   const capture = async (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.tournee.etat())

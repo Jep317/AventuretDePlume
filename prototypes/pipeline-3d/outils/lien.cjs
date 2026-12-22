@@ -12,7 +12,7 @@ const path = require('node:path')
 const fs = require('node:fs')
 
 const PAGES = [
-  'jouer', 'arrivee', 'tri', 'tournee', 'pont', 'rive-est',
+  'jouer', 'arrivee', 'tri', 'tournee', 'pont', 'train', 'rive-est',
   'nuit', 'qg', 'ponton', 'boulangerie-nuit', 'tempete-barrage', 'enquete',
   'montagne', 'montagne-halte', 'montagne-foret', 'montagne-alpage', 'montagne-observatoire', 'montagne-luge',
   'grottes-jeu', 'bateau',

@@ -7,6 +7,7 @@
 //   - l'alpage (montagne-alpage.html) : Gisèle, la lettre de Rosalie, son mot, la pomme de Chevrette ;
 //   - l'observatoire (montagne-observatoire.html) : attendre le soir, le mot de la porte, le réveil, Anatole, la
 //     lettre d'Hector, le télescope ;
+//   - entre l'alpage et l'observatoire (22/12) : planer d'un courant d'air à l'autre, ou marcher par la crête (boutons) ;
 //   - la descente en luge (montagne-luge.html, 22/12) : le retour ; l'enfant touche à gauche ou à droite ;
 //   puis le retour à la poste (écran noir : la poste et son tableau d'enquête sont au lot JL0).
 // Partout, ce qui se touche est ce que le moteur ouvre ; rien n'est désigné (au doigt rien ne brille ; à la souris,
@@ -14,7 +15,8 @@
 // MO25 des fiches), une relance redit la consigne si l'enfant tourne en rond, le choix du chemin se fait par des
 // boutons écrits. Les répliques, défis et récits viennent des fiches (PROPOSÉS, à relire par Jérémie).
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont), #alpage=protege|abime, #observatoire=protege|abime (la
-// nuit là-haut), #pomme=0 (sans la pomme de Lucie), #version=P1|P3|P5, #muet, #vite (robot).
+// nuit là-haut), #pomme=0 (sans la pomme de Lucie), #version=P1|P3|P5, #muet, #vite (robot),
+// #annexe=etoiles|panneaux|panneaux-observatoire|pelotes (un jeu annexe tout de suite), #sans-annexes (aucun habitant ne propose de jeu).
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { begin, listActions, play, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -31,8 +33,12 @@ import imageLuge from './attente/luge.webp'
 import imageObservatoire from './attente/observatoire.webp'
 import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
 import type { Point } from './reprise'
+import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
+import { garesOuvertes } from '../../../src/adventure/histoire/train'
 import { partieDeLaHaut, proposes, type Nuit } from './montagne-partie'
 import { ctx, H, type VoieNuit } from './nuit-partie'
+import { annexeProposee, annexesIci, boutonIci, ESSAIS, finDeJournee, jouerLaHaut, registre, remarquerIci } from './montagne-annexes'
+import { respirer } from './proposer'
 import { Cadres, type Scene } from './pilote'
 import { octets } from './rendu'
 import { remplirSacoche } from './sacoche'
@@ -97,9 +103,11 @@ const cadres = new Cadres($('#scene'), VITE ? '&vite' : '')
 let scene: Scene | null = null
 let pageCourante = ''
 let lieuMontre = ''
+/** Plume arrive en planant : elle est déjà posée, elle ne remonte pas le chemin. */
+let enVol = false
 const pagesVues: string[] = []
 /** Montre le lieu du moteur (écran noir et titre pendant le chargement), puis Plume y arrive depuis `depuis`. */
-async function montrerLieu(lieu: string, depuis: string | null): Promise<void> {
+async function montrerLieu(lieu: string, depuis: string | null, montre = reglage(lieu)): Promise<void> {
   const p = PAGES[lieu]
   if (!p) return
   if (p.page !== pageCourante) {
@@ -110,8 +118,9 @@ async function montrerLieu(lieu: string, depuis: string | null): Promise<void> {
     pagesVues.push(p.page)
   }
   lieuMontre = lieu
-  await scene!.regler(reglage(lieu))
-  const arrivee = scene!.arriver?.(depuis) ?? Promise.resolve()
+  await scene!.regler(montre)
+  const arrivee = enVol ? Promise.resolve() : scene!.arriver?.(depuis) ?? Promise.resolve()
+  enVol = false
   rideau(false)
   await arrivee
 }
@@ -157,11 +166,32 @@ async function versLaLuge(): Promise<void> {
   await scene.regler({ moment: soirVenu() ? 'soir' : 'jour' })
   rideau(false)
 }
+/** Par la crête en planant : le ciel est celui de la page de l'alpage, dans les deux sens (le moteur change de lieu après). */
+async function planer(): Promise<void> {
+  const retour = etat.lieu === 'montagne.observatoire'
+  if (retour) {
+    noir(PAGES['montagne.alpage'].titre, PAGES['montagne.alpage'].image)
+    pageCourante = PAGES['montagne.alpage'].page
+    scene = await cadres.charger(pageCourante, PAGES['montagne.alpage'].titre)
+    scene.lireAvec?.((t) => void voix.dire('plume', t, { lireEnsemble: true }))
+    pagesVues.push(pageCourante)
+    await scene.regler(reglage('montagne.alpage'))
+  }
+  scene!.surRelance?.(() => { const c = voix.consigne; if (c && !voix.parle) void voix.dire(c.qui, c.texte) })
+  const vol = scene!.planer!(retour ? 'retour' : 'aller')
+  rideau(false)
+  attente = 'vol'
+  await vol
+  attente = 'occupe'
+  enVol = retour
+}
 /** Un pas « temps » (ou ce que montre une issue) : le lieu le met en scène ; le récit s'écrit en petit, sans voix. */
 async function temps(montre: string): Promise<void> {
   noter(`(${montre})`)
   if (montre.startsWith('une luge attend')) await versLaLuge()
   else if (pageCourante === LUGE && scene?.descendre) { attente = 'luge'; await scene.descendre(); attente = 'occupe'; return }
+  if (montre.startsWith('Plume se laisse porter')) return planer()
+  if (montre.startsWith('Plume prend le sentier de crête')) return scene?.partir?.(etat.lieu === 'montagne.alpage' ? 'montagne.observatoire' : 'montagne.alpage')
   if (!$('#carte').hidden) { $('#recit-noir').textContent = phrase(montre); await attendre(2.4); return }
   $('#recit').textContent = phrase(montre)
   $('#recit').hidden = false
@@ -229,6 +259,8 @@ async function derouler(): Promise<void> {
   for (;;) {
     const w = waiting(H, etat, ctx)
     if (!w || w.pas.t === 'choix') return
+    // La journée va finir (le retour part de lui-même) : c'est la dernière occasion de proposer le jeu du lieu.
+    if (w.moment.id === 'retour-de-la-montagne' && (await proposerAnnexe())) continue
     const p = w.pas
     const avant = { lieu: etat.lieu, moment: etat.moment }
     if (p.t === 'dit') await dire(p.qui, p.texte, !!p.consigne)
@@ -248,6 +280,31 @@ async function apres(avant: { lieu: string; moment: string }): Promise<void> {
   } else if (etat.moment !== avant.moment && PAGES[etat.lieu]) await scene?.regler(reglage(etat.lieu))
 }
 
+// ─── Les jeux annexes de là-haut (src/montagne-annexes.ts) ─────────────────────────────────────────────
+const direAnnexe = Object.assign((qui: string, texte: string) => dire(qui, texte), { couper: () => voix.couper() })
+const ouEnEstOn = () => ({ lieu: etat.lieu, joue })
+async function jouerAnnexe(jeu: string, lieu = etat.lieu): Promise<void> {
+  noter(`jeu annexe : ${jeu}`)
+  sacoche(false)
+  attente = 'annexe'
+  await jouerLaHaut(jeu, lieu, scene!, direAnnexe, () => voix.couper())
+  respirer()
+  attente = 'occupe'
+}
+/** Un habitant propose son jeu de lui-même (une seule fois) ; vrai s'il l'a fait. */
+async function proposerAnnexe(): Promise<boolean> {
+  const jeu = PAGES[etat.lieu] && lieuMontre === etat.lieu ? annexeProposee(ouEnEstOn()) : null
+  if (jeu) await jouerAnnexe(jeu)
+  return !!jeu
+}
+/** `#annexe=etoiles` : le jeu tout de suite, sans la journée ; on le rejoue en touchant l'habitant. */
+async function essayerAnnexe(essai: string): Promise<void> {
+  const e = ESSAIS[essai], { jeu } = e
+  await montrerLieu(e.lieu, null, e.reglage)
+  await jouerAnnexe(jeu, e.lieu)
+  for (;;) { await attendreToucher([`annexe:${jeu}`]); await jouerAnnexe(jeu, e.lieu) }
+}
+
 // ─── Ce qui se touche ────────────────────────────────────────────────────────────────────────────────
 /** Les moments qu'on ouvre en touchant une chose du lieu (l'ancre du moment). */
 const CHOSE: Record<string, string> = { 'poeme-bleu': 'papier-bleu', 'le-tronc-creux': 'tronc-creux', 'mot-de-gisele': 'gisele', 'reveiller-anatole': 'reveil', 'au-telescope': 'telescope' }
@@ -261,11 +318,11 @@ function ouverts(): { ids: string[]; moments: Record<string, string> } {
     const d = DONNER[a.moment]
     if (d && choisie === d[0]) moments[d[1]] = a.moment
   }
-  const ids = [...allers(), ...Object.keys(moments)]
+  const ids = [...allers(), ...Object.keys(moments), ...annexesIci(ouEnEstOn()).map((j) => `annexe:${j}`)]
   if (etat.lieu === 'montagne.observatoire' && !soirVenu() && actions().some((a) => a.type === 'attendre')) ids.push('attendre:soir')
   return { ids, moments }
 }
-let attente: 'depart' | 'toucher' | 'choix' | 'luge' | 'occupe' | 'fin' = 'depart'
+let attente: 'depart' | 'annexe' | 'toucher' | 'choix' | 'luge' | 'vol' | 'occupe' | 'fin' = 'depart'
 let ouvertsIci: string[] = []
 /** L'enfant touche ce que le moteur ouvre (ou change ce qu'il tient dans la sacoche : on recommence). Une relance
  *  redit la dernière consigne s'il ne trouve pas. */
@@ -283,6 +340,32 @@ async function attendreToucher(ids: string[]): Promise<string | null> {
   }
 }
 
+/** Le choix que le moteur attend, en boutons écrits ; rend l'option touchée (null : il n'attend pas de choix). `autres` :
+ *  des boutons que le moteur ne connaît pas (le train, un jeu annexe) ; `faire` les joue, puis le choix revient. */
+async function demander(autres: () => { id: string; bouton: string }[] = () => [], faire?: (id: string) => Promise<void>): Promise<string | null> {
+  const w = waiting(H, etat, ctx)
+  if (w?.pas.t !== 'choix') return null
+  const options = w.pas.options.filter((o) => !o.si || evalCondition(H, etat, ctx, o.si)).map((o) => ({ id: o.id, bouton: o.bouton ?? o.id }))
+  for (;;) {
+    const plus = autres()
+    attente = 'choix'
+    const id = await choisir([...options, ...plus])
+    attente = 'occupe'
+    noter(`Plume choisit : ${id}`)
+    if (!plus.some((x) => x.id === id)) return id
+    await faire!(id)
+  }
+}
+/** Entre l'alpage et l'observatoire : planer, ou marcher par la crête (moments `par-la-crete.*`) ; le moteur change de lieu. */
+const crete = () => `par-la-crete.${etat.lieu.slice(9)}`
+async function parLaCrete(): Promise<void> {
+  jouer(crete())
+  await derouler()
+  const id = await demander()
+  if (id) etat = step(H, etat, ctx, id)
+  await derouler()
+}
+
 /** La halte et la lisière : les deux boutons écrits du poteau ; de la lisière, le sentier redescend à la halte. */
 async function aLaHalte(): Promise<boolean> {
   if (etat.lieu === 'foret.lisiere') {
@@ -296,13 +379,15 @@ async function aLaHalte(): Promise<boolean> {
   if (!propose('deux-chemins')) return false
   jouer('deux-chemins')
   await derouler()
-  const w = waiting(H, etat, ctx)
-  if (w?.pas.t !== 'choix') return true
-  const options = w.pas.options.filter((o) => !o.si || evalCondition(H, etat, ctx, o.si)).map((o) => ({ id: o.id, bouton: o.bouton ?? o.id }))
-  attente = 'choix'
-  const id = await choisir(options)
-  attente = 'occupe'
-  noter(`Plume choisit : ${id}`)
+  // Le petit train attend à la halte (22/12), et Gisèle ses pelotes : un tour quand on veut, puis on choisit son chemin.
+  const gares = garesOuvertes(H, etat, ctx)
+  const id = await demander(
+    () => [...(gares.includes('rive-est') ? [{ id: 'train', bouton: BOUTON_TRAIN }] : []), ...[boutonIci(ouEnEstOn()) ?? []].flat()],
+    async (autre) => {
+      if (autre === 'train') noter(`Plume descend du train : ${await prendreLeTrain({ depuis: 'rive-est', ouvertes: gares, descendre: ['rive-est'], pont: 'repare', vite: VITE, muet: params.has('muet') })}`)
+      else await jouerAnnexe(autre.slice(7))
+    })
+  if (!id) return true
   const vers = id === 'alpage' ? 'foret.murmures' : 'montagne.observatoire'
   await (scene as Scene & { partir(v: string): Promise<void> }).partir(vers)
   const avant = { lieu: etat.lieu, moment: etat.moment }
@@ -317,13 +402,18 @@ async function journee(): Promise<void> {
     garder(etat)
     if (!PAGES[etat.lieu]) return finir()
     sacoche(false)
+    if (etat.lieu === 'riviere.rive-est' && !etat.enCours && (await proposerAnnexe())) continue
     if (etat.lieu === 'riviere.rive-est' || etat.lieu === 'foret.lisiere') { if (await aLaHalte()) continue }
+    if (!etat.enCours && (await proposerAnnexe())) continue
+    if (!etat.enCours) await remarquerIci(ouEnEstOn(), direAnnexe)
     sacoche()
     const { ids, moments } = ouverts()
     const t = await attendreToucher(ids)
     if (t === null) continue
     noter(`touché : ${t}`)
     sacoche(false)
+    if (t.startsWith('annexe:')) { await jouerAnnexe(t.slice(7)); continue }
+    if (['montagne.alpage', 'montagne.observatoire'].includes(t) && propose(crete())) { await parLaCrete(); continue }
     const avant = { lieu: etat.lieu, moment: etat.moment }
     if (t === 'attendre:soir') {
       await (scene as Scene & { soir(): Promise<void> }).soir()
@@ -342,6 +432,7 @@ async function journee(): Promise<void> {
 }
 async function finir(): Promise<void> {
   attente = 'fin'
+  finDeJournee()
   noter('Fin de la journée là-haut : ' + JSON.stringify({ chevrette: etat.faits.chevrette, lumiere: etat.faits['fete.lumiere'] }))
   if (ENCHAINE) return signalerFin({ chevrette: String(etat.faits.chevrette), lumiere: String(etat.faits['fete.lumiere']) })
   noir('À suivre : le tableau d’enquête')
@@ -353,10 +444,13 @@ noir('La journée là-haut')
 $('#recit-noir').textContent = 'Le lendemain de la tempête. Deux lettres attendent là-haut.'
 $('#aller').hidden = false
 $('#aller').textContent = '▶ Monter à la halte'
+const ESSAI = params.get('annexe') && ESSAIS[params.get('annexe')!] ? params.get('annexe')! : null
+if (ESSAI) { noir('Là-haut, un petit jeu'); $('#recit-noir').textContent = ''; $('#aller').hidden = false; $('#aller').textContent = '▶ Y aller' }
 async function commencer(reprise: Point | null = null): Promise<void> {
   pleinEcran()
   $('#aller').hidden = true
   attente = 'occupe'
+  if (ESSAI) return essayerAnnexe(ESSAI)
   // Une partie reprise (src/reprise.ts) : dans le lieu où Plume était.
   const repris = relireEtat(H, reprise)
   if (repris) {
@@ -401,6 +495,7 @@ window.montagne = {
     sacoche: Array.from(document.querySelectorAll<HTMLElement>('#sacoche .enveloppe'), (b) => b.dataset.lettre), choisie, possede: [...etat.sacoche],
     choix: $('#choix').hidden ? [] : Array.from($('#choix').querySelectorAll('button'), (b) => b.dataset.id),
     joues: { ...etat.joues }, sait: [...etat.sait], chevrette: etat.faits.chevrette, lumiere: etat.faits['fete.lumiere'], fini: !!etat.faits['la-haut.fini'] || joue('retour-de-la-montagne'),
+    annexes: registre(), boutons: Array.from(document.querySelectorAll<HTMLElement>('#choix-ecrit button'), (b) => b.dataset.choix),
     vues: pagesVues, fin: !$('#fin').hidden, erreurs: journal.filter((l) => l.startsWith('Erreur')), journal: journal.slice(-60),
   }),
   scene: () => scene,
