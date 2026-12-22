@@ -462,7 +462,89 @@ def caractere(p, N, k, ch, aise, leve, doigts):
             images += [(14 + 6 * i, rit(1.0)), (17 + 6 * i, rit(0.0))]
         images.append((60, N()))
         out.append(dict(nom='rire', genre='geste', quoi='il rit, plié en deux', images=images))
+    out += gags(p, N, k, voulus)
     out += chantier(p, N, k, ch, aise, leve, doigts, voulus)
+    return out
+
+
+def gags(p, N, k, voulus):
+    """Les petits gags sans paroles (22/12, « de l'humour chez les personnages ») : seulement pour qui les
+    demande dans p.gestes. Ils ne bougent que le buste, la tête, les oreilles et la queue (jamais les bras) :
+    rien ne peut traverser, même assis, plâtré ou une sacoche à l'épaule. Le jeu les enchaîne (src/gags.ts)."""
+    out = []
+    lacet = min(p.cou['lacet'], 0.5)
+
+    # hmpf : le menton monte, la tête se détourne d'un coup, le buste se gonfle ; puis un coup d'œil en coin
+    # vers celui qu'il boude (la tête revient à moitié), et il se remet. Le grognon vexé pour rire.
+    def hmpf(u, coin=0.0):
+        q = N()
+        _ajoute(q, 'chest', [(Xl, -0.07 * u), (Yu, 0.12 * u * (1 - 0.5 * coin))])
+        _ajoute(q, 'head', [(Yu, lacet * u * (1 - 0.55 * coin)), (Xl, -0.2 * u * (1 - 0.3 * coin))])
+        _ajoute(q, 'tail', [(Yu, 0.35 * u)])
+        for n, s in SIDES:
+            _ajoute(q, 'ear' + n, [(Zf, -s * 0.12 * u)])
+        return q
+    if 'hmpf' in voulus:
+        out.append(dict(nom='hmpf', genre='geste', quoi='« hmpf ! » : le nez en l\'air, la tête détournée, un coup d\'œil en coin',
+                        images=[(0, N()), (6, hmpf(1.05)), (10, hmpf(1.0)), (40, hmpf(1.0)), (48, hmpf(1.0, 1.0)), (62, hmpf(1.0, 1.0)),
+                                (68, hmpf(1.0)), (84, hmpf(1.0)), (100, N())]))
+
+    # somnoler (pose dosée) : la tête tombe en avant, le buste s'affaisse, les oreilles retombent. Le jeu la
+    # monte lentement, ferme les yeux, puis la lâche d'un coup avec un sursaut : il pique du nez.
+    def dort(u):
+        q = N()
+        _ajoute(q, 'hips', [(Xl, 0.03 * u)], (0, -0.004 * k * u, 0))
+        _ajoute(q, 'chest', [(Xl, 0.1 * u), (Zf, 0.03 * u)])
+        _ajoute(q, 'head', [(Xl, 0.34 * u), (Zf, 0.1 * u)])
+        _ajoute(q, 'tail', [(Xl, 0.3 * u)])
+        for n, s in SIDES:
+            _ajoute(q, 'ear' + n, [(Zf, s * 0.16 * u)])
+        return q
+    if 'somnoler' in voulus:
+        out.append(dict(nom='somnoler', genre='pose', quoi='il somnole : la tête tombe, les oreilles retombent',
+                        images=[(0, N()), (14, dort(0.5)), (30, dort(1.0))]))
+
+    # éternuer : « ah… ah… » la tête part en arrière deux fois, les oreilles se dressent ; « tchoum ! » la tête
+    # et le buste plongent d'un coup, la queue fouette ; un petit rebond, et il se remet.
+    def ah(u):
+        q = N()
+        _ajoute(q, 'chest', [(Xl, -0.07 * u)])
+        _ajoute(q, 'head', [(Xl, -0.2 * u)])
+        _ajoute(q, 'tail', [(Xl, -0.3 * u)])
+        for n, s in SIDES:
+            _ajoute(q, 'ear' + n, [(Zf, -s * 0.18 * u)])
+        return q
+
+    def tchoum(u):
+        q = N()
+        _ajoute(q, 'hips', [(Xl, 0.05 * u)], (0, -0.006 * k * u, 0))
+        _ajoute(q, 'chest', [(Xl, 0.16 * u)])
+        _ajoute(q, 'head', [(Xl, 0.3 * u)])
+        _ajoute(q, 'tail', [(Xl, 0.5 * u)])
+        for n, s in SIDES:
+            _ajoute(q, 'ear' + n, [(Zf, s * 0.2 * u)])
+        return q
+    if 'eternuer' in voulus:
+        out.append(dict(nom='eternuer', genre='geste', quoi='« ah… ah… tchoum ! » : il éternue',
+                        images=[(0, N()), (10, ah(0.6)), (16, ah(0.35)), (26, ah(1.0)), (32, ah(1.05)), (35, tchoum(1.0)),
+                                (40, tchoum(0.85)), (44, ah(0.15)), (50, tchoum(0.2)), (64, N())]))
+
+    # s'ébrouer : il se secoue de la tête à la queue, vite, de gauche à droite, de moins en moins fort
+    # (les plumes, les poils mouillés), puis se remet.
+    def secoue(c):
+        q = N()
+        _ajoute(q, 'chest', [(Yu, 0.12 * c), (Zf, 0.06 * c)])
+        _ajoute(q, 'head', [(Yu, -0.22 * c), (Zf, -0.12 * c)])
+        _ajoute(q, 'tail', [(Yu, 0.5 * c)])
+        for n, s in SIDES:
+            _ajoute(q, 'ear' + n, [(Zf, -s * 0.15 * abs(c))])
+        return q
+    if 'ebrouer' in voulus:
+        images = [(0, N()), (5, secoue(0.3))]
+        for i, c in enumerate((1.0, -1.0, 0.9, -0.85, 0.6, -0.45, 0.25)):
+            images.append((9 + 4 * i, secoue(c)))
+        images.append((48, N()))
+        out.append(dict(nom='ebrouer', genre='geste', quoi='il s\'ébroue : il se secoue de la tête à la queue', images=images))
     return out
 
 

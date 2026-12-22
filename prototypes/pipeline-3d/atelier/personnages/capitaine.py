@@ -179,4 +179,5 @@ def decrire():
     p.aisance.update(penche_bassin=0.7)  # penché, le bassin recule moins
     p.parole['rythme'] = 0.7             # âgé et lent : ses syllabes vont lentement
     p.pieces = []                        # pas de vestiaire pour lui : sa casquette fait partie de lui
+    p.gestes = list(getattr(p, 'gestes', ())) + ['somnoler']   # gags sans paroles (mouvements.py, gags() ; src/gags.ts)
     return p

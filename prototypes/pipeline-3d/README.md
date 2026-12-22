@@ -2401,3 +2401,16 @@ fuite reçoit une goutte de temps en temps, et une grosse « gloup » qui éclab
 - *Propre à la scène* : la fuite du seau (une goutte du plafond), le chapeau qui fait le tour de la pièce.
 - *Robot* : `jouer-nuit.cjs` touche les farces de la poste à l'arrivée (au plan, puis vers la porte ; souris ou `--doigt`),
   vérifie qu'aucun portrait n'est posé ni la porte touchée, puis qu'elles sont fermées pendant le choix du lieu.
+
+
+## Les petits gags sans paroles (22/12)
+
+Jérémie : « rajoute aussi parfois de l'humour dans les personnages ». Gestes nouveaux de la bibliothèque
+(`mouvements.py`, `gags()`, seulement pour qui les demande dans `p.gestes`) : `hmpf`, `somnoler` (pose),
+`eternuer`, `ebrouer`. Ils ne bougent que buste, tête, oreilles et queue : rien ne traverse, même assis ou plâtré.
+`src/gags.ts` les enchaîne en petites scènes (geste, pose qui monte lentement, paupières, humeur). Le repos
+vivant (`Vivant`, `src/vie.ts`) les joue de lui-même : **rien à brancher dans les pages**, un personnage a un gag
+dès que son modèle a le geste. Règles : rare (pas avant 25 s, puis toutes les 45 à 85 s), jamais quand quelqu'un
+parle (`vivre()` tient `retenu`), jamais quand la page tient le personnage (`libre`, une pose tenue, un geste en
+cours), jamais si la page le veut immobile (répertoire vide). `vie.jouerGag(nom)` le force pour un essai.
+Leçon : un gag de caractère se fait sans les bras ; ce sont la tête, les paupières et le rythme qui font rire.

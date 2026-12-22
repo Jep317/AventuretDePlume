@@ -1,5 +1,4 @@
 import type { Emotion } from '../noyau/emotions'
-import type { Emotion } from '../noyau/emotions'
 import { QUI_CASE, type Condition, type Defi, type Moment, type Pas } from '../noyau/types'
 import { LETTRES } from './monde'
 
