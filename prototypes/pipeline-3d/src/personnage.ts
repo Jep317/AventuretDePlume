@@ -49,7 +49,7 @@ export interface FicheMain {
   pouce: { base: V3; dir: V3; len: number; r: number; rPeau?: number; os: string }
 }
 export interface FicheSouple { nom: string; os: string[]; dir: V3; chutes: number[]; rayons: number[]; evite: string[]; parent: string; bout: number }
-export interface Expression { paupieres?: number; sourcils?: [number, number]; machoire?: number; retouches?: Record<string, number> }
+export interface Expression { paupieres?: number; rieurs?: number; fronce?: number; sourcils?: [number, number]; machoire?: number; retouches?: Record<string, number> }
 type FicheOs = Record<string, { tete: V3; bout: V3; parent: string | null }>
 export interface Fiche {
   id: string
@@ -154,7 +154,6 @@ interface Chaine {
   fa0: Quaternion
   fb0: Quaternion
 }
-interface Piste { repos?: Interpolant; depart?: Quaternion }
 interface Clip { duree: number; genre: string; libres: boolean; os: Map<string, { val: Interpolant; depart: Quaternion }>; bassin?: { val: Interpolant; depart: Vector3 } }
 export interface Volume { v: FicheVolume; os: Bone; local: Matrix4; a: Vector3; b: Vector3; f?: Vector3; piece?: string }
 
@@ -780,6 +779,20 @@ export class Personnage {
     }
   }
 
+  /** Les yeux rieurs : la paupière du bas monte (0 cachée, 1 au plus haut). Sans effet sur un modèle qui n'en a pas. */
+  rieurs(k: number): void { this.volet('lidBas', k) }
+
+  /** Le regard fâché : une paupière au bord en biais descend sur l'œil (0 rangée, 1 en place). Sans effet sur un modèle qui n'en a pas. */
+  fronce(k: number): void { this.volet('lidFronce', k) }
+
+  /** Une paupière d'expression, rangée hors de l'œil : son os la ramène en place (k de 0 à 1). */
+  private volet(os: string, k: number): void {
+    for (const c of ['L', 'R'] as const) {
+      const h = this.fiche.charnieres[os + c]
+      if (h) this.tourner(os + c, _v.set(h.axe[0], h.axe[1], h.axe[2]), h.a * Math.min(Math.max(k, 0), 1), true)
+    }
+  }
+
   /**
    * L'ouverture de la bouche de quelqu'un qui parle, à l'instant t (0 fermée, 1 grande ouverte) :
    * des syllabes d'environ un cinquième de seconde, d'ouvertures inégales, et une courte pause
@@ -829,13 +842,15 @@ export class Personnage {
    * moment (un clin d'œil, la bouche qui parle).
    */
   exprimer(melange: Record<string, number>, plus: { paupieres?: number; machoire?: number } = {}): void {
-    let lid = 0, h = 0, a = 0, jaw = 0
+    let lid = 0, h = 0, a = 0, jaw = 0, ris = 0, fr = 0
     const r: Record<string, number> = {}
     for (const n of this.fiche.retouches) r[n] = 0
     for (const [nom, w] of Object.entries(melange)) {
       const e = this.fiche.expressions[nom]
       if (!e || w === 0) continue
       lid += (e.paupieres ?? 0) * w
+      ris += (e.rieurs ?? 0) * w
+      fr += (e.fronce ?? 0) * w
       h += (e.sourcils?.[0] ?? 0) * w
       a += (e.sourcils?.[1] ?? 0) * w
       jaw += (e.machoire ?? 0) * w
@@ -843,6 +858,8 @@ export class Personnage {
     }
     const clin = plus.paupieres ?? 0
     this.paupieres(lid + (1 - lid) * clin)
+    this.rieurs(ris * (1 - clin))
+    this.fronce(fr)
     this.sourcils(h, a)
     this.machoire(Math.max(jaw, plus.machoire ?? 0))
     for (const [n, k] of Object.entries(r)) this.retouche(n, k)

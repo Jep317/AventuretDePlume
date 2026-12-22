@@ -15,6 +15,7 @@
 //     Plume y glisse la lettre (R12). Mauvaise : la réplique du moteur et l'aide suivante (situer, comparer,
 //     découper, lire ensemble), comme sur l'écran d'essai.
 // Les noms des cases, de l'enveloppe et toutes les répliques viennent des fiches de l'histoire (aucun texte écrit ici).
+import { SonDesLieux } from './ambiance-lieux'
 import { Box3, BoxGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, listActions, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
 import { indexOf } from '../../../src/adventure/noyau/etat'
@@ -759,7 +760,10 @@ $('#journal-btn').onclick = () => { $('#journal').hidden = !$('#journal').hidden
 const caler = () => { $('#tri-bas').style.bottom = `${$('#barre').offsetHeight + 8}px`; $('#journal').style.bottom = $('#tri-bas').style.bottom }
 addEventListener('resize', caler)
 caler()
+// Ce qu'on entend ici (src/ambiance-lieux.ts).
+const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parle, lieu: () => 'village.poste', defi: () => etape === 'sacoche' || etape === 'case' })
 function image(dt: number): void {
+  son.image(dt)
   horloge += dt
   const prets = attentes.filter((a) => horloge >= a.fin)
   attentes = attentes.filter((a) => horloge < a.fin)

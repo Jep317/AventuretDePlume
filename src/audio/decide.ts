@@ -22,8 +22,12 @@ export interface Limits {
   /** Confusion d'une consonne, d'une voyelle : écart à partir duquel le mot est refusé. */
   gainC: number
   gainV: number
+  /** Consonne qui claque (p b t d k g) confondue, à partir du 2e essai du même mot (`retry`). */
+  gainStopRetry: number
   /** Lettre muette prononcée : indice du son ajouté à partir duquel le mot est refusé. */
   extra: number
+  /** Lettre muette prononcée, 2e regard : note du son quand il est obligatoire (3e analyse) à partir de laquelle il est dit. */
+  extraForced: number
   /** Son attendu absent : indice (llr_del) sous lequel le mot est refusé, pour une consonne et pour une voyelle. */
   del: number
   delV: number
@@ -43,11 +47,11 @@ export const LIMITS: { word: Limits; sentence: Limits } = {
   // contrast (« ou » dit pour « o ») : -0,85 au banc, mais la voix de Jérémie (20/12, « bateau » bien lu,
   // bruit de fond) donnait -0,3, autant qu'un vrai « ou » : refus à tort. Coupé (99) en attendant
   // des enregistrements de son micro ; « trou » pour « trop » n'est plus repéré.
-  word: { gainC: 2.2, gainV: 2.5, contrast: 99, extra: 0.8, del: -3.6, delV: -4.5, other: -5, skipFinalE: false },
+  word: { gainC: 2.2, gainV: 2.5, gainStopRetry: 4.2, contrast: 99, extra: 0.8, extraForced: 0.5, del: -3.6, delV: -4.5, other: -5, skipFinalE: false },
   // Réglé sur 300 phrases de vraies voix (Common Voice, 2 219 mots bien lus, erreurs fabriquées en
   // changeant le mot attendu) : 3 % de mots bien lus refusés (2,1 % par le seuil seul), erreurs
   // refusées : consonne confondue 97 %, voyelle 94 %, son oublié 98 %, lettre muette dite 80 %.
-  sentence: { gainC: 4, gainV: 4, contrast: 99, extra: 0.9, del: -5, delV: -99, other: -8, skipFinalE: true },
+  sentence: { gainC: 4, gainV: 4, gainStopRetry: 4, contrast: 99, extra: 0.9, extraForced: 99, del: -5, delV: -99, other: -8, skipFinalE: true },
 }
 
 export type FaultKind = 'oubli' | 'confusion' | 'ajout' | 'autre' | 'piege' | 'bruit'
@@ -73,7 +77,12 @@ export interface FaultOptions {
   skipExtra?: boolean
   /** Petit mot (« de », « le ») : seulement la lettre muette, le modèle y est moins sûr des sons. */
   small?: boolean
+  /** Le même mot a déjà été refusé : consonnes qui claquent jugées avec `gainStopRetry`. */
+  retry?: boolean
 }
+
+/** Consonnes qui claquent : sur une voix d'enfant, le modèle (appris sur des adultes) entend souvent k pour t, p pour b. */
+const STOPS = new Set(['p', 'b', 't', 'd', 'k', 'g'])
 
 /** Écart « confusion contre son attendu » pour chaque son du mot. */
 export function gains(a: WordScore, b: WordScore): number[] {
@@ -106,7 +115,8 @@ export function findFault(a: WordScore, b: WordScore | undefined, cf: Confused |
   // Son confondu (« bouche » pour « mouche », « lo » pour « loup ») : le plus net d'abord.
   const g = gains(a, b)
   const versus = (i: number) => !!cf?.contrast?.[i]
-  const limit = (i: number) => (versus(i) ? lim.contrast : isVowel(pa[i].ipa) ? lim.gainV : lim.gainC)
+  const limit = (i: number) =>
+    versus(i) ? lim.contrast : isVowel(pa[i].ipa) ? lim.gainV : opts.retry && STOPS.has(pa[i].ipa) ? Math.max(lim.gainC, lim.gainStopRetry) : lim.gainC
   let worst = -1
   for (let i = 0; i < n; i++) {
     const over = g[i] - limit(i)

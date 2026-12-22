@@ -15,6 +15,8 @@ import { nature as details } from './details'
 import { hexton } from './matieres'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
 import { BOUCHE_Z, CHEMIN, CHEMINS, NICHE, aZ, auSol, le_long, surParoi, RIVIERE_Y, RUISSEAU, SOMMET, SORTIE, cheminCorde, corde, galerie, hauteur, pres, riviereX, teinte } from './grottes-relief'
+import { monterSalleCristaux, type SalleCristaux } from './salle-cristaux'
+import { OUVERTURE, monterSallePeinte, type SallePeinte } from './salle-peinte'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
 import FICHIER_ENTREE from '../scene/grottes-entree.decor.json'
@@ -213,6 +215,10 @@ export interface MondeGalerie {
   derouler(k: number): void
   /** La tache violette sur la corde, près de la sortie (indice ; seulement quand la corde est posée jusque-là). */
   tache(oui: boolean): void
+  /** Le brasero froid et la salle peinte derrière (le passage de Pistache). */
+  salle: SallePeinte
+  /** La salle des cristaux (le passage de Paillette) : à part, on y va par un fondu. */
+  cristaux: SalleCristaux
   image(t: number, dt?: number): void
 }
 
@@ -242,7 +248,7 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
   groupe.name = 'grottes.galerie'
   groupe.visible = false
   const ri = (u: number) => 1.05 + 0.85 * doucement(0.78, 1, u) - 0.12 * doucement(0.05, 0.25, u)
-  groupe.add(galerie(CHEMINS.entree, ri, { niche: true }))
+  groupe.add(galerie(CHEMINS.entree, ri, { niche: true, trou: OUVERTURE }))
   groupe.add(galerie(CHEMINS.sortie, (u) => 1.0 - 0.1 * doucement(0.85, 1, u), { graine: 40 }))
   groupe.add(galerie(CHEMINS.salle, (u) => 1.0 + 0.3 * doucement(0.6, 1, u), { graine: 80, teinte: '#5E5A55' }))
 
@@ -360,6 +366,7 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
     porte.rotation.y = Math.atan2(-droite.x, -droite.z)
   }
 
+  const salle = monterSallePeinte(groupe), cristaux = monterSalleCristaux(groupe)
   const penombre = new Penombre(R, { fond: '#040306', soleil: 0.0, reste: 0.16, brume: [3, 12] })
   const lumiere = new Accompagne(plume)
   groupe.add(lumiere.lumiere)
@@ -367,6 +374,8 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
   return {
     groupe,
     lumiere,
+    salle,
+    cristaux,
     entrer(oui) {
       groupe.visible = oui
       penombre.mettre(oui)
@@ -381,6 +390,8 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
     tache(oui) { tacheMesh.visible = oui },
     image(t, dt = 1 / 60) {
       lumiere.suivre(t, dt)
+      salle.image(t, dt)
+      cristaux.image(t, dt)
       for (const g of gouttes) {
         const c = (t * 0.45 + g.ph) % 1                       // une goutte toutes les 2,2 s : elle tombe en 0,6 s
         const k = Math.min(1, c / 0.27)

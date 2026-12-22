@@ -23,7 +23,7 @@ const POUR: Record<string, string> = {
  * Tout le reste de ce qui se touche dans le village est un leurre : la bonne réponse ne se devine pas à ce qui s'allume.
  */
 const OU: Record<string, { ou: string; sur: string; sauf?: string[] }> = {
-  'd2-1': { ou: 'village.rue-de-mirabou', sur: 'tilleul' },
+  'd2-1': { ou: 'village.rue-de-mirabou', sur: 'moineaux' },
   'd3-1': { ou: 'village.place', sur: 'fontaine' },
   'd7-3': { ou: 'village.poste', sur: 'sac-de-lettres' },
   // La dent est PRÈS de la fontaine : toucher la fontaine n'est pas une erreur, l'eau gicle et c'est tout.
@@ -31,6 +31,7 @@ const OU: Record<string, { ou: string; sur: string; sauf?: string[] }> = {
 }
 /** Ce que les petits mots ajoutent au village. */
 const EN_PLUS = [
+  { id: 'moineaux', lieu: 'village.rue-de-mirabou', etats: [{ id: 'en-choeur' }] },
   { id: 'dent', lieu: 'village.place', etats: [{ id: 'par-terre' }] },
   { id: 'sac-de-lettres', lieu: BUREAU_LIEU, etats: [{ id: 'plein' }] },
 ]

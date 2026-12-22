@@ -121,6 +121,7 @@ for (const c of cases) {
       res.omitted = v.omitted
       res.ph = v.phones.map((q) => [q.ipa, q.gain, q.del, q.other].map((z) => (typeof z === 'number' ? Math.round(z * 100) / 100 : z)))
       res.extra = v.extra
+      res.extraForced = v.extraForced
       res.trap = v.trap
       res.detail = verdictText(v, c.item)
       res.good = v.ok === c.ok

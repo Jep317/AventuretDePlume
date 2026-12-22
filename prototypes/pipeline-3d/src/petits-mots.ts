@@ -1,12 +1,12 @@
 // Les petits mots du courrier du jour (src/adventure/courrier/jeu.ts, lot 2a) : ce qu'ils font apparaître dans le
 // village, et le petit résultat qui se voit quand l'enfant a fait ce que dit le mot.
-//   d2-1  des moineaux chantent dans le tilleul de la rue ; touchés, ils s'envolent en ronde et reviennent ;
+//   d2-1  des moineaux chantent en rang sur la barrière de l'aire de jeux, dans la rue ; touchés, ils s'envolent en ronde et reviennent ;
 //   d3-1  le ballon de l'aire de jeux flotte dans la fontaine ; touché, il saute hors de l'eau et rebondit ;
 //   d8-3  une dent par terre, près de la fontaine ; touchée, elle monte en tournant jusqu'à Plume ;
 //   d7-3  le sac de la poste : ses lettres s'envolent une à une vers le casier.
 // Une chose n'est là que si son mot est dans la sacoche (ou fait aujourd'hui) ; rien ne brille, rien ne la désigne.
 // Les modèles sont ceux du décor (clonés) ; la dent et les enveloppes, quelques formes simples.
-import { BoxGeometry, CanvasTexture, ConeGeometry, Group, Mesh, MeshStandardMaterial, Raycaster, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Object3D } from 'three'
+import { BoxGeometry, CanvasTexture, Group, Mesh, MeshStandardMaterial, Raycaster, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Object3D } from 'three'
 import { jouerSon, type Son } from './farces'
 import type { ObjetLieu } from './navigation'
 
@@ -16,7 +16,7 @@ export interface DecorPrete { groupe: Group; objet(nom: string): ObjetLieu | und
 const CHANT = 'courrier.d2-1', BALLON = 'courrier.d3-1', LETTRES = 'courrier.d7-3', DENT = 'courrier.d8-3'
 const EAU = new Vector3(0.28, 0.2, 0.4)              // où flotte le ballon (repère de la fontaine)
 const SEC = new Vector3(1.75, 0, 0.75)               // où il s'arrête (repère de la place)
-const PAR_TERRE = new Vector3(1.45, 0.05, 0.1)       // la dent (repère de la place)
+const PAR_TERRE = new Vector3(1.45, 0.01, 0.1)       // la dent (repère de la place)
 const lisse = (u: number) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x) }
 
 interface Oiseau { o: Object3D; repos: Vector3; phase: number }
@@ -25,6 +25,7 @@ export class PetitsMots {
   private ballon: Object3D | null = null
   private ballonDuParc: Object3D | null = null
   private dent: Group | null = null
+  private choeur: Group | null = null
   private moineaux: Oiseau[] = []
   private notes: Sprite[] = []
   private plis: Mesh[] = []
@@ -35,7 +36,7 @@ export class PetitsMots {
   private son(s: Son): void { if (!this.muet) jouerSon(s) }
 
   /** La chose de ce nom, si un petit mot l'a posée. */
-  objet(nom: string): ObjetLieu | undefined { return nom === 'dent' && this.dent ? { racine: this.dent } : undefined }
+  objet(nom: string): ObjetLieu | undefined { const o = nom === 'dent' ? this.dent : nom === 'moineaux' ? this.choeur : null; return o ? { racine: o } : undefined }
 
   /**
    * Met le village d'accord avec la sacoche : `decors` par clé (« place », « rue »), les mots en main, ceux faits
@@ -59,29 +60,34 @@ export class PetitsMots {
     }
     if (place && !this.dent && enMain.has(DENT)) place.groupe.add((this.dent = faireDent()))
     if (this.dent) { this.dent.visible = enMain.has(DENT); this.dent.position.copy(PAR_TERRE); this.dent.scale.setScalar(1) }
-    const arbre = rue?.objet('tilleul')?.racine, moineau = rue?.objet('moineau.0')?.racine
-    if (arbre && moineau && !this.moineaux.length && enMain.has(CHANT)) this.percher(arbre, moineau)
+    const moineau = rue?.objet('moineau.0')?.racine
+    if (rue && moineau && !this.choeur && enMain.has(CHANT)) this.percher(rue.groupe, moineau)
     for (const m of this.moineaux) { m.o.visible = enMain.has(CHANT) || faits.has(CHANT); m.o.position.copy(m.repos) }
     for (const n of this.notes) n.visible = false
   }
 
-  /** Des moineaux posés SUR la ramure : un rayon tiré de dehors vers le cœur de l'arbre trouve où. */
-  private percher(arbre: Object3D, modele: Object3D): void {
-    arbre.updateWorldMatrix(true, true)
-    const r = new Raycaster(), coeur = new Vector3(0, 2.1, 0), e = arbre.scale.x || 1
-    for (const [a, h] of [[-0.9, 0.5], [-0.35, 0.95], [0.1, 0.35], [0.5, 0.85], [0.95, 0.4], [0.2, 1.4], [-0.6, 0.1]]) {
-      const dir = new Vector3(Math.sin(a), h, Math.cos(a)).normalize(), de = arbre.localToWorld(coeur.clone().addScaledVector(dir, 5)), vers = arbre.localToWorld(coeur.clone())
-      r.set(de, vers.clone().sub(de).normalize())
-      const p = r.intersectObject(arbre, true)[0]?.point
-      if (!p) continue
-      const o = modele.clone(true), repos = arbre.worldToLocal(p.clone())
-      o.scale.setScalar(2.2 / e)
+  /** Des moineaux en rang SUR la barrière de l'aire de jeux : un rayon tiré d'en haut trouve le dessus de chaque planche. */
+  private percher(rue: Group, modele: Object3D): void {
+    rue.updateWorldMatrix(true, true)
+    const r = new Raycaster(), g = (this.choeur = new Group()), bas = new Vector3(0, -1, 0)
+    g.name = 'moineaux'
+    for (const x of [0.5, 0.74, 0.98, 1.22, -1.75, -1.45, -1.15]) {
+      let haut: Vector3 | null = null
+      for (const dx of [-0.06, -0.03, 0, 0.03, 0.06]) {
+        r.set(rue.localToWorld(new Vector3(x + dx, 1.1, -2.2)), bas)
+        const p = r.intersectObject(rue, true).find((h) => h.point.y > 0.15)?.point
+        if (p && (!haut || p.y > haut.y)) haut = p.clone()
+      }
+      if (!haut) continue
+      const o = modele.clone(true), repos = rue.worldToLocal(haut)
+      o.scale.setScalar(2)
       o.position.copy(repos)
-      o.rotation.set(0, a - Math.PI / 2, 0)
-      arbre.add(o)
+      o.rotation.set(0, -Math.PI / 2 + 0.5 * Math.sin(x * 9), 0)
+      g.add(o)
       this.moineaux.push({ o, repos, phase: this.moineaux.length * 1.3 })
     }
-    for (let i = 0; i < 3; i++) { const n = noteDeMusique(i); arbre.add(n); this.notes.push(n) }
+    for (let i = 0; i < 3; i++) { const n = noteDeMusique(i); g.add(n); this.notes.push(n) }
+    rue.add(g)
   }
 
   /** Le petit résultat du mot `cle` ; `plume` : où est sa tête, dans le monde. Tenu quand il est fini. */
@@ -118,7 +124,7 @@ export class PetitsMots {
         if (t > (chants + 1) * 0.6) { chants++; this.son('cui') }
         const k = lisse(Math.min(u, 1 - u) / 0.2)                // décoller, tourner, se reposer
         for (const m of this.moineaux) {
-          const a = m.phase + u * Math.PI * 4, ronde = new Vector3(Math.cos(a) * 1.7, 2.5 + 0.35 * Math.sin(a * 2 + m.phase), Math.sin(a) * 1.7)
+          const a = m.phase + u * Math.PI * 4, ronde = new Vector3(-0.3 + Math.cos(a) * 1.1, 1.35 + 0.25 * Math.sin(a * 2 + m.phase), -1.5 + Math.sin(a) * 0.7)
           m.o.position.lerpVectors(m.repos, ronde, k)
           m.o.position.y += k * 0.06 * Math.sin(t * 26 + m.phase)
           if (k > 0.05) m.o.rotation.y = -a - Math.PI / 2
@@ -160,11 +166,11 @@ export class PetitsMots {
     if (this.ballon?.visible && !this.aSec) { this.ballon.rotation.z = 0.12 * Math.sin(t * 1.3); this.ballon.rotation.x = 0.1 * Math.sin(t * 0.9) }
     if (!this.moineaux[0]?.o.visible) return
     for (const m of this.moineaux) m.o.position.y = m.repos.y + 0.05 * Math.abs(Math.sin(t * 5 + m.phase))
-    // Des notes montent de l'arbre : le bruit se voit aussi quand le son est coupé.
+    // Des notes montent des moineaux : le bruit se voit aussi quand le son est coupé.
     this.notes.forEach((n, i) => {
       const u = (t * 0.45 + i / 3) % 1, m = this.moineaux[(i * 2) % this.moineaux.length]
       n.visible = dansLaRue
-      n.position.copy(m.repos).add(new Vector3(0.12 * Math.sin(t * 2 + i), 0.3 + u * 0.7, 0.15))
+      n.position.copy(m.repos).add(new Vector3(0.1 * Math.sin(t * 2 + i), 0.3 + u * 0.6, 0.1))
       n.material.opacity = Math.sin(Math.PI * u)
     })
     if (!dansLaRue || !calme) return
@@ -177,20 +183,17 @@ export class PetitsMots {
 function faireDent(): Group {
   const g = new Group(), corps = new Group(), ivoire = new MeshStandardMaterial({ color: '#FFFDF4', roughness: 0.35 })
   g.name = 'dent'
-  const ajouter = (geo: SphereGeometry | ConeGeometry, x: number, y: number, s: [number, number, number], retourne = false) => {
-    const m = new Mesh(geo, ivoire)
+  const boule = new SphereGeometry(0.1, 20, 14)
+  // La couronne à deux bosses, puis deux racines bien écartées : de loin, c'est l'écart qui dit « une dent ».
+  for (const [x, y, sx, sy, a] of [[-0.05, 0.2, 0.85, 0.85, 0], [0.05, 0.2, 0.85, 0.85, 0], [-0.07, 0.09, 0.5, 1, -0.2], [0.07, 0.09, 0.5, 1, 0.2]]) {
+    const m = new Mesh(boule, ivoire)
     m.position.set(x, y, 0)
-    m.scale.set(...s)
-    if (retourne) m.rotation.z = Math.PI
+    m.scale.set(sx, sy, 0.62)
+    m.rotation.z = a
     m.castShadow = true
     corps.add(m)
   }
-  const boule = new SphereGeometry(0.1, 20, 14), racine = new ConeGeometry(0.048, 0.15, 14)
-  ajouter(boule, -0.04, 0.17, [0.75, 0.85, 0.75])
-  ajouter(boule, 0.04, 0.17, [0.75, 0.85, 0.75])
-  ajouter(racine, -0.05, 0.07, [1, 1, 1], true)
-  ajouter(racine, 0.05, 0.07, [1, 1, 1], true)
-  corps.rotation.z = 0.35
+  corps.rotation.z = 0.25
   g.add(corps)
   return g
 }
@@ -210,7 +213,7 @@ function noteDeMusique(i: number): Sprite {
   const map = new CanvasTexture(c)
   map.colorSpace = SRGBColorSpace
   const s = new Sprite(new SpriteMaterial({ map, transparent: true, depthTest: false }))
-  s.scale.setScalar(0.32)
+  s.scale.setScalar(0.28)
   s.visible = false
   return s
 }

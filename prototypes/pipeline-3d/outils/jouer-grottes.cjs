@@ -4,6 +4,7 @@
 // l'ombre, prend le rouleau) ; la bouche de nouveau : la galerie dans le noir, la corde déroulée ; au carrefour, la
 // salle des cristaux d'abord (Mamie dit non, on reste), puis la sortie ; la tache violette, la lisière.
 // `--voie trop` : quatre coups d'abord (« Trois, pas quatre ! »). `--voie retour` : on redescend vers la rivière sans entrer.
+// HEROS=pistache : il allume le brasero (deux pierres fausses, puis la bonne) ; --passage non : il continue son chemin.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-grottes.cjs [--voie D|trop|retour] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6] [--version P1|P3|P5] [--patience]
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
@@ -130,7 +131,42 @@ fs.mkdirSync(dossier, { recursive: true })
       }
       e = await etat()
       verifier(e.flaques === 1 && e.tintements >= haltes, `à l'écho : ${haltes} haltes, une flaque, ${e.tintements} tintements`)
+      // Le brasero froid (src/passages.ts) : tout le monde le voit ; seul Pistache l'allume (--passage non : il continue).
+      await attendre(() => window.grottes.etat().journal.some((j) => j.includes('un vieux brasero')))
+      if (process.env.HEROS === 'pistache') {
+        const choix = (id) => p.click(`[data-choix=${id}]`, { timeout: 240000 })
+        const non = val('--passage', 'oui') === 'non'
+        if (args.includes('--patience')) await attendre(() => window.grottes.etat().journal.some((j) => j.includes('Je souffle sur le brasero ?')))
+        if (non) await choix('continuer')
+        else {
+          // en touchant le brasero lui-même (téléphone), ou par le bouton
+          if (mobile) await toucher('passage')
+          else await choix('ouvrir')
+          await attendre(() => window.grottes.etat().lecture)
+          verifier((await etat()).feu > 0.8, 'la flamme de Pistache a allumé le brasero')
+          await capture('mots-peints')
+          await p.click('#j-ai-lu')
+          await toucher('choix:rouge')
+          await attendre(() => window.grottes.etat().journal.some((j) => j.includes('pas celle-là')))
+          await ouvert('choix:rose')
+          await p.click('#relire-passage')
+          await attendre(() => window.grottes.etat().lecture)
+          await p.click('#j-ai-lu')
+          await toucher('choix:bleue')
+          await attendre(() => window.grottes.etat().lecture)
+          verifier(true, 'deux erreurs : les mots se relisent de près')
+          await p.click('#j-ai-lu')
+          await toucher('choix:rose')
+          await attendre(() => window.grottes.etat().panneau)
+          await capture('souvenir')
+          await p.click('.annexe.gagne .vert')
+          verifier(await p.evaluate(() => JSON.parse(localStorage.getItem('plume.aventure.annexes.essai.pistache')).traces.souvenir) === 'brasero', 'le souvenir est gardé dans le registre de Pistache')
+        }
+      }
       await ouvert('case:salle')
+      e = await etat()
+      const chezLui = process.env.HEROS === 'pistache' && val('--passage', 'oui') !== 'non'
+      verifier((e.feu > 0.8) === chezLui && e.journal.some((j) => j.includes('la sortie n’est plus')), chezLui ? 'retour au chemin, le feu brûle' : 'le brasero reste froid, on continue')
       e = await etat()
       verifier(e.deroule > 0.3 && e.deroule < 0.7, `la corde déroulée jusqu'au carrefour (${e.deroule.toFixed(2)})`)
       await capture('carrefour')
