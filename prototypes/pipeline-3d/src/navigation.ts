@@ -114,15 +114,15 @@ function empreintes(solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon: n
 /**
  * La place où l'on s'arrête devant une chose, hors de tout ce qui est solide (22/12, sonde : Plume cherchait sous la
  * fontaine une jambe dans la margelle). Si le corps y touche quelque chose, elle recule en s'éloignant de `centre`, par
- * pas de 4 cm, 48 cm au plus ; si rien n'est libre, la place demandée est rendue telle quelle. `rayon` : le corps avec
+ * pas de 4 cm, 80 cm au plus ; si rien n'est libre, la place demandée est rendue telle quelle. `rayon` : le corps avec
  * ses ailes au repos (plus large que pour un chemin : là, elle reste).
  */
-export function placeLibre(but: Vector3, centre: Vector3, solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon = 0.3): Vector3 {
+export function placeLibre(but: Vector3, centre: Vector3, solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon = 0.36): Vector3 {
   const { dedans } = empreintes(solides, rayon)
   const dir = but.clone().sub(centre).setY(0)
   if (!dedans(but) || dir.length() < 0.01) return but
   dir.normalize()
-  for (let e = 0.04; e < 0.5; e += 0.04) {
+  for (let e = 0.04; e < 0.82; e += 0.04) {
     const p = but.clone().addScaledVector(dir, e)
     if (!dedans(p)) return p
   }

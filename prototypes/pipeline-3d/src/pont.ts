@@ -1208,7 +1208,7 @@ async function solutionA(reprise = false): Promise<void> {
 /** Plume traverse le pont réparé ; le petit train passe derrière elle. */
 /** Le passage a un garde-corps de chaque côté (z 0,40 et 1,31) : Plume, ailes ouvertes à chaque saut, tient juste entre les
  *  deux (sonde, 22/12 : une aile dedans dès z 0,72 ou 0,98). */
-const MILIEU_DU_PASSAGE = () => [new Vector3(-0.3, PASSE_Y, 0.85), new Vector3(2.5, PASSE_Y, 0.85), new Vector3(5.2, PASSE_Y, 0.86), auSol(6.6, 0.95)]
+const MILIEU_DU_PASSAGE = () => [new Vector3(-0.3, PASSE_Y, 0.85), new Vector3(2.5, PASSE_Y, 0.85), new Vector3(5.6, PASSE_Y, 0.83), auSol(6.6, 0.95)]
 async function traverserLePont(): Promise<void> {
   void voir('traverse', 2.4)
   await sautiller(plume, MILIEU_DU_PASSAGE(), 0.4)

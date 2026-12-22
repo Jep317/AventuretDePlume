@@ -306,7 +306,7 @@ nombre d'images, le moment de la page (lieu, moment du moteur) et l'endroit (mon
   (11 cm) : sous 1,2 cm. Un geste qui vise (donner, montrer, poser) n'est pas touché ; un geste libre nouveau s'ajoute à
   `GESTES_LIBRES`.
 - *La place où l'on s'arrête est libre* (`placeLibre` de `navigation.ts`) : devant une chose touchée, dehors, Plume recule
-  jusqu'à ce que son corps, ailes au repos (30 cm), ne touche plus rien de solide.
+  jusqu'à ce que son corps, ailes au repos (36 cm), ne touche plus rien de solide.
 
 **Les règles, pour qu'elles arrivent moins** (chaque fil 3D, à chaque nouveauté) :
 1. *Une page jouable n'est finie que quand son robot, joué avec `SONDE=`, ne relève aucune grosse traversée « vue »
