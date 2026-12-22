@@ -99,19 +99,24 @@ let laPage
 
   // À la poste : l'album, présenté une fois.
   await toucher('village.place'); await attendre(() => window.tournee.etat().lieu === 'village.place')
-// Sans répit, la place propose ses jeux l'un après l'autre (le théâtre, l'ardoise) : une autre fois, à chacun.
-  await p.click('[data-choix="annexe-non"]')
-  for (;;) {
-    await p.waitForFunction(() => window.tournee.etat().pret || window.tournee.etat().boutons.includes('annexe-non'))
-    if ((await etat()).pret) break
-    await p.click('[data-choix="annexe-non"]'); await p.waitForTimeout(500)
+  // Sans répit, un lieu propose ses jeux l'un après l'autre (le théâtre, l'ardoise ; à la poste, les objets trouvés) : une autre fois, à chacun.
+  const refuserTout = async () => {
+    for (;;) {
+      await p.waitForFunction(() => window.tournee.etat().pret || window.tournee.etat().boutons.includes('annexe-non'))
+      if ((await etat()).pret) break
+      await p.click('[data-choix="annexe-non"]'); await p.waitForTimeout(500)
+    }
+    return pret()
   }
+  await p.click('[data-choix="annexe-non"]')
+  await refuserTout()
   await toucher('village.poste')
   await dit('sous ton aile'); await p.waitForTimeout(150); await capture('barnabe-presente')
   await p.waitForSelector('.annexe.album'); await capture('album')
   verif((await p.locator('.album-page .timbre:not(.vide)').count()) === 1, 'le timbre n’est pas dans l’album')
   await p.click('.annexe-sortie')
-  e = await pret(); await capture('poste')
+  await p.waitForTimeout(500)
+  e = await refuserTout(); await capture('poste')
   const presente = e.journal.filter((x) => x === 'jeu annexe : album').length
   await toucher('annexe:album'); await p.waitForSelector('.annexe.album'); await p.click('.annexe-sortie')
   e = await pret()
