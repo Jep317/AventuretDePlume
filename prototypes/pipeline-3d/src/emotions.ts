@@ -17,7 +17,8 @@ const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche
 const canvas = document.querySelector<HTMLCanvasElement>('#vue')!
 const R = rendu(canvas, true)
 R.renderer.setPixelRatio(1)
-R.renderer.setSize(320, 320, false)
+const COTE = Number(location.hash.slice(1)) || 320          // emotions.html#640 : des vignettes plus grandes
+R.renderer.setSize(COTE, COTE, false)
 const cam = R.camera as PerspectiveCamera
 cam.aspect = 1
 cam.fov = 24
@@ -235,7 +236,7 @@ async function scene(d: DemandeScene): Promise<string> {
   const url = canvas.toDataURL('image/jpeg', 0.9)
   for (const m of ajouts) R.monde.remove(m)
   for (const o of [...R.monde.children]) if ((o as { isLight?: boolean }).isLight !== true) R.monde.remove(o)
-  R.renderer.setSize(320, 320, false); cam.aspect = 1; cam.fov = 24; cam.updateProjectionMatrix()
+  R.renderer.setSize(COTE, COTE, false); cam.aspect = 1; cam.fov = 24; cam.updateProjectionMatrix()
   return url
 }
 

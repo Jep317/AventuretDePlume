@@ -199,6 +199,11 @@ def cache_bouche(o, pc, Pm, cm):
         return
     d = np.min(np.stack([p.sdf(Pm) for p in autres], axis=1), axis=1)
     cm[d < -0.002] = o.K['bouche']
+    if pc['nom'] == 'machoire':                  # la langue (forme « langue » de la mâchoire) garde sa couleur
+        for p in o.parts('machoire'):
+            if p.nom == 'langue':
+                k = p.sdf(Pm) < 0.003
+                cm[k] = p.color(Pm[k])
 
 
 def peindre(o, geo, tenue=None, fond=None):

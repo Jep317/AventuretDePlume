@@ -235,17 +235,49 @@ class Personnage(Ouvrage):
         self.os('lid' + nom, Cc, Cc + ez * 0.05, 'head')
         self.charniere('lid' + nom, ex, 0.0, ferme)
         if paupiere.get('bas') is not None:
-            # La paupière du bas (essai du 22/12, yeux rieurs) : le reflet de celle du haut, cachée sous l'œil au
-            # repos ; elle monte (os lidBas) quand les joues se lèvent dans un vrai sourire.
-            bb = math.asin(min(paupiere['bas'] / RHO, 0.99))
-            monte = math.asin(min(visible * 1.1 / RHO, 0.99))
-            v, f = patch_mesh(14, 7, math.radians(14), math.radians(166), bb, bb + monte + math.radians(22))
-            EFb = EF.copy()
-            EFb[:, 1] *= -1
-            lb = paupiere.get('couleurBas', lc)
-            self.coque('paupiereBas' + nom, 'lidBas' + nom, Cc + (v * RHO * 1.03) @ EFb.T, np.asarray(f)[:, ::-1].copy(), lambda P: np.tile(lb, (len(P), 1)))
+            # La paupière du bas (yeux rieurs, 22/12) : une calotte ronde, comme une joue, cachée sous l'œil au repos.
+            # Elle monte (os lidBas) et son bord dessine un arc bombé vers le haut : l'œil qui rit des dessins animés.
+            # bas : son rayon ; couleurBas ; bordBas : (couleur, largeur) d'un liseré le long de son bord.
+            # Dessinée levée, vue de face : son bord est un arc (creux = de combien ses côtés tombent), puis rangée
+            # sous l'œil en tournant autour de la charnière.
+            tv = math.asin(min(visible / RHO, 0.99))
+            a0 = paupiere.get('monte') or tv + 0.06
+            larg, creux, Rl = paupiere['bas'], paupiere.get('creux', 0.5) * visible, RHO * 1.035
+            arc = lambda u: -creux * (u / larg) ** 2
+            ni, nj = 16, 6
+            vs, fs = [], []
+            for i in range(ni + 1):
+                u = larg * (2 * i / ni - 1)
+                for j in range(nj + 1):
+                    v = arc(u) + (-1.25 * visible - arc(u)) * j / nj
+                    r = math.hypot(u, v)
+                    if r > 0.985 * Rl:
+                        u_, v_ = u * 0.985 * Rl / r, v * 0.985 * Rl / r
+                    else:
+                        u_, v_ = u, v
+                    z = math.sqrt(max(Rl * Rl - u_ * u_ - v_ * v_, 0))
+                    vs.append(u_ * ex + v_ * (math.cos(a0) * ey + math.sin(a0) * ez) + z * (math.cos(a0) * ez - math.sin(a0) * ey))
+            for i in range(ni):
+                for j in range(nj):
+                    q0, q1, q2, q3 = i * (nj + 1) + j, (i + 1) * (nj + 1) + j, (i + 1) * (nj + 1) + j + 1, i * (nj + 1) + j + 1
+                    fs += [(q0, q1, q2), (q0, q2, q3)]
+            vs, fs = np.array(vs), np.array(fs)
+            fm = fs[len(fs) // 2]                                  # une face du milieu (celles du bord peuvent être écrasées)
+            if np.cross(vs[fm[1]] - vs[fm[0]], vs[fm[2]] - vs[fm[0]]) @ vs[fm].mean(axis=0) < 0:
+                fs = fs[:, ::-1].copy()
+            lb, bordb = paupiere.get('couleurBas', lc), paupiere.get('bordBas')
+            eyr = math.cos(a0) * ey + math.sin(a0) * ez
+            Cb = Cc.copy()
+
+            def paint_bas(P):
+                col = np.tile(lb, (len(P), 1))
+                if bordb:
+                    q = P - Cb
+                    col[(q @ eyr) > arc(q @ ex) - bordb[1]] = bordb[0]
+                return col
+            self.coque('paupiereBas' + nom, 'lidBas' + nom, Cc + vs, fs, paint_bas)
             self.os('lidBas' + nom, Cc, Cc + ez * 0.05, 'head')
-            self.charniere('lidBas' + nom, -ex, 0.0, monte)
+            self.charniere('lidBas' + nom, -ex, 0.0, a0)
         libre = bord_calotte - math.asin(min(visible / RHO, 1))    # de combien l'œil peut tourner sans montrer son bord
         self.info['yeux'][nom] = dict(centre=Ec, regard=ez, pivot=Cc, os='eye' + nom, libre=round(libre * 0.85, 4), haut=ey)
         return dict(Cc=Cc, RHO=RHO)
@@ -288,7 +320,7 @@ class Personnage(Ouvrage):
         self.retouches[nom] = [(np.asarray(t[0], float), float(t[1]), np.asarray(t[2], float), t[3] if len(t) > 3 else None) for t in touches]
 
     def expression(self, nom, **kw):
-        """Une expression : paupieres (0 repos, 1 fermées), sourcils (hauteur, penché), machoire (0 à 1),
+        """Une expression : paupieres (0 repos, 1 fermées), rieurs (paupière du bas, 0 à 1), sourcils (hauteur, penché), machoire (0 à 1),
         retouches (nom -> force), oreilles, tete (penchée en avant)."""
         self.expressions[nom] = kw
 

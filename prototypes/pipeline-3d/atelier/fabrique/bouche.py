@@ -187,6 +187,8 @@ class Bouche:
         pres = d['creux'] > -0.003                                # dans le vide ou à son bord
         dans = pres & (d['peau'] < -self.K.get('trait', 0.0022))
         col[dans] = self.K.get('bouche', np.array([0.36, 0.15, 0.16]))
+        if 'levre' in self.K:                                     # le bord des lèvres : un trait sobre, pas un rouge à lèvres
+            col[dans & (d['peau'] > -self.K.get('bord', 0.006))] = self.K['levre']
         if self.langue is not None:
             col[dans & (self._langue(d) < 0.002) & ((d['A'] - d['u']) * d['rho'] > 0.0015)] = self.K.get('langue', np.array([0.93, 0.47, 0.5]))
         if self.dents is not None:

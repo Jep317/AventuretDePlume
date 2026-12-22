@@ -125,7 +125,7 @@ def decrire(vrai=False):
     if vrai:
         p.forme(E('machoire', 'head', NECK + V(0, 0.04, 0.175), V(0.074, 0.03, 0.09), paint=paint_muzzle), T_)
         B = p.bouche(['tete', 'museau', 'machoire'], NECK + V(0, 0.05, 0.1), NECK + V(0, 0.08, 0.289), largeur=0.08, ouverture=0.42, parle=0.3, courbe=0.14, profondeur=0.075, retrait=0.004, arrondi=0.003,
-                     tris=14000, dents=dict(hauteur=0.011, bas=0.008, recul=0.012, epais=0.004), langue=dict(large=0.45, recul=0.03, hauteur=0.012), couleurs=dict(bouche=K['bouche'] * 0.75))
+                     tris=14000, dents=dict(hauteur=0.006, bas=0.004, recul=0.012, epais=0.004), langue=dict(large=0.45, recul=0.03, hauteur=0.012), couleurs=dict(bouche=K['bouche'] * 0.75, levre=np.array([0.27, 0.2, 0.19])))
     else:
         p.machoire(NECK + V(0, 0.05, 0.1), NECK + V(0, 0.035, 0.26), 0.36,
                    [E('machoire', 'jaw', NECK + V(0, 0.04, 0.175), V(0.074, 0.03, 0.09), paint=paint_muzzle, proxy='corps', partie='head')])
@@ -151,7 +151,7 @@ def decrire(vrai=False):
         EYE_R = euler(-0.12, s * 0.34, 0)
         o = p.oeil(nom, s, NECK + V(s * 0.094, 0.192, 0.152), EYE_R, (HEADC, HEADR), rayon=0.066, visible=0.055, iris=(0.016, -0.004),
                couleurs=dict(blanc=K['eye'], iris=K['iris'], irisClair=K['irisLight'], pupille=K['pupil']),
-               paupiere=dict(couleur=K['dark'], repos=0.04, ferme=0.064, **(dict(bas=0.058) if vrai else {})))
+               paupiere=dict(couleur=K['dark'], repos=0.04, ferme=0.064, **(dict(bas=0.052, creux=0.7, couleurBas=K['white']) if vrai else {})))
         # pour les lunettes : le sommet de l'œil paupière comprise, où il regarde, son haut, son rayon visible
         yeux.update({'sommet' + nom: o['Cc'] + o['RHO'] * 1.03 * EYE_R[:, 2], 'regard' + nom: EYE_R[:, 2], 'haut' + nom: EYE_R[:, 1], 'rayon' + nom: 0.055})
     p.sourcils(haut=0.018, penche=0.4)
@@ -177,16 +177,19 @@ def visage_vrai(p, B, NECK):
     coin = lambda s, k=1.0: B.coin(s, k)
     milieu = B.coin(0, 0)
     joue = lambda s: NECK + V(s * 0.15, 0.125, 0.15)
-    p.retouche('sourire', [(coin(s), 0.075, V(s * 0.016, 0.036, -0.014)) for s in (1, -1)]
-               + [(joue(s), 0.085, V(s * 0.006, 0.02, 0.008)) for s in (1, -1)])
+    # Le sourire : doux. Les coins montent peu et ne s'écartent pas (un grand rictus aux coins pointus fait peur) ;
+    # ce sont les joues et les yeux rieurs qui disent la joie.
+    p.retouche('sourire', [(coin(s), 0.06, V(s * 0.004, 0.017, -0.006)) for s in (1, -1)]
+               + [(joue(s), 0.085, V(s * 0.006, 0.02, 0.008)) for s in (1, -1)]
+               + [(milieu + V(0, -0.012, 0), 0.05, V(0, -0.005, 0.004), 'bas')])
     p.retouche('moue', [(coin(s), 0.07, V(-s * 0.006, -0.026, 0)) for s in (1, -1)]
                + [(milieu + V(0, -0.006, 0), 0.05, V(0, 0.007, 0.008), 'bas')])
     p.retouche('dents', [(milieu, 0.09, V(0, -0.017, 0), 'bas'), (milieu, 0.09, V(0, 0.012, 0), 'haut')]
                + [(coin(s), 0.05, V(s * 0.01, -0.008, -0.006)) for s in (1, -1)])
     p.retouche('oh', [(coin(s), 0.09, V(-s * 0.022, -0.012, 0.01)) for s in (1, -1)])
     p.expression('neutre', retouches=dict(sourire=0.3))
-    p.expression('content', retouches=dict(sourire=1.0), sourcils=(0.6, 0.0))
-    p.expression('ravi', retouches=dict(sourire=1.0), sourcils=(0.9, 0.0), machoire=0.75)
+    p.expression('content', retouches=dict(sourire=1.0), sourcils=(0.7, 0.15), paupieres=-0.3, rieurs=0.5)
+    p.expression('ravi', retouches=dict(sourire=0.8, oh=0.35), sourcils=(1.0, 0.15), paupieres=-0.4, rieurs=0.7, machoire=0.6)
     p.expression('surpris', retouches=dict(oh=1.0), sourcils=(1.0, 0.0), paupieres=-0.5, machoire=0.7)
     p.expression('triste', retouches=dict(moue=1.0), sourcils=(0.3, 0.9), paupieres=0.2)
     p.expression('fache', retouches=dict(moue=0.9, dents=0.9), sourcils=(-0.8, -1.0), paupieres=0.12, machoire=0.12)

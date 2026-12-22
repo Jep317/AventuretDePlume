@@ -2104,3 +2104,10 @@ sur ces deux modèles ; la colère de Barnabé (les dents serrées se lisent mal
 
 **Page d'essai** : `visages.html` (`src/visages.ts`, `PAGE=visages npx vite build`) : la poste et le quai, visage du jeu
 ou vraie bouche, sept émotions, « Il parle », « De près », « Avec le corps ».
+
+**Deuxième essai (22/12 au soir), après l'avis de Jérémie : « bec loupé », « joie effrayante ».**
+
+- Un grand sourire fait peur dès que les coins montent haut et s'écartent, que la bouche s'ouvre grand et que les dents font une barre. Joie = coins qui montent PEU (1,7 cm, pas 3,6), bouche ouverte ronde (un peu de la retouche « oh »), dents courtes (6 mm), bord des lèvres en trait sombre et non rouge (`couleurs=dict(levre=…)`).
+- La joie se lit d'abord dans les YEUX : paupières plus ouvertes, sourcils hauts, et la paupière du bas qui monte en arc (`paupiere=dict(bas=largeur, creux=…, couleurBas=…, bordBas=(couleur, largeur))`, expression `rieurs=0..1`, `Personnage.rieurs()` dans le jeu, sans effet sur un modèle qui n'en a pas). Elle est dessinée levée, vue de face, avec un bord en arc, puis rangée sous l'œil : une simple calotte de boule donne un bord droit (œil mi-clos, pas rieur).
+- Un BEC ne se fond pas : mou, il devient une pâte. Il reste dur et petit, comme chez les chouettes de dessin animé ; le bas du bec est large, s'ouvre peu (0,45 rad) sur une langue rose (forme nommée `langue` dans la mâchoire : elle garde sa couleur), les coins du bec et les joues montent par une retouche. La vraie bouche (bouche.py) est pour les museaux.
+- Deux fabrications en même temps avec le serveur de pages ouvert : la page se recharge au milieu des photos. Photographier l'une après l'autre.
