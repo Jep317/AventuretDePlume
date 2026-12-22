@@ -1,0 +1,626 @@
+{
+ "source": "Fiches sons du CE1 (photos du 21/12), vocabulaire de LECTURE pour l'aventure, pas pour les dictées",
+ "quand": "inconnu ; tout est vu en décembre",
+ "fiches": [
+  {
+   "fiche": 1,
+   "sons": "[a] et [i]",
+   "comptines": [
+    "Inimaginable !\nIci, une souris rit,\nune brebis lit,\nune fourmi gémit,\nune perdrix skie.\nInimaginable !\nLà-bas, il y a un boa à l'opéra,\nIl y a un panda dans la véranda,\nIl y a un koala au cinéma,\nIl y a un cobra dans la villa.\nInimaginable !"
+   ],
+   "graphèmes": [
+    {
+     "graphème": "a",
+     "mots": [
+      "un animal",
+      "un ami / une amie",
+      "la salade",
+      "malade",
+      "un garçon",
+      "une chatte",
+      "un chat",
+      "un repas"
+     ],
+     "gras": [
+      "un garçon",
+      "un repas"
+     ]
+    },
+    {
+     "graphème": "â",
+     "mots": [
+      "un âne / une ânesse",
+      "la pâte (pour la tarte)",
+      "un gâteau",
+      "un château"
+     ],
+     "gras": [
+      "un gâteau"
+     ]
+    },
+    {
+     "graphème": "à",
+     "mots": [
+      "à la maison",
+      "à l'école",
+      "à la piscine",
+      "à mon frère",
+      "à huit heures"
+     ],
+     "gras": []
+    },
+    {
+     "graphème": "i",
+     "mots": [
+      "une image",
+      "un film",
+      "une fille",
+      "un animal",
+      "une fourmi",
+      "un tapis",
+      "un lit"
+     ],
+     "gras": [
+      "une fille",
+      "un lit"
+     ]
+    },
+    {
+     "graphème": "y",
+     "mots": [
+      "Il y a une souris",
+      "un stylo",
+      "un cygne",
+      "un pyjama"
+     ],
+     "gras": [
+      "Il y a une souris"
+     ]
+    }
+   ]
+  },
+  {
+   "fiche": 2,
+   "sons": "[u] et [ou]",
+   "comptines": [],
+   "graphèmes": [
+    {
+     "graphème": "u",
+     "mots": [
+      "une usine",
+      "un cube",
+      "une bulle",
+      "un lutin",
+      "un mur",
+      "le sucre",
+      "dessus",
+      "plus",
+      "la rue"
+     ],
+     "gras": [
+      "la rue"
+     ]
+    },
+    {
+     "graphème": "ou",
+     "mots": [
+      "un ours",
+      "une ourse",
+      "une bouche",
+      "un blouson",
+      "douze",
+      "jouer",
+      "souvent",
+      "écouter",
+      "un jour",
+      "une louve",
+      "beaucoup",
+      "tout à coup",
+      "un genou",
+      "un chou",
+      "la joue",
+      "sous",
+      "nous",
+      "vous",
+      "un loup"
+     ],
+     "gras": [
+      "écouter",
+      "un jour",
+      "beaucoup",
+      "tout à coup"
+     ]
+    }
+   ]
+  },
+  {
+   "fiche": 3,
+   "sons": "[l] et [r]",
+   "comptines": [
+    "Sur le lac, au clair de lune,\nune libellule avale la laitue et le lait.\nLe loup, d'un coup de langue, avale la libellule !",
+    "Le riche roi des souris rêve\nd'un carrosse rose et rond tiré par des rats.\nC'est très rare et ridicule,\nMais c'est pour rire !"
+   ],
+   "graphèmes": [
+    {
+     "graphème": "l",
+     "mots": [
+      "du lait",
+      "du linge",
+      "une poule",
+      "blanc/blanche",
+      "bleu/bleue",
+      "blond/blonde",
+      "joli/jolie",
+      "une école",
+      "alors",
+      "une classe",
+      "un animal",
+      "du fil",
+      "le ciel"
+     ],
+     "gras": [
+      "alors"
+     ]
+    },
+    {
+     "graphème": "ll",
+     "mots": [
+      "belle",
+      "une bulle",
+      "un ballon",
+      "elle/elles",
+      "la vaisselle",
+      "une salle",
+      "la colle"
+     ],
+     "gras": [
+      "belle",
+      "un ballon"
+     ]
+    },
+    {
+     "graphème": "r",
+     "mots": [
+      "une reine",
+      "un renard",
+      "une renarde",
+      "une robe",
+      "septembre",
+      "gris/grise",
+      "la nature",
+      "un bras",
+      "le jardin",
+      "alors",
+      "un car",
+      "la cour",
+      "pour",
+      "hier",
+      "fleur"
+     ],
+     "gras": [
+      "la nature",
+      "alors",
+      "fleur"
+     ]
+    },
+    {
+     "graphème": "rr",
+     "mots": [
+      "derrière",
+      "arriver",
+      "marron",
+      "la nourriture"
+     ],
+     "gras": [
+      "arriver"
+     ]
+    }
+   ]
+  },
+  {
+   "fiche": 4,
+   "sons": "[o] et [ò]",
+   "comptines": [
+    "Au trot, au galop,\nles animaux, chevaux, chameaux, éléphanteaux,\nles grosses motos et les vélos\nvont sur l'eau dans un bateau,\nau trot, au galop !",
+    "Victor qui dort voit des choses folles !\nSur le sol, à l'école, Colargol dort dans un bol,\nTournesol, l'orange molle en robe dorée\nSort d'une horloge et s'envole.\nEt Victor dort encore !"
+   ],
+   "graphèmes": [
+    {
+     "graphème": "o",
+     "mots": [
+      "gros/grosse",
+      "une photo",
+      "une moto",
+      "zéro",
+      "le métro",
+      "un sirop",
+      "un pot",
+      "le dos",
+      "trop",
+      "une auto"
+     ],
+     "gras": [
+      "trop",
+      "une auto"
+     ]
+    },
+    {
+     "graphème": "au",
+     "mots": [
+      "aussi",
+      "une autruche",
+      "une auto",
+      "sauter",
+      "haut/haute",
+      "un fauteuil",
+      "un préau",
+      "des animaux"
+     ],
+     "gras": []
+    },
+    {
+     "graphème": "eau",
+     "mots": [
+      "beaucoup",
+      "un oiseau",
+      "un bureau",
+      "un cadeau",
+      "un gâteau",
+      "un château",
+      "beau",
+      "l'eau",
+      "un bateau"
+     ],
+     "gras": [
+      "beau",
+      "l'eau",
+      "un bateau"
+     ]
+    },
+    {
+     "graphème": "ô",
+     "mots": [
+      "à côté",
+      "un hôpital",
+      "bientôt",
+      "aussitôt"
+     ],
+     "gras": []
+    },
+    {
+     "graphème": "o (ouvert, [ò])",
+     "mots": [
+      "une porte",
+      "la gorge",
+      "une botte",
+      "l'école",
+      "un bol",
+      "le corps",
+      "une pomme"
+     ],
+     "gras": [
+      "le corps"
+     ]
+    }
+   ]
+  },
+  {
+   "fiche": 5,
+   "sons": "[k]",
+   "comptines": [
+    "Cocorico ! crie le coq,\nCot ! Cot ! Codet ! caquète la poule,\nCoin ! Coin ! cancane le canard,\nQuack ! Quack ! carcaille (?) la caille,\nCot ! Cot ! Codet ! Coin ! Coin !\nQuack ! Quack ! Quaco (?) ! Quaco (?) !\nQuelle cacophonie !"
+   ],
+   "graphèmes": [
+    {
+     "graphème": "c",
+     "mots": [
+      "la cour",
+      "contre",
+      "le corps",
+      "un canard",
+      "un camarade",
+      "un cartable",
+      "la clé",
+      "la classe",
+      "une cloche",
+      "un crayon",
+      "une carotte",
+      "l'école",
+      "encore",
+      "écouter",
+      "un escalier",
+      "un lac",
+      "un sac"
+     ],
+     "gras": [
+      "un sac"
+     ]
+    },
+    {
+     "graphème": "qu",
+     "mots": [
+      "quatre",
+      "qui",
+      "quand",
+      "quinze",
+      "quarante",
+      "cinquante",
+      "pourquoi",
+      "un masque",
+      "un chèque",
+      "un phoque",
+      "parce que"
+     ],
+     "gras": [
+      "qui",
+      "quand",
+      "quinze",
+      "quarante"
+     ]
+    },
+    {
+     "graphème": "q",
+     "mots": [
+      "cinq",
+      "un coq"
+     ],
+     "gras": []
+    },
+    {
+     "graphème": "k",
+     "mots": [
+      "un képi",
+      "un parking",
+      "skier",
+      "le ski",
+      "un skieur / une skieuse",
+      "un anorak"
+     ],
+     "gras": [
+      "un anorak"
+     ]
+    }
+   ]
+  },
+  {
+   "fiche": 6,
+   "sons": "[an]",
+   "comptines": [
+    "La tante de Jonathan a un chat blanc.\nSa queue danse quand il y a du vent\nsur l'océan.\nSes dents tremblent quand il mange du hareng\nsur un banc.\nLe chat blanc de la tante de Jonathan\nmiaule en dormant."
+   ],
+   "graphèmes": [
+    {
+     "graphème": "an",
+     "mots": [
+      "un an",
+      "une branche",
+      "une plante",
+      "chanter",
+      "danser",
+      "demander",
+      "quarante",
+      "cinquante",
+      "soixante",
+      "ranger",
+      "orange",
+      "les vacances",
+      "dans",
+      "avant",
+      "devant",
+      "blanc / blanche",
+      "grand / grande",
+      "maintenant",
+      "méchant / méchante",
+      "pendant",
+      "quand",
+      "un enfant / une enfant / des enfants"
+     ],
+     "gras": [
+      "les vacances",
+      "un enfant / une enfant / des enfants"
+     ]
+    },
+    {
+     "graphème": "am",
+     "mots": [
+      "une chambre",
+      "une jambe",
+      "un champion",
+      "un champignon",
+      "une lampe"
+     ],
+     "gras": []
+    },
+    {
+     "graphème": "en",
+     "mots": [
+      "encore",
+      "enfin",
+      "ensuite",
+      "entre",
+      "un enfant / une enfant",
+      "pendant",
+      "prendre",
+      "vendredi",
+      "rentrer",
+      "trente",
+      "comment",
+      "une dent",
+      "content / contente",
+      "souvent",
+      "cent",
+      "les parents"
+     ],
+     "gras": [
+      "encore",
+      "un enfant / une enfant",
+      "trente",
+      "les parents"
+     ]
+    },
+    {
+     "graphème": "em",
+     "mots": [
+      "emmener",
+      "embrasser",
+      "remplacer",
+      "le temps"
+     ],
+     "gras": [
+      "le temps"
+     ]
+    }
+   ]
+  },
+  {
+   "fiche": 7,
+   "sons": "[ch]",
+   "comptines": [
+    "Où vont Charles, Charline,\nMichel et Micheline ?\nIls s'en vont à la pêche à la mouche,\navec du chocolat dans la bouche,\ndes mouchoirs dans la poche,\net des chouchous dans les cheveux."
+   ],
+   "graphèmes": [
+    {
+     "graphème": "ch",
+     "mots": [
+      "chanter",
+      "un chat / une chatte",
+      "chaud / chaude",
+      "chaque",
+      "une chanson",
+      "une chambre",
+      "chanteur / chanteuse",
+      "un chapeau",
+      "du chocolat",
+      "une chemise",
+      "chercher",
+      "les cheveux",
+      "chez",
+      "un chien / une chienne",
+      "un cheval",
+      "méchant / méchante",
+      "acheter",
+      "une branche"
+     ],
+     "gras": [
+      "chaud / chaude",
+      "chercher",
+      "chez",
+      "un chien / une chienne",
+      "un cheval"
+     ]
+    }
+   ]
+  },
+  {
+   "fiche": 8,
+   "sons": "[t] et [d]",
+   "comptines": [
+    "Un tamanoir tête du thé\nen tête à tête avec un tatou têtu.\nTrois taupes tatouées\ntricotent tout en trottinant.\nQuatre tortues tartinent\ndes toasts sur un tonneau.\nTrente ouistitis tapent\nsur un tam-tam tout en haut d'un tamaris.\nDim, dam, dom !\nDix doux dragons dansent sous la douche\navec douze dindons dodus,\nc'est ridicule !\nDim, dam, dom !\nDeux drôles de dinosaures jouent aux dés\navec deux dauphins distingués.\nCe n'est pas ordinaire !\nDim, dam, dom !"
+   ],
+   "graphèmes": [
+    {
+     "graphème": "t",
+     "mots": [
+      "une tartine",
+      "le temps",
+      "tout à coup",
+      "trente",
+      "treize",
+      "trois",
+      "trop",
+      "la terre",
+      "la Terre",
+      "la nature",
+      "une étoile",
+      "la carte",
+      "la route",
+      "la compote",
+      "quatre",
+      "quatorze",
+      "quarante",
+      "un bateau",
+      "écouter",
+      "chanter",
+      "sept",
+      "huit",
+      "un but"
+     ],
+     "gras": [
+      "la terre",
+      "la Terre"
+     ]
+    },
+    {
+     "graphème": "tt",
+     "mots": [
+      "une lettre",
+      "attraper",
+      "des lunettes",
+      "une carotte",
+      "une assiette"
+     ],
+     "gras": [
+      "attraper",
+      "des lunettes"
+     ]
+    },
+    {
+     "graphème": "d",
+     "mots": [
+      "dehors",
+      "demander",
+      "dix",
+      "dans",
+      "une dame",
+      "un doigt",
+      "dimanche",
+      "deux",
+      "douze",
+      "un dé",
+      "une dent",
+      "une addition",
+      "un caddie",
+      "la viande",
+      "le monde",
+      "malade",
+      "lundi",
+      "mardi",
+      "mercredi",
+      "jeudi",
+      "vendredi",
+      "samedi",
+      "une salade"
+     ],
+     "gras": [
+      "dehors",
+      "demander",
+      "une dent"
+     ]
+    },
+    {
+     "graphème": "dd",
+     "mots": [
+      "une addition",
+      "un caddie"
+     ],
+     "gras": []
+    }
+   ]
+  }
+ ],
+ "histoire": {
+  "titre": "Le sapin de Monsieur Jacobi",
+  "textes": "1 à 4",
+  "difficulte": "difficile, vue un peu en classe",
+  "personnages": [
+   "Monsieur Jacobi",
+   "Justin (majordome)",
+   "Miss Adèle",
+   "Tom (jardinier)",
+   "la femme de Tom",
+   "l'ours Barnabé",
+   "Maman Ours",
+   "Petit Ours"
+  ]
+ }
+}

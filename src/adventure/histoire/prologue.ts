@@ -1,5 +1,5 @@
 import type { Emotion } from '../noyau/emotions'
-import { QUI_CASE, type Condition, type Defi, type Moment, type Pas } from '../noyau/types'
+import { QUI_CASE, type Condition, type Defi, type Effet, type Moment, type Pas } from '../noyau/types'
 import { LETTRES } from './monde'
 
 /**
@@ -96,6 +96,10 @@ const trouver = (id: string, lieu: string, sur: string, lettre: string, montre: 
 // Pour les indices du prologue (arrivées et relances).
 const LETTRES_DU_PROLOGUE = ['lettre.l1', 'lettre.l2', 'lettre.l3', 'lettre.l4', 'lettre.l5', 'lettre.l7', 'lettre.l8', 'lettre-recette']
 const DEHORS = ['village.place', 'village.rue-de-mirabou', 'village.boulangerie', 'port.quai', 'port.bout-du-quai']
+/** Les deux lettres de la rive est, que Barnabé donne à la fin du prologue (données avec le choix du soir : un effet ne
+ *  passe jamais avant un geste). */
+const DEUX_LETTRES: Effet[] = [{ donner: 'lettre.gisele' }, { donner: 'lettre.anatole' }]
+
 const CINQ_REMISES: Condition = { tous: [{ evenement: 'lettre.livree', min: 5 }, { non: { joue: 'fin-du-prologue' } }] }
 
 /**
@@ -183,6 +187,8 @@ export const MOMENTS_PROLOGUE: Moment[] = [
       { t: 'dit', qui: 'ondine', texte: 'Une lettre violette ? Qui l’a écrite ?', emotion: { nom: 'surprise', force: 2 }, cle: 'M5' },
       { t: 'dit', qui: 'plume', texte: 'Je ne sais pas. C’est un mystère !', emotion: { nom: 'curiosite', force: 2, nuance: 'mystérieuse' }, cle: 'M6' },
       { t: 'dit', qui: 'plume', texte: 'Et toi, tu m’aides à le découvrir ?', emotion: { nom: 'tendresse', force: 1 }, cle: 'M7' },
+      // Ondine répond d'abord à la question (critique du jeu, lot CR7). PROPOSÉ le 22/12, à relire en jeu.
+      { t: 'dit', qui: 'ondine', texte: 'Bien sûr ! Je navigue partout, j’ouvrirai l’œil.', emotion: { nom: 'enthousiasme', force: 1 }, cle: 'M7a' },
       { t: 'dit', qui: 'ondine', texte: 'Moi, je rêve de naviguer loin, très loin… Mais d’abord, je te dépose au port. Accroche-toi !', emotion: { nom: 'joie', force: 2, nuance: 'rêveuse, puis entraînante' }, cle: 'M8' },
       { t: 'temps', montre: 'le bateau des loutres accoste' },
       { t: 'dit', qui: 'ondine', texte: 'Et voilà, tu es arrivée. Bonne chance, Plume !', emotion: { nom: 'tendresse', force: 2 }, cle: 'M9' },
@@ -423,12 +429,15 @@ export const MOMENTS_PROLOGUE: Moment[] = [
       { t: 'dit', qui: 'barnabe', texte: 'Elle est un peu grande. Tu grandiras dedans.', emotion: { nom: 'tendresse', force: 1, nuance: 'bourru, cache son émotion' }, cle: 'C4' },
       { t: 'dit', qui: 'plume', texte: 'Merci, Barnabé. J’en prendrai soin.', emotion: { nom: 'tendresse', force: 2, nuance: 'émue' }, cle: 'C5' },
       { t: 'dit', qui: 'barnabe', texte: 'Demain, il y a du courrier pour l’autre rive… mais le pont est tombé.', emotion: { nom: 'inquietude', force: 1 } },
+      // Les deux lettres de la rive est, données ici (critique du jeu, lot CR7) : la raison de traverser. Texte validé par
+      // Jérémie le 22/12 (texte 49).
+      { t: 'dit', qui: 'barnabe', texte: 'Deux lettres pour l’autre rive. Garde-les bien au sec.', emotion: { nom: 'calme', force: 1, nuance: 'bourru, tend les deux lettres' }, cle: 'C6' },
       { t: 'dit', qui: 'plume', texte: 'Quelle journée ! On va dormir à l’auberge, ou on se promène encore ?', emotion: { nom: 'joie', force: 1, nuance: 'un peu fatiguée' }, consigne: true, cle: 'V19' },
       {
         t: 'choix',
         options: [
-          { id: 'dormir', bouton: 'Aller dormir à l’auberge', effets: [{ recompense: 'fin-du-prologue' }, { mettre: 'prologue', a: 'fini' }, { evenement: 'prologue.fini', public: true }, { dormir: true }] },
-          { id: 'se-promener', bouton: 'Continuer à se promener', effets: [{ recompense: 'fin-du-prologue' }, { mettre: 'prologue', a: 'fini' }, { evenement: 'prologue.fini', public: true }] },
+          { id: 'dormir', bouton: 'Aller dormir à l’auberge', effets: [...DEUX_LETTRES, { recompense: 'fin-du-prologue' }, { mettre: 'prologue', a: 'fini' }, { evenement: 'prologue.fini', public: true }, { dormir: true }] },
+          { id: 'se-promener', bouton: 'Continuer à se promener', effets: [...DEUX_LETTRES, { recompense: 'fin-du-prologue' }, { mettre: 'prologue', a: 'fini' }, { evenement: 'prologue.fini', public: true }] },
         ],
       },
     ],
@@ -444,13 +453,27 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     pas: [
       { t: 'temps', montre: 'la première gazette de Margot est affichée ; Plume s’approche, la regarde' },
       { t: 'defi', defi: 'gazette-1' },
+      { t: 'dit', qui: 'plume', texte: 'Qu’est-ce qui est tombé ?', emotion: { nom: 'curiosite', force: 2 }, consigne: true, cle: 'GZ1' },
+      {
+        t: 'geste',
+        geste: 'toucher',
+        sur: 'panneau-d-affichage',
+        defi: 'gazette-1',
+        issues: [
+          { id: 'pont', montre: 'le dessin du pont tombé' },
+          { id: 'phare', aide: true, montre: 'Plume regarde encore la gazette' },
+          { id: 'poste', aide: true, montre: 'Plume regarde encore la gazette' },
+        ],
+      },
+      { t: 'dit', qui: 'plume', texte: 'Le pont est tombé… Viens, on va voir !', emotion: { nom: 'surprise', force: 2, nuance: 'inquiète' }, consigne: true, cle: 'GZ2' },
       { t: 'effets', effets: [{ evenement: 'gazette.lue', avec: { numero: '1' } }, { apprendre: 'piste.bateau' }, { apprendre: 'piste.radeau' }] },
     ],
   },
 ]
 
 const P3_VIOLETTE = 'Viens vite à Mirabou. On a besoin de quelqu’un qui sait lire et qui a bon cœur.'
-const P3_GAZETTE = 'Grande nouvelle : une chouette porte le courrier ! Elle a déjà rendu le sourire à Barnabé. Mauvaise nouvelle : le pont du moulin est tombé. Augustin est très triste.'
+const GRANDE_NOUVELLE = 'Grande nouvelle : une chouette porte le courrier ! Elle a déjà rendu le sourire à Barnabé. Mauvaise nouvelle : le pont du moulin est tombé. Augustin est très triste.'
+const POUR_LA_FETE = 'La fête est pour bientôt : il faut une lumière, un gâteau, de la musique et des invités.'
 
 export const DEFIS_PROLOGUE: Defi[] = [
   {
@@ -478,8 +501,8 @@ export const DEFIS_PROLOGUE: Defi[] = [
     consigne: 'attachee',
     reponse: 'etiquette-imprimerie',
     mots: ['Mila', 'Milo', 'Hector', 'Lucie', 'Lucien', 'Rosalie', 'Augustin', 'Firmin'],
-    // Décidé le 19/12 : Rosalie, Lucie et Lucien sont dits par un personnage ou lus avec Plume, jamais à déchiffrer seul.
-    horsSocle: ['Lucie', 'Lucien', 'Rosalie'],
+    // 19/12 : Rosalie, Lucie et Lucien étaient hors socle (s = [z], c devant i inconnus). Depuis le 21/12, les
+    // fiches sons de l'école apportent ces écritures en lecture : ils redeviennent des mots du socle.
     erreurs: ['confusion de voyelle (Mila/Milo, la piste occitane du « o »)'],
     versions: {
       P1: { parObjet: { 'lettre.l1': 'Mila', 'lettre.l2': 'Lucien', 'lettre.l3': 'Hector', 'lettre.l4': 'Milo', 'lettre.l5': 'Lucie', 'lettre.l7': 'Barnabé', 'lettre.l8': 'Capitaine Écaille', 'lettre-recette': 'Rosalie' } },
@@ -518,17 +541,16 @@ export const DEFIS_PROLOGUE: Defi[] = [
     id: 'gazette-1',
     tranche: T,
     but: 'lire le premier journal de Margot, qui parle de Plume et donne les pistes pour traverser',
-    attendu: { type: 'a-ecrire', quoi: 'la question de compréhension posée après la lecture de la gazette' },
+    // Plume demande : « Qu'est-ce qui est tombé ? » ; l'enfant touche une image.
+    attendu: { type: 'un', parmi: ['pont', 'phare', 'poste'], bon: 'pont' },
     consigne: 'imprimerie',
     reponse: 'image',
     constantes: ['chouette', 'pont'],
     versions: {
-      P1: { texte: 'Une chouette est arrivée. Elle porte le courrier. Le pont est tombé !' },
-      P3: { texte: P3_GAZETTE },
-      P5: {
-        texte: `${P3_GAZETTE} Les castors disent qu’ils peuvent tout réparer. Les écureuils dessinent un radeau. Et Ondine répète que son bateau peut faire le tour par la mer, à marée haute. Mais qui écoutera Ondine ?`,
-        aEcrire: 'la fin de la version longue (environ 10 lignes en tout)',
-      },
+      // Textes 54 à 56, validés par Jérémie le 22/12.
+      P1: { texte: 'Une chouette est arrivée. Elle porte le courrier. Le pont est tombé ! La fête est pour bientôt.' },
+      P3: { texte: `${GRANDE_NOUVELLE} ${POUR_LA_FETE}` },
+      P5: { texte: `${GRANDE_NOUVELLE} Les castors disent qu’ils peuvent tout réparer. Les écureuils dessinent un radeau. Et Ondine répète que son bateau peut faire le tour par la mer, à marée haute. Mais qui écoutera Ondine ? ${POUR_LA_FETE} Et toi, qu’est-ce que tu apportes ?` },
     },
   },
 ]

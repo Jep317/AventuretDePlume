@@ -6,9 +6,10 @@ import type { FicheObjet } from './tableau'
 
 type Etiquette = NonNullable<FicheObjet['etiquettes']>[number]
 
-/** Le texte sur une plaque de l × h mètres. `lignes` : jusqu'à combien de lignes il peut passer (1 : un nom). `effet` (lire de
+/** Le texte sur une plaque de l × h mètres. `famille` : les autres mots parmi lesquels l'enfant choisit : tous écrits à la
+ *  même taille (sinon un mot court, plus gros, se remarque avant d'être lu). `lignes` : jusqu'à combien de lignes il peut passer (1 : un nom). `effet` (lire de
  *  près, lot PE) : `craie`, un trait poudreux ; `grave`, un creux (le bord clair en bas, l'ombre en haut). */
-export function plaque(renderer: WebGLRenderer, texte: string, police: string, l: number, h: number, encre: string, fond: string | null, lignes = 1, effet?: 'craie' | 'grave'): Mesh {
+export function plaque(renderer: WebGLRenderer, texte: string, police: string, l: number, h: number, encre: string, fond: string | null, lignes = 1, effet?: 'craie' | 'grave', famille: string[] = []): Mesh {
   const px = lignes > 1 ? 1024 : 512, py = Math.round((px * h) / l)
   const c = document.createElement('canvas')
   c.width = px
@@ -39,35 +40,49 @@ export function plaque(renderer: WebGLRenderer, texte: string, police: string, l
     } else g.fillText(x, cx, cy)
   }
   const bas = police === 'Andika' ? 0.54 : 0.5
+  // La hauteur d'un mot (du haut d'un « l » au bas d'un « p »), pour savoir s'il se lit à l'écran (src/lisible.ts).
+  let hautMot = 0
+  const mesurer = () => { const m = g.measureText('lp'); hautMot = ((m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) * h) / py }
   if (lignes <= 1) {
     let taille = py * 0.78
     do {
       g.font = `${taille}px '${police}'`
       taille *= 0.94
-    } while (g.measureText(texte).width > px * 0.9)
+    } while ([texte, ...famille].some((x) => g.measureText(x).width > px * 0.9))
+    mesurer()
     ecrire(texte, px / 2, py * bas)
   } else {
-    // Plusieurs lignes : la plus grande écriture où tous les mots tiennent, coupés entre deux mots.
-    const mots = texte.split(/\s+/)
+    // Plusieurs lignes : la plus grande écriture où tous les mots tiennent, coupés entre deux mots. Un retour à la ligne
+    // écrit dans la fiche est gardé (une liste : un élément par ligne, lignes plus serrées, numéros alignés à gauche).
+    const paragraphes = texte.split('\n').map((x) => x.trim().split(/\s+/))
+    const inter = paragraphes.length > 1 ? 1.28 : 1.5
     let taille = py * 0.6, rangs: string[] = []
     for (; taille > 6; taille *= 0.94) {
       g.font = `${taille}px '${police}'`
       rangs = []
-      let r = ''
-      for (const m of mots) {
-        const essai = r ? `${r} ${m}` : m
-        if (g.measureText(essai).width > px * 0.92 && r) { rangs.push(r); r = m } else r = essai
+      for (const mots of paragraphes) {
+        let r = ''
+        for (const m of mots) {
+          const essai = r ? `${r} ${m}` : m
+          if (g.measureText(essai).width > px * 0.92 && r) { rangs.push(r); r = m } else r = essai
+        }
+        rangs.push(r)
       }
-      rangs.push(r)
-      if (rangs.length <= lignes && rangs.length * taille * 1.5 <= py * 0.95 && rangs.every((x) => g.measureText(x).width <= px * 0.92)) break
+      if (rangs.length <= lignes && rangs.length * taille * inter <= py * 0.95 && rangs.every((x) => g.measureText(x).width <= px * 0.92)) break
     }
-    const pas = taille * 1.5, y0 = py / 2 - ((rangs.length - 1) * pas) / 2
-    rangs.forEach((x, i) => ecrire(x, px / 2, y0 + i * pas + taille * (bas - 0.5)))
+    mesurer()
+    const pas = taille * inter, y0 = py / 2 - ((rangs.length - 1) * pas) / 2
+    const numero = (x: string) => /^\d+\. /.test(x)
+    const large = Math.max(0, ...rangs.filter(numero).map((x) => g.measureText(x).width))
+    rangs.forEach((x, i) => ecrire(x, px / 2 - (numero(x) ? (large - g.measureText(x).width) / 2 : 0), y0 + i * pas + taille * (bas - 0.5)))
   }
   const t = new CanvasTexture(c)
   t.colorSpace = SRGBColorSpace
   t.anisotropy = renderer.capabilities.getMaxAnisotropy()
-  return new Mesh(new PlaneGeometry(l, h), new MeshStandardMaterial({ map: t, transparent: !fond, roughness: 0.9 }))
+  // emissiveMap : quand l'écriteau brille ou s'éclaire au survol, le papier s'éclaire, l'encre reste noire.
+  const m = new Mesh(new PlaneGeometry(l, h), new MeshStandardMaterial({ map: t, emissiveMap: fond ? t : null, transparent: !fond, roughness: 0.9 }))
+  m.userData.ecrit = { texte, haut: hautMot, clair: effet === 'craie' }
+  return m
 }
 
 /** Pose une plaque sur son étiquette (repère de l'objet), tournée selon la normale et le haut déclarés. */

@@ -12,7 +12,9 @@
 //   les chemins : la lisière (dans cette page), le pont, le débarcadère, la passerelle (ils quittent la page).
 // La page ne décide rien et n'écrit aucun texte de l'histoire : étiquettes, adresses, mot du professeur et répliques
 // viennent des fiches (tous PROPOSÉS par le lot RM, à relire en jeu). Les intertitres des arrivées sont proposés ici.
-import { montrerBoutons } from './boutons'
+import { cacherBoutons, montrerBoutons } from './boutons'
+import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
+import { garesOuvertes } from '../../../src/adventure/histoire/train'
 import { DELAIS, relancer as relancerEnfant } from './relance'
 import { Box3, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, listActions, play, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -23,13 +25,16 @@ import { upToTranche } from '../../../src/adventure/noyau/tranche'
 import type { Contexte, Etat, Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { AVENTURE } from '../../../src/adventure/histoire'
+import { RIVE_EST } from '../../../src/adventure/histoire/rive-est'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { attendreAuBanc, Crepuscule } from './attendre'
 import { Camera } from './camera'
-import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
+import { ChoixDePres } from './choix-de-pres'
+import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin } from './enchaine'
+import type { Point } from './reprise'
 import { farcesOuvertes, pourLeRobot } from './farces'
-import { hauteur } from './halte-relief'
+import { hauteur, QUAI, solDeLaHalte as sol } from './halte-relief'
 import { monterHalte, type EtatBarometre } from './halte-monde'
 import { Lecture, ecrire, type Style } from './lire'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
@@ -39,7 +44,8 @@ import { octets, rendu } from './rendu'
 import { ARRIVEES, depart, type Arrivee } from './rive-est-depart'
 import { remplirSacoche } from './sacoche'
 import { Tableau, type Ressources } from './tableau'
-import { Sautiller, VIF, Vivant, vivre } from './vie'
+import { avance, enRoute, type Trajet } from './envolee'
+import { Vivant, vivre } from './vie'
 import { EnVol } from './voler'
 import { Voix } from './voix'
 import LIEU_HALTE from '../scene/halte.lieu.json'
@@ -103,13 +109,15 @@ const train = M('train').racine
 train.visible = false
 
 // Le ciel, du plein jour au soir (le banc : attendre le soir) : geste commun « attendre » (src/attendre.ts).
-const ciel = new Crepuscule(R)
+const ciel = new Crepuscule(R, { cap: Math.atan2(7.6, -18.2) })
 
 // ─── Les écrits : ce que les fiches disent (cases des éléments, mot du professeur) ────────────────────────────
 const IMPRIME_BOIS: Style = { matiere: 'bois', ecriture: 'imprimerie' }
 const casesDe = (el: string) => ix.elements.get(el)?.cases ?? []
-for (const c of casesDe('poteau')) for (const face of ['avant', 'arriere']) ecrire(R.renderer, M('poteau'), `${c.id}.${face}`, c.etiquette ?? c.id, IMPRIME_BOIS, 1)
-for (const c of casesDe('station')) ecrire(R.renderer, M('station'), `mot.${c.id}`, c.etiquette ?? c.id, { matiere: 'pierre', ecriture: 'imprimerie' }, 1)
+/** Les mots à toucher, à lire de près (chaque bras du poteau est écrit sur ses deux faces). */
+const motsDe = (el: string) => casesDe(el).map((c) => c.etiquette ?? c.id)
+const bras = casesDe('poteau').map((c) => ({ id: c.id, faces: ['avant', 'arriere'].map((face) => ecrire(R.renderer, M('poteau'), `${c.id}.${face}`, c.etiquette ?? c.id, IMPRIME_BOIS, 1, motsDe('poteau'))) }))
+const motsStation = casesDe('station').map((c) => ({ id: c.id, plaque: ecrire(R.renderer, M('station'), `mot.${c.id}`, c.etiquette ?? c.id, { matiere: 'pierre', ecriture: 'imprimerie' }, 1, motsDe('station')) }))
 const PANNEAU = casesDe('butoir').find((c) => c.id === 'panneau')?.etiquette ?? ''
 ecrire(R.renderer, M('butoir'), 'panneau', PANNEAU, IMPRIME_BOIS, 2)
 const texteDe = (defi: string, objet?: string) => (textToShow(H, etat, defi, VERSION, objet) ?? textToShow(H, etat, defi, 'P3', objet))?.texte ?? ''
@@ -129,13 +137,6 @@ function objet(nom: string): ObjetLieu | undefined {
   const o = W.T.meubles.get(nom) ?? W.T.objets.get(nom)
   if (!o) return undefined
   return { racine: o.racine, zones: nom === 'station' ? { ...o.fiche.zones, ...zonesStation } : o.fiche.zones }
-}
-/** Le sol où Plume pose les pieds : le quai (et sa rampe, à l'est), sinon le terrain. */
-const QUAI = { x0: -5, x1: 1, z0: -2.6, z1: -1.0, y: 0.32 }
-function sol(x: number, z: number): number {
-  if (x >= QUAI.x0 && x <= QUAI.x1 && z >= QUAI.z0 && z <= QUAI.z1) return QUAI.y
-  if (x > QUAI.x1 && x < 2.2 && z > -2.2 && z < -1.3) return QUAI.y * (1 - (x - QUAI.x1) / 1.2) + Math.max(0, hauteur(x, z)) * ((x - QUAI.x1) / 1.2)
-  return hauteur(x, z)
 }
 const auSol = (x: number, z: number) => new Vector3(x, sol(x, z), z)
 /** Où Plume se tient pour chaque chose (repère de la halte), tournée de lacet (0 : vers +z). */
@@ -195,11 +196,11 @@ async function dire(qui: string, texte: string, consigne = false, geste?: string
 }
 
 // ─── Se déplacer en petits sauts ─────────────────────────────────────────────────────────────────
-let trajet: { s: Sautiller; t: number; tenir: () => void } | null = null
+let trajet: { s: Trajet; t: number; tenir: () => void } | null = null
 let lacet = 0
 function sautiller(pts: Vector3[], pas = 0.4): Promise<void> {
   const j = jalonner([plume.racine.position.clone(), ...pts], pas).map((p) => p.setY(sol(p.x, p.z)))
-  return new Promise((tenir) => (trajet = { s: new Sautiller(j, VIF, 0.03), t: 0, tenir }))
+  return new Promise((tenir) => (trajet = { s: enRoute(j, plume, vies.get(plume)!, { vole: true }), t: 0, tenir }))
 }
 const tourner = (vers: Vector3) => (lacet = Math.atan2(vers.x - plume.racine.position.x, vers.z - plume.racine.position.z))
 /** Aller à une place : par la rampe si l'on monte sur le quai ou si l'on en descend. */
@@ -310,8 +311,10 @@ async function temps(m: Moment, quoi: string): Promise<void> {
     await allerA(PLACES.butoir)
     await lireDePres('butoir', 'panneau', PANNEAU, IMPRIME_BOIS, 'le panneau du butoir')
     await voir('quai', 1.6)
-  } else if (quoi.startsWith('au fond de la sacoche')) {
+  } else if (quoi.startsWith('Plume sort de la sacoche')) {
+    // Les deux lettres de Barnabé : on les voit, avec leur adresse, pendant que Plume demande où habitent leurs gens.
     void vies.get(plume)!.jouer('pencher')
+    remplirSacoche($('#sacoche'), Object.keys(RIVE_EST.ADRESSES), null, (l) => texteDe('poteau-de-l-est', l), () => {})
     await attendre(1.4)
   } else if (m.id === 'regarder-au-loin') {
     if (quoi.startsWith('tout là-haut')) await regarder('lanterne')
@@ -416,6 +419,8 @@ function ouverts(): Touchable[] {
   for (const a of actions()) if (a.type === 'jouer') { const g = premierGeste(ix.moments.get(a.moment)!); if (g?.objet && g.objet === choisie) t.push(...casesTouchables(a.moment, g)) }
   if (propose('le-barometre')) t.push({ vers: 'jouer:le-barometre', objets: ['station#cadran', 'station#mot'] })
   if (joue('a-la-halte') && etat.moment !== 'soir' && actions().some((a) => a.type === 'attendre' && a.jusqua === 'soir')) t.push({ vers: 'attendre:soir', objets: ['banc'] })
+  // Le petit train au butoir (22/12) : on peut le prendre quand on veut (src/prendre-train.ts).
+  if (joue('a-la-halte') && train.visible && garesOuvertes(H, etat, ctx).includes('rive-est')) t.push({ vers: 'train', objets: ['train'] })
   return t
 }
 /** L'enfant touche ce qui est ouvert ; tenu quand il a touché. Rien n'est désigné. */
@@ -443,13 +448,30 @@ async function montrerLisiere(par: 'sortie' | 'plage' | 'halte'): Promise<void> 
   else cam.poser(VUES.lisiere)
   await fondu(0)
 }
+/** Lire de près pour choisir (lot CR1, 22/12) : les bras du poteau, ou les mots du baromètre et son aiguille, de face. */
+const pres = new ChoixDePres(cam)
+function lireLesMots(sur: 'poteau' | 'station', enCours: string | null): Promise<void> {
+  // Le poteau est écrit sur ses deux côtés : on lit celui qui regarde vers nous (le même pour tous les bras).
+  const oeil = new Vector3().fromArray(VUES.poteau)
+  const versNous = (k: number) => bras.reduce((n, b) => { const m = b.faces[k]; m.updateWorldMatrix(true, false); return n + new Vector3(0, 0, 1).transformDirection(m.matrixWorld).dot(oeil.clone().sub(m.getWorldPosition(new Vector3())).normalize()) }, 0)
+  const cote = versNous(0) >= versNous(1) ? 0 : 1
+  const mots = sur === 'poteau' ? bras.map((b) => ({ id: b.id, plaque: b.faces[cote] })) : motsStation
+  return pres.ouvrir(mots, {
+    cacher: [plume.racine], avec: sur === 'station' ? [M('aiguille').racine] : [], duree: 1.2 / VITE,
+    marges: { droite: $('#sacoche').hidden ? 24 : $('#sacoche').offsetWidth + 28, gauche: 24, haut: 8, bas: 8 },
+    // Une lettre choisie mais pas encore montrée : on peut la remettre dans la sacoche et revoir la clairière.
+    revenir: enCours ? undefined : () => { choisie = null; sacoche(); vueDuCarrefour(); relancer?.() },
+  })
+}
 /** La vue qui montre ce qui se touche : le poteau de près quand une lettre est en main (lire les bras), la station
  *  pendant son geste, sinon toute la clairière (ou la lisière). */
 function vueDuCarrefour(): void {
   const w = waiting(H, etat, ctx)
   const g = w?.pas.t === 'geste' ? w.pas.sur : null
   const nom = montre === 'foret.lisiere' ? 'lisiere' : g === 'station' ? 'station' : g === 'poteau' || choisie ? 'poteau' : 'carrefour'
-  if (cam.vue().some((x, k) => Math.abs(x - VUES[nom][k]) > 0.05)) void voir(nom, 1.2)
+  if (nom === 'poteau' || nom === 'station') void lireLesMots(nom, w?.moment.id ?? null)
+  else if (pres.ouvert) pres.fermer()
+  if (nom !== 'poteau' && nom !== 'station' && cam.vue().some((x, k) => Math.abs(x - VUES[nom][k]) > 0.05)) void voir(nom, 1.2)
   if (nom === 'poteau' && plume.racine.position.distanceTo(auSol(PLACES.poteau[0], PLACES.poteau[1])) > 0.3 && !trajet) void allerA(PLACES.poteau)
 }
 // ─── Guider l'enfant (règle de Jérémie, 22/12) : le but suivant dit une fois, des relances s'il tourne en rond, des
@@ -490,6 +512,7 @@ async function confirmerDepart(vers: string): Promise<boolean> {
 /** Le carrefour de la halte (et de la lisière) : on touche, la page fait ce que le moteur dit. */
 async function carrefour(): Promise<void> {
   for (;;) {
+    garder(etat, { dits: [...dits] })
     vueDuCarrefour()
     // Margot prévenue : la tempête arrive (la nuit de tempête est le chapitre suivant).
     if (etat.faits['plume.a-prevenu-margot'] && !waiting(H, etat, ctx)) return finir('La nuit de tempête… à suivre !')
@@ -497,9 +520,14 @@ async function carrefour(): Promise<void> {
     if (g.but && !dits.has(g.but)) { dits.add(g.but); await dire('plume', g.but, true) }
     const attente = attendreToucher()
     relancerEnfant(attente, g.relances.map((x, k) => ({ apres: DELAIS[Math.min(k, DELAIS.length - 1)], dire: plumeDit(x) })), occupe)
+    if (ouverts().some((x) => x.vers === 'train')) {
+      void montrerBoutons([{ id: 'train', texte: BOUTON_TRAIN }]).then((id) => { if (id) touche?.({ vers: id }) })
+      void attente.finally(cacherBoutons)
+    }
     const t = (await attente).vers
     noter(`touché : ${t}`)
     const w = waiting(H, etat, ctx)
+    if (pres.ouvert) { pres.fermer(); if (t.startsWith('case:')) void voir(t.includes(':le-barometre:') ? 'station' : 'poteau', 0.9) }
     if (t.startsWith('case:')) {
       const [, m, c] = t.split(':')
       if (!w) jouer(m)
@@ -513,6 +541,13 @@ async function carrefour(): Promise<void> {
       else { void vies.get(plume)!.jouer('joie'); await attendre(0.8) }
       await derouler()
       if (!waiting(H, etat, ctx)) { choisie = null; await quitterLaLongueVue() }
+    } else if (t === 'train') {
+      // Un tour en train : cette page n'a que la rive est à montrer ; aux autres gares, le train fait une escale.
+      await fondu(1)
+      const gare = await prendreLeTrain({ depuis: 'rive-est', ouvertes: garesOuvertes(H, etat, ctx), descendre: ['rive-est'], pont: 'repare', vite: VITE > 1, muet: params.has('muet') })
+      noter(`Plume descend du train : ${gare}`)
+      poserPlume(PLACES.halte)
+      await fondu(0)
     } else if (t.startsWith('jouer:')) {
       const m = t.slice(6)
       if (m === 'regarder-au-loin') {
@@ -565,13 +600,31 @@ const INTERTITRES: Record<Arrivee, string> = {
   grottes: 'Mamie Bérénice mène Plume dans le noir…',
   crique: 'Perle conduit le bateau le long de la côte.',
 }
-async function partie(): Promise<void> {
+async function partie(reprise: Point | null): Promise<void> {
+  // Une partie reprise (src/reprise.ts) : Plume est déjà à la halte, ou à la lisière.
+  const repris = relireEtat(H, reprise)
+  if (repris && (repris.lieu === 'riviere.rive-est' || repris.lieu === 'foret.lisiere')) {
+    etat = repris
+    noter(`partie reprise (${etat.lieu}, ${etat.moment})`)
+    for (const d of mots(reprise!.plus.dits)) dits.add(d)
+    montre = etat.lieu
+    train.visible = evalSi({ vue: 'train.roule', vaut: true })
+    ciel.mettre(etat.moment === 'soir' ? 1 : 0)
+    W.barometre(barometreVu())
+    poserPlume(montre === 'foret.lisiere' ? PLACES.lisiere : PLACES.halte)
+    cam.poser(VUES[montre === 'foret.lisiere' ? 'lisiere' : 'carrefour'])
+    sacoche()
+    await fondu(0)
+    return carrefour()
+  }
   noter(`départ : ${D.depuis} (jour ${etat.jour}, ${etat.moment}, voie ${String(etat.faits['riviere.voie'] ?? 'aucune')})`)
-  await intertitre(INTERTITRES[ARRIVEE])
+  const enTrain = ARRIVEE === 'pont' && params.has('train')
+  await intertitre(enTrain ? 'Le petit train dépose Plume à la halte.' : INTERTITRES[ARRIVEE])
   if ('aller' in D.dernier) {
     // Pont, passerelle, radeau : Plume arrive à la halte par le chemin qui y mène (à l'envers).
     const depuis = { 'riviere.rive-ouest': 'riviere.rive-ouest', 'riviere.hutte': 'riviere.hutte', 'riviere.berge-aux-saules': 'riviere.berge-aux-saules' }[D.depuis]!
     const ch = cheminVers('riviere.rive-est', depuis).reverse()
+    if (enTrain) ch.splice(0, ch.length, auSol(0.2, 0.75), auSol(PLACES.halte[0], PLACES.halte[1]))
     poserPlume([ch[0].x, ch[0].z, 0])
     montre = 'riviere.rive-est'
     train.visible = evalSi({ vue: 'train.roule', vaut: true })
@@ -608,7 +661,8 @@ canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)
   // L'utile d'abord (ce que l'histoire attend) ; la farce seulement si le doigt n'a rien trouvé.
-  const t = pret && touche ? nav.toucher(rayon) : null
+  const lu = pret && touche ? pres.touche(rayon) : null
+  const t = (lu && nav.ouverts.find((x) => x.vers.startsWith('case:') && x.vers.endsWith(`:${lu}`))) || (pret && touche ? nav.toucher(rayon) : null)
   if (t) return touche!(t)
   const fa = farcesLibres() ? W.farces.toucher(rayon) : null
   if (fa) noter(`farce : ${fa}`)
@@ -625,11 +679,12 @@ function image(dt: number): void {
   for (const a of prets) a.tenir()
   voix.image(dt)
   cam.image(dt)
+  pres.image(dt)
   lv.image(dt)
   W.image(horloge, dt)
   ciel.image(dt)
   if (trajet) {
-    trajet.t += dt
+    trajet.t += avance(trajet.s, dt)
     const a = trajet.s.a(trajet.t)
     plume.racine.position.copy(a.pos)
     lacet = a.lacet
@@ -671,6 +726,8 @@ window.rive = {
     enCours: etat.enCours?.moment ?? null, lecture: !$('#lecture-pres').hidden, bulle: $('#bulle').hidden ? null : $('#dit').textContent, fin: !$('#fin').hidden, finTexte: $('#fin p').textContent, noir, journal: [...journal],
   }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
+  /** Lire de près pour choisir : la hauteur des mots à l'écran (null : pas ouvert). */
+  pres: () => pres.etat(),
   /** Les bonnes réponses, d'après les fiches (pour que le robot se trompe exprès une fois, puis réussisse). */
   adresses: () => Object.fromEntries((['lettre.gisele', 'lettre.anatole']).map((l) => [l, (ix.defis.get('poteau-de-l-est')!.attendu as { reponses: Record<string, string> }).reponses[l]])),
   boite: (nom: string) => { const o = objet(nom)?.racine as Object3D | undefined; return o ? new Box3().setFromObject(o) : null },
@@ -682,5 +739,4 @@ window.rive = {
 
 ciel.mettre(0)
 cam.poser(VUES.arrivee)
-await departDonne()
-void partie()
+void partie(await departDonne())

@@ -297,7 +297,7 @@ export const OBJETS: Objet[] = [
   // Trois voies (21/12) : les morceaux du plan déchiré (la fin d'un mot sur chacun) et les éléments du barrage.
   ...['lin', 'viere', 'se', 'rage', 'tes', 'min'].map((fin) => ({ id: `morceau.${fin}`, nom: `un morceau du plan (« ${fin} »)`, encombrant: false, usage: 'à recoller au grenier' })),
   ...['poutre', 'fagots', 'boue', 'pierres'].map((x) => ({ id: `barrage.${x}`, nom: `l’élément du barrage : ${x}`, encombrant: false, usage: 'apporté par les castors, placé d’après le plan' })),
-  // Les deux lettres de la rive est (lot RM) : textes à écrire, à faire relire.
+  // Les deux lettres de la rive est (lot RM) : données par Barnabé à la fin du prologue ; textes dans montagne.ts.
   { id: 'lettre.gisele', nom: 'la lettre pour Gisèle', encombrant: false, usage: 'à porter à l’alpage (plus tard)' },
   { id: 'lettre.anatole', nom: 'la lettre pour le professeur Anatole', encombrant: false, usage: 'à porter à l’observatoire (plus tard)' },
   { id: 'pomme', nom: 'la pomme de Lucie', encombrant: false, usage: 'servira à attirer Chevrette, plus tard' },

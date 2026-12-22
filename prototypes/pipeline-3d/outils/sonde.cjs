@@ -4,8 +4,11 @@
 // Dans un robot : `await require('./sonde.cjs')(p, 'tournee')`, juste après newPage, avant goto.
 const fs = require('node:fs')
 module.exports = async function sonde(page, robot) {
+  // ENVOLEES=1 : à la fermeture, dit combien de trajets de chaque manière (src/envolee.ts).
+  if (process.env.ENVOLEES) setInterval(() => page.evaluate(() => JSON.stringify({ ...window.envolees, genes: window.genes })).then((x) => { if (x !== page.__env) { page.__env = x; console.log('trajets', robot, x) } }, () => {}), 2000).unref()
   const dossier = process.env.SONDE
   if (!dossier) return
+  page.setDefaultTimeout(240000)   // avec la sonde, plusieurs robots à la fois : un simple clic peut prendre plus de 30 s
   fs.mkdirSync(dossier, { recursive: true })
   await page.addInitScript(() => { window.__SONDE = true })
   await page.exposeFunction('__sondeEcrire', (json) => {

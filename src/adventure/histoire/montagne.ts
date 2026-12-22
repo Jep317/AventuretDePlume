@@ -26,7 +26,7 @@ const A = 2
 
 // ─── Les choix pris sans Jérémie (à confirmer : une ligne à changer) ───
 export const CHOIX = {
-  /** Q2 : les bêtes que garde Gisèle (une chèvre qui garde des chèvres, c'est bizarre). Le mot montré à l'écran. */
+  /** Q2 : les bêtes que garde Gisèle (des brebis : VALIDÉ par Jérémie le 22/12). Le mot montré à l'écran. */
   betes: 'brebis',
   /** Q4 : régler le réveil d'Anatole sur l'heure du mot de la porte (défi « lire l'heure »). Sinon, Plume frappe au carreau. */
   reveilARegler: true,
@@ -39,7 +39,7 @@ const ouvert: Condition = { fait: 'tempete.passee' }
 export const LIEUX_MONTAGNE: Lieu[] = [
   // La forêt des Murmures : le sentier en lacets qui monte de la lisière à l'alpage.
   { id: 'foret.murmures', region: 'foret', tranche: A, sorties: [{ vers: 'foret.lisiere' }, { vers: 'montagne.alpage' }] },
-  // Un sentier de crête relie l'alpage et l'observatoire : on fait les deux dans l'ordre qu'on veut (proposé).
+  // Un sentier de crête relie l'alpage et l'observatoire : on fait les deux dans l'ordre qu'on veut (gardé par Jérémie, 22/12).
   { id: 'montagne.alpage', region: 'montagne', tranche: A, sorties: [{ vers: 'foret.murmures' }, { vers: 'montagne.observatoire' }] },
   // L'observatoire, sur la colline en face de la montagne : le chemin en escalier part de la halte.
   { id: 'montagne.observatoire', region: 'montagne', tranche: A, sorties: [{ vers: 'riviere.rive-est' }, { vers: 'montagne.alpage' }] },
@@ -87,10 +87,10 @@ const AIDES_DU_TABLEAU: Record<Question, string> = {
   pourquoi: 'Hmpf. Est-ce que ça nous dit POURQUOI on nous écrit ?',
 }
 
-/** Les deux lettres de la rive est (§ 7 de la préparation) : textes PROPOSÉS, que l'écran montre quand on les livre. */
+/** Les deux lettres de la rive est (§ 7 de la préparation) : validés par Jérémie le 22/12 (textes 52 et 53), que l'écran montre quand on les livre. */
 export const LETTRES_LA_HAUT: Record<string, { de: string; texte: string }> = {
-  'lettre.gisele': { de: 'rosalie', texte: 'Chère Gisèle, pour le gâteau de la fête, il me faut ton bon lait. Garde-m’en un grand pot ! Rosalie.' },
-  'lettre.anatole': { de: 'hector', texte: 'Cher professeur, à quelle heure se lève la première étoile, le soir de la fête ? Le train doit partir à l’heure ! Hector.' },
+  'lettre.gisele': { de: 'rosalie', texte: 'Chère Gisèle, il me faut du lait pour le gâteau de la fête. Garde un grand pot pour moi ! Rosalie' },
+  'lettre.anatole': { de: 'hector', texte: 'Cher professeur, à quelle heure arrive la première étoile ? Je veux être à l’heure à la fête. Hector' },
 }
 
 export const OBJETS_MONTAGNE: Objet[] = [
@@ -111,6 +111,8 @@ export const FAITS_MONTAGNE: FaitDef[] = [
   // Chevrette : à l'abri, elle joue et donne sa clochette ; échappée, elle remonte au sommet (retrouvée à la fête).
   { id: 'chevrette', valeurs: ['aucune', 'clochette', 'au-sommet'], depart: 'aucune', definitif: ['clochette', 'au-sommet'] },
   // La case « lumière » du carnet de la fête : une piste selon les miroirs de l'observatoire.
+  // Par la crête, entre l'alpage et l'observatoire : à pied, ou en planant (le dernier choix de l'enfant).
+  { id: 'crete.facon', valeurs: ['sentier', 'vent'], depart: 'sentier' },
   { id: 'fete.lumiere', valeurs: ['aucune', 'rose', 'guirlande'], depart: 'aucune', definitif: ['rose', 'guirlande'] },
   nomme('fete.invite.gisele', 'Gisèle viendra à la fête'),
   nomme('gisele.promet-le-lait', 'Gisèle a promis son lait pour le gâteau'),
@@ -141,6 +143,9 @@ export const ELEMENTS_MONTAGNE: Element[] = [
   { id: 'enclos', lieu: 'montagne.alpage', etats: [{ id: 'debout', si: bilan('alpage', 'protege') }, { id: 'couche' }] },
   { id: 'rochers', lieu: 'montagne.alpage', etats: [{ id: 'chevrette-tout-en-haut', si: bilan('alpage', 'abime') }, { id: 'rochers' }] },
   { id: 'pierre-plate', lieu: 'montagne.alpage', etats: [{ id: 'pomme-croquee', si: { joue: 'la-pomme-de-chevrette' } }, { id: 'vide' }], gestes: 'glisser la pomme sur la pierre' },
+  // Le bord de la crête, des deux côtés : là où souffle le vent, là où part le sentier.
+  { id: 'crete.alpage', lieu: 'montagne.alpage', etats: [{ id: 'crete' }], gestes: 'toucher pour partir vers l’observatoire' },
+  { id: 'crete.observatoire', lieu: 'montagne.observatoire', etats: [{ id: 'crete' }], gestes: 'toucher pour partir vers l’alpage' },
   // L'observatoire.
   { id: 'mot-de-la-porte', lieu: 'montagne.observatoire', etats: [{ id: 'epingle' }], gestes: 'toucher pour le lire de près' },
   { id: 'reveil', lieu: 'montagne.observatoire', etats: [{ id: 'sonne', si: { joue: 'reveiller-anatole' } }, { id: 'arrete' }], gestes: 'tourner les aiguilles' },
@@ -172,6 +177,30 @@ const auTableau = ([indice, { question, nom, tranche }]: [string, (typeof TABLEA
           : { id: q, aide: true, dit: { qui: 'barnabe', texte: AIDES_DU_TABLEAU[q], emotion: { nom: 'curiosite', force: 1, nuance: 'bougon' } } },
       ),
     },
+  ],
+})
+
+/** Entre l'alpage et l'observatoire, dans les deux sens : l'enfant choisit de planer ou de marcher ; il arrive pareil. */
+const parLaCrete = (de: string, arrivee: string, vers: string): Moment => ({
+  id: `par-la-crete.${de.slice(9)}`,
+  tranche: A,
+  lieu: de,
+  fois: 'repetable',
+  ancre: `crete.${de.slice(9)}`,
+  si: { joue: arrivee },
+  pas: [
+    { t: 'dit', qui: 'plume', texte: 'Le vent souffle fort, ici ! On plane, ou on marche ?', emotion: { nom: 'curiosite', force: 2 }, consigne: true, cle: 'MO30' },
+    {
+      t: 'choix',
+      options: [
+        { id: 'planer', bouton: 'Planer avec le vent', effets: [{ mettre: 'crete.facon', a: 'vent' }] },
+        { id: 'sentier', bouton: 'Prendre le sentier', effets: [{ mettre: 'crete.facon', a: 'sentier' }] },
+      ],
+    },
+    { t: 'dit', si: { fait: 'crete.facon', vaut: 'vent' }, qui: 'plume', texte: 'Touche un courant d’air : il me porte plus haut !', emotion: { nom: 'joie', force: 2 }, consigne: true, cle: 'MO31' },
+    { t: 'temps', si: { fait: 'crete.facon', vaut: 'vent' }, montre: 'Plume se laisse porter d’un courant d’air à l’autre, très haut au-dessus des prés' },
+    { t: 'temps', si: { fait: 'crete.facon', vaut: 'sentier' }, montre: 'Plume prend le sentier de crête' },
+    { t: 'effets', effets: [{ aller: vers }] },
   ],
 })
 
@@ -393,6 +422,10 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     ],
   },
 
+  // ─── Entre l'alpage et l'observatoire (22/12, Jérémie : « Fait les toutes ») : planer d'un courant d'air à l'autre, ou le sentier ───
+  parLaCrete('montagne.alpage', 'a-l-alpage', 'montagne.observatoire'),
+  parLaCrete('montagne.observatoire', 'a-l-observatoire', 'montagne.alpage'),
+
   // ─── O1 : l'observatoire (la première fois ; le jour, Anatole dort) ───
   {
     id: 'a-l-observatoire',
@@ -431,7 +464,7 @@ export const MOMENTS_MONTAGNE: Moment[] = [
               defi: 'mot-de-la-porte',
               issues: [
                 { id: 'sept-heures', montre: 'Plume met les aiguilles sur 7 heures ; le réveil sonne à tue-tête', effets: [{ evenement: 'anatole.reveille' }] },
-                { id: 'autre-heure', aide: true, montre: 'le réveil reste muet ; Plume relit le mot de la porte' },
+                { id: 'autre-heure', aide: true, montre: 'le réveil reste muet ; Plume relit le mot de la porte', dit: { qui: 'plume', texte: 'La petite aiguille montre l’heure. La grande, tout en haut, dit que c’est l’heure pile.', emotion: { nom: 'curiosite' as const, force: 1 as const } } },
               ],
             },
           ]
@@ -506,12 +539,29 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     lieu: ['foret.murmures', 'montagne.alpage', 'montagne.observatoire'],
     fois: 'une',
     auto: true,
-    si: { tous: [{ joue: 'au-telescope' }, { joue: 'mot-de-gisele' }] },
+    // Jérémie (22/12) : le retour attend que la pomme de Lucie soit donnée à Chevrette.
+    si: { tous: [{ joue: 'au-telescope' }, { joue: 'mot-de-gisele' }, { non: { possede: 'pomme' } }] },
     pas: [
-      { t: 'temps', si: auSoir, montre: 'la nuit tombe ; Plume redescend vers le village sous les premières étoiles' },
-      { t: 'temps', si: { non: auSoir }, montre: 'Plume redescend vers le village' },
+      { t: 'temps', montre: 'une luge attend au bord de la neige' },
+      { t: 'dit', qui: 'plume', texte: 'Une luge ! On redescend au village ?', emotion: { nom: 'joie', force: 2 }, cle: 'MO28' },
+      { t: 'dit', qui: 'plume', texte: 'Touche à gauche ou à droite pour éviter les bosses.', emotion: { nom: 'joie', force: 1 }, consigne: true, cle: 'MO29' },
+      { t: 'temps', si: auSoir, montre: 'la nuit tombe ; Plume glisse en luge vers le village sous les premières étoiles' },
+      { t: 'temps', si: { non: auSoir }, montre: 'Plume glisse en luge vers le village' },
       { t: 'dit', qui: 'plume', texte: 'Qui écrit ces lettres violettes ? Je vais trouver !', emotion: { nom: 'determination', force: 2, nuance: 'intriguée' }, cle: 'MO16' },
-      { t: 'effets', effets: [{ aller: 'village.poste' }, { si: auSoir, alors: [{ dormir: true }] }, { evenement: 'la-haut.fini', public: true }] },
+      { t: 'effets', effets: [{ aller: 'village.poste' }, { evenement: 'la-haut.fini', public: true }] },
+    ],
+  },
+  // Les deux lettres sont remises mais la pomme est encore dans la sacoche : Plume le dit (guidage).
+  {
+    id: 'la-pomme-pas-oubliee',
+    tranche: A,
+    lieu: ['foret.murmures', 'montagne.alpage', 'montagne.observatoire'],
+    fois: 'une',
+    auto: true,
+    si: { tous: [{ joue: 'au-telescope' }, { joue: 'mot-de-gisele' }, { possede: 'pomme' }] },
+    pas: [
+      { t: 'dit', si: { lieu: 'montagne.alpage' }, qui: 'plume', texte: 'Attends ! J’ai encore la pomme de Lucie. Je la pose sur la pierre plate, pour Chevrette.', emotion: { nom: 'surprise', force: 1, nuance: 'se souvient' }, consigne: true, cle: 'MO16a' },
+      { t: 'dit', si: { non: { lieu: 'montagne.alpage' } }, qui: 'plume', texte: 'Attends ! J’ai encore la pomme de Lucie. Je retourne à l’alpage, pour Chevrette.', emotion: { nom: 'surprise', force: 1, nuance: 'se souvient' }, consigne: true, cle: 'MO16b' },
     ],
   },
   {
@@ -524,7 +574,23 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     pas: [
       { t: 'temps', montre: 'Barnabé attend devant le tableau d’enquête' },
       { t: 'dit', qui: 'barnabe', texte: 'Hmpf. Montre-moi ce que tu as trouvé là-haut. On le met au tableau.', emotion: { nom: 'curiosite', force: 1, nuance: 'bougon' }, consigne: true, cle: 'MO26' },
-      { t: 'a-ecrire', quoi: 'chapitre « Là-haut » : l’accroche du chapitre suivant (le mystère), après le tableau d’enquête' },
+    ],
+  },
+  // L'accroche du chapitre suivant, une fois au tableau ce qu'elle rapporte (textes 63 à 66, validés le 22/12) ; puis la nuit.
+  {
+    id: 'bruit-sous-le-plancher',
+    tranche: A,
+    lieu: 'village.poste',
+    fois: 'une',
+    auto: true,
+    si: { tous: [{ joue: 'de-retour-a-la-poste' }, ...['indice.poeme-bleu', 'indice.lettres-attachees', 'indice.berenice-etoiles'].map((i): Condition => ({ un: [{ non: { sait: i } }, { fait: pose(i) }] }))] },
+    pas: [
+      { t: 'dit', qui: 'barnabe', texte: 'De l’encre violette. De grosses lettres. Hmpf. Qui écrit comme ça, sur l’île ?', emotion: { nom: 'curiosite', force: 2, nuance: 'bougon' }, cle: 'AC1' },
+      { t: 'temps', montre: 'grat, grat, grat : un petit bruit monte du plancher' },
+      { t: 'dit', qui: 'plume', texte: 'Chut ! Tu entends ? Ça vient de dessous !', emotion: { nom: 'surprise', force: 2, nuance: 'à voix basse' }, cle: 'AC2' },
+      { t: 'dit', qui: 'barnabe', texte: 'Sous le plancher ? Il n’y a rien, sous le plancher.', emotion: { nom: 'surprise', force: 1, nuance: 'bougon' }, cle: 'AC3' },
+      { t: 'dit', qui: 'plume', texte: 'Demain, toi et moi, on mène l’enquête !', emotion: { nom: 'determination', force: 3 }, cle: 'AC4' },
+      { t: 'effets', effets: [{ si: auSoir, alors: [{ dormir: true }] }] },
     ],
   },
 

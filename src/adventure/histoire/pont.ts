@@ -71,6 +71,8 @@ export const MOMENTS_PONT: Moment[] = [
     pas: [
       { t: 'temps', montre: 'Plume arrive en courant, s’arrête net au bord de l’eau ; les restes du pont pendent' },
       { t: 'dit', qui: 'plume', texte: 'Oh non… Le pont est vraiment tombé.', emotion: { nom: 'surprise', force: 2, nuance: 'consternée' } },
+      // Plume vole partout ailleurs (envolée) : elle dit pourquoi pas ici, sinon le pont n'a plus de sens (validée par Jérémie, 22/12).
+      { t: 'dit', qui: 'plume', texte: 'Ma sacoche est trop lourde pour voler au-dessus de l’eau.', emotion: { nom: 'tristesse', force: 1, nuance: 'déçue' } },
       { t: 'temps', montre: 'plus loin, sur la berge, Augustin et Firmin tirent chacun sur une grosse poutre ; de loin, on n’entend que des cris' },
       { t: 'dit', qui: 'augustin', texte: 'Non !', emotion: { nom: 'colere', force: 3, nuance: 'crié de loin' } },
       { t: 'dit', qui: 'firmin', texte: 'Si !', emotion: { nom: 'colere', force: 3, nuance: 'crié de loin' } },
@@ -210,7 +212,8 @@ export const MOMENTS_PONT: Moment[] = [
       // Voie A : les poutres vont au pont, la rivière reste libre (fait posé à la fin du moment). Les castors boudent.
       { t: 'temps', montre: 'Augustin et ses enfants roulent les grosses poutres jusqu’au pont ; dans l’eau, les trois castors tournent le dos' },
       // P3
-      { t: 'dit', qui: 'augustin', texte: 'Mes cinq enfants ont écrit leur nom sur les planches. La notice dit dans quel ordre les poser.', emotion: { nom: 'fierte', force: 2, nuance: 'papa fier' } },
+      { t: 'dit', qui: 'augustin', texte: 'Mes cinq enfants ont écrit leur nom sur les planches.', emotion: { nom: 'fierte', force: 2, nuance: 'papa fier' } },
+      { t: 'dit', qui: 'augustin', texte: 'Je dois rester sur la poutre pour clouer. Tu m’apportes les planches ? La notice dit dans quel ordre.', emotion: { nom: 'determination', force: 1, nuance: 'demande gentiment un coup de main' } },
       { t: 'temps', montre: 'Plume s’approche du poteau et regarde la notice' },
       { t: 'defi', defi: 'notice-du-pont' },
       { t: 'effets', effets: [{ mettre: 'riviere.voie', a: 'augustin' }, { evenement: 'notice.lue' }] },
@@ -561,7 +564,7 @@ export const MOMENTS_PONT: Moment[] = [
     fois: 'une',
     si: { fait: 'galerie.corde-guide', vaut: 'absente' },
     pas: [
-      { t: 'temps', si: { avec: 'mamie-berenice' }, montre: 'il fait tout noir ; Mamie tient Plume par l’aile, avance en tâtant la paroi et déroule la corde' },
+      { t: 'temps', si: { avec: 'mamie-berenice' }, montre: 'il fait tout noir ; Mamie passe devant, déroule la corde et sonne sa clochette ; Plume, qui a peur, suit l’écho à petits pas' },
       // ACCROCHE (plus tard) : un compagnon qui éclaire la galerie, Plume déroule la corde elle-même.
       { t: 'temps', montre: 'à un carrefour, deux plaques gravées' },
       { t: 'dit', qui: 'mamie-berenice', texte: 'Lis-moi les plaques, je n’ai pas mes lunettes.', emotion: { nom: 'malice', force: 1 } },
@@ -696,6 +699,19 @@ export const PAROLES_PONT = {
   ],
 } as const
 
+/** Traverser sur le dos de Firmin, une fois les voisins réconciliés (22/12, pour le plaisir). PROPOSÉES, à relire en jeu. */
+export const PAROLES_FIRMIN = {
+  invite: { qui: 'firmin', texte: 'Hé, Plume ! Monte sur mon dos, je fais le bateau !', emotion: { nom: 'enthousiasme', force: 2 } },
+  promets: { qui: 'plume', texte: 'Tu ne plonges pas, hein ?', emotion: { nom: 'inquietude', force: 1 } },
+  jamais: { qui: 'firmin', texte: 'Moi ? Jamais !', emotion: { nom: 'malice', force: 2 } },
+  encoreUnTour: { qui: 'firmin', texte: 'Encore un tour ? Accroche-toi !', emotion: { nom: 'enthousiasme', force: 2 } },
+  poisson: { qui: 'firmin', texte: 'Oh ! Un poisson !', emotion: { nom: 'malice', force: 2 } },
+  appelle: { qui: 'plume', texte: 'Firmin ? Où es-tu ?', emotion: { nom: 'surprise', force: 2 } },
+  coucou: { qui: 'firmin', texte: 'Coucou ! C’était pour rire !', emotion: { nom: 'joie', force: 3 } },
+  rit: { qui: 'plume', texte: 'Je suis toute mouillée !', emotion: { nom: 'joie', force: 2, nuance: 'elle rit' } },
+  terminus: { qui: 'firmin', texte: 'Terminus ! Tout le monde descend !', emotion: { nom: 'joie', force: 2 } },
+} satisfies Record<string, { qui: string; texte: string; emotion: Emotion }>
+
 const P3_RADEAU = 'Mets les quatre troncs côte à côte. Attache-les avec deux tours de corde. Quand c’est solide, pousse le radeau dans l’eau.'
 const P3_PLAN = 'Un barrage arrête l’eau. Mais si on laisse un passage sur le côté, une passe, l’eau continue de couler. La roue du moulin peut tourner, et le lac reste plein.'
 
@@ -711,7 +727,7 @@ export const DEFIS_PONT: Defi[] = [
     constantes: ['Léo', 'Lola', 'Lili', 'Lino', 'Lulu'],
     erreurs: ['confusion de voyelle (Lola/Lulu, Lino/Lili)', 'ordre mal compris (« pas avant Lola », « juste après Lili »)'],
     versions: {
-      P1: { texte: 'Mets les planches dans cet ordre : 1. Léo 2. Lola 3. Lili 4. Lino 5. Lulu' },
+      P1: { texte: 'Mets les planches\ndans cet ordre :\n1. Léo\n2. Lola\n3. Lili\n4. Lino\n5. Lulu' },
       P3: { texte: 'D’abord la planche de Léo. Puis celle de Lola. Ensuite Lili, puis Lino. Lulu va en dernier.' },
       P5: { texte: 'Commence par la planche de Léo, puis celle de Lola. Ensuite pose Lili, mais pas avant Lola ! Lino vient juste après Lili. Lulu se pose en dernier.' },
     },
@@ -844,3 +860,18 @@ export const DEFIS_PONT: Defi[] = [
     },
   },
 ]
+
+/** Avancer à l'écho dans la galerie (22/12) : ce qui se dit pendant le déplacement. PROPOSÉ, à relire en jeu. */
+export const PAROLES_ECHO = {
+  noir: { qui: 'plume', texte: 'Oh là là… On ne voit plus rien du tout !', emotion: { nom: 'peur', force: 2 } },
+  devant: { qui: 'mamie-berenice', texte: 'Écoute… Je passe devant avec ma clochette. Suis l’écho !', emotion: { nom: 'tendresse', force: 2 } },
+  consigne: { qui: 'plume', texte: 'Touche du côté où la clochette a sonné : j’irai à petits pas.', emotion: { nom: 'peur', force: 1 } },
+  flaque: { qui: 'plume', texte: 'Brrr ! Une flaque !', emotion: { nom: 'surprise', force: 2 } },
+  encore: { qui: 'plume', texte: 'Oups… Encore les pattes mouillées !', emotion: { nom: 'malice', force: 1 } },
+  yeux: { qui: 'plume', texte: 'Il y a des yeux… partout !', emotion: { nom: 'peur', force: 2 } },
+  voisines: { qui: 'mamie-berenice', texte: 'Ce sont mes voisines, les chauves-souris. Elles te disent bonsoir !', emotion: { nom: 'malice', force: 2 } },
+  moins: { qui: 'plume', texte: 'Tiens… J’ai un peu moins peur !', emotion: { nom: 'joie', force: 1 } },
+  parIci: { qui: 'mamie-berenice', texte: 'Ding, ding ! Je suis par ici, Plume !', emotion: { nom: 'tendresse', force: 1 } },
+  brille: { qui: 'mamie-berenice', texte: 'Touche le côté où la lumière commence. Je t’attends.', emotion: { nom: 'tendresse', force: 1 } },
+  fin: { qui: 'mamie-berenice', texte: 'Tu vois ? Le noir, ça s’écoute.', emotion: { nom: 'tendresse', force: 2 } },
+} as const

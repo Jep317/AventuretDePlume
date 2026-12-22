@@ -283,6 +283,7 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
   for (const [ch, n, r] of [['entree', 34, 1.05], ['sortie', 22, 1.0], ['salle', 22, 1.1]] as const) for (let i = 0; i < n; i++) stal.push([ch, (i + hasard(i, 1)) / n, r])
   stal.forEach(([ch, u, r], i) => {
     const haut = i % 3 !== 2                                   // deux sur trois pendent de la voûte, un sur trois monte du sol
+    if (!haut && ch === 'entree' && u > 0.88) return              // le passage vers les deux galeries reste libre (sonde, 22/12)
     const p = haut ? surParoi(CHEMINS[ch], r, u, Math.PI / 2 + (hasard(i, 2) - 0.5) * 1.3, 0.9) : auSol(CHEMINS[ch], r, u, hasard(i, 3) > 0.5 ? 1 : -1, 0.85)
     const lg = 0.15 + hasard(i, 4) * 0.4, la = 0.04 + hasard(i, 5) * 0.05
     const m = new Mesh(pointe, i % 4 ? roche : calcaire)

@@ -1,7 +1,7 @@
 /* Le banc des gestes du pont : l'écrit lu de près, en grand, dans sa matière et son écriture (src/lire.ts). */
 #lecture-pres { position: fixed; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%); max-width: min(560px, calc(100vw - 24px)); padding: 12px 18px; border-radius: 10px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 3px 12px rgba(40, 25, 10, 0.3); z-index: 7; }
 #lecture-pres[hidden] { display: none; }
-#ecrit { margin: 0; font-size: 24px; line-height: 1.7; }
+#ecrit { margin: 0; white-space: pre-line; font-size: 24px; line-height: 1.7; }
 .lecture-pres.imprimerie #ecrit, .lecture-pres.gravee #ecrit { font-family: 'Andika', sans-serif; }
 .lecture-pres.attachee #ecrit { font-family: 'Playwrite FR Trad', cursive; font-size: 22px; line-height: 2; }
 .lecture-pres.papier { background: #f6efdc; border: 1px solid #d8c9a6; color: #2a1e14; }
@@ -11,4 +11,4 @@
 .lecture-pres.gravee #ecrit { text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.45), -1px -1px 0 rgba(0, 0, 0, 0.25); }
 #lecture-pres .boutons { display: flex; justify-content: flex-end; }
 #j-ai-lu { background: #3f9b4f; color: #fff; border-color: #2f7a3c; font-weight: bold; }
-@media (max-height: 500px) { #ecrit { display: none; } #lecture-pres { left: auto; right: 12px; transform: none; padding: 6px; background: transparent !important; border: none !important; box-shadow: none; } }
+@media (max-height: 500px) { #ecrit { display: none; } #lecture-pres { left: auto; right: 12px; transform: none; padding: 6px; background: transparent !important; border: none !important; box-shadow: none; } #lecture-pres .boutons button { font-size: 22px; padding: 6px 18px; } }

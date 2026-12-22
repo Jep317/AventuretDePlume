@@ -29,15 +29,18 @@ import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/
 import { Camera, type Vue } from './camera'
 import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, placer as placerDecor } from './decor'
 import { farcesOuvertes, lireFarces, monterFarces, UTILES } from './farces'
+import { ChoixDePres } from './choix-de-pres'
 import { DonnerGlisser, T as TEMPS } from './donner'
 import { plaque } from './etiquette'
 import { octets, rendu } from './rendu'
+import { avantLaCasquette } from './vestiaire'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
 import { montrerVers, Sautiller, tourner, Vivant, vivre } from './vie'
 import { Voix } from './voix'
 import './page.css'
-import { depart, ENCHAINE, signalerFin } from './enchaine'
+import { depart, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
+import type { Point } from './reprise'
 import './tri.css'
 import './arrivee.css'
 
@@ -73,6 +76,7 @@ for (const [nom, url] of [['Andika', andika], ['Playwrite FR Trad', attachee]]) 
 // ─── Le décor, les personnages, les gestes ───────────────────────────────────
 const canvas = $<HTMLCanvasElement>('#vue')
 const R = rendu(canvas)
+avantLaCasquette()                               // Plume ne la reçoit qu'au soir de la tournée
 const T = await Tableau.monter(DEF, res)
 const decors = placerDecor(T, DECOR)
 // Les farces de la poste (lot F1, src/farces.ts) : le coucou, le globe, les bottes… pour le plaisir, seulement quand rien
@@ -142,7 +146,7 @@ function poserCases(cases: Case[]): void {
     const e = casier.fiche.etiquettes!.find((x) => x.nom === fentes[i])!
     const f = casier.fiche.prises.find((x) => x.nom === fentes[i])!
     // Pas de nom inventé : une case sans étiquette dans les fiches reste vierge (« à écrire »).
-    const m = plaque(R.renderer, c.etiquette ?? '', 'Andika', e.largeur, e.hauteur, '#2A1E14', '#F3E6C8')
+    const m = plaque(R.renderer, c.etiquette ?? '', 'Andika', e.largeur, e.hauteur, '#2A1E14', '#F3E6C8', 1, undefined, cases.map((x) => x.etiquette ?? ''))
     m.position.set(e.centre[0], e.centre[1], e.centre[2] + 0.0006)
     casier.racine.add(m)
     // La zone qu'on touche : l'ouverture et son étiquette.
@@ -178,23 +182,27 @@ const VUES: Record<string, Vue> = {
   sacoche: [0.9, 0.95, 1.4, -0.25, 0.6, 0.05, 32],    // la sacoche tendue, devant le bureau (pas devant le casier)
   // Le casier de face, entre Barnabé et Plume (l'ancienne vue passait derrière la tête de Plume, qui le cachait).
   tri: [-0.05, 1.25, 0.9, -0.19, 0.48, -0.29, 32],
-  // Sur un petit écran, au moment de choisir : le casier de près, pour que les noms se lisent.
-  pres: [-0.1, 1.05, 0.6, -0.19, 0.47, -0.29, 32],
 }
 const cam = new Camera(R)
 cam.ouvrir(32)
-const petit = () => innerHeight < 560
+/** Au moment de choisir : le casier de face, tout près, personne devant (src/choix-de-pres.ts). */
+const pres = new ChoixDePres(cam)
 function boutonsVue(nom: string): void {
   document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((x) => x.classList.toggle('actif', x.dataset.vue === nom))
 }
 document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => (b.onclick = () => {
   cam.libre = false
+  pres.fermer()
   cam.poser(VUES[b.dataset.vue!] ?? VUES.tri)
   cam.libre = true                 // l'adulte a choisi : la caméra ne bouge plus d'elle-même (jusqu'à Recommencer)
   boutonsVue(b.dataset.vue!)
 }))
-/** Le casier de près sur un petit écran (au moment de choisir), sinon la vue du tri. */
-const versCasier = (s = 1.2) => cam.aller(petit() ? VUES.pres : VUES.tri, s)
+/** Les six noms, à côté des panneaux de la page (l'enveloppe et les aides, à droite). */
+const lireLeCasier = () => pres.ouvrir(casesVues.map((c) => ({ id: c.id, plaque: c.etiquette })), {
+  cacher: [plume.racine, barnabe.racine, lettre.racine],
+  avec: casesVues.map((c) => c.cible),
+  marges: { droite: innerWidth - $('#tri-bas').getBoundingClientRect().left + 16, gauche: 72 },
+})
 
 // ─── Le temps de la page ─────────────────────────────────────────────────────
 let horloge = 0
@@ -309,7 +317,7 @@ let etape = 'entree'
 
 /** Une partie neuve menée par le moteur jusqu'à la sacoche (l'arrivée jouée en coulisse). `#tri` : directement au premier tri. */
 const DEPART = params.has('tri') ? 'trier.l1' : 'la-sacoche'
-async function commencer(): Promise<void> {
+async function commencer(reprise: Point | null = null): Promise<void> {
   const n = ++partie
   voix.couper()
   for (const a of attentes) a.tenir()
@@ -317,10 +325,13 @@ async function commencer(): Promise<void> {
   memoire.clear()
   const s0 = openSession(stock, { compagnon: 'owl', etoiles: {} }, 7)
   seance = jumpToMoment(stock, { ...s0, ctx: { ...s0.ctx, version: VERSION } }, 7, DEPART)
-  etat = seance.etat
+  // Reprise (src/reprise.ts) : la sacoche est portée, des lettres sont déjà dans le casier.
+  const repris = relireEtat(H, reprise)
+  etat = repris ?? seance.etat
   journal.length = 0
   noter(`partie neuve, version ${VERSION} ; le moteur a joué ce qui précède, puis commencé « ${DEPART} »`)
   for (const r of rangees.splice(0)) R.monde.remove(r)
+  pres.fermer()
   casesVues.forEach((c) => teinter(c, '#FFFFFF'))
   $('#fin').hidden = true
   $('#reentendre').hidden = true
@@ -333,10 +344,21 @@ async function commencer(): Promise<void> {
   trajet = null
   cam.libre = false
   boutonsVue('')
-  const auTri = DEPART !== 'la-sacoche'
+  const auTri = !!repris || DEPART !== 'la-sacoche'
   porterSacoche(auTri)
   lettre.racine.visible = auTri
-  montrerTas(auTri ? tas.length - 1 : tas.length)
+  if (repris) {
+    noter('partie reprise')
+    for (const m of ix.moments.values()) if (m.id.startsWith('trier.') && etat.joues[m.id]) {
+      const g = m.pas.find((p): p is Geste => p.t === 'geste')!
+      poserCases(casesOf(H, g))
+      ecrireLettre(textToShow(H, etat, g.defi!, VERSION, g.objet)?.texte ?? '')
+      const fente = casesVues.find((c) => c.id === expectedCase(H, g))!.fente
+      gestes[fentes.indexOf(fente)].jouer(TEMPS.fin - 0.02)      // la lettre au bout du geste, sans le montrer
+      ranger(fente)
+    }
+  }
+  montrerTas(auTri ? tas.length - 1 - rangees.length : tas.length)
   vieBarnabe.tenir('montrerR', 0)
   plume.racine.position.copy(placePlume)
   lacet = lacetPlume
@@ -355,6 +377,14 @@ async function commencer(): Promise<void> {
   } catch (e) {
     if (!(e instanceof Abandon)) throw e
   }
+}
+
+/** Une copie de la lettre reste dans sa case ; elle dépasse un peu, pour qu'on la voie rangée (le geste la pousse au fond). */
+function ranger(fente: string): void {
+  const copie = lettre.racine.clone(true)
+  copie.position.addScaledVector(casier.priseMonde(fente).entree, -0.045)
+  R.monde.add(copie)
+  rangees.push(copie)
 }
 
 /** L'entrée : le plan large de la pièce, puis Plume arrive par la porte en sautillant jusqu'à sa place. */
@@ -388,6 +418,7 @@ async function avancer(n: number): Promise<void> {
       if (!a || a.type !== 'jouer') return finir(n)
       // Enchaîné : la fin du tri se joue dans la tournée (T1), qui la reprend du début.
       if (ENCHAINE && a.moment === 'fin-du-tri') return finir(n)
+      if (a.moment.startsWith('trier.')) garder(etat)
       noter(`le moteur propose « ${a.moment} » : commencé`)
       etat = begin(H, etat, seance.ctx, a)
       continue
@@ -544,7 +575,7 @@ async function attendreCase(n: number, a: Attente, pas: Geste): Promise<string> 
   montrerAide(aide, a.aides, texte, cases, expectedCase(H, pas))
   while (anim.t < TEMPS.vu - 0.01) { await attendre(0.05); encore(n) }
   if (!a.aides) briller(casesVues.map((c) => c.etiquette))
-  void versCasier()
+  void lireLeCasier()
   pret = true
   etape = 'case'
   const id = await new Promise<string>((r) => (touche = r))
@@ -564,6 +595,8 @@ async function attendreCase(n: number, a: Attente, pas: Geste): Promise<string> 
     return issue.id
   }
   // La bonne case : Plume se réjouit (R12) et y glisse la lettre ; quand elle est rangée, le moteur avance.
+  pres.fermer()
+  void cam.aller(VUES.tri, 0.8)
   fausse = null
   $('#enveloppe').hidden = true
   $('#reentendre').hidden = true
@@ -572,11 +605,7 @@ async function attendreCase(n: number, a: Attente, pas: Geste): Promise<string> 
   await jouerGeste(gestes[fentes.indexOf(c.fente)], TEMPS.vu, TEMPS.fin - 0.02)
   encore(n)
   // La lettre reste dans sa case ; la suivante repartira de la main de Barnabé.
-  // Elle dépasse un peu de la case, pour qu'on la voie rangée (le geste la pousse tout au fond).
-  const copie = lettre.racine.clone(true)
-  copie.position.addScaledVector(casier.priseMonde(c.fente).entree, -0.045)
-  R.monde.add(copie)
-  rangees.push(copie)
+  ranger(c.fente)
   lettre.racine.visible = false
   auRepos()
   void feter('joie', 0.8)
@@ -712,7 +741,7 @@ canvas.addEventListener('pointerup', (e) => {
   if (etape === 'sacoche') id = rayon.intersectObject(toucherSacoche).length ? 'sacoche' : null
   else {
     const t = rayon.intersectObjects(casesVues.map((c) => c.cible))[0]
-    id = (t && casesVues.find((x) => x.cible === t.object)?.id) ?? null
+    id = pres.touche(rayon) ?? (t && casesVues.find((x) => x.cible === t.object)?.id) ?? null
   }
   if (!id) return
   pret = false
@@ -737,6 +766,7 @@ function image(dt: number): void {
   for (const a of prets) a.tenir()
   voix.image(dt)
   cam.image(dt)
+  pres.image(dt)
   viePlume.image(dt)
   vieBarnabe.image(dt)
   if (trajet) trajet.t += dt
@@ -773,14 +803,15 @@ R.renderer.setAnimationLoop(() => {
   image(dt * VITE)
   R.renderer.render(R.monde, R.camera)
 })
-await depart()
-void commencer()
+void commencer(await depart())
 
 // Pour le robot (outils/jouer-tri.cjs) : ce que la page montre, et où toucher une case à l'écran.
 declare global { interface Window { tri: unknown } }
 window.tri = {
   etat: () => ({ etape, moment: attente?.moment.id ?? null, pas: attente?.pas.t ?? null, aides: attente?.aides ?? 0, pret, joues: { ...etat.joues }, fin: !$('#fin').hidden, lettres: rangees.length, sacochePortee: plume.pieces.has('sacoche'), parle: voix.parle?.qui ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, brille: brillent.length, temps: horloge }),
   cases: () => casesVues.map((c) => c.id),
+  /** Lire de près pour choisir : la hauteur des mots à l'écran (null : pas ouvert). */
+  pres: () => pres.etat(),
   ou: (id: string) => {
     // Toucher au vrai endroit de l'écran : on projette le milieu de la case (ou du sac, pour « sacoche »).
     const c = casesVues.find((x) => x.id === id)

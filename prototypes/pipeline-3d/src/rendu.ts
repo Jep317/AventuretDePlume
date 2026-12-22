@@ -9,14 +9,39 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Tableau } from './tableau'
 import { voirPlume, type VuePlume } from './cadrage'
+import { ecrits, type EcritVu } from './lisible'
+import { mettreTenue, tenueDeLHistoire } from './vestiaire'
 import { sonder } from './sonde'
 
-/** Les fichiers rangés dans la page (import.meta.glob ?inline) : un .glb ou un .png en data URL. */
-export const octets = (url: string): ArrayBuffer => {
+/** Les fichiers d'une page (import.meta.glob ?inline) : un .glb ou un .png en data URL, rangé dans la page (aperçu en
+ *  un seul fichier : rendu tout de suite) ; ou, dans le lien ★ aux fichiers partagés (vite.config.ts, PAGES=…),
+ *  l'adresse d'un fichier à côté de la page : il est lu une seule fois, tous en même temps, et un .glbz (gzip) est
+ *  décompressé ici. Un appelant qui n'a que des data URL (les polices) reçoit toujours les octets tout de suite. */
+const lus = new Map<string, Promise<ArrayBuffer>>()
+export function octets(url: string): ArrayBuffer {
+  if (!url.startsWith('data:')) {
+    // Une adresse : la lecture est une promesse. Les pages demandent toujours un modèle par `async (c) => octets(…)`
+    // (Ressources.glb), qui attend la promesse d'elle-même ; le type reste celui des octets rendus tout de suite pour
+    // ne pas avoir à changer chaque page. Règle : un modèle ou une image de modele/ se lit toujours avec `await`.
+    let p = lus.get(url)
+    if (!p) lus.set(url, (p = lire(url)))
+    return p as unknown as ArrayBuffer
+  }
   const b = atob(url.slice(url.indexOf(',') + 1))
   const out = new Uint8Array(b.length)
   for (let i = 0; i < b.length; i++) out[i] = b.charCodeAt(i)
   return out.buffer
+}
+async function lire(url: string): Promise<ArrayBuffer> {
+  const r = await fetch(url)
+  if (!r.ok) throw new Error(`Fichier introuvable : ${url}`)
+  const brut = await r.arrayBuffer()
+  const tete = new Uint8Array(brut, 0, 2)
+  if (tete[0] !== 0x1f || tete[1] !== 0x8b) return brut      // déjà décompressé (par l'hébergeur) ou jamais compressé
+  if (typeof DecompressionStream !== 'undefined')
+    return new Response(new Blob([brut]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+  const { gunzipSync } = await import('three/examples/jsm/libs/fflate.module.js')   // vieux navigateur
+  return (gunzipSync(new Uint8Array(brut)) as Uint8Array<ArrayBuffer>).buffer
 }
 
 export interface Rendu {
@@ -32,6 +57,8 @@ export interface Rendu {
   cadrer(v: number[]): void
   /** Plume se voit-elle depuis la caméra (contrôle des cadrages, src/cadrage.ts) ? */
   voirPlume(qui?: string): VuePlume | null
+  /** Les écrits du décor dans l'image, et la hauteur de leurs mots en points d'écran (src/lisible.ts). */
+  ecrits(): EcritVu[]
 }
 
 /** Une pièce de la poste : lumière de la fenêtre à gauche, sol de bois (`sansSol` : le décor apporte le sien). */
@@ -76,6 +103,9 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
 
   async function image(url: string): Promise<Texture> {
     const img = new Image()
+    // L'hébergeur du lien ★ (githack) renvoie les images vers une autre adresse : sans cette demande, le navigateur
+    // les lit mais refuse de les donner à la carte graphique, et la peau reste NOIRE (22/12, traversée en bateau).
+    if (!url.startsWith('data:')) img.crossOrigin = 'anonymous'
     img.src = url
     await img.decode()
     const t = new Texture(img)
@@ -87,14 +117,24 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
     return t
   }
 
+  // Une image par FICHIER, pas par objet : dix sapins ou trente planches du même modèle partagent la même image,
+  // décodée et envoyée à la carte graphique une seule fois (chacun garde sa matière à lui).
+  const peaux = new Map<string, Promise<Texture>>()
+  const peau = (url: string): Promise<Texture> => {
+    let t = peaux.get(url)
+    if (!t) peaux.set(url, (t = image(url)))
+    return t
+  }
+
   async function habiller(T: Tableau, png: (chemin: string) => string): Promise<void> {
     for (const [id, p] of T.persos) {
-      p.peau.material = new MeshStandardMaterial({ map: await image(png(`${id}/${p.fiche.images['']}`)), roughness: 0.82 })
+      p.peau.material = new MeshStandardMaterial({ map: await peau(png(`${id}/${p.fiche.images['']}`)), roughness: 0.82 })
       p.peau.castShadow = p.peau.receiveShadow = true
       monde.add(p.racine)
+      await mettreTenue(p, await tenueDeLHistoire(p.fiche.id), image)   // le vestiaire de l'enfant, la casquette de l'histoire (src/vestiaire.ts)
     }
     for (const o of T.peaux) {
-      o.mesh.material = new MeshStandardMaterial({ map: await image(png(`objets/${o.fiche.images['']}`)), roughness: 0.78 })
+      o.mesh.material = new MeshStandardMaterial({ map: await peau(png(`objets/${o.fiche.images['']}`)), roughness: 0.78 })
       o.mesh.castShadow = !o.fiche.decor
       o.mesh.receiveShadow = true
     }
@@ -160,7 +200,7 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
   // La sonde des traversées en jeu (src/sonde.ts) : `#sonde`, ou un robot qui l'a demandée (outils/sonde.cjs).
   if (params.has('sonde') || (window as unknown as { __SONDE?: boolean }).__SONDE) sonder(monde, { renderer, camera })
   // voirPlume : pour le contrôle des cadrages (outils/espion-cadrages.cjs), Plume se voit-elle d'ici ?
-  const R = { renderer, monde, camera, orbit, image, habiller, cadrer, voirPlume: (qui?: string) => voirPlume(monde, camera, qui) }
+  const R = { renderer, monde, camera, orbit, image, habiller, cadrer, voirPlume: (qui?: string) => voirPlume(monde, camera, qui), ecrits: () => ecrits(monde, camera) }
   ;(window as unknown as { rendu: Rendu }).rendu = R          // pour le banc de fluidité (outils/fluidite.cjs)
   return R
 }

@@ -28,12 +28,14 @@ import { entre, lisse } from './gestes'
 import { depart as cheminDe, lireLieu, Navigation, type ObjetLieu, type Touchable } from './navigation'
 import { Personnage, type Couche } from './personnage'
 import { octets, rendu } from './rendu'
+import { avantLaCasquette } from './vestiaire'
 import { SortirMontrer, T as SORTIR } from './sortir'
 import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, placer as placerDecor } from './decor'
 import { farcesOuvertes, lireFarces, monterFarces, UTILES } from './farces'
 import { ANIMS_PORT } from './port-farces'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Tenir } from './tenir'
+import { avance, enRoute, type Trajet } from './envolee'
 import { GRAND, PETIT, Sautiller, Vivant, dureeSaut, sauter, vivre, type FormeSaut } from './vie'
 import { Voix } from './voix'
 import { EnVol, PapiersAuVent } from './voler'
@@ -75,6 +77,7 @@ await f.load()
 const CIEL = '#CFE7F3'
 const canvas = $<HTMLCanvasElement>('#vue')
 const R = rendu(canvas, true)
+avantLaCasquette()                               // Plume ne la reçoit qu'au soir de la tournée
 R.monde.background = new Color(CIEL)
 R.monde.fog = new Fog(CIEL, 20, 70)
 R.camera.far = 150
@@ -269,7 +272,7 @@ R.monde.add(papiers.groupe)
 
 interface EtatPerso {
   /** un déplacement en cours (sauts) et son instant */
-  trajet: { s: Sautiller | null; saut?: { de: Vector3; a: Vector3; f: FormeSaut }; t: number; tenir?: () => void } | null
+  trajet: { s: Trajet | null; saut?: { de: Vector3; a: Vector3; f: FormeSaut }; t: number; tenir?: () => void } | null
   lacet: number
   lacetVise: number
   regard: () => Vector3
@@ -314,7 +317,7 @@ function jouerPlume(dt: number): void {
   let accroupi = 0
   const tr = P.trajet
   if (tr) {
-    tr.t += dt
+    tr.t += tr.s ? avance(tr.s, dt) : dt
     if (tr.s) {
       const a = tr.s.a(tr.t)
       plume.racine.position.copy(a.pos)
@@ -477,11 +480,13 @@ async function ouverture(n: number): Promise<void> {
   await replique('M7')
   encore(n)
   await attendre(0.6)
-  // Ondine rêve de partir loin, puis met le cap sur le port (M8).
+  // Ondine répond (M7a), puis rêve de partir loin et met le cap sur le port (M8).
   ondine.regard = versIle
   tourner(P, versOndine())
   P.regard = () => ondine.tete()
   await cam.aller(vueBateau(MER.deux), 1.0)
+  encore(n)
+  await replique('M7a')
   encore(n)
   await replique('M8')
   encore(n)
@@ -807,7 +812,7 @@ async function versLaPoste(n: number): Promise<void> {
   etape = 'depart'
   noter("l'enfant a touché le chemin de la poste")
   P.regard = () => plume.racine.position.clone().add(new Vector3(2, 0.6, 0))
-  await deplacer(P, { s: new Sautiller(cheminDe(t, plume.racine.position)), t: 0 })
+  await deplacer(P, { s: enRoute(cheminDe(t, plume.racine.position), plume, viePlume, { vole: true, f: PETIT, pause: 0.08 }), t: 0 })
   encore(n)
   await fondu(1)
   encore(n)

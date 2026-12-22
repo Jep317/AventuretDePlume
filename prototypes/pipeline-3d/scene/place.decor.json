@@ -189,6 +189,7 @@
    "echelle": 1.4
   },
   {
+   "id": "tonneau.a",
    "objet": "quai_tonneau",
    "en": [
     3.85,
@@ -197,6 +198,7 @@
    "echelle": 1.6
   },
   {
+   "id": "tonneau.b",
    "objet": "quai_tonneau",
    "en": [
     4.15,
@@ -418,10 +420,10 @@
   {
    "objet": "village_arbre",
    "en": [
-    5.4,
-    -5.8
+    5.2,
+    -6.7
    ],
-   "echelle": 1.0,
+   "echelle": 0.72,
    "lacet": 2.0
   },
   {
@@ -481,6 +483,23 @@
    ],
    "sur": "facade.auberge",
    "accroche": "volet"
+  },
+  {
+   "id": "auberge.table",
+   "objet": "auberge_table",
+   "en": [
+    0.2,
+    -2.85
+   ]
+  },
+  {
+   "id": "auberge.ardoise",
+   "objet": "auberge_ardoise",
+   "en": [
+    0.2,
+    -3.75
+   ],
+   "lacet": -0.06
   }
  ],
  "sorties": [

@@ -64,6 +64,8 @@ export interface Item {
   only?: CompanionId
   /** Objet de tête qui garde ce qui dépasse du crâne (l'étoile se pose SUR l'antenne du robot). */
   keepTop?: boolean
+  /** Un cadeau de l'aventure : ni à vendre ni dans les coffres, montré au vestiaire seulement une fois reçu. */
+  gift?: boolean
 }
 
 /** L'objet peut-il être porté par ce compagnon ? */

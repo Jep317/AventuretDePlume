@@ -40,6 +40,13 @@ export interface Scene {
   lire?(sur: string, texte: string): Promise<void>
   /** Un geste qui rend une valeur (les aiguilles : « 19:00 ») que le moteur juge. */
   valeur?(sur: string): Promise<string>
+  /** La descente en luge : l'enfant la lance et la joue ; tenu à l'arrivée. `surRelance` : redire comment faire. */
+  descendre?(): Promise<void>
+  surRelance?(f: () => void): void
+  /** Planer d'un courant d'air à l'autre (l'alpage) : « aller » vers l'observatoire, « retour » ; tenu à la fin du vol. */
+  planer?(sens: string): Promise<void>
+  /** Plume s'en va par la sortie `vers` (quand la page du moteur a demandé comment avant qu'elle ne parte). */
+  partir?(vers: string): Promise<void>
   /** « Lire avec Plume » : la page du moteur donne la voix. */
   lireAvec?(f: (texte: string) => void): void
   /** Pour le robot : où toucher un id ouvert. */
@@ -60,11 +67,12 @@ export function piloter(s: Scene): void {
 export const attendre = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000))
 
 let boite: HTMLDivElement | null = null
-/** Une petite légende posée en haut de l'image pendant un geste (les étapes d'Ondine…) ; null : l'enlever. */
+/** Une petite légende posée en bas de l'image, entre les boutons, pendant un geste (les étapes d'Ondine…) ; null : l'enlever.
+ *  En haut, c'est la place de la bulle (bulle.css). */
 export function legende(texte: string | null): void {
   if (!boite) {
     boite = document.createElement('div')
-    Object.assign(boite.style, { position: 'fixed', left: '50%', transform: 'translateX(-50%)', top: 'max(10px, env(safe-area-inset-top))', zIndex: '6', maxWidth: 'min(620px, calc(100% - 40px))',
+    Object.assign(boite.style, { position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 'max(16px, env(safe-area-inset-bottom))', zIndex: '6', width: 'max-content', maxWidth: 'min(620px, calc(100% - 380px))', pointerEvents: 'none',
       padding: '5px 14px', borderRadius: '10px', background: 'rgba(255,250,240,.9)', color: '#3a2a1a', font: '600 clamp(14px, 2.4vmin, 18px) Andika, system-ui, sans-serif', textAlign: 'center', boxShadow: '0 2px 8px rgba(40,25,10,.25)' })
     document.body.append(boite)
   }

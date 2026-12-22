@@ -65,7 +65,9 @@ function versLaHalte(matin: Etat): Etat {
 }
 const alpage = (e: Etat) => {
   e = faire(e, 'livrer.gisele', 'donnee')
-  return faire(e, 'mot-de-gisele', 'lu')
+  e = faire(e, 'mot-de-gisele', 'lu')
+  // Jérémie (22/12) : le retour attend la pomme de Lucie ; l'enfant guidé la pose.
+  return e.sacoche.includes('pomme') ? faire(e, 'la-pomme-de-chevrette', 'posee') : e
 }
 const observatoire = (e: Etat) => {
   e = attendreLeSoir(e)
@@ -123,14 +125,29 @@ describe('Là-haut : la journée, dans l’ordre qu’on veut', () => {
     // Par le sentier de crête jusqu'à l'observatoire ; le réveil seulement le soir.
     e = aller(e, 'montagne.observatoire')
     e = observatoire(e)
-    // Le retour : Plume redescend, dort ; au matin, Barnabé attend devant le tableau.
-    expect([e.lieu, e.moment, e.joues['retour-de-la-montagne'], e.joues['de-retour-a-la-poste']]).toEqual(['village.poste', 'matin', 1, 1])
+    // Le retour : Plume redescend ; le soir même, Barnabé attend devant le tableau.
+    expect([e.lieu, e.moment, e.joues['retour-de-la-montagne'], e.joues['de-retour-a-la-poste']]).toEqual(['village.poste', 'soir', 1, 1])
     expect(e.sait).toEqual(expect.arrayContaining(['lanterne.vue-de-pres', 'indice.berenice-etoiles', 'indice.laine-violette', 'indice.lettres-attachees']))
     expect(e.faits['fete.lumiere']).toBe('rose')
-    for (const i of ['poeme-bleu', 'laine-violette', 'lettres-attachees', 'berenice-etoiles']) e = faire(e, `au-tableau.${i}`, TABLEAU[`indice.${i}`].question)
+    for (const i of ['poeme-bleu', 'laine-violette', 'lettres-attachees', 'berenice-etoiles']) {
+      expect(e.joues['bruit-sous-le-plancher']).toBeUndefined()
+      e = faire(e, `au-tableau.${i}`, TABLEAU[`indice.${i}`].question)
+    }
+    // Tout ce qu'elle rapporte est au tableau : le bruit sous le plancher, puis on dort.
+    expect([e.joues['bruit-sous-le-plancher'], e.moment]).toEqual([1, 'matin'])
     // Le mot de Gisèle porté à Rosalie.
     e = faire(aller(e, 'village.place', 'village.boulangerie'), 'mot-pour-rosalie', 'donne')
     expect(e.faits['rosalie.a-le-mot-de-gisele']).toBe(true)
+  })
+
+  it('par la crête, dans les deux sens : planer ou marcher (boutons écrits), on arrive pareil', () => {
+    let e = aller(geste(jouer(versLaHalte(MATIN_A), 'deux-chemins'), 'alpage'), 'montagne.alpage')
+    const w = waiting(h, jouer(e, 'par-la-crete.alpage'), ctx)
+    expect(w?.pas.t === 'choix' && w.pas.options.map((o) => o.bouton)).toEqual(['Planer avec le vent', 'Prendre le sentier'])
+    e = faire(e, 'par-la-crete.alpage', 'planer')
+    expect([e.lieu, e.faits['crete.facon'], e.joues['a-l-observatoire']]).toEqual(['montagne.observatoire', 'vent', 1])
+    e = faire(e, 'par-la-crete.observatoire', 'sentier')
+    expect([e.lieu, e.faits['crete.facon']]).toEqual(['montagne.alpage', 'sentier'])
   })
 
   it('observatoire d’abord, le jour : Anatole dort, Plume propose Gisèle ; on ne peut pas le réveiller avant le soir', () => {
@@ -174,6 +191,20 @@ describe('Là-haut : Chevrette des deux façons, les miroirs des deux façons', 
     expect([e.faits.chevrette, e.sacoche.includes('clochette-de-chevrette')]).toEqual(['au-sommet', false])
     e = observatoire(aller(alpage(e), 'montagne.observatoire'))
     expect(e.faits['fete.lumiere']).toBe('guirlande')
+  })
+})
+
+describe('Là-haut : le retour attend la pomme de Chevrette (Jérémie, 22/12)', () => {
+  it('observatoire d’abord, puis Gisèle : avec la pomme, Plume le dit et on ne rentre qu’après Chevrette', () => {
+    let e = geste(jouer(versLaHalte(MATIN_A), 'deux-chemins'), 'observatoire')
+    e = observatoire(e)
+    e = aller(e, 'montagne.alpage')
+    e = faire(faire(e, 'livrer.gisele', 'donnee'), 'mot-de-gisele', 'lu')
+    expect(e.sacoche.includes('pomme')).toBe(true)
+    expect(e.joues['retour-de-la-montagne']).toBeUndefined()
+    expect(e.joues['la-pomme-pas-oubliee']).toBe(1)
+    e = faire(e, 'la-pomme-de-chevrette', 'posee')
+    expect(e.joues['retour-de-la-montagne']).toBe(1)
   })
 })
 

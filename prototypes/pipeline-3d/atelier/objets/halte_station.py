@@ -13,7 +13,8 @@ from fabrique.ouvrage import Objet
 
 CY, CR = 0.86, 0.24               # hauteur du centre du cadran, son rayon
 # les mots : nom, angle de l'aiguille vu de face (degrés depuis la droite, sens trigonométrique), place de l'étiquette
-MOTS = (('tempete', 160, (-0.155, 0.055)), ('pluie', 118, (-0.075, 0.15)), ('variable', 62, (0.075, 0.15)), ('beau', 20, (0.155, 0.055)))
+# (22/12, lot CR1 : les mots un peu plus haut, l'aiguille s'arrête dessous ; avant, elle barrait le mot qu'elle montre)
+MOTS = (('tempete', 160, (-0.15, 0.088)), ('pluie', 118, (-0.075, 0.172)), ('variable', 62, (0.075, 0.172)), ('beau', 20, (0.15, 0.088)))
 
 
 def decrire():

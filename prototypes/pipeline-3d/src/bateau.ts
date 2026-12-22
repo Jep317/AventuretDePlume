@@ -37,7 +37,8 @@ import { Personnage } from './personnage'
 import { octets, rendu } from './rendu'
 import { Tenir } from './tenir'
 import type { Ressources, Tableau } from './tableau'
-import { Sautiller, VIF, Vivant, vivre } from './vie'
+import { avance, enRoute, type Trajet } from './envolee'
+import { Vivant, vivre } from './vie'
 import { Voix } from './voix'
 import LIEU_PONTON from '../scene/ponton.lieu.json'
 import LIEU_PLAGE from '../scene/plage.lieu.json'
@@ -211,11 +212,11 @@ async function dire(qui: string, texte: string, consigne = false, geste?: string
 let horloge = 0
 let attentes: { fin: number; tenir: () => void }[] = []
 const attendre = (s: number) => new Promise<void>((tenir) => attentes.push({ fin: horloge + s, tenir }))
-const trajets = new Map<Personnage, { s: Sautiller; t: number; tenir: () => void }>()
+const trajets = new Map<Personnage, { s: Trajet; t: number; tenir: () => void }>()
 function sautiller(b: Personnage, pts: Vector3[], pas = 0.4): Promise<void> {
   aBord.delete(b)
   const j = jalonner([b.racine.position.clone(), ...pts], pas)
-  return new Promise((tenir) => trajets.set(b, { s: new Sautiller(j, VIF, 0.03), t: 0, tenir }))
+  return new Promise((tenir) => trajets.set(b, { s: enRoute(j, b, [...gens.values()].find((g) => g.b === b)!.vie, { vole: b === plume }), t: 0, tenir }))
 }
 const auSol = (x: number, z: number) => new Vector3(x, LIEUX[ici].sol(x, z), z)
 const tourner = (b: Personnage, vers: Vector3) => lacets.set(b, Math.atan2(vers.x - b.racine.position.x, vers.z - b.racine.position.z))
@@ -289,6 +290,7 @@ document.body.append(relire)
 let lacher: (() => void) | null = null
 let voila: (() => void) | null = null
 $('#voila').onclick = () => { const f = voila; voila = null; f?.() }
+const AIDE_HEURE = 'Regarde bien : la petite aiguille montre l’heure. La grande, tout en haut, dit que c’est l’heure pile.'
 async function mettreLHeure(w: { moment: Moment; pas: Geste }): Promise<void> {
   for (;;) {
     await voir(vueHorloge(), 1.4)
@@ -312,6 +314,8 @@ async function mettreLHeure(w: { moment: Moment; pas: Geste }): Promise<void> {
     void gens.get('perle')!.vie.jouer('montrerR')
     humeurs.set('perle', { content: 0.3 })
     await attendre(2.4)
+    // L'aide de lecture de l'heure (lot CR7) : la méthode, jamais l'heure à mettre. PROPOSÉE, à relire en jeu.
+    await dire('perle', AIDE_HEURE)
   }
 }
 
@@ -560,7 +564,7 @@ function image(dt: number): void {
   if (roulis) bateau.racine.rotation.z = Math.sin(horloge * 2.2) * roulis
   suivreLeBateau()
   for (const [b, tr] of trajets) {
-    tr.t += dt
+    tr.t += avance(tr.s, dt)
     const a = tr.s.a(tr.t)
     b.racine.position.copy(a.pos)
     lacets.set(b, a.lacet)

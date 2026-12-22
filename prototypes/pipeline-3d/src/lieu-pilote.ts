@@ -19,7 +19,8 @@ import { Personnage } from './personnage'
 import { PILOTEE, piloter, type Scene } from './pilote'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
-import { Sautiller, VIF, Vivant, vivre } from './vie'
+import { avance, enRoute, type Trajet } from './envolee'
+import { Vivant, vivre } from './vie'
 
 export const VITE = new URLSearchParams(location.hash.slice(1)).has('vite') ? 6 : 1
 export type Place = [number, number, number]
@@ -67,8 +68,10 @@ export class LieuPilote {
   parle: string | null = null
   lacet = 0
   pret = false
+  /** Plume est menée par autre chose que ses pas (elle plane, src/planer.ts) : appelé à chaque image à la place de sa marche. */
+  mener: ((dt: number) => void) | null = null
   private attentes: { fin: number; tenir: () => void }[] = []
-  private trajet: { s: Sautiller; t: number; tenir: () => void } | null = null
+  private trajet: { s: Trajet; t: number; tenir: () => void } | null = null
   private touche: ((t: Touchable) => void) | null = null
   private ouvertsIci: Touchable[] = []
   private readonly lecture: Lecture
@@ -103,7 +106,7 @@ export class LieuPilote {
   // ─── Marcher ───
   sautiller(pts: Vector3[], pas = 0.4): Promise<void> {
     const j = jalonner([this.plume.racine.position.clone(), ...pts], pas).map((p) => p.setY(this.o.sol(p.x, p.z)))
-    return new Promise((tenir) => (this.trajet = { s: new Sautiller(j, VIF, 0.03 / VITE), t: 0, tenir }))
+    return new Promise((tenir) => (this.trajet = { s: enRoute(j, this.plume, this.vies.get(this.plume)!, { vole: true, pause: 0.03 / VITE }), t: 0, tenir }))
   }
   async allerA([x, z, l]: Place, par: [number, number][] = []): Promise<void> {
     if (this.plume.racine.position.distanceTo(this.auSol(x, z)) > 0.05) await this.sautiller([...par.map(([a, b]) => this.auSol(a, b)), this.auSol(x, z)])
@@ -143,8 +146,8 @@ export class LieuPilote {
       return c ? [{ vers: id, objets: c.objets, zones: c.zones }] : []
     })
   }
-  /** L'enfant touche l'un des `ids` ouverts ; Plume y va (la place de la chose, ou le chemin de la sortie), puis rend l'id. */
-  toucher(ids: string[], aller = true): Promise<string> {
+  /** L'enfant touche l'un des `ids` ouverts ; Plume y va, sauf si `aller` dit non (la place de la chose, ou le chemin de la sortie), puis rend l'id. */
+  toucher(ids: string[], aller: boolean | ((id: string) => boolean) = true): Promise<string> {
     const t = this.touchables(ids)
     this.ouvertsIci = t
     this.nav.montrer({ ...this.o.lieu, touchables: t }, new Set(t.map((x) => x.vers)), this.objet)
@@ -152,7 +155,7 @@ export class LieuPilote {
     return new Promise((ok) => {
       this.touche = async (x) => {
         this.nav.cacher(); this.pret = false; this.touche = null; this.ouvertsIci = []
-        if (aller) {
+        if (typeof aller === 'function' ? aller(x.vers) : aller) {
           const c = this.o.choses[x.vers]
           if (c?.place) await this.allerA(c.place)
           else if (!c) await this.partir(x.vers)
@@ -175,7 +178,7 @@ export class LieuPilote {
     c.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; versRayon(e); c.style.cursor = this.nav.survoler(this.pret ? rayon : null) ? 'pointer' : '' })
     c.addEventListener('pointerleave', () => { this.nav.survoler(null); c.style.cursor = '' })
     c.addEventListener('pointerup', (e) => {
-      if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
+      if (this.mener || !appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
       versRayon(e)
       const t = this.pret && this.touche ? this.nav.toucher(rayon) : null
       if (t) this.touche!(t)
@@ -212,18 +215,21 @@ export class LieuPilote {
     this.o.image(this.horloge, dt)
     const plume = this.plume
     if (this.trajet) {
-      this.trajet.t += dt
+      this.trajet.t += avance(this.trajet.s, dt)
       const a = this.trajet.s.a(this.trajet.t)
       plume.racine.position.copy(a.pos)
       this.lacet = a.lacet
       if (a.fini) { const t = this.trajet; this.trajet = null; t.tenir() }
     }
-    plume.racine.rotation.y = this.lacet
-    plume.racine.updateMatrixWorld(true)
     const tete = (b: Personnage) => b.versMonde(b.position('head'))
-    const parleur = this.parle && this.parle !== 'plume' ? this.o.autres?.[this.parle] : undefined
-    vivre(plume, this.vies.get(plume)!, { t: this.horloge, regard: parleur && parleur.racine.visible ? tete(parleur) : this.o.R.camera.position, ecoute: !!parleur, humeur: { content: 0.7 }, bouche: this.parle === 'plume' ? 0.5 + 0.5 * Math.sin(this.horloge * 18) : 0, plus: this.trajet ? [{ nom: 'accroupir', u: this.trajet.s.a(this.trajet.t).accroupi }] : [] })
-    this.vies.get(plume)!.image(dt)
+    if (this.mener) this.mener(dt)
+    else {
+      plume.racine.rotation.y = this.lacet
+      plume.racine.updateMatrixWorld(true)
+      const parleur = this.parle && this.parle !== 'plume' ? this.o.autres?.[this.parle] : undefined
+      vivre(plume, this.vies.get(plume)!, { t: this.horloge, regard: parleur && parleur.racine.visible ? tete(parleur) : this.o.R.camera.position, ecoute: !!parleur, humeur: { content: 0.7 }, bouche: this.parle === 'plume' ? 0.5 + 0.5 * Math.sin(this.horloge * 18) : 0, plus: this.trajet ? [{ nom: 'accroupir', u: this.trajet.s.a(this.trajet.t).accroupi }] : [] })
+      this.vies.get(plume)!.image(dt)
+    }
     for (const [id, p] of Object.entries(this.o.autres ?? {})) {
       if (!p.racine.visible) continue
       const v = this.vies.get(p)!
