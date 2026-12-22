@@ -14,16 +14,18 @@ const lecteur = () => (io ??= (async () => {
   })
 })())
 
-export async function alleger(glb: Uint8Array): Promise<Uint8Array> {
+/** `lisse` : normales sur 12 bits au lieu de 8 (les grands corps ronds et unis montraient des facettes). */
+export async function alleger(glb: Uint8Array, lisse = false): Promise<Uint8Array> {
   const lire = await lecteur()
   const doc = await lire.readBinary(glb)
   if (doc.getRoot().listAccessors().length === 0) return glb
   await doc.transform(quantize({
-    pattern: /^(POSITION|TEXCOORD|JOINTS|WEIGHTS|COLOR)(_\d+)?$/,
+    pattern: lisse ? /^(POSITION|TEXCOORD|JOINTS|WEIGHTS|COLOR|NORMAL)(_\d+)?$/ : /^(POSITION|TEXCOORD|JOINTS|WEIGHTS|COLOR)(_\d+)?$/,
+    quantizeNormal: lisse ? 12 : 10,
     patternTargets: /^(POSITION|TEXCOORD|JOINTS|WEIGHTS|COLOR|NORMAL|TANGENT)(_\d+)?$/,
   }))
   doc.createExtension(EXTMeshoptCompression).setRequired(true)
-    .setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER })
+    .setEncoderOptions({ method: lisse ? EXTMeshoptCompression.EncoderMethod.QUANTIZE : EXTMeshoptCompression.EncoderMethod.FILTER })
   return lire.writeBinary(doc)
 }
 
