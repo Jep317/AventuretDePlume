@@ -562,7 +562,7 @@ export const MOMENTS_PONT: Moment[] = [
     fois: 'une',
     si: { fait: 'galerie.corde-guide', vaut: 'absente' },
     pas: [
-      { t: 'temps', si: { avec: 'mamie-berenice' }, montre: 'il fait tout noir ; Mamie tient Plume par l’aile, avance en tâtant la paroi et déroule la corde' },
+      { t: 'temps', si: { avec: 'mamie-berenice' }, montre: 'il fait tout noir ; Mamie passe devant, déroule la corde et sonne sa clochette ; Plume, qui a peur, suit l’écho à petits pas' },
       // ACCROCHE (plus tard) : un compagnon qui éclaire la galerie, Plume déroule la corde elle-même.
       { t: 'temps', montre: 'à un carrefour, deux plaques gravées' },
       { t: 'dit', qui: 'mamie-berenice', texte: 'Lis-moi les plaques, je n’ai pas mes lunettes.', emotion: { nom: 'malice', force: 1 } },
@@ -845,3 +845,18 @@ export const DEFIS_PONT: Defi[] = [
     },
   },
 ]
+
+/** Avancer à l'écho dans la galerie (22/12) : ce qui se dit pendant le déplacement. PROPOSÉ, à relire en jeu. */
+export const PAROLES_ECHO = {
+  noir: { qui: 'plume', texte: 'Oh là là… On ne voit plus rien du tout !', emotion: { nom: 'peur', force: 2 } },
+  devant: { qui: 'mamie-berenice', texte: 'Écoute… Je passe devant avec ma clochette. Suis l’écho !', emotion: { nom: 'tendresse', force: 2 } },
+  consigne: { qui: 'plume', texte: 'Touche du côté où la clochette a sonné : j’irai à petits pas.', emotion: { nom: 'peur', force: 1 } },
+  flaque: { qui: 'plume', texte: 'Brrr ! Une flaque !', emotion: { nom: 'surprise', force: 2 } },
+  encore: { qui: 'plume', texte: 'Oups… Encore les pattes mouillées !', emotion: { nom: 'malice', force: 1 } },
+  yeux: { qui: 'plume', texte: 'Il y a des yeux… partout !', emotion: { nom: 'peur', force: 2 } },
+  voisines: { qui: 'mamie-berenice', texte: 'Ce sont mes voisines, les chauves-souris. Elles te disent bonsoir !', emotion: { nom: 'malice', force: 2 } },
+  moins: { qui: 'plume', texte: 'Tiens… J’ai un peu moins peur !', emotion: { nom: 'joie', force: 1 } },
+  parIci: { qui: 'mamie-berenice', texte: 'Ding, ding ! Je suis par ici, Plume !', emotion: { nom: 'tendresse', force: 1 } },
+  brille: { qui: 'mamie-berenice', texte: 'Touche le côté où la lumière commence. Je t’attends.', emotion: { nom: 'tendresse', force: 1 } },
+  fin: { qui: 'mamie-berenice', texte: 'Tu vois ? Le noir, ça s’écoute.', emotion: { nom: 'tendresse', force: 2 } },
+} as const
