@@ -9,7 +9,7 @@
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
-const { servir } = require('./serveur.cjs')
+const { servir, surveiller } = require('./serveur.cjs')
 
 const args = process.argv.slice(2)
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
@@ -30,6 +30,7 @@ const Mo = (n) => (n / 1e6).toFixed(1).replace('.', ',')
     if (froid) { await ctx.close(); ctx = await contexte() }
     const p = await ctx.newPage()
     p.on('pageerror', (e) => fautes.push(`${t} : ${e}`))
+    surveiller(p, fautes)
     if (cpu > 1) await (await ctx.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: cpu })
     const avant = { ...s.compte }
     const t0 = Date.now()

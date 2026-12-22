@@ -36,6 +36,7 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
   await require('./sonde.cjs')(p, 'montagne')
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))
+  require('./serveur.cjs').surveiller(p, erreurs)
   p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('GL Driver') && !m.text().includes('404')) erreurs.push(m.text()) })
   await p.goto(`http://localhost:${port}/montagne.html#muet&vite&voie=${voie}&alpage=${alpage}&observatoire=${obs}&pomme=${pomme}${annexes ? '&annexes=neuf&repit=0' : '&sans-annexes'}`)
   await p.waitForFunction(() => window.montagne, null, { timeout: 90000 })
