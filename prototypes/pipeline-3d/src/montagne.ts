@@ -1,0 +1,374 @@
+// La journée là-haut, JOUABLE (lot JLM du chapitre « Là-haut », 22/12) : montagne.html tient le moteur
+// (src/adventure/histoire/montagne.ts, lot MM) et enchaîne les lieux, chacun dans sa page chargée dans un cadre
+// (scène pilotée, src/pilote.ts ; lieux de plein air, src/lieu-pilote.ts) :
+//   - la halte de la rive est et la lisière (montagne-halte.html) : la consigne du chapitre, deux boutons écrits
+//     « Vers l'alpage » / « Vers l'observatoire » ;
+//   - la forêt des Murmures (montagne-foret.html) : la flûte, la boule à piquants (Pépin provisoire), le poème bleu ;
+//   - l'alpage (montagne-alpage.html) : Gisèle, la lettre de Rosalie, son mot, la pomme de Chevrette ;
+//   - l'observatoire (montagne-observatoire.html) : attendre le soir, le mot de la porte, le réveil, Anatole, la
+//     lettre d'Hector, le télescope ;
+//   puis le retour à la poste (écran noir : la poste et son tableau d'enquête sont au lot JL0).
+// Partout, ce qui se touche est ce que le moteur ouvre ; rien n'est désigné (au doigt rien ne brille ; à la souris,
+// ce qu'on survole s'éclaire un peu). La direction est toujours guidée : chaque arrivée dit le but (consignes MO17 à
+// MO25 des fiches), une relance redit la consigne si l'enfant tourne en rond, le choix du chemin se fait par des
+// boutons écrits. Les répliques, défis et récits viennent des fiches (PROPOSÉS, à relire par Jérémie).
+// Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont), #alpage=protege|abime, #observatoire=protege|abime (la
+// nuit là-haut), #pomme=0 (sans la pomme de Lucie), #version=P1|P3|P5, #muet, #vite (robot).
+import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
+import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
+import { begin, listActions, play, step, waiting } from '../../../src/adventure/noyau/actions'
+import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
+import { issueForValue, type Geste } from '../../../src/adventure/noyau/gestes'
+import { textToShow } from '../../../src/adventure/noyau/textes'
+import type { Etat, Moment } from '../../../src/adventure/noyau/types'
+import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
+import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
+import { partieDeLaHaut, proposes, type Nuit } from './montagne-partie'
+import { ctx, H, type VoieNuit } from './nuit-partie'
+import { Cadres, type Scene } from './pilote'
+import { octets } from './rendu'
+import { remplirSacoche } from './sacoche'
+import { Voix } from './voix'
+import './jouer.css'
+import './nuit.css'
+
+const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
+const params = new URLSearchParams(location.hash.slice(1))
+const VITE = params.has('vite')
+const MAISON = params.get('maison') ?? 'index.html'
+const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
+const NUIT: Nuit = {
+  voie: (['A', 'B', 'passe', 'aucune'] as const).find((v) => v === params.get('voie')) ?? ('A' as VoieNuit),
+  alpage: params.get('alpage') === 'abime' ? 'abime' : 'protege',
+  observatoire: params.get('observatoire') === 'abime' ? 'abime' : 'protege',
+  pomme: params.get('pomme') !== '0',
+}
+for (const [nom, f] of [['Andika', andika], ['Playwrite FR Trad', attachee]] as const) {
+  const ff = new FontFace(nom, octets(f))
+  await ff.load()
+  ;(document.fonts as unknown as { add(f: FontFace): void }).add(ff)
+}
+const ix = indexOf(H)
+
+// ─── Le moteur : la partie au matin d'après la tempête, juste avant la halte ───────────────────────────────
+const D = partieDeLaHaut(NUIT)
+let etat: Etat = D.etat
+const journal: string[] = []
+const noter = (s: string) => { journal.push(s); $('#journal').textContent = journal.slice(-14).join('\n') }
+noter(`Nuit : voie ${NUIT.voie}, alpage ${NUIT.alpage}, observatoire ${NUIT.observatoire}, pomme ${NUIT.pomme ? 'oui' : 'non'}`)
+const actions = () => listActions(H, etat, ctx)
+const propose = (m: string) => actions().some((a) => a.type === 'jouer' && a.moment === m)
+const allers = () => actions().flatMap((a) => (a.type === 'aller' ? [a.vers] : []))
+const joue = (m: string) => (etat.joues[m] ?? 0) > 0
+const soirVenu = () => etat.moment === 'soir'
+function jouer(m: string): void {
+  const a = actions().find((x) => x.type === 'jouer' && x.moment === m)
+  if (!a) throw new Error(`Le moteur ne propose pas « ${m} » (${proposes(etat).join(', ')})`)
+  etat = begin(H, etat, ctx, a)
+}
+const texteDe = (defi: string, objet?: string) => (textToShow(H, etat, defi, VERSION, objet) ?? textToShow(H, etat, defi, 'P3', objet))?.texte ?? ''
+
+// ─── Les lieux : une page par lieu du moteur ──────────────────────────────────────────────────────────
+const PAGES: Record<string, { page: string; titre: string }> = {
+  'riviere.rive-est': { page: 'montagne-halte.html', titre: 'À la halte' },
+  'foret.lisiere': { page: 'montagne-halte.html', titre: 'À la lisière' },
+  'foret.murmures': { page: 'montagne-foret.html', titre: 'La forêt des Murmures' },
+  'montagne.alpage': { page: 'montagne-alpage.html', titre: 'L’alpage de Gisèle' },
+  'montagne.observatoire': { page: 'montagne-observatoire.html', titre: 'L’observatoire' },
+}
+const bilan = (p: string) => String(etat.faits[`tempete.bilan.${p}`] ?? 'protege')
+/** Ce que la page d'un lieu doit montrer, d'après le moteur. */
+function reglage(lieu: string): Record<string, unknown> {
+  const moment = soirVenu() ? 'soir' : 'jour'
+  if (lieu === 'foret.murmures') return { moment, voie: NUIT.voie, poeme: texteDe('poeme-bleu'), poemeRamasse: joue('poeme-bleu') }
+  if (lieu === 'montagne.alpage') return { moment, bilan: bilan('alpage'), chevrette: etat.faits.chevrette }
+  if (lieu === 'montagne.observatoire') return { moment, bilan: bilan('observatoire'), motPorte: texteDe('mot-de-la-porte'), reveille: joue('reveiller-anatole') }
+  return { moment, lieu }
+}
+const cadres = new Cadres($('#scene'), VITE ? '&vite' : '')
+let scene: Scene | null = null
+let pageCourante = ''
+let lieuMontre = ''
+const pagesVues: string[] = []
+/** Montre le lieu du moteur (écran noir et titre pendant le chargement), puis Plume y arrive depuis `depuis`. */
+async function montrerLieu(lieu: string, depuis: string | null): Promise<void> {
+  const p = PAGES[lieu]
+  if (!p) return
+  if (p.page !== pageCourante) {
+    noir(p.titre)
+    pageCourante = p.page
+    scene = await cadres.charger(p.page, p.titre)
+    scene.lireAvec?.((t) => void voix.dire('plume', t, { lireEnsemble: true }))
+    pagesVues.push(p.page)
+  }
+  lieuMontre = lieu
+  await scene!.regler(reglage(lieu))
+  const arrivee = scene!.arriver?.(depuis) ?? Promise.resolve()
+  rideau(false)
+  await arrivee
+}
+
+// ─── L'écran noir, les bulles, le récit, les choix, la sacoche ─────────────────────────────────────────
+function noir(titre: string | null): void {
+  $('#carte').hidden = false
+  $('.titre').textContent = titre ?? ''
+  $('.titre').hidden = !titre
+  $('#aller').hidden = true
+  $('#recit-noir').textContent = ''
+}
+function rideau(on: boolean): void { $('#carte').hidden = !on }
+const attendre = (s: number) => new Promise<void>((ok) => setTimeout(ok, (VITE ? 0.15 : 1) * s * 1000))
+const REGLAGES: Record<string, { pitch: number; rate: number }> = {
+  plume: { pitch: 1.1, rate: 1 }, barnabe: { pitch: 0.6, rate: 0.9 }, margot: { pitch: 1.35, rate: 1.15 },
+  gisele: { pitch: 0.95, rate: 0.95 }, chevrette: { pitch: 1.45, rate: 1.15 }, anatole: { pitch: 0.7, rate: 0.8 },
+}
+const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(H, t, ens) })
+const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? (id === 'plume' ? 'Plume' : id)
+async function dire(qui: string, texte: string, consigne = false): Promise<void> {
+  $('#bulle').hidden = false
+  $('#qui').textContent = nomDe(qui) + ' : '
+  $('#dit').textContent = texte
+  noter(`${nomDe(qui)} : ${texte}`)
+  scene?.parle?.(qui)
+  await voix.dire(qui, texte, { consigne })
+  await attendre(0.3)
+  scene?.parle?.(null)
+  $('#bulle').hidden = true
+}
+const phrase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/\s*;\s*/g, '. ').replace(/[.!…]?$/, (m) => m || '.')
+/** Un pas « temps » (ou ce que montre une issue) : le lieu le met en scène ; le récit s'écrit en petit, sans voix. */
+async function temps(montre: string): Promise<void> {
+  noter(`(${montre})`)
+  if (!$('#carte').hidden) { $('#recit-noir').textContent = phrase(montre); await attendre(2.4); return }
+  $('#recit').textContent = phrase(montre)
+  $('#recit').hidden = false
+  await (scene?.temps?.(montre) ?? attendre(1.6))
+  $('#recit').hidden = true
+}
+function choisir(options: { id: string; bouton: string }[]): Promise<string> {
+  return new Promise((ok) => {
+    const boite = $('#choix')
+    boite.innerHTML = ''
+    for (const o of options) {
+      const b = document.createElement('button')
+      b.textContent = o.bouton
+      b.dataset.id = o.id
+      b.onclick = () => { boite.hidden = true; ok(o.id) }
+      boite.append(b)
+    }
+    boite.hidden = false
+  })
+}
+/** La sacoche : ce qu'on peut donner ici (les lettres de là-haut, la pomme de Lucie), quand le moteur le propose. */
+let choisie: string | null = null
+const POUR: Record<string, string> = { 'lettre.gisele': 'livrer.gisele', 'lettre.anatole': 'livrer.anatole', pomme: 'la-pomme-de-chevrette' }
+let relancerToucher: (() => void) | null = null
+function sacoche(montrer = true): void {
+  if (!montrer) { $('#sacoche').hidden = true; return }
+  const ici = Object.keys(POUR).filter((o) => etat.sacoche.includes(o) && propose(POUR[o]))
+  if (choisie && !ici.includes(choisie)) choisie = null
+  remplirSacoche($('#sacoche'), ici, choisie, (o) => (o === 'pomme' ? '🍎' : texteDe('poteau-de-l-est', o)), (o) => {
+    choisie = choisie === o ? null : o
+    noter(choisie ? `dans la sacoche : ${choisie}` : 'rangé dans la sacoche')
+    sacoche()
+    relancerToucher?.()
+  })
+}
+
+// ─── Le moteur pas à pas ─────────────────────────────────────────────────────────────────────────────
+/** Les défis lus de près : où est l'écrit (la page du lieu s'en approche). */
+const ECRIT_DU_DEFI: Record<string, string> = { 'poeme-bleu': 'papier-bleu', 'mot-de-gisele': 'gisele', 'mot-de-la-porte': 'mot-de-la-porte' }
+/** Un geste du moteur : l'enfant l'a déjà fait en touchant (rend l'issue) ; les aiguilles : la page rend l'heure. */
+async function geste(m: Moment, g: Geste): Promise<void> {
+  if (g.geste === 'tourner') {
+    for (;;) {
+      const valeur = (await scene!.valeur?.(g.sur)) ?? ''
+      const issue = issueForValue(H, g, valeur)
+      noter(`le réveil montre ${valeur} → « ${issue} »`)
+      const o = g.issues.find((x) => x.id === issue)!
+      etat = step(H, etat, ctx, issue)
+      if (o.montre) await temps(o.montre)
+      if (!o.aide) return
+      // Pas la bonne heure : le réveil reste muet ; Plume relit le mot de la porte, puis on retourne aux aiguilles.
+      await scene?.lire?.('mot-de-la-porte', texteDe('mot-de-la-porte'))
+      const w = waiting(H, etat, ctx)
+      if (!w || w.pas.t !== 'geste') return
+    }
+  }
+  const o = g.issues.find((x) => !x.aide)!
+  noter(`${m.id} : ${g.geste} ${g.sur} → ${o.id}`)
+  etat = step(H, etat, ctx, o.id)
+  if (o.montre) await temps(o.montre)
+}
+/** Joue ce que le moteur déroule, jusqu'à ce qu'il attende l'enfant (un choix) ou plus rien. */
+async function derouler(): Promise<void> {
+  for (;;) {
+    const w = waiting(H, etat, ctx)
+    if (!w || w.pas.t === 'choix') return
+    const p = w.pas
+    const avant = { lieu: etat.lieu, moment: etat.moment }
+    if (p.t === 'dit') await dire(p.qui, p.texte, !!p.consigne)
+    else if (p.t === 'temps') await temps(p.montre)
+    else if (p.t === 'defi') { noter(`(défi) ${p.defi}`); await scene?.lire?.(ECRIT_DU_DEFI[p.defi] ?? p.defi, texteDe(p.defi)) }
+    else if (p.t === 'a-ecrire') noter(`(à écrire : ${p.quoi})`)
+    if (p.t === 'geste') await geste(w.moment, p)
+    else etat = step(H, etat, ctx)
+    await apres(avant)
+  }
+}
+/** Après un pas : le moteur a pu changer de lieu (le retour), ou le soir est venu. */
+async function apres(avant: { lieu: string; moment: string }): Promise<void> {
+  if (etat.lieu !== avant.lieu) {
+    if (PAGES[etat.lieu]) await montrerLieu(etat.lieu, avant.lieu)
+    else { noir(etat.lieu === 'village.poste' ? 'De retour à la poste' : null); pageCourante = ''; lieuMontre = etat.lieu }
+  } else if (etat.moment !== avant.moment && PAGES[etat.lieu]) await scene?.regler(reglage(etat.lieu))
+}
+
+// ─── Ce qui se touche ────────────────────────────────────────────────────────────────────────────────
+/** Les moments qu'on ouvre en touchant une chose du lieu (l'ancre du moment). */
+const CHOSE: Record<string, string> = { 'poeme-bleu': 'papier-bleu', 'le-tronc-creux': 'tronc-creux', 'mot-de-gisele': 'gisele', 'reveiller-anatole': 'reveil', 'au-telescope': 'telescope' }
+/** Ceux qu'on ouvre en donnant ce qu'on a choisi dans la sacoche. */
+const DONNER: Record<string, [string, string]> = { 'livrer.gisele': ['lettre.gisele', 'gisele'], 'livrer.anatole': ['lettre.anatole', 'anatole'], 'la-pomme-de-chevrette': ['pomme', 'pierre-plate'] }
+function ouverts(): { ids: string[]; moments: Record<string, string> } {
+  const moments: Record<string, string> = {}
+  for (const a of actions()) {
+    if (a.type !== 'jouer') continue
+    if (CHOSE[a.moment]) moments[CHOSE[a.moment]] ??= a.moment
+    const d = DONNER[a.moment]
+    if (d && choisie === d[0]) moments[d[1]] = a.moment
+  }
+  const ids = [...allers(), ...Object.keys(moments)]
+  if (etat.lieu === 'montagne.observatoire' && !soirVenu() && actions().some((a) => a.type === 'attendre')) ids.push('attendre:soir')
+  return { ids, moments }
+}
+let attente: 'depart' | 'toucher' | 'choix' | 'occupe' | 'fin' = 'depart'
+let ouvertsIci: string[] = []
+/** L'enfant touche ce que le moteur ouvre (ou change ce qu'il tient dans la sacoche : on recommence). Une relance
+ *  redit la dernière consigne s'il ne trouve pas. */
+async function attendreToucher(ids: string[]): Promise<string | null> {
+  ouvertsIci = ids
+  attente = 'toucher'
+  noter(`ouvert : ${ids.join(', ')}`)
+  const relance = setInterval(() => { const c = voix.consigne; if (c && !voix.parle) void voix.dire(c.qui, c.texte) }, (VITE ? 4 : 30) * 1000)
+  try {
+    return await Promise.race([scene!.toucher!(ids), new Promise<null>((ok) => (relancerToucher = () => ok(null)))])
+  } finally {
+    clearInterval(relance)
+    relancerToucher = null
+    attente = 'occupe'
+  }
+}
+
+/** La halte et la lisière : les deux boutons écrits du poteau ; de la lisière, le sentier redescend à la halte. */
+async function aLaHalte(): Promise<boolean> {
+  if (etat.lieu === 'foret.lisiere') {
+    await (scene as Scene & { partir(v: string): Promise<void> }).partir('riviere.rive-est')
+    const avant = { lieu: etat.lieu, moment: etat.moment }
+    etat = begin(H, etat, ctx, { type: 'aller', vers: 'riviere.rive-est' })
+    await apres(avant)
+    await derouler()
+    return true
+  }
+  if (!propose('deux-chemins')) return false
+  jouer('deux-chemins')
+  await derouler()
+  const w = waiting(H, etat, ctx)
+  if (w?.pas.t !== 'choix') return true
+  const options = w.pas.options.filter((o) => !o.si || evalCondition(H, etat, ctx, o.si)).map((o) => ({ id: o.id, bouton: o.bouton ?? o.id }))
+  attente = 'choix'
+  const id = await choisir(options)
+  attente = 'occupe'
+  noter(`Plume choisit : ${id}`)
+  const vers = id === 'alpage' ? 'foret.murmures' : 'montagne.observatoire'
+  await (scene as Scene & { partir(v: string): Promise<void> }).partir(vers)
+  const avant = { lieu: etat.lieu, moment: etat.moment }
+  etat = step(H, etat, ctx, id)
+  await apres(avant)
+  await derouler()
+  return true
+}
+
+async function journee(): Promise<void> {
+  for (;;) {
+    if (!PAGES[etat.lieu]) return finir()
+    sacoche(false)
+    if (etat.lieu === 'riviere.rive-est' || etat.lieu === 'foret.lisiere') { if (await aLaHalte()) continue }
+    sacoche()
+    const { ids, moments } = ouverts()
+    const t = await attendreToucher(ids)
+    if (t === null) continue
+    noter(`touché : ${t}`)
+    sacoche(false)
+    const avant = { lieu: etat.lieu, moment: etat.moment }
+    if (t === 'attendre:soir') {
+      await (scene as Scene & { soir(): Promise<void> }).soir()
+      while (etat.moment !== 'soir') etat = play(H, etat, ctx, { type: 'attendre', jusqua: etat.moment === 'matin' ? 'apres-midi' : 'soir' })
+      noter(`(le soir) jour ${etat.jour}`)
+      await apres(avant)
+    } else if (moments[t]) {
+      jouer(moments[t])
+      choisie = null
+    } else {
+      etat = begin(H, etat, ctx, { type: 'aller', vers: t })
+      await apres(avant)
+    }
+    await derouler()
+  }
+}
+async function finir(): Promise<void> {
+  attente = 'fin'
+  noter('Fin de la journée là-haut : ' + JSON.stringify({ chevrette: etat.faits.chevrette, lumiere: etat.faits['fete.lumiere'] }))
+  if (ENCHAINE) return signalerFin({ chevrette: String(etat.faits.chevrette), lumiere: String(etat.faits['fete.lumiere']) })
+  noir('À suivre : le tableau d’enquête')
+  $('#fin').hidden = false
+}
+
+// ─── Départ : le matin d'après la tempête ─────────────────────────────────────────────────────────────
+noir('La journée là-haut')
+$('#recit-noir').textContent = 'Le lendemain de la tempête. Deux lettres attendent là-haut.'
+$('#aller').hidden = false
+$('#aller').textContent = '▶ Monter à la halte'
+async function commencer(): Promise<void> {
+  pleinEcran()
+  $('#aller').hidden = true
+  attente = 'occupe'
+  const depuis = etat.lieu
+  etat = begin(H, etat, ctx, D.arrivee)
+  await montrerLieu(etat.lieu, depuis)
+  await derouler()
+  await journee()
+}
+$('#aller').onclick = () => void commencer()
+if (ENCHAINE) { $('#aller').hidden = true; void departDonne().then(commencer) }
+$('#rejouer').onclick = () => location.reload()
+$('#ile').onclick = () => location.assign(MAISON)
+$('#maison').onclick = () => location.assign(MAISON)
+const peutPlein = !!document.documentElement.requestFullscreen
+function pleinEcran(): void {
+  if (!peutPlein || document.fullscreenElement) return
+  document.documentElement.requestFullscreen({ navigationUI: 'hide' })
+    .then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
+    .catch(() => {})
+}
+$('#plein').hidden = !peutPlein
+$('#plein').onclick = () => (document.fullscreenElement ? void document.exitFullscreen() : pleinEcran())
+$('#rejoue-consigne').onclick = () => { const c = voix.consigne; if (c) void voix.dire(c.qui, c.texte) }
+let avantT = performance.now()
+const boucle = () => { const n = performance.now(); voix.image(Math.min(0.2, (n - avantT) / 1000) * (VITE ? 8 : 1)); avantT = n; requestAnimationFrame(boucle) }
+requestAnimationFrame(boucle)
+setInterval(() => { const n = performance.now(); if (n - avantT > 150) { voix.image((n - avantT) / 1000 * (VITE ? 8 : 1)); avantT = n } }, 100)
+addEventListener('error', (e) => noter('Erreur : ' + e.message))
+addEventListener('unhandledrejection', (e) => noter('Erreur : ' + String((e.reason as Error)?.message ?? e.reason)))
+
+// ─── Pour le robot (outils/jouer-montagne.cjs) ────────────────────────────────────────────────────────
+declare global { interface Window { montagne: unknown } }
+window.montagne = {
+  etat: () => ({
+    attente, lieu: etat.lieu, montre: lieuMontre, jour: etat.jour, moment: etat.moment, page: pageCourante, carte: !$('#carte').hidden, ouverts: ouvertsIci,
+    sacoche: Array.from(document.querySelectorAll<HTMLElement>('#sacoche .enveloppe'), (b) => b.dataset.lettre), choisie, possede: [...etat.sacoche],
+    choix: $('#choix').hidden ? [] : Array.from($('#choix').querySelectorAll('button'), (b) => b.dataset.id),
+    joues: { ...etat.joues }, sait: [...etat.sait], chevrette: etat.faits.chevrette, lumiere: etat.faits['fete.lumiere'], fini: !!etat.faits['la-haut.fini'] || joue('retour-de-la-montagne'),
+    vues: pagesVues, fin: !$('#fin').hidden, erreurs: journal.filter((l) => l.startsWith('Erreur')), journal: journal.slice(-60),
+  }),
+  scene: () => scene,
+}

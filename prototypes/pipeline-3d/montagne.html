@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#000000" />
+    <title>Les aventures de Plume : la journée là-haut</title>
+    <meta name="claude:search" content="L'aventure de Plume en 3D, chapitre Là-haut jouable (lot JLM) : le matin d'après la tempête, de la halte de la rive est (deux boutons : Vers l'alpage, Vers l'observatoire) à la forêt des Murmures (flûte, boule à piquants, poème bleu), l'alpage de Gisèle (lettre de Rosalie, mot en attachées, la pomme de Chevrette) et l'observatoire d'Anatole (attendre le soir, le mot de la porte, régler le réveil, la lettre d'Hector, la Grande Lanterne au télescope), puis le retour à la poste.">
+  </head>
+  <body>
+    <div id="scene"></div>
+    <div id="recit" hidden></div>
+    <div id="bulle" hidden><b id="qui"></b><span id="dit"></span></div>
+    <div id="choix" hidden></div>
+    <div id="sacoche" hidden></div>
+    <div id="carte" class="ecran noir">
+      <div class="boite">
+        <p class="titre">La journée là-haut</p>
+        <p id="recit-noir"></p>
+        <button id="aller" hidden>▶</button>
+        <div id="fin" class="fin" hidden><button id="ile">🏝️ Retour à l'île</button><button id="rejouer" class="clair">↻ Rejouer la journée</button></div>
+      </div>
+    </div>
+    <pre id="journal"></pre>
+    <div id="outils">
+      <button id="maison" title="Retour à l'île de Plume" aria-label="Retour à l'île de Plume">🏠</button>
+      <button id="plein" title="Plein écran" aria-label="Plein écran">⛶</button>
+      <button id="rejoue-consigne" title="Réentendre" aria-label="Réentendre">🔊</button>
+    </div>
+    <style>
+      /* La sacoche : ce qu'on peut donner ici (une lettre, la pomme), en haut à droite ; on choisit, puis on touche. */
+      #sacoche { position: fixed; right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 8px; z-index: 9; }
+      #sacoche[hidden] { display: none; }
+      #sacoche .enveloppe { max-width: 34vw; min-height: 54px; padding: 4px 12px; border-radius: 6px; background: #fbf5e6; border: 2px solid #d9cbaa; box-shadow: 0 2px 6px rgba(80, 50, 20, 0.18); font-size: 20px; color: #2b3a8c; cursor: pointer; text-align: left; }
+      #sacoche .enveloppe .attachee { font-family: 'Playwrite FR Trad', cursive; font-size: 17px; line-height: 1.6; }
+      #sacoche .enveloppe.choisie { border-color: #e0a526; background: #fff1c4; transform: translateX(-8px); box-shadow: 0 6px 14px rgba(200, 140, 20, 0.35); }
+      @media (max-height: 500px) { #sacoche { gap: 5px; } #sacoche .enveloppe { min-height: 44px; } #sacoche .enveloppe .attachee { font-size: 14px; } }
+    </style>
+    <script type="module" src="/src/montagne.ts"></script>
+  </body>
+</html>

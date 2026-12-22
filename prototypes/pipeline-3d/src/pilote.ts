@@ -31,6 +31,19 @@ export interface Scene {
   /** Ce que la page du moteur écoute (la poste : un portrait posé, la porte touchée). */
   surPlacer?: (aide: string, lieu: string | null) => boolean
   surPorte?: () => void
+  // Les lieux de plein air (la montée, lot JLM : src/lieu-pilote.ts) :
+  /** Plume arrive par la sortie `depuis` (le lieu d'où elle vient), ou paraît à sa place d'attente. */
+  arriver?(depuis: string | null): Promise<void>
+  /** L'enfant touche l'un des ids ouverts par le moteur (une sortie, une chose) ; Plume y va ; rend l'id. */
+  toucher?(ids: string[]): Promise<string>
+  /** Lire de près l'écrit de `sur` (le texte vient des fiches) ; tenu quand l'enfant a touché « J'ai lu ». */
+  lire?(sur: string, texte: string): Promise<void>
+  /** Un geste qui rend une valeur (les aiguilles : « 19:00 ») que le moteur juge. */
+  valeur?(sur: string): Promise<string>
+  /** « Lire avec Plume » : la page du moteur donne la voix. */
+  lireAvec?(f: (texte: string) => void): void
+  /** Pour le robot : où toucher un id ouvert. */
+  ou?(id: string): [number, number] | null
   /** Pour le robot : ce que la page sait d'elle-même, et où est une chose à l'écran (pixels). */
   etat?(): unknown
   ecran?(nom: string): [number, number] | null
@@ -72,5 +85,42 @@ export function surObjets(canvas: HTMLElement, camera: Camera, objets: () => Obj
   return (x, y) => {
     r.setFromCamera(new Vector2((x / canvas.clientWidth) * 2 - 1, -(y / canvas.clientHeight) * 2 + 1), camera)
     return r.intersectObjects(objets(), true).length > 0
+  }
+}
+
+/** Les cadres des lieux, pour une page qui tient le moteur (sortie de nuit.ts au deuxième usage, la montée, lot JLM ;
+ *  nuit.ts garde encore sa copie) : une page par lieu, chargée une fois dans `boite`, puis endormie (display: none :
+ *  elle ne dessine plus) quand on en montre une autre ; y revenir est immédiat. */
+export class Cadres {
+  private readonly cadres = new Map<string, { c: HTMLIFrameElement; s: Scene }>()
+  constructor(readonly boite: HTMLElement, readonly suffixe = '') {}
+  private eveiller(c: HTMLIFrameElement): void {
+    for (const { c: x } of this.cadres.values()) {
+      x.classList.toggle('dort', x !== c)
+      const h = x.contentDocument?.documentElement
+      if (h) { if (x !== c) h.dataset.dort = '1'; else delete h.dataset.dort }
+    }
+  }
+  /** La scène de la page `page` (chargée s'il le faut), réveillée ; les autres s'endorment. */
+  charger(page: string, titre = ''): Promise<Scene> {
+    const deja = this.cadres.get(page)
+    if (deja) { this.eveiller(deja.c); return Promise.resolve(deja.s) }
+    return new Promise((ok) => {
+      const c = document.createElement('iframe')
+      c.allow = 'autoplay; fullscreen'
+      c.title = titre
+      c.className = 'cache'
+      c.src = `${page}#partie&pilote${this.suffixe}`
+      const ecoute = (e: MessageEvent) => {
+        if (e.source !== c.contentWindow || !(e.data as { scene?: boolean })?.scene) return
+        removeEventListener('message', ecoute)
+        c.className = ''
+        this.cadres.set(page, { c, s: c.contentWindow!.scene! })
+        this.eveiller(c)
+        ok(c.contentWindow!.scene!)
+      }
+      addEventListener('message', ecoute)
+      this.boite.append(c)
+    })
   }
 }

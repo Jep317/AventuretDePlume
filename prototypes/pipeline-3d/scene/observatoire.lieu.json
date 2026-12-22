@@ -1,0 +1,109 @@
+{
+ "lieu": "montagne.observatoire",
+ "titre": "L'observatoire du professeur Anatole : la tour et son dôme, la porte et son mot, la fenêtre de la chambre et le réveil sur le rebord, la grande lunette, les grands miroirs, le banc ; l'escalier descend vers la halte",
+ "decor": "observatoire",
+ "note": "Lot MO (décor) puis JLM (jouable, 22/12) : les sorties (l'escalier vers la halte, le sentier de crête vers l'alpage, PROPOSÉ par le moteur MM) ; le reste (mot de la porte, réveil, lunette, banc, Anatole) est ouvert par le moteur et déclaré dans src/montagne-observatoire.ts (« choses »). Rien ne brille d'avance : survol léger à la souris seulement (navigation.ts).",
+ "vue": [
+  -7.5,
+  2.4,
+  17.5,
+  1.5,
+  7.5,
+  -8
+ ],
+ "fov": 58,
+ "vueEtroite": [
+  -5.5,
+  4.6,
+  17.5,
+  0.4,
+  1.0,
+  -2.2
+ ],
+ "plume": [
+  1.3,
+  3.3,
+  0
+ ],
+ "touchables": [
+  {
+   "vers": "riviere.rive-est",
+   "zones": [
+    {
+     "centre": [
+      2.9,
+      -0.7,
+      8.9
+     ],
+     "taille": [
+      1.3,
+      0.06,
+      1.1
+     ]
+    }
+   ],
+   "chemin": [
+    [
+     1.3,
+     3.3
+    ],
+    [
+     1.4,
+     4.6
+    ],
+    [
+     1.8,
+     6.6
+    ],
+    [
+     3.0,
+     9.0
+    ],
+    [
+     1.9,
+     11.6
+    ]
+   ]
+  },
+  {
+   "vers": "montagne.alpage",
+   "zones": [
+    {
+     "centre": [
+      10.5,
+      -0.41,
+      -1.0
+     ],
+     "taille": [
+      1.4,
+      0.06,
+      1.2
+     ]
+    }
+   ],
+   "chemin": [
+    [
+     1.3,
+     3.3
+    ],
+    [
+     4,
+     2.5
+    ],
+    [
+     7.5,
+     1.0
+    ],
+    [
+     10.5,
+     -1.0
+    ],
+    [
+     13,
+     -3
+    ]
+   ]
+  }
+ ],
+ "acces": {}
+}

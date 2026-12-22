@@ -14,7 +14,7 @@
 // viennent des fiches (tous PROPOSÉS par le lot RM, à relire en jeu). Les intertitres des arrivées sont proposés ici.
 import { montrerBoutons } from './boutons'
 import { DELAIS, relancer as relancerEnfant } from './relance'
-import { Box3, Color, Fog, Raycaster, Vector2, Vector3, type DirectionalLight, type HemisphereLight, type Object3D } from 'three'
+import { Box3, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, listActions, play, step, waiting } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
 import { casesOf, issueAt, type Geste } from '../../../src/adventure/noyau/gestes'
@@ -25,6 +25,7 @@ import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
+import { attendreAuBanc, Crepuscule } from './attendre'
 import { Camera } from './camera'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
 import { farcesOuvertes, pourLeRobot } from './farces'
@@ -101,17 +102,8 @@ const margot = new EnVol(margotB, vies.get(margotB)!)
 const train = M('train').racine
 train.visible = false
 
-// Le ciel, du plein jour au soir (le banc : attendre le soir) : couleur du ciel, brume, lumière du soleil.
-const lumieres = [] as { l: DirectionalLight | HemisphereLight; i: number }[]
-R.monde.traverse((o) => { const l = o as DirectionalLight; if (l.isLight) lumieres.push({ l, i: l.intensity }) })
-const CIEL = { jour: new Color('#CFE7F3'), soir: new Color('#D99A7E') }
-let soir = 0, soirVise = 0
-function ciel(u: number): void {
-  const c = CIEL.jour.clone().lerp(CIEL.soir, u)
-  R.monde.background = c
-  ;(R.monde.fog as Fog).color = c
-  for (const { l, i } of lumieres) l.intensity = i * (1 - 0.4 * u)
-}
+// Le ciel, du plein jour au soir (le banc : attendre le soir) : geste commun « attendre » (src/attendre.ts).
+const ciel = new Crepuscule(R)
 
 // ─── Les écrits : ce que les fiches disent (cases des éléments, mot du professeur) ────────────────────────────
 const IMPRIME_BOIS: Style = { matiere: 'bois', ecriture: 'imprimerie' }
@@ -532,11 +524,7 @@ async function carrefour(): Promise<void> {
       } else { jouer(m); await derouler() }
       sacoche()
     } else if (t === 'attendre:soir') {
-      await allerA(PLACES.banc)
-      void voir('banc', 1.6)
-      await attendre(0.8)
-      soirVise = 1
-      await attendre(3.2)
+      await attendreAuBanc({ plume, ciel, assise: 0.316, pause: attendre, duree: 3.2, aller: async () => { await allerA(PLACES.banc); void voir('banc', 1.6); await attendre(0.8) } })
       etat = play(H, etat, ctx, { type: 'attendre', jusqua: 'soir' })
       W.barometre(barometreVu())
       noter(`(le soir) jour ${etat.jour}, ${etat.moment}`)
@@ -639,7 +627,7 @@ function image(dt: number): void {
   cam.image(dt)
   lv.image(dt)
   W.image(horloge, dt)
-  if (soir !== soirVise) { soir += Math.sign(soirVise - soir) * Math.min(Math.abs(soirVise - soir), dt / 3); ciel(soir) }
+  ciel.image(dt)
   if (trajet) {
     trajet.t += dt
     const a = trajet.s.a(trajet.t)
@@ -679,7 +667,7 @@ window.rive = {
   etat: () => ({
     arrivee: ARRIVEE, montre, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit button')).map((b) => b.dataset.choix),
     joues: { ...etat.joues }, sait: [...etat.sait], sacoche: [...etat.sacoche], choisie, lettres: Array.from(document.querySelectorAll<HTMLElement>('#sacoche .enveloppe')).map((b) => b.dataset.lettre),
-    voie: etat.faits['riviere.voie'] ?? 'aucune', train: train.visible, soir, longueVue: auLoin, margot: margotB.racine.visible, annoncee: etat.journal.some((j) => j.evenements.some((v) => v.id === 'tempete.annoncee')),
+    voie: etat.faits['riviere.voie'] ?? 'aucune', train: train.visible, soir: ciel.u, longueVue: auLoin, margot: margotB.racine.visible, annoncee: etat.journal.some((j) => j.evenements.some((v) => v.id === 'tempete.annoncee')),
     enCours: etat.enCours?.moment ?? null, lecture: !$('#lecture-pres').hidden, bulle: $('#bulle').hidden ? null : $('#dit').textContent, fin: !$('#fin').hidden, finTexte: $('#fin p').textContent, noir, journal: [...journal],
   }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
@@ -692,7 +680,7 @@ window.rive = {
   avancer: (s: number, pas = 1 / 30) => { for (let t = 0; t < s; t += pas) image(pas); R.renderer.render(R.monde, R.camera) },
 }
 
-ciel(0)
+ciel.mettre(0)
 cam.poser(VUES.arrivee)
 await departDonne()
 void partie()

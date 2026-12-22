@@ -2558,3 +2558,151 @@ entière passe aussi par la lettre).
   couché, la lettre par terre est petite (vue du meuble) mais se touche ; Plume grande au premier plan de cette vue.
 - *Bilan* : généralisé : rien de nouveau (scène pilotée, lecture de près, papiers du tableau réutilisés) ; propre à la
   scène : l'enchaînement dans `nuit.ts`, `#matin` ; ce qui a coûté : peu (robot du matin seul en 1 min 30).
+
+
+### La forêt des Murmures (lot MF du chapitre « Là-haut », 22/12, décor seul)
+
+Page d'essai `murmures.html` (`src/murmures.ts`), monde commun `src/murmures-monde.ts` (`monterMurmures` : ce que la page
+jouable de la montée, lot JLM, reprend), relief `src/murmures-relief.ts`, décor `scene/murmures.decor.json`, lieu
+`scene/murmures.lieu.json` (`foret.murmures`). Repère propre : x vers l'est, -z vers le haut de la pente, y = 0 en bas du
+sentier. Objets `murmures_*` (grand arbre de 10 m, tronc creux avec place `pepin.cache` et zone `creux`, papier bleu avec
+étiquette `texte` vierge et la note de musique DESSINÉE, passerelle de rondins, cabane des écureuils avec places `noisette`
+et `moka`, `murmures_cabane_vie` accroché sur « vie » pour l'état habité, île du lac et son vieux fanal éteint). Charte des
+matières dès le départ (palette, `nappe`/`pente`/`lointain`, `details.ts`). Robot : `node outils/jouer-murmures.cjs
+[--taille 915x412]` (vues, états, écrit, zones, aucune erreur) : OK en 1280x720 et 915x412. Page : 3,1 Mo (1,4 Mo gzip).
+
+- **États** : `habitee` (linge, panier, lumière à la fenêtre ; sans lui la cabane est vide) et `voie-b` (l'île du lac) se
+  combinent : la page les règle par `habitee(oui)` / `voieB(oui)`, pas par `montrer` (un seul état à la fois). Hors voie B,
+  le haut-fond de l'île reste sous l'eau (le terrain ne doit rien laisser deviner).
+- **Ruisseau en cascades** : le niveau continu de l'eau (toujours en descente) est découpé en **vasques** de 2,6 m, chacune
+  au niveau de son bout aval ; le lit est creusé au niveau de la vasque, ce qui fait d'elle-même une petite marche à chaque
+  bord. L'eau : une nappe par vasque, une chute (`travers` horizontal) et de l'écume à chaque marche, des rochers de part et
+  d'autre (pas toujours deux, pas toujours pareils : sinon c'est un collier régulier). À reprendre pour tout ruisseau de
+  montagne (alpage, observatoire) : si un 2e lieu en a besoin, sortir `vasques()` en commun.
+- **Sentier en lacets** : un banc taillé dans la pente (le sol est ramené à la hauteur de la ligne du sentier sur 0,75 m,
+  raccordé jusqu'à 2,6 m) ; la hauteur de la ligne = la pente lissée plus 30 % du sol réel (pas tiré au cordeau).
+- **Une forêt où l'on voit** : pas de grand arbre au cœur des lacets (on y voit le sentier monter) ni devant la caméra
+  d'en bas ; les vues lointaines (la Lanterne au-dessus des arbres, le lac et la cabane depuis le lacet de gauche) sont des
+  lignes gardées : un arbre est refusé si sa cime coupe la ligne (`cache(x, z, h)`, la règle de la halte en plus simple).
+  *Piège* : les petits feuillus du village (`village_arbre`) semés entre les lacets se lisaient comme des sucettes sur un
+  bâton : retirés, les jeunes arbres viennent de `details.ts`.
+- **Commun, 2e usage : `src/grande-lanterne.ts`** (la lueur faible et irrégulière du cristal fendu, sortie de
+  halte-monde.ts ; `taille` du halo selon la distance). La halte passe par lui (robots halte et rive est verts). Servira à
+  l'alpage et à l'observatoire.
+- *Pièges* : un papier posé à plat sur un sentier en pente s'enfonce d'un côté : la moitié écrite est tournée vers l'aval et
+  relevée de 3 cm. Le bout cassé du tronc en fines pointes ressemblait à un hérisson (Pépin !) : des éclats larges.
+- *Propre à la scène* : la forme de la pente, du ravin et de la butte, le lac, les cadrages.
+- *Limites* : Pépin pas encore là (place prête) ; pas de geste (JLM) ; la sortie « vers foret.murmures » n'est pas encore
+  dans `lisiere.lieu.json` (le moteur n'ouvre la forêt qu'après la tempête : lot MM, puis JLM) ; le poème vient des fiches
+  (« Écrit d'essai » pose le texte PROPOSÉ, non relu).
+
+### L'alpage de Gisèle (lot MA du chapitre « Là-haut », 22/12, décor seul, sans les bêtes)
+
+Page d'essai `alpage.html` (`src/alpage.ts`), lieu `montagne.alpage`. Ce que la page jouable (lot JLM) reprend :
+`src/alpage-monde.ts` (`monterAlpage`, `etat('matin-protege' | 'matin-abime')`), `src/alpage-relief.ts`,
+`scene/alpage.decor.json`, `scene/alpage.lieu.json`. Repère commun : `atelier/objets/_alpage.py`.
+
+- **Lieu** : la cour plate de la ferme (y = 0) ; à droite l'enclos sur une **terrasse taillée dans la pente** (y = 0,85),
+  tenue par deux murets de pierres sèches (des niveaux sans plaine plate) ; au-dessus, les rochers de Chevrette ; le
+  sentier du sommet monte en lacets et entre dans un banc de nuages ; la montagne du Grand Sapin et la Grande Lanterne
+  (`halte_lanterne` réutilisée, sur un petit replat du sommet) au-dessus d'une ceinture de nuages ; la forêt des
+  Murmures en bas au sud-ouest, la mer au loin. Le ruisseau descend de la montagne, entre dans un **chéneau** de bois qui
+  reste à niveau pendant que le sol descend, tombe dans l'abreuvoir, repart par le trop-plein en petites chutes ; un gué
+  de trois pierres plates là où passe le chemin des rochers.
+- **Objets** : `alpage_ferme` (chalet pierre et bois, balcon, lauzes, étable accolée, fenil, bûches ; étiquette vierge
+  `nom`, zone `porte`, places `gisele`, `plume`), `alpage_etable_porte` (fermée / ouverte par le lacet de deux entrées du
+  décor à états), `alpage_enclos` / `alpage_enclos_couche` (commun `_enclos.py` : clôture debout ou à moitié couchée,
+  barrière arrachée), `alpage_muret_devant` / `alpage_muret_cote` (commun `_muret.py`), `alpage_rochers` (trois blocs
+  étagés ; places `chevrette.bas`, `chevrette.haut` (avec `y`), `chevrette.cache`, `plume` ; prise `place` + zone
+  `pomme` pour `poser.ts` sur une des trois pierres plates pareilles : rien ne désigne), `alpage_abreuvoir` (accroches
+  `prise`, `bec`, `trop-plein`), `alpage_banc` (place `gisele` assise, panier à laine vide), `alpage_bidons` (bidons à
+  lait, charrette à bras), `alpage_panneau` (étiquettes vierges `sommet` et `ferme`). Matin abîmé : `tempete_branche` et
+  `tempete_debris` réutilisés.
+- *Piège trouvé* : `Math.max(y, montagnes(x, z) + …)` avec `montagnes` = 0 hors des pics **remontait tout le terrain du
+  sud à 0** (une plaine sans fin, pas de mer) : ne prendre le max que là où une montagne existe. *Piège* : une vue qui
+  regarde vers le haut (le sommet) est relevée par l'orbite (`maxPolarAngle` 1,5) et ramenée à 60 m (`maxDistance`) : la
+  page d'essai met `maxPolarAngle` à 1,9 et vise un point à 40 % du chemin. Les nuages se posent **au-dessus du sol
+  dessiné** (`surMaillage`), sinon ils s'étalent par terre comme de la neige ; ils sont un peu lumineux (émissif 0,45).
+- *Poids* : une pierre de muret en boîte (12 triangles) plutôt qu'en œuf : le muret passe de 676 à 91 ko. Page : 3,9 Mo
+  (2,0 Mo gzip).
+- *Généralisé* : rien de nouveau dans les modules communs (charte, `details.ts`, `eau.ts`, `decor.ts` à états,
+  `quai_nuage`, `halte_lanterne` suffisaient). `_muret.py` et `_enclos.py` sont communs aux objets du lieu ; un muret de
+  pierres sèches resservira (deuxième usage → atelier commun).
+- *Limites* : pas de bêtes (question brebis / chèvres) ; aucune réplique ni moteur ; la longue-vue de la halte montre
+  encore des **vaches** à l'alpage (`halte_alpage`) : à accorder quand les bêtes seront choisies.
+
+### L'observatoire du professeur Anatole (lot MO du chapitre « Là-haut », 22/12, décor seul) et le geste « attendre » (lot MG)
+
+Page d'essai `observatoire.html` (`src/observatoire.ts`), monde `src/observatoire-monde.ts` (`monterObservatoire`, que la page
+jouable de la montée, lot JLM, reprend), relief `src/observatoire-relief.ts`, décor `scene/observatoire.decor.json`, lieu
+`scene/observatoire.lieu.json` (montagne.observatoire ; ses « vers » sont PROVISOIRES, le moteur MM dira les vrais). Repère et
+miroir commun : `atelier/objets/_observatoire.py`. Robot : `node outils/jouer-observatoire.cjs [--taille 915x412]` (mot de la porte,
+miroirs, Anatole, réveil, attendre le soir joué en entier, regard à la lunette) : OK en 1280x720 et 915x412. Page : 5,2 Mo
+(Plume et Anatole y sont ; 2,6 Mo gzip).
+
+- **Commun, attendre : `src/attendre.ts`** (2e usage : le banc de la halte, lot JR, puis celui de l'observatoire). `Crepuscule`
+  fait tourner le ciel d'un lieu en plein air du jour au soir (fond, brume, lumières ; `quand(u)` : ce que le lieu change avec
+  le soir) ; `attendreAuBanc` : Plume va au banc, **s'assoit** (`Personnage.asseoir`, assise de `place_banc` 0,316), le ciel
+  tourne, elle se relève. `rive-est.ts` passe par lui (le ciel recopié à la main est retiré) ; robot de la rive est `--tout` vert.
+- **Commun, la Grande Lanterne vue de loin : `src/grande-lanterne.ts`** (`HaloLanterne`, `lueur`), sorti de `halte-monde.ts` au
+  2e usage ; `force` la rend plus vive le soir.
+- **2e usage sans rien changer** : `regarder.ts` (la grande lunette, sur la Lanterne seulement : la halte n'est pas dans cette
+  page, viser un lieu absent montre de l'herbe) ; `aiguilles.ts` et les aiguilles du ponton (`echelle` 0,32 sur le réveil) :
+  il suffisait que le réveil déclare son cadran et ses deux accroches comme l'horloge du ponton.
+- **Le lointain d'un autre lieu, décalé.** L'origine du lieu est le point où la halte pose son observatoire ; `hauteur` reprend
+  `halte-relief.ts` décalé et le modèle près de la terrasse : la montagne, la Lanterne, la vallée et la mer sont aux mêmes
+  places vues des deux lieux, sans rien recopier. *Piège* : à cet endroit le terrain de la halte n'est pas une colline mais un
+  replat au bord de la falaise de la vallée ; une pente de 1,8 au sud rendait l'escalier impossible : une **croupe** (crête
+  qui descend doucement) a été ajoutée au sud, l'escalier la suit en lacets (pente ≤ 0,8). Les marches sont tirées par la page
+  le long du chemin (une marche tous les 16 cm de descente, là où ça descend vite), en pierre de la palette.
+- *Couché dans un lit* (premier personnage couché) : la racine tournée (ordre YXZ, -π/2 en x), posée d'après ses os (la tête
+  sur l'oreiller, le bassin et la tête 10 cm au-dessus du matelas), `mouvoir` sans `poserPieds` ; l'édredon a une bosse pour
+  les pieds (sinon ils traversaient). À rendre commun s'il revient (quelqu'un d'autre au lit, Barnabé blessé).
+- *Propre à la scène* : la terrasse, la tour et la maison (chambre creuse vue par la fenêtre, lumière dedans), les trois
+  miroirs (intact, fêlé + éclats, bâche : trois objets à la même place, la page montre l'état), la source qui tombe en
+  cascades vers la vallée, le volet du dôme qui s'ouvre le soir.
+- *Ce qui a coûté le plus* : Anatole couché (trois passes) ; ensuite le bas du dôme qui dépassait du mur (le dôme est un
+  ellipsoïde entier : la corniche descend plus bas, la fente n'est peinte qu'au-dessus de l'équateur).
+- *Limites* : pas de moteur (MM) ; le mot de la porte d'essai est le texte PROPOSÉ (non relu) ; Plume ne fait pas encore le
+  geste de mettre l'œil à la lunette (posée sur la marche) ; ses ailes frôlent les accoudoirs du banc quand elle s'assoit.
+
+### La journée là-haut jouée (lot JLM, 22/12) : la halte, la forêt, l'alpage, l'observatoire, le retour
+
+Page `montagne.html` (`src/montagne.ts`) : elle tient le moteur (`montagne.ts` du lot MM) et charge chaque lieu dans un cadre
+(scène pilotée, comme la nuit de tempête) : `montagne-halte.html` (halte et lisière), `montagne-foret.html`,
+`montagne-alpage.html`, `montagne-observatoire.html`. La partie de départ : `src/montagne-partie.ts` (`partieDeLaHaut` :
+la nuit de `nuit-partie.ts` selon la voie, des aides là-haut ou personne, trois veilles, la 2e lettre lue, le chemin
+jusqu'à la halte ; la pomme de Lucie posée ou retirée à la main). Adresse : `#voie=A|B|passe|aucune`,
+`#alpage=protege|abime`, `#observatoire=protege|abime`, `#pomme=0`, `#version=P1|P3|P5`. Robot :
+`node outils/jouer-montagne.cjs apercus/montagne --ordre alpage|observatoire [--voie …] [--alpage abime] [--observatoire
+abime] [--pomme 0] [--erreur] [--taille 915x412 --doigt]`. Aperçus hors app : `apercus/montagne/` (les cinq pages ensemble).
+
+- **Commun, 3e usage des scènes pilotées : `src/lieu-pilote.ts`** (un lieu de plein air piloté) : Plume marche par petits
+  sauts sur le sol du lieu, arrive par le chemin d'une sortie et part par un autre ; ce qui se touche = les ids que la page
+  du moteur ouvre (une sortie du fichier de lieu, ou une « chose » que la page du lieu déclare : objets/zones de l'atelier
+  et la place où Plume va) ; lire de près (avec « Lire avec Plume », la voix restant à la page du moteur ; un écrit tenu
+  en main, sans objet, se lit en grand sans s'approcher) ; un bouton « Voilà ! » pour finir un geste (les aiguilles) ; les
+  autres personnages vivent et regardent qui parle ; la boucle ; `placeDe(objet, place)` (les places de l'atelier dans le
+  monde). Une page de lieu ne garde que son monde, ses vues, sa mise en scène (`temps`) et ses gestes propres (≈ 150 lignes).
+- **Commun : `Cadres` (src/pilote.ts)**, les cadres des lieux chargés une fois puis endormis, sorti de `nuit.ts` (qui garde
+  encore sa copie : à faire passer par `Cadres` à sa prochaine retouche). Le contrat `Scene` gagne `arriver`, `toucher`,
+  `lire`, `valeur`, `lireAvec`, `ou`.
+- **Guider l'enfant** : chaque arrivée dit le but (consignes MO17 à MO25 des fiches) ; si l'enfant ne touche rien pendant
+  30 s, la dernière consigne est redite ; le chemin se choisit à la halte par deux boutons écrits (« Vers l'alpage » /
+  « Vers l'observatoire », moment `deux-chemins`) ; la sacoche ne montre que ce qu'on peut donner ICI (la lettre de Gisèle
+  à l'alpage, celle d'Anatole quand il est levé, la pomme près des rochers). Rien ne désigne la réponse (lecture, réveil).
+- **Ce qui se touche suit le moteur** : la page traduit un moment proposé en chose touchée (`poeme-bleu` → le papier bleu,
+  `le-tronc-creux`, `mot-de-gisele` → Gisèle, `reveiller-anatole` → le réveil, `au-telescope`), ou en chose à qui donner ce
+  qu'on tient (`livrer.*`, `la-pomme-de-chevrette`). Le geste du moment est alors déjà fait (l'issue non-aide) ; seules les
+  aiguilles rendent une valeur que le MOTEUR juge (`issueForValue`) ; une mauvaise heure : le réveil reste muet, Plume
+  relit le mot de la porte, on y retourne.
+- **Sorties ajoutées** : halte → observatoire (l'escalier au nord), lisière → forêt, alpage ↔ observatoire (le sentier de
+  crête, PROPOSÉ par le moteur MM : à l'ouest de la cour ; à l'est de la terrasse).
+- *Pièges* : une zone de sortie hors du plan large ne se touche pas (le sentier de crête était à x = -14 : ramené à -8) ;
+  une page de lieu qui choisit sa vue doit garder le plan large quand il n'y a que des chemins à toucher. Le robot doit
+  vérifier qu'un élément existe avant de lire `hidden` (un cadre encore vide répond « pas caché »).
+- *Provisoire* : Pépin (lot PP pas encore livré) est une petite boule brune à piquants qui roule dans le creux du tronc ;
+  les bêtes de Gisèle ne sont pas là (l'étable fermée dit qu'elles sont à l'abri ; brebis ou chèvres : Jérémie choisit) ;
+  Margot dit MO9 sans être dans l'image ; la poste au retour est un écran noir (le tableau d'enquête est au lot JL0).
+- *Ce qui a coûté le plus* : le contrat entre la page du moteur et les lieux (qui marche, qui touche, qui juge).
+- *Poids* : alpage 7,1 Mo (Gisèle et Chevrette y sont), observatoire 5,2 Mo, forêt 3,1 Mo, halte 2,9 Mo, page du moteur 0,2 Mo.
