@@ -220,9 +220,10 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
   // Lot PF2 : après la traversée, Firmin (aller l'aider) ou le chemin de l'est (la suite) : le chemin.
   await pretPont()
   await toucherPont('chemin:est')
-  await p.waitForFunction(() => window.prologue.etat().fin, null, { timeout: 240000 })
+  // Depuis la rive est jouable, le pont n'est plus la fin : la page qui enchaîne propose « Sur la rive est… ».
+  await p.waitForFunction(() => { const e = window.prologue.etat(); return e.fin || (e.carte && /rive-est/.test(e.page)) }, null, { timeout: 240000 })
   sansFautes()
-  await capture('fin-du-prologue')
+  await capture('fin-du-pont')
   console.log(`OK : le prologue et le pont joués de bout en bout, ${n} captures dans ${dossier}`)
   await b.close()
   serveur.close()
