@@ -1207,6 +1207,9 @@ l'échelle) ; rien dans les scènes contrôlées.
 - **Place vivante** (demande de Jérémie : « des petits animaux, des objets animés, parfois cliquables ») : moineaux qui
   picorent et s'envolent au toucher, chat roux qui dort (queue qui bat) et lève la tête, papillons, girouette qui tourne
   d'un tour. Objets entiers animés par la page (position, échelle), pas de squelette : suffisant pour des bêtes de décor.
+- **Les chemins de la place** (22/12, Jérémie) : le port à gauche, le moulin à droite, comme sur le plan de l'île. Le poteau est à
+  droite au premier plan, hors des façades ; la flèche du jardin s'y accroche (même chemin que le moulin). Leçon : deux bras qui
+  partent du même côté se superposent vus de la caméra (toucher la rue menait au port) ; le plus loin va en haut, le plus près en bas.
 - Noms : les boîtes reçoivent les noms des fiches (`ELEMENTS` boites-aux-lettres, Andika) ; les bras du poteau restent
   vierges tant que les fiches ne nomment pas les lieux (**à écrire**).
 - Coût : les sols (une boîte peinte de 28 × 22 m) demandent une image de 2048 pour des pavés nets ; le lointain
