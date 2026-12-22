@@ -2170,5 +2170,27 @@
   },
   "exag": 0.63,
   "cfg": 0.54
+ },
+ {
+  "qui": "augustin",
+  "texte": "Mes cinq enfants ont écrit leur nom sur les planches.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "papa fier"
+  },
+  "exag": 0.61,
+  "cfg": 0.55
+ },
+ {
+  "qui": "augustin",
+  "texte": "Je dois rester sur la poutre pour clouer. Tu m’apportes les planches ? La notice dit dans quel ordre.",
+  "emotion": {
+   "nom": "determination",
+   "force": 1,
+   "nuance": ""
+  },
+  "exag": 0.56,
+  "cfg": 0.55
  }
 ]
