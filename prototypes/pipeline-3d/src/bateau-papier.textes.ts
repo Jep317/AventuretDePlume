@@ -15,7 +15,7 @@ export const OU_VA_T_IL = d('capitaine', 'Le ruisseau va à la rivière, et la r
 export const REVU = {
   pont: d('plume', 'Oh, regarde ! Mon petit bateau de papier !', 'surprise', 2),
   port: d('plume', 'Mon petit bateau ! Il a trouvé le port tout seul.', 'joie', 2),
-  mer: d('plume', 'Le voilà en pleine mer ! Bon vent, petit bateau !', 'joie', 2),
+  mer: d('plume', 'Le voilà en mer ! Bon vent, petit bateau !', 'joie', 2),
 }
 /** Les noms qu'on peut lui donner (la dictée ne met pas de majuscule ; la coque, si). */
 export const NOMS: readonly MotObjet[] = ['cheval', 'fleur', 'vacances', 'ballon', 'chien', 'cadeau', 'âne', 'lunettes', 'eau']

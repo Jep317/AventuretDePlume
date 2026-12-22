@@ -112,7 +112,7 @@ let rater          // ce que la page montrait quand ça a raté
   }
 
   // Un registre préparé (un goûter déjà servi, 6 gemmes) ; rien n'est proposé de soi-même.
-  if (partie === 'offrir' || partie === 'acheter') await p.addInitScript((panier) => { if (!/^(file|http)/.test(location.protocol)) return; const k = 'plume.aventure.annexes.essai'; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ version: 1, reussis: { boulangerie: 1 }, timbres: ['boulangerie'], traces: { boulangerie: { panier, offerts: {}, trouves: [] } }, gemmes: 6, vus: ['album', 'propose.boulangerie', 'propose.mot-doux', 'propose.ardoise'] })) }, partie === 'offrir' ? ['chou', 'tarte', 'sable'] : [])
+  if (partie === 'offrir' || partie === 'acheter') await p.addInitScript((panier) => { if (!/^(file|http)/.test(location.protocol)) return; const k = 'plume.aventure.annexes.essai'; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ version: 1, reussis: { boulangerie: 1 }, timbres: ['boulangerie'], traces: { boulangerie: { panier, offerts: {}, trouves: [] } }, gemmes: 6, vus: ['album', 'propose.boulangerie', 'propose.mot-doux', 'propose.ardoise', 'propose.reves', 'propose.jardin'] })) }, partie === 'offrir' ? ['chou', 'tarte', 'sable'] : [])
 
   if (partie === 'offrir') {
     await p.goto(adresse('mot-doux'))

@@ -98,6 +98,8 @@ export interface OptionsPassage {
   dire: (qui: string, texte: string) => Promise<void> | void
   /** Le niveau de l'eau à cet instant (la houle, la marée), ajouté au chemin. */
   niveau?: (t: number) => number
+  /** La hauteur du sable, là où la mer se retire : à marée basse le bateau s'y pose, penché ; il flotte quand l'eau revient. */
+  fond?: (x: number, z: number) => number
 }
 /** Le bateau qui passe : créé une fois, `image(dt)` à chaque image. Sans bateau lancé, il n'y a rien. Il part quand Plume
  *  est libre ; elle le voit au milieu du chemin, une seule fois par escale. */
@@ -105,12 +107,16 @@ export class Passage {
   private b: Group | null = null
   private t = 0
   private dit = false
+  private parti = false
   private readonly c: CatmullRomCurve3
   constructor(private readonly o: OptionsPassage) { this.c = new CatmullRomCurve3(o.chemin) }
   /** Le bateau de l'enfant est-il visible ici (robots) ? */
-  get visible(): boolean { return !!this.b }
+  get visible(): boolean { return !!this.b && !this.parti }
+  /** On ne le montre plus ici (il est déjà reparti plus loin). */
+  retirer(): void { this.b?.removeFromParent(); this.parti = true }
   image(dt: number): void {
     const { o } = this
+    if (this.parti) return
     if (!this.b) {
       const l = SANS_ANNEXES ? null : bateauLance()
       if (!l || (!o.libre() && !l.vus.includes(o.ou))) return
@@ -122,11 +128,13 @@ export class Passage {
     }
     this.t += dt
     const u = Math.min(1, this.t / o.duree), k = u * (1.35 - 0.35 * u), p = this.c.getPointAt(Math.min(1, k)), s = this.c.getTangentAt(Math.min(1, k))
-    tanguer(this.b, this.t)
-    this.b.position.copy(p)
-    this.b.position.y += (o.niveau?.(this.t) ?? 0) + 0.012 * Math.sin(this.t * 1.9)
-    this.b.rotation.y = Math.atan2(-s.z, s.x) + 0.2 * Math.sin(this.t * 0.5)
-    if (!this.dit && u > 0.3 && o.libre()) {
+    const eau = p.y + (o.niveau?.(this.t) ?? 0) + 0.012 * Math.sin(this.t * 1.9), sable = (o.fond?.(p.x, p.z) ?? -Infinity) + 0.06 * o.taille
+    const pose = eau < sable
+    if (pose) this.b.rotation.set(0.16, 0, 0.05)
+    else tanguer(this.b, this.t)
+    this.b.position.set(p.x, Math.max(eau, sable), p.z)
+    this.b.rotation.y = Math.atan2(-s.z, s.x) + (pose ? 0 : 0.2 * Math.sin(this.t * 0.5))
+    if (!this.dit && u > 0.35 && o.libre()) {
       this.dit = true
       const l = bateauLance()
       if (l) annexes.noter(JEU, { ...l, vus: [...new Set([...l.vus, o.ou])] })

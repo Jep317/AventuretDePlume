@@ -72,6 +72,7 @@ import { avance, enRoute, type Trajet } from './envolee'
 import { GRAND, Sautiller, Vivant, vivre } from './vie'
 import { Voix } from './voix'
 import { Droles } from './drole'
+import { Passage } from './bateau-papier'
 import './page.css'
 import './tri.css'
 import './arrivee.css'
@@ -536,6 +537,14 @@ function nager(b: Personnage, a: Vector3, d = 1.6): Promise<void> {
   return new Promise((tenir) => nages.set(b, { de: b.racine.position.clone(), a, t: 0, d, tenir }))
 }
 const auSol = (x: number, z: number) => new Vector3(x, sol(x, z), z)
+/** Le bateau de papier lancé au ruisseau (jeu annexe 23) : il passe sous le pont, du côté de la rive est, et file en aval. */
+const papier = new Passage({
+  renderer: R.renderer, parent: ouest, ou: 'pont', duree: 20, taille: 1.4,
+  // Il tourne en sortant de l'arche, pour qu'on lise son nom ; il reste entre les castors et le passage de Firmin.
+  chemin: [[2.8, -2.6], [2.7, 0.8], [2.35, 2.4], [1.4, 3.3], [0.2, 3.5]].map(([x, z]) => new Vector3(x, niveau(z), z)),
+  libre: () => ici === 'riviere.rive-ouest' && pret && !voix.parle && noir < 0.1,
+  dire: (qui, texte) => dire(qui, texte),
+})
 const tourner = (b: Personnage, vers: Vector3) => lacets.set(b, Math.atan2(vers.x - b.racine.position.x, vers.z - b.racine.position.z))
 
 // ─── Le fondu, les intertitres, la caméra ───────────────────────────────────────────────────────────
@@ -2747,6 +2756,7 @@ function image(dt: number): void {
   }
   if (ici !== 'riviere.grenier') FARCES[ici]?.image(horloge, dt)   // le grenier anime les siennes (GR.image)
   if (ici === 'riviere.rive-ouest') {
+    papier.image(dt)
     animer(poses, horloge)
     monde.image(horloge)
     // Lot JC : le radeau (il tangue sur l'eau), ceux qui sont dessus pendant la traversée, la corde qu'on noue.
@@ -2777,6 +2787,7 @@ void partie(await departDonne())
 declare global { interface Window { pont: unknown } }
 window.pont = {
   etat: () => ({
+    papier: papier.visible,
     ici, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit button')).map((b) => b.dataset.choix), posees: [...posees], pont: etat.faits['pont.etat'], planches: etat.faits['pont.planches'],
     crans: etat.faits['barrage.crans'] ?? 0, fagots: etat.faits['barrage.fagots'] ?? 0, chantier: [...chantier.posees], barrage: etat.faits.barrage ?? 'ouvert', passerelle: !!etat.faits.passerelle, reconcilies: !!etat.faits['voisins.reconcilies'], roue: monde.roue,
     choix: boutonsChoix.hidden ? [] : Array.from(boutonsChoix.querySelectorAll('button'), (b) => (b as HTMLButtonElement).dataset.vers), traversee: etat.journal.some((j) => j.evenements.some((v) => v.id === 'riviere.traversee')), joues: { ...etat.joues },

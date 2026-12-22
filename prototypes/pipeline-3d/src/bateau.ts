@@ -43,6 +43,7 @@ import { Vivant, vivre } from './vie'
 import { Voix } from './voix'
 import LIEU_PONTON from '../scene/ponton.lieu.json'
 import LIEU_PLAGE from '../scene/plage.lieu.json'
+import { Passage } from './bateau-papier'
 import './page.css'
 import './tri.css'
 import './arrivee.css'
@@ -450,6 +451,21 @@ async function larguer(): Promise<void> {
   noter(`l'amarre est larguée → ${etat.lieu}`)
   await derouler()
 }
+/** Le bateau de papier lancé au ruisseau (jeu annexe 23) : on le recroise au port, puis en mer. */
+const auPort = new Passage({
+  renderer: R.renderer, parent: ponton.groupe, ou: 'port', duree: 8, taille: 0.75,
+  // La mer est basse quand Plume arrive : il est là, posé sur le sable ; il flotte quand la marée monte.
+  chemin: [[0.72, 2.75], [0.9, 2.7]].map(([x, z]) => new Vector3(x, 0, z)), niveau: () => ponton.niveau, fond: (x, z) => ponton.hauteur(x, z),
+  libre: () => ici === 'port.ponton' && pret && !voix.parle && noir < 0.1,
+  dire: (qui, texte) => dire(qui, texte),
+})
+let auLarge = false
+const enMer = new Passage({
+  renderer: R.renderer, parent: ponton.groupe, ou: 'mer', duree: 12, taille: 0.9,
+  chemin: [[4.6, 4.3], [6.0, 4.6], [8.5, 4.4]].map(([x, z]) => new Vector3(x, 0, z)), niveau: () => ponton.niveau,
+  libre: () => auLarge && !voix.parle && noir < 0.1,
+  dire: (qui, texte) => dire(qui, texte),
+})
 /** Le bateau quitte le port : il recule du ponton, vire vers le large et s'éloigne ; Ondine vite, Perle doucement. */
 async function traversee(vite: boolean): Promise<void> {
   const autre = barre?.b.racine === B('ondine').racine ? 'perle' : 'ondine'
@@ -457,6 +473,8 @@ async function traversee(vite: boolean): Promise<void> {
   const p0 = bateau.position.clone(), l0 = bateau.racine.rotation.y
   const d = vite ? 7 : 10
   void voir('depart', 1.2)
+  auPort.retirer()
+  auLarge = true
   await pendant(d / VITE, (u) => {
     const k = lisse(u)
     // s'écarte du ponton (z +), puis file vers le large (x +), en virant
@@ -563,7 +581,7 @@ function image(dt: number): void {
   taches = taches.filter((k) => k.t < k.d)
   for (const k of finies) k.tenir()
   // Le lieu (la mer, la marée, ce qui flotte) ; à la crique, le bateau suit la courbe d'accostage du lot RP.
-  if (ici === 'port.ponton') ponton.image(horloge)
+  if (ici === 'port.ponton') { ponton.image(horloge); auPort.image(dt); if (auLarge) enMer.image(dt) }
   else {
     plage.image(horloge)
     if (dansLaCrique) { bateau.racine.position.copy(bateauCrique.racine.position); bateau.racine.rotation.set(bateauCrique.racine.rotation.x, bateauCrique.racine.rotation.y, bateauCrique.racine.rotation.z) }
@@ -611,6 +629,7 @@ void partie()
 declare global { interface Window { bateau: unknown } }
 window.bateau = {
   etat: () => ({
+    papier: auLarge ? enMer.visible : auPort.visible,
     ici, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, pret, ouverts: nav.ouverts.map((t) => t.vers), heure, niveau: ponton.niveau,
     bateauPose: ponton.bateauPose, horloge: A.valeur(true), voila: !$('#voila').hidden, choix: !$('#choix').hidden, lecture: !$('#lecture-pres').hidden,
     conductrice: etat.faits['bateau.conductrice'] ?? null, navette: !!etat.faits['bateau.navette'], aides: etat.enCours?.aides ?? 0,
