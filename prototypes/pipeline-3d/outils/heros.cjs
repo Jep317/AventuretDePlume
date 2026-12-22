@@ -20,6 +20,7 @@ async function choisir(p) {
 const cle = (base) => base + (heros && heros !== 'plume' ? '.' + heros : '')
 let serveur = null
 function adresse(page, fichier) {
+  if (process.env.SERVEUR) return process.env.SERVEUR + page + '.html'      // un serveur déjà là (vite, pendant qu'on construit un tableau)
   // Servie comme sur le lien : depuis un fichier (file://), la page ne peut pas lire le vestiaire (la casquette).
   serveur ??= require('./serveur.cjs').servir(heros ? path.resolve(__dirname, '../apercus/prologue') : path.dirname(path.resolve(fichier)))
   return serveur.base + (heros ? page + '.html' : path.basename(fichier))
