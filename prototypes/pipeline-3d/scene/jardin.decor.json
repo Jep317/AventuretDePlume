@@ -1,0 +1,11 @@
+{
+ "nom": "Le jardin des mots, derrière la poste (jeu annexe 6) : le dos de la poste, le banc où vient s'asseoir le Capitaine, le tonneau et l'arrosoir",
+ "regle": "Décor jamais jugé par le contrôle. Le relief, le ruisseau, la clôture et les places à planter sont faits par la page (src/jardin-monde.ts). Zone de jeu à laisser libre : x de -2,6 à 2,7, z de -2,4 à 2,2.",
+ "decor": [
+  { "objet": "place_poste", "en": [-4.72, -3.82], "lacet": 3.6616 },
+  { "id": "banc-capitaine", "objet": "quai_banc_capitaine", "en": [-3.05, 0.35], "lacet": 0.75 },
+  { "objet": "quai_tonneau", "en": [-2.62, -1.28], "lacet": 0.4 },
+  { "id": "arrosoir", "objet": "rue_arrosoir", "en": [-2.35, -0.72], "lacet": -0.6 },
+  { "objet": "quai_pot_fleurs", "en": [-3.15, -1.55], "lacet": 0.5 }
+ ]
+}

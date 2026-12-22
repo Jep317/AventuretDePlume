@@ -1,0 +1,9 @@
+{
+ "lieu": "village.jardin",
+ "titre": "Derrière la poste : le jardin des mots, le petit ruisseau (jeux annexes 6 et 23)",
+ "decor": "jardin",
+ "vue": [0.45, 2.1, 7.4, 0.2, 0.92, -1.0],
+ "brume": 190,
+ "plume": [-1.75, 1.35, 0.35],
+ "touchables": []
+}
