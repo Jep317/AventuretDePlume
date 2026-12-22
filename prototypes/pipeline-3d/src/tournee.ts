@@ -30,6 +30,7 @@
 // Le petit théâtre (src/theatre.ts, theatre-scene.ts) : une estrade apparaît sur la place quand la rue a eu ses lettres ;
 // Hector propose, la troupe joue la pièce de l'enfant. Hector et Milo servent aux deux jeux de la place : voir mettreATable.
 // `#annexe=mot-doux`, `boulangerie`, `ardoise`, `theatre` : la page s'ouvre au bon endroit, la tournée déjà faite.
+import { SonDesLieux } from './ambiance-lieux'
 import { cacherBoutons, montrerBoutons } from './boutons'
 import { annexes, SANS_ANNEXES } from './annexes'
 import { ouvrirAlbum, VU_ALBUM } from './album'
@@ -2066,7 +2067,11 @@ addEventListener('resize', caler)
 caler()
 const masque = new Masque()
 const vise = new Vector3()
+// Ce qu'on entend ici (src/ambiance-lieux.ts).
+// (Les premières images passent avant que la partie soit prête : `etat` n'est pas encore là.)
+const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parle, lieu: () => `${ici.lieu}${etat?.moment === 'soir' ? '@soir' : ''}`, defi: () => !$('#lecture').hidden || !$('#lecture-pres').hidden })
 function image(dt: number): void {
+  son.image(dt)
   horloge += dt
   const prets = attentes.filter((a) => horloge >= a.fin)
   attentes = attentes.filter((a) => horloge < a.fin)
