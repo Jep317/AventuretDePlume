@@ -13,6 +13,7 @@ const { chromium } = require('playwright')
 const http = require('http')
 const path = require('path')
 const fs = require('fs')
+const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
 ;(async () => {
   const args = process.argv.slice(2)
   const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
@@ -76,7 +77,16 @@ const fs = require('fs')
       const voulu = !vus.has('choix') ? ordre : e.choix[0]
       vus.add('choix')
       verifier(e.choix.length >= 1, 'des boutons écrits à la halte', e)
-      if (!vus.has('boutons')) { vus.add('boutons'); verifier(e.choix.join() === 'alpage,observatoire', 'les deux boutons Vers l’alpage / Vers l’observatoire', e); await photo('halte-boutons') }
+      if (!vus.has('boutons')) { vus.add('boutons'); verifier(e.choix.join() === (voie === 'A' ? 'alpage,observatoire,train' : 'alpage,observatoire'), 'les deux boutons Vers l’alpage / Vers l’observatoire', e); await photo('halte-boutons')
+        // Le petit train (22/12), en voie A : au moulin et retour, puis les boutons reviennent.
+        if (voie === 'A') {
+          await p.click('#choix button[data-id="train"]')
+          await jouerLeTrain(p, await cadreDuTrain(p), ['moulin', 'rive-est'], { doigt })
+          await p.waitForSelector('#cadre-train', { state: 'detached', timeout: 60000 })
+          vus.delete('choix')
+          continue
+        }
+      }
       await p.click(`#choix button[data-id="${e.choix.includes(voulu) ? voulu : e.choix[0]}"]`)
       await p.waitForTimeout(400)
       continue

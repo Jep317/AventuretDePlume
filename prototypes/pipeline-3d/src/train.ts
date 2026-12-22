@@ -173,7 +173,7 @@ function image(t: number, dt: number): void {
       c.position.set(p.x, p.y + SOL_WAGON + 0.07 * vif * Math.abs(Math.sin(gag * 9)), p.z + 0.04)
       c.rotation.set(0, 0, 0.09 * vif * Math.sin(gag * 11))
     }
-    if (aBord === i) { plume.racine.position.set(p.x, p.y + SOL_WAGON - (parSesYeux ? 6 : 0), VOIE_Z + 0.14) }
+    if (aBord === i) { plume.racine.position.set(p.x, p.y + SOL_WAGON - (parSesYeux ? 6 : 0), VOIE_Z + 0.06) }
   })
   for (const c of CHARGES) M(`charge.${c}`).racine.visible = montrees.has(c)
   for (const b of bouffees) {
@@ -294,7 +294,7 @@ R.renderer.domElement.addEventListener('pointerdown', () => { if (attente !== 'v
 const objectif = (fov: number) => { R.camera.fov = fov; R.camera.updateProjectionMatrix() }
 async function voyager(w: number, vers: Gare): Promise<void> {
   // Plume monte : un petit saut dans l'ouverture.
-  const dedans = new Vector3(X[ici] + wagons[w].x, RAIL + SOL_WAGON, VOIE_Z + 0.14)
+  const dedans = new Vector3(X[ici] + wagons[w].x, RAIL + SOL_WAGON, VOIE_Z + 0.06)
   await L.sautiller([new Vector3(X[ici] + wagons[w].x, 0, 0.98)])
   await sauterDans(dedans)
   aBord = w

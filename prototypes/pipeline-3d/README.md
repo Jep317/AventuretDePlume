@@ -2890,3 +2890,26 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - Le sentier de crête alpage ↔ observatoire est gardé.
 - Les bêtes de Gisèle sont des brebis (longue-vue de la halte et nouvelles de Margot corrigées ; l'id de connaissance `chevres.a-l-abri` est gardé pour ne pas casser les parties). Les pages qui embarquent le moteur seront reconstruites à la réunion dans ★.
 - Piège du robot : la caméra glisse encore vers la vue large quand il cherche une sortie ; il attend maintenant jusqu'à 4 s qu'elle entre dans l'image avant de conclure.
+
+### Le petit train de gare en gare (22/12)
+
+Demande de Jérémie : prendre le train d'une gare à l'autre à n'importe quel moment, dans un jeu où il faut lire la destination.
+- *Le jeu* (`train.html`, `src/train.ts`) : un billet choisi parmi des mots seuls, puis le wagon qui porte le même mot (les deux
+  autres lui ressemblent : Le Moulin, Le Mouton, Le Matin). Se tromper ouvre une surprise, on relit. Ni voix, ni lueur, ni
+  place ne donne le bon wagon ; Hector ne dit jamais le mot. Puis le voyage en quatre plans, toucher fait siffler.
+- *Les règles* (`src/adventure/histoire/train.ts`, testées) : `garesOuvertes` (rien avant le pont découvert ni pendant la tempête ;
+  Rive est seulement si le train roule), les mots des wagons, les répliques.
+- *Prendre le train depuis une page* : `prendreLeTrain({ depuis, ouvertes, descendre, pont })` (`src/prendre-train.ts`) ouvre
+  `train.html` par-dessus, endort la page (`data-dort`), rend la gare où l'on descend. La page hôte garde son moteur. Branché au
+  moulin (pont), à la halte (rive est) et à la halte de la montagne.
+- *Fabriquer, construire, jouer* : `atelier/fabriquer.py objet train_<nom>` ; `PAGE=train npx vite build` ;
+  `node outils/jouer-train.cjs [--lent] [--taille 915x412 --doigt]` ; `jouer-pont.cjs --voie TR` (Mirabou, le village) et `TRA` (la
+  rive est après A) ; `jouer-rive-est.cjs --tout` et `jouer-montagne.cjs --voie A` prennent aussi le train. Tout robot peut
+  le jouer par `outils/train-robot.cjs`.
+- *Devenu commun* : `REPLATS` et `NUS` (riviere-relief.ts), des places aplanies ou sans herbe dans le terrain de la rivière ;
+  une page ouverte par-dessus une autre qui dort ; les couleurs et la locomotive du petit train (`petit_train.py`).
+- *Propre à la scène* : wagons, volets roulants, surprises, fumée, plans du voyage.
+- *Ce qui a coûté* : les cadrages. Une vue de l'intérieur du wagon par-dessus l'épaule de Plume ne montrait que son dos et le
+  plafond : mieux vaut la caméra dehors, le long du train, puis la fenêtre par ses yeux (Plume hors de l'image).
+- *Limites* : de la rive est et de la montagne, Mirabou et Le Moulin ne sont que des escales (ces pages ne savent pas montrer la
+  suite) ; les répliques neuves n'ont pas de voix enregistrée.

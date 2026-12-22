@@ -1,5 +1,7 @@
 // Jouer le petit train depuis n'importe quel robot : `cadre` est la page du train (la page elle-même, ou le cadre #cadre-train
 // ouvert par le pont, la rive est, la montagne), `p` la page du navigateur (souris, doigt).
+const fs = require('node:fs')
+const path = require('node:path')
 const NOMS = { mirabou: 'Mirabou', moulin: 'Le Moulin', 'rive-est': 'Rive est' }
 /** Le cadre du train ouvert par la page hôte. */
 async function cadreDuTrain(p) {
@@ -66,4 +68,9 @@ async function jouerLeTrain(p, cadre, trajet, o = {}) {
   await capture('descendre')
   await cadre.click('#descendre')
 }
-module.exports = { jouerLeTrain, cadreDuTrain }
+/** La page du train à côté de la page d'un robot (dist-pont, dist-rive-est), comme dans le lien d'essai. */
+function poserLeTrain(dossier) {
+  const t = path.join(__dirname, '../dist-train/train.html')
+  if (fs.existsSync(t)) fs.copyFileSync(t, path.join(__dirname, '..', dossier, 'train.html'))
+}
+module.exports = { jouerLeTrain, cadreDuTrain, poserLeTrain }
