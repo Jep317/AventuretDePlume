@@ -69,7 +69,7 @@ import { EAU, hauteur, niveau, SENTIER_GROTTES } from './riviere-relief'
 import { garderAuDessus } from './relief'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import { avance, enRoute, type Trajet } from './envolee'
-import { GRAND, Sautiller, Vivant, vivre } from './vie'
+import { GRAND, Sautiller, VIF, Vivant, vivre, type FormeSaut } from './vie'
 import { Voix } from './voix'
 import { Droles } from './drole'
 import './page.css'
@@ -524,11 +524,13 @@ const sol = (x: number, z: number) => LIEUX[ici].sol(x, z)
 const trajets = new Map<Personnage, { s: Trajet; t: number; tenir: () => void }>()
 const nages = new Map<Personnage, { de: Vector3; a: Vector3; t: number; d: number; tenir: () => void }>()
 const lacets = new Map<Personnage, number>()
+/** Au grenier, de petits sauts bas : la tête passe sous le toit. */
+const BAS_SOUS_LE_TOIT: FormeSaut = { ...VIF, hauteur: 0.04 }
 function sautiller(b: Personnage, pts: Vector3[], pas = 0.4): Promise<void> {
   const j = jalonner([b.racine.position.clone(), ...pts], pas)
   // Plume s'envole sur les berges de la rivière. Pour TRAVERSER, elle passe à pied : sinon, à quoi bon réparer le pont ?
   const berge = ici === 'riviere.rive-ouest' && (j.every((p) => p.x < -5) || j.every((p) => p.x > 5.4))
-  return new Promise((tenir) => trajets.set(b, { s: enRoute(j, b, [...gens.values()].find((g) => g.b === b)!.vie, { vole: b === plume && berge }), t: 0, tenir }))
+  return new Promise((tenir) => trajets.set(b, { s: enRoute(j, b, [...gens.values()].find((g) => g.b === b)!.vie, { vole: b === plume && berge, f: ici === 'riviere.grenier' ? BAS_SOUS_LE_TOIT : undefined }), t: 0, tenir }))
 }
 /** Un nageur glisse à la surface jusqu'à `a` (la nage n'avance pas d'elle-même : la page le déplace). */
 function nager(b: Personnage, a: Vector3, d = 1.6): Promise<void> {
@@ -1445,23 +1447,25 @@ function attendreToucherRelance(touchables: Touchable[], relances: Relance[]): P
   return attente
 }
 /** Où Plume se tient pendant le puzzle : au bout de la table, côté droit (elle ne cache ni le cadre ni les morceaux). */
-const PLUME_G: [number, number] = [0.95, -0.15]
-/** La table du puzzle (scene/grenier.decor.json : en 0 ; -0,25, plateau de 1,32 × 0,72), élargie du corps de Plume :
- *  Plume en fait le tour au lieu de la traverser (Jérémie, 21/12 : « gênant dans la table »). */
-const TABLE_G = { x0: -0.66 - 0.26, x1: 0.66 + 0.26, z0: -0.61 - 0.26, z1: 0.11 + 0.26 }
-function autourDeLaTable(de: [number, number], a: [number, number]): [number, number][] {
-  const T = TABLE_G
-  const coupe = (p: [number, number], q: [number, number]) => {
-    for (let k = 1; k < 20; k++) { const u = k / 20, x = p[0] + (q[0] - p[0]) * u, z = p[1] + (q[1] - p[1]) * u; if (x > T.x0 && x < T.x1 && z > T.z0 && z < T.z1) return true }
-    return false
-  }
-  if (!coupe(de, a)) return [a]
-  const coins: [number, number][] = [[T.x1 + 0.02, T.z1 + 0.02], [T.x0 - 0.02, T.z1 + 0.02], [T.x1 + 0.02, T.z0 - 0.02], [T.x0 - 0.02, T.z0 - 0.02]]
-  const long = (c: [number, number]) => Math.hypot(c[0] - de[0], c[1] - de[1]) + Math.hypot(a[0] - c[0], a[1] - c[1])
-  const bons = coins.filter((c) => !coupe(de, c) && !coupe(c, a)).sort((x, y) => long(x) - long(y))
-  return bons.length ? [bons[0], a] : [a]
+const PLUME_G: [number, number] = [0.96, -0.15]
+/** Le grenier est étroit : ses chemins autour de la table sont posés un par un, mesurés contre la table, le toit et le
+ *  bric-à-brac (sonde, 22/12). De sa place : le couloir du bout de la table, puis devant, puis là où elle ramasse. */
+const COULOIR_G: [number, number][] = [[0.97, 0.27], [0.74, 0.55]]
+const CHEMINS_G: Record<string, [number, number][]> = {
+  trappe: [...COULOIR_G, GR.trappe.en],
+  'morceau.1': [...COULOIR_G, [-0.6, 0.6], [-0.68, 0.51]],
+  'morceau.2': [],
+  'morceau.3': [...COULOIR_G, [0.1, 0.6]],
+  'morceau.4': [COULOIR_G[0], [0.82, 0.49]],
+  'morceau.5': [...COULOIR_G, [-0.3, 0.62]],
+  'morceau.6': [COULOIR_G[0], [0.83, 0.41]],
 }
-const ici2 = (): [number, number] => [plume.racine.position.x, plume.racine.position.z]
+async function allerG(ou: string): Promise<void> { if (CHEMINS_G[ou].length) await sautiller(plume, CHEMINS_G[ou].map((c) => auSol(...c)), 0.3) }
+/** Revenir à sa place, par le même chemin à l'envers. */
+async function revenirG(ou: string): Promise<void> {
+  if (CHEMINS_G[ou].length) await sautiller(plume, [...CHEMINS_G[ou].slice(0, -1).reverse(), PLUME_G].map((c) => auSol(...c)), 0.3)
+  lacets.set(plume, -Math.PI / 2)
+}
 /** Où Lola se tient : derrière la table, face à Plume (elle a posé l'enveloppe ; elle regarde). */
 const LOLA_G: [number, number] = [-0.3, -0.82]
 /** Le mot entier, tel que Plume le lit (« ri » + « viere » → « rivière »). Proposé, à relire en jeu. */
@@ -1471,15 +1475,13 @@ const motEntier = (debut: string, fin: string) => MOT_ENTIER[debut + fin] ?? deb
 async function recoller(fin: string): Promise<void> {
   const o = GR.morceau(fin)
   const d = GR.parTerre(fin).pos
-  const versMilieu = new Vector3(-d.x, 0, 0.4 - d.z).normalize()
-  await sautiller(plume, autourDeLaTable(ici2(), [d.x + versMilieu.x * 0.32, d.z + versMilieu.z * 0.32]).map((c) => auSol(...c)), 0.3)
+  await allerG(o.id)
   tourner(plume, d)
   void gens.get('plume')!.vie.jouer('pencher')
   await attendre(0.5)
   await envoler(o, dansLesAiles(), o.tour.clone(), 0.5)
   tenu = o
-  await sautiller(plume, autourDeLaTable(ici2(), PLUME_G).map((c) => auSol(...c)), 0.3)
-  lacets.set(plume, -Math.PI / 2)
+  await revenirG(o.id)
   // Les débuts de mots se lisent de près (lot CR1) ; le morceau tenu vient à côté du cadre, dans la marge de droite.
   const libres = PAIRES.filter(([f]) => !recolles.has(f)).map(([, debut]) => debut)
   void pres.ouvrir(libres.map((debut) => ({ id: `case:${debut}`, plaque: DEBUTS.get(debut)! })), {
@@ -1521,8 +1523,7 @@ async function auGrenier(): Promise<void> {
   await sautiller(plume, [auSol(seuil.p.x, seuil.p.z)], 0.4)
   const L = GR.places.lola
   await changerDeLieu('riviere.grenier', 'g-large', [GR.trappe.en[0], GR.trappe.en[1], Math.PI], [], [['lola', L.en[0], L.en[1], L.lacet]])
-  await sautiller(plume, autourDeLaTable(ici2(), PLUME_G).map((c) => auSol(...c)), 0.3)
-  lacets.set(plume, -Math.PI / 2)
+  await revenirG('trappe')
   if (etat.lieu !== 'riviere.grenier') await arriver('riviere.grenier')
   if (!joue('au-grenier')) { jouer('au-grenier'); await derouler() }
   else if (B('lola').racine.position.distanceTo(auSol(...LOLA_G)) > 0.1) await sautiller(B('lola'), [auSol(...LOLA_G)], 0.25)
@@ -1538,7 +1539,7 @@ async function auGrenier(): Promise<void> {
   }
   // Redescendre : devant la porte du moulin. Lola retourne à la lucarne si le plan n'est pas fini.
   if (etat.enCours) etat = leave(H, etat, ctx)
-  await sautiller(plume, [auSol(...GR.trappe.en)], 0.3)
+  await allerG('trappe')
   await changerDeLieu('riviere.rive-ouest', 'carrefour', [seuil.p.x, seuil.p.z, seuil.lacet])
   lolaALaLucarne(!joue('plan-recolle'))
   if (joue('plan-recolle')) { void gens.get('lola')!.vie.jouer('hourra'); M('plan-ouest').racine.visible = false }
@@ -1546,6 +1547,8 @@ async function auGrenier(): Promise<void> {
 }
 /** La passe : Plume déroule le vieux plan entre les deux voisins et propose (trois étiquettes) ; le moteur juge. */
 async function proposerLaPasse(): Promise<void> {
+  // Le plan est posé un peu devant Augustin : à sa place habituelle, son pied était dessus.
+  M('plan-ouest').position.set(PLACES.plan[0] + 0.2, hauteur(PLACES.plan[0] + 0.2, PLACES.plan[1] + 0.3) + 0.01, PLACES.plan[1] + 0.3)
   jouer('proposer-la-passe')
   await derouler()
   planterEtiquettes({ groupe: ouest, sol: (x, z) => Math.max(0, hauteur(x, z)), en: [-7.25, 3.95], pas: [0.38, 0.02], regard: [-6.87, 2.1, 9] })   // de face : on les lit de près, sans que l'une cache l'autre

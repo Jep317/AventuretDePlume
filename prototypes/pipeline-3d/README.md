@@ -334,6 +334,16 @@ quai, castors autour des huttes) ; les « hors champ » profonds (Lucien dans sa
 voient pas mais disent une place fausse. *Ce qui a coûté* : savoir ce qui est « vu » (le rayon depuis la caméra, le
 solide qui se cache lui-même) et faire rejouer à chaque robot un état où les voisins sont figés.
 
+**Les dix dernières grosses traversées visibles (22/12), et ce qu'elles apprennent** :
+- *Une ouverture où l'on entre est un vrai creux.* La bouche des grottes était bouchée par deux œufs noirs pleins :
+  Mamie Bérénice sortait à travers (64 cm). C'est maintenant une coque vue du dedans (`o.coque`, faces retournées),
+  le terrain y est noir, rien n'y est semé, et le personnage s'assombrit en s'enfonçant (`ombrer`, grottes-jeu.ts).
+- *Une pièce basse se règle sur la tête, pas sur les pieds.* Au grenier, l'oreille de Plume passait dans la pente du
+  toit : toit relevé de 30 cm, table rétrécie, un chemin par morceau de plan (`CHEMINS_G`, pont.ts) et des sauts bas.
+- *Compter 60 cm de chaque côté de Plume* (ses ailes s'ouvrent en sautant) : à bord d'un bateau, la mettre du côté du
+  large ; descendre d'un ponton par son bout ; faire glisser un bateau en biais, pas au ras des pieux.
+- *Un objet posé au sol (plan, corde) a sa place à lui* : personne ne s'arrête dessus.
+
 ## 7. Mettre un personnage dans un tableau du jeu
 
 ```ts

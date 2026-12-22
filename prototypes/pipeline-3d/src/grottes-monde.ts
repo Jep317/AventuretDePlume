@@ -13,8 +13,8 @@ import { lireFarces, monterFarces, type Farces } from './farces'
 import { Accompagne, Penombre } from './penombre'
 import { nature as details } from './details'
 import { hexton } from './matieres'
-import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
-import { BOUCHE_Z, CHEMIN, CHEMINS, NICHE, aZ, auSol, le_long, surParoi, RIVIERE_Y, RUISSEAU, SOMMET, SORTIE, cheminCorde, corde, galerie, hauteur, pres, riviereX, teinte } from './grottes-relief'
+import { bosquet, rochers, semer as semerPartout, surMaillage, terrain, touffes } from './relief'
+import { BOUCHE_Z, CHEMIN, CHEMINS, NICHE, aZ, auSol, le_long, surParoi, RIVIERE_Y, RUISSEAU, SOMMET, SORTIE, cheminCorde, corde, galerie, hauteur, dansLaGorge, pres, riviereX, teinte } from './grottes-relief'
 import { monterSalleCristaux, type SalleCristaux } from './salle-cristaux'
 import { OUVERTURE, monterSallePeinte, type SallePeinte } from './salle-peinte'
 import type { Rendu } from './rendu'
@@ -38,6 +38,8 @@ export interface MondeEntree {
 
 /** L'entrée : `M` un meuble du décor par son id ; tout ce qui est posé ici va dans le groupe rendu. */
 export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
+  /** Semer, mais rien dans la bouche : c'est un creux noir qu'on voit du dedans. */
+  const semer: typeof semerPartout = (...a) => semerPartout(...a).filter(([x, z]) => !dansLaGorge(x, z))
   const groupe = new Group()
   groupe.name = 'grottes.entree'
   const FIN = { x0: -36, x1: 40, z0: -40, z1: 32, pas: 0.45 }, LARGE = { x0: -300, x1: 300, z0: -300, z1: 200, pas: 5, trou: [-35, 39, -39, 31] as [number, number, number, number] }

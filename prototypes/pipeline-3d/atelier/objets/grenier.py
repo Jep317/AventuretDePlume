@@ -84,15 +84,19 @@ def decrire():
     ch = K['charpente']
     o.forme(Bo('faitiere', None, V(0, FAITE - 0.06, 0), V(0.06, 0.07, DZ), couleur=ch))
     for s in (-1, 1):
+        # la panne, plaquée sous les voliges et penchée comme elles : on ne s'y cogne pas la tête
         y = (JAMBETTE + FAITE) / 2
-        o.forme(Bo(f'panne{s}', None, V(s * (-pan(y)) * 0.98, y - 0.02, 0), V(0.05, 0.06, DZ), couleur=ch))
+        o.forme(Bo(f'panne{s}', None, V(s * (-pan(y)), y - 0.015, 0), V(0.05, 0.03, DZ), R=Rz(-s * ang), couleur=ch))
     yentrait = 1.28
     for k, z in enumerate((-1.55, 0.0, 1.55)):
         xe = -pan(yentrait)
         o.forme(Bo(f'entrait{k}', None, V(0, yentrait, z), V(xe, 0.055, 0.06), couleur=ch))
         o.forme(Bo(f'poincon{k}', None, V(0, (yentrait + FAITE) / 2, z), V(0.05, (FAITE - yentrait) / 2, 0.05), couleur=ch))
         for s in (-1, 1):
-            o.forme(Bo(f'arbaletrier{k}{s}', None, V(s * cx, cy - 0.03, z), V(lpan, 0.05, 0.055), R=Rz(-s * ang), couleur=ch * 0.95))
+            # La ferme du milieu s'arrête à la panne : plus bas, l'arbalétrier serait à hauteur de tête de chaque côté de la table.
+            y0 = (JAMBETTE + FAITE) / 2 if k == 1 else JAMBETTE
+            xa = -pan(y0)
+            o.forme(Bo(f'arbaletrier{k}{s}', None, V(s * xa / 2, (y0 + FAITE) / 2 - 0.03, z), V(np.hypot(xa, FAITE - y0) / 2, 0.05, 0.055), R=Rz(-s * ang), couleur=ch * 0.95))
     # des sacs de farine, une caisse, une vieille malle (le long des petits murs)
     for k, (x, z, y) in enumerate(((1.35, 1.6, 0.16), (1.25, 1.2, 0.16), (1.32, 1.4, 0.45), (1.4, -1.6, 0.16))):
         o.forme(E(f'sac{k}', None, V(x, y, z), V(0.17, 0.16, 0.14), couleur=K['sac'] if k % 2 else K['sac2'], maille=0.35))

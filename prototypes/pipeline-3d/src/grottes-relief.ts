@@ -70,8 +70,11 @@ export function hauteur(x: number, z: number): number {
   if (dr < 9) y = Math.min(y, RIVIERE_Y - 0.6 + 0.15 * dr * dr)
   return y
 }
+/** Le creux de la bouche (atelier/objets/grottes_bouche.py) : son sol est noir, rien n'y pousse. */
+export const dansLaGorge = (x: number, z: number): boolean => z < BOUCHE_Z - 0.05 && z > BOUCHE_Z - 2.4 && Math.abs(x) < (z > BOUCHE_Z - 0.7 ? 0.8 : 1.1)
 /** Les couleurs du terrain (charte des matières, README § 9 : nappes douces prises dans la palette). */
 export function teinte(x: number, y: number, z: number, p: number, b: number): Color {
+  if (dansLaGorge(x, z)) return new Color('#050507')          // le sol de la gorge, dans la bouche : noir
   const [dr] = pres(RUISSEAU, x, z)
   const large = bruit(x + 40, z - 13, 7)                                                 // de grandes taches (7 m)
   if (dr < 0.45 && x > 2.2) return nappe('pierre', b, 1.6, 2.4)                          // les galets du ruisseau

@@ -14,7 +14,7 @@
    "id": "table",
    "objet": "grenier_table",
    "en": [
-    0,
+    -0.08,
     -0.25
    ]
   },
@@ -31,7 +31,7 @@
    "id": "enveloppe",
    "objet": "grenier_enveloppe",
    "en": [
-    0.54,
+    0.435,
     -0.32
    ],
    "y": 0.3,
@@ -59,10 +59,10 @@
    "id": "morceau.3",
    "objet": "grenier_morceau3",
    "en": [
-    -0.85,
-    -0.6
+    -0.2,
+    0.4
    ],
-   "lacet": 2.6
+   "lacet": 0.35
   },
   {
    "id": "morceau.4",
@@ -122,7 +122,7 @@
     -1.66,
     -2.165
    ],
-   "y": 0.3
+   "y": 0.6
   },
   {
    "objet": "grenier_toile_toit",
@@ -130,7 +130,7 @@
     1.66,
     -2.165
    ],
-   "y": 0.3,
+   "y": 0.6,
    "lacet": 3.1416
   },
   {
@@ -139,7 +139,7 @@
     0,
     -2.165
    ],
-   "y": 1.6
+   "y": 1.9
   },
   {
    "objet": "grenier_toile",
@@ -185,7 +185,7 @@
     0.0,
     -0.75
    ],
-   "y": 1.62
+   "y": 1.92
   },
   {
    "id": "chauve-souris.aile.g",
@@ -211,8 +211,8 @@
    "id": "cheval",
    "objet": "grenier_cheval",
    "en": [
-    -1.12,
-    0.62
+    -1.16,
+    0.72
    ],
    "lacet": 0.7
   },
@@ -248,8 +248,8 @@
    "id": "sac",
    "objet": "grenier_sac",
    "en": [
-    1.3,
-    -0.5
+    1.42,
+    -0.62
    ],
    "lacet": 0.4
   },
@@ -275,8 +275,8 @@
    "id": "cube.1",
    "objet": "grenier_cube",
    "en": [
-    1.22,
-    0.05
+    1.47,
+    0.12
    ],
    "lacet": 0.1
   },
@@ -284,8 +284,8 @@
    "id": "cube.2",
    "objet": "grenier_cube",
    "en": [
-    1.22,
-    0.05
+    1.47,
+    0.12
    ],
    "y": 0.07,
    "lacet": 0.5
@@ -294,8 +294,8 @@
    "id": "cube.3",
    "objet": "grenier_cube",
    "en": [
-    1.22,
-    0.05
+    1.47,
+    0.12
    ],
    "y": 0.14,
    "lacet": 1.2
@@ -304,8 +304,8 @@
    "id": "cube.4",
    "objet": "grenier_cube",
    "en": [
-    1.22,
-    0.05
+    1.47,
+    0.12
    ],
    "y": 0.21,
    "lacet": 2.0
