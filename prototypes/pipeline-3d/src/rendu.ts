@@ -9,6 +9,7 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Tableau } from './tableau'
 import { voirPlume, type VuePlume } from './cadrage'
+import { mettreTenue, tenueDe } from './vestiaire'
 import { sonder } from './sonde'
 import { imageDuHeros } from './heros'
 
@@ -93,6 +94,7 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
       p.peau.material = new MeshStandardMaterial({ map: await image(imageDuHeros(p.fiche.id) ?? png(`${id}/${p.fiche.images['']}`)), roughness: 0.82 })
       p.peau.castShadow = p.peau.receiveShadow = true
       monde.add(p.racine)
+      await mettreTenue(p, tenueDe(p.fiche.id), image)          // ce que l'enfant a mis au vestiaire (src/vestiaire.ts)
     }
     for (const o of T.peaux) {
       o.mesh.material = new MeshStandardMaterial({ map: await image(png(`objets/${o.fiche.images['']}`)), roughness: 0.78 })

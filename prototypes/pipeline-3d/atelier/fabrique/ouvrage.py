@@ -351,6 +351,12 @@ class Piece(Ouvrage):
 
     souple = Personnage.souple
 
+    def tasser(self, prend, dans, marge=0.004):
+        """Ce que la pièce recouvre et qui dépasserait (les plumes ébouriffées sous un pull, les doigts de pied dans
+        une botte) : les points de peau des formes `prend` du personnage (noms) sont ramenés à `marge` sous la surface
+        des formes `dans` de la pièce, tant qu'elle est portée. Le corps n'est pas changé : il revient quand on l'ôte."""
+        self.info.setdefault('tasse', []).append(dict(prend=[self.pour.part(n) for n in prend], dans=list(dans), marge=marge))
+
 
 class Objet(Ouvrage):
     """Un objet ou un meuble : des formes, des prises pour les mains, des appuis pour poser."""

@@ -2908,6 +2908,43 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Un seul ordre pour le toucher* (`tournee.ts`) : la bête elle-même, puis ce qui est utile, puis une farce, puis la zone large de la bête. Une farce rend la main (`ouFarce` → null) dès que la navigation prend le doigt.
 - *Relances* : une seule façon (`relance.ts`), le grenier y est passé.
 
+### Le vrai vestiaire du jeu, en 3D (22/12, demande de Jérémie) : un objet du jeu = une pièce de l'atelier
+
+Ce qu'on équipe dans le vestiaire du jeu se voit dans l'aventure 3D. La page lit la sauvegarde sans jamais l'écrire
+(`src/vestiaire.ts`) et charge les modèles à côté d'elle (`vestiaire/<perso>/`). Un objet pas encore fait en 3D est ignoré.
+
+**Ajouter un objet** : `atelier/pieces/vestiaire/<id du jeu>.py`, avec `COULEURS` (celles du jeu, dans l'ordre : la première est
+celle de départ) et `decrire(p, c)`. Regarder d'abord son dessin dans `src/data/wardrobe.tsx` (ou `src/data/items/`) : c'est lui
+qu'on refait en volume. Puis `outils/essai-vestiaire.sh fabriquer`, `planche`, `mouvements`. `outils/vestiaire.ts` vérifie ids,
+couleurs, teintes et emplacements contre le jeu.
+
+**La règle de Jérémie** : un objet ne change jamais une partie du corps. Il est posé dessus. Quand le corps dépasserait :
+`plie` couche un os tant que la pièce est portée (`coucher` : les aigrettes sous un chapeau) ; `tasser` ramène la peau couverte
+sous la pièce (plumes sous un pull, doigts dans une botte). Tout revient quand on l'ôte.
+
+**Ce qui sert à tous** (`pieces/vestiaire/_jeu.py`) : `assise` (où se pose un chapeau), `coucher`, `anneau`, `bretelle`,
+`pied_chausse`, `etoile`, `nuance` ; `lunettes.decrire(…, verre=…)`, `sacoche.sangle(…)`, `sac_dos.decrire(…)`.
+
+**Leçons** :
+- Des bouts qui ne se touchent pas : `plusieurs=True`, sinon la fabrique ne garde que le plus gros.
+- Un drap (cape) se fait en lés : des boudins plats (`plat`, `face`) plus larges que l'écart entre eux. Un quadrillage de boudins ronds
+  donne un grillage et coûte quatre fois plus cher.
+- La tige d'une chaussure va sur l'os `shin`, pas sur `foot` : sinon elle entre dans la cuisse dès que Plume plie les genoux.
+- Une sangle en travers du dos ne doit pas lire la tête (`tete=False`), sinon elle s'écarte du corps.
+- Toléré, vu à l'image : basket contre cuisse au plus bas de « accroupir » (0,6 cm), pan d'écharpe contre le ventre dans « incliner » (0,4 cm).
+- Le contrôle d'une pièce n'a pas besoin de la mesure des articulations : `outils/personnage.ts … --bref` (40 s au lieu de 2 min).
+- Un bord de chapeau qui se relève ou une visière tout autour : `bord_large` ; un serre-tête posé sur la tête : `serre_tete` ; une monture
+  d'une autre forme : `lunettes.decrire(…, contour=…)`. Un masque se tisse en pastilles posées sur le visage (disques clairs compris), bordées d'un ourlet.
+- Ce qui pend de la tête devant le buste (barbe) : l'os a la tête pour parent, mais `souple(…, parent='chest')`, car c'est dans le repère de `parent`
+  que les volumes à éviter sont lus. La barbe tassée contre le buste tête baissée reste comptée comme une traversée : regardée, elle ne se voit pas.
+- Ce qui pend et l'habit dessous : le jeu mesure de combien l'habit porté dépasse du corps près de chaque morceau souple et l'en écarte
+  d'autant (`epaissir`, src/personnage.ts). Rien à écrire dans la pièce. Reste : pan d'écharpe contre la bouée dans « incliner » (1,3 cm, non visible),
+  col de la doudoune entre la barbe et le menton quand Plume dit oui.
+- Un vide caché entre deux épaisseurs tache l'image : remplir (armure : la plaque est pleine jusqu'à la cuirasse) ; peindre selon la place plutôt que selon la forme.
+- Aides des lots B et D dans `_jeu.py` : `manteau`, `coque`, `ligne`, `les`, `tombe`, `tasse_flancs` ; `Nappe`, `habit_ouvert`, `sous_habit`, `ceinture`,
+  `bandeau_tete`, `lune`, `etoile_relief`. Branche et nid : une moitié par patte, le squelette n'a pas d'os au sol commun.
+
+
 **Les arbres noueux partout, et Pépin dans la forêt (22 décembre, matin)**. Jérémie : « Les arbres sont les noueux
 partout », « Pépin très bien ».
 - *Arbres* : ce que la réunion avait laissé : la forêt des Murmures, l'alpage et l'observatoire répétaient un seul arbre
@@ -2929,6 +2966,12 @@ partout », « Pépin très bien ».
 - Le sentier de crête alpage ↔ observatoire est gardé.
 - Les bêtes de Gisèle sont des brebis (longue-vue de la halte et nouvelles de Margot corrigées ; l'id de connaissance `chevres.a-l-abri` est gardé pour ne pas casser les parties). Les pages qui embarquent le moteur seront reconstruites à la réunion dans ★.
 - Piège du robot : la caméra glisse encore vers la vue large quand il cherche une sortie ; il attend maintenant jusqu'à 4 s qu'elle entre dans l'image avant de conclure.
+- `epouse=True` près de l'aisselle ou loin du corps suit l'aile et étire la pièce : là, rester rigide sur `chest` ou `shin` (`cercle`, `harnais`).
+- Une tige de botte est un cylindre à fond plat (`tige`), pas un boudin : sinon un dôme dépasse du bord. Pompon et lacets d'une chaussure basse
+  vont vers la pointe, sinon ils touchent la cuisse accroupie.
+- Pour animer plus tard : `butterfly` a les os aileL / aileR, `jetpack` flammeL / flammeR.
+- **Bilan (22/12)** : 76 objets en une matinée, en quatre lots parallèles. Généralisé : bords de chapeau, serre-tête, manteaux, harnais, chaussures, ce qui
+  pend par-dessus un habit. Resté propre à l'objet : la barbe, le masque de super-héros. Le plus coûteux : les draps et les masques posés sur la peau.
 
 ### La descente en luge (22/12, Jérémie : « on tente la luge », « ça doit être joli aussi à faire »)
 

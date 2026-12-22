@@ -517,6 +517,12 @@ def renseignements(o):
         r['taille'] = round(float(max(p.c[1] + p.r[1] for p in o.parts('tete') if p.k == 'e')), 4)
     if o.genre == 'piece':
         r['pour'], r['emplacement'] = o.pour.id, o.emplacement
+        if 'couleurs' in i:
+            r['couleurs'] = i['couleurs']
+        if 'tasse' in i:
+            r['tasse'] = [dict(prend=[q.volume() for q in t['prend']], dans=[q.volume() for q in t['dans']], marge=t['marge']) for t in i['tasse']]
+        if 'plie' in i:
+            r['plie'] = [dict(os=x['os'], axe=L(x['axe']), angle=round(float(x['angle']), 4)) for x in i['plie']]
         r['osEnPlus'] = {nom: dict(tete=L(b['tete']), bout=L(b['bout']), parent=b['parent']) for nom, b in o.bones.items() if nom not in o.pour.bones}
     if o.genre == 'objet':
         r['prises'], r['appuis'], r['pose'] = i['prises'], i['appuis'], i['pose']

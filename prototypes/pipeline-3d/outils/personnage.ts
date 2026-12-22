@@ -8,7 +8,8 @@
 //      contrôle du tableau qui juge.
 // Pour 1 et 2 : ce qui se traverse sur la peau (src/controle.ts). Les pliures sont rapportées à part.
 //
-// Usage : npx tsx outils/personnage.ts barnabe [piece1,piece2 | aucune] [--detail]
+// Usage : npx tsx outils/personnage.ts barnabe [piece1,piece2 | aucune] [--detail] [--bref]
+//         --bref : sans la mesure 3 (le verdict suffit pour une pièce du vestiaire) ; rien n'est écrit
 //         -> écrit modele/<nom>/<nom>.essai.json ; sort avec le code 1 s'il reste un défaut en 1 ou 2.
 import { writeFileSync } from 'node:fs'
 import { Vector3 } from 'three'
@@ -19,6 +20,7 @@ import { disque, racine } from './ressources'
 const nom = process.argv[2]
 if (!nom) throw new Error('usage : npx tsx outils/personnage.ts <personnage> [pièces]')
 const DETAIL = process.argv.includes('--detail')
+const BREF = process.argv.includes('--bref')
 // Sans précision, il porte sa tenue d'habitude (fiche.tenue). Une autre pièce du vestiaire s'essaie en
 // la nommant : « personnage.ts barnabe casquette,echarpe » ; « aucune » pour le corps nu.
 const tenue = ((await disque.fiche(`${nom}/${nom}.json`)) as { tenue?: string[] }).tenue ?? []
@@ -89,10 +91,10 @@ jouer('regard au bout de sa course', 2, (t) => {
   b.yeux(new Vector3(3 * H * Math.sin(t * Math.PI), H * (0.8 + 2 * Math.sin(t * 2 * Math.PI)), H))
   b.pendre()
 })
-console.log('\n── 3. Les articulations, une par une depuis le repos : jusqu\'où chacune reste propre ──')
+if (!BREF) console.log('\n── 3. Les articulations, une par une depuis le repos : jusqu\'où chacune reste propre ──')
 const mesures: { os: string; axe: string; de: number; a: number; propreDe: number; propreA: number; bute: string }[] = []
 const PAS = 40
-for (const a of b.fiche.amplitudes) {
+for (const a of BREF ? [] : b.fiche.amplitudes) {
   const axe = new Vector3(...a.axe)
   const quel = Math.abs(a.axe[0]) > 0.9 ? 'x' : Math.abs(a.axe[1]) > 0.9 ? 'y' : Math.abs(a.axe[2]) > 0.9 ? 'z' : 'charnière'
   const jusque = (bout: number): [number, string] => {
@@ -119,5 +121,6 @@ const mauvais = lignes.filter((l) => !l.propre)
 console.log(`\n${lignes.length - mauvais.length} essais propres sur ${lignes.length} (mouvements et visage).`)
 // Le relevé gardé est celui de la tenue d'habitude ; l'essai d'une autre pièce a le sien, à côté.
 const suffixe = choix.join() === tenue.join() ? '' : '.' + (choix.join('+') || 'aucune')
-writeFileSync(racine(`modele/${nom}/${nom}.essai${suffixe}.json`), JSON.stringify({ personnage: nom, pieces: choix, points: controle.points, jointes: controle.jointes, lignes, articulations: mesures }, null, 1) + '\n')
+// (les objets du vestiaire du jeu, « vestiaire/beanie », se combinent : rien n'est gardé, le verdict suffit)
+if (!BREF && !choix.some((c) => c.includes('/'))) writeFileSync(racine(`modele/${nom}/${nom}.essai${suffixe}.json`), JSON.stringify({ personnage: nom, pieces: choix, points: controle.points, jointes: controle.jointes, lignes, articulations: mesures }, null, 1) + '\n')
 process.exit(mauvais.length ? 1 : 0)
