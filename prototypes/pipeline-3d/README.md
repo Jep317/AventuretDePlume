@@ -2924,8 +2924,8 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
   veut `setuptools<81`.
 - *Un bout en trop à la fin d'un son* (22/12) : Chatterbox ajoute souvent, après la phrase et un blanc, une répétition
   (« Je t’aide un peu » deux fois) ou un marmonnement : plus de 80 sons sur 757. `outils/voix/bouts.py` le trouve en
-  comparant les mots entendus, avec leurs instants, au texte ; `fabriquer.py` le coupe désormais à la source. Pour des
-  sons faits autrement : `python outils/voix/couper-bouts.py <dossier>` (garde les originaux avec `--garder`), à lancer
+  comparant les mots entendus, avec leurs instants, au texte ; `fabriquer.py` le coupe désormais à la source. Il en rate
+  parfois un : après toute fabrication, `python outils/voix/couper-bouts.py <dossier>` (garde les originaux avec `--garder`), à lancer
   avant de les donner. Il ne voit pas une répétition collée, sans blanc.
 - *Une voix plate* (Firmin, 22/12) : la cause est la référence, pas le réglage. Chatterbox recopie la mélodie de
   l'extrait ; monter `exaggeration` sur un extrait plat ne change presque rien. `references-vives.py` fabrique un extrait
