@@ -43,7 +43,7 @@ const PLACES: Place[] = [
   { couche: 'back', os: 'chest', de: [100, 132], a: [0, 0.44], ech: [0.0036, 0.0036], marge: -0.21, plat: true },
   { couche: 'body', os: 'chest', de: [100, 130], a: [0, 0.535], ech: [0.0038, 0.0044], marge: 0.016 },
   { couche: 'neck', os: 'chest', de: [100, 132], a: [0, 0.535], ech: [0.0036, 0.0036], marge: 0.034 },
-  { couche: 'eyes', os: 'head', de: [100, 96], a: [0, 0.706], ech: [0.0034, 0.0034], marge: 0.026 },
+  { couche: 'eyes', os: 'head', de: [100, 96], a: [0, 0.706], ech: [0.0034, 0.0034], marge: 0.036 },
   { couche: 'head', os: 'head', de: [100, 54], a: [0, 0.88], ech: [0.0037, 0.0037], marge: 0.026 },
   { couche: 'feet', os: 'footL', de: [126, 218], a: [0.092, 0.0], ech: [0.0036, 0.0036], marge: 0.13, plat: true, cote: 1 },
   { couche: 'feet', os: 'footR', de: [74, 218], a: [-0.092, 0.0], ech: [0.0036, 0.0036], marge: 0.13, plat: true, cote: -1 },
@@ -52,6 +52,8 @@ const PLACES: Place[] = [
 const BARBE: Place = { couche: 'body', os: 'head', de: [100, 124], a: [0, 0.6], ech: [0.0037, 0.0037], marge: 0.03 }
 const estBarbe = (c: string) => c.startsWith('beard:')
 const VISAGE = 'M100 70 Q84 56 68 60 Q40 66 40 96 Q42 124 70 130 Q88 132 100 124 Q112 132 130 130 Q158 124 160 96 Q160 66 132 60 Q116 56 100 70 Z'
+/** Le cou, sur le dessin : un habit s'arrête là (les coques de Boulon montent jusqu'au front, sous le visage du dessin). */
+const COU = 118
 const VUE = { x: -30, y: -50, l: 260, h: 300 }
 const images = new Map<string, Promise<CanvasTexture | null>>()
 
@@ -65,8 +67,9 @@ function peindre(couche: Couche, cles: string[], qui: CompanionId): Promise<Canv
       flushSync(() => racine.render(
         <svg xmlns="http://www.w3.org/2000/svg" viewBox={`${VUE.x} ${VUE.y} ${VUE.l} ${VUE.h}`} width={VUE.l * 2} height={VUE.h * 2}>
           <defs><clipPath id="corps3d"><ellipse cx="100" cy="132" rx="64" ry="78" /></clipPath>
-            <mask id="visage3d"><rect x="-50" y="-60" width="300" height="320" fill="#fff" /><path d={VISAGE} fill="#000" /></mask></defs>
-          <g id="dessin" mask={cles.some(estBarbe) ? 'url(#visage3d)' : undefined}>{renderLayer(couche, cles, 'url(#corps3d)', qui)}</g>
+            <mask id="visage3d"><rect x="-50" y="-60" width="300" height="320" fill="#fff" /><path d={VISAGE} fill="#000" /></mask>
+            <clipPath id="sousCou3d"><rect x="-50" y={COU} width="300" height="300" /></clipPath></defs>
+          <g id="dessin" mask={cles.some(estBarbe) ? 'url(#visage3d)' : undefined} clipPath={couche === 'body' && !cles.some(estBarbe) ? 'url(#sousCou3d)' : undefined}>{renderLayer(couche, cles, 'url(#corps3d)', qui)}</g>
         </svg>,
       ))
       const vide = !ici.querySelector('#dessin')?.childElementCount || !ici.querySelector('#dessin path, #dessin ellipse, #dessin circle, #dessin rect, #dessin line, #dessin polygon')
@@ -110,8 +113,11 @@ function piece(p: Place, t: CanvasTexture): Mesh {
 }
 
 type Rayon = Record<string, { couleurs: string[]; de: string }>
-/** Les objets retaillés pour une mascotte passent devant ceux de Plume (même gabarit) : les chaussures de Caramel. */
-const RETAILLES: Partial<Record<CompanionId, string>> = { rabbit: 'caramel' }
+/**
+ * Les objets retaillés pour une mascotte passent devant ceux de Plume (même gabarit) : la barbe de celles à museau, qui
+ * suit leur menton quand elles parlent, et les chaussures de Caramel. La même liste que prototypes/pipeline-3d/src/vestiaire.ts.
+ */
+const RETAILLES: Partial<Record<CompanionId, string>> = { dragon: 'pistache', robot: 'boulon', dino: 'gribouille', fox: 'roussette', rabbit: 'caramel', unicorn: 'paillette' }
 const rayons = new Map<string, Promise<Rayon>>()
 function rayon(de: string): Promise<Rayon> {
   let r = rayons.get(de)

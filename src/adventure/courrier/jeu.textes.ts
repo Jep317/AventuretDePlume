@@ -1,7 +1,7 @@
 import type { Replique } from './fiches'
 
 /**
- * Ce qui se dit pendant une journée de courrier. PROPOSÉ par Claude le 22/12, à relire par Jérémie.
+ * Ce qui se dit pendant une journée de courrier. Écrit par Claude, validé par Jérémie le 22/12.
  * Personne ne dit à qui est une lettre, ni ne répète ce qu'elle raconte avant qu'elle soit remise : c'est ce que l'enfant lit.
  */
 const dit = (qui: string, texte: string, nom: NonNullable<Replique['emotion']>['nom'], force: 1 | 2 | 3 = 1): Replique => ({ qui, texte, emotion: { nom, force } })

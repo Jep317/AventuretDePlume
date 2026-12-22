@@ -6,8 +6,8 @@ from fabrique.base import SIDES, C, E, V, Yu, Zf, euler
 from personnages.mascotte import bras, chaussons, finir, gabarit, museau, queue, tete, ventre_clair, yeux
 
 
-def decrire(vrai=True):
-    g = gabarit('roussette', 'Roussette', vrai, body='#EE8A3E', dark='#C9682A', cream='#FFF3E2', paw='#5A3A2A', nose='#3A2A22',
+def decrire(vrai=True, jeu=None):
+    g = gabarit('roussette', 'Roussette', vrai, jeu, body='#EE8A3E', dark='#C9682A', cream='#FFF3E2', paw='#5A3A2A', nose='#3A2A22',
                 blanc='#FFFDF6', iris='#C77D1A', irisLight='#EDAE4A', pupil='#22160F', cheek='#F7A4A0', bouche='#8A3B2A')
     p, K, on = g.p, g.K, g.on
     ventre_clair(g, lambda P: np.tile(K['body'], (len(P), 1)), K['cream'], largeur=0.15, haut=0.21, y=0.01)
@@ -33,7 +33,7 @@ def decrire(vrai=True):
     # La queue : fine au départ, très touffue, son bout blanc à part pour une limite nette.
     p.morceau('boutQueue', tris=900, planche=0)
     pts = queue(g, [(0, 0, 0), (0.09, -0.06, -0.085), (0.185, -0.01, -0.155), (0.225, 0.09, -0.155)], [0.05, 0.075, 0.1, 0.082], K['body'])
-    p.forme(C('queueBout', 'tail', pts[-1] + V(0.004, 0.035, 0), pts[-1] + V(-0.006, 0.12, 0), 0.081, 0.012, couleur=K['cream']), 'boutQueue')
+    p.forme(C('queueBout', 'queue3' if g.jeu else 'tail', pts[-1] + V(0.004, 0.035, 0), pts[-1] + V(-0.006, 0.12, 0), 0.081, 0.012, couleur=K['cream']), 'boutQueue')
     yeux(g, sourcil=K['dark'], paupiere=K['body'], joue=K['cream'], tour=K['dark'])
     MU = museau(g, K['cream'], K['bouche'], r=(0.078, 0.052, 0.082))
     if vrai:

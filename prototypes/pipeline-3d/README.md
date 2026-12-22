@@ -21,7 +21,7 @@ l'allègement des modèles : [POIDS.md](POIDS.md).
 ## Installer
 
 ```sh
-python3 -m venv ~/bpyenv && ~/bpyenv/bin/pip install bpy==5.3.1 numpy pillow   # Blender sans écran (Python 3.13)
+python3 -m venv ~/bpyenv && ~/bpyenv/bin/pip install bpy==5.3.1 numpy pillow scikit-image   # Blender sans écran (Python 3.13)
 npm install                                                                    # three.js, vite, tsx
 ```
 
@@ -3748,7 +3748,7 @@ personnage s'il passe près de l'axe pieds-tête (rayon tiré de sa taille). Bra
 (Margot posée). Le Capitaine touché pendant ou juste après avoir piqué du nez se défend (`APRES_SOMME`,
 `Vivant.depuisGag`). Robot : `outils/jouer-droles.cjs`. Les répliques sont dans `outils/voix/repliques.ts`.
 **Les mascottes dans le jeu, la carte et la maison en 3D (22/12, essai)** : les huit compagnons passent par la chaîne
-(`atelier/personnages/mascotte.py`, base commune), sont allégés par `outils/compagnons.ts` et rangés dans `public/trois/`.
+(`atelier/personnages/jeu.py`, modèles `<nom>_jeu`), sont allégés par `outils/compagnons.ts` et rangés dans `public/trois/`.
 Le jeu les joue avec `src/trois/` : `acteur.ts` (un personnage vivant), `numeros.ts` (les gestes), `maison/` (décor,
 lieux, théâtre, actions).
 - *Généralisé* : une `Pose` en langage de dessin animé (écrasé, étiré, salto, joues gonflées) au-dessus du squelette ;
@@ -3875,6 +3875,27 @@ beard <nom>`, puis `outils/vestiaire.ts apercus/prologue <nom>` ; liste `RETAILL
 
 **Reste** : les mascottes du jeu des exercices (`public/trois`) ont leurs propres modèles (158bvb 8c0f1db, avec leurs
 teintes) et gardent l'ancien visage.
+
+- **La base rongeur (17 personnages : souris, loirs, mulots, écureuils, chèvres, taupe, hérisson, marmotte ; essai du 22/12, validé par Jérémie et mis dans le jeu le même jour)** : `rongeur(…, bouche=dict(…))` ; `vrai=False` redonne l'ancien trait peint. Un personnage ne règle que ses écarts (`bouche=dict(y, largeur, voile, levre…)`, voir Bérénice). Planche d'images, toutes les émotions d'un coup : `outils/planche-visages.cjs`. La page avant / après (`PAGES=comparer-visages npx vite build`) compare `modele/<nom>` à un modèle d'essai `modele/<nom>vrai` (retirés une fois validés). Après une refabrication : `outils/peau-de-nuit.py` (Bérénice) et `outils/portraits.cjs` (portraits des aides).
+  - Petites têtes : `Bouche(echelle=…)` (la tête de Barnabé vaut 1) met à l'échelle les épaisseurs en mètres ; sans elle, la bouche d'un bébé mulot se remplit.
+  - `net=True` : l'intérieur de la bouche se déplie à part de la peau (sinon une tache sombre à la commissure : deux bouts de peau sur la même image). `p.depliage = 66` évite le même défaut ailleurs (oreilles de Chevrette).
+  - `pointu=1` : en dessous, une ride verticale se creuse sous chaque coin de la bouche.
+  - `p.raides = dict(truffe=…)` : les retouches ne déforment pas la truffe, trop proche de la bouche sur un petit museau.
+  - Le regard TRISTE : `paupiere=dict(peine=(nez, tempe))`, l'inverse de `fronce`, expression `peine=0..1`. Des paupières simplement baissées font un air endormi ou moqueur.
+  - Deux incisives : `dents=dict(large=0.3, fente=…)`. La confiture de Lino passe du rouge à l'abricot : près d'une bouche ouverte, le rouge ressemble à une blessure.
+  - Un sourcil relevé (`sourcil_haut`) doit aussi reculer (le front est rond), sinon il se détache et disparaît (l'ancien Lino n'en avait qu'un).
+
+**Le jeu des exercices** (22/12 au soir) : Plume et les sept mascottes de `public/trois` y ont les mêmes visages. Une seule
+description par mascotte, celle de l'aventure : `personnages/jeu.py` y ajoute ses trois autres couleurs et les os des gestes
+drôles (`g.jeu` : `queue2`, `queue3`, `oreille2`, `antenne`, `aile`), et sort un modèle à part, `<nom>_jeu`. Un visage qui
+change se refait donc deux fois : `fabriquer.py personnage <nom>`, puis `<nom>_jeu` et `npx tsx outils/compagnons.ts <nom>_jeu`.
+- `p.teinter(couleur, autre)` (ouvrage.py) : une couleur de plus. Une vraie bouche remplace les formes de la tête : sans elle
+  dans la tenue, le corps change de couleur et la tête reste de la couleur d'origine.
+- Au jeu, les ailes de Pistache sont dans son dos (elles battent) et ses bras sont nus ; dans l'aventure, elles tiennent aux bras.
+- Objets propres à une mascotte (dessins cintrés, `src/trois/tenues.tsx`) : un habit s'arrête au cou (`COU`), sinon les coques
+  de Boulon couvrent son visage ; les lunettes sont un peu plus loin de la peau, à cause des sourcils et du museau en relief.
+- Contrôles : les huit propres dans tous leurs essais ; 32 couleurs, 30 objets communs et les 154 objets propres vus en image ;
+  carte, maison, vestiaire, exercice au téléphone (navigateur d'essai, pas un vrai téléphone).
 
 ### Le courrier du jour, joué dans le village (22/12, lot 1 : les lettres à porter)
 

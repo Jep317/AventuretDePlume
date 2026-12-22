@@ -1,7 +1,7 @@
 {
  "personnage": "mila",
  "pieces": [],
- "points": 27470,
+ "points": 27217,
  "jointes": [],
  "lignes": [
   {
@@ -26,7 +26,7 @@
    "quoi": "mouvement « oui »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.005248505810528362
+   "pliure": 0.00521936482184466
   },
   {
    "quoi": "mouvement « non »",
@@ -50,7 +50,7 @@
    "quoi": "mouvement « hausser »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.006287136608155554
+   "pliure": 0.0037600293508578057
   },
   {
    "quoi": "mouvement « etirer »",
@@ -125,6 +125,12 @@
    "pliure": 0
   },
   {
+   "quoi": "expression « ravi »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
    "quoi": "expression « surpris »",
    "propre": true,
    "endroits": [],
@@ -143,6 +149,12 @@
    "pliure": 0
   },
   {
+   "quoi": "expression « peur »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
    "quoi": "expression « endormi »",
    "propre": true,
    "endroits": [],
@@ -152,7 +164,7 @@
    "quoi": "bouche grande ouverte, tête baissée",
    "propre": true,
    "endroits": [],
-   "pliure": 0.03205015650916792
+   "pliure": 0.02600762188348958
   },
   {
    "quoi": "regard au bout de sa course",
