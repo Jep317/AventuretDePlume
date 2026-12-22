@@ -34,14 +34,14 @@ function anneau(x: number, z: number, r: number, n: number, graine: number): [nu
 /** Une couronne de touffes au pied de chaque [x, z, rayon]. */
 const autour = (pieds: L, graine: number): L => pieds.flatMap(([x, z, r], k) => T(anneau(x, z, r, Math.round(10 + r * 20), graine + k), (i) => 0.4 + (i % 4) * 0.1))
 // Les pieds de la place (scene/place.decor.json) : arbres, panneau, réverbères, poteau.
-const PIEDS: L = [[-5.4, -0.9, 0.35], [-5.4, 2.2, 0.35], [6.6, 3.6, 0.35], [-5.6, -3.6, 0.3], [-2.05, -3.55, 0.12], [4.3, 1.0, 0.12], [-4.9, 0.6, 0.12], [3.0, 0.9, 0.12]]
+const PIEDS: L = [[-5.4, -0.9, 0.35], [-7.0, 0.7, 0.35], [6.6, 3.6, 0.35], [-5.6, -3.6, 0.3], [-2.05, -3.55, 0.12], [4.3, 1.0, 0.12], [-4.9, 0.6, 0.12], [3.0, 0.9, 0.12]]
 
 /** La place : l'herbe autour du pavé (place_sol.py), le bord du chemin du moulin ; buissons au loin seulement. */
 function place(): Object3D {
-  const pave = (x: number, z: number) => (Math.abs(x) < 6.3 && z > -5.1 && z < 3.5) || (x > 3.4 && Math.abs(z - 1.6 - (x - 3.5) * 0.35) < 0.85) || (x > -3.5 && x < 0.6 && z < -3.9)
-  const moulin = (x: number, z: number) => x < -5 && Math.abs(z + 0.8 + (x + 5) * 0.12) < 0.75
+  const pave = (x: number, z: number) => (Math.abs(x) < 6.3 && z > -5.1 && z < 3.5) || (x < -3.4 && Math.abs(z - 1.6 - (-x - 3.5) * 0.35) < 0.85) || (x > -3.5 && x < 0.6 && z < -3.9)
+  const moulin = (x: number, z: number) => x > 5 && Math.abs(z - 2.0 + (x - 5) * 0.05) < 0.75
   const herbe = (x: number, z: number) => !pave(x, z) && !moulin(x, z) && z > -3.2 && Math.abs(x) < 13.8 && z < 7.8
-  const loin = (x: number, z: number) => herbe(x, z) && (Math.abs(x) > 8.5 || z > 5.5) && !(x > 6 && z < 5)
+  const loin = (x: number, z: number) => herbe(x, z) && (Math.abs(x) > 8.5 || z > 5.5) && !(x > 6 && z < 5) && !(x < -6 && z > 0.5 && z < 5)
   return garnir(
     [...T(semer(1400, -14, 14, -3.2, 7.8, herbe, 81), (i) => 0.7 + (i % 5) * 0.14),
       // quelques brins entre les pavés, le long de la bordure (z = 3,4) et au pied des façades
