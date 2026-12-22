@@ -4,7 +4,7 @@
 import { Color } from 'three'
 import { nappe, pente, ton } from './matieres'
 import { bruit, doux } from './relief'
-import { CHEMINS, COLLINES, COTE, PAVES, PHARE, PONT_Y, REPLATS, VOIE, type P2 } from './ile-plan'
+import { CHEMINS, COLLINES, COTE, PAVES, PHARE, PONT_Y, REPLATS, RUISSEAUX, VOIE, type P2 } from './ile-plan'
 import { centre, largeur as largeurVraie, montagnes, niveau as niveauVrai, SOURCE_Z, SOMMET } from './riviere-relief'
 
 export const ZONE = { x0: -156, x1: 166, z0: -190, z1: 84, pas: 1.5 }
@@ -46,6 +46,10 @@ const chemins = Object.values(CHEMINS)
 /** La hauteur du sommet au-dessus de la mer. */
 export const SOMMET_Y = 84
 export const surChemin = (x: number, z: number, marge = 0): boolean => chemins.some((l) => distLigne(x, z, l) < 0.9 + marge)
+
+const ruisseaux = Object.values(RUISSEAUX)
+/** La distance au ruisseau le plus proche. */
+export const ruisseau = (x: number, z: number): number => Math.min(...ruisseaux.map((l) => distLigne(x, z, l)))
 
 // ─── La rivière : la ligne vraie ; elle s'ouvre en estuaire et finit au niveau de la mer ─────────
 export const EMBOUCHURE = 64
@@ -101,6 +105,7 @@ export function hauteurVraie(x: number, z: number): number {
     const creuse = Math.min(y, dr < demi ? n - 0.7 : haut + 0.35 + (dr - demi) * (0.95 + 0.5 * doux(-20, -70, z) - 0.68 * doux(2, 30, z)) + (bruit(x, z, 11) - 0.5) * 0.35 * Math.min(20, dr - demi))
     y += (creuse - y) * (dr < demi ? 1 : doux(SOURCE_Z - 2, SOURCE_Z + 12, z))
   }
+  y -= 0.75 * (1 - doux(0.5, 2.6, ruisseau(x, z)))
   const [dv, hv] = voie(x, z)
   if (dv < 7 && Math.abs(x) > 5.6) { const k = 1 - doux(1.8, 7, dv); y = y * (1 - k) + (hv - 0.05) * k }
   return y
@@ -151,6 +156,7 @@ export function teinte(x: number, y: number, z: number, p: number, b: number): C
     c.lerp(nappe('neige', large, 2.2, 3).lerp(ton('pierre', 2.6), 0.45 * doux(1.75, 2.3, p)), doux(50, 56, y + bord))
     if (p < 0.9) c.lerp(nappe('sable', b, 2, 3), 1 - doux(1.3, 2.1, y))                   // la plage, bord fondu
     if (PAVES.some(([a, k, r]) => Math.hypot(x - a, z - k) < r + (b - 0.5) * 2)) c = nappe('pave', b, 1.6, 2.6)
+    else if (ruisseau(x, z) < 1.3) c = nappe('pierre', b, 1.5, 2.3)
     else if (surChemin(x, z)) c = nappe('terre', b, 2.3, 2.8)
     else if (voie(x, z)[0] < 1.4) c = nappe('pierre', b, 1.8, 2.3)
     else c.lerp(ton('sapin', 1.1), 0.62 * bois(x, z) * (1 - doux(0.9, 1.4, p)))        // le sol des bois est sombre

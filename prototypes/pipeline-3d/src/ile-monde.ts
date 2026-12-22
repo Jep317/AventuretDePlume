@@ -4,6 +4,7 @@
 // y = 0 au niveau de la mer. Vivant : la rivière et ses cascades coulent, l'écume respire au bord, le petit train
 // va et vient entre le village de la côte et la gare, les cheminées fument, la Grande Lanterne brille mal.
 import {
+  CatmullRomCurve3,
   BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial,
   NormalBlending, Quaternion, RingGeometry, Sprite, SpriteMaterial, Vector3,
 } from 'three'
@@ -13,8 +14,8 @@ import { Eau, coulerTout } from './eau'
 import { lueur } from './grande-lanterne'
 import { hexton, ton } from './matieres'
 import { bosquet, bruit, rochers, semer } from './relief'
-import { BARQUES, BATIMENTS, GROS, PHARE, VOIE, type Pose3 } from './ile-plan'
-import { bois, centre, EMBOUCHURE, hauteur, largeur, LITTORAL, niveau, penteEn, SOMMET, SOURCE_Z, surChemin, teinte, terre, voie, ZONE } from './ile-relief'
+import { BARQUES, BATIMENTS, GROS, PHARE, RUISSEAUX, VOIE, type Pose3 } from './ile-plan'
+import { bois, centre, EMBOUCHURE, hauteur, largeur, LITTORAL, niveau, penteEn, ruisseau, SOMMET, SOURCE_Z, surChemin, teinte, terre, voie, ZONE } from './ile-relief'
 import { RAPIDES } from './riviere-relief'
 
 export const ECHELLE = 0.2
@@ -229,6 +230,16 @@ export async function monterIle(glb: ArrayBuffer, nu: (x: number, z: number) => 
     const pied = fil(zr + 1 + h * 0.3, zr + 2.6 + h * 0.8, 0.3, 0.16)
     eaux.push(new Eau(pied, { genre: 'ecume', largeur: pied.map((p) => largeur(p.z) * 1.1), vitesse: 1, motif: 1.4 }))
   }
+  // les ruisseaux : ils suivent le sol creusé pour eux ; sous la voie (le ponceau), rien ne se voit
+  for (const l of Object.values(RUISSEAUX)) {
+    const courbe = new CatmullRomCurve3(l.map(([x, z]) => new Vector3(x, 0, z)), false, 'centripetal')
+    const bouts: Vector3[][] = [[]]
+    for (const q of courbe.getSpacedPoints(Math.round(courbe.getLength() / 0.7))) {
+      if (voie(q.x, q.z)[0] < 1.6 || Math.abs(q.x - centre(q.z)) < largeur(q.z) / 2) { if (bouts[bouts.length - 1].length) bouts.push([]); continue }
+      bouts[bouts.length - 1].push(q.setY(hauteur(q.x, q.z) + 0.3))
+    }
+    for (const b of bouts) if (b.length > 2) eaux.push(new Eau(b, { largeur: 1.5, vitesse: 0.9, motif: 1.4, couleur: hexton('eau', 2.2), clair: '#D3EEF4' }))
+  }
   // l'écume le long de la côte : une ligne blanche qui avance et recule
   const cote = [...LITTORAL, LITTORAL[0]].filter(([x, z]) => !(Math.abs(x - centre(62)) < 12 && z > 50)).map(([x, z]) => new Vector3(x, 0.2, z))
   const morceaux: Vector3[][] = [[]]
@@ -245,7 +256,7 @@ export async function monterIle(glb: ArrayBuffer, nu: (x: number, z: number) => 
   // ─── Les arbres et les rochers : rien sur l'eau, les chemins, la voie, ni dans les murs ───
   const occupe = (x: number, z: number, m: number) => BATIMENTS.some((b) => Math.hypot(b.en[0] - x, b.en[1] - z) < m + (b.o === 'quai' ? 9 : b.o === 'pont' ? 6 : b.o === 'alpage_ferme' ? 7 : 1.8))
   const devant = (x: number, z: number) => BATIMENTS.some((b) => z > b.en[1] && z < b.en[1] + 7 && Math.abs(x - b.en[0]) < 3)          // un arbre ne cache pas une façade
-  const libre = (x: number, z: number, m = 1.6) => { const y = hauteur(x, z); return y > 2 && Math.abs(x - centre(z)) > largeur(z) / 2 + (z > SOURCE_Z ? 2 : 0) && voie(x, z)[0] > 3.2 && !surChemin(x, z, 1.1) && !occupe(x, z, m) && !devant(x, z) && !nu(x, z) }
+  const libre = (x: number, z: number, m = 1.6) => { const y = hauteur(x, z); return y > 2 && Math.abs(x - centre(z)) > largeur(z) / 2 + (z > SOURCE_Z ? 2 : 0) && voie(x, z)[0] > 3.2 && !surChemin(x, z, 1.1) && ruisseau(x, z) > 2.4 && !occupe(x, z, m) && !devant(x, z) && !nu(x, z) }
   const taille = (l: [number, number][], a: number, b: number): T3[] => l.map(([x, z], i) => [x, z, a + (((i * 37) % 11) / 11) * (b - a)])
   const est = (x: number, z: number) => x > 12 || z < -58
   const sapins = semer(1500, ZONE.x0, ZONE.x1, -170, 60, (x, z) => bois(x, z) > 0.35 + ((x * 13 + z * 7) % 1) * 0.3 && (est(x, z) || (x * 3 + z) % 5 < 1.5) && penteEn(x, z) < 1.25 && libre(x, z), 9)
