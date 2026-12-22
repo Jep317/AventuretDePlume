@@ -542,6 +542,8 @@ const VUES: Record<string, number[]> = {
   'h-barrage': [-4.6, 1.6, 2.4, -1.8, -0.35, -2.2],
   // Recadrée (contrôle des cadrages, 22/12) : Plume, restée sur la berge, sortait de l'image quand la passerelle apparaît.
   'h-passerelle': [-6.6, 2.4, 7.8, -1.2, -0.1, 2.4],
+  // De l'autre côté (voie B) : Plume sur la rive est, le barrage et la hutte derrière elle.
+  'h-est': [0.6, 2.2, 6.2, 3.3, 0.35, 0.6],
   'h-plan': [-4.25, 1.45, 1.35, -5.35, 0.3, -0.85],
   'h-firmin': [-5.3, 1.7, 1.7, -3.5, 0.3, -1.3],
   // Le chantier du barrage (J2) : les quatre piquets, l'élément apporté dans l'eau, le barrage derrière.
@@ -2018,6 +2020,8 @@ async function revenirAuPont(titres: string[] = []): Promise<void> {
     // Avant la dispute, Plume reste où elle écoute (au bout du chemin) : on choisit d'où l'on est.
   } else if (!chezPlume()) {
     // Depuis la rive est (après la traversée) : Plume repasse le pont ; Augustin revient près de son moulin.
+    // Pont cassé (voie B) : elle ne marche pas au-dessus du trou, elle repasse chez les castors (dans le noir).
+    if (plume.racine.position.x > 0 && !pontPraticable()) { await parChezLesCastors([-8.6, 0.86, Math.PI / 2], 'carrefour'); return revenirAuPont() }
     const surPont = plume.racine.position.x > -5.6
     void (augustin.racine.position.distanceTo(auSol(PLACES.augustinT1.x, PLACES.augustinT1.z)) > 0.3
       ? sautiller(augustin, [new Vector3(-5.3, PASSE_Y, 0.72), auSol(-6.2, 1.7), auSol(PLACES.augustinT1.x, PLACES.augustinT1.z)], 0.4).then(() => lacets.set(augustin, 1.3))
@@ -2065,6 +2069,20 @@ function attendreGuide(t: Touchable[], relances: Relance[] = [], boutons: { id: 
 const relances = (...l: (() => Promise<void>)[]): Relance[] => l.map((dire, i) => ({ apres: DELAIS[Math.min(i, DELAIS.length - 1)], dire }))
 const estOuvert = () => listActions(H, etat, ctx).some((a) => a.type === 'aller' && a.vers === 'riviere.rive-est')
 
+/** Plume peut passer à la rive est, ou elle y est déjà (le moteur n'y propose plus d'aller : elle vient de traverser). */
+const passageOuvert = () => estOuvert() || etat.lieu === 'riviere.rive-est'
+/** Le pont se marche : réparé, ou doublé du pont des piétons (la passe). Cassé, personne ne passe au-dessus du trou. */
+const pontPraticable = () => monde.repare || monde.pietons
+/** De l'autre rive à celle-ci (ou l'inverse) sans le pont : dans le noir, par chez les castors. */
+async function parChezLesCastors([x, z, lacet]: [number, number, number], vue: string): Promise<void> {
+  await fondu(1)
+  await intertitre('Plume passe par la passerelle des castors.')
+  ambiance('riviere.rive-ouest')
+  amener('plume', 'riviere.rive-ouest', auSol(x, z), lacet)
+  cam.poser(VUES[vue])
+  await fondu(0)
+}
+
 const ouvreAller = (vers: string) => listActions(H, etat, ctx).some((a) => a.type === 'aller' && a.vers === vers)
 // Lot CR7 : deux autres façons de passer, chacune dans sa page. Les grottes, tant qu'elles ne sont pas traversées (même
 // après une voie : Lola en parle devant le vieux plan) ; le bateau, tant que rien d'autre n'ouvre la rive est. Pas avant
@@ -2077,32 +2095,40 @@ const bateauAPrendre = () => !etat.faits['bateau.navette'] && !estOuvert()
 let aLEst = false
 let butDit = false
 async function auBoutDuPont(): Promise<string> {
-  if (ici !== 'riviere.rive-ouest') await changerDeLieu('riviere.rive-ouest', 'est', [7.0, 0.92, Math.PI / 2])
+  // Voie B : Plume reste sur la rive est, chez les castors ; le pont est toujours cassé.
+  const chezCastors = !pontPraticable()
+  if (chezCastors) { if (ici !== 'riviere.hutte') await changerDeLieu('riviere.hutte', 'h-est', [...HUTTE_EST, Math.PI / 2], [], [['firmin', FIRMIN_H.x, FIRMIN_H.z, 0.6]]) }
+  else if (ici !== 'riviere.rive-ouest') await changerDeLieu('riviere.rive-ouest', 'est', [7.0, 0.92, Math.PI / 2])
   else if (plume.racine.position.x < 5) await sautiller(plume, [new Vector3(-0.3, PASSE_Y, 0.72), new Vector3(5.2, PASSE_Y, 0.86), auSol(6.6, 0.95)], 0.4)
-  lacets.set(plume, Math.PI / 2)
+  lacets.set(plume, chezCastors ? 0.6 : Math.PI / 2)
   etatDuPont()
-  void voir(firminPorte() ? 'est-dos' : 'est', 1.6)
+  void voir(chezCastors ? 'h-est' : firminPorte() ? 'est-dos' : 'est', 1.6)
   if (!butDit) { butDit = true; await dire(GUIDE.versLEst.qui, GUIDE.versLEst.texte, true) }
   // Réconcilié, Firmin nage au bord et propose de porter Plume (22/12).
-  const porte = firminPorte()
+  const porte = !chezCastors && firminPorte()
   if (porte) {
     await firminAuBord('est', 2.6)
     if (!firminInvite) { firminInvite = true; await deFirmin('invite') }
   }
-  const v = await attendreGuide([{ vers: 'chemin:est', objets: ['chemin-est'] }, ...(porte ? [{ vers: 'dos:firmin', objets: ['perso:firmin'] }] : [])], relances(parole(GUIDE.versLEst2), parole(GUIDE.versLEst3)),
+  const v = await attendreGuide([...(chezCastors ? [] : [{ vers: 'chemin:est', objets: ['chemin-est'] }]), ...(porte ? [{ vers: 'dos:firmin', objets: ['perso:firmin'] }] : [])], relances(...(chezCastors ? [parole(GUIDE.versLEst)] : [parole(GUIDE.versLEst2), parole(GUIDE.versLEst3)])),
     [{ id: 'chemin:est', texte: BOUTONS.foret }, ...(porte ? [{ id: 'dos:firmin', texte: BOUTONS.firmin }] : []), { id: 'retour', texte: BOUTONS.moulin }])
   noter(`au bout du pont : ${v}`)
   return v
 }
 
+/** Voie B : où Plume s'arrête après avoir traversé (rive est, chez les castors), et le départ du chemin de berge. */
+const HUTTE_EST: [number, number] = [3.9, 2.7]
+const CHEMIN_DE_BERGE: [number, number] = [4.1, 4.4]
 let tourDePiste = 0
 async function carrefour(): Promise<string> {
-  if (aLEst && estOuvert()) {
-    aLEst = false
+  // (La marque s'efface à chaque passage : gardée, elle faisait traverser Plume plus tard, sur le pont cassé.)
+  const auBout = aLEst
+  aLEst = false
+  if (auBout && passageOuvert()) {
     const v = await auBoutDuPont()
     if (v === 'chemin:est' || v === 'dos:firmin') return v
   }
-  await revenirAuPont()
+  await revenirAuPont(auBout && ici === 'riviere.hutte' ? ['Plume repasse par la passerelle des castors.'] : [])
   const t: Touchable[] = []
   // Arrivée revue (21/12) : Augustin, Firmin ou le tas de poutres = s'approcher de la dispute (la première fois), puis
   // le choix annoncé en boutons écrits tant qu'une voie reste à choisir. Plus de voie choisie sans le savoir.
@@ -2362,10 +2388,11 @@ async function reprendre(plus: Record<string, unknown>): Promise<void> {
     cam.poser(VUES.carrefour)
     await fondu(0)
     await auGrenier()
-  } else {
+  } else if (!aLEst || pontPraticable()) {
     cam.poser(VUES[aLEst ? 'est' : aLaDispute ? 'appels' : 'carrefour'])
     await fondu(0)
   }
+  // (Voie B, de l'autre côté : auBoutDuPont rouvre l'image chez les castors.)
   return rive()
 }
 async function partie(reprise: Point | null): Promise<void> {
@@ -2420,15 +2447,14 @@ async function finir(enTrain = false): Promise<void> {
     // Déjà au bout du pont (guidage) : quelques pas sur le chemin.
     void voir('est', 1.4)
     await sautiller(plume, [auSol(7.6, 0.9)], 0.4)
-  } else if (etat.faits['pont.etat'] === 'repare') {
+  } else if (ici === 'riviere.hutte' && plume.racine.position.x > 3) {
+    // Voie B : déjà de l'autre côté, chez les castors ; quelques pas vers le chemin de berge.
+    await sautiller(plume, [auSol(...CHEMIN_DE_BERGE)], 0.4)
+  } else if (pontPraticable()) {
     void voir('traverse', 2.0)
     await sautiller(plume, [auSol(-6.0, 0.86), new Vector3(-5.3, PASSE_Y, 0.72), new Vector3(-0.3, PASSE_Y, 0.72), new Vector3(5.2, PASSE_Y, 0.86), auSol(7.6, 0.9)], 0.4)
   } else {
-    await fondu(1)
-    await intertitre('Plume passe par la passerelle des castors.')
-    amener('plume', 'riviere.rive-ouest', auSol(7.6, 0.9), Math.PI / 2)
-    cam.poser(VUES.est)
-    await fondu(0)
+    await parChezLesCastors([7.6, 0.9, Math.PI / 2], 'est')
   }
   if (etat.lieu === 'riviere.hutte') passer('riviere.rive-ouest')
   if (etat.lieu !== 'riviere.rive-est') await arriver('riviere.rive-est')
@@ -2640,7 +2666,7 @@ window.pont = {
     choix: boutonsChoix.hidden ? [] : Array.from(boutonsChoix.querySelectorAll('button'), (b) => (b as HTMLButtonElement).dataset.vers), traversee: etat.journal.some((j) => j.evenements.some((v) => v.id === 'riviere.traversee')), joues: { ...etat.joues },
     radeau: etatDuRadeau(), troncs: Number(etat.faits['radeau.troncs'] ?? 0), corde: etat.sacoche.includes('corde'), maintenir: maintenu ? maintenu.p : null, noeud: noeud ? noeud.nouer.etape : null,
     liane: { enRoute: liane.enRoute, toupies: liane.toupies, phases: liane.balancoires.map((x) => x.phase), s: liane.balancoires[1].s },
-    voie: voie(), dos: { enRoute: dosFirmin.enRoute, u: dosFirmin.u, plongee: dosFirmin.plongee, fois: traverseesFirmin, x: plume.racine.position.x, firmin: firmin.racine.position.toArray(), os: Object.fromEntries(['head', 'chest', 'hips', 'tail', 'footL', 'handL'].map((n) => [n, firmin.os[n] ? firmin.position(n).toArray().map((v) => +v.toFixed(3)) : null])) }, morceaux: Number(etat.faits['plan.morceaux'] ?? 0), sait: [...etat.sait], lucarne: monde.lucarne, pietons: monde.pietons,
+    plume: plume.racine.position.toArray(), voie: voie(), dos: { enRoute: dosFirmin.enRoute, u: dosFirmin.u, plongee: dosFirmin.plongee, fois: traverseesFirmin, x: plume.racine.position.x, firmin: firmin.racine.position.toArray(), os: Object.fromEntries(['head', 'chest', 'hips', 'tail', 'footL', 'handL'].map((n) => [n, firmin.os[n] ? firmin.position(n).toArray().map((v) => +v.toFixed(3)) : null])) }, morceaux: Number(etat.faits['plan.morceaux'] ?? 0), sait: [...etat.sait], lucarne: monde.lucarne, pietons: monde.pietons,
     mains: [...etat.mains], lecture: !$('#lecture-pres').hidden, enCours: etat.enCours?.moment ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, fin: !$('#fin').hidden, noir, journal: [...journal],
   }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
