@@ -44,6 +44,7 @@ import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import { Sautiller, VIF, Vivant, vivre, type FormeSaut } from './vie'
 import { Voix } from './voix'
+import { Droles } from './drole'
 import FICHIER_ENTREE from '../scene/grottes-entree.decor.json'
 import FICHIER_GALERIE from '../scene/galerie.decor.json'
 import LIEU_ENTREE from '../scene/grottes-entree.lieu.json'
@@ -689,6 +690,9 @@ async function partie(): Promise<void> {
 // Les farces (lot F4, src/farces.ts) : seulement à l'entrée, au jour (aucune dans la galerie : le noir) ; le verrou
 // commun : jamais pendant une réplique, un défi (l'inscription), la cloche tenue, quand on marche, ni dans le noir.
 const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: !$('#lecture-pres').hidden || !$('#fin').hidden, geste: trajets.size > 0 || !!sonnerie, noir, ailleurs: ici !== 'grottes.entree' })
+/** Les personnages à toucher pour rire (src/drole.ts) : le verrou des farces, dans tous les lieux des grottes. */
+const droles = new Droles(() => gens)
+const drolesOuverts = () => farcesOuvertes({ parle: !!voix.parle, defi: !$('#lecture-pres').hidden || !$('#fin').hidden, geste: trajets.size > 0 || !!sonnerie, noir })
 let appui: { x: number; y: number } | null = null
 const versRayon = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera) }
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
@@ -698,7 +702,8 @@ canvas.addEventListener('pointermove', (e) => {
   const n = !!nav.survoler(pret && touche ? rayon : null)
   const c = !!sonnerie && rayon.intersectObject(zoneCorde, false).length > 0
   const f = entree.farces.survoler(!n && !c && farcesLibres() ? rayon : null)
-  canvas.style.cursor = n || f || ecouter ? 'pointer' : c ? 'grab' : ''
+  const d = !n && !c && !f && drolesOuverts() && droles.survoler(rayon)
+  canvas.style.cursor = n || f || d || ecouter ? 'pointer' : c ? 'grab' : ''
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); entree.farces.survoler(null); canvas.style.cursor = '' })
 canvas.addEventListener('pointerup', (e) => {
@@ -712,7 +717,10 @@ canvas.addEventListener('pointerup', (e) => {
   if (fa) return noter(`farce : ${fa}`)
   // Le doigt juste à côté de ce que l'histoire attend.
   const u = pret && touche ? nav.aCote(rayon) : null
-  if (u) touche!(u)
+  if (u) return touche!(u)
+  // Un personnage touché pour rire (src/drole.ts), en dernier.
+  const r = drolesOuverts() ? droles.toucher(rayon) : null
+  if (r) void dire(r.qui, r.texte)
 })
 $('#rejouer').onclick = () => location.reload()
 $('#recommencer').onclick = () => location.reload()

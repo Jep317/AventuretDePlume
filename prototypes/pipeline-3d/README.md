@@ -3685,3 +3685,13 @@ Retour : « Comment on prévient Margot ? Elle arrive comme ça, pile au bon mom
   maintenant avec le tableau. Regarder chaque écran nouveau avec II visible.
 - **Robots** : ils passent par http, comme le lien ; un geste tenu se tient jusqu'à son effet (pas un temps fixe) ; avec
   `#repit=0`, refuser chaque jeu proposé ; trois robots à la fois au plus sur quatre cœurs.
+
+## Toucher un personnage pour rire (22/12)
+
+`src/drole.ts` (commun) et `src/drole.textes.ts` (les 14 répliques drôles validées par Jérémie) : hors d'un défi et
+quand personne ne parle, le personnage touché dit une réplique, la suivante au toucher d'après. Il passe EN DERNIER,
+après l'utile et les farces ; une seule exception, dans la tournée : une boîte aux lettres à lire cachée par son
+habitant (Hector devant la sienne), le doigt sur l'habitant lui parle (`Navigation.distance`). Le doigt touche un
+personnage s'il passe près de l'axe pieds-tête (rayon tiré de sa taille). Branché : tournée, pont, grottes, arrivée
+(Margot posée). Le Capitaine touché pendant ou juste après avoir piqué du nez se défend (`APRES_SOMME`,
+`Vivant.depuisGag`). Robot : `outils/jouer-droles.cjs`. Les répliques sont dans `outils/voix/repliques.ts`.

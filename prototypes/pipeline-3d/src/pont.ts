@@ -70,6 +70,7 @@ import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau
 import { avance, enRoute, type Trajet } from './envolee'
 import { GRAND, Sautiller, Vivant, vivre } from './vie'
 import { Voix } from './voix'
+import { Droles } from './drole'
 import './page.css'
 import './tri.css'
 import './arrivee.css'
@@ -2610,6 +2611,9 @@ canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clie
 // Au grenier, ce que le puzzle ne prend pas peut faire une farce (le bric-à-brac, juste pour le plaisir) ; le verrou
 // commun (src/farces.ts) : jamais pendant une réplique, un défi (lire de près), un geste (un morceau tenu), dans le noir.
 const farcesOuvertes = () => farcesOuvertesCommun({ ailleurs: !FARCES[ici], noir, parle: !!voix.parle, defi: !!aLu || !$('#lecture-pres').hidden, geste: !!tenu || !!maintenu || !!noeud || suivreLiane })
+/** Les personnages à toucher pour rire (src/drole.ts) : même verrou que les farces, dans tous les lieux. */
+const droles = new Droles(() => gens)
+const drolesOuverts = () => farcesOuvertesCommun({ noir, parle: !!voix.parle, defi: !!aLu || !$('#lecture-pres').hidden, geste: !!tenu || !!maintenu || !!noeud || suivreLiane || !!liane.enRoute })
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
@@ -2617,7 +2621,8 @@ canvas.addEventListener('pointermove', (e) => {
   if (maintenu) { canvas.style.cursor = surRadeau(e.offsetX, e.offsetY) ? 'grab' : ''; return }
   const n = !!nav.survoler(pret && touche ? rayon : null)
   const f = !!FARCES[ici]?.survoler(!n && farcesOuvertes() ? rayon : null)
-  canvas.style.cursor = n || f ? 'pointer' : ''
+  const d = !n && !f && drolesOuverts() && droles.survoler(rayon)
+  canvas.style.cursor = n || f || d ? 'pointer' : ''
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); FARCES[ici]?.survoler(null); canvas.style.cursor = '' })
 canvas.addEventListener('pointerup', (e) => {
@@ -2631,7 +2636,10 @@ canvas.addEventListener('pointerup', (e) => {
   if (f) return noter(`farce (${ici}) : ${f}`)
   // Le doigt juste à côté de ce que l'histoire attend.
   const u = pret && touche ? nav.aCote(rayon) : null
-  if (u) touche!(u)
+  if (u) return touche!(u)
+  // Un personnage touché pour rire (src/drole.ts), en dernier : partout, même sans farces dans le lieu.
+  const r = drolesOuverts() ? droles.toucher(rayon) : null
+  if (r) void dire(r.qui, r.texte)
 })
 
 // ─── L'image ─────────────────────────────────────────────────────────────────────────────────────
