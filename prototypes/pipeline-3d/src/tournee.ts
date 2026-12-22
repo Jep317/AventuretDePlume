@@ -788,7 +788,6 @@ const pageMachine = (n: number): PageMachine => {
     lire: async (o, texte, style) => {
       const [ensemble, lu] = [$('#passage-ensemble'), $('#passage-lu')]
       const montrer = (oui: boolean) => { ensemble.hidden = lu.hidden = !oui; $('#boite-revenir').hidden = oui }
-      ecritDuCoin ??= ecrireSur(R.renderer, o, 'mots', texte, style, 3)
       montrer(true)
       $('#ecrit').hidden = false
       await lecture.approcher(o, 'pres', texte, style)
@@ -799,8 +798,9 @@ const pageMachine = (n: number): PageMachine => {
       await suspendre(lecture.revenir().then(() => encore(n)))
       montrer(false)
     },
-    entrer: async (c) => {
+    entrer: async (c, texte) => {
       await suspendre(fondu(1).then(() => encore(n)))
+      ecritDuCoin ??= ecrireSur(R.renderer, c.ecrit, 'mots', texte, c.style, 3)
       for (const x of decors.values()) x.groupe.visible = false
       coin = c
       R.monde.add(c.groupe)

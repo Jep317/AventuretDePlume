@@ -8,7 +8,7 @@ import { nature } from './details'
 import { Eau, coulerTout } from './eau'
 import { lueurGrandeLanterne } from './grande-lanterne'
 import { hexton } from './matieres'
-import { BUTTE, CHEMIN, JARDIN, LAC, LARGEUR_RUISSEAU, PASSERELLE, POINTS_RUISSEAU, SOMMET, VASQUES, rayonLac, distLigne, hautChemin, hauteur, sommet, surChemin, surRuisseau, teinte, vueDuJardin } from './murmures-relief'
+import { BUTTE, CHEMIN, JARDIN, LAC, LARGEUR_RUISSEAU, PASSERELLE, POINTS_RUISSEAU, SOMMET, VASQUES, rayonLac, distLigne, hautChemin, hauteur, sommet, surChemin, surPiste, surRuisseau, teinte, vueDuJardin } from './murmures-relief'
 import { varier } from './arbres'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
 import type { Rendu } from './rendu'
@@ -141,7 +141,7 @@ export async function monterMurmures(R: Rendu, res: Ressources, png: (c: string)
   R.monde.add(arbres)
   function planter(modele: Object3D, liste: [number, number][], e0: number, e1: number, h: (x: number, z: number) => number = hauteur): void {
     liste.forEach(([x, z], i) => {
-      if (vueDuJardin(x, z)) return                       // le vieux jardin reste à découvert (sans changer le reste du semis)
+      if (vueDuJardin(x, z) || surPiste(x, z)) return                       // le vieux jardin et la piste restent à découvert (sans changer le reste du semis)
       const c = modele.clone()
       c.visible = true
       c.position.set(x, h(x, z) - 0.08, z)
@@ -167,7 +167,7 @@ export async function monterMurmures(R: Rendu, res: Ressources, png: (c: string)
   for (const id of ['modele.grand', 'modele.chene', 'modele.sapin', 'modele.bouleau', 'modele.fougere', 'modele.buisson', 'modele.souche']) M(id).racine.visible = false
 
   // ─── Rochers, cailloux, détails de forme (src/details.ts) ──────────────────────────────────────
-  const T3 = (l: [number, number][], f: (i: number) => number): [number, number, number][] => l.map(([x, z], i): [number, number, number] => [x, z, f(i)]).filter(([x, z]) => Math.hypot(x - JARDIN.x, z - JARDIN.z) > 4.2)
+  const T3 = (l: [number, number][], f: (i: number) => number): [number, number, number][] => l.map(([x, z], i): [number, number, number] => [x, z, f(i)]).filter(([x, z]) => Math.hypot(x - JARDIN.x, z - JARDIN.z) > 4.2 && !surPiste(x, z))
   // de gros rochers moussus de part et d'autre de chaque marche du ruisseau, et quelques-uns dans la pente
   const pierres: [number, number, number][] = []
   marches.forEach((m, i) => {

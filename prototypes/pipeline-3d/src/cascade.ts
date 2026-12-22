@@ -4,6 +4,7 @@
 //   - `monterCascade` : une clairière à part, au creux des rochers.
 import { BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DodecahedronGeometry, DoubleSide, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, RingGeometry, Shape, ShapeGeometry, SphereGeometry, SRGBColorSpace, Vector3, type Material } from 'three'
 import { foret } from './arbres'
+import { alea, bloc, Don, lisse, mat, pose, toile } from './coin-formes'
 import { nature } from './details'
 import { coulerTout, Eau } from './eau'
 import { hexton, nappe, pente, type Famille } from './matieres'
@@ -13,28 +14,6 @@ import { bruit, doux, rochers, semer, terrain, touffes, type Hauteur } from './r
 import { ROCHER } from './riviere-relief'
 import type { Objet } from './tableau'
 
-const alea = (i: number, j: number) => { const v = Math.sin(i * 73.1 + j * 31.7) * 43758.5453; return v - Math.floor(v) }
-const mat = (f: Famille, k: number) => new MeshStandardMaterial({ color: hexton(f, k), roughness: 0.92, flatShading: true })
-const lisse = (c: string) => new MeshStandardMaterial({ color: c, roughness: 0.75, side: DoubleSide })
-function pose(ou: Group, g: BufferGeometry, m: Material, x: number, y: number, z: number): Mesh {
-  const o = new Mesh(g, m)
-  o.position.set(x, y, z)
-  o.castShadow = o.receiveShadow = true
-  ou.add(o)
-  return o
-}
-/** Un bloc de pierre à facettes, un peu cabossé (le même pour le même numéro). */
-function bloc(r: number, n: number, detail = 1): BufferGeometry {
-  const g = new DodecahedronGeometry(r, detail), P = g.attributes.position
-  // Les coins partagés bougent ensemble (la bosse dépend de la place, pas du rang) : pas de trou entre les facettes.
-  for (let i = 0; i < P.count; i++) {
-    const x = P.getX(i) / r, y = P.getY(i) / r, z = P.getZ(i) / r
-    const k = 0.9 + 0.16 * Math.sin(x * 3.1 + n) * Math.cos(y * 2.7 - n) + 0.08 * Math.sin(z * 5.3 + n * 2)
-    P.setXYZ(i, P.getX(i) * k, P.getY(i) * k, P.getZ(i) * k)
-  }
-  g.computeVertexNormals()
-  return g
-}
 
 // ─── Le rocher, derrière le moulin ───────────────────────────────────────────────────────────────────────────────
 export interface Rocher {
@@ -101,14 +80,6 @@ export function monterRocher(ou: Group, h: Hauteur): Rocher {
     groupe, point, pousser, objet: { racine: groupe, zones: { tout: { centre: [0, 0.55, 0.05], demi: [0.62, 0.6, 0.6] } } },
     contre: (u) => point(u * ROULE - RAYON - 0.36, -0.08 + 0.3 * Math.sin(u * Math.PI * 0.5)),
   }
-}
-function toile(l: number, h: number, dessin: (g: CanvasRenderingContext2D) => void): CanvasTexture {
-  const c = document.createElement('canvas')
-  c.width = l; c.height = h
-  dessin(c.getContext('2d')!)
-  const t = new CanvasTexture(c)
-  t.colorSpace = SRGBColorSpace
-  return t
 }
 const sousBois = () => toile(256, 314, (g) => {
   const d = g.createRadialGradient(128, 118, 12, 128, 140, 190)
@@ -254,14 +225,14 @@ export function monterCascade(): Coin {
   const gouttes = Array.from({ length: 16 }, (_, i) => { const o = new Mesh(new SphereGeometry(0.018, 6, 5), new MeshBasicMaterial({ color: '#EAF6FB' })); groupe.add(o); return { o, i } })
 
   let fete = false, force = 0
-  let don: { o: Group; t: number; de: Vector3; a: Vector3 } | null = null
+  const don = new Don()
   const auSol = (x: number, z: number) => new Vector3(x, h(x, z), z)
   return {
     groupe, objets, ecrit, dehors: true,
     style: { matiere: 'bois', ecriture: 'imprimerie' },
     vues: { large: [-1.3, 1.95, 4.6, 0.35, 0.95, -1.8], choix: [-0.35, 1.25, 1.55, -0.62, 0.72, -1.3] },
     places: { entree: auSol(0.2, 2.6), milieu: auSol(-0.1, 0.95), devant: auSol(-1.75, -0.55), regard: TABLE },
-    donner(id, a) { const o = choses.get(id)!; don = { o, t: 0, de: o.position.clone(), a: o.parent!.worldToLocal(a.clone()) } },
+    donner(id, a) { don.vers(choses.get(id)!, a) },
     feter() { fete = true },
     image(t, dt) {
       coulerTout(eaux, t)
@@ -279,15 +250,7 @@ export function monterCascade(): Coin {
         p.rotation.set(-0.9, -a, 0)
         for (const [j, l] of ailes.entries()) l.rotation.y = (j ? -1 : 1) * (0.5 + 0.7 * Math.sin(t * 17 + i))
       }
-      if (don) {
-        don.t += dt
-        const k = Math.min(1, don.t / 1.3), s = k * k * (3 - 2 * k)
-        don.o.position.copy(don.de).lerp(don.a, s)
-        don.o.position.y += Math.sin(s * Math.PI) * 0.25
-        don.o.rotation.y += dt * 4
-        don.o.scale.setScalar(k > 0.85 ? Math.max(0.01, (1 - k) / 0.15) : 1)
-        if (k >= 1) { don.o.visible = false; don = null }
-      }
+      don.image(dt)
     },
   }
 }

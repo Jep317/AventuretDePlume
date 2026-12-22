@@ -100,6 +100,29 @@ export const HORLOGE = {
 /** Écrit au mur de la petite chambre. */
 export const MUR_HORLOGE = { court: 'Prends la plus petite clé.', long: 'Prends la plus petite clé, mais laisse la plus grande.' }
 
+/** Roussette : la piste sous les fougères, dans la forêt des Murmures, et le terrier aux trésors (elle y est seule). */
+export const PISTE = {
+  // Tout le monde.
+  vu: d('plume', 'Oh, de petites traces ! Elles filent sous les fougères…', 'curiosite'),
+  attend: d('plume', 'Et là, plus rien. Il faudrait un nez de renard pour suivre la piste !', 'curiosite'),
+  // Roussette.
+  demande: d('plume', 'Et là, plus rien… Mais moi, j’ai un nez de renarde ! Je suis la piste ?', 'malice'),
+  relance: d('plume', 'Je suis la piste ? Ou je continue sur le sentier ?', 'curiosite'),
+  plusTard: d('plume', 'Une autre fois ! Je me souviendrai de cette odeur.', 'tendresse'),
+  pret: d('plume', 'Snif, snif… Ça sent la noisette. Par ici !', 'joie'),
+  ouverte: d('plume', 'Un terrier ! Il était caché sous les fougères !', 'surprise', 2),
+  oh: d('plume', 'Oh ! Quelqu’un range ses trésors ici !', 'surprise', 2),
+  mots: d('plume', 'Il y a un petit mot, écrit sur l’écorce. Je le lis.', 'curiosite'),
+  consigne: d('plume', 'Voilà trois trésors. Je touche celui que je peux prendre.', 'curiosite'),
+  relis: d('plume', 'Hum… Non, pas celui-là. Je relis bien le petit mot.', 'curiosite'),
+  relanceObjets: d('plume', 'Je relis le petit mot, puis je touche un trésor.', 'curiosite'),
+  trouve: d('plume', 'Le bouton rouge ! Oh, regarde : les lucioles dansent !', 'joie', 2),
+  fin: d('plume', 'Merci, petit voisin ! Je garderai ton secret.', 'tendresse'),
+  encore: d('plume', 'Le terrier aux trésors ! Chut… C’est un secret.', 'malice'),
+}
+/** Écrit sur l'écorce, dans le terrier (lu par l'enfant). */
+export const MOT_TERRIER = { court: 'Tu peux prendre le bouton.', long: 'Tu peux prendre le bouton, mais laisse ma bille et ma noisette.' }
+
 /** Caramel : le vieux jardin de l'autre côté du ravin, dans la forêt des Murmures (il y est seul : il se parle). */
 export const RAVIN = {
   // Tout le monde.

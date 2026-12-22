@@ -1,8 +1,9 @@
 // Le robot des passages secrets (src/passages.ts) : Rubis (l'horloge de la poste), Caramel (le ravin), Paillette (les
 // cristaux), par le lien d'essai lui-même (jouer.html, `#horloge`, `#ravin`, `#cristaux`). Avec la bonne mascotte : ouvrir,
 // lire, se tromper une fois, trouver, gagner le souvenir. Avec une autre : on en parle, rien ne s'ouvre, le jeu continue.
-// (Pistache : jouer-grottes.cjs.) En temps réel, dans une petite fenêtre : une à deux minutes.
-// Usage : HEROS=rubis|caramel|paillette|plume… CHROMIUM=… node outils/jouer-passages.cjs horloge|ravin|cristaux [--captures dossier] [--taille 640x360]
+// (Pistache : jouer-grottes.cjs.) Boulon (la machine), Gribouille (le rocher), Roussette (la piste) aussi ; `jouer-coins.cjs`
+// joue les deux premiers plus à fond (deux erreurs, relire, refuser). `SERVEUR=…` : un serveur déjà là. En temps réel, dans une petite fenêtre : une à deux minutes.
+// Usage : HEROS=rubis|caramel|paillette|boulon|gribouille|roussette|plume… [SERVEUR=…] CHROMIUM=… node outils/jouer-passages.cjs horloge|ravin|cristaux|machine|rocher|piste [--captures dossier] [--taille 640x360] [--version P5]
 const { chromium } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -11,18 +12,21 @@ const PASSAGES = {
   horloge: { tableau: 'tournee', qui: 'rubis', objet: 'tournee', choix: ['choix:grande', 'choix:petite'], non: 'pas cette clé', sans: 'Il attend celle d’un rouge-gorge.' },
   ravin: { tableau: 'montagne', qui: 'caramel', objet: 'scene', choix: ['choix:panier', 'choix:seau'], non: 'pas celle-là', sans: 'un grand saut de lapin' },
   cristaux: { tableau: 'grottes-jeu', qui: 'paillette', objet: 'grottes', choix: ['choix:coeur', 'choix:lune'], non: 'pas celui-là', sans: 'les fait chanter.' },
+  machine: { tableau: 'tournee', qui: 'boulon', objet: 'tournee', choix: ['choix:grande-roue', 'choix:petite-roue'], non: 'pas celui-là', sans: 'Un jour, peut-être' },
+  rocher: { tableau: 'pont', qui: 'gribouille', objet: 'pont', choix: ['choix:feuille', 'choix:fleur'], non: 'pas ça', sans: 'Un jour, peut-être' },
+  piste: { tableau: 'montagne', qui: 'roussette', objet: 'scene', choix: ['choix:bille', 'choix:bouton'], non: 'pas celui-là', sans: 'un nez de renard' },
 }
 const id = args[0], P = PASSAGES[id], heros = process.env.HEROS ?? 'plume'
 if (!P) throw new Error(`Quel passage ? ${Object.keys(PASSAGES).join(', ')}`)
 const [width, height] = val('--taille', '640x360').split('x').map(Number), dossier = val('--captures', null)
 ;(async () => {
-  const s = require('./serveur.cjs').servir(path.join(__dirname, '../apercus/prologue'))
+  const s = process.env.SERVEUR ? { base: process.env.SERVEUR, fermer() {} } : require('./serveur.cjs').servir(path.join(__dirname, '../apercus/prologue'))
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] })
-  const p = await b.newPage({ viewport: { width, height } })
+  const p = await b.newPage({ viewport: { width, height } })                     // --taille 839x412 : un téléphone couché
   const fautes = [], lus = new Set()
   p.on('pageerror', (e) => fautes.push(String(e.stack ?? e).slice(0, 400)))
   await p.route('**/favicon.svg', (r) => r.fulfill({ status: 204 }))
-  await p.goto(`${s.base}jouer.html#tableau=${P.tableau}&seulement&${id}&heros=${heros}&muet&vite`)
+  await p.goto(`${s.base}jouer.html#tableau=${P.tableau}&seulement&${id}&heros=${heros}&muet&vite${args.includes('--version') ? '&version=' + val('--version') : ''}`)
   /** La première page (cadre) où `f(arg)` rend quelque chose de vrai, et ce qu'elle rend. */
   const attendre = async (quoi, f, arg, max = 100) => {
     for (const t0 = Date.now(); Date.now() - t0 < max * 1000; await p.waitForTimeout(120)) {
@@ -35,7 +39,7 @@ const [width, height] = val('--taille', '640x360').split('x').map(Number), dossi
   const photo = async (nom) => { if (dossier) { fs.mkdirSync(dossier, { recursive: true }); await p.screenshot({ path: `${dossier}/${id}-${heros}-${nom}.jpg`, type: 'jpeg', quality: 80 }) } }
   const presser = (sel) => attendre(sel, (x) => { const e = [...document.querySelectorAll(x)].find((y) => y.offsetParent !== null || y.getClientRects().length); if (!e) return false; e.click(); return true }, sel)
   /** Ce qui s'est dit : le journal de la page qui tient la voix. */
-  const dit = (t) => attendre(`« ${t} »`, (x) => { const e = (window.tournee ?? window.montagne ?? window.grottes)?.etat?.(); return !!e?.journal?.some((l) => l.includes(x)) }, t)
+  const dit = (t) => attendre(`« ${t} »`, (x) => { const e = (window.tournee ?? window.montagne ?? window.grottes ?? window.pont)?.etat?.(); return !!e?.journal?.some((l) => l.includes(x)) }, t)
   const toucher = async (v) => {
     await attendre(v, ([o, w]) => !!window[o]?.ou?.(w), [P.objet, v])
     await p.waitForTimeout(1500)                               // la caméra finit d'arriver
@@ -46,12 +50,17 @@ const [width, height] = val('--taille', '640x360').split('x').map(Number), dossi
   }
   await presser('#aller')
   if (heros !== P.qui) {
+    if (dossier) { await attendre('la bulle', (x) => document.querySelector('#bulle')?.textContent.includes(x), P.sans); await photo('ferme') }
     await dit(P.sans)
-    await photo('ferme')
     if (await p.frames().reduce(async (a, c) => (await a) || c.evaluate(() => !!document.querySelector('[data-choix=ouvrir]')).catch(() => false), false)) throw new Error('le passage s’ouvre à une autre mascotte')
   } else {
+    await attendre('la demande', () => !!document.querySelector('[data-choix=ouvrir]'))
+    await photo('demande')
     await presser('[data-choix=ouvrir]')
-    await presser('#j-ai-lu, [data-choix=lu]')
+    if (dossier && ['machine', 'rocher', 'piste'].includes(id)) { await attendre('le coin', () => document.body.classList.contains('en-boutique')); await p.waitForTimeout(1200); await photo('coin') }
+    await attendre('les mots', () => [...document.querySelectorAll('#j-ai-lu, #passage-lu, [data-choix=lu]')].some((e) => e.getClientRects().length))
+    await photo('mots')
+    await presser('#j-ai-lu, #passage-lu, [data-choix=lu]')
     await toucher(P.choix[0])
     await dit(P.non)
     await photo('choix')
@@ -63,7 +72,7 @@ const [width, height] = val('--taille', '640x360').split('x').map(Number), dossi
     if (!garde?.includes(`"souvenir":"${id}"`)) throw new Error('le souvenir n’est pas gardé : ' + garde)
   }
   // Puis le jeu continue : quelque chose se touche de nouveau, ou le tableau finit.
-  await attendre('la suite', () => { if (document.querySelector('.titre')?.textContent === 'À suivre !') return true; const e = (window.tournee ?? window.montagne ?? window.grottes)?.etat?.(); return !!e && (e.fin || (e.attente === 'toucher') || (!!window.tournee && e.pret) || (!!window.grottes && e.journal.some((l) => l.startsWith('fin :')))) })
+  await attendre('la suite', () => { if (document.querySelector('.titre')?.textContent === 'À suivre !') return true; const e = (window.tournee ?? window.montagne ?? window.grottes ?? window.pont)?.etat?.(); return !!e && (e.fin || (!!window.pont && e.pret) || (e.attente === 'toucher') || (!!window.tournee && e.pret) || (!!window.grottes && e.journal.some((l) => l.startsWith('fin :')))) })
   await photo('suite')
   if (fautes.length) throw new Error(fautes.join('\n'))
   console.log(`OK ${id} avec ${heros}`)

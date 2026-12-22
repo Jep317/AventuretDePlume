@@ -44,7 +44,8 @@ export interface PageCoin extends PageJeu {
   /** Lire de près ; tenu quand l'enfant a lu. */
   lire(o: Objet, texte: string, style: Style): Promise<void>
   /** Le noir, puis le coin (le héros à son entrée) ; le noir, puis le lieu d'où l'on vient. */
-  entrer(c: Coin): Promise<void>
+  /** (`texte` : ce qui y est écrit, peint avant qu'on arrive.) */
+  entrer(c: Coin, texte: string): Promise<void>
   sortir(): Promise<void>
   /** Le héros fait un geste. */
   geste(nom: string): void
@@ -58,7 +59,7 @@ export interface TextesCoin { oh: Replique; mots: Replique; consigne: Replique; 
 
 /** Tout ce qui se passe dans le coin, de l'entrée à la sortie : on en revient avec le souvenir. */
 export async function visiterLeCoin(p: PageCoin, c: Coin, o: { textes: TextesCoin; texte: string; objets: readonly string[]; bon: string; bouton: string }): Promise<void> {
-  await p.entrer(c)
+  await p.entrer(c, o.texte)
   p.noter('dans le coin caché')
   await p.aller([c.places.milieu])
   p.geste('sursauter')

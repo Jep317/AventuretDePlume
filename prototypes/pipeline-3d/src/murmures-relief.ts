@@ -37,6 +37,13 @@ export function rayonLac(x: number, z: number): number {
   const a = Math.atan2(z - LAC.z, x - LAC.x)
   return LAC.r * (1 + 0.16 * Math.sin(2 * a + 0.7) + 0.09 * Math.sin(3 * a - 1.2) + 0.05 * Math.sin(5 * a + 2))
 }
+/** La piste sous les fougères (le passage de Roussette, src/terrier.ts) : l'entrée du terrier, au-dessus du premier lacet ;
+ *  d'où l'on part sur le sentier, et par où passent les traces. */
+export const PISTE = { x: -0.8, z: -9.9 }
+export const DEPART_PISTE: [number, number] = [-2.6, -4.85]
+export const TRACES: [number, number][] = [[-2.3, -5.7], [-1.75, -6.5], [-1.95, -7.4], [-1.2, -8.1], [-0.85, -8.55]]
+/** Là où rien ne pousse au hasard : les traces, l'entrée, et ce qui les cacherait depuis le sentier. */
+export const surPiste = (x: number, z: number): boolean => Math.hypot(x - PISTE.x, z - PISTE.z) < 1.9 || distLigne(x, z, [DEPART_PISTE, ...TRACES])[0] < 1.0
 const sp = (t: number, w = 2) => (t + Math.sqrt(t * t + w * w)) / 2           // une rampe adoucie (0 avant, t après)
 
 function distSegment(x: number, z: number, a: [number, number], b: [number, number]): [number, number] {

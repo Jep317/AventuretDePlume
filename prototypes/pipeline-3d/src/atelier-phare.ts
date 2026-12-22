@@ -3,6 +3,7 @@
 //   - `monterMachine` : dans le décor du quai (la tournée), vue par tout le monde ; éteinte, trappe fermée ;
 //   - `monterAtelier` : une petite salle à part, sous le quai (un hublot donne sous l'eau).
 import { AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture, CatmullRomCurve3, CircleGeometry, Color, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, Path, PlaneGeometry, PointLight, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3, type Material } from 'three'
+import { Don, pose, toile } from './coin-formes'
 import { Lueur } from './lueur'
 import { hexton, type Famille } from './matieres'
 import type { ObjetLieu } from './navigation'
@@ -16,13 +17,6 @@ const LAITON = () => new MeshStandardMaterial({ color: '#C79A45', roughness: 0.4
 const CUIVRE = () => new MeshStandardMaterial({ color: '#A8653F', roughness: 0.5, metalness: 0.3 })
 const FER = () => new MeshStandardMaterial({ color: '#4C5358', roughness: 0.6, metalness: 0.3 })
 
-function pose(ou: Group, g: BufferGeometry, m: Material, x: number, y: number, z: number): Mesh {
-  const o = new Mesh(g, m)
-  o.position.set(x, y, z)
-  o.castShadow = o.receiveShadow = true
-  ou.add(o)
-  return o
-}
 /** Une roue dentée couchée dans le plan xy, de rayon r (dents comprises), épaisse de e, percée au milieu. */
 export function roueDentee(r: number, dents: number, e: number): BufferGeometry {
   const s = new Shape(), creux = r * 0.82
@@ -216,15 +210,6 @@ function puits(): CanvasTexture {
 export const OBJETS_ATELIER = ['petite-roue', 'grande-roue', 'petite-cle'] as const
 export const BON_OBJET = 'petite-roue'
 
-function toile(l: number, h: number, dessin: (g: CanvasRenderingContext2D) => void): CanvasTexture {
-  const c = document.createElement('canvas')
-  c.width = l; c.height = h
-  dessin(c.getContext('2d')!)
-  const t = new CanvasTexture(c)
-  t.colorSpace = SRGBColorSpace
-  t.anisotropy = 4
-  return t
-}
 /** Le vieux plan du phare, à l'encre blanche sur papier bleu. */
 const planDuPhare = () => toile(384, 512, (g) => {
   g.fillStyle = '#2F5E86'; g.fillRect(0, 0, 384, 512)
@@ -400,13 +385,13 @@ export function monterAtelier(): Coin {
   groupe.add(douce)
 
   let tourne = false, force = 0
-  let don: { o: Group; t: number; de: Vector3; a: Vector3 } | null = null
+  const don = new Don()
   return {
     groupe, objets, ecrit: tableau, dehors: false,
     style: { matiere: 'craie', ecriture: 'imprimerie' },
     vues: { large: [0.55, 1.75, 4.1, -0.05, 0.85, -0.9, 40], choix: [0.15, 1.25, 1.75, 0.15, 0.82, -1.3, 40] },
     places: { entree: new Vector3(E.x, 0, E.z + 0.2), milieu: new Vector3(0.75, 0, 0.0), devant: new Vector3(-0.72, 0, -0.42), regard: ETABLI },
-    donner(id, a) { const o = choses.get(id)!; don = { o, t: 0, de: o.position.clone(), a: o.parent!.worldToLocal(a.clone()) } },
+    donner(id, a) { don.vers(choses.get(id)!, a) },
     feter() { tourne = true },
     image(t, dt) {
       force = vers(force, tourne ? 1 : 0, dt, 0.9)
@@ -424,15 +409,7 @@ export function monterAtelier(): Coin {
         m.visible = Math.hypot(m.position.x - HUBLOT.x, m.position.y - HUBLOT.y) < 0.25
         m.position.y = HUBLOT.y + 0.1 - i * 0.1 + Math.sin(t * 1.7 + i * 2) * 0.012
       })
-      if (don) {
-        don.t += dt
-        const k = Math.min(1, don.t / 1.3), s = k * k * (3 - 2 * k)
-        don.o.position.copy(don.de).lerp(don.a, s)
-        don.o.position.y += Math.sin(s * Math.PI) * 0.25
-        don.o.rotation.y += dt * 4
-        don.o.scale.setScalar(k > 0.85 ? Math.max(0.01, (1 - k) / 0.15) : 1)
-        if (k >= 1) { don.o.visible = false; don = null }
-      }
+      don.image(dt)
     },
   }
 }

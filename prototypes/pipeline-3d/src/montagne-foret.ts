@@ -13,6 +13,7 @@ import { ecrire } from './lire'
 import { CHEMIN, distLigne, aLaPosition, ILE } from './murmures-relief'
 import { monterMurmures, YEUX } from './murmures-monde'
 import { jalonner, type DeclLieu } from './navigation'
+import { brancherPiste } from './passage-piste'
 import { choisirEnLisant, veutOuvrir, type PageJeu } from './passage-jeu'
 import { aLeSouvenir, saitOuvrir } from './passages'
 import { PANCARTE_JARDIN, RAVIN } from './passages.textes'
@@ -157,11 +158,13 @@ const L = new LieuPilote({
     'papier-bleu': { objets: ['poeme#papier', 'poeme'], place: PLACES.poeme },
     'tronc-creux': { objets: ['tronc#creux'], place: PLACES.tronc },
     'annexe:ravin': { objets: ['ravin#tout'] },
+    'annexe:piste': { objets: ['piste#tout'] },
   },
   image(t, dt) {
     W.image(t, dt)
     imagePepin(t, dt)
     jardin.image(t, dt)
+    piste.image(t, dt)
   },
 })
 
@@ -242,6 +245,8 @@ async function leJardin(p: PageJeu, long: boolean): Promise<void> {
   await sauterLeRavin(BORD)
 }
 const RANG_VU = -0.9
+// ─── La piste sous les fougères : le passage de Roussette (passage-piste.ts, terrier.ts) ───
+const piste = brancherPiste(L, new URLSearchParams(location.hash.slice(1)).has('muet'))
 let motsPeints = false
 
 cam.poser(VUES.bas)
@@ -275,7 +280,8 @@ L.piloter({
   async lire(sur, texte) {
     if (sur === 'papier-bleu') { void L.vies.get(plume)!.jouer('pencher'); await L.lire(poeme, 'texte', texte, { matiere: 'papier', ecriture: 'imprimerie' }) }
   },
-  passage: (id, dire, long) => (id === 'ravin' ? leRavin(dire, long) : Promise.resolve(false)),
+  // (le souvenir de Roussette se gagne dans le terrier même : la page du moteur n'a plus rien à donner)
+  passage: (id, dire, long) => (id === 'ravin' ? leRavin(dire, long) : id === 'piste' ? piste.jouer(dire, long).then(() => false) : Promise.resolve(false)),
   /** Le moteur a ouvert des choses : la vue `jeu` les montre toutes (sentier, tronc, papier). */
   async toucher(ids) { void L.voir(ids.includes('papier-bleu') ? 'tronc' : 'jeu', 1.4); return L.toucher(ids) },
   etat: () => ({ ouverts: L.ouverts, pret: L.pret, pepin: pepin.racine.visible, poeme: poeme.racine.visible, lecture: L.enTrainDeLire }),

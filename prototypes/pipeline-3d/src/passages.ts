@@ -57,6 +57,13 @@ export const PASSAGES: Record<string, Passage> = {
       dessin: '<g transform="rotate(28 32 32)"><path d="M31 22C24 14 20 9 21 3c5 2 8 7 10 14C31 10 32 5 35 1c3 5 2 11 0 17 3-5 7-8 12-9 0 6-5 10-12 14z" fill="#4E9A45"/><path d="M20 26c0-6 26-6 26 0 0 12-8 28-13 36-5-8-13-24-13-36z" fill="#F0C04A"/><path d="M38 22c5 0 8 1 8 4 0 12-8 28-13 36 4-14 6-28 5-40z" fill="#D99A25"/><path d="M22 34h8M35 42h7M26 48h6" stroke="#B9821B" stroke-width="2" stroke-linecap="round"/></g>',
     },
   },
+  roussette: {
+    id: 'piste',
+    souvenir: {
+      titre: 'Le bouton du terrier', page: 'montagne', ou: 'Suis la piste sous les fougères, dans la forêt.',
+      dessin: '<ellipse cx="32" cy="58" rx="20" ry="4" fill="#000" opacity=".15"/><circle cx="32" cy="32" r="24" fill="#9E3428"/><circle cx="32" cy="31" r="22" fill="#CF4B3A"/><circle cx="32" cy="31" r="16" fill="#B83E30"/><path d="M26 25l12 12M38 25L26 37" stroke="#F3E3C4" stroke-width="2.5"/><g fill="#5A2119"><circle cx="26" cy="25" r="3"/><circle cx="38" cy="25" r="3"/><circle cx="26" cy="37" r="3"/><circle cx="38" cy="37" r="3"/></g>',
+    },
+  },
   paillette: {
     id: 'cristaux',
     souvenir: {

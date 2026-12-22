@@ -3088,7 +3088,7 @@ piloté par `montagne.html`. Seule : `#jour` pour le jour (sinon le soir), `#pau
 - *Robots* : `HEROS=boulon TENUE=jetpack:argent` devant n'importe quel `outils/jouer-*.cjs` (`outils/heros.cjs` : il écrit la
   sauvegarde du jeu et sert le lien ★). `HEROS=pistache npx tsx outils/controle.ts scene/tri.json` : le contrôle de peau.
 - *Leçon* : quatre robots à la fois sur 4 cœurs, la cloche des grottes perd des coups (elle échoue, puis passe seule).
-- *Reste* : les phrases enregistrées de chaque mascotte, le passage propre à trois d'entre elles (Boulon, Gribouille, Roussette ; les quatre autres : ci-dessous).
+- *Reste* : les phrases enregistrées de chaque mascotte (le passage propre à chacune des sept : ci-dessous).
 
 ### Le passage que seule une mascotte ouvre : Pistache et le brasero des grottes (22/12)
 Essai direct : `jouer.html#tableau=grottes-jeu&seulement&brasero&heros=pistache` (avec un autre héros : le brasero reste froid).
@@ -3127,6 +3127,25 @@ Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&horl
   tant qu'elle est cachée. Ce qui se lit après la surprise reste caché avant elle. Un arc qui se trace : `TubeGeometry` (ses
   triangles suivent le tracé), pas `TorusGeometry`.
 - *À relire en jeu* : toutes les répliques (PROPOSÉES, sans voix enregistrée).
+
+#### Boulon, Gribouille, Roussette (22/12)
+Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&machine` (Boulon, le bout du quai), `tableau=pont&rocher`
+(Gribouille, derrière le moulin), `tableau=montagne&piste` (Roussette, la forêt). Robots : `jouer-passages.cjs machine|rocher|piste` ;
+`jouer-coins.cjs machine|rocher` va plus loin (deux erreurs, relire par le bouton, `--passage non`, `--pixel7 --version P5`).
+- **Commun : le coin caché à part, `src/passage-coin.ts`** : un `Coin` (décor, objets, vues, places, l'écrit) et `visiterLeCoin`
+  (entrer, découvrir, lire, choisir, recevoir, sortir). La page prête une `PageCoin`. L'écrit est peint avant l'arrivée ; ses
+  `etiquettes` ont un second cadre, « pres », plus bas que les mots : les boutons ne couvrent pas la dernière ligne au téléphone.
+  Pour un nouveau coin : un fichier de décor qui rend un `Coin`, ses répliques, et ce qui l'ouvre dans la page.
+- **Commun : `src/coin-formes.ts`** : poser une pièce, un bloc de pierre, une image dessinée, l'objet qui va vers les mains (`Don`).
+- *Dans un lieu piloté* (`passage-piste.ts`) : le coin est monté au même endroit que la forêt, tout le reste se cache, le soleil
+  baisse, `L.o.sol` devient son sol. Ses objets se touchent par `enPlus`. Le souvenir se gagne sur place : `passage` rend faux.
+- *Deux passages dans la même forêt* : `passageAPresenter` montre d'abord celui de la mascotte qui joue, et jamais deux de suite
+  (l'enfant touche autre chose entre les deux).
+- *Propre à la scène* : `atelier-phare.ts`, `cascade.ts`, `terrier.ts` (et ce qui les ouvre : `passage-machine.ts`, `passage-rocher.ts`).
+- *Pièges* : la fougère commune est basse et étalée, elle ne cache rien : une grande fougère faite dans le code (`fougere`).
+  Un objet qui n'a pas de matière (un numéro négatif dans une liste) se dessine tout blanc, sans erreur. Pour un robot, « aucun
+  bouton » veut dire aucun bouton du passage : la page peut montrer les siens.
+- *À relire en jeu* : toutes les répliques et les trois écrits (PROPOSÉS, sans voix enregistrée).
 
 ### Le lien ★ aux fichiers partagés : poids et vitesse (22/12, « la page du pont pèse 26 Mo »)
 

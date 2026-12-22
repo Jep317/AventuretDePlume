@@ -2261,11 +2261,11 @@ const pageRocher: PageRocher = {
   vue: (v, duree = 1.4) => cam.aller(v, duree / VITE, { brute: true }),
   attendre,
   lire: async (o, texte, style) => {
-    if (!o.racine.userData.ecrit) { o.racine.userData.ecrit = true; ecrire(R.renderer, o, 'mots', texte, style, 3) }
     await lireDePres({ objet: o, nom: 'pres', texte, style, titre: 'l’écrit du coin caché' })
   },
-  entrer: async (c) => {
+  entrer: async (c, texte) => {
     await fondu(1)
+    if (!c.ecrit.racine.userData.ecrit) { c.ecrit.racine.userData.ecrit = true; ecrire(R.renderer, c.ecrit, 'mots', texte, c.style, 3) }
     const L = LIEUX['riviere.cascade']
     if (!L.groupe.parent) R.monde.add(L.groupe)
     if (!c.groupe.parent) L.groupe.add(c.groupe)
