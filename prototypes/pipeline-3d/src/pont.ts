@@ -49,6 +49,8 @@ import { Masque } from './masque'
 import { Corde, Nouer, type Etape, type Poteau } from './corde'
 import { Radeau, type EtatRadeau } from './radeau'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
+import { cacherBoutons, montrerBoutons } from './boutons'
+import { DELAIS, relancer, type Relance } from './relance'
 import { Personnage } from './personnage'
 import { PorterPoser } from './porter'
 import { Emplacements, IssueDouce } from './poser'
@@ -1285,27 +1287,15 @@ const FACE = new Quaternion(), HAUT = new Vector3(0, 1, 0)
 // Relances (validées par Jérémie le 22/12) : si rien n'est touché, Lola puis Plume relancent, sans rien désigner (ni
 // lueur, ni doigt). Deux au plus par attente ; tout toucher (une farce comprise) remet le compte à zéro ; jamais sur
 // une parole.
-type Relance = { apres: number; qui: string; texte: string }
 const RELANCES_MORCEAUX: Relance[] = [
-  { apres: 10, qui: 'lola', texte: 'Regarde tous ces bouts de papier par terre !' },
-  { apres: 15, qui: 'plume', texte: 'Je ramasse un bout de papier, et je cherche son autre moitié.' },
+  { apres: 10, dire: () => dire('lola', 'Regarde tous ces bouts de papier par terre !') },
+  { apres: 15, dire: () => dire('plume', 'Je ramasse un bout de papier, et je cherche son autre moitié.') },
 ]
-const RELANCES_CASE: Relance[] = [{ apres: 10, qui: 'lola', texte: 'Sur quel début de mot il va ?' }]
-let dernierToucher = 0
-/** Attend un toucher ; tant qu'il ne vient pas, dit les relances, chacune après son délai de silence. */
+const RELANCES_CASE: Relance[] = [{ apres: 10, dire: () => dire('lola', 'Sur quel début de mot il va ?') }]
+/** Attend un toucher ; tant qu'il ne vient pas, dit les relances (src/relance.ts), chacune après son délai de silence. */
 function attendreToucherRelance(touchables: Touchable[], relances: Relance[]): Promise<Touchable> {
   const attente = attendreToucher(touchables)
-  let fini = false
-  void attente.then(() => (fini = true))
-  dernierToucher = horloge
-  void (async () => {
-    for (const r of relances) {
-      while (!fini && (horloge - dernierToucher < r.apres || voix.parle)) await attendre(0.25)
-      if (fini) return
-      await dire(r.qui, r.texte)
-      dernierToucher = horloge
-    }
-  })()
+  relancer(attente, relances, occupe)
   return attente
 }
 /** Où Plume se tient pendant le puzzle : au bout de la table, côté droit (elle ne cache ni le cadre ni les morceaux). */
@@ -1762,13 +1752,67 @@ async function revenirAuPont(titres: string[] = []): Promise<void> {
   if (etat.lieu !== 'riviere.rive-ouest') await arriver('riviere.rive-ouest')
   etatDuPont()
 }
+// ─── Guider l'enfant (règle de Jérémie, 22/12) : le but dit après chaque voie, des relances s'il tourne en rond, des
+// boutons écrits pour quitter le pont ou rentrer au village. Répliques PROPOSÉES, à relire en jeu.
+const GUIDE = {
+  versLEst: { qui: 'plume', texte: 'Mon courrier est pour l’autre rive. Je prends le chemin de la forêt !' },
+  versLEst2: { qui: 'plume', texte: 'Le chemin de la forêt monte, là-bas, au bout du pont.' },
+  versLEst3: { qui: 'lola', texte: 'Plume ! Ton courrier, c’est par le chemin qui monte, de l’autre côté !' },
+  attendDeLautreCote: { qui: 'plume', texte: 'Mon courrier m’attend de l’autre côté du pont.' },
+  crient: { qui: 'plume', texte: 'Ils crient toujours, près des poutres. Je vais les voir !' },
+  lequel: { qui: 'plume', texte: 'Augustin veut son pont, Firmin veut son barrage… Lequel j’aide ?' },
+  grenier: { qui: 'lola', texte: 'Plume ! Viens voir au grenier !' },
+  passe: { qui: 'plume', texte: 'Et si je montrais le vieux plan aux deux voisins, près des grosses poutres ?' },
+  berge: { qui: 'lola', texte: 'Les écureuils fabriquent un drôle de truc, à la berge aux saules !' },
+  village: { qui: 'plume', texte: 'Je rentre au village pour ce soir ?' },
+}
+const BOUTONS = { foret: '🌲 Prendre le chemin de la forêt', moulin: '↩ Revenir au moulin', village: '🏡 Rentrer au village', rester: 'Rester au pont' }
+const occupe = () => !$('#bulle').hidden || !!aLu || trajets.size > 0 || noir > 0.05
+const parole = (d: { qui: string; texte: string }) => () => dire(d.qui, d.texte)
+/** Attendre un toucher dans l'image, avec des relances et, s'il y en a, des boutons écrits (qui valent un toucher). */
+function attendreGuide(t: Touchable[], relances: Relance[] = [], boutons: { id: string; texte: string }[] = []): Promise<string> {
+  const p = attendreToucher(t).then((x) => x.vers)
+  if (boutons.length) {
+    void montrerBoutons(boutons).then((id) => { if (id) touche?.({ vers: id } as Touchable) })
+    void p.finally(cacherBoutons)
+  }
+  relancer(p, relances, occupe)
+  return p
+}
+const relances = (...l: (() => Promise<void>)[]): Relance[] => l.map((dire, i) => ({ apres: DELAIS[Math.min(i, DELAIS.length - 1)], dire }))
+const estOuvert = () => listActions(H, etat, ctx).some((a) => a.type === 'aller' && a.vers === 'riviere.rive-est')
+
+/** Une voie vient de finir (pont réparé, passe, passerelle) : Plume est de l'autre côté. Elle dit le but ; deux
+ *  boutons : prendre le chemin de la forêt (le chemin au bout du pont se touche aussi), ou revenir au moulin. */
+let aLEst = false
+let butDit = false
+async function auBoutDuPont(): Promise<string> {
+  if (ici !== 'riviere.rive-ouest') await changerDeLieu('riviere.rive-ouest', 'est', [7.0, 0.92, Math.PI / 2])
+  else if (plume.racine.position.x < 5) await sautiller(plume, [new Vector3(-0.3, PASSE_Y, 0.72), new Vector3(5.2, PASSE_Y, 0.86), auSol(6.6, 0.95)], 0.4)
+  lacets.set(plume, Math.PI / 2)
+  etatDuPont()
+  void voir('est', 1.6)
+  if (!butDit) { butDit = true; await dire(GUIDE.versLEst.qui, GUIDE.versLEst.texte, true) }
+  const v = await attendreGuide([{ vers: 'chemin:est', objets: ['chemin-est'] }], relances(parole(GUIDE.versLEst2), parole(GUIDE.versLEst3)),
+    [{ id: 'chemin:est', texte: BOUTONS.foret }, { id: 'retour', texte: BOUTONS.moulin }])
+  noter(`au bout du pont : ${v}`)
+  return v
+}
+
 async function carrefour(): Promise<string> {
+  if (aLEst && estOuvert()) {
+    aLEst = false
+    if ((await auBoutDuPont()) === 'chemin:est') return 'chemin:est'
+  }
   await revenirAuPont()
   const t: Touchable[] = []
   // Arrivée revue (21/12) : Augustin, Firmin ou le tas de poutres = s'approcher de la dispute (la première fois), puis
   // le choix annoncé en boutons écrits tant qu'une voie reste à choisir. Plus de voie choisie sans le savoir.
   const voisins = ['perso:augustin', 'perso:firmin', 'poutres']
-  if (propose('la-dispute')) t.push({ vers: 'jouer:la-dispute', objets: voisins })
+  // Le matin après la tempête, les deux voisins ont déjà parlé (NR1, NR2) : la passe se propose tout de suite (ou, sans
+  // le vieux plan, les deux mots, plus bas) ; ni dispute, ni choix.
+  if (joue('voisins-apres-la-tempete')) { if (propose('proposer-la-passe')) t.push({ vers: 'jouer:proposer-la-passe', objets: voisins }) }
+  else if (propose('la-dispute')) t.push({ vers: 'jouer:la-dispute', objets: voisins })
   else if (optionsDuChoix().length > 1) t.push({ vers: 'choix', objets: voisins })
   // TJ-R : le matin après la tempête, sans le vieux plan, les deux mots se proposent au même tas de poutres.
   if (propose('les-deux-mots')) t.push({ vers: 'jouer:les-deux-mots', objets: ['poutres', 'deux-mots'] })
@@ -1776,11 +1820,43 @@ async function carrefour(): Promise<string> {
   t.push({ vers: 'aller:village.place', objets: ['chemin-village'] })
   // Lot JC : le sentier qui descend à la berge aux saules (les écureuils et leur radeau), tant que le radeau n'est pas fait.
   if (etat.faits.radeau !== 'au-ponton' && listActions(H, etat, ctx).some((a) => a.type === 'aller' && a.vers === 'riviere.berge-aux-saules')) t.push({ vers: 'aller:riviere.berge-aux-saules', objets: ['chemin-berge'] })
-  if (listActions(H, etat, ctx).some((a) => a.type === 'aller' && a.vers === 'riviere.rive-est')) t.push({ vers: 'chemin:est', objets: ['chemin-est'] })
+  const est = estOuvert()
+  if (est) t.push({ vers: 'chemin:est', objets: ['chemin-est'] })
   // Avant la dispute, la vue des deux appels (Plume, les poutres au loin, la lucarne) ; ensuite, le carrefour.
-  void voir(t.some((x) => x.vers === 'chemin:est') ? 'carrefour-est' : propose('la-dispute') ? 'appels' : 'carrefour', 1.6)
+  void voir(est ? 'carrefour-est' : propose('la-dispute') ? 'appels' : 'carrefour', 1.6)
   noter(`le carrefour : ${t.map((x) => x.vers).join(', ')}`)
-  return (await attendreToucher(t)).vers
+  // Le guidage : chemin de l'est ouvert, le but redit et un bouton ; sinon, qui aider, puis la piste qui reste.
+  if (est) return attendreGuide(t, relances(parole(GUIDE.attendDeLautreCote), parole(GUIDE.versLEst3)), [{ id: 'chemin:est', texte: BOUTONS.foret }])
+  const ensuite = t.some((x) => x.vers === 'aller:riviere.grenier') ? GUIDE.grenier
+    : propose('proposer-la-passe') ? GUIDE.passe
+      : t.some((x) => x.vers === 'aller:riviere.berge-aux-saules') ? GUIDE.berge : null
+  // Tant que la dispute n'est pas entendue de près, on ne dit pas ce que chacun veut : on dit seulement d'y aller.
+  const premier = propose('la-dispute') ? GUIDE.crient : voie() === 'aucune' && t.some((x) => x.vers === 'choix') ? GUIDE.lequel : null
+  return attendreGuide(t, relances(...[premier, ensuite].filter((d) => !!d).map((d) => parole(d!))))
+}
+/** Le chemin du village fait passer la nuit : on le confirme par deux boutons écrits. */
+async function rentrerAuVillage(): Promise<boolean> {
+  await dire(GUIDE.village.qui, GUIDE.village.texte, true)
+  const id = await montrerBoutons([{ id: 'village', texte: BOUTONS.village }, { id: 'rester', texte: BOUTONS.rester }])
+  noter(`chemin du village : ${id}`)
+  return id === 'village'
+}
+/** La rive en carrefour libre, jusqu'au chemin de l'est (ou au radeau). Le même pour la découverte et le matin d'après. */
+async function rive(): Promise<void> {
+  for (;;) {
+    const v = await carrefour()
+    if (v === 'chemin:est') return finir()
+    if (v === 'jouer:la-dispute') {
+      jouer('la-dispute')
+      await derouler()
+      await suivreLeChoix(await choisirUneVoie(true))
+    } else if (v === 'choix') await suivreLeChoix(await choisirUneVoie(false))
+    else if (v === 'jouer:proposer-la-passe') await suivreLeChoix(v)
+    else if (v === 'aller:riviere.grenier') await auGrenier()
+    else if (v === 'jouer:les-deux-mots') { await lesDeuxMots(); aLEst = estOuvert() }
+    else if (v === 'aller:village.place') { if (await rentrerAuVillage()) await auVillage() }
+    else if (v === 'aller:riviere.berge-aux-saules') { await solutionC(); return finir() }
+  }
 }
 
 // ─── Le choix annoncé (revu 21/12) : des boutons écrits, tous pareils, aucun n'est « la bonne réponse » ─────────
@@ -1819,12 +1895,14 @@ async function choisirUneVoie(dejaDit: boolean): Promise<string> {
   return vers
 }
 async function suivreLeChoix(v: string): Promise<void> {
-  if (v === 'jouer:lire-la-notice') await solutionA()
+  // `aLEst` : la voie finie, Plume est de l'autre côté ; le guidage dit le but suivant (auBoutDuPont).
+  if (v === 'jouer:lire-la-notice') { await solutionA(); aLEst = true }
   else if (v === 'aller:riviere.hutte') {
     // Plume suit Firmin jusqu'à sa hutte (B).
     if (!chezPlume()) await sautiller(plume, [auSol(...CARREFOUR)], 0.4)
     await solutionB()
-  } else if (v === 'jouer:proposer-la-passe') await proposerLaPasse()
+    aLEst = !!etat.faits.passerelle
+  } else if (v === 'jouer:proposer-la-passe') { await proposerLaPasse(); aLEst = true }
 }
 async function partie(): Promise<void> {
   if (APRES_TEMPETE) return apresLaNuit()
@@ -1836,19 +1914,7 @@ async function partie(): Promise<void> {
   await sautiller(plume, [auSol(-10.5, 0.86), auSol(-8.6, 0.86)])
   // T1 : les deux appels (le moteur les joue en arrivant).
   await arriver('riviere.rive-ouest')
-  for (;;) {
-    const v = await carrefour()
-    if (v === 'chemin:est') return finir()
-    if (v === 'jouer:la-dispute') {
-      jouer('la-dispute')
-      await derouler()
-      await suivreLeChoix(await choisirUneVoie(true))
-    } else if (v === 'choix') await suivreLeChoix(await choisirUneVoie(false))
-    else if (v === 'aller:riviere.grenier') await auGrenier()
-    else if (v === 'jouer:les-deux-mots') await lesDeuxMots()
-    else if (v === 'aller:village.place') await auVillage()
-    else if (v === 'aller:riviere.berge-aux-saules') { await solutionC(); return finir() }
-  }
+  return rive()
 }
 /** TJ-R : le matin après la tempête. Plume revient du village par le chemin de Mirabou ; à la berge, Augustin et
  *  Firmin, côte à côte (le moteur joue `voisins-apres-la-tempete` en arrivant) ; puis la rive en carrefour libre. */
@@ -1864,17 +1930,7 @@ async function apresLaNuit(): Promise<void> {
   await arriver('riviere.rive-ouest')
   // Firmin revient nager à sa place (sinon le tas de poutres le cache dans la vue du carrefour).
   void nager(firmin, PLACES.firmin.clone(), 2.0)
-  for (;;) {
-    const v = await carrefour()
-    if (v === 'chemin:est') return finir()
-    if (v === 'jouer:lire-la-notice') await solutionA()
-    else if (v === 'aller:riviere.hutte') { if (!chezPlume()) await sautiller(plume, [auSol(...CARREFOUR)], 0.4); await solutionB() }
-    else if (v === 'aller:riviere.grenier') await auGrenier()
-    else if (v === 'jouer:proposer-la-passe') await proposerLaPasse()
-    else if (v === 'jouer:les-deux-mots') await lesDeuxMots()
-    else if (v === 'aller:village.place') await auVillage()
-    else if (v === 'aller:riviere.berge-aux-saules') { await solutionC(); return finir() }
-  }
+  return rive()
 }
 async function finir(): Promise<void> {
   // Pour la page qui enchaîne (jouer.html) : par où Plume arrive à la rive est, la voie de la rivière, le vieux plan.
@@ -1882,6 +1938,10 @@ async function finir(): Promise<void> {
   // Vers le chemin de l'est : par le pont s'il est là, sinon par la passerelle des castors (en amont).
   if (etat.lieu === 'riviere.berge-aux-saules') {
     // Lot JC : le radeau a accosté au débarcadère, juste sous la halte.
+  } else if (ici === 'riviere.rive-ouest' && plume.racine.position.x > 5) {
+    // Déjà au bout du pont (guidage) : quelques pas sur le chemin.
+    void voir('est', 1.4)
+    await sautiller(plume, [auSol(7.6, 0.9)], 0.4)
   } else if (etat.faits['pont.etat'] === 'repare') {
     void voir('traverse', 2.0)
     await sautiller(plume, [auSol(-6.0, 0.86), new Vector3(-5.3, PASSE_Y, 0.72), new Vector3(-0.3, PASSE_Y, 0.72), new Vector3(5.2, PASSE_Y, 0.86), auSol(7.6, 0.9)], 0.4)
@@ -1951,7 +2011,6 @@ canvas.addEventListener('pointermove', (e) => {
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); GR.farces.survoler(null); canvas.style.cursor = '' })
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
-  dernierToucher = horloge
   versRayon(e)
   const t = pret && touche ? nav.toucher(rayon) : null
   if (t) touche!(t)
@@ -2070,7 +2129,7 @@ void partie()
 declare global { interface Window { pont: unknown } }
 window.pont = {
   etat: () => ({
-    ici, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, pret, ouverts: nav.ouverts.map((t) => t.vers), posees: [...posees], pont: etat.faits['pont.etat'], planches: etat.faits['pont.planches'],
+    ici, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit button')).map((b) => b.dataset.choix), posees: [...posees], pont: etat.faits['pont.etat'], planches: etat.faits['pont.planches'],
     crans: etat.faits['barrage.crans'] ?? 0, fagots: etat.faits['barrage.fagots'] ?? 0, chantier: [...chantier.posees], barrage: etat.faits.barrage ?? 'ouvert', passerelle: !!etat.faits.passerelle, reconcilies: !!etat.faits['voisins.reconcilies'], roue: monde.roue,
     choix: boutonsChoix.hidden ? [] : Array.from(boutonsChoix.querySelectorAll('button'), (b) => (b as HTMLButtonElement).dataset.vers), traversee: etat.journal.some((j) => j.evenements.some((v) => v.id === 'riviere.traversee')), joues: { ...etat.joues },
     radeau: etatDuRadeau(), troncs: Number(etat.faits['radeau.troncs'] ?? 0), corde: etat.sacoche.includes('corde'), maintenir: maintenu ? maintenu.p : null, noeud: noeud ? noeud.nouer.etape : null,

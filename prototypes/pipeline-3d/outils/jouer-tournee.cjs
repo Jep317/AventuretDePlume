@@ -148,8 +148,10 @@ const TOUR = [
   bilan.push(`casquette : tiroir touché, ${e.journal.filter((l) => l.startsWith('Barnabé')).length} répliques de Barnabé`)
   if (e.enCours !== 'fin-du-prologue' || !e.ouverts.includes('option:dormir') || !e.ouverts.includes('option:se-promener')) throw new Error(`choix du soir : ${JSON.stringify(e)}`)
   await capture('choix-du-soir')
+  if (!(e.boutons ?? []).includes('dormir') || !e.boutons.includes('se-promener')) throw new Error(`choix du soir : les boutons écrits manquent (${e.boutons})`)
   bilan.push(`choix du soir : ${e.ouverts.join(', ')}`)
-  await toucher('option:se-promener')
+  // Par le bouton écrit (le prologue, lui, touche la porte dans l'image).
+  await p.click('#choix-ecrit button[data-choix="se-promener"]')
   await pret()
   e = await verifier('village.place')
   await capture('apres-le-choix')

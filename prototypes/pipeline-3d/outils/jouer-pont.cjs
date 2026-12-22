@@ -65,6 +65,11 @@ fs.mkdirSync(dossier, { recursive: true })
     if (mobile) await p.touchscreen.tap(o.x, o.y)
     else await p.mouse.click(o.x, o.y)
   }
+  // Guidage (22/12) : les boutons écrits (au bout du pont : chemin de la forêt, revenir au moulin ; le chemin du village).
+  const bouton = async (id) => {
+    await p.waitForFunction((id) => window.pont.etat().boutons.includes(id), id, { timeout: 240000 })
+    await p.click(`#choix-ecrit button[data-choix="${id}"]`)
+  }
   const bilan = []
   // Lot JC : garder le doigt (ou le bouton) sur le radeau ; glisser le long de points (le nœud). Au doigt : un vrai toucher (CDP).
   let cdp = null
@@ -368,8 +373,16 @@ fs.mkdirSync(dossier, { recursive: true })
   } else if (voie === 'PG') {
     // Le pont d'abord (A), puis le grenier : le plan recollé ne donne que l'indice (pas de passe).
     await aider('jouer:lire-la-notice'); await voieA()
+    await carrefour('bout-du-pont')
+    if (e.ouverts.join() !== 'chemin:est' || !e.boutons.includes('retour')) throw new Error(`au bout du pont : le chemin de l'est et « revenir » (ouverts : ${e.ouverts} ; boutons : ${e.boutons})`)
+    if (!e.journal.some((l) => l.includes('Je prends le chemin de la forêt'))) throw new Error('le but (le chemin de la forêt) n’est pas dit')
+    await bouton('retour')
     await carrefour('apres-A')
     if (!e.ouverts.includes('aller:riviere.grenier')) throw new Error('après A, le grenier devrait se toucher')
+    if (!e.boutons.includes('chemin:est')) throw new Error('au carrefour, le bouton du chemin de la forêt manque')
+    await toucher('aller:village.place')
+    await bouton('rester')
+    await carrefour('reste-au-pont')
     await grenier(6)
     await carrefour('apres-grenier')
     if (e.sait.includes('passe-a-eau') || e.ouverts.includes('choix')) throw new Error('après A, le plan ne doit pas donner la passe')

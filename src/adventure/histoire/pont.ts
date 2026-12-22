@@ -92,7 +92,8 @@ export const MOMENTS_PONT: Moment[] = [
     lieu: 'riviere.rive-ouest',
     fois: 'une',
     ancre: 'tas-de-poutres',
-    si: { evenement: 'pont.decouvert' },
+    // Après la tempête, si les deux voisins ont veillé ensemble, ils se parlent déjà (tempete.ts) : plus de dispute à entendre.
+    si: { tous: [{ evenement: 'pont.decouvert' }, { non: { joue: 'voisins-apres-la-tempete' } }] },
     pas: [
       { t: 'temps', montre: 'Plume s’approche du tas de poutres ; Augustin et Firmin s’arrêtent de tirer' },
       // Sans « cette nuit » : Barnabé a dit la veille que le pont était tombé.
@@ -410,7 +411,7 @@ export const MOMENTS_PONT: Moment[] = [
     lieu: 'riviere.rive-ouest',
     fois: 'une',
     ancre: 'tas-de-poutres',
-    si: { tous: [{ evenement: 'dispute.entendue' }, { sait: 'passe-a-eau' }, { fait: 'riviere.voie', vaut: 'aucune' }] },
+    si: { tous: [{ un: [{ evenement: 'dispute.entendue' }, { joue: 'voisins-apres-la-tempete' }] }, { sait: 'passe-a-eau' }, { fait: 'riviere.voie', vaut: 'aucune' }] },
     pas: [
       { t: 'temps', montre: 'Plume déroule le vieux plan entre Augustin et Firmin, devant le tas de poutres' },
       // À relire en jeu (trois voies).

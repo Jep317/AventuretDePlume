@@ -41,7 +41,7 @@ export function partieDeNuit(voie: VoieNuit): Etat {
   const base = auPont()
   let e: Etat
   if (voie === 'A') {
-    e = filer(jouerMoment(base, 'lire-la-notice'))
+    e = filer(jouerMoment(filer(jouerMoment(base, 'la-dispute')), 'lire-la-notice'))
     for (let i = 0; i < 5; i++) e = geste(filer(jouerMoment(geste(filer(jouerMoment(e, 'prendre-une-planche')), 'prise'), 'poser-une-planche')), 'bonne')
   } else {
     e = aller(base, 'grottes.entree')

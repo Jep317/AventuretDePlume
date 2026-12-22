@@ -12,6 +12,8 @@
 //   les chemins : la lisière (dans cette page), le pont, le débarcadère, la passerelle (ils quittent la page).
 // La page ne décide rien et n'écrit aucun texte de l'histoire : étiquettes, adresses, mot du professeur et répliques
 // viennent des fiches (tous PROPOSÉS par le lot RM, à relire en jeu). Les intertitres des arrivées sont proposés ici.
+import { montrerBoutons } from './boutons'
+import { DELAIS, relancer as relancerEnfant } from './relance'
 import { Box3, Color, Fog, Raycaster, Vector2, Vector3, type DirectionalLight, type HemisphereLight, type Object3D } from 'three'
 import { begin, listActions, play, step, waiting } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
@@ -457,13 +459,52 @@ function vueDuCarrefour(): void {
   if (cam.vue().some((x, k) => Math.abs(x - VUES[nom][k]) > 0.05)) void voir(nom, 1.2)
   if (nom === 'poteau' && plume.racine.position.distanceTo(auSol(PLACES.poteau[0], PLACES.poteau[1])) > 0.3 && !trajet) void allerA(PLACES.poteau)
 }
+// ─── Guider l'enfant (règle de Jérémie, 22/12) : le but suivant dit une fois, des relances s'il tourne en rond, des
+// boutons écrits avant de quitter la page. Répliques PROPOSÉES, à relire en jeu.
+const GUIDE = {
+  versLaHalte: 'Ce sentier monte vers la halte du petit train !',
+  versLaHalte2: 'La halte du petit train, c’est en haut du sentier.',
+  aVoir: 'Il y a une longue-vue, et un poteau plein de chemins…',
+  banc: 'Je m’assois sur le banc, je regarde la montagne.',
+  banc2: 'Le banc, à côté de l’abri : je pourrais m’y reposer jusqu’au soir.',
+  vent: 'Le vent se lève… L’aiguille du baromètre a bougé !',
+  vent2: 'Je vais voir le baromètre du professeur, sous l’abri.',
+}
+const QUITTER: Record<string, string> = {
+  'riviere.rive-ouest': 'Je redescends vers le pont ?', 'riviere.berge-aux-saules': 'Je descends au débarcadère ?',
+  'riviere.hutte': 'Je pars vers la passerelle des castors ?', 'foret.plage-est': 'Je descends vers la crique ?', 'grottes.galerie': 'Je rentre dans les grottes ?',
+}
+const dits = new Set<string>()
+const occupe = () => !$('#bulle').hidden || !!trajet || noir > 0.05 || !$('#lecture-pres').hidden
+const plumeDit = (texte: string) => () => dire('plume', texte)
+/** Le but suivant (dit une fois, en consigne) et les relances, d'après ce que le moteur ouvre ici. */
+function guide(): { but?: string; relances: string[] } {
+  const t = ouverts().map((x) => x.vers)
+  if (montre === 'foret.lisiere') return joue('a-la-halte') ? { relances: [] } : { but: GUIDE.versLaHalte, relances: [GUIDE.versLaHalte2] }
+  if (t.includes('jouer:le-barometre')) return { but: GUIDE.vent, relances: [GUIDE.vent2] }
+  if (t.includes('attendre:soir') && !t.includes('jouer:regarder-au-loin') && !t.includes('jouer:poteau-de-l-est') && !choisie && !waiting(H, etat, ctx))
+    return { but: GUIDE.banc, relances: [GUIDE.banc2] }
+  if (t.includes('jouer:regarder-au-loin') || t.includes('jouer:poteau-de-l-est')) return { relances: [GUIDE.aVoir] }
+  return { relances: [] }
+}
+/** Un chemin qui quitte la page : Plume dit où il mène, deux boutons écrits. */
+async function confirmerDepart(vers: string): Promise<boolean> {
+  await dire('plume', QUITTER[vers] ?? 'Je m’en vais d’ici ?', true)
+  const id = await montrerBoutons([{ id: 'partir', texte: 'Y aller' }, { id: 'rester', texte: montre === 'foret.lisiere' ? 'Rester ici' : 'Rester à la halte' }])
+  noter(`quitter vers ${vers} : ${id}`)
+  return id === 'partir'
+}
 /** Le carrefour de la halte (et de la lisière) : on touche, la page fait ce que le moteur dit. */
 async function carrefour(): Promise<void> {
   for (;;) {
     vueDuCarrefour()
     // Margot prévenue : la tempête arrive (la nuit de tempête est le chapitre suivant).
     if (etat.faits['plume.a-prevenu-margot'] && !waiting(H, etat, ctx)) return finir('La nuit de tempête… à suivre !')
-    const t = (await attendreToucher()).vers
+    const g = guide()
+    if (g.but && !dits.has(g.but)) { dits.add(g.but); await dire('plume', g.but, true) }
+    const attente = attendreToucher()
+    relancerEnfant(attente, g.relances.map((x, k) => ({ apres: DELAIS[Math.min(k, DELAIS.length - 1)], dire: plumeDit(x) })), occupe)
+    const t = (await attente).vers
     noter(`touché : ${t}`)
     const w = waiting(H, etat, ctx)
     if (t.startsWith('case:')) {
@@ -511,6 +552,7 @@ async function carrefour(): Promise<void> {
         else await allerA(PLACES.halte)
         await derouler()
       } else {
+        if (!(await confirmerDepart(t))) continue
         await sautiller((tch.chemin ?? []).slice(1).map(([x, z]) => auSol(x, z)))
         etat = begin(H, etat, ctx, { type: 'aller', vers: t })
         return finir({ 'riviere.rive-ouest': 'Plume redescend vers le pont.', 'riviere.berge-aux-saules': 'Plume descend au débarcadère.', 'riviere.hutte': 'Plume part vers la passerelle des castors.', 'foret.plage-est': 'Plume descend vers la crique.', 'grottes.galerie': 'Plume rentre dans les grottes.' }[t] ?? 'Plume s’en va.')
@@ -626,7 +668,7 @@ R.renderer.setAnimationLoop(() => {
 declare global { interface Window { rive: unknown } }
 window.rive = {
   etat: () => ({
-    arrivee: ARRIVEE, montre, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, pret, ouverts: nav.ouverts.map((t) => t.vers),
+    arrivee: ARRIVEE, montre, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit button')).map((b) => b.dataset.choix),
     joues: { ...etat.joues }, sait: [...etat.sait], sacoche: [...etat.sacoche], choisie, lettres: Array.from(document.querySelectorAll<HTMLElement>('#sacoche .enveloppe')).map((b) => b.dataset.lettre),
     voie: etat.faits['riviere.voie'] ?? 'aucune', train: train.visible, soir, longueVue: auLoin, margot: margotB.racine.visible, annoncee: etat.journal.some((j) => j.evenements.some((v) => v.id === 'tempete.annoncee')),
     enCours: etat.enCours?.moment ?? null, lecture: !$('#lecture-pres').hidden, bulle: $('#bulle').hidden ? null : $('#dit').textContent, fin: !$('#fin').hidden, finTexte: $('#fin p').textContent, noir, journal: [...journal],

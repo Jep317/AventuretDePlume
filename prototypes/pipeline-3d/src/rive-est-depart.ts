@@ -48,6 +48,7 @@ export function depart(h: Histoire, c: Contexte, d: Arrivee): Depart {
   switch (d) {
     case 'pont': {
       // Voie A (pont-passerelle.test.ts) : la notice, cinq planches dans l'ordre de la notice.
+      f('la-dispute')
       f('lire-la-notice')
       for (const nom of ['leo', 'lola', 'lili', 'lino', 'lulu']) {
         if (!e.enCours) f('prendre-une-planche', 'prise')
@@ -59,6 +60,7 @@ export function depart(h: Histoire, c: Contexte, d: Arrivee): Depart {
     }
     case 'passerelle': {
       // Voie B : trois saules (après un sureau et un bouleau), le barrage monté d'après le plan, la passerelle.
+      f('la-dispute')
       e = aller(h, c, e, 'riviere.hutte')
       f('chez-firmin')
       for (const bois of ['sureau', 'bouleau', 'saule', 'saule', 'saule']) {

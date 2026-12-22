@@ -1128,6 +1128,34 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
 - Une tâche du lieu finie (V20, toutes les lettres de la rue) : `ARRIVEES_PROLOGUE` sert aussi après un geste ;
   Plume revient d'abord au milieu du plan large (`revenirEnVue`) pour qu'on la voie dire la réplique.
 
+### Guider l'enfant pour la direction et les choix (22/12, règle de Jérémie)
+
+- **RÈGLE (Jérémie, 22/12 0 h 24)** : « une fois le pont réparé et le grenier fait je ne sais pas quoi faire […]
+  L'enfant doit être guidé, quand il ne s'agit pas de pédagogie mais de direction et choix il faut l'aider. »
+- Donc, dans tout tableau : **une réplique dit le but suivant** dès qu'une étape finit (« mon courrier est pour l'autre
+  rive, je prends le chemin de la forêt ») ; **une relance** vient si l'enfant tourne en rond (rien d'utile touché
+  pendant un moment : d'abord le but redit, puis plus précis, deux relances au plus, compte remis à zéro à chaque
+  toucher, jamais pendant une parole ou une marche) ; **un choix important se fait par des boutons écrits clairs**
+  (le texte `bouton` des options des fiches), pas en devinant une zone de l'image. Un chemin qui fait quitter le
+  tableau ou sauter du temps se confirme par deux boutons (« Rentrer au village » / « Rester ici »).
+- « Ne jamais désigner la réponse » (ci-dessous) ne vaut que pour la **pédagogie** (lecture, défis) : ni doigt ni
+  lueur sur la bonne réponse. Dire où aller, ce n'est pas donner la réponse.
+- Un tableau ne se finit jamais sur un décor muet : la dernière réplique dit ce qui vient ensuite.
+- **Communs** (22/12) : `src/relance.ts` (`relancer(attente, relances, occupe)` : temps réel, 20 s puis 25 s
+  (`DELAIS`), deux au plus, remis à zéro à chaque toucher, rien pendant une parole/lecture/marche ; rend une fonction
+  pour remettre à zéro à la main, pour les touchers reçus dans un cadre ; `#sans-relance` les coupe) et
+  `src/boutons.ts` (`montrerBoutons(options)` : gros boutons écrits en bas, `#choix-ecrit button[data-choix]` pour
+  les robots ; un toucher dans l'image qui vaut une option appelle `cacherBoutons()`). Premier usage du bouton : le
+  bateau (qui conduit, resté à part) ; la fin de tournée garde aussi les siens (avec la question écrite).
+- **Où c'est branché** : pont (après chaque voie, Plume reste au bout du pont et dit le but ; boutons « Prendre le
+  chemin de la forêt » / « Revenir au moulin » ; au carrefour : lequel aider, puis grenier, passe ou berge ; le chemin
+  du village confirmé par deux boutons) ; tournée (le choix du soir en boutons, la porte et la lune restent) ; halte
+  de la rive est (banc après le poteau, baromètre le soir, un chemin qui quitte la page se confirme) ; nuit de
+  tempête (Barnabé envoie à la porte quand tout le monde est posé, relances). Le matin d'après est déjà une visite
+  guidée ; grottes et crique enchaînent vers la halte.
+- *Leçon robot* : un mauvais choix rouvre les mêmes touchables très vite ; attendre « pret = faux » rate la fenêtre.
+  Lire le toucher reçu au journal (`touché : …`) est sûr (jouer-rive-est).
+
 ### Ne jamais désigner la réponse ; un seul village dans la tournée (21/12, retour de Jérémie sur téléphone)
 
 - **RÈGLE (Jérémie, 21/12 13 h 55)** : « une main indique le banc, c'est un trop gros indice […] on doit voir ce qui
