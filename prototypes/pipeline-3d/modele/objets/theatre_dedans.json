@@ -1,0 +1,1 @@
+{"id":"theatre_dedans","nom":"La salle du théâtre","genre":"objet","images":{"":"theatre_dedans.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":3495,"triangles":6430,"os":0,"image":[1024,1024],"formes":142,"blender":"5.3.1","glb":509232,"png":18254,"secondes":1.8},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.601}}

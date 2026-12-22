@@ -199,7 +199,7 @@
     30,
     12
    ],
-   "lacet": 2.9,
+   "lacet": 1.7,
    "echelle": 1.2,
    "flotte": true,
    "tirant": 0.2
@@ -207,8 +207,8 @@
   {
    "objet": "quai_phare",
    "en": [
-    34,
-    -22
+    28,
+    24.8
    ],
    "lacet": -0.4,
    "socle": 3.2
