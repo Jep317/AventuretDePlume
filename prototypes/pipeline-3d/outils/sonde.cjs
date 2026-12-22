@@ -1,6 +1,7 @@
 // Branche la sonde des traversées en jeu (src/sonde.ts) sur la page d'un robot, si SONDE=dossier est dans
 // l'environnement : la page relit la peau des personnages contre tout ce qui est solide à chaque image, et envoie son
 // relevé ici (un fichier par page chargée). `node outils/sonde-bilan.cjs dossier` en fait la liste.
+// SONDE_PART=0.3 : la sonde ne prend que 30 % du temps (moins d'images relues) ; pour les longs robots, la nuit et la montagne.
 // Dans un robot : `await require('./sonde.cjs')(p, 'tournee')`, juste après newPage, avant goto.
 const fs = require('node:fs')
 module.exports = async function sonde(page, robot) {
@@ -10,7 +11,7 @@ module.exports = async function sonde(page, robot) {
   if (!dossier) return
   page.setDefaultTimeout(240000)   // avec la sonde, plusieurs robots à la fois : un simple clic peut prendre plus de 30 s
   fs.mkdirSync(dossier, { recursive: true })
-  await page.addInitScript(() => { window.__SONDE = true })
+  await page.addInitScript((part) => { window.__SONDE = true; window.__SONDE_PART = part }, Number(process.env.SONDE_PART) || 1)
   await page.exposeFunction('__sondeEcrire', (json) => {
     const r = JSON.parse(json)
     fs.writeFileSync(`${dossier}/${robot}--${r.page.replace(/\.html$/, '')}--${r.id}.json`, JSON.stringify({ robot, ...r }, null, 1))

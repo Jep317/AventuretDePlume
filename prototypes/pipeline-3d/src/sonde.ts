@@ -123,10 +123,19 @@ export function sonder(monde: Scene, vue?: { renderer: WebGLRenderer; camera: Ca
   }
   const id = Date.now()
   const rapport = () => ({ page: location.pathname.split('/').pop() ?? '', id, images, points, secondes: Math.round((performance.now() - debut) / 100) / 10, traversees: [...liste.values()].sort((a, b) => b.max - a.max) })
+  // SONDE_PART=0.3 (outils/sonde.cjs) : la sonde ne prend que cette part du temps. Moins d'images relues, mais les longs
+  // robots (la nuit, « Là-haut ») gardent leur allure au lieu de dépasser leurs délais.
+  const part = (window as unknown as { __SONDE_PART?: number }).__SONDE_PART || 1
+  let reprendre = 0
   const image = () => {
     if (!vivant) return
     requestAnimationFrame(image)
-    if (++tour % pas) return
+    if (++tour % pas || performance.now() < reprendre) return
+    const t0 = performance.now()
+    relever()
+    if (part < 1) reprendre = performance.now() + (performance.now() - t0) * (1 / part - 1)
+  }
+  const relever = () => {
     const t = (performance.now() - debut) / 1000
     monde.updateMatrixWorld()
     const { peaux, solides } = relire(monde)
