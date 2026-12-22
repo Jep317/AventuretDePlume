@@ -5,7 +5,7 @@
  */
 import { useEffect, useId, useRef, useState } from 'react'
 import { Plume } from '../components/Plume'
-import { troisPossible } from '../trois/chargement'
+import { PATIENCE, troisPossible } from '../trois/chargement'
 import { CADRE_PONTON, type Ponton } from '../trois/ponton'
 
 export type DockState = 'avant' | 'premiere' | 'ensuite' | 'courrier'
@@ -177,21 +177,27 @@ function Boat({ state }: { state: DockState }) {
 
 /** Le ponton, le panneau « Aventure » et le bateau. Repère 0 0 340 300. */
 export function AdventureDock({ state, onOpen }: { state: DockState; onOpen: () => void }) {
-  // Le ponton en 3D se pose sur le dessin 2D, qui reste si le modèle manque.
+  // Le ponton en 3D prend la place du dessin 2D, montré seulement si la 3D manque ou tarde trop.
   const canvas = useRef<HTMLCanvasElement>(null)
   const ponton = useRef<Ponton | null>(null)
   const [pret, setPret] = useState(false)
+  const [dessin, setDessin] = useState(() => !troisPossible())
   useEffect(() => {
     if (!troisPossible()) return
     let fini = false
+    const tard = setTimeout(() => setDessin(true), PATIENCE)
     void import('../trois/ponton').then(async (m) => {
       const p = await m.monterPonton(canvas.current!, state)
       if (fini) return p.detruire()
       ponton.current = p
       setPret(true)
-    }).catch((e) => console.warn('ponton en 3D impossible', e))
+    }).catch((e) => {
+      console.warn('ponton en 3D impossible', e)
+      if (!fini) setDessin(true)
+    })
     return () => {
       fini = true
+      clearTimeout(tard)
       ponton.current?.detruire()
       ponton.current = null
     }
@@ -202,7 +208,7 @@ export function AdventureDock({ state, onOpen }: { state: DockState; onOpen: () 
   return (
     <button
       type="button"
-      className={`adventure-dock dock-${state} ${pret ? 'relief' : ''}`}
+      className={`adventure-dock dock-${state} ${pret ? 'relief' : dessin ? '' : 'waiting'}`}
       onClick={onOpen}
       aria-label="L'aventure : monter dans le bateau d'Ondine"
     >

@@ -1553,8 +1553,12 @@
 .adventure-dock.relief .dock-3d {
   opacity: 1;
 }
-.adventure-dock.relief > svg {
+.adventure-dock.relief > svg,
+.adventure-dock.waiting > * {
   visibility: hidden;
+}
+.adventure-dock.relief .dock-3d {
+  transition: opacity 0.25s ease;
 }
 .adventure-dock.relief .dock-tap {
   left: 70%;

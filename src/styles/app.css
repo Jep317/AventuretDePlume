@@ -216,8 +216,27 @@ button {
 .plume3d.ready canvas {
   opacity: 1;
 }
-.plume3d.ready > .plume {
+.plume3d.ready > .plume,
+.plume3d.waiting > .plume {
   visibility: hidden;
+}
+.plume3d.ready canvas {
+  transition: opacity 0.25s ease;
+}
+/* La 3D n'est pas encore là : une ombre au sol, seulement si ça dure un peu. */
+.plume3d.waiting::before {
+  content: '';
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 3%;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(50, 40, 70, 0.3), transparent);
+  animation: ombre-attend 1.6s ease-in-out 0.5s infinite alternate both;
+}
+@keyframes ombre-attend {
+  from { opacity: 0; transform: scale(0.7); }
 }
 .plume.silhouette {
   filter: grayscale(1) opacity(0.45);
@@ -1517,6 +1536,10 @@ button {
 }
 .map-ground.ready {
   animation: ile-arrive 0.5s ease both;
+}
+/* Tant que l'île n'est pas peinte, rien d'elle ne se voit : ses étapes flotteraient sur la mer. */
+.map-ground.waiting ~ * {
+  visibility: hidden;
 }
 @keyframes ile-arrive {
   from { opacity: 0; }
