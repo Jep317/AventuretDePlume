@@ -146,6 +146,9 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   // Le but est dit avant le plan (Jérémie, 22/12) : la tempête, l'équipe, un lieu chacun ; puis seulement la consigne de Plume.
   const but = e.journal.findIndex((l) => /^Barnabé : Alors on forme une équipe/.test(l))
   verifier(e.journal.some((l) => /^Barnabé : La tempête va faire des dégâts/.test(l)) && but >= 0 && but < e.journal.findIndex((l) => /^Plume : Qui va où/.test(l)), 'Barnabé dit le but avant le plan : des dégâts, une équipe, un lieu chacun', e.journal)
+  // Le choix compte, et c'est dit avant le plan (Jérémie, 22/12 : « on a l'impression qu'il faut juste remplir les trous »).
+  const compte = e.journal.findIndex((l) => /^Barnabé : Choisis bien, Plume\. .*Sinon, le lieu sera abîmé/.test(l))
+  verifier(compte > but && compte < e.journal.findIndex((l) => /^Plume : Qui va où/.test(l)), 'Barnabé dit que le placement compte, avant le plan', e.journal)
   verifier(!e.journal.some((l) => /à écrire/.test(l)), 'plus rien « à écrire » dans la nuit', e.journal.filter((l) => /à écrire/.test(l)))
   await photo('poste-plan')
   // Le plan : trois lieux, chacun avec son appel à lire ; cinq portraits en bande, assez gros pour un doigt.
