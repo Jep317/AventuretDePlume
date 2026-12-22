@@ -293,7 +293,7 @@ export const MOMENTS_PONT: Moment[] = [
       { t: 'temps', si: { non: { sait: 'passe-a-eau' } }, montre: 'l’eau monte encore ; les grosses poutres bougent, prêtes à repartir' },
       // Voie B : les poutres vont au barrage, la rivière est retenue (fait posé à la fin du moment).
       { t: 'temps', montre: 'Firmin montre fièrement le plan de son barrage ; Copeau et Brindille attendent dans l’eau' },
-      { t: 'dit', qui: 'firmin', texte: 'Aide-moi à finir mon barrage et je te fais une passerelle !', emotion: { nom: 'enthousiasme', force: 2 } },
+      { t: 'dit', qui: 'firmin', texte: 'Aide-moi à finir mon barrage et tu pourras passer dessus !', emotion: { nom: 'enthousiasme', force: 2 } },
       { t: 'temps', montre: 'il tend une liste' },
       { t: 'defi', defi: 'liste-des-fagots' },
       { t: 'effets', effets: [{ mettre: 'riviere.voie', a: 'firmin' }, { evenement: 'liste.lue' }] },
@@ -331,7 +331,7 @@ export const MOMENTS_PONT: Moment[] = [
     ancre: 'chantier-du-barrage',
     si: { fait: 'barrage.fagots', min: 3 },
     pas: [
-      { t: 'temps', montre: 'Copeau et Brindille traînent une grosse poutre du tas jusqu’au barrage' },
+      { t: 'temps', montre: 'Copeau et Brindille traînent une grosse poutre du tas jusqu’au barrage, à contre-courant' },
       // À relire en jeu (trois voies).
       { t: 'dit', qui: 'firmin', texte: 'Voilà mon plan ! Lis-le, Plume, et dis-nous où va chaque chose.', emotion: { nom: 'fierte', force: 2, nuance: 'déroule son plan' } },
       { t: 'temps', montre: 'Firmin tend le plan du barrage' },
@@ -369,7 +369,7 @@ export const MOMENTS_PONT: Moment[] = [
     si: { fait: 'barrage.crans', min: ELEMENTS_DU_BARRAGE.length },
     pas: [
       { t: 'temps', montre: 'le barrage est fini, l’eau monte derrière lui' },
-      { t: 'temps', montre: 'les castors posent la passerelle un peu plus bas, en trois coups de queue : elle apparaît d’un coup' },
+      { t: 'temps', montre: 'les castors posent la passerelle : ils remontent les autres poutres de la dispute et les hissent sur le barrage, en trois coups' },
       { t: 'temps', montre: 'au loin, Augustin regarde depuis son moulin et secoue la tête' },
       { t: 'dit', qui: 'firmin', texte: 'Elle est à toi, passe quand tu veux !', emotion: { nom: 'joie', force: 2 } },
       {

@@ -1,6 +1,6 @@
 {
  "nom": "Le décor de la hutte et du barrage des castors : berges, lac, barrage (ses crans, sa passe), hutte, passerelle, tas de fagots, saules, sapins, collines",
- "regle": "Décor jamais jugé par le contrôle. Repère : objets/_hutte.py (rivière du fond -z vers le spectateur +z, rive ouest à gauche). Zone de jeu à laisser libre sur la rive ouest : x de -5,6 à -3,2 pour z de -2 à 2,5 (Plume, Firmin, la souche du plan, le tas de fagots). L'état du barrage (crans, bouts, passe) et l'eau : src/barrage.ts. La passerelle n'est montrée que si le fait « passerelle » est vrai.",
+ "regle": "Décor jamais jugé par le contrôle. Repère : objets/_hutte.py (rivière du fond -z vers le spectateur +z, rive ouest à gauche). Zone de jeu à laisser libre sur la rive ouest : x de -5,6 à -3,2 pour z de -2 à 2,5 (Plume, Firmin, la souche du plan, le tas de fagots). L'état du barrage (crans, bouts, passe) et l'eau : src/barrage.ts. La passerelle (22/12 : un chemin de poutres couché sur le barrage fini) n'est montrée que si le fait « passerelle » est vrai.",
  "decor": [
   {
    "objet": "hutte_rive",
@@ -115,10 +115,10 @@
   },
   {
    "id": "passerelle",
-   "objet": "hutte_passerelle",
+   "objet": "barrage_chemin",
    "en": [
     0,
-    2.5
+    -2.6
    ]
   },
   {

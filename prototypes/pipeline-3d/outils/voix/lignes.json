@@ -1085,7 +1085,7 @@
  },
  {
   "qui": "firmin",
-  "texte": "Aide-moi à finir mon barrage et je te fais une passerelle !",
+  "texte": "Aide-moi à finir mon barrage et tu pourras passer dessus !",
   "emotion": {
    "nom": "enthousiasme",
    "force": 2

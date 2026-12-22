@@ -222,6 +222,8 @@ for (const k of [1, 2, 3, 4]) T.objets.set(`tronc.${k}`, M(`tronc.${k}`))
 // ─── La hutte des castors (lot PD) : Firmin y vient de la rive, ses deux aides nagent devant le barrage ─────
 const AIDES = { brindille: new Vector3(-1.25, 0, -1.75), copeau: new Vector3(1.15, 0, -1.55) }
 const LISTE_EN: [number, number] = [-5.35, 0.55]
+/** Du côté de l'eau à la liste clouée, on passe devant le tas de fagots, pas au travers (22/12). */
+const DEVANT_LE_TAS = () => [auSol(-3.45, 1.3), auSol(-3.9, 1.65), auSol(-4.6, 1.55)]
 const HU = await monterHutte(R, res, png, {
   meubles: [{ id: 'liste', objet: 'poteau_notice', en: LISTE_EN, lacet: 0.35 }, ...MEUBLES_CHANTIER],
   personnages: [
@@ -368,6 +370,10 @@ function etatDuPont(): void {
   M('repare').racine.visible = repare
   monde.pietons = partage
   monde.repare = repare
+  // Les poutres de la dispute sont parties : au barrage (voie B), ou dans le pont réparé (voie A).
+  const parties = etat.faits['riviere.voie'] === 'firmin' || repare
+  monde.emportees = parties
+  for (const id of ['poutres', 'poutre.augustin', 'poutre.firmin']) M(id).racine.visible = !parties
   monde.roue = evalCondition(H, etat, ctx, { vue: 'moulin.roue', vaut: 'lente' }) ? 0.1 : 0.55
 }
 /** Le barrage d'après le moteur : la passe (voie partagée), le chantier de la voie B (un cran par bonne pose, les crans
@@ -378,7 +384,7 @@ function voirBarrage(): void {
     // La passe de la voie partagée : un barrage bas (les poutres ont été partagées).
     const e: EtatBarrage = etat.faits['riviere.voie'] === 'partagee' ? 'bas-avec-passe' : 'avec-passe'
     if (HU.barrage.etat !== e) HU.barrage.montrer(e)
-  } else if (etat.faits['riviere.voie'] === 'firmin') chantier.voir(Number(etat.faits['barrage.crans'] ?? 0))
+  } else if (etat.faits['riviere.voie'] === 'firmin') { chantier.voir(Number(etat.faits['barrage.crans'] ?? 0)); chantier.amarrer(!etat.faits.passerelle) }
   else if (HU.barrage.etat !== 'ouvert') HU.barrage.montrer('ouvert')
   for (const id of ['brindille', 'copeau']) { const b = B(id); if (ICI(b) && nageurs.has(id) && !nages.has(b)) b.racine.position.y = HU.barrage.niveauAval }
 }
@@ -561,11 +567,16 @@ const VUES: Record<string, number[]> = {
   // La hutte (lot PD).
   'h-large': [-2.6, 3.3, 8.4, 0.6, -0.5, -3.8],
   'h-fagots': [-4.55, 1.35, 2.45, -4.45, 0.2, 0.25],
+  // Voie B (22/12) : les castors emportent les poutres de la dispute.
+  emporter: [1.9, 1.15, 7.2, -2.6, -1.0, 2.4],
   'h-barrage': [-4.6, 1.6, 2.4, -1.8, -0.35, -2.2],
   // Recadrée (contrôle des cadrages, 22/12) : Plume, restée sur la berge, sortait de l'image quand la passerelle apparaît.
-  'h-passerelle': [-6.6, 2.4, 7.8, -1.2, -0.1, 2.4],
+  // (22/12 : le chemin de poutres est sur le barrage ; les castors remontent les poutres du bas de l'image)
+  'h-passerelle': [-4.9, 2.7, 3.6, -0.6, -0.3, -1.7],
   // De l'autre côté (voie B) : Plume sur la rive est, le barrage et la hutte derrière elle.
-  'h-est': [0.6, 2.2, 6.2, 3.3, 0.35, 0.6],
+  // Plume sur le barrage : de l'aval, à hauteur des poutres, les castors dans l'eau devant.
+  'h-traverse': [-0.6, 1.5, 1.7, 0.7, 0.15, -2.6],
+  'h-est': [0.9, 1.9, 1.6, 3.2, 0.45, -2.6],
   'h-plan': [-4.25, 1.45, 1.35, -5.35, 0.3, -0.85],
   'h-firmin': [-5.3, 1.7, 1.7, -3.5, 0.3, -1.3],
   // Le chantier du barrage (J2) : les quatre piquets, l'élément apporté dans l'eau, le barrage derrière.
@@ -827,7 +838,7 @@ async function temps(m: Moment, montre: string): Promise<void> {
     // La liste est clouée sur un petit poteau, près du tas de fagots : Firmin la montre, Plume s'en approche.
     tourner(firmin, HM('liste').racine.position)
     void gens.get('firmin')!.vie.jouer('montrerL')
-    await sautiller(plume, [auSol(LISTE_EN[0] + 0.55, LISTE_EN[1] + 0.55)])
+    await sautiller(plume, [...DEVANT_LE_TAS(), auSol(LISTE_EN[0] + 0.55, LISTE_EN[1] + 0.65)])
     tourner(plume, HM('liste').racine.position)
     await attendre(0.4)
   } else if (montre.startsWith('le barrage est fini')) {
@@ -859,11 +870,13 @@ async function temps(m: Moment, montre: string): Promise<void> {
     planHutte.racine.visible = true
     await attendre(0.8)
   } else if (montre.startsWith('les castors posent la passerelle')) {
-    // Les deux aides nagent jusqu'à la passerelle ; trois coups de queue : elle apparaît d'un coup.
+    // Le barrage fini, les deux aides remontent les autres poutres de la dispute et les hissent dessus (barrage-plan.ts).
     void voir('h-passerelle', 1.6)
-    await Promise.all([nager(B('brindille'), new Vector3(-0.9, HU.barrage.niveauAval, 2.0)), nager(B('copeau'), new Vector3(0.9, HU.barrage.niveauAval, 2.15))])
-    for (let k = 0; k < 3; k++) { jouerTous(['brindille', 'copeau'], 'queue'); await attendre(0.75) }
+    tourner(firmin, new Vector3(0, 0, -2.0))
+    await chantier.poserChemin()
+    chantier.amarrer(false)
     voirPasserelle(true)
+    jouerTous(['brindille', 'copeau'], 'queue')
     void gens.get('plume')!.vie.jouer('sursauter')
     await attendre(1.0)
   } else if (montre.startsWith('au loin, Augustin')) {
@@ -1209,18 +1222,20 @@ async function fagot(id: string): Promise<void> {
   const x0 = o.position.x
   // Plume vient devant le tas, tire le fagot hors du tas (les autres tombent à sa place), puis le pousse vers Firmin.
   void voir('h-fagots', 1.0)
-  await sautiller(plume, [auSol(x0 + 0.1, 1.55)], 0.3)
+  // Toujours AUTOUR du tas (il va de x -4,9 à -4,03 et de z -0,39 à 0,69), par le côté de l'eau : tout droit, Plume et son
+  // fagot passaient au travers (Jérémie, 22/12).
+  await sautiller(plume, [auSol(-3.45, 1.3), auSol(x0 + 0.1, 1.65)], 0.3)
   tourner(plume, new Vector3(x0, 0, 0))
   void gens.get('plume')!.vie.jouer('pencher')
   tas.splice(tas.indexOf(id), 1)
   await new Promise<void>((tenir) => glisses.set(o, { de: o.position.clone(), a: auSol(x0, 0.85), t: 0, d: 0.7, tenir }))
   void tasser()
-  const ch = cheminSol([[x0, 0.85], [-4.05, -0.1], [-3.6, -0.95]])
+  const ch = cheminSol([[x0, 0.85], [-4.05, 1.05], [-3.5, 0.6], [-3.5, -0.95]])
   const long = [0]
   for (let k = 1; k < ch.length; k++) long.push(long[k - 1] + ch[k].distanceTo(ch[k - 1]))
-  pousse = { o, chemin: ch, long, avance: 0.7 }
+  pousse = { o, chemin: ch, long, avance: 1.0 }
   void voir('h-barrage', 2.2)
-  const derriere = cheminSol([[x0 + 0.05, 1.55], [x0, 1.45], [-4.25, 0.55], [-3.95, -0.3]])
+  const derriere = cheminSol([[x0 + 0.1, 1.65], [-3.9, 1.65], [-3.45, 1.3], [-3.45, 0.05]])
   await sautiller(plume, derriere.filter((_, k) => k % 3 === 0).concat(derriere.at(-1)!), 0.3)
   pousse = null
   lacets.set(plume, Math.PI)
@@ -1237,7 +1252,7 @@ async function fagot(id: string): Promise<void> {
     if (etat.enCours) etat = leave(H, etat, ctx)
     // Firmin le repose sur le tas (le fagot y retourne en haut).
     tas.push(id)
-    void sautiller(plume, [auSol(-4.6, 1.35)], 0.3)
+    void sautiller(plume, [auSol(-3.45, 1.3)], 0.3)
     await attendre(0.3)
     o.racine.rotation.y = 0
     o.racine.userData.s = 0
@@ -1254,7 +1269,7 @@ async function fagot(id: string): Promise<void> {
     await attendre(0.4)
     await derouler()
   }
-  if (!etat.faits.passerelle) { await sautiller(plume, [auSol(-3.6, 0.6)], 0.3); tourner(plume, FIRMIN_H) }
+  if (!etat.faits.passerelle) { await sautiller(plume, [auSol(-3.4, 0.6)], 0.3); tourner(plume, FIRMIN_H) }
 }
 /** Un élément du barrage : les castors l'apportent devant les piquets ; l'enfant touche une place ; le moteur juge. */
 async function monter(e: ElementBarrage): Promise<void> {
@@ -1281,16 +1296,20 @@ async function monter(e: ElementBarrage): Promise<void> {
     await derouler()
   }
 }
+/** De la berge ouest à l'autre bout du barrage : derrière Firmin, sur l'ancrage de branches, puis sur les poutres. */
+const SUR_LE_BARRAGE: [number, number][] = [[-3.85, -0.6], [-3.95, -2.1], [-3.62, -2.6]]
+/** Un point du chemin de poutres (la hauteur prise sur une poutre : le milieu tombe dans le joint entre les deux). */
+const surLesPoutres = (x: number) => new Vector3(x, HU.sol(x, -2.5), -2.6)
 async function solutionB(): Promise<void> {
   await changerDeLieu('riviere.hutte', 'h-large', [-3.9, 2.4, Math.PI], [], [['firmin', FIRMIN_H.x, FIRMIN_H.z, 0.6]])
   firmin.racine.visible = true
-  await sautiller(plume, [auSol(-3.7, 1.3), auSol(-3.6, 0.6)], 0.35)
+  await sautiller(plume, [auSol(-3.7, 1.3), auSol(-3.4, 0.6)], 0.35)
   tourner(plume, FIRMIN_H)
   // (Une partie reprise ici : Firmin a déjà parlé, des fagots ou des couches sont posés.)
   if (etat.lieu !== 'riviere.hutte') passer('riviere.hutte')
   if (!joue('chez-firmin')) { jouer('chez-firmin'); await derouler() }
   montrerRelire(LISTE)
-  await sautiller(plume, [auSol(-3.6, 0.6)], 0.3)
+  await sautiller(plume, [...DEVANT_LE_TAS().reverse(), auSol(-3.4, 0.6)], 0.3)
   tourner(plume, FIRMIN_H)
   // T3 : les fagots, tant que le moteur en demande (trois saules).
   while (propose('poser-un-fagot')) {
@@ -1319,7 +1338,9 @@ async function solutionB(): Promise<void> {
   garderIci('B')
   void voir('h-passerelle', 1.4)
   await attendreToucher([{ vers: 'passerelle', objets: ['passerelle'] }])
-  await sautiller(plume, [auSol(-3.8, 1.6), auSol(-3.1, 2.45), auSol(-1.5, 2.5), auSol(0, 2.5), auSol(1.5, 2.5), auSol(3.0, 2.5), auSol(3.9, 2.7)], 0.35)
+  await sautiller(plume, SUR_LE_BARRAGE.map(([x, z]) => auSol(x, z)), 0.35)
+  void voir('h-traverse', 1.8)
+  await sautiller(plume, [surLesPoutres(-2.75), surLesPoutres(3.4), auSol(3.72, -2.57), auSol(...HUTTE_EST)], 0.35)
   void gens.get('plume')!.vie.jouer('joie')
   // Le moteur : la rive est, par la passerelle (la sortie de la rive ouest « par le pont », franchissable).
   passer('riviere.rive-ouest')
@@ -2108,7 +2129,7 @@ const pontPraticable = () => monde.repare || monde.pietons
 /** De l'autre rive à celle-ci (ou l'inverse) sans le pont : dans le noir, par chez les castors. */
 async function parChezLesCastors([x, z, lacet]: [number, number, number], vue: string): Promise<void> {
   await fondu(1)
-  await intertitre('Plume passe par la passerelle des castors.')
+  await intertitre('Plume passe sur le barrage des castors.')
   ambiance('riviere.rive-ouest')
   amener('plume', 'riviere.rive-ouest', auSol(x, z), lacet)
   cam.poser(VUES[vue])
@@ -2149,8 +2170,8 @@ async function auBoutDuPont(): Promise<string> {
 }
 
 /** Voie B : où Plume s'arrête après avoir traversé (rive est, chez les castors), et le départ du chemin de berge. */
-const HUTTE_EST: [number, number] = [3.9, 2.7]
-const CHEMIN_DE_BERGE: [number, number] = [4.1, 4.4]
+const HUTTE_EST: [number, number] = [4.0, -2.55]
+const CHEMIN_DE_BERGE: [number, number] = [5.0, -2.7]
 let tourDePiste = 0
 async function carrefour(): Promise<string> {
   // (La marque s'efface à chaque passage : gardée, elle faisait traverser Plume plus tard, sur le pont cassé.)
@@ -2160,7 +2181,7 @@ async function carrefour(): Promise<string> {
     const v = await auBoutDuPont()
     if (v === 'chemin:est' || v === 'dos:firmin') return v
   }
-  await revenirAuPont(auBout && ici === 'riviere.hutte' ? ['Plume repasse par la passerelle des castors.'] : [])
+  await revenirAuPont(auBout && ici === 'riviere.hutte' ? ['Plume repasse sur le barrage des castors.'] : [])
   const t: Touchable[] = []
   // Arrivée revue (21/12) : Augustin, Firmin ou le tas de poutres = s'approcher de la dispute (la première fois), puis
   // le choix annoncé en boutons écrits tant qu'une voie reste à choisir. Plus de voie choisie sans le savoir.
@@ -2312,12 +2333,59 @@ async function choisirUneVoie(dejaDit: boolean): Promise<string> {
   noter(`choix : ${vers}`)
   return vers
 }
+/** Voie B : les poutres de la dispute partent au barrage (22/12). Brindille et Copeau arrivent à la nage, font glisser
+ *  chacun la sienne dans l'eau, et la remontent vers le pont ; Firmin plonge devant, Augustin les regarde partir. */
+async function emporterLesPoutres(): Promise<void> {
+  tirage = false
+  void voir('emporter', 1.6)
+  await attendre(0.4)
+  void gens.get('firmin')!.vie.jouer('joie')
+  const aides = [['brindille', 'augustin'], ['copeau', 'firmin']] as const
+  aides.forEach(([c], k) => amener(c, 'riviere.rive-ouest', new Vector3(-0.6, EAU, 6.4 + k), Math.PI, true))
+  await Promise.all([firminALEau(), ...aides.map(([c, p]) => { const b = bout(p, 'bout.bas'); return nager(B(c), new Vector3(b.x + 0.55, EAU, b.z), 2.2) })])
+  void nager(firmin, new Vector3(-0.25, EAU, 0.5), 4.0)
+  tourner(augustin, new Vector3(-2, 0, 3))
+  humeurs.set('augustin', { triste: 0.6 })
+  monde.emportees = true
+  await Promise.all(aides.map(async ([c, p], k) => {
+    const o = M(`poutre.${p}`), b = B(c)
+    const h = o.fiche.accroches!.find((x) => x.nom === 'bout.haut')!.centre, l = o.fiche.accroches!.find((x) => x.nom === 'bout.bas')!.centre
+    const haut = new Vector3(...h), bas = new Vector3(...l), milieu = haut.clone().add(bas).multiplyScalar(0.5), demi = haut.distanceTo(bas) / 2
+    const pose = (c0: Vector3, q: Quaternion) => { o.tour.copy(q); o.position.copy(c0).sub(milieu.clone().applyQuaternion(q)) }
+    const axe = bas.clone().sub(haut).normalize(), droit = new Quaternion()
+    // à plat sur l'eau, d'abord en travers, puis le long du courant
+    const plat = new Quaternion().setFromUnitVectors(axe, new Vector3(1, 0, 0)), long = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2).multiply(plat)
+    const c0 = o.position.clone().add(milieu), c1 = new Vector3(-2.15, EAU + 0.03, c0.z), c2 = new Vector3(k ? -0.6 : 0.55, EAU + 0.03, 1.9 + k * 0.6)
+    await attendre(k * 0.5)
+    void gens.get(c)!.vie.jouer('repecher')
+    // Elle glisse le long de la berge (le bas d'abord), puis se couche sur l'eau.
+    await pendant(1.8, (u) => {
+      const v = lisse(u), glisse = c0.clone().addScaledVector(axe, 1.1 * v)
+      pose(glisse.lerp(c1, v * v), droit.identity().slerp(plat, v * v))
+      b.racine.position.set(o.racine.localToWorld(bas.clone()).x + 0.55, EAU, c0.z)
+    })
+    // L'une après l'autre : en tournant ensemble, elles se croisaient.
+    await attendre(k * 1.3)
+    fonds.set(c, 'pousser')
+    const p0 = b.racine.position.clone(), de = c1.clone()
+    lacets.set(b, Math.PI)
+    await pendant(3.0, (u) => {
+      const v = lisse(u), q = plat.clone().slerp(long, Math.min(1, v * 1.4))
+      // la première part vers le milieu ; la seconde tourne d'abord sur place, puis la suit
+      pose(de.clone().lerp(c2, k ? v * v * v : v), q)
+      // derrière elle, à l'arrière (en aval)
+      b.racine.position.lerpVectors(p0, new Vector3(c2.x, EAU, c2.z + demi + 0.35), Math.min(1, v * 1.4))
+      if (v > 0.71) b.racine.position.z = o.position.clone().add(milieu.clone().applyQuaternion(q)).z + demi + 0.35
+    })
+    fonds.delete(c)
+  }))
+}
 async function suivreLeChoix(v: string): Promise<void> {
   // `aLEst` : la voie finie, Plume est de l'autre côté ; le guidage dit le but suivant (auBoutDuPont).
   if (v === 'jouer:lire-la-notice') { await solutionA(); aLEst = true }
   else if (v === 'aller:riviere.hutte') {
     // Plume suit Firmin jusqu'à sa hutte (B).
-    if (!chezPlume()) await sautiller(plume, [auSol(...CARREFOUR)], 0.4)
+    if (!joue('chez-firmin')) await emporterLesPoutres()
     await solutionB()
     aLEst = !!etat.faits.passerelle
   } else if (v === 'jouer:proposer-la-passe') { await proposerLaPasse(); aLEst = true }
@@ -2492,7 +2560,7 @@ async function finir(enTrain = false): Promise<void> {
   if (!enTrain) await attendre(1.2)
   const fini = enTrain ? 'Le petit train a passé la rivière !' : etat.faits.radeau === 'au-ponton' && etat.faits['pont.etat'] !== 'repare' && !etat.faits.passerelle ? 'Le radeau des écureuils a traversé !'
     : etat.faits['voisins.reconcilies'] ? 'Augustin et Firmin sont réconciliés !'
-    : etat.faits['pont.etat'] === 'repare' ? 'Le pont est réparé !' : 'La passerelle des castors tient bon !'
+    : etat.faits['pont.etat'] === 'repare' ? 'Le pont est réparé !' : 'Le barrage des castors tient bon !'
   if (ENCHAINE) { await fondu(1); return signalerFin({ vers: 'rive-est', arrivee, ...pourLaSuite(), ...(enTrain ? { train: '1' } : {}) }) }
   $('#fin p').textContent = fini
   $('#fin').hidden = false
@@ -2609,7 +2677,8 @@ function image(dt: number): void {
     const p = plume.racine.position
     let best = 0, d = Infinity
     pousse.chemin.forEach((c, k) => { const e = (c.x - p.x) ** 2 + (c.z - p.z) ** 2; if (e < d) { d = e; best = k } })
-    const s = Math.min(pousse.long.at(-1)!, pousse.long[best] + pousse.avance)
+    // Il prend son avance peu à peu (2 m/s au plus), sans saut au départ.
+    const s = Math.min(pousse.long.at(-1)!, pousse.long[best] + pousse.avance, (pousse.o.racine.userData.s ?? 0) + 2 * dt)
     const { p: q, dir } = surChemin(pousse.chemin, pousse.long, s)
     const o = pousse.o
     if (s > (o.racine.userData.s ?? 0)) { o.position.copy(q); o.racine.rotation.y = Math.atan2(dir.x, dir.z); o.racine.userData.s = s }

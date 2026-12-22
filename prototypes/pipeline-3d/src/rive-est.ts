@@ -88,7 +88,7 @@ const joue = (m: string) => (etat.joues[m] ?? 0) > 0
 const actions = () => listActions(H, etat, ctx)
 const propose = (m: string) => actions().some((a) => a.type === 'jouer' && a.moment === m)
 const allers = () => actions().flatMap((a) => (a.type === 'aller' ? [a.vers] : []))
-$('#arrivees').innerHTML = ARRIVEES.map((a) => `<button data-arrivee="${a}" class="${a === ARRIVEE ? 'actif' : ''}">${{ pont: 'Par le pont', passerelle: 'Par la passerelle', radeau: 'En radeau', grottes: 'Par les grottes', crique: 'En bateau' }[a]}</button>`).join('')
+$('#arrivees').innerHTML = ARRIVEES.map((a) => `<button data-arrivee="${a}" class="${a === ARRIVEE ? 'actif' : ''}">${{ pont: 'Par le pont', passerelle: 'Par le barrage', radeau: 'En radeau', grottes: 'Par les grottes', crique: 'En bateau' }[a]}</button>`).join('')
 document.querySelectorAll<HTMLButtonElement>('[data-arrivee]').forEach((b) => (b.onclick = () => { params.set('arrivee', b.dataset.arrivee!); location.hash = params.toString(); location.reload() }))
 
 // ─── Le monde : la halte et la lisière (halte-monde.ts), Margot à part ─────────────────────────────────────
@@ -263,17 +263,18 @@ async function quitterLaLongueVue(): Promise<void> {
 viser(W.tube, W.cible('lanterne').p)
 
 // ─── Margot ──────────────────────────────────────────────────────────────────────────────────────
-/** Elle arrive du village (l'ouest, en descendant la vallée) et plane près de Plume ; elle y repart. */
+/** Elle arrive du village (l'ouest, en descendant la vallée), passe devant l'abri et plane de l'autre côté de Plume, à l'air
+ *  libre (à gauche de Plume, elle avait la tête dans le nid et dans le toit de l'abri : sonde, 22/12) ; elle y repart. */
 const CIEL_OUEST = new Vector3(-30, 9, 6)
 async function margotArrive(): Promise<void> {
   margotB.racine.visible = true
   margotB.racine.position.copy(CIEL_OUEST)
   const p = plume.racine.position
-  await margot.vers([CIEL_OUEST, new Vector3(-12, 5, 3), new Vector3(p.x - 1.4, p.y + 1.6, p.z + 1.0), new Vector3(p.x - 0.7, p.y + 1.1, p.z + 0.6)], 3.2 * VITE)
+  await margot.vers([CIEL_OUEST, new Vector3(-12, 5, 3), new Vector3(p.x - 0.8, p.y + 2.7, p.z + 2.8), new Vector3(p.x + 2.5, p.y + 1.8, p.z + 1.2), new Vector3(p.x + 1.45, p.y + 1.2, p.z + 0.8)], 3.2 * VITE)
 }
 async function margotRepart(): Promise<void> {
   const p = margotB.racine.position.clone()
-  await margot.vers([p, p.clone().add(new Vector3(-2, 1.5, 1)), new Vector3(-14, 6, 4), CIEL_OUEST], 3.8 * VITE)
+  await margot.vers([p, p.clone().add(new Vector3(-0.6, 0.9, 1.4)), p.clone().add(new Vector3(-3, 1.9, 2.4)), new Vector3(-14, 6, 4), CIEL_OUEST], 3.8 * VITE)
   margot.poser()
   margotB.racine.visible = false
 }
@@ -487,7 +488,7 @@ const GUIDE = {
 }
 const QUITTER: Record<string, string> = {
   'riviere.rive-ouest': 'Je redescends vers le pont ?', 'riviere.berge-aux-saules': 'Je descends au débarcadère ?',
-  'riviere.hutte': 'Je pars vers la passerelle des castors ?', 'foret.plage-est': 'Je descends vers la crique ?', 'grottes.galerie': 'Je rentre dans les grottes ?',
+  'riviere.hutte': 'Je pars vers le barrage des castors ?', 'foret.plage-est': 'Je descends vers la crique ?', 'grottes.galerie': 'Je rentre dans les grottes ?',
 }
 const dits = new Set<string>()
 const occupe = () => !$('#bulle').hidden || !!trajet || noir > 0.05 || !$('#lecture-pres').hidden
@@ -579,7 +580,7 @@ async function carrefour(): Promise<void> {
         if (!(await confirmerDepart(t))) continue
         await sautiller((tch.chemin ?? []).slice(1).map(([x, z]) => auSol(x, z)))
         etat = begin(H, etat, ctx, { type: 'aller', vers: t })
-        return finir({ 'riviere.rive-ouest': 'Plume redescend vers le pont.', 'riviere.berge-aux-saules': 'Plume descend au débarcadère.', 'riviere.hutte': 'Plume part vers la passerelle des castors.', 'foret.plage-est': 'Plume descend vers la crique.', 'grottes.galerie': 'Plume rentre dans les grottes.' }[t] ?? 'Plume s’en va.')
+        return finir({ 'riviere.rive-ouest': 'Plume redescend vers le pont.', 'riviere.berge-aux-saules': 'Plume descend au débarcadère.', 'riviere.hutte': 'Plume part vers le barrage des castors.', 'foret.plage-est': 'Plume descend vers la crique.', 'grottes.galerie': 'Plume rentre dans les grottes.' }[t] ?? 'Plume s’en va.')
       }
     }
   }
@@ -595,7 +596,7 @@ async function finir(texte: string): Promise<void> {
 // ─── La partie : l'arrivée par le chemin choisi, puis la halte en carrefour libre ────────────────────────────
 const INTERTITRES: Record<Arrivee, string> = {
   pont: 'Plume traverse le pont réparé.',
-  passerelle: 'Plume passe la passerelle des castors.',
+  passerelle: 'Plume passe sur le barrage des castors.',
   radeau: 'Le radeau accoste au débarcadère.',
   grottes: 'Mamie Bérénice mène Plume dans le noir…',
   crique: 'Perle conduit le bateau le long de la côte.',
