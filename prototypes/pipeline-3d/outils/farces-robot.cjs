@@ -7,7 +7,7 @@
 //                        bilan.push(await toucherLesFarces(p, 'tournee', { mobile, capture, minimum: 3, lieu: 'rue' }))
 async function toucherLesFarces(p, api, { mobile = false, capture = null, minimum = 1, lieu = '', attente = 250 } = {}) {
   // Une relance peut être en train de se dire (les farces attendent la fin d'une réplique) : on la laisse finir.
-  await p.waitForFunction((a) => window[a].farces().ouvertes !== false, api, { timeout: 20000 }).catch(() => {})
+  for (let i = 0; i < 80 && (await p.evaluate((a) => window[a].farces().ouvertes, api)) === false; i++) await p.waitForTimeout(250)
   const f0 = await p.evaluate((a) => window[a].farces(), api)
   if (f0.ouvertes === false) throw new Error(`${lieu} : les farces sont fermées (une réplique, un défi, le noir ?)`)
   const avant = await p.evaluate((a) => (window[a].poses ? window[a].poses() : {}), api)
