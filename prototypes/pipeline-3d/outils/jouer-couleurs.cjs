@@ -67,7 +67,7 @@ let rater          // ce que la page montrait quand ça a raté
   /** Les passages de la place restent libres : la poste, la rue, la boulangerie, chacune touchée dans l'image. */
   const passages = async () => { for (const l of ['village.poste', 'village.rue-de-mirabou', 'village.boulangerie']) { await toucher(l); await p.waitForFunction((l) => window.tournee.etat().lieu === l && window.tournee.etat().pret, l); await toucher('village.place'); await p.waitForFunction(() => window.tournee.etat().lieu === 'village.place' && window.tournee.etat().pret) } }
   const cle = require('./heros.cjs').cle('plume.aventure.annexes.essai')
-  const registre = (traces, reussis) => p.addInitScript(({ k, r }) => { if (/^(file|http)/.test(location.protocol) && !localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(r)) }, { k: cle, r: { version: 1, reussis, timbres: Object.keys(reussis), traces, gemmes: 6, vus: ['album', 'propose.facades', 'propose.souhaits', 'propose.boulangerie', 'propose.mot-doux', 'propose.ardoise', 'propose.theatre', 'propose.objets-trouves', 'propose.carte-postale'] } })
+  const registre = (traces, reussis) => p.addInitScript(({ k, r }) => { if (/^(file|http)/.test(location.protocol) && !localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(r)) }, { k: cle, r: { version: 1, reussis, timbres: Object.keys(reussis), traces, gemmes: 6, vus: ['album', 'propose.facades', 'propose.souhaits', 'propose.boulangerie', 'propose.mot-doux', 'propose.ardoise', 'propose.theatre', 'propose.objets-trouves', 'propose.carte-postale', 'propose.jardin', 'propose.reves'] } })
 
   const M = { mur: 'mer', volet: 'lait', porte: 'soleil' }
   if (partie === 'facades') {

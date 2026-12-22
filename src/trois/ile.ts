@@ -1,10 +1,11 @@
 import {
   BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, Group, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, OrthographicCamera,
-  PCFSoftShadowMap, Plane, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
+  Plane, Quaternion, Scene, SRGBColorSpace, Vector3,
 } from 'three'
 import { dalle } from './maison/dehors'
 import { LAYERS, edgeAt } from '../map/scenery'
 import { F, Modele, bruit, hasard } from './modeler'
+import { TACTILE, cadrer, prendre } from './moteur'
 import {
   VERTS, arbreRond, barriere, buisson, champignon, fleurs, lanterne, livreOuvert, maisonnette, moulin, peuplier, pileLivres, rocher, roseau, sapin, toitTuiles, type Verts,
 } from './nature'
@@ -140,29 +141,23 @@ export const THEMES: Record<string, ThemeIle> = {
 THEMES.syllabes = { ...THEMES.dictees, herbe: ['#d9b56a', '#ecd08c', '#f8e6b4'] }
 THEMES.home = { ...THEMES.dictees, scenes: [verger, mare, champ(['#ef6b6b', '#ffd23f', '#f28ab2', '#b79cf0'])] }
 
-let moteur: WebGLRenderer | null = null
-let repos = 0
-function prendre(): WebGLRenderer {
-  clearTimeout(repos)
-  if (!moteur) {
-    moteur = new WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
-    moteur.setPixelRatio(1)
-    moteur.shadowMap.enabled = true
-    moteur.shadowMap.type = PCFSoftShadowMap
-    moteur.setClearColor(0, 0)
-    moteur.clippingPlanes = [new Plane(new Vector3(0, 1, 0), 0)] // la terre s'arrête net au ras de l'eau
+/** La terre s'arrête net au ras de l'eau. */
+const RAS = [new Plane(new Vector3(0, 1, 0), 0)]
+
+/** Rend la main à la page toutes les 12 ms : peindre une île d'un trait figeait un téléphone plusieurs secondes. */
+function pauses(encore: () => boolean): () => Promise<void> {
+  let t = performance.now()
+  return async () => {
+    if (performance.now() - t < 12) return
+    await new Promise((r) => setTimeout(r, 0))
+    if (!encore()) throw new Error('île quittée')
+    t = performance.now()
   }
-  // rendu à la carte graphique une fois les îles peintes
-  repos = window.setTimeout(() => {
-    moteur?.dispose()
-    moteur?.forceContextLoss()
-    moteur = null
-  }, 4000)
-  return moteur
 }
 
-export function peindreIle(canvas: HTMLCanvasElement, P: PlanIle, dpr = Math.min(2, devicePixelRatio || 1)): void {
+export async function peindreIle(canvas: HTMLCanvasElement, P: PlanIle, dpr = Math.min(2, devicePixelRatio || 1), encore: () => boolean = () => true): Promise<void> {
   const { W, H, theme } = P
+  const souffler = pauses(encore)
   const r = hasard(Math.round(P.graine * 1000) + 3)
   const g = P.graine
 
@@ -204,6 +199,7 @@ const dx = Math.min(x - (e.l / 100) * W, (e.r / 100) * W - x), dy = Math.min(y -
   const Z = new Float32Array((nx + 1) * (ny + 1))
   const pos = new Float32Array(Z.length * 3), uv = new Float32Array(Z.length * 2)
   for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+    if (i % 24 === 0) await souffler()
     const k = j * (nx + 1) + i, x = -BORD + i * pasX, y = -BORD + j * pasY
     Z[k] = haut(x, y)
     pos.set([x, Z[k], y / S], k * 3)
@@ -233,7 +229,9 @@ const dx = Math.min(x - (e.l / 100) * W, (e.r / 100) * W - x), dy = Math.min(y -
   const [h0, h1, h2] = theme.herbe.map(rgb), sable = rgb('#f6e2ae'), mouille = rgb('#dcbf83'), roche = rgb('#b39a83'), roche2 = rgb('#8f7a6b'), pierre = rgb('#a7a9b4'), neige = [262, 264, 275]
   const c = [0, 0, 0]
   const vers = (d: number[], t: number) => { for (let k = 0; k < 3; k++) c[k] += (d[k] - c[k]) * t }
+  await souffler()
   for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) {
+    if (i % 64 === 0) await souffler()
     const gi = Math.min(nx, Math.round((i * demi) / pasX)), gj = Math.min(ny, Math.round((j * demi) / pasY))
     const k = gj * (nx + 1) + gi
     const x = i * demi - BORD, y = j * demi - BORD
@@ -272,6 +270,7 @@ const dx = Math.min(x - (e.l / 100) * W, (e.r / 100) * W - x), dy = Math.min(y -
   T.lineCap = T.lineJoin = 'round'
   // brins d'herbe
   for (let n = 0; n < (W * H) / 130; n++) {
+    if (n % 40 === 0) await souffler()
     const x = r() * W, y = r() * H
     if (loin(x, y) < 30) continue
     T.strokeStyle = r() < 0.5 ? theme.herbe[2] : theme.herbe[0]
@@ -290,6 +289,7 @@ const dx = Math.min(x - (e.l / 100) * W, (e.r / 100) * W - x), dy = Math.min(y -
     T.globalAlpha = al
     T.fillStyle = coul
     for (const [n, [x, y]] of ch.pts.entries()) {
+      await souffler()
       const [x2, y2] = ch.pts[Math.min(n + 1, ch.pts.length - 1)]
       for (let q = 0; q < 6; q++) {
         const a = x + ((x2 - x) * q) / 6, b = y + ((y2 - y) * q) / 6
@@ -322,18 +322,21 @@ const dx = Math.min(x - (e.l / 100) * W, (e.r / 100) * W - x), dy = Math.min(y -
     o.rotation.y = tour
     scene.add(o)
   }
+  const semis: { I: InstancedMesh; L: { y: number }[]; M: Matrix4[] }[] = []
   /** Sème la même forme à plusieurs endroits, en un seul dessin. */
-  const semer = (faire: (m: Modele) => void, L: { x: number; y: number; k: number; tour?: number }[]) => {
+  const semer = async (faire: (m: Modele) => void, L: { x: number; y: number; k: number; tour?: number }[]) => {
     if (!L.length) return
+    await souffler()
     const m = new Modele()
     faire(m)
     const G = m.fini()
-    const M = new Matrix4(), q = new Quaternion(), Y = new Vector3(0, 1, 0)
+    const q = new Quaternion(), Y = new Vector3(0, 1, 0)
     for (const x of G.children as Mesh[]) {
       const I = new InstancedMesh(x.geometry, x.material, L.length)
       I.castShadow = I.receiveShadow = true
       I.frustumCulled = false
-      L.forEach((p, n) => I.setMatrixAt(n, M.compose(new Vector3(p.x, haut(p.x, p.y) - 0.6, p.y / S), q.setFromAxisAngle(Y, p.tour ?? 0), new Vector3(p.k, p.k, p.k))))
+      const places = L.map((p) => new Matrix4().compose(new Vector3(p.x, haut(p.x, p.y) - 0.6, p.y / S), q.setFromAxisAngle(Y, p.tour ?? 0), new Vector3(p.k, p.k, p.k)))
+      semis.push({ I, L, M: places })
       scene.add(I)
     }
   }
@@ -345,6 +348,7 @@ const dx = Math.min(x - (e.l / 100) * W, (e.r / 100) * W - x), dy = Math.min(y -
   const loinDe = (x: number, y: number, d: number) => pris.every(([a, b]) => Math.hypot(a - x, (b - y) * 1.3) > d)
   const montagne = (x: number, y: number) => !!P.montagne && Math.hypot(x - P.montagne.x, y - P.montagne.y) < 58
   for (let n = 0; n < 700; n++) {
+    if (n % 10 === 0) await souffler()
     const x = r() * W, y = P.top + r() * (P.bottom - P.top)
     // un arbre monte à l'écran : ce qu'il cache est au-dessus de son pied
     if (loin(x, y) < 28 || Math.min(libre(x, y), libre(x, y - 34)) < 12 || Math.min(surChemin(x, y), surChemin(x, y - 26), surChemin(x, y - 46)) < 26 || montagne(x, y) || !loinDe(x, y, 23)) continue
@@ -352,10 +356,11 @@ const dx = Math.min(x - (e.l / 100) * W, (e.r / 100) * W - x), dy = Math.min(y -
     pris.push([x, y])
     planter(x, y, 50, Math.floor((bruit(x / 90, y / 90, g + 7) + 1) * 2.5))
   }
-  arbres.forEach((L, n) => semer((m) => theme.arbres[Math.floor(n / 2)](m, n + 1), L))
+  for (const [n, L] of arbres.entries()) await semer((m) => theme.arbres[Math.floor(n / 2)](m, n + 1), L)
   // des fleurs, des rochers
   const touffes: { x: number; y: number; k: number }[][] = [[], [], []], cailloux: { x: number; y: number; k: number; tour: number }[] = []
   for (let n = 0; n < 900; n++) {
+    if (n % 10 === 0) await souffler()
     const x = r() * W, y = P.top + r() * (P.bottom - P.top)
     const d = loin(x, y)
     if (libre(x, y) < 2 || surChemin(x, y) < 17 || !loinDe(x, y, 11) || montagne(x, y)) continue
@@ -364,27 +369,29 @@ const dx = Math.min(x - (e.l / 100) * W, (e.r / 100) * W - x), dy = Math.min(y -
     else continue
     pris.push([x, y])
   }
-  touffes.forEach((L, n) => semer((m) => fleurs(m, [theme.fleurs[n % theme.fleurs.length], theme.fleurs[(n + 1) % theme.fleurs.length]], n + 1, 4, 0.13), L))
-  semer((m) => rocher(m, 3), cailloux)
+  for (const [n, L] of touffes.entries()) await semer((m) => fleurs(m, [theme.fleurs[n % theme.fleurs.length], theme.fleurs[(n + 1) % theme.fleurs.length]], n + 1, 4, 0.13), L)
+  await semer((m) => rocher(m, 3), cailloux)
   // les dalles sous les pastilles
-  semer((m) => {
+  await semer((m) => {
     m.add(F.cylindre(0.5, 0.08, 0.48, 40), '#a99d92', { p: [0, 0.03, 0], haut: '#ddd4c8' })
     for (let i = 0; i < 22; i++) { const a = (i / 22) * 6.283; m.add(F.boite(0.13, 0.09, 0.1, 0.035), i % 2 ? '#cfc4b8' : '#bdb1a5', { p: [Math.cos(a) * 0.5, 0.05, Math.sin(a) * 0.5], r: [0, Math.PI / 2 - a, 0], haut: '#eee7dd' }) }
   }, P.plats.filter((p) => p.socle).map((p) => ({ x: p.x, y: p.y + 6, k: p.r * 2.25 })))
   // les petits tableaux à côté des étapes
   for (const s of P.scenes) {
+    await souffler()
     const m = new Modele()
     theme.scenes[s.i % theme.scenes.length](m)
     poser(m.fini(), s.x, s.y + 16, Math.min(86, Math.max(66, W * 0.18)))
   }
-  for (const ch of P.chemins) if (ch.dalles) for (const v of [0, 1, 2]) semer((m) => dalle(m, v / 2), ch.pts.filter((_, n) => n % 3 === v).map(([x, y], n) => ({ x, y, k: P.maison?.k ?? 30, tour: n * 1.7 + v })))
+  for (const ch of P.chemins) if (ch.dalles) for (const v of [0, 1, 2]) await semer((m) => dalle(m, v / 2), ch.pts.filter((_, n) => n % 3 === v).map(([x, y], n) => ({ x, y, k: P.maison?.k ?? 30, tour: n * 1.7 + v })))
+  await souffler()
   if (P.maison) poser(P.maison.faire(), P.maison.x, P.maison.y, P.maison.k)
 
   // ── La lumière et le dessin, par bandes ────────────────────────────────────
   scene.add(new HemisphereLight('#f4fbff', '#c7a97c', 1.55))
   const soleil = new DirectionalLight('#fff0d2', 2.5)
   soleil.castShadow = true
-  soleil.shadow.mapSize.set(2048, 2048)
+  soleil.shadow.mapSize.setScalar(TACTILE ? 1024 : 2048)
   soleil.shadow.radius = 5
   soleil.shadow.bias = -0.0006
   soleil.shadow.normalBias = 1.2
@@ -392,36 +399,57 @@ const dx = Math.min(x - (e.l / 100) * W, (e.r / 100) * W - x), dy = Math.min(y -
   const L = W + 2 * BORD, HT = H + 2 * BORD
   canvas.width = Math.round(L * dpr)
   canvas.height = Math.round(HT * dpr)
-  const G = canvas.getContext('2d')!
-  eau(G, L, HT, dpr, loin)
+  // en mémoire ordinaire : un téléphone saturé vide les canvas de sa carte graphique
+  const G = canvas.getContext('2d', { willReadFrequently: true })!
+  await eau(G, L, HT, dpr, loin, souffler)
   const R = prendre()
-  const bande = Math.min(620, HT)
-  R.setSize(Math.round(L * dpr), Math.round(bande * dpr), false)
-  const cam = new OrthographicCamera(-L / 2, L / 2, bande / 2, -bande / 2, 1, 6000)
-  for (let y0 = -BORD; y0 < H + BORD; y0 += bande) {
-    // le plateau tombe exactement sur les coordonnées de la carte
-    const yc = y0 + bande / 2 + PLATEAU * -C
-    const cible = new Vector3(W / 2, 0, yc / S)
-    cam.position.copy(cible).add(new Vector3(0, S, C).multiplyScalar(3000))
-    cam.lookAt(cible)
-    const B = soleil.shadow.camera
-    B.left = -L * 0.75; B.right = L * 0.75; B.top = bande * 0.95; B.bottom = -bande * 0.95; B.near = 10; B.far = 3000
-    B.updateProjectionMatrix()
-    soleil.target.position.copy(cible)
-    soleil.position.copy(cible).add(new Vector3(-0.55, 1, 0.35).multiplyScalar(1300))
-    R.render(scene, cam)
-    if (R.getContext().isContextLost()) {
-      moteur = null // le prochain essai repart d'un moteur neuf
-      throw new Error('carte graphique saturée')
+  if (!R) throw new Error('moteur 3D perdu')
+  // des bandes basses au téléphone, et une pause entre deux : un seul gros dessin lui fait couper la 3D
+  const bande = Math.min(TACTILE ? 310 : 620, HT)
+  try {
+    const cam = new OrthographicCamera(-L / 2, L / 2, bande / 2, -bande / 2, 1, 6000)
+    for (let y0 = -BORD; y0 < H + BORD; y0 += bande) {
+      // le plateau tombe exactement sur les coordonnées de la carte
+      const yc = y0 + bande / 2 + PLATEAU * -C
+      const cible = new Vector3(W / 2, 0, yc / S)
+      cam.position.copy(cible).add(new Vector3(0, S, C).multiplyScalar(3000))
+      cam.lookAt(cible)
+      const B = soleil.shadow.camera
+      B.left = -L * 0.75; B.right = L * 0.75; B.top = bande * 0.95; B.bottom = -bande * 0.95; B.near = 10; B.far = 3000
+      B.updateProjectionMatrix()
+      soleil.target.position.copy(cible)
+      soleil.position.copy(cible).add(new Vector3(-0.55, 1, 0.35).multiplyScalar(1300))
+      // seulement ce qui se voit dans la bande (un arbre et son ombre débordent)
+      for (const { I, L: places, M } of semis) {
+        let n = 0
+        places.forEach((p, i) => { if (p.y > y0 - 130 && p.y < y0 + bande + 190) I.setMatrixAt(n++, M[i]) })
+        I.count = n
+        I.visible = n > 0
+        I.instanceMatrix.clearUpdateRanges()
+        I.instanceMatrix.needsUpdate = true
+      }
+      if (y0 > -BORD) await new Promise((r) => setTimeout(r, TACTILE ? 60 : 0))
+      if (!encore()) throw new Error('île quittée')
+      cadrer(R, Math.round(L * dpr), Math.round(bande * dpr))
+      R.clippingPlanes = RAS
+      R.render(scene, cam)
+      R.clippingPlanes = [] // les mascottes se dessinent entre deux bandes
+      if (R.getContext().isContextLost()) throw new Error('moteur 3D perdu')
+      const l = Math.round(L * dpr), h = Math.round(bande * dpr), T = R.domElement
+      G.drawImage(T, 0, T.height - h, l, h, 0, Math.round((y0 + BORD) * dpr), l, h)
     }
-    G.drawImage(R.domElement, 0, Math.round((y0 + BORD) * dpr))
+  } finally {
+    R.clippingPlanes = []
+    for (const { I } of semis) I.dispose()
+    R.setSize(1, 1, false) // la place de la grande image est rendue tout de suite
+    soleil.dispose()
+    scene.traverse((o) => (o as Mesh).geometry?.dispose())
+    tex.dispose()
   }
-  scene.traverse((o) => (o as Mesh).geometry?.dispose())
-  tex.dispose()
 }
 
 /** Le lagon : turquoise au bord, des rubans d'écume qui suivent la côte, transparent au large. */
-function eau(G: CanvasRenderingContext2D, L: number, H: number, dpr: number, loin: (x: number, y: number) => number): void {
+async function eau(G: CanvasRenderingContext2D, L: number, H: number, dpr: number, loin: (x: number, y: number) => number, souffler: () => Promise<void>): Promise<void> {
   const q = 2
   const w = Math.ceil(L / q), h = Math.ceil(H / q)
   const c = document.createElement('canvas')
@@ -430,6 +458,7 @@ function eau(G: CanvasRenderingContext2D, L: number, H: number, dpr: number, loi
   const g = c.getContext('2d')!
   const im = g.createImageData(w, h)
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    if (i % 64 === 0) await souffler()
     const x = i * q - BORD, y = j * q - BORD - PLATEAU * C
     const d = -loin(x, y)
     if (d < -14 || d > 58) continue

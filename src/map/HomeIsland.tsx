@@ -134,10 +134,23 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
       </div>}
     </>
   )
+  const terre = (
+    <svg className="map-bg" viewBox={`0 0 100 ${HOME_H}`} preserveAspectRatio="none" aria-hidden="true">
+      <path d={islandShape(TOP, BOTTOM, LAYERS.lagoon, s, 30)} className="map-lagoon" />
+      <path d={islandShape(TOP, BOTTOM, LAYERS.shore, s, 10)} fill="#F3E3BC" />
+      <path d={islandShape(TOP, BOTTOM, LAYERS.ridge, s)} fill="#B4D99A" />
+      <path d={islandShape(TOP, BOTTOM, LAYERS.land, s, -6)} fill="#C9E8B4" />
+    </svg>
+  )
   if (relief)
     return (
       <div className="map-inner home-island relief" data-island="home" ref={box} style={{ height: HOME_H }}>
-        <IslandGround id="home" plan={plan} />
+        <IslandGround id="home" plan={plan}>
+          {terre}
+          <div className="home-decor" style={{ left: '50%', top: 350, transform: 'translate(-50%, -100%)' }}>
+            <HouseFacade roof={roof.main} dark={roof.dark} />
+          </div>
+        </IslandGround>
         <button type="button" className="home-house" onClick={onOpen} aria-label="La maison des compagnons">
           <span className={`home-hearts ${hearts ? '' : 'empty'}`}>
             <span>♥</span> {hearts}
@@ -159,12 +172,7 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
     )
   return (
     <div className="map-inner home-island" data-island="home" style={{ height: HOME_H }}>
-      <svg className="map-bg" viewBox={`0 0 100 ${HOME_H}`} preserveAspectRatio="none" aria-hidden="true">
-        <path d={islandShape(TOP, BOTTOM, LAYERS.lagoon, s, 30)} className="map-lagoon" />
-        <path d={islandShape(TOP, BOTTOM, LAYERS.shore, s, 10)} fill="#F3E3BC" />
-        <path d={islandShape(TOP, BOTTOM, LAYERS.ridge, s)} fill="#B4D99A" />
-        <path d={islandShape(TOP, BOTTOM, LAYERS.land, s, -6)} fill="#C9E8B4" />
-      </svg>
+      {terre}
       <div className="home-decor" style={{ left: '20%', top: 130 }}>
         <svg viewBox="0 0 120 150" width="110" height="138" aria-hidden="true">
           <Tree x={60} y={140} k={2.2} fruit="#EE5A5A" />

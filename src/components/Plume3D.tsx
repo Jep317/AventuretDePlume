@@ -29,7 +29,10 @@ export function Plume3D({ id, color, outfit, mood, talking, bounceKey, handle, c
   const talks = talking ?? speaking
   const worn = outfit.join(',')
   useEffect(() => {
-    const p = new Portrait(canvas.current!, { id, couleur: color, tenue: worn ? worn.split(',') : [], mood, parle: talks }, (ok) => (ok ? setReady(true) : setDrawn(true)))
+    const p = new Portrait(canvas.current!, { id, couleur: color, tenue: worn ? worn.split(',') : [], mood, parle: talks }, (ok) => {
+      setReady(ok)
+      if (!ok) setDrawn(true)
+    })
     portrait.current = p
     if (handle) handle.current = p
     const late = setTimeout(() => setDrawn(true), PATIENCE)

@@ -1,6 +1,7 @@
 import { MeshStandardMaterial, SRGBColorSpace, Texture, type SkinnedMesh } from 'three'
 import { Personnage, type Fiche } from '../../prototypes/pipeline-3d/src/personnage'
 import type { CompanionId } from '../data/companions'
+import { TACTILE, webgl } from './moteur'
 
 /**
  * Les modèles des compagnons (public/trois/, rangés par prototypes/pipeline-3d/outils/compagnons.ts) : à part du
@@ -32,7 +33,11 @@ export const image = (nom: string, base = BASE): Promise<Texture> =>
     img.src = URL.createObjectURL(await (await lire(nom, base)).blob())
     await img.decode()
     URL.revokeObjectURL(img.src)
-    const t = new Texture(img)
+    // au téléphone, quatre fois moins de mémoire graphique (11 Mo par mascotte sinon), sans que ça se voie à cette taille
+    const petite = TACTILE && img.width > 1024
+      ? await createImageBitmap(img, { resizeWidth: 1024, resizeHeight: Math.round((1024 * img.height) / img.width), resizeQuality: 'high', premultiplyAlpha: 'none' }).catch(() => img)
+      : img
+    const t = new Texture(petite)
     t.colorSpace = SRGBColorSpace
     t.flipY = false
     t.anisotropy = 4
@@ -63,24 +68,6 @@ export async function teindre(b: Personnage, id: CompanionId, couleur: string): 
 
 /** Le dessin 2D n'est montré que si la 3D échoue, ou n'est toujours pas là après ce délai (ms) : jamais avant elle. */
 export const PATIENCE = 10_000
-
-/** Téléphone ou tablette : moins de mémoire pour la carte graphique, on dessine un peu moins fin. */
-export const FINESSE = matchMedia('(pointer: coarse)').matches ? 1.5 : 2
-
-let gl: boolean | null = null
-/** Le navigateur sait-il dessiner en 3D ? Un seul essai, rendu aussitôt : un téléphone n'accepte que peu de moteurs 3D. */
-export function webgl(): boolean {
-  if (gl === null) {
-    try {
-      const c = document.createElement('canvas').getContext('webgl2')
-      gl = !!c
-      c?.getExtension('WEBGL_lose_context')?.loseContext()
-    } catch {
-      gl = false
-    }
-  }
-  return gl
-}
 
 let oui: boolean | null = null
 /** La 3D est-elle possible ici ? (`#2d` dans l'adresse la coupe, pour comparer.) */
