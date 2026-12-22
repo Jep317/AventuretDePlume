@@ -1,14 +1,17 @@
 // La planche des émotions (outil, 22/12) : un personnage, une émotion (mélange d'expressions de sa fiche), et au
 // besoin une pose du corps et des réglages d'essai, rendus de face en une image carrée. Sert à juger à l'œil si
 // chaque émotion se lit, et à comparer des essais. outils/emotions.cjs ouvre la page et écrit les images.
-import { Box3, CanvasTexture, Color, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Vector3 } from 'three'
+import { Box3, CanvasTexture, Quaternion, Color, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Vector3 } from 'three'
 import { octets, rendu } from './rendu'
-import { Tableau, type Ressources } from './tableau'
+import { Tableau, type DefTableau, type Ressources } from './tableau'
+import { ajouter as ajouterDecor, lire as lireDecor, placer as placerDecor } from './decor'
+import type { Personnage } from './personnage'
 import type { Couche } from './personnage'
 
 const GLB = import.meta.glob('../modele/*/*.glb', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const PNG = import.meta.glob('../modele/*/*.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob('../modele/*/*.json', { import: 'default', eager: true }) as Record<string, unknown>
+const SCENES = import.meta.glob('../scene/*.json', { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => structuredClone(FICHES['../modele/' + c]) }
 
 const canvas = document.querySelector<HTMLCanvasElement>('#vue')!
@@ -89,7 +92,7 @@ const BOUCHES: Record<string, (c: CanvasRenderingContext2D) => void> = {
 async function image(d: Demande): Promise<string> {
   const fiche = (await res.fiche(`${d.nom}/${d.nom}.json`)) as { tenue?: string[]; expressions: Record<string, Expr>; visage: { sourcils?: { haut: number; penche: number } } }
   const T = await Tableau.monter({ nom: d.nom, meubles: [], objets: [], personnages: [{ id: d.nom, modele: d.nom, porte: fiche.tenue ?? [], en: [0, 0], lacet: 0 }], jeu: 0.002 }, res)
-  await R.habiller(T, (c) => PNG['../modele/' + c])
+  await R.habiller(T, (c) => PNG['../modele/' + c] ?? PNG['../modele/' + c.split('/')[1].split('.')[0] + '/' + c.split('/')[1]])
   const b = T.persos.get(d.nom)!
   if (d.expressions) Object.assign(b.fiche.expressions, d.expressions)
   if (d.sourcils && b.fiche.visage.sourcils) Object.assign(b.fiche.visage.sourcils, d.sourcils)
@@ -150,6 +153,93 @@ async function image(d: Demande): Promise<string> {
   return url
 }
 
-declare global { interface Window { image: (d: Demande) => Promise<string>; pret: boolean } }
+
+/** Le visage et le corps d'un personnage selon la demande (après sa pose de base). */
+function appliquer(b: Personnage, d: Demande, oeil: Vector3, poseFaite = false): void {
+  if (d.expressions) Object.assign(b.fiche.expressions, d.expressions)
+  if (d.sourcils && b.fiche.visage.sourcils) Object.assign(b.fiche.visage.sourcils, d.sourcils)
+  if (!poseFaite) { b.mouvoir(0, d.pose ?? []); b.racine.updateMatrixWorld(true) }
+  b.regarder(b.duMonde(oeil.clone()), d.pose?.length ? 0.5 : 0.8, b.fiche.cou.lacet, b.fiche.cou.haut, b.fiche.cou.bas)
+  if (d.tete) { b.os.head.rotateX(d.tete[0]); b.os.head.rotateZ(d.tete[1]) }
+  b.racine.updateMatrixWorld(true)
+  b.exprimer(d.melange, { paupieres: 0, machoire: 0 })
+  if (d.bas) for (const c of ['L', 'R']) {
+    const h = b.fiche.charnieres['lidBas' + c]
+    if (h) (b as unknown as { tourner: (n: string, a: Vector3, x: number, r: boolean) => void }).tourner('lidBas' + c, new Vector3(...h.axe), h.a * d.bas, true)
+  }
+  if (d.retouchesX && b.peau.morphTargetInfluences) b.peau.morphTargetInfluences.forEach((v, i, a) => { a[i] = v * d.retouchesX! })
+  b.yeux(b.duMonde(oeil.clone()), 1)
+  b.racine.updateMatrixWorld(true)
+}
+
+export interface DemandeScene extends Demande {
+  /** scene/<def>.json, scene/<decor>.decor.json */
+  def: string; decor?: string
+  /** personnages ajoutés : [id, modele, x, z, lacet] */
+  ajout?: [string, string, number, number, number][]
+  /** le personnage qui joue l'émotion (id) ; nom = modèle à utiliser pour lui (essai E) */
+  qui: string
+  /** l'autre regarde qui */
+  autres?: Record<string, Record<string, number>>
+  /** caméra : décalage d'angle autour de qui (radians), recul (en tailles de tête), hauteur */
+  angle?: number; recul?: number; haut?: number
+  fond?: string
+}
+
+async function scene(d: DemandeScene): Promise<string> {
+  R.renderer.setSize(480, 320, false); cam.aspect = 1.5; cam.fov = 30; cam.updateProjectionMatrix()
+  const def = structuredClone(SCENES[`../scene/${d.def}.json`]) as DefTableau
+  for (const p of def.personnages) if (p.id === d.qui) p.modele = d.nom
+  for (const [id, modele, x, z, l] of d.ajout ?? []) def.personnages.push({ id, modele, en: [x, z], lacet: l })
+  const decor = d.decor ? lireDecor(SCENES[`../scene/${d.decor}.decor.json`]).filter((x) => !x.scene) : []
+  const D = ajouterDecor(def, decor)
+  const T = await Tableau.monter(D, res)
+  placerDecor(T, decor)
+  await R.habiller(T, (c) => PNG['../modele/' + c] ?? PNG['../modele/' + c.split('/')[1].split('.')[0] + '/' + c.split('/')[1]])
+  R.monde.background = new Color(d.fond ?? '#cfe3ee')
+  for (const b of T.persos.values()) { b.mouvoir(0, b === T.persos.get(d.qui) ? d.pose ?? [] : []); b.poserPieds?.() }
+  const b = T.persos.get(d.qui)!
+  b.racine.updateMatrixWorld(true)
+  const W = (v: Vector3) => b.racine.localToWorld(v.clone())
+  const tete = W(b.position('head'))
+  const rt = Math.max(0.08, new Box3().setFromObject(b.racine).max.y - tete.y)
+  // Depuis la vue du lieu (scene/<decor>.lieu.json), resserrée sur le personnage.
+  const vue = (SCENES[`../scene/${d.decor}.lieu.json`] as { vue?: number[] } | undefined)?.vue ?? [0, 1.5, 4, 0, 0.8, 0]
+  const dir = new Vector3(vue[0] - vue[3], vue[1] - vue[4], vue[2] - vue[5]).normalize().applyAxisAngle(new Vector3(0, 1, 0), d.angle ?? 0)
+  const vise = tete.clone().add(new Vector3(0, -rt * (d.haut ?? 0.6), 0))
+  const pos = vise.clone().addScaledVector(dir, (d.recul ?? 9) * rt)
+  cam.position.copy(pos); cam.lookAt(vise); cam.updateMatrixWorld(true)
+  for (const [id, a] of T.persos) {
+    if (id === d.qui) appliquer(a, d, cam.position, true)
+    else { a.regarder(a.duMonde(tete.clone()), 0.8, a.fiche.cou.lacet, a.fiche.cou.haut, a.fiche.cou.bas); a.exprimer(d.autres?.[id] ?? {}, {}); a.yeux(a.duMonde(tete.clone()), 1); a.racine.updateMatrixWorld(true) }
+  }
+  const ajouts: Mesh[] = []
+  const droite = new Vector3().setFromMatrixColumn(cam.matrixWorld, 0), hautC = new Vector3().setFromMatrixColumn(cam.matrixWorld, 1)
+  const t2 = W(b.position('head'))
+  for (const n of d.signes ?? []) {
+    const S = SIGNES[n]; if (!S) continue
+    const k = rt * 0.9
+    const m = new Mesh(new PlaneGeometry(S.taille * k, S.taille * k), new MeshBasicMaterial({ map: S.tex(), transparent: true, depthTest: false }))
+    const base = n === 'larme' ? W(b.position(b.fiche.yeux.R.os)) : t2
+    m.position.copy(base).addScaledVector(droite, S.ou[0] * k).addScaledVector(hautC, S.ou[1] * k).addScaledVector(cam.position.clone().sub(base).normalize(), rt * 0.5)
+    m.quaternion.copy(cam.quaternion); m.renderOrder = 10; R.monde.add(m); ajouts.push(m)
+  }
+  if (d.bouche && BOUCHES[d.bouche]) {
+    const j = W(b.position('jaw')), w = rt * 0.55
+    const m = new Mesh(new PlaneGeometry(w, w * 0.75), new MeshBasicMaterial({ map: dessin(256, 192, BOUCHES[d.bouche]), transparent: true, depthTest: false }))
+    m.position.copy(j).addScaledVector(cam.position.clone().sub(j).normalize(), rt * 0.45).addScaledVector(hautC, -rt * 0.04)
+    m.quaternion.copy(cam.quaternion); m.renderOrder = 10; R.monde.add(m); ajouts.push(m)
+  }
+  R.orbit.enabled = false
+  R.renderer.render(R.monde, cam)
+  const url = canvas.toDataURL('image/jpeg', 0.9)
+  for (const m of ajouts) R.monde.remove(m)
+  for (const o of [...R.monde.children]) if ((o as { isLight?: boolean }).isLight !== true) R.monde.remove(o)
+  R.renderer.setSize(320, 320, false); cam.aspect = 1; cam.fov = 24; cam.updateProjectionMatrix()
+  return url
+}
+
+declare global { interface Window { image: (d: Demande) => Promise<string>; scene: (d: DemandeScene) => Promise<string>; pret: boolean } }
 window.image = image
+window.scene = scene
 window.pret = true

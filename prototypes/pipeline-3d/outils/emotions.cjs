@@ -9,13 +9,14 @@ const fs = require('fs')
   const dir = path.resolve(process.argv[3])
   fs.mkdirSync(dir, { recursive: true })
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
-  const p = await b.newPage({ viewport: { width: 320, height: 320 } })
+  const p = await b.newPage({ viewport: { width: 480, height: 320 } })
   p.on('pageerror', (e) => console.log('ERR', e.message))
   await p.goto('file://' + path.resolve(__dirname, '../dist-emotions/emotions.html'))
   await p.waitForFunction(() => window.pret, null, { timeout: 180000 })
   for (const d of demandes) {
-    const url = await p.evaluate((d) => window.image(d), d)
-    fs.writeFileSync(path.join(dir, `${d.fichier}.png`), Buffer.from(url.split(',')[1], 'base64'))
+    let url
+    try { url = await p.evaluate((d) => (d.def ? window.scene(d) : window.image(d)), d) } catch (e) { console.log("ECHEC", d.fichier, e.message.split("\n")[0]); continue }
+    fs.writeFileSync(path.join(dir, `${d.fichier}.${d.def ? 'jpg' : 'png'}`), Buffer.from(url.split(',')[1], 'base64'))
   }
   console.log(demandes.length, 'images')
   await b.close()
