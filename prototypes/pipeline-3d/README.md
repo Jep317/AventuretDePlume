@@ -2908,8 +2908,6 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Un seul ordre pour le toucher* (`tournee.ts`) : la bête elle-même, puis ce qui est utile, puis une farce, puis la zone large de la bête. Une farce rend la main (`ouFarce` → null) dès que la navigation prend le doigt.
 - *Relances* : une seule façon (`relance.ts`), le grenier y est passé.
 
-<<<<<<< HEAD
-=======
 ### S'envoler pour se déplacer : l'envolée commune (22/12, « Plume, elle vole, elle peut accélérer, c'est plus marrant »)
 
 - *Généralisé* (`src/envolee.ts`) : `Envolee` tient le même contrat que `Sautiller` (`a(t)`), donc une page change une ligne :
@@ -2927,7 +2925,6 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Leçon* : juger la place par les boîtes alignées sur le monde bloquait presque tout (maisons de biais) ; chaque morceau se
   juge dans son propre repère, comme `contourner`.
 
->>>>>>> origin/claude/project-thread-4dmmjl
 ### Le vrai vestiaire du jeu, en 3D (22/12, demande de Jérémie) : un objet du jeu = une pièce de l'atelier
 
 Ce qu'on équipe dans le vestiaire du jeu se voit dans l'aventure 3D. La page lit la sauvegarde sans jamais l'écrire
@@ -2964,7 +2961,6 @@ sous la pièce (plumes sous un pull, doigts dans une botte). Tout revient quand 
 - Aides des lots B et D dans `_jeu.py` : `manteau`, `coque`, `ligne`, `les`, `tombe`, `tasse_flancs` ; `Nappe`, `habit_ouvert`, `sous_habit`, `ceinture`,
   `bandeau_tete`, `lune`, `etoile_relief`. Branche et nid : une moitié par patte, le squelette n'a pas d'os au sol commun.
 
-<<<<<<< HEAD
 ### S'envoler pour se déplacer : l'envolée commune (22/12, « Plume, elle vole, elle peut accélérer, c'est plus marrant »)
 
 - *Généralisé* (`src/envolee.ts`) : `Envolee` tient le même contrat que `Sautiller` (`a(t)`), donc une page change une ligne :
@@ -2981,8 +2977,6 @@ sous la pièce (plumes sous un pull, doigts dans une botte). Tout revient quand 
   lourde pour voler au-dessus de l’eau. »
 - *Leçon* : juger la place par les boîtes alignées sur le monde bloquait presque tout (maisons de biais) ; chaque morceau se
   juge dans son propre repère, comme `contourner`.
-=======
->>>>>>> origin/claude/project-thread-4dmmjl
 
 **Les arbres noueux partout, et Pépin dans la forêt (22 décembre, matin)**. Jérémie : « Les arbres sont les noueux
 partout », « Pépin très bien ».
