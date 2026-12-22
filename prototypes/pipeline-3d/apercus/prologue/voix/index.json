@@ -3475,8 +3475,8 @@
   "texte": "Voilà la grosse poutre !",
   "fichier": "a04946d0.mp3",
   "sim": 1.0,
-  "entendu": "Voilà la grosse poudre !",
-  "duree": 1.09,
+  "entendu": "Voilà la grosse poutre.",
+  "duree": 1.1,
   "exag": 0.95,
   "cfg": 0.3,
   "emotion": {
