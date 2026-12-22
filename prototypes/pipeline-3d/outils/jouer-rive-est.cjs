@@ -45,9 +45,11 @@ fs.mkdirSync(dossier, { recursive: true })
       await p.waitForTimeout(80)
       if ((await p.evaluate(() => document.querySelector('#vue').style.cursor)) !== 'pointer') throw new Error(`le survol de « ${vers} » ne l'éclaire pas (en ${Math.round(o.x)},${Math.round(o.y)})`)
     }
+    const avant = e.journal.length
     if (mobile) await p.touchscreen.tap(o.x, o.y)
     else await p.mouse.click(o.x, o.y)
-    await attendre((v) => !window.rive.etat().pret || !window.rive.etat().ouverts.includes(v), vers)
+    // Le toucher est reçu quand le journal le dit (un mauvais bras rouvre les mêmes cases très vite : « pret » repasse à vrai).
+    await attendre(([v, n]) => window.rive.etat().journal.slice(n).some((l) => l === `touché : ${v}`), [vers, avant])
   }
   const lire = async (nom) => { await attendre(() => window.rive.etat().lecture); await capture(nom); await p.click('#j-ai-lu') }
   try {
@@ -99,6 +101,16 @@ fs.mkdirSync(dossier, { recursive: true })
       }
       verifier(e.joues['chemins-trouves'] === 1, 'les deux chemins trouvés (RE5)')
       // La lisière et retour.
+      if (retour) {
+        // Guidage : un chemin qui quitte la page se confirme par deux boutons écrits ; on reste.
+        await toucher(retour)
+        await attendre(() => window.rive.etat().boutons.includes('rester'))
+        await capture('quitter-ou-rester')
+        await p.click('#choix-ecrit button[data-choix="rester"]')
+        await pret()
+        e = await etat()
+        verifier(e.montre === 'riviere.rive-est' && !e.fin, 'guidage : « Rester à la halte » garde Plume à la halte')
+      }
       await toucher('foret.lisiere')
       await pret()
       e = await etat()
@@ -107,12 +119,17 @@ fs.mkdirSync(dossier, { recursive: true })
       await toucher('riviere.rive-est')
       await pret()
       // Le banc : le soir.
+      e = await etat()
+      verifier(e.journal.some((l) => l.includes('Je m’assois sur le banc')), 'guidage : après le poteau, Plume dit le banc')
       await toucher('attendre:soir')
       await pret()
       e = await etat()
       await capture('soir')
       verifier(e.moment === 'soir' && e.soir > 0.9, 'le soir est tombé')
       // La station : le mot du professeur, un mauvais mot, puis tempête.
+      await pret()
+      e = await etat()
+      verifier(e.journal.some((l) => l.includes('L’aiguille du baromètre a bougé')), 'guidage : le soir, Plume dit le baromètre')
       await toucher('jouer:le-barometre')
       await lire('mot-du-professeur')
       await pret()
