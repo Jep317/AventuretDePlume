@@ -3185,5 +3185,64 @@
    "force": 1,
    "nuance": ""
   }
+ },
+ "502f1ad3": {
+  "qui": "margot",
+  "texte": "Là-haut, les brebis sont à l’abri, parce que quelqu’un les a rentrées ! Gisèle dit merci !",
+  "fichier": "502f1ad3.mp3",
+  "sim": 0.89,
+  "entendu": "Là-haut, les brebis sont à l'abri parce que quelqu'un les a rentrés, Giselle dit merci.",
+  "duree": 4.8,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "dd28af1c": {
+  "qui": "margot",
+  "texte": "Là-haut, Chevrette s’est échappée, parce que personne n’est monté rentrer les brebis ! On la voit sauter sur les rochers !",
+  "fichier": "dd28af1c.mp3",
+  "sim": 0.91,
+  "entendu": "Là-haut, Chevrolet s'est échappé parce que personne n'est monté rentrer les brebis, on la voit sauter sur les rochers.",
+  "duree": 5.4,
+  "exag": 0.69,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "bavarde, exagère"
+  }
+ },
+ "2c5f53fa": {
+  "qui": "plume",
+  "texte": "Attends ! J’ai encore la pomme de Lucie. Je la pose sur la pierre plate, pour Chevrette.",
+  "fichier": "2c5f53fa.mp3",
+  "sim": 0.94,
+  "entendu": "Attends ! J'ai encore la pomme de lucie.  Je la pour sur la pierre plate pour chevrette.",
+  "duree": 5.0,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "se souvient"
+  }
+ },
+ "b85669e5": {
+  "qui": "plume",
+  "texte": "Attends ! J’ai encore la pomme de Lucie. Je retourne à l’alpage, pour Chevrette.",
+  "fichier": "b85669e5.mp3",
+  "sim": 1.0,
+  "entendu": "Attends, j'ai encore la pomme de Lucie. Je retourne à l'alpage pour chevrette.",
+  "duree": 4.32,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "se souvient"
+  }
  }
 }
