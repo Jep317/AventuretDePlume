@@ -3547,6 +3547,8 @@ très court par aide ; Bérénice s'abrite à la poste et aide.
   suite (« Margot te dira où on a besoin de toi »), le bouton « Partir » bat, et si le plan est rangé la relance cadre la
   porte. Un écran de choix nouveau commence toujours par pourquoi, puis quoi faire, puis ce qui vient après ; le robot
   le vérifie dans le journal. Plus aucune carte « à écrire » dans `qg.ts`, même seule.
+  Puis (« on a l'impression qu'il faut juste remplir les trous ») : Barnabé dit aussi l'enjeu, « Choisis bien […] Sinon,
+  le lieu sera abîmé. » Un choix qui a des suites le dit avant, pas seulement au matin.
 - **Contrôles** : voie B plan mieux et voie A plan abîmé au doigt, à 915 × 412. Pas d'histoire entière (réunion).
 - **Bilan** : généralisé, le défi sous condition, l'équipe, la lueur, la légende à lire, la mesure des tailles par le
   robot. Le plus coûteux : tenir 28 points pour trois appels, cinq portraits et un mot sur 412 points de haut ; c'est ce

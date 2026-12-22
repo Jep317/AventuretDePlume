@@ -89,7 +89,7 @@ describe('la nuit de tempête : de l’alerte au matin', () => {
     const barometre = (e: Etat) => step(h, jouer(soir(e), 'le-barometre'), ctx, 'tempete')
     // Voie A, par le pont : Bérénice jamais vue (N19), Firmin boude (N23).
     const a = qg(barometre(parLePont))
-    expect(a).toEqual(expect.arrayContaining(['N1', 'N18', 'N19', 'N21', 'N22', 'N23', 'N1b', 'N1c', 'N2']))
+    expect(a).toEqual(expect.arrayContaining(['N1', 'N18', 'N19', 'N21', 'N22', 'N23', 'N1b', 'N1c', 'N1d', 'N2']))
     expect(a).not.toContain('N20')
     expect(a).not.toContain('N24')
     // Par les grottes : Mamie est déjà venue (N20), personne n'est fâché avec Plume.
