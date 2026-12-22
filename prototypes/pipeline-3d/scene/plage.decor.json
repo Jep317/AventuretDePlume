@@ -196,7 +196,7 @@
  "farces": [
   {
    "id": "coquillage",
-   "anim": "claquer",
+   "anim": "refermer",
    "objets": [
     "coquillage",
     "coquillage.valve"

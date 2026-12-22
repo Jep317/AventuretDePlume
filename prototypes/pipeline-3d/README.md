@@ -2086,7 +2086,7 @@ marrante ». Le grenier (21/12) puis l'aire de jeux de la rue : deuxième fois, 
   nature pour qu'on les voie sur un téléphone ; ailes et élytres à part, accrochés). La chauve-souris est celle du grenier.
 - **Communs nés ici** : l'anim `chauve-souris` passe dans ANIMS (deuxième usage) ; nouvelles : `tomber` (caché, tombe
   de haut, rebondit, disparaît), `ploc` (goutte qui tombe dans une flaque, bruit à l'impact), `luire` (halo additif qui
-  s'allume et s'éteint : PAS l'émissif, que le survol remet à zéro à chaque image), `claquer` (valve qui se referme) ;
+  s'allume et s'éteint : PAS l'émissif, que le survol remet à zéro à chaque image), `refermer` (valve qui se referme ; pas `claquer`, nom déjà pris par le volet des lots F2 et F5) ;
   bruits `ploc` et `scintille`. `pourLeRobot(farces, camera, canvas, objets, ouvertes)` : ce qu'une page offre au robot
   (farces, ouFarce, poses), écrit une fois (tournee.ts l'a encore en ligne).
 - **Branché dans les mondes, pas dans les pages** : `halte-monde.ts`, `grottes-monde.ts` (entrée) et `littoral-monde.ts`

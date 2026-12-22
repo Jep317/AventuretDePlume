@@ -433,7 +433,7 @@ export const ANIMS: Record<string, Anim> = {
     },
   },
   // Lot F4 (rive est et grottes, 22/12) : la chauve-souris du grenier sert une deuxième fois (bouche des grottes) et
-  // devient commune ; tomber, ploc, luire et claquer sont nés là.
+  // devient commune ; tomber, ploc, luire et refermer sont nés là.
   /** La chauve-souris (grenier, bouche des grottes) : dort et respire ; touchée, elle déplie ses ailes (parties
    *  « aile.g », « aile.d »), bat, fait un tour sur elle-même, se rendort. */
   'chauve-souris': {
@@ -518,9 +518,9 @@ export const ANIMS: Record<string, Anim> = {
       o.racine.scale.setScalar(k)
     },
   },
-  /** Claquer (le coquillage) : la valve du haut (partie « valve ») se referme d'un coup, le coquillage frissonne, puis
+  /** Refermer (le coquillage) : la valve du haut (partie « valve ») se referme d'un coup, le coquillage frissonne, puis
    *  se rouvre lentement. r : ferme (-1,2 rad, autour du z de la valve). */
-  claquer: {
+  refermer: {
     duree: 3, son: 'toc',
     image(f, u) {
       const v = f.partie('valve')
