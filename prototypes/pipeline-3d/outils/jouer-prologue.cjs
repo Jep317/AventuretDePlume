@@ -45,7 +45,7 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
   }
   // Le tableau suivant est chargé et attend le toucher de l'enfant : on touche le gros bouton.
   const partir = async (rang, nom) => {
-    await p.waitForFunction((r) => window.prologue && window.prologue.etat().rang === r && window.prologue.etat().pret, rang, { timeout: 240000 })
+    await p.waitForFunction((r) => window.prologue && window.prologue.etat().rang === r && window.prologue.etat().pret, rang, { timeout: 600000 })
     sansFautes()
     const s = await shell()
     console.log(`${nom} prêt ; bouton « ${s.bouton} »`)

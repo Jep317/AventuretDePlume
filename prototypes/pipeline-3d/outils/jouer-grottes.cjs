@@ -24,7 +24,7 @@ fs.mkdirSync(dossier, { recursive: true })
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
-  await p.goto('file://' + path.resolve(__dirname, '../dist-grottes-jeu/grottes-jeu.html') + '#vite=' + val('--vite', '6') + '&muet&version=' + val('--version', 'P1'))
+  await p.goto('file://' + path.resolve(__dirname, '../dist-grottes-jeu/grottes-jeu.html') + '#vite=' + val('--vite', '6') + '&muet&version=' + val('--version', 'P1'), { timeout: 300000 })
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.grottes.etat())
