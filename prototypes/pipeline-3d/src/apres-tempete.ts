@@ -40,8 +40,8 @@ export function apresLaTempete(h: Histoire, ctx: Contexte, depart: Etat, avecPla
   // Le soir, le baromètre : l'alerte ramène Plume à la poste.
   while (e.moment !== 'soir') { e = play(h, e, ctx, { type: 'attendre', jusqua: 'soir' }); jusqua() }
   jouer('le-barometre'); geste('tempete')
-  // La nuit : les deux voisins et les castors à la rivière ; Plume y va veiller avec eux.
-  for (const aide of ['augustin', 'firmin', 'castors']) { jouer(`placer.${aide}`); geste('riviere') }
+  // La nuit : les deux voisins à la rivière ; Plume y va veiller avec eux.
+  for (const aide of ['augustin', 'firmin']) { jouer(`placer.${aide}`); geste('riviere') }
   jouer('partir-en-veille'); geste('riviere')
   jouer('veille.riviere'); geste('fait')
   if (!e.faits['tempete.passee']) e = play(h, e, ctx, { type: 'dormir' })
