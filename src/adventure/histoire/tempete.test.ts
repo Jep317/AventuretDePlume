@@ -9,7 +9,8 @@ import { SUITES, TEMPETE } from './tempete'
 
 /**
  * La nuit de tempête (lot TM, 21/12) : l'alerte ramène Plume à la poste ; les portraits sur le plan ; trois veilles ;
- * le matin, chaque poste protégé ou abîmé, figé, avec sa suite. On ne peut pas tout sauver ; rien ne bloque la suite.
+ * le matin, chaque poste protégé ou abîmé, figé, avec sa suite. Nuit simplifiée (lot CR3, 22/12) : cinq aides, trois lieux
+ * qu'on peut tous sauver ; là-haut, Margot ne prévient que Gisèle ou le professeur. Rien ne bloque la suite.
  * Les réconciliations personnalisées selon la voie du pont (Q4).
  */
 const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
@@ -44,7 +45,8 @@ const base = auPont()
 let parLePont = jouer(base, 'lire-la-notice')
 for (let i = 0; i < 5; i++) parLePont = geste(jouer(geste(jouer(parLePont, 'prendre-une-planche'), 'prise'), 'poser-une-planche'), 'bonne')
 const NUIT_A = laNuit(parLePont)
-const NUIT_GROTTES = laNuit(geste(jouer(aller(geste(jouer(aller(base, 'grottes.entree'), 'entree-des-grottes'), 'trois'), 'grottes.galerie'), 'la-galerie'), 'sortie'))
+const PAR_LES_GROTTES = geste(jouer(aller(geste(jouer(aller(base, 'grottes.entree'), 'entree-des-grottes'), 'trois'), 'grottes.galerie'), 'la-galerie'), 'sortie')
+const NUIT_GROTTES = laNuit(PAR_LES_GROTTES)
 /** Les quatre voies du pont, la nuit (B et la passe posées à la main sur la partie par les grottes). */
 const NUITS: Record<string, Etat> = {
   aucune: NUIT_GROTTES,
@@ -55,80 +57,162 @@ const NUITS: Record<string, Etat> = {
 const resultats = (e: Etat) => Object.fromEntries(TEMPETE.POSTES.map((p) => [p, viewValue(h, e, ctx, `tempete.resultat.${p}`)]))
 const bilans = (e: Etat) => Object.fromEntries(TEMPETE.POSTES.map((p) => [p, e.faits[`tempete.bilan.${p}`]]))
 
+/** Chacun là où son mot l'envoie. */
+const BIEN_PLACES = Object.fromEntries(Object.entries(TEMPETE.AIDES).map(([a, x]) => [`tempete.place.${a}`, x.lieu]))
+const PLUME_PARTOUT = Object.fromEntries(TEMPETE.LIEUX.map((p) => [`tempete.plume-a-aide.${p}`, true]))
+const nouvelle = (e: Etat) => viewValue(h, e, ctx, 'tempete.nouvelle')
+
 describe('la nuit de tempête : de l’alerte au matin', () => {
-  it('l’alerte ramène Plume à la poste ; le quartier général s’ouvre ; on pose les portraits', () => {
+  it('l’alerte ramène Plume à la poste ; Bérénice vient s’abriter ; on pose les cinq portraits', () => {
     const e = NUIT_A
     expect([e.lieu, e.moment, e.faits['tempete.commencee']]).toEqual(['village.poste', 'soir', true])
     expect(e.joues['le-quartier-general']).toBe(1)
-    expect(propose(e, 'placer.capitaine')).toBe(true)
+    expect(Object.keys(TEMPETE.AIDES)).toEqual(['capitaine', 'hector', 'berenice', 'augustin', 'firmin'])
+    for (const a of Object.keys(TEMPETE.AIDES)) expect(propose(e, `placer.${a}`), a).toBe(true)
     expect(propose(e, 'partir-en-veille')).toBe(true)
     const f = placer(e, 'capitaine', 'port')
     expect(f.faits['tempete.place.capitaine']).toBe('port')
     expect(placer(f, 'capitaine', 'reprendre').faits['tempete.place.capitaine']).toBe('aucun')
+    // Le plan n'a que les trois lieux où Plume va : on ne pose personne à l'alpage ni à l'observatoire.
+    expect(waiting(h, jouer(e, 'placer.hector'), ctx)!.reponses).toEqual(['port', 'boulangerie', 'riviere'])
+  })
+
+  it('Bérénice se présente si on ne l’a jamais vue ; les fâchés du pont viennent quand même, et le disent', () => {
+    const qg = (depart: Etat) => {
+      // Rejoue l'arrivée à la poste pas à pas, et garde ce qui est dit.
+      let e = depart
+      const vus: string[] = []
+      while (waiting(h, e, ctx) && !['geste', 'choix'].includes(waiting(h, e, ctx)!.pas.t)) { const p = waiting(h, e, ctx)!.pas; if (p.t === 'dit') vus.push(p.cle ?? p.texte); e = step(h, e, ctx) }
+      return vus
+    }
+    const soir = (e: Etat) => { let x = e.lieu !== 'riviere.rive-est' ? aller(e, 'riviere.rive-est') : e; while (x.moment !== 'soir') x = jusqua(play(h, x, ctx, { type: 'attendre', jusqua: 'soir' })); return x }
+    const barometre = (e: Etat) => step(h, jouer(soir(e), 'le-barometre'), ctx, 'tempete')
+    // Voie A, par le pont : Bérénice jamais vue (N19), Firmin boude (N23).
+    const a = qg(barometre(parLePont))
+    expect(a).toEqual(expect.arrayContaining(['N1', 'N18', 'N19', 'N21', 'N22', 'N23', 'N2']))
+    expect(a).not.toContain('N20')
+    expect(a).not.toContain('N24')
+    // Par les grottes : Mamie est déjà venue (N20), personne n'est fâché avec Plume.
+    const g = qg(barometre(PAR_LES_GROTTES))
+    expect(g).toContain('N20')
+    expect(g.some((c) => ['N19', 'N23', 'N24'].includes(c))).toBe(false)
   })
 
   it('trois veilles : Plume va à un lieu proche, fait sa tâche, revient ; puis la nuit finit, le matin fige tout', () => {
     let e = NUIT_A
-    e = placer(placer(e, 'capitaine', 'port'), 'rosalie', 'boulangerie')
-    e = veille(e, 'port')
+    e = placer(placer(e, 'capitaine', 'port'), 'hector', 'boulangerie')
+    e = geste(jouer(geste(jouer(e, 'partir-en-veille'), 'port'), 'veille.port'), 'fait')
+    // De retour à la poste après la première veille : Margot demande qui prévenir là-haut (deux boutons).
     expect([e.lieu, e.faits['tempete.veilles'], e.faits['tempete.plume-a-aide.port']]).toEqual(['village.poste', 1, true])
+    expect(propose(NUIT_A, 'prevenir-la-haut')).toBe(false)
+    e = jouer(e, 'prevenir-la-haut')
+    expect(waiting(h, e, ctx)?.reponses).toEqual(['alpage', 'observatoire'])
+    e = geste(e, 'alpage')
+    expect(propose(e, 'prevenir-la-haut')).toBe(false)
+    expect(e.faits['tempete.prevenu']).toBe('alpage')
     // Entre deux veilles, on peut encore déplacer les portraits.
-    e = placer(e, 'hector', 'remise')
+    e = placer(e, 'hector', 'riviere')
     e = veille(veille(e, 'boulangerie'), 'riviere')
     // Après la troisième veille, la nuit finit toute seule : on dort, le matin fige les bilans.
     expect([e.jour, e.moment, e.faits['tempete.passee']]).toEqual([NUIT_A.jour + 1, 'matin', true])
-    expect(bilans(e)).toMatchObject({ port: 'protege', boulangerie: 'abime', remise: 'abime', alpage: 'abime' })
-    expect(Object.values(bilans(e)).every((v) => v !== 'aucun')).toBe(true)
+    expect(bilans(e)).toEqual({ port: 'protege', remise: 'protege', boulangerie: 'abime', riviere: 'abime', alpage: 'protege', observatoire: 'abime' })
     expect(propose(e, 'partir-en-veille') || propose(e, 'placer.hector')).toBe(false)
-    // Au port, la scène « parce que » du bateau resté au ponton.
+    // Au port, la scène « parce que » du bateau resté au ponton ; la remise suit le port.
     const port = aller(e, 'village.place', 'port.quai', 'port.ponton')
     expect(port.joues['matin.port.protege']).toBe(1)
-    expect(port.joues['matin.remise.abime']).toBe(1)
+    expect(port.joues['matin.remise.protege']).toBe(1)
   })
 
   it('si l’on dort avant la fin des veilles, le matin fige quand même la nuit telle qu’elle est', () => {
-    const e = play(h, placer(NUIT_A, 'ecureuils', 'alpage'), ctx, { type: 'dormir' })
+    const e = play(h, placer(NUIT_A, 'capitaine', 'port'), ctx, { type: 'dormir' })
     expect(e.faits['tempete.passee']).toBe(true)
-    expect(bilans(e).alpage).toBe('abime')
+    expect(Object.values(bilans(e)).every((v) => v === 'abime')).toBe(true)
+  })
+
+  it('le matin : la gazette de Margot sur la place (une image à toucher), puis Hector et l’horloge', () => {
+    let e = aller(play(h, NUIT_A, ctx, { type: 'dormir' }), 'village.place')
+    e = jouer(e, 'gazette-2')
+    expect(waiting(h, e, ctx)!.reponses).toEqual(['horloge', 'moulin', 'bateau'])
+    e = geste(e, 'moulin')
+    expect(e.joues['gazette-2']).toBeUndefined()
+    e = geste(e, 'horloge')
+    expect(e.joues['gazette-2']).toBe(1)
   })
 })
 
-describe('la règle : on ne peut pas tout sauver, chaque issue a sa suite', () => {
-  it('il faut plus de monde que l’équipe et les trois veilles de Plume', () => {
+describe('la règle : trois lieux qu’on peut tous sauver, et là-haut un seul', () => {
+  it('il faut tout le monde : cinq aides et les trois veilles de Plume, pas une paire d’ailes de trop', () => {
     const besoin = Object.values(TEMPETE.MAINS).reduce((a, b) => a + b, 0)
-    expect(besoin).toBeGreaterThan(Object.keys(TEMPETE.AIDES).length + 3)
+    expect(besoin).toBe(Object.keys(TEMPETE.AIDES).length + 3)
   })
 
-  it('aucune répartition ne protège tout ; une bonne en protège cinq', () => {
+  it('chacun là où son mot l’envoie, et Plume partout : les trois lieux sont sauvés (la remise suit le port)', () => {
+    for (const nuit of Object.values(NUITS)) {
+      const e = avec(nuit, { ...BIEN_PLACES, ...PLUME_PARTOUT })
+      expect(resultats(e)).toMatchObject({ port: 'protege', remise: 'protege', boulangerie: 'protege', riviere: 'protege' })
+    }
+    // Sans Plume quelque part, ce lieu-là ne tient pas.
+    expect(resultats(avec(NUIT_A, { ...BIEN_PLACES, ...PLUME_PARTOUT, 'tempete.plume-a-aide.boulangerie': false })).boulangerie).toBe('abime')
+  })
+
+  it('il faut lire : sans quelqu’un qui sait faire, un lieu ne tient pas, même avec du monde', () => {
+    // Le Capitaine à la boulangerie, Hector au port : personne ne sait faire les nœuds au port.
+    const e = avec(NUIT_A, { ...BIEN_PLACES, ...PLUME_PARTOUT, 'tempete.place.capitaine': 'boulangerie', 'tempete.place.hector': 'port' })
+    expect(resultats(e)).toMatchObject({ port: 'abime', remise: 'abime', boulangerie: 'protege', riviere: 'protege' })
+    // Tout le monde au même endroit : un seul lieu tient.
+    const tous = avec(NUIT_A, { ...Object.fromEntries(Object.keys(TEMPETE.AIDES).map((a) => [`tempete.place.${a}`, 'riviere'])), ...PLUME_PARTOUT })
+    expect(resultats(tous)).toMatchObject({ port: 'abime', boulangerie: 'abime', riviere: 'protege' })
+  })
+
+  it('là-haut, Margot ne prévient que l’un des deux : jamais l’alpage ET l’observatoire', () => {
     const hasard = randomOf(42)
-    const choix = ['aucun', ...TEMPETE.POSTES]
-    for (const nuit of Object.values(NUITS)) for (let n = 0; n < 300; n++) {
-      const faits: Etat['faits'] = {}
+    const choix = ['aucun', ...TEMPETE.LIEUX]
+    for (const nuit of Object.values(NUITS)) for (let n = 0; n < 200; n++) {
+      const faits: Etat['faits'] = { 'tempete.prevenu': ['aucun', 'alpage', 'observatoire'][Math.floor(hasard() * 3)] }
       for (const a of Object.keys(TEMPETE.AIDES)) faits[`tempete.place.${a}`] = choix[Math.floor(hasard() * choix.length)]
-      for (const p of Object.keys(TEMPETE.POSTES_DE_PLUME)) faits[`tempete.plume-a-aide.${p}`] = hasard() < 0.7
+      for (const p of TEMPETE.LIEUX) faits[`tempete.plume-a-aide.${p}`] = hasard() < 0.7
       expect(Object.values(resultats(avec(nuit, faits))).every((v) => v === 'protege')).toBe(false)
     }
-    // Tout le monde envoyé, Plume au port, à la boulangerie et à la rivière : il manque une paire de pattes à l'alpage.
-    const bonne = avec(NUIT_A, {
-      'tempete.place.capitaine': 'port',
-      'tempete.place.rosalie': 'boulangerie', 'tempete.place.augustin': 'boulangerie',
-      'tempete.place.firmin': 'riviere', 'tempete.place.castors': 'riviere',
-      'tempete.place.hector': 'remise', 'tempete.place.ondine': 'remise',
-      'tempete.place.lola': 'observatoire', 'tempete.place.perle': 'observatoire',
-      'tempete.place.ecureuils': 'alpage',
-      'tempete.plume-a-aide.port': true, 'tempete.plume-a-aide.boulangerie': true, 'tempete.plume-a-aide.riviere': true,
-    })
-    expect(resultats(bonne)).toEqual({ port: 'protege', remise: 'protege', boulangerie: 'protege', riviere: 'protege', alpage: 'abime', observatoire: 'protege' })
+    expect(resultats(avec(NUIT_A, { 'tempete.prevenu': 'observatoire' }))).toMatchObject({ alpage: 'abime', observatoire: 'protege' })
   })
 
   it('deux fâchés au même poste : sans Plume, ça casse ; avec elle, ils travaillent ensemble', () => {
-    const riviere = { 'tempete.place.augustin': 'riviere', 'tempete.place.firmin': 'riviere', 'tempete.place.castors': 'riviere' }
+    const riviere = { 'tempete.place.augustin': 'riviere', 'tempete.place.firmin': 'riviere' }
     expect(resultats(avec(NUIT_GROTTES, riviere)).riviere).toBe('abime')
     expect(resultats(avec(NUIT_GROTTES, { ...riviere, 'tempete.plume-a-aide.riviere': true })).riviere).toBe('protege')
-    // Après la passe, ils ne sont plus fâchés.
-    expect(resultats(avec(NUITS.partagee, riviere)).riviere).toBe('protege')
-    // Ondine et Perle, pas encore réconciliées.
-    expect(resultats(avec(NUIT_A, { 'tempete.place.ondine': 'port', 'tempete.place.perle': 'port' })).port).toBe('abime')
+    // Après la passe, ils ne sont plus fâchés ; mais il faut toujours être trois.
+    expect(resultats(avec(NUITS.partagee, { ...riviere, 'tempete.place.hector': 'riviere' })).riviere).toBe('protege')
+  })
+
+  it('les nouvelles de Margot : la dispute d’abord, puis le pire ; une autre phrase là où Plume est déjà venue', () => {
+    // Personne n'est posé : la rivière d'abord.
+    expect(nouvelle(NUIT_A)).toBe('riviere.1')
+    // Les deux voisins ensemble à la rivière, sans Plume : la dispute.
+    expect(nouvelle(avec(NUIT_A, BIEN_PLACES))).toBe('dispute')
+    // Plume y est allée : la rivière tient ; le port ensuite, puis la boulangerie ; enfin tout tient.
+    const r = avec(NUIT_A, { ...BIEN_PLACES, 'tempete.plume-a-aide.riviere': true })
+    expect(nouvelle(r)).toBe('port.1')
+    expect(nouvelle(avec(r, { 'tempete.plume-a-aide.port': true }))).toBe('boulangerie.1')
+    expect(nouvelle(avec(r, { 'tempete.plume-a-aide.port': true, 'tempete.plume-a-aide.boulangerie': true }))).toBe('tout-tient')
+    // Plume est venue au port, mais personne n'y sait faire les nœuds : ça va encore mal.
+    expect(nouvelle(avec(NUITS.partagee, { ...BIEN_PLACES, 'tempete.place.capitaine': 'riviere', 'tempete.plume-a-aide.riviere': true, 'tempete.plume-a-aide.port': true }))).toBe('port.2')
+    // Une seule nouvelle est montrée à la fois, celle de la vue.
+    const w = jouer(avec(NUIT_A, BIEN_PLACES), 'partir-en-veille')
+    expect(w.textes['nouvelle.dispute']).toBeDefined()
+    expect(Object.keys(w.textes).filter((t) => t.startsWith('nouvelle.'))).toEqual(['nouvelle.dispute'])
+  })
+
+  it('sur place : chacun à sa place dit sa réplique ; ailleurs, une seule réplique pour tous ; seule, Plume le dit', () => {
+    const surPlace = (faits: Etat['faits'], poste: string) => {
+      let e = begin(h, geste(jouer(avec(NUITS.partagee, faits), 'partir-en-veille'), poste), ctx, { type: 'jouer', moment: `veille.${poste}`, branches: [] })
+      const dits: string[] = []
+      while (waiting(h, e, ctx)!.pas.t !== 'geste') { const p = waiting(h, e, ctx)!.pas; if (p.t === 'dit') dits.push(`${p.qui} : ${p.texte}`); e = step(h, e, ctx) }
+      return dits
+    }
+    expect(surPlace(BIEN_PLACES, 'boulangerie')).toEqual(['hector : D’ici, j’attrape le volet. Et je reste très digne.', 'mamie-berenice : Écoute… Le volet grince. Il est juste là.'])
+    const melange = surPlace({ ...BIEN_PLACES, 'tempete.place.capitaine': 'riviere', 'tempete.place.hector': 'riviere' }, 'riviere')
+    expect(melange).toEqual(['augustin : Un, deux, trois… Tirez !', 'firmin : Cette branche ? En une minute, c’est réglé !', 'capitaine : Je ne sais pas trop faire ça… Mais je reste avec toi.'])
+    expect(surPlace({}, 'port')).toEqual(['plume : Il n’y a personne… Alors je fais de mon mieux !'])
   })
 
   it('chaque poste a deux suites différentes, apprises au matin', () => {
@@ -141,12 +225,12 @@ describe('la règle : on ne peut pas tout sauver, chaque issue a sa suite', () =
     }
   })
 
-  it('qui vient : Augustin, fâché avec Plume en voie B, vient si Lola le lui demande ; Firmin, en voie A, si Brindille le demande', () => {
-    expect(propose(NUITS.firmin, 'placer.augustin')).toBe(false)
-    expect(propose(placer(NUITS.firmin, 'lola', 'riviere'), 'placer.augustin')).toBe(true)
-    expect(propose(NUIT_A, 'placer.firmin')).toBe(false)
-    expect(propose(placer(NUIT_A, 'castors', 'riviere'), 'placer.firmin')).toBe(true)
-    expect(propose(NUIT_GROTTES, 'placer.firmin') && propose(NUIT_GROTTES, 'placer.augustin')).toBe(true)
+  it('les textes à lire ne sont jamais dits : appels, mots des aides, nouvelles, nœud, gazette', () => {
+    const ids = h.defis.map((d) => d.id)
+    for (const id of ['appel.port', 'appel.boulangerie', 'appel.riviere', 'mot.capitaine', 'mot.berenice', 'noeud-d-ondine', 'nouvelle.dispute', 'nouvelle.tout-tient', 'gazette-2']) expect(ids, id).toContain(id)
+    // Les appels sont montrés dès le quartier général ; le mot d'un aide, quand on prend son portrait.
+    expect(Object.keys(NUIT_A.textes)).toEqual(expect.arrayContaining(['appel.port', 'appel.boulangerie', 'appel.riviere']))
+    expect(jouer(NUIT_A, 'placer.firmin').textes['mot.firmin']).toBeDefined()
   })
 })
 
@@ -186,7 +270,7 @@ describe('aucune nuit ne bloque la suite', () => {
 })
 
 describe('les réconciliations, selon les choix d’avant (Q4)', () => {
-  const ensemble = { 'tempete.place.augustin': 'riviere', 'tempete.place.firmin': 'riviere', 'tempete.place.castors': 'riviere', 'tempete.plume-a-aide.riviere': true }
+  const ensemble = { 'tempete.place.augustin': 'riviere', 'tempete.place.firmin': 'riviere', 'tempete.plume-a-aide.riviere': true }
   const auMatin = (e: Etat) => play(h, e, ctx, { type: 'dormir' })
 
   it('dispute ouverte, sans le vieux plan : un exercice en plus (deux mots, trois dessins), puis les poutres partagées sans chenal', () => {
@@ -218,12 +302,12 @@ describe('les réconciliations, selon les choix d’avant (Q4)', () => {
     const e = aller(auMatin(NUIT_A), 'village.place', 'riviere.rive-ouest', 'riviere.hutte')
     expect(e.sait).toContain('germe.hutte-perchee')
     // La hutte protégée : pas de germe cette nuit-là.
-    const f = aller(auMatin(avec(NUIT_A, { 'tempete.place.firmin': 'riviere', 'tempete.place.castors': 'riviere', 'tempete.place.ondine': 'riviere' })), 'village.place', 'riviere.rive-ouest', 'riviere.hutte')
+    const f = aller(auMatin(avec(NUIT_A, { 'tempete.place.firmin': 'riviere', 'tempete.place.augustin': 'riviere', 'tempete.plume-a-aide.riviere': true })), 'village.place', 'riviere.rive-ouest', 'riviere.hutte')
     expect(f.sait).not.toContain('germe.hutte-perchee')
   })
 
-  it('voie B : Lola et Augustin venus au barrage de Firmin (germe du moulin à vent) ; la passe : ils chantent', () => {
-    const b = aller(auMatin(avec(NUITS.firmin, { 'tempete.place.lola': 'riviere', 'tempete.place.augustin': 'riviere' })), 'village.place', 'riviere.rive-ouest', 'riviere.hutte')
+  it('voie B : Augustin venu au barrage de Firmin (germe du moulin à vent) ; la passe : ils chantent', () => {
+    const b = aller(auMatin(avec(NUITS.firmin, { 'tempete.place.augustin': 'riviere' })), 'village.place', 'riviere.rive-ouest', 'riviere.hutte')
     expect(b.sait).toContain('germe.moulin-a-vent')
     const p = aller(auMatin(avec(NUITS.partagee, { 'tempete.place.augustin': 'riviere', 'tempete.place.firmin': 'riviere' })), 'village.place', 'riviere.rive-ouest', 'riviere.hutte')
     expect(p.joues['ils-chantent']).toBe(1)

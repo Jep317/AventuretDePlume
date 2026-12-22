@@ -37,13 +37,15 @@ function laNuit(e: Etat): Etat {
   e = attendreLeSoir(e)
   return faire(e, 'le-barometre', 'tempete')
 }
-const placer = (e: Etat, aide: string, poste: string) => faire(e, `placer.${aide}`, poste)
 const veille = (e: Etat, poste: string) => faire(faire(e, 'partir-en-veille', poste), `veille.${poste}`, 'fait')
-/** La nuit : `haut` met des aides à l'alpage et à l'observatoire (protégés), sinon personne (abîmés). */
+/** La nuit. Depuis le lot CR3 (22/12), Margot ne prévient que Gisèle ou le professeur : `haut` pose à la main les deux
+ *  bilans protégés et leurs suites (comme une partie d'avant le 22/12, où des aides montaient) ; sinon personne n'est
+ *  prévenu (abîmés). */
 function leMatin(nuit: Etat, haut: boolean): Etat {
-  let e = nuit
-  if (haut) e = placer(placer(placer(placer(e, 'ecureuils', 'alpage'), 'ondine', 'alpage'), 'hector', 'observatoire'), 'lola', 'observatoire')
-  return veille(veille(veille(e, 'port'), 'boulangerie'), 'riviere')
+  const e = veille(veille(veille(nuit, 'port'), 'boulangerie'), 'riviere')
+  if (!haut) return e
+  const suites: Record<string, string> = { 'piste.chevrette': 'chevres.a-l-abri', 'eclats.guirlande': 'lumiere.rose' }
+  return { ...avec(e, { 'tempete.bilan.alpage': 'protege', 'tempete.bilan.observatoire': 'protege' }), sait: e.sait.map((x) => suites[x] ?? x) }
 }
 
 const base = auPont()
