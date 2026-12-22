@@ -6,7 +6,7 @@
 //     « Attendre le soir » ; `--matin` : un mot du matin lu trop tard, « Attendre demain matin », puis fait ;
 //   - la page rechargée au milieu reprend la journée ; la partie de l'histoire et la sauvegarde du jeu ne bougent pas ;
 //   - avec toutes les étoiles (`--etoiles`), « Encore du courrier » jusqu'à la dernière lettre.
-// Usage : [CHROMIUM=…] node outils/jouer-courrier.cjs [--lien dossier] [--taille 915x412] [--captures dossier] [--etoiles] [--demain] [--matin]
+// Usage : [CHROMIUM=…] node outils/jouer-courrier.cjs [--lien dossier] [--taille 915x412] [--captures dossier] [--etoiles] [--demain] [--matin] [--mots d4-2,d5-1]
 const { chromium } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -16,7 +16,8 @@ const lien = path.resolve(val('--lien', path.join(__dirname, '../apercus/prologu
 const captures = val('--captures', '/tmp/courrier')
 const [width, height] = val('--taille', '915x412').split('x').map(Number)
 const ETOILES = args.includes('--etoiles'), DEMAIN = args.includes('--demain'), MATIN = args.includes('--matin')
-const TOTAL = MATIN ? 1 : ETOILES ? 21 : 7, JOURS = Math.ceil(TOTAL / 3)
+const CHOISIS = val('--mots', MATIN ? 'd3-3' : '')          // ces courriers-là seulement (pour partager `--etoiles`, long, en morceaux)
+const TOTAL = CHOISIS ? CHOISIS.split(',').length : ETOILES ? 21 : 7, JOURS = Math.ceil(TOTAL / 3)
 fs.mkdirSync(captures, { recursive: true })
 const POUR = { 'd1-2': 'barnabe', 'd2-2': 'capitaine', 'd3-2': 'milo', 'd4-2': 'hector', 'd5-2': 'mila', 'd6-2': 'barnabe', 'd7-2': 'capitaine', 'd7p-2': 'milo', 'd10-2': 'capitaine' }
 const LIEU = { barnabe: 'village.poste', capitaine: 'port.bout-du-quai', milo: 'village.rue-de-mirabou', hector: 'village.rue-de-mirabou', mila: 'village.rue-de-mirabou' }
@@ -28,7 +29,7 @@ const SOIR = ['d2-3', 'd4-3', 'd5-3', 'd6-3']
 /** L'ordre de l'enfant : les lettres, les petits mots du jour, puis ceux du soir. */
 const rang = (id) => (SOIR.includes(id) ? 2 : MOTS[id] ? 1 : 0)
 // (`#mots=` : une partie d'essai avec ce courrier-là seulement ; elle n'est pas gardée.)
-const SEULS = MATIN ? '&mots=d3-3' : ''
+const SEULS = CHOISIS ? '&mots=' + CHOISIS : ''
 const DICTEES = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd7-plus', 'd8', 'd9', 'd10']
 const HISTOIRE = JSON.stringify({ version: 1, tableau: { page: 'pont.html', bouton: 'Aller voir le pont ▶' }, transmis: {}, point: null })
 const JEU = JSON.stringify({ temoin: 1, companion: 'owl', progress: ETOILES ? Object.fromEntries(DICTEES.map((d) => [d, { bestStars: 3, words: {} }])) : {} })
@@ -175,7 +176,7 @@ const route = (de, a) => {
       verif(!e.ouverts.some((x) => x.startsWith('jouer:')), 'une lettre pas encore lue se donne déjà')
       for (const [i, id] of lettres.entries()) {
         const qui = POUR[id], l = `courrier.${id}`
-        if (MOTS[id]) { if (await petitMot(id, l, jour)) { verif(!fautes.length, fautes.join(' | ')); console.log('OK : gardé pour demain'); await b.close(); process.exit() } total++; if (MATIN) await fin(); if (i < lettres.length - 1) await pret(); continue }
+        if (MOTS[id]) { if (await petitMot(id, l, jour)) { verif(!fautes.length, fautes.join(' | ')); console.log('OK : gardé pour demain'); await b.close(); process.exit() } total++; if (SEULS && total === TOTAL) await fin(); if (i < lettres.length - 1) await pret(); continue }
         const texte = await lire(l)
         await vue(`jour${jour}-lire-${id}`)
         await fermer()
@@ -190,7 +191,7 @@ const route = (de, a) => {
           verif(e.sacoche.includes(l) && e.choisie === l, 'la lettre refusée n’est plus en main')
         }
         await aller(LIEU[qui])
-        if (jour === 1 && !repris) {
+        if (jour === 1 && !repris && !SEULS) {
           // Recharger la page au milieu : la journée reprend, les deux autres sauvegardes n'ont pas bougé.
           repris = true
           await p.reload()
@@ -208,13 +209,18 @@ const route = (de, a) => {
           await attendre((x) => x.boite?.glisser, 'glisser la lettre')
           await vue(`jour${jour}-boite`)
           await f.click('#boite-glisser')
-        } else await donnerA(id, qui)
+        } else {
+          // Au fond de la rue, Hector passe devant eux : on s'approche d'abord, avec la flèche, comme l'enfant.
+          if (qui === 'mila') for (let j = 0; j < 2 && !(await f.isDisabled('#longer-g')); j++) { await f.click('#longer-g'); await p.waitForTimeout(700) }
+          await donnerA(id, qui)
+        }
         await attendre((x) => !x.sacoche.includes(l), `${id} remise`)
         await attendre((x) => x.bulle, 'le merci dit')
         verif(!(await f.$(`#sacoche [data-lettre="${l}"]`)), 'la lettre remise se voit encore dans la sacoche')
         await vue(`jour${jour}-merci-${qui}`)
         total++
         console.log(`✓ jour ${jour}, ${id} → ${qui} : ${texte.slice(0, 40)}…`)
+        if (SEULS && total === TOTAL) await fin()
         if (i < lettres.length - 1) await pret()
       }
       if ((await etat()).lieu !== 'village.poste') { await pret(); await aller('village.poste').catch(async (x) => { if ((await etat()).lieu !== 'village.poste') throw x }) }
