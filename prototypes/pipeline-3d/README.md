@@ -60,7 +60,8 @@ atelier/fabrique/      la fabrique commune (ne dépend d'aucun personnage)
 atelier/personnages/   une description par personnage (barnabe, plume, margot, ondine, rosalie, hector, capitaine ;
                        rongeur.py est une base commune appelée par mila.py, milo.py, lucie.py, lucien.py, augustin.py,
                        leo.py, lola.py, lili.py, lino.py, lulu.py, noisette.py, moka.py (écureuils), berenice.py (taupe),
-                       anatole.py (marmotte), gisele.py, chevrette.py (chèvres : la base sert aussi hors rongeurs) ;
+                       anatole.py (marmotte), gisele.py, chevrette.py (chèvres : la base sert aussi hors rongeurs),
+                       pepin.py (hérisson) ;
                        castor.py, par firmin.py, brindille.py, copeau.py ; perle.py est partie d'ondine.py)
 atelier/pieces/        une description par vêtement en relief ou accessoire
 atelier/objets/        une description par objet ou meuble
@@ -585,6 +586,27 @@ par la fabrication) ; les longues oreilles à l'horizontale gênent les bras lev
 grosse tête : elle pend sur la poitrine. Une petite (k 0,62, tête 1,18) veut `main=0.72` et un ventre plus mince (0,86).
 *Limites* : la chèvre a des mains (comme tous les habitants) ; pupilles rondes (une pupille de chèvre fait peur) ; aucune
 réplique ; looks à valider.
+
+**Personnage 25, Pépin le hérisson (22 décembre, chapitre « Là-haut », lot PP)**. `pepin.py` sur la base `rongeur.py`
+(espèce `herisson`), k 0,62, tête 1,15, `main=0.72`, ventre 0,86 (les nombres de Chevrette). Essais 29/29 ;
+`scene/pomme-pepin.json` propre (main droite). *Généralisé* : espèce `herisson` (museau pointu de la souris, truffe
+sombre, petites oreilles devant la lisière, queue minuscule) et ses **piquants** : des centaines de petits cônes
+plantés sur un ellipsoïde (points de Fibonacci, désordre à graine fixe), couchés dans le sens du poil, fondus en
+deux morceaux à part (`piquants_tete` sur la tête, `piquants_dos` sur le buste et le bassin, pour que la tête
+bouge sans tirer le dos) ; la peau dessous prend leur couleur (pas de trous clairs). `outil='flute'` : une flûte
+tenue dans la main gauche. **Une main qui tient un objet en permanence** : `p.tient = 'L'` ferme cette main (pouce
+compris) dans tous les mouvements de la bibliothèque (fin de `bibliotheque()`), pour qu'un objet ne flotte jamais
+dans une main ouverte. Gestes de caractère `flute` (la main de `p.tient` sous le menton, flûte à la bouche, on se
+balance ; réglages `flute_*`) et `cacher` (en boule, il risque un œil, puis se relève pour filer ; `boule_*`).
+*Propre à lui* : couleurs, pull bleu ardoise, parole 0,95, `repos_bras['pli'] = 0.72` (le poing fermé passe devant
+la cuisse), `derriere=0.4`, `pencher_ecart=0.42`. *Ce qui a coûté* : des piquants clairsemés font une coiffure
+punk ; il en faut beaucoup (1 100 sur la tête, 1 350 sur le dos), courts, couchés, la pointe claire seulement au
+bout. Les piquants des flancs touchent les bras pendants (le contrôle les compte comme peau du bassin) : seulement
+sur le dos. **Le geste « prendre, montrer, reposer » de la main gauche n'est pas propre, même pour Chevrette** :
+le plan est réglé pour la main droite ; d'où la flûte à gauche. En boule, le bassin doit RECULER (z positif :
+le personnage regarde vers -z) sinon il s'assoit sur ses mollets. *Limites* : la flûte arrive au coin de la
+bouche, pas au milieu ; l'autre main ne la tient pas ; le « file » n'est qu'un élan (le déplacement est au tableau) ;
+look à valider.
 
 **Personnages 9 à 11, Firmin et les castors du barrage (21 décembre, lot PB du pont)**. Une base commune
 `atelier/personnages/castor.py` (partie de `rongeur.py` : même squelette, mêmes mains, même grain) et trois

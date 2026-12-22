@@ -58,6 +58,19 @@ AISANCE = dict(
     ecouter_pli=1.55,      # le pli du coude (la main près de la tempe, sans la toucher)
     ecouter_avant=0.35,    # de combien le bras passe devant
     prevenir_doigt=0.14,   # prévenir : de combien l'index levé va de gauche à droite (« non, non »)
+    flute_haut=-0.9,       # jouer de la flûte : la main qui tient la flûte (p.tient) monte sous le menton
+    flute_pli=1.5,         # le pli du coude
+    flute_avant=1.3,       # de combien le bras passe devant
+    flute_vrille=1.35,      # la vrille du bras (la flûte debout devant la bouche)
+    flute_poignet=0.0,     # le poignet plié vers la bouche
+    flute_gauche=-0.3,     # l'autre main vient devant la poitrine, sous celle qui tient la flûte
+    flute_pli_gauche=1.4,
+    flute_avant_gauche=1.0,
+    boule_bas=0.3,         # se mettre en boule : de combien le bassin descend, en part de la longueur des jambes
+    boule_penche=0.8,      # de combien le buste plonge
+    boule_bras=-0.9,       # les bras serrés devant, autour des genoux (sous l'horizontale)
+    boule_pli=1.2,         # le pli des coudes
+    boule_avant=1.1,       # de combien les bras passent devant
 )
 
 
@@ -327,6 +340,16 @@ def bibliotheque(p):
     out += caractere(p, N, k, ch, aise, leve, doigts)
     if getattr(p, 'nage', False):
         out += nage(p, N, aise, k, ch)
+    # Une main qui tient un objet porté en permanence (p.tient = 'R' : Pépin et sa flûte) reste fermée
+    # dans tous les mouvements, pouce compris : l'objet ne flotte jamais dans une main ouverte.
+    tient = getattr(p, 'tient', None)
+    if tient:
+        for m in out:
+            for _, q in m['images']:
+                doigts(q, tient, ouverts=())
+                h = p.hinges.get('thumb' + tient)
+                if h:
+                    q['thumb' + tient] = dict(rot=[(h['axe'], h['a'])])
     return out
 
 
@@ -455,6 +478,59 @@ def caractere(p, N, k, ch, aise, leve, doigts):
             images += [(18 + 12 * i, previent(1.0)), (24 + 12 * i, previent(-1.0))]
         images += [(56, previent(0.0)), (72, N())]
         out.append(dict(nom='prevenir', genre='geste', quoi='il prévient, l\'index levé qui fait non', images=images))
+
+    # jouer de la flûte (p.tient : la main qui tient la flûte) : cette main monte sous le menton, la flûte
+    # debout contre la bouche, l'autre main vient devant la poitrine ; la tête et le buste se balancent en mesure.
+    tf = getattr(p, 'tient', None) or 'R'
+    sf = 1.0 if tf == 'L' else -1.0
+    af = 'L' if tf == 'R' else 'R'
+
+    def flute(c, bal=0.0):
+        q = leve(N(), tf, sf, aise['flute_haut'], aise['flute_pli'] * c, vrille=aise['flute_vrille'] * c + 1.35 * (1 - c), avant=aise['flute_avant'] * c)
+        _ajoute(q, 'hand' + tf, [(ch[tf], aise['flute_poignet'] * c)])
+        leve(q, af, -sf, aise['flute_haut'] + aise['flute_gauche'], aise['flute_pli_gauche'] * c, vrille=1.35, avant=aise['flute_avant_gauche'] * c)
+        doigts(q, af, ouverts=(), angle=0.02)
+        _ajoute(q, 'head', [(Xl, 0.08 * c), (Zf, 0.07 * bal)])
+        _ajoute(q, 'chest', [(Zf, 0.03 * bal), (Xl, 0.02 * c)])
+        _ajoute(q, 'hips', [(Zf, -0.015 * bal)])
+        for n, s in SIDES:
+            _ajoute(q, 'ear' + n, [(Zf, s * 0.06 * c)])
+        return q
+    if 'flute' in voulus:
+        images = [(0, N()), (14, flute(0.6)), (22, flute(1.0))]
+        for i in range(4):
+            images += [(34 + 24 * i, flute(1.0, 1.0)), (46 + 24 * i, flute(1.0, -1.0))]
+        images += [(138, flute(1.0)), (148, flute(0.6)), (162, N())]
+        out.append(dict(nom='flute', genre='geste', quoi='il joue de la flûte en se balançant', images=images))
+
+    # se cacher : surpris, il se met en boule (accroupi tout bas, le buste plié sur les genoux, la tête
+    # rentrée, les bras serrés devant) ; il reste caché, risque un œil, puis se relève d'un coup pour filer
+    # (le déplacement est celui du tableau, pas du geste).
+    def boule(c, oeil=0.0):
+        q = N()
+        L = p.mes['cuisse'] + p.mes['jambe']
+        _ajoute(q, 'hips', [(Xl, 0.25 * c)], (0, -aise['boule_bas'] * L * c, 0.1 * L * c))   # le bassin recule : il ne s'assoit pas sur ses talons
+        _ajoute(q, 'chest', [(Xl, aise['boule_penche'] * c)])
+        _ajoute(q, 'head', [(Xl, (0.45 - 0.55 * oeil) * c), (Yu, 0.15 * oeil)])
+        _ajoute(q, 'tail', [(Xl, 0.3 * c)])
+        for n, s in SIDES:
+            leve(q, n, s, aise['boule_bras'] * c - 1.0 * (1 - c), aise['boule_pli'] * c, vrille=1.35 * c + 0.75 * (1 - c), avant=aise['boule_avant'] * c)
+            _ajoute(q, 'ear' + n, [(Zf, s * 0.2 * c)])
+            doigts(q, n, ouverts=())
+        return q
+    def file(c):
+        q = N()
+        _ajoute(q, 'hips', [(Xl, 0.12 * c)], (0, -0.04 * k * c, 0))
+        _ajoute(q, 'chest', [(Xl, 0.2 * c)])
+        _ajoute(q, 'head', [(Xl, -0.15 * c)])
+        for n, s in SIDES:
+            _ajoute(q, 'upperArm' + n, [(Zf, s * 0.3 * c)])      # les bras écartés : il détale
+            _ajoute(q, 'foreArm' + n, [(ch[n], 0.3 * c)])
+        return q
+    if 'cacher' in voulus:
+        out.append(dict(nom='cacher', genre='geste', quoi='il se met en boule, risque un œil, puis file',
+                        images=[(0, N()), (6, boule(0.3)), (14, boule(1.0)), (50, boule(1.0)), (60, boule(1.0, 1.0)), (80, boule(1.0, 1.0)),
+                                (88, boule(1.0)), (100, boule(1.0)), (106, boule(0.7)), (112, boule(0.35)), (120, file(1.0)), (132, file(1.0)), (146, N())]))
 
     if 'rire' in voulus:
         images = [(0, N()), (10, rit(0.0))]
