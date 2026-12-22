@@ -5,6 +5,7 @@
 // ce toucher rend la voix permise dans le cadre (même origine) et garde le plein écran.
 // Sans plein écran possible (iPhone), la page s'ajoute à l'écran d'accueil pour être jouée sans barre.
 import './jouer.css'
+import { lireDAvance, suspendre } from './avance'
 
 // `enchaine` : le tableau d'avant finit par un toucher de l'enfant DANS L'IMAGE (l'arrivée : il touche le panneau ou la
 // rue de la poste, navigation commune) ; pas de bouton entre les deux, l'écran reste noir le temps que celui-ci se
@@ -61,6 +62,7 @@ let pret = false
 let seul = false                 // ce tableau part sans bouton (enchaîné au toucher de l'enfant dans le précédent)
 
 function charger(i: number): void {
+  suspendre()                    // la lecture d'avance (src/avance.ts) laisse la ligne au tableau qui se charge
   rang = i
   pret = false
   seul = false
@@ -124,6 +126,7 @@ function partir(): void {
   $('#carte').hidden = true
   cadre.contentWindow?.postMessage({ go: true }, '*')
   cadre.focus()
+  void lireDAvance(liste[rang].page)   // pendant que l'enfant joue, la suite se lit d'avance
 }
 
 const peutPlein = !!document.documentElement.requestFullscreen
