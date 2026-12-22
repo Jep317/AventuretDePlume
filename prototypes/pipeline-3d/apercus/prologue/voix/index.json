@@ -3425,5 +3425,866 @@
    "force": 1,
    "nuance": "déçue"
   }
+ },
+ "76ec8293": {
+  "qui": "plume",
+  "texte": "Encore un timbre pour l’album de Barnabé !",
+  "fichier": "76ec8293.mp3",
+  "sim": 1.0,
+  "entendu": "Encore un timbre pour l'album de Barnabé.",
+  "duree": 3.2,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "7794ab5e": {
+  "qui": "plume",
+  "texte": "Touche les lettres pour écrire le mot.",
+  "fichier": "7794ab5e.mp3",
+  "sim": 1.0,
+  "entendu": "Touche les lettres pour écrire le mot.",
+  "duree": 2.08,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "44ceaf24": {
+  "qui": "plume",
+  "texte": "Bravo ! Tu as trouvé !",
+  "fichier": "44ceaf24.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo ! Tu as trouvé !",
+  "duree": 2.72,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "e5098c46": {
+  "qui": "plume",
+  "texte": "Bravo ! Tu as réussi !",
+  "fichier": "e5098c46.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo ! Tu as réussi !",
+  "duree": 1.92,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "9e52427f": {
+  "qui": "plume",
+  "texte": "Voilà le mot ! On le retrouvera plus tard pour s’entraîner.",
+  "fichier": "9e52427f.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà le mot. On le retrouvera plus tard pour s'entraîner.",
+  "duree": 3.72,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "ce3d6aa7": {
+  "qui": "plume",
+  "texte": "Presque ! Tu peux essayer encore.",
+  "fichier": "ce3d6aa7.mp3",
+  "sim": 1.0,
+  "entendu": "Presque, tu peux essayer encore.",
+  "duree": 2.72,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "cdacddda": {
+  "qui": "plume",
+  "texte": "Le début est juste ! Regarde la case orange : c’est là qu’il faut changer.",
+  "fichier": "cdacddda.mp3",
+  "sim": 1.0,
+  "entendu": "Le début est juste.  Regarde la case orange, c'est là qu'il faut changer.",
+  "duree": 5.56,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "278947b2": {
+  "qui": "plume",
+  "texte": "Regarde la case orange : la première lettre n’est pas la bonne.",
+  "fichier": "278947b2.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde la case orange, la première lettre n'est pas la bonne.",
+  "duree": 4.4,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "f5a39854": {
+  "qui": "plume",
+  "texte": "Le début est juste ! Il manque des lettres à la fin.",
+  "fichier": "f5a39854.mp3",
+  "sim": 1.0,
+  "entendu": "Le début est juste, il manque des lettres à la fin.",
+  "duree": 4.36,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "fb77aec5": {
+  "qui": "plume",
+  "texte": "Tout est juste, mais il y a trop de lettres à la fin.",
+  "fichier": "fb77aec5.mp3",
+  "sim": 1.0,
+  "entendu": "Tout est juste, mais il y a trop de lettres à la fin.",
+  "duree": 3.88,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "850eaf82": {
+  "qui": "plume",
+  "texte": "Je t’aide un peu.",
+  "fichier": "850eaf82.mp3",
+  "sim": 0.67,
+  "entendu": "Je t'aide un peu, je t'aide un peu.",
+  "duree": 2.04,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "bdd12d4a": {
+  "qui": "plume",
+  "texte": "Écoute bien chaque son.",
+  "fichier": "bdd12d4a.mp3",
+  "sim": 1.0,
+  "entendu": "Écoute bien chaque son.",
+  "duree": 1.48,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "46dc7504": {
+  "qui": "plume",
+  "texte": "Je te montre une lettre. À toi de continuer !",
+  "fichier": "46dc7504.mp3",
+  "sim": 1.0,
+  "entendu": "Je te montre une lettre.  À toi de continuer.",
+  "duree": 3.56,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "dfbd5456": {
+  "qui": "plume",
+  "texte": "Regarde bien comment on l’écrit, puis touche Valider.",
+  "fichier": "dfbd5456.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde bien comment on l'écrit, puis touche valider.",
+  "duree": 3.84,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "3c583921": {
+  "qui": "plume",
+  "texte": "Il reste des places vides.",
+  "fichier": "3c583921.mp3",
+  "sim": 0.83,
+  "entendu": "Il reste des places vides.  Ah, tout !",
+  "duree": 3.92,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "ef31d93d": {
+  "qui": "plume",
+  "texte": "Relis ta phrase. Quelque chose n’est pas à sa place.",
+  "fichier": "ef31d93d.mp3",
+  "sim": 1.0,
+  "entendu": "Relis ta phrase. Quelque chose n'est pas à sa place.",
+  "duree": 2.92,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "de6566e9": {
+  "qui": "plume",
+  "texte": "Le début est juste ! Continue à partir de là.",
+  "fichier": "de6566e9.mp3",
+  "sim": 1.0,
+  "entendu": "Le début est juste. Continue à partir de là.",
+  "duree": 3.56,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "940ec95b": {
+  "qui": "plume",
+  "texte": "Je te pose une étiquette. À toi pour la suite !",
+  "fichier": "940ec95b.mp3",
+  "sim": 1.0,
+  "entendu": "Je te pose une étiquette. A toi pour la suite.",
+  "duree": 3.44,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "5b64c25d": {
+  "qui": "plume",
+  "texte": "Oui ! C’est une belle phrase.",
+  "fichier": "5b64c25d.mp3",
+  "sim": 1.0,
+  "entendu": "Oui, c'est une belle phrase !",
+  "duree": 3.52,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "2d5164db": {
+  "qui": "plume",
+  "texte": "Pose des petits sacs de gemmes sur le comptoir.",
+  "fichier": "2d5164db.mp3",
+  "sim": 1.0,
+  "entendu": "Pose des petits sacs de gemmes sur le comptoir.",
+  "duree": 2.48,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "ebf8f0e8": {
+  "qui": "plume",
+  "texte": "C’est un peu trop. Tu peux reprendre un sac.",
+  "fichier": "ebf8f0e8.mp3",
+  "sim": 1.0,
+  "entendu": "C'est un peu trop, tu peux reprendre un sac.",
+  "duree": 2.44,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "d8757ef0": {
+  "qui": "plume",
+  "texte": "Il manque encore des gemmes.",
+  "fichier": "d8757ef0.mp3",
+  "sim": 1.0,
+  "entendu": "Il manque encore des gemmes.",
+  "duree": 3.28,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "31523d48": {
+  "qui": "plume",
+  "texte": "Comptons ensemble. Regarde le total, et finis !",
+  "fichier": "31523d48.mp3",
+  "sim": 1.0,
+  "entendu": "Comptons ensemble. Regarde le total et finis.",
+  "duree": 3.4,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "f1b16ceb": {
+  "qui": "plume",
+  "texte": "Le compte est bon !",
+  "fichier": "f1b16ceb.mp3",
+  "sim": 1.0,
+  "entendu": "Le compte est bon.",
+  "duree": 2.28,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "995e1223": {
+  "qui": "plume",
+  "texte": "Je n’ai pas assez de gemmes. Ce sera pour une autre fois !",
+  "fichier": "995e1223.mp3",
+  "sim": 0.89,
+  "entendu": "Je n'ai pas assez de j'aime, ce sera pour une autre fois.",
+  "duree": 6.4,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "6ae292c5": {
+  "qui": "barnabe",
+  "texte": "Hmpf. C’est quoi, sous ton aile ? Un timbre ?",
+  "fichier": "6ae292c5.mp3",
+  "sim": 0.89,
+  "entendu": "Hum... C'est quoi sous ton aile, un timbre ?",
+  "duree": 2.8,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "e1c1d706": {
+  "qui": "barnabe",
+  "texte": "Quarante ans que je les garde. Regarde mon album. Il a des trous.",
+  "fichier": "e1c1d706.mp3",
+  "sim": 0.92,
+  "entendu": "40 ans que je les garde. Regarde mon album. Il a des trous.",
+  "duree": 4.96,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 1,
+   "nuance": "bougon qui cache sa joie"
+  }
+ },
+ "98eeccbd": {
+  "qui": "barnabe",
+  "texte": "Tu aides quelqu’un, tu gagnes un timbre. Quand tu veux. Rien ne presse.",
+  "fichier": "98eeccbd.mp3",
+  "sim": 0.86,
+  "entendu": "Tu es quelqu'un, tu gagnes le timbre quand tu veux, rien ne presse.",
+  "duree": 5.72,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "bougon"
+  }
+ },
+ "1a08e4d5": {
+  "qui": "plume",
+  "texte": "Un timbre ! C’est pour l’album de Barnabé, à la poste.",
+  "fichier": "1a08e4d5.mp3",
+  "sim": 0.92,
+  "entendu": "Un timbre, c'est pour l'album du Barnabé, à la poste.",
+  "duree": 4.52,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "6d34a86f": {
+  "qui": "plume",
+  "texte": "À qui va-t-il faire plaisir ? Lis les noms sur les boîtes.",
+  "fichier": "6d34a86f.mp3",
+  "sim": 0.85,
+  "entendu": "À qui va-t-il faire plaisir ?  Lilez-les non sur les boîtes.",
+  "duree": 3.76,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "bcfadbd4": {
+  "qui": "mila",
+  "texte": "Mais c’est ma boîte ! Choisis quelqu’un d’autre.",
+  "fichier": "bcfadbd4.mp3",
+  "sim": 1.0,
+  "entendu": "Mais c'est ma boîte. Choisis quelqu'un d'autre.",
+  "duree": 3.8,
+  "exag": 0.63,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "elle rit"
+  }
+ },
+ "ec6e7ce6": {
+  "qui": "mila",
+  "texte": "Lis-les bien, et choisis celui que tu veux donner.",
+  "fichier": "ec6e7ce6.mp3",
+  "sim": 0.76,
+  "entendu": "L'il est bien et choisis celui que tu veux donner.",
+  "duree": 3.6,
+  "exag": 0.51,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "f79facac": {
+  "qui": "mila",
+  "texte": "Tu as vu son sourire ? C’est grâce à toi !",
+  "fichier": "f79facac.mp3",
+  "sim": 1.0,
+  "entendu": "Tu as vu son sourire ? C'est grâce à toi.",
+  "duree": 3.04,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "5cf0ed13": {
+  "qui": "mila",
+  "texte": "D’accord. Si tu changes d’avis, viens me voir !",
+  "fichier": "5cf0ed13.mp3",
+  "sim": 1.0,
+  "entendu": "D'accord. Si tu changes d'avis, viens me voir.",
+  "duree": 3.6,
+  "exag": 0.51,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "1e8e15e5": {
+  "qui": "mila",
+  "texte": "Psst, petite chouette ! J’ai écrit des mots doux, mais je n’ose pas les donner.",
+  "fichier": "1e8e15e5.mp3",
+  "sim": 0.88,
+  "entendu": "Petite chouette, j'ai écrit des mots d'eau, mais je n'ose pas les donner.",
+  "duree": 4.8,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "chuchoté"
+  }
+ },
+ "c9496870": {
+  "qui": "mila",
+  "texte": "Tu veux en glisser un dans une boîte, pour moi ?",
+  "fichier": "c9496870.mp3",
+  "sim": 1.0,
+  "entendu": "Tu veux en glisser un dans une boîte pour moi ?",
+  "duree": 4.04,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6ac872d6": {
+  "qui": "hector",
+  "texte": "Toujours à l’heure ! Enfin quelqu’un qui l’a remarqué. Merci bien.",
+  "fichier": "6ac872d6.mp3",
+  "sim": 1.0,
+  "entendu": "Toujours à l'heure, enfin quelqu'un qui l'a remarqué, merci bien !",
+  "duree": 3.68,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "afd177a3": {
+  "qui": "hector",
+  "texte": "Un mot, pour moi ? Je le range dans ma poche. Bien droit.",
+  "fichier": "afd177a3.mp3",
+  "sim": 0.92,
+  "entendu": "Un mot pour moi, je le range dans ma toche.  Bien droit !",
+  "duree": 4.16,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "6243c5d5": {
+  "qui": "milo",
+  "texte": "C’est vrai, je suis drôle ! Je vais le dire à tout le monde !",
+  "fichier": "6243c5d5.mp3",
+  "sim": 0.9,
+  "entendu": "C'est vrai, je suis trop heureux. Je vais le dire à tout le monde.",
+  "duree": 5.92,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "3dd03c05": {
+  "qui": "milo",
+  "texte": "Un mot doux ! Celui-là, je ne le perds pas. Promis !",
+  "fichier": "3dd03c05.mp3",
+  "sim": 0.91,
+  "entendu": "Un mot don, celui-là, je ne le perds pas.  Promis.",
+  "duree": 4.4,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "a5ce6aec": {
+  "qui": "lucien",
+  "texte": "Hmm… De beaux rêves… J’y retourne tout de suite.",
+  "fichier": "a5ce6aec.mp3",
+  "sim": 0.95,
+  "entendu": "de beaux rêves, j'y retourne tout de suite.",
+  "duree": 4.24,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "ensommeillé"
+  }
+ },
+ "164333b0": {
+  "qui": "lucien",
+  "texte": "Hmm… Un mot doux… Ça réveille en douceur.",
+  "fichier": "164333b0.mp3",
+  "sim": 0.93,
+  "entendu": "Un mot doux, ça réveille en douceur.",
+  "duree": 4.24,
+  "exag": 0.55,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "ensommeillé"
+  }
+ },
+ "60b7bce5": {
+  "qui": "lucie",
+  "texte": "Oh, la pomme ! Je t’en garde une autre.",
+  "fichier": "60b7bce5.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, la pomme, je t'en garde une autre.",
+  "duree": 4.72,
+  "exag": 0.53,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  }
+ },
+ "ee3af7e4": {
+  "qui": "lucie",
+  "texte": "Que c’est gentil… Je le mets sous mon oreiller.",
+  "fichier": "ee3af7e4.mp3",
+  "sim": 1.0,
+  "entendu": "que c'est gentil. Je le mets sous mon oreiller.",
+  "duree": 3.88,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "3e55d27e": {
+  "qui": "mila",
+  "texte": "J’ai encore des mots doux, petite chouette. On en donne un ?",
+  "fichier": "3e55d27e.mp3",
+  "sim": 0.88,
+  "entendu": "J'ai encore des mots d'eau, petite chouette, on en donne un.",
+  "duree": 4.28,
+  "exag": 0.63,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "a8ac7aa7": {
+  "qui": "plume",
+  "texte": "Oh là là… On ne voit plus rien du tout !",
+  "fichier": "a8ac7aa7.mp3",
+  "sim": 1.0,
+  "entendu": "Oh là là ! On ne voit plus rien du tout !",
+  "duree": 3.2,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ },
+ "77dddbc3": {
+  "qui": "mamie-berenice",
+  "texte": "Écoute… Je passe devant avec ma clochette. Suis l’écho !",
+  "fichier": "77dddbc3.mp3",
+  "sim": 0.91,
+  "entendu": "Ecoute, je passe devant avec ma clochette.  Je suis l'écho.  Con...",
+  "duree": 4.96,
+  "exag": 0.61,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  }
+ },
+ "b04ccbf8": {
+  "qui": "plume",
+  "texte": "Touche du côté où la clochette a sonné : j’irai à petits pas.",
+  "fichier": "b04ccbf8.mp3",
+  "sim": 0.85,
+  "entendu": "Touche du côté où la crochette a sonné, j'irai à petit pas.",
+  "duree": 3.12,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "peur",
+   "force": 1
+  }
+ },
+ "847d3a10": {
+  "qui": "plume",
+  "texte": "Brrr ! Une flaque !",
+  "fichier": "847d3a10.mp3",
+  "sim": 0.25,
+  "entendu": "Bouuuuuh !  Une flèque !  Une flèque !",
+  "duree": 3.24,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "ee10e702": {
+  "qui": "plume",
+  "texte": "Oups… Encore les pattes mouillées !",
+  "fichier": "ee10e702.mp3",
+  "sim": 1.0,
+  "entendu": "Oups ! Encore les pattes mouillées !",
+  "duree": 2.96,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "dbb53ef0": {
+  "qui": "plume",
+  "texte": "Il y a des yeux… partout !",
+  "fichier": "dbb53ef0.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a des yeux partout.",
+  "duree": 1.68,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ },
+ "54d42e86": {
+  "qui": "mamie-berenice",
+  "texte": "Ce sont mes voisines, les chauves-souris. Elles te disent bonsoir !",
+  "fichier": "54d42e86.mp3",
+  "sim": 0.91,
+  "entendu": "Ce sont mes voisines, les chauves-souris et te disent bonsoir.",
+  "duree": 5.68,
+  "exag": 0.75,
+  "cfg": 0.26,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
+ },
+ "ab1440fa": {
+  "qui": "plume",
+  "texte": "Tiens… J’ai un peu moins peur !",
+  "fichier": "ab1440fa.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, j'ai un peu moins peur.",
+  "duree": 4.24,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "230056e0": {
+  "qui": "mamie-berenice",
+  "texte": "Ding, ding ! Je suis par ici, Plume !",
+  "fichier": "230056e0.mp3",
+  "sim": 0.93,
+  "entendu": "Ding, ding, je suis par ici, plume.  Ut...",
+  "duree": 3.4,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "09dca8c6": {
+  "qui": "mamie-berenice",
+  "texte": "Touche le côté où la lumière commence. Je t’attends.",
+  "fichier": "09dca8c6.mp3",
+  "sim": 0.87,
+  "entendu": "Touche le côté où la lumière commence. Je t'attends.  Je t'attends.",
+  "duree": 4.68,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "5b630113": {
+  "qui": "mamie-berenice",
+  "texte": "Tu vois ? Le noir, ça s’écoute.",
+  "fichier": "5b630113.mp3",
+  "sim": 1.0,
+  "entendu": "Tu vois, le noir, ça s'écoute.",
+  "duree": 2.88,
+  "exag": 0.61,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  }
+ },
+ "aa9b18a2": {
+  "qui": "hector",
+  "texte": "Bonjour Plume ! Choisis ton billet.",
+  "fichier": "aa9b18a2.mp3",
+  "sim": 1.0,
+  "entendu": "Bonjour Plume, choisis ton billet.",
+  "duree": 2.28,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": null
+ },
+ "0f7082da": {
+  "qui": "hector",
+  "texte": "Nous y voilà ! Tu descends, ou tu repars ?",
+  "fichier": "0f7082da.mp3",
+  "sim": 1.0,
+  "entendu": "Nous y voilà, tu descends ou tu repars.",
+  "duree": 4.04,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": null
+ },
+ "813c249a": {
+  "qui": "hector",
+  "texte": "Petit arrêt ! Quand tu veux repartir, choisis un billet.",
+  "fichier": "813c249a.mp3",
+  "sim": 1.0,
+  "entendu": "Petit arrêt quand tu veux repartir, choisis un billet.",
+  "duree": 3.6,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": null
+ },
+ "904f4a01": {
+  "qui": "hector",
+  "texte": "Un seul wagon va là où tu vas. Lis bien, et monte !",
+  "fichier": "904f4a01.mp3",
+  "sim": 0.92,
+  "entendu": "Un seul wagon va là où tu vas.  Dis bien, et monte !",
+  "duree": 4.48,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": null
+ },
+ "bb10ad13": {
+  "qui": "plume",
+  "texte": "Je relis mon billet, puis je lis les wagons.",
+  "fichier": "bb10ad13.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis mon billet, puis je lis les wagons.",
+  "duree": 4.0,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": null
+ },
+ "2bdd6861": {
+  "qui": "hector",
+  "texte": "En voiture ! Attention au départ !",
+  "fichier": "2bdd6861.mp3",
+  "sim": 1.0,
+  "entendu": "En voiture, attention au départ.",
+  "duree": 2.52,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": null
+ },
+ "e36db042": {
+  "qui": "plume",
+  "texte": "Si je touche l’image, le train siffle !",
+  "fichier": "e36db042.mp3",
+  "sim": 1.0,
+  "entendu": "Si je touche l'image, le train siffle.",
+  "duree": 3.76,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": null
+ },
+ "0de324f7": {
+  "qui": "plume",
+  "texte": "Oh pardon, monsieur le mouton !",
+  "fichier": "0de324f7.mp3",
+  "sim": 0.91,
+  "entendu": "Oh, pardon, monsieur le mouton, mais...",
+  "duree": 2.56,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": null
+ },
+ "c44f4ee1": {
+  "qui": "plume",
+  "texte": "Des journaux partout ! Il n’y a pas de place pour moi.",
+  "fichier": "c44f4ee1.mp3",
+  "sim": 1.0,
+  "entendu": "Des journaux partout. Il n'y a pas de place pour moi.",
+  "duree": 3.64,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": null
+ },
+ "a7138fd7": {
+  "qui": "plume",
+  "texte": "Miam, des petites prunes ! Mais ce n’est pas mon wagon.",
+  "fichier": "a7138fd7.mp3",
+  "sim": 0.91,
+  "entendu": "Miam, des petits prunes. Mais ce n'est pas mon wagon.",
+  "duree": 3.76,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": null
+ },
+ "c1f432cf": {
+  "qui": "plume",
+  "texte": "Tiens, je me vois ! Mais ce n’est pas mon wagon.",
+  "fichier": "c1f432cf.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, je me vois, mais ce n'est pas mon wagon.",
+  "duree": 3.72,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": null
+ },
+ "e21e1a6e": {
+  "qui": "plume",
+  "texte": "Chut… Ici, on dort. Ce n’est pas mon wagon.",
+  "fichier": "e21e1a6e.mp3",
+  "sim": 0.86,
+  "entendu": "Je suis ici, on dort. Ce n'est pas mon wagon.",
+  "duree": 4.08,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": null
+ },
+ "ea020f06": {
+  "qui": "plume",
+  "texte": "Aïe, c’est dur ! Ce n’est pas mon wagon.",
+  "fichier": "ea020f06.mp3",
+  "sim": 0.86,
+  "entendu": "Ah oui, c'est dur. Ce n'est pas mon wagon.",
+  "duree": 4.0,
+  "exag": 0.6,
+  "cfg": 0.4,
+  "emotion": null
  }
 }
