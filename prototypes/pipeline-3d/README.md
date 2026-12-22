@@ -4048,6 +4048,6 @@ Outil pour Jérémie, pas un écran du jeu. Chaque décor du jeu est posé à sa
 
 ### Le phare au large du port (22/12, Jérémie : « tu proposes quoi comme correction pour le phare ? »)
 - L'îlot est à (-86, 108) dans `src/ile-plan.ts` (avant : -118, 74, plus à l'ouest que ce que montraient le quai et le ponton). La digue de marée basse (`DIGUE`) va de l'îlot à la pointe à l'ouest du port, 40 m ; la route d'arrivée passe à l'est de l'îlot, là où le bateau passe vraiment (`ILE`, src/arrivee.ts).
-- *Un repère au loin se pose dans la vraie direction, plus près et plus petit* : le quai s'embrume à 70 m et le phare est à 65 m, il est donc posé à 34 m, à l'échelle 1,5. La carte à survoler vérifie le côté (25 degrés) et la distance (du simple au double) ; `src/survol.test.ts` échoue si le phare s'écarte.
+- *Un repère au loin se pose dans la vraie direction, plus près et plus petit* : le quai s'embrume à 70 m et le phare est à 65 m, il est donc posé à 34 m, à l'échelle 1,5. Et de 5 degrés à gauche de sa vraie direction : juste à sa place, le toit de la maison le cachait à moitié. La carte à survoler vérifie le côté (25 degrés) et la distance (du simple au double) ; `src/survol.test.ts` échoue si le phare s'écarte.
 - Bateau des loutres : au départ, la caméra finit tournée vers le large, sinon aucune vue du ponton ne montrait plus le phare.
 - Le terrain de l'île (`ZONE`) va jusqu'à z = 120 : un îlot hors de cette zone disparaît sans rien dire.
