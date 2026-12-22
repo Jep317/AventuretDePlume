@@ -7,6 +7,7 @@
 // n'est que ce qu'il fait aux volets et à la bâche, et l'eau celle du caniveau et de la gouttière (eau.ts).
 // « Monter un sac » montre la poulie : le sac va de la charrette à la palette (à la place du geste porter-poser,
 // que le lot TJ jouera avec Plume), le crochet le prend, il monte jusqu'à la fenêtre et entre.
+import './andika'
 import { Box3, BoxGeometry, Color, CylinderGeometry, EdgesGeometry, Fog, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Quaternion, TorusGeometry, Vector3, type AmbientLight, type DirectionalLight, type HemisphereLight } from 'three'
 import { Camera } from './camera'
 import { separerArbres } from './arbres'
