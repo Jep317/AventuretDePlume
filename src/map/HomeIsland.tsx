@@ -4,7 +4,7 @@ import { decoOf } from '../house/catalog'
 import { Tree, Bush } from './scenes'
 import { LAYERS, islandShape, seedOf } from './scenery'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { maisonDeLaCarte } from '../trois/maison/dehors'
+import { DALLES, PAS, detour, maisonDeLaCarte } from '../trois/maison/dehors'
 import { THEMES, type PlanIle } from '../trois/ile'
 import { IslandGround, reliefPossible } from './IslandGround'
 import { AdventureDock, AdventureIntro, type DockState } from './AdventureDock'
@@ -16,10 +16,10 @@ import { AdventureDock, AdventureIntro, type DockState } from './AdventureDock'
 const PROLOGUE_3D: string | undefined = import.meta.env.VITE_PROLOGUE_3D
 
 /** Hauteur de l'île de Plume sur la carte (px). */
-const HOME_H = 800
+const HOME_H = 860
 const TOP = 40
 /** Bas de la terre : la maquette ajoute de la mer sous l'île pour le ponton et le bateau. */
-const BOTTOM = 560
+const BOTTOM = 620
 
 /** Petite maison vue de face, emblème et dessin de l'île de Plume. */
 export const HouseEmblem = ({ size = 44 }: { size?: number }) => (
@@ -99,15 +99,17 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
   }, [])
   const plan = useMemo<PlanIle | null>(() => {
     if (!relief || !W) return null
+    // les dalles du jardin continuent jusqu'au ponton, au même pas
+    const k = Math.min(38, W * 0.065), y0 = 312, pas = PAS * k * Math.SQRT1_2
     const path: [number, number][] = []
-    for (let u = 0; u <= 1.001; u += 0.05) path.push([W / 2 + Math.sin(u * 4) * 26 * u, 366 + u * 156])
+    for (let i = DALLES, y = y0 + (1.5 + i * PAS) * k * Math.SQRT1_2; y < 582; i++, y += pas) path.push([W / 2 + detour(i) * k - 66 * Math.min(1, (i - DALLES) / 11) ** 1.6, y])
     return {
       W, H: HOME_H, top: TOP, bottom: BOTTOM, graine: s, theme: THEMES.home,
-      plats: [{ x: W / 2, y: 440, r: 70 }, { x: W * 0.82, y: 70, r: 34 }],
-      chemins: [{ pts: path, petit: false }],
+      plats: [{ x: W / 2, y: 490, r: 70 }, { x: W * 0.82, y: 70, r: 34 }],
+      chemins: [{ pts: path, petit: false, dalles: true }],
       scenes: [],
       lisiere: [], montagne: { x: W * 0.2, y: 120 },
-      maison: { x: W / 2, y: 285, k: Math.min(30, W * 0.058), cle, faire: () => maisonDeLaCarte(deco, pousse, garden?.kind) },
+      maison: { x: W / 2, y: y0, k, cle, faire: () => maisonDeLaCarte(deco, pousse, garden?.kind) },
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `cle` résume deco, pousse et garden
   }, [relief, W, s, cle])

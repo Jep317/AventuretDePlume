@@ -2,6 +2,7 @@ import {
   BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, Group, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, OrthographicCamera,
   PCFSoftShadowMap, Plane, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three'
+import { dalle } from './maison/dehors'
 import { LAYERS, edgeAt } from '../map/scenery'
 import { F, Modele, bruit, hasard } from './modeler'
 import {
@@ -38,7 +39,8 @@ export interface PlanIle {
   theme: ThemeIle
   /** Ronds plats (pastilles, panneau) : x, y, rayon ; `socle` : une dalle de pierre dessous. */
   plats: { x: number; y: number; r: number; socle?: boolean }[]
-  chemins: { pts: [number, number][]; petit: boolean }[]
+  /** `dalles` : des pierres posées dans l'herbe, comme devant la maison des compagnons, au lieu de la terre battue. */
+  chemins: { pts: [number, number][]; petit: boolean; dalles?: boolean }[]
   scenes: { x: number; y: number; i: number }[]
   lisiere: { x: number; y: number; k: number; i: number }[]
   montagne?: { x: number; y: number }
@@ -281,8 +283,9 @@ const dx = Math.min(x - (e.l / 100) * W, (e.r / 100) * W - x), dy = Math.min(y -
     T.stroke()
   }
   T.globalAlpha = 1
+  const battus = P.chemins.filter((c) => !c.dalles)
   // le chemin : terre battue, bords usés, petits cailloux
-  for (const [l, coul, al] of [[31, theme.herbe[0], 0.45], [25, theme.chemin[0], 1], [19, theme.chemin[1], 1]] as const) for (const ch of P.chemins) {
+  for (const [l, coul, al] of [[31, theme.herbe[0], 0.45], [25, theme.chemin[0], 1], [19, theme.chemin[1], 1]] as const) for (const ch of battus) {
     const k = ch.petit ? 0.72 : 1
     T.globalAlpha = al
     T.fillStyle = coul
@@ -297,7 +300,7 @@ const dx = Math.min(x - (e.l / 100) * W, (e.r / 100) * W - x), dy = Math.min(y -
     }
   }
   T.globalAlpha = 1
-  for (const ch of P.chemins) for (const [x, y] of ch.pts) for (let q = 0; q < 3; q++) {
+  for (const ch of battus) for (const [x, y] of ch.pts) for (let q = 0; q < 3; q++) {
     T.fillStyle = r() < 0.5 ? theme.chemin[0] : '#ffffff'
     T.globalAlpha = 0.5
     T.beginPath()
@@ -374,6 +377,7 @@ const dx = Math.min(x - (e.l / 100) * W, (e.r / 100) * W - x), dy = Math.min(y -
     theme.scenes[s.i % theme.scenes.length](m)
     poser(m.fini(), s.x, s.y + 16, Math.min(86, Math.max(66, W * 0.18)))
   }
+  for (const ch of P.chemins) if (ch.dalles) for (const v of [0, 1, 2]) semer((m) => dalle(m, v / 2), ch.pts.filter((_, n) => n % 3 === v).map(([x, y], n) => ({ x, y, k: P.maison?.k ?? 30, tour: n * 1.7 + v })))
   if (P.maison) poser(P.maison.faire(), P.maison.x, P.maison.y, P.maison.k)
 
   // ── La lumière et le dessin, par bandes ────────────────────────────────────

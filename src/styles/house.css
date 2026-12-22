@@ -1322,7 +1322,7 @@
 .adventure-dock {
   position: absolute;
   left: 50%;
-  top: 470px;
+  top: 530px;
   transform: translateX(-53%);
   border: none;
   background: none;
