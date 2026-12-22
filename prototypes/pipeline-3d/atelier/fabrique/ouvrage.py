@@ -260,6 +260,22 @@ class Personnage(Ouvrage):
             self.forme(f, 'machoire')
         self.info['visage']['machoire'] = dict(os='jaw')
 
+    def bouche(self, formes, pivot, levre, largeur, ouverture=0.45, parle=None, morceau='tete', tris=None, voxel=0.003, **kw):
+        """Une vraie bouche (fabrique/bouche.py) : les formes nommées (décrites bouche fermée, dans `morceau`)
+        sont fondues ensemble avec des lèvres, un intérieur, des dents, une langue. L'os `jaw` l'ouvre ;
+        `parle` : l'angle que le jeu utilise à pleine ouverture (charnière), `ouverture` celui de la fabrication."""
+        from .bouche import Bouche
+        self.os('jaw', pivot, levre, 'head')
+        self.charniere('jaw', Xl, 0.0, parle if parle is not None else ouverture)
+        m = self.morceaux[morceau]
+        self.bouche_ = Bouche([p for p in m['parts'] if p.nom in formes], pivot, levre, largeur, ouverture, **kw)
+        m['bouche'], m['voxel'] = self.bouche_, voxel
+        if tris:
+            m['tris'] = tris
+        self.info['visage']['machoire'] = dict(os='jaw')
+        self.info['visage']['bouche'] = dict(levre=L(levre), largeur=largeur)
+        return self.bouche_
+
     def sourcils(self, haut=0.02, penche=0.42):
         """Dit au jeu comment bougent les sourcils (os browL / browR déjà posés)."""
         self.info['visage']['sourcils'] = dict(os=['browL', 'browR'], haut=haut, penche=penche,
@@ -267,8 +283,9 @@ class Personnage(Ouvrage):
 
     def retouche(self, nom, touches):
         """Une retouche de forme (sourire, moue…) : des zones de la peau que l'on déplace.
-        touches : liste de (centre, rayon, déplacement)."""
-        self.retouches[nom] = [(np.asarray(c, float), float(r), np.asarray(d, float)) for c, r, d in touches]
+        touches : liste de (centre, rayon, déplacement) ou, avec une vraie bouche, (centre, rayon, déplacement, côté) :
+        côté 'haut' ou 'bas' ne prend que la lèvre du haut ou celle du bas (montrer les dents, lèvre boudeuse)."""
+        self.retouches[nom] = [(np.asarray(t[0], float), float(t[1]), np.asarray(t[2], float), t[3] if len(t) > 3 else None) for t in touches]
 
     def expression(self, nom, **kw):
         """Une expression : paupieres (0 repos, 1 fermées), sourcils (hauteur, penché), machoire (0 à 1),

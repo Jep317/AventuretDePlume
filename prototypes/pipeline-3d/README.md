@@ -2057,3 +2057,50 @@ dort. Les grottes sont de la tranche 3 : l'état est fabriqué avec l'histoire e
 - La suite du lien ★ dépend de la partie : `signalerFin(suite)` (src/enchaine.ts) dit comment le tableau a fini, et `jouer.html` choisit le suivant (`suite()` dans src/jouer.ts). Le pont dit par où Plume traverse (`arrivee` pont, passerelle ou radeau), la voie de la rivière et le vieux plan → `rive-est.html#arrivee=…` ; la rive est, au soir du baromètre → `nuit.html#voie=A|B|passe|aucune` ; la nuit, si Augustin et Firmin ont veillé ensemble et que la dispute est encore ouverte → `pont.html#apres-tempete[=plan]`, puis « À suivre ». Les grottes et le bateau finissent à la rive est (`#tableau=grottes-jeu`, `#tableau=bateau` : le pont n'y mène pas encore). La nuit enchaînée part au toucher du gros bouton de `jouer.html` (`depart()`), sans son propre bouton.
 - Leçon : chaque tableau refabrique sa partie (le pont, la rive est, la nuit) ; ce qui passe d'un tableau à l'autre est seulement ce que `suite` dit. À enrichir quand un tableau dépendra vraiment d'un choix fait plus tôt (la sacoche, les aides).
 - Robots : `outils/jouer-prologue.cjs` va maintenant jusqu'au départ de la rive est ; `outils/jouer-suite.cjs` vérifie les enchaînements après le pont sans rejouer chaque tableau. `apercus/prologue/` pèse ~90 Mo (le pont 25 Mo, la tournée 18 Mo).
+
+### Une vraie bouche : des lèvres qui s'étirent, un intérieur, des dents, une langue (essai du 22/12)
+
+**Pourquoi.** Jérémie n'était content d'aucun essai d'émotions (réglages plus forts, pose, signes, bouche dessinée,
+paupière du bas) et a demandé si le maillage des visages ne devait pas être revu. Il avait raison : la bouche était un
+**trait peint** sur le museau et la mâchoire un morceau à part qui tournait dessous. Il n'y avait rien à étirer : une
+retouche de forme ne pouvait que déplacer un peu la peau autour du trait. Essai sur deux personnages d'essai,
+`barnabevrai` (museau) et `plumevrai` (bec) ; **aucun personnage du jeu n'est changé**.
+
+**La méthode (`atelier/fabrique/bouche.py`, `p.bouche(...)` dans `ouvrage.py`).**
+- Les formes du bas du visage (tête, museau, mâchoire ; pour un bec : tête, masque, menton, bec) sont décrites **bouche
+  fermée**, comme avant, puis fondues ensemble **bouche ouverte** : un coin de vide tourne autour de la charnière de la
+  mâchoire, plein au milieu, nul aux commissures et au fond. Le plancher du vide est son toit tourné : en refermant,
+  les lèvres se rejoignent exactement. Cette fonte se fait à part (cubes baladeurs de `scikit-image`, 2,5 mm), puis
+  passe dans la fonte ordinaire avec les autres formes de la tête (oreilles, sourcils, mèches).
+- Dans le vide : des dents (une bande qui pend du toit, une qui monte du plancher) et une langue, peintes par leur place.
+  Tout ce qui est à plus de 2 mm sous la peau fermée est peint couleur `bouche` : la ligne des lèvres se dessine seule.
+- Chaque point sait de combien il suit la mâchoire : c'est son poids sur l'os `jaw` (0 en haut, 1 en bas, fondu
+  autour). Le modèle est écrit **bouche fermée** ; le jeu l'ouvre par la même charnière `jaw` qu'avant : la parole,
+  `exprimer`, `machoire()` marchent sans rien changer dans `src/`.
+- Fermée, la lèvre du haut et celle du bas sont au même endroit : une retouche qui déplace une zone (coins relevés,
+  coins tombants) garde donc la bouche jointe. Une touche peut ne prendre qu'une lèvre : `(centre, rayon,
+  déplacement, 'haut' | 'bas')`, c'est ce qui découvre les dents. `B.coin(s)` donne la commissure, `B.coin(0, 0)` le milieu.
+- Autour de la bouche la peau garde tous ses points (c'est là qu'elle se déforme), le reste de la tête est allégé comme avant.
+
+**Réglages par personnage** : `pivot`, `levre` (un point de la ligne, au milieu), `largeur`, `courbe` (reste de sourire
+au repos), `profondeur`, `retrait` (lèvre du bas en retrait), `dents`, `langue`, `portee`. Puis quatre retouches
+(`sourire`, `moue`, `dents`, `oh`) et les expressions (`neutre`, `content`, `ravi`, `surpris`, `triste`, `fache`, `peur`).
+
+**Pièges rencontrés.**
+- `dents=dict()` est « faux » en Python : tester `is None`.
+- Une bande de dents ou une langue de hauteur nulle fait une lame infinie le long du toit : exiger une hauteur minimale.
+- Sans décalage, l'arrondi des lèvres creuse une feuille de vide le long de toute la ligne, même là où la bouche ne
+  s'ouvre pas : le vide n'existe que là où il ferait plus de 8 mm de haut.
+- Les dents trop près de la lèvre se voient bouche fermée (elles dépassent du toit dans la mâchoire) : les reculer de 12 mm.
+- Un vide trop profond pour une petite tête ressort sous le menton (Plume) : `profondeur` et `portee` plus petites.
+- La paupière du bas (`paupiere bas=`) fait des bandes sombres sur Barnabé et mord l'œil de Plume : elle n'est pas
+  utilisée ici, les joues montent par la retouche `sourire`.
+
+**Ce que ça coûte.** Fabrication : +20 s pour Barnabé. Modèle : 1,83 → 2,57 Mo pour Barnabé (tête 12 000 → 20 800
+triangles), 1,93 → 2,04 Mo pour Plume. Une pièce portée se fabrique comme avant (bonnet, pyjama, plâtre refaits).
+
+**Pas fait** : le contrôle des traversées (`outils/personnage.ts`) et les pièces du visage (lunettes, écharpe, barbes)
+sur ces deux modèles ; la colère de Barnabé (les dents serrées se lisent mal) ; un petit point sur le bec de Plume.
+
+**Page d'essai** : `visages.html` (`src/visages.ts`, `PAGE=visages npx vite build`) : la poste et le quai, visage du jeu
+ou vraie bouche, sept émotions, « Il parle », « De près », « Avec le corps ».

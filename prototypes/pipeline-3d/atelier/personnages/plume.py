@@ -13,8 +13,9 @@ from fabrique.ouvrage import Personnage
 MAIN = dict(xs=[-0.037, 0, 0.037], y=0.055, len=[0.05, 0.042], r=0.0145, open=[0.06, 0.05], closed=[0.85, 0.9], splay=0.16, thumb=dict(x=0.05, y=0.01, z=0.002, len=0.048))
 
 
-def decrire():
-    p = Personnage('plume', 'Plume')
+def decrire(vrai=False):
+    """vrai : l'essai du 22/12, un bec qui s'ouvre et sourit pour de bon (fabrique/bouche.py) ; le modèle s'appelle alors plumevrai."""
+    p = Personnage('plumevrai' if vrai else 'plume', 'Plume')
     K = p.couleurs(body='#2FB3C2', light='#63D0DA', dark='#1E8FA3', deep='#17788A', tuft='#2A6FB0', tuftLight='#4C93D6', face='#FDF1D6', belly='#FBE29A',
                    bellyLight='#FFF2C2', scallop='#E7B85C', tip='#8BCF4E', beak='#F59A2A', beakLight='#FFC366', beakDark='#D97B12', bouche='#8A3B2A',
                    feet='#F2A33A', feetDark='#D4862A', iris='#8A5426', irisLight='#B97A3E', pupil='#1B1410', cheek='#F7A4A0', rim='#17788A')
@@ -133,7 +134,7 @@ def decrire():
             p.forme(E(f'sourcil{j}{nom}', 'brow' + nom, bc + BR @ V(0.085 * math.sin(a), 0.085 * (math.cos(a) - 1), 0), V(0.018, 0.0105, 0.011), R=BR @ Rz(-a), couleur=K['tuft'], sig=0.004), T_)
         # Les yeux : grands, ronds, bien ouverts.
         o = p.oeil(nom, s, oeil_c[nom], oeil_r[nom], (HEADC, HEADR), rayon=0.079, visible=VISIBLE, aplati=0.5, iris=(0.008, 0.0),
-               couleurs=dict(blanc=K['face'], iris=K['iris'], irisClair=K['irisLight'], pupille=K['pupil']), paupiere=dict(couleur=K['body'], repos=0.05, ferme=0.075))
+               couleurs=dict(blanc=K['face'], iris=K['iris'], irisClair=K['irisLight'], pupille=K['pupil']), paupiere=dict(couleur=K['body'], repos=0.05, ferme=0.075, **({})))
         # pour les lunettes : le sommet de l'œil paupière comprise, où il regarde, son haut, son rayon visible
         yeux.update({'sommet' + nom: o['Cc'] + o['RHO'] * 1.03 * oeil_r[nom][:, 2], 'regard' + nom: oeil_r[nom][:, 2], 'haut' + nom: oeil_r[nom][:, 1], 'rayon' + nom: VISIBLE})
     p.forme(E('menton', 'head', on(0, -0.2, 0.86), V(0.1, 0.075, 0.04), R=Rx(0.2), paint=paint_masque), T_)       # le bas du masque, sous le bec
@@ -148,22 +149,44 @@ def decrire():
         col[ellipse(P, BK + V(-0.006, 0.022, 0.034), Rx(-0.55), 0.02, 0.007, 0.02)] = K['beakLight']     # le reflet
         return col
     p.forme(E('bec', 'head', BK + V(0, 0.006, 0.006), V(0.0475, 0.03, 0.04), paint=paint_bec, proxy='corps'), T_)
-    p.forme(C('becPointe', 'head', BK + V(0, 0.002, 0.008), BK + V(0, 0.002, 0.008) + du * 0.042, 0.038, 0.006, plat=0.8, face=Zf, paint=paint_bec), T_)
-    JB = BK + V(0, -0.022, 0.012)
-    p.machoire(BK + V(0, -0.012, -0.02), JB + dbas * 0.03, 0.5,
-               [C('machoire', 'jaw', JB, JB + dbas * 0.03, 0.028, 0.008, plat=0.7, face=Zf, couleur=K['beakDark'], proxy='corps', partie='head')], tris=600)
+    if vrai:
+        # Le bec souple : le haut et le bas fondus avec la tête, une vraie fente entre les deux, des coins qui montent.
+        p.forme(C('becPointe', 'head', BK + V(0, 0.002, 0.008), BK + V(0, 0.002, 0.008) + unit(V(0, -0.5, 0.87)) * 0.036, 0.036, 0.008, plat=0.8, face=Zf, paint=paint_bec), T_)
+        p.forme(E('machoire', 'head', BK + V(0, -0.034, 0.012), V(0.035, 0.015, 0.033), couleur=K['beakDark']), T_)
+        B = p.bouche(['tete', 'masqueL', 'masqueR', 'menton', 'bec', 'becPointe', 'machoire'], BK + V(0, -0.016, -0.04), BK + V(0, -0.024, 0.05), largeur=0.041, ouverture=0.5, parle=0.42,
+                     courbe=0.16, profondeur=0.034, portee=0.35, delta=0.25, arrondi=0.003, tris=14000, langue=dict(large=0.5, recul=0.022, hauteur=0.005), couleurs=dict(bouche=np.array([0.42, 0.13, 0.12])))
+    else:
+        p.forme(C('becPointe', 'head', BK + V(0, 0.002, 0.008), BK + V(0, 0.002, 0.008) + du * 0.042, 0.038, 0.006, plat=0.8, face=Zf, paint=paint_bec), T_)
+        JB = BK + V(0, -0.022, 0.012)
+        p.machoire(BK + V(0, -0.012, -0.02), JB + dbas * 0.03, 0.5,
+                   [C('machoire', 'jaw', JB, JB + dbas * 0.03, 0.028, 0.008, plat=0.7, face=Zf, couleur=K['beakDark'], proxy='corps', partie='head')], tris=600)
     p.sourcils(haut=0.02, penche=0.42)
 
     # Les retouches de forme et les expressions : elle n'a pas de lèvres, ce sont les joues qui sourient.
     joue = lambda s: on(s * 0.74, -0.27, 0.985)
-    p.retouche('sourire', [(joue(s), 0.06, V(0, 0.012, 0.004)) for s in (1, -1)])
-    p.retouche('moue', [(joue(s), 0.06, V(0, -0.01, -0.002)) for s in (1, -1)])
-    p.expression('neutre')
-    p.expression('content', retouches=dict(sourire=1.0), sourcils=(0.5, 0.0), paupieres=0.08, machoire=0.15)
-    p.expression('surpris', sourcils=(1.0, 0.0), paupieres=-0.4, machoire=0.7)
-    p.expression('triste', retouches=dict(moue=1.0), sourcils=(0.3, 0.8), paupieres=0.3)
-    p.expression('fache', retouches=dict(moue=0.5), sourcils=(-0.7, -0.9), paupieres=0.2)
-    p.expression('endormi', sourcils=(-0.3, 0.2), paupieres=0.85)
+    if vrai:
+        coin, pom = B.coin, lambda s: on(s * 0.5, -0.3, 1.0)
+        p.retouche('sourire', [(coin(s), 0.04, V(s * 0.008, 0.02, -0.006)) for s in (1, -1)] + [(pom(s), 0.08, V(0, 0.02, 0.008)) for s in (1, -1)])
+        p.retouche('moue', [(coin(s), 0.04, V(-s * 0.003, -0.02, 0)) for s in (1, -1)] + [(pom(s), 0.07, V(0, -0.01, -0.003)) for s in (1, -1)])
+        p.retouche('oh', [(coin(s), 0.05, V(-s * 0.014, -0.004, 0.006)) for s in (1, -1)])
+        p.expression('neutre', retouches=dict(sourire=0.25))
+        p.expression('content', retouches=dict(sourire=1.0), sourcils=(0.6, 0.0))
+        p.expression('ravi', retouches=dict(sourire=1.0), sourcils=(0.9, 0.0), machoire=0.8)
+        p.expression('surpris', retouches=dict(oh=1.0), sourcils=(1.0, 0.0), paupieres=-0.4, machoire=0.7)
+        p.expression('triste', retouches=dict(moue=1.0), sourcils=(0.3, 0.9), paupieres=0.3)
+        p.expression('fache', retouches=dict(moue=0.8), sourcils=(-0.8, -1.0), paupieres=0.2)
+        p.expression('peur', retouches=dict(moue=0.7), sourcils=(0.9, 0.7), paupieres=-0.4, machoire=0.3)
+        p.expression('endormi', sourcils=(-0.3, 0.2), paupieres=0.85)
+    if not vrai:
+        p.retouche('sourire', [(joue(s), 0.06, V(0, 0.012, 0.004)) for s in (1, -1)])
+    if not vrai:
+        p.retouche('moue', [(joue(s), 0.06, V(0, -0.01, -0.002)) for s in (1, -1)])
+        p.expression('neutre')
+        p.expression('content', retouches=dict(sourire=1.0), sourcils=(0.5, 0.0), paupieres=0.08, machoire=0.15)
+        p.expression('surpris', sourcils=(1.0, 0.0), paupieres=-0.4, machoire=0.7)
+        p.expression('triste', retouches=dict(moue=1.0), sourcils=(0.3, 0.8), paupieres=0.3)
+        p.expression('fache', retouches=dict(moue=0.5), sourcils=(-0.7, -0.9), paupieres=0.2)
+        p.expression('endormi', sourcils=(-0.3, 0.2), paupieres=0.85)
 
     # Où poser des pièces, jusqu'où tournent les articulations --------------------------------
     p.ancre('cou', 'chest', centre=WAIST + V(0, 0.1, 0.004), rayon=0.198)
