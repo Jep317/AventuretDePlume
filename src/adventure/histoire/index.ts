@@ -1,28 +1,29 @@
 import type { Histoire } from '../noyau/types'
 import { CAPACITES, CONNAISSANCES, ELEMENTS, FAITS, LIEUX, MELANGES, OBJETS, PERSONNAGES, RECOMPENSES, TEMPS, VUES } from './monde'
+import { CONNAISSANCES_MONTAGNE, DEFIS_MONTAGNE, ELEMENTS_MONTAGNE, FAITS_MONTAGNE, LIEUX_MONTAGNE, MOMENTS_MONTAGNE, OBJETS_MONTAGNE, PERSONNAGES_MONTAGNE, SORTIES_MONTAGNE, VUES_MONTAGNE } from './montagne'
 import { DEFIS_PONT, MOMENTS_PONT } from './pont'
 import { DEFIS_PROLOGUE, MOMENTS_PROLOGUE } from './prologue'
 import { DEFIS_RIVE_EST, MOMENTS_RIVE_EST } from './rive-est'
 import { CONNAISSANCES_TEMPETE, DEFIS_TEMPETE, ELEMENTS_TEMPETE, FAITS_TEMPETE, MOMENTS_TEMPETE, PERSONNAGES_TEMPETE, VUES_TEMPETE } from './tempete'
 
-/** Les fiches du début de l'aventure : prologue, pont du moulin, rive est et nuit de tempête. */
+/** Les fiches du début de l'aventure : prologue, pont du moulin, rive est, nuit de tempête et chapitre « Là-haut ». */
 export const AVENTURE: Histoire = {
   id: 'plume-et-la-grande-lanterne',
   depart: { lieu: 'port.quai', jour: 1, moment: 'matin' },
   temps: TEMPS,
   portage: { max: 1, avec: { capacite: 'porter-lourd', max: 2 } },
-  faits: [...FAITS, ...FAITS_TEMPETE],
-  vues: [...VUES, ...VUES_TEMPETE],
-  lieux: LIEUX,
-  elements: [...ELEMENTS, ...ELEMENTS_TEMPETE],
-  personnages: [...PERSONNAGES, ...PERSONNAGES_TEMPETE],
-  objets: OBJETS,
-  connaissances: [...CONNAISSANCES, ...CONNAISSANCES_TEMPETE],
+  faits: [...FAITS, ...FAITS_TEMPETE, ...FAITS_MONTAGNE],
+  vues: [...VUES, ...VUES_TEMPETE, ...VUES_MONTAGNE],
+  lieux: [...LIEUX.map((l) => (SORTIES_MONTAGNE[l.id] ? { ...l, sorties: [...l.sorties, ...SORTIES_MONTAGNE[l.id]] } : l)), ...LIEUX_MONTAGNE],
+  elements: [...ELEMENTS, ...ELEMENTS_TEMPETE, ...ELEMENTS_MONTAGNE],
+  personnages: [...PERSONNAGES, ...PERSONNAGES_TEMPETE, ...PERSONNAGES_MONTAGNE],
+  objets: [...OBJETS, ...OBJETS_MONTAGNE],
+  connaissances: [...CONNAISSANCES, ...CONNAISSANCES_TEMPETE, ...CONNAISSANCES_MONTAGNE],
   capacites: CAPACITES,
   recompenses: RECOMPENSES,
   melanges: MELANGES,
-  moments: [...MOMENTS_PROLOGUE, ...MOMENTS_PONT, ...MOMENTS_RIVE_EST, ...MOMENTS_TEMPETE],
-  defis: [...DEFIS_PROLOGUE, ...DEFIS_PONT, ...DEFIS_RIVE_EST, ...DEFIS_TEMPETE],
+  moments: [...MOMENTS_PROLOGUE, ...MOMENTS_PONT, ...MOMENTS_RIVE_EST, ...MOMENTS_TEMPETE, ...MOMENTS_MONTAGNE],
+  defis: [...DEFIS_PROLOGUE, ...DEFIS_PONT, ...DEFIS_RIVE_EST, ...DEFIS_TEMPETE, ...DEFIS_MONTAGNE],
   garanties: [
     { type: 'seul-auteur', evenement: 'riviere.traversee', moment: 'riviere-traversee', libelle: 'seule l’arrivée sur la rive est résout la rivière' },
     { type: 'ouvre', moment: 'pont-repare', alors: { vue: 'rive-est.accessible', vaut: true }, libelle: 'le pont réparé ouvre la rive est' },
@@ -35,5 +36,8 @@ export const AVENTURE: Histoire = {
     { type: 'seul-auteur', evenement: 'tempete.passee', moment: 'le-matin-d-apres', libelle: 'seul le matin d’après fait passer la tempête' },
     { type: 'ouvre', moment: 'proposer-la-passe', alors: { fait: 'voisins.reconcilies' }, libelle: 'la passe réconcilie les voisins' },
     { type: 'ouvre', moment: 'proposer-la-passe', alors: { vue: 'rive-est.accessible', vaut: true }, libelle: 'le pont partagé ouvre la rive est' },
+    { type: 'ouvre', moment: 'le-matin-d-apres', alors: { vue: 'montagne.ouverte', vaut: true }, libelle: 'le matin d’après ouvre la forêt et la montagne' },
+    { type: 'ouvre', moment: 'le-tableau-d-enquete', alors: { fait: 'enquete.ouverte' }, libelle: 'Barnabé ouvre le tableau d’enquête' },
+    { type: 'seul-auteur', evenement: 'la-haut.fini', moment: 'retour-de-la-montagne', libelle: 'seul le retour de la montagne finit la journée là-haut' },
   ],
 }

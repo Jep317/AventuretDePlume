@@ -2033,3 +2033,35 @@ dort. Les grottes sont de la tranche 3 : l'état est fabriqué avec l'histoire e
   puis la passe) ; essai sans navigateur : `npx tsx outils/essai-apres-tempete.ts`. Le robot attend jusqu'à 5 min le
   chargement de la page (22,5 Mo, lent dans le conteneur).
 - Répliques NR1-NR6 et mots des aides des dessins : PROPOSÉS (TM), à relire en jeu. Dessins : à valider par Jérémie.
+
+### Le moteur du chapitre « Là-haut » (lot MM, 22/12) : ce que les pages JL0 et JLM y trouvent
+
+Fiches : `src/adventure/histoire/montagne.ts`. Tests : `montagne.test.ts`, `parties-types-la-haut.test.ts` (parties
+types dans `parties-types/la-haut/`, dont des parties enregistrées AVANT le chapitre, au matin d'après la tempête).
+- **Choix pris sans Jérémie** : tous dans `CHOIX` en tête du fichier (Q2 `betes: 'brebis'`, Q4 `reveilARegler`, Q6
+  `clochette`). Les textes (lettres de Rosalie et d'Hector dans `LETTRES_LA_HAUT`, défis, répliques MO1 à MO27) sont
+  PROPOSÉS.
+- **Lieux** (tranche 2, ouverts par `tempete.passee`, vue `montagne.ouverte`) : `foret.murmures` (lisière ↔ alpage),
+  `montagne.alpage`, `montagne.observatoire` (halte ↔ observatoire ↔ alpage par un sentier de crête).
+- **L0, poste** : `deuxieme-lettre-violette` (auto au matin d'après, MO1, consigne MO1a) → `lire-la-lettre-violette`
+  (ancre `lettre-par-terre`, défi accompagné `lettre-violette-2`, issue `lue`) → `le-tableau-d-enquete` (auto, MO2,
+  MO3 dit le but). Puis `au-tableau.<indice>` (ancre `tableau-d-enquete`, geste glisser, issues `qui`, `comment`,
+  `pourquoi` : la bonne épingle, les autres = Barnabé pose la question de la case). Données : `TABLEAU`.
+- **L1, halte** : `la-halte-apres-la-tempete` (auto, MO17) ; `deux-chemins` (ancre `poteau`, boutons « Vers l'alpage »
+  → `foret.murmures`, « Vers l'observatoire » → `montagne.observatoire`). La page peut l'ouvrir d'elle-même.
+- **F1, forêt** : `dans-les-murmures` (auto, MO4, événement `pepin.entrevu`, fanal si voie B), `poeme-bleu` (ancre
+  `papier-bleu`, défi accompagné), `le-tronc-creux` (farce, répétable).
+- **A, alpage** : `a-l-alpage` (auto, états selon `tempete.bilan.alpage`, MO6/MO7, consigne MO18), `livrer.gisele`
+  (glisser la lettre sur Gisèle ; MO8, MO19), `mot-de-gisele` (défi accompagné en attachée ; MO20 s'il reste
+  Anatole), `la-pomme-de-chevrette` (ancre `pierre-plate`, si la pomme de Lucie est dans la sacoche ; fait `chevrette`
+  = `clochette` ou `au-sommet`).
+- **O, observatoire** : `a-l-observatoire` (auto ; MO10/MO21 le jour, MO22 le soir), `reveiller-anatole` (quand le
+  soir ; ancre `reveil`, défi `mot-de-la-porte`, geste tourner, issues `sept-heures` / `autre-heure` en aide),
+  `anatole-se-reveille` (auto, MO11, MO23), `livrer.anatole` (MO24), `au-telescope` (ancre `telescope` ; MO12, MO13,
+  MO14 ou MO15 selon `lumiere.rose` / `eclats.guirlande` ; fait `fete.lumiere`).
+- **Retour** : `retour-de-la-montagne` (auto quand le télescope et le mot de Gisèle sont faits : `aller` à la poste,
+  dort si c'est le soir, MO16, `la-haut.fini`) → `de-retour-a-la-poste` (auto, MO26). `mot-pour-rosalie` à la
+  boulangerie ou sur la place.
+- **Éléments** : poste `tableau-d-enquete` (cases Qui ?, Comment ?, Pourquoi ?), `vieux-meuble`, `lettre-par-terre` ;
+  forêt `papier-bleu`, `tronc-creux` ; alpage `enclos`, `rochers`, `pierre-plate` ; observatoire `mot-de-la-porte`,
+  `reveil`, `telescope`, `miroirs`.
