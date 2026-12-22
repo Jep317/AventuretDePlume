@@ -1749,6 +1749,11 @@ Jérémie voyait Plume et Margot cogner la porte de la poste, et la main de Plum
 - *Contrôle* : `npx tsx outils/montrer-tas.ts` (Barnabé assis, plâtré, au tas ; compare avec la même scène sans le geste) :
   propre. Les cases 0, 2 et 5 du tri rejouées avec le tas : mêmes comptes qu'avant.
 
+### La casquette de Barnabé (fin du prologue, 21/12)
+- Barnabé, plâtré, ne se lève pas : il demande à Plume d'ouvrir le tiroir (C1, consigne). Le tiroir est sous le casier de tri (le bureau est caché derrière son fauteuil) ; l'enfant le touche (`tiroir-du-casier`, monde.ts). Plume l'ouvre, lève la casquette, la lui apporte ; il la tourne, souffle la poussière (C2, C3), puis la lui pose sur la tête (C4) ; Plume répond (C5). Plan rapproché pendant la scène, plan large à « Demain… le pont est tombé ».
+- Leçon : un objet porté (pièce du vestiaire, peau) se montre seul en reprenant sa géométrie ; dans la page, les modèles sont allégés (quantifiés), et la mise à l'échelle des sommets passe dans l'os qui les porte : appliquer os.matrixWorld × boneInverse × bindMatrix, sinon l'objet sort cinq fois trop grand (src/tournee.ts, casquetteLibre). À rendre commun si un deuxième objet passe de main en main.
+- Leçon : un geste montré doit se voir de la caméra ; mettre Plume de côté (pas entre la caméra et la chose) et rapprocher la caméra (cam.aller) le temps de la scène.
+
 ### Corrections de la tournée : boulangerie, banc du capitaine, passage du bout du quai (22/12)
 - Retours de Jérémie (captures) : Plume à moitié dans la vitrine de la boulangerie ; le capitaine traversé par l'assise et le dossier de son banc ; passage du quai vers le bout du quai encombré, Plume traversait tout, endroit à toucher peu clair.
 - *Faiblesse de la chaîne, corrigée à sa source* : `allerVers` (tournee.ts) visait le centre de l'objet touché ; pour une façade, ce centre est dans la maison. Désormais, une place `plume` déclarée par l'atelier sur l'objet (boulangerie.py : devant la fenêtre de la cuisine) dit où Plume se tient et vers où elle regarde (`ObjetLieu.places`, navigation.ts). À déclarer sur tout objet de façade qu'on touche.

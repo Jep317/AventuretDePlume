@@ -174,6 +174,8 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
   await f.$eval('#fin-tournee button[data-option="fini"]', (b) => b.click())
   await f.waitForFunction(() => !window.tournee.etat().pret, null, { timeout: 5000 })
   e = await pret()
+  verif(e.ouverts.includes('jouer:fin-du-prologue'), 'pas de tiroir à ouvrir (casquette)')
+  e = await toucher('jouer:fin-du-prologue', 'tournee-casquette')
   verif(e.ouverts.includes('option:dormir'), 'pas de choix du soir')
   await toucher('option:dormir', 'tournee-choix-du-soir', true)
   // Le lendemain matin : le pont du moulin (lot PF1). La découverte, Augustin, la notice, les cinq planches dans l'ordre.

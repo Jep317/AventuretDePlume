@@ -23,7 +23,7 @@
 // les habitants de la tournée ne sont pas encore là (lots F, G).
 // « Le choix du soir » : le moteur va jusqu'au choix de la fin du prologue (à la poste) ; les deux options sont dans
 // l'image (la porte pour se promener, la fenêtre et sa lune pour aller dormir).
-import { Box3, BoxGeometry, Color, DirectionalLight, Euler, Quaternion, Fog, Group, Matrix4, Mesh, MeshStandardMaterial, CircleGeometry, Raycaster, Vector2, Vector3, type Object3D } from 'three'
+import { Box3, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, Euler, Fog, Group, Matrix4, Mesh, MeshStandardMaterial, CircleGeometry, Quaternion, Raycaster, SphereGeometry, Vector2, Vector3, type Object3D, type SkinnedMesh } from 'three'
 import { begin, leave, listActions, play, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
 import { casesOf, issueAt, type Geste } from '../../../src/adventure/noyau/gestes'
@@ -91,6 +91,7 @@ const CIBLES: Record<string, string[]> = {
   caisses: ['caisses'],
   'filet-de-peche': ['filet'],
   bureau: ['perso:barnabe'],
+  'tiroir-du-casier': ['tiroir'],
   'banc-du-capitaine': ['perso:capitaine'],
   rosalie: ['perso:rosalie'],
 }
@@ -201,7 +202,21 @@ async function monterDecor(cle: string): Promise<Decor> {
     mot.visible = false
     mot.castShadow = true
     g.add(mot)
-    return { groupe: g, interieur: true, objet: (n) => (n === 'mot' ? { racine: mot } : parNom(T, poses)(n)), poses, gens: gensDe(T), T }
+    // Le tiroir du socle du casier de tri, où Barnabé range sa vieille casquette (fin du prologue) : Plume l'ouvre (lui
+    // est plâtré, et le bureau est derrière son fauteuil, caché). Il sort quand elle l'ouvre.
+    const bois = new MeshStandardMaterial({ color: '#7A4E2C', roughness: 0.85 })
+    tiroir = new Group()
+    tiroir.name = 'tiroir'
+    const facade = new Mesh(new BoxGeometry(0.2, 0.09, 0.016), bois)
+    facade.position.z = 0.116
+    const caisse = new Mesh(new BoxGeometry(0.18, 0.07, 0.18), new MeshStandardMaterial({ color: '#9A6A40', roughness: 0.9 }))
+    caisse.position.z = 0.02
+    const bouton = new Mesh(new SphereGeometry(0.013, 10, 8), new MeshStandardMaterial({ color: '#D8B25A', roughness: 0.4, metalness: 0.5 }))
+    bouton.position.z = 0.13
+    for (const m of [facade, caisse, bouton]) { m.castShadow = true; tiroir.add(m) }
+    tiroir.position.set(0, 0.2, 0)
+    T.meubles.get('casier')!.racine.add(tiroir)
+    return { groupe: g, interieur: true, objet: (n) => (n === 'mot' ? { racine: mot } : n === 'tiroir' ? { racine: tiroir! } : parNom(T, poses)(n)), poses, gens: gensDe(T), T }
   }
   if (cle === 'quai') {
     // Le quai (scene/quai.json, sans la lettre ni Plume) et son décor (lot A), sans l'ouverture en mer.
@@ -693,28 +708,162 @@ async function temps(n: number, m: Moment, montre: string): Promise<void> {
     mot.visible = false
     return
   }
-  if (m.id === 'fin-du-prologue') {
-    // La casquette de facteur : Barnabé la sort du tiroir, Plume la porte.
-    void decor?.gens.get('barnabe')?.vie.jouer('montrerR')
-    await attendre(1.2)
+  if (m.id === 'fin-du-prologue' && montre.includes('souffle')) {
+    // Il la tourne dans ses mains et souffle la poussière.
+    const b = decor!.gens.get('barnabe')!
+    cq!.tourne = 1.6
+    await attendre(1.4)
     encore(n)
-    if (!casquette) {
-      const c = plume.porter(await Piece.lire(await res.glb('plume/casquette.glb'), (await res.fiche('plume/casquette.json')) as FichePiece))
-      casquette = c
-      c.material = new MeshStandardMaterial({ map: await R.image(PNG['../modele/plume/casquette.png']), roughness: 0.8 })
-      c.castShadow = true
-    }
-    void feter('joie')
+    poussiere(cq!.m.position)
+    cq!.tourne = 0
+    await attendre(1.2)
+    void b.vie.jouer('oui', 0.5)
+    return
+  }
+  if (m.id === 'fin-du-prologue' && montre.includes('tête')) {
+    // Plume s'approche et se penche ; il lui pose la casquette sur la tête ; elle la porte.
+    const b = decor!.gens.get('barnabe')!
+    await allerVers(n, { vers: '', objets: ['perso:barnabe'] }, 0.6)
+    viePlume.tenir('pencher', 0.55)
+    await attendre(0.6)
+    encore(n)
+    await capVers(surLaTete, 1.1, 0.12, tourTete)
+    encore(n)
+    await porterCasquette()
+    b.vie.tenir('montrerR', 0)
+    b.vie.libre = true
+    viePlume.tenir('pencher', 0)
+    await attendre(0.4)
+    void viePlume.jouer('joie')
     await attendre(1)
     return
   }
   await attendre(1.2)
 }
 let casquette: Object3D | null = null
+let tiroir: Group | null = null
+/** La casquette tenue dans les mains (avant d'être sur la tête de Plume) : elle va d'un point à un autre, puis suit le
+ *  point où elle est arrivée (la main qui la tient). */
+let cq: { m: Mesh; de: Vector3; cible: () => Vector3; t: number; duree: number; arc: number; tourne: number; tenir?: () => void; qDe?: Quaternion; q?: () => Quaternion } | null = null
+let decalTete: Vector3 | null = null
+async function casquetteLibre(): Promise<Mesh> {
+  const piece = await Piece.lire(await res.glb('plume/casquette.glb'), (await res.fiche('plume/casquette.json')) as FichePiece)
+  let peau: SkinnedMesh | undefined
+  piece.scene.traverse((o) => { if ((o as SkinnedMesh).isSkinnedMesh) peau = o as SkinnedMesh })
+  // La page reçoit des modèles allégés (quantifiés : outils/alleger.ts) : les sommets en flottants, puis à leur place.
+  const geo = new BufferGeometry()
+  for (const nom of ['position', 'normal', 'uv']) {
+    const a = peau!.geometry.getAttribute(nom)
+    if (!a) continue
+    const f = new Float32Array(a.count * a.itemSize)
+    for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) f[i * a.itemSize + k] = a.getComponent(i, k)
+    geo.setAttribute(nom, new BufferAttribute(f, a.itemSize))
+  }
+  if (peau!.geometry.index) geo.setIndex(peau!.geometry.index.clone())
+  piece.scene.updateMatrixWorld(true)
+  // (allégée, la mise à l'échelle des sommets passe dans l'os qui les porte : on la reprend de lui, au repos)
+  const i = peau!.geometry.getAttribute('skinIndex')?.getX(0) ?? 0
+  const sk = peau!.skeleton
+  geo.applyMatrix4(new Matrix4().multiplyMatrices(sk.bones[i].matrixWorld, sk.boneInverses[i]).multiply(peau!.bindMatrix))
+  geo.computeBoundingBox()
+  // Où elle se tient sur la tête de Plume (au repos, depuis l'os de la tête) : là où on la posera.
+  decalTete = geo.boundingBox!.getCenter(new Vector3()).sub(new Vector3(...(piece.fiche as unknown as { os: { head: { tete: [number, number, number] } } }).os.head.tete))
+  geo.center()
+  const m = new Mesh(geo, new MeshStandardMaterial({ map: await R.image(PNG['../modele/plume/casquette.png']), roughness: 0.8 }))
+  m.castShadow = true
+  m.scale.setScalar(plume.racine.getWorldScale(new Vector3()).x)
+  return m
+}
+const surLaTete = () => plume.versMonde(decalTete!.clone().applyQuaternion(plume.tour('head')).add(plume.position('head')))
+const tourTete = () => plume.racine.quaternion.clone().multiply(plume.tour('head'))
+const dansLaMain = (b: Personnage) => () => b.versMonde(b.paume('R').centre)
+/** La casquette va vers un point (qui peut bouger), en `duree` secondes, en montant de `arc` en route ; elle le suit ensuite. */
+function capVers(cible: () => Vector3, duree: number, arc = 0, q?: () => Quaternion): Promise<void> {
+  return new Promise((tenir) => Object.assign(cq!, { de: cq!.m.position.clone(), cible, t: 0, duree, arc, tenir, qDe: cq!.m.quaternion.clone(), q }))
+}
+/** La casquette en vol ou tenue, à chaque image. */
+function imageCasquette(dt: number): void {
+  tiroirK += Math.sign(tiroirOuvert - tiroirK) * Math.min(Math.abs(tiroirOuvert - tiroirK), dt / 0.4)
+  if (tiroir) tiroir.position.z = 0.13 * tiroirK
+  for (const x of nuages) { x.t += dt; x.m.position.addScaledVector(x.v, dt); x.m.scale.setScalar(1 + x.t * 2); (x.m.material as MeshStandardMaterial).opacity = Math.max(0, 0.8 * (1 - x.t / 1.2)) }
+  for (const x of nuages.filter((y) => y.t > 1.2)) x.m.removeFromParent()
+  nuages.splice(0, nuages.length, ...nuages.filter((y) => y.t <= 1.2))
+  if (!cq) return
+  cq.t += dt
+  const u = Math.min(1, cq.t / cq.duree), s = u * u * (3 - 2 * u)
+  cq.m.position.lerpVectors(cq.de, cq.cible(), s)
+  cq.m.position.y += cq.arc * Math.sin(Math.PI * u)
+  if (cq.q && cq.qDe) cq.m.quaternion.slerpQuaternions(cq.qDe, cq.q(), s)
+  if (cq.tourne) cq.m.rotateY(cq.tourne * dt)
+  if (u >= 1 && cq.tenir) { const f = cq.tenir; cq.tenir = undefined; f() }
+}
+async function porterCasquette(): Promise<void> {
+  if (cq) { cq.m.removeFromParent(); cq = null }
+  if (casquette) return
+  const c = plume.porter(await Piece.lire(await res.glb('plume/casquette.glb'), (await res.fiche('plume/casquette.json')) as FichePiece))
+  casquette = c
+  c.material = new MeshStandardMaterial({ map: await R.image(PNG['../modele/plume/casquette.png']), roughness: 0.8 })
+  c.castShadow = true
+}
+/** Un petit nuage de poussière (elle a dormi longtemps dans le tiroir). */
+const nuages: { m: Mesh; v: Vector3; t: number }[] = []
+function poussiere(p: Vector3): void {
+  for (let i = 0; i < 9; i++) {
+    const m = new Mesh(new SphereGeometry(0.018 + 0.01 * Math.random(), 8, 6), new MeshStandardMaterial({ color: '#D9CBB0', transparent: true, opacity: 0.8, roughness: 1 }))
+    m.position.copy(p)
+    const a = Math.random() * Math.PI * 2
+    nuages.push({ m, v: new Vector3(Math.cos(a) * 0.18, 0.08 + Math.random() * 0.12, Math.sin(a) * 0.18), t: 0 })
+    R.monde.add(m)
+  }
+}
+/** Le tiroir touché : Plume l'ouvre, en sort la casquette, l'apporte à Barnabé, qui la prend. */
+async function casquetteDuTiroir(n: number, t: Touchable): Promise<void> {
+  const b = decor!.gens.get('barnabe')!
+  b.vie.libre = false
+  // Plume se met de côté (à droite du tiroir, vue de la salle) : on voit le tiroir s'ouvrir et la casquette en sortir.
+  const avant = tiroir!.localToWorld(new Vector3(0, 0, 0.11))
+  // On s'approche du casier, de côté : le tiroir, Plume et Barnabé ensemble.
+  const c = tiroir!.localToWorld(new Vector3(-0.15, 0.15, 0.35)), oeil = tiroir!.localToWorld(new Vector3(-0.75, 0.8, 1.55))
+  void cam.aller([oeil.x, oeil.y, oeil.z, c.x, c.y, c.z], 1.0)
+  const but = tiroir!.localToWorld(new Vector3(0.3, 0, 0.2)).setY(0)
+  void t
+  await sautiller(jalonner([plume.racine.position.clone().setY(0), but], 0.36))
+  encore(n)
+  lacet = Math.atan2(avant.x - but.x, avant.z - but.z)
+  void viePlume.jouer('accroupir')
+  tiroirOuvert = 1
+  await attendre(0.6)
+  encore(n)
+  if (!cq) {
+    const m = await casquetteLibre()
+    R.monde.add(m)
+    cq = { m, de: new Vector3(), cible: () => tiroir!.localToWorld(new Vector3(0, 0.06, 0.02)), t: 1, duree: 1, arc: 0, tourne: 0 }
+  }
+  cq.m.quaternion.copy(plume.racine.quaternion)
+  cq.m.position.copy(cq.cible())
+  await capVers(dansLaMain(plume), 0.5, 0.05)
+  encore(n)
+  // Elle la lève pour la regarder : une casquette de facteur !
+  await capVers(() => plume.versMonde(plume.position('head')).add(new Vector3(0, 0.22, 0)), 0.6, 0.04)
+  encore(n)
+  await attendre(0.8)
+  encore(n)
+  await capVers(dansLaMain(plume), 0.4)
+  encore(n)
+  tiroirOuvert = 0
+  await allerVers(n, { vers: '', objets: ['perso:barnabe'] }, 0.9)
+  encore(n)
+  b.vie.tenir('montrerR', 0.55)
+  await attendre(0.5)
+  await capVers(dansLaMain(b.b), 0.7, 0.04)
+  encore(n)
+}
+let tiroirOuvert = 0, tiroirK = 0
 
 /** Ce qui se voit quand le moteur a répondu au geste (avant la suite du moment). */
 async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promise<void> {
   noter(`touché : ${t.vers} → le moteur répond « ${o.id} »${o.montre ? ` (${o.montre})` : ''}`)
+  if (f.moment === 'fin-du-prologue') return casquetteDuTiroir(n, t)
   // Plume va à ce qu'elle a touché.
   await allerVers(n, t, f.case ? 0.55 : 0.5)
   // Le tilleul : Plume dit qu'elle s'envole, puis s'envole ; la lettre est prise en haut.
@@ -746,6 +895,8 @@ async function derouler(n: number): Promise<void> {
     const w = waiting(H, etat, seance.ctx)
     if (!w || w.pas.t === 'choix' || w.pas.t === 'geste') return
     const p = w.pas
+    // La casquette se joue de près ; on revient au plan large pour « le pont est tombé » et le choix du soir.
+    if (p.t === 'dit' && w.moment.id === 'fin-du-prologue' && casquette && p.qui === 'barnabe' && p.texte.startsWith('Demain')) void cam.aller(ici.vue, 1.2)
     if (p.t === 'dit') await dire(n, p.qui, p.texte, !!p.consigne)
     else if (p.t === 'temps') await temps(n, w.moment, p.montre)
     else if (p.t === 'defi') {
@@ -913,6 +1064,10 @@ async function commencer(choix = false): Promise<void> {
   vol = null
   margot.effacer()
   if (casquette) { plume.retirer('casquette'); casquette = null }
+  if (cq) { cq.m.removeFromParent(); cq = null }
+  tiroirOuvert = 0
+  viePlume.tenir('pencher', 0)
+  for (const d of decors.values()) { const b = d.gens.get('barnabe'); if (b) { b.vie.tenir('montrerR', 0); b.vie.libre = true } }
   $('#lecture').hidden = true
   aLu = null
   bulle(null)
@@ -999,6 +1154,7 @@ function image(dt: number): void {
     if (u >= 0.42 && vol.enHaut) { vol.enHaut(); vol.enHaut = undefined }
     if (u >= 1) { plume.racine.position.y = 0; const f = vol.tenir; vol = null; f() }
   }
+  imageCasquette(dt)
   margot.image(dt, horloge, tete(plume), voix.bouche('margot', margot.b.fiche.parole?.rythme, Personnage.parole))
   venter(horloge)
   compterRelances(dt)
