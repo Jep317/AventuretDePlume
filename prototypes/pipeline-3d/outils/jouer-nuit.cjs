@@ -263,7 +263,7 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
       // Après la première veille : Margot n'a que deux ailes. Deux boutons écrits ; on prévient Gisèle.
       e = await attendre((x) => x.attente === 'choix' && x.choix.join() === 'alpage,observatoire', 'qui Margot prévient là-haut')
       verifier(e.journal.some((l) => /^Margot : Là-haut aussi, ça souffle/.test(l)), 'Margot demande qui prévenir', e.journal)
-      for (const b of ['alpage', 'observatoire']) { const m = await mesure(`#choix button[data-id="${b}"]`); verifier(m && m.dedans && (!TEL || m.police >= 19.9), `le bouton de là-haut (${b}) : écrit, dans l'écran`, m) }
+      for (const b of ['alpage', 'observatoire']) { const m = await mesure(`#choix button[data-id="${b}"]`); verifier(m && m.dedans && (!TEL || m.police >= 27.9), `le bouton de là-haut (${b}) : écrit, dans l'écran`, m) }
       await photo('la-haut')
       await tap('#choix button[data-id="alpage"]')
     }
@@ -282,15 +282,22 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   for (;;) {
     e = await etat()
     if (!lettre && e.attente === 'geste' && e.page === 'enquete.html' && !e.ecrit) { lettre = true; await laLettreEtLeTableau(); continue }
-    // La gazette de Margot, sur la place : on la lit (« J'ai lu »), puis une image ; la mauvaise d'abord : on relit.
-    if (e.ecrit && e.ecrit.boutons.includes('lu')) {
-      if (!gazette) { lisible(await mesure('#ecrit-nuit .en-papier'), 'la gazette de Margot'); verifier(/horloge de la gare est arrêtée/.test(e.ecrit.texte), 'la gazette du matin', e.ecrit); await photo('gazette') }
+    // La gazette de Margot, sur la place (le panneau commun, src/gazette.ts) : on la lit (« J'ai lu »), puis une image ;
+    // la mauvaise d'abord : on relit, puis la bonne.
+    if (e.panneau && e.panneau.includes('gazette')) {
+      if (!gazette) {
+        const m = await mesure('.gazette-texte')
+        verifier(m && /horloge de la gare est arrêtée/.test(m.texte) && (!TEL || m.police >= 27.9), 'la gazette du matin, à lire en grand', m)
+        await photo('gazette')
+      }
       gazette++
-      await p.click('#ecrit-nuit button[data-id="lu"]'); await p.waitForTimeout(300); continue
+      await p.click('.annexe.gazette .vert', { force: true }); await p.waitForTimeout(300); continue
     }
-    if (e.ecrit && e.ecrit.boutons.includes('horloge') && e.attente === 'geste') {
-      verifier(e.ecrit.boutons.join() === 'horloge,moulin,bateau,relire', 'trois images et « Relire »', e.ecrit)
-      if (gazette === 1) { await photo('gazette-images'); await p.click('#ecrit-nuit button[data-id="moulin"]') } else await p.click('#ecrit-nuit button[data-id="horloge"]')
+    if (e.panneau && e.panneau.includes('question-images') && e.attente === 'geste') {
+      const images = await p.evaluate(() => [...document.querySelectorAll('.carte-image')].map((b) => b.dataset.image))
+      verifier(images.join() === 'horloge,moulin,bateau', 'trois images : l’horloge, le moulin, le bateau', images)
+      if (gazette === 1) await photo('gazette-images')
+      await p.click(`[data-image="${gazette === 1 ? 'moulin' : 'horloge'}"]`, { force: true })
       await p.waitForTimeout(400); continue
     }
     if (!vus.has(e.page) && !e.carte) { vus.add(e.page); await p.waitForTimeout(700); await photo(`matin-${e.page.replace('.html', '')}`) }

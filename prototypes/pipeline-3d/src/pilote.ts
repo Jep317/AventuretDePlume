@@ -84,8 +84,8 @@ export function legende(texte: string | null, aLire = false): void {
   boite.hidden = !texte
   boite.textContent = texte ?? ''
   Object.assign(boite.style, aLire
-    ? { font: '600 clamp(20px, 6.8vh, 34px)/1.2 Andika, system-ui, sans-serif', maxWidth: 'min(880px, calc(100% - 24px))', top: 'max(8px, env(safe-area-inset-top))', bottom: 'auto' }
-    : { font: '600 clamp(14px, 2.4vmin, 18px) Andika, system-ui, sans-serif', maxWidth: 'min(620px, calc(100% - 380px))', top: 'auto', bottom: 'max(16px, env(safe-area-inset-bottom))' })
+    ? { font: '600 clamp(20px, 6.8vh, 34px)/1.2 Andika, system-ui, sans-serif', maxWidth: 'min(880px, calc(100% - 24px))', top: 'max(8px, env(safe-area-inset-top))', bottom: 'auto', textWrap: 'balance' }
+    : { font: '600 clamp(14px, 2.4vmin, 18px) Andika, system-ui, sans-serif', maxWidth: 'min(620px, calc(100% - 380px))', top: 'auto', bottom: 'max(16px, env(safe-area-inset-bottom))', textWrap: 'wrap' })
 }
 /** Où est un point du monde à l'écran (pixels de la page), pour le robot. */
 export function aLEcran(p: Vector3, camera: Camera, canvas: HTMLElement): [number, number] {

@@ -375,7 +375,7 @@ const vieBerenice = new Vivant(berenice, { graine: 17, repertoire: [], calme: 99
 function placerBerenice(ou: 'seuil' | 'chaud' | null): void {
   berenice.racine.visible = !!ou
   if (!ou) return
-  const [x, z, lacet] = ou === 'seuil' ? [1.2, 0.05, -1.25] : [0.55, -0.72, 0.35]
+  const [x, z, lacet] = ou === 'seuil' ? [1.2, 0.05, -1.25] : [0.5, -0.12, 0.45]
   berenice.racine.position.set(x, 0, z)
   berenice.racine.rotation.y = lacet
   berenice.racine.updateMatrixWorld(true)

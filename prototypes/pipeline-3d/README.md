@@ -3289,3 +3289,36 @@ AVANT de fusionner ; les tailles mesurées étaient bonnes, le coffre vide et la
   touchait qu'à moitié, le robot de la nuit s'arrêtait là) : visée de la vue `branche` corrigée. Ce qui se touche ne doit
   jamais tomber dans le coin des boutons.
 - Lien ★ **pas reconstruit** dans cette branche (`node outils/lien.cjs` à la réunion).
+
+### La nuit de tempête simplifiée (lot CR3 de la critique, 22/12)
+
+Décisions de Jérémie : cinq aides, les trois lieux où Plume va, l'alpage et l'observatoire annoncés par Margot, un mot
+très court par aide ; Bérénice s'abrite à la poste et aide.
+
+- **Le plan de la nuit** (`src/plan-nuit.ts`, `.css`) n'est plus un mur à pions en 3D : c'est une table écrite, posée
+  sur l'image, dessinée pour 915 × 412 et mise à l'échelle d'un bloc (`transform: scale`). Trois lieux en grand (titre,
+  appel à lire), cinq portraits en bande en bas comme la sacoche, le mot de l'aide tenu sur une ligne. On touche un
+  portrait puis un lieu ; rien ne dit où va qui. Le plan du mur reste dans le décor : le toucher rouvre la table.
+- **Ce qui se lit se mesure** : le robot (`outils/jouer-nuit.cjs`, `mesure`, `lisible`) refuse au téléphone un texte à
+  lire sous 28 points ou hors de l'écran, et un portrait sous 48 points. À reprendre dans tout robot de page à lire.
+- **Un défi sous condition dans un moment** (`{ t: 'defi', defi, si? }`, noyau) : la nouvelle de Margot dépend du plan choisi.
+  La voix ne la lit pas : la page l'écrit sur un papier (`#ecrit-nuit`) et les boutons du choix se posent dessous.
+- **L'équipe à l'image** (`src/equipe.ts`, commun aux trois lieux dès le départ : le besoin était triple) : les aides
+  placées se chargent à la demande, se posent sur des places données par le lieu, sous une lumière chaude ; chaque lieu
+  a une vue `equipe` où on les voit avec Plume. `src/equipe-nuit.ts` ne tient que la liste des modèles de la nuit.
+- **La nuit moins noire** : option `lueur` de `Meteo` (`src/meteo.ts`) : le lieu dit combien de jour il garde la nuit.
+- **Une légende à lire** : `legende(texte, true)` (`src/pilote.ts`) l'écrit en haut, en grand, sur des lignes égales ;
+  la légende d'un geste reste petite, en bas (CR8).
+- **La gazette du matin** se joue avec `src/gazette.ts` (CR4) : deuxième emploi, rien à refaire ; les trois images sont
+  de petits dessins de la page.
+- **Propre à la scène** : les places et les vues de chaque lieu ; Bérénice (seuil, puis au chaud) et son châle de nuit
+  ocre (`outils/peau-de-nuit.py`, pour ne pas vendre la lettre violette) ; `#berenice=0|1` dit à la page si Plume l'a
+  déjà vue aux grottes (le lien le donnera, branche 9sz0uy).
+- **Pièges** : la bande du bas laisse 112 points à gauche quand le lien enchaîne (ses deux ronds) ; un groupe chargé à
+  la demande ne s'anime qu'une fois tous ses modèles lus ; la hauteur du pont du ponton n'est pas celle du terrain.
+- **Limites** : les répliques nouvelles (18 à 48, 62) n'ont pas de voix enregistrée ; « près du poêle » est dit mais la
+  poste n'a pas de poêle ; `qg.html` seule montre encore l'ancien mur à onze pions.
+- **Contrôles** : voie B plan mieux et voie A plan abîmé au doigt, à 915 × 412. Pas d'histoire entière (réunion).
+- **Bilan** : généralisé, le défi sous condition, l'équipe, la lueur, la légende à lire, la mesure des tailles par le
+  robot. Le plus coûteux : tenir 28 points pour trois appels, cinq portraits et un mot sur 412 points de haut ; c'est ce
+  qui a fait quitter le mur 3D pour une table écrite. Lien ★ **pas reconstruit** ici (`node outils/lien.cjs` à la réunion).
