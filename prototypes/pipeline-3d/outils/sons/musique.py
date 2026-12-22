@@ -1,8 +1,13 @@
 """La musique de l'aventure, écrite ici note à note (aucune mélodie empruntée) : une barcarolle à 6/8, en ré majeur.
   traversee : harpe et flûte, très clairsemée (l'ouverture en mer, sous les premières répliques) ;
-  arrivee   : le même thème qui s'ouvre, avec les cordes et le glockenspiel (l'île grossit, le port).
+  arrivee   : le même thème qui s'ouvre, avec les cordes et le glockenspiel (l'île grossit, le port) ;
+  soir      : le thème en berceuse, au célesta (les fins de journée) ;
+  luge      : le thème en gigue, cordes pincées et grelots (la descente) ;
+  vol       : l'envol d'abord, cordes larges et flûte (Plume plane) ;
+  tempete   : si mineur, cordes graves et timbales (la nuit de tempête) ;
+  flute-pepin : une petite flûte seule, dans la forêt.
 Écrit un fichier MIDI, joué par fluidsynth avec la banque FluidR3 GM (Frank Wen, licence MIT), puis rangé en mp3.
-Usage : python3 outils/sons/musique.py <dossier de sortie>   (paquets : fluidsynth, fluid-soundfont-gm, ffmpeg)
+Usage : python3 outils/sons/musique.py <dossier de sortie> [noms]   (paquets : fluidsynth, fluid-soundfont-gm, ffmpeg)
 """
 import struct
 import subprocess
@@ -23,11 +28,12 @@ ACCORDS = {
     'D': ('D2', ['D3', 'A3', 'D4', 'F#4', 'D4', 'A3']), 'A/C#': ('C#2', ['C#3', 'A3', 'C#4', 'E4', 'C#4', 'A3']),
     'Bm': ('B1', ['B2', 'F#3', 'B3', 'D4', 'B3', 'F#3']), 'G': ('G1', ['G2', 'D3', 'G3', 'B3', 'G3', 'D3']),
     'D/F#': ('F#1', ['F#2', 'D3', 'A3', 'D4', 'A3', 'D3']), 'Em': ('E2', ['E3', 'B3', 'E4', 'G4', 'E4', 'B3']),
-    'A': ('A1', ['A2', 'E3', 'A3', 'C#4', 'A3', 'E3']),
+    'A': ('A1', ['A2', 'E3', 'A3', 'C#4', 'A3', 'E3']), 'F#': ('F#1', ['F#2', 'C#3', 'F#3', 'A#3', 'F#3', 'C#3']),
 }
 NAPPE = {
     'D': ['A3', 'D4', 'F#4'], 'A/C#': ['A3', 'C#4', 'E4'], 'Bm': ['B3', 'D4', 'F#4'], 'G': ['B3', 'D4', 'G4'],
     'D/F#': ['A3', 'D4', 'F#4'], 'Em': ['B3', 'E4', 'G4'], 'A': ['A3', 'C#4', 'E4'],
+    'F#': ['A#3', 'C#4', 'F#4'],
 }
 THEME = [
     ('D', [('A4', 2), ('D5', 1), ('F#5', 3)]), ('A/C#', [('E5', 2), ('F#5', 1), ('E5', 3)]),
@@ -42,9 +48,25 @@ ENVOL = [
 FIN = [('D', [('D5', 6)]), ('D', [])]
 VIDE = [('D', []), ('G', [])]
 
-HARPE, FLUTE, CORDES, GLOCK, BASSE = 0, 1, 2, 3, 4
-PROGRAMMES = {HARPE: 46, FLUTE: 73, CORDES: 49, GLOCK: 9, BASSE: 32}
-PANO = {HARPE: 44, FLUTE: 70, CORDES: 64, GLOCK: 88, BASSE: 60}
+# La gigue : le thème et l'envol en petites notes qui sautillent.
+GIGUE = [
+    ('D', [('D5', 1), ('F#5', 1), ('A5', 1), ('F#5', 2), ('D5', 1)]), ('A/C#', [('E5', 1), ('F#5', 1), ('G5', 1), ('E5', 3)]),
+    ('Bm', [('D5', 1), ('F#5', 1), ('B5', 1), ('A5', 2), ('F#5', 1)]), ('G', [('G5', 1), ('F#5', 1), ('E5', 1), ('D5', 3)]),
+    ('D/F#', [('F#5', 2), ('A5', 1), ('F#5', 2), ('D5', 1)]), ('G', [('B4', 1), ('D5', 1), ('G5', 1), ('B5', 3)]),
+    ('A', [('A5', 1), ('G5', 1), ('F#5', 1), ('E5', 2), ('C#5', 1)]), ('D', [('D5', 6)]),
+]
+ORAGE = [
+    ('Bm', [('F#4', 4), ('G4', 2)]), ('Bm', [('F#4', 6)]), ('G', [('D5', 4), ('C#5', 2)]), ('F#', [('A#4', 6)]),
+    ('Bm', [('B4', 2), ('D5', 1), ('F#5', 3)]), ('Em', [('G5', 4), ('E5', 2)]), ('F#', [('F#5', 4), ('A#4', 2)]), ('Bm', [('B4', 6)]),
+    ('G', [('B4', 2), ('D5', 1), ('G5', 3)]), ('Em', [('E5', 2), ('F#5', 1), ('G5', 3)]), ('F#', [('F#5', 6)]), ('F#', [('E5', 3), ('C#5', 3)]),
+]
+# Pépin, seul : pas d'accord, des respirations (None) ; il s'arrête sans finir sa phrase.
+PEPIN = [('A5', 1), ('B5', 1), ('D6', 3), ('B5', 1), ('A5', 2), ('F#5', 1), ('A5', 3), (None, 2), ('A5', 1), ('B5', 1), ('D6', 2), ('E6', 1), ('F#6', 3),
+         ('E6', 1), ('D6', 1), ('B5', 1), ('A5', 4), (None, 2), ('F#5', 1), ('A5', 1), ('B5', 3), ('A5', 1), ('F#5', 1), ('E5', 1), ('D5', 5)]
+
+HARPE, FLUTE, CORDES, GLOCK, BASSE, TIMBALES, PERCU = 0, 1, 2, 3, 4, 5, 9
+PROGRAMMES = {HARPE: 46, FLUTE: 73, CORDES: 49, GLOCK: 9, BASSE: 32, TIMBALES: 47}
+PANO = {HARPE: 44, FLUTE: 70, CORDES: 64, GLOCK: 88, BASSE: 60, TIMBALES: 64}
 
 
 def morceau(mesures, plein, intro):
@@ -71,6 +93,28 @@ def morceau(mesures, plein, intro):
     return ev
 
 
+def grelots(mesures):
+    """Un tambourin léger sur les deux temps de la gigue, un grelot entre deux."""
+    return [(m * 6 + i, PERCU, k, f, 1) for m in range(mesures) for i, k, f in ((0, 54, 46), (2, 83, 26), (3, 54, 36), (5, 83, 26))]
+
+
+def orage(mesures):
+    """Les timbales : un roulement sourd qui monte toutes les quatre mesures, un coup au début de chacune."""
+    ev = [(m * 6, TIMBALES, n(ACCORDS[a][0]) + 12, 58, 5) for m, (a, _) in enumerate(mesures)]
+    for m in range(3, len(mesures), 4):
+        ev += [(m * 6 + i * 0.25, TIMBALES, n('F#2'), 26 + 2 * i, 0.5) for i in range(24)]
+    return ev
+
+
+def seul(chant):
+    ev, t = [], 0
+    for note, d in chant:
+        if note:
+            ev.append((t, FLUTE, n(note), 74, d * 0.94))
+        t += d
+    return ev
+
+
 def varint(v):
     o = [v & 0x7F]
     while v := v >> 7:
@@ -78,11 +122,11 @@ def varint(v):
     return bytes(o)
 
 
-def midi(ev, mesure_s):
+def midi(ev, mesure_s, autres):
     PPQ = 480                                      # une croche = 240 tics
     noire = int(mesure_s / 3 * 1e6)
     msgs = [(0, b'\xff\x51\x03' + noire.to_bytes(3, 'big'))]
-    for c, p in PROGRAMMES.items():
+    for c, p in {**PROGRAMMES, **autres}.items():
         msgs += [(0, bytes([0xC0 | c, p])), (0, bytes([0xB0 | c, 10, PANO[c]])), (0, bytes([0xB0 | c, 91, 70]))]
     for t, c, note, f, d in ev:
         # Un souffle de main humaine : quelques tics de décalage, toujours les mêmes.
@@ -98,17 +142,25 @@ def midi(ev, mesure_s):
     return b'MThd' + struct.pack('>IHHH', 6, 0, 1, PPQ) + b'MTrk' + struct.pack('>I', len(corps)) + corps
 
 
+# nom : (les notes, la durée d'une mesure en secondes, les instruments qui changent)
 MORCEAUX = {
-    'musique-traversee': (morceau(VIDE + THEME + FIN[1:], False, 0), 2.2),
-    'musique-arrivee': (morceau(VIDE[:1] + THEME + ENVOL + FIN, True, 0), 1.9),
+    'musique-traversee': (morceau(VIDE + THEME + FIN[1:], False, 0), 2.2, {}),
+    'musique-arrivee': (morceau(VIDE[:1] + THEME + ENVOL + FIN, True, 0), 1.9, {}),
+    'musique-soir': (morceau(VIDE[:1] + THEME + FIN, False, 0), 2.7, {FLUTE: 8}),
+    'musique-luge': (morceau(2 * (GIGUE + THEME) + ENVOL + GIGUE + FIN[:1], True, 0) + grelots(44), 1.12, {HARPE: 45, FLUTE: 72, CORDES: 48}),
+    'musique-vol': (morceau(VIDE[:1] + ENVOL + THEME + ENVOL + FIN, True, 0), 1.8, {}),
+    'musique-tempete': (morceau(ORAGE + [('Bm', [('B4', 6)])], True, 0) + orage(ORAGE), 2.0, {HARPE: 45, FLUTE: 71, GLOCK: 14, CORDES: 44}),
+    'flute-pepin': (seul(PEPIN), 1.7, {}),
 }
 
 if __name__ == '__main__':
     vers = Path(sys.argv[1])
     vers.mkdir(parents=True, exist_ok=True)
-    for nom, (ev, mesure) in MORCEAUX.items():
+    for nom, (ev, mesure, autres) in MORCEAUX.items():
+        if len(sys.argv) > 2 and nom not in sys.argv[2:]:
+            continue
         mid, wav = vers / f'{nom}.mid', vers / f'{nom}.wav'
-        mid.write_bytes(midi(ev, mesure))
+        mid.write_bytes(midi(ev, mesure, autres))
         fin = max(t for t, *_ in ev) * mesure / 6 + 5            # le dernier accord s'éteint, puis plus de blanc
         subprocess.run(['fluidsynth', '-ni', '-q', '-g', '0.7', '-r', '44100', '-F', str(wav), BANQUE, str(mid)], check=True)
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(wav), '-t', f'{fin:.2f}',

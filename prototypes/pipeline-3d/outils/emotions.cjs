@@ -15,7 +15,7 @@ const fs = require('fs')
   await p.waitForFunction(() => window.pret, null, { timeout: 180000 })
   for (const d of demandes) {
     let url
-    try { url = await p.evaluate((d) => (d.def ? window.scene(d) : window.image(d)), d) } catch (e) { console.log("ECHEC", d.fichier, e.message.split("\n")[0]); continue }
+    try { url = await p.evaluate((d) => (d.def ? window.sceneEmotion(d) : window.image(d)), d) } catch (e) { console.log("ECHEC", d.fichier, e.message.split("\n")[0]); continue }
     fs.writeFileSync(path.join(dir, `${d.fichier}.${d.def ? 'jpg' : 'png'}`), Buffer.from(url.split(',')[1], 'base64'))
   }
   console.log(demandes.length, 'images')
