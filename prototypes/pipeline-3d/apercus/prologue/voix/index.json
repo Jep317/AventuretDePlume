@@ -6651,5 +6651,93 @@
   "exag": 0.8,
   "cfg": 0.3,
   "emotion": null
+ },
+ "27dfe79d": {
+  "qui": "noisette",
+  "texte": "Avec notre liane ! Assieds-toi et tiens bien !",
+  "fichier": "27dfe79d.mp3",
+  "sim": 1.0,
+  "entendu": "Avec notre liane, assieds-toi et tiens bien !",
+  "duree": 3.2,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "a42123f6": {
+  "qui": "noisette",
+  "texte": "Tu glisses avec nous, ou tu descends à pied ?",
+  "fichier": "a42123f6.mp3",
+  "sim": 0.8,
+  "entendu": "Tu clés ça avec nous, ou tu descends à pied ?  Heu...",
+  "duree": 4.4,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "b6f5f9e0": {
+  "qui": "moka",
+  "texte": "Touche l’image pour tourner comme une toupie !",
+  "fichier": "b6f5f9e0.mp3",
+  "sim": 1.0,
+  "entendu": "touche l'image pour tourner comme une toupie.",
+  "duree": 3.76,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "940e1df5": {
+  "qui": "moka",
+  "texte": "Youhou ! Je vole !",
+  "fichier": "940e1df5.mp3",
+  "sim": 0.29,
+  "entendu": "D'où je vois ?",
+  "duree": 2.28,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "93b1618d": {
+  "qui": "noisette",
+  "texte": "Et hop ! Dans les feuilles !",
+  "fichier": "93b1618d.mp3",
+  "sim": 1.0,
+  "entendu": "Et hop, dans les feuilles.",
+  "duree": 3.68,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "453e24ff": {
+  "qui": "moka",
+  "texte": "Encore ! Encore !",
+  "fichier": "453e24ff.mp3",
+  "sim": 1.0,
+  "entendu": "Encore. Encore.",
+  "duree": 2.28,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "f93de7b1": {
+  "qui": "noisette",
+  "texte": "On recommence, ou on va voir le radeau ?",
+  "fichier": "f93de7b1.mp3",
+  "sim": 0.93,
+  "entendu": "On recommence. On va voir le radeau.",
+  "duree": 4.68,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "a7423c50": {
+  "qui": "moka",
+  "texte": "D’accord, à pied. Le premier en bas a gagné !",
+  "fichier": "a7423c50.mp3",
+  "sim": 1.0,
+  "entendu": "D'accord, à pied. Le premier en bas a gagné.",
+  "duree": 5.32,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
  }
 }
