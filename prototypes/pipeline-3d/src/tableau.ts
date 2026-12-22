@@ -8,6 +8,7 @@
 import { solidesSous } from './solides'
 import { Group, Matrix3, Matrix4, Mesh, Quaternion, Vector3 } from 'three'
 import { chargeur } from './chargeur'
+import { habillerEcharpe } from './echarpe'
 import { remplacerArbre, varier } from './arbres'
 import { Personnage, Piece, type Fiche, type FichePiece, type FicheVolume, type V3 } from './personnage'
 
@@ -188,6 +189,7 @@ export class Tableau {
       T.persos.set(d.id, p)
       T.placer(d.id, 0)
     }
+    habillerEcharpe(T.persos.values())
     // Ce que les queues évitent (Personnage.rangerQueue) : les solides des meubles et du décor, lus une fois montés,
     // gardés seulement s'ils sont près du personnage (2 m).
     let solides: ReturnType<typeof solidesSous> | undefined

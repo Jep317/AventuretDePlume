@@ -28,7 +28,7 @@ export interface Zone { centre: [number, number, number]; taille: [number, numbe
  * Plume s'en va, du lieu où elle attend jusqu'à la sortie (le dernier point est hors de l'image ou sur le seuil).
  * `picto` : un petit signe au-dessus de la zone, seulement quand il faut distinguer deux choix au même endroit.
  */
-export interface Touchable { vers: string; zones?: Zone[]; objets?: string[]; chemin?: [number, number][]; picto?: string }
+export interface Touchable { vers: string; zones?: Zone[]; objets?: string[]; chemin?: [number, number][]; picto?: string; devant?: boolean }
 
 /** Un lieu tel que la tournée le montre. */
 export interface DeclLieu {
@@ -342,7 +342,8 @@ export class Navigation {
   /**
    * Ce que touche le rayon. Sous le doigt, la plus PETITE chose gagne (une boîte aux lettres posée sur le chemin
    * qui ramène à la place : on veut la boîte) ; à taille égale, la plus proche. Né dans la page du village (lot H),
-   * commun depuis la tournée jouable (lot J).
+   * commun depuis la tournée jouable (lot J). Une chose `devant` gagne toujours : une personne derrière sa boîte aux
+   * lettres, qu'on touche pour lui parler (lot JA0).
    */
   toucher(rayon: Raycaster): Touchable | null {
     let mieux: { v: number; d: number; t: Touchable } | null = null
@@ -352,7 +353,7 @@ export class Navigation {
       const z = h.object as Mesh
       z.geometry.computeBoundingBox()
       const t = z.geometry.boundingBox!.getSize(new Vector3()).multiply(z.getWorldScale(new Vector3()))
-      const v = Math.max(t.x, 0.05) * Math.max(t.y, 0.05) * Math.max(t.z, 0.05)
+      const v = c.t.devant ? 0 : Math.max(t.x, 0.05) * Math.max(t.y, 0.05) * Math.max(t.z, 0.05)
       if (!mieux || v < mieux.v - 1e-6 || (Math.abs(v - mieux.v) <= 1e-6 && h.distance < mieux.d)) mieux = { v, d: h.distance, t: c.t }
     }
     return mieux?.t ?? null
@@ -389,16 +390,20 @@ export class Navigation {
   /** Le milieu d'une chose touchable, dans le monde (pour le robot). */
   milieu(vers: string): Vector3 | null {
     const c = this.cibles.find((x) => x.t.vers === vers)
-    const z = c?.zones[0]
-    if (!z) return null
+    return c ? this.centre(c.zones[0]) ?? null : null
+  }
+  private centre(z: Mesh | undefined): Vector3 | undefined {
+    if (!z) return undefined
     z.geometry.computeBoundingBox()
     return z.localToWorld(z.geometry.boundingBox!.getCenter(new Vector3()))
   }
 
   /** Le point de l'écran (pixels) où toucher une chose, s'il est dans l'écran. */
   ecran(vers: string, camera: Camera, canvas: HTMLCanvasElement): { x: number; y: number } | null {
-    const p = this.milieu(vers)?.project(camera)
-    if (!p || Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null
+    // Un même lieu peut se toucher par plusieurs choses (un sentier, une balançoire) : la première qui est dans l'écran.
+    const dedans = (p: Vector3 | undefined) => !!p && Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1 && p.z <= 1
+    const p = this.cibles.filter((c) => c.t.vers === vers).map((c) => this.centre(c.zones[0])?.project(camera)).find(dedans)
+    if (!p) return null
     const r = canvas.getBoundingClientRect()
     return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height }
   }

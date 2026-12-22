@@ -2351,5 +2351,16 @@
   "qui": "plume",
   "texte": "Firmin nage là, tout près. Il veut bien me porter !",
   "emotion": null
+ },
+ {
+  "qui": "plume",
+  "texte": "Ma sacoche est trop lourde pour voler au-dessus de l’eau.",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "déçue"
+  },
+  "exag": 0.64,
+  "cfg": 0.54
  }
 ]

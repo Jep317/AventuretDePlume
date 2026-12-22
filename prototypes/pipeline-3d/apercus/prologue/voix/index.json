@@ -3410,5 +3410,20 @@
   "exag": 0.6,
   "cfg": 0.4,
   "emotion": null
+ },
+ "c2c11131": {
+  "qui": "plume",
+  "texte": "Ma sacoche est trop lourde pour voler au-dessus de l’eau.",
+  "fichier": "c2c11131.mp3",
+  "sim": 0.96,
+  "entendu": "Ma sacoche est trop lourde pour voler au-dessus de l'eau.  J.",
+  "duree": 2.3,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "déçue"
+  }
  }
 }

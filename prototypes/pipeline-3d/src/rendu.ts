@@ -103,6 +103,9 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
 
   async function image(url: string): Promise<Texture> {
     const img = new Image()
+    // L'hébergeur du lien ★ (githack) renvoie les images vers une autre adresse : sans cette demande, le navigateur
+    // les lit mais refuse de les donner à la carte graphique, et la peau reste NOIRE (22/12, traversée en bateau).
+    if (!url.startsWith('data:')) img.crossOrigin = 'anonymous'
     img.src = url
     await img.decode()
     const t = new Texture(img)

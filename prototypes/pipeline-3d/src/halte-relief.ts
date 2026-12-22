@@ -152,3 +152,12 @@ export function teinte(x: number, y: number, z: number, p: number, b: number): C
   }
   return lointain(k, Math.hypot(x, z - 10))
 }
+
+/** Le quai de la halte, et le sol où Plume pose les pieds (le quai, sa rampe à l'est, sinon le terrain) : commun à la
+ *  rive est et au lendemain de la tempête. */
+export const QUAI = { x0: -5, x1: 1, z0: -2.6, z1: -1.0, y: 0.32 }
+export function solDeLaHalte(x: number, z: number): number {
+  if (x >= QUAI.x0 && x <= QUAI.x1 && z >= QUAI.z0 && z <= QUAI.z1) return QUAI.y
+  if (x > QUAI.x1 && x < 2.2 && z > -2.2 && z < -1.3) return QUAI.y * (1 - (x - QUAI.x1) / 1.2) + Math.max(0, hauteur(x, z)) * ((x - QUAI.x1) / 1.2)
+  return hauteur(x, z)
+}
