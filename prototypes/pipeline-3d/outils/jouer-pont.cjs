@@ -53,12 +53,14 @@ fs.mkdirSync(dossier, { recursive: true })
   const p = await ctx.newPage()
   await require('./sonde.cjs')(p, 'pont')
   const fautes = []
+  // Servie comme sur le lien : depuis un fichier, la page ne peut pas lire l'index du vestiaire (la casquette).
+  const srv = require('./serveur.cjs').servir(path.resolve(__dirname, '../dist-pont'))
   p.on('pageerror', (e) => fautes.push(String(e)))
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
   const voieDemandee = val('--voie', 'A')
   if (voieDemandee.startsWith('TR')) poserLeTrain('dist-pont')
   const apres = { TS: '&apres-tempete', TP: '&apres-tempete=plan', C: '&corde', CL: '&sans-corde', F: '&firmin' }[voieDemandee] ?? ''
-  await p.goto('file://' + path.resolve(__dirname, '../dist-pont/pont.html') + '#vite=' + val('--vite', '6') + '&muet' + apres, { timeout: 300000 })
+  await p.goto(srv.base + 'pont.html#vite=' + val('--vite', '6') + '&muet' + apres, { timeout: 300000 })
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.pont.etat())
