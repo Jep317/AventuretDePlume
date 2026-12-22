@@ -5614,5 +5614,141 @@
   "lot": "/tmp/l6.json",
   "exag": 0.83,
   "cfg": 0.53
+ },
+ {
+  "qui": "plume",
+  "texte": "Qu’est-ce qui est tombé ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.69,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Le pont est tombé… Viens, on va voir !",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "inquiète"
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "barnabe",
+  "texte": "De l’encre violette. De grosses lettres. Hmpf. Qui écrit comme ça, sur l’île ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "bougon"
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.53,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Chut ! Tu entends ? Ça vient de dessous !",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "à voix basse"
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "barnabe",
+  "texte": "Sous le plancher ? Il n’y a rien, sous le plancher.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "bougon"
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.55,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Demain, toi et moi, on mène l’enquête !",
+  "emotion": {
+   "nom": "determination",
+   "force": 3
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.74,
+  "cfg": 0.51
+ },
+ {
+  "qui": "plume",
+  "texte": "Quelle première journée ! On fait une belle équipe, toi et moi.",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "Quelle nuit ! Toute l’île a travaillé ensemble.",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "J’ai vu la Grande Lanterne de tout près ! Quelle belle journée !",
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.95,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "Regarde ! Des gemmes, pour toi !",
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.95,
+  "cfg": 0.45
+ },
+ {
+  "qui": "plume",
+  "texte": "La casquette de Barnabé ! Elle t’attend aussi dans le vestiaire.",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "J’ouvre le carnet de la fête. Qu’est-ce qu’on a trouvé, aujourd’hui ?",
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  },
+  "lot": "/tmp/l7.json",
+  "exag": 0.69,
+  "cfg": 0.52
  }
 ]

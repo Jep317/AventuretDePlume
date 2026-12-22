@@ -4844,5 +4844,191 @@
   "exag": 0.59,
   "cfg": 0.55,
   "emotion": null
+ },
+ "a2b8ad8d": {
+  "qui": "plume",
+  "texte": "Assieds-toi et repose tes pattes.",
+  "fichier": "a2b8ad8d.mp3",
+  "sim": 0.83,
+  "entendu": "Assieds-toi et repose tes tâtes.",
+  "duree": 2.16,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "c107521d": {
+  "qui": "plume",
+  "texte": "Où peut-on s’asseoir ?",
+  "fichier": "c107521d.mp3",
+  "sim": 0.8,
+  "entendu": "Où peut-on s'assoir ?",
+  "duree": 1.32,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "de4c84fd": {
+  "qui": "plume",
+  "texte": "Ne touche pas les miroirs avec tes doigts.",
+  "fichier": "de4c84fd.mp3",
+  "sim": 1.0,
+  "entendu": "Ne touche pas les miroirs avec tes doigts.",
+  "duree": 1.96,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "eb4a2bbf": {
+  "qui": "plume",
+  "texte": "Où sont les grands miroirs ?",
+  "fichier": "eb4a2bbf.mp3",
+  "sim": 0.83,
+  "entendu": "Où sont les grands miroirs ?  D'accord.",
+  "duree": 3.36,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "8cf4e914": {
+  "qui": "plume",
+  "texte": "Regarde les étoiles avec un seul œil.",
+  "fichier": "8cf4e914.mp3",
+  "sim": 0.71,
+  "entendu": "Regarde les étoiles avec un soleil, mais...",
+  "duree": 3.6,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "6831cf32": {
+  "qui": "plume",
+  "texte": "Avec quoi regarde-t-on les étoiles ?",
+  "fichier": "6831cf32.mp3",
+  "sim": 0.77,
+  "entendu": "Avec quoi regardent-on les étoiles ?",
+  "duree": 2.04,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "9f02243e": {
+  "qui": "plume",
+  "texte": "Attention, l’escalier descend !",
+  "fichier": "9f02243e.mp3",
+  "sim": 1.0,
+  "entendu": "Attention, l'escalier descend.",
+  "duree": 3.52,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "dd851768": {
+  "qui": "plume",
+  "texte": "Par où descend-on ?",
+  "fichier": "dd851768.mp3",
+  "sim": 1.0,
+  "entendu": "Par où descend-on ?",
+  "duree": 4.08,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "5e6bf0be": {
+  "qui": "gisele",
+  "texte": "Ça ne presse pas. Mes brebis, elles, ne savent pas lire.",
+  "fichier": "5e6bf0be.mp3",
+  "sim": 1.0,
+  "entendu": "Ça ne presse pas, mes brebis, elles ne savent pas lire.",
+  "duree": 5.06,
+  "exag": 0.51,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "bb0f583d": {
+  "qui": "gisele",
+  "texte": "Chevrette a mélangé toutes mes pancartes ! Plus personne ne s’y retrouve.",
+  "fichier": "bb0f583d.mp3",
+  "sim": 0.88,
+  "entendu": "Chœuvrette a mélangé toutes mes pancartes, plus personne ne s'y retrouve.",
+  "duree": 5.62,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "b5ce56c5": {
+  "qui": "gisele",
+  "texte": "Tu les lis et tu les remets à leur place ?",
+  "fichier": "b5ce56c5.mp3",
+  "sim": 1.0,
+  "entendu": "Tu les lis et tu les remets à leur place.",
+  "duree": 2.46,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "a9c22bac": {
+  "qui": "plume",
+  "texte": "On remet ces pancartes à leur place ?",
+  "fichier": "a9c22bac.mp3",
+  "sim": 0.86,
+  "entendu": "On remet ses pancartes à leur place.",
+  "duree": 3.04,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "312c89a8": {
+  "qui": "plume",
+  "texte": "Je lis les pancartes. J’en touche deux, et elles changent de place.",
+  "fichier": "312c89a8.mp3",
+  "sim": 0.85,
+  "entendu": "Je lis les pancartes. J'en touche deux et elle change de place.",
+  "duree": 3.6,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "87633eeb": {
+  "qui": "gisele",
+  "texte": "Mes pancartes sont toujours mélangées. On les range ?",
+  "fichier": "87633eeb.mp3",
+  "sim": 1.0,
+  "entendu": "Mes pancartes sont toujours mélangées. On les range ?",
+  "duree": 3.34,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d756e00f": {
+  "qui": "chevrette",
+  "texte": "Hi hi ! C’était moi ! Je vais recommencer ailleurs !",
+  "fichier": "d756e00f.mp3",
+  "sim": 1.0,
+  "entendu": "Hi hi, c'était moi. Je vais recommencer ailleurs.",
+  "duree": 3.36,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
  }
 }
