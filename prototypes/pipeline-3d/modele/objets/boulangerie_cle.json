@@ -1,0 +1,1 @@
+{"id":"boulangerie_cle","nom":"Enseigne en forme de clé","genre":"objet","images":{"":"boulangerie_cle.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":150,"triangles":276,"os":0,"image":[64,64],"formes":7,"blender":"5.3.1","glb":17516,"png":419,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.519}}

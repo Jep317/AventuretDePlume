@@ -11,6 +11,10 @@
 //   - duree     : la durée de la farce (défaut : celle de l'anim) ; rejouable (défaut vrai) : false = une seule fois ;
 //   - son       : un petit bruit (SONS), false pour aucun (défaut : celui de l'anim) ;
 //   - r         : les réglages de l'anim (hauteur, amplitude…), chacun avec sa valeur par défaut ;
+//   - sol       : l'id (ou le nom d'objet) d'une grande cible utile SUR laquelle la farce est posée (la jetée entière,
+//                 qu'on touche depuis le quai pour aller au bout du quai) : là, l'utile prend le toucher d'abord
+//                 (navigation cherchée avant la farce) et la farce ne lui vole rien ; le contrôle des 30 cm ne la
+//                 mesure pas à cette cible-là, seulement si le pied de la farce est bien dessus (lot F1) ;
 //   - pres      : seulement si la farce est à moins de 30 cm d'une cible utile ET qu'on ne peut pas la déplacer
 //                 (objet déjà là avant la règle) : la raison, et le robot qui prouve que l'utile garde son toucher.
 //
@@ -41,6 +45,7 @@ export interface DeclFarce {
   son?: Son | false
   r?: Record<string, number>
   pres?: string
+  sol?: string
 }
 
 /** Les farces d'un fichier de décor (vide s'il n'en dit pas). */
@@ -146,8 +151,9 @@ export interface Anim {
 }
 
 // Les effets : des gouttes (ou de la farine) qui jaillissent, un rond sur l'eau qui s'élargit.
-interface Jet { m: Mesh[]; dir: Vector3[]; rond: Mesh | null }
-function jet(f: Vive, n: number, couleur: string, rayon: number, rond: boolean): Jet {
+export interface Jet { m: Mesh[]; dir: Vector3[]; rond: Mesh | null }
+/** Un jet de `n` gouttes (ou de farine) de couleur `couleur`, et un rond sur l'eau si `rond` : caché jusqu'à `jaillir`. */
+export function jet(f: Vive, n: number, couleur: string, rayon: number, rond: boolean): Jet {
   const mat = new MeshBasicMaterial({ color: couleur, transparent: true, depthWrite: false, opacity: 0 })
   const m = Array.from({ length: n }, () => { const x = new Mesh(new SphereGeometry(rayon, 6, 4), mat); x.visible = false; f.ou.add(x); return x })
   const dir = m.map((_, i) => { const a = (i / n) * Math.PI * 2 * 2.618; return new Vector3(Math.cos(a) * (0.4 + (i % 3) * 0.2), 1, Math.sin(a) * (0.4 + (i % 4) * 0.15)) })
@@ -161,7 +167,7 @@ function jet(f: Vive, n: number, couleur: string, rayon: number, rond: boolean):
   return { m, dir, rond: r }
 }
 /** Montre un jet `w` secondes après son départ, en `p` (repère du lieu), de taille `s`. */
-function jaillir(j: Jet, p: Vector3, w: number, s = 1): void {
+export function jaillir(j: Jet, p: Vector3, w: number, s = 1): void {
   const on = w >= 0 && w < 0.9
   const mat = j.m[0].material as MeshBasicMaterial
   mat.opacity = on ? 0.9 * (1 - w / 0.9) : 0
@@ -430,6 +436,45 @@ export const ANIMS: Record<string, Anim> = {
       for (let i = 0; i < n; i++) { c += 0.5 ** i; const ti = (c / tot) * dur; jaillir(jets[i], b.p.clone().addScaledVector(av, (c / tot) * loin).setY(b.p.y + eau), u - ti, 0.6) }
     },
   },
+  /** Filer de côté (le crabe du casier, celui de la jetée) : trotte le long de son x de `loin` m en se dandinant,
+   *  s'arrête, lève ses pinces, et revient. r : loin (0,4 m). */
+  filer: {
+    duree: 3.2, son: 'tic',
+    image(f, u) {
+      const o = f.o
+      if (!o) return
+      if (u >= 3.2) return f.poser(o)
+      const loin = f.r('loin', 0.4)
+      const x = u < 0.9 ? loin * lisse(u / 0.9) : u < 2.1 ? loin : loin * (1 - lisse((u - 2.1) / 0.9))
+      const trotte = u < 0.9 || u > 2.1 ? 1 : 0
+      const hop = u > 1.2 && u < 1.8 ? 0.02 * Math.abs(Math.sin((u - 1.2) * Math.PI * 3)) : 0
+      const d = new Vector3(x, 0.01 * trotte * Math.abs(Math.sin(u * 30)) + hop, 0).applyQuaternion(f.base(o).q)
+      f.poser(o, d, q(Z, trotte * 0.12 * Math.sin(u * 30)))
+    },
+  },
+  /** Clignoter (un réverbère, une lanterne) : la lumière s'allume, hésite, clignote, brille un instant puis s'éteint.
+   *  Une lueur (une boule qui s'ajoute à la lumière) à `haut` m au-dessus de l'origine de l'objet, cachée au repos :
+   *  rien ne brille tant qu'on n'a pas touché. r : haut (1,39 m : la lanterne du réverbère du quai), rayon (0,12 m). */
+  clignoter: {
+    duree: 2.4, son: 'tic',
+    monter(f) {
+      const o = f.o
+      if (!o) return
+      const mat = new MeshBasicMaterial({ color: '#FFD978', transparent: true, depthWrite: false, opacity: 0, blending: AdditiveBlending })
+      const lueurs = [1, 2.2].map((k) => { const m = new Mesh(new SphereGeometry(f.r('rayon', 0.12) * k, 12, 8), k > 1 ? mat.clone() : mat); m.position.set(0, f.r('haut', 1.39), 0); m.visible = false; o.racine.add(m); return m })
+      f.etat.lueurs = lueurs
+    },
+    image(f, u) {
+      const lueurs = f.etat.lueurs as Mesh[] | undefined
+      if (!lueurs) return
+      // Allumé, éteint, allumé, éteint, puis allumé franchement, et ça s'éteint doucement.
+      const marches = [0.12, 0.22, 0.32, 0.5, 0.58]
+      const k = marches.findIndex((m) => u < m)
+      const on = u >= 2.4 ? 0 : k === -1 ? 1 - lisse((u - 1.6) / 0.8) : k % 2 === 0 ? 1 : 0.15
+      lueurs.forEach((m, i) => { m.visible = on > 0.01; (m.material as MeshBasicMaterial).opacity = on * (i ? 0.25 : 0.7) })
+    },
+  },
+
 }
 
 // ─── Monter les farces d'un lieu ────────────────────────────────────────────────────────────────────────────────

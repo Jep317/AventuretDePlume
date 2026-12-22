@@ -6,6 +6,7 @@
 const { chromium } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
+const { toucherLesFarces } = require('./farces-robot.cjs')
 
 const args = process.argv.slice(2)
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
@@ -31,6 +32,9 @@ fs.mkdirSync(dossier, { recursive: true })
     await p.mouse.click(o.x, o.y)
   }
   const bilan = []
+  // Les farces de la poste (lot F1) : ouvertes seulement quand rien ne se passe (avant la sacoche, entre deux répliques).
+  const ouvertes = await p.waitForFunction(() => window.tri.farces().ouvertes, null, { timeout: 30000 }).then(() => true, () => false)
+  bilan.push(ouvertes ? await toucherLesFarces(p, 'tri', { minimum: 2, lieu: 'poste' }) : 'farces de la poste : fermées 30 s d\'affilée au début du tri (la sacoche, puis les cases : un geste guidé, un défi), comme voulu')
   // La sacoche : tendue, touchée, prise, portée.
   const e0 = await p.evaluate(() => window.tri.etat())
   if (e0.moment !== 'la-sacoche') throw new Error(`la page commence à « ${e0.moment} », pas à la sacoche`)

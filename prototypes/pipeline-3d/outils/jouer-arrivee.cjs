@@ -8,6 +8,7 @@
 const { chromium } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
+const { toucherLesFarces } = require('./farces-robot.cjs')
 
 const args = process.argv.slice(2)
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
@@ -73,6 +74,10 @@ fs.mkdirSync(dossier, { recursive: true })
   if (ouverts.join() !== 'village.place') throw new Error(`au quai, ce qui se touche : ${ouverts.join(', ')} (attendu : le chemin de la poste)`)
   await p.waitForTimeout(2500)
   await capture('chemin-de-la-poste')
+  // Les farces du quai (lot F1) : quand plus personne ne parle, chacune se touche, part, et ne déplace rien d'utile.
+  await p.waitForFunction(() => window.arrivee.farces().ouvertes, null, { timeout: 60000 })
+  bilan.push(await toucherLesFarces(p, 'arrivee', { capture, minimum: 1, lieu: 'quai' }))
+  await p.waitForTimeout(4000)
   const ou = await p.evaluate(() => window.arrivee.ecran('village.place'))
   if (!ou) throw new Error("le chemin de la poste n'est pas dans l'image")
   // Rien ne brille au repos ; à la souris, le survol éclaire et met la main.

@@ -12,12 +12,13 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { Box3, Group, Vector3 } from 'three'
 import { ajouter, lire, placer, sorties } from '../src/decor'
 import { ANIMS, ECART_UTILE, lireFarces, monterFarces, UTILES } from '../src/farces'
+import { ANIMS_PORT } from '../src/port-farces'
 import type { DeclLieu } from '../src/navigation'
 import { Tableau, type DefTableau, type Objet } from '../src/tableau'
 import { disque, racine } from './ressources'
 
 // Les animations propres à un lieu (elles sont dans le code de sa page) : leur nom suffit ici.
-const PROPRES: Record<string, string[]> = { 'grenier.decor.json': ['araignee', 'chauve-souris', 'toupie', 'cubes'] }
+const PROPRES: Record<string, string[]> = { 'grenier.decor.json': ['araignee', 'chauve-souris', 'toupie', 'cubes'], 'quai.decor.json': Object.keys(ANIMS_PORT) }
 
 const lireJson = (p: string) => JSON.parse(readFileSync(racine(p), 'utf8'))
 const cleDe = (lieu: string) => (lieu.startsWith('port.') ? 'quai' : lieu.slice(lieu.indexOf('.') + 1).replace('rue-de-mirabou', 'rue'))
@@ -76,8 +77,13 @@ for (const f of fichiers) {
   const toleres: string[] = []
   for (const [fa, u, d] of farces.tropPres(utiles)) {
     const x = `« ${fa} » à ${Math.round(d * 100)} cm de « ${u} » (il faut ${ECART_UTILE * 100} cm)`
-    const pres = decl.find((y) => y.id === fa)?.pres
-    if (pres) toleres.push(`${x} : toléré, ${pres}`)
+    const dfa = decl.find((y) => y.id === fa)
+    const pres = dfa?.pres
+    // Posée sur une grande cible utile (« sol ») : son pied doit être dessus ; l'utile y prend le toucher d'abord.
+    const sur = dfa?.sol && (u === dfa.sol || u.endsWith(`(${dfa.sol})`)) ? utiles.find((y) => y.nom === u) : undefined
+    const pied = sur ? M(dfa!.bouge ?? dfa!.id)?.racine.getWorldPosition(new Vector3()) : undefined
+    if (sur && pied && sur.boite.clone().expandByScalar(0.05).containsPoint(pied)) toleres.push(`${x} : posée sur « ${dfa!.sol} » (sol)`)
+    else if (pres) toleres.push(`${x} : toléré, ${pres}`)
     else fautes.push(x)
   }
   console.log(`${f} : ${farces.noms.length} farces (${farces.noms.join(', ')}), ${utiles.length} cibles utiles — ${fautes.length ? 'À REPRENDRE' : 'propre'}${toleres.length ? ` (${toleres.length} écarts tolérés)` : ''}`)

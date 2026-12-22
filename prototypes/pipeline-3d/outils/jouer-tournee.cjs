@@ -83,7 +83,8 @@ const TOUR = [
     // puis la navigation marche toujours (le pas suivant du tour).
     if (!farcesVues.has(e.lieu) && (await p.evaluate(() => window.tournee.farces().noms.length))) {
       farcesVues.add(e.lieu)
-      bilan.push(await toucherLesFarces(p, 'tournee', { mobile, capture, lieu: e.lieu.split('.')[1] }))
+      // Le ponton partage le décor du quai (lot F1) : ses farces sont hors de son plan, aucune n'y est attendue.
+      bilan.push(await toucherLesFarces(p, 'tournee', { mobile, capture, lieu: e.lieu.split('.')[1], minimum: e.lieu === 'port.ponton' ? 0 : 1 }))
       await p.waitForTimeout(1500)
     }
   }

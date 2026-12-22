@@ -45,6 +45,7 @@ import { Personnage, Piece, type FichePiece } from './personnage'
 import { Sautiller, VIF, Vivant, vivre } from './vie'
 import { Masque } from './masque'
 import { farcesOuvertes, lireFarces, monterFarces, UTILES, type Farces } from './farces'
+import { ANIMS_PORT } from './port-farces'
 import { Voix } from './voix'
 import { PassageMargot } from './passage-margot'
 import { remplirSacoche } from './sacoche'
@@ -162,8 +163,8 @@ const parNom = (T: Tableau, poses: Pose[]) => (nom: string): ObjetLieu | undefin
   const o = T.meubles.get(nom) ?? T.objets.get(nom) ?? poses.find((p) => p.d.objet === nom)?.o
   return o && { racine: o.racine, zones: o.fiche.zones, places: o.fiche.places }
 }
-/** Les farces d'un lieu (lot F0) : celles que déclare son fichier de décor, montées dans son groupe. */
-const farcesDe = (T: Tableau, g: Group, fichier: unknown) => monterFarces((id) => T.meubles.get(id) ?? T.objets.get(id), g, lireFarces(fichier))
+/** Les farces d'un lieu (lot F0) : celles que déclare son fichier de décor, montées dans son groupe (et celles propres au port, lot F1). */
+const farcesDe = (T: Tableau, g: Group, fichier: unknown) => monterFarces((id) => T.meubles.get(id) ?? T.objets.get(id), g, lireFarces(fichier), { anims: ANIMS_PORT })
 /** Les habitants du lieu (ceux qui sont fabriqués), à leur place. */
 const habitants = (cle: string) => (HABITANTS[cle] ?? []).filter((h) => fabrique(h.id)).map((h) => ({ ...h, modele: h.id }))
 /** Ce que chacun fait de lui-même, de temps en temps (vie.ts) : Milo ne tient pas en place, Hector est posé. */
@@ -979,7 +980,8 @@ window.tournee = {
   regarder: (px: number, py: number, pz: number, tx: number, ty: number, tz: number) => { R.camera.position.set(px, py, pz); R.camera.lookAt(tx, ty, tz); R.camera.updateMatrixWorld(); R.renderer.render(R.monde, R.camera) },
   /** Les farces du lieu (lot F0) : leurs noms, celles qui ont été jouées, où toucher chacune à l'écran. */
   farces: () => ({ noms: [...(decor?.farces.noms ?? [])], jouees: decor?.farces.jouees() ?? [], ouvertes: farcesLibres() }),
-  ouFarce: (nom: string) => { const m = decor?.farces.milieu(nom); if (!m) return null; const p = m.project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
+  // Hors de l'écran, ou là où ce qui est utile prend le doigt d'abord (une farce vue derrière un chemin) : null.
+  ouFarce: (nom: string) => { const m = decor?.farces.milieu(nom); if (!m) return null; const p = m.project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; rayon.setFromCamera(new Vector2(p.x, p.y), R.camera); if (nav.toucher(rayon)) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
   /** Les objets utiles du lieu (UTILES : lettres, boîtes, poteau…) et leur place, pour vérifier qu'une farce n'en déplace aucun. */
   poses: () => Object.fromEntries([...(decor?.T.meubles ?? []), ...(decor?.T.objets ?? [])].filter(([id]) => UTILES.test(id)).map(([id, o]) => { const p = o.racine.getWorldPosition(new Vector3()); return [id, [p.x, p.y, p.z].map((v) => Math.round(v * 1000) / 1000).join(',')] })),
   ouEst: (nom: string) => { const o = decor?.objet(nom)?.racine; if (!o) return null; const p = o.getWorldPosition(new Vector3()); return { x: p.x, y: p.y, z: p.z, parent: o.parent?.name ?? o.parent?.type, visible: o.visible } },

@@ -2074,3 +2074,37 @@ marrante ». Le grenier (21/12) puis l'aire de jeux de la rue : deuxième fois, 
 - **Vérifié sans rien changer à l'écran** : grenier (8 farces × 5 instants) et rue (repos, 3 instants) identiques au
   pixel près avant et après le passage au commun.
 
+
+### Les farces du port et de la poste (lot F1, 22/12)
+
+Sur F0, sans toucher au moteur des farces : des objets AJOUTÉS (`atelier/objets/_farces_port.py`, un fichier par objet),
+des farces DÉCLARÉES dans `scene/{poste,quai,boulangerie}.decor.json`. Petit bruit, rien à gagner, à découvrir au doigt.
+- **Poste** (5) : `coucou` (horloge à coucou au mur du fond, l'oiseau sort : `trou`), `globe` (`tourner`), `bottes`
+  (`sautiller`), `boule` (une boule de papier sur la corbeille : `culbute`), `coccinelle` (sur une feuille de la plante :
+  `envoler`). L'oiseau du coucou dit `etats: ["farce"]` : une page qui choisit l'état du lieu (la nuit, `qg.ts`) le cache,
+  sinon il resterait sorti, figé (au repos, c'est la farce qui le cache).
+- **Quai** (2) : `crabe` (sous le banc : `filer`), `poisson` (sur le panier : `culbute`). **Bout du quai** (5) : `crabe.jetee`
+  (`filer`), `canne` (la pêche à la botte : `peche`), `mouette` (plane, pique dans l'eau, remonte : `piquer`), `bouee.bout`
+  (`tourner`), `reverbere.bout` (`clignoter`). **Boulangerie** (5) : `store` de la maison rose (`balancer` vif, son `toc`),
+  `enseigne` (clé dorée de la maison bleue sous sa potence : `balancer`), `sac` (`nuage`), `baguette` (roule de l'étal sur
+  les sacs : `glisser`), `reverbere` (`clignoter`).
+- **Deux anims communes de plus** (`src/farces.ts`, deuxième usage dans ce lot) : `filer` (deux crabes), `clignoter`
+  (deux réverbères ; une lueur ajoutée, cachée au repos : rien ne brille tant qu'on n'a pas touché). `jet`/`jaillir`
+  (les éclaboussures) sont exportés pour les anims propres. **Propres au port** (une seule fois) : `src/port-farces.ts`
+  (`peche` : la canne plie, se relève, le fil se raccourcit, la botte pend puis retombe ; `piquer`), passées par
+  `tournee.ts` et `arrivee.ts` (`{ anims: ANIMS_PORT }`) et connues du contrôle (`outils/farces.ts`, PROPRES).
+- **Nouveau champ `sol`** (une farce posée SUR une grande cible utile : la jetée entière, qu'on touche depuis le quai
+  pour aller au bout du quai) : l'utile prend le toucher d'abord, la farce ne lui vole rien ; le contrôle des 30 cm ne la
+  mesure pas à cette cible si son pied est bien dessus. Sans lui, aucune farce possible au bout du quai.
+- **Le robot ne touche que ce que l'enfant peut toucher** : `ouFarce` rend null si la navigation prend ce point de l'écran
+  (une farce vue derrière un chemin : le crabe du casier, vu du bout du quai, était derrière la zone qui ramène au quai ;
+  un doigt y va au quai, comme voulu). Le ponton partage le décor du quai : aucune farce n'y est attendue (minimum 0).
+- **Écartés à l'image ou par la règle** : le réverbère du quai (à 6 cm du bras « port » du poteau, déjà là), la barque
+  (cachée sous le bord du quai : un doigt sur la bitte l'aurait fait tanguer sans qu'on la voie), le crabe sur le casier
+  (derrière la jetée vue du quai). Le store et l'enseigne de la boulangerie font partie de la façade (`boulangerie.py`,
+  aussi la nuit) : on n'a pas découpé la façade ; un store et une enseigne ont été ajoutés aux maisons voisines.
+- **Pages branchées** : `arrivee.ts` (au quai seulement : ni en mer, ni réplique, ni lettre à lire, ni geste, ni départ,
+  ni noir ; robot `jouer-arrivee.cjs` : crabe et poisson), `tri.ts` (fermées pendant la sacoche, les cases et la fin : le
+  tri est un défi ; le robot `jouer-tri.cjs` vérifie qu'elles restent fermées). `tournee.ts` l'était depuis F0.
+- **Ce qui a coûté** : placer à 30 cm dans des lieux pleins (le poteau du quai, la porte de la poste) ; voir depuis la
+  caméra ce qui est vraiment touchable (une farce cachée ou derrière un chemin).

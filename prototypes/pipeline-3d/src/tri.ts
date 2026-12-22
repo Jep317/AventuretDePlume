@@ -28,6 +28,7 @@ import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { Camera, type Vue } from './camera'
 import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, placer as placerDecor } from './decor'
+import { farcesOuvertes, lireFarces, monterFarces, UTILES } from './farces'
 import { DonnerGlisser, T as TEMPS } from './donner'
 import { plaque } from './etiquette'
 import { octets, rendu } from './rendu'
@@ -48,7 +49,8 @@ const FICHES = import.meta.glob(['../modele/barnabe/barnabe.json', '../modele/pl
 const DEF0 = structuredClone((await import('../scene/tri.json')).default) as unknown as DefTableau
 const DEF_SACOCHE = (await import('../scene/sacoche.json')).default as unknown as DefTableau
 DEF0.objets.push(DEF_SACOCHE.objets.find((o) => o.id === DEF_SACOCHE.geste!.objet)!)
-const DECOR = lireDecor((await import('../scene/poste.decor.json')).default)
+const DECOR_JSON = (await import('../scene/poste.decor.json')).default
+const DECOR = lireDecor(DECOR_JSON)
 const DEF = ajouterDecor(DEF0, DECOR)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
@@ -73,6 +75,9 @@ const canvas = $<HTMLCanvasElement>('#vue')
 const R = rendu(canvas)
 const T = await Tableau.monter(DEF, res)
 const decors = placerDecor(T, DECOR)
+// Les farces de la poste (lot F1, src/farces.ts) : le coucou, le globe, les bottes… pour le plaisir, seulement quand rien
+// d'autre ne se passe (le tri est un défi : ni pendant la sacoche ni pendant les cases, ni pendant une réplique ou un geste).
+const farces = monterFarces((id) => T.meubles.get(id) ?? T.objets.get(id), R.monde, lireFarces(DECOR_JSON))
 await R.habiller(T, (c) => PNG['../modele/' + c])
 const casier = T.meubles.get(DEF.geste!.dans!)!
 const lettre = T.objets.get(DEF.geste!.objet)!
@@ -664,10 +669,22 @@ function fondu(vers: number): Promise<void> {
 const rayon = new Raycaster()
 let appui: { x: number; y: number } | null = null
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
-canvas.addEventListener('pointerup', (e) => {
-  if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8 || !pret || !touche) return
+const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: etape === 'sacoche' || etape === 'case' || etape === 'fin', geste: !!trajet || anim.t < anim.jusqua, noir })
+const versRayon = (e: PointerEvent) => {
   const r = canvas.getBoundingClientRect()
   rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
+}
+// À la souris, une farce s'éclaire un peu au survol (jamais pendant le tri : le verrou est fermé).
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse') return
+  versRayon(e)
+  canvas.style.cursor = farces.survoler(farcesLibres() ? rayon : null) ? 'pointer' : ''
+})
+canvas.addEventListener('pointerleave', () => { farces.survoler(null); canvas.style.cursor = '' })
+canvas.addEventListener('pointerup', (e) => {
+  if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
+  versRayon(e)
+  if (!pret || !touche) { if (farcesLibres()) farces.toucher(rayon); return }
   let id: string | null = null
   if (etape === 'sacoche') id = rayon.intersectObject(toucherSacoche).length ? 'sacoche' : null
   else {
@@ -701,6 +718,7 @@ function image(dt: number): void {
   vieBarnabe.image(dt)
   if (trajet) trajet.t += dt
   animerDecor(decors, horloge)
+  farces.image(horloge, dt)
   if (anim.t < anim.jusqua) {
     anim.t = Math.min(anim.jusqua, anim.t + dt)
     if (anim.t >= anim.jusqua && anim.puis) {
@@ -753,6 +771,10 @@ window.tri = {
   vues: VUES,
   bonne: () => (attente?.pas.t === 'geste' ? expectedCase(H, attente.pas) : null),
   // Arrêter l'horloge (captures sans attendre) ; avancer de s secondes pas à pas.
+  /** Les farces de la poste (lot F1) : noms, jouées, où les toucher (null hors de l'écran). */
+  farces: () => ({ noms: [...farces.noms], jouees: farces.jouees(), ouvertes: farcesLibres() }),
+  ouFarce: (nom: string) => { const p = farces.milieu(nom).project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
+  poses: () => Object.fromEntries([...T.meubles, ...T.objets].filter(([id]) => UTILES.test(id)).map(([id, o]) => { const p = o.racine.getWorldPosition(new Vector3()); return [id, [p.x, p.y, p.z].map((v) => Math.round(v * 1000) / 1000).join(',')] })),
   figer: () => R.renderer.setAnimationLoop(null),
   avancer: (s: number, pas = 1 / 30) => { for (let t = 0; t < s; t += pas) image(pas); R.renderer.render(R.monde, R.camera) },
   rendre: () => R.renderer.render(R.monde, R.camera),
