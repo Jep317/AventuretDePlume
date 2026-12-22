@@ -4413,20 +4413,6 @@
    "force": 1
   }
  },
- "249cb89e": {
-  "qui": "anatole",
-  "texte": "Cherche le mot : lunettes.",
-  "fichier": "249cb89e.mp3",
-  "sim": 0.75,
-  "entendu": "Cherche le mot « lunette ».",
-  "duree": 2.28,
-  "exag": 0.51,
-  "cfg": 0.3,
-  "emotion": {
-   "nom": "calme",
-   "force": 1
-  }
- },
  "90bcaa1a": {
   "qui": "anatole",
   "texte": "On cherche une autre étoile ?",
@@ -5499,34 +5485,6 @@
    "force": 1
   }
  },
- "5d9b551d": {
-  "qui": "hector",
-  "texte": "Écris : cadeau.",
-  "fichier": "5d9b551d.mp3",
-  "sim": 0.8,
-  "entendu": "Écris.  Cadeau.  Cadeau.",
-  "duree": 2.12,
-  "exag": 0.43,
-  "cfg": 0.45,
-  "emotion": {
-   "nom": "calme",
-   "force": 1
-  }
- },
- "d252b4bb": {
-  "qui": "hector",
-  "texte": "Écris : tout à coup.",
-  "fichier": "d252b4bb.mp3",
-  "sim": 0.75,
-  "entendu": "écrit tout à coup.",
-  "duree": 1.72,
-  "exag": 0.43,
-  "cfg": 0.45,
-  "emotion": {
-   "nom": "calme",
-   "force": 1
-  }
- },
  "ab798137": {
   "qui": "hector",
   "texte": "tout à coup.",
@@ -5540,48 +5498,6 @@
    "nom": "calme",
    "force": 1,
    "nuance": "lentement"
-  }
- },
- "6d29860c": {
-  "qui": "hector",
-  "texte": "Écris : anorak.",
-  "fichier": "6d29860c.mp3",
-  "sim": 0.0,
-  "entendu": "écrits à Norac.",
-  "duree": 1.64,
-  "exag": 0.43,
-  "cfg": 0.45,
-  "emotion": {
-   "nom": "calme",
-   "force": 1
-  }
- },
- "00308e61": {
-  "qui": "hector",
-  "texte": "Écris : eau.",
-  "fichier": "00308e61.mp3",
-  "sim": 0.5,
-  "entendu": "Écris-aux.",
-  "duree": 1.32,
-  "exag": 0.43,
-  "cfg": 0.45,
-  "emotion": {
-   "nom": "calme",
-   "force": 1
-  }
- },
- "51dcbe82": {
-  "qui": "hector",
-  "texte": "Écris : ballon.",
-  "fichier": "51dcbe82.mp3",
-  "sim": 0.5,
-  "entendu": "écrit ballon",
-  "duree": 3.0,
-  "exag": 0.43,
-  "cfg": 0.45,
-  "emotion": {
-   "nom": "calme",
-   "force": 1
   }
  },
  "269ebcc1": {
@@ -5605,20 +5521,6 @@
   "sim": 1.0,
   "entendu": "Écris chanter.",
   "duree": 2.52,
-  "exag": 0.43,
-  "cfg": 0.45,
-  "emotion": {
-   "nom": "calme",
-   "force": 1
-  }
- },
- "39cdb7cd": {
-  "qui": "hector",
-  "texte": "Écris : lit.",
-  "fichier": "39cdb7cd.mp3",
-  "sim": 0.5,
-  "entendu": "Écris, lis.",
-  "duree": 2.84,
   "exag": 0.43,
   "cfg": 0.45,
   "emotion": {
@@ -5682,6 +5584,200 @@
   "emotion": {
    "nom": "enthousiasme",
    "force": 3
+  }
+ },
+ "3a2128c8": {
+  "qui": "hector",
+  "texte": "La, la, la !",
+  "fichier": "3a2128c8.mp3",
+  "sim": 1.0,
+  "entendu": "La, la, la !",
+  "duree": 2.0,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "il chante, solennel"
+  }
+ },
+ "1eac8c02": {
+  "qui": "lucien",
+  "texte": "La… la… la…",
+  "fichier": "1eac8c02.mp3",
+  "sim": 1.0,
+  "entendu": "La, la, la...",
+  "duree": 2.6,
+  "exag": 0.55,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "il chante en bâillant"
+  }
+ },
+ "879aa24d": {
+  "qui": "margot",
+  "texte": "La, la, la, la, la !",
+  "fichier": "879aa24d.mp3",
+  "sim": 1.0,
+  "entendu": "la la la la la",
+  "duree": 3.2,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "elle chante trop fort"
+  }
+ },
+ "77da3bae": {
+  "qui": "lucien",
+  "texte": "Moi, je n’ai plus du tout sommeil !",
+  "fichier": "77da3bae.mp3",
+  "sim": 1.0,
+  "entendu": "Moi, je n'ai plus du tout sommeil.",
+  "duree": 3.84,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "bien réveillé"
+  }
+ },
+ "4cbded6f": {
+  "qui": "margot",
+  "texte": "En avant ! En avant !",
+  "fichier": "4cbded6f.mp3",
+  "sim": 0.0,
+  "entendu": "On a fun, on a fun, on a fun.",
+  "duree": 2.6,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  }
+ },
+ "6ffb4994": {
+  "qui": "plume",
+  "texte": "Hector est au bord de la mer.",
+  "fichier": "6ffb4994.mp3",
+  "sim": 0.93,
+  "entendu": "Héctor est au bord de la mer.  Enday.",
+  "duree": 2.44,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "882cb6dc": {
+  "qui": "plume",
+  "texte": "Il cherche son cheval.",
+  "fichier": "882cb6dc.mp3",
+  "sim": 1.0,
+  "entendu": "Il cherche son cheval.",
+  "duree": 1.68,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "c0f5ebd1": {
+  "qui": "plume",
+  "texte": "Tout à coup, le cheval arrive avec un anorak !",
+  "fichier": "c0f5ebd1.mp3",
+  "sim": 0.84,
+  "entendu": "Tout à coup, le cheval arrive avec un nano-rac.",
+  "duree": 3.88,
+  "exag": 0.95,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "conteuse"
+  }
+ },
+ "fa1ee1b7": {
+  "qui": "plume",
+  "texte": "Alors, ils vont chanter.",
+  "fichier": "fa1ee1b7.mp3",
+  "sim": 1.0,
+  "entendu": "Alors, ils vont chanter.",
+  "duree": 1.88,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "be9fbbc7": {
+  "qui": "plume",
+  "texte": "Alors, tout le monde va au lit.",
+  "fichier": "be9fbbc7.mp3",
+  "sim": 1.0,
+  "entendu": "Alors, tout le monde va au lit.",
+  "duree": 2.04,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "3f25c93a": {
+  "qui": "plume",
+  "texte": "Alors, ils partent en bateau.",
+  "fichier": "3f25c93a.mp3",
+  "sim": 0.6,
+  "entendu": "Alors, il part en bateau.",
+  "duree": 3.76,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "042cf722": {
+  "qui": "plume",
+  "texte": "Il a très chaud.",
+  "fichier": "042cf722.mp3",
+  "sim": 0.75,
+  "entendu": "Il est très chaud.",
+  "duree": 2.56,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "c4e0ac14": {
+  "qui": "plume",
+  "texte": "Tout à coup, il tombe beaucoup d’eau !",
+  "fichier": "c4e0ac14.mp3",
+  "sim": 0.75,
+  "entendu": "Tout à coup, ils tombent beaucoup d'eau.",
+  "duree": 2.8,
+  "exag": 0.95,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "conteuse"
   }
  }
 }
