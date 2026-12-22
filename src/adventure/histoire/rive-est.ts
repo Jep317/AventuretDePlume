@@ -1,4 +1,4 @@
-import type { Defi, Moment } from '../noyau/types'
+import type { Defi, Effet, Moment } from '../noyau/types'
 
 /**
  * La rive est, la première fois (lot RM, 21/12). Décisions de Jérémie du 21/12 (~21 h 40 à 21 h 58) :
@@ -61,12 +61,18 @@ export const MOMENTS_RIVE_EST: Moment[] = [
       { t: 'temps', montre: 'au bout des rails, le butoir et son panneau ; après, la forêt sauvage' },
       // À relire en jeu (RM).
       { t: 'dit', qui: 'plume', texte: 'On voit toute la montagne d’ici !', emotion: { nom: 'joie', force: 3, nuance: 'émerveillée' }, cle: 'RE1' },
-      // Les deux lettres de la rive est, restées au fond de la sacoche depuis la poste.
-      { t: 'temps', montre: 'au fond de la sacoche, Plume trouve deux lettres de plus, pour cette rive-ci' },
-      { t: 'a-ecrire', quoi: 'textes des deux lettres de la rive est (Gisèle, à l’alpage ; le professeur Anatole, à l’observatoire), à faire relire' },
-      { t: 'effets', effets: [{ donner: 'lettre.gisele' }, { donner: 'lettre.anatole' }, { evenement: 'halte.atteinte', public: true }] },
-      // À relire en jeu (RM). On touche la longue-vue, le poteau ou la station du professeur, dans l'ordre qu'on veut.
-      { t: 'dit', qui: 'plume', texte: 'Qu’est-ce qu’il y a à voir, ici ?', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'RE2' },
+      // Les deux lettres de la rive est, que Barnabé a données la veille (fin du prologue, lot CR7). Une partie d'avant ce
+      // lot ne les a pas encore : elle les reçoit ici.
+      { t: 'temps', montre: 'Plume sort de la sacoche les deux lettres de Barnabé' },
+      {
+        t: 'effets',
+        effets: [
+          ...Object.keys(ADRESSES).map((l): Effet => ({ si: { non: { possede: l } }, alors: [{ donner: l }] })),
+          { evenement: 'halte.atteinte', public: true },
+        ],
+      },
+      // Validé par Jérémie le 22/12 (texte 50). On touche la longue-vue ou le poteau, dans l'ordre qu'on veut.
+      { t: 'dit', qui: 'plume', texte: 'Voilà l’autre rive ! Où habitent les gens de mes deux lettres ?', emotion: { nom: 'curiosite', force: 2 }, consigne: true, cle: 'RE2' },
     ],
   },
 
@@ -139,8 +145,8 @@ export const MOMENTS_RIVE_EST: Moment[] = [
     auto: true,
     si: { tous: Object.keys(ADRESSES).map((l) => ({ joue: `adresse.${l.slice(7)}` })) },
     pas: [
-      // On ne monte pas encore : forêt et montagne restent fermées jusqu'après la tempête. À relire en jeu (RM).
-      { t: 'dit', qui: 'plume', texte: 'C’est loin, là-haut… Je les porterai un autre jour.', emotion: { nom: 'inquietude', force: 1 }, cle: 'RE5' },
+      // On ne monte pas encore : forêt et montagne restent fermées jusqu'après la tempête. Validé le 22/12 (texte 51).
+      { t: 'dit', qui: 'plume', texte: 'C’est loin, là-haut, et le soir va tomber. J’irai un autre jour.', emotion: { nom: 'inquietude', force: 1 }, cle: 'RE5' },
       { t: 'effets', effets: [{ evenement: 'adresses.trouvees' }] },
     ],
   },

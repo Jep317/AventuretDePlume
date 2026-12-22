@@ -23,6 +23,7 @@ import { upToTranche } from '../../../src/adventure/noyau/tranche'
 import type { Contexte, Etat, Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { AVENTURE } from '../../../src/adventure/histoire'
+import { RIVE_EST } from '../../../src/adventure/histoire/rive-est'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { attendreAuBanc, Crepuscule } from './attendre'
@@ -312,8 +313,10 @@ async function temps(m: Moment, quoi: string): Promise<void> {
     await allerA(PLACES.butoir)
     await lireDePres('butoir', 'panneau', PANNEAU, IMPRIME_BOIS, 'le panneau du butoir')
     await voir('quai', 1.6)
-  } else if (quoi.startsWith('au fond de la sacoche')) {
+  } else if (quoi.startsWith('Plume sort de la sacoche')) {
+    // Les deux lettres de Barnabé : on les voit, avec leur adresse, pendant que Plume demande où habitent leurs gens.
     void vies.get(plume)!.jouer('pencher')
+    remplirSacoche($('#sacoche'), Object.keys(RIVE_EST.ADRESSES), null, (l) => texteDe('poteau-de-l-est', l), () => {})
     await attendre(1.4)
   } else if (m.id === 'regarder-au-loin') {
     if (quoi.startsWith('tout là-haut')) await regarder('lanterne')

@@ -29,7 +29,8 @@ describe('fiches du prologue et du pont : le vérificateur', () => {
     // La nuit de tempête, lot TM (21/12) : les mots d'appel et des aides, les nouvelles de Margot, les étapes du nœud,
     // la gazette du matin (les deux entrées « nuit de tempête » de la rive est sont écrites).
     // Le chapitre « Là-haut », lot MM (22/12) : l'accroche du chapitre suivant (le mystère).
-    expect(manques.length).toBe(14)
+    // Lot CR7 (22/12) : les textes des deux lettres de la rive est sont écrits.
+    expect(manques.length).toBe(13)
     for (const m of manques) expect(m.quoi.length).toBeGreaterThan(5)
   })
 
