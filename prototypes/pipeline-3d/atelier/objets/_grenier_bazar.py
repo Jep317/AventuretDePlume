@@ -122,7 +122,7 @@ def bazar():
                paint=douelles(K['toile'], K['bois'], (ex + 0.05, ez + 0.02), n=22), cotes=20))
 
     # ── Des sacs entassés contre le petit mur de droite (vers l'avant) et au fond à gauche ───────────────
-    sacs = ((1.38, 0.95, 0.16, 0.0), (1.42, 0.6, 0.15, 0.3), (1.4, 0.78, 0.43, -0.2),
+    sacs = ((1.44, 1.05, 0.16, 0.0), (1.5, 0.74, 0.15, 0.3), (1.47, 0.9, 0.43, -0.2),
             (-1.3, -1.55, 0.16, 0.2), (-1.02, -1.75, 0.16, -0.4), (-1.2, -1.68, 0.45, 0.1))
     for k, (x, z, y, a) in enumerate(sacs):
         o.forme(E(f'sac{k}', None, V(x, y, z), V(0.16, 0.15, 0.13), R=Ry(a), paint=toile_de_sac(K['sac'] if k % 2 else K['sac2'], K['toile']), maille=0.35))

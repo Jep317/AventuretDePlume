@@ -334,6 +334,16 @@ quai, castors autour des huttes) ; les « hors champ » profonds (Lucien dans sa
 voient pas mais disent une place fausse. *Ce qui a coûté* : savoir ce qui est « vu » (le rayon depuis la caméra, le
 solide qui se cache lui-même) et faire rejouer à chaque robot un état où les voisins sont figés.
 
+**Les dix dernières grosses traversées visibles (22/12), et ce qu'elles apprennent** :
+- *Une ouverture où l'on entre est un vrai creux.* La bouche des grottes était bouchée par deux œufs noirs pleins :
+  Mamie Bérénice sortait à travers (64 cm). C'est maintenant une coque vue du dedans (`o.coque`, faces retournées),
+  le terrain y est noir, rien n'y est semé, et le personnage s'assombrit en s'enfonçant (`ombrer`, grottes-jeu.ts).
+- *Une pièce basse se règle sur la tête, pas sur les pieds.* Au grenier, l'oreille de Plume passait dans la pente du
+  toit : toit relevé de 30 cm, table rétrécie, un chemin par morceau de plan (`CHEMINS_G`, pont.ts) et des sauts bas.
+- *Compter 60 cm de chaque côté de Plume* (ses ailes s'ouvrent en sautant) : à bord d'un bateau, la mettre du côté du
+  large ; descendre d'un ponton par son bout ; faire glisser un bateau en biais, pas au ras des pieux.
+- *Un objet posé au sol (plan, corde) a sa place à lui* : personne ne s'arrête dessus.
+
 ## 7. Mettre un personnage dans un tableau du jeu
 
 ```ts
@@ -3437,6 +3447,29 @@ gourmandises, les plats. Le plus cher : la mise en scène d'une petite pièce (p
 doigts dans le comptoir). Méthode : poser d'abord les personnes, passer la sonde, et seulement ensuite placer les meubles
 autour d'elles.
 
+### Les objets trouvés et la carte postale (lot JA4, 22/12) : jeux annexes 12 et 18, à la poste
+
+- *Jouer* : `tournee.html#annexe=objets-trouves&annexes=neuf` et `#annexe=carte-postale&annexes=neuf`. Milo vient tenir
+  l'étagère quand la rue a eu ses cinq lettres : on lit une petite annonce, on touche l'objet, son propriétaire entre, le
+  reprend et le porte partout ensuite. Barnabé propose une carte : un ami, une image, une phrase à remettre dans l'ordre,
+  deux mots des dictées ; elle s'accroche à son mur, et l'ami a répondu à la prochaine arrivée à la poste.
+- *Fichiers* : `objets-trouves.ts` et `.textes.ts`, `trouves-objets.ts` (étagère, objets, `habillerTrouvailles`) ;
+  `carte-postale.ts` et `.textes.ts`, `cartes-murales.ts`. Traces : `objets-trouves {rendus, tour}`,
+  `carte-postale {cartes: [{a, image, recu}]}`. Robot : `outils/jouer-poste-jeux.cjs trouves|carte|soir`.
+- *Leçon : regarder ce que le personnage porte déjà avant d'inventer ce qu'il a perdu.* Le bonnet de Lucien (l'exemple du
+  document) est modelé sur lui : il ne peut pas être sur l'étagère. Chaussettes, lunettes, hélice, montre et collier vont
+  là où rien n'est modelé.
+- *Leçon : un objet touchable a une boîte d'au moins 30 cm.* Sur une étagère, une ZONE par case (`trouves#lunettes`).
+- *Leçon : le plan large d'une pièce garde l'angle du plan d'avant.* Une vue sans 7e nombre ne rend pas le grand angle :
+  `planLarge()` (tournee.ts) le redonne ; après un plan serré, Milo et le mur sortaient de l'image sur tablette.
+- *Leçon : à la poste, proposer AVANT « Ta tournée est finie ? »* : après, c'est le soir. La question revient ensuite.
+- *Laissé de côté* : les cartes et l'étagère ne se voient que dans la poste de la tournée, pas dans le quartier général
+  ni l'enquête ; la maison des compagnons (vrai jeu) n'est pas touchée. Les objets portés se voient dans toutes les pages.
+
+Bilan. Généralisé : `rentrer(id)` (un seul invité s'en va), `toucherZones` (boulangerie et poste), `planLarge`. Propre à la
+scène : l'étagère, le mur, les cinq objets. Le plus cher : cadrer Plume, Milo et celui qui entre sans que l'un cache
+l'autre. Méthode : placer d'abord les trois personnes en angle vu de la caméra, puis les meubles.
+
 ### La bulle, la sacoche et la notice : un seul modèle (lot CR8 de la critique, 22/12)
 
 - **La bulle** (`src/bulle.css`) : en haut à gauche dans toutes les pages, le récit en petit dessous. Une page pose
@@ -3949,8 +3982,20 @@ change se refait donc deux fois : `fabriquer.py personnage <nom>`, puis `<nom>_j
   se touchent pareil (rien ne désigne le bon) ; la boîte de quelqu'un vaut sa main ; un refus ne coûte rien.
 - **De près sans se perdre.** Avec une lettre qui reste en main, la vue rapprochée de la rue ne doit pas s'imposer : on n'y voit
   plus le chemin de la place. Plan large d'abord, flèches pour s'approcher, « Voir toute la rue » pour en sortir.
-- **Reste** : Perle et Margot (d8-2, d9-2 : pas posées dans ces lieux), les petits mots, les colis.
+- **Reste** : Perle et Margot (d8-2, d9-2 : pas posées dans ces lieux), les petits mots qui disent une heure ou un jour, les colis.
+- **Un petit mot (lot 2a : d2-1, d3-1, d7-3, d8-3)** est pour Plume : il dit où aller et ce qui s'y touche. En main, TOUT ce qui
+  se touche dans le village répond (`leurres` : les choses et les gens), sinon la seule chose qui s'éclaire serait la réponse.
+  Ce qu'il fait apparaître et son petit résultat : `src/petits-mots.ts` (les modèles du décor, clonés ; un objet déplacé, le
+  ballon, quitte sa place d'origine). Il peut attendre le lendemain ; une lettre à porter, non.
 - Robot : `node outils/jouer-courrier.cjs [--etoiles]` (sur le lien construit). Répliques : courrier/jeu.textes.ts.
+
+### Aucun arbre dans un autre (22/12, « collision des arbres »)
+- CAUSE : les forêts sont semées au hasard, sorte par sorte (`semer`, puis `varier`), sans regarder les voisins ; passer aux arbres noueux, plus larges, l'a rendu visible partout (de 59 à 218 paires d'arbres croisés par décor, 670 à la luge).
+- L'île en miniature vue du bateau (arrivée) n'est pas séparée, exprès : ses 1500 sapins serrés font la masse de la forêt.
+- `separerArbres(lieu)` (src/arbres.ts), appelé UNE fois à la fin du montage de chaque lieu, quand tout est planté : il compare les vraies silhouettes ; le plus gros garde sa place, l'autre rapetisse (jusqu'aux deux tiers) ou s'en va. Rien ne se déplace, donc chemins, vues et ruisseaux restent libres. Tout nouveau lieu avec des arbres l'appelle.
+- Une forêt trop claire après coup : semer plus d'arbres ou de plus petits, jamais enlever l'appel.
+- Une nouvelle forêt répétée (InstancedMesh) porte `userData.arbre`, sinon elle n'est ni séparée ni contrôlée.
+- CONTRÔLE : `node outils/arbres-croises.cjs dist-halte/halte.html [--liste]` coupe les vrais triangles, sans rien partager avec la règle. Restent : les saules de la berge entre eux (posés à la main, on y joue) et quelques effleurements au loin (luge, alpage).
 
 ### Mirabou en couleurs et la boîte à souhaits (lot JA6, 22/12) : jeux annexes 4 et 13
 
@@ -3977,5 +4022,6 @@ change se refait donc deux fois : `fabriquer.py personnage <nom>`, puis `<nom>_j
   point de vue large avant d'y mettre du texte à lire. (4) Un jeu annexe de plus sur la place peut se proposer au rechargement et
   bloquer le robot d'un autre jeu : chaque robot marque les propositions voisines comme entendues.
 - **Bilan.** Devenu commun : le masque de peinture, `renommer` un écriteau, la promenade d'après la tempête. Propre à la
-  scène : la planche de l'auberge, les trois constructions. Le plus coûteux : les cadrages au téléphone. Reste toléré : 1,8 cm
-  de contact entre les jambes et la planchette de la balançoire.
+  scène : la planche de l'auberge, les trois constructions. Le plus coûteux : les cadrages au téléphone. (5) Assis sur une planche
+  (`souhaits-place.ts`, `jambe`) : la cheville se calcule depuis la hanche (cuisse à plat devant, mollet qui pend en avant), jamais
+  depuis le pied au repos, sinon les petits corps ronds ont l'air debout ; les mains se posent après `vivre` (`tenir`).

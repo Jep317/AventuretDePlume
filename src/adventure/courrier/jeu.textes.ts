@@ -7,7 +7,10 @@ import type { Replique } from './fiches'
 const dit = (qui: string, texte: string, nom: NonNullable<Replique['emotion']>['nom'], force: 1 | 2 | 3 = 1): Replique => ({ qui, texte, emotion: { nom, force } })
 
 export const DU_JOUR_AVANT = [dit('barnabe', 'Hmpf. Voilà le courrier du jour !', 'calme')]
-export const DU_JOUR_APRES = [dit('barnabe', 'La pluie a effacé les noms. Lis chaque lettre : tu trouveras à qui la porter.', 'calme')]
+export const DU_JOUR_APRES = [
+  dit('barnabe', 'La pluie a effacé les noms. Lis chaque lettre : tu trouveras à qui la porter.', 'calme'),
+  dit('barnabe', 'Et ouvre l’œil : il y a peut-être un petit mot pour toi.', 'malice'),
+]
 
 export const MERCI: Record<string, Replique> = {
   'd1-2': dit('barnabe', 'Hmpf… Ma sœur m’invite ! Je vais préparer mes affaires.', 'joie'),
@@ -32,10 +35,22 @@ export const REFUS: Record<string, Replique> = {
   lucien: dit('lucien', 'Hmm… non… pas pour moi. Je peux me rendormir ?', 'calme'),
 }
 
+/** Les petits mots : ce qui se dit quand c'est fait (la chose elle-même se voit : prototypes/pipeline-3d/src/petits-mots.ts). */
+export const FAIT: Record<string, Replique> = {
+  'd2-1': dit('plume', 'Oh, une chorale de moineaux ! Quel concert !', 'joie', 2),
+  'd3-1': dit('plume', 'Et hop, sorti de l’eau ! Il est tout mouillé.', 'joie', 2),
+  'd7-3': dit('barnabe', 'Hmpf. Déjà rangé ? Tu vas plus vite que moi.', 'joie'),
+  'd8-3': dit('plume', 'La voilà ! Je la garde pour la petite souris.', 'joie', 2),
+}
+export const RIEN_ICI = dit('plume', 'Non, rien ici. Je relis le petit mot.', 'curiosite')
+
 /** Les relances (la direction, jamais la réponse) : aucune lettre lue ; une lettre en main ; la sacoche vide. */
 export const LIRE = dit('plume', 'Je touche une lettre dans ma sacoche, pour la lire.', 'calme')
 export const PORTER = dit('plume', 'À qui est cette lettre ? Je la relis, puis je vais voir la bonne personne.', 'curiosite')
-export const RENTRER = dit('plume', 'Toutes les lettres sont données ! Je retourne voir Barnabé à la poste.', 'joie', 2)
+export const SUIVRE = dit('plume', 'Ce mot est pour moi ! Je le relis, puis je fais ce qu’il demande.', 'curiosite')
+export const RENTRER = dit('plume', 'Tout mon courrier est fini ! Je retourne voir Barnabé à la poste.', 'joie', 2)
 
 export const BILAN = dit('barnabe', 'Pas une lettre oubliée. Hmpf… C’est du beau travail.', 'joie')
+/** Les lettres sont remises, un petit mot attend encore : on peut finir quand même. */
+export const MOT_RESTE = dit('barnabe', 'Il te reste un petit mot. Tu le fais maintenant, ou demain ?', 'calme')
 export const PLUS_RIEN = dit('barnabe', 'Plus de courrier pour l’instant. Il y en aura après tes prochaines dictées !', 'calme')

@@ -378,6 +378,7 @@ export function foret(style: StyleArbre, liste: [Essence, number, number, number
         m.setMatrixAt(i, M)
         m.setColorAt(i, c.setScalar(0.93 + hasard(x, z, 3) * 0.14))
       })
+      m.userData.arbre = e
       m.castShadow = ombre
       m.receiveShadow = true
       g.add(m)
@@ -430,6 +431,7 @@ export function jeunesArbres(liste: [number, number, number][], h: Hauteur): Gro
       const v = t * (0.85 + hasard(x, z, 7) * 0.35)
       m.setMatrixAt(i, M.compose(new Vector3(x, h(x, z) - 0.05, z), q.setFromAxisAngle(Y, hasard(x, z, 1) * 6.283), new Vector3(v, t * (0.85 + hasard(x, z, 8) * 0.4), v)))
     })
+    m.userData.arbre = 'jeune'
     m.castShadow = m.receiveShadow = true
     m.onBeforeRender = () => { VENT.temps.value = performance.now() / 1000 }
     g.add(m)
@@ -486,6 +488,7 @@ export function remplacerArbre(modele: Group, nom: string): boolean {
     m.position.set(x, y, z)
     m.rotation.y = hasard(x, z, 5) * 6.28
     m.scale.setScalar(h / hauteurDe(g))
+    m.userData.seme = true          // pour separerArbres : un arbre de fond, qui peut céder sa place
     modele.add(m)
   }
   const e = REMPLACES[nom]
@@ -520,4 +523,113 @@ export function varier(o: Object3D): void {
     m.scale.multiplyScalar(hauteurDe(m.geometry) / hauteurDe(g))
     m.geometry = g
   })
+}
+
+// ─── Aucun arbre dans un autre (Jérémie, 22/12 : « collision des arbres ») ──────────────────────────────
+// Les forêts sont semées au hasard, sorte par sorte, sans regarder les voisins. Une fois un lieu monté, separerArbres
+// relit TOUS ses arbres (décor, forêts, jeunes arbres, lointain) d'après leur forme réelle : le plus gros garde sa
+// place ; celui qui entre dans un voisin rapetisse un peu, et s'il ne tient toujours pas il est retiré. Rien ne bouge
+// de place : les chemins, les vues et les ruisseaux que le semis garde libres le restent.
+const TRANCHES = 24, DIRECTIONS = 16
+/** Largeur d'une forme, par tranche de hauteur et par direction (jusqu'où elle va de ce côté, depuis le tronc). */
+interface Silhouette { bas: number; haut: number; large: Float32Array; portee: number }
+const SILHOUETTES = new WeakMap<BufferGeometry, Silhouette>()
+function silhouette(g: BufferGeometry): Silhouette {
+  let s = SILHOUETTES.get(g)
+  if (s) return s
+  const P = g.attributes.position, I = g.index, n = I ? I.count : P.count, t = [new Vector3(), new Vector3(), new Vector3()]
+  let bas = Infinity, haut = -Infinity
+  for (let i = 0; i < P.count; i++) { bas = Math.min(bas, P.getY(i)); haut = Math.max(haut, P.getY(i)) }
+  s = { bas, haut, large: new Float32Array(TRANCHES * DIRECTIONS).fill(-Infinity), portee: 0 }
+  const N = 6                                            // chaque triangle est lu en 28 points : une longue aiguille traverse des tranches
+  for (let i = 0; i < n; i += 3) {
+    t.forEach((v, k) => v.fromBufferAttribute(P, I ? I.getX(i + k) : i + k))
+    for (let a = 0; a <= N; a++) for (let b = 0; a + b <= N; b++) {
+      const u = a / N, w = b / N, r = 1 - u - w
+      const x = t[0].x * u + t[1].x * w + t[2].x * r, y = t[0].y * u + t[1].y * w + t[2].y * r, z = t[0].z * u + t[1].z * w + t[2].z * r
+      const k = Math.min(TRANCHES - 1, Math.floor(((y - bas) / (haut - bas)) * TRANCHES)) * DIRECTIONS
+      for (let d = 0; d < DIRECTIONS; d++) {
+        const l = x * Math.cos((d / DIRECTIONS) * 2 * Math.PI) + z * Math.sin((d / DIRECTIONS) * 2 * Math.PI)
+        if (l > s.large[k + d]) s.large[k + d] = l
+      }
+      s.portee = Math.max(s.portee, Math.hypot(x, z))
+    }
+  }
+  SILHOUETTES.set(g, s)
+  return s
+}
+interface Pied { x: number; y: number; z: number; lacet: number; ex: number; ey: number; s: Silhouette; k: number }
+/** Jusqu'où va l'arbre à la hauteur y (monde), du côté de l'angle a. */
+function largeurA(p: Pied, y: number, a: number): number {
+  const u = ((y - p.y) / (p.ey * p.k) - p.s.bas) / (p.s.haut - p.s.bas)
+  if (u < 0 || u >= 1) return -Infinity
+  const d = (((a - p.lacet) / (2 * Math.PI)) * DIRECTIONS % DIRECTIONS + DIRECTIONS) % DIRECTIONS, i = Math.floor(d)
+  const t = Math.floor(u * TRANCHES) * DIRECTIONS
+  return Math.max(p.s.large[t + i], p.s.large[t + ((i + 1) % DIRECTIONS)]) * p.ex * p.k
+}
+function seTouchent(p: Pied, q: Pied, jeu: number): boolean {
+  const D = Math.hypot(q.x - p.x, q.z - p.z), a = Math.atan2(q.z - p.z, q.x - p.x)
+  const y0 = Math.max(p.y + p.s.bas * p.ey * p.k, q.y + q.s.bas * q.ey * q.k), y1 = Math.min(p.y + p.s.haut * p.ey * p.k, q.y + q.s.haut * q.ey * q.k)
+  for (let y = y0 + 0.02; y < y1; y += 0.1) if (largeurA(p, y, a) + largeurA(q, y, a + Math.PI) + jeu > D) return true
+  return false
+}
+/** Écarte les arbres d'un lieu (à appeler une fois, quand tout y est planté). Un arbre POSÉ à la main dans le décor
+ *  (scene/*.decor.json) garde sa place et n'est jamais retiré ; les saules et le tilleul, où l'on joue, ne changent pas.
+ *  `jeu` : l'air laissé entre deux feuillages (m). Rend ce qui a été fait, pour les essais. */
+export function separerArbres(lieu: Object3D, jeu = 0.06): { arbres: number; reduits: number; retires: number } {
+  lieu.updateWorldMatrix(true, true)
+  type Arbre = Pied & { o: Mesh; i: number; rang: number; garde: boolean }
+  const tous: Arbre[] = [], M = new Matrix4(), X = new Vector3()
+  const lire = (o: Mesh, i: number, m: Matrix4, rang: number) => {
+    const e = m.elements, ex = Math.hypot(e[0], e[1], e[2])
+    if (ex < 1e-4) return
+    // l'angle est compté de x vers z : une rotation de +a autour de y tourne donc de -a
+    tous.push({ o, i, rang, garde: true, x: e[12], y: e[13], z: e[14], lacet: Math.atan2(e[2], e[0]), ex, ey: X.setFromMatrixColumn(m, 1).length(), s: silhouette(o.geometry), k: 1 })
+  }
+  const parcourir = (o: Object3D, pose: boolean): void => {
+    if (o !== lieu && !o.visible) return
+    // les copies d'un « modele.* » du décor sont des arbres semés ; tout autre objet du décor est posé à la main
+    const nom = (o.userData.sonde as { nom?: string } | undefined)?.nom
+    if (nom) pose = !nom.includes('modele.')
+    const genre = o.userData.arbre as string | undefined
+    if (genre && (o as InstancedMesh).isInstancedMesh) {
+      const m = o as InstancedMesh
+      for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); lire(m, i, M.premultiply(m.matrixWorld), genre === 'lointain' ? 4 : genre === 'jeune' ? 3 : 2) }
+    } else if (genre) lire(o as Mesh, -1, o.matrixWorld, genre === 'saule' || genre === 'tilleul' ? 0 : pose && !o.userData.seme ? 1 : 2)
+    for (const c of o.children) parcourir(c, pose)
+  }
+  parcourir(lieu, false)
+  const taille = (p: Pied) => p.s.portee * p.ex
+  tous.sort((a, b) => a.rang - b.rang || taille(b) - taille(a))
+  const gardes: Arbre[] = []
+  let reduits = 0, retires = 0
+  for (const p of tous) {
+    const voisins = gardes.filter((q) => { const r = taille(p) + taille(q) * q.k + jeu, x = p.x - q.x, z = p.z - q.z; return x * x + z * z < r * r })
+    if (p.rang > 0) while (p.k > 0.66 && voisins.some((q) => seTouchent(p, q, jeu))) p.k -= 0.08
+    if (p.k <= 0.66 && p.rang > 1) { p.garde = false; retires++; continue }
+    if (p.k < 1) reduits++
+    gardes.push(p)
+  }
+  // appliquer : un arbre seul change d'échelle ou s'en va ; une forêt répétée resserre sa liste
+  const forets = new Map<InstancedMesh, Arbre[]>(), c = new Color()
+  for (const p of tous) {
+    if (p.i >= 0) { const m = p.o as InstancedMesh; forets.set(m, [...(forets.get(m) ?? []), p]) }
+    else if (!p.garde) p.o.removeFromParent()
+    else p.o.scale.multiplyScalar(p.k)
+  }
+  for (const [m, l] of forets) {
+    let n = 0
+    for (const p of l.sort((a, b) => a.i - b.i)) {
+      if (!p.garde) continue
+      m.getMatrixAt(p.i, M)
+      m.setMatrixAt(n, M.scale(X.setScalar(p.k)))
+      if (m.instanceColor) { m.getColorAt(p.i, c); m.setColorAt(n, c) }
+      n++
+    }
+    m.count = n
+    m.instanceMatrix.needsUpdate = true
+    if (m.instanceColor) m.instanceColor.needsUpdate = true
+    m.computeBoundingSphere()
+  }
+  return { arbres: tous.length, reduits, retires }
 }

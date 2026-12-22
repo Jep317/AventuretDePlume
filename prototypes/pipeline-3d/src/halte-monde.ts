@@ -2,7 +2,7 @@
 // (rive-est.ts, lot JR) : ciel, terrain, mer, rivière et ruisseau qui coulent, rochers, arbres, la Grande Lanterne et
 // sa lueur qui vacille, le baromètre (l'aiguille sur l'un des quatre mots), la longue-vue et ce qu'elle regarde.
 // Sorti de halte.ts au deuxième usage (21/12, lot JR). Rien ici ne connaît l'histoire ni les boutons d'une page.
-import { varier } from './arbres'
+import { separerArbres, varier } from './arbres'
 import { Color, Fog, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Quaternion, Vector3, type DirectionalLight, type Object3D } from 'three'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
 import { lireFarces, monterFarces, type Farces } from './farces'
@@ -168,6 +168,7 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
       arbrisseaux: TT(semer(200, -150, 150, -150, 80, (x, z) => auLoin(x, z) && raide(x, z) < 0.45, 73), (i) => 1.3 + (i % 5) * 0.2),
     }, dessine))
   }
+  separerArbres(R.monde)          // tout est planté : aucun arbre dans un autre
 
   // ─── La Grande Lanterne : une lueur faible, qui vacille (le cristal fendu brille mal : src/grande-lanterne.ts) ─
   const grande = new HaloLanterne(lanterne)

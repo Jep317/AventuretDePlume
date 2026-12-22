@@ -4,7 +4,7 @@ from fabrique.base import Bo, V
 from fabrique.ouvrage import Objet
 from objets._village import planches
 
-H, LX, LZ = 0.30, 0.66, 0.36
+H, LX, LZ = 0.30, 0.58, 0.36          # (0,66 avant le 22/12 : l'aile de Plume entrait dans le bout droit quand elle passe)
 
 
 def decrire():

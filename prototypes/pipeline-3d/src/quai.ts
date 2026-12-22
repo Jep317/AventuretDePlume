@@ -10,6 +10,7 @@ import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/
 import { plaque, poser } from './etiquette'
 import { octets, rendu } from './rendu'
 import { Releve, Tableau, type DefTableau, type Ressources } from './tableau'
+import { separerArbres } from './arbres'
 import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, placer as placerDecor } from './decor'
 import { Lanterne } from './lanterne'
 import { Meteo, TEMPS } from './meteo'
@@ -45,6 +46,7 @@ R.orbit.maxDistance = 40
 const T = await Tableau.monter(DEF, res)
 await R.habiller(T, (c) => PNG['../modele/' + c])
 const decors = placerDecor(T, DECOR)
+separerArbres(R.monde)          // aucun arbre dans un autre
 const quaiSeul = [...T.meubles.values()].slice(0, avant)
 const plume = T.persos.get('plume')!
 const bateau = T.meubles.get('bateau')!

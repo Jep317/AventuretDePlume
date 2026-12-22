@@ -8,7 +8,7 @@ import {
   type AmbientLight, type DirectionalLight, type HemisphereLight, type Sprite,
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { foret, STYLE, ventArbres } from './arbres'
+import { foret, separerArbres, STYLE, ventArbres } from './arbres'
 import { nature } from './details'
 import { Eau, coulerTout } from './eau'
 import { HaloLanterne, lueur } from './grande-lanterne'
@@ -165,6 +165,7 @@ export async function monterLuge(R: Rendu, res: Ressources, png: (c: string) => 
         q.setFromAxisAngle(Y, h2(i, k) * 6.28)
         m.setMatrixAt(i, X.compose(new Vector3(x, dessine(x, z) - 0.12, z), q, new Vector3(e, e * (0.95 + h2(i, k + 5) * 0.35), e)))
       })
+      m.userData.arbre = 'neige'
       m.castShadow = true
       m.receiveShadow = true
       groupe.add(m)
@@ -310,6 +311,7 @@ export async function monterLuge(R: Rendu, res: Ressources, png: (c: string) => 
   groupe.add(flocons)
   const boucle = (x: number, l: number) => ((x % l) + l) % l
   const X = new Matrix4(), q0 = new Quaternion(), e = new Vector3()
+  separerArbres(groupe)          // tout est planté : aucun arbre dans un autre
 
   ciel('jour')
   return {

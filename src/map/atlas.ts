@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 
 /**
- * La carte au téléphone : toutes les îles posées côte à côte sur une grande mer, qu'on fait glisser au doigt dans tous
+ * La carte au téléphone : les îles côte à côte et l'île de Plume dessous, sur une grande mer qu'on fait glisser au doigt dans tous
  * les sens, qu'on pince pour s'approcher, et qu'on voit en entier d'un seul bouton.
  */
 const PETIT = '(max-width: 700px), (max-height: 600px)'

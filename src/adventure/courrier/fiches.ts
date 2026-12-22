@@ -103,6 +103,10 @@ export interface Repliques {
   merci?: Record<string, Replique>
   /** Par personnage : ce qu'il dit d'une lettre qui n'est pas pour lui. */
   refus?: Record<string, Replique>
+  /** Par petit mot : ce qui se dit quand c'est fait. */
+  fait?: Record<string, Replique>
+  /** Un petit mot en main, une chose touchée où il ne se passe rien (une personne, elle, dit son `refus`). */
+  rienIci?: Replique
 }
 
 export interface FichesDuCourrier {
@@ -186,18 +190,19 @@ export function mailCards(h: Histoire, courrier: readonly Courrier[], bureau: Bu
         si: all([{ possede: cle }, ...cible.si]),
         pas: [
           { t: 'geste', geste: 'toucher', sur: c.sur, defi: cle, issues: [fait, ...tropTot] },
-          { t: 'a-ecrire', quoi: `ce qui se passe quand Plume fait ce que demande le petit mot ${id}` },
+          repliques.fait?.[id] ? { t: 'dit', ...repliques.fait[id] } : { t: 'a-ecrire', quoi: `ce qui se passe quand Plume fait ce que demande le petit mot ${id}` },
         ],
       })
       for (const leurre of c.leurres ?? []) {
         const la = whereIs(h, leurre, T)
+        const dit = repliques.refus?.[leurre] ?? repliques.rienIci
         out.moments.push({
           id: `chercher.${id}.${leurre}`,
           tranche: T,
           lieu: la.lieux,
           fois: 'repetable',
           si: all([{ possede: cle }, ...la.si]),
-          pas: [{ t: 'geste', geste: 'toucher', sur: leurre, defi: cle, issues: [{ id: 'rien-ici', aide: true, aEcrire: 'ce que dit Plume quand ce n’est pas le bon endroit' }] }],
+          pas: [{ t: 'geste', geste: 'toucher', sur: leurre, defi: cle, issues: [{ id: 'rien-ici', aide: true, ...(dit ? { dit } : { aEcrire: 'ce que dit Plume quand ce n’est pas le bon endroit' }) }] }],
         })
       }
     } else {

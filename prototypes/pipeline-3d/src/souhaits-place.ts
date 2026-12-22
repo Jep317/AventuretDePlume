@@ -21,6 +21,23 @@ export const MODELES = ['place_souhaits', ...Object.values(OBJETS), 'rue_jeux_si
 const INSTALLES: Record<Construction, Place[]> = { balancoire: [], kiosque: [[-0.28, 0.2, 0.25], [0.36, 0.25, -0.3]], table: [[-0.52, -0.6, 0], [0.55, -0.6, 0]] }
 const PLANCHER_KIOSQUE = 0.16, ASSISE = -0.822, BANC = 0.282
 
+/** Assis sur une planche : la cuisse part droit devant, le mollet pend, `ouvert` en avant de la verticale (radians). */
+const TENDUE = 0.75, EN_AVANT = 0.03
+function jambe(b: Personnage, k: 'L' | 'R', ouvert: number, en = new Vector3()): Vector3 {
+  const p = b.fiche.pieds[k], h = new Vector3(...p.hanche), g = new Vector3(...p.genou), c = new Vector3(...p.cheville)
+  const cuisse = h.distanceTo(g), mollet = g.distanceTo(c)
+  return en.set(p.genou[0], h.y - mollet * Math.cos(ouvert), h.z + cuisse + mollet * Math.sin(ouvert))
+}
+/** Une main sur la corde (rayon 0,8 cm, à 17 cm du milieu de la planche), à hauteur de poitrine. */
+const CORDE = 0.17
+function tenirLaCorde(b: Personnage, k: 'L' | 'R'): void {
+  const s = Math.sign(b.fiche.pieds[k].hanche[0]), m = b.fiche.mains[k], y = b.position('chest', _p).y + 0.03
+  const f = b.fermeturePour(k, 0.008, 0.002)
+  b.poserMain(k, new Vector3(s * (CORDE + 0.01 + m.demiEpaisseur), y, -EN_AVANT), b.repereMain(new Vector3(0, 0, 1), new Vector3(-s, 0, 0)), new Vector3(s * 0.6, -1, -0.4))
+  b.fermer(k, f)
+}
+const _p = new Vector3()
+
 export class CoinDesSouhaits {
   readonly groupe = new Group()
   readonly boite: Object3D
@@ -72,9 +89,11 @@ export class CoinDesSouhaits {
       if (c === 'kiosque') return void o.position.set(x, PLANCHER_KIOSQUE, z)
       // Assis sur la planchette (il suit la corde) ou sur le banc, derrière la table : les pieds pendent devant.
       const haut = Math.min(...b.fiche.volumes.filter((v) => v.k === 'e' && v.genre === 'corps' && v.os === 'hips').map((v) => v.c![1] - (v.r as number[])[1]))
-      const pied = (k: 'L' | 'R') => { const p = b.fiche.pieds[k].cheville; return new Vector3(p[0], p[1] + 0.03, p[2] + 0.12) }
-      o.position.set(x, (c === 'table' ? BANC : ASSISE + 0.02) - haut, z)
-      b.asseoir({ hauteur: haut, pieds: { L: pied('L'), R: pied('R') }, dos: 0.05 })
+      // Le dos en arrière, les cuisses à plat devant lui ; sur la balançoire, il est un peu en avant de la planche (EN_AVANT) et
+      // ses jambes battent avec l'élan (image).
+      const balance = c === 'balancoire'
+      o.position.set(x, (balance ? ASSISE : BANC) - haut, balance ? EN_AVANT : z)
+      b.asseoir({ hauteur: haut, pieds: { L: jambe(b, 'L', TENDUE), R: jambe(b, 'R', TENDUE) }, suivre: ['L', 'R'], dos: balance ? 0.12 : 0.05 })
     })
   }
   /** Chacun redevient libre (avant de rentrer chez soi). */
@@ -84,6 +103,16 @@ export class CoinDesSouhaits {
   }
   image(t: number): void {
     if (this.montre !== 'balancoire') return
-    this.sieges.forEach((s, i) => (s.rotation.x = (i < this.assis.length ? 0.34 : 0.05) * Math.sin(t * 2.1 + i * 1.3)))
+    this.sieges.forEach((s, i) => {
+      const elan = Math.sin(t * 2.1 + i * 1.3), qui = this.assis[i]?.b
+      s.rotation.x = (qui ? 0.34 : 0.05) * elan
+      if (!qui?.assise) return
+      // Vers l'avant (la planche monte devant), les jambes se tendent ; vers l'arrière, elles se replient.
+      for (const k of ['L', 'R'] as const) jambe(qui, k, TENDUE - 0.35 * elan, qui.assise.pieds[k])
+    })
+  }
+  /** Après leur vie de l'image (vivre) : sur la balançoire, les deux mains tiennent les cordes. */
+  tenir(): void {
+    if (this.montre === 'balancoire') for (const { b } of this.assis) for (const k of ['L', 'R'] as const) tenirLaCorde(b, k)
   }
 }

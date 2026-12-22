@@ -198,6 +198,26 @@ body:has(#choix-ecrit:not([hidden])) #panier, #large[hidden], #panier[hidden], .
 .annexe:is(.gazette, .question-images) .annexe-titre { font-size: clamp(28px, 7vh, 40px); }
 .annexe.gazette button { font-size: clamp(22px, 5.6vh, 28px); padding: 4px 22px; }
 
+/* Les objets trouvés (jeu 12) : la petite annonce, en haut à gauche, à côté de l'étagère. */
+.annonce { width: min(430px, 43vw); }
+.annonce .annonce-titre { font-size: clamp(14px, 3.8vh, 18px); color: #8A5D36; }
+.annonce .billet-texte { white-space: pre-line; font-size: clamp(22px, 6.4vh, 30px); }
+.annonce .annonce-nom { text-align: right; font-size: clamp(20px, 5.6vh, 27px); font-weight: bold; }
+
+/* La carte postale (jeu 18) : l'image à gauche, le texte à droite ; la réponse d'un ami, sur son papier. */
+.annexe .carte-a-image { padding: 8px; }
+.carte-a-image .vignette { display: block; height: clamp(84px, 27vh, 150px); margin-bottom: 6px; border-radius: 6px; background: center / cover; }
+.annexe.postale { width: min(860px, calc(100vw - 16px)); }
+.annexe.postale .annexe-corps { min-height: 0; overflow: auto; }
+.carte-postale { display: flex; gap: 16px; align-items: stretch; box-sizing: border-box; width: 100%; padding: 10px; border-radius: 6px; background: #FFFDF6; border: 1px solid #E0CDA8; box-shadow: 0 4px 10px rgba(80, 40, 30, 0.22); }
+.carte-dessin { flex: 0 0 40%; min-height: clamp(130px, 40vh, 260px); border-radius: 4px; background: center / cover; }
+.carte-texte { flex: 1; font-size: clamp(20px, 5.9vh, 29px); line-height: 1.32; }
+.carte-texte p { margin: 0 0 0.15em; }
+.carte-texte .carte-signe { text-align: right; font-weight: bold; }
+.carte-postale.reponse { max-width: 640px; padding: 14px 24px; background: #FFF4DC; border: 3px dashed #C4453F; }
+.carte-postale.reponse .carte-texte { font-size: clamp(24px, 7vh, 34px); }
+@media (max-width: 640px) and (orientation: portrait) { .carte-postale { flex-direction: column; } .carte-dessin { flex-basis: auto; } }
+
 /* Mirabou en couleurs (src/facades.ts) : écran couché, le panneau tient à droite et la maison se voit à gauche ; debout, il
    est au bas de l'image et la maison se voit au-dessus. */
 .signature { display: block; margin-top: 6px; text-align: right; font-size: 0.8em; font-weight: bold; }

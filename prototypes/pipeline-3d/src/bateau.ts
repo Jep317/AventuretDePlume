@@ -431,12 +431,15 @@ async function embarquer(conductrice: string): Promise<void> {
   const autre = conductrice === 'ondine' ? 'perle' : 'ondine'
   void voir('loutres', 1.2)
   // La conductrice saute à bord et prend la barre ; Plume la suit à l'avant ; l'autre reste sur le ponton.
-  await sautiller(B(conductrice), [auSol(2.0, 0.62)], 0.35)
+  // Loin du grand poteau du ponton (x 1,85 ; z 0,71) : elle le traversait en montant.
+  await sautiller(B(conductrice), [auSol(2.35, 0.42)], 0.35)
   prendreLaBarre(conductrice)
   void gens.get(conductrice)!.vie.jouer('joie')
-  await sautiller(plume, [auSol(2.6, 0.55)], 0.35)
-  monterABord(plume, [0.62, 0.02], -1.0)
-  await sautiller(B(autre), [auSol(1.3, 0.45)], 0.35)
+  await sautiller(plume, [auSol(2.6, 0.3)], 0.35)
+  // À l'avant et du côté du large : ses mains restent hors des planches du quai et de la cabine.
+  monterABord(plume, [0.74, 0.15], -1.0)
+  // Par le milieu des planches : ni le poteau, ni le rouleau de corde.
+  await sautiller(B(autre), [auSol(autre === 'perle' ? 2.8 : 1.9, 0.0), auSol(1.6, 0.0)], 0.35)
   tourner(B(autre), bateau.racine.position)
   humeurs.set(conductrice, { content: 1 })
   await attendre(0.6)
@@ -475,6 +478,9 @@ async function accostage(): Promise<void> {
   amener(bateau.racine, 'foret.plage-est')
   for (const b of aBord.keys()) amener(b.racine, 'foret.plage-est')
   bateau.racine.rotation.order = 'YXZ'
+  // Ici le débarcadère est de l'autre côté du bateau : Plume a changé de bord pendant la traversée.
+  const place = aBord.get(plume)
+  if (place) place.local.z = -0.15
   plage.bateau.etat = 'accoste'
   plage.bateau.depuis = horloge
   dansLaCrique = true
@@ -493,8 +499,9 @@ async function accostage(): Promise<void> {
   const conductrice = barre?.b
   if (conductrice) { const g = [...gens.values()].find((x) => x.b === conductrice)!; void g.vie.jouer('saluer') }
   await attendre(1.4)
-  // Du débarcadère, Plume descend sur la plage, au pied du sentier.
-  await sautiller(plume, [auSol(-0.6, -2.0)], 0.4)
+  // Du débarcadère, Plume descend sur la plage par les marches du bout (tout droit, elle traversait les planches).
+  const bas = (x: number, dy: number, z: number) => new Vector3(x, y - dy, z)
+  await sautiller(plume, [bas(-1.35, 0, -1.4), bas(-1.35, 0.335, -2.0), auSol(-1.25, -2.4), auSol(-0.6, -2.25)], 0.65)
 }
 let dansLaCrique = false
 

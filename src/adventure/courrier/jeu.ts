@@ -3,8 +3,8 @@ import { AVENTURE } from '../histoire'
 import { upToTranche } from '../noyau/tranche'
 import type { Etat, Histoire } from '../noyau/types'
 import type { DicteeDuJeu, Surete } from '../socle/dictables'
-import { DISTRIBUE, waitingIds, withMail, type Bureau, type Courrier } from './fiches'
-import { BILAN, DU_JOUR_APRES, DU_JOUR_AVANT, LIRE, MERCI, PLUS_RIEN, PORTER, REFUS, RENTRER } from './jeu.textes'
+import { DISTRIBUE, FAIT as FAIT_ID, mailId, mailKey, waitingIds, withMail, type Bureau, type Courrier } from './fiches'
+import { BILAN, DU_JOUR_APRES, DU_JOUR_AVANT, FAIT, LIRE, MERCI, MOT_RESTE, PLUS_RIEN, PORTER, REFUS, RENTRER, RIEN_ICI, SUIVRE } from './jeu.textes'
 import { LETTRES_DU_JOUR } from './lettres'
 
 /**
@@ -12,21 +12,47 @@ import { LETTRES_DU_JOUR } from './lettres'
  * L'histoire n'est donc jamais bloquée ni avancée par le courrier, et sa partie n'est pas touchée.
  *
  * Lot 1 : les lettres à porter dont le destinataire se trouve dans les lieux de la tournée. Attendent un prochain lot :
- * d8-2 (Perle) et d9-2 (Margot), qui n'y sont pas encore posées, les petits mots et les colis.
+ * d8-2 (Perle) et d9-2 (Margot), qui n'y sont pas encore posées, et les colis.
  */
+const BUREAU_LIEU = 'village.poste'
 const POUR: Record<string, string> = {
   'd1-2': 'barnabe', 'd2-2': 'capitaine', 'd3-2': 'milo', 'd4-2': 'hector', 'd5-2': 'mila', 'd6-2': 'barnabe', 'd7-2': 'capitaine', 'd7p-2': 'milo', 'd10-2': 'capitaine',
 }
-export const COURRIER_DU_JEU: Courrier[] = LETTRES_DU_JOUR.flatMap((lettre) => (POUR[lettre.id] ? [{ sorte: 'a-porter' as const, pour: POUR[lettre.id], lettre }] : []))
-export const BUREAU: Bureau = { lieu: 'village.poste', ancre: 'barnabe', parJour: 3, tranche: 1 }
+/**
+ * Lot 2a : les petits mots qui ne disent ni jour ni heure. Ils sont pour Plume : où aller, et ce qui s'y touche.
+ * Tout le reste de ce qui se touche dans le village est un leurre : la bonne réponse ne se devine pas à ce qui s'allume.
+ */
+const OU: Record<string, { ou: string; sur: string; sauf?: string[] }> = {
+  'd2-1': { ou: 'village.rue-de-mirabou', sur: 'moineaux' },
+  'd3-1': { ou: 'village.place', sur: 'fontaine' },
+  'd7-3': { ou: 'village.poste', sur: 'sac-de-lettres' },
+  // La dent est PRÈS de la fontaine : toucher la fontaine n'est pas une erreur, l'eau gicle et c'est tout.
+  'd8-3': { ou: 'village.place', sur: 'dent', sauf: ['fontaine'] },
+}
+/** Ce que les petits mots ajoutent au village. */
+const EN_PLUS = [
+  { id: 'moineaux', lieu: 'village.rue-de-mirabou', etats: [{ id: 'en-choeur' }] },
+  { id: 'dent', lieu: 'village.place', etats: [{ id: 'par-terre' }] },
+  { id: 'sac-de-lettres', lieu: BUREAU_LIEU, etats: [{ id: 'plein' }] },
+]
+const CHOSES = ['fontaine', 'banc', 'panneau-d-affichage', 'tilleul', 'caisses', 'filet-de-peche', 'sac-de-lettres']
+
+export const COURRIER_DU_JEU: Courrier[] = LETTRES_DU_JOUR.flatMap((lettre): Courrier[] => {
+  if (POUR[lettre.id]) return [{ sorte: 'a-porter', pour: POUR[lettre.id], lettre }]
+  const mot = OU[lettre.id]
+  if (!mot) return []
+  const leurres = [...CHOSES, ...Object.keys(REFUS)].filter((x) => x !== mot.sur && !mot.sauf?.includes(x))
+  return [{ sorte: 'petit-mot', ou: mot.ou, sur: mot.sur, leurres, lettre }]
+})
+export const BUREAU: Bureau = { lieu: BUREAU_LIEU, ancre: 'barnabe', parJour: 3, tranche: 1 }
 
 const village = upToTranche(AVENTURE, 1)
 export const HISTOIRE_DU_COURRIER: Histoire = withMail(
-  { ...village, depart: { ...village.depart, lieu: BUREAU.lieu }, moments: [], garanties: [] },
+  { ...village, depart: { ...village.depart, lieu: BUREAU.lieu }, elements: [...village.elements, ...EN_PLUS], moments: [], garanties: [] },
   COURRIER_DU_JEU, BUREAU, DEFAULT_DICTEES as readonly DicteeDuJeu[],
-  { duJour: { avant: DU_JOUR_AVANT, apres: DU_JOUR_APRES }, merci: MERCI, refus: REFUS },
+  { duJour: { avant: DU_JOUR_AVANT, apres: DU_JOUR_APRES }, merci: MERCI, refus: REFUS, fait: FAIT, rienIci: RIEN_ICI },
 )
-export const PAROLES_DU_COURRIER = { LIRE, PORTER, RENTRER, BILAN, PLUS_RIEN }
+export const PAROLES_DU_COURRIER = { LIRE, PORTER, SUIVRE, RENTRER, BILAN, MOT_RESTE, PLUS_RIEN }
 
 /** Les trois premières dictées donnent toujours leur courrier : la première journée est pleine pour tout le monde. */
 const TOUJOURS = ['d1', 'd2', 'd3']
@@ -45,6 +71,11 @@ export function courrierPour(sauvegarde: unknown, graine: number): string[] {
 
 /** Les lettres du courrier encore dans la sacoche. */
 export const lettresEnMain = (e: Etat): string[] => e.sacoche.filter((o) => o.startsWith('courrier.'))
+const PETITS_MOTS = new Set(COURRIER_DU_JEU.flatMap((c) => (c.sorte === 'petit-mot' ? [mailKey(mailId(c))] : [])))
+export const estPetitMot = (cle: string): boolean => PETITS_MOTS.has(cle)
+/** Les petits mots déjà faits aujourd'hui (leur résultat se voit jusqu'au soir). */
+export const motsFaitsAujourdhui = (e: Etat): string[] =>
+  e.journal.filter((x) => x.jour === e.jour).flatMap((x) => x.evenements).flatMap((v) => (v.id === FAIT_ID && v.avec?.courrier ? [mailKey(v.avec.courrier)] : [])).filter(estPetitMot)
 /** Le courrier de ce jour a-t-il été donné ? */
 export const donneAujourdhui = (e: Etat): boolean => e.journal.some((x) => x.jour === e.jour && x.evenements.some((v) => v.id === DISTRIBUE))
 /** La journée est finie : le courrier a été donné, et tout est remis. */

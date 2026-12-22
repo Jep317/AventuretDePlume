@@ -10,7 +10,7 @@ import { Eau, coulerTout } from './eau'
 import { lueurGrandeLanterne } from './grande-lanterne'
 import { hexton, ton } from './matieres'
 import { BUTTE, CHEMIN, JARDIN, LAC, LARGEUR_RUISSEAU, PASSERELLE, POINTS_RUISSEAU, SOMMET, VASQUES, rayonLac, distLigne, hautChemin, hauteur, sommet, surChemin, surPiste, terreBattue, surRuisseau, teinte, vueDuJardin } from './murmures-relief'
-import { varier } from './arbres'
+import { separerArbres, varier } from './arbres'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
 import type { Rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
@@ -209,6 +209,7 @@ export async function monterMurmures(R: Rendu, res: Ressources, png: (c: string)
     arbrisseaux: T3(semer(220, -150, 60, -120, 70, (x, z) => loin(x, z) && raide(x, z) < 0.45 && !cache(x, z, 4), 93), (i) => 1.2 + (i % 5) * 0.2),
   }, dessine))
   R.monde.add(touffes(T3(semer(900, -16, 16, -44, 20, (x, z) => sol(x, z) && pente(x, z) < 1.2, 94), (i) => 0.7 + (i % 5) * 0.15), hauteur, [hexton('herbe', 1.1), hexton('herbe', 1.5), hexton('herbe', 0.9), hexton('herbe', 1.8)]))
+  separerArbres(R.monde)          // tout est planté : aucun arbre dans un autre
 
   // ─── Les états ─────────────────────────────────────────────────────────────────────────────────
   const vie = M('cabane.vie').racine, ile = M('ile').racine
