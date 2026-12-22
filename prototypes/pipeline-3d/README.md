@@ -2892,7 +2892,7 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
   (zigzag), filer (fonce, freine, deux rebonds), planer, vrille ; jamais deux fois de suite la même. Toucher l'image pendant
   le vol donne un coup d'ailes (jusqu'à trois fois plus vite). `#maniere=sauts` ou `#maniere=vrille` force, pour comparer.
 - *La place* (`place`) : elle lit les vrais solides du lieu ; elle passe par-dessus une chose basse (fontaine, banc : 1,15 m au
-  plus), et garde les petits sauts si le chemin est court (moins d'1 m) ou serré. `window.genes` dit ce qui l'a empêchée.
+  plus), replie ses ailes là où c'est étroit, et garde les petits sauts si le chemin est court (moins d'1 m) ou trop serré. `window.genes` dit ce qui l'a empêchée.
 - *Le corps* est posé par `vivre()` d'après `Vivant.vol` (effacé à chaque image : un trajet coupé ne laisse rien).
 - *Équipement* (`src/equipement-vol.ts`) : `equiper(perso, vie, 'ailes' | 'fusee')`, accroché à l'ancre « dos » que toutes les
   fiches ont : aucun modèle à refabriquer. Banc : `vol.html` (Plume, Firmin en fusée, Mila en ailes) ; pas dans l'histoire.
@@ -2901,3 +2901,9 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Leçon* : juger la place par les boîtes alignées sur le monde bloquait presque tout (maisons de biais) ; chaque morceau se
   juge dans son propre repère, comme `contourner`.
 
+
+#### Choix de Jérémie sur la journée là-haut (22/12 matin)
+- Le retour à la poste attend la pomme de Lucie : tant qu'elle est dans la sacoche, Plume le dit (MO16a à l'alpage, MO16b ailleurs : « Je retourne à l'alpage, pour Chevrette »), et la relance redit cette consigne. Sans pomme, rien ne change.
+- Le sentier de crête alpage ↔ observatoire est gardé.
+- Les bêtes de Gisèle sont des brebis (longue-vue de la halte et nouvelles de Margot corrigées ; l'id de connaissance `chevres.a-l-abri` est gardé pour ne pas casser les parties). Les pages qui embarquent le moteur seront reconstruites à la réunion dans ★.
+- Piège du robot : la caméra glisse encore vers la vue large quand il cherche une sortie ; il attend maintenant jusqu'à 4 s qu'elle entre dans l'image avant de conclure.

@@ -53,6 +53,8 @@ function finirLaJournee(depart: Etat, ctx: Contexte): Etat {
     if (!e.joues['livrer.anatole']) e = jouer(e, 'livrer.anatole')
     e = jouer(e, 'au-telescope')
   }
+  // Le retour attend la pomme de Lucie (Jérémie, 22/12) : Plume le dit, l'enfant retourne la poser.
+  if (!finiLaHaut(e) && e.sacoche.includes('pomme')) e = jouer(aller(e, 'montagne.alpage'), 'la-pomme-de-chevrette')
   return e
 }
 

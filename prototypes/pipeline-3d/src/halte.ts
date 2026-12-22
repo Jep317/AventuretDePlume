@@ -80,7 +80,7 @@ const lv = new LongueVue(cam, $('#voile'))
 const tube = W.tube
 const QUOI: Record<Cible, string> = {
   lanterne: 'À la longue-vue : la Grande Lanterne, tout là-haut ; son cristal est fendu, il brille mal',
-  alpage: 'À la longue-vue : l\'alpage, son chalet et ses vaches',
+  alpage: 'À la longue-vue : l\'alpage, son chalet et ses brebis',
   observatoire: 'À la longue-vue : l\'observatoire du professeur, sur sa colline',
 }
 const CIBLES = Object.fromEntries((Object.keys(QUOI) as Cible[]).map((k) => [k, [() => W.cible(k).p, W.cible(k).champ, QUOI[k]]])) as Record<string, [() => Vector3, number, string]>

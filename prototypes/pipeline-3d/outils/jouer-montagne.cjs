@@ -92,16 +92,16 @@ const fs = require('fs')
       else cible = possede('lettre.gisele') && a('montagne.alpage') ? 'montagne.alpage' : a('foret.lisiere') ? 'foret.lisiere' : 'montagne.alpage'
     } else if (e.lieu === 'montagne.alpage') {
       if (e.sacoche.includes('lettre.gisele')) { donner = 'lettre.gisele'; cible = 'gisele' }
-      // La pomme avant le mot de Gisèle : le mot fini, si Anatole est déjà vu, la journée s'achève (retour automatique).
-      else if (e.sacoche.includes('pomme')) { donner = 'pomme'; cible = 'pierre-plate' }
       else if (a('gisele')) cible = 'gisele'
+      // La pomme après le mot de Gisèle : le retour l'attend (Jérémie, 22/12), Plume le rappelle.
+      else if (e.sacoche.includes('pomme')) { donner = 'pomme'; cible = 'pierre-plate' }
       else cible = possede('lettre.anatole') ? 'montagne.observatoire' : 'foret.murmures'
     } else if (e.lieu === 'montagne.observatoire') {
       if (a('reveil')) cible = 'reveil'
       else if (e.sacoche.includes('lettre.anatole')) { donner = 'lettre.anatole'; cible = 'anatole' }
       else if (a('telescope')) cible = 'telescope'
       else if (a('attendre:soir') && (ordre === 'observatoire' || !possede('lettre.gisele'))) cible = 'attendre:soir'
-      else cible = possede('lettre.gisele') ? 'montagne.alpage' : 'riviere.rive-est'
+      else cible = possede('lettre.gisele') || possede('pomme') ? 'montagne.alpage' : 'riviere.rive-est'
     }
     if (donner && e.choisie !== donner) {
       await photo(`sacoche-${donner}`)
@@ -112,9 +112,10 @@ const fs = require('fs')
     verifier(cible && o.includes(cible), `${cible} devrait être ouvert à ${e.lieu}`, e)
     // Rien ne désigne : la page du lieu ne fait rien briller ; on touche là où est la chose.
     await p.waitForTimeout(600)
-    // La caméra peut encore bouger (Plume vole : elle arrive avant elle) : comme un enfant, on attend de voir la chose.
-    let ou = null
-    for (let k = 0; k < 12 && !ou; k++) { ou = await c.evaluate((id) => window.scene.ou(id), cible); if (!ou) await p.waitForTimeout(400) }
+    // La caméra peut encore glisser vers la vue large : on laisse jusqu'à 4 s pour que la chose entre dans l'image.
+    const dedans = (q) => q && q[0] > 0 && q[1] > 0 && q[0] < taille[0] && q[1] < taille[1]
+    let ou = await c.evaluate((id) => window.scene.ou(id), cible)
+    for (let i = 0; i < 16 && !dedans(ou); i++) { await p.waitForTimeout(250); ou = await c.evaluate((id) => window.scene.ou(id), cible) }
     verifier(ou && ou[0] > 0 && ou[1] > 0 && ou[0] < taille[0] && ou[1] < taille[1], `${cible} devrait être à l'écran (${JSON.stringify(ou)})`, e)
     if (!vus.has(e.lieu + e.moment)) { vus.add(e.lieu + e.moment); await photo(`${e.lieu}-${e.moment}`) }
     await toucher(ou)
