@@ -1322,8 +1322,9 @@ async function jouerLArdoise(n: number): Promise<void> {
 }
 
 // ─── Mirabou en couleurs (jeu 4) ─────────────────────────────────────────────────────────────────────────────────
-/** Lili est là (dans la rue, ou venue avec nous repeindre ailleurs) : seulement après la tempête. */
-const facadesOuvert = () => APRES && !etat.enCours && !!decor?.gens.has('lili')
+/** Lili est là (dans la rue, ou venue avec nous repeindre ailleurs) : seulement après la tempête. Installée sur
+ *  la place près de Lucie, elle profite : elle ne propose rien, et ne prend pas le doigt qui vise la poste derrière elle. */
+const facadesOuvert = () => APRES && !etat.enCours && !!decor?.gens.has('lili') && (etat.lieu !== 'village.place' || liliSuit)
 /** Lili nous suit d'un lieu à l'autre pendant qu'on repeint ; où elle se met en arrivant. */
 let liliSuit = false
 const LILI: Record<string, [number, number, number]> = { 'village.boulangerie': [0.35, 1.05, 0], 'village.place': [-0.75, 0.75, 0.6] }
