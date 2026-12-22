@@ -24,7 +24,7 @@ export function IslandGround({ id, plan, children }: { id: string; plan: PlanIle
   const [ready, setReady] = useState(false)
   useEffect(() => {
     if (!plan || !box.current) return
-    const key = `${id}|${plan.W}|${plan.H}|${plan.maison?.toit ?? ''}`
+    const key = `${id}|${plan.W}|${plan.H}|${plan.maison?.cle ?? ''}`
     let gone = false
     const show = (c: HTMLCanvasElement) => {
       if (gone || !box.current) return

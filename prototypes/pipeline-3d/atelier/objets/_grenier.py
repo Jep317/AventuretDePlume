@@ -11,8 +11,9 @@ import numpy as np
 
 # la pièce
 DX = 1.7                    # les petits murs (jambettes), en ±x
-JAMBETTE = 0.3              # leur hauteur
-FAITE = 1.75                # le faîtage, en x = 0
+# 22/12 : tout le toit 30 cm plus haut (0,30 et 1,75 avant) : à côté de la table, l'aigrette de Plume entrait dans la charpente.
+JAMBETTE = 0.6             # leur hauteur
+FAITE = 2.05                 # le faîtage, en x = 0
 DZ = 2.2                    # les pignons, en ±z
 PENTE = (FAITE - JAMBETTE) / DX
 # la lucarne, sur le pan -x

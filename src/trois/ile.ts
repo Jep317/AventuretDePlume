@@ -2,6 +2,7 @@ import {
   BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, Group, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, OrthographicCamera,
   PCFSoftShadowMap, Plane, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three'
+import { dalle } from './maison/dehors'
 import { LAYERS, edgeAt } from '../map/scenery'
 import { F, Modele, bruit, hasard } from './modeler'
 import {
@@ -38,12 +39,13 @@ export interface PlanIle {
   theme: ThemeIle
   /** Ronds plats (pastilles, panneau) : x, y, rayon ; `socle` : une dalle de pierre dessous. */
   plats: { x: number; y: number; r: number; socle?: boolean }[]
-  chemins: { pts: [number, number][]; petit: boolean }[]
+  /** `dalles` : des pierres posées dans l'herbe, comme devant la maison des compagnons, au lieu de la terre battue. */
+  chemins: { pts: [number, number][]; petit: boolean; dalles?: boolean }[]
   scenes: { x: number; y: number; i: number }[]
   lisiere: { x: number; y: number; k: number; i: number }[]
   montagne?: { x: number; y: number }
-  /** La maison des compagnons (île de Plume). */
-  maison?: { x: number; y: number; toit: string; sombre: string }
+  /** La maison des compagnons (île de Plume) : `k` px pour une unité de la maison, `cle` change avec elle. */
+  maison?: { x: number; y: number; k: number; cle: string; faire: () => Group }
 }
 
 const lisse = (a: number, b: number, x: number) => {
@@ -175,7 +177,8 @@ const dx = Math.min(x - (e.l / 100) * W, (e.r / 100) * W - x), dy = Math.min(y -
     let d = 1e9
     for (const p of P.plats) d = Math.min(d, Math.hypot(x - p.x, (y - p.y) * 1.25) - p.r)
     for (const s of P.scenes) d = Math.min(d, Math.hypot(x - s.x, (y - s.y) * 1.3) - 62)
-    if (P.maison) d = Math.min(d, Math.max(Math.abs(x - P.maison.x) - 150, Math.abs(y - P.maison.y + 30) - 110))
+    // la maison et tout son jardin (plus large que profond)
+    if (P.maison) d = Math.min(d, Math.max(Math.abs(x - P.maison.x) - 6.4 * P.maison.k, Math.abs(y - P.maison.y - 0.4 * P.maison.k) - 3 * P.maison.k))
     return d
   }
   const surChemin = (x: number, y: number) => {
@@ -280,8 +283,9 @@ const dx = Math.min(x - (e.l / 100) * W, (e.r / 100) * W - x), dy = Math.min(y -
     T.stroke()
   }
   T.globalAlpha = 1
+  const battus = P.chemins.filter((c) => !c.dalles)
   // le chemin : terre battue, bords usés, petits cailloux
-  for (const [l, coul, al] of [[31, theme.herbe[0], 0.45], [25, theme.chemin[0], 1], [19, theme.chemin[1], 1]] as const) for (const ch of P.chemins) {
+  for (const [l, coul, al] of [[31, theme.herbe[0], 0.45], [25, theme.chemin[0], 1], [19, theme.chemin[1], 1]] as const) for (const ch of battus) {
     const k = ch.petit ? 0.72 : 1
     T.globalAlpha = al
     T.fillStyle = coul
@@ -296,7 +300,7 @@ const dx = Math.min(x - (e.l / 100) * W, (e.r / 100) * W - x), dy = Math.min(y -
     }
   }
   T.globalAlpha = 1
-  for (const ch of P.chemins) for (const [x, y] of ch.pts) for (let q = 0; q < 3; q++) {
+  for (const ch of battus) for (const [x, y] of ch.pts) for (let q = 0; q < 3; q++) {
     T.fillStyle = r() < 0.5 ? theme.chemin[0] : '#ffffff'
     T.globalAlpha = 0.5
     T.beginPath()
@@ -373,19 +377,8 @@ const dx = Math.min(x - (e.l / 100) * W, (e.r / 100) * W - x), dy = Math.min(y -
     theme.scenes[s.i % theme.scenes.length](m)
     poser(m.fini(), s.x, s.y + 16, Math.min(86, Math.max(66, W * 0.18)))
   }
-  if (P.maison) {
-    const m = new Modele()
-    maisonnette(m, { toit: P.maison.toit, toitSombre: P.maison.sombre, h: 0.8, coeur: true })
-    poser(m.fini(), P.maison.x, P.maison.y, 205)
-    const d = new Modele()
-    for (const s of [1, -1]) {
-      barriere(d.dans([s * 0.95, 0, 0.45], [0, 0, 0], 0.8), 4, '#fff6e6')
-      buisson(d.dans([s * 0.62, 0, 0.42], [0, 0, 0], 0.8), VERTS.pre, 3 + s, s > 0 ? '#f28ab2' : '#ffd23f')
-    }
-    // la boîte aux lettres
-    d.dans([0.46, 0, 0.7]).add(F.boite(0.04, 0.24, 0.04, 0.01), '#8a5a35', { p: [0, 0.12, 0] }).add(F.boite(0.13, 0.11, 0.16, 0.04), '#ef6b6b', { p: [0, 0.28, 0], haut: '#ff9a8c' })
-    poser(d.fini(), P.maison.x, P.maison.y, 140)
-  }
+  for (const ch of P.chemins) if (ch.dalles) for (const v of [0, 1, 2]) semer((m) => dalle(m, v / 2), ch.pts.filter((_, n) => n % 3 === v).map(([x, y], n) => ({ x, y, k: P.maison?.k ?? 30, tour: n * 1.7 + v })))
+  if (P.maison) poser(P.maison.faire(), P.maison.x, P.maison.y, P.maison.k)
 
   // ── La lumière et le dessin, par bandes ────────────────────────────────────
   scene.add(new HemisphereLight('#f4fbff', '#c7a97c', 1.55))

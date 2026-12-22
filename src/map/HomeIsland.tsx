@@ -4,6 +4,7 @@ import { decoOf } from '../house/catalog'
 import { Tree, Bush } from './scenes'
 import { LAYERS, islandShape, seedOf } from './scenery'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { DALLES, PAS, detour, maisonDeLaCarte } from '../trois/maison/dehors'
 import { THEMES, type PlanIle } from '../trois/ile'
 import { IslandGround, reliefPossible } from './IslandGround'
 import { AdventureDock, AdventureIntro, type DockState } from './AdventureDock'
@@ -15,10 +16,10 @@ import { AdventureDock, AdventureIntro, type DockState } from './AdventureDock'
 const PROLOGUE_3D: string | undefined = import.meta.env.VITE_PROLOGUE_3D
 
 /** Hauteur de l'île de Plume sur la carte (px). */
-const HOME_H = 800
+const HOME_H = 860
 const TOP = 40
 /** Bas de la terre : la maquette ajoute de la mer sous l'île pour le ponton et le bateau. */
-const BOTTOM = 560
+const BOTTOM = 620
 
 /** Petite maison vue de face, emblème et dessin de l'île de Plume. */
 export const HouseEmblem = ({ size = 44 }: { size?: number }) => (
@@ -71,7 +72,14 @@ function HouseFacade({ roof, dark }: { roof: string; dark: string }) {
 /** L'île de Plume : la maison des compagnons. Toucher la maison l'ouvre. */
 export function HomeIsland({ onOpen }: { onOpen: () => void }) {
   const hearts = useSave((s) => s.hearts)
-  const roof = decoOf(useSave((s) => s.houseChosen)).roof.color
+  const chosen = useSave((s) => s.houseChosen)
+  const deco = useMemo(() => decoOf(chosen), [chosen])
+  const roof = deco.roof.color
+  const garden = useSave((s) => s.garden)
+  const visits = useSave((s) => s.houseVisits)
+  const pousse = garden ? Math.min(4, 1 + visits - garden.planted) : 0
+  // l'île n'est repeinte que si le dehors de la maison a changé
+  const cle = [...(['walls', 'roof', 'tree', 'swing', 'pond'] as const).map((f) => `${deco[f].model.id}:${deco[f].color.id}`), pousse, garden?.kind].join(',')
   const owned = useSave((s) => s.companions)
   const current = useSave((s) => s.companion)
   const s = seedOf('home')
@@ -91,17 +99,20 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
   }, [])
   const plan = useMemo<PlanIle | null>(() => {
     if (!relief || !W) return null
+    // les dalles du jardin continuent jusqu'au ponton, au même pas
+    const k = Math.min(38, W * 0.065), y0 = 312, pas = PAS * k * Math.SQRT1_2
     const path: [number, number][] = []
-    for (let u = 0; u <= 1.001; u += 0.05) path.push([W / 2 + Math.sin(u * 4) * 26 * u, 372 + u * 150])
+    for (let i = DALLES, y = y0 + (1.5 + i * PAS) * k * Math.SQRT1_2; y < 582; i++, y += pas) path.push([W / 2 + detour(i) * k - 66 * Math.min(1, (i - DALLES) / 11) ** 1.6, y])
     return {
       W, H: HOME_H, top: TOP, bottom: BOTTOM, graine: s, theme: THEMES.home,
-      plats: [{ x: W / 2, y: 440, r: 70 }, { x: W * 0.82, y: 70, r: 34 }],
-      chemins: [{ pts: path, petit: false }],
-      scenes: [{ x: W * 0.17, y: 300, i: 0 }, { x: W * 0.83, y: 440, i: 1 }, { x: W * 0.2, y: 480, i: 2 }],
+      plats: [{ x: W / 2, y: 490, r: 70 }, { x: W * 0.82, y: 70, r: 34 }],
+      chemins: [{ pts: path, petit: false, dalles: true }],
+      scenes: [],
       lisiere: [], montagne: { x: W * 0.2, y: 120 },
-      maison: { x: W / 2, y: 330, toit: roof.main, sombre: roof.dark },
+      maison: { x: W / 2, y: y0, k, cle, faire: () => maisonDeLaCarte(deco, pousse, garden?.kind) },
     }
-  }, [relief, W, s, roof.main, roof.dark])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `cle` résume deco, pousse et garden
+  }, [relief, W, s, cle])
   const ponton = (
     <>
       <AdventureDock state={dock} onOpen={() => (PROLOGUE_3D ? location.assign(PROLOGUE_3D) : setIntro(true))} />

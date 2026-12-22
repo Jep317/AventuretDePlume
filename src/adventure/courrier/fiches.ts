@@ -1,4 +1,5 @@
 import { ARRIVAGE } from '../noyau/etat'
+import type { Emotion } from '../noyau/emotions'
 import type { Arrivage, Condition, Defi, Ecriture, Histoire, Issue, Moment, Objet } from '../noyau/types'
 import { waitingMail, type ColisDuJour, type EnvoiDuJour, type LettreDuJour, type Tournee } from '../socle/courrier'
 import type { DicteeDuJeu } from '../socle/dictables'
@@ -93,6 +94,21 @@ const letterObject = (id: string, nom: string, usage: string): Objet => ({ id: m
 /** À l'arrivée, la lettre va dans la sacoche et son texte est gardé en toutes lettres : une lettre reçue ne change plus. */
 const letterArrival = (id: string, si?: Condition): Arrivage => ({ id, ...(si ? { si } : {}), effets: [{ donner: mailKey(id) }, { figer: mailKey(id) }] })
 
+/** Ce qu'un personnage dit : ce qui manque ici reste « à écrire » dans les fiches. */
+export interface Replique { qui: string; texte: string; emotion?: Emotion }
+export interface Repliques {
+  /** En donnant le courrier du jour : avant qu'il aille dans la sacoche, puis après (la consigne). */
+  duJour?: { avant: Replique[]; apres: Replique[] }
+  /** Par lettre à porter : ce que dit celui qui la reçoit. */
+  merci?: Record<string, Replique>
+  /** Par personnage : ce qu'il dit d'une lettre qui n'est pas pour lui. */
+  refus?: Record<string, Replique>
+  /** Par petit mot : ce qui se dit quand c'est fait. */
+  fait?: Record<string, Replique>
+  /** Un petit mot en main, une chose touchée où il ne se passe rien (une personne, elle, dit son `refus`). */
+  rienIci?: Replique
+}
+
 export interface FichesDuCourrier {
   objets: Objet[]
   defis: Defi[]
@@ -101,7 +117,7 @@ export interface FichesDuCourrier {
 }
 
 /** Les fiches du courrier, à ajouter à une histoire. `dictees` : les dictées du jeu, pour les mots des colis. */
-export function mailCards(h: Histoire, courrier: readonly Courrier[], bureau: Bureau, dictees: readonly DicteeDuJeu[]): FichesDuCourrier {
+export function mailCards(h: Histoire, courrier: readonly Courrier[], bureau: Bureau, dictees: readonly DicteeDuJeu[], repliques: Repliques = {}): FichesDuCourrier {
   const T = bureau.tranche
   const nom = (id: string) => h.personnages.find((p) => p.id === id)?.nom ?? id
   const out: FichesDuCourrier = { objets: [], defis: [], moments: [], arrivages: [] }
@@ -116,8 +132,9 @@ export function mailCards(h: Histoire, courrier: readonly Courrier[], bureau: Bu
     ancre: bureau.ancre,
     si: { tous: [...(bureau.si ? [bureau.si] : []), { arrivage: true }, { evenement: DISTRIBUE, aujourdhui: true, max: 0 }] },
     pas: [
-      { t: 'a-ecrire', quoi: `ce qu’on voit et ce que dit ${nom(bureau.ancre)} en donnant le courrier du jour` },
+      ...(repliques.duJour ? repliques.duJour.avant.map((r) => ({ t: 'dit' as const, ...r })) : [{ t: 'a-ecrire' as const, quoi: `ce qu’on voit et ce que dit ${nom(bureau.ancre)} en donnant le courrier du jour` }]),
       { t: 'effets', effets: [{ distribuer: bureau.parJour }, { evenement: DISTRIBUE }] },
+      ...(repliques.duJour?.apres ?? []).map((r) => ({ t: 'dit' as const, ...r, consigne: true })),
     ],
   })
 
@@ -136,14 +153,14 @@ export function mailCards(h: Histoire, courrier: readonly Courrier[], bureau: Bu
         si: { tous: [{ possede: cle }, { present: c.pour }] },
         pas: [
           { t: 'geste', geste: 'glisser', sur: c.pour, objet: cle, defi: cle, issues: [{ id: 'remise', effets: [{ retirer: cle }, { evenement: FAIT, avec: { courrier: id } }] }] },
-          { t: 'a-ecrire', quoi: `ce que fait et dit ${nom(c.pour)} en recevant la lettre ${id}` },
+          repliques.merci?.[id] ? { t: 'dit', ...repliques.merci[id] } : { t: 'a-ecrire', quoi: `ce que fait et dit ${nom(c.pour)} en recevant la lettre ${id}` },
         ],
       })
       // Les autres habitants la refusent : rien ne change, la lettre reste dans la sacoche.
       for (const autre of h.personnages) {
         const lieux = placesOf(h, autre.id, T)
         if (autre.id === c.pour || !lieux.length) continue
-        const refus: Issue = { id: 'pas-pour-moi', aide: true, aEcrire: `ce que dit ${autre.nom} quand une lettre n’est pas pour lui (la lettre revient dans la sacoche)` }
+        const refus: Issue = { id: 'pas-pour-moi', aide: true, ...(repliques.refus?.[autre.id] ? { dit: repliques.refus[autre.id] } : { aEcrire: `ce que dit ${autre.nom} quand une lettre n’est pas pour lui (la lettre revient dans la sacoche)` }) }
         out.moments.push({
           id: `refuser.${id}.${autre.id}`,
           tranche: T,
@@ -173,18 +190,19 @@ export function mailCards(h: Histoire, courrier: readonly Courrier[], bureau: Bu
         si: all([{ possede: cle }, ...cible.si]),
         pas: [
           { t: 'geste', geste: 'toucher', sur: c.sur, defi: cle, issues: [fait, ...tropTot] },
-          { t: 'a-ecrire', quoi: `ce qui se passe quand Plume fait ce que demande le petit mot ${id}` },
+          repliques.fait?.[id] ? { t: 'dit', ...repliques.fait[id] } : { t: 'a-ecrire', quoi: `ce qui se passe quand Plume fait ce que demande le petit mot ${id}` },
         ],
       })
       for (const leurre of c.leurres ?? []) {
         const la = whereIs(h, leurre, T)
+        const dit = repliques.refus?.[leurre] ?? repliques.rienIci
         out.moments.push({
           id: `chercher.${id}.${leurre}`,
           tranche: T,
           lieu: la.lieux,
           fois: 'repetable',
           si: all([{ possede: cle }, ...la.si]),
-          pas: [{ t: 'geste', geste: 'toucher', sur: leurre, defi: cle, issues: [{ id: 'rien-ici', aide: true, aEcrire: 'ce que dit Plume quand ce n’est pas le bon endroit' }] }],
+          pas: [{ t: 'geste', geste: 'toucher', sur: leurre, defi: cle, issues: [{ id: 'rien-ici', aide: true, ...(dit ? { dit } : { aEcrire: 'ce que dit Plume quand ce n’est pas le bon endroit' }) }] }],
         })
       }
     } else {
@@ -220,8 +238,8 @@ export function mailCards(h: Histoire, courrier: readonly Courrier[], bureau: Bu
 }
 
 /** L'histoire avec son courrier : les fiches du courrier s'ajoutent, rien n'est retiré. */
-export function withMail(h: Histoire, courrier: readonly Courrier[], bureau: Bureau, dictees: readonly DicteeDuJeu[]): Histoire {
-  const f = mailCards(h, courrier, bureau, dictees)
+export function withMail(h: Histoire, courrier: readonly Courrier[], bureau: Bureau, dictees: readonly DicteeDuJeu[], repliques: Repliques = {}): Histoire {
+  const f = mailCards(h, courrier, bureau, dictees, repliques)
   return { ...h, objets: [...h.objets, ...f.objets], defis: [...h.defis, ...f.defis], moments: [...h.moments, ...f.moments], arrivages: [...(h.arrivages ?? []), ...f.arrivages] }
 }
 

@@ -9,12 +9,14 @@
 //   E3 : le poteau à quatre bras : on choisit une lettre dans la sacoche (son adresse, en attachée), on touche le bras ;
 //   le banc : attendre le soir (le ciel se couche, l'aiguille du baromètre tourne) ;
 //   E4 : le soir, la station du professeur : son mot lu de près, le mot que montre l'aiguille touché ; l'hirondelle
-//        de l'abri envoyée chercher Margot, qui arrive de loin ;
+//        de l'abri porte un mot : sa fin écrite au clavier, puis à qui (boutons écrits) ; Margot arrive de loin ;
 //   les chemins : la lisière (dans cette page), le pont, le débarcadère, la passerelle (ils quittent la page).
 // La page ne décide rien et n'écrit aucun texte de l'histoire : étiquettes, adresses, mot du professeur et répliques
 // viennent des fiches (tous PROPOSÉS par le lot RM, à relire en jeu). Les intertitres des arrivées sont proposés ici.
 import { SonDesLieux } from './ambiance-lieux'
 import { cacherBoutons, montrerBoutons } from './boutons'
+import { ecrireMot } from './ecrire'
+import { panneauOuvert } from './panneau'
 import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
 import { garesOuvertes } from '../../../src/adventure/histoire/train'
 import { DELAIS, relancer as relancerEnfant } from './relance'
@@ -299,7 +301,7 @@ async function margotRepart(): Promise<void> {
   margotB.racine.visible = false
 }
 
-// ─── L'hirondelle de l'abri : l'enfant l'envoie chercher Margot ; elle revient avec elle ─────────────────────────
+// ─── L'hirondelle de l'abri : elle porte le mot de l'enfant au village ; elle revient avec Margot ─────────────────────────
 const hirondelle = M('hirondelle')
 const AILES = [[M('hirondelle.g'), 1], [M('hirondelle.d'), -1]] as const
 const AU_NID = { p: hirondelle.position.clone(), q: hirondelle.tour.clone(), ailes: AILES.map(([a]) => a.tour.clone()) }
@@ -391,6 +393,13 @@ async function temps(m: Moment, quoi: string): Promise<void> {
     await attendre(1.8)
   } else if (quoi.startsWith('sous le cadran, un mot')) {
     await attendre(0.8)
+  } else if (quoi.startsWith('l’hirondelle prend le mot')) {
+    lacet = 0
+    void vies.get(plume)!.jouer('montrerR')
+    await hirondellePart()
+  } else if (quoi.startsWith('le temps passe ; le ciel reste vide')) {
+    void voir('loin', 1.2)
+    await attendre(3)
   } else if (quoi.startsWith('le vent souffle ; au loin')) {
     // Un temps d'attente, le ciel vide, puis Margot toute petite du côté du village.
     void voir('loin', 1.2)
@@ -427,6 +436,7 @@ async function derouler(): Promise<void> {
     if (p.t === 'dit') await dire(p.qui, p.texte, !!p.consigne)
     else if (p.t === 'temps') await temps(w.moment, p.montre)
     else if (p.t === 'defi' && p.defi === 'barometre') await lireDePres('station', 'mot', texteDe('barometre'), MOT, 'le mot du professeur')
+    else if (p.t === 'defi' && p.defi === 'mot-de-l-hirondelle') await ecrireLeMot()
     else if (p.t === 'a-ecrire') noter(`(à écrire) ${p.quoi}`)
     else if (p.t === 'effets') noter(`(effets) ${w.moment.id}`)
     etat = step(H, etat, ctx)
@@ -561,7 +571,8 @@ const GUIDE = {
   banc2: 'Le banc, à côté de l’abri : je pourrais m’y reposer jusqu’au soir.',
   vent: 'Le vent se lève… L’aiguille du baromètre a bougé !',
   hirondelle: 'L’hirondelle est dans son nid, sur le toit de l’abri.',
-  hirondelle2: 'Elle vole vite ! Il faut l’envoyer chercher Margot.',
+  hirondelle2: 'Elle vole vite ! Elle peut porter mon mot au village.',
+  aQui: 'Qui faut-il prévenir ? Je peux relire le mot du professeur.',
   vent2: 'Je vais voir le baromètre du professeur, sous l’abri.',
 }
 const QUITTER: Record<string, string> = {
@@ -603,10 +614,42 @@ async function confirmerDepart(vers: string): Promise<boolean> {
   noter(`quitter vers ${vers} : ${id}`)
   return id === 'partir'
 }
+// ─── Le mot de l'hirondelle (Jérémie, 22/12) : la fin du mot à écrire, puis à qui l'envoyer ─────────────────
+/** L'enfant écrit la fin du mot. « Arrêter » ferme le clavier ; un bouton le rouvre : l'hirondelle attend. */
+async function ecrireLeMot(): Promise<void> {
+  const { debut, mot } = RIVE_EST.MOT_HIRONDELLE
+  for (;;) {
+    const reussi = await ecrireMot({
+      mot, qui: 'plume', titre: `« ${debut} … »`, avant: `${debut}…`,
+      dire: Object.assign((qui: string, texte: string) => dire(qui, texte), { couper: () => voix.couper() }),
+    })
+    noter(`le mot de l'hirondelle : ${reussi ?? 'arrêté'}`)
+    if (reussi) return
+    await montrerBoutons([{ id: 'ecrire', texte: 'Écrire mon mot' }])
+  }
+}
+/** À qui : trois boutons écrits. Rien ne dit la bonne réponse ; elle est dans le mot du professeur, qu'on peut relire. */
+async function choisirAQui(): Promise<void> {
+  const w = waiting(H, etat, ctx)!
+  if (w.pas.t !== 'choix') throw new Error('le mot de l’hirondelle : un choix était attendu')
+  for (;;) {
+    void voir('nid', 1.0)
+    const choix = montrerBoutons([...w.pas.options.map((o) => ({ id: o.id, texte: o.bouton })), { id: 'relire', texte: 'Relire le mot du professeur' }])
+    relancerEnfant(choix, DELAIS.slice(0, 2).map((apres) => ({ apres, dire: () => dire('plume', GUIDE.aQui, true) })), occupe)
+    const id = await choix
+    seTaire()
+    noter(`le mot, à qui : ${id}`)
+    if (id === 'relire') { await lireDePres('station', 'mot', texteDe('barometre'), MOT, 'le mot du professeur'); continue }
+    if (!id) continue
+    etat = step(H, etat, ctx, id)
+    return derouler()
+  }
+}
 /** Le carrefour de la halte (et de la lisière) : on touche, la page fait ce que le moteur dit. */
 async function carrefour(): Promise<void> {
   for (;;) {
     garder(etat, { dits: [...dits] })
+    if (waiting(H, etat, ctx)?.pas.t === 'choix') { await choisirAQui(); continue }
     vueDuCarrefour()
     // Margot prévenue : la tempête arrive (la nuit de tempête est le chapitre suivant).
     if (annoncee()) return finir('La nuit de tempête… à suivre !')
@@ -642,7 +685,7 @@ async function carrefour(): Promise<void> {
       const aide = g.issues.find((o) => o.id === issue)?.aide
       etat = step(H, etat, ctx, issue)
       noter(`${m} : ${c} → ${issue}`)
-      if (g.sur === 'hirondelle') { lacet = 0; void vies.get(plume)!.jouer('montrerR'); await hirondellePart() }
+      if (g.sur === 'hirondelle') { lacet = 0; void vies.get(plume)!.jouer('montrerR'); jouerSon('cui'); await attendre(0.8) }
       else if (aide) { void vies.get(plume)!.jouer('non'); await attendre(0.6); if (g.sur === 'poteau') await dire('plume', PAS_LE_MEME.texte) }
       else { void vies.get(plume)!.jouer('joie'); await attendre(0.8) }
       if (!aide && g.sur === 'poteau') { await versLeChemin(c); await dire('plume', TROUVE.texte) }
@@ -699,7 +742,7 @@ async function carrefour(): Promise<void> {
 async function finir(texte: string): Promise<void> {
   noter(`(fin) ${texte}`)
   await fondu(1)
-  if (ENCHAINE) return signalerFin(annoncee() ? { vers: 'nuit' } : undefined)
+  if (ENCHAINE) return signalerFin(annoncee() ? { vers: 'nuit', mot: String(etat.faits['tempete.mot'] ?? 'aucun') } : undefined)
   $('#fin p').textContent = texte
   $('#fin').hidden = false
 }
@@ -760,7 +803,7 @@ const versRayon = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
 // Les farces (lot F4, src/farces.ts) : ce que la navigation ne prend pas peut faire une farce, pour le plaisir ; le
 // verrou commun : jamais pendant une réplique, un défi (lecture, poteau), quand Plume marche ou regarde au loin, ni dans le noir.
-const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: !$('#lecture-pres').hidden || !$('#fin').hidden, geste: !!trajet || auLoin || !!volHirondelle || !!margotVient, noir })
+const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: !$('#lecture-pres').hidden || !$('#fin').hidden, geste: !!trajet || auLoin || panneauOuvert() || !!volHirondelle || !!margotVient, noir })
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)

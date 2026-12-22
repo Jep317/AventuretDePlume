@@ -1,4 +1,4 @@
-import type { Defi, Effet, Moment } from '../noyau/types'
+import type { Defi, Effet, Moment, Pas } from '../noyau/types'
 
 /**
  * La rive est, la première fois (lot RM, 21/12). Décisions de Jérémie du 21/12 (~21 h 40 à 21 h 58) :
@@ -27,7 +27,11 @@ const ADRESSES: Record<string, string> = {
 }
 /** Les mots du baromètre du professeur, du beau temps à la tempête (identifiant → étiquette sous le cadran). */
 const MOTS_DU_BAROMETRE: Record<string, string> = { beau: 'beau', variable: 'variable', pluie: 'pluie', tempete: 'tempête' }
-export const RIVE_EST = { ADRESSES, MOTS_DU_BAROMETRE }
+/** À qui l'hirondelle peut porter le mot (l'ordre des boutons ne met pas la bonne réponse en premier). */
+const DESTINATAIRES = [['ondine', 'Ondine'], ['margot', 'Margot'], ['rosalie', 'Rosalie']] as const
+/** Le mot de l'hirondelle : le début est déjà écrit, l'enfant écrit la fin (un mot de ses dictées ; choix de Jérémie). */
+const MOT_HIRONDELLE = { debut: 'Attention, tempête ! Ne reste pas', mot: 'dehors' }
+export const RIVE_EST = { ADRESSES, MOTS_DU_BAROMETRE, DESTINATAIRES, MOT_HIRONDELLE }
 
 /** La première arrivée par la lisière ou la crique : le sentier mène à la halte (Jérémie, 21 h 53). */
 const versLaHalte = (id: string, tranche: number, lieu: string, montre: string): Moment => ({
@@ -175,17 +179,30 @@ export const MOMENTS_RIVE_EST: Moment[] = [
         ],
       },
       // À relire en jeu (RM).
-      { t: 'dit', qui: 'plume', texte: 'Une tempête ! Il faut prévenir Margot !', emotion: { nom: 'peur', force: 2 }, cle: 'RE6' },
-      // Comment prévenir Margot (Jérémie, 22/12 : « Comment on prévient Margot ? Elle arrive comme ça, pile au bon
-      // moment ? ») : elle est au village ; l'enfant envoie l'hirondelle de l'abri, on la voit partir, puis Margot
-      // arriver de loin. Répliques PROPOSÉES, à relire en jeu.
-      { t: 'dit', qui: 'plume', texte: 'Margot est au village, elle ne m’entend pas. Et si l’hirondelle de l’abri allait la chercher ?', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'RE6a' },
-      { t: 'geste', geste: 'toucher', sur: 'hirondelle', issues: [{ id: 'envoyee', montre: 'l’hirondelle quitte son nid et file vers le village' }] },
-      { t: 'dit', qui: 'plume', texte: 'Vole, petite hirondelle ! Ramène Margot !', emotion: { nom: 'enthousiasme', force: 2 }, cle: 'RE6b' },
+      { t: 'dit', qui: 'plume', texte: 'Une tempête ! Il faut prévenir tout le village !', emotion: { nom: 'peur', force: 2 }, cle: 'RE6' },
+      // Le mot de l'hirondelle (demande et règle de Jérémie, 22/12) : l'enfant écrit la fin du mot, puis choisit à
+      // qui l'envoyer. Le mot du professeur dit à qui (Margot) : la voix ne le répète pas. Bien lu, Margot est prévenue tout de
+      // suite et a le temps, la nuit, d'avertir l'alpage ET l'observatoire (tempete.ts, `tempete.mot`). Sinon, Ondine ou
+      // Rosalie lui passe le mot : l'histoire continue, plus tard, sans avantage. Répliques PROPOSÉES, à relire en jeu.
+      { t: 'dit', qui: 'plume', texte: 'L’hirondelle de l’abri vole vite. Et si elle portait un mot ?', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'RE6a' },
+      { t: 'geste', geste: 'toucher', sur: 'hirondelle', issues: [{ id: 'envoyee', montre: 'l’hirondelle sort la tête du nid ; elle est prête' }] },
+      { t: 'defi', defi: 'mot-de-l-hirondelle' },
+      { t: 'dit', qui: 'plume', texte: 'Elle ne peut aller que chez une personne. À qui j’envoie mon mot ?', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'RE6e' },
+      { t: 'choix', options: DESTINATAIRES.map(([id, nom]) => ({ id, bouton: `À ${nom}`, effets: [{ mettre: 'tempete.mot', a: id }] })) },
+      { t: 'dit', qui: 'plume', texte: 'Vole, petite hirondelle ! Porte vite mon mot !', emotion: { nom: 'enthousiasme', force: 2 }, cle: 'RE6b' },
+      { t: 'temps', montre: 'l’hirondelle prend le mot et file vers le village' },
+      { t: 'temps', si: { non: { fait: 'tempete.mot', vaut: 'margot' } }, montre: 'le temps passe ; le ciel reste vide' },
       { t: 'temps', montre: 'le vent souffle ; au loin, vers le village, deux ailes blanches grandissent' },
       { t: 'dit', qui: 'plume', texte: 'Là-bas ! La voilà !', emotion: { nom: 'joie', force: 2 }, cle: 'RE6c' },
       { t: 'temps', montre: 'Margot arrive à tire-d’aile ; l’hirondelle rentre au nid' },
-      { t: 'dit', qui: 'plume', texte: 'Margot ! Le baromètre annonce une tempête !', emotion: { nom: 'peur', force: 2 }, cle: 'RE6d' },
+      ...DESTINATAIRES.map(([id, nom]): Pas => ({
+        t: 'dit',
+        qui: 'margot',
+        si: { fait: 'tempete.mot', vaut: id },
+        texte: id === 'margot' ? 'Ton mot est arrivé tout droit chez moi, Plume !' : `${nom} ne pouvait pas prévenir tout le monde. Elle m’a passé ton mot, mais il est tard !`,
+        emotion: id === 'margot' ? { nom: 'surprise', force: 2 } : { nom: 'inquietude', force: 1, nuance: 'essoufflée' },
+        cle: `RE6d.${id}`,
+      })),
       // À relire en jeu (RM).
       { t: 'dit', qui: 'margot', texte: 'Une tempête ? J’y vole ! Tout le monde doit savoir !', emotion: { nom: 'determination', force: 3 }, cle: 'RE7' },
       { t: 'temps', montre: 'Margot file vers le village en criant la nouvelle' },
@@ -211,6 +228,15 @@ export const MOMENTS_RIVE_EST: Moment[] = [
 ]
 
 export const DEFIS_RIVE_EST: Defi[] = [
+  {
+    id: 'mot-de-l-hirondelle',
+    tranche: A,
+    but: `écrire la fin du mot que l’hirondelle emporte : « ${MOT_HIRONDELLE.debut}… »`,
+    attendu: { type: 'ecrire-mot-dicte', parmi: [MOT_HIRONDELLE.mot], impose: true },
+    consigne: 'dite',
+    reponse: 'ecrite',
+    versions: {},
+  },
   {
     id: 'poteau-de-l-est',
     tranche: A,

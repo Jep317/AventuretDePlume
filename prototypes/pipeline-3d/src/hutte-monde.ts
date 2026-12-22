@@ -3,6 +3,7 @@
 // cascade du fond, les étiquettes des fagots (venues des fiches), la nature qui vit (libellules, papillons).
 // Sorti au deuxième usage (lot PF2, 21/12) : la page du décor (hutte.ts) a gardé sa copie, la page jouable du pont
 // (pont.ts) monte le lieu ici, dans un groupe à part qu'elle montre quand Plume y est.
+import { separerArbres } from './arbres'
 import { Group, Raycaster, Vector3, type Object3D } from 'three'
 import { indexOf } from '../../../src/adventure/noyau/etat'
 import { AVENTURE } from '../../../src/adventure/histoire'
@@ -78,6 +79,7 @@ export async function monterHutte(R: Rendu, res: Ressources, png: (c: string) =>
     return ray.intersectObjects(cibles, true)[0]?.point.y ?? 0
   }
   groupe.add(solDetaille())
+  separerArbres(groupe)          // tout est planté : aucun arbre dans un autre
   const CACHE = new Set(['hutte', 'hutte_saule', 'hutte_sapin', 'hutte_bouleau'])
   const cachables = [...T.meubles.values()].filter((o: Objet) => CACHE.has(o.fiche.id)).map((o) => o.racine)
 

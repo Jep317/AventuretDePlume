@@ -1,0 +1,31 @@
+{
+ "d284116c": {
+  "qui": "caramel",
+  "texte": "Hop hop ! On y va ? Je vois un phare… et des petites maisons !",
+  "fichier": "d284116c.mp3",
+  "sim": 1.0,
+  "entendu": "Hop hop, on y va, je vois un phare et des petites maisons.",
+  "duree": 5.12,
+  "exag": 1,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "émerveillée"
+  }
+ },
+ "bdc5f9b8": {
+  "qui": "caramel",
+  "texte": "Il fait trop noir… Mes oreilles entendent tout… même le noir. Je n’ose pas y aller tout seul.",
+  "fichier": "bdc5f9b8.mp3",
+  "sim": 1.0,
+  "entendu": "Il fait trop noir, mes oreilles entendent tout, même le noir. Je n'ose pas y aller tout seul.",
+  "duree": 5.76,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ }
+}

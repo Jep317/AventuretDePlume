@@ -16,6 +16,7 @@ import { ecrire } from './ecriteaux'
 import { Lanterne } from './lanterne'
 import { Meteo, TEMPS } from './meteo'
 import { octets, rendu } from './rendu'
+import { separerArbres } from './arbres'
 import { detailsDuSol } from './sol-village'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import './page.css'
@@ -76,6 +77,7 @@ async function monter(nom: NomLieu): Promise<Lieu> {
   for (const r of racines) groupe.add(r)
   const sol = detailsDuSol(nom)            // touffes, fleurettes, cailloux (charte des matières, lot V)
   if (sol) groupe.add(sol)
+  separerArbres(groupe)          // aucun arbre dans un autre
   R.monde.add(groupe)
   groupe.updateMatrixWorld(true)
   // Les farces de l'aire de jeux (déclarées dans scene/rue.decor.json, module commun src/farces.ts) ; la balançoire

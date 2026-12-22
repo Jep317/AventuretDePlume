@@ -3156,21 +3156,6 @@
    "nuance": ""
   }
  },
- "243adc49": {
-  "qui": "augustin",
-  "texte": "Je dois rester sur la poutre pour clouer. Tu m'apportes les planches ? La notice dit dans quel ordre.",
-  "fichier": "7909574b.mp3",
-  "sim": 1.0,
-  "entendu": "Je dois rester sur la poutre pour clouer.  Tu m'apportes les planches, la notice dit dans quel ordre.",
-  "duree": 5.68,
-  "exag": 0.56,
-  "cfg": 0.55,
-  "emotion": {
-   "nom": "determination",
-   "force": 1,
-   "nuance": ""
-  }
- },
  "502f1ad3": {
   "qui": "margot",
   "texte": "Là-haut, les brebis sont à l’abri, parce que quelqu’un les a rentrées ! Gisèle dit merci !",
@@ -8683,6 +8668,300 @@
   "cfg": 0.3,
   "emotion": {
    "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "becd8beb": {
+  "qui": "plume",
+  "texte": "Oh, un vieux brasero ! Il est tout froid. Et derrière, on ne voit rien.",
+  "fichier": "becd8beb.mp3",
+  "sim": 0.93,
+  "entendu": "Oh, un vieux brasero. Il est au froid. Et derrière on ne voit rien.",
+  "duree": 5.2,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "73485d58": {
+  "qui": "mamie-berenice",
+  "texte": "Il attend la flamme d’un petit dragon. Un jour, peut-être…",
+  "fichier": "73485d58.mp3",
+  "sim": 1.0,
+  "entendu": "Il attend la flamme d'un petit dragon. Un jour, peut-être.",
+  "duree": 3.64,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "b57f1301": {
+  "qui": "mamie-berenice",
+  "texte": "Viens, la sortie n’est plus très loin !",
+  "fichier": "b57f1301.mp3",
+  "sim": 1.0,
+  "entendu": "Viens, la sortie n'est plus très loin.",
+  "duree": 2.44,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "91072f02": {
+  "qui": "mamie-berenice",
+  "texte": "Il attend la flamme d’un petit dragon… comme toi ! Tu veux l’allumer ?",
+  "fichier": "91072f02.mp3",
+  "sim": 1.0,
+  "entendu": "Il attend la flamme d'un petit dragon, comme toi. Tu veux l'allumer ?",
+  "duree": 3.3,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "04ba0ae0": {
+  "qui": "mamie-berenice",
+  "texte": "La salle peinte ! Je croyais qu’elle n’existait pas.",
+  "fichier": "04ba0ae0.mp3",
+  "sim": 0.9,
+  "entendu": "La sale peinte, je croyais qu'elle n'existait pas.",
+  "duree": 4.76,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "5a5cb2a3": {
+  "qui": "mamie-berenice",
+  "texte": "Hum… Non, pas celle-là. Relis bien les mots.",
+  "fichier": "5a5cb2a3.mp3",
+  "sim": 1.0,
+  "entendu": "Hum, non pas celle-là. Relis bien les mots.",
+  "duree": 3.44,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "44584e34": {
+  "qui": "mamie-berenice",
+  "texte": "Lis encore les mots peints, puis touche une pierre.",
+  "fichier": "44584e34.mp3",
+  "sim": 0.89,
+  "entendu": "Lis encore les mots pas, puis touche une pierre.",
+  "duree": 3.76,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "8f401190": {
+  "qui": "mamie-berenice",
+  "texte": "Oui ! Un dragon l’a laissée là pour toi.",
+  "fichier": "8f401190.mp3",
+  "sim": 0.89,
+  "entendu": "Oui, un dragon l'a laissé là pour toi.",
+  "duree": 2.96,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "3a5e759d": {
+  "qui": "plume",
+  "texte": "Oh, une horloge à oiseau ! Mais l’oiseau ne chante pas.",
+  "fichier": "3a5e759d.mp3",
+  "sim": 0.91,
+  "entendu": "Oh, une horloge à oiseaux, mais l'oiseau ne chante pas.",
+  "duree": 3.76,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "247e67d1": {
+  "qui": "barnabe",
+  "texte": "Il a perdu sa chanson. Il attend celle d’un rouge-gorge.",
+  "fichier": "247e67d1.mp3",
+  "sim": 1.0,
+  "entendu": "Il a perdu sa chanson. Il attend celle d'un rouge gorge.",
+  "duree": 3.76,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1
+  }
+ },
+ "717000ed": {
+  "qui": "barnabe",
+  "texte": "Il a perdu sa chanson. Il attend celle d’un rouge-gorge… comme toi ! Tu chantes pour lui ?",
+  "fichier": "717000ed.mp3",
+  "sim": 0.89,
+  "entendu": "Il a perdu sa chanson, il attend saine d'un rouge-gorge comme toi, tu chambres pour lui.",
+  "duree": 4.64,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "2bf206c1": {
+  "qui": "barnabe",
+  "texte": "D’accord. Touche l’horloge quand tu veux chanter.",
+  "fichier": "2bf206c1.mp3",
+  "sim": 0.84,
+  "entendu": "D'accord, touche sur l'os quand tu veux chanter.",
+  "duree": 2.96,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "7fd56b92": {
+  "qui": "barnabe",
+  "texte": "Hum… Non, pas cette clé. Relis bien les mots.",
+  "fichier": "7fd56b92.mp3",
+  "sim": 0.89,
+  "entendu": "Hum, non pas cette clé, relie bien les mots.",
+  "duree": 4.6,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "2abcdc38": {
+  "qui": "barnabe",
+  "texte": "Lis encore les mots, puis touche une clé.",
+  "fichier": "2abcdc38.mp3",
+  "sim": 0.88,
+  "entendu": "Dis encore les mots, puis touche une clé.",
+  "duree": 3.84,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "ea73ffcb": {
+  "qui": "barnabe",
+  "texte": "Oui ! C’est la clé de sa musique. Il te la donne !",
+  "fichier": "ea73ffcb.mp3",
+  "sim": 1.0,
+  "entendu": "Oui, c'est la clé de sa musique. Il te la donne.",
+  "duree": 3.68,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "9e0a6cff": {
+  "qui": "plume",
+  "texte": "Oh, un vieux jardin, de l’autre côté du ravin ! Mais le pont est cassé.",
+  "fichier": "9e0a6cff.mp3",
+  "sim": 0.93,
+  "entendu": "Oh, à vieux jardin, de l'autre côté du ravin, mais le pont est cassé.",
+  "duree": 5.04,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "9d933bf7": {
+  "qui": "plume",
+  "texte": "Le vent souffle trop fort pour voler. Il faudrait un grand saut de lapin !",
+  "fichier": "9d933bf7.mp3",
+  "sim": 1.0,
+  "entendu": "Le vent souffle trop fort pour voler. Il faudrait un grand saut de lapin.",
+  "duree": 4.96,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "90954d8b": {
+  "qui": "mamie-berenice",
+  "texte": "Oui, la sortie est par là ! Mais viens d’abord voir la salle des cristaux.",
+  "fichier": "90954d8b.mp3",
+  "sim": 1.0,
+  "entendu": "Oui, la sortie est par là, mais viens d'abord voir la salle des cristaux.",
+  "duree": 4.56,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "4e2bc1be": {
+  "qui": "plume",
+  "texte": "Oh, des cristaux partout ! Mais ils sont tout éteints.",
+  "fichier": "4e2bc1be.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, des cristaux partout ! Mais ils sont tout éteints !",
+  "duree": 3.0,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0256c492": {
+  "qui": "mamie-berenice",
+  "texte": "Allez, en route vers la sortie !",
+  "fichier": "0256c492.mp3",
+  "sim": 1.0,
+  "entendu": "Allez, en route vers la sortie.",
+  "duree": 2.44,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "df27c0e6": {
+  "qui": "mamie-berenice",
+  "texte": "Ils dorment. Seule la corne d’une licorne les fait chanter… et toi, tu en as une ! Tu essaies ?",
+  "fichier": "df27c0e6.mp3",
+  "sim": 0.76,
+  "entendu": "Il dorme. Seule la corde une icône les fait chanter.  Et toi, tu en as une. Tu essaies ?",
+  "duree": 5.76,
+  "exag": 0.63,
+  "cfg": 0.29,
+  "emotion": {
+   "nom": "malice",
    "force": 1
   }
  }
