@@ -421,8 +421,8 @@ async function monterDecor(cle: string): Promise<Decor> {
   }
   if (cle === 'place') {
     pancarte = pancarteJardin(R.renderer)
-    pancarte.position.set(2.3, 0, 0.55)
-    pancarte.rotation.y = 0.3
+    pancarte.position.set(4.2, 1.15, 2.3)          // le poteau (scene/place.decor.json)
+    pancarte.rotation.y = 0.12
     pancarte.visible = false
     g.add(pancarte)
   }
