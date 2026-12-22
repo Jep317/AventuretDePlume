@@ -27,5 +27,283 @@
    "nom": "peur",
    "force": 2
   }
+ },
+ "8204d374": {
+  "qui": "caramel",
+  "texte": "Cinq lettres remises ! Je fais trois bonds de joie ! Allons le dire à Barnabé, à la poste.",
+  "fichier": "8204d374.mp3",
+  "sim": 0.94,
+  "entendu": "Cinq lettres remises. Je fais trois bons de joie. Allons-le dire à Barnabé à la poste.",
+  "duree": 5.35,
+  "exag": 0.99,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "1ce6d633": {
+  "qui": "caramel",
+  "texte": "Oh, un vieux jardin, de l’autre côté du ravin ! Mais le pont est cassé.",
+  "fichier": "1ce6d633.mp3",
+  "sim": 0.87,
+  "entendu": "Bon, un vieux jardin de l'autre côté du ravin, mais le pont est caché.",
+  "duree": 4.94,
+  "exag": 0.84,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "66bfe77b": {
+  "qui": "caramel",
+  "texte": "J’y suis ! Un jardin caché, avec des carottes !",
+  "fichier": "66bfe77b.mp3",
+  "sim": 1.0,
+  "entendu": "J'y suis, un jardin caché, avec des carottes.",
+  "duree": 4.2,
+  "exag": 1,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "ecd7cfc8": {
+  "qui": "caramel",
+  "texte": "Je lis encore la pancarte, puis je touche une carotte.",
+  "fichier": "ecd7cfc8.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis encore la pancarte puis je touche une carotte.",
+  "duree": 2.98,
+  "exag": 0.84,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "99931b32": {
+  "qui": "caramel",
+  "texte": "Oh ! Une carotte dorée ! Je fais trois bonds de joie !",
+  "fichier": "99931b32.mp3",
+  "sim": 0.86,
+  "entendu": "Oh oh, une carotte dorée, je fais trois bons de joie.",
+  "duree": 4.32,
+  "exag": 1,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "ecaae39b": {
+  "qui": "caramel",
+  "texte": "Le vent souffle trop fort pour voler. Il faudrait un grand saut de lapin !",
+  "fichier": "ecaae39b.mp3",
+  "sim": 1.0,
+  "entendu": "Le vent souffle trop fort pour voler. Il faudrait un grand saut de lapin.",
+  "duree": 4.55,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8af4b273": {
+  "qui": "caramel",
+  "texte": "Un grand saut de lapin ? Ça, je sais faire ! Je saute ?",
+  "fichier": "8af4b273.mp3",
+  "sim": 0.87,
+  "entendu": "Un grand saut de la peau? Ça, je sais faire, je saute!",
+  "duree": 3.36,
+  "exag": 0.81,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "804277f2": {
+  "qui": "caramel",
+  "texte": "Je saute par-dessus le ravin ? Ou je continue sur le sentier ?",
+  "fichier": "804277f2.mp3",
+  "sim": 1.0,
+  "entendu": "Je saute par-dessus le ravin, où je continue sur le sentier.",
+  "duree": 5.68,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e35f5b6b": {
+  "qui": "caramel",
+  "texte": "Une autre fois ! Le jardin m’attendra.",
+  "fichier": "e35f5b6b.mp3",
+  "sim": 0.57,
+  "entendu": "Et notre foi, le jardin m'attendra.",
+  "duree": 2.75,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "04efd8e4": {
+  "qui": "caramel",
+  "texte": "Je prends mon élan… Hop hop !",
+  "fichier": "04efd8e4.mp3",
+  "sim": 1.0,
+  "entendu": "Je prends mon élan. Hop, hop !",
+  "duree": 2.28,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "ed0aee16": {
+  "qui": "caramel",
+  "texte": "Il y a des mots sur la pancarte. Je les lis.",
+  "fichier": "ed0aee16.mp3",
+  "sim": 0.75,
+  "entendu": "Mais il y a des mots sur la pancarte. Je l'ai mis.",
+  "duree": 3.1,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "81ac8ec6": {
+  "qui": "caramel",
+  "texte": "Voilà trois carottes. Je tire celle que les mots demandent.",
+  "fichier": "81ac8ec6.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà trois carottes. Je tire celle que les mots demandent.",
+  "duree": 3.38,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "375708be": {
+  "qui": "caramel",
+  "texte": "Hum… Non, pas celle-là. Je relis bien les mots.",
+  "fichier": "375708be.mp3",
+  "sim": 0.9,
+  "entendu": "Hum non, pas celle-là. Je revis bien les mots.",
+  "duree": 4.01,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4ccc6fab": {
+  "qui": "caramel",
+  "texte": "Et hop, je retourne sur le sentier !",
+  "fichier": "4ccc6fab.mp3",
+  "sim": 1.0,
+  "entendu": "Et hop, je retourne sur le sentier !",
+  "duree": 3.53,
+  "exag": 0.81,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "97af2ddf": {
+  "qui": "caramel",
+  "texte": "Mon jardin caché ! C’est là que j’ai trouvé ma carotte dorée.",
+  "fichier": "97af2ddf.mp3",
+  "sim": 1.0,
+  "entendu": "Mon jardin caché, c'est là que j'ai trouvé ma carotte dorée.",
+  "duree": 4.52,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "2ef92a11": {
+  "qui": "caramel",
+  "texte": "Bonjour ! Je m’appelle Caramel.",
+  "fichier": "2ef92a11.mp3",
+  "sim": 0.8,
+  "entendu": "Bonjour, je m'appelle Karame.",
+  "duree": 2.42,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "polie, un peu intimidée"
+  }
+ },
+ "53d1ad37": {
+  "qui": "caramel",
+  "texte": "Oh ! Une lettre tout en haut de l’arbre. Je saute !",
+  "fichier": "53d1ad37.mp3",
+  "sim": 0.78,
+  "entendu": "— Oh ! je l'être tout en haut de l'arbre ! Je saute !",
+  "duree": 5.05,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "b4cab877": {
+  "qui": "caramel",
+  "texte": "L’autre rive ! Je n’y suis jamais allé.",
+  "fichier": "b4cab877.mp3",
+  "sim": 0.89,
+  "entendu": "L'autre arrive. Je n'y suis jamais allé.",
+  "duree": 2.95,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "89efe498": {
+  "qui": "caramel",
+  "texte": "Mmh… J’ai des miettes partout !",
+  "fichier": "89efe498.mp3",
+  "sim": 0.77,
+  "entendu": "mign mign j'ai des miettes partout",
+  "duree": 3.82,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "7173e5f8": {
+  "qui": "caramel",
+  "texte": "Je le range dans l’album de Barnabé !",
+  "fichier": "7173e5f8.mp3",
+  "sim": 1.0,
+  "entendu": "Je le range dans l'album de Barnabé.",
+  "duree": 2.28,
+  "exag": 0.81,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }

@@ -49,9 +49,9 @@ import './tri.css'
 import './arrivee.css'
 import './gestes-pont.css'
 
-const GLB = import.meta.glob(['../modele/{plume,ondine,perle}/{plume,ondine,perle}.glb', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.glb', '../modele/objets/{ponton,plage,port}_*.glb', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.glb', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{plume,ondine,perle}/{plume,ondine,perle}.png', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.png', '../modele/objets/{ponton,plage,port}_*.png', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.png', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{plume,ondine,perle}/{plume,ondine,perle}.json', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.json', '../modele/objets/{ponton,plage,port}_*.json', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.json', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{plume,ondine,perle}/{plume,ondine,perle}.glb', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.glb', '../modele/objets/{ponton,plage,port}_*.glb', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin,bout,banc_capitaine}.glb', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{plume,ondine,perle}/{plume,ondine,perle}.png', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.png', '../modele/objets/{ponton,plage,port}_*.png', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin,bout,banc_capitaine}.png', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{plume,ondine,perle}/{plume,ondine,perle}.json', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.json', '../modele/objets/{ponton,plage,port}_*.json', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin,bout,banc_capitaine}.json', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
@@ -241,8 +241,9 @@ const pendant = (d: number, f: (u: number) => void) => new Promise<void>((tenir)
 
 // ─── Les vues ──────────────────────────────────────────────────────────────────────────────────────────
 const VUES: Record<string, number[]> = {
-  // Le ponton (lot RP) : on arrive par le quai, à gauche.
-  large: [6.2, 2.5, 6.4, 0.7, -0.35, -1.0],
+  // Le ponton (lot RP) : on arrive par le quai de bois, à gauche (`venue` le montre avec Plume qui en vient).
+  large: [6.3, 2.7, 7.6, -0.1, -0.38, -0.1],
+  venue: [4.6, 2.0, 6.8, -1.6, 0, 2.0],
   arrivee: [3.6, 1.9, 5.6, -0.4, 0.1, 0.4],
   // Plus de côté (contrôle des cadrages, 22/12) : de face, Ondine et Perle cachaient Plume venue près d'elles.
   loutres: [4.0, 1.6, 2.6, 2.0, 0.35, 0.5],
@@ -374,8 +375,9 @@ async function auPonton(): Promise<void> {
   const ch = LIEUX['port.ponton'].decl.touchables.find((t) => t.vers === 'port.quai')!.chemin!
   plume.racine.position.copy(auSol(...ch[ch.length - 1]))
   plume.racine.visible = true
-  cam.poser(VUES.arrivee, true)
+  cam.poser(VUES.venue, true)
   await fondu(0)
+  void voir('arrivee', 3.2)
   await sautiller(plume, [...ch].reverse().slice(1).map(([x, z]) => auSol(x, z)).concat([auSol(0.35, 0.25)]), 0.4)
   lacets.set(plume, 0.9)
   await arriver('port.ponton')

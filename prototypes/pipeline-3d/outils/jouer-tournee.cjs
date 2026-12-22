@@ -156,9 +156,14 @@ const TOUR = [
   // Barnabé demande d'ouvrir le tiroir (la casquette) : on le touche, puis viennent ses mots et le choix.
   if (e.enCours !== 'fin-du-prologue' || !e.ouverts.includes('jouer:fin-du-prologue')) throw new Error(`tiroir de la casquette : ${JSON.stringify(e)}`)
   await capture('tiroir-de-la-casquette')
+  // La casquette passe de main en main sans jamais entrer dans une tête (Jérémie, 22/12), jusqu'à ce que Barnabé la pose.
+  await p.evaluate(() => { const w = window; w.pireTete = { cm: 0, vues: 0 }; w.suiviTete = setInterval(() => { const c = w.tournee.casquette(); if (!c || c.pose) return; w.pireTete.vues++; if (c.cm > w.pireTete.cm) Object.assign(w.pireTete, c) }, 60) })
   await toucher('jouer:fin-du-prologue')
   await pret()
   e = await etat()
+  const tete = await p.evaluate(() => { clearInterval(window.suiviTete); return window.pireTete })
+  if (!tete.vues || tete.cm > 1) throw new Error(`casquette : elle entre de ${tete.cm} cm dans ${tete.qui} (${tete.vues} images vues)`)
+  bilan.push(`casquette : jamais dans une tête (au pire ${tete.cm} cm, ${tete.vues} images)`)
   bilan.push(`casquette : tiroir touché, ${e.journal.filter((l) => l.startsWith('Barnabé')).length} répliques de Barnabé`)
   if (e.enCours !== 'fin-du-prologue' || !e.ouverts.includes('option:dormir') || !e.ouverts.includes('option:se-promener')) throw new Error(`choix du soir : ${JSON.stringify(e)}`)
   await capture('choix-du-soir')

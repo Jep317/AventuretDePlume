@@ -9,8 +9,8 @@
 import { Quaternion, Vector3 } from 'three'
 import { gagsPossibles, type Gag } from './gags'
 import { entre } from './gestes'
-import { bondir, marcher, type PoseMarche, type PoseSaut } from './marche'
-import type { Couche, Personnage } from './personnage'
+import { battementNeuf, bondir, marcher, pivoter, pivotNeuf, porter, type PoseMarche, type PoseSaut } from './marche'
+import { NATUREL, type Couche, type Personnage } from './personnage'
 
 // ─── Les sauts ───────────────────────────────────────────────────────────────
 export interface FormeSaut {
@@ -86,8 +86,9 @@ export class Sautiller {
 }
 
 /** Le corps en vol à cette image (posé par envolee.ts, lu par vivre()). `air`, `ailes` : 0 à 1 ; `phase` : l'instant du
- *  battement, null quand elle plane, ailes ouvertes ; `coup` : la force du coup d'ailes. */
-export interface PoseVol { air: number; ailes: number; pente: number; roulis: number; phase: number | null; coup: number }
+ *  battement, null quand elle plane, ailes ouvertes ; `coup` : la force du coup d'ailes ; `pose` : 0 à 1, elle va se
+ *  poser (les pattes se tendent vers le sol). */
+export interface PoseVol { air: number; ailes: number; pente: number; roulis: number; phase: number | null; coup: number; pose?: number }
 /** Un équipement de vol sur le dos (equipement-vol.ts) : il s'anime d'après le vol ; ses bras à lui ne battent pas. */
 export interface EquipementVol { image(vol: PoseVol | null, t: number): void }
 
@@ -115,6 +116,15 @@ export class Vivant {
   marche: PoseMarche | null = null
   saut: PoseSaut | null = null
   penche = false
+  /** Porté par ses ailes sans trajet d'envolée (voler.ts, EnVol, le pose à chaque image) : 0 à 1. */
+  porte = 0
+  /** Ce qu'il reste des ailes ouvertes une fois posée : elles se referment en douceur après le trajet. */
+  ailes = 0
+  /** Ce que vivre() retient d'une image à l'autre : le battement des ailes, le tour sur place (src/marche.ts). */
+  readonly battement = battementNeuf()
+  readonly pivot = pivotNeuf()
+  /** La durée de la dernière image (posée par image()). */
+  pas = 0
   equipement: EquipementVol | null = null
   /** De petits effets (poussière, vent) avancés avec lui : chacun rend faux quand il est fini. */
   effets: ((dt: number) => boolean)[] = []
@@ -218,6 +228,7 @@ export class Vivant {
 
   image(dt: number): void {
     this.horloge += dt
+    this.pas = dt
     if (this.effets.length) this.effets = this.effets.filter((f) => f(dt))
     for (const g of this.gestes) g.t += dt
     for (const g of this.gestes.filter((x) => x.t >= x.duree)) g.tenir()
@@ -275,7 +286,6 @@ export class Vivant {
   }
 }
 
-const DROITE = new Vector3(1, 0, 0)
 
 // ─── Une image de repos vivant ───────────────────────────────────────────────
 /**
@@ -289,9 +299,13 @@ export function vivre(b: Personnage, vie: Vivant, o: { t: number; plus?: Couche[
   // En vol (src/envolee.ts) : le corps penché, les ailes qui battent, les pattes repliées en arrière, les yeux devant.
   const vol = vie.vol
   vie.vol = null          // la page le redonne à chaque image du trajet : un trajet coupé ne laisse rien
-  const marche = vol ? null : vie.marche, saut = vol || marche ? null : vie.saut
+  let marche = vol ? null : vie.marche
+  const saut = vol || marche ? null : vie.saut
   vie.marche = null
   vie.saut = null
+  // Debout, tourné par la page : il se tourne à petits pas (src/marche.ts, pivoter).
+  const tourne = pivoter(b, vie.pivot, vie.pas)
+  if (tourne && !vol && !marche && !saut && !o.fond && !b.assise && !b.piedsLibres) marche = tourne
   vie.retenu = !!o.ecoute || (o.bouche ?? 0) > 0 || !!vol || !!marche
   if (vol || vie.penche) {
     b.racine.rotation.order = 'YXZ'
@@ -303,6 +317,9 @@ export function vivre(b: Personnage, vie: Vivant, o: { t: number; plus?: Couche[
   const plus = [...(o.plus ?? [])]
   // Le battement de la bibliothèque : quatre battements de 0,2 à 1,267 s, repris en boucle ; ailes ouvertes à 0,333 s.
   if (vol && vol.ailes > 0.001) plus.push({ nom: 'battre', t: vie.equipement ? 0.2 : vol.phase === null ? 0.333 : 0.2 + ((vol.phase * 1.5) % 1.0667), poids: vol.ailes * (vie.equipement ? 0.45 : 1) })
+  // Posée, le trajet fini : les ailes ouvertes pour freiner se referment en un tiers de seconde.
+  if (vol) vie.ailes = NATUREL.vol && !vie.equipement && vol.phase === null && vol.pose === 1 ? vol.ailes : 0
+  else if (vie.ailes > 0.001) { vie.ailes = Math.max(0, vie.ailes - vie.pas / 0.55); plus.push({ nom: 'battre', t: 0.333, poids: vie.ailes * vie.ailes * (3 - 2 * vie.ailes) / 0.65 * 0.6 }) }
   // Un petit saut : les ailes s'écartent un instant pour l'équilibre (celui qui en a).
   if (saut && saut.air > 0.001 && b.fiche.mouvements.some((m) => m.nom === 'battre')) plus.push({ nom: 'battre', t: 0.333, poids: 0.2 * saut.air * Math.sin(Math.PI * saut.u) })
   b.mouvoir(o.t, vie.couches(plus), o.fond)
@@ -310,11 +327,11 @@ export function vivre(b: Personnage, vie: Vivant, o: { t: number; plus?: Couche[
   else if (marche && marche.k > 0.001) marcher(b, marche)
   else if (saut && saut.air > 0.001) bondir(b, saut)
   else b.poserPieds()
-  if (vol && vol.air > 0.001) for (const c of ['L', 'R'] as const) {
-    const [cuisse, jambe] = b.fiche.pieds[c].os
-    b.ajouter(cuisse, DROITE, 0.55 * vol.air)
-    b.ajouter(jambe, DROITE, 0.5 * vol.air)
-  }
+  // En vol : le corps porté par ses ailes, les pattes repliées ou tendues pour se poser (src/marche.ts, porter).
+  if (vol && (vol.air > 0.001 || vol.ailes > 0.001)) porter(b, vol, vie.battement, vie.pas)
+  else if (vie.porte > 0.001) porter(b, { air: 0, ailes: vie.porte, pente: 0, roulis: 0, phase: 0, coup: 0 }, vie.battement, vie.pas)
+  else vie.battement.moy = null
+  vie.porte = 0
   vie.equipement?.image(vol, o.t)
   const cl = b.duMonde(vie.regard(o.regard, o.ecoute ? 0.2 : 1).clone())
   if (vol) cl.lerp(new Vector3(0, b.fiche.taille * 0.8, 2.5), Math.min(1, 1.5 * vol.air))

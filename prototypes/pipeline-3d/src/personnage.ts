@@ -100,6 +100,10 @@ export interface FichePiece {
 }
 
 /** Une couche de mouvement posée sur le repos : un geste à son instant t, ou une pose dosée par u (0 à 1). */
+/** Les mouvements naturels du lot 2 (22/12) : le banc mouvements.html les éteint pour montrer « avant » ; `BUSTE=0` devant
+ *  outils/controle.ts rejoue un tableau sans le buste qui accompagne, pour comparer. */
+export const NATUREL = { buste: (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.BUSTE !== '0', vol: true, demiTour: true }
+
 export interface Couche { nom: string; t?: number; u?: number; poids?: number }
 
 const v3 = (a: V3) => new Vector3(a[0], a[1], a[2])
@@ -171,6 +175,9 @@ export class Piece {
     return new Piece(gltf.scene, fiche)
   }
 }
+
+/** La part du chemin de la main que fait l'épaule, et le plus que le buste tourne pour ça (radians). */
+const PART_BUSTE = 0.2, TOUR_BUSTE = 0.22, TETE_DROITE = 0.6, PENCHE_BUSTE = 0.5
 
 export class Personnage {
   /** À placer dans la scène : sa position et son orientation sont celles du personnage. */
@@ -478,6 +485,9 @@ export class Personnage {
     const f = this.clips.get(fond)
     if (!f) throw new Error(`${this.fiche.nom} n'a pas le mouvement « ${fond} ».`)
     this.piedsLibres = f.libres
+    this.posees = {}
+    this.busteLibre = null
+    this.suivis = []
     const tr = ((t % f.duree) + f.duree) % f.duree
     for (const k of this.pistes) {
       const p = f.os.get(k.nom)
@@ -632,16 +642,93 @@ export class Personnage {
     return centre.clone().sub(v3(m.centre).sub(v3(m.poignet)).applyQuaternion(tour))
   }
 
+  /** Les mains posées depuis le dernier mouvoir(), et le buste tel qu'il était avant de les accompagner. */
+  private posees: Partial<Record<Cote, { centre: Vector3; repere: Quaternion; pole: Vector3 }>> = {}
+  private busteLibre: Quaternion | null = null
+  /** Le buste tel qu'on l'a laissé : s'il a changé depuis, le corps a été reposé (une autre image) et on repart de rien. */
+  private readonly busteSuivi = new Quaternion()
+  /** Ce que la tête et un bras libre ont tourné pour ne pas suivre le buste (à défaire avant de recommencer). */
+  private suivis: { os: Bone; q: Quaternion; tour?: boolean }[] = []
+
   /**
    * Pose une main : le milieu de sa paume vient en `centre`, tournée selon `repere` (voir
    * repereMain). Le coude part du côté de `pole`. Tout est dans le repère du personnage.
+   * Le buste accompagne la main (22/12) : plus elle s'éloigne de sa place de repos, plus l'épaule la suit ; une main déjà
+   * posée à cette image est reposée, pour rester où elle était. `suivre` faux : le buste ne bouge pas (un geste réglé
+   * au millimètre sur la place des épaules : porter à deux mains, donner de la main à la main). Assis, il ne bouge pas
+   * non plus (le dos est contre le dossier).
    */
-  poserMain(cote: Cote, centre: Vector3, repere: Quaternion, pole: Vector3): void {
-    const m = this.fiche.mains[cote]
-    const tour = repere.clone().multiply(this.mainRepos[cote])
-    const poignet = centre.clone().sub(v3(m.centre).sub(v3(m.poignet)).applyQuaternion(tour))
-    this.manque[cote] = this.ik(this.bras[cote], poignet, pole)
-    this.orienter(this.os[m.os], tour.multiply(this.repos[m.os]))
+  poserMain(cote: Cote, centre: Vector3, repere: Quaternion, pole: Vector3, suivre = true): void {
+    const suit = suivre && NATUREL.buste && !!this.os.chest && !this.assise
+    if (suit) {
+      if (this.busteLibre && !this.os.chest.quaternion.equals(this.busteSuivi)) { this.posees = {}; this.busteLibre = null; this.suivis = [] }
+      this.posees[cote] = { centre: centre.clone(), repere: repere.clone(), pole: pole.clone() }
+      this.accompagner()
+    }
+    for (const c of ['L', 'R'] as const) {
+      const p = c === cote ? { centre, repere, pole } : suit ? this.posees[c] : undefined
+      if (!p) continue
+      const m = this.fiche.mains[c]
+      const tour = p.repere.clone().multiply(this.mainRepos[c])
+      const poignet = p.centre.clone().sub(v3(m.centre).sub(v3(m.poignet)).applyQuaternion(tour))
+      this.manque[c] = this.ik(this.bras[c], poignet, p.pole)
+      this.orienter(this.os[m.os], tour.multiply(this.repos[m.os]))
+    }
+  }
+
+  /**
+   * Le buste suit les mains posées : chaque épaule fait une part du chemin de sa main (de sa place de repos, portée par
+   * le buste, à là où on la pose). Une main en avant tourne le buste, deux mains en avant le penchent, une main basse
+   * baisse l'épaule. Rien quand la main est à sa place : un geste commence et finit sans à-coup. La tête n'en suit
+   * qu'une part (les yeux restent droits) ; un bras libre garde sa direction (il entrerait dans le ventre).
+   */
+  private accompagner(): void {
+    const buste = this.os.chest
+    if (this.busteLibre) buste.quaternion.copy(this.busteLibre)
+    else this.busteLibre = buste.quaternion.clone()
+    for (const x of this.suivis) { if (x.tour) x.os.quaternion.premultiply(x.q.invert()); else x.os.quaternion.copy(x.q) }
+    this.suivis = []
+    this.busteSuivi.copy(buste.quaternion)
+    buste.updateWorldMatrix(true, true)
+    // Une main libre reste où elle était (un bras qui suivrait le buste entrerait dans le ventre).
+    const libres = (['L', 'R'] as const).filter((c) => !this.posees[c]).map((c) => ({ c, ...this.mainLibre(c) }))
+    const pivot = this.position('chest')
+    const w = new Vector3()
+    for (const c of ['L', 'R'] as const) {
+      const p = this.posees[c]
+      if (!p) continue
+      const br = this.fiche.bras[c]
+      const r = this.position(br.os[0]).sub(pivot)
+      const va = this.poignetPour(c, p.centre, p.repere).sub(this.pointPorte('chest', v3(br.poignet)))
+      w.addScaledVector(r.clone().cross(va), PART_BUSTE / Math.max(1e-6, r.lengthSq()))
+    }
+    // Surtout tourner : pencher et baisser l'épaule comptent moitié moins (la tête et le ventre sont tout près).
+    w.x *= PENCHE_BUSTE
+    w.z *= PENCHE_BUSTE
+    const angle = w.length()
+    if (angle < 1e-4) return
+    // Jamais plus que ce que le buste peut tourner : la part diminue en approchant de la limite.
+    const q = new Quaternion().setFromAxisAngle(w.normalize(), TOUR_BUSTE * Math.tanh(angle / TOUR_BUSTE))
+    const inverse = q.clone().invert()
+    this.orienter(buste, q.multiply(this.orientation('chest')))
+    this.busteSuivi.copy(buste.quaternion)
+    const W = this.orientation('chest'), Wi = W.clone().invert()
+    const defaire = (nom: string, part: number) => {
+      const os = this.os[nom]
+      if (!os) return
+      const d = Wi.clone().multiply(new Quaternion().slerp(inverse, part)).multiply(W)
+      os.quaternion.premultiply(d)
+      this.suivis.push({ os, q: d, tour: true })
+    }
+    defaire('head', TETE_DROITE)
+    buste.updateWorldMatrix(true, true)
+    for (const l of libres) {
+      const m = this.fiche.mains[l.c]
+      for (const nom of [...this.fiche.bras[l.c].os]) this.suivis.push({ os: this.os[nom], q: this.os[nom].quaternion.clone() })
+      const tour = l.repere.clone().multiply(this.mainRepos[l.c])
+      this.ik(this.bras[l.c], l.centre.clone().sub(v3(m.centre).sub(v3(m.poignet)).applyQuaternion(tour)), l.coude)
+      this.orienter(this.os[m.os], tour.multiply(this.repos[m.os]))
+    }
   }
 
   /** Le repère à donner à `poserMain` pour que la main ait tourné de `tour` depuis le repos (repère du personnage). */

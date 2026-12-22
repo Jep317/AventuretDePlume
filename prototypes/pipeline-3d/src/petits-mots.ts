@@ -129,7 +129,7 @@ export class PetitsMots {
       return this.lancer(4.2, (u, t) => {
         const k = lisse(u)
         o.position.lerpVectors(de, A_QUAI, k)
-        o.position.x += 1.1 * Math.sin(Math.PI * k)
+        o.position.x -= 0.7 * Math.sin(Math.PI * k)          // par l’eau libre, pas derrière les cabanes
         o.rotation.y = CAP_LARGE + (Math.PI - CAP_LARGE) * lisse((u - 0.35) / 0.65)
         o.rotation.z = 0.05 * Math.sin(t * 2.6)
       }).then(() => this.son('ding'))

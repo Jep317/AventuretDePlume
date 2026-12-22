@@ -198,7 +198,7 @@ const VUES: Record<string, Vue> = {
   details: [-0.5, 1.3, 3.0, -2.0, 0.35, 0.4],          // le coin du pêcheur, à gauche
   details2: [1.0, 1.3, 3.0, 2.3, 0.45, -0.2],          // le côté de la poste, à droite
   depart: [0.2, 1.4, 3.6, 0.9, 0.3, 0.0],
-  chemin: [0.7, 1.55, 4.0, 1.5, 0.35, -0.1],           // Plume, le poteau indicateur et la rue qui monte au village
+  chemin: [-0.3, 1.9, 4.4, 1.9, 0.35, -0.1],           // Plume, le poteau indicateur et la route qui tourne et monte au village
   vent: [0.4, 1.7, 5.4, 0.6, 1.0, -1.0],               // le coup de vent : le quai et le ciel au-dessus
 }
 /** Une vue donnée dans le repère du bateau (x vers la proue), là où il est maintenant. */
@@ -607,7 +607,7 @@ async function arriveeAuPort(n: number): Promise<void> {
   // Margot descend de sa caisse en sautillant vers Plume.
   const mi = surCaisse.clone().lerp(placeMargot, 0.55)
   mi.y = 0
-  await deplacer(M, { s: new Sautiller([surCaisse.clone(), mi, placeMargot.clone()], { ...PETIT, hauteur: 0.1 }), t: 0 })
+  await deplacer(M, { s: new Sautiller([surCaisse.clone(), mi, placeMargot.clone()], { ...PETIT, hauteur: 0.1 }, 0.08, vieMargot), t: 0 })
   encore(n)
   tourner(M, lacetMargot)
   await attendre(0.3)
