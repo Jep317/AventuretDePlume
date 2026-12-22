@@ -4,7 +4,7 @@
 import { LAC } from './murmures-relief'
 import { riviereX as riviereGrottes, SOMMET as SOMMET_GROTTES } from './grottes-relief'
 import { riviereX as riviereHalte } from './halte-relief'
-import { PHARE } from './ile-plan'
+import { CHEMINS, PHARE } from './ile-plan'
 import { centre, SOMMET } from './riviere-relief'
 import { AU_LOIN, DECORS, parId, surIle, type EntreeDecor, type P2 } from './survol-lieux'
 
@@ -80,7 +80,7 @@ export function sortiesVues(): SortieVue[] {
     if (!d) continue
     for (const t of f.touchables ?? []) {
       if (!t.vers || !ARRIVEES[t.vers] || !t.chemin || t.chemin.length < 2) continue
-      const depuis = surIle(d, t.chemin[0]), bout = surIle(d, t.chemin[t.chemin.length - 1]), vrai = ARRIVEES[t.vers]()
+      const depuis = surIle(d, t.chemin[0]), bout = surIle(d, t.chemin[t.chemin.length - 1]), vrai = nom === 'quai' && t.vers === 'village.place' ? CHEMINS.port[1] : ARRIVEES[t.vers]()       // (du quai, on monte à la place par la route, à l'ouest)
       const a = angle(moins(bout, depuis), moins(vrai, depuis))
       l.push({ decor: d.id, lieu: nom, vers: t.vers, depuis, bout, vrai, angle: a, grave: a > 75 })
     }

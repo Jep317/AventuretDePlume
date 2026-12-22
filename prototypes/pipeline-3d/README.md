@@ -4132,3 +4132,10 @@ corps la pose `accroupir` ; les pieds restaient collés sous le bassin et le per
 - Banc : `mouvements.html` (`PAGE=mouvements npx vite build`), boutons Avant / Après, Plume vole, ralenti.
 - Reste à faire : les `new Sautiller` directs d'oiseaux sans `vie` (arrivée, tri, porter, forêt), le vol, les prises
   d'objets (le buste n'accompagne pas la main), les demi-tours sur place.
+
+### Le port, un seul front de mer (22/12, Jérémie : « quai et ponton manquent un peu de cohérence »)
+- D'ouest en est, au même bord et à la même hauteur : la rive et ses petites maisons, le quai de bois, le quai de pierre d'où part le ponton, la plage. Derrière, une esplanade pavée, puis une rangée de maisons tournées vers la mer. La route de la place descend par l'ouest en un virage et arrive sur l'esplanade : c'est la sortie du quai « vers la droite » du jeu.
+- `PORT` (`src/ile-plan.ts`) donne le plat du front de mer ; `auPort` (`src/ile-relief.ts`) l'adoucit sur 7 m. Un décor construit sur un quai plat se pose sur un terrain plat fait exprès, pas sur un `plat` rond de quelques mètres : le bord faisait des falaises et enterrait les maisons.
+- Les chemins sont des rubans posés sur le sol (`chemin`, `src/ile-monde.ts`), plus une peinture sur la grille de 1,5 m, qui faisait des dents. Pavés : `PAVES_CHEMINS`.
+- *Un grand sol plat ne se réduit pas comme un objet* : `ponton_quai` était bosselé et ses maisons avaient fondu (`PLAT`, `outils/miniatures.ts`).
+- *Un lieu qu'on aborde par une route se compare au début de la route*, pas au centre du lieu suivant (`quai` vers la place, `src/survol-raccords.ts`).

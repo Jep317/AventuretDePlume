@@ -5,17 +5,17 @@
 // va et vient entre le village de la côte et la gare, les cheminées fument, la Grande Lanterne brille mal.
 import {
   CatmullRomCurve3,
-  BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial,
+  BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, DoubleSide, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial,
   NormalBlending, Quaternion, RingGeometry, Sprite, SpriteMaterial, Vector3,
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { chargeur } from './chargeur'
 import { Eau, coulerTout } from './eau'
 import { lueur } from './grande-lanterne'
-import { hexton, ton } from './matieres'
+import { hexton, nappe, ton } from './matieres'
 import { bosquet, bruit, rochers, semer } from './relief'
-import { BARQUES, BATIMENTS, DIGUE, GROS, PHARE, RUISSEAUX, VOIE, type Pose3 } from './ile-plan'
-import { bois, centre, EMBOUCHURE, hauteur, largeur, LITTORAL, niveau, penteEn, ruisseau, SOMMET, SOURCE_Z, surChemin, teinte, terre, voie, ZONE } from './ile-relief'
+import { BARQUES, BATIMENTS, CHEMINS, DIGUE, GROS, PAVES_CHEMINS, PHARE, RUISSEAUX, VOIE, type Pose3 } from './ile-plan'
+import { auPort, bois, centre, EMBOUCHURE, hauteur, largeur, LITTORAL, niveau, penteEn, ruisseau, SOMMET, SOURCE_Z, surChemin, teinte, terre, voie, ZONE } from './ile-relief'
 import { RAPIDES } from './riviere-relief'
 
 export const ECHELLE = 0.2
@@ -43,6 +43,30 @@ function terreSeule(): Mesh {
   const g = new BufferGeometry()
   g.setAttribute('position', new BufferAttribute(pos, 3)).setAttribute('color', new BufferAttribute(col, 3)).setIndex(index)
   return new Mesh(g, new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95 }))
+}
+
+/** Un chemin : un ruban posé sur le sol, aux virages ronds (peint sur la grille du terrain, tous les 1,5 m, il aurait des dents). */
+function chemin(points: readonly (readonly [number, number])[], pave: boolean): Mesh {
+  const c = new CatmullRomCurve3(points.map(([x, z]) => new Vector3(x, 0, z)), false, 'centripetal'), n = Math.round(c.getLength() / 0.5)
+  // (sur le quai, déjà pavé, le ruban s'enfonce en trois mètres : la route s'y fond sans bout coupé)
+  // en travers : le bord, trois points de sol, l'autre bord ; un chemin pavé a deux bordures claires
+  const large = pave ? 0.9 : 0.95, U = [-1, -0.82, 0, 0.82, 1], pos: number[] = [], col: number[] = [], index: number[] = []
+  let i0 = 0      // le premier pas hors du quai
+  while (i0 < n && auPort(c.getPointAt(i0 / n).x, c.getPointAt(i0 / n).z) === 1) i0++
+  for (let i = 0; i <= n; i++) {
+    const p = c.getPointAt(i / n), t = c.getTangentAt(i / n)
+    for (const [k, u] of U.entries()) {
+      const d = u * large * (pave ? 1 : 0.88 + 0.24 * bruit(p.x + u * 9, p.z, 2)), x = p.x - t.z * d, z = p.z + t.x * d, b = bruit(x, z, 1.4)
+      pos.push(x, hauteur(x, z) + (k === 0 || k === 4 ? 0.03 : 0.14) - (auPort(p.x, p.z) === 1 ? 0.2 * Math.min(1, Math.max(0, i0 - i) / 6) : 0), z)
+      const q = pave ? (Math.abs(u) > 0.9 ? ton('pierre', 2.6) : nappe('pave', b, 1.9, 2.8)) : nappe('terre', b, 2.2, 2.8)
+      col.push(q.r, q.g, q.b)
+      if (i < n && k < 4) { const a = i * 5 + k; index.push(a, a + 1, a + 5, a + 1, a + 6, a + 5) }
+    }
+  }
+  const g = new BufferGeometry()
+  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)).setAttribute('color', new BufferAttribute(new Float32Array(col), 3)).setIndex(index)
+  g.computeVertexNormals()
+  return new Mesh(g, new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: DoubleSide }))
 }
 
 /** L'eau claire autour de l'île : turquoise au bord, elle se fond dans le bleu du large. */
@@ -146,7 +170,7 @@ export async function monterIle(glb: ArrayBuffer, nu: (x: number, z: number) => 
   const groupe = new Group()
   groupe.name = 'ile'
   groupe.scale.setScalar(ECHELLE)
-  groupe.add(terreSeule(), hautsFonds())
+  groupe.add(terreSeule(), hautsFonds(), ...Object.entries(CHEMINS).map(([nom, l]) => chemin(l, PAVES_CHEMINS.has(nom))))
 
   // ─── Les bâtiments ───
   const formes = await lireFormes(glb)

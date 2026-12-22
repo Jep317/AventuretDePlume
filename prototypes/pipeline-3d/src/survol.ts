@@ -9,7 +9,7 @@ import {
 } from 'three'
 import { orienter } from './decor'
 import { ECHELLE, lireFormes, monterIle, monterMer } from './ile-monde'
-import { BATIMENTS, LIEUX, PASSAGES, PONT_Y, REPLATS } from './ile-plan'
+import { BATIMENTS, GROS, LIEUX, PASSAGES, PONT_Y, REPLATS } from './ile-plan'
 import { centre, hauteur, hauteurVraie, largeur, niveau } from './ile-relief'
 import { octets, rendu } from './rendu'
 import { DECORS, EN_PLUS, montreEnVrai, parId, surIle, type DecorPose, type EntreeDecor, type P2 } from './survol-lieux'
@@ -91,11 +91,12 @@ vrais.add(monterFaits(hauteur))
 ile.groupe.add(vrais)
 /** Les bâtiments du plan que les vrais décors remplacent (le reste, prévu pour plus tard, se voit toujours). */
 const nomsPoses = new Set(posees.map((p) => p.e.objet)), rue = parId('rue')
-const remplaces: Object3D[] = []
+const remplaces: Object3D[] = [], restes: Object3D[] = []
 ile.groupe.traverse((o) => {
   const b = o.userData.plan as (typeof BATIMENTS)[number] | undefined
   if (!b || !(BATIMENTS.includes(b) || /^(moulin_roue|hutte_barrage)$/.test(b.o))) return
   const auVillage = Math.abs(b.en[0] - rue.en[0]) < 19 && b.en[1] > 3 && b.en[1] < 38
+  if (/maison/.test(b.o) && !auVillage) restes.push(o)
   if (/maison/.test(b.o) ? auVillage : nomsPoses.has(b.o) || b.o === 'pont_casse') remplaces.push(o)
 })
 
@@ -146,9 +147,9 @@ const ecarts: Ecart[] = [
       montre: o.vrai, vrai: o.plan, motMontre: 'Dans le décor', motVrai: gare ? 'La gare du petit train' : 'Sur le plan' }
   }),
 ].sort((a, b) => b.poids - a.poids)
-/** Vus et gardés par Jérémie (22/12) : la sortie du quai (« à gauche le port, à droite le moulin » va avec), et le fond de la forêt,
+/** Vus et gardés par Jérémie (22/12) : le fond de la forêt,
  *  du bon côté mais plus loin que sur l'île. */
-const GARDES = new Set(['Quai : la sortie vers la place', 'Forêt des Murmures : le lac du barrage', 'Forêt des Murmures : la Grande Lanterne'])
+const GARDES = new Set(['Forêt des Murmures : le lac du barrage', 'Forêt des Murmures : la Grande Lanterne'])
 const gardes = ecarts.filter((e) => e.grave && GARDES.has(e.titre))
 for (const e of gardes) e.grave = false
 const graves = ecarts.filter((e) => e.grave)
@@ -231,6 +232,7 @@ function changerMode(v: typeof mode): void {
   mode = v
   vrais.visible = v === 'decors'
   for (const o of remplaces) o.visible = v === 'plan'
+  for (const o of restes) o.scale.setScalar(v === 'plan' ? GROS : 1)      // à côté des vrais décors, à leur vraie taille
   $$('[data-mode]').forEach((b) => b.classList.toggle('actif', b.dataset.mode === v))
 }
 $$('[data-mode]').forEach((b) => (b.onclick = () => {
