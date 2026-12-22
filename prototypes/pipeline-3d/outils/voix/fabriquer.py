@@ -6,10 +6,10 @@ import sys, json, os, re, time, subprocess, unicodedata, difflib, random
 import numpy as np, torch, torchaudio as ta
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 from faster_whisper import WhisperModel
-torch.set_num_threads(4)
+torch.set_num_threads(int(os.environ.get('FILS', '4')))
 LIGNES, REF, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 os.makedirs(OUT, exist_ok=True)
-VOIX = json.load(open(sys.argv[4]))   # qui -> {exag, cfg, plus vif : exag_plus, exag_mini, exag_maxi, cfg_fixe, timbre}
+VOIX = json.load(open(sys.argv[4]))   # qui -> {exag, cfg, plus vif : exag_plus, exag_mini, exag_maxi, cfg_fixe, timbre, effet (filtre ffmpeg : Boulon)}
 def reglage(qui, l):
     # Réglage de la réplique (reglageVoix : caractère + émotion, src/adventure/noyau/emotions.ts), sinon celui du personnage.
     # Un personnage qui sonne plat peut le pousser (exag_plus, bornes) et imposer son rythme (cfg_fixe).
@@ -37,7 +37,7 @@ man_p = os.path.join(OUT, 'index.json')
 man = json.load(open(man_p)) if os.path.exists(man_p) else {}
 tts = ChatterboxMultilingualTTS.from_pretrained(device='cpu')
 asr = WhisperModel('small', device='cpu', compute_type='int8')
-lignes = json.load(open(LIGNES))
+lignes = json.load(open(LIGNES))   # `dit` : écriture que la machine prononce mieux (« Grrr », « Bzzt ») ; la clé reste celle de `texte`
 for i, l in enumerate(lignes):
     qui, texte = l['qui'], l['texte']; k = cle(qui, texte)
     ex, cfg = reglage(qui, l)
@@ -50,7 +50,7 @@ for i, l in enumerate(lignes):
     for essai in range(int(os.environ.get('ESSAIS', '3'))):
         torch.manual_seed(1000 + essai * 7 + i + passe * 5000)
         try:
-            wav = tts.generate(pourtts(texte), language_id='fr', exaggeration=ex, cfg_weight=cfg)
+            wav = tts.generate(pourtts(l.get('dit') or texte), language_id='fr', exaggeration=ex, cfg_weight=cfg)
         except (IndexError, RuntimeError) as err:  # rare : la génération déborde ; on tente un autre tirage
             print(f'  essai {essai} raté : {err}', flush=True); continue
         a = ta.functional.resample(wav, tts.sr, 16000).squeeze().numpy().astype(np.float32)
@@ -66,7 +66,8 @@ for i, l in enumerate(lignes):
     if passe and sim <= deja.get('sim', 0):
         print(f'{i+1}/{len(lignes)} {qui} garde l’ancienne ({deja["sim"]} >= {sim:.2f}) | {texte}', flush=True); continue
     tmp = os.path.join(OUT, f'_{k}.wav'); ta.save(tmp, wav, tts.sr)
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', tmp, '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-18:TP=-2', '-ar', '24000', '-ac', '1', '-b:a', '40k', os.path.join(OUT, f'{k}.mp3')])
+    effet = VOIX[qui].get('effet')
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', tmp, '-af', (effet + ',' if effet else '') + 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-18:TP=-2', '-ar', '24000', '-ac', '1', '-b:a', '40k', os.path.join(OUT, f'{k}.mp3')])
     os.remove(tmp)
     man[k] = {'qui': qui, 'texte': texte, 'fichier': f'{k}.mp3', 'sim': round(sim, 2), 'entendu': lu.strip(), 'duree': round(dur, 2), 'exag': round(ex, 2), 'cfg': cfg, 'emotion': l.get('emotion')}
     json.dump(man, open(man_p, 'w'), ensure_ascii=False, indent=1)
