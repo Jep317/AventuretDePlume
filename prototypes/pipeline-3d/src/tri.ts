@@ -29,6 +29,7 @@ import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/
 import { Camera, type Vue } from './camera'
 import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, placer as placerDecor } from './decor'
 import { farcesOuvertes, lireFarces, monterFarces, UTILES } from './farces'
+import { ChoixDePres } from './choix-de-pres'
 import { DonnerGlisser, T as TEMPS } from './donner'
 import { plaque } from './etiquette'
 import { octets, rendu } from './rendu'
@@ -143,7 +144,7 @@ function poserCases(cases: Case[]): void {
     const e = casier.fiche.etiquettes!.find((x) => x.nom === fentes[i])!
     const f = casier.fiche.prises.find((x) => x.nom === fentes[i])!
     // Pas de nom inventé : une case sans étiquette dans les fiches reste vierge (« à écrire »).
-    const m = plaque(R.renderer, c.etiquette ?? '', 'Andika', e.largeur, e.hauteur, '#2A1E14', '#F3E6C8')
+    const m = plaque(R.renderer, c.etiquette ?? '', 'Andika', e.largeur, e.hauteur, '#2A1E14', '#F3E6C8', 1, undefined, cases.map((x) => x.etiquette ?? ''))
     m.position.set(e.centre[0], e.centre[1], e.centre[2] + 0.0006)
     casier.racine.add(m)
     // La zone qu'on touche : l'ouverture et son étiquette.
@@ -179,23 +180,27 @@ const VUES: Record<string, Vue> = {
   sacoche: [0.9, 0.95, 1.4, -0.25, 0.6, 0.05, 32],    // la sacoche tendue, devant le bureau (pas devant le casier)
   // Le casier de face, entre Barnabé et Plume (l'ancienne vue passait derrière la tête de Plume, qui le cachait).
   tri: [-0.05, 1.25, 0.9, -0.19, 0.48, -0.29, 32],
-  // Sur un petit écran, au moment de choisir : le casier de près, pour que les noms se lisent.
-  pres: [-0.1, 1.05, 0.6, -0.19, 0.47, -0.29, 32],
 }
 const cam = new Camera(R)
 cam.ouvrir(32)
-const petit = () => innerHeight < 560
+/** Au moment de choisir : le casier de face, tout près, personne devant (src/choix-de-pres.ts). */
+const pres = new ChoixDePres(cam)
 function boutonsVue(nom: string): void {
   document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((x) => x.classList.toggle('actif', x.dataset.vue === nom))
 }
 document.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => (b.onclick = () => {
   cam.libre = false
+  pres.fermer()
   cam.poser(VUES[b.dataset.vue!] ?? VUES.tri)
   cam.libre = true                 // l'adulte a choisi : la caméra ne bouge plus d'elle-même (jusqu'à Recommencer)
   boutonsVue(b.dataset.vue!)
 }))
-/** Le casier de près sur un petit écran (au moment de choisir), sinon la vue du tri. */
-const versCasier = (s = 1.2) => cam.aller(petit() ? VUES.pres : VUES.tri, s)
+/** Les six noms, à côté des panneaux de la page (l'enveloppe et les aides, à droite). */
+const lireLeCasier = () => pres.ouvrir(casesVues.map((c) => ({ id: c.id, plaque: c.etiquette })), {
+  cacher: [plume.racine, barnabe.racine, lettre.racine],
+  avec: casesVues.map((c) => c.cible),
+  marges: { droite: innerWidth - $('#tri-bas').getBoundingClientRect().left + 16, gauche: 72 },
+})
 
 // ─── Le temps de la page ─────────────────────────────────────────────────────
 let horloge = 0
@@ -324,6 +329,7 @@ async function commencer(reprise: Point | null = null): Promise<void> {
   journal.length = 0
   noter(`partie neuve, version ${VERSION} ; le moteur a joué ce qui précède, puis commencé « ${DEPART} »`)
   for (const r of rangees.splice(0)) R.monde.remove(r)
+  pres.fermer()
   casesVues.forEach((c) => teinter(c, '#FFFFFF'))
   $('#fin').hidden = true
   $('#reentendre').hidden = true
@@ -567,7 +573,7 @@ async function attendreCase(n: number, a: Attente, pas: Geste): Promise<string> 
   montrerAide(aide, a.aides, texte, cases, expectedCase(H, pas))
   while (anim.t < TEMPS.vu - 0.01) { await attendre(0.05); encore(n) }
   if (!a.aides) briller(casesVues.map((c) => c.etiquette))
-  void versCasier()
+  void lireLeCasier()
   pret = true
   etape = 'case'
   const id = await new Promise<string>((r) => (touche = r))
@@ -587,6 +593,8 @@ async function attendreCase(n: number, a: Attente, pas: Geste): Promise<string> 
     return issue.id
   }
   // La bonne case : Plume se réjouit (R12) et y glisse la lettre ; quand elle est rangée, le moteur avance.
+  pres.fermer()
+  void cam.aller(VUES.tri, 0.8)
   fausse = null
   $('#enveloppe').hidden = true
   $('#reentendre').hidden = true
@@ -731,7 +739,7 @@ canvas.addEventListener('pointerup', (e) => {
   if (etape === 'sacoche') id = rayon.intersectObject(toucherSacoche).length ? 'sacoche' : null
   else {
     const t = rayon.intersectObjects(casesVues.map((c) => c.cible))[0]
-    id = (t && casesVues.find((x) => x.cible === t.object)?.id) ?? null
+    id = pres.touche(rayon) ?? (t && casesVues.find((x) => x.cible === t.object)?.id) ?? null
   }
   if (!id) return
   pret = false
@@ -756,6 +764,7 @@ function image(dt: number): void {
   for (const a of prets) a.tenir()
   voix.image(dt)
   cam.image(dt)
+  pres.image(dt)
   viePlume.image(dt)
   vieBarnabe.image(dt)
   if (trajet) trajet.t += dt
@@ -799,6 +808,8 @@ declare global { interface Window { tri: unknown } }
 window.tri = {
   etat: () => ({ etape, moment: attente?.moment.id ?? null, pas: attente?.pas.t ?? null, aides: attente?.aides ?? 0, pret, joues: { ...etat.joues }, fin: !$('#fin').hidden, lettres: rangees.length, sacochePortee: plume.pieces.has('sacoche'), parle: voix.parle?.qui ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, brille: brillent.length, temps: horloge }),
   cases: () => casesVues.map((c) => c.id),
+  /** Lire de près pour choisir : la hauteur des mots à l'écran (null : pas ouvert). */
+  pres: () => pres.etat(),
   ou: (id: string) => {
     // Toucher au vrai endroit de l'écran : on projette le milieu de la case (ou du sac, pour « sacoche »).
     const c = casesVues.find((x) => x.id === id)

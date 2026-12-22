@@ -29,6 +29,7 @@ import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { attendreAuBanc, Crepuscule } from './attendre'
 import { Camera } from './camera'
+import { ChoixDePres } from './choix-de-pres'
 import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin } from './enchaine'
 import type { Point } from './reprise'
 import { farcesOuvertes, pourLeRobot } from './farces'
@@ -112,8 +113,10 @@ const ciel = new Crepuscule(R, { cap: Math.atan2(7.6, -18.2) })
 // ─── Les écrits : ce que les fiches disent (cases des éléments, mot du professeur) ────────────────────────────
 const IMPRIME_BOIS: Style = { matiere: 'bois', ecriture: 'imprimerie' }
 const casesDe = (el: string) => ix.elements.get(el)?.cases ?? []
-for (const c of casesDe('poteau')) for (const face of ['avant', 'arriere']) ecrire(R.renderer, M('poteau'), `${c.id}.${face}`, c.etiquette ?? c.id, IMPRIME_BOIS, 1)
-for (const c of casesDe('station')) ecrire(R.renderer, M('station'), `mot.${c.id}`, c.etiquette ?? c.id, { matiere: 'pierre', ecriture: 'imprimerie' }, 1)
+/** Les mots à toucher, à lire de près (chaque bras du poteau est écrit sur ses deux faces). */
+const motsDe = (el: string) => casesDe(el).map((c) => c.etiquette ?? c.id)
+const bras = casesDe('poteau').map((c) => ({ id: c.id, faces: ['avant', 'arriere'].map((face) => ecrire(R.renderer, M('poteau'), `${c.id}.${face}`, c.etiquette ?? c.id, IMPRIME_BOIS, 1, motsDe('poteau'))) }))
+const motsStation = casesDe('station').map((c) => ({ id: c.id, plaque: ecrire(R.renderer, M('station'), `mot.${c.id}`, c.etiquette ?? c.id, { matiere: 'pierre', ecriture: 'imprimerie' }, 1, motsDe('station')) }))
 const PANNEAU = casesDe('butoir').find((c) => c.id === 'panneau')?.etiquette ?? ''
 ecrire(R.renderer, M('butoir'), 'panneau', PANNEAU, IMPRIME_BOIS, 2)
 const texteDe = (defi: string, objet?: string) => (textToShow(H, etat, defi, VERSION, objet) ?? textToShow(H, etat, defi, 'P3', objet))?.texte ?? ''
@@ -442,13 +445,30 @@ async function montrerLisiere(par: 'sortie' | 'plage' | 'halte'): Promise<void> 
   else cam.poser(VUES.lisiere)
   await fondu(0)
 }
+/** Lire de près pour choisir (lot CR1, 22/12) : les bras du poteau, ou les mots du baromètre et son aiguille, de face. */
+const pres = new ChoixDePres(cam)
+function lireLesMots(sur: 'poteau' | 'station', enCours: string | null): Promise<void> {
+  // Le poteau est écrit sur ses deux côtés : on lit celui qui regarde vers nous (le même pour tous les bras).
+  const oeil = new Vector3().fromArray(VUES.poteau)
+  const versNous = (k: number) => bras.reduce((n, b) => { const m = b.faces[k]; m.updateWorldMatrix(true, false); return n + new Vector3(0, 0, 1).transformDirection(m.matrixWorld).dot(oeil.clone().sub(m.getWorldPosition(new Vector3())).normalize()) }, 0)
+  const cote = versNous(0) >= versNous(1) ? 0 : 1
+  const mots = sur === 'poteau' ? bras.map((b) => ({ id: b.id, plaque: b.faces[cote] })) : motsStation
+  return pres.ouvrir(mots, {
+    cacher: [plume.racine], avec: sur === 'station' ? [M('aiguille').racine] : [], duree: 1.2 / VITE,
+    marges: { droite: $('#sacoche').hidden ? 24 : $('#sacoche').offsetWidth + 28, gauche: 24, haut: 8, bas: 8 },
+    // Une lettre choisie mais pas encore montrée : on peut la remettre dans la sacoche et revoir la clairière.
+    revenir: enCours ? undefined : () => { choisie = null; sacoche(); vueDuCarrefour(); relancer?.() },
+  })
+}
 /** La vue qui montre ce qui se touche : le poteau de près quand une lettre est en main (lire les bras), la station
  *  pendant son geste, sinon toute la clairière (ou la lisière). */
 function vueDuCarrefour(): void {
   const w = waiting(H, etat, ctx)
   const g = w?.pas.t === 'geste' ? w.pas.sur : null
   const nom = montre === 'foret.lisiere' ? 'lisiere' : g === 'station' ? 'station' : g === 'poteau' || choisie ? 'poteau' : 'carrefour'
-  if (cam.vue().some((x, k) => Math.abs(x - VUES[nom][k]) > 0.05)) void voir(nom, 1.2)
+  if (nom === 'poteau' || nom === 'station') void lireLesMots(nom, w?.moment.id ?? null)
+  else if (pres.ouvert) pres.fermer()
+  if (nom !== 'poteau' && nom !== 'station' && cam.vue().some((x, k) => Math.abs(x - VUES[nom][k]) > 0.05)) void voir(nom, 1.2)
   if (nom === 'poteau' && plume.racine.position.distanceTo(auSol(PLACES.poteau[0], PLACES.poteau[1])) > 0.3 && !trajet) void allerA(PLACES.poteau)
 }
 // ─── Guider l'enfant (règle de Jérémie, 22/12) : le but suivant dit une fois, des relances s'il tourne en rond, des
@@ -504,6 +524,7 @@ async function carrefour(): Promise<void> {
     const t = (await attente).vers
     noter(`touché : ${t}`)
     const w = waiting(H, etat, ctx)
+    if (pres.ouvert) { pres.fermer(); if (t.startsWith('case:')) void voir(t.includes(':le-barometre:') ? 'station' : 'poteau', 0.9) }
     if (t.startsWith('case:')) {
       const [, m, c] = t.split(':')
       if (!w) jouer(m)
@@ -637,7 +658,8 @@ canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)
   // L'utile d'abord (ce que l'histoire attend) ; la farce seulement si le doigt n'a rien trouvé.
-  const t = pret && touche ? nav.toucher(rayon) : null
+  const lu = pret && touche ? pres.touche(rayon) : null
+  const t = (lu && nav.ouverts.find((x) => x.vers.startsWith('case:') && x.vers.endsWith(`:${lu}`))) || (pret && touche ? nav.toucher(rayon) : null)
   if (t) return touche!(t)
   const fa = farcesLibres() ? W.farces.toucher(rayon) : null
   if (fa) noter(`farce : ${fa}`)
@@ -654,6 +676,7 @@ function image(dt: number): void {
   for (const a of prets) a.tenir()
   voix.image(dt)
   cam.image(dt)
+  pres.image(dt)
   lv.image(dt)
   W.image(horloge, dt)
   ciel.image(dt)
@@ -700,6 +723,8 @@ window.rive = {
     enCours: etat.enCours?.moment ?? null, lecture: !$('#lecture-pres').hidden, bulle: $('#bulle').hidden ? null : $('#dit').textContent, fin: !$('#fin').hidden, finTexte: $('#fin p').textContent, noir, journal: [...journal],
   }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
+  /** Lire de près pour choisir : la hauteur des mots à l'écran (null : pas ouvert). */
+  pres: () => pres.etat(),
   /** Les bonnes réponses, d'après les fiches (pour que le robot se trompe exprès une fois, puis réussisse). */
   adresses: () => Object.fromEntries((['lettre.gisele', 'lettre.anatole']).map((l) => [l, (ix.defis.get('poteau-de-l-est')!.attendu as { reponses: Record<string, string> }).reponses[l]])),
   boite: (nom: string) => { const o = objet(nom)?.racine as Object3D | undefined; return o ? new Box3().setFromObject(o) : null },
