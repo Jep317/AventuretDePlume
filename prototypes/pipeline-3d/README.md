@@ -44,6 +44,7 @@ sont donc faites par three.js dans Chromium (`outils/vues.cjs`).
 | construire la page d'aperçu | `npx vite build` (un seul fichier, `dist/index.html`) | 3 s |
 | jouer un tableau avec le robot | `CHROMIUM=… node outils/jouer-arrivee.cjs` (ou `jouer-tri.cjs`) | 30 s |
 | construire la page d'un tableau | `PAGE=poste npx vite build` (`dist-poste/poste.html`, seulement les fichiers du tableau) | 3 s |
+| voir toute l'île du dessus, avec les écarts entre décors | `PAGE=survol npx vite build` (`dist-survol/survol.html`) | 5 s |
 | prendre des images de la page | `node outils/vues.cjs dist/index.html /tmp/vues face 1.5` (voir l'en-tête du fichier) | 10 s |
 
 Chaque fabrication finit par un **contrôle de fabrication** et sort avec le code 1 s'il trouve une
@@ -4030,3 +4031,14 @@ change se refait donc deux fois : `fabriquer.py personnage <nom>`, puis `<nom>_j
 - Une forêt trop claire après coup : semer plus d'arbres ou de plus petits, jamais enlever l'appel.
 - Une nouvelle forêt répétée (InstancedMesh) porte `userData.arbre`, sinon elle n'est ni séparée ni contrôlée.
 - CONTRÔLE : `node outils/arbres-croises.cjs dist-halte/halte.html [--liste]` coupe les vrais triangles, sans rien partager avec la règle. Restent : les saules de la berge entre eux (posés à la main, on y joue) et quelques effleurements au loin (luge, alpage).
+
+## L'île vue du dessus, à survoler (22/12) : contrôler que les décors se raccordent
+
+Outil pour Jérémie, pas un écran du jeu. Chaque décor du jeu est posé à sa vraie place et à sa vraie taille sur l'île de `ile-plan.ts`.
+
+- **Construire** : `PAGE=survol npx vite build` (`dist-survol/survol.html`, un seul fichier). Les places viennent des fichiers `*.decor.json` : un objet déplacé dans un décor bouge sur la carte à la construction suivante.
+- **Un objet nouveau ou refait** : `npx tsx outils/miniatures.ts decors` d'abord (il refait `modele/ile/decors.glb`, les objets allégés).
+- **Un lieu nouveau** : une ligne dans `DECORS` (`src/survol-lieux.ts`) : son décor, un point du décor et le même point sur l'île, son orientation. `sur` dit d'où vient cette place : `exact` (le même objet existe des deux côtés), `cale` (lue sur le plan), `suite` (le bout du chemin du voisin).
+- **Les écarts sont calculés, pas écrits** (`src/survol-raccords.ts`) : direction des sorties, repères vus au loin (phare, Grande Lanterne), mêmes objets vus de deux décors. Un décor corrigé fait disparaître son écart. Contrôle : `npx vitest run survol`.
+- **Leçon** : chaque décor était juste seul, les erreurs sont entre les décors (la place envoie au moulin par l'ouest, l'île le met au nord-est). Avant de poser une sortie ou un repère au loin, regarder sa direction sur cette carte.
+- **Leçon** : un décor fait pour une seule vue triche sur les distances du fond. La carte n'affiche pas ces fonds, elle compare seulement leur direction et leur distance.
