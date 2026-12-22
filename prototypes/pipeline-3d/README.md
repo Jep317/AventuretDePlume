@@ -3361,3 +3361,19 @@ Critique du jeu : les grottes, le bateau des loutres et les deux lettres de la r
 - Propre à la scène : panneau et sentier des grottes. Le plus coûteux : placer ce sentier dans une rive déjà pleine.
 - Le sentier des grottes ne s'ouvre qu'après la dispute (avant, la vue de l'arrivée le laisse hors de l'image au téléphone).
 - Robots : `jouer-pont --voie GR` (sentier des grottes) et `--voie PO` (le port) ; allers et retours dans `jouer-suite`.
+
+### La pause : figer la page entière par son horloge (22/12, Jérémie : « un moyen discret mais possible de mettre pause »)
+
+- **Ce que l'enfant voit** : toucher l'image, ou bouger la souris, montre un petit II en bas à droite ; il s'efface en trois
+  secondes. II fige tout, un gros ▶ repart au même endroit. Le toucher qui montre II arrive aussi au jeu (coup d'ailes,
+  farce) ; le toucher sur II ou ▶ n'y arrive jamais.
+- **Généralisé** (`src/pause.ts`, aucune page touchée) : vite.config.ts l'écrit dans l'en-tête de CHAQUE page, avant son
+  programme. Il tient `performance.now`, `requestAnimationFrame`, les minuteries, les sons, la synthèse et les animations de
+  style ; la page du dessus fige aussi ses cadres (jouer → nuit → qg). Une page nouvelle a donc la pause sans rien faire.
+- **Règles** : l'heure se lit par `performance.now`, jamais par `Date.now` (la vraie heure ne s'arrête pas) ; le coin en bas à
+  droite (60 points) reste libre ; un écran qui attend un bouton le met dans `#carte` (II n'y apparaît pas).
+- *Leçons* : un son arrêté sur sa dernière note se rejouait depuis le début à la reprise (il est désormais tenu pour fini) ; un son
+  coupé avant d'être parti rend une erreur, qui faisait parler la synthèse à sa place ; l'écran tourné en pause vide la
+  toile, donc on redessine sans avancer l'heure ; la pause de la synthèse ne marche pas sur Android : on coupe et on redit.
+- Robot : `node outils/jouer-pause.cjs [--souris] [--tableau nuit --plus '&voie=A']`.
+- *À essayer sur un vrai appareil* : la reprise du son sur iPhone et la voix du navigateur sur Android.
