@@ -14,7 +14,7 @@ export interface Relance {
   dire: () => Promise<void>
 }
 
-const COUPEES = /(^|[#&])sans-relance(&|$)/.test(location.hash)
+const COUPEES = typeof location !== 'undefined' && /(^|[#&])sans-relance(&|$)/.test(location.hash)
 
 /** Relancer pendant `attente` ; s'arrête dès qu'elle se résout. `occupe` : la page parle, lit ou marche. Rend de quoi
  *  remettre le compte à zéro à la main (un toucher que la page reçoit d'ailleurs, d'un cadre par exemple). */

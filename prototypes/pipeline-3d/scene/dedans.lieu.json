@@ -1,0 +1,9 @@
+{
+ "lieu": "village.dedans",
+ "titre": "Derrière le comptoir de Rosalie : les assiettes, le plateau, les clients (jeu annexe 1)",
+ "decor": "dedans",
+ "vue": [0.36, 2.1, 2.75, 0.33, 0.66, -0.1],
+ "angle": 36,
+ "plume": [-0.95, 0.95, 0.55],
+ "touchables": []
+}

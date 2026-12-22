@@ -43,7 +43,7 @@ export interface JeuAnnexe {
   pret?: boolean
 }
 export const JEUX: readonly JeuAnnexe[] = [
-  { id: 'boulangerie', numero: 1, titre: 'Le goûter', page: 'rue', ou: 'Va voir Rosalie, à la boulangerie.' },
+  { id: 'boulangerie', numero: 1, titre: 'Le goûter', page: 'rue', ou: 'Va voir Rosalie, à la boulangerie.', pret: true },
   { id: 'facades', numero: 4, titre: 'Les couleurs', page: 'rue', ou: 'Cherche Lili et ses pinceaux.' },
   { id: 'reves', numero: 19, titre: 'Le rêve', page: 'rue', ou: 'Lucien dort. À quoi rêve-t-il ?' },
   { id: 'mot-doux', numero: 27, titre: 'Le mot doux', page: 'rue', ou: 'Va parler à Mila, dans la rue.', pret: true },
@@ -52,7 +52,7 @@ export const JEUX: readonly JeuAnnexe[] = [
   { id: 'souhaits', numero: 13, titre: 'Les souhaits', page: 'place', ou: 'Il y a une boîte sur la place.' },
   { id: 'marelle', numero: 20, titre: 'La marelle', page: 'place', ou: 'Les petits mulots sautent sur la place.' },
   { id: 'siestes', numero: 21, titre: 'Les siestes', page: 'place', ou: 'Où dort le chat ?' },
-  { id: 'ardoise', numero: 28, titre: 'L’ardoise', page: 'place', ou: 'Lis l’ardoise de l’auberge.' },
+  { id: 'ardoise', numero: 28, titre: 'L’ardoise', page: 'place', ou: 'Lis l’ardoise de l’auberge.', pret: true },
   { id: 'jardin', numero: 6, titre: 'Le jardin', page: 'poste', ou: 'Va derrière la poste.' },
   { id: 'blagues', numero: 11, titre: 'La blague', page: 'poste', ou: 'Lino veut me faire rire. Hmpf.' },
   { id: 'objets-trouves', numero: 12, titre: 'Les objets', page: 'poste', ou: 'Milo range les objets perdus.' },

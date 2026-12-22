@@ -1,0 +1,1 @@
+{"id":"plat_gateau","nom":"Un gâteau","genre":"objet","images":{"":"plat_gateau.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":938,"triangles":1820,"os":0,"image":[256,256],"formes":15,"blender":"5.3.1","glb":61252,"png":2610,"secondes":0.5},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.423}}

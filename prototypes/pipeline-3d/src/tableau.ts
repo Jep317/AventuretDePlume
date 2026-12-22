@@ -139,6 +139,18 @@ export class Objet {
   }
 }
 
+/** Ce que les queues évitent près d'un personnage : les solides de ces meubles, lus une fois montés, à moins de 2 m. Pour
+ *  un tableau, et pour un habitant invité dans un autre décor que le sien (tournee.ts, `inviter`). */
+export function obstaclesDes(meubles: () => Group[]): (p: Personnage) => ReturnType<typeof solidesSous> {
+  let solides: ReturnType<typeof solidesSous> | undefined
+  const pres = new Vector3(), centre = new Vector3()
+  return (p) => {
+    solides ??= solidesSous(meubles())
+    p.racine.getWorldPosition(pres)
+    return solides.filter((s) => s.mesh.visible && (s.mesh.geometry.boundingSphere ?? (s.mesh.geometry.computeBoundingSphere(), s.mesh.geometry.boundingSphere!)) && s.mesh.localToWorld(centre.copy(s.mesh.geometry.boundingSphere!.center)).distanceTo(pres) < 2 + s.mesh.geometry.boundingSphere!.radius * s.mesh.matrixWorld.getMaxScaleOnAxis())
+  }
+}
+
 export class Tableau {
   readonly meubles = new Map<string, Objet>()
   readonly objets = new Map<string, Objet>()
@@ -189,13 +201,8 @@ export class Tableau {
     }
     // Ce que les queues évitent (Personnage.rangerQueue) : les solides des meubles et du décor, lus une fois montés,
     // gardés seulement s'ils sont près du personnage (2 m).
-    let solides: ReturnType<typeof solidesSous> | undefined
-    const pres = new Vector3(), centre = new Vector3()
-    for (const p of T.persos.values()) p.obstacles = () => {
-      solides ??= solidesSous([...T.meubles.values()].map((o) => o.racine))
-      p.racine.getWorldPosition(pres)
-      return solides.filter((s) => s.mesh.visible && (s.mesh.geometry.boundingSphere ?? (s.mesh.geometry.computeBoundingSphere(), s.mesh.geometry.boundingSphere!)) && s.mesh.localToWorld(centre.copy(s.mesh.geometry.boundingSphere!.center)).distanceTo(pres) < 2 + s.mesh.geometry.boundingSphere!.radius * s.mesh.matrixWorld.getMaxScaleOnAxis())
-    }
+    const obstacles = obstaclesDes(() => [...T.meubles.values()].map((o) => o.racine))
+    for (const p of T.persos.values()) p.obstacles = () => obstacles(p)
     return T
   }
 
