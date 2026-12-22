@@ -88,7 +88,7 @@ const PROLOGUE: Action[] = [
   j('livrer.l5', 'bonne-boite'),
   ...va('village.place', 'village.poste'),
   j('tournee-finie', 'fini'),
-  j('fin-du-prologue', 'dormir'),
+  j('fin-du-prologue', 'ouvert', 'dormir'),
 ]
 
 describe('parties types, jouées par le moteur', () => {
@@ -186,7 +186,7 @@ describe('parties types, jouées par le moteur', () => {
   })
 
   it('solution C : le radeau avec la corde du capitaine, puis le pont réparé quand même', () => {
-    const avecCorde: Action[] = [...PROLOGUE.slice(0, -2), ...va('village.place', 'port.quai', 'port.bout-du-quai'), j('lettre-du-filet', 'trouvee'), j('remettre.l8', 'donnee'), ...va('port.quai', 'village.place', 'village.poste'), j('tournee-finie', 'fini'), j('fin-du-prologue', 'dormir')]
+    const avecCorde: Action[] = [...PROLOGUE.slice(0, -2), ...va('village.place', 'port.quai', 'port.bout-du-quai'), j('lettre-du-filet', 'trouvee'), j('remettre.l8', 'donnee'), ...va('port.quai', 'village.place', 'village.poste'), j('tournee-finie', 'fini'), j('fin-du-prologue', 'ouvert', 'dormir')]
     let e = suivre(start(h, newGame(h, 'owl', 1), ctx), avecCorde)
     expect(e.sacoche).toContain('corde')
     e = suivre(e, [...va('village.place', 'riviere.rive-ouest', 'riviere.berge-aux-saules'), j('berge-aux-saules')])
@@ -246,7 +246,7 @@ describe('prêt pour l’écran : les fiches du prologue et du pont', () => {
     const s = sceneOf(h, e, ctx)
     expect([s.lieu, s.personnages]).toEqual(['village.poste', ['barnabe']])
     // Lot TM : le grand plan de l'île (rangé jusqu'à la nuit de tempête) et la porte, d'où l'on part pendant les veilles.
-    expect(s.elements.map((x) => [x.id, x.etat, x.cases.length])).toEqual([['casier-de-tri', 'vide', 6], ['bureau', 'range', 0], ['plan-de-l-ile', 'range', 6], ['porte-de-la-poste', 'porte', 0]])
+    expect(s.elements.map((x) => [x.id, x.etat, x.cases.length])).toEqual([['casier-de-tri', 'vide', 6], ['tiroir-du-casier', 'ferme', 0], ['bureau', 'range', 0], ['plan-de-l-ile', 'range', 6], ['porte-de-la-poste', 'porte', 0]])
     expect(s.moments).toEqual([{ id: 'trier.l1', ancre: 'casier-de-tri' }, { id: 'colis-de-milo', ancre: 'barnabe' }])
     expect(s.sorties).toEqual([{ vers: 'village.place' }])
   })

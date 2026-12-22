@@ -399,8 +399,20 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     fois: 'une',
     si: { tous: [{ evenement: 'lettre.livree', min: 5 }, { sait: 'tournee.finie' }] },
     pas: [
-      { t: 'temps', montre: 'Barnabé se lève à moitié, sort une vieille casquette d’un tiroir' },
-      { t: 'dit', qui: 'barnabe', texte: 'Elle est un peu grande. Tu grandiras dedans.' },
+      // La casquette (validé par Jérémie, 21/12) : Barnabé, plâtré, ne peut pas se lever ; Plume ouvre le tiroir pour lui.
+      { t: 'dit', qui: 'barnabe', texte: 'Plume… Ouvre le tiroir du casier, s’il te plaît.', consigne: true, cle: 'C1' },
+      {
+        t: 'geste',
+        geste: 'toucher',
+        sur: 'tiroir-du-casier',
+        issues: [{ id: 'ouvert', montre: 'Plume ouvre le tiroir, en sort une vieille casquette poussiéreuse et la donne à Barnabé' }],
+      },
+      { t: 'temps', montre: 'Barnabé tourne la casquette dans ses mains et souffle la poussière' },
+      { t: 'dit', qui: 'barnabe', texte: 'Je l’ai portée quarante ans. Sous le vent, sous la pluie… pour chaque lettre.', cle: 'C2' },
+      { t: 'dit', qui: 'barnabe', texte: 'Avec ma jambe, je ne peux plus faire la tournée. Toi, tu l’as faite comme une vraie factrice. Hmpf. Elle est à toi.', cle: 'C3' },
+      { t: 'temps', montre: 'Plume se penche ; Barnabé lui pose la casquette sur la tête' },
+      { t: 'dit', qui: 'barnabe', texte: 'Elle est un peu grande. Tu grandiras dedans.', cle: 'C4' },
+      { t: 'dit', qui: 'plume', texte: 'Merci, Barnabé. J’en prendrai soin.', cle: 'C5' },
       { t: 'dit', qui: 'barnabe', texte: 'Demain, il y a du courrier pour l’autre rive… mais le pont est tombé.' },
       { t: 'dit', qui: 'plume', texte: 'Quelle journée ! On va dormir à l’auberge, ou on se promène encore ?', consigne: true, cle: 'V19' },
       {
