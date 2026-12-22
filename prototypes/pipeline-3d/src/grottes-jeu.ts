@@ -21,7 +21,7 @@
 // brille ; à la souris, ce qu'on survole s'éclaire un peu). Sans Mamie, Plume n'entre pas (le moteur ne propose pas la
 // galerie) : la bouche ne mène qu'à la cloche.
 import { SonDesLieux } from './ambiance-lieux'
-import { Box3, BoxGeometry, CircleGeometry, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Raycaster, SphereGeometry, TorusGeometry, Vector2, Vector3, type Object3D } from 'three'
+import { Box3, BoxGeometry, CircleGeometry, Color, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Raycaster, SphereGeometry, TorusGeometry, Vector2, Vector3, type Object3D } from 'three'
 import { begin, leave, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
 import { indexOf, newGame } from '../../../src/adventure/noyau/etat'
 import { search } from '../../../src/adventure/noyau/explorer'
@@ -179,8 +179,22 @@ function place(meuble: string, nom: string): { p: Vector3; lacet: number } {
   const p = o.racine.localToWorld(new Vector3(pl.en[0], 0, pl.en[1]))
   return { p, lacet: o.racine.rotation.y + pl.lacet }
 }
-const solEntree = (x: number, z: number) => Math.max(0, hauteur(x, z))
+/** Le sol où l'on marche à l'entrée ; les pierres plates du seuil dépassent de 3,5 cm : on pose la patte dessus. */
+const solEntree = (x: number, z: number) => Math.max(z > -2.15 && z < -1.75 && Math.abs(x) < 0.9 ? 0.035 : 0, hauteur(x, z))
 const auSol = (x: number, z: number) => new Vector3(x, solEntree(x, z), z)
+
+/** L'ombre de la gorge (la bouche est un vrai creux) : plus on est au fond, plus on est noir ; au seuil, en plein jour. */
+const couleurs = new WeakMap<MeshStandardMaterial, Color>()
+function ombrer(b: Personnage): void {
+  const jour = ici === 'grottes.entree' ? Math.min(1, Math.max(0, (b.racine.position.z + 2.95) / 0.75)) : 1
+  b.racine.traverse((o) => {
+    for (const m of [(o as Mesh).material ?? []].flat() as MeshStandardMaterial[]) {
+      if (!m.color) continue
+      if (!couleurs.has(m)) couleurs.set(m, m.color.clone())
+      m.color.copy(couleurs.get(m)!).multiplyScalar(jour * jour)
+    }
+  })
+}
 
 // ─── Le temps de la page, les trajets, les voix ───────────────────────────────────────────────────
 let horloge = 0
@@ -757,10 +771,11 @@ async function laCloche(): Promise<void> {
     noter(`(issue) ${o.montre ?? ''}`)
     await attendre(1.4)
     void voir('bouche', 1.4)
-    mamie.racine.position.copy(new Vector3(-0.1, 0, -3.2))
+    mamie.racine.position.copy(auSol(-0.1, -3.1))
+    ombrer(mamie)
     mamie.racine.visible = true
     lacets.set(mamie, 0)
-    await sautiller(mamie, [auSol(-0.2, -2.0), auSol(-0.45, -1.15)], 0.3)
+    await sautiller(mamie, [auSol(-0.12, -2.4), auSol(-0.2, -2.1), auSol(-0.25, -1.8), auSol(-0.45, -1.15)], 0.3)
     tourner(mamie, plume.racine.position)
     tourner(plume, mamie.racine.position)
     void gens.get(MAMIE)!.vie.jouer('saluer')
@@ -776,7 +791,7 @@ async function laGalerie(): Promise<void> {
   // On entre ensemble dans la bouche, puis le noir.
   const pl = place('bouche', 'plume')
   void voir('bouche', 1.4)
-  await Promise.all([sautiller(plume, [pl.p, auSol(0, -2.4)], 0.3), sautiller(mamie, [auSol(-0.2, -2.0), auSol(-0.2, -2.8)], 0.3)])
+  await Promise.all([sautiller(plume, [pl.p, auSol(0.12, -1.8), auSol(0.08, -2.1), auSol(0.05, -2.7)], 0.3), sautiller(mamie, [auSol(-0.25, -1.8), auSol(-0.2, -2.1), auSol(-0.1, -3.1)], 0.3)])
   await fondu(1)
   arriver('grottes.galerie')
   ambiance('grottes.galerie')
@@ -969,6 +984,7 @@ function image(dt: number): void {
   for (const [id, g] of gens) {
     if (!g.b.racine.visible) continue
     g.vie.image(dt)
+    ombrer(g.b)
     const l = lacets.get(g.b)
     if (l !== undefined) g.b.racine.rotation.y = l
     g.b.racine.updateMatrixWorld(true)

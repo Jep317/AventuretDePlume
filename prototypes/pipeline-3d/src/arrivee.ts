@@ -332,7 +332,8 @@ function placerBateau(): void {
     large.image(horloge, avanceBateau)
   } else {
     const k = lisse(accoste)
-    bateau.position.set(amarre.x - 2.6 * (1 - k), amarre.y + Math.sin(horloge * 1.3) * 0.008, amarre.z)
+    // Il glisse en biais, un peu au large : le long du quai, les mains passaient dans les pieux (jusqu'à 6 cm).
+    bateau.position.set(amarre.x - 2.6 * (1 - k), amarre.y + Math.sin(horloge * 1.3) * 0.008, amarre.z - 0.45 * (1 - k))
     bateau.racine.rotation.set(Math.sin(horloge * 0.9) * 0.012, 0, 0)
     animerDecor(decors, horloge)
   }

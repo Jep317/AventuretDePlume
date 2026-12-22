@@ -1,15 +1,22 @@
 # La bouche des grottes (lot RG) : une façade de grosses roches au flanc de la colline, autour d'une ouverture en
-# arc ; derrière l'ouverture, une gorge noire (on ne voit pas le fond : « une bouche noire »). Des racines pendent du
+# arc ; derrière l'ouverture, une gorge noire et creuse (on ne voit pas le fond : « une bouche noire »). Des racines pendent du
 # haut, de la mousse sur le dessus des roches, un vieux linteau de bois calé par les anciens. Le crochet de la corde-guide
 # et la cloche sont des objets à part (grottes_crochet, grottes_cloche).
 # Origine : au milieu du seuil de l'ouverture (y = 0, le sol de la terrasse) ; on regarde la bouche depuis +z.
 # Zone « entree » : l'ouverture, pour entrer (navigation). Place « plume » : devant, là où elle hésite.
 import numpy as np
 
-from fabrique.base import Bo, C, Cy, E, V, Rx, Rz
+from fabrique.base import Bo, C, E, V, Rz, sphere_mesh
 from fabrique.matieres import hexton, pierre
 from fabrique.ouvrage import Objet
 from objets._grottes import BOUCHE_H, BOUCHE_L
+
+
+def dehors_dedans(v, f):
+    """Les faces tournées vers le milieu du creux : on le voit de l'intérieur, jamais du dehors."""
+    n = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
+    vers = v.mean(axis=0) - v[f].mean(axis=1)
+    return np.where((np.einsum('ij,ij->i', n, vers) > 0)[:, None], f, f[:, ::-1])
 
 
 def decrire():
@@ -20,9 +27,12 @@ def decrire():
     R = pierre(taille=0.35, mousse=0.35, haut=lambda x, z: 2.2 + 0.6 * np.cos(x * 0.6))   # charte des matières
     l, h = BOUCHE_L / 2, BOUCHE_H
     g = np.random.default_rng(7)
-    # La gorge : un creux noir derrière l'ouverture (deux œufs sombres en enfilade : la galerie qui s'enfonce).
-    o.forme(E('gorge', None, V(0, h * 0.5, -0.75), V(l * 1.15, h * 0.62, 0.7), couleur=K['gorge'], maille=0.4))
-    o.forme(E('fond', None, V(0.1, h * 0.45, -1.4), V(l * 0.9, h * 0.5, 0.5), couleur=K['noir'], maille=0.4))
+    # La gorge : un VRAI creux (22/12) : une coque ouverte vers nous, tournée vers l'intérieur, qu'on voit du dedans. Avant,
+    # deux œufs noirs pleins bouchaient l'ouverture : Mamie Bérénice et Plume les traversaient (64 cm à la sonde).
+    # Pôle de la sphère au fond (-z) ; au-delà de l'équateur, elle se referme un peu derrière les montants.
+    v, f = sphere_mesh(28, 12, upto=np.radians(115))
+    v = np.stack([v[:, 0] * l * 1.15, h * 0.5 + v[:, 2] * h * 0.74, -0.8 - v[:, 1] * 1.1], axis=1)
+    o.coque('gorge', None, v, dehors_dedans(v, f), lambda P: np.where(P[:, 2:3] < -0.9, K['noir'], K['gorge']))
     o.forme(Bo('sol_gorge', None, V(0, -0.02, -0.6), V(l * 0.95, 0.03, 0.75), couleur=K['noir']))
     # Les montants : des blocs empilés de part et d'autre, puis l'arc de roches au-dessus.
     n = 0
