@@ -80,7 +80,7 @@ function parcelle(k: number): Mesh {
   return mailler(l)
 }
 /** Une clôture de branches le long de ces points. */
-function cloture(pts: [number, number][]): Mesh {
+function cloture(pts: [number, number][], h: Hauteur): Mesh {
   const l: BufferGeometry[] = [], v = pts.map(([x, z]) => new Vector3(x, h(x, z), z))
   let n = 0
   for (let i = 1; i < v.length; i++) {
@@ -111,6 +111,31 @@ function remise(): Group {
   l.push(peinte(new BoxGeometry(0.5, 0.5, 0.05).translate(-0.48, 1.0, 0.02), ton('bois', 1.2)), peinte(new BoxGeometry(0.39, 0.39, 0.05).translate(-0.48, 1.0, 0.032), new Color('#A9CBD8')))
   l.push(peinte(new BoxGeometry(0.035, 0.39, 0.06).translate(-0.48, 1.0, 0.036), ton('bois', 1.8)), peinte(new BoxGeometry(0.39, 0.035, 0.06).translate(-0.48, 1.0, 0.036), ton('bois', 1.8)))
   g.add(mailler(l))
+  return g
+}
+
+/** Le muret de la terrasse, en pierres sèches. */
+function muret(): Mesh {
+  const pierres: BufferGeometry[] = []
+  for (let rang = 0; rang < 2; rang++) for (let x = -2.62 + rang * 0.1; x < 2.4; ) {
+    const l = 0.2 + 0.16 * bruit(x * 7, rang * 9, 1), k = bruit(x * 11, rang * 5 + 2, 1)
+    pierres.push(peinte(new DodecahedronGeometry(1, 0).scale(l * 0.62, 0.135, 0.13).rotateY((k - 0.5) * 0.3).translate(x + l / 2, 0.09 + rang * 0.2, -1.13 - rang * 0.03 + (k - 0.5) * 0.05), ton('pierre', 1.1 + k * 1.7)))
+    x += l * 0.94
+  }
+  return mailler(pierres)
+}
+/** Les clôtures et la remise, à la place d'honneur ; plus de maison : on est sorti du village. */
+function bati(sol: Hauteur): Object3D[] {
+  const cabane = remise()
+  cabane.position.set(-4.0, sol(-4.0, -2.3), -2.3)
+  cabane.rotation.y = 0.52
+  return [cloture([[-2.6, -3.0], [-1.2, -3.1], [0.4, -3.0], [1.9, -2.95], [2.55, -2.2], [2.62, -0.9], [2.62, -0.2]], sol), cloture([[2.75, 1.75], [2.7, 2.6], [2.4, 3.4]], sol), cabane]
+}
+/** Tout ce que le jardin a de construit, posé sur un autre sol (la carte à survoler, src/survol-code.ts). */
+export function batiDuJardin(sol: Hauteur): Group {
+  const g = new Group(), mur = muret()
+  mur.position.y = sol(0, -1.13)
+  g.add(...bati(sol), mur, ...PLACES.map(([x, z], i) => { const p = parcelle(i); p.position.set(x, sol(x, z), z); return p }))
   return g
 }
 
@@ -158,13 +183,7 @@ export function monterJardin(renderer: WebGLRenderer): JardinMonde {
   g.add(touffes([...T(semer(190, -10, 12, -14, 7, horsJeu, 17), (i) => 0.8 + (i % 4) * 0.25), ...T(semer(110, 0, 7, -11, 6, rive, 19), (i) => 0.9 + (i % 3) * 0.35), ...T(semer(46, -4.4, 2.7, -3, 3.1, (x, z) => PLACES.every(([a, b]) => Math.hypot(a - x, b - z) > 0.75) && Math.abs(z - 0.98) > 0.34 && Math.abs(z + 0.95) > 0.42, 23), (i) => 0.45 + (i % 3) * 0.12)], hp, [hexton('herbe', 1.8), hexton('herbe', 2.4), hexton('herbe', 1.4), hexton('herbe', 2.8)]))
   g.add(rochers([[1.5, -7.6, 0.5], [-0.2, -9.6, 0.6], [4.5, -4.1, 0.34], [2.0, -4.0, 0.3], [4.85, 0.2, 0.3], [-1.5, -12.6, 0.8], [2.8, -7.6, 0.42]], hp, hexton('pierre', 1.7)))
   g.add(bosquet(semer(150, -60, 60, -66, -27, (x, z) => bruit(x, z, 11) > 0.47 && loin(x, z) < 12, 29).map(([x, z], i) => [x, z, 1.5 + (i % 5) * 0.3]), hl, hexton('sapin', 1.4)))
-  g.add(cloture([[-2.6, -3.0], [-1.2, -3.1], [0.4, -3.0], [1.9, -2.95], [2.55, -2.2], [2.62, -0.9], [2.62, -0.2]]), cloture([[2.75, 1.75], [2.7, 2.6], [2.4, 3.4]]))
-
-  // La remise, à la place d'honneur ; plus de maison : on est sorti du village.
-  const cabane = remise()
-  g.add(cabane)
-  cabane.position.set(-4.0, 0, -2.3)
-  cabane.rotation.y = 0.52
+  g.add(...bati(h))
 
   // ─── Les places à planter ────────────────────────────────────────────────────────────────────────────────────
   const plantes: ({ o: Object3D; panneau: Object3D } | null)[] = PLACES.map(() => null)
@@ -175,14 +194,7 @@ export function monterJardin(renderer: WebGLRenderer): JardinMonde {
     g.add(p)
     objets[`place:${i}`] = { racine: p }
   })
-  // Le muret de la terrasse, en pierres sèches.
-  const pierres: BufferGeometry[] = []
-  for (let rang = 0; rang < 2; rang++) for (let x = -2.62 + rang * 0.1; x < 2.4; ) {
-    const l = 0.2 + 0.16 * bruit(x * 7, rang * 9, 1), k = bruit(x * 11, rang * 5 + 2, 1)
-    pierres.push(peinte(new DodecahedronGeometry(1, 0).scale(l * 0.62, 0.135, 0.13).rotateY((k - 0.5) * 0.3).translate(x + l / 2, 0.09 + rang * 0.2, -1.13 - rang * 0.03 + (k - 0.5) * 0.05), ton('pierre', 1.1 + k * 1.7)))
-    x += l * 0.94
-  }
-  g.add(mailler(pierres))
+  g.add(muret())
   // Un caillou plat au bord de l'eau, là où l'on s'accroupit pour lancer un bateau ; toucher l'eau, c'est lui et la rive.
   const bord = new Group()
   bord.position.set(3.45, 0, 0.75)
@@ -220,17 +232,17 @@ export function monterJardin(renderer: WebGLRenderer): JardinMonde {
   }
 }
 
-/** Le petit panneau de la place, à côté de la poste : par là, on va au jardin. */
+/** La flèche du jardin, accrochée au poteau des directions de la place, sous le bras du moulin : c'est le même chemin. Origine : l'axe du poteau. */
 export function pancarteJardin(renderer: WebGLRenderer): Group {
   const g = new Group(), vert = new Color('#4E7F46')
-  const fleche = new Vector3(0, 0.62, 0)
+  const fleche = new Vector3(0, 0, 0)
   g.add(mailler([
-    peinte(new CylinderGeometry(0.03, 0.036, 0.74, 7).translate(0, 0.37, 0), ton('bois', 1.4)),
-    peinte(new BoxGeometry(0.62, 0.2, 0.035).translate(fleche.x, fleche.y, 0.03), vert), peinte(new CylinderGeometry(0.142, 0.142, 0.035, 3).rotateX(Math.PI / 2).rotateZ(Math.PI / 2).scale(0.8, 1, 1).translate(-0.36, fleche.y, 0.03), vert),
-    ...[0, 1, 2, 3, 4].map((i) => peinte(new SphereGeometry(0.026, 6, 4).translate(0.245 + 0.036 * Math.cos(i * 1.257), fleche.y + 0.036 * Math.sin(i * 1.257), 0.052), ton('fleur', 2))), peinte(new SphereGeometry(0.02, 6, 4).translate(0.245, fleche.y, 0.066), ton('fleur', 1)),
+    peinte(new BoxGeometry(0.62, 0.2, 0.035).translate(fleche.x, fleche.y, 0.03), vert), peinte(new CylinderGeometry(0.142, 0.142, 0.035, 3).rotateX(Math.PI / 2).rotateZ(-Math.PI / 2).scale(0.8, 1, 1).translate(0.36, fleche.y, 0.03), vert),
+    ...[0, 1, 2, 3, 4].map((i) => peinte(new SphereGeometry(0.026, 6, 4).translate(-0.245 + 0.036 * Math.cos(i * 1.257), fleche.y + 0.036 * Math.sin(i * 1.257), 0.052), ton('fleur', 2))), peinte(new SphereGeometry(0.02, 6, 4).translate(-0.245, fleche.y, 0.066), ton('fleur', 1)),
   ]))
   const p = plaque(renderer, 'JARDIN', 'Andika', 0.46, 0.17, '#FFF6E5', null)
-  p.position.set(-0.05, fleche.y, 0.0485)
+  p.position.set(0.05, fleche.y, 0.0485)
   g.add(p)
+  for (const o of g.children) o.position.x += 0.36
   return g
 }

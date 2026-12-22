@@ -672,19 +672,33 @@ export class Personnage {
   }
 
   /** Garde les pieds posés là où ils étaient au repos : la jambe suit le bassin. */
-  poserPieds(): void {
+  poserPieds(pas?: Partial<Record<Cote, { ou: Vector3; pointe: number }>>): void {
     if (this.piedsLibres) return                 // dans l'eau : les jambes jouent le mouvement
     const A = this.assise
     for (const c of ['L', 'R'] as const) {
       const p = this.fiche.pieds[c]
       // Assis, une jambe tendue vers un appui plie à peine : son genou regarde vers le haut.
       const pole = A ? new Vector3(0, A.pieds[c].y > p.cheville[1] + 0.05 ? 1 : 0.3, 1).normalize() : new Vector3(0, 0, 1)
-      const r = this.ik(this.jambes[c], A ? A.pieds[c] : v3(p.cheville), pole)
+      // `pas` : la marche, un saut (src/marche.ts) : le pied quitte sa place de repos, sa pointe baisse ou se lève.
+      const m = A ? undefined : pas?.[c]
+      const r = this.ik(this.jambes[c], A ? A.pieds[c] : m ? v3(p.cheville).add(m.ou) : v3(p.cheville), pole)
       if (c === 'L') this.manque.piedL = r
       else this.manque.piedR = r
       if (A?.suivre.includes(c)) continue          // la plante suit la jambe (posée sur le talon)
       this.orienter(this.os[p.os[2]], this.repos[p.os[2]])
+      if (m && m.pointe) this.tourner(p.os[2], _v.set(1, 0, 0), m.pointe, false)
     }
+  }
+
+  /** Déplace le bassin (repère du personnage) par-dessus le mouvement : la marche le fait monter, descendre, passer d'un
+   *  pied sur l'autre. Assis, il reste sur l'assise. */
+  decalerBassin(d: Vector3): void {
+    if (this.assise) return
+    const par = this.os.hips.parent!
+    par.updateWorldMatrix(true, false)
+    _m.copy(par.matrixWorld).invert().multiply(this.racine.matrixWorld)
+    const o = _v2.set(0, 0, 0).applyMatrix4(_m)
+    this.os.hips.position.add(_v.copy(d).applyMatrix4(_m).sub(o))
   }
 
   /** Tourne un os autour d'un axe donné au repos, à partir de sa pose de repos ou de sa pose du moment. */

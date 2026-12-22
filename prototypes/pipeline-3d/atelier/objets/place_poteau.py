@@ -2,6 +2,8 @@
 # place (vers le port, la rue de Mirabou, le moulin) : chacun porte une étiquette vierge où le jeu écrit
 # le nom du lieu (jamais peint), et au bout un pictogramme (ancre, maison, roue de moulin) lisible sans
 # savoir lire. Chaque bras est une zone qu'on touche pour y aller (navigation, lot N).
+# Chaque bras montre le vrai côté de son chemin (place_sol.py) : le port devant à gauche, le moulin à droite.
+# Le bras de la rue est le plus haut, celui du port le plus bas : vus de la caméra, ils sont l'un devant l'autre.
 # Origine au pied ; « lacet » des bras : 0 = la flèche pointe vers +x (droite de l'image), sens trigonométrique vu d'en haut.
 import numpy as np
 
@@ -11,7 +13,7 @@ from objets._village import picto
 
 H = 1.9
 # nom, direction (rad, autour de y), hauteur, pictogramme, couleur du bras
-BRAS = (('port', -0.55, 1.62, 'ancre', '#3E7DB8'), ('rue', 2.35, 1.42, 'maison', '#C0533A'), ('moulin', 3.35, 1.22, 'roue', '#5E8F45'))
+BRAS = (('port', np.pi, 1.22, 'ancre', '#3E7DB8'), ('rue', 2.2, 1.62, 'maison', '#C0533A'), ('moulin', 0.12, 1.42, 'roue', '#5E8F45'))
 LB, HB = 0.55, 0.095              # demi-longueur et demi-hauteur d'un bras
 
 
