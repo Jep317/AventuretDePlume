@@ -17,7 +17,7 @@ import './page.css'
 import './luge.css'
 
 const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{luge,halte_lanterne,rue_maison_a,rue_maison_b,rue_maison_c,place_poste}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{luge,halte_lanterne,rue_maison_a,rue_maison_b,rue_maison_c,place_poste}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/rue_maison_{a,b,c}.masque.png', '../modele/objets/{luge,halte_lanterne,rue_maison_a,rue_maison_b,rue_maison_c,place_poste}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{luge,halte_lanterne,rue_maison_a,rue_maison_b,rue_maison_c,place_poste}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 {
