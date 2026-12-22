@@ -15,6 +15,11 @@ const STYLE = `
   .enchaine #choix-ecrit { bottom: max(10px, env(safe-area-inset-bottom)); }
   #choix-ecrit button { font-size: 17px; padding: 5px 14px; }
 }
+/* Sur un petit écran, à droite des ronds du coin (maison, plein écran, musique ; un lieu piloté en a un
+   de plus, réentendre : src/lieu-pilote.ts) : ils se couvraient. */
+@media (max-height: 480px) and (max-width: 760px) {
+  .enchaine #choix-ecrit { left: 180px; right: 12px; transform: none; width: auto; max-width: none; }
+}
 #choix-ecrit button:active { transform: translateY(2px); box-shadow: 0 1px 0 #7A5230; }
 `
 

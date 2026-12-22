@@ -9,8 +9,8 @@ from fabrique.base import SIDES, C, E, Rx, V, unit
 from personnages.mascotte import bras, finir, gabarit, museau, pattes, queue, tete, ventre_clair, yeux
 
 
-def decrire(vrai=True):
-    g = gabarit('gribouille', 'Gribouille', vrai, body='#9C8BE0', dark='#7A68C7', frill='#F6B183', edge='#EE9A68', dot='#FBE29A', snout='#B9ADEE', belly='#D9D0F7', horn='#FFF1CC',
+def decrire(vrai=True, jeu=None):
+    g = gabarit('gribouille', 'Gribouille', vrai, jeu, body='#9C8BE0', dark='#7A68C7', frill='#F6B183', edge='#EE9A68', dot='#FBE29A', snout='#B9ADEE', belly='#D9D0F7', horn='#FFF1CC',
                 blanc='#FFFDF6', iris='#3E9A47', irisLight='#79C96F', pupil='#1C2A16', cheek='#F4A6C0', bouche='#8A3B2A')
     p, K, on = g.p, g.K, g.on
     corps = lambda P: np.tile(K['body'], (len(P), 1))

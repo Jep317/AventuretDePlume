@@ -1,0 +1,330 @@
+{
+ "fee17c32": {
+  "qui": "pistache",
+  "texte": "Cinq lettres remises ! Ça me fait des étincelles dans le ventre ! Allons le dire à Barnabé, à la poste.",
+  "fichier": "fee17c32.mp3",
+  "sim": 0.89,
+  "entendu": "5 lettres remises. Ça me fait des étincelles dans le vendre. Allons le dire à Barnabé, à la poste.",
+  "duree": 5.98,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "3e4ecd12": {
+  "qui": "pistache",
+  "texte": "Il fait trop noir… Même ma petite flamme tremble… Je n’ose pas y aller tout seul.",
+  "fichier": "3e4ecd12.mp3",
+  "sim": 1.0,
+  "entendu": "Il fait trop noir, même ma petite flamme tremble, je n'ose pas y aller tout seul !",
+  "duree": 4.86,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ },
+ "a34c5e27": {
+  "qui": "pistache",
+  "texte": "Oh, un vieux brasero ! Il est tout froid. Et derrière, on ne voit rien.",
+  "fichier": "a34c5e27.mp3",
+  "sim": 0.93,
+  "entendu": "Oh un vieux brazerot, il est tout froid et derrière on ne voit rien.",
+  "duree": 4.06,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "37d5850d": {
+  "qui": "pistache",
+  "texte": "Je souffle sur le brasero ? Ou on continue vers la sortie ?",
+  "fichier": "37d5850d.mp3",
+  "sim": 1.0,
+  "entendu": "Je souffle sur le brasero, où on continue vers la sortie.",
+  "duree": 4.54,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "801c2caf": {
+  "qui": "pistache",
+  "texte": "Je prends beaucoup d’air… et je souffle !",
+  "fichier": "801c2caf.mp3",
+  "sim": 1.0,
+  "entendu": "Je prends beaucoup d'air et je souffle.",
+  "duree": 3.82,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "7dc6be31": {
+  "qui": "pistache",
+  "texte": "Oh ! Il y a des dessins partout sur les murs !",
+  "fichier": "7dc6be31.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, il y a des dessins partout sur les murs.",
+  "duree": 3.78,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "c4d81ed5": {
+  "qui": "pistache",
+  "texte": "Regarde ! Un petit dragon, avec une flamme, comme moi !",
+  "fichier": "c4d81ed5.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde, un petit dragon avec une flamme comme moi !",
+  "duree": 3.1,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "a9cea782": {
+  "qui": "pistache",
+  "texte": "Et là, des mots sont peints sur la pierre. Je les lis.",
+  "fichier": "a9cea782.mp3",
+  "sim": 1.0,
+  "entendu": "Et là, des mots sont peints sur la pierre.  Je les lis.",
+  "duree": 4.62,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0db4fa8f": {
+  "qui": "pistache",
+  "texte": "Voilà trois pierres. Je touche celle que les mots demandent.",
+  "fichier": "0db4fa8f.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà trois pierres. Je touche celle que les mots demandent.",
+  "duree": 3.58,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "527613e8": {
+  "qui": "pistache",
+  "texte": "Je le range dans l’album de Barnabé !",
+  "fichier": "527613e8.mp3",
+  "sim": 1.0,
+  "entendu": "Je le range dans l'album de Barnabé.",
+  "duree": 3.1,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "3955d2c7": {
+  "qui": "pistache",
+  "texte": "L’autre rive ! Je n’y suis jamais allé.",
+  "fichier": "3955d2c7.mp3",
+  "sim": 0.89,
+  "entendu": "L'autre rire. Je n'y suis jamais allé.",
+  "duree": 2.7,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "013f9aa8": {
+  "qui": "pistache",
+  "texte": "Mmh… J’ai des miettes partout !",
+  "fichier": "013f9aa8.mp3",
+  "sim": 0.91,
+  "entendu": "J'ai des miettes partout.",
+  "duree": 2.66,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "8881961d": {
+  "qui": "ondine",
+  "texte": "Et voilà, tu es arrivé. Bonne chance, Pistache !",
+  "fichier": "8881961d.mp3",
+  "sim": 0.88,
+  "entendu": "Et voilà, tu es arrivée. Bonne chance, pistache.",
+  "duree": 3.78,
+  "exag": 0.61,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2
+  }
+ },
+ "c8f9fee4": {
+  "qui": "barnabe",
+  "texte": "Un dragon facteur ? … Bon. On n’a pas le choix. Ne brûle rien.",
+  "fichier": "c8f9fee4.mp3",
+  "sim": 1.0,
+  "entendu": "Un dragon facteur ? Bon, on n'a pas le choix, ne brûle rien.",
+  "duree": 3.8,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "bougon, accepte à contrecœur"
+  }
+ },
+ "c83ba708": {
+  "qui": "mila",
+  "texte": "Une lettre pour moi ? Merci, petit dragon !",
+  "fichier": "c83ba708.mp3",
+  "sim": 0.86,
+  "entendu": "Une être pour moi. Merci petit dragon.",
+  "duree": 3.1,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "polie"
+  }
+ },
+ "c8ad6f8a": {
+  "qui": "lucie",
+  "texte": "Merci, Pistache ! Tiens, une pomme pour la route.",
+  "fichier": "c8ad6f8a.mp3",
+  "sim": 1.0,
+  "entendu": "Merci, pistache.  Tiens, une pomme pour la route.",
+  "duree": 3.64,
+  "exag": 0.53,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2,
+   "nuance": "douce, ensommeillée"
+  }
+ },
+ "2d7a5fff": {
+  "qui": "barnabe",
+  "texte": "Ma sœur… Elle m’invite chez elle. Hmpf. Ça fait longtemps. … Merci, Pistache.",
+  "fichier": "2d7a5fff.mp3",
+  "sim": 0.93,
+  "entendu": "Ma sœur, elle m'invite chez elle.  Hum, ça fait longtemps ! Merci ! Pistache !",
+  "duree": 4.84,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2,
+   "nuance": "ému, voix qui tremble"
+  }
+ },
+ "e2b4eb7a": {
+  "qui": "capitaine",
+  "texte": "Des nouvelles… de mon vieil ami. On a navigué ensemble… il y a si longtemps. Tiens, petit. Une bonne corde, ça sert toujours.",
+  "fichier": "e2b4eb7a.mp3",
+  "sim": 0.91,
+  "entendu": "Des nouvelles, de mon vieil ami, on a navigué ensemble il y a si longtemps.  Tiens petit, une bonne corde s'assert toujours.",
+  "duree": 10.76,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "nostalgique, lent, puis tendre"
+  }
+ },
+ "500edd6f": {
+  "qui": "barnabe",
+  "texte": "Pistache… Ouvre le tiroir du casier, s’il te plaît.",
+  "fichier": "500edd6f.mp3",
+  "sim": 0.76,
+  "entendu": "Pistache, ouvre le turant du quasi et s'il te plaît.",
+  "duree": 6.28,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "bourru, demande un service"
+  }
+ },
+ "ae4a10aa": {
+  "qui": "barnabe",
+  "texte": "Avec ma jambe, je ne peux plus faire la tournée. Toi, tu l’as faite comme un vrai facteur. Hmpf. Elle est à toi.",
+  "fichier": "ae4a10aa.mp3",
+  "sim": 1.0,
+  "entendu": "Avec ma jambe, je ne peux plus faire la tournée.  Toi, tu l'as faite comme un vrai facteur.  Hmpf, elle est à toi.",
+  "duree": 6.56,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "bourru, ému, cache son émotion"
+  }
+ },
+ "0d190c6a": {
+  "qui": "margot",
+  "texte": "Pistache ! Tu entends ? Ça crie, du côté du moulin !",
+  "fichier": "0d190c6a.mp3",
+  "sim": 1.0,
+  "entendu": "Pistache, tu entends ? Ça crie du côté du moulin ?",
+  "duree": 3.28,
+  "exag": 0.69,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "intriguée, pressée"
+  }
+ },
+ "8aef68ca": {
+  "qui": "lola",
+  "texte": "Pistache ! Ici, en haut !",
+  "fichier": "8aef68ca.mp3",
+  "sim": 0.75,
+  "entendu": "Pistache, ici, à haut.",
+  "duree": 2.78,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie de la lucarne"
+  }
+ },
+ "bcb01399": {
+  "qui": "augustin",
+  "texte": "À toi l’honneur, passe le premier !",
+  "fichier": "bcb01399.mp3",
+  "sim": 1.0,
+  "entendu": "À toi, l'honneur passe le premier.",
+  "duree": 3.36,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ }
+}

@@ -28,7 +28,7 @@ let rater          // ce que la page montrait quand ça a raté
   await require('./sonde.cjs')(p, 'poste-jeux-' + partie)
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
-  const adresse = (annexe, plus = '') => `${require('./heros.cjs').adresse(process.env.HEROS ? 'tournee-poste' : 'tournee', path.resolve(__dirname, '../dist-tournee/tournee.html'))}#annexe=${annexe}&vite=${val('--vite', '8')}&muet&calme${plus}`
+  const adresse = (annexe, plus = '') => `${require('./heros.cjs').adresse('tournee', path.resolve(__dirname, '../dist-tournee/tournee.html'))}#annexe=${annexe}&vite=${val('--vite', '8')}&muet&calme${plus}`
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${partie}-${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.tournee.etat())

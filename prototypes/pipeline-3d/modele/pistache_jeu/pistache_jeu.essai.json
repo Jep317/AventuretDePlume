@@ -1,0 +1,285 @@
+{
+ "personnage": "pistache_jeu",
+ "pieces": [],
+ "points": 31129,
+ "jointes": [
+  "pistache_jeu : hips et upperArmL",
+  "pistache_jeu : hips et upperArmR",
+  "pistache_jeu : hips et shinL",
+  "pistache_jeu : hips et shinR",
+  "pistache_jeu : hips et head",
+  "pistache_jeu : head et upperArmL",
+  "pistache_jeu : head et upperArmR"
+ ],
+ "lignes": [
+  {
+   "quoi": "mouvement « repos »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "mouvement « pencher »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.011500465592440744
+  },
+  {
+   "quoi": "mouvement « saluer »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.01758287932965839
+  },
+  {
+   "quoi": "mouvement « oui »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.010439544148678608
+  },
+  {
+   "quoi": "mouvement « non »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "mouvement « joie »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.014665311191701454
+  },
+  {
+   "quoi": "mouvement « triste »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.019874032707555535
+  },
+  {
+   "quoi": "mouvement « hausser »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.006159378055675057
+  },
+  {
+   "quoi": "mouvement « etirer »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.021163332660798638
+  },
+  {
+   "quoi": "mouvement « sursauter »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.008990348605200812
+  },
+  {
+   "quoi": "mouvement « incliner »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.027016695795524598
+  },
+  {
+   "quoi": "mouvement « accroupir »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.04418348154960491
+  },
+  {
+   "quoi": "mouvement « montrerL »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.0042228975915311545
+  },
+  {
+   "quoi": "mouvement « montrerR »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.004211327068846986
+  },
+  {
+   "quoi": "mouvement « trepigner »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "mouvement « balancer »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "mouvement « battre »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.018628304602576848
+  },
+  {
+   "quoi": "mouvement « derriere »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.007545848267419947
+  },
+  {
+   "quoi": "expression « neutre »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « content »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « ravi »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « surpris »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « triste »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « fache »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « peur »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « endormi »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "bouche grande ouverte, tête baissée",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0.04792762708830841
+  },
+  {
+   "quoi": "regard au bout de sa course",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  }
+ ],
+ "articulations": [
+  {
+   "os": "head",
+   "axe": "x",
+   "de": -0.3,
+   "a": 0.4,
+   "propreDe": -0.3,
+   "propreA": 0.4,
+   "bute": ""
+  },
+  {
+   "os": "head",
+   "axe": "y",
+   "de": -0.7,
+   "a": 0.7,
+   "propreDe": -0.7,
+   "propreA": 0.7,
+   "bute": ""
+  },
+  {
+   "os": "chest",
+   "axe": "x",
+   "de": -0.1,
+   "a": 0.3,
+   "propreDe": -0.1,
+   "propreA": 0.3,
+   "bute": ""
+  },
+  {
+   "os": "foreArmL",
+   "axe": "charnière",
+   "de": 0,
+   "a": 1.9,
+   "propreDe": 0,
+   "propreA": 0.8549999999999999,
+   "bute": "peau (handL) × hips.ventre"
+  },
+  {
+   "os": "upperArmL",
+   "axe": "z",
+   "de": -0.5,
+   "a": 1.6,
+   "propreDe": -0.3625,
+   "propreA": 1.6,
+   "bute": "peau (foreArmL) × hips.ventre"
+  },
+  {
+   "os": "upperArmL",
+   "axe": "x",
+   "de": -1.5,
+   "a": 0.6,
+   "propreDe": -1.5,
+   "propreA": 0.6,
+   "bute": ""
+  },
+  {
+   "os": "handL",
+   "axe": "charnière",
+   "de": -0.7,
+   "a": 0.7,
+   "propreDe": -0.7,
+   "propreA": 0.7,
+   "bute": ""
+  },
+  {
+   "os": "foreArmR",
+   "axe": "charnière",
+   "de": 0,
+   "a": 1.9,
+   "propreDe": 0,
+   "propreA": 0.8549999999999999,
+   "bute": "peau (handR) × hips.ventre"
+  },
+  {
+   "os": "upperArmR",
+   "axe": "z",
+   "de": 0.5,
+   "a": -1.6,
+   "propreDe": 0.3625,
+   "propreA": -1.6,
+   "bute": "peau (foreArmR) × hips.ventre"
+  },
+  {
+   "os": "upperArmR",
+   "axe": "x",
+   "de": -1.5,
+   "a": 0.6,
+   "propreDe": -1.5,
+   "propreA": 0.6,
+   "bute": ""
+  },
+  {
+   "os": "handR",
+   "axe": "charnière",
+   "de": -0.7,
+   "a": 0.7,
+   "propreDe": -0.7,
+   "propreA": 0.7,
+   "bute": ""
+  }
+ ]
+}

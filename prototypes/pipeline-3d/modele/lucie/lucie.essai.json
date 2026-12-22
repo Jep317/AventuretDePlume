@@ -1,7 +1,7 @@
 {
  "personnage": "lucie",
  "pieces": [],
- "points": 27090,
+ "points": 28582,
  "jointes": [],
  "lignes": [
   {
@@ -26,7 +26,7 @@
    "quoi": "mouvement « oui »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.006117033532658741
+   "pliure": 0.00610909852417547
   },
   {
    "quoi": "mouvement « non »",
@@ -50,7 +50,7 @@
    "quoi": "mouvement « hausser »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.006154805791592989
+   "pliure": 0.004866827294488582
   },
   {
    "quoi": "mouvement « etirer »",
@@ -125,6 +125,12 @@
    "pliure": 0
   },
   {
+   "quoi": "expression « ravi »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
    "quoi": "expression « surpris »",
    "propre": true,
    "endroits": [],
@@ -143,6 +149,12 @@
    "pliure": 0
   },
   {
+   "quoi": "expression « peur »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
    "quoi": "expression « endormi »",
    "propre": true,
    "endroits": [],
@@ -152,7 +164,7 @@
    "quoi": "bouche grande ouverte, tête baissée",
    "propre": true,
    "endroits": [],
-   "pliure": 0.03404167615365725
+   "pliure": 0.027325613397767047
   },
   {
    "quoi": "regard au bout de sa course",

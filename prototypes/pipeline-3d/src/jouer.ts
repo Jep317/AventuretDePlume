@@ -31,7 +31,7 @@ import { ambianceVoulue, garderAmbiance } from './ambiance'
 import { lireDAvance, suspendre } from './avance'
 import { pourHeros } from './heros-textes'
 import { Voix } from './voix'
-import { ecrireReprise, estPoint, lireReprise, type Point, type TableauGarde } from './reprise'
+import { CLE_COURRIER, ecrireReprise, estPoint, lireReprise, type Point, type TableauGarde } from './reprise'
 
 // Les images d'attente : avec Plume, ou sans si une mascotte joue.
 const imageBateau = selonLeHeros(plumeBateau, sansBateau)
@@ -111,7 +111,7 @@ function suite(page: string, s: Record<string, string> | undefined): Tableau | n
   if (s?.berenice === '1') berenice = true
   if (nom === 'grottes-jeu.html') return { page: 'rive-est.html#arrivee=grottes', bouton: 'Continuer ▶' }
   if (nom === 'bateau.html') return { page: 'rive-est.html#arrivee=crique', bouton: 'Continuer ▶' }
-  if (s?.vers === 'nuit') return { page: `nuit.html#voie=${VOIE_NUIT[voieRiviere] ?? 'aucune'}${berenice ? '&berenice=1' : ''}`, bouton: '▶ Rentrer à la poste', titre: 'La nuit de tempête' }
+  if (s?.vers === 'nuit') return { page: `nuit.html#voie=${VOIE_NUIT[voieRiviere] ?? 'aucune'}${berenice ? '&berenice=1' : ''}${s.mot === 'margot' ? '&mot=margot' : ''}`, bouton: '▶ Rentrer à la poste', titre: 'La nuit de tempête' }
   if (nom === 'nuit.html' && s?.ensemble === '1' && voieRiviere === 'aucune')
     return { page: `pont.html#apres-tempete${avecPlan ? '=plan' : ''}`, bouton: 'Aller à la rivière ▶', titre: 'Le lendemain matin…' }
   if (nom === 'nuit.html') return montagne()
@@ -127,7 +127,31 @@ const PAGES = ['arrivee.html', 'tri.html', 'tournee.html', 'pont.html', 'rive-es
 let point: Point | null = null
 /** Le navigateur peut refuser tout stockage (réglages, cadre d'un autre site) : on joue alors sans reprise. */
 const stockage = (() => { try { return localStorage } catch { return null } })()
-const garderPartie = () => { if (!demande && stockage) ecrireReprise(stockage, { tableau: liste[rang], transmis: { voie: voieRiviere, plan: avecPlan ? '1' : '', laHaut, berenice: berenice ? '1' : '', pontQuitte: pontQuitte ? JSON.stringify(pontQuitte) : '' }, point }) }
+const garderPartie = () => { if (courrier) { if (stockage) ecrireReprise(stockage, { tableau: COURRIER, transmis: {}, point }, CLE_COURRIER) } else if (!demande && stockage) ecrireReprise(stockage, { tableau: liste[rang], transmis: { voie: voieRiviere, plan: avecPlan ? '1' : '', laHaut, berenice: berenice ? '1' : '', pontQuitte: pontQuitte ? JSON.stringify(pontQuitte) : '' }, point }) }
+
+// ─── Le courrier du jour : des journées à part, dans la page de la tournée ────────────────────────────────────
+// Proposé quand la tournée du village est faite (l'enfant connaît les habitants) ; `#courrier` l'ouvre tout de suite.
+// Sa partie a sa clé (CLE_COURRIER) : l'histoire reste où elle en est, et se reprend après.
+const COURRIER: Tableau = { page: 'tournee.html#courrier', bouton: '📬 Commencer ▶', titre: 'Le courrier du jour' }
+let courrier = false
+const tourneeFaite = (page: string) => !['arrivee.html', 'tri.html', 'tournee.html'].includes(page.split('#')[0])
+/** `touche` : l'enfant vient de toucher un bouton de cette page, le tableau peut partir seul (sa voix est permise). */
+function ouvrirCourrier(touche: boolean): void {
+  courrier = true
+  liste = [COURRIER]
+  charger(0, (stockage && lireReprise(stockage, ['tournee.html'], CLE_COURRIER)?.point) ?? null)
+  ecran(COURRIER.titre!)
+  seul = touche
+  if (touche) { $('#aller').hidden = true; pleinEcran() }
+}
+const boutonCourrier: [string, () => void] = ['📬 Le courrier du jour', () => ouvrirCourrier(true)]
+/** Revenir à l'histoire, là où elle en est : la page se rouvre sans `#courrier`. */
+function retourALHistoire(): void {
+  const p = new URLSearchParams(location.hash.slice(1))
+  p.delete('courrier')
+  history.replaceState(null, '', `${location.pathname}${location.search}${p.size ? '#' + p : ''}`)
+  location.reload()
+}
 function neuve(): void {
   if (!params.has('seulement')) liste = [...TABLEAUX]
   voieRiviere = 'aucune'
@@ -220,6 +244,7 @@ function ecran(titre: string | null, quitter = false): void {
     p.className = 'fin'
     const ile = document.createElement('button'); ile.textContent = "🏝️ Retour à l'île"; ile.onclick = () => location.assign(MAISON)
     const encore = document.createElement('button'); encore.textContent = '↻ Rejouer'; encore.className = 'clair'; encore.onclick = neuve
+    if (courrier) { encore.textContent = '▶ Continuer l’histoire'; encore.onclick = retourALHistoire }
     p.append(ile, encore)
     $('.boite').append(p)
   }
@@ -241,6 +266,7 @@ addEventListener('message', (e) => {
     b.disabled = false
     b.textContent = liste[rang].bouton
   }
+  if (m.fin && courrier) { cadre?.remove(); cadre = null; ecran('À bientôt pour le courrier !', true); return }
   if (m.fin) {
     if (rang + 1 >= liste.length && !params.has('seulement')) { const t = suite(liste[rang].page, m.suite); if (t) liste.push(t) }
     if (rang + 1 < liste.length) {
@@ -251,7 +277,7 @@ addEventListener('message', (e) => {
       if (seul) $('#aller').hidden = true
       enChemin(true)
     }
-    else { const la = liste[rang].page.startsWith('montagne.html'); cadre?.remove(); cadre = null; ecran(la ? A_SUIVRE : 'À suivre !', true) }
+    else { const la = liste[rang].page.startsWith('montagne.html'); cadre?.remove(); cadre = null; ecran(la ? A_SUIVRE : 'À suivre !', true); if (la) boutonsDuBas([boutonCourrier]) }
   }
 })
 
@@ -272,7 +298,7 @@ function partir(): void {
   } else montrer()
   garderPartie()
   // Une partie qui commence : ses journées se récompensent, son carnet de la fête est vide.
-  if (rang === 0 && !point && !demande) oublierLesJournees()
+  if (rang === 0 && !point && !demande && !courrier) oublierLesJournees()
   cadre.contentWindow?.postMessage({ go: true, point }, '*')
   cadre.focus()
   for (const l of Object.values(LIEUX)) new Image().src = l.image
@@ -332,7 +358,7 @@ function proposerDeReprendre(g: NonNullable<ReturnType<typeof lireReprise>>): vo
   charger(r, g.point)
   const deuxBoutons = () => {
     ecran(TITRE)
-    boutonsDuBas([['↻ Recommencer du début', () => {
+    boutonsDuBas([...(tourneeFaite(g.tableau.page) ? [boutonCourrier] : []), ['↻ Recommencer du début', () => {
       ecran('Recommencer toute l’histoire ?')
       $('#aller').hidden = true
       boutonsDuBas([['Non, je reprends', deuxBoutons], ['Oui, depuis le début', neuve]])
@@ -347,7 +373,8 @@ function boutonsDuBas(l: [string, () => void][]): void {
   $('.boite').append(p)
 }
 const gardee = demande || !stockage ? null : lireReprise(stockage, PAGES)
-if (gardee) proposerDeReprendre(gardee)
+if (params.has('courrier')) ouvrirCourrier(false)
+else if (gardee) proposerDeReprendre(gardee)
 else {
   ecran(depart ? liste[depart].titre ?? null : TITRE)
   charger(depart)

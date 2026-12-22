@@ -1,0 +1,31 @@
+{
+ "d57030ce": {
+  "qui": "rubis",
+  "texte": "Cui cui ! Quelle belle île ! Je vois un phare… et des petites maisons !",
+  "fichier": "d57030ce.mp3",
+  "sim": 1.0,
+  "entendu": "Cui, cui, quelle belle île ! Je vois un phare et des petites maisons !",
+  "duree": 5.1,
+  "exag": 1,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "émerveillée"
+  }
+ },
+ "9202dc32": {
+  "qui": "rubis",
+  "texte": "Il fait trop noir… Je chante tout bas, pour me donner du courage. Je n’ose pas y aller tout seul.",
+  "fichier": "9202dc32.mp3",
+  "sim": 1.0,
+  "entendu": "Il fait trop noir, je chante tout bas pour me donner du courage, je n'ose pas y aller tout seul.",
+  "duree": 5.82,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ }
+}

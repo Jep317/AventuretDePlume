@@ -83,6 +83,7 @@ export function wordToDictate(h: Histoire, etat: Etat, ctx: Contexte, defi: stri
   if (!isDictation(d)) return null
   const garde = etat.textes[d.id]
   if (garde !== undefined) return garde
+  if (d.attendu.type === 'ecrire-mot-dicte' && d.attendu.impose) return d.attendu.parmi?.[0] ?? null
   // Un défi peut ne dicter que certains mots (ceux des dictées d'un colis).
   const parmi = d.attendu.type === 'ecrire-mot-dicte' ? d.attendu.parmi : undefined
   const mots = (ctx.dictables ?? []).filter((m) => !parmi || parmi.includes(m))

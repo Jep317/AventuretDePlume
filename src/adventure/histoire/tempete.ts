@@ -19,7 +19,8 @@ import type { Condition, Defi, Effet, Element, FaitDef, Moment, Pas, Personnage,
  *   8 paires d'ailes et de pattes en tout, cinq aides et trois veilles : les trois lieux peuvent TOUS être sauvés si
  *   l'enfant lit bien et si Plume va partout ;
  * - l'alpage et l'observatoire ne sont plus sur le plan : Margot ne peut prévenir que Gisèle OU le professeur (deux
- *   boutons) ; « on ne peut pas tout sauver » (règle du 21/12) tient là ;
+ *   boutons) ; « on ne peut pas tout sauver » (règle du 21/12) tient là, sauf si l'hirondelle a porté le mot tout droit à
+ *   Margot (rive-est.ts, `tempete.mot`) : elle a alors le temps de prévenir les deux (Jérémie, 22/12) ;
  * - la vieille remise suit le sort du port.
  * Chaque poste protégé OU abîmé ouvre une suite à lui (une piste, un objet, une quête), jamais la même chose deux fois.
  * Toute la règle d'une nuit tient dans les tableaux ci-dessous. Réconciliations personnalisées (Q4) : plus bas.
@@ -106,7 +107,9 @@ export const FAITS_TEMPETE: FaitDef[] = [
   // Où chaque portrait est posé. (Les lieux d'avant restent des valeurs possibles : parties enregistrées avant le 22/12.)
   ...[...Object.keys(AIDES), ...ANCIENS_AIDES].map((a): FaitDef => ({ id: place(a), valeurs: ['aucun', ...POSTES], depart: 'aucun' })),
   // Là-haut, Margot n'a que deux ailes : elle prévient Gisèle (l'alpage) ou le professeur (l'observatoire).
-  { id: 'tempete.prevenu', valeurs: ['aucun', ...Object.keys(LA_HAUT)], depart: 'aucun', definitif: Object.keys(LA_HAUT) },
+  { id: 'tempete.prevenu', valeurs: ['aucun', ...Object.keys(LA_HAUT), 'les-deux'], depart: 'aucun', definitif: [...Object.keys(LA_HAUT), 'les-deux'] },
+  // À qui l'hirondelle a porté le mot de Plume (« aucun » : pas de mot, ou une partie d'avant le 22/12 au soir).
+  { id: 'tempete.mot', valeurs: ['aucun', 'margot', 'ondine', 'rosalie'], depart: 'aucun', definitif: ['margot', 'ondine', 'rosalie'] },
   // Le passé ne change plus : figés au matin.
   ...POSTES.map((p): FaitDef => ({ id: bilan(p), valeurs: ['aucun', 'protege', 'abime'], depart: 'aucun', definitif: ['protege', 'abime'] })),
   // Figé au matin : les deux fâchés ont travaillé ensemble, avec Plume venue à leur poste (réconciliations, Q4).
@@ -153,7 +156,7 @@ export const VUES_TEMPETE: VueDef[] = [
   ...POSTES.map((p): VueDef => ({
     id: resultat(p),
     valeurs: ['protege', 'abime'],
-    regles: LIEU_DU_POSTE[p] ? reglesDuLieu(LIEU_DU_POSTE[p]) : [{ si: { fait: 'tempete.prevenu', vaut: p }, vaut: 'protege' }],
+    regles: LIEU_DU_POSTE[p] ? reglesDuLieu(LIEU_DU_POSTE[p]) : [{ si: { un: [{ fait: 'tempete.prevenu', vaut: p }, { fait: 'tempete.prevenu', vaut: 'les-deux' }] }, vaut: 'protege' }],
     defaut: 'abime',
   })),
   // Le lieu où ça va le plus mal, sinon « aucun ».
@@ -552,6 +555,10 @@ export const DEFIS_TEMPETE: Defi[] = [
   },
 ]
 
+/** Entre deux veilles, à la poste : personne n'est encore prévenu là-haut. */
+const LA_HAUT_A_PREVENIR: Condition = { tous: [auQG, { fait: 'tempete.veilles', min: 1, max: 2 }, { fait: 'tempete.prevenu', vaut: 'aucun' }] }
+const MOT_BIEN_ENVOYE: Condition = { fait: 'tempete.mot', vaut: 'margot' }
+
 const veillesFaites = (n: number): Condition => ({ fait: 'tempete.veilles', min: n, max: n })
 
 export const MOMENTS_TEMPETE: Moment[] = [
@@ -646,12 +653,26 @@ export const MOMENTS_TEMPETE: Moment[] = [
     lieu: 'village.poste',
     fois: 'une',
     ancre: 'fenetre-de-la-poste',
-    si: { tous: [auQG, { fait: 'tempete.veilles', min: 1, max: 2 }, { fait: 'tempete.prevenu', vaut: 'aucun' }] },
+    si: { tous: [LA_HAUT_A_PREVENIR, { non: MOT_BIEN_ENVOYE }] },
     pas: [
       { t: 'temps', montre: 'Margot entre par la fenêtre et regarde vers la montagne' },
       { t: 'dit', qui: 'margot', texte: 'Là-haut aussi, ça souffle ! Et je n’ai que deux ailes. Je préviens qui ?', emotion: { nom: 'inquietude', force: 2 }, consigne: true, cle: 'N28' },
       { t: 'choix', options: (Object.keys(LA_HAUT) as LaHaut[]).map((p) => ({ id: p, bouton: LA_HAUT[p], effets: [{ mettre: 'tempete.prevenu', a: p }, { evenement: 'tempete.prevenu', avec: { qui: p } }] })) },
       { t: 'dit', qui: 'margot', texte: 'J’y vole ! J’y vole !', emotion: { nom: 'determination', force: 3, nuance: 'file déjà' }, cle: 'N30' },
+    ],
+  },
+  // Le mot de l'hirondelle est arrivé tout droit chez Margot : elle a déjà pu prévenir les deux (rien à choisir).
+  {
+    id: 'tous-prevenus-la-haut',
+    tranche: A,
+    lieu: 'village.poste',
+    fois: 'une',
+    ancre: 'fenetre-de-la-poste',
+    si: { tous: [LA_HAUT_A_PREVENIR, MOT_BIEN_ENVOYE] },
+    pas: [
+      { t: 'temps', montre: 'Margot entre par la fenêtre et regarde vers la montagne' },
+      { t: 'dit', qui: 'margot', texte: 'Là-haut aussi, ça souffle ! Mais j’ai eu le temps : Gisèle et le professeur sont prévenus !', emotion: { nom: 'fierte', force: 2 }, cle: 'N28b' },
+      { t: 'effets', effets: [{ mettre: 'tempete.prevenu', a: 'les-deux' }, { evenement: 'tempete.prevenu', avec: { qui: 'les-deux' } }] },
     ],
   },
   {
@@ -728,6 +749,19 @@ export const MOMENTS_TEMPETE: Moment[] = [
   ...SCENES.flatMap((s) =>
     (['protege', 'abime'] as const).map((v) => scene(`matin.${s.poste}.${v}`, s.lieu, bilanVaut(s.poste, v), s.qui, s[v], s.ressenti[v], s.poste, v)),
   ),
+  // Le mot de l'hirondelle bien envoyé (rive-est.ts) : ce qu'il a changé, dit au matin.
+  {
+    id: 'matin.mot-bien-envoye',
+    tranche: A,
+    fois: 'une',
+    auto: true,
+    scene: true,
+    si: { tous: [passee, { fait: 'tempete.prevenu', vaut: 'les-deux' }] },
+    pas: [
+      { t: 'dit', qui: 'margot', texte: 'J’ai pu prévenir tout le monde, parce que ton mot est arrivé vite !', emotion: { nom: 'joie', force: 2, nuance: 'reconnaissante' }, parceQue: true, cle: 'N47b' },
+      { t: 'effets', effets: [{ evenement: 'tempete.mot-utile' }] },
+    ],
+  },
   ...SCENES_RIVIERE.flatMap((s) =>
     (['protege', 'abime'] as const).map((v) =>
       scene(`matin.riviere.${s.id}.${v}`, 'riviere.hutte', { tous: [s.si, bilanVaut('riviere', v)] }, 'firmin', s[v], s.ressenti[v], 'riviere', v),

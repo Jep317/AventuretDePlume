@@ -36,8 +36,10 @@ function auPont(): Etat {
   return aller(e, 'riviere.rive-ouest')
 }
 
+/** À qui l'hirondelle a porté le mot : tout droit à Margot (elle préviendra les deux, là-haut), ou à quelqu'un d'autre. */
+export type MotEnvoye = 'margot' | 'ondine'
 /** La partie au début de la nuit : le baromètre vient d'annoncer la tempête, le retour à la poste va commencer. */
-export function partieDeNuit(voie: VoieNuit): Etat {
+export function partieDeNuit(voie: VoieNuit, mot: MotEnvoye = 'ondine'): Etat {
   const base = auPont()
   let e: Etat
   if (voie === 'A') {
@@ -54,7 +56,7 @@ export function partieDeNuit(voie: VoieNuit): Etat {
   if (voie === 'B') e = { ...e, faits: { ...e.faits, 'riviere.voie': 'firmin', barrage: 'ferme', passerelle: true } }
   if (voie === 'passe') e = { ...e, faits: { ...e.faits, 'riviere.voie': 'partagee', barrage: 'avec-passe', 'voisins.reconcilies': true } }
   // Le baromètre : on lit « tempête ». Ce qu'il en reste (l'hirondelle, l'alerte de Margot, à la halte) passe sans être montré.
-  e = step(H, geste(filer(jouerMoment(e, 'le-barometre')), 'tempete'), ctx, 'envoyee')
+  e = step(H, geste(geste(filer(jouerMoment(e, 'le-barometre')), 'tempete'), 'envoyee'), ctx, mot)
   while (enAttente(e) && waiting(H, e, ctx)!.moment.id === 'le-barometre') e = step(H, e, ctx)
   return e
 }
@@ -85,8 +87,8 @@ export function cheminVers(e: Etat, lieu: string): Action[] {
  * n'est posé, Plume veille au port, à la boulangerie et à la rivière ; la partie rendue s'arrête juste après la dernière
  * issue, avant le matin (la page le déroule et le montre).
  */
-export function auDernierGeste(voie: VoieNuit): Etat {
-  let e = filer(partieDeNuit(voie))
+export function auDernierGeste(voie: VoieNuit, mot?: MotEnvoye): Etat {
+  let e = filer(partieDeNuit(voie, mot))
   const POSTES = ['port', 'boulangerie', 'riviere']
   for (const p of POSTES) {
     e = filer(step(H, filer(jouerMoment(e, 'partir-en-veille')), ctx, p))

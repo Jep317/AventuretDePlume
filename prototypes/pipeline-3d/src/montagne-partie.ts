@@ -21,17 +21,16 @@ const faire = (e: Etat, moment: string, issue: string) => filer(step(H, filer(jo
 /** La partie juste avant d'arriver à la halte, au matin d'après la tempête (les deux lettres de là-haut dans la
  *  sacoche), et le dernier pas du chemin (la page le joue : Plume arrive à la halte, la consigne du chapitre est dite). */
 export function partieDeLaHaut(n: Nuit): { etat: Etat; arrivee: Action } {
-  let e = filer(partieDeNuit(n.voie))
+  // Les deux protégés : le mot de l'hirondelle est arrivé tout droit chez Margot (22/12).
+  const lesDeux = n.alpage === 'protege' && n.observatoire === 'protege'
+  let e = filer(partieDeNuit(n.voie, lesDeux ? 'margot' : 'ondine'))
   // Nuit simplifiée (lot CR3) : Margot prévient Gisèle (l'alpage) OU le professeur (l'observatoire), après la 1re veille.
   const prevenu = n.alpage === 'protege' ? 'alpage' : n.observatoire === 'protege' ? 'observatoire' : null
   for (const [i, poste] of ['port', 'boulangerie', 'riviere'].entries()) {
     e = faire(faire(e, 'partir-en-veille', poste), `veille.${poste}`, 'fait')
-    if (i === 0 && prevenu) e = faire(e, 'prevenir-la-haut', prevenu)
+    if (i === 0 && lesDeux) e = filer(jouerMoment(e, 'tous-prevenus-la-haut'))
+    else if (i === 0 && prevenu) e = faire(e, 'prevenir-la-haut', prevenu)
   }
-  // Les deux protégés (une partie d'avant le 22/12, où des aides montaient ; les robots la jouent encore) : l'observatoire
-  // est posé à la main, avec sa suite.
-  if (n.alpage === 'protege' && n.observatoire === 'protege')
-    e = { ...e, faits: { ...e.faits, 'tempete.bilan.observatoire': 'protege' }, sait: e.sait.map((x) => (x === 'eclats.guirlande' ? 'lumiere.rose' : x)) }
   e = faire(e, 'lire-la-lettre-violette', 'lue')
   const ch = cheminVers(e, 'riviere.rive-est')
   for (const a of ch.slice(0, -1)) e = filer(begin(H, e, ctx, a))
