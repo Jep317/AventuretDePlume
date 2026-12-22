@@ -27,6 +27,7 @@ import sansSuite from './attente/mascottes/fin-suite.webp'
 import { oublierLesJournees } from './fin-journee'
 import { A_SUIVRE } from './fin-journee.textes'
 import { PHRASE_LONGUE, phraseVers } from './attente.textes'
+import { ambianceVoulue, garderAmbiance } from './ambiance'
 import { lireDAvance, suspendre } from './avance'
 import { pourHeros } from './heros-textes'
 import { Voix } from './voix'
@@ -187,6 +188,7 @@ function charger(i: number, depuis: Point | null = null): void {
   pret = false
   attendVu = enRoute = false
   seul = false
+  $('#ambiance').hidden = true   // le tableau dira s'il a une ambiance
   cadre?.remove()
   cadre = document.createElement('iframe')
   cadre.allow = 'autoplay; fullscreen; microphone'
@@ -225,10 +227,11 @@ function ecran(titre: string | null, quitter = false): void {
 
 addEventListener('message', (e) => {
   if (e.source !== cadre?.contentWindow) return
-  const m = e.data as { plume?: boolean; pret?: boolean; fin?: boolean; suite?: Record<string, string>; point?: unknown; vu?: boolean; attendVu?: boolean }
+  const m = e.data as { plume?: boolean; pret?: boolean; fin?: boolean; suite?: Record<string, string>; point?: unknown; vu?: boolean; attendVu?: boolean; ambiance?: boolean }
   if (!m?.plume) return
   if (estPoint(m.point)) { point = m.point; garderPartie() }
   if (m.vu && enRoute) montrer()
+  if (m.ambiance) { $('#ambiance').hidden = false; accorderAmbiance() }
   if (m.pret) {
     pret = true
     attendVu = !!m.attendVu
@@ -253,7 +256,8 @@ addEventListener('message', (e) => {
 })
 
 // Le toucher de l'enfant : plein écran (couché sur un téléphone), puis le tableau part.
-$('#aller').onclick = () => { pleinEcran(); partir() }
+// `plumeSon` (src/ambiance.ts) est appelé DANS ce toucher : l'iPhone ne permet un son qu'à ce moment-là.
+$('#aller').onclick = () => { (cadre?.contentWindow as (Window & { plumeSon?: () => void }) | null)?.plumeSon?.(); pleinEcran(); partir() }
 function montrer(): void { enRoute = false; taireEnChemin(); $('#carte').hidden = true }
 function partir(): void {
   if (!pret || !cadre) return
@@ -274,6 +278,14 @@ function partir(): void {
   for (const l of Object.values(LIEUX)) new Image().src = l.image
   void lireDAvance(liste[rang].page)   // pendant que l'enfant joue, la suite se lit d'avance
 }
+
+// Le bouton 🎵 : la musique et l'ambiance (src/ambiance.ts), gardé d'une fois à l'autre ; les voix restent toujours.
+let ambiance = ambianceVoulue()
+function accorderAmbiance(): void {
+  $('#ambiance').setAttribute('aria-pressed', String(ambiance))
+  cadre?.contentWindow?.postMessage({ ambiance }, '*')
+}
+$('#ambiance').onclick = () => { ambiance = !ambiance; garderAmbiance(ambiance); accorderAmbiance() }
 
 const peutPlein = !!document.documentElement.requestFullscreen
 function pleinEcran(): void {
