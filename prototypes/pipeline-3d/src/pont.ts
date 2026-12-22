@@ -50,6 +50,7 @@ import { Maintenir } from './maintenir'
 import { Masque } from './masque'
 import { Corde, Nouer, type Etape, type Poteau } from './corde'
 import { Radeau, type EtatRadeau } from './radeau'
+import { Liane } from './liane'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { cacherBoutons, montrerBoutons } from './boutons'
 import { DELAIS, relancer, type Relance } from './relance'
@@ -61,7 +62,7 @@ import { monterRiviere } from './riviere-monde'
 import { EAU, hauteur, niveau } from './riviere-relief'
 import { garderAuDessus } from './relief'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
-import { Sautiller, VIF, Vivant, vivre } from './vie'
+import { GRAND, Sautiller, VIF, Vivant, vivre } from './vie'
 import { Voix } from './voix'
 import './page.css'
 import './tri.css'
@@ -113,6 +114,8 @@ if (params.has('sans-corde')) etat = { ...etat, sacoche: etat.sacoche.filter((x)
 // Augustin et Firmin ont tiré la même branche à la rivière avec Plume ; la dispute est encore ouverte (voie « aucune »,
 // par les grottes). La page fabrique elle-même la partie par le moteur (apres-tempete.ts), comme le test du moteur.
 const APRES_TEMPETE = params.has('apres-tempete')
+// `#liane` (essai) : la découverte de la rive passée d'un trait, Plume prend tout de suite le sentier de la berge.
+const ESSAI_LIANE = params.has('liane')
 if (APRES_TEMPETE) etat = apresLaTempete(AVENTURE, ctx, etat, params.get('apres-tempete') === 'plan', PONT_TROIS_VOIES.MORCEAUX)
 const journal: string[] = []
 function noter(s: string): void { journal.push(s); $('#journal').textContent = journal.slice(-18).join('\n') }
@@ -544,7 +547,8 @@ const VUES: Record<string, number[]> = {
   // (le plan dans l'herbe, les trois étiquettes), le pont des piétons.
   poutres: [-8.6, 1.9, 7.4, -4.9, -0.6, 3.1],
   // Arrivée revue (21/12) : Plume au bord, de dos ; plus loin, la dispute aux poutres ; le moulin et sa lucarne.
-  appels: [-12.6, 3.3, 5.3, -6.2, 1.2, -0.2],
+  // (22/12 : tournée un peu vers l'aval, pour qu'on voie aussi les balançoires de la liane)
+  appels: [-12.6, 3.3, 5.3, -6.05, 1.15, 0.8],
   lili: [-6.5, 1.3, 3.0, -8.1, 0.5, 0.9],
   lucarne: [-6.0, 2.4, 1.6, -7.0, 2.95, -3.0],
   passe: [-8.4, 2.1, 6.2, -5.8, 0.2, 3.1],
@@ -1542,7 +1546,33 @@ function placeChantier(nom: string): { p: Vector3; lacet: number } {
   const x = o.position.x + pl.en[0], z = o.position.z + pl.en[1]
   return { p: new Vector3(x, hauteur(x, z), z), lacet: pl.lacet }
 }
-for (const id of ECUREUILS) { const { p, lacet } = placeChantier(id); B(id).racine.position.copy(p); lacets.set(B(id), lacet) }
+// La liane des écureuils (22/12, src/liane.ts) : ils attendent Plume en haut de la berge, près de leurs balançoires.
+const PAROLES_LIANE = {
+  accueil: [{ qui: 'moka', texte: 'Plume ! On descend en volant ?', cle: 'LI1' }, { qui: 'noisette', texte: 'Avec notre liane ! Assieds-toi et tiens bien !', cle: 'LI2' }],
+  relance: { qui: 'noisette', texte: 'Tu glisses avec nous, ou tu descends à pied ?', cle: 'LI3' },
+  toupie: { qui: 'moka', texte: 'Touche l’image pour tourner comme une toupie !', cle: 'LI4' },
+  vole: { qui: 'moka', texte: 'Youhou ! Je vole !', cle: 'LI5' },
+  arrivee: [{ qui: 'noisette', texte: 'Et hop ! Dans les feuilles !', cle: 'LI6' }, { qui: 'moka', texte: 'Encore ! Encore !', cle: 'LI7' }],
+  encore: { qui: 'noisette', texte: 'On recommence, ou on va voir le radeau ?', cle: 'LI8' },
+  apied: { qui: 'moka', texte: 'D’accord, à pied. Le premier en bas a gagné !', cle: 'LI9' },
+}
+const BOUTONS_LIANE = { glisser: '🌿 Glisser sur la liane', pied: 'Descendre à pied', encore: '🌿 Encore une glissade', radeau: '🪵 Voir le radeau' }
+const HAUT_BERGE: Record<string, [number, number, number]> = { plume: [-6.35, 5.3, 1.1], moka: [-5.75, 6.4, 2.6], noisette: [-6.4, 6.35, 2.2] }
+const liane = new Liane([B('moka'), plume, B('noisette')], hauteur, niveau)
+ouest.add(liane.groupe)
+/** Qui est sur quelle balançoire. */
+const RANGS: [string, number][] = [['moka', 0], ['plume', 1], ['noisette', 2]]
+const enHaut = (id: string) => { const [x, z, l] = HAUT_BERGE[id]; B(id).racine.position.copy(auSol(x, z)); lacets.set(B(id), l) }
+for (const id of ECUREUILS) enHaut(id)
+/** La caméra suit la glissade. */
+let suivreLiane = false
+{
+  // La balançoire de Plume se touche (comme le bouton).
+  const m = new Mesh(new BoxGeometry(0.8, 1.2, 0.6), new MeshStandardMaterial({ visible: false }))
+  m.position.copy(liane.siege(1).p).y += 0.65
+  ouest.add(m)
+  ajouts['balancoire'] = m
+}
 const PLAN_RADEAU: Ecrit = { objet: M('plan'), nom: 'texte', texte: texteDe('plan-du-radeau'), style: { matiere: 'papier', ecriture: 'imprimerie' }, titre: '📜 Le plan des écureuils' }
 ecrire(R.renderer, PLAN_RADEAU.objet, PLAN_RADEAU.nom, PLAN_RADEAU.texte, PLAN_RADEAU.style, 6)
 /** La zone du radeau (berge_chantier : radeau), qui suit le radeau : on y garde le doigt pour tenir et pour pousser. */
@@ -1603,6 +1633,7 @@ let passagers = false
 const QUAI_BERGE: [number, number] = [-4.75, 10.0]
 const BERGE_VUES: Record<string, number[]> = {
   sentier: [-9.6, 2.9, 3.6, -5.0, -0.9, 9.6],
+  haut: [-2.7, 1.25, 9.1, -5.45, 0.55, 5.8],
   chantier: [-5.6, -0.55, 14.6, -3.2, -1.5, 11.3],
   tas: [-4.9, -0.7, 8.4, -3.3, -1.55, 10.9],
   plan: [-5.6, -0.6, 12.2, -4.4, -1.4, 10.6],
@@ -1647,16 +1678,88 @@ function etatDuRadeau(): EtatRadeau {
   const n = Number(etat.faits['radeau.troncs'] ?? 0)
   return n ? (`troncs-${Math.min(4, n)}` as EtatRadeau) : 'vide'
 }
+/** Un grand saut droit jusqu'à un point (monter sur la balançoire). */
+const bondir = (b: Personnage, a: Vector3) => new Promise<void>((tenir) => trajets.set(b, { s: new Sautiller([b.racine.position.clone(), a], GRAND, 0), t: 0, tenir }))
+/** Une glissade : chacun saute sur sa balançoire, on lâche, et tout le monde finit dans les feuilles. */
+async function glissade(premiere: boolean): Promise<void> {
+  await Promise.all(RANGS.map(async ([id, i]) => {
+    const { p, lacet } = liane.siege(i)
+    await attendre(i * 0.2)
+    await bondir(B(id), p)
+    lacets.set(B(id), lacet)
+    lacets.delete(B(id))
+    liane.asseoir(i)
+  }))
+  if (premiere) await dire(PAROLES_LIANE.toupie.qui, PAROLES_LIANE.toupie.texte, true, 'oui')
+  else await attendre(0.4)
+  humeurs.set('plume', { surpris: 0.7, content: 0.4 })
+  for (const id of ECUREUILS) humeurs.set(id, { content: 0.6, surpris: 0.35 })
+  suivreLiane = true
+  const arrivee = liane.partir()
+  noter('la liane : on lâche')
+  void attendre(1.6).then(() => { humeurs.set('plume', { content: 0.7 }); return dire(PAROLES_LIANE.vole.qui, PAROLES_LIANE.vole.texte, false, 'oui') })
+  await arrivee
+  noter(`la liane : dans les feuilles (${liane.toupies} toupie(s))`)
+  void gens.get('noisette')!.vie.jouer('hourra')
+  await dire(PAROLES_LIANE.arrivee[0].qui, PAROLES_LIANE.arrivee[0].texte, false, 'hourra')
+  // Moka sort la tête des feuilles, puis Plume se relève.
+  await liane.sortir(0, placeChantier('moka').p)
+  lacets.set(B('moka'), 1.8)
+  await dire(PAROLES_LIANE.arrivee[1].qui, PAROLES_LIANE.arrivee[1].texte, false, 'rire')
+  await liane.sortir(1, auSol(-3.0, 13.15))
+  suivreLiane = false
+  liane.relever(2)
+  for (const id of ['plume', 'noisette']) lacets.set(B(id), 1.75)
+  void gens.get('plume')!.vie.jouer('joie')
+}
 async function solutionC(): Promise<void> {
-  // Le sentier : Plume descend jusqu'à la grève.
-  void voirB('sentier', 2.0)
-  await sautiller(plume, [...SENTIER_BERGE.map(([x, z]) => auSol(x, z)), auSol(...QUAI_BERGE)], 0.4)
-  passer('riviere.berge-aux-saules')
-  noter(`→ ${etat.lieu}`)
-  void voirB('chantier', 1.8)
-  const ici0 = placeChantier('plume')
-  await sautiller(plume, [ici0.p], 0.35)
-  lacets.set(plume, ici0.lacet)
+  // En haut de la berge : la liane des écureuils (22/12), ou le sentier à pied ; les deux mènent à la grève.
+  void voirB('haut', 2.0)
+  const [hx, hz, hl] = HAUT_BERGE.plume
+  await sautiller(plume, [...SENTIER_BERGE.slice(0, 2).map(([x, z]) => auSol(x, z)), auSol(hx, hz)], 0.4)
+  lacets.set(plume, hl)
+  for (const d of PAROLES_LIANE.accueil) await dire(d.qui, d.texte, d.qui === 'noisette', d.qui === 'moka' ? 'applaudir' : 'expliquer')
+  const choix = await attendreGuide([{ vers: 'liane', objets: ['balancoire'] }], relances(parole(PAROLES_LIANE.relance)), [{ id: 'liane', texte: BOUTONS_LIANE.glisser }, { id: 'a-pied', texte: BOUTONS_LIANE.pied }])
+  noter(`en haut de la berge : ${choix}`)
+  if (choix === 'liane') {
+    for (let n = 0; ; n++) {
+      await glissade(n === 0)
+      const v = await attendreGuide([], relances(parole(PAROLES_LIANE.encore)), [{ id: 'encore', texte: BOUTONS_LIANE.encore }, { id: 'radeau', texte: BOUTONS_LIANE.radeau }])
+      noter(`en bas de la liane : ${v}`)
+      if (v !== 'encore') break
+      await fondu(1)
+      liane.ramener()
+      for (const [id] of RANGS) enHaut(id)
+      cam.poser(BERGE_VUES.haut, true)
+      await fondu(0)
+    }
+    passer('riviere.berge-aux-saules')
+    noter(`→ ${etat.lieu}`)
+    void voirB('chantier', 1.8)
+    // Noisette d'abord (elle contourne le chantier côté berge), puis Plume.
+    lacets.set(B('moka'), placeChantier('moka').lacet)
+    await sautiller(B('noisette'), [auSol(-4.3, 12.2), auSol(-4.3, 11.2), placeChantier('noisette').p], 0.4)
+    lacets.set(B('noisette'), placeChantier('noisette').lacet)
+    await sautiller(plume, [auSol(-3.75, 12.95), auSol(-4.2, 12.55), placeChantier('plume').p], 0.35)
+  } else {
+    // Le sentier : tous descendent jusqu'à la grève ; les écureuils devant.
+    void dire(PAROLES_LIANE.apied.qui, PAROLES_LIANE.apied.texte, false, 'rire')
+    void voirB('sentier', 2.0)
+    const bas = SENTIER_BERGE.slice(2).map(([x, z]) => auSol(x, z))
+    const courses = ECUREUILS.map(async (id) => {
+      await sautiller(B(id), [...bas, ...(id === 'moka' ? [auSol(-4.05, 11.2), auSol(-4.0, 12.4)] : []), placeChantier(id).p], 0.55)
+      lacets.set(B(id), placeChantier(id).lacet)
+    })
+    await attendre(0.8)
+    await sautiller(plume, [...bas, auSol(...QUAI_BERGE)], 0.4)
+    await Promise.all(courses)
+    passer('riviere.berge-aux-saules')
+    noter(`→ ${etat.lieu}`)
+    void voirB('chantier', 1.8)
+    await sautiller(plume, [placeChantier('plume').p], 0.35)
+  }
+  humeurs.delete('plume')
+  lacets.set(plume, placeChantier('plume').lacet)
   for (const id of ECUREUILS) tourner(B(id), plume.racine.position)
   if (propose('berge-aux-saules')) { jouer('berge-aux-saules'); await derouler() }
   montrerRelire(PLAN_RADEAU)
@@ -1827,8 +1930,13 @@ async function carrefour(): Promise<string> {
   if (propose('les-deux-mots')) t.push({ vers: 'jouer:les-deux-mots', objets: ['poutres', 'deux-mots'] })
   if (!joue('plan-recolle') && listActions(H, etat, ctx).some((a) => a.type === 'aller' && a.vers === 'riviere.grenier')) t.push({ vers: 'aller:riviere.grenier', objets: ['moulin#lucarne', 'perso:lola'] })
   t.push({ vers: 'aller:village.place', objets: ['chemin-village'] })
+  // (la balançoire de la liane se touche aussi : sur un téléphone couché, le sentier est tout en bas de l'image)
   // Lot JC : le sentier qui descend à la berge aux saules (les écureuils et leur radeau), tant que le radeau n'est pas fait.
-  if (etat.faits.radeau !== 'au-ponton' && listActions(H, etat, ctx).some((a) => a.type === 'aller' && a.vers === 'riviere.berge-aux-saules')) t.push({ vers: 'aller:riviere.berge-aux-saules', objets: ['chemin-berge'] })
+  if (etat.faits.radeau !== 'au-ponton' && listActions(H, etat, ctx).some((a) => a.type === 'aller' && a.vers === 'riviere.berge-aux-saules')) {
+    // Les balançoires ne se touchent que dans la vue où elles se voient : ailleurs, leur grande boîte passerait devant les poutres.
+    if (propose('la-dispute')) t.push({ vers: 'aller:riviere.berge-aux-saules', objets: ['balancoire'] })
+    t.push({ vers: 'aller:riviere.berge-aux-saules', objets: ['chemin-berge'] })
+  }
   const est = estOuvert()
   if (est) t.push({ vers: 'chemin:est', objets: ['chemin-est'] })
   // Avant la dispute, la vue des deux appels (Plume, les poutres au loin, la lucarne) ; ensuite, le carrefour.
@@ -1922,6 +2030,7 @@ async function partie(): Promise<void> {
   await fondu(0)
   await sautiller(plume, [auSol(-10.5, 0.86), auSol(-8.6, 0.86)])
   // T1 : les deux appels (le moteur les joue en arrivant).
+  if (ESSAI_LIANE) { etat = play(H, etat, ctx, { type: 'aller', vers: 'riviere.rive-ouest' }); tirage = false; await solutionC(); return finir() }
   await arriver('riviere.rive-ouest')
   return rive()
 }
@@ -2007,7 +2116,7 @@ const versRayon = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
 // Au grenier, ce que le puzzle ne prend pas peut faire une farce (le bric-à-brac, juste pour le plaisir) ; le verrou
 // commun (src/farces.ts) : jamais pendant une réplique, un défi (lire de près), un geste (un morceau tenu), dans le noir.
-const farcesOuvertes = () => farcesOuvertesCommun({ ailleurs: !FARCES[ici], noir, parle: !!voix.parle, defi: !!aLu || !$('#lecture-pres').hidden, geste: !!tenu || !!maintenu || !!noeud })
+const farcesOuvertes = () => farcesOuvertesCommun({ ailleurs: !FARCES[ici], noir, parle: !!voix.parle, defi: !!aLu || !$('#lecture-pres').hidden, geste: !!tenu || !!maintenu || !!noeud || suivreLiane })
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
@@ -2021,6 +2130,7 @@ canvas.addEventListener('pointerleave', () => { nav.survoler(null); FARCES[ici]?
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)
+  if (liane.enRoute) { if (liane.toupie()) noter('toupie !'); return }
   const t = pret && touche ? nav.toucher(rayon) : null
   if (t) touche!(t)
   else if (farcesOuvertes()) { const f = FARCES[ici].toucher(rayon); if (f) noter(`farce (${ici}) : ${f}`) }
@@ -2035,6 +2145,7 @@ function image(dt: number): void {
   for (const a of prets) a.tenir()
   voix.image(dt)
   cam.image(dt)
+  if (suivreLiane) cam.poser(liane.vue(cam.vue(), dt), true)
   // La caméra ne passe pas sous le sol ni sous l'eau de la rivière (commun né à la berge aux saules) ; les autres lieux
   // (hutte, boulangerie, grenier) ont leur propre repère.
   if (ici === 'riviere.rive-ouest') garderAuDessus(R.camera.position, (x, z) => Math.max(hauteur(x, z), niveau(z)))
@@ -2088,6 +2199,7 @@ function image(dt: number): void {
   monde.poutres = tirage ? { augustin: -0.07 * (1 + va), firmin: 0.07 * (1 - va) } : bouge > 0 ? { augustin: 0.09 * Math.sin(horloge * 7) * Math.min(1, bouge), firmin: 0.11 * Math.sin(horloge * 6 + 1) * Math.min(1, bouge) } : { augustin: 0, firmin: 0 }
   // Firmin sort la tête de l'eau (il remonte en une seconde), puis nage sur place.
   if (sortir) { sortir.t += dt; firmin.racine.position.y = EAU - 0.9 * Math.max(0, 1 - sortir.t); if (sortir.t > 1) sortir = null }
+  if (ici === 'riviere.rive-ouest') liane.image(horloge, dt)
   const parle = voix.parle?.qui
   for (const [id, g] of gens) {
     if (!ICI(g.b)) continue
@@ -2101,6 +2213,7 @@ function image(dt: number): void {
     const tr = trajets.get(g.b)
     vivre(g.b, g.vie, { t: horloge, regard, ecoute: !!parle, humeur: humeurs.get(id) ?? { content: 0.5 }, bouche: voix.bouche(id, g.b.fiche.parole?.rythme, Personnage.parole), fond: nageurs.has(id) ? fonds.get(id) ?? 'nager' : undefined, plus: tr ? [{ nom: 'accroupir', u: tr.s.a(tr.t).accroupi }] : [] })
   }
+  if (ici === 'riviere.rive-ouest') liane.apres()
   if (anim) {
     anim.t = Math.min(anim.t + dt * anim.v, anim.jusqua)
     anim.g.jouer(anim.t)
@@ -2143,6 +2256,7 @@ window.pont = {
     crans: etat.faits['barrage.crans'] ?? 0, fagots: etat.faits['barrage.fagots'] ?? 0, chantier: [...chantier.posees], barrage: etat.faits.barrage ?? 'ouvert', passerelle: !!etat.faits.passerelle, reconcilies: !!etat.faits['voisins.reconcilies'], roue: monde.roue,
     choix: boutonsChoix.hidden ? [] : Array.from(boutonsChoix.querySelectorAll('button'), (b) => (b as HTMLButtonElement).dataset.vers), traversee: etat.journal.some((j) => j.evenements.some((v) => v.id === 'riviere.traversee')), joues: { ...etat.joues },
     radeau: etatDuRadeau(), troncs: Number(etat.faits['radeau.troncs'] ?? 0), corde: etat.sacoche.includes('corde'), maintenir: maintenu ? maintenu.p : null, noeud: noeud ? noeud.nouer.etape : null,
+    liane: { enRoute: liane.enRoute, toupies: liane.toupies, phases: liane.balancoires.map((x) => x.phase), s: liane.balancoires[1].s },
     voie: voie(), morceaux: Number(etat.faits['plan.morceaux'] ?? 0), sait: [...etat.sait], lucarne: monde.lucarne, pietons: monde.pietons,
     mains: [...etat.mains], lecture: !$('#lecture-pres').hidden, enCours: etat.enCours?.moment ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, fin: !$('#fin').hidden, noir, journal: [...journal],
   }),

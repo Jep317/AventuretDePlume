@@ -351,16 +351,20 @@ export class Navigation {
   /** Le milieu d'une chose touchable, dans le monde (pour le robot). */
   milieu(vers: string): Vector3 | null {
     const c = this.cibles.find((x) => x.t.vers === vers)
-    const z = c?.zones[0]
-    if (!z) return null
+    return c ? this.centre(c.zones[0]) ?? null : null
+  }
+  private centre(z: Mesh | undefined): Vector3 | undefined {
+    if (!z) return undefined
     z.geometry.computeBoundingBox()
     return z.localToWorld(z.geometry.boundingBox!.getCenter(new Vector3()))
   }
 
   /** Le point de l'écran (pixels) où toucher une chose, s'il est dans l'écran. */
   ecran(vers: string, camera: Camera, canvas: HTMLCanvasElement): { x: number; y: number } | null {
-    const p = this.milieu(vers)?.project(camera)
-    if (!p || Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null
+    // Un même lieu peut se toucher par plusieurs choses (un sentier, une balançoire) : la première qui est dans l'écran.
+    const dedans = (p: Vector3 | undefined) => !!p && Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1 && p.z <= 1
+    const p = this.cibles.filter((c) => c.t.vers === vers).map((c) => this.centre(c.zones[0])?.project(camera)).find(dedans)
+    if (!p) return null
     const r = canvas.getBoundingClientRect()
     return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height }
   }
