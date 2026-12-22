@@ -8095,5 +8095,170 @@
    "force": 1,
    "nuance": "douce, trempée"
   }
+ },
+ "8e91d99b": {
+  "qui": "barnabe",
+  "texte": "Entre, Bérénice. Mets-toi près du poêle.",
+  "fichier": "8e91d99b.mp3",
+  "sim": 0.86,
+  "entendu": "entre Berenice. Mets-toi près du poil.",
+  "duree": 3.76,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "bourru, accueillant"
+  }
+ },
+ "c4e05979": {
+  "qui": "mamie-berenice",
+  "texte": "Je ne vois plus très bien. Alors j’écoute… Et cette nuit, je peux aider.",
+  "fichier": "c4e05979.mp3",
+  "sim": 1.0,
+  "entendu": "Je ne vois plus très bien, alors j'écoute, et cette nuit je peux aider.",
+  "duree": 4.96,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1,
+   "nuance": "douce"
+  }
+ },
+ "734ccd54": {
+  "qui": "augustin",
+  "texte": "Hum. Je suis encore fâché. Mais une tempête, c’est une tempête.",
+  "fichier": "734ccd54.mp3",
+  "sim": 1.0,
+  "entendu": "Hum, je suis encore fâché, mais une tempête, c'est une tempête.",
+  "duree": 4.4,
+  "exag": 0.63,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "colere",
+   "force": 1,
+   "nuance": "bourru, de bonne volonté"
+  }
+ },
+ "dee70ea2": {
+  "qui": "margot",
+  "texte": "Une nouvelle ! Une nouvelle ! Lis vite, je repars !",
+  "fichier": "dee70ea2.mp3",
+  "sim": 0.8,
+  "entendu": "Une nouvelle. Une nouvelle.  Libite, je repars.",
+  "duree": 3.48,
+  "exag": 0.69,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "essoufflée"
+  }
+ },
+ "a088ba7c": {
+  "qui": "margot",
+  "texte": "Encore une nouvelle ! Elle est toute mouillée. Moi aussi !",
+  "fichier": "a088ba7c.mp3",
+  "sim": 1.0,
+  "entendu": "Encore une nouvelle. Elle est toute mouillée.  Moi aussi.",
+  "duree": 3.36,
+  "exag": 0.69,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "essoufflée, drôle"
+  }
+ },
+ "8a4e792b": {
+  "qui": "margot",
+  "texte": "Dernière nouvelle ! Dernière nouvelle ! … Atchoum !",
+  "fichier": "8a4e792b.mp3",
+  "sim": 0.73,
+  "entendu": "Dernière nouvelle, dernière nouvelle, à Tchoum !",
+  "duree": 3.12,
+  "exag": 0.64,
+  "cfg": 0.59,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "enrhumée, drôle"
+  }
+ },
+ "8290625e": {
+  "qui": "capitaine",
+  "texte": "Doucement, petite… Une corde, ça se respecte.",
+  "fichier": "8290625e.mp3",
+  "sim": 0.8,
+  "entendu": "Doucement petit une corde, ça se respecte.  OK.",
+  "duree": 4.88,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "lent, sûr de lui"
+  }
+ },
+ "ba9d57ed": {
+  "qui": "hector",
+  "texte": "Je ne sais pas trop faire ça… Mais je reste avec toi.",
+  "fichier": "ba9d57ed.mp3",
+  "sim": 1.0,
+  "entendu": "Je ne sais pas trop faire ça, mais je reste avec toi.",
+  "duree": 2.8,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "de bonne volonté"
+  }
+ },
+ "147c6cef": {
+  "qui": "mamie-berenice",
+  "texte": "Je ne sais pas trop faire ça… Mais je reste avec toi.",
+  "fichier": "147c6cef.mp3",
+  "sim": 1.0,
+  "entendu": "Je ne sais pas trop faire ça, mais je reste avec toi.",
+  "duree": 3.04,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "de bonne volonté"
+  }
+ },
+ "99a435e6": {
+  "qui": "augustin",
+  "texte": "Je ne sais pas trop faire ça… Mais je reste avec toi.",
+  "fichier": "99a435e6.mp3",
+  "sim": 1.0,
+  "entendu": "Je ne sais pas trop faire ça, mais je reste avec toi.",
+  "duree": 3.96,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "de bonne volonté"
+  }
+ },
+ "47ab7215": {
+  "qui": "plume",
+  "texte": "Il n’y a personne… Alors je fais de mon mieux !",
+  "fichier": "47ab7215.mp3",
+  "sim": 1.0,
+  "entendu": "Il n'y a personne, alors je fais de mon mieux.",
+  "duree": 2.2,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "determination",
+   "force": 2,
+   "nuance": "un peu seule"
+  }
  }
 }
