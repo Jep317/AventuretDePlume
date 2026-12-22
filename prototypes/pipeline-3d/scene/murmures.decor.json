@@ -1,0 +1,169 @@
+{
+ "lieu": "foret.murmures",
+ "note": "La forêt des Murmures (lot MF du chapitre « Là-haut ») : la montée de la lisière vers l'alpage. Repère propre (src/murmures-relief.ts) : x vers l'est, -z vers le haut de la pente, y = 0 en bas du sentier. La page pose chaque entrée sur le terrain (hauteur(x, z)) puis ajoute « y » ; la passerelle est posée à la hauteur du sentier, l'île au niveau du lac. États : « habitee » (la cabane des écureuils vit : linge, panier, lumière ; sans lui elle est vide) et « voie-b » (l'île du lac et son vieux fanal se voient au loin) ; les deux se combinent. Écrit : l'étiquette « texte » du papier bleu (le poème de Pépin) reste vierge, remplie par les fiches après relecture. Place « pepin.cache » : au bout creux du tronc (Pépin entrevu). « modele.* » : les arbres et plantes que la page répète.",
+ "decor": [
+  {
+   "id": "tronc",
+   "objet": "murmures_tronc",
+   "en": [
+    -0.75,
+    -3.5
+   ],
+   "lacet": 3.547,
+   "y": -0.08
+  },
+  {
+   "id": "poeme",
+   "objet": "murmures_poeme",
+   "en": [
+    -2.72,
+    -4.34
+   ],
+   "lacet": 3.55,
+   "y": 0.03
+  },
+  {
+   "id": "passerelle",
+   "objet": "murmures_rondins",
+   "en": [
+    10.5,
+    -29.6
+   ],
+   "lacet": 0.581
+  },
+  {
+   "id": "cabane",
+   "objet": "murmures_cabane",
+   "en": [
+    -21.0,
+    -21.0
+   ],
+   "lacet": 1.31,
+   "y": -0.1
+  },
+  {
+   "id": "cabane.vie",
+   "objet": "murmures_cabane_vie",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "cabane",
+   "accroche": "vie",
+   "etats": [
+    "habitee"
+   ]
+  },
+  {
+   "id": "ile",
+   "objet": "murmures_ile",
+   "en": [
+    -122.0,
+    22.0
+   ],
+   "etats": [
+    "voie-b"
+   ]
+  },
+  {
+   "id": "lanterne",
+   "objet": "halte_lanterne",
+   "en": [
+    28.0,
+    -205.0
+   ],
+   "echelle": 1.2
+  },
+  {
+   "id": "papillon.1",
+   "objet": "place_papillon",
+   "en": [
+    -2.6,
+    -1.2
+   ],
+   "y": 0.6
+  },
+  {
+   "id": "papillon.2",
+   "objet": "place_papillon",
+   "en": [
+    1.2,
+    -2.4
+   ],
+   "y": 0.6
+  },
+  {
+   "id": "papillon.3",
+   "objet": "place_papillon",
+   "en": [
+    -0.2,
+    -6.4
+   ],
+   "y": 0.6
+  },
+  {
+   "id": "modele.grand",
+   "objet": "murmures_grand_arbre",
+   "en": [
+    0,
+    -400
+   ]
+  },
+  {
+   "id": "modele.chene",
+   "objet": "lisiere_chene",
+   "en": [
+    0,
+    -400
+   ]
+  },
+  {
+   "id": "modele.sapin",
+   "objet": "arbre_sapin",
+   "en": [
+    0,
+    -400
+   ]
+  },
+  {
+   "id": "modele.arbre",
+   "objet": "village_arbre",
+   "en": [
+    0,
+    -400
+   ]
+  },
+  {
+   "id": "modele.bouleau",
+   "objet": "hutte_bouleau",
+   "en": [
+    0,
+    -400
+   ]
+  },
+  {
+   "id": "modele.fougere",
+   "objet": "hutte_fougere",
+   "en": [
+    0,
+    -400
+   ]
+  },
+  {
+   "id": "modele.buisson",
+   "objet": "hutte_buisson",
+   "en": [
+    0,
+    -400
+   ]
+  },
+  {
+   "id": "modele.souche",
+   "objet": "hutte_souche",
+   "en": [
+    0,
+    -400
+   ]
+  }
+ ]
+}
