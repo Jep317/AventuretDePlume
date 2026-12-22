@@ -3037,3 +3037,18 @@ piloté par `montagne.html`. Seule : `#jour` pour le jour (sinon le soir), `#pau
   carte et la compilation des matières, pas la lecture.
 - **À vérifier sur le vrai lien** : githack n'est pas joignable d'ici ; la première lecture d'un tableau y fait une
   centaine de requêtes au lieu d'une.
+
+### La bulle, la sacoche et la notice : un seul modèle (lot CR8 de la critique, 22/12)
+
+- **La bulle** (`src/bulle.css`) : en haut à gauche dans toutes les pages, le récit en petit dessous. Une page pose
+  `#tri-haut > #bulle` et ne redéfinit ni place ni forme. `tri.css` et `nuit.css` l'importent.
+- **La sacoche** (`src/sacoche.css`, importé par `src/sacoche.ts`) : en haut à droite, même écriture pour un nom ou une
+  adresse. Elle donne sa largeur à la page (`--sacoche`, 0 si elle est cachée) : la flèche ▶ de la rue et la bulle
+  s'écartent d'elle, quel que soit le nombre de lettres. Tout nouvel élément posé à droite s'en sert.
+- **La légende d'un geste** (`legende`, `src/pilote.ts`) est en bas, entre les boutons : le haut est à la bulle.
+- **Une liste à lire** s'écrit dans la fiche avec des retours à la ligne (`\n`) : `plaque` (`src/etiquette.ts`) les garde,
+  serre les lignes et aligne les numéros ; l'écran aussi. Un texte sans retour à la ligne est écrit comme avant.
+- **La rivière la nuit** : au téléphone, le milieu de Plume tombait sous les boutons du bas (« Lève la lanterne » ne se
+  touchait qu'à moitié, le robot de la nuit s'arrêtait là) : visée de la vue `branche` corrigée. Ce qui se touche ne doit
+  jamais tomber dans le coin des boutons.
+- Lien ★ **pas reconstruit** dans cette branche (`node outils/lien.cjs` à la réunion).

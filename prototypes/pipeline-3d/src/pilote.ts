@@ -66,19 +66,22 @@ export function piloter(s: Scene): void {
 export const attendre = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000))
 
 let boite: HTMLDivElement | null = null
-/** Une petite légende posée en haut de l'image pendant un geste (les étapes d'Ondine…) ; null : l'enlever.
- *  `aLire` : c'est un écrit que l'enfant doit lire (28 points au moins sur un téléphone couché, règle du carnet). */
+/** Une petite légende posée en bas de l'image, entre les boutons, pendant un geste (les étapes d'Ondine…) ; null : l'enlever.
+ *  En haut, c'est la place de la bulle (bulle.css).
+ *  `aLire` : c'est un écrit que l'enfant doit lire pendant le geste (le nœud d'Ondine, lot CR3) : en grand (28 points au
+ *  moins sur un téléphone couché, règle du carnet), en haut et au milieu : personne ne parle pendant un geste. */
 export function legende(texte: string | null, aLire = false): void {
   if (!boite) {
     boite = document.createElement('div')
-    Object.assign(boite.style, { position: 'fixed', left: '50%', transform: 'translateX(-50%)', top: 'max(10px, env(safe-area-inset-top))', zIndex: '6', maxWidth: 'min(620px, calc(100% - 40px))',
+    Object.assign(boite.style, { position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 'max(16px, env(safe-area-inset-bottom))', zIndex: '6', width: 'max-content', maxWidth: 'min(620px, calc(100% - 380px))', pointerEvents: 'none',
       padding: '5px 14px', borderRadius: '10px', background: 'rgba(255,250,240,.9)', color: '#3a2a1a', font: '600 clamp(14px, 2.4vmin, 18px) Andika, system-ui, sans-serif', textAlign: 'center', boxShadow: '0 2px 8px rgba(40,25,10,.25)' })
     document.body.append(boite)
   }
   boite.hidden = !texte
   boite.textContent = texte ?? ''
-  boite.style.font = aLire ? '600 clamp(20px, 6.8vh, 34px)/1.2 Andika, system-ui, sans-serif' : '600 clamp(14px, 2.4vmin, 18px) Andika, system-ui, sans-serif'
-  boite.style.maxWidth = aLire ? 'min(880px, calc(100% - 24px))' : 'min(620px, calc(100% - 40px))'
+  Object.assign(boite.style, aLire
+    ? { font: '600 clamp(20px, 6.8vh, 34px)/1.2 Andika, system-ui, sans-serif', maxWidth: 'min(880px, calc(100% - 24px))', top: 'max(8px, env(safe-area-inset-top))', bottom: 'auto' }
+    : { font: '600 clamp(14px, 2.4vmin, 18px) Andika, system-ui, sans-serif', maxWidth: 'min(620px, calc(100% - 380px))', top: 'auto', bottom: 'max(16px, env(safe-area-inset-bottom))' })
 }
 /** Où est un point du monde à l'écran (pixels de la page), pour le robot. */
 export function aLEcran(p: Vector3, camera: Camera, canvas: HTMLElement): [number, number] {

@@ -256,7 +256,8 @@ const VUES: Record<string, [number[], string]> = {
   large: [[-2.6, 3.3, 8.4, 0.6, -0.5, -3.8], 'Le barrage et la hutte, la nuit de la tempête'],
   barrage: [[-1.6, 1.0, 1.2, 0.2, -0.45, -2.6], 'Le barrage dans la crue : l\'eau passe par-dessus'],
   calage: [[-1.7, 1.9, 1.3, -3.3, -0.1, -2.1], 'Le bout du barrage : la berge rongée, trois creux, les pierres'],
-  branche: [[-3.2, 1.9, 2.2, 0.0, -0.2, -3.6], 'La grosse branche, Firmin et Copeau, Plume et sa lanterne'],
+  // (visée assez à gauche et assez bas : au téléphone, Plume et sa lanterne se touchent au-dessus des boutons du bas)
+  branche: [[-3.2, 1.9, 2.2, -0.7, -1.1, -3.94], 'La grosse branche, Firmin et Copeau, Plume et sa lanterne'],
   hutte: [[0.6, 1.4, -1.6, 3.4, 0.1, -6.9], 'La hutte des castors au milieu du lac'],
   aval: [[-4.2, 1.6, 7.6, 0.2, -0.3, 3.2], 'En aval : ce que la rivière a emporté'],
   equipe: [[-0.9, 1.7, 3.3, -3.6, 0.45, 0.2], 'La nuit de tempête : Plume et son équipe sur la berge'],
