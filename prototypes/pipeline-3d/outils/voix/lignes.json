@@ -6573,8 +6573,8 @@
   },
   "exag": 0.74,
   "cfg": 0.56
-  },
-  {
+ },
+ {
   "qui": "barnabe",
   "texte": "La tempête va faire des dégâts, cette nuit. Toute seule, tu ne peux pas tout protéger.",
   "emotion": {
@@ -6613,5 +6613,45 @@
   },
   "exag": 0.43,
   "cfg": 0.45
+ },
+ {
+  "qui": "firmin",
+  "texte": "Voilà la grosse poutre !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "firmin",
+  "texte": "Voilà les fagots !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  },
+  "exag": 0.71,
+  "cfg": 0.57
+ },
+ {
+  "qui": "firmin",
+  "texte": "Voilà de la boue !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "firmin",
+  "texte": "Voilà les pierres !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  },
+  "exag": 0.71,
+  "cfg": 0.57
  }
 ]
