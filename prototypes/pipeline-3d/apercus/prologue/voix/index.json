@@ -2493,21 +2493,6 @@
    "nuance": "consternée"
   }
  },
- "7e008c99": {
-  "qui": "firmin",
-  "texte": "Si !",
-  "fichier": "7e008c99.mp3",
-  "sim": 1.0,
-  "entendu": "Si.",
-  "duree": 0.88,
-  "exag": 0.95,
-  "cfg": 0.5,
-  "emotion": {
-   "nom": "colere",
-   "force": 3,
-   "nuance": "crié de loin"
-  }
- },
  "2f203826": {
   "qui": "lola",
   "texte": "Plume ! Ici, en haut !",
@@ -5741,6 +5726,66 @@
    "nuance": "conteuse"
   }
  },
+ "ead44f46": {
+  "qui": "augustin",
+  "texte": "Non, Firmin ! Ce sont mes poutres !",
+  "fichier": "ead44f46.mp3",
+  "sim": 1.0,
+  "entendu": "Non, Firmin, ce sont mes poutres.",
+  "duree": 2.72,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "colere",
+   "force": 2,
+   "nuance": "fâché, il tire sur la poutre"
+  }
+ },
+ "5f17264e": {
+  "qui": "augustin",
+  "texte": "Non ! Tu ne les prends pas !",
+  "fichier": "5f17264e.mp3",
+  "sim": 1.0,
+  "entendu": "Non. Tu ne les prends pas.",
+  "duree": 2.32,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "colere",
+   "force": 3,
+   "nuance": "à bout, il trépigne"
+  }
+ },
+ "fc08e5b2": {
+  "qui": "plume",
+  "texte": "Oh là là… Augustin et Firmin se disputent. Mais pourquoi ?",
+  "fichier": "fc08e5b2.mp3",
+  "sim": 1.0,
+  "entendu": "Oh là là, Augustin et Firmin se disputent, mais pourquoi ?",
+  "duree": 4.08,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "étonnée, à mi-voix"
+  }
+ },
+ "e008e61f": {
+  "qui": "firmin",
+  "texte": "Si, Augustin ! Je les prends !",
+  "fichier": "e008e61f.mp3",
+  "sim": 1.0,
+  "entendu": "Si, Augustin, je les prends.",
+  "duree": 2.98,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "colere",
+   "force": 2,
+   "nuance": "têtu, il tire sur la poutre"
+  }
+ },
  "13a99aac": {
   "qui": "plume",
   "texte": "Il trouve un cadeau.",
@@ -7421,6 +7466,35 @@
    "force": 1
   }
  },
+ "0be1f75d": {
+  "qui": "firmin",
+  "texte": "Aide-moi à finir mon barrage et tu pourras passer dessus !",
+  "fichier": "0be1f75d.mp3",
+  "sim": 1.0,
+  "entendu": "Aide-moi à finir mon barrage et tu pourras passer dessus.",
+  "duree": 3.64,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "65f4d7d1": {
+  "qui": "firmin",
+  "texte": "Ce barrage, je le fais tout seul en une heure ! … Copeau ? Brindille ? Vous venez ?",
+  "fichier": "65f4d7d1.mp3",
+  "sim": 0.93,
+  "entendu": "Ce barrage, je le fais tout seul en une heure.  Copo, Brindy, vous venez ?",
+  "duree": 4.69,
+  "exag": 0.89,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "fierte",
+   "force": 3,
+   "nuance": "se vante, puis appelle son équipe"
+  }
+ },
  "0dc573d3": {
   "qui": "lucie",
   "texte": "Voilà un sac de dix gemmes. Tu me rends la monnaie ?",
@@ -8556,121 +8630,6 @@
    "force": 3
   }
  },
- "ead44f46": {
-  "qui": "augustin",
-  "texte": "Non, Firmin ! Ce sont mes poutres !",
-  "fichier": "ead44f46.mp3",
-  "sim": 1.0,
-  "entendu": "Non, Firmin, ce sont mes poutres.",
-  "duree": 2.72,
-  "exag": 0.75,
-  "cfg": 0.51,
-  "emotion": {
-   "nom": "colere",
-   "force": 2,
-   "nuance": "fâché, il tire sur la poutre"
-  }
- },
- "5f17264e": {
-  "qui": "augustin",
-  "texte": "Non ! Tu ne les prends pas !",
-  "fichier": "5f17264e.mp3",
-  "sim": 1.0,
-  "entendu": "Non. Tu ne les prends pas.",
-  "duree": 2.32,
-  "exag": 0.87,
-  "cfg": 0.47,
-  "emotion": {
-   "nom": "colere",
-   "force": 3,
-   "nuance": "à bout, il trépigne"
-  }
- },
- "fc08e5b2": {
-  "qui": "plume",
-  "texte": "Oh là là… Augustin et Firmin se disputent. Mais pourquoi ?",
-  "fichier": "fc08e5b2.mp3",
-  "sim": 1.0,
-  "entendu": "Oh là là, Augustin et Firmin se disputent, mais pourquoi ?",
-  "duree": 4.08,
-  "exag": 0.69,
-  "cfg": 0.52,
-  "emotion": {
-   "nom": "inquietude",
-   "force": 2,
-   "nuance": "étonnée, à mi-voix"
-  }
- },
- "e008e61f": {
-  "qui": "firmin",
-  "texte": "Si, Augustin ! Je les prends !",
-  "fichier": "e008e61f.mp3",
-  "sim": 1.0,
-  "entendu": "Si, Augustin, je les prends.",
-  "duree": 2.98,
-  "exag": 0.95,
-  "cfg": 0.3,
-  "emotion": {
-   "nom": "colere",
-   "force": 2,
-   "nuance": "têtu, il tire sur la poutre"
-  }
- },
- "940e1df5": {
-  "qui": "moka",
-  "texte": "Youhou ! Je vole !",
-  "fichier": "940e1df5.mp3",
-  "sim": 0.29,
-  "entendu": "D'où je vois ?",
-  "duree": 2.28,
-  "exag": 0.8,
-  "cfg": 0.3,
-  "emotion": null
- },
- "3941a03d": {
-  "qui": "copeau",
-  "texte": "Hm.",
-  "fichier": "3941a03d.mp3",
-  "sim": 0.0,
-  "entendu": "Heu.",
-  "duree": 0.46,
-  "exag": 0.43,
-  "cfg": 0.3,
-  "emotion": {
-   "nom": "calme",
-   "force": 1,
-   "nuance": "un seul mot"
-  }
- },
- "0be1f75d": {
-  "qui": "firmin",
-  "texte": "Aide-moi à finir mon barrage et tu pourras passer dessus !",
-  "fichier": "0be1f75d.mp3",
-  "sim": 1.0,
-  "entendu": "Aide-moi à finir mon barrage et tu pourras passer dessus.",
-  "duree": 3.64,
-  "exag": 0.95,
-  "cfg": 0.3,
-  "emotion": {
-   "nom": "enthousiasme",
-   "force": 2
-  }
- },
- "65f4d7d1": {
-  "qui": "firmin",
-  "texte": "Ce barrage, je le fais tout seul en une heure ! … Copeau ? Brindille ? Vous venez ?",
-  "fichier": "65f4d7d1.mp3",
-  "sim": 0.93,
-  "entendu": "Ce barrage, je le fais tout seul en une heure.  Copo, Brindy, vous venez ?",
-  "duree": 4.69,
-  "exag": 0.89,
-  "cfg": 0.3,
-  "emotion": {
-   "nom": "fierte",
-   "force": 3,
-   "nuance": "se vante, puis appelle son équipe"
-  }
- },
  "a04946d0": {
   "qui": "firmin",
   "texte": "Voilà la grosse poutre !",
@@ -8725,6 +8684,47 @@
   "emotion": {
    "nom": "enthousiasme",
    "force": 1
+  }
+ },
+ "7e008c99": {
+  "qui": "firmin",
+  "texte": "Si !",
+  "fichier": "7e008c99.mp3",
+  "sim": 1.0,
+  "entendu": "Si.",
+  "duree": 0.88,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "colere",
+   "force": 3,
+   "nuance": "crié de loin"
+  }
+ },
+ "940e1df5": {
+  "qui": "moka",
+  "texte": "Youhou ! Je vole !",
+  "fichier": "940e1df5.mp3",
+  "sim": 0.29,
+  "entendu": "D'où je vois ?",
+  "duree": 2.28,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "3941a03d": {
+  "qui": "copeau",
+  "texte": "Hm.",
+  "fichier": "3941a03d.mp3",
+  "sim": 0.0,
+  "entendu": "Heu.",
+  "duree": 0.46,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "un seul mot"
   }
  }
 }

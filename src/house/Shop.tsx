@@ -26,7 +26,7 @@ const sayChoice = (f: Furniture, m: Model, c: Pal, price: number) => {
  * Ce qui est à l'enfant se met tout de suite ; le reste s'essaie dans la maison
  * (`onTry`) et s'achète avec le gros bouton.
  */
-export function HouseShop({ deco, onTry }: { deco: Deco; onTry: (t: { f: FurnitureId; v: string } | null) => void }) {
+export function HouseShop({ deco, onTry, onFocus }: { deco: Deco; onTry: (t: { f: FurnitureId; v: string } | null) => void; onFocus?: (f: FurnitureId) => void }) {
   const owned = useSave((s) => s.houseOwned)
   const gems = useSave((s) => s.gems)
   const [fid, setFid] = useState<FurnitureId | null>(null)
@@ -37,6 +37,7 @@ export function HouseShop({ deco, onTry }: { deco: Deco; onTry: (t: { f: Furnitu
   const pickFurniture = (id: FurnitureId) => {
     sfx('tap')
     setFid(id)
+    onFocus?.(id)
     setTrial(null)
     onTry(null)
     sayText(`${FURNITURE_BY_ID[id].name[0].toUpperCase()}${FURNITURE_BY_ID[id].name.slice(1)} : choisis un modèle.`)

@@ -2,10 +2,10 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import type { Go } from '../App'
 import { line } from '../data/dialogues'
 import { itemsOf, lectureOf, lectureRef, type Lecture } from '../data/lectures'
-import { isAdvising, say, sayAdvice, sayParts, sayText, stopSpeaking, voiceActive, voiceEndedAt, voiceOverlap } from '../audio/voice'
+import { say, sayAdvice, sayParts, sayText, voiceActive, voiceAudible, voiceEndedAt, voiceOverlap } from '../audio/voice'
 import { echoState } from '../audio/echo'
 import { netSound } from '../audio/voicing'
-import { AdviceBook, adviceFor, bubbleOnSuccess, type FaultInfo } from '../engine/advice'
+import { AdviceBook, adviceFor, confirmLine, type FaultInfo } from '../engine/advice'
 import { sfx } from '../audio/sfx'
 import { listen, type Listener, type MicState } from '../audio/listen'
 import { MicHelp } from '../components/MicHelp'
@@ -24,7 +24,7 @@ import {
 } from '../audio/sentence'
 import { readingStars, sentenceWords, tokens } from '../engine/reading'
 import { Plume, type Mood } from '../components/Plume'
-import { Btn, Confetti, Overlay, PlumeSays, Stars, FullscreenBtn } from '../components/ui'
+import { Btn, Confetti, HeartWin, Overlay, PlumeSays, Stars, FullscreenBtn } from '../components/ui'
 import { ChestIcon, CheckIcon, GemIcon, HomeIcon, MicIcon, SpeakerIcon } from '../components/Icons'
 import { recordReadingEnd, updateSettings, useSave } from '../state/store'
 import { announceBadges } from '../state/announce'
@@ -65,6 +65,9 @@ const introLine = (id: IntroId) => {
 }
 
 /** Bruit : sur les derniers morceaux, combien de bruits (rien de lu reconnu) avant que Plume le dise. */
+/** Vraies lectures ratées avant que le bouton « J'ai lu » apparaisse (micro allumé), puis avant de passer. */
+const MISSES_FOR_SKIP = 2
+const MISSES_TO_MOVE_ON = 4
 const NOISY_WINDOW = 4
 const NOISY_COUNT = 3
 
@@ -92,7 +95,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   const [text, setText] = useState('')
   const [mood, setMood] = useState<Mood>('smile')
   const [bounce, setBounce] = useState(0)
-  const [end, setEnd] = useState<{ stars: number; gems: number } | null>(null)
+  const [end, setEnd] = useState<{ stars: number; gems: number; hearts?: number; heartsFull?: boolean } | null>(null)
   const [chest, setChest] = useState(false)
   // Phrases avec Pronunciada : état de chaque mot, analyse en cours, ce qu'a écrit le navigateur.
   const [wordStates, setWordStates] = useState<WordState[]>([])
@@ -143,6 +146,8 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     busy: false,
     found: new Set<number>(),
     warned: new Set<number>(),
+    /** Mots déjà refusés une fois (lus, pas du bruit) : au 2e essai, le micro est plus tolérant (decide.ts, retry). */
+    refused: new Set<number>(),
     nudged: false,
     tapAsked: false,
   })
@@ -153,6 +158,8 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   // un texte arrivé avant (celui de l'essai précédent, souvent en retard) ne guide pas Plume.
   const googleAt = useRef(new Map<string, number>())
   const segStartAt = useRef(0)
+  /** Fin du dernier morceau du micro : une voix a commencé après (segStartAt plus récent) = l'enfant lit. */
+  const segEndAt = useRef(0)
   // Dernier texte (même provisoire) du navigateur. Sans aucun mot écrit depuis le début du
   // morceau, rien n'est validé : le clavier et les bruits n'écrivent rien (choix de Jérémie).
   // Le navigateur ne valide toujours rien lui-même.
@@ -174,6 +181,22 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   const advice = useRef(new AdviceBook())
   /** La bulle parle de l'élément affiché (conseil, rappel) : à remplacer dès qu'il est bien lu. */
   const bubbleAboutItem = useRef(false)
+  /** Petit mot dit à la dernière validation (« Oui », « Bien »… ou '' : mot seul), pour varier. */
+  const lastConfirm = useRef<string | null>(null)
+  /**
+   * Vraies lectures ratées sur l'élément affiché : refusées, sans compter le bruit, les morceaux
+   * ignorés ni ceux qui chevauchent la voix de Plume (demandes de Jérémie, 21/12). Avec le micro :
+   * le bouton « J'ai lu » n'apparaît qu'après MISSES_FOR_SKIP essais ratés, et au bout de
+   * MISSES_TO_MOVE_ON Plume dit l'élément et on passe au suivant (compté comme aidé pour les étoiles).
+   */
+  const [misses, setMisses] = useState(0)
+  const missRef = useRef(0)
+  const miss = () => {
+    const m = ++missRef.current
+    setMisses(m)
+    if (m >= MISSES_TO_MOVE_ON) success({ given: true })
+    return m >= MISSES_TO_MOVE_ON
+  }
   /** Ce que Plume a dit pendant un morceau du micro, et s'il faut l'ignorer. */
   const plumeOver = (startAt: number, endAt: number) => {
     const ov = voiceOverlap(startAt, endAt)
@@ -268,29 +291,56 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     announceBadges(g.badges)
     sfx('fanfare')
     setMood('joy')
-    setText(say('readingEnd'))
-    setEnd({ stars, gems: g.gems })
+    setText(say('readingEnd', {}, { queue: true }))
+    setEnd({ stars, gems: g.gems, hearts: g.hearts, heartsFull: g.heartsFull })
   }
 
   /** Élément lu : on le marque et on passe au suivant, sans attendre. */
-  const success = () => {
+  const success = (o: { given?: boolean } = {}) => {
     const s = st.current
     if (s.busy) return
     s.busy = true
-    // L'enfant a lu pendant que Plume parlait (consigne, conseil) : elle se tait, la bulle félicite.
-    // Un conseil déjà fini de dire (« Presque ! … ») ne doit pas rester affiché sur le mot validé.
-    if (bubbleOnSuccess({ speaking: voiceActive(), advising: isAdvising(), aboutItem: bubbleAboutItem.current }) === 'cheer') {
-      stopSpeaking()
-      setText(line('readingCheer'))
+    const i = s.index
+    if (o.given) {
+      // Raté plusieurs fois pour de vrai : Plume dit l'élément et on continue, sans gronder.
+      // Compté comme aidé (étoiles), mais pas relu plus tard.
+      const h = Object.assign([...helpedRef.current], { [i]: true })
+      helpedRef.current = h
+      setHelped(h)
+    }
+    // Plume redit le mot validé pour que l'enfant soit sûr (« Oui, chat. », parfois « chat. ») ;
+    // phrase : seulement « Oui ! », « Bien ! »… Elle coupe ce qu'elle disait (consigne, conseil) et la
+    // bulle le remplace. Même règle que ses autres paroles (plumeOver) : si le micro entend sa voix,
+    // ce qui chevauche ces quelques mots est ignoré (sa voix ne valide pas le mot suivant) ; avec un
+    // casque, l'enfant peut lire le mot suivant par-dessus.
+    if (o.given) {
+      const t = sentences ? `${items[i].text} On continue !` : `C’est « ${items[i].text} ». On continue !`
+      setText(t)
+      sayParts([{ text: t, rate: 0.85 }], { model: true })
+    } else {
+      const c = confirmLine(sentences ? null : items[i].text, lastConfirm.current)
+      lastConfirm.current = c.lead
+      setText(c.text)
+      // L'enfant lit déjà la suite (morceau en attente ou voix en cours) et le micro entend Plume :
+      // elle se tait (la bulle suffit), sinon sa voix ferait ignorer cette lecture.
+      const childReading = queue.current.length > 0 || segStartAt.current > segEndAt.current
+      if (!childReading || echoState() === 'no') sayText(c.text)
     }
     bubbleAboutItem.current = false
-    const i = s.index
     setOk(true)
     setDone((d) => Object.assign([...d], { [i]: true }))
     sfx('success')
     setMood('joy')
     setBounce((b) => b + 1)
-    setTimeout(() => {
+    // L'élément suivant n'apparaît qu'une fois que Plume a fini de redire celui-ci, si le micro entend
+    // sa voix : sinon l'enfant le lirait pendant qu'elle parle, et sa lecture serait ignorée.
+    const t0 = performance.now()
+    const next = () => {
+      const waited = performance.now() - t0
+      if (waited < 4000 && echoState() !== 'no' && voiceAudible()) {
+        setTimeout(next, 100)
+        return
+      }
       setOk(false)
       if (i + 1 >= items.length) {
         finish(helpedRef.current)
@@ -301,10 +351,13 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
       s.busy = false
       resetSentence()
       setFound(new Set())
+      missRef.current = 0
+      setMisses(0)
       setIndex(i + 1)
       setMood('smile')
       armNudge()
-    }, 550)
+    }
+    setTimeout(next, 550)
   }
 
 
@@ -371,7 +424,11 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
                 segStartAt.current = performance.now()
               },
             })
-          : listenPronunciada((samples, _info, times) => segmentRef.current(samples, times), onState, { onStart: () => (segStartAt.current = performance.now()) })
+          : listenPronunciada((samples, _info, times) => segmentRef.current(samples, times), onState, {
+              // Déchiffrage lent (sons d'enfant du 21/12 : prénom, préparer, gratter) : coupé à 4 s, le mot arrivait en deux.
+              maxSec: 6,
+              onStart: () => (segStartAt.current = performance.now()),
+            })
       armNudge()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -419,6 +476,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
   const onSegment = (samples: Float32Array, times: SegmentTimes) => {
     if (over.current) return
     const seg = { samples, ...times }
+    segEndAt.current = performance.now()
     // La voix de Plume (le micro l'entend, ou elle lisait l'élément) : jamais jugée.
     if (plumeOver(seg.startAt, seg.endAt).ignore) return setLast(IGNORED_PLUME)
     queue.current.push(seg)
@@ -455,10 +513,11 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     const i = s.index
     const it = items[i]
     const sk = startSeek()
-    const v = await scoreWord(samples, it.text).finally(() => endSeek(sk))
+    const v = await scoreWord(samples, it.text, { retry: s.refused.has(i) }).finally(() => endSeek(sk))
     // Récolte des sons (option parent, coupée par défaut) : rien ne sort de l'appareil.
     if (v) keepClip(samples, { kind: 'word', exercise: l.id, index: i, item: it.text, ok: v.ok, summary: verdictText(v, it.text), verdict: v, inAdvice: plumeOver(startAt, endAt).any, threshold: passProb() })
     if (!v || st.current.index !== i || st.current.busy) return
+    if (!v.ok && !v.omitted && v.fault?.kind !== 'bruit') st.current.refused.add(i)
     // Relu après l'analyse : entre-temps, le micro a pu se rendre compte qu'il entend Plume.
     const plume = plumeOver(startAt, endAt)
     if (plume.ignore) return setLast(IGNORED_PLUME)
@@ -473,6 +532,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     // Bruit (rien de lu reconnu) : Plume peut proposer un endroit plus calme.
     if (noteNoise(!!v.omitted || v.fault?.kind === 'bruit' || (!!v.sound && !!noiseFault(v.sound, v.phones.length, v.prob)))) return
     // Un autre morceau attend déjà (l'enfant a relu) : pas de réaction à celui-ci.
+    if (miss()) return
     if (queue.current.length) return
     armNudge()
     if (advise(v.fault, 'ce mot')) return
@@ -646,6 +706,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
     if (n && p.ok.size >= n) return success()
     if (inAdvice) return armNudge()
     if (noteNoise(fresh.length > 0 && fresh.every((v) => v.omitted))) return
+    if (fresh.some((v) => !v.ok) && miss()) return
     if (fresh.some((v) => !v.ok)) setMood('encourage')
     armNudge()
     // Conseil sur le premier mot refusé dont l'erreur est reconnue.
@@ -687,10 +748,13 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
       busy: false,
       found: new Set(),
       warned: new Set(),
+      refused: new Set(),
       nudged: false,
     }
     advice.current.reset()
     resetSentence()
+    missRef.current = 0
+    setMisses(0)
     setIndex(0)
     setHelped([])
     setDone([])
@@ -808,9 +872,11 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
         >
           <MicIcon size={34} off={!micOn || micBroken} />
         </button>
-        <Btn label="J’ai lu, on passe à la suite" variant="ok" size="lg" onClick={success}>
-          <CheckIcon size={44} />
-        </Btn>
+        {(!micOn || micBroken || pStatus.state === 'error' || misses >= MISSES_FOR_SKIP) && (
+          <Btn label="J’ai lu, on passe à la suite" variant="ok" size="lg" onClick={() => success()}>
+            <CheckIcon size={44} />
+          </Btn>
+        )}
       </div>
 
       {micOn && (
@@ -854,6 +920,7 @@ export function ReadingScreen({ go, id }: { go: Go; id: string }) {
             <GemIcon size={44} />
             <span>+{end.gems}</span>
           </div>
+          <HeartWin n={end.hearts} full={end.heartsFull} />
           {pending > 0 && (
             <div className="overlay-actions">
               <Btn

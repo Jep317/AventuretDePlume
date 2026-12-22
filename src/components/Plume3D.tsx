@@ -1,0 +1,58 @@
+import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react'
+import { useSpeaking } from '../audio/voice'
+import type { CompanionId } from '../data/companions'
+import { CADRE, Portrait } from '../trois/portraits'
+import type { Mood } from './Plume'
+
+/**
+ * Le compagnon en 3D, posé exactement à la place de son dessin (`children`, le SVG) : le dessin garde la place et la
+ * taille (les feuilles de style ne changent pas), et reste visible tant que la 3D n'est pas prête ou pas possible.
+ */
+export function Plume3D({ id, color, outfit, mood, talking, bounceKey, handle, children }: {
+  id: CompanionId
+  color: string
+  outfit: string[]
+  mood: Mood
+  talking?: boolean
+  bounceKey?: number | string
+  /** Pour lui faire jouer un numéro depuis l'écran (la carte). */
+  handle?: MutableRefObject<Portrait | null>
+  children: ReactNode
+}) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const portrait = useRef<Portrait | null>(null)
+  const [ready, setReady] = useState(false)
+  const speaking = useSpeaking()
+  const talks = talking ?? speaking
+  const worn = outfit.join(',')
+  useEffect(() => {
+    const p = new Portrait(canvas.current!, { id, couleur: color, tenue: worn ? worn.split(',') : [], mood, parle: talks }, setReady)
+    portrait.current = p
+    if (handle) handle.current = p
+    return () => p.detruire()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- créé une fois ; la suite passe par regler()
+  }, [])
+  useEffect(() => {
+    void portrait.current?.regler({ id, couleur: color, tenue: worn ? worn.split(',') : [], mood, parle: talks })
+  }, [id, color, worn, mood, talks])
+  // Une réaction à chaque rebond demandé par l'écran, et quand l'humeur change.
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current && (bounceKey === undefined || bounceKey === 0)) {
+      first.current = false
+      return
+    }
+    first.current = false
+    portrait.current?.reagir()
+  }, [bounceKey, mood])
+  return (
+    <span className={`plume3d ${ready ? 'ready' : ''}`}>
+      {children}
+      <canvas
+        ref={canvas}
+        aria-hidden="true"
+        style={{ width: `${CADRE.l * 100}%`, height: `${CADRE.h * 100}%`, left: `${(1 - CADRE.l) * 50}%`, bottom: `${-(CADRE.bas - 0.05) * 100}%` }}
+      />
+    </span>
+  )
+}
