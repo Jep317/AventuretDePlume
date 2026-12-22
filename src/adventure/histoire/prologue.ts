@@ -138,9 +138,9 @@ export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; dit: { qui: strin
     dit: { qui: 'plume', texte: 'Une lettre est tombée par ici… Elle est peut-être coincée quelque part.', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'V14a' },
   },
   // Cinq lettres remises : il faut le dire à Barnabé (une fois, à la prochaine arrivée hors de la poste).
-  ...DEHORS.map((lieu) => ({ lieu, si: CINQ_REMISES, dit: { qui: 'plume', texte: 'Cinq lettres remises ! Allons le dire à Barnabé, à la poste.', emotion: { nom: 'fierte', force: 2 }, consigne: true as const, cle: 'V18a' } })),
+  ...DEHORS.map((lieu) => ({ lieu, si: CINQ_REMISES, dit: { qui: 'plume', texte: 'Cinq lettres remises ! Allons le dire à Barnabé, à la poste.', emotion: { nom: 'fierte' as const, force: 2 as const }, consigne: true as const, cle: 'V18a' } })),
   // Une lettre pour quelqu'un d'ici (sans dire qui : l'enfant lit le nom sur l'enveloppe).
-  ...([['village.boulangerie', 'lettre-recette'], ['port.bout-du-quai', 'lettre.l8'], ['village.poste', 'lettre.l7']] as const).map(([lieu, l]) => ({ lieu, si: { possede: l }, dit: { qui: 'plume', texte: 'J’ai une lettre pour quelqu’un, ici !', emotion: { nom: 'determination', force: 1 }, consigne: true as const, cle: `V5b.${lieu}` } })),
+  ...([['village.boulangerie', 'lettre-recette'], ['port.bout-du-quai', 'lettre.l8'], ['village.poste', 'lettre.l7']] as const).map(([lieu, l]) => ({ lieu, si: { possede: l }, dit: { qui: 'plume', texte: 'J’ai une lettre pour quelqu’un, ici !', emotion: { nom: 'determination' as const, force: 1 as const }, consigne: true as const, cle: `V5b.${lieu}` } })),
 ]
 
 /**
@@ -148,7 +148,7 @@ export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; dit: { qui: strin
  * l'enfant peut toucher (dans un des `lieux`, ou partout). Elles ne désignent rien. Validées par Jérémie le 21/12
  * (« garde oui », « rajoute tous ces indices oraux »), à relire en jeu.
  */
-export interface Relance { lieux?: string[]; si: Condition; apres: number; dit: { qui: string; texte: string; cle: string }; survol?: boolean }
+export interface Relance { lieux?: string[]; si: Condition; apres: number; dit: { qui: string; texte: string; cle: string; emotion?: Emotion }; survol?: boolean }
 export const RELANCES_PROLOGUE: Relance[] = [
   // Comment remettre une lettre : dès que la sacoche en tient une.
   { si: { un: LETTRES_DU_PROLOGUE.map((l) => ({ possede: l })) }, apres: 0, dit: { qui: 'plume', texte: 'Je range les lettres dans ma sacoche. Touche une lettre, puis touche à qui la donner.', emotion: { nom: 'calme', force: 1 }, cle: 'V2a' } },

@@ -2052,34 +2052,44 @@
   "qui": "augustin",
   "texte": "Lino !",
   "fichier": "d4ae6b62.mp3",
-  "sim": 1.0,
-  "entendu": "Lino.",
-  "duree": 2.44,
-  "exag": 0.6,
-  "cfg": 0.45,
-  "emotion": null
+  "sim": 0.0,
+  "entendu": "Dino",
+  "duree": 1.36,
+  "exag": 0.63,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "colere",
+   "force": 1,
+   "nuance": "gronde pour rire"
+  }
  },
  "d06ba206": {
   "qui": "lino",
   "texte": "On peut sauter dessus ?",
   "fichier": "d06ba206.mp3",
-  "sim": 1.0,
-  "entendu": "On peut sauter dessus.",
-  "duree": 2.68,
-  "exag": 0.75,
-  "cfg": 0.35,
-  "emotion": null
+  "sim": 0.8,
+  "entendu": "On peut sauter dessus.  Mat 2A",
+  "duree": 3.92,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  }
  },
  "c04ad1ed": {
   "qui": "lola",
   "texte": "Hourra !",
   "fichier": "c04ad1ed.mp3",
   "sim": 0.0,
-  "entendu": "Ouh, ha !",
-  "duree": 1.9,
-  "exag": 0.75,
-  "cfg": 0.35,
-  "emotion": null
+  "entendu": "OUHA",
+  "duree": 0.86,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  }
  },
  "31e5e28a": {
   "qui": "moka",
@@ -2097,8 +2107,8 @@
   "texte": "Pas de corde ? On a des lianes !",
   "fichier": "33a35ff3.mp3",
   "sim": 0.71,
-  "entendu": "Pas de code, on a des niens.",
-  "duree": 4.04,
+  "entendu": "Pas de cordes. On a des viens.",
+  "duree": 3.16,
   "exag": 0.8,
   "cfg": 0.3,
   "emotion": null
@@ -2129,9 +2139,9 @@
   "qui": "noisette",
   "texte": "Il flotte ! On l’essaie ?",
   "fichier": "bb04359d.mp3",
-  "sim": 0.29,
-  "entendu": "et j'crois qu'on l'essaye  et zoong",
-  "duree": 3.24,
+  "sim": 0.8,
+  "entendu": "Il flotte, on l'essaye ?",
+  "duree": 2.68,
   "exag": 0.8,
   "cfg": 0.3,
   "emotion": null
@@ -2164,10 +2174,13 @@
   "fichier": "c49ae3ca.mp3",
   "sim": 1.0,
   "entendu": "Allons voir le pont.",
-  "duree": 1.32,
-  "exag": 0.6,
-  "cfg": 0.4,
-  "emotion": null
+  "duree": 1.24,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
  },
  "68c8498e": {
   "qui": "plume",
@@ -2175,32 +2188,41 @@
   "fichier": "68c8498e.mp3",
   "sim": 1.0,
   "entendu": "Je prends une planche.",
-  "duree": 1.48,
-  "exag": 0.6,
-  "cfg": 0.4,
-  "emotion": null
+  "duree": 1.44,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
  },
  "c578445a": {
   "qui": "plume",
   "texte": "La place du village ! Relis le mot de Margot : où faut-il chercher ?",
   "fichier": "c578445a.mp3",
-  "sim": 0.92,
-  "entendu": "La place du village. Relis le mot de Margot, ou faut-tu chercher ?",
-  "duree": 4.6,
-  "exag": 0.6,
-  "cfg": 0.4,
-  "emotion": null
+  "sim": 1.0,
+  "entendu": "La place du village. Relis le mot de Margot, ou faut-il chercher ?",
+  "duree": 4.76,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
  },
  "51e12de0": {
   "qui": "plume",
   "texte": "Lis les noms sur les boîtes, et mets chaque lettre dans la bonne.",
   "fichier": "51e12de0.mp3",
-  "sim": 1.0,
-  "entendu": "Lis les noms sur les boîtes et mets chaque lettre dans la bonne.",
-  "duree": 4.28,
-  "exag": 0.6,
-  "cfg": 0.4,
-  "emotion": null
+  "sim": 0.92,
+  "entendu": "Lis les noms sur les boîtes et mets chaque yâtre dans la bonne.",
+  "duree": 4.04,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
  },
  "042e898d": {
   "qui": "barnabe",
@@ -2223,5 +2245,208 @@
   "exag": 0.4,
   "cfg": 0.5,
   "emotion": null
+ },
+ "ac993590": {
+  "qui": "barnabe",
+  "texte": "Alors, ta tournée est finie ?",
+  "fichier": "ac993590.mp3",
+  "sim": 1.0,
+  "entendu": "Alors, ta tournée est finie ?",
+  "duree": 2.04,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "bourru"
+  }
+ },
+ "5327ab20": {
+  "qui": "plume",
+  "texte": "Il en reste encore à trouver…",
+  "fichier": "5327ab20.mp3",
+  "sim": 1.0,
+  "entendu": "Il en reste encore à trouver.",
+  "duree": 2.28,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "6e6d6565": {
+  "qui": "barnabe",
+  "texte": "Plume… Ouvre le tiroir du casier, s’il te plaît.",
+  "fichier": "6e6d6565.mp3",
+  "sim": 1.0,
+  "entendu": "Plume, ouvre le tiroir du casier s'il te plaît.",
+  "duree": 3.0,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "bourru, demande un service"
+  }
+ },
+ "2c179d8f": {
+  "qui": "barnabe",
+  "texte": "Je l’ai portée quarante ans. Sous le vent, sous la pluie… pour chaque lettre.",
+  "fichier": "2c179d8f.mp3",
+  "sim": 0.93,
+  "entendu": "Je l'ai porté quarante ans, sous le vent, sous la pluie, pour chaque lettre.",
+  "duree": 4.36,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2,
+   "nuance": "nostalgique, à mi-voix"
+  }
+ },
+ "8f47c5b3": {
+  "qui": "barnabe",
+  "texte": "Avec ma jambe, je ne peux plus faire la tournée. Toi, tu l’as faite comme une vraie factrice. Hmpf. Elle est à toi.",
+  "fichier": "8f47c5b3.mp3",
+  "sim": 0.88,
+  "entendu": "Avec ma jambe, je ne peux plus faire la tournée.  Toi, tu l'as fait comme une vraie sectrice.  Humph.  Elle est à toi.",
+  "duree": 5.76,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "bourru, ému, cache son émotion"
+  }
+ },
+ "fac826ad": {
+  "qui": "plume",
+  "texte": "Merci, Barnabé. J’en prendrai soin.",
+  "fichier": "fac826ad.mp3",
+  "sim": 1.0,
+  "entendu": "Merci Barnabé. J'en prendrai soin.",
+  "duree": 3.72,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2,
+   "nuance": "émue"
+  }
+ },
+ "8248e570": {
+  "qui": "plume",
+  "texte": "Margot a dit : il y en a une qui file vers le port !",
+  "fichier": "8248e570.mp3",
+  "sim": 1.0,
+  "entendu": "Margot a dit, il y en a une qui file vers le port.",
+  "duree": 4.64,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "3697c807": {
+  "qui": "rosalie",
+  "texte": "Le vent a posé quelque chose sur ma fenêtre !",
+  "fichier": "3697c807.mp3",
+  "sim": 1.0,
+  "entendu": "Le vent a posé quelque chose sur ma fenêtre.",
+  "duree": 2.98,
+  "exag": 0.83,
+  "cfg": 0.38,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "appelle depuis sa fenêtre"
+  }
+ },
+ "c7d8c706": {
+  "qui": "plume",
+  "texte": "Quelque chose bouge, là-haut, avec le vent…",
+  "fichier": "c7d8c706.mp3",
+  "sim": 1.0,
+  "entendu": "Quelque chose bouge là-haut avec le vent.",
+  "duree": 3.28,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4e1e6fc5": {
+  "qui": "plume",
+  "texte": "Une lettre est tombée par ici… Elle est peut-être coincée quelque part.",
+  "fichier": "4e1e6fc5.mp3",
+  "sim": 0.96,
+  "entendu": "Une lettre tombée par ici. Elle est peut-être coincée quelque part.",
+  "duree": 4.04,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e2be6930": {
+  "qui": "plume",
+  "texte": "Cinq lettres remises ! Allons le dire à Barnabé, à la poste.",
+  "fichier": "e2be6930.mp3",
+  "sim": 1.0,
+  "entendu": "Cinq lettres remises. Allons-le dire à Barnabé à la poste.",
+  "duree": 3.96,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "9b9fbd44": {
+  "qui": "plume",
+  "texte": "J’ai une lettre pour quelqu’un, ici !",
+  "fichier": "9b9fbd44.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai une lettre pour quelqu'un, ici.",
+  "duree": 2.2,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "5b05d270": {
+  "qui": "plume",
+  "texte": "Je range les lettres dans ma sacoche. Touche une lettre, puis touche à qui la donner.",
+  "fichier": "5b05d270.mp3",
+  "sim": 0.85,
+  "entendu": "Je range les lettres dans ma sacoche, touche une lettre, puis touche à qui l'a donnée.",
+  "duree": 4.52,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "745d4e15": {
+  "qui": "margot",
+  "texte": "Elle est cachée entre deux choses en bois, bien rangées !",
+  "fichier": "745d4e15.mp3",
+  "sim": 0.91,
+  "entendu": "Elle est cachée entre deux choses en bois, bien rangées, entre eux...",
+  "duree": 4.12,
+  "exag": 0.71,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "malice",
+   "force": 1,
+   "nuance": "passe en volant, donne un indice"
+  }
  }
 }

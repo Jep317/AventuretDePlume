@@ -35,7 +35,10 @@ for i, l in enumerate(lignes):
     best = None; t0 = time.time()
     for essai in range(int(os.environ.get('ESSAIS', '3'))):
         torch.manual_seed(1000 + essai * 7 + i + passe * 5000)
-        wav = tts.generate(pourtts(texte), language_id='fr', audio_prompt_path=next(p for p in (f'{REF}/{qui}.wav', f'{REF}/{qui}.flac') if os.path.exists(p)), exaggeration=ex, cfg_weight=cfg)
+        try:
+            wav = tts.generate(pourtts(texte), language_id='fr', audio_prompt_path=next(p for p in (f'{REF}/{qui}.wav', f'{REF}/{qui}.flac') if os.path.exists(p)), exaggeration=ex, cfg_weight=cfg)
+        except (IndexError, RuntimeError) as err:  # rare : la génération déborde ; on tente un autre tirage
+            print(f'  essai {essai} raté : {err}', flush=True); continue
         a = ta.functional.resample(wav, tts.sr, 16000).squeeze().numpy().astype(np.float32)
         segs, _ = asr.transcribe(a, language='fr', beam_size=3)
         lu = ' '.join(s.text for s in segs)
@@ -43,6 +46,8 @@ for i, l in enumerate(lignes):
         dur = wav.shape[-1] / tts.sr
         if not best or sim > best[0]: best = (sim, wav, lu, dur)
         if sim >= 0.85: break
+    if not best:
+        print(f'{i+1}/{len(lignes)} {qui} ÉCHEC | {texte}', flush=True); continue
     sim, wav, lu, dur = best
     if passe and sim <= deja.get('sim', 0):
         print(f'{i+1}/{len(lignes)} {qui} garde l’ancienne ({deja["sim"]} >= {sim:.2f}) | {texte}', flush=True); continue
