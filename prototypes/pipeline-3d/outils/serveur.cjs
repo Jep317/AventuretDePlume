@@ -45,6 +45,7 @@ function servir(racine, { debit = 0, cache = true } = {}) {
   const gz = new Map()   // chemin → { mtime, corps } : on ne compresse qu'une fois
   const repondre = (ailleurs) => (q, r) => {
     const chemin = decodeURIComponent(new URL(q.url, 'http://x').pathname)
+    if (chemin === '/favicon.ico') { r.writeHead(204); return r.end() }   // demandée par le navigateur, pas par la page
     let f = path.join(racine, chemin)
     // Une page construite seule (dist-…) n'a pas le vestiaire à côté d'elle : on le prend dans le lien.
     if (chemin.startsWith('/vestiaire/') && !fs.existsSync(f) && fs.existsSync(path.join(LIEN, chemin))) { f = path.join(LIEN, chemin); if (!f.startsWith(LIEN)) f = racine }

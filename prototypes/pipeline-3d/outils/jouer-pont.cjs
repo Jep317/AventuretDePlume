@@ -56,6 +56,7 @@ fs.mkdirSync(dossier, { recursive: true })
   // Servie comme sur le lien : depuis un fichier, la page ne peut pas lire l'index du vestiaire (la casquette).
   const srv = require('./serveur.cjs').servir(path.resolve(__dirname, '../dist-pont'))
   p.on('pageerror', (e) => fautes.push(String(e)))
+  p.on('response', (r) => { if (r.status() >= 400) fautes.push(`${r.status()} ${r.url()}`) })
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
   const voieDemandee = val('--voie', 'A')
   if (voieDemandee.startsWith('TR')) poserLeTrain('dist-pont')

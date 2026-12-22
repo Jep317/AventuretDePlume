@@ -6,8 +6,9 @@
 // Usage dans un robot :  const { toucherLesFarces } = require('./farces-robot.cjs')
 //                        bilan.push(await toucherLesFarces(p, 'tournee', { mobile, capture, minimum: 3, lieu: 'rue' }))
 async function toucherLesFarces(p, api, { mobile = false, capture = null, minimum = 1, lieu = '', attente = 250 } = {}) {
-  // Une relance peut être en train de se dire (les farces attendent la fin d'une réplique) : on la laisse finir.
-  const ouvertes = async () => { for (let i = 0; i < 80 && (await p.evaluate((a) => window[a].farces().ouvertes, api)) === false; i++) await p.waitForTimeout(250) }
+  // Une relance peut être en train de se dire (les farces attendent la fin d'une réplique) : on la laisse finir (longtemps sur une
+  // machine chargée : le temps du jeu y passe plus lentement).
+  const ouvertes = async () => { for (let i = 0; i < 320 && (await p.evaluate((a) => window[a].farces().ouvertes, api)) === false; i++) await p.waitForTimeout(250) }
   await ouvertes()
   const f0 = await p.evaluate((a) => window[a].farces(), api)
   if (f0.ouvertes === false) throw new Error(`${lieu} : les farces sont fermées (une réplique, un défi, le noir ?)`)
@@ -16,10 +17,17 @@ async function toucherLesFarces(p, api, { mobile = false, capture = null, minimu
   for (const nom of f0.noms) {
     const o = await p.evaluate(([a, x]) => window[a].ouFarce(x), [api, nom])
     if (!o) continue
+    // Sous un bouton de la page (« Prendre le petit train ») : l'enfant ne la voit pas non plus.
+    if (await p.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('button'), o)) continue
     await ouvertes()   // une relance a pu commencer depuis la farce d'avant : elle ferme les farces, donc le survol
     if (!mobile) {
-      await p.mouse.move(o.x, o.y)
-      await p.waitForTimeout(80)
+      // Machine chargée : une relance peut commencer entre deux images et fermer les farces ; on repose alors la souris.
+      for (let i = 0; i < 4; i++) {
+        await p.mouse.move(o.x + (i % 2), o.y)
+        await p.waitForTimeout(80)
+        if ((await p.evaluate(() => document.querySelector('#vue').style.cursor)) === 'pointer') break
+        await p.waitForTimeout(300); await ouvertes()
+      }
       if ((await p.evaluate(() => document.querySelector('#vue').style.cursor)) !== 'pointer') throw new Error(`${lieu} : le survol de la farce « ${nom} » ne l'éclaire pas`)
       await p.mouse.click(o.x, o.y)
     } else await p.touchscreen.tap(o.x, o.y)
