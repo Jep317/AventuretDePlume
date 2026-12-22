@@ -104,6 +104,9 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   await capture('t1-apres-lecture')
   // T2 : la place ; la fontaine d'abord (rien), puis le banc.
   await toucher('village.place')
+  // La lettre du rebord de la boulangerie se voit de la place (Jérémie, 22/12) : posée sur la façade, dans l'écran.
+  const rebord = (await p.evaluate(() => window.tournee.lettreRebord())).find((x) => x.ou === 'place')
+  verif(rebord && rebord.vu && rebord.dedans, `T2 : la lettre du rebord ne se voit pas de la place (${JSON.stringify(rebord)})`)
   e = await toucher('jouer:lettre-sous-le-banc:fontaine', 't2-fontaine')
   verif(!e.sacoche.includes('lettre.l4'), 'T2 : la fontaine a donné une lettre')
   e = await toucher('jouer:lettre-sous-le-banc', 't2-banc')

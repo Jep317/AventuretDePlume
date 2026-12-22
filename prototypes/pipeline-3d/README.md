@@ -1133,6 +1133,11 @@ nom, comment remettre une lettre, et rien ne disait de retourner à la poste (ni
   (Jérémie : « choix clair écrit avec bouton »). « Pas encore » ressort par la porte, la question revient à la visite suivante.
 - **Propre à la scène** : la lettre du rebord agrandie (×2,2) qui frémit au vent (`venter`) ; noms des enveloppes l7,
   l8, recette dans `nom-sur-enveloppe` (P1).
+- **Un lieu vu d'un autre est souvent une autre copie** (22/12, « on ne voit toujours pas la lettre depuis la place ») :
+  la boulangerie vue de la place est la façade `facade.boulangerie` du décor de la place, pas le décor de la boulangerie.
+  Ce qui doit se voir de loin se pose aussi sur la copie (`lettre` dans place.decor.json, même id : LETTRES_VUES la
+  cache quand elle est trouvée). Une lettre à plat ne se voit que par la tranche : elle est debout contre la fenêtre.
+  Vérifier d'où on la voit vraiment (hook `tournee.lettreRebord()`, capture au format téléphone) : un réverbère la cachait.
 - Robots : jouer-tournee-lettres vérifie les indices dits, « pas encore » puis « oui » ; jouer-prologue clique « oui ».
 
 ## Ce qui est commun, ce qui est propre à un personnage
