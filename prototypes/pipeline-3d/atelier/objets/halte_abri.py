@@ -1,5 +1,5 @@
 # La halte de la rive est (lot RE) : l'abri au bout ouest du quai (repère : _halte.py). Quatre poteaux, un mur
-# de planches au fond (nord) et sur les côtés à mi-hauteur, un toit d'une seule pente qui descend vers le
+# de planches au fond (nord) et à mi-hauteur du côté ouest (l'est reste ouvert : on passe de la station au banc), un toit d'une seule pente qui descend vers le
 # fond, un banc dedans (place_banc, posé par le décor). Au-dessus de l'entrée, une planche vierge : l'étiquette
 # « nom » où le jeu écrira le nom de la halte (rien n'est peint ; le nom n'existe pas encore dans les fiches).
 # Origine : le milieu du bas de l'entrée, sur le plancher du quai ; l'entrée regarde +z (la voie).
@@ -20,9 +20,8 @@ def decrire():
     for i, (x, z, h) in enumerate(((-L, 0, HAV), (L, 0, HAV), (-L, -P, HAR), (L, -P, HAR))):
         o.forme(Bo(f'poteau{i}', None, V(x, h / 2, z), V(0.05, h / 2, 0.05), couleur=K['poteau']))
     o.forme(Bo('fond', None, V(0, HAR / 2 - 0.05, -P + 0.02), V(L, HAR / 2 - 0.05, 0.02), paint=lattes(K['planche'], K['joint'], 0, 0.15, part=0.1)))
-    for s in (-1, 1):
-        o.forme(Bo(f'cote{s}', None, V(s * L, 0.5, -P / 2), V(0.02, 0.5, P / 2), paint=lattes(K['planche'], K['joint'], 2, 0.15, part=0.1)))
-        o.forme(Bo(f'lisse{s}', None, V(s * L, 1.02, -P / 2), V(0.035, 0.035, P / 2 + 0.02), couleur=K['vert']))
+    o.forme(Bo('cote', None, V(-L, 0.5, -P / 2), V(0.02, 0.5, P / 2), paint=lattes(K['planche'], K['joint'], 2, 0.15, part=0.1)))
+    o.forme(Bo('lisse', None, V(-L, 1.02, -P / 2), V(0.035, 0.035, P / 2 + 0.02), couleur=K['vert']))
     a = np.arctan2(HAV - HAR, P)
     def tuiles(Q):
         col = np.tile(K['toit'], (len(Q), 1))

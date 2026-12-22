@@ -2326,7 +2326,7 @@ async function temps(n: number, m: Moment, montre: string): Promise<void> {
   if (m.id === 'fin-du-prologue' && montre.includes('tête')) {
     // Plume s'approche et se penche ; il lui pose la casquette sur la tête ; elle la porte.
     const b = decor!.gens.get('barnabe')!
-    await allerVers(n, { vers: '', objets: ['perso:barnabe'] }, 0.6)
+    await allerPresDeBarnabe(n, 0.75)
     viePlume.tenir('pencher', 0.55)
     await attendre(0.6)
     encore(n)
@@ -2419,6 +2419,16 @@ function poussiere(p: Vector3): void {
     R.monde.add(m)
   }
 }
+/** Devant Barnabé, à `recul` de lui, du côté de la salle : droit depuis le tiroir, elle restait DANS le casier toute la
+ *  scène de la casquette (sonde, 22/12 : 11 cm). */
+async function allerPresDeBarnabe(n: number, recul: number): Promise<void> {
+  const salle = new Vector3(ici.plume[0], 0, ici.plume[1] + 0.12), b = corpsDe('barnabe')!
+  const but = devant(b, recul, salle)!
+  await sautiller(jalonner([plume.racine.position.clone().setY(0), ...(plume.racine.position.distanceTo(but) > 0.4 ? [salle] : []), but], 0.36))
+  encore(n)
+  const c = b.racine.getWorldPosition(new Vector3())
+  lacet = Math.atan2(c.x - but.x, c.z - but.z)
+}
 /** Le tiroir touché : Plume l'ouvre, en sort la casquette, l'apporte à Barnabé, qui la prend. */
 async function casquetteDuTiroir(n: number, t: Touchable): Promise<void> {
   const b = decor!.gens.get('barnabe')!
@@ -2428,7 +2438,7 @@ async function casquetteDuTiroir(n: number, t: Touchable): Promise<void> {
   // On s'approche du casier, de côté : le tiroir, Plume et Barnabé ensemble.
   const c = tiroir!.localToWorld(new Vector3(-0.15, 0.15, 0.35)), oeil = tiroir!.localToWorld(new Vector3(-0.75, 0.8, 1.55))
   void cam.aller([oeil.x, oeil.y, oeil.z, c.x, c.y, c.z], 1.0)
-  const but = tiroir!.localToWorld(new Vector3(0.3, 0, 0.2)).setY(0)
+  const but = tiroir!.localToWorld(new Vector3(0.38, 0, 0.3)).setY(0)
   void t
   await sautiller(jalonner([plume.racine.position.clone().setY(0), but], 0.36))
   encore(n)
@@ -2454,7 +2464,7 @@ async function casquetteDuTiroir(n: number, t: Touchable): Promise<void> {
   await capVers(dansLaMain(plume), 0.4)
   encore(n)
   tiroirOuvert = 0
-  await allerVers(n, { vers: '', objets: ['perso:barnabe'] }, 0.9)
+  await allerPresDeBarnabe(n, 0.9)
   encore(n)
   b.vie.tenir('montrerR', 0.55)
   await attendre(0.5)
