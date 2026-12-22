@@ -2957,3 +2957,16 @@ piloté par `montagne.html`. Seule : `#jour` pour le jour (sinon le soir), `#pau
 - Leçons : un nageur est presque tout sous l'eau, il faut le lever (0,17 m) pour qu'on voie le dos où l'on s'assoit ; pour
   suivre une course en gardant le beau fond, l'œil reste en aval et un peu devant, et ne dépasse pas les berges ; les boutons
   écrits se rangent côte à côte (`width: max-content`), sinon ils cachent la scène sur un téléphone couché.
+
+### Le héros réglable : une mascotte à la place de Plume (22/12)
+- `src/heros.ts` : dans les tableaux, 'plume' est un RÔLE. Scènes, places, gestes, moteur et robots continuent de dire
+  'plume' ; seul le modèle change, au chargement (`tableau.ts`) et à l'habillage (`rendu.ts`). Aucun tableau à réécrire.
+- `#heros=pistache` dans l'adresse (la page, ou une page qui l'enchaîne). Un nom inconnu : Plume. `jouer.html#tableau=tri&seulement&heros=pistache` :
+  ce tableau seul.
+- `npx tsx outils/mascottes.ts [dossier] [mascotte…]` écrit `mascottes/` à côté des pages (0,9 Mo par mascotte) ; seule celle
+  qui joue est lue. Il faut donc un serveur : `outils/jouer-tri.cjs --heros pistache` en ouvre un (`outils/serveur.cjs`, repris de 7cwn6u).
+- `HEROS=pistache npx tsx outils/controle.ts scene/tri.json` : le contrôle de peau avec la mascotte.
+- Les pièces taillées pour Plume se portent telles quelles sur une mascotte (`vaA`) : la sacoche tombe bien sur Pistache.
+- *Essayé* : Pistache au tri seulement. Mêmes défauts que Plume au contrôle et à la sonde, aucun de plus.
+- *Reste* : le nom écrit à l'écran (`NOM_HEROS`) à mettre dans les autres pages au fur et à mesure ; la voix et les répliques
+  sont encore celles de Plume (elles la nomment et l'accordent au féminin) ; la page embarque toujours le modèle de Plume.

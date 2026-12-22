@@ -87,7 +87,7 @@ function ecran(titre: string | null, quitter = false): void {
     const p = document.createElement('div')
     p.className = 'fin'
     const ile = document.createElement('button'); ile.textContent = "🏝️ Retour à l'île"; ile.onclick = () => location.assign(MAISON)
-    const encore = document.createElement('button'); encore.textContent = '↻ Rejouer'; encore.className = 'clair'; encore.onclick = () => { liste = [...TABLEAUX]; rang = 0; ecran('Les aventures de Plume'); charger(0) }
+    const encore = document.createElement('button'); encore.textContent = '↻ Rejouer'; encore.className = 'clair'; encore.onclick = () => { if (!params.has('seulement')) liste = [...TABLEAUX]; rang = 0; ecran('Les aventures de Plume'); charger(0) }
     p.append(ile, encore)
     $('.boite').append(p)
   }
@@ -105,7 +105,7 @@ addEventListener('message', (e) => {
     b.textContent = liste[rang].bouton
   }
   if (m.fin) {
-    if (rang + 1 >= liste.length) { const t = suite(liste[rang].page, m.suite); if (t) liste.push(t) }
+    if (rang + 1 >= liste.length && !params.has('seulement')) { const t = suite(liste[rang].page, m.suite); if (t) liste.push(t) }
     if (rang + 1 < liste.length) {
       charger(rang + 1)
       seul = !!liste[rang].enchaine
@@ -147,6 +147,8 @@ if (demande && !depart && demande !== 'arrivee' && ['rive-est', 'nuit', 'montagn
   depart = liste.length - 1
   if (demande === 'nuit') voieRiviere = Object.entries(VOIE_NUIT).find(([, v]) => v === params.get('voie'))?.[0] ?? 'augustin'
 }
+// `&seulement` : rien que ce tableau, puis « À suivre » (essayer une mascotte sur un tableau, src/heros.ts).
+if (params.has('seulement')) { liste = [liste[depart]]; depart = 0 }
 ecran(depart ? liste[depart].titre ?? null : 'Les aventures de Plume')
 charger(depart)
 

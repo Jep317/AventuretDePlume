@@ -9,6 +9,7 @@ import { solidesSous } from './solides'
 import { Group, Matrix3, Matrix4, Mesh, Quaternion, Vector3 } from 'three'
 import { chargeur } from './chargeur'
 import { remplacerArbre, varier } from './arbres'
+import { modeleDe, sourceDe } from './heros'
 import { Personnage, Piece, type Fiche, type FichePiece, type FicheVolume, type V3 } from './personnage'
 
 export interface FicheObjet {
@@ -182,10 +183,13 @@ export class Tableau {
       o.racine.updateMatrixWorld(true)
     }
     for (const d of def.personnages) {
-      const fiche = (await res.fiche(`${d.modele}/${d.modele}.json`)) as Fiche
-      const p = await Personnage.lire(await res.glb(`${d.modele}/${d.modele}.glb`), fiche)
+      const modele = modeleDe(d.modele), source = sourceDe(modele, res)      // la mascotte choisie joue le rôle de Plume (src/heros.ts)
+      const fiche = (await source.fiche(`${modele}/${modele}.json`)) as Fiche
+      const p = await Personnage.lire(await source.glb(`${modele}/${modele}.glb`), fiche)
       for (const nom of d.porte ?? []) p.porter(await Piece.lire(await res.glb(`${d.modele}/${nom}.glb`), (await res.fiche(`${d.modele}/${nom}.json`)) as FichePiece))
       T.persos.set(d.id, p)
+      p.racine.name = 'perso:' + d.modele         // le nom du rôle : cadrages, sonde, zones le cherchent, quelle que soit la mascotte
+      p.racine.userData.sonde = { nom: d.modele, genre: 'perso' }
       T.placer(d.id, 0)
     }
     // Ce que les queues évitent (Personnage.rangerQueue) : les solides des meubles et du décor, lus une fois montés,

@@ -10,6 +10,7 @@
 // Rien ici ne dépend d'un écran : le contrôle sans navigateur s'en sert aussi.
 import { AnimationClip, Bone, Group, Interpolant, Matrix4, Object3D, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three'
 import { chargeur } from './chargeur'
+import { vaA } from './heros'
 import { FROLEMENT, profondeur, type Morceau } from './solides'
 
 export type V3 = [number, number, number]
@@ -285,7 +286,7 @@ export class Personnage {
    */
   porter(piece: Piece): SkinnedMesh {
     const f = piece.fiche
-    if (f.pour !== this.id) throw new Error(`La pièce « ${f.id} » a été taillée pour ${f.pour}, pas pour ${this.id}.`)
+    if (!vaA(f.pour, this.id)) throw new Error(`La pièce « ${f.id} » a été taillée pour ${f.pour}, pas pour ${this.id}.`)
     if (this.pieces.has(f.id)) return this.pieces.get(f.id)!.peau
     piece.scene.updateMatrixWorld(true)
     let peau: SkinnedMesh | undefined

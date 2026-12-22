@@ -10,6 +10,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Tableau } from './tableau'
 import { voirPlume, type VuePlume } from './cadrage'
 import { sonder } from './sonde'
+import { imageDuHeros } from './heros'
 
 /** Les fichiers rangés dans la page (import.meta.glob ?inline) : un .glb ou un .png en data URL. */
 export const octets = (url: string): ArrayBuffer => {
@@ -89,7 +90,7 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
 
   async function habiller(T: Tableau, png: (chemin: string) => string): Promise<void> {
     for (const [id, p] of T.persos) {
-      p.peau.material = new MeshStandardMaterial({ map: await image(png(`${id}/${p.fiche.images['']}`)), roughness: 0.82 })
+      p.peau.material = new MeshStandardMaterial({ map: await image(imageDuHeros(p.fiche.id) ?? png(`${id}/${p.fiche.images['']}`)), roughness: 0.82 })
       p.peau.castShadow = p.peau.receiveShadow = true
       monde.add(p.racine)
     }
