@@ -8,7 +8,7 @@
 import { solidesSous } from './solides'
 import { Group, Matrix3, Matrix4, Mesh, Quaternion, Vector3 } from 'three'
 import { chargeur } from './chargeur'
-import { remplacerArbre } from './arbres'
+import { remplacerArbre, varier } from './arbres'
 import { Personnage, Piece, type Fiche, type FichePiece, type FicheVolume, type V3 } from './personnage'
 
 export interface FicheObjet {
@@ -166,6 +166,7 @@ export class Tableau {
       o.position.set(m.en[0], m.y ?? 0, m.en[1])
       o.racine.rotation.y = m.lacet ?? 0
       o.racine.updateMatrixWorld(true)
+      varier(o.racine)                        // deux arbres de la place ne sont pas pareils
       T.meubles.set(m.id, o)
     }
     for (const d of def.objets) {

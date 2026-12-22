@@ -16,6 +16,7 @@ async function toucherLesFarces(p, api, { mobile = false, capture = null, minimu
   for (const nom of f0.noms) {
     const o = await p.evaluate(([a, x]) => window[a].ouFarce(x), [api, nom])
     if (!o) continue
+    await ouvertes()   // une relance a pu commencer depuis la farce d'avant : elle ferme les farces, donc le survol
     if (!mobile) {
       await p.mouse.move(o.x, o.y)
       await p.waitForTimeout(80)

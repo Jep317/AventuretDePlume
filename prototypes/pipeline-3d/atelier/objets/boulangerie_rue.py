@@ -39,9 +39,6 @@ def decrire():
     for n, (x, lx, h, mur, toit, porte) in enumerate(maisons):
         maison(o, n, (x, 0.0, -0.9), lx, 0.9, h, K[mur], K[toit], 0.0, vitre=K['vitre'], porte=K[porte], cadre=K['cadre'], enterre=0.05, fenetre=0.085)
         o.forme(Bo(f'seuil{n}', None, V(x, 0.03, 0.08), V(0.32, 0.03, 0.08), couleur=K['pierre']))
-    # Au bout de la rue, à gauche, un arbre derrière un muret.
+    # Au bout de la rue, à gauche, un muret ; l'arbre derrière est planté par la page (PLANTES, src/arbres.ts).
     o.forme(Bo('muret', None, V(-6.2, 0.2, 2.2), V(1.4, 0.2, 0.12), couleur=K['pierre']))
-    o.forme(Cy('tronc', None, V(-6.6, 0, 1.6), V(-6.6, 1.6, 1.6), 0.09, 0.06, couleur=K['tronc'], cotes=8))
-    for i, (dx, dy, r, c) in enumerate(((0, 2.0, 0.7, 'feuille'), (-0.4, 1.7, 0.5, 'feuille2'), (0.4, 1.8, 0.5, 'feuille2'), (0.1, 2.5, 0.45, 'feuille2'))):
-        o.forme(E(f'feuillage{i}', None, V(-6.6 + dx, dy, 1.6), V(r, r * 0.85, r), couleur=K[c], maille=0.3))
     return o
