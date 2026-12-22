@@ -17,6 +17,8 @@ async function toucherLesFarces(p, api, { mobile = false, capture = null, minimu
   for (const nom of f0.noms) {
     const o = await p.evaluate(([a, x]) => window[a].ouFarce(x), [api, nom])
     if (!o) continue
+    // Sous un bouton de la page (« Prendre le petit train ») : l'enfant ne la voit pas non plus.
+    if (await p.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('button'), o)) continue
     await ouvertes()   // une relance a pu commencer depuis la farce d'avant : elle ferme les farces, donc le survol
     if (!mobile) {
       // Machine chargée : une relance peut commencer entre deux images et fermer les farces ; on repose alors la souris.

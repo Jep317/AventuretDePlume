@@ -24,7 +24,7 @@ fs.mkdirSync(dossier, { recursive: true })
   p.on('pageerror', (e) => fautes.push(String(e)))
   require('./serveur.cjs').surveiller(p, fautes)
   const lien = args.includes('--lien') ? require('./serveur.cjs').servir(path.resolve(__dirname, '../apercus/prologue')).serveur : null
-  const page = lien ? `http://127.0.0.1:${lien.address().port}/tournee.html` : 'file://' + path.resolve(__dirname, '../dist-tournee/tournee.html'), reste = `annexe=mot-doux&vite=${val('--vite', '6')}&muet&calme`
+  const page = lien ? `http://127.0.0.1:${lien.address().port}/tournee.html` : 'file://' + path.resolve(__dirname, '../dist-tournee/tournee.html'), reste = `annexe=mot-doux&repit=0&vite=${val('--vite', '6')}&muet&calme`
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.tournee.etat())
