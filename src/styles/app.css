@@ -2711,7 +2711,8 @@ button {
   left: 0;
   top: 0;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  align-items: center;
   gap: 34px;
   transform-origin: 0 0;
 }
@@ -2721,9 +2722,6 @@ button {
   margin: 0;
   padding: 0;
   overflow: visible;
-}
-.atlas .home-row {
-  order: -1;
 }
 .atlas .archipelago {
   align-items: flex-end;
@@ -2794,6 +2792,16 @@ button {
 .far .home-sign {
   z-index: 5;
   scale: calc(var(--loupe, 1) * 0.86);
+}
+/* Les noms se rangent dans la mer, de part et d'autre : l'île de Plume est juste sous les autres. */
+.far .map-inner:first-child .map-sign {
+  translate: calc(var(--loupe, 1) * -48px) calc(var(--loupe, 1) * -40px);
+}
+.far .map-inner:last-child .map-sign {
+  translate: calc(var(--loupe, 1) * 95px) calc(var(--loupe, 1) * -40px);
+}
+.far .home-row .home-sign {
+  translate: calc(var(--loupe, 1) * 95px) calc(var(--loupe, 1) * 52px);
 }
 .far .map-name {
   display: block;
