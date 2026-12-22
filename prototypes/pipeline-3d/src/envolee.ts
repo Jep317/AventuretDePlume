@@ -11,9 +11,10 @@
 import { Box3, BoxGeometry, CatmullRomCurve3, Matrix4, Mesh, MeshBasicMaterial, SphereGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
 import { equipementPorte } from './equipement-vol'
 import { AILES } from './heros'
+import { aPied, Marche } from './marche'
 import type { Personnage } from './personnage'
 import { solidesSous } from './solides'
-import { Sautiller, VIF, type FormeSaut, type ImageSaut, type Vivant } from './vie'
+import { VIF, type FormeSaut, type ImageSaut, type Vivant } from './vie'
 
 /** Ce qu'une page fait avancer : des petits sauts ou une envolée. `temps` : le temps du trajet (un coup d'ailes le presse). */
 export interface Trajet {
@@ -244,7 +245,8 @@ export function sEnvole(b: Personnage, vie: Vivant): boolean {
  * page dit si ce personnage vole ici (dehors, les ailes libres) ; `bas` : sans monter plus haut (en mètres), pour un cadre serré ; `#maniere=sauts` ou `#maniere=vrille` force, pour comparer.
  */
 export function enRoute(points: Vector3[], b: Personnage, vie: Vivant, o: { vole: boolean; f?: FormeSaut; pause?: number; maniere?: Maniere; bas?: number }): Trajet {
-  const sauts = () => noter(new Sautiller(points, o.f ?? VIF, o.pause ?? 0.03))
+  // Sans voler : les petits oiseaux sautillent, tous les autres marchent (src/marche.ts).
+  const sauts = () => noter(aPied(points, b, vie, o.f ?? VIF, o.pause ?? 0.03))
   if (!sEnvole(b, vie) || !o.vole || FORCE === 'sauts' || points.length < 2 || !b.racine.parent) return sauts()
   let long = 0
   for (let i = 1; i < points.length; i++) long += points[i].distanceTo(points[i - 1])
@@ -267,4 +269,4 @@ export function enRoute(points: Vector3[], b: Personnage, vie: Vivant, o: { vole
 /** Pour les robots : combien de trajets de chaque manière depuis l'ouverture de la page. */
 const compte: Record<string, number> = {}
 if (typeof window !== 'undefined') Object.assign(window, { envolees: compte, genes })
-function noter<T extends Trajet>(s: T): T { const m = s instanceof Envolee ? s.maniere : 'sauts'; compte[m] = (compte[m] ?? 0) + 1; return s }
+function noter<T extends Trajet>(s: T): T { const m = s instanceof Envolee ? s.maniere : s instanceof Marche ? 'marche' : 'sauts'; compte[m] = (compte[m] ?? 0) + 1; return s }

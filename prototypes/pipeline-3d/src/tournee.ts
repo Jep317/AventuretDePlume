@@ -111,6 +111,7 @@ import { obstaclesDes, Tableau, type DefTableau, type Ressources } from './table
 import { Personnage, Piece, type FichePiece } from './personnage'
 import { avance, enRoute, sEnvole, type Trajet } from './envolee'
 import { Sautiller, tourner, VIF, Vivant, vivre } from './vie'
+import { aPied } from './marche'
 import { monterVie, type VieDuVillage } from './place-vie'
 import { Masque } from './masque'
 import { farcesOuvertes, jouerSon, lireFarces, monterFarces, UTILES, type Farces } from './farces'
@@ -459,11 +460,11 @@ function rentrer(seul?: string): void {
   if (!seul) marches.clear()
 }
 /** Qui marche (en petits sauts), et où il se tourne à la fin. */
-const marches = new Map<string, { s: Sautiller; t: number; lacet: number; tenir: () => void }>()
+const marches = new Map<string, { s: Trajet; t: number; lacet: number; tenir: () => void }>()
 const faireMarcher = (id: string, points: Vector3[], l: number) => new Promise<void>((tenir) => {
-  const b = decor?.gens.get(id)?.b
-  if (!b) return tenir()
-  marches.set(id, { s: new Sautiller(jalonner([b.racine.position.clone(), ...points], 0.4), VIF, 0.03), t: 0, lacet: l, tenir })
+  const g = decor?.gens.get(id), b = g?.b
+  if (!g || !b) return tenir()
+  marches.set(id, { s: aPied(jalonner([b.racine.position.clone(), ...points], 0.4), b, g.vie), t: 0, lacet: l, tenir })
 })
 /** Avance la marche de `id` ; rend son accroupi. */
 function marcher(id: string, b: Personnage, dt: number): number {
