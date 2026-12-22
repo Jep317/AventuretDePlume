@@ -7,6 +7,7 @@
 // écran : le contrôle sans navigateur monte le même tableau.
 import { Group, Matrix3, Matrix4, Mesh, Quaternion, Vector3 } from 'three'
 import { chargeur } from './chargeur'
+import { remplacerArbre } from './arbres'
 import { Personnage, Piece, type Fiche, type FichePiece, type FicheVolume, type V3 } from './personnage'
 
 export interface FicheObjet {
@@ -152,7 +153,8 @@ export class Tableau {
       let modele: Group | undefined
       if (!sansImage) {
         modele = (await chargeur().parseAsync(await res.glb(`objets/${nom}.glb`), '')).scene
-        modele.traverse((o) => { if ((o as Mesh).isMesh) T.peaux.push({ id, fiche, mesh: o as Mesh }) })
+        remplacerArbre(modele, nom)           // les arbres de l'île : fabriqués par la page (src/arbres.ts)
+        modele.traverse((o) => { if ((o as Mesh).isMesh && !o.userData.arbre) T.peaux.push({ id, fiche, mesh: o as Mesh }) })
       }
       return new Objet(id, fiche, meuble, echelle, modele)
     }

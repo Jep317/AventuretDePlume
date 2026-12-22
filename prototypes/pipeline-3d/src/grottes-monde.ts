@@ -6,6 +6,7 @@
 //     (`derouler(k)`, 0 : absente, 1 : posée jusqu'à la sortie) et la tache violette près de la sortie (`tache`) ; le
 //     jour de la sortie du haut, quelques cristaux tout au fond de la galerie de droite.
 // Chaque lieu est un groupe : la page montre l'un ou l'autre (`entrer`), avec sa lumière.
+import { varier } from './arbres'
 import { CanvasTexture, CircleGeometry, SRGBColorSpace, Color, ConeGeometry, DodecahedronGeometry, CylinderGeometry, Fog, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, SphereGeometry, TorusGeometry, Vector3, type Object3D } from 'three'
 import { Eau } from './eau'
 import { lireFarces, monterFarces, type Farces } from './farces'
@@ -88,6 +89,7 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
       c.position.set(x, hauteur(x, z) - 0.05, z)
       c.rotation.y = i * 2.4
       c.scale.setScalar(e0 + ((i * 37) % 10) / 10 * (e1 - e0))
+      varier(c)
       arbres.add(c)
     })
   }

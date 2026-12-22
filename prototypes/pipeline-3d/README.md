@@ -2168,6 +2168,22 @@ dort. Les grottes sont de la tranche 3 : l'état est fabriqué avec l'histoire e
   chargement de la page (22,5 Mo, lent dans le conteneur).
 - Répliques NR1-NR6 et mots des aides des dessins : PROPOSÉS (TM), à relire en jeu. Dessins : à valider par Jérémie.
 
+### Les arbres : quatre styles à l'essai (22/12, ESSAI, rien n'est repeint)
+
+Jérémie (22/12 0 h 52) : « propose une amélioration graphique pour les arbres ou plusieurs choix ». `src/arbres.ts` fabrique
+les arbres **dans la page** (zéro modèle, zéro image) : quatre essences (feuillu, sapin, saule, bouleau) × quatre styles
+(`grappes` : feuillage en grappes au bout de branches visibles ; `noueux` : troncs tordus à racines, branches qui
+fourchent, plateaux de feuillage, sapins en étoiles qui retombent ; `pinceau` : grosses masses douces, fort dégradé,
+chaque arbre sa teinte ; `facettes` : formes taillées, sapins à étages dentelés). Communs à tous : couleurs de la palette
+(`ton`), **fausse ombre peinte aux sommets** (dessous et cœur plus sombres, dessus et bord plus clairs : le volume sans
+texture), **vent dans le dessin** (`ventArbres(t, force)` : balancement qui croît avec la hauteur, rafales qui passent
+d'ouest en est, frisson des feuilles ; force 3 = tempête), 4 variantes par essence en InstancedMesh, `foret(style,
+[essence, x, z, échelle][], hauteur)`. Page d'essai : `arbres.html` (décor du pont, `monterRiviere` expose maintenant
+`arbres` : le groupe des copies et leurs places). Poids par arbre (triangles) : aujourd'hui sapin 136, feuillu 2432,
+bouleau 896, saule 2968 ; A 114/825/979/1225 ; B 524/1023/1014/1100 ; C 552/595/939/1748 ; D 150/455/659/832. Les
+feuillus sont plus légers qu'aujourd'hui, les sapins de B et C plus lourds (×4 : la scène du pont passe de 210 000 à
+~295 000 triangles). *À décider par Jérémie* ; ensuite seulement, remplacer arbre_sapin / village_arbre / hutte_saule /
+hutte_bouleau dans les lieux (un commit par lieu), et décider si le lointain (`bosquet`) suit.
 ### Réunion de la rive est et de la nuit de tempête dans le lien ★ (lot TR, 22/12)
 - Réunis sur s0jsw5 99bcc5f : JR (rive est), JE (bateau), JD (grottes), JC (radeau), la charte des matières (7cyfpv, version 3 des grottes), TG (Gisèle, Chevrette, Anatole), TJ (nuit) et TJ-R (matin). Conflits : le carnet (tout gardé), `src/pont.ts` (`#corde` / `#sans-corde` puis `#apres-tempete`, les deux gardés), `outils/jouer-pont.cjs` (voies C, CL, TS, TP), `apercus/ponton.html` (reconstruit).
 - La suite du lien ★ dépend de la partie : `signalerFin(suite)` (src/enchaine.ts) dit comment le tableau a fini, et `jouer.html` choisit le suivant (`suite()` dans src/jouer.ts). Le pont dit par où Plume traverse (`arrivee` pont, passerelle ou radeau), la voie de la rivière et le vieux plan → `rive-est.html#arrivee=…` ; la rive est, au soir du baromètre → `nuit.html#voie=A|B|passe|aucune` ; la nuit, si Augustin et Firmin ont veillé ensemble et que la dispute est encore ouverte → `pont.html#apres-tempete[=plan]`, puis « À suivre ». Les grottes et le bateau finissent à la rive est (`#tableau=grottes-jeu`, `#tableau=bateau` : le pont n'y mène pas encore). La nuit enchaînée part au toucher du gros bouton de `jouer.html` (`depart()`), sans son propre bouton.
@@ -2414,3 +2430,13 @@ dès que son modèle a le geste. Règles : rare (pas avant 25 s, puis toutes les
 parle (`vivre()` tient `retenu`), jamais quand la page tient le personnage (`libre`, une pose tenue, un geste en
 cours), jamais si la page le veut immobile (répertoire vide). `vie.jouerGag(nom)` le force pour un essai.
 Leçon : un gag de caractère se fait sans les bras ; ce sont la tête, les paupières et le rythme qui font rire.
+
+
+**Choix de Jérémie (22/12 1 h 24) : « B noueux. Merge ça ».** Le style `noueux` est celui de toute l'île
+(`STYLE` dans `src/arbres.ts`). `Tableau.monter` passe chaque modèle chargé à `remplacerArbre(modele, nom)` : arbre_sapin,
+hutte_sapin, village_arbre, hutte_saule, hutte_bouleau et lisiere_chene sont vidés et reçoivent l'arbre fabriqué, à la
+hauteur du modèle d'origine (ils ne passent plus par les peaux de `habiller`). Les forêts des pages (`planter` de
+riviere-, grottes-, littoral-, halte-monde) appellent `varier(copie)` : une des quatre variantes, tirée de la place.
+*Gardé* : `rue_tilleul` (sa fourche porte la lettre, son banc), les jeunes arbres de `details.ts`, le lointain `bosquet`.
+La page d'essai `arbres.html` n'a plus d'« Aujourd'hui » réel (les modèles y sont remplacés aussi). Changer de style
+= changer `STYLE`.

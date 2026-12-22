@@ -2,6 +2,7 @@
 // (pont.ts, lot PF) : le terrain de près et au loin, la mer, la rivière qui coule (rapides, écume derrière les piles),
 // les rochers, les arbres (copies des modèles du décor), les forêts lointaines, la lanterne du Grand Sapin, et le
 // petit train qui s'arrête avant le pont cassé ou le traverse réparé. Sorti de riviere.ts au deuxième usage (21/12).
+import { varier } from './arbres'
 import { CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, Vector3, type Object3D } from 'three'
 import { Eau, coulerTout } from './eau'
 import { Lueur } from './lueur'
@@ -28,6 +29,9 @@ export interface MondeRiviere {
   pietons: boolean
   /** Les deux poutres qu'on tire : de combien elles ont glissé le long de leur axe (m ; + vers l'eau, - vers la berge). */
   poutres: { augustin: number; firmin: number }
+  /** Les arbres proches (copies des modèles) et leurs places [x, z, échelle] : la page d'essai des arbres (arbres.html)
+   *  les cache et plante d'autres arbres aux mêmes places. */
+  arbres: { groupe: Group; sapins: [number, number, number][]; feuillus: [number, number, number][] }
 }
 
 /** Monte le monde de la rive ouest autour des meubles du décor (`M` : un meuble par son id). */
@@ -78,13 +82,16 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
   /** Les arbres proches : copies des deux modèles du décor, posées sur le terrain. */
   const arbres = new Group()
   R.monde.add(arbres)
+  const places = { sapins: [] as [number, number, number][], feuillus: [] as [number, number, number][] }
   function planter(modele: Object3D, liste: [number, number][], e0: number, e1: number): void {
     liste.forEach(([x, z], i) => {
       const c = modele.clone()
       c.position.set(x, hauteur(x, z) - 0.05, z)
       c.rotation.y = i * 2.4
       c.scale.setScalar(e0 + ((i * 37) % 10) / 10 * (e1 - e0))
+      varier(c)
       arbres.add(c)
+      places[modele === M('modele.sapin').racine ? 'sapins' : 'feuillus'].push([x, z, c.scale.x])
     })
   }
   const libre = (x: number, z: number) => !dansRiviere(x, z, 1.2) && Math.abs(z - VOIE_Z) > 2.2 && !surChemin(x, z, 1.2) && !(x > -11 && x < -3 && z > -7.5 && z < 1.5) && !(Math.abs(x) < 9 && Math.abs(z) < 3) && !(x > -18 && x < 9 && z > 2 && z < 18) && !(x > -41 && x < -22 && z > -6 && z < 19)
@@ -145,6 +152,7 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
     lueur: false,
     pietons: false,
     poutres: { augustin: 0, firmin: 0 },
+    arbres: { groupe: arbres, ...places },
     image(t: number) {
       coulerTout(eaux, t)
       const dt = Math.max(0, t - avant)
