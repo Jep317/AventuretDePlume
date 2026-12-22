@@ -4139,3 +4139,9 @@ corps la pose `accroupir` ; les pieds restaient collés sous le bassin et le per
 - Les chemins sont des rubans posés sur le sol (`chemin`, `src/ile-monde.ts`), plus une peinture sur la grille de 1,5 m, qui faisait des dents. Pavés : `PAVES_CHEMINS`.
 - *Un grand sol plat ne se réduit pas comme un objet* : `ponton_quai` était bosselé et ses maisons avaient fondu (`PLAT`, `outils/miniatures.ts`).
 - *Un lieu qu'on aborde par une route se compare au début de la route*, pas au centre du lieu suivant (`quai` vers la place, `src/survol-raccords.ts`).
+
+### Le quai du jeu, une vraie rive (22/12, Jérémie : « quelque chose de plus logique »)
+- `quai_route` (origine du quai) : l'esplanade pavée devant le quai (il flottait au milieu de l'eau, visible en bas de l'image) et le début de la route qui tourne, monte, avec son muret et son talus. Elle se touche pour aller au village (zone `route`). La carte à survoler ne la pose pas (`TOILE`) : l'île a déjà sa route.
+- `quai_rive` : trois cabanes de pêcheurs au lieu de trois maisons de 1 m de large. *Une chose trop petite pour ce qu'elle dit être change de nature, pas de taille* : la grossir aurait mangé le quai.
+- Rendus communs à la deuxième fois : `cabane()` et `pave()` (`atelier/objets/_quai.py`). Une surface qui tourne et qui monte se fait avec `o.coque` et une grille de points (`ruban`, dans `quai_route.py`) ; à l'envers, elle est invisible d'un côté : la regarder d'en haut.
+- *Une sortie se cadre* : la route n'entrait pas dans l'image ; les vues `quai.lieu.json` et `chemin` (`arrivee.ts`) regardent un peu plus à droite.
