@@ -2033,3 +2033,24 @@ dort. Les grottes sont de la tranche 3 : l'état est fabriqué avec l'histoire e
   puis la passe) ; essai sans navigateur : `npx tsx outils/essai-apres-tempete.ts`. Le robot attend jusqu'à 5 min le
   chargement de la page (22,5 Mo, lent dans le conteneur).
 - Répliques NR1-NR6 et mots des aides des dessins : PROPOSÉS (TM), à relire en jeu. Dessins : à valider par Jérémie.
+
+### Les voix enregistrées des personnages (22/12, nuit)
+
+Chaque réplique connue est dite par une voix fabriquée à l'avance, une par personnage, avec l'émotion de la réplique.
+- *Fabrication* (`outils/voix/`, rien dans la page) : `repliques.ts` liste les répliques des histoires avec leur émotion et
+  le réglage `reglageVoix` (caractère + émotion : `exaggeration`, `cfg_weight`) ; `lignes.json` les réunit avec celles
+  écrites dans les pages ; `references/<qui>.flac` est l'extrait qui donne le timbre (fabriqué par `references.py` à
+  partir des voix libres Piper, hauteur décalée) ; `fabriquer.py` fait dire chaque réplique par Chatterbox Multilingual
+  (licence MIT, processeur seul, 20 à 90 s par réplique), la fait transcrire par Whisper et recommence jusqu'à 3 fois
+  si la transcription s'éloigne du texte ; il écrit `apercus/prologue/voix/<clé>.mp3` (40 kbit/s, ~20 Ko) et
+  `index.json` (clé → fichier, durée, ce que Whisper a entendu, ressemblance). Il reprend où il s'est arrêté et refait
+  seulement ce qui a changé (texte ou réglage).
+- *Dans la page* : `src/voix.ts` calcule la clé (FNV-1a de « qui|texte ») et joue le fichier s'il existe ; sinon,
+  ou si le fichier ne se joue pas, ou pour « lire ensemble », la synthèse du navigateur comme avant. `#synthese` dans
+  l'adresse force la synthèse (pour comparer). Un seul lecteur par page, débloqué au premier toucher (iPhone).
+- *Pièges* : la voix Piper MLS invente du texte dès la deuxième phrase : une phrase par appel. Hugging Face sert les
+  modèles par `cas-server.xethub.hf.co`, bloqué ici : `HF_HUB_DISABLE_XET=1`. Le module de filigrane de Chatterbox
+  veut `setuptools<81`.
+- *Ajouter des répliques* : `npx tsx prototypes/pipeline-3d/outils/voix/repliques.ts /tmp/l.json` (racine), réunir avec
+  `lignes.json`, relancer `fabriquer.py` ; un personnage neuf demande sa référence (`references.py`) et une ligne de
+  `reglages.json`. Une réplique écrite autrement que dans les fiches (texte calculé) garde la synthèse.

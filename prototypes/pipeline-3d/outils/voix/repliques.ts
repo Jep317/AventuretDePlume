@@ -1,0 +1,22 @@
+// Écrit la liste des répliques à fabriquer (qui, texte, émotion, réglage Chatterbox) pour outils/voix.
+// Lancer (racine du dépôt) : npx tsx prototypes/pipeline-3d/outils/voix/repliques.ts /tmp/lignes.json
+import { writeFileSync } from 'node:fs'
+import { AVENTURE } from '../../../../src/adventure/histoire'
+import { CARACTERES } from '../../../../src/adventure/histoire/caracteres'
+import { reglageVoix, type Emotion } from '../../../../src/adventure/noyau/emotions'
+
+{
+  const sortie = process.argv[2] ?? 'lignes.json'
+  const car = new Map(CARACTERES.map((c) => [c.id, c]))
+  const vu = new Map<string, { qui: string; texte: string; emotion?: Emotion }>()
+  const fouiller = (x: unknown): void => {
+    if (Array.isArray(x)) { x.forEach(fouiller); return }
+    if (!x || typeof x !== 'object') return
+    const o = x as Record<string, unknown>
+    if (typeof o.qui === 'string' && typeof o.texte === 'string') vu.set(o.qui + '|' + o.texte, { qui: o.qui, texte: o.texte, emotion: o.emotion as Emotion | undefined })
+    Object.values(o).forEach(fouiller)
+  }
+  fouiller(AVENTURE)
+  const lignes = [...vu.values()].map((l) => ({ ...l, reglage: reglageVoix(car.get(l.qui), l.emotion), timbre: car.get(l.qui)?.voix.timbre }))
+  writeFileSync(sortie, JSON.stringify({ lignes, caracteres: CARACTERES.map((c) => ({ id: c.id, nom: (c as { nom?: string }).nom, voix: c.voix })) }, null, 1))
+}
