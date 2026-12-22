@@ -4106,3 +4106,23 @@ Jérémie : « gare devant avec le train qui passe derrière. Comme ça on a une
 - *Un repère au loin se pose dans la vraie direction, plus près et plus petit* : le quai s'embrume à 70 m et le phare est à 65 m, il est donc posé à 34 m, à l'échelle 1,5. Et de 5 degrés à gauche de sa vraie direction : juste à sa place, le toit de la maison le cachait à moitié. La carte à survoler vérifie le côté (25 degrés) et la distance (du simple au double) ; `src/survol.test.ts` échoue si le phare s'écarte.
 - Bateau des loutres : au départ, la caméra finit tournée vers le large, sinon aucune vue du ponton ne montrait plus le phare.
 - Le terrain de l'île (`ZONE`) va jusqu'à z = 120 : un îlot hors de cette zone disparaît sans rien dire.
+
+### Marcher, et sauter du corps entier (22/12, Jérémie : « les souris sautent », « je veux un ensemble cohérent sur le corps »)
+
+Constat : personne ne marchait. Tout déplacement était `Sautiller` (une suite de petits sauts), avec pour seul geste du
+corps la pose `accroupir` ; les pieds restaient collés sous le bassin et le personnage pivotait d'un coup à chaque saut.
+
+- `src/marche.ts`, **commun** : `Marche` a le contrat de `Sautiller` et d'`Envolee` (des points, `a(t)` à chaque image).
+  Chemin arrondi, départ et arrêt en douceur, lacet qui tourne peu à peu. Le pas suit la DISTANCE parcourue : un pied
+  posé ne glisse pas. Le corps est posé par `vivre()` d'après `Vivant.marche` (fonction `marcher`) : pieds (talon, à
+  plat, pointe), bassin (rebond, passage d'un pied sur l'autre, tour), buste à l'inverse, bras à l'inverse des jambes,
+  queue et oreilles en retard. Tout se déduit de la fiche (longueur des jambes, largeur du bassin) : aucun réglage par
+  personnage, donc rien à refabriquer. Petites pattes : au plus 4,4 pas par seconde, elles trottinent.
+- Qui sautille : `SAUTILLENT` (Plume, Margot, Rubis). Tous les autres marchent. `aPied(points, b, vie)` choisit ;
+  `enRoute` (envolee.ts) passe par lui. Une page qui écrivait `new Sautiller(…)` pour un habitant écrit `aPied(…)`.
+- Le saut d'oiseau : `new Sautiller(points, forme, pause, vie)`. Avec `vie`, `bondir` replie les pattes en l'air, les
+  tend vers le sol, bascule le corps, écarte un peu les ailes, et le lacet tourne peu à peu. Sans `vie`, comme avant.
+- `Personnage.poserPieds(pas?)` (un pied quitte sa place de repos, sa pointe tourne) et `decalerBassin(d)` : communs.
+- Banc : `mouvements.html` (`PAGE=mouvements npx vite build`), boutons Avant / Après, Plume vole, ralenti.
+- Reste à faire : les `new Sautiller` directs d'oiseaux sans `vie` (arrivée, tri, porter, forêt), le vol, les prises
+  d'objets (le buste n'accompagne pas la main), les demi-tours sur place.
