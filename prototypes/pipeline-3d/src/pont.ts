@@ -221,6 +221,8 @@ for (const k of [1, 2, 3, 4]) T.objets.set(`tronc.${k}`, M(`tronc.${k}`))
 // ─── La hutte des castors (lot PD) : Firmin y vient de la rive, ses deux aides nagent devant le barrage ─────
 const AIDES = { brindille: new Vector3(-1.25, 0, -1.75), copeau: new Vector3(1.15, 0, -1.55) }
 const LISTE_EN: [number, number] = [-5.35, 0.55]
+/** Du côté de l'eau à la liste clouée, on passe devant le tas de fagots, pas au travers (22/12). */
+const DEVANT_LE_TAS = () => [auSol(-3.45, 1.3), auSol(-3.9, 1.65), auSol(-4.6, 1.55)]
 const HU = await monterHutte(R, res, png, {
   meubles: [{ id: 'liste', objet: 'poteau_notice', en: LISTE_EN, lacet: 0.35 }, ...MEUBLES_CHANTIER],
   personnages: [
@@ -761,7 +763,7 @@ async function temps(m: Moment, montre: string): Promise<void> {
     // La liste est clouée sur un petit poteau, près du tas de fagots : Firmin la montre, Plume s'en approche.
     tourner(firmin, HM('liste').racine.position)
     void gens.get('firmin')!.vie.jouer('montrerL')
-    await sautiller(plume, [auSol(LISTE_EN[0] + 0.55, LISTE_EN[1] + 0.55)])
+    await sautiller(plume, [...DEVANT_LE_TAS(), auSol(LISTE_EN[0] + 0.55, LISTE_EN[1] + 0.65)])
     tourner(plume, HM('liste').racine.position)
     await attendre(0.4)
   } else if (montre.startsWith('le barrage est fini')) {
@@ -1144,18 +1146,20 @@ async function fagot(id: string): Promise<void> {
   const x0 = o.position.x
   // Plume vient devant le tas, tire le fagot hors du tas (les autres tombent à sa place), puis le pousse vers Firmin.
   void voir('h-fagots', 1.0)
-  await sautiller(plume, [auSol(x0 + 0.1, 1.55)], 0.3)
+  // Toujours AUTOUR du tas (il va de x -4,9 à -4,03 et de z -0,39 à 0,69), par le côté de l'eau : tout droit, Plume et son
+  // fagot passaient au travers (Jérémie, 22/12).
+  await sautiller(plume, [auSol(-3.45, 1.3), auSol(x0 + 0.1, 1.65)], 0.3)
   tourner(plume, new Vector3(x0, 0, 0))
   void gens.get('plume')!.vie.jouer('pencher')
   tas.splice(tas.indexOf(id), 1)
   await new Promise<void>((tenir) => glisses.set(o, { de: o.position.clone(), a: auSol(x0, 0.85), t: 0, d: 0.7, tenir }))
   void tasser()
-  const ch = cheminSol([[x0, 0.85], [-4.05, -0.1], [-3.6, -0.95]])
+  const ch = cheminSol([[x0, 0.85], [-4.05, 1.05], [-3.5, 0.6], [-3.5, -0.95]])
   const long = [0]
   for (let k = 1; k < ch.length; k++) long.push(long[k - 1] + ch[k].distanceTo(ch[k - 1]))
-  pousse = { o, chemin: ch, long, avance: 0.7 }
+  pousse = { o, chemin: ch, long, avance: 1.0 }
   void voir('h-barrage', 2.2)
-  const derriere = cheminSol([[x0 + 0.05, 1.55], [x0, 1.45], [-4.25, 0.55], [-3.95, -0.3]])
+  const derriere = cheminSol([[x0 + 0.1, 1.65], [-3.9, 1.65], [-3.45, 1.3], [-3.45, 0.05]])
   await sautiller(plume, derriere.filter((_, k) => k % 3 === 0).concat(derriere.at(-1)!), 0.3)
   pousse = null
   lacets.set(plume, Math.PI)
@@ -1172,7 +1176,7 @@ async function fagot(id: string): Promise<void> {
     if (etat.enCours) etat = leave(H, etat, ctx)
     // Firmin le repose sur le tas (le fagot y retourne en haut).
     tas.push(id)
-    void sautiller(plume, [auSol(-4.6, 1.35)], 0.3)
+    void sautiller(plume, [auSol(-3.45, 1.3)], 0.3)
     await attendre(0.3)
     o.racine.rotation.y = 0
     o.racine.userData.s = 0
@@ -1189,7 +1193,7 @@ async function fagot(id: string): Promise<void> {
     await attendre(0.4)
     await derouler()
   }
-  if (!etat.faits.passerelle) { await sautiller(plume, [auSol(-3.6, 0.6)], 0.3); tourner(plume, FIRMIN_H) }
+  if (!etat.faits.passerelle) { await sautiller(plume, [auSol(-3.4, 0.6)], 0.3); tourner(plume, FIRMIN_H) }
 }
 /** Un élément du barrage : les castors l'apportent devant les piquets ; l'enfant touche une place ; le moteur juge. */
 async function monter(e: ElementBarrage): Promise<void> {
@@ -1216,13 +1220,13 @@ async function monter(e: ElementBarrage): Promise<void> {
 async function solutionB(): Promise<void> {
   await changerDeLieu('riviere.hutte', 'h-large', [-3.9, 2.4, Math.PI], [], [['firmin', FIRMIN_H.x, FIRMIN_H.z, 0.6]])
   firmin.racine.visible = true
-  await sautiller(plume, [auSol(-3.7, 1.3), auSol(-3.6, 0.6)], 0.35)
+  await sautiller(plume, [auSol(-3.7, 1.3), auSol(-3.4, 0.6)], 0.35)
   tourner(plume, FIRMIN_H)
   // (Une partie reprise ici : Firmin a déjà parlé, des fagots ou des couches sont posés.)
   if (etat.lieu !== 'riviere.hutte') passer('riviere.hutte')
   if (!joue('chez-firmin')) { jouer('chez-firmin'); await derouler() }
   montrerRelire(LISTE)
-  await sautiller(plume, [auSol(-3.6, 0.6)], 0.3)
+  await sautiller(plume, [...DEVANT_LE_TAS().reverse(), auSol(-3.4, 0.6)], 0.3)
   tourner(plume, FIRMIN_H)
   // T3 : les fagots, tant que le moteur en demande (trois saules).
   while (propose('poser-un-fagot')) {
@@ -2500,7 +2504,8 @@ function image(dt: number): void {
     const p = plume.racine.position
     let best = 0, d = Infinity
     pousse.chemin.forEach((c, k) => { const e = (c.x - p.x) ** 2 + (c.z - p.z) ** 2; if (e < d) { d = e; best = k } })
-    const s = Math.min(pousse.long.at(-1)!, pousse.long[best] + pousse.avance)
+    // Il prend son avance peu à peu (2 m/s au plus), sans saut au départ.
+    const s = Math.min(pousse.long.at(-1)!, pousse.long[best] + pousse.avance, (pousse.o.racine.userData.s ?? 0) + 2 * dt)
     const { p: q, dir } = surChemin(pousse.chemin, pousse.long, s)
     const o = pousse.o
     if (s > (o.racine.userData.s ?? 0)) { o.position.copy(q); o.racine.rotation.y = Math.atan2(dir.x, dir.z); o.racine.userData.s = s }

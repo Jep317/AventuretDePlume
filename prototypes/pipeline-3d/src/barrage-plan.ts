@@ -51,6 +51,9 @@ const lisse = (u: number) => u * u * (3 - 2 * u)
 const lacetQ = (a: number) => new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), a)
 /** Où l'élément apporté attend, dans l'eau devant les piquets (la poutre, en travers du courant). */
 const ATTENTE = new Vector3(0.2, 0, -0.45)
+/** Du milieu du nageur qui pousse au milieu de la chose (m) : son museau la touche sans y entrer (22/12 : la tête de
+ *  Brindille traversait les fagots). `x` : poussée vers les piquets, en travers ; `z` : poussée vers le barrage, en long. */
+const DEVANT: Record<Element, { x: number; z: number }> = { poutre: { x: 0, z: 0.54 }, fagots: { x: 0.68, z: 0.96 }, boue: { x: 0.6, z: 0.58 }, pierres: { x: 0.6, z: 0.58 } }
 /** Où il arrive devant le barrage, selon la place visée (le banc : chantier.ts). */
 const arrivee = (place: PlaceChantier) => new Vector3({ 'en-bas': -1.2, dessus: -0.4, entre: 0.4, devant: 1.2 }[place], 0, BZ + 0.75)
 
@@ -97,8 +100,8 @@ export class ChantierDuBarrage {
     for (const b of [brindille, copeau]) { this.o.fond(b, 'pousser'); this.o.lacet(b, Math.PI) }
     await this.o.pendant(4.0, (u) => {
       p.position.lerpVectors(de, a, lisse(u))
-      brindille.racine.position.set(p.position.x - 1.0, this.eau, p.position.z + 0.45)
-      copeau.racine.position.set(p.position.x + 1.0, this.eau, p.position.z + 0.45)
+      brindille.racine.position.set(p.position.x - 1.0, this.eau, p.position.z + DEVANT.poutre.z)
+      copeau.racine.position.set(p.position.x + 1.0, this.eau, p.position.z + DEVANT.poutre.z)
     })
     for (const b of [brindille, copeau]) this.o.fond(b, 'nager')
   }
@@ -117,17 +120,23 @@ export class ChantierDuBarrage {
     // Brindille vient au bord, prend la chose et nage en la poussant devant elle.
     await this.nager(brindille, -2.3, centre.z + 0.25, 1.4)
     const ecarts = os.map((x) => x.position.clone().sub(centre).setY(0).multiplyScalar(0.6))
-    const devant = () => brindille.racine.position.clone().add(new Vector3(0, 0, -0.42).applyQuaternion(brindille.racine.quaternion)).setY(this.eau - 0.06)
+    // La chose passe par-dessus Brindille (on la lui lance depuis la berge) et tombe à l'eau devant elle.
+    const b0 = brindille.racine.position.clone(), fin = ATTENTE.clone().setY(this.eau)
+    const vers = fin.clone().sub(b0).normalize().multiplyScalar(DEVANT[e].x)
+    const b1 = fin.clone().sub(vers)
+    const devant = () => brindille.racine.position.clone().add(vers).setY(this.eau - 0.06)
+    this.o.lacet(brindille, Math.atan2(vers.x, vers.z))
     const de = os.map((x) => x.position.clone())
-    await this.o.pendant(0.8, (u) => os.forEach((x, k) => { x.position.lerpVectors(de[k], devant().add(ecarts[k]), lisse(u)); x.position.y += Math.sin(u * Math.PI) * 0.15 }))
-    const b0 = brindille.racine.position.clone(), b1 = ATTENTE.clone().setY(this.eau).add(new Vector3(-0.5, 0, 0))
-    this.o.lacet(brindille, Math.atan2(b1.x - b0.x, b1.z - b0.z))
+    await this.o.pendant(0.9, (u) => os.forEach((x, k) => { x.position.lerpVectors(de[k], devant().add(ecarts[k]), lisse(u)); x.position.y += Math.sin(lisse(u) * Math.PI) * 0.6 }))
     this.o.fond(brindille, 'pousser')
     await this.o.pendant(2.4, (u) => {
       brindille.racine.position.lerpVectors(b0, b1, lisse(u))
-      brindille.racine.updateMatrixWorld(true)
       os.forEach((x, k) => x.position.copy(devant().add(ecarts[k])))
     })
+    // Elle fait le tour de la chose, pour la pousser ensuite vers le barrage.
+    await this.nager(brindille, b1.x, fin.z + DEVANT[e].z, 0.7)
+    await this.nager(brindille, fin.x, fin.z + DEVANT[e].z, 0.6)
+    this.o.lacet(brindille, Math.PI)
     this.o.fond(brindille, 'nager')
     for (const x of os) this.depart.set(x, { pos: x.position.clone(), q: x.tour.clone() })
   }
@@ -140,7 +149,7 @@ export class ChantierDuBarrage {
     this.o.lacet(firmin, Math.atan2(0 - firmin.racine.position.x, BZ - firmin.racine.position.z))
     const a = arrivee(place)
     // Brindille pousse la chose jusque devant sa place, puis plonge et la cale.
-    const b0 = brindille.racine.position.clone(), b1 = a.clone().setY(this.eau).add(new Vector3(0, 0, 0.45))
+    const b0 = brindille.racine.position.clone(), b1 = a.clone().setY(this.eau).add(new Vector3(0, 0, DEVANT[e].z))
     this.o.lacet(brindille, Math.PI)
     this.o.fond(brindille, 'pousser')
     const de = os.map((x) => x.position.clone()), q0 = os.map((x) => x.tour.clone())
@@ -166,7 +175,7 @@ export class ChantierDuBarrage {
       for (const x of os) { const d = this.depart.get(x)!; x.position.copy(d.pos); x.tour.copy(d.q); x.racine.visible = true }
     }
     // Brindille revient devant les piquets, sans les cacher.
-    await this.nager(brindille, -1.5, ATTENTE.z + 0.2, 1.4)
+    await this.nager(brindille, -1.5, ATTENTE.z + 0.6, 1.4)
   }
 
   private async nager(b: Personnage, x: number, z: number, d: number): Promise<void> {
