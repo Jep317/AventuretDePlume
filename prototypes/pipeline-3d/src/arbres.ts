@@ -12,7 +12,7 @@
 // plus sombres, dessus et bord plus clairs) donne le volume sans texture ; le vent est fait par le dessin (ventArbres) :
 // l'arbre se balance d'autant plus qu'on monte, les feuilles frissonnent ; zéro image, zéro modèle à charger.
 // Chaque essence = quelques variantes, chacune UNE forme répétée (InstancedMesh) : une forêt coûte quelques appels.
-import { BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Group, IcosahedronGeometry, InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, Vector3 } from 'three'
+import { Box3, BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Quaternion, Vector3, type Object3D } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { ton, type Famille } from './matieres'
 import type { Hauteur } from './relief'
@@ -329,6 +329,8 @@ function matiere(): MeshStandardMaterial {
         mvPosition = instanceMatrix * mvPosition;
         ph = vec2(instanceMatrix[3][0], instanceMatrix[3][2]);
         ech = length(instanceMatrix[1].xyz);
+      #else
+        ph = vec2(modelMatrix[3][0], modelMatrix[3][2]);
       #endif
       float p = ph.x * 0.37 + ph.y * 0.23;
       float b = vent.x * uVent * ech;
@@ -388,4 +390,45 @@ export function triangles(style: StyleArbre): Record<Essence, number> {
   const o = {} as Record<Essence, number>
   for (const e of ESSENCES) { const v = variantes(style, e); o[e] = Math.round(v.reduce((s, g) => s + g.attributes.position.count / 3, 0) / v.length) }
   return o
+}
+
+// ─── Les arbres de tous les lieux (Jérémie, 22/12 1 h 24 : « B noueux. Merge ça ») ───────────────────
+/** Le style retenu pour toute l'île. */
+export const STYLE: StyleArbre = 'noueux'
+/** Les modèles d'arbres de l'atelier que la page remplace par les arbres fabriqués (essence). Pas rue_tilleul : sa
+ *  fourche porte la lettre et son banc, il reste celui de l'atelier. */
+const REMPLACES: Record<string, Essence> = { arbre_sapin: 'sapin', hutte_sapin: 'sapin', village_arbre: 'feuillu', hutte_saule: 'saule', hutte_bouleau: 'bouleau', lisiere_chene: 'feuillu' }
+let partagee: MeshStandardMaterial | undefined
+const hauteurDe = (g: BufferGeometry) => { g.computeBoundingBox(); return g.boundingBox!.max.y }
+/** Remplace le contenu d'un modèle d'arbre de l'atelier (glb chargé) par un arbre du style retenu, à la même
+ *  hauteur ; rend faux si `nom` n'est pas un arbre. Appelé par Tableau.monter pour chaque meuble. */
+export function remplacerArbre(modele: Group, nom: string): boolean {
+  const e = REMPLACES[nom]
+  if (!e) return false
+  const h = new Box3().setFromObject(modele).max.y
+  modele.clear()
+  const geo = variantes(STYLE, e)[0]
+  partagee ??= matiere()
+  const m = new Mesh(geo, partagee)
+  m.scale.setScalar(h > 0.5 ? h / hauteurDe(geo) : 1)
+  m.userData.arbre = e
+  m.castShadow = true
+  m.receiveShadow = true
+  m.onBeforeRender = () => { VENT.temps.value = performance.now() / 1000 }
+  modele.add(m)
+  return true
+}
+/** Après avoir posé une copie d'un modèle d'arbre (les forêts des pages) : une des variantes, tirée de sa place,
+ *  pour que deux arbres voisins ne soient pas pareils. Sans effet sur les autres objets. */
+export function varier(o: Object3D): void {
+  o.updateMatrixWorld(true)
+  o.traverse((x) => {
+    const e = x.userData.arbre as Essence | undefined
+    if (!e) return
+    const v = variantes(STYLE, e), p = new Vector3().setFromMatrixPosition(x.matrixWorld)
+    const g = v[Math.floor(hasard(p.x, p.z, 21) * v.length)]
+    const m = x as Mesh
+    m.scale.multiplyScalar(hauteurDe(m.geometry) / hauteurDe(g))
+    m.geometry = g
+  })
 }

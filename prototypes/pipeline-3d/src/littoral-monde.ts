@@ -3,6 +3,7 @@
 // la page du décor (ponton.ts) les montre l'un ou l'autre ; la page jouable (lot JE) les reprendra telle quelle.
 // Ce qui est commun aux deux : le relief (littoral-relief.ts), la mer qui monte et descend (eau.ts : Maree, flotter),
 // le bateau des loutres et ce qui flotte (posés sur le sable à marée basse), ce qui est posé sur le terrain, les arbres.
+import { varier } from './arbres'
 import { Group, Vector3, type Object3D } from 'three'
 import { Aiguilles } from './aiguilles'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
@@ -80,6 +81,7 @@ function planter(groupe: Group, h: Hauteur, modele: Object3D, liste: [number, nu
     c.position.set(x, h(x, z) - enfonce, z)
     c.rotation.y = i * 2.4
     c.scale.setScalar(e0 + (((i * 37) % 10) / 10) * (e1 - e0))
+    varier(c)
     groupe.add(c)
   })
   modele.visible = false

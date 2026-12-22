@@ -2,6 +2,7 @@
 // (rive-est.ts, lot JR) : ciel, terrain, mer, rivière et ruisseau qui coulent, rochers, arbres, la Grande Lanterne et
 // sa lueur qui vacille, le baromètre (l'aiguille sur l'un des quatre mots), la longue-vue et ce qu'elle regarde.
 // Sorti de halte.ts au deuxième usage (21/12, lot JR). Rien ici ne connaît l'histoire ni les boutons d'une page.
+import { varier } from './arbres'
 import { AdditiveBlending, CanvasTexture, Color, Fog, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Quaternion, Sprite, SpriteMaterial, Vector3, type DirectionalLight, type Object3D } from 'three'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
 import { Eau, coulerTout } from './eau'
@@ -126,6 +127,7 @@ export async function monterHalte(R: Rendu, res: Ressources, png: (c: string) =>
       c.position.set(x, hauteur(x, z) - 0.05, z)
       c.rotation.y = i * 2.4
       c.scale.setScalar(e0 + (((i * 37) % 10) / 10) * (e1 - e0))
+      varier(c)
       arbres.add(c)
     })
   }

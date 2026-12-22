@@ -2073,3 +2073,12 @@ hutte_bouleau dans les lieux (un commit par lieu), et décider si le lointain (`
 - La suite du lien ★ dépend de la partie : `signalerFin(suite)` (src/enchaine.ts) dit comment le tableau a fini, et `jouer.html` choisit le suivant (`suite()` dans src/jouer.ts). Le pont dit par où Plume traverse (`arrivee` pont, passerelle ou radeau), la voie de la rivière et le vieux plan → `rive-est.html#arrivee=…` ; la rive est, au soir du baromètre → `nuit.html#voie=A|B|passe|aucune` ; la nuit, si Augustin et Firmin ont veillé ensemble et que la dispute est encore ouverte → `pont.html#apres-tempete[=plan]`, puis « À suivre ». Les grottes et le bateau finissent à la rive est (`#tableau=grottes-jeu`, `#tableau=bateau` : le pont n'y mène pas encore). La nuit enchaînée part au toucher du gros bouton de `jouer.html` (`depart()`), sans son propre bouton.
 - Leçon : chaque tableau refabrique sa partie (le pont, la rive est, la nuit) ; ce qui passe d'un tableau à l'autre est seulement ce que `suite` dit. À enrichir quand un tableau dépendra vraiment d'un choix fait plus tôt (la sacoche, les aides).
 - Robots : `outils/jouer-prologue.cjs` va maintenant jusqu'au départ de la rive est ; `outils/jouer-suite.cjs` vérifie les enchaînements après le pont sans rejouer chaque tableau. `apercus/prologue/` pèse ~90 Mo (le pont 25 Mo, la tournée 18 Mo).
+
+**Choix de Jérémie (22/12 1 h 24) : « B noueux. Merge ça ».** Le style `noueux` est celui de toute l'île
+(`STYLE` dans `src/arbres.ts`). `Tableau.monter` passe chaque modèle chargé à `remplacerArbre(modele, nom)` : arbre_sapin,
+hutte_sapin, village_arbre, hutte_saule, hutte_bouleau et lisiere_chene sont vidés et reçoivent l'arbre fabriqué, à la
+hauteur du modèle d'origine (ils ne passent plus par les peaux de `habiller`). Les forêts des pages (`planter` de
+riviere-, grottes-, littoral-, halte-monde) appellent `varier(copie)` : une des quatre variantes, tirée de la place.
+*Gardé* : `rue_tilleul` (sa fourche porte la lettre, son banc), les jeunes arbres de `details.ts`, le lointain `bosquet`.
+La page d'essai `arbres.html` n'a plus d'« Aujourd'hui » réel (les modèles y sont remplacés aussi). Changer de style
+= changer `STYLE`.

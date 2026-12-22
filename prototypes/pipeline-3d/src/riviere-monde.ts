@@ -2,6 +2,7 @@
 // (pont.ts, lot PF) : le terrain de près et au loin, la mer, la rivière qui coule (rapides, écume derrière les piles),
 // les rochers, les arbres (copies des modèles du décor), les forêts lointaines, la lanterne du Grand Sapin, et le
 // petit train qui s'arrête avant le pont cassé ou le traverse réparé. Sorti de riviere.ts au deuxième usage (21/12).
+import { varier } from './arbres'
 import { CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, Vector3, type Object3D } from 'three'
 import { Eau, coulerTout } from './eau'
 import { Lueur } from './lueur'
@@ -88,6 +89,7 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
       c.position.set(x, hauteur(x, z) - 0.05, z)
       c.rotation.y = i * 2.4
       c.scale.setScalar(e0 + ((i * 37) % 10) / 10 * (e1 - e0))
+      varier(c)
       arbres.add(c)
       places[modele === M('modele.sapin').racine ? 'sapins' : 'feuillus'].push([x, z, c.scale.x])
     })
