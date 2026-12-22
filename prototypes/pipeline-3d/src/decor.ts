@@ -23,7 +23,9 @@ export interface Decor { objet: string; en: [number, number]; y?: number; lacet?
   /** Peut s'effacer quand il est entre la caméra et Plume (src/masque.ts). Au cas par cas, seulement ce qui gêne
    *  vraiment (Jérémie, 21/12 : les maisons d'en face dans la rue) ; rien d'autre ne s'efface.
    *  Un nom au lieu de `true` : tous ceux qui portent ce nom s'effacent ensemble (une rangée de maisons). */
-  cache?: boolean | string }
+  cache?: boolean | string
+  /** Une maison qui s'efface laisse voir son bas, coupé à cette hauteur (src/bas.ts). */
+  bas?: number }
 /** Une sortie d'un lieu : on touche la `zone` du meuble `touche` (sans zone : le meuble entier) pour aller `vers` un lieu,
  *  ou pour faire un `choix` des fiches (dormir à l'auberge). */
 export interface Sortie { vers?: string; choix?: string; touche: string; zone?: string }

@@ -2879,6 +2879,9 @@ abime] [--pomme 0] [--erreur] [--taille 915x412 --doigt]`. Aperçus hors app : `
 - Ensemble (22/12) : `"cache": "<nom>"` au lieu de `true` fait s'effacer d'un coup tous les objets qui portent ce nom
   (`Masque.preparer` : une liste dans la liste). La rue : une seule maison d'en face s'effaçait, sa voisine bouchait
   encore un tiers de l'image ; toute la rangée s'efface maintenant dès que l'une gêne.
+- Ce qui reste (22/12) : `"bas": 0.36` laisse voir le bas de la maison effacée, coupée à hauteur de genou avec son
+  plancher (src/bas.ts, `Masque.laisser`) ; sans lui, la rangée effacée laissait une pelouse vide. Effacer une maison
+  montre aussi ce qui était caché DEDANS : un arbre de la place y était planté, on l'a sorti.
 - On n'ajoute un objet à la liste que s'il gêne VRAIMENT à une vue qu'on joue (on le voit en jouant, pas en
   théorie) ; jamais le sujet du tableau, ce sur quoi on marche, ni ce qui se touche. Si un objet gêne une seule vue,
   préférer d'abord déplacer la caméra de cette vue.
@@ -2922,9 +2925,11 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Pièges* : la voix Piper MLS invente du texte dès la deuxième phrase : une phrase par appel. Hugging Face sert les
   modèles par `cas-server.xethub.hf.co`, bloqué ici : `HF_HUB_DISABLE_XET=1`. Le module de filigrane de Chatterbox
   veut `setuptools<81`.
-- *Une réplique répétée dans le son lui-même* (théâtre, 22/12) : Chatterbox ajoute parfois un bout à la fin (« C’est pour moi »
-  une troisième fois, un marmonnement après un blanc). Comparer `entendu` au texte, et regarder s’il reste du son après
-  le dernier mot ; couper la fin avec ffmpeg (`atrim`, `afade`) et corriger `duree`, sans refabriquer la voix.
+- *Un bout en trop à la fin d'un son* (22/12) : Chatterbox ajoute souvent, après la phrase et un blanc, une répétition
+  (« Je t’aide un peu » deux fois) ou un marmonnement : plus de 80 sons sur 757. `outils/voix/bouts.py` le trouve en
+  comparant les mots entendus, avec leurs instants, au texte ; `fabriquer.py` le coupe désormais à la source. Il en rate
+  parfois un : après toute fabrication, `python outils/voix/couper-bouts.py <dossier>` (garde les originaux avec `--garder`), à lancer
+  avant de les donner. Il ne voit pas une répétition collée, sans blanc.
 - *Une voix plate* (Firmin, 22/12) : la cause est la référence, pas le réglage. Chatterbox recopie la mélodie de
   l'extrait ; monter `exaggeration` sur un extrait plat ne change presque rien. `references-vives.py` fabrique un extrait
   vivant (phrases exclamatives, mélodie élargie) : l'écart de mélodie passe de 2 à 4 ou 5 demi-tons.
@@ -3316,7 +3321,8 @@ quatre pancartes sur téléphone. La méthode : capturer tout de suite 640 × 36
 
 ### Le petit théâtre (jeu annexe 2, lot JA3, 22/12)
 
-Sur la place, quand la rue a eu ses cinq lettres, une estrade à rideau rouge est là. Hector a une scène mais pas
+Sur la place, entre l'auberge et la boulangerie, une maison est le théâtre du village. Quand la rue a eu ses cinq lettres,
+Hector attend devant sa porte ; si l'enfant dit oui, on entre dans la salle, et la pièce se joue dedans. Hector a une scène mais pas
 d'histoire : l'enfant lit et choisit quatre cartes (qui, où, quel problème, quelle fin : 11 cartes, 54 pièces), écrit les
 quatre mots qui manquent dans le texte, le relit, puis la troupe joue EXACTEMENT ce qui est écrit. L'affiche reste sur le
 rideau ; le cahier garde neuf pièces à revoir et la préférée (`trace('theatre').preferee`, pour le soir de la fête).
@@ -3335,8 +3341,12 @@ rideau ; le cahier garde neuf pièces à revoir et la préférée (`trace('theat
   une seule petite `Machine` (0 → 1) par accessoire.
 - *Le comique vient des caractères, pas des gestes* : tout est joué avec les gestes existants (Lucien somnole, Margot dit sa
   réplique deux fois, Hector ne se relève plus). Aucun geste nouveau.
-- *Un poteau au milieu de la vue* : on ne peut pas reculer devant l'estrade ; l'œil passe devant le poteau et l'angle
-  s'ouvre (`cam.ouvrir`, comme dans une pièce). « Passer ⏭ » est toujours là pendant la pièce.
+- *Une maison, pas une estrade* (22/12, demande de Jérémie : l'estrade prenait toute la place) : `place_theatre` (façade
+  mitoyenne des deux côtés, l'aile qui ferme l'angle prend les couleurs de la boulangerie) et `theatre_dedans` (la salle,
+  lieu `village.theatre`). Ce qui se voit de loin (masques, rideaux de l'entrée) est en relief, pas peint : peint, il
+  pixellise. Les cadres `affiche` et `affiche.2` reçoivent l'affiche de la dernière pièce. Avant de juger une façade, vérifier ce qui
+  la cache dans le plan large (un réverbère cachait la porte).
+- « Passer ⏭ » est toujours là pendant la pièce.
 - *Essayer* : `tournee.html#annexe=theatre&annexes=neuf`. Robot : `outils/jouer-theatre.cjs` (`--pixel7`, `--piece
   hector,foret,boite,dodo`, `--spectacle` : la représentation seule, une image par réplique, avec `SONDE=`). Sans carte
   graphique, il fige la 3D pendant qu'un panneau est ouvert : sinon chaque toucher attend une image.

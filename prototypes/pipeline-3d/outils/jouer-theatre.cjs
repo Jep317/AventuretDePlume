@@ -1,5 +1,5 @@
 // Le robot du jeu annexe 2, le petit théâtre (lot JA3), dans la page de la tournée construite (dist-tournee/tournee.html),
-// EN TOUCHANT L'ÉCRAN : l'estrade est sur la place, Hector propose, on refuse (il ne redemande pas), on le touche ; on lit
+// EN TOUCHANT L'ÉCRAN : Hector propose devant son théâtre, on refuse (il ne redemande pas), on le touche ; on lit
 // et on choisit les quatre cartes ; on écrit (une erreur, puis juste), on s'en va au milieu, on revient et on reprend au même
 // mot ; on relit, la troupe joue ; l'affiche, le timbre. Puis on rouvre le cahier, on dit sa préférée, on rejoue, on passe la
 // fin. Rechargé : tout est là. Dans la rue, chacun est rentré chez soi. L'histoire n'a pas bougé d'un pas.
