@@ -9,7 +9,7 @@ import { Lueur } from './lueur'
 import { hexton } from './matieres'
 import { nature as details } from './details'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
-import { centre, EAU, hauteur, largeur, MER, niveau, RAPIDES, SOMMET, SOURCE_Z, surChemin, surNu, surReplat, surSentierGrottes, teinte, VOIE_Z } from './riviere-relief'
+import { centre, devantRocher, EAU, hauteur, largeur, MER, niveau, RAPIDES, SOMMET, SOURCE_Z, surChemin, surNu, surReplat, surSentierGrottes, teinte, VOIE_Z } from './riviere-relief'
 import { surSentierBerge } from './berge-relief'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
@@ -75,7 +75,7 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
   const auxRapides: [number, number, number][] = RAPIDES.flatMap(([zr, h], i) => [-0.38, -0.1, 0.2, 0.42].map((f, j) => [centre(zr) + f * largeur(zr) + ((i + j) % 3 - 1) * 0.2, zr + ((j % 2) - 0.5) * 0.8, (0.28 + 0.12 * h) * (j % 2 ? 1 : 0.8)] as [number, number, number]))
   const source: [number, number, number][] = [[-2.5, 0, 1.6], [2.2, -1, 1.8], [0.4, -2.8, 2.2], [-1.2, -1.8, 1.2], [3.5, 1.5, 1.0]].map(([dx, dz, r]) => [centre(SOURCE_Z + 2) + dx, SOURCE_Z + 1 + dz, r])
   /** Rien de haut sur le sentier des grottes : retiré APRÈS le semis (dans la règle du semis, tout le reste bougerait). */
-  const horsSentier = (l: [number, number][]) => l.filter(([x, z]) => !surSentierGrottes(x, z, 0.8))
+  const horsSentier = (l: [number, number][]) => l.filter(([x, z]) => !surSentierGrottes(x, z, 0.8) && !devantRocher(x, z))
   R.monde.add(rochers([
     ...auxRapides, ...source,
     [4.1, 6.5, 0.45], [-4.0, 9.0, 0.5], [6.2, 15.6, 0.6], [-6.5, -9.5, 0.8], [-7.5, -11, 0.6], [8.5, -6, 0.7], [9.5, 3.8, 0.5],

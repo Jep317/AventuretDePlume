@@ -36,6 +36,13 @@ export const PASSAGES: Record<string, Passage> = {
       dessin: `<ellipse cx="32" cy="56" rx="20" ry="4" fill="#000" opacity=".15"/>${[0, 45, 90, 135].map((a) => `<rect x="26" y="7" width="12" height="46" rx="3" fill="#C79A45" transform="rotate(${a} 32 30)"/>`).join('')}<circle cx="32" cy="30" r="18" fill="#E0B75E"/><circle cx="32" cy="30" r="12.5" fill="#C79A45"/><circle cx="32" cy="30" r="5.5" fill="#6B4A1E"/><path d="M19 24a15 15 0 0 1 9-8" fill="none" stroke="#FFF1C9" stroke-width="3" stroke-linecap="round"/>`,
     },
   },
+  gribouille: {
+    id: 'rocher',
+    souvenir: {
+      titre: 'La fleur de la cascade', page: 'riviere', ou: 'Pousse le gros rocher, derrière le moulin.',
+      dessin: `<path d="M32 34Q36 46 32 60" fill="none" stroke="#62904A" stroke-width="4" stroke-linecap="round"/>${[0, 60, 120, 180, 240, 300].map((a) => `<path d="M32 26Q42 16 38 6 32 1 26 6 22 16 32 26z" fill="${a % 120 ? '#C85A3E' : '#DB7257'}" transform="rotate(${a} 32 26)"/>`).join('')}<circle cx="32" cy="26" r="7" fill="#E0B040"/>`,
+    },
+  },
 }
 /** Le passage de celui qui joue (null : aucun, ou pas encore fait). */
 export const monPassage = (): Passage | null => PASSAGES[HEROS] ?? null

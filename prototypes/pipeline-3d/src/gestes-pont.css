@@ -12,3 +12,6 @@
 #lecture-pres .boutons { display: flex; justify-content: flex-end; }
 #j-ai-lu { background: #3f9b4f; color: #fff; border-color: #2f7a3c; font-weight: bold; }
 @media (max-height: 500px) { #ecrit { display: none; } #lecture-pres { left: auto; right: 12px; transform: none; padding: 6px; background: transparent !important; border: none !important; box-shadow: none; } #lecture-pres .boutons button { font-size: 22px; padding: 6px 18px; } }
+/* Dans un coin caché (passages des mascottes, src/passage-coin.ts), on lit sur l'objet lui-même : les boutons seulement, en bas. */
+body.en-boutique #lecture-pres { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; top: auto; bottom: max(12px, env(safe-area-inset-bottom)); padding: 0; background: none !important; border: 0 !important; box-shadow: none; }
+body.en-boutique #lecture-pres #ecrit { display: none; }

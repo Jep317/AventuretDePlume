@@ -66,6 +66,17 @@ export function surSentierGrottes(x: number, z: number, marge = 0): boolean {
   })
 }
 
+/** Le gros rocher derrière le moulin (passage de Gribouille, src/cascade.ts), et le petit sentier qui y va depuis celui
+ *  des grottes. Rien de haut ne pousse devant (`devantRocher`). */
+export const ROCHER = { x: -9.3, z: -6.9, lacet: -0.55 }
+export const SENTIER_CASCADE: [number, number][] = [[-11.4, -5.0], [-10.3, -5.4], [-9.55, -6.3], [-9.2, -7.4]]
+export const surSentierCascade = (x: number, z: number, marge = 0): boolean => x > -12 && x < -8 && z > -8 && z < -4 && SENTIER_CASCADE.slice(1).some(([bx, bz], i) => {
+  const [ax, az] = SENTIER_CASCADE[i], dx = bx - ax, dz = bz - az
+  const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)))
+  return Math.hypot(x - ax - t * dx, z - az - t * dz) < 0.34 + marge + 0.05 * Math.sin((x + z) * 3)
+})
+export const devantRocher = (x: number, z: number): boolean => Math.hypot(x - ROCHER.x, z - ROCHER.z) < 2.2 || surSentierCascade(x, z, 0.7)
+
 // ─── Les zones gardées planes (là où sont posés les objets de l'atelier) ──────────────────────────
 const boite = (x: number, z: number, x0: number, x1: number, z0: number, z1: number, m = 2.5) =>
   Math.min(doux(x0 - m, x0, x), 1 - doux(x1, x1 + m, x), doux(z0 - m, z0, z), 1 - doux(z1, z1 + m, z))
@@ -148,7 +159,7 @@ export function teinte(x: number, y: number, z: number, p: number, b: number): C
   let k: Color
   if (y > 46) k = p > 1.6 ? ton('pierre', 2.2) : nappe('neige', large, 2, 3)              // la neige
   else if (y > 28) k = nappe('pierre', large, 1, 2)                                       // la roche
-  else if (surChemin(x, z) || surSentierBerge(x, z) || surSentierGrottes(x, z)) k = nappe('terre', b, 2.2, 2.8)      // les chemins : un ton de terre
+  else if (surChemin(x, z) || surSentierBerge(x, z) || surSentierGrottes(x, z) || surSentierCascade(x, z)) k = nappe('terre', b, 2.2, 2.8)      // les chemins : un ton de terre
   else {
     // herbe, terre puis pierre selon la pente ; en hauteur, l'herbe fonce d'un demi-ton ; les berges nues près de l'eau
     const pres = d < largeur(z) / 2 + 4 ? 0.25 : 0

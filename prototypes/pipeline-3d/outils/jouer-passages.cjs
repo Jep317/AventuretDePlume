@@ -1,5 +1,6 @@
 // Le robot des passages des mascottes à coin caché (src/passage-coin.ts), en TOUCHANT L'ÉCRAN, l'endroit tout de suite :
 //   HEROS=boulon node outils/jouer-passages.cjs machine          (la vieille machine du quai)
+//   HEROS=gribouille node outils/jouer-passages.cjs rocher        (le gros rocher derrière le moulin)
 // La mascotte qui sait ouvrir : l'endroit touché, l'écrit lu, deux objets faux (l'écrit se relit de près), relu une fois par
 // le bouton, puis le bon ; le souvenir est gardé, on revient d'où l'on vient. `--passage non` : elle refuse, rien n'est
 // gardé. Une autre (sans HEROS : Plume) : on en parle, aucun bouton, on continue.
@@ -12,6 +13,7 @@ const heros = require('./heros.cjs')
 /** Pour chaque passage : sa page, son nom dans la fenêtre, qui l'ouvre, le bon objet puis les autres. */
 const PASSAGES = {
   machine: { page: 'tournee', fenetre: 'tournee', qui: 'boulon', hash: 'machine&calme', objets: ['petite-roue', 'grande-roue', 'petite-cle'] },
+  rocher: { page: 'pont', fenetre: 'pont', qui: 'gribouille', hash: 'rocher', objets: ['fleur', 'feuille', 'plume'] },
 }
 const args = process.argv.slice(2)
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
@@ -54,9 +56,11 @@ fs.mkdirSync(dossier, { recursive: true })
     await quand(({ F }) => !window[F].passage().lire)
   }
   if (heros.heros !== P.qui) {
-    await journal('le passage reste fermé')
+    await journal('peut-être')
+    await p.waitForTimeout(200)
     await capture('reste-ferme')
-    if (await p.locator('#choix-ecrit button').count()) throw new Error('des boutons, alors que cette mascotte ne sait pas ouvrir')
+    await journal('le passage reste fermé')
+    if (await p.locator('#choix-ecrit button[data-choix="ouvrir"]').count()) throw new Error('des boutons, alors que cette mascotte ne sait pas ouvrir')
     await quand(({ F }) => window[F].etat().pret)
     dire(`${heros.heros ?? 'plume'} : on en parle, et on continue`)
   } else {

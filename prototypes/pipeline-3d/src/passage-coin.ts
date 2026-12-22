@@ -11,12 +11,18 @@ import { choisirEnLisant, type PageJeu } from './passage-jeu'
 import { gagnerSouvenir } from './passages'
 import type { Objet } from './tableau'
 
+/** Les étiquettes de l'écrit du coin : les mots, et le cadre pour les lire de près (plus bas que les mots : la place des
+ *  boutons, sous le texte, même au téléphone couché). */
+export const etiquettes = (centre: [number, number, number], largeur: number, hauteur: number) => [
+  { nom: 'mots', centre, largeur, hauteur, normale: [0, 0, 1] },
+  { nom: 'pres', centre: [centre[0], centre[1] - hauteur * 0.14, centre[2]], largeur, hauteur: hauteur * 1.28, normale: [0, 0, 1] },
+]
 /** Un coin caché : un décor à part, monté seul (rien d'autre ne se voit quand on y est). */
 export interface Coin {
   groupe: Group
   /** Ce qui se touche, par nom (l'objet d'un choix : son id). */
   objets: Record<string, ObjetLieu>
-  /** Là où c'est écrit : une étiquette « mots ». */
+  /** Là où c'est écrit (ses `etiquettes`, plus haut). */
   ecrit: Objet
   style: Style
   dehors: boolean

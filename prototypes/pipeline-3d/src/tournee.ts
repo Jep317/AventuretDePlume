@@ -763,7 +763,7 @@ const pageMachine = (n: number): PageMachine => {
       ecritDuCoin ??= ecrireSur(R.renderer, o, 'mots', texte, style, 3)
       montrer(true)
       $('#ecrit').hidden = false
-      await lecture.approcher(o, 'mots', texte, style)
+      await lecture.approcher(o, 'pres', texte, style)
       ensemble.onclick = () => { voix.couper(); void voix.dire('plume', texte, { lireEnsemble: true }) }
       await new Promise<void>((f) => (lu.onclick = () => f()))
       voix.couper()

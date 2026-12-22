@@ -6,7 +6,7 @@ import { AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture, CatmullRo
 import { Lueur } from './lueur'
 import { hexton, type Famille } from './matieres'
 import type { ObjetLieu } from './navigation'
-import type { Coin } from './passage-coin'
+import { etiquettes, type Coin } from './passage-coin'
 import type { Objet } from './tableau'
 
 const bruitDe = (i: number, j: number) => { const v = Math.sin(i * 91.7 + j * 47.3) * 43758.5453; return v - Math.floor(v) }
@@ -297,7 +297,7 @@ export function monterAtelier(): Coin {
   groupe.add(racineTableau)
   pose(racineTableau, new BoxGeometry(1.3, 0.62, 0.03), new MeshStandardMaterial({ color: '#2B3A35', roughness: 0.95 }), 0, 0, 0)
   for (const [w, h, x, y] of [[1.4, 0.06, 0, 0.33], [1.4, 0.06, 0, -0.33], [0.06, 0.62, -0.67, 0], [0.06, 0.62, 0.67, 0]]) pose(racineTableau, new BoxGeometry(w, h, 0.05), bois, x, y, 0.01)
-  const tableau = { id: 'tableau-atelier', racine: racineTableau, echelle: 1, fiche: { etiquettes: [{ nom: 'mots', centre: [0, 0, 0.018], largeur: 1.18, hauteur: 0.52, normale: [0, 0, 1] }] } } as unknown as Objet
+  const tableau = { id: 'tableau-atelier', racine: racineTableau, echelle: 1, fiche: { etiquettes: etiquettes([0, 0, 0.018], 1.18, 0.52) } } as unknown as Objet
 
   // ─── Les trois objets, debout sur l'établi : la même couleur, la même place pour le doigt ───
   const choses = new Map<string, Group>(), objets: Record<string, ObjetLieu> = {}
