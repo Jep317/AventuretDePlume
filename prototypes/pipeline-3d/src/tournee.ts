@@ -913,7 +913,11 @@ async function jouerAnnexe(n: number, quoi: string): Promise<void> {
 // ─── La poste : les objets trouvés et les cartes postales (lot JA4) ────────────────────────────────────────────────
 /** Pas dans un moment de l'histoire (la question de Barnabé, « Ta tournée est finie ? », peut attendre). */
 const jeuxDeLaPoste = () => !COURRIER && etat.lieu === 'village.poste' && (!etat.enCours || waiting(H, etat, seance.ctx)?.pas.t === 'choix')
-const PRES_ETAGERE = new Vector3(0.44, 0, 0.2), SEUIL = new Vector3(2.35, 0, 0.03), DEVANT_PORTE = new Vector3(1.18, 0, 0.0), MILO_ICI = new Vector3(1.33, 0, 0.62)
+const PRES_ETAGERE = new Vector3(0.36, 0, 0.3), SEUIL = new Vector3(2.35, 0, 0.03), DEVANT_PORTE = new Vector3(1.18, 0, 0.0)
+/** La place de Milo : contre le comptoir, à gauche de la porte vue d'ici. Devant l'étagère, il cachait la porte et prenait le doigt (Jérémie, 22/12). */
+/** Où s'arrête celui qui vient chercher son objet : devant Milo, sans le toucher (Hector est grand). */
+const A_L_ACCUEIL = new Vector3(1.22, 0, 0.24)
+const MILO_ICI = new Vector3(1.0, 0, -0.4), MILO_LACET = -0.45
 /** L'étagère de près, au bord droit de l'écran quelle que soit sa forme : l'annonce prend la gauche (debout, le haut). */
 function vueEtagere(): number[] {
   const forme = innerWidth / innerHeight, couche = forme > 1
@@ -921,11 +925,29 @@ function vueEtagere(): number[] {
   const z = 1.2 - (couche ? large / 2 - 0.53 : 0), y = couche ? 1.1 : 1.35
   return [MUR_DROIT - 0.1 - d, y + 0.06, z, MUR_DROIT - 0.1, y, z, (360 / Math.PI) * Math.atan(haut / 2 / d)]
 }
+/** Plume tournée vers la porte et vers Milo, sans nous tourner le dos. */
+const VERS_PORTE = 1.0
 const VUE_PORTE = [0.2, 1.0, 1.95, 0.95, 0.52, 0.2, 46]
 /** Milo tient l'étagère quand toute la rue a eu ses lettres, jusqu'au soir (la casquette de Barnabé est à eux deux). */
 async function installerMilo(): Promise<void> {
   if (COURRIER || etat.lieu !== 'village.poste' || !decor || !lettresDeLaRue() || etat.joues['fin-du-prologue'] || invites.has('milo')) return
-  inviter('milo', await decorDe('village.rue-de-mirabou'), decor, MILO_ICI, -1.0)
+  // S'il a encore à se présenter, il n'est pas déjà là : on le voit arriver (miloArrive).
+  if (!etat.enCours && peutProposer(TROUVES)) return
+  inviter('milo', await decorDe('village.rue-de-mirabou'), decor, MILO_ICI, MILO_LACET)
+}
+/** Milo pousse la porte et vient à sa place, sous nos yeux, avant de parler. */
+async function miloArrive(n: number): Promise<void> {
+  const rue = await decorDe('village.rue-de-mirabou')
+  encore(n)
+  if (!inviter('milo', rue, decor!, SEUIL, -Math.PI / 2)) return
+  rhabiller()
+  noter('Milo arrive à la poste')
+  lacet = VERS_PORTE
+  void cam.aller(VUE_PORTE, 1.1)
+  await suspendre(attendre(0.7))
+  encore(n)
+  await suspendre(faireMarcher('milo', [DEVANT_PORTE, MILO_ICI], MILO_LACET))
+  encore(n)
 }
 async function miloRentre(): Promise<void> {
   if (!invites.has('milo')) return
@@ -938,6 +960,7 @@ async function jouerLesTrouves(n: number): Promise<void> {
   const e = etagere!, d = decor!
   $('#fin-tournee').hidden = true          // la question de Barnabé attend ; elle revient après
   let porte: Group | null = null           // l'objet entre Plume et son propriétaire
+  if (!invites.has('milo')) await miloArrive(n)
   const fait = await suspendre(jouerObjetsTrouves({
     dire: Object.assign((qui: string, texte: string) => direAnnexe(n, qui, texte), { couper: () => voix.couper() }),
     taire: () => voix.couper(),
@@ -945,7 +968,7 @@ async function jouerLesTrouves(n: number): Promise<void> {
     approcher: async () => {
       void cam.aller(VUE_PORTE, 1.4)
       await suspendre(sautiller(jalonner([plume.racine.position.clone().setY(0), PRES_ETAGERE], 0.36)))
-      lacet = Math.atan2(MILO_ICI.x - PRES_ETAGERE.x, MILO_ICI.z - PRES_ETAGERE.z) - 0.4
+      lacet = VERS_PORTE
     },
     ranger: (la) => { e.ranger(la); rhabiller() },
     voirEtagere: async () => { lacet = Math.PI / 2; await suspendre(cam.aller(vueEtagere(), 1.1, { brute: true })) },
@@ -963,10 +986,10 @@ async function jouerLesTrouves(n: number): Promise<void> {
       if (qui !== 'milo') {
         inviter(qui, await decorDe('village.rue-de-mirabou'), d, SEUIL, -Math.PI / 2)
         rhabiller()
-        await suspendre(faireMarcher(qui, [DEVANT_PORTE], -0.9))
+        await suspendre(faireMarcher(qui, [DEVANT_PORTE, A_L_ACCUEIL], -0.9))
       }
       await suspendre(vol)
-      lacet = Math.atan2((qui === 'milo' ? MILO_ICI : DEVANT_PORTE).x - PRES_ETAGERE.x, (qui === 'milo' ? MILO_ICI : DEVANT_PORTE).z - PRES_ETAGERE.z)
+      lacet = qui === 'milo' ? VERS_PORTE : Math.atan2(A_L_ACCUEIL.x - PRES_ETAGERE.x, A_L_ACCUEIL.z - PRES_ETAGERE.z) - 0.4
     },
     remettre: async (qui) => {
       await suspendre(volants.voler(porte!, devantDe(qui), 0.7, 0.2))
@@ -978,7 +1001,7 @@ async function jouerLesTrouves(n: number): Promise<void> {
     },
     raccompagner: async (qui) => {
       if (qui === 'milo') return
-      await suspendre(faireMarcher(qui, [SEUIL], Math.PI / 2))
+      await suspendre(faireMarcher(qui, [DEVANT_PORTE, SEUIL], Math.PI / 2))
       rentrer(qui)
     },
   }))

@@ -3513,6 +3513,10 @@ l'essai (`graines()`, `jardin.ts`) ; dans le vrai jeu, une dictée gagnée en do
 Bilan. Généralisé : `rentrer(id)` (un seul invité s'en va), `toucherZones` (boulangerie et poste), `planLarge`. Propre à la
 scène : l'étagère, le mur, les cinq objets. Le plus cher : cadrer Plume, Milo et celui qui entre sans que l'un cache
 l'autre. Méthode : placer d'abord les trois personnes en angle vu de la caméra, puis les meubles.
+- *Montrer celui qui parle, dégager la sortie* (Jérémie, 22/12) : Milo était déjà là, planté devant la porte. Celui qui se
+  présente la première fois ENTRE sous nos yeux (`miloArrive`), puis se tient hors de la ligne entre la caméra et la
+  sortie (contre le comptoir). Une porte qu'on voit reste touchable même quand un choix attend en boutons : elle vaut
+  « Pas encore » (`option:pas-encore` dans scene/poste.lieu.json).
 
 ### La bulle, la sacoche et la notice : un seul modèle (lot CR8 de la critique, 22/12)
 
