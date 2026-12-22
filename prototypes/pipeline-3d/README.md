@@ -3321,4 +3321,5 @@ très court par aide ; Bérénice s'abrite à la poste et aide.
 - **Contrôles** : voie B plan mieux et voie A plan abîmé au doigt, à 915 × 412. Pas d'histoire entière (réunion).
 - **Bilan** : généralisé, le défi sous condition, l'équipe, la lueur, la légende à lire, la mesure des tailles par le
   robot. Le plus coûteux : tenir 28 points pour trois appels, cinq portraits et un mot sur 412 points de haut ; c'est ce
-  qui a fait quitter le mur 3D pour une table écrite. Lien ★ **pas reconstruit** ici (`node outils/lien.cjs` à la réunion).
+  qui a fait quitter le mur 3D pour une table écrite. `apercus/prologue` est reconstruit dans la branche pour le lien
+  d'essai (9853aa2) ; à refaire par `node outils/lien.cjs` à la réunion.
