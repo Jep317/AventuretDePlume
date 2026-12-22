@@ -220,17 +220,17 @@ export function monterJardin(renderer: WebGLRenderer): JardinMonde {
   }
 }
 
-/** Le petit panneau de la place, à côté de la poste : par là, on va au jardin. */
+/** La flèche du jardin, accrochée au poteau des directions de la place, sous le bras du moulin : c'est le même chemin. Origine : l'axe du poteau. */
 export function pancarteJardin(renderer: WebGLRenderer): Group {
   const g = new Group(), vert = new Color('#4E7F46')
-  const fleche = new Vector3(0, 0.62, 0)
+  const fleche = new Vector3(0, 0, 0)
   g.add(mailler([
-    peinte(new CylinderGeometry(0.03, 0.036, 0.74, 7).translate(0, 0.37, 0), ton('bois', 1.4)),
-    peinte(new BoxGeometry(0.62, 0.2, 0.035).translate(fleche.x, fleche.y, 0.03), vert), peinte(new CylinderGeometry(0.142, 0.142, 0.035, 3).rotateX(Math.PI / 2).rotateZ(Math.PI / 2).scale(0.8, 1, 1).translate(-0.36, fleche.y, 0.03), vert),
-    ...[0, 1, 2, 3, 4].map((i) => peinte(new SphereGeometry(0.026, 6, 4).translate(0.245 + 0.036 * Math.cos(i * 1.257), fleche.y + 0.036 * Math.sin(i * 1.257), 0.052), ton('fleur', 2))), peinte(new SphereGeometry(0.02, 6, 4).translate(0.245, fleche.y, 0.066), ton('fleur', 1)),
+    peinte(new BoxGeometry(0.62, 0.2, 0.035).translate(fleche.x, fleche.y, 0.03), vert), peinte(new CylinderGeometry(0.142, 0.142, 0.035, 3).rotateX(Math.PI / 2).rotateZ(-Math.PI / 2).scale(0.8, 1, 1).translate(0.36, fleche.y, 0.03), vert),
+    ...[0, 1, 2, 3, 4].map((i) => peinte(new SphereGeometry(0.026, 6, 4).translate(-0.245 + 0.036 * Math.cos(i * 1.257), fleche.y + 0.036 * Math.sin(i * 1.257), 0.052), ton('fleur', 2))), peinte(new SphereGeometry(0.02, 6, 4).translate(-0.245, fleche.y, 0.066), ton('fleur', 1)),
   ]))
   const p = plaque(renderer, 'JARDIN', 'Andika', 0.46, 0.17, '#FFF6E5', null)
-  p.position.set(-0.05, fleche.y, 0.0485)
+  p.position.set(0.05, fleche.y, 0.0485)
   g.add(p)
+  for (const o of g.children) o.position.x += 0.36
   return g
 }

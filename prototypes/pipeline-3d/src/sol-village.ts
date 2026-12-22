@@ -34,7 +34,7 @@ function anneau(x: number, z: number, r: number, n: number, graine: number): [nu
 /** Une couronne de touffes au pied de chaque [x, z, rayon]. */
 const autour = (pieds: L, graine: number): L => pieds.flatMap(([x, z, r], k) => T(anneau(x, z, r, Math.round(10 + r * 20), graine + k), (i) => 0.4 + (i % 4) * 0.1))
 // Les pieds de la place (scene/place.decor.json) : arbres, panneau, réverbères, poteau.
-const PIEDS: L = [[-5.4, -0.9, 0.35], [-7.0, 0.7, 0.35], [6.6, 3.6, 0.35], [-5.6, -3.6, 0.3], [-2.05, -3.55, 0.12], [4.3, 1.0, 0.12], [-4.9, 0.6, 0.12], [3.0, 0.9, 0.12]]
+const PIEDS: L = [[-5.4, -0.9, 0.35], [-7.0, 0.7, 0.35], [8.4, 4.2, 0.35], [-5.6, -3.6, 0.3], [-2.05, -3.55, 0.12], [5.6, 1.05, 0.12], [-4.9, 0.6, 0.12], [4.2, 2.3, 0.12]]
 
 /** La place : l'herbe autour du pavé (place_sol.py), le bord du chemin du moulin ; buissons au loin seulement. */
 function place(): Object3D {

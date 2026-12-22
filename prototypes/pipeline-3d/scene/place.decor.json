@@ -148,8 +148,8 @@
    "id": "poteau",
    "objet": "place_poteau",
    "en": [
-    3.0,
-    0.9
+    4.2,
+    2.3
    ]
   },
   {
@@ -172,8 +172,8 @@
   {
    "objet": "village_arbre",
    "en": [
-    6.6,
-    3.6
+    8.4,
+    4.2
    ],
    "echelle": 1.1,
    "lacet": 2.1
