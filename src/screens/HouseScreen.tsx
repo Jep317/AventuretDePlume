@@ -194,6 +194,8 @@ interface SceneProps {
   doing?: Partial<Record<CompanionId, Doing>>
   selected?: CompanionId | null
   onTouch?: (c: CompanionId) => void
+  /** Toucher la maison en dehors des compagnons. */
+  onBackground?: () => void
   /** Animation renforcée d'une place (action selon l'endroit). */
   boost?: { a: Activity; key: number } | null
   hidden?: CompanionId | null
@@ -206,7 +208,7 @@ interface SceneProps {
 }
 
 /** La maison et ses habitants. Sert aussi aux photos de l'album (`still` : sans animation). */
-function HouseScene({ who, places, deco, night, doing = {}, selected, onTouch, boost, hidden, party, cake, gardenStage = 0, gardenKind, still, children }: SceneProps) {
+function HouseScene({ who, places, deco, night, doing = {}, selected, onTouch, onBackground, boost, hidden, party, cake, gardenStage = 0, gardenKind, still, children }: SceneProps) {
   const drawn = who.filter((c) => places[c] && c !== hidden).sort((a, b) => SPOT_BY_ID[places[a]].y - SPOT_BY_ID[places[b]].y)
   const occupied = new Set(drawn.map((c) => places[c]))
   return (
@@ -215,6 +217,7 @@ function HouseScene({ who, places, deco, night, doing = {}, selected, onTouch, b
       viewBox="0 0 1100 1110"
       role="img"
       aria-label="La maison des compagnons"
+      onClick={onBackground ? (e) => !(e.target as Element).closest('.resident') && onBackground() : undefined}
     >
       <HouseBack deco={deco} night={night} swingFree={!occupied.has('swing')} fire={occupied.has('fire')} />
       <GardenPlot stage={gardenStage} kind={gardenKind} />
@@ -330,6 +333,13 @@ export function HouseScreen({ go }: { go: Go }) {
     setSelected(c)
     setPanel('play')
     sayText(`Coucou, c’est ${COMPANION_BY_ID[c].name} ! ${SPOT_BY_ID[places[c]].me}`)
+  }
+
+  /** Revenir aux activités pour tout le monde (bouton, ou toucher la maison hors des compagnons). */
+  const backToAll = () => {
+    if (!selected || busy) return
+    sfx('tap')
+    setSelected(null)
   }
 
   const act = (kind: ActionKind) => {
@@ -472,6 +482,7 @@ export function HouseScreen({ go }: { go: Go }) {
           doing={doing}
           selected={selected}
           onTouch={touch}
+          onBackground={backToAll}
           boost={boost}
           hidden={hidden}
           party={party}
@@ -511,8 +522,13 @@ export function HouseScreen({ go }: { go: Go }) {
         <div className="house-panel">
           {selected ? (
             <>
-              <div className="house-who">
-                <strong>{COMPANION_BY_ID[selected].name}</strong> {SPOT_BY_ID[places[selected]].label}
+              <div className="house-who house-who-row">
+                <button type="button" className="house-all" onClick={backToAll} aria-label="Revenir à tout le monde">
+                  <span aria-hidden="true">←</span> Tout le monde
+                </button>
+                <span>
+                  <strong>{COMPANION_BY_ID[selected].name}</strong> {SPOT_BY_ID[places[selected]].label}
+                </span>
               </div>
               <div className="house-actions">
                 <ActionBtn icon={HERE[places[selected]].icon} label={HERE[places[selected]].label} onClick={actHere} off={hearts <= 0} />

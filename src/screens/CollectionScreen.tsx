@@ -52,6 +52,15 @@ export function CollectionScreen({ go }: { go: Go }) {
   /** Couleur montrée sur la vignette : celle portée, sinon la première gagnée, sinon celle de départ. */
   const shownKey = (item: Item) => wornKey(item) ?? keyOf(item.id, item.colors.find((c) => hasColor(item, c)) ?? item.colors[0])
 
+  // Le prix d'une couleur pas encore à soi n'est dit en entier qu'une fois par
+  // visite : l'enfant essaie souvent toutes les couleurs, et le prix reste à l'écran.
+  const lockedSaid = useRef(false)
+  const sayLocked = (id: 'colorLocked' | 'companionColorLocked', g: number) => {
+    const full = !lockedSaid.current
+    lockedSaid.current = true
+    react('encourage', full ? say(id, { g }) : say('colorLockedAgain'))
+  }
+
   const react = (m: Mood, t: string) => {
     setMood(m)
     setText(t)
@@ -117,7 +126,7 @@ export function CollectionScreen({ go }: { go: Go }) {
       wear(key)
       react('joy', say('wearItem', { item: cap(itemName(key)) }))
     } else if (gems >= COLOR_PRICE) askBuy(key)
-    else react('encourage', say('colorLocked', { g: COLOR_PRICE }))
+    else sayLocked('colorLocked', COLOR_PRICE)
   }
 
   const tapCompanion = (id: CompanionId) => {
@@ -153,7 +162,7 @@ export function CollectionScreen({ go }: { go: Go }) {
       chooseCompanionColor(companion, c)
       return react('joy', say('companionColorWear', { color: colorWord(c) }))
     }
-    if (gems < COMPANION_COLOR_PRICE) return react('encourage', say('companionColorLocked', { g: COMPANION_COLOR_PRICE }))
+    if (gems < COMPANION_COLOR_PRICE) return sayLocked('companionColorLocked', COMPANION_COLOR_PRICE)
     setRepaint(c)
     setMood('joy')
     setText(say('companionColorConfirm', { color: colorWord(c), g: COMPANION_COLOR_PRICE }))
