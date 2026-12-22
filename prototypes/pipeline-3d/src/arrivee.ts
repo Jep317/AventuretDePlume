@@ -38,6 +38,7 @@ import { Tenir } from './tenir'
 import { avance, enRoute, type Trajet } from './envolee'
 import { GRAND, PETIT, Sautiller, Vivant, dureeSaut, sauter, vivre, type FormeSaut } from './vie'
 import { Voix } from './voix'
+import { Droles } from './drole'
 import { EnVol, PapiersAuVent } from './voler'
 import './page.css'
 import './tri.css'
@@ -826,13 +827,16 @@ const versRayon = (e: PointerEvent) => {
   const r = canvas.getBoundingClientRect()
   rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
 }
+/** Margot, à toucher pour rire quand elle est posée (src/drole.ts). */
+const droles = new Droles(() => (vieMargot.libre ? [['margot', { b: margot, vie: vieMargot }]] : []))
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
   const n = nav.survoler(touche ? rayon : null)
   const fa = farces.survoler(!n && farcesLibres() ? rayon : null)
-  canvas.style.cursor = n || fa ? 'pointer' : ''
+  const d = !n && !fa && farcesLibres() && droles.survoler(rayon)
+  canvas.style.cursor = n || fa || d ? 'pointer' : ''
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); farces.survoler(null); canvas.style.cursor = '' })
 canvas.addEventListener('pointerup', (e) => {
@@ -842,7 +846,10 @@ canvas.addEventListener('pointerup', (e) => {
   const t = touche ? nav.toucher(rayon) : null
   if (!t) {
     const fa = farcesLibres() ? farces.toucher(rayon) : null
-    if (fa) noter(`farce : ${fa}`)
+    if (fa) { noter(`farce : ${fa}`); return }
+    // Margot touchée pour rire (src/drole.ts), quand elle est posée.
+    const r = farcesLibres() ? droles.toucher(rayon) : null
+    if (r) void dire(r.qui, r.texte)
     return
   }
   const f = touche!
