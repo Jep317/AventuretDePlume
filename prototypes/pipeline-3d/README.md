@@ -3077,6 +3077,15 @@ piloté par `montagne.html`. Seule : `#jour` pour le jour (sinon le soir), `#pau
   carte et la compilation des matières, pas la lecture.
 - **À vérifier sur le vrai lien** : githack n'est pas joignable d'ici ; la première lecture d'un tableau y fait une
   centaine de requêtes au lieu d'une.
+- **Personnages et île tout noirs sur le vrai lien** (22/12, vu par Jérémie) : githack ne sert lui-même que les textes ; il
+  RENVOIE (302) images, modèles et voix vers raw.githubusercontent.com. Une image lue par `<img>` sans `crossOrigin` est
+  alors « d'une autre origine » : le navigateur l'affiche mais refuse de la donner à la carte graphique, three.js
+  l'écrit dans la console sans arrêter la page, et la peau sort noire. Seules les petites images rangées dans le
+  programme (moins de 8 ko) gardaient leurs couleurs. Corrigé à la source : `image` (src/rendu.ts) demande
+  `crossOrigin = 'anonymous'`, l'annonce `<link rel="preload">` aussi (sinon l'image serait lue deux fois).
+  Le serveur des robots renvoie maintenant lui aussi ces fichiers vers un second port, et `surveiller` compte comme une
+  faute ce que three.js écrit en erreur dans la console : le lien d'avant y échoue, comme chez Jérémie.
+  **Règle** : une image qui va sur une peau passe par `R.image` ; un robot qui sert un dossier passe par `servir` + `surveiller`.
 
 ### Reprendre où l'enfant s'est arrêté, et l'attente entre deux lieux (22/12, lot CR2)
 

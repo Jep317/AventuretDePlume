@@ -29,6 +29,7 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
   await require('./sonde.cjs')(p, 'prologue')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
+  require('./serveur.cjs').surveiller(p, fautes)
   let n = 0
   const capture = async (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 75, type: 'jpeg' })
   const verif = (c, m) => { if (!c) throw new Error(m) }
