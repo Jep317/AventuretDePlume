@@ -2919,6 +2919,9 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Pièges* : la voix Piper MLS invente du texte dès la deuxième phrase : une phrase par appel. Hugging Face sert les
   modèles par `cas-server.xethub.hf.co`, bloqué ici : `HF_HUB_DISABLE_XET=1`. Le module de filigrane de Chatterbox
   veut `setuptools<81`.
+- *Une réplique répétée dans le son lui-même* (théâtre, 22/12) : Chatterbox ajoute parfois un bout à la fin (« C’est pour moi »
+  une troisième fois, un marmonnement après un blanc). Comparer `entendu` au texte, et regarder s’il reste du son après
+  le dernier mot ; couper la fin avec ffmpeg (`atrim`, `afade`) et corriger `duree`, sans refabriquer la voix.
 - *Une voix plate* (Firmin, 22/12) : la cause est la référence, pas le réglage. Chatterbox recopie la mélodie de
   l'extrait ; monter `exaggeration` sur un extrait plat ne change presque rien. `references-vives.py` fabrique un extrait
   vivant (phrases exclamatives, mélodie élargie) : l'écart de mélodie passe de 2 à 4 ou 5 demi-tons.
