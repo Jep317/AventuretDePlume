@@ -1236,7 +1236,8 @@ l'échelle) ; rien dans les scènes contrôlées.
 - Troisième retour (le fond de la rue), décision de Jérémie sur le plan de l'île (option A) : au fond, la rue
   **tourne** vers la gare (puis l'épicerie et l'école, plus tard). La maison du fond (`rue_maison_fond`, façon `fond`,
   aussi large que la rue, celle de la sixième boîte) fait le mur extérieur du virage ; la ruelle part vers +z puis +x,
-  bordée de maisons ; la **tour de la gare** (`village_gare`) dépasse au-dessus du toit du fond, visible depuis la place.
+  bordée de maisons ; la **tour de la gare** (`village_gare`) dépasse au-dessus du toit du fond, visible depuis la place. (Remplacé le 22/12
+  par la place de la gare : « La place de la gare », plus bas.)
   Rien à toucher au fond pendant le prologue. Leçon : un bout de rue se ferme par des façades qui se touchent (jamais
   des maisons isolées avec de l'herbe entre elles) et on dit où elle va par un repère haut (tour, clocher) vu de loin.
 - Lire les lieux (Jérémie : « on essaie que l'enfant lise ») : chaque devanture a un **bandeau** (`_village.bandeau()`,
@@ -4086,3 +4087,16 @@ Outil pour Jérémie, pas un écran du jeu. Chaque décor du jeu est posé à sa
 - **Leçon** : chaque décor était juste seul, les erreurs sont entre les décors (la place envoie au moulin par l'ouest, l'île le met au nord-est). Avant de poser une sortie ou un repère au loin, regarder sa direction sur cette carte.
 - **Les ruisseaux des décors** sont dans `RUISSEAUX` (`src/ile-plan.ts`) : le sol se creuse et l'eau se dessine seuls. Un ruisseau nouveau dans un décor s'y ajoute, prolongé jusqu'à la rivière ou la mer.
 - **Leçon** : un décor fait pour une seule vue triche sur les distances du fond. La carte n'affiche pas ces fonds, elle compare seulement leur direction et leur distance.
+
+### La place de la gare (22/12)
+
+Jérémie : « gare devant avec le train qui passe derrière. Comme ça on a une vraie place un peu plus grande avec la gare d'un côté ».
+- *Ce qui est fait* : au bout de la rue de Mirabou, la rue s'ouvre sur une place pavée (`rue_gare_sol`, `rue_gare_pre`), des maisons au sud et
+  à l'est, la gare en face ; derrière elle le quai, la voie et le petit train. La gare a une deuxième façade, côté quai, et l'heure des deux côtés.
+- *Une seule gare* : `rue.decor.json` pose les mêmes objets que `train.decor.json`, au même endroit de l'île (x île = z - 43,9 ; z île = 18,2 - x) ;
+  `src/survol.test.ts` le vérifie. L'ancienne gare peinte au loin (`village_gare`) n'existe plus. Bouger la gare : les deux décors et `src/ile-plan.ts`.
+- *Le petit train* : la gare est entre la caméra et la voie. Le train s'arrête donc au bout est du long quai (x = -34), à côté d'elle, et le plan
+  large de Mirabou regarde le long du quai.
+- *Leçon* : deux lieux qui montrent la même chose posent le même objet ; une copie « vue de loin » finit par être ailleurs. Et un sol peint
+  s'agrandit en appelant la même fonction de peinture dans le même repère : pas de raccord visible.
+- *Fond de la place du village* : les reliefs sont reculés (z = -46) et `village_fond` est retiré : la vraie place de la gare les remplace.

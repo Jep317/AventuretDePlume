@@ -5,7 +5,6 @@
 // raccorde pas est calculé par survol-raccords.ts, montré et non masqué : rouge où le jeu le montre, vert où il est.
 // Construire : PAGE=survol npx vite build. Objets refaits à l'atelier : npx tsx outils/miniatures.ts decors.
 import {
-  PlaneGeometry,
   CatmullRomCurve3, Color, Fog, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, MOUSE, Object3D, Quaternion, SphereGeometry, TOUCH, TubeGeometry, Vector3,
 } from 'three'
 import { orienter } from './decor'
@@ -15,7 +14,6 @@ import { centre, hauteur, hauteurVraie, largeur, niveau } from './ile-relief'
 import { octets, rendu } from './rendu'
 import { DECORS, montreEnVrai, parId, surIle, type DecorPose, type EntreeDecor, type P2 } from './survol-lieux'
 import { entrees, memesObjets, sortiesVues, vent, vus } from './survol-raccords'
-import { bouge, GARE_ESSAI, PAVE, PLACE_DE_LA_GARE } from './survol-essais'
 import './survol.css'
 import MINIATURES from '../modele/ile/miniatures.glb?inline'
 import OBJETS from '../modele/ile/decors.glb?inline'
@@ -43,10 +41,7 @@ interface Posee { d: DecorPose; e: EntreeDecor; en: P2; lacet: number; k: number
 const posees: Posee[] = presents.flatMap((d) => entrees(d.fichiers)
   .filter((e) => montreEnVrai(e) && !d.sauf?.(e) && (!e.etats || (d.etat !== undefined && e.etats.includes(d.etat))))
   .map((e) => ({ d, e, en: surIle(d, e.en ?? [0, 0]), lacet: (e.lacet ?? 0) + d.lacet, k: e.echelle ?? 1 })))
-/** Les mêmes, avec l'essai d'aménagement (src/survol-essais.ts). */
-const poseesEssai: Posee[] = posees.flatMap((p) => { const b = bouge(p.d.id, p.e); return b === undefined ? [p] : b ? [{ ...p, en: b.en, lacet: b.lacet ?? p.lacet }] : [] })
-{ const [x, z] = surIle(parId('rue'), parId('rue').plat!.en); REPLATS.push([PLACE_DE_LA_GARE[0], PLACE_DE_LA_GARE[1], 9, hauteurVraie(x, z)]) }
-const surDecor = (x: number, z: number) => [...posees, ...poseesEssai].some((p) => !p.e.sur && Math.abs(p.en[0] - x) < 2.4 && Math.abs(p.en[1] - z) < 2.4)
+const surDecor = (x: number, z: number) => posees.some((p) => !p.e.sur && Math.abs(p.en[0] - x) < 2.4 && Math.abs(p.en[1] - z) < 2.4)
   || presents.some((d) => { if (!d.plat) return false; const [a, b] = surIle(d, d.plat.en); return Math.hypot(a - x, b - z) < d.plat.r })
 
 const ile = await monterIle(await octets(MINIATURES), surDecor)
@@ -90,14 +85,8 @@ function batir(posees: Posee[]): Group {
   }
   return vrais
 }
-const vrais = batir(posees), essai = batir(poseesEssai)
-{ // le pavé de la place à l'essai, qui suit le sol
-  const [x0, x1, z0, z1] = PAVE, g = new PlaneGeometry(x1 - x0, z1 - z0, 26, 18).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0, (z0 + z1) / 2), p = g.attributes.position
-  for (let i = 0; i < p.count; i++) p.setY(i, hauteur(p.getX(i), p.getZ(i)) + 0.14)
-  g.computeVertexNormals()
-  essai.add(new Mesh(g, new MeshStandardMaterial({ color: '#CDB792', flatShading: true, roughness: 0.95 })))
-}
-ile.groupe.add(vrais, essai)
+const vrais = batir(posees)
+ile.groupe.add(vrais)
 /** Les bâtiments du plan que les vrais décors remplacent (le reste, prévu pour plus tard, se voit toujours). */
 const nomsPoses = new Set(posees.map((p) => p.e.objet)), rue = parId('rue')
 const remplaces: Object3D[] = []
@@ -137,7 +126,7 @@ const NOM_VERS: Record<string, string> = {
   'riviere.berge-aux-saules': 'la berge aux saules', 'riviere.hutte': 'la hutte', 'grottes.entree': 'les grottes', 'foret.lisiere': 'la lisière', 'foret.plage-est': 'la plage',
   'foret.murmures': 'la forêt', 'montagne.observatoire': "l'observatoire", 'montagne.alpage': "l'alpage",
 }
-const NOM_OBJET: Record<string, string> = { murmures_cabane: 'la cabane des écureuils', hutte: 'la hutte des castors', village_gare: 'la gare vue du bout de la rue', halte_quai: 'le quai de la halte', halte_abri: "l'abri de la halte" }
+const NOM_OBJET: Record<string, string> = { murmures_cabane: 'la cabane des écureuils', hutte: 'la hutte des castors', gare_de_la_rue: 'la gare vue du bout de la rue', train_gare: 'la gare', halte_quai: 'le quai de la halte', halte_abri: "l'abri de la halte" }
 const maj = (s: string) => s[0].toUpperCase() + s.slice(1)
 const ecarts: Ecart[] = [
   ...sortiesVues().map((s): Ecart => ({
@@ -149,7 +138,7 @@ const ecarts: Ecart[] = [
     texte: `Le décor montre ${v.quoi} ${entre(v.depuis, v.montre)}, à ${m(v.loinMontre)}. Sur l'île : ${entre(v.depuis, v.vrai)}, à ${m(v.loinVrai)}.`,
     depuis: v.depuis, montre: v.montre, vrai: v.vrai, motMontre: 'Montré ici', motVrai: maj(v.quoi) })),
   ...memesObjets(BATIMENTS).map((o): Ecart => {
-    const cote = (p: P2) => Math.sign(p[0] - centre(p[1])), rive = o.objet === 'hutte' && cote(o.plan) !== cote(o.vrai), gare = o.objet === 'village_gare'
+    const cote = (p: P2) => Math.sign(p[0] - centre(p[1])), rive = o.objet === 'hutte' && cote(o.plan) !== cote(o.vrai), gare = o.objet === 'gare_de_la_rue'
     return { decor: o.decor, titre: maj(NOM_OBJET[o.objet] ?? o.objet), grave: o.ecart > 5.5, poids: o.ecart,
       texte: gare ? `Elle tombe à ${m(o.ecart)} de la vraie gare du petit train.` : `Le décor la met à ${m(o.ecart)} de sa place sur le plan${rive ? ", et sur l'autre rive" : ''}.`,
       montre: o.vrai, vrai: o.plan, motMontre: 'Dans le décor', motVrai: gare ? 'La gare du petit train' : 'Sur le plan' }
@@ -166,7 +155,7 @@ const graves = ecarts.filter((e) => e.grave)
 /** Un nom du plan → le même lieu dans le vrai décor. */
 const DANS_DECOR: Record<string, [string, P2]> = {
   quai: ['quai', [0, 0]], ponton: ['ponton', [0, 0]], place: ['place', [0, 0.5]], poste: ['place', [-3.6, -4.2]], boulangerie: ['place', [6.2, -2]], auberge: ['place', [2.2, -4.2]], rue: ['rue', [0, 0]],
-  gare: ['train', [-35.6, -2.9]], moulin: ['rive-ouest', [-3, -1]], jardin: ['jardin', [0, 0]], saules: ['berge', [-4, 11.8]], hutte: ['hutte', [2.9, -5.7]], grottes: ['grottes', [0, -2.2]], debarcadere: ['berge', [7.9, 12.9]],
+  gare: ['train', [-42, 5.2]], moulin: ['rive-ouest', [-3, -1]], jardin: ['jardin', [0, 0]], saules: ['berge', [-4, 11.8]], hutte: ['hutte', [2.9, -5.7]], grottes: ['grottes', [0, -2.2]], debarcadere: ['berge', [7.9, 12.9]],
   halte: ['halte', [-1, 0]], lisiere: ['halte', [14.5, -4]], plage: ['plage', [0, -2]], foret: ['murmures', [-4.6, -3.9]], observatoire: ['observatoire', [0, -3.4]], alpage: ['alpage', [-2, -2]],
 }
 interface Nom { b: HTMLButtonElement; plan: P2; vrai: P2; decor?: string; rang: number }
@@ -189,7 +178,6 @@ const noms: Nom[] = Object.entries(LIEUX).map(([id, l]) => {
 // Un décor du jeu que le plan de l'île ne connaît pas encore : son nom quand même.
 const connus = new Set(Object.values(DANS_DECOR).map(([d]) => d))
 for (const d of DECORS) if (!connus.has(d.id)) noms.push(nom(d.nom, d.en, d.en, d.id, !!d.attendu, 2))
-const nomGare = noms.find((n) => n.b.textContent === LIEUX.gare.nom)
 noms.sort((a, b) => a.rang - b.rang)
 const reperes = { montre: document.createElement('div'), vrai: document.createElement('div') }
 for (const [k, e] of Object.entries(reperes)) { e.className = `repere ${k}`; e.hidden = true; zoneNoms.append(e) }
@@ -213,7 +201,7 @@ function ecrireNoms(): void {
     poserMot(e, p)
   }
   if (choisi) { tenter(reperes.montre, ecran(choisi.montre, 2.2), true); tenter(reperes.vrai, ecran(choisi.vrai, 2.2)) }
-  for (const n of noms) tenter(n.b, montrerNoms ? ecran(mode === 'plan' ? n.plan : mode === 'essai' && n === nomGare ? GARE_ESSAI : n.vrai, 4) : null)
+  for (const n of noms) tenter(n.b, montrerNoms ? ecran(mode === 'plan' ? n.plan : n.vrai, 4) : null)
 }
 
 // ─── Voler ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -236,18 +224,16 @@ const loinTout = () => Math.max(400, 470 / Math.min(1.4, innerWidth / innerHeigh
 const TOUT: P2 = [4, -50]
 
 // ─── Les boutons et le panneau ───────────────────────────────────────────────────────────────────────────────────
-let mode: 'decors' | 'plan' | 'essai' = 'decors', montrerNoms = true, choisi: Ecart | null = null
+let mode: 'decors' | 'plan' = 'decors', montrerNoms = true, choisi: Ecart | null = null
 function changerMode(v: typeof mode): void {
   mode = v
   vrais.visible = v === 'decors'
-  essai.visible = v === 'essai'
   for (const o of remplaces) o.visible = v === 'plan'
   $$('[data-mode]').forEach((b) => b.classList.toggle('actif', b.dataset.mode === v))
 }
 $$('[data-mode]').forEach((b) => (b.onclick = () => {
   montrerEcart(null)
   changerMode(b.dataset.mode as typeof mode)
-  if (mode === 'essai') voler(PLACE_DE_LA_GARE, innerWidth <= 600 ? 62 : 38, 0.7, 0)
 }))
 $$('[data-vue]').forEach((b) => (b.onclick = () => voler(TOUT, loinTout(), b.dataset.vue === 'haut' ? 0 : 0.85, 0)))
 $$('[data-tour]').forEach((b) => (b.onclick = () => {

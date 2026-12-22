@@ -60,10 +60,13 @@ function place(): Object3D {
 function rue(): Object3D {
   const touf = [
     ...T(long(90, -8.2, -2.24, 10.0, -2.24, 0.05, 91), (i) => 0.4 + (i % 3) * 0.1),     // pied des maisons des habitants
-    ...T(long(90, -8.2, 2.36, 8.2, 2.36, 0.05, 92), (i) => 0.4 + (i % 3) * 0.1),       // pied des maisons d'en face
+    ...T(long(60, -8.2, 2.36, 3.4, 2.36, 0.05, 92), (i) => 0.4 + (i % 3) * 0.1),       // pied des maisons d'en face
     ...T(long(30, -2.0, -2.36, 2.0, -2.36, 0.05, 93), (i) => 0.55 + (i % 3) * 0.12),   // le bord de l'aire de jeux
+    // la place de la gare : au pied des maisons du sud et de l'est, au pied de l'arbre du milieu
+    ...T(long(45, 2.95, 4.5, 2.95, 10.8, 0.05, 96), (i) => 0.4 + (i % 3) * 0.1), ...T(long(60, 3.3, 11.24, 12.6, 11.24, 0.05, 97), (i) => 0.4 + (i % 3) * 0.1),
+    ...autour([[7.6, 6.9, 0.45]], 98),
   ]
-  return garnir(touf, [...T(long(14, -8.0, -2.24, 10.0, -2.24, 0.04, 94), (i) => 0.5 + (i % 3) * 0.1), ...T(long(10, -8.0, 2.36, 8.0, 2.36, 0.04, 95), (i) => 0.5 + (i % 3) * 0.1)])
+  return garnir(touf, [...T(long(14, -8.0, -2.24, 10.0, -2.24, 0.04, 94), (i) => 0.5 + (i % 3) * 0.1), ...T(long(7, -8.0, 2.36, 3.4, 2.36, 0.04, 95), (i) => 0.5 + (i % 3) * 0.1)])
 }
 
 /** La rue de la boulangerie : un peu d'herbe au pied des façades (z = 0) et autour du muret du bout. */

@@ -36,7 +36,7 @@ export const VOIE: [number, number, number][] = [
 /** Les chemins (polylignes). */
 export const CHEMINS: Record<string, P2[]> = {
   port: [[-52, 49], [-50.5, 43], [-52, 39], [-56.5, 36.5], [-56, 33.2], [-49, 32.4]],
-  rue: [[-40, 29], [-39, 22], [-38, 14], [-37, 6], [-36, 1.5]],
+  rue: [[-40, 29], [-39, 22], [-38, 14], [-39, 9.5]],
   pont: [[-36, 35], [-28.5, 37.4], [-23.5, 31], [-22.5, 19], [-20.5, 10.5], [-14, 5], [-6, 1.2], [6, 1.2]],
   saules: [[-8, 2], [-10, 8], [-9, 15]],
   grottes: [[-13, 2], [-15, -8], [-19, -18], [-20, -26.5]],
@@ -57,8 +57,8 @@ export const RUISSEAUX: Record<string, P2[]> = {
   jardin: [[-16.2, 8.5], [-14.8, 11.4], [-13.1, 13.6], [-11.5, 15.3], [-10.6, 17.1], [-10.2, 19.0], [-10.3, 20.8], [-10, 22.6], [-9, 24.6], [-7.2, 26.8], [-4.5, 29.5], [-1.5, 31]],
   foret: [[75.0, -70.0], [71.9, -62.5], [68.7, -54.9], [66.2, -48.9], [64.8, -43.5], [63.4, -37.7], [61.8, -31.9], [60.4, -26.0], [58.8, -20.2], [57.0, -14.5], [47.5, -11.5], [44, -9.6], [39, -8.6], [34, -7.4], [28, -7.0], [22, -6.4], [17.5, -4.8], [16, -2.4], [16, -0.45], [15.8, 1.6], [14, 4.4], [10.5, 7.5], [6, 10.5], [3.2, 13]],
 }
-/** Les sols pavés : la place, le devant de la gare, le port ; [x, z, rayon]. */
-export const PAVES: [number, number, number][] = [[-42.5, 33, 7], [-36, 1.6, 3.5], [-50, 47.5, 4], [-57, 47.5, 4], [-101, 7.5, 4]]
+/** Les sols pavés : la place, la place de la gare, le port ; [x, z, rayon]. */
+export const PAVES: [number, number, number][] = [[-42.5, 33, 7], [-39.5, 9.6, 5], [-50, 47.5, 4], [-57, 47.5, 4], [-101, 7.5, 4]]
 
 /** Un lieu de l'histoire : son nom sur la carte (outils/carte-ile.cjs). `genre` : déjà joué dans le jeu, ou prévu plus
  *  tard. `nomEn` : où écrire le nom, en pixels de la carte depuis le lieu (un trait les relie s'il est loin). */
@@ -73,7 +73,7 @@ export const LIEUX: Record<string, Lieu> = {
   boulangerie: { nom: 'Boulangerie', en: [-34.5, 30], genre: 'jeu', nomEn: [92, 22] },
   auberge: { nom: 'Auberge', en: [-41.5, 25], genre: 'plus-tard', nomEn: [-104, -22] },
   rue: { nom: 'Rue de la Gare', en: [-38, 13], genre: 'jeu', nomEn: [-128, -8] },
-  gare: { nom: 'Gare', en: [-36.6, -4], genre: 'jeu', nomEn: [-64, -20] },
+  gare: { nom: 'Gare', en: [-42, 4], genre: 'jeu', nomEn: [-64, -20] },
   cote: { nom: 'Village de la côte', en: [-102, 6], genre: 'plus-tard', nomEn: [0, 50] },
   jardin: { nom: 'Jardin des mots', en: [-14, 20], genre: 'jeu', nomEn: [96, 34] },
   moulin: { nom: 'Moulin et pont', en: [-7, -3], genre: 'jeu', nomEn: [96, 24] },
@@ -122,8 +122,8 @@ export const BATIMENTS: Pose3[] = [
   { o: 'place_maison', en: [-52.6, 30.5], lacet: 0.5 }, { o: 'place_fontaine', en: [-42.6, 33.6], k: 1.2 }, { o: 'rue_maison_c', en: [-31, 26.4], lacet: -0.3 },
   // la rue de la Gare, en montant
   { o: 'rue_maison_a', en: [-44, 20.6], lacet: 0.25 }, { o: 'rue_maison_b', en: [-34, 19.6], lacet: -0.25 }, { o: 'rue_maison_c', en: [-43, 14.4], lacet: 0.25 }, { o: 'rue_maison_a', en: [-32.6, 13], lacet: -0.2 },
-  { o: 'rue_maison_b', en: [-42, 8.2], lacet: 0.3 }, { o: 'place_maison', en: [-31.6, 6.8], lacet: -0.25 }, { o: 'rue_maison_a', en: [-49.4, 11.6], lacet: 0.2 }, { o: 'rue_maison_c', en: [-50.6, 18.8], lacet: 0.1 }, { o: 'rue_maison_b', en: [-26.4, 16.2], lacet: -0.3 },
-  { o: 'train_gare', en: [-36.6, -4.2] },
+  { o: 'rue_maison_b', en: [-50.4, 6], lacet: 0.3 }, { o: 'place_maison', en: [-31.6, 6.8], lacet: -0.25 }, { o: 'rue_maison_a', en: [-49.4, 11.6], lacet: 0.2 }, { o: 'rue_maison_c', en: [-50.6, 18.8], lacet: 0.1 }, { o: 'rue_maison_b', en: [-26.4, 16.2], lacet: -0.3 },
+  { o: 'train_gare', en: [-42, 5.2] },
   // le village de la côte (plus tard)
   { o: 'rue_maison_c', en: [-108, 3], lacet: 0.3 }, { o: 'rue_maison_a', en: [-102, 5.4], lacet: 0.1 }, { o: 'place_maison', en: [-96, 3.4], lacet: -0.1 }, { o: 'rue_maison_b', en: [-104.6, 11.4], lacet: 0.2 }, { o: 'rue_maison_c', en: [-97.6, 11], lacet: -0.15 },
   // la rivière : le moulin, le pont (emporté au milieu, comme au chapitre du pont), la hutte et le barrage

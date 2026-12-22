@@ -11,13 +11,6 @@
    ]
   },
   {
-   "objet": "village_fond",
-   "en": [
-    0,
-    -21.0
-   ]
-  },
-  {
    "id": "facade.poste",
    "objet": "place_poste",
    "en": [
@@ -445,7 +438,7 @@
    "objet": "ile_reliefs",
    "en": [
     2.0,
-    -30.0
+    -46.0
    ]
   },
   {
