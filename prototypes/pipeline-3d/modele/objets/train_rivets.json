@@ -1,0 +1,1 @@
+{"id":"train_rivets","nom":"Les rivets","genre":"objet","images":{"":"train_rivets.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":2891,"triangles":5590,"os":0,"image":[256,256],"formes":48,"blender":"5.3.1","glb":408236,"png":4001,"secondes":0.6},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.601}}

@@ -1,0 +1,178 @@
+/* Le panneau des jeux annexes (src/panneau.ts) et ses jeux. Tailles en fonction de la hauteur : un téléphone couché
+   (360 px de haut) montre tout sans défiler. */
+.annexe { position: fixed; inset: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); margin: auto; width: fit-content; min-width: min(560px, calc(100vw - 16px)); max-width: min(980px, calc(100vw - 16px)); height: fit-content; max-height: calc(100vh - 16px); box-sizing: border-box; overflow: auto; z-index: 12; display: flex; flex-direction: column; gap: clamp(4px, 1.6vh, 12px); padding: clamp(6px, 2vh, 16px) clamp(10px, 2vw, 20px); border-radius: 18px; background: #FBF3E1; border: 2px solid #C9A97E; box-shadow: 0 8px 30px rgba(50, 30, 10, 0.35); color: #3B2A1A; font-family: 'Andika', system-ui, sans-serif; touch-action: manipulation; }
+.annexe [hidden] { display: none !important; }
+.annexe-ouverte #bulle { visibility: hidden; }
+.annexe button { font: inherit; font-size: clamp(16px, 4vh, 22px); min-height: 44px; border: 2px solid #C9A97E; border-radius: 12px; background: #FFFAF0; color: inherit; cursor: pointer; }
+.annexe button:disabled { opacity: 0.45; cursor: default; }
+.annexe .vert { background: #3F8A4B; border-color: #2F6F3A; color: #fff; font-weight: bold; }
+.annexe-haut { display: flex; align-items: center; gap: 12px; }
+.annexe-titre { margin: 0; flex: 1; text-align: center; font-size: clamp(18px, 4.6vh, 26px); line-height: 1.2; font-weight: bold; }
+.annexe-son { width: 48px; padding: 0; border-radius: 24px !important; }
+.annexe-corps { display: flex; flex-direction: column; gap: clamp(6px, 2vh, 14px); align-items: center; }
+.annexe-boutons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.annexe-note { margin: 0; align-self: center; padding: 4px 14px; border-radius: 12px; background: #FFF; border: 1px solid #E0CDA8; font-size: clamp(16px, 4.2vh, 21px); line-height: 1.35; text-align: center; }
+.tremble { animation: tremble 0.4s ease; }
+@keyframes tremble { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+
+/* Écrire un mot : les cases et leurs boutons à gauche, le clavier à droite. */
+.annexe.ecrire .annexe-corps { flex-direction: row; justify-content: center; gap: 18px; }
+.ecrire-gauche { flex: 1 1 340px; width: 340px; min-width: 200px; display: flex; flex-direction: column; gap: clamp(8px, 3vh, 22px); align-items: center; container-type: inline-size; }
+.cases { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; width: 100%; }
+.case { --l: min(54px, calc((100cqw - (var(--n) - 1) * 5px) / var(--n))); box-sizing: border-box; width: var(--l); height: calc(var(--l) * 1.25); display: grid; place-items: center; border: 3px solid #D9CBAA; border-radius: 10px; background: #fff; font-size: calc(var(--l) * 0.66); font-weight: bold; line-height: 1; }
+/* Trois lignes (« tout à coup ») tiennent aussi sur un téléphone couché, avec la note dessous. */
+.cases.en-lignes .case { --l: min(54px, 8.4vh, calc((100cqw - (var(--n) - 1) * 5px) / var(--n))); }
+.case.suivante { border-style: dashed; border-color: #3E8E9E; }
+.case.juste { background: #E3F5E1; border-color: #57A35C; color: #2F7D37; }
+.case.erreur { background: #FFF1E3; border-color: #E98A2B; border-width: 4px; }
+.case.vide { flex-basis: 100%; height: 0; border: 0; }
+.touches { display: flex; flex-direction: column; gap: 5px; }
+.touches.fini { visibility: hidden; }
+.rangee { display: flex; gap: 5px; justify-content: center; }
+.annexe .touches button { --k: clamp(38px, 11.6vh, 58px); width: calc(var(--k) * 1.08); height: var(--k); min-height: 0; padding: 0; font-size: calc(var(--k) * 0.56); line-height: 1; font-weight: bold; color: #2A5D9A; border-width: 1px; box-shadow: 0 2px 0 #D6CFBD; }
+.annexe .touches .voyelle { color: #C4453F; }
+.annexe .touches .accents button { background: #F4EAD3; }
+.annexe .touches .plus { font-size: calc(var(--k) * 0.4); color: #6B5540; }
+.annexe .touches .plus.ouvert { background: #F6D77A; }
+/* Au bout des accents, pas sur une rangée de plus : un téléphone couché n'a pas la place pour six rangées et la note. */
+.annexe .touches .espace { width: calc(var(--k) * 2.1); color: #6B5540; background: #fffaf0; font-size: calc(var(--k) * 0.4); }
+
+/* Composer une phrase. */
+.phrase-ligne, .phrase-tas { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.phrase-ligne { padding: 8px 10px; border-radius: 12px; background: #EFE0C0; }
+.annexe .etiquette { font-size: clamp(20px, 5.4vh, 28px); padding: 4px 14px; border-radius: 8px; box-shadow: 0 2px 0 #C9A97E; }
+.annexe .etiquette.libre { min-width: 84px; border-style: dashed; background: transparent; box-shadow: none; }
+.annexe .etiquette.tenue { background: #E3F5E1; border-color: #57A35C; box-shadow: none; }
+.annexe .etiquette.prise { visibility: hidden; }
+
+/* Payer. */
+.gemmes { white-space: nowrap; font-weight: bold; }
+.gemme { width: 1em; height: 0.92em; vertical-align: -0.1em; }
+.payer-prix { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 10px; font-size: clamp(20px, 5.4vh, 28px); }
+.comptoir { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; min-height: clamp(62px, 20vh, 84px); width: min(620px, 100%); box-sizing: border-box; padding: 6px 12px; border-radius: 12px; background: #B98552; border-bottom: 6px solid #8A5D36; }
+.comptoir.juste { outline: 4px solid #57A35C; }
+.payer-total, .payer-bourse { margin: 0; font-size: clamp(18px, 4.6vh, 24px); }
+.reserve { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; }
+.annexe .sac { position: relative; width: clamp(50px, 16vh, 66px); height: clamp(54px, 17vh, 72px); padding: 0; border: 0; background: transparent; }
+.sac svg { width: 100%; height: 100%; }
+.sac b { position: absolute; left: 0; right: 0; top: 42%; text-align: center; color: #fff; font-size: clamp(20px, 6.4vh, 27px); line-height: 1; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+.sac-1 { color: #5C8A4A !important; }
+.sac-2 { color: #3F7FB0 !important; }
+.sac-5 { color: #A0508C !important; }
+.sac-10 { color: #C0562F !important; }
+.comptoir .sac { width: clamp(42px, 13vh, 56px); height: clamp(46px, 14vh, 62px); }
+
+/* L'album de Barnabé et le timbre gagné. */
+.album-page { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(8px, 2vh, 16px); max-width: 640px; }
+.album-page.quatre { max-width: 700px; }
+@media (max-height: 480px) and (orientation: landscape) { .album-page, .album-page.quatre { max-width: 800px; } }
+.annexe .place-timbre { width: clamp(104px, 32vh, 150px); min-height: 0; padding: 0; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: clamp(14px, 3.8vh, 18px); line-height: 1.15; }
+.timbre { width: clamp(78px, 24vh, 116px); display: block; filter: drop-shadow(0 2px 2px rgba(50, 30, 10, 0.3)); }
+.timbre.vide { filter: none; }
+.album-pages { display: flex; align-items: center; gap: 14px; font-size: clamp(16px, 4vh, 20px); }
+.album-pages p { margin: 0; min-width: 110px; text-align: center; }
+.annexe.gagne .timbre { width: clamp(120px, 42vh, 200px); animation: tampon 0.6s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes tampon { from { transform: scale(2.2) rotate(-14deg); opacity: 0; } }
+
+/* Choisir une carte en la lisant (src/cartes.ts) ; les mots doux (jeu 27). */
+.cartes { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.annexe .mot-doux { width: min(250px, 28vw); min-width: 170px; min-height: clamp(96px, 32vh, 150px); padding: 10px 14px; border-radius: 4px; border-color: #E3B8C0; background: #FFF4F2; font-size: clamp(20px, 5.6vh, 27px); line-height: 1.35; box-shadow: 0 3px 6px rgba(80, 40, 30, 0.2); }
+.annexe .mot-doux.choisi { border-color: #C4577A; border-width: 4px; }
+
+/* Le petit théâtre (jeu 2) : les cartes, le texte à trous, le cahier des pièces. */
+.annexe .carte-theatre { width: min(250px, 28vw); min-width: 170px; min-height: clamp(76px, 28vh, 140px); padding: 10px 14px; border-width: 3px; border-color: #B98552; background: #FFF8E8; font-size: clamp(20px, 5.6vh, 27px); line-height: 1.3; box-shadow: 0 3px 6px rgba(80, 40, 30, 0.2); }
+.annexe .carte-theatre.choisi, .annexe .page-cahier.choisi { border-color: #B8322E; background: #FFEFE6; box-shadow: 0 0 0 2px #B8322E; }
+.texte-piece { margin: 0; align-self: stretch; padding: clamp(6px, 2vh, 14px) 18px; border-radius: 10px; background: #FFFDF6; border: 1px solid #E0CDA8; font-size: clamp(19px, 5.4vh, 28px); line-height: 1.5; }
+.texte-piece p { margin: 0; }
+.trou { display: inline-block; min-width: 3.2em; border-bottom: 3px dashed #3E8E9E; line-height: 1; }
+.trou.plus-tard { min-width: 2em; border-bottom: 2px dotted #C9A97E; }
+.mot-ecrit { color: #2F7D37; font-weight: bold; }
+.annexe.cahier .cartes { gap: 8px; }
+.annexe .page-cahier { width: min(290px, 30vw); min-width: 200px; padding: 4px 10px; font-size: clamp(15px, 4.1vh, 20px); line-height: 1.2; border-width: 2px; }
+.annexe .page-cahier small { display: block; font-size: 0.78em; color: #7A5B3C; }
+
+.mot-tenu { position: fixed; right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); z-index: 8; width: min(230px, 26vw); display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-radius: 4px; border: 2px solid #E3B8C0; background: #FFF4F2; box-shadow: 0 3px 8px rgba(80, 40, 30, 0.3); font-family: 'Andika', system-ui, sans-serif; color: #3B2A1A; }
+.mot-tenu p { flex-basis: 100%; margin: 0; font-size: clamp(17px, 4.6vh, 23px); line-height: 1.3; }
+.mot-tenu button { flex: 1; min-height: 40px; padding: 4px 8px; font: 15px 'Andika', sans-serif; border: 1px solid #C9A97E; border-radius: 8px; background: #FFFAF0; color: inherit; }
+
+@media (max-width: 640px) and (orientation: portrait) {
+  .annexe.ecrire .annexe-corps { flex-direction: column; align-items: stretch; }
+  .ecrire-gauche { flex: none; width: 100%; }
+  .touches .accents { flex-wrap: wrap; }
+  .annexe .touches .espace { width: calc(var(--k) * 4) !important; }
+  .annexe .touches button { width: min(calc(var(--k) * 1.08), calc((100vw - 74px) / 7)); }
+}
+@media (prefers-reduced-motion: reduce) { .tremble, .annexe.gagne .timbre { animation: none; } }
+
+/* Les étoiles d'Anatole (jeu 7) : le panneau est le ciel lui-même. Le champ garde les proportions des figures (2 sur 1). */
+.annexe.etoiles { inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; color: #FBF3E1; background: linear-gradient(rgba(18, 26, 62, 0.55), rgba(18, 26, 62, 0.35) 70%, rgba(18, 26, 62, 0.7)); padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); overflow: hidden; gap: 4px; }
+.annexe.etoiles .annexe-titre { text-shadow: 0 1px 4px #10183C; }
+.annexe.etoiles button { color: #3B2A1A; }
+.annexe.etoiles .vert { color: #fff; }
+.annexe.etoiles .annexe-note { color: #3B2A1A; }
+.annexe.etoiles .annexe-corps { flex: 1; min-height: 0; container-type: size; justify-content: space-between; gap: 4px; }
+.ciel-champ { --h: min(calc(100cqh - 62px), 47cqw, 620px); position: relative; height: var(--h); width: calc(var(--h) * 2); margin: auto 0; }
+.ciel-champ svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ciel-ligne { fill: none; stroke: #FFE9A8; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.ciel-dessin path { fill: none; stroke: #A9C1FF; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.reussie .ciel-dessin path { opacity: 0.95; stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s ease, opacity 0.3s; }
+.annexe .ciel-etoile { --e: clamp(38px, calc(var(--h) * 0.19), 76px); position: absolute; width: var(--e); height: var(--e); min-height: 0; padding: 0; margin: calc(var(--e) / -2) 0 0 calc(var(--e) / -2); border: 0; border-radius: 50%; background: radial-gradient(circle, rgba(255, 246, 214, 0.95) 0 52%, rgba(255, 240, 180, 0.35) 62%, transparent 72%); color: #23305E; font-size: calc(var(--e) * 0.52); line-height: 1; font-weight: bold; }
+.ciel-etoile span { position: relative; top: -0.04em; }
+.annexe .ciel-etoile.prise { background: radial-gradient(circle, #FFD968 0 54%, rgba(255, 217, 104, 0.5) 64%, transparent 76%); }
+.annexe .ciel-etoile.sure { background: radial-gradient(circle, #BFEBB9 0 54%, rgba(160, 230, 160, 0.5) 64%, transparent 76%); }
+.reussie .ciel-etoile:not(.sure) { opacity: 0; transition: opacity 0.6s; }
+.annexe.reussie .ciel-etoile.sure { background: radial-gradient(circle, #FFF3C4 0 50%, rgba(255, 233, 150, 0.6) 62%, transparent 78%); }
+.ciel-pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 20px; width: 100%; }
+.ciel-pied .cases { width: auto; flex-wrap: nowrap; }
+.ciel-pied .case { --l: clamp(26px, 6.4vh, 38px); color: #3B2A1A; }
+.ciel-pied .case.juste { color: #2F7D37; }
+/* Ce que dit Plume prend la place du titre : il ne cache aucune étoile. */
+.annexe.etoiles .annexe-note { position: absolute; top: max(8px, env(safe-area-inset-top)); left: 124px; right: 70px; min-height: 44px; box-sizing: border-box; display: grid; place-items: center; line-height: 1.15; }
+.annexe.etoiles:has(.annexe-note:not([hidden])) .annexe-titre { visibility: hidden; }
+@media (max-width: 640px) and (orientation: portrait) { .ciel-champ { --h: min(calc(100cqh - 120px), 47cqw); } .annexe.etoiles .annexe-note { top: 110px; left: 12px; right: 12px; } }
+@media (prefers-reduced-motion: reduce) { .reussie .ciel-dessin path { transition: none; } }
+
+/* Les panneaux de Chevrette (jeu 24) : le décor reste visible, chaque planche se pose sur sa pancarte. */
+.annexe.panneaux { inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); overflow: hidden; gap: 4px; }
+.annexe.panneaux .annexe-titre { flex: 0 1 auto; margin: 0 auto; padding: 4px 16px; border-radius: 12px; background: rgba(251, 243, 225, 0.94); }
+.annexe.panneaux .annexe-corps { flex: 1; min-height: 0; align-items: stretch; }
+.annexe.panneaux .annexe-note { position: absolute; top: max(8px, env(safe-area-inset-top)); left: 124px; right: 12px; min-height: 44px; box-sizing: border-box; display: grid; place-items: center; line-height: 1.2; }
+.annexe.panneaux:has(.annexe-note:not([hidden])) .annexe-titre { visibility: hidden; }
+.pancartes { position: relative; flex: 1; min-height: 0; }
+.annexe .pancarte { position: absolute; width: min(21vw, 250px); padding: clamp(4px, 1.6vh, 10px) 10px; border: 3px solid #8A5D36; border-radius: 6px; background: #EBD3A4; box-shadow: 0 3px 8px rgba(50, 30, 10, 0.4); font-size: clamp(16px, 4.7vh, 24px); line-height: 1.25; transition: transform 0.15s; }
+.annexe .pancarte.tenue { background: #FFE9A8; border-color: #C98A1E; transform: scale(1.06) rotate(-1.5deg); }
+.annexe .pancarte.sure { background: #E3F5E1; border-color: #57A35C; }
+@media (max-width: 640px) and (orientation: portrait) { .annexe .pancarte { width: 44vw; font-size: 18px; } .annexe.panneaux .annexe-note { top: 60px; left: 12px; } }
+/* Un jeu en plein écran a sa propre sortie : les boutons de la page (maison, plein écran, voix) laissent la place aux siens. */
+body:has(.annexe.etoiles) #outils, body:has(.annexe.panneaux) #outils { display: none; }
+
+/* La commande de Gisèle (jeu 25) : des pelotes par paniers de dix, puis le bon de l'écharpe. */
+.commande { padding: 4px 22px; border-radius: 4px; background: #FFF; border: 2px solid #E0CDA8; border-left: 10px solid var(--laine); font-size: clamp(22px, 6.4vh, 32px); font-weight: bold; }
+.annexe.laine .sac { color: var(--laine) !important; }
+.annexe.laine-rouge { --laine: #C8483A; }
+.annexe.laine-bleu { --laine: #3F78B5; }
+.annexe.laine-jaune { --laine: #E0A92E; }
+.annexe.laine .sac b { top: 56%; font-size: clamp(18px, 5.4vh, 24px); }
+.annexe.laine .comptoir .sac-1 { width: clamp(30px, 9vh, 40px); height: clamp(34px, 10vh, 44px); }
+.annexe.laine .comptoir { gap: 3px; }
+.bon-phrase { margin: 0; padding: 6px 22px; border-radius: 4px; background: #FFF; border: 2px solid #E0CDA8; font-size: clamp(20px, 6vh, 30px); }
+.annexe .choix-laine { display: flex; align-items: center; gap: 10px; padding: 4px 18px; min-width: 120px; justify-content: center; }
+.annexe .choix-laine.choisi { border-color: #3F8A4B; border-width: 4px; background: #F1FAEF; }
+.pastille { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(0, 0, 0, 0.2); }
+@media (max-height: 420px) { .annexe.laine .annexe-note { position: absolute; top: 7px; left: 112px; right: 12px; box-sizing: border-box; height: 44px; padding: 2px 10px; display: grid; place-items: center; line-height: 1.15; } .annexe.laine:has(.annexe-note:not([hidden])) .annexe-titre { visibility: hidden; } .annexe.laine .comptoir { min-height: 62px; } }
+
+/* Le petit théâtre : la lumière posée sur l'image (l'éclair, la nuit), et « Passer » pendant la pièce. */
+.lumiere-theatre { position: fixed; inset: 0; opacity: 0; pointer-events: none; transition: opacity linear; z-index: 2; }
+.theatre-passer {
+  position: fixed; right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); z-index: 6; min-height: 44px; padding: 6px 16px;
+  border: 0; border-radius: 22px; background: rgba(255, 250, 238, .88); color: #4F3B2B; font: 18px Andika, sans-serif; cursor: pointer;
+}
+
+/* La gazette de Margot (src/gazette.ts) : du papier journal, un texte d'au moins 28 points au téléphone ; une longue défile. */
+.annexe.gazette { width: min(860px, calc(100vw - 16px)); background: #F7F1E0; border-radius: 6px; }
+.gazette .annexe-titre { padding-bottom: 4px; border-bottom: 5px double #4A4038; }
+.gazette .annexe-corps { min-height: 0; }
+.gazette-texte { margin: 0; padding: 2px 8px; min-height: 0; overflow: auto; font-size: clamp(28px, 7vh, 36px); line-height: 1.4; }
+.annexe .carte-image { width: min(280px, 29vw); height: min(56vh, 260px); padding: 0; border-width: 5px; border-radius: 16px; background: center / cover; }
+.annexe:is(.gazette, .question-images) .annexe-titre { font-size: clamp(28px, 7vh, 40px); }
+.annexe.gazette button { font-size: clamp(22px, 5.6vh, 28px); padding: 4px 22px; }

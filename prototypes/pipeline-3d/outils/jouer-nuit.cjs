@@ -17,6 +17,7 @@
 // --matin : commencer au dernier geste de la nuit (nuit.html#matin), pour n'essayer que le matin.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-nuit.cjs [dossier des pages] --voie A|B|passe|aucune
 //         --plan mieux|abime [--taille 915x412] [--doigt] [--captures /tmp/nuit]
+const { passerLaFin } = require('./fin-journee-robot.cjs')
 const { chromium } = require('playwright')
 const http = require('http')
 const path = require('path')
@@ -40,6 +41,7 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   await require('./sonde.cjs')(p, 'nuit')
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))
+  require('./serveur.cjs').surveiller(p, erreurs)
   p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('GL Driver') && !m.text().includes('404')) erreurs.push(m.text()) })
   const MATIN = args.includes('--matin')
   await p.goto(`http://localhost:${port}/nuit.html#muet&vite&voie=${voie}${MATIN ? '&matin' : ''}`)
@@ -274,6 +276,7 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   }
   // 4. La fin de la nuit, le matin : les nouvelles à la poste, la 2e lettre violette, puis chaque lieu
   e = await attendre((x) => x.passee, 'le matin', 120000)
+  await passerLaFin(p, 'nuit', photo)
   const vus = new Set()
   let lettre = false, gazette = 0
   for (;;) {

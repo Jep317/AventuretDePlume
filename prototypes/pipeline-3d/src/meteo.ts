@@ -15,6 +15,7 @@ import {
   LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, RepeatWrapping, ShaderMaterial,
   SphereGeometry, SRGBColorSpace, Vector3, Box3, type Material, type Object3D,
 } from 'three'
+import { CielEtoile } from './constellations'
 import type { Eau } from './eau'
 import type { Pose } from './decor'
 import type { Rendu } from './rendu'
@@ -129,6 +130,7 @@ export class Meteo {
   private readonly brume: { pres: number; loin: number } | null
   private readonly lumieres: { l: Lumiere; force: number; couleur: Color; sol?: Color }[] = []
   private readonly ciel: Mesh<SphereGeometry, MeshBasicMaterial>
+  private readonly etoiles: CielEtoile
   private readonly pluie: LineSegments<BufferGeometry, ShaderMaterial>
   private readonly flash: HemisphereLight
   private readonly zigzag: Line<BufferGeometry, LineBasicMaterial>
@@ -165,6 +167,7 @@ export class Meteo {
     this.ciel.frustumCulled = false
     this.ciel.visible = false
     m.add(this.ciel)
+    this.etoiles = new CielEtoile(m, R.camera)
     // La pluie : N gouttes, deux points chacune (la tête, la queue).
     const N = o.gouttes ?? 7000
     const graine = new Float32Array(N * 2 * 4), bout = new Float32Array(N * 2)
@@ -315,6 +318,8 @@ export class Meteo {
     this.ciel.position.copy(cam)
     this.ciel.material.opacity = couvert
     this.ciel.material.color.set('#C3CAD3').lerp(new Color('#2B3345'), nuit).lerp(new Color('#E6ECFF'), this.eclat)
+    // Les étoiles : la nuit, quand les nuages les laissent voir (jamais sous la tempête).
+    this.etoiles.image(dt, nuit * Math.max(0, 1 - couvert * 1.2))
     const carte = this.ciel.material.map!
     carte.offset.x = (carte.offset.x + dt * (0.002 + 0.012 * this.souffle)) % 1
 

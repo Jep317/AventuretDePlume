@@ -9,7 +9,7 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Tableau } from './tableau'
 import { voirPlume, type VuePlume } from './cadrage'
-import { mettreTenue, tenueDe } from './vestiaire'
+import { mettreTenue, tenueDeLHistoire } from './vestiaire'
 import { sonder } from './sonde'
 
 /** Les fichiers d'une page (import.meta.glob ?inline) : un .glb ou un .png en data URL, rangé dans la page (aperçu en
@@ -100,6 +100,9 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
 
   async function image(url: string): Promise<Texture> {
     const img = new Image()
+    // L'hébergeur du lien ★ (githack) renvoie les images vers une autre adresse : sans cette demande, le navigateur
+    // les lit mais refuse de les donner à la carte graphique, et la peau reste NOIRE (22/12, traversée en bateau).
+    if (!url.startsWith('data:')) img.crossOrigin = 'anonymous'
     img.src = url
     await img.decode()
     const t = new Texture(img)
@@ -125,7 +128,7 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
       p.peau.material = new MeshStandardMaterial({ map: await peau(png(`${id}/${p.fiche.images['']}`)), roughness: 0.82 })
       p.peau.castShadow = p.peau.receiveShadow = true
       monde.add(p.racine)
-      await mettreTenue(p, tenueDe(p.fiche.id), image)          // ce que l'enfant a mis au vestiaire (src/vestiaire.ts)
+      await mettreTenue(p, await tenueDeLHistoire(p.fiche.id), image)   // le vestiaire de l'enfant, la casquette de l'histoire (src/vestiaire.ts)
     }
     for (const o of T.peaux) {
       o.mesh.material = new MeshStandardMaterial({ map: await peau(png(`objets/${o.fiche.images['']}`)), roughness: 0.78 })

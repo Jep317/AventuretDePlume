@@ -2,7 +2,7 @@
 // tenait sur moins de la moitié de l'écran et les portraits faisaient 20 points). Une table de papier posée devant
 // l'image de la poste, en plein écran : les lieux en grand, chacun avec son petit mot d'appel (à LIRE, 28 points au
 // moins sur 915 × 412) ; en bas, la bande des portraits, gros comme la sacoche ; quand on tient un portrait, son mot
-// s'écrit en grand à côté. On touche un portrait, puis un lieu ; un portrait déjà posé se reprend de la même façon, et
+// s'écrit en grand sur une ligne, entre les lieux et la bande. On touche un portrait, puis un lieu ; un portrait déjà posé se reprend de la même façon, et
 // la bande le raccroche. Rien ne brille d'avance ; rien ne dit où va qui : c'est le mot qu'on lit.
 // La table est dessinée pour 915 × 412 et mise à l'échelle de l'écran : ce qui se lit garde sa taille relative.
 // Rien ici ne connaît le moteur : la page qui l'ouvre donne les lieux, les aides, les textes, et dit oui ou non à chaque pose.
@@ -34,13 +34,20 @@ export function planNuit(o: { placer(aide: string, lieu: string | null): boolean
   const fond = document.createElement('div')
   fond.id = 'plan-nuit'
   fond.hidden = true
-  fond.innerHTML = `<div class="pn-table"><div class="pn-lieux"></div>
-    <div class="pn-bande"><div class="pn-aides"></div><p class="pn-mot vide"></p>
+  fond.innerHTML = `<div class="pn-table"><div class="pn-lieux"></div><p class="pn-mot vide"></p>
+    <div class="pn-bande"><div class="pn-aides"></div>
     <div class="pn-boutons"><div class="pn-petits"><button id="pn-redire" aria-label="Réentendre">🔊</button><button id="pn-voir" aria-label="Regarder la poste">👀</button></div><button id="pn-partir"><span aria-hidden="true">🚪</span>Partir</button></div></div></div>`
   document.body.append(fond)
   const table = fond.querySelector<HTMLElement>('.pn-table')!
   const boiteLieux = fond.querySelector<HTMLElement>('.pn-lieux')!, boiteAides = fond.querySelector<HTMLElement>('.pn-aides')!, mot = fond.querySelector<HTMLElement>('.pn-mot')!
-  const echelle = () => { table.style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth / L, innerHeight / H)})` }
+  // Dans le lien depuis le début, la page qui enchaîne garde deux ronds en bas à gauche (l'île, le plein écran) : la
+  // bande leur laisse la place (112 points d'écran), pour qu'aucun portrait ne soit dessous.
+  const reserve = document.documentElement.classList.contains('enchaine') ? 112 : 0
+  const echelle = () => {
+    const k = Math.min(innerWidth / L, innerHeight / H)
+    table.style.transform = `translate(-50%, -50%) scale(${k})`
+    fond.querySelector<HTMLElement>('.pn-bande')!.style.paddingLeft = `${Math.max(10, (reserve + 8 - (innerWidth - L * k) / 2) / k)}px`
+  }
   addEventListener('resize', echelle)
   echelle()
 

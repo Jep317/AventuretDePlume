@@ -4,30 +4,30 @@
 #plan-nuit .pn-table { position: absolute; left: 50%; top: 50%; width: 915px; height: 412px; transform-origin: center; box-sizing: border-box; padding: 8px 10px 6px;
   display: flex; flex-direction: column; gap: 6px; font-family: 'Andika', system-ui, sans-serif; color: #3a2a1a; }
 #plan-nuit .pn-lieux { flex: 1; display: flex; gap: 10px; min-height: 0; }
-#plan-nuit .pn-lieu { flex: 1; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 14px; background: #f6ead0; border: 3px solid #c9a97e;
+#plan-nuit .pn-lieu { flex: 1; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 3px; padding: 6px 10px; border-radius: 14px; background: #f6ead0; border: 3px solid #c9a97e;
   box-shadow: 0 3px 0 #8a6a42, 0 8px 16px rgba(0, 0, 0, 0.35); cursor: pointer; }
 #plan-nuit .pn-tete { display: flex; align-items: center; gap: 10px; }
-#plan-nuit .pn-tete img { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #c9a97e; background: #f3e6c8; }
+#plan-nuit .pn-tete img { width: 42px; height: 42px; border-radius: 50%; border: 2px solid #c9a97e; background: #f3e6c8; }
 #plan-nuit .pn-tete b { font-size: 28px; line-height: 1; white-space: nowrap; }
-#plan-nuit .pn-appel { flex: 1; margin: 0; padding: 4px 8px; border-radius: 8px; background: #fffaf0; font-size: 30px; line-height: 35px; }
-#plan-nuit .pn-poses { display: flex; gap: 5px; min-height: 54px; align-items: center; }
+#plan-nuit .pn-appel { flex: 1; margin: 0; padding: 4px 8px; border-radius: 8px; background: #fffaf0; font-size: 28px; line-height: 33px; }
+#plan-nuit .pn-poses { display: flex; gap: 5px; min-height: 50px; align-items: center; }
 #plan-nuit button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-#plan-nuit .pn-pose img { display: block; width: 50px; height: 50px; border-radius: 50%; border: 2px solid #8a6a42; background: #f3e6c8; }
-#plan-nuit .pn-bande { height: 112px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 14px; background: #6b4a2b; box-shadow: inset 0 2px 0 #8a6a42, 0 6px 14px rgba(0, 0, 0, 0.35); }
+#plan-nuit .pn-pose img { display: block; width: 48px; height: 48px; border-radius: 50%; border: 2px solid #8a6a42; background: #f3e6c8; }
+#plan-nuit .pn-bande { height: 90px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 14px; background: #6b4a2b; box-shadow: inset 0 2px 0 #8a6a42, 0 6px 14px rgba(0, 0, 0, 0.35); }
 #plan-nuit .pn-aides { display: flex; gap: 6px; height: 100%; align-items: center; cursor: pointer; }
-#plan-nuit .pn-place { width: 74px; height: 96px; border-radius: 12px; background: rgba(0, 0, 0, 0.18); display: flex; align-items: center; justify-content: center; }
+#plan-nuit .pn-place { width: 74px; height: 84px; border-radius: 12px; background: rgba(0, 0, 0, 0.18); display: flex; align-items: center; justify-content: center; }
 #plan-nuit .pn-aide { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 74px; }
-#plan-nuit .pn-aide img { width: 68px; height: 68px; border-radius: 50%; border: 3px solid #f3e6c8; background: #f3e6c8; box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35); }
+#plan-nuit .pn-aide img { width: 62px; height: 62px; border-radius: 50%; border: 3px solid #f3e6c8; background: #f3e6c8; box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35); }
 #plan-nuit .pn-aide span { max-width: 74px; overflow: hidden; white-space: nowrap; text-overflow: clip; font-size: 13px; line-height: 16px; font-weight: 600; color: #fbf0d8; }
 /* Le portrait qu'on tient : il se soulève et se balance un peu (on sait qu'on le tient ; ce n'est pas une réponse). */
 #plan-nuit .tenu img { border-color: #ffd36b; transform: translateY(-5px) scale(1.08); animation: pn-tenu 0.9s ease-in-out infinite alternate; }
 @keyframes pn-tenu { from { rotate: -5deg; } to { rotate: 5deg; } }
-#plan-nuit .pn-mot { flex: 1; min-width: 0; margin: 0; padding: 6px 12px; border-radius: 10px; background: #fffaf0; font-size: 28px; line-height: 32px; box-shadow: 0 2px 0 #c9a97e; }
+#plan-nuit .pn-mot { flex: none; align-self: center; max-width: 100%; box-sizing: border-box; height: 42px; margin: 0; padding: 0 18px; border-radius: 10px; background: #fffaf0; font-size: 28px; line-height: 42px; white-space: nowrap; box-shadow: 0 2px 0 #c9a97e; }
 #plan-nuit .pn-mot.vide { visibility: hidden; }
-#plan-nuit .pn-boutons { flex: none; display: flex; align-items: center; gap: 8px; }
-#plan-nuit .pn-petits { display: flex; flex-direction: column; gap: 6px; }
+#plan-nuit .pn-boutons { flex: none; display: flex; align-items: center; gap: 10px; margin-left: auto; }
+#plan-nuit .pn-petits { display: flex; gap: 10px; }
 #plan-nuit .pn-petits button { width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 250, 240, 0.85); font-size: 22px; }
-#plan-nuit #pn-partir { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 108px; height: 92px; border-radius: 16px; background: #fffaf0; font-size: 28px; line-height: 32px; font-weight: 700;
+#plan-nuit #pn-partir { display: flex; align-items: center; justify-content: center; flex-direction: row; gap: 8px; width: auto; padding: 0 20px; height: 68px; border-radius: 16px; background: #fffaf0; font-size: 28px; line-height: 32px; font-weight: 700;
   box-shadow: 0 4px 0 #c9a97e, 0 8px 14px rgba(0, 0, 0, 0.3); }
 #plan-nuit #pn-partir span { font-size: 30px; line-height: 34px; }
 @media (hover: hover) {
@@ -35,18 +35,10 @@
   #plan-nuit .pn-aide:hover img, #plan-nuit .pn-pose:hover img { filter: brightness(1.07); }
 }
 
-/* Un écrit à lire en grand, devant l'image (les nouvelles de Margot, la gazette du matin) : même table de 915 × 412. */
-#ecrit-nuit { position: fixed; inset: 0; z-index: 11; background: rgba(12, 16, 30, 0.6); overflow: hidden; touch-action: manipulation; }
-#ecrit-nuit .en-table { position: absolute; left: 50%; top: 50%; width: 915px; height: 412px; transform-origin: center; box-sizing: border-box; padding: 14px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+/* Une nouvelle de Margot à lire en grand, devant l'image (src/nuit.ts) : même table de 915 × 412 ; les boutons du choix dessous. */
+#ecrit-nuit { position: fixed; inset: 0; z-index: 9; background: rgba(12, 16, 30, 0.6); overflow: hidden; touch-action: manipulation; }
+#ecrit-nuit .en-table { position: absolute; left: 50%; top: 50%; width: 915px; height: 412px; transform-origin: center; box-sizing: border-box; padding: 14px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
   font-family: 'Andika', system-ui, sans-serif; color: #3a2a1a; }
 #ecrit-nuit .en-papier { max-width: 800px; margin: 0; padding: 16px 28px; border-radius: 6px; background: #fffaf0; box-shadow: 0 3px 0 #c9a97e, 0 10px 22px rgba(0, 0, 0, 0.4); font-size: 34px; line-height: 44px; text-align: center; rotate: -1deg; }
-#ecrit-nuit.gazette .en-papier { rotate: 0deg; text-align: left; font-size: 30px; line-height: 37px; padding: 10px 26px 14px; border-top: 10px double #3a2a1a; }
-#ecrit-nuit.long .en-papier { font-size: 28px; line-height: 33px; max-width: 860px; }
-#ecrit-nuit .en-titre { display: block; font-size: 30px; font-weight: 700; text-align: center; margin-bottom: 4px; }
-#ecrit-nuit .en-question { margin: 0; padding: 4px 18px; border-radius: 12px; background: #fffaf0; font-size: 30px; font-weight: 700; }
 #ecrit-nuit .en-boutons { display: flex; gap: 22px; align-items: center; justify-content: center; }
 #ecrit-nuit button { font-family: inherit; font-size: 28px; font-weight: 700; padding: 10px 26px; border: 0; border-radius: 40px; background: #fffaf0; color: #3a2a1a; box-shadow: 0 4px 0 #c9a97e, 0 8px 18px rgba(0, 0, 0, 0.3); cursor: pointer; }
-#ecrit-nuit button.vert { background: #3fa05a; color: #fff; box-shadow: 0 4px 0 #2c7440, 0 8px 18px rgba(0, 0, 0, 0.3); }
-#ecrit-nuit button.en-image { padding: 8px; border-radius: 18px; width: 150px; height: 150px; }
-#ecrit-nuit button.en-image svg { display: block; width: 100%; height: 100%; }
-#ecrit-nuit button.en-relire { font-size: 22px; padding: 8px 18px; }

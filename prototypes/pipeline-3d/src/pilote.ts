@@ -46,6 +46,10 @@ export interface Scene {
   /** La descente en luge : l'enfant la lance et la joue ; tenu à l'arrivée. `surRelance` : redire comment faire. */
   descendre?(): Promise<void>
   surRelance?(f: () => void): void
+  /** Planer d'un courant d'air à l'autre (l'alpage) : « aller » vers l'observatoire, « retour » ; tenu à la fin du vol. */
+  planer?(sens: string): Promise<void>
+  /** Plume s'en va par la sortie `vers` (quand la page du moteur a demandé comment avant qu'elle ne parte). */
+  partir?(vers: string): Promise<void>
   /** « Lire avec Plume » : la page du moteur donne la voix. */
   lireAvec?(f: (texte: string) => void): void
   /** Pour le robot : où toucher un id ouvert. */

@@ -111,6 +111,8 @@ export const FAITS_MONTAGNE: FaitDef[] = [
   // Chevrette : à l'abri, elle joue et donne sa clochette ; échappée, elle remonte au sommet (retrouvée à la fête).
   { id: 'chevrette', valeurs: ['aucune', 'clochette', 'au-sommet'], depart: 'aucune', definitif: ['clochette', 'au-sommet'] },
   // La case « lumière » du carnet de la fête : une piste selon les miroirs de l'observatoire.
+  // Par la crête, entre l'alpage et l'observatoire : à pied, ou en planant (le dernier choix de l'enfant).
+  { id: 'crete.facon', valeurs: ['sentier', 'vent'], depart: 'sentier' },
   { id: 'fete.lumiere', valeurs: ['aucune', 'rose', 'guirlande'], depart: 'aucune', definitif: ['rose', 'guirlande'] },
   nomme('fete.invite.gisele', 'Gisèle viendra à la fête'),
   nomme('gisele.promet-le-lait', 'Gisèle a promis son lait pour le gâteau'),
@@ -141,6 +143,9 @@ export const ELEMENTS_MONTAGNE: Element[] = [
   { id: 'enclos', lieu: 'montagne.alpage', etats: [{ id: 'debout', si: bilan('alpage', 'protege') }, { id: 'couche' }] },
   { id: 'rochers', lieu: 'montagne.alpage', etats: [{ id: 'chevrette-tout-en-haut', si: bilan('alpage', 'abime') }, { id: 'rochers' }] },
   { id: 'pierre-plate', lieu: 'montagne.alpage', etats: [{ id: 'pomme-croquee', si: { joue: 'la-pomme-de-chevrette' } }, { id: 'vide' }], gestes: 'glisser la pomme sur la pierre' },
+  // Le bord de la crête, des deux côtés : là où souffle le vent, là où part le sentier.
+  { id: 'crete.alpage', lieu: 'montagne.alpage', etats: [{ id: 'crete' }], gestes: 'toucher pour partir vers l’observatoire' },
+  { id: 'crete.observatoire', lieu: 'montagne.observatoire', etats: [{ id: 'crete' }], gestes: 'toucher pour partir vers l’alpage' },
   // L'observatoire.
   { id: 'mot-de-la-porte', lieu: 'montagne.observatoire', etats: [{ id: 'epingle' }], gestes: 'toucher pour le lire de près' },
   { id: 'reveil', lieu: 'montagne.observatoire', etats: [{ id: 'sonne', si: { joue: 'reveiller-anatole' } }, { id: 'arrete' }], gestes: 'tourner les aiguilles' },
@@ -172,6 +177,30 @@ const auTableau = ([indice, { question, nom, tranche }]: [string, (typeof TABLEA
           : { id: q, aide: true, dit: { qui: 'barnabe', texte: AIDES_DU_TABLEAU[q], emotion: { nom: 'curiosite', force: 1, nuance: 'bougon' } } },
       ),
     },
+  ],
+})
+
+/** Entre l'alpage et l'observatoire, dans les deux sens : l'enfant choisit de planer ou de marcher ; il arrive pareil. */
+const parLaCrete = (de: string, arrivee: string, vers: string): Moment => ({
+  id: `par-la-crete.${de.slice(9)}`,
+  tranche: A,
+  lieu: de,
+  fois: 'repetable',
+  ancre: `crete.${de.slice(9)}`,
+  si: { joue: arrivee },
+  pas: [
+    { t: 'dit', qui: 'plume', texte: 'Le vent souffle fort, ici ! On plane, ou on marche ?', emotion: { nom: 'curiosite', force: 2 }, consigne: true, cle: 'MO30' },
+    {
+      t: 'choix',
+      options: [
+        { id: 'planer', bouton: 'Planer avec le vent', effets: [{ mettre: 'crete.facon', a: 'vent' }] },
+        { id: 'sentier', bouton: 'Prendre le sentier', effets: [{ mettre: 'crete.facon', a: 'sentier' }] },
+      ],
+    },
+    { t: 'dit', si: { fait: 'crete.facon', vaut: 'vent' }, qui: 'plume', texte: 'Touche un courant d’air : il me porte plus haut !', emotion: { nom: 'joie', force: 2 }, consigne: true, cle: 'MO31' },
+    { t: 'temps', si: { fait: 'crete.facon', vaut: 'vent' }, montre: 'Plume se laisse porter d’un courant d’air à l’autre, très haut au-dessus des prés' },
+    { t: 'temps', si: { fait: 'crete.facon', vaut: 'sentier' }, montre: 'Plume prend le sentier de crête' },
+    { t: 'effets', effets: [{ aller: vers }] },
   ],
 })
 
@@ -393,6 +422,10 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     ],
   },
 
+  // ─── Entre l'alpage et l'observatoire (22/12, Jérémie : « Fait les toutes ») : planer d'un courant d'air à l'autre, ou le sentier ───
+  parLaCrete('montagne.alpage', 'a-l-alpage', 'montagne.observatoire'),
+  parLaCrete('montagne.observatoire', 'a-l-observatoire', 'montagne.alpage'),
+
   // ─── O1 : l'observatoire (la première fois ; le jour, Anatole dort) ───
   {
     id: 'a-l-observatoire',
@@ -515,7 +548,7 @@ export const MOMENTS_MONTAGNE: Moment[] = [
       { t: 'temps', si: auSoir, montre: 'la nuit tombe ; Plume glisse en luge vers le village sous les premières étoiles' },
       { t: 'temps', si: { non: auSoir }, montre: 'Plume glisse en luge vers le village' },
       { t: 'dit', qui: 'plume', texte: 'Qui écrit ces lettres violettes ? Je vais trouver !', emotion: { nom: 'determination', force: 2, nuance: 'intriguée' }, cle: 'MO16' },
-      { t: 'effets', effets: [{ aller: 'village.poste' }, { si: auSoir, alors: [{ dormir: true }] }, { evenement: 'la-haut.fini', public: true }] },
+      { t: 'effets', effets: [{ aller: 'village.poste' }, { evenement: 'la-haut.fini', public: true }] },
     ],
   },
   // Les deux lettres sont remises mais la pomme est encore dans la sacoche : Plume le dit (guidage).
@@ -541,7 +574,23 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     pas: [
       { t: 'temps', montre: 'Barnabé attend devant le tableau d’enquête' },
       { t: 'dit', qui: 'barnabe', texte: 'Hmpf. Montre-moi ce que tu as trouvé là-haut. On le met au tableau.', emotion: { nom: 'curiosite', force: 1, nuance: 'bougon' }, consigne: true, cle: 'MO26' },
-      { t: 'a-ecrire', quoi: 'chapitre « Là-haut » : l’accroche du chapitre suivant (le mystère), après le tableau d’enquête' },
+    ],
+  },
+  // L'accroche du chapitre suivant, une fois au tableau ce qu'elle rapporte (textes 63 à 66, validés le 22/12) ; puis la nuit.
+  {
+    id: 'bruit-sous-le-plancher',
+    tranche: A,
+    lieu: 'village.poste',
+    fois: 'une',
+    auto: true,
+    si: { tous: [{ joue: 'de-retour-a-la-poste' }, ...['indice.poeme-bleu', 'indice.lettres-attachees', 'indice.berenice-etoiles'].map((i): Condition => ({ un: [{ non: { sait: i } }, { fait: pose(i) }] }))] },
+    pas: [
+      { t: 'dit', qui: 'barnabe', texte: 'De l’encre violette. De grosses lettres. Hmpf. Qui écrit comme ça, sur l’île ?', emotion: { nom: 'curiosite', force: 2, nuance: 'bougon' }, cle: 'AC1' },
+      { t: 'temps', montre: 'grat, grat, grat : un petit bruit monte du plancher' },
+      { t: 'dit', qui: 'plume', texte: 'Chut ! Tu entends ? Ça vient de dessous !', emotion: { nom: 'surprise', force: 2, nuance: 'à voix basse' }, cle: 'AC2' },
+      { t: 'dit', qui: 'barnabe', texte: 'Sous le plancher ? Il n’y a rien, sous le plancher.', emotion: { nom: 'surprise', force: 1, nuance: 'bougon' }, cle: 'AC3' },
+      { t: 'dit', qui: 'plume', texte: 'Demain, toi et moi, on mène l’enquête !', emotion: { nom: 'determination', force: 3 }, cle: 'AC4' },
+      { t: 'effets', effets: [{ si: auSoir, alors: [{ dormir: true }] }] },
     ],
   },
 

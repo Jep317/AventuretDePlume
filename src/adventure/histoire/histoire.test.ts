@@ -30,7 +30,8 @@ describe('fiches du prologue et du pont : le vérificateur', () => {
     // la gazette du matin (les deux entrées « nuit de tempête » de la rive est sont écrites).
     // Le chapitre « Là-haut », lot MM (22/12) : l'accroche du chapitre suivant (le mystère).
     // La nuit simplifiée, lot CR3 (22/12) : les quatre entrées de la nuit de tempête sont écrites (textes relus 1 à 48, 59 à 62).
-    expect(manques.length).toBe(10)
+        // Lot CR4 (22/12) : la première gazette (sa question, sa version longue) et l'accroche après « Là-haut » sont écrites.
+    expect(manques.length).toBe(7)
     for (const m of manques) expect(m.quoi.length).toBeGreaterThan(5)
   })
 
@@ -110,7 +111,7 @@ describe('parties types, jouées par le moteur', () => {
   })
 
   it('solution A : le pont réparé, puis la traversée', () => {
-    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place'), j('gazette-1'), ...va('riviere.rive-ouest'), j('la-dispute'), j('lire-la-notice')])
+    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place'), j('gazette-1', 'pont'), ...va('riviere.rive-ouest'), j('la-dispute'), j('lire-la-notice')])
     expect(e.journal.some((x) => x.source === 'le-pont-emporte')).toBe(true)
     for (let i = 0; i < 5; i++) e = suivre(e, [j('prendre-une-planche', 'prise'), j('poser-une-planche', 'bonne')])
     expect(e.faits['pont.etat']).toBe('repare')

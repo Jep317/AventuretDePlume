@@ -4,6 +4,7 @@
 // l'écran comme l'enfant (les tableaux sont dans un cadre plein écran) ; il vérifie qu'aucune barre ni bouton d'essai
 // n'est visible, qu'aucune erreur n'arrive, et prend des captures.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-prologue.cjs [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
+const { lireLaGazette, passerLaFin } = require('./fin-journee-robot.cjs')
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -16,7 +17,7 @@ const [w, h] = val('--taille', '1280x720').split('x').map(Number)
 const vite = val('--vite', '6')
 fs.mkdirSync(dossier, { recursive: true })
 const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hector', 'lettre.l4': 'milo', 'lettre.l5': 'lucie' }
-const racine = path.resolve(__dirname, '../apercus/prologue')
+const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prologue')))
 
 ;(async () => {
   // Un petit serveur, comme githack : même origine pour le jeu, la page qui enchaîne et les tableaux.
@@ -28,6 +29,7 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
   await require('./sonde.cjs')(p, 'prologue')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
+  require('./serveur.cjs').surveiller(p, fautes)
   let n = 0
   const capture = async (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 75, type: 'jpeg' })
   const verif = (c, m) => { if (!c) throw new Error(m) }
@@ -65,7 +67,7 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
   verif(!(await p.$('.dock-maquette')), 'la barre « Maquette » est là')
   await capture('ile-bateau')
   await Promise.all([p.waitForURL(/jouer\.html/), dock.click()])
-  await p.evaluate((v) => { location.hash = `vite=${v}&muet`; location.reload() }, vite)
+  await p.evaluate((v) => { location.hash = `vite=${v}&muet&sans-annexes`; location.reload() }, vite)
 
   // 1. La traversée et l'arrivée au quai : la lettre violette à lire.
   let f = await partir(0, 'arrivee')
@@ -201,6 +203,9 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
   e = await toucher('jouer:fin-du-prologue', 'tournee-casquette')
   verif(e.ouverts.includes('option:dormir'), 'pas de choix du soir')
   await toucher('option:dormir', 'tournee-choix-du-soir', true)
+  // La fin de la première journée, puis la gazette de Margot au panneau de la place (lot CR4).
+  await passerLaFin(f, 'tournee', capture)
+  await lireLaGazette(f, capture)
   // Le lendemain matin, sur la place (revu 21/12) : des cris au loin, Margot ; seul le chemin du moulin s'ouvre, et on
   // le trouve dans l'image (le bras « MOULIN » du poteau ou le chemin), sans bouton.
   await f.waitForFunction(() => window.tournee.etat().pret && window.tournee.etat().ouverts.includes('riviere.rive-ouest'), null, { timeout: 240000 })

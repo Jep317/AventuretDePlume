@@ -9,7 +9,7 @@ import { Lueur } from './lueur'
 import { hexton } from './matieres'
 import { nature as details } from './details'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
-import { centre, EAU, hauteur, largeur, MER, niveau, RAPIDES, SOMMET, SOURCE_Z, surChemin, teinte, VOIE_Z } from './riviere-relief'
+import { centre, EAU, hauteur, largeur, MER, niveau, RAPIDES, SOMMET, SOURCE_Z, surChemin, surNu, surReplat, teinte, VOIE_Z } from './riviere-relief'
 import { surSentierBerge } from './berge-relief'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
@@ -77,7 +77,7 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
   R.monde.add(rochers([
     ...auxRapides, ...source,
     [4.1, 6.5, 0.45], [-4.0, 9.0, 0.5], [6.2, 15.6, 0.6], [-6.5, -9.5, 0.8], [-7.5, -11, 0.6], [8.5, -6, 0.7], [9.5, 3.8, 0.5],
-    ...semer(30, -30, 30, -40, 28, (x, z) => !dansRiviere(x, z, 1.5) && Math.abs(z - VOIE_Z) > 2.5 && !surChemin(x, z, 0.8) && Math.hypot(x, z) > 9, 5).map(([x, z], i) => [x, z, 0.3 + (i % 5) * 0.15] as [number, number, number]),
+    ...semer(30, -30, 30, -40, 28, (x, z) => !surReplat(x, z) && !dansRiviere(x, z, 1.5) && Math.abs(z - VOIE_Z) > 2.5 && !surChemin(x, z, 0.8) && Math.hypot(x, z) > 9, 5).map(([x, z], i) => [x, z, 0.3 + (i % 5) * 0.15] as [number, number, number]),
   ], hauteur, hexton('pierre', 2.1)))
   const loin = semer(700, -280, 280, -280, 120, (x, z) => { const y = hauteur(x, z); return y > 3 && y < 30 && Math.hypot(x, z) > 40 && Math.abs(z - VOIE_Z) > 4 && (x - z) % 7 > 2 }, 9)
   R.monde.add(bosquet(loin.map(([x, z], i) => [x, z, 1.6 + (i % 7) * 0.25]), hauteur, hexton('sapin', 1.6)))
@@ -97,7 +97,7 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
       places[modele === M('modele.sapin').racine ? 'sapins' : 'feuillus'].push([x, z, c.scale.x])
     })
   }
-  const libre = (x: number, z: number) => !dansRiviere(x, z, 1.2) && Math.abs(z - VOIE_Z) > 2.2 && !surChemin(x, z, 1.2) && !(x > -11 && x < -3 && z > -7.5 && z < 1.5) && !(Math.abs(x) < 9 && Math.abs(z) < 3) && !(x > -18 && x < 9 && z > 2 && z < 18) && !(x > -41 && x < -22 && z > -6 && z < 19)
+  const libre = (x: number, z: number) => !surReplat(x, z) && !dansRiviere(x, z, 1.2) && Math.abs(z - VOIE_Z) > 2.2 && !surChemin(x, z, 1.2) && !(x > -11 && x < -3 && z > -7.5 && z < 1.5) && !(Math.abs(x) < 9 && Math.abs(z) < 3) && !(x > -18 && x < 9 && z > 2 && z < 18) && !(x > -41 && x < -22 && z > -6 && z < 19)
   planter(M('modele.sapin').racine, semer(70, 4, 34, -40, 26, (x, z) => libre(x, z) && hauteur(x, z) > 0.8, 3), 0.9, 1.6)
   planter(M('modele.sapin').racine, semer(30, -34, -6, -40, -8, libre, 4), 0.9, 1.5)
   planter(M('modele.arbre').racine, semer(26, -34, 34, -30, 28, (x, z) => libre(x, z) && hauteur(x, z) < 2.5, 6), 0.75, 1.1)
@@ -105,7 +105,7 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
   // ─── Le sol comme aux grottes (charte des matières, README § 9) : touffes d'herbe, cailloux, fleurettes, et plus loin
   // des buissons et de jeunes arbres. Rien de haut là où l'on joue (libre), rien sur l'eau, la voie ni les chemins.
   const T = (l: [number, number][], f: (i: number) => number): [number, number, number][] => l.map(([x, z], i) => [x, z, f(i)])
-  const sol = (x: number, z: number) => !dansRiviere(x, z, 0.9) && Math.abs(z - VOIE_Z) > 1.6 && !surChemin(x, z, 0.5) && !surSentierBerge(x, z) && !(Math.abs(x) < 7 && Math.abs(z) < 2.5) && hauteur(x, z) < 6
+  const sol = (x: number, z: number) => !surNu(x, z) && !dansRiviere(x, z, 0.9) && Math.abs(z - VOIE_Z) > 1.6 && !surChemin(x, z, 0.5) && !surSentierBerge(x, z) && !(Math.abs(x) < 7 && Math.abs(z) < 2.5) && hauteur(x, z) < 6
   R.monde.add(touffes(T(semer(3000, -34, 34, -40, 28, sol, 61), (i) => 0.7 + (i % 5) * 0.15), hauteur, [hexton('herbe', 1.6), hexton('herbe', 2.1), hexton('herbe', 1.3), hexton('herbe', 2.5)]))
   R.monde.add(details({
     amas: T(semer(70, -34, 34, -40, 28, sol, 62), (i) => 0.3 + (i % 5) * 0.12),
