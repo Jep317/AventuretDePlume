@@ -321,6 +321,15 @@ nombre d'images, le moment de la page (lieu, moment du moteur) et l'endroit (mon
   de la peau (un doigt fin à travers une planche très mince) ; ce que le robot ne joue pas (chaque chemin pas joué
   n'est pas jugé : un robot qui joue tout ce qui se touche juge tout).
 
+**Bilan de la nuit du 22/12** (base ★ w4beqs 3a3bf2a, 17 robots ; grottes et bateau exclus, leurs robots échouent déjà
+sans la sonde). Avant : 118 grosses dont 93 vues. Après : 112 grosses dont 32 vues (la nuit compte désormais ses
+quatre pages à part ; listes et images dans les fichiers du projet, `aventure/traversees/`). *Généralisé* : la sonde,
+la queue qui se range, `contourner`. *Propre aux scènes* : Margot sur sa caisse, Copeau et les castors de la tempête.
+*Reste* : surtout des places et des gestes (casier et porte de la poste, boîtes de la rue, pont, banc du bout du
+quai, castors autour des huttes) ; les « hors champ » profonds (Lucien dans sa maison, queues dans les murs) ne se
+voient pas mais disent une place fausse. *Ce qui a coûté* : savoir ce qui est « vu » (le rayon depuis la caméra, le
+solide qui se cache lui-même) et faire rejouer à chaque robot un état où les voisins sont figés.
+
 ## 7. Mettre un personnage dans un tableau du jeu
 
 ```ts
