@@ -36,6 +36,20 @@ export function demiCorps(b: Corps): number {
 export const recul = (a: Corps, b: Corps, place = PLACE): number => demiCorps(a) + demiCorps(b) + place
 
 /**
+ * Où se mettre pour parler à quelqu'un : à `r` m de lui, du côté d'où l'on vient (`depuis`), ou au plus près de ce côté
+ * si un meuble y est (`gene` : de combien un point entre dans un meuble, `empreintes` de navigation.ts).
+ */
+export function placePour(lui: Vector3, depuis: Vector3, r: number, gene: (p: Vector3) => number): Vector3 {
+  const a0 = Math.atan2(depuis.x - lui.x, depuis.z - lui.z)
+  let mieux: Vector3 | null = null, moins = Infinity
+  for (const da of [0, 0.25, -0.25, 0.5, -0.5, 0.75, -0.75, 1, -1, 1.3, -1.3, 1.6, -1.6]) {
+    const p = new Vector3(lui.x + Math.sin(a0 + da) * r, 0, lui.z + Math.cos(a0 + da) * r), g = gene(p)
+    if (g < moins - 1e-3) { mieux = p; moins = g }
+    if (!g) break
+  }
+  return mieux!
+}
+/**
  * Un trajet au sol qui ne frôle personne : chaque point, sauf le départ, est poussé hors du tour de ceux qui sont là
  * (`place` : le vide laissé au passage). Le but aussi : on ne s'arrête pas contre quelqu'un parce que la chose à prendre
  * est à côté de lui. À passer avant `contourner` (navigation.ts), qui s'occupe des meubles.

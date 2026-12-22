@@ -115,8 +115,8 @@ import { ecrire, renommer } from './ecriteaux'
 import { ecrire as ecrireSur, Lecture } from './lire'
 import { ajouter as ajouterDecor, animer as animerDecor, cachables as cachablesDecor, lever, lire as lireDecor, placer as placerDecor, sorties as sortiesDecor, type Decor as DecorDecl, type Pose } from './decor'
 import { solidesSous } from './solides'
-import { arrivee, contourner, depart, jalonner, lireLieu, Navigation, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
-import { ecarter, recul as pourParler } from './ecart'
+import { empreintes, arrivee, contourner, depart, jalonner, lireLieu, Navigation, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
+import { ecarter, placePour, recul as pourParler } from './ecart'
 import { octets, rendu } from './rendu'
 import { avantLaCasquette } from './vestiaire'
 import { separerArbres } from './arbres'
@@ -2214,7 +2214,7 @@ async function allerVers(n: number, t: Touchable, recul = 0.45): Promise<void> {
   // la maison, et Plume entrait dans la vitrine (Jérémie, 21/12).
   const ol = nom ? decor!.objet(nom) : undefined
   const pl = ol?.places?.plume
-  const but = pl ? ol!.racine.localToWorld(new Vector3(pl.en[0], 0, pl.en[1])).setY(0) : nom ? devant(ol, recul, aller.at(-1)) : null
+  const but = pl ? ol!.racine.localToWorld(new Vector3(pl.en[0], 0, pl.en[1])).setY(0) : g ? placePour(g.racine.getWorldPosition(new Vector3()), aller.at(-1) ?? depart0, recul, empreintes(obstacles(), 0.32).dedans) : nom ? devant(ol, recul, aller.at(-1)) : null
   if (!but) return
   const tourne = () => {
     if (pl) { lacet = new Euler().setFromQuaternion(ol!.racine.getWorldQuaternion(new Quaternion()), 'YXZ').y + pl.lacet; return }

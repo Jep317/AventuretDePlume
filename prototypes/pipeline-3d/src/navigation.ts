@@ -78,22 +78,9 @@ export function rejoindre(lieu: DeclLieu, sorties: { vers?: string; choix?: stri
   return { ...lieu, touchables }
 }
 
-/**
- * Un chemin qui CONTOURNE ce qui est solide (22/12, règle des traversées : Plume passait dans la cabane du quai, le
- * réverbère de la boulangerie, la margelle de la fontaine en suivant un chemin tracé à la main). Chaque point du
- * chemin, sauf le départ et le but, est poussé hors de l'empreinte au sol de chaque morceau solide qui se dresse à
- * hauteur du corps (du dessus du sol, 8 cm, à 1 m), gonflée de `rayon` (la demi-largeur du personnage). Le chemin
- * est relu finement, poussé, puis rejalonné au même pas : les petits sauts gardent leur rythme.
- * `solides` : src/solides.ts (solidesSous). Ce qu'on touche au bout (une porte, une boîte) reste atteignable : le but
- * ne bouge pas.
- */
-export function contourner(points: Vector3[], solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon = 0.22): Vector3[] {
-  if (points.length < 2 || !solides.length) return points
-  let long = 0
-  for (let i = 1; i < points.length; i++) long += points[i].distanceTo(points[i - 1])
-  const pas = long / (points.length - 1)
-  const fin = jalonner(points, 0.08)
-  // Les empreintes : chaque morceau, dans le repère de son maillage, s'il se dresse à hauteur du corps.
+/** Les empreintes au sol de ce qui se dresse à hauteur du corps (8 cm à 1 m), chacune dans le repère de son maillage, gonflées
+ *  de `rayon` ; `dedans(p)` : de combien un point y entre (0 : la place est libre). */
+export function empreintes(solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon: number) {
   const inv = new Matrix4(), coin = new Vector3()
   const emp: { inv: Matrix4; m: Matrix4; box: Box3; r: number }[] = []
   for (const s of solides) {
@@ -121,6 +108,26 @@ export function contourner(points: Vector3[], solides: { mesh: Object3D; morceau
     }
     return pire
   }
+  return { emp, dedans }
+}
+
+/**
+ * Un chemin qui CONTOURNE ce qui est solide (22/12, règle des traversées : Plume passait dans la cabane du quai, le
+ * réverbère de la boulangerie, la margelle de la fontaine en suivant un chemin tracé à la main). Chaque point du
+ * chemin, sauf le départ et le but, est poussé hors de l'empreinte au sol de chaque morceau solide qui se dresse à
+ * hauteur du corps (du dessus du sol, 8 cm, à 1 m), gonflée de `rayon` (la demi-largeur du personnage). Le chemin
+ * est relu finement, poussé, puis rejalonné au même pas : les petits sauts gardent leur rythme.
+ * `solides` : src/solides.ts (solidesSous). Ce qu'on touche au bout (une porte, une boîte) reste atteignable : le but
+ * ne bouge pas.
+ */
+export function contourner(points: Vector3[], solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon = 0.22): Vector3[] {
+  if (points.length < 2 || !solides.length) return points
+  let long = 0
+  for (let i = 1; i < points.length; i++) long += points[i].distanceTo(points[i - 1])
+  const pas = long / (points.length - 1)
+  const fin = jalonner(points, 0.08)
+  const { emp, dedans } = empreintes(solides, rayon)
+  const l = new Vector3()
   for (let i = 1; i < fin.length - 1; i++) {
     const p = fin[i]
     const avant = p.clone(), gene = dedans(p)
