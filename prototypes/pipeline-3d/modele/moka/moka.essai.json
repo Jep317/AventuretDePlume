@@ -1,7 +1,7 @@
 {
  "personnage": "moka",
  "pieces": [],
- "points": 27535,
+ "points": 29148,
  "jointes": [],
  "lignes": [
   {
@@ -50,7 +50,7 @@
    "quoi": "mouvement « hausser »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.00567478462351462
+   "pliure": 0
   },
   {
    "quoi": "mouvement « etirer »",
@@ -122,7 +122,7 @@
    "quoi": "mouvement « rire »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.0066197463213107524
+   "pliure": 0.0059033665356082584
   },
   {
    "quoi": "expression « neutre »",
@@ -132,6 +132,12 @@
   },
   {
    "quoi": "expression « content »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « ravi »",
    "propre": true,
    "endroits": [],
    "pliure": 0
@@ -150,6 +156,12 @@
   },
   {
    "quoi": "expression « fache »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « peur »",
    "propre": true,
    "endroits": [],
    "pliure": 0

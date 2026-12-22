@@ -16,16 +16,18 @@ from personnages.regards import regards, volets
 VISIBLE = 0.066                                   # le rayon visible de l'œil, celui de Plume
 
 
-def gabarit(ident, nom, vrai=True, **couleurs):
+def gabarit(ident, nom, vrai=True, jeu=None, **couleurs):
     """Le squelette et les volumes de Plume : rend tout ce qu'il faut pour poser les formes.
-    vrai : le visage refait (vraie bouche ou bec sur une langue, yeux rieurs, regard fâché). vrai=False : l'ancien visage."""
-    p = Personnage(ident, nom)
+    vrai : le visage refait (vraie bouche ou bec sur une langue, yeux rieurs, regard fâché). vrai=False : l'ancien visage.
+    jeu : le compagnon du jeu des exercices (personnages/jeu.py) : ses couleurs qui changent ({} : les siennes), et g.jeu, qui
+    demande les os des gestes drôles (queue2, queue3, oreille2, antenne, aile)."""
+    p = Personnage(ident if jeu is None else ident + '_jeu', nom)
     p.depliage = 60.0         # à 78, le bras et le flanc se recouvraient dans l'image : des taches
-    K = p.couleurs(**couleurs)
+    K = p.couleurs(**{**couleurs, **(jeu or {})})
     M = p.bipede(cheville=0.03, hanche=(0.075, 0.085), cuisse=0.09, jambe=0.1, taille=0.13, cou=0.165, epaule=(0.205, 0.05), bras=0.16, avantbras=0.15,
                  main=0.09, pied=(0, -0.009, 0.08))
     H, W, N = p.HIPS, p.WAIST, p.NECK
-    g = SimpleNamespace(vrai=vrai, p=p, K=K, M=M, HIPS=H, WAIST=W, NECK=N, long=0.31, yaw=0.36,
+    g = SimpleNamespace(vrai=vrai, jeu=jeu is not None, p=p, K=K, M=M, HIPS=H, WAIST=W, NECK=N, long=0.31, yaw=0.36,
                         HEADC=N + V(0, 0.09, 0), HEADR=V(0.25, 0.215, 0.222),
                         BELLYC=H + V(0, 0.035, 0), BELLYR=V(0.24, 0.205, 0.218),
                         CHESTC=W + V(0, 0.05, 0), CHESTR=V(0.205, 0.15, 0.192))
@@ -226,13 +228,24 @@ def museau(g, couleur, trait, r=(0.092, 0.056, 0.07), y=-0.24, narine=None, sour
     return MU
 
 
+def os_queue(g, pts):
+    """Les os d'une queue ; rend celui de chaque boudin. Un seul dans l'aventure ; au jeu, un par boudin (tail, queue2, queue3), pour qu'elle ondule."""
+    if not g.jeu:
+        g.p.os('tail', pts[0], pts[-2] if len(pts) > 2 else pts[-1], 'hips')
+        return ['tail'] * (len(pts) - 1)
+    noms = ['tail', 'queue2', 'queue3'][:len(pts) - 1]
+    for i, n in enumerate(noms):
+        g.p.os(n, pts[i], pts[i + 1], 'hips' if i == 0 else noms[i - 1])
+    return noms
+
+
 def queue(g, pts, rayons, couleur, **kw):
     """Une queue en boudins bout à bout ; les points se comptent depuis le bas du dos."""
     T0 = g.HIPS + V(0, -0.05, -0.15)
     pts = [T0 + V(*q) for q in pts]
-    g.p.os('tail', pts[0], pts[-2] if len(pts) > 2 else pts[-1], 'hips')
+    noms = os_queue(g, pts)
     for i in range(len(pts) - 1):
-        g.p.forme(C(f'queue{i}', 'tail', pts[i], pts[i + 1], rayons[i], rayons[i + 1], couleur=couleur, proxy='corps', partie='hips', **kw))
+        g.p.forme(C(f'queue{i}', noms[i], pts[i], pts[i + 1], rayons[i], rayons[i + 1], couleur=couleur, proxy='corps', partie='hips', **kw))
     return pts
 
 

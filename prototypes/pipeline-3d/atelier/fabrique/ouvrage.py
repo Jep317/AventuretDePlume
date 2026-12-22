@@ -287,6 +287,11 @@ class Personnage(Ouvrage):
             nez, tempe = paupiere['fronce']
             larg = visible * 1.25
             volet('Fronce', True, lambda u: visible * ((nez + tempe) / 2 + (tempe - nez) / 2 * (s * u / larg)), larg, paupiere.get('couleurFronce', lc), paupiere.get('bordFronce'), tv - math.asin(max(min(min(nez, tempe) * visible / RHO, 0.99), -0.99)) + 0.1 + paupiere.get('recule', 0.0))
+        if paupiere.get('peine') is not None:
+            # Le regard triste (22/12) : l'inverse de `fronce`, haute vers le nez, tombante vers la tempe.
+            nez, tempe = paupiere['peine']
+            larg = visible * 1.25
+            volet('Peine', True, lambda u: visible * ((nez + tempe) / 2 + (tempe - nez) / 2 * (s * u / larg)), larg, lc, None, tv - math.asin(max(min(min(nez, tempe) * visible / RHO, 0.99), -0.99)) + 0.1 + paupiere.get('recule', 0.0))
         libre = bord_calotte - math.asin(min(visible / RHO, 1))    # de combien l'œil peut tourner sans montrer son bord
         self.info['yeux'][nom] = dict(centre=Ec, regard=ez, pivot=Cc, os='eye' + nom, libre=round(libre * 0.85, 4), haut=ey)
         return dict(Cc=Cc, RHO=RHO)
@@ -317,6 +322,14 @@ class Personnage(Ouvrage):
         self.info['visage']['bouche'] = dict(levre=L(levre), largeur=largeur)
         return self.bouche_
 
+    def teinter(self, nom, autre):
+        """Une autre couleur du même personnage : `autre` est décrit avec les mêmes formes et d'autres couleurs. Sort en une
+        image de plus pour la même peau (tenues). Une vraie bouche remplace les formes du visage : elle porte leurs couleurs."""
+        t = {f.nom: f.color for f in autre.parts()} | {c['nom']: c['paint'] for c in autre.coques}
+        if getattr(autre, 'bouche_', None) is not None:
+            t['bouche'] = autre.bouche_.color
+        self.tenues[nom] = t
+
     def sourcils(self, haut=0.02, penche=0.42):
         """Dit au jeu comment bougent les sourcils (os browL / browR déjà posés)."""
         self.info['visage']['sourcils'] = dict(os=['browL', 'browR'], haut=haut, penche=penche,
@@ -329,7 +342,7 @@ class Personnage(Ouvrage):
         self.retouches[nom] = [(np.asarray(t[0], float), float(t[1]), np.asarray(t[2], float), t[3] if len(t) > 3 else None) for t in touches]
 
     def expression(self, nom, **kw):
-        """Une expression : paupieres (0 repos, 1 fermées), rieurs (paupière du bas, 0 à 1), fronce (paupière en biais du regard fâché, 0 à 1), sourcils (hauteur, penché), machoire (0 à 1),
+        """Une expression : paupieres (0 repos, 1 fermées), rieurs (paupière du bas, 0 à 1), fronce (paupière en biais du regard fâché, 0 à 1), peine (l'inverse : le regard triste), sourcils (hauteur, penché), machoire (0 à 1),
         retouches (nom -> force), oreilles, tete (penchée en avant)."""
         self.expressions[nom] = kw
 

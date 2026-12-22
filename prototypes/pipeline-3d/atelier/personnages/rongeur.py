@@ -45,7 +45,7 @@ from fabrique.ouvrage import Personnage
 def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=0.8, ecran=None,
             tete=1.0, jambes=1.0, ventre=1.0, oreilles=1.0, main=None, sourire=0.6, paupiere=1.0, aisance=None,
             museau=1.0, grands_yeux=1.0, sourcils=0.2, sourcil_haut=(0.0, 0.0), gestes=(),
-            cornes=0.0, barbiche=False, lunettes=False, clochette=False):
+            cornes=0.0, barbiche=False, lunettes=False, clochette=False, vrai=True, bouche=None):
     souris = espece in ('souris', 'mulot')
     mulot = espece == 'mulot'
     loir = espece == 'loir'
@@ -568,30 +568,38 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
     else:
         MUSC, MUSR, TRUFFE, TRUFFER = vh(0, 0.085, 0.13), vh(0.1, 0.07, 0.09), vh(0, 0.1, 0.218), vh(0.026, 0.02, 0.018)
     BOUT = MUSC[2] + MUSR[2]
+    # La vraie bouche (fabrique/bouche.py), décrite à la taille d'une tête d'un mètre d'échelle (kh = 1) ; `bouche`
+    # change un réglage pour un personnage : largeur (part du museau), y (hauteur de la ligne), ouverture, parle,
+    # courbe, profondeur, dents, large_dents, sourire, moue, oh, joie (combien la bouche s'ouvre de joie), voile (la
+    # paupière du haut baissée sous le regard triste ou fâché : de petits yeux y laisseraient un filet blanc), levre (sa couleur).
+    BO = dict(largeur=0.55, y=0.062, ouverture=0.42, parle=0.25, courbe=0.12, profondeur=0.055, dents=0.008, large_dents=0.3, fente=0.0007,
+              sourire=1.0, moue=1.0, oh=1.0, joie=0.6, voile=0.0, levre=None, retrait=0.0025, pointu=1.0)   # pointu < 1 : une ride verticale sous chaque coin
+    BO.update(bouche or {})
+    LEVRE_Y = rh(BO['y'])
 
     def paint_muzzle(P):
         col = np.tile(K['cream'], (len(P), 1))
         q = P - NECK
         devant = q[:, 2] > BOUT - rh(0.07)
         trait = np.zeros(len(P), bool)
-        for s in (1, -1):                       # le sourire : deux arcs larges sous la truffe
+        for s in (1, -1) if not vrai else ():   # le sourire : deux arcs larges sous la truffe
             dx, dy = q[:, 0] - s * rh(0.022), q[:, 1] - rh(0.074)
             trait |= (dy < rh(0.006)) & (np.abs(np.hypot(dx, dy) - rh(0.022)) < rh(0.0034))
-        trait |= (np.abs(q[:, 0]) < rh(0.003)) & (q[:, 1] > rh(0.07)) & (q[:, 1] < rh(0.09))
+        trait |= (np.abs(q[:, 0]) < rh(0.003)) & (q[:, 1] > (LEVRE_Y + rh(0.001) if vrai else rh(0.07))) & (q[:, 1] < rh(0.09))
         col = fourrure(P, col, axe=V(0, 0.2, -1.0), force=0.14)
         for s in ((1, -1) if not chevre else ()):   # les petits points d'où sortent les moustaches
             for (x, y) in [(0.03, 0.1), (0.042, 0.09), (0.036, 0.08), (0.05, 0.1), (0.054, 0.085)]:
                 col[devant & (np.hypot(q[:, 0] - s * rh(x), q[:, 1] - rh(y)) < rh(0.0028))] = K['furDark']
         col[devant & trait] = K['ink']
-        if marmotte:                            # les deux grandes incisives, sous le sourire
+        if marmotte and not vrai:               # les deux grandes incisives, sous le sourire
             for s in (1, -1):
                 dent = devant & (np.abs(q[:, 0] - s * rh(0.0075)) < rh(0.0062)) & (q[:, 1] > rh(0.03)) & (q[:, 1] < rh(0.052))
                 col[dent] = K['eye']
                 col[dent & (q[:, 1] < rh(0.034))] = np.asarray(K['eye']) * 0.88
         if tenue.get('confiture'):                  # une trace de confiture au coin de la bouche
             m = devant & ellipse(P, NECK + vh(-0.04, 0.065, BOUT / kh - 0.04), Rz(0.4), rh(0.016), rh(0.009), rh(0.03))
-            col[m] = (0.72, 0.16, 0.22)
-            col[m & (np.hypot(q[:, 0] + rh(0.046), q[:, 1] - rh(0.068)) < rh(0.003))] = (0.95, 0.6, 0.6)
+            col[m] = (0.72, 0.16, 0.22) if not vrai else (0.95, 0.6, 0.2)   # près d'une bouche ouverte, le rouge fait une blessure : abricot
+            col[m & (np.hypot(q[:, 0] + rh(0.046), q[:, 1] - rh(0.068)) < rh(0.003))] = (0.95, 0.6, 0.6) if not vrai else (1.0, 0.82, 0.5)
         return col
 
     def truffe(P):
@@ -606,11 +614,24 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
     p.forme(E('tete', 'head', HEADC, HEADR, paint=paint_head, proxy='corps'), T_)
     p.forme(E('museau', 'head', NECK + MUSC, MUSR, paint=paint_muzzle, proxy='corps'), T_)
     p.forme(E('truffe', 'head', NECK + TRUFFE, TRUFFER, paint=truffe), T_)
-    p.machoire(NECK + vh(0, 0.045, 0.08), NECK + vh(0, 0.035, 0.2), 0.34,
+    if vrai:
+        p.forme(E('machoire', 'head', NECK + vh(0, 0.038, MUSC[2] / kh - 0.01), vh(0.052, 0.024, 0.06), paint=paint_muzzle), T_)
+        ech = 0.8 * kh                                    # la tête de Barnabé, pour qui bouche.py est réglé, vaut 1
+        yl = (LEVRE_Y - MUSC[1]) / MUSR[1]
+        B = p.bouche(['tete', 'museau', 'machoire'], NECK + vh(0, 0.045, 0.08), NECK + V(0, LEVRE_Y, MUSC[2] + MUSR[2] * np.sqrt(1 - yl * yl)),
+                     largeur=MUSR[0] * BO['largeur'], ouverture=BO['ouverture'], parle=BO['parle'], courbe=BO['courbe'], profondeur=rh(BO['profondeur']),
+                     pointu=BO['pointu'], retrait=BO['retrait'] * ech, arrondi=0.003 * ech, tris=11000, voxel=0.003 * ech, pas=0.0025 * ech, echelle=ech, net=True,
+                     dents=dict(hauteur=rh(BO['dents']), large=BO['large_dents'], recul=0.012 * ech, epais=0.004 * ech, fente=rh(BO['fente'])),
+                     langue=dict(large=0.45, recul=0.03 * ech, hauteur=0.012 * ech),
+                     couleurs=dict(bouche=np.asarray(K['bouche']) * 0.75, levre=np.asarray(K['ink']) * 0.6 + np.asarray(K['bouche']) * 0.4 if BO['levre'] is None else K[BO['levre']]))
+    else:
+        p.machoire(NECK + vh(0, 0.045, 0.08), NECK + vh(0, 0.035, 0.2), 0.34,
                [E('machoire', 'jaw', NECK + vh(0, 0.038, 0.14), vh(0.052, 0.022, 0.06), paint=paint_muzzle, proxy='corps', partie='head')])
     yeux = {}
     for cote, s in SIDES:
         bc = NECK + vh(s * 0.07, 0.25 + sourcil_haut[0 if s > 0 else 1] + 0.012 * (grands_yeux - 1), 0.118)
+        if vrai:                                 # un sourcil plus haut est aussi plus en arrière (le front est rond), sinon il se détache
+            bc = bc - vh(0, 0, 1.2 * max(0.0, sourcil_haut[0 if s > 0 else 1]))
         BR = Ry(s * 0.34) @ Rz(-s * sourcils)    # le bout intérieur plus haut : un air gentil
         p.os('brow' + cote, bc - BR @ vh(0, 0, 0.022), bc + BR @ vh(0, 0, 0.016), 'head')
         for j, (rx, ry, rz, x, y, z) in enumerate([(0.022, 0.01, 0.012, -s * 0.014, 0, 0.002), (0.019, 0.009, 0.011, s * 0.014, 0.001, -0.002)]):
@@ -655,7 +676,9 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
         EYE_R = euler(-0.04, s * 0.32, 0)
         o = p.oeil(cote, s, OEIL[s], EYE_R, (HEADC, HEADR), rayon=rh(0.05) * grands_yeux, visible=rh(0.041) * grands_yeux, iris=(rh(0.02) * grands_yeux, rh(-0.002)),
                    couleurs=dict(blanc=K['eye'], iris=K['iris'], irisClair=K['irisLight'], pupille=K['pupil']),
-                   paupiere=dict(couleur=K['cerne'] if loir else K['fur'], repos=(rh(0.024) if loir else rh(0.043)) * paupiere, ferme=rh(0.048)))
+                   paupiere=dict(couleur=K['cerne'] if loir else K['fur'], repos=(rh(0.024) if loir else rh(0.043)) * paupiere, ferme=rh(0.048),
+                                 **(dict(bas=rh(0.041) * grands_yeux, creux=0.6, couleurBas=K['cerne'] if loir else K['fur'], bordBas=(np.asarray(K['furDark']), rh(0.003)),
+                                         fronce=(-0.1, 0.75), peine=(0.95, 0.0), enrobe=1.9, recule=0.2) if vrai else {})))
         yeux.update({'sommet' + cote: o['Cc'] + o['RHO'] * 1.03 * EYE_R[:, 2], 'regard' + cote: EYE_R[:, 2], 'haut' + cote: EYE_R[:, 1], 'rayon' + cote: rh(0.041) * grands_yeux})
     p.sourcils(haut=rh(0.012), penche=0.35)
 
@@ -908,15 +931,18 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
         p.tient = 'L'
 
     # Les retouches de forme et les expressions ---------------------------------------------------
-    coin = lambda s: NECK + vh(s * 0.04, 0.072, BOUT / kh - 0.035)
-    p.retouche('sourire', [(coin(s), rh(0.032), vh(s * 0.004, 0.013, 0)) for s in (1, -1)])
-    p.retouche('moue', [(coin(s), rh(0.03), vh(-s * 0.002, -0.009, 0)) for s in (1, -1)])
-    p.expression('neutre', retouches=dict(sourire=sourire))   # un air gentil au repos
-    p.expression('content', retouches=dict(sourire=1.0), sourcils=(0.5, 0.0), paupieres=0.0 if loir else 0.1)
-    p.expression('surpris', sourcils=(1.0, 0.0), paupieres=-1.0 if loir else -0.5, machoire=0.55)
-    p.expression('triste', retouches=dict(moue=1.0), sourcils=(0.3, 0.8), paupieres=0.25)
-    p.expression('fache', retouches=dict(moue=0.5), sourcils=(-0.7, -0.9), paupieres=0.15)
-    p.expression('endormi', sourcils=(-0.3, 0.2), paupieres=0.85)
+    if vrai:
+        visage_vrai(p, B, lambda s: NECK + vh(s * 0.115, 0.1, 0.11), 0.8 * kh, BO, sourire, loir)
+    else:
+        coin = lambda s: NECK + vh(s * 0.04, 0.072, BOUT / kh - 0.035)
+        p.retouche('sourire', [(coin(s), rh(0.032), vh(s * 0.004, 0.013, 0)) for s in (1, -1)])
+        p.retouche('moue', [(coin(s), rh(0.03), vh(-s * 0.002, -0.009, 0)) for s in (1, -1)])
+        p.expression('neutre', retouches=dict(sourire=sourire))   # un air gentil au repos
+        p.expression('content', retouches=dict(sourire=1.0), sourcils=(0.5, 0.0), paupieres=0.0 if loir else 0.1)
+        p.expression('surpris', sourcils=(1.0, 0.0), paupieres=-1.0 if loir else -0.5, machoire=0.55)
+        p.expression('triste', retouches=dict(moue=1.0), sourcils=(0.3, 0.8), paupieres=0.25)
+        p.expression('fache', retouches=dict(moue=0.5), sourcils=(-0.7, -0.9), paupieres=0.15)
+        p.expression('endormi', sourcils=(-0.3, 0.2), paupieres=0.85)
 
     # Où poser des pièces, jusqu'où tournent les articulations -------------------------------------
     p.ancre('tete', 'head', centre=HEADC, rayons=HEADR, evite=['tete', 'oreilleL', 'oreilleR'])
@@ -950,3 +976,33 @@ def rongeur(ident, nom, *, espece, couleurs, tenue, chapeau=None, outil=None, k=
     p.gestes = list(gestes)                              # gestes de caractère (mouvements.py, caractere())
     p.pieces = []                                        # tenue peinte, chapeau fait partie de lui
     return p
+
+
+def visage_vrai(p, B, joue, e, BO, sourire, loir):
+    """Les expressions de la vraie bouche (celles de Barnabé, à l'échelle `e` de la tête) : la joie est dans les yeux
+    et les joues, la bouche reste petite et ronde. Les sourcils de cette base penchent à l'envers de ceux de Barnabé :
+    penché > 0 baisse le bout du nez (colère), < 0 le monte (tristesse, peur)."""
+    coin, milieu = lambda s: B.coin(s), B.coin(0, 0)
+    so, mo, oh = BO['sourire'], BO['moue'], BO['oh']
+
+    def d(x, y, z, f=1.0):
+        return V(x, y, z) * e * f
+    p.depliage = 66.0                                    # plus serré : sinon des bouts de peau se partagent la même image (taches sur l'oreille)
+    p.raides = dict(truffe=0.014 * e)
+    p.retouche('sourire', [(coin(s), 0.06 * e, d(s * 0.004, 0.017, -0.006, so)) for s in (1, -1)]
+               + [(joue(s), 0.08 * e, d(s * 0.006, 0.018, 0.008)) for s in (1, -1)]
+               + [(B.coin(s, 0.65) + d(0, -0.006, 0), 0.03 * e, d(0, -0.006, 0.002), 'bas') for s in (1, -1)])
+    p.retouche('moue', [(coin(s), 0.07 * e, d(-s * 0.006, -0.026, 0, mo)) for s in (1, -1)]
+               + [(milieu + d(0, -0.006, 0), 0.05 * e, d(0, 0.007, 0.008), 'bas')])
+    p.retouche('dents', [(milieu, 0.09 * e, d(0, -0.017, 0), 'bas'), (milieu, 0.09 * e, d(0, 0.012, 0), 'haut')]
+               + [(coin(s), 0.05 * e, d(s * 0.01, -0.008, -0.006)) for s in (1, -1)])
+    p.retouche('oh', [(coin(s), 0.09 * e, d(-s * 0.02, -0.016, 0.01, oh)) for s in (1, -1)]
+               + [(B.coin(s, 0.65) + d(0, -0.006, 0), 0.03 * e, d(0, -0.01, 0, oh), 'bas') for s in (1, -1)])   # une bouche ronde, pas en V
+    p.expression('neutre', retouches=dict(sourire=0.5 * sourire))
+    p.expression('content', retouches=dict(sourire=1.0), sourcils=(0.7, -0.15), paupieres=-0.3, rieurs=0.65)
+    p.expression('ravi', retouches=dict(sourire=0.6, oh=0.15), sourcils=(1.0, -0.15), paupieres=-0.4, rieurs=0.8, machoire=BO['joie'])
+    p.expression('surpris', retouches=dict(oh=0.9), sourcils=(1.0, 0.0), paupieres=-1.0 if loir else -0.5, machoire=0.65)
+    p.expression('triste', retouches=dict(moue=1.0), sourcils=(0.4, -1.3), peine=1.0, paupieres=BO['voile'])
+    p.expression('fache', retouches=dict(moue=1.0, dents=0.6), sourcils=(-0.8, 1.0), fronce=1.0, paupieres=BO['voile'], machoire=0.1)
+    p.expression('peur', retouches=dict(dents=1.0, moue=0.6), sourcils=(0.9, -0.7), paupieres=-1.0 if loir else -0.5, machoire=0.3)
+    p.expression('endormi', sourcils=(-0.3, 0.2), paupieres=0.85, **(dict(peine=1.0) if loir else {}))   # la paupière lourde du loir laisse un filet blanc en haut

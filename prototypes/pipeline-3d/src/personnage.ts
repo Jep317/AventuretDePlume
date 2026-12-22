@@ -49,7 +49,7 @@ export interface FicheMain {
   pouce: { base: V3; dir: V3; len: number; r: number; rPeau?: number; os: string }
 }
 export interface FicheSouple { nom: string; os: string[]; dir: V3; chutes: number[]; rayons: number[]; evite: string[]; parent: string; bout: number }
-export interface Expression { paupieres?: number; rieurs?: number; fronce?: number; sourcils?: [number, number]; machoire?: number; retouches?: Record<string, number> }
+export interface Expression { paupieres?: number; rieurs?: number; fronce?: number; peine?: number; sourcils?: [number, number]; machoire?: number; retouches?: Record<string, number> }
 type FicheOs = Record<string, { tete: V3; bout: V3; parent: string | null }>
 export interface Fiche {
   id: string
@@ -785,6 +785,9 @@ export class Personnage {
   /** Le regard fâché : une paupière au bord en biais descend sur l'œil (0 rangée, 1 en place). Sans effet sur un modèle qui n'en a pas. */
   fronce(k: number): void { this.volet('lidFronce', k) }
 
+  /** Le regard triste : l'inverse, la paupière tombe vers la tempe. Sans effet sur un modèle qui n'en a pas. */
+  peine(k: number): void { this.volet('lidPeine', k) }
+
   /** Une paupière d'expression, rangée hors de l'œil : son os la ramène en place (k de 0 à 1). */
   private volet(os: string, k: number): void {
     for (const c of ['L', 'R'] as const) {
@@ -842,7 +845,7 @@ export class Personnage {
    * moment (un clin d'œil, la bouche qui parle).
    */
   exprimer(melange: Record<string, number>, plus: { paupieres?: number; machoire?: number } = {}): void {
-    let lid = 0, h = 0, a = 0, jaw = 0, ris = 0, fr = 0
+    let lid = 0, h = 0, a = 0, jaw = 0, ris = 0, fr = 0, pe = 0
     const r: Record<string, number> = {}
     for (const n of this.fiche.retouches) r[n] = 0
     for (const [nom, w] of Object.entries(melange)) {
@@ -851,6 +854,7 @@ export class Personnage {
       lid += (e.paupieres ?? 0) * w
       ris += (e.rieurs ?? 0) * w
       fr += (e.fronce ?? 0) * w
+      pe += (e.peine ?? 0) * w
       h += (e.sourcils?.[0] ?? 0) * w
       a += (e.sourcils?.[1] ?? 0) * w
       jaw += (e.machoire ?? 0) * w
@@ -860,6 +864,7 @@ export class Personnage {
     this.paupieres(lid + (1 - lid) * clin)
     this.rieurs(ris * (1 - clin))
     this.fronce(fr)
+    this.peine(pe)
     this.sourcils(h, a)
     this.machoire(Math.max(jaw, plus.machoire ?? 0))
     for (const [n, k] of Object.entries(r)) this.retouche(n, k)
