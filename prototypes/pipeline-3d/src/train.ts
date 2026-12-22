@@ -205,7 +205,7 @@ const placeHector = (g: Gare): Place => [X[g] + 2.75, 1.25, -0.5]
 const noms = GARES.map((g) => g.id)
 const lieu = { lieu: 'train', titre: 'Le petit train', vue: vueQuai(ici), plume: place(ici), touchables: [] } as unknown as DeclLieu
 let noir = 1, noirVise = 1
-const voix = new Voix({ reglages: { plume: { pitch: 1.1, rate: 1 }, hector: { pitch: 0.8, rate: 0.95 } }, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(AVENTURE, t, ens) })
+const voix = new Voix({ reglages: { plume: { pitch: 1.1, rate: 1 }, hector: { pitch: 0.8, rate: 0.95 } }, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(AVENTURE, t, ens), jeuEnCours: () => attente === 'voyage' })
 const L = new LieuPilote({ R, cam, plume, lieu, sol, M: (id) => T.meubles.get(id), vues: {}, image, autres: { hector },
   choses: Object.fromEntries([0, 1, 2].map((i) => [`wagon.${i}`, { objets: [`wagon.${i}#wagon`] }])) })
 
@@ -267,7 +267,7 @@ async function trouverLeWagon(): Promise<number> {
   for (;;) {
     attente = 'wagon'
     const p = L.toucher(['wagon.0', 'wagon.1', 'wagon.2'], false)
-    relancer(p, DELAIS.map((apres) => ({ apres, dire: () => dire(REPLIQUES.relance) })), () => !$('#bulle').hidden || !$('#billet-grand').hidden)
+    relancer(p, DELAIS.map((apres) => ({ apres, dire: () => dire(REPLIQUES.relance, true) })), () => !$('#bulle').hidden || !$('#billet-grand').hidden)
     const i = Number((await p).slice(6))
     attente = 'occupe'
     noter(`wagon touché : ${contenu[i].mot}`)

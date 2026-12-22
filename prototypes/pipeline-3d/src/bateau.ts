@@ -200,14 +200,17 @@ function bulle(qui: string | null, texte = ''): void {
   $('#qui').textContent = nomDe(qui) + ' : '
   $('#dit').textContent = texte
 }
+let bulles = 0
 async function dire(qui: string, texte: string, consigne = false, geste?: string): Promise<void> {
+  if (voix.occupee && !(await voix.place())) return
+  const moi = ++bulles
   bulle(qui, texte)
   noter(`${nomDe(qui)} : ${texte}`)
   const g = gens.get(qui)
   if (g && !g.vie.occupe()) void g.vie.jouer(geste ?? 'saluer', 0.7)
   await voix.dire(qui, texte, { consigne })
   await attendre(0.25)
-  bulle(null)
+  if (moi === bulles) bulle(null)      // coupée par une réplique suivante : la bulle est à elle
 }
 
 // ─── Le temps de la page, les sauts, le fondu ────────────────────────────────────────────────────────────
@@ -317,7 +320,7 @@ async function mettreLHeure(w: { moment: Moment; pas: Geste }): Promise<void> {
     humeurs.set('perle', { content: 0.3 })
     await attendre(2.4)
     // L'aide de lecture de l'heure (lot CR7) : la méthode, jamais l'heure à mettre. PROPOSÉE, à relire en jeu.
-    await dire('perle', AIDE_HEURE)
+    await dire('perle', AIDE_HEURE, true)
   }
 }
 
@@ -343,6 +346,8 @@ async function temps(m: Moment, montre: string): Promise<void> {
     await sautiller(plume, ch.map(([x, z]) => auSol(x, z)), 0.4)
   } else await attendre(1.2)
 }
+/** Après ce pas, le moteur attend-il l'enfant (un geste, un choix) ? La réplique se dit alors pendant qu'il a la main. */
+const laMain = () => { const t = waiting(H, step(H, etat, ctx), ctx)?.pas.t; return t === 'geste' || t === 'choix' }
 async function derouler(): Promise<void> {
   for (;;) {
     const w = waiting(H, etat, ctx)
@@ -350,7 +355,7 @@ async function derouler(): Promise<void> {
     // La halte (rive est) est la page du lot JR : on s'arrête à son seuil.
     if (w.moment.lieu === 'riviere.rive-est') return
     const p = w.pas
-    if (p.t === 'dit') await dire(p.qui, p.texte, !!p.consigne, p.qui === 'perle' ? 'non' : undefined)
+    if (p.t === 'dit') { const d = dire(p.qui, p.texte, !!p.consigne, p.qui === 'perle' ? 'non' : undefined); if (laMain()) voix.libre(d); else await d }
     else if (p.t === 'temps') await temps(w.moment, p.montre)
     else if (p.t === 'defi') await lirePanneau()
     else if (p.t === 'effets') noter(`(effets) ${w.moment.id}`)
