@@ -1,0 +1,146 @@
+{
+ "nom": "Rubis prend la pomme sur la table basse, la regarde, la repose",
+ "images": 696,
+ "points": 21274,
+ "traversees": 0,
+ "endroits": [],
+ "pliures": [
+  {
+   "quoi": "pliure (head) × chest.buste",
+   "max": 0.04859701695619847,
+   "duree": 9.3,
+   "quand": 6.033333333333333
+  },
+  {
+   "quoi": "pliure (head) × hips.ventre",
+   "max": 0.045578254499395156,
+   "duree": 9.2,
+   "quand": 6.033333333333333
+  },
+  {
+   "quoi": "pliure (upperArmR) × chest.buste",
+   "max": 0.029990025434163365,
+   "duree": 8.65,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.paumeR",
+   "max": 0.01937627930477897,
+   "duree": 4.683333333333334,
+   "quand": 9.65
+  },
+  {
+   "quoi": "pliure (hips) × upperArmR.brasR",
+   "max": 0.016740000065124248,
+   "duree": 6.333333333333333,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (chest) × upperArmR.brasR",
+   "max": 0.01668224111227117,
+   "duree": 7.25,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (upperArmR) × hips.ventre",
+   "max": 0.01601101866945486,
+   "duree": 5.6499999999999995,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (head) × upperArmR.brasR",
+   "max": 0.015547437341516687,
+   "duree": 4.016666666666667,
+   "quand": 6.033333333333333
+  },
+  {
+   "quoi": "pliure (upperArmR) × foreArmR.avantbrasR",
+   "max": 0.014496727841942876,
+   "duree": 1.1166666666666667,
+   "quand": 9.916666666666666
+  },
+  {
+   "quoi": "pliure (foreArmR) × upperArmR.brasR",
+   "max": 0.010273853405723473,
+   "duree": 1.15,
+   "quand": 9.916666666666666
+  },
+  {
+   "quoi": "pliure (chest) × head.tete",
+   "max": 0.008500720428303556,
+   "duree": 8.5,
+   "quand": 6.033333333333333
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.doigt1aR",
+   "max": 0.004924088031714217,
+   "duree": 1.4500000000000002,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (handR) × foreArmR.avantbrasR",
+   "max": 0.004507748086277311,
+   "duree": 0.7,
+   "quand": 9.716666666666667
+  },
+  {
+   "quoi": "pliure (hips) × chest.buste",
+   "max": 0.004004852249204282,
+   "duree": 2.033333333333333,
+   "quand": 3
+  }
+ ],
+ "prise": 0.000007912952043225049,
+ "glisse": 0,
+ "horsPortee": 0,
+ "poignet": 1.048438632328821,
+ "choix": {
+  "plan": {
+   "elev": 0.87,
+   "azim": 0,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0,
+   "tete": 1,
+   "montre": 0
+  },
+  "penche": 0,
+  "fermeture": {
+   "doigts": [
+    0.2700000000000001,
+    0.47000000000000025,
+    1.0000000000000007
+   ],
+   "pouce": 1.0000000000000007
+  },
+  "ecartPaume": 0.045,
+  "portee": 0.9122222092498058
+ },
+ "recherche": {
+  "plan": {
+   "elev": 0.87,
+   "azim": 0,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0,
+   "tete": 1,
+   "montre": 0
+  },
+  "trouve": true,
+  "essayes": 1,
+  "tours": 0,
+  "secondes": 12.5,
+  "reste": []
+ },
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.009765797334355819,
+ "secondes": 24,
+ "propre": true
+}

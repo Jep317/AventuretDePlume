@@ -1,0 +1,146 @@
+{
+ "nom": "Pistache prend la pomme sur la table basse, la regarde, la repose",
+ "images": 696,
+ "points": 26604,
+ "traversees": 0,
+ "endroits": [],
+ "pliures": [
+  {
+   "quoi": "pliure (upperArmR) × chest.buste",
+   "max": 0.02913603799070407,
+   "duree": 8.816666666666668,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (head) × chest.buste",
+   "max": 0.024156222504325735,
+   "duree": 8.983333333333333,
+   "quand": 6.05
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.paumeR",
+   "max": 0.022369921373069094,
+   "duree": 3.466666666666667,
+   "quand": 9.683333333333334
+  },
+  {
+   "quoi": "pliure (head) × hips.ventre",
+   "max": 0.02096468496630192,
+   "duree": 8.85,
+   "quand": 6.05
+  },
+  {
+   "quoi": "pliure (chest) × upperArmR.brasR",
+   "max": 0.019052756750389598,
+   "duree": 7.416666666666667,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (hips) × upperArmR.brasR",
+   "max": 0.01843218491630376,
+   "duree": 6.466666666666667,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (chest) × head.machoire",
+   "max": 0.01674778542383065,
+   "duree": 8.7,
+   "quand": 6.083333333333333
+  },
+  {
+   "quoi": "pliure (upperArmR) × hips.ventre",
+   "max": 0.015947664174655745,
+   "duree": 5.9,
+   "quand": 8.4
+  },
+  {
+   "quoi": "pliure (upperArmR) × foreArmR.avantbrasR",
+   "max": 0.015937321368884056,
+   "duree": 1.1666666666666667,
+   "quand": 9.933333333333334
+  },
+  {
+   "quoi": "pliure (chest) × head.museau",
+   "max": 0.014509072292166138,
+   "duree": 8.7,
+   "quand": 6.083333333333333
+  },
+  {
+   "quoi": "pliure (foreArmR) × upperArmR.brasR",
+   "max": 0.013425874538801051,
+   "duree": 1.0333333333333334,
+   "quand": 9.933333333333334
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.doigt1aR",
+   "max": 0.009352634973996531,
+   "duree": 0.43333333333333335,
+   "quand": 9.533333333333333
+  },
+  {
+   "quoi": "pliure (handR) × foreArmR.avantbrasR",
+   "max": 0.006225290850837238,
+   "duree": 0.9,
+   "quand": 9.75
+  },
+  {
+   "quoi": "pliure (hips) × chest.buste",
+   "max": 0.006143893100576961,
+   "duree": 7.283333333333333,
+   "quand": 3
+  }
+ ],
+ "prise": 0.000007899909326927352,
+ "glisse": 0,
+ "horsPortee": 0,
+ "poignet": 1.0305998682628978,
+ "choix": {
+  "plan": {
+   "elev": 1.15,
+   "azim": 0,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "penche": 0,
+  "fermeture": {
+   "doigts": [
+    0.5700000000000003,
+    0.3300000000000001,
+    1.0000000000000007
+   ],
+   "pouce": 1.0000000000000007
+  },
+  "ecartPaume": 0.049,
+  "portee": 0.91010132746504
+ },
+ "recherche": {
+  "plan": {
+   "elev": 1.15,
+   "azim": 0,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "trouve": true,
+  "essayes": 2,
+  "tours": 0,
+  "secondes": 34.4,
+  "reste": []
+ },
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.009858918624133304,
+ "secondes": 52.5,
+ "propre": true
+}

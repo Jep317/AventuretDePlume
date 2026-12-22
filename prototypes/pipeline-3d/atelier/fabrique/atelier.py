@@ -344,7 +344,7 @@ def fabriquer(o, out, base=None, mouvements=None):
             vs.append(pc['verts'])
             fs.append(pc['faces'] + n0)
             n0 += len(pc['verts'])
-        uv = deplier(scene, lot[0]['nom'], np.concatenate(vs), np.concatenate(fs), 66.0 if any(pc.get('qui') is not None for pc in lot) else 78.0,
+        uv = deplier(scene, lot[0]['nom'], np.concatenate(vs), np.concatenate(fs), 66.0 if any(pc.get('qui') is not None for pc in lot) else o.depliage,
                      'CONCAVE' if o.genre == 'personnage' else 'AABB')   # serré pour un personnage (40 s), rapide pour le reste
         l0, l1 = lot[0]['f0'] * 3, lot[-1]['f1'] * 3
         UV[l0:l1, 0] = ((uv[:, 0] * 0.98 + 0.01) + col) / NP
