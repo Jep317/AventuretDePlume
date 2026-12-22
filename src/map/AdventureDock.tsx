@@ -3,8 +3,10 @@
  * Un ponton au pied de la maison, le bateau d'Ondine la loutre amarré, un panneau « Aventure ».
  * Rien ici n'est branché sur le moteur de l'aventure : c'est un aperçu à faire valider.
  */
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Plume } from '../components/Plume'
+import { troisPossible } from '../trois/chargement'
+import { CADRE_PONTON, type Ponton } from '../trois/ponton'
 
 export type DockState = 'avant' | 'premiere' | 'ensuite' | 'courrier'
 
@@ -175,10 +177,32 @@ function Boat({ state }: { state: DockState }) {
 
 /** Le ponton, le panneau « Aventure » et le bateau. Repère 0 0 340 300. */
 export function AdventureDock({ state, onOpen }: { state: DockState; onOpen: () => void }) {
+  // Le ponton en 3D se pose sur le dessin 2D, qui reste si le modèle manque.
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const ponton = useRef<Ponton | null>(null)
+  const [pret, setPret] = useState(false)
+  useEffect(() => {
+    if (!troisPossible()) return
+    let fini = false
+    void import('../trois/ponton').then(async (m) => {
+      const p = await m.monterPonton(canvas.current!, state)
+      if (fini) return p.detruire()
+      ponton.current = p
+      setPret(true)
+    }).catch((e) => console.warn('ponton en 3D impossible', e))
+    return () => {
+      fini = true
+      ponton.current?.detruire()
+      ponton.current = null
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  useEffect(() => ponton.current?.regler(state), [state, pret])
+  const C = CADRE_PONTON
   return (
     <button
       type="button"
-      className={`adventure-dock dock-${state}`}
+      className={`adventure-dock dock-${state} ${pret ? 'relief' : ''}`}
       onClick={onOpen}
       aria-label="L'aventure : monter dans le bateau d'Ondine"
     >
@@ -235,6 +259,7 @@ export function AdventureDock({ state, onOpen }: { state: DockState; onOpen: () 
           <path d="M48 2 L51 9 L48 16 L45 9 Z" fill="#E04B4B" />
         </g>
       </svg>
+      <canvas ref={canvas} className="dock-3d" style={{ left: C.x + 8, top: C.y, width: C.l, height: C.h }} aria-hidden="true" />
       {state === 'courrier' && (
         <span className="dock-mail">
           <svg viewBox="0 0 36 26" width="26" height="19" aria-hidden="true">

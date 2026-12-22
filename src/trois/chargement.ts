@@ -11,7 +11,7 @@ const glbs = new Map<string, Promise<ArrayBuffer>>()
 const fiches = new Map<string, Promise<Fiche>>()
 const images = new Map<string, Promise<Texture>>()
 
-const lire = async (f: string, base = BASE): Promise<Response> => {
+export const lire = async (f: string, base = BASE): Promise<Response> => {
   const r = await fetch(base + f)
   if (!r.ok) throw new Error(`${f} : ${r.status}`)
   return r
@@ -41,7 +41,7 @@ export const image = (nom: string, base = BASE): Promise<Texture> =>
   })
 
 /** Un compagnon dans sa couleur. Chaque appel rend un personnage neuf (deux Plume peuvent être à l'écran). */
-export async function chargerCompagnon(id: CompanionId, couleur: string): Promise<Personnage> {
+export async function chargerCompagnon(id: CompanionId | 'ondine', couleur: string): Promise<Personnage> {
   const [glb, fiche, tex] = await Promise.all([
     garde(glbs, id, async () => (await lire(`${id}.glb`)).arrayBuffer()),
     garde(fiches, id, async () => (await (await lire(`${id}.json`)).json()) as Fiche),
