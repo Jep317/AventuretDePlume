@@ -3833,6 +3833,48 @@ ou vraie bouche, sept émotions, « Il parle », « De près », « Avec le corp
 - La COLÈRE ne se lit pas avec les sourcils seuls (descendus de plus de 2 cm, ils s'enfoncent dans la tête) : il faut le regard coupé en biais. `paupiere=dict(fronce=(nez, tempe))` ajoute une paupière au bord en biais, basse vers le nez, rangée au-dessus de l'œil ; expression `fronce=0..1`, `Personnage.fronce()`. Avec un peu de `rieurs` (0,3) l'œil se plisse.
 - Les sourcils en arc de Plume penchent à l'envers de ceux de Barnabé : vérifier le signe de `penché` en image pour chaque personnage (dans le jeu, la colère de Plume a l'air inquiète et sa tristesse fâchée).
 - Deux fabrications en même temps avec le serveur de pages ouvert : la page se recharge au milieu des photos. Photographier l'une après l'autre.
+- Six autres visages (castors, loutres, Rosalie ; essai du 22/12) : `atelier/fabrique/visage.py`, `expressions_museau(p, B, joue, …)`, donne à tout museau à vraie bouche les huit expressions communes ; un personnage ne règle que ses écarts (`e` ampleur, `sourcils`, `rieurs`, `oh`, `leve`). Page de comparaison : `PAGE=visages-avant-apres npx vite build`.
+- LE SIGNE DES SOURCILS : sur les museaux, un `penché` positif BAISSE le bout intérieur. « triste » a donc l'air fâché et « fache » l'air triste. `sourcils=-1` le remet à l'endroit. Toujours le vérifier en image.
+- Les sourcils sont une pièce à part (`sourcils`) : fondus dans la tête, ils tirent la peau en franges.
+- Dents de castor : deux incisives dans une pièce `dents` attachée à la TÊTE (pas à la mâchoire), pointues à 0,75.
+- Une retouche de joue ne doit pas bouger l'œil ni les paupières, sinon du blanc sort sous la paupière du bas : atelier.py met ces retouches à zéro sur les coques.
+- Paupière : `enrobe` (angle dont elle entoure l'œil) et `recule` (où se range la paupière fâchée) évitent les éclats blancs près du nez.
+- Garder des dents du bas même cachées (`bas=0.004`) : sans elles, la peau se déchire aux coins de la bouche de Rosalie.
+- 22/12, 19 h 30 : ces six visages sont ceux du jeu (`decrire()` les fabrique sous les vrais noms ; `essai=True` garde les modèles `<id>vrai`). Changer un visage demande aussi de refaire son portrait du plan de la nuit : `PAGE=portraits npx vite build`, puis `node outils/portraits.cjs <noms>`.
+
+
+### Les visages des sept mascottes, de Margot, d'Hector et du Capitaine (22/12, « Oui, tous »)
+
+Les dix visages refaits sont ceux de l'aventure (`decrire(vrai=True)` par défaut ; `vrai=False` : l'ancien visage). La
+page avant / après et les modèles d'essai `<nom>vrai` ne sont plus dans le dépôt (commit e4b77dbc si l'on en a besoin).
+
+- **Commun** : `personnages/regards.py`. `regards(p, …)` donne les yeux et les sourcils des huit expressions, chacun
+  ajoute sa bouche ; `bec_vrai` fait un bec dur qui s'ouvre sur une langue. `mascotte.bouche_vraie` fait la bouche des
+  mascottes à museau. `bouche.py` n'est pas touché.
+- **Joie** : petite bouche, coins peu écartés, yeux rieurs. Pas de dents (sauf celles de Caramel) : à cette taille elles
+  laissent un liseré pâle quand la bouche est fermée.
+- **Sens des sourcils** : les sourcils en arc (mascottes, Plume, Margot, Hector) penchent à l'envers de ceux de Barnabé.
+  Ici `penché > 0` descend le bout intérieur, donc fâche. Dans les modèles d'avant, la colère avait l'air inquiète et la
+  tristesse fâchée. À vérifier en image pour chaque nouveau personnage.
+- **Taches noires au coin des lèvres** : l'intérieur de la bouche se dépliait par-dessus les lèvres dans l'image peinte.
+  Dépliage à 50 pour ces bouches (`depliage`), et `atelier.py` en tient compte aussi pour les lots assemblés (rien ne
+  change à partir de 66). `outils/superpositions.py <nom>` compte les triangles qui se recouvrent : 0 attendu au visage.
+- **Petites pièces près de la bouche** (narines en bosse, truffe) : fondues, elles prennent les taches de la bouche.
+  Les peindre, ou en faire un morceau à part.
+- **Bec** : le bas du bec doit dépasser du masque du visage, sinon il s'ouvre sans se voir (Rubis) ; long et fin pour un
+  long bec, sinon il fait un bavoir (Hector).
+- **Barbe du vestiaire** : son milieu suit maintenant le menton quand le personnage a une vraie bouche.
+
+**Contrôles** : les dix passent tous leurs essais de mouvement et de visage. Lunettes, masque, tuba et écharpe regardés
+sur cinq mascottes, la barbe sur trois. Pas regardés : monocle, lunettes en cœur, étoile, lune et de nuit ; un vrai
+téléphone. Rejoués avec les nouveaux visages : arrivée, tournée avec Roussette et sa barbe, théâtre, nuit de tempête (voie B).
+
+**Après avoir refait un visage** : `outils/mascottes.ts` ; la barbe de chaque mascotte à museau (`fabriquer.py vestiaire
+beard <nom>`, puis `outils/vestiaire.ts apercus/prologue <nom>` ; liste `RETAILLES` de `src/vestiaire.ts`) ; les portraits
+(`outils/portraits.cjs`). La barbe touche un peu le buste dans certains mouvements, comme celle de Plume.
+
+**Reste** : les mascottes du jeu des exercices (`public/trois`) ont leurs propres modèles (158bvb 8c0f1db, avec leurs
+teintes) et gardent l'ancien visage.
 
 ### Aucun arbre dans un autre (22/12, « collision des arbres »)
 - CAUSE : les forêts sont semées au hasard, sorte par sorte (`semer`, puis `varier`), sans regarder les voisins ; passer aux arbres noueux, plus larges, l'a rendu visible partout (de 59 à 218 paires d'arbres croisés par décor, 670 à la luge).

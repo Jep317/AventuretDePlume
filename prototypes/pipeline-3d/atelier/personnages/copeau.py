@@ -3,7 +3,7 @@
 from personnages.castor import castor
 
 
-def decrire():
-    return castor('copeau', 'Copeau', k=0.9, porte=('bonnet',), parole=0.9,
+def decrire(vrai=True, essai=False):
+    return castor('copeau', 'Copeau', k=0.9, porte=('bonnet',), vrai=vrai, essai=essai, parole=0.9,
                   couleurs=dict(fur='#5E3C24', furDark='#432815', habit='#4E8A5E', habitDeep='#3A6B47', motif='#EFE3C8'),
                   tenue=dict(genre='pull'))

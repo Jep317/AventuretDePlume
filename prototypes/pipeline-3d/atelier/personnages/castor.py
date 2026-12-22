@@ -14,9 +14,11 @@ import numpy as np
 
 from fabrique.base import SIDES, C, Cy, E, Ry, V, Xl, Yu, Zf, ellipse, euler, piqure, poil_sur, trame_sur, tricot_sur, unit
 from fabrique.ouvrage import Personnage
+from fabrique.visage import expressions_museau
 
 
-def castor(ident, nom, *, couleurs, tenue, porte=(), k=0.9, parole=1.0):
+def castor(ident, nom, *, couleurs, tenue, porte=(), k=0.9, parole=1.0, vrai=True, essai=False):
+    """vrai : une vraie bouche (fabrique/bouche.py) au lieu du trait peint ; avec essai, le modèle s'appelle <ident>vrai."""
     def v(x, y, z):
         return V(x, y, z) * k
 
@@ -27,7 +29,7 @@ def castor(ident, nom, *, couleurs, tenue, porte=(), k=0.9, parole=1.0):
     MAIN = dict(xs=[km * -0.031, 0, km * 0.031], y=km * 0.072, len=[km * 0.032, km * 0.028], r=km * 0.0135, open=[0.1, 0.08], closed=[1.0, 1.15], splay=0.2,
                 thumb=dict(x=km * 0.042, y=km * 0.022, z=km * 0.005, len=km * 0.031))
 
-    p = Personnage(ident, nom)
+    p = Personnage(ident + ('vrai' if essai else ''), nom)
     base = dict(fur='#7A4B2A', furDark='#553219', ventre='#C49A6C', museau='#B88B62', nose='#231915', patte='#3B2A22', griffe='#BDB0A0',
                 queue='#45372F', queueClair='#6A584C', dent='#E9962F', dentClair='#F6C46A', pink='#D9907A', ink='#2D2330',
                 eye='#FFFDF6', iris='#3A2414', irisLight='#6A4426', pupil='#0E0805', bouche='#6A2E2A',
@@ -280,10 +282,10 @@ def castor(ident, nom, *, couleurs, tenue, porte=(), k=0.9, parole=1.0):
         q = P - NECK
         devant = q[:, 2] > BOUT - r(0.07)
         trait = np.zeros(len(P), bool)
-        for s in (1, -1):                       # le sourire : deux arcs larges de part et d'autre des dents
+        for s in (1, -1) if not vrai else ():   # le sourire : deux arcs larges de part et d'autre des dents
             dx, dy = q[:, 0] - s * r(0.03), q[:, 1] - r(0.074)
             trait |= (dy < r(0.004)) & (np.abs(np.hypot(dx, dy) - r(0.024)) < r(0.0034)) & (np.abs(q[:, 0]) > r(0.016))
-        trait |= (np.abs(q[:, 0]) < r(0.003)) & (q[:, 1] > r(0.08)) & (q[:, 1] < r(0.095))
+        trait |= (np.abs(q[:, 0]) < r(0.003)) & (q[:, 1] > r(0.06 if vrai else 0.08)) & (q[:, 1] < r(0.095))
         col = fourrure(P, col, axe=V(0, 0.2, -1.0), force=0.14)
         for s in (1, -1):
             for (x, y) in [(0.035, 0.1), (0.05, 0.092), (0.042, 0.082), (0.06, 0.1)]:
@@ -312,17 +314,31 @@ def castor(ident, nom, *, couleurs, tenue, porte=(), k=0.9, parole=1.0):
     for s in (1, -1):
         p.forme(E('babine' + ('L' if s > 0 else 'R'), 'head', NECK + v(s * 0.042, 0.078, 0.185), v(0.045, 0.034, 0.036), paint=paint_muzzle), T_)
     p.forme(E('truffe', 'head', NECK + TRUFFE, TRUFFER, paint=truffe), T_)
-    # les deux grandes dents, sous la truffe, devant la mâchoire
-    p.forme(E('dents', 'head', NECK + v(0, 0.04, 0.203), v(0.024, 0.03, 0.01), paint=dents), T_)
-    p.machoire(NECK + v(0, 0.045, 0.08), NECK + v(0, 0.035, 0.19), 0.3,
-               [E('machoire', 'jaw', NECK + v(0, 0.036, 0.135), v(0.054, 0.022, 0.055), paint=paint_muzzle, proxy='corps', partie='head')])
+    if vrai:
+        # Les deux grandes dents sont un morceau à part, planté dans la lèvre du haut : elles ne bougent pas quand la
+        # bouche s'ouvre ou s'étire, la lèvre du bas passe derrière. Pas d'autres dents.
+        p.forme(E('machoire', 'head', NECK + v(0, 0.036, 0.135), v(0.054, 0.022, 0.055), paint=paint_muzzle), T_)
+        B = p.bouche(['tete', 'museau', 'babineL', 'babineR', 'machoire'], NECK + v(0, 0.045, 0.08), NECK + v(0, 0.054, 0.206), largeur=r(0.072), ouverture=0.42, parle=0.3,
+                     courbe=0.16, profondeur=r(0.055), retrait=r(0.008), arrondi=0.003, pointu=0.75, pas=0.002, tris=14000, langue=dict(large=0.6, recul=r(0.02), hauteur=r(0.014)),
+                     couleurs=dict(bouche=np.asarray(K['bouche']) * 0.8, levre=np.array([0.24, 0.14, 0.1])))
+        p.morceau('dents', tris=700, planche=1, lisse=True)
+        p.morceaux['dents']['voxel'] = 0.0016
+        p.morceau('sourcils', tris=700, planche=1, plusieurs=True)      # à part : fondus dans la tête, ils la tirent en franges quand ils bougent
+        p.morceaux['sourcils']['voxel'] = 0.0025
+        for s in (1, -1):
+            p.forme(C('dent' + ('L' if s > 0 else 'R'), 'head', NECK + v(s * 0.0112, 0.062, 0.2055), NECK + v(s * 0.0108, 0.029, 0.2065), r(0.0118), r(0.0112), plat=0.6, face=Zf, paint=dents), 'dents')
+    else:
+        # les deux grandes dents, sous la truffe, devant la mâchoire
+        p.forme(E('dents', 'head', NECK + v(0, 0.04, 0.203), v(0.024, 0.03, 0.01), paint=dents), T_)
+        p.machoire(NECK + v(0, 0.045, 0.08), NECK + v(0, 0.035, 0.19), 0.3,
+                   [E('machoire', 'jaw', NECK + v(0, 0.036, 0.135), v(0.054, 0.022, 0.055), paint=paint_muzzle, proxy='corps', partie='head')])
     yeux = {}
     for cote, s in SIDES:
-        bc = NECK + v(s * 0.072, 0.235, 0.118)
+        bc = NECK + v(s * 0.072, 0.235, 0.106 if vrai else 0.118)
         BR = Ry(s * 0.34) @ euler(0, 0, -s * 0.2)                    # le bout intérieur plus haut : un air gentil
         p.os('brow' + cote, bc - BR @ v(0, 0, 0.022), bc + BR @ v(0, 0, 0.016), 'head')
         for j, (rx, ry, rz, x, y, z) in enumerate([(0.022, 0.01, 0.012, -s * 0.014, 0, 0.002), (0.019, 0.009, 0.011, s * 0.014, 0.001, -0.002)]):
-            p.forme(E(f'sourcil{j}{cote}', 'brow' + cote, bc + BR @ v(x, y, z), v(rx, ry, rz), R=BR, couleur=K['furDark'], sig=0.003), T_)
+            p.forme(E(f'sourcil{j}{cote}', 'brow' + cote, bc + BR @ v(x, y, z), v(rx, ry, rz * (2 if vrai else 1)), R=BR, couleur=K['furDark'], sig=0.003), 'sourcils' if vrai else T_)
         # Les oreilles : petites et rondes, plantées haut sur les côtés.
         ec, er, ER = NECK + v(s * 0.145, 0.24, -0.02), v(0.04, 0.038, 0.018), euler(0, s * 0.3, -s * 0.75)
         p.os('ear' + cote, ec - ER @ v(0, 0.03, 0), ec + ER @ v(0, 0.04, 0), 'head')
@@ -334,9 +350,10 @@ def castor(ident, nom, *, couleurs, tenue, porte=(), k=0.9, parole=1.0):
         EYE_R = euler(-0.04, s * 0.33, 0)
         o = p.oeil(cote, s, OEIL[s], EYE_R, (HEADC, HEADR), rayon=r(0.044), visible=r(0.036), iris=(r(0.019), r(-0.002)),
                    couleurs=dict(blanc=K['eye'], iris=K['iris'], irisClair=K['irisLight'], pupille=K['pupil']),
-                   paupiere=dict(couleur=K['fur'], repos=r(0.04), ferme=r(0.043)))
+                   paupiere=dict(couleur=K['fur'], repos=r(0.04), ferme=r(0.043),
+                                 **(dict(bas=r(0.052), creux=0.5, couleurBas=K['fur'], bordBas=(np.asarray(K['furDark']), r(0.004)), fronce=(-0.1, 0.75), enrobe=1.9, recule=0.3) if vrai else {})))
         yeux.update({'sommet' + cote: o['Cc'] + o['RHO'] * 1.03 * EYE_R[:, 2], 'regard' + cote: EYE_R[:, 2], 'haut' + cote: EYE_R[:, 1], 'rayon' + cote: r(0.036)})
-    p.sourcils(haut=r(0.012), penche=0.35)
+    p.sourcils(haut=r(0.012), penche=0.5 if vrai else 0.35)
 
     # Les moustaches : de fins traits sombres, assemblés (trop fins pour la fusion).
     p.morceau('moustaches', tris=600, mode='assemble', planche=1, lisse=False, plusieurs=True)
@@ -383,15 +400,18 @@ def castor(ident, nom, *, couleurs, tenue, porte=(), k=0.9, parole=1.0):
         p.forme(E('pompon', 'head', BC + BRt @ v(0, 0.085, 0), v(0.03, 0.028, 0.03), couleur=K['motif']), 'bonnet')
 
     # Les retouches de forme et les expressions ---------------------------------------------------
-    coin = lambda s: NECK + v(s * 0.05, 0.072, BOUT / k - 0.04)
-    p.retouche('sourire', [(coin(s), r(0.032), v(s * 0.004, 0.013, 0)) for s in (1, -1)])
-    p.retouche('moue', [(coin(s), r(0.03), v(-s * 0.002, -0.009, 0)) for s in (1, -1)])
-    p.expression('neutre', retouches=dict(sourire=0.6))
-    p.expression('content', retouches=dict(sourire=1.0), sourcils=(0.5, 0.0), paupieres=0.1)
-    p.expression('surpris', sourcils=(1.0, 0.0), paupieres=-0.5, machoire=0.55)
-    p.expression('triste', retouches=dict(moue=1.0), sourcils=(0.3, 0.8), paupieres=0.25)
-    p.expression('fache', retouches=dict(moue=0.5), sourcils=(-0.7, -0.9), paupieres=0.15)
-    p.expression('endormi', sourcils=(-0.3, 0.2), paupieres=0.85)
+    if vrai:
+        expressions_museau(p, B, lambda s: NECK + v(s * 0.115, 0.1, 0.115), e=0.72 * k, sourcils=-1, rieurs=1.1, oh=1.35, repos=0.4, leve=0.4)
+    else:
+        coin = lambda s: NECK + v(s * 0.05, 0.072, BOUT / k - 0.04)
+        p.retouche('sourire', [(coin(s), r(0.032), v(s * 0.004, 0.013, 0)) for s in (1, -1)])
+        p.retouche('moue', [(coin(s), r(0.03), v(-s * 0.002, -0.009, 0)) for s in (1, -1)])
+        p.expression('neutre', retouches=dict(sourire=0.6))
+        p.expression('content', retouches=dict(sourire=1.0), sourcils=(0.5, 0.0), paupieres=0.1)
+        p.expression('surpris', sourcils=(1.0, 0.0), paupieres=-0.5, machoire=0.55)
+        p.expression('triste', retouches=dict(moue=1.0), sourcils=(0.3, 0.8), paupieres=0.25)
+        p.expression('fache', retouches=dict(moue=0.5), sourcils=(-0.7, -0.9), paupieres=0.15)
+        p.expression('endormi', sourcils=(-0.3, 0.2), paupieres=0.85)
 
     # Où poser des pièces, jusqu'où tournent les articulations -------------------------------------
     p.ancre('tete', 'head', centre=HEADC, rayons=HEADR, evite=['tete', 'oreilleL', 'oreilleR'])
