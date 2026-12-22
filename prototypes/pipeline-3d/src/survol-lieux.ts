@@ -68,7 +68,7 @@ export function surIle(d: Pick<DecorPose, 'en' | 'lacet'>, [x, z]: P2): P2 {
 }
 
 /** Ce qu'un décor peint au fond (ciel, lointain, morceaux de terrain que l'île a déjà) ou qui ne se voit pas d'en haut. */
-const TOILE = /^(quai_nuage|quai_mer|quai_mouette_loin|quai_voilier|ile_reliefs|village_fond|rue_gare_pre|riviere_village|train_village|hutte_lointain|hutte_rive|place_papillon|hutte_libellule|nature_goutte|berge_poisson|berge_grenouille|.*_aile.*|.*_elytre.*|train_(mouton|journaux|mirabelles|miroirs|reves|rivets|volet))$/
+const TOILE = /^(quai_nuage|quai_mer|quai_mouette_loin|quai_voilier|quai_route|ile_reliefs|village_fond|rue_gare_pre|riviere_village|train_village|hutte_lointain|hutte_rive|place_papillon|hutte_libellule|nature_goutte|berge_poisson|berge_grenouille|.*_aile.*|.*_elytre.*|train_(mouton|journaux|mirabelles|miroirs|reves|rivets|volet))$/
 /** Ce que le décor montre au loin et qui est, sur l'île, un autre lieu : la carte compare (src/survol-raccords.ts), elle ne le pose pas. */
 export const AU_LOIN = /^(halte_lanterne|quai_phare|quai_ilot|halte_observatoire|halte_alpage|murmures_ile)$/
 /** Un objet du décor que la carte pose pour de vrai : ni la toile de fond, ni un modèle garé hors du lieu pour être copié. */
