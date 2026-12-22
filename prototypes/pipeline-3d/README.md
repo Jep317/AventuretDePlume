@@ -2921,3 +2921,70 @@ doigt). Propre à la rue : glisser un mot dans une boîte, le cœur collé, le c
 Lucien « à sa fenêtre » était DANS sa maison, invisible ; il est sur son seuil. Le plus cher : la mise en scène dans la
 page (cadrer une personne sans que Plume la cache : la caméra se met du côté où Plume n'est pas), pas les outils.
 Régler l'outil au banc d'abord, puis une seule fois la mise en scène en 3D.
+
+### S'envoler pour se déplacer : l'envolée commune (22/12, « Plume, elle vole, elle peut accélérer, c'est plus marrant »)
+
+- *Généralisé* (`src/envolee.ts`) : `Envolee` tient le même contrat que `Sautiller` (`a(t)`), donc une page change une ligne :
+  `enRoute(points, perso, vie, { vole })` au lieu de `new Sautiller(…)`, et `t += avance(s, dt)`. Quatre manières : voleter
+  (zigzag), filer (fonce, freine, deux rebonds), planer, vrille ; jamais deux fois de suite la même. Toucher l'image pendant
+  le vol donne un coup d'ailes (jusqu'à trois fois plus vite). `#maniere=sauts` ou `#maniere=vrille` force, pour comparer.
+- *La place* (`place`) : elle lit les vrais solides du lieu ; elle passe par-dessus une chose basse (fontaine, banc : 1,15 m au
+  plus), replie ses ailes là où c'est étroit, et garde les petits sauts si le chemin est court (moins d'1 m) ou trop serré. `window.genes` dit ce qui l'a empêchée.
+- *Le corps* est posé par `vivre()` d'après `Vivant.vol` (effacé à chaque image : un trajet coupé ne laisse rien).
+- *Équipement* (`src/equipement-vol.ts`) : `equiper(perso, vie, 'ailes' | 'fusee')`, accroché à l'ancre « dos » que toutes les
+  fiches ont : aucun modèle à refabriquer. Banc : `vol.html` (Plume, Firmin en fusée, Mila en ailes) ; pas dans l'histoire.
+- *Propre aux scènes* : dedans (poste, grottes, grenier, hutte) et pour TRAVERSER la rivière, Plume ne vole pas : sinon le pont
+  à réparer n'a plus de sens. Elle le dit en découvrant le pont : « Ma sacoche est trop
+  lourde pour voler au-dessus de l’eau. »
+- *Leçon* : juger la place par les boîtes alignées sur le monde bloquait presque tout (maisons de biais) ; chaque morceau se
+  juge dans son propre repère, comme `contourner`.
+
+**Les arbres noueux partout, et Pépin dans la forêt (22 décembre, matin)**. Jérémie : « Les arbres sont les noueux
+partout », « Pépin très bien ».
+- *Arbres* : ce que la réunion avait laissé : la forêt des Murmures, l'alpage et l'observatoire répétaient un seul arbre
+  (il manquait `varier` après la copie) ; le grand arbre des Murmures ; les jeunes arbres (`jeunesArbres`, appelé par
+  `arbrisseaux`) ; les forêts lointaines (`bosquet`) ; le tilleul de la rue. Un nouveau modèle d'arbre s'ajoute à
+  `REMPLACES` (src/arbres.ts), une nouvelle forêt appelle `varier(copie)`.
+- *Les arbres peints dans un autre objet* (lointain du village, collines de l'île, moulin, boulangerie) : l'atelier n'en
+  dessine plus, la page les plante (`PLANTES`, src/arbres.ts : objet → places et hauteurs).
+- *Le tilleul* : l'atelier garde ce que le jeu utilise (banc, branche basse, fourche de la lettre), la page fait le tronc
+  et le feuillage. À refaire ainsi pour tout arbre qui porte quelque chose.
+- *Piège* : un noueux est bien plus large que l'ancien arbre rond de même hauteur : derrière une maison, sa couronne
+  traverse le toit. Le reculer ou le rapetisser (place, l'arbre derrière la maison du port).
+- *Pépin* : flûte, boule, un œil, puis il bondit en boule dans la bouche noire du tronc (un disque : il y disparaît, rien
+  à creuser). Rien ne pousse devant la bouche (`courPepin`, murmures-monde.ts).
+
+
+#### Choix de Jérémie sur la journée là-haut (22/12 matin)
+- Le retour à la poste attend la pomme de Lucie : tant qu'elle est dans la sacoche, Plume le dit (MO16a à l'alpage, MO16b ailleurs : « Je retourne à l'alpage, pour Chevrette »), et la relance redit cette consigne. Sans pomme, rien ne change.
+- Le sentier de crête alpage ↔ observatoire est gardé.
+- Les bêtes de Gisèle sont des brebis (longue-vue de la halte et nouvelles de Margot corrigées ; l'id de connaissance `chevres.a-l-abri` est gardé pour ne pas casser les parties). Les pages qui embarquent le moteur seront reconstruites à la réunion dans ★.
+- Piège du robot : la caméra glisse encore vers la vue large quand il cherche une sortie ; il attend maintenant jusqu'à 4 s qu'elle entre dans l'image avant de conclure.
+
+### La descente en luge (22/12, Jérémie : « on tente la luge », « ça doit être joli aussi à faire »)
+
+Le retour de Là-haut (moment `retour-de-la-montagne`) se joue en luge : `montagne-luge.html` (`src/montagne-luge.ts`), lieu
+piloté par `montagne.html`. Seule : `#jour` pour le jour (sinon le soir), `#pause` et `window.luge` pour les captures.
+
+- **Trois fichiers** : `luge-course.ts` (couloirs, bosses, sauts : sans dessin, donc testé : `npx vitest run --root .
+  src/luge-course.test.ts` depuis ce dossier) ; `luge-relief.ts` (la piste qui serpente, la neige qui finit au ruisseau, le
+  village et la mer) ; `luge-monde.ts` (ciel de jour et de soir, forêts, bosses, traces, poudre). L'objet : `atelier/objets/luge.py`.
+- **Le jeu** : la moitié gauche ou droite de l'écran (ou les flèches du clavier) déplace d'un couloir. Chaque rangée laisse un
+  passage. Une bosse fait sauter et rire, jamais perdre. Devant la première, le temps s'étire jusqu'au premier toucher (4 s
+  au plus) ; trois bosses sans rien toucher : la consigne est redite. Les deux flèches sont pareilles : rien ne désigne le bon côté.
+- *Leçons* : un personnage assis sur un objet qui bouge reste dans le monde et reçoit la même position et la même rotation que
+  l'objet (son squelette ne compte pas l'orientation d'un parent) ; une mer sans brume (`fog: false`) garde une ligne d'horizon
+  nette au couchant ; une page pilotée peut remplacer le lieu sans que le moteur ait changé de lieu (`versLaLuge`).
+- *Propre à la scène* : le ciel du soir en dégradé et étoiles, les sapins de neige. À rendre communs s'ils resservent.
+
+### Traverser sur le dos de Firmin (22/12, demande de Jérémie : « ça doit être joli aussi à faire »)
+- `src/dos-firmin.ts` (propre à la rive du pont) : le trajet (un arc en aval du pont, dans les deux sens), le plongeon pour
+  rire, la caméra qui suit, et l'eau (sillage, ronds, gerbe, bulles, reflets, arc-en-ciel, nénuphar sur la tête). La page
+  (`pont.ts`, « Traverser sur le dos de Firmin ») dit quand et fait parler (`PAROLES_FIRMIN`, histoire/pont.ts, proposées).
+- Seulement si `voisins.reconcilies` ; au carrefour et au bout du pont, on touche Firmin ou le bouton écrit. Rien n'est jugé
+  et le moteur n'en sait rien : on revient sur l'une des deux rives, déjà ouvertes par le pont.
+- Essai direct : `pont.html#firmin` (la partie est menée par le moteur jusqu'à la réconciliation). Robot :
+  `jouer-pont.cjs --voie F` ; les autres voies vérifient que Firmin ne propose rien avant la réconciliation.
+- Leçons : un nageur est presque tout sous l'eau, il faut le lever (0,17 m) pour qu'on voie le dos où l'on s'assoit ; pour
+  suivre une course en gardant le beau fond, l'œil reste en aval et un peu devant, et ne dépasse pas les berges ; les boutons
+  écrits se rangent côte à côte (`width: max-content`), sinon ils cachent la scène sur un téléphone couché.

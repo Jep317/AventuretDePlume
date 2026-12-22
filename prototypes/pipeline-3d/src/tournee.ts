@@ -58,7 +58,8 @@ import { octets, rendu } from './rendu'
 import { detailsDuSol } from './sol-village'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
-import { Sautiller, tourner, VIF, Vivant, vivre } from './vie'
+import { avance, enRoute, type Trajet } from './envolee'
+import { tourner, Vivant, vivre } from './vie'
 import { monterVie, type VieDuVillage } from './place-vie'
 import { Masque } from './masque'
 import { farcesOuvertes, lireFarces, monterFarces, UTILES, type Farces } from './farces'
@@ -335,7 +336,7 @@ const voix = new Voix({
 })
 
 // ─── Plume : elle vit, elle sautille ─────────────────────────────────────────
-let trajet: { s: Sautiller; t: number; tenir: () => void } | null = null
+let trajet: { s: Trajet; t: number; tenir: () => void } | null = null
 let lacet = 0
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
 // Plume contourne ce qui est solide dans les lieux visibles (navigation.ts, contourner : règle des traversées du 22/12).
@@ -345,7 +346,7 @@ const obstacles = () => [...decors.values()].filter((x) => x.groupe.visible).fla
   if (!l) solidesDe.set(x, (l = solidesSous([...x.T.meubles.values()].map((o) => o.racine))))
   return l
 })
-const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: new Sautiller(contourner(points, obstacles()), VIF, 0.03), t: 0, tenir } })
+const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: enRoute(contourner(points, obstacles()), plume, viePlume, { vole: !decor?.interieur }), t: 0, tenir } })
 function poserPlume(p: Vector3, l: number): void {
   plume.racine.position.copy(p)
   lacet = l
@@ -808,7 +809,7 @@ async function partir(n: number, t: Touchable): Promise<void> {
   const chemin = depart(t, plume.racine.position, d.interieur ? 0.36 : 0.45)
   const s = sautiller(chemin)
   // Le noir vient quand Plume est presque à la sortie (au plus 3 s de sauts : le reste se fait dans le noir).
-  const duree = new Sautiller(chemin, VIF, 0.03).duree
+  const duree = trajet!.s.duree
   await attendre(Math.max(0, Math.min(duree - 0.5, 3)))
   encore(n)
   await fondu(1)
@@ -1530,7 +1531,7 @@ function image(dt: number): void {
   viePlume.image(dt)
   let accroupi = 0
   if (trajet) {
-    trajet.t += dt
+    trajet.t += avance(trajet.s, dt)
     const a = trajet.s.a(trajet.t)
     plume.racine.position.copy(a.pos)
     accroupi = a.accroupi

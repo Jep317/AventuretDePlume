@@ -1490,7 +1490,7 @@
  },
  {
   "qui": "margot",
-  "texte": "Là-haut, les chèvres sont à l’abri, parce que quelqu’un les a rentrées ! Gisèle dit merci !",
+  "texte": "Là-haut, les brebis sont à l’abri, parce que quelqu’un les a rentrées ! Gisèle dit merci !",
   "emotion": {
    "nom": "joie",
    "force": 2
@@ -1500,7 +1500,7 @@
  },
  {
   "qui": "margot",
-  "texte": "Là-haut, Chevrette s’est échappée, parce que personne n’est monté rentrer les chèvres ! On la voit sauter sur les rochers !",
+  "texte": "Là-haut, Chevrette s’est échappée, parce que personne n’est monté rentrer les brebis ! On la voit sauter sur les rochers !",
   "emotion": {
    "nom": "inquietude",
    "force": 2,
@@ -1998,6 +1998,28 @@
   "cfg": 0.52
  },
  {
+  "qui": "plume",
+  "texte": "Attends ! J’ai encore la pomme de Lucie. Je la pose sur la pierre plate, pour Chevrette.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "se souvient"
+  },
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "plume",
+  "texte": "Attends ! J’ai encore la pomme de Lucie. Je retourne à l’alpage, pour Chevrette.",
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "se souvient"
+  },
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
   "qui": "barnabe",
   "texte": "Hmpf. Montre-moi ce que tu as trouvé là-haut. On le met au tableau.",
   "emotion": {
@@ -2169,6 +2191,176 @@
    "nuance": "gronde pour rire"
   },
   "exag": 0.63,
+  "cfg": 0.54
+ },
+ {
+  "qui": "margot",
+  "texte": "Là-haut, les chèvres sont à l’abri, parce que quelqu’un les a rentrées ! Gisèle dit merci !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "margot",
+  "texte": "Là-haut, Chevrette s’est échappée, parce que personne n’est monté rentrer les chèvres ! On la voit sauter sur les rochers !",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "bavarde, exagère"
+  },
+  "exag": 0.69,
+  "cfg": 0.57
+ },
+ {
+  "qui": "augustin",
+  "texte": "Mes cinq enfants ont écrit leur nom sur les planches.",
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "papa fier"
+  },
+  "exag": 0.61,
+  "cfg": 0.55
+ },
+ {
+  "qui": "augustin",
+  "texte": "Je dois rester sur la poutre pour clouer. Tu m’apportes les planches ? La notice dit dans quel ordre.",
+  "emotion": {
+   "nom": "determination",
+   "force": 1,
+   "nuance": ""
+  },
+  "exag": 0.56,
+  "cfg": 0.55
+ },
+ {
+  "qui": "plume",
+  "texte": "Une luge ! On redescend au village ?",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "plume",
+  "texte": "Touche à gauche ou à droite pour éviter les bosses.",
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  },
+  "exag": 0.71,
+  "cfg": 0.52
+ },
+ {
+  "qui": "firmin",
+  "texte": "Hé, Plume ! Monte sur mon dos, je fais le bateau !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "plume",
+  "texte": "Tu ne plonges pas, hein ?",
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  },
+  "exag": 0.64,
+  "cfg": 0.54
+ },
+ {
+  "qui": "firmin",
+  "texte": "Moi ? Jamais !",
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "firmin",
+  "texte": "Encore un tour ? Accroche-toi !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "firmin",
+  "texte": "Oh ! Un poisson !",
+  "emotion": {
+   "nom": "malice",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "plume",
+  "texte": "Firmin ? Où es-tu ?",
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "firmin",
+  "texte": "Coucou ! C’était pour rire !",
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  },
+  "exag": 0.95,
+  "cfg": 0.5
+ },
+ {
+  "qui": "plume",
+  "texte": "Je suis toute mouillée !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "elle rit"
+  },
+  "exag": 0.83,
+  "cfg": 0.48
+ },
+ {
+  "qui": "firmin",
+  "texte": "Terminus ! Tout le monde descend !",
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
+  "qui": "plume",
+  "texte": "Firmin nage là, tout près. Il veut bien me porter !",
+  "emotion": null
+ },
+ {
+  "qui": "plume",
+  "texte": "Ma sacoche est trop lourde pour voler au-dessus de l’eau.",
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "déçue"
+  },
+  "exag": 0.64,
   "cfg": 0.54
  }
 ]

@@ -19,7 +19,8 @@ import { Personnage } from './personnage'
 import { PILOTEE, piloter, type Scene } from './pilote'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
-import { Sautiller, VIF, Vivant, vivre } from './vie'
+import { avance, enRoute, type Trajet } from './envolee'
+import { Vivant, vivre } from './vie'
 
 export const VITE = new URLSearchParams(location.hash.slice(1)).has('vite') ? 6 : 1
 export type Place = [number, number, number]
@@ -68,7 +69,7 @@ export class LieuPilote {
   lacet = 0
   pret = false
   private attentes: { fin: number; tenir: () => void }[] = []
-  private trajet: { s: Sautiller; t: number; tenir: () => void } | null = null
+  private trajet: { s: Trajet; t: number; tenir: () => void } | null = null
   private touche: ((t: Touchable) => void) | null = null
   private ouvertsIci: Touchable[] = []
   private readonly lecture: Lecture
@@ -103,7 +104,7 @@ export class LieuPilote {
   // ─── Marcher ───
   sautiller(pts: Vector3[], pas = 0.4): Promise<void> {
     const j = jalonner([this.plume.racine.position.clone(), ...pts], pas).map((p) => p.setY(this.o.sol(p.x, p.z)))
-    return new Promise((tenir) => (this.trajet = { s: new Sautiller(j, VIF, 0.03 / VITE), t: 0, tenir }))
+    return new Promise((tenir) => (this.trajet = { s: enRoute(j, this.plume, this.vies.get(this.plume)!, { vole: true, pause: 0.03 / VITE }), t: 0, tenir }))
   }
   async allerA([x, z, l]: Place, par: [number, number][] = []): Promise<void> {
     if (this.plume.racine.position.distanceTo(this.auSol(x, z)) > 0.05) await this.sautiller([...par.map(([a, b]) => this.auSol(a, b)), this.auSol(x, z)])
@@ -212,7 +213,7 @@ export class LieuPilote {
     this.o.image(this.horloge, dt)
     const plume = this.plume
     if (this.trajet) {
-      this.trajet.t += dt
+      this.trajet.t += avance(this.trajet.s, dt)
       const a = this.trajet.s.a(this.trajet.t)
       plume.racine.position.copy(a.pos)
       this.lacet = a.lacet

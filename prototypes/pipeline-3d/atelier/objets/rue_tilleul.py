@@ -5,17 +5,16 @@
 import numpy as np
 
 from fabrique.base import C, Cy, V
+from fabrique.matieres import hexton
 from fabrique.ouvrage import Objet
-from objets.village_arbre import faire
 
 FOURCHE = V(0.5, 2.25, 0.55)
 
 
 def decrire():
     o = Objet('rue_tilleul', 'Grand tilleul', image=512, mode='assemble', lisse=False)
-    faire(o, h=3.0, r=1.45, feuilles=('#5C9A3E', '#7AB24F', '#4A8636'), graine=7,
-          branches=(V(0.8, 3.0, 0.5), V(-0.7, 2.9, 0.2), V(0.2, 3.2, -0.6)))
-    K = o.couleurs(ecorce='#5A4030', bois='#B5824E', banc='#8E6A42')
+    # Le tronc et le feuillage (style noueux) sont faits par la page : src/arbres.ts, tilleul().
+    K = o.couleurs(ecorce=hexton('bois', 1.3), bois='#B5824E', banc='#8E6A42')
     # La branche basse du perchoir, vers la rue (+z), et la fourche où la lettre est coincée.
     o.forme(C('perche', None, V(0.03, 1.6, 0.0), V(-0.55, 1.95, 0.45), 0.06, 0.035, couleur=K['ecorce']))
     o.forme(C('fourche', None, V(0.03, 1.9, 0.0), FOURCHE + V(0.12, 0.35, 0.1), 0.075, 0.045, couleur=K['ecorce']))

@@ -23,6 +23,9 @@
 // Lot TJ-R (le matin après la tempête, la page ouverte sur #apres-tempete) : `TS` (sans le vieux plan : NR1-NR4, les
 // deux mots lus, un mauvais dessin d'abord, puis le barrage bas avec sa passe ; NR5-NR6 ; pont des piétons, barrage bas ;
 // la fin), `TP` (avec le vieux plan, #apres-tempete=plan : NR3, la passe proposée, un trou d'abord, puis la passe ; la fin).
+// 22/12 : `F` (#firmin, les voisins réconciliés) : Firmin touché dans l'image, la traversée sur son dos (il plonge, il
+// remonte sous Plume), l'autre rive ; le retour par le bouton ; puis le chemin de la forêt. Avant la réconciliation (A, B,
+// G…), Firmin ne propose jamais de porter Plume.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-pont.cjs [--voie A|B|G|GA|PG] [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
@@ -46,7 +49,7 @@ fs.mkdirSync(dossier, { recursive: true })
   p.on('pageerror', (e) => fautes.push(String(e)))
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
   const voieDemandee = val('--voie', 'A')
-  const apres = { TS: '&apres-tempete', TP: '&apres-tempete=plan', C: '&corde', CL: '&sans-corde' }[voieDemandee] ?? ''
+  const apres = { TS: '&apres-tempete', TP: '&apres-tempete=plan', C: '&corde', CL: '&sans-corde', F: '&firmin' }[voieDemandee] ?? ''
   await p.goto('file://' + path.resolve(__dirname, '../dist-pont/pont.html') + '#vite=' + val('--vite', '6') + '&muet' + apres, { timeout: 300000 })
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
@@ -327,10 +330,42 @@ fs.mkdirSync(dossier, { recursive: true })
     await capture('pietons')
     bilan.push(`une passe : voie partagée, pont des piétons, barrage ${e.barrage}, réconciliés`)
   }
+  // Traverser sur le dos de Firmin : d'une rive à l'autre, avec le plongeon pour rire.
+  async function surLeDos(depart, parBouton) {
+    await pret()
+    // Firmin nage jusqu'au bord : on attend qu'il y soit pour le toucher.
+    await p.waitForFunction((s) => { const d = window.pont.etat().dos; return d.firmin[0] * s > 3 }, depart === 'ouest' ? -1 : 1, { timeout: 60000 })
+    await p.waitForTimeout(500)
+    await capture(`firmin-attend-${depart}`)
+    if (parBouton) await bouton('dos:firmin'); else await toucher('dos:firmin')
+    await attendre(() => window.pont.etat().dos.enRoute)
+    await capture('sur-son-dos')
+    await attendre(() => window.pont.etat().dos.plongee)
+    await capture('il-plonge')
+    await attendre(() => { const d = window.pont.etat().dos; return !d.plongee && d.enRoute && d.u > 0.5 })
+    await p.waitForTimeout(400)
+    await capture('il-remonte')
+    await attendre(() => !window.pont.etat().dos.enRoute)
+    await pret()
+    const d = (await etat()).dos
+    if ((d.x > 0 ? 'est' : 'ouest') === depart) throw new Error(`Plume n'a pas changé de rive (partie de la rive ${depart}, x ${d.x})`)
+    bilan.push(`sur le dos de Firmin depuis la rive ${depart} (${parBouton ? 'bouton' : 'touché dans l’image'}) : plongeon, puis l'autre rive (x ${d.x.toFixed(1)})`)
+  }
   await pret()
   await capture('carrefour')
-  if (!['TS', 'TP'].includes(voie)) await farcesDuLieu('rive', 2)
   let e = await etat()
+  if (val('--voie', 'A') === 'F') {
+    await surLeDos('ouest', false)
+    await surLeDos('est', true)
+    await toucher('chemin:est')
+    await fin()
+    if (fautes.length) throw new Error(fautes.join('\n'))
+    console.log(bilan.join('\n') + '\nOK, aucune erreur')
+    await b.close()
+    return
+  }
+  if (!['TS', 'TP'].includes(voie)) await farcesDuLieu('rive', 2)
+  e = await etat()
   bilan.push(`découverte jouée ; ouvert : ${e.ouverts}`)
   if (e.ouverts.includes('chemin:est')) throw new Error('le chemin de l’est se touche avant toute solution')
   if (!['TS', 'TP'].includes(voie)) {   // la découverte : seulement le premier jour (TS et TP ouvrent au matin d'après la tempête)
@@ -354,16 +389,18 @@ fs.mkdirSync(dossier, { recursive: true })
     bilan.push(`${premiere ? 'dispute entendue ; ' : ''}boutons : ${e.choix} → ${vers}`)
     await p.click(`#choix-voie button[data-vers="${vers}"]`)
   }
-  const est = async () => { await carrefour('fin'); await toucher('chemin:est'); await fin() }
+  /** Firmin ne porte Plume qu'une fois les voisins réconciliés. */
+  const porte = () => { if (e.ouverts.includes('dos:firmin') !== !!e.reconcilies) throw new Error(`le dos de Firmin : ${e.ouverts} (réconciliés : ${e.reconcilies})`) }
+  const est = async () => { await carrefour('fin'); porte(); await toucher('chemin:est'); await fin() }
   if (voie === 'A') {
     // « Pas encore » d'abord : la rive reste libre, le choix revient.
     await aider('pas-encore', ['jouer:lire-la-notice', 'aller:riviere.hutte', 'pas-encore']); await carrefour('pas-encore')
     if (e.voie !== 'aucune' || !e.ouverts.includes('choix')) throw new Error('« Pas encore » a choisi, ou le choix ne revient pas')
-    await aider('jouer:lire-la-notice', ['jouer:lire-la-notice', 'aller:riviere.hutte', 'pas-encore']); await voieA(); await carrefour('apres-A')
+    await aider('jouer:lire-la-notice', ['jouer:lire-la-notice', 'aller:riviere.hutte', 'pas-encore']); await voieA(); await carrefour('apres-A'); porte()
     if (e.ouverts.includes('choix')) throw new Error('après A, le choix ne devrait plus revenir')
     await toucher('chemin:est'); await fin()
   } else if (voie === 'B') {
-    await aider('aller:riviere.hutte'); await voieB(); await carrefour('apres-B')
+    await aider('aller:riviere.hutte'); await voieB(); await carrefour('apres-B'); porte()
     if (e.ouverts.includes('choix')) throw new Error('après B, le choix ne devrait plus revenir')
     await toucher('chemin:est'); await fin()
   } else if (voie === 'G') {

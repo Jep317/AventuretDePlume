@@ -46,6 +46,7 @@ const fs = require('fs')
   const toucher = async ([x, y]) => { if (doigt) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y) }
   await photo('depart')
   await p.click('#aller', { force: true })
+  let enChemin = 0
   const vus = new Set()
   let heureEssayee = false
   const t0 = Date.now()
@@ -72,6 +73,20 @@ const fs = require('fs')
       await p.waitForTimeout(300)
       continue
     }
+    // La descente en luge : on la lance, puis on touche à gauche ou à droite en regardant la prochaine rangée de bosses.
+    if (e.attente === 'luge') {
+      const l = await c.evaluate(() => window.scene.etat())
+      if (l.pret) { await photo('luge-depart'); await c.click('#glisser'); vus.add('luge'); continue }
+      if (l.phase === 'glisse' && l.prochaine && l.prochaine[0] - l.u < 22 && l.prochaine[1].includes(l.couloir)) {
+        const but = [-1, 0, 1].filter((x) => !l.prochaine[1].includes(x)).sort((a, b) => Math.abs(a - l.couloir) - Math.abs(b - l.couloir))[0]
+        await toucher([but < l.couloir ? taille[0] * 0.25 : taille[0] * 0.75, taille[1] * 0.5])
+        if (!vus.has('luge-touche')) { vus.add('luge-touche'); await photo('luge') }
+        const l2 = await c.evaluate(() => window.scene.etat())
+        verifier(l2.touches > l.touches || l2.phase !== 'glisse', 'toucher un côté déplace la luge', e)
+      }
+      await p.waitForTimeout(40)
+      continue
+    }
     if (e.attente === 'choix') {
       const voulu = !vus.has('choix') ? ordre : e.choix[0]
       vus.add('choix')
@@ -92,16 +107,16 @@ const fs = require('fs')
       else cible = possede('lettre.gisele') && a('montagne.alpage') ? 'montagne.alpage' : a('foret.lisiere') ? 'foret.lisiere' : 'montagne.alpage'
     } else if (e.lieu === 'montagne.alpage') {
       if (e.sacoche.includes('lettre.gisele')) { donner = 'lettre.gisele'; cible = 'gisele' }
-      // La pomme avant le mot de Gisèle : le mot fini, si Anatole est déjà vu, la journée s'achève (retour automatique).
-      else if (e.sacoche.includes('pomme')) { donner = 'pomme'; cible = 'pierre-plate' }
       else if (a('gisele')) cible = 'gisele'
+      // La pomme après le mot de Gisèle : le retour l'attend (Jérémie, 22/12), Plume le rappelle.
+      else if (e.sacoche.includes('pomme')) { donner = 'pomme'; cible = 'pierre-plate' }
       else cible = possede('lettre.anatole') ? 'montagne.observatoire' : 'foret.murmures'
     } else if (e.lieu === 'montagne.observatoire') {
       if (a('reveil')) cible = 'reveil'
       else if (e.sacoche.includes('lettre.anatole')) { donner = 'lettre.anatole'; cible = 'anatole' }
       else if (a('telescope')) cible = 'telescope'
       else if (a('attendre:soir') && (ordre === 'observatoire' || !possede('lettre.gisele'))) cible = 'attendre:soir'
-      else cible = possede('lettre.gisele') ? 'montagne.alpage' : 'riviere.rive-est'
+      else cible = possede('lettre.gisele') || possede('pomme') ? 'montagne.alpage' : 'riviere.rive-est'
     }
     if (donner && e.choisie !== donner) {
       await photo(`sacoche-${donner}`)
@@ -112,11 +127,18 @@ const fs = require('fs')
     verifier(cible && o.includes(cible), `${cible} devrait être ouvert à ${e.lieu}`, e)
     // Rien ne désigne : la page du lieu ne fait rien briller ; on touche là où est la chose.
     await p.waitForTimeout(600)
-    const ou = await c.evaluate((id) => window.scene.ou(id), cible)
+    // La caméra peut encore glisser vers la vue large : on laisse jusqu'à 4 s pour que la chose entre dans l'image.
+    const dedans = (q) => q && q[0] > 0 && q[1] > 0 && q[0] < taille[0] && q[1] < taille[1]
+    let ou = await c.evaluate((id) => window.scene.ou(id), cible)
+    for (let i = 0; i < 16 && !dedans(ou); i++) { await p.waitForTimeout(250); ou = await c.evaluate((id) => window.scene.ou(id), cible) }
+    // Plume est encore en chemin (la page du lieu a déjà pris le toucher d'avant) : ce n'est pas un blocage, on relit l'état.
+    if (!ou && enChemin++ < 20 && !(await c.evaluate(() => window.scene?.etat?.().pret ?? false).catch(() => false))) { await p.waitForTimeout(1500); continue }
+    enChemin = 0
     verifier(ou && ou[0] > 0 && ou[1] > 0 && ou[0] < taille[0] && ou[1] < taille[1], `${cible} devrait être à l'écran (${JSON.stringify(ou)})`, e)
     if (!vus.has(e.lieu + e.moment)) { vus.add(e.lieu + e.moment); await photo(`${e.lieu}-${e.moment}`) }
     await toucher(ou)
-    await p.waitForFunction((av) => { const s = window.montagne.etat(); return s.attente !== 'toucher' || s.ouverts.join() !== av }, o.join(), { timeout: 20000 }).catch(() => {})
+    // Large : Plume monte tout le sentier à pied, et une machine chargée dessine lentement.
+    await p.waitForFunction((av) => { const s = window.montagne.etat(); return s.attente !== 'toucher' || s.ouverts.join() !== av }, o.join(), { timeout: 90000 }).catch(() => {})
   }
   const e = await etat()
   await photo('fin')
@@ -126,6 +148,7 @@ const fs = require('fs')
   else verifier(e.chevrette === 'aucune', 'sans pomme, pas de Chevrette', e)
   verifier(e.lumiere === (obs === 'abime' ? 'guirlande' : 'rose'), 'la lumière selon les miroirs', e)
   verifier(e.vues.includes('montagne-alpage.html') && e.vues.includes('montagne-observatoire.html') && (ordre !== 'alpage' || e.vues.includes('montagne-foret.html')), 'les lieux vus', e)
+  verifier(vus.has('luge-touche') && e.vues.at(-1) === 'montagne-luge.html', 'le retour en luge', e)
   if (erreur) verifier(e.journal.some((l) => l.includes('autre-heure')), 'une mauvaise heure : le réveil reste muet', e)
   console.log(`OK ${ordre} voie ${voie}, alpage ${alpage}, observatoire ${obs}, pomme ${pomme} (${taille.join('x')}${doigt ? ', doigt' : ''}) : lieux ${e.vues.join(' → ')} ; Chevrette ${e.chevrette}, lumière ${e.lumiere} ; ${Math.round((Date.now() - t0) / 1000)} s`)
   await b.close()
