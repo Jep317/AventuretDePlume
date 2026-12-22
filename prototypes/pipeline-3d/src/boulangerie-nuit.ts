@@ -9,6 +9,7 @@
 // que le lot TJ jouera avec Plume), le crochet le prend, il monte jusqu'à la fenêtre et entre.
 import { Box3, BoxGeometry, Color, CylinderGeometry, EdgesGeometry, Fog, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Quaternion, TorusGeometry, Vector3, type AmbientLight, type DirectionalLight, type HemisphereLight } from 'three'
 import { Camera } from './camera'
+import { separerArbres } from './arbres'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
 import { Eau } from './eau'
 import { lisse } from './gestes'
@@ -41,6 +42,7 @@ R.orbit.maxDistance = 22
 const T = await Tableau.monter(DEF, res)
 const poses = placer(T, DECOR)
 await R.habiller(T, (c) => PNG['../modele/' + c])
+separerArbres(R.monde)          // aucun arbre dans un autre
 const cam = new Camera(R)
 const plume = T.persos.get('plume')!
 const maison = T.meubles.get('boulangerie')!

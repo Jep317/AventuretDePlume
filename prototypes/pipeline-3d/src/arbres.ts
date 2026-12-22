@@ -488,6 +488,7 @@ export function remplacerArbre(modele: Group, nom: string): boolean {
     m.position.set(x, y, z)
     m.rotation.y = hasard(x, z, 5) * 6.28
     m.scale.setScalar(h / hauteurDe(g))
+    m.userData.seme = true          // pour separerArbres : un arbre de fond, qui peut céder sa place
     modele.add(m)
   }
   const e = REMPLACES[nom]
@@ -594,7 +595,7 @@ export function separerArbres(lieu: Object3D, jeu = 0.06): { arbres: number; red
     if (genre && (o as InstancedMesh).isInstancedMesh) {
       const m = o as InstancedMesh
       for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); lire(m, i, M.premultiply(m.matrixWorld), genre === 'lointain' ? 4 : genre === 'jeune' ? 3 : 2) }
-    } else if (genre) lire(o as Mesh, -1, o.matrixWorld, genre === 'saule' || genre === 'tilleul' ? 0 : pose ? 1 : 2)
+    } else if (genre) lire(o as Mesh, -1, o.matrixWorld, genre === 'saule' || genre === 'tilleul' ? 0 : pose && !o.userData.seme ? 1 : 2)
     for (const c of o.children) parcourir(c, pose)
   }
   parcourir(lieu, false)
@@ -605,7 +606,7 @@ export function separerArbres(lieu: Object3D, jeu = 0.06): { arbres: number; red
   for (const p of tous) {
     const voisins = gardes.filter((q) => { const r = taille(p) + taille(q) * q.k + jeu, x = p.x - q.x, z = p.z - q.z; return x * x + z * z < r * r })
     if (p.rang > 0) while (p.k > 0.66 && voisins.some((q) => seTouchent(p, q, jeu))) p.k -= 0.08
-    if (p.k <= 0.66) { if (p.rang === 1) p.k = 1; else { p.garde = false; retires++; continue } }
+    if (p.k <= 0.66 && p.rang > 1) { p.garde = false; retires++; continue }
     if (p.k < 1) reduits++
     gardes.push(p)
   }

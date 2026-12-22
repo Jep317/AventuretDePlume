@@ -3836,6 +3836,7 @@ ou vraie bouche, sept émotions, « Il parle », « De près », « Avec le corp
 
 ### Aucun arbre dans un autre (22/12, « collision des arbres »)
 - CAUSE : les forêts sont semées au hasard, sorte par sorte (`semer`, puis `varier`), sans regarder les voisins ; passer aux arbres noueux, plus larges, l'a rendu visible partout (de 59 à 218 paires d'arbres croisés par décor, 670 à la luge).
+- L'île en miniature vue du bateau (arrivée) n'est pas séparée, exprès : ses 1500 sapins serrés font la masse de la forêt.
 - `separerArbres(lieu)` (src/arbres.ts), appelé UNE fois à la fin du montage de chaque lieu, quand tout est planté : il compare les vraies silhouettes ; le plus gros garde sa place, l'autre rapetisse (jusqu'aux deux tiers) ou s'en va. Rien ne se déplace, donc chemins, vues et ruisseaux restent libres. Tout nouveau lieu avec des arbres l'appelle.
 - Une forêt trop claire après coup : semer plus d'arbres ou de plus petits, jamais enlever l'appel.
 - Une nouvelle forêt répétée (InstancedMesh) porte `userData.arbre`, sinon elle n'est ni séparée ni contrôlée.

@@ -302,6 +302,7 @@ async function monterDecor(cle: string): Promise<Decor> {
     const poses = placerDecor(T, DECOR)
     await R.habiller(T, (c) => PNG['../modele/' + c])
     ranger(T, g)
+    separerArbres(g)
     return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T, vie: monterVie(poses), farces: farcesDe(T, g, fichierDecor('quai')) }
   }
   // Un lieu dehors décrit par son fichier de décor (la place, la rue : lot H) ; la boulangerie a aussi son tableau (lot I).

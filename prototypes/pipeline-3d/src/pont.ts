@@ -36,6 +36,7 @@ import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
 import { apresLaTempete, reconcilier } from './apres-tempete'
+import { separerArbres } from './arbres'
 import { ajouter, animer, lire as lireDecor, placer, type Pose } from './decor'
 import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin } from './enchaine'
 import type { Point } from './reprise'
@@ -252,6 +253,7 @@ const boul = new Group()
 boul.name = 'village.boulangerie'
 for (const o of [...R.monde.children]) if (!avantB.has(o)) boul.add(o)
 R.monde.add(boul)
+separerArbres(boul)
 boul.visible = false
 
 // ─── Le grenier du moulin (lot T1, jouable au lot J1) : le vieux plan déchiré, les mots venus du moteur ─────────
