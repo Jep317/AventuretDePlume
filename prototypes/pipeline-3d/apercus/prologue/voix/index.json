@@ -5366,7 +5366,7 @@
   "fichier": "e6223394.mp3",
   "sim": 1.0,
   "entendu": "Bravo, c'est Plume qui a tout écrit.",
-  "duree": 3.72,
+  "duree": 2.5,
   "exag": 0.87,
   "cfg": 0.47,
   "emotion": {
@@ -5596,8 +5596,8 @@
   "texte": "Hector est au bord de la mer.",
   "fichier": "6ffb4994.mp3",
   "sim": 0.93,
-  "entendu": "Héctor est au bord de la mer.  Enday.",
-  "duree": 2.44,
+  "entendu": "Héctor est au bord de la mer.",
+  "duree": 1.42,
   "exag": 0.59,
   "cfg": 0.55,
   "emotion": {
@@ -5822,7 +5822,7 @@
   "fichier": "c26cd202.mp3",
   "sim": 1.0,
   "entendu": "Lucien est dans la forêt.",
-  "duree": 3.16,
+  "duree": 1.2,
   "exag": 0.59,
   "cfg": 0.55,
   "emotion": {
@@ -5882,7 +5882,7 @@
   "fichier": "e32e609f.mp3",
   "sim": 1.0,
   "entendu": "Elle trouve un cadeau.",
-  "duree": 3.04,
+  "duree": 1.12,
   "exag": 0.59,
   "cfg": 0.55,
   "emotion": {
@@ -6015,9 +6015,9 @@
   "qui": "margot",
   "texte": "Un cadeau ! C’est pour moi ! C’est pour moi !",
   "fichier": "5f49bf00.mp3",
-  "sim": 0.83,
-  "entendu": "Un cadeau. C'est pour moi. C'est pour moi. C'est pour moi.",
-  "duree": 3.48,
+  "sim": 1.0,
+  "entendu": "Un cadeau. C'est pour moi. C'est pour moi.",
+  "duree": 2.38,
   "exag": 0.95,
   "cfg": 0.5,
   "emotion": {
@@ -6031,7 +6031,7 @@
   "fichier": "04d8e0ce.mp3",
   "sim": 1.0,
   "entendu": "Très bien, le rideau t'attendra.",
-  "duree": 4.24,
+  "duree": 2.0,
   "exag": 0.43,
   "cfg": 0.45,
   "emotion": {
