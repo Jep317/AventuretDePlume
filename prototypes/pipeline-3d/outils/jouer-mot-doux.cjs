@@ -22,6 +22,7 @@ fs.mkdirSync(dossier, { recursive: true })
   await require('./sonde.cjs')(p, 'mot-doux')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
+  require('./serveur.cjs').surveiller(p, fautes)
   const lien = args.includes('--lien') ? require('./serveur.cjs').servir(path.resolve(__dirname, '../apercus/prologue')).serveur : null
   const page = lien ? `http://127.0.0.1:${lien.address().port}/tournee.html` : 'file://' + path.resolve(__dirname, '../dist-tournee/tournee.html'), reste = `annexe=mot-doux&vite=${val('--vite', '6')}&muet&calme`
   let n = 0

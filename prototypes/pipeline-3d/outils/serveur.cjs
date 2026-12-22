@@ -1,7 +1,10 @@
 // Le petit serveur des robots : il sert un dossier d'aperçus comme le fait un hébergeur (githack, GitHub Pages) :
 // même origine pour toutes les pages, le bon type pour chaque fichier (un module .js refusé sinon), les textes
 // compressés en gzip, les autres fichiers tels quels, et de quoi laisser le navigateur garder ce qu'il a déjà lu
-// (ETag + Cache-Control). Il compte ce qui part sur le fil, et peut ralentir le débit (banc outils/chargement.cjs).
+// (ETag + Cache-Control). Comme githack, il ne sert lui-même que les textes : une image, un modèle ou une voix est
+// RENVOYÉ (302) vers une autre adresse (un second port), ouverte à tous (Access-Control-Allow-Origin). Une image lue
+// sans `crossOrigin` y est refusée par la carte graphique et sort noire, comme sur le vrai lien.
+// Il compte ce qui part sur le fil, et peut ralentir le débit (banc outils/chargement.cjs). `surveiller` : voir en bas.
 // Usage : const { servir } = require('./serveur.cjs') ; const s = servir(dossier, { debit: 20 }) ; s.base ; s.compte ; s.fermer()
 // (s.serveur : le serveur http lui-même, pour les robots qui en lisent le port.)
 const http = require('node:http')
@@ -38,13 +41,17 @@ function servir(racine, { debit = 0, cache = true } = {}) {
     if (!file.length) { clearInterval(minuteur); minuteur = null }
   }
   const gz = new Map()   // chemin → { mtime, corps } : on ne compresse qu'une fois
-  const serveur = http.createServer((q, r) => {
+  const repondre = (ailleurs) => (q, r) => {
     const f = path.join(racine, decodeURIComponent(new URL(q.url, 'http://x').pathname))
     if (!f.startsWith(racine) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end() }
     const st = fs.statSync(f)
     const ext = path.extname(f)
+    if (!ailleurs && !COMPRESSES.has(ext)) {
+      r.writeHead(302, { location: `http://127.0.0.1:${fichiers.address().port}${q.url}`, 'access-control-allow-origin': '*', 'cache-control': cache ? 'max-age=3600' : 'no-store' })
+      return r.end()
+    }
     const etag = `"${st.size}-${Math.round(st.mtimeMs)}"`
-    const tetes = { 'content-type': TYPES[ext] ?? 'application/octet-stream', etag, 'cache-control': cache ? 'max-age=3600' : 'no-store' }
+    const tetes = { 'content-type': TYPES[ext] ?? 'application/octet-stream', etag, 'cache-control': cache ? 'max-age=3600' : 'no-store', 'access-control-allow-origin': '*' }
     compte.requetes++
     if (cache && q.headers['if-none-match'] === etag) { r.writeHead(304, tetes); return r.end() }
     let corps = fs.readFileSync(f)
@@ -62,8 +69,17 @@ function servir(racine, { debit = 0, cache = true } = {}) {
     if (!debit) return r.end(corps)
     file.push({ r, corps, i: 0 })
     if (!minuteur) minuteur = setInterval(couler, 50)
-  }).listen(0)
+  }
+  const fichiers = http.createServer(repondre(true)).listen(0).unref()   // il ne tient pas le robot en vie : c'est l'autre qui le fait
+  const serveur = http.createServer(repondre(false)).listen(0)
+  serveur.on('close', () => fichiers.close())
   return { serveur, base: `http://127.0.0.1:${serveur.address().port}/`, compte, fermer: () => serveur.close() }
 }
 
-module.exports = { servir }
+/** Une image refusée par la carte graphique n'arrête pas la page : three.js l'écrit seulement dans la console, et
+ *  l'objet sort noir. Le robot la compte comme une faute. */
+function surveiller(p, fautes) {
+  p.on('console', (m) => { if (m.type() === 'error' && /THREE\.|SecurityError/.test(m.text())) fautes.push(m.text().split('\n')[0]) })
+}
+
+module.exports = { servir, surveiller }

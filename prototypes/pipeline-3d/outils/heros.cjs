@@ -10,6 +10,7 @@ if (heros && !COMPAGNONS[heros]) throw new Error(`HEROS=${heros} : ${Object.keys
 async function choisir(p) {
   if (!heros) return
   await p.route('**/favicon.svg', (r) => r.fulfill({ status: 204 }))   // l'icône du jeu, hors du dossier
+  p.on('console', (m) => { if (m.type() === 'error' && /SecurityError/.test(m.text())) throw new Error('image refusée (noire) : ' + m.text().split('\n')[0]) })
   p.on('response', (r) => { if (r.status() >= 400) console.log('MANQUE', r.url()) })
   const tenue = (process.env.TENUE ?? '').split(',').filter(Boolean), c = COMPAGNONS[heros]
   await p.addInitScript((s) => { try { if (!localStorage.getItem('plume.save')) localStorage.setItem('plume.save', JSON.stringify(s)) } catch { /* file:// ou page vide */ } },
