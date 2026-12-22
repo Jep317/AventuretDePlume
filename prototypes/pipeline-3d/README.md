@@ -4117,3 +4117,11 @@ Jérémie : « gare devant avec le train qui passe derrière. Comme ça on a une
 - Les chemins sont des rubans posés sur le sol (`chemin`, `src/ile-monde.ts`), plus une peinture sur la grille de 1,5 m, qui faisait des dents. Pavés : `PAVES_CHEMINS`.
 - *Un grand sol plat ne se réduit pas comme un objet* : `ponton_quai` était bosselé et ses maisons avaient fondu (`PLAT`, `outils/miniatures.ts`).
 - *Un lieu qu'on aborde par une route se compare au début de la route*, pas au centre du lieu suivant (`quai` vers la place, `src/survol-raccords.ts`).
+
+### Le ponton dans le prolongement du quai (22/12, suite de « quai et ponton manquent un peu de cohérence »)
+- Du ponton, on voit à gauche le quai de bois du port : le vrai objet (`quai_bout`), à sa vraie place sur l'île, avec son réverbère, son banc et son casier. Le quai de pierre commence à son bout ; le pavé passe derrière lui. Le ponton est rapproché de 3 m vers l'ouest sur l'île (x = -41) pour que les deux se touchent. `src/survol.test.ts` échoue si le quai bouge d'un côté seulement.
+- Pavés, pierres, planches et poutres : la charte, comme `quai_rive` et `quai_bout` (avant : des gris et des bruns à part).
+- Sortie vers le quai : par le quai de bois. Au début du bateau des loutres, la vue `venue` montre le quai de bois avec Plume qui en vient, puis glisse vers le ponton.
+- *Un terrain en grille contre un mur* : si le sol sous le quai s'arrête au ras du mur, la maille suivante remonte en biais devant lui et le cache (la marée ne se lisait plus sur le mur). Le sol descend une maille AVANT le mur (`hauteurPonton`).
+- *Une côte qui fait une marche* (un mur en retrait) se lisse sur le sable et derrière le quai, sinon la marche traverse toute la colline.
+- *Une matière ne sert pas à la fois à des arbres seuls et à des arbres répétés* (`src/arbres.ts`) : la forêt répétée se dessinait à l'origine du lieu, un arbre au milieu du ponton.

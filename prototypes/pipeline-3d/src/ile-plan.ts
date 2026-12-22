@@ -75,7 +75,7 @@ export const LIEUX: Record<string, Lieu> = {
   phare: { nom: 'Phare', en: [PHARE.x, PHARE.z], genre: 'plus-tard', nomEn: [0, 44] },
   marche: { nom: 'Marché, plage aux épaves', en: [-84, 55], genre: 'plus-tard', nomEn: [-56, -30] },
   quai: { nom: 'Quai', en: [-52, 52], genre: 'jeu', nomEn: [-10, 52] },
-  ponton: { nom: 'Ponton', en: [-38, 58], genre: 'jeu', nomEn: [0, 44] },
+  ponton: { nom: 'Ponton', en: [-41, 58], genre: 'jeu', nomEn: [0, 44] },
   place: { nom: 'Place de Mirabou', en: [-42.5, 34], genre: 'jeu', nomEn: [80, 46] },
   poste: { nom: 'Poste', en: [-47.5, 29], genre: 'jeu', nomEn: [-74, 4] },
   boulangerie: { nom: 'Boulangerie', en: [-34.5, 30], genre: 'jeu', nomEn: [92, 22] },
@@ -103,7 +103,7 @@ export const LIEUX: Record<string, Lieu> = {
 export interface Passage { points: P2[]; genre: 'mer' | 'riviere' | 'dessous' | 'a-decider'; nom?: string; nomA?: number; nomEn?: P2 }
 export const PASSAGES: Passage[] = [
   { points: [[-38, 120], [-41, 98], [-50, 74], [-56, 58]], genre: 'mer', nom: 'arrivée en mer', nomA: 0.25, nomEn: [70, 4] },
-  { points: [[-37, 62], [-20, 76], [10, 82], [34, 74], [45, 60]], genre: 'mer', nom: 'bateau des loutres (marée haute)', nomA: 0.5, nomEn: [0, 24] },
+  { points: [[-40, 62], [-20, 76], [10, 82], [34, 74], [45, 60]], genre: 'mer', nom: 'bateau des loutres (marée haute)', nomA: 0.5, nomEn: [0, 24] },
   { points: [[-8, 15], [2, 13], [12, 12]], genre: 'riviere' },
   { points: [[-3, -17], [6, -17]], genre: 'riviere' },
   { points: [[-47, 27], [-40, 10], [-28, -10], [-21, -23]], genre: 'dessous', nom: 'tunnel des lettres', nomA: 0.88, nomEn: [-84, -8] },
@@ -124,7 +124,7 @@ export const BATIMENTS: Pose3[] = [
   // le port (le quai regarde la mer), le ponton à l'est
   { o: 'quai', en: [-52, 52], lacet: N }, { o: 'quai_rive', en: [-55.8, 52], lacet: N }, { o: 'quai_cabane', en: [-47.6, 49.4], lacet: S, k: 1.5 },
   { o: 'rue_maison_b', en: [-69.4, 47.4], lacet: 0.5 }, { o: 'rue_maison_a', en: [-57.4, 44.2] }, { o: 'place_maison', en: [-52.6, 44.2] }, { o: 'rue_maison_c', en: [-47.8, 44.2] },
-  { o: 'ponton_jetee', en: [-38, 53], lacet: O },
+  { o: 'ponton_jetee', en: [-41, 53], lacet: O },
   // la place : la poste, l'auberge, la boulangerie, la fontaine
   { o: 'place_poste', en: [-47.5, 28] }, { o: 'place_auberge', en: [-41.5, 26.6] }, { o: 'boulangerie', en: [-34.5, 31], lacet: -0.7 },
   { o: 'place_maison', en: [-52.6, 30.5], lacet: 0.5 }, { o: 'place_fontaine', en: [-42.6, 33.6], k: 1.2 }, { o: 'rue_maison_c', en: [-31, 26.4], lacet: -0.3 },
