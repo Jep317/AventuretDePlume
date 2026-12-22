@@ -3727,6 +3727,7 @@ habitant (Hector devant la sienne), le doigt sur l'habitant lui parle (`Navigati
 personnage s'il passe près de l'axe pieds-tête (rayon tiré de sa taille). Branché : tournée, pont, grottes, arrivée
 (Margot posée). Le Capitaine touché pendant ou juste après avoir piqué du nez se défend (`APRES_SOMME`,
 `Vivant.depuisGag`). Robot : `outils/jouer-droles.cjs`. Les répliques sont dans `outils/voix/repliques.ts`.
+<<<<<<< HEAD
 **Les mascottes dans le jeu, la carte et la maison en 3D (22/12, essai)** : les huit compagnons passent par la chaîne
 (`atelier/personnages/mascotte.py`, base commune), sont allégés par `outils/compagnons.ts` et rangés dans `public/trois/`.
 Le jeu les joue avec `src/trois/` : `acteur.ts` (un personnage vivant), `numeros.ts` (les gestes), `maison/` (décor,
@@ -3757,3 +3758,61 @@ lieux, théâtre, actions).
 - *Une chaussure taillée pour un autre* : elle cache les pieds de Plume, pas ceux, plus gros, d'une autre mascotte. On ajoute
   les pieds de celle qui la porte à ce que la pièce tasse (`chausser`, `src/trois/tenues.tsx`) : rien à refabriquer.
 - `outils/lien.cjs` recopie aussi les mascottes du jeu (`trois/`). Après une réunion, le relancer, sinon le lien garde l'ancien jeu.
+=======
+
+### Une vraie bouche : des lèvres qui s'étirent, un intérieur, des dents, une langue (essai du 22/12)
+
+**Pourquoi.** Jérémie n'était content d'aucun essai d'émotions (réglages plus forts, pose, signes, bouche dessinée,
+paupière du bas) et a demandé si le maillage des visages ne devait pas être revu. Il avait raison : la bouche était un
+**trait peint** sur le museau et la mâchoire un morceau à part qui tournait dessous. Il n'y avait rien à étirer : une
+retouche de forme ne pouvait que déplacer un peu la peau autour du trait. Essai sur deux personnages d'essai,
+`barnabevrai` (museau) et `plumevrai` (bec) ; **aucun personnage du jeu n'est changé**.
+
+**La méthode (`atelier/fabrique/bouche.py`, `p.bouche(...)` dans `ouvrage.py`).**
+- Les formes du bas du visage (tête, museau, mâchoire ; pour un bec : tête, masque, menton, bec) sont décrites **bouche
+  fermée**, comme avant, puis fondues ensemble **bouche ouverte** : un coin de vide tourne autour de la charnière de la
+  mâchoire, plein au milieu, nul aux commissures et au fond. Le plancher du vide est son toit tourné : en refermant,
+  les lèvres se rejoignent exactement. Cette fonte se fait à part (cubes baladeurs de `scikit-image`, 2,5 mm), puis
+  passe dans la fonte ordinaire avec les autres formes de la tête (oreilles, sourcils, mèches).
+- Dans le vide : des dents (une bande qui pend du toit, une qui monte du plancher) et une langue, peintes par leur place.
+  Tout ce qui est à plus de 2 mm sous la peau fermée est peint couleur `bouche` : la ligne des lèvres se dessine seule.
+- Chaque point sait de combien il suit la mâchoire : c'est son poids sur l'os `jaw` (0 en haut, 1 en bas, fondu
+  autour). Le modèle est écrit **bouche fermée** ; le jeu l'ouvre par la même charnière `jaw` qu'avant : la parole,
+  `exprimer`, `machoire()` marchent sans rien changer dans `src/`.
+- Fermée, la lèvre du haut et celle du bas sont au même endroit : une retouche qui déplace une zone (coins relevés,
+  coins tombants) garde donc la bouche jointe. Une touche peut ne prendre qu'une lèvre : `(centre, rayon,
+  déplacement, 'haut' | 'bas')`, c'est ce qui découvre les dents. `B.coin(s)` donne la commissure, `B.coin(0, 0)` le milieu.
+- Autour de la bouche la peau garde tous ses points (c'est là qu'elle se déforme), le reste de la tête est allégé comme avant.
+
+**Réglages par personnage** : `pivot`, `levre` (un point de la ligne, au milieu), `largeur`, `courbe` (reste de sourire
+au repos), `profondeur`, `retrait` (lèvre du bas en retrait), `dents`, `langue`, `portee`. Puis quatre retouches
+(`sourire`, `moue`, `dents`, `oh`) et les expressions (`neutre`, `content`, `ravi`, `surpris`, `triste`, `fache`, `peur`).
+
+**Pièges rencontrés.**
+- `dents=dict()` est « faux » en Python : tester `is None`.
+- Une bande de dents ou une langue de hauteur nulle fait une lame infinie le long du toit : exiger une hauteur minimale.
+- Sans décalage, l'arrondi des lèvres creuse une feuille de vide le long de toute la ligne, même là où la bouche ne
+  s'ouvre pas : le vide n'existe que là où il ferait plus de 8 mm de haut.
+- Les dents trop près de la lèvre se voient bouche fermée (elles dépassent du toit dans la mâchoire) : les reculer de 12 mm.
+- Un vide trop profond pour une petite tête ressort sous le menton (Plume) : `profondeur` et `portee` plus petites.
+- La paupière du bas (`paupiere bas=`) fait des bandes sombres sur Barnabé et mord l'œil de Plume : elle n'est pas
+  utilisée ici, les joues montent par la retouche `sourire`.
+
+**Ce que ça coûte.** Fabrication : +20 s pour Barnabé. Modèle : 1,83 → 2,57 Mo pour Barnabé (tête 12 000 → 20 800
+triangles), 1,93 → 2,04 Mo pour Plume. Une pièce portée se fabrique comme avant (bonnet, pyjama, plâtre refaits).
+
+**Pas fait** : le contrôle des traversées (`outils/personnage.ts`) et les pièces du visage (lunettes, écharpe, barbes)
+sur ces deux modèles ; la colère de Barnabé (les dents serrées se lisent mal) ; un petit point sur le bec de Plume.
+
+**Page d'essai** : `visages.html` (`src/visages.ts`, `PAGE=visages npx vite build`) : la poste et le quai, visage du jeu
+ou vraie bouche, sept émotions, « Il parle », « De près », « Avec le corps ».
+
+**Deuxième essai (22/12 au soir), après l'avis de Jérémie : « bec loupé », « joie effrayante ».**
+
+- Un grand sourire fait peur dès que les coins montent haut et s'écartent, que la bouche s'ouvre grand et que les dents font une barre. Joie = coins qui montent PEU (1,7 cm, pas 3,6), bouche ouverte ronde (un peu de la retouche « oh »), dents courtes (6 mm), bord des lèvres en trait sombre et non rouge (`couleurs=dict(levre=…)`).
+- La joie se lit d'abord dans les YEUX : paupières plus ouvertes, sourcils hauts, et la paupière du bas qui monte en arc (`paupiere=dict(bas=largeur, creux=…, couleurBas=…, bordBas=(couleur, largeur))`, expression `rieurs=0..1`, `Personnage.rieurs()` dans le jeu, sans effet sur un modèle qui n'en a pas). Elle est dessinée levée, vue de face, avec un bord en arc, puis rangée sous l'œil : une simple calotte de boule donne un bord droit (œil mi-clos, pas rieur).
+- Un BEC ne se fond pas : mou, il devient une pâte. Il reste dur et petit, comme chez les chouettes de dessin animé ; le bas du bec est large, s'ouvre peu (0,45 rad) sur une langue rose (forme nommée `langue` dans la mâchoire : elle garde sa couleur), les coins du bec et les joues montent par une retouche. La vraie bouche (bouche.py) est pour les museaux.
+- La COLÈRE ne se lit pas avec les sourcils seuls (descendus de plus de 2 cm, ils s'enfoncent dans la tête) : il faut le regard coupé en biais. `paupiere=dict(fronce=(nez, tempe))` ajoute une paupière au bord en biais, basse vers le nez, rangée au-dessus de l'œil ; expression `fronce=0..1`, `Personnage.fronce()`. Avec un peu de `rieurs` (0,3) l'œil se plisse.
+- Les sourcils en arc de Plume penchent à l'envers de ceux de Barnabé : vérifier le signe de `penché` en image pour chaque personnage (dans le jeu, la colère de Plume a l'air inquiète et sa tristesse fâchée).
+- Deux fabrications en même temps avec le serveur de pages ouvert : la page se recharge au milieu des photos. Photographier l'une après l'autre.
+>>>>>>> g3f
