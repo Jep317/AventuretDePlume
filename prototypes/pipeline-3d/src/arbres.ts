@@ -1,6 +1,6 @@
 // Les arbres de l'île, fabriqués par la page (22/12, Jérémie : « propose une amélioration graphique pour les arbres ou
-// plusieurs choix »). ESSAI : aucun lieu ne s'en sert encore ; la page arbres.html les compare aux arbres d'aujourd'hui
-// (modèles de l'atelier arbre_sapin, village_arbre, hutte_saule, hutte_bouleau) dans le décor du pont.
+// plusieurs choix »). Jérémie a choisi les NOUEUX, partout (22/12) : tous les lieux s'en servent (remplacerArbre, varier,
+// jeunesArbres, et les forêts lointaines `bosquet` de relief.ts). La page arbres.html garde la comparaison des quatre.
 //
 // Quatre styles, chacun pour les quatre essences (feuillu, sapin, saule, bouleau) :
 //   - 'grappes'  : le feuillage en grappes au bout de branches visibles, une ombre douce dedans et dessous ;
@@ -392,39 +392,112 @@ export function triangles(style: StyleArbre): Record<Essence, number> {
   return o
 }
 
+// ─── Les jeunes arbres et le grand tilleul de la rue ────────────────────────────────────────────────
+/** Un jeune arbre noueux (≈ 2 m), léger : on en sème des centaines. */
+function jeune(essence: 'feuillu' | 'sapin' | 'bouleau', graine: number): BufferGeometry {
+  const r = tirage(graine), parts: BufferGeometry[] = [], H = essence === 'bouleau' ? 1.5 : 1.15
+  const souple: Souplesse = (p) => [Math.pow(Math.max(0, p.y) / 2.2, 2), 0.3]
+  const ecorce = essence === 'bouleau' ? ecorceBouleau(graine) : bois(1.3)
+  if (essence === 'sapin') {
+    parts.push(finir(tige(new Vector3(0, -0.1, 0), new Vector3(0, 1.7, 0), 0.06, 0.02, 5), ecorce, souple))
+    const peindre = ombrer(new Vector3(0, 1.1, 0), 1.1, 1.3, 0.9, 'sapin', 'feuillage', 0, 0.12)
+    for (let i = 0; i < 4; i++) parts.push(finir(etage((r() - 0.5) * 0.06, 0.35 + i * 0.4, (r() - 0.5) * 0.06, 0.62 - i * 0.13, 0.62, 8, 0.3, 0.3, graine + i), peindre, souple))
+    return mergeGeometries(parts)
+  }
+  const coude = new Vector3((r() - 0.5) * 0.3, H * 0.55, (r() - 0.5) * 0.3), haut = new Vector3(-coude.x * 0.4, H, -coude.z * 0.4)
+  parts.push(finir(tige(new Vector3(0, -0.1, 0), coude, 0.07, 0.05, 5), ecorce, souple), finir(tige(coude, haut, 0.05, 0.03, 5), ecorce, souple))
+  const etale = essence === 'bouleau' ? 0.28 : 0.42, bouts = [haut.clone().add(new Vector3(0, 0.25, 0))]
+  for (let i = 0; i < 3; i++) {
+    const a = i * 2.094 + r() * 0.8, o = coude.clone().lerp(haut, 0.3 + r() * 0.6)
+    const b = o.clone().add(new Vector3(Math.cos(a) * etale, 0.25 + r() * 0.25, Math.sin(a) * etale))
+    parts.push(finir(tige(o, b, 0.03, 0.015, 4), ecorce, souple))
+    bouts.push(b)
+  }
+  couronne({ ...REGLAGES.noueux, couronne: 'plateaux' }, r, parts, bouts, essence === 'bouleau' ? 0.28 : 0.36, H, teintes(REGLAGES.noueux, r, essence), graine)
+  return mergeGeometries(parts)
+}
+let jeunes: BufferGeometry[] | undefined
+/** De jeunes arbres semés en [x, z, taille] (≈ 2 m pour une taille 1) : deux feuillus, un sapin, un bouleau. */
+export function jeunesArbres(liste: [number, number, number][], h: Hauteur): Group {
+  jeunes ??= [jeune('feuillu', 5), jeune('feuillu', 23), jeune('sapin', 41), jeune('bouleau', 59)].map((g) => { g.computeVertexNormals(); return g })
+  partagee ??= matiere()
+  const g = new Group(), M = new Matrix4(), q = new Quaternion()
+  jeunes.forEach((geo, k) => {
+    const ici = liste.filter(([x, z]) => Math.floor(hasard(x, z, 13) * 4) === k)
+    if (!ici.length) return
+    const m = new InstancedMesh(geo, partagee, ici.length)
+    ici.forEach(([x, z, t], i) => {
+      const v = t * (0.85 + hasard(x, z, 7) * 0.35)
+      m.setMatrixAt(i, M.compose(new Vector3(x, h(x, z) - 0.05, z), q.setFromAxisAngle(Y, hasard(x, z, 1) * 6.283), new Vector3(v, t * (0.85 + hasard(x, z, 8) * 0.4), v)))
+    })
+    m.castShadow = m.receiveShadow = true
+    m.onBeforeRender = () => { VENT.temps.value = performance.now() / 1000 }
+    g.add(m)
+  })
+  return g
+}
+/** Le grand tilleul de la rue : l'atelier garde son banc, sa branche basse et la fourche où la lettre est coincée
+ *  (rue_tilleul.py) ; le tronc et le feuillage noueux sont faits ici, au-dessus de la fourche pour qu'on voie la lettre. */
+function tilleul(): BufferGeometry {
+  const r = tirage(7), parts: BufferGeometry[] = [], H = 3.0, R = REGLAGES.noueux, ecorce = bois(1.3)
+  const souple: Souplesse = (p) => [Math.pow(Math.max(0, p.y - 2.4) / 5, 2), 0]          // rien ne bouge jusqu'à la fourche
+  const pts = [new Vector3(0, -0.1, 0), new Vector3(-0.05, 1.0, 0.03), new Vector3(0.03, 1.9, 0), new Vector3(-0.04, H, -0.05)], ray = [0.27, 0.21, 0.18, 0.13]
+  for (let i = 0; i < 3; i++) parts.push(finir(tige(pts[i], pts[i + 1], ray[i], ray[i + 1], 8, 3), ecorce, souple))
+  for (let i = 0; i < 5; i++) { const a = i * 1.257 + 0.3; parts.push(finir(tige(new Vector3(0, 0.4, 0), new Vector3(Math.cos(a) * 0.5, -0.06, Math.sin(a) * 0.5), 0.13, 0.05, 5), ecorce, () => [0, 0])) }
+  const bouts = [new Vector3(0, H + 1.1, 0)]
+  for (let i = 0; i < 6; i++) {
+    const a = i * 1.047 + r() * 0.4, o = new Vector3(0, 2.45 + r() * 0.5, 0), l = 0.95 + r() * 0.3
+    const b = o.clone().add(new Vector3(Math.cos(a) * l, 0.75 + r() * 0.35, Math.sin(a) * l))
+    parts.push(finir(tige(o, b, 0.085, 0.045, 5), ecorce, souple))
+    for (const s of [-1, 1]) { const c = b.clone().add(new Vector3(Math.cos(a + s * 0.8) * 0.4, 0.35, Math.sin(a + s * 0.8) * 0.4)); parts.push(finir(tige(b, c, 0.045, 0.02, 4), ecorce, souple)); bouts.push(c) }
+  }
+  couronne(R, r, parts, bouts, 0.72, H, ['feuillage', 'herbe', 0.35, 1.5], 7)
+  return mergeGeometries(parts)
+}
+
 // ─── Les arbres de tous les lieux (Jérémie, 22/12 1 h 24 : « B noueux. Merge ça ») ───────────────────
 /** Le style retenu pour toute l'île. */
 export const STYLE: StyleArbre = 'noueux'
-/** Les modèles d'arbres de l'atelier que la page remplace par les arbres fabriqués (essence). Pas rue_tilleul : sa
- *  fourche porte la lettre et son banc, il reste celui de l'atelier. */
-const REMPLACES: Record<string, Essence> = { arbre_sapin: 'sapin', hutte_sapin: 'sapin', village_arbre: 'feuillu', hutte_saule: 'saule', hutte_bouleau: 'bouleau', lisiere_chene: 'feuillu' }
+/** Les modèles d'arbres de l'atelier que la page remplace par les arbres fabriqués (essence). rue_tilleul garde
+ *  de l'atelier son banc et la fourche qui porte la lettre : l'arbre s'y ajoute (tilleul). */
+const REMPLACES: Record<string, Essence> = { arbre_sapin: 'sapin', hutte_sapin: 'sapin', village_arbre: 'feuillu', hutte_saule: 'saule', hutte_bouleau: 'bouleau', lisiere_chene: 'feuillu', murmures_grand_arbre: 'feuillu' }
 let partagee: MeshStandardMaterial | undefined
 const hauteurDe = (g: BufferGeometry) => { g.computeBoundingBox(); return g.boundingBox!.max.y }
 /** Remplace le contenu d'un modèle d'arbre de l'atelier (glb chargé) par un arbre du style retenu, à la même
  *  hauteur ; rend faux si `nom` n'est pas un arbre. Appelé par Tableau.monter pour chaque meuble. */
 export function remplacerArbre(modele: Group, nom: string): boolean {
+  if (nom === 'rue_tilleul') {
+    const g = tilleul()
+    g.computeVertexNormals()
+    modele.add(arbre(g, 'tilleul'))
+    return true
+  }
   const e = REMPLACES[nom]
   if (!e) return false
   const h = new Box3().setFromObject(modele).max.y
   modele.clear()
   const geo = variantes(STYLE, e)[0]
+  const m = arbre(geo, e)
+  m.scale.setScalar(h > 0.5 ? h / hauteurDe(geo) : 1)
+  modele.add(m)
+  return true
+}
+function arbre(geo: BufferGeometry, e: Essence | 'tilleul'): Mesh {
   partagee ??= matiere()
   const m = new Mesh(geo, partagee)
-  m.scale.setScalar(h > 0.5 ? h / hauteurDe(geo) : 1)
   m.userData.arbre = e
   m.castShadow = true
   m.receiveShadow = true
   m.onBeforeRender = () => { VENT.temps.value = performance.now() / 1000 }
-  modele.add(m)
-  return true
+  return m
 }
 /** Après avoir posé une copie d'un modèle d'arbre (les forêts des pages) : une des variantes, tirée de sa place,
  *  pour que deux arbres voisins ne soient pas pareils. Sans effet sur les autres objets. */
 export function varier(o: Object3D): void {
   o.updateMatrixWorld(true)
   o.traverse((x) => {
-    const e = x.userData.arbre as Essence | undefined
-    if (!e) return
+    const e = x.userData.arbre as Essence | 'tilleul' | undefined
+    if (!e || e === 'tilleul') return
     const v = variantes(STYLE, e), p = new Vector3().setFromMatrixPosition(x.matrixWorld)
     const g = v[Math.floor(hasard(p.x, p.z, 21) * v.length)]
     const m = x as Mesh

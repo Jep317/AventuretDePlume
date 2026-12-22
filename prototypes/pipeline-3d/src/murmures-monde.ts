@@ -9,6 +9,7 @@ import { Eau, coulerTout } from './eau'
 import { lueurGrandeLanterne } from './grande-lanterne'
 import { hexton } from './matieres'
 import { BUTTE, CHEMIN, LAC, LARGEUR_RUISSEAU, PASSERELLE, POINTS_RUISSEAU, SOMMET, VASQUES, rayonLac, distLigne, hautChemin, hauteur, sommet, surChemin, surRuisseau, teinte } from './murmures-relief'
+import { varier } from './arbres'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
 import type { Rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
@@ -129,8 +130,10 @@ export async function monterMurmures(R: Rendu, res: Ressources, png: (c: string)
   /** Le cœur des lacets : on y voit le sentier, pas de grand arbre (seulement des jeunes et des buissons). */
   const lacets = (x: number, z: number) => x > -8.5 && x < 7 && z > -27 && z < 8
   const pente = (x: number, z: number) => Math.hypot(hauteur(x + 0.5, z) - hauteur(x - 0.5, z), hauteur(x, z + 0.5) - hauteur(x, z - 0.5))
+  /** Devant la bouche du tronc creux : là où Pépin court (montagne-foret.ts), rien ne pousse. */
+  const courPepin = (x: number, z: number) => Math.hypot(x + 1.4, z + 2.0) < 1.6
   const libre = (x: number, z: number, m: number) =>
-    !surChemin(x, z, m) && !surRuisseau(x, z, m + 0.4) && Math.hypot(x - BUTTE.x, z - BUTTE.z) > 3.5 && Math.hypot(x - LAC.x, z - LAC.z) > rayonLac(x, z) + 3
+    !surChemin(x, z, m) && !surRuisseau(x, z, m + 0.4) && Math.hypot(x - BUTTE.x, z - BUTTE.z) > 3.5 && !courPepin(x, z) && Math.hypot(x - LAC.x, z - LAC.z) > rayonLac(x, z) + 3
   /** Devant la caméra d'en bas : rien de haut. */
   const devant = (x: number, z: number) => z > 8 && Math.abs(x - 2) < 9
   const arbres = new Group()
@@ -142,6 +145,7 @@ export async function monterMurmures(R: Rendu, res: Ressources, png: (c: string)
       c.position.set(x, h(x, z) - 0.08, z)
       c.rotation.y = i * 2.4
       c.scale.setScalar(e0 + (((i * 37) % 10) / 10) * (e1 - e0))
+      varier(c)
       arbres.add(c)
     })
   }

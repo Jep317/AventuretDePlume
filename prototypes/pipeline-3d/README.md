@@ -2884,3 +2884,16 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Leçon, mesurer avant d'alléger* : la page du pont mettait 4 à 6 min à charger sous robot. Ce n'était pas ses 26 Mo mais une recherche du moteur (`search`) qui épuisait 50 000 parties à chaque ouverture pour ne rien trouver, avant une seconde qui répond en 22 ms. Retirée (aussi dans les grottes) : 274 s → 30 s. Une `search` appelée dans une page doit toujours aboutir ; sinon la remplacer par une suite de gestes écrite.
 - *Un seul ordre pour le toucher* (`tournee.ts`) : la bête elle-même, puis ce qui est utile, puis une farce, puis la zone large de la bête. Une farce rend la main (`ouFarce` → null) dès que la navigation prend le doigt.
 - *Relances* : une seule façon (`relance.ts`), le grenier y est passé.
+
+**Les arbres noueux partout, et Pépin dans la forêt (22 décembre, matin)**. Jérémie : « Les arbres sont les noueux
+partout », « Pépin très bien ».
+- *Arbres* : ce que la réunion avait laissé : la forêt des Murmures, l'alpage et l'observatoire répétaient un seul arbre
+  (il manquait `varier` après la copie) ; le grand arbre des Murmures ; les jeunes arbres (`jeunesArbres`, appelé par
+  `arbrisseaux`) ; les forêts lointaines (`bosquet`) ; le tilleul de la rue. Un nouveau modèle d'arbre s'ajoute à
+  `REMPLACES` (src/arbres.ts), une nouvelle forêt appelle `varier(copie)`.
+- *Le tilleul* : l'atelier garde ce que le jeu utilise (banc, branche basse, fourche de la lettre), la page fait le tronc
+  et le feuillage. À refaire ainsi pour tout arbre qui porte quelque chose.
+- *Piège* : un noueux est bien plus large que l'ancien arbre rond de même hauteur : derrière une maison, sa couronne
+  traverse le toit. Le reculer ou le rapetisser (place, l'arbre derrière la maison du port).
+- *Pépin* : flûte, boule, un œil, puis il bondit en boule dans la bouche noire du tronc (un disque : il y disparaît, rien
+  à creuser). Rien ne pousse devant la bouche (`courPepin`, murmures-monde.ts).
