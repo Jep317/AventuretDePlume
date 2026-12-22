@@ -5779,5 +5779,155 @@
    "force": 3,
    "nuance": "conteuse"
   }
+ },
+ "13a99aac": {
+  "qui": "plume",
+  "texte": "Il trouve un cadeau.",
+  "fichier": "13a99aac.mp3",
+  "sim": 1.0,
+  "entendu": "Il trouve un cadeau.",
+  "duree": 1.92,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "9d0564bc": {
+  "qui": "plume",
+  "texte": "Tout à coup, un gros ballon sort de la boîte !",
+  "fichier": "9d0564bc.mp3",
+  "sim": 1.0,
+  "entendu": "Tout à coup, un gros ballon sort de la boîte.",
+  "duree": 3.0,
+  "exag": 0.95,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "conteuse"
+  }
+ },
+ "c81263cd": {
+  "qui": "plume",
+  "texte": "Hector est dans la forêt.",
+  "fichier": "c81263cd.mp3",
+  "sim": 0.48,
+  "entendu": "Héctor est dans la forêt. Bossez. Apprenons ces pauvres teussies curins.  Rose Héctor est dans la...",
+  "duree": 5.2,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "cd43cc07": {
+  "qui": "plume",
+  "texte": "Lucien est au bord de la mer.",
+  "fichier": "cd43cc07.mp3",
+  "sim": 1.0,
+  "entendu": "Lucien est au bord de la mer.",
+  "duree": 1.64,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "c26cd202": {
+  "qui": "plume",
+  "texte": "Lucien est dans la forêt.",
+  "fichier": "c26cd202.mp3",
+  "sim": 1.0,
+  "entendu": "Lucien est dans la forêt.",
+  "duree": 3.16,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "164ce7d9": {
+  "qui": "plume",
+  "texte": "Margot est au bord de la mer.",
+  "fichier": "164ce7d9.mp3",
+  "sim": 1.0,
+  "entendu": "Margot est au bord de la mer.",
+  "duree": 1.8,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "01262e4b": {
+  "qui": "plume",
+  "texte": "Elle cherche son cheval.",
+  "fichier": "01262e4b.mp3",
+  "sim": 0.75,
+  "entendu": "Il cherche son cheval.",
+  "duree": 1.72,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "eec59e49": {
+  "qui": "plume",
+  "texte": "Elle a très chaud.",
+  "fichier": "eec59e49.mp3",
+  "sim": 1.0,
+  "entendu": "Elle a très chaud.",
+  "duree": 2.28,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "e32e609f": {
+  "qui": "plume",
+  "texte": "Elle trouve un cadeau.",
+  "fichier": "e32e609f.mp3",
+  "sim": 1.0,
+  "entendu": "Elle trouve un cadeau.",
+  "duree": 3.04,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "461d990c": {
+  "qui": "plume",
+  "texte": "Margot est dans la forêt.",
+  "fichier": "461d990c.mp3",
+  "sim": 0.44,
+  "entendu": "Margot est dans la souris. Genne, pour chavoux assez proie.  Et dans la...",
+  "duree": 4.96,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
  }
 }
