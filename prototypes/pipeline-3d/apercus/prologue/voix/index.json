@@ -5030,5 +5030,247 @@
    "nom": "joie",
    "force": 2
   }
+ },
+ "9d3416a9": {
+  "qui": "plume",
+  "texte": "Qu’est-ce qui est tombé ?",
+  "fichier": "9d3416a9.mp3",
+  "sim": 0.53,
+  "entendu": "Qu'est-ce qu'il tombe ?  C'est...  B6 !",
+  "duree": 3.8,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "f2c25707": {
+  "qui": "plume",
+  "texte": "Le pont est tombé… Viens, on va voir !",
+  "fichier": "f2c25707.mp3",
+  "sim": 1.0,
+  "entendu": "Le pont est tombé ! Viens, on va voir !",
+  "duree": 4.0,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "inquiète"
+  }
+ },
+ "d9677b56": {
+  "qui": "barnabe",
+  "texte": "De l’encre violette. De grosses lettres. Hmpf. Qui écrit comme ça, sur l’île ?",
+  "fichier": "d9677b56.mp3",
+  "sim": 0.97,
+  "entendu": "de l'encre violette, de grosses lettres, qui écrit comme ça sur l'île ?",
+  "duree": 5.08,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "bougon"
+  }
+ },
+ "61685960": {
+  "qui": "plume",
+  "texte": "Chut ! Tu entends ? Ça vient de dessous !",
+  "fichier": "61685960.mp3",
+  "sim": 1.0,
+  "entendu": "Chut ! Tu entends ! Ça vient de dessous !",
+  "duree": 3.56,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "à voix basse"
+  }
+ },
+ "1a0976db": {
+  "qui": "barnabe",
+  "texte": "Sous le plancher ? Il n’y a rien, sous le plancher.",
+  "fichier": "1a0976db.mp3",
+  "sim": 0.9,
+  "entendu": "sous plancher. Il n'y a rien sous plancher.",
+  "duree": 3.44,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "bougon"
+  }
+ },
+ "60fc1c3d": {
+  "qui": "plume",
+  "texte": "Demain, toi et moi, on mène l’enquête !",
+  "fichier": "60fc1c3d.mp3",
+  "sim": 1.0,
+  "entendu": "Demain, toi et moi, on mène l'enquête.",
+  "duree": 3.4,
+  "exag": 0.74,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "determination",
+   "force": 3
+  }
+ },
+ "52afd941": {
+  "qui": "plume",
+  "texte": "Quelle première journée ! On fait une belle équipe, toi et moi.",
+  "fichier": "52afd941.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle première journée, on fait une belle équipe, toi et moi.",
+  "duree": 4.16,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "0bf127a4": {
+  "qui": "plume",
+  "texte": "Quelle nuit ! Toute l’île a travaillé ensemble.",
+  "fichier": "0bf127a4.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle nuit, toute l'île a travaillé ensemble.",
+  "duree": 2.84,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "7fba2bff": {
+  "qui": "plume",
+  "texte": "J’ai vu la Grande Lanterne de tout près ! Quelle belle journée !",
+  "fichier": "7fba2bff.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai vu la grande lanterne de tout près.  Quelle belle journée !",
+  "duree": 4.68,
+  "exag": 0.95,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "26ac68e2": {
+  "qui": "plume",
+  "texte": "Regarde ! Des gemmes, pour toi !",
+  "fichier": "26ac68e2.mp3",
+  "sim": 0.8,
+  "entendu": "Regarde, des gênes pour toi !",
+  "duree": 3.24,
+  "exag": 0.95,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "69a5db60": {
+  "qui": "plume",
+  "texte": "La casquette de Barnabé ! Elle t’attend aussi dans le vestiaire.",
+  "fichier": "69a5db60.mp3",
+  "sim": 0.91,
+  "entendu": "La casquette de Barnabé, elle t'attend aussi dans le bestiaire.",
+  "duree": 4.6,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "e7388c23": {
+  "qui": "plume",
+  "texte": "J’ouvre le carnet de la fête. Qu’est-ce qu’on a trouvé, aujourd’hui ?",
+  "fichier": "e7388c23.mp3",
+  "sim": 1.0,
+  "entendu": "J'ouvre le carnet de la fête. Qu'est-ce qu'on a trouvé aujourd'hui ?",
+  "duree": 4.64,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "2c9e45df": {
+  "qui": "plume",
+  "texte": "Je les rangerai plus tard.",
+  "fichier": "2c9e45df.mp3",
+  "sim": 1.0,
+  "entendu": "Je les rangerai plus tard.",
+  "duree": 1.72,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "353d6f33": {
+  "qui": "anatole",
+  "texte": "Quelle douce écharpe ! Je vais m’endormir debout.",
+  "fichier": "353d6f33.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle douce écharpe. Je vais m'endormir debout.",
+  "duree": 3.96,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "f99f223e": {
+  "qui": "plume",
+  "texte": "De quelle couleur ? Et pour qui ?",
+  "fichier": "f99f223e.mp3",
+  "sim": 1.0,
+  "entendu": "de quelle couleur et pour qui.",
+  "duree": 2.48,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "a71aa2ee": {
+  "qui": "gisele",
+  "texte": "Ma laine ! Le compte est bon. Tu lis bien les nombres !",
+  "fichier": "a71aa2ee.mp3",
+  "sim": 0.86,
+  "entendu": "Malaine, le compte est bon, tu lis bien les nombres.",
+  "duree": 3.58,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "d1521d30": {
+  "qui": "gisele",
+  "texte": "Et une écharpe à tricoter ? Mes aiguilles sont déjà parties !",
+  "fichier": "d1521d30.mp3",
+  "sim": 1.0,
+  "entendu": "et une écharpe à tricoter,  mes aiguilles sont déjà parties.",
+  "duree": 3.34,
+  "exag": 0.63,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }
