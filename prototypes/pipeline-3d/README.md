@@ -977,6 +977,24 @@ du fond -z, rive ouest à gauche où l'on joue, barrage en z = -2,6, lac des cas
 - *Propre à la scène* : les placements, la hutte (dôme de branches peint par `branchages()`), le lointain.
 - *Ce qui a coûté* : l'eau noire (normales), le relief demandé en cours de route ; poids de la page 3,8 Mo (1,8 Mo gzip).
 
+### Les lettres qu'on ne trouve pas (indices oraux et fin de tournée, 21/12)
+
+Jérémie, en jouant : la lettre « vers le port » introuvable, celle du rebord invisible de la place, les enveloppes sans
+nom, comment remettre une lettre, et rien ne disait de retourner à la poste (ni ne laissait dire « j'ai fini »).
+- **Une piste se lit d'abord** : le mot de Margot (palier 1) dit aussi « Une autre est au port ». Les indices oraux
+  disent où aller, jamais quoi toucher (pas de doigt, pas de lueur).
+- **Commun, dans les fiches** : `ARRIVEES_PROLOGUE` (dit une fois en arrivant, si la condition tient) a servi une
+  deuxième fois pour les indices (V3a, V3b, V12a, V14a, V18a, V5b.*) ; nouveau `RELANCES_PROLOGUE` : dit une fois quand
+  la condition tient depuis `apres` secondes où l'enfant peut toucher (0 : à la première attente ; V2a comment donner
+  une lettre, V14b Margot au quai après 45 s). La page compte le temps (`compterRelances`) ; `survol` = Margot passe
+  au-dessus (`PassageMargot.survoler`, vol commun). `#calme` coupe les relances à délai pour les robots.
+- **Fin de tournée** : moment `tournee-finie` (répétable, à la poste, dès 5 lettres remises) ; fin-du-prologue demande
+  `sait tournee.finie`. Le choix est en **boutons écrits** (`CHOIX_EN_BOUTONS`, `#fin-tournee`), pas dans l'image
+  (Jérémie : « choix clair écrit avec bouton »). « Pas encore » ressort par la porte, la question revient à la visite suivante.
+- **Propre à la scène** : la lettre du rebord agrandie (×2,2) qui frémit au vent (`venter`) ; noms des enveloppes l7,
+  l8, recette dans `nom-sur-enveloppe` (P1).
+- Robots : jouer-tournee-lettres vérifie les indices dits, « pas encore » puis « oui » ; jouer-prologue clique « oui ».
+
 ## Ce qui est commun, ce qui est propre à un personnage
 
 - **Commun** (aucun nom de personnage dedans) : toute la fabrique, la bibliothèque de mouvements,
@@ -2050,3 +2068,8 @@ bouleau 896, saule 2968 ; A 114/825/979/1225 ; B 524/1023/1014/1100 ; C 552/595/
 feuillus sont plus légers qu'aujourd'hui, les sapins de B et C plus lourds (×4 : la scène du pont passe de 210 000 à
 ~295 000 triangles). *À décider par Jérémie* ; ensuite seulement, remplacer arbre_sapin / village_arbre / hutte_saule /
 hutte_bouleau dans les lieux (un commit par lieu), et décider si le lointain (`bosquet`) suit.
+### Réunion de la rive est et de la nuit de tempête dans le lien ★ (lot TR, 22/12)
+- Réunis sur s0jsw5 99bcc5f : JR (rive est), JE (bateau), JD (grottes), JC (radeau), la charte des matières (7cyfpv, version 3 des grottes), TG (Gisèle, Chevrette, Anatole), TJ (nuit) et TJ-R (matin). Conflits : le carnet (tout gardé), `src/pont.ts` (`#corde` / `#sans-corde` puis `#apres-tempete`, les deux gardés), `outils/jouer-pont.cjs` (voies C, CL, TS, TP), `apercus/ponton.html` (reconstruit).
+- La suite du lien ★ dépend de la partie : `signalerFin(suite)` (src/enchaine.ts) dit comment le tableau a fini, et `jouer.html` choisit le suivant (`suite()` dans src/jouer.ts). Le pont dit par où Plume traverse (`arrivee` pont, passerelle ou radeau), la voie de la rivière et le vieux plan → `rive-est.html#arrivee=…` ; la rive est, au soir du baromètre → `nuit.html#voie=A|B|passe|aucune` ; la nuit, si Augustin et Firmin ont veillé ensemble et que la dispute est encore ouverte → `pont.html#apres-tempete[=plan]`, puis « À suivre ». Les grottes et le bateau finissent à la rive est (`#tableau=grottes-jeu`, `#tableau=bateau` : le pont n'y mène pas encore). La nuit enchaînée part au toucher du gros bouton de `jouer.html` (`depart()`), sans son propre bouton.
+- Leçon : chaque tableau refabrique sa partie (le pont, la rive est, la nuit) ; ce qui passe d'un tableau à l'autre est seulement ce que `suite` dit. À enrichir quand un tableau dépendra vraiment d'un choix fait plus tôt (la sacoche, les aides).
+- Robots : `outils/jouer-prologue.cjs` va maintenant jusqu'au départ de la rive est ; `outils/jouer-suite.cjs` vérifie les enchaînements après le pont sans rejouer chaque tableau. `apercus/prologue/` pèse ~90 Mo (le pont 25 Mo, la tournée 18 Mo).
