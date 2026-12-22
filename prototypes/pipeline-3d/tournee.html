@@ -20,8 +20,12 @@
         <p id="texte-lettre" class="imprimerie"></p>
         <div class="boutons"><button id="lire-ensemble">Lire avec Plume</button><button id="continuer" class="vert">J'ai lu</button></div>
       </div>
+      <!-- Ta tournée est finie ? Deux boutons écrits (Jérémie, 21/12), remplis par le moteur (les options du choix). -->
+      <div id="fin-tournee" hidden></div>
     </div>
     <div id="sacoche" hidden></div>
+    <!-- Une boîte lue de près (son nom en grand) : revenir, ou y glisser la lettre choisie. -->
+    <div id="lecture-pres" class="lecture-pres" hidden><p id="ecrit"></p><div class="boutons"><button id="boite-revenir">◀ Revenir</button><button id="boite-glisser" class="vert" hidden>✉️ Glisser la lettre</button></div></div>
     <button id="longer-g" class="longer" hidden aria-label="Plus loin à gauche">◀</button>
     <button id="longer-d" class="longer" hidden aria-label="Plus loin à droite">▶</button>
     <div id="barre">
@@ -45,6 +49,13 @@
       #longer-d { right: max(12px, env(safe-area-inset-right)); }
       #texte-lettre { font-size: 24px; line-height: 1.5; margin: 4px 0; }
       #mot-btn.attend { animation: tapote 1.2s ease-in-out infinite; background: #fff1c4; }
+      /* La boîte lue de près : en haut au milieu (la sacoche est en haut à droite) ; le nom reste écrit en grand. */
+      #lecture-pres { align-items: center; }
+      #lecture-pres #ecrit { font-size: 34px; line-height: 1.2; letter-spacing: 1px; }
+      #lecture-pres .boutons { gap: 12px; }
+      #lecture-pres .boutons button { font-size: 20px; padding: 10px 16px; border-radius: 8px; border: 2px solid #d9cbaa; background: #fffaf0; cursor: pointer; }
+      #lecture-pres .vert { background: #5c9a4a !important; border-color: #4b8239 !important; color: #fff; font-weight: bold; }
+      @media (max-height: 500px) { #lecture-pres { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; padding: 6px 12px; background: #f6efdc !important; border: 1px solid #d8c9a6 !important; } #lecture-pres #ecrit { display: block; font-size: 26px; } #lecture-pres .boutons button { font-size: 17px; padding: 6px 12px; } }
       @media (max-height: 500px) { #sacoche { gap: 5px; } #sacoche .enveloppe { height: 44px; font-size: 18px; min-width: 76px; } #texte-lettre { font-size: 19px; } }
       /* Un téléphone debout : la place est un carrefour trop large pour tout montrer ; on demande de le tourner. */
       #tourner { display: none; position: fixed; inset: 0; z-index: 20; background: rgba(40, 28, 16, 0.82); color: #fff; font-size: 64px; align-items: center; justify-content: center; }

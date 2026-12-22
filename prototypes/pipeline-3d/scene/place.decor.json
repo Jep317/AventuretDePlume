@@ -221,7 +221,8 @@
     -1.75
    ],
    "echelle": 1.4,
-   "lacet": 2.5
+   "lacet": 2.5,
+   "id": "pot.abeille"
   },
   {
    "id": "chat",
@@ -268,8 +269,8 @@
    "id": "moineau.0",
    "objet": "place_moineau",
    "en": [
-    -1.1,
-    0.7
+    -1.5,
+    -0.3
    ],
    "lacet": 0.6,
    "echelle": 1.5
@@ -298,8 +299,8 @@
    "id": "moineau.1",
    "objet": "place_moineau",
    "en": [
-    -0.8,
-    1.05
+    -1.2,
+    0.0
    ],
    "lacet": 2.4,
    "echelle": 1.5
@@ -328,8 +329,8 @@
    "id": "moineau.2",
    "objet": "place_moineau",
    "en": [
-    -1.35,
-    1.15
+    -1.75,
+    0.1
    ],
    "lacet": -1.0,
    "echelle": 1.5
@@ -429,6 +430,57 @@
     2.0,
     -30.0
    ]
+  },
+  {
+   "id": "abeille",
+   "objet": "place_abeille",
+   "en": [
+    1.7,
+    -1.75
+   ],
+   "y": 0.25,
+   "lacet": -0.6,
+   "echelle": 1.6
+  },
+  {
+   "id": "abeille.g",
+   "objet": "place_abeille_aile",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "abeille",
+   "accroche": "aile.g"
+  },
+  {
+   "id": "abeille.d",
+   "objet": "place_abeille_aile",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "abeille",
+   "accroche": "aile.d"
+  },
+  {
+   "id": "affiche",
+   "objet": "place_affiche",
+   "en": [
+    -2.29,
+    -4.75
+   ],
+   "y": 2.3,
+   "lacet": 1.5708
+  },
+  {
+   "id": "volet",
+   "objet": "place_volet",
+   "en": [
+    0,
+    0
+   ],
+   "sur": "facade.auberge",
+   "accroche": "volet"
   }
  ],
  "sorties": [
@@ -476,6 +528,44 @@
    "vers": "riviere.rive-ouest",
    "touche": "sol",
    "zone": "chemin.moulin"
+  }
+ ],
+ "farces": [
+  {
+   "id": "fontaine",
+   "anim": "gicler",
+   "objets": [
+    "fontaine",
+    "jets"
+   ],
+   "r": {
+    "bouche": 1.2,
+    "haut": 0.75,
+    "gouttes": 48
+   }
+  },
+  {
+   "id": "abeille",
+   "anim": "bourdonner",
+   "objets": [
+    "abeille",
+    "pot.abeille"
+   ]
+  },
+  {
+   "id": "affiche",
+   "anim": "battant",
+   "r": {
+    "axe": 1,
+    "ouvre": -1.05,
+    "tient": 0.9,
+    "fremit": 0.12
+   },
+   "son": "flap"
+  },
+  {
+   "id": "volet",
+   "anim": "battant"
   }
  ]
 }

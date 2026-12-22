@@ -29,6 +29,15 @@
   { "id": "libellule.1", "objet": "hutte_libellule", "en": [-1.2, 11.0], "y": 0.3 },
   { "id": "libellule.2", "objet": "hutte_libellule", "en": [3.4, 13.0], "y": 0.4 },
   { "id": "papillon.1", "objet": "place_papillon", "en": [-5.4, 11.8], "y": 0.6 },
-  { "id": "papillon.2", "objet": "place_papillon", "en": [7.6, 12.6], "y": 0.7 }
+  { "id": "papillon.2", "objet": "place_papillon", "en": [7.6, 12.6], "y": 0.7 },
+  { "id": "galet", "objet": "berge_galet", "en": [-1.7, 14.5], "y": -1.45, "lacet": 1.2 },
+  { "id": "cane", "objet": "berge_cane", "en": [1.2, 14.0], "y": -1.825, "lacet": 1.57 },
+  { "id": "saulet", "objet": "berge_saulet", "en": [-3.4, 15.8], "lacet": 0.3 },
+  { "id": "saulet.rideau", "objet": "berge_saulet_rideau", "en": [0, 0], "y": 0, "sur": "saulet", "accroche": "rideau" }
+ ],
+ "farces": [
+  { "id": "galet", "anim": "ricochet", "r": { "loin": 2.2, "eau": -0.4 } },
+  { "id": "cane", "anim": "filer", "r": { "loin": 2.4 } },
+  { "id": "saulet", "anim": "balancer", "bouge": "saulet.rideau", "objets": ["saulet", "saulet.rideau"], "duree": 7, "r": { "repos": 0.04, "vitRepos": 0.9, "amp": 0.3, "amort": 0.45, "freq": 3.4, "travers": 0.5 } }
  ]
 }

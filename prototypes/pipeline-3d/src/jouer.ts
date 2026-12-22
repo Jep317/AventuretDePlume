@@ -15,20 +15,26 @@ const TABLEAUX: Tableau[] = [
   { page: 'arrivee.html', bouton: '⛵ Monter à bord' },
   { page: 'tri.html', bouton: 'Aller à la poste ▶', enchaine: true },
   { page: 'tournee.html', bouton: 'Continuer ▶' },
-  { page: 'pont.html', bouton: 'Aller voir le pont ▶', titre: 'Le lendemain matin…' },
+  { page: 'pont.html', bouton: 'Aller voir le pont ▶', enchaine: true },
 ]
 // Après le pont, la suite dépend de la partie (lot TR, 22/12) : chaque tableau dit en finissant comment il a fini
 // (signalerFin(suite)). Le pont : par où Plume traverse → la rive est (rive-est.html#arrivee=pont|passerelle|radeau) ;
 // la rive est, au soir du baromètre → la nuit de tempête (nuit.html#voie=… d'après la voie de la rivière) ; la nuit, si
 // Augustin et Firmin ont veillé ensemble et que la dispute est encore ouverte → le matin à la rivière
-// (pont.html#apres-tempete). Les grottes (grottes-jeu) et le bateau des loutres (bateau) finissent à la rive est :
+// (pont.html#apres-tempete) ; puis la journée là-haut (montagne.html, réunion 2) selon ce que la nuit a laissé à
+// l'alpage et à l'observatoire. Les grottes (grottes-jeu) et le bateau des loutres (bateau) finissent à la rive est :
 // on les commence par `#tableau=grottes-jeu` ou `#tableau=bateau` (le pont n'y mène pas encore).
 const VOIE_NUIT: Record<string, string> = { augustin: 'A', firmin: 'B', partagee: 'passe', aucune: 'aucune' }
 let voieRiviere = 'aucune'
 let avecPlan = false
+/** Ce que la nuit a laissé là-haut (alpage, observatoire : protege | abime) et si la pomme de Lucie est dans la sacoche. */
+let laHaut = ''
+const montagne = (): Tableau => ({ page: `montagne.html#voie=${VOIE_NUIT[voieRiviere] ?? 'aucune'}${laHaut}`, bouton: 'Monter là-haut ▶', titre: 'La journée là-haut' })
 function suite(page: string, s: Record<string, string> | undefined): Tableau | null {
   const nom = page.split('#')[0]
-  if (page.includes('apres-tempete')) return null   // le matin après la tempête : fin du lien pour l'instant
+  if (page.includes('apres-tempete')) { voieRiviere = s?.voie ?? voieRiviere; return montagne() }
+  if (nom === 'montagne.html') return null   // le retour à la poste : fin du lien pour l'instant
+  if (nom === 'nuit.html') laHaut = (['alpage', 'observatoire', 'pomme'] as const).map((k) => (s?.[k] ? `&${k}=${s[k]}` : '')).join('')
   if (s?.vers === 'rive-est') {
     voieRiviere = s.voie ?? 'aucune'
     avecPlan = s.plan === '1'
@@ -39,6 +45,7 @@ function suite(page: string, s: Record<string, string> | undefined): Tableau | n
   if (s?.vers === 'nuit') return { page: `nuit.html#voie=${VOIE_NUIT[voieRiviere] ?? 'aucune'}`, bouton: '▶ Rentrer à la poste', titre: 'La nuit de tempête' }
   if (nom === 'nuit.html' && s?.ensemble === '1' && voieRiviere === 'aucune')
     return { page: `pont.html#apres-tempete${avecPlan ? '=plan' : ''}`, bouton: 'Aller à la rivière ▶', titre: 'Le lendemain matin…' }
+  if (nom === 'nuit.html') return montagne()
   return null
 }
 let liste: Tableau[] = [...TABLEAUX]
@@ -131,11 +138,11 @@ $('#plein').onclick = () => (document.fullscreenElement ? void document.exitFull
 $('#maison').onclick = () => location.assign(MAISON)
 
 // `#tableau=pont` : commencer à ce tableau (pour essayer le dernier sans rejouer tout le prologue).
-// Les tableaux d'après le pont : `#tableau=rive-est&arrivee=radeau`, `#tableau=nuit&voie=B`, `#tableau=grottes-jeu`,
+// Les tableaux d'après le pont : `#tableau=rive-est&arrivee=radeau`, `#tableau=nuit&voie=B`, `#tableau=montagne`, `#tableau=grottes-jeu`,
 // `#tableau=bateau` (le reste de l'adresse est passé au tableau).
 const demande = params.get('tableau')
 let depart = Math.max(0, TABLEAUX.findIndex((t) => t.page === `${demande}.html`))
-if (demande && !depart && demande !== 'arrivee' && ['rive-est', 'nuit', 'grottes-jeu', 'bateau'].includes(demande)) {
+if (demande && !depart && demande !== 'arrivee' && ['rive-est', 'nuit', 'montagne', 'grottes-jeu', 'bateau'].includes(demande)) {
   liste = [...TABLEAUX, { page: `${demande}.html`, bouton: 'Commencer ▶' }]
   depart = liste.length - 1
   if (demande === 'nuit') voieRiviere = Object.entries(VOIE_NUIT).find(([, v]) => v === params.get('voie'))?.[0] ?? 'augustin'

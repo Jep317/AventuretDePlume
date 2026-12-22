@@ -18,9 +18,9 @@ import type { Ressources } from './tableau'
 import './page.css'
 import './halte.css'
 
-const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{halte_*,lisiere_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{halte_*,lisiere_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{halte_*,lisiere_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{halte_*,lisiere_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.glb', '../modele/objets/nature_{nid,hirondelle,hirondelle_aile,coccinelle,coccinelle_elytre_g,coccinelle_elytre_d,herisson,glands,gland,champignons}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{halte_*,lisiere_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.png', '../modele/objets/nature_{nid,hirondelle,hirondelle_aile,coccinelle,coccinelle_elytre_g,coccinelle_elytre_d,herisson,glands,gland,champignons}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{halte_*,lisiere_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.json', '../modele/objets/nature_{nid,hirondelle,hirondelle_aile,coccinelle,coccinelle_elytre_g,coccinelle_elytre_d,herisson,glands,gland,champignons}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 import LIEU_HALTE from '../scene/halte.lieu.json'
 import LIEU_LISIERE from '../scene/lisiere.lieu.json'
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }

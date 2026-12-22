@@ -27,7 +27,8 @@ function auPont(): Etat {
   let e = start(h, newGame(h, 'owl', 7), ctx)
   for (const a of search(h, ctx, { depuis: e, but: (x) => x.faits.prologue === 'fini', jourMax: 2 })!) e = play(h, e, ctx, a)
   if (e.lieu !== 'village.place') e = play(h, e, ctx, { type: 'aller', vers: 'village.place' })
-  return aller(e, 'riviere.rive-ouest')
+  // Les deux appels, puis la dispute entendue de près (revu 21/12) : les voies s'ouvrent.
+  return jouer(aller(e, 'riviere.rive-ouest'), 'la-dispute')
 }
 function reparer(e: Etat): Etat {
   e = jouer(e, 'lire-la-notice')

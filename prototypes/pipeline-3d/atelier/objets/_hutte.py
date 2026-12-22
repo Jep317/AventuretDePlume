@@ -9,6 +9,8 @@
 # l'état du barrage.
 import numpy as np
 
+from fabrique.matieres import _doux, hexton, nappe, ton
+
 RIV = 2.6                   # demi-largeur du lit de la rivière (au niveau de l'eau)
 FOND = -0.95                # le fond du lit
 AVAL = -0.6                 # l'eau sous le barrage, quand elle coule
@@ -49,25 +51,31 @@ def branchages(fond, branche, sombre, pas=0.09):
     return f
 
 
-def terre(herbe, herbe2, sol, mouille, eau_haut=-0.05):
-    """Le sol des berges : herbe sur le dessus (deux verts mêlés), terre sur les pentes, terre mouillée
-    sous `eau_haut`."""
-    herbe, herbe2, sol, mouille = (np.asarray(c, float) for c in (herbe, herbe2, sol, mouille))
+def terre(eau_haut=-0.05):
+    """Le sol des berges (charte, README § 9) : une nappe d'herbe sur le dessus, qui glisse vers la terre sur les
+    pentes des berges (bord fondu), et la terre mouillée sous `eau_haut`. Ni deux verts tirés au hasard, ni grain."""
+    h, t = nappe('herbe', 1.1, 2.3, 1.6), nappe('terre', 0.9, 1.9, 0.8, graine=3.0)
+    mouille = ton('terre', 0.35)
 
     def f(P):
-        n = _bruit(P, 1.3)
-        col = np.where((n > 0.1)[:, None], herbe2, herbe)
-        col = np.where((P[:, 1] < -0.04)[:, None], sol * (0.92 + 0.1 * n[:, None]), col)
-        col = np.where((P[:, 1] < eau_haut - 0.5)[:, None], mouille, col)
-        return col
+        y = P[:, 1]
+        a = _doux((-0.02 - y) / 0.3)[:, None]
+        col = h(P) * (1 - a) + t(P) * a
+        m = _doux((eau_haut - 0.45 - y) / 0.2)[:, None]
+        return col * (1 - m) + mouille * m
     return f
+
+
+def boue_branchages():
+    """Les trois tons d'un amas de branches et de boue (hutte, bouts du barrage, hutte éboulée) : (boue, branche, sombre)."""
+    return hexton('terre', 0.6), hexton('bois', 1.7), hexton('bois', 0.4)
 
 
 def couche(o, morceaux, graine, boue=True, y0=0.0):
     """Une couche de fagots de saule couchés le long de x, sur deux rangs, entre les pieux, coiffée de boue.
     `morceaux` : les intervalles de x qu'elle couvre (y de 0 à CRAN, z autour de 0)."""
     from fabrique.base import C, E, V
-    K = o.couleurs(saule='#8E8A55', saule2='#A49C62', coupe='#E3D3A6', boue='#5E4632', boue2='#6E553C', lien='#C9AE72')
+    K = o.couleurs(saule='#8E8A55', saule2='#A49C62', coupe='#E3D3A6', boue=hexton('terre', 0.5), boue2=hexton('terre', 0.9), lien='#C9AE72')
     rng = np.random.default_rng(graine)
     r = 0.045
     n = 0

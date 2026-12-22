@@ -8,15 +8,20 @@
 // ça va le plus mal, Plume choisit où aller (trois boutons, les étiquettes des fiches) → la veille dans ce lieu → retour ;
 // trois fois → la nuit finit → le matin : les nouvelles de Margot à la poste, puis la remise et le ponton, la boulangerie,
 // la rivière, chacun protégé ou abîmé, avec sa réplique « parce que ».
+// Lot JL0 (22/12, chapitre « Là-haut ») : au matin, avant la tournée des dégâts, la 2e lettre violette à la poste (page
+// enquete.html, pilotée) : la ramasser et la lire, Barnabé accroche le tableau d'enquête, l'enfant y épingle la lettre (le
+// moteur juge la case), puis Barnabé dit le but de la journée. #matin : commencer directement au dernier geste de la nuit.
 // La voix et les bulles sont ici (le premier toucher de l'enfant sur cette page permet la voix) ; les lieux ne parlent pas.
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont ; défaut A), #muet, #vite (temps courts, pour le robot).
 // Les répliques, étiquettes et récits viennent des fiches (PROPOSÉS, à relire) ; ce qui manque est « à écrire ».
+import { DELAIS, relancer } from './relance'
 import { begin, listActions, step, waiting } from '../../../src/adventure/noyau/actions'
 import { indexOf } from '../../../src/adventure/noyau/etat'
+import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Etat } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { TEMPETE } from '../../../src/adventure/histoire/tempete'
-import { cheminVers, ctx, filer, H, partieDeNuit, VOIES, type VoieNuit } from './nuit-partie'
+import { auDernierGeste, cheminVers, ctx, filer, H, partieDeNuit, VOIES, type VoieNuit } from './nuit-partie'
 import type { Scene } from './pilote'
 import { Voix } from './voix'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
@@ -27,11 +32,13 @@ const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const params = new URLSearchParams(location.hash.slice(1))
 const VOIE: VoieNuit = (['A', 'B', 'passe', 'aucune'] as const).find((v) => v === params.get('voie')) ?? 'A'
 const VITE = params.has('vite')
+const MATIN = params.has('matin')
+const VERSION = (['P1', 'P3', 'P5'] as const).find((v) => v === params.get('version')) ?? 'P1'
 const MAISON = params.get('maison') ?? 'index.html'
 const ix = indexOf(H)
 
 // ─── Le moteur ──────────────────────────────────────────────────────────────────────────────────────
-let etat: Etat = partieDeNuit(VOIE)
+let etat: Etat = MATIN ? auDernierGeste(VOIE) : partieDeNuit(VOIE)
 const journal: string[] = []
 const noter = (s: string) => { journal.push(s); $('#journal').textContent = journal.slice(-14).join('\n') }
 noter(`Voie du pont : ${VOIE} (${VOIES[VOIE]})`)
@@ -66,10 +73,25 @@ const VOIE_BARRAGE: Record<VoieNuit, string> = { A: 'A', B: 'B', passe: 'CDE', a
 /** Ce que la page d'un lieu doit montrer, d'après le moteur. */
 function reglage(lieu: string): Record<string, unknown> {
   const moment = passee() ? 'matin' : 'nuit'
+  if (lieu === 'village.poste' && enquete()) return reglageEnquete()
   if (lieu === 'village.poste') return { moment, presents: presents(), lieux: lieuxDesPions(), veilles: etat.faits['tempete.veilles'] }
   if (lieu.startsWith('port.')) return { moment, lieu, port: bilan('port'), remise: bilan('remise'), aides: aidesA('port') }
   if (lieu === 'village.boulangerie') return { moment, bilan: bilan('boulangerie'), aides: aidesA('boulangerie') }
   return { moment, voie: VOIE_BARRAGE[VOIE], bilan: bilan('riviere'), aides: aidesA('riviere') }
+}
+// Le matin de la 2e lettre violette, la poste est la page du tableau d'enquête (même lieu, autre page).
+const L0 = ['deuxieme-lettre-violette', 'lire-la-lettre-violette', 'le-tableau-d-enquete', 'en-route-pour-la-haut']
+const enquete = () => etat.lieu === 'village.poste' && (L0.includes(etat.enCours?.moment ?? '') || (!!etat.joues['deuxieme-lettre-violette'] && attente !== 'fin'))
+const ENQUETE = { page: 'enquete.html', titre: 'À la poste', matin: 'Le matin, à la poste' }
+const pageDe = (lieu: string) => (lieu === 'village.poste' && enquete() ? ENQUETE : PAGES[lieu])
+const lettre2 = () => textToShow(H, etat, 'lettre-violette-2', VERSION) ?? textToShow(H, etat, 'lettre-violette-2', 'P1')
+function reglageEnquete(): Record<string, unknown> {
+  const t = lettre2()
+  return {
+    moment: 'matin', tableau: !!etat.faits['enquete.ouverte'], texte: t?.texte ?? 'à écrire', ecriture: 'attachee',
+    lettre: etat.sait.includes('indice.porte-fermee') ? 'ramassee' : 'par-terre',
+    epinglee: etat.faits['enquete.pose.porte-fermee'] ? 'comment' : null,
+  }
 }
 const aidesA = (p: string) => Object.keys(TEMPETE.AIDES).filter((a) => etat.faits[`tempete.place.${a}`] === p)
 
@@ -109,10 +131,11 @@ function charger(page: string): Promise<Scene> {
 }
 /** Montre le lieu du moteur : change de page s'il le faut (écran noir et titre pendant le chargement), puis la règle. */
 async function montrerLieu(lieu: string): Promise<void> {
-  const p = PAGES[lieu]
+  const p = pageDe(lieu)
   if (!p) return
   if (p.page !== pageCourante) {
-    noir(passee() ? p.matin : p.titre)
+    // Même lieu, autre page (la poste du tableau d'enquête) : l'écran noir, sans titre.
+    noir(lieu === lieuMontre ? null : passee() ? p.matin : p.titre)
     pageCourante = p.page
     scene = await charger(p.page)
     await scene.regler(reglage(lieu))
@@ -187,10 +210,12 @@ function choisir(options: { id: string; bouton: string }[]): Promise<string> {
 /** Joue ce que le moteur déroule tout seul, jusqu'à ce qu'il attende l'enfant (un geste, un choix) ou plus rien. */
 async function derouler(): Promise<void> {
   // Le moteur a pu changer de lieu sur le pas d'avant (un choix, un geste) : le montrer d'abord.
-  if (PAGES[etat.lieu] && etat.lieu !== lieuMontre) await montrerLieu(etat.lieu)
+  if (pageDe(etat.lieu) && etat.lieu !== lieuMontre) await montrerLieu(etat.lieu)
   for (;;) {
     const w = waiting(H, etat, ctx)
     if (!w || w.pas.t === 'geste' || w.pas.t === 'choix') return
+    // La 2e lettre violette commence : la poste devient la page du tableau d'enquête.
+    if (pageDe(etat.lieu) && pageDe(etat.lieu).page !== pageCourante) await montrerLieu(etat.lieu)
     const p = w.pas
     if (p.t === 'dit') await dire(p.qui, p.texte, !!p.consigne)
     else if (p.t === 'temps') await temps(p.montre)
@@ -215,6 +240,9 @@ function brancherPoste(): void {
     const avant = etat
     try { jouer(m); etat = filer(step(H, etat, ctx, issue)) } catch { etat = avant; return false }
     noter(`${aide} → ${issue}`)
+    remettreAZero()
+    // Guidage : tout le monde est posé, Barnabé dit d'aller à la porte (une fois par passage à la poste).
+    if (!porteDite && presents().every((p) => lieuxDesPions()[p])) { porteDite = true; portesDites++; void dire(GUIDE.porte.qui, GUIDE.porte.texte, true) }
     // Qui vient peut changer (Augustin vient si Lola est posée, en voie B ; Firmin si les castors le sont, en voie A).
     void scene!.regler(reglage('village.poste'))
     return true
@@ -222,8 +250,31 @@ function brancherPoste(): void {
   scene.surPorte = () => { if (attente === 'poste' && propose('partir-en-veille')) void veille() }
 }
 
+// ─── Guider l'enfant (règle de Jérémie, 22/12) : à la poste, la porte. Répliques PROPOSÉES, à relire en jeu. ───
+const GUIDE = {
+  porte: { qui: 'barnabe', texte: 'Tout le monde est à son poste. À toi, maintenant : file par la porte !' },
+  poser: { qui: 'plume', texte: 'Je pose chaque portrait sur le plan, puis je file par la porte.' },
+  vite: { qui: 'barnabe', texte: 'La porte, Plume ! On a besoin de toi dehors !' },
+}
+let porteDite = false
+let portesDites = 0
+let remettreAZero = () => {}
+let quitterLaPoste: (() => void) | null = null
+function relancerALaPoste(): void {
+  porteDite = false
+  const p = new Promise<void>((ok) => (quitterLaPoste = ok))
+  const occupe = () => attente !== 'poste' || !$('#bulle').hidden
+  remettreAZero = relancer(p, [
+    { apres: DELAIS[0], dire: () => (presents().every((x) => lieuxDesPions()[x]) ? dire(GUIDE.porte.qui, GUIDE.porte.texte) : dire(GUIDE.poser.qui, GUIDE.poser.texte)) },
+    { apres: DELAIS[1], dire: () => dire(GUIDE.vite.qui, GUIDE.vite.texte) },
+  ], occupe)
+}
+
 async function veille(): Promise<void> {
+  quitterLaPoste?.()
+  quitterLaPoste = null
   attente = 'occupe'
+  scene?.farces?.(false)
   jouer('partir-en-veille')
   await derouler()
   const w = waiting(H, etat, ctx)!
@@ -251,12 +302,16 @@ async function veille(): Promise<void> {
 async function auPoste(): Promise<void> {
   attente = 'poste'
   await scene?.regler({ ...reglage('village.poste'), vue: 'plan' })
+  relancerALaPoste()
+  // L'enfant a la main : les farces de la poste s'ouvrent (lot F5) ; elles se ferment dès qu'on part en veille.
+  scene?.farces?.(true)
 }
 
 // ─── Le matin : les nouvelles à la poste, puis chaque lieu tel que la nuit l'a laissé ───────────────
 async function matin(): Promise<void> {
   attente = 'occupe'
   await attendre(1)
+  if (propose('lire-la-lettre-violette')) await laLettreEtLeTableau()
   for (const lieu of ['port.quai', 'port.ponton', 'village.boulangerie', 'riviere.hutte']) {
     for (const a of cheminVers(etat, lieu)) {
       etat = begin(H, etat, ctx, a)
@@ -269,22 +324,74 @@ async function matin(): Promise<void> {
   noter('Fin de la nuit : ' + TEMPETE.POSTES.map((p) => `${p} ${bilan(p)}`).join(', '))
   // Dans le lien depuis le début (jouer.html) : la page qui enchaîne décide de la suite (le matin à la rivière si
   // Augustin et Firmin ont veillé ensemble).
-  if (ENCHAINE) return signalerFin({ ensemble: etat.faits['tempete.voisins-ensemble'] ? '1' : '' })
+  if (ENCHAINE) return signalerFin({ ensemble: etat.faits['tempete.voisins-ensemble'] ? '1' : '', alpage: bilan('alpage'), observatoire: bilan('observatoire'), pomme: etat.sacoche.includes('pomme') ? '1' : '0' })
   noir('À suivre !')
   $('#fin').hidden = false
 }
 
+// ─── Le matin à la poste (lot JL0) : la 2e lettre violette, le tableau d'enquête ──────────────────────────────────────
+/** Relancer l'enfant qui ne fait rien : la consigne redite à 20 s, puis 25 s plus tard (deux fois au plus ; rien ne brille). */
+async function avecRelance<T>(attendu: Promise<T>): Promise<T> {
+  let fini = false
+  void (async () => {
+    for (const s of [20, 25]) {
+      await attendre(s)
+      if (fini) return
+      const c = voix.consigne
+      if (c) { noter(`(relance) ${nomDe(c.qui)} : ${c.texte}`); await dire(c.qui, c.texte, true) }
+    }
+  })()
+  try { return await attendu } finally { fini = true }
+}
+async function laLettreEtLeTableau(): Promise<void> {
+  if (pageDe(etat.lieu)?.page !== pageCourante) await montrerLieu(etat.lieu)
+  // Ramasser la lettre : le moteur pose le défi (lu avec Plume, sans voix) puis le geste ; la page montre le texte de près.
+  jouer('lire-la-lettre-violette')
+  await derouler()
+  let g = waiting(H, etat, ctx)!
+  attente = 'geste'
+  const lue = await avecRelance(scene!.geste!(g.pas.t === 'geste' ? g.pas.sur : 'lettre-par-terre'))
+  attente = 'occupe'
+  noter(`Lettre : ${lue}`)
+  etat = step(H, etat, ctx, lue)
+  await scene?.regler(reglage(etat.lieu))
+  await derouler()                                  // le tableau accroché, MO2, MO2a (épingle la lettre)
+  // Épingler la lettre : la case touchée est l'issue ; une autre case que la bonne, Barnabé pose sa question (aide).
+  jouer('au-tableau.porte-fermee')
+  await derouler()
+  for (;;) {
+    g = waiting(H, etat, ctx)!
+    if (g.pas.t !== 'geste') throw new Error('au-tableau : un geste était attendu')
+    attente = 'geste'
+    const c = await avecRelance(scene!.geste!(g.pas.sur))
+    attente = 'occupe'
+    noter(`Case : ${c}`)
+    const issue = g.pas.issues.find((o) => o.id === c)
+    etat = step(H, etat, ctx, c)
+    if (issue && 'aide' in issue && issue.aide) {
+      if (issue.dit) await dire(issue.dit.qui, issue.dit.texte)
+      await scene?.regler({ ...reglage(etat.lieu), rendre: true })
+      continue
+    }
+    await scene?.regler(reglage(etat.lieu))
+    break
+  }
+  await derouler()                                  // MO3 : le but de la journée
+  await attendre(2)
+}
+
 // ─── Départ : le soir à la halte, le baromètre a annoncé la tempête ─────────────────────────────────
-noir('La nuit de tempête')
+noir(MATIN ? 'Le matin après la tempête' : 'La nuit de tempête')
 $('#aller').hidden = false
-$('#aller').textContent = '▶ Rentrer à la poste'
+$('#aller').textContent = MATIN ? '▶ Le matin' : '▶ Rentrer à la poste'
 $<HTMLButtonElement>('#aller').disabled = false
 async function commencer(): Promise<void> {
   pleinEcran()
   $('#aller').hidden = true
   attente = 'occupe'
   await derouler()
-  await auPoste()
+  if (passee()) await matin()
+  else await auPoste()
 }
 $('#aller').onclick = commencer
 // Enchaînée (jouer.html) : le toucher de l'enfant sur la page qui enchaîne lance la nuit (pas de second bouton).
@@ -318,7 +425,7 @@ window.nuit = {
     attente, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, page: pageCourante, carte: !$('#carte').hidden,
     veilles: etat.faits['tempete.veilles'], passee: passee(), presents: presents(), lieux: lieuxDesPions(),
     bilans: Object.fromEntries(TEMPETE.POSTES.map((p) => [p, bilan(p)])), sait: [...etat.sait],
-    vues: pagesVues, choix: $('#choix').hidden ? [] : Array.from($('#choix').querySelectorAll('button'), (b) => b.dataset.id),
-    erreurs: journal.filter((l) => l.startsWith('Erreur')), journal: journal.slice(-60),
+    vues: pagesVues, enquete: { lettre: etat.sait.includes('indice.porte-fermee'), ouverte: !!etat.faits['enquete.ouverte'], epinglee: !!etat.faits['enquete.pose.porte-fermee'], but: !!etat.joues['en-route-pour-la-haut'] }, choix: $('#choix').hidden ? [] : Array.from($('#choix').querySelectorAll('button'), (b) => b.dataset.id),
+    erreurs: journal.filter((l) => l.startsWith('Erreur')), journal: journal.slice(-60), portesDites,
   }),
 }

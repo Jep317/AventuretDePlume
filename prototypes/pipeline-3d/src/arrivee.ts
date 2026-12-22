@@ -30,6 +30,8 @@ import { Personnage, type Couche } from './personnage'
 import { octets, rendu } from './rendu'
 import { SortirMontrer, T as SORTIR } from './sortir'
 import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, placer as placerDecor } from './decor'
+import { farcesOuvertes, lireFarces, monterFarces, UTILES } from './farces'
+import { ANIMS_PORT } from './port-farces'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Tenir } from './tenir'
 import { GRAND, PETIT, Sautiller, Vivant, dureeSaut, sauter, vivre, type FormeSaut } from './vie'
@@ -43,7 +45,8 @@ const GLB = import.meta.glob(['../modele/{plume/plume,margot/margot,ondine/ondin
 const PNG = import.meta.glob(['../modele/{plume/plume,margot/margot,ondine/ondine}.png', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.png', '../modele/objets/{quai,ile}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const FICHES = import.meta.glob(['../modele/{plume/plume,margot/margot,ondine/ondine}.json', '../modele/objets/{quai,caisses,bateau_loutres,lettre_violette}.json', '../modele/objets/{quai,ile}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 // Le décor du quai et de la mer (lot A) : autour de la zone de jeu, jamais jugé ; « scene: mer » pour l'ouverture.
-const DECOR = lireDecor((await import('../scene/quai.decor.json')).default)
+const DECOR_JSON = (await import('../scene/quai.decor.json')).default
+const DECOR = lireDecor(DECOR_JSON)
 const DEF0 = (await import('../scene/arrivee.json')).default as unknown as DefTableau
 // Le quai tel que la navigation commune le connaît (src/navigation.ts) : à la fin, l'enfant y touche le chemin de la poste.
 const LIEU_QUAI = lireLieu((await import('../scene/quai.lieu.json')).default)
@@ -92,6 +95,9 @@ const EAU = -0.32
 const decors = placerDecor(T, DECOR)
 const decorQuai: Object3D[] = [T.meubles.get('decor')!.racine, caisses.racine, ...decors.filter((x) => x.d.scene !== 'mer').map((x) => x.o.racine)]
 const decorMer: Object3D[] = decors.filter((x) => x.d.scene === 'mer').map((x) => x.o.racine)
+// Les farces du quai (lot F1, src/farces.ts et port-farces.ts) : le crabe, le poisson, la canne… pour le plaisir, quand
+// rien d'autre ne se passe : jamais en mer, pendant une réplique, la lecture de la lettre, un geste, ni dans le noir.
+const farces = monterFarces((id) => T.meubles.get(id) ?? T.objets.get(id), R.monde, lireFarces(DECOR_JSON), { anims: ANIMS_PORT })
 const peint = (c: string) => new MeshStandardMaterial({ color: c, roughness: 0.9 })
 const ileD = decors.find((x) => x.d.scene === 'mer' && x.d.objet === 'quai_ile')
 const ileBase = ileD ? new Vector3(ileD.d.en[0], 0, ileD.d.en[1]) : new Vector3(0, 0, -28)
@@ -111,7 +117,9 @@ const lacetMargot = margot.racine.rotation.y
 const amarre = bateau.position.clone()
 const surCaisse = (() => {
   const a = caisses.appui('dessus')
-  return new Vector3(a.centre[0], a.hauteur, a.centre[1]).applyQuaternion(caisses.tour).add(caisses.position)
+  // 11 cm vers le bord libre : au milieu, l'aile de Margot qui gesticule entrait de 5 cm dans la haute caisse voisine
+  // (sonde des traversées, 22/12). Ses pattes restent sur la caisse (17 cm de dessus de chaque côté du milieu).
+  return new Vector3(a.centre[0] + 0.11, a.hauteur, a.centre[1]).applyQuaternion(caisses.tour).add(caisses.position)
 })()
 // Sur le pont (repère du bateau, x vers la proue) : Plume à l'avant ; Ondine à sa place de barreuse (fiche du bateau).
 const A_L_AVANT = new Vector3(0.62, -0.1, 0.02)      // la place de Plume du tableau contrôlé d'Ondine (ondine-barre.json)
@@ -158,6 +166,9 @@ const VUES: Record<string, Vue> = {
   ouvre: [0.2, 2.9, 6.2, 0.0, 0.0, -1.2],             // le port en entier : le décor, la mer, le lointain
   bateau: [-0.25, 1.05, 0.9, -0.2, 0.35, -1.55],       // le bateau accosté : Ondine et Plume se disent au revoir
   large: [0.6, 2.4, 5.4, -0.1, 0.1, -1.0],
+  // Le bateau qui accoste, vu de la droite par-dessus l'épaule de Margot : il sort de derrière la cabane (de face,
+  // vue « large », la cabane cachait Plume tout le temps de l'approche ; contrôle des cadrages, 22/12).
+  accoste: [3.6, 2.4, 0.4, -1.4, 0.4, -1.5],
   port: [-1.2, 2.0, 4.6, 0.2, 0.2, -1.2],
   details: [-0.5, 1.3, 3.0, -2.0, 0.35, 0.4],          // le coin du pêcheur, à gauche
   details2: [1.0, 1.3, 3.0, 2.3, 0.45, -0.2],          // le côté de la poste, à droite
@@ -508,7 +519,7 @@ async function arriveeAuPort(n: number): Promise<void> {
   encore(n)
   // Le bateau glisse vers le quai ; Margot le voit, sursaute et bat des ailes ; Plume salue.
   const glisse = (async () => { for (let t = 0; t < 2.6; t += 1 / 30) { accoste = t / 2.6; await attendre(1 / 30); encore(n) } accoste = 1 })()
-  void cam.aller(VUES.large, 3)
+  void cam.aller(VUES.accoste, 2)
   await attendre(0.6)
   encore(n)
   M.humeur = { content: 1 }
@@ -801,6 +812,8 @@ async function versLaPoste(n: number): Promise<void> {
   await fondu(1)
   encore(n)
 }
+// Le verrou commun des farces : au quai seulement, ni réplique, ni lettre à lire, ni geste, ni départ, ni noir.
+const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: lecture, geste: sortirT >= 0 || etape === 'depart' || etape === 'fin', noir, ailleurs: scene !== 'quai' })
 // Toucher (le doigt ou la souris) ; à la souris seulement, le survol éclaire un peu et met la main.
 const rayon = new Raycaster()
 let appui: { x: number; y: number } | null = null
@@ -812,15 +825,22 @@ canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clie
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
-  canvas.style.cursor = nav.survoler(touche ? rayon : null) ? 'pointer' : ''
+  const n = nav.survoler(touche ? rayon : null)
+  const fa = farces.survoler(!n && farcesLibres() ? rayon : null)
+  canvas.style.cursor = n || fa ? 'pointer' : ''
 })
-canvas.addEventListener('pointerleave', () => { nav.survoler(null); canvas.style.cursor = '' })
+canvas.addEventListener('pointerleave', () => { nav.survoler(null); farces.survoler(null); canvas.style.cursor = '' })
 canvas.addEventListener('pointerup', (e) => {
-  if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8 || !touche) return
+  if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)
-  const t = nav.toucher(rayon)
-  if (!t) return
-  const f = touche
+  // L'utile d'abord (le chemin de la poste) ; la farce seulement si le doigt n'a rien trouvé.
+  const t = touche ? nav.toucher(rayon) : null
+  if (!t) {
+    const fa = farcesLibres() ? farces.toucher(rayon) : null
+    if (fa) noter(`farce : ${fa}`)
+    return
+  }
+  const f = touche!
   touche = null
   f(t)
 })
@@ -864,6 +884,7 @@ function image(dt: number): void {
   jouerPlume(dt)
   jouerMargot(dt)
   nav.image()
+  farces.image(horloge, dt)
   noir += Math.sign(noirVise - noir) * Math.min(Math.abs(noirVise - noir), dt / 0.7)
   $('#fondu').style.opacity = String(noir)
   if (noirTenir && noir === noirVise) { const t = noirTenir; noirTenir = null; t() }
@@ -888,6 +909,10 @@ window.arrivee = {
   ecran: (vers: string) => nav.ecran(vers, R.camera, canvas),
   vues: { quai: VUES, mer: () => Object.fromEntries(Object.entries(MER).map(([k, v]) => [k, vueBateau(v)])) },
   // Arrêter l'horloge (captures sans attendre) ; avancer de dt pas à pas.
+  /** Les farces du quai (lot F1) : leurs noms, celles jouées, où toucher chacune (null hors de l'écran ou sous l'utile). */
+  farces: () => ({ noms: [...farces.noms], jouees: farces.jouees(), ouvertes: farcesLibres() }),
+  ouFarce: (nom: string) => { const m = farces.milieu(nom); const p = m.project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; rayon.setFromCamera(new Vector2(p.x, p.y), R.camera); if (touche && nav.toucher(rayon)) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
+  poses: () => Object.fromEntries([...T.meubles, ...T.objets].filter(([id]) => UTILES.test(id)).map(([id, o]) => { const p = o.racine.getWorldPosition(new Vector3()); return [id, [p.x, p.y, p.z].map((v) => Math.round(v * 1000) / 1000).join(',')] })),
   figer: () => R.renderer.setAnimationLoop(null),
   avancer: (s: number, pas = 1 / 30) => { for (let t = 0; t < s; t += pas) image(pas); R.renderer.render(R.monde, R.camera) },
   rendre: () => R.renderer.render(R.monde, R.camera),

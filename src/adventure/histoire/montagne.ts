@@ -169,7 +169,7 @@ const auTableau = ([indice, { question, nom, tranche }]: [string, (typeof TABLEA
       issues: (Object.keys(QUESTIONS) as Question[]).map((q): Issue =>
         q === question
           ? { id: q, montre: `Plume épingle ${nom} dans la case « ${QUESTIONS[q]} »`, effets: [{ mettre: pose(indice), a: true }, { evenement: 'indice.au-tableau', avec: { indice, question: q } }] }
-          : { id: q, aide: true, dit: { qui: 'barnabe', texte: AIDES_DU_TABLEAU[q] } },
+          : { id: q, aide: true, dit: { qui: 'barnabe', texte: AIDES_DU_TABLEAU[q], emotion: { nom: 'curiosite', force: 1, nuance: 'bougon' } } },
       ),
     },
   ],
@@ -186,8 +186,8 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     si: ouvert,
     pas: [
       { t: 'temps', montre: 'sur le plancher, près du vieux meuble, une enveloppe violette' },
-      { t: 'dit', qui: 'barnabe', texte: 'Encore une lettre violette ! Et la porte était fermée à clé…', cle: 'MO1' },
-      { t: 'dit', qui: 'plume', texte: 'Je la ramasse, et je la lis.', consigne: true, cle: 'MO1a' },
+      { t: 'dit', qui: 'barnabe', texte: 'Encore une lettre violette ! Et la porte était fermée à clé…', emotion: { nom: 'surprise', force: 2 }, cle: 'MO1' },
+      { t: 'dit', qui: 'plume', texte: 'Je la ramasse, et je la lis.', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'MO1a' },
     ],
   },
   {
@@ -216,10 +216,21 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     si: { joue: 'lire-la-lettre-violette' },
     pas: [
       { t: 'temps', montre: 'Barnabé accroche un grand panneau au mur, à côté du plan de l’île : trois cases' },
-      { t: 'dit', qui: 'barnabe', texte: 'On va tout noter ici : qui, comment, pourquoi.', cle: 'MO2' },
-      { t: 'dit', qui: 'barnabe', texte: 'Et ces deux lettres-là attendent là-haut. Va, Plume !', consigne: true, cle: 'MO3' },
+      { t: 'dit', qui: 'barnabe', texte: 'On va tout noter ici : qui, comment, pourquoi.', emotion: { nom: 'determination', force: 1 }, cle: 'MO2' },
+      // Lot JL0 (22/12) : l'enfant épingle d'abord la lettre (le but tout près) ; MO3, le but de la journée, vient après.
+      { t: 'dit', qui: 'barnabe', texte: 'Épingle la lettre dans la bonne case.', emotion: { nom: 'determination', force: 1 }, consigne: true, cle: 'MO2a' },
       { t: 'effets', effets: [{ mettre: 'enquete.ouverte', a: true }, { evenement: 'enquete.ouverte', public: true }] },
     ],
+  },
+  {
+    // La lettre épinglée : Barnabé dit le but de la journée (sans elle, la halte le dit aussi : MO17).
+    id: 'en-route-pour-la-haut',
+    tranche: A,
+    lieu: 'village.poste',
+    fois: 'une',
+    auto: true,
+    si: { fait: 'enquete.pose.porte-fermee' },
+    pas: [{ t: 'dit', qui: 'barnabe', texte: 'Et ces deux lettres-là attendent là-haut. Va, Plume !', emotion: { nom: 'determination', force: 2 }, consigne: true, cle: 'MO3' }],
   },
   ...Object.entries(TABLEAU).map(auTableau),
 
@@ -233,7 +244,7 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     si: ouvert,
     pas: [
       { t: 'temps', montre: 'la halte luit au soleil ; les deux chemins du poteau sont ouverts' },
-      { t: 'dit', qui: 'plume', texte: 'L’alpage ou l’observatoire ? Je choisis mon chemin.', consigne: true, cle: 'MO17' },
+      { t: 'dit', qui: 'plume', texte: 'L’alpage ou l’observatoire ? Je choisis mon chemin.', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'MO17' },
     ],
   },
   {
@@ -264,7 +275,7 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     pas: [
       { t: 'temps', montre: 'un sentier en lacets monte entre de grands arbres ; un ruisseau saute de pierre en pierre' },
       { t: 'temps', montre: 'une petite flûte joue quelque part ; elle s’arrête quand Plume approche' },
-      { t: 'dit', qui: 'plume', texte: 'Tu entends ? Quelqu’un joue de la flûte.', cle: 'MO4' },
+      { t: 'dit', qui: 'plume', texte: 'Tu entends ? Quelqu’un joue de la flûte.', emotion: { nom: 'curiosite', force: 2, nuance: 'chuchoté' }, cle: 'MO4' },
       { t: 'temps', montre: 'une boule à piquants file derrière un tronc creux' },
       { t: 'temps', si: { fait: 'riviere.voie', vaut: 'firmin' }, montre: 'entre les arbres, on voit l’île du lac et son vieux fanal' },
       { t: 'temps', montre: 'par terre, sur le sentier, un papier bleu' },
@@ -280,7 +291,7 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     pas: [
       { t: 'defi', defi: 'poeme-bleu' },
       { t: 'geste', geste: 'toucher', sur: 'papier-bleu', issues: [{ id: 'ramasse', montre: 'Plume plie le papier bleu dans la sacoche', effets: [{ donner: 'poeme-bleu' }, { apprendre: 'indice.poeme-bleu' }] }] },
-      { t: 'dit', qui: 'plume', texte: 'Pas de nom… Juste une petite note de musique.', cle: 'MO5' },
+      { t: 'dit', qui: 'plume', texte: 'Pas de nom… Juste une petite note de musique.', emotion: { nom: 'curiosite', force: 2 }, cle: 'MO5' },
     ],
   },
   {
@@ -305,9 +316,9 @@ export const MOMENTS_MONTAGNE: Moment[] = [
       { t: 'temps', si: bilan('alpage', 'protege'), montre: `les ${CHOIX.betes} broutent dans l’enclos ; Gisèle sourit` },
       { t: 'temps', si: bilan('alpage', 'abime'), montre: 'l’enclos est vide, la clôture couchée ; tout en haut d’un rocher, Chevrette' },
       { t: 'temps', si: { sait: 'piste.bateau-a-la-crique' }, montre: 'tout en bas, sur la mer, Ondine et Perle ramènent leur bateau' },
-      { t: 'dit', qui: 'gisele', si: bilan('alpage', 'protege'), texte: 'Mes bêtes ont dormi au sec. Merci, Plume !', cle: 'MO6' },
-      { t: 'dit', qui: 'gisele', si: bilan('alpage', 'abime'), texte: 'Ma Chevrette est partie tout là-haut… Elle n’en fait qu’à sa tête !', cle: 'MO7' },
-      { t: 'dit', qui: 'plume', si: { possede: 'lettre.gisele' }, texte: 'Bonjour, Gisèle ! J’ai une lettre pour vous.', consigne: true, cle: 'MO18' },
+      { t: 'dit', qui: 'gisele', si: bilan('alpage', 'protege'), texte: 'Mes bêtes ont dormi au sec. Merci, Plume !', emotion: { nom: 'joie', force: 2 }, cle: 'MO6' },
+      { t: 'dit', qui: 'gisele', si: bilan('alpage', 'abime'), texte: 'Ma Chevrette est partie tout là-haut… Elle n’en fait qu’à sa tête !', emotion: { nom: 'inquietude', force: 2 }, cle: 'MO7' },
+      { t: 'dit', qui: 'plume', si: { possede: 'lettre.gisele' }, texte: 'Bonjour, Gisèle ! J’ai une lettre pour vous.', emotion: { nom: 'joie', force: 1 }, consigne: true, cle: 'MO18' },
     ],
   },
   // A2 : Gisèle.
@@ -326,9 +337,9 @@ export const MOMENTS_MONTAGNE: Moment[] = [
         issues: [{ id: 'donnee', montre: 'Gisèle lit la lettre de Rosalie, ses aiguilles à tricoter sous le bras', effets: [...livre('lettre.gisele', 'gisele'), { mettre: 'fete.invite.gisele', a: true }, { apprendre: 'indice.laine-violette' }] }],
       },
       { t: 'temps', montre: 'elle tricote une longue écharpe… toute violette' },
-      { t: 'dit', qui: 'gisele', texte: 'Viens à la fête avec nous ? Je tricote une écharpe pour l’occasion.', cle: 'MO8' },
+      { t: 'dit', qui: 'gisele', texte: 'Viens à la fête avec nous ? Je tricote une écharpe pour l’occasion.', emotion: { nom: 'joie', force: 2 }, cle: 'MO8' },
       { t: 'temps', montre: 'Gisèle griffonne une réponse pour Rosalie et la tend à Plume' },
-      { t: 'dit', qui: 'plume', texte: 'Je lis votre mot, et je le porte à Rosalie.', consigne: true, cle: 'MO19' },
+      { t: 'dit', qui: 'plume', texte: 'Je lis votre mot, et je le porte à Rosalie.', emotion: { nom: 'determination', force: 1 }, consigne: true, cle: 'MO19' },
     ],
   },
   {
@@ -341,7 +352,7 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     pas: [
       { t: 'defi', defi: 'mot-de-gisele' },
       { t: 'geste', geste: 'toucher', sur: 'gisele', issues: [{ id: 'lu', montre: 'Plume range le petit mot dans la sacoche', effets: [{ donner: 'mot-de-gisele' }, { mettre: 'gisele.promet-le-lait', a: true }, { apprendre: 'indice.lettres-attachees' }] }] },
-      { t: 'dit', qui: 'plume', si: { possede: 'lettre.anatole' }, texte: 'Il reste la lettre du professeur.', consigne: true, cle: 'MO20' },
+      { t: 'dit', qui: 'plume', si: { possede: 'lettre.anatole' }, texte: 'Il reste la lettre du professeur.', emotion: { nom: 'determination', force: 1 }, consigne: true, cle: 'MO20' },
     ],
   },
   // A3 : Chevrette et la pomme de Lucie (rien ne punit : les deux suites sont jolies).
@@ -378,7 +389,7 @@ export const MOMENTS_MONTAGNE: Moment[] = [
       },
       { t: 'temps', si: bilan('alpage', 'protege'), montre: 'Chevrette croque la pomme, puis décroche sa clochette et la donne à Plume' },
       { t: 'temps', si: bilan('alpage', 'abime'), montre: 'Chevrette descend d’un bond, croque la pomme, et remonte en riant' },
-      { t: 'dit', qui: 'margot', si: bilan('alpage', 'abime'), texte: 'Elle sera au sommet le jour de la fête, je te le dis !', cle: 'MO9' },
+      { t: 'dit', qui: 'margot', si: bilan('alpage', 'abime'), texte: 'Elle sera au sommet le jour de la fête, je te le dis !', emotion: { nom: 'malice', force: 1 }, cle: 'MO9' },
     ],
   },
 
@@ -394,9 +405,9 @@ export const MOMENTS_MONTAGNE: Moment[] = [
       { t: 'temps', si: bilan('observatoire', 'protege'), montre: 'les grands miroirs, encore couverts, sont intacts' },
       { t: 'temps', si: bilan('observatoire', 'abime'), montre: 'des miroirs sont fêlés ; des éclats brillent dans l’herbe' },
       { t: 'temps', montre: 'par la fenêtre, Anatole ronfle sous son bonnet de nuit ; sur le rebord, un réveil arrêté ; sur la porte, un mot' },
-      { t: 'dit', qui: 'plume', si: { tous: [{ non: auSoir }, { possede: 'lettre.gisele' }] }, texte: 'Il dort jusqu’au soir. On va voir Gisèle en attendant ?', consigne: true, cle: 'MO10' },
-      { t: 'dit', qui: 'plume', si: { tous: [{ non: auSoir }, { non: { possede: 'lettre.gisele' } }] }, texte: 'Il dort jusqu’au soir. On attend sur le banc ?', consigne: true, cle: 'MO21' },
-      { t: 'dit', qui: 'plume', si: auSoir, texte: 'C’est le soir. Il faut le réveiller !', consigne: true, cle: 'MO22' },
+      { t: 'dit', qui: 'plume', si: { tous: [{ non: auSoir }, { possede: 'lettre.gisele' }] }, texte: 'Il dort jusqu’au soir. On va voir Gisèle en attendant ?', emotion: { nom: 'curiosite', force: 1, nuance: 'chuchoté' }, consigne: true, cle: 'MO10' },
+      { t: 'dit', qui: 'plume', si: { tous: [{ non: auSoir }, { non: { possede: 'lettre.gisele' } }] }, texte: 'Il dort jusqu’au soir. On attend sur le banc ?', emotion: { nom: 'curiosite', force: 1, nuance: 'chuchoté' }, consigne: true, cle: 'MO21' },
+      { t: 'dit', qui: 'plume', si: auSoir, texte: 'C’est le soir. Il faut le réveiller !', emotion: { nom: 'determination', force: 1 }, consigne: true, cle: 'MO22' },
     ],
   },
   // O2 : le soir, régler le réveil d'après le mot de la porte (Q4). Le jeu propose d'attendre le soir.
@@ -437,8 +448,8 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     si: { joue: 'reveiller-anatole' },
     pas: [
       { t: 'temps', montre: 'Anatole bâille, met ses lunettes et ouvre la porte' },
-      { t: 'dit', qui: 'anatole', texte: 'Qui me réveille ? Ah, c’est l’heure des étoiles !', cle: 'MO11' },
-      { t: 'dit', qui: 'plume', si: { possede: 'lettre.anatole' }, texte: 'Bonsoir, professeur ! J’ai une lettre pour vous.', consigne: true, cle: 'MO23' },
+      { t: 'dit', qui: 'anatole', texte: 'Qui me réveille ? Ah, c’est l’heure des étoiles !', emotion: { nom: 'surprise', force: 2, nuance: 'ensommeillé puis ravi' }, cle: 'MO11' },
+      { t: 'dit', qui: 'plume', si: { possede: 'lettre.anatole' }, texte: 'Bonsoir, professeur ! J’ai une lettre pour vous.', emotion: { nom: 'joie', force: 1 }, consigne: true, cle: 'MO23' },
     ],
   },
   {
@@ -449,7 +460,7 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     si: { tous: [{ joue: 'anatole-se-reveille' }, { possede: 'lettre.anatole' }] },
     pas: [
       { t: 'geste', geste: 'glisser', sur: 'anatole', objet: 'lettre.anatole', issues: [{ id: 'donnee', montre: 'Anatole lit la lettre d’Hector en hochant la tête', effets: livre('lettre.anatole', 'anatole') }] },
-      { t: 'dit', qui: 'anatole', texte: 'L’heure de la première étoile ? Viens, je vais te montrer le ciel.', consigne: true, cle: 'MO24' },
+      { t: 'dit', qui: 'anatole', texte: 'L’heure de la première étoile ? Viens, je vais te montrer le ciel.', emotion: { nom: 'enthousiasme', force: 2 }, consigne: true, cle: 'MO24' },
     ],
   },
   {
@@ -478,13 +489,13 @@ export const MOMENTS_MONTAGNE: Moment[] = [
           },
         ],
       },
-      { t: 'dit', qui: 'anatole', texte: 'Regarde la Lanterne. Son cristal est fendu, il faut une nouvelle lumière.', cle: 'MO12' },
-      { t: 'dit', qui: 'anatole', texte: 'Bérénice montait voir les étoiles avec moi. Maintenant, elle ne les voit plus.', cle: 'MO13' },
-      { t: 'dit', qui: 'anatole', si: { sait: 'lumiere.rose' }, texte: 'Mes miroirs ont tenu ! Leur lumière est toute rose.', cle: 'MO14' },
-      { t: 'dit', qui: 'anatole', si: { sait: 'eclats.guirlande' }, texte: 'Mes miroirs sont cassés… Mais les éclats brillent encore.', cle: 'MO15' },
+      { t: 'dit', qui: 'anatole', texte: 'Regarde la Lanterne. Son cristal est fendu, il faut une nouvelle lumière.', emotion: { nom: 'inquietude', force: 1 }, cle: 'MO12' },
+      { t: 'dit', qui: 'anatole', texte: 'Bérénice montait voir les étoiles avec moi. Maintenant, elle ne les voit plus.', emotion: { nom: 'tristesse', force: 2, nuance: 'nostalgique' }, cle: 'MO13' },
+      { t: 'dit', qui: 'anatole', si: { sait: 'lumiere.rose' }, texte: 'Mes miroirs ont tenu ! Leur lumière est toute rose.', emotion: { nom: 'joie', force: 2 }, cle: 'MO14' },
+      { t: 'dit', qui: 'anatole', si: { sait: 'eclats.guirlande' }, texte: 'Mes miroirs sont cassés… Mais les éclats brillent encore.', emotion: { nom: 'tristesse', force: 1, nuance: 'puis une lueur d’espoir' }, cle: 'MO15' },
       { t: 'temps', si: { sait: 'lumiere.rose' }, montre: 'dans le carnet de la fête, la case « lumière » reçoit un petit miroir rose' },
       { t: 'temps', si: { sait: 'eclats.guirlande' }, montre: 'Anatole ramasse les éclats « pour une guirlande » ; dans le carnet, la case « lumière » reçoit un éclat' },
-      { t: 'dit', qui: 'plume', si: { possede: 'lettre.gisele' }, texte: 'Il reste la lettre de Gisèle.', consigne: true, cle: 'MO25' },
+      { t: 'dit', qui: 'plume', si: { possede: 'lettre.gisele' }, texte: 'Il reste la lettre de Gisèle.', emotion: { nom: 'determination', force: 1 }, consigne: true, cle: 'MO25' },
     ],
   },
 
@@ -500,7 +511,7 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     pas: [
       { t: 'temps', si: auSoir, montre: 'la nuit tombe ; Plume redescend vers le village sous les premières étoiles' },
       { t: 'temps', si: { non: auSoir }, montre: 'Plume redescend vers le village' },
-      { t: 'dit', qui: 'plume', texte: 'Qui écrit ces lettres violettes ? Je vais trouver !', cle: 'MO16' },
+      { t: 'dit', qui: 'plume', texte: 'Qui écrit ces lettres violettes ? Je vais trouver !', emotion: { nom: 'determination', force: 2, nuance: 'intriguée' }, cle: 'MO16' },
       { t: 'effets', effets: [{ aller: 'village.poste' }, { si: auSoir, alors: [{ dormir: true }] }, { evenement: 'la-haut.fini', public: true }] },
     ],
   },
@@ -513,8 +524,8 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     auto: true,
     si: { tous: [{ joue: 'au-telescope' }, { joue: 'mot-de-gisele' }, { possede: 'pomme' }] },
     pas: [
-      { t: 'dit', si: { lieu: 'montagne.alpage' }, qui: 'plume', texte: 'Attends ! J’ai encore la pomme de Lucie. Je la pose sur la pierre plate, pour Chevrette.', consigne: true, cle: 'MO16a' },
-      { t: 'dit', si: { non: { lieu: 'montagne.alpage' } }, qui: 'plume', texte: 'Attends ! J’ai encore la pomme de Lucie. Je retourne à l’alpage, pour Chevrette.', consigne: true, cle: 'MO16b' },
+      { t: 'dit', si: { lieu: 'montagne.alpage' }, qui: 'plume', texte: 'Attends ! J’ai encore la pomme de Lucie. Je la pose sur la pierre plate, pour Chevrette.', emotion: { nom: 'surprise', force: 1, nuance: 'se souvient' }, consigne: true, cle: 'MO16a' },
+      { t: 'dit', si: { non: { lieu: 'montagne.alpage' } }, qui: 'plume', texte: 'Attends ! J’ai encore la pomme de Lucie. Je retourne à l’alpage, pour Chevrette.', emotion: { nom: 'surprise', force: 1, nuance: 'se souvient' }, consigne: true, cle: 'MO16b' },
     ],
   },
   {
@@ -526,7 +537,7 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     si: { joue: 'retour-de-la-montagne' },
     pas: [
       { t: 'temps', montre: 'Barnabé attend devant le tableau d’enquête' },
-      { t: 'dit', qui: 'barnabe', texte: 'Hmpf. Montre-moi ce que tu as trouvé là-haut. On le met au tableau.', consigne: true, cle: 'MO26' },
+      { t: 'dit', qui: 'barnabe', texte: 'Hmpf. Montre-moi ce que tu as trouvé là-haut. On le met au tableau.', emotion: { nom: 'curiosite', force: 1, nuance: 'bougon' }, consigne: true, cle: 'MO26' },
       { t: 'a-ecrire', quoi: 'chapitre « Là-haut » : l’accroche du chapitre suivant (le mystère), après le tableau d’enquête' },
     ],
   },
@@ -540,7 +551,7 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     si: { possede: 'mot-de-gisele' },
     pas: [
       { t: 'geste', geste: 'glisser', sur: 'rosalie', objet: 'mot-de-gisele', issues: [{ id: 'donne', montre: 'Rosalie lit le mot de Gisèle', effets: [{ retirer: 'mot-de-gisele' }, { mettre: 'rosalie.a-le-mot-de-gisele', a: true }, { evenement: 'mot.livre', avec: { de: 'gisele', habitant: 'rosalie' } }] }] },
-      { t: 'dit', qui: 'rosalie', texte: 'Le lait de Gisèle arrive ! Mon gâteau sera parfait.', cle: 'MO27' },
+      { t: 'dit', qui: 'rosalie', texte: 'Le lait de Gisèle arrive ! Mon gâteau sera parfait.', emotion: { nom: 'joie', force: 2 }, cle: 'MO27' },
     ],
   },
 ]

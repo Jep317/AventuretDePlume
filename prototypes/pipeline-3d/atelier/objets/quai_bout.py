@@ -6,6 +6,7 @@
 import numpy as np
 
 from fabrique.base import Bo, C, Cy, E, T, V, Rx, Rz
+from fabrique.matieres import hexton, k_nappe, ton
 from fabrique.ouvrage import Objet
 from objets.quai import EAU
 
@@ -17,15 +18,16 @@ EP = 0.12                           # épaisseur du plancher
 def decrire():
     o = Objet('quai_bout', 'Le bout du quai', image=1024, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(planche='#B98F62', joint='#7C5A3A', clou='#5A4636', poutre='#6E4B2F', tete='#7C5A3A',
-                   corde='#D8BE86', fer='#3D4148', algue='#3F6B4A', mouille='#5C4330')
+    # Charte des matières (README § 9, lot V) : planches et poutres de la palette, comme le quai.
+    K = o.couleurs(joint=hexton('planche', 1.0), clou=hexton('bois', 0.6), poutre=hexton('bois', 1.2), tete=hexton('bois', 1.6),
+                   corde='#D8BE86', fer='#3D4148', algue=hexton('sapin', 1.5), mouille=hexton('bois', 0.5))
 
     def plancher(P):
-        col = np.tile(K['planche'], (len(P), 1))
         dessus = P[:, 1] > -0.002
         # planches posées en travers (le long de z), de 16 cm, à la façon d'un ponton
         u = -P[:, 0] / 0.16
-        col[dessus & ((u % 1) < 0.07)] = K['joint']
+        k = k_nappe(P, 1.9, 2.6, 1.5) - np.where(np.floor(u) % 3 == 0, 0.25, 0.0) - ((u % 1) < 0.07) * 0.8
+        col = ton('planche', k)
         clou = dessus & (np.abs((u % 1) - 0.5) < 0.05) & (np.abs(np.abs(P[:, 2] - (Z0 + Z1) / 2) - 0.6) < 0.012)
         col[clou] = K['clou']
         col[~dessus] = K['poutre']

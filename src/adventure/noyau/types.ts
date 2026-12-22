@@ -1,3 +1,4 @@
+import type { Caractere, Emotion } from './emotions'
 /**
  * Format des fiches de l'aventure et de l'état d'une partie.
  *
@@ -195,7 +196,7 @@ export interface Issue {
   /** Ce qu'on voit (description pour l'écran). */
   montre?: string
   /** `qui` : un personnage, ou QUI_CASE (celui à qui appartient la case visée : l'habitant de la boîte touchée). */
-  dit?: { qui: string; texte: string; cle?: string }
+  dit?: { qui: string; texte: string; cle?: string; emotion?: Emotion }
   effets?: Effet[]
   /** L'issue mène à l'aide suivante du défi. Jamais une punition : elle ne change rien au monde. */
   aide?: boolean
@@ -208,8 +209,9 @@ export type Pas =
    * Une réplique dite à voix haute. `parceQue` : elle explique une conséquence. `si` : dite seulement dans ce cas.
    * `consigne` : elle dit à l'enfant ce qu'il doit faire (l'écran la laisse réentendre).
    * `cle` : son repère dans la mise en scène (les pages 3D y accrochent gestes et caméra : « M1 », « R7 »).
+   * `emotion` : ce que ressent celui qui parle (visage, geste, voix) ; absent : calme.
    */
-  | { t: 'dit'; qui: string; texte: string; parceQue?: boolean; si?: Condition; consigne?: boolean; cle?: string }
+  | { t: 'dit'; qui: string; texte: string; parceQue?: boolean; si?: Condition; consigne?: boolean; cle?: string; emotion?: Emotion }
   | { t: 'defi'; defi: string }
   /**
    * Un geste de l'enfant. Chaque geste glissé a un équivalent en deux touchers.
@@ -331,6 +333,8 @@ export interface Histoire {
   moments: Moment[]
   defis: Defi[]
   garanties: Garantie[]
+  /** Fiches de caractère des personnages qui parlent (indications pour l'écran et les voix, sans effet sur le jeu). */
+  caracteres?: Caractere[]
 }
 
 // ─── L'état d'une partie ────────────────────────────────────────────

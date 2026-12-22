@@ -6,6 +6,7 @@
 // girouette qui tourne. Dans la rue, toucher une boîte lève son drapeau.
 // Les noms des boîtes viennent des fiches (monde.ts, boites-aux-lettres) ; les bras du poteau restent vierges
 // tant que les fiches ne nomment pas les lieux. Plume est là pour l'échelle.
+import { lireFarces, monterFarces, type Farces } from './farces'
 import { Box3, BoxGeometry, Color, Fog, Group, Mesh, MeshBasicMaterial, Raycaster, Vector2, Vector3, type DirectionalLight, type Object3D } from 'three'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
@@ -15,6 +16,7 @@ import { ecrire } from './ecriteaux'
 import { Lanterne } from './lanterne'
 import { Meteo, TEMPS } from './meteo'
 import { octets, rendu } from './rendu'
+import { detailsDuSol } from './sol-village'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import './page.css'
 
@@ -53,7 +55,7 @@ let voirPlume = true
 const cam = new Camera(R)
 
 // ─── Les deux lieux ──────────────────────────────────────────────────────────────────────────────
-interface Lieu { nom: NomLieu; T: Tableau; poses: Pose[]; sorties: Sortie[]; racines: Object3D[]; groupe: Group }
+interface Lieu { nom: NomLieu; T: Tableau; poses: Pose[]; sorties: Sortie[]; racines: Object3D[]; groupe: Group; farces: Farces }
 const PLUME_EN: Record<NomLieu, [number, number, number]> = { place: [0.5, 1.3, -0.3], rue: [-0.6, 0.2, 0.2] }
 async function monter(nom: NomLieu): Promise<Lieu> {
   const decor = lire(FICHIERS[nom])
@@ -72,9 +74,14 @@ async function monter(nom: NomLieu): Promise<Lieu> {
   groupe.position.set(ou.en[0], 0, ou.en[1])
   groupe.rotation.y = ou.lacet
   for (const r of racines) groupe.add(r)
+  const sol = detailsDuSol(nom)            // touffes, fleurettes, cailloux (charte des matières, lot V)
+  if (sol) groupe.add(sol)
   R.monde.add(groupe)
   groupe.updateMatrixWorld(true)
-  return { nom, T, poses, sorties: sorties(FICHIERS[nom]), racines, groupe }
+  // Les farces de l'aire de jeux (déclarées dans scene/rue.decor.json, module commun src/farces.ts) ; la balançoire
+  // se balance plus fort au vent.
+  const farces = monterFarces((id) => T.meubles.get(id) ?? T.objets.get(id), groupe, lireFarces(FICHIERS[nom]), { vent: () => meteo.souffle })
+  return { nom, T, poses, sorties: sorties(FICHIERS[nom]), racines, groupe, farces }
 }
 const LIEUX = { place: await monter('place'), rue: await monter('rue') }
 
@@ -193,6 +200,7 @@ const lisse = (x: number) => { const u = Math.min(1, Math.max(0, x)); return u *
 const drapeaux = new Map<string, number>()          // boîte → instant où son drapeau a été levé (ou baissé : négatif)
 let horloge = 0
 const bases = new Map<string, Vector3>()
+const tFarces = new Map<Lieu, number>()
 function vivre(l: Lieu, t: number): void {
   animer(l.poses, t)
   for (const p of l.poses) {
@@ -240,37 +248,6 @@ function vivre(l: Lieu, t: number): void {
         const coup = Math.max(0, Math.sin((k - 1.2) * 9))
         o.racine.rotation.set(0.25 * leche * Math.sin((k - 1.2) * 1.3), 0, -0.55 * assis - 0.18 * (1 - assis) + leche * (-0.55 - 0.25 * coup) + 0.03 * Math.sin(t * 1.6) * (1 - assis))
       }
-    } else if (id === 'toboggan.ourson' || id === 'sable.seau' || id === 'ballon' || id === 'escargot') {
-      // L'aire de jeux : ce qu'on touche fait une petite farce, puis revient à sa place.
-      if (!bases.has(id)) bases.set(id, o.position.clone())
-      const b = bases.get(id)!
-      const d = depuis.get(l.nom + id.split('.')[0]), k = d === undefined ? 99 : t - d
-      o.position.copy(b)
-      o.racine.rotation.set(0, 0, 0)
-      o.racine.scale.set(1, 1, 1)
-      if (id === 'toboggan.ourson') {
-        // L'ourson glisse le long du toboggan, reste un peu en bas, puis remonte d'un grand bond.
-        if (k < 0.25) o.position.y += 0.06 * Math.sin((k / 0.25) * Math.PI)
-        else if (k < 1.1) { const u = (k - 0.25) / 0.85, v = u * u; o.position.x += 1.27 * v; o.position.y -= 0.83 * v; o.racine.rotation.z = -0.55 }
-        else if (k < 3.4) { o.position.x += 1.27; o.position.y -= 0.83; o.racine.rotation.z = -0.55 * Math.max(0, 1 - (k - 1.1) * 3) + 0.08 * Math.sin((k - 1.1) * 9) * Math.exp(-(k - 1.1) * 2) }
-        else if (k < 4.1) { const u = (k - 3.4) / 0.7; o.position.x += 1.27 * (1 - u); o.position.y += -0.83 * (1 - u) + 0.7 * Math.sin(u * Math.PI); o.racine.rotation.z = u * Math.PI * 2 }
-      } else if (id === 'sable.seau') {
-        // Le seau saute, fait la culbute et retombe.
-        if (k < 0.9) { const u = k / 0.9; o.position.y += 1.4 * u * (1 - u); o.racine.rotation.x = u * Math.PI * 2 }
-      } else if (id === 'ballon') {
-        // Trois rebonds qui s'amortissent, en tournant.
-        if (k < 2.4) { o.position.y += 0.5 * Math.exp(-k * 1.3) * Math.abs(Math.sin(k * 4.2)); o.racine.rotation.z = -k * 5 * Math.exp(-k * 0.6) }
-      } else {
-        // L'escargot se promène sur le muret (va et vient, très lentement) ; touché, il rentre dans sa coquille.
-        const w = Math.sin(t * 0.04 + ph)
-        o.position.x += 1.3 * w
-        o.racine.rotation.y = Math.cos(t * 0.04 + ph) >= 0 ? 0 : Math.PI
-        if (k < 3.5) { const r = Math.min(1, k / 0.2, (3.5 - k) / 0.5); o.racine.scale.set(1 - 0.5 * r, 1 - 0.2 * r, 1) }
-      }
-    } else if (id === 'balancoire.siege') {
-      // Le siège se balance doucement au vent ; poussé (touché), il part en grands allers-retours qui s'amortissent.
-      const d = depuis.get(l.nom + 'balancoire'), k = d === undefined ? 99 : t - d
-      o.racine.rotation.x = 0.06 * (1 + 4 * meteo.souffle) * Math.sin(t * 1.1) + (k < 8 ? 0.55 * Math.exp(-k * 0.35) * Math.sin(k * 3.2) : 0)
     } else if (id === 'chat.queue') {
       o.racine.rotation.set(0, 0.35 * Math.sin(t * 1.3) + 0.15 * Math.sin(t * 3.1), 0)
     } else if (id.startsWith('papillon')) {
@@ -302,6 +279,9 @@ function vivre(l: Lieu, t: number): void {
       lever(p, d > 0 ? k : 1 - (d === -99 ? 1 : k))
     }
   }
+  // L'aire de jeux : ce qu'on touche fait une petite farce, puis revient à sa place (src/farces.ts).
+  l.farces.image(t, Math.max(0, t - (tFarces.get(l) ?? t)))
+  tFarces.set(l, t)
 }
 
 // ─── Toucher ─────────────────────────────────────────────────────────────────────────────────────
@@ -350,12 +330,12 @@ function toucher(z: (typeof zones)[number]): void {
   if (s?.choix) { dire('La porte de l\'auberge : à la fin du prologue, on y entre pour dormir.'); return }
   const qui = boites.cases?.find((c) => id.endsWith('.' + c.id))
   if (id.startsWith('maison.')) { dire(`La porte de la maison${de(qui?.etiquette)} : l'habitant sortira sur le seuil.`); return }
-  if (/^(toboggan|sable|ballon|escargot)$/.test(id)) {
-    depuis.set(z.lieu.nom + id, horloge)
+  if (z.lieu.farces.noms.includes(id)) {
+    z.lieu.farces.jouer(id)
     if (id === 'toboggan') dire('Wiiiii !')
     return
   }
-  if (/^(moineau|chat|girouette|balancoire)/.test(id)) {
+  if (/^(moineau|chat|girouette)/.test(id)) {
     const L = z.lieu
     if (id === 'chat' && horloge - (depuis.get(L.nom + 'chat') ?? -99) < TOILETTE) return
     depuis.set(L.nom + id, horloge)
@@ -444,5 +424,7 @@ window.essai = {
     return zones.filter((z) => z.lieu === ici).map((z) => { const v = z.m.getWorldPosition(new Vector3()).project(R.camera); return { id: z.o.id, zone: z.nom, x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, dedans: Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1 } })
   },
   dernier: () => dernier,
+  /** Une farce de l'aire de jeux par son nom (captures). */
+  farce: (nom: string) => ici.farces.jouer(nom),
 }
 void vue

@@ -4,12 +4,13 @@
 import numpy as np
 
 from fabrique.base import C, E, V
+from fabrique.matieres import hexton
 from fabrique.ouvrage import Objet
 
 
 def decrire():
     o = Objet('barrage_boue', 'Une motte de boue', image=256, mode='fondu', lisse=True, tris=1500)
-    K = o.couleurs(boue='#5E4632', boue2='#735840', herbe='#6E8A3E', racine='#B89A6A')
+    K = o.couleurs(boue=hexton('terre', 0.5), boue2=hexton('terre', 1.0), herbe=hexton('herbe', 1.2), racine=hexton('planche', 2.4))
 
     def peint(P):
         n = np.sin(P[:, 0] * 41 + np.sin(P[:, 2] * 37) * 1.5) + np.sin(P[:, 1] * 53 + P[:, 2] * 19)

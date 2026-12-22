@@ -6,8 +6,9 @@
 import numpy as np
 
 from fabrique.base import C, Cy, E, V
+from fabrique.matieres import hexton
 from fabrique.ouvrage import Objet
-from objets._hutte import FOND, branchages
+from objets._hutte import FOND, boue_branchages, branchages
 
 R = (1.55, 1.25, 1.3)       # le dôme (rayons x, y, z) ; son centre est sous l'eau
 CY = -0.55
@@ -16,8 +17,9 @@ CY = -0.55
 def decrire():
     o = Objet('hutte', 'La hutte des castors', image=1024, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(boue='#6A5038', branche='#9A7A50', sombre='#3E2E20', ecorce='#7E6A48', clair='#C9B386',
-                   noir='#1E1712', herbe='#6E8A3E', fleur='#F2E27A')
+    b, br_, sb = boue_branchages()
+    K = o.couleurs(boue=b, branche=br_, sombre=sb, ecorce=hexton('bois', 1.6), clair=hexton('planche', 2.6),
+                   noir='#1E1712', herbe=hexton('herbe', 1.2), fleur='#F2E27A')
     rng = np.random.default_rng(11)
     br = branchages(K['boue'], K['branche'], K['sombre'], pas=0.11)
     o.forme(E('dome', None, V(0, CY, 0), V(*R), paint=br, maille=0.55))

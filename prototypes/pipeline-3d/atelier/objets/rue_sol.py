@@ -5,6 +5,7 @@
 import numpy as np
 
 from fabrique.base import Bo, V
+from fabrique.matieres import hexton, k_nappe, ton
 from fabrique.ouvrage import Objet
 
 TROTTOIR = (-2.3, -1.3)      # le trottoir des maisons, de z à z (les façades sont à z = -2,3)
@@ -16,12 +17,15 @@ VIRAGE = (8.35, 10.2)        # au bout, la rue tourne vers +z entre ces x (vers 
 def decrire():
     o = Objet('rue_sol', 'Sol de la rue de Mirabou', image=2048, mode='assemble', lisse=False)
     o.decor()
-    K = o.couleurs(pave='#BDB3A0', pave2='#ADA38F', joint='#857E70', dalle='#D2CBBB', dalle2='#C6BEAC', herbe='#8DB862', herbe2='#7AA852', bord='#9E9A92', sable='#E6D3A3', sable2='#D8C38E')
+    # Charte des matières (README § 9, lot V) : herbe en nappe de la palette ; pavés, dalles et bordures en pierre de
+    # l'île (k_nappe : grandes taches douces, une pièce sur trois un quart de ton plus sombre, joints moins d'un ton) ;
+    # le sable de l'aire de jeux en nappe de sable.
+    K = o.couleurs(bord=hexton('pave', 1.9))
+    pre, sable = (lambda P: ton('herbe', k_nappe(P, 1.3, 2.2, 1.6, 7.0))), (lambda P: ton('sable', k_nappe(P, 1.8, 2.6, 0.5, 8.0)))
 
     def sol(P):
         x, z = P[:, 0], P[:, 2]
-        col = np.tile(K['herbe'], (len(P), 1))
-        col[(np.sin(x * 7.1) * np.sin(z * 6.3)) > 0.55] = K['herbe2']
+        col = pre(P)
         # puis repart vers +x (vers la gare) entre z = 4,7 et 6,9
         virage = ((x > VIRAGE[0]) & (x < VIRAGE[1]) & (z >= CHAUSSEE[1] - 0.01) & (z < 6.9)) | ((x >= VIRAGE[1] - 0.01) & (z > 4.7) & (z < 6.9))
         ch = ((z > CHAUSSEE[0]) & (z < CHAUSSEE[1]) & (x < 10.2)) | virage
@@ -31,16 +35,15 @@ def decrire():
         u = x / 0.16 + (np.floor(arc) % 2) * 0.5
         arc = np.where(virage, (x - VIRAGE[0] + 0.25 * np.cos((z % 1.2) / 1.2 * 2 * np.pi)) / 0.14, arc)
         u = np.where(virage, z / 0.16 + (np.floor(arc) % 2) * 0.5, u)
-        col[ch] = np.where(((np.floor(u) + np.floor(arc)) % 3 == 0)[:, None], K['pave2'], K['pave'])[ch]
-        col[ch & (((arc % 1) < 0.1) | ((u % 1) < 0.08))] = K['joint']
+        k = k_nappe(P, 2.0, 2.85, 1.8) - np.where((np.floor(u) + np.floor(arc)) % 3 == 0, 0.25, 0.0) - (((arc % 1) < 0.1) | ((u % 1) < 0.08)) * 1.3
+        col[ch] = ton('pave', k)[ch]
         tr = ((z > TROTTOIR[0]) & (z < TROTTOIR[1])) | ((z > CHAUSSEE[1]) & (z < FACE)) | ((x > 10.2) & (z > TROTTOIR[0]) & (z < 7.0)) | ((x > VIRAGE[0] - 0.45) & (x <= VIRAGE[0]) & (z > CHAUSSEE[1]))
         tr &= ~virage
-        d = np.where(((np.floor(x / 0.4) + np.floor(z / 0.4)) % 2 == 0)[:, None], K['dalle'], K['dalle2'])
-        col[tr] = d[tr]
-        col[tr & (((x / 0.4) % 1 < 0.04) | ((z / 0.4) % 1 < 0.04))] = K['joint']
+        kd = k_nappe(P, 2.5, 3.0, 1.4, 2.0) - np.where((np.floor(x / 0.4) + np.floor(z / 0.4)) % 2 == 0, 0.0, 0.2) - (((x / 0.4) % 1 < 0.04) | ((z / 0.4) % 1 < 0.04)) * 0.7
+        col[tr] = ton('pave', kd)[tr]
         # L'aire de jeux, entre les maisons d'Hector et de Milo : un sol de sable tassé, doux pour les chutes.
         jeux = (x > -2.0) & (x < 2.0) & (z > -4.4) & (z < TROTTOIR[0])
-        col[jeux] = np.where(((np.sin(x * 23) * np.sin(z * 19)) > 0.5)[:, None], K['sable2'], K['sable'])[jeux]
+        col[jeux] = sable(P)[jeux]
         return col
     o.forme(Bo('sol', None, V(2.3, -0.05, -2.0), V(10.7, 0.05, 9.0), paint=sol))    # x = -8,4 : là commence le sol de la place
     # Les bordures des trottoirs (une petite marche de pierre).

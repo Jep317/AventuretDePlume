@@ -1,0 +1,1 @@
+{"id":"quai_mouette_pique","nom":"Mouette qui pêche","genre":"objet","images":{"":"quai_mouette_pique.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":366,"triangles":692,"os":0,"image":[64,64],"formes":10,"blender":"5.3.1","glb":55800,"png":609,"secondes":0.2},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.585}}

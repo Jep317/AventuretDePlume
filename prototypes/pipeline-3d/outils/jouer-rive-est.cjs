@@ -9,6 +9,7 @@
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
+const { toucherLesFarces } = require('./farces-robot.cjs')
 
 const args = process.argv.slice(2)
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
@@ -22,10 +23,11 @@ fs.mkdirSync(dossier, { recursive: true })
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
   const ctx = await b.newContext(mobile ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
+  await require('./sonde.cjs')(p, 'rive-est')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
-  await p.goto('file://' + path.resolve(__dirname, '../dist-rive-est/rive-est.html') + `#arrivee=${arrivee}&vite=${val('--vite', '6')}&muet`)
+  await p.goto('file://' + path.resolve(__dirname, '../dist-rive-est/rive-est.html') + `#arrivee=${arrivee}&vite=${val('--vite', '6')}&muet`, { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
   await p.waitForFunction(() => window.rive, null, { timeout: 120000 })
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
@@ -45,9 +47,11 @@ fs.mkdirSync(dossier, { recursive: true })
       await p.waitForTimeout(80)
       if ((await p.evaluate(() => document.querySelector('#vue').style.cursor)) !== 'pointer') throw new Error(`le survol de « ${vers} » ne l'éclaire pas (en ${Math.round(o.x)},${Math.round(o.y)})`)
     }
+    const avant = e.journal.length
     if (mobile) await p.touchscreen.tap(o.x, o.y)
     else await p.mouse.click(o.x, o.y)
-    await attendre((v) => !window.rive.etat().pret || !window.rive.etat().ouverts.includes(v), vers)
+    // Le toucher est reçu quand le journal le dit (un mauvais bras rouvre les mêmes cases très vite : « pret » repasse à vrai).
+    await attendre(([v, n]) => window.rive.etat().journal.slice(n).some((l) => l === `touché : ${v}`), [vers, avant])
   }
   const lire = async (nom) => { await attendre(() => window.rive.etat().lecture); await capture(nom); await p.click('#j-ai-lu') }
   try {
@@ -64,6 +68,9 @@ fs.mkdirSync(dossier, { recursive: true })
     const retour = { pont: 'riviere.rive-ouest', passerelle: 'riviere.hutte', radeau: 'riviere.berge-aux-saules' }[arrivee]
     if (retour) verifier(e.ouverts.includes(retour), `le chemin du retour (${retour}) se touche`)
     for (const v of e.ouverts) verifier(await p.evaluate((x) => !!window.rive.ou(x), v), `« ${v} » est dans l'écran`)
+    // Les farces de la halte (lot F4) : chacune touchée dans l'écran, rien d'utile ne bouge, puis le jeu continue.
+    console.log(await toucherLesFarces(p, 'rive', { mobile, capture, minimum: 2, lieu: 'halte' }))
+    await p.waitForTimeout(3500)
     if (args.includes('--tout')) {
       // La longue-vue.
       await toucher('jouer:regarder-au-loin')
@@ -99,20 +106,37 @@ fs.mkdirSync(dossier, { recursive: true })
       }
       verifier(e.joues['chemins-trouves'] === 1, 'les deux chemins trouvés (RE5)')
       // La lisière et retour.
+      if (retour) {
+        // Guidage : un chemin qui quitte la page se confirme par deux boutons écrits ; on reste.
+        await toucher(retour)
+        await attendre(() => window.rive.etat().boutons.includes('rester'))
+        await capture('quitter-ou-rester')
+        await p.click('#choix-ecrit button[data-choix="rester"]')
+        await pret()
+        e = await etat()
+        verifier(e.montre === 'riviere.rive-est' && !e.fin, 'guidage : « Rester à la halte » garde Plume à la halte')
+      }
       await toucher('foret.lisiere')
       await pret()
       e = await etat()
       await capture('lisiere')
       verifier(e.montre === 'foret.lisiere' && e.lieu === 'foret.lisiere', 'à la lisière')
+      console.log(await toucherLesFarces(p, 'rive', { mobile, capture, minimum: 2, lieu: 'lisiere' }))
+      await p.waitForTimeout(3500)
       await toucher('riviere.rive-est')
       await pret()
       // Le banc : le soir.
+      e = await etat()
+      verifier(e.journal.some((l) => l.includes('Je m’assois sur le banc')), 'guidage : après le poteau, Plume dit le banc')
       await toucher('attendre:soir')
       await pret()
       e = await etat()
       await capture('soir')
       verifier(e.moment === 'soir' && e.soir > 0.9, 'le soir est tombé')
       // La station : le mot du professeur, un mauvais mot, puis tempête.
+      await pret()
+      e = await etat()
+      verifier(e.journal.some((l) => l.includes('L’aiguille du baromètre a bougé')), 'guidage : le soir, Plume dit le baromètre')
       await toucher('jouer:le-barometre')
       await lire('mot-du-professeur')
       await pret()

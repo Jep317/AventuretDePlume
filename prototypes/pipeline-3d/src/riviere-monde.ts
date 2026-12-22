@@ -2,11 +2,15 @@
 // (pont.ts, lot PF) : le terrain de près et au loin, la mer, la rivière qui coule (rapides, écume derrière les piles),
 // les rochers, les arbres (copies des modèles du décor), les forêts lointaines, la lanterne du Grand Sapin, et le
 // petit train qui s'arrête avant le pont cassé ou le traverse réparé. Sorti de riviere.ts au deuxième usage (21/12).
+import { varier } from './arbres'
 import { CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, Vector3, type Object3D } from 'three'
 import { Eau, coulerTout } from './eau'
 import { Lueur } from './lueur'
-import { bosquet, rochers, semer, terrain } from './relief'
+import { hexton } from './matieres'
+import { nature as details } from './details'
+import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
 import { centre, EAU, hauteur, largeur, MER, niveau, RAPIDES, SOMMET, SOURCE_Z, surChemin, teinte, VOIE_Z } from './riviere-relief'
+import { surSentierBerge } from './berge-relief'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
 
@@ -28,6 +32,9 @@ export interface MondeRiviere {
   pietons: boolean
   /** Les deux poutres qu'on tire : de combien elles ont glissé le long de leur axe (m ; + vers l'eau, - vers la berge). */
   poutres: { augustin: number; firmin: number }
+  /** Les arbres proches (copies des modèles) et leurs places [x, z, échelle] : la page d'essai des arbres (arbres.html)
+   *  les cache et plante d'autres arbres aux mêmes places. */
+  arbres: { groupe: Group; sapins: [number, number, number][]; feuillus: [number, number, number][] }
 }
 
 /** Monte le monde de la rive ouest autour des meubles du décor (`M` : un meuble par son id). */
@@ -71,20 +78,23 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
     ...auxRapides, ...source,
     [4.1, 6.5, 0.45], [-4.0, 9.0, 0.5], [6.2, 15.6, 0.6], [-6.5, -9.5, 0.8], [-7.5, -11, 0.6], [8.5, -6, 0.7], [9.5, 3.8, 0.5],
     ...semer(30, -30, 30, -40, 28, (x, z) => !dansRiviere(x, z, 1.5) && Math.abs(z - VOIE_Z) > 2.5 && !surChemin(x, z, 0.8) && Math.hypot(x, z) > 9, 5).map(([x, z], i) => [x, z, 0.3 + (i % 5) * 0.15] as [number, number, number]),
-  ], hauteur))
+  ], hauteur, hexton('pierre', 2.1)))
   const loin = semer(700, -280, 280, -280, 120, (x, z) => { const y = hauteur(x, z); return y > 3 && y < 30 && Math.hypot(x, z) > 40 && Math.abs(z - VOIE_Z) > 4 && (x - z) % 7 > 2 }, 9)
-  R.monde.add(bosquet(loin.map(([x, z], i) => [x, z, 1.6 + (i % 7) * 0.25]), hauteur))
+  R.monde.add(bosquet(loin.map(([x, z], i) => [x, z, 1.6 + (i % 7) * 0.25]), hauteur, hexton('sapin', 1.6)))
 
   /** Les arbres proches : copies des deux modèles du décor, posées sur le terrain. */
   const arbres = new Group()
   R.monde.add(arbres)
+  const places = { sapins: [] as [number, number, number][], feuillus: [] as [number, number, number][] }
   function planter(modele: Object3D, liste: [number, number][], e0: number, e1: number): void {
     liste.forEach(([x, z], i) => {
       const c = modele.clone()
       c.position.set(x, hauteur(x, z) - 0.05, z)
       c.rotation.y = i * 2.4
       c.scale.setScalar(e0 + ((i * 37) % 10) / 10 * (e1 - e0))
+      varier(c)
       arbres.add(c)
+      places[modele === M('modele.sapin').racine ? 'sapins' : 'feuillus'].push([x, z, c.scale.x])
     })
   }
   const libre = (x: number, z: number) => !dansRiviere(x, z, 1.2) && Math.abs(z - VOIE_Z) > 2.2 && !surChemin(x, z, 1.2) && !(x > -11 && x < -3 && z > -7.5 && z < 1.5) && !(Math.abs(x) < 9 && Math.abs(z) < 3) && !(x > -18 && x < 9 && z > 2 && z < 18) && !(x > -41 && x < -22 && z > -6 && z < 19)
@@ -92,6 +102,27 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
   planter(M('modele.sapin').racine, semer(30, -34, -6, -40, -8, libre, 4), 0.9, 1.5)
   planter(M('modele.arbre').racine, semer(26, -34, 34, -30, 28, (x, z) => libre(x, z) && hauteur(x, z) < 2.5, 6), 0.75, 1.1)
   M('modele.sapin').racine.visible = M('modele.arbre').racine.visible = false
+  // ─── Le sol comme aux grottes (charte des matières, README § 9) : touffes d'herbe, cailloux, fleurettes, et plus loin
+  // des buissons et de jeunes arbres. Rien de haut là où l'on joue (libre), rien sur l'eau, la voie ni les chemins.
+  const T = (l: [number, number][], f: (i: number) => number): [number, number, number][] => l.map(([x, z], i) => [x, z, f(i)])
+  const sol = (x: number, z: number) => !dansRiviere(x, z, 0.9) && Math.abs(z - VOIE_Z) > 1.6 && !surChemin(x, z, 0.5) && !surSentierBerge(x, z) && !(Math.abs(x) < 7 && Math.abs(z) < 2.5) && hauteur(x, z) < 6
+  R.monde.add(touffes(T(semer(3000, -34, 34, -40, 28, sol, 61), (i) => 0.7 + (i % 5) * 0.15), hauteur, [hexton('herbe', 1.6), hexton('herbe', 2.1), hexton('herbe', 1.3), hexton('herbe', 2.5)]))
+  R.monde.add(details({
+    amas: T(semer(70, -34, 34, -40, 28, sol, 62), (i) => 0.3 + (i % 5) * 0.12),
+    fleurettes: T(semer(320, -34, 34, -40, 28, sol, 63), (i) => 0.8 + (i % 4) * 0.15),
+    arbustes: T(semer(140, -34, 34, -40, 28, (x, z) => libre(x, z) && hauteur(x, z) < 8, 64), (i) => 0.5 + (i % 6) * 0.12),
+    arbrisseaux: T(semer(30, -34, 34, -40, 28, (x, z) => libre(x, z) && hauteur(x, z) < 8, 65), (i) => 0.8 + (i % 5) * 0.15),
+    bois: T(semer(14, -34, 34, -40, 28, (x, z) => libre(x, z) && hauteur(x, z) < 4, 66), (i) => 0.8 + (i % 3) * 0.2),
+  }, hauteur))
+  const ZL = { x0: -300, x1: 300, z0: -300, z1: 160, pas: 5 }, dessine = surMaillage(hauteur, ZL)
+  const raide = (x: number, z: number) => Math.hypot(hauteur(x + 1, z) - hauteur(x - 1, z), hauteur(x, z + 1) - hauteur(x, z - 1)) / 2
+  const auLoin = (x: number, z: number) => (Math.abs(x) > 36 || z < -42 || z > 30) && Math.hypot(x, z) < 150 && !dansRiviere(x, z, 3) && hauteur(x, z) > 0 && hauteur(x, z) < 28
+  R.monde.add(details({
+    arbustes: T(semer(600, -150, 150, -150, 80, (x, z) => auLoin(x, z) && raide(x, z) < 0.55, 71), (i) => 1.2 + (i % 5) * 0.25),
+    amas: T(semer(200, -150, 150, -150, 80, (x, z) => auLoin(x, z) && raide(x, z) > 0.3 && raide(x, z) < 0.7, 72), (i) => 1.4 + (i % 4) * 0.4),
+    arbrisseaux: T(semer(200, -150, 150, -150, 80, (x, z) => auLoin(x, z) && raide(x, z) < 0.45, 73), (i) => 1.3 + (i % 5) * 0.2),
+  }, dessine))
+
 
   const tour = new Group()
   tour.position.set(SOMMET.x, hauteur(SOMMET.x, SOMMET.z) - 1, SOMMET.z)
@@ -145,6 +176,7 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
     lueur: false,
     pietons: false,
     poutres: { augustin: 0, firmin: 0 },
+    arbres: { groupe: arbres, ...places },
     image(t: number) {
       coulerTout(eaux, t)
       const dt = Math.max(0, t - avant)

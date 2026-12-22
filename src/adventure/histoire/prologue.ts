@@ -1,3 +1,4 @@
+import type { Emotion } from '../noyau/emotions'
 import { QUI_CASE, type Condition, type Defi, type Moment, type Pas } from '../noyau/types'
 import { LETTRES } from './monde'
 
@@ -14,12 +15,12 @@ const nom: Record<string, string> = { mila: 'Mila', lucien: 'Lucien', hector: 'H
  * en phase de test. Valide pour le moment »). Règles : la voix ne lit jamais le mot de Margot ni un nom de boîte ;
  * personne ne dit où est la lettre avant que l'enfant ait lu.
  */
-const MERCI: Record<string, { cle: string; texte: string }> = {
-  'lettre.l1': { cle: 'V7', texte: 'Une lettre pour moi ? Merci, petite chouette !' },
-  'lettre.l2': { cle: 'V8', texte: 'Hmm… du courrier ? Je dormais… Merci !' },
-  'lettre.l3': { cle: 'V9', texte: 'Enfin ! J’attendais cette lettre depuis trois jours. Merci bien.' },
-  'lettre.l4': { cle: 'V10', texte: 'Ma lettre ! Mila l’a cherchée partout ! Merci !' },
-  'lettre.l5': { cle: 'V11', texte: 'Merci, Plume ! Tiens, une pomme pour la route.' },
+const MERCI: Record<string, { cle: string; texte: string; emotion: Emotion }> = {
+  'lettre.l1': { cle: 'V7', texte: 'Une lettre pour moi ? Merci, petite chouette !', emotion: { nom: 'joie', force: 2, nuance: 'polie' } },
+  'lettre.l2': { cle: 'V8', texte: 'Hmm… du courrier ? Je dormais… Merci !', emotion: { nom: 'joie', force: 1, nuance: 'bâille, ensommeillé' } },
+  'lettre.l3': { cle: 'V9', texte: 'Enfin ! J’attendais cette lettre depuis trois jours. Merci bien.', emotion: { nom: 'joie', force: 1, nuance: 'soulagé, digne, un rien impatient' } },
+  'lettre.l4': { cle: 'V10', texte: 'Ma lettre ! Mila l’a cherchée partout ! Merci !', emotion: { nom: 'enthousiasme', force: 2 } },
+  'lettre.l5': { cle: 'V11', texte: 'Merci, Plume ! Tiens, une pomme pour la route.', emotion: { nom: 'tendresse', force: 2, nuance: 'douce, ensommeillée' } },
 }
 
 /** Tri au casier : Barnabé dit le prénom, l'enfant lit les cases (noms très différents). */
@@ -31,8 +32,8 @@ const trier = (n: number, lettre: string, avant?: string): Moment => ({
   si: avant ? { joue: avant } : { evenement: 'sacoche.recue' },
   pas: [
     ...(n === 1 ? [{ t: 'temps', montre: 'trois lettres sur le bureau ; le casier a six cases : Mila, Hector, Lucien, Rosalie, Augustin, Firmin' } as Pas] : []),
-    { t: 'dit', qui: 'barnabe', texte: `Celle-ci est pour ${nom[LETTRES[lettre]]}.` },
-    ...(n === 1 ? [{ t: 'dit', qui: 'plume', texte: 'Lis les prénoms sur le casier. Touche la bonne case !', consigne: true, cle: 'R11' } as Pas] : []),
+    { t: 'dit', qui: 'barnabe', texte: `Celle-ci est pour ${nom[LETTRES[lettre]]}.`, emotion: { nom: 'calme', force: 1, nuance: 'bougon, lit l’enveloppe' } },
+    ...(n === 1 ? [{ t: 'dit', qui: 'plume', texte: 'Lis les prénoms sur le casier. Touche la bonne case !', emotion: { nom: 'determination', force: 1 }, consigne: true, cle: 'R11' } as Pas] : []),
     {
       t: 'geste',
       geste: 'glisser',
@@ -40,8 +41,8 @@ const trier = (n: number, lettre: string, avant?: string): Moment => ({
       objet: lettre,
       defi: 'nom-sur-enveloppe',
       issues: [
-        { id: 'bonne-case', montre: 'la lettre se range, petit bruit de papier', dit: { qui: 'plume', texte: 'Bravo ! Oui, c’est là !', cle: 'R12' }, effets: [{ evenement: 'lettre.triee', avec: { lettre } }] },
-        { id: 'mauvaise-case', aide: true, dit: { qui: 'barnabe', texte: 'Hmpf. Regarde bien.' } },
+        { id: 'bonne-case', montre: 'la lettre se range, petit bruit de papier', dit: { qui: 'plume', texte: 'Bravo ! Oui, c’est là !', emotion: { nom: 'joie', force: 2 }, cle: 'R12' }, effets: [{ evenement: 'lettre.triee', avec: { lettre } }] },
+        { id: 'mauvaise-case', aide: true, dit: { qui: 'barnabe', texte: 'Hmpf. Regarde bien.', emotion: { nom: 'colere', force: 1, nuance: 'bougon, sans méchanceté' } } },
       ],
     },
   ],
@@ -73,17 +74,17 @@ const livrer = (lettre: string, apres: Pas[] = [], recompense?: string): Moment 
           id: 'mauvaise-boite',
           aide: true,
           montre: 'l’habitant ouvre la fenêtre ; la lettre revient dans la sacoche ; aide de lecture (comparer les deux noms)',
-          dit: { qui: QUI_CASE, texte: 'Ce n’est pas pour moi ! Regarde bien le nom.', cle: 'V12' },
+          dit: { qui: QUI_CASE, texte: 'Ce n’est pas pour moi ! Regarde bien le nom.', emotion: { nom: 'surprise', force: 1, nuance: 'amusé, pas fâché' }, cle: 'V12' },
         },
       ],
     },
-    { t: 'dit', qui: LETTRES[lettre], texte: MERCI[lettre].texte, cle: MERCI[lettre].cle },
+    { t: 'dit', qui: LETTRES[lettre], texte: MERCI[lettre].texte, cle: MERCI[lettre].cle, emotion: MERCI[lettre].emotion },
     ...apres,
   ],
 })
 
 /** Trouver une lettre envolée. */
-const trouver = (id: string, lieu: string, sur: string, lettre: string, montre: string, dit?: { cle: string; texte: string }, si = { evenement: 'sacoche.recue' }): Moment => ({
+const trouver = (id: string, lieu: string, sur: string, lettre: string, montre: string, dit?: { cle: string; texte: string; emotion?: Emotion }, si = { evenement: 'sacoche.recue' }): Moment => ({
   id,
   tranche: T,
   lieu,
@@ -92,21 +93,75 @@ const trouver = (id: string, lieu: string, sur: string, lettre: string, montre: 
   pas: [{ t: 'geste', geste: 'toucher', sur, issues: [{ id: 'trouvee', montre, ...(dit ? { dit: { qui: 'plume', ...dit } } : {}), effets: [{ donner: lettre }] }] }],
 })
 
+// Pour les indices du prologue (arrivées et relances).
+const LETTRES_DU_PROLOGUE = ['lettre.l1', 'lettre.l2', 'lettre.l3', 'lettre.l4', 'lettre.l5', 'lettre.l7', 'lettre.l8', 'lettre-recette']
+const DEHORS = ['village.place', 'village.rue-de-mirabou', 'village.boulangerie', 'port.quai', 'port.bout-du-quai']
+const CINQ_REMISES: Condition = { tous: [{ evenement: 'lettre.livree', min: 5 }, { non: { joue: 'fin-du-prologue' } }] }
+
 /**
  * En arrivant dans un lieu, Plume dit quoi faire (V3, V5), une fois, quand la condition tient. Ce ne sont pas des
  * moments (rien à toucher, et une partie gardée dans ce lieu reprend telle quelle) : l'écran les dit à l'arrivée.
  */
-export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; dit: { qui: string; texte: string; consigne: true; cle: string } }[] = [
+export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; dit: { qui: string; texte: string; consigne: true; cle: string; emotion?: Emotion } }[] = [
   {
     lieu: 'village.place',
     si: { tous: [{ sait: 'indices-de-margot.lus' }, { non: { joue: 'lettre-sous-le-banc' } }] },
-    dit: { qui: 'plume', texte: 'La place du village ! Relis le mot de Margot : où faut-il chercher ?', consigne: true, cle: 'V3' },
+    dit: { qui: 'plume', texte: 'La place du village ! Relis le mot de Margot : où faut-il chercher ?', emotion: { nom: 'enthousiasme', force: 1 }, consigne: true, cle: 'V3' },
   },
   {
     lieu: 'village.rue-de-mirabou',
     si: { un: ['lettre.l1', 'lettre.l2', 'lettre.l3', 'lettre.l4', 'lettre.l5'].map((l) => ({ possede: l })) },
-    dit: { qui: 'plume', texte: 'Lis les noms sur les boîtes, et mets chaque lettre dans la bonne.', consigne: true, cle: 'V5' },
+    dit: { qui: 'plume', texte: 'Lis les noms sur les boîtes, et mets chaque lettre dans la bonne.', emotion: { nom: 'determination', force: 1 }, consigne: true, cle: 'V5' },
   },
+  // Indices pour les lettres qu'on ne voit pas d'emblée (retour de Jérémie le 21/12, validés « garde oui » ; à relire
+  // en jeu). Ils ne désignent rien : ils disent où aller, pas quoi toucher.
+  {
+    // De retour sur la place (la lettre du banc trouvée), sans être allé chercher celle du port.
+    lieu: 'village.place',
+    si: { tous: [{ evenement: 'sacoche.recue' }, { joue: 'lettre-sous-le-banc' }, { non: { joue: 'lettre-des-caisses' } }] },
+    dit: { qui: 'plume', texte: 'Margot a dit : il y en a une qui file vers le port !', emotion: { nom: 'determination', force: 1 }, consigne: true, cle: 'V3a' },
+  },
+  {
+    // Rosalie appelle depuis sa boulangerie : on l'entend de la place, la lettre du rebord ne s'y voit pas.
+    lieu: 'village.place',
+    si: { tous: [{ evenement: 'sacoche.recue' }, { joue: 'lettre-sous-le-banc' }, { non: { joue: 'lettre-de-la-fenetre' } }] },
+    dit: { qui: 'rosalie', texte: 'Le vent a posé quelque chose sur ma fenêtre !', emotion: { nom: 'surprise', force: 2, nuance: 'appelle depuis sa fenêtre' }, consigne: true, cle: 'V3b' },
+  },
+  {
+    lieu: 'village.boulangerie',
+    si: { tous: [{ evenement: 'sacoche.recue' }, { non: { joue: 'lettre-de-la-fenetre' } }] },
+    dit: { qui: 'plume', texte: 'Quelque chose bouge, là-haut, avec le vent…', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'V12a' },
+  },
+  {
+    lieu: 'port.quai',
+    si: { tous: [{ evenement: 'sacoche.recue' }, { non: { joue: 'lettre-des-caisses' } }] },
+    dit: { qui: 'plume', texte: 'Une lettre est tombée par ici… Elle est peut-être coincée quelque part.', emotion: { nom: 'curiosite', force: 1 }, consigne: true, cle: 'V14a' },
+  },
+  // Cinq lettres remises : il faut le dire à Barnabé (une fois, à la prochaine arrivée hors de la poste).
+  ...DEHORS.map((lieu) => ({ lieu, si: CINQ_REMISES, dit: { qui: 'plume', texte: 'Cinq lettres remises ! Allons le dire à Barnabé, à la poste.', emotion: { nom: 'fierte' as const, force: 2 as const }, consigne: true as const, cle: 'V18a' } })),
+  // V20 (proposée le 21/12 à la demande de Jérémie : « il faut que Plume se demande quoi faire maintenant » ; à relire
+  // en jeu) : la dernière lettre de la rue glissée, Plume revient au milieu de la rue et le dit. Après V18a : quand les
+  // deux tiennent à la fois, l'écran ne dit que la première (V18a dit où aller).
+  {
+    lieu: 'village.rue-de-mirabou',
+    si: { tous: ['l1', 'l2', 'l3', 'l4', 'l5'].map((l) => ({ joue: `livrer.${l}` })) },
+    dit: { qui: 'plume', texte: 'Toutes les lettres de la rue sont dans leur boîte !', emotion: { nom: 'fierte', force: 2 }, consigne: true, cle: 'V20' },
+  },
+  // Une lettre pour quelqu'un d'ici (sans dire qui : l'enfant lit le nom sur l'enveloppe).
+  ...([['village.boulangerie', 'lettre-recette'], ['port.bout-du-quai', 'lettre.l8'], ['village.poste', 'lettre.l7']] as const).map(([lieu, l]) => ({ lieu, si: { possede: l }, dit: { qui: 'plume', texte: 'J’ai une lettre pour quelqu’un, ici !', emotion: { nom: 'determination' as const, force: 1 as const }, consigne: true as const, cle: `V5b.${lieu}` } })),
+]
+
+/**
+ * Les relances : dites par l'écran une fois, quand la condition tient depuis `apres` secondes pendant lesquelles
+ * l'enfant peut toucher (dans un des `lieux`, ou partout). Elles ne désignent rien. Validées par Jérémie le 21/12
+ * (« garde oui », « rajoute tous ces indices oraux »), à relire en jeu.
+ */
+export interface Relance { lieux?: string[]; si: Condition; apres: number; dit: { qui: string; texte: string; cle: string; emotion?: Emotion }; survol?: boolean }
+export const RELANCES_PROLOGUE: Relance[] = [
+  // Comment remettre une lettre : dès que la sacoche en tient une.
+  { si: { un: LETTRES_DU_PROLOGUE.map((l) => ({ possede: l })) }, apres: 0, dit: { qui: 'plume', texte: 'Je range les lettres dans ma sacoche. Touche une lettre, puis touche à qui la donner.', emotion: { nom: 'calme', force: 1 }, cle: 'V2a' } },
+  // L'enfant cherche longtemps la lettre du port sur le quai : Margot passe au-dessus et lance une devinette.
+  { lieux: ['port.quai'], si: { tous: [{ evenement: 'sacoche.recue' }, { non: { joue: 'lettre-des-caisses' } }] }, apres: 45, survol: true, dit: { qui: 'margot', texte: 'Elle est cachée entre deux choses en bois, bien rangées !', emotion: { nom: 'malice', force: 1, nuance: 'passe en volant, donne un indice' }, cle: 'V14b' } },
 ]
 
 export const MOMENTS_PROLOGUE: Moment[] = [
@@ -121,32 +176,32 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     // pourquoi Plume vient ; personne ne dit le nom de l'île ni le contenu de la lettre avant qu'on la lise.
     pas: [
       { t: 'temps', montre: 'en mer : le bateau d’Ondine la loutre file vers l’île ; Plume est à l’avant' },
-      { t: 'dit', qui: 'ondine', texte: 'Terre en vue ! Regarde, Plume : voilà mon île !', cle: 'M1' },
-      { t: 'dit', qui: 'plume', texte: 'Oh, qu’elle est jolie ! Je vois un phare… et des petites maisons !', cle: 'M2' },
-      { t: 'dit', qui: 'ondine', texte: 'Dis-moi, pourquoi viens-tu chez nous ?', cle: 'M3' },
-      { t: 'dit', qui: 'plume', texte: 'J’ai reçu une lettre. Une lettre toute violette !', cle: 'M4' },
-      { t: 'dit', qui: 'ondine', texte: 'Une lettre violette ? Qui l’a écrite ?', cle: 'M5' },
-      { t: 'dit', qui: 'plume', texte: 'Je ne sais pas. C’est un mystère !', cle: 'M6' },
-      { t: 'dit', qui: 'plume', texte: 'Et toi, tu m’aides à le découvrir ?', cle: 'M7' },
-      { t: 'dit', qui: 'ondine', texte: 'Moi, je rêve de naviguer loin, très loin… Mais d’abord, je te dépose au port. Accroche-toi !', cle: 'M8' },
+      { t: 'dit', qui: 'ondine', texte: 'Terre en vue ! Regarde, Plume : voilà mon île !', emotion: { nom: 'enthousiasme', force: 3, nuance: 'crie par-dessus le vent' }, cle: 'M1' },
+      { t: 'dit', qui: 'plume', texte: 'Oh, qu’elle est jolie ! Je vois un phare… et des petites maisons !', emotion: { nom: 'joie', force: 3, nuance: 'émerveillée' }, cle: 'M2' },
+      { t: 'dit', qui: 'ondine', texte: 'Dis-moi, pourquoi viens-tu chez nous ?', emotion: { nom: 'curiosite', force: 2 }, cle: 'M3' },
+      { t: 'dit', qui: 'plume', texte: 'J’ai reçu une lettre. Une lettre toute violette !', emotion: { nom: 'enthousiasme', force: 2 }, cle: 'M4' },
+      { t: 'dit', qui: 'ondine', texte: 'Une lettre violette ? Qui l’a écrite ?', emotion: { nom: 'surprise', force: 2 }, cle: 'M5' },
+      { t: 'dit', qui: 'plume', texte: 'Je ne sais pas. C’est un mystère !', emotion: { nom: 'curiosite', force: 2, nuance: 'mystérieuse' }, cle: 'M6' },
+      { t: 'dit', qui: 'plume', texte: 'Et toi, tu m’aides à le découvrir ?', emotion: { nom: 'tendresse', force: 1 }, cle: 'M7' },
+      { t: 'dit', qui: 'ondine', texte: 'Moi, je rêve de naviguer loin, très loin… Mais d’abord, je te dépose au port. Accroche-toi !', emotion: { nom: 'joie', force: 2, nuance: 'rêveuse, puis entraînante' }, cle: 'M8' },
       { t: 'temps', montre: 'le bateau des loutres accoste' },
-      { t: 'dit', qui: 'ondine', texte: 'Et voilà, tu es arrivée. Bonne chance, Plume !', cle: 'M9' },
-      { t: 'dit', qui: 'plume', texte: 'Merci, Ondine ! À bientôt !', cle: 'M10' },
+      { t: 'dit', qui: 'ondine', texte: 'Et voilà, tu es arrivée. Bonne chance, Plume !', emotion: { nom: 'tendresse', force: 2 }, cle: 'M9' },
+      { t: 'dit', qui: 'plume', texte: 'Merci, Ondine ! À bientôt !', emotion: { nom: 'joie', force: 2 }, cle: 'M10' },
       { t: 'temps', montre: 'Plume saute sur le quai, regarde autour d’elle' },
-      { t: 'dit', qui: 'margot', texte: 'Une nouvelle ! Une nouvelle !' },
-      { t: 'dit', qui: 'plume', texte: 'Bonjour ! Je m’appelle Plume.', cle: 'R5' },
-      { t: 'dit', qui: 'plume', texte: 'Regarde, j’ai reçu cette lettre.', cle: 'R6' },
+      { t: 'dit', qui: 'margot', texte: 'Une nouvelle ! Une nouvelle !', emotion: { nom: 'enthousiasme', force: 3, nuance: 'crie' } },
+      { t: 'dit', qui: 'plume', texte: 'Bonjour ! Je m’appelle Plume.', emotion: { nom: 'joie', force: 2, nuance: 'polie, un peu intimidée' }, cle: 'R5' },
+      { t: 'dit', qui: 'plume', texte: 'Regarde, j’ai reçu cette lettre.', emotion: { nom: 'curiosite', force: 1 }, cle: 'R6' },
       { t: 'temps', montre: 'Plume sort de sa poche la lettre violette' },
-      { t: 'dit', qui: 'plume', texte: 'Lis la lettre avec moi. Quand tu as fini, touche le bouton vert.', consigne: true, cle: 'R7' },
+      { t: 'dit', qui: 'plume', texte: 'Lis la lettre avec moi. Quand tu as fini, touche le bouton vert.', emotion: { nom: 'calme', force: 1 }, consigne: true, cle: 'R7' },
       { t: 'defi', defi: 'lettre-violette-1' },
-      { t: 'dit', qui: 'margot', texte: 'Mirabou ? Tu y es ! Va voir Barnabé à la poste, il a des ennuis.' },
-      { t: 'dit', qui: 'plume', texte: 'Merci ! En route pour la poste !', cle: 'R8' },
+      { t: 'dit', qui: 'margot', texte: 'Mirabou ? Tu y es ! Va voir Barnabé à la poste, il a des ennuis.', emotion: { nom: 'enthousiasme', force: 2, nuance: 'parle déjà en repartant' } },
+      { t: 'dit', qui: 'plume', texte: 'Merci ! En route pour la poste !', emotion: { nom: 'determination', force: 2 }, cle: 'R8' },
       // Le coup de vent du quai (validé par Jérémie le 21/12 à 15 h 09) : on voit les lettres de Barnabé s'envoler et
       // Margot partir derrière elles ; c'est pour cela qu'elle ne fait que passer à la poste, avec son mot (fin-du-tri).
       { t: 'temps', montre: 'un coup de vent : des lettres passent au-dessus du quai' },
-      { t: 'dit', qui: 'margot', texte: 'Oh ! Des lettres qui volent ! Je les suis !', cle: 'R8a' },
+      { t: 'dit', qui: 'margot', texte: 'Oh ! Des lettres qui volent ! Je les suis !', emotion: { nom: 'surprise', force: 3 }, cle: 'R8a' },
       { t: 'temps', montre: 'Margot s’envole derrière les lettres' },
-      { t: 'dit', qui: 'plume', texte: 'Margot, attends !', cle: 'R8b' },
+      { t: 'dit', qui: 'plume', texte: 'Margot, attends !', emotion: { nom: 'inquietude', force: 2 }, cle: 'R8b' },
       { t: 'effets', effets: [{ evenement: 'arrivee' }, { apprendre: 'indice.encre-violette' }, { apprendre: 'indice.grosses-lettres' }] },
     ],
   },
@@ -159,35 +214,35 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     // R9 et R10 : validées par Jérémie le 21/12 (prologue vivant). B1 à B9 et PB1 à PB4 (Barnabé dit sa blessure,
     // sa peine, et qu'il n'a pas écrit la lettre violette) : validées par Jérémie le 21/12 à 8 h 59.
     pas: [
-      { t: 'dit', qui: 'plume', texte: 'Bonjour ! Il y a quelqu’un ?', cle: 'R9' },
+      { t: 'dit', qui: 'plume', texte: 'Bonjour ! Il y a quelqu’un ?', emotion: { nom: 'inquietude', force: 1, nuance: 'hésitante, dans la pénombre' }, cle: 'R9' },
       { t: 'temps', montre: 'Barnabé assis dans son fauteuil, la jambe plâtrée sur un tabouret, une béquille à côté ; il grogne' },
-      { t: 'dit', qui: 'barnabe', texte: 'Hmpf. Par ici. Attention à ma jambe.', cle: 'B1' },
-      { t: 'dit', qui: 'plume', texte: 'Oh ! Qu’est-ce qui t’est arrivé ?', cle: 'PB1' },
-      { t: 'dit', qui: 'barnabe', texte: 'Le grand coup de vent, hier. Une lettre s’est envolée. J’ai couru derrière… et j’ai raté une marche. Crac !', cle: 'B2' },
-      { t: 'dit', qui: 'barnabe', texte: 'Le docteur m’a mis ce plâtre. Six semaines sans marcher.', cle: 'B3' },
-      { t: 'dit', qui: 'plume', texte: 'Oh non… Ça fait mal ?', cle: 'PB2' },
-      { t: 'dit', qui: 'barnabe', texte: 'Un peu. Mais le pire, c’est ça.', cle: 'B4' },
+      { t: 'dit', qui: 'barnabe', texte: 'Hmpf. Par ici. Attention à ma jambe.', emotion: { nom: 'colere', force: 1, nuance: 'bougon' }, cle: 'B1' },
+      { t: 'dit', qui: 'plume', texte: 'Oh ! Qu’est-ce qui t’est arrivé ?', emotion: { nom: 'inquietude', force: 2 }, cle: 'PB1' },
+      { t: 'dit', qui: 'barnabe', texte: 'Le grand coup de vent, hier. Une lettre s’est envolée. J’ai couru derrière… et j’ai raté une marche. Crac !', emotion: { nom: 'tristesse', force: 1, nuance: 'raconte d’un ton bourru ; « Crac ! » plus fort' }, cle: 'B2' },
+      { t: 'dit', qui: 'barnabe', texte: 'Le docteur m’a mis ce plâtre. Six semaines sans marcher.', emotion: { nom: 'tristesse', force: 1, nuance: 'résigné' }, cle: 'B3' },
+      { t: 'dit', qui: 'plume', texte: 'Oh non… Ça fait mal ?', emotion: { nom: 'inquietude', force: 2 }, cle: 'PB2' },
+      { t: 'dit', qui: 'barnabe', texte: 'Un peu. Mais le pire, c’est ça.', emotion: { nom: 'tristesse', force: 2, nuance: 'baisse la voix' }, cle: 'B4' },
       { t: 'temps', montre: 'il montre les lettres en vrac sur le bureau' },
-      { t: 'dit', qui: 'barnabe', texte: 'Quarante ans que je porte le courrier. Jamais un jour de retard. Et aujourd’hui, tout le monde attend ses lettres…', cle: 'B5' },
-      { t: 'dit', qui: 'barnabe', texte: 'Une lettre qui n’arrive pas, c’est quelqu’un qui attend pour rien. Moi aussi, j’attends une lettre. Ma sœur ne m’écrit plus.', cle: 'B6' },
+      { t: 'dit', qui: 'barnabe', texte: 'Quarante ans que je porte le courrier. Jamais un jour de retard. Et aujourd’hui, tout le monde attend ses lettres…', emotion: { nom: 'tristesse', force: 2, nuance: 'fierté blessée' }, cle: 'B5' },
+      { t: 'dit', qui: 'barnabe', texte: 'Une lettre qui n’arrive pas, c’est quelqu’un qui attend pour rien. Moi aussi, j’attends une lettre. Ma sœur ne m’écrit plus.', emotion: { nom: 'tristesse', force: 3, nuance: 'presque à voix basse, regarde ailleurs' }, cle: 'B6' },
       { t: 'temps', montre: 'il soupire et regarde par la fenêtre' },
-      { t: 'dit', qui: 'plume', texte: 'On peut l’aider, toi et moi ! Je porte les lettres, et tu m’aides à les lire.', cle: 'PB3' },
-      { t: 'dit', qui: 'barnabe', texte: 'Une chouette facteur ? … Bon. On n’a pas le choix.', cle: 'B7' },
+      { t: 'dit', qui: 'plume', texte: 'On peut l’aider, toi et moi ! Je porte les lettres, et tu m’aides à les lire.', emotion: { nom: 'determination', force: 2, nuance: 'chaleureuse' }, cle: 'PB3' },
+      { t: 'dit', qui: 'barnabe', texte: 'Une chouette facteur ? … Bon. On n’a pas le choix.', emotion: { nom: 'gene', force: 1, nuance: 'bougon, accepte à contrecœur' }, cle: 'B7' },
       { t: 'temps', montre: 'Plume lui montre la lettre violette' },
-      { t: 'dit', qui: 'plume', texte: 'Dis, Barnabé, c’est toi qui m’as écrit ?', cle: 'PB4' },
-      { t: 'dit', qui: 'barnabe', texte: 'Moi ? Je n’écris pas en violet.', cle: 'B8a' },
+      { t: 'dit', qui: 'plume', texte: 'Dis, Barnabé, c’est toi qui m’as écrit ?', emotion: { nom: 'curiosite', force: 2 }, cle: 'PB4' },
+      { t: 'dit', qui: 'barnabe', texte: 'Moi ? Je n’écris pas en violet.', emotion: { nom: 'surprise', force: 1, nuance: 'un peu vexé' }, cle: 'B8a' },
       { t: 'temps', montre: 'il regarde la lettre de près' },
-      { t: 'dit', qui: 'barnabe', texte: 'Mais celui qui t’a écrit savait que j’étais coincé ici.', cle: 'B8b' },
-      { t: 'dit', qui: 'barnabe', texte: '… Merci d’être venue. Hmpf.', cle: 'B9' },
+      { t: 'dit', qui: 'barnabe', texte: 'Mais celui qui t’a écrit savait que j’étais coincé ici.', emotion: { nom: 'curiosite', force: 1, nuance: 'songeur' }, cle: 'B8b' },
+      { t: 'dit', qui: 'barnabe', texte: '… Merci d’être venue. Hmpf.', emotion: { nom: 'tendresse', force: 1, nuance: 'ému, se reprend avec « Hmpf »' }, cle: 'B9' },
       { t: 'temps', montre: 'il tend la sacoche' },
-      { t: 'dit', qui: 'plume', texte: 'Il me tend sa sacoche. Touche-la pour la prendre !', consigne: true, cle: 'R10' },
+      { t: 'dit', qui: 'plume', texte: 'Il me tend sa sacoche. Touche-la pour la prendre !', emotion: { nom: 'calme', force: 1 }, consigne: true, cle: 'R10' },
       {
         t: 'geste',
         geste: 'toucher',
         sur: 'bureau',
         issues: [{ id: 'prise', montre: 'Plume met la sacoche en bandoulière', effets: [{ donner: 'sacoche' }, { donner: 'carnet-de-la-fete' }, { evenement: 'sacoche.recue' }] }],
       },
-      { t: 'dit', qui: 'barnabe', texte: 'La Grande Lanterne est fendue. Pour la fête, il faudra une lumière, un gâteau, de la musique et des invités.' },
+      { t: 'dit', qui: 'barnabe', texte: 'La Grande Lanterne est fendue. Pour la fête, il faudra une lumière, un gâteau, de la musique et des invités.', emotion: { nom: 'inquietude', force: 1 } },
       { t: 'temps', montre: 'il ouvre le carnet de la fête : quatre cases vides' },
     ],
   },
@@ -203,12 +258,12 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     pas: [
       // Margot a suivi les lettres depuis le quai (R8a) : elle passe en volant par la porte ouverte, sans se poser,
       // parce qu'elle court encore après la dernière ; c'est pour cela qu'elle écrit (validé par Jérémie le 21/12 à 15 h 09).
-      { t: 'dit', qui: 'barnabe', texte: 'Pas mal. Le vent a emporté les autres.' },
-      { t: 'dit', qui: 'plume', texte: 'Je les ai vues voler ! Margot les a suivies !', cle: 'V0' },
+      { t: 'dit', qui: 'barnabe', texte: 'Pas mal. Le vent a emporté les autres.', emotion: { nom: 'fierte', force: 1, nuance: 'compliment caché' } },
+      { t: 'dit', qui: 'plume', texte: 'Je les ai vues voler ! Margot les a suivies !', emotion: { nom: 'enthousiasme', force: 2 }, cle: 'V0' },
       { t: 'temps', montre: 'Margot entre en volant par la porte ouverte, sans se poser' },
-      { t: 'dit', qui: 'margot', texte: 'Je ne peux pas m’arrêter, il y en a une qui file vers le port ! Tout est dans mon mot !', cle: 'V1' },
+      { t: 'dit', qui: 'margot', texte: 'Je ne peux pas m’arrêter, il y en a une qui file vers le port ! Tout est dans mon mot !', emotion: { nom: 'enthousiasme', force: 2, nuance: 'essoufflée, en vol' }, cle: 'V1' },
       { t: 'temps', montre: 'le mot tombe de son bec ; Margot repart par la porte' },
-      { t: 'dit', qui: 'plume', texte: 'Un mot de Margot ! Lis-le : où sont les lettres envolées ?', consigne: true, cle: 'V2' },
+      { t: 'dit', qui: 'plume', texte: 'Un mot de Margot ! Lis-le : où sont les lettres envolées ?', emotion: { nom: 'curiosite', force: 2 }, consigne: true, cle: 'V2' },
       { t: 'defi', defi: 'indices-de-margot' },
       { t: 'effets', effets: [{ donner: 'lettre.l1' }, { donner: 'lettre.l2' }, { donner: 'lettre.l3' }, { apprendre: 'indices-de-margot.lus' }] },
     ],
@@ -244,17 +299,17 @@ export const MOMENTS_PROLOGUE: Moment[] = [
         // Le geste répond au mot de Margot : il reste sous les yeux (« Relis le mot de Margot »).
         defi: 'indices-de-margot',
         issues: [
-          { id: 'dessous', montre: 'Plume se penche, regarde dessous, attrape la lettre', dit: { qui: 'plume', texte: 'Une lettre ! Elle était bien cachée.', cle: 'V4' }, effets: [{ donner: 'lettre.l4' }] },
-          { id: 'ailleurs', aide: true, montre: 'Plume regarde derrière le banc ou la fontaine : rien', dit: { qui: 'plume', texte: 'Relis le mot de Margot.' } },
+          { id: 'dessous', montre: 'Plume se penche, regarde dessous, attrape la lettre', dit: { qui: 'plume', texte: 'Une lettre ! Elle était bien cachée.', emotion: { nom: 'joie', force: 2 }, cle: 'V4' }, effets: [{ donner: 'lettre.l4' }] },
+          { id: 'ailleurs', aide: true, montre: 'Plume regarde derrière le banc ou la fontaine : rien', dit: { qui: 'plume', texte: 'Relis le mot de Margot.', emotion: { nom: 'calme', force: 1 } } },
         ],
       },
     ],
   },
-  { ...trouver('lettre-du-tilleul', 'village.rue-de-mirabou', 'tilleul', 'lettre.l5', 'Plume fait un petit vol et attrape la lettre coincée', { cle: 'V6', texte: 'Oh ! Une lettre tout en haut de l’arbre. Je m’envole !' }), si: { tous: [{ evenement: 'sacoche.recue' }, { capacite: 'petit-vol' }] } },
-  trouver('lettre-de-la-fenetre', 'village.boulangerie', 'fenetre', 'lettre-recette', 'Plume prend la lettre posée sur le rebord de la fenêtre', { cle: 'V13', texte: 'Une lettre sur le rebord de la fenêtre !' }),
+  { ...trouver('lettre-du-tilleul', 'village.rue-de-mirabou', 'tilleul', 'lettre.l5', 'Plume fait un petit vol et attrape la lettre coincée', { cle: 'V6', texte: 'Oh ! Une lettre tout en haut de l’arbre. Je m’envole !', emotion: { nom: 'enthousiasme', force: 2 } }), si: { tous: [{ evenement: 'sacoche.recue' }, { capacite: 'petit-vol' }] } },
+  trouver('lettre-de-la-fenetre', 'village.boulangerie', 'fenetre', 'lettre-recette', 'Plume prend la lettre posée sur le rebord de la fenêtre', { cle: 'V13', texte: 'Une lettre sur le rebord de la fenêtre !', emotion: { nom: 'surprise', force: 1 } }),
   // Les fiches disent « entre les caisses » ici, et « entre les sacs du port » dans l'indice de Margot.
-  trouver('lettre-des-caisses', 'port.quai', 'caisses', 'lettre.l7', 'Plume trouve une lettre entre les caisses du quai', { cle: 'V15', texte: 'Une lettre, coincée entre les caisses !' }),
-  trouver('lettre-du-filet', 'port.bout-du-quai', 'filet-de-peche', 'lettre.l8', 'Plume dégage la lettre prise dans le filet', { cle: 'V16', texte: 'Une lettre prise dans le filet ! Doucement…' }),
+  trouver('lettre-des-caisses', 'port.quai', 'caisses', 'lettre.l7', 'Plume trouve une lettre entre les caisses du quai', { cle: 'V15', texte: 'Une lettre, coincée entre les caisses !', emotion: { nom: 'joie', force: 2 } }),
+  trouver('lettre-du-filet', 'port.bout-du-quai', 'filet-de-peche', 'lettre.l8', 'Plume dégage la lettre prise dans le filet', { cle: 'V16', texte: 'Une lettre prise dans le filet ! Doucement…', emotion: { nom: 'determination', force: 1, nuance: 'concentrée, à mi-voix' } }),
   // Livrer dans la rue.
   livrer('lettre.l1', [], 'merci.l1'),
   livrer('lettre.l2', [], 'merci.l2'),
@@ -289,7 +344,7 @@ export const MOMENTS_PROLOGUE: Moment[] = [
           },
         ],
       },
-      { t: 'dit', qui: 'rosalie', texte: 'La recette de ma grand-mère ! Je la croyais perdue… Ce soir, je fais son gâteau au miel. Tu en auras une part !', cle: 'V14' },
+      { t: 'dit', qui: 'rosalie', texte: 'La recette de ma grand-mère ! Je la croyais perdue… Ce soir, je fais son gâteau au miel. Tu en auras une part !', emotion: { nom: 'joie', force: 3, nuance: 'ému aux larmes' }, cle: 'V14' },
     ],
   },
   {
@@ -300,7 +355,7 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     si: { possede: 'lettre.l7' },
     pas: [
       { t: 'geste', geste: 'glisser', sur: 'bureau', objet: 'lettre.l7', issues: [{ id: 'donnee', montre: 'une invitation de sa sœur : Barnabé sourit pour la première fois', effets: [{ retirer: 'lettre.l7' }, { evenement: 'lettre.livree', avec: { lettre: 'lettre.l7', habitant: 'barnabe' } }] }] },
-      { t: 'dit', qui: 'barnabe', texte: 'Ma sœur… Elle m’invite chez elle. Hmpf. Ça fait longtemps. … Merci, Plume.', cle: 'V18' },
+      { t: 'dit', qui: 'barnabe', texte: 'Ma sœur… Elle m’invite chez elle. Hmpf. Ça fait longtemps. … Merci, Plume.', emotion: { nom: 'tendresse', force: 2, nuance: 'ému, voix qui tremble' }, cle: 'V18' },
     ],
   },
   {
@@ -323,7 +378,27 @@ export const MOMENTS_PROLOGUE: Moment[] = [
           },
         ],
       },
-      { t: 'dit', qui: 'capitaine', texte: 'Des nouvelles… de mon vieil ami. On a navigué ensemble… il y a si longtemps. Tiens, petite. Une bonne corde, ça sert toujours.', cle: 'V17' },
+      { t: 'dit', qui: 'capitaine', texte: 'Des nouvelles… de mon vieil ami. On a navigué ensemble… il y a si longtemps. Tiens, petite. Une bonne corde, ça sert toujours.', emotion: { nom: 'tristesse', force: 1, nuance: 'nostalgique, lent, puis tendre' }, cle: 'V17' },
+    ],
+  },
+  {
+    // L'enfant dit lui-même que sa tournée est finie (Jérémie, 21/12 : « choix clair écrit avec bouton sur l'écran »),
+    // pour ne pas passer à la suite par erreur. « Pas encore » : on ressort, Barnabé redemandera à la visite suivante.
+    id: 'tournee-finie',
+    tranche: T,
+    lieu: 'village.poste',
+    fois: 'repetable',
+    si: { tous: [{ evenement: 'lettre.livree', min: 5 }, { non: { sait: 'tournee.finie' } }] },
+    pas: [
+      { t: 'dit', qui: 'barnabe', texte: 'Alors, ta tournée est finie ?', emotion: { nom: 'curiosite', force: 1, nuance: 'bourru' }, cle: 'V18c' },
+      { t: 'dit', qui: 'plume', texte: 'Il en reste encore à trouver…', emotion: { nom: 'determination', force: 1 }, si: { un: ['lettre-sous-le-banc', 'lettre-du-tilleul', 'lettre-de-la-fenetre', 'lettre-des-caisses', 'lettre-du-filet'].map((m) => ({ non: { joue: m } })) }, cle: 'V18d' },
+      {
+        t: 'choix',
+        options: [
+          { id: 'fini', bouton: 'Oui, c’est fini !', effets: [{ apprendre: 'tournee.finie' }] },
+          { id: 'pas-encore', bouton: 'Pas encore' },
+        ],
+      },
     ],
   },
   {
@@ -331,12 +406,24 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     tranche: T,
     lieu: 'village.poste',
     fois: 'une',
-    si: { evenement: 'lettre.livree', min: 5 },
+    si: { tous: [{ evenement: 'lettre.livree', min: 5 }, { sait: 'tournee.finie' }] },
     pas: [
-      { t: 'temps', montre: 'Barnabé se lève à moitié, sort une vieille casquette d’un tiroir' },
-      { t: 'dit', qui: 'barnabe', texte: 'Elle est un peu grande. Tu grandiras dedans.' },
-      { t: 'dit', qui: 'barnabe', texte: 'Demain, il y a du courrier pour l’autre rive… mais le pont est tombé.' },
-      { t: 'dit', qui: 'plume', texte: 'Quelle journée ! On va dormir à l’auberge, ou on se promène encore ?', consigne: true, cle: 'V19' },
+      // La casquette (validé par Jérémie, 21/12) : Barnabé, plâtré, ne peut pas se lever ; Plume ouvre le tiroir pour lui.
+      { t: 'dit', qui: 'barnabe', texte: 'Plume… Ouvre le tiroir du casier, s’il te plaît.', consigne: true, emotion: { nom: 'gene', force: 1, nuance: 'bourru, demande un service' }, cle: 'C1' },
+      {
+        t: 'geste',
+        geste: 'toucher',
+        sur: 'tiroir-du-casier',
+        issues: [{ id: 'ouvert', montre: 'Plume ouvre le tiroir, en sort une vieille casquette poussiéreuse et la donne à Barnabé' }],
+      },
+      { t: 'temps', montre: 'Barnabé tourne la casquette dans ses mains et souffle la poussière' },
+      { t: 'dit', qui: 'barnabe', texte: 'Je l’ai portée quarante ans. Sous le vent, sous la pluie… pour chaque lettre.', emotion: { nom: 'tendresse', force: 2, nuance: 'nostalgique, à mi-voix' }, cle: 'C2' },
+      { t: 'dit', qui: 'barnabe', texte: 'Avec ma jambe, je ne peux plus faire la tournée. Toi, tu l’as faite comme une vraie factrice. Hmpf. Elle est à toi.', emotion: { nom: 'fierte', force: 2, nuance: 'bourru, ému, cache son émotion' }, cle: 'C3' },
+      { t: 'temps', montre: 'Plume se penche ; Barnabé lui pose la casquette sur la tête' },
+      { t: 'dit', qui: 'barnabe', texte: 'Elle est un peu grande. Tu grandiras dedans.', emotion: { nom: 'tendresse', force: 1, nuance: 'bourru, cache son émotion' }, cle: 'C4' },
+      { t: 'dit', qui: 'plume', texte: 'Merci, Barnabé. J’en prendrai soin.', emotion: { nom: 'tendresse', force: 2, nuance: 'émue' }, cle: 'C5' },
+      { t: 'dit', qui: 'barnabe', texte: 'Demain, il y a du courrier pour l’autre rive… mais le pont est tombé.', emotion: { nom: 'inquietude', force: 1 } },
+      { t: 'dit', qui: 'plume', texte: 'Quelle journée ! On va dormir à l’auberge, ou on se promène encore ?', emotion: { nom: 'joie', force: 1, nuance: 'un peu fatiguée' }, consigne: true, cle: 'V19' },
       {
         t: 'choix',
         options: [
@@ -386,7 +473,8 @@ export const DEFIS_PROLOGUE: Defi[] = [
     id: 'nom-sur-enveloppe',
     tranche: T,
     but: 'mettre chaque lettre au bon endroit, sans jamais comparer deux écritures identiques',
-    attendu: { type: 'par-objet', reponses: { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hector', 'lettre.l4': 'milo', 'lettre.l5': 'lucie' } },
+    // Les lettres trouvées hors de la rue portent aussi un nom (retour de Jérémie le 21/12 : enveloppes sans nom).
+    attendu: { type: 'par-objet', reponses: { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hector', 'lettre.l4': 'milo', 'lettre.l5': 'lucie', 'lettre.l7': 'barnabe', 'lettre.l8': 'capitaine', 'lettre-recette': 'rosalie' } },
     consigne: 'attachee',
     reponse: 'etiquette-imprimerie',
     mots: ['Mila', 'Milo', 'Hector', 'Lucie', 'Lucien', 'Rosalie', 'Augustin', 'Firmin'],
@@ -394,7 +482,7 @@ export const DEFIS_PROLOGUE: Defi[] = [
     horsSocle: ['Lucie', 'Lucien', 'Rosalie'],
     erreurs: ['confusion de voyelle (Mila/Milo, la piste occitane du « o »)'],
     versions: {
-      P1: { parObjet: { 'lettre.l1': 'Mila', 'lettre.l2': 'Lucien', 'lettre.l3': 'Hector', 'lettre.l4': 'Milo', 'lettre.l5': 'Lucie' } },
+      P1: { parObjet: { 'lettre.l1': 'Mila', 'lettre.l2': 'Lucien', 'lettre.l3': 'Hector', 'lettre.l4': 'Milo', 'lettre.l5': 'Lucie', 'lettre.l7': 'Barnabé', 'lettre.l8': 'Capitaine Écaille', 'lettre-recette': 'Rosalie' } },
       P3: { parObjet: { 'lettre.l2': 'Lucien Loir, 4 rue de Mirabou' }, aEcrire: 'nom et adresse des enveloppes de Mila, Hector, Milo et Lucie (seule celle de Lucien est écrite)' },
       P5: { parObjet: { 'lettre.l2': 'Pour le frère de Lucie', 'lettre.l1': 'Pour la sœur jumelle de Milo' }, aEcrire: 'enveloppes à déduction pour Hector, Milo et Lucie (seules celles de Lucien et Mila sont écrites)' },
     },
@@ -410,7 +498,8 @@ export const DEFIS_PROLOGUE: Defi[] = [
     constantes: ['sous le banc'],
     erreurs: ['négation (« pas sous celui du port »)', 'lieu mal lu'],
     versions: {
-      P1: { texte: 'Une lettre est sous le banc.' },
+      // « Une autre est au port » : la piste de la lettre de Barnabé dès le premier palier (Jérémie, 21/12).
+      P1: { texte: 'Une lettre est sous le banc. Une autre est au port.' },
       P3: { texte: 'Une lettre est sous le banc de la place. Une autre est dans le grand arbre de la rue.' },
       P5: { texte: 'La lettre de Milo est sous le banc de la place, pas sous celui du port. Celle de Lucie s’est envolée dans le grand arbre de la rue. Et une lettre pour toi, Barnabé, est tombée entre les sacs du port.' },
     },

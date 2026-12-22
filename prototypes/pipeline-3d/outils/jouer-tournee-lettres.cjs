@@ -20,9 +20,10 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
   const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
+  await require('./sonde.cjs')(p, 'tournee-lettres')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
-  const url = 'file://' + path.resolve(__dirname, '../dist-tournee/tournee.html') + '#vite=' + val('--vite', '6') + '&muet'
+  const url = 'file://' + path.resolve(__dirname, '../dist-tournee/tournee.html') + '#vite=' + val('--vite', '6') + '&muet&calme'
   let n = 0
   const capture = async (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.tournee.etat())
@@ -63,6 +64,34 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
     await p.waitForFunction((x) => window.tournee.etat().choisie === x, l, { timeout: 5000 })
   }
 
+  // Une boîte : on la touche, elle se lit de près (son nom en grand) ; on y glisse la lettre choisie, ou on revient.
+  const lireBoite = async (c, glisser, nom) => {
+    let e = await pret()
+    verif(e.ouverts.includes(`lire:${c}`), `${e.lieu} : la boîte ${c} ne se touche pas (${e.ouverts.join(', ')})`)
+    await p.waitForTimeout(300)
+    let o = await p.evaluate((x) => window.tournee.ou(x), `lire:${c}`)
+    for (let k = 0; !o && k < 12; k++) {
+      const fl = k < 5 ? '#longer-d' : '#longer-g'
+      if (!(await p.$eval(fl, (b) => !b.hidden && !b.disabled).catch(() => false))) continue
+      await p.click(fl); await p.waitForTimeout(1000)
+      o = await p.evaluate((x) => window.tournee.ou(x), `lire:${c}`)
+    }
+    verif(o, `la boîte ${c} n'est pas dans l'écran`)
+    await p.mouse.click(o.x, o.y)
+    await p.waitForFunction((x) => window.tournee.etat().boite?.lue === x, c, { timeout: 15000 })
+    await p.waitForTimeout(500)
+    e = await etat()
+    verif(e.boite.nom.toLowerCase() === c, `la boîte ${c} montre « ${e.boite.nom} »`)
+    verif(e.boite.glisser === !!glisser, `boîte ${c} : « Glisser la lettre » ${e.boite.glisser ? 'montré' : 'caché'} à tort`)
+    if (nom) await capture(nom)
+    await p.click(glisser ? '#boite-glisser' : '#boite-revenir')
+    await p.waitForFunction(() => !window.tournee.etat().boite, null, { timeout: 15000 })
+    if (glisser) await p.waitForFunction(() => !window.tournee.etat().pret, null, { timeout: 15000 }).catch(() => {})
+    e = await pret()
+    console.log(`${glisser ? 'glissée dans' : 'lue :'} ${c} ; livrées : ${e.livrees}`)
+    return e
+  }
+
   await p.goto(url)
   // T1 : la fin du tri, le mot de Margot à lire.
   await p.waitForFunction(() => window.tournee && window.tournee.etat().lecture, null, { timeout: 240000 })
@@ -97,17 +126,40 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   verif(e.sacoche.includes('lettre.l5'), 'T3 : pas de lettre dans le tilleul')
   verif(['mila', 'milo', 'lucie', 'lucien', 'hector'].every((x) => e.gens.includes(x)) || console.log('habitants présents : ' + e.gens.join(', ')) || true, '')
   let livrees = e.livrees
+  // Plume ne traverse jamais une boîte (Jérémie, 21/12) : suivie pendant toutes les livraisons.
+  const boites = {}
+  for (const c of ['mila', 'lucien', 'hector', 'milo', 'lucie', 'sixieme']) boites[c] = await p.evaluate((x) => window.tournee.ouEst(x), `boite.${c}`)
+  await p.evaluate(() => { window.__t = []; const f = () => { window.__t.push(window.tournee.plumeSol()); window.__ti = requestAnimationFrame(f) }; f() })
+  // Sans lettre choisie, une boîte se lit quand même de près (Jérémie, 21/12 : « le clic sur les boîtes directement »).
+  verif(!e.choisie, 'T3 : une lettre est déjà choisie')
+  e = await lireBoite('mila', false, 't3-boite-lue-sans-lettre')
+  verif(e.livrees === livrees, 'T3 : lire une boîte a livré une lettre')
   for (const [l, c] of Object.entries(BOITES)) {
     if (l === 'lettre.l1') {
       await choisir(l)
-      e = await toucher('case:livrer.l1:milo', 't3-mauvaise-boite')
+      e = await lireBoite('milo', true, 't3-mauvaise-boite')
       verif(e.sacoche.includes(l) && e.livrees === livrees, 'T3 : la mauvaise boîte a pris la lettre')
     }
     await choisir(l)
-    e = await toucher(`case:livrer.${l.slice(-2)}:${c}`, `t3-boite-${c}`)
+    e = await lireBoite(c, true, `t3-boite-${c}`)
     verif(!e.sacoche.includes(l) && e.livrees === livrees + 1, `T3 : ${l} pas livrée à ${c}`)
     livrees = e.livrees
   }
+  const pas = await p.evaluate(() => { cancelAnimationFrame(window.__ti); return window.__t })
+  for (const [c, b] of Object.entries(boites)) {
+    if (!b) continue
+    const min = Math.min(...pas.map((q) => Math.hypot(q.x - b.x, q.z - b.z)))
+    verif(min > 0.3, `T3 : Plume passe à ${min.toFixed(2)} m du pied de la boîte ${c} (elle la traverse)`)
+  }
+  // V20 : la dernière lettre glissée, Plume revient dans la rue, visible, et se demande quoi faire.
+  // Après la dernière lettre de la rue : UNE réplique (V18a « Cinq lettres remises ! » si elle tient, sinon V20).
+  const apres = e.journal.filter((x) => /Toutes les lettres de la rue|Cinq lettres remises/.test(x))
+  verif(apres.length === 1, `T3 : après la dernière lettre, ${apres.length} répliques (${apres.join(' | ')})`)
+  console.log('T3 : après la dernière lettre : ' + apres[0])
+  const vue = await p.evaluate(() => window.tournee.plume())
+  verif(Math.abs(vue.x) < 0.95 && Math.abs(vue.y) < 0.95, `T3 : Plume hors de l'image après la dernière lettre (${vue.x.toFixed(2)}, ${vue.y.toFixed(2)})`)
+  await capture('t3-et-maintenant')
+  console.log('T3 : Plume devant les boîtes sans les traverser, une réplique, Plume dans l’image : OK')
   // T4 : la boulangerie.
   await toucher('village.place')
   await toucher('village.boulangerie')
@@ -130,11 +182,33 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   await toucher('village.place')
   await toucher('village.poste')
   e = await toucher('jouer:remettre.l7', 't6-barnabe')
+  // « Ta tournée est finie ? » : deux boutons écrits (21/12). D'abord « Pas encore » (on ressort), puis on revient et « Oui ».
+  const bouton = async (id, nom) => {
+    e = await pret()
+    verif(e.enCours === 'tournee-finie' && e.fiches.includes('option:' + id), `T6 : pas de bouton « ${id} » (${JSON.stringify(e)})`)
+    await p.waitForSelector(`#fin-tournee button[data-option="${id}"]`, { state: 'visible', timeout: 5000 })
+    await capture(nom)
+    await p.click(`#fin-tournee button[data-option="${id}"]`)
+    await p.waitForFunction(() => !window.tournee.etat().pret, null, { timeout: 5000 })
+    return pret()
+  }
+  e = await bouton('pas-encore', 't6-tournee-pas-encore')
+  verif(e.lieu === 'village.place' && !e.joues.includes('fin-du-prologue'), 'T6 : « pas encore » ne ramène pas sur la place')
+  await toucher('village.poste')
+  e = await bouton('fini', 't6-tournee-finie')
+  // La casquette : Barnabé demande d'ouvrir le tiroir du casier.
+  verif(e.ouverts.includes('jouer:fin-du-prologue'), `T6 : pas de tiroir à ouvrir (brille : ${e.ouverts})`)
+  e = await toucher('jouer:fin-du-prologue', 't6-casquette')
   verif(e.ouverts.includes('option:se-promener') && e.ouverts.includes('option:dormir'), `T6 : pas de choix du soir (brille : ${e.ouverts})`)
   await capture('t6-choix-du-soir')
   e = await toucher('option:se-promener', 't6-se-promener')
   verif(e.lieu === 'village.place' && e.joues.includes('fin-du-prologue'), 'T6 : le prologue n’est pas fini')
   await capture('fin')
+  // Les indices oraux (21/12) : comment donner une lettre, la boulangerie, le quai, le retour à la poste, une lettre pour quelqu'un d'ici.
+  const j = (await etat()).journal.join('\n')
+  for (const x of ['Je range les lettres dans ma sacoche', 'Quelque chose bouge, là-haut', 'Une lettre est tombée par ici', 'Cinq lettres remises', 'J’ai une lettre pour quelqu’un, ici'])
+    verif(j.includes(x), `indice jamais dit : « ${x} »`)
+  console.log('indices oraux dits : OK')
   console.log(`OK, ${n} captures dans ${dossier}`)
   await b.close()
 })().catch((err) => { console.error(err); process.exit(1) })

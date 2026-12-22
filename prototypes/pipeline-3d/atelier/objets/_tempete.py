@@ -8,13 +8,14 @@
 # fagots du barrage cédé échoués en aval.
 import numpy as np
 
+from fabrique.matieres import hexton
 from objets._hutte import BZ, RIV
 
 CRUE = 0.5                  # de combien l'eau monte au plus fort de la crue (m)
 CALAGE = (-RIV - 0.55, BZ + 0.35)   # le bout ouest du barrage, sur la berge (x, z) : où l'eau ronge et où l'on cale
 # Les trois places des pierres, dans le repère du calage : le long de la berge rongée, du barrage vers l'aval.
 PLACES_PIERRES = [(0.05, -0.42), (0.12, 0.0), (0.05, 0.42)]
-BOUE = ('#5A4330', '#6E5640', '#3E2E20')
+BOUE = (hexton('terre', 0.5), hexton('terre', 0.9), hexton('bois', 0.4))   # boue, boue claire, sombre (charte)
 
 
 def feuillage(clair, fonce):

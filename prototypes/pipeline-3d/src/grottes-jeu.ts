@@ -32,6 +32,7 @@ import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
 import { monterEntree, monterGalerie } from './grottes-monde'
 import { CHEMINS, cheminCorde, hauteur, le_long } from './grottes-relief'
 import { Lecture, ecrire, type Style } from './lire'
+import { farcesOuvertes, pourLeRobot } from './farces'
 import { Maintenir } from './maintenir'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { Personnage } from './personnage'
@@ -47,9 +48,9 @@ import './tri.css'
 import './arrivee.css'
 import './gestes-pont.css'
 
-const GLB = import.meta.glob(['../modele/{plume,berenice}/{plume,berenice}.glb', '../modele/objets/{arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,hutte_roseaux,place_papillon}.glb', '../modele/objets/grottes_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{plume,berenice}/{plume,berenice}.png', '../modele/objets/{arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,hutte_roseaux,place_papillon}.png', '../modele/objets/grottes_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{plume,berenice}/{plume,berenice}.json', '../modele/objets/{arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,hutte_roseaux,place_papillon}.json', '../modele/objets/grottes_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{plume,berenice}/{plume,berenice}.glb', '../modele/objets/{arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,hutte_roseaux,place_papillon}.glb', '../modele/objets/grottes_*.glb', '../modele/objets/nature_{stalagmites,flaque,goutte,champignon_luisant}.glb', '../modele/objets/grenier_chauve_souris*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{plume,berenice}/{plume,berenice}.png', '../modele/objets/{arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,hutte_roseaux,place_papillon}.png', '../modele/objets/grottes_*.png', '../modele/objets/nature_{stalagmites,flaque,goutte,champignon_luisant}.png', '../modele/objets/grenier_chauve_souris*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{plume,berenice}/{plume,berenice}.json', '../modele/objets/{arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,hutte_roseaux,place_papillon}.json', '../modele/objets/grottes_*.json', '../modele/objets/nature_{stalagmites,flaque,goutte,champignon_luisant}.json', '../modele/objets/grenier_chauve_souris*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const signaler = (m: string) => { const q = $('#vois'); q.hidden = false; q.textContent = 'Erreur : ' + m }
@@ -83,8 +84,9 @@ function sansMontrer(e: Etat): Etat {
 }
 function partieAuxGrottes(): Etat {
   let e = start(H, newGame(H, 'owl', 7), ctx)
-  const chemin = search(H, ctx, { depuis: e, but: (x) => x.faits.prologue === 'fini' && x.moment === 'matin', jourMax: 3 })
-    ?? search(H, ctx, { depuis: e, but: (x) => x.faits.prologue === 'fini', jourMax: 3 })
+  // Pas de recherche d'une fin « le matin » : le prologue finit l'après-midi ou le soir, elle parcourait 50 000 parties
+  // avant d'échouer (4 à 6 min sous robot : toute la lenteur du chargement, 22/12).
+  const chemin = search(H, ctx, { depuis: e, but: (x) => x.faits.prologue === 'fini', jourMax: 3 })
   for (const a of chemin ?? []) e = play(H, e, ctx, a)
   if (e.lieu !== 'village.place') e = play(H, e, ctx, { type: 'aller', vers: 'village.place' })
   e = sansMontrer(begin(H, e, ctx, { type: 'aller', vers: 'riviere.rive-ouest' }))
@@ -526,6 +528,9 @@ async function partie(): Promise<void> {
 }
 
 // ─── Toucher ─────────────────────────────────────────────────────────────────────────────────────
+// Les farces (lot F4, src/farces.ts) : seulement à l'entrée, au jour (aucune dans la galerie : le noir) ; le verrou
+// commun : jamais pendant une réplique, un défi (l'inscription), la cloche tenue, quand on marche, ni dans le noir.
+const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: !$('#lecture-pres').hidden || !$('#fin').hidden, geste: trajets.size > 0 || !!sonnerie, noir, ailleurs: ici !== 'grottes.entree' })
 let appui: { x: number; y: number } | null = null
 const versRayon = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera) }
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
@@ -534,14 +539,18 @@ canvas.addEventListener('pointermove', (e) => {
   versRayon(e)
   const n = !!nav.survoler(pret && touche ? rayon : null)
   const c = !!sonnerie && rayon.intersectObject(zoneCorde, false).length > 0
-  canvas.style.cursor = n ? 'pointer' : c ? 'grab' : ''
+  const f = entree.farces.survoler(!n && !c && farcesLibres() ? rayon : null)
+  canvas.style.cursor = n || f ? 'pointer' : c ? 'grab' : ''
 })
-canvas.addEventListener('pointerleave', () => { nav.survoler(null); canvas.style.cursor = '' })
+canvas.addEventListener('pointerleave', () => { nav.survoler(null); entree.farces.survoler(null); canvas.style.cursor = '' })
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)
+  // L'utile d'abord (ce que l'histoire attend) ; la farce seulement si le doigt n'a rien trouvé.
   const t = pret && touche ? nav.toucher(rayon) : null
-  if (t) touche!(t)
+  if (t) return touche!(t)
+  const fa = farcesLibres() ? entree.farces.toucher(rayon) : null
+  if (fa) noter(`farce : ${fa}`)
 })
 $('#rejouer').onclick = () => location.reload()
 $('#recommencer').onclick = () => location.reload()
@@ -630,4 +639,7 @@ window.grottes = {
   },
   attendu: () => (ix.defis.get('inscription-de-la-cloche')!.attendu as { valeur: number }).valeur,
   bonne: () => (ix.defis.get('plaques-du-carrefour')!.attendu as { bon: string }).bon,
+  /** Les farces de l'entrée (lot F4) : pour outils/farces-robot.cjs. */
+  ...pourLeRobot(() => entree.farces, R.camera, canvas, () => T.meubles, farcesLibres),
+  figer: () => R.renderer.setAnimationLoop(null),
 }

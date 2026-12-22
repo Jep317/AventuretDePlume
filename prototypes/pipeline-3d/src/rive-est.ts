@@ -12,6 +12,8 @@
 //   les chemins : la lisière (dans cette page), le pont, le débarcadère, la passerelle (ils quittent la page).
 // La page ne décide rien et n'écrit aucun texte de l'histoire : étiquettes, adresses, mot du professeur et répliques
 // viennent des fiches (tous PROPOSÉS par le lot RM, à relire en jeu). Les intertitres des arrivées sont proposés ici.
+import { montrerBoutons } from './boutons'
+import { DELAIS, relancer as relancerEnfant } from './relance'
 import { Box3, Raycaster, Vector2, Vector3, type Object3D } from 'three'
 import { begin, listActions, play, step, waiting } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
@@ -26,6 +28,7 @@ import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/
 import { attendreAuBanc, Crepuscule } from './attendre'
 import { Camera } from './camera'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
+import { farcesOuvertes, pourLeRobot } from './farces'
 import { hauteur } from './halte-relief'
 import { monterHalte, type EtatBarometre } from './halte-monde'
 import { Lecture, ecrire, type Style } from './lire'
@@ -47,9 +50,9 @@ import './arrivee.css'
 import './gestes-pont.css'
 import './halte.css'
 
-const GLB = import.meta.glob(['../modele/{plume,margot}/{plume,margot}.glb', '../modele/objets/{halte_*,lisiere_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{plume,margot}/{plume,margot}.png', '../modele/objets/{halte_*,lisiere_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{plume,margot}/{plume,margot}.json', '../modele/objets/{halte_*,lisiere_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{plume,margot}/{plume,margot}.glb', '../modele/objets/{halte_*,lisiere_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.glb', '../modele/objets/nature_{nid,hirondelle,hirondelle_aile,coccinelle,coccinelle_elytre_g,coccinelle_elytre_d,herisson,glands,gland,champignons}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{plume,margot}/{plume,margot}.png', '../modele/objets/{halte_*,lisiere_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.png', '../modele/objets/nature_{nid,hirondelle,hirondelle_aile,coccinelle,coccinelle_elytre_g,coccinelle_elytre_d,herisson,glands,gland,champignons}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{plume,margot}/{plume,margot}.json', '../modele/objets/{halte_*,lisiere_*,voie_ferree,petit_train,place_banc,hutte_fougere,hutte_buisson,hutte_fleurs,place_papillon,arbre_sapin,village_arbre}.json', '../modele/objets/nature_{nid,hirondelle,hirondelle_aile,coccinelle,coccinelle_elytre_g,coccinelle_elytre_d,herisson,glands,gland,champignons}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
@@ -449,13 +452,52 @@ function vueDuCarrefour(): void {
   if (cam.vue().some((x, k) => Math.abs(x - VUES[nom][k]) > 0.05)) void voir(nom, 1.2)
   if (nom === 'poteau' && plume.racine.position.distanceTo(auSol(PLACES.poteau[0], PLACES.poteau[1])) > 0.3 && !trajet) void allerA(PLACES.poteau)
 }
+// ─── Guider l'enfant (règle de Jérémie, 22/12) : le but suivant dit une fois, des relances s'il tourne en rond, des
+// boutons écrits avant de quitter la page. Répliques PROPOSÉES, à relire en jeu.
+const GUIDE = {
+  versLaHalte: 'Ce sentier monte vers la halte du petit train !',
+  versLaHalte2: 'La halte du petit train, c’est en haut du sentier.',
+  aVoir: 'Il y a une longue-vue, et un poteau plein de chemins…',
+  banc: 'Je m’assois sur le banc, je regarde la montagne.',
+  banc2: 'Le banc, à côté de l’abri : je pourrais m’y reposer jusqu’au soir.',
+  vent: 'Le vent se lève… L’aiguille du baromètre a bougé !',
+  vent2: 'Je vais voir le baromètre du professeur, sous l’abri.',
+}
+const QUITTER: Record<string, string> = {
+  'riviere.rive-ouest': 'Je redescends vers le pont ?', 'riviere.berge-aux-saules': 'Je descends au débarcadère ?',
+  'riviere.hutte': 'Je pars vers la passerelle des castors ?', 'foret.plage-est': 'Je descends vers la crique ?', 'grottes.galerie': 'Je rentre dans les grottes ?',
+}
+const dits = new Set<string>()
+const occupe = () => !$('#bulle').hidden || !!trajet || noir > 0.05 || !$('#lecture-pres').hidden
+const plumeDit = (texte: string) => () => dire('plume', texte)
+/** Le but suivant (dit une fois, en consigne) et les relances, d'après ce que le moteur ouvre ici. */
+function guide(): { but?: string; relances: string[] } {
+  const t = ouverts().map((x) => x.vers)
+  if (montre === 'foret.lisiere') return joue('a-la-halte') ? { relances: [] } : { but: GUIDE.versLaHalte, relances: [GUIDE.versLaHalte2] }
+  if (t.includes('jouer:le-barometre')) return { but: GUIDE.vent, relances: [GUIDE.vent2] }
+  if (t.includes('attendre:soir') && !t.includes('jouer:regarder-au-loin') && !t.includes('jouer:poteau-de-l-est') && !choisie && !waiting(H, etat, ctx))
+    return { but: GUIDE.banc, relances: [GUIDE.banc2] }
+  if (t.includes('jouer:regarder-au-loin') || t.includes('jouer:poteau-de-l-est')) return { relances: [GUIDE.aVoir] }
+  return { relances: [] }
+}
+/** Un chemin qui quitte la page : Plume dit où il mène, deux boutons écrits. */
+async function confirmerDepart(vers: string): Promise<boolean> {
+  await dire('plume', QUITTER[vers] ?? 'Je m’en vais d’ici ?', true)
+  const id = await montrerBoutons([{ id: 'partir', texte: 'Y aller' }, { id: 'rester', texte: montre === 'foret.lisiere' ? 'Rester ici' : 'Rester à la halte' }])
+  noter(`quitter vers ${vers} : ${id}`)
+  return id === 'partir'
+}
 /** Le carrefour de la halte (et de la lisière) : on touche, la page fait ce que le moteur dit. */
 async function carrefour(): Promise<void> {
   for (;;) {
     vueDuCarrefour()
     // Margot prévenue : la tempête arrive (la nuit de tempête est le chapitre suivant).
     if (etat.faits['plume.a-prevenu-margot'] && !waiting(H, etat, ctx)) return finir('La nuit de tempête… à suivre !')
-    const t = (await attendreToucher()).vers
+    const g = guide()
+    if (g.but && !dits.has(g.but)) { dits.add(g.but); await dire('plume', g.but, true) }
+    const attente = attendreToucher()
+    relancerEnfant(attente, g.relances.map((x, k) => ({ apres: DELAIS[Math.min(k, DELAIS.length - 1)], dire: plumeDit(x) })), occupe)
+    const t = (await attente).vers
     noter(`touché : ${t}`)
     const w = waiting(H, etat, ctx)
     if (t.startsWith('case:')) {
@@ -499,6 +541,7 @@ async function carrefour(): Promise<void> {
         else await allerA(PLACES.halte)
         await derouler()
       } else {
+        if (!(await confirmerDepart(t))) continue
         await sautiller((tch.chemin ?? []).slice(1).map(([x, z]) => auSol(x, z)))
         etat = begin(H, etat, ctx, { type: 'aller', vers: t })
         return finir({ 'riviere.rive-ouest': 'Plume redescend vers le pont.', 'riviere.berge-aux-saules': 'Plume descend au débarcadère.', 'riviere.hutte': 'Plume part vers la passerelle des castors.', 'foret.plage-est': 'Plume descend vers la crique.', 'grottes.galerie': 'Plume rentre dans les grottes.' }[t] ?? 'Plume s’en va.')
@@ -550,17 +593,25 @@ const rayon = new Raycaster()
 let appui: { x: number; y: number } | null = null
 const versRayon = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera) }
 canvas.addEventListener('pointerdown', (e) => (appui = { x: e.clientX, y: e.clientY }))
+// Les farces (lot F4, src/farces.ts) : ce que la navigation ne prend pas peut faire une farce, pour le plaisir ; le
+// verrou commun : jamais pendant une réplique, un défi (lecture, poteau), quand Plume marche ou regarde au loin, ni dans le noir.
+const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: !$('#lecture-pres').hidden || !$('#fin').hidden, geste: !!trajet || auLoin, noir })
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
-  canvas.style.cursor = nav.survoler(pret && touche ? rayon : null) ? 'pointer' : ''
+  const n = nav.survoler(pret && touche ? rayon : null)
+  const f = W.farces.survoler(!n && farcesLibres() ? rayon : null)
+  canvas.style.cursor = n || f ? 'pointer' : ''
 })
-canvas.addEventListener('pointerleave', () => { nav.survoler(null); canvas.style.cursor = '' })
+canvas.addEventListener('pointerleave', () => { nav.survoler(null); W.farces.survoler(null); canvas.style.cursor = '' })
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)
+  // L'utile d'abord (ce que l'histoire attend) ; la farce seulement si le doigt n'a rien trouvé.
   const t = pret && touche ? nav.toucher(rayon) : null
-  if (t) touche!(t)
+  if (t) return touche!(t)
+  const fa = farcesLibres() ? W.farces.toucher(rayon) : null
+  if (fa) noter(`farce : ${fa}`)
 })
 $('#rejouer').onclick = () => location.reload()
 $('#journal-btn').onclick = () => { $('#journal').hidden = !$('#journal').hidden }
@@ -614,7 +665,7 @@ R.renderer.setAnimationLoop(() => {
 declare global { interface Window { rive: unknown } }
 window.rive = {
   etat: () => ({
-    arrivee: ARRIVEE, montre, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, pret, ouverts: nav.ouverts.map((t) => t.vers),
+    arrivee: ARRIVEE, montre, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit button')).map((b) => b.dataset.choix),
     joues: { ...etat.joues }, sait: [...etat.sait], sacoche: [...etat.sacoche], choisie, lettres: Array.from(document.querySelectorAll<HTMLElement>('#sacoche .enveloppe')).map((b) => b.dataset.lettre),
     voie: etat.faits['riviere.voie'] ?? 'aucune', train: train.visible, soir: ciel.u, longueVue: auLoin, margot: margotB.racine.visible, annoncee: etat.journal.some((j) => j.evenements.some((v) => v.id === 'tempete.annoncee')),
     enCours: etat.enCours?.moment ?? null, lecture: !$('#lecture-pres').hidden, bulle: $('#bulle').hidden ? null : $('#dit').textContent, fin: !$('#fin').hidden, finTexte: $('#fin p').textContent, noir, journal: [...journal],
@@ -624,6 +675,8 @@ window.rive = {
   adresses: () => Object.fromEntries((['lettre.gisele', 'lettre.anatole']).map((l) => [l, (ix.defis.get('poteau-de-l-est')!.attendu as { reponses: Record<string, string> }).reponses[l]])),
   boite: (nom: string) => { const o = objet(nom)?.racine as Object3D | undefined; return o ? new Box3().setFromObject(o) : null },
   figer: () => R.renderer.setAnimationLoop(null),
+  /** Les farces (lot F4) : pour outils/farces-robot.cjs. */
+  ...pourLeRobot(() => W.farces, R.camera, canvas, () => W.T.meubles, farcesLibres),
   avancer: (s: number, pas = 1 / 30) => { for (let t = 0; t < s; t += pas) image(pas); R.renderer.render(R.monde, R.camera) },
 }
 

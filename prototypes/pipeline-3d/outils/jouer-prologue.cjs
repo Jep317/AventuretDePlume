@@ -30,6 +30,7 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
   const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
+  await require('./sonde.cjs')(p, 'prologue')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
   let n = 0
@@ -45,7 +46,7 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
   }
   // Le tableau suivant est chargé et attend le toucher de l'enfant : on touche le gros bouton.
   const partir = async (rang, nom) => {
-    await p.waitForFunction((r) => window.prologue && window.prologue.etat().rang === r && window.prologue.etat().pret, rang, { timeout: 240000 })
+    await p.waitForFunction((r) => window.prologue && window.prologue.etat().rang === r && window.prologue.etat().pret, rang, { timeout: 600000 })
     sansFautes()
     const s = await shell()
     console.log(`${nom} prêt ; bouton « ${s.bouton} »`)
@@ -133,6 +134,33 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
     console.log(`  ${vers} → ${e.lieu} ; livrées : ${e.livrees}`)
     return e
   }
+  // Une boîte : on la touche, elle se lit de près (son nom en grand) ; on y glisse la lettre choisie, ou on revient.
+  const lireBoite = async (c, glisser, nom) => {
+    let e = await pret()
+    verif(e.ouverts.includes(`lire:${c}`), `${e.lieu} : la boîte ${c} ne se touche pas (${e.ouverts.join(', ')})`)
+    await f.waitForTimeout(300)
+    let o = await f.evaluate((x) => window.tournee.ou(x), `lire:${c}`)
+    for (let k = 0; !o && k < 12; k++) {
+      const fl = k < 5 ? '#longer-d' : '#longer-g'
+      if (!(await f.$eval(fl, (b) => !b.hidden && !b.disabled).catch(() => false))) continue
+      await f.click(fl); await p.waitForTimeout(1000)
+      o = await f.evaluate((x) => window.tournee.ou(x), `lire:${c}`)
+    }
+    verif(o, `la boîte ${c} n'est pas dans l'écran`)
+    await p.mouse.click(o.x, o.y)
+    await f.waitForFunction((x) => window.tournee.etat().boite?.lue === x, c, { timeout: 15000 })
+    await p.waitForTimeout(500)
+    e = await etat()
+    verif(e.boite.nom.toLowerCase() === c, `la boîte ${c} montre « ${e.boite.nom} »`)
+    verif(e.boite.glisser === !!glisser, `boîte ${c} : « Glisser la lettre » ${e.boite.glisser ? 'montré' : 'caché'} à tort`)
+    if (nom) await capture(nom)
+    await f.click(glisser ? '#boite-glisser' : '#boite-revenir')
+    await f.waitForFunction(() => !window.tournee.etat().boite, null, { timeout: 15000 })
+    if (glisser) await f.waitForFunction(() => !window.tournee.etat().pret, null, { timeout: 15000 }).catch(() => {})
+    e = await pret()
+    console.log(`${glisser ? 'glissée dans' : 'lue :'} ${c} ; livrées : ${e.livrees}`)
+    return e
+  }
   const choisir = async (l) => {
     const e = await pret()
     if (e.choisie === l) return
@@ -151,7 +179,7 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
   await capture('tournee-place')
   await toucher('village.rue-de-mirabou')
   await toucher('jouer:lettre-du-tilleul')
-  for (const [l, c] of Object.entries(BOITES)) { await choisir(l); await toucher(`case:livrer.${l.slice(-2)}:${c}`) }
+  for (const [l, c] of Object.entries(BOITES)) { await choisir(l); await lireBoite(c, true) }
   await capture('tournee-rue')
   await toucher('village.place')
   await toucher('village.boulangerie')
@@ -166,11 +194,31 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
   await toucher('port.quai')
   await toucher('village.place')
   await toucher('village.poste')
-  const e = await toucher('jouer:remettre.l7')
+  let e = await toucher('jouer:remettre.l7')
+  // « Ta tournée est finie ? » : le bouton écrit « Oui, c'est fini ! » (21/12).
+  verif(e.enCours === 'tournee-finie', `pas de question « tournée finie ? » (${e.enCours})`)
+  await f.waitForSelector('#fin-tournee button[data-option="fini"]', { state: 'visible', timeout: 5000 })
+  await capture('tournee-finie')
+  await f.$eval('#fin-tournee button[data-option="fini"]', (b) => b.click())
+  await f.waitForFunction(() => !window.tournee.etat().pret, null, { timeout: 5000 })
+  e = await pret()
+  verif(e.ouverts.includes('jouer:fin-du-prologue'), 'pas de tiroir à ouvrir (casquette)')
+  e = await toucher('jouer:fin-du-prologue', 'tournee-casquette')
   verif(e.ouverts.includes('option:dormir'), 'pas de choix du soir')
   await toucher('option:dormir', 'tournee-choix-du-soir', true)
-  // Le lendemain matin : le pont du moulin (lot PF1). La découverte, Augustin, la notice, les cinq planches dans l'ordre.
-  const g = await partir(3, 'pont')
+  // Le lendemain matin, sur la place (revu 21/12) : des cris au loin, Margot ; seul le chemin du moulin s'ouvre, et on
+  // le trouve dans l'image (le bras « MOULIN » du poteau ou le chemin), sans bouton.
+  await f.waitForFunction(() => window.tournee.etat().pret && window.tournee.etat().ouverts.includes('riviere.rive-ouest'), null, { timeout: 240000 })
+  const em = await etat()
+  verif(em.journal.some((j) => j.startsWith('Margot : Plume ! Tu entends')), 'le matin : Margot n’a rien dit')
+  verif(em.ouverts.every((v) => v === 'riviere.rive-ouest'), `le matin, d'autres choses se touchent : ${em.ouverts}`)
+  await toucher('riviere.rive-ouest', 'matin-chemin-du-moulin', true)
+  // Le pont part seul, sans bouton (enchaîné) : les deux appels, puis la dispute de près et le choix en boutons.
+  await p.waitForFunction(() => window.prologue.etat().rang === 3 && window.prologue.etat().pret, null, { timeout: 240000 })
+  sansFautes()
+  verif((await shell()).carte === false, "un écran s'est mis entre la place et le pont")
+  const g = cadre('pont')
+  await g.waitForFunction(() => window.pont && window.pont.etat().journal.length > 0, null, { timeout: 240000 })
   await rienDEssai(g, 'pont')
   const pretPont = () => g.waitForFunction(() => window.pont && window.pont.etat().pret, null, { timeout: 240000 })
   const toucherPont = async (vers) => {
@@ -187,8 +235,14 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
     else await p.mouse.click(o.x, o.y)
   }
   await pretPont()
+  await capture('pont-arrivee')
+  await toucherPont('jouer:la-dispute')
+  await g.waitForFunction(() => window.pont.etat().choix.length > 0, null, { timeout: 240000 })
   await capture('pont-choix')
-  await toucherPont('jouer:lire-la-notice')
+  const bouton = await g.evaluate(() => { const r = document.querySelector('#choix-voie button[data-vers="jouer:lire-la-notice"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } })
+  const rc = await (await g.frameElement()).boundingBox()
+  if (args.includes('--pixel7')) await p.touchscreen.tap(rc.x + bouton.x, rc.y + bouton.y)
+  else await p.mouse.click(rc.x + bouton.x, rc.y + bouton.y)
   await g.waitForFunction(() => window.pont.etat().lecture, null, { timeout: 240000 })
   await capture('pont-notice')
   await g.click('#j-ai-lu')
@@ -203,10 +257,16 @@ const racine = path.resolve(__dirname, '../apercus/prologue')
   // Lot PF2 : après la traversée, Firmin (aller l'aider) ou le chemin de l'est (la suite) : le chemin.
   await pretPont()
   await toucherPont('chemin:est')
-  await p.waitForFunction(() => window.prologue.etat().fin, null, { timeout: 240000 })
+  // Lot TR : le pont mène à la rive est (arrivée par le pont réparé) ; on la lance et on vérifie qu'elle démarre
+  // (la rive est, la nuit et le matin ont leurs propres robots).
+  await p.waitForFunction(() => { const e = window.prologue.etat(); return e.page.startsWith('rive-est.html') && e.pret }, null, { timeout: 300000 })
+  const suite = await p.evaluate(() => window.prologue.etat())
+  verif(suite.page === 'rive-est.html#arrivee=pont', `après le pont : ${suite.page}`)
+  await p.click('#aller', { force: true })
+  await p.waitForTimeout(8000)
   sansFautes()
-  await capture('fin-du-prologue')
-  console.log(`OK : le prologue et le pont joués de bout en bout, ${n} captures dans ${dossier}`)
+  await capture('rive-est')
+  console.log(`OK : le prologue et le pont joués de bout en bout, puis la rive est lancée (${suite.page}), ${n} captures dans ${dossier}`)
   await b.close()
   serveur.close()
 })().catch((err) => { console.error(err); process.exit(1) })

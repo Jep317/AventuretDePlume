@@ -9,7 +9,7 @@
 import { Color } from 'three'
 import PALETTE from '../scene/palette.json'
 
-export type Famille = 'herbe' | 'feuillage' | 'sapin' | 'terre' | 'pierre' | 'bois' | 'planche' | 'bouleau' | 'sable' | 'eau' | 'neige' | 'toit' | 'fleur'
+export type Famille = 'herbe' | 'feuillage' | 'sapin' | 'terre' | 'pierre' | 'pave' | 'bois' | 'planche' | 'bouleau' | 'sable' | 'eau' | 'neige' | 'toit' | 'fleur'
 const P = PALETTE as unknown as Record<Famille, string[]> & { brume: string }
 const RAMPES = new Map<Famille, Color[]>()
 const rampe = (f: Famille): Color[] => {

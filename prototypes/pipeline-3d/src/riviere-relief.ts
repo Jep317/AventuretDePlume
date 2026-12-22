@@ -3,6 +3,8 @@
 // (premier plan) et en colline derrière le moulin ; la rive est plus haute, en pente boisée ; au loin les
 // collines, la montagne du Grand Sapin et sa lanterne, la mer. Près du pont, le terrain garde les mesures
 // des objets de l'atelier (atelier/objets/_riviere.py : berges à y = 0, eau à -1,6, haut des berges à |x| = 5,4).
+import { Color } from 'three'
+import { lointain, nappe, pente, ton } from './matieres'
 import { doux, bruit } from './relief'
 import { retoucherBerge, surSentierBerge } from './berge-relief'
 
@@ -115,17 +117,22 @@ export function hauteur(x: number, z: number): number {
   return retoucherBerge(x, z, Math.min(s, berge), n)     // la berge aux saules et le débarcadère (lot RS)
 }
 
-/** Les couleurs du terrain. */
-export function teinte(x: number, y: number, z: number, pente: number, b: number): string {
+/** Les couleurs du terrain (charte des matières, README § 9 : nappes douces prises dans la palette, comme aux grottes). */
+export function teinte(x: number, y: number, z: number, p: number, b: number): Color {
   const c = centre(z), d = Math.abs(x - c), n = niveau(z)
-  if (y < MER + 0.6 && z > 25) return b > 0.5 ? '#E6D7AA' : '#DCCB98'                 // la plage, vers la mer
-  if (d < largeur(z) / 2 + 0.05 && y < n) return y < n - 0.5 ? '#6E6A55' : '#8C7E62'     // le lit
-  if (y < n + 0.4 && d < largeur(z) / 2 + 1.2) return b > 0.55 ? '#A99D86' : '#B9AD93'  // les galets au bord de l'eau
-  if (y > 46) return pente > 1.6 ? '#9FA3A6' : '#F3F5F7'                                  // la neige
-  if (y > 28) return b > 0.5 ? '#8E8A84' : '#7F7B76'                                     // la roche
-  if (pente > 0.9 && d > largeur(z) / 2 + 4) return y > 10 ? (b > 0.5 ? '#8B8478' : '#7D766A') : (b > 0.5 ? '#5F8F40' : '#6A9A48')   // talus herbeux
-  if (pente > 0.9) return y > 6 ? (b > 0.5 ? '#8B8478' : '#7D766A') : (b > 0.5 ? '#8A6A48' : '#7A5C3D')  // terre et roche des pentes
-  if (surChemin(x, z) || surSentierBerge(x, z)) return b > 0.6 ? '#BFA27A' : '#CFB386'
-  if (y > 14) return b > 0.5 ? '#5C8C45' : '#4F7E3C'
-  return b > 0.62 ? '#6C9E45' : b < 0.25 ? '#8AB85A' : '#7FAF52'
+  const large = bruit(x + 40, z - 13, 7)                                                 // de grandes taches (7 m)
+  if (y < MER + 0.6 && z > 25) return lointain(nappe('sable', b, 1.5, 2.5), Math.hypot(x, z))   // la plage, vers la mer
+  if (d < largeur(z) / 2 + 0.05 && y < n) return y < n - 0.5 ? ton('pierre', 0.4) : nappe('terre', b, 0.4, 1)   // le lit
+  if (y < n + 0.4 && d < largeur(z) / 2 + 1.2) return nappe('pierre', b, 1.6, 2.4)       // les galets au bord de l'eau
+  let k: Color
+  if (y > 46) k = p > 1.6 ? ton('pierre', 2.2) : nappe('neige', large, 2, 3)              // la neige
+  else if (y > 28) k = nappe('pierre', large, 1, 2)                                       // la roche
+  else if (surChemin(x, z) || surSentierBerge(x, z)) k = nappe('terre', b, 2.2, 2.8)      // les chemins : un ton de terre
+  else {
+    // herbe, terre puis pierre selon la pente ; en hauteur, l'herbe fonce d'un demi-ton ; les berges nues près de l'eau
+    const pres = d < largeur(z) / 2 + 4 ? 0.25 : 0
+    k = pente(large * 0.7 + b * 0.3, p + pres, [0.85, 1.15, 1.2, 1.6])
+    if (y > 14) k.lerp(ton('herbe', 0.6), doux(14, 24, y) * 0.5 * (1 - doux(0.9, 1.2, p)))
+  }
+  return lointain(k, Math.hypot(x + 6, z - 8))
 }

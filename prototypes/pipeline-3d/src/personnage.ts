@@ -10,6 +10,7 @@
 // Rien ici ne dépend d'un écran : le contrôle sans navigateur s'en sert aussi.
 import { AnimationClip, Bone, Group, Interpolant, Matrix4, Object3D, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three'
 import { chargeur } from './chargeur'
+import { FROLEMENT, profondeur, type Morceau } from './solides'
 
 export type V3 = [number, number, number]
 export type Cote = 'L' | 'R'
@@ -177,6 +178,8 @@ export class Personnage {
   constructor(scene: Group, clips: AnimationClip[], fiche: Fiche) {
     this.fiche = fiche
     this.id = fiche.id
+    this.racine.name = 'perso:' + fiche.id
+    this.racine.userData.sonde = { nom: fiche.id, genre: 'perso' }          // src/sonde.ts
     this.racine.add(scene)
     scene.updateMatrixWorld(true)
     let peau: SkinnedMesh | undefined
@@ -848,5 +851,82 @@ export class Personnage {
         this.orienter(this.os[nom], q.multiply(this.repos[nom]))
       })
     }
+    this.rangerQueue()
+  }
+
+  // ─── La queue qui se range (22/12, règle des traversées) ─────────────────────────────────────────────────────
+
+  /** Ce que la queue évite : les solides des meubles et du décor (donnés par le tableau, src/solides.ts). */
+  obstacles?: () => { mesh: Object3D; morceaux: Morceau[] }[]
+  private pointsQueue?: number[]
+  /** Le tour ajouté à la queue à la dernière image (levée, côté), gardé tant qu'il sert : pas de queue qui clignote. */
+  private queueTour: [number, number] = [0, 0]
+
+  /**
+   * Une queue rigide (un seul os) passe derrière le personnage, là où il ne regarde pas : devant un mur, sur un seuil,
+   * assis contre un dossier, elle y entre (Mila, Lucien, Margot, le Capitaine, Barnabé : relevé de la sonde du 22/12).
+   * Après la pose, si la peau de la queue entre de plus de 5 mm dans un solide proche, la queue se relève et s'écarte
+   * du plus petit tour qui la sort (essais rangés du plus petit au plus grand). Appelé par pendre().
+   */
+  rangerQueue(): void {
+    const os = this.os.tail
+    if (!os || !this.obstacles) return
+    const solides = this.obstacles()
+    if (!solides.length) return
+    const peau = this.peau
+    if (!this.pointsQueue) {
+      const si = peau.geometry.attributes.skinIndex, sw = peau.geometry.attributes.skinWeight
+      const k = peau.skeleton.bones.indexOf(os)
+      const l: number[] = []
+      for (let i = 0; i < si.count; i++) for (let j = 0; j < 4; j++) if (si.getComponent(i, j) === k && sw.getComponent(i, j) > 0.5) l.push(i)
+      const pas = Math.max(1, Math.ceil(l.length / 60))
+      this.pointsQueue = l.filter((_, i) => i % pas === 0)
+    }
+    if (!this.pointsQueue.length) return
+    const q0 = os.quaternion.clone()
+    const p = new Vector3(), loc = new Vector3(), inv = new Matrix4()
+    const pire = (a: number, b: number): number => {
+      os.quaternion.copy(q0)
+      if (a) this.ajouter('tail', _v.set(1, 0, 0), a)
+      if (b) this.ajouter('tail', _v.set(0, 1, 0), b)
+      os.updateMatrixWorld(true)
+      let d = 0
+      const pts = this.pointsQueue!.map((i) => peau.getVertexPosition(i, new Vector3()).applyMatrix4(peau.matrixWorld))
+      for (const s of solides) {
+        inv.copy(s.mesh.matrixWorld).invert()
+        const e = s.mesh.matrixWorld.getMaxScaleOnAxis()
+        for (const w of pts) {
+          loc.copy(p.copy(w)).applyMatrix4(inv)
+          for (const m of s.morceaux) d = Math.max(d, profondeur(loc, m) * e)
+        }
+      }
+      return d
+    }
+    const libre = (a: number, b: number) => pire(a, b) < FROLEMENT
+    let choix: [number, number] = [0, 0]
+    if (!libre(0, 0)) {
+      if (this.queueTour.some((x) => x) && libre(...this.queueTour)) choix = this.queueTour
+      else {
+        let mieux = Infinity
+        for (const c of ESSAIS_QUEUE) {
+          const d = pire(c[0], c[1])
+          if (d < FROLEMENT) { choix = c; break }
+          if (d < mieux) { mieux = d; choix = c }
+        }
+      }
+    }
+    this.queueTour = choix
+    os.quaternion.copy(q0)
+    if (choix[0]) this.ajouter('tail', _v.set(1, 0, 0), choix[0])
+    if (choix[1]) this.ajouter('tail', _v.set(0, 1, 0), choix[1])
+    os.updateMatrixWorld(true)
   }
 }
+
+/** Les tours essayés pour sortir une queue d'un solide (levée autour de x, négatif = vers le haut ; côté autour de y),
+ *  du plus petit au plus grand. */
+const ESSAIS_QUEUE: [number, number][] = (() => {
+  const l: [number, number][] = []
+  for (const a of [0, -0.35, -0.7, -1.05, -1.4]) for (const b of [0, 0.5, -0.5, 1, -1]) if (a || b) l.push([a, b])
+  return l.sort((x, y) => Math.abs(x[0]) + Math.abs(x[1]) - Math.abs(y[0]) - Math.abs(y[1]))
+})()

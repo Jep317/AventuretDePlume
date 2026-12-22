@@ -1,4 +1,5 @@
 import type { Histoire } from '../noyau/types'
+import { CARACTERES } from './caracteres'
 import { CAPACITES, CONNAISSANCES, ELEMENTS, FAITS, LIEUX, MELANGES, OBJETS, PERSONNAGES, RECOMPENSES, TEMPS, VUES } from './monde'
 import { CONNAISSANCES_MONTAGNE, DEFIS_MONTAGNE, ELEMENTS_MONTAGNE, FAITS_MONTAGNE, LIEUX_MONTAGNE, MOMENTS_MONTAGNE, OBJETS_MONTAGNE, PERSONNAGES_MONTAGNE, SORTIES_MONTAGNE, VUES_MONTAGNE } from './montagne'
 import { DEFIS_PONT, MOMENTS_PONT } from './pont'
@@ -24,6 +25,7 @@ export const AVENTURE: Histoire = {
   melanges: MELANGES,
   moments: [...MOMENTS_PROLOGUE, ...MOMENTS_PONT, ...MOMENTS_RIVE_EST, ...MOMENTS_TEMPETE, ...MOMENTS_MONTAGNE],
   defis: [...DEFIS_PROLOGUE, ...DEFIS_PONT, ...DEFIS_RIVE_EST, ...DEFIS_TEMPETE, ...DEFIS_MONTAGNE],
+  caracteres: CARACTERES,
   garanties: [
     { type: 'seul-auteur', evenement: 'riviere.traversee', moment: 'riviere-traversee', libelle: 'seule l’arrivée sur la rive est résout la rivière' },
     { type: 'ouvre', moment: 'pont-repare', alors: { vue: 'rive-est.accessible', vaut: true }, libelle: 'le pont réparé ouvre la rive est' },

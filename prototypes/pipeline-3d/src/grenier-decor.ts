@@ -5,7 +5,7 @@
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
 import { ajouter, lire, placer } from './decor'
-import { monterFarces } from './grenier-farces'
+import { monterFarcesGrenier } from './grenier-farces'
 import { monterGrenier } from './grenier-monde'
 import { ecrire, type Style } from './lire'
 import { octets, rendu } from './rendu'
@@ -38,7 +38,7 @@ await R.habiller(T, (c) => PNG['../modele/' + c])
 placer(T, DECOR)
 const M = (id: string) => T.meubles.get(id)
 const monde = monterGrenier(R, M)
-const farces = monterFarces(M, R.monde)
+const farces = monterFarcesGrenier(M, R.monde)
 const cam = new Camera(R)
 
 // ─── Les vues ────────────────────────────────────────────────────────────────────────────────────

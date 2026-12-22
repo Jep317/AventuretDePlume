@@ -1,0 +1,1 @@
+{"id":"qg_bougie_flamme","nom":"Flamme de la bougie","genre":"objet","images":{"":"qg_bougie_flamme.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":134,"triangles":260,"os":0,"image":[64,64],"formes":2,"blender":"5.3.1","glb":9904,"png":316,"secondes":0.1},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.615}}

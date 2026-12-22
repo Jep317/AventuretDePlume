@@ -13,4 +13,5 @@ def decrire():
                               queue='#A87450', queueDessous='#E3C6AC', iris='#24170F', irisLight='#4A3322'),
                 tenue=dict(genre='grenouillere', bavoir=True))
     p.parole['rythme'] = 1.0
+    p.gestes = list(getattr(p, 'gestes', ())) + ['eternuer']   # gags sans paroles (mouvements.py, gags() ; src/gags.ts)
     return p

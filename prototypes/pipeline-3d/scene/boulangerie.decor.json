@@ -1,6 +1,6 @@
 {
  "nom": "Le décor de la boulangerie : la rue, les maisons voisines, l'étal, le réverbère, les fleurs",
- "regle": "Décor jamais jugé par le contrôle. Zone de jeu à laisser libre : devant la façade, x de -1,7 à 1,7 pour z de 0 à 1,6 (Plume devant la fenêtre de la cuisine, Rosalie sur le seuil). Places déclarées par boulangerie.py : rosalie (derrière le comptoir), seuil (devant la porte), plume (devant le rebord).",
+ "regle": "Décor jamais jugé par le contrôle. Zone de jeu à laisser libre : devant la façade, x de -1,7 à 1,7 pour z de 0 à 1,6 (Plume devant la fenêtre de la cuisine, Rosalie sur le seuil). Places déclarées par boulangerie.py : rosalie (derrière le comptoir), seuil (devant la porte), plume (devant le rebord). Farces au toucher (lot F1, src/farces.ts) : déclarées dans « farces » ; leurs objets ajoutés à la fin de « decor » (store de la maison rose au-dessus de l'étal, potence et clé de la maison bleue, sac de farine, baguette sur l'étal).",
  "decor": [
   {
    "objet": "boulangerie_rue",
@@ -37,7 +37,8 @@
    "en": [
     -2.05,
     0.9
-   ]
+   ],
+   "id": "reverbere"
   },
   {
    "objet": "quai_banc",
@@ -69,6 +70,102 @@
     -30.0
    ],
    "lacet": 0.15
+  },
+  {
+   "id": "store",
+   "objet": "boulangerie_store",
+   "en": [
+    2.75,
+    0.0
+   ],
+   "y": 1.75
+  },
+  {
+   "id": "potence",
+   "objet": "boulangerie_potence",
+   "en": [
+    -2.35,
+    0.0
+   ],
+   "y": 2.05
+  },
+  {
+   "id": "enseigne",
+   "objet": "boulangerie_cle",
+   "en": [
+    -2.35,
+    0.36
+   ],
+   "y": 2.05,
+   "lacet": 1.5708
+  },
+  {
+   "id": "sac",
+   "objet": "boulangerie_sac",
+   "en": [
+    3.9,
+    0.2
+   ],
+   "lacet": -0.3
+  },
+  {
+   "id": "baguette",
+   "objet": "boulangerie_baguette",
+   "en": [
+    2.4,
+    0.66
+   ],
+   "y": 0.71,
+   "lacet": -0.15
+  }
+ ],
+ "farces": [
+  {
+   "id": "store",
+   "anim": "balancer",
+   "duree": 2.6,
+   "son": "toc",
+   "r": {
+    "amp": 0.35,
+    "amort": 1.5,
+    "freq": 11,
+    "travers": 0
+   }
+  },
+  {
+   "id": "enseigne",
+   "anim": "balancer",
+   "objets": [
+    "enseigne",
+    "potence"
+   ],
+   "r": {
+    "amp": 0.5,
+    "amort": 0.4,
+    "freq": 3.4,
+    "travers": 0.15
+   }
+  },
+  {
+   "id": "sac",
+   "anim": "nuage",
+   "r": {
+    "bouche": 0.17
+   }
+  },
+  {
+   "id": "baguette",
+   "anim": "glisser",
+   "r": {
+    "dx": -0.6,
+    "dy": -0.45,
+    "pente": 0.5,
+    "bond": 0.6
+   }
+  },
+  {
+   "id": "reverbere",
+   "anim": "clignoter"
   }
  ]
 }

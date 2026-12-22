@@ -1,0 +1,147 @@
+// Les formes SOLIDES de la scène, lues sur leur vraie géométrie (22/12) : ce que la sonde des traversées (src/sonde.ts)
+// juge, et ce que la queue d'un personnage évite (Personnage.rangerQueue). Un solide est un morceau FERMÉ d'un maillage
+// (toutes ses arêtes partagées par deux faces, une fois les points confondus soudés) ; un plan (tapis, eau, sol) n'en a pas.
+// Un point est DEDANS quand deux rayons qui en partent coupent la surface du morceau un nombre impair de fois ; sa
+// PROFONDEUR est sa distance à la surface la plus proche.
+import { Box3, Vector3, type BufferGeometry, type Material, type Mesh, type Object3D } from 'three'
+
+export const FROLEMENT = 0.005
+export const GROSSE = 0.015
+
+export interface Morceau { box: Box3; tri: Float32Array; n: number }
+const morceauxDe = new WeakMap<BufferGeometry, Morceau[]>()
+
+/** Les morceaux fermés d'une géométrie, dans son propre repère. */
+export function morceaux(g: BufferGeometry): Morceau[] {
+  const deja = morceauxDe.get(g)
+  if (deja) return deja
+  const pos = g.attributes.position
+  const n = pos.count
+  const idx = g.index ? Array.from(g.index.array) : Array.from({ length: n }, (_, i) => i)
+  // Souder les points confondus (Blender sépare les points à chaque arête vive).
+  const cle = new Map<number, number>()
+  const soude = new Int32Array(n)
+  // Une clé numérique par point soudé (au 1/10 de mm) : un décor de 100 000 points se relit en quelques dizaines de ms.
+  const q = (v: number) => Math.round(v * 1e4)
+  for (let i = 0; i < n; i++) {
+    const k = (q(pos.getX(i)) * 73856093) ^ (q(pos.getY(i)) * 19349663) ^ (q(pos.getZ(i)) * 83492791)
+    let s = cle.get(k)
+    if (s === undefined) cle.set(k, (s = cle.size))
+    soude[i] = s
+  }
+  // Morceaux : triangles reliés par un point soudé.
+  const parent = Int32Array.from({ length: cle.size }, (_, i) => i)
+  const racine = (a: number): number => { while (parent[a] !== a) a = parent[a] = parent[parent[a]]; return a }
+  const nt = Math.floor(idx.length / 3)
+  for (let t = 0; t < nt; t++) {
+    const a = racine(soude[idx[3 * t]])
+    for (const k of [1, 2]) { const b = racine(soude[idx[3 * t + k]]); if (a !== b) parent[b] = a }
+  }
+  const groupes = new Map<number, number[]>()
+  for (let t = 0; t < nt; t++) {
+    const r = racine(soude[idx[3 * t]])
+    let l = groupes.get(r)
+    if (!l) groupes.set(r, (l = []))
+    l.push(t)
+  }
+  const out: Morceau[] = []
+  for (const tris of groupes.values()) {
+    // Fermé : chaque arête (entre points soudés) est vue un nombre pair de fois, et au moins 4 faces.
+    if (tris.length < 4) continue
+    const ar = new Map<number, number>()
+    const N = cle.size
+    for (const t of tris) for (const [u, v] of [[0, 1], [1, 2], [2, 0]]) {
+      const a = soude[idx[3 * t + u]], b = soude[idx[3 * t + v]]
+      if (a === b) continue
+      const k = a < b ? a * N + b : b * N + a
+      ar.set(k, (ar.get(k) ?? 0) + 1)
+    }
+    let ferme = true
+    for (const c of ar.values()) if (c % 2) { ferme = false; break }
+    if (!ferme) continue
+    const tri = new Float32Array(tris.length * 9)
+    const box = new Box3()
+    const v = new Vector3()
+    tris.forEach((t, j) => {
+      for (let k = 0; k < 3; k++) {
+        v.fromBufferAttribute(pos, idx[3 * t + k])
+        tri.set([v.x, v.y, v.z], j * 9 + k * 3)
+        box.expandByPoint(v)
+      }
+    })
+    // Un morceau sans épaisseur (feuille posée à plat, fermée par construction) ne peut pas cacher une peau.
+    const s = box.getSize(v)
+    if (Math.min(s.x, s.y, s.z) < 2 * FROLEMENT) continue
+    out.push({ box, tri, n: tris.length })
+  }
+  morceauxDe.set(g, out)
+  return out
+}
+
+// ─── Géométrie : rayon contre triangle, distance d'un point à un triangle ───────────────────────────────────
+const e1 = new Vector3(), e2 = new Vector3(), pv = new Vector3(), tv = new Vector3(), qv = new Vector3()
+function coupe(o: Vector3, d: Vector3, t: Float32Array, i: number): boolean {
+  e1.set(t[i + 3] - t[i], t[i + 4] - t[i + 1], t[i + 5] - t[i + 2])
+  e2.set(t[i + 6] - t[i], t[i + 7] - t[i + 1], t[i + 8] - t[i + 2])
+  pv.crossVectors(d, e2)
+  const det = e1.dot(pv)
+  if (Math.abs(det) < 1e-12) return false
+  const inv = 1 / det
+  tv.set(o.x - t[i], o.y - t[i + 1], o.z - t[i + 2])
+  const u = tv.dot(pv) * inv
+  if (u < 0 || u > 1) return false
+  qv.crossVectors(tv, e1)
+  const v = d.dot(qv) * inv
+  if (v < 0 || u + v > 1) return false
+  return e2.dot(qv) * inv > 1e-7
+}
+// Deux directions sans rapport avec les axes du décor (pas de rayon qui file le long d'une arête).
+const D1 = new Vector3(0.2113, 0.9201, 0.3297).normalize()
+const D2 = new Vector3(-0.7071, -0.3536, 0.6124).normalize()
+function dedans(p: Vector3, m: Morceau): boolean {
+  let a = 0, b = 0
+  for (let i = 0; i < m.n * 9; i += 9) { if (coupe(p, D1, m.tri, i)) a++; if (coupe(p, D2, m.tri, i)) b++ }
+  return (a & 1) === 1 && (b & 1) === 1
+}
+const A = new Vector3(), B = new Vector3(), C = new Vector3(), ab = new Vector3(), ac = new Vector3(), ap = new Vector3(), bp = new Vector3(), cp = new Vector3(), pr = new Vector3()
+function distTri(p: Vector3, t: Float32Array, i: number): number {
+  // Ericson, « closest point on triangle ».
+  A.set(t[i], t[i + 1], t[i + 2]); B.set(t[i + 3], t[i + 4], t[i + 5]); C.set(t[i + 6], t[i + 7], t[i + 8])
+  ab.subVectors(B, A); ac.subVectors(C, A); ap.subVectors(p, A)
+  const d1 = ab.dot(ap), d2 = ac.dot(ap)
+  if (d1 <= 0 && d2 <= 0) return p.distanceTo(A)
+  bp.subVectors(p, B)
+  const d3 = ab.dot(bp), d4 = ac.dot(bp)
+  if (d3 >= 0 && d4 <= d3) return p.distanceTo(B)
+  const vc = d1 * d4 - d3 * d2
+  if (vc <= 0 && d1 >= 0 && d3 <= 0) return p.distanceTo(pr.copy(A).addScaledVector(ab, d1 / (d1 - d3)))
+  cp.subVectors(p, C)
+  const d5 = ab.dot(cp), d6 = ac.dot(cp)
+  if (d6 >= 0 && d5 <= d6) return p.distanceTo(C)
+  const vb = d5 * d2 - d1 * d6
+  if (vb <= 0 && d2 >= 0 && d6 <= 0) return p.distanceTo(pr.copy(A).addScaledVector(ac, d2 / (d2 - d6)))
+  const va = d3 * d6 - d5 * d4
+  if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) return p.distanceTo(pr.copy(B).addScaledVector(C.sub(B), (d4 - d3) / (d4 - d3 + (d5 - d6))))
+  const den = 1 / (va + vb + vc)
+  return p.distanceTo(pr.copy(A).addScaledVector(ab, vb * den).addScaledVector(ac, vc * den))
+}
+/** De combien le point (repère du morceau) est enfoncé dans le morceau : 0 s'il est dehors. */
+export function profondeur(p: Vector3, m: Morceau): number {
+  if (!m.box.containsPoint(p) || !dedans(p, m)) return 0
+  let d = Infinity
+  for (let i = 0; i < m.n * 9; i += 9) d = Math.min(d, distTri(p, m.tri, i))
+  return d
+}
+
+/** Les maillages solides sous ces racines (meubles, décor), visibles et opaques, avec leurs morceaux fermés. */
+export function solidesSous(racines: Object3D[]): { mesh: Mesh; morceaux: Morceau[] }[] {
+  const out: { mesh: Mesh; morceaux: Morceau[] }[] = []
+  for (const r of racines) r.traverse((o) => {
+    const m = o as Mesh
+    if (!m.isMesh || (m as unknown as { isSkinnedMesh?: boolean }).isSkinnedMesh || !opaque(m.material)) return
+    const mc = morceaux(m.geometry)
+    if (mc.length) out.push({ mesh: m, morceaux: mc })
+  })
+  return out
+}
+export const opaque = (m: Material | Material[]): boolean => [m].flat().every((x) => x.visible !== false && !(x.transparent && x.opacity < 0.9) && x.colorWrite !== false)

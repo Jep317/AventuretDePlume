@@ -1,3 +1,4 @@
+import type { Emotion } from '../noyau/emotions'
 import type { Condition, Defi, Effet, Element, FaitDef, Moment, Personnage, VueDef } from '../noyau/types'
 
 /**
@@ -273,21 +274,21 @@ const placer = ([aide, x]: [string, (typeof AIDES)[string]]): Moment => ({
 })
 
 /** Au matin, chaque poste se voit, avec sa raison (scènes « parce que », PROPOSÉES). */
-const SCENES: { poste: Poste; lieu?: string; qui: string; protege: string; abime: string }[] = [
-  { poste: 'port', lieu: 'port.ponton', qui: 'perle', protege: 'Le bateau est resté au ponton, parce que le nœud a tenu toute la nuit.', abime: 'Le bateau a filé dans la nuit, parce que la corde a glissé. Il doit être quelque part sur la côte…' },
-  { poste: 'remise', lieu: 'port.quai', qui: 'capitaine', protege: 'Ma vieille remise a tenu, parce que quelqu’un a accroché le toit. Un jour, je te montrerai ce que j’y garde…', abime: 'Le toit s’est envolé, parce que personne n’a pu l’accrocher. Mais regarde ce qui brille là-dessous : la lentille du vieux phare !' },
-  { poste: 'boulangerie', lieu: 'village.boulangerie', qui: 'rosalie', protege: 'Ma farine est au sec, parce qu’on a tout monté à l’étage. Le gâteau de la fête est sauvé !', abime: 'Ma farine est toute mouillée, parce que personne n’a pu monter les sacs. Il va falloir inventer une autre recette…' },
-  { poste: 'alpage', qui: 'margot', protege: 'Là-haut, les brebis sont à l’abri, parce que quelqu’un les a rentrées ! Gisèle dit merci !', abime: 'Là-haut, Chevrette s’est échappée, parce que personne n’est monté rentrer les brebis ! On la voit sauter sur les rochers !' },
-  { poste: 'observatoire', qui: 'margot', protege: 'Les miroirs du professeur sont intacts, parce que quelqu’un les a couverts ! Ils brillent tout roses au soleil !', abime: 'Des miroirs du professeur se sont fêlés, parce que personne ne les a couverts. Les éclats brillent partout !' },
+const SCENES: { poste: Poste; lieu?: string; qui: string; protege: string; abime: string; ressenti: Record<'protege' | 'abime', Emotion> }[] = [
+  { poste: 'port', lieu: 'port.ponton', qui: 'perle', protege: 'Le bateau est resté au ponton, parce que le nœud a tenu toute la nuit.', abime: 'Le bateau a filé dans la nuit, parce que la corde a glissé. Il doit être quelque part sur la côte…', ressenti: { protege: { nom: 'joie', force: 2, nuance: 'soulagée' }, abime: { nom: 'tristesse', force: 2, nuance: 'inquiète pour le bateau' } } },
+  { poste: 'remise', lieu: 'port.quai', qui: 'capitaine', protege: 'Ma vieille remise a tenu, parce que quelqu’un a accroché le toit. Un jour, je te montrerai ce que j’y garde…', abime: 'Le toit s’est envolé, parce que personne n’a pu l’accrocher. Mais regarde ce qui brille là-dessous : la lentille du vieux phare !', ressenti: { protege: { nom: 'tendresse', force: 1, nuance: 'mystérieux' }, abime: { nom: 'surprise', force: 2, nuance: 'tristesse puis émerveillement' } } },
+  { poste: 'boulangerie', lieu: 'village.boulangerie', qui: 'rosalie', protege: 'Ma farine est au sec, parce qu’on a tout monté à l’étage. Le gâteau de la fête est sauvé !', abime: 'Ma farine est toute mouillée, parce que personne n’a pu monter les sacs. Il va falloir inventer une autre recette…', ressenti: { protege: { nom: 'joie', force: 3 }, abime: { nom: 'tristesse', force: 2, nuance: 'courageuse' } } },
+  { poste: 'alpage', qui: 'margot', protege: 'Là-haut, les brebis sont à l’abri, parce que quelqu’un les a rentrées ! Gisèle dit merci !', abime: 'Là-haut, Chevrette s’est échappée, parce que personne n’est monté rentrer les brebis ! On la voit sauter sur les rochers !', ressenti: { protege: { nom: 'joie', force: 2 }, abime: { nom: 'inquietude', force: 2, nuance: 'bavarde, exagère' } } },
+  { poste: 'observatoire', qui: 'margot', protege: 'Les miroirs du professeur sont intacts, parce que quelqu’un les a couverts ! Ils brillent tout roses au soleil !', abime: 'Des miroirs du professeur se sont fêlés, parce que personne ne les a couverts. Les éclats brillent partout !', ressenti: { protege: { nom: 'joie', force: 2 }, abime: { nom: 'tristesse', force: 2 } } },
 ]
 /** La rivière dépend de la voie du pont (Q5) : voie A, la hutte ; voie B, le grand barrage ; sinon la hutte et le barrage bas. */
-const SCENES_RIVIERE: { si: Condition; id: string; protege: string; abime: string }[] = [
-  { id: 'firmin', si: voie('firmin'), protege: 'Mon grand barrage a tenu, parce qu’on a tiré la branche à temps !', abime: 'Mon grand barrage a cédé, parce que la branche l’a frappé. Le lac a baissé…' },
-  { id: 'autres', si: { non: voie('firmin') }, protege: 'Notre hutte est au sec, parce qu’on a tiré la branche à temps !', abime: 'Notre hutte est inondée, parce que la branche a bouché la rivière. Tout est mouillé…' },
+const SCENES_RIVIERE: { si: Condition; id: string; protege: string; abime: string; ressenti: Record<'protege' | 'abime', Emotion> }[] = [
+  { id: 'firmin', si: voie('firmin'), protege: 'Mon grand barrage a tenu, parce qu’on a tiré la branche à temps !', abime: 'Mon grand barrage a cédé, parce que la branche l’a frappé. Le lac a baissé…', ressenti: { protege: { nom: 'fierte', force: 3, nuance: 'vantard, soulagé' }, abime: { nom: 'tristesse', force: 2 } } },
+  { id: 'autres', si: { non: voie('firmin') }, protege: 'Notre hutte est au sec, parce qu’on a tiré la branche à temps !', abime: 'Notre hutte est inondée, parce que la branche a bouché la rivière. Tout est mouillé…', ressenti: { protege: { nom: 'joie', force: 2, nuance: 'soulagé' }, abime: { nom: 'tristesse', force: 2 } } },
 ]
 
 const passee: Condition = { fait: 'tempete.passee' }
-const scene = (id: string, lieu: string | undefined, si: Condition, qui: string, texte: string, poste: string, etat: string): Moment => ({
+const scene = (id: string, lieu: string | undefined, si: Condition, qui: string, texte: string, emotion: Emotion, poste: string, etat: string): Moment => ({
   id,
   tranche: A,
   ...(lieu ? { lieu } : {}),
@@ -295,7 +296,7 @@ const scene = (id: string, lieu: string | undefined, si: Condition, qui: string,
   auto: true,
   scene: true,
   si: { tous: [passee, si] },
-  pas: [{ t: 'dit', qui, texte, parceQue: true }, { t: 'effets', effets: [{ evenement: 'tempete.trace', avec: { poste, etat } }] }],
+  pas: [{ t: 'dit', qui, texte, emotion, parceQue: true }, { t: 'effets', effets: [{ evenement: 'tempete.trace', avec: { poste, etat } }] }],
 })
 
 // ─── Les réconciliations, personnalisées selon les choix d'avant (Q4, validée le 21/12 à 22 h 37) ───
@@ -327,10 +328,10 @@ const RECONCILIATIONS: Moment[] = [
     si: ouverte,
     pas: [
       { t: 'temps', montre: 'Augustin et Firmin sont sur la berge, côte à côte, à regarder l’eau redescendre' },
-      { t: 'dit', qui: 'augustin', texte: 'Cette nuit, on a tiré la même branche, Firmin.', cle: 'NR1' },
-      { t: 'dit', qui: 'firmin', texte: 'Oui… Mais toi, tu veux que l’eau coule, et moi, qu’elle reste.', cle: 'NR2' },
-      { t: 'dit', qui: 'plume', si: { sait: 'passe-a-eau' }, texte: 'J’ai une idée : le vieux plan du grenier !', consigne: true, cle: 'NR3' },
-      { t: 'dit', qui: 'plume', si: { non: { sait: 'passe-a-eau' } }, texte: 'Écrivez-moi ce que vous voulez, chacun. Je vais trouver.', consigne: true, cle: 'NR4' },
+      { t: 'dit', qui: 'augustin', texte: 'Cette nuit, on a tiré la même branche, Firmin.', emotion: { nom: 'tendresse', force: 1, nuance: 'las, après la nuit' }, cle: 'NR1' },
+      { t: 'dit', qui: 'firmin', texte: 'Oui… Mais toi, tu veux que l’eau coule, et moi, qu’elle reste.', emotion: { nom: 'tristesse', force: 1 }, cle: 'NR2' },
+      { t: 'dit', qui: 'plume', si: { sait: 'passe-a-eau' }, texte: 'J’ai une idée : le vieux plan du grenier !', emotion: { nom: 'enthousiasme', force: 2 }, consigne: true, cle: 'NR3' },
+      { t: 'dit', qui: 'plume', si: { non: { sait: 'passe-a-eau' } }, texte: 'Écrivez-moi ce que vous voulez, chacun. Je vais trouver.', emotion: { nom: 'determination', force: 2 }, consigne: true, cle: 'NR4' },
       { t: 'effets', effets: [{ evenement: 'voisins.apres-la-tempete' }] },
     ],
   },
@@ -352,14 +353,14 @@ const RECONCILIATIONS: Moment[] = [
         defi: 'les-deux-mots',
         issues: [
           { id: 'barrage-bas-avec-passe', montre: 'Plume montre le barrage bas, avec une passe pour l’eau' },
-          { id: 'grand-barrage', aide: true, dit: { qui: 'augustin', texte: 'Un grand barrage ? L’eau ne coulerait plus jusqu’à ma roue !' } },
-          { id: 'pas-de-barrage', aide: true, dit: { qui: 'firmin', texte: 'Pas de barrage ? L’eau ne resterait pas !' } },
+          { id: 'grand-barrage', aide: true, dit: { qui: 'augustin', texte: 'Un grand barrage ? L’eau ne coulerait plus jusqu’à ma roue !', emotion: { nom: 'inquietude', force: 2 } } },
+          { id: 'pas-de-barrage', aide: true, dit: { qui: 'firmin', texte: 'Pas de barrage ? L’eau ne resterait pas !', emotion: { nom: 'inquietude', force: 2 } } },
         ],
       },
-      { t: 'dit', qui: 'firmin', texte: 'L’eau reste, et elle coule… C’est ça !', cle: 'NR5' },
-      { t: 'dit', qui: 'augustin', texte: 'Alors on partage les poutres.', cle: 'NR6' },
+      { t: 'dit', qui: 'firmin', texte: 'L’eau reste, et elle coule… C’est ça !', emotion: { nom: 'enthousiasme', force: 2, nuance: 'comprend tout à coup' }, cle: 'NR5' },
+      { t: 'dit', qui: 'augustin', texte: 'Alors on partage les poutres.', emotion: { nom: 'joie', force: 1, nuance: 'apaisé' }, cle: 'NR6' },
       { t: 'temps', montre: 'les deux familles construisent ensemble un pont pour les piétons et un barrage bas, avec sa passe' },
-      { t: 'dit', qui: 'augustin', texte: 'Ce pont est solide parce que nous l’avons construit ensemble.', parceQue: true },
+      { t: 'dit', qui: 'augustin', texte: 'Ce pont est solide parce que nous l’avons construit ensemble.', emotion: { nom: 'fierte', force: 2 }, parceQue: true },
       {
         t: 'effets',
         effets: [
@@ -385,8 +386,8 @@ const RECONCILIATIONS: Moment[] = [
     si: { tous: [nuitPassee, voie('augustin'), bilanVaut('riviere', 'abime')] },
     pas: [
       { t: 'temps', montre: 'la hutte des castors est sous l’eau ; Augustin arrive avec une planche sous le bras ; Brindille le tire doucement par la manche' },
-      { t: 'dit', qui: 'brindille', texte: 'Augustin… notre hutte est sous l’eau. Tu as des planches ?', cle: 'NR7' },
-      { t: 'dit', qui: 'augustin', texte: 'Hum. Prenez-les. Et cette fois, on la construit plus haut, votre hutte.', cle: 'NR8' },
+      { t: 'dit', qui: 'brindille', texte: 'Augustin… notre hutte est sous l’eau. Tu as des planches ?', emotion: { nom: 'gene', force: 2, nuance: 'timide, demande quand même' }, cle: 'NR7' },
+      { t: 'dit', qui: 'augustin', texte: 'Hum. Prenez-les. Et cette fois, on la construit plus haut, votre hutte.', emotion: { nom: 'tendresse', force: 1, nuance: 'bourru puis généreux' }, cle: 'NR8' },
       { t: 'effets', effets: [{ apprendre: 'germe.hutte-perchee' }, { evenement: 'germe.reconciliation', avec: { voie: 'augustin' } }] },
     ],
   },
@@ -400,8 +401,8 @@ const RECONCILIATIONS: Moment[] = [
     si: { tous: [nuitPassee, voie('firmin'), ici('augustin', 'riviere'), ici('lola', 'riviere')] },
     pas: [
       { t: 'temps', montre: 'Lola dort sur le barrage, roulée en boule ; Augustin et Firmin, trempés, regardent le lac' },
-      { t: 'dit', qui: 'firmin', texte: 'Tu es venu, cette nuit. Merci, Augustin.', cle: 'NR9' },
-      { t: 'dit', qui: 'augustin', texte: 'Et si on mettait un moulin à vent, là-haut sur la colline ? Pour nous deux.', cle: 'NR10' },
+      { t: 'dit', qui: 'firmin', texte: 'Tu es venu, cette nuit. Merci, Augustin.', emotion: { nom: 'tendresse', force: 2, nuance: 'ému' }, cle: 'NR9' },
+      { t: 'dit', qui: 'augustin', texte: 'Et si on mettait un moulin à vent, là-haut sur la colline ? Pour nous deux.', emotion: { nom: 'enthousiasme', force: 1, nuance: 'propose doucement' }, cle: 'NR10' },
       { t: 'effets', effets: [{ apprendre: 'germe.moulin-a-vent' }, { evenement: 'germe.reconciliation', avec: { voie: 'firmin' } }] },
     ],
   },
@@ -477,8 +478,8 @@ export const MOMENTS_TEMPETE: Moment[] = [
       { t: 'temps', montre: 'sur la porte, un mot des loirs : ils dorment, ils ne viendront pas' },
       { t: 'a-ecrire', quoi: 'nuit de tempête : les petits mots d’appel (un par poste) et le mot de chaque aide, qui dit ce qu’il sait faire et ce qu’il ne sait pas faire (P1/P3/P5)' },
       // À relire en jeu (TM).
-      { t: 'dit', qui: 'barnabe', texte: 'Hmpf. Je ne peux pas bouger avec ce plâtre. C’est toi le chef, cette nuit.', cle: 'N1' },
-      { t: 'dit', qui: 'plume', texte: 'Qui va où ? Je lis leurs mots, et je pose les portraits sur le plan.', consigne: true, cle: 'N2' },
+      { t: 'dit', qui: 'barnabe', texte: 'Hmpf. Je ne peux pas bouger avec ce plâtre. C’est toi le chef, cette nuit.', emotion: { nom: 'colere', force: 1, nuance: 'bougon, mais fait confiance' }, cle: 'N1' },
+      { t: 'dit', qui: 'plume', texte: 'Qui va où ? Je lis leurs mots, et je pose les portraits sur le plan.', emotion: { nom: 'determination', force: 2 }, consigne: true, cle: 'N2' },
       { t: 'effets', effets: [{ evenement: 'tempete.qg' }] },
     ],
   },
@@ -496,7 +497,7 @@ export const MOMENTS_TEMPETE: Moment[] = [
       ...(Object.keys(MONTRE_PIRE) as PosteDePlume[]).map((p) => ({ t: 'temps' as const, si: { vue: 'tempete.pire', vaut: p }, montre: MONTRE_PIRE[p] })),
       { t: 'temps', si: { vue: 'tempete.pire', vaut: 'aucun' }, montre: 'Margot entre par la fenêtre, trempée : partout, ça tient' },
       { t: 'a-ecrire', quoi: 'nuit de tempête : les nouvelles de Margot après chaque veille (un petit texte à lire, P1/P3/P5)' },
-      { t: 'dit', qui: 'plume', texte: 'Où est-ce que je vais, maintenant ?', consigne: true, cle: 'N3' },
+      { t: 'dit', qui: 'plume', texte: 'Où est-ce que je vais, maintenant ?', emotion: { nom: 'determination', force: 1 }, consigne: true, cle: 'N3' },
       {
         t: 'choix',
         options: (Object.keys(POSTES_DE_PLUME) as PosteDePlume[]).map((p) => ({
@@ -517,7 +518,7 @@ export const MOMENTS_TEMPETE: Moment[] = [
     si: { tous: [enCours, { fait: 'tempete.veilles', min: 3 }] },
     pas: [
       { t: 'temps', montre: 'le vent faiblit ; Margot s’ébroue près du poêle ; Barnabé s’est endormi dans son fauteuil' },
-      { t: 'dit', qui: 'margot', texte: 'On ne peut plus rien faire cette nuit. On verra demain matin !', cle: 'N4' },
+      { t: 'dit', qui: 'margot', texte: 'On ne peut plus rien faire cette nuit. On verra demain matin !', emotion: { nom: 'tristesse', force: 1, nuance: 'résignée, rassurante' }, cle: 'N4' },
       { t: 'effets', effets: [{ dormir: true }] },
     ],
   },
@@ -555,11 +556,11 @@ export const MOMENTS_TEMPETE: Moment[] = [
     ],
   },
   ...SCENES.flatMap((s) =>
-    (['protege', 'abime'] as const).map((v) => scene(`matin.${s.poste}.${v}`, s.lieu, bilanVaut(s.poste, v), s.qui, s[v], s.poste, v)),
+    (['protege', 'abime'] as const).map((v) => scene(`matin.${s.poste}.${v}`, s.lieu, bilanVaut(s.poste, v), s.qui, s[v], s.ressenti[v], s.poste, v)),
   ),
   ...SCENES_RIVIERE.flatMap((s) =>
     (['protege', 'abime'] as const).map((v) =>
-      scene(`matin.riviere.${s.id}.${v}`, 'riviere.hutte', { tous: [s.si, bilanVaut('riviere', v)] }, 'firmin', s[v], 'riviere', v),
+      scene(`matin.riviere.${s.id}.${v}`, 'riviere.hutte', { tous: [s.si, bilanVaut('riviere', v)] }, 'firmin', s[v], s.ressenti[v], 'riviere', v),
     ),
   ),
   ...RECONCILIATIONS,

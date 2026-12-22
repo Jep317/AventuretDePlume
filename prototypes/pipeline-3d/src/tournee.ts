@@ -23,27 +23,34 @@
 // les habitants de la tournée ne sont pas encore là (lots F, G).
 // « Le choix du soir » : le moteur va jusqu'au choix de la fin du prologue (à la poste) ; les deux options sont dans
 // l'image (la porte pour se promener, la fenêtre et sa lune pour aller dormir).
-import { Box3, BoxGeometry, Color, DirectionalLight, Euler, Quaternion, Fog, Group, Matrix4, Mesh, MeshStandardMaterial, CircleGeometry, Raycaster, Vector2, Vector3, type Object3D } from 'three'
+import { cacherBoutons, montrerBoutons } from './boutons'
+import { Box3, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, Euler, Fog, Group, Matrix4, Mesh, MeshStandardMaterial, CircleGeometry, Quaternion, Raycaster, SphereGeometry, Vector2, Vector3, type Object3D, type SkinnedMesh } from 'three'
 import { begin, leave, listActions, play, step, waiting, type Attente } from '../../../src/adventure/noyau/actions'
 import { evalCondition, indexOf } from '../../../src/adventure/noyau/etat'
 import { casesOf, issueAt, type Geste } from '../../../src/adventure/noyau/gestes'
 import { textToShow } from '../../../src/adventure/noyau/textes'
 import { QUI_CASE, type Action, type Etat, type Issue, type Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
-import { ARRIVEES_PROLOGUE } from '../../../src/adventure/histoire/prologue'
-import { LETTRES } from '../../../src/adventure/histoire/monde'
+import { ARRIVEES_PROLOGUE, RELANCES_PROLOGUE, type Relance } from '../../../src/adventure/histoire/prologue'
+import { ELEMENTS, LETTRES } from '../../../src/adventure/histoire/monde'
 import { HISTOIRE as H, jumpTo, jumpToMoment, openSession, type Seance } from '../../../src/adventure/ecran/partie'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
 import { ecrire } from './ecriteaux'
-import { ajouter as ajouterDecor, animer as animerDecor, lever, lire as lireDecor, placer as placerDecor, sorties as sortiesDecor, type Decor as DecorDecl, type Pose } from './decor'
-import { arrivee, depart, jalonner, lireLieu, Navigation, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
+import { Lecture } from './lire'
+import { ajouter as ajouterDecor, animer as animerDecor, cachables as cachablesDecor, lever, lire as lireDecor, placer as placerDecor, sorties as sortiesDecor, type Decor as DecorDecl, type Pose } from './decor'
+import { solidesSous } from './solides'
+import { arrivee, contourner, depart, jalonner, lireLieu, Navigation, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { octets, rendu } from './rendu'
+import { detailsDuSol } from './sol-village'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
-import { Sautiller, VIF, Vivant, vivre } from './vie'
+import { Sautiller, tourner, VIF, Vivant, vivre } from './vie'
+import { monterVie, type VieDuVillage } from './place-vie'
 import { Masque } from './masque'
+import { farcesOuvertes, lireFarces, monterFarces, UTILES, type Farces } from './farces'
+import { ANIMS_PORT } from './port-farces'
 import { Voix } from './voix'
 import { PassageMargot } from './passage-margot'
 import { remplirSacoche } from './sacoche'
@@ -51,6 +58,7 @@ import './page.css'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
 import './tri.css'
 import './arrivee.css'
+import './gestes-pont.css'
 
 // Les habitants de la tournée (lots F et G) : ceux qui sont fabriqués entrent dans la page.
 const GLB = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien}.glb', '../modele/barnabe/{barnabe,platre}.glb', '../modele/plume/{plume,sacoche,casquette}.glb', '../modele/margot/margot.glb', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre}.glb', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -91,6 +99,7 @@ const CIBLES: Record<string, string[]> = {
   caisses: ['caisses'],
   'filet-de-peche': ['filet'],
   bureau: ['perso:barnabe'],
+  'tiroir-du-casier': ['tiroir'],
   'banc-du-capitaine': ['perso:capitaine'],
   rosalie: ['perso:rosalie'],
 }
@@ -139,7 +148,9 @@ const margot = new PassageMargot(TM.persos.get('margot')!)
 
 // ─── Les décors : montés la première fois qu'on y va, gardés ensuite ─────────────────────────────
 interface Gens { b: Personnage; vie: Vivant }
-interface Decor { groupe: Group; interieur: boolean; objet(nom: string): ObjetLieu | undefined; poses: Pose[]; gens: Map<string, Gens>; T: Tableau }
+interface Decor { groupe: Group; interieur: boolean; objet(nom: string): ObjetLieu | undefined; poses: Pose[]; gens: Map<string, Gens>; T: Tableau; vie: VieDuVillage
+  /** Les farces du lieu, déclarées dans son fichier de décor (« farces » : src/farces.ts) ; vide s'il n'en a pas. */
+  farces: Farces }
 const decors = new Map<string, Decor>()
 // Un seul village (lot H, scene/village.json) : depuis la place on voit la vraie rue de Mirabou (son virage vers la
 // gare, l'aire de jeux), et depuis la rue la place. Le lieu où l'on est reste à l'origine (ses vues, ses chemins, la
@@ -159,6 +170,8 @@ const parNom = (T: Tableau, poses: Pose[]) => (nom: string): ObjetLieu | undefin
   const o = T.meubles.get(nom) ?? T.objets.get(nom) ?? poses.find((p) => p.d.objet === nom)?.o
   return o && { racine: o.racine, zones: o.fiche.zones, places: o.fiche.places }
 }
+/** Les farces d'un lieu (lot F0) : celles que déclare son fichier de décor, montées dans son groupe (et celles propres au port, lot F1). */
+const farcesDe = (T: Tableau, g: Group, fichier: unknown) => monterFarces((id) => T.meubles.get(id) ?? T.objets.get(id), g, lireFarces(fichier), { anims: ANIMS_PORT })
 /** Les habitants du lieu (ceux qui sont fabriqués), à leur place. */
 const habitants = (cle: string) => (HABITANTS[cle] ?? []).filter((h) => fabrique(h.id)).map((h) => ({ ...h, modele: h.id }))
 /** Ce que chacun fait de lui-même, de temps en temps (vie.ts) : Milo ne tient pas en place, Hector est posé. */
@@ -175,6 +188,10 @@ function gensDe(T: Tableau): Map<string, Gens> {
   for (const [id, b] of T.persos) {
     if (id === 'plume') continue
     g.set(id, { b, vie: new Vivant(b, { graine: graine++, repertoire: id === 'barnabe' || id === 'capitaine' ? [{ nom: 'hausser', poids: 0.4 }, { nom: 'etirer', poids: 0.35 }] : REPERTOIRES[id], calme: id === 'milo' ? 4 : 9 }) })
+    // Les habitants d'un lieu voisin, vus de loin, ne vivent pas (seul le lieu où l'on est s'anime) : leur queue est
+    // rangée une fois, à leur place (sonde des traversées, 22/12 : Mila et Lucien entraient dans leur maison).
+    b.racine.updateMatrixWorld(true)
+    b.pendre()
   }
   return g
 }
@@ -201,7 +218,21 @@ async function monterDecor(cle: string): Promise<Decor> {
     mot.visible = false
     mot.castShadow = true
     g.add(mot)
-    return { groupe: g, interieur: true, objet: (n) => (n === 'mot' ? { racine: mot } : parNom(T, poses)(n)), poses, gens: gensDe(T), T }
+    // Le tiroir du socle du casier de tri, où Barnabé range sa vieille casquette (fin du prologue) : Plume l'ouvre (lui
+    // est plâtré, et le bureau est derrière son fauteuil, caché). Il sort quand elle l'ouvre.
+    const bois = new MeshStandardMaterial({ color: '#7A4E2C', roughness: 0.85 })
+    tiroir = new Group()
+    tiroir.name = 'tiroir'
+    const facade = new Mesh(new BoxGeometry(0.2, 0.09, 0.016), bois)
+    facade.position.z = 0.116
+    const caisse = new Mesh(new BoxGeometry(0.18, 0.07, 0.18), new MeshStandardMaterial({ color: '#9A6A40', roughness: 0.9 }))
+    caisse.position.z = 0.02
+    const bouton = new Mesh(new SphereGeometry(0.013, 10, 8), new MeshStandardMaterial({ color: '#D8B25A', roughness: 0.4, metalness: 0.5 }))
+    bouton.position.z = 0.13
+    for (const m of [facade, caisse, bouton]) { m.castShadow = true; tiroir.add(m) }
+    tiroir.position.set(0, 0.2, 0)
+    T.meubles.get('casier')!.racine.add(tiroir)
+    return { groupe: g, interieur: true, objet: (n) => (n === 'mot' ? { racine: mot } : n === 'tiroir' ? { racine: tiroir! } : parNom(T, poses)(n)), poses, gens: gensDe(T), T, vie: monterVie(poses), farces: farcesDe(T, g, fichierDecor('poste')) }
   }
   if (cle === 'quai') {
     // Le quai (scene/quai.json, sans la lettre ni Plume) et son décor (lot A), sans l'ouverture en mer.
@@ -213,7 +244,7 @@ async function monterDecor(cle: string): Promise<Decor> {
     const poses = placerDecor(T, DECOR)
     await R.habiller(T, (c) => PNG['../modele/' + c])
     ranger(T, g)
-    return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T }
+    return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T, vie: monterVie(poses), farces: farcesDe(T, g, fichierDecor('quai')) }
   }
   // Un lieu dehors décrit par son fichier de décor (la place, la rue : lot H) ; la boulangerie a aussi son tableau (lot I).
   const base = cle === 'boulangerie' ? ((await import('../scene/boulangerie.json')).default as unknown as DefTableau) : { nom: cle, meubles: [], objets: [], personnages: [], jeu: 0.002 }
@@ -225,7 +256,21 @@ async function monterDecor(cle: string): Promise<Decor> {
   // Les noms des boîtes, les enseignes, les bras du poteau (fiches).
   ecrire(R.renderer, (id) => T.meubles.get(id))
   ranger(T, g)
-  return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T }
+  const sol = detailsDuSol(cle)            // touffes, fleurettes, cailloux (charte des matières, lot V)
+  if (sol) g.add(sol)
+  // La lettre du rebord se voit mieux (retour de Jérémie le 21/12 : introuvable de la place) : plus grande, et son coin
+  // se soulève au vent de temps en temps (rien ne la désigne : ni lueur, ni doigt).
+  const rebord = cle === 'boulangerie' ? parNom(T, poses)('lettre')?.racine : undefined
+  if (rebord) { rebord.scale.multiplyScalar(2.2); auVent = { o: rebord, rx: rebord.rotation.x, rz: rebord.rotation.z } }
+  return { groupe: g, interieur: false, objet: parNom(T, poses), poses, gens: gensDe(T), T, vie: monterVie(poses), farces: farcesDe(T, g, fichierDecor(cle)) }
+}
+/** La lettre du rebord de la boulangerie, qui frémit au vent (un coup de vent toutes les quelques secondes). */
+let auVent: { o: Object3D; rx: number; rz: number } | null = null
+function venter(t: number): void {
+  if (!auVent) return
+  const rafale = Math.max(0, Math.sin(t * 0.9)) ** 6
+  auVent.o.rotation.x = auVent.rx - rafale * (0.35 + 0.12 * Math.sin(t * 17))
+  auVent.o.rotation.z = auVent.rz + rafale * 0.08 * Math.sin(t * 11)
 }
 async function decorDe(lieu: string): Promise<Decor> {
   const cle = cleDe(lieu)
@@ -276,10 +321,27 @@ const voix = new Voix({
 let trajet: { s: Sautiller; t: number; tenir: () => void } | null = null
 let lacet = 0
 const tete = (b: Personnage) => b.versMonde(b.position('head'))
-const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: new Sautiller(points, VIF, 0.03), t: 0, tenir } })
+// Plume contourne ce qui est solide dans les lieux visibles (navigation.ts, contourner : règle des traversées du 22/12).
+const solidesDe = new WeakMap<Decor, ReturnType<typeof solidesSous>>()
+const obstacles = () => [...decors.values()].filter((x) => x.groupe.visible).flatMap((x) => {
+  let l = solidesDe.get(x)
+  if (!l) solidesDe.set(x, (l = solidesSous([...x.T.meubles.values()].map((o) => o.racine))))
+  return l
+})
+const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: new Sautiller(contourner(points, obstacles()), VIF, 0.03), t: 0, tenir } })
 function poserPlume(p: Vector3, l: number): void {
   plume.racine.position.copy(p)
   lacet = l
+  versLacet = null
+}
+/** Dans la poste, Plume se réjouit tournée vers nous : de profil, son aile droite entre dans le casier de tri
+ *  (outils/trajets.ts, 21/12 ; comme src/tri.ts, feter). Ailleurs, elle reste comme elle est. */
+let versLacet: number | null = null
+async function feter(nom: string, poids = 1): Promise<void> {
+  if (ici.lieu !== 'village.poste') { await viePlume.jouer(nom, poids); return }
+  versLacet = -0.1          // comme tri.ts (FACE)
+  await attendre(0.3)
+  await viePlume.jouer(nom, poids)
 }
 
 // ─── Le moteur ───────────────────────────────────────────────────────────────
@@ -383,7 +445,17 @@ function aDonnerIci(): string[] {
 function attendreToucher(): Promise<Touchable> {
   montrerTout()
   pret = true
-  return new Promise((r) => (touche = r))
+  const p = new Promise<Touchable>((r) => (touche = r))
+  // Un vrai choix (le choix du soir) : des boutons écrits, le texte des fiches (règle de Jérémie, 22/12). Toucher la porte
+  // ou la lune dans l'image vaut toujours le même choix.
+  const w = waiting(H, etat, seance.ctx)
+  // (La fin de la tournée a ses propres boutons, avec la question écrite : boutonsDuChoix.)
+  if (w?.pas.t === 'choix' && !CHOIX_EN_BOUTONS.has(w.moment.id)) {
+    const vers = (id: string) => ici.touchables.find((t) => t.vers === `option:${id}`) ?? ({ vers: `option:${id}` } as Touchable)
+    void montrerBoutons(w.pas.options.filter((o) => w.reponses.includes(o.id)).map((o) => ({ id: o.id, texte: o.bouton }))).then((id) => { if (id) touche?.(vers(id)) })
+    void p.finally(cacherBoutons)
+  }
+  return p
 }
 let ouvertsVus: string[] = []
 function montrerTout(): void {
@@ -395,8 +467,9 @@ function montrerTout(): void {
   if (choisie && !donner.includes(choisie)) choisie = null
   if (!choisie && donner.length === 1) choisie = donner[0]
   sacoche()
-  const o = ouverts()
+  const o = boitesALire(ouverts())
   ouvertsVus = [...o.vers]
+  boutonsDuChoix(w)
   // Une sortie des fiches que le lieu ne montre pas encore : dite au journal (et au robot), pas inventée.
   // (Dormir est toujours permis, mais ne se montre que là où il y a un lit : l'auberge.)
   const manque = [...o.vers].filter((v) => v !== 'dormir' && !v.includes(':') && !ici0.touchables.some((t) => t.vers === v))
@@ -408,6 +481,54 @@ function montrerTout(): void {
   else voirTout()
   $('#longer-g').hidden = $('#longer-d').hidden = presX === null
 }
+
+// ─── Lire de près le nom d'une boîte (geste commun lire.ts) ─────────────────────────────────────────────────
+// Jérémie (21/12) : dans la rue, on doit pouvoir lire les noms des boîtes. Toucher une boîte, c'est d'abord la lire :
+// la caméra s'approche de son nom, le nom s'écrit aussi en grand ; « ◀ Revenir », ou, une lettre choisie dans la
+// sacoche, « Glisser la lettre » dans CETTE boîte (le moteur juge la case). Toutes les boîtes se lisent de la même
+// façon, avec ou sans lettre : rien ne désigne la bonne. La voix ne lit pas le nom (c'est à l'enfant de le lire).
+const CASES = ELEMENTS.find((e) => e.id === 'boites-aux-lettres')?.cases ?? []
+const STYLE_BOITE = { matiere: 'papier', ecriture: 'imprimerie' } as const
+/** Pour chaque case, ce qu'il faut toucher pour y glisser la lettre choisie (les gestes des fiches). */
+const livrer = new Map<string, Touchable>()
+function boitesALire(o: { vers: Set<string>; plus: Touchable[] }): { vers: Set<string>; plus: Touchable[] } {
+  livrer.clear()
+  const plus = o.plus.filter((t) => !(t.vers.startsWith('case:') && livrer.set(faires.get(t.vers)!.case!, t)))
+  const vers = new Set([...o.vers].filter((v) => !v.startsWith('case:')))
+  for (const c of CASES) {
+    if (!decor?.T.meubles.get(`boite.${c.id}`)) continue
+    plus.push({ vers: `lire:${c.id}`, objets: [`boite.${c.id}`] })
+    vers.add(`lire:${c.id}`)
+  }
+  return { vers, plus }
+}
+const lecture = new Lecture(cam, { boite: $('#lecture-pres'), texte: $('#ecrit') })
+let lue: string | null = null
+let finLecture: ((t: Touchable | null) => void) | null = null
+/** Lit la boîte de près ; rend ce qu'il faut jouer ensuite (la lettre glissée dans cette case) ou null (revenir). */
+async function lireBoite(n: number, c: string): Promise<Touchable | null> {
+  const texte = CASES.find((x) => x.id === c)?.etiquette ?? ''
+  noter(`lit de près la boîte « ${c} »`)
+  lue = c
+  $('#ecrit').hidden = !texte
+  await lecture.approcher(decor!.T.meubles.get(`boite.${c}`)!, 'nom', texte, STYLE_BOITE)
+  encore(n)
+  majGlisser()
+  const t = await new Promise<Touchable | null>((r) => (finLecture = r))
+  lue = null
+  $('#boite-glisser').hidden = true
+  await lecture.revenir()
+  encore(n)
+  return t
+}
+/** « Glisser la lettre » : seulement quand une lettre choisie peut être donnée ici (dans n'importe quelle boîte). */
+function majGlisser(): void {
+  const t = lue && choisie ? (boitesALire(ouverts()), livrer.get(lue)) : undefined
+  $('#boite-glisser').hidden = !t
+}
+const finir = (t: Touchable | null) => { const f = finLecture; finLecture = null; f?.(t) }
+$('#boite-revenir').onclick = () => finir(null)
+$('#boite-glisser').onclick = () => { if (lue) { boitesALire(ouverts()); const t = livrer.get(lue); if (t) finir(t) } }
 
 // ─── Voir de près en longeant le lieu (la rue : lire les noms des boîtes aux lettres) ──────────────────────────
 let presX: number | null = null
@@ -429,6 +550,7 @@ function sacoche(): void {
     choisie = choisie === l ? null : l
     if (pret) montrerTout()
     else sacoche()
+    if (lue) majGlisser()
   })
 }
 
@@ -466,11 +588,13 @@ function voirTout(): void {
   const bas = canvas.getBoundingClientRect().bottom - $('#barre').offsetHeight - 12
   // La sacoche (à droite, en haut) cache ce qui est derrière elle.
   const sac = $('#sacoche').hidden ? null : $('#sacoche').getBoundingClientRect()
-  const dedans = () => nav.ouverts.every((t) => { const o = nav.ecran(t.vers, R.camera, canvas); return o && o.y < bas && o.x > 16 && o.x < innerWidth - 16 && !(sac && o.x > sac.left - 12 && o.y < sac.bottom + 12) })
+  // Les boîtes à lire (toujours touchables dans la rue) ne forcent pas le cadre : on les trouve en se promenant.
+  const aVoir = nav.ouverts.filter((t) => !t.vers.startsWith('lire:'))
+  const dedans = () => aVoir.every((t) => { const o = nav.ecran(t.vers, R.camera, canvas); return o && o.y < bas && o.x > 16 && o.x < innerWidth - 16 && !(sac && o.x > sac.left - 12 && o.y < sac.bottom + 12) })
   if (dedans()) return
   // Reculer d'abord ; si cela ne suffit pas (un téléphone debout sur une place très large), viser aussi le milieu de
   // ce qui se touche (Plume peut alors sortir du cadre : c'est le chemin qu'il faut voir).
-  const pts = nav.ouverts.map((t) => nav.milieu(t.vers)!).filter(Boolean)
+  const pts = aVoir.map((t) => nav.milieu(t.vers)!).filter(Boolean)
   const mil = pts.reduce((a, b) => a.add(b), new Vector3()).divideScalar(Math.max(1, pts.length)).setY(c0.y)
   let vue: number[] | null = null
   // Le moins de recul possible : à chaque recul, on essaie aussi en visant le milieu de ce qui se touche (sur un
@@ -527,8 +651,9 @@ async function arriver(n: number, lieu: string, depuis: string | null): Promise<
   await entree
   encore(n)
   poserPlume(fin, decl.plume[2])
-  // Ce qui gêne la caméra (une maison du voisin, un mur) se cache tant qu'il est devant (src/masque.ts).
-  masque.preparer([...decors.values()].filter((x) => x.groupe.visible && !x.interieur).map((x) => x.groupe), (o) => [...decors.values()].some((x) => [...x.T.persos.values()].some((p) => p.racine === o)))
+  // Seul ce que les fichiers de décor désignent (`"cache": true` : les maisons d'en face dans la rue) s'efface quand
+  // il est devant la caméra (src/masque.ts) ; tout le reste reste toujours visible (Jérémie, 21/12 : au cas par cas).
+  masque.preparer([...decors.values()].filter((x) => x.groupe.visible && !x.interieur).flatMap((x) => cachablesDecor(x.poses)))
   noter(`→ ${lieu} (jour ${etat.jour}, ${etat.moment})`)
 }
 
@@ -547,6 +672,33 @@ async function partir(n: number, t: Touchable): Promise<void> {
   trajet = null
   void s
   nav.cacher()
+}
+
+/** Les choix dits par des boutons écrits, pas dans l'image (la fin de la tournée : Jérémie, 21/12). Les options
+ *  viennent du moteur ; un bouton touché vaut un toucher « option:<id> ». */
+const CHOIX_EN_BOUTONS = new Set(['tournee-finie'])
+function boutonsDuChoix(w: ReturnType<typeof waiting>): void {
+  const el = $('#fin-tournee')
+  const choix = w?.pas.t === 'choix' && CHOIX_EN_BOUTONS.has(w.moment.id) ? w.pas : null
+  el.hidden = !choix
+  if (!choix || !w) return el.replaceChildren()
+  // La question reste écrite au-dessus des boutons (la bulle s'efface après la réplique).
+  const question = document.createElement('p')
+  question.textContent = 'Ta tournée est finie ?'
+  el.replaceChildren(question, ...choix.options.filter((op) => w.reponses.includes(op.id)).map((op) => {
+    const b = document.createElement('button')
+    b.textContent = op.bouton
+    b.dataset.option = op.id
+    b.onclick = () => {
+      if (!touche) return
+      const f = touche
+      touche = null
+      pret = false
+      el.hidden = true
+      f({ vers: 'option:' + op.id })
+    }
+    return b
+  }))
 }
 
 // ─── Dire, montrer ───────────────────────────────────────────────────────────
@@ -599,6 +751,29 @@ async function allerVers(n: number, t: Touchable, recul = 0.45): Promise<void> {
   encore(n)
   tourne()
 }
+/**
+ * Une boîte aux lettres : Plume se met DEVANT elle (du côté de son nom, sur la normale de l'étiquette « nom »), en
+ * passant par la rue : elle s'écarte d'abord de la boîte où elle est, puis revient devant la suivante ; elle ne
+ * traverse jamais les boîtes (Jérémie, 21/12 : « elle pourrait juste être devant »).
+ */
+async function allerDevantBoite(n: number, t: Touchable): Promise<void> {
+  const o = decor!.T.meubles.get(t.objets![0])
+  const e = o?.fiche.etiquettes?.find((x) => x.nom === 'nom')
+  if (!o || !e) return allerVers(n, t, 0.55)
+  o.racine.updateMatrixWorld(true)
+  const c = new Box3().setFromObject(o.racine).getCenter(new Vector3()).setY(0)
+  const nrm = new Vector3(...e.normale).transformDirection(o.racine.matrixWorld).setY(0)
+  if (nrm.lengthSq() < 1e-4) return allerVers(n, t, 0.55)
+  nrm.normalize()
+  const but = c.clone().addScaledVector(nrm, 0.5)
+  const depart0 = plume.racine.position.clone().setY(0)
+  if (depart0.distanceTo(but) < 0.1) return
+  // S'écarter dans la rue (à 0,9 m de la rangée des boîtes), longer, puis venir devant.
+  const ecart = (p: Vector3) => { const d = p.clone().sub(c).dot(nrm); return p.clone().addScaledVector(nrm, Math.max(0, 0.9 - d)) }
+  await sautiller(jalonner([depart0, ecart(depart0), ecart(but), but], 0.45))
+  encore(n)
+  lacet = Math.atan2(-nrm.x, -nrm.z)
+}
 /** Un petit vol (le tilleul) : Plume monte jusqu'à `haut` (m), bat des ailes, redescend. */
 let vol: { t: number; duree: number; haut: number; tenir: () => void; enHaut?: () => void } | null = null
 const voler = (haut: number, duree = 2.4, enHaut?: () => void) => new Promise<void>((tenir) => { vol = { t: 0, duree, haut, tenir, enHaut }; void viePlume.jouer('battre') })
@@ -626,6 +801,23 @@ const humeurs = new Map<string, Record<string, number>>()
 /** Ce que montre un pas « temps » : quelques mises en scène connues, sinon un court temps. */
 async function temps(n: number, m: Moment, montre: string): Promise<void> {
   noter(`(temps) ${montre}`)
+  if (m.id === 'des-cris-au-loin') {
+    if (montre.startsWith('Margot se pose')) {
+      // Elle arrive du côté du moulin, en volant, et se pose sur la margelle.
+      await margot.seposer([MARGELLE.clone().add(new Vector3(4.5, 2.2, 1.5)), MARGELLE.clone().add(new Vector3(1.6, 0.9, 0.6)), MARGELLE], 1.8)
+      encore(n)
+    } else {
+      // Des cris au loin, qu'on ne comprend pas : une bulle sans mots ; Plume tend l'oreille.
+      $('#bulle').hidden = false
+      $('#qui').textContent = 'Au loin : '
+      $('#dit').textContent = '« … ! … ! »'
+      void viePlume.jouer('sursauter')
+      await attendre(2.0)
+      encore(n)
+      bulle(null)
+    }
+    return
+  }
   if (m.id === 'fin-du-tri' && !montre.includes('repart')) {
     // Margot entre en volant par la porte ouverte ; elle reste en l'air (sa réplique vient ensuite).
     await margot.entrer()
@@ -643,17 +835,32 @@ async function temps(n: number, m: Moment, montre: string): Promise<void> {
     mot.visible = false
     return
   }
-  if (m.id === 'fin-du-prologue') {
-    // La casquette de facteur : Barnabé la sort du tiroir, Plume la porte.
-    void decor?.gens.get('barnabe')?.vie.jouer('montrerR')
-    await attendre(1.2)
+  if (m.id === 'fin-du-prologue' && montre.includes('souffle')) {
+    // Il la tourne dans ses mains et souffle la poussière.
+    const b = decor!.gens.get('barnabe')!
+    cq!.tourne = 1.6
+    await attendre(1.4)
     encore(n)
-    if (!casquette) {
-      const c = plume.porter(await Piece.lire(await res.glb('plume/casquette.glb'), (await res.fiche('plume/casquette.json')) as FichePiece))
-      casquette = c
-      c.material = new MeshStandardMaterial({ map: await R.image(PNG['../modele/plume/casquette.png']), roughness: 0.8 })
-      c.castShadow = true
-    }
+    poussiere(cq!.m.position)
+    cq!.tourne = 0
+    await attendre(1.2)
+    void b.vie.jouer('oui', 0.5)
+    return
+  }
+  if (m.id === 'fin-du-prologue' && montre.includes('tête')) {
+    // Plume s'approche et se penche ; il lui pose la casquette sur la tête ; elle la porte.
+    const b = decor!.gens.get('barnabe')!
+    await allerVers(n, { vers: '', objets: ['perso:barnabe'] }, 0.6)
+    viePlume.tenir('pencher', 0.55)
+    await attendre(0.6)
+    encore(n)
+    await capVers(surLaTete, 1.1, 0.12, tourTete)
+    encore(n)
+    await porterCasquette()
+    b.vie.tenir('montrerR', 0)
+    b.vie.libre = true
+    viePlume.tenir('pencher', 0)
+    await attendre(0.4)
     void viePlume.jouer('joie')
     await attendre(1)
     return
@@ -661,12 +868,132 @@ async function temps(n: number, m: Moment, montre: string): Promise<void> {
   await attendre(1.2)
 }
 let casquette: Object3D | null = null
+let tiroir: Group | null = null
+/** La casquette tenue dans les mains (avant d'être sur la tête de Plume) : elle va d'un point à un autre, puis suit le
+ *  point où elle est arrivée (la main qui la tient). */
+let cq: { m: Mesh; de: Vector3; cible: () => Vector3; t: number; duree: number; arc: number; tourne: number; tenir?: () => void; qDe?: Quaternion; q?: () => Quaternion } | null = null
+let decalTete: Vector3 | null = null
+async function casquetteLibre(): Promise<Mesh> {
+  const piece = await Piece.lire(await res.glb('plume/casquette.glb'), (await res.fiche('plume/casquette.json')) as FichePiece)
+  let peau: SkinnedMesh | undefined
+  piece.scene.traverse((o) => { if ((o as SkinnedMesh).isSkinnedMesh) peau = o as SkinnedMesh })
+  // La page reçoit des modèles allégés (quantifiés : outils/alleger.ts) : les sommets en flottants, puis à leur place.
+  const geo = new BufferGeometry()
+  for (const nom of ['position', 'normal', 'uv']) {
+    const a = peau!.geometry.getAttribute(nom)
+    if (!a) continue
+    const f = new Float32Array(a.count * a.itemSize)
+    for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) f[i * a.itemSize + k] = a.getComponent(i, k)
+    geo.setAttribute(nom, new BufferAttribute(f, a.itemSize))
+  }
+  if (peau!.geometry.index) geo.setIndex(peau!.geometry.index.clone())
+  piece.scene.updateMatrixWorld(true)
+  // (allégée, la mise à l'échelle des sommets passe dans l'os qui les porte : on la reprend de lui, au repos)
+  const i = peau!.geometry.getAttribute('skinIndex')?.getX(0) ?? 0
+  const sk = peau!.skeleton
+  geo.applyMatrix4(new Matrix4().multiplyMatrices(sk.bones[i].matrixWorld, sk.boneInverses[i]).multiply(peau!.bindMatrix))
+  geo.computeBoundingBox()
+  // Où elle se tient sur la tête de Plume (au repos, depuis l'os de la tête) : là où on la posera.
+  decalTete = geo.boundingBox!.getCenter(new Vector3()).sub(new Vector3(...(piece.fiche as unknown as { os: { head: { tete: [number, number, number] } } }).os.head.tete))
+  geo.center()
+  const m = new Mesh(geo, new MeshStandardMaterial({ map: await R.image(PNG['../modele/plume/casquette.png']), roughness: 0.8 }))
+  m.castShadow = true
+  m.scale.setScalar(plume.racine.getWorldScale(new Vector3()).x)
+  return m
+}
+const surLaTete = () => plume.versMonde(decalTete!.clone().applyQuaternion(plume.tour('head')).add(plume.position('head')))
+const tourTete = () => plume.racine.quaternion.clone().multiply(plume.tour('head'))
+const dansLaMain = (b: Personnage) => () => b.versMonde(b.paume('R').centre)
+/** La casquette va vers un point (qui peut bouger), en `duree` secondes, en montant de `arc` en route ; elle le suit ensuite. */
+function capVers(cible: () => Vector3, duree: number, arc = 0, q?: () => Quaternion): Promise<void> {
+  return new Promise((tenir) => Object.assign(cq!, { de: cq!.m.position.clone(), cible, t: 0, duree, arc, tenir, qDe: cq!.m.quaternion.clone(), q }))
+}
+/** La casquette en vol ou tenue, à chaque image. */
+function imageCasquette(dt: number): void {
+  tiroirK += Math.sign(tiroirOuvert - tiroirK) * Math.min(Math.abs(tiroirOuvert - tiroirK), dt / 0.4)
+  if (tiroir) tiroir.position.z = 0.13 * tiroirK
+  for (const x of nuages) { x.t += dt; x.m.position.addScaledVector(x.v, dt); x.m.scale.setScalar(1 + x.t * 2); (x.m.material as MeshStandardMaterial).opacity = Math.max(0, 0.8 * (1 - x.t / 1.2)) }
+  for (const x of nuages.filter((y) => y.t > 1.2)) x.m.removeFromParent()
+  nuages.splice(0, nuages.length, ...nuages.filter((y) => y.t <= 1.2))
+  if (!cq) return
+  cq.t += dt
+  const u = Math.min(1, cq.t / cq.duree), s = u * u * (3 - 2 * u)
+  cq.m.position.lerpVectors(cq.de, cq.cible(), s)
+  cq.m.position.y += cq.arc * Math.sin(Math.PI * u)
+  if (cq.q && cq.qDe) cq.m.quaternion.slerpQuaternions(cq.qDe, cq.q(), s)
+  if (cq.tourne) cq.m.rotateY(cq.tourne * dt)
+  if (u >= 1 && cq.tenir) { const f = cq.tenir; cq.tenir = undefined; f() }
+}
+async function porterCasquette(): Promise<void> {
+  if (cq) { cq.m.removeFromParent(); cq = null }
+  if (casquette) return
+  const c = plume.porter(await Piece.lire(await res.glb('plume/casquette.glb'), (await res.fiche('plume/casquette.json')) as FichePiece))
+  casquette = c
+  c.material = new MeshStandardMaterial({ map: await R.image(PNG['../modele/plume/casquette.png']), roughness: 0.8 })
+  c.castShadow = true
+}
+/** Un petit nuage de poussière (elle a dormi longtemps dans le tiroir). */
+const nuages: { m: Mesh; v: Vector3; t: number }[] = []
+function poussiere(p: Vector3): void {
+  for (let i = 0; i < 9; i++) {
+    const m = new Mesh(new SphereGeometry(0.018 + 0.01 * Math.random(), 8, 6), new MeshStandardMaterial({ color: '#D9CBB0', transparent: true, opacity: 0.8, roughness: 1 }))
+    m.position.copy(p)
+    const a = Math.random() * Math.PI * 2
+    nuages.push({ m, v: new Vector3(Math.cos(a) * 0.18, 0.08 + Math.random() * 0.12, Math.sin(a) * 0.18), t: 0 })
+    R.monde.add(m)
+  }
+}
+/** Le tiroir touché : Plume l'ouvre, en sort la casquette, l'apporte à Barnabé, qui la prend. */
+async function casquetteDuTiroir(n: number, t: Touchable): Promise<void> {
+  const b = decor!.gens.get('barnabe')!
+  b.vie.libre = false
+  // Plume se met de côté (à droite du tiroir, vue de la salle) : on voit le tiroir s'ouvrir et la casquette en sortir.
+  const avant = tiroir!.localToWorld(new Vector3(0, 0, 0.11))
+  // On s'approche du casier, de côté : le tiroir, Plume et Barnabé ensemble.
+  const c = tiroir!.localToWorld(new Vector3(-0.15, 0.15, 0.35)), oeil = tiroir!.localToWorld(new Vector3(-0.75, 0.8, 1.55))
+  void cam.aller([oeil.x, oeil.y, oeil.z, c.x, c.y, c.z], 1.0)
+  const but = tiroir!.localToWorld(new Vector3(0.3, 0, 0.2)).setY(0)
+  void t
+  await sautiller(jalonner([plume.racine.position.clone().setY(0), but], 0.36))
+  encore(n)
+  lacet = Math.atan2(avant.x - but.x, avant.z - but.z)
+  void viePlume.jouer('accroupir')
+  tiroirOuvert = 1
+  await attendre(0.6)
+  encore(n)
+  if (!cq) {
+    const m = await casquetteLibre()
+    R.monde.add(m)
+    cq = { m, de: new Vector3(), cible: () => tiroir!.localToWorld(new Vector3(0, 0.06, 0.02)), t: 1, duree: 1, arc: 0, tourne: 0 }
+  }
+  cq.m.quaternion.copy(plume.racine.quaternion)
+  cq.m.position.copy(cq.cible())
+  await capVers(dansLaMain(plume), 0.5, 0.05)
+  encore(n)
+  // Elle la lève pour la regarder : une casquette de facteur !
+  await capVers(() => plume.versMonde(plume.position('head')).add(new Vector3(0, 0.22, 0)), 0.6, 0.04)
+  encore(n)
+  await attendre(0.8)
+  encore(n)
+  await capVers(dansLaMain(plume), 0.4)
+  encore(n)
+  tiroirOuvert = 0
+  await allerVers(n, { vers: '', objets: ['perso:barnabe'] }, 0.9)
+  encore(n)
+  b.vie.tenir('montrerR', 0.55)
+  await attendre(0.5)
+  await capVers(dansLaMain(b.b), 0.7, 0.04)
+  encore(n)
+}
+let tiroirOuvert = 0, tiroirK = 0
 
 /** Ce qui se voit quand le moteur a répondu au geste (avant la suite du moment). */
 async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promise<void> {
   noter(`touché : ${t.vers} → le moteur répond « ${o.id} »${o.montre ? ` (${o.montre})` : ''}`)
+  if (f.moment === 'fin-du-prologue') return casquetteDuTiroir(n, t)
   // Plume va à ce qu'elle a touché.
-  await allerVers(n, t, f.case ? 0.55 : 0.5)
+  if (f.case) await allerDevantBoite(n, t)
+  else await allerVers(n, t, 0.5)
   // Le tilleul : Plume dit qu'elle s'envole, puis s'envole ; la lettre est prise en haut.
   const envol = f.moment === 'lettre-du-tilleul' && !o.aide
   if (envol && o.dit) await dire(n, o.dit.qui, o.dit.texte)
@@ -686,7 +1013,7 @@ async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promis
   prendreLettre(f.moment)
   if (o.dit && !envol) await dire(n, o.dit.qui, o.dit.texte)
   if (f.case) { const h = decor!.gens.get(f.case); if (h) void h.vie.jouer('joie') }
-  void viePlume.jouer('joie', 0.6)
+  void feter('joie', 0.6)
 }
 
 /** Le moment en cours, pas à pas, jusqu'à ce qu'il attende un geste ou un choix dans l'image (ou qu'il finisse). */
@@ -696,6 +1023,8 @@ async function derouler(n: number): Promise<void> {
     const w = waiting(H, etat, seance.ctx)
     if (!w || w.pas.t === 'choix' || w.pas.t === 'geste') return
     const p = w.pas
+    // La casquette se joue de près ; on revient au plan large pour « le pont est tombé » et le choix du soir.
+    if (p.t === 'dit' && w.moment.id === 'fin-du-prologue' && casquette && p.qui === 'barnabe' && p.texte.startsWith('Demain')) void cam.aller(ici.vue, 1.2)
     if (p.t === 'dit') await dire(n, p.qui, p.texte, !!p.consigne)
     else if (p.t === 'temps') await temps(n, w.moment, p.montre)
     else if (p.t === 'defi') {
@@ -719,14 +1048,58 @@ function aJouerSeul(): Action | null {
   return listActions(H, etat, seance.ctx).find((a) => a.type === 'jouer' && SEULS.has(a.moment)) ?? null
 }
 /** Ceux de la tournée (l'arrivée, la sacoche et le tri ont leurs pages). */
-const SEULS = new Set(['fin-du-tri', 'fin-du-prologue'])
+const SEULS = new Set(['fin-du-tri', 'tournee-finie', 'fin-du-prologue'])
 const ditsArrivee = new Set<string>()
-async function direArrivee(n: number): Promise<void> {
+/** Les relances (RELANCES_PROLOGUE) : le temps passé à pouvoir toucher pendant que leur condition tient, compté
+ *  chacune ; la première arrivée à son temps est dite (Margot passe au-dessus pour la sienne). */
+const attendues = new Map<string, number>()
+let reveil: ((x: Relance) => void) | null = null
+function guetterRelance(): Promise<Relance> {
+  reveil = null
+  return new Promise((r) => (reveil = r))
+}
+function compterRelances(dt: number): void {
+  if (!reveil || !pret) return
+  for (const r of RELANCES_PROLOGUE) {
+    // `#calme` (robots) : seulement les relances immédiates, pour qu'aucune ne tombe entre deux touches du robot.
+    if (r.apres > 0 && params.has('calme')) continue
+    if (ditsArrivee.has(r.dit.cle) || (r.lieux && !r.lieux.includes(etat.lieu)) || !evalCondition(H, etat, seance.ctx, r.si)) continue
+    const t = (attendues.get(r.dit.cle) ?? 0) + dt
+    attendues.set(r.dit.cle, t)
+    if (t >= r.apres) { ditsArrivee.add(r.dit.cle); const f = reveil; reveil = null; f(r); return }
+  }
+}
+async function direArrivee(n: number, revenir = false): Promise<void> {
   for (const a of ARRIVEES_PROLOGUE) {
     if (a.lieu !== etat.lieu || ditsArrivee.has(a.dit.cle) || !evalCondition(H, etat, seance.ctx, a.si)) continue
     ditsArrivee.add(a.dit.cle)
+    if (revenir) {
+      // Après un geste (une tâche du lieu finie) : une seule réplique, Plume revenue au milieu de l'image ; celles
+      // qui tiennent aussi sont tenues pour dites (pas deux répliques à la suite : V18a puis V20).
+      for (const b of ARRIVEES_PROLOGUE) if (b.lieu === etat.lieu && evalCondition(H, etat, seance.ctx, b.si)) ditsArrivee.add(b.dit.cle)
+      await revenirEnVue(n)
+    }
     await dire(n, a.dit.qui, a.dit.texte, true)
+    if (revenir) return
   }
+}
+
+/** Plume revient à sa place dans le lieu (celle de l'arrivée, dans le plan large) ; la caméra reprend le plan large. */
+async function revenirEnVue(n: number): Promise<void> {
+  if (presX !== null) { presX = null; $('#longer-g').hidden = $('#longer-d').hidden = true }
+  void cam.aller(ici.vue, 0.9)
+  // Sa place d'arrivée est au bord du plan large : un peu plus vers le milieu de l'image, pour qu'on la voie bien.
+  const ou = new Vector3(ici.plume[0], 0, ici.plume[2]).lerp(new Vector3(ici.vue[3], 0, ici.vue[5]), 0.3)
+  const depart0 = plume.racine.position.clone().setY(0)
+  if (depart0.distanceTo(ou) > 0.2) {
+    const pts = [depart0]
+    // Depuis une boîte : d'abord s'en écarter (dans la rue), sans la traverser.
+    if (ici.pres) pts.push(new Vector3(depart0.x, 0, Math.max(depart0.z, ou.z)))
+    await sautiller(jalonner([...pts, ou], 0.45))
+    encore(n)
+  }
+  const v = ici.vue
+  lacet = Math.atan2(v[0] - ou.x, v[2] - ou.z)
 }
 
 /** Une partie : on se promène tant qu'on veut (le moteur dit ce qui est ouvert, et ce qu'il y a à faire). */
@@ -744,10 +1117,28 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       await derouler(n)
       continue
     }
-    const t = await attendreToucher()
+    let t: Touchable | Relance = await Promise.race([attendreToucher(), guetterRelance()])
     encore(n)
+    if ('apres' in t) {
+      // Une relance (comment donner une lettre, la lettre du port, le retour à la poste) ; Margot passe au-dessus pour la sienne.
+      pret = false
+      touche = null
+      nav.cacher()
+      const r = t
+      const dite = () => dire(n, r.dit.qui, r.dit.texte, true)
+      await (t.survol ? margot.survoler(plume.racine.position, dite) : dite())
+      encore(n)
+      continue
+    }
     pret = false
     touche = null
+    // Une boîte touchée : on la lit de près ; puis on revient, ou on y glisse la lettre choisie.
+    if (t.vers.startsWith('lire:')) {
+      nav.cacher()
+      const suite = await lireBoite(n, t.vers.slice(5))
+      if (!suite) continue
+      t = suite
+    }
     $('#mot-btn').classList.remove('attend')
     const f = faires.get(t.vers)
     if (f) {
@@ -768,20 +1159,32 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       if (f.case && w2?.pas.t === 'geste' && w2.quittable) { etat = leave(H, etat, seance.ctx); choisie = null }
       await derouler(n)
       sacoche()
+      // Ce que Plume se dit quand une tâche du lieu est finie (V20 : toutes les lettres de la rue) : elle revient
+      // d'abord à sa place dans la rue, pour qu'on la voie.
+      await direArrivee(n, true)
       continue
     }
     const de = etat.lieu
     noter(`touché : ${t.vers}`)
-    await partir(n, t)
+    if (t.vers === 'option:fini') {
+      // La tournée est finie : on reste à la poste, la suite (la casquette) se joue d'elle-même.
+      etat = step(H, etat, seance.ctx, 'fini')
+      noter('choix : fini')
+      continue
+    }
+    // « Pas encore » : Plume ressort par la porte de la poste.
+    await partir(n, t.vers === 'option:pas-encore' ? (ici.touchables.find((x) => x.vers === 'village.place') ?? t) : t)
     let depuis: string | null = de
     if (t.vers.startsWith('option:')) {
       // Le choix dans l'image : le moteur le reçoit ; « se promener » sort sur la place, « dormir » passe la nuit.
       const id = t.vers.slice(7)
       etat = step(H, etat, seance.ctx, id)
       noter(`choix : ${id} ; moteur : jour ${etat.jour}, ${etat.moment}, ${etat.lieu}`)
-      // Enchaîné : le prologue s'arrête au choix du soir (la page qui enchaîne dit la fin).
-      if (ENCHAINE) { await attendre(1); encore(n); await fondu(1); return signalerFin() }
-      if (id === 'dormir') { await attendre(1.5); depuis = 'village.place' }
+      // « Pas encore » : retour sur la place. Sinon, enchaîné (ou `#matin`) : la nuit, puis le matin sur la place,
+      // jusqu'au chemin du moulin (revu 21/12).
+      if (id === 'pas-encore') etat = aller(etat, { type: 'aller', vers: 'village.place' })
+      else if (ENCHAINE || params.has('matin')) return matin(n, id)
+      else if (id === 'dormir') { await attendre(1.5); depuis = 'village.place' }
       else etat = aller(etat, { type: 'aller', vers: 'village.place' })
     } else if (t.vers === 'dormir') {
       etat = aller(etat, { type: 'dormir' })
@@ -795,6 +1198,52 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     await derouler(n)
     await direArrivee(n)
   }
+}
+// ─── Le matin, sur la place (revu le 21/12 : il faut une raison et un chemin pour aller au pont) ─────────────
+const interMatin = document.createElement('p')
+interMatin.hidden = true
+Object.assign(interMatin.style, { position: 'fixed', left: '0', right: '0', top: '42%', margin: '0', textAlign: 'center', color: '#FFF6E5', fontSize: 'clamp(24px, 5vh, 40px)', fontFamily: 'Andika, sans-serif', zIndex: '9', pointerEvents: 'none' })
+document.body.append(interMatin)
+/** Où Margot se pose : la margelle de la fontaine (place_fontaine en 0,4 ; -1, sa margelle à 40 cm, côté Plume). */
+const MARGELLE = new Vector3(0.4, 0.42, -0.33)
+/** La nuit passe ; Plume sort de l'auberge ; des cris au loin ; Margot ; l'enfant trouve seul le chemin du moulin
+ *  (le bras « MOULIN » du poteau ou le chemin : seule sortie ouverte ce matin, rien ne la désigne). */
+async function matin(n: number, id: string): Promise<void> {
+  await attendre(1)
+  encore(n)
+  await fondu(1)
+  encore(n)
+  // Le choix se fait à la poste : le moteur passe sur la place ; « se promener » finit aussi par une nuit à l'auberge.
+  if (etat.lieu !== 'village.place') etat = aller(etat, { type: 'aller', vers: 'village.place' })
+  if (id !== 'dormir') etat = aller(etat, { type: 'dormir' })
+  noter(`(nuit) jour ${etat.jour}, ${etat.moment}`)
+  interMatin.textContent = 'Le lendemain matin…'
+  interMatin.hidden = false
+  await attendre(2.2)
+  encore(n)
+  interMatin.hidden = true
+  await arriver(n, 'village.place', 'dormir')
+  majDecor()
+  const a = listActions(H, etat, seance.ctx).find((x) => x.type === 'jouer' && x.moment === 'des-cris-au-loin')
+  if (!a) throw new Error('le moteur ne propose pas « des-cris-au-loin »')
+  etat = begin(H, etat, seance.ctx, a)
+  await derouler(n)
+  // Ce matin, on ne va qu'au moulin (le reste de la place attend : on y reviendra).
+  const vers = 'riviere.rive-ouest'
+  const ts = ici.touchables.filter((t) => t.vers === vers)
+  nav.montrer({ ...ici, touchables: ts }, new Set([vers]), (o) => decor!.objet(o))
+  ouvertsVus = [vers]
+  voirTout()
+  pret = true
+  const t = await new Promise<Touchable>((r) => (touche = r))
+  noter(`touché : ${t.vers}`)
+  margot.effacer()
+  await partir(n, t)
+  // (Le pont est dans la tranche suivante : sa page le joue ; ici, le moteur du village s'arrête au départ.)
+  if (listActions(H, etat, seance.ctx).some((x) => x.type === 'aller' && x.vers === vers)) etat = aller(etat, { type: 'aller', vers })
+  noter(`→ ${vers} : Plume part au moulin`)
+  if (ENCHAINE) return signalerFin()
+  $('#quoi').textContent = 'Plume part au moulin (la suite : pont.html).'
 }
 /** Une action libre jouée par le moteur ; ce qui se joue de soi-même en route est noté. */
 function aller(e: Etat, a: Action): Etat {
@@ -820,13 +1269,20 @@ async function commencer(choix = false): Promise<void> {
   etat = seance.etat
   noter(choix ? 'partie menée jusqu\'au choix de la fin du prologue' : lieu ? `partie neuve menée à ${lieu}` : 'partie neuve : le tri est fini, Plume est à la poste')
   ditsArrivee.clear()
+  attendues.clear()
   prises.clear()
   choisie = null
   vol = null
   margot.effacer()
   if (casquette) { plume.retirer('casquette'); casquette = null }
+  if (cq) { cq.m.removeFromParent(); cq = null }
+  tiroirOuvert = 0
+  viePlume.tenir('pencher', 0)
+  for (const d of decors.values()) { const b = d.gens.get('barnabe'); if (b) { b.vie.tenir('montrerR', 0); b.vie.libre = true } }
   $('#lecture').hidden = true
   aLu = null
+  // Une boîte lue de près quand on recommence : on referme.
+  if (lue) { lue = null; finLecture = null; $('#boite-glisser').hidden = true; void lecture.revenir(0.01) }
   bulle(null)
   nav.cacher()
   pret = false
@@ -858,19 +1314,36 @@ const versRayon = (e: PointerEvent) => {
   const r = canvas.getBoundingClientRect()
   return rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
 }
+// Les petites bêtes et les farces de la place et de la rue (src/place-vie.ts), juste pour le plaisir : le doigt
+// SUR une bête la fait partir avant tout (le chat couché sur le banc), sinon le jeu, sinon la boîte de la bête.
+const vieOuverte = () => noir < 0.5 && $('#lecture').hidden
+// Les farces (lot F0, src/farces.ts) : ce que la navigation ne prend pas peut faire une farce, pour le plaisir ; le
+// verrou commun : jamais pendant une réplique, un défi (la lecture), quand Plume part ou vole, ni dans le noir.
+const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: !$('#lecture').hidden || !$('#lecture-pres').hidden, geste: !!trajet || !!vol, noir })
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
-  canvas.style.cursor = nav.survoler(pret && touche ? rayon : null) ? 'pointer' : ''
+  const v = vieOuverte() && !!decor?.vie.survoler(rayon, true)
+  const n = nav.survoler(!v && pret && touche ? rayon : null)
+  const f = !!decor?.farces.survoler(!v && !n && farcesLibres() ? rayon : null)
+  const b = !v && !n && !!decor?.vie.survoler(vieOuverte() && !f ? rayon : null)
+  canvas.style.cursor = v || n || f || b ? 'pointer' : ''
 })
-canvas.addEventListener('pointerleave', () => { nav.survoler(null); canvas.style.cursor = '' })
+canvas.addEventListener('pointerleave', () => { nav.survoler(null); decor?.vie.survoler(null); decor?.farces.survoler(null); canvas.style.cursor = '' })
 canvas.addEventListener('pointerup', (e) => {
-  if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8 || !pret || !touche) return
-  const r = canvas.getBoundingClientRect()
-  rayon.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), R.camera)
-  const t = nav.toucher(rayon)
-  if (!t) return
-  const f = touche
+  if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
+  versRayon(e)
+  const bete = vieOuverte() ? decor?.vie.toucher(rayon, true) : null
+  if (bete) { noter(`pour le plaisir : ${bete}`); return }
+  const t = pret && touche ? nav.toucher(rayon) : null
+  // L'utile d'abord (ce que l'histoire attend) ; la farce, puis la boîte d'une bête, si le doigt n'a rien trouvé.
+  if (!t) {
+    const fa = farcesLibres() ? decor?.farces.toucher(rayon) : null
+    if (fa) { noter(`farce : ${fa}`); return }
+    const b = vieOuverte() ? decor?.vie.toucher(rayon) : null; if (b) noter(`pour le plaisir : ${b}`)
+    return
+  }
+  const f = touche!
   touche = null
   pret = false
   f(t)
@@ -900,8 +1373,9 @@ function image(dt: number): void {
     plume.racine.position.copy(a.pos)
     accroupi = a.accroupi
     lacet = a.lacet
+    versLacet = null
     if (a.fini) { const f = trajet.tenir; trajet = null; f() }
-  }
+  } else if (versLacet !== null) lacet = tourner(lacet, versLacet, dt)
   // Le petit vol (le tilleul) : elle monte, reste un instant, redescend.
   if (vol) {
     vol.t += dt
@@ -910,7 +1384,10 @@ function image(dt: number): void {
     if (u >= 0.42 && vol.enHaut) { vol.enHaut(); vol.enHaut = undefined }
     if (u >= 1) { plume.racine.position.y = 0; const f = vol.tenir; vol = null; f() }
   }
+  imageCasquette(dt)
   margot.image(dt, horloge, tete(plume), voix.bouche('margot', margot.b.fiche.parole?.rythme, Personnage.parole))
+  venter(horloge)
+  compterRelances(dt)
   plume.racine.rotation.y = lacet
   plume.racine.updateMatrixWorld(true)
   // Qui parle est regardé ; sinon Plume regarde où elle va, ou le premier habitant, ou la caméra ; chacun la suit des yeux.
@@ -924,6 +1401,9 @@ function image(dt: number): void {
     vivre(g.b, g.vie, { t: horloge, regard: tete(plume), ecoute: !!voix.parle, humeur: humeurs.get(id) ?? { content: 0.4 }, bouche: voix.bouche(id, g.b.fiche.parole?.rythme, Personnage.parole) })
   }
   if (decor) animerDecor(decor.poses, horloge)
+  // La place et la rue vivent (les voisins aussi : la rue se voit depuis la place).
+  for (const d of decors.values()) if (d.groupe.visible) d.vie.image(horloge)
+  for (const d of decors.values()) d.farces.image(horloge, dt)
   // Les drapeaux des boîtes livrées se lèvent doucement.
   for (const [p, k] of drapeaux) {
     const u = Math.min(k, ((p as unknown as { k?: number }).k ?? 0) + dt * 1.5)
@@ -937,30 +1417,42 @@ function image(dt: number): void {
   if (decor && !decor.interieur) masque.image(R.camera.position, [plume.racine.position.clone().setY(plume.racine.position.y + 0.3), vise.copy(R.orbit.target)])
 }
 let avant = performance.now()
-R.renderer.setAnimationLoop(() => {
+const boucle = () => {
   const now = performance.now()
   const dt = Math.min(Math.max((now - avant) / 1000, 0), 0.2)
   avant = now
   image(dt * VITE)
   R.renderer.render(R.monde, R.camera)
-})
+}
+R.renderer.setAnimationLoop(boucle)
 await departDonne()
 void commencer(params.has('choix'))
 
 // Pour le robot (outils/jouer-tournee.cjs) : ce que la page montre, et où toucher à l'écran.
 declare global { interface Window { tournee: unknown } }
 window.tournee = {
-  etat: () => ({ lieu: etat.lieu, decor: ici.lieu, pret, ouverts: nav.ouverts.map((t) => t.vers), fiches: ouvertsVus, sacoche: [...etat.sacoche], choisie, lecture: !$('#lecture').hidden, livrees: etat.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').length, joues: Object.keys(etat.joues), gens: [...(decor?.gens.keys() ?? [])], noir, moment: etat.moment, jour: etat.jour, enCours: etat.enCours?.moment ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, journal: [...journal] }),
+  etat: () => ({ lieu: etat.lieu, decor: ici.lieu, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit button')).map((b) => b.dataset.choix), fiches: ouvertsVus, sacoche: [...etat.sacoche], choisie, lecture: !$('#lecture').hidden, boite: lue && !$('#lecture-pres').hidden ? { lue, nom: $('#ecrit').textContent, glisser: !$('#boite-glisser').hidden } : null, livrees: etat.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').length, joues: Object.keys(etat.joues), gens: [...(decor?.gens.keys() ?? [])], noir, moment: etat.moment, jour: etat.jour, enCours: etat.enCours?.moment ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, journal: [...journal] }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
   lettre: (l: string) => { const b = document.querySelector<HTMLElement>(`#sacoche [data-lettre="${l}"]`); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } },
   plume: () => { const p = plume.racine.position.clone().setY(0.3).project(R.camera); return { x: p.x, y: p.y } },
   plumeSol: () => ({ x: plume.racine.position.x, y: plume.racine.position.y, z: plume.racine.position.z }),
   figer: () => R.renderer.setAnimationLoop(null),
+  reprendre: () => { avant = performance.now(); R.renderer.setAnimationLoop(boucle) },
   lueurs: () => { let n = 0, v = 0; R.monde.traverse((o) => { const m = (o as Mesh).material as { blending?: number; opacity?: number } | undefined; if (m?.blending === 2) { n++; let p: typeof o | null = o, vis = true; while (p) { vis &&= p.visible; p = p.parent } if (vis) v++ } }); return { n, v } },
   avancer: (s: number, pas = 1 / 30) => { for (let t = 0; t < s; t += pas) image(pas); R.renderer.render(R.monde, R.camera) },
   rendre: () => R.renderer.render(R.monde, R.camera),
   // Pour juger un lieu à l'œil (vue de haut, de côté) : la caméra posée ailleurs, une image (la page figée d'abord).
   regarder: (px: number, py: number, pz: number, tx: number, ty: number, tz: number) => { R.camera.position.set(px, py, pz); R.camera.lookAt(tx, ty, tz); R.camera.updateMatrixWorld(); R.renderer.render(R.monde, R.camera) },
+  /** La vie de la place ou de la rue : ce qui se touche, où le toucher à l'écran, ce qui a été touché, où est un objet. */
+  vie: () => ({ noms: [...(decor?.vie.noms ?? [])], jouees: decor?.vie.jouees() ?? [] }),
+  ouVie: (nom: string) => { const v = decor?.vie; if (!v?.noms.includes(nom)) return null; const p = v.milieu(nom).project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
+  ouObjetVie: (id: string) => { const o = decor?.objet(id)?.racine; return o ? { p: o.getWorldPosition(new Vector3()).toArray(), s: o.scale.x, r: [o.rotation.x, o.rotation.y, o.rotation.z] } : null },
+  /** Les farces du lieu (lot F0) : leurs noms, celles qui ont été jouées, où toucher chacune à l'écran. */
+  farces: () => ({ noms: [...(decor?.farces.noms ?? [])], jouees: decor?.farces.jouees() ?? [], ouvertes: farcesLibres() }),
+  // Hors de l'écran, ou là où ce qui est utile prend le doigt d'abord (une farce vue derrière un chemin) : null.
+  ouFarce: (nom: string) => { const m = decor?.farces.milieu(nom); if (!m) return null; const p = m.project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; rayon.setFromCamera(new Vector2(p.x, p.y), R.camera); if (nav.toucher(rayon)) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
+  /** Les objets utiles du lieu (UTILES : lettres, boîtes, poteau…) et leur place, pour vérifier qu'une farce n'en déplace aucun. */
+  poses: () => Object.fromEntries([...(decor?.T.meubles ?? []), ...(decor?.T.objets ?? [])].filter(([id]) => UTILES.test(id)).map(([id, o]) => { const p = o.racine.getWorldPosition(new Vector3()); return [id, [p.x, p.y, p.z].map((v) => Math.round(v * 1000) / 1000).join(',')] })),
   ouEst: (nom: string) => { const o = decor?.objet(nom)?.racine; if (!o) return null; const p = o.getWorldPosition(new Vector3()); return { x: p.x, y: p.y, z: p.z, parent: o.parent?.name ?? o.parent?.type, visible: o.visible } },
 
 }

@@ -199,6 +199,8 @@ export const ELEMENTS: Element[] = [
     cases: auNom('Mila', 'Hector', 'Lucien', 'Rosalie', 'Augustin', 'Firmin'),
   },
   // Ajouts : le bureau (où Barnabé tend la sacoche), la fenêtre de la boulangerie (L6), le comptoir.
+  // Le tiroir (sous le casier de tri) où Barnabé range sa vieille casquette (fin du prologue) ; il est plâtré, c'est Plume qui l'ouvre.
+  { id: 'tiroir-du-casier', lieu: 'village.poste', etats: [{ id: 'ferme' }], gestes: 'toucher pour l’ouvrir' },
   { id: 'bureau', lieu: 'village.poste', etats: [{ id: 'range', si: { joue: 'la-sacoche' } }, { id: 'lettres-en-vrac' }] },
   { id: 'tilleul', lieu: 'village.rue-de-mirabou', etats: [{ id: 'sans-lettre', si: { joue: 'lettre-du-tilleul' } }, { id: 'lettre-coincee' }], gestes: 'toucher : Plume fait un petit vol' },
   { id: 'banc', lieu: 'village.place', etats: [{ id: 'sans-lettre', si: { joue: 'lettre-sous-le-banc' } }, { id: 'lettre-cachee' }], gestes: 'toucher pour regarder dessous, derrière, devant' },
@@ -255,6 +257,7 @@ export const PERSONNAGES: Personnage[] = [
   { id: 'augustin', nom: 'Augustin', espece: 'mulot', ou: partout('riviere.rive-ouest'), veut: 'réparer son pont ; que la roue tourne', parle: 'inquiet, précis, parle de ses cinq enfants' },
   // Lola, une des cinq enfants d'Augustin (lot PA) : elle appelle Plume au grenier.
   { id: 'lola', nom: 'Lola', espece: 'mulot', ou: { matin: 'riviere.rive-ouest', 'apres-midi': 'riviere.rive-ouest', soir: 'riviere.rive-ouest' }, veut: 'grimper partout, montrer ce qu’elle trouve', parle: 'vive, enthousiaste' },
+  { id: 'lili', nom: 'Lili', espece: 'mulot', ou: { matin: 'riviere.rive-ouest', 'apres-midi': 'riviere.rive-ouest', soir: 'riviere.rive-ouest' }, veut: 'que tout le monde s’entende', parle: 'timide, parle peu, mais juste' },
   { id: 'firmin', nom: 'Firmin', espece: 'castor', ou: partout('riviere.hutte'), veut: 'fermer son barrage avant l’hiver', parle: 'enthousiaste, adore les plans' },
   // La « cabane » du soir n'est pas un lieu des fiches.
   { id: 'noisette', nom: 'Noisette', espece: 'écureuil', ou: { matin: 'riviere.berge-aux-saules', 'apres-midi': 'riviere.berge-aux-saules', soir: null }, veut: 'construire des choses qui flottent ou qui volent', parle: 'parlent à deux, se coupent la parole' },
@@ -366,6 +369,8 @@ export const RECOMPENSES: Recompense[] = [
   { id: 'fin-du-prologue', gemmes: 10, coffres: 1, objets: ['casquette-de-facteur'], uneFois: true },
   { id: 'pont-repare', gemmes: 10, coffres: 1, uneFois: true },
   { id: 'radeau-construit', coffres: 1, uneFois: true },
+  // Le vieux plan recollé au grenier, avant ou après une voie (choix de Jérémie, 22/12).
+  { id: 'plan-recolle', gemmes: 5, coffres: 1, uneFois: true },
 ]
 
 export const MELANGES: Melange[] = [
@@ -381,6 +386,7 @@ export const CONNAISSANCES = [
   'indice.passages-sous-le-moulin',
   'dispute.augustin-firmin',
   'indices-de-margot.lus',
+  'tournee.finie',
   'piste.bateau',
   'piste.radeau',
   // Lot RM : la rive est.
