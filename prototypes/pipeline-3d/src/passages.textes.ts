@@ -30,3 +30,25 @@ export const BRASERO = {
 }
 /** Ce qui est peint (lu par l'enfant ; dit tout haut seulement s'il demande à lire ensemble) : court, ou plus long. */
 export const PEINT = { court: 'Prends la pierre rose.', long: 'Prends la pierre rose, mais laisse la rouge et la bleue.' }
+
+/** Rubis : l'horloge à oiseau de la poste, dont l'oiseau ne chante plus, et sa petite chambre. */
+export const HORLOGE = {
+  // Tout le monde.
+  vu: d('plume', 'Oh, une horloge à oiseau ! Mais l’oiseau ne chante pas.', 'curiosite'),
+  attend: d('barnabe', 'Il a perdu sa chanson. Il attend celle d’un rouge-gorge.', 'tristesse'),
+  // Rubis.
+  demande: d('barnabe', 'Il a perdu sa chanson. Il attend celle d’un rouge-gorge… comme toi ! Tu chantes pour lui ?', 'malice'),
+  relance: d('plume', 'Je chante pour l’oiseau ? Ou je continue ma tournée ?', 'curiosite'),
+  plusTard: d('barnabe', 'D’accord. Touche l’horloge quand tu veux chanter.', 'tendresse'),
+  pret: d('plume', 'Écoute bien, petit oiseau : voilà ma chanson !', 'joie'),
+  repond: d('barnabe', 'Il chante ! Il chante avec toi !', 'surprise', 2),
+  porte: d('plume', 'Oh ! Sa petite porte s’ouvre. C’est sa chambre !', 'surprise', 2),
+  mots: d('plume', 'Il y a des mots au mur. Je les lis.', 'curiosite'),
+  consigne: d('plume', 'Voilà trois clés. Je touche celle que les mots demandent.', 'curiosite'),
+  relis: d('barnabe', 'Hum… Non, pas cette clé. Relis bien les mots.', 'tendresse'),
+  relanceCles: d('barnabe', 'Lis encore les mots, puis touche une clé.', 'tendresse'),
+  trouve: d('barnabe', 'Oui ! C’est la clé de sa musique. Il te la donne !', 'joie', 2),
+  encore: d('barnabe', 'Quel joli duo ! Merci, mon ami.', 'tendresse'),
+}
+/** Écrit au mur de la petite chambre. */
+export const MUR_HORLOGE = { court: 'Prends la plus petite clé.', long: 'Prends la plus petite clé, mais laisse la plus grande.' }
