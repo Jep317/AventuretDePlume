@@ -14,7 +14,7 @@ export const PROPOSER = [
 ]
 export const REPROPOSER = [c('Notre jardin pousse, derrière la poste. On va le voir ?', 'tendresse')]
 export const PLUS_TARD = c('Les graines savent attendre. Moi aussi.', 'calme')
-export const ARRIVER = c('Nous y voilà. Choisis une graine, et écris son mot sur l’étiquette.', 'joie')
+export const ARRIVER = c('Nous voilà derrière la poste, dans le vieux jardin. Choisis une graine, et écris son mot sur l’étiquette.', 'joie')
 export const REVENIR = c('Ah, te revoilà. Regarde comme ça a poussé !', 'joie')
 export const CHOISIR = c('Que veux-tu faire pousser ?', 'curiosite')
 /** La suite, dite après la première plante. */

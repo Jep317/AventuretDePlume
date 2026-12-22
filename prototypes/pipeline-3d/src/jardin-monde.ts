@@ -93,20 +93,19 @@ function cloture(pts: [number, number][]): Mesh {
   }
   return mailler(l)
 }
-/** Le dos de la poste (la façade de la place vue de l'autre côté) : une porte bleue, une fenêtre, pour la reconnaître. */
-function dosDeLaPoste(renderer: WebGLRenderer): Group {
+/** Le dos de la poste : une petite porte de service en planches et la fenêtre aux volets bleus. Pas d'enseigne ni de porte
+ *  bleue, qui sont devant : on croyait à une deuxième poste (Jérémie, 22/12). */
+function dosDeLaPoste(): Group {
   const g = new Group(), bleu = new Color('#3F6F9E'), pierre = ton('pierre', 2)
   const l = [
-    peinte(new BoxGeometry(0.98, 1.72, 0.05).translate(-0.62, 0.86, 0), pierre), peinte(new BoxGeometry(0.8, 1.6, 0.07).translate(-0.62, 0.8, 0.012), bleu),
-    ...[-0.27, 0, 0.27].map((x) => peinte(new BoxGeometry(0.02, 1.5, 0.074).translate(-0.62 + x, 0.8, 0.013), new Color('#325A82'))), peinte(new SphereGeometry(0.035, 8, 6).translate(-0.33, 0.82, 0.07), new Color('#D8B25A')),
-    peinte(new BoxGeometry(1.1, 0.12, 0.34).translate(-0.62, 0.02, 0.15), pierre),
+    peinte(new BoxGeometry(0.82, 1.42, 0.05).translate(-0.62, 0.71, 0), pierre), peinte(new BoxGeometry(0.66, 1.32, 0.07).translate(-0.62, 0.66, 0.012), ton('planche', 1.4)),
+    ...[-0.2, 0, 0.2].map((x) => peinte(new BoxGeometry(0.014, 1.3, 0.074).translate(-0.62 + x, 0.66, 0.013), ton('bois', 1.2))), ...[0.24, 1.06].map((y) => peinte(new BoxGeometry(0.6, 0.075, 0.09).translate(-0.62, y, 0.014), ton('bois', 1.8))), peinte(new SphereGeometry(0.035, 8, 6).translate(-0.38, 0.66, 0.07), new Color('#D8B25A')),
+    peinte(new BoxGeometry(0.94, 0.12, 0.34).translate(-0.62, 0.02, 0.15), pierre),
     peinte(new BoxGeometry(0.86, 0.86, 0.05).translate(0.72, 1.12, 0), pierre), peinte(new BoxGeometry(0.7, 0.7, 0.06).translate(0.72, 1.12, 0.01), new Color('#A9CBD8')),
     peinte(new BoxGeometry(0.04, 0.7, 0.075).translate(0.72, 1.12, 0.012), new Color('#F3E6C8')), peinte(new BoxGeometry(0.7, 0.04, 0.075).translate(0.72, 1.12, 0.012), new Color('#F3E6C8')),
     ...[-1, 1].map((s) => peinte(new BoxGeometry(0.34, 0.86, 0.05).translate(0.72 + s * 0.62, 1.12, 0.03), bleu)),
   ]
-  const p = plaque(renderer, 'POSTE', 'Andika', 0.72, 0.2, '#FFF6E5', '#3F6F9E')
-  p.position.set(-0.62, 1.9, 0.03)
-  g.add(mailler(l), p)
+  g.add(mailler(l))
   return g
 }
 
@@ -156,7 +155,7 @@ export function monterJardin(renderer: WebGLRenderer): JardinMonde {
   g.add(bosquet(semer(150, -60, 60, -66, -27, (x, z) => bruit(x, z, 11) > 0.47 && loin(x, z) < 12, 29).map(([x, z], i) => [x, z, 1.5 + (i % 5) * 0.3]), hl, hexton('sapin', 1.4)))
   g.add(cloture([[-2.6, -3.0], [-1.2, -3.1], [0.4, -3.0], [1.9, -2.95], [2.55, -2.2], [2.62, -0.9], [2.62, -0.2]]), cloture([[2.75, 1.75], [2.7, 2.6], [2.4, 3.4]]))
 
-  const dos = dosDeLaPoste(renderer)
+  const dos = dosDeLaPoste()
   g.add(dos)
   dos.position.set(-3.93, 0, -2.42)
   dos.rotation.y = 0.52

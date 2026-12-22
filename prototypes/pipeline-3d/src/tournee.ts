@@ -1107,11 +1107,12 @@ async function entrerJardin(n: number, plantes: Plante[], jour: number): Promise
   noter(`le jardin : ${plantes.map((p) => `${p.place} ${p.mot} ${taillePlante(p, jour).toFixed(2)}`).join(', ') || 'la terre nue'}`)
 
   // Deux allées : devant le premier rang, et entre les deux ; on passe de l'une à l'autre par la gauche.
-  const ALLEE = [1.02, -0.68], COIN = -1.72, V = (x: number, z: number) => new Vector3(x, 0, z)
+  // Le long du premier rang, on s'écarte d'abord : les ailes ouvertes passaient dans les grandes plantes.
+  const ALLEE = [1.35, -0.68], LARGE = 1.45, COIN = -1.72, V = (x: number, z: number) => new Vector3(x, 0, z)
   const rang = (z: number) => (z < 0 ? 1 : 0)
   const aller = async (x: number, z: number, vers: Vector3) => {
     const p = plume.racine.position, r0 = rang(p.z), r1 = rang(z)
-    const pts = [p.clone().setY(0), ...(r0 !== r1 ? [V(COIN, ALLEE[r0]), V(COIN, ALLEE[r1])] : []), V(x, z)]
+    const pts = [p.clone().setY(0), ...(r0 !== r1 ? [V(COIN, ALLEE[r0]), V(COIN, ALLEE[r1])] : r0 === 0 && Math.abs(p.x - x) > 0.6 ? [V(p.x, LARGE), V(x, LARGE)] : []), V(x, z)]
     if (pts[0].distanceTo(pts.at(-1)!) > 0.12) await sautiller(jalonner(pts, 0.42))
     encore(n)
     lacet = Math.atan2(vers.x - x, vers.z - z)
@@ -1119,7 +1120,7 @@ async function entrerJardin(n: number, plantes: Plante[], jour: number): Promise
   const centre = (i: number) => new Vector3(PLACES[i][0], auSol(i), PLACES[i][1])
   const voir = (i: number) => { const c = centre(i), haut = c.y > 0; return cam.aller(haut ? [c.x + 0.2, 2.9, c.z + 2.75, c.x - 0.2, 0.55, c.z] : [c.x + 0.45, 1.15, c.z + 3.25, c.x - 0.1, 0.5, c.z], 1.2) }
   // À gauche de la plante : on voit les deux, et l'étiquette (à droite).
-  const devantLa = (i: number) => { const c = centre(i); return aller(c.x - 0.86, ALLEE[rang(c.z)] - (c.y ? 0 : 0.18), c) }
+  const devantLa = (i: number) => { const c = centre(i); return aller(c.x - 0.86, c.y ? ALLEE[1] : 0.84, c) }
   const revenirEnPlace = () => { void cam.aller(ici.vue, 1.1); return aller(ici.plume[0], ici.plume[1], new Vector3(ici.vue[0], 0, ici.vue[2])) }
   const grandir = (o: Object3D, a: number, b: number, duree: number) => volants.animer(duree, (u) => { const k = u < 1 ? 1 - Math.pow(1 - u, 3) * Math.cos(u * 8) : 1; o.scale.setScalar(Math.max(0.01, a + (b - a) * k)) })
   const bruitDe = (x: Parameters<typeof jouerSon>[0]) => { if (!params.has('muet')) jouerSon(x) }
