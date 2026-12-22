@@ -860,7 +860,8 @@ Le quai n'avait qu'une corde : 22 objets de décor `quai_*` (atelier/objets/quai
 meubles avant `Tableau.monter`). Coin du pêcheur (cabane, filet, casiers, tonneaux, seau et canne, ancre,
 bitte), côté poste (réverbère, poteau à pictogrammes, paniers de poissons, fleurs, banc, la rive pavée
 et ses maisons), sur l'eau (barque, bouées), au loin (phare, îlots, voiliers, nuages, mouettes), la
-grande mer, et pour l'ouverture `quai_ile`, l'île vue de loin (entrées `"scene": "mer"`).
+grande mer, et pour l'ouverture les entrées `"scene": "mer"` (l'île vue de loin, `quai_ile`, est remplacée depuis le 22/12 :
+voir « L'île entière »).
 
 - *Généralisé* : le **cylindre à fonds plats** (`Cy`, forme `'y'` de `fabrique/base.py`, tronc de cône
   si deux rayons) : il manquait pour tout ce qui est tonneau, poteau, seau, pot, phare (le boudin a des
@@ -1358,7 +1359,7 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
 ### Un seul phare, sur son îlot (21/12)
 - Le phare est sur un rocher au large, à l'ouest du port : à droite en regardant la mer depuis le quai, à gauche de l'île vue du bateau. Il n'est plus dans `quai_ile` : l'ouverture en mer pose le même `quai_phare` (scene/quai.decor.json, `scene: mer`, échelle 0,85 pour l'île en miniature). Règle : un repère du paysage est UN objet posé dans chaque scène, jamais redessiné dans un autre.
 
-### L'île vue du bateau : esquisse des grandes formes (21/12)
+### L'île vue du bateau : esquisse des grandes formes (21/12, REMPLACÉE le 22/12 par « L'île entière »)
 - Demande de Jérémie : une vue globale de l'île à l'arrivée, mais peu coûteuse tant que l'île n'est pas précisée. `quai_ile.py` suit maintenant le plan de l'île (schéma) : port à gauche (jetée, quai, barques), colline des grottes derrière, village au centre sur sa pente, rivière à l'est du village (cascade au flanc ouest de la montagne, vallon, embouchure sur la plage), rive est boisée, montagne à droite avec la Grande Lanterne au sommet, collines à plusieurs hauteurs derrière. Le phare reste à part, sur son îlot.
 - Caméra : la vue `ile` de l'ouverture (MER, repère du bateau) montre l'île en entier, du phare à la montagne ; `epaule` regarde un peu plus haut.
 - *Généralisé* : rien de nouveau (formes simples, maison commune). Petit outil interne `_ruban` (eau posée le long d'une suite de points) : à rendre commun la deuxième fois qu'une rivière vue de loin sera nécessaire.
@@ -3465,3 +3466,26 @@ Essai sur la traversée et le port ; le reste attend son avis à l'oreille. Tout
 - Les fichiers sont dans `apercus/prologue/sons/` (`lien.cjs` n'y touche pas), avec leur origine dans `LICENCES.md`. Refaire : `python3 outils/sons/musique.py|bruits.py|nature.py apercus/prologue/sons`. Un nouveau son vient de FSD50K (une licence par son, téléchargement direct ; Wikimedia Commons refuse vite les téléchargements) : garder CC0 ou CC BY, et l'écrire dans `LICENCES.md`.
 - Pièges : lire un son par `fetch`, jamais par une balise `<audio>` branchée au mélangeur (githack renvoie les fichiers ailleurs : elle serait muette) ; un mp3 ne boucle pas proprement (blanc aux bouts), d'où le recouvrement ; l'iPhone ne permet le son que DANS un toucher (`plumeSon`, appelé par le bouton de `jouer.html`).
 - Robot : `node outils/jouer-son.cjs [--pixel7]`, le seul qui joue son ouvert (2 minutes). Il vérifie les volumes, pas la beauté : c'est une oreille humaine qui juge.
+
+### L'île entière, vue du bateau et sur la carte (22/12, Jérémie : « même dessin et bonne position », « respecte un peu plus les échelles »)
+
+L'île de l'ouverture n'est plus une esquisse à part : ce sont les vrais lieux du jeu en petit, à leur place. La carte de l'île est la
+même île, photographiée d'en haut. Rien n'est dessiné deux fois.
+
+- **Un seul plan** : `src/ile-plan.ts` (côte, collines, replats, voie, chemins, bâtiments, noms), en vrais mètres, dans le repère de la
+  rive ouest (pont du moulin en 0, 0). La rivière et la montagne viennent de `riviere-relief.ts`. Un lieu qui bouge ou un lieu
+  nouveau : on change le plan, l'île et la carte suivent.
+- **Les bâtiments** : `npx tsx outils/miniatures.ts` prend les vrais modèles (`modele/objets/*.glb`), lit leur image, met la couleur aux
+  points et simplifie : 31 objets en un fichier de 0,4 Mo (`modele/ile/miniatures.glb`). Un objet refait dans l'atelier : relancer l'outil.
+- **L'île** : `ile-relief.ts` (hauteurs, couleurs, ombres) et `ile-monde.ts` (`monterIle`, `monterMer`), échelle 1 m = 20 cm ;
+  rivière, cascades, écume, fumées, petit train, lanterne qui hésite. Page seule pour régler : `PAGE=ile npx vite build`, `ile.html`.
+- **La carte** : `node outils/carte-ile.cjs <dossier> [--controle]` ; le texte (décidé, à décider) est dans `outils/carte-ile.modele.html`.
+- **Échelles** : le terrain est au mètre près ; les bâtiments et les arbres sont grossis d'environ une fois et demie (`GROS`), sinon le
+  village n'est qu'un point vu du bateau. Exceptions dans le plan (`k`) : phare, hutte, grottes. Le village et le port sont des décors
+  séparés dans le jeu : leur place vient du plan, pas d'une mesure.
+- *Généralisé* : l'outil des miniatures ; la mer jusqu'à l'horizon (`monterMer`), un dégradé d'anneaux sans bord visible.
+- *Propre à la scène* : le relief de l'île et le sommet (le jeu n'en montre jamais l'ensemble).
+- *Leçons* : de loin, la couleur se donne aux points et non aux triangles (sinon plages et chemins en dents de scie) ; un modèle allégé
+  range ses points en entiers, on les remet en flottants avant de les transformer ; l'éclairage à facettes, lui, reste ; un repère qui
+  passe derrière des personnages qui parlent distrait (bouée déplacée) ; des taches sombres sur une neige font vite un visage.
+- *Limites* : le pont est toujours montré cassé.
