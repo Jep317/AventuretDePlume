@@ -6552,5 +6552,104 @@
   "exag": 0.59,
   "cfg": 0.55,
   "emotion": null
+ },
+ "4d8e7b6b": {
+  "qui": "plume",
+  "texte": "J’entends la rivière. On arrive bientôt !",
+  "fichier": "4d8e7b6b.mp3",
+  "sim": 1.0,
+  "entendu": "J'entends la rivière. On arrive bientôt.",
+  "duree": 3.48,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "f872e1b0": {
+  "qui": "plume",
+  "texte": "L’autre rive ! Je n’y suis jamais allée.",
+  "fichier": "f872e1b0.mp3",
+  "sim": 0.89,
+  "entendu": "L'autre rive. Je n'y suis jamais allé.",
+  "duree": 3.76,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "99faae59": {
+  "qui": "plume",
+  "texte": "Ça souffle ! Vite, à l’abri !",
+  "fichier": "99faae59.mp3",
+  "sim": 0.67,
+  "entendu": "Ça souffle ! Vite à la brie !",
+  "duree": 2.88,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "f3ccb3bb": {
+  "qui": "plume",
+  "texte": "Le vent est parti. On va voir la rivière ?",
+  "fichier": "f3ccb3bb.mp3",
+  "sim": 0.95,
+  "entendu": "Le vent est parti. On va voir à la rivière.",
+  "duree": 4.4,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "3ad6c031": {
+  "qui": "plume",
+  "texte": "On monte, on monte… Ouf, ça grimpe !",
+  "fichier": "3ad6c031.mp3",
+  "sim": 0.93,
+  "entendu": "On monte ! On monte ! Ouf, ça grimpe !  Passe !",
+  "duree": 5.04,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "fa5eba36": {
+  "qui": "plume",
+  "texte": "Un pas, puis un autre… Reste près de moi.",
+  "fichier": "fa5eba36.mp3",
+  "sim": 1.0,
+  "entendu": "Un pas, puis un autre, reste près de moi.",
+  "duree": 4.12,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "2ec263c1": {
+  "qui": "plume",
+  "texte": "Ça balance un peu… J’aime bien !",
+  "fichier": "2ec263c1.mp3",
+  "sim": 1.0,
+  "entendu": "Ça balance un peu. J'aime bien.",
+  "duree": 3.36,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "9335844c": {
+  "qui": "plume",
+  "texte": "Encore un tout petit instant…",
+  "fichier": "9335844c.mp3",
+  "sim": 1.0,
+  "entendu": "Encore un tout petit instant.",
+  "duree": 2.24,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "aa541f0c": {
+  "qui": "moka",
+  "texte": "Plume ! On descend en volant ?",
+  "fichier": "aa541f0c.mp3",
+  "sim": 0.8,
+  "entendu": "Puis on descend en volant.",
+  "duree": 3.0,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
  }
 }
