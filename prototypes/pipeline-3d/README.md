@@ -1322,7 +1322,7 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
 - `apercus/prologue/` : le jeu (`index.html`, construit avec `VITE_PROLOGUE_3D=jouer.html` : le bateau d'Ondine est au ponton, le toucher ouvre le prologue), `jouer.html` (la page qui enchaîne), et les trois tableaux tels quels (`arrivee.html`, `tri.html`, `tournee.html`).
 - Chaque tableau garde sa page ; `#partie` (src/enchaine.ts) enlève la barre, le journal et la fenêtre de fin, et prévient la page qui enchaîne. Les boutons utiles sont posés sur l'image (🔊, le mot de Margot ; 🏠 et plein écran viennent de jouer.html).
 - Leçon : la voix (speechSynthesis) et le plein écran demandent un toucher. Le tableau suivant se charge dans un cadre pendant l'écran noir, puis part au toucher d'un gros bouton de la page qui enchaîne : le toucher vaut aussi pour le cadre (même origine) et le plein écran reste. Changer de page ferait sortir du plein écran.
-- Refaire : `PAGE=<page> npx vite build` pour jouer, arrivee, tri, tournee ; à la racine `VITE_PROLOGUE_3D=jouer.html npx vite build --outDir /tmp/jeu` ; copier dans `apercus/prologue/` ; robot `node outils/jouer-prologue.cjs [--pixel7]` (part du jeu, touche le bateau, joue jusqu'au choix du soir).
+- Refaire (depuis le 22/12 : `node outils/lien.cjs`, voir « Le lien ★ aux fichiers partagés » ; l'ancienne façon marche encore) : `PAGE=<page> npx vite build` pour jouer, arrivee, tri, tournee ; à la racine `VITE_PROLOGUE_3D=jouer.html npx vite build --outDir /tmp/jeu` ; copier dans `apercus/prologue/` ; robot `node outils/jouer-prologue.cjs [--pixel7]` (part du jeu, touche le bateau, joue jusqu'au choix du soir).
 - Retours de Jérémie (21/12, après essai) : ce qui se met entre la caméra et la scène se cache (src/masque.ts, commun aux lieux dehors : par objet du décor, sauf sol, reliefs et petites choses) ; habitants de la rue à des places et des poses différentes (`lacet` en plus à une place, tableau.ts ; répertoires de vie par habitant) ; la lettre du tilleul se touche elle-même, pas l'arbre (les petites choses : au moins 30 cm pour le doigt) ; passages d'un lieu (`acces` dans le fichier de lieu : le portillon de l'aire de jeux, à l'aller et au retour) ; une réplique qui annonce un geste se dit avant lui (« Je m'envole ! ») ; une lettre trouvée disparaît au moment où elle est prise ; voir de près en longeant (`pres` : la rue, une lettre en main, flèches ◀ ▶) ; étiquettes des boîtes de la rue agrandies, au-dessus de la fente (sous elle, la poignée traversait le nom) ; sauts de promenade plus vifs (vie.ts VIF).
 
 ### Aller à la poste en touchant le décor (21/12)
@@ -2934,3 +2934,44 @@ piloté par `montagne.html`. Seule : `#jour` pour le jour (sinon le soir), `#pau
 - Leçons : un nageur est presque tout sous l'eau, il faut le lever (0,17 m) pour qu'on voie le dos où l'on s'assoit ; pour
   suivre une course en gardant le beau fond, l'œil reste en aval et un peu devant, et ne dépasse pas les berges ; les boutons
   écrits se rangent côte à côte (`width: max-content`), sinon ils cachent la scène sur un téléphone couché.
+
+### Le lien ★ aux fichiers partagés : poids et vitesse (22/12, « la page du pont pèse 26 Mo »)
+
+- **Le constat** (banc `outils/chargement.cjs`) : chaque page du lien ★ portait en elle TOUT ce qu'elle montre (un seul
+  fichier, modèles en base64). Plume était donc relue à chaque tableau, three.js aussi, et le dossier pesait 117 Mo.
+  Sur le fil (l'hébergeur compresse les pages) : 35 Mo pour suivre le jeu, dont 13 pour le pont et 9,5 pour la tournée.
+- **Ce qui est généralisé** (construction et lecteur communs, aucune page de tableau touchée) :
+  - `PAGES=a,b,c npx vite build` (vite.config.ts) construit plusieurs pages ENSEMBLE, fichiers partagés, dans
+    `dist-lien/` : chaque modèle et chaque image écrit une seule fois (`assets/`, nom + empreinte du contenu), le
+    programme commun aussi (three.js, moteur, fiches). Un `.glb` allégé se compresse encore de moitié en gzip mais un
+    hébergeur ne compresse que les textes : il est écrit déjà compressé (`.glbz`) et `octets` (src/rendu.ts) le
+    décompresse en le lisant. Les fichiers de moins de 8 ko (la moitié des fichiers, 1 Mo) restent dans le programme.
+  - `node outils/lien.cjs` refait tout `apercus/prologue/` ainsi (les pages 3D, le jeu, sans toucher aux voix).
+    **Une page ajoutée au lien ★ s'ajoute à sa liste `PAGES`**, à sa place dans l'ordre du jeu.
+  - Chaque page annonce ses fichiers dans son en-tête (`<link rel="preload">`, greffon `fichiers-annonces`) : le
+    navigateur les lit tous en même temps dès l'arrivée, alors que `Tableau.monter` les demande un par un.
+  - `jouer.html` lit d'avance les tableaux suivants pendant que l'enfant joue (src/avance.ts, d'après `lien.json`) :
+    au bout de 16 s de tournée, le pont est déjà dans le navigateur. Rien si l'hébergeur interdit de garder les fichiers
+    ou en mode « économie de données ».
+  - `habiller` (src/rendu.ts) : une image par FICHIER et non par objet (les sapins partagent la leur).
+  - `outils/serveur.cjs` : le serveur des robots, comme un hébergeur (bons types, textes en gzip, fichiers gardés,
+    débit réglable) ; jouer-prologue, jouer-suite, jouer-nuit et jouer-montagne s'en servent.
+- **Résultat** (`node outils/chargement.cjs`, dans l'ordre du jeu, même navigateur) : dossier 117 → 34 Mo ; sur le fil
+  35 → 22 Mo en tout ; tournée 9,5 → 5,9 Mo ; pont 13,1 → 10,3 Mo (ses douze personnages nouveaux) ; tri 1,8 → 0,8 ;
+  rive est 2,1 → 0,3 ; grottes 2,6 → 1,4 ; bateau 2,7 → 0,9. Téléphone lent simulé (`--cpu 4 --debit 20 --pixel7`) :
+  tournée prête en 6,6 → 3,0 s, pont 16,0 → 12,2 s (4,3 s une fois lu d'avance), le lien entier 48 → 36 s.
+  Construire tout le lien prend 6 s (cache chaud) au lieu d'une construction par page. Le dépôt grossit aussi bien
+  moins à chaque version : un modèle inchangé garde le même fichier.
+- **Ce qui ne change pas** : `PAGE=<page> npx vite build` donne toujours une page en un seul fichier (aperçus publiés
+  un par un, robots de page) ; une telle page copiée dans `apercus/prologue/` y marche encore, en plus lourd.
+- **Règles** : un modèle ou une image de `modele/` se lit toujours par `Ressources.glb` (`async (c) => octets(…)`) ou
+  `R.image`/`R.habiller`, jamais par `octets(…)` rendu tout de suite (dans le lien, c'est une promesse) ; les polices
+  (`?inline`) restent dans la page. Un tableau qui charge un lieu en cours de jeu (la tournée) n'attend pas le réseau
+  si la page l'a annoncé : ne rien sortir des `import.meta.glob`.
+- **Ce qui coûte encore, et pourquoi ce n'est pas fait** : un personnage pèse 0,7 Mo (0,38 de modèle : 28 000 points,
+  0,3 d'image 2048 × 1024) ; le pont en montre treize. L'alléger se joue à l'atelier (moins de points, images plus
+  petites) ou par des images compressées pour la carte graphique : à décider sur un vrai besoin (téléphone qui
+  peine), pas avant. Le temps de préparation qui reste (3,5 s pour le pont sur ce banc) est l'envoi des images à la
+  carte et la compilation des matières, pas la lecture.
+- **À vérifier sur le vrai lien** : githack n'est pas joignable d'ici ; la première lecture d'un tableau y fait une
+  centaine de requêtes au lieu d'une.

@@ -55,7 +55,7 @@ import { Voix } from './voix'
 import { PassageMargot } from './passage-margot'
 import { remplirSacoche } from './sacoche'
 import './page.css'
-import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin } from './enchaine'
+import { depart as departDonne, ENCHAINE, garder, mots, relireEtat, signalerFin, signalerVu } from './enchaine'
 import type { Point } from './reprise'
 import './tri.css'
 import './arrivee.css'
@@ -1316,6 +1316,8 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
 }
 
 // ─── Le fondu au noir ────────────────────────────────────────────────────────
+/** L'image est-elle déjà venue une fois ? (jouer.html garde son image d'attente jusque-là) */
+let vu = false
 let noir = 1, noirVise = 1, noirTenir: (() => void) | null = null
 function fondu(vers: number): Promise<void> {
   noirVise = vers
@@ -1431,6 +1433,7 @@ function image(dt: number): void {
   nav.image(horloge)
   noir += Math.sign(noirVise - noir) * Math.min(Math.abs(noirVise - noir), dt / 0.7)
   $('#fondu').style.opacity = String(noir)
+  if (!vu && noir < 1) { vu = true; signalerVu() }
   if (noirTenir && noir === noirVise) { const t = noirTenir; noirTenir = null; t() }
   if (decor && !decor.interieur) masque.image(R.camera.position, [plume.racine.position.clone().setY(plume.racine.position.y + 0.3), vise.copy(R.orbit.target)])
 }
@@ -1443,7 +1446,7 @@ const boucle = () => {
   R.renderer.render(R.monde, R.camera)
 }
 R.renderer.setAnimationLoop(boucle)
-void commencer(params.has('choix'), await departDonne())
+void commencer(params.has('choix'), await departDonne(true))
 
 // Pour le robot (outils/jouer-tournee.cjs) : ce que la page montre, et où toucher à l'écran.
 declare global { interface Window { tournee: unknown } }

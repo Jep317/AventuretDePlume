@@ -18,16 +18,20 @@ const vers = (m: Record<string, unknown>) => { if (parent !== window) parent.pos
  *  choisit le tableau d'après : par exemple le pont dit par où Plume a traversé et la voie de la rivière). */
 export function signalerFin(suite?: Record<string, string>): void { vers({ fin: true, suite }) }
 
+/** Il y a quelque chose à voir (seulement après `depart(true)`). */
+export function signalerVu(): void { vers({ vu: true }) }
+
 /** Attendre le départ donné par la page qui enchaîne (tout de suite sans `#attendre`). Rend le point où l'enfant s'était
- *  arrêté dans ce tableau, s'il le reprend (à relire avec `relireEtat`) ; null : le tableau commence à son début. */
-export function depart(): Promise<Point | null> {
+ *  arrêté dans ce tableau, s'il le reprend (à relire avec `relireEtat`) ; null : le tableau commence à son début.
+ *  `attendVu` : le décor se prépare encore après le départ ; l'image d'attente reste jusqu'à `signalerVu()`. */
+export function depart(attendVu = false): Promise<Point | null> {
   if (!ENCHAINE || !params.has('attendre')) return Promise.resolve(null)
   return new Promise((ok) => {
     addEventListener('message', function go(e) {
       const m = e.data as { go?: boolean; point?: unknown }
       if (m?.go) { removeEventListener('message', go); ok(estPoint(m.point) ? m.point : null) }
     })
-    vers({ pret: true })
+    vers({ pret: true, attendVu })
   })
 }
 

@@ -24,6 +24,12 @@ import { TEMPETE } from '../../../src/adventure/histoire/tempete'
 import { auDernierGeste, cheminVers, ctx, filer, H, partieDeNuit, VOIES, type VoieNuit } from './nuit-partie'
 import type { Scene } from './pilote'
 import { Voix } from './voix'
+import { attendreLieu, plusAttendre } from './attente'
+import imageBarrage from './attente/barrage-nuit.webp'
+import imageBoulangerie from './attente/boulangerie-nuit.webp'
+import imagePort from './attente/port-nuit.webp'
+import imagePosteMatin from './attente/poste-matin.webp'
+import imagePosteNuit from './attente/poste-nuit.webp'
 import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
 import type { Point } from './reprise'
 import './jouer.css'
@@ -63,12 +69,12 @@ const presents = () => PIONS.filter((p) => propose(`placer.${aideDe(p)}`) || eta
 const lieuxDesPions = () => Object.fromEntries(PIONS.map((p) => { const v = etat.faits[`tempete.place.${aideDe(p)}`] as string; return [p, v && v !== 'aucun' ? v : null] }))
 
 // ─── Les lieux : une page par lieu du moteur ──────────────────────────────────────────────────────
-const PAGES: Record<string, { page: string; titre: string; matin: string }> = {
-  'village.poste': { page: 'qg.html', titre: 'À la poste', matin: 'Le matin, à la poste' },
-  'port.quai': { page: 'ponton.html', titre: 'Au port', matin: 'Le matin, au port' },
-  'port.ponton': { page: 'ponton.html', titre: 'Au port', matin: 'Le matin, au port' },
-  'village.boulangerie': { page: 'boulangerie-nuit.html', titre: 'À la boulangerie', matin: 'Le matin, à la boulangerie' },
-  'riviere.hutte': { page: 'tempete-barrage.html', titre: 'À la rivière', matin: 'Le matin, à la rivière' },
+const PAGES: Record<string, { page: string; titre: string; matin: string; image: string }> = {
+  'village.poste': { page: 'qg.html', titre: 'À la poste', matin: 'Le matin, à la poste', image: imagePosteNuit },
+  'port.quai': { page: 'ponton.html', titre: 'Au port', matin: 'Le matin, au port', image: imagePort },
+  'port.ponton': { page: 'ponton.html', titre: 'Au port', matin: 'Le matin, au port', image: imagePort },
+  'village.boulangerie': { page: 'boulangerie-nuit.html', titre: 'À la boulangerie', matin: 'Le matin, à la boulangerie', image: imageBoulangerie },
+  'riviere.hutte': { page: 'tempete-barrage.html', titre: 'À la rivière', matin: 'Le matin, à la rivière', image: imageBarrage },
 }
 const VOIE_BARRAGE: Record<VoieNuit, string> = { A: 'A', B: 'B', passe: 'CDE', aucune: 'passe' }
 /** Ce que la page d'un lieu doit montrer, d'après le moteur. */
@@ -83,7 +89,7 @@ function reglage(lieu: string): Record<string, unknown> {
 // Le matin de la 2e lettre violette, la poste est la page du tableau d'enquête (même lieu, autre page).
 const L0 = ['deuxieme-lettre-violette', 'lire-la-lettre-violette', 'le-tableau-d-enquete', 'en-route-pour-la-haut']
 const enquete = () => etat.lieu === 'village.poste' && (L0.includes(etat.enCours?.moment ?? '') || (!!etat.joues['deuxieme-lettre-violette'] && attente !== 'fin'))
-const ENQUETE = { page: 'enquete.html', titre: 'À la poste', matin: 'Le matin, à la poste' }
+const ENQUETE = { page: 'enquete.html', titre: 'À la poste', matin: 'Le matin, à la poste', image: imagePosteMatin }
 const pageDe = (lieu: string) => (lieu === 'village.poste' && enquete() ? ENQUETE : PAGES[lieu])
 const lettre2 = () => textToShow(H, etat, 'lettre-violette-2', VERSION) ?? textToShow(H, etat, 'lettre-violette-2', 'P1')
 function reglageEnquete(): Record<string, unknown> {
@@ -136,7 +142,7 @@ async function montrerLieu(lieu: string): Promise<void> {
   if (!p) return
   if (p.page !== pageCourante) {
     // Même lieu, autre page (la poste du tableau d'enquête) : l'écran noir, sans titre.
-    noir(lieu === lieuMontre ? null : passee() ? p.matin : p.titre)
+    noir(lieu === lieuMontre ? null : passee() ? p.matin : p.titre, passee() ? (lieu === 'village.poste' ? imagePosteMatin : null) : p.image)
     pageCourante = p.page
     scene = await charger(p.page)
     await scene.regler(reglage(lieu))
@@ -151,9 +157,12 @@ async function montrerLieu(lieu: string): Promise<void> {
 }
 
 // ─── L'écran noir entre deux lieux, les bulles, le récit, les choix ───────────────────────────────
-function noir(titre: string | null): void {
+/** `image` : le lieu où l'on va (null : le ciel du petit jour) ; sans elle, l'écran noir de la fin. */
+function noir(titre: string | null, image?: string | null): void {
   $('#carte').hidden = false
-  $('#carte').classList.add('noir')
+  $('#carte').classList.toggle('noir', image === undefined)
+  if (image === undefined) plusAttendre($('#carte'))
+  else attendreLieu($('#carte'), image)
   $('.titre').textContent = titre ?? ''
   $('.titre').hidden = !titre
   $('#aller').hidden = true

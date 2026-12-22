@@ -5,6 +5,14 @@
 // ce toucher rend la voix permise dans le cadre (même origine) et garde le plein écran.
 // Sans plein écran possible (iPhone), la page s'ajoute à l'écran d'accueil pour être jouée sans barre.
 import './jouer.css'
+import { attendreLieu, patienter, plusAttendre } from './attente'
+import imageHalte from './attente/halte.webp'
+import imagePont from './attente/pont.webp'
+import imagePosteDehors from './attente/poste-dehors.webp'
+import imagePosteNuit from './attente/poste-nuit.webp'
+import imagePoste from './attente/poste.webp'
+import imageRiveEst from './attente/rive-est.webp'
+import { lireDAvance, suspendre } from './avance'
 import { ecrireReprise, estPoint, lireReprise, type Point, type TableauGarde } from './reprise'
 
 // `enchaine` : le tableau d'avant finit par un toucher de l'enfant DANS L'IMAGE (l'arrivée : il touche le panneau ou la
@@ -12,6 +20,16 @@ import { ecrireReprise, estPoint, lireReprise, type Point, type TableauGarde } f
 // charge, puis il part seul (la voix y est permise : le cadre a `allow="autoplay"` et la page a déjà été touchée).
 // Son `bouton` ne sert que si l'on commence par lui (`#tableau=tri`).
 type Tableau = TableauGarde
+/** Ce qu'on voit en attendant un tableau (src/attente.ts) : l'image du lieu, et son nom si le tableau n'a pas de titre. */
+const LIEUX: Record<string, { image: string; nom: string }> = {
+  'tri.html': { image: imagePosteDehors, nom: 'La poste' },
+  'tournee.html': { image: imagePoste, nom: 'La tournée du village' },
+  'pont.html': { image: imagePont, nom: 'Le pont du moulin' },
+  'rive-est.html': { image: imageRiveEst, nom: 'Sur la rive est…' },
+  'nuit.html': { image: imagePosteNuit, nom: 'La nuit de tempête' },
+  'montagne.html': { image: imageHalte, nom: 'La journée là-haut' },
+}
+const lieuDe = (t: Tableau) => LIEUX[t.page.split('#')[0]]
 const TABLEAUX: Tableau[] = [
   { page: 'arrivee.html', bouton: '⛵ Monter à bord' },
   { page: 'tri.html', bouton: 'Aller à la poste ▶', enchaine: true },
@@ -77,12 +95,16 @@ const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 let rang = 0
 let cadre: HTMLIFrameElement | null = null
 let pret = false
+let attendVu = false             // le tableau préviendra (`vu`) quand son image sera là
+let enRoute = false              // parti, mais pas encore d'image
 let seul = false                 // ce tableau part sans bouton (enchaîné au toucher de l'enfant dans le précédent)
 
 function charger(i: number, depuis: Point | null = null): void {
+  suspendre()                    // la lecture d'avance (src/avance.ts) laisse la ligne au tableau qui se charge
   rang = i
   point = depuis
   pret = false
+  attendVu = enRoute = false
   seul = false
   cadre?.remove()
   cadre = document.createElement('iframe')
@@ -98,9 +120,15 @@ function charger(i: number, depuis: Point | null = null): void {
 
 function ecran(titre: string | null, quitter = false): void {
   $('#carte').hidden = false
-  $('#carte').classList.toggle('noir', rang > 0 || quitter)
-  $('.titre').textContent = titre ?? ''
-  $('.titre').hidden = !titre
+  const carte = $('#carte')
+  const lieu = quitter ? undefined : lieuDe(liste[rang])
+  carte.classList.toggle('noir', !lieu && (rang > 0 || quitter))
+  if (lieu) attendreLieu(carte, lieu.image)
+  else plusAttendre(carte)
+  patienter(carte, !pret)
+  const nom = titre ?? lieu?.nom
+  $('.titre').textContent = nom ?? ''
+  $('.titre').hidden = !nom
   $('#aller').hidden = quitter
   document.querySelectorAll('#carte .fin').forEach((e) => e.remove())
   if (quitter) {
@@ -115,11 +143,14 @@ function ecran(titre: string | null, quitter = false): void {
 
 addEventListener('message', (e) => {
   if (e.source !== cadre?.contentWindow) return
-  const m = e.data as { plume?: boolean; pret?: boolean; fin?: boolean; suite?: Record<string, string>; point?: unknown }
+  const m = e.data as { plume?: boolean; pret?: boolean; fin?: boolean; suite?: Record<string, string>; point?: unknown; vu?: boolean; attendVu?: boolean }
   if (!m?.plume) return
   if (estPoint(m.point)) { point = m.point; garderPartie() }
+  if (m.vu && enRoute) montrer()
   if (m.pret) {
     pret = true
+    attendVu = !!m.attendVu
+    patienter($('#carte'), false)
     if (seul) return partir()
     const b = $<HTMLButtonElement>('#aller')
     b.disabled = false
@@ -140,13 +171,22 @@ addEventListener('message', (e) => {
 
 // Le toucher de l'enfant : plein écran (couché sur un téléphone), puis le tableau part.
 $('#aller').onclick = () => { pleinEcran(); partir() }
+function montrer(): void { enRoute = false; $('#carte').hidden = true }
 function partir(): void {
   if (!pret || !cadre) return
   seul = false
-  $('#carte').hidden = true
+  // Un tableau qui prépare encore son décor une fois parti (la tournée) dit quand il y a quelque chose à voir.
+  if (attendVu) {
+    enRoute = true
+    ecran(liste[rang].titre ?? null)
+    $('#aller').hidden = true
+    patienter($('#carte'), true)
+  } else montrer()
   garderPartie()
   cadre.contentWindow?.postMessage({ go: true, point }, '*')
   cadre.focus()
+  for (const l of Object.values(LIEUX)) new Image().src = l.image
+  void lireDAvance(liste[rang].page)   // pendant que l'enfant joue, la suite se lit d'avance
 }
 
 const peutPlein = !!document.documentElement.requestFullscreen
@@ -183,10 +223,8 @@ function proposerDeReprendre(g: NonNullable<ReturnType<typeof lireReprise>>): vo
   charger(r, g.point)
   const deuxBoutons = () => {
     ecran('Les aventures de Plume')
-    $('#carte').classList.remove('noir')
     boutonsDuBas([['↻ Recommencer du début', () => {
       ecran('Recommencer toute l’histoire ?')
-      $('#carte').classList.remove('noir')
       $('#aller').hidden = true
       boutonsDuBas([['Non, je reprends', deuxBoutons], ['Oui, depuis le début', neuve]])
     }]])
