@@ -216,8 +216,27 @@ button {
 .plume3d.ready canvas {
   opacity: 1;
 }
-.plume3d.ready > .plume {
+.plume3d.ready > .plume,
+.plume3d.waiting > .plume {
   visibility: hidden;
+}
+.plume3d.ready canvas {
+  transition: opacity 0.25s ease;
+}
+/* La 3D n'est pas encore là : une ombre au sol, seulement si ça dure un peu. */
+.plume3d.waiting::before {
+  content: '';
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 3%;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(50, 40, 70, 0.3), transparent);
+  animation: ombre-attend 1.6s ease-in-out 0.5s infinite alternate both;
+}
+@keyframes ombre-attend {
+  from { opacity: 0; transform: scale(0.7); }
 }
 .plume.silhouette {
   filter: grayscale(1) opacity(0.45);
@@ -1518,6 +1537,10 @@ button {
 .map-ground.ready {
   animation: ile-arrive 0.5s ease both;
 }
+/* Tant que l'île n'est pas peinte, rien d'elle ne se voit : ses étapes flotteraient sur la mer. */
+.map-ground.waiting ~ * {
+  visibility: hidden;
+}
 @keyframes ile-arrive {
   from { opacity: 0; }
 }
@@ -2711,7 +2734,8 @@ button {
   left: 0;
   top: 0;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  align-items: center;
   gap: 34px;
   transform-origin: 0 0;
 }
@@ -2721,9 +2745,6 @@ button {
   margin: 0;
   padding: 0;
   overflow: visible;
-}
-.atlas .home-row {
-  order: -1;
 }
 .atlas .archipelago {
   align-items: flex-end;
@@ -2794,6 +2815,16 @@ button {
 .far .home-sign {
   z-index: 5;
   scale: calc(var(--loupe, 1) * 0.86);
+}
+/* Les noms se rangent dans la mer, de part et d'autre : l'île de Plume est juste sous les autres. */
+.far .map-inner:first-child .map-sign {
+  translate: calc(var(--loupe, 1) * -48px) calc(var(--loupe, 1) * -40px);
+}
+.far .map-inner:last-child .map-sign {
+  translate: calc(var(--loupe, 1) * 95px) calc(var(--loupe, 1) * -40px);
+}
+.far .home-row .home-sign {
+  translate: calc(var(--loupe, 1) * 95px) calc(var(--loupe, 1) * 52px);
 }
 .far .map-name {
   display: block;

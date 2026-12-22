@@ -61,15 +61,32 @@ export async function teindre(b: Personnage, id: CompanionId, couleur: string): 
   m.map = await image(`${id}.${couleur}.webp`)
 }
 
+/** Le dessin 2D n'est montré que si la 3D échoue, ou n'est toujours pas là après ce délai (ms) : jamais avant elle. */
+export const PATIENCE = 10_000
+
+/** Téléphone ou tablette : moins de mémoire pour la carte graphique, on dessine un peu moins fin. */
+export const FINESSE = matchMedia('(pointer: coarse)').matches ? 1.5 : 2
+
+let gl: boolean | null = null
+/** Le navigateur sait-il dessiner en 3D ? Un seul essai, rendu aussitôt : un téléphone n'accepte que peu de moteurs 3D. */
+export function webgl(): boolean {
+  if (gl === null) {
+    try {
+      const c = document.createElement('canvas').getContext('webgl2')
+      gl = !!c
+      c?.getExtension('WEBGL_lose_context')?.loseContext()
+    } catch {
+      gl = false
+    }
+  }
+  return gl
+}
+
 let oui: boolean | null = null
 /** La 3D est-elle possible ici ? (`#2d` dans l'adresse la coupe, pour comparer.) */
 export function troisPossible(): boolean {
   if (oui === null) {
-    try {
-      oui = location.protocol !== 'file:' && !/(^|[#&])2d\b/.test(location.hash) && !!document.createElement('canvas').getContext('webgl2')
-    } catch {
-      oui = false
-    }
+    oui = location.protocol !== 'file:' && !/(^|[#&])2d\b/.test(location.hash) && webgl()
   }
   return oui
 }

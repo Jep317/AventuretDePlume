@@ -8964,5 +8964,498 @@
    "nom": "malice",
    "force": 1
   }
+ },
+ "c042f297": {
+  "qui": "barnabe",
+  "texte": "Pas une lettre oubliée. Hmpf… C’est du beau travail.",
+  "fichier": "c042f297.mp3",
+  "sim": 0.95,
+  "entendu": "Pas une lettre oubliée.  C'est du beau travail.",
+  "duree": 5.68,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "371f33cb": {
+  "qui": "barnabe",
+  "texte": "La pluie a effacé les noms. Lis chaque lettre : tu trouveras à qui la porter.",
+  "fichier": "371f33cb.mp3",
+  "sim": 1.0,
+  "entendu": "La pluie a effacé les noms.  Lis chaque lettre, tu trouveras à qui la porter.",
+  "duree": 5.0,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "16558aa5": {
+  "qui": "barnabe",
+  "texte": "Hmpf. Voilà le courrier du jour !",
+  "fichier": "16558aa5.mp3",
+  "sim": 0.83,
+  "entendu": "Hum, voilà le courrier du jour.",
+  "duree": 2.84,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "7d73f9e0": {
+  "qui": "plume",
+  "texte": "Je touche une lettre dans ma sacoche, pour la lire.",
+  "fichier": "7d73f9e0.mp3",
+  "sim": 1.0,
+  "entendu": "Je touche une lettre dans ma sacoche pour la lire.",
+  "duree": 2.32,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "d182d293": {
+  "qui": "barnabe",
+  "texte": "Hmpf… Ma sœur m’invite ! Je vais préparer mes affaires.",
+  "fichier": "d182d293.mp3",
+  "sim": 0.91,
+  "entendu": "Hum, ma sœur m'invite. Je vais préparer mes affaires.",
+  "duree": 5.36,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "d86d40a1": {
+  "qui": "capitaine",
+  "texte": "Mon vieil ami pense encore à moi ! Ce soir, je lui réponds.",
+  "fichier": "d86d40a1.mp3",
+  "sim": 1.0,
+  "entendu": "Mon vieil ami pense encore à moi. Ce soir, je lui réponds.",
+  "duree": 4.52,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "b835b5a3": {
+  "qui": "milo",
+  "texte": "Une fleur pour Mila ? Je cours la lui porter !",
+  "fichier": "b835b5a3.mp3",
+  "sim": 0.72,
+  "entendu": "Une fleur pour Mila. Je cours la vie portée.",
+  "duree": 4.28,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "ff47a77e": {
+  "qui": "hector",
+  "texte": "Mon cousin arrive à vélo ? Je vais guetter la route !",
+  "fichier": "ff47a77e.mp3",
+  "sim": 0.9,
+  "entendu": "Mon cousin arrive à vélo. Je vais guéter la route.",
+  "duree": 3.8,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "c09ad33d": {
+  "qui": "mila",
+  "texte": "Mes parents vont bientôt rentrer ! Youpi !",
+  "fichier": "c09ad33d.mp3",
+  "sim": 0.83,
+  "entendu": "Mes parents vont bientôt rentrer.  Youpie !",
+  "duree": 2.55,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "e535ea20": {
+  "qui": "barnabe",
+  "texte": "Trois petits chiens ! Hmpf… Je n’ai pas souri, hein.",
+  "fichier": "e535ea20.mp3",
+  "sim": 0.8,
+  "entendu": "Trois petits chiens.  Hum, je n'ai pas souris, hein.",
+  "duree": 4.0,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "97a808bf": {
+  "qui": "capitaine",
+  "texte": "Moi, je me souviens de tout. Quel beau voyage c’était !",
+  "fichier": "97a808bf.mp3",
+  "sim": 1.0,
+  "entendu": "Moi, je me souviens de tout, quel beau voyage c'était.",
+  "duree": 4.92,
+  "exag": 0.55,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "e2715827": {
+  "qui": "milo",
+  "texte": "Mamie a rangé mes tableaux ! Je ferai bien attention.",
+  "fichier": "e2715827.mp3",
+  "sim": 0.8,
+  "entendu": "Mamy a rangé mes tableaux. Je ferai bien attention.",
+  "duree": 3.55,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "267f5c98": {
+  "qui": "capitaine",
+  "texte": "Mes histoires dans un cahier ? Quel beau cadeau !",
+  "fichier": "267f5c98.mp3",
+  "sim": 0.88,
+  "entendu": "Mes histoires dans un cahier. Quelle beau cadeau !",
+  "duree": 4.28,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "d69fcffc": {
+  "qui": "barnabe",
+  "texte": "Plus de courrier pour l’instant. Il y en aura après tes prochaines dictées !",
+  "fichier": "d69fcffc.mp3",
+  "sim": 0.93,
+  "entendu": "Plus de courriers pour l'instant, il y en aura après tes prochaines dictées.",
+  "duree": 5.08,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "b0ee0d72": {
+  "qui": "plume",
+  "texte": "À qui est cette lettre ? Je la relis, puis je vais voir la bonne personne.",
+  "fichier": "b0ee0d72.mp3",
+  "sim": 0.87,
+  "entendu": "À qui est cette lettre ? Je la relie, juste je vais voir la bonne personne.",
+  "duree": 4.28,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b97ec421": {
+  "qui": "barnabe",
+  "texte": "Hmpf. Ce n’est pas pour moi. Relis bien la lettre.",
+  "fichier": "b97ec421.mp3",
+  "sim": 0.91,
+  "entendu": "Hum, ce n'est pas pour moi. Relis bien la lettre.",
+  "duree": 2.5,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "a9cd9a72": {
+  "qui": "rosalie",
+  "texte": "Ah non, mon petit chou, cette lettre n’est pas pour moi.",
+  "fichier": "a9cd9a72.mp3",
+  "sim": 1.0,
+  "entendu": "Ah non mon petit chou, cette lettre n'est pas pour moi.",
+  "duree": 3.3,
+  "exag": 0.64,
+  "cfg": 0.44,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "0f69fa13": {
+  "qui": "hector",
+  "texte": "Voyons, voyons… Non, ce n’est pas mon courrier.",
+  "fichier": "0f69fa13.mp3",
+  "sim": 1.0,
+  "entendu": "Voyons, voyons, non, ce n'est pas mon courrier.",
+  "duree": 3.04,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "490f59c4": {
+  "qui": "capitaine",
+  "texte": "Non, moussaillon. Cette lettre cherche quelqu’un d’autre.",
+  "fichier": "490f59c4.mp3",
+  "sim": 0.89,
+  "entendu": "Non, Mosaillon, cette lettre cherche quelqu'un d'autre.",
+  "duree": 4.28,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "38a9d389": {
+  "qui": "mila",
+  "texte": "Oh, ce n’est pas pour moi ! Relis-la, tu vas trouver.",
+  "fichier": "38a9d389.mp3",
+  "sim": 0.87,
+  "entendu": "Oh, ce n'est pas pour moi, Rolida. Tu vas trouver.",
+  "duree": 4.36,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "892483e5": {
+  "qui": "milo",
+  "texte": "Pas pour moi ! Dommage !",
+  "fichier": "892483e5.mp3",
+  "sim": 1.0,
+  "entendu": "Pas pour moi. Dommage.",
+  "duree": 1.65,
+  "exag": 0.71,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "49aa3347": {
+  "qui": "lucie",
+  "texte": "Non, ce n’est pas pour moi. Regarde bien ce qu’elle raconte.",
+  "fichier": "49aa3347.mp3",
+  "sim": 1.0,
+  "entendu": "Non, ce n'est pas pour moi.  Regarde bien ce qu'elle raconte.",
+  "duree": 5.24,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "63cbf8e3": {
+  "qui": "lucien",
+  "texte": "Hmm… non… pas pour moi. Je peux me rendormir ?",
+  "fichier": "63cbf8e3.mp3",
+  "sim": 0.94,
+  "entendu": "Non, pas pour moi, je peux me rendormir.",
+  "duree": 4.24,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "09ba6b66": {
+  "qui": "plume",
+  "texte": "Toutes les lettres sont données ! Je retourne voir Barnabé à la poste.",
+  "fichier": "09ba6b66.mp3",
+  "sim": 1.0,
+  "entendu": "Toutes les lettres sont données. Je retourne voir Barnabé à la poste.",
+  "duree": 4.48,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "3718a504": {
+  "qui": "plume",
+  "texte": "Une tempête ! Il faut prévenir tout le village !",
+  "fichier": "3718a504.mp3",
+  "sim": 1.0,
+  "entendu": "Une tempête ! Il faut prévenir tout le village !",
+  "duree": 3.0,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ },
+ "4b3bce25": {
+  "qui": "plume",
+  "texte": "L’hirondelle de l’abri vole vite. Et si elle portait un mot ?",
+  "fichier": "4b3bce25.mp3",
+  "sim": 0.8,
+  "entendu": "l'irondelle de l'abri volvite, et si elle portait un mot.",
+  "duree": 3.88,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "017bde7b": {
+  "qui": "plume",
+  "texte": "Elle ne peut aller que chez une personne. À qui j’envoie mon mot ?",
+  "fichier": "017bde7b.mp3",
+  "sim": 1.0,
+  "entendu": "Elle ne peut aller que chez une personne, à qui j'envoie mon mot.",
+  "duree": 4.0,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "cf475b51": {
+  "qui": "plume",
+  "texte": "Vole, petite hirondelle ! Porte vite mon mot !",
+  "fichier": "cf475b51.mp3",
+  "sim": 0.69,
+  "entendu": "Voil petitirondel, porte vite mon mot.",
+  "duree": 3.0,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "6fa8a00d": {
+  "qui": "margot",
+  "texte": "Ondine ne pouvait pas prévenir tout le monde. Elle m’a passé ton mot, mais il est tard !",
+  "fichier": "6fa8a00d.mp3",
+  "sim": 1.0,
+  "entendu": "Ondine ne pouvait pas prévenir tout le monde.  Elle m'a passé ton mot, mais il est tard.",
+  "duree": 4.96,
+  "exag": 0.64,
+  "cfg": 0.59,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "essoufflée"
+  }
+ },
+ "f43e28ba": {
+  "qui": "margot",
+  "texte": "Ton mot est arrivé tout droit chez moi, Plume !",
+  "fichier": "f43e28ba.mp3",
+  "sim": 0.89,
+  "entendu": "Ton mot est arrivé tout droit chez moi.  Prume.",
+  "duree": 2.84,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "085ce017": {
+  "qui": "margot",
+  "texte": "Rosalie ne pouvait pas prévenir tout le monde. Elle m’a passé ton mot, mais il est tard !",
+  "fichier": "085ce017.mp3",
+  "sim": 1.0,
+  "entendu": "Rosalie ne pouvait pas prévenir tout le monde.  Elle m'a passé ton mot, mais il est tard.",
+  "duree": 4.0,
+  "exag": 0.64,
+  "cfg": 0.59,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "essoufflée"
+  }
+ },
+ "4f9a5c88": {
+  "qui": "margot",
+  "texte": "Là-haut aussi, ça souffle ! Mais j’ai eu le temps : Gisèle et le professeur sont prévenus !",
+  "fichier": "4f9a5c88.mp3",
+  "sim": 1.0,
+  "entendu": "Là-haut aussi, ça souffle, mais j'ai eu le temps, Gisèle et le professeur sont prévenus.",
+  "duree": 4.8,
+  "exag": 0.69,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "e5120b97": {
+  "qui": "margot",
+  "texte": "J’ai pu prévenir tout le monde, parce que ton mot est arrivé vite !",
+  "fichier": "e5120b97.mp3",
+  "sim": 0.93,
+  "entendu": "J'ai pu prévenir tout le monde parce que ton moment est arrivé vite.",
+  "duree": 3.36,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "reconnaissante"
+  }
+ },
+ "a47671a1": {
+  "qui": "plume",
+  "texte": "Elle vole vite ! Elle peut porter mon mot au village.",
+  "fichier": "a47671a1.mp3",
+  "sim": 1.0,
+  "entendu": "Elle vole vite. Elle peut porter mon mot au village.",
+  "duree": 2.88,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c3f0da6d": {
+  "qui": "plume",
+  "texte": "Qui faut-il prévenir ? Je peux relire le mot du professeur.",
+  "fichier": "c3f0da6d.mp3",
+  "sim": 1.0,
+  "entendu": "Qui faut-il prévenir ? Je peux relire le mot du professeur.",
+  "duree": 3.25,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }
