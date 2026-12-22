@@ -1,7 +1,7 @@
 {
  "personnage": "firmin",
  "pieces": [],
- "points": 32334,
+ "points": 34998,
  "jointes": [],
  "lignes": [
   {
@@ -26,7 +26,7 @@
    "quoi": "mouvement « oui »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.006044949730085881
+   "pliure": 0.004825168605398587
   },
   {
    "quoi": "mouvement « non »",
@@ -44,13 +44,13 @@
    "quoi": "mouvement « triste »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.006576650055605371
+   "pliure": 0.005391735834136953
   },
   {
    "quoi": "mouvement « hausser »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.00686458824843771
+   "pliure": 0.007192594463673989
   },
   {
    "quoi": "mouvement « etirer »",
@@ -116,7 +116,7 @@
    "quoi": "mouvement « ronger »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.008628956471375836
+   "pliure": 0.0072771660475510515
   },
   {
    "quoi": "mouvement « diriger »",
@@ -128,7 +128,7 @@
    "quoi": "mouvement « plan »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.005482451021336772
+   "pliure": 0.004225963869770722
   },
   {
    "quoi": "mouvement « bouder »",
@@ -140,31 +140,31 @@
    "quoi": "mouvement « nager »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.03308825335922896
+   "pliure": 0.0330347982760217
   },
   {
    "quoi": "mouvement « plonger »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.03080727818406177
+   "pliure": 0.03063354925070748
   },
   {
    "quoi": "mouvement « caler »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.031034005121521675
+   "pliure": 0.03086427085016771
   },
   {
    "quoi": "mouvement « pousser »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.03308825335922896
+   "pliure": 0.0330347982760217
   },
   {
    "quoi": "mouvement « repecher »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.03261199190004711
+   "pliure": 0.03253273449198727
   },
   {
    "quoi": "mouvement « queue »",
@@ -180,6 +180,12 @@
   },
   {
    "quoi": "expression « content »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « ravi »",
    "propre": true,
    "endroits": [],
    "pliure": 0
@@ -203,6 +209,12 @@
    "pliure": 0
   },
   {
+   "quoi": "expression « peur »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
    "quoi": "expression « endormi »",
    "propre": true,
    "endroits": [],
@@ -212,7 +224,7 @@
    "quoi": "bouche grande ouverte, tête baissée",
    "propre": true,
    "endroits": [],
-   "pliure": 0.03788499737694573
+   "pliure": 0.02872179155790435
   },
   {
    "quoi": "regard au bout de sa course",

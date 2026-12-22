@@ -595,6 +595,13 @@
     top: 8px;
     width: min(44vw, 520px);
   }
+  /* Sur un petit écran, la bulle couvre parfois ce qui se touche (le casier de tri) : le doigt passe au travers, sauf ses boutons. */
+  .av-plein .av-retour {
+    pointer-events: none;
+  }
+  .av-plein .av-retour button {
+    pointer-events: auto;
+  }
   .av-plein .av-bulle {
     padding: 8px 14px;
     font-size: 1.05rem;

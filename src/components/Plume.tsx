@@ -1,8 +1,11 @@
-import { useId, useLayoutEffect, useRef, useState, type JSX } from 'react'
+import { type MutableRefObject, useId, useLayoutEffect, useRef, useState, type JSX } from 'react'
 import { SLOTS, renderLayer, type Slot } from '../data/wardrobe'
 import { useSave } from '../state/store'
 import { useSpeaking } from '../audio/voice'
-import { COMPANION_BY_ID, type CompanionId } from '../data/companions'
+import { COMPANION_BY_ID, baseColor, type CompanionId } from '../data/companions'
+import { troisPossible } from '../trois/chargement'
+import type { Portrait } from '../trois/portraits'
+import { Plume3D } from './Plume3D'
 import { Dragon } from './Dragon'
 import { Robot } from './Robot'
 import { Dino } from './Dino'
@@ -28,6 +31,10 @@ interface Props {
   color?: string
   /** Plume tient une baguette magique dans l'aile droite et l'agite (analyse en cours). Chouette seulement. */
   wand?: boolean
+  /** Toujours le dessin, jamais la 3D. */
+  flat?: boolean
+  /** Le portrait 3D, pour lui faire jouer un numéro. */
+  handle?: MutableRefObject<Portrait | null>
 }
 
 /** Couleurs des yeux et des sourcils (chaque compagnon a les siennes). */
@@ -71,7 +78,15 @@ export function Plume(props: Props) {
   const accessories = props.accessories ?? (who === chosen ? equipped : (outfits[who] ?? NONE))
   const Art = ART_OF[who] ?? Owl
   const color = props.color ?? colorOf[who]
-  return <Art {...props} accessories={accessories} color={color} />
+  const art = <Art {...props} accessories={accessories} color={color} />
+  // En 3D dès qu'il est assez grand (les vignettes, la baguette et la silhouette restent dessinées).
+  const flat = props.flat ?? ((props.size ?? 160) < MIN_3D || !!props.wand || !!props.className)
+  if (flat || !troisPossible()) return art
+  return (
+    <Plume3D id={who} color={color ?? baseColor(who)} outfit={accessories} mood={props.mood ?? 'neutral'} talking={props.talking} bounceKey={props.bounceKey} handle={props.handle}>
+      {art}
+    </Plume3D>
+  )
 }
 
 /**
@@ -211,6 +226,8 @@ function Owl({ mood = 'neutral', size = 160, accessories, bounceKey, className =
 }
 
 const NONE: string[] = []
+/** En dessous de cette largeur, le dessin suffit. */
+const MIN_3D = 86
 
 /** Dessin de chaque compagnon (ajouter ici un nouveau compagnon). */
 const ART_OF: Record<CompanionId, (p: Props) => JSX.Element> = { owl: Owl, dragon: Dragon, robot: Robot, dino: Dino, fox: Fox, robin: Robin, rabbit: Rabbit, unicorn: Unicorn }

@@ -24,6 +24,17 @@ def preparer(qui, ex):
     if nom:
         son, sr = ta.load(reference(nom)); son = ta.functional.resample(son, sr, tts.sr)[0, :10 * tts.sr].numpy()
         tts.conds.gen = tts.s3gen.embed_ref(son, tts.sr, device='cpu')
+def couper_queue(wav):
+    # Chatterbox ajoute parfois un petit bruit après la phrase : un éclat de 0,2 s au plus, après 0,35 s de silence.
+    n = tts.sr // 20; x = wav.squeeze(0)
+    son = [float(x[i:i + n].pow(2).mean().sqrt()) > 0.0126 for i in range(0, len(x), n)]  # -38 dB
+    fin = len(son)
+    while fin and not son[fin - 1]: fin -= 1
+    debut = fin
+    while debut and son[debut - 1]: debut -= 1
+    avant = debut
+    while avant and not son[avant - 1]: avant -= 1
+    return wav[:, :(avant + 2) * n] if avant and fin - debut <= 4 and debut - avant >= 7 else wav
 def cle(qui, texte):
     h = 0x811c9dc5
     for ch in (qui + '|' + texte).encode('utf-16-le').hex() and [ord(c) for c in qui + '|' + texte]:
@@ -53,6 +64,7 @@ for i, l in enumerate(lignes):
             wav = tts.generate(pourtts(texte), language_id='fr', exaggeration=ex, cfg_weight=cfg)
         except (IndexError, RuntimeError) as err:  # rare : la génération déborde ; on tente un autre tirage
             print(f'  essai {essai} raté : {err}', flush=True); continue
+        wav = couper_queue(wav)
         a = ta.functional.resample(wav, tts.sr, 16000).squeeze().numpy().astype(np.float32)
         segs, _ = asr.transcribe(a, language='fr', beam_size=3)
         lu = ' '.join(s.text for s in segs)

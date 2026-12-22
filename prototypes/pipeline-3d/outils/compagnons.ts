@@ -1,0 +1,30 @@
+// Range les compagnons du jeu (Plume et les sept mascottes) dans public/trois/, prêts pour le jeu des exercices :
+// le modèle allégé (outils/alleger.ts), une image par couleur (WebP), la fiche. Les noms sont ceux de la
+// sauvegarde du jeu (src/data/companions.ts) : owl.glb, owl.turquoise.webp, owl.json.
+//   npx tsx outils/compagnons.ts [pistache boulon …]
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import sharp from 'sharp'
+import { alleger } from './alleger'
+
+/** modèle -> [compagnon du jeu, nom de sa couleur d'origine] */
+const QUI: Record<string, [string, string]> = {
+  plume_jeu: ['owl', 'turquoise'], pistache: ['dragon', 'vert'], boulon: ['robot', 'gris'], gribouille: ['dino', 'violet'],
+  roussette: ['fox', 'roux'], rubis: ['robin', 'brun'], caramel: ['rabbit', 'caramel'], paillette: ['unicorn', 'blanc'],
+}
+const SORTIE = '../../public/trois'
+mkdirSync(SORTIE, { recursive: true })
+const ko = (f: string) => Math.round(statSync(f).size / 1024)
+await Promise.all(Object.entries(QUI).filter(([m]) => process.argv.length < 3 || process.argv.includes(m)).map(async ([modele, [id, origine]]) => {
+  const d = `modele/${modele}`
+  if (!existsSync(`${d}/${modele}.glb`)) return
+  const fiche = JSON.parse(readFileSync(`${d}/${modele}.json`, 'utf8')) as { images: Record<string, string> }
+  writeFileSync(`${SORTIE}/${id}.glb`, await alleger(new Uint8Array(readFileSync(`${d}/${modele}.glb`)), true))
+  writeFileSync(`${SORTIE}/${id}.json`, JSON.stringify(fiche))
+  const images = []
+  for (const [tenue, png] of Object.entries(fiche.images)) {
+    const f = `${SORTIE}/${id}.${tenue || origine}.webp`
+    await sharp(`${d}/${png}`).webp({ quality: 86, effort: 5 }).toFile(f)
+    images.push(ko(f))
+  }
+  console.log(`${id} : modèle ${ko(`${SORTIE}/${id}.glb`)} ko, images ${images.join(' + ')} ko`)
+}))

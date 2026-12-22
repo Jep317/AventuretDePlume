@@ -6,6 +6,7 @@
 import { repairGame } from '../../../src/adventure/noyau/etat'
 import type { Etat, Histoire } from '../../../src/adventure/noyau/types'
 import { sanitizeGame } from '../../../src/adventure/sauvegarde'
+import { eteindreIci } from './ambiance'
 import { estPoint, type Point } from './reprise'
 
 const params = new URLSearchParams(location.hash.slice(1))
@@ -16,7 +17,7 @@ const vers = (m: Record<string, unknown>) => { if (parent !== window) parent.pos
 
 /** Le tableau est fini : la page qui l'enchaîne passe au suivant. `suite` dit comment il a fini (la page qui enchaîne
  *  choisit le tableau d'après : par exemple le pont dit par où Plume a traversé et la voie de la rivière). */
-export function signalerFin(suite?: Record<string, string>): void { vers({ fin: true, suite }) }
+export function signalerFin(suite?: Record<string, string>): void { eteindreIci(() => vers({ fin: true, suite })) }
 
 /** Il y a quelque chose à voir (seulement après `depart(true)`). */
 export function signalerVu(): void { vers({ vu: true }) }

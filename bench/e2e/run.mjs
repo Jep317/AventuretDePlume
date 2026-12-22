@@ -254,6 +254,7 @@ async function runScenario(sc) {
         words: [...document.querySelectorAll('.reading-sentence span[data-w]')].map((s) => (s.className === 'heard' ? 'V' : s.className === 'retry' ? 'O' : s.className === 'pending' ? 'p' : '.')).join(''),
         over: !!document.querySelector('.result-stars'),
         bubble: document.querySelector('.bubble')?.textContent ?? '',
+        skip: !!document.querySelector('button[aria-label="J’ai lu, on passe à la suite"]'),
         gauge: !!document.querySelector('.wand-gauge'),
         lit: [...document.querySelectorAll('.reading-sentence span[data-w].wand-lit')].map((x) => Number(x.dataset.w)),
       }))

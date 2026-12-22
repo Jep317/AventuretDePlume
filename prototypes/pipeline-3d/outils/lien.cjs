@@ -3,7 +3,8 @@
 // qu'elle montre, et ce qu'une page a lu sert aux suivantes ; jouer.html lit d'avance la suite pendant que l'enfant
 // joue (lien.json, src/avance.ts). Le dossier pèse environ quatre fois moins qu'avec une page = un fichier.
 // Une page AJOUTÉE au lien ★ s'ajoute à la liste PAGES ci-dessous, à sa place dans l'ordre du jeu (c'est l'ordre de
-// la lecture d'avance). Les voix (apercus/prologue/voix/) et les objets du vestiaire
+// la lecture d'avance). Le jeu (index.html) et ses mascottes en 3D
+// (trois/, depuis public/trois) sont refaits avec lui. Les voix (apercus/prologue/voix/) et les objets du vestiaire
 // (apercus/prologue/vestiaire/, à refaire avec outils/vestiaire.ts si un objet change) ne sont pas touchés.
 // Usage : node outils/lien.cjs [--sans-jeu] [--vers dossier]
 //   --sans-jeu : garde le index.html (le jeu, l'île de Plume) déjà là au lieu de le reconstruire à la racine du dépôt.
@@ -34,6 +35,9 @@ if (!args.includes('--sans-jeu')) {
   const jeu = fs.mkdtempSync('/tmp/jeu-')
   lancer(`npx vite build --outDir ${jeu} --emptyOutDir`, depot, { VITE_PROLOGUE_3D: 'jouer.html' })
   fs.copyFileSync(path.join(jeu, 'index.html'), path.join(vers, 'index.html'))
+  // Les mascottes en 3D du jeu (public/trois). Leurs habits sont ceux de l'aventure, déjà là (vestiaire/).
+  fs.rmSync(path.join(vers, 'trois'), { recursive: true, force: true })
+  fs.cpSync(path.join(jeu, 'trois'), path.join(vers, 'trois'), { recursive: true })
   fs.rmSync(jeu, { recursive: true, force: true })
 }
 

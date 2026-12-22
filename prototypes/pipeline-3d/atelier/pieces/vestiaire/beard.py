@@ -17,6 +17,7 @@ def decrire(p, c):
     # Le long du bas du visage, une bande bien pleine ; dessous, de grosses mèches plus longues au milieu, portées par
     # trois os qui se balancent chacun de son côté (la barbe s'écarte du buste quand la tête se baisse ou tourne).
     N = 17
+    vraie = 'bouche' in p.info['visage']
     X = np.linspace(-1, 1, N)
     sens = lambda lac: unit(V(0.3 * np.sin(lac), -1, 0.42 * np.cos(lac)))
     racine = lambda x: p.sur_tete(x, -0.64 + 0.3 * abs(x) ** 2, 1.1)
@@ -27,7 +28,10 @@ def decrire(p, c):
         chaines[nom] = sens(x0)
     for i, x in enumerate(X):
         haut, bord = p.sur_tete(x, -0.44 + 0.38 * abs(x) ** 2, 1.0), racine(x)
-        a.forme(C(f'joue{i}', 'head', haut, bord, 0.021, 0.03, paint=laine, couleur=c))
+        os_haut = 'head'
+        if vraie and abs(x) < 0.36:                                # sous une vraie bouche : la barbe part du menton et le suit, sinon elle se voit DANS la bouche
+            haut, os_haut = p.sur_tete(x, -0.6, 1.06), 'jaw'
+        a.forme(C(f'joue{i}', os_haut, haut, bord, 0.021, 0.03, paint=laine, couleur=c))
         if abs(x) > 0.7:
             continue
         long = ry * (0.04 + 0.44 * np.cos(x * 1.9) ** 1.2) * (1 if i % 2 == 0 else 0.86)
