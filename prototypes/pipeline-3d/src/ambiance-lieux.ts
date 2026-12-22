@@ -30,6 +30,7 @@ export const LIEUX_SONORES: Record<string, SonDuLieu> = {
   'village.rue-de-mirabou': { fond: { ruisseau: 0.12, vent: 0.14 }, semis: [MERLES] },
   'village.boulangerie': { fond: { ruisseau: 0.12, feu: 0.35 }, semis: [MERLES_LOIN] },
   'village.dedans': { fond: { feu: 0.5 }, dedans: true },
+  'village.theatre': { fond: { pendule: 0.12 }, dedans: true },
   'port.quai': { fond: { port: 0.6 }, semis: [MOUETTES] },
   'port.bout-du-quai': { fond: { port: 0.6 }, semis: [MOUETTES] },
   'port.ponton': { fond: { port: 0.6 }, semis: [MOUETTES] },

@@ -1,4 +1,4 @@
-// Le petit théâtre (jeu annexe 2), ce qui se voit sur la place : l'estrade, son rideau, sa toile de fond, et tout ce que
+// Le petit théâtre (jeu annexe 2), ce qui se voit dans sa salle (theatre_dedans.py) : l'estrade, son rideau, sa toile de fond, et tout ce que
 // la troupe a découpé dans du carton (les vagues, les arbres, le cheval en anorak, le cadeau, le nuage, la lune, le lit,
 // le bateau). Fait dans la page, sans modèle de l'atelier : du carton peint EST plat, et tout pèse quelques Ko.
 // Ici les formes seulement ; src/theatre-scene.ts les fait bouger. Repère : le milieu de l'estrade, posé au sol, la salle
@@ -11,7 +11,7 @@ import { hexton } from './matieres'
 import * as T from './theatre.textes'
 import type { Ou, Piece } from './theatre.textes'
 
-/** Le plancher de l'estrade (m au-dessus de la place), sa largeur, sa profondeur ; la demi-largeur de ce qu'on voit rideau ouvert. */
+/** Le plancher de l'estrade (m au-dessus du sol), sa largeur, sa profondeur ; la demi-largeur de ce qu'on voit rideau ouvert. */
 export const PLANCHER = 0.3, LARGEUR = 3.1, PROFONDEUR = 1.6, HAUT = 2.0
 const ROUGE = '#A63A34', ROUGE_SOMBRE = '#8A2C28', OR = '#D8B25A', CREME = '#F3E6C8', JAUNE = '#E9BE3E'
 
@@ -136,7 +136,7 @@ function paysage(c: Pinceau, l: number, h: number, ou: Ou): void {
 const toileDeFond = (ou: Ou) => peinture(1024, 640, (c) => paysage(c, 1024, 640, ou))
 
 /** L'affiche de la pièce : le titre (l'enfant le relit), un dessin fait des mêmes cartons, « une pièce de Plume ». */
-const affichette = (p: Piece) => peinture(480, 640, (c) => {
+export const affichette = (p: Piece) => peinture(480, 640, (c) => {
   const L = 480
   c.fillStyle = '#FBF3DE'
   c.fillRect(0, 0, L, 640)
@@ -177,6 +177,48 @@ const affichette = (p: Piece) => peinture(480, 640, (c) => {
   c.fillText('une pièce de Plume', L / 2, 596)
 })
 
+/** Les affiches de la façade (atelier/objets/place_theatre.py) : à gauche la pièce de l'enfant, ou « Bientôt » tant qu'il n'y en a pas ; à droite la troupe. */
+const annonce = (haut: string, bas: string, cheval: boolean) => peinture(360, 480, (c) => {
+  c.fillStyle = '#FBF3DE'
+  c.fillRect(0, 0, 360, 480)
+  c.strokeStyle = ROUGE
+  c.lineWidth = 12
+  c.strokeRect(12, 12, 336, 456)
+  // Un rideau peint, et ce qu'on devine sur la scène.
+  c.fillStyle = cheval ? '#CFE3E6' : '#F2D59A'
+  c.fillRect(40, 112, 280, 250)
+  if (cheval) { silhouette(c, SILHOUETTES.cheval, hexton('bois', 2), 186, 366, 300); silhouette(c, SILHOUETTES.criniere, hexton('bois', 0), 186, 366, 300); silhouette(c, SILHOUETTES.anorak, JAUNE, 186, 366, 300) }
+  else silhouette(c, SILHOUETTES.etoile, ROUGE, 180, 245, 900)
+  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) {
+    const x = 180 + s * (140 - i * 13), l = 14
+    c.fillStyle = i % 2 ? ROUGE_SOMBRE : ROUGE
+    c.beginPath(); c.moveTo(x, 112); c.quadraticCurveTo(x - s * 6, 240, x + s * i * 7, 362); c.lineTo(x + s * i * 7 - s * l, 362); c.quadraticCurveTo(x - s * (l + 6), 240, x - s * l, 112); c.fill()
+  }
+  c.fillStyle = ROUGE; c.fillRect(40, 100, 280, 26)
+  c.fillStyle = OR; c.fillRect(40, 126, 280, 5)
+  c.textAlign = 'center'
+  c.fillStyle = '#2A1E14'
+  c.font = '700 50px Andika, sans-serif'
+  c.fillText(haut, 180, 78)
+  c.font = '700 38px Andika, sans-serif'
+  c.fillText(bas, 180, 424)
+})
+export interface AffichesDehors { groupe: Group; afficher(p: Piece | null): void }
+/** À poser dans le repère de la façade, aux accroches « affiche » et « affiche.2 ». */
+export function affichesDehors(gauche: number[], droite: number[]): AffichesDehors {
+  const g = new Group()
+  const [a, b] = [gauche, droite].map((c) => { const m = new Mesh(new PlaneGeometry(0.45, 0.6), new MeshStandardMaterial({ roughness: 0.9 })); m.position.set(c[0], c[1], c[2] + 0.003); m.receiveShadow = true; g.add(m); return m })
+  b.material.map = annonce('La troupe', 'de Hector', true)
+  return {
+    groupe: g,
+    afficher(p) {
+      a.material.map?.dispose()
+      a.material.map = p ? affichette(p) : annonce('Bientôt', 'au théâtre', false)
+      a.material.needsUpdate = true
+    },
+  }
+}
+
 // ─── L'estrade, montée une fois ──────────────────────────────────────────────────────────────────────────────────
 export interface Objets {
   groupe: Group
@@ -216,28 +258,20 @@ export function monterTheatre(): Objets {
   for (let i = 0; i < n; i++) estrade.add(boite(LARGEUR, 0.05, PROFONDEUR / n - 0.008, hexton('planche', 1.3 + 0.7 * ((i * 0.618) % 1)), 0, PLANCHER - 0.025, -PROFONDEUR / 2 + (PROFONDEUR / n) * (i + 0.5)))
   estrade.add(boite(LARGEUR - 0.08, PLANCHER - 0.05, PROFONDEUR - 0.1, hexton('bois', 0.8), 0, (PLANCHER - 0.05) / 2, 0))
   for (let i = 0; i < 14; i++) estrade.add(boite(LARGEUR / 14 - 0.012, PLANCHER - 0.06, 0.02, hexton('planche', 0.5 + 0.8 * ((i * 0.618) % 1)), -LARGEUR / 2 + (LARGEUR / 14) * (i + 0.5), (PLANCHER - 0.06) / 2, PROFONDEUR / 2 - 0.02))
-  // Le cadre : deux mâts à pommeau, le fronton festonné, l'enseigne.
+  // Le cadre : deux mâts, le fronton festonné.
   const x0 = LARGEUR / 2 - 0.09, zr = PROFONDEUR / 2 - 0.1
   for (const s of [-1, 1]) {
     const mat = new Mesh(new CylinderGeometry(0.035, 0.045, HAUT + 0.35, 12), matiere(hexton('bois', 2)))
     mat.position.set(s * x0, (HAUT + 0.35) / 2 + PLANCHER - 0.02, zr)
-    const pommeau = new Mesh(new SphereGeometry(0.065, 16, 12), matiere(OR))
-    pommeau.position.set(s * x0, HAUT + 0.35 + PLANCHER + 0.02, zr)
-    for (const m of [mat, pommeau]) { m.castShadow = m.receiveShadow = true; estrade.add(m) }
+    mat.castShadow = mat.receiveShadow = true
+    estrade.add(mat)
   }
   const haut = PLANCHER + HAUT
   const feston: Point[] = [[x0, 0.34], [-x0, 0.34]]
   for (let i = 0; i <= 80; i++) { const x = -x0 + (2 * x0 * i) / 80; feston.push([x, 0.1 - 0.1 * Math.abs(Math.sin((Math.PI * x * 3.5) / x0))]) }
   const fronton = carton(contour(feston, true), ROUGE, 0.03, zr + 0.045), galon = carton(contour(feston.map(([x, y]) => [x, y === 0.34 ? 0.12 : y - 0.022]), true), OR, 0.012, zr + 0.03)
   for (const m of [fronton, galon]) { m.position.y = haut - 0.1; estrade.add(m) }
-  const planche = boite(1.5, 0.34, 0.03, hexton('planche', 2.4), 0, haut + 0.2, zr + 0.08)
-  const enseigne = new Mesh(new PlaneGeometry(1.44, 0.3), new MeshStandardMaterial({ roughness: 0.85, map: peinture(960, 200, (c) => {
-    c.fillStyle = CREME; c.fillRect(0, 0, 960, 200)
-    c.strokeStyle = ROUGE; c.lineWidth = 10; c.strokeRect(10, 10, 940, 180)
-    c.fillStyle = ROUGE_SOMBRE; c.font = '700 118px Andika, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('THÉÂTRE', 480, 106)
-  }) }))
-  enseigne.position.set(0, haut + 0.2, zr + 0.097)
-  estrade.add(planche, enseigne)
+  // (Pas d'enseigne ici : le nom est sur la façade, les masques sont sur le cadre de la salle.)
 
   // Le rideau : deux pans plissés, accrochés à leur bord du dehors ; en s'ouvrant, chaque pan se serre et ses plis se creusent.
   const L2 = x0 + 0.04, H = HAUT - 0.02
