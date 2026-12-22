@@ -72,6 +72,20 @@ const fs = require('fs')
       await p.waitForTimeout(300)
       continue
     }
+    // La descente en luge : on la lance, puis on touche à gauche ou à droite en regardant la prochaine rangée de bosses.
+    if (e.attente === 'luge') {
+      const l = await c.evaluate(() => window.scene.etat())
+      if (l.pret) { await photo('luge-depart'); await c.click('#glisser'); vus.add('luge'); continue }
+      if (l.phase === 'glisse' && l.prochaine && l.prochaine[0] - l.u < 22 && l.prochaine[1].includes(l.couloir)) {
+        const but = [-1, 0, 1].filter((x) => !l.prochaine[1].includes(x)).sort((a, b) => Math.abs(a - l.couloir) - Math.abs(b - l.couloir))[0]
+        await toucher([but < l.couloir ? taille[0] * 0.25 : taille[0] * 0.75, taille[1] * 0.5])
+        if (!vus.has('luge-touche')) { vus.add('luge-touche'); await photo('luge') }
+        const l2 = await c.evaluate(() => window.scene.etat())
+        verifier(l2.touches > l.touches || l2.phase !== 'glisse', 'toucher un côté déplace la luge', e)
+      }
+      await p.waitForTimeout(40)
+      continue
+    }
     if (e.attente === 'choix') {
       const voulu = !vus.has('choix') ? ordre : e.choix[0]
       vus.add('choix')
@@ -126,6 +140,7 @@ const fs = require('fs')
   else verifier(e.chevrette === 'aucune', 'sans pomme, pas de Chevrette', e)
   verifier(e.lumiere === (obs === 'abime' ? 'guirlande' : 'rose'), 'la lumière selon les miroirs', e)
   verifier(e.vues.includes('montagne-alpage.html') && e.vues.includes('montagne-observatoire.html') && (ordre !== 'alpage' || e.vues.includes('montagne-foret.html')), 'les lieux vus', e)
+  verifier(vus.has('luge-touche') && e.vues.at(-1) === 'montagne-luge.html', 'le retour en luge', e)
   if (erreur) verifier(e.journal.some((l) => l.includes('autre-heure')), 'une mauvaise heure : le réveil reste muet', e)
   console.log(`OK ${ordre} voie ${voie}, alpage ${alpage}, observatoire ${obs}, pomme ${pomme} (${taille.join('x')}${doigt ? ', doigt' : ''}) : lieux ${e.vues.join(' → ')} ; Chevrette ${e.chevrette}, lumière ${e.lumiere} ; ${Math.round((Date.now() - t0) / 1000)} s`)
   await b.close()
