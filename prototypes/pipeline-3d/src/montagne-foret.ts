@@ -8,14 +8,19 @@ import { musiqueIci } from './ambiance'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Vector3 } from 'three'
 import { Camera } from './camera'
+import { BONNE_CAROTTE, monterJardin } from './jardin-cache'
 import { LieuPilote, placeDe, type Place } from './lieu-pilote'
 import { ecrire } from './lire'
 import { CHEMIN, distLigne, aLaPosition, ILE } from './murmures-relief'
 import { monterMurmures, YEUX } from './murmures-monde'
 import { jalonner, type DeclLieu } from './navigation'
+import { choisirEnLisant, veutOuvrir, type PageJeu } from './passage-jeu'
+import { aLeSouvenir, saitOuvrir } from './passages'
+import { PANCARTE_JARDIN, RAVIN } from './passages.textes'
+import type { Paroles } from './pilote'
 import { octets, rendu } from './rendu'
 import type { Ressources } from './tableau'
-import { Sautiller, VIF, Vivant, vivre } from './vie'
+import { dureeSaut, sauter, Sautiller, VIF, Vivant, vivre, type FormeSaut } from './vie'
 import LIEU from '../scene/murmures.lieu.json'
 import './page.css'
 import './gestes-pont.css'
@@ -153,12 +158,94 @@ const L = new LieuPilote({
   choses: {
     'papier-bleu': { objets: ['poeme#papier', 'poeme'], place: PLACES.poeme },
     'tronc-creux': { objets: ['tronc#creux'], place: PLACES.tronc },
+    'annexe:ravin': { objets: ['ravin#tout'] },
   },
   image(t, dt) {
     W.image(t, dt)
     imagePepin(t, dt)
+    jardin.image(t, dt)
   },
 })
+
+// ─── Le vieux jardin de l'autre côté du ravin : le passage de Caramel (src/passages.ts ; décor : jardin-cache.ts) ───
+/** Au bord du ravin, devant le pont cassé ; là où l'on retombe, dans l'entrée du jardin. */
+const BORD: Place = [-10.3, -4.5, -Math.PI / 2], ENTREE: Place = [-16.9, -4.5, -Math.PI / 2]
+const jardin = monterJardin(R.monde, W.sol, new Vector3(-10.75, 0, -4.5))
+Object.assign(L.enPlus, jardin.objets)
+const versJardin = [[-4.6, -3.9], [-7.4, -4.1]] as [number, number][]
+const j = (a: number, h: number, b: number) => jardin.point(a, h, b)
+Object.assign(VUES, {
+  ravin: [-5.9, y(-5.9, -2.2) + 2.6, -1.4, -14.2, y(-20, -4.5) - 1.1, -4.6],
+  saut: [-9.2, y(-10.3, -4.5) + 2.9, 2.6, -14.2, y(-20, -4.5) + 0.5, -4.8],
+  jardin: [...j(2.7, 1.75, 1.0).toArray(), ...j(-1.5, 0.35, 0).toArray()],
+})
+/** Un grand saut d'un point à l'autre (et des bonds sur place), à la place de sa marche. */
+function bond(vers: Vector3, forme: FormeSaut): Promise<void> {
+  const de = plume.racine.position.clone(), vie = L.vies.get(plume)!
+  let t = 0
+  return new Promise((ok) => (L.mener = (dt) => {
+    t += dt
+    const s = sauter(t, de, vers, forme)
+    plume.racine.position.copy(s.pos)
+    plume.racine.rotation.y = L.lacet
+    plume.racine.updateMatrixWorld(true)
+    vivre(plume, vie, { t: L.horloge, regard: s.enLair ? vers : R.camera.position, humeur: { content: 0.9 }, bouche: L.parle === 'plume' ? 0.5 + 0.5 * Math.sin(L.horloge * 15) : 0, plus: s.accroupi ? [{ nom: 'accroupir', u: s.accroupi }] : [] })
+    vie.image(dt)
+    if (t >= dureeSaut(forme)) { L.mener = null; ok() }
+  }))
+}
+const PAR_DESSUS: FormeSaut = { hauteur: 1.5, elan: 0.55, vol: 1.15, recue: 0.4, accroupi: 0.8 }
+const DE_JOIE: FormeSaut = { hauteur: 0.38, elan: 0.14, vol: 0.42, recue: 0.14, accroupi: 0.5 }
+async function troisBonds(): Promise<void> { for (let i = 0; i < 3; i++) await bond(plume.racine.position.clone(), DE_JOIE) }
+async function sauterLeRavin(vers: Place): Promise<void> {
+  L.lacet = Math.atan2(vers[0] - plume.racine.position.x, vers[1] - plume.racine.position.z)
+  await bond(L.auSol(vers[0], vers[1]), PAR_DESSUS)
+}
+let ravinVu = false
+async function leRavin(dire: Paroles, long: boolean): Promise<boolean> {
+  const p = L.pagePassage(dire), T = RAVIN, premiere = !ravinVu
+  ravinVu = true
+  void L.voir('ravin', 1.6)
+  await L.allerA(BORD, versJardin)
+  if (premiere) await p.dire(T.vu)
+  let trouve = false
+  if (!saitOuvrir('ravin')) await p.dire(T.attend)
+  else if (aLeSouvenir()) await p.dire(T.encore)
+  else {
+    await p.dire(T.demande)
+    if (await veutOuvrir(p, { objets: ['ravin#tout'], faire: 'Sauter le ravin', continuer: 'Plus tard', relance: T.relance })) { await leJardin(p, long); trouve = true }
+    else await p.dire(T.plusTard)
+  }
+  void L.voir('large', 1.6)
+  await L.allerA([-4.6, -3.9, 1.2], [[-7.4, -4.1]])
+  return trouve
+}
+async function leJardin(p: PageJeu, long: boolean): Promise<void> {
+  const T = RAVIN, mots = long ? PANCARTE_JARDIN.long : PANCARTE_JARDIN.court, style = { matiere: 'bois', ecriture: 'imprimerie' } as const
+  if (!motsPeints) { motsPeints = true; ecrire(R.renderer, jardin.pancarte, 'mots', mots, style, 2) }
+  const vue = L.voir('saut', 1.2)
+  await p.dire(T.pret)
+  await vue
+  await sauterLeRavin(ENTREE)
+  void L.voir('jardin', 1.6)
+  const place = j(0.35, 0, -1.75), d = j(RANG_VU, 0, 0)
+  await L.allerA([place.x, place.z, Math.atan2(d.x - place.x, d.z - place.z) + 0.5])
+  await p.dire(T.jardin)
+  await p.dire(T.mots)
+  const lire = async () => { await L.lire(jardin.pancarte, 'mots', mots, style); await L.voir('jardin', 0.8) }
+  await lire()
+  await p.dire(T.consigne)
+  await choisirEnLisant(p, { objets: jardin.carottes.map((id) => ({ id, objet: 'carotte.' + id + '#tout' })), bon: BONNE_CAROTTE, lire, relis: T.relis, relance: T.relanceCarottes, bouton: 'Relire la pancarte' })
+  await jardin.tirer(BONNE_CAROTTE, plume.versMonde(plume.position('head')).add(new Vector3(0, -0.2, 0)))
+  await Promise.all([troisBonds(), p.dire(T.trouve)])
+  await p.dire(T.retour)
+  await L.allerA(ENTREE)
+  void L.voir('saut', 1.0)
+  await sauterLeRavin(BORD)
+}
+const RANG_VU = -0.9
+let motsPeints = false
+
 cam.poser(VUES.bas)
 L.poser(LIEU.plume as Place)
 L.demarrer()
@@ -190,6 +277,7 @@ L.piloter({
   async lire(sur, texte) {
     if (sur === 'papier-bleu') { void L.vies.get(plume)!.jouer('pencher'); await L.lire(poeme, 'texte', texte, { matiere: 'papier', ecriture: 'imprimerie' }) }
   },
+  passage: (id, dire, long) => (id === 'ravin' ? leRavin(dire, long) : Promise.resolve(false)),
   /** Le moteur a ouvert des choses : la vue `jeu` les montre toutes (sentier, tronc, papier). */
   async toucher(ids) { void L.voir(ids.includes('papier-bleu') ? 'tronc' : 'jeu', 1.4); return L.toucher(ids) },
   etat: () => ({ ouverts: L.ouverts, pret: L.pret, pepin: pepin.racine.visible, poeme: poeme.racine.visible, lecture: L.enTrainDeLire }),
