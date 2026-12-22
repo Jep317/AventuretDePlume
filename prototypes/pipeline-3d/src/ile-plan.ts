@@ -34,25 +34,32 @@ export const REPLATS: [number, number, number, number][] = [
 ]
 /** La voie du petit train : village de la côte → gare de Mirabou → pont → halte ; [x, z, hauteur]. */
 export const VOIE: [number, number, number][] = [
-  [-106, -5, 6], [-92, -4, 6], [-76, -8, 6.6], [-58, -6, 7], [-46, -1.4, 7], [-35, -0.45, 7], [-24, -0.45, 6.4], [-12, -0.45, PONT_Y], [0, -0.45, PONT_Y], [12, -0.45, PONT_Y], [24, -0.45, PONT_Y + 0.6], [34.6, -0.45, PONT_Y + 0.6],
+  [-106, -5, 6], [-92, -4, 6], [-76, -6, 6.6], [-63, -1.8, 7], [-54, -0.45, 7], [-35, -0.45, 7], [-24, -0.45, 6.4], [-12, -0.45, PONT_Y], [0, -0.45, PONT_Y], [12, -0.45, PONT_Y], [24, -0.45, PONT_Y + 0.6], [29.5, -0.45, PONT_Y + 0.6],
 ]
 /** Les chemins (polylignes). */
 export const CHEMINS: Record<string, P2[]> = {
-  port: [[-52, 49], [-47, 43], [-43, 36], [-42, 31]],
+  port: [[-52, 49], [-50.5, 43], [-52, 39], [-56.5, 36.5], [-56, 33.2], [-49, 32.4]],
   rue: [[-40, 29], [-39, 22], [-38, 14], [-37, 6], [-36, 1.5]],
-  pont: [[-38, 27], [-29, 20], [-22, 12], [-14, 5], [-6, 1.2], [6, 1.2]],
+  pont: [[-36, 35], [-28.5, 37.4], [-23.5, 31], [-22.5, 19], [-20.5, 10.5], [-14, 5], [-6, 1.2], [6, 1.2]],
   saules: [[-8, 2], [-10, 8], [-9, 15]],
-  grottes: [[-13, 2], [-15, -8], [-19, -18], [-20, -24]],
-  hutte: [[-6, 0], [-8, -9], [-9, -18]],
+  grottes: [[-13, 2], [-15, -8], [-19, -18], [-20, -26.5]],
+  hutte: [[-6, 0], [-8, -9], [-9, -17], [-5.8, -19]],
   halte: [[6, 1.2], [16, 1.6], [28, 1.4], [36, 0], [42.5, -4]],
-  debarcadere: [[27, 2], [20, 7], [13, 12]],
-  berge: [[27, -2], [18, -8], [10, -16], [6, -21]],
+  debarcadere: [[27, 2], [20, 7], [13, 12], [8.5, 13]],
+  berge: [[27, -2], [18, -8], [10, -16], [5, -19.4], [1.8, -19]],
   plage: [[43, -2], [46, 10], [48, 26], [47, 42], [47, 52]],
   foret: [[43, -5], [48.9, -9.0], [49.4, -18.9], [43.4, -24.8], [57.2, -30.3], [47.3, -40.9], [62.5, -47.4], [69.6, -50.3], [74, -51], [80, -47]],
+  jardin: [[-22.6, 20.4], [-18, 21]],
   observatoire: [[34, -4], [32, -14], [28, -24], [27, -34], [24, -42]],
   sommet: [[80, -52], [74, -62], [66, -70], [70, -80], [58, -86], [62, -95], [51, -102], [47, -111]],
 }
 
+/** Les ruisseaux des décors, de la source au bout : celui du jardin des mots (src/jardin-monde.ts) ; celui de la forêt des
+ *  Murmures (src/murmures-relief.ts), qui devient celui de la halte (src/halte-relief.ts) et passe la voie au ponceau. */
+export const RUISSEAUX: Record<string, P2[]> = {
+  jardin: [[-16.2, 8.5], [-14.8, 11.4], [-13.1, 13.6], [-11.5, 15.3], [-10.6, 17.1], [-10.2, 19.0], [-10.3, 20.8], [-10, 22.6], [-9, 24.6], [-7.2, 26.8], [-4.5, 29.5], [-1.5, 31]],
+  foret: [[75.0, -70.0], [71.9, -62.5], [68.7, -54.9], [66.2, -48.9], [64.8, -43.5], [63.4, -37.7], [61.8, -31.9], [60.4, -26.0], [58.8, -20.2], [57.0, -14.5], [47.5, -11.5], [44, -9.6], [39, -8.6], [34, -7.4], [28, -7.0], [22, -6.4], [17.5, -4.8], [16, -2.4], [16, -0.45], [15.8, 1.6], [14, 4.4], [10.5, 7.5], [6, 10.5], [3.2, 13]],
+}
 /** Les sols pavés : la place, le devant de la gare, le port ; [x, z, rayon]. */
 export const PAVES: [number, number, number][] = [[-42.5, 33, 7], [-36, 1.6, 3.5], [-50, 47.5, 4], [-57, 47.5, 4], [-101, 7.5, 4]]
 
@@ -71,6 +78,7 @@ export const LIEUX: Record<string, Lieu> = {
   rue: { nom: 'Rue de la Gare', en: [-38, 13], genre: 'jeu', nomEn: [-128, -8] },
   gare: { nom: 'Gare', en: [-36.6, -4], genre: 'jeu', nomEn: [-64, -20] },
   cote: { nom: 'Village de la côte', en: [-102, 6], genre: 'plus-tard', nomEn: [0, 50] },
+  jardin: { nom: 'Jardin des mots', en: [-14, 20], genre: 'jeu', nomEn: [96, 34] },
   moulin: { nom: 'Moulin et pont', en: [-7, -3], genre: 'jeu', nomEn: [96, 24] },
   saules: { nom: 'Berge aux saules', en: [-9, 15], genre: 'jeu', nomEn: [44, 32] },
   hutte: { nom: 'Hutte des castors, passerelle', en: [0.7, -21.5], genre: 'jeu', nomEn: [136, -6] },
