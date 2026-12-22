@@ -1,7 +1,7 @@
 {
  "personnage": "pistache",
  "pieces": [],
- "points": 22835,
+ "points": 26604,
  "jointes": [
   "pistache : hips et upperArmL",
   "pistache : hips et upperArmR",
@@ -34,7 +34,7 @@
    "quoi": "mouvement « oui »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.009685532607866023
+   "pliure": 0.009901386017883231
   },
   {
    "quoi": "mouvement « non »",
@@ -52,13 +52,13 @@
    "quoi": "mouvement « triste »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.013080025751024116
+   "pliure": 0.017174316375752872
   },
   {
    "quoi": "mouvement « hausser »",
    "propre": true,
    "endroits": [],
-   "pliure": 0
+   "pliure": 0.005146924925627587
   },
   {
    "quoi": "mouvement « etirer »",
@@ -76,7 +76,7 @@
    "quoi": "mouvement « incliner »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.02015758578170186
+   "pliure": 0.0234660105769887
   },
   {
    "quoi": "mouvement « accroupir »",

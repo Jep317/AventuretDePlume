@@ -1,7 +1,7 @@
 {
  "nom": "Pistache prend la pomme sur la table basse, la regarde, la repose",
  "images": 696,
- "points": 22835,
+ "points": 26604,
  "traversees": 0,
  "endroits": [],
  "pliures": [
@@ -26,7 +26,7 @@
   {
    "quoi": "pliure (head) × hips.ventre",
    "max": 0.02096468496630192,
-   "duree": 8.716666666666667,
+   "duree": 8.85,
    "quand": 6.05
   },
   {
@@ -131,7 +131,7 @@
   "trouve": true,
   "essayes": 2,
   "tours": 0,
-  "secondes": 26.5,
+  "secondes": 34.4,
   "reste": []
  },
  "volumes": {
@@ -141,6 +141,6 @@
   "endroitsStricts": 0
  },
  "saut": 0.009858918624133304,
- "secondes": 38.3,
+ "secondes": 52.5,
  "propre": true
 }

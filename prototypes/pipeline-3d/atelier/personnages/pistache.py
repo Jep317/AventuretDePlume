@@ -16,6 +16,7 @@ def decrire():
                 belly='#FBE29A', bellyLight='#FFF0BE', stripe='#E7B85C', horn='#FFF1CC', hornDark='#E6CF95', spike='#F4956A', spikeDark='#DB7448',
                 blanc='#FFFDF6', iris='#C77D1A', irisLight='#EDAE4A', pupil='#22160F', rim='#4E8A3A', cheek='#F7A4A0', bouche='#8A3B2A')
     p, K, on = g.p, g.K, g.on
+    p.depliage = 50.0         # à 60, un bout de son bras se recouvre encore
 
     # Le tronc : vert, à peine écaillé ; le ventre jaune et ses trois traits -----------------
     def peau(c, r):
@@ -93,7 +94,7 @@ def decrire():
                                 ('R', haut + V(-0.07, -0.014, 0.03), V(-0.3, 1, 0.05), 0.06, 0.036),
                                 ('N1', g.HEADC + V(0, 0.155, -0.15), V(0, 0.75, -0.65), 0.07, 0.036), ('N2', g.HEADC + V(0, 0.06, -0.21), V(0, 0.35, -0.95), 0.055, 0.03)]:
         ax = unit(ax)
-        p.forme(C('crete' + nom, 'head', base, base + ax * l, w, 0.006, plat=0.5, face=(Zf if nom in 'MLR' else Xl), couleur=K['spike']), T_)
+        p.forme(C('crete' + nom, 'head', base, base + ax * l, w, 0.006, plat=0.5, face=(Zf if nom in 'MLR' else Xl), couleur=K['spike']), 'cornes')
     yeux(g, sourcil=K['dark'], paupiere=K['body'])
 
     # Le museau : un œuf clair, deux narines, un sourire peint ; la mâchoire s'ouvre dessous.

@@ -63,7 +63,8 @@ atelier/personnages/   une description par personnage (barnabe, plume, margot, o
                        leo.py, lola.py, lili.py, lino.py, lulu.py, noisette.py, moka.py (écureuils), berenice.py (taupe),
                        anatole.py (marmotte), gisele.py, chevrette.py (chèvres : la base sert aussi hors rongeurs),
                        pepin.py (hérisson) ;
-                       mascotte.py est le gabarit des mascottes du vestiaire, par pistache.py ;
+                       mascotte.py est le gabarit des mascottes du vestiaire, par pistache.py, boulon.py, gribouille.py,
+                       roussette.py, rubis.py, caramel.py, paillette.py ;
                        castor.py, par firmin.py, brindille.py, copeau.py ; perle.py est partie d'ondine.py)
 atelier/pieces/        une description par vêtement en relief ou accessoire
 atelier/objets/        une description par objet ou meuble
@@ -737,6 +738,16 @@ membranes, queue, museau. *Ce qui a coûté* : des taches de couleur mouvantes s
 à 78°, une zone de peau se repliait sur elle-même dans l'image ; 60° pour les mascottes. Le sourire peint doit
 toucher le haut de la mâchoire, sinon on voit deux bouches quand il parle. *Limites* : pas encore placé dans un
 tableau ; si une mesure change dans `plume.py`, la changer aussi dans `mascotte.py` ; look à valider.
+
+**Personnages 27 à 32, les six autres mascottes (22 décembre)** : `boulon.py`, `gribouille.py`, `roussette.py`,
+`rubis.py`, `caramel.py`, `paillette.py`, chacune d'après son dessin de `src/components`. Essais 26/26 et
+`scene/pomme-<nom>.json` propre pour les sept. *Généralisé* (deuxième fois, dans `mascotte.py`) : `ventre_clair()`,
+`bras()`, `tete()`, `museau()`, `queue()`, `chaussons()`. *Propre à chacune* : écran et antenne, collerette, queue
+touffue, bec et plumes, oreilles et dents, crinière. *Ce qui a coûté* : le bas de la jambe doit s'arrêter 1 cm
+au-dessus de la cheville (sinon elle entre dans le sol) ; un museau trop plat disparaît derrière le masque
+(garder rz près de 0,07) ; ce qui dépasse sur les côtés de la tête limite les bras levés (`etirer_haut`) ;
+ce qui est dressé sur la tête va dans un morceau à part (`cornes`). *Limites* : pas encore placées dans un tableau,
+seule la couleur d'origine est faite, pièces du vestiaire pas essayées sur elles ; looks à valider.
 
 **Personnages 9 à 11, Firmin et les castors du barrage (21 décembre, lot PB du pont)**. Une base commune
 `atelier/personnages/castor.py` (partie de `rongeur.py` : même squelette, mêmes mains, même grain) et trois

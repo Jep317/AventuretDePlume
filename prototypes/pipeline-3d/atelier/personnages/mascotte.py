@@ -7,7 +7,9 @@
 import math
 from types import SimpleNamespace
 
-from fabrique.base import SIDES, C, E, Ry, Rz, V, Xl, Yu, Zf, euler
+import numpy as np
+
+from fabrique.base import SIDES, C, E, Rx, Ry, Rz, V, Xl, Yu, Zf, ecailles, ellipse, euler, unit
 from fabrique.ouvrage import Personnage
 
 VISIBLE = 0.066                                   # le rayon visible de l'œil, celui de Plume
@@ -107,3 +109,97 @@ def pattes(g, *, cuisse, pied, griffe):
         p.forme(E('pied' + nom, 'foot' + nom, an + V(0, -0.002, 0.03), V(0.05, 0.028, 0.066), couleur=pied, proxy='corps'))
         for j, a in enumerate((-0.5, 0.0, 0.5)):
             p.forme(E(f'griffe{j}{nom}', 'foot' + nom, an + V(0, -0.01, 0.026) + Ry(a) @ Zf * 0.066, V(0.012, 0.011, 0.017), R=Ry(a), couleur=griffe))
+
+
+# ── Ce que plusieurs mascottes partagent (écrit après Pistache, quand le besoin est revenu) ──────────
+PATTE = dict(xs=[-0.036, 0, 0.036], y=0.052, len=[0.036, 0.032], r=0.016, open=[0.06, 0.05], closed=[0.85, 0.9], splay=0.16, thumb=dict(x=0.05, y=0.01, z=0.002, len=0.044))
+PLUMES = dict(xs=[-0.037, 0, 0.037], y=0.055, len=[0.05, 0.042], r=0.0145, open=[0.06, 0.05], closed=[0.85, 0.9], splay=0.16, thumb=dict(x=0.05, y=0.01, z=0.002, len=0.048))
+
+
+def ventre_clair(g, fond, clair, largeur=0.165, haut=0.245, y=0.05):
+    """La peinture du tronc : `fond(P)` partout, une plaque claire devant, la même pour le buste et le ventre."""
+    def f(P):
+        col = fond(P)
+        dedans = (P[:, 2] > 0.03) & ((P[:, 0] / largeur) ** 2 + ((P[:, 1] - g.HIPS[1] - y) / haut) ** 2 < 1.0)
+        col[dedans] = clair
+        return col
+    tronc(g, f, f)
+
+
+def bras(g, haut, main, bout=None, plat=0.8, paint=None):
+    """Deux bras ronds et leurs mains à trois doigts."""
+    p = g.p
+    for nom, s in SIDES:
+        m = g.M[nom]
+        d, Zp, sh, el, wr = m['d'], m['Zp'], m['sh'], m['el'], m['wr']
+        kw = dict(paint=paint(sh, d)) if paint else dict(couleur=haut)
+        p.forme(C('bras' + nom, 'upperArm' + nom, sh, el, 0.05, 0.046, plat=plat, face=Zp, proxy='membre', **kw))
+        p.forme(C('avantbras' + nom, 'foreArm' + nom, el, wr - 0.02 * d, 0.046, 0.04, plat=plat, face=Zp, proxy='membre', **kw))
+        p.main(nom, PATTE, paume=dict(r=(0.047, 0.04, 0.02), y=0.03, couleur=main), doigts=dict(couleur=main, bout=main if bout is None else bout), centre=0.05, demi=0.02)
+
+
+def tete(g, couleur, masque, tour, joue, fond=None, comble=False):
+    """La tête et le masque en léger relief, le tour des yeux et les joues roses peints."""
+    p, on = g.p, g.on
+
+    def joues(P, col):
+        for s in (1, -1):
+            col[ellipse(P, g.joue(s), euler(0.25, s * 0.76, 0), 0.034, 0.022, 0.03)] = joue
+        return col
+
+    def visage(P):
+        col = np.tile(masque, (len(P), 1))
+        for nom, s in SIDES:
+            q = (P - g.oeil_c[nom]) @ g.oeil_r[nom]
+            col[(np.hypot(q[:, 0], q[:, 1]) < VISIBLE + 0.006) & (np.abs(q[:, 2]) < 0.05)] = tour
+        return joues(P, col)
+    fond = fond or (lambda P: np.tile(couleur, (len(P), 1)))
+    p.forme(E('tete', 'head', g.HEADC, g.HEADR, paint=lambda P: joues(P, fond(P)), proxy='corps'), 'tete')
+    for nom, s in SIDES:
+        p.forme(E('masque' + nom, 'head', on(s * 0.4, 0.04, 0.87), V(0.145, 0.148, 0.04), R=euler(-0.06, s * 0.42, 0), paint=visage), 'tete')
+    if comble:                                                    # sans l'échancrure entre les deux disques
+        p.forme(E('masqueM', 'head', on(0, 0.05, 0.86), V(0.12, 0.146, 0.04), R=Rx(-0.05), paint=visage), 'tete')
+    return visage
+
+
+def museau(g, couleur, trait, r=(0.092, 0.056, 0.07), y=-0.24, narine=None, sourire=True):
+    """Un museau rond, son sourire peint, et la mâchoire juste dessous (sinon on voit deux bouches)."""
+    p = g.p
+    MU, (rx, ry, rz) = g.on(0, y, 0.93), r
+
+    def peau(P):
+        col = np.tile(couleur, (len(P), 1))
+        q = P - MU
+        devant = q[:, 2] > 0.0
+        if narine is not None:
+            for s in (1, -1):
+                col[devant & (np.hypot((q[:, 0] - s * 0.34 * rx) / 1.35, q[:, 1] - 0.43 * ry) < 0.0085)] = narine
+        if sourire:
+            arc = np.abs(q[:, 1] - ry * (-0.71 + 0.54 * (q[:, 0] / (0.63 * rx)) ** 2)) < 0.0036
+            col[devant & arc & (np.abs(q[:, 0]) < 0.63 * rx)] = trait
+        return col
+    p.forme(E('museau', 'head', MU, V(*r), paint=peau, proxy='corps'), 'tete')
+    J = MU + V(0, -0.70 * ry, 0.004)
+    p.machoire(J + V(0, 0.004, -0.71 * rz), J + V(0, -0.008, 0.71 * rz), 0.42,
+               [E('machoire', 'jaw', J, V(0.587 * rx, 0.357 * ry, 0.67 * rz), couleur=couleur, proxy='corps', partie='head')], tris=900)
+    expressions(g, lambda s: MU + V(s * 0.565 * rx, -0.21 * ry, 0.74 * rz))
+    return MU
+
+
+def queue(g, pts, rayons, couleur, **kw):
+    """Une queue en boudins bout à bout ; les points se comptent depuis le bas du dos."""
+    T0 = g.HIPS + V(0, -0.05, -0.15)
+    pts = [T0 + V(*q) for q in pts]
+    g.p.os('tail', pts[0], pts[-2] if len(pts) > 2 else pts[-1], 'hips')
+    for i in range(len(pts) - 1):
+        g.p.forme(C(f'queue{i}', 'tail', pts[i], pts[i + 1], rayons[i], rayons[i + 1], couleur=couleur, proxy='corps', partie='hips', **kw))
+    return pts
+
+
+def chaussons(g, jambe, pied, r=(0.056, 0.03, 0.074), z=0.032):
+    """Deux jambes et de gros pieds ronds, sans griffes."""
+    for nom, s in SIDES:
+        m = g.M[nom]
+        g.p.forme(C('cuisse' + nom, 'thigh' + nom, m['hp'], m['kn'], 0.056, 0.04, couleur=jambe, proxy='membre'))
+        g.p.forme(C('jambe' + nom, 'shin' + nom, m['kn'], m['an'] + V(0, 0.012, 0), 0.036, 0.034, couleur=jambe, proxy='membre'))
+        g.p.forme(E('pied' + nom, 'foot' + nom, m['an'] + V(0, 0, z), V(*r), couleur=pied, proxy='corps'))
