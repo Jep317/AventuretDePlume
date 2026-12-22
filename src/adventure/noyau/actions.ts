@@ -1,5 +1,5 @@
-import { carryLimit, cloneGame, evalCondition, factValue, indexOf } from './etat'
-import { canDictate, freezeDictation, freezeText } from './textes'
+import { ARRIVAGE, carryLimit, cloneGame, evalCondition, factValue, indexOf, pendingArrivals } from './etat'
+import { canDictate, freezeDictation, freezeText, freezeWhole } from './textes'
 import { fingerprint } from './hasard'
 import type { Action, Changement, Condition, Contexte, Effet, EnCours, Entree, Etat, Histoire, Moment, Pas } from './types'
 
@@ -77,6 +77,14 @@ function applyEffect(h: Histoire, etat: Etat, ctx: Contexte, e: Effet, entree: E
     etat.avec = e.accompagne
   } else if ('dormir' in e) {
     sleep(h, etat)
+  } else if ('distribuer' in e) {
+    // Les premiers qui attendent arrivent : chacun laisse sa trace au journal, et ne reviendra pas.
+    for (const a of pendingArrivals(h, etat, ctx, entree).slice(0, Math.max(0, e.distribuer))) {
+      entree.evenements.push({ id: ARRIVAGE, avec: { quoi: a.id } })
+      for (const x of a.effets) applyEffect(h, etat, ctx, x, entree)
+    }
+  } else if ('figer' in e) {
+    freezeWhole(h, etat, e.figer, ctx.version ?? 'P1')
   } else {
     waitUntil(h, etat, e.attendre)
   }
@@ -203,7 +211,8 @@ function advance(h: Histoire, etat: Etat, ctx: Contexte, m: Moment): boolean {
   return false
 }
 
-type Suite = 'suite' | 'aide' | 'fini'
+/** `refus` : le geste ne pouvait rien faire avancer ici, le moment s'est arrêté sans rien changer. */
+type Suite = 'suite' | 'aide' | 'fini' | 'refus'
 
 /** Répond au pas en cours (l'issue d'un geste, l'option d'un choix, ou rien pour un pas seulement montré), puis avance. */
 function answer(h: Histoire, etat: Etat, ctx: Contexte, m: Moment, reponse?: string): Suite {
@@ -215,6 +224,12 @@ function answer(h: Histoire, etat: Etat, ctx: Contexte, m: Moment, reponse?: str
     if (!o || (o.si && !evalCondition(h, etat, ctx, o.si))) throw new Error(`Branche impossible dans ${m.id} : ${reponse}`)
     applyInMoment(h, etat, ctx, o.effets)
     if (o.aide) {
+      // Aucune issue possible ici ne fait avancer (ce n'est pas le bon endroit, pas la bonne personne,
+      // pas le bon moment) : c'est un refus. Le moment s'arrête là, rien n'a changé, il reste à jouer.
+      if (!c.engage && !m.auto && !options.some((x) => !x.aide && (!x.si || evalCondition(h, etat, ctx, x.si)))) {
+        drop(etat)
+        return 'refus'
+      }
       // L'aide suivante : l'enfant reste au même geste, rien n'est perdu.
       c.aides += 1
       return 'aide'
