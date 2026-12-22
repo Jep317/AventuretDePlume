@@ -375,6 +375,8 @@ async function veille(): Promise<void> {
   quitterLaPoste?.()
   quitterLaPoste = null
   attente = 'occupe'
+  // Barnabé reste à la poste : sa phrase (« file par la porte ! ») ne suit pas Plume au port (Jérémie, 22/12).
+  voix.couper()
   fermerPlan(false)
   scene?.farces?.(false)
   jouer('partir-en-veille')

@@ -53,8 +53,8 @@ export function partieDeNuit(voie: VoieNuit): Etat {
   // Les voies posées à la main (comme les tests du moteur) : B, le grand barrage de Firmin ; la passe, déjà réconciliés.
   if (voie === 'B') e = { ...e, faits: { ...e.faits, 'riviere.voie': 'firmin', barrage: 'ferme', passerelle: true } }
   if (voie === 'passe') e = { ...e, faits: { ...e.faits, 'riviere.voie': 'partagee', barrage: 'avec-passe', 'voisins.reconcilies': true } }
-  // Le baromètre : on lit « tempête ». Ce qu'il en reste (l'alerte de Margot, à la halte) passe sans être montré.
-  e = step(H, filer(jouerMoment(e, 'le-barometre')), ctx, 'tempete')
+  // Le baromètre : on lit « tempête ». Ce qu'il en reste (l'hirondelle, l'alerte de Margot, à la halte) passe sans être montré.
+  e = step(H, geste(filer(jouerMoment(e, 'le-barometre')), 'tempete'), ctx, 'envoyee')
   while (enAttente(e) && waiting(H, e, ctx)!.moment.id === 'le-barometre') e = step(H, e, ctx)
   return e
 }

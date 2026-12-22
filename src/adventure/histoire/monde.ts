@@ -245,6 +245,8 @@ export const ELEMENTS: Element[] = [
     ecriture: 'imprimerie',
     cases: [{ id: 'beau', etiquette: 'beau' }, { id: 'variable', etiquette: 'variable' }, { id: 'pluie', etiquette: 'pluie' }, { id: 'tempete', etiquette: 'tempête' }],
   },
+  // Le nid sur le toit de l'abri (déjà une farce) : le soir de la tempête, l'hirondelle va chercher Margot (22/12).
+  { id: 'hirondelle', lieu: 'riviere.rive-est', etats: [{ id: 'au-nid' }], gestes: 'toucher pour l’envoyer chercher Margot' },
   { id: 'panneau-d-affichage', lieu: 'village.place', etats: [{ id: 'gazette', si: { fait: 'prologue', vaut: 'fini', depuisNuits: 1 } }, { id: 'vide' }], gestes: 'toucher pour lire la gazette' },
 ]
 
