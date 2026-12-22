@@ -8,7 +8,7 @@
 //   - Le visage : paupières, regard, sourcils, mâchoire, retouches de forme, expressions.
 //   - Les pièces portées (vêtements en relief, accessoires) s'accrochent au squelette : `porter`.
 // Rien ici ne dépend d'un écran : le contrôle sans navigateur s'en sert aussi.
-import { AnimationClip, Bone, Group, Interpolant, Matrix4, Object3D, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three'
+import { AnimationClip, Bone, BufferAttribute, Group, Interpolant, Matrix4, Object3D, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three'
 import { chargeur } from './chargeur'
 import { FROLEMENT, profondeur, type Morceau } from './solides'
 
@@ -88,6 +88,12 @@ export interface FichePiece {
   osEnPlus: FicheOs
   souples: FicheSouple[]
   volumes: FicheVolume[]
+  /** Un objet du vestiaire du jeu : ses couleurs (la première est `images['']`, les autres `images[couleur]`). */
+  couleurs?: string[]
+  /** Ce que la pièce recouvre et qui dépasserait : la peau des formes `prend` est ramenée sous celles de `dans` (ouvrage.py `tasser`). */
+  tasse?: { prend: FicheVolume[]; dans: FicheVolume[]; marge: number }[]
+  /** Les os que la pièce tient couchés (les aigrettes sous un chapeau) : ajouté à la pose, tant qu'elle est portée. */
+  plie?: { os: string; axe: V3; angle: number }[]
   mesures: Fiche['mesures']
   controle: Fiche['controle']
 }
@@ -102,6 +108,19 @@ const _q2 = new Quaternion()
 const _v = new Vector3()
 const _v2 = new Vector3()
 const UN = new Quaternion()
+
+/** Où est `p` par rapport à un volume de fiche : `k` < 1 dedans, et le point `vers` d'où il s'éloigne en grandissant. */
+function dansVolume(v: FicheVolume, p: Vector3, vers: Vector3, grossir = 0): number {
+  if (v.k === 'c') {
+    const a = v3(v.a!), ab = v3(v.b!).sub(a)
+    vers.copy(a).addScaledVector(ab, Math.min(1, Math.max(0, p.clone().sub(a).dot(ab) / ab.lengthSq())))
+    return p.distanceTo(vers) / ((v.plein ?? (v.r as number)) + grossir)
+  }
+  const R = v.R!, r = v.r as V3
+  vers.set(v.c![0], v.c![1], v.c![2])
+  const d = p.clone().sub(vers)
+  return Math.hypot((d.x * R[0] + d.y * R[3] + d.z * R[6]) / (r[0] + grossir), (d.x * R[1] + d.y * R[4] + d.z * R[7]) / (r[1] + grossir), (d.x * R[2] + d.y * R[5] + d.z * R[8]) / (r[2] + grossir))
+}
 
 /** Le repère (x, y, z = x × y) d'une chaîne : sa charnière, son os. */
 function repere(charniere: Vector3, le_long: Vector3, out: Quaternion): Quaternion {
@@ -157,6 +176,10 @@ export class Personnage {
   private readonly clips = new Map<string, Clip>()
   private readonly pistes: { os: Bone; nom: string }[] = []
   private readonly bassinBase: Vector3
+  /** Des sommets de la peau au repos vers le repère du personnage (la peau allégée est quantifiée : l'échelle est dans l'os). */
+  private readonly peauAuRepos: Matrix4
+  /** La peau telle que fabriquée, gardée dès qu'une pièce en tasse une partie. */
+  private peauNue: Float32Array | null = null
   private readonly bras: Record<Cote, Chaine>
   private readonly jambes: Record<Cote, Chaine>
   private readonly mainRepos: Record<Cote, Quaternion> = { L: new Quaternion(), R: new Quaternion() }
@@ -169,6 +192,8 @@ export class Personnage {
   readonly pieces = new Map<string, PiecePortee>()
   /** Les pièces retirées, gardées pour être remises. */
   readonly rangees = new Map<string, PiecePortee>()
+  /** Les chapeaux écartés par un autre : ils reviennent quand celui-ci est retiré. */
+  private readonly ecartees = new Map<string, string>()
   private souples: (FicheSouple & { ignore: boolean[][] })[] = []
   /** Assis (Personnage.asseoir) : null s'il est debout. */
   assise: Assise | null = null
@@ -191,6 +216,7 @@ export class Personnage {
     this.peau = peau
     this.peau.frustumCulled = false
     for (const [nom, b] of Object.entries(this.os)) this.noterRepos(nom, b)
+    this.peauAuRepos = new Matrix4().multiplyMatrices(peau.skeleton.bones[0].matrixWorld, peau.skeleton.boneInverses[0]).multiply(peau.bindMatrix)
     this.ajouterVolumes(fiche.volumes, (nom) => this.os[nom].matrixWorld)
     const chaine = (na: string, nb: string, A: V3, B: V3, C: V3, charniere?: V3): Chaine => {
       const dA = v3(B).sub(v3(A))
@@ -324,6 +350,8 @@ export class Personnage {
   }
 
   private accrocher(e: PiecePortee): void {
+    // Une seule chose sur la tête : ce que l'histoire y pose (la casquette de factrice) écarte le chapeau du vestiaire.
+    if (e.fiche.emplacement === 'tete') for (const [id, x] of this.pieces) if (x.fiche.emplacement === 'tete') { this.retirer(id); this.ecartees.set(e.fiche.id, id) }
     e.os.forEach((b, i) => {
       e.parents[i].add(b)
       this.os[b.name] = b
@@ -337,6 +365,33 @@ export class Personnage {
     this.rangees.delete(e.fiche.id)
     this.ajouterVolumes(e.fiche.volumes, (nom) => e.reposSource.get(nom)!, e.fiche.id)
     this.ajouterSouples(e.fiche.souples ?? [])
+    if (e.fiche.tasse) this.tasser()
+  }
+
+  /** Ramène sous les pièces portées ce qu'elles recouvrent (FichePiece.tasse) ; sans elles, la peau est celle d'origine. */
+  private tasser(): void {
+    const tas = [...this.pieces.values()].flatMap((p) => p.fiche.tasse ?? [])
+    const geo = this.peau.geometry
+    let pos = geo.getAttribute('position') as BufferAttribute
+    if (!this.peauNue) {
+      if (!tas.length) return
+      // Des flottants, quel que soit le format reçu : un sommet déplacé ne doit pas être arrondi.
+      this.peauNue = new Float32Array(pos.count * 3)
+      for (let i = 0; i < pos.count; i++) for (let k = 0; k < 3; k++) this.peauNue[i * 3 + k] = pos.getComponent(i, k)
+      pos = new BufferAttribute(this.peauNue.slice(), 3)
+      geo.setAttribute('position', pos)
+    } else (pos.array as Float32Array).set(this.peauNue)
+    const inv = this.peauAuRepos.clone().invert()
+    const p = new Vector3(), c = new Vector3(), pres = new Vector3()
+    for (const t of tas) for (let i = 0; i < pos.count; i++) {
+      p.fromArray(this.peauNue, i * 3).applyMatrix4(this.peauAuRepos)
+      if (!t.prend.some((v) => dansVolume(v, p, c, 0.008) < 1)) continue
+      let k = Infinity
+      for (const v of t.dans) { const x = dansVolume(v, p, c, -t.marge); if (x < k) { k = x; pres.copy(c) } }
+      if (k <= 1) continue
+      p.sub(pres).divideScalar(k).add(pres).applyMatrix4(inv).toArray(pos.array, i * 3)
+    }
+    pos.needsUpdate = true
   }
 
   /** Retire une pièce portée : elle est rangée, prête à être remise (`remettre`). */
@@ -354,6 +409,9 @@ export class Personnage {
     const noms = new Set((p.fiche.souples ?? []).map((s) => s.nom))
     this.souples = this.souples.filter((s) => !noms.has(s.nom))
     this.pieces.delete(id)
+    if (p.fiche.tasse) this.tasser()
+    const ecartee = this.ecartees.get(id)
+    if (ecartee) { this.ecartees.delete(id); this.remettre(ecartee) }
     this.rangees.set(id, p)
   }
 
@@ -421,6 +479,7 @@ export class Personnage {
       this.ajouter('chest', _v.set(1, 0, 0), -this.assise.dos)
       if (this.os.tail) this.ajouter('tail', _v.set(1, 0, 0), -0.7)
     }
+    for (const e of this.pieces.values()) for (const x of e.fiche.plie ?? []) this.ajouter(x.os, _v.set(x.axe[0], x.axe[1], x.axe[2]), x.angle)
     this.racine.updateMatrixWorld(true)
   }
 

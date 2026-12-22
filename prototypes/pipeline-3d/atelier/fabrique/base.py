@@ -186,6 +186,7 @@ class Part:
     partie : la partie du corps à laquelle elle appartient pour le contrôle (par défaut son os).
     epouse : pour une pièce portée, la forme suit la peau du personnage qui est dessous au lieu
              d'un seul os.
+    coupe  : un œuf coupé à plat à cette hauteur (le bas d'un pull, qui laisse voir le ventre dessous).
     """
 
     def __init__(self, nom, os_, k, couleur='#FFFFFF', paint=None, proxy=None, partie=None, sig=None, epouse=False, **kw):
@@ -195,7 +196,7 @@ class Part:
         self.proxy = proxy
         self.partie = partie or os_
         self.epouse = epouse
-        self.plat, self.face, self.maille = 1.0, None, 1.0
+        self.plat, self.face, self.maille, self.coupe = 1.0, None, 1.0, None
         self.__dict__.update(kw)
         if k in 'eb':
             self.c, self.r = np.asarray(self.c, float), np.asarray(self.r, float)
@@ -222,7 +223,8 @@ class Part:
             Lc = (P - self.c) @ self.R
             k0 = np.linalg.norm(Lc / self.r, axis=1)
             k1 = np.linalg.norm(Lc / (self.r * self.r), axis=1)
-            return np.where(k1 < 1e-9, -self.taille, k0 * (k0 - 1) / np.maximum(k1, 1e-9))
+            d = np.where(k1 < 1e-9, -self.taille, k0 * (k0 - 1) / np.maximum(k1, 1e-9))
+            return d if self.coupe is None else np.maximum(d, self.coupe - P[:, 1])
         if self.k == 'b':
             q = np.abs((P - self.c) @ self.R) - self.r
             return np.linalg.norm(np.maximum(q, 0), axis=1) + np.minimum(q.max(axis=1), 0)
@@ -252,7 +254,10 @@ class Part:
         q = self.maille
         if self.k == 'e':
             v, f = sphere_mesh(max(8, round(32 * q)), max(4, round(16 * q)))
-            return self.c + (v * self.r) @ self.R.T, f
+            v = self.c + (v * self.r) @ self.R.T
+            if self.coupe is not None:
+                v[:, 1] = np.maximum(v[:, 1], self.coupe)
+            return v, f
         if self.k == 'b':
             v, f = box_mesh()
             return self.c + (v * self.r) @ self.R.T, f

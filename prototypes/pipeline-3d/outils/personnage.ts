@@ -119,5 +119,6 @@ const mauvais = lignes.filter((l) => !l.propre)
 console.log(`\n${lignes.length - mauvais.length} essais propres sur ${lignes.length} (mouvements et visage).`)
 // Le relevé gardé est celui de la tenue d'habitude ; l'essai d'une autre pièce a le sien, à côté.
 const suffixe = choix.join() === tenue.join() ? '' : '.' + (choix.join('+') || 'aucune')
-writeFileSync(racine(`modele/${nom}/${nom}.essai${suffixe}.json`), JSON.stringify({ personnage: nom, pieces: choix, points: controle.points, jointes: controle.jointes, lignes, articulations: mesures }, null, 1) + '\n')
+// (les objets du vestiaire du jeu, « vestiaire/beanie », se combinent : rien n'est gardé, le verdict suffit)
+if (!choix.some((c) => c.includes('/'))) writeFileSync(racine(`modele/${nom}/${nom}.essai${suffixe}.json`), JSON.stringify({ personnage: nom, pieces: choix, points: controle.points, jointes: controle.jointes, lignes, articulations: mesures }, null, 1) + '\n')
 process.exit(mauvais.length ? 1 : 0)
