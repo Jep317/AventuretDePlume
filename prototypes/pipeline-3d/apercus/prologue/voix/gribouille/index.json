@@ -1,0 +1,45 @@
+{
+ "f437bf9c": {
+  "qui": "gribouille",
+  "texte": "Boum boum ! C’est moi ! Je m’appelle Gribouille.",
+  "fichier": "f437bf9c.mp3",
+  "sim": 0.78,
+  "entendu": "Boom, boom ! C'est moi ! Je m'appelle Gribouille.",
+  "duree": 4.24,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "polie, un peu intimidée"
+  }
+ },
+ "09ec9d5d": {
+  "qui": "gribouille",
+  "texte": "Cinq lettres remises ! Mes trois cornes sont contentes ! Allons le dire à Barnabé, à la poste.",
+  "fichier": "09ec9d5d.mp3",
+  "sim": 1.0,
+  "entendu": "Cinq lettres remises, mes trois cornes sont contentes, allons le dire à Barnabé, à la poste !",
+  "duree": 6.44,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "d7a0226a": {
+  "qui": "gribouille",
+  "texte": "Il fait trop noir… Je préfère quand on voit les fougères… Je n’ose pas y aller tout seul.",
+  "fichier": "d7a0226a.mp3",
+  "sim": 1.0,
+  "entendu": "Il fait trop noir. Je préfère quand on voit les fougères. Je n'ose pas y aller tout seul.",
+  "duree": 5.6,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ }
+}
