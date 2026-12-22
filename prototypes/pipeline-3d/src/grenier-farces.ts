@@ -3,7 +3,7 @@
 // puis revient à sa place. Depuis le lot F0 (22/12), les farces sont déclarées dans scene/grenier.decor.json
 // (« farces ») et montées par le module commun src/farces.ts (règles, verrou, survol, petits bruits) ; le cheval
 // (basculer), le coffre (diable), le sac (nuage) et la lanterne (balancer) y sont devenus des animations communes.
-// Restent ici les animations propres au grenier : l'araignée au bout de son fil, la chauve-souris, la toupie, la tour
+// Restent ici les animations propres au grenier (la chauve-souris est devenue commune au lot F4, 22/12, pour la bouche des grottes) : l'araignée au bout de son fil, la toupie, la tour
 // de cubes ; et, sans toucher, la poussière qui danse dans le rayon de jour de la lucarne.
 // Rien ici ne touche au puzzle : la page n'appelle `toucher` que si le doigt n'a rien trouvé du puzzle.
 import { AdditiveBlending, BufferAttribute, BufferGeometry, CylinderGeometry, Mesh, MeshBasicMaterial, Points, PointsMaterial, Vector3, type Object3D } from 'three'
@@ -42,18 +42,6 @@ const ANIMS_GRENIER: Record<string, Anim> = {
       fil.position.copy(ancre).add(p).multiplyScalar(0.5)
       fil.scale.set(1, Math.max(0.001, ancre.distanceTo(p)), 1)
       fil.quaternion.setFromUnitVectors(Y, ancre.clone().sub(p).normalize())
-    },
-  },
-  // La chauve-souris : dort et respire ; touchée, elle déplie ses ailes, bat, fait un tour sur elle-même, se rendort.
-  'chauve-souris': {
-    duree: 3, toujours,
-    image(f, u, t) {
-      const reveil = u < 3 ? Math.min(1, u / 0.25, (3 - u) / 0.5) : 0
-      const bat = reveil * (0.9 + 0.5 * Math.sin(u * 22))
-      f.poser(f.o, undefined, q(Y, u < 3 ? lisse(u / 2.6) * Math.PI * 2 : 0).multiply(q(Z, 0.04 * Math.sin(t * 0.8) + 0.15 * reveil * Math.sin(u * 5))))
-      f.o?.racine.scale.set(1, 1 + 0.03 * Math.sin(t * 1.6), 1)
-      f.poser(f.partie('aile.g'), undefined, q(Z, -bat * 1.3).multiply(q(Y, bat * 0.4)))
-      f.poser(f.partie('aile.d'), undefined, q(Z, bat * 1.3).multiply(q(Y, -bat * 0.4)))
     },
   },
   // La toupie : couchée ; touchée, elle se redresse, tourne en faisant un petit rond, vacille, retombe sur le côté.

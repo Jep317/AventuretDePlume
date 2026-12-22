@@ -2074,3 +2074,33 @@ marrante ». Le grenier (21/12) puis l'aire de jeux de la rue : deuxième fois, 
 - **Vérifié sans rien changer à l'écran** : grenier (8 farces × 5 instants) et rue (repos, 3 instants) identiques au
   pixel près avant et après le passage au commun.
 
+#### Lot F4 : la rive est, la lisière, l'entrée des grottes, le ponton et la crique (22/12)
+
+- **Où** : halte (hirondelle qui s'envole de son nid sous la poutre de l'abri, coccinelle et papillon posés sur des fleurs
+  au premier plan), lisière (hérisson en boule, gland qui tombe sur son tas au pied du chêne, champignons qui soufflent
+  leurs spores), entrée des grottes (chauve-souris endormie sous le rocher, stalagmites qui sonnent une note, goutte
+  qui fait ploc dans une flaque, champignon qui luit au toucher seulement), ponton (crabe qui file de côté sur le sable,
+  algues qui ondulent), crique (coquillage qui claque, bois flotté qui roule, crabe qui file dans l'eau). **Aucune farce
+  dans la galerie** (le noir) : le verrou de grottes-jeu dit `ailleurs` dès qu'on n'est plus à l'entrée.
+- **Objets** : `atelier/objets/_nature.py` (`nature_*` : petites bêtes et petites choses de la nature, plus grosses que
+  nature pour qu'on les voie sur un téléphone ; ailes et élytres à part, accrochés). La chauve-souris est celle du grenier.
+- **Communs nés ici** : l'anim `chauve-souris` passe dans ANIMS (deuxième usage) ; nouvelles : `tomber` (caché, tombe
+  de haut, rebondit, disparaît), `ploc` (goutte qui tombe dans une flaque, bruit à l'impact), `luire` (halo additif qui
+  s'allume et s'éteint : PAS l'émissif, que le survol remet à zéro à chaque image), `claquer` (valve qui se referme) ;
+  bruits `ploc` et `scintille`. `pourLeRobot(farces, camera, canvas, objets, ouvertes)` : ce qu'une page offre au robot
+  (farces, ouFarce, poses), écrit une fois (tournee.ts l'a encore en ligne).
+- **Branché dans les mondes, pas dans les pages** : `halte-monde.ts`, `grottes-monde.ts` (entrée) et `littoral-monde.ts`
+  montent les farces de leur décor et les animent dans leur `image` ; les pages jouables (rive-est, grottes-jeu,
+  bateau) n'ont que le survol, le toucher après la navigation et le verrou.
+- **Piège** : une page tire ses modèles par une liste (`import.meta.glob`) ; un objet ajouté à un décor partagé doit y
+  entrer dans CHAQUE page qui monte ce décor, sinon la page casse au chargement (« reading 'slice' »). C'était déjà le cas
+  de `bateau.ts` depuis le port de nuit (objets `port_*` du ponton absents) : corrigé.
+- **Lieux vus de loin** (la halte, caméra à 16 m) : une coccinelle de 5 cm ne se voit pas ; on la pose sur une touffe de
+  fleurs au premier plan, et la touffe se touche avec elle (`objets`).
+- `outils/farces.ts` monte aussi les meubles de la scène du lieu (`scene/<nom>.json` : horloge, panneau du ponton).
+- **Robots** : `jouer-grottes.cjs` (à l'entrée, avant de toucher la bouche), `jouer-rive-est.cjs` (halte au carrefour,
+  lisière avec `--tout`) et `jouer-bateau.cjs` (ponton à marée basse) appellent `toucherLesFarces` ; leur `goto` attend
+  jusqu'à 5 min (une machine lente met plus de 30 s à charger une page de 5 Mo).
+- *Limite* : la crique n'a pas de moment d'attente dans la page du bateau (Plume débarque et la page finit) : ses farces
+  marchent dans le décor, et seront touchables dès qu'une page attendra à la crique.
+

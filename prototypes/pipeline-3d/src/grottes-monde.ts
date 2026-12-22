@@ -8,6 +8,7 @@
 // Chaque lieu est un groupe : la page montre l'un ou l'autre (`entrer`), avec sa lumière.
 import { CanvasTexture, CircleGeometry, SRGBColorSpace, Color, ConeGeometry, DodecahedronGeometry, CylinderGeometry, Fog, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, SphereGeometry, TorusGeometry, Vector3, type Object3D } from 'three'
 import { Eau } from './eau'
+import { lireFarces, monterFarces, type Farces } from './farces'
 import { Accompagne, Penombre } from './penombre'
 import { nature as details } from './details'
 import { hexton } from './matieres'
@@ -15,11 +16,14 @@ import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief
 import { BOUCHE_Z, CHEMIN, CHEMINS, NICHE, aZ, auSol, le_long, surParoi, RIVIERE_Y, RUISSEAU, SOMMET, SORTIE, cheminCorde, corde, galerie, hauteur, pres, riviereX, teinte } from './grottes-relief'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
+import FICHIER_ENTREE from '../scene/grottes-entree.decor.json'
 
 const doucement = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 
 export interface MondeEntree {
   groupe: Group
+  /** Les farces au toucher de l'entrée (lot F4 ; déclarées dans scene/grottes-entree.decor.json) ; aucune dans la galerie (le noir). */
+  farces: Farces
   /** Montre ce lieu (sa lumière, son ciel) ; `false` : le cache. */
   entrer(oui: boolean): void
   /** La cloche : elle se balance et le battant frappe, une fois par appel (la page compte les coups). */
@@ -163,13 +167,18 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
 
   // ─── Les meubles du décor dans le groupe ; la cloche ; le rouleau ──────────────────────────────────
   for (const id of ['bouche', 'cloche-des-grottes', 'crochet', 'modele.sapin', 'modele.arbre', 'modele.buisson', 'modele.fougere', 'modele.fleurs', 'modele.bouleau', 'modele.souche', 'modele.roseaux']) groupe.add(M(id).racine)
+  // les farces de l'entrée (lot F4) : leurs objets dans le groupe (ce qui y est accroché suit), puis montées
+  const peutEtre = (id: string): Objet | undefined => { try { return M(id) } catch { return undefined } }
+  const decl = lireFarces(FICHIER_ENTREE)
+  for (const d of decl) for (const id of new Set([d.bouge ?? d.id, ...(d.objets ?? [])])) { const o = peutEtre(id); if (o) groupe.add(o.racine) }   // (des objets posés au sol, pas accrochés)
+  const farces = monterFarces(peutEtre, groupe, decl)
   const cloche = M('cloche').racine
   const rouleau = M('rouleau').racine
   let coup = -10, balance = 0
 
   const ciel = new Color('#CFE7F3'), brume = new Fog('#CFE7F3', 40, 260)
   return {
-    groupe,
+    groupe, farces,
     entrer(oui) {
       groupe.visible = oui
       if (oui) { R.monde.background = ciel; R.monde.fog = brume; R.camera.far = 400; R.camera.updateProjectionMatrix() }
@@ -188,6 +197,7 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
       const s = performance.now() / 1000 - coup
       balance *= Math.exp(-dt * 0.8)
       cloche.rotation.x = s < 6 ? Math.sin(s * 5.2) * 0.32 * balance : 0
+      farces.image(t, dt)
     },
   }
 }

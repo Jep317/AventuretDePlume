@@ -9,6 +9,7 @@
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
+const { toucherLesFarces } = require('./farces-robot.cjs')
 
 const args = process.argv.slice(2)
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
@@ -25,7 +26,7 @@ fs.mkdirSync(dossier, { recursive: true })
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
-  await p.goto('file://' + path.resolve(__dirname, '../dist-rive-est/rive-est.html') + `#arrivee=${arrivee}&vite=${val('--vite', '6')}&muet`)
+  await p.goto('file://' + path.resolve(__dirname, '../dist-rive-est/rive-est.html') + `#arrivee=${arrivee}&vite=${val('--vite', '6')}&muet`, { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
   await p.waitForFunction(() => window.rive, null, { timeout: 120000 })
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
@@ -64,6 +65,9 @@ fs.mkdirSync(dossier, { recursive: true })
     const retour = { pont: 'riviere.rive-ouest', passerelle: 'riviere.hutte', radeau: 'riviere.berge-aux-saules' }[arrivee]
     if (retour) verifier(e.ouverts.includes(retour), `le chemin du retour (${retour}) se touche`)
     for (const v of e.ouverts) verifier(await p.evaluate((x) => !!window.rive.ou(x), v), `« ${v} » est dans l'écran`)
+    // Les farces de la halte (lot F4) : chacune touchée dans l'écran, rien d'utile ne bouge, puis le jeu continue.
+    console.log(await toucherLesFarces(p, 'rive', { mobile, capture, minimum: 2, lieu: 'halte' }))
+    await p.waitForTimeout(3500)
     if (args.includes('--tout')) {
       // La longue-vue.
       await toucher('jouer:regarder-au-loin')
@@ -104,6 +108,8 @@ fs.mkdirSync(dossier, { recursive: true })
       e = await etat()
       await capture('lisiere')
       verifier(e.montre === 'foret.lisiere' && e.lieu === 'foret.lisiere', 'à la lisière')
+      console.log(await toucherLesFarces(p, 'rive', { mobile, capture, minimum: 2, lieu: 'lisiere' }))
+      await p.waitForTimeout(3500)
       await toucher('riviere.rive-est')
       await pret()
       // Le banc : le soir.

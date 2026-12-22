@@ -8,7 +8,7 @@
 // Usage : npx tsx outils/farces.ts [scene/grenier.decor.json …] [--detail]   (sans fichier : tous les décors qui ont des
 //         farces ; --detail : montre aussi les écarts tolérés, ceux dont la farce dit « pres » : la raison)
 // Sort avec le code 1 si une farce n'est pas propre.
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { Box3, Group, Vector3 } from 'three'
 import { ajouter, lire, placer, sorties } from '../src/decor'
 import { ANIMS, ECART_UTILE, lireFarces, monterFarces, UTILES } from '../src/farces'
@@ -17,7 +17,7 @@ import { Tableau, type DefTableau, type Objet } from '../src/tableau'
 import { disque, racine } from './ressources'
 
 // Les animations propres à un lieu (elles sont dans le code de sa page) : leur nom suffit ici.
-const PROPRES: Record<string, string[]> = { 'grenier.decor.json': ['araignee', 'chauve-souris', 'toupie', 'cubes'] }
+const PROPRES: Record<string, string[]> = { 'grenier.decor.json': ['araignee', 'toupie', 'cubes'] }
 
 const lireJson = (p: string) => JSON.parse(readFileSync(racine(p), 'utf8'))
 const cleDe = (lieu: string) => (lieu.startsWith('port.') ? 'quai' : lieu.slice(lieu.indexOf('.') + 1).replace('rue-de-mirabou', 'rue'))
@@ -30,7 +30,10 @@ for (const f of fichiers) {
   const json = lireJson(f)
   const nom = f.split('/').pop()!.replace('.decor.json', '')
   const DECOR = lire(json)
-  const T = await Tableau.monter(ajouter({ nom, meubles: [], objets: [], personnages: [], jeu: 0.002 } as unknown as DefTableau, DECOR), disque)
+  // Un lieu dont la scène a ses propres meubles (scene/<nom>.json : l'horloge et le panneau du ponton, le débarcadère de
+  // la crique) : ils sont montés aussi (des objets y sont accrochés, et ce sont souvent les utiles).
+  const scene = existsSync(racine(`scene/${nom}.json`)) ? (lireJson(`scene/${nom}.json`) as { meubles?: unknown[] }) : null
+  const T = await Tableau.monter(ajouter({ nom, meubles: scene?.meubles ?? [], objets: [], personnages: [], jeu: 0.002 } as unknown as DefTableau, DECOR), disque)
   const poses = placer(T, DECOR)
   const g = new Group()
   for (const o of T.meubles.values()) if (!o.racine.parent) g.add(o.racine)
