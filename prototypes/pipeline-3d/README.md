@@ -4101,6 +4101,8 @@ Outil pour Jérémie, pas un écran du jeu. Chaque décor du jeu est posé à sa
 - **Le sol d'un décor cache les chemins du plan** : le carré d'herbe de la place fait 28 m sur 14. Un chemin de `ile-plan.ts` doit arriver au bord de ce carré, là où le décor peint le sien, jamais passer dessous.
 - **Leçon** : un décor fait pour une seule vue triche sur les distances du fond. La carte n'affiche pas ces fonds, elle compare seulement leur direction et leur distance.
 
+
+
 ### La place de la gare (22/12)
 
 Jérémie : « gare devant avec le train qui passe derrière. Comme ça on a une vraie place un peu plus grande avec la gare d'un côté ».
@@ -4168,6 +4170,15 @@ corps la pose `accroupir` ; les pieds restaient collés sous le bassin et le per
   propre, avec ou sans ce lot (paume à 22 cm de la prise) : à reprendre à part.
 - Contrôlé : 15 tableaux rejoués avec et sans (`BUSTE=0`), aucun défaut nouveau ; robots tri, arrivée, tournée, pont.
 - Reste : `porter.ts` et le banc gestes-pont gardent les petits sauts sans corps ; allure par caractère si demandée.
+
+### Le ponton dans le prolongement du quai (22/12, suite de « quai et ponton manquent un peu de cohérence »)
+- Du ponton, on voit à gauche le quai de bois du port : le vrai objet (`quai_bout`), à sa vraie place sur l'île, avec son réverbère, son banc et son casier. Le quai de pierre commence à son bout ; le pavé passe derrière lui. Le ponton est rapproché de 3 m vers l'ouest sur l'île (x = -41) pour que les deux se touchent. `src/survol.test.ts` échoue si le quai bouge d'un côté seulement.
+- Pavés, pierres, planches et poutres : la charte, comme `quai_rive` et `quai_bout` (avant : des gris et des bruns à part).
+- Sortie vers le quai : par le quai de bois. Au début du bateau des loutres, la vue `venue` montre le quai de bois avec Plume qui en vient, puis glisse vers le ponton.
+- *Un terrain en grille contre un mur* : si le sol sous le quai s'arrête au ras du mur, la maille suivante remonte en biais devant lui et le cache (la marée ne se lisait plus sur le mur). Le sol descend une maille AVANT le mur (`hauteurPonton`).
+- *Une côte qui fait une marche* (un mur en retrait) se lisse sur le sable et derrière le quai, sinon la marche traverse toute la colline.
+- *Une matière ne sert pas à la fois à des arbres seuls et à des arbres répétés* (`src/arbres.ts`) : la forêt répétée se dessinait à l'origine du lieu, un arbre au milieu du ponton.
+
 
 ### Le quai du jeu, une vraie rive (22/12, Jérémie : « quelque chose de plus logique »)
 - `quai_route` (origine du quai) : l'esplanade pavée devant le quai (il flottait au milieu de l'eau, visible en bas de l'image) et le début de la route qui tourne, monte, avec son muret et son talus. Elle se touche pour aller au village (zone `route`). La carte à survoler ne la pose pas (`TOILE`) : l'île a déjà sa route.
