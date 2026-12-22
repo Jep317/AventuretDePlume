@@ -4286,5 +4286,293 @@
   "exag": 0.6,
   "cfg": 0.4,
   "emotion": null
+ },
+ "a24a8710": {
+  "qui": "plume",
+  "texte": "Le vent souffle fort, ici ! On plane, ou on marche ?",
+  "fichier": "a24a8710.mp3",
+  "sim": 1.0,
+  "entendu": "Le vent souffle fort. Ici, on plane, ou on marche.",
+  "duree": 4.64,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "6b3746d0": {
+  "qui": "plume",
+  "texte": "Touche un courant d’air : il me porte plus haut !",
+  "fichier": "6b3746d0.mp3",
+  "sim": 0.95,
+  "entendu": "touche un courant d'air, il ne me porte plus haut.",
+  "duree": 2.48,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "691fa61a": {
+  "qui": "anatole",
+  "texte": "Cherche le mot : fleur.",
+  "fichier": "691fa61a.mp3",
+  "sim": 1.0,
+  "entendu": "Cherche le mot, fleur.",
+  "duree": 2.04,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "1063d030": {
+  "qui": "anatole",
+  "texte": "Cherche le mot : bateau.",
+  "fichier": "1063d030.mp3",
+  "sim": 1.0,
+  "entendu": "Cherche le mot, bateau.",
+  "duree": 2.6,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "21b3df33": {
+  "qui": "anatole",
+  "texte": "Cherche le mot : cheval.",
+  "fichier": "21b3df33.mp3",
+  "sim": 1.0,
+  "entendu": "Cherche le mot cheval.",
+  "duree": 2.68,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "7ca9e4c4": {
+  "qui": "anatole",
+  "texte": "Cherche le mot : ballon.",
+  "fichier": "7ca9e4c4.mp3",
+  "sim": 1.0,
+  "entendu": "cherche le mot ballon",
+  "duree": 1.88,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "35d11beb": {
+  "qui": "anatole",
+  "texte": "Cherche le mot : chien.",
+  "fichier": "35d11beb.mp3",
+  "sim": 1.0,
+  "entendu": "Cherche le mot chien.",
+  "duree": 2.52,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "497c2e07": {
+  "qui": "anatole",
+  "texte": "Cherche le mot : cadeau.",
+  "fichier": "497c2e07.mp3",
+  "sim": 1.0,
+  "entendu": "Cherche le mot cadeau.",
+  "duree": 2.6,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "2ed55385": {
+  "qui": "anatole",
+  "texte": "Cherche le mot : auto.",
+  "fichier": "2ed55385.mp3",
+  "sim": 1.0,
+  "entendu": "Cherche le mot, auto.",
+  "duree": 1.96,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "249cb89e": {
+  "qui": "anatole",
+  "texte": "Cherche le mot : lunettes.",
+  "fichier": "249cb89e.mp3",
+  "sim": 0.75,
+  "entendu": "Cherche le mot « lunette ».",
+  "duree": 2.28,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "90bcaa1a": {
+  "qui": "anatole",
+  "texte": "On cherche une autre étoile ?",
+  "fichier": "90bcaa1a.mp3",
+  "sim": 1.0,
+  "entendu": "On cherche une autre étoile ?",
+  "duree": 2.24,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "552cbf39": {
+  "qui": "anatole",
+  "texte": "fleur.",
+  "fichier": "552cbf39.mp3",
+  "sim": 0.0,
+  "entendu": "Shlöööööööööö",
+  "duree": 0.92,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "611c86a5": {
+  "qui": "anatole",
+  "texte": "bateau.",
+  "fichier": "611c86a5.mp3",
+  "sim": 1.0,
+  "entendu": "Bateau",
+  "duree": 2.04,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "fb854d6e": {
+  "qui": "anatole",
+  "texte": "cheval.",
+  "fichier": "fb854d6e.mp3",
+  "sim": 1.0,
+  "entendu": "Cheval.",
+  "duree": 0.88,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "9e907705": {
+  "qui": "anatole",
+  "texte": "ballon.",
+  "fichier": "9e907705.mp3",
+  "sim": 1.0,
+  "entendu": "Ballon.",
+  "duree": 1.08,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "2bde5300": {
+  "qui": "anatole",
+  "texte": "chien.",
+  "fichier": "2bde5300.mp3",
+  "sim": 0.67,
+  "entendu": "chien bleu",
+  "duree": 1.72,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "2c4ba27e": {
+  "qui": "anatole",
+  "texte": "cadeau.",
+  "fichier": "2c4ba27e.mp3",
+  "sim": 0.67,
+  "entendu": "Cadeau.  Cadeau.",
+  "duree": 1.6,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "554fe70c": {
+  "qui": "anatole",
+  "texte": "auto.",
+  "fichier": "554fe70c.mp3",
+  "sim": 0.0,
+  "entendu": "Où tu ?",
+  "duree": 1.08,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "07142493": {
+  "qui": "anatole",
+  "texte": "lunettes.",
+  "fichier": "07142493.mp3",
+  "sim": 1.0,
+  "entendu": "Lunettes.",
+  "duree": 2.08,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "133116f6": {
+  "qui": "anatole",
+  "texte": "Quel beau ciel ! Je le note vite, avant de bâiller.",
+  "fichier": "133116f6.mp3",
+  "sim": 1.0,
+  "entendu": "Quel beau ciel ! Je le note vite avant de bailler.",
+  "duree": 4.8,
+  "exag": 0.75,
+  "cfg": 0.26,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
  }
 }
