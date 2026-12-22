@@ -71,6 +71,8 @@ export const MOMENTS_PONT: Moment[] = [
     pas: [
       { t: 'temps', montre: 'Plume arrive en courant, s’arrête net au bord de l’eau ; les restes du pont pendent' },
       { t: 'dit', qui: 'plume', texte: 'Oh non… Le pont est vraiment tombé.', emotion: { nom: 'surprise', force: 2, nuance: 'consternée' } },
+      // Plume vole partout ailleurs (envolée) : elle dit pourquoi pas ici, sinon le pont n'a plus de sens (validée par Jérémie, 22/12).
+      { t: 'dit', qui: 'plume', texte: 'Ma sacoche est trop lourde pour voler au-dessus de l’eau.', emotion: { nom: 'tristesse', force: 1, nuance: 'déçue' } },
       { t: 'temps', montre: 'plus loin, sur la berge, Augustin et Firmin tirent chacun sur une grosse poutre ; de loin, on n’entend que des cris' },
       { t: 'dit', qui: 'augustin', texte: 'Non !', emotion: { nom: 'colere', force: 3, nuance: 'crié de loin' } },
       { t: 'dit', qui: 'firmin', texte: 'Si !', emotion: { nom: 'colere', force: 3, nuance: 'crié de loin' } },

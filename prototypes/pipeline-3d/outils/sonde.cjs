@@ -4,6 +4,8 @@
 // Dans un robot : `await require('./sonde.cjs')(p, 'tournee')`, juste après newPage, avant goto.
 const fs = require('node:fs')
 module.exports = async function sonde(page, robot) {
+  // ENVOLEES=1 : à la fermeture, dit combien de trajets de chaque manière (src/envolee.ts).
+  if (process.env.ENVOLEES) setInterval(() => page.evaluate(() => JSON.stringify({ ...window.envolees, genes: window.genes })).then((x) => { if (x !== page.__env) { page.__env = x; console.log('trajets', robot, x) } }, () => {}), 2000).unref()
   const dossier = process.env.SONDE
   if (!dossier) return
   fs.mkdirSync(dossier, { recursive: true })

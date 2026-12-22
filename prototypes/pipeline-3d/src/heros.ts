@@ -44,6 +44,9 @@ function choisi(): string {
 export const HEROS = choisi()
 export const NOM_HEROS = MASCOTTES[HEROS] ?? 'Plume'
 
+/** Qui a des ailes à lui, et s'envole pour se déplacer (src/envolee.ts). Les autres sautillent, sauf équipés pour voler. */
+export const AILES = new Set(['plume', 'margot', 'pistache', 'rubis'])
+
 /** Le modèle qui joue ce rôle : la mascotte à la place de Plume, les autres inchangés. */
 export const modeleDe = (modele: string): string => (modele === ROLE ? HEROS : modele)
 /** Une pièce taillée pour `pour` va-t-elle à `qui` ? Celles de Plume vont aux mascottes (même gabarit). */

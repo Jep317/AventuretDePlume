@@ -39,7 +39,8 @@ import { octets, rendu } from './rendu'
 import { ARRIVEES, depart, type Arrivee } from './rive-est-depart'
 import { remplirSacoche } from './sacoche'
 import { Tableau, type Ressources } from './tableau'
-import { Sautiller, VIF, Vivant, vivre } from './vie'
+import { avance, enRoute, type Trajet } from './envolee'
+import { Vivant, vivre } from './vie'
 import { EnVol } from './voler'
 import { Voix } from './voix'
 import LIEU_HALTE from '../scene/halte.lieu.json'
@@ -195,11 +196,11 @@ async function dire(qui: string, texte: string, consigne = false, geste?: string
 }
 
 // ─── Se déplacer en petits sauts ─────────────────────────────────────────────────────────────────
-let trajet: { s: Sautiller; t: number; tenir: () => void } | null = null
+let trajet: { s: Trajet; t: number; tenir: () => void } | null = null
 let lacet = 0
 function sautiller(pts: Vector3[], pas = 0.4): Promise<void> {
   const j = jalonner([plume.racine.position.clone(), ...pts], pas).map((p) => p.setY(sol(p.x, p.z)))
-  return new Promise((tenir) => (trajet = { s: new Sautiller(j, VIF, 0.03), t: 0, tenir }))
+  return new Promise((tenir) => (trajet = { s: enRoute(j, plume, vies.get(plume)!, { vole: true }), t: 0, tenir }))
 }
 const tourner = (vers: Vector3) => (lacet = Math.atan2(vers.x - plume.racine.position.x, vers.z - plume.racine.position.z))
 /** Aller à une place : par la rampe si l'on monte sur le quai ou si l'on en descend. */
@@ -629,7 +630,7 @@ function image(dt: number): void {
   W.image(horloge, dt)
   ciel.image(dt)
   if (trajet) {
-    trajet.t += dt
+    trajet.t += avance(trajet.s, dt)
     const a = trajet.s.a(trajet.t)
     plume.racine.position.copy(a.pos)
     lacet = a.lacet
