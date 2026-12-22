@@ -37,6 +37,13 @@ export function rayonLac(x: number, z: number): number {
   const a = Math.atan2(z - LAC.z, x - LAC.x)
   return LAC.r * (1 + 0.16 * Math.sin(2 * a + 0.7) + 0.09 * Math.sin(3 * a - 1.2) + 0.05 * Math.sin(5 * a + 2))
 }
+/** La piste sous les fougères (le passage de Roussette, src/terrier.ts) : l'entrée du terrier, au-dessus du premier lacet ;
+ *  d'où l'on part sur le sentier, et par où passent les traces. */
+export const PISTE = { x: -0.8, z: -9.9 }
+export const DEPART_PISTE: [number, number] = [-2.6, -4.85]
+export const TRACES: [number, number][] = [[-2.3, -5.7], [-1.75, -6.5], [-1.95, -7.4], [-1.2, -8.1], [-0.85, -8.55]]
+/** Là où rien ne pousse au hasard : les traces, l'entrée, et ce qui les cacherait depuis le sentier. */
+export const surPiste = (x: number, z: number): boolean => Math.hypot(x - PISTE.x, z - PISTE.z) < 1.9 || distLigne(x, z, [DEPART_PISTE, ...TRACES])[0] < 1.0
 const sp = (t: number, w = 2) => (t + Math.sqrt(t * t + w * w)) / 2           // une rampe adoucie (0 avant, t après)
 
 function distSegment(x: number, z: number, a: [number, number], b: [number, number]): [number, number] {
@@ -156,8 +163,15 @@ export function hauteur(x: number, z: number): number {
   return y
 }
 
+/** Là où la terre du sentier se voit (chemins.ts) : pas sur les galets du ruisseau. */
+export function terreBattue(x: number, z: number): boolean {
+  if (!surChemin(x, z)) return false
+  const [d, s] = distLigne(x, z, RUISSEAU)
+  return !(d < LARGEUR_RUISSEAU / 2 + 0.25 && hauteur(x, z) < niveauRuisseau(s) + 0.25)
+}
+
 /** Les couleurs du terrain (charte des matières : nappes douces, sous-bois un peu plus sombre que la prairie). */
-export function teinte(x: number, y: number, z: number, p: number, b: number): Color {
+export function teinte(x: number, y: number, z: number, p: number, b: number, avecChemin = true): Color {
   const large = bruit(x + 31, z - 17, 6)
   const [dr] = distLigne(x, z, RUISSEAU)
   if (dr < LARGEUR_RUISSEAU / 2 + 0.25 && y < niveauRuisseau(distLigne(x, z, RUISSEAU)[1]) + 0.25) return nappe('pierre', b, 1.4, 2.3)   // les galets du lit
@@ -166,7 +180,7 @@ export function teinte(x: number, y: number, z: number, p: number, b: number): C
   if (dl < rayonLac(x, z) + 2 && y < LAC.y + 1.2) c = nappe('sable', b, 0.8, 1.6)
   else if (y > 70) c = p > 1.6 ? ton('pierre', 2.2) : nappe('neige', large, 2, 3)
   else if (y > 48) c = nappe('pierre', large, 1, 2)
-  else if (surChemin(x, z)) c = nappe('terre', b, 1.9, 2.6)
+  else if (avecChemin && surChemin(x, z)) c = nappe('terre', b, 1.9, 2.6)
   else if (Math.hypot(x, z) < 45) {
     // le sous-bois : herbe à l'ombre, feuilles mortes (terre) par grandes taches ; la pente découvre la terre puis la pierre
     c = pente(large * 0.7 + b * 0.3, p, [0.75, 1.0, 1.2, 1.6]).lerp(nappe('herbe', large, 0.4, 1.0), 0.5)

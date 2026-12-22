@@ -16,7 +16,7 @@
 // boutons écrits. Les répliques, défis et récits viennent des fiches (PROPOSÉS, à relire par Jérémie).
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont), #alpage=protege|abime, #observatoire=protege|abime (la
 // nuit là-haut), #pomme=0 (sans la pomme de Lucie), #version=P1|P3|P5, #muet, #vite (robot),
-// #annexe=etoiles|panneaux|panneaux-observatoire|pelotes (un jeu annexe tout de suite), #ravin (le passage de Caramel), #sans-annexes (aucun habitant ne propose de jeu).
+// #annexe=etoiles|panneaux|panneaux-observatoire|pelotes (un jeu annexe tout de suite), #ravin, #piste (les passages de Caramel et de Roussette), #sans-annexes (aucun habitant ne propose de jeu).
 import { SonDesLieux } from './ambiance-lieux'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import attachee from '../../../node_modules/@fontsource/playwrite-fr-trad/files/playwrite-fr-trad-latin-400-normal.woff2?inline'
@@ -50,7 +50,7 @@ import { BOUTON_TRAIN, prendreLeTrain } from './prendre-train'
 import { garesOuvertes } from '../../../src/adventure/histoire/train'
 import { partieDeLaHaut, proposes, type Nuit } from './montagne-partie'
 import { ctx, H, type VoieNuit } from './nuit-partie'
-import { annexeProposee, annexesIci, boutonIci, ESSAIS, finDeJournee, jouerLaHaut, leRavin, RAVIN, ravinAPresenter, registre, remarquerIci } from './montagne-annexes'
+import { annexeProposee, annexesIci, boutonIci, ESSAIS, finDeJournee, jouerLaHaut, lePassage, PASSAGES_FORET, passageAPresenter, registre, remarquerIci, souffle } from './montagne-annexes'
 import { respirer } from './proposer'
 import { Cadres, type Scene } from './pilote'
 import { DEJA_DONNEE, PLUS_HAUT } from './poteau.textes'
@@ -332,7 +332,7 @@ async function jouerAnnexe(jeu: string, lieu = etat.lieu): Promise<void> {
   noter(`jeu annexe : ${jeu}`)
   sacoche(false)
   attente = 'annexe'
-  if (jeu === RAVIN) await leRavin(scene!, direAnnexe, VERSION === 'P5')
+  if (PASSAGES_FORET.includes(jeu)) await lePassage(jeu, scene!, direAnnexe, VERSION === 'P5')
   else await jouerLaHaut(jeu, lieu, scene!, direAnnexe, () => voix.couper())
   respirer()
   attente = 'occupe'
@@ -465,15 +465,17 @@ async function journee(): Promise<void> {
     if (etat.lieu === 'riviere.rive-est' && !etat.enCours && (await proposerAnnexe())) continue
     if (etat.lieu === 'riviere.rive-est' || etat.lieu === 'foret.lisiere') { if (await aLaHalte()) continue }
     if (!etat.enCours && (await proposerAnnexe())) continue
-    if (!etat.enCours && ravinAPresenter(ouEnEstOn())) { await jouerAnnexe(RAVIN); await redire(); continue }
+    const passage = etat.enCours ? null : passageAPresenter(ouEnEstOn())
+    if (passage) { await jouerAnnexe(passage); await redire(); continue }
     if (!etat.enCours) await remarquerIci(ouEnEstOn(), direAnnexe)
     sacoche()
     const { ids, moments } = ouverts()
     const t = await attendreToucher(ids)
     if (t === null) continue
     noter(`touché : ${t}`)
+    souffle()
     sacoche(false)
-    if (t.startsWith('annexe:')) { await jouerAnnexe(t.slice(7)); if (t.endsWith(RAVIN)) await redire(); continue }
+    if (t.startsWith('annexe:')) { await jouerAnnexe(t.slice(7)); if (PASSAGES_FORET.includes(t.slice(7))) await redire(); continue }
     if (['montagne.alpage', 'montagne.observatoire'].includes(t) && propose(crete())) { await parLaCrete(); continue }
     const avant = { lieu: etat.lieu, moment: etat.moment }
     if (t === 'attendre:soir') {
@@ -530,8 +532,8 @@ noir('La journée là-haut')
 $('#recit-noir').textContent = 'Le lendemain de la tempête. Deux lettres attendent là-haut.'
 $('#aller').hidden = false
 $('#aller').textContent = '▶ Monter à la halte'
-// `#ravin` : le passage de Caramel tout de suite (comme `#brasero` et `#horloge`).
-if (params.has('ravin')) params.set('annexe', RAVIN)
+// `#ravin`, `#piste` : le passage de Caramel, celui de Roussette, tout de suite (comme `#brasero` et `#horloge`).
+for (const id of PASSAGES_FORET) if (params.has(id)) params.set('annexe', id)
 const ESSAI = params.get('annexe') && ESSAIS[params.get('annexe')!] ? params.get('annexe')! : null
 if (ESSAI) { noir('Là-haut, un petit jeu'); $('#recit-noir').textContent = ''; $('#aller').hidden = false; $('#aller').textContent = '▶ Y aller' }
 async function commencer(reprise: Point | null = null): Promise<void> {

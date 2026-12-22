@@ -39,7 +39,7 @@ export function apresLaTempete(h: Histoire, ctx: Contexte, depart: Etat, avecPla
   if (e.lieu !== 'riviere.rive-est') aller('riviere.rive-est')
   // Le soir, le baromètre : l'alerte ramène Plume à la poste.
   while (e.moment !== 'soir') { e = play(h, e, ctx, { type: 'attendre', jusqua: 'soir' }); jusqua() }
-  jouer('le-barometre'); geste('tempete'); geste('envoyee')
+  jouer('le-barometre'); geste('tempete'); geste('envoyee'); geste('ondine')
   // La nuit : les deux voisins à la rivière ; Plume y va veiller avec eux.
   for (const aide of ['augustin', 'firmin']) { jouer(`placer.${aide}`); geste('riviere') }
   jouer('partir-en-veille'); geste('riviere')

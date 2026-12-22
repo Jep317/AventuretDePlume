@@ -8,8 +8,8 @@ const heros = process.env.HEROS
 if (heros && !COMPAGNONS[heros]) throw new Error(`HEROS=${heros} : ${Object.keys(COMPAGNONS).join(', ')}`)
 
 async function choisir(p) {
-  if (!heros) return
   await p.route('**/favicon.svg', (r) => r.fulfill({ status: 204 }))   // l'icône du jeu, hors du dossier
+  if (!heros) return
   p.on('console', (m) => { if (m.type() === 'error' && /SecurityError/.test(m.text())) throw new Error('image refusée (noire) : ' + m.text().split('\n')[0]) })
   p.on('response', (r) => { if (r.status() >= 400) console.log('MANQUE', r.url()) })
   const tenue = (process.env.TENUE ?? '').split(',').filter(Boolean), c = COMPAGNONS[heros]

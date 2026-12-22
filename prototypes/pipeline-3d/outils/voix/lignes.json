@@ -6575,6 +6575,38 @@
   "cfg": 0.56
  },
  {
+  "qui": "augustin",
+  "texte": "Non !",
+  "emotion": {
+   "nom": "colere",
+   "force": 3,
+   "nuance": "crié de loin"
+  },
+  "exag": 0.87,
+  "cfg": 0.47
+ },
+ {
+  "qui": "firmin",
+  "texte": "Si !",
+  "emotion": {
+   "nom": "colere",
+   "force": 3,
+   "nuance": "crié de loin"
+  },
+  "exag": 0.95,
+  "cfg": 0.5
+ },
+ {
+  "qui": "firmin",
+  "texte": "Aide-moi à finir mon barrage et je te fais une passerelle !",
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  },
+  "exag": 0.83,
+  "cfg": 0.53
+ },
+ {
   "qui": "barnabe",
   "texte": "La tempête va faire des dégâts, cette nuit. Toute seule, tu ne peux pas tout protéger.",
   "emotion": {

@@ -28,7 +28,7 @@
     <button id="panier" hidden></button>
     <button id="large" hidden>◀ Voir toute la rue</button>
     <!-- Une boîte lue de près (son nom en grand) : revenir, ou y glisser la lettre choisie. -->
-    <div id="lecture-pres" class="lecture-pres" hidden><p id="ecrit"></p><div class="boutons"><button id="boite-revenir">◀ Revenir</button><button id="boite-glisser" class="vert" hidden>✉️ Glisser la lettre</button></div></div>
+    <div id="lecture-pres" class="lecture-pres" hidden><p id="ecrit"></p><div class="boutons"><button id="boite-revenir">◀ Revenir</button><button id="boite-glisser" class="vert" hidden>✉️ Glisser la lettre</button><button id="passage-ensemble" hidden>Lire avec Plume</button><button id="passage-lu" class="vert" hidden>J'ai lu</button></div></div>
     <button id="longer-g" class="longer" hidden aria-label="Plus loin à gauche">◀</button>
     <button id="longer-d" class="longer" hidden aria-label="Plus loin à droite">▶</button>
     <div id="barre">
@@ -52,7 +52,7 @@
       #lecture-pres { align-items: center; }
       #lecture-pres #ecrit { font-size: 34px; line-height: 1.2; letter-spacing: 1px; }
       #lecture-pres .boutons { gap: 12px; }
-      #lecture-pres .boutons button { font-size: 20px; padding: 10px 16px; border-radius: 8px; border: 2px solid #d9cbaa; background: #fffaf0; cursor: pointer; }
+      #lecture-pres .boutons button { font-size: 20px; padding: 10px 16px; border-radius: 8px; border: 2px solid #d9cbaa; background: #fffaf0; color: #3b2a1a; cursor: pointer; }
       #lecture-pres .vert { background: #5c9a4a !important; border-color: #4b8239 !important; color: #fff; font-weight: bold; }
       @media (max-height: 500px) { #lecture-pres { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; padding: 6px 12px; background: #f6efdc !important; border: 1px solid #d8c9a6 !important; } #lecture-pres #ecrit { display: block; font-size: 26px; } #lecture-pres .boutons button { font-size: 17px; padding: 6px 12px; } }
       @media (max-height: 500px) { #texte-lettre { font-size: 19px; } }

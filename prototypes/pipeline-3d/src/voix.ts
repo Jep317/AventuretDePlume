@@ -6,8 +6,9 @@
 //   - la dernière CONSIGNE (ce que l'enfant doit faire) se réentend au bouton haut-parleur ;
 //   - muette (#muet, robot) ou sans synthèse : la promesse est tenue après la durée estimée de la phrase.
 // Le temps est celui de la page (son horloge, accélérée par #vite) : la page appelle `image(dt)` à chaque image.
-// La mascotte qui joue à la place de Plume : la phrase dite est la sienne (src/heros-textes.ts), sa voix est celle de Plume
-// plus aiguë ou plus grave (VOIX_HEROS). La règle du moteur (un texte à lire n'est jamais lu par la voix, sauf « lire ensemble ») est donnée par la page.
+// La mascotte qui joue à la place de Plume : la phrase dite est la sienne (src/heros-textes.ts). Sa voix à elle, et les
+// phrases que les autres disent autrement pour elle, sont dans voix/<mascotte>/ (chargé seulement quand elle joue) ; ce
+// qui n'y est pas encore est dit par l'enregistrement de Plume, plus aigu ou plus grave (VOIX_HEROS). La règle du moteur (un texte à lire n'est jamais lu par la voix, sauf « lire ensemble ») est donnée par la page.
 // VOIX ENREGISTRÉES (21/12) : chaque réplique connue a son fichier son (voix/<clé>.mp3, une voix et une émotion par
 // personnage, fabriquées à l'avance : outils/voix/) ; `voix/index.json` dit lesquelles existent. Une réplique sans
 // fichier, un fichier qui ne se joue pas, ou « lire ensemble » : la synthèse du navigateur, comme avant.
@@ -37,12 +38,24 @@ export function cleReplique(qui: string, texte: string): string {
 }
 
 interface Enregistrement { fichier: string; duree: number }
-/** Les répliques enregistrées, chargées une fois (voix/index.json à côté de la page) ; vide si absent. */
-let enregistrees: Promise<Record<string, Enregistrement>> | null = null
-function chargerEnregistrees(): Promise<Record<string, Enregistrement>> {
+/** Les répliques enregistrées d'un dossier, chargées une fois (index.json à côté de la page) ; vide si absent. */
+const enregistrees = new Map<string, Promise<Record<string, Enregistrement>>>()
+function chargerEnregistrees(dossier = 'voix/'): Promise<Record<string, Enregistrement>> {
   if (new URLSearchParams(location.search).has('synthese') || location.hash.includes('synthese')) return Promise.resolve({})
-  enregistrees ??= fetch('voix/index.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))
-  return enregistrees
+  let e = enregistrees.get(dossier)
+  if (!e) enregistrees.set(dossier, e = fetch(dossier + 'index.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})))
+  return e
+}
+/** Le son d'une réplique : d'abord ceux de la mascotte qui joue, sinon ceux de tous ; `vitesse` : 1, ou la voix de Plume changée. */
+async function enregistrement(qui: string, texte: string): Promise<{ url: string; duree: number; vitesse: number } | undefined> {
+  const dit = pourHeros(texte)
+  if (HEROS !== ROLE) {
+    const dossier = `voix/${HEROS}/`
+    const e = (await chargerEnregistrees(dossier))[cleReplique(qui === ROLE ? HEROS : qui, dit)]
+    if (e) return { url: dossier + e.fichier, duree: e.duree, vitesse: 1 }
+  }
+  const e = (await chargerEnregistrees())[cleReplique(qui, dit)]
+  return e && { url: 'voix/' + e.fichier, duree: e.duree, vitesse: hauteur(qui) }
 }
 
 /**
@@ -80,7 +93,9 @@ export class Voix {
   private son: HTMLAudioElement | null = null
 
   constructor(readonly o: OptionsVoix) {
-    if (!o.muet) void chargerEnregistrees()
+    if (o.muet) return
+    void chargerEnregistrees()
+    if (HEROS !== ROLE) void chargerEnregistrees(`voix/${HEROS}/`)
   }
 
   /** Durée estimée d'une phrase dite (secondes) : environ 14 caractères par seconde, plus vite si le rythme l'est. */
@@ -141,7 +156,7 @@ export class Voix {
 
   private async direMaintenant(qui: string, texte: string, lireEnsemble: boolean): Promise<void> {
     const g = this.generation
-    const enr = !this.o.muet && !lireEnsemble && this.o.permis(texte, lireEnsemble) ? (await chargerEnregistrees())[cleReplique(qui, pourHeros(texte))] : undefined
+    const enr = !this.o.muet && !lireEnsemble && this.o.permis(texte, lireEnsemble) ? await enregistrement(qui, texte) : undefined
     if (g !== this.generation) return // coupée pendant le chargement
     if (enr && (await this.jouer(qui, texte, enr))) return
     if (g !== this.generation) return // coupée avant que le fichier parte
@@ -149,13 +164,13 @@ export class Voix {
   }
 
   /** Joue le fichier d'une réplique ; rend false (rien n'a été dit) s'il ne se joue pas : la synthèse prend le relais. */
-  private jouer(qui: string, texte: string, enr: Enregistrement): Promise<boolean> {
+  private jouer(qui: string, texte: string, enr: { url: string; duree: number; vitesse: number }): Promise<boolean> {
     const parle: Parole = { qui, texte, debut: this.horloge, fin: null }
     const son = lecteur()
     son.onended = son.onerror = null
-    son.src = 'voix/' + enr.fichier
+    son.src = enr.url
     son.volume = 1
-    const h = hauteur(qui)
+    const h = enr.vitesse
     son.preservesPitch = h === 1
     son.defaultPlaybackRate = son.playbackRate = h
     return new Promise<boolean>((rendre) => {

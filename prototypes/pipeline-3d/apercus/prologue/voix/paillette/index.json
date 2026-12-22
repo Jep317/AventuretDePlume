@@ -1,0 +1,45 @@
+{
+ "deec180f": {
+  "qui": "paillette",
+  "texte": "Tadam ! C’est une île magique ? Je vois un phare… et des petites maisons !",
+  "fichier": "deec180f.mp3",
+  "sim": 1.0,
+  "entendu": "Tadam, c'est une île magique. Je vois un phare et des petites maisons.",
+  "duree": 5.4,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "émerveillée"
+  }
+ },
+ "a72a3d82": {
+  "qui": "paillette",
+  "texte": "Cinq lettres remises ! Ça fait des paillettes partout ! Allons le dire à Barnabé, à la poste.",
+  "fichier": "a72a3d82.mp3",
+  "sim": 1.0,
+  "entendu": "Cinq lettres remises. Ça fait des paillettes partout. Allons le dire à Barnabé à la poste.",
+  "duree": 6.24,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "b995b063": {
+  "qui": "paillette",
+  "texte": "Il fait trop noir… Ma corne brille un peu. Un tout petit peu. Je n’ose pas y aller toute seule.",
+  "fichier": "b995b063.mp3",
+  "sim": 0.95,
+  "entendu": "Il fait trop noir, ma corde brille un peu, un tout petit peu, je n'ose pas y aller toute seule.",
+  "duree": 6.48,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ }
+}

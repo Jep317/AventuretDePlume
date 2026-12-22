@@ -2916,6 +2916,14 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
   L'intonation vient de `references/<qui>.flac`, le timbre de la référence nommée. `exag_plus`, `exag_mini`, `exag_maxi`
   et `cfg_fixe` poussent un personnage sans toucher aux émotions des répliques. Ne pas convertir un son déjà fabriqué
   (ChatterboxVC) : l'intonation reste, mais les mots deviennent moins nets.
+- *Une voix par mascotte* (22/12, choisies par Jérémie) : ses sons sont dans `apercus/prologue/voix/<mascotte>/` avec leur
+  propre `index.json`, chargé seulement quand elle joue. On y met ses phrases (clé « <mascotte>|texte ») et ce que les
+  autres lui disent autrement qu'à Plume (clé « <qui>|texte ») ; `src/voix.ts` cherche là d'abord, puis dans `voix/`
+  (la voix de Plume, plus aiguë ou plus grave). Le texte est celui rendu par `pourHeros` (src/heros-textes.ts).
+- *Une voix « robotique »* : la référence passée par WORLD l'était déjà. `references-deux-temps.py` : Piper joué plus vite,
+  puis trois phrases très expressives dites par Chatterbox, et c'est ce son qui sert de référence.
+- *Une fin inventée* (« Je suis tout mouillé ! Mofa ! ») est refaite d'elle-même : le dernier mot entendu est comparé.
+  `dit` dans la liste donne une écriture mieux prononcée (« Grrr… »). Deux fabrications à la fois au plus (15 Go).
 - *Ajouter des répliques* : `npx tsx prototypes/pipeline-3d/outils/voix/repliques.ts /tmp/l.json` (racine), réunir avec
   `lignes.json`, relancer `fabriquer.py` ; un personnage neuf demande sa référence (`references.py`) et une ligne de
   `reglages.json`. Une réplique écrite autrement que dans les fiches (texte calculé) garde la synthèse.
@@ -3123,7 +3131,7 @@ piloté par `montagne.html`. Seule : `#jour` pour le jour (sinon le soir), `#pau
 - *Robots* : `HEROS=boulon TENUE=jetpack:argent` devant n'importe quel `outils/jouer-*.cjs` (`outils/heros.cjs` : il écrit la
   sauvegarde du jeu et sert le lien ★). `HEROS=pistache npx tsx outils/controle.ts scene/tri.json` : le contrôle de peau.
 - *Leçon* : quatre robots à la fois sur 4 cœurs, la cloche des grottes perd des coups (elle échoue, puis passe seule).
-- *Reste* : les phrases enregistrées de chaque mascotte, le passage propre à trois d'entre elles (Boulon, Gribouille, Roussette ; les quatre autres : ci-dessous).
+- *Reste* : les phrases enregistrées de chaque mascotte (le passage propre à chacune des sept : ci-dessous).
 
 ### Le passage que seule une mascotte ouvre : Pistache et le brasero des grottes (22/12)
 Essai direct : `jouer.html#tableau=grottes-jeu&seulement&brasero&heros=pistache` (avec un autre héros : le brasero reste froid).
@@ -3162,6 +3170,32 @@ Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&horl
   tant qu'elle est cachée. Ce qui se lit après la surprise reste caché avant elle. Un arc qui se trace : `TubeGeometry` (ses
   triangles suivent le tracé), pas `TorusGeometry`.
 - *À relire en jeu* : toutes les répliques (PROPOSÉES, sans voix enregistrée).
+
+#### Boulon, Gribouille, Roussette (22/12)
+Essais directs, par `jouer.html#…&seulement&heros=…` : `tableau=tournee&machine` (Boulon, le bout du quai), `tableau=pont&rocher`
+(Gribouille, derrière le moulin), `tableau=montagne&piste` (Roussette, la forêt). Robots : `jouer-passages.cjs machine|rocher|piste` ;
+`jouer-coins.cjs machine|rocher` va plus loin (deux erreurs, relire par le bouton, `--passage non`, `--pixel7 --version P5`).
+- **Commun : le coin caché à part, `src/passage-coin.ts`** : un `Coin` (décor, objets, vues, places, l'écrit) et `visiterLeCoin`
+  (entrer, découvrir, lire, choisir, recevoir, sortir). La page prête une `PageCoin`. L'écrit est peint avant l'arrivée ; ses
+  `etiquettes` ont un second cadre, « pres », plus bas que les mots : les boutons ne couvrent pas la dernière ligne au téléphone.
+  Pour un nouveau coin : un fichier de décor qui rend un `Coin`, ses répliques, et ce qui l'ouvre dans la page.
+- **Commun : `src/coin-formes.ts`** : poser une pièce, un bloc de pierre, une image dessinée, l'objet qui va vers les mains (`Don`).
+- *Dans un lieu piloté* (`passage-piste.ts`) : le coin est monté au même endroit que la forêt, tout le reste se cache, le soleil
+  baisse, `L.o.sol` devient son sol. Ses objets se touchent par `enPlus`. Le souvenir se gagne sur place : `passage` rend faux.
+- *Deux passages dans la même forêt* : `passageAPresenter` montre d'abord celui de la mascotte qui joue, et jamais deux de suite
+  (l'enfant touche autre chose entre les deux).
+- *Propre à la scène* : `atelier-phare.ts`, `cascade.ts`, `terrier.ts` (et ce qui les ouvre : `passage-machine.ts`, `passage-rocher.ts`).
+- *Pièges* : la fougère commune est basse et étalée, elle ne cache rien : une grande fougère faite dans le code (`fougere`).
+  Un objet qui n'a pas de matière (un numéro négatif dans une liste) se dessine tout blanc, sans erreur. Pour un robot, « aucun
+  bouton » veut dire aucun bouton du passage : la page peut montrer les siens.
+- **Commun : `src/chemins.ts`, `cheminDoux(terrain, sur, tons, zone)`** (Jérémie : « pas très beau le sentier ») : peint triangle par
+  triangle, un sentier étroit a des bords en dents de scie. Un masque adouci dit où est la terre, le terrain garde ses facettes.
+  La `teinte` du lieu ne peint alors plus le chemin (`avecChemins = false`). Fait : la rive ouest et le pont, la cascade, la forêt, la
+  mousse du terrier. À faire de la même façon quand on y touche : la halte, l'observatoire, l'alpage, l'entrée des grottes.
+- *Un battant qui s'ouvre* (trappe, porte) : regarder l'image OUVERTE, pas seulement fermée. Celui du quai traversait la machine ; il
+  s'ouvre du côté libre. Une lueur (toujours face à la caméra) se pose au ras de sa source, sinon elle tache ce qui est derrière.
+- *L'écrit court* des passages : une seule consigne, positive (« pas la feuille » retiré) ; la version longue garde « mais laisse… ».
+- *À relire en jeu* : toutes les répliques et les trois écrits (PROPOSÉS, sans voix enregistrée).
 
 ### Le lien ★ aux fichiers partagés : poids et vitesse (22/12, « la page du pont pèse 26 Mo »)
 
@@ -3724,6 +3758,13 @@ Retour : « Comment on prévient Margot ? Elle arrive comme ça, pile au bon mom
   une seconde fois dans `nuit.html`. `derouler` s'arrête à « retour-a-la-poste ». Le robot vérifie que Barnabé n'y dit rien.
 - **Celui qui parle est à l'image** (`qg.ts`, `parle`) : la caméra revient sur lui. Firmin et Augustin, absents de la
   pièce, s'entendent derrière la porte. En partant en veille, la phrase de Barnabé est coupée (`nuit.ts`).
+- **Le mot de l'hirondelle** (22/12 au soir, demande de Jérémie ; remplace « va chercher Margot ») : on touche l'hirondelle,
+  on écrit la fin de « Attention, tempête ! Ne reste pas … » (« dehors », `ecrire.ts`), puis on choisit à qui, en boutons
+  écrits. *Une erreur ne doit jamais rapporter plus que la bonne réponse* : la réponse est dans le mot du professeur
+  (Margot), qu'un bouton rouvre ; la voix ne la dit pas. Margot : la nuit, l'alpage ET l'observatoire sont prévenus
+  (`tempete.mot`, `tous-prevenus-la-haut`). Ondine ou Rosalie : elle passe le mot à Margot, l'histoire continue comme
+  avant. La page de la nuit le sait par `&mot=margot`. Un mot que l'histoire impose : `impose: true` dans le défi.
+  Robots : `jouer-rive-est.cjs --soir --mot margot|ondine|rosalie`, `jouer-nuit.cjs --mot`.
 - Propre à la scène : le vol de l'hirondelle (`rive-est.ts`) ; à rendre commun au deuxième oiseau de décor qui voyage.
 
 ### Réunion 3 : les lots du 22/12 dans le lien ★, par groupes
