@@ -82,6 +82,19 @@ export const LIEUX: Record<string, Lieu> = {
   lanterne: { nom: 'Grande Lanterne', en: [SOMMET.x, SOMMET.z], genre: 'plus-tard', nomEn: [126, 4] },
 }
 
+/** Les passages de l'histoire qui ne sont pas des chemins au sol. `genre` : par la mer, sur l'eau de la rivière, sous
+ *  terre, ou pas encore décidé ; `nomA`, `nomEn` : où la carte écrit le nom (de 0 à 1 le long, puis décalage en pixels). */
+export interface Passage { points: P2[]; genre: 'mer' | 'riviere' | 'dessous' | 'a-decider'; nom?: string; nomA?: number; nomEn?: P2 }
+export const PASSAGES: Passage[] = [
+  { points: [[-96, 112], [-78, 92], [-62, 66], [-57, 58]], genre: 'mer', nom: 'arrivée en mer', nomA: 0.25, nomEn: [70, 4] },
+  { points: [[-37, 62], [-20, 76], [10, 82], [34, 74], [45, 60]], genre: 'mer', nom: 'bateau des loutres (marée haute)', nomA: 0.5, nomEn: [0, 24] },
+  { points: [[-8, 15], [2, 13], [12, 12]], genre: 'riviere' },
+  { points: [[-3, -17], [6, -17]], genre: 'riviere' },
+  { points: [[-47, 27], [-40, 10], [-28, -10], [-21, -23]], genre: 'dessous', nom: 'tunnel des lettres', nomA: 0.88, nomEn: [-84, -8] },
+  { points: [[-19, -26], [6, -30], [30, -18], [42, -6]], genre: 'dessous', nom: 'grande galerie', nomA: 0.45, nomEn: [44, -14] },
+  { points: [[35, -0.5], [60, 10], [92, 26], [112, 28]], genre: 'a-decider', nom: 'suite de la ligne ?', nomA: 0.75, nomEn: [0, -14] },
+]
+
 /** De combien les bâtiments sont grossis par rapport au terrain : 1 serait l'échelle exacte ; un peu plus, pour qu'on
  *  reconnaisse la poste à 50 m. Les arbres suivent la même règle : aucun n'est plus haut que la tour de la gare. */
 export const GROS = 1.45
