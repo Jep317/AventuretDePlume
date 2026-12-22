@@ -5498,5 +5498,190 @@
    "nom": "calme",
    "force": 1
   }
+ },
+ "5d9b551d": {
+  "qui": "hector",
+  "texte": "Écris : cadeau.",
+  "fichier": "5d9b551d.mp3",
+  "sim": 0.8,
+  "entendu": "Écris.  Cadeau.  Cadeau.",
+  "duree": 2.12,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "d252b4bb": {
+  "qui": "hector",
+  "texte": "Écris : tout à coup.",
+  "fichier": "d252b4bb.mp3",
+  "sim": 0.75,
+  "entendu": "écrit tout à coup.",
+  "duree": 1.72,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "ab798137": {
+  "qui": "hector",
+  "texte": "tout à coup.",
+  "fichier": "ab798137.mp3",
+  "sim": 1.0,
+  "entendu": "Tout à coup.",
+  "duree": 3.04,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "6d29860c": {
+  "qui": "hector",
+  "texte": "Écris : anorak.",
+  "fichier": "6d29860c.mp3",
+  "sim": 0.0,
+  "entendu": "écrits à Norac.",
+  "duree": 1.64,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "00308e61": {
+  "qui": "hector",
+  "texte": "Écris : eau.",
+  "fichier": "00308e61.mp3",
+  "sim": 0.5,
+  "entendu": "Écris-aux.",
+  "duree": 1.32,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "51dcbe82": {
+  "qui": "hector",
+  "texte": "Écris : ballon.",
+  "fichier": "51dcbe82.mp3",
+  "sim": 0.5,
+  "entendu": "écrit ballon",
+  "duree": 3.0,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "269ebcc1": {
+  "qui": "hector",
+  "texte": "Écris : alors.",
+  "fichier": "269ebcc1.mp3",
+  "sim": 1.0,
+  "entendu": "Écris. Alors ?",
+  "duree": 2.0,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "4a0a73bf": {
+  "qui": "hector",
+  "texte": "Écris : chanter.",
+  "fichier": "4a0a73bf.mp3",
+  "sim": 1.0,
+  "entendu": "Écris chanter.",
+  "duree": 2.52,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "39cdb7cd": {
+  "qui": "hector",
+  "texte": "Écris : lit.",
+  "fichier": "39cdb7cd.mp3",
+  "sim": 0.5,
+  "entendu": "Écris, lis.",
+  "duree": 2.84,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "ad6a0e16": {
+  "qui": "hector",
+  "texte": "Écris : bateau.",
+  "fichier": "ad6a0e16.mp3",
+  "sim": 1.0,
+  "entendu": "Écris bateau.",
+  "duree": 1.76,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "939e7580": {
+  "qui": "hector",
+  "texte": "En place ! Le rideau va s’ouvrir.",
+  "fichier": "939e7580.mp3",
+  "sim": 1.0,
+  "entendu": "En place, le rideau va s'ouvrir.",
+  "duree": 2.36,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1,
+   "nuance": "il se retient"
+  }
+ },
+ "74d49b75": {
+  "qui": "hector",
+  "texte": "Voilà qui est très étonnant.",
+  "fichier": "74d49b75.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà qui est très étonnant !",
+  "duree": 1.72,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "il reste digne"
+  }
+ },
+ "7f51c853": {
+  "qui": "margot",
+  "texte": "Incroyable ! Vous avez vu ça ?",
+  "fichier": "7f51c853.mp3",
+  "sim": 1.0,
+  "entendu": "Incroyable ! Vous avez vu ça ?",
+  "duree": 2.12,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  }
  }
 }
