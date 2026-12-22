@@ -21,8 +21,10 @@ const noter = (c: Cahier) => annexes.noter(JEU, c)
 export interface Hote {
   dire: Dire
   taire(): void
-  /** Plume rejoint Hector devant l'estrade, l'image les montre. */
+  /** Plume rejoint Hector devant la porte du théâtre, l'image les montre. */
   approcher(): Promise<void>
+  /** On entre dans la salle : le rideau est fermé. */
+  entrer(): Promise<void>
   lireEnsemble(texte: string): void
   /** La troupe joue la pièce, du lever de rideau au salut. */
   jouer(p: Piece): Promise<void>
@@ -100,6 +102,7 @@ export async function jouerTheatre(h: Hote): Promise<boolean> {
   const c = cahier(), brouillon = c.brouillon[0]
   const repliques = brouillon ? T.REPRENDRE : c.pieces.length ? T.REPROPOSER : T.PROPOSER
   if (!(await proposer({ jeu: JEU, qui: 'hector', repliques: repliques.map((r) => r.texte), dire: h.dire, taire: () => h.taire(), approcher: () => h.approcher() }))) return partir()
+  await h.entrer()
   let piece: Piece | null = null, revoir = false
   if (brouillon) piece = brouillon.piece
   else {

@@ -1,6 +1,6 @@
 {
  "lieu": "village.rue-de-mirabou",
- "note": "La rue de Mirabou (lot H) : six maisons (ids maison.<habitant>, places seuil et fenetre), six boîtes à étiquette (boite.<case>, noms des fiches) et leur drapeau (drapeau.<case>), le grand tilleul et la lettre l5 coincée. Zone de jeu : la chaussée, z de -1,3 à 0,9. Le bout gauche (x = -10) est dans la place ; en face (z = 2,4) d'autres maisons ; au bout, la rue TOURNE (+z, x de 8,35 à 10,2) puis repart vers +x jusqu'à la gare (z de 4,7 à 6,9) en longeant la maison du fond (maison.sixieme, posée en travers, la sixième boîte devant sa porte) ; virage bordé de maisons, toits et tour de la gare au-dessus (village_gare). Dans le prologue on n'y passe pas : rien à toucher au fond. Entre les maisons d'Hector et de Milo : l'aire de jeux (clôture basse à portillon ouvert, balançoire, toboggan, bac à sable), fermée au fond par un muret devant deux maisons ; le grand tilleul dans le coin du fond, à droite (sa lettre l5, son perchoir).",
+ "note": "La rue de Mirabou (lot H) : six maisons (ids maison.<habitant>, places seuil et fenetre), six boîtes à étiquette (boite.<case>, noms des fiches) et leur drapeau (drapeau.<case>), le grand tilleul et la lettre l5 coincée. Zone de jeu : la chaussée, z de -1,3 à 0,9. Le bout gauche (x = -10) est dans la place ; en face (z = 2,4) d'autres maisons ; au bout (à partir de x = 3,6), la rue s'ouvre sur la PLACE DE LA GARE (x de 3,6 à 13, z de -1,3 à 10,9) : la vraie gare (train_gare, la même que le petit train) la ferme, le quai, la voie et le train passent derrière ; des maisons au sud (façades en x = 2,9) et à l'est (façades en z = 11,3 : maison.sixieme et la sixième boîte). La gare, les quais et la voie sont à la même place de l'île que dans train.decor.json (x île = z - 43,9 ; z île = 18,2 - x : src/survol.test.ts le vérifie). Dans le prologue on n'y passe pas : rien à toucher au fond. Entre les maisons d'Hector et de Milo : l'aire de jeux (clôture basse à portillon ouvert, balançoire, toboggan, bac à sable), fermée au fond par un muret devant deux maisons ; le grand tilleul dans le coin du fond, à droite (sa lettre l5, son perchoir).",
  "decor": [
   {
    "id": "sol",
@@ -61,10 +61,10 @@
    "id": "maison.sixieme",
    "objet": "rue_maison_fond",
    "en": [
-    10.3,
-    0.05
+    8.0,
+    11.3
    ],
-   "lacet": -1.5708
+   "lacet": 3.1416
   },
   {
    "id": "boite.mila",
@@ -160,10 +160,10 @@
    "id": "boite.sixieme",
    "objet": "rue_boite",
    "en": [
-    9.6,
-    0.65
+    8.6,
+    10.6
    ],
-   "lacet": -1.5708
+   "lacet": 3.1416
   },
   {
    "id": "drapeau.sixieme",
@@ -393,110 +393,66 @@
   {
    "objet": "rue_maison_c",
    "en": [
-    4.8,
-    2.4
+    2.9,
+    5.5
    ],
-   "lacet": 3.1416,
-   "cache": "maisons-d-en-face",
-   "bas": 0.36
+   "lacet": 1.5708
   },
   {
    "objet": "rue_maison_a",
    "en": [
-    7.2,
-    2.4
+    2.9,
+    7.7
    ],
-   "lacet": 3.1416,
-   "cache": "maisons-d-en-face",
-   "bas": 0.36
+   "lacet": 1.5708
   },
   {
    "objet": "quai_pot_fleurs",
    "en": [
-    9.75,
-    -0.75
+    11.5,
+    0.5
    ],
    "echelle": 1.3
   },
   {
    "objet": "rue_maison_a",
    "en": [
-    10.3,
-    3.6
+    4.3,
+    11.3
    ],
-   "lacet": -1.5708
+   "lacet": 3.1416
   },
   {
    "objet": "rue_maison_b",
    "en": [
-    7.9,
-    5.1
+    2.9,
+    9.8
    ],
    "lacet": 1.5708
   },
   {
    "objet": "place_maison",
    "en": [
-    7.9,
-    7.1
+    11.6,
+    11.3
    ],
-   "lacet": 1.5708
+   "lacet": 3.1416
   },
   {
    "objet": "quai_reverbere",
    "en": [
-    8.15,
-    1.6
+    4.8,
+    3.7
    ],
    "echelle": 1.4
   },
   {
-   "objet": "rue_maison_a",
-   "en": [
-    9.3,
-    7.6
-   ],
-   "lacet": 3.1416
-  },
-  {
-   "objet": "rue_maison_b",
-   "en": [
-    11.5,
-    7.0
-   ],
-   "lacet": 3.1416
-  },
-  {
-   "objet": "village_gare",
-   "en": [
-    12.6,
-    3.6
-   ],
-   "lacet": -1.5708
-  },
-  {
-   "objet": "rue_maison_c",
-   "en": [
-    13.4,
-    -1.2
-   ],
-   "lacet": -1.5708
-  },
-  {
    "objet": "village_arbre",
    "en": [
-    13.2,
-    1.4
+    7.6,
+    6.9
    ],
    "echelle": 1.1
-  },
-  {
-   "objet": "rue_maison_b",
-   "en": [
-    13.6,
-    7.4
-   ],
-   "lacet": 3.1416
   },
   {
    "objet": "rue_jeux_muret",
@@ -690,6 +646,189 @@
    "y": 2.05,
    "lacet": 3.1416,
    "echelle": 1.4
+  },
+  {
+   "objet": "rue_gare_sol",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "objet": "rue_gare_pre",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "gare",
+   "objet": "train_gare",
+   "en": [
+    13.0,
+    1.9
+   ],
+   "lacet": -1.5708
+  },
+  {
+   "objet": "quai_reverbere",
+   "en": [
+    10.6,
+    8.9
+   ],
+   "echelle": 1.4
+  },
+  {
+   "objet": "quai_pot_fleurs",
+   "en": [
+    11.5,
+    3.3
+   ],
+   "echelle": 1.3
+  },
+  {
+   "objet": "place_banc",
+   "en": [
+    7.6,
+    9.0
+   ],
+   "lacet": 3.1416
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    11.6,
+    -3.6
+   ],
+   "echelle": 1.1
+  },
+  {
+   "objet": "train_quai",
+   "en": [
+    18.2,
+    0.7
+   ],
+   "lacet": -1.5708
+  },
+  {
+   "objet": "train_quai",
+   "en": [
+    18.2,
+    9.9
+   ],
+   "lacet": -1.5708
+  },
+  {
+   "id": "petit_train",
+   "objet": "petit_train",
+   "en": [
+    18.65,
+    9.7
+   ],
+   "y": 0.16,
+   "lacet": -1.5708
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    18.2,
+    -12.65
+   ],
+   "lacet": -1.5708
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    18.2,
+    -6.65
+   ],
+   "lacet": -1.5708
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    18.2,
+    -0.65
+   ],
+   "lacet": -1.5708
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    18.2,
+    5.35
+   ],
+   "lacet": -1.5708
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    18.2,
+    11.35
+   ],
+   "lacet": -1.5708
+  },
+  {
+   "objet": "voie_ferree",
+   "en": [
+    18.2,
+    17.35
+   ],
+   "lacet": -1.5708
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    21.6,
+    -5.5
+   ],
+   "echelle": 1.2,
+   "lacet": 0.5
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    22.4,
+    3.2
+   ],
+   "echelle": 1.0,
+   "lacet": 2
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    21.4,
+    14.5
+   ],
+   "echelle": 1.25,
+   "lacet": 1
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    24.5,
+    9
+   ],
+   "echelle": 1.1,
+   "lacet": 3
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    8.6,
+    15.4
+   ],
+   "echelle": 1.1,
+   "lacet": 0.8
+  },
+  {
+   "objet": "village_arbre",
+   "en": [
+    3.4,
+    15.2
+   ],
+   "echelle": 1.0,
+   "lacet": 2.4
   }
  ],
  "sorties": [

@@ -21,9 +21,9 @@ import { detailsDuSol } from './sol-village'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import './page.css'
 
-const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{place,rue,village,ile}_*.glb', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,grenier_lanterne}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{place,rue,village,ile}_*.png', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,grenier_lanterne}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{place,rue,village,ile}_*.json', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,grenier_lanterne}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/{place,rue,village,ile,auberge}_*.glb', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,grenier_lanterne,train_gare,train_quai,petit_train,voie_ferree}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/{place,rue,village,ile,auberge}_*.png', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,grenier_lanterne,train_gare,train_quai,petit_train,voie_ferree}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/{place,rue,village,ile,auberge}_*.json', '../modele/objets/{quai_reverbere,quai_tonneau,quai_pot_fleurs,lettre,boulangerie,grenier_lanterne,train_gare,train_quai,petit_train,voie_ferree}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const VILLAGE = (await import('../scene/village.json')).default as unknown as { lieux: Record<string, { decor: string; en: [number, number]; lacet: number }> }
 const FICHIERS = { place: (await import('../scene/place.decor.json')).default, rue: (await import('../scene/rue.decor.json')).default }
 type NomLieu = keyof typeof FICHIERS
@@ -134,10 +134,12 @@ const VUES: Record<NomLieu, Record<string, [number[], string]>> = {
     boites: [[-5.0, 1.0, 1.2, -5.0, 0.45, -1.6], 'Les boîtes aux lettres : le nom écrit par le jeu, le drapeau qui se lève'],
     tilleul: [[2.3, 1.5, 0.4, 1.6, 2.3, -3.1, 60], 'Le grand tilleul : la lettre coincée dans la fourche, la branche où Plume se pose'],
     bout: [[-4.2, 1.6, -0.1, -11.5, 0.9, -0.3], 'Vers la place : la fontaine, la poste et l\'auberge'],
-    virage: [[6.0, 1.7, -0.9, 10.6, 1.8, 4.2, 60], 'Le bout de la rue : elle tourne vers la gare (on n\'y va pas encore)'],
+    gare: [[3.9, 3.0, 0.9, 12.0, 1.9, 4.0, 62], 'La place de la gare, au bout de la rue : la gare devant, le train derrière'],
+    gareHaut: [[-1.5, 11.0, 13.5, 11.5, 0, 3.6, 50], 'La place de la gare, vue de haut : la rue, les maisons, la gare, le quai, la voie'],
+    quai: [[21.5, 2.6, 14.5, 17.0, 1.2, 5.0, 55], 'Le quai et le train, derrière la gare'],
   },
 }
-const NOMS_VUES: Record<string, string> = { face: 'Les maisons', large: 'Plan large', jeu: 'Zone de jeu', poste: 'Poste', auberge: 'Auberge', boulangerie: 'Boulangerie', poteau: 'Poteau', banc: 'Banc', boites: 'Boîtes', tilleul: 'Tilleul', jeux: 'Aire de jeux', bout: 'Vers la place', virage: 'Le virage' }
+const NOMS_VUES: Record<string, string> = { face: 'Les maisons', large: 'Plan large', jeu: 'Zone de jeu', poste: 'Poste', auberge: 'Auberge', boulangerie: 'Boulangerie', poteau: 'Poteau', banc: 'Banc', boites: 'Boîtes', tilleul: 'Tilleul', jeux: 'Aire de jeux', bout: 'Vers la place', gare: 'Place de la gare', gareHaut: 'La gare de haut', quai: 'Le quai' }
 let vue = 'large'
 function cadrer(nom: string): void {
   const v = VUES[ici.nom][nom] ?? VUES[ici.nom].large

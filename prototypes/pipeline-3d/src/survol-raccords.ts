@@ -4,7 +4,7 @@
 import { LAC } from './murmures-relief'
 import { riviereX as riviereGrottes, SOMMET as SOMMET_GROTTES } from './grottes-relief'
 import { riviereX as riviereHalte } from './halte-relief'
-import { PHARE } from './ile-plan'
+import { CHEMINS, PHARE } from './ile-plan'
 import { centre, SOMMET } from './riviere-relief'
 import { AU_LOIN, DECORS, parId, surIle, type EntreeDecor, type P2 } from './survol-lieux'
 
@@ -80,7 +80,7 @@ export function sortiesVues(): SortieVue[] {
     if (!d) continue
     for (const t of f.touchables ?? []) {
       if (!t.vers || !ARRIVEES[t.vers] || !t.chemin || t.chemin.length < 2) continue
-      const depuis = surIle(d, t.chemin[0]), bout = surIle(d, t.chemin[t.chemin.length - 1]), vrai = ARRIVEES[t.vers]()
+      const depuis = surIle(d, t.chemin[0]), bout = surIle(d, t.chemin[t.chemin.length - 1]), vrai = nom === 'quai' && t.vers === 'village.place' ? CHEMINS.port[1] : ARRIVEES[t.vers]()       // (du quai, on monte à la place par la route, à l'ouest)
       const a = angle(moins(bout, depuis), moins(vrai, depuis))
       l.push({ decor: d.id, lieu: nom, vers: t.vers, depuis, bout, vrai, angle: a, grave: a > 75 })
     }
@@ -100,7 +100,7 @@ export function memesObjets(batiments: { o: string; en: P2 }[]): { decor: string
   }
   // la gare au bout de la rue (décor de la rue) et la gare du petit train : la même gare, dans deux décors
   const gare = (id: string, o: string) => { const d = parId(id), e = entrees(d.fichiers).find((x) => x.objet === o); return e?.en && surIle(d, e.en) }
-  const a = gare('rue', 'village_gare'), b = gare('train', 'train_gare')
-  if (a && b) l.push({ decor: 'rue', objet: 'village_gare', plan: b, vrai: a, ecart: long(moins(a, b)) })
+  const a = gare('rue', 'train_gare'), b = gare('train', 'train_gare')
+  if (a && b) l.push({ decor: 'rue', objet: 'gare_de_la_rue', plan: b, vrai: a, ecart: long(moins(a, b)) })
   return l
 }
