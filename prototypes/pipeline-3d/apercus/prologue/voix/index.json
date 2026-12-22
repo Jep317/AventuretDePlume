@@ -6849,5 +6849,191 @@
   "exag": 0.6,
   "cfg": 0.4,
   "emotion": null
+ },
+ "449e28dc": {
+  "qui": "rosalie",
+  "texte": "Que veux-tu, petite chouette ? Les prix sont sur les étiquettes.",
+  "fichier": "449e28dc.mp3",
+  "sim": 1.0,
+  "entendu": "Que veux-tu, petite chouette, les prix sont sur les étiquettes ?",
+  "duree": 3.94,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "c87c4d91": {
+  "qui": "rosalie",
+  "texte": "À bientôt, petite chouette !",
+  "fichier": "c87c4d91.mp3",
+  "sim": 1.0,
+  "entendu": "A bientôt ! Petite chouette !",
+  "duree": 2.06,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "b0e668a8": {
+  "qui": "plume",
+  "texte": "À qui va-t-elle plaire ? Rosalie m’a prêté son carnet.",
+  "fichier": "b0e668a8.mp3",
+  "sim": 0.92,
+  "entendu": "À qui va-t-elle plaire, Rosalie m'a prité son carnet.",
+  "duree": 3.32,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0e311458": {
+  "qui": "hector",
+  "texte": "Une baguette ! Bien droite, comme moi !",
+  "fichier": "0e311458.mp3",
+  "sim": 1.0,
+  "entendu": "Une baguette bien droite comme moi.",
+  "duree": 4.4,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "aec0a965": {
+  "qui": "hector",
+  "texte": "Je te dis un secret : le matin, je salue mon réverbère. Il se tient si bien !",
+  "fichier": "aec0a965.mp3",
+  "sim": 1.0,
+  "entendu": "Je te dis un secret, le matin je salue mon réverbère, il se tient si bien.",
+  "duree": 5.64,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "confidence"
+  }
+ },
+ "72f3f16b": {
+  "qui": "hector",
+  "texte": "C’est un peu rond pour moi. Mais merci bien.",
+  "fichier": "72f3f16b.mp3",
+  "sim": 1.0,
+  "entendu": "C'est un peu rond pour moi, mais merci bien.",
+  "duree": 3.28,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "c796ce5d": {
+  "qui": "lucien",
+  "texte": "Oh… Un oreiller qui se mange !",
+  "fichier": "c796ce5d.mp3",
+  "sim": 0.86,
+  "entendu": "Oh, un oreiller qui se mange, ouh, ouh.",
+  "duree": 4.16,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "ensommeillé"
+  }
+ },
+ "26e75656": {
+  "qui": "lucien",
+  "texte": "Je te dis un secret : pour m’endormir, je compte les brioches.",
+  "fichier": "26e75656.mp3",
+  "sim": 1.0,
+  "entendu": "Je te dis un secret pour m'endormir, je compte les brioches.",
+  "duree": 5.44,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "ensommeillé"
+  }
+ },
+ "9b794d16": {
+  "qui": "lucien",
+  "texte": "Hmm… Merci. Je la mangerai au lit.",
+  "fichier": "9b794d16.mp3",
+  "sim": 0.92,
+  "entendu": "Merci. Je la mangerai au lit.",
+  "duree": 4.36,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "ensommeillé"
+  }
+ },
+ "bfea0595": {
+  "qui": "milo",
+  "texte": "De la crème ! Regarde, j’ai une moustache !",
+  "fichier": "bfea0595.mp3",
+  "sim": 1.0,
+  "entendu": "de la crème, regarde, j'ai une moustache.",
+  "duree": 4.24,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "75997eed": {
+  "qui": "milo",
+  "texte": "Je te dis un secret : un jour, j’ai perdu un chou. Il était sur ma tête !",
+  "fichier": "75997eed.mp3",
+  "sim": 0.94,
+  "entendu": "Je te dis un secret, un jour, j'ai perdu un chaud, il était sur ma tête.",
+  "duree": 5.96,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "b80fa1c6": {
+  "qui": "milo",
+  "texte": "Pour moi ? Merci ! Je la mange avant de la perdre !",
+  "fichier": "b80fa1c6.mp3",
+  "sim": 1.0,
+  "entendu": "Pour moi, merci. Je la mange avant de la perdre.",
+  "duree": 5.32,
+  "exag": 0.71,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "c2434ed1": {
+  "qui": "mila",
+  "texte": "Des fraises ! Comment as-tu deviné ?",
+  "fichier": "c2434ed1.mp3",
+  "sim": 1.0,
+  "entendu": "Des fraises ! Comment as-tu deviné ?",
+  "duree": 3.0,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
  }
 }
