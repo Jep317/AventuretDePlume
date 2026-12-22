@@ -3163,3 +3163,23 @@ la mise en scène dans la page, encore ; juger sur une planche d'images d'une pi
 Corrigé aussi dans le socle : après un jeu, Plume revenait à une place fausse (`revenirEnVue` lisait son orientation à la
 place de sa profondeur ; dans la rue, les deux se valaient). Sur la place, elle finissait dans la fontaine, et la sonde la
 disait « hors champ » : une grosse traversée « hors champ » d'un personnage qu'on suit se regarde quand même à l'image.
+
+
+### Avancer à l'écho dans le noir des grottes (22/12)
+
+Jérémie : « Fais-les toutes » (planer, liane, écho). La marche toute faite de la première galerie est devenue un déplacement
+joué. Essai direct : `grottes-jeu.html#echo`.
+- *Le jeu* : Mamie passe devant dans le noir et sonne sa clochette ; une onde de lumière court sur la roche et montre où elle
+  est ; l'enfant touche de ce côté (n'importe où, pas besoin de viser), Plume y va à tout petits pas. De l'autre côté, une
+  flaque : elle se mouille, revient, on resonne. Six haltes (`HALTES`), elle tremble de moins en moins et son halo grandit.
+- *Guidé* : la consigne est dite, la clochette retinte toutes les 5 s, deux relances de Mamie ; après deux flaques à la même
+  halte, tout toucher est bon. Ce n'est pas un exercice : la lumière a le droit de montrer.
+- **Commun : `src/echo.ts`.** `Echo` (`brancher(racine)`, `noir`, `sonner(p, retour)`, `halo`) retouche les matières, sans lampe
+  de plus ; sans noir ni onde, elles se dessinent comme avant. `tinter` : son de cloche fabriqué, à gauche ou à droite, avec son écho
+  (la grosse cloche de l'entrée sonne enfin aussi).
+- *Corrigé en passant* (sonde) : l'aile de Plume dans le pilier du carrefour, une stalagmite dans le passage, Mamie dans les
+  champignons. *Reste* : Mamie sort du fond noir de la bouche, qui est un volume plein (voulu à l'image, compté par la sonde).
+- *Pièges* : une chose tenue dans la main droite d'un personnage de face penche vers le milieu de l'image : pour juger un
+  côté touché, viser le personnage. Dans un tunnel, la caméra se rapproche si une paroi passe entre elle et Plume (`PAROIS`).
+- *À relire en jeu* : `PAROLES_ECHO` (histoire/pont.ts), onze répliques PROPOSÉES, sans voix enregistrée. Robot : `--patience`
+  (l'enfant ne fait rien, Mamie l'appelle).
