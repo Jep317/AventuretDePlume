@@ -995,7 +995,7 @@ async function jouerLesCartes(n: number, quoi: string): Promise<void> {
 const VERS_MACHINE = params.has('machine')
 let machinePresentee = false
 /** Elle se présente d'elle-même une seule fois, quand il n'y a plus rien à faire ici pour la tournée. */
-const machineAPresenter = () => etat.lieu === 'port.bout-du-quai' && !etat.enCours && !machinePresentee &&
+const machineAPresenter = () => !params.has('annexe') && etat.lieu === 'port.bout-du-quai' && !etat.enCours && !machinePresentee &&
   (VERS_MACHINE || (!SANS_ANNEXES && !!etat.joues['lettre-du-filet'] && !aDonnerIci().length && !annexes.vu('passage.machine')))
 let coin: Coin | null = null
 let ecritDuCoin: Mesh | null = null
