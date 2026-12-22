@@ -4690,5 +4690,159 @@
   "exag": 0.59,
   "cfg": 0.55,
   "emotion": null
+ },
+ "3bc198ba": {
+  "qui": "plume",
+  "texte": "Il reste deux pancartes mal placées. Relis-les.",
+  "fichier": "3bc198ba.mp3",
+  "sim": 0.8,
+  "entendu": "Il reste deux pancartes mal placées.  Rolili.",
+  "duree": 4.16,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "0988c7f7": {
+  "qui": "plume",
+  "texte": "Il reste trois pancartes mal placées. Relis-les.",
+  "fichier": "0988c7f7.mp3",
+  "sim": 0.82,
+  "entendu": "Il reste trois pancartes mal placées.  Roli les, les.",
+  "duree": 3.08,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "fd5c884c": {
+  "qui": "plume",
+  "texte": "Les quatre pancartes sont mal placées. Relis-les.",
+  "fichier": "fd5c884c.mp3",
+  "sim": 0.8,
+  "entendu": "Les quatre pancartes sont mal placées. Relilez.",
+  "duree": 4.28,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "a8ad1ad9": {
+  "qui": "plume",
+  "texte": "Les pancartes vertes sont à leur place. Cherche les autres.",
+  "fichier": "a8ad1ad9.mp3",
+  "sim": 1.0,
+  "entendu": "Les pancartes vertes sont à leur place.  Cherche les autres.",
+  "duree": 4.72,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "b64cef95": {
+  "qui": "plume",
+  "texte": "J’en ai remis une à sa place. À toi pour la suite !",
+  "fichier": "b64cef95.mp3",
+  "sim": 1.0,
+  "entendu": "J'en ai remis une à sa place. À toi pour la suite.",
+  "duree": 4.32,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "1302f36a": {
+  "qui": "plume",
+  "texte": "Il n’en reste que deux. Échange-les !",
+  "fichier": "1302f36a.mp3",
+  "sim": 1.0,
+  "entendu": "Il n'en reste que deux. Échange-les.",
+  "duree": 2.16,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "2f790951": {
+  "qui": "plume",
+  "texte": "Chut ! Les brebis dorment ici la nuit.",
+  "fichier": "2f790951.mp3",
+  "sim": 1.0,
+  "entendu": "Chut ! Les brebis dorment ici la nuit.",
+  "duree": 2.56,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "79c1c1ff": {
+  "qui": "plume",
+  "texte": "Où dorment les brebis ?",
+  "fichier": "79c1c1ff.mp3",
+  "sim": 0.75,
+  "entendu": "Où dormes les brebis ?",
+  "duree": 2.6,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "5c074b61": {
+  "qui": "plume",
+  "texte": "Frappe à la porte de Gisèle avant d’entrer.",
+  "fichier": "5c074b61.mp3",
+  "sim": 0.86,
+  "entendu": "Frappe à la porte de Gisèle avant d'entrer.  Avant d'entrer.",
+  "duree": 3.08,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "59a3adc8": {
+  "qui": "plume",
+  "texte": "Où habite Gisèle ?",
+  "fichier": "59a3adc8.mp3",
+  "sim": 0.4,
+  "entendu": "Ou Abidjizel.",
+  "duree": 2.6,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "f4347ee0": {
+  "qui": "plume",
+  "texte": "Ici, on boit de l’eau fraîche.",
+  "fichier": "f4347ee0.mp3",
+  "sim": 1.0,
+  "entendu": "Ici, on boit de l'eau fraîche.",
+  "duree": 3.08,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "e94413e3": {
+  "qui": "plume",
+  "texte": "Où y a-t-il de l’eau ?",
+  "fichier": "e94413e3.mp3",
+  "sim": 1.0,
+  "entendu": "Où y a-t-il de l'eau ?",
+  "duree": 3.68,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "2d872876": {
+  "qui": "plume",
+  "texte": "Ferme bien la barrière !",
+  "fichier": "2d872876.mp3",
+  "sim": 0.67,
+  "entendu": "ferme bien la barrière.  Noxies is Adela Mor...",
+  "duree": 4.8,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "5aea96b7": {
+  "qui": "plume",
+  "texte": "Où y a-t-il une barrière ?",
+  "fichier": "5aea96b7.mp3",
+  "sim": 1.0,
+  "entendu": "Où y a-t-il une barrière ?",
+  "duree": 2.68,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
  }
 }
