@@ -3226,3 +3226,15 @@ Seul : `montagne-alpage.html#planer` (ou `#planer=retour`), qui enchaîne l'alle
   attend que Plume regarde du bon côté avant la dernière glissade. Le robot attend que `pret` revienne avant de toucher encore.
 - *Limites* : l'alpage n'a pas de soir (déjà vrai à pied) : partir de l'observatoire au couchant fait arriver en plein jour. La pose
   en l'air est la commune (`Vivant.vol`, celle de l'envolée) : ailes, pattes repliées, regard devant.
+
+### Glisser sur une liane avec les écureuils (22/12, demande de Jérémie)
+- `src/liane.ts` (propre à la berge aux saules) : une liane tendue du haut de la berge à la grève en passant sur la rivière,
+  trois balançoires (planchette, deux brins, crochet) à la taille de chacun, la glissade (vitesse, élan, dévers), les pieds
+  qui frôlent l'eau, le saut dans les feuilles, la caméra de côté. La page (`pont.ts`, `glissade`, `PAROLES_LIANE`, proposées)
+  dit quand. Elle remplace la descente du sentier dans la solution C : bouton « Glisser sur la liane » (ou une balançoire
+  touchée) ou « Descendre à pied » ; en bas, « Encore une glissade » ou « Voir le radeau ». Le moteur n'en sait rien.
+- Au carrefour, une balançoire vaut le sentier de la berge ; la vue d'arrivée est tournée un peu vers l'aval pour les montrer.
+- Essai direct : `pont.html#liane`. Robots : `jouer-pont.cjs --voie C` (liane) et `--voie CL` (à pied).
+- Leçons : les bras sont trop courts pour pendre par les mains au-dessus de la tête, d'où l'assise ; une course à plusieurs
+  se filme de côté (de face, le premier cache les autres) et ce qui porte la liane se met du côté opposé à la caméra ; un tas
+  de feuilles est un InstancedMesh, pas un solide : on doit pouvoir s'y enfoncer.
