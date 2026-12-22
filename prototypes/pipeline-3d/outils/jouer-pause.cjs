@@ -101,6 +101,31 @@ const verif = (c, m) => { if (!c) throw new Error(m); console.log('✓ ' + m) }
   await jusqua(async () => (await mesure()).src !== s, 'la réplique suivante arrive')
   verif(true, 'le dialogue continue avec la réplique suivante')
   }
+  // En pause, le plein écran et la maison répondent (Jérémie, 22/12), par un vrai toucher à leur place ; rien ne repart.
+  const surBouton = async (id) => { const r = await p.locator(id).boundingBox(); await toucher(r.x + r.width / 2, r.y + r.height / 2) }
+  const plein = () => p.evaluate(() => !!document.fullscreenElement)
+  await montrer(); await jusqua(vu, 'II apparaît', 3000)
+  await surBouton('#pause-ii')
+  await jusqua(() => p.evaluate(() => window.plumePause.fige), 'figé', 5000)
+  const g = await mesure()
+  const avantPlein = await plein()
+  for (const k of [1, 2]) {
+    await surBouton('#plein')
+    await jusqua(async () => (await plein()) === (k === 1 ? !avantPlein : avantPlein), 'le plein écran change', 5000)
+    await dors(1200)
+    const m = await mesure()
+    verif(m.t === g.t && m.son === g.son && await p.locator('#pause-reprise').isVisible(), `en pause, le plein écran ${(await plein()) ? "s'ouvre" : 'se ferme'} et tout reste figé`)
+    await p.screenshot({ path: `${dossier}/pause-plein-${k}.jpg`, quality: 80, type: 'jpeg' })
+  }
+  await surBouton('#pause-reprise')
+  await jusqua(async () => (await mesure()).t > g.t, 'ça repart après le plein écran', 8000)
+  verif(true, 'ça repart après le plein écran')
+  await montrer(); await jusqua(vu, 'II apparaît', 3000)
+  await surBouton('#pause-ii')
+  await jusqua(() => p.evaluate(() => window.plumePause.fige), 'figé', 5000)
+  await surBouton('#maison')
+  await jusqua(async () => p.url().includes('index.html'), "la maison ramène à l'île", 10000)
+  verif(true, "en pause, la maison ramène à l'île")
   verif(!fautes.length, 'aucune erreur ' + fautes.join(' | '))
   await b.close(); serveur.close(); process.exit(0)
 })().catch((e) => { console.error('✗', e.message); process.exit(1) })
