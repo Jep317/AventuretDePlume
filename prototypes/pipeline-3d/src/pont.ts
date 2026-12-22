@@ -97,8 +97,9 @@ const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [] }
 const ORDRE = (() => { const a = ix.defis.get('notice-du-pont')!.attendu; return a.type === 'ordre' ? a.elements : ENFANTS })()
 function partieAuPont(): Etat {
   let e = start(H, newGame(H, 'owl', 7), ctx)
-  const chemin = search(H2, ctx, { depuis: e, but: (x) => x.faits.prologue === 'fini' && x.moment === 'matin', jourMax: 3 })
-    ?? search(H2, ctx, { depuis: e, but: (x) => x.faits.prologue === 'fini', jourMax: 3 })
+  // Pas de recherche d'une fin « le matin » : le prologue finit l'après-midi ou le soir, elle parcourait 50 000 parties
+  // avant d'échouer (4 à 6 min sous robot : toute la lenteur du chargement, 22/12).
+  const chemin = search(H2, ctx, { depuis: e, but: (x) => x.faits.prologue === 'fini', jourMax: 3 })
   for (const a of chemin ?? []) e = play(H, e, ctx, a)
   if (e.lieu !== 'village.place') e = play(H, e, ctx, { type: 'aller', vers: 'village.place' })
   return e
@@ -2150,7 +2151,8 @@ window.pont = {
   paires: () => PAIRES.map((x) => [...x]),
   /** Le bric-à-brac du grenier : les farces, où toucher chacune à l'écran, celles qui ont été jouées. */
   farces: () => ({ noms: [...(FARCES[ici]?.noms ?? [])], jouees: FARCES[ici]?.jouees() ?? [], ouvertes: farcesOuvertes() }),
-  ouFarce: (nom: string) => { const p = FARCES[ici].milieu(nom).project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
+  // Hors de l'écran, ou là où ce qui est utile prend le doigt d'abord (comme la tournée) : null.
+  ouFarce: (nom: string) => { const p = FARCES[ici].milieu(nom).project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; rayon.setFromCamera(new Vector2(p.x, p.y), R.camera); if (nav.toucher(rayon)) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
   places: () => ({ ...PONT_TROIS_VOIES.PLACES_DU_BARRAGE }),
   /** Lot JC : où est le radeau à l'écran (pour y garder le doigt) ; le geste du nœud (points d'un tour, d'une traction). */
   ouRadeau: () => { const v = new Vector3().setFromMatrixPosition(zoneRadeau.matrixWorld).project(R.camera); const r = canvas.getBoundingClientRect(); return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height } },

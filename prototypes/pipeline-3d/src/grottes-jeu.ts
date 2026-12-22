@@ -84,8 +84,9 @@ function sansMontrer(e: Etat): Etat {
 }
 function partieAuxGrottes(): Etat {
   let e = start(H, newGame(H, 'owl', 7), ctx)
-  const chemin = search(H, ctx, { depuis: e, but: (x) => x.faits.prologue === 'fini' && x.moment === 'matin', jourMax: 3 })
-    ?? search(H, ctx, { depuis: e, but: (x) => x.faits.prologue === 'fini', jourMax: 3 })
+  // Pas de recherche d'une fin « le matin » : le prologue finit l'après-midi ou le soir, elle parcourait 50 000 parties
+  // avant d'échouer (4 à 6 min sous robot : toute la lenteur du chargement, 22/12).
+  const chemin = search(H, ctx, { depuis: e, but: (x) => x.faits.prologue === 'fini', jourMax: 3 })
   for (const a of chemin ?? []) e = play(H, e, ctx, a)
   if (e.lieu !== 'village.place') e = play(H, e, ctx, { type: 'aller', vers: 'village.place' })
   e = sansMontrer(begin(H, e, ctx, { type: 'aller', vers: 'riviere.rive-ouest' }))
