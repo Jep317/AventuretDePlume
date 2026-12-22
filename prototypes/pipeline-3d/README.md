@@ -3982,7 +3982,11 @@ change se refait donc deux fois : `fabriquer.py personnage <nom>`, puis `<nom>_j
   se touchent pareil (rien ne désigne le bon) ; la boîte de quelqu'un vaut sa main ; un refus ne coûte rien.
 - **De près sans se perdre.** Avec une lettre qui reste en main, la vue rapprochée de la rue ne doit pas s'imposer : on n'y voit
   plus le chemin de la place. Plan large d'abord, flèches pour s'approcher, « Voir toute la rue » pour en sortir.
-- **Reste** : Perle et Margot (d8-2, d9-2 : pas posées dans ces lieux), les petits mots, les colis.
+- **Reste** : Perle et Margot (d8-2, d9-2 : pas posées dans ces lieux), les petits mots qui disent une heure ou un jour, les colis.
+- **Un petit mot (lot 2a : d2-1, d3-1, d7-3, d8-3)** est pour Plume : il dit où aller et ce qui s'y touche. En main, TOUT ce qui
+  se touche dans le village répond (`leurres` : les choses et les gens), sinon la seule chose qui s'éclaire serait la réponse.
+  Ce qu'il fait apparaître et son petit résultat : `src/petits-mots.ts` (les modèles du décor, clonés ; un objet déplacé, le
+  ballon, quitte sa place d'origine). Il peut attendre le lendemain ; une lettre à porter, non.
 - Robot : `node outils/jouer-courrier.cjs [--etoiles]` (sur le lien construit). Répliques : courrier/jeu.textes.ts.
 
 ### Aucun arbre dans un autre (22/12, « collision des arbres »)

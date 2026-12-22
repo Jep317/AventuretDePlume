@@ -32,7 +32,8 @@
 // Au bout du quai, la vieille machine que seul Boulon réveille (src/passage-machine.ts) ; `#machine` : tout de suite devant.
 // LE COURRIER DU JOUR (`#courrier`, lancé par jouer.html) : la même page joue une autre histoire du moteur, celle du
 // courrier (src/adventure/courrier/jeu.ts) : Barnabé donne trois lettres sans nom, l'enfant les lit (toucher l'enveloppe),
-// va voir la bonne personne (la toucher, ou sa boîte), puis revient à la poste. Sa partie est à part de l'histoire.
+// va voir la bonne personne (la toucher, ou sa boîte), puis revient à la poste. Un petit mot, lui, demande un geste quelque
+// part (src/petits-mots.ts) ; il peut attendre le lendemain. Sa partie est à part de l'histoire.
 // LE PASSAGE DE RUBIS (src/passages.ts, horloge-chambre.ts) : à la poste, l'oiseau de l'horloge ne chante plus ; seul Rubis
 // lui rend sa chanson. `#horloge` : tout de suite devant elle.
 // À la poste (lot JA4) : l'étagère des objets trouvés, que Milo vient tenir quand la rue a eu ses lettres
@@ -89,8 +90,9 @@ import { ELEMENTS, LETTRES } from '../../../src/adventure/histoire/monde'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import { RIVE_EST } from '../../../src/adventure/histoire/rive-est'
 import { HISTOIRE, jumpTo, jumpToMoment, openSession, type Seance } from '../../../src/adventure/ecran/partie'
-import { courrierPour, HISTOIRE_DU_COURRIER, journeeFinie, lettresEnMain, PAROLES_DU_COURRIER as PAROLES } from '../../../src/adventure/courrier/jeu'
+import { courrierPour, estPetitMot, motsFaitsAujourdhui, HISTOIRE_DU_COURRIER, journeeFinie, lettresEnMain, PAROLES_DU_COURRIER as PAROLES } from '../../../src/adventure/courrier/jeu'
 import { DU_JOUR } from '../../../src/adventure/courrier/fiches'
+import { PetitsMots } from './petits-mots'
 import { newGame } from '../../../src/adventure/noyau/etat'
 import { sauvegardeDuJeu } from './heros'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
@@ -170,6 +172,14 @@ const CIBLES: Record<string, string[]> = {
   'banc-du-capitaine': ['perso:capitaine'],
   rosalie: ['perso:rosalie'],
 }
+/** Le courrier du jour : ce qui se touche avec un petit mot en main (la bonne chose et les autres, de la même façon). */
+const CIBLES_COURRIER: Record<string, string[]> = {
+  fontaine: ['fontaine'], banc: ['banc'], 'panneau-d-affichage': ['panneau'], tilleul: ['tilleul'], caisses: ['caisses'], 'filet-de-peche': ['filet'], 'sac-de-lettres': ['sac'], dent: ['dent'], moineaux: ['moineaux'],
+}
+/** À quelle distance Plume s'en tient (le milieu de la chose ; le tilleul se regarde de la rue, hors de l'aire de jeux). */
+const RECUL_COURRIER: Record<string, number> = { fontaine: 1.25, banc: 0.85, panneau: 0.75, tilleul: 2.3, caisses: 0.8, filet: 0.8, sac: 0.5, dent: 0.5, moineaux: 1.1 }
+/** Le sac de la poste est coincé entre le mur et la béquille : Plume reste au milieu de la pièce, sans cacher ni lui ni Barnabé. */
+const DEVANT_LE_SAC = new Vector3(0.5, 0, 0.5)
 /** Où l'on peut chercher à tort (l'issue d'aide d'un geste) : la fontaine, le panneau, quand c'est sous le banc. */
 const LEURRES: Record<string, string[]> = { banc: ['fontaine', 'panneau'] }
 /** Les habitants, chacun à la place que l'atelier a déclarée sur un meuble du décor. */
@@ -398,6 +408,7 @@ async function decorDe(lieu: string): Promise<Decor> {
   let d = decors.get(cle)
   if (!d) {
     d = await monterDecor(cle)
+    if (COURRIER) { const dansLeDecor = d.objet; d.objet = (nom) => petitsMots.objet(nom) ?? dansLeDecor(nom) }
     d.groupe.visible = false
     R.monde.add(d.groupe)
     decors.set(cle, d)
@@ -470,6 +481,7 @@ function marcher(id: string, b: Personnage, dt: number): number {
   return a.fini ? 0 : a.accroupi
 }
 const volants = new Volants()
+const petitsMots = new PetitsMots(params.has('muet'))
 
 // ─── Dedans, dehors ──────────────────────────────────────────────────────────
 const cam = new Camera(R)
@@ -586,10 +598,12 @@ function touchablesDe(id: string, g: Geste, lettre?: string): Touchable[] {
   const vers = `jouer:${id}`
   // Rien à toucher pour cet élément dans l'image (la sacoche, le colis : les tableaux de la poste) : pas proposé ici.
   // Le courrier du jour se remet en main propre : à qui est vraiment dans l'image.
-  const objets = CIBLES[g.sur] ?? (COURRIER && decor?.gens.has(g.sur) ? [`perso:${g.sur}`] : null)
+  // Un petit mot : la chose qu'il dit, ou un leurre (les personnes comprises), si elle est dans l'image.
+  const chose = CIBLES_COURRIER[g.sur]
+  const objets = !COURRIER ? CIBLES[g.sur] : decor?.gens.has(g.sur) ? [`perso:${g.sur}`] : chose && decor?.objet(chose[0]) ? chose : null
   if (!objets) return out
   faires.set(vers, { moment: id, issue: bonne, lettre })
-  out.push({ vers, objets, ...(COURRIER ? { devant: true } : {}) })
+  out.push({ vers, objets, ...(COURRIER && objets[0].startsWith('perso:') ? { devant: true } : {}) })
   if (aide) for (const l of LEURRES[g.sur] ?? []) {
     faires.set(`${vers}:${l}`, { moment: id, issue: aide, lettre })
     out.push({ vers: `${vers}:${l}`, objets: [l] })
@@ -617,6 +631,7 @@ function ouverts(): { vers: Set<string>; plus: Touchable[] } {
     if (!g) continue
     // Un geste avec une lettre : seulement quand c'est elle qui est choisie dans la sacoche.
     if (g.objet && g.objet !== choisie) continue
+    if (COURRIER && g.defi !== choisie) continue            // un petit mot aussi se tient en main (lu d'abord)
     for (const t of touchablesDe(m.id, g, g.objet)) { plus.push(t); vers.add(t.vers) }
   }
   return { vers, plus }
@@ -1555,7 +1570,7 @@ function sacoche(): void {
       if (lue) finir(null)
       lues.add(l)
       choisie = l
-      void montrerLecture(l, 'La lettre :', true).then(() => { garderPartie(); if (pret) montrerTout() })
+      void montrerLecture(l, 'À lire :', true).then(() => { garderPartie(); if (pret) montrerTout() })
     })
   }
   // Le nom sur l'enveloppe, en lettres attachées (les fiches ne l'écrivent que pour les lettres de la rue).
@@ -1606,7 +1621,9 @@ function voirTout(): void {
   // La sacoche (à droite, en haut) cache ce qui est derrière elle.
   const sac = $('#sacoche').hidden ? null : $('#sacoche').getBoundingClientRect()
   // Les boîtes à lire (toujours touchables dans la rue) ne forcent pas le cadre : on les trouve en se promenant.
-  const aVoir = nav.ouverts.filter((t) => !t.vers.startsWith('lire:') && !t.vers.startsWith('annexe:'))
+  // Un petit mot en main, tout répond : c'est le plan large du lieu, qui ne se règle pas sur ces choses-là.
+  const motPris = COURRIER && !!choisie && estPetitMot(choisie)
+  const aVoir = nav.ouverts.filter((t) => !(motPris && t.vers.startsWith('jouer:')) && !t.vers.startsWith('lire:') && !t.vers.startsWith('annexe:'))
   const dedans = () => aVoir.every((t) => { const o = nav.ecran(t.vers, R.camera, canvas); return o && o.y < bas && o.x > 16 && o.x < innerWidth - 16 && !(sac && o.x > sac.left - 12 && o.y < sac.bottom + 12) })
   if (dedans()) return
   // Reculer d'abord ; si cela ne suffit pas (un téléphone debout sur une place très large), viser aussi le milieu de
@@ -1820,6 +1837,7 @@ function majDecor(): void {
     drapeaux.set(p, lettre && etat.joues[`livrer.${lettre.slice(-2)}`] ? 1 : drapeaux.get(p) ?? 0)
   }
   const b = decor.gens.get('barnabe')
+  if (COURRIER) petitsMots.maj(decors, new Set(lettresEnMain(etat)), new Set(motsFaitsAujourdhui(etat)))
   // Barnabé sourit quand il a lu la lettre de sa sœur.
   majMotDoux()
   majMenu()
@@ -2023,7 +2041,24 @@ async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promis
   noter(`touché : ${t.vers} → le moteur répond « ${o.id} »${o.montre ? ` (${o.montre})` : ''}`)
   if (f.moment === 'fin-du-prologue') return casquetteDuTiroir(n, t)
   // Plume va à ce qu'elle a touché.
-  if (COURRIER) { await allerVoir(n, t.objets![0].slice(6)); sacoche() }          // la lettre remise quitte la sacoche
+  if (COURRIER) {
+    const nom = t.objets![0]
+    if (nom.startsWith('perso:')) await allerVoir(n, nom.slice(6))
+    else if (nom === 'sac') {
+      await sautiller(jalonner([plume.racine.position.clone().setY(0), DEVANT_LE_SAC], 0.36))
+      encore(n)
+      lacet = -0.9
+    } else await allerVers(n, t, RECUL_COURRIER[nom] ?? 0.6)
+    encore(n)
+    sacoche()                                                 // la lettre remise quitte la sacoche
+    if (!o.aide && !nom.startsWith('perso:')) {
+      await petitsMots.jouer(choisie!, decor!, () => tete(plume))
+      encore(n)
+      majDecor()
+      void feter('joie', 0.6)
+      return
+    }
+  }
   else if (f.case) await allerDevantBoite(n, t)
   else await allerVers(n, t, 0.5)
   // Le tilleul : Plume dit qu'elle s'envole, puis s'envole ; la lettre est prise en haut.
@@ -2146,7 +2181,7 @@ async function revenirEnVue(n: number, par?: [number, number]): Promise<void> {
   lacet = Math.atan2(v[0] - ou.x, v[2] - ou.z)
 }
 
-const garderPartie = () => garder(etat, COURRIER ? { lues: [...lues] } : { dits: [...ditsArrivee] })
+const garderPartie = () => garder(etat, COURRIER ? { lues: [...lues], fini: courrierFini ? ['1'] : [] } : { dits: [...ditsArrivee] })
 /** Une partie : on se promène tant qu'on veut (le moteur dit ce qui est ouvert, et ce qu'il y a à faire). */
 async function promenade(n: number, depart0: string | null): Promise<void> {
   // Repris à la poste après le tiroir : Plume a déjà la casquette de Barnabé sur la tête.
@@ -2188,7 +2223,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     if (etat.enCours && jeuxDeLaPoste()) void cam.aller(planLarge(), 0.9)
     const toucheIci = attendreToucher()
     if (COURRIER && lettresEnMain(etat).length) {
-      const direLa = () => { const r = choisie ? PAROLES.PORTER : PAROLES.LIRE; return suspendre(dire(n, r.qui, r.texte, true)) }
+      const direLa = () => { const r = !choisie ? PAROLES.LIRE : estPetitMot(choisie) ? PAROLES.SUIVRE : PAROLES.PORTER; return suspendre(dire(n, r.qui, r.texte, true)) }
       relancer(toucheIci, DELAIS.map((apres) => ({ apres, dire: direLa })), () => !!voix.parle || !!aLu)
     }
     let t: Touchable | Relance = await Promise.race([toucheIci, guetterRelance()])
@@ -2272,7 +2307,8 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       depuis = 'dormir'
     } else etat = aller(etat, { type: 'aller', vers: t.vers })
     encore(n)
-    if (!COURRIER) choisie = null
+    if (COURRIER) arriveeCourrier++
+    else choisie = null
     await arriver(n, etat.lieu, depuis)
     majDecor()
     await derouler(n)
@@ -2281,12 +2317,29 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
 }
 // ─── La fin d'une journée de courrier ────────────────────────────────────────────────────────────────────────
 let ditRentrer = 0
+/** L'enfant a dit « J'ai fini » : au retour, c'est un nouveau jour. */
+let courrierFini = false
+/** Le jour et l'arrivée où Barnabé a déjà demandé pour le petit mot qui reste. */
+let arriveeCourrier = 0, motDemande = -1
 /** Tout est remis : hors de la poste, Plume dit d'y revenir (une fois) ; à la poste, Barnabé est content, et l'enfant
  *  choisit : un autre jour de courrier (s'il en attend), ou finir. null : la journée continue. */
 async function finDuCourrier(n: number): Promise<'encore' | 'fini' | null> {
   const parler = (r: { qui: string; texte: string }, consigne = false) => dire(n, r.qui, r.texte, consigne)
   const finie = journeeFinie(etat)
-  if (lettresEnMain(etat).length) return null
+  const reste1 = lettresEnMain(etat)
+  if (reste1.some((l) => !estPetitMot(l))) return null
+  // Il ne reste qu'un petit mot : il peut attendre demain. Demandé en revenant à la poste, pas juste après l'avoir reçu,
+  // et pas s'il est déjà en main (l'enfant est en train de le faire).
+  if (reste1.length) {
+    if (etat.lieu !== 'village.poste' || arriveeCourrier < 1 || motDemande === arriveeCourrier || choisie) return null
+    motDemande = arriveeCourrier
+    await parler(PAROLES.MOT_RESTE, true)
+    const id = await montrerBoutons([{ id: 'mot', texte: '✉️ Je le fais maintenant' }, { id: 'fini', texte: 'Demain. J’ai fini' }])
+    encore(n)
+    noter(`courrier : ${id}`)
+    if (id !== 'fini') return null
+    return finirLeCourrier(n)
+  }
   if (etat.lieu !== 'village.poste') {
     if (ditRentrer !== etat.jour) { ditRentrer = etat.jour; await parler(PAROLES.RENTRER, true) }
     return null
@@ -2298,14 +2351,24 @@ async function finDuCourrier(n: number): Promise<'encore' | 'fini' | null> {
   const id = await montrerBoutons([...(reste ? [{ id: 'encore', texte: '📬 Encore du courrier' }] : []), { id: 'fini', texte: 'J’ai fini' }])
   encore(n)
   noter(`courrier : ${id}`)
+  if (id !== 'encore') return finirLeCourrier(n)
   await fondu(1)
   encore(n)
-  if (id !== 'encore') return 'fini'
+  arriveeCourrier = 0
+  motDemande = -1
   etat = aller(etat, { type: 'dormir' })
   await leLendemain(n)
   await arriver(n, etat.lieu, 'village.place')
   majDecor()
   return 'encore'
+}
+
+async function finirLeCourrier(n: number): Promise<'fini'> {
+  courrierFini = true
+  garderPartie()
+  await fondu(1)
+  encore(n)
+  return 'fini'
 }
 
 // ─── Le matin, sur la place (revu le 21/12 : il faut une raison et un chemin pour aller au pont) ─────────────
@@ -2437,9 +2500,12 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   // Le courrier : on revient après une journée finie, c'est un nouveau jour.
   lues.clear()
   ditRentrer = 0
+  courrierFini = false
+  arriveeCourrier = 0
+  motDemande = -1
   if (COURRIER && repris) {
     for (const l of mots(reprise!.plus.lues)) lues.add(l)
-    if (journeeFinie(etat) && etat.lieu === 'village.poste') etat = aller(etat, { type: 'dormir' })
+    if (mots(reprise!.plus.fini).length) etat = aller(etat, { type: 'dormir' })
   }
   ditsArrivee.clear()
   if (repris) for (const d of mots(reprise!.plus.dits)) ditsArrivee.add(d)
@@ -2611,6 +2677,7 @@ function image(dt: number): void {
   if (!theatre?.enScene) margot.image(dt, horloge, tete(plume), voix.bouche('margot', margot.b.fiche.parole?.rythme, Personnage.parole))
   venter(horloge)
   volants.image(dt)
+  if (COURRIER) petitsMots.image(horloge, dt, ici.lieu === 'village.rue-de-mirabou' && noir < 0.5, !voix.parle && !aLu)
   chambre?.image(horloge, dt)
   compterRelances(dt)
   plume.racine.rotation.y = lacet

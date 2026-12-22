@@ -1,9 +1,10 @@
 // Le robot du courrier du jour (src/tournee.ts, `#courrier`), EN TOUCHANT L'ÉCRAN, dans le lien construit (outils/lien.cjs) :
 //   - une journée : Barnabé donne trois lettres ; chacune est lue (l'enveloppe), essayée chez une mauvaise personne (elle
 //     revient), puis remise (une fois par la boîte aux lettres de la rue) ; retour à la poste, « J'ai fini » ;
+//   - un petit mot : lu, essayé sur une chose où il n'y a rien, puis fait ; une fois, laissé pour demain (`--demain`) ;
 //   - la page rechargée au milieu reprend la journée ; la partie de l'histoire et la sauvegarde du jeu ne bougent pas ;
 //   - avec toutes les étoiles (`--etoiles`), « Encore du courrier » jusqu'à la dernière lettre.
-// Usage : [CHROMIUM=…] node outils/jouer-courrier.cjs [--lien dossier] [--taille 915x412] [--captures dossier] [--etoiles]
+// Usage : [CHROMIUM=…] node outils/jouer-courrier.cjs [--lien dossier] [--taille 915x412] [--captures dossier] [--etoiles] [--demain]
 const { chromium } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -12,10 +13,13 @@ const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const lien = path.resolve(val('--lien', path.join(__dirname, '../apercus/prologue')))
 const captures = val('--captures', '/tmp/courrier')
 const [width, height] = val('--taille', '915x412').split('x').map(Number)
-const ETOILES = args.includes('--etoiles')
+const ETOILES = args.includes('--etoiles'), DEMAIN = args.includes('--demain')
+const TOTAL = ETOILES ? 13 : 5, JOURS = Math.ceil(TOTAL / 3)
 fs.mkdirSync(captures, { recursive: true })
 const POUR = { 'd1-2': 'barnabe', 'd2-2': 'capitaine', 'd3-2': 'milo', 'd4-2': 'hector', 'd5-2': 'mila', 'd6-2': 'barnabe', 'd7-2': 'capitaine', 'd7p-2': 'milo', 'd10-2': 'capitaine' }
 const LIEU = { barnabe: 'village.poste', capitaine: 'port.bout-du-quai', milo: 'village.rue-de-mirabou', hector: 'village.rue-de-mirabou', mila: 'village.rue-de-mirabou' }
+// Les petits mots : où, ce qui s'y touche, et une chose du même lieu où il n'y a rien.
+const MOTS = { 'd2-1': ['village.rue-de-mirabou', 'moineaux', 'tilleul'], 'd3-1': ['village.place', 'fontaine', 'banc'], 'd7-3': ['village.poste', 'sac-de-lettres', 'barnabe'], 'd8-3': ['village.place', 'dent', 'panneau-d-affichage'] }
 const DICTEES = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd7-plus', 'd8', 'd9', 'd10']
 const HISTOIRE = JSON.stringify({ version: 1, tableau: { page: 'pont.html', bouton: 'Aller voir le pont ▶' }, transmis: {}, point: null })
 const JEU = JSON.stringify({ temoin: 1, companion: 'owl', progress: ETOILES ? Object.fromEntries(DICTEES.map((d) => [d, { bestStars: 3, words: {} }])) : {} })
@@ -73,6 +77,53 @@ const route = (de, a) => {
   // Quelqu'un, sous le doigt : la lettre est dans la main, la page dit ce que ce toucher devient.
   const donnerA = async (l, qui) => { const e = await pret(); const v = e.ouverts.find((x) => x === `jouer:porter.${l}` && POUR[l] === qui) ?? e.ouverts.find((x) => x === `jouer:refuser.${l}.${qui}`); verif(v, `${qui} ne se touche pas (${e.ouverts})`); await toucher(v); await attendre((x) => !x.pret, 'le toucher compris', 8000) }
 
+  // Un petit mot : on le lit, on va où il dit, on touche d'abord une chose où il n'y a rien, puis la bonne.
+  // Rend vrai si la partie s'arrête là (--demain : le mot reste dans la sacoche, et il y est encore au retour).
+  const petitMot = async (id, l, jour) => {
+    const [lieu, bon, faux] = MOTS[id]
+    await pret()
+    if (DEMAIN && lieu !== 'village.poste') {
+      if ((await etat()).lieu === 'village.poste') await aller('village.place')
+      await aller('village.poste').catch(async (x) => { if ((await etat()).lieu !== 'village.poste') throw x })
+      await attendre((x) => x.boutons.includes('mot'), 'la question : maintenant ou demain')
+      await vue('mot-reste')
+      await f.click('#choix-ecrit button[data-choix="fini"]')
+      await p.waitForFunction(() => window.prologue.etat().fin, null, { timeout: 30000 })
+      await p.reload()
+      await p.waitForFunction(() => window.prologue?.etat().pret, null, { timeout: 90000 })
+      await p.click('text=📬 Le courrier du jour', { force: true })
+      await cadre()
+      const e = await attendre((x) => x.pret && x.jour === jour + 1 && x.sacoche.includes(l), 'le lendemain, le mot toujours là')
+      console.log(`✓ ${id} gardé pour demain (jour ${e.jour}, ${e.sacoche.length} dans la sacoche)`)
+      return true
+    }
+    const texte = await lire(l)
+    await vue(`jour${jour}-lire-${id}`)
+    await fermer()
+    await aller(lieu)
+    await p.waitForTimeout(700)
+    await vue(`jour${jour}-${id}-arrivee`)
+    if (args.includes('--journal')) console.log((await etat()).journal.slice(-6).join('\n'))
+    let e = await pret()
+    const v = `jouer:suivre.${id}`, w = `jouer:chercher.${id}.${faux}`
+    verif(e.ouverts.includes(v) && e.ouverts.includes(w), `${id} : ${e.ouverts}`)
+    verif(e.ouverts.some((x) => x.startsWith('jouer:chercher.')), 'aucun leurre')
+    await toucher(w)
+    await attendre((x) => x.bulle, 'rien ici, dit')
+    await vue(`jour${jour}-${id}-rien`)
+    e = await pret()
+    // Les répliques passent vite (vite=8) : la page les note.
+    await f.evaluate(() => { window.dites = []; new MutationObserver(() => window.dites.push(document.querySelector('#dit').textContent)).observe(document.querySelector('#dit'), { childList: true, characterData: true, subtree: true }) })
+    verif(e.sacoche.includes(l) && e.choisie === l, 'le petit mot n’est plus en main')
+    await toucher(v)
+    await attendre((x) => !x.sacoche.includes(l), `${id} fait`)
+    for (let i = 0; i < 3; i++) await vue(`jour${jour}-${id}-fait${i}`)
+    await f.waitForFunction(() => window.dites.some((x) => x), null, { timeout: 30000 })
+    await vue(`jour${jour}-${id}-dit`)
+    console.log(`✓ jour ${jour}, petit mot ${id} → ${bon} : ${texte.slice(0, 40)}…`)
+    return false
+  }
+
   try {
     await p.goto(s.base + 'lien.json')
     await p.evaluate(([h, j]) => { localStorage.setItem('plume.aventure.reprise.essai', h); localStorage.setItem('plume.save', j) }, [HISTOIRE, JEU])
@@ -86,11 +137,13 @@ const route = (de, a) => {
       await cadre()
       let e = await attendre((x) => x.pret && x.sacoche.some((o) => o.startsWith('courrier.')), 'le courrier donné')
       const lettres = e.sacoche.filter((o) => o.startsWith('courrier.')).map((o) => o.slice(9))
-      verif(lettres.length === 3, `jour ${jour} : ${lettres.length} lettres`)
+      verif(lettres.length === Math.min(3, TOTAL - 3 * (jour - 1)), `jour ${jour} : ${lettres.length} lettres`)
+      lettres.sort((a, b) => !!MOTS[a] - !!MOTS[b])          // les petits mots en dernier
       await vue(`jour${jour}-recu`)
       verif(!e.ouverts.some((x) => x.startsWith('jouer:')), 'une lettre pas encore lue se donne déjà')
       for (const [i, id] of lettres.entries()) {
         const qui = POUR[id], l = `courrier.${id}`
+        if (MOTS[id]) { if (await petitMot(id, l, jour)) { verif(!fautes.length, fautes.join(' | ')); console.log('OK : gardé pour demain'); await b.close(); process.exit() } total++; if (i < lettres.length - 1) await pret(); continue }
         const texte = await lire(l)
         await vue(`jour${jour}-lire-${id}`)
         await fermer()
@@ -130,13 +183,13 @@ const route = (de, a) => {
         await vue(`jour${jour}-merci-${qui}`)
         total++
         console.log(`✓ jour ${jour}, ${id} → ${qui} : ${texte.slice(0, 40)}…`)
-        if (i < 2) await pret()
+        if (i < lettres.length - 1) await pret()
       }
       if ((await etat()).lieu !== 'village.poste') { await pret(); await aller('village.poste').catch(async (x) => { if ((await etat()).lieu !== 'village.poste') throw x }) }
       e = await attendre((x) => x.boutons.includes('fini'), 'le choix de la fin')
       await vue(`jour${jour}-fin`)
       const encore = e.boutons.includes('encore')
-      verif(encore === (ETOILES && jour < 3), `« encore » : ${encore} au jour ${jour}`)
+      verif(encore === (jour < JOURS), `« encore » : ${encore} au jour ${jour}`)
       await f.click(`#choix-ecrit button[data-choix="${encore ? 'encore' : 'fini'}"]`)
       if (!encore) break
       await attendre((x) => x.jour === jour + 1, 'le lendemain')
@@ -145,7 +198,7 @@ const route = (de, a) => {
     await vue('a-bientot')
     const g = await p.evaluate(() => [localStorage.getItem('plume.aventure.reprise.essai'), localStorage.getItem('plume.save'), !!localStorage.getItem('plume.aventure.courrier.essai')])
     verif(g[0] === HISTOIRE && g[1] === JEU && g[2], 'une autre sauvegarde a changé')
-    verif(total === (ETOILES ? 9 : 3), `${total} lettres remises`)
+    verif(total === TOTAL, `${total} lettres remises`)
     // Revenir : l'histoire est toujours là ; et le courrier, sans lettre qui attend, le dit et se quitte.
     await p.click('text=▶ Continuer l’histoire')
     await p.waitForFunction(() => window.prologue?.etat().page?.startsWith('pont.html') && window.prologue.etat().pret, null, { timeout: 90000 })
