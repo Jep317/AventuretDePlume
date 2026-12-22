@@ -231,7 +231,7 @@ addEventListener('message', (e) => {
   if (!m?.plume) return
   if (estPoint(m.point)) { point = m.point; garderPartie() }
   if (m.vu && enRoute) montrer()
-  if (m.ambiance) { $('#ambiance').hidden = false; accorderAmbiance() }
+  if (typeof m.ambiance === 'boolean') { $('#ambiance').hidden = !m.ambiance; if (m.ambiance) accorderAmbiance() }
   if (m.pret) {
     pret = true
     attendVu = !!m.attendVu
