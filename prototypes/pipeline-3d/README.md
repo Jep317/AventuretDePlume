@@ -3833,26 +3833,6 @@ ou vraie bouche, sept émotions, « Il parle », « De près », « Avec le corp
 - La COLÈRE ne se lit pas avec les sourcils seuls (descendus de plus de 2 cm, ils s'enfoncent dans la tête) : il faut le regard coupé en biais. `paupiere=dict(fronce=(nez, tempe))` ajoute une paupière au bord en biais, basse vers le nez, rangée au-dessus de l'œil ; expression `fronce=0..1`, `Personnage.fronce()`. Avec un peu de `rieurs` (0,3) l'œil se plisse.
 - Les sourcils en arc de Plume penchent à l'envers de ceux de Barnabé : vérifier le signe de `penché` en image pour chaque personnage (dans le jeu, la colère de Plume a l'air inquiète et sa tristesse fâchée).
 - Deux fabrications en même temps avec le serveur de pages ouvert : la page se recharge au milieu des photos. Photographier l'une après l'autre.
-<<<<<<< HEAD
-
-### Le courrier du jour, joué dans le village (22/12, lot 1 : les lettres à porter)
-
-- **Une autre histoire du moteur, les mêmes lieux.** `tournee.html#courrier` joue `HISTOIRE_DU_COURRIER`
-  (src/adventure/courrier/jeu.ts) : le village sans les moments de l'histoire, plus les fiches de `withMail`. L'histoire ne
-  peut donc être ni bloquée ni avancée, et chacune a sa partie gardée (`CLE_COURRIER`, `CLE_REPRISE` : src/reprise.ts).
-- **Où.** jouer.html : bouton « 📬 Le courrier du jour » à la reprise et à la fin, une fois la tournée faite ;
-  `jouer.html#courrier` l'ouvre tout de suite.
-- **Une lettre sans nom.** On ne la choisit qu'en la lisant ; elle reste en main d'un lieu à l'autre ; tous les gens présents
-  se touchent pareil (rien ne désigne le bon) ; la boîte de quelqu'un vaut sa main ; un refus ne coûte rien.
-- **De près sans se perdre.** Avec une lettre qui reste en main, la vue rapprochée de la rue ne doit pas s'imposer : on n'y voit
-  plus le chemin de la place. Plan large d'abord, flèches pour s'approcher, « Voir toute la rue » pour en sortir.
-- **Reste** : Perle et Margot (d8-2, d9-2 : pas posées dans ces lieux), les petits mots qui disent une heure ou un jour, les colis.
-- **Un petit mot (lot 2a : d2-1, d3-1, d7-3, d8-3)** est pour Plume : il dit où aller et ce qui s'y touche. En main, TOUT ce qui
-  se touche dans le village répond (`leurres` : les choses et les gens), sinon la seule chose qui s'éclaire serait la réponse.
-  Ce qu'il fait apparaître et son petit résultat : `src/petits-mots.ts` (les modèles du décor, clonés ; un objet déplacé, le
-  ballon, quitte sa place d'origine). Il peut attendre le lendemain ; une lettre à porter, non.
-- Robot : `node outils/jouer-courrier.cjs [--etoiles]` (sur le lien construit). Répliques : courrier/jeu.textes.ts.
-=======
 - Six autres visages (castors, loutres, Rosalie ; essai du 22/12) : `atelier/fabrique/visage.py`, `expressions_museau(p, B, joue, …)`, donne à tout museau à vraie bouche les huit expressions communes ; un personnage ne règle que ses écarts (`e` ampleur, `sourcils`, `rieurs`, `oh`, `leve`). Page de comparaison : `PAGE=visages-avant-apres npx vite build`.
 - LE SIGNE DES SOURCILS : sur les museaux, un `penché` positif BAISSE le bout intérieur. « triste » a donc l'air fâché et « fache » l'air triste. `sourcils=-1` le remet à l'endroit. Toujours le vérifier en image.
 - Les sourcils sont une pièce à part (`sourcils`) : fondus dans la tête, ils tirent la peau en franges.
@@ -3895,4 +3875,21 @@ beard <nom>`, puis `outils/vestiaire.ts apercus/prologue <nom>` ; liste `RETAILL
 
 **Reste** : les mascottes du jeu des exercices (`public/trois`) ont leurs propres modèles (158bvb 8c0f1db, avec leurs
 teintes) et gardent l'ancien visage.
->>>>>>> origin/claude/project-thread-8wkhfn
+
+### Le courrier du jour, joué dans le village (22/12, lot 1 : les lettres à porter)
+
+- **Une autre histoire du moteur, les mêmes lieux.** `tournee.html#courrier` joue `HISTOIRE_DU_COURRIER`
+  (src/adventure/courrier/jeu.ts) : le village sans les moments de l'histoire, plus les fiches de `withMail`. L'histoire ne
+  peut donc être ni bloquée ni avancée, et chacune a sa partie gardée (`CLE_COURRIER`, `CLE_REPRISE` : src/reprise.ts).
+- **Où.** jouer.html : bouton « 📬 Le courrier du jour » à la reprise et à la fin, une fois la tournée faite ;
+  `jouer.html#courrier` l'ouvre tout de suite.
+- **Une lettre sans nom.** On ne la choisit qu'en la lisant ; elle reste en main d'un lieu à l'autre ; tous les gens présents
+  se touchent pareil (rien ne désigne le bon) ; la boîte de quelqu'un vaut sa main ; un refus ne coûte rien.
+- **De près sans se perdre.** Avec une lettre qui reste en main, la vue rapprochée de la rue ne doit pas s'imposer : on n'y voit
+  plus le chemin de la place. Plan large d'abord, flèches pour s'approcher, « Voir toute la rue » pour en sortir.
+- **Reste** : Perle et Margot (d8-2, d9-2 : pas posées dans ces lieux), les petits mots qui disent une heure ou un jour, les colis.
+- **Un petit mot (lot 2a : d2-1, d3-1, d7-3, d8-3)** est pour Plume : il dit où aller et ce qui s'y touche. En main, TOUT ce qui
+  se touche dans le village répond (`leurres` : les choses et les gens), sinon la seule chose qui s'éclaire serait la réponse.
+  Ce qu'il fait apparaître et son petit résultat : `src/petits-mots.ts` (les modèles du décor, clonés ; un objet déplacé, le
+  ballon, quitte sa place d'origine). Il peut attendre le lendemain ; une lettre à porter, non.
+- Robot : `node outils/jouer-courrier.cjs [--etoiles]` (sur le lien construit). Répliques : courrier/jeu.textes.ts.
