@@ -1212,6 +1212,9 @@ l'échelle) ; rien dans les scènes contrôlées.
 - **Place vivante** (demande de Jérémie : « des petits animaux, des objets animés, parfois cliquables ») : moineaux qui
   picorent et s'envolent au toucher, chat roux qui dort (queue qui bat) et lève la tête, papillons, girouette qui tourne
   d'un tour. Objets entiers animés par la page (position, échelle), pas de squelette : suffisant pour des bêtes de décor.
+- **Les chemins de la place** (22/12, Jérémie) : le port à gauche, le moulin à droite, comme sur le plan de l'île. Le poteau est à
+  droite au premier plan, hors des façades ; la flèche du jardin s'y accroche (même chemin que le moulin). Leçon : deux bras qui
+  partent du même côté se superposent vus de la caméra (toucher la rue menait au port) ; le plus loin va en haut, le plus près en bas.
 - Noms : les boîtes reçoivent les noms des fiches (`ELEMENTS` boites-aux-lettres, Andika) ; les bras du poteau restent
   vierges tant que les fiches ne nomment pas les lieux (**à écrire**).
 - Coût : les sols (une boîte peinte de 28 × 22 m) demandent une image de 2048 pour des pavés nets ; le lointain
@@ -4092,6 +4095,7 @@ Outil pour Jérémie, pas un écran du jeu. Chaque décor du jeu est posé à sa
 - **Leçon** : un décor fait pour une seule vue triche sur les distances du fond. La carte n'affiche pas ces fonds, elle compare seulement leur direction et leur distance.
 
 
+
 ### La place de la gare (22/12)
 
 Jérémie : « gare devant avec le train qui passe derrière. Comme ça on a une vraie place un peu plus grande avec la gare d'un côté ».
@@ -4111,6 +4115,26 @@ Jérémie : « gare devant avec le train qui passe derrière. Comme ça on a une
 - Bateau des loutres : au départ, la caméra finit tournée vers le large, sinon aucune vue du ponton ne montrait plus le phare.
 - Le terrain de l'île (`ZONE`) va jusqu'à z = 120 : un îlot hors de cette zone disparaît sans rien dire.
 
+### Marcher, et sauter du corps entier (22/12, Jérémie : « les souris sautent », « je veux un ensemble cohérent sur le corps »)
+
+Constat : personne ne marchait. Tout déplacement était `Sautiller` (une suite de petits sauts), avec pour seul geste du
+corps la pose `accroupir` ; les pieds restaient collés sous le bassin et le personnage pivotait d'un coup à chaque saut.
+
+- `src/marche.ts`, **commun** : `Marche` a le contrat de `Sautiller` et d'`Envolee` (des points, `a(t)` à chaque image).
+  Chemin arrondi, départ et arrêt en douceur, lacet qui tourne peu à peu. Le pas suit la DISTANCE parcourue : un pied
+  posé ne glisse pas. Le corps est posé par `vivre()` d'après `Vivant.marche` (fonction `marcher`) : pieds (talon, à
+  plat, pointe), bassin (rebond, passage d'un pied sur l'autre, tour), buste à l'inverse, bras à l'inverse des jambes,
+  queue et oreilles en retard. Tout se déduit de la fiche (longueur des jambes, largeur du bassin) : aucun réglage par
+  personnage, donc rien à refabriquer. Petites pattes : au plus 4,4 pas par seconde, elles trottinent.
+- Qui sautille : `SAUTILLENT` (Plume, Margot, Rubis). Tous les autres marchent. `aPied(points, b, vie)` choisit ;
+  `enRoute` (envolee.ts) passe par lui. Une page qui écrivait `new Sautiller(…)` pour un habitant écrit `aPied(…)`.
+- Le saut d'oiseau : `new Sautiller(points, forme, pause, vie)`. Avec `vie`, `bondir` replie les pattes en l'air, les
+  tend vers le sol, bascule le corps, écarte un peu les ailes, et le lacet tourne peu à peu. Sans `vie`, comme avant.
+- `Personnage.poserPieds(pas?)` (un pied quitte sa place de repos, sa pointe tourne) et `decalerBassin(d)` : communs.
+- Banc : `mouvements.html` (`PAGE=mouvements npx vite build`), boutons Avant / Après, Plume vole, ralenti.
+- Reste à faire : les `new Sautiller` directs d'oiseaux sans `vie` (arrivée, tri, porter, forêt), le vol, les prises
+  d'objets (le buste n'accompagne pas la main), les demi-tours sur place.
+
 ### Le port, un seul front de mer (22/12, Jérémie : « quai et ponton manquent un peu de cohérence »)
 - D'ouest en est, au même bord et à la même hauteur : la rive et ses petites maisons, le quai de bois, le quai de pierre d'où part le ponton, la plage. Derrière, une esplanade pavée, puis une rangée de maisons tournées vers la mer. La route de la place descend par l'ouest en un virage et arrive sur l'esplanade : c'est la sortie du quai « vers la droite » du jeu.
 - `PORT` (`src/ile-plan.ts`) donne le plat du front de mer ; `auPort` (`src/ile-relief.ts`) l'adoucit sur 7 m. Un décor construit sur un quai plat se pose sur un terrain plat fait exprès, pas sur un `plat` rond de quelques mètres : le bord faisait des falaises et enterrait les maisons.
@@ -4125,3 +4149,4 @@ Jérémie : « gare devant avec le train qui passe derrière. Comme ça on a une
 - *Un terrain en grille contre un mur* : si le sol sous le quai s'arrête au ras du mur, la maille suivante remonte en biais devant lui et le cache (la marée ne se lisait plus sur le mur). Le sol descend une maille AVANT le mur (`hauteurPonton`).
 - *Une côte qui fait une marche* (un mur en retrait) se lisse sur le sable et derrière le quai, sinon la marche traverse toute la colline.
 - *Une matière ne sert pas à la fois à des arbres seuls et à des arbres répétés* (`src/arbres.ts`) : la forêt répétée se dessinait à l'origine du lieu, un arbre au milieu du ponton.
+
