@@ -33,8 +33,8 @@ def decrire():
     for i, x in enumerate(np.arange(-28, 29, 7.0)):
         h = g.uniform(2.6, 5.0)
         o.forme(E(f'colline{i}', None, V(x + g.uniform(-1, 1), 0, 2.5 + g.uniform(-1, 1)), V(g.uniform(4.5, 6.0), h, 3.2), couleur=K['colline' if i % 2 else 'colline2'], **m))
-        for k in range(2):
-            o.forme(E(f'bosquet{i}_{k}', None, V(x + g.uniform(-2.5, 2.5), h * 0.85, 2.8 + g.uniform(-0.5, 1.0)), V(1.1, 1.2, 1.0), couleur=K['foret2' if k else 'foret'], maille=0.3))
+        for k in range(2):                                  # la place des arbres du dessus (gardée pour ne pas changer le reste) :
+            g.uniform(-2.5, 2.5), g.uniform(-0.5, 1.0)      # ils sont plantés par la page (PLANTES, src/arbres.ts)
     # Des rochers au pied des collines.
     for i in range(6):
         x = -25 + i * 10 + g.uniform(-2, 2)

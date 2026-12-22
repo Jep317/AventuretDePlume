@@ -24,7 +24,7 @@ def decrire():
     o = Objet('riviere_village', 'Mirabou vu du pont', image=1024, mode='assemble', lisse=False)
     o.decor()
     K = o.couleurs(pierre='#CFC5B2', toit='#8E5A3C', ardoise='#5E6670', cadran='#FBF6EC', aiguille='#2A2C30',
-                   quai='#B9AE9A', bois='#7A5232', vert='#4F8A3C')
+                   quai='#B9AE9A', bois='#7A5232')
     for i, (x, z, lx, lz, h, mur, toit) in enumerate(MAISONS):
         maison(o, i, (x, 0.0, z), lx, lz, h, mur, toit, lacet=np.pi / 2, fenetre=0.16)
     # La gare : un long bâtiment le long de la voie, et sa tour à horloge.
@@ -50,8 +50,5 @@ def decrire():
     # Le quai de la gare, le long de la voie, et un banc.
     o.forme(Bo('quai', None, V(gx, 0.15, gz + 1.95), V(3.4, 0.15, 0.55), couleur=K['quai']))
     o.forme(Bo('banc', None, V(gx - 1.0, 0.45, gz + 1.65), V(0.5, 0.04, 0.15), couleur=K['bois']))
-    # Quelques arbres ronds entre les maisons.
-    for k, (x, z) in enumerate(((-3.6, 0.5), (0.2, 8.6), (-4.0, 12.8), (4.5, 5.6))):
-        o.forme(Cy(f'tronc{k}', None, V(x, 0, z), V(x, 1.1, z), 0.1, couleur=K['bois'], cotes=6))
-        o.forme(E(f'feuilles{k}', None, V(x, 1.6, z), V(0.75, 0.7, 0.75), couleur=K['vert'], maille=0.4))
+    # Les arbres entre les maisons : plantés par la page (PLANTES, src/arbres.ts).
     return o

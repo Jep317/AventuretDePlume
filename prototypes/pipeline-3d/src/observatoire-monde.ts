@@ -12,6 +12,7 @@ import { Eau, coulerTout } from './eau'
 import { HaloLanterne, lueur } from './grande-lanterne'
 import { hexton, ton } from './matieres'
 import { CHEMIN, distLigne, hauteur, HALTE, LARGEUR_CHEMIN, LARGEUR_SOURCE, MER, niveauChemin, niveauSource, riviereLargeur, riviereNiveau, riviereX, SOURCE, sommet, surChemin, teinte, TERRASSE } from './observatoire-relief'
+import { varier } from './arbres'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
 import type { Rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
@@ -163,6 +164,7 @@ export async function monterObservatoire(R: Rendu, res: Ressources, png: (c: str
       c.position.set(x, hauteur(x, z) - 0.05, z)
       c.rotation.y = i * 2.4
       c.scale.setScalar(e0 + (((i * 37) % 10) / 10) * (e1 - e0))
+      varier(c)
       arbres.add(c)
     })
   }

@@ -509,8 +509,11 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     // Jérémie (22/12) : le retour attend que la pomme de Lucie soit donnée à Chevrette.
     si: { tous: [{ joue: 'au-telescope' }, { joue: 'mot-de-gisele' }, { non: { possede: 'pomme' } }] },
     pas: [
-      { t: 'temps', si: auSoir, montre: 'la nuit tombe ; Plume redescend vers le village sous les premières étoiles' },
-      { t: 'temps', si: { non: auSoir }, montre: 'Plume redescend vers le village' },
+      { t: 'temps', montre: 'une luge attend au bord de la neige' },
+      { t: 'dit', qui: 'plume', texte: 'Une luge ! On redescend au village ?', emotion: { nom: 'joie', force: 2 }, cle: 'MO28' },
+      { t: 'dit', qui: 'plume', texte: 'Touche à gauche ou à droite pour éviter les bosses.', emotion: { nom: 'joie', force: 1 }, consigne: true, cle: 'MO29' },
+      { t: 'temps', si: auSoir, montre: 'la nuit tombe ; Plume glisse en luge vers le village sous les premières étoiles' },
+      { t: 'temps', si: { non: auSoir }, montre: 'Plume glisse en luge vers le village' },
       { t: 'dit', qui: 'plume', texte: 'Qui écrit ces lettres violettes ? Je vais trouver !', emotion: { nom: 'determination', force: 2, nuance: 'intriguée' }, cle: 'MO16' },
       { t: 'effets', effets: [{ aller: 'village.poste' }, { si: auSoir, alors: [{ dormir: true }] }, { evenement: 'la-haut.fini', public: true }] },
     ],
