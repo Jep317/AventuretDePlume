@@ -2884,3 +2884,25 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Leçon, mesurer avant d'alléger* : la page du pont mettait 4 à 6 min à charger sous robot. Ce n'était pas ses 26 Mo mais une recherche du moteur (`search`) qui épuisait 50 000 parties à chaque ouverture pour ne rien trouver, avant une seconde qui répond en 22 ms. Retirée (aussi dans les grottes) : 274 s → 30 s. Une `search` appelée dans une page doit toujours aboutir ; sinon la remplacer par une suite de gestes écrite.
 - *Un seul ordre pour le toucher* (`tournee.ts`) : la bête elle-même, puis ce qui est utile, puis une farce, puis la zone large de la bête. Une farce rend la main (`ouFarce` → null) dès que la navigation prend le doigt.
 - *Relances* : une seule façon (`relance.ts`), le grenier y est passé.
+
+#### Choix de Jérémie sur la journée là-haut (22/12 matin)
+- Le retour à la poste attend la pomme de Lucie : tant qu'elle est dans la sacoche, Plume le dit (MO16a à l'alpage, MO16b ailleurs : « Je retourne à l'alpage, pour Chevrette »), et la relance redit cette consigne. Sans pomme, rien ne change.
+- Le sentier de crête alpage ↔ observatoire est gardé.
+- Les bêtes de Gisèle sont des brebis (longue-vue de la halte et nouvelles de Margot corrigées ; l'id de connaissance `chevres.a-l-abri` est gardé pour ne pas casser les parties). Les pages qui embarquent le moteur seront reconstruites à la réunion dans ★.
+- Piège du robot : la caméra glisse encore vers la vue large quand il cherche une sortie ; il attend maintenant jusqu'à 4 s qu'elle entre dans l'image avant de conclure.
+
+### La descente en luge (22/12, Jérémie : « on tente la luge », « ça doit être joli aussi à faire »)
+
+Le retour de Là-haut (moment `retour-de-la-montagne`) se joue en luge : `montagne-luge.html` (`src/montagne-luge.ts`), lieu
+piloté par `montagne.html`. Seule : `#jour` pour le jour (sinon le soir), `#pause` et `window.luge` pour les captures.
+
+- **Trois fichiers** : `luge-course.ts` (couloirs, bosses, sauts : sans dessin, donc testé : `npx vitest run --root .
+  src/luge-course.test.ts` depuis ce dossier) ; `luge-relief.ts` (la piste qui serpente, la neige qui finit au ruisseau, le
+  village et la mer) ; `luge-monde.ts` (ciel de jour et de soir, forêts, bosses, traces, poudre). L'objet : `atelier/objets/luge.py`.
+- **Le jeu** : la moitié gauche ou droite de l'écran (ou les flèches du clavier) déplace d'un couloir. Chaque rangée laisse un
+  passage. Une bosse fait sauter et rire, jamais perdre. Devant la première, le temps s'étire jusqu'au premier toucher (4 s
+  au plus) ; trois bosses sans rien toucher : la consigne est redite. Les deux flèches sont pareilles : rien ne désigne le bon côté.
+- *Leçons* : un personnage assis sur un objet qui bouge reste dans le monde et reçoit la même position et la même rotation que
+  l'objet (son squelette ne compte pas l'orientation d'un parent) ; une mer sans brume (`fog: false`) garde une ligne d'horizon
+  nette au couchant ; une page pilotée peut remplacer le lieu sans que le moteur ait changé de lieu (`versLaLuge`).
+- *Propre à la scène* : le ciel du soir en dégradé et étoiles, les sapins de neige. À rendre communs s'ils resservent.

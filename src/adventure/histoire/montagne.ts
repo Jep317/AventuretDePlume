@@ -26,7 +26,7 @@ const A = 2
 
 // ─── Les choix pris sans Jérémie (à confirmer : une ligne à changer) ───
 export const CHOIX = {
-  /** Q2 : les bêtes que garde Gisèle (une chèvre qui garde des chèvres, c'est bizarre). Le mot montré à l'écran. */
+  /** Q2 : les bêtes que garde Gisèle (des brebis : VALIDÉ par Jérémie le 22/12). Le mot montré à l'écran. */
   betes: 'brebis',
   /** Q4 : régler le réveil d'Anatole sur l'heure du mot de la porte (défi « lire l'heure »). Sinon, Plume frappe au carreau. */
   reveilARegler: true,
@@ -39,7 +39,7 @@ const ouvert: Condition = { fait: 'tempete.passee' }
 export const LIEUX_MONTAGNE: Lieu[] = [
   // La forêt des Murmures : le sentier en lacets qui monte de la lisière à l'alpage.
   { id: 'foret.murmures', region: 'foret', tranche: A, sorties: [{ vers: 'foret.lisiere' }, { vers: 'montagne.alpage' }] },
-  // Un sentier de crête relie l'alpage et l'observatoire : on fait les deux dans l'ordre qu'on veut (proposé).
+  // Un sentier de crête relie l'alpage et l'observatoire : on fait les deux dans l'ordre qu'on veut (gardé par Jérémie, 22/12).
   { id: 'montagne.alpage', region: 'montagne', tranche: A, sorties: [{ vers: 'foret.murmures' }, { vers: 'montagne.observatoire' }] },
   // L'observatoire, sur la colline en face de la montagne : le chemin en escalier part de la halte.
   { id: 'montagne.observatoire', region: 'montagne', tranche: A, sorties: [{ vers: 'riviere.rive-est' }, { vers: 'montagne.alpage' }] },
@@ -506,7 +506,8 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     lieu: ['foret.murmures', 'montagne.alpage', 'montagne.observatoire'],
     fois: 'une',
     auto: true,
-    si: { tous: [{ joue: 'au-telescope' }, { joue: 'mot-de-gisele' }] },
+    // Jérémie (22/12) : le retour attend que la pomme de Lucie soit donnée à Chevrette.
+    si: { tous: [{ joue: 'au-telescope' }, { joue: 'mot-de-gisele' }, { non: { possede: 'pomme' } }] },
     pas: [
       { t: 'temps', montre: 'une luge attend au bord de la neige' },
       { t: 'dit', qui: 'plume', texte: 'Une luge ! On redescend au village ?', emotion: { nom: 'joie', force: 2 }, cle: 'MO28' },
@@ -515,6 +516,19 @@ export const MOMENTS_MONTAGNE: Moment[] = [
       { t: 'temps', si: { non: auSoir }, montre: 'Plume glisse en luge vers le village' },
       { t: 'dit', qui: 'plume', texte: 'Qui écrit ces lettres violettes ? Je vais trouver !', emotion: { nom: 'determination', force: 2, nuance: 'intriguée' }, cle: 'MO16' },
       { t: 'effets', effets: [{ aller: 'village.poste' }, { si: auSoir, alors: [{ dormir: true }] }, { evenement: 'la-haut.fini', public: true }] },
+    ],
+  },
+  // Les deux lettres sont remises mais la pomme est encore dans la sacoche : Plume le dit (guidage).
+  {
+    id: 'la-pomme-pas-oubliee',
+    tranche: A,
+    lieu: ['foret.murmures', 'montagne.alpage', 'montagne.observatoire'],
+    fois: 'une',
+    auto: true,
+    si: { tous: [{ joue: 'au-telescope' }, { joue: 'mot-de-gisele' }, { possede: 'pomme' }] },
+    pas: [
+      { t: 'dit', si: { lieu: 'montagne.alpage' }, qui: 'plume', texte: 'Attends ! J’ai encore la pomme de Lucie. Je la pose sur la pierre plate, pour Chevrette.', emotion: { nom: 'surprise', force: 1, nuance: 'se souvient' }, consigne: true, cle: 'MO16a' },
+      { t: 'dit', si: { non: { lieu: 'montagne.alpage' } }, qui: 'plume', texte: 'Attends ! J’ai encore la pomme de Lucie. Je retourne à l’alpage, pour Chevrette.', emotion: { nom: 'surprise', force: 1, nuance: 'se souvient' }, consigne: true, cle: 'MO16b' },
     ],
   },
   {

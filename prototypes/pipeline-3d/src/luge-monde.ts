@@ -104,7 +104,6 @@ export async function monterLuge(R: Rendu, res: Ressources, png: (c: string) => 
     const pts: Vector3[] = []
     for (let x = milieu(RUISSEAU) - 21; x <= milieu(RUISSEAU) + 21; x += 0.7) { const z = -(RUISSEAU + ruisseauX(x)); if (Math.abs(x) < 21) pts.push(new Vector3(x, hauteur(x, z) + 0.5, z)) }
     eaux.push(new Eau(pts, { largeur: 3.4, vitesse: 1.1, motif: 0.9, couleur: hexton('eau', 2) }))
-    for (let i = 3; i < pts.length - 4; i += 4) eaux.push(new Eau(pts.slice(i, i + 3).map((p) => p.clone().setY(p.y + 0.02)), { genre: 'ecume', largeur: 1.6, vitesse: 1.2, motif: 0.5 }))
   }
   for (const e of eaux) groupe.add(e.mesh)
 
