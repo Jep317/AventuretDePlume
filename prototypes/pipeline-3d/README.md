@@ -2919,6 +2919,9 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Pièges* : la voix Piper MLS invente du texte dès la deuxième phrase : une phrase par appel. Hugging Face sert les
   modèles par `cas-server.xethub.hf.co`, bloqué ici : `HF_HUB_DISABLE_XET=1`. Le module de filigrane de Chatterbox
   veut `setuptools<81`.
+- *Une réplique répétée dans le son lui-même* (théâtre, 22/12) : Chatterbox ajoute parfois un bout à la fin (« C’est pour moi »
+  une troisième fois, un marmonnement après un blanc). Comparer `entendu` au texte, et regarder s’il reste du son après
+  le dernier mot ; couper la fin avec ffmpeg (`atrim`, `afade`) et corriger `duree`, sans refabriquer la voix.
 - *Une voix plate* (Firmin, 22/12) : la cause est la référence, pas le réglage. Chatterbox recopie la mélodie de
   l'extrait ; monter `exaggeration` sur un extrait plat ne change presque rien. `references-vives.py` fabrique un extrait
   vivant (phrases exclamatives, mélodie élargie) : l'écart de mélodie passe de 2 à 4 ou 5 demi-tons.
@@ -3310,7 +3313,8 @@ quatre pancartes sur téléphone. La méthode : capturer tout de suite 640 × 36
 
 ### Le petit théâtre (jeu annexe 2, lot JA3, 22/12)
 
-Sur la place, quand la rue a eu ses cinq lettres, une estrade à rideau rouge est là. Hector a une scène mais pas
+Sur la place, entre l'auberge et la boulangerie, une maison est le théâtre du village. Quand la rue a eu ses cinq lettres,
+Hector attend devant sa porte ; si l'enfant dit oui, on entre dans la salle, et la pièce se joue dedans. Hector a une scène mais pas
 d'histoire : l'enfant lit et choisit quatre cartes (qui, où, quel problème, quelle fin : 11 cartes, 54 pièces), écrit les
 quatre mots qui manquent dans le texte, le relit, puis la troupe joue EXACTEMENT ce qui est écrit. L'affiche reste sur le
 rideau ; le cahier garde neuf pièces à revoir et la préférée (`trace('theatre').preferee`, pour le soir de la fête).
@@ -3329,8 +3333,12 @@ rideau ; le cahier garde neuf pièces à revoir et la préférée (`trace('theat
   une seule petite `Machine` (0 → 1) par accessoire.
 - *Le comique vient des caractères, pas des gestes* : tout est joué avec les gestes existants (Lucien somnole, Margot dit sa
   réplique deux fois, Hector ne se relève plus). Aucun geste nouveau.
-- *Un poteau au milieu de la vue* : on ne peut pas reculer devant l'estrade ; l'œil passe devant le poteau et l'angle
-  s'ouvre (`cam.ouvrir`, comme dans une pièce). « Passer ⏭ » est toujours là pendant la pièce.
+- *Une maison, pas une estrade* (22/12, demande de Jérémie : l'estrade prenait toute la place) : `place_theatre` (façade
+  mitoyenne des deux côtés, l'aile qui ferme l'angle prend les couleurs de la boulangerie) et `theatre_dedans` (la salle,
+  lieu `village.theatre`). Ce qui se voit de loin (masques, rideaux de l'entrée) est en relief, pas peint : peint, il
+  pixellise. Les cadres `affiche` et `affiche.2` reçoivent l'affiche de la dernière pièce. Avant de juger une façade, vérifier ce qui
+  la cache dans le plan large (un réverbère cachait la porte).
+- « Passer ⏭ » est toujours là pendant la pièce.
 - *Essayer* : `tournee.html#annexe=theatre&annexes=neuf`. Robot : `outils/jouer-theatre.cjs` (`--pixel7`, `--piece
   hector,foret,boite,dodo`, `--spectacle` : la représentation seule, une image par réplique, avec `SONDE=`). Sans carte
   graphique, il fige la 3D pendant qu'un panneau est ouvert : sinon chaque toucher attend une image.
@@ -3446,6 +3454,34 @@ l'autre (`objets-volants.ts`), les flèches de personne en personne. Propre à l
 gourmandises, les plats. Le plus cher : la mise en scène d'une petite pièce (pieds dans la marche, queue dans le four,
 doigts dans le comptoir). Méthode : poser d'abord les personnes, passer la sonde, et seulement ensuite placer les meubles
 autour d'elles.
+
+### Le jardin des mots, les rêves de Lucien, le bateau de papier (lot JA5, 22/12) : jeux annexes 6, 19 et 23
+
+Essais : `tournee.html#annexe=jardin | reves | bateau-papier` (`&annexes=neuf` : registre vide). Robot :
+`outils/jouer-jardin.cjs jardin|reves|bateau|recroiser` (`--pixel7`) ; au port et en mer : `outils/jouer-bateau.cjs --papier`.
+
+- **Une collection « mot → objet »** (`mots-objets.ts`) : treize mots des dictées, chacun en deux genres, le vrai et la
+  plante (`objetDuMot(mot, genre)`), et leurs images (`images`). Un test vérifie que chaque mot est dans les dictées et a sa
+  réplique au jardin et chez Lucien : un mot de plus se dit à un seul endroit, le test réclame le reste.
+- **Choisir par l'image, puis écrire** (`image-mot.ts`, trois jeux s'en servent) : trois images, « D'autres images »,
+  jamais le mot écrit ni dit avant que l'enfant ait choisi. Arrêter l'écriture ramène aux images.
+- **Recroiser un objet d'une page à l'autre** (`Passage`, `bateau-papier.ts`) : la page donne un chemin sur l'eau, un moment
+  où Plume est libre, et une ligne dans sa boucle. À marée basse (`fond`), il se pose sur le sable, et flotte quand l'eau
+  monte.
+- **Un toucher dans l'image qui ouvre un panneau** : au doigt, le « clic » qui suit le toucher tombe sur le panneau et choisit
+  une carte sans qu'on l'ait voulu. Attendre 350 ms avant de l'ouvrir. (Vu par le robot `--pixel7`, jamais à la souris.)
+- **Une vue large après une vue de près** : `voirTout` part de la caméra du moment. `revenirEnVue` attend donc que le recul
+  soit fini, même quand Plume est déjà à sa place (le Capitaine sortait de l'image après un « Une autre fois »).
+- **Deux rangs de plantes** : juger le jardin PLEIN et GRAND, pas vide. Il a fallu surélever le rang du fond (0,62), décaler
+  ses places entre celles de devant vues depuis l'œil, et regarder de plus haut quand on y va.
+- **Placer un lieu annexe sur la carte avant de le dessiner** (`src/ile-plan.ts`). Le jardin était « derrière la poste » avec
+  un ruisseau : Jérémie a cru à une deuxième poste, puis a vu que l'eau aurait traversé le village. Il est maintenant hors du
+  village, au bord du chemin du moulin, où le ruisseau rejoint la rivière ; une remise en planches, aucune maison.
+- **Lucie et Lucien habitent à dix mètres** : un fondu l'amène près de lui, un autre la ramène ; on ne la fait pas marcher.
+
+Bilan. Généralisé : la collection, le choix par l'image, `Passage`. Propre à la scène : le relief du jardin, le muret, la
+bulle. Le plus cher : les treize objets en deux genres et le relief du ruisseau. Les graines sont sans limite pendant
+l'essai (`graines()`, `jardin.ts`) ; dans le vrai jeu, une dictée gagnée en donnera.
 
 ### Les objets trouvés et la carte postale (lot JA4, 22/12) : jeux annexes 12 et 18, à la poste
 

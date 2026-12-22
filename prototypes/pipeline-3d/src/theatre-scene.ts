@@ -1,5 +1,5 @@
 // Le petit théâtre (jeu annexe 2), la représentation : la troupe joue la pièce de l'enfant avec les gestes que tout le monde
-// a déjà (vie.ts), chacun à sa façon (Lucien s'endort au milieu, Margot dit tout deux fois, Hector n'en finit pas de
+// a déjà (vie.ts), chacun à sa façon (Lucien s'endort au milieu, Margot exagère, Hector n'en finit pas de
 // saluer), pendant que les cartons bougent (theatre-objets.ts). La page prête les habitants (ils viennent de la rue : on ne
 // les fabrique pas deux fois), la voix, son horloge et sa caméra ; ici, rien ne connaît le moteur ni le registre.
 import { Group, Matrix4, Vector3, type Object3D, type WebGLRenderer } from 'three'
@@ -237,9 +237,7 @@ export class Theatre {
     if (p.probleme === 'boite') { M.cadeau.aller(1, 1.1); jouerSon('scintille') }
     await dire('plume', phrases[1])
     humeur(p.hero, p.hero === 'lucien' ? { endormi: 0.55 } : p.probleme === 'boite' ? { surpris: 0.7 } : { triste: 0.9 })
-    const plainte = T.PLAINTES[p.hero][p.probleme]
-    await parler(plainte)
-    if (p.hero === 'margot') { await attendre(0.35); await parler(plainte) }          // elle dit toujours sa réplique deux fois
+    await parler(T.PLAINTES[p.hero][p.probleme])
     endormir('lucien', true)
     await attendre(1.5)
 
@@ -290,7 +288,7 @@ export class Theatre {
       for (const r of T.FINALE.dodo) await dire(r.qui, r.texte)
       await attendre(0.8)
     } else {
-      for (const r of T.FINALE.voyage) { geste(r.qui, 'joie'); await dire(r.qui, r.texte); await attendre(0.3); geste(r.qui, 'joie'); await dire(r.qui, r.texte) }
+      for (const r of T.FINALE.voyage) { geste(r.qui, 'joie'); await dire(r.qui, r.texte) }
       geste('hector', 'saluer')
       await attendre(1.6)
     }

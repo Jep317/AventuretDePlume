@@ -146,7 +146,7 @@ export const DICTEES = MOTS_A_ECRIRE.flatMap((m) => [d('hector', `Écris : ${dit
 /** Plume raconte (l'enfant a déjà lu et écrit le texte : ce n'est plus un défi). */
 const TOUTES: Piece[] = HEROS.flatMap((h) => LIEUX.flatMap((o) => PROBLEMES.flatMap((p) => FINS.map((f) => ({ hero: h.id, ou: o.id, probleme: p.id, fin: f.id })))))
 export const NARRATION = [...new Set(TOUTES.flatMap((p) => phrases(p).map(nue)))].map((t) => d('plume', t, t.startsWith('Tout à coup') ? 'surprise' : 'calme', t.startsWith('Tout à coup') ? 3 : 2, 'conteuse'))
-/** Ce que dit le héros quand le problème arrive : absurde, et dit très sérieusement. Margot le dira deux fois. */
+/** Ce que dit le héros quand le problème arrive : absurde, et dit très sérieusement. Dit une seule fois (Jérémie, 22/12). */
 export const PLAINTES: Record<Hero, Record<Probleme, Replique>> = {
   hector: {
     cheval: d('hector', 'Mon cheval ! Il devait être là à trois heures !', 'inquietude', 2, 'tragédien'),

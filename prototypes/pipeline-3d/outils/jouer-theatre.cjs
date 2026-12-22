@@ -135,7 +135,10 @@ const FAUTE = 'zz'
     verif(Math.abs(vue.x) < 1, 'Plume n’est pas dans la salle')
   }
   await dit('Tu peux te relever'); await capture('trop-saluer')
-  await p.waitForSelector('.annexe.gagne'); await p.waitForTimeout(700); await capture('timbre'); await p.click('.annexe .vert')
+  await p.waitForSelector('.annexe.gagne')
+  const joue = (await etat()).journal, dites = joue.slice(joue.findLastIndex((l) => l.includes('on joue : '))).filter((l) => / : [A-ZÉ]/.test(l))
+  verif(dites.length > 6 && new Set(dites).size === dites.length, 'une réplique est dite deux fois : ' + dites.join(' / '))
+  await p.waitForTimeout(700); await capture('timbre'); await p.click('.annexe .vert')
   e = await pret()
   verif(e.annexes.timbres.join() === 'theatre' && e.annexes.traces.theatre.pieces.length === 1 && !e.annexes.traces.theatre.brouillon.length, 'registre : ' + JSON.stringify(e.annexes))
   verif(e.joues.join() === joues, 'le jeu annexe a fait avancer l’histoire')

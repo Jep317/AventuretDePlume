@@ -2,7 +2,8 @@
 // panneau, dire une mauvaise heure (l'aide : on reste à l'horloge), tourner la grande aiguille jusqu'à 4 h, la mer
 // monte, choisir qui conduit (bouton, ou toucher la loutre), larguer l'amarre, la traversée, la crique, le sentier.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-bateau.cjs [dossier] [--conduit perle|ondine]
-//         [--taille 915x412] [--doigt]   (page construite par PAGE=bateau npx vite build)
+//         [--taille 915x412] [--doigt] [--papier]   (--papier : le bateau de papier du ruisseau, jeu annexe 23, déjà lancé ;
+//         Plume le retrouve au port, posé sur le sable, puis en mer)   (page construite par PAGE=bateau npx vite build)
 const { chromium } = require('playwright')
 const path = require('path')
 const fs = require('fs')
@@ -22,6 +23,8 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   p.on('pageerror', (e) => erreurs.push(e.message))
   p.on('console', (m) => { if ((m.type() === 'warning' || m.type() === 'error') && !m.text().includes('GL Driver')) erreurs.push(m.text()) })
   await require('./heros.cjs').choisir(p)
+  const papier = args.includes('--papier') ? require('./bateau-papier.cjs') : null
+  await papier?.lancer(p)
   await p.goto(require('./heros.cjs').adresse('bateau', path.join(__dirname, '../dist-bateau/bateau.html')) + '#vite=' + opt('--vite', '3') + '&muet', { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
   await p.waitForFunction(() => window.bateau, null, { timeout: 180000 })
   const etat = () => p.evaluate(() => window.bateau.etat())
@@ -53,6 +56,7 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   // E1 : le ponton à marée basse
   let e = await attendre('le ponton', (x) => x.pret)
   if (!e.bateauPose) throw new Error('le matin, le bateau devrait être posé sur le sable')
+  if (papier) { await papier.revu(p, 'port'); await p.waitForTimeout(500) }
   await photo('ponton-maree-basse')
   // Les farces du ponton (lot F4) : chacune touchée dans l'écran, rien d'utile ne bouge, puis le jeu continue.
   console.log(await toucherLesFarces(p, 'bateau', { mobile: doigt, capture: photo, minimum: 2, lieu: 'ponton' }))
@@ -107,6 +111,7 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   await toucher('jouer:larguer-l-amarre')
   await p.waitForTimeout(2500)
   await photo('traversee')
+  await papier?.revu(p, 'mer')
   e = await attendre('la crique', (x) => x.ici === 'foret.plage-est' && x.noir < 0.05)
   await p.waitForTimeout(1000)
   await photo('crique-le-bateau-arrive')

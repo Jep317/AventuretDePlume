@@ -112,7 +112,7 @@ let rater          // ce que la page montrait quand ça a raté
   }
 
   // Un registre préparé (un goûter déjà servi, 6 gemmes) ; rien n'est proposé de soi-même.
-  if (partie === 'offrir' || partie === 'acheter') await p.addInitScript((panier) => { if (!/^(file|http)/.test(location.protocol)) return; const k = 'plume.aventure.annexes.essai'; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ version: 1, reussis: { boulangerie: 1 }, timbres: ['boulangerie'], traces: { boulangerie: { panier, offerts: {}, trouves: [] } }, gemmes: 6, vus: ['album', 'propose.boulangerie', 'propose.mot-doux', 'propose.ardoise'] })) }, partie === 'offrir' ? ['chou', 'tarte', 'sable'] : [])
+  if (partie === 'offrir' || partie === 'acheter') await p.addInitScript((panier) => { if (!/^(file|http)/.test(location.protocol)) return; const k = 'plume.aventure.annexes.essai'; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ version: 1, reussis: { boulangerie: 1 }, timbres: ['boulangerie'], traces: { boulangerie: { panier, offerts: {}, trouves: [] } }, gemmes: 6, vus: ['album', 'propose.boulangerie', 'propose.mot-doux', 'propose.ardoise', 'propose.reves', 'propose.jardin'] })) }, partie === 'offrir' ? ['chou', 'tarte', 'sable'] : [])
 
   if (partie === 'offrir') {
     await p.goto(adresse('mot-doux'))
@@ -121,7 +121,7 @@ let rater          // ce que la page montrait quand ça a raté
     await p.click('#panier'); await p.waitForSelector('.annexe.carnet'); await capture('carnet'); await p.click('.annexe-sortie')
     await toucher('annexe:offrir:milo'); await p.waitForSelector('[data-choix="chou"]'); await capture('a-milo'); await choix('chou')
     await dit('une moustache'); await capture('milo-content'); await dit('sur ma tête')
-    await toucher('annexe:offrir:lucie'); await p.waitForSelector('[data-choix="non"]'); await capture('a-lucie'); await choix('non'); await pret()
+    await toucher('annexe:reves'); await p.waitForSelector('[data-choix="autre"]'); await p.waitForSelector('[data-choix="non"]'); await capture('a-lucie'); await choix('non'); await pret()
     await toucher('annexe:mot-doux'); await p.waitForSelector('[data-choix="autre"]'); await choix('sable'); await dit('la partager avec Milo')
     if (await p.locator('#large').isVisible()) await p.click('#large')
     await toucher('village.place'); await p.waitForFunction(() => window.tournee.etat().lieu === 'village.place')
