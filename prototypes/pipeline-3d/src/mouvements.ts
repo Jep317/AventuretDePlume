@@ -4,6 +4,7 @@
 import { Color, Mesh, MeshStandardMaterial, PerspectiveCamera, CircleGeometry, Vector3 } from 'three'
 import { avance, enRoute, type Trajet } from './envolee'
 import { jalonner } from './navigation'
+import { NOM_HEROS } from './heros'
 import type { Personnage } from './personnage'
 import { rochers, semer, touffes } from './relief'
 import { octets, rendu } from './rendu'
@@ -52,7 +53,7 @@ function bouton(texte: () => string, appuye: () => boolean, clic: () => void): v
 }
 bouton(() => 'Avant', () => !apres, () => { apres = false })
 bouton(() => 'Après', () => apres, () => { apres = true })
-bouton(() => (vole ? 'Plume vole' : 'Plume sautille'), () => vole, () => { vole = !vole })
+bouton(() => `${NOM_HEROS} vole`, () => vole, () => { vole = !vole })
 bouton(() => 'Au ralenti', () => lent, () => { lent = !lent })
 
 // ─── Les promenades ───
