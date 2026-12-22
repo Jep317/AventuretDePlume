@@ -25,7 +25,7 @@ fs.mkdirSync(captures, { recursive: true })
   const fautes = []
   p.on('pageerror', (e) => fautes.push(e.message))
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
-  await p.goto((heros ? adresse('train') : 'file://' + page) + `#muet${args.includes('--lent') ? '' : '&vite'}${args.includes('--ouvertes') ? '&ouvertes=' + val('--ouvertes') : ''}${args.includes('--pont') ? '&pont=' + val('--pont') : ''}`, { timeout: 120000 })
+  await p.goto(adresse('train', page) + `#muet${args.includes('--lent') ? '' : '&vite'}${args.includes('--ouvertes') ? '&ouvertes=' + val('--ouvertes') : ''}${args.includes('--pont') ? '&pont=' + val('--pont') : ''}`, { timeout: 120000 })
   try {
     await jouerLeTrain(p, p, trajet, { doigt, captures, erreur: true })
     await p.waitForSelector('#fin:not([hidden])', { timeout: 60000 })

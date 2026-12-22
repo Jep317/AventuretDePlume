@@ -21,6 +21,8 @@ const TYPES = {
 // Ce qu'un hébergeur compresse de lui-même : les textes. Un .glb ou une image partent tels quels.
 const COMPRESSES = new Set(['.html', '.js', '.css', '.json', '.svg', '.webmanifest', '.wasm'])
 
+const LIEN = path.resolve(__dirname, '../apercus/prologue')
+
 /** Sert `racine`. `debit` : mégabits par seconde (0 : sans limite). `cache` : false pour que rien ne soit gardé. */
 function servir(racine, { debit = 0, cache = true } = {}) {
   racine = path.resolve(racine)
@@ -42,8 +44,12 @@ function servir(racine, { debit = 0, cache = true } = {}) {
   }
   const gz = new Map()   // chemin → { mtime, corps } : on ne compresse qu'une fois
   const repondre = (ailleurs) => (q, r) => {
-    const f = path.join(racine, decodeURIComponent(new URL(q.url, 'http://x').pathname))
-    if (!f.startsWith(racine) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end() }
+    const chemin = decodeURIComponent(new URL(q.url, 'http://x').pathname)
+    let f = path.join(racine, chemin)
+    // Une page construite seule (dist-…) n'a pas le vestiaire à côté d'elle : on le prend dans le lien.
+    if (chemin.startsWith('/vestiaire/') && !fs.existsSync(f) && fs.existsSync(path.join(LIEN, chemin))) { f = path.join(LIEN, chemin); if (!f.startsWith(LIEN)) f = racine }
+    else if (!f.startsWith(racine)) f = racine
+    if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end() }
     const st = fs.statSync(f)
     const ext = path.extname(f)
     if (!ailleurs && !COMPRESSES.has(ext)) {
@@ -73,6 +79,7 @@ function servir(racine, { debit = 0, cache = true } = {}) {
   const fichiers = http.createServer(repondre(true)).listen(0).unref()   // il ne tient pas le robot en vie : c'est l'autre qui le fait
   const serveur = http.createServer(repondre(false)).listen(0)
   serveur.on('close', () => fichiers.close())
+  serveur.unref(); fichiers.unref()   // un robot qui a fini s'arrête, même s'il oublie de fermer
   return { serveur, base: `http://127.0.0.1:${serveur.address().port}/`, compte, fermer: () => serveur.close() }
 }
 

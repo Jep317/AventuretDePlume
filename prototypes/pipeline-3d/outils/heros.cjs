@@ -1,7 +1,7 @@
 // Jouer un robot avec une mascotte, comme si l'enfant l'avait choisie au vestiaire du jeu : HEROS=pistache [TENUE=beanie:rouge,boots:jaune]
 // devant n'importe quel robot. Sans HEROS, rien ne change.
 //   await choisir(page ou contexte)   écrit la sauvegarde du jeu (compagnon, tenue) avant que la page s'ouvre
-//   adresse('pont', fichier)          la page du lien ★ servie à côté des modèles des mascottes, au lieu du fichier construit
+//   adresse('pont', fichier)          la page construite, servie ; avec HEROS, celle du lien ★, à côté des modèles des mascottes
 const path = require('node:path')
 const COMPAGNONS = { plume: 'owl', pistache: 'dragon', boulon: 'robot', gribouille: 'dino', roussette: 'fox', rubis: 'robin', caramel: 'rabbit', paillette: 'unicorn' }
 const heros = process.env.HEROS
@@ -20,9 +20,8 @@ async function choisir(p) {
 const cle = (base) => base + (heros && heros !== 'plume' ? '.' + heros : '')
 let serveur = null
 function adresse(page, fichier) {
-  if (!heros) return 'file://' + path.resolve(fichier)
-  serveur ??= require('./serveur.cjs').servir(path.resolve(__dirname, '../apercus/prologue'))
-  serveur.serveur.unref()
-  return serveur.base + page + '.html'
+  // Servie comme sur le lien : depuis un fichier (file://), la page ne peut pas lire le vestiaire (la casquette).
+  serveur ??= require('./serveur.cjs').servir(heros ? path.resolve(__dirname, '../apercus/prologue') : path.dirname(path.resolve(fichier)))
+  return serveur.base + (heros ? page + '.html' : path.basename(fichier))
 }
 module.exports = { choisir, adresse, cle, heros, COMPAGNONS }
