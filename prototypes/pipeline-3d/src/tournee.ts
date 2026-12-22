@@ -176,6 +176,10 @@ function gensDe(T: Tableau): Map<string, Gens> {
   for (const [id, b] of T.persos) {
     if (id === 'plume') continue
     g.set(id, { b, vie: new Vivant(b, { graine: graine++, repertoire: id === 'barnabe' || id === 'capitaine' ? [{ nom: 'hausser', poids: 0.4 }, { nom: 'etirer', poids: 0.35 }] : REPERTOIRES[id], calme: id === 'milo' ? 4 : 9 }) })
+    // Les habitants d'un lieu voisin, vus de loin, ne vivent pas (seul le lieu où l'on est s'anime) : leur queue est
+    // rangée une fois, à leur place (sonde des traversées, 22/12 : Mila et Lucien entraient dans leur maison).
+    b.racine.updateMatrixWorld(true)
+    b.pendre()
   }
   return g
 }

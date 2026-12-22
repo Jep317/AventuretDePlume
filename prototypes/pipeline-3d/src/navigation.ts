@@ -108,8 +108,21 @@ export function contourner(points: Vector3[], solides: { mesh: Object3D; morceau
     }
   }
   const l = new Vector3()
+  // Un point à l'intérieur d'une empreinte gonflée (de combien il y entre : 0 s'il est libre).
+  const dedans = (p: Vector3): number => {
+    let pire = 0
+    for (const E of emp) {
+      l.copy(p).setY(0.4).applyMatrix4(E.inv)
+      const b = E.box
+      const m = Math.min(l.x - (b.min.x - E.r), b.max.x + E.r - l.x, l.z - (b.min.z - E.r), b.max.z + E.r - l.z)
+      if (m > pire) pire = m
+    }
+    return pire
+  }
   for (let i = 1; i < fin.length - 1; i++) {
     const p = fin[i]
+    const avant = p.clone(), gene = dedans(p)
+    if (!gene) continue
     for (let tour = 0; tour < 4; tour++) {
       let bouge = false
       for (const E of emp) {
@@ -127,6 +140,9 @@ export function contourner(points: Vector3[], solides: { mesh: Object3D; morceau
       }
       if (!bouge) break
     }
+    // Un passage plus étroit que le personnage (une porte entre deux montants) : pousser hors d'un côté jette dans
+    // l'autre. On ne garde le point déplacé que s'il gêne moins, et sans l'écarter de plus de 40 cm du chemin tracé.
+    if (dedans(p) >= gene || p.distanceTo(avant) > 0.4) p.copy(avant)
   }
   // Rejalonner au pas d'origine, en gardant le départ et le but.
   return jalonner(rejalonner(fin, pas), pas)
