@@ -1087,7 +1087,7 @@ trouvés. Looks proposés, à valider par Jérémie. Aucun fichier commun touch�
 Le lieu `riviere.hutte` (solution B du pont, tableau T3 et réconciliation à venir au lot PF), en décor seulement : page
 `hutte.html` (`src/hutte.ts`), `scene/hutte.json` (la souche et le vieux plan), `scene/hutte.decor.json`, `scene/hutte.lieu.json`
 (sortie vers la rive ouest par le chemin de la berge). Repère et mesures communes : `atelier/objets/_hutte.py` (la rivière vient
-du fond -z, rive ouest à gauche où l'on joue, barrage en z = -2,6, lac des castors derrière, passerelle en z = 2,5).
+du fond -z, rive ouest à gauche où l'on joue, barrage en z = -2,6, lac des castors derrière, passerelle en z = 2,5 ; depuis le 22/12 elle est posée SUR le barrage, voir la fin du carnet).
 
 - **Barrage à états** (ceux des fiches : ouvert, cran-1, cran-2, ferme, avec-passe) : seuil de pierres et pieux
   (`hutte_barrage`), trois crans de fagots de saule (`hutte_cran`), leur bout gauche à part (`hutte_cran_bout`) que la passe
@@ -3278,3 +3278,24 @@ Critique du jeu : les grottes, le bateau des loutres et les deux lettres de la r
   milieu de la chose, selon le sens de poussée) ; s'il change de sens, il fait d'abord le tour.
 - **Un vol stationnaire se place à l'air libre** : Margot planait sous le toit de l'abri de la halte, la tête dans le nid.
 - Propre à la scène : le passage devant le tas (`DEVANT_LE_TAS`, pont.ts).
+
+### Le barrage se fait avec les poutres de la dispute, et l'on passe dessus (22/12, trois retours de Jérémie)
+
+Voie B (`src/pont.ts`, `src/barrage-plan.ts`). Les poutres que Firmin et Augustin se disputaient partent par l'eau
+(`emporterLesPoutres`) : Brindille prend celle d'Augustin, Copeau celle de Firmin, la berge reste vide derrière eux. Au
+barrage, les deux remontent la grosse poutre (`remonter`), puis hissent en trois coups deux moitiés de chemin sur les
+pieux (`poserChemin`, objets `barrage_chemin` et `barrage_chemin_moitie`). La passerelle magique en aval n'existe plus ;
+l'identifiant `passerelle` (moteur, parties gardées, nuit) et les répliques n'ont pas changé.
+
+- **Après une voie finie, la page doit savoir de quel côté est Plume.** Le moteur la met rive est, donc « aller rive est »
+  n'est plus proposé : la page concluait que le passage était fermé et la ramenait au pont, côté départ, puis lui faisait
+  traverser le trou. `parChezLesCastors()` et `pontPraticable()` (pont.ts) tranchent ; le robot échoue si Plume est un
+  instant au-dessus du trou (`jamaisSurLeTrou`), et `--voie BE` continue vers la rive est puis revient.
+- **Reconnaître une matière molle à côté d'une pierre** : ni la couleur ni une bosse ne suffisent. Ce qui fait la boue :
+  un contour irrégulier qui s'étale, plusieurs bosses inégales, des coulures d'un seul côté (tout autour, elles font des
+  pattes de tortue), un support qui n'est pas du caillou (une feuille de nénuphar), une traînée brune dans l'eau, et le
+  LUISANT : `o.info['luisant'] = 0.24` dans la description d'atelier donne la rugosité du matériau (src/rendu.ts), commun
+  à tous les objets.
+- **Une longue poutre dans une rivière étroite** (5,7 m) : on la remonte dans le sens de la longueur, par le couloir
+  entre les rochers (`COULOIR`), et on ne la tourne qu'à l'arrivée, de biais. Deux poutres : l'une part, l'autre tourne.
+- **Un joint entre deux poutres** laisse passer le rayon qui cherche le sol : viser le plein du bois (`surLesPoutres`).

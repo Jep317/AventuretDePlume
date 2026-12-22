@@ -120,7 +120,7 @@ const VUES: Record<string, [number[], string, number?]> = {
   fagots: [[-3.75, 1.0, 1.75, -4.45, 0.25, 0.1], 'Le tas de six fagots : seule l\'étiquette dit leur bois', 45],
   plan: [[-4.55, 1.25, -0.55, -5.05, 0.42, -1.45], 'La souche où l\'on déroule le vieux plan du moulin', 45],
   hutte: [[0.6, 1.4, -1.6, 3.4, 0.1, -6.9], 'La hutte des castors, au milieu de leur lac', 50],
-  passerelle: [[-4.2, 1.6, 7.6, 0.2, -0.3, 3.2], 'La passerelle des castors, un peu en aval', 50],
+  passerelle: [[-4.9, 2.7, 3.6, -0.6, -0.3, -1.7], 'Le chemin de poutres, sur le barrage', 50],
   loin: [[-1.2, 2.2, 1.0, 3.0, 1.6, -30], 'En amont : le lac, la cascade, les collines, la montagne au loin', 55],
 }
 function cadrer(nom: string): void {

@@ -1275,7 +1275,7 @@ async function solutionB(): Promise<void> {
   await attendreToucher([{ vers: 'passerelle', objets: ['passerelle'] }])
   await sautiller(plume, SUR_LE_BARRAGE.map(([x, z]) => auSol(x, z)), 0.35)
   void voir('h-traverse', 1.8)
-  await sautiller(plume, [surLesPoutres(-2.75), surLesPoutres(3.4), auSol(...HUTTE_EST)], 0.35)
+  await sautiller(plume, [surLesPoutres(-2.75), surLesPoutres(3.4), auSol(3.72, -2.57), auSol(...HUTTE_EST)], 0.35)
   void gens.get('plume')!.vie.jouer('joie')
   // Le moteur : la rive est, par la passerelle (la sortie de la rive ouest « par le pont », franchissable).
   passer('riviere.rive-ouest')
@@ -2265,7 +2265,7 @@ async function emporterLesPoutres(): Promise<void> {
   const aides = [['brindille', 'augustin'], ['copeau', 'firmin']] as const
   aides.forEach(([c], k) => amener(c, 'riviere.rive-ouest', new Vector3(-0.6, EAU, 6.4 + k), Math.PI, true))
   await Promise.all([firminALEau(), ...aides.map(([c, p]) => { const b = bout(p, 'bout.bas'); return nager(B(c), new Vector3(b.x + 0.55, EAU, b.z), 2.2) })])
-  void nager(firmin, new Vector3(-0.2, EAU, 0.6), 4.0)
+  void nager(firmin, new Vector3(-0.25, EAU, 0.5), 4.0)
   tourner(augustin, new Vector3(-2, 0, 3))
   humeurs.set('augustin', { triste: 0.6 })
   monde.emportees = true
@@ -2277,7 +2277,7 @@ async function emporterLesPoutres(): Promise<void> {
     const axe = bas.clone().sub(haut).normalize(), droit = new Quaternion()
     // à plat sur l'eau, d'abord en travers, puis le long du courant
     const plat = new Quaternion().setFromUnitVectors(axe, new Vector3(1, 0, 0)), long = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2).multiply(plat)
-    const c0 = o.position.clone().add(milieu), c1 = new Vector3(-2.15, EAU + 0.03, c0.z), c2 = new Vector3(k ? 0.55 : -0.5, EAU + 0.03, 1.5 + k * 0.5)
+    const c0 = o.position.clone().add(milieu), c1 = new Vector3(-2.15, EAU + 0.03, c0.z), c2 = new Vector3(k ? -0.6 : 0.55, EAU + 0.03, 1.9 + k * 0.6)
     await attendre(k * 0.5)
     void gens.get(c)!.vie.jouer('repecher')
     // Elle glisse le long de la berge (le bas d'abord), puis se couche sur l'eau.
@@ -2293,7 +2293,8 @@ async function emporterLesPoutres(): Promise<void> {
     lacets.set(b, Math.PI)
     await pendant(3.0, (u) => {
       const v = lisse(u), q = plat.clone().slerp(long, Math.min(1, v * 1.4))
-      pose(de.clone().lerp(c2, v), q)
+      // la première part vers le milieu ; la seconde tourne d'abord sur place, puis la suit
+      pose(de.clone().lerp(c2, k ? v * v * v : v), q)
       // derrière elle, à l'arrière (en aval)
       b.racine.position.lerpVectors(p0, new Vector3(c2.x, EAU, c2.z + demi + 0.35), Math.min(1, v * 1.4))
       if (v > 0.71) b.racine.position.z = o.position.clone().add(milieu.clone().applyQuaternion(q)).z + demi + 0.35
