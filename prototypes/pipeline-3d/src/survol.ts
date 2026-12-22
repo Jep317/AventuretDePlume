@@ -168,7 +168,9 @@ const noms: Nom[] = Object.entries(LIEUX).map(([id, l]) => {
   const v = DANS_DECOR[id], d = v && parId(v[0])
   return nom(l.nom, l.en, d ? surIle(d, v[1]) : l.en, d?.id, l.genre === 'plus-tard', DETAIL.has(id) ? 2 : l.genre === 'plus-tard' ? 1.5 : 1)
 })
-for (const d of DECORS) if (d.attendu) noms.push(nom(d.nom, d.en, d.en, d.id, true, 2))
+// Un décor du jeu que le plan de l'île ne connaît pas encore : son nom quand même.
+const connus = new Set(Object.values(DANS_DECOR).map(([d]) => d))
+for (const d of DECORS) if (!connus.has(d.id)) noms.push(nom(d.nom, d.en, d.en, d.id, !!d.attendu, 2))
 noms.sort((a, b) => a.rang - b.rang)
 const reperes = { montre: document.createElement('div'), vrai: document.createElement('div') }
 for (const [k, e] of Object.entries(reperes)) { e.className = `repere ${k}`; e.hidden = true; zoneNoms.append(e) }
