@@ -35,6 +35,7 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   await require('./sonde.cjs')(p, 'nuit')
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))
+  require('./serveur.cjs').surveiller(p, erreurs)
   p.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('GL Driver') && !m.text().includes('404')) erreurs.push(m.text()) })
   const MATIN = args.includes('--matin')
   await p.goto(`http://localhost:${port}/nuit.html#muet&vite&voie=${voie}${MATIN ? '&matin' : ''}`)
