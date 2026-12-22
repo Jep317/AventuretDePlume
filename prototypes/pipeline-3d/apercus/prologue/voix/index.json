@@ -8447,5 +8447,187 @@
    "force": 1,
    "nuance": "puis émerveillée"
   }
+ },
+ "7ea4ad75": {
+  "qui": "barnabe",
+  "texte": "La tempête va faire des dégâts, cette nuit. Toute seule, tu ne peux pas tout protéger.",
+  "fichier": "7ea4ad75.mp3",
+  "sim": 1.0,
+  "entendu": "La tempête va faire des dégâts cette nuit, toute seule, tu ne peux pas tout protéger.",
+  "duree": 5.16,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  }
+ },
+ "1c44ed18": {
+  "qui": "barnabe",
+  "texte": "Alors on forme une équipe ! Chacun part protéger un lieu.",
+  "fichier": "1c44ed18.mp3",
+  "sim": 1.0,
+  "entendu": "Alors, on forme une équipe. Chacun part protéger un lieu.",
+  "duree": 4.68,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "09049b3c": {
+  "qui": "barnabe",
+  "texte": "Choisis bien, Plume. Lis ce qu’il faut à chaque lieu, et ce que chacun sait faire. Sinon, le lieu sera abîmé.",
+  "fichier": "09049b3c.mp3",
+  "sim": 0.95,
+  "entendu": "Choisis bien, plume. Lise ce qu'il faut à chaque lieu et ce que chacun sait faire, sinon le lieu sera abîmé.",
+  "duree": 7.4,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  }
+ },
+ "637cebce": {
+  "qui": "barnabe",
+  "texte": "L’équipe est prête ! À toi de partir, Plume. Margot te dira où on a besoin de toi.",
+  "fichier": "637cebce.mp3",
+  "sim": 1.0,
+  "entendu": "L'équipe est prête. À toi de partir, Plume.  Margot te dira où on a besoin de toi.",
+  "duree": 5.52,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "0f8556b1": {
+  "qui": "augustin",
+  "texte": "Un, deux, trois, quatre… Lino ! Où est Lino ?",
+  "fichier": "0f8556b1.mp3",
+  "sim": 0.5,
+  "entendu": "1, 2, 3, 4, lino, où est lino ?",
+  "duree": 2.92,
+  "exag": 0.61,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "compte ses enfants sur ses doigts"
+  }
+ },
+ "8c05717e": {
+  "qui": "plume",
+  "texte": "Vole, petite hirondelle ! Ramène Margot !",
+  "fichier": "8c05717e.mp3",
+  "sim": 0.6,
+  "entendu": "Vole petit Tyrandele, ramène Margot.",
+  "duree": 3.72,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "9d3416a9": {
+  "qui": "plume",
+  "texte": "Qu’est-ce qui est tombé ?",
+  "fichier": "9d3416a9.mp3",
+  "sim": 1.0,
+  "entendu": "Qu'est-ce qui est tombé ?",
+  "duree": 1.32,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "59a3adc8": {
+  "qui": "plume",
+  "texte": "Où habite Gisèle ?",
+  "fichier": "59a3adc8.mp3",
+  "sim": 1.0,
+  "entendu": "Où habite Gisèle ?",
+  "duree": 1.68,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "4cbded6f": {
+  "qui": "margot",
+  "texte": "En avant ! En avant !",
+  "fichier": "4cbded6f.mp3",
+  "sim": 1.0,
+  "entendu": "En avant, en avant.",
+  "duree": 1.68,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  }
+ },
+ "c81263cd": {
+  "qui": "plume",
+  "texte": "Hector est dans la forêt.",
+  "fichier": "c81263cd.mp3",
+  "sim": 1.0,
+  "entendu": "Hector est dans la forêt.",
+  "duree": 1.4,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "461d990c": {
+  "qui": "plume",
+  "texte": "Margot est dans la forêt.",
+  "fichier": "461d990c.mp3",
+  "sim": 0.8,
+  "entendu": "Margot et dans la forêt",
+  "duree": 1.8,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "175ceca5": {
+  "qui": "plume",
+  "texte": "Mmh… J’ai des miettes plein les plumes !",
+  "fichier": "175ceca5.mp3",
+  "sim": 0.88,
+  "entendu": "Mimaa, j'ai des miettes plein les plumes.",
+  "duree": 3.88,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "f02b4758": {
+  "qui": "augustin",
+  "texte": "Un, deux, trois… Tirez !",
+  "fichier": "f02b4758.mp3",
+  "sim": 0.0,
+  "entendu": "1, 2, 3, tirer.",
+  "duree": 2.32,
+  "exag": 0.66,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "determination",
+   "force": 3
+  }
  }
 }
