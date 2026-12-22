@@ -9,6 +9,7 @@ import { Btn, GemCounter, Overlay, PlumeSays, RepeatBtn, FullscreenBtn } from '.
 import { CheckIcon, ChestIcon, CrossIcon, GemIcon, HomeIcon, LockIcon } from '../components/Icons'
 import { ItemThumb, Plume, type Mood } from '../components/Plume'
 import { buyCompanion, buyCompanionColor, buyItem, chooseCompanion, chooseCompanionColor, priceOf, takeOff, useSave, wear } from '../state/store'
+import { receiveAdventureGifts } from '../state/adventureGifts'
 import { announceBadges } from '../state/announce'
 import { ChestModal } from './ChestModal'
 
@@ -43,6 +44,7 @@ export function CollectionScreen({ go }: { go: Go }) {
   const [confirm, setConfirm] = useState<string | null>(null)
 
   useEffect(() => {
+    receiveAdventureGifts()
     setText(say('collectionIntro'))
   }, [])
 
@@ -181,7 +183,7 @@ export function CollectionScreen({ go }: { go: Go }) {
   const sel = ITEMS.find((i) => i.id === selected)
   const selItem = sel && hasItem(sel) && sel.slot === slot ? sel : undefined
   // Les objets réservés à un autre compagnon ne sont pas montrés.
-  const items = ITEMS.filter((i) => i.slot === slot && fits(i, companion))
+  const items = ITEMS.filter((i) => i.slot === slot && fits(i, companion) && (!i.gift || hasItem(i)))
 
   return (
     <main className="screen collection-screen">

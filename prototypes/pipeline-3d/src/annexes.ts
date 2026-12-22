@@ -175,6 +175,8 @@ export class Annexes {
 
   vu(quoi: string): boolean { return this.lire().vus.includes(quoi) }
   voir(quoi: string): void { this.changer((r) => { if (!r.vus.includes(quoi)) r.vus.push(quoi) }) }
+  /** Oublie tout ce qui a été vu et commence par `debut` (une nouvelle partie : src/fin-journee.ts). */
+  oublier(debut: string): void { this.changer((r) => { r.vus = r.vus.filter((v) => !v.startsWith(debut)) }) }
 }
 function verifier(n: number): number {
   if (!entier(n)) throw new Error(`Un nombre de gemmes est un entier positif (${n})`)

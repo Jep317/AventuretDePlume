@@ -33,6 +33,7 @@ import { ChoixDePres } from './choix-de-pres'
 import { DonnerGlisser, T as TEMPS } from './donner'
 import { plaque } from './etiquette'
 import { octets, rendu } from './rendu'
+import { avantLaCasquette } from './vestiaire'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
 import { montrerVers, Sautiller, tourner, Vivant, vivre } from './vie'
@@ -75,6 +76,7 @@ for (const [nom, url] of [['Andika', andika], ['Playwrite FR Trad', attachee]]) 
 // ─── Le décor, les personnages, les gestes ───────────────────────────────────
 const canvas = $<HTMLCanvasElement>('#vue')
 const R = rendu(canvas)
+avantLaCasquette()                               // Plume ne la reçoit qu'au soir de la tournée
 const T = await Tableau.monter(DEF, res)
 const decors = placerDecor(T, DECOR)
 // Les farces de la poste (lot F1, src/farces.ts) : le coucou, le globe, les bottes… pour le plaisir, seulement quand rien

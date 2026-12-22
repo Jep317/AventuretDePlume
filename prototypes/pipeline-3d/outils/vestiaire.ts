@@ -25,8 +25,10 @@ mkdirSync(but, { recursive: true })
 const index: Record<string, unknown> = {}
 let poids = 0
 const ecrire = (nom: string, b: Uint8Array | string) => { writeFileSync(but + nom, b); poids += b.length }
-for (const f of readdirSync(src).filter((x) => x.endsWith('.json')).sort()) {
-  const fiche = JSON.parse(readFileSync(src + f, 'utf8')) as FichePiece
+// La casquette de Barnabé est une pièce de l'histoire (modele/plume/casquette, une seule couleur) ET un cadeau du vestiaire.
+const PIECES = [...readdirSync(src).filter((x) => x.endsWith('.json')).sort().map((f) => ({ f, src, couleurs: undefined as string[] | undefined })), ...(perso === 'plume' ? [{ f: 'casquette.json', src: racine('modele/plume/'), couleurs: ['marine'] }] : [])]
+for (const { f, src, couleurs } of PIECES) {
+  const fiche = { ...(JSON.parse(readFileSync(src + f, 'utf8')) as FichePiece), ...(couleurs && { couleurs }) }
   const item = ITEMS.find((i) => i.id === fiche.id)
   if (!item) { erreurs.push(`« ${fiche.id} » n'est pas un objet du jeu`); continue }
   if (item.slot !== PLACE[fiche.emplacement]) erreurs.push(`« ${fiche.id} » : emplacement ${fiche.emplacement}, dans le jeu ${item.slot}`)

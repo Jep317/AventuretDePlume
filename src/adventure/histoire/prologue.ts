@@ -444,13 +444,27 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     pas: [
       { t: 'temps', montre: 'la première gazette de Margot est affichée ; Plume s’approche, la regarde' },
       { t: 'defi', defi: 'gazette-1' },
+      { t: 'dit', qui: 'plume', texte: 'Qu’est-ce qui est tombé ?', emotion: { nom: 'curiosite', force: 2 }, consigne: true, cle: 'GZ1' },
+      {
+        t: 'geste',
+        geste: 'toucher',
+        sur: 'panneau-d-affichage',
+        defi: 'gazette-1',
+        issues: [
+          { id: 'pont', montre: 'le dessin du pont tombé' },
+          { id: 'phare', aide: true, montre: 'Plume regarde encore la gazette' },
+          { id: 'poste', aide: true, montre: 'Plume regarde encore la gazette' },
+        ],
+      },
+      { t: 'dit', qui: 'plume', texte: 'Le pont est tombé… Viens, on va voir !', emotion: { nom: 'surprise', force: 2, nuance: 'inquiète' }, consigne: true, cle: 'GZ2' },
       { t: 'effets', effets: [{ evenement: 'gazette.lue', avec: { numero: '1' } }, { apprendre: 'piste.bateau' }, { apprendre: 'piste.radeau' }] },
     ],
   },
 ]
 
 const P3_VIOLETTE = 'Viens vite à Mirabou. On a besoin de quelqu’un qui sait lire et qui a bon cœur.'
-const P3_GAZETTE = 'Grande nouvelle : une chouette porte le courrier ! Elle a déjà rendu le sourire à Barnabé. Mauvaise nouvelle : le pont du moulin est tombé. Augustin est très triste.'
+const GRANDE_NOUVELLE = 'Grande nouvelle : une chouette porte le courrier ! Elle a déjà rendu le sourire à Barnabé. Mauvaise nouvelle : le pont du moulin est tombé. Augustin est très triste.'
+const POUR_LA_FETE = 'La fête est pour bientôt : il faut une lumière, un gâteau, de la musique et des invités.'
 
 export const DEFIS_PROLOGUE: Defi[] = [
   {
@@ -518,17 +532,16 @@ export const DEFIS_PROLOGUE: Defi[] = [
     id: 'gazette-1',
     tranche: T,
     but: 'lire le premier journal de Margot, qui parle de Plume et donne les pistes pour traverser',
-    attendu: { type: 'a-ecrire', quoi: 'la question de compréhension posée après la lecture de la gazette' },
+    // Plume demande : « Qu'est-ce qui est tombé ? » ; l'enfant touche une image.
+    attendu: { type: 'un', parmi: ['pont', 'phare', 'poste'], bon: 'pont' },
     consigne: 'imprimerie',
     reponse: 'image',
     constantes: ['chouette', 'pont'],
     versions: {
-      P1: { texte: 'Une chouette est arrivée. Elle porte le courrier. Le pont est tombé !' },
-      P3: { texte: P3_GAZETTE },
-      P5: {
-        texte: `${P3_GAZETTE} Les castors disent qu’ils peuvent tout réparer. Les écureuils dessinent un radeau. Et Ondine répète que son bateau peut faire le tour par la mer, à marée haute. Mais qui écoutera Ondine ?`,
-        aEcrire: 'la fin de la version longue (environ 10 lignes en tout)',
-      },
+      // Textes 54 à 56, validés par Jérémie le 22/12.
+      P1: { texte: 'Une chouette est arrivée. Elle porte le courrier. Le pont est tombé ! La fête est pour bientôt.' },
+      P3: { texte: `${GRANDE_NOUVELLE} ${POUR_LA_FETE}` },
+      P5: { texte: `${GRANDE_NOUVELLE} Les castors disent qu’ils peuvent tout réparer. Les écureuils dessinent un radeau. Et Ondine répète que son bateau peut faire le tour par la mer, à marée haute. Mais qui écoutera Ondine ? ${POUR_LA_FETE} Et toi, qu’est-ce que tu apportes ?` },
     },
   },
 ]

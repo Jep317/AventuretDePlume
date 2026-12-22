@@ -50,7 +50,7 @@ export class Somme {
   }
 }
 
-const GEMME = '<svg class="gemme" viewBox="0 0 24 22" aria-hidden="true"><path d="M5 1h14l4 7-11 13L1 8z" fill="#4FC3D9"/><path d="M5 1l3 7h8l3-7z" fill="#A9E8F2"/><path d="M8 8h8l-4 13z" fill="#2E9DB8"/><path d="M1 8h7l4 13zM23 8h-7l-4 13z" fill="#3BB1CA"/></svg>'
+export const GEMME = '<svg class="gemme" viewBox="0 0 24 22" aria-hidden="true"><path d="M5 1h14l4 7-11 13L1 8z" fill="#4FC3D9"/><path d="M5 1l3 7h8l3-7z" fill="#A9E8F2"/><path d="M8 8h8l-4 13z" fill="#2E9DB8"/><path d="M1 8h7l4 13zM23 8h-7l-4 13z" fill="#3BB1CA"/></svg>'
 /** « 7 💎 » dessiné pareil sur tous les appareils. */
 export function gemmes(n: number): HTMLSpanElement {
   const s = element('span', 'gemmes')

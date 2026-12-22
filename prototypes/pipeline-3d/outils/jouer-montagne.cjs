@@ -10,6 +10,7 @@
 //         [--voie A|B|passe|aucune] [--alpage protege|abime] [--observatoire protege|abime] [--pomme 0]
 //         [--annexes] (sinon aucun habitant ne propose de petit jeu ; avec, il refuse chaque proposition, faite une seule fois)
 //         [--erreur] [--taille 915x412] [--doigt] [--captures /tmp/montagne]
+const { mettreAuTableau, passerLaFin } = require('./fin-journee-robot.cjs')
 const { chromium } = require('playwright')
 const http = require('http')
 const path = require('path')
@@ -57,6 +58,8 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
     const e = await etat()
     if (e.erreurs.length || erreurs.length) throw new Error('erreur dans la page : ' + [...e.erreurs, ...erreurs].join(' ; '))
     if (e.fin) break
+    // Le soir à la poste (lot CR4) : les papiers au tableau, puis la fin de la journée.
+    if (e.attente === 'papiers') { await mettreAuTableau(p, cadre('enquete.html'), photo); await p.waitForFunction(() => window.montagne.etat().attente === 'fin', null, { timeout: 90000 }); await passerLaFin(p, 'la-haut', photo); continue }
     // Un petit jeu proposé : « une autre fois », et l'histoire continue comme sans lui.
     if (e.boutons.includes('annexe-non')) { verifier(annexes, 'une proposition malgré #sans-annexes', e); await photo(`propose-${e.lieu}`); await p.click('[data-choix="annexe-non"]'); await p.waitForTimeout(300); continue }
     const c = e.page ? cadre(e.page) : null
@@ -180,12 +183,13 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
   const e = await etat()
   await photo('fin')
   verifier(e.joues['au-telescope'] && e.joues['mot-de-gisele'] && e.joues['retour-de-la-montagne'] && e.joues['de-retour-a-la-poste'], 'la journée finie (Gisèle, Anatole, le télescope, le retour)', e)
+  verifier(e.joues['bruit-sous-le-plancher'] && e.joues['au-tableau.berenice-etoiles'], 'les indices au tableau, puis le bruit sous le plancher', e)
   verifier(e.lieu === 'village.poste', 'retour à la poste', e)
   if (pomme !== '0') verifier(e.chevrette === (alpage === 'abime' ? 'au-sommet' : 'clochette'), 'Chevrette selon la nuit', e)
   else verifier(e.chevrette === 'aucune', 'sans pomme, pas de Chevrette', e)
   verifier(e.lumiere === (obs === 'abime' ? 'guirlande' : 'rose'), 'la lumière selon les miroirs', e)
   verifier(e.vues.includes('montagne-alpage.html') && e.vues.includes('montagne-observatoire.html') && (ordre !== 'alpage' || e.vues.includes('montagne-foret.html')), 'les lieux vus', e)
-  verifier(vus.has('luge-touche') && e.vues.at(-1) === 'montagne-luge.html', 'le retour en luge', e)
+  verifier(vus.has('luge-touche') && e.vues.includes('montagne-luge.html') && e.vues.at(-1) === 'enquete.html', 'le retour en luge, puis la poste', e)
   const proposes = e.annexes.vus.filter((x) => x.startsWith('propose.')).map((x) => x.slice(8)).sort().join()
   verifier(proposes === (annexes ? 'etoiles,panneaux,pelotes' : ''), `les petits jeux proposés (${proposes})`, e)
   for (const j of annexes ? ['etoiles', 'panneaux', 'pelotes'] : []) verifier(e.journal.filter((l) => l === `jeu annexe : ${j}`).length <= 1, `${j} proposé deux fois`, e)
