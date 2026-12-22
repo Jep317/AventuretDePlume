@@ -62,6 +62,61 @@ const TOUR = [
     await p.waitForFunction(() => !window.tournee.etat().pret, null, { timeout: 5000 })
   }
 
+  // La place vit (lot H, place-vie.ts ; perdu une fois, Jérémie 21/12) : la fontaine coule, les moineaux picorent et
+  // s'envolent quand on les touche, le chat couché sur le banc fait sa toilette quand on le touche, lui et pas le banc.
+  const placeVivante = async () => {
+    const T = (f, a) => p.evaluate(f, a)
+    const e0 = await etat()
+    const vie = await T(() => window.tournee.vie())
+    for (const n of ['moineau.0', 'moineau.1', 'moineau.2', 'chat', 'girouette']) if (!vie.noms.includes(n)) throw new Error(`place : « ${n} » ne se touche pas (${vie.noms})`)
+    await T(() => window.tournee.figer())
+    // Sur 3 s (un moineau picore par moments : on regarde plusieurs instants).
+    const vu = () => T(() => ({ rond: window.tournee.ouObjetVie('rond.0'), m: window.tournee.ouObjetVie('moineau.1'), q: window.tournee.ouObjetVie('chat.queue') }))
+    const avant = await vu()
+    let fontaine = false, queue = false, picore = false
+    for (let k = 0; k < 10; k++) {
+      await T(() => window.tournee.avancer(0.3))
+      const apres = await vu()
+      fontaine ||= Math.abs(apres.rond.s - avant.rond.s) > 1e-3
+      queue ||= Math.abs(apres.q.r[1] - avant.q.r[1]) > 1e-3
+      picore ||= JSON.stringify(apres.m) !== JSON.stringify(avant.m)
+    }
+    if (!fontaine) throw new Error('place : la fontaine ne bouge pas (rond.0)')
+    if (!queue) throw new Error('place : la queue du chat ne bat pas')
+    if (!picore) throw new Error('place : le moineau ne picore pas')
+    await T(() => window.tournee.reprendre())
+    // Toucher un moineau à l'écran : la bande s'envole (il monte), le moteur n'a rien vu.
+    // Un moineau visible (sur un téléphone couché, la barre du bas peut en cacher : on touche celui qu'on voit).
+    const libre = async (n) => T((n) => { const o = window.tournee.ouVie(n); return o && document.elementFromPoint(o.x, o.y)?.id === 'vue' ? o : null }, n)
+    let oiseau = null
+    for (const n of ['moineau.1', 'moineau.0', 'moineau.2']) if (!oiseau && (await libre(n))) oiseau = n
+    if (!oiseau) throw new Error('place : aucun moineau à toucher dans l\'écran')
+    for (const nom of [oiseau, 'chat']) {
+      const o = await libre(nom)
+      if (!o) throw new Error(`place : « ${nom} » n'est pas dans l'écran (ou sous la barre)`)
+      const y0 = (await T((n) => window.tournee.ouObjetVie(n), oiseau)).p[1]
+      await p.mouse.click(o.x, o.y)
+      await T(() => window.tournee.figer())
+      const v = await T(() => window.tournee.vie())
+      if (!v.jouees.includes(nom)) throw new Error(`place : toucher « ${nom} » ne le fait pas partir (${v.jouees})`)
+      if (nom.startsWith('moineau')) {
+        await T(() => window.tournee.avancer(0.3))
+        const y = (await T((n) => window.tournee.ouObjetVie(n), oiseau)).p[1]
+        if (y < y0 + 0.3) throw new Error(`place : le moineau touché ne s'envole pas (${y0.toFixed(2)} → ${y.toFixed(2)})`)
+      } else {
+        await T(() => window.tournee.avancer(1.5))
+        const c = await T(() => window.tournee.ouObjetVie('chat'))
+        if (c.r[2] < 0.3) throw new Error('place : le chat touché ne se redresse pas')
+      }
+      const e = await etat()
+      if (e.lieu !== e0.lieu || !e.pret || e.journal.length !== e0.journal.length + 1) throw new Error(`place : toucher « ${nom} » a joué autre chose (${e.journal.slice(-2)})`)
+      e0.journal.push('')
+      await capture(`place-${nom}`)
+      await T(() => window.tournee.reprendre())
+    }
+    bilan.push('place vivante : fontaine, queue du chat, moineaux qui picorent ; moineau touché → la bande s\'envole ; chat touché → toilette (pas le banc)')
+  }
+
   await p.goto(url + '&lieu=village.poste')   // une partie neuve menée à la poste (la tournée jouable commence, elle, par la fin du tri)
   await pret()
   let e = await verifier('village.poste')
@@ -75,6 +130,7 @@ const TOUR = [
     await pret()
     e = await verifier(vers === 'dormir' ? 'village.place' : vers)
     await capture(e.lieu.split('.')[1] + (vers === 'dormir' ? '-lendemain' : ''))
+    if (de === 'village.poste' && vers === 'village.place') await placeVivante()
     bilan.push(`${de} → ${vers} : ${e.lieu} (jour ${e.jour}, ${e.moment}) ; touchable : ${e.ouverts.join(', ')}`)
   }
 
