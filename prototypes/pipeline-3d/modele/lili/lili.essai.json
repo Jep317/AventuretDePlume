@@ -1,7 +1,7 @@
 {
  "personnage": "lili",
  "pieces": [],
- "points": 27463,
+ "points": 27008,
  "jointes": [],
  "lignes": [
   {
@@ -137,6 +137,12 @@
    "pliure": 0
   },
   {
+   "quoi": "expression « ravi »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
    "quoi": "expression « surpris »",
    "propre": true,
    "endroits": [],
@@ -150,6 +156,12 @@
   },
   {
    "quoi": "expression « fache »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « peur »",
    "propre": true,
    "endroits": [],
    "pliure": 0
