@@ -97,6 +97,7 @@ export const ECRITEAUX: Record<string, string> = {
   'village.poste': 'POSTE',
   'village.boulangerie': 'BOULANGERIE',
   auberge: 'AUBERGE',
+  'village.theatre': 'THÉÂTRE',
   'port.quai': 'PORT',
   'village.rue-de-mirabou': 'RUE DE MIRABOU',
   'riviere.rive-ouest': 'MOULIN',

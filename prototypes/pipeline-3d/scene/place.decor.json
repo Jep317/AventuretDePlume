@@ -27,10 +27,12 @@
    ]
   },
   {
-   "objet": "place_maison",
+   "id": "facade.theatre",
+   "objet": "place_theatre",
+   "note": "Le théâtre du village (Jérémie, 22/12) : mitoyen de l'auberge (x = 3,65) et de la boulangerie (son aile ferme l'angle, z = -3,7).",
    "en": [
-    5.0,
-    -4.4
+    4.925,
+    -4.2
    ]
   },
   {
@@ -179,10 +181,10 @@
   },
   {
    "objet": "quai_reverbere",
-   "note": "Décalé de 4,3 à 3,7 (22/12) : il cachait la lettre du rebord de la boulangerie, vue de la place.",
+   "note": "Au coin de la boulangerie (22/12) : plus à gauche, il cachait la lettre de son rebord, puis la porte du théâtre, vues de la place.",
    "en": [
-    3.7,
-    1.0
+    5.6,
+    1.05
    ],
    "echelle": 1.4
   },
@@ -198,8 +200,8 @@
    "id": "tonneau.a",
    "objet": "quai_tonneau",
    "en": [
-    3.85,
-    -3.95
+    3.2,
+    -3.85
    ],
    "echelle": 1.6
   },
@@ -207,8 +209,8 @@
    "id": "tonneau.b",
    "objet": "quai_tonneau",
    "en": [
-    4.15,
-    -3.75
+    3.47,
+    -3.6
    ],
    "echelle": 1.6,
    "lacet": 0.7
@@ -225,8 +227,8 @@
   {
    "objet": "quai_pot_fleurs",
    "en": [
-    1.7,
-    -1.75
+    -0.5,
+    -1.95
    ],
    "echelle": 1.4,
    "lacet": 2.5,
@@ -443,8 +445,8 @@
    "id": "abeille",
    "objet": "place_abeille",
    "en": [
-    1.7,
-    -1.75
+    -0.5,
+    -1.95
    ],
    "y": 0.25,
    "lacet": -0.6,
@@ -494,16 +496,16 @@
    "id": "auberge.table",
    "objet": "auberge_table",
    "en": [
-    0.2,
-    -2.85
+    1.5,
+    -2.75
    ]
   },
   {
    "id": "auberge.ardoise",
    "objet": "auberge_ardoise",
    "en": [
-    0.2,
-    -3.75
+    1.25,
+    -3.78
    ],
    "lacet": -0.06
   }

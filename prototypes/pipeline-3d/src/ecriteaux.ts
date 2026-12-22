@@ -11,6 +11,7 @@ import type { Objet } from './tableau'
 const FACADES: Record<string, [string, string | null, string]> = {
   'facade.poste': ['village.poste', '#3E7DB8', '#FBF6EC'],
   'facade.auberge': ['auberge', '#2F6B5A', '#FBF6EC'],
+  'facade.theatre': ['village.theatre', null, '#FFF3D2'],
   'facade.boulangerie': ['village.boulangerie', null, '#5A3418'],
 }
 /** Les bras du poteau (étiquettes « <bras>.avant|arriere ») et le lieu où ils mènent. */
