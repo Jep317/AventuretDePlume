@@ -819,14 +819,14 @@
  },
  {
   "qui": "firmin",
-  "texte": "Si !",
+  "texte": "Si, Augustin ! Je les prends !",
   "emotion": {
    "nom": "colere",
-   "force": 3,
-   "nuance": "crié de loin"
+   "force": 2,
+   "nuance": "têtu, il tire sur la poutre"
   },
-  "exag": 0.95,
-  "cfg": 0.5
+  "exag": 0.83,
+  "cfg": 0.53
  },
  {
   "qui": "lola",
@@ -1063,7 +1063,7 @@
  },
  {
   "qui": "firmin",
-  "texte": "Aide-moi à finir mon barrage et je te fais une passerelle !",
+  "texte": "Aide-moi à finir mon barrage et tu pourras passer dessus !",
   "emotion": {
    "nom": "enthousiasme",
    "force": 2
