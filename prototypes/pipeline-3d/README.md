@@ -2074,7 +2074,7 @@ types dans `parties-types/la-haut/`, dont des parties enregistrées AVANT le cha
   `montagne.alpage`, `montagne.observatoire` (halte ↔ observatoire ↔ alpage par un sentier de crête).
 - **L0, poste** : `deuxieme-lettre-violette` (auto au matin d'après, MO1, consigne MO1a) → `lire-la-lettre-violette`
   (ancre `lettre-par-terre`, défi accompagné `lettre-violette-2`, issue `lue`) → `le-tableau-d-enquete` (auto, MO2,
-  MO3 dit le but). Puis `au-tableau.<indice>` (ancre `tableau-d-enquete`, geste glisser, issues `qui`, `comment`,
+  MO2a « épingle la lettre » ; depuis JL0, MO3 dit le but dans `en-route-pour-la-haut`, une fois la lettre épinglée). Puis `au-tableau.<indice>` (ancre `tableau-d-enquete`, geste glisser, issues `qui`, `comment`,
   `pourquoi` : la bonne épingle, les autres = Barnabé pose la question de la case). Données : `TABLEAU`.
 - **L1, halte** : `la-halte-apres-la-tempete` (auto, MO17) ; `deux-chemins` (ancre `poteau`, boutons « Vers l'alpage »
   → `foret.murmures`, « Vers l'observatoire » → `montagne.observatoire`). La page peut l'ouvrir d'elle-même.
@@ -2094,3 +2094,32 @@ types dans `parties-types/la-haut/`, dont des parties enregistrées AVANT le cha
 - **Éléments** : poste `tableau-d-enquete` (cases Qui ?, Comment ?, Pourquoi ?), `vieux-meuble`, `lettre-par-terre` ;
   forêt `papier-bleu`, `tronc-creux` ; alpage `enclos`, `rochers`, `pierre-plate` ; observatoire `mot-de-la-porte`,
   `reveil`, `telescope`, `miroirs`.
+
+### Le matin à la poste jouable (lot JL0 du chapitre « Là-haut », 22/12) : la 2e lettre violette, le tableau d'enquête
+
+Dans `nuit.html`, au matin, avant la tournée des dégâts : la poste devient la page `enquete.html` (lot MQ) pilotée
+(`#partie&pilote`). Essayer vite : `nuit.html#matin` (la partie au dernier geste de la nuit, `auDernierGeste` dans
+`nuit-partie.ts` : personne n'est posé, Plume veille au port, à la boulangerie, à la rivière). Robot : `node
+outils/jouer-nuit.cjs [dossier] --matin --voie A|B|passe|aucune [--taille 915x412 --doigt]` (sans `--matin`, la nuit
+entière passe aussi par la lettre).
+- **Déroulé** : nouvelles de Margot (page du quartier général) → MO1, MO1a (« Je la ramasse, et je la lis. ») sur la vue du
+  vieux meuble → l'enfant touche la lettre, la lit de près (texte du défi `lettre-violette-2` en attachée, jamais lu par la
+  voix), « J'ai lu » : Plume la tient → Barnabé accroche le tableau (il grandit au mur), la lettre va sur la tablette →
+  MO2, **MO2a** (« Épingle la lettre dans la bonne case. ») → l'enfant touche une case : le moteur juge ; une autre case
+  que « Comment ? » = Barnabé pose la question de la case, la lettre revient sur la tablette, Plume la tient encore →
+  la bonne case : épinglée → **MO3** (le but de la journée) → la tournée du matin comme avant.
+- **Moteur changé (petit)** : MO3 sortait avant que l'enfant ait rien épinglé (« Va, Plume ! » puis il restait au tableau).
+  `le-tableau-d-enquete` dit maintenant MO2a (consigne) ; MO3 est un moment auto à part, `en-route-pour-la-haut`, quand la
+  lettre est épinglée (sans elle, la halte dit MO17). Tests mis à jour (montagne, liste des consignes).
+- **Relance** (première fois écrite ici, `avecRelance` dans `nuit.ts`) : l'enfant ne fait rien, la consigne en cours est
+  redite à 20 s puis 25 s plus tard, deux fois au plus ; rien ne brille. À rendre commune à la deuxième page qui en a besoin.
+- **La page `enquete.html` pilotée** : `regler({ tableau, lettre, texte, ecriture, epinglee, rendre })` ; `temps`
+  (« sur le plancher… » → vue du meuble ; « Barnabé accroche… » → le tableau apparaît) ; `geste('lettre-par-terre')` rend
+  `lue` après « J'ai lu » ; `geste('tableau-d-enquete')` rend la case touchée. Hors d'un geste attendu, rien ne se touche.
+  Seule la 2e lettre est là ce matin (les autres papiers viendront de la montagne : lot JLM). *Piège* : le rayon de three
+  touche aussi les objets cachés : filtrer sur `visible`.
+- *Limites* : les deux indices de la première lettre (`encre-violette`, `grosses-lettres`) ne sont pas proposés au tableau
+  ce matin (pas de papier pour eux ; au retour de la montagne) ; Barnabé ne fait pas le geste d'accrocher ; sur téléphone
+  couché, la lettre par terre est petite (vue du meuble) mais se touche ; Plume grande au premier plan de cette vue.
+- *Bilan* : généralisé : rien de nouveau (scène pilotée, lecture de près, papiers du tableau réutilisés) ; propre à la
+  scène : l'enchaînement dans `nuit.ts`, `#matin` ; ce qui a coûté : peu (robot du matin seul en 1 min 30).

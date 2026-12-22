@@ -19,6 +19,7 @@ import { ecrire, Lecture, type Style } from './lire'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import { Vivant, vivre } from './vie'
+import { aLEcran, PILOTEE, piloter } from './pilote'
 import TRI from '../scene/tri.json'
 import POSTE from '../scene/poste.decor.json'
 import QG from '../scene/qg.decor.json'
@@ -110,6 +111,8 @@ const papiers: Papier[] = TEXTES.papiers.map((x) => {
   return { id: x.id, o, demi, style, texte: x.texte, ou: d.accroche ?? 'sol', de: { p: o.position.clone(), q: o.tour.clone() }, t: 1 }
 })
 let tenu: Papier | null = null
+/** Piloté (nuit.html) : le geste que le moteur attend de l'enfant ; hors de lui, rien ne se touche. */
+let attendu: { sur: string; ok: (issue: string) => void } | null = null
 const libre = (prefixe: string, n: number) => {
   for (let k = 1; k <= n; k++) if (!papiers.some((p) => p.ou === `${prefixe}.${k}`)) return `${prefixe}.${k}`
   return null
@@ -173,7 +176,8 @@ function versRayon(x: number, y: number): void {
   rayon.setFromCamera(new Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), R.camera)
 }
 function papierTouche(): Papier | undefined {
-  const h = rayon.intersectObjects(papiers.map((p) => p.o.racine), true)[0]
+  // (le rayon touche aussi ce qui est caché : seulement les papiers qu'on voit)
+  const h = rayon.intersectObjects(papiers.filter((p) => p.o.racine.visible).map((p) => p.o.racine), true)[0]
   if (!h) return undefined
   let o: Object3D | null = h.object
   while (o && !papiers.some((p) => p.o.racine === o)) o = o.parent
@@ -183,7 +187,7 @@ function sous(): { papier?: Papier; zone?: Zone } | null {
   if (!$('#lecture-pres').hidden) return null
   const p = papierTouche()
   if (p) return { papier: p }
-  const z = rayon.intersectObjects(zones.map((x) => x.zone), false)[0]
+  const z = tableau.racine.visible ? rayon.intersectObjects(zones.map((x) => x.zone), false)[0] : undefined
   return z ? { zone: zones.find((x) => x.zone === z.object)! } : null
 }
 let survole: Object3D | null = null
@@ -200,6 +204,7 @@ function survoler(): void {
 }
 /** Ce que fait un toucher : rend un nom pour le journal (et le robot). */
 async function toucher(): Promise<string> {
+  if (PILOTEE && !attendu) return 'rien'
   const s = sous()
   if (!s) { const lache = tenu; tenu = null; return lache ? `lâché ${lache.id}` : 'rien' }
   // Un papier tenu, touché sur un papier déjà épinglé (ou posé sur la tablette) : c'est cette case (ou la tablette)
@@ -234,6 +239,8 @@ function poserTenu(n: string): string {
   const ou = libre(c, PLACES)
   if (!ou) return `plein ${c}`
   envoyer(p, ou)
+  // Piloté : la case touchée est l'issue du geste ; le moteur dit si c'est la bonne (sinon `regler` rend le papier).
+  if (PILOTEE && attendu?.sur === 'tableau-d-enquete') { const a = attendu; attendu = null; a.ok(c) }
   return `épinglé ${p.id} dans ${c}`
 }
 let lu: Papier | null = null
@@ -256,6 +263,8 @@ $('#j-ai-lu').onclick = async () => {
   await lecture.revenir()
   tenu = lu
   lu = null
+  // Piloté : la lettre par terre, lue, est ramassée (Plume la tient).
+  if (PILOTEE && attendu?.sur === 'lettre-par-terre' && tenu?.id === 'lettre_violette_2') { const a = attendu; attendu = null; a.ok('lue') }
   journal.push(tenu ? `tenu ${tenu.id}` : 'revenu')
   if (tenu) $('#quoi').textContent = 'Dans quelle case ?'
   for (const z of zones) z.lueur.visible = false
@@ -267,6 +276,7 @@ $('#rendre').onclick = () => {
 }
 
 // ─── Vivre ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+let apparait = 1
 const viePlume = new Vivant(plume, { graine: 3 }), vieBarnabe = new Vivant(barnabe, { graine: 5, repertoire: [], calme: 99 })
 const centreTableau = () => tableau.racine.localToWorld(new Vector3(0, 0.95, 0.05))
 function poser(t: number, dt: number): void {
@@ -275,7 +285,12 @@ function poser(t: number, dt: number): void {
   vivre(plume, viePlume, { t, regard, humeur: {} })
   vieBarnabe.image(dt)
   vivre(barnabe, vieBarnabe, { t, regard, humeur: { triste: 0.1 } })
-  for (const p of papiers) bouger(p, dt, t)
+  for (const p of papiers) if (p.o.racine.visible) bouger(p, dt, t)
+  if (apparait < 1) {
+    // Barnabé accroche le tableau : il vient au mur en grandissant un peu, sans rebond qui attire l'œil.
+    apparait = Math.min(1, apparait + dt / 0.7)
+    tableau.racine.scale.setScalar(0.6 + 0.4 * apparait * apparait * (3 - 2 * apparait))
+  }
   animer(poses, t)
   cam.image(dt)
 }
@@ -321,4 +336,56 @@ window.essai = {
   ecran,
   etat: () => ({ tenu: tenu?.id ?? null, papiers: Object.fromEntries(papiers.map((p) => [p.id, p.ou])), immobiles: papiers.every((p) => p.t >= 1), lecture: !$('#lecture-pres').hidden, lueurs: zones.filter((z) => z.lueur.visible).length, journal }),
   visibles: () => poses.filter((p) => p.o.racine.visible).map((p) => p.d.id ?? p.d.objet),
+}
+
+// ─── Piloté par la page du moteur (nuit.html, lot JL0 : le matin à la poste) ─────────────────────────────────────────
+// La page ne juge rien : `regler` montre ce que le moteur sait (le tableau accroché ou pas, la lettre par terre, ramassée
+// ou épinglée, son texte) ; `geste` attend que l'enfant ramasse la lettre (la lire, « J'ai lu ») ou l'épingle (la case
+// touchée est l'issue). Seule la deuxième lettre violette est là ce matin : les autres papiers viendront de la montagne.
+if (PILOTEE) {
+  const L = papiers.find((p) => p.id === 'lettre_violette_2')!
+  for (const p of papiers) if (p !== L) { p.o.racine.visible = false; p.ou = 'cache' }
+  tableau.racine.visible = false
+  const VITE_P = params.has('vite') ? 0.15 : 1
+  const pause = (s: number) => new Promise<void>((ok) => setTimeout(ok, s * 1000 * VITE_P))
+  const versLaTablette = () => { if (L.ou === 'sol' || !L.ou.startsWith('tablette.')) envoyer(L, libre('tablette', TABLETTE)!) }
+  piloter({
+    regler(e) {
+      if (typeof e.texte === 'string') {
+        L.texte = e.texte
+        L.style = { matiere: 'papier', ecriture: (e.ecriture as Style['ecriture']) ?? 'attachee' }
+        ecrire(R.renderer, L.o, 'texte', L.texte, L.style, 3)
+      }
+      if (e.tableau && !tableau.racine.visible) tableau.racine.visible = true
+      const c = e.epinglee as Case | null | undefined
+      if (c && !L.ou.startsWith(`${c}.`)) envoyer(L, libre(c, PLACES)!)
+      else if (!c && e.lettre !== 'par-terre' && tableau.racine.visible && !L.ou.startsWith('tablette.')) {
+        // Pas la bonne case (ou ramassée avant que le tableau soit là) : elle revient sur la tablette, Plume la tient encore.
+        versLaTablette()
+        if (e.rendre) tenu = L
+      }
+      if (typeof e.vue === 'string') cadrer(e.vue)
+    },
+    async temps(montre) {
+      if (montre.startsWith('sur le plancher')) { cadrer('meuble'); await pause(2.2) }
+      else if (montre.startsWith('Barnabé accroche')) {
+        cadrer('enquete')
+        await pause(0.5)
+        tableau.racine.visible = true
+        apparait = 0
+        await pause(1.0)
+        if (L.ou === 'sol') versLaTablette()
+        await pause(1.2)
+      } else await pause(1.4)
+    },
+    geste(sur) {
+      if (sur !== 'lettre-par-terre' && sur !== 'tableau-d-enquete') return Promise.reject(new Error(`geste inconnu ici : ${sur}`))
+      cadrer(sur === 'lettre-par-terre' ? 'meuble' : 'tableau')
+      $('#quoi').textContent = ''
+      return new Promise<string>((ok) => (attendu = { sur, ok }))
+    },
+    parle(qui) { if (qui === 'plume') void viePlume.jouer('oui', 0.7) },
+    etat: () => ({ ...(window.essai as { etat(): object }).etat(), attendu: attendu?.sur ?? null, tableau: tableau.racine.visible }),
+    ecran: (nom) => nom === 'tableau' ? aLEcran(centreTableau(), R.camera, canvas) : ecran(nom),
+  })
 }

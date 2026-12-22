@@ -88,8 +88,11 @@ describe('Là-haut : le matin d’après, la 2e lettre violette et le tableau d�
     const mauvaise = geste(jouer(e, 'au-tableau.porte-fermee'), 'qui')
     expect(waiting(h, mauvaise, ctx)?.moment.id).toBe('au-tableau.porte-fermee')
     expect(mauvaise.faits['enquete.pose.porte-fermee']).toBe(false)
+    // Le but de la journée (MO3) ne vient qu'une fois la lettre épinglée (lot JL0).
+    expect(e.joues['en-route-pour-la-haut']).toBeUndefined()
     e = faire(e, 'au-tableau.porte-fermee', 'comment')
     expect(e.faits['enquete.pose.porte-fermee']).toBe(true)
+    expect(e.joues['en-route-pour-la-haut']).toBe(1)
   })
 
   it('la forêt et la montagne sont fermées avant la tempête, ouvertes après', () => {

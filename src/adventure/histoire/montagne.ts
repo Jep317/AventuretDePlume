@@ -217,9 +217,20 @@ export const MOMENTS_MONTAGNE: Moment[] = [
     pas: [
       { t: 'temps', montre: 'Barnabé accroche un grand panneau au mur, à côté du plan de l’île : trois cases' },
       { t: 'dit', qui: 'barnabe', texte: 'On va tout noter ici : qui, comment, pourquoi.', cle: 'MO2' },
-      { t: 'dit', qui: 'barnabe', texte: 'Et ces deux lettres-là attendent là-haut. Va, Plume !', consigne: true, cle: 'MO3' },
+      // Lot JL0 (22/12) : l'enfant épingle d'abord la lettre (le but tout près) ; MO3, le but de la journée, vient après.
+      { t: 'dit', qui: 'barnabe', texte: 'Épingle la lettre dans la bonne case.', consigne: true, cle: 'MO2a' },
       { t: 'effets', effets: [{ mettre: 'enquete.ouverte', a: true }, { evenement: 'enquete.ouverte', public: true }] },
     ],
+  },
+  {
+    // La lettre épinglée : Barnabé dit le but de la journée (sans elle, la halte le dit aussi : MO17).
+    id: 'en-route-pour-la-haut',
+    tranche: A,
+    lieu: 'village.poste',
+    fois: 'une',
+    auto: true,
+    si: { fait: 'enquete.pose.porte-fermee' },
+    pas: [{ t: 'dit', qui: 'barnabe', texte: 'Et ces deux lettres-là attendent là-haut. Va, Plume !', consigne: true, cle: 'MO3' }],
   },
   ...Object.entries(TABLEAU).map(auTableau),
 
