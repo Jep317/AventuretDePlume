@@ -201,7 +201,7 @@ def peindre(o, geo, tenue=None, fond=None):
             continue
         Pm = P[m]
         if 'paint' in pc:
-            colors[m] = pc['paint'](Pm)
+            colors[m] = tenue.get(pc.get('nom'), pc['paint'])(Pm)      # œil, paupière : une tenue peut aussi les repeindre
             continue
         parts = pc['parts']
         if pc.get('qui') is not None:

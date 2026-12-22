@@ -193,6 +193,32 @@ button {
 .plume-bounce {
   animation: bounce 0.45s ease;
 }
+/* Le compagnon en 3D : posé sur son dessin, qui garde la place (Plume3D.tsx) */
+.plume3d {
+  display: block;
+  flex: none;
+  position: relative;
+}
+.plume3d canvas {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1;
+}
+/* Grand écran : il y a la place de mieux le voir pendant les exercices. */
+@media (min-width: 900px) and (min-height: 760px) {
+  .stage .plume3d > .plume {
+    width: 136px;
+    height: 156px;
+  }
+}
+.plume3d.ready canvas {
+  opacity: 1;
+}
+.plume3d.ready > .plume {
+  visibility: hidden;
+}
 .plume.silhouette {
   filter: grayscale(1) opacity(0.45);
 }
@@ -1482,6 +1508,99 @@ button {
   width: 64px;
   height: 64px;
   border-radius: 50%;
+}
+/* ─── Carte en relief (vue oblique, trois/ile.ts) ─── */
+.map-ground {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.map-ground.ready {
+  animation: ile-arrive 0.5s ease both;
+}
+@keyframes ile-arrive {
+  from { opacity: 0; }
+}
+.relief .map-node {
+  height: 78px;
+  width: 98px;
+  border: 4px solid #fffaf0;
+  background-image: radial-gradient(ellipse at 40% 22%, rgba(255, 255, 255, 0.5), transparent 58%);
+}
+.relief .map-node.branch {
+  width: 78px;
+  height: 62px;
+}
+.relief .map-node.new {
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12), 0 11px 0 #c46d1f;
+}
+.relief .map-node.current {
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12), 0 11px 0 var(--teal-d);
+}
+.relief .map-node.done {
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12), 0 11px 0 var(--ok-d);
+}
+.relief .map-node .node-num {
+  font-size: 2rem;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+}
+.relief .map-plume {
+  /* les pieds sur le bord du haut de la pastille */
+  transform: translate(-50%, calc(-100% - 20px));
+}
+.relief .map-sign {
+  box-shadow: 0 9px 0 #c9b384, 0 14px 12px rgba(40, 50, 30, 0.25);
+}
+.relief .home-house {
+  top: 88px;
+  width: 270px;
+  height: 260px;
+}
+.relief .home-friends {
+  top: 372px;
+  gap: 0;
+}
+.relief .home-friends > * {
+  margin: 0 -8px;
+}
+.map.sea {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='150' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath opacity='.5' d='M18 30q9-8 18 0t18 0M130 62q8-7 16 0t16 0M60 116q9-8 18 0t18 0'/%3E%3Cpath opacity='.28' d='M96 22q7-6 14 0M176 122q8-7 16 0M26 80q7-6 14 0'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #7fcfe6, #58b7d9 45%, #4aa9d2);
+  animation: houle 9s ease-in-out infinite alternate;
+  overflow: hidden;
+}
+@keyframes houle {
+  to { background-position: 26px 9px, 0 0; }
+}
+.sea .archipelago {
+  padding-bottom: 60px;
+}
+.sea .home-row {
+  margin-top: -30px;
+}
+.map-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+.map-cloud {
+  position: absolute;
+  left: 0;
+  opacity: 0.82;
+  animation: nuage linear infinite;
+}
+@keyframes nuage {
+  from { transform: translateX(-260px); }
+  to { transform: translateX(1300px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map.sea,
+  .map-cloud {
+    animation: none;
+  }
 }
 /* Lieux de la carte */
 .map-place {

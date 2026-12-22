@@ -3,7 +3,9 @@ import { useSave } from '../state/store'
 import { decoOf } from '../house/catalog'
 import { Tree, Bush } from './scenes'
 import { LAYERS, islandShape, seedOf } from './scenery'
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { THEMES, type PlanIle } from '../trois/ile'
+import { IslandGround, reliefPossible } from './IslandGround'
 import { AdventureDock, AdventureIntro, type DockState } from './AdventureDock'
 
 /**
@@ -17,6 +19,8 @@ const HOME_H = 800
 const TOP = 40
 /** Bas de la terre : la maquette ajoute de la mer sous l'île pour le ponton et le bateau. */
 const BOTTOM = 560
+/** L'île en relief, sans le ponton de l'aventure (il reste une maquette). */
+const RELIEF_H = 620
 
 /** Petite maison vue de face, emblème et dessin de l'île de Plume. */
 export const HouseEmblem = ({ size = 44 }: { size?: number }) => (
@@ -77,6 +81,50 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
   const shown = owned.filter((c) => c !== current).slice(0, 5)
   const [dock, setDock] = useState<DockState>('premiere')
   const [intro, setIntro] = useState(false)
+  const relief = reliefPossible()
+  const box = useRef<HTMLDivElement>(null)
+  const [W, setW] = useState(0)
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setW(Math.round(el.clientWidth)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const plan = useMemo<PlanIle | null>(() => {
+    if (!relief || !W) return null
+    const path: [number, number][] = []
+    for (let u = 0; u <= 1.001; u += 0.05) path.push([W / 2 + Math.sin(u * 4) * 26 * u, 372 + u * 150])
+    return {
+      W, H: RELIEF_H, top: TOP, bottom: BOTTOM, graine: s, theme: THEMES.home,
+      plats: [{ x: W / 2, y: 440, r: 70 }, { x: W * 0.82, y: 70, r: 34 }],
+      chemins: [{ pts: path, petit: false }],
+      scenes: [{ x: W * 0.17, y: 300, i: 0 }, { x: W * 0.83, y: 440, i: 1 }, { x: W * 0.2, y: 480, i: 2 }],
+      lisiere: [], montagne: { x: W * 0.2, y: 120 },
+      maison: { x: W / 2, y: 330, toit: roof.main, sombre: roof.dark },
+    }
+  }, [relief, W, s, roof.main, roof.dark])
+  if (relief)
+    return (
+      <div className="map-inner home-island relief" data-island="home" ref={box} style={{ height: RELIEF_H }}>
+        <IslandGround id="home" plan={plan} />
+        <button type="button" className="home-house" onClick={onOpen} aria-label="La maison des compagnons">
+          <span className={`home-hearts ${hearts ? '' : 'empty'}`}>
+            <span>♥</span> {hearts}
+          </span>
+        </button>
+        {shown.length > 0 && (
+          <div className="home-friends" aria-hidden="true">
+            {shown.slice(0, W < 420 ? 3 : 5).map((c) => (
+              <Plume key={c} companion={c} size={88} mood="smile" talking={false} />
+            ))}
+          </div>
+        )}
+        <div className="home-sign" aria-hidden="true">
+          <HouseEmblem size={38} />
+        </div>
+      </div>
+    )
   return (
     <div className="map-inner home-island" data-island="home" style={{ height: HOME_H }}>
       <svg className="map-bg" viewBox={`0 0 100 ${HOME_H}`} preserveAspectRatio="none" aria-hidden="true">

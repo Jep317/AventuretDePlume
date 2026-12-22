@@ -1,0 +1,75 @@
+import { MeshStandardMaterial, SRGBColorSpace, Texture, type SkinnedMesh } from 'three'
+import { Personnage, type Fiche } from '../../prototypes/pipeline-3d/src/personnage'
+import type { CompanionId } from '../data/companions'
+
+/**
+ * Les modèles des compagnons (public/trois/, rangés par prototypes/pipeline-3d/outils/compagnons.ts) : à part du
+ * jeu, chargés un par un quand on en a besoin. Si l'un manque (hors ligne, fichier ouvert seul), le jeu garde le dessin 2D.
+ */
+const BASE = 'trois/'
+const glbs = new Map<string, Promise<ArrayBuffer>>()
+const fiches = new Map<string, Promise<Fiche>>()
+const images = new Map<string, Promise<Texture>>()
+
+const lire = async (f: string): Promise<Response> => {
+  const r = await fetch(BASE + f)
+  if (!r.ok) throw new Error(`${f} : ${r.status}`)
+  return r
+}
+function garde<T>(m: Map<string, Promise<T>>, cle: string, faire: () => Promise<T>): Promise<T> {
+  let p = m.get(cle)
+  if (!p) {
+    p = faire()
+    m.set(cle, p)
+    p.catch(() => m.delete(cle)) // un raté de réseau n'est pas définitif
+  }
+  return p
+}
+
+export const image = (nom: string): Promise<Texture> =>
+  garde(images, nom, async () => {
+    const img = new Image()
+    img.src = URL.createObjectURL(await (await lire(nom)).blob())
+    await img.decode()
+    URL.revokeObjectURL(img.src)
+    const t = new Texture(img)
+    t.colorSpace = SRGBColorSpace
+    t.flipY = false
+    t.anisotropy = 4
+    t.needsUpdate = true
+    return t
+  })
+
+/** Un compagnon dans sa couleur. Chaque appel rend un personnage neuf (deux Plume peuvent être à l'écran). */
+export async function chargerCompagnon(id: CompanionId, couleur: string): Promise<Personnage> {
+  const [glb, fiche, tex] = await Promise.all([
+    garde(glbs, id, async () => (await lire(`${id}.glb`)).arrayBuffer()),
+    garde(fiches, id, async () => (await (await lire(`${id}.json`)).json()) as Fiche),
+    image(`${id}.${couleur}.webp`),
+  ])
+  const b = await Personnage.lire(glb.slice(0), fiche)
+  b.peau.material = new MeshStandardMaterial({ map: tex, roughness: id === 'robot' ? 0.42 : 0.8, metalness: id === 'robot' ? 0.12 : 0 })
+  // la place de chaque os au repos, pour y accrocher un vêtement (tenues.tsx)
+  b.racine.updateMatrixWorld(true)
+  for (const o of Object.values(b.os)) o.userData.repos = o.matrixWorld.clone().invert()
+  b.peau.castShadow = b.peau.receiveShadow = true
+  return b
+}
+
+export async function teindre(b: Personnage, id: CompanionId, couleur: string): Promise<void> {
+  const m = (b.peau as SkinnedMesh).material as MeshStandardMaterial
+  m.map = await image(`${id}.${couleur}.webp`)
+}
+
+let oui: boolean | null = null
+/** La 3D est-elle possible ici ? (`#2d` dans l'adresse la coupe, pour comparer.) */
+export function troisPossible(): boolean {
+  if (oui === null) {
+    try {
+      oui = location.protocol !== 'file:' && !/(^|[#&])2d\b/.test(location.hash) && !!document.createElement('canvas').getContext('webgl2')
+    } catch {
+      oui = false
+    }
+  }
+  return oui
+}
