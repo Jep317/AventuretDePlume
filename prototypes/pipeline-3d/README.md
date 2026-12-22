@@ -2792,8 +2792,9 @@ Page d'essai `alpage.html` (`src/alpage.ts`), lieu `montagne.alpage`. Ce que la 
 - *Généralisé* : rien de nouveau dans les modules communs (charte, `details.ts`, `eau.ts`, `decor.ts` à états,
   `quai_nuage`, `halte_lanterne` suffisaient). `_muret.py` et `_enclos.py` sont communs aux objets du lieu ; un muret de
   pierres sèches resservira (deuxième usage → atelier commun).
-- *Limites* : pas de bêtes (question brebis / chèvres) ; aucune réplique ni moteur ; la longue-vue de la halte montre
-  encore des **vaches** à l'alpage (`halte_alpage`) : à accorder quand les bêtes seront choisies.
+- *Limites* : pas de bêtes dans l'alpage lui-même ; aucune réplique ni moteur. La longue-vue de la halte y montre
+  cinq **brebis** (`halte_alpage`, allure de `train_mouton`) : vues d'en bas, seul le haut dépasse de l'herbe, donc tête
+  haute et de profil pour qu'on les reconnaisse.
 
 ### L'observatoire du professeur Anatole (lot MO du chapitre « Là-haut », 22/12, décor seul) et le geste « attendre » (lot MG)
 
