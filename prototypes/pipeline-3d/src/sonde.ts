@@ -90,7 +90,7 @@ export function sonder(monde: Scene, vue?: { renderer: WebGLRenderer; camera: Ca
   // où le point est entré, ni ce qui est à moins de 10 cm du point (la peau qui y entre).
   const rayon = new Raycaster()
   const dernier = new Map<string, number>()
-  const aLEcran = (ou: Vector3, dans: Object3D, cle: string, t: number): boolean => {
+  const aLEcran = (ou: Vector3, dans: Object3D, cle: string, t: number, pire: number): boolean => {
     if (!vue) return true
     ndc.copy(ou).project(vue.camera)
     if (!(ndc.z > -1 && ndc.z < 1 && Math.abs(ndc.x) < 1 && Math.abs(ndc.y) < 1)) return false
@@ -101,7 +101,9 @@ export function sonder(monde: Scene, vue?: { renderer: WebGLRenderer; camera: Ca
     rayon.set(oeil, ou.clone().sub(oeil).normalize())
     rayon.far = d - 0.1
     rayon.camera = vue.camera          // les images toujours face à la caméra (bulles, pictos) en ont besoin
-    const vu = !rayon.intersectObject(monde, true).some((h) => h.object !== dans && (h.object as Mesh).isMesh && visible(h.object) && opaque((h.object as Mesh).material))
+    // Le solide lui-même cache le point quand sa surface, sur le rayon, est bien plus loin du point que la profondeur :
+    // une queue enfouie au fond d'une maison ne se voit pas ; une main 3 cm dans un plateau vu de dessus, si.
+    const vu = !rayon.intersectObject(monde, true).some((h) => (h.object !== dans || h.distance < d - pire - 0.05) && (h.object as Mesh).isMesh && visible(h.object) && opaque((h.object as Mesh).material))
     vuDernier.set(cle, vu)
     return vu
   }
@@ -174,7 +176,7 @@ export function sonder(monde: Scene, vue?: { renderer: WebGLRenderer; camera: Ca
         const tr = liste.get(cle)
         ici ||= moment()
         const pt = new Vector3(W[3 * ip], W[3 * ip + 1], W[3 * ip + 2])
-        const ecran = pire >= GROSSE && aLEcran(pt, s.mesh, cle, t)
+        const ecran = pire >= GROSSE && aLEcran(pt, s.mesh, cle, t, pire)
         if (ecran) montrer(cle, pt, pire)
         if (!tr) {
           liste.set(cle, { qui, dans: s.nom, genre: s.genre, os, max: pire, quand: t, ou: [W[3 * ip], W[3 * ip + 1], W[3 * ip + 2]].map((x) => Math.round(x * 100) / 100) as [number, number, number], moment: ici, images: 1, debut: t, fin: t, aLEcran: ecran ? 1 : 0, maxEcran: ecran ? pire : 0 })
