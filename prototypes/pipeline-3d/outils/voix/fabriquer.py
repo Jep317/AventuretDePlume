@@ -9,7 +9,21 @@ from faster_whisper import WhisperModel
 torch.set_num_threads(4)
 LIGNES, REF, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 os.makedirs(OUT, exist_ok=True)
-VOIX = json.load(open(sys.argv[4]))   # qui -> {exag, cfg}
+VOIX = json.load(open(sys.argv[4]))   # qui -> {exag, cfg, plus vif : exag_plus, exag_mini, exag_maxi, cfg_fixe, timbre}
+def reglage(qui, l):
+    # Réglage de la réplique (reglageVoix : caractère + émotion, src/adventure/noyau/emotions.ts), sinon celui du personnage.
+    # Un personnage qui sonne plat peut le pousser (exag_plus, bornes) et imposer son rythme (cfg_fixe).
+    v = VOIX[qui]
+    ex = (l.get('exag') or v['exag']) + v.get('exag_plus', 0)
+    return round(min(v.get('exag_maxi', 1), max(v.get('exag_mini', 0), ex)), 2), v.get('cfg_fixe') or l.get('cfg') or v['cfg']
+def reference(nom): return next(p for p in (f'{REF}/{nom}.wav', f'{REF}/{nom}.flac') if os.path.exists(p))
+def preparer(qui, ex):
+    # L'intonation vient de la référence du personnage ; le timbre, d'une autre référence si le réglage en nomme une.
+    tts.prepare_conditionals(reference(qui), exaggeration=ex)
+    nom = VOIX[qui].get('timbre')
+    if nom:
+        son, sr = ta.load(reference(nom)); son = ta.functional.resample(son, sr, tts.sr)[0, :10 * tts.sr].numpy()
+        tts.conds.gen = tts.s3gen.embed_ref(son, tts.sr, device='cpu')
 def cle(qui, texte):
     h = 0x811c9dc5
     for ch in (qui + '|' + texte).encode('utf-16-le').hex() and [ord(c) for c in qui + '|' + texte]:
@@ -26,17 +40,17 @@ asr = WhisperModel('small', device='cpu', compute_type='int8')
 lignes = json.load(open(LIGNES))
 for i, l in enumerate(lignes):
     qui, texte = l['qui'], l['texte']; k = cle(qui, texte)
-    # Réglage de la réplique (reglageVoix : caractère + émotion, src/adventure/noyau/emotions.ts), sinon celui du personnage.
-    ex = l.get('exag') or VOIX[qui]['exag']; cfg = l.get('cfg') or VOIX[qui]['cfg']
+    ex, cfg = reglage(qui, l)
     deja = man.get(k)
     refaire = float(os.environ.get('REFAIRE_SOUS', '0'))  # 2e passe : refait les répliques douteuses, garde la meilleure
     if deja and deja.get('texte') == texte and deja.get('exag') == round(ex, 2) and deja.get('cfg') == cfg and deja.get('sim', 1) >= refaire: continue
     passe = 1 if deja and refaire else 0
     best = None; t0 = time.time()
+    preparer(qui, ex)
     for essai in range(int(os.environ.get('ESSAIS', '3'))):
         torch.manual_seed(1000 + essai * 7 + i + passe * 5000)
         try:
-            wav = tts.generate(pourtts(texte), language_id='fr', audio_prompt_path=next(p for p in (f'{REF}/{qui}.wav', f'{REF}/{qui}.flac') if os.path.exists(p)), exaggeration=ex, cfg_weight=cfg)
+            wav = tts.generate(pourtts(texte), language_id='fr', exaggeration=ex, cfg_weight=cfg)
         except (IndexError, RuntimeError) as err:  # rare : la génération déborde ; on tente un autre tirage
             print(f'  essai {essai} raté : {err}', flush=True); continue
         a = ta.functional.resample(wav, tts.sr, 16000).squeeze().numpy().astype(np.float32)

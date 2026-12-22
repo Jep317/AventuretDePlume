@@ -997,10 +997,10 @@
   "texte": "Ma hutte ! La crue a crevé mon barrage, l’eau entre partout !",
   "fichier": "a7e6bb81.mp3",
   "sim": 0.92,
-  "entendu": "Ma hutte, la crue a crevé mon barrage, l'eau entre-tartout.",
-  "duree": 4.28,
+  "entendu": "Ma ute, la crue a crevé mon barrage, l'eau entre partout.",
+  "duree": 4.16,
   "exag": 0.95,
-  "cfg": 0.5,
+  "cfg": 0.3,
   "emotion": {
    "nom": "peur",
    "force": 3,
@@ -1011,11 +1011,11 @@
   "qui": "firmin",
   "texte": "Un pont ? Moi je fais ça en une heure !",
   "fichier": "20add9e1.mp3",
-  "sim": 1.0,
-  "entendu": "Un pont, moi, je fais ça en une heure.",
-  "duree": 3.16,
-  "exag": 0.69,
-  "cfg": 0.57,
+  "sim": 0.89,
+  "entendu": "Un pot ? Moi, je fais ça en une heure.",
+  "duree": 1.84,
+  "exag": 0.84,
+  "cfg": 0.3,
   "emotion": {
    "nom": "fierte",
    "force": 2,
@@ -1057,9 +1057,9 @@
   "fichier": "75a3dfe1.mp3",
   "sim": 0.71,
   "entendu": "Non, il me l'est faux pour mon barrage.",
-  "duree": 2.56,
+  "duree": 2.44,
   "exag": 0.95,
-  "cfg": 0.5,
+  "cfg": 0.3,
   "emotion": {
    "nom": "colere",
    "force": 3,
@@ -1200,11 +1200,11 @@
   "qui": "firmin",
   "texte": "Ça, c’est du sureau, il casse. Il me faut du saule !",
   "fichier": "03e822f7.mp3",
-  "sim": 0.88,
-  "entendu": "Ça, c'est du sureau, il casse et il me faut du sol.",
-  "duree": 3.72,
-  "exag": 0.59,
-  "cfg": 0.6,
+  "sim": 0.92,
+  "entendu": "Ça, c'est du sureau, il casse, il me faut du sol.",
+  "duree": 4.0,
+  "exag": 0.75,
+  "cfg": 0.3,
   "emotion": {
    "nom": "calme",
    "force": 1,
@@ -1216,10 +1216,10 @@
   "texte": "Du bouleau ? Il est bien trop lourd ! Il me faut du saule.",
   "fichier": "ae8c575e.mp3",
   "sim": 0.83,
-  "entendu": "Du boulot, il est bien trop lourd, il me faut du sol.",
-  "duree": 3.92,
-  "exag": 0.71,
-  "cfg": 0.57,
+  "entendu": "Du boulot ? Il est bien trop lourd ! Il me faut du sol !",
+  "duree": 4.48,
+  "exag": 0.86,
+  "cfg": 0.3,
   "emotion": {
    "nom": "surprise",
    "force": 1
@@ -1229,11 +1229,11 @@
   "qui": "firmin",
   "texte": "Voilà mon plan ! Lis-le, Plume, et dis-nous où va chaque chose.",
   "fichier": "8c78898c.mp3",
-  "sim": 0.88,
-  "entendu": "Voilà mon plan.  Ile, plume et dis-nous où va chaque chose.",
-  "duree": 3.92,
-  "exag": 0.69,
-  "cfg": 0.57,
+  "sim": 1.0,
+  "entendu": "Voilà mon plan, lis le plume et dis-nous où va chaque chose.",
+  "duree": 3.53,
+  "exag": 0.84,
+  "cfg": 0.3,
   "emotion": {
    "nom": "fierte",
    "force": 2,
@@ -1244,11 +1244,11 @@
   "qui": "firmin",
   "texte": "Hum… relis mon plan : où est-ce qu’il va ?",
   "fichier": "58690a99.mp3",
-  "sim": 1.0,
-  "entendu": "Hum, relis mon plan. Où est-ce qu'il va ?",
-  "duree": 2.96,
-  "exag": 0.64,
-  "cfg": 0.59,
+  "sim": 0.9,
+  "entendu": "Heu...  Relis mon plan ?  Où est-ce qu'il va ?",
+  "duree": 2.56,
+  "exag": 0.79,
+  "cfg": 0.3,
   "emotion": {
    "nom": "curiosite",
    "force": 1
@@ -1260,9 +1260,9 @@
   "fichier": "32b8e6c1.mp3",
   "sim": 1.0,
   "entendu": "Elle est à toi, passe quand tu veux.",
-  "duree": 2.0,
-  "exag": 0.83,
-  "cfg": 0.53,
+  "duree": 1.45,
+  "exag": 0.95,
+  "cfg": 0.3,
   "emotion": {
    "nom": "joie",
    "force": 2
@@ -1330,10 +1330,10 @@
   "texte": "Un trou ? Mon lac se viderait !",
   "fichier": "382a08bb.mp3",
   "sim": 1.0,
-  "entendu": "Un trou, mon lac se viderait.",
-  "duree": 2.68,
-  "exag": 0.71,
-  "cfg": 0.57,
+  "entendu": "un trou, mon lac se viderait.",
+  "duree": 1.97,
+  "exag": 0.86,
+  "cfg": 0.3,
   "emotion": {
    "nom": "peur",
    "force": 1
@@ -1358,10 +1358,10 @@
   "texte": "Une passe ! Génial !",
   "fichier": "a744433e.mp3",
   "sim": 1.0,
-  "entendu": "Une passe. Génial !",
-  "duree": 3.76,
+  "entendu": "une PASSE ! Génial !",
+  "duree": 1.55,
   "exag": 0.95,
-  "cfg": 0.5,
+  "cfg": 0.3,
   "emotion": {
    "nom": "enthousiasme",
    "force": 3
@@ -1835,10 +1835,10 @@
   "texte": "Mon grand barrage a tenu, parce qu’on a tiré la branche à temps !",
   "fichier": "ffbf8165.mp3",
   "sim": 0.93,
-  "entendu": "Mon grand barrage est tenu parce qu'on a tiré la branche à temps.",
-  "duree": 3.96,
-  "exag": 0.74,
-  "cfg": 0.56,
+  "entendu": "mon grand barrage a tenu parce qu'on a tiré la banche à temps.",
+  "duree": 3.58,
+  "exag": 0.89,
+  "cfg": 0.3,
   "emotion": {
    "nom": "fierte",
    "force": 3,
@@ -1849,11 +1849,11 @@
   "qui": "firmin",
   "texte": "Mon grand barrage a cédé, parce que la branche l’a frappé. Le lac a baissé…",
   "fichier": "4fccb7b1.mp3",
-  "sim": 0.88,
-  "entendu": "Mon grand barrage est cd parce que la branche l'a frappé, le lac a baissé.",
-  "duree": 4.68,
-  "exag": 0.69,
-  "cfg": 0.57,
+  "sim": 1.0,
+  "entendu": "Mon grand barrage a cédé, parce que la branche l'a frappé.  Le lac a baissé.",
+  "duree": 4.4,
+  "exag": 0.84,
+  "cfg": 0.3,
   "emotion": {
    "nom": "tristesse",
    "force": 2
@@ -1864,10 +1864,10 @@
   "texte": "Notre hutte est au sec, parce qu’on a tiré la branche à temps !",
   "fichier": "8699d6eb.mp3",
   "sim": 0.93,
-  "entendu": "Notre hut est au sec, parce qu'on a tiré la branche à temps.",
-  "duree": 3.96,
-  "exag": 0.83,
-  "cfg": 0.53,
+  "entendu": "notre hûte est au sec parce qu'on a tiré la branche à temps.",
+  "duree": 3.89,
+  "exag": 0.95,
+  "cfg": 0.3,
   "emotion": {
    "nom": "joie",
    "force": 2,
@@ -1878,11 +1878,11 @@
   "qui": "firmin",
   "texte": "Notre hutte est inondée, parce que la branche a bouché la rivière. Tout est mouillé…",
   "fichier": "94de7d56.mp3",
-  "sim": 0.9,
-  "entendu": "Notre hutte est inondée parce que la branche a bouché la rivière, tout démouillé.",
-  "duree": 5.12,
-  "exag": 0.69,
-  "cfg": 0.57,
+  "sim": 0.87,
+  "entendu": "Notre hut est inondé, parce que la branche a bouché la rivière, tout est mouillé.",
+  "duree": 4.48,
+  "exag": 0.84,
+  "cfg": 0.3,
   "emotion": {
    "nom": "tristesse",
    "force": 2
@@ -1908,10 +1908,10 @@
   "texte": "Oui… Mais toi, tu veux que l’eau coule, et moi, qu’elle reste.",
   "fichier": "054b575f.mp3",
   "sim": 1.0,
-  "entendu": "Oui, mais toi, tu veux que l'eau coule, et moi, qu'elle reste.",
-  "duree": 4.44,
-  "exag": 0.64,
-  "cfg": 0.59,
+  "entendu": "Oui mais toi, tu veux que l'eau coule et moi, qu'elle reste.",
+  "duree": 3.33,
+  "exag": 0.79,
+  "cfg": 0.3,
   "emotion": {
    "nom": "tristesse",
    "force": 1
@@ -1964,10 +1964,10 @@
   "texte": "Pas de barrage ? L’eau ne resterait pas !",
   "fichier": "a3f55ddf.mp3",
   "sim": 0.88,
-  "entendu": "Pas du barrage, l'eau ne resterait pas.",
-  "duree": 2.88,
-  "exag": 0.69,
-  "cfg": 0.57,
+  "entendu": "Pas de barrage, l'eau ne resteraient pas.",
+  "duree": 2.32,
+  "exag": 0.84,
+  "cfg": 0.3,
   "emotion": {
    "nom": "inquietude",
    "force": 2
@@ -1978,10 +1978,10 @@
   "texte": "L’eau reste, et elle coule… C’est ça !",
   "fichier": "2cff575f.mp3",
   "sim": 1.0,
-  "entendu": "L'eau reste, et elle coule, c'est ça.",
-  "duree": 2.88,
-  "exag": 0.83,
-  "cfg": 0.53,
+  "entendu": "L'eau reste et elle coule, c'est ça ?",
+  "duree": 2.19,
+  "exag": 0.95,
+  "cfg": 0.3,
   "emotion": {
    "nom": "enthousiasme",
    "force": 2,
@@ -2023,10 +2023,10 @@
   "texte": "Tu es venu, cette nuit. Merci, Augustin.",
   "fichier": "f254ce5a.mp3",
   "sim": 1.0,
-  "entendu": "Tu es venu cette nuit. Merci, Augustin.",
-  "duree": 3.0,
-  "exag": 0.69,
-  "cfg": 0.57,
+  "entendu": "tu es venu cette nuit.  Merci Augustin.",
+  "duree": 2.71,
+  "exag": 0.84,
+  "cfg": 0.3,
   "emotion": {
    "nom": "tendresse",
    "force": 2,
@@ -2585,11 +2585,11 @@
   "qui": "firmin",
   "texte": "Avec les poutres, je refais mon barrage. Ma hutte sera au sec !",
   "fichier": "f8aab6dd.mp3",
-  "sim": 1.0,
-  "entendu": "Avec les poutres, je refais mon barrage, ma hutte sera au sec.",
-  "duree": 4.24,
-  "exag": 0.69,
-  "cfg": 0.57,
+  "sim": 0.92,
+  "entendu": "Avec les poutres, je refais mon barrage.  Ma huit sera au sec.",
+  "duree": 4.48,
+  "exag": 0.84,
+  "cfg": 0.3,
   "emotion": {
    "nom": "determination",
    "force": 2
@@ -3262,11 +3262,11 @@
   "qui": "firmin",
   "texte": "Hé, Plume ! Monte sur mon dos, je fais le bateau !",
   "fichier": "aba9a4d2.mp3",
-  "sim": 1.0,
-  "entendu": "Hé, plume, monte sur mon dos, je fais le bateau.",
-  "duree": 5.56,
-  "exag": 0.83,
-  "cfg": 0.53,
+  "sim": 0.9,
+  "entendu": "Et, plume, monte sur mon dos, je fais le bateau.",
+  "duree": 5.0,
+  "exag": 0.95,
+  "cfg": 0.3,
   "emotion": {
    "nom": "enthousiasme",
    "force": 2
@@ -3292,9 +3292,9 @@
   "fichier": "bfdb8e3c.mp3",
   "sim": 1.0,
   "entendu": "Moi, jamais.",
-  "duree": 2.52,
-  "exag": 0.83,
-  "cfg": 0.53,
+  "duree": 1.76,
+  "exag": 0.95,
+  "cfg": 0.3,
   "emotion": {
    "nom": "malice",
    "force": 2
@@ -3306,9 +3306,9 @@
   "fichier": "79ddbffa.mp3",
   "sim": 1.0,
   "entendu": "Encore un tour, accroche-toi.",
-  "duree": 2.16,
-  "exag": 0.83,
-  "cfg": 0.53,
+  "duree": 1.92,
+  "exag": 0.95,
+  "cfg": 0.3,
   "emotion": {
    "nom": "enthousiasme",
    "force": 2
@@ -3319,10 +3319,10 @@
   "texte": "Oh ! Un poisson !",
   "fichier": "085085f1.mp3",
   "sim": 1.0,
-  "entendu": "Oh, un poisson !",
-  "duree": 1.84,
-  "exag": 0.83,
-  "cfg": 0.53,
+  "entendu": "Oh ! Un poisson !",
+  "duree": 1.88,
+  "exag": 0.95,
+  "cfg": 0.3,
   "emotion": {
    "nom": "malice",
    "force": 2
@@ -3348,9 +3348,9 @@
   "fichier": "7740986b.mp3",
   "sim": 1.0,
   "entendu": "Coucou, c'était pour rire.",
-  "duree": 2.04,
+  "duree": 1.78,
   "exag": 0.95,
-  "cfg": 0.5,
+  "cfg": 0.3,
   "emotion": {
    "nom": "joie",
    "force": 3
@@ -3377,9 +3377,9 @@
   "fichier": "17ce6aa3.mp3",
   "sim": 1.0,
   "entendu": "Terminus, tout le monde descend.",
-  "duree": 2.4,
-  "exag": 0.83,
-  "cfg": 0.53,
+  "duree": 2.07,
+  "exag": 0.95,
+  "cfg": 0.3,
   "emotion": {
    "nom": "joie",
    "force": 2
@@ -5814,14 +5814,15 @@
   "qui": "firmin",
   "texte": "Si, Augustin ! Je les prends !",
   "fichier": "e008e61f.mp3",
-  "sim": 0.73,
-  "entendu": "Si, Augustin, je l'y prends.",
-  "duree": 2.96,
-  "exag": 1.0,
+  "sim": 1.0,
+  "entendu": "Si, Augustin, je les prends.",
+  "duree": 3.53,
+  "exag": 0.95,
   "cfg": 0.3,
   "emotion": {
    "nom": "colere",
-   "force": 2
+   "force": 2,
+   "nuance": "têtu, il tire sur la poutre"
   }
  },
  "13a99aac": {
@@ -7601,6 +7602,35 @@
   "emotion": {
    "nom": "joie",
    "force": 1
+  }
+ },
+ "0be1f75d": {
+  "qui": "firmin",
+  "texte": "Aide-moi à finir mon barrage et tu pourras passer dessus !",
+  "fichier": "0be1f75d.mp3",
+  "sim": 1.0,
+  "entendu": "Aide-moi à finir mon barrage et tu pourras passer dessus.",
+  "duree": 3.64,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "65f4d7d1": {
+  "qui": "firmin",
+  "texte": "Ce barrage, je le fais tout seul en une heure ! … Copeau ? Brindille ? Vous venez ?",
+  "fichier": "65f4d7d1.mp3",
+  "sim": 0.93,
+  "entendu": "Ce barrage, je le fais tout seul en une heure.  Copo, Brindy, vous venez ?",
+  "duree": 4.69,
+  "exag": 0.89,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "fierte",
+   "force": 3,
+   "nuance": "se vante, puis appelle son équipe"
   }
  }
 }

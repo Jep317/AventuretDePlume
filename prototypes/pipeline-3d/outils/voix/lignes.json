@@ -6562,5 +6562,16 @@
   "lot": "/tmp/l9.json",
   "exag": 0.43,
   "cfg": 0.3
+ },
+ {
+  "qui": "firmin",
+  "texte": "Ce barrage, je le fais tout seul en une heure ! … Copeau ? Brindille ? Vous venez ?",
+  "emotion": {
+   "nom": "fierte",
+   "force": 3,
+   "nuance": "se vante, puis appelle son équipe"
+  },
+  "exag": 0.74,
+  "cfg": 0.56
  }
 ]
