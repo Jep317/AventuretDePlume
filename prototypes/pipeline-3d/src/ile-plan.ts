@@ -12,7 +12,7 @@ export const PONT_Y = 5
 
 /** La côte, point par point, dans le sens des aiguilles d'une montre vue d'en haut (depuis l'embouchure vers l'ouest). */
 export const COTE: P2[] = [
-  [-9, 61], [-20, 64], [-32, 60], [-42, 54], [-54, 52.5], [-66, 53], [-74, 57], [-84, 60], [-93, 53], [-99, 40], [-109, 31], [-122, 24],
+  [-9, 61], [-20, 64], [-32, 60], [-42, 54.5], [-47, 52.4], [-54, 52.4], [-56.5, 55], [-62, 56], [-67, 55.5], [-75, 57.5], [-84, 60], [-93, 53], [-99, 40], [-109, 31], [-122, 24],
   [-133, 8], [-137, -14], [-146, -40], [-150, -72], [-141, -104], [-120, -128], [-92, -150], [-58, -168], [-18, -176], [26, -182], [70, -186],
   [112, -178], [144, -156], [160, -124], [158, -90], [148, -62], [150, -36], [141, -12], [126, 8], [118, 30], [104, 46], [88, 52], [74, 62], [63, 66],
   [56, 58], [47, 54], [38, 57], [31, 66], [21, 67], [12, 61],
@@ -38,7 +38,7 @@ export const VOIE: [number, number, number][] = [
 ]
 /** Les chemins (polylignes). */
 export const CHEMINS: Record<string, P2[]> = {
-  port: [[-52, 49], [-49.6, 44], [-50.6, 41.6], [-57.4, 41], [-58.8, 39.4], [-56.8, 37.9], [-49, 34.4]],
+  port: [[-56, 49], [-62.4, 48.4], [-65, 45.8], [-64.6, 42.8], [-61.4, 39.5], [-56.8, 37.1], [-49, 34.4]],
   rue: [[-40, 29], [-39, 22], [-38, 14], [-39, 9.5]],
   pont: [[-36, 33], [-28.8, 34.2], [-24.5, 30], [-22.5, 19], [-20.5, 10.5], [-14, 5], [-6, 1.2], [6, 1.2]],
   saules: [[-8, 2], [-10, 8], [-9, 15]],
@@ -54,6 +54,11 @@ export const CHEMINS: Record<string, P2[]> = {
   sommet: [[80, -52], [74, -62], [66, -70], [70, -80], [58, -86], [62, -95], [51, -102], [47, -111]],
 }
 
+/** Le port : un seul front de mer, à une seule hauteur, d'ouest en est : la rive et ses maisons, le quai de bois, le quai de pierre
+ *  d'où part le ponton. Le terrain y est plat ; [x0, x1, z0, z1]. */
+export const PORT: { h: number; plats: [number, number, number, number][] } = { h: 1.0, plats: [[-62.4, -31.6, 45.8, 52.8], [-62.4, -55.8, 45.8, 54.8]] }
+/** Les chemins pavés (les autres sont en terre). */
+export const PAVES_CHEMINS = new Set(['port'])
 /** Les ruisseaux des décors, de la source au bout : celui du jardin des mots (src/jardin-monde.ts) ; celui de la forêt des
  *  Murmures (src/murmures-relief.ts), qui devient celui de la halte (src/halte-relief.ts) et passe la voie au ponceau. */
 export const RUISSEAUX: Record<string, P2[]> = {
@@ -61,7 +66,7 @@ export const RUISSEAUX: Record<string, P2[]> = {
   foret: [[75.0, -70.0], [71.9, -62.5], [68.7, -54.9], [66.2, -48.9], [64.8, -43.5], [63.4, -37.7], [61.8, -31.9], [60.4, -26.0], [58.8, -20.2], [57.0, -14.5], [47.5, -11.5], [44, -9.6], [39, -8.6], [34, -7.4], [28, -7.0], [22, -6.4], [17.5, -4.8], [16, -2.4], [16, -0.45], [15.8, 1.6], [14, 4.4], [10.5, 7.5], [6, 10.5], [3.2, 13]],
 }
 /** Les sols pavés : la place, la place de la gare, le port ; [x, z, rayon]. */
-export const PAVES: [number, number, number][] = [[-42.5, 33, 7], [-39.5, 9.6, 5], [-50, 47.5, 4], [-57, 47.5, 4], [-101, 7.5, 4]]
+export const PAVES: [number, number, number][] = [[-42.5, 33, 6], [-39.5, 9.6, 5], [-101, 7.5, 4]]
 
 /** Un lieu de l'histoire : son nom sur la carte (outils/carte-ile.cjs). `genre` : déjà joué dans le jeu, ou prévu plus
  *  tard. `nomEn` : où écrire le nom, en pixels de la carte depuis le lieu (un trait les relie s'il est loin). */
@@ -69,7 +74,7 @@ export interface Lieu { nom: string; en: P2; genre: 'jeu' | 'plus-tard'; nomEn?:
 export const LIEUX: Record<string, Lieu> = {
   phare: { nom: 'Phare', en: [PHARE.x, PHARE.z], genre: 'plus-tard', nomEn: [0, 44] },
   marche: { nom: 'Marché, plage aux épaves', en: [-84, 55], genre: 'plus-tard', nomEn: [-56, -30] },
-  quai: { nom: 'Quai', en: [-58, 52], genre: 'jeu', nomEn: [-10, 52] },
+  quai: { nom: 'Quai', en: [-52, 52], genre: 'jeu', nomEn: [-10, 52] },
   ponton: { nom: 'Ponton', en: [-38, 58], genre: 'jeu', nomEn: [0, 44] },
   place: { nom: 'Place de Mirabou', en: [-42.5, 34], genre: 'jeu', nomEn: [80, 46] },
   poste: { nom: 'Poste', en: [-47.5, 29], genre: 'jeu', nomEn: [-74, 4] },
@@ -118,8 +123,8 @@ export const BATIMENTS: Pose3[] = [
   { o: 'quai_phare', en: [PHARE.x, PHARE.z], k: 1.9, lacet: 0.5, y: 2.2 },
   // le port (le quai regarde la mer), le ponton à l'est
   { o: 'quai', en: [-52, 52], lacet: N }, { o: 'quai_rive', en: [-55.8, 52], lacet: N }, { o: 'quai_cabane', en: [-47.6, 49.4], lacet: S, k: 1.5 },
-  { o: 'rue_maison_b', en: [-70, 45], lacet: 0.15 }, { o: 'rue_maison_a', en: [-64.5, 44.4], lacet: 0.05 }, { o: 'place_maison', en: [-59.5, 44], lacet: -0.05 }, { o: 'rue_maison_c', en: [-54.5, 43.4], lacet: -0.12 },
-  { o: 'ponton_jetee', en: [-38, 55], lacet: O },
+  { o: 'rue_maison_b', en: [-69.4, 47.4], lacet: 0.5 }, { o: 'rue_maison_a', en: [-57.4, 44.2] }, { o: 'place_maison', en: [-52.6, 44.2] }, { o: 'rue_maison_c', en: [-47.8, 44.2] },
+  { o: 'ponton_jetee', en: [-38, 53], lacet: O },
   // la place : la poste, l'auberge, la boulangerie, la fontaine
   { o: 'place_poste', en: [-47.5, 28] }, { o: 'place_auberge', en: [-41.5, 26.6] }, { o: 'boulangerie', en: [-34.5, 31], lacet: -0.7 },
   { o: 'place_maison', en: [-52.6, 30.5], lacet: 0.5 }, { o: 'place_fontaine', en: [-42.6, 33.6], k: 1.2 }, { o: 'rue_maison_c', en: [-31, 26.4], lacet: -0.3 },
