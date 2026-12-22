@@ -128,7 +128,7 @@ def planches(bois, joint, axe=0, pas=0.09, part=0.1):
 def facade(o, n, x0, *, lx, lz=0.7, h, mur, toit='#C0533A', toit2='#943C2A', porte='#3E7DB8', cadre='#F4F0E6',
            volet='#5E8F45', vitre='#7FA9C6', pierre='#B5AC9C', joint='#8F887B', porte_x=0.0, fenetres=(),
            vitrine=None, store=None, cheminee=True, fleurs=('#E0414B', '#F4C542'), balcon=False, lucarne=False,
-           enseigne=None, z0=0.0, lacet=0.0, socle=0.32):
+           enseigne=None, z0=0.0, lacet=0.0, socle=0.32, volet_mobile=None):
     """Une façade de maison vue de près, au pied (x0, z0) du milieu du mur de devant, tournée de `lacet`.
 
     `lx` : demi-largeur ; `lz` : profondeur (le mur part vers -z) ; `h` : hauteur des murs ;
@@ -136,6 +136,8 @@ def facade(o, n, x0, *, lx, lz=0.7, h, mur, toit='#C0533A', toit2='#943C2A', por
     rez-de-chaussée, 1 au premier ; `vitrine` : (x, demi-largeur) d'une grande vitrine au rez ;
     `store` : couleurs (fond, rayure) d'un store au-dessus de la vitrine ; `enseigne` : (côté ±1,
     pictogramme, couleur du fond, couleur du dessin) d'une enseigne pendue à une potence.
+    `volet_mobile` : (k, j) le volet j (0 : gauche, 1 : droite) de la fenêtre k est laissé de côté (un objet à part, que
+    le jeu fait bouger : la farce du volet de l'auberge) ; sa charnière est rendue dans info['volet'].
     Rend les points utiles (repère de l'objet) : la porte, le seuil, les fenêtres, l'enseigne."""
     c, s = np.cos(lacet), np.sin(lacet)
     Ry_ = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
@@ -193,7 +195,11 @@ def facade(o, n, x0, *, lx, lz=0.7, h, mur, toit='#C0533A', toit2='#943C2A', por
 
     for k, (fx, e) in enumerate(fenetres):
         y = (REZ * 0.52 if e == 0 else REZ + ETAGE * (e - 1) + ETAGE * 0.5)
-        fenetre(o, f'f{n}_{k}', P_, Ry_, fx, y, K, fleurs[k % len(fleurs)] if fleurs else None, balcon=(balcon and e == 1))
+        sans = volet_mobile[1] if volet_mobile and volet_mobile[0] == k else None
+        fenetre(o, f'f{n}_{k}', P_, Ry_, fx, y, K, fleurs[k % len(fleurs)] if fleurs else None, balcon=(balcon and e == 1), sans_volet=sans)
+        if sans is not None:
+            sx = (-1, 1)[sans]
+            info['volet'] = P_(fx + sx * (0.26 + 0.045 + 0.01), y, 0.025)
         info['fenetres'].append(dict(centre=P_(fx, y, 0.05), etage=e, appui=P_(fx, y - 0.3, 0.14)))
     if vitrine:
         vx, vl = vitrine
@@ -227,7 +233,7 @@ def facade(o, n, x0, *, lx, lz=0.7, h, mur, toit='#C0533A', toit2='#943C2A', por
     return info
 
 
-def fenetre(o, nom, P_, Ry_, x, y, K, fleur, balcon=False, l=0.26, hf=0.34):
+def fenetre(o, nom, P_, Ry_, x, y, K, fleur, balcon=False, l=0.26, hf=0.34, sans_volet=None):
     """Une fenêtre en relief : cadre, vitre à croisillons, appui, volets ouverts, jardinière fleurie."""
     o.forme(Bo(f'{nom}_cadre', None, P_(x, y, 0.02), V(l + 0.045, hf + 0.045, 0.02), R=Ry_, couleur=K['cadre']))
 
@@ -242,6 +248,8 @@ def fenetre(o, nom, P_, Ry_, x, y, K, fleur, balcon=False, l=0.26, hf=0.34):
     o.forme(Bo(f'{nom}_appui', None, P_(x, y - hf - 0.06, 0.06), V(l + 0.08, 0.025, 0.07), R=Ry_, couleur=K['pierre']))
     vv = planches(K['volet'], K['volet'] * 0.75, axe=1, pas=0.07, part=0.18)
     for j, sx in enumerate((-1, 1)):
+        if j == sans_volet:
+            continue
         o.forme(Bo(f'{nom}_volet{j}', None, P_(x + sx * (l + 0.045 + l / 2 + 0.01), y, 0.025), V(l / 2, hf + 0.03, 0.012), R=Ry_, paint=lambda P: vv(P)))
     if balcon:
         o.forme(Bo(f'{nom}_balcon', None, P_(x, y - hf - 0.04, 0.22), V(l + 0.25, 0.03, 0.22), R=Ry_, couleur=K['pierre']))

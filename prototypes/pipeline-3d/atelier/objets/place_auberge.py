@@ -10,7 +10,11 @@ def decrire():
     o.decor()
     i = facade(o, 0, 0.0, lx=1.45, lz=0.9, h=3.15, mur='#E6B8B0', toit='#8C4A3A', toit2='#6B3428', porte='#7A4A2A', volet='#2F6B5A',
                porte_x=0.0, fenetres=((-0.9, 0), (0.9, 0), (0.0, 1), (-0.9, 1), (0.9, 1)), balcon=True, lucarne=True,
-               enseigne=(1, 'lit', '#2F6B5A', '#F3E6C8'), fleurs=('#E0414B', '#F08AB0'))
+               enseigne=(1, 'lit', '#2F6B5A', '#F3E6C8'), fleurs=('#E0414B', '#F08AB0'),
+               volet_mobile=(4, 1))
+    # Le volet droit de la fenêtre de droite, à l'étage, est à part (place_volet, accroche « volet ») : une farce le
+    # ferme d'un coup et le rouvre (lot F2, scene/place.decor.json).
+    o.accroche('volet', i['volet'], normale=(0, 1, 0), haut=(0, 0, -1))
     # La devanture : un bandeau vert où le jeu écrit AUBERGE (l'enfant le lit).
     bandeau(o, 0, 2.5, '#2F6B5A')
     o.zone('porte', i['porte']['centre'], i['porte']['demi'])
