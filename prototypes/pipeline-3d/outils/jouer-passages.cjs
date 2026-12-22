@@ -3,7 +3,7 @@
 // lire, se tromper une fois, trouver, gagner le souvenir. Avec une autre : on en parle, rien ne s'ouvre, le jeu continue.
 // (Pistache : jouer-grottes.cjs.) Boulon (la machine), Gribouille (le rocher), Roussette (la piste) aussi ; `jouer-coins.cjs`
 // joue les deux premiers plus à fond (deux erreurs, relire, refuser). `SERVEUR=…` : un serveur déjà là. En temps réel, dans une petite fenêtre : une à deux minutes.
-// Usage : HEROS=rubis|caramel|paillette|boulon|gribouille|roussette|plume… [SERVEUR=…] CHROMIUM=… node outils/jouer-passages.cjs horloge|ravin|cristaux|machine|rocher|piste [--captures dossier] [--taille 640x360] [--version P5]
+// Usage : HEROS=rubis|caramel|paillette|boulon|gribouille|roussette|plume… [SERVEUR=…] CHROMIUM=… node outils/jouer-passages.cjs horloge|ravin|cristaux|machine|rocher|piste [--captures dossier] [--taille 640x360] [--version P5] [--passage non (ravin, piste)]
 const { chromium } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -56,6 +56,12 @@ const [width, height] = val('--taille', '640x360').split('x').map(Number), dossi
   } else {
     await attendre('la demande', () => !!document.querySelector('[data-choix=ouvrir]'))
     await photo('demande')
+    if (args.includes('non')) {                                 // --passage non : elle refuse, rien n'est gardé, le jeu continue
+      await presser('[data-choix=continuer]')
+      await attendre('la suite', () => { const e = window.montagne?.etat?.(); return !!e && e.attente === 'toucher' })
+      if (await p.evaluate((h) => !!localStorage.getItem('plume.aventure.annexes.essai.' + h)?.includes('"souvenir"'), heros)) throw new Error('refusé, et pourtant un souvenir')
+      console.log(`OK ${id} refusé par ${heros}`); process.exit(0)
+    }
     await presser('[data-choix=ouvrir]')
     if (dossier && ['machine', 'rocher', 'piste'].includes(id)) { await attendre('le coin', () => document.body.classList.contains('en-boutique')); await p.waitForTimeout(1200); await photo('coin') }
     await attendre('les mots', () => [...document.querySelectorAll('#j-ai-lu, #passage-lu, [data-choix=lu]')].some((e) => e.getClientRects().length))
