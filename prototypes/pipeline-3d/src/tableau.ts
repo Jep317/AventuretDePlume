@@ -96,6 +96,7 @@ export class Objet {
   readonly position = this.racine.position
   readonly tour = this.racine.quaternion
   constructor(readonly id: string, readonly fiche: FicheObjet, readonly meuble: boolean, readonly echelle = 1, modele?: Group) {
+    this.racine.name = id
     if (modele) this.racine.add(modele)
     this.racine.scale.setScalar(echelle)
   }

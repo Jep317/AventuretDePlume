@@ -1,8 +1,11 @@
-// Ce qui se met entre la caméra et la scène (un mur, une maison du village voisin) est caché tant qu'il gêne
-// (Jérémie, 21/12 : « Il faut les masquer selon les caméras pour que ça soit utilisable »). Commun aux lieux dehors.
-// On travaille par objet du décor (une maison, un arbre), avec sa boîte : est caché ce qui contient la caméra, ou ce
-// que traverse la ligne de la caméra à ce qu'elle regarde (Plume, le point visé), sans contenir ce point lui-même.
-// Les grandes choses (le sol, les reliefs, plus de 25 m) et les petites (moins de 40 cm) ne sont jamais cachées.
+// Ce qui se met entre la caméra et la scène est caché tant qu'il gêne, MAIS SEULEMENT ce qu'on a désigné, lieu par
+// lieu (Jérémie, 21/12 23 h 44 : « attention avec ta règle d'effacer tout décor entre Plume et moi, ça casse beaucoup
+// de choses ; il faut mieux gérer ça au cas par cas quand ça gêne vraiment, comme les maisons dans la rue »).
+// Avant, tout objet du décor de 40 cm à 25 m pouvait disparaître : le poteau de la place, le filet du quai, la
+// boulangerie vue de sa propre rue s'effaçaient dès que la caméra tournait. Maintenant la page donne la LISTE des
+// objets qui ont le droit de s'effacer (dans un fichier de décor : `"cache": true`, voir decor.ts, cachables()).
+// Est caché un objet de la liste qui contient la caméra, ou que traverse la ligne de la caméra à ce qu'elle regarde
+// (Plume, le point visé), sans contenir ce point lui-même.
 import { Box3, Ray, Vector3, type Object3D } from 'three'
 
 export class Masque {
@@ -10,20 +13,14 @@ export class Masque {
   private caches = new Set<Object3D>()
   private ray = new Ray()
 
-  /** Les objets qui peuvent gêner : `racines` (les groupes des décors visibles), sauf `garder`. */
-  preparer(racines: Object3D[], garder: (o: Object3D) => boolean = () => false): void {
+  /** Les SEULS objets qui peuvent s'effacer quand ils gênent (liste explicite, au cas par cas). */
+  preparer(objets: Object3D[]): void {
     this.liberer()
     this.boites = []
-    for (const r of racines) {
-      r.updateMatrixWorld(true)
-      for (const o of r.children) {
-        if (garder(o)) continue
-        const b = new Box3().setFromObject(o)
-        if (b.isEmpty()) continue
-        const s = b.getSize(new Vector3())
-        if (Math.max(s.x, s.y, s.z) > 25 || Math.max(s.x, s.y, s.z) < 0.4) continue
-        this.boites.push({ o, b })
-      }
+    for (const o of objets) {
+      o.updateMatrixWorld(true)
+      const b = new Box3().setFromObject(o)
+      if (!b.isEmpty()) this.boites.push({ o, b })
     }
   }
 
