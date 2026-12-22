@@ -94,8 +94,8 @@ R.orbit.maxDistance = 9
 
 // ─── Les écrits : noms des lieux, mots des aides, petits mots d'appel (textes proposés, à relire) ────────────────────
 const PAPIER: Style = { matiere: 'papier', ecriture: 'imprimerie' }
-// Pilotée par la nuit (lot CR3) : les mots et les appels se lisent sur le grand plan de la page du moteur ; ici, du papier blanc.
-const AECRIRE = PILOTEE ? '' : 'à écrire'
+// Les mots et les appels se lisent sur le grand plan de la page du moteur (lot CR3) ; ici, du papier blanc, jamais « à écrire ».
+const AECRIRE = ''
 const textes: Record<string, string> = {}
 for (const [id, nom] of Object.entries(TEXTES.lieux)) textes[`lieu.${id}`] = nom
 for (let k = 1; k <= 12; k++) textes[`mot.${k}`] = AECRIRE
@@ -420,7 +420,7 @@ $('#mesures').innerHTML = `<p><b>La poste, quartier général de la nuit</b></p>
   <table><tr><th>Objet</th><th>Triangles</th><th>Poids</th><th>Fabrication</th></tr>
   ${lignes.map(([fi, o]) => `<tr><td>${fi.nom}</td><td>${fi.mesures.triangles}</td><td>${Math.round(o / 1024)} ko</td><td>${fi.controle.erreurs.length ? 'à reprendre' : 'propre'}</td></tr>`).join('')}
   <tr><td>${Object.keys(PORTRAITS).length} portraits</td><td></td><td>${Math.round(kPortraits)} ko</td><td></td></tr></table>
-  <p>Aucun mot n'est peint : les noms des lieux sont proposés (à relire), les mots des aides et les appels sont « à écrire ».</p>`
+  <p>Aucun mot n'est peint : les noms des lieux sont proposés (à relire), les mots des aides et les appels se lisent dans la page de la nuit.</p>`
 
 nuit(!params.has('jour'))
 cadrer(params.get('vue') ?? 'large')

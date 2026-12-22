@@ -142,6 +142,9 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   e = await attendre((x) => x.attente === 'poste', 'le quartier général')
   verifier(e.page === 'qg.html' && e.lieu === 'village.poste' && e.veilles === 0 && e.plan, 'la nuit devrait commencer à la poste, le grand plan ouvert', e)
   verifier(e.journal.some((l) => /^Mamie Bérénice : .*m’abriter ici/.test(l)), 'Bérénice vient s’abriter à la poste', e.journal)
+  // Le but est dit avant le plan (Jérémie, 22/12) : la tempête, l'équipe, un lieu chacun ; puis seulement la consigne de Plume.
+  const but = e.journal.findIndex((l) => /^Barnabé : Alors on forme une équipe/.test(l))
+  verifier(e.journal.some((l) => /^Barnabé : La tempête va faire des dégâts/.test(l)) && but >= 0 && but < e.journal.findIndex((l) => /^Plume : Qui va où/.test(l)), 'Barnabé dit le but avant le plan : des dégâts, une équipe, un lieu chacun', e.journal)
   verifier(!e.journal.some((l) => /à écrire/.test(l)), 'plus rien « à écrire » dans la nuit', e.journal.filter((l) => /à écrire/.test(l)))
   await photo('poste-plan')
   // Le plan : trois lieux, chacun avec son appel à lire ; cinq portraits en bande, assez gros pour un doigt.
@@ -195,6 +198,9 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
     await tap('#plan-nuit [data-lieu="riviere"] .pn-tete')
     e = await attendre((x) => x.lieux.firmin === 'riviere', 'Firmin reposé à la rivière', 8000)
     verifier(!(await cadre('qg.html').evaluate(() => window.scene.etat())).berenice, 'Bérénice posée sur le plan : elle n’est plus à la poste', e)
+    // Le départ est guidé (Jérémie, 22/12) : Barnabé dit que Margot dira où aller, et le bouton « Partir » bat.
+    e = await attendre((x) => x.journal.some((l) => /^Barnabé : L’équipe est prête/.test(l)), 'Barnabé dit de partir et pourquoi', 20000)
+    verifier(e.journal.some((l) => /Margot te dira où on a besoin de toi/.test(l)) && await p.evaluate(() => document.querySelector('#pn-partir').classList.contains('pret')), 'le départ est guidé : où l’on va, et le bouton « Partir » se montre', e.journal.slice(-4))
     await p.waitForTimeout(900)
     await photo('portraits-poses')
   }

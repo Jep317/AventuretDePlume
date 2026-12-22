@@ -3318,6 +3318,12 @@ très court par aide ; Bérénice s'abrite à la poste et aide.
   la demande ne s'anime qu'une fois tous ses modèles lus ; la hauteur du pont du ponton n'est pas celle du terrain.
 - **Limites** : les répliques nouvelles (18 à 48, 62) n'ont pas de voix enregistrée ; « près du poêle » est dit mais la
   poste n'a pas de poêle ; `qg.html` seule montre encore l'ancien mur à onze pions.
+- **Dire le but avant de donner la main** (retour de Jérémie, 22/12 : « on explique que c'est une création d'équipe pour
+  gérer les dégâts ? Je n'ai pas l'impression », puis « on me dit de filer par la porte, mais je ne sais pas où je vais ») :
+  avant le plan, Barnabé dit le but en deux phrases (les dégâts, l'équipe, un lieu chacun) ; l'équipe posée, il dit la
+  suite (« Margot te dira où on a besoin de toi »), le bouton « Partir » bat, et si le plan est rangé la relance cadre la
+  porte. Un écran de choix nouveau commence toujours par pourquoi, puis quoi faire, puis ce qui vient après ; le robot
+  le vérifie dans le journal. Plus aucune carte « à écrire » dans `qg.ts`, même seule.
 - **Contrôles** : voie B plan mieux et voie A plan abîmé au doigt, à 915 × 412. Pas d'histoire entière (réunion).
 - **Bilan** : généralisé, le défi sous condition, l'équipe, la lueur, la légende à lire, la mesure des tailles par le
   robot. Le plus coûteux : tenir 28 points pour trois appels, cinq portraits et un mot sur 412 points de haut ; c'est ce
