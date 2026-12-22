@@ -5,13 +5,13 @@
 //   panneaux-observatoire : les pancartes d'en haut, rangées du premier coup ;
 //   pelotes      la caisse de laine de la halte : une faute et ses aides, trois nombres, l'écharpe pour Anatole.
 // Chaque jeu tourne dans son onglet, en même temps que les autres.
-// Avant : PAGE=montagne, montagne-alpage, montagne-observatoire npx vite build (ou --dossier apercus/prologue).
+// Joue dans le lien construit (apercus/prologue, ou --dossier).
 // Usage : [CHROMIUM=…] [SONDE=dossier] node outils/jouer-annexes-montagne.cjs [--jeu etoiles] [--dossier d] [--captures d] [--taille 1280x720]
 const { chromium } = require('playwright')
-const http = require('node:http'), fs = require('node:fs'), path = require('node:path')
+const fs = require('node:fs'), path = require('node:path')
 const args = process.argv.slice(2)
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
-const captures = val('--captures', '/tmp/annexes-montagne'), dossier = val('--dossier', '')
+const captures = val('--captures', '/tmp/annexes-montagne'), dossier = path.resolve(val('--dossier', path.join(__dirname, '../apercus/prologue')))
 const [width, height] = val('--taille', '960x540').split('x').map(Number)
 fs.mkdirSync(captures, { recursive: true })
 const verif = (c, m) => { if (!c) throw new Error(m) }
@@ -130,11 +130,7 @@ async function ranger({ p }) {
 }
 
 ;(async () => {
-  const serveur = http.createServer((q, r) => {
-    const nom = path.basename(q.url.split('?')[0]), f = dossier ? path.join(dossier, nom) : path.join(__dirname, '..', `dist-${nom.replace('.html', '')}`, nom)
-    if (!fs.existsSync(f)) { r.writeHead(404); return r.end() }
-    r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); fs.createReadStream(f).pipe(r)
-  }).listen(0)
+  const { serveur } = require('./serveur.cjs').servir(dossier)   // comme un hébergeur : bons types
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   let rate = 0
   await Promise.all(Object.keys(JEUX).filter((j) => !args.includes('--jeu') || val('--jeu') === j).map(async (jeu) => {
@@ -152,7 +148,7 @@ async function ranger({ p }) {
     }
     try {
       await p.goto(`http://localhost:${serveur.address().port}/montagne.html#muet&vite&annexes=neuf&annexe=${jeu}`)
-      await p.click('#aller', { force: true })
+      await p.waitForSelector('#aller', { state: 'visible' }); await p.click('#aller', { force: true })
       await p.waitForSelector('[data-choix="annexe-oui"]')
       await JEUX[jeu]({ p, capture, choix, etat, retoucher })
       fautes.push(...(await etat()).erreurs)
