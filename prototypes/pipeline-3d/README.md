@@ -3758,3 +3758,10 @@ ou vraie bouche, sept émotions, « Il parle », « De près », « Avec le corp
 - La COLÈRE ne se lit pas avec les sourcils seuls (descendus de plus de 2 cm, ils s'enfoncent dans la tête) : il faut le regard coupé en biais. `paupiere=dict(fronce=(nez, tempe))` ajoute une paupière au bord en biais, basse vers le nez, rangée au-dessus de l'œil ; expression `fronce=0..1`, `Personnage.fronce()`. Avec un peu de `rieurs` (0,3) l'œil se plisse.
 - Les sourcils en arc de Plume penchent à l'envers de ceux de Barnabé : vérifier le signe de `penché` en image pour chaque personnage (dans le jeu, la colère de Plume a l'air inquiète et sa tristesse fâchée).
 - Deux fabrications en même temps avec le serveur de pages ouvert : la page se recharge au milieu des photos. Photographier l'une après l'autre.
+- Six autres visages (castors, loutres, Rosalie ; essai du 22/12) : `atelier/fabrique/visage.py`, `expressions_museau(p, B, joue, …)`, donne à tout museau à vraie bouche les huit expressions communes ; un personnage ne règle que ses écarts (`e` ampleur, `sourcils`, `rieurs`, `oh`, `leve`). Page de comparaison : `PAGE=visages-avant-apres npx vite build`.
+- LE SIGNE DES SOURCILS : sur les museaux, un `penché` positif BAISSE le bout intérieur. « triste » a donc l'air fâché et « fache » l'air triste. `sourcils=-1` le remet à l'endroit. Toujours le vérifier en image.
+- Les sourcils sont une pièce à part (`sourcils`) : fondus dans la tête, ils tirent la peau en franges.
+- Dents de castor : deux incisives dans une pièce `dents` attachée à la TÊTE (pas à la mâchoire), pointues à 0,75.
+- Une retouche de joue ne doit pas bouger l'œil ni les paupières, sinon du blanc sort sous la paupière du bas : atelier.py met ces retouches à zéro sur les coques.
+- Paupière : `enrobe` (angle dont elle entoure l'œil) et `recule` (où se range la paupière fâchée) évitent les éclats blancs près du nez.
+- Garder des dents du bas même cachées (`bas=0.004`) : sans elles, la peau se déchire aux coins de la bouche de Rosalie.
