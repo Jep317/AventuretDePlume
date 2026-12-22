@@ -191,7 +191,10 @@ const HABITANTS: Record<string, { id: string; sur?: string; place?: string; en?:
   boulangerie: [{ id: 'rosalie', sur: 'boulangerie', place: 'seuil' }],
   quai: [{ id: 'capitaine', sur: 'banc-capitaine', place: 'assis' }],
 }
-if (APRES) HABITANTS.rue.push({ id: 'lili', en: [0.3, -1.15], lacet: 0.1 })
+if (APRES) {
+  HABITANTS.rue.push({ id: 'lili', en: [0.3, -1.15], lacet: 0.1 })
+  HABITANTS.rue.find((h) => h.id === 'hector')!.en = [-1.9, -1.12]   // sa main touchait sa boîte pendant qu'il regarde les pots
+}
 const fabrique = (id: string) => !!GLB[`../modele/${id}/${id}.glb`]
 /** Les lettres posées dans le décor, et le moment qui les fait trouver (elles disparaissent quand il est joué). */
 const LETTRES_VUES: Record<string, string> = { 'lettre.l5': 'lettre-du-tilleul', 'lettre.l7': 'lettre-des-caisses', 'lettre.l8': 'lettre-du-filet', lettre: 'lettre-de-la-fenetre' }

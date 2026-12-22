@@ -73,7 +73,7 @@ export class CoinDesSouhaits {
       // Assis sur la planchette (il suit la corde) ou sur le banc, derrière la table : les pieds pendent devant.
       const haut = Math.min(...b.fiche.volumes.filter((v) => v.k === 'e' && v.genre === 'corps' && v.os === 'hips').map((v) => v.c![1] - (v.r as number[])[1]))
       const pied = (k: 'L' | 'R') => { const p = b.fiche.pieds[k].cheville; return new Vector3(p[0], p[1] + 0.03, p[2] + 0.12) }
-      o.position.set(x, (c === 'table' ? BANC : ASSISE) - haut, z)
+      o.position.set(x, (c === 'table' ? BANC : ASSISE + 0.02) - haut, z)
       b.asseoir({ hauteur: haut, pieds: { L: pied('L'), R: pied('R') }, dos: 0.05 })
     })
   }

@@ -57,14 +57,30 @@ const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
     if (p) await p.context().close()
   }
 
-  const liste = [...parties.map((x) => x.nom), 'parcours', 'mascottes', 'illisibles'].filter((n) => !seulement.length || seulement.some((x) => n.startsWith(x))).filter((_, i) => i % parts === part - 1)
+  const liste = [...parties.map((x) => x.nom), 'village', 'parcours', 'mascottes', 'illisibles'].filter((n) => !seulement.length || seulement.some((x) => n.startsWith(x))).filter((_, i) => i % parts === part - 1)
+  // Le village après la tempête (jeux annexes 4 et 13) : ouvert depuis la reprise, il ne touche pas à la partie gardée.
+  if (liste.includes('village')) await essai('village', async () => {
+    const x = parties.find((y) => y.page.includes('apres-tempete')), partie = JSON.stringify({ version: 1, tableau: { page: x.page, bouton: 'Continuer ▶' }, transmis: x.transmis, point: { etat: x.etat, plus: x.plus } })
+    const p = await page({ [CLE]: partie })
+    await pret(p)
+    await p.click('text=Se promener au village', { force: true })
+    const cadre = () => p.frames().find((y) => y.url().includes('/tournee.html'))
+    for (let k = 0; k < 240 && !(await cadre()?.evaluate(() => window.tournee?.etat().pret).catch(() => false)); k++) await p.waitForTimeout(250)
+    const e = await cadre().evaluate(() => window.tournee.etat())
+    verif(e.pret && e.lieu === 'village.rue-de-mirabou' && e.ouverts.includes('annexe:facades'), 'le village : ' + JSON.stringify([e.lieu, e.ouverts]))
+    await p.screenshot({ path: `${captures}/village.jpg`, type: 'jpeg', quality: 80 })
+    verif((await p.evaluate((k) => localStorage.getItem(k), CLE)) === partie, 'la partie gardée a changé')
+    return p
+  })
   for (const x of parties.filter((y) => liste.includes(y.nom))) await essai(x.nom, async () => {
     const nom = x.page.split('.')[0]
     const p = await page({ [CLE]: JSON.stringify({ version: 1, tableau: { page: x.page, bouton: 'Continuer ▶' }, transmis: x.transmis, point: { etat: x.etat, plus: x.plus } }) })
     await pret(p)
     // une fois la tournée du village faite, le courrier du jour est proposé aussi (src/jouer.ts, tourneeFaite)
+    // et le village à repeindre, une fois la tempête passée (tempetePassee)
+    const village = nom === 'montagne' || x.page.includes('apres-tempete')
     const courrier = !['arrivee', 'tri', 'tournee'].includes(nom)
-    verif(pareil(await boutons(p), ['▶ Reprendre', ...(courrier ? ['📬 Le courrier du jour'] : []), '↻ Recommencer du début']), 'boutons : ' + (await boutons(p)).join(', '))
+    verif(pareil(await boutons(p), ['▶ Reprendre', ...(courrier ? ['📬 Le courrier du jour'] : []), ...(village ? ['🎨 Se promener au village'] : []), '↻ Recommencer du début']), 'boutons : ' + (await boutons(p)).join(', '))
     await p.click('#aller', { force: true })
     const f = p.frames().find((y) => y.url().includes(`/${nom}.html`))
     let e

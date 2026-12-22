@@ -3951,3 +3951,31 @@ change se refait donc deux fois : `fabriquer.py personnage <nom>`, puis `<nom>_j
   plus le chemin de la place. Plan large d'abord, flèches pour s'approcher, « Voir toute la rue » pour en sortir.
 - **Reste** : Perle et Margot (d8-2, d9-2 : pas posées dans ces lieux), les petits mots, les colis.
 - Robot : `node outils/jouer-courrier.cjs [--etoiles]` (sur le lien construit). Répliques : courrier/jeu.textes.ts.
+
+### Mirabou en couleurs et la boîte à souhaits (lot JA6, 22/12) : jeux annexes 4 et 13
+
+- **Ce que c'est.** Après la tempête, les façades sont sales ; Lili (la timide) demande qu'on vienne avec elle voir les
+  voisins. Chacun a écrit ce qu'il aime (jamais une couleur) ; l'enfant lit, puis choisit un pot pour le mur, les volets,
+  la porte. Toute couleur est acceptée ; celle que l'habitant redoute le fait rire. Deux enseignes attendent un mot des
+  dictées (« Chez Rosalie », « Au beau bateau »). Sur la place, la boîte rouge de Lucie : trois souhaits à lire, un seul à
+  réaliser, et trois images pour dire ce que c'est (balançoire, kiosque, grande table).
+- **Où.** `src/facades.ts` + `facades.textes.ts`, `src/souhaits.ts` + `souhaits.textes.ts` + `souhaits-place.ts`,
+  `src/peindre.ts` (la peinture elle-même). Le village après la tempête n'existait pas : c'est la page de la tournée
+  avec `#apres-tempete` (rien n'y est gardé de l'histoire), ouverte par « 🎨 Se promener au village » dans jouer.html
+  (à la fin de l'histoire, et sur l'écran de reprise une fois la tempête passée).
+- **Repeindre un objet de l'atelier.** `repeignable(o, teintes, règles)` (`atelier/objets/_village.py`) fabrique, à côté
+  de l'image, un masque (`<id>.masque.png` : rouge = mur, vert = volets, bleu = porte) et note dans la fiche la teinte
+  d'origine de chaque rôle. Le jeu multiplie l'image par le rapport des deux teintes : les planches, les pierres et les ombres peintes
+  restent. Un nouveau lieu qui montre ces maisons appelle `new Facades()`, `monter`, `remettre` : il relit la trace
+  `facades` du registre. C'est fait pour la rue, la place, la boulangerie et le village vu de la luge. La carte de l'île
+  et l'arrivée restent d'origine exprès : on les voit avant la tempête.
+- **Vérifier.** `node outils/jouer-couleurs.cjs facades|enseigne|rosalie|souhaits|kiosque|table [--pixel7]` ;
+  `node outils/jouer-reprise.cjs --lien <dossier> --seulement village` ; `src/couleurs.test.ts`.
+- **Leçons.** (1) Un panneau de choix ne doit pas cacher ce qu'il change : il se met à droite (en bas, debout) et la caméra
+  décale la maison de l'autre côté. (2) Une petite habitante se cadre de près, et Plume se place à côté d'elle, pas devant.
+  (3) Une devanture peut être cachée par le décor d'un autre jeu (le rideau du théâtre cachait l'auberge) : regarder du
+  point de vue large avant d'y mettre du texte à lire. (4) Un jeu annexe de plus sur la place peut se proposer au rechargement et
+  bloquer le robot d'un autre jeu : chaque robot marque les propositions voisines comme entendues.
+- **Bilan.** Devenu commun : le masque de peinture, `renommer` un écriteau, la promenade d'après la tempête. Propre à la
+  scène : la planche de l'auberge, les trois constructions. Le plus coûteux : les cadrages au téléphone. Reste toléré : 1,8 cm
+  de contact entre les jambes et la planchette de la balançoire.
