@@ -3858,7 +3858,7 @@ page avant / après et les modèles d'essai `<nom>vrai` ne sont plus dans le dé
 
 **Contrôles** : les dix passent tous leurs essais de mouvement et de visage. Lunettes, masque, tuba et écharpe regardés
 sur cinq mascottes, la barbe sur trois. Pas regardés : monocle, lunettes en cœur, étoile, lune et de nuit ; un vrai
-téléphone ; les scènes de l'histoire.
+téléphone. Rejoués avec les nouveaux visages : arrivée, tournée avec Roussette et sa barbe, théâtre, nuit de tempête (voie B).
 
 **Après avoir refait un visage** : `outils/mascottes.ts` ; la barbe de chaque mascotte à museau (`fabriquer.py vestiaire
 beard <nom>`, puis `outils/vestiaire.ts apercus/prologue <nom>` ; liste `RETAILLES` de `src/vestiaire.ts`) ; les portraits
