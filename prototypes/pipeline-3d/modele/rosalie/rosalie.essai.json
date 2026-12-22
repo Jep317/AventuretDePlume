@@ -1,7 +1,7 @@
 {
  "personnage": "rosalie",
  "pieces": [],
- "points": 21308,
+ "points": 26280,
  "jointes": [],
  "lignes": [
   {
@@ -26,7 +26,7 @@
    "quoi": "mouvement « oui »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.00370000068591369
+   "pliure": 0.005007901495864366
   },
   {
    "quoi": "mouvement « non »",
@@ -44,7 +44,7 @@
    "quoi": "mouvement « triste »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.004607502775106321
+   "pliure": 0.005925083516106031
   },
   {
    "quoi": "mouvement « hausser »",
@@ -125,6 +125,12 @@
    "pliure": 0
   },
   {
+   "quoi": "expression « ravi »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
    "quoi": "expression « surpris »",
    "propre": true,
    "endroits": [],
@@ -143,6 +149,12 @@
    "pliure": 0
   },
   {
+   "quoi": "expression « peur »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
    "quoi": "expression « endormi »",
    "propre": true,
    "endroits": [],
@@ -152,7 +164,7 @@
    "quoi": "bouche grande ouverte, tête baissée",
    "propre": true,
    "endroits": [],
-   "pliure": 0.0831218171026421
+   "pliure": 0.037868197305769215
   },
   {
    "quoi": "regard au bout de sa course",

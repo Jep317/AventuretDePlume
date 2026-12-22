@@ -11,12 +11,14 @@ import numpy as np
 
 from fabrique.base import SIDES, C, E, Rx, Ry, Rz, V, Xl, Yu, Zf, ecailles, ellipse, euler, unit
 from fabrique.ouvrage import Personnage
+from personnages.regards import LANGUE, bec_vrai, volets
 
 # (doigts un peu plus étroits et écartés que dans le prototype : sinon leurs peaux se soudent, le contrôle de fabrication le dit)
 MAIN = dict(xs=[-0.037, 0, 0.037], y=0.055, len=[0.05, 0.042], r=0.0145, open=[0.06, 0.05], closed=[0.85, 0.9], splay=0.16, thumb=dict(x=0.05, y=0.02, z=0.002, len=0.04))
 
 
-def decrire():
+def decrire(vrai=True):
+    """vrai : le visage refait du 22/12 (bec sur une langue, yeux rieurs, regard fâché). vrai=False : l'ancien visage."""
     p = Personnage('hector', 'Hector')
     K = p.couleurs(body='#8E9BAE', light='#AEB9C8', dark='#6F7C90', deep='#566276', tuft='#2B2D35', tuftLight='#4A4D58', face='#FCFCF9', belly='#F6F7F8',
                    bellyLight='#FFFFFF', scallop='#D9DEE5', tip='#3A3F4C', beak='#EFA83A', beakLight='#FFD27A', beakDark='#C98420', bouche='#8A3B2A',
@@ -158,7 +160,7 @@ def decrire():
             p.forme(E(f'sourcil{j}{nom}', 'brow' + nom, bc + BR @ V(0.058 * math.sin(a), 0.058 * (math.cos(a) - 1), 0), V(0.013, 0.008, 0.008), R=BR @ Rz(-a), couleur=K['tuft'], sig=0.003), T_)
         # Les yeux : grands, ronds, bien ouverts.
         o = p.oeil(nom, s, oeil_c[nom], oeil_r[nom], (HEADC, HEADR), rayon=0.052, visible=VISIBLE, aplati=0.5, iris=(0.006, 0.0),
-               couleurs=dict(blanc=K['face'], iris=K['iris'], irisClair=K['irisLight'], pupille=K['pupil']), paupiere=dict(couleur=K['head'], repos=0.037, ferme=0.055))
+               couleurs=dict(blanc=K['face'], iris=K['iris'], irisClair=K['irisLight'], pupille=K['pupil']), paupiere=dict(couleur=K['head'], repos=0.037, ferme=0.055, **(volets(VISIBLE, K['face'], K['light'], K['tuft']) if vrai else {})))
         # pour les lunettes : le sommet de l'œil paupière comprise, où il regarde, son haut, son rayon visible
         yeux.update({'sommet' + nom: o['Cc'] + o['RHO'] * 1.03 * oeil_r[nom][:, 2], 'regard' + nom: oeil_r[nom][:, 2], 'haut' + nom: oeil_r[nom][:, 1], 'rayon' + nom: VISIBLE})
     p.forme(E('menton', 'head', on(0, -0.2, 0.86), V(0.068, 0.05, 0.028), R=Rx(0.2), paint=paint_masque), T_)       # le bas du masque, sous le bec
@@ -181,20 +183,28 @@ def decrire():
     BB = BA + davant * 0.13
     p.forme(C('becPointe', 'head', BB, BB + du * 0.05, 0.013, 0.004, plat=0.6, face=Zf, paint=paint_bec), T_)
     JB = BK + V(0, -0.014, 0.018)
-    p.machoire(BK + V(0, -0.012, -0.02), JB + dbas * 0.12, 0.35,
-               [C('machoire', 'jaw', JB, JB + dbas * 0.15, 0.02, 0.008, plat=0.7, face=Zf, paint=paint_machoire, proxy='corps', partie='head')], tris=700)
+    joue = lambda s: on(s * 0.74, -0.27, 0.985)
+    if vrai:
+        # Long et fin, serré sous le haut : la langue ne se voit que bec ouvert.
+        dl = unit(V(0, -0.24, 1))
+        bec_vrai(p, JB, BK + V(0, -0.012, -0.02), dl, (0.02, 0.011, 0.12), None, parle=0.3, joue=joue, coin=lambda s: BK + V(s * 0.028, 0, 0.004), k=0.66,
+                 formes=[C('machoire', 'jaw', JB, JB + dl * 0.14, 0.021, 0.007, plat=0.7, face=Zf, paint=paint_machoire, proxy='corps', partie='head'),
+                         C('langue', 'jaw', JB + V(0, 0.005, 0), JB + V(0, 0.005, 0) + dl * 0.1, 0.0155, 0.006, plat=0.7, face=Zf, couleur=LANGUE, partie='head')])
+    else:
+        p.machoire(BK + V(0, -0.012, -0.02), JB + dbas * 0.12, 0.35,
+                   [C('machoire', 'jaw', JB, JB + dbas * 0.15, 0.02, 0.008, plat=0.7, face=Zf, paint=paint_machoire, proxy='corps', partie='head')], tris=700)
     p.sourcils(haut=0.02, penche=0.42)
 
     # Les retouches de forme et les expressions : elle n'a pas de lèvres, ce sont les joues qui sourient.
-    joue = lambda s: on(s * 0.74, -0.27, 0.985)
-    p.retouche('sourire', [(joue(s), 0.04, V(0, 0.009, 0.003)) for s in (1, -1)])
-    p.retouche('moue', [(joue(s), 0.04, V(0, -0.008, -0.002)) for s in (1, -1)])
-    p.expression('neutre', retouches=dict(sourire=0.5))     # un reste de sourire : digne mais aimable
-    p.expression('content', retouches=dict(sourire=1.0), sourcils=(0.5, 0.0), paupieres=0.08, machoire=0.15)
-    p.expression('surpris', sourcils=(1.0, 0.0), paupieres=-0.4, machoire=0.7)
-    p.expression('triste', retouches=dict(moue=1.0), sourcils=(0.3, 0.8), paupieres=0.3)
-    p.expression('fache', retouches=dict(moue=0.5), sourcils=(-0.7, -0.9), paupieres=0.2)
-    p.expression('endormi', sourcils=(-0.3, 0.2), paupieres=0.85)
+    if not vrai:
+        p.retouche('sourire', [(joue(s), 0.04, V(0, 0.009, 0.003)) for s in (1, -1)])
+        p.retouche('moue', [(joue(s), 0.04, V(0, -0.008, -0.002)) for s in (1, -1)])
+        p.expression('neutre', retouches=dict(sourire=0.5))     # un reste de sourire : digne mais aimable
+        p.expression('content', retouches=dict(sourire=1.0), sourcils=(0.5, 0.0), paupieres=0.08, machoire=0.15)
+        p.expression('surpris', sourcils=(1.0, 0.0), paupieres=-0.4, machoire=0.7)
+        p.expression('triste', retouches=dict(moue=1.0), sourcils=(0.3, 0.8), paupieres=0.3)
+        p.expression('fache', retouches=dict(moue=0.5), sourcils=(-0.7, -0.9), paupieres=0.2)
+        p.expression('endormi', sourcils=(-0.3, 0.2), paupieres=0.85)
 
     # Où poser des pièces, jusqu'où tournent les articulations --------------------------------
     p.ancre('cou', 'chest', centre=NB + V(0, 0.05, 0), rayon=0.065)

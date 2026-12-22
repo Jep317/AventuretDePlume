@@ -4,7 +4,7 @@
 from personnages.castor import castor
 
 
-def decrire():
-    return castor('firmin', 'Firmin', k=0.92, porte=('crayon', 'tube'), parole=1.15,
+def decrire(vrai=True, essai=False):
+    return castor('firmin', 'Firmin', k=0.92, porte=('crayon', 'tube'), vrai=vrai, essai=essai, parole=1.15,
                   couleurs=dict(fur='#7A4B2A', habit='#D9A53A', habitDeep='#B5842A'),
                   tenue=dict(genre='gilet'))

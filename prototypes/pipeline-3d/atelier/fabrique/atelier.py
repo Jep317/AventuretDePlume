@@ -371,7 +371,7 @@ def fabriquer(o, out, base=None, mouvements=None):
             vs.append(pc['verts'])
             fs.append(pc['faces'] + n0)
             n0 += len(pc['verts'])
-        uv = deplier(scene, lot[0]['nom'], np.concatenate(vs), np.concatenate(fs), 66.0 if any(pc.get('qui') is not None for pc in lot) else o.depliage,
+        uv = deplier(scene, lot[0]['nom'], np.concatenate(vs), np.concatenate(fs), min(66.0, o.depliage) if any(pc.get('qui') is not None for pc in lot) else o.depliage,
                      'CONCAVE' if o.genre == 'personnage' else 'AABB')   # serré pour un personnage (40 s), rapide pour le reste
         l0, l1 = lot[0]['f0'] * 3, lot[-1]['f1'] * 3
         UV[l0:l1, 0] = ((uv[:, 0] * 0.98 + 0.01) + col) / NP
@@ -452,6 +452,9 @@ def fabriquer(o, out, base=None, mouvements=None):
     # 5a. Les retouches de forme : des clés de forme, que le jeu dose de 0 à 1.
     if o.retouches:
         ob.shape_key_add(name='Basis')
+        dure = np.zeros(len(FERME), bool)                    # l'œil et ses paupières ne se déforment pas : une joue qui monte pousserait l'œil à travers la paupière
+        for pc in pieces:
+            dure[pc['v0']:pc['v1']] = 'paint' in pc
         for nom, touches in o.retouches.items():
             D = np.zeros_like(FERME)
             for c, r, d, cote in touches:
@@ -459,6 +462,7 @@ def fabriquer(o, out, base=None, mouvements=None):
                 if cote:
                     k = k * np.clip(COTE if cote == 'haut' else -COTE, 0, 1)
                 D += k[:, None] * d
+            D[dure] = 0
             sk = ob.shape_key_add(name=nom)
             sk.data.foreach_set('co', B3(FERME + D).reshape(-1))
             sk.value = 0.0
