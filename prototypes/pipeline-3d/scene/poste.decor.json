@@ -117,7 +117,8 @@
    "accroche": "oiseau",
    "etats": [
     "farce"
-   ]
+   ],
+   "echelle": 1.5
   },
   {
    "id": "boule",
@@ -149,7 +150,7 @@
     "coucou.oiseau"
    ],
    "r": {
-    "profond": 0.11
+    "profond": 0.14
    }
   },
   {
