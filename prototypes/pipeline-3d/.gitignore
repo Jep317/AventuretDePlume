@@ -5,3 +5,4 @@ dist/
 *.npz
 __pycache__/
 dist-*/
+tsconfig.tsbuildinfo
