@@ -3,4 +3,4 @@ from personnages import barnabe
 
 
 def decrire():
-    return barnabe.decrire(vrai=True)
+    return barnabe.decrire(vrai=True, essai=True)

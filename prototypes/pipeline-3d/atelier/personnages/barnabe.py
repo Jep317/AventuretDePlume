@@ -10,9 +10,9 @@ from fabrique.ouvrage import Personnage
 MAIN = dict(xs=[-0.035, 0, 0.035], y=0.09, len=[0.04, 0.034], r=0.017, open=[0.1, 0.08], closed=[1.0, 1.15], splay=0.2, thumb=dict(x=0.052, y=0.03, z=0.006, len=0.036))
 
 
-def decrire(vrai=False):
+def decrire(vrai=True, essai=False):
     """vrai : l'essai du 22/12, une vraie bouche (fabrique/bouche.py) au lieu du trait peint ; le modèle s'appelle alors barnabevrai."""
-    p = Personnage('barnabevrai' if vrai else 'barnabe', 'Barnabé')
+    p = Personnage('barnabevrai' if essai else 'barnabe', 'Barnabé')
     K = p.couleurs(fur='#9A9BA8', dark='#3F3E4B', white='#FBF6EC', nose='#2A2630', pyj='#7DB3E8', pyjDeep='#5E97D3', cream='#FFF3D6', cap='#E8675C', pink='#F2A0A0',
                    ink='#2D3047', eye='#FFFDF6', iris='#9A6B3F', irisLight='#C9925A', pupil='#1B1410', bouche='#8A3B3B')
     M = p.bipede(cheville=0.05, hanche=(0.105, 0.05), cuisse=0.2, jambe=0.2, taille=0.16, cou=0.28, epaule=(0.2, 0.2), bras=0.22, avantbras=0.22)
