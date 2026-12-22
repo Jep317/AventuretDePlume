@@ -19,8 +19,6 @@ const HOME_H = 800
 const TOP = 40
 /** Bas de la terre : la maquette ajoute de la mer sous l'île pour le ponton et le bateau. */
 const BOTTOM = 560
-/** L'île en relief, sans le ponton de l'aventure (il reste une maquette). */
-const RELIEF_H = 620
 
 /** Petite maison vue de face, emblème et dessin de l'île de Plume. */
 export const HouseEmblem = ({ size = 44 }: { size?: number }) => (
@@ -96,7 +94,7 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
     const path: [number, number][] = []
     for (let u = 0; u <= 1.001; u += 0.05) path.push([W / 2 + Math.sin(u * 4) * 26 * u, 372 + u * 150])
     return {
-      W, H: RELIEF_H, top: TOP, bottom: BOTTOM, graine: s, theme: THEMES.home,
+      W, H: HOME_H, top: TOP, bottom: BOTTOM, graine: s, theme: THEMES.home,
       plats: [{ x: W / 2, y: 440, r: 70 }, { x: W * 0.82, y: 70, r: 34 }],
       chemins: [{ pts: path, petit: false }],
       scenes: [{ x: W * 0.17, y: 300, i: 0 }, { x: W * 0.83, y: 440, i: 1 }, { x: W * 0.2, y: 480, i: 2 }],
@@ -104,9 +102,30 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
       maison: { x: W / 2, y: 330, toit: roof.main, sombre: roof.dark },
     }
   }, [relief, W, s, roof.main, roof.dark])
+  const ponton = (
+    <>
+      <AdventureDock state={dock} onOpen={() => (PROLOGUE_3D ? location.assign(PROLOGUE_3D) : setIntro(true))} />
+      {intro && <AdventureIntro state={dock} onClose={() => setIntro(false)} />}
+      {!PROLOGUE_3D && <div className="dock-maquette">
+        <b>Maquette</b>
+        {(
+          [
+            ['avant', 'Avant'],
+            ['premiere', '1re fois'],
+            ['ensuite', 'Ensuite'],
+            ['courrier', 'Courrier'],
+          ] as const
+        ).map(([k, t]) => (
+          <button key={k} type="button" className={dock === k ? 'on' : ''} onClick={() => setDock(k)}>
+            {t}
+          </button>
+        ))}
+      </div>}
+    </>
+  )
   if (relief)
     return (
-      <div className="map-inner home-island relief" data-island="home" ref={box} style={{ height: RELIEF_H }}>
+      <div className="map-inner home-island relief" data-island="home" ref={box} style={{ height: HOME_H }}>
         <IslandGround id="home" plan={plan} />
         <button type="button" className="home-house" onClick={onOpen} aria-label="La maison des compagnons">
           <span className={`home-hearts ${hearts ? '' : 'empty'}`}>
@@ -122,7 +141,9 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
         )}
         <div className="home-sign" aria-hidden="true">
           <HouseEmblem size={38} />
+          <span className="map-name">l’île de Plume</span>
         </div>
+        {ponton}
       </div>
     )
   return (
@@ -157,23 +178,7 @@ export function HomeIsland({ onOpen }: { onOpen: () => void }) {
       <div className="home-sign" aria-hidden="true">
         <HouseEmblem size={38} />
       </div>
-      <AdventureDock state={dock} onOpen={() => (PROLOGUE_3D ? location.assign(PROLOGUE_3D) : setIntro(true))} />
-      {intro && <AdventureIntro state={dock} onClose={() => setIntro(false)} />}
-      {!PROLOGUE_3D && <div className="dock-maquette">
-        <b>Maquette</b>
-        {(
-          [
-            ['avant', 'Avant'],
-            ['premiere', '1re fois'],
-            ['ensuite', 'Ensuite'],
-            ['courrier', 'Courrier'],
-          ] as const
-        ).map(([k, t]) => (
-          <button key={k} type="button" className={dock === k ? 'on' : ''} onClick={() => setDock(k)}>
-            {t}
-          </button>
-        ))}
-      </div>}
+      {ponton}
     </div>
   )
 }

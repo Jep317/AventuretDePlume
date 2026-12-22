@@ -1,13 +1,15 @@
 import { CanvasTexture, DoubleSide, Mesh, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, type Matrix4 } from 'three'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import type { Personnage } from '../../prototypes/pipeline-3d/src/personnage'
+import { Piece, type FichePiece, type Personnage, type V3 } from '../../prototypes/pipeline-3d/src/personnage'
 import type { CompanionId } from '../data/companions'
 import { renderLayer } from '../data/wardrobe'
+import { image } from './chargement'
 
 /**
- * Les objets du vestiaire sur une mascotte en 3D : les dessins du jeu, découpés et cintrés sur le corps comme des
- * habits de papier. Les 50 objets marchent ainsi d'un coup, sans les modeler (de profil, ils restent minces).
+ * Les objets du vestiaire sur une mascotte en 3D. Ceux qui sont modelés (public/vestiaire, les mêmes que dans
+ * l'aventure : prototypes/pipeline-3d, « Le vrai vestiaire du jeu, en 3D ») se portent en volume. Les autres (les
+ * objets propres à une mascotte) restent les dessins du jeu, découpés et cintrés sur le corps comme du papier.
  */
 type Couche = Parameters<typeof renderLayer>[0]
 interface Place {
@@ -107,12 +109,96 @@ function piece(p: Place, t: CanvasTexture): Mesh {
   return m
 }
 
+type Rayon = Record<string, { couleurs: string[]; de: string }>
+/** Les objets retaillés pour une mascotte passent devant ceux de Plume (même gabarit) : les chaussures de Caramel. */
+const RETAILLES: Partial<Record<CompanionId, string>> = { rabbit: 'caramel' }
+const rayons = new Map<string, Promise<Rayon>>()
+function rayon(de: string): Promise<Rayon> {
+  let r = rayons.get(de)
+  if (!r) {
+    r = fetch(`vestiaire/${de}/index.json`)
+      .then(async (x) => (x.ok ? ((await x.json()) as Rayon) : {}))
+      .then((x) => Object.fromEntries(Object.entries(x).map(([id, o]) => [id, { ...o, de }])))
+      .catch(() => ({}))
+    rayons.set(de, r)
+  }
+  return r
+}
+async function modeles(qui: CompanionId): Promise<Rayon> {
+  const [p, a] = await Promise.all([rayon('plume'), RETAILLES[qui] ? rayon(RETAILLES[qui]) : {}])
+  return { ...p, ...a }
+}
+const fichiers = new Map<string, Promise<[ArrayBuffer, FichePiece]>>()
+function fichier(base: string): Promise<[ArrayBuffer, FichePiece]> {
+  let f = fichiers.get(base)
+  if (!f) {
+    const lire = async (x: string) => {
+      const r = await fetch(x)
+      if (!r.ok) throw new Error(`${x} : ${r.status}`)
+      return r
+    }
+    f = Promise.all([lire(`${base}.glb`).then((r) => r.arrayBuffer()), lire(`${base}.json`).then((r) => r.json() as Promise<FichePiece>)])
+    fichiers.set(base, f)
+    f.catch(() => fichiers.delete(base))
+  }
+  return f
+}
+
+/**
+ * La fiche d'une pièce, pour celui qui la porte. Les chaussures sont taillées sur les pieds de Plume : ceux d'une autre
+ * mascotte sont plus gros. On prend ses pieds à elle (griffes comprises) dans ce que la chaussure doit cacher.
+ */
+function chausser(fiche: FichePiece, b: Personnage): FichePiece {
+  const tasse = fiche.tasse?.map((t) => {
+    const os = t.prend.find((v) => v.os.startsWith('foot'))?.os
+    if (!os) return t
+    const pieds = b.fiche.volumes.filter((v) => v.os === os && v.k === 'e')
+    return { ...t, prend: [...t.prend, ...pieds.map((v) => ({ ...v, r: (v.r as V3).map((x) => x + 0.03) as V3 }))] }
+  })
+  return { ...fiche, pour: b.id, ...(tasse && { tasse }) }
+}
+
+/** Met les objets modelés ; rend ceux qui n'existent pas en volume (ou n'ont pas pu se charger). */
+async function enVolume(b: Personnage, qui: CompanionId, cles: string[], encore: () => boolean): Promise<string[]> {
+  if (!cles.length && !b.pieces.size) return []
+  const tout = await modeles(qui)
+  const reste: string[] = []
+  const neuves = await Promise.all(cles.map(async (cle) => {
+    const [id, couleur] = cle.split(':')
+    const o = tout[id]
+    if (!o) return void reste.push(cle)
+    try {
+      const base = `vestiaire/${o.de}/${id}`
+      const [map, f] = await Promise.all([image(`${base}.${o.couleurs.includes(couleur) ? couleur : o.couleurs[0]}.webp`, ''), fichier(base)])
+      const p = b.pieces.has(id) || b.rangees.has(id) ? null : await Piece.lire(f[0].slice(0), chausser(f[1], b))
+      return { id, map, p }
+    } catch {
+      reste.push(cle)
+    }
+  }))
+  if (!encore()) return reste
+  const voulus = new Set(neuves.map((n) => n?.id))
+  for (const id of [...b.pieces.keys()]) if (!voulus.has(id)) b.retirer(id)
+  for (const n of neuves) {
+    if (!n) continue
+    if (n.p) b.porter(n.p)
+    else if (!b.pieces.has(n.id)) b.remettre(n.id)
+    const peau = b.pieces.get(n.id)!.peau
+    peau.material = new MeshStandardMaterial({ map: n.map, roughness: 0.8 })
+    peau.castShadow = peau.receiveShadow = true
+    peau.frustumCulled = false
+  }
+  return reste
+}
+
 /** Habille la mascotte avec ces objets (clés « id:couleur ») ; retire les précédents. */
 export async function habiller(b: Personnage, qui: CompanionId, cles: string[]): Promise<void> {
   const D = b.racine.userData as { tenue?: string; pieces?: Mesh[] }
   const voulu = cles.join(',')
   if ((D.tenue ?? '') === voulu) return
   D.tenue = voulu
+  cles = await enVolume(b, qui, cles, () => D.tenue === voulu)
+  if (D.tenue !== voulu) return
   const neuves = cles.length === 0 ? [] : await Promise.all([...PLACES, BARBE].map(async (p) => {
     const t = await peindre(p.couche, cles.filter((c) => estBarbe(c) === (p === BARBE)), qui)
     return t && ([p, piece(p, t)] as const)

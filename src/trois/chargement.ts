@@ -11,8 +11,8 @@ const glbs = new Map<string, Promise<ArrayBuffer>>()
 const fiches = new Map<string, Promise<Fiche>>()
 const images = new Map<string, Promise<Texture>>()
 
-const lire = async (f: string): Promise<Response> => {
-  const r = await fetch(BASE + f)
+const lire = async (f: string, base = BASE): Promise<Response> => {
+  const r = await fetch(base + f)
   if (!r.ok) throw new Error(`${f} : ${r.status}`)
   return r
 }
@@ -26,10 +26,10 @@ function garde<T>(m: Map<string, Promise<T>>, cle: string, faire: () => Promise<
   return p
 }
 
-export const image = (nom: string): Promise<Texture> =>
-  garde(images, nom, async () => {
+export const image = (nom: string, base = BASE): Promise<Texture> =>
+  garde(images, base + nom, async () => {
     const img = new Image()
-    img.src = URL.createObjectURL(await (await lire(nom)).blob())
+    img.src = URL.createObjectURL(await (await lire(nom, base)).blob())
     await img.decode()
     URL.revokeObjectURL(img.src)
     const t = new Texture(img)

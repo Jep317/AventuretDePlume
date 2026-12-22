@@ -13,6 +13,7 @@ import { ISLANDS, islandOf } from '../map/islands'
 import { HomeIsland, HouseEmblem } from '../map/HomeIsland'
 import { LECTURE_ACTIVITIES, NodeSymbol, activitySpeech, kindOf, toLayout } from '../map/activities'
 import { IslandGround, reliefPossible } from '../map/IslandGround'
+import { useAtlas, usePetitEcran } from '../map/atlas'
 import { THEMES, type PlanIle } from '../trois/ile'
 import { LAYERS, borderOf, islandShape, sceneZoom, sceneryOf, seedOf } from '../map/scenery'
 
@@ -33,7 +34,7 @@ const STEP = 420
 
 /**
  * La carte : les îles sont côte à côte, chacune avec son propre chemin (pas de trajet entre elles).
- * Sur téléphone on glisse d'une île à l'autre ; sur grand écran on les voit ensemble.
+ * Sur téléphone, une seule grande mer qu'on glisse et qu'on pince (map/atlas.ts) ; sur grand écran, la page défile.
  */
 export function MapScreen({ go }: { go: Go }) {
   const saved = useSave((s) => s.dictees)
@@ -61,8 +62,24 @@ export function MapScreen({ go }: { go: Go }) {
   if (ci < 0) ci = 0
   const current = lastOpened && dictees.some((d) => d.id === lastOpened) ? lastOpened : saved[ci]?.id
 
+  const petit = usePetitEcran()
+  const cadreRef = useRef<HTMLDivElement>(null)
+  const mondeRef = useRef<HTMLDivElement>(null)
+  /** Le milieu de cet élément, dans le repère de la carte. */
+  const placeDe = (sel: string): [number, number] | null => {
+    const M = mondeRef.current
+    const el = M?.querySelector<HTMLElement>(sel)
+    if (!M || !el) return null
+    const a = M.getBoundingClientRect()
+    const b = el.getBoundingClientRect()
+    const z = a.width / M.offsetWidth || 1
+    return [(b.left + b.width / 2 - a.left) / z, (b.top + b.height / 2 - a.top) / z]
+  }
+  const { api: atlas, deLoin } = useAtlas(petit, cadreRef, mondeRef, () => placeDe(`[data-id="${current}"]`))
+
   // Montre l'île et l'activité en cours.
   useEffect(() => {
+    if (petit) return
     const el = rowRef.current?.querySelector<HTMLElement>(`[data-id="${current}"]`)
     const col = el?.closest<HTMLElement>('.map-inner')
     const row = rowRef.current
@@ -84,17 +101,23 @@ export function MapScreen({ go }: { go: Go }) {
   }, [])
 
   const showIsland = (id: string) => {
+    if (petit) {
+      const p = placeDe(id === 'home' ? '.home-house' : `[data-island="${id}"] [data-id="${current}"], [data-island="${id}"] .map-sign`)
+      const enCours = id !== 'home' && !!mondeRef.current?.querySelector(`[data-island="${id}"] [data-id="${current}"]`)
+      // Le panneau est tout en bas de l'île : on vise les premières étapes, juste au-dessus.
+      if (p) atlas.current?.aller(p[0], p[1] + (enCours ? 0 : id === 'home' ? 120 : -130))
+    }
     const row = rowRef.current
     const col = row?.querySelector<HTMLElement>(`[data-island="${id}"]`)
     if (id === 'home') {
       const home = document.querySelector<HTMLElement>('[data-island="home"]')
-      if (home) window.scrollTo({ top: home.getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' })
+      if (home && !petit) window.scrollTo({ top: home.getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' })
       setText(sayText('Voici l’île de Plume, avec la maison des compagnons !'))
       return
     }
     const m = maps.find((x) => x.isl.id === id)
     const def = islandOf(id)
-    if (row && col) {
+    if (row && col && !petit) {
       row.scrollTo({ left: col.offsetLeft - (row.clientWidth - col.clientWidth) / 2, behavior: 'smooth' })
       const top = col.getBoundingClientRect().top + window.scrollY
       window.scrollTo({ top: top - 120, behavior: 'smooth' })
@@ -103,7 +126,7 @@ export function MapScreen({ go }: { go: Go }) {
   }
 
   return (
-    <main className="screen map-screen">
+    <main className={`screen map-screen ${petit ? 'atlas' : ''}`}>
       <header className="topbar">
         <div className="counters">
           <StarCounter />
@@ -131,10 +154,11 @@ export function MapScreen({ go }: { go: Go }) {
         </div>
       </header>
 
-      <PlumeSays mood="smile" text={text} size={110} />
+      <PlumeSays key={petit ? text : ""} mood="smile" text={text} size={110} />
 
-      <div className={`map ${reliefPossible() ? 'sea' : ''}`}>
+      <div className={`map ${reliefPossible() ? 'sea' : ''} ${petit && deLoin ? 'far' : ''}`} ref={cadreRef}>
         {reliefPossible() && <Sky />}
+        <div className="map-world" ref={mondeRef}>
         <div className="archipelago" ref={rowRef}>
           {maps.map(({ isl, L }) => (
             <IslandMap
@@ -159,9 +183,26 @@ export function MapScreen({ go }: { go: Go }) {
         <div className="home-row">
           <HomeIsland onOpen={() => go({ name: 'house' })} />
         </div>
+        </div>
       </div>
       <IslandNav ids={maps.map((m) => m.isl.id)} onPick={showIsland} />
-      <MapArrows />
+      {petit ? (
+        <div className="map-arrows">
+          <Btn
+            label={deLoin ? 'Revenir près de moi' : 'Voir toute la carte'}
+            variant="primary"
+            onClick={() => {
+              const p = placeDe(`[data-id="${current}"]`)
+              if (!deLoin) atlas.current?.loin()
+              else if (p) atlas.current?.aller(p[0], p[1])
+            }}
+          >
+            {deLoin ? <ZoomIcon plus /> : <ZoomIcon />}
+          </Btn>
+        </div>
+      ) : (
+        <MapArrows />
+      )}
       {chest && <ChestModal onClose={() => setChest(false)} />}
     </main>
   )
@@ -300,6 +341,7 @@ function IslandMap({
       </IslandGround>
       <button type="button" className="map-sign" style={{ left: `${isl.sign.x}%`, top: isl.sign.y }} aria-label={def.name} onClick={onSign}>
         <def.Emblem />
+        <span className="map-name">{def.name}</span>
       </button>
 
       {L.nodes.map((n) => {
@@ -329,6 +371,16 @@ function IslandMap({
         </div>
       )}
     </div>
+  )
+}
+
+/** Loupe : + s'approcher, − voir tout. */
+function ZoomIcon({ plus }: { plus?: boolean }) {
+  return (
+    <svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" aria-hidden="true">
+      <circle cx="17" cy="17" r="11.5" />
+      <path d={`M26 26 L35 35 M12 17 h10${plus ? ' M17 12 v10' : ''}`} />
+    </svg>
   )
 }
 

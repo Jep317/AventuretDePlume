@@ -3382,3 +3382,13 @@ lieux, théâtre, actions).
   le jeu s'en sert, presque toujours à moitié), « étirer » et « hausser » (bras dans la joue), et les plus fortes chez
   Gribouille (« non », « derrière », 3 cm) et Paillette (« étirer », 5 cm), que le jeu n'emploie pas. À corriger dans
   `mascotte.py` (tête large, bras courts) avant de leur faire jouer l'aventure.
+
+**Le jeu en 3D réuni avec l'aventure (22/12, après-midi).**
+- *Carte au téléphone* (`src/map/atlas.ts`) : sur petit écran, la carte n'est plus une page qui défile mais un plan qu'on
+  glisse et qu'on pince, avec un bouton pour tout voir. De loin, un toucher rapproche au lieu d'ouvrir une étape.
+- *Maison au téléphone couché* : la scène à gauche, les commandes à droite, sans défilement (fin de `app.css`).
+- *Un seul vestiaire* : le jeu porte les pièces 3D de l'aventure (`public/vestiaire` est un lien vers
+  `apercus/prologue/vestiaire`). Les objets propres à une mascotte, pas encore modelés, restent en vignettes.
+- *Une chaussure taillée pour un autre* : elle cache les pieds de Plume, pas ceux, plus gros, d'une autre mascotte. On ajoute
+  les pieds de celle qui la porte à ce que la pièce tasse (`chausser`, `src/trois/tenues.tsx`) : rien à refabriquer.
+- `outils/lien.cjs` recopie aussi les mascottes du jeu (`trois/`). Après une réunion, le relancer, sinon le lien garde l'ancien jeu.
