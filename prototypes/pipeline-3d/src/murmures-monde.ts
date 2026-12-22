@@ -17,7 +17,7 @@ import FICHIER from '../scene/murmures.decor.json'
 
 export const DECOR = lire(FICHIER)
 /** Les points de vue d'où l'on regarde loin (le décor garde ces lignes dégagées). */
-export const YEUX = {
+export const YEUX = { large: new Vector3(3, 6.2, 19),
   bas: new Vector3(3, 6.2, 19),
   lacet: new Vector3(-6.2, 0, -18.2),       // le lacet de gauche, au-dessus du ravin (y : posé sur le sentier)
 }
@@ -109,19 +109,20 @@ export async function monterMurmures(R: Rendu, res: Ressources, png: (c: string)
 
   // ─── Les vues à garder : la montagne au-dessus des arbres, le lac depuis le lacet de gauche ─────
   YEUX.lacet.y = hauteur(YEUX.lacet.x, YEUX.lacet.z) + 1.2
-  const LIGNES: [Vector3, Vector3, number][] = [
+  const LIGNES: [Vector3, Vector3, number, number?][] = [          // de l'œil, vers quoi, l'angle dégagé, au moins (m)
     [YEUX.bas, lanterne.position, 0.07],
     [YEUX.lacet, new Vector3(LAC.x + 6, LAC.y, LAC.z - 4), 0.16],
     [YEUX.lacet, new Vector3(BUTTE.x, 0, BUTTE.z), 0.12],
     [YEUX.bas, new Vector3(BUTTE.x, hauteur(BUTTE.x, BUTTE.z) + 6, BUTTE.z), 0.05],     // la cabane, aperçue d'en bas
+    [YEUX.large, new Vector3(17.6, hauteur(17.6, -39), -39), 0.07, 3.4],     // la sortie vers l'alpage, qu'on touche depuis la vue large
   ]
   /** Un arbre en (x, z) de hauteur h cache-t-il une des vues ? */
-  const cache = (x: number, z: number, h: number) => LIGNES.some(([o, c, ang]) => {
+  const cache = (x: number, z: number, h: number) => LIGNES.some(([o, c, ang, min = 1.2]) => {
     const dx = c.x - o.x, dz = c.z - o.z, L = Math.hypot(dx, dz)
     const t = ((x - o.x) * dx + (z - o.z) * dz) / (L * L)
     if (t < 0.02 || t > 0.97) return false
     const ecart = Math.abs((x - o.x) * dz - (z - o.z) * dx) / L
-    if (ecart > Math.max(1.2, t * L * ang)) return false
+    if (ecart > Math.max(min, t * L * ang)) return false
     const yl = o.y + (c.y - o.y) * t
     return hauteur(x, z) + h > yl - 0.5
   })
