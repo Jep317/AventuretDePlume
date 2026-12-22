@@ -7,17 +7,9 @@ const fs = require('node:fs'), path = require('node:path')
 
 const dossier = process.argv[2] || 'dist-carte'
 const L = 1400, H = 930, VUE = [2.5, 56, 59, 1.5, 0, -10]
-/** Les passages de l'histoire qui ne sont pas des chemins au sol : [points, couleur, tirets, nom, où écrire le nom (0 à 1), décalage]. */
-const EAU = '#FFFFFF', SOUS = '#C9A6F2', DOUTE = '#D8402F'
-const PASSAGES = [
-  [[[-96, 112], [-78, 92], [-62, 66], [-57, 58]], EAU, '3 9', 'arrivée en mer', 0.25, [70, 4]],
-  [[[-37, 62], [-20, 76], [10, 82], [34, 74], [45, 60]], EAU, '3 9', 'bateau des loutres (marée haute)', 0.5, [0, 24]],
-  [[[-8, 15], [2, 13], [12, 12]], EAU, '7 6'],
-  [[[-3, -17], [6, -17]], EAU, '7 6'],
-  [[[-47, 27], [-40, 10], [-28, -10], [-21, -23]], SOUS, '2 8', 'tunnel des lettres', 0.88, [-84, -8]],
-  [[[-19, -26], [6, -30], [30, -18], [42, -6]], SOUS, '2 8', 'grande galerie', 0.45, [44, -14]],
-  [[[35, -0.5], [60, 10], [92, 26], [112, 28]], DOUTE, '10 8', 'suite de la ligne ?', 0.75, [0, -14]],
-]
+/** Les passages (PASSAGES, src/ile-plan.ts) : couleur et tirets de chaque genre. */
+const SOUS = '#C9A6F2', DOUTE = '#D8402F'
+const TRAITS = { mer: ['#FFFFFF', '3 9'], riviere: ['#FFFFFF', '7 6'], dessous: [SOUS, '2 8'], 'a-decider': [DOUTE, '10 8'] }
 const TEXTES = [['petit train', [-78, -8], [0, -14]], ['digue (marée basse)', [-101, 64], [66, 26]], ['embouchure', [2, 58], [0, 6]]]
 const ech = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
@@ -30,12 +22,13 @@ const ech = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;')
   await p.addStyleTag({ content: '#barre{display:none!important}' })
   await p.evaluate((v) => { window.ile.figer(); window.ile.brume(500, 900); window.ile.camera(v); window.ile.rendre() }, VUE)
   await p.screenshot({ path: path.join(dossier, 'ile.jpg'), type: 'jpeg', quality: 84 })
-  const plan = await p.evaluate(() => { const { LIEUX, COTE, VOIE } = window.ile.plan; return { LIEUX, COTE, VOIE } })
+  const plan = await p.evaluate(() => { const { LIEUX, COTE, VOIE, PASSAGES } = window.ile.plan; return { LIEUX, COTE, VOIE, PASSAGES } })
   const ou = (pts) => p.evaluate((q) => q.map(([x, z]) => window.ile.ecran(x, z, 0)), pts)
 
   const s = []
   const texte = (t, x, y, taille, couleur, plus = '') => s.push(`<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" text-anchor="middle" font-size="${taille}" font-weight="700" fill="${couleur}" stroke="#fffdf4" stroke-width="4" stroke-linejoin="round" paint-order="stroke"${plus}>${ech(t)}</text>`)
-  for (const [pts, couleur, tirets, nom, f, [dx, dy] = [0, 0]] of PASSAGES) {
+  for (const { points: pts, genre, nom, nomA: f, nomEn: [dx, dy] = [0, 0] } of plan.PASSAGES) {
+    const [couleur, tirets] = TRAITS[genre]
     // (points serrés : le trait suit le relief)
     const serre = pts.slice(1).flatMap((q, i) => Array.from({ length: 8 }, (_, k) => [0, 1].map((a) => pts[i][a] + ((q[a] - pts[i][a]) * k) / 8))).concat([pts[pts.length - 1]])
     const e = await ou(serre)
