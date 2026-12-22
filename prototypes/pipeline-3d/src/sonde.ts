@@ -18,7 +18,10 @@
 // Mise en route : `#sonde` dans l'adresse, ou `window.__SONDE = true` avant le chargement (outils/sonde.cjs le fait
 // pour les robots). `window.sonde.rapport()` rend le relevé ; si la page a `window.__sondeEcrire` (le robot), le
 // relevé lui est envoyé à chaque nouveauté.
-import { Box3, Matrix4, Vector3, type Mesh, type BufferGeometry, type Material, type Object3D, type Scene, type SkinnedMesh } from 'three'
+import { Box3, Matrix4, Mesh, MeshBasicMaterial, SphereGeometry, Vector3, type BufferGeometry, type Material, type Object3D, type Scene, type SkinnedMesh, type WebGLRenderer, type Camera } from 'three'
+
+/** Le rond rouge posé sur le pire point d'une grosse traversée, le temps que le robot prenne l'image. */
+const ROND = new MeshBasicMaterial({ color: '#FF2020', transparent: true, opacity: 0.75, depthTest: false })
 
 export const FROLEMENT = 0.005
 export const GROSSE = 0.015
@@ -31,6 +34,8 @@ export interface Traversee {
   max: number; quand: number; ou: [number, number, number]; moment: string
   /** Nombre d'images où elle se voit (au-dessus du frôlement), et la durée de la première à la dernière. */
   images: number; debut: number; fin: number
+  /** Images où le pire point de la traversée était dans le champ de la caméra, et la plus grande profondeur alors. */
+  aLEcran: number; maxEcran: number
 }
 
 const morceauxDe = new WeakMap<BufferGeometry, Morceau[]>()
@@ -195,12 +200,35 @@ function moment(): string {
 export interface Sonde { rapport(): { page: string; id: number; images: number; points: number; secondes: number; traversees: Traversee[] }; arreter(): void }
 
 /** Branche la sonde sur une scène : elle relit la peau à chaque image (pas : une image sur `pas`). */
-export function sonder(monde: Scene, pas = 1): Sonde {
+export function sonder(monde: Scene, vue?: { renderer: WebGLRenderer; camera: Camera }, pas = 1): Sonde {
   const debut = performance.now()
   const liste = new Map<string, Traversee>()
   let images = 0, points = 0, tour = 0, envoi = 0, change = false, vivant = true
   const p = new Vector3(), loc = new Vector3(), inv = new Matrix4(), boite = new Box3(), mb = new Box3()
   const ecrire = (window as unknown as { __sondeEcrire?: (s: string) => void }).__sondeEcrire
+  // Une image de chaque grosse traversée à son pire, prise DANS l'image même (pas un instant plus tard : le
+  // personnage aurait bougé), avec un rond rouge sur le point ; seulement si le point est à l'écran.
+  const voir = (window as unknown as { __sondeVoir?: (cle: string, image: string) => void }).__sondeVoir
+  const vus = new Map<string, number>()
+  const ndc = new Vector3()
+  const aLEcran = (ou: Vector3): boolean => {
+    if (!vue) return true
+    ndc.copy(ou).project(vue.camera)
+    return ndc.z > -1 && ndc.z < 1 && Math.abs(ndc.x) < 1 && Math.abs(ndc.y) < 1
+  }
+  const montrer = (cle: string, ou: Vector3, d: number) => {
+    if (!voir || !vue || d < GROSSE || d < (vus.get(cle) ?? 0) + 0.01) return
+    vus.set(cle, d)
+    const r = new Mesh(new SphereGeometry(0.03, 12, 8), ROND)
+    r.position.copy(ou)
+    r.scale.setScalar(Math.max(1, ou.distanceTo(vue.camera.getWorldPosition(ndc)) / 2.5))          // visible de loin aussi
+    r.renderOrder = 99
+    monde.add(r)
+    vue.renderer.render(monde, vue.camera)
+    const image = vue.renderer.domElement.toDataURL('image/jpeg', 0.7)
+    r.removeFromParent()
+    voir(cle, image)
+  }
   const id = Date.now()
   const rapport = () => ({ page: location.pathname.split('/').pop() ?? '', id, images, points, secondes: Math.round((performance.now() - debut) / 100) / 10, traversees: [...liste.values()].sort((a, b) => b.max - a.max) })
   const image = () => {
@@ -251,11 +279,15 @@ export function sonder(monde: Scene, pas = 1): Sonde {
         const cle = `${qui}|${s.nom}`
         const tr = liste.get(cle)
         ici ||= moment()
+        const pt = new Vector3(W[3 * ip], W[3 * ip + 1], W[3 * ip + 2])
+        const ecran = aLEcran(pt)
+        if (ecran) montrer(cle, pt, pire)
         if (!tr) {
-          liste.set(cle, { qui, dans: s.nom, genre: s.genre, os, max: pire, quand: t, ou: [W[3 * ip], W[3 * ip + 1], W[3 * ip + 2]].map((x) => Math.round(x * 100) / 100) as [number, number, number], moment: ici, images: 1, debut: t, fin: t })
+          liste.set(cle, { qui, dans: s.nom, genre: s.genre, os, max: pire, quand: t, ou: [W[3 * ip], W[3 * ip + 1], W[3 * ip + 2]].map((x) => Math.round(x * 100) / 100) as [number, number, number], moment: ici, images: 1, debut: t, fin: t, aLEcran: ecran ? 1 : 0, maxEcran: ecran ? pire : 0 })
           change = true
         } else {
           tr.images++
+          if (ecran) { tr.aLEcran++; tr.maxEcran = Math.max(tr.maxEcran, pire) }
           tr.fin = t
           if (pire > tr.max) {
             if (tr.max < GROSSE && pire >= GROSSE) change = true

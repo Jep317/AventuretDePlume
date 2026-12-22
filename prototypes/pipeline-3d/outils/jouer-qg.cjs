@@ -13,6 +13,7 @@ const fs = require('fs')
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   const ctx = await b.newContext(pixel7 ? { viewport: { width: 915, height: 412 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 720 } })
   const p = await ctx.newPage()
+  await require('./sonde.cjs')(p, 'qg')
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))
   p.on('console', (m) => m.type() === 'error' && erreurs.push(m.text()))

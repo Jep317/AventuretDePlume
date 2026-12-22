@@ -97,7 +97,7 @@ export class Objet {
   constructor(readonly id: string, readonly fiche: FicheObjet, readonly meuble: boolean, readonly echelle = 1, modele?: Group) {
     if (modele) this.racine.add(modele)
     this.racine.scale.setScalar(echelle)
-    this.racine.userData.sonde = { nom: id, genre: fiche.decor ? 'decor' : meuble ? 'meuble' : 'objet' }          // src/sonde.ts
+    this.racine.userData.sonde = { nom: /^decor\d*$/.test(id) ? `${fiche.id} (${id})` : id, genre: fiche.decor ? 'decor' : meuble ? 'meuble' : 'objet' }          // src/sonde.ts
   }
 
   appui(nom = 'dessus') {

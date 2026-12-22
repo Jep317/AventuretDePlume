@@ -155,7 +155,7 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
   }
   requestAnimationFrame(veille)
   // La sonde des traversées en jeu (src/sonde.ts) : `#sonde`, ou un robot qui l'a demandée (outils/sonde.cjs).
-  if (params.has('sonde') || (window as unknown as { __SONDE?: boolean }).__SONDE) sonder(monde)
+  if (params.has('sonde') || (window as unknown as { __SONDE?: boolean }).__SONDE) sonder(monde, { renderer, camera })
   const R = { renderer, monde, camera, orbit, image, habiller, cadrer }
   ;(window as unknown as { rendu: Rendu }).rendu = R          // pour le banc de fluidité (outils/fluidite.cjs)
   return R

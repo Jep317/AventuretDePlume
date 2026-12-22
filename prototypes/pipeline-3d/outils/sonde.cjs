@@ -12,4 +12,9 @@ module.exports = async function sonde(page, robot) {
     const r = JSON.parse(json)
     fs.writeFileSync(`${dossier}/${robot}--${r.page.replace(/\.html$/, '')}--${r.id}.json`, JSON.stringify({ robot, ...r }, null, 1))
   })
+  // L'image d'une grosse traversée à son pire (un rond rouge sur le point) : dossier/images/<robot>--<qui>--<dans>.jpg
+  fs.mkdirSync(`${dossier}/images`, { recursive: true })
+  await page.exposeFunction('__sondeVoir', (cle, image) => {
+    fs.writeFileSync(`${dossier}/images/${robot}--${cle.replace(/[|/ ]/g, '--')}.jpg`, Buffer.from(image.slice(image.indexOf(',') + 1), 'base64'))
+  })
 }
