@@ -1,5 +1,5 @@
 // L'alpage de Gisèle (lot MA du chapitre « Là-haut », 22/12), page d'essai du décor : le lieu montagne.alpage, sans
-// geste ni moteur, et SANS les bêtes de Gisèle (brebis ou chèvres : question en attente). Le décor :
+// geste ni moteur, et SANS les bêtes de Gisèle (des brebis, choix de Jérémie le 22/12). Le décor :
 // scene/alpage.decor.json, le relief : src/alpage-relief.ts, le monde (eau, prés, nuages, lanterne) : src/alpage-monde.ts,
 // que la page jouable (lot JLM) reprendra telle quelle. Plume est là pour l'échelle. Aucun texte n'est peint : la
 // plaque de la ferme et le panneau du sommet sont des étiquettes vierges (les fiches les rempliront, après relecture).
@@ -86,7 +86,7 @@ type FicheO = { nom: string; mesures: { triangles: number; glb: number; png: num
 const noms = [...new Set(DECOR.filter((d) => !d.id?.startsWith('modele.') && !d.id?.startsWith('papillon')).map((d) => d.objet))]
 $('#mesures').innerHTML = `<p><b>L'alpage de Gisèle</b></p><table><tr><th>Objet</th><th>Triangles</th><th>Poids</th><th>Fabrication</th></tr>
   ${noms.map((id) => { const fi = FICHES[`../modele/objets/${id}.json`] as FicheO; return `<tr><td>${fi.nom}</td><td>${fi.mesures.triangles}</td><td>${Math.round((fi.mesures.glb + fi.mesures.png) / 1024)} ko</td><td>${fi.controle.erreurs.length ? 'à reprendre' : 'propre'}</td></tr>` }).join('')}</table>
-  <p>Sans les bêtes de Gisèle (brebis ou chèvres : à décider). Les écrits (plaque de la ferme, panneau du sommet) sont des étiquettes vierges.</p>`
+  <p>Sans les bêtes de Gisèle (des brebis : à venir). Les écrits (plaque de la ferme, panneau du sommet) sont des étiquettes vierges.</p>`
 
 // ─── La boucle ───────────────────────────────────────────────────────────────────────────────────
 function poser(t: number, dt = 0): void {

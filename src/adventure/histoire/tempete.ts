@@ -154,7 +154,7 @@ export const SUITES: Record<Poste, [string, string]> = {
   boulangerie: ['gateau.habituel', 'recette.a-inventer'],
   // Le barrage ou la hutte tiennent / le lac baisse (voie B) ou la hutte est inondée (les autres voies).
   riviere: ['riviere.a-tenu', 'riviere.a-deborde'],
-  // Les chèvres sont à l'abri, Gisèle remercie / Chevrette s'échappe : on l'aperçoit chaque jour, retrouvée au sommet.
+  // Les brebis sont à l'abri, Gisèle remercie / Chevrette s'échappe : on l'aperçoit chaque jour, retrouvée au sommet.
   alpage: ['chevres.a-l-abri', 'piste.chevrette'],
   // Les miroirs intacts : une lumière rose pour la fête / les éclats : une guirlande qui scintille.
   observatoire: ['lumiere.rose', 'eclats.guirlande'],
@@ -277,7 +277,7 @@ const SCENES: { poste: Poste; lieu?: string; qui: string; protege: string; abime
   { poste: 'port', lieu: 'port.ponton', qui: 'perle', protege: 'Le bateau est resté au ponton, parce que le nœud a tenu toute la nuit.', abime: 'Le bateau a filé dans la nuit, parce que la corde a glissé. Il doit être quelque part sur la côte…' },
   { poste: 'remise', lieu: 'port.quai', qui: 'capitaine', protege: 'Ma vieille remise a tenu, parce que quelqu’un a accroché le toit. Un jour, je te montrerai ce que j’y garde…', abime: 'Le toit s’est envolé, parce que personne n’a pu l’accrocher. Mais regarde ce qui brille là-dessous : la lentille du vieux phare !' },
   { poste: 'boulangerie', lieu: 'village.boulangerie', qui: 'rosalie', protege: 'Ma farine est au sec, parce qu’on a tout monté à l’étage. Le gâteau de la fête est sauvé !', abime: 'Ma farine est toute mouillée, parce que personne n’a pu monter les sacs. Il va falloir inventer une autre recette…' },
-  { poste: 'alpage', qui: 'margot', protege: 'Là-haut, les chèvres sont à l’abri, parce que quelqu’un les a rentrées ! Gisèle dit merci !', abime: 'Là-haut, Chevrette s’est échappée, parce que personne n’est monté rentrer les chèvres ! On la voit sauter sur les rochers !' },
+  { poste: 'alpage', qui: 'margot', protege: 'Là-haut, les brebis sont à l’abri, parce que quelqu’un les a rentrées ! Gisèle dit merci !', abime: 'Là-haut, Chevrette s’est échappée, parce que personne n’est monté rentrer les brebis ! On la voit sauter sur les rochers !' },
   { poste: 'observatoire', qui: 'margot', protege: 'Les miroirs du professeur sont intacts, parce que quelqu’un les a couverts ! Ils brillent tout roses au soleil !', abime: 'Des miroirs du professeur se sont fêlés, parce que personne ne les a couverts. Les éclats brillent partout !' },
 ]
 /** La rivière dépend de la voie du pont (Q5) : voie A, la hutte ; voie B, le grand barrage ; sinon la hutte et le barrage bas. */

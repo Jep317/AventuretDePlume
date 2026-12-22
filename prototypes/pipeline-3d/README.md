@@ -2212,3 +2212,9 @@ abime] [--pomme 0] [--erreur] [--taille 915x412 --doigt]`. Aperçus hors app : `
   Margot dit MO9 sans être dans l'image ; la poste au retour est un écran noir (le tableau d'enquête est au lot JL0).
 - *Ce qui a coûté le plus* : le contrat entre la page du moteur et les lieux (qui marche, qui touche, qui juge).
 - *Poids* : alpage 7,1 Mo (Gisèle et Chevrette y sont), observatoire 5,2 Mo, forêt 3,1 Mo, halte 2,9 Mo, page du moteur 0,2 Mo.
+
+#### Choix de Jérémie sur la journée là-haut (22/12 matin)
+- Le retour à la poste attend la pomme de Lucie : tant qu'elle est dans la sacoche, Plume le dit (MO16a à l'alpage, MO16b ailleurs : « Je retourne à l'alpage, pour Chevrette »), et la relance redit cette consigne. Sans pomme, rien ne change.
+- Le sentier de crête alpage ↔ observatoire est gardé.
+- Les bêtes de Gisèle sont des brebis (longue-vue de la halte et nouvelles de Margot corrigées ; l'id de connaissance `chevres.a-l-abri` est gardé pour ne pas casser les parties). Les pages qui embarquent le moteur seront reconstruites à la réunion dans ★.
+- Piège du robot : la caméra glisse encore vers la vue large quand il cherche une sortie ; il attend maintenant jusqu'à 4 s qu'elle entre dans l'image avant de conclure.
