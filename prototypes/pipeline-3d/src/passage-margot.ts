@@ -41,6 +41,14 @@ export class PassageMargot {
     this.vol.poser()
     this.b.racine.visible = false
   }
+  /** Ailleurs que la poste (deuxième usage, le matin sur la place) : elle arrive en volant par ces points (repère du
+   *  lieu) et s'y pose, sur la fontaine par exemple. */
+  async seposer(points: Vector3[], duree = 1.8): Promise<void> {
+    this.b.racine.visible = true
+    this.b.racine.position.copy(points[0])
+    await this.vol.vers(points, duree)
+    this.vol.poser()
+  }
   /**
    * Elle passe au-dessus d'un lieu dehors (l'indice du quai) : elle arrive de la droite, plane au-dessus de `pres`
    * le temps de `parler`, et repart vers la gauche. Coordonnées du lieu où l'on est.

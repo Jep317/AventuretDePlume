@@ -691,6 +691,23 @@ const humeurs = new Map<string, Record<string, number>>()
 /** Ce que montre un pas « temps » : quelques mises en scène connues, sinon un court temps. */
 async function temps(n: number, m: Moment, montre: string): Promise<void> {
   noter(`(temps) ${montre}`)
+  if (m.id === 'des-cris-au-loin') {
+    if (montre.startsWith('Margot se pose')) {
+      // Elle arrive du côté du moulin, en volant, et se pose sur la margelle.
+      await margot.seposer([MARGELLE.clone().add(new Vector3(4.5, 2.2, 1.5)), MARGELLE.clone().add(new Vector3(1.6, 0.9, 0.6)), MARGELLE], 1.8)
+      encore(n)
+    } else {
+      // Des cris au loin, qu'on ne comprend pas : une bulle sans mots ; Plume tend l'oreille.
+      $('#bulle').hidden = false
+      $('#qui').textContent = 'Au loin : '
+      $('#dit').textContent = '« … ! … ! »'
+      void viePlume.jouer('sursauter')
+      await attendre(2.0)
+      encore(n)
+      bulle(null)
+    }
+    return
+  }
   if (m.id === 'fin-du-tri' && !montre.includes('repart')) {
     // Margot entre en volant par la porte ouverte ; elle reste en l'air (sa réplique vient ensuite).
     await margot.entrer()
@@ -1016,9 +1033,10 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       const id = t.vers.slice(7)
       etat = step(H, etat, seance.ctx, id)
       noter(`choix : ${id} ; moteur : jour ${etat.jour}, ${etat.moment}, ${etat.lieu}`)
-      // Enchaîné : le prologue s'arrête au choix du soir (la page qui enchaîne dit la fin).
-      if (ENCHAINE && id !== 'pas-encore') { await attendre(1); encore(n); await fondu(1); return signalerFin() }
+      // « Pas encore » : retour sur la place. Sinon, enchaîné (ou `#matin`) : la nuit, puis le matin sur la place,
+      // jusqu'au chemin du moulin (revu 21/12).
       if (id === 'pas-encore') etat = aller(etat, { type: 'aller', vers: 'village.place' })
+      else if (ENCHAINE || params.has('matin')) return matin(n, id)
       else if (id === 'dormir') { await attendre(1.5); depuis = 'village.place' }
       else etat = aller(etat, { type: 'aller', vers: 'village.place' })
     } else if (t.vers === 'dormir') {
@@ -1033,6 +1051,52 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     await derouler(n)
     await direArrivee(n)
   }
+}
+// ─── Le matin, sur la place (revu le 21/12 : il faut une raison et un chemin pour aller au pont) ─────────────
+const interMatin = document.createElement('p')
+interMatin.hidden = true
+Object.assign(interMatin.style, { position: 'fixed', left: '0', right: '0', top: '42%', margin: '0', textAlign: 'center', color: '#FFF6E5', fontSize: 'clamp(24px, 5vh, 40px)', fontFamily: 'Andika, sans-serif', zIndex: '9', pointerEvents: 'none' })
+document.body.append(interMatin)
+/** Où Margot se pose : la margelle de la fontaine (place_fontaine en 0,4 ; -1, sa margelle à 40 cm, côté Plume). */
+const MARGELLE = new Vector3(0.4, 0.42, -0.33)
+/** La nuit passe ; Plume sort de l'auberge ; des cris au loin ; Margot ; l'enfant trouve seul le chemin du moulin
+ *  (le bras « MOULIN » du poteau ou le chemin : seule sortie ouverte ce matin, rien ne la désigne). */
+async function matin(n: number, id: string): Promise<void> {
+  await attendre(1)
+  encore(n)
+  await fondu(1)
+  encore(n)
+  // Le choix se fait à la poste : le moteur passe sur la place ; « se promener » finit aussi par une nuit à l'auberge.
+  if (etat.lieu !== 'village.place') etat = aller(etat, { type: 'aller', vers: 'village.place' })
+  if (id !== 'dormir') etat = aller(etat, { type: 'dormir' })
+  noter(`(nuit) jour ${etat.jour}, ${etat.moment}`)
+  interMatin.textContent = 'Le lendemain matin…'
+  interMatin.hidden = false
+  await attendre(2.2)
+  encore(n)
+  interMatin.hidden = true
+  await arriver(n, 'village.place', 'dormir')
+  majDecor()
+  const a = listActions(H, etat, seance.ctx).find((x) => x.type === 'jouer' && x.moment === 'des-cris-au-loin')
+  if (!a) throw new Error('le moteur ne propose pas « des-cris-au-loin »')
+  etat = begin(H, etat, seance.ctx, a)
+  await derouler(n)
+  // Ce matin, on ne va qu'au moulin (le reste de la place attend : on y reviendra).
+  const vers = 'riviere.rive-ouest'
+  const ts = ici.touchables.filter((t) => t.vers === vers)
+  nav.montrer({ ...ici, touchables: ts }, new Set([vers]), (o) => decor!.objet(o))
+  ouvertsVus = [vers]
+  voirTout()
+  pret = true
+  const t = await new Promise<Touchable>((r) => (touche = r))
+  noter(`touché : ${t.vers}`)
+  margot.effacer()
+  await partir(n, t)
+  // (Le pont est dans la tranche suivante : sa page le joue ; ici, le moteur du village s'arrête au départ.)
+  if (listActions(H, etat, seance.ctx).some((x) => x.type === 'aller' && x.vers === vers)) etat = aller(etat, { type: 'aller', vers })
+  noter(`→ ${vers} : Plume part au moulin`)
+  if (ENCHAINE) return signalerFin()
+  $('#quoi').textContent = 'Plume part au moulin (la suite : pont.html).'
 }
 /** Une action libre jouée par le moteur ; ce qui se joue de soi-même en route est noté. */
 function aller(e: Etat, a: Action): Etat {

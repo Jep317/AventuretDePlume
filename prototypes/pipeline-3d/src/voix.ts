@@ -57,12 +57,13 @@ export class Voix {
 
   /**
    * Dit une réplique, après celles déjà en file ; la promesse est tenue quand elle est finie.
-   * `consigne` : elle se réentendra au bouton haut-parleur.
+   * `consigne` : elle se réentendra au bouton haut-parleur. `loin` : dite de loin (volume bas), pour une dispute qu'on
+   * entend sans la comprendre.
    */
-  dire(qui: string, texte: string, o: { lireEnsemble?: boolean; consigne?: boolean } = {}): Promise<void> {
+  dire(qui: string, texte: string, o: { lireEnsemble?: boolean; consigne?: boolean; loin?: boolean } = {}): Promise<void> {
     if (o.consigne) this.consigne = { qui, texte }
     const g = this.generation
-    this.file = this.file.then(() => (g === this.generation ? this.direMaintenant(qui, texte, !!o.lireEnsemble) : undefined))
+    this.file = this.file.then(() => (g === this.generation ? this.direMaintenant(qui, texte, !!o.lireEnsemble, !!o.loin) : undefined))
     return this.file
   }
 
@@ -85,7 +86,7 @@ export class Voix {
     a?.tenir()
   }
 
-  private direMaintenant(qui: string, texte: string, lireEnsemble: boolean): Promise<void> {
+  private direMaintenant(qui: string, texte: string, lireEnsemble: boolean, loin = false): Promise<void> {
     const estime = this.estimer(qui, texte, lireEnsemble)
     const parle: Parole = { qui, texte, debut: this.horloge, fin: null }
     this.parle = parle
@@ -105,6 +106,7 @@ export class Voix {
       const v = this.o.reglages[qui] ?? { pitch: 1, rate: 1 }
       u.pitch = v.pitch
       u.rate = v.rate * (lireEnsemble ? 0.75 : 1)
+      if (loin) u.volume = 0.35
       u.onend = u.onerror = () => { if (this.parle === parle || this.attente?.tenir === fini) fini() }
       speechSynthesis.cancel()
       speechSynthesis.speak(u)

@@ -2127,3 +2127,31 @@ dort. Les grottes sont de la tranche 3 : l'état est fabriqué avec l'histoire e
 - La suite du lien ★ dépend de la partie : `signalerFin(suite)` (src/enchaine.ts) dit comment le tableau a fini, et `jouer.html` choisit le suivant (`suite()` dans src/jouer.ts). Le pont dit par où Plume traverse (`arrivee` pont, passerelle ou radeau), la voie de la rivière et le vieux plan → `rive-est.html#arrivee=…` ; la rive est, au soir du baromètre → `nuit.html#voie=A|B|passe|aucune` ; la nuit, si Augustin et Firmin ont veillé ensemble et que la dispute est encore ouverte → `pont.html#apres-tempete[=plan]`, puis « À suivre ». Les grottes et le bateau finissent à la rive est (`#tableau=grottes-jeu`, `#tableau=bateau` : le pont n'y mène pas encore). La nuit enchaînée part au toucher du gros bouton de `jouer.html` (`depart()`), sans son propre bouton.
 - Leçon : chaque tableau refabrique sa partie (le pont, la rive est, la nuit) ; ce qui passe d'un tableau à l'autre est seulement ce que `suite` dit. À enrichir quand un tableau dépendra vraiment d'un choix fait plus tôt (la sacoche, les aides).
 - Robots : `outils/jouer-prologue.cjs` va maintenant jusqu'au départ de la rive est ; `outils/jouer-suite.cjs` vérifie les enchaînements après le pont sans rejouer chaque tableau. `apercus/prologue/` pèse ~90 Mo (le pont 25 Mo, la tournée 18 Mo).
+
+
+### L'arrivée au pont revue : une raison d'y aller, deux appels, un choix annoncé (21/12)
+
+Retours de Jérémie sur le lien ★ : on arrivait au pont sans raison ni choix ; on avait toute l'explication du pont et
+du barrage avant de pouvoir choisir le grenier ; on choisissait la voie A sans le savoir en touchant Augustin ; on ne
+voyait pas où toucher pour aider les castors. Enchaînement validé (21/12, 0 h 11) :
+
+- **Le matin sur la place** (moment `des-cris-au-loin`, tranche 1, joué par tournee.ts après le choix du soir en
+  enchaîné ou avec `#matin`) : « Le lendemain matin… », Plume sort de l'auberge, des cris au loin (bulle sans mots),
+  Margot se pose sur la fontaine (`PassageMargot.seposer`, deuxième usage du vol), P0. Seule la sortie
+  `riviere.rive-ouest` se touche (bras « MOULIN » du poteau, chemin). Le pont part ensuite seul (jouer.ts, `enchaine`).
+- **Deux appels** (moment `le-pont-emporte` réécrit) : la dispute s'entend DE LOIN (`Voix.dire(…, { loin })`, volume
+  bas : « Non ! » « Si ! »), Lola appelle à la lucarne, Lili pousse Plume vers les grognons. Vue `appels`.
+- **La dispute de près** (nouveau moment `la-dispute`) : seulement au toucher d'Augustin, de Firmin ou du tas de
+  poutres ; Firmin monte sur la berge à côté d'Augustin ; chacun dit en une phrase ce qu'il ferait des poutres ; P2
+  annonce le choix. Les voies (`lire-la-notice`, `chez-firmin`, `proposer-la-passe`) demandent `dispute.entendue`.
+- **Le choix en boutons écrits** (`#choix-voie`, tous pareils) : Aider Augustin, Aider Firmin, (Partager les poutres
+  si le vieux plan est recollé), Pas encore. Les boutons viennent de ce que le moteur ouvre.
+- Voie A plus courte : porter-poser 1,6 fois plus vite (`jouerAnim(…, v)`), Augustin va à la place pendant que Plume
+  porte, un seul mot par planche dit pendant qu'elle revient. Mauvaise planche : elle tombe à l'eau, Brindille nage
+  jusqu'à elle et la renvoie d'un coup de queue en arc sur le passage (vue `repeche`).
+- Grenier : Plume contourne la table (`autourDeLaTable`), sa place est hors du plateau.
+- Pont : une pente de planches au bout du passage des piétons, des deux côtés (atelier/objets/pont.py : RAMPE), le sol
+  de la page la suit (`marche`).
+
+Leçons : une sortie « imposée » se fait en ne montrant qu'elle dans l'image (pas de bouton) ; un choix qui engage la
+suite se dit à voix haute et se fait en boutons écrits, le toucher d'un personnage n'engage jamais une voie.
