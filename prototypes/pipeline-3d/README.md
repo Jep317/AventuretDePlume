@@ -3247,3 +3247,19 @@ Seul : `montagne-alpage.html#planer` (ou `#planer=retour`), qui enchaîne l'alle
 - Leçons : les bras sont trop courts pour pendre par les mains au-dessus de la tête, d'où l'assise ; une course à plusieurs
   se filme de côté (de face, le premier cache les autres) et ce qui porte la liane se met du côté opposé à la caméra ; un tas
   de feuilles est un InstancedMesh, pas un solide : on doit pouvoir s'y enfoncer.
+
+### La pause : figer la page entière par son horloge (22/12, Jérémie : « un moyen discret mais possible de mettre pause »)
+
+- **Ce que l'enfant voit** : toucher l'image, ou bouger la souris, montre un petit II en bas à droite ; il s'efface en trois
+  secondes. II fige tout, un gros ▶ repart au même endroit. Le toucher qui montre II arrive aussi au jeu (coup d'ailes,
+  farce) ; le toucher sur II ou ▶ n'y arrive jamais.
+- **Généralisé** (`src/pause.ts`, aucune page touchée) : vite.config.ts l'écrit dans l'en-tête de CHAQUE page, avant son
+  programme. Il tient `performance.now`, `requestAnimationFrame`, les minuteries, les sons, la synthèse et les animations de
+  style ; la page du dessus fige aussi ses cadres (jouer → nuit → qg). Une page nouvelle a donc la pause sans rien faire.
+- **Règles** : l'heure se lit par `performance.now`, jamais par `Date.now` (la vraie heure ne s'arrête pas) ; le coin en bas à
+  droite (60 points) reste libre ; un écran qui attend un bouton le met dans `#carte` (II n'y apparaît pas).
+- *Leçons* : un son arrêté sur sa dernière note se rejouait depuis le début à la reprise (il est désormais tenu pour fini) ; un son
+  coupé avant d'être parti rend une erreur, qui faisait parler la synthèse à sa place ; l'écran tourné en pause vide la
+  toile, donc on redessine sans avancer l'heure ; la pause de la synthèse ne marche pas sur Android : on coupe et on redit.
+- Robot : `node outils/jouer-pause.cjs [--souris] [--tableau nuit --plus '&voie=A']`.
+- *À essayer sur un vrai appareil* : la reprise du son sur iPhone et la voix du navigateur sur Android.
