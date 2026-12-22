@@ -6,7 +6,7 @@
 # couleur. outils/vestiaire.ts vérifie que ces listes et ces teintes sont bien celles du jeu.
 import numpy as np
 
-from fabrique.base import V, hexa, unit
+from fabrique.base import Part, V, hexa, unit
 
 TEINTES = dict(rouge='#E8505B', orange='#F39C4A', jaune='#F7D038', dore='#E3AE2B', vert='#2FA36B', ciel='#8FD3F4', bleu='#2E86DE', marine='#3D3F8F',
                violet='#7B5CC4', rose='#F28AB2', blanc='#FFFFFF', argent='#C9CBD2', noir='#3A3D52', marron='#9A5B2E')
@@ -122,3 +122,114 @@ def serre_tete(a, p, couleur, epais=0.0125, jusque=1.15, recul=-0.02):
     for i in range(24):
         a.forme(C(f'serre{i}', 'head', pts[i][0], pts[i + 1][0], epais, plat=0.7, face=pts[i][1], couleur=couleur))
     return en
+
+
+# ─── Étoiles et lunes en relief, nappes de tissu (objets propres à Plume, 22/12) ───
+def lune(P, c, R, r, fond=0.08):
+    """Les points de P dans un croissant ouvert vers +x, de hauteur 2r, posé en c (le croissant du jeu, owl.tsx)."""
+    q = (P - c) @ R
+    return (np.hypot(q[:, 0] - 0.35 * r, q[:, 1]) < r) & (np.hypot(q[:, 0] - 1.1 * r, q[:, 1]) > 1.25 * r) & (q[:, 0] < 0.35 * r) & (np.abs(q[:, 2]) < fond)
+
+
+def etoile_relief(a, nom, os_, c, R, r, epais=0.3, **kw):
+    """Une étoile à cinq branches en volume, à plat dans le plan x, y du repère R."""
+    from fabrique.base import C
+    for i in range(5):
+        t = 2 * np.pi * i / 5
+        a.forme(C(f'{nom}{i}', os_, c, c + R @ V(np.sin(t), np.cos(t), 0) * 0.9 * r, 0.42 * r, 0.1 * r, plat=epais, face=R[:, 2], **kw))
+
+
+def lune_relief(a, nom, os_, c, R, r, epais=0.6, n=12, **kw):
+    """Le même croissant que `lune`, en volume : des boudins bout à bout, épais au milieu, fins aux cornes."""
+    from fabrique.base import C
+    y = np.sin(np.linspace(-1.35, 1.35, n + 1)) * r
+    dehors, dedans = 0.35 * r - np.sqrt(r * r - y * y), 1.1 * r - np.sqrt(1.5625 * r * r - y * y)
+    demi = np.maximum((dedans - dehors) / 2 * np.sqrt(1 - (y / r) ** 2) ** 0.5, 0.045 * r)
+    pts = [c + R @ V(x, h, 0) for x, h in zip((dehors + dedans) / 2, y)]
+    for i in range(n):
+        a.forme(C(f'{nom}{i}', os_, pts[i], pts[i + 1], demi[i], demi[i + 1], plat=epais, face=R[:, 2], **kw))
+
+
+def tour_tronc(p, t, y):
+    """Le rayon du tronc (ancre « tronc ») à l'azimut t (0 : devant, pi : dans le dos) et à la hauteur y."""
+    r = np.zeros(np.broadcast(t, y).shape)
+    for g in (p.part(n) for n in p.info['ancres']['tronc']['formes']):
+        h = np.sqrt(np.clip(1 - ((y - g.c[1]) / g.r[1]) ** 2, 0, 1))
+        r = np.maximum(r, h / np.hypot(np.sin(t) / g.r[0], np.cos(t) / g.r[2]))
+    return r
+
+
+class Nappe(Part):
+    """Un tissu : une grille de points (lignes × colonnes × 3) à qui on donne une épaisseur. Pour un pan qui n'est ni
+    un œuf ni un boudin (un gilet ouvert, une toge)."""
+
+    def __init__(self, nom, os_, grille, epais, **kw):
+        from mathutils import Vector
+        from mathutils.bvhtree import BVHTree
+        G = np.asarray(grille, float)
+        P = G.reshape(-1, 3)
+        super().__init__(nom, os_, 'e', c=P.mean(0), r=np.maximum(np.ptp(P, axis=0) / 2, epais), sig=epais, **kw)
+        n, m = G.shape[:2]
+        N = np.cross(np.gradient(G, axis=0), np.gradient(G, axis=1))
+        N /= np.maximum(np.linalg.norm(N, axis=2), 1e-9)[:, :, None]
+        self.demi = epais / 2
+        i, j = [x.ravel() for x in np.meshgrid(np.arange(n - 1), np.arange(m - 1), indexing='ij')]
+        q = np.stack([i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j], axis=1)
+        une = np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
+        tour = np.concatenate([np.arange(m), np.arange(1, n) * m + m - 1, (n - 1) * m + np.arange(m - 2, -1, -1), np.arange(n - 2, 0, -1) * m])
+        s, k = np.roll(tour, -1), n * m
+        self.v = np.concatenate([P + self.demi * N.reshape(-1, 3), P - self.demi * N.reshape(-1, 3)])
+        self.f = np.concatenate([une, une[:, ::-1] + k, np.stack([tour, tour + k, s + k], 1), np.stack([tour, s + k, s], 1)])
+        T_ = self.v[self.f]
+        if np.einsum('ij,ij->', T_[:, 0], np.cross(T_[:, 1], T_[:, 2])) < 0:      # les faces vers le dehors
+            self.f = self.f[:, ::-1]
+        self.arbre, self.Vector = BVHTree.FromPolygons([Vector(x) for x in P], une.tolist()), Vector
+
+    def sdf(self, P):
+        return np.array([self.arbre.find_nearest(self.Vector(x))[3] for x in np.atleast_2d(P)]) - self.demi
+
+    def mesh(self):
+        return self.v, self.f
+
+
+def habit_ouvert(a, p, nom, haut, bas, ouvert, epais, ecart=0.004, ample=lambda t, y: 0.0, tombe=0.5, lignes=26, colonnes=72, **kw):
+    """Un habit sans manches ouvert devant, posé sur le tronc de `haut` à `bas`. ouvert(k) : la demi-ouverture (angle) à la
+    part k de la hauteur (0 : en haut) ; ample(t, k) : ce que le tissu s'écarte du corps ;
+    tombe : sous le plus large du ventre, 0 : il rentre avec lui, 1 : il tombe droit. Rend les deux bords, de haut en bas."""
+    k = np.linspace(0, 1, lignes + 1)[:, None]
+    o = np.array([ouvert(float(x)) for x in k[:, 0]])[:, None]
+    t = o + (2 * np.pi - 2 * o) * np.linspace(0, 1, colonnes + 1)[None, :]
+    y = haut + (bas - haut) * np.repeat(k, colonnes + 1, axis=1)
+    tronc = tour_tronc(p, t, y)
+    r = tombe * np.maximum.accumulate(tronc, axis=0) + (1 - tombe) * tronc + ecart + epais / 2 + ample(t, np.repeat(k, colonnes + 1, axis=1))
+    G = np.stack([r * np.sin(t), y, r * np.cos(t)], axis=2)
+    a.forme(Nappe(nom, 'chest', G, epais, epouse=True, **kw))
+    return G[:, 0], G[:, -1]
+
+
+def sous_habit(a, p, epais):
+    """Tasse les plumes des flancs sous un habit du tronc (des œufs qu'on ne voit pas : la nappe n'a pas de dedans)."""
+    from fabrique.base import E
+    tr = p.info['ancres']['tronc']
+    a.tasser(tr['tasse'], [E('dessous' + q.nom, q.os, q.c, q.r + epais) for q in (p.part(n) for n in tr['formes'])])
+
+
+def bandeau_tete(a, p, nom, tangage, de, a_, demi, n=26, plat=0.4, **kw):
+    """Une sangle sur la peau de la tête, à la hauteur `tangage` (angle), de l'azimut `de` à `a_` (0 : devant)."""
+    from fabrique.base import C
+    c = p.info['ancres']['tete']['centre']
+    pts = [p.sur_tete(t, tangage, 1.0) for t in np.linspace(de, a_, n + 1)]
+    pts = [q + unit(q - c) * demi * plat * 0.9 for q in pts]
+    for i in range(n):
+        a.forme(C(f'{nom}{i}', 'head', pts[i], pts[i + 1], demi, plat=plat, face=unit(pts[i] - c), **kw))
+    return pts
+
+
+def ceinture(a, p, nom, y, demi, ecart=0.003, n=44, plat=0.4, **kw):
+    """Une ceinture posée sur le ventre à la hauteur y."""
+    from fabrique.base import C
+    t = np.linspace(0, 2 * np.pi, n + 1)
+    r = tour_tronc(p, t, np.full(n + 1, y)) + ecart + demi * plat
+    pts = np.stack([r * np.sin(t), np.full(n + 1, y), r * np.cos(t)], axis=1)
+    for i in range(n):
+        a.forme(C(f'{nom}{i}', 'hips', pts[i], pts[i + 1], demi, plat=plat, face=V(np.sin(t[i]), 0, np.cos(t[i])), epouse=True, **kw))
