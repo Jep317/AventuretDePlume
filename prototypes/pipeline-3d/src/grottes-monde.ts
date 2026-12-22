@@ -15,6 +15,7 @@ import { nature as details } from './details'
 import { hexton } from './matieres'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
 import { BOUCHE_Z, CHEMIN, CHEMINS, NICHE, aZ, auSol, le_long, surParoi, RIVIERE_Y, RUISSEAU, SOMMET, SORTIE, cheminCorde, corde, galerie, hauteur, pres, riviereX, teinte } from './grottes-relief'
+import { monterSalleCristaux, type SalleCristaux } from './salle-cristaux'
 import { OUVERTURE, monterSallePeinte, type SallePeinte } from './salle-peinte'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
@@ -216,6 +217,8 @@ export interface MondeGalerie {
   tache(oui: boolean): void
   /** Le brasero froid et la salle peinte derrière (le passage de Pistache). */
   salle: SallePeinte
+  /** La salle des cristaux (le passage de Paillette) : à part, on y va par un fondu. */
+  cristaux: SalleCristaux
   image(t: number, dt?: number): void
 }
 
@@ -363,7 +366,7 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
     porte.rotation.y = Math.atan2(-droite.x, -droite.z)
   }
 
-  const salle = monterSallePeinte(groupe)
+  const salle = monterSallePeinte(groupe), cristaux = monterSalleCristaux(groupe)
   const penombre = new Penombre(R, { fond: '#040306', soleil: 0.0, reste: 0.16, brume: [3, 12] })
   const lumiere = new Accompagne(plume)
   groupe.add(lumiere.lumiere)
@@ -372,6 +375,7 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
     groupe,
     lumiere,
     salle,
+    cristaux,
     entrer(oui) {
       groupe.visible = oui
       penombre.mettre(oui)
@@ -387,6 +391,7 @@ export function monterGalerie(R: Rendu, M: (id: string) => Objet, plume: Object3
     image(t, dt = 1 / 60) {
       lumiere.suivre(t, dt)
       salle.image(t, dt)
+      cristaux.image(t, dt)
       for (const g of gouttes) {
         const c = (t * 0.45 + g.ph) % 1                       // une goutte toutes les 2,2 s : elle tombe en 0,6 s
         const k = Math.min(1, c / 0.27)

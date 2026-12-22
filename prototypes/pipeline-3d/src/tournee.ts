@@ -30,6 +30,8 @@
 // Le petit théâtre (src/theatre.ts, theatre-scene.ts) : une estrade apparaît sur la place quand la rue a eu ses lettres ;
 // Hector propose, la troupe joue la pièce de l'enfant. Hector et Milo servent aux deux jeux de la place : voir mettreATable.
 // Au bout du quai, la vieille machine que seul Boulon réveille (src/passage-machine.ts) ; `#machine` : tout de suite devant.
+// LE PASSAGE DE RUBIS (src/passages.ts, horloge-chambre.ts) : à la poste, l'oiseau de l'horloge ne chante plus ; seul Rubis
+// lui rend sa chanson. `#horloge` : tout de suite devant elle.
 // `#annexe=mot-doux`, `boulangerie`, `ardoise`, `theatre` : la page s'ouvre au bon endroit, la tournée déjà faite.
 import { cacherBoutons, montrerBoutons } from './boutons'
 import { annexes, SANS_ANNEXES } from './annexes'
@@ -47,6 +49,10 @@ import { A_QUI } from './mot-doux.textes'
 import { DELAIS, relancer } from './relance'
 import { dernierMot, JEU as MOT_DOUX, jouerMotDoux, tenirMot } from './mot-doux'
 import { fermerPanneau, panneauOuvert } from './panneau'
+import { gagnerSouvenir } from './passages'
+import { HORLOGE, MUR_HORLOGE } from './passages.textes'
+import { choisirEnLisant, veutOuvrir, type PageJeu } from './passage-jeu'
+import { BONNE_CLE, monterChambre, type ChambreHorloge } from './horloge-chambre'
 import { finDeJournee } from './fin-journee'
 import { choisirImage, lireGazette } from './gazette'
 import imagePont from './attente/gazette-pont.webp'
@@ -281,7 +287,13 @@ async function monterDecor(cle: string): Promise<Decor> {
     album.position.set(0.98, 0.765, -0.72)
     album.rotation.y = -0.2
     g.add(album)
-    return { groupe: g, interieur: true, objet: (n) => (n === 'mot' ? { racine: mot } : n === 'tiroir' ? { racine: tiroir! } : n === 'album' ? { racine: album } : parNom(T, poses)(n)), poses, gens: gensDe(T), T, vie: monterVie(poses), farces: farcesDe(T, g, fichierDecor('poste')) }
+    // La petite chambre de l'horloge à oiseau (passage de Rubis).
+    if (saitOuvrir('horloge')) {
+      const mc = (id: string) => T.meubles.get(id)!.racine
+      chambre = monterChambre(R.renderer, mc('coucou'), mc('coucou.oiseau'), [mc('decor')])
+      ecrireSur(R.renderer, chambre.ecriteau, 'mots', MOTS_HORLOGE, { matiere: 'papier', ecriture: 'imprimerie' }, 2)
+    }
+    return { groupe: g, interieur: true, objet: (n) => (chambre && n in chambre.objets ? chambre.objets[n] : n === 'mot' ? { racine: mot } : n === 'tiroir' ? { racine: tiroir! } : n === 'album' ? { racine: album } : parNom(T, poses)(n)), poses, gens: gensDe(T), T, vie: monterVie(poses), farces: farcesDe(T, g, fichierDecor('poste')) }
   }
   if (cle === 'quai') {
     // Le quai (scene/quai.json, sans la lettre ni Plume) et son décor (lot A), sans l'ouverture en mer.
@@ -330,6 +342,8 @@ async function monterDecor(cle: string): Promise<Decor> {
   const objet = cle !== 'place' ? nom : (n: string) => (n === 'theatre' ? theatre && { racine: theatre.objets.estrade } : n === 'perso:hector' ? gens.has('hector') && { racine: gens.get('hector')!.b.racine } : null) || nom(n)
   return { groupe: g, interieur: cle === 'dedans', objet, poses, gens, T, vie: monterVie(poses), farces: farcesDe(T, g, fichierDecor(cle)) }
 }
+let chambre: ChambreHorloge | null = null
+const MOTS_HORLOGE = VERSION === 'P5' ? MUR_HORLOGE.long : MUR_HORLOGE.court
 /** La lettre du rebord de la boulangerie, qui frémit au vent (un coup de vent toutes les quelques secondes). */
 const auVent: { o: Object3D; rx: number; rz: number; ou: string }[] = []
 function venter(t: number): void {
@@ -681,7 +695,7 @@ const ardoiseOuverte = () => etat.lieu === 'village.place' && !etat.enCours && !
 function annexesATrouver(o: { vers: Set<string>; plus: Touchable[] }): { vers: Set<string>; plus: Touchable[] } {
   const plus = (vers: string, objet: string) => { o.vers.add(vers); o.plus.push({ vers, objets: [objet] }) }
   if (motDouxOuvert()) { plus('annexe:mot-doux', 'perso:mila'); o.plus.at(-1)!.devant = true }
-  if (etat.lieu === 'village.poste') plus('annexe:album', 'album')
+  if (etat.lieu === 'village.poste') { plus('annexe:album', 'album'); plus('annexe:horloge', 'coucou') }
   if (theatreOuvert()) { plus(`annexe:${THEATRE}`, 'theatre'); o.plus.at(-1)!.objets!.push('perso:hector') }
   const pris = (id: string) => o.plus.some((t) => t.objets?.includes(`perso:${id}`))          // l'histoire d'abord
   if (gouterOuvert() && !pris('rosalie')) plus('annexe:boulangerie', 'perso:rosalie')
@@ -711,6 +725,7 @@ async function jouerAnnexe(n: number, quoi: string): Promise<void> {
     return
   }
   if (quoi === 'machine') return devantLaMachine(n)
+  if (quoi === 'horloge') return lHorloge(n)
   if (quoi === THEATRE) return jouerAuTheatre(n)
   if (quoi === GOUTER) return jouerLeGouter(n)
   if (quoi === ARDOISE) return jouerLArdoise(n)
@@ -744,16 +759,29 @@ const machineAPresenter = () => etat.lieu === 'port.bout-du-quai' && !etat.enCou
   (VERS_MACHINE || (!SANS_ANNEXES && !!etat.joues['lettre-du-filet'] && !aDonnerIci().length && !annexes.vu('passage.machine')))
 let coin: Coin | null = null
 let ecritDuCoin: Mesh | null = null
+/** Ce que la page prête au passage d'une mascotte (src/passage-jeu.ts) : l'horloge de Rubis, la machine de Boulon. */
+const pagePassage = (n: number): PageJeu => ({
+  dire: async (x, geste) => { if (geste) void decor?.gens.get(x.qui)?.vie.jouer(geste); await dire(n, x.qui, x.texte) },
+  toucher: async (t) => {
+    nav.montrer({ ...ici, touchables: t }, new Set(t.map((x) => x.vers)), objetIci)
+    ouvertsVus = t.map((x) => x.vers)
+    pret = true
+    const x = await new Promise<Touchable>((f) => (touche = f))
+    encore(n)
+    nav.cacher()
+    return x
+  },
+  fermer: () => { nav.cacher(); pret = false; touche = null },
+  occupee: () => !!voix.parle || !$('#lecture-pres').hidden,
+  pause: (oui) => { pret = !oui },
+  noter,
+})
 const pageMachine = (n: number): PageMachine => {
   const versLe = (r?: Vector3) => { if (r) lacet = Math.atan2(r.x - plume.racine.position.x, r.z - plume.racine.position.z) }
   return {
+    ...pagePassage(n),
     machine: machine!,
     dire: async (r, geste) => { if (geste) void (r.qui === 'plume' ? viePlume : decor?.gens.get(r.qui)?.vie)?.jouer(geste); await direAnnexe(n, r.qui, r.texte) },
-    toucher: (t) => { nav.montrer({ ...ici, touchables: t }, new Set(t.map((x) => x.vers)), objetIci); pret = true; return new Promise((f) => (touche = f)) },
-    fermer: () => { nav.cacher(); pret = false; touche = null },
-    occupee: () => !!voix.parle || !$('#bulle').hidden,
-    pause: (oui) => { pret = !oui },
-    noter,
     aller: async (points, r) => { await suspendre(sautiller([plume.racine.position.clone().setY(0), ...points]).then(() => encore(n))); versLe(r) },
     vue: (v, duree = 1.4) => cam.aller(v, duree, { brute: true }),
     attendre: (s) => suspendre(attendre(s).then(() => encore(n))),
@@ -811,6 +839,101 @@ async function devantLaMachine(n: number): Promise<void> {
   await suspendre(laVieilleMachine(pageMachine(n), VERSION === 'P5'))
   encore(n)
   await revenirEnVue(n)
+}
+// ─── L'horloge à oiseau de la poste : le passage de Rubis ──────────────────────────────────────────────────────────
+const VUE_HORLOGE = [1.2, 1.3, 0.9, -0.15, 1.0, -1.0, 56], DEVANT_HORLOGE = new Vector3(0.38, 0, -0.62)
+/** On en parle une fois par partie, au premier moment libre à la poste ; ensuite, on touche l'horloge quand on veut. */
+const horlogeAPresenter = () => etat.lieu === 'village.poste' && !etat.enCours && !!decor?.gens.has('barnabe') && !ditsArrivee.has('passage.horloge')
+async function lHorloge(n: number): Promise<void> {
+  const premiere = !ditsArrivee.has('passage.horloge'), d = decor!, T = HORLOGE, dis = (x: { qui: string; texte: string }) => dire(n, x.qui, x.texte)
+  ditsArrivee.add('passage.horloge')
+  const vers = d.T.meubles.get('coucou')!.racine.getWorldPosition(new Vector3())
+  void cam.aller(VUE_HORLOGE, 1.4)
+  await sautiller(jalonner([plume.racine.position.clone().setY(0), DEVANT_HORLOGE], 0.36))
+  encore(n)
+  lacet = Math.atan2(vers.x - DEVANT_HORLOGE.x, vers.z - DEVANT_HORLOGE.z) + 0.85      // de profil pour nous, les yeux vers l'oiseau
+  d.farces.jouer('coucou')                                  // l'oiseau sort, sans un chant
+  if (!saitOuvrir('horloge')) {
+    if (premiere) await dis(T.vu)
+    await dis(T.attend)
+    noter('l’horloge reste muette')
+  } else if (aLeSouvenir()) {
+    await chanterADeux(n)
+    await dis(T.encore)
+  } else {
+    if (premiere) await dis(T.vu)
+    await dis(T.demande)
+    const oui = await veutOuvrir(pagePassage(n), { objets: ['coucou'], faire: 'Chanter ma chanson', continuer: 'Plus tard', relance: T.relance })
+    encore(n)
+    if (oui) await laChambre(n)
+    else { noter('l’horloge : plus tard'); await dis(T.plusTard) }
+  }
+  await revenirEnVue(n)
+}
+/** Rubis chante, l'oiseau sort et répond. */
+async function chanterADeux(n: number): Promise<void> {
+  const c = chambre!
+  regardChant = c.porte()
+  chante = horloge
+  if (!params.has('muet')) jouerSon('chanson')
+  void viePlume.jouer('balancer')
+  c.chanter(tete(plume), c.porte(), 2.8)
+  await attendre(2.9)
+  encore(n)
+  chante = null
+  decor!.farces.jouer('coucou')
+  if (!params.has('muet')) jouerSon('chanson')
+  c.chanter(c.porte(), tete(plume), 2.8)
+}
+/** Quand Rubis chante (l'horloge du début) : son bec bouge, il regarde l'oiseau. */
+let chante: number | null = null, regardChant: Vector3 | null = null
+async function laChambre(n: number): Promise<void> {
+  const c = chambre!, T = HORLOGE, dis = (x: { qui: string; texte: string }) => dire(n, x.qui, x.texte)
+  await dis(T.pret)
+  await chanterADeux(n)
+  void decor!.gens.get('barnabe')?.vie.jouer('joie', 0.5)
+  await dis(T.repond)
+  await attendre(0.9)                                        // l'oiseau rentre chez lui
+  encore(n)
+  noter('la petite porte de l’horloge s’ouvre')
+  c.ouvrir(true)
+  if (!params.has('muet')) jouerSon('grince')
+  cam.figee = true
+  try {
+    await attendre(0.5)
+    const chezLui = () => cam.aller(c.vue, 1.6, { brute: true })
+    void chezLui()
+    await dis(T.porte)
+    await dis(T.mots)
+    const lire = async () => {
+      $('#ecrit').textContent = MOTS_HORLOGE
+      $('#ecrit').hidden = false
+      const boite = $('#lecture-pres'), boutons = boite.querySelector<HTMLElement>('.boutons')!
+      boite.className = 'lecture-pres papier imprimerie'
+      boutons.style.display = 'none'
+      boite.hidden = false
+      try {
+        while ((await montrerBoutons([{ id: 'ensemble', texte: 'Lire avec Plume' }, { id: 'lu', texte: 'J’ai lu' }])) === 'ensemble') { voix.couper(); void voix.dire('plume', MOTS_HORLOGE, { lireEnsemble: true }) }
+        voix.couper()
+        encore(n)
+        noter('l’enfant a lu les mots de l’horloge')
+      } finally { boite.hidden = true; boutons.style.display = '' }
+    }
+    await lire()
+    await dis(T.consigne)
+    await choisirEnLisant(pagePassage(n), { objets: c.cles.map((id) => ({ id, objet: `cle.${id}#tout` })), bon: BONNE_CLE, lire, relis: T.relis, relance: T.relanceCles, bouton: '📜 Les mots' })
+    encore(n)
+    if (!params.has('muet')) jouerSon('scintille')
+    void cam.aller(VUE_HORLOGE, 1.1)
+    c.donner(BONNE_CLE, tete(plume).setY(plume.racine.position.y + 0.5).add(new Vector3(0, 0, 0.1)))
+    await attendre(1.5)
+    encore(n)
+    void viePlume.jouer('joie')
+    await dis(T.trouve)
+    await gagnerSouvenir(Object.assign((qui: string, texte: string) => direAnnexe(n, qui, texte), { couper: () => voix.couper() }))
+    encore(n)
+    noter('le souvenir est rapporté')
+  } finally { cam.figee = false; c.ouvrir(false); regardChant = null }
 }
 // ─── Le petit théâtre, sur la place ──────────────────────────────────────────────────────────────────────────────
 let theatre: Theatre | null = null
@@ -1835,6 +1958,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     encore(n)
     garder(etat, { dits: [...ditsArrivee] })
     if (!SANS_ANNEXES && albumAPresenter() && !etat.enCours) { await jouerAnnexe(n, 'album'); continue }
+    if (!SANS_ANNEXES && horlogeAPresenter() && !aJouerSeul()) { await jouerAnnexe(n, 'horloge'); continue }
     const seul = aJouerSeul()
     if (seul && !etat.enCours) {
       noter(`le moment « ${(seul as { moment: string }).moment} » commence`)
@@ -2030,7 +2154,9 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   // `#annexe=mot-doux` : dans la rue, les cinq lettres remises (la question de Barnabé, « pas encore », puis la rue).
   // (`boulangerie` : devant chez Rosalie ; `ardoise` : sur la place.)
   const annexe = !choix && params.has('annexe')
-  seance = choix ? jumpToMoment(stock, s0, 7, 'fin-du-prologue', 200000) : annexe ? jumpToMoment(stock, s0, 7, 'tournee-finie', 200000) : lieu ? jumpTo(stock, s0, 7, lieu) : jumpToMoment(stock, s0, 7, 'fin-du-tri', 200000)
+  // `#horloge` : à la poste, devant l'horloge à oiseau, avant la tournée.
+  const direct = !choix && !annexe && !reprise && params.has('horloge')
+  seance = choix ? jumpToMoment(stock, s0, 7, 'fin-du-prologue', 200000) : annexe ? jumpToMoment(stock, s0, 7, 'tournee-finie', 200000) : lieu || direct ? jumpTo(stock, s0, 7, lieu ?? 'village.poste') : jumpToMoment(stock, s0, 7, 'fin-du-tri', 200000)
   etat = seance.etat
   if (annexe) {
     while (waiting(H, etat, seance.ctx)?.pas.t === 'dit') etat = step(H, etat, seance.ctx)
@@ -2061,6 +2187,9 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   for (const d of decors.values()) { const b = d.gens.get('barnabe'); if (b) { b.vie.tenir('montrerR', 0); b.vie.libre = true } }
   $('#lecture').hidden = true
   aLu = null
+  cam.figee = false
+  chante = regardChant = null
+  chambre?.ouvrir(false)
   // Une boîte lue de près quand on recommence : on referme.
   if (lue) { lue = null; finLecture = null; $('#boite-glisser').hidden = true; void lecture.revenir(0.01) }
   fermerPanneau()
@@ -2192,6 +2321,7 @@ function image(dt: number): void {
   if (!theatre?.enScene) margot.image(dt, horloge, tete(plume), voix.bouche('margot', margot.b.fiche.parole?.rythme, Personnage.parole))
   venter(horloge)
   volants.image(dt)
+  chambre?.image(horloge, dt)
   compterRelances(dt)
   plume.racine.rotation.y = lacet
   plume.racine.updateMatrixWorld(true)
@@ -2199,8 +2329,8 @@ function image(dt: number): void {
   const parleur = voix.parle && voix.parle.qui !== 'plume' ? decor?.gens.get(voix.parle.qui) : undefined
   const premier = decor?.gens.values().next().value as Gens | undefined
   const devant0 = plume.racine.position.clone().add(new Vector3(Math.sin(lacet), 0.45, Math.cos(lacet)))
-  const regardPlume = trajet ? devant0 : theatre?.enScene ? theatre.milieu() : margot.b.racine.visible ? tete(margot.b) : parleur ? tete(parleur.b) : premier ? tete(premier.b) : R.camera.position
-  vivre(plume, viePlume, { t: horloge, plus: accroupi > 0.001 ? [{ nom: 'accroupir', u: accroupi }] : [], regard: regardPlume, ecoute: !!voix.parle, humeur: { content: 0.6 }, bouche: voix.bouche('plume', plume.fiche.parole?.rythme, Personnage.parole) })
+  const regardPlume = chante !== null && regardChant ? regardChant : trajet ? devant0 : theatre?.enScene ? theatre.milieu() : margot.b.racine.visible ? tete(margot.b) : parleur ? tete(parleur.b) : premier ? tete(premier.b) : R.camera.position
+  vivre(plume, viePlume, { t: horloge, plus: accroupi > 0.001 ? [{ nom: 'accroupir', u: accroupi }] : [], regard: regardPlume, ecoute: !!voix.parle, humeur: { content: 0.6 }, bouche: chante !== null ? 0.35 + 0.35 * Math.sin((horloge - chante) * 15) : voix.bouche('plume', plume.fiche.parole?.rythme, Personnage.parole) })
   for (const [id, g] of decor?.gens ?? []) {
     g.vie.image(dt)
     const bas = marcher(id, g.b, dt)
