@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { FINESSE, webgl } from '../trois/moteur'
+import { lire } from '../trois/chargement'
+import { FINESSE, TACTILE, webgl } from '../trois/moteur'
 import { BORD, peindreIle, type PlanIle } from '../trois/ile'
+import { CUITES } from './cuites'
 
 /** Les îles déjà peintes (revenir sur la carte est immédiat). */
 const done = new Map<string, HTMLImageElement>()
@@ -22,21 +24,65 @@ function next(): void {
   }, 30)
 }
 
-/**
- * L'île peinte, en image ordinaire (pas un canvas) : la carte graphique d'un téléphone saturé vide les canvas, alors
- * qu'une image est relue d'elle-même.
- */
-async function photo(plan: PlanIle): Promise<HTMLImageElement> {
-  const c = document.createElement('canvas')
-  await peindreIle(c, plan, Math.min(FINESSE, devicePixelRatio || 1))
-  const b = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/webp', 0.92))
-  c.width = c.height = 0
-  if (!b) throw new Error('image refusée')
+const RESERVE = 'plume-iles-1'
+
+/** Le nom de ce dessin : il change dès que l'île change. */
+export function nomIle(id: string, p: PlanIle): string {
+  const arrondi = (_: string, v: unknown) => (typeof v === 'number' ? Math.round(v * 10) / 10 : typeof v === 'function' ? undefined : v)
+  const { theme: _theme, ...places } = p
+  let h = 2166136261
+  for (const c of JSON.stringify(places, arrondi)) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
+  return `${id}-${(h >>> 0).toString(36)}`
+}
+
+async function lireImage(b: Blob): Promise<HTMLImageElement> {
   const img = new Image()
   img.alt = ''
   img.src = URL.createObjectURL(b)
   await img.decode()
   return img
+}
+/** La réserve d'images de l'appareil ; absente hors https ou si le navigateur l'interdit. */
+async function ouvrirReserve(): Promise<Cache | null> {
+  try {
+    return await caches.open(RESERVE)
+  } catch {
+    return null
+  }
+}
+/** Une île livrée toute dessinée avec le jeu (public/trois/carte, fabriquée par outils/cuire-iles.cjs). */
+const livree = async (nom: string) => lireImage(await (await lire(`carte/${nom}.webp`)).blob())
+
+/**
+ * L'île en image ordinaire (pas un canvas : la carte graphique d'un téléphone saturé les vide). Livrée avec le jeu,
+ * sinon déjà peinte sur cet appareil, sinon peinte ici, en rendant la main à la page.
+ */
+async function photo(id: string, plan: PlanIle, encore: () => boolean): Promise<HTMLImageElement> {
+  const nom = nomIle(id, plan)
+  const cuire = (window as unknown as { __cuire?: Record<string, Blob> }).__cuire
+  if (TACTILE && !cuire && CUITES.includes(nom)) {
+    try {
+      return await livree(nom)
+    } catch {
+      /* hors ligne : on la peint */
+    }
+  }
+  const reserve = cuire ? null : await ouvrirReserve()
+  const cle = `./ile-${nom}-${FINESSE}`
+  const gardee = await reserve?.match(cle).catch(() => undefined)
+  if (gardee) return lireImage(await gardee.blob())
+  const c = document.createElement('canvas')
+  await peindreIle(c, plan, Math.min(FINESSE, devicePixelRatio || 1), encore)
+  const b = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/webp', 0.88))
+  c.width = c.height = 0
+  if (!b) throw new Error('image refusée')
+  if (cuire) cuire[nom] = b
+  // une seule par île dans la réserve de l'appareil
+  void (async () => {
+    for (const k of (await reserve?.keys()) ?? []) if (k.url.includes(`/ile-${id}-`)) await reserve!.delete(k)
+    await reserve?.put(cle, new Response(b))
+  })().catch(() => {})
+  return lireImage(b)
 }
 
 let can: boolean | null = null
@@ -69,10 +115,19 @@ export function IslandGround({ id, plan, children }: { id: string; plan: PlanIle
     else {
       let tries = 0
       const box1 = box.current
+      const nom = nomIle(id, plan)
+      if (TACTILE && !CUITES.includes(nom)) {
+        // Un téléphone met longtemps à peindre : en attendant, la même île telle que livrée (la maison aux couleurs
+        // d'origine), sinon l'ancienne carte. Jamais une mer vide.
+        const proche = id === 'home' ? CUITES.find((c) => c.startsWith('home-')) : undefined
+        const attendre = () => { if (!gone && !box1.firstChild) setFlat(true) }
+        if (proche) livree(proche).then((i) => { if (!done.has(key)) show(i) }, attendre)
+        else setTimeout(attendre, 1500)
+      }
       const paint = async () => {
         if (gone) return
         try {
-          const img = await photo(plan)
+          const img = await photo(id, plan, () => !gone)
           for (const k of [...done.keys()]) if (k.startsWith(`${id}|`)) {
             URL.revokeObjectURL(done.get(k)!.src)
             done.delete(k)

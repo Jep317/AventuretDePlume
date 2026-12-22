@@ -2876,6 +2876,12 @@ abime] [--pomme 0] [--erreur] [--taille 915x412 --doigt]`. Aperçus hors app : `
   `"cache": true` sur sa ligne du fichier de décor (`scene/<lieu>.decor.json`, decor.ts `cachables(poses)`), ou une
   liste explicite donnée par la page (`Masque.preparer(objets)` : le moulin à la rive ouest, la hutte et ses trois
   arbres au barrage). Aujourd'hui : les 7 maisons d'en face dans la rue (z = 2,4), le moulin, la hutte et ses arbres.
+- Ensemble (22/12) : `"cache": "<nom>"` au lieu de `true` fait s'effacer d'un coup tous les objets qui portent ce nom
+  (`Masque.preparer` : une liste dans la liste). La rue : une seule maison d'en face s'effaçait, sa voisine bouchait
+  encore un tiers de l'image ; toute la rangée s'efface maintenant dès que l'une gêne.
+- Ce qui reste (22/12) : `"bas": 0.36` laisse voir le bas de la maison effacée, coupée à hauteur de genou avec son
+  plancher (src/bas.ts, `Masque.laisser`) ; sans lui, la rangée effacée laissait une pelouse vide. Effacer une maison
+  montre aussi ce qui était caché DEDANS : un arbre de la place y était planté, on l'a sorti.
 - On n'ajoute un objet à la liste que s'il gêne VRAIMENT à une vue qu'on joue (on le voit en jouant, pas en
   théorie) ; jamais le sujet du tableau, ce sur quoi on marche, ni ce qui se touche. Si un objet gêne une seule vue,
   préférer d'abord déplacer la caméra de cette vue.
@@ -2919,9 +2925,11 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Pièges* : la voix Piper MLS invente du texte dès la deuxième phrase : une phrase par appel. Hugging Face sert les
   modèles par `cas-server.xethub.hf.co`, bloqué ici : `HF_HUB_DISABLE_XET=1`. Le module de filigrane de Chatterbox
   veut `setuptools<81`.
-- *Une réplique répétée dans le son lui-même* (théâtre, 22/12) : Chatterbox ajoute parfois un bout à la fin (« C’est pour moi »
-  une troisième fois, un marmonnement après un blanc). Comparer `entendu` au texte, et regarder s’il reste du son après
-  le dernier mot ; couper la fin avec ffmpeg (`atrim`, `afade`) et corriger `duree`, sans refabriquer la voix.
+- *Un bout en trop à la fin d'un son* (22/12) : Chatterbox ajoute souvent, après la phrase et un blanc, une répétition
+  (« Je t’aide un peu » deux fois) ou un marmonnement : plus de 80 sons sur 757. `outils/voix/bouts.py` le trouve en
+  comparant les mots entendus, avec leurs instants, au texte ; `fabriquer.py` le coupe désormais à la source. Il en rate
+  parfois un : après toute fabrication, `python outils/voix/couper-bouts.py <dossier>` (garde les originaux avec `--garder`), à lancer
+  avant de les donner. Il ne voit pas une répétition collée, sans blanc.
 - *Une voix plate* (Firmin, 22/12) : la cause est la référence, pas le réglage. Chatterbox recopie la mélodie de
   l'extrait ; monter `exaggeration` sur un extrait plat ne change presque rien. `references-vives.py` fabrique un extrait
   vivant (phrases exclamatives, mélodie élargie) : l'écart de mélodie passe de 2 à 4 ou 5 demi-tons.
