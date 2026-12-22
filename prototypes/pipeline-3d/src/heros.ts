@@ -19,7 +19,7 @@ export const COMPAGNONS: Record<string, string> = {
   plume: 'owl', pistache: 'dragon', boulon: 'robot', gribouille: 'dino', roussette: 'fox', rubis: 'robin', caramel: 'rabbit', paillette: 'unicorn',
 }
 /** La sauvegarde du jeu, en lecture ; {} si elle manque ou ne se lit pas. */
-export function sauvegardeDuJeu(): { companion?: string; equipped?: unknown; outfits?: Record<string, unknown> } {
+export function sauvegardeDuJeu(): { companion?: string; equipped?: unknown; outfits?: Record<string, unknown>; progress?: unknown } {
   try { return JSON.parse(localStorage.getItem('plume.save') ?? '{}') ?? {} } catch { return {} }
 }
 /** Le compagnon choisi au vestiaire du jeu. */

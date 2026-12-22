@@ -56,6 +56,8 @@
       #lecture-pres .vert { background: #5c9a4a !important; border-color: #4b8239 !important; color: #fff; font-weight: bold; }
       @media (max-height: 500px) { #lecture-pres { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; padding: 6px 12px; background: #f6efdc !important; border: 1px solid #d8c9a6 !important; } #lecture-pres #ecrit { display: block; font-size: 26px; } #lecture-pres .boutons button { font-size: 17px; padding: 6px 12px; } }
       @media (max-height: 500px) { #texte-lettre { font-size: 19px; } }
+      /* Une lettre du courrier du jour, en lettres attachées : les lignes ne se touchent pas. */
+      #lecture #texte-lettre.attachee { line-height: 2.4; margin: 0; }
       /* Un téléphone debout : la place est un carrefour trop large pour tout montrer ; on demande de le tourner. */
       #tourner { display: none; position: fixed; inset: 0; z-index: 20; background: rgba(40, 28, 16, 0.82); color: #fff; font-size: 64px; align-items: center; justify-content: center; }
       @media (orientation: portrait) and (max-width: 600px) { #tourner { display: flex; } }
