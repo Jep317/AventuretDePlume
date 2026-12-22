@@ -233,3 +233,116 @@ def ceinture(a, p, nom, y, demi, ecart=0.003, n=44, plat=0.4, **kw):
     pts = np.stack([r * np.sin(t), np.full(n + 1, y), r * np.cos(t)], axis=1)
     for i in range(n):
         a.forme(C(f'{nom}{i}', 'hips', pts[i], pts[i + 1], demi, plat=plat, face=V(np.sin(t[i]), 0, np.cos(t[i])), epouse=True, **kw))
+
+
+# ─── Les habits et ce qui se pose sur le buste (lot « cou et habits ») ───────
+def tombe(p, marge, bas, haut=None, evase=0.0):
+    """La surface d'un tissu qui tombe du cou, à `marge` du tronc : il ne rentre pas dans les creux, et sous le plus
+    large du ventre il pend au lieu de suivre la peau (`evase` : de combien il s'écarte par mètre). Rend S(t, y) :
+    le point à l'azimut t (0 : devant, pi : le dos) et à la hauteur y."""
+    formes = [p.part(n) for n in p.info['ancres']['tronc']['formes']]
+    haut = p.info['ancres']['cou']['centre'][1] if haut is None else haut
+    ts, ys, ds = np.linspace(-np.pi, np.pi, 73), np.linspace(bas, haut, 40), np.linspace(0, 0.5, 334)
+    T_, Y_, D_ = np.meshgrid(ts, ys, ds, indexing='ij')
+    P = np.stack([D_ * np.sin(T_), Y_, D_ * np.cos(T_)], axis=-1).reshape(-1, 3)
+    dedans = (np.min([q.sdf(P) for q in formes], axis=0) < marge).reshape(T_.shape)
+    R = dedans.sum(axis=2) * (ds[1] - ds[0])
+    for r in R:
+        k = int(np.argmax(r))
+        r[:k] = r[k] + evase * (ys[k] - ys[:k])
+        env = [0]                                                    # l'enveloppe : un tissu tendu entre ses points d'appui
+        for i in range(1, len(ys)):
+            while len(env) > 1 and (r[env[-1]] - r[env[-2]]) * (ys[i] - ys[env[-2]]) <= (r[i] - r[env[-2]]) * (ys[env[-1]] - ys[env[-2]]):
+                env.pop()
+            env.append(i)
+        r[:] = np.interp(ys, ys[env], r[env])
+
+    def S(t, y):
+        i = ((t + np.pi) % (2 * np.pi)) / (2 * np.pi) * 72
+        k = min(int(i), 71)
+        d = np.interp(y, ys, R[k]) * (k + 1 - i) + np.interp(y, ys, R[k + 1]) * (i - k)
+        return V(d * np.sin(t), y, d * np.cos(t))
+    return S
+
+
+def les(a, nom, S, bord, haut, bas, c, paint, lignes=9, colonnes=40, epais=0.0065, pend=None):
+    """Un pan de tissu posé sur la surface S, fait de lés (des boudins plats). bord(y) : l'azimut où il commence et celui
+    où il finit ; haut(t), bas(t) : ses hauteurs. Sous `pend` il tient au bassin sans suivre les cuisses."""
+    from fabrique.base import C
+    G = np.zeros((lignes + 1, colonnes + 1, 3))
+    for j in range(colonnes + 1):
+        for i in range(lignes + 1):
+            t = 0.0
+            for _ in range(3):                                       # l'azimut dépend de la hauteur, et la hauteur de l'azimut
+                y = haut(t) + (bas(t) - haut(t)) * i / lignes
+                b0, b1 = bord(y)
+                t = b0 + (b1 - b0) * j / colonnes
+            G[i, j] = S(t, y)
+    for i in range(lignes):
+        for j in range(colonnes + 1):
+            A, B = G[i, j], G[i + 1, j]
+            if np.linalg.norm(B - A) < 0.002:
+                continue
+            g, d = max(j - 1, 0), min(j + 1, colonnes)
+            tr = 0.5 * (G[i + 1, d] - G[i + 1, g] + G[i, d] - G[i, g]) / (d - g)
+            large = max(0.8 * np.linalg.norm(tr), 1.2 * epais)
+            u, L_ = unit(B - A), np.linalg.norm(B - A)               # le bout d'un boudin est rond : il s'arrête avant le bord
+            if i == lignes - 1:
+                B = B - u * min(0.85 * large, 0.9 * L_)
+            if i == 0:
+                A = A + u * min(0.85 * large, 0.05 * L_ if lignes == 1 else 0.9 * L_)
+            colle = pend is None or 0.5 * (A[1] + B[1]) > pend
+            a.forme(C(f'{nom}{i}_{j}', 'hips' if not colle else 'chest', A, B, large, plat=epais / large, face=unit(np.cross(tr, B - A)), paint=paint, couleur=c, epouse=colle))
+    return G
+
+
+def ligne(a, nom, pts, r, **kw):
+    """Un cordon (une bordure, un ourlet) le long de points."""
+    from fabrique.base import C
+    for i in range(len(pts) - 1):
+        a.forme(C(f'{nom}{i}', kw.get('os_', 'hips'), pts[i], pts[i + 1], r, **{k: v for k, v in kw.items() if k != 'os_'}))
+
+
+def tasse_flancs(a, p, marge):
+    """Les plumes ébouriffées des flancs rentrent sous l'habit, comme sous le pull."""
+    tronc = p.info['ancres']['tronc']
+    from fabrique.base import E
+    a.tasser(tronc['tasse'], [E('sous' + q.nom, q.os, q.c, q.r + marge) for q in map(p.part, tronc['formes'])])
+
+
+def coque(a, p, e, bas, paint, c):
+    """Un habit fermé et ajusté : les œufs du tronc grossis de `e`, coupés à plat en bas (comme le pull). Rend le centre
+    et les rayons du tour à la hauteur de la coupe, pour y poser un ourlet."""
+    from fabrique.base import E
+    formes = [p.part(n) for n in p.info['ancres']['tronc']['formes']]
+    dessus = []
+    for q in formes:
+        n = E('coque' + q.nom, q.os, q.c + V(0, 0.4 * e, 0), q.r + V(e, 0.6 * e, e), paint=paint, couleur=c, epouse=True)
+        n.coupe = bas
+        dessus.append(a.forme(n))
+    a.tasser(p.info['ancres']['tronc']['tasse'], dessus)
+    g = max(formes, key=lambda q: q.r[0])
+    h = (1 - ((bas - g.c[1]) / g.r[1]) ** 2) ** 0.5
+    return V(g.c[0], bas, g.c[2]), g.r[0] * h, g.r[2] * h
+
+
+def manteau(a, p, c, paint, ouvre=(0.3, 0.42, 0.3), bas=0.186, marge=0.011, evase=0.05):
+    """Un manteau ouvert devant, qui tombe droit et s'échancre dans le dos pour laisser passer la queue. ouvre : l'azimut
+    des bords au cou, au ventre, en bas. Rend S, les points des deux bords et ceux de l'ourlet."""
+    cou = p.info['ancres']['cou']
+    sommet = cou['centre'][1] - 0.1 * cou['epais']
+    arche = p.info['ancres']['tronc']['bas'] + 0.05
+    S = tombe(p, marge, bas, sommet, evase)
+
+    def bord(y):
+        k = np.clip((sommet - y) / (sommet - bas), 0, 1)
+        o = np.interp(k, (0, 0.55, 1), ouvre)
+        return o, 2 * np.pi - o
+
+    def fin(t):
+        k = np.clip((0.88 - abs(((t + 2 * np.pi) % (2 * np.pi)) - np.pi)) / 0.62, 0, 1)
+        return bas + (arche - bas) * k * k * (3 - 2 * k)
+    ventre = p.part(p.info['ancres']['tronc']['formes'][0]).c[1]
+    G = les(a, 'drap', S, bord, lambda t: sommet, fin, c, paint, colonnes=48, pend=ventre - 0.02)
+    tasse_flancs(a, p, marge - 0.004)
+    return S, G[:, 0], G[:, -1], G[-1]
