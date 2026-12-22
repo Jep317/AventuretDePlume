@@ -8,7 +8,7 @@ import { annexes, type Trace } from './annexes'
 import { gagnerTimbre } from './album'
 import { proposer } from './proposer'
 import { bouton, element, ouvrirPanneau, type Dire } from './panneau'
-import { A_QUI, CHEZ_MILA, LIRE, MERCI, MOTS, PERSONNE, PLUS_TARD, PROPOSER, REACTIONS, REPROPOSER } from './mot-doux.textes'
+import { A_QUI, CHEZ_MILA, LIRE, MERCI, MOTS, PLUS_TARD, PROPOSER, REACTIONS, REPROPOSER } from './mot-doux.textes'
 
 export const JEU = 'mot-doux'
 export type MotDoux = { a: string; mot: string; jour: number }
@@ -22,6 +22,8 @@ export const dernierMot = (): MotDoux | null => annexes.trace(JEU, estMotDoux)
 export interface Hote {
   dire: Dire
   taire(): void
+  /** Plume rejoint Mila, l'image les montre toutes les deux. */
+  approcher(): Promise<void>
   jour: number
   /** Lire en voix lente avec Plume un mot choisi (aide demandée). */
   lireEnsemble(texte: string): void
@@ -74,7 +76,7 @@ export function tenirMot(texte: string, changer: () => void, arreter: () => void
 export async function jouerMotDoux(h: Hote): Promise<boolean> {
   const dire = (r: { qui: string; texte: string }) => h.dire(r.qui, r.texte)
   const fois = annexes.lire().reussis[JEU] ?? 0
-  if (!(await proposer({ jeu: JEU, qui: 'mila', repliques: (fois ? REPROPOSER : PROPOSER).map((r) => r.texte), dire: h.dire, taire: () => h.taire() }))) {
+  if (!(await proposer({ jeu: JEU, qui: 'mila', repliques: (fois ? REPROPOSER : PROPOSER).map((r) => r.texte), dire: h.dire, taire: () => h.taire(), approcher: () => h.approcher() }))) {
     await dire(PLUS_TARD)
     return false
   }
@@ -91,7 +93,7 @@ export async function jouerMotDoux(h: Hote): Promise<boolean> {
       if (a === 'changer') break
       if (a === 'mila') { await dire(CHEZ_MILA); continue }
       const r = REACTIONS[a]
-      if (!r) { await dire(PERSONNE); continue }
+      if (!r) continue
       annexes.noter(JEU, { a, mot: mot.id, jour: h.jour })
       await h.remettre(a)
       await dire(mot.pour === a ? r.bien : r.gentil)

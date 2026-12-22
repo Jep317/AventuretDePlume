@@ -120,11 +120,11 @@ const LEURRES: Record<string, string[]> = { banc: ['fontaine', 'panneau'] }
 /** Les habitants, chacun à la place que l'atelier a déclarée sur un meuble du décor. */
 const HABITANTS: Record<string, { id: string; sur?: string; place?: string; en?: [number, number]; lacet?: number }[]> = {
   // Chacun à sa façon (Jérémie, 21/12 : « tous même position devant leur maison est bizarre ») : Mila sur son seuil,
-  // Lucien à sa fenêtre, Hector sur le trottoir près du réverbère, Milo dans l'aire de jeux, Lucie sur son seuil,
+  // Lucien sur le sien, à moitié endormi (à sa fenêtre, il était dans la maison : invisible), Hector sur le trottoir près du réverbère, Milo dans l'aire de jeux, Lucie sur son seuil,
   // tournée vers la rue.
   rue: [
     { id: 'mila', sur: 'maison.mila', place: 'seuil', lacet: -0.35 },
-    { id: 'lucien', sur: 'maison.lucien', place: 'fenetre' },
+    { id: 'lucien', sur: 'maison.lucien', place: 'seuil', lacet: 0.2 },
     { id: 'hector', en: [-1.95, -1.45], lacet: -0.7 },
     { id: 'milo', en: [0.85, -3.0], lacet: -0.45 },
     { id: 'lucie', sur: 'maison.lucie', place: 'seuil', lacet: 0.55 },
@@ -558,13 +558,15 @@ const albumAPresenter = () => etat.lieu === 'village.poste' && !!decor?.gens.has
 /** Ce qui se touche en plus de l'histoire (rien ne le désigne) : Mila, l'album. */
 function annexesATrouver(o: { vers: Set<string>; plus: Touchable[] }): { vers: Set<string>; plus: Touchable[] } {
   const plus = (vers: string, objet: string) => { o.vers.add(vers); o.plus.push({ vers, objets: [objet] }) }
-  if (motDouxOuvert()) plus('annexe:mot-doux', 'perso:mila')
+  if (motDouxOuvert()) { plus('annexe:mot-doux', 'perso:mila'); o.plus.at(-1)!.devant = true }
   if (etat.lieu === 'village.poste') plus('annexe:album', 'album')
   return o
 }
-/** Dire dans un jeu annexe : si la page recommence, le jeu reste en suspens (il ne rend pas d'erreur). */
-const direAnnexe = (n: number, qui: string, texte: string): Promise<void> => dire(n, qui, texte).catch((e) => { if (e instanceof Abandon) return new Promise<void>(() => {}); throw e })
+/** Si la page recommence, un jeu annexe reste en suspens (il ne rend pas d'erreur). */
+const suspendre = (p: Promise<void>): Promise<void> => p.catch((e) => { if (e instanceof Abandon) return new Promise<void>(() => {}); throw e })
+const direAnnexe = (n: number, qui: string, texte: string): Promise<void> => suspendre(dire(n, qui, texte))
 async function jouerAnnexe(n: number, quoi: string): Promise<void> {
+  while (noir > 0.2) { await attendre(0.1); encore(n) }     // on arrive : que l'image soit là avant la voix
   noter(`jeu annexe : ${quoi}`)
   if (quoi === 'album') {
     if (!annexes.vu(VU_ALBUM) && annexes.timbres().length) for (const r of PRESENTATION) await dire(n, r.qui, r.texte)
@@ -576,6 +578,7 @@ async function jouerAnnexe(n: number, quoi: string): Promise<void> {
   const reussi = await jouerMotDoux({
     dire: Object.assign((qui: string, texte: string) => direAnnexe(n, qui, texte), { couper: () => voix.couper() }),
     taire: () => voix.couper(),
+    approcher: () => suspendre(approcherDe(n, 'mila')),
     jour: etat.jour,
     lireEnsemble: (texte) => { voix.couper(); void voix.dire('plume', texte, { lireEnsemble: true }) },
     choisirBoite: (mot) => choisirBoite(n, mot),
@@ -584,7 +587,18 @@ async function jouerAnnexe(n: number, quoi: string): Promise<void> {
   })
   encore(n)
   noter(reussi ? 'le mot doux est donné' : 'le mot doux : une autre fois')
-  if (presX !== null) await revenirEnVue(n)
+  await revenirEnVue(n)
+}
+/** Plume rejoint quelqu'un de la rue, sur le trottoir devant sa porte ; l'image les montre tous les deux. */
+async function approcherDe(n: number, qui: string): Promise<void> {
+  const g = decor?.gens.get(qui)
+  if (!g) return
+  const v = tete(g.b), ou = new Vector3(v.x - 0.5, 0, v.z + 1.15), depart0 = plume.racine.position.clone().setY(0)
+  presX = null
+  void cam.aller([v.x - 0.1, 1.05, v.z + 3.0, v.x - 0.25, 0.42, v.z], 1.4)
+  await sautiller(jalonner([depart0, new Vector3(depart0.x, 0, Math.max(depart0.z, ou.z)), ou], 0.45))
+  encore(n)
+  lacet = Math.atan2(v.x - ou.x, v.z - ou.z)
 }
 /** Le mot en main, on longe les boîtes de près ; on en lit une, puis on y glisse le mot ou on revient. */
 async function choisirBoite(n: number, mot: string): Promise<string | null> {
@@ -596,6 +610,8 @@ async function choisirBoite(n: number, mot: string): Promise<string | null> {
   try {
     for (;;) {
       const o = boitesALire({ vers: new Set(), plus: [] })
+      // La sixième boîte, sans nom, est au bout de la rue : on ne la voit pas en longeant.
+      o.vers.delete('lire:sixieme')
       nav.montrer({ ...ici, touchables: o.plus }, o.vers, (x) => decor!.objet(x))
       ouvertsVus = [...o.vers]
       longer(presX ?? plume.racine.position.x)
@@ -611,6 +627,7 @@ async function choisirBoite(n: number, mot: string): Promise<string | null> {
       nav.cacher()
       if (t === null || t === 'changer') return t
       tenu.libre(false)
+      $('#longer-g').hidden = $('#longer-d').hidden = true
       const suite = await lireBoite(n, t.vers.slice(5))
       encore(n)
       tenu.libre(true)
@@ -633,7 +650,9 @@ async function remettreMot(n: number, a: string): Promise<void> {
   if (!g) return
   const v = tete(g.b)
   presX = null
-  await cam.aller([v.x + 0.35, v.y + 0.35, v.z + 2.5, v.x, v.y - 0.1, v.z], 1.1)
+  // Du côté où Plume n'est pas : elle est devant la boîte, elle ne doit pas cacher sa joie.
+  const cote = v.x < plume.racine.position.x ? -1.1 : 1.1
+  await cam.aller([v.x + cote, v.y + 0.3, v.z + 2.4, v.x, v.y - 0.15, v.z], 1.1)
   encore(n)
   void g.vie.jouer('joie')
 }

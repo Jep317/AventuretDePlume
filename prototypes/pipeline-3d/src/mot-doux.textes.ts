@@ -28,5 +28,4 @@ export const REACTIONS: Record<string, { bien: Replique; gentil: Replique }> = {
   lucie: { bien: d('lucie', 'Oh, la pomme ! Je t’en garde une autre.', 'tendresse', 2), gentil: d('lucie', 'Que c’est gentil… Je le mets sous mon oreiller.', 'tendresse') },
 }
 export const CHEZ_MILA = d('mila', 'Mais c’est ma boîte ! Choisis quelqu’un d’autre.', 'surprise', 1, 'elle rit')
-export const PERSONNE = d('plume', 'Il n’y a pas de nom, ici. Je choisis quelqu’un que je connais.', 'curiosite')
 export const MERCI = d('mila', 'Tu as vu son sourire ? C’est grâce à toi !', 'joie', 2)

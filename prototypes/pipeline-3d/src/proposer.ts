@@ -22,11 +22,15 @@ export interface Proposition {
   non?: string
   /** Se taire quand l'enfant a répondu avant la fin de la question. */
   taire?: () => void
+  /** Plume le rejoint et l'image va vers eux, pendant sa première réplique (il l'appelle de loin). */
+  approcher?: () => Promise<void>
 }
 /** Pose la question ; vrai si l'enfant veut jouer. */
 export async function proposer(o: Proposition): Promise<boolean> {
   annexes.voir(`propose.${jeuDe(o.jeu).id}`)
+  const venir = o.approcher?.()
   for (const r of o.repliques.slice(0, -1)) await o.dire(o.qui, r)
+  await venir
   const question = o.repliques.at(-1)!
   // Les boutons viennent avec la question : on peut répondre sans attendre la fin de la phrase.
   const reponse = montrerBoutons([{ id: 'annexe-oui', texte: o.oui ?? OUI }, { id: 'annexe-non', texte: o.non ?? NON }])

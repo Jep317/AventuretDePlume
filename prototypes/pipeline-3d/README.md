@@ -2884,3 +2884,40 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Leçon, mesurer avant d'alléger* : la page du pont mettait 4 à 6 min à charger sous robot. Ce n'était pas ses 26 Mo mais une recherche du moteur (`search`) qui épuisait 50 000 parties à chaque ouverture pour ne rien trouver, avant une seconde qui répond en 22 ms. Retirée (aussi dans les grottes) : 274 s → 30 s. Une `search` appelée dans une page doit toujours aboutir ; sinon la remplacer par une suite de gestes écrite.
 - *Un seul ordre pour le toucher* (`tournee.ts`) : la bête elle-même, puis ce qui est utile, puis une farce, puis la zone large de la bête. Une farce rend la main (`ouFarce` → null) dès que la navigation prend le doigt.
 - *Relances* : une seule façon (`relance.ts`), le grenier y est passé.
+
+### Le socle des jeux annexes (lot JA0, 22/12) : À LIRE par chaque lot JA1 à JA11
+
+Vingt-huit petits jeux facultatifs, posés autour de l'histoire. Ils ne passent PAS par le moteur (`noyau`) : le robot
+qui joue l'histoire ne les connaît pas, et une histoire finie sans eux est complète. Tout est du DOM posé sur l'image.
+
+- *Le registre* (`src/annexes.ts`) : `JEUX` (les 28 : id, page de l'album, où chercher) ; un lot passe son jeu à
+  `pret: true`. `annexes.noter(id, trace)` garde ce que le jeu laisse (une façade repeinte, un pain sur une fenêtre),
+  `annexes.trace(id, garde)` le relit dans N'IMPORTE QUELLE page (stockage du navigateur, commun aux pages enchaînées par
+  `jouer.html`) ; `gagner` et `depenser` des gemmes (bourse d'essai, 30 au départ ; le vrai jeu n'est pas touché).
+  Une trace mal formée est ignorée, jamais une erreur : la garde est obligatoire.
+- *Proposer* (`src/proposer.ts`) : `proposer({ jeu, qui, repliques, dire, taire, approcher })`. L'habitant appelle de
+  loin (première réplique) pendant que Plume le rejoint et que l'image va vers eux ; deux boutons écrits. De lui-même il
+  ne propose qu'UNE fois (`peutProposer`) ; ensuite on le touche. Jamais au milieu d'une tâche de l'histoire.
+- *Écrire un mot* (`src/ecrire.ts`) : `ecrireMot({ mot, qui, dire })`. Seulement un mot des dictées (`motAEcrire` lève une
+  erreur sinon). Correction et aides : celles de l'entraînement du jeu. Le mot est dit, jamais écrit (la bulle de la
+  page se cache). « tout à coup » : un mot par ligne.
+- *Composer une phrase* (`src/etiquettes-phrase.ts`), *payer et rendre la monnaie* (`src/payer.ts`), *le panneau commun*
+  (`src/panneau.ts` : titre, « Arrêter » toujours là, note de Plume). Dans un panneau, dire par `p.dire(...)` : une aide
+  nouvelle coupe la précédente et la fermeture fait taire (sinon un enfant rapide entend une file de vieilles aides).
+- *La fin* (`src/album.ts`) : `gagnerTimbre(id, dire)` ; l'album est sur le comptoir de la poste, Barnabé le présente une
+  fois. Les 28 dessins sont faits (`src/timbres.ts`).
+- *Modèle d'un jeu* : `mot-doux.ts` (règles, une interface `Hote` : les gestes que la page lui prête),
+  `mot-doux.textes.ts` (tout ce qui se lit ou se dit, sans DOM ni CSS : `outils/voix/repliques.ts` le lit hors d'une page ;
+  y ajouter le fichier du nouveau jeu), et dans la page : ce qui se touche, `jouerAnnexe`, les gestes.
+- *Essayer* : `PAGE=annexes npx vite build` puis `dist-annexes/annexes.html` (les outils seuls, sans 3D) ;
+  `tournee.html#annexe=mot-doux&annexes=neuf` (dans la rue, les cinq lettres remises). Aperçus : `apercus/annexes.html` et
+  `apercus/prologue/tournee-annexes.html` (à côté des voix enregistrées ; à retirer à la réunion dans ★). `annexes=neuf` vide le registre une
+  fois ; `sans-annexes` : personne ne propose de lui-même (À METTRE dans tout robot qui joue l'histoire).
+- *Robots* : `outils/jouer-annexes.cjs` (rapide : tout tient dans l'image, boutons d'au moins 38 px, `--pixel7`,
+  `--debout`) et `outils/jouer-mot-doux.cjs` (le jeu entier dans la 3D ; modèle des suivants, avec `SONDE=`).
+
+Bilan. Généralisé : registre, panneau, proposition, `Touchable.devant` (une personne derrière sa boîte aux lettres gagne le
+doigt). Propre à la rue : glisser un mot dans une boîte, le cœur collé, le cadre de la réaction. Corrigé au passage :
+Lucien « à sa fenêtre » était DANS sa maison, invisible ; il est sur son seuil. Le plus cher : la mise en scène dans la
+page (cadrer une personne sans que Plume la cache : la caméra se met du côté où Plume n'est pas), pas les outils.
+Régler l'outil au banc d'abord, puis une seule fois la mise en scène en 3D.
