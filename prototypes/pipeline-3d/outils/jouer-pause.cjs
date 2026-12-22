@@ -20,6 +20,7 @@ const verif = (c, m) => { if (!c) throw new Error(m); console.log('✓ ' + m) }
   const p = await ctx.newPage()
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
+  require('./serveur.cjs').surveiller(p, fautes)
   // (La voix est écoutée dans le cadre du tableau : `nuit` et `montagne` y tiennent la leur, au-dessus du lieu.)
   // Témoins dans chaque cadre : les images dessinées, une minuterie, les sons.
   await ctx.addInitScript(() => {

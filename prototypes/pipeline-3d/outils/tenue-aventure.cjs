@@ -17,6 +17,7 @@ const fs = require('fs'), path = require('path')
     const p = await c.newPage()
     const fautes = []
     p.on('pageerror', (e) => fautes.push(e.message))
+    require('./serveur.cjs').surveiller(p, fautes)
     await p.goto(`http://localhost:${srv.address().port}/${page}#partie&muet`)
     await p.waitForFunction(() => { let n = 0; window.rendu?.monde.traverse((o) => { if (o.name === 'perso:plume') n++ }); return n > 0 }, null, { timeout: 180000 })
     await p.waitForTimeout(Number(process.env.ATTENDRE || 3000))
