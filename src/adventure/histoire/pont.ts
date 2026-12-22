@@ -725,7 +725,7 @@ export const DEFIS_PONT: Defi[] = [
     constantes: ['Léo', 'Lola', 'Lili', 'Lino', 'Lulu'],
     erreurs: ['confusion de voyelle (Lola/Lulu, Lino/Lili)', 'ordre mal compris (« pas avant Lola », « juste après Lili »)'],
     versions: {
-      P1: { texte: 'Mets les planches dans cet ordre : 1. Léo 2. Lola 3. Lili 4. Lino 5. Lulu' },
+      P1: { texte: 'Mets les planches\ndans cet ordre :\n1. Léo\n2. Lola\n3. Lili\n4. Lino\n5. Lulu' },
       P3: { texte: 'D’abord la planche de Léo. Puis celle de Lola. Ensuite Lili, puis Lino. Lulu va en dernier.' },
       P5: { texte: 'Commence par la planche de Léo, puis celle de Lola. Ensuite pose Lili, mais pas avant Lola ! Lino vient juste après Lili. Lulu se pose en dernier.' },
     },

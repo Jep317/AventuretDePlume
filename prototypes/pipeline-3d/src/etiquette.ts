@@ -47,22 +47,28 @@ export function plaque(renderer: WebGLRenderer, texte: string, police: string, l
     } while (g.measureText(texte).width > px * 0.9)
     ecrire(texte, px / 2, py * bas)
   } else {
-    // Plusieurs lignes : la plus grande écriture où tous les mots tiennent, coupés entre deux mots.
-    const mots = texte.split(/\s+/)
+    // Plusieurs lignes : la plus grande écriture où tous les mots tiennent, coupés entre deux mots. Un retour à la ligne
+    // écrit dans la fiche est gardé (une liste : un élément par ligne, lignes plus serrées, numéros alignés à gauche).
+    const paragraphes = texte.split('\n').map((x) => x.trim().split(/\s+/))
+    const inter = paragraphes.length > 1 ? 1.28 : 1.5
     let taille = py * 0.6, rangs: string[] = []
     for (; taille > 6; taille *= 0.94) {
       g.font = `${taille}px '${police}'`
       rangs = []
-      let r = ''
-      for (const m of mots) {
-        const essai = r ? `${r} ${m}` : m
-        if (g.measureText(essai).width > px * 0.92 && r) { rangs.push(r); r = m } else r = essai
+      for (const mots of paragraphes) {
+        let r = ''
+        for (const m of mots) {
+          const essai = r ? `${r} ${m}` : m
+          if (g.measureText(essai).width > px * 0.92 && r) { rangs.push(r); r = m } else r = essai
+        }
+        rangs.push(r)
       }
-      rangs.push(r)
-      if (rangs.length <= lignes && rangs.length * taille * 1.5 <= py * 0.95 && rangs.every((x) => g.measureText(x).width <= px * 0.92)) break
+      if (rangs.length <= lignes && rangs.length * taille * inter <= py * 0.95 && rangs.every((x) => g.measureText(x).width <= px * 0.92)) break
     }
-    const pas = taille * 1.5, y0 = py / 2 - ((rangs.length - 1) * pas) / 2
-    rangs.forEach((x, i) => ecrire(x, px / 2, y0 + i * pas + taille * (bas - 0.5)))
+    const pas = taille * inter, y0 = py / 2 - ((rangs.length - 1) * pas) / 2
+    const numero = (x: string) => /^\d+\. /.test(x)
+    const large = Math.max(0, ...rangs.filter(numero).map((x) => g.measureText(x).width))
+    rangs.forEach((x, i) => ecrire(x, px / 2 - (numero(x) ? (large - g.measureText(x).width) / 2 : 0), y0 + i * pas + taille * (bas - 0.5)))
   }
   const t = new CanvasTexture(c)
   t.colorSpace = SRGBColorSpace
