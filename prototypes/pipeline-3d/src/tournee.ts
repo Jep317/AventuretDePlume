@@ -115,7 +115,7 @@ import { ecrire, renommer } from './ecriteaux'
 import { ecrire as ecrireSur, Lecture } from './lire'
 import { ajouter as ajouterDecor, animer as animerDecor, cachables as cachablesDecor, lever, lire as lireDecor, placer as placerDecor, sorties as sortiesDecor, type Decor as DecorDecl, type Pose } from './decor'
 import { solidesSous } from './solides'
-import { arrivee, contourner, depart, jalonner, lireLieu, Navigation, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
+import { arrivee, contourner, depart, jalonner, lireLieu, Navigation, placeLibre, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { octets, rendu } from './rendu'
 import { avantLaCasquette } from './vestiaire'
 import { separerArbres } from './arbres'
@@ -208,7 +208,7 @@ const HABITANTS: Record<string, { id: string; sur?: string; place?: string; en?:
   rue: [
     { id: 'mila', sur: 'maison.mila', place: 'seuil', lacet: -0.35 },
     { id: 'lucien', sur: 'maison.lucien', place: 'seuil', lacet: 0.2 },
-    { id: 'hector', en: [-1.95, -1.45], lacet: -0.7 },
+    { id: 'hector', en: [-1.7, -1.0], lacet: -0.7 },          // à un bras de sa boîte et du réverbère
     { id: 'milo', en: [0.85, -3.0], lacet: -0.45 },
     { id: 'lucie', sur: 'maison.lucie', place: 'seuil', lacet: 0.55 },
   ],
@@ -217,7 +217,6 @@ const HABITANTS: Record<string, { id: string; sur?: string; place?: string; en?:
 }
 if (APRES) {
   HABITANTS.rue.push({ id: 'lili', en: [0.3, -1.15], lacet: 0.1 })
-  HABITANTS.rue.find((h) => h.id === 'hector')!.en = [-1.9, -1.12]   // sa main touchait sa boîte pendant qu'il regarde les pots
 }
 const fabrique = (id: string) => !!GLB[`../modele/${id}/${id}.glb`]
 /** Les lettres posées dans le décor, et le moment qui les fait trouver (elles disparaissent quand il est joué). */
@@ -2208,12 +2207,13 @@ async function allerVers(n: number, t: Touchable, recul = 0.45): Promise<void> {
   // la maison, et Plume entrait dans la vitrine (Jérémie, 21/12).
   const ol = nom ? decor!.objet(nom) : undefined
   const pl = ol?.places?.plume
-  const but = pl ? ol!.racine.localToWorld(new Vector3(pl.en[0], 0, pl.en[1])).setY(0) : nom ? devant(ol, recul, aller.at(-1)) : null
+  let but = pl ? ol!.racine.localToWorld(new Vector3(pl.en[0], 0, pl.en[1])).setY(0) : nom ? devant(ol, recul, aller.at(-1)) : null
   if (!but) return
+  if (!pl && !decor!.interieur) but = placeLibre(but, new Box3().setFromObject(ol!.racine).getCenter(new Vector3()).setY(0), obstacles())
   const tourne = () => {
     if (pl) { lacet = new Euler().setFromQuaternion(ol!.racine.getWorldQuaternion(new Quaternion()), 'YXZ').y + pl.lacet; return }
     const c = ol!.racine.getWorldPosition(new Vector3())
-    lacet = Math.atan2(c.x - but.x, c.z - but.z)
+    lacet = Math.atan2(c.x - but!.x, c.z - but!.z)
   }
   if (depart0.distanceTo(but) < 0.1) return tourne()
   await sautiller(jalonner([depart0, ...retour, ...aller, but], decor!.interieur ? 0.36 : 0.45))

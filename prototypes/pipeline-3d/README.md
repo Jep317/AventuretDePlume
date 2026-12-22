@@ -300,6 +300,13 @@ nombre d'images, le moment de la page (lieu, moment du moteur) et l'endroit (mon
   et le but, est poussé hors de l'empreinte au sol de ce qui se dresse entre 8 cm et 1 m, gonflée de 22 cm (la
   demi-largeur de Plume). La tournée s'en sert pour tous les trajets de Plume ; une page qui fait marcher quelqu'un
   le passe à son `Sautiller` (`contourner(points, solidesSous(meubles))`).
+- *Le bras se retient* (`Personnage.rangerBras`, appelé par `pendre()`) : pendant un geste libre de la bibliothèque (joie,
+  hausser, s'étirer, saluer, sursauter…), si la main ou l'avant-bras entre de plus de 5 mm dans un meuble proche, ce bras
+  seul revient vers sa pose sans le geste, du moins qu'il faut. Barnabé dans le casier (8 cm) et Hector dans sa boîte
+  (11 cm) : sous 1,2 cm. Un geste qui vise (donner, montrer, poser) n'est pas touché ; un geste libre nouveau s'ajoute à
+  `GESTES_LIBRES`.
+- *La place où l'on s'arrête est libre* (`placeLibre` de `navigation.ts`) : devant une chose touchée, dehors, Plume recule
+  jusqu'à ce que son corps, ailes au repos (30 cm), ne touche plus rien de solide.
 
 **Les règles, pour qu'elles arrivent moins** (chaque fil 3D, à chaque nouveauté) :
 1. *Une page jouable n'est finie que quand son robot, joué avec `SONDE=`, ne relève aucune grosse traversée « vue »
