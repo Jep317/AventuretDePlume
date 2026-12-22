@@ -234,6 +234,18 @@ class Personnage(Ouvrage):
         self.coque('paupiere' + nom, 'lid' + nom, Cc + (v * RHO * 1.03) @ EF.T, f, lambda P: np.tile(lc, (len(P), 1)))
         self.os('lid' + nom, Cc, Cc + ez * 0.05, 'head')
         self.charniere('lid' + nom, ex, 0.0, ferme)
+        if paupiere.get('bas') is not None:
+            # La paupière du bas (essai du 22/12, yeux rieurs) : le reflet de celle du haut, cachée sous l'œil au
+            # repos ; elle monte (os lidBas) quand les joues se lèvent dans un vrai sourire.
+            bb = math.asin(min(paupiere['bas'] / RHO, 0.99))
+            monte = math.asin(min(visible * 1.1 / RHO, 0.99))
+            v, f = patch_mesh(14, 7, math.radians(14), math.radians(166), bb, bb + monte + math.radians(22))
+            EFb = EF.copy()
+            EFb[:, 1] *= -1
+            lb = paupiere.get('couleurBas', lc)
+            self.coque('paupiereBas' + nom, 'lidBas' + nom, Cc + (v * RHO * 1.03) @ EFb.T, np.asarray(f)[:, ::-1].copy(), lambda P: np.tile(lb, (len(P), 1)))
+            self.os('lidBas' + nom, Cc, Cc + ez * 0.05, 'head')
+            self.charniere('lidBas' + nom, -ex, 0.0, monte)
         libre = bord_calotte - math.asin(min(visible / RHO, 1))    # de combien l'œil peut tourner sans montrer son bord
         self.info['yeux'][nom] = dict(centre=Ec, regard=ez, pivot=Cc, os='eye' + nom, libre=round(libre * 0.85, 4), haut=ey)
         return dict(Cc=Cc, RHO=RHO)
