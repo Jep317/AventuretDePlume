@@ -1,7 +1,8 @@
 """Les bruits de l'aventure fabriqués ici, sans aucun enregistrement : du souffle filtré, façonné par des enveloppes.
   rafale : le coup de vent du quai ; ailes : Margot bat des ailes ; saut : des pattes sur les planches ;
-  accoste : le bateau touche le quai.
-Usage : python3 outils/sons/bruits.py <dossier de sortie>   (paquets : numpy, ffmpeg)
+  accoste : le bateau touche le quai ; vent, grotte, glisse : des fonds qui durent (l'alpage, la galerie, la luge) ;
+  sonnaille-1 et -2 : la cloche d'une brebis.
+Usage : python3 outils/sons/bruits.py <dossier de sortie> [noms]   (paquets : numpy, ffmpeg)
 """
 import subprocess
 import sys
@@ -80,12 +81,67 @@ def accoste():
     return son
 
 
-BRUITS = {'accoste': (accoste, 0.6), 'rafale': (rafale, 0.6), 'ailes': (ailes, 0.5), 'saut': (saut, 0.6)}
+def houle(t, periodes, phase=0):
+    """Une force qui va et vient lentement (0 à 1), sans jamais se répéter à l'oreille."""
+    return 0.5 + 0.5 * sum(np.sin(2 * np.pi * t / p + phase + i * 1.7) for i, p in enumerate(periodes)) / len(periodes)
+
+
+def vent():
+    """Le vent de la montagne : un souffle grave qui respire, un peu d'herbe par-dessus au plus fort."""
+    d = 26
+    t = np.arange(d * SR) / SR
+    a, b = houle(t, (9.1, 5.3, 3.1)), houle(t, (7.3, 4.1, 2.3), 2)
+    return souffle(d, 110, 380) * (0.35 + a) + 0.45 * souffle(d, 350, 900) * (0.1 + b) ** 2 + 0.12 * souffle(d, 1800, 4500) * a ** 3
+
+
+def grotte():
+    """L'air de la galerie : très grave, presque rien ; une résonance douce, comme dans une grande jarre."""
+    d = 24
+    t = np.arange(d * SR) / SR
+    return souffle(d, 60, 190, 2) * (0.6 + 0.4 * houle(t, (8.3, 5.1))) + 0.25 * souffle(d, 205, 225, 0) * houle(t, (6.7, 3.9), 1)
+
+
+def glisse():
+    """Les patins de la luge sur la neige : un froissement régulier, de petits grains de glace."""
+    d = 14
+    t = np.arange(d * SR) / SR
+    son = 0.5 * souffle(d, 250, 900) + 0.6 * souffle(d, 1400, 4200) * (0.6 + 0.4 * houle(t, (1.7, 0.9, 0.53)))
+    grains = np.zeros(d * SR)
+    grains[alea.integers(0, d * SR, 500)] = alea.uniform(0.3, 1, 500)
+    k = np.exp(-np.arange(int(0.012 * SR)) / (0.0025 * SR)) * alea.standard_normal(int(0.012 * SR))
+    return son + 0.18 * np.convolve(grains, k)[:d * SR]
+
+
+def sonnaille(base, coups):
+    """Une petite cloche de tôle au cou d'une brebis : des partiels qui ne s'accordent pas, vite éteints."""
+    t = np.arange(int(1.9 * SR)) / SR
+    son = np.zeros_like(t)
+    for a, v in coups:
+        u = np.maximum(t - a, 0)
+        son += v * (t >= a) * (1 - np.exp(-u * 3000)) * sum(k * np.sin(2 * np.pi * base * r * u) * np.exp(-u * am) for r, k, am in ((1, 1, 9), (1.52, 0.7, 12), (2.31, 0.45, 18), (3.47, 0.25, 30), (4.9, 0.12, 45)))
+    return son
+
+
+# Un bruit : (fabrique, crête) ; un fond qui dure : (fabrique, force en LUFS), sans fondu aux bords (ambiance.ts le recouvre).
+BRUITS = {'accoste': (accoste, 0.6), 'rafale': (rafale, 0.6), 'ailes': (ailes, 0.5), 'saut': (saut, 0.6),
+          'sonnaille-1': (lambda: sonnaille(690, ((0.02, 0.8), (0.31, 1), (0.52, 0.5), (0.98, 0.7))), 0.4),
+          'sonnaille-2': (lambda: sonnaille(860, ((0.02, 1), (0.44, 0.6), (0.61, 0.8))), 0.4)}
+FONDS = {'vent': (vent, -26), 'grotte': (grotte, -30), 'glisse': (glisse, -26)}
 
 if __name__ == '__main__':
     vers = Path(sys.argv[1])
     vers.mkdir(parents=True, exist_ok=True)
+    voulu = lambda nom: len(sys.argv) < 3 or nom in sys.argv[2:]
+    for nom, (f, force) in FONDS.items():
+        if not voulu(nom):
+            continue
+        s = f()
+        pcm = (s / np.abs(s).max() * 0.5 * 32767).astype('<i2').tobytes()
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', f'loudnorm=I={force}:TP=-4:LRA=11,aresample={SR}',
+                        '-c:a', 'libmp3lame', '-b:a', '64k', '-map_metadata', '-1', str(vers / f'{nom}.mp3')], input=pcm, check=True)
     for nom, (f, crete) in BRUITS.items():
+        if not voulu(nom):
+            continue
         s = f()
         bord = int(0.01 * SR)
         s[-bord:] *= np.linspace(1, 0, bord)

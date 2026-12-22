@@ -18,6 +18,7 @@
 // La voix et les bulles sont ici (le premier toucher de l'enfant sur cette page permet la voix) ; les lieux ne parlent pas.
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont ; défaut A), #muet, #vite (temps courts, pour le robot).
 // Les répliques, étiquettes et récits viennent des fiches (PROPOSÉS, à relire) ; ce qui manque est « à écrire ».
+import { SonDesLieux } from './ambiance-lieux'
 import { DELAIS, relancer } from './relance'
 import { begin, listActions, step, waiting } from '../../../src/adventure/noyau/actions'
 import { indexOf } from '../../../src/adventure/noyau/etat'
@@ -334,11 +335,13 @@ const plan = planNuit({
 function ouvrirPlan(): void {
   plan.ouvrir(lieuxDuPlan(), aidesDuPlan())
   document.body.classList.add('plan-ouvert')
+  son.bouton(false)                  // la bande des portraits laisse la place de deux ronds, pas de trois
   $('#rouvrir-plan').hidden = true
 }
 function fermerPlan(rouvrable: boolean): void {
   plan.fermer()
   document.body.classList.remove('plan-ouvert')
+  son.bouton(true)
   $('#rouvrir-plan').hidden = !rouvrable
 }
 $('#rouvrir-plan').onclick = () => { if (attente === 'poste') { remettreAZero(); ouvrirPlan() } }
@@ -379,6 +382,7 @@ async function veille(): Promise<void> {
   voix.couper()
   fermerPlan(false)
   scene?.farces?.(false)
+  if (!etat.faits['tempete.veilles']) void son.musique('musique-tempete', 0.5)   // le premier départ dans la nuit
   jouer('partir-en-veille')
   await derouler()
   const w = waiting(H, etat, ctx)!
@@ -565,9 +569,11 @@ function pleinEcran(): void {
 $('#plein').hidden = !peutPlein
 $('#plein').onclick = () => (document.fullscreenElement ? void document.exitFullscreen() : pleinEcran())
 $('#rejoue-consigne').onclick = () => { const c = voix.consigne; if (c) void voix.dire(c.qui, c.texte) }
+// Ce qu'on entend (src/ambiance-lieux.ts) : le lieu montré, sous la tempête tant qu'elle dure. Lire le plan, une nouvelle, la gazette : presque silence.
+const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parle, lieu: () => lieuMontre && lieuMontre + (passee() ? '' : '@nuit'), defi: () => plan.ouvert || !ecrit.hidden })
 let avant = performance.now()
 // #vite (robot) : la voix muette compte son temps huit fois plus vite.
-const boucle = () => { const n = performance.now(); voix.image(Math.min(0.2, (n - avant) / 1000) * (VITE ? 8 : 1)); avant = n; requestAnimationFrame(boucle) }
+const boucle = () => { const n = performance.now(); son.image(Math.min(0.2, (n - avant) / 1000)); voix.image(Math.min(0.2, (n - avant) / 1000) * (VITE ? 8 : 1)); avant = n; requestAnimationFrame(boucle) }
 requestAnimationFrame(boucle)
 // Sans voix (robot), la voix compte le temps par sa minuterie : on l'avance aussi quand la page est cachée.
 setInterval(() => { const n = performance.now(); if (n - avant > 150) { voix.image((n - avant) / 1000 * (VITE ? 8 : 1)); avant = n } }, 100)
