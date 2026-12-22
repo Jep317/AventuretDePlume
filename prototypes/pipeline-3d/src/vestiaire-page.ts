@@ -1,6 +1,8 @@
 // L'essai du vestiaire en 3D (vestiaire.html) : Plume, tous les objets déjà faits dans toutes leurs couleurs, quelques
-// gestes, et l'aventure jouée avec la tenue composée ici (jouer.html#tenue=…, sans toucher à la sauvegarde du jeu).
+// gestes (`#heros=pistache` : une mascotte, avec le même rayon), et l'aventure jouée avec la tenue composée ici (jouer.html#tenue=…, sans toucher à la sauvegarde du jeu).
 import './vestiaire-page.css'
+import { HEROS } from './heros'
+import './heros-textes'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { mettreTenue, rayon, tenueDe } from './vestiaire'
@@ -18,7 +20,7 @@ const T = await Tableau.monter({ nom: 'vestiaire', meubles: [], objets: [], pers
 await R.habiller(T, (c) => PNG['../modele/' + c])
 const plume = T.persos.get('plume')!
 const vie = new Vivant(plume, { graine: 3, calme: 7 })
-const tout = await rayon('plume')
+const tout = await rayon(HEROS)
 const porte = new Map(tenueDe('plume').map((k) => k.split(':') as [string, string]).filter(([id]) => tout[id]))
 R.cadrer(innerWidth < 700 ? [0.5, 0.85, 3.3, 0, 0.32, 0] : [0.45, 0.75, 2.3, 0.18, 0.4, 0])
 
@@ -47,7 +49,7 @@ for (const [nom, texte] of [['saluer', 'Saluer'], ['joie', 'Sauter de joie'], ['
   $('#gestes').append(b)
 }
 $('#rien').onclick = () => { porte.clear(); void changer() }
-$('#jouer').onclick = () => location.assign(`jouer.html#tenue=${cles().join(',')}`)
+$('#jouer').onclick = () => location.assign(`jouer.html#heros=${HEROS}&tenue=${cles().join(',')}`)
 await changer()
 
 let avant = 0, t = 0, fige = false

@@ -20,11 +20,12 @@ const FAUTE = 'zz'
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
   const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : args.includes('--debout') ? { ...devices['Pixel 7'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
+  await require('./heros.cjs').choisir(p)
   p.setDefaultTimeout(60000)
   await require('./sonde.cjs')(p, 'theatre')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
-  const page = 'file://' + path.resolve(__dirname, '../dist-tournee/tournee.html'), reste = `annexe=theatre&vite=${val('--vite', '6')}&muet&calme&sans-relance`
+  const page = require('./heros.cjs').adresse('tournee', path.resolve(__dirname, '../dist-tournee/tournee.html')), reste = `annexe=theatre&vite=${val('--vite', '6')}&muet&calme&sans-relance`
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.tournee.etat())
@@ -161,7 +162,7 @@ const FAUTE = 'zz'
   verif(chez === '-1.95,0,-1.45', `Hector n'est pas chez lui (${chez})`)
 
   // (L'ardoise de l'auberge, sur la même place, se proposerait : on l'a déjà entendue.)
-  await p.evaluate(() => { const k = 'plume.aventure.annexes.essai', r = JSON.parse(localStorage.getItem(k)); r.vus.push('propose.ardoise'); localStorage.setItem(k, JSON.stringify(r)) })
+  await p.evaluate((k) => { const r = JSON.parse(localStorage.getItem(k)); r.vus.push('propose.ardoise'); localStorage.setItem(k, JSON.stringify(r)) }, require('./heros.cjs').cle('plume.aventure.annexes.essai'))
   await p.goto('about:blank'); await p.goto(`${page}#${reste}`)
   await p.waitForFunction(() => window.tournee?.etat().pret, null, { timeout: 120000 })
   e = await pret()

@@ -31,7 +31,8 @@ fs.mkdirSync(dossier, { recursive: true })
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
-  await p.goto('file://' + path.resolve(__dirname, '../dist-rive-est/rive-est.html') + `#arrivee=${arrivee}&vite=${val('--vite', '6')}&muet${args.includes('--train') ? '&train' : ''}`, { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
+  await require('./heros.cjs').choisir(p)
+  await p.goto(require('./heros.cjs').adresse('rive-est', path.join(__dirname, '../dist-rive-est/rive-est.html')) + `#arrivee=${arrivee}&vite=${val('--vite', '6')}&muet${args.includes('--train') ? '&train' : ''}`, { timeout: 300000 })   // une machine lente met plus de 30 s à charger la page
   await p.waitForFunction(() => window.rive, null, { timeout: 120000 })
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })

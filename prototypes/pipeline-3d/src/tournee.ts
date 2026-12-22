@@ -80,7 +80,7 @@ import { avantLaCasquette } from './vestiaire'
 import { detailsDuSol } from './sol-village'
 import { obstaclesDes, Tableau, type DefTableau, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
-import { avance, enRoute, type Trajet } from './envolee'
+import { avance, enRoute, sEnvole, type Trajet } from './envolee'
 import { Sautiller, tourner, VIF, Vivant, vivre } from './vie'
 import { monterVie, type VieDuVillage } from './place-vie'
 import { Masque } from './masque'
@@ -1386,9 +1386,9 @@ async function allerDevantBoite(n: number, t: Touchable): Promise<void> {
   encore(n)
   lacet = Math.atan2(-nrm.x, -nrm.z)
 }
-/** Un petit vol (le tilleul) : Plume monte jusqu'à `haut` (m), bat des ailes, redescend. */
+/** Un petit vol (le tilleul) : Plume monte jusqu'à `haut` (m), bat des ailes, redescend. Une mascotte sans ailes saute, le bras tendu. */
 let vol: { t: number; duree: number; haut: number; tenir: () => void; enHaut?: () => void } | null = null
-const voler = (haut: number, duree = 2.4, enHaut?: () => void) => new Promise<void>((tenir) => { vol = { t: 0, duree, haut, tenir, enHaut }; void viePlume.jouer('battre') })
+const voler = (haut: number, duree = sEnvole(plume, viePlume) ? 2.4 : 1.4, enHaut?: () => void) => new Promise<void>((tenir) => { vol = { t: 0, duree, haut, tenir, enHaut }; void viePlume.jouer(sEnvole(plume, viePlume) ? 'battre' : 'saluer') })
 /** La lettre posée dans le décor que ce moment fait trouver : cachée (elle est dans la sacoche). */
 const prises = new Set<string>()
 const prendreLettre = (moment: string) => { prises.add(moment); for (const dd of decors.values()) for (const [id, m] of Object.entries(LETTRES_VUES)) if (m === moment) { const o = dd.objet(id); if (o) o.racine.visible = false } }
@@ -1613,7 +1613,7 @@ async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promis
   // Le tilleul : Plume dit qu'elle s'envole, puis s'envole ; la lettre est prise en haut.
   const envol = f.moment === 'lettre-du-tilleul' && !o.aide
   if (envol && o.dit) await dire(n, o.dit.qui, o.dit.texte)
-  if (envol) await voler(1.7, 2.4, () => prendreLettre(f.moment))
+  if (envol) await voler(1.7, undefined, () => prendreLettre(f.moment))
   else if (!f.lettre && !o.aide) { void viePlume.jouer('accroupir'); await attendre(0.5) }
   encore(n)
   if (o.aide) {

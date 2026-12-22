@@ -17,6 +17,8 @@
 // Dans l'adresse : `#annexes=neuf` vide le registre une fois (et s'enlève de l'adresse, pour que la page suivante de
 // l'enchaînement ne le vide pas aussi) ; `#sans-annexes` : aucun habitant ne propose de lui-même (robots de l'histoire).
 
+import { HEROS, ROLE } from './heros'
+
 /** Les pages de l'album de Barnabé : une par lieu, dans l'ordre où l'histoire y passe. */
 export const PAGES = [
   { id: 'rue', titre: 'La rue de Mirabou' },
@@ -79,7 +81,8 @@ export const jeuDe = (id: string): JeuAnnexe => {
 }
 
 // ─── Le registre ─────────────────────────────────────────────────────────────────────────────────────────────────
-export const CLE_ANNEXES = 'plume.aventure.annexes.essai'
+/** Un registre par mascotte, comme sa partie (src/reprise.ts). */
+export const CLE_ANNEXES = 'plume.aventure.annexes.essai' + (HEROS === ROLE ? '' : '.' + HEROS)
 export const VERSION_ANNEXES = 1
 /** Les gemmes de la bourse d'essai au départ (assez pour essayer la boulangerie sans avoir rien gagné). */
 export const GEMMES_DE_DEPART = 30

@@ -12,6 +12,7 @@ import { mesurerRepos, voirPlume, type Repos, type VuePlume } from './cadrage'
 import { ecrits, type EcritVu } from './lisible'
 import { mettreTenue, tenueDeLHistoire } from './vestiaire'
 import { sonder } from './sonde'
+import { imageDuHeros } from './heros'
 
 /** Les fichiers d'une page (import.meta.glob ?inline) : un .glb ou un .png en data URL, rangé dans la page (aperçu en
  *  un seul fichier : rendu tout de suite) ; ou, dans le lien ★ aux fichiers partagés (vite.config.ts, PAGES=…),
@@ -131,7 +132,7 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
 
   async function habiller(T: Tableau, png: (chemin: string) => string): Promise<void> {
     for (const [id, p] of T.persos) {
-      p.peau.material = new MeshStandardMaterial({ map: await peau(png(`${id}/${p.fiche.images['']}`)), roughness: 0.82 })
+      p.peau.material = new MeshStandardMaterial({ map: await peau(imageDuHeros(p.fiche.id) ?? png(`${id}/${p.fiche.images['']}`)), roughness: 0.82 })
       p.peau.castShadow = p.peau.receiveShadow = true
       monde.add(p.racine)
       await mettreTenue(p, await tenueDeLHistoire(p.fiche.id), image)   // le vestiaire de l'enfant, la casquette de l'histoire (src/vestiaire.ts)

@@ -24,17 +24,29 @@ import { TEMPETE } from '../../../src/adventure/histoire/tempete'
 import { auDernierGeste, cheminVers, ctx, filer, H, partieDeNuit, VOIES, type VoieNuit } from './nuit-partie'
 import type { Scene } from './pilote'
 import { Voix } from './voix'
-import { attendreLieu, plusAttendre } from './attente'
-import imageBarrage from './attente/barrage-nuit.webp'
-import imageBoulangerie from './attente/boulangerie-nuit.webp'
-import imagePort from './attente/port-nuit.webp'
-import imagePosteMatin from './attente/poste-matin.webp'
-import imagePosteNuit from './attente/poste-nuit.webp'
+import { attendreLieu, plusAttendre, selonLeHeros } from './attente'
+import plumeBarrage from './attente/barrage-nuit.webp'
+import sansBarrage from './attente/mascottes/barrage-nuit.webp'
+import plumeBoulangerie from './attente/boulangerie-nuit.webp'
+import sansBoulangerie from './attente/mascottes/boulangerie-nuit.webp'
+import plumePort from './attente/port-nuit.webp'
+import sansPort from './attente/mascottes/port-nuit.webp'
+import plumePosteMatin from './attente/poste-matin.webp'
+import sansPosteMatin from './attente/mascottes/poste-matin.webp'
+import plumePosteNuit from './attente/poste-nuit.webp'
+import sansPosteNuit from './attente/mascottes/poste-nuit.webp'
 import { depart as departDonne, ENCHAINE, garder, relireEtat, signalerFin } from './enchaine'
 import { finDeJournee } from './fin-journee'
 import type { Point } from './reprise'
 import './jouer.css'
 import './nuit.css'
+
+// Les images d'attente : avec Plume, ou sans si une mascotte joue.
+const imageBarrage = selonLeHeros(plumeBarrage, sansBarrage)
+const imageBoulangerie = selonLeHeros(plumeBoulangerie, sansBoulangerie)
+const imagePort = selonLeHeros(plumePort, sansPort)
+const imagePosteMatin = selonLeHeros(plumePosteMatin, sansPosteMatin)
+const imagePosteNuit = selonLeHeros(plumePosteNuit, sansPosteNuit)
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
 const params = new URLSearchParams(location.hash.slice(1))

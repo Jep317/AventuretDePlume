@@ -136,6 +136,7 @@ async function ranger({ p }) {
   await Promise.all(Object.keys(JEUX).filter((j) => !args.includes('--jeu') || val('--jeu') === j).map(async (jeu) => {
     const debut = Date.now()
     const p = await (await b.newContext({ viewport: { width, height } })).newPage()
+    await require('./heros.cjs').choisir(p)
     await require('./sonde.cjs')(p, `annexes-${jeu}`)
     const fautes = []; let n = 0
     p.setDefaultTimeout(60000); p.on('pageerror', (e) => fautes.push(e.message))

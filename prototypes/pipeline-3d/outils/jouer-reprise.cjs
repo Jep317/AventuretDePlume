@@ -2,7 +2,9 @@
 //   - les ENDROITS (outils/reprise-parties.ts) : la partie gardée est posée dans le navigateur, on ouvre jouer.html, on
 //     touche « Reprendre », et le tableau doit rendre la main là où l'enfant était (planches, fagots, lettres… en place) ;
 //   - le PARCOURS (`parcours`) : jouer vraiment (sacoche, une lettre), recharger la page, reprendre, recommencer ; les
-//     sauvegardes illisibles ; et la sauvegarde du vrai jeu, qui ne doit pas bouger d'un octet.
+//     sauvegardes illisibles ; et la sauvegarde du vrai jeu, qui ne doit pas bouger d'un octet ;
+//   - les MASCOTTES (`mascottes`) : chacune a sa partie, et reprend la sienne quand on revient à elle.
+// HEROS=pistache devant : les mêmes essais avec cette mascotte, choisie au vestiaire du jeu.
 // Usage : [CHROMIUM=…] node outils/jouer-reprise.cjs [--lien dossier] [--seulement pont,parcours] [--part 1/3] [--captures dossier]
 const { chromium } = require('playwright')
 const { execFileSync } = require('node:child_process')
@@ -14,8 +16,11 @@ const lien = path.resolve(val('--lien', path.join(__dirname, '../apercus/prologu
 const captures = val('--captures', '/tmp/reprise')
 const seulement = val('--seulement', '').split(',').filter(Boolean)
 const [part, parts] = val('--part', '1/1').split('/').map(Number)
-const CLE = 'plume.aventure.reprise.essai'
-const VRAI = JSON.stringify({ temoin: 'la vraie sauvegarde', gemmes: 123 })
+const { heros = 'plume', COMPAGNONS } = require('./heros.cjs')
+const cleDe = (h) => 'plume.aventure.reprise.essai' + (h === 'plume' ? '' : '.' + h)
+const CLE = cleDe(heros)
+const vraie = (h) => JSON.stringify({ temoin: 'la vraie sauvegarde', gemmes: 123, companion: COMPAGNONS[h] })
+const VRAI = vraie(heros)
 fs.mkdirSync(captures, { recursive: true })
 const OBJET = { tri: 'tri', tournee: 'tournee', pont: 'pont', 'rive-est': 'rive', nuit: 'nuit', montagne: 'montagne' }
 const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
@@ -52,7 +57,7 @@ const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
     if (p) await p.context().close()
   }
 
-  const liste = [...parties.map((x) => x.nom), 'parcours', 'illisibles'].filter((n) => !seulement.length || seulement.some((x) => n.startsWith(x))).filter((_, i) => i % parts === part - 1)
+  const liste = [...parties.map((x) => x.nom), 'parcours', 'mascottes', 'illisibles'].filter((n) => !seulement.length || seulement.some((x) => n.startsWith(x))).filter((_, i) => i % parts === part - 1)
   for (const x of parties.filter((y) => liste.includes(y.nom))) await essai(x.nom, async () => {
     const nom = x.page.split('.')[0]
     const p = await page({ [CLE]: JSON.stringify({ version: 1, tableau: { page: x.page, bouton: 'Continuer ▶' }, transmis: x.transmis, point: { etat: x.etat, plus: x.plus } }) })
@@ -110,6 +115,21 @@ const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
     await p.waitForFunction(() => window.prologue.etat().rang === 0 && window.prologue.etat().pret, null, { timeout: 60000 })
     await p.click('#aller', { force: true })
     verif((await gardee()) === 'arrivee.html', 'la nouvelle partie n’est pas gardée')
+    return p
+  })
+
+  if (liste.includes('mascottes')) await essai('mascottes', async () => {
+    const autre = heros === 'plume' ? 'pistache' : 'plume'
+    const garde = JSON.stringify({ version: 1, tableau: { page: 'tri.html', bouton: 'x' }, transmis: {}, point: null })
+    const p = await page({ [CLE]: garde })
+    const jouerAvec = async (h) => { await p.evaluate((x) => localStorage.setItem('plume.save', x), vraie(h)); await p.reload(); await pret(p) }
+    await jouerAvec(autre)
+    verif(pareil(await boutons(p), ['⛵ Monter à bord']), `${autre} commence du début : ` + (await boutons(p)).join(', '))
+    await p.click('#aller', { force: true })
+    await p.waitForFunction((k) => localStorage.getItem(k), cleDe(autre), { timeout: 20000 })
+    verif((await p.evaluate((k) => localStorage.getItem(k), CLE)) === garde, `la partie de ${heros} a changé`)
+    await jouerAvec(heros)
+    verif((await boutons(p))[0] === '▶ Reprendre' && (await p.evaluate(() => window.prologue.etat().page)).startsWith('tri'), `${heros} reprend : ` + (await boutons(p)).join(', '))
     return p
   })
 

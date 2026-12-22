@@ -24,11 +24,12 @@ let rater          // ce que la page montrait quand ça a raté
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
   const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
+  await require('./heros.cjs').choisir(p)
   p.setDefaultTimeout(60000)
   await require('./sonde.cjs')(p, 'boulangerie-' + partie)
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
-  const adresse = (annexe, plus = '') => `file://${path.resolve(__dirname, '../dist-tournee/tournee.html')}#annexe=${annexe}&vite=${val('--vite', '8')}&muet&calme${plus}`
+  const adresse = (annexe, plus = '') => `${require('./heros.cjs').adresse('tournee', path.resolve(__dirname, '../dist-tournee/tournee.html'))}#annexe=${annexe}&vite=${val('--vite', '8')}&muet&calme${plus}`
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${partie}-${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.tournee.etat())
@@ -98,7 +99,7 @@ let rater          // ce que la page montrait quand ça a raté
     await p.click('.billet .vert'); await note('Je relis'); await p.click('.billet .vert'); await note('ne demande pas'); await capture('aide')
     await p.click('.billet .vert'); await note('ce qui est bon')
     await zone('chou'); await zone('place.1'); await zone('baguette')
-    await p.click('.billet >> text=Lire avec Plume'); await p.click('.billet .vert')
+    await p.click('.billet >> text=Lire avec'); await p.click('.billet .vert')
     await payer([2, 2], 'payer'); await dit('Rien ne dépasse')
     await billet('Deux brioches'); await zone('brioche'); await zone('brioche'); await capture('milo'); await p.click('.billet .vert'); await payer([5, 1])
     await billet('un sablé'); for (const z of ['brioche', 'sable', 'brioche']) await zone(z)
@@ -163,7 +164,7 @@ let rater          // ce que la page montrait quand ça a raté
     await p.waitForFunction(() => window.tournee.etat().noir === 0)
     verif((await etat()).gens.join() === 'mila,lucien,hector,milo,lucie', 'dans la rue : ' + (await etat()).gens.join())
     // (Le théâtre, sur la même place, se proposerait : on l'a déjà entendu.)
-    await p.evaluate(() => { const k = 'plume.aventure.annexes.essai', r = JSON.parse(localStorage.getItem(k)); r.vus.push('propose.theatre'); localStorage.setItem(k, JSON.stringify(r)) })
+    await p.evaluate((k) => { const r = JSON.parse(localStorage.getItem(k)); r.vus.push('propose.theatre'); localStorage.setItem(k, JSON.stringify(r)) }, require('./heros.cjs').cle('plume.aventure.annexes.essai'))
     await p.goto('about:blank'); await p.goto(adresse('ardoise')); e = await pret()
     verif(e.ouverts.includes('annexe:table:milo') && !e.boutons.length, 'l’ardoise ne se touche plus, ou est proposée encore')
     await toucher('annexe:table:milo'); await p.waitForSelector('[data-choix="annexe-oui"]'); verif((await etat()).lieu === 'village.place', 'on a quitté la place'); await capture('retour'); await choix('annexe-non'); await pret()

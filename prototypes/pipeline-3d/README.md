@@ -63,6 +63,8 @@ atelier/personnages/   une description par personnage (barnabe, plume, margot, o
                        leo.py, lola.py, lili.py, lino.py, lulu.py, noisette.py, moka.py (écureuils), berenice.py (taupe),
                        anatole.py (marmotte), gisele.py, chevrette.py (chèvres : la base sert aussi hors rongeurs),
                        pepin.py (hérisson) ;
+                       mascotte.py est le gabarit des mascottes du vestiaire, par pistache.py, boulon.py, gribouille.py,
+                       roussette.py, rubis.py, caramel.py, paillette.py ;
                        castor.py, par firmin.py, brindille.py, copeau.py ; perle.py est partie d'ondine.py)
 atelier/pieces/        une description par vêtement en relief ou accessoire
 atelier/objets/        une description par objet ou meuble
@@ -725,6 +727,27 @@ le plan est réglé pour la main droite ; d'où la flûte à gauche. En boule, l
 le personnage regarde vers -z) sinon il s'assoit sur ses mollets. *Limites* : la flûte arrive au coin de la
 bouche, pas au milieu ; l'autre main ne la tient pas ; le « file » n'est qu'un élan (le déplacement est au tableau) ;
 look à valider.
+
+**Personnage 26, Pistache le petit dragon, et le gabarit des mascottes (22 décembre)**. Les mascottes du vestiaire
+vivent l'aventure à la place de Plume (une aventure par mascotte, choix de Jérémie). `mascotte.py` est leur gabarit
+commun : le squelette, les yeux, les ancres et les réglages de `plume.py`, pour tenir partout où Plume tient et
+recevoir les pièces du vestiaire. `pistache.py` n'écrit que ce qui est à lui (d'après `src/components/Dragon.tsx`).
+Essais 26/26 ; `scene/pomme-pistache.json` propre. *Généralisé* : `gabarit()`, `tronc()`, `yeux()`, `pattes()`,
+`expressions()`, `finir()` ; `o.depliage` (l'angle du dépliage, 78 par défaut). *Propre à lui* : cornes, crête,
+membranes, queue, museau. *Ce qui a coûté* : des taches de couleur mouvantes sur un bras. Ce n'était pas la peinture :
+à 78°, une zone de peau se repliait sur elle-même dans l'image ; 60° pour les mascottes. Le sourire peint doit
+toucher le haut de la mâchoire, sinon on voit deux bouches quand il parle. *Limites* : pas encore placé dans un
+tableau ; si une mesure change dans `plume.py`, la changer aussi dans `mascotte.py` ; look à valider.
+
+**Personnages 27 à 32, les six autres mascottes (22 décembre)** : `boulon.py`, `gribouille.py`, `roussette.py`,
+`rubis.py`, `caramel.py`, `paillette.py`, chacune d'après son dessin de `src/components`. Essais 26/26 et
+`scene/pomme-<nom>.json` propre pour les sept. *Généralisé* (deuxième fois, dans `mascotte.py`) : `ventre_clair()`,
+`bras()`, `tete()`, `museau()`, `queue()`, `chaussons()`. *Propre à chacune* : écran et antenne, collerette, queue
+touffue, bec et plumes, oreilles et dents, crinière. *Ce qui a coûté* : le bas de la jambe doit s'arrêter 1 cm
+au-dessus de la cheville (sinon elle entre dans le sol) ; un museau trop plat disparaît derrière le masque
+(garder rz près de 0,07) ; ce qui dépasse sur les côtés de la tête limite les bras levés (`etirer_haut`) ;
+ce qui est dressé sur la tête va dans un morceau à part (`cornes`). *Limites* : pas encore placées dans un tableau,
+seule la couleur d'origine est faite, pièces du vestiaire pas essayées sur elles ; looks à valider.
 
 **Personnages 9 à 11, Firmin et les castors du barrage (21 décembre, lot PB du pont)**. Une base commune
 `atelier/personnages/castor.py` (partie de `rongeur.py` : même squelette, mêmes mains, même grain) et trois
@@ -2925,23 +2948,6 @@ Lucien « à sa fenêtre » était DANS sa maison, invisible ; il est sur son se
 page (cadrer une personne sans que Plume la cache : la caméra se met du côté où Plume n'est pas), pas les outils.
 Régler l'outil au banc d'abord, puis une seule fois la mise en scène en 3D.
 
-### S'envoler pour se déplacer : l'envolée commune (22/12, « Plume, elle vole, elle peut accélérer, c'est plus marrant »)
-
-- *Généralisé* (`src/envolee.ts`) : `Envolee` tient le même contrat que `Sautiller` (`a(t)`), donc une page change une ligne :
-  `enRoute(points, perso, vie, { vole })` au lieu de `new Sautiller(…)`, et `t += avance(s, dt)`. Quatre manières : voleter
-  (zigzag), filer (fonce, freine, deux rebonds), planer, vrille ; jamais deux fois de suite la même. Toucher l'image pendant
-  le vol donne un coup d'ailes (jusqu'à trois fois plus vite). `#maniere=sauts` ou `#maniere=vrille` force, pour comparer.
-- *La place* (`place`) : elle lit les vrais solides du lieu ; elle passe par-dessus une chose basse (fontaine, banc : 1,15 m au
-  plus), vole plus bas sous un feuillage, replie ses ailes là où c'est étroit, et garde les petits sauts si le chemin est court (moins d'1 m) ou trop serré. `window.genes` dit ce qui l'a empêchée.
-- *Le corps* est posé par `vivre()` d'après `Vivant.vol` (effacé à chaque image : un trajet coupé ne laisse rien).
-- *Équipement* (`src/equipement-vol.ts`) : `equiper(perso, vie, 'ailes' | 'fusee')`, accroché à l'ancre « dos » que toutes les
-  fiches ont : aucun modèle à refabriquer. Banc : `vol.html` (Plume, Firmin en fusée, Mila en ailes) ; pas dans l'histoire.
-- *Propre aux scènes* : dedans (poste, grottes, grenier, hutte) et pour TRAVERSER la rivière, Plume ne vole pas : sinon le pont
-  à réparer n'a plus de sens. Elle le dit en découvrant le pont : « Ma sacoche est trop
-  lourde pour voler au-dessus de l’eau. »
-- *Leçon* : juger la place par les boîtes alignées sur le monde bloquait presque tout (maisons de biais) ; chaque morceau se
-  juge dans son propre repère, comme `contourner`.
-
 ### Le vrai vestiaire du jeu, en 3D (22/12, demande de Jérémie) : un objet du jeu = une pièce de l'atelier
 
 Ce qu'on équipe dans le vestiaire du jeu se voit dans l'aventure 3D. La page lit la sauvegarde sans jamais l'écrire
@@ -2978,6 +2984,22 @@ sous la pièce (plumes sous un pull, doigts dans une botte). Tout revient quand 
 - Aides des lots B et D dans `_jeu.py` : `manteau`, `coque`, `ligne`, `les`, `tombe`, `tasse_flancs` ; `Nappe`, `habit_ouvert`, `sous_habit`, `ceinture`,
   `bandeau_tete`, `lune`, `etoile_relief`. Branche et nid : une moitié par patte, le squelette n'a pas d'os au sol commun.
 
+### S'envoler pour se déplacer : l'envolée commune (22/12, « Plume, elle vole, elle peut accélérer, c'est plus marrant »)
+
+- *Généralisé* (`src/envolee.ts`) : `Envolee` tient le même contrat que `Sautiller` (`a(t)`), donc une page change une ligne :
+  `enRoute(points, perso, vie, { vole })` au lieu de `new Sautiller(…)`, et `t += avance(s, dt)`. Quatre manières : voleter
+  (zigzag), filer (fonce, freine, deux rebonds), planer, vrille ; jamais deux fois de suite la même. Toucher l'image pendant
+  le vol donne un coup d'ailes (jusqu'à trois fois plus vite). `#maniere=sauts` ou `#maniere=vrille` force, pour comparer.
+- *La place* (`place`) : elle lit les vrais solides du lieu ; elle passe par-dessus une chose basse (fontaine, banc : 1,15 m au
+  plus), replie ses ailes là où c'est étroit, et garde les petits sauts si le chemin est court (moins d'1 m) ou trop serré. `window.genes` dit ce qui l'a empêchée.
+- *Le corps* est posé par `vivre()` d'après `Vivant.vol` (effacé à chaque image : un trajet coupé ne laisse rien).
+- *Équipement* (`src/equipement-vol.ts`) : `equiper(perso, vie, 'ailes' | 'fusee')`, accroché à l'ancre « dos » que toutes les
+  fiches ont : aucun modèle à refabriquer. Banc : `vol.html` (Plume, Firmin en fusée, Mila en ailes) ; pas dans l'histoire.
+- *Propre aux scènes* : dedans (poste, grottes, grenier, hutte) et pour TRAVERSER la rivière, Plume ne vole pas : sinon le pont
+  à réparer n'a plus de sens. Elle le dit en découvrant le pont : « Ma sacoche est trop
+  lourde pour voler au-dessus de l’eau. »
+- *Leçon* : juger la place par les boîtes alignées sur le monde bloquait presque tout (maisons de biais) ; chaque morceau se
+  juge dans son propre repère, comme `contourner`.
 
 **Les arbres noueux partout, et Pépin dans la forêt (22 décembre, matin)**. Jérémie : « Les arbres sont les noueux
 partout », « Pépin très bien ».
@@ -3034,6 +3056,33 @@ piloté par `montagne.html`. Seule : `#jour` pour le jour (sinon le soir), `#pau
 - Leçons : un nageur est presque tout sous l'eau, il faut le lever (0,17 m) pour qu'on voie le dos où l'on s'assoit ; pour
   suivre une course en gardant le beau fond, l'œil reste en aval et un peu devant, et ne dépasse pas les berges ; les boutons
   écrits se rangent côte à côte (`width: max-content`), sinon ils cachent la scène sur un téléphone couché.
+
+### Le héros réglable : une mascotte à la place de Plume (22/12)
+- `src/heros.ts` : dans les tableaux, 'plume' est un RÔLE. Scènes, places, gestes, moteur et robots continuent de dire
+  'plume' ; seul le modèle change, au chargement (`tableau.ts`) et à l'habillage (`rendu.ts`). Aucun tableau à réécrire.
+- Qui joue : `#heros=pistache` dans l'adresse (la page, ou celle qui l'enchaîne), sinon le compagnon choisi au vestiaire du jeu
+  (`plume.save`, lue seulement), sinon Plume. `jouer.html#tableau=tri&seulement&heros=pistache` : ce tableau seul.
+- `npx tsx outils/mascottes.ts [dossier] [mascotte…]` écrit `mascottes/` à côté des pages (0,9 Mo chacune) ; seule celle qui
+  joue est lue, et le modèle de Plume ne l'est plus (`vite.config.ts`, `avance.ts`). Il faut un serveur, pas `file://`.
+- *Textes* (`src/heros-textes.ts`) : les fiches et les pages restent écrites pour Plume ; tout se traduit à la SORTIE, en un seul
+  endroit : un observateur sur la page (bulles, boutons, titres) et la voix. Une nouvelle page n'a rien à faire, à part
+  charger la voix ou `heros-textes`. Une phrase qui accorde ou dit « une chouette » s'ajoute à `phrases`.
+  *Piège* : une règle dont le résultat est le début de l'original (« arrivée » → « arrivé ») ; ne jamais tester « déjà fait »
+  par la présence du résultat, sauf quand la règle allonge la phrase.
+- *Voix* (`src/voix.ts`) : l'enregistrement de Plume joué plus vite ou plus lentement (`VOIX_HEROS`). Une phrase changée n'a pas
+  d'enregistrement : la voix du navigateur la dit, en attendant de la fabriquer (clé : `plume|phrase de la mascotte`).
+- *Une partie par mascotte* : « Reprendre » (`src/reprise.ts`) et l'album des petits jeux (`src/annexes.ts`) ont une clé par
+  mascotte (`.pistache`…) ; celles de Plume n'ont pas changé. Contrôle : `node outils/jouer-reprise.cjs --seulement mascottes`,
+  et `HEROS=caramel node outils/jouer-reprise.cjs` pour les reprises d'une mascotte.
+- *Vestiaire* : les objets de Plume vont tels quels aux sept (cornes et oreilles dépassent du chapeau, et c'est joli) ; rien à
+  refabriquer, donc pas 7 × 13 Mo. Exception : les chaussures de Caramel (grands pieds), retaillées (`vestiaire/caramel/`,
+  `RETAILLES`, ancre `pieds` de `mascotte.py`). À essayer : `HEROS=caramel node outils/planche-vestiaire.cjs …`.
+- *Voler* (`sEnvole`, `src/envolee.ts`) : ses ailes à lui (`AILES` : Plume, Pistache, Rubis), ou les ailes de papillon ou le
+  réacteur du vestiaire, qui s'animent ; sinon il sautille, et saute pour la lettre du tilleul.
+- *Robots* : `HEROS=boulon TENUE=jetpack:argent` devant n'importe quel `outils/jouer-*.cjs` (`outils/heros.cjs` : il écrit la
+  sauvegarde du jeu et sert le lien ★). `HEROS=pistache npx tsx outils/controle.ts scene/tri.json` : le contrôle de peau.
+- *Leçon* : quatre robots à la fois sur 4 cœurs, la cloche des grottes perd des coups (elle échoue, puis passe seule).
+- *Reste* : les phrases enregistrées de chaque mascotte, le passage propre à chacune.
 
 ### Le lien ★ aux fichiers partagés : poids et vitesse (22/12, « la page du pont pèse 26 Mo »)
 

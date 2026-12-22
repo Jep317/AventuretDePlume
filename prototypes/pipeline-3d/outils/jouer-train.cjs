@@ -6,6 +6,7 @@
 //         [--pont emporte] [--ouvertes mirabou,moulin] [--trajet moulin,rive-est,mirabou] [--captures /tmp/train] [--lent]
 const { chromium } = require('playwright')
 const path = require('node:path')
+const { adresse, heros } = require('./heros.cjs')
 const fs = require('node:fs')
 const { jouerLeTrain } = require('./train-robot.cjs')
 const args = process.argv.slice(2)
@@ -19,11 +20,12 @@ fs.mkdirSync(captures, { recursive: true })
   const b = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
   const doigt = args.includes('--doigt')
   const p = await b.newPage({ viewport: { width, height }, hasTouch: doigt })
+  await require('./heros.cjs').choisir(p)
   await require('./sonde.cjs')(p, 'train')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(e.message))
   p.on('console', (m) => { if (m.type() === 'error') fautes.push(m.text()) })
-  await p.goto('file://' + page + `#muet${args.includes('--lent') ? '' : '&vite'}${args.includes('--ouvertes') ? '&ouvertes=' + val('--ouvertes') : ''}${args.includes('--pont') ? '&pont=' + val('--pont') : ''}`, { timeout: 120000 })
+  await p.goto((heros ? adresse('train') : 'file://' + page) + `#muet${args.includes('--lent') ? '' : '&vite'}${args.includes('--ouvertes') ? '&ouvertes=' + val('--ouvertes') : ''}${args.includes('--pont') ? '&pont=' + val('--pont') : ''}`, { timeout: 120000 })
   try {
     await jouerLeTrain(p, p, trajet, { doigt, captures, erreur: true })
     await p.waitForSelector('#fin:not([hidden])', { timeout: 60000 })

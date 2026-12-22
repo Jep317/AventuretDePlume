@@ -5,22 +5,43 @@
 // ce toucher rend la voix permise dans le cadre (même origine) et garde le plein écran.
 // Sans plein écran possible (iPhone), la page s'ajoute à l'écran d'accueil pour être jouée sans barre.
 import './jouer.css'
-import { attendreLieu, patienter, plusAttendre } from './attente'
-import imageBateau from './attente/ponton.webp'
-import imageGrottes from './attente/grottes.webp'
-import imageHalte from './attente/halte.webp'
-import imagePont from './attente/pont.webp'
-import imagePosteDehors from './attente/poste-dehors.webp'
-import imagePosteNuit from './attente/poste-nuit.webp'
-import imagePoste from './attente/poste.webp'
-import imageRiveEst from './attente/rive-est.webp'
-import imageSuite from './attente/fin-suite.webp'
+import { attendreLieu, patienter, plusAttendre, selonLeHeros } from './attente'
+import plumeHalte from './attente/halte.webp'
+import sansHalte from './attente/mascottes/halte.webp'
+import plumePont from './attente/pont.webp'
+import sansPont from './attente/mascottes/pont.webp'
+import plumePosteDehors from './attente/poste-dehors.webp'
+import sansPosteDehors from './attente/mascottes/poste-dehors.webp'
+import plumePosteNuit from './attente/poste-nuit.webp'
+import sansPosteNuit from './attente/mascottes/poste-nuit.webp'
+import plumePoste from './attente/poste.webp'
+import sansPoste from './attente/mascottes/poste.webp'
+import plumeRiveEst from './attente/rive-est.webp'
+import sansRiveEst from './attente/mascottes/rive-est.webp'
+import plumeBateau from './attente/ponton.webp'
+import sansBateau from './attente/mascottes/ponton.webp'
+import plumeGrottes from './attente/grottes.webp'
+import sansGrottes from './attente/mascottes/grottes.webp'
+import plumeSuite from './attente/fin-suite.webp'
+import sansSuite from './attente/mascottes/fin-suite.webp'
 import { oublierLesJournees } from './fin-journee'
 import { A_SUIVRE } from './fin-journee.textes'
 import { PHRASE_LONGUE, phraseVers } from './attente.textes'
 import { lireDAvance, suspendre } from './avance'
+import { pourHeros } from './heros-textes'
 import { Voix } from './voix'
 import { ecrireReprise, estPoint, lireReprise, type Point, type TableauGarde } from './reprise'
+
+// Les images d'attente : avec Plume, ou sans si une mascotte joue.
+const imageBateau = selonLeHeros(plumeBateau, sansBateau)
+const imageGrottes = selonLeHeros(plumeGrottes, sansGrottes)
+const imageSuite = selonLeHeros(plumeSuite, sansSuite)
+const imageHalte = selonLeHeros(plumeHalte, sansHalte)
+const imagePont = selonLeHeros(plumePont, sansPont)
+const imagePosteDehors = selonLeHeros(plumePosteDehors, sansPosteDehors)
+const imagePosteNuit = selonLeHeros(plumePosteNuit, sansPosteNuit)
+const imagePoste = selonLeHeros(plumePoste, sansPoste)
+const imageRiveEst = selonLeHeros(plumeRiveEst, sansRiveEst)
 
 // `enchaine` : le tableau d'avant finit par un toucher de l'enfant DANS L'IMAGE (l'arrivée : il touche le panneau ou la
 // rue de la poste, navigation commune) ; pas de bouton entre les deux, l'écran reste noir le temps que celui-ci se
@@ -95,6 +116,7 @@ function suite(page: string, s: Record<string, string> | undefined): Tableau | n
   if (nom === 'nuit.html') return montagne()
   return null
 }
+const TITRE = pourHeros('Les aventures de Plume')
 let liste: Tableau[] = [...TABLEAUX]
 
 // ─── Reprendre où l'on en était (lot CR2, src/reprise.ts) ─────────────────────────────────────────────────────
@@ -106,13 +128,13 @@ let point: Point | null = null
 const stockage = (() => { try { return localStorage } catch { return null } })()
 const garderPartie = () => { if (!demande && stockage) ecrireReprise(stockage, { tableau: liste[rang], transmis: { voie: voieRiviere, plan: avecPlan ? '1' : '', laHaut, berenice: berenice ? '1' : '', pontQuitte: pontQuitte ? JSON.stringify(pontQuitte) : '' }, point }) }
 function neuve(): void {
-  liste = [...TABLEAUX]
+  if (!params.has('seulement')) liste = [...TABLEAUX]
   voieRiviere = 'aucune'
   avecPlan = false
   laHaut = ''
   berenice = false
   pontQuitte = null
-  ecran('Les aventures de Plume')
+  ecran(TITRE)
   charger(0)
 }
 
@@ -217,7 +239,7 @@ addEventListener('message', (e) => {
     b.textContent = liste[rang].bouton
   }
   if (m.fin) {
-    if (rang + 1 >= liste.length) { const t = suite(liste[rang].page, m.suite); if (t) liste.push(t) }
+    if (rang + 1 >= liste.length && !params.has('seulement')) { const t = suite(liste[rang].page, m.suite); if (t) liste.push(t) }
     if (rang + 1 < liste.length) {
       charger(rang + 1, pointDeSuite)
       garderPartie()
@@ -273,6 +295,8 @@ if (demande && !depart && demande !== 'arrivee' && ['rive-est', 'nuit', 'montagn
   depart = liste.length - 1
   if (demande === 'nuit') voieRiviere = Object.entries(VOIE_NUIT).find(([, v]) => v === params.get('voie'))?.[0] ?? 'augustin'
 }
+// `&seulement` : rien que ce tableau, puis « À suivre » (essayer une mascotte sur un tableau, src/heros.ts).
+if (params.has('seulement')) { liste = [liste[depart]]; depart = 0 }
 
 /** Le pont quitté, relu avec méfiance (comme tout ce qui est gardé) : illisible, le pont reprendra à son début. */
 function relirePont(v: string | undefined): typeof pontQuitte {
@@ -295,7 +319,7 @@ function proposerDeReprendre(g: NonNullable<ReturnType<typeof lireReprise>>): vo
   liste[r] = { ...liste[r], bouton: '▶ Reprendre' }
   charger(r, g.point)
   const deuxBoutons = () => {
-    ecran('Les aventures de Plume')
+    ecran(TITRE)
     boutonsDuBas([['↻ Recommencer du début', () => {
       ecran('Recommencer toute l’histoire ?')
       $('#aller').hidden = true
@@ -313,7 +337,7 @@ function boutonsDuBas(l: [string, () => void][]): void {
 const gardee = demande || !stockage ? null : lireReprise(stockage, PAGES)
 if (gardee) proposerDeReprendre(gardee)
 else {
-  ecran(depart ? liste[depart].titre ?? null : 'Les aventures de Plume')
+  ecran(depart ? liste[depart].titre ?? null : TITRE)
   charger(depart)
 }
 

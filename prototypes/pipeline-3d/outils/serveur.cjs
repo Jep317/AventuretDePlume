@@ -70,7 +70,7 @@ function servir(racine, { debit = 0, cache = true } = {}) {
     file.push({ r, corps, i: 0 })
     if (!minuteur) minuteur = setInterval(couler, 50)
   }
-  const fichiers = http.createServer(repondre(true)).listen(0)
+  const fichiers = http.createServer(repondre(true)).listen(0).unref()   // il ne tient pas le robot en vie : c'est l'autre qui le fait
   const serveur = http.createServer(repondre(false)).listen(0)
   serveur.on('close', () => fichiers.close())
   return { serveur, base: `http://127.0.0.1:${serveur.address().port}/`, compte, fermer: () => serveur.close() }
