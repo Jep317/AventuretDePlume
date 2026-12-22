@@ -60,7 +60,7 @@ export interface EtatPage { parle?: boolean; defi?: boolean; geste?: boolean; no
 export const farcesOuvertes = (e: EtatPage): boolean => !e.parle && !e.defi && !e.geste && !e.ailleurs && (e.noir ?? 0) < 0.5
 
 // ─── Les petits bruits (synthétisés : aucun fichier) ───────────────────────────────────────────────────────────
-export type Son = 'boing' | 'pouf' | 'plouf' | 'cui' | 'bzz' | 'toc' | 'grince' | 'tic' | 'fiou' | 'flap' | 'ding' | 'roule'
+export type Son = 'boing' | 'pouf' | 'plouf' | 'cui' | 'bzz' | 'toc' | 'grince' | 'tic' | 'fiou' | 'flap' | 'ding' | 'roule' | 'pschit'
 let ctx: AudioContext | null = null
 let sonsOuverts = true
 /** Couper ou rouvrir les bruits des farces (la page, une option des parents). */
@@ -100,6 +100,7 @@ const SONS: Record<Son, (c: AudioContext) => void> = {
   fiou: (c) => note(c, 400, 1400, 0, 0.3, 'sine', 0.07),
   flap: (c) => [0, 0.08, 0.16, 0.24].forEach((d) => souffle(c, d, 0.05, 0.12, 1200)),
   ding: (c) => note(c, 1568, 1560, 0, 0.6, 'sine', 0.06),
+  pschit: (c) => { souffle(c, 0, 0.7, 0.14, 3200); note(c, 300, 700, 0, 0.25, 'sine', 0.04) },
   roule: (c) => [0, 0.09, 0.18, 0.27].forEach((d, i) => note(c, 300 - i * 30, 260 - i * 30, d, 0.06, 'triangle', 0.08)),
 }
 /** Joue un petit bruit (sans bruit si le navigateur n'a pas de son, ou si les bruits sont coupés). */
@@ -475,6 +476,51 @@ export const ANIMS: Record<string, Anim> = {
     },
   },
 
+  /** Battant (le volet de l'auberge qui claque, l'affiche qui se décolle, un store, une porte de placard) : tourne d'un
+   *  coup sur sa charnière (l'origine de l'objet) jusqu'à `ouvre`, rebondit, reste un instant en frémissant, puis
+   *  revient claquer à sa place. r : axe (0 : y, 1 : x, 2 : z), ouvre (-2,9 rad, signé), tient (0,7 s), fremit (0,04 rad). */
+  battant: {
+    duree: 2.4, son: 'toc',
+    image(f, u, t) {
+      const A = f.r('ouvre', -2.9), tient = f.r('tient', 0.7), axe = [Y, X, Z][f.r('axe', 0)] ?? Y
+      const t1 = 0.32, t2 = t1 + 0.25 + tient, t3 = t2 + 0.35
+      let a = 0
+      if (u < t1) a = A * (u / t1) ** 2                                                         // il part, de plus en plus vite
+      else if (u < t2) { const w = u - t1; a = A * (1 - 0.12 * Math.exp(-w * 9) * Math.abs(Math.sin(w * 22))) + f.r('fremit', 0.04) * Math.sin(t * 17) }
+      else if (u < t3) a = A * (1 - ((u - t2) / (t3 - t2)) ** 2)                                // il revient claquer
+      else if (u < 2.4 + tient) { const w = u - t3; a = A * 0.1 * Math.exp(-w * 8) * Math.abs(Math.sin(w * 20)) }
+      f.poser(f.o, undefined, q(axe, a))
+    },
+  },
+  /** Gicler (la fontaine de la place, une gouttière qui déborde) : une gerbe d'eau jaillit plus haut que d'habitude au
+   *  sommet de l'objet et retombe en pluie autour ; l'objet ne bouge pas (la page peut l'animer à côté).
+   *  r : bouche (1,1 m au-dessus de l'origine), haut (0,9 m), large (0,45 m), gouttes (26). */
+  gicler: {
+    duree: 2.2, son: 'pschit',
+    monter(f) {
+      const n = f.r('gouttes', 26)
+      const mat = new MeshBasicMaterial({ color: '#DDF1FA', transparent: true, depthWrite: false, opacity: 0.9 })
+      const gouttes = Array.from({ length: n }, (_, i) => {
+        const m = new Mesh(new SphereGeometry(0.022 + (i % 3) * 0.008, 6, 4), mat)
+        m.visible = false
+        f.ou.add(m)
+        const a = (i / n) * Math.PI * 2 * 2.618
+        return { m, dx: Math.cos(a) * (0.5 + (i % 4) * 0.17), dz: Math.sin(a) * (0.5 + (i % 4) * 0.17), part: (i % 12) * 0.07, v: 0.8 + (i % 5) * 0.06 }
+      })
+      Object.assign(f.etat, { mat, gouttes, bouche: f.o ? f.base(f.o).p.clone().add(new Vector3(0, f.r('bouche', 1.1), 0)) : new Vector3() })
+    },
+    image(f, u) {
+      const { gouttes, bouche } = f.etat as { gouttes: { m: Mesh; dx: number; dz: number; part: number; v: number }[]; bouche: Vector3 }
+      const v0 = Math.sqrt(2 * 9.8 * f.r('haut', 0.9)), L = f.r('large', 0.45)
+      for (const g of gouttes) {
+        const w = u - g.part, vol = (2 * v0 * g.v) / 9.8 + 0.25
+        g.m.visible = u < 2.2 && w > 0 && w < vol
+        if (!g.m.visible) continue
+        g.m.position.set(bouche.x + g.dx * L * (w / vol) * 1.4, bouche.y + v0 * g.v * w - 4.9 * w * w, bouche.z + g.dz * L * (w / vol) * 1.4)
+        g.m.scale.set(1, 1 + 0.8 * Math.max(0, 1 - w * 2), 1)
+      }
+    },
+  },
 }
 
 // ─── Monter les farces d'un lieu ────────────────────────────────────────────────────────────────────────────────

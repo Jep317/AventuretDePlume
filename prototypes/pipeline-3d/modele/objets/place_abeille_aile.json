@@ -1,0 +1,1 @@
+{"id":"place_abeille_aile","nom":"Aile d'abeille","genre":"objet","images":{"":"place_abeille_aile.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"mesures":{"points":42,"triangles":80,"os":0,"image":[32,32],"formes":1,"blender":"5.3.1","glb":3988,"png":100,"secondes":0.1},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.463}}

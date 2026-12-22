@@ -2298,3 +2298,29 @@ des farces DÉCLARÉES dans `scene/{poste,quai,boulangerie}.decor.json`. Petit b
   tri est un défi ; le robot `jouer-tri.cjs` vérifie qu'elles restent fermées). `tournee.ts` l'était depuis F0.
 - **Ce qui a coûté** : placer à 30 cm dans des lieux pleins (le poteau du quai, la porte de la poste) ; voir depuis la
   caméra ce qui est vraiment touchable (une farce cachée ou derrière un chemin).
+
+### Les farces de la place et de la rue (lot F2, 22/12)
+
+Place : la fontaine gicle plus haut (on touche la fontaine ou ses filets), l'abeille du pot de fleurs bourdonne en huit,
+l'affiche collée au mur de la poste (côté rue) se décolle du bas et se recolle, le volet droit de l'auberge (fenêtre de
+droite, à l'étage) se ferme d'un coup et revient claquer. Rue : le linge sur son fil (mur de côté de la maison d'Hector)
+se gonfle de vent, l'arrosoir fait la culbute, une mésange sort la tête du nichoir sous le toit d'Hector, le pot posé
+sur la fenêtre d'Hector tremble. Objets : `atelier/objets/_farces_village.py` ; déclarations dans `place.decor.json`
+et `rue.decor.json` ; rien d'autre dans les pages (tournée et village les montent déjà).
+
+- **Généralisé** : deux anims communes, `battant` (une charnière : volet, affiche, store, porte de placard ; r : axe,
+  ouvre, tient, fremit) et `gicler` (une gerbe d'eau au sommet d'un objet qu'elle ne bouge pas : fontaine, gouttière ;
+  r : bouche, haut, large, gouttes) ; un bruit `pschit`. `facade(volet_mobile=(k, j))` laisse un volet de côté et rend
+  sa charnière (`info['volet']`) : le volet devient un objet à part, accroché (`accroche volet`). Défaut : rien ne change
+  pour les autres façades (seule l'auberge a été refabriquée).
+- **Propre à la scène** : les places choisies ; `echelle` 1,3 à 1,7 pour les petites bêtes et choses (abeille, mésange,
+  arrosoir, pot), sinon on ne les voit pas du plan large.
+- **Ce qui a coûté** : trouver une place VUE du plan large et loin des cibles. Les zones des chemins (`sol#chemin.*`)
+  montent à 1,4 m : l'affiche a dû passer au-dessus (bas à 1,76 m) ; la boîte du tilleul couvre toute l'aire de jeux ;
+  les fenêtres ont déjà leur jardinière (le pot est au bout de l'appui, devant le volet).
+- **Piège** : l'anim `trou` sort l'objet le long de son +y jusqu'à sa pose de repos : l'accroche doit être la position
+  SORTIE (la mésange ne montrait que le bec avec une accroche enfoncée dans le nichoir).
+- Fontaine : pendant T2 (« regarde sous le banc »), la fontaine est un leurre du jeu : la navigation la prend d'abord,
+  la farce seulement le reste du temps. Robots verts : `jouer-tournee` (ordinateur et Pixel 7 : place 4/4, rue 9/9,
+  rien d'utile n'a bougé), `jouer-tournee-lettres --taille 844x390`.
+
