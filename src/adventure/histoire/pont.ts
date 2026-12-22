@@ -700,6 +700,14 @@ export const PAROLES_PONT = {
 } as const
 
 /** Traverser sur le dos de Firmin, une fois les voisins réconciliés (22/12, pour le plaisir). PROPOSÉES, à relire en jeu. */
+/** Voie B : Firmin nomme ce que les castors apportent (Jérémie, 22/12) : l'enfant sait ce que c'est, le plan dit où ça va. */
+export const PAROLES_BARRAGE = {
+  poutre: { qui: 'firmin', texte: 'Voilà la grosse poutre !', emotion: { nom: 'enthousiasme', force: 2 } },
+  fagots: { qui: 'firmin', texte: 'Voilà les fagots !', emotion: { nom: 'enthousiasme', force: 1 } },
+  boue: { qui: 'firmin', texte: 'Voilà de la boue !', emotion: { nom: 'joie', force: 2 } },
+  pierres: { qui: 'firmin', texte: 'Voilà les pierres !', emotion: { nom: 'enthousiasme', force: 1 } },
+} satisfies Record<string, { qui: string; texte: string; emotion: Emotion }>
+
 export const PAROLES_FIRMIN = {
   invite: { qui: 'firmin', texte: 'Hé, Plume ! Monte sur mon dos, je fais le bateau !', emotion: { nom: 'enthousiasme', force: 2 } },
   promets: { qui: 'plume', texte: 'Tu ne plonges pas, hein ?', emotion: { nom: 'inquietude', force: 1 } },
