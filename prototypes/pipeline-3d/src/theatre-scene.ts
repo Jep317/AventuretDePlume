@@ -2,7 +2,7 @@
 // a déjà (vie.ts), chacun à sa façon (Lucien s'endort au milieu, Margot exagère, Hector n'en finit pas de
 // saluer), pendant que les cartons bougent (theatre-objets.ts). La page prête les habitants (ils viennent de la rue : on ne
 // les fabrique pas deux fois), la voix, son horloge et sa caméra ; ici, rien ne connaît le moteur ni le registre.
-import { Matrix4, Vector3, type Object3D, type WebGLRenderer } from 'three'
+import { Group, Matrix4, Vector3, type Object3D, type WebGLRenderer } from 'three'
 import { jouerSon } from './farces'
 import type { Personnage } from './personnage'
 import * as T from './theatre.textes'
@@ -18,22 +18,26 @@ export interface Regie {
   /** Une lumière posée sur toute l'image (l'éclair, la nuit) : sa couleur, sa force (0 : plus rien), en combien de temps. */
   lumiere(couleur: string, force: number, duree: number): void
 }
-/** Où est l'estrade sur la place (coin libre entre l'auberge et la boulangerie ; pas plus
- *  au fond : la lanterne de l'auberge passerait à travers la toile), et la vue sur la scène (l'œil devant le
- *  poteau indicateur, qui se dresse au milieu : 7e nombre, l'angle). */
-export const EN: [number, number, number] = [3.35, 0, -2.83]
-export const VUE_SCENE = [EN[0], 1.75, EN[2] + 3.4, EN[0], 1.2, EN[2], 51]
 type Place = [x: number, z: number, lacet: number]
-/** Pour parler avec Hector (et voir l'affiche) : l'œil passé à gauche du poteau, Plume près du pot de fleurs (repère de la place). */
-export const VUE_ESTRADE = [1.35, 1.55, 0.3, 2.8, 0.62, -2.7, 50], PRES_ESTRADE: Place = [1.62, -0.95, 2.3]
-/** Entre le milieu de la place et l'estrade : assez loin de la fontaine pour que les ailes de Plume n'y entrent pas. */
-export const DETOUR: [number, number] = [1.5, 0.1]
-/** En attendant (repère de l'estrade, au sol) : Hector devant le rideau, Lucien qui dort debout à côté. */
-const ATTENTE: Record<string, Place> = { hector: [-1.02, 1.12, 0.12], lucien: [1.28, 1.1, -0.2] }
+/** La salle (scene/theatre.decor.json) : le milieu de l'estrade est à l'origine. La vue pendant la pièce (7e nombre, l'angle),
+ *  et celle d'avant et d'après : le rideau fermé, Hector devant. */
+export const VUE_SCENE = [0, 1.75, 3.4, 0, 1.2, 0, 51]
+/** Sur la place, le pied de la façade du théâtre (scene/place.decor.json, « facade.theatre »). */
+export const FACADE: [number, number] = [4.925, -4.2]
+/** Pour parler avec Hector devant sa porte (repère de la place) : on voit la porte, le nom, l'affiche. */
+export const VUE_PORTE_THEATRE = [3.75, 1.35, 0.15, 4.75, 1.2, -4.2, 50], PRES_PORTE: Place = [4.4, -2.2, 2.3]
+/** Entre le milieu de la place et le théâtre : au large de la fontaine et des fleurs, puis du poteau. */
+export const DETOUR: [number, number][] = [[1.5, 0.1], [2.2, -1.2]]
+/** Le chemin de Plume pour entrer (la porte est grande ouverte). */
+export const ENTRER: [number, number][] = [[4.925, -3.2], [4.925, -3.95]]
+/** En attendant, dehors (repère de la façade) : Hector devant sa porte, Lucien qui dort debout de l'autre côté. */
+const DEHORS: Record<string, Place> = { hector: [0.64, 0.98, -0.3], lucien: [-1.0, 0.92, 0.25] }
+/** Dans la salle, rideau fermé. */
+const DEDANS: Record<string, Place> = { hector: [-1.02, 1.12, 0.12], lucien: [1.28, 1.1, -0.2] }
 /** Les spectateurs, de dos au bas de l'image. */
 const SALLE: Record<string, Place> = { milo: [-1.12, 1.45, Math.PI - 0.35], mila: [1.5, 1.32, Math.PI + 0.42] }
-/** La place de Plume pendant la pièce (repère de la place). */
-export const PLACE_PLUME: Place = [EN[0] + 0.98, EN[2] + 1.62, Math.PI + 0.3]
+/** La place de Plume pendant la pièce. */
+export const PLACE_PLUME: Place = [0.98, 1.62, Math.PI + 0.3]
 /** Sur scène : le héros près du milieu, les deux autres de chaque côté, l'accessoire entre eux. */
 const HERO: Place = [-0.33, 0.02, 0.12], COTES: Place[] = [[-1.04, -0.18, 0.3], [1.0, -0.18, -0.3]], ACCESSOIRE: [number, number] = [0.35, 0.21]
 const TROUPE: Hero[] = ['hector', 'lucien', 'margot']
@@ -55,7 +59,11 @@ class Machine {
 const NOMS = ['rideau', 'vagues', 'cheval', 'cadeau', 'couvercle', 'ballon', 'soleil', 'nuage', 'lune', 'lit', 'bateau', 'houle'] as const
 
 export class Theatre {
-  readonly objets: Objets
+  /** Devant la façade, sur la place : la troupe y attend. */
+  readonly devant = new Group()
+  /** L'estrade et ses cartons : montés la première fois qu'on entre. */
+  private montes: Objets | null = null
+  private dedans = false
   /** La représentation est en cours (Margot est à nous). */
   enScene = false
   private readonly m = Object.fromEntries(NOMS.map((n) => [n, new Machine()])) as Record<(typeof NOMS)[number], Machine>
@@ -68,18 +76,24 @@ export class Theatre {
   private chanson = -1
   private passer: (() => void) | null = null
 
-  constructor(renderer: WebGLRenderer) {
-    this.objets = monterTheatre()
+  constructor() { this.devant.position.set(FACADE[0], 0, FACADE[1]) }
+  private get objets(): Objets { return this.montes! }
+  get monte(): boolean { return !!this.montes }
+  /** Monte l'estrade dans la salle. */
+  monter(renderer: WebGLRenderer, salle: Object3D): void {
+    if (this.montes) return
+    this.montes = monterTheatre()
     const g = this.objets.groupe
-    g.position.set(...EN)
+    salle.add(g)
     // Peindre les toiles et compiler avant le lever du rideau : pas d'à-coup pendant la pièce.
     for (const ou of ['foret', 'mer'] as const) { this.objets.planter(ou); const t = (g.children.find((o) => o.name === 'toile') as (Object3D & { material?: { map?: unknown } }) | undefined)?.material?.map; if (t) renderer.initTexture(t as never) }
     this.ranger()
   }
 
   // ─── Les habitants, empruntés à la rue ─────────────────────────────────────────────────────────────────────────
-  /** La troupe et la salle arrivent : chacun quitte sa place dans la rue, qu'il retrouvera (`congedier`). */
-  accueillir(gens: Map<string, Acteur>): void {
+  /** La troupe et la salle arrivent, devant la porte ou `dedans` : chacun quitte sa place dans la rue, qu'il retrouvera (`congedier`). */
+  accueillir(gens: Map<string, Acteur>, dedans: boolean): void {
+    this.dedans = dedans
     for (const [id, a] of gens) if (!this.gens.has(id)) this.prendre(id, a)
     this.attendre()
   }
@@ -87,10 +101,12 @@ export class Theatre {
     const r = a.b.racine, parent = r.parent, p = r.position.clone(), q = r.rotation.clone(), libre = a.vie.libre, obstacles = a.b.obstacles
     this.rendre.set(id, () => { parent?.add(r); r.position.copy(p); r.rotation.copy(q); a.vie.libre = libre; a.b.obstacles = obstacles; reposer(id, a); r.updateMatrixWorld(true); a.b.pendre() })
     this.gens.set(id, a)
-    this.objets.groupe.add(r)
+    this.ici.add(r)
   }
+  /** Le groupe où est la troupe : la salle, ou le devant de la porte. */
+  private get ici(): Object3D { return this.dedans ? this.objets.groupe : this.devant }
   a(id: string): boolean { return this.gens.has(id) }
-  /** `id` quitte l'estrade pour un autre coin de la place, sans changer d'endroit ; `reprendre` ou une pièce le rappelle. */
+  /** `id` quitte la troupe pour un autre coin de la place, sans changer d'endroit ; `reprendre` ou une pièce le rappelle. */
   preter(id: string, groupe: Object3D): Acteur {
     const a = this.gens.get(id)!
     groupe.attach(a.b.racine)
@@ -98,10 +114,10 @@ export class Theatre {
     this.humeurs.delete(id)
     return a
   }
-  /** Où Hector attend devant son rideau (repère de la place). */
-  devantLeRideau(): Vector3 { const [x, z] = ATTENTE.hector; return new Vector3(EN[0] + x, 0, EN[2] + z) }
-  /** De retour devant le rideau. */
-  reprendre(id: string): void { const a = this.gens.get(id); if (a) { this.objets.groupe.add(a.b.racine); this.attendreUn(id, a) } }
+  /** Où Hector attend devant sa porte (repère de la place). */
+  devantLaPorte(): Vector3 { const [x, z] = DEHORS.hector; return new Vector3(FACADE[0] + x, 0, FACADE[1] + z) }
+  /** De retour devant la porte. */
+  reprendre(id: string): void { const a = this.gens.get(id); if (a) { this.ici.add(a.b.racine); this.attendreUn(id, a) } }
   /** Tout le monde rentre chez soi. */
   congedier(): void {
     for (const f of this.rendre.values()) f()
@@ -118,14 +134,14 @@ export class Theatre {
     a.b.racine.position.set(x, y, z)
     a.b.racine.rotation.set(0, lacet, 0)
   }
-  /** Avant et après la pièce : Hector devant son rideau, Lucien endormi ; la salle est vide. */
+  /** Avant et après la pièce : Hector devant sa porte ou son rideau, Lucien endormi ; la salle est vide. */
   private attendre(): void {
     this.humeurs.clear()
     for (const [id, a] of this.gens) this.attendreUn(id, a)
     this.gens.get('lucien')?.vie.tenir('somnoler', 1, 0.6)
   }
   private attendreUn(id: string, a: Acteur): void {
-    const p = ATTENTE[id]
+    const p = (this.dedans ? DEDANS : DEHORS)[id]
     a.b.racine.visible = !!p
     if (p) this.placer(id, p)
     a.vie.libre = id !== 'lucien'
@@ -137,10 +153,9 @@ export class Theatre {
   /** Où chacun regarde pendant la pièce : la troupe vers la salle, la salle vers la troupe. */
   regard(id: string): Vector3 | undefined {
     if (!this.enScene) return undefined
-    const [x, y, z] = EN
-    return TROUPE.includes(id as Hero) ? new Vector3(x, y + 1.15, z + 3.2) : this.milieu()
+    return TROUPE.includes(id as Hero) ? new Vector3(0, 1.15, 3.2) : this.milieu()
   }
-  milieu(): Vector3 { return new Vector3(EN[0], 0.95, EN[2]) }
+  milieu(): Vector3 { return new Vector3(0, 0.95, 0) }
 
   // ─── La pièce ──────────────────────────────────────────────────────────────────────────────────────────────────
   private ranger(): void {
@@ -150,7 +165,7 @@ export class Theatre {
     this.image(0)
   }
   /** Rideau fermé, l'affiche dessus. */
-  afficher(p: Piece | null): void { this.ranger(); this.objets.afficher(p) }
+  afficher(p: Piece | null): void { if (this.montes) { this.ranger(); this.objets.afficher(p) } }
 
   /** La troupe se met en place derrière le rideau (dans le noir) : Margot est arrivée, la salle s'assoit. */
   installer(p: Piece, margot: Acteur): void {
@@ -311,6 +326,7 @@ export class Theatre {
 
   // ─── L'image ───────────────────────────────────────────────────────────────────────────────────────────────────
   image(dt: number): void {
+    if (!this.montes) return
     this.horloge += dt
     const o = this.objets, M = this.m, t = this.horloge
     for (const n of NOMS) M[n].image(dt)
