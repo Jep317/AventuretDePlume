@@ -37,6 +37,7 @@ import { Tenir } from './tenir'
 import { avance, enRoute, type Trajet } from './envolee'
 import { GRAND, PETIT, Sautiller, Vivant, dureeSaut, sauter, vivre, type FormeSaut } from './vie'
 import { Voix } from './voix'
+import { Ambiance } from './ambiance'
 import { EnVol, PapiersAuVent } from './voler'
 import './page.css'
 import './tri.css'
@@ -230,6 +231,10 @@ const voix = new Voix({
   permis: (texte, ensemble) => mayBeSpoken(H, texte, ensemble),
   rythme: (qui) => T.persos.get(qui)?.fiche.parole?.rythme ?? 1,
 })
+// ─── L'ambiance et la musique (src/ambiance.ts) : la mer, le port, les bruits de ce que l'on voit ─────────────
+const son = new Ambiance({ muet: params.has('muet'), parle: () => !!voix.parle })
+son.charger(['mer', 'port', 'musique-traversee', 'musique-arrivee', 'mouette-1', 'mouette-2', 'mouette-3', 'accoste', 'saut', 'ailes', 'rafale'])
+const MOUETTES = ['mouette-1', 'mouette-2', 'mouette-3']
 /** Une réplique : la bulle, la voix, et la bouche de celui qui parle ; tenue quand elle est dite. */
 async function dire(qui: string, texte: string, o: { consigne?: boolean } = {}): Promise<void> {
   const n = partie
@@ -418,6 +423,8 @@ async function ouverture(n: number): Promise<void> {
   // Plan large : la mer, le bateau, l'île au loin ; la caméra glisse doucement le long du bateau.
   cam.poser(vueBateau(MER.large))
   noir = 1
+  son.fond({ mer: 0.5 })
+  void son.musique('musique-traversee', 0.5)
   await fondu(0)
   await cam.aller(vueBateau(MER.ile), 3.5)
   encore(n)
@@ -491,6 +498,10 @@ async function ouverture(n: number): Promise<void> {
   P.regard = versIle
   void cam.aller(vueBateau(MER.ile), 3.5)
   vite = 3
+  // Le grand moment : la musique s'ouvre avec l'île, et porte l'image jusqu'au quai ; les premières mouettes.
+  son.fond({ mer: 0.7 })
+  void son.musique('musique-arrivee', 0.6)
+  son.semer([{ noms: MOUETTES, chaque: [5, 10], volume: 0.3, dans: 1.5 }])
   await attendre(3.2)
   encore(n)
   await fondu(1)
@@ -515,17 +526,20 @@ async function arriveeAuPort(n: number): Promise<void> {
   M.regard = () => tete(plume)
   M.humeur = { content: 0.6 }
   cam.poser(VUES.ouvre)
+  son.fond({ port: 0.6 })
+  son.semer([{ noms: MOUETTES, chaque: [9, 20], volume: 0.35, dans: 3 }])
   await fondu(0)
   await cam.aller(VUES.port, 2.5)
   encore(n)
   // Le bateau glisse vers le quai ; Margot le voit, sursaute et bat des ailes ; Plume salue.
-  const glisse = (async () => { for (let t = 0; t < 2.6; t += 1 / 30) { accoste = t / 2.6; await attendre(1 / 30); encore(n) } accoste = 1 })()
+  const glisse = (async () => { for (let t = 0; t < 2.6; t += 1 / 30) { accoste = t / 2.6; await attendre(1 / 30); encore(n) } accoste = 1; void son.bruit('accoste', { volume: 0.5, cote: -0.3 }) })()
   void cam.aller(VUES.accoste, 2)
   await attendre(0.6)
   encore(n)
   M.humeur = { content: 1 }
   await vieMargot.jouer('sursauter')
   void vieMargot.jouer('battre')
+  void son.bruit('ailes', { volume: 0.35, cote: 0.2 })
   P.humeur = { content: 0.8 }
   await viePlume.jouer('saluer')
   await glisse
@@ -549,6 +563,7 @@ async function arriveeAuPort(n: number): Promise<void> {
   surBateau = false
   tourner(P, lacetQuai)
   await deplacer(P, { s: null, saut: { de, a: quai.clone(), f: GRAND }, t: 0 })
+  void son.bruit('saut', { volume: 0.5 })
   encore(n)
   // Elle regarde autour d'elle : la caméra fait le tour des détails du port.
   P.regard = () => quai.clone().add(new Vector3(Math.sin(horloge * 0.9) * 1.6, 0.4, -0.6))
@@ -567,6 +582,7 @@ async function arriveeAuPort(n: number): Promise<void> {
   encore(n)
   tourner(M, lacetMargot)
   await attendre(0.3)
+  void son.musique(null, 0, 4)          // l'histoire reprend : la musique s'en va si elle joue encore
 }
 
 // ─── Le moteur ───────────────────────────────────────────────────────────────
@@ -588,6 +604,7 @@ function noter(s: string): void {
 async function commencer(): Promise<void> {
   const n = ++partie
   voix.couper()
+  son.couper()
   for (const a of attentes) a.tenir()
   attentes = []
   memoire.clear()
@@ -706,6 +723,7 @@ async function jouerReplique(n: number, cle: string, ensuite: readonly { t: stri
     $('#texte-lettre').textContent = texte
     $('#lecture').hidden = false
     lecture = true
+    son.calme(true)
     await replique('R7')
   } else if (cle === 'R8') {
     P.humeur = { content: 1 }
@@ -735,6 +753,7 @@ async function attendreLecture(n: number): Promise<void> {
   clearTimeout(signe)
   encore(n)
   $('#reentendre').hidden = true
+  son.calme(false)
   // Plume range la lettre ; la caméra revient au quai.
   sortirVers = 0
   void cam.aller(VUES.quai, 1.6)
@@ -758,6 +777,7 @@ $('#continuer').onclick = () => {
  */
 async function coupDeVent(n: number): Promise<void> {
   void cam.aller(VUES.vent, 1.6)
+  void son.bruit('rafale', { volume: 0.7, cote: 0.3 })
   const pm = margot.racine.position.clone()
   const vent = papiers.lancer([new Vector3(3.0, 1.3, 0.6), new Vector3(1.5, 1.7, 1.0), new Vector3(0.0, 1.4, 0.6), new Vector3(-0.8, 1.9, -0.4), new Vector3(0.6, 2.3, -1.6), new Vector3(3.2, 2.6, -3.2)], 2.2, 0.3)
   P.regard = () => papiers.groupe.children.find((m) => m.visible)?.getWorldPosition(new Vector3()) ?? tete(margot)
@@ -771,6 +791,7 @@ async function coupDeVent(n: number): Promise<void> {
   // Elle s'envole : un bond, puis au-dessus du quai, puis vers le village derrière les lettres.
   M.regard = () => margot.racine.position.clone().add(new Vector3(1, 0.3, -1))
   P.regard = () => tete(margot)
+  void son.bruit('ailes', { volume: 0.55, cote: 0.3 })
   await volMargot.vers([pm, pm.clone().add(new Vector3(0.15, 0.5, -0.1)), new Vector3(1.4, 1.4, -0.8), new Vector3(2.6, 1.9, -2.0), new Vector3(4.2, 2.4, -3.5)], 1.6)
   encore(n)
   volMargot.poser()
@@ -850,6 +871,8 @@ canvas.addEventListener('pointerup', (e) => {
 async function finir(n: number): Promise<void> {
   const ensuite = listActions(H, etat, seance.ctx).map((x) => (x.type === 'jouer' ? x.moment : x.type === 'aller' ? `aller à ${x.vers}` : x.type))
   noter(`fin du tableau ; moteur : ${Object.keys(etat.joues).join(', ')} ; ensuite : ${ensuite.join(', ')}`)
+  son.semer([])
+  son.fond({}, 1.5)
   if (noir < 1) { await fondu(1); encore(n) }
   etape = 'fin'
   if (ENCHAINE) return signalerFin()
@@ -875,6 +898,7 @@ function image(dt: number): void {
   attentes = attentes.filter((a) => horloge < a.fin)
   for (const a of prets) a.tenir()
   voix.image(dt)
+  son.image(dt)
   cam.image(dt)
   viePlume.image(dt)
   vieMargot.image(dt)
@@ -903,6 +927,7 @@ void commencer()
 // Pour le robot (outils/jouer-arrivee.cjs) et les captures.
 declare global { interface Window { arrivee: unknown } }
 window.arrivee = {
+  son: () => son.etat(),
   etat: () => ({ etape, scene, moment: attente?.moment.id ?? null, rang: attente?.rang ?? null, pas: attente?.pas.t ?? null, lecture, joues: { ...(etat?.joues ?? {}) }, fin: !$('#fin').hidden, lettreVisible: lettre.racine.visible, texte: $('#texte-lettre').textContent, parle: voix.parle?.qui ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, temps: horloge }),
   camera: (v: number[]) => R.cadrer(v),
   // Ce qui se touche maintenant, et où le toucher à l'écran (le robot touche le chemin de la poste comme l'enfant).
