@@ -2,14 +2,15 @@
 // (pont.ts, lot PF) : le terrain de près et au loin, la mer, la rivière qui coule (rapides, écume derrière les piles),
 // les rochers, les arbres (copies des modèles du décor), les forêts lointaines, la lanterne du Grand Sapin, et le
 // petit train qui s'arrête avant le pont cassé ou le traverse réparé. Sorti de riviere.ts au deuxième usage (21/12).
+import { cheminDoux } from './chemins'
 import { varier } from './arbres'
 import { CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, Vector3, type Object3D } from 'three'
 import { Eau, coulerTout } from './eau'
 import { Lueur } from './lueur'
-import { hexton } from './matieres'
+import { hexton, ton } from './matieres'
 import { nature as details } from './details'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
-import { centre, EAU, hauteur, largeur, MER, niveau, RAPIDES, SOMMET, SOURCE_Z, surChemin, surNu, surReplat, surSentierGrottes, teinte, VOIE_Z } from './riviere-relief'
+import { centre, devantRocher, EAU, hauteur, largeur, MER, niveau, RAPIDES, SOMMET, SOURCE_Z, surChemin, surNu, surReplat, surSentierGrottes, teinte, terreBattue, VOIE_Z } from './riviere-relief'
 import { surSentierBerge } from './berge-relief'
 import type { Rendu } from './rendu'
 import type { Objet } from './tableau'
@@ -42,7 +43,8 @@ export interface MondeRiviere {
 /** Monte le monde de la rive ouest autour des meubles du décor (`M` : un meuble par son id). */
 export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere {
   // ─── Le terrain, de près et au loin, et la mer ──────────────────────────────────────────────────
-  R.monde.add(terrain(hauteur, teinte, { x0: -36, x1: 36, z0: -42, z1: 30, pas: 0.5 }))
+  const PRES = { x0: -36, x1: 36, z0: -42, z1: 30, pas: 0.5 }
+  R.monde.add(cheminDoux(terrain(hauteur, (x, y, z, p, b) => teinte(x, y, z, p, b, false), PRES), terreBattue, [ton('terre', 2.2), ton('terre', 2.6)], PRES))
   R.monde.add(terrain(hauteur, teinte, { x0: -300, x1: 300, z0: -300, z1: 160, pas: 5, trou: [-35, 35, -41, 29] }))
   const mer = new Mesh(new PlaneGeometry(1400, 1400), new MeshStandardMaterial({ color: '#4E9CC2', roughness: 0.35 }))
   mer.rotation.x = -Math.PI / 2
@@ -77,7 +79,7 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
   const auxRapides: [number, number, number][] = RAPIDES.flatMap(([zr, h], i) => [-0.38, -0.1, 0.2, 0.42].map((f, j) => [centre(zr) + f * largeur(zr) + ((i + j) % 3 - 1) * 0.2, zr + ((j % 2) - 0.5) * 0.8, (0.28 + 0.12 * h) * (j % 2 ? 1 : 0.8)] as [number, number, number]))
   const source: [number, number, number][] = [[-2.5, 0, 1.6], [2.2, -1, 1.8], [0.4, -2.8, 2.2], [-1.2, -1.8, 1.2], [3.5, 1.5, 1.0]].map(([dx, dz, r]) => [centre(SOURCE_Z + 2) + dx, SOURCE_Z + 1 + dz, r])
   /** Rien de haut sur le sentier des grottes : retiré APRÈS le semis (dans la règle du semis, tout le reste bougerait). */
-  const horsSentier = (l: [number, number][]) => l.filter(([x, z]) => !surSentierGrottes(x, z, 0.8))
+  const horsSentier = (l: [number, number][]) => l.filter(([x, z]) => !surSentierGrottes(x, z, 0.8) && !devantRocher(x, z))
   R.monde.add(rochers([
     ...auxRapides, ...source,
     [4.1, 6.5, 0.45], [-4.0, 9.0, 0.5], [6.2, 15.6, 0.6], [-6.5, -9.5, 0.8], [-7.5, -11, 0.6], [8.5, -6, 0.7], [9.5, 3.8, 0.5],

@@ -10,7 +10,7 @@ import type { Scene } from './pilote'
 import { echarpe } from './echarpe'
 import { JEU as PELOTES, jouerPelotes, laineEnRoute, livrer } from './pelotes'
 import { ANATOLE_PORTE, BOUTONS as MOTS_PELOTES, GISELE_RECOIT } from './pelotes.textes'
-import { gagnerSouvenir } from './passages'
+import { gagnerSouvenir, saitOuvrir } from './passages'
 import { peutProposer } from './proposer'
 
 /** Ce que la page du lieu sait faire pour les jeux (montagne-observatoire.ts, montagne-alpage.ts). */
@@ -29,15 +29,23 @@ interface SceneAnnexes extends Scene {
 }
 const HALTE = 'riviere.rive-est'
 const FORET = 'foret.murmures'
-/** L'endroit que seule une mascotte ouvre, dans la forêt (src/passages.ts). */
-export const RAVIN = 'ravin'
-let ravinVu = false
-/** On le montre une fois par journée, de nous-mêmes ; ensuite, il se touche. */
-export const ravinAPresenter = (o: OuEnEstOn) => !SANS_ANNEXES && !ravinVu && annexesIci(o).includes(RAVIN)
-/** Tout le monde le voit et en parle ; Caramel saute, et rapporte son souvenir. */
-export async function leRavin(scene: Scene, dire: Dire, long: boolean): Promise<void> {
-  ravinVu = true
-  if (await scene.passage!(RAVIN, async (qui, texte) => { await dire(qui, texte) }, long)) await gagnerSouvenir(dire)
+/** Les endroits que seule une mascotte ouvre, dans la forêt (src/passages.ts) : le ravin (Caramel), la piste (Roussette). */
+export const PASSAGES_FORET: readonly string[] = ['ravin', 'piste']
+const passagesVus = new Set<string>()
+let souffler = false
+/** Celui qu'on montre de nous-mêmes, une fois par journée (le sien d'abord) ; ensuite, ils se touchent. Jamais deux de suite :
+ *  l'enfant touche autre chose entre les deux (`souffle`). */
+export function passageAPresenter(o: OuEnEstOn): string | null {
+  if (SANS_ANNEXES || souffler) return null
+  const ici = annexesIci(o).filter((j) => PASSAGES_FORET.includes(j) && !passagesVus.has(j))
+  return ici.find(saitOuvrir) ?? ici[0] ?? null
+}
+export const souffle = () => { souffler = false }
+/** Tout le monde le voit et en parle ; celle qui sait l'ouvrir en rapporte son souvenir. */
+export async function lePassage(id: string, scene: Scene, dire: Dire, long: boolean): Promise<void> {
+  passagesVus.add(id)
+  souffler = true
+  if (await scene.passage!(id, async (qui, texte) => { await dire(qui, texte) }, long)) await gagnerSouvenir(dire)
 }
 export interface OuEnEstOn {
   lieu: string
@@ -50,13 +58,13 @@ export function annexesIci(o: OuEnEstOn): string[] {
   // La laine : tant qu'on n'est pas monté chez Gisèle, et une fois par journée.
   if (o.lieu === HALTE && !o.joue('mot-de-gisele') && !laineEnRoute()) ids.push(PELOTES)
   if (o.lieu === 'montagne.observatoire' && o.joue('au-telescope')) ids.push(ETOILES)
-  // Le vieux jardin de l'autre côté du ravin : une fois le papier bleu ramassé (l'histoire du lieu est finie).
-  if (o.lieu === FORET && o.joue('poeme-bleu')) ids.push(RAVIN)
+  // Le vieux jardin de l'autre côté du ravin, la piste sous les fougères : une fois le papier bleu ramassé (l'histoire du lieu est finie).
+  if (o.lieu === FORET && o.joue('poeme-bleu')) ids.push(...PASSAGES_FORET)
   if (melange(o.lieu) && (o.lieu === OBSERVATOIRE || (o.lieu === ALPAGE && o.joue('mot-de-gisele')))) ids.push(PANNEAUX)
   return ids
 }
 /** Celui qu'un habitant propose de lui-même, une seule fois : l'histoire du lieu est finie, rien n'est en cours. */
-export const annexeProposee = (o: OuEnEstOn): string | null => (SANS_ANNEXES ? null : annexesIci(o).find((j) => j !== RAVIN && peutProposer(j)) ?? null)
+export const annexeProposee = (o: OuEnEstOn): string | null => (SANS_ANNEXES ? null : annexesIci(o).find((j) => !PASSAGES_FORET.includes(j) && peutProposer(j)) ?? null)
 /** À la halte, on choisit son chemin par des boutons : la laine y ajoute le sien, si on avait dit « une autre fois ». */
 export const boutonIci = (o: OuEnEstOn): { id: string; bouton: string } | null =>
   !SANS_ANNEXES && o.lieu === HALTE && annexesIci(o).includes(PELOTES) ? { id: `annexe:${PELOTES}`, bouton: MOTS_PELOTES.halte } : null
@@ -88,7 +96,7 @@ export async function jouerLaHaut(jeu: string, lieu: string, scene: Scene, dire:
 
 /** Pour essayer un jeu sans rejouer la journée (`#annexe=…`) : où, et ce que la page du lieu doit montrer. */
 export const ESSAIS: Record<string, { jeu: string; lieu: string; reglage: Record<string, unknown> }> = {
-  [RAVIN]: { jeu: RAVIN, lieu: FORET, reglage: { voie: 'A', poemeRamasse: true } },
+  ...Object.fromEntries(PASSAGES_FORET.map((id) => [id, { jeu: id, lieu: FORET, reglage: { voie: 'A', poemeRamasse: true } }])),
   [PELOTES]: { jeu: PELOTES, lieu: HALTE, reglage: { lieu: HALTE } },
   [PANNEAUX]: { jeu: PANNEAUX, lieu: ALPAGE, reglage: { bilan: 'protege' } },
   'panneaux-observatoire': { jeu: PANNEAUX, lieu: OBSERVATOIRE, reglage: { moment: 'jour', bilan: 'protege', reveille: true } },
