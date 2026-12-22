@@ -13,6 +13,8 @@ import { HEROS, ROLE } from './heros'
 
 // Une partie PAR MASCOTTE (choix de Jérémie, 22/12) : la clé de Plume est celle d'avant, chaque mascotte a la sienne.
 export const CLE_REPRISE = 'plume.aventure.reprise.essai' + (HEROS === ROLE ? '' : '.' + HEROS)
+/** Le courrier du jour a sa partie à lui : il ne touche jamais à celle de l'histoire. */
+export const CLE_COURRIER = CLE_REPRISE.replace('.reprise.', '.courrier.')
 export const VERSION_REPRISE = 1
 
 /** Un tableau tel que jouer.ts l'enchaîne. */
@@ -34,9 +36,9 @@ const estFiche = (v: unknown): v is Record<string, unknown> => !!v && typeof v =
 export const estPoint = (v: unknown): v is Point => estFiche(v) && estFiche(v.etat) && estFiche(v.plus)
 
 /** Ce qui est gardé, ou null (rien, illisible, un tableau que ce lien ne connaît pas). `pages` : celles que jouer.ts sait charger. */
-export function lireReprise(stockage: Stockage, pages: readonly string[]): Reprise | null {
+export function lireReprise(stockage: Stockage, pages: readonly string[], cle = CLE_REPRISE): Reprise | null {
   try {
-    const r: unknown = JSON.parse(stockage.getItem(CLE_REPRISE) ?? 'null')
+    const r: unknown = JSON.parse(stockage.getItem(cle) ?? 'null')
     if (!estFiche(r) || r.version !== VERSION_REPRISE || !estFiche(r.tableau)) return null
     const t = r.tableau
     if (typeof t.page !== 'string' || typeof t.bouton !== 'string' || !pages.includes(t.page.split('#')[0])) return null
@@ -52,9 +54,9 @@ export function lireReprise(stockage: Stockage, pages: readonly string[]): Repri
 }
 
 /** Garde la partie. Faux si le navigateur refuse (plein, navigation privée) : on joue quand même, sans reprise. */
-export function ecrireReprise(stockage: Stockage, r: Omit<Reprise, 'version'>): boolean {
+export function ecrireReprise(stockage: Stockage, r: Omit<Reprise, 'version'>, cle = CLE_REPRISE): boolean {
   try {
-    stockage.setItem(CLE_REPRISE, JSON.stringify({ version: VERSION_REPRISE, ...r }))
+    stockage.setItem(cle, JSON.stringify({ version: VERSION_REPRISE, ...r }))
     return true
   } catch {
     return false
