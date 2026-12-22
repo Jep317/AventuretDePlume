@@ -320,6 +320,8 @@ function battre(t: number, dt: number): void {
 const v = (x: number, y: number, z: number) => new Vector3(x, y, z)
 const vieMargot = new Vivant(margot, { graine: 11, repertoire: [], calme: 99 })
 const vol = new EnVol(margot, vieMargot)
+// La fenêtre est étroite : elle la passe les ailes repliées (voler.ts, passages ; comme à la double porte du jour).
+vol.passages = [{ centre: v(-1.62, 1.15, -0.35), rayon: 0.45 }]
 margot.racine.visible = false
 let margotLa = false
 async function margotEntre(): Promise<void> {

@@ -3,6 +3,8 @@
 //     douceur ; le corps suit le chemin (lacet) et penche un peu en avant quand il file. Les ailes battent en boucle
 //     (le mouvement « battre » de l'atelier), les pattes pendent à leur place de repos.
 //   - Planer : rester sur place en l'air (petit roulis vertical), le temps de dire quelque chose sans se poser.
+//   - Passer une porte : près d'un passage étroit déclaré (`passages`), l'oiseau replie ses ailes et file, puis les rouvre
+//     (Margot, plus d'un mètre d'envergure, cognait les montants de la double porte de la poste : outils/trajets.ts).
 //   - PapiersAuVent : quelques feuilles qui suivent le même chemin, décalées, en tournoyant.
 // Premier besoin : Margot qui part derrière les lettres envolées (le quai), puis qui passe à la poste sans se poser
 // pour lâcher son mot. Rien ici ne connaît l'histoire : la page donne les points.
@@ -41,6 +43,8 @@ export class EnVol {
   private horloge = 0
   lacet = 0
   pente = 0
+  /** Les passages étroits (le milieu d'une porte) : à moins de `rayon` m de l'un d'eux, les ailes se replient. */
+  passages: { centre: Vector3; rayon: number }[] = []
   constructor(readonly b: Personnage, readonly vie: Vivant) { b.racine.rotation.order = 'YXZ' }
   get enLair(): boolean { return !!this.chemin || !!this.sur }
   vers(points: Vector3[], vitesse = 1.6): Promise<void> {
@@ -65,6 +69,14 @@ export class EnVol {
       this.pente *= Math.max(0, 1 - dt * 3)
     }
     if (this.enLair && !this.vie.occupe()) void this.vie.jouer('battre')
+    // Près d'un passage, les ailes se replient (le battement s'efface) ; elles se rouvrent en s'éloignant.
+    let k = 1
+    for (const p of this.passages) {
+      const d = this.b.racine.position.distanceTo(p.centre)
+      k = Math.min(k, Math.min(1, Math.max(0, (d - p.rayon) / 0.35)))
+    }
+    if (k < 1) this.vie.retenue.set('battre', k)
+    else this.vie.retenue.delete('battre')
     this.b.racine.rotation.set(this.pente, this.lacet, 0)
   }
 }
