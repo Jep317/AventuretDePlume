@@ -7558,5 +7558,188 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "0dc573d3": {
+  "qui": "lucie",
+  "texte": "Voilà un sac de dix gemmes. Tu me rends la monnaie ?",
+  "fichier": "0dc573d3.mp3",
+  "sim": 0.86,
+  "entendu": "Voilà un sac de digème. Tu me rends la monnaie ?",
+  "duree": 3.24,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "333b65cb": {
+  "qui": "plume",
+  "texte": "Le plateau est vide. Que dit le billet ?",
+  "fichier": "333b65cb.mp3",
+  "sim": 1.0,
+  "entendu": "Le plateau est vide.  Que dit le billet ?",
+  "duree": 2.92,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "f9c4e228": {
+  "qui": "plume",
+  "texte": "Ce n’est pas tout à fait ça. Je relis le billet.",
+  "fichier": "f9c4e228.mp3",
+  "sim": 1.0,
+  "entendu": "Ce n'est pas tout à fait ça. Je relis le billet.",
+  "duree": 3.12,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "3dcc16ca": {
+  "qui": "plume",
+  "texte": "Il y a quelque chose en trop. Je compte encore.",
+  "fichier": "3dcc16ca.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a quelque chose en trop, je compte encore.",
+  "duree": 3.6,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "3c4c19d3": {
+  "qui": "plume",
+  "texte": "Il manque quelque chose. Je compte encore.",
+  "fichier": "3c4c19d3.mp3",
+  "sim": 1.0,
+  "entendu": "Il manque quelque chose. Je compte encore.",
+  "duree": 3.84,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "98510192": {
+  "qui": "plume",
+  "texte": "Il y a une chose que le billet ne demande pas.",
+  "fichier": "98510192.mp3",
+  "sim": 0.91,
+  "entendu": "Il y a une chose que le bien ne demande pas.",
+  "duree": 3.44,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "19e6f55e": {
+  "qui": "plume",
+  "texte": "Je garde ce qui est bon. Que dit encore le billet ?",
+  "fichier": "19e6f55e.mp3",
+  "sim": 0.91,
+  "entendu": "Je garde ce qui est bon. Que dit encore le biais ?",
+  "duree": 4.24,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "e6184110": {
+  "qui": "plume",
+  "texte": "Le plateau est plein. Touche une gourmandise pour la reposer.",
+  "fichier": "e6184110.mp3",
+  "sim": 0.9,
+  "entendu": "Le plateau est plein, touche une gourmandise pour la reposée.",
+  "duree": 4.2,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "9719fc2c": {
+  "qui": "plume",
+  "texte": "Mon panier est plein. Je vais d’abord offrir ce que j’ai.",
+  "fichier": "9719fc2c.mp3",
+  "sim": 1.0,
+  "entendu": "Mon panier est plein. Je vais d'abord offrir ce que j'ai.",
+  "duree": 3.24,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "ba6b9ab1": {
+  "qui": "rosalie",
+  "texte": "C’est tout bon ! Maintenant, compte les gemmes.",
+  "fichier": "ba6b9ab1.mp3",
+  "sim": 1.0,
+  "entendu": "C'est tout bon, maintenant, compte les gemmes.",
+  "duree": 2.62,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "24093ea2": {
+  "qui": "rosalie",
+  "texte": "D’accord, petite chouette. La porte est toujours ouverte !",
+  "fichier": "24093ea2.mp3",
+  "sim": 1.0,
+  "entendu": "D'accord, petite chouette. La porte est toujours ouverte.",
+  "duree": 3.78,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "0c971c78": {
+  "qui": "rosalie",
+  "texte": "Petite chouette ! C’est l’heure du goûter, et j’ai les pattes dans la pâte !",
+  "fichier": "0c971c78.mp3",
+  "sim": 1.0,
+  "entendu": "Petite chouette, c'est l'heure du goûter, et j'ai les pattes dans la pâte.",
+  "duree": 3.7,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1,
+   "nuance": "pressée"
+  }
+ },
+ "e93e8d35": {
+  "qui": "rosalie",
+  "texte": "Tu veux servir mes clients à ma place ?",
+  "fichier": "e93e8d35.mp3",
+  "sim": 1.0,
+  "entendu": "Tu veux servir mes clients à ma place ?",
+  "duree": 2.14,
+  "exag": 0.64,
+  "cfg": 0.44,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }
