@@ -60,7 +60,7 @@ export class Barrage {
     for (let i = 0; i <= ROCHERS.length; i++) this.remous.push(new Eau([new Vector3(), new Vector3(0, 0, 1)], { genre: 'ecume', largeur: 1, travers: new Vector3(1, 0, 0), vitesse: 0.5, opacite: 0.95 }))
     this.eaux.push(this.lac, this.aval, this.chute, this.ecume, ...this.remous)
     for (const e of this.eaux) monde.add(e.mesh)
-    for (const [id, o] of T.meubles) if (['hutte_roseaux', 'hutte_reserve', 'hutte_nenuphars'].includes(o.fiche.id) || /^(roseaux|nenuphars)\./.test(id)) this.flotte.push({ o: o.racine, lac: o.position.z < BZ })
+    for (const [id, o] of T.meubles) if (['hutte_roseaux', 'hutte_reserve', 'hutte_nenuphars'].includes(o.fiche.id) || /^(roseaux|nenuphars|flotte)\./.test(id)) this.flotte.push({ o: o.racine, lac: o.position.z < BZ })
     this.montrer('ouvert')
   }
 

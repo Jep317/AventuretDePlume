@@ -27,6 +27,7 @@
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
+const { toucherLesFarces } = require('./farces-robot.cjs')
 
 const args = process.argv.slice(2)
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
@@ -98,11 +99,19 @@ fs.mkdirSync(dossier, { recursive: true })
     await garder(0)
     bilan.push(`${nom} : lâché trop tôt (avance ${p1.toFixed(2)} → ${p2.toFixed(2)}), puis tenu jusqu'au bout`)
   }
+  // Lot F3 : les farces du lieu (rive, berge, hutte) : chacune se touche, part, et ne change rien au jeu.
+  async function farcesDuLieu(lieu, minimum) {
+    const av = await etat()
+    bilan.push(await toucherLesFarces(p, 'pont', { mobile, capture, minimum, lieu }))
+    const ap = await etat()
+    if (ap.ouverts.join() !== av.ouverts.join() || ap.enCours !== av.enCours || ap.lieu !== av.lieu) throw new Error(`${lieu} : une farce a changé le jeu`)
+  }
   async function voieDuRadeau(corde) {
     await toucher('aller:riviere.berge-aux-saules')
     await lire('plan-du-radeau')
     await pret()
     await capture('tas-de-troncs')
+    await farcesDuLieu('berge', 2)
     e = await etat()
     if (e.corde !== corde) throw new Error(`corde ${e.corde}, attendu ${corde}`)
     bilan.push(`berge : plan lu ; ouverts ${e.ouverts}`)
@@ -192,6 +201,7 @@ fs.mkdirSync(dossier, { recursive: true })
     await lire('liste')
     await pret()
     await capture('fagots')
+    await farcesDuLieu('hutte', 2)
     bilan.push('liste des fagots lue')
     const bons = await p.evaluate(() => window.pont.bons())
     // Un sureau, un bouleau d'abord : ils reviennent sur le tas.
@@ -318,6 +328,7 @@ fs.mkdirSync(dossier, { recursive: true })
   }
   await pret()
   await capture('carrefour')
+  if (!['TS', 'TP'].includes(voie)) await farcesDuLieu('rive', 2)
   let e = await etat()
   bilan.push(`découverte jouée ; ouvert : ${e.ouverts}`)
   if (e.ouverts.includes('chemin:est')) throw new Error('le chemin de l’est se touche avant toute solution')
