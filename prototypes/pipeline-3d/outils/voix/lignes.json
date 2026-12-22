@@ -2362,5 +2362,16 @@
   },
   "exag": 0.64,
   "cfg": 0.54
+ },
+ {
+  "qui": "firmin",
+  "texte": "Ce barrage, je le fais tout seul en une heure ! … Copeau ? Brindille ? Vous venez ?",
+  "emotion": {
+   "nom": "fierte",
+   "force": 3,
+   "nuance": "se vante, puis appelle son équipe"
+  },
+  "exag": 0.74,
+  "cfg": 0.56
  }
 ]

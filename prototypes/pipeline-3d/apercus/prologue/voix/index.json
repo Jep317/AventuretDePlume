@@ -1329,9 +1329,9 @@
   "qui": "firmin",
   "texte": "Un trou ? Mon lac se viderait !",
   "fichier": "382a08bb.mp3",
-  "sim": 0.83,
-  "entendu": "Un trop, mon lac se viderait.",
-  "duree": 2.52,
+  "sim": 1.0,
+  "entendu": "un trou, mon lac se viderait.",
+  "duree": 1.97,
   "exag": 0.86,
   "cfg": 0.3,
   "emotion": {
@@ -3453,6 +3453,21 @@
   "emotion": {
    "nom": "enthousiasme",
    "force": 2
+  }
+ },
+ "65f4d7d1": {
+  "qui": "firmin",
+  "texte": "Ce barrage, je le fais tout seul en une heure ! … Copeau ? Brindille ? Vous venez ?",
+  "fichier": "65f4d7d1.mp3",
+  "sim": 0.93,
+  "entendu": "Ce barrage, je le fais tout seul en une heure.  Copo, Brindy, vous venez ?",
+  "duree": 4.69,
+  "exag": 0.89,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "fierte",
+   "force": 3,
+   "nuance": "se vante, puis appelle son équipe"
   }
  }
 }
