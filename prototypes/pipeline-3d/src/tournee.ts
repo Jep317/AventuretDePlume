@@ -85,6 +85,7 @@ import { solidesSous } from './solides'
 import { arrivee, contourner, depart, jalonner, lireLieu, Navigation, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { octets, rendu } from './rendu'
 import { avantLaCasquette } from './vestiaire'
+import { separerArbres } from './arbres'
 import { detailsDuSol } from './sol-village'
 import { obstaclesDes, Tableau, type DefTableau, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
@@ -315,6 +316,7 @@ async function monterDecor(cle: string): Promise<Decor> {
   ranger(T, g)
   const sol = detailsDuSol(cle)            // touffes, fleurettes, cailloux (charte des matières, lot V)
   if (sol) g.add(sol)
+  separerArbres(g)          // aucun arbre dans un autre
   // La lettre du rebord se voit mieux (retour de Jérémie le 21/12 : introuvable de la place) : plus grande, et son coin
   // se soulève au vent de temps en temps (rien ne la désigne : ni lueur, ni doigt).
   // Vue de la place, c'est la façade de la place qui la porte (scene/place.decor.json, déjà agrandie).

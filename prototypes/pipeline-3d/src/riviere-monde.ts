@@ -2,7 +2,7 @@
 // (pont.ts, lot PF) : le terrain de près et au loin, la mer, la rivière qui coule (rapides, écume derrière les piles),
 // les rochers, les arbres (copies des modèles du décor), les forêts lointaines, la lanterne du Grand Sapin, et le
 // petit train qui s'arrête avant le pont cassé ou le traverse réparé. Sorti de riviere.ts au deuxième usage (21/12).
-import { varier } from './arbres'
+import { separerArbres, varier } from './arbres'
 import { CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, Vector3, type Object3D } from 'three'
 import { Eau, coulerTout } from './eau'
 import { Lueur } from './lueur'
@@ -126,7 +126,7 @@ export function monterRiviere(R: Rendu, M: (id: string) => Objet): MondeRiviere 
     amas: T(semer(200, -150, 150, -150, 80, (x, z) => auLoin(x, z) && raide(x, z) > 0.3 && raide(x, z) < 0.7, 72), (i) => 1.4 + (i % 4) * 0.4),
     arbrisseaux: T(semer(200, -150, 150, -150, 80, (x, z) => auLoin(x, z) && raide(x, z) < 0.45, 73), (i) => 1.3 + (i % 5) * 0.2),
   }, dessine))
-
+  separerArbres(R.monde)          // tout est planté : aucun arbre dans un autre
 
   const tour = new Group()
   tour.position.set(SOMMET.x, hauteur(SOMMET.x, SOMMET.z) - 1, SOMMET.z)

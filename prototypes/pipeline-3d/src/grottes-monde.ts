@@ -6,7 +6,7 @@
 //     (`derouler(k)`, 0 : absente, 1 : posée jusqu'à la sortie) et la tache violette près de la sortie (`tache`) ; le
 //     jour de la sortie du haut, quelques cristaux tout au fond de la galerie de droite.
 // Chaque lieu est un groupe : la page montre l'un ou l'autre (`entrer`), avec sa lumière.
-import { varier } from './arbres'
+import { separerArbres, varier } from './arbres'
 import { CanvasTexture, CircleGeometry, SRGBColorSpace, Color, ConeGeometry, DodecahedronGeometry, CylinderGeometry, Fog, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, SphereGeometry, TorusGeometry, Vector3, type Object3D } from 'three'
 import { Eau } from './eau'
 import { lireFarces, monterFarces, type Farces } from './farces'
@@ -179,6 +179,7 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
   const cloche = M('cloche').racine
   const rouleau = M('rouleau').racine
   let coup = -10, balance = 0
+  separerArbres(groupe)          // tout est planté : aucun arbre dans un autre
 
   const ciel = new Color('#CFE7F3'), brume = new Fog('#CFE7F3', 40, 260)
   return {
