@@ -66,7 +66,9 @@ const MAISON = params.get('maison') ?? 'index.html'
 const ix = indexOf(H)
 
 // ─── Le moteur ──────────────────────────────────────────────────────────────────────────────────────
-let etat: Etat = MATIN ? auDernierGeste(VOIE) : partieDeNuit(VOIE)
+/** `#mot=margot` : l'hirondelle a porté le mot tout droit à Margot (la page qui enchaîne le dit, d'après la rive est). */
+const MOT_ENVOYE = params.get('mot') === 'margot' ? 'margot' : 'ondine'
+let etat: Etat = MATIN ? auDernierGeste(VOIE, MOT_ENVOYE) : partieDeNuit(VOIE, MOT_ENVOYE)
 // Bérénice vient s'abriter : la connaît-on déjà (les grottes) ? Dans le lien depuis le début, la page qui enchaîne le dit
 // (#berenice=1 ; sans rien : jamais vue) ; essayée seule, la page suit la partie qu'elle fabrique (ou #berenice=0|1).
 const DEJA_VUE = params.has('berenice') ? params.get('berenice') === '1' : ENCHAINE ? false : null
@@ -413,6 +415,8 @@ async function auPoste(): Promise<void> {
   await scene?.regler({ ...reglage('village.poste'), vue: 'large' })
   // Après la première veille : Margot n'a que deux ailes, elle demande qui prévenir là-haut (un choix de l'enfant).
   if (propose('prevenir-la-haut')) await prevenirLaHaut()
+  // … sauf si le mot de l'hirondelle lui est arrivé tout droit : les deux sont déjà prévenus.
+  else if (propose('tous-prevenus-la-haut')) { jouer('tous-prevenus-la-haut'); await derouler(); await scene?.regler({ margot: 'part' }) }
   garder(etat)
   attente = 'poste'
   ouvrirPlan()

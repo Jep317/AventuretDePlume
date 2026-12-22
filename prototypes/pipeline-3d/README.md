@@ -3724,6 +3724,13 @@ Retour : « Comment on prévient Margot ? Elle arrive comme ça, pile au bon mom
   une seconde fois dans `nuit.html`. `derouler` s'arrête à « retour-a-la-poste ». Le robot vérifie que Barnabé n'y dit rien.
 - **Celui qui parle est à l'image** (`qg.ts`, `parle`) : la caméra revient sur lui. Firmin et Augustin, absents de la
   pièce, s'entendent derrière la porte. En partant en veille, la phrase de Barnabé est coupée (`nuit.ts`).
+- **Le mot de l'hirondelle** (22/12 au soir, demande de Jérémie ; remplace « va chercher Margot ») : on touche l'hirondelle,
+  on écrit la fin de « Attention, tempête ! Ne reste pas … » (« dehors », `ecrire.ts`), puis on choisit à qui, en boutons
+  écrits. *Une erreur ne doit jamais rapporter plus que la bonne réponse* : la réponse est dans le mot du professeur
+  (Margot), qu'un bouton rouvre ; la voix ne la dit pas. Margot : la nuit, l'alpage ET l'observatoire sont prévenus
+  (`tempete.mot`, `tous-prevenus-la-haut`). Ondine ou Rosalie : elle passe le mot à Margot, l'histoire continue comme
+  avant. La page de la nuit le sait par `&mot=margot`. Un mot que l'histoire impose : `impose: true` dans le défi.
+  Robots : `jouer-rive-est.cjs --soir --mot margot|ondine|rosalie`, `jouer-nuit.cjs --mot`.
 - Propre à la scène : le vol de l'hirondelle (`rive-est.ts`) ; à rendre commun au deuxième oiseau de décor qui voyage.
 
 ### Réunion 3 : les lots du 22/12 dans le lien ★, par groupes
