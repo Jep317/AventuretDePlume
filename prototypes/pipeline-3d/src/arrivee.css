@@ -12,3 +12,8 @@
 #lecture.attend #continuer.vert { animation: tapote 1.2s ease-in-out infinite; }
 @keyframes tapote { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(63, 155, 79, 0.6); } 50% { transform: scale(1.12); box-shadow: 0 0 0 10px rgba(63, 155, 79, 0); } }
 #tri-haut, #tri-bas, #barre, #journal { z-index: 7; }
+/* Un choix dit par des boutons écrits (la fin de la tournée) : gros, l'un à côté de l'autre. */
+#fin-tournee { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+#fin-tournee[hidden] { display: none; }
+#fin-tournee p { flex-basis: 100%; margin: 0; text-align: center; font-size: 22px; font-weight: bold; color: #4a2a1a; text-shadow: 0 1px 3px #fffaf0; }
+#fin-tournee button { font-size: 24px; padding: 10px 22px; border-radius: 12px; border-width: 2px; background: #fffaf0; box-shadow: 0 2px 8px rgba(80, 50, 20, 0.2); }
