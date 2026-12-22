@@ -302,20 +302,32 @@ async function monterDecor(cle: string): Promise<Decor> {
   if (sol) g.add(sol)
   // La lettre du rebord se voit mieux (retour de Jérémie le 21/12 : introuvable de la place) : plus grande, et son coin
   // se soulève au vent de temps en temps (rien ne la désigne : ni lueur, ni doigt).
-  const rebord = cle === 'boulangerie' ? parNom(T, poses)('lettre')?.racine : undefined
-  if (rebord) { rebord.scale.multiplyScalar(2.2); auVent = { o: rebord, rx: rebord.rotation.x, rz: rebord.rotation.z } }
+  // Vue de la place, c'est la façade de la place qui la porte (scene/place.decor.json, déjà agrandie).
+  const rebord = cle === 'boulangerie' || cle === 'place' ? parNom(T, poses)('lettre')?.racine : undefined
+  if (rebord) {
+    if (cle === 'boulangerie') rebord.scale.multiplyScalar(2.2)
+    // Appuyée debout contre la fenêtre (à plat, on ne la voyait que par la tranche depuis la place).
+    // (debout, elle tourne autour de son milieu : on la remonte pour que son bas repose sur le rebord).
+    g.updateMatrixWorld(true)
+    const bas = new Box3().setFromObject(rebord).min.y
+    rebord.rotation.x += 1.15
+    rebord.updateMatrixWorld(true)
+    rebord.position.y += bas - new Box3().setFromObject(rebord).min.y
+    auVent.push({ o: rebord, rx: rebord.rotation.x, rz: rebord.rotation.z, ou: cle })
+  }
   // Sur la place, l'estrade du petit théâtre et Hector, qui y vient de la rue (dresserTheatre).
   const gens = gensDe(T), nom = parNom(T, poses)
   const objet = cle !== 'place' ? nom : (n: string) => (n === 'theatre' ? theatre && { racine: theatre.objets.estrade } : n === 'perso:hector' ? gens.has('hector') && { racine: gens.get('hector')!.b.racine } : null) || nom(n)
   return { groupe: g, interieur: cle === 'dedans', objet, poses, gens, T, vie: monterVie(poses), farces: farcesDe(T, g, fichierDecor(cle)) }
 }
 /** La lettre du rebord de la boulangerie, qui frémit au vent (un coup de vent toutes les quelques secondes). */
-let auVent: { o: Object3D; rx: number; rz: number } | null = null
+const auVent: { o: Object3D; rx: number; rz: number; ou: string }[] = []
 function venter(t: number): void {
-  if (!auVent) return
   const rafale = Math.max(0, Math.sin(t * 0.9)) ** 6
-  auVent.o.rotation.x = auVent.rx - rafale * (0.35 + 0.12 * Math.sin(t * 17))
-  auVent.o.rotation.z = auVent.rz + rafale * 0.08 * Math.sin(t * 11)
+  for (const v of auVent) {
+    v.o.rotation.x = v.rx - rafale * (0.35 + 0.12 * Math.sin(t * 17))
+    v.o.rotation.z = v.rz + rafale * 0.08 * Math.sin(t * 11)
+  }
 }
 async function decorDe(lieu: string): Promise<Decor> {
   const cle = cleDe(lieu)
@@ -2132,6 +2144,13 @@ declare global { interface Window { tournee: unknown } }
 window.tournee = {
   etat: () => ({ lieu: etat.lieu, decor: ici.lieu, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit button')).map((b) => b.dataset.choix), fiches: ouvertsVus, sacoche: [...etat.sacoche], choisie, lecture: !$('#lecture').hidden, boite: lue && !$('#lecture-pres').hidden ? { lue, nom: $('#ecrit').textContent, glisser: !$('#boite-glisser').hidden } : null, annexes: annexes.lire(), panneau: panneauOuvert(), livrees: etat.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').length, joues: Object.keys(etat.joues), gens: [...(decor?.gens.keys() ?? [])], noir, moment: etat.moment, jour: etat.jour, enCours: etat.enCours?.moment ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, journal: [...journal] }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
+  // La lettre du rebord de la boulangerie (robots) : vue ou non, et où à l'écran.
+  lettreRebord: () => auVent.map(({ o, ou }) => {
+    let vu = true
+    for (let x: Object3D | null = o; x; x = x.parent) vu &&= x.visible
+    const m = o.getWorldPosition(new Vector3()), q = m.clone().project(R.camera), r = canvas.getBoundingClientRect()
+    return { ou, vu, x: r.left + ((q.x + 1) / 2) * r.width, y: r.top + ((1 - q.y) / 2) * r.height, dedans: Math.abs(q.x) < 1 && Math.abs(q.y) < 1 && q.z < 1 }
+  }),
   lettre: (l: string) => { const b = document.querySelector<HTMLElement>(`#sacoche [data-lettre="${l}"]`); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } },
   plume: () => { const p = plume.racine.position.clone().setY(0.3).project(R.camera); return { x: p.x, y: p.y } },
   plumeSol: () => ({ x: plume.racine.position.x, y: plume.racine.position.y, z: plume.racine.position.z }),

@@ -50,6 +50,18 @@
    "lacet": -1.5708
   },
   {
+   "id": "lettre",
+   "objet": "lettre",
+   "note": "La lettre du rebord de la boulangerie (la recette de Rosalie), vue de la place : la même que dans scene/boulangerie.json (rebord de la fenêtre de la cuisine, en [0,1 ; 0] de l'appui), ramenée dans le repère de la façade ; agrandie comme là-bas. Cachée quand on l'a trouvée (LETTRES_VUES).",
+   "en": [
+    6.23,
+    -3.21
+   ],
+   "y": 0.78,
+   "lacet": -1.5708,
+   "echelle": 2.7
+  },
+  {
    "objet": "place_maison",
    "en": [
     -6.7,
@@ -174,8 +186,9 @@
   },
   {
    "objet": "quai_reverbere",
+   "note": "Décalé de 4,3 à 3,7 (22/12) : il cachait la lettre du rebord de la boulangerie, vue de la place.",
    "en": [
-    4.3,
+    3.7,
     1.0
    ],
    "echelle": 1.4
