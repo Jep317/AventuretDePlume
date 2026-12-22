@@ -30,3 +30,27 @@ export const BRASERO = {
 }
 /** Ce qui est peint (lu par l'enfant ; dit tout haut seulement s'il demande à lire ensemble) : court, ou plus long. */
 export const PEINT = { court: 'Prends la pierre rose.', long: 'Prends la pierre rose, mais laisse la rouge et la bleue.' }
+
+const CAPITAINE = 'capitaine'
+/** Boulon : la vieille machine du bout du quai et l'atelier du phare. */
+export const MACHINE = {
+  // Tout le monde.
+  vu: d('plume', 'Tiens, une drôle de machine ! Toutes ses lampes sont éteintes.', 'curiosite'),
+  attend: d(CAPITAINE, 'Elle dort depuis longtemps. Il lui faudrait un petit robot pour la réveiller… Un jour, peut-être.', 'tendresse'),
+  // Boulon.
+  demande: d(CAPITAINE, 'Elle dort depuis longtemps. Il lui faudrait un petit robot… comme toi ! Tu veux te brancher ?', 'malice'),
+  relance: d('plume', 'Je me branche à la machine ? Ou je reste sur le quai ?', 'curiosite'),
+  pret: d('plume', 'Bip ! Je me branche… Oh, ça chatouille !', 'joie'),
+  ouverte: d('plume', 'Elle se réveille ! Et là, une trappe s’ouvre !', 'surprise', 2),
+  va: d(CAPITAINE, 'L’atelier du vieux phare ! Je croyais la trappe rouillée. Va voir, petit !', 'surprise'),
+  oh: d('plume', 'Oh ! C’est ici qu’on réparait le phare !', 'surprise', 2),
+  mots: d('plume', 'Il y a un message sur le tableau noir. Je le lis.', 'curiosite'),
+  consigne: d('plume', 'Voilà trois objets. Je touche celui que le tableau demande.', 'curiosite'),
+  relis: d('plume', 'Bzzt… Non, pas celui-là. Je relis bien le tableau.', 'curiosite'),
+  relanceObjets: d('plume', 'Je relis le tableau, puis je touche un objet.', 'curiosite'),
+  trouve: d('plume', 'Bip, bip ! C’est elle ! Et la lampe du phare se rallume !', 'joie', 2),
+  fin: d(CAPITAINE, 'La petite roue du phare ! Garde-la bien, petit. Tu l’as méritée.', 'joie'),
+  encore: d('plume', 'Bip ! Elle tourne toujours, ma machine !', 'joie'),
+}
+/** Écrit à la craie dans l'atelier (lu par l'enfant). */
+export const TABLEAU_NOIR = { court: 'Prends la petite roue.', long: 'Prends la petite roue, mais laisse la grande roue et la petite clé.' }

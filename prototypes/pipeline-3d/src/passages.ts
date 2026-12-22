@@ -29,6 +29,13 @@ export const PASSAGES: Record<string, Passage> = {
       dessin: '<ellipse cx="32" cy="52" rx="22" ry="5" fill="#000" opacity=".15"/><path d="M10 40 18 20 34 11 50 20 56 38 46 51 20 52z" fill="#EE8FB4"/><path d="M18 20 34 11 50 20 33 27z" fill="#F9C3D7"/><path d="M33 27 50 20 56 38 46 51z" fill="#D96C98"/>',
     },
   },
+  boulon: {
+    id: 'machine',
+    souvenir: {
+      titre: 'La petite roue', page: 'port', ou: 'Branche-toi à la vieille machine, au bout du quai.',
+      dessin: `<ellipse cx="32" cy="56" rx="20" ry="4" fill="#000" opacity=".15"/>${[0, 45, 90, 135].map((a) => `<rect x="26" y="7" width="12" height="46" rx="3" fill="#C79A45" transform="rotate(${a} 32 30)"/>`).join('')}<circle cx="32" cy="30" r="18" fill="#E0B75E"/><circle cx="32" cy="30" r="12.5" fill="#C79A45"/><circle cx="32" cy="30" r="5.5" fill="#6B4A1E"/><path d="M19 24a15 15 0 0 1 9-8" fill="none" stroke="#FFF1C9" stroke-width="3" stroke-linecap="round"/>`,
+    },
+  },
 }
 /** Le passage de celui qui joue (null : aucun, ou pas encore fait). */
 export const monPassage = (): Passage | null => PASSAGES[HEROS] ?? null
