@@ -3840,3 +3840,4 @@ ou vraie bouche, sept émotions, « Il parle », « De près », « Avec le corp
 - Une retouche de joue ne doit pas bouger l'œil ni les paupières, sinon du blanc sort sous la paupière du bas : atelier.py met ces retouches à zéro sur les coques.
 - Paupière : `enrobe` (angle dont elle entoure l'œil) et `recule` (où se range la paupière fâchée) évitent les éclats blancs près du nez.
 - Garder des dents du bas même cachées (`bas=0.004`) : sans elles, la peau se déchire aux coins de la bouche de Rosalie.
+- 22/12, 19 h 30 : ces six visages sont ceux du jeu (`decrire()` les fabrique sous les vrais noms ; `essai=True` garde les modèles `<id>vrai`). Changer un visage demande aussi de refaire son portrait du plan de la nuit : `PAGE=portraits npx vite build`, puis `node outils/portraits.cjs <noms>`.
