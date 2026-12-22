@@ -2,10 +2,22 @@
 // on en choisit une, puis on touche dans l'image à qui la donner (la tournée : les boîtes de la rue) ou où elle va
 // (la rive est : le bras du poteau). Ce qui est écrit sur l'enveloppe (un nom, une adresse) vient des fiches, en
 // lettres attachées ; sans écrit, un ✉️. Née dans la tournée (lot J), commune au deuxième usage (la rive est, lot JR).
-// La page garde la lettre choisie et ce qui se touche ; ici, seulement les boutons.
+// La page garde la lettre choisie et ce qui se touche ; ici, les boutons et leur forme (sacoche.css, la même partout).
+// La largeur prise à l'écran est donnée au reste de la page (--sacoche, 0 si elle est cachée) : la flèche de la rue et la
+// bulle s'écartent d'elle, quels que soient le nombre et la longueur des lettres.
+import './sacoche.css'
+
+const suivies = new WeakSet<HTMLElement>()
+function suivre(el: HTMLElement): void {
+  if (suivies.has(el)) return
+  suivies.add(el)
+  // 16 px de plus : l'enveloppe choisie sort de 8 px, et il reste un peu d'air.
+  new ResizeObserver(() => document.documentElement.style.setProperty('--sacoche', el.offsetWidth ? `${el.offsetWidth + 16}px` : '0px')).observe(el)
+}
 
 /** Remplit `el` (caché s'il n'y a rien) ; `choisir(l)` est appelé au toucher d'une enveloppe. */
 export function remplirSacoche(el: HTMLElement, lettres: string[], choisie: string | null, ecrit: (l: string) => string | undefined, choisir: (l: string) => void): void {
+  suivre(el)
   el.hidden = !lettres.length
   el.replaceChildren(...lettres.map((l) => {
     const b = document.createElement('button')

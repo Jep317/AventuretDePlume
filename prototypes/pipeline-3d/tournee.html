@@ -42,14 +42,10 @@
     <style>
       @media (max-height: 500px) { #quoi { display: none; } }
       #quoi { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      /* La sacoche : les lettres à donner, en haut à droite ; on en choisit une, puis on touche à qui la donner. */
-      #sacoche { position: fixed; right: max(12px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 8px; z-index: 4; }
-      #sacoche .enveloppe { min-width: 92px; height: 54px; padding: 4px 12px; border-radius: 6px; background: #fbf5e6; border: 2px solid #d9cbaa; box-shadow: 0 2px 6px rgba(80, 50, 20, 0.18); font-size: 22px; color: #2b3a8c; cursor: pointer; }
-      #sacoche .enveloppe.choisie { border-color: #e0a526; background: #fff1c4; transform: translateY(-6px); box-shadow: 0 6px 14px rgba(200, 140, 20, 0.35); }
-      /* Longer la rue de près (lire les boîtes) : deux flèches au milieu des bords de l'image. */
+      /* Longer la rue de près (lire les boîtes) : deux flèches au milieu des bords ; celle de droite se range à gauche de la sacoche. */
       .longer { position: fixed; top: 50%; transform: translateY(-50%); width: 56px; height: 56px; border-radius: 28px; border: 0; background: rgba(255, 250, 240, 0.85); box-shadow: 0 2px 8px rgba(40, 25, 10, 0.25); font-size: 24px; z-index: 4; }
       #longer-g { left: max(12px, env(safe-area-inset-left)); }
-      #longer-d { right: max(12px, env(safe-area-inset-right)); }
+      #longer-d { right: calc(max(12px, env(safe-area-inset-right)) + var(--sacoche, 0px)); }
       #texte-lettre { font-size: 24px; line-height: 1.5; margin: 4px 0; }
       #mot-btn.attend { animation: tapote 1.2s ease-in-out infinite; background: #fff1c4; }
       /* La boîte lue de près : en haut au milieu (la sacoche est en haut à droite) ; le nom reste écrit en grand. */
@@ -59,7 +55,7 @@
       #lecture-pres .boutons button { font-size: 20px; padding: 10px 16px; border-radius: 8px; border: 2px solid #d9cbaa; background: #fffaf0; cursor: pointer; }
       #lecture-pres .vert { background: #5c9a4a !important; border-color: #4b8239 !important; color: #fff; font-weight: bold; }
       @media (max-height: 500px) { #lecture-pres { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; padding: 6px 12px; background: #f6efdc !important; border: 1px solid #d8c9a6 !important; } #lecture-pres #ecrit { display: block; font-size: 26px; } #lecture-pres .boutons button { font-size: 17px; padding: 6px 12px; } }
-      @media (max-height: 500px) { #sacoche { gap: 5px; } #sacoche .enveloppe { height: 44px; font-size: 18px; min-width: 76px; } #texte-lettre { font-size: 19px; } }
+      @media (max-height: 500px) { #texte-lettre { font-size: 19px; } }
       /* Un téléphone debout : la place est un carrefour trop large pour tout montrer ; on demande de le tourner. */
       #tourner { display: none; position: fixed; inset: 0; z-index: 20; background: rgba(40, 28, 16, 0.82); color: #fff; font-size: 64px; align-items: center; justify-content: center; }
       @media (orientation: portrait) and (max-width: 600px) { #tourner { display: flex; } }

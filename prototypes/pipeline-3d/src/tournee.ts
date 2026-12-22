@@ -1131,7 +1131,7 @@ $('#longer-g').onclick = () => glisser(-1)
 $('#longer-d').onclick = () => glisser(1)
 boutonLarge.onclick = () => { if (pret) montrerTout() }
 
-// ─── La sacoche (en bas) : les lettres à donner ; on en choisit une, puis on touche à qui la donner ───────────
+// ─── La sacoche (en haut à droite) : les lettres à donner ; on en choisit une, puis on touche à qui la donner ───────────
 function sacoche(): void {
   // Le nom sur l'enveloppe, en lettres attachées (les fiches ne l'écrivent que pour les lettres de la rue).
   remplirSacoche($('#sacoche'), etat.sacoche.filter((o) => o.startsWith('lettre')), choisie, (l) => textToShow(H, etat, 'nom-sur-enveloppe', VERSION, l)?.texte, (l) => {
