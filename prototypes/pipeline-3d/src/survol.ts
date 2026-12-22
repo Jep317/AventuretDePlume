@@ -5,6 +5,7 @@
 // raccorde pas est calculé par survol-raccords.ts, montré et non masqué : rouge où le jeu le montre, vert où il est.
 // Construire : PAGE=survol npx vite build. Objets refaits à l'atelier : npx tsx outils/miniatures.ts decors.
 import {
+  PlaneGeometry,
   CatmullRomCurve3, Color, Fog, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, MOUSE, Object3D, Quaternion, SphereGeometry, TOUCH, TubeGeometry, Vector3,
 } from 'three'
 import { orienter } from './decor'
@@ -14,6 +15,7 @@ import { centre, hauteur, hauteurVraie, largeur, niveau } from './ile-relief'
 import { octets, rendu } from './rendu'
 import { DECORS, montreEnVrai, parId, surIle, type DecorPose, type EntreeDecor, type P2 } from './survol-lieux'
 import { entrees, memesObjets, sortiesVues, vent, vus } from './survol-raccords'
+import { bouge, GARE_ESSAI, PAVE, PLACE_DE_LA_GARE } from './survol-essais'
 import './survol.css'
 import MINIATURES from '../modele/ile/miniatures.glb?inline'
 import OBJETS from '../modele/ile/decors.glb?inline'
@@ -37,11 +39,14 @@ R.orbit.listenToKeyEvents(window as unknown as HTMLElement)
 // ─── Les décors, avant l'île : leurs sols plats entrent dans le relief, et rien n'y pousse ───────────────────────
 const presents = DECORS.filter((d) => entrees(d.fichiers).length)
 for (const d of presents) if (d.plat) { const [x, z] = surIle(d, d.plat.en); REPLATS.push([x, z, d.plat.r, d.plat.h ?? hauteurVraie(x, z)]) }
-interface Posee { d: DecorPose; e: EntreeDecor; en: P2 }
+interface Posee { d: DecorPose; e: EntreeDecor; en: P2; lacet: number; k: number }
 const posees: Posee[] = presents.flatMap((d) => entrees(d.fichiers)
   .filter((e) => montreEnVrai(e) && !d.sauf?.(e) && (!e.etats || (d.etat !== undefined && e.etats.includes(d.etat))))
-  .map((e) => ({ d, e, en: surIle(d, e.en ?? [0, 0]) })))
-const surDecor = (x: number, z: number) => posees.some((p) => !p.e.sur && Math.abs(p.en[0] - x) < 2.4 && Math.abs(p.en[1] - z) < 2.4)
+  .map((e) => ({ d, e, en: surIle(d, e.en ?? [0, 0]), lacet: (e.lacet ?? 0) + d.lacet, k: e.echelle ?? 1 })))
+/** Les mêmes, avec l'essai d'aménagement (src/survol-essais.ts). */
+const poseesEssai: Posee[] = posees.flatMap((p) => { const b = bouge(p.d.id, p.e); return b === undefined ? [p] : b ? [{ ...p, en: b.en, lacet: b.lacet ?? p.lacet }] : [] })
+{ const [x, z] = surIle(parId('rue'), parId('rue').plat!.en); REPLATS.push([PLACE_DE_LA_GARE[0], PLACE_DE_LA_GARE[1], 9, hauteurVraie(x, z)]) }
+const surDecor = (x: number, z: number) => [...posees, ...poseesEssai].some((p) => !p.e.sur && Math.abs(p.en[0] - x) < 2.4 && Math.abs(p.en[1] - z) < 2.4)
   || presents.some((d) => { if (!d.plat) return false; const [a, b] = surIle(d, d.plat.en); return Math.hypot(a - x, b - z) < d.plat.r })
 
 const ile = await monterIle(await octets(MINIATURES), surDecor)
@@ -61,30 +66,38 @@ function pied({ d, e, en: [x, z] }: Posee): number {
   if (d.id === 'hutte') return Math.abs(x - centre(z)) < largeur(z) / 2 ? niveau(z) + 0.5 + y : sol       // sur l'eau, ou sur la rive (dont le relief n'est pas le même)
   return sol + y
 }
-const vrais = new Group()
-{
+const matiere = new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9 })
+function batir(posees: Posee[]): Group {
+  const vrais = new Group()
   const parObjet = new Map<string, Matrix4[]>(), places = new Map<string, Matrix4>()
   for (const p of posees) {
     const g = formes.get(p.e.objet)
     if (!g) continue
-    const M = new Matrix4(), k = p.e.echelle ?? 1
+    const M = new Matrix4(), k = p.k
     if (p.e.sur) {
       const porteur = places.get(`${p.d.id}/${p.e.sur}`), oPorteur = posees.find((q) => q.d === p.d && q.e.id === p.e.sur)?.e.objet
       const a = (formes.get(oPorteur ?? '')?.userData.accroches as { nom: string; centre: [number, number, number]; normale: [number, number, number]; haut: [number, number, number] }[] | undefined)?.find((x) => x.nom === p.e.accroche)
       if (!porteur || !a) continue
       M.compose(new Vector3(...a.centre), orienter(new Quaternion(), a as Parameters<typeof orienter>[1]), new Vector3(k, k, k)).premultiply(porteur)
-    } else M.compose(new Vector3(p.en[0], pied(p), p.en[1]), new Quaternion().setFromAxisAngle(Y, (p.e.lacet ?? 0) + p.d.lacet), new Vector3(k, k, k))
+    } else M.compose(new Vector3(p.en[0], pied(p), p.en[1]), new Quaternion().setFromAxisAngle(Y, p.lacet), new Vector3(k, k, k))
     if (p.e.id) places.set(`${p.d.id}/${p.e.id}`, M)
     parObjet.set(p.e.objet, [...(parObjet.get(p.e.objet) ?? []), M])
   }
-  const matiere = new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9 })
   for (const [nom, liste] of parObjet) {
     const m = new InstancedMesh(formes.get(nom)!, matiere, liste.length)
     liste.forEach((M, i) => m.setMatrixAt(i, M))
     vrais.add(m)
   }
+  return vrais
 }
-ile.groupe.add(vrais)
+const vrais = batir(posees), essai = batir(poseesEssai)
+{ // le pavé de la place à l'essai, qui suit le sol
+  const [x0, x1, z0, z1] = PAVE, g = new PlaneGeometry(x1 - x0, z1 - z0, 26, 18).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0, (z0 + z1) / 2), p = g.attributes.position
+  for (let i = 0; i < p.count; i++) p.setY(i, hauteur(p.getX(i), p.getZ(i)) + 0.14)
+  g.computeVertexNormals()
+  essai.add(new Mesh(g, new MeshStandardMaterial({ color: '#CDB792', flatShading: true, roughness: 0.95 })))
+}
+ile.groupe.add(vrais, essai)
 /** Les bâtiments du plan que les vrais décors remplacent (le reste, prévu pour plus tard, se voit toujours). */
 const nomsPoses = new Set(posees.map((p) => p.e.objet)), rue = parId('rue')
 const remplaces: Object3D[] = []
@@ -171,6 +184,7 @@ const noms: Nom[] = Object.entries(LIEUX).map(([id, l]) => {
 // Un décor du jeu que le plan de l'île ne connaît pas encore : son nom quand même.
 const connus = new Set(Object.values(DANS_DECOR).map(([d]) => d))
 for (const d of DECORS) if (!connus.has(d.id)) noms.push(nom(d.nom, d.en, d.en, d.id, !!d.attendu, 2))
+const nomGare = noms.find((n) => n.b.textContent === LIEUX.gare.nom)
 noms.sort((a, b) => a.rang - b.rang)
 const reperes = { montre: document.createElement('div'), vrai: document.createElement('div') }
 for (const [k, e] of Object.entries(reperes)) { e.className = `repere ${k}`; e.hidden = true; zoneNoms.append(e) }
@@ -194,7 +208,7 @@ function ecrireNoms(): void {
     poserMot(e, p)
   }
   if (choisi) { tenter(reperes.montre, ecran(choisi.montre, 2.2), true); tenter(reperes.vrai, ecran(choisi.vrai, 2.2)) }
-  for (const n of noms) tenter(n.b, montrerNoms ? ecran(mode === 'plan' ? n.plan : n.vrai, 4) : null)
+  for (const n of noms) tenter(n.b, montrerNoms ? ecran(mode === 'plan' ? n.plan : mode === 'essai' && n === nomGare ? GARE_ESSAI : n.vrai, 4) : null)
 }
 
 // ─── Voler ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -217,14 +231,19 @@ const loinTout = () => Math.max(400, 470 / Math.min(1.4, innerWidth / innerHeigh
 const TOUT: P2 = [4, -50]
 
 // ─── Les boutons et le panneau ───────────────────────────────────────────────────────────────────────────────────
-let mode: 'decors' | 'plan' = 'decors', montrerNoms = true, choisi: Ecart | null = null
+let mode: 'decors' | 'plan' | 'essai' = 'decors', montrerNoms = true, choisi: Ecart | null = null
 function changerMode(v: typeof mode): void {
   mode = v
   vrais.visible = v === 'decors'
+  essai.visible = v === 'essai'
   for (const o of remplaces) o.visible = v === 'plan'
   $$('[data-mode]').forEach((b) => b.classList.toggle('actif', b.dataset.mode === v))
 }
-$$('[data-mode]').forEach((b) => (b.onclick = () => changerMode(b.dataset.mode as typeof mode)))
+$$('[data-mode]').forEach((b) => (b.onclick = () => {
+  montrerEcart(null)
+  changerMode(b.dataset.mode as typeof mode)
+  if (mode === 'essai') voler(PLACE_DE_LA_GARE, innerWidth <= 600 ? 62 : 38, 0.7, 0)
+}))
 $$('[data-vue]').forEach((b) => (b.onclick = () => voler(TOUT, loinTout(), b.dataset.vue === 'haut' ? 0 : 0.85, 0)))
 $$('[data-tour]').forEach((b) => (b.onclick = () => {
   const o = R.camera.position.clone().sub(R.orbit.target).applyAxisAngle(Y, (Number(b.dataset.tour) * Math.PI) / 4)
