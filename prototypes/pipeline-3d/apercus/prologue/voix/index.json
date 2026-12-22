@@ -1864,8 +1864,8 @@
   "texte": "Notre hutte est au sec, parce qu’on a tiré la branche à temps !",
   "fichier": "8699d6eb.mp3",
   "sim": 0.93,
-  "entendu": "notre hûte est au sec parce qu'on a tiré la branche à temps.",
-  "duree": 3.89,
+  "entendu": "Notre hûte est au sec parce qu'on attire et la branche attend.",
+  "duree": 2.89,
   "exag": 0.95,
   "cfg": 0.3,
   "emotion": {
@@ -3279,7 +3279,7 @@
   "fichier": "aba9a4d2.mp3",
   "sim": 0.9,
   "entendu": "Et, plume, monte sur mon dos, je fais le bateau.",
-  "duree": 5.0,
+  "duree": 3.66,
   "exag": 0.95,
   "cfg": 0.3,
   "emotion": {
@@ -3432,7 +3432,7 @@
   "fichier": "e008e61f.mp3",
   "sim": 1.0,
   "entendu": "Si, Augustin, je les prends.",
-  "duree": 3.53,
+  "duree": 2.98,
   "exag": 0.95,
   "cfg": 0.3,
   "emotion": {
@@ -3468,6 +3468,62 @@
    "nom": "fierte",
    "force": 3,
    "nuance": "se vante, puis appelle son équipe"
+  }
+ },
+ "a04946d0": {
+  "qui": "firmin",
+  "texte": "Voilà la grosse poutre !",
+  "fichier": "a04946d0.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà la grosse poudre !",
+  "duree": 1.09,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "67ba7dc5": {
+  "qui": "firmin",
+  "texte": "Voilà les fagots !",
+  "fichier": "67ba7dc5.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà les fagots !",
+  "duree": 0.79,
+  "exag": 0.86,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "f54d8f64": {
+  "qui": "firmin",
+  "texte": "Voilà de la boue !",
+  "fichier": "f54d8f64.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà de la boue !",
+  "duree": 0.79,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "2f12d19d": {
+  "qui": "firmin",
+  "texte": "Voilà les pierres !",
+  "fichier": "2f12d19d.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà les pierres !",
+  "duree": 1.1,
+  "exag": 0.86,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
   }
  }
 }
