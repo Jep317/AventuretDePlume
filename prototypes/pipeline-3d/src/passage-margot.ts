@@ -41,6 +41,20 @@ export class PassageMargot {
     this.vol.poser()
     this.b.racine.visible = false
   }
+  /**
+   * Elle passe au-dessus d'un lieu dehors (l'indice du quai) : elle arrive de la droite, plane au-dessus de `pres`
+   * le temps de `parler`, et repart vers la gauche. Coordonnées du lieu où l'on est.
+   */
+  async survoler(pres: Vector3, parler: () => Promise<void>): Promise<void> {
+    const de = pres.clone().add(v(3.6, 1.9, 0.4)), au = pres.clone().add(v(0.5, 1.25, 0.5)), vers = pres.clone().add(v(-4.2, 2.1, -0.8))
+    this.b.racine.visible = true
+    this.b.racine.position.copy(de)
+    await this.vol.vers([de, au], 1.6)
+    await parler()
+    await this.vol.vers([au, vers], 1.8)
+    this.vol.poser()
+    this.b.racine.visible = false
+  }
   /** Une partie neuve : elle n'est plus là. */
   effacer(): void { this.vol.poser(); this.chute = null; this.b.racine.visible = false }
   image(dt: number, t: number, regard: Vector3, bouche: number): void {
