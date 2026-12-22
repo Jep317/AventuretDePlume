@@ -7,7 +7,7 @@ import { bruit, doux } from './relief'
 import { CHEMINS, COLLINES, COTE, PAVES, PHARE, PONT_Y, REPLATS, RUISSEAUX, VOIE, type P2 } from './ile-plan'
 import { centre, largeur as largeurVraie, montagnes, niveau as niveauVrai, SOURCE_Z, SOMMET } from './riviere-relief'
 
-export const ZONE = { x0: -156, x1: 166, z0: -190, z1: 84, pas: 1.5 }
+export const ZONE = { x0: -156, x1: 166, z0: -190, z1: 120, pas: 1.5 }
 
 // ─── La côte : la ligne du plan, arrondie et un peu dentelée ─────────────────────────────────────
 export const LITTORAL: P2[] = (() => {
