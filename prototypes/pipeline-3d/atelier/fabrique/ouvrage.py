@@ -322,6 +322,14 @@ class Personnage(Ouvrage):
         self.info['visage']['bouche'] = dict(levre=L(levre), largeur=largeur)
         return self.bouche_
 
+    def teinter(self, nom, autre):
+        """Une autre couleur du même personnage : `autre` est décrit avec les mêmes formes et d'autres couleurs. Sort en une
+        image de plus pour la même peau (tenues). Une vraie bouche remplace les formes du visage : elle porte leurs couleurs."""
+        t = {f.nom: f.color for f in autre.parts()} | {c['nom']: c['paint'] for c in autre.coques}
+        if getattr(autre, 'bouche_', None) is not None:
+            t['bouche'] = autre.bouche_.color
+        self.tenues[nom] = t
+
     def sourcils(self, haut=0.02, penche=0.42):
         """Dit au jeu comment bougent les sourcils (os browL / browR déjà posés)."""
         self.info['visage']['sourcils'] = dict(os=['browL', 'browR'], haut=haut, penche=penche,

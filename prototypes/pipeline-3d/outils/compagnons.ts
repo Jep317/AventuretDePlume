@@ -1,15 +1,15 @@
 // Range les compagnons du jeu (Plume et les sept mascottes) dans public/trois/, prêts pour le jeu des exercices :
 // le modèle allégé (outils/alleger.ts), une image par couleur (WebP), la fiche. Les noms sont ceux de la
 // sauvegarde du jeu (src/data/companions.ts) : owl.glb, owl.turquoise.webp, owl.json.
-//   npx tsx outils/compagnons.ts [pistache boulon …]
+//   npx tsx outils/compagnons.ts [pistache_jeu boulon_jeu …]
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import sharp from 'sharp'
 import { alleger } from './alleger'
 
 /** modèle -> [compagnon du jeu, nom de sa couleur d'origine] */
 const QUI: Record<string, [string, string]> = {
-  plume_jeu: ['owl', 'turquoise'], pistache: ['dragon', 'vert'], boulon: ['robot', 'gris'], gribouille: ['dino', 'violet'],
-  roussette: ['fox', 'roux'], rubis: ['robin', 'brun'], caramel: ['rabbit', 'caramel'], paillette: ['unicorn', 'blanc'],
+  plume_jeu: ['owl', 'turquoise'], pistache_jeu: ['dragon', 'vert'], boulon_jeu: ['robot', 'gris'], gribouille_jeu: ['dino', 'violet'],
+  roussette_jeu: ['fox', 'roux'], rubis_jeu: ['robin', 'brun'], caramel_jeu: ['rabbit', 'caramel'], paillette_jeu: ['unicorn', 'blanc'],
 }
 const SORTIE = '../../public/trois'
 mkdirSync(SORTIE, { recursive: true })
