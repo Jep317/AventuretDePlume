@@ -2884,3 +2884,15 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Leçon, mesurer avant d'alléger* : la page du pont mettait 4 à 6 min à charger sous robot. Ce n'était pas ses 26 Mo mais une recherche du moteur (`search`) qui épuisait 50 000 parties à chaque ouverture pour ne rien trouver, avant une seconde qui répond en 22 ms. Retirée (aussi dans les grottes) : 274 s → 30 s. Une `search` appelée dans une page doit toujours aboutir ; sinon la remplacer par une suite de gestes écrite.
 - *Un seul ordre pour le toucher* (`tournee.ts`) : la bête elle-même, puis ce qui est utile, puis une farce, puis la zone large de la bête. Une farce rend la main (`ouFarce` → null) dès que la navigation prend le doigt.
 - *Relances* : une seule façon (`relance.ts`), le grenier y est passé.
+
+### Traverser sur le dos de Firmin (22/12, demande de Jérémie : « ça doit être joli aussi à faire »)
+- `src/dos-firmin.ts` (propre à la rive du pont) : le trajet (un arc en aval du pont, dans les deux sens), le plongeon pour
+  rire, la caméra qui suit, et l'eau (sillage, ronds, gerbe, bulles, reflets, arc-en-ciel, nénuphar sur la tête). La page
+  (`pont.ts`, « Traverser sur le dos de Firmin ») dit quand et fait parler (`PAROLES_FIRMIN`, histoire/pont.ts, proposées).
+- Seulement si `voisins.reconcilies` ; au carrefour et au bout du pont, on touche Firmin ou le bouton écrit. Rien n'est jugé
+  et le moteur n'en sait rien : on revient sur l'une des deux rives, déjà ouvertes par le pont.
+- Essai direct : `pont.html#firmin` (la partie est menée par le moteur jusqu'à la réconciliation). Robot :
+  `jouer-pont.cjs --voie F` ; les autres voies vérifient que Firmin ne propose rien avant la réconciliation.
+- Leçons : un nageur est presque tout sous l'eau, il faut le lever (0,17 m) pour qu'on voie le dos où l'on s'assoit ; pour
+  suivre une course en gardant le beau fond, l'œil reste en aval et un peu devant, et ne dépasse pas les berges ; les boutons
+  écrits se rangent côte à côte (`width: max-content`), sinon ils cachent la scène sur un téléphone couché.
