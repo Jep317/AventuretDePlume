@@ -29,7 +29,7 @@ const TOUR = [
   await require('./sonde.cjs')(p, 'tournee')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
-  const url = 'file://' + path.resolve(__dirname, '../dist-tournee/tournee.html') + '#vite=' + val('--vite', '4') + '&muet'
+  const url = require('./heros.cjs').adresse('tournee', path.join(__dirname, '../dist-tournee/tournee.html')) + '#vite=' + val('--vite', '4') + '&muet'
   let n = 0
   const capture = async (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.tournee.etat())
@@ -119,6 +119,8 @@ const TOUR = [
     }
     bilan.push('place vivante : fontaine, queue du chat, moineaux qui picorent ; moineau touché → la bande s\'envole ; chat touché → toilette (pas le banc)')
   }
+
+  await require('./heros.cjs').choisir(p)
 
   await p.goto(url + '&lieu=village.poste')   // une partie neuve menée à la poste (la tournée jouable commence, elle, par la fin du tri)
   await pret()

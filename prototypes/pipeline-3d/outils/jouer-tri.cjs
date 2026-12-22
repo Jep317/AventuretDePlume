@@ -2,19 +2,17 @@
 // navigateur, attend que la page laisse toucher, et TOUCHE L'ÉCRAN là où la case est dessinée (pas
 // d'appel direct au moteur). D'abord l'entrée de Plume (plan large, R9 dit par le moteur), puis la sacoche tendue : il la touche et attend qu'elle soit portée. Pour chaque lettre : d'abord une mauvaise case (pour voir l'aide), puis
 // la bonne. Il vérifie que le moteur avance comme prévu et prend des captures.
-// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-tri.cjs [--captures dossier] [--taille 1280x720] [--erreurs N] [--vite 3] [--heros pistache]
-// `--heros` : une mascotte à la place de Plume (src/heros.ts) ; son modèle vient de apercus/prologue/mascottes (outils/mascottes.ts).
+// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-tri.cjs [--captures dossier] [--taille 1280x720] [--erreurs N] [--vite 3]
+// HEROS=pistache devant la commande : une mascotte à la place de Plume (outils/heros.cjs).
 const { chromium } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
 const { toucherLesFarces } = require('./farces-robot.cjs')
-const { servir } = require('./serveur.cjs')
 
 const args = process.argv.slice(2)
 const val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
 const dossier = val('--captures', '/tmp/tri-captures')
 const [w, h] = val('--taille', '1280x720').split('x').map(Number)
-const heros = val('--heros', '')
 const erreurs = Number(val('--erreurs', '1'))
 fs.mkdirSync(dossier, { recursive: true })
 
@@ -24,14 +22,9 @@ fs.mkdirSync(dossier, { recursive: true })
   await require('./sonde.cjs')(p, 'tri')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
-  let adresse = 'file://' + path.resolve(__dirname, '../dist-tri/tri.html')
-  if (heros) {          // le modèle de la mascotte se charge à côté de la page : il faut un serveur
-    const d = fs.mkdtempSync('/tmp/tri-heros-')
-    fs.copyFileSync(path.resolve(__dirname, '../dist-tri/tri.html'), d + '/tri.html')
-    fs.cpSync(path.resolve(__dirname, '../apercus/prologue/mascottes'), d + '/mascottes', { recursive: true })
-    adresse = servir(d).base + 'tri.html'
-  }
-  await p.goto(adresse + '#vite=' + val('--vite', '3') + '&muet' + (heros ? '&heros=' + heros : ''))
+  const { adresse, choisir } = require('./heros.cjs')          // HEROS=pistache : une mascotte joue
+  await choisir(p)
+  await p.goto(adresse('tri', path.join(__dirname, '../dist-tri/tri.html')) + '#vite=' + val('--vite', '3') + '&muet')
   // Ce que la page dit et montre, relevé en route (le prologue vivant : répliques du moteur, cible qui brille ; plus de doigt).
   await p.waitForFunction(() => window.tri && window.tri.etat, null, { timeout: 120000 })
   await p.evaluate(() => { window.__vu = { bulles: [], brille: 0 }; setInterval(() => { const e = window.tri.etat(); if (e.bulle && window.__vu.bulles.at(-1) !== e.bulle) window.__vu.bulles.push(e.bulle); window.__vu.brille = Math.max(window.__vu.brille, e.brille) }, 40) })

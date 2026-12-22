@@ -1,5 +1,5 @@
 // Une planche d'images du vestiaire en 3D : chaque objet porté, de face ou d'un autre côté, sur vestiaire.html.
-// Usage : [CHROMIUM=…] [COLS=4] [L=420] [H=440] [FACTEUR=1] node outils/planche-vestiaire.cjs <dossier des pages> <image.jpg> <cases.json>
+// Usage : [CHROMIUM=…] [COLS=4] [L=420] [H=440] [FACTEUR=1] [HEROS=pistache] node outils/planche-vestiaire.cjs <dossier des pages> <image.jpg> <cases.json>
 //   cases : [{ "titre": "…", "tenue": ["beanie:rouge"], "vue": "face" | "dos" | "cote" | "tete" | "pieds" | "trois", "mouvement": "joie", "u": 0.5 }]
 const { chromium } = require('playwright')
 const http = require('http'), fs = require('fs'), path = require('path')
@@ -20,7 +20,7 @@ const TYPES = { '.html': 'text/html', '.json': 'application/json', '.webp': 'ima
   const p = await nav.newPage({ viewport: { width: L, height: H }, deviceScaleFactor: F })
   p.on('pageerror', (e) => console.log('ERR', e.message))
   p.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/GPU stall|WebGL/.test(m.text()) && console.log('console', m.text()))
-  await p.goto(`http://localhost:${srv.address().port}/vestiaire.html#qualite=max`)
+  await p.goto(`http://localhost:${srv.address().port}/vestiaire.html#qualite=max&heros=${process.env.HEROS || 'plume'}`)
   await p.waitForFunction(() => window.essai, null, { timeout: 90000 })
   await p.addStyleTag({ content: '#rayon,#bas{display:none!important}' })
   const images = []

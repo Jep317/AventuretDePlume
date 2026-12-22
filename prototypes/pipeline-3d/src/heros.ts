@@ -3,7 +3,8 @@
 // continuent de dire 'plume'. Seul le modèle change, ici, quand le tableau le charge (src/tableau.ts) et l'habille
 // (src/rendu.ts). C'est possible parce que les mascottes ont le gabarit de Plume (atelier/personnages/mascotte.py).
 // Le choix se lit dans l'adresse (`#heros=pistache`), celle de la page ou d'une page qui l'enchaîne (jouer, montagne,
-// nuit : des cadres dans des cadres). Les modèles des mascottes ne sont pas dans les pages : `mascottes/`, à côté
+// nuit : des cadres dans des cadres) ; sinon c'est le compagnon choisi au vestiaire du jeu (sa sauvegarde, `plume.save`,
+// lue sans jamais y écrire). `#heros=plume` force Plume. Les modèles des mascottes ne sont pas dans les pages : `mascottes/`, à côté
 // d'elles (outils/mascottes.ts), et seule celle qui joue est chargée.
 import type { Ressources } from './tableau'
 
@@ -11,6 +12,20 @@ export const ROLE = 'plume'
 /** Modèle 3D → nom dit et écrit. */
 export const MASCOTTES: Record<string, string> = {
   pistache: 'Pistache', boulon: 'Boulon', gribouille: 'Gribouille', roussette: 'Roussette', rubis: 'Rubis', caramel: 'Caramel', paillette: 'Paillette',
+}
+
+/** Modèle 3D → identifiant du compagnon dans le jeu (src/data/companions.ts). */
+export const COMPAGNONS: Record<string, string> = {
+  plume: 'owl', pistache: 'dragon', boulon: 'robot', gribouille: 'dino', roussette: 'fox', rubis: 'robin', caramel: 'rabbit', paillette: 'unicorn',
+}
+/** La sauvegarde du jeu, en lecture ; {} si elle manque ou ne se lit pas. */
+export function sauvegardeDuJeu(): { companion?: string; equipped?: unknown; outfits?: Record<string, unknown> } {
+  try { return JSON.parse(localStorage.getItem('plume.save') ?? '{}') ?? {} } catch { return {} }
+}
+/** Le compagnon choisi au vestiaire du jeu. */
+function duVestiaire(): string {
+  const c = sauvegardeDuJeu().companion
+  return Object.keys(COMPAGNONS).find((m) => COMPAGNONS[m] === c) ?? ROLE
 }
 
 function choisi(): string {
@@ -22,9 +37,9 @@ function choisi(): string {
     for (let w: Window = window; ; w = w.parent) {
       const h = new URLSearchParams(w.location.hash.slice(1)).get('heros')
       if (h) return h in MASCOTTES ? h : ROLE
-      if (w === w.parent) return ROLE
+      if (w === w.parent) return duVestiaire()
     }
-  } catch { return ROLE }                                  // la page du dessus est d'un autre site
+  } catch { return duVestiaire() }                          // la page du dessus est d'un autre site
 }
 export const HEROS = choisi()
 export const NOM_HEROS = MASCOTTES[HEROS] ?? 'Plume'

@@ -31,7 +31,6 @@ import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, plac
 import { farcesOuvertes, lireFarces, monterFarces, UTILES } from './farces'
 import { DonnerGlisser, T as TEMPS } from './donner'
 import { plaque } from './etiquette'
-import { NOM_HEROS, ROLE } from './heros'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
 import { Personnage, Piece, type FichePiece } from './personnage'
@@ -62,8 +61,7 @@ addEventListener('unhandledrejection', (e) => signaler(String((e.reason as Error
 const params = new URLSearchParams(location.hash.slice(1))
 const VITE = params.has('vite') ? Number(params.get('vite')) || 8 : 1
 const ix = indexOf(H)
-const nomDe = (id: string) => (id === ROLE ? NOM_HEROS : ix.personnages.get(id)?.nom ?? id)
-$('#nom-heros').textContent = NOM_HEROS
+const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? id
 
 // ─── Les écritures (celles de l'écran d'essai : imprimerie Andika, attachée Playwrite France Traditionnelle) ───
 for (const [nom, url] of [['Andika', andika], ['Playwrite FR Trad', attachee]]) {

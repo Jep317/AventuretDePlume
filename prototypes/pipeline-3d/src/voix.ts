@@ -6,10 +6,18 @@
 //   - la dernière CONSIGNE (ce que l'enfant doit faire) se réentend au bouton haut-parleur ;
 //   - muette (#muet, robot) ou sans synthèse : la promesse est tenue après la durée estimée de la phrase.
 // Le temps est celui de la page (son horloge, accélérée par #vite) : la page appelle `image(dt)` à chaque image.
-// La règle du moteur (un texte à lire n'est jamais lu par la voix, sauf « lire ensemble ») est donnée par la page.
+// La mascotte qui joue à la place de Plume : la phrase dite est la sienne (src/heros-textes.ts), sa voix est celle de Plume
+// plus aiguë ou plus grave (VOIX_HEROS). La règle du moteur (un texte à lire n'est jamais lu par la voix, sauf « lire ensemble ») est donnée par la page.
 // VOIX ENREGISTRÉES (21/12) : chaque réplique connue a son fichier son (voix/<clé>.mp3, une voix et une émotion par
 // personnage, fabriquées à l'avance : outils/voix/) ; `voix/index.json` dit lesquelles existent. Une réplique sans
 // fichier, un fichier qui ne se joue pas, ou « lire ensemble » : la synthèse du navigateur, comme avant.
+
+import { HEROS, ROLE } from './heros'
+import { pourHeros } from './heros-textes'
+
+/** La hauteur de la voix de chaque mascotte : l'enregistrement de Plume joué plus vite (aigu) ou plus lentement (grave). */
+const VOIX_HEROS: Record<string, number> = { pistache: 0.93, boulon: 0.9, gribouille: 0.85, roussette: 1.05, rubis: 1.16, caramel: 1.09, paillette: 1.02 }
+const hauteur = (qui: string): number => (qui === ROLE ? VOIX_HEROS[HEROS] ?? 1 : 1)
 
 export interface ReglageVoix { pitch: number; rate: number }
 export interface OptionsVoix {
@@ -77,6 +85,7 @@ export class Voix {
 
   /** Durée estimée d'une phrase dite (secondes) : environ 14 caractères par seconde, plus vite si le rythme l'est. */
   estimer(qui: string, texte: string, lireEnsemble = false): number {
+    texte = pourHeros(texte)
     const r = (this.o.rythme?.(qui) ?? 1) * (this.o.reglages[qui]?.rate ?? 1) * (lireEnsemble ? 0.75 : 1)
     return Math.max(1.2, texte.length / 14 / r + 0.3)
   }
@@ -133,7 +142,7 @@ export class Voix {
 
   private async direMaintenant(qui: string, texte: string, lireEnsemble: boolean, loin = false): Promise<void> {
     const g = this.generation
-    const enr = !this.o.muet && !lireEnsemble && this.o.permis(texte, lireEnsemble) ? (await chargerEnregistrees())[cleReplique(qui, texte)] : undefined
+    const enr = !this.o.muet && !lireEnsemble && this.o.permis(texte, lireEnsemble) ? (await chargerEnregistrees())[cleReplique(qui, pourHeros(texte))] : undefined
     if (g !== this.generation) return // coupée pendant le chargement
     if (enr && (await this.jouer(qui, texte, enr, loin))) return
     if (g !== this.generation) return // coupée avant que le fichier parte
@@ -147,6 +156,9 @@ export class Voix {
     son.onended = son.onerror = null
     son.src = 'voix/' + enr.fichier
     son.volume = loin ? 0.35 : 1
+    const h = hauteur(qui)
+    son.preservesPitch = h === 1
+    son.defaultPlaybackRate = son.playbackRate = h
     return new Promise<boolean>((rendre) => {
       let parti = false
       const fini = (ok: boolean) => {
@@ -161,7 +173,7 @@ export class Voix {
       son.onerror = () => fini(parti)
       this.son = son
       // Secours si la fin ne vient pas : la durée du fichier, largement.
-      this.attente = { fin: this.horloge + enr.duree * 1.5 + 2, tenir }
+      this.attente = { fin: this.horloge + enr.duree / h * 1.5 + 2, tenir }
       if ('speechSynthesis' in window) speechSynthesis.cancel()
       son.play().then(() => {
         parti = true
@@ -186,10 +198,10 @@ export class Voix {
       // Sans voix : la durée estimée. Avec voix : la fin de la voix, ou le secours (largement au-delà de l'estimation).
       this.attente = { fin: this.horloge + (synthese ? estime * 1.8 + 2 : estime), tenir: fini }
       if (!synthese) return
-      const u = new SpeechSynthesisUtterance(texte)
+      const u = new SpeechSynthesisUtterance(pourHeros(texte))
       u.lang = 'fr-FR'
       const v = this.o.reglages[qui] ?? { pitch: 1, rate: 1 }
-      u.pitch = v.pitch
+      u.pitch = v.pitch * hauteur(qui) ** 2
       u.rate = v.rate * (lireEnsemble ? 0.75 : 1)
       if (loin) u.volume = 0.35
       u.onend = u.onerror = () => { if (this.parle === parle || this.attente?.tenir === fini) fini() }

@@ -82,7 +82,10 @@ def finir(g):
         m = M[nom]
         pied, jambe = p.part('pied' + nom), p.part('jambe' + nom)
         pieds.update({'centre' + nom: pied.c, 'rayons' + nom: pied.r, 'cheville' + nom: m['an'], 'genou' + nom: m['kn'], 'jambe' + nom: [jambe.ra, jambe.rb]})
-    p.ancre('pieds', 'foot', **pieds)
+    # La place que prend la patte entière, pour les chaussures : celle de Plume, ou plus si le pied est plus grand (Caramel).
+    pied = p.part('piedL')
+    avant = pied.c[2] - M['L']['an'][2] + pied.r[2] + 0.003
+    p.ancre('pieds', 'foot', **pieds, largeur=max(0.056, pied.r[0] + 0.002), longueur=max(0.105, avant), hauteur=0.07, tige=0.128, tasse=['pied'])
     p.amplitude('head', Xl, -0.3, 0.4)
     p.amplitude('head', Yu, -0.7, 0.7)
     p.amplitude('chest', Xl, -0.1, 0.3)

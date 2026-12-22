@@ -6,29 +6,37 @@
 // Les modèles sont à côté des pages (vestiaire/<mascotte>/, outils/vestiaire.ts) : une page ne charge que ce qui est
 // porté. Un objet pas encore fait en 3D, ou un fichier absent, est laissé de côté sans bruit : l'aventure se joue sans.
 import { MeshStandardMaterial, type Texture } from 'three'
+import { COMPAGNONS, MASCOTTES, ROLE, sauvegardeDuJeu } from './heros'
 import { Piece, type FichePiece, type Personnage } from './personnage'
-
-/** L'identifiant du compagnon dans le jeu (src/data/companions.ts) pour chaque mascotte 3D. */
-const COMPAGNON: Record<string, string> = { plume: 'owl' }
 
 /** Les objets portés par cette mascotte. `#tenue=beanie:rouge,boots:jaune` les donne à la place (essais, robots) ; `#tenue=` : rien. */
 export function tenueDe(perso: string): string[] {
-  const qui = COMPAGNON[perso]
+  const qui = COMPAGNONS[perso]
   if (!qui) return []
   const essai = new URLSearchParams(location.hash.slice(1)).get('tenue')
   if (essai !== null) return essai.split(',').filter(Boolean)
-  try {
-    const s = JSON.parse(localStorage.getItem('plume.save') ?? '{}') as { companion?: string; equipped?: unknown; outfits?: Record<string, unknown> }
-    const t = (s.companion ?? 'owl') === qui ? s.equipped : s.outfits?.[qui]
-    return Array.isArray(t) ? t.filter((k): k is string => typeof k === 'string') : []
-  } catch { return [] }
+  const s = sauvegardeDuJeu()
+  const t = (s.companion ?? 'owl') === qui ? s.equipped : s.outfits?.[qui]
+  return Array.isArray(t) ? t.filter((k): k is string => typeof k === 'string') : []
 }
 
 /** Ce qui existe en 3D pour une mascotte : objet → son nom, son emplacement, ses couleurs (la première : celle de départ). */
-export type Rayon = Record<string, { nom: string; emplacement: string; couleurs: string[] }>
+export type Rayon = Record<string, { nom: string; emplacement: string; couleurs: string[]; de?: string }>
+/** Les mascottes qui ont des objets retaillés pour elles (outils/vestiaire.ts <dossier> <mascotte>). */
+const RETAILLES = new Set(['caramel'])
 const rayons = new Map<string, Promise<Rayon>>()
+/**
+ * Une mascotte se sert au rayon de Plume (même gabarit, src/heros.ts) ; ce qui ne lui va pas est retaillé pour elle dans
+ * `vestiaire/<mascotte>/` et passe devant (`de` dit d'où vient l'objet) : les chaussures de Caramel, qui a de grands pieds.
+ */
 export function rayon(perso: string): Promise<Rayon> {
-  if (!rayons.has(perso)) rayons.set(perso, fetch(`vestiaire/${perso}/index.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})) as Promise<Rayon>)
+  const lire = async (de: string): Promise<Rayon> => {
+    const r = await fetch(`vestiaire/${de}/index.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})) as Rayon
+    return Object.fromEntries(Object.entries(r).map(([id, o]) => [id, { ...o, de }]))
+  }
+  if (!rayons.has(perso)) rayons.set(perso, perso in MASCOTTES
+    ? Promise.all([lire(ROLE), RETAILLES.has(perso) ? lire(perso) : {}]).then(([p, a]) => ({ ...p, ...a }))
+    : lire(perso))
   return rayons.get(perso)!
 }
 
@@ -41,7 +49,7 @@ export async function mettreTenue(b: Personnage, cles: string[], image: (url: st
   for (const id of [...b.pieces.keys()]) if (tout[id] && !voulus.has(id)) b.retirer(id)
   await Promise.all([...voulus].map(async ([id, couleur]) => {
     try {
-      const base = `vestiaire/${perso}/${id}`
+      const base = `vestiaire/${tout[id].de}/${id}`
       const c = tout[id].couleurs.includes(couleur) ? couleur : tout[id].couleurs[0]
       const map = await image(`${base}.${c}.webp`)
       if (!b.pieces.has(id)) {
