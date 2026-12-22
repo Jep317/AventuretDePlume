@@ -431,6 +431,9 @@ fs.mkdirSync(dossier, { recursive: true })
   const est = async () => { await carrefour('fin'); porte(); await toucher('chemin:est'); await fin() }
   if (voie === 'GR') {
     // Lot CR7 : le sentier des grottes (« Rester au pont » d'abord), puis la page finit pour laisser place aux grottes.
+    if (e.ouverts.includes('aller:grottes.entree')) throw new Error('le sentier des grottes est ouvert avant la dispute')
+    await aider('pas-encore')
+    await carrefour('pas-encore')
     await toucher('aller:grottes.entree')
     await bouton('rester')
     await carrefour('reste-au-pont')

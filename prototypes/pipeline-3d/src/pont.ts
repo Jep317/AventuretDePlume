@@ -2021,8 +2021,9 @@ const estOuvert = () => listActions(H, etat, ctx).some((a) => a.type === 'aller'
 
 const ouvreAller = (vers: string) => listActions(H, etat, ctx).some((a) => a.type === 'aller' && a.vers === vers)
 // Lot CR7 : deux autres façons de passer, chacune dans sa page. Les grottes, tant qu'elles ne sont pas traversées (même
-// après une voie : Lola en parle devant le vieux plan) ; le bateau, tant que rien d'autre n'ouvre la rive est.
-const grottesAVoir = () => etat.faits['galerie.corde-guide'] === 'absente' && ouvreAller('grottes.entree')
+// après une voie : Lola en parle devant le vieux plan) ; le bateau, tant que rien d'autre n'ouvre la rive est. Pas avant
+// d'avoir entendu la dispute : la vue de l'arrivée la montre, elle, et le sentier y sort de l'image sur un téléphone.
+const grottesAVoir = () => !propose('la-dispute') && etat.faits['galerie.corde-guide'] === 'absente' && ouvreAller('grottes.entree')
 const bateauAPrendre = () => !etat.faits['bateau.navette'] && !estOuvert()
 
 /** Une voie vient de finir (pont réparé, passe, passerelle) : Plume est de l'autre côté. Elle dit le but ; deux
