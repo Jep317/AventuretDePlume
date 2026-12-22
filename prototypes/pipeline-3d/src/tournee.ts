@@ -117,6 +117,7 @@ import { ecrire as ecrireSur, Lecture } from './lire'
 import { ajouter as ajouterDecor, animer as animerDecor, cachables as cachablesDecor, lever, lire as lireDecor, placer as placerDecor, sorties as sortiesDecor, type Decor as DecorDecl, type Pose } from './decor'
 import { solidesSous } from './solides'
 import { arrivee, contourner, depart, jalonner, lireLieu, Navigation, placeLibre, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
+import { ecarter, recul as pourParler } from './ecart'
 import { octets, rendu } from './rendu'
 import { avantLaCasquette } from './vestiaire'
 import { separerArbres } from './arbres'
@@ -592,7 +593,9 @@ const obstacles = () => [...decors.values()].filter((x) => x.groupe.visible).fla
   if (!l) solidesDe.set(x, (l = solidesSous([...[...x.T.meubles.values()].map((o) => o.racine), ...(x === decors.get('quai') && machine ? [machine.groupe] : [])])))
   return l
 })
-const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: enRoute(contourner(points, obstacles()), plume, viePlume, { vole: !decor?.interieur }), t: 0, tenir } })
+/** Ceux qui sont là, sauf Plume : aucun trajet ne finit contre eux (src/ecart.ts). */
+const autour = () => [...(decor?.gens.values() ?? [])].map((g) => g.b).filter((b) => b !== plume && b.racine.visible)
+const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: enRoute(contourner(ecarter(points, plume, autour()), obstacles()), plume, viePlume, { vole: !decor?.interieur }), t: 0, tenir } })
 function poserPlume(p: Vector3, l: number): void {
   plume.racine.position.copy(p)
   lacet = l
@@ -1653,7 +1656,7 @@ async function offrirA(n: number, qui: string, autre?: string): Promise<'offert'
 
 // L'auberge de la place : la table et l'ardoise, à gauche de sa porte. Vues du plan large, elles sont à droite de la
 // fontaine (qui cache ce qui est derrière elle, x < 1,2) et laissent la porte libre : Milo s'assoit à gauche.
-const A_TABLE: Record<string, [number, number, number]> = { hector: [2.22, -2.85, -1.35], milo: [0.78, -2.65, 1.3] }
+const A_TABLE: Record<string, [number, number, number]> = { hector: [2.22, -2.85, -1.35], milo: [0.66, -2.65, 1.3] }          // à un bras de la table, l'un et l'autre
 const LARGE_FONTAINE = [new Vector3(1.9, 0, -0.1), new Vector3(2.2, 0, -1.2)]
 /** De la porte du théâtre à la table, pour Hector : devant Lucien et les tonneaux. */
 const HECTOR_A_TABLE = [new Vector3(5.0, 0, -2.55), new Vector3(3.4, 0, -2.55), new Vector3(2.85, 0, -2.9)]
@@ -2211,6 +2214,9 @@ function devant(o: { racine: Object3D } | undefined, recul = 0.45, depuis?: Vect
 /** Plume va devant une chose touchée (le premier objet d'une chose touchable), en petits sauts. */
 async function allerVers(n: number, t: Touchable, recul = 0.45): Promise<void> {
   const nom = t.objets?.[0]?.split('#')[0]
+  // Quelqu'un : de quoi se parler sans se coller, selon la carrure des deux (Jérémie, 22/12 : « ils sont trop près »).
+  const g = nom?.startsWith('perso:') ? corpsDe(nom.slice(6)) : null
+  if (g) recul = Math.max(recul, pourParler(plume, g))
   const depart0 = plume.racine.position.clone().setY(0)
   const sol = ([x, z]: [number, number]) => new Vector3(x, 0, z)
   // Les passages du lieu (un portillon) : pour aller à l'objet, et pour repartir d'auprès d'un autre objet.
@@ -2440,7 +2446,7 @@ function poussiere(p: Vector3): void {
  *  scène de la casquette (sonde, 22/12 : 11 cm). */
 async function allerPresDeBarnabe(n: number, recul: number): Promise<void> {
   const salle = new Vector3(ici.plume[0], 0, ici.plume[1] + 0.12), b = corpsDe('barnabe')!
-  const but = devant(b, recul, salle)!
+  const but = devant(b, Math.max(recul, pourParler(plume, b)), salle)!
   await sautiller(jalonner([plume.racine.position.clone().setY(0), ...(plume.racine.position.distanceTo(but) > 0.4 ? [salle] : []), but], 0.36))
   encore(n)
   const c = b.racine.getWorldPosition(new Vector3())
