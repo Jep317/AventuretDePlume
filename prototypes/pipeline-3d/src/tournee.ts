@@ -1107,7 +1107,7 @@ async function entrerJardin(n: number, plantes: Plante[], jour: number): Promise
   noter(`le jardin : ${plantes.map((p) => `${p.place} ${p.mot} ${taillePlante(p, jour).toFixed(2)}`).join(', ') || 'la terre nue'}`)
 
   // Deux allées : devant le premier rang, et entre les deux ; on passe de l'une à l'autre par la gauche.
-  const ALLEE = [1.02, -0.8], COIN = -1.72, V = (x: number, z: number) => new Vector3(x, 0, z)
+  const ALLEE = [1.02, -0.68], COIN = -1.72, V = (x: number, z: number) => new Vector3(x, 0, z)
   const rang = (z: number) => (z < 0 ? 1 : 0)
   const aller = async (x: number, z: number, vers: Vector3) => {
     const p = plume.racine.position, r0 = rang(p.z), r1 = rang(z)
@@ -1117,7 +1117,7 @@ async function entrerJardin(n: number, plantes: Plante[], jour: number): Promise
     lacet = Math.atan2(vers.x - x, vers.z - z)
   }
   const centre = (i: number) => new Vector3(PLACES[i][0], auSol(i), PLACES[i][1])
-  const voir = (i: number) => { const c = centre(i), haut = c.y > 0; return cam.aller(haut ? [c.x + 0.35, 2.05, c.z + 2.75, c.x - 0.02, 0.82, c.z] : [c.x + 0.45, 1.15, c.z + 3.25, c.x - 0.1, 0.5, c.z], 1.2) }
+  const voir = (i: number) => { const c = centre(i), haut = c.y > 0; return cam.aller(haut ? [c.x + 0.2, 2.9, c.z + 2.75, c.x - 0.2, 0.55, c.z] : [c.x + 0.45, 1.15, c.z + 3.25, c.x - 0.1, 0.5, c.z], 1.2) }
   // À gauche de la plante : on voit les deux, et l'étiquette (à droite).
   const devantLa = (i: number) => { const c = centre(i); return aller(c.x - 0.86, ALLEE[rang(c.z)] - (c.y ? 0 : 0.18), c) }
   const revenirEnPlace = () => { void cam.aller(ici.vue, 1.1); return aller(ici.plume[0], ici.plume[1], new Vector3(ici.vue[0], 0, ici.vue[2])) }

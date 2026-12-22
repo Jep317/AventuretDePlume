@@ -455,7 +455,7 @@ async function larguer(): Promise<void> {
 const auPort = new Passage({
   renderer: R.renderer, parent: ponton.groupe, ou: 'port', duree: 8, taille: 0.75,
   // La mer est basse quand Plume arrive : il est là, posé sur le sable ; il flotte quand la marée monte.
-  chemin: [[0.72, 2.75], [0.9, 2.7]].map(([x, z]) => new Vector3(x, 0, z)), niveau: () => ponton.niveau, fond: (x, z) => ponton.hauteur(x, z),
+  chemin: [[0.22, 2.0], [0.4, 1.95]].map(([x, z]) => new Vector3(x, 0, z)), niveau: () => ponton.niveau, fond: (x, z) => ponton.hauteur(x, z),
   libre: () => ici === 'port.ponton' && pret && !voix.parle && noir < 0.1,
   dire: (qui, texte) => dire(qui, texte),
 })

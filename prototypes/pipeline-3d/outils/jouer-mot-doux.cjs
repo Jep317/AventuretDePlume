@@ -64,6 +64,10 @@ let laPage
   await capture('proposition')
   await p.click('[data-choix="annexe-non"]')
   await dit('Si tu changes d’avis')
+  // Sans répit, Lucie propose aussitôt un rêve pour Lucien : une autre fois.
+  await p.waitForFunction(() => window.tournee.etat().journal.includes('jeu annexe : reves'))
+  await p.click('[data-choix="annexe-non"]')
+  await dit('ronfler')
   let e = await pret()
   verif(e.lieu === 'village.rue-de-mirabou' && !e.annexes.timbres.length, 'refuser a changé quelque chose')
   const joues = e.joues.join()
