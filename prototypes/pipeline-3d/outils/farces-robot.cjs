@@ -13,12 +13,20 @@ async function toucherLesFarces(p, api, { mobile = false, capture = null, minimu
   const f0 = await p.evaluate((a) => window[a].farces(), api)
   if (f0.ouvertes === false) throw new Error(`${lieu} : les farces sont fermées (une réplique, un défi, le noir ?)`)
   const avant = await p.evaluate((a) => (window[a].poses ? window[a].poses() : {}), api)
-  const vues = []
+  const vues = [], cachees = []
   for (const nom of f0.noms) {
     const o = await p.evaluate(([a, x]) => window[a].ouFarce(x), [api, nom])
     if (!o) continue
-    // Sous un bouton de la page (« Prendre le petit train ») : l'enfant ne la voit pas non plus.
-    if (await p.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('button'), o)) continue
+    // Sous un bouton de la page (« Prendre le petit train ») ou la barre d'essai : l'enfant ne la touche pas non plus.
+    const dessus = await p.evaluate(({ x, y }) => {
+      for (let w = window; ; w = w.parent) {   // et les pages du dessus : leurs boutons couvrent le cadre
+        const e = w.document.elementFromPoint(x, y)
+        if (!e || (e.id !== 'vue' && e.tagName !== 'IFRAME')) return e ? e.id || e.className || e.tagName : 'hors de la page'
+        if (w === w.parent) return ''
+        const r = w.frameElement.getBoundingClientRect(); x += r.left; y += r.top
+      }
+    }, o)
+    if (dessus) { cachees.push(`${nom} (${dessus})`); continue }
     await ouvertes()   // une relance a pu commencer depuis la farce d'avant : elle ferme les farces, donc le survol
     if (!mobile) {
       // Machine chargée : une relance peut commencer entre deux images et fermer les farces ; on repose alors la souris.
@@ -49,6 +57,6 @@ async function toucherLesFarces(p, api, { mobile = false, capture = null, minimu
   const bouges = Object.keys(avant).filter((id) => apres[id] !== avant[id])
   if (bouges.length) throw new Error(`${lieu} : une farce a déplacé ${bouges.join(', ')}`)
   if (vues.length < minimum) throw new Error(`${lieu} : trop peu de farces dans l'écran (${vues.length} sur ${f0.noms.length} : ${vues})`)
-  return `farces ${lieu} : ${vues.join(', ')} (${vues.length}/${f0.noms.length} dans l'écran ; rien d'utile n'a bougé)`
+  return `farces ${lieu} : ${vues.join(', ')} (${vues.length}/${f0.noms.length} dans l'écran${cachees.length ? ', cachées : ' + cachees.join(', ') : ''} ; rien d'utile n'a bougé)`
 }
 module.exports = { toucherLesFarces }

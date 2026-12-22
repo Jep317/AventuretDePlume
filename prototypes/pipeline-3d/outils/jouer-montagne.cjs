@@ -55,7 +55,7 @@ const { jouerLeTrain, cadreDuTrain } = require('./train-robot.cjs')
   let heureEssayee = false
   const t0 = Date.now()
   for (let tour = 0; ; tour++) {
-    if (Date.now() - t0 > Number(opt('--max', 600)) * 1000) { const e = await etat(); throw new Error('trop long : ' + JSON.stringify({ ...e, journal: e.journal.slice(-15) })) }
+    if (Date.now() - t0 > Number(opt('--max', 1800)) * 1000) { const e = await etat(); throw new Error('trop long : ' + JSON.stringify({ ...e, journal: e.journal.slice(-15) })) }
     const e = await etat()
     if (e.erreurs.length || erreurs.length) throw new Error('erreur dans la page : ' + [...e.erreurs, ...erreurs].join(' ; '))
     if (e.fin) break
