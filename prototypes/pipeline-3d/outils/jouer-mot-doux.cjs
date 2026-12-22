@@ -3,7 +3,8 @@
 // choisit, on se trompe de boîte (la sienne), on change de mot, on le glisse à Milo ; sa joie, le petit
 // cœur, le timbre ; à la poste Barnabé présente l'album une seule fois, puis l'album se touche ; et tout est encore là
 // après un rechargement. L'histoire, elle, n'a pas bougé d'un pas.
-// Usage : [CHROMIUM=…] [SONDE=dossier] node outils/jouer-mot-doux.cjs [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6]
+// Usage : [CHROMIUM=…] [SONDE=dossier] node outils/jouer-mot-doux.cjs [--captures dossier] [--taille 1280x720 | --pixel7] [--vite 6] [--lien]
+//   --lien : joue la page du lien ★ (apercus/prologue/tournee.html, fichiers partagés) au lieu de dist-tournee.
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -21,7 +22,8 @@ fs.mkdirSync(dossier, { recursive: true })
   await require('./sonde.cjs')(p, 'mot-doux')
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))
-  const page = 'file://' + path.resolve(__dirname, '../dist-tournee/tournee.html'), reste = `annexe=mot-doux&vite=${val('--vite', '6')}&muet&calme`
+  const lien = args.includes('--lien') ? require('./serveur.cjs').servir(path.resolve(__dirname, '../apercus/prologue')).serveur : null
+  const page = lien ? `http://127.0.0.1:${lien.address().port}/tournee.html` : 'file://' + path.resolve(__dirname, '../dist-tournee/tournee.html'), reste = `annexe=mot-doux&vite=${val('--vite', '6')}&muet&calme`
   let n = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const etat = () => p.evaluate(() => window.tournee.etat())
@@ -116,5 +118,5 @@ fs.mkdirSync(dossier, { recursive: true })
   await pret()
   verif(!fautes.length, 'erreur dans la page : ' + fautes.join(' | '))
   console.log(`rechargé : OK ; ${n} captures dans ${dossier}`)
-  await b.close()
+  await b.close(); lien?.close()
 })().catch((err) => { console.error(err); process.exit(1) })
