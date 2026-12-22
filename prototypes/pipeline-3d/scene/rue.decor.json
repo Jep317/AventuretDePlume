@@ -347,7 +347,8 @@
     2.4
    ],
    "lacet": 3.1416,
-   "cache": "maisons-d-en-face"
+   "cache": "maisons-d-en-face",
+   "bas": 0.36
   },
   {
    "objet": "rue_maison_c",
@@ -356,7 +357,8 @@
     2.4
    ],
    "lacet": 3.1416,
-   "cache": "maisons-d-en-face"
+   "cache": "maisons-d-en-face",
+   "bas": 0.36
   },
   {
    "objet": "place_maison",
@@ -365,7 +367,8 @@
     2.4
    ],
    "lacet": 3.1416,
-   "cache": "maisons-d-en-face"
+   "cache": "maisons-d-en-face",
+   "bas": 0.36
   },
   {
    "objet": "rue_maison_a",
@@ -374,7 +377,8 @@
     2.4
    ],
    "lacet": 3.1416,
-   "cache": "maisons-d-en-face"
+   "cache": "maisons-d-en-face",
+   "bas": 0.36
   },
   {
    "objet": "rue_maison_b",
@@ -383,7 +387,8 @@
     2.4
    ],
    "lacet": 3.1416,
-   "cache": "maisons-d-en-face"
+   "cache": "maisons-d-en-face",
+   "bas": 0.36
   },
   {
    "objet": "rue_maison_c",

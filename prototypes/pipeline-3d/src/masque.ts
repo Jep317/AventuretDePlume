@@ -8,12 +8,28 @@
 // (Plume, le point visé), sans contenir ce point lui-même.
 // Des objets donnés ENSEMBLE (une rangée de maisons) s'effacent ensemble dès que l'un d'eux gêne : sinon la voisine,
 // que la ligne ne coupe pas, bouche quand même un bord de l'image (Jérémie, 22/12, la rue).
+// Un objet peut laisser quelque chose à sa place quand il s'efface (`laisser` : le bas d'une maison, src/bas.ts).
 import { Box3, Ray, Vector3, type Object3D } from 'three'
 
 export class Masque {
   private groupes: { o: Object3D; b: Box3 }[][] = []
   private caches = new Set<Object3D>()
   private ray = new Ray()
+  private restes = new WeakMap<Object3D, Object3D>()
+
+  /** Ce qui se voit à la place de `o` tant qu'il est effacé (posé au même endroit, caché le reste du temps). */
+  laisser(o: Object3D, faire: () => Object3D): void {
+    if (this.restes.has(o)) return
+    const reste = faire()
+    reste.visible = false
+    o.parent?.add(reste)
+    this.restes.set(o, reste)
+  }
+  private montrer(o: Object3D, oui: boolean): void {
+    o.visible = oui
+    const r = this.restes.get(o)
+    if (r) r.visible = !oui
+  }
 
   /** Les SEULS objets qui peuvent s'effacer quand ils gênent (liste explicite, au cas par cas) ; une liste dans la
    *  liste : ceux-là s'effacent ensemble. */
@@ -28,7 +44,7 @@ export class Masque {
 
   /** Rend visible tout ce qui avait été caché. */
   liberer(): void {
-    for (const o of this.caches) o.visible = true
+    for (const o of this.caches) this.montrer(o, true)
     this.caches.clear()
   }
 
@@ -37,8 +53,8 @@ export class Masque {
     for (const groupe of this.groupes) {
       const gene = groupe.some(({ b }) => this.gene(b, oeil, cibles))
       for (const { o } of groupe) {
-        if (gene && !this.caches.has(o)) { if (!o.visible) continue; o.visible = false; this.caches.add(o) }
-        else if (!gene && this.caches.has(o)) { o.visible = true; this.caches.delete(o) }
+        if (gene && !this.caches.has(o)) { if (!o.visible) continue; this.montrer(o, false); this.caches.add(o) }
+        else if (!gene && this.caches.has(o)) { this.montrer(o, true); this.caches.delete(o) }
       }
     }
   }
