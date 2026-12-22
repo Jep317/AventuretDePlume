@@ -16,7 +16,7 @@ import { dessinerScene } from './portraits'
  */
 const S = Math.SQRT1_2
 /** Le cadre dessiné, dans le repère du dessin 2D. */
-export const CADRE_PONTON = { x: -20, y: -10, l: 440, h: 340 }
+export const CADRE_PONTON = { x: -20, y: -10, l: 460, h: 340 }
 /** Pixels par mètre pour le bateau et Ondine. */
 const PX = 100
 /** Le dessus des planches, et la terre au pied du panneau (comme le plateau des îles). */
