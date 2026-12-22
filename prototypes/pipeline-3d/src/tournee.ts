@@ -116,7 +116,8 @@ import { ecrire, renommer } from './ecriteaux'
 import { ecrire as ecrireSur, Lecture } from './lire'
 import { ajouter as ajouterDecor, animer as animerDecor, cachables as cachablesDecor, lever, lire as lireDecor, placer as placerDecor, sorties as sortiesDecor, type Decor as DecorDecl, type Pose } from './decor'
 import { solidesSous } from './solides'
-import { arrivee, contourner, depart, jalonner, lireLieu, Navigation, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
+import { arrivee, contourner, depart, jalonner, lireLieu, Navigation, placeLibre, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
+import { ecarter, recul as pourParler } from './ecart'
 import { octets, rendu } from './rendu'
 import { avantLaCasquette } from './vestiaire'
 import { Tiroir } from './tiroir'
@@ -212,7 +213,7 @@ const HABITANTS: Record<string, { id: string; sur?: string; place?: string; en?:
   rue: [
     { id: 'mila', sur: 'maison.mila', place: 'seuil', lacet: -0.35 },
     { id: 'lucien', sur: 'maison.lucien', place: 'seuil', lacet: 0.2 },
-    { id: 'hector', en: [-1.95, -1.45], lacet: -0.7 },
+    { id: 'hector', en: [-1.7, -1.0], lacet: -0.7 },          // à un bras de sa boîte et du réverbère
     { id: 'milo', en: [0.85, -3.0], lacet: -0.45 },
     { id: 'lucie', sur: 'maison.lucie', place: 'seuil', lacet: 0.55 },
   ],
@@ -221,7 +222,6 @@ const HABITANTS: Record<string, { id: string; sur?: string; place?: string; en?:
 }
 if (APRES) {
   HABITANTS.rue.push({ id: 'lili', en: [0.3, -1.15], lacet: 0.1 })
-  HABITANTS.rue.find((h) => h.id === 'hector')!.en = [-1.9, -1.12]   // sa main touchait sa boîte pendant qu'il regarde les pots
 }
 const fabrique = (id: string) => !!GLB[`../modele/${id}/${id}.glb`]
 /** Les lettres posées dans le décor, et le moment qui les fait trouver (elles disparaissent quand il est joué). */
@@ -585,7 +585,10 @@ const obstacles = () => [...decors.values()].filter((x) => x.groupe.visible).fla
   if (!l) solidesDe.set(x, (l = solidesSous([...[...x.T.meubles.values()].map((o) => o.racine), ...(x === decors.get('quai') && machine ? [machine.groupe] : [])])))
   return l
 })
-const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: enRoute(contourner(points, obstacles()), plume, viePlume, { vole: !decor?.interieur }), t: 0, tenir } })
+/** Ceux qui sont là, sauf Plume : aucun trajet ne finit contre eux (src/ecart.ts), sauf dans la scène de la casquette,
+ *  de la main à la main, où ses places sont réglées tout près de Barnabé. */
+const autour = () => [...(decor?.gens.values() ?? [])].map((g) => g.b).filter((b) => b !== plume && b.racine.visible)
+const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: enRoute(contourner(sceneCasquette ? points : ecarter(points, plume, autour()), obstacles()), plume, viePlume, { vole: !decor?.interieur }), t: 0, tenir } })
 function poserPlume(p: Vector3, l: number): void {
   plume.racine.position.copy(p)
   lacet = l
@@ -1671,7 +1674,7 @@ async function offrirA(n: number, qui: string, autre?: string): Promise<'offert'
 
 // L'auberge de la place : la table et l'ardoise, à gauche de sa porte. Vues du plan large, elles sont à droite de la
 // fontaine (qui cache ce qui est derrière elle, x < 1,2) et laissent la porte libre : Milo s'assoit à gauche.
-const A_TABLE: Record<string, [number, number, number]> = { hector: [2.22, -2.85, -1.35], milo: [0.78, -2.65, 1.3] }
+const A_TABLE: Record<string, [number, number, number]> = { hector: [2.22, -2.85, -1.35], milo: [0.66, -2.65, 1.3] }          // à un bras de la table, l'un et l'autre
 const LARGE_FONTAINE = [new Vector3(1.9, 0, -0.1), new Vector3(2.2, 0, -1.2)]
 /** De la porte du théâtre à la table, pour Hector : devant Lucien et les tonneaux. */
 const HECTOR_A_TABLE = [new Vector3(5.0, 0, -2.55), new Vector3(3.4, 0, -2.55), new Vector3(2.85, 0, -2.9)]
@@ -2231,6 +2234,9 @@ function devant(o: { racine: Object3D } | undefined, recul = 0.45, depuis?: Vect
 /** Plume va devant une chose touchée (le premier objet d'une chose touchable), en petits sauts. */
 async function allerVers(n: number, t: Touchable, recul = 0.45): Promise<void> {
   const nom = t.objets?.[0]?.split('#')[0]
+  // Quelqu'un : de quoi se parler sans se coller, selon la carrure des deux (Jérémie, 22/12 : « ils sont trop près »).
+  const g = nom?.startsWith('perso:') ? corpsDe(nom.slice(6)) : null
+  if (g) recul = Math.max(recul, pourParler(plume, g))
   const depart0 = plume.racine.position.clone().setY(0)
   const sol = ([x, z]: [number, number]) => new Vector3(x, 0, z)
   // Les passages du lieu (un portillon) : pour aller à l'objet, et pour repartir d'auprès d'un autre objet.
@@ -2244,12 +2250,13 @@ async function allerVers(n: number, t: Touchable, recul = 0.45): Promise<void> {
   // la maison, et Plume entrait dans la vitrine (Jérémie, 21/12).
   const ol = nom ? decor!.objet(nom) : undefined
   const pl = ol?.places?.plume
-  const but = pl ? ol!.racine.localToWorld(new Vector3(pl.en[0], 0, pl.en[1])).setY(0) : nom ? devant(ol, recul, aller.at(-1)) : null
+  let but = pl ? ol!.racine.localToWorld(new Vector3(pl.en[0], 0, pl.en[1])).setY(0) : nom ? devant(ol, recul, aller.at(-1)) : null
   if (!but) return
+  if (!pl && !decor!.interieur) but = placeLibre(but, new Box3().setFromObject(ol!.racine).getCenter(new Vector3()).setY(0), obstacles())
   const tourne = () => {
     if (pl) { lacet = new Euler().setFromQuaternion(ol!.racine.getWorldQuaternion(new Quaternion()), 'YXZ').y + pl.lacet; return }
     const c = ol!.racine.getWorldPosition(new Vector3())
-    lacet = Math.atan2(c.x - but.x, c.z - but.z)
+    lacet = Math.atan2(c.x - but!.x, c.z - but!.z)
   }
   if (depart0.distanceTo(but) < 0.1) return tourne()
   await sautiller(jalonner([depart0, ...retour, ...aller, but], decor!.interieur ? 0.36 : 0.45))

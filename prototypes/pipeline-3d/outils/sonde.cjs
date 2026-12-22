@@ -7,10 +7,11 @@ module.exports = async function sonde(page, robot) {
   // ENVOLEES=1 : à la fermeture, dit combien de trajets de chaque manière (src/envolee.ts).
   if (process.env.ENVOLEES) setInterval(() => page.evaluate(() => JSON.stringify({ ...window.envolees, genes: window.genes })).then((x) => { if (x !== page.__env) { page.__env = x; console.log('trajets', robot, x) } }, () => {}), 2000).unref()
   const dossier = process.env.SONDE
+  const ecarts = !!process.env.ECARTS          // l'écart entre personnages seul (src/ecart.ts), sans les traversées
   if (!dossier) return
-  page.setDefaultTimeout(240000)   // avec la sonde, plusieurs robots à la fois : un simple clic peut prendre plus de 30 s
+  if (!ecarts) page.setDefaultTimeout(240000)   // avec la sonde, plusieurs robots à la fois : un simple clic peut prendre plus de 30 s
   fs.mkdirSync(dossier, { recursive: true })
-  await page.addInitScript(() => { window.__SONDE = true })
+  await page.addInitScript((x) => { window.__SONDE = x }, ecarts ? 'ecarts' : true)
   await page.exposeFunction('__sondeEcrire', (json) => {
     const r = JSON.parse(json)
     fs.writeFileSync(`${dossier}/${robot}--${r.page.replace(/\.html$/, '')}--${r.id}.json`, JSON.stringify({ robot, ...r }, null, 1))
@@ -18,6 +19,6 @@ module.exports = async function sonde(page, robot) {
   // L'image d'une grosse traversée à son pire (un rond rouge sur le point) : dossier/images/<robot>--<qui>--<dans>.jpg
   fs.mkdirSync(`${dossier}/images`, { recursive: true })
   await page.exposeFunction('__sondeVoir', (cle, image) => {
-    fs.writeFileSync(`${dossier}/images/${robot}--${cle.replace(/[|/ ]/g, '--')}.jpg`, Buffer.from(image.slice(image.indexOf(',') + 1), 'base64'))
+    fs.writeFileSync(`${dossier}/images/${robot}--${cle.replace(/[^\w.À-ÿ-]+/g, '--')}.jpg`, Buffer.from(image.slice(image.indexOf(',') + 1), 'base64'))
   })
 }

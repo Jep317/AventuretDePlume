@@ -300,6 +300,13 @@ nombre d'images, le moment de la page (lieu, moment du moteur) et l'endroit (mon
   et le but, est poussé hors de l'empreinte au sol de ce qui se dresse entre 8 cm et 1 m, gonflée de 22 cm (la
   demi-largeur de Plume). La tournée s'en sert pour tous les trajets de Plume ; une page qui fait marcher quelqu'un
   le passe à son `Sautiller` (`contourner(points, solidesSous(meubles))`).
+- *Le bras se retient* (`Personnage.rangerBras`, appelé par `pendre()`) : pendant un geste libre de la bibliothèque (joie,
+  hausser, s'étirer, saluer, sursauter…), si la main ou l'avant-bras entre de plus de 5 mm dans un meuble proche, ce bras
+  seul revient vers sa pose sans le geste, du moins qu'il faut. Barnabé dans le casier (8 cm) et Hector dans sa boîte
+  (11 cm) : sous 1,2 cm. Un geste qui vise (donner, montrer, poser) n'est pas touché ; un geste libre nouveau s'ajoute à
+  `GESTES_LIBRES`.
+- *La place où l'on s'arrête est libre* (`placeLibre` de `navigation.ts`) : devant une chose touchée, dehors, Plume recule
+  jusqu'à ce que son corps, ailes au repos (36 cm), ne touche plus rien de solide.
 
 **Les règles, pour qu'elles arrivent moins** (chaque fil 3D, à chaque nouveauté) :
 1. *Une page jouable n'est finie que quand son robot, joué avec `SONDE=`, ne relève aucune grosse traversée « vue »
@@ -325,10 +332,21 @@ nombre d'images, le moment de la page (lieu, moment du moteur) et l'endroit (mon
   peint : sinon la main qui y entre est (justement) une grosse traversée.
 - *Un personnage assis* : la cuisse s'enfonce dans le coussin si l'assise est mal placée ; la place (`o.place`) se
   règle sur le dessus réel du siège, pas sur son volume.
-- *Ce que la sonde ne voit pas* : un personnage contre un autre personnage, ses propres parties (c'est
+- *Ce que la sonde ne voit pas* : deux bras qui se croisent, les propres parties d'un personnage (c'est
   `outils/controle.ts`) ; un terrain ouvert (Plume qui entrerait dans une colline) ; ce qui passe entre deux points
   de la peau (un doigt fin à travers une planche très mince) ; ce que le robot ne joue pas (chaque chemin pas joué
   n'est pas jugé : un robot qui joue tout ce qui se touche juge tout).
+
+**Un personnage contre un autre** (Jérémie, 22/12, Plume collée à Rosalie : « ils sont trop près » ; `src/ecart.ts`) :
+- *Le contrôle.* La sonde relève aussi, quatre fois par seconde, deux personnages qui se TRAVERSENT (un point de l'un entré
+  de 2,5 cm ou plus dans le tronc ou la tête de l'autre) et deux personnages ARRÊTÉS TROP PRÈS (moins de 12 cm entre les
+  corps, bras et queue non comptés). `sonde-bilan.cjs` en fait deux listes, avec les images `images/*--pres--*`.
+  `ECARTS=1 SONDE=dossier node outils/jouer-X.cjs` ne fait que cela : presque gratuit, il suit même la nuit et Là-haut.
+- *La cause.* Un recul écrit à la main (0,5 m) valait pour une souris comme pour une ourse, et la place « devant la boîte »
+  ignorait qui se tenait à côté. `recul(a, b)` donne la distance pour se parler d'après la carrure des deux (fiches) ;
+  `ecarter(points, moi, gens)` pousse un trajet, but compris, hors du tour de ceux qui sont là. La tournée s'en sert pour
+  tous les trajets de Plume ; une page qui fait marcher quelqu'un vers quelqu'un fait de même.
+- *Ce qui reste voulu* : assis côte à côte, un câlin, un objet porté à deux. Regarder l'image avant de corriger.
 
 **Bilan de la nuit du 22/12** (base ★ w4beqs 3a3bf2a, 17 robots ; grottes et bateau exclus, leurs robots échouent déjà
 sans la sonde). Avant : 118 grosses dont 93 vues. Après : 112 grosses dont 32 vues (la nuit compte désormais ses
