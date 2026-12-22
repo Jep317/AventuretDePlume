@@ -135,6 +135,8 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   await p.evaluate(() => { window.__t = []; const f = () => { window.__t.push(window.tournee.plumeSol()); window.__ti = requestAnimationFrame(f) }; f() })
   // Sans lettre choisie, une boîte se lit quand même de près (Jérémie, 21/12 : « le clic sur les boîtes directement »).
   verif(!e.choisie, 'T3 : une lettre est déjà choisie')
+  // La boîte sans nom (personne n'habite au fond) ne propose pas de se lire (Jérémie, 22/12).
+  verif(e.ouverts.includes('lire:mila') && !e.ouverts.includes('lire:sixieme'), 'T3 : la boîte sans nom se touche')
   e = await lireBoite('mila', false, 't3-boite-lue-sans-lettre')
   verif(e.livrees === livrees, 'T3 : lire une boîte a livré une lettre')
   for (const [l, c] of Object.entries(BOITES)) {

@@ -709,7 +709,8 @@ function boitesALire(o: { vers: Set<string>; plus: Touchable[] }): { vers: Set<s
   // Le courrier du jour : la boîte de quelqu'un vaut sa main.
   if (COURRIER) for (const c of CASES) { const t = o.plus.find((x) => x.objets?.[0] === `perso:${c.id}`); if (t) livrer.set(c.id, t) }
   for (const c of CASES) {
-    if (!decor?.T.meubles.get(`boite.${c.id}`)) continue
+    // Une boîte sans nom (la sixième : personne n'habite au fond de l'impasse) n'a rien à lire : elle ne se touche pas.
+    if (!c.etiquette || !decor?.T.meubles.get(`boite.${c.id}`)) continue
     plus.push({ vers: `lire:${c.id}`, objets: [`boite.${c.id}`] })
     vers.add(`lire:${c.id}`)
   }
@@ -1466,8 +1467,6 @@ async function choisirBoite(n: number, mot: string): Promise<string | null> {
   try {
     for (;;) {
       const o = boitesALire({ vers: new Set(), plus: [] })
-      // La sixième boîte, sans nom, est au bout de la rue : on ne la voit pas en longeant.
-      o.vers.delete('lire:sixieme')
       nav.montrer({ ...ici, touchables: o.plus }, o.vers, (x) => decor!.objet(x))
       ouvertsVus = [...o.vers]
       longer(presX ?? plume.racine.position.x)
