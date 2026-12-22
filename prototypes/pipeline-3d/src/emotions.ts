@@ -240,7 +240,7 @@ async function scene(d: DemandeScene): Promise<string> {
   return url
 }
 
-declare global { interface Window { image: (d: Demande) => Promise<string>; scene: (d: DemandeScene) => Promise<string>; pret: boolean } }
+declare global { interface Window { image: (d: Demande) => Promise<string>; sceneEmotion: (d: DemandeScene) => Promise<string>; pret: boolean } }
 window.image = image
-window.scene = scene
+window.sceneEmotion = scene
 window.pret = true

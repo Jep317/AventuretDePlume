@@ -40,6 +40,11 @@ READ = {
     'lit-mot-avoir': "avoir",
     'lit-mot-mouche': "mouche",
 }
+# Plume redit le mot que l'enfant vient de bien lire (21/12) : sa voix ne doit pas valider le suivant.
+for lead in ['Oui', 'Bien', 'Super', 'Voilà']:
+    READ[f'redit-loup-{lead.lower()}'] = f"{lead}, loup."
+READ['redit-loup-seul'] = "loup."
+
 
 def synth(voice_dir, voice, text, dest):
     with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as f:

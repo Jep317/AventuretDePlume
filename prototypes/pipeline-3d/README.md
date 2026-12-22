@@ -3123,7 +3123,25 @@ piloté par `montagne.html`. Seule : `#jour` pour le jour (sinon le soir), `#pau
 - *Robots* : `HEROS=boulon TENUE=jetpack:argent` devant n'importe quel `outils/jouer-*.cjs` (`outils/heros.cjs` : il écrit la
   sauvegarde du jeu et sert le lien ★). `HEROS=pistache npx tsx outils/controle.ts scene/tri.json` : le contrôle de peau.
 - *Leçon* : quatre robots à la fois sur 4 cœurs, la cloche des grottes perd des coups (elle échoue, puis passe seule).
-- *Reste* : les phrases enregistrées de chaque mascotte, le passage propre à chacune.
+- *Reste* : les phrases enregistrées de chaque mascotte, le passage propre à six d'entre elles (celui de Pistache : ci-dessous).
+
+### Le passage que seule une mascotte ouvre : Pistache et le brasero des grottes (22/12)
+Essai direct : `jouer.html#tableau=grottes-jeu&seulement&brasero&heros=pistache` (avec un autre héros : le brasero reste froid).
+- *La forme, la même pour les sept* : un endroit fermé que tout le monde voit et dont on parle ; la mascotte qui sait l'ouvre ;
+  un petit coin caché, un mot à lire, un souvenir. Jamais obligatoire : deux boutons écrits (faire le geste, continuer), une relance.
+- **Commun : `src/passages.ts`** (et `passages.textes.ts`, lu par `outils/voix/repliques.ts`). `PASSAGES` : une ligne par mascotte
+  (id, souvenir : titre, page de l'album, où chercher, dessin). `saitOuvrir(id)`, `gagnerSouvenir(dire)` (gardé dans le registre
+  de la mascotte, montré en grand). L'album lui garde une place, à la page du lieu : vide, elle dit où chercher.
+  Pour la mascotte suivante : une ligne, ses répliques, et le décor dans son tableau. Rien dans le moteur de l'histoire.
+- *Propre à la scène* : `src/salle-peinte.ts` (la salle, le feu, le souffle, les pierres), `galerie({ trou })` pour percer un
+  tunnel. Le bord percé est en dents de scie : deux rangs de blocs et une dalle au seuil le cachent.
+- *Peindre sur la roche* (`peindre`) : une grille dont chaque point est posé sur la paroi par un rayon ; à rendre commun au
+  deuxième usage.
+- *Pièges* : une lampe sans ombre traverse la roche : la salle se voyait avant le feu, d'où le voile noir (matière Lambert
+  noire : ni les lampes ni l'écho ne l'éclairent). Les lampes du feu existent dès le départ, à zéro : rien ne se recompile
+  quand il prend. Le meuble qu'on montre se place du côté opposé au héros, sinon il est caché derrière lui.
+- *À relire en jeu* : toutes les répliques (PROPOSÉES, sans voix enregistrée). Robot : `HEROS=pistache node outils/jouer-grottes.cjs
+  [--passage non] [--patience]`.
 
 ### Le lien ★ aux fichiers partagés : poids et vitesse (22/12, « la page du pont pèse 26 Mo »)
 
@@ -3517,12 +3535,17 @@ Critique du jeu : les grottes, le bateau des loutres et les deux lettres de la r
 
 ### L'ambiance sonore et la musique (22/12, Jérémie : « des scènes avec des grands silences »)
 
-Essai sur la traversée et le port ; le reste attend son avis à l'oreille. Tout est dans `src/ambiance.ts`, une page n'écrit que ce qu'elle veut entendre :
+Né sur la traversée et le port ; étendu le même jour à tous les lieux après son avis (« la musique du port c'est bien aussi »). Le mélangeur est dans `src/ambiance.ts`, une page n'écrit que ce qu'elle veut entendre :
 - `son.fond({ mer: 0.5 })` : le lieu (boucle sans couture, fondu d'un lieu à l'autre) ; `son.semer([...])` : une mouette de temps en temps ; `son.bruit('accoste')` : un geste vu à l'écran ; `son.musique('musique-arrivee')` : une fois, aux grands moments seulement ; `son.calme(true)` pendant une lecture (plus de musique, fond très bas) ; `son.image(dt)` dans la boucle.
 - Sous une voix, le fond et la musique baissent d'eux-mêmes. Le bouton 🎵 de `jouer.html` coupe la musique et l'ambiance, jamais les voix ; il n'apparaît que si le tableau a une ambiance. La pause (`src/pause.ts`) arrête et reprend le son sans rien brancher.
 - Les fichiers sont dans `apercus/prologue/sons/` (`lien.cjs` n'y touche pas), avec leur origine dans `LICENCES.md`. Refaire : `python3 outils/sons/musique.py|bruits.py|nature.py apercus/prologue/sons`. Un nouveau son vient de FSD50K (une licence par son, téléchargement direct ; Wikimedia Commons refuse vite les téléchargements) : garder CC0 ou CC BY, et l'écrire dans `LICENCES.md`.
 - Pièges : lire un son par `fetch`, jamais par une balise `<audio>` branchée au mélangeur (githack renvoie les fichiers ailleurs : elle serait muette) ; un mp3 ne boucle pas proprement (blanc aux bouts), d'où le recouvrement ; l'iPhone ne permet le son que DANS un toucher (`plumeSon`, appelé par le bouton de `jouer.html`).
 - Robot : `node outils/jouer-son.cjs [--pixel7]`, le seul qui joue son ouvert (2 minutes). Il vérifie les volumes, pas la beauté : c'est une oreille humaine qui juge.
+- **Les autres lieux** : une seule table, `src/ambiance-lieux.ts` (`LIEUX_SONORES`, par identifiant de lieu des fiches, avec un moment si besoin : `village.poste@nuit`). Une page de plus : `const son = new SonDesLieux({ muet, parle, lieu, defi })` et `son.image(dt)` ; le reste (fondus, grillon du soir, silence pendant une lecture ou un jeu annexe, page dans une page) est commun. Un lieu de plus : une ligne dans la table.
+- **Un module ou une page de lieu sans ambiance à elle** (fin de journée, luge, éclairs) demande `musiqueIci`, `bruitIci` ou `tonner` : ils trouvent celle de la page, ou de la page du moteur au-dessus. `signalerFin` éteint le son en douceur avant de partir.
+- Musiques : traversée, arrivée, départ dans la tempête, vol plané, luge, fins de journée ; la flûte de Pépin s'arrête net quand il voit Plume. Le tonnerre suit l'éclair vu, toujours au loin.
+- Pièges : la boucle d'une page tourne avant que la partie soit prête (`etat?.`) ; 🎵 est un troisième rond en bas à gauche, il couvre ce qui comptait sur deux (`#flottants`, `#outils` de la nuit : 168 points ; le plan de la nuit cache 🎵 le temps qu'il est ouvert : `son.bouton(false)`) ; la cloche des grottes se compte à l'oreille : ni goutte ni merle à ce moment (`defi`).
+- Robots : `node outils/jouer-son-lieux.cjs [tableau…]` (son ouvert, huit tableaux) ; `jouer-nuit` et `jouer-montagne` vérifient les musiques et le tonnerre au fil de l'histoire ; `npx vitest run --root . src/ambiance-lieux.test.ts` : aucun lieu muet, aucun fichier ni licence manquant.
 
 ### L'île entière, vue du bateau et sur la carte (22/12, Jérémie : « même dessin et bonne position », « respecte un peu plus les échelles »)
 
@@ -3597,6 +3620,8 @@ très court par aide ; Bérénice s'abrite à la poste et aide.
   suite (« Margot te dira où on a besoin de toi »), le bouton « Partir » bat, et si le plan est rangé la relance cadre la
   porte. Un écran de choix nouveau commence toujours par pourquoi, puis quoi faire, puis ce qui vient après ; le robot
   le vérifie dans le journal. Plus aucune carte « à écrire » dans `qg.ts`, même seule.
+  Puis (« on a l'impression qu'il faut juste remplir les trous ») : Barnabé dit aussi l'enjeu, « Choisis bien […] Sinon,
+  le lieu sera abîmé. » Un choix qui a des suites le dit avant, pas seulement au matin.
 - **Contrôles** : voie B plan mieux et voie A plan abîmé au doigt, à 915 × 412. Pas d'histoire entière (réunion).
 - **Bilan** : généralisé, le défi sous condition, l'équipe, la lueur, la légende à lire, la mesure des tailles par le
   robot. Le plus coûteux : tenir 28 points pour trois appels, cinq portraits et un mot sur 412 points de haut ; c'est ce
@@ -3702,6 +3727,36 @@ habitant (Hector devant la sienne), le doigt sur l'habitant lui parle (`Navigati
 personnage s'il passe près de l'axe pieds-tête (rayon tiré de sa taille). Branché : tournée, pont, grottes, arrivée
 (Margot posée). Le Capitaine touché pendant ou juste après avoir piqué du nez se défend (`APRES_SOMME`,
 `Vivant.depuisGag`). Robot : `outils/jouer-droles.cjs`. Les répliques sont dans `outils/voix/repliques.ts`.
+**Les mascottes dans le jeu, la carte et la maison en 3D (22/12, essai)** : les huit compagnons passent par la chaîne
+(`atelier/personnages/mascotte.py`, base commune), sont allégés par `outils/compagnons.ts` et rangés dans `public/trois/`.
+Le jeu les joue avec `src/trois/` : `acteur.ts` (un personnage vivant), `numeros.ts` (les gestes), `maison/` (décor,
+lieux, théâtre, actions).
+- *Généralisé* : une `Pose` en langage de dessin animé (écrasé, étiré, salto, joues gonflées) au-dessus du squelette ;
+  un petit langage de scène à attentes (`bondir`, `lancer`, `animer`, `attendre`) réglé sur l'horloge de la scène, donc
+  rejouable image par image dans un test ; `Modele` pour les objets et décors fabriqués au vol, sans fichier à charger.
+- *Propre à la maison* : les douze lieux, les gags, les cachettes.
+- *Ce qui a coûté* : les normales du modèle allégé (8 bits font des facettes, il en faut 12) ; un personnage enfant d'un
+  objet qui bouge (la balançoire) doit remettre à jour la matrice de ses parents avant la sienne ; les objets tenus se
+  placent entre les deux mains, pas devant le ventre, sinon ils traversent le corps pendant un salto.
+- *Méthode* : une planche d'images par action (8 instants, horloge arrêtée, rendu seulement aux instants regardés) montre
+  un gag entier en une image ; c'est ce qui a permis de régler une quarantaine de scènes.
+- *Limites* : objets du vestiaire en vignettes cintrées, pas en volume ; environ 1 Mo par compagnon à charger ; fluidité
+  à juger sur un vrai appareil.
+- *Contrôle des mouvements, à reprendre* : `outils/personnage.ts` lancé sur les huit compagnons, arrêté avant la fin (110 s
+  chacun). Plume est propre sur ce qui est passé, les sept autres ont des traversées : « accroupir » chez tous (0,4 à 1,9 cm ;
+  le jeu s'en sert, presque toujours à moitié), « étirer » et « hausser » (bras dans la joue), et les plus fortes chez
+  Gribouille (« non », « derrière », 3 cm) et Paillette (« étirer », 5 cm), que le jeu n'emploie pas. À corriger dans
+  `mascotte.py` (tête large, bras courts) avant de leur faire jouer l'aventure.
+
+**Le jeu en 3D réuni avec l'aventure (22/12, après-midi).**
+- *Carte au téléphone* (`src/map/atlas.ts`) : sur petit écran, la carte n'est plus une page qui défile mais un plan qu'on
+  glisse et qu'on pince, avec un bouton pour tout voir. De loin, un toucher rapproche au lieu d'ouvrir une étape.
+- *Maison au téléphone couché* : la scène à gauche, les commandes à droite, sans défilement (fin de `app.css`).
+- *Un seul vestiaire* : le jeu porte les pièces 3D de l'aventure (`public/vestiaire` est un lien vers
+  `apercus/prologue/vestiaire`). Les objets propres à une mascotte, pas encore modelés, restent en vignettes.
+- *Une chaussure taillée pour un autre* : elle cache les pieds de Plume, pas ceux, plus gros, d'une autre mascotte. On ajoute
+  les pieds de celle qui la porte à ce que la pièce tasse (`chausser`, `src/trois/tenues.tsx`) : rien à refabriquer.
+- `outils/lien.cjs` recopie aussi les mascottes du jeu (`trois/`). Après une réunion, le relancer, sinon le lien garde l'ancien jeu.
 
 ### Une vraie bouche : des lèvres qui s'étirent, un intérieur, des dents, une langue (essai du 22/12)
 

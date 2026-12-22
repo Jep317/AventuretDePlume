@@ -4,6 +4,7 @@
 // qu'on touche pour rien (une farce : Pépin refile). Sorties : la lisière en bas, l'alpage en haut.
 // Pépin le hérisson (look validé par Jérémie le 22/12) : il joue de la flûte à côté du tronc, voit Plume, se met en
 // boule, risque un œil, puis file se cacher dans le tronc creux (place « pepin.cache »).
+import { musiqueIci } from './ambiance'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Vector3 } from 'three'
 import { Camera } from './camera'
@@ -110,6 +111,7 @@ async function filer(depuisLeTronc = false): Promise<void> {
     pepin.racine.position.copy(JOUE)
     lacetPepin = versPlume(JOUE)
     await geste('flute', 0.6, 3.0)
+    musiqueIci(null, 0, 0.12)            // il a vu Plume : la flûte s'arrête net
     await geste('cacher', 0, 2.7)
   }
   await rentrer()

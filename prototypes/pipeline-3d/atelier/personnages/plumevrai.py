@@ -3,4 +3,4 @@ from personnages import plume
 
 
 def decrire():
-    return plume.decrire(vrai=True)
+    return plume.decrire(vrai=True, essai=True)
