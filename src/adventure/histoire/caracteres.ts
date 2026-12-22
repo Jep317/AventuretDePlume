@@ -360,4 +360,17 @@ export const CARACTERES: Caractere[] = [
     voix: { timbre: 'homme, âgé, doux, un peu lent', debit: 'lent', expressivite: 2 },
     corps: 'geste « expliquer », bonnet de nuit',
   },
+  {
+    id: 'pepin',
+    traits: ['timide', 'rêveur', 'musicien', 'curieux de loin'],
+    parle: 'ne parle pas encore : on entend sa flûte, puis plus rien',
+    tics: ['se met en boule au moindre bruit', 'risque un œil avant de se relever'],
+    humour: 'se croit caché alors qu’on voit ses piquants',
+    joie: 'jouer de la flûte tout seul dans la forêt',
+    tristesse: 'croire que personne n’aime sa musique',
+    peur: 'qu’on le regarde jouer',
+    repos: { nom: 'gene', force: 1, nuance: 'timide' },
+    voix: { timbre: 'enfant, toute petite voix', debit: 'lent', expressivite: 1 },
+    corps: 'gestes « flûte », « se cacher » et « timide » ; la flûte dans la main gauche',
+  },
 ]

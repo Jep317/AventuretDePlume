@@ -169,7 +169,7 @@ const auTableau = ([indice, { question, nom, tranche }]: [string, (typeof TABLEA
       issues: (Object.keys(QUESTIONS) as Question[]).map((q): Issue =>
         q === question
           ? { id: q, montre: `Plume épingle ${nom} dans la case « ${QUESTIONS[q]} »`, effets: [{ mettre: pose(indice), a: true }, { evenement: 'indice.au-tableau', avec: { indice, question: q } }] }
-          : { id: q, aide: true, dit: { qui: 'barnabe', texte: AIDES_DU_TABLEAU[q] } },
+          : { id: q, aide: true, dit: { qui: 'barnabe', texte: AIDES_DU_TABLEAU[q], emotion: { nom: 'curiosite', force: 1, nuance: 'bougon' } } },
       ),
     },
   ],

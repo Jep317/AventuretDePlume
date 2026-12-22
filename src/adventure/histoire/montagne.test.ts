@@ -47,7 +47,7 @@ function leMatin(nuit: Etat, haut: boolean): Etat {
 }
 
 const base = auPont()
-let parLePont = jouer(base, 'lire-la-notice')
+let parLePont = jouer(jouer(base, 'la-dispute'), 'lire-la-notice')
 for (let i = 0; i < 5; i++) parLePont = geste(jouer(geste(jouer(parLePont, 'prendre-une-planche'), 'prise'), 'poser-une-planche'), 'bonne')
 const NUIT_A = laNuit(parLePont)
 const NUIT_GROTTES = laNuit(geste(jouer(aller(geste(jouer(aller(base, 'grottes.entree'), 'entree-des-grottes'), 'trois'), 'grottes.galerie'), 'la-galerie'), 'sortie'))
