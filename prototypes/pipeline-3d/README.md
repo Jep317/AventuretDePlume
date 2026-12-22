@@ -2876,6 +2876,9 @@ abime] [--pomme 0] [--erreur] [--taille 915x412 --doigt]`. Aperçus hors app : `
   `"cache": true` sur sa ligne du fichier de décor (`scene/<lieu>.decor.json`, decor.ts `cachables(poses)`), ou une
   liste explicite donnée par la page (`Masque.preparer(objets)` : le moulin à la rive ouest, la hutte et ses trois
   arbres au barrage). Aujourd'hui : les 7 maisons d'en face dans la rue (z = 2,4), le moulin, la hutte et ses arbres.
+- Ensemble (22/12) : `"cache": "<nom>"` au lieu de `true` fait s'effacer d'un coup tous les objets qui portent ce nom
+  (`Masque.preparer` : une liste dans la liste). La rue : une seule maison d'en face s'effaçait, sa voisine bouchait
+  encore un tiers de l'image ; toute la rangée s'efface maintenant dès que l'une gêne.
 - On n'ajoute un objet à la liste que s'il gêne VRAIMENT à une vue qu'on joue (on le voit en jouant, pas en
   théorie) ; jamais le sujet du tableau, ce sur quoi on marche, ni ce qui se touche. Si un objet gêne une seule vue,
   préférer d'abord déplacer la caméra de cette vue.
