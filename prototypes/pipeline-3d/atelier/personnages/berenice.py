@@ -7,8 +7,8 @@
 from personnages.rongeur import rongeur
 
 
-def decrire():
-    p = rongeur('berenice', 'Mamie Bérénice', espece='taupe', gestes=('ecouter',), k=0.8, tete=1.0, ventre=1.0,
+def decrire(vrai=True):
+    p = rongeur('berenice', 'Mamie Bérénice', vrai=vrai, bouche=dict(y=0.05, largeur=0.8, voile=0.2, levre='nose'), espece='taupe', gestes=('ecouter',), k=0.8, tete=1.0, ventre=1.0,
                 main=0.92, grands_yeux=0.8, paupiere=0.95, museau=1.15, sourire=0.6, sourcils=0.3,
                 chapeau='chignon',
                 couleurs=dict(fur='#615D69', furDark='#3E3B44', cream='#6C6874', nose='#E9909E', pink='#EFA7B0', earIn='#5A5660',

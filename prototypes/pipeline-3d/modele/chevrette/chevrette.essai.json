@@ -1,7 +1,7 @@
 {
  "personnage": "chevrette",
  "pieces": [],
- "points": 21785,
+ "points": 23643,
  "jointes": [],
  "lignes": [
   {
@@ -137,6 +137,12 @@
    "pliure": 0
   },
   {
+   "quoi": "expression « ravi »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
    "quoi": "expression « surpris »",
    "propre": true,
    "endroits": [],
@@ -155,6 +161,12 @@
    "pliure": 0
   },
   {
+   "quoi": "expression « peur »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
    "quoi": "expression « endormi »",
    "propre": true,
    "endroits": [],
@@ -164,7 +176,7 @@
    "quoi": "bouche grande ouverte, tête baissée",
    "propre": true,
    "endroits": [],
-   "pliure": 0.017329024417667854
+   "pliure": 0.014619556434982603
   },
   {
    "quoi": "regard au bout de sa course",

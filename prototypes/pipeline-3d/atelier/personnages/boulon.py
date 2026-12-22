@@ -6,8 +6,8 @@ from fabrique.base import SIDES, C, Cy, E, V, Yu
 from personnages.mascotte import bras, chaussons, finir, gabarit, museau, tete, tronc, yeux
 
 
-def decrire():
-    g = gabarit('boulon', 'Boulon', body='#9FB8CF', light='#B7CBDD', dark='#6F8BA6', deep='#58728C', visor='#E6EFF6', coral='#F28482', yellow='#F7C948', green='#8BCF4E',
+def decrire(vrai=True, jeu=None):
+    g = gabarit('boulon', 'Boulon', vrai, jeu, body='#9FB8CF', light='#B7CBDD', dark='#6F8BA6', deep='#58728C', visor='#E6EFF6', coral='#F28482', yellow='#F7C948', green='#8BCF4E',
                 blanc='#FFFDF6', iris='#2E86DE', irisLight='#6DB4F5', pupil='#1A2333', trait='#3D4E63', cheek='#F4B3AE', bouche='#3D4E63')
     p, K, on = g.p, g.K, g.on
 
@@ -44,10 +44,15 @@ def decrire():
         p.forme(E('vis' + nom, 'head', c + V(s * 0.036, 0, 0), V(0.011, 0.028, 0.028), couleur=K['body']), 'cornes')
     h = g.HEADC + V(0, g.HEADR[1] - 0.012, 0)
     p.forme(Cy('socle', 'head', h, h + Yu * 0.022, 0.04, 0.03, couleur=K['dark']), 'cornes')
-    p.forme(C('antenne', 'head', h, h + Yu * 0.1, 0.011, couleur=K['dark']), 'cornes')
-    p.forme(E('boule', 'head', h + Yu * 0.125, V(0.034, 0.034, 0.034), couleur=K['coral']), 'cornes')
-    yeux(g, sourcil=K['dark'], paupiere=K['body'])
-    museau(g, K['visor'], K['trait'], r=(0.085, 0.052, 0.07))
+    tige = 'head'
+    if g.jeu:                                                     # au jeu, l'antenne se balance
+        tige = 'antenne'
+        p.os(tige, h, h + Yu * 0.15, 'head')
+    p.forme(C('antenne', tige, h, h + Yu * 0.1, 0.011, couleur=K['dark']), 'cornes')
+    p.forme(E('boule', tige, h + Yu * 0.125, V(0.034, 0.034, 0.034), couleur=K['coral']), 'cornes')
+    yeux(g, sourcil=K['dark'], paupiere=K['body'], joue=K['visor'], tour=K['dark'])
+    museau(g, K['visor'], K['trait'], r=(0.085, 0.052, 0.07),     # visage refait : pas de langue, un haut-parleur sombre et sa lumière
+           bouche=dict(langue=dict(large=0.62, recul=0.014, hauteur=0.009), couleurs=dict(bouche=K['pupil'], levre=K['trait'], langue=K['irisLight'])))
     p.parole['rythme'] = 1.0
     finir(g)
     p.aisance['etirer_haut'] = 0.45                               # plus haut, ses bras entrent dans les boulons d'oreilles

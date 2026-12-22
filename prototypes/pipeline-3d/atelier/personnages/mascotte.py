@@ -11,19 +11,23 @@ import numpy as np
 
 from fabrique.base import SIDES, C, E, Rx, Ry, Rz, V, Xl, Yu, Zf, ecailles, ellipse, euler, unit
 from fabrique.ouvrage import Personnage
+from personnages.regards import regards, volets
 
 VISIBLE = 0.066                                   # le rayon visible de l'œil, celui de Plume
 
 
-def gabarit(ident, nom, **couleurs):
-    """Le squelette et les volumes de Plume : rend tout ce qu'il faut pour poser les formes."""
-    p = Personnage(ident, nom)
+def gabarit(ident, nom, vrai=True, jeu=None, **couleurs):
+    """Le squelette et les volumes de Plume : rend tout ce qu'il faut pour poser les formes.
+    vrai : le visage refait (vraie bouche ou bec sur une langue, yeux rieurs, regard fâché). vrai=False : l'ancien visage.
+    jeu : le compagnon du jeu des exercices (personnages/jeu.py) : ses couleurs qui changent ({} : les siennes), et g.jeu, qui
+    demande les os des gestes drôles (queue2, queue3, oreille2, antenne, aile)."""
+    p = Personnage(ident if jeu is None else ident + '_jeu', nom)
     p.depliage = 60.0         # à 78, le bras et le flanc se recouvraient dans l'image : des taches
-    K = p.couleurs(**couleurs)
+    K = p.couleurs(**{**couleurs, **(jeu or {})})
     M = p.bipede(cheville=0.03, hanche=(0.075, 0.085), cuisse=0.09, jambe=0.1, taille=0.13, cou=0.165, epaule=(0.205, 0.05), bras=0.16, avantbras=0.15,
                  main=0.09, pied=(0, -0.009, 0.08))
     H, W, N = p.HIPS, p.WAIST, p.NECK
-    g = SimpleNamespace(p=p, K=K, M=M, HIPS=H, WAIST=W, NECK=N, long=0.31, yaw=0.36,
+    g = SimpleNamespace(vrai=vrai, jeu=jeu is not None, p=p, K=K, M=M, HIPS=H, WAIST=W, NECK=N, long=0.31, yaw=0.36,
                         HEADC=N + V(0, 0.09, 0), HEADR=V(0.25, 0.215, 0.222),
                         BELLYC=H + V(0, 0.035, 0), BELLYR=V(0.24, 0.205, 0.218),
                         CHESTC=W + V(0, 0.05, 0), CHESTR=V(0.205, 0.15, 0.192))
@@ -40,9 +44,11 @@ def tronc(g, ventre, buste):
     g.p.forme(E('buste', 'chest', g.CHESTC, g.CHESTR, paint=buste, proxy='corps'))
 
 
-def yeux(g, *, sourcil, paupiere, repos=0.045):
-    """Les sourcils et les yeux, à la place exacte de ceux de Plume (les lunettes du vestiaire s'y posent)."""
+def yeux(g, *, sourcil, paupiere, repos=0.045, joue=None, tour=None):
+    """Les sourcils et les yeux, à la place exacte de ceux de Plume (les lunettes du vestiaire s'y posent).
+    Visage refait : joue, la couleur de la paupière du bas (celle du masque) ; tour, celle de son bord."""
     p, K, on = g.p, g.K, g.on
+    vrais = volets(VISIBLE, joue, tour, sourcil) if g.vrai else {}
     pose = {}
     for nom, s in SIDES:
         bc = on(s * g.yaw, 0.5, 1.15)
@@ -52,7 +58,7 @@ def yeux(g, *, sourcil, paupiere, repos=0.045):
             p.forme(E(f'sourcil{j}{nom}', 'brow' + nom, bc + BR @ V(0.085 * math.sin(a), 0.085 * (math.cos(a) - 1), 0), V(0.018, 0.0105, 0.011), R=BR @ Rz(-a), couleur=sourcil, sig=0.004), 'tete')
         R = g.oeil_r[nom]
         o = p.oeil(nom, s, g.oeil_c[nom], R, (g.HEADC, g.HEADR), rayon=0.079, visible=VISIBLE, aplati=0.5, iris=(0.008, 0.0),
-                   couleurs=dict(blanc=K['blanc'], iris=K['iris'], irisClair=K['irisLight'], pupille=K['pupil']), paupiere=dict(couleur=paupiere, repos=repos, ferme=0.075))
+                   couleurs=dict(blanc=K['blanc'], iris=K['iris'], irisClair=K['irisLight'], pupille=K['pupil']), paupiere=dict(couleur=paupiere, repos=repos, ferme=0.075, **vrais))
         pose.update({'sommet' + nom: o['Cc'] + o['RHO'] * 1.03 * R[:, 2], 'regard' + nom: R[:, 2], 'haut' + nom: R[:, 1], 'rayon' + nom: VISIBLE})
     p.ancre('yeux', 'head', **pose)
     p.sourcils(haut=0.02, penche=0.42)
@@ -69,6 +75,36 @@ def expressions(g, coin):
     p.expression('triste', retouches=dict(moue=1.0), sourcils=(0.3, 0.8), paupieres=0.3)
     p.expression('fache', retouches=dict(moue=0.5), sourcils=(-0.7, -0.9), paupieres=0.2)
     p.expression('endormi', sourcils=(-0.3, 0.2), paupieres=0.85)
+
+
+def expressions_vraies(g, B, k=1.0, content=0.0, ravi=0.6):
+    """Les expressions de la vraie bouche (d'après Barnabé). k : la taille du museau (1 pour une bouche de 6 cm de demi-largeur).
+    content, ravi : de combien la mâchoire s'ouvre dans la joie et la grande joie."""
+    p, coin, milieu = g.p, B.coin, B.coin(0, 0)
+    deux = (1, -1)
+    # Doux : les coins montent peu ; les joues et les yeux disent le reste (un grand rictus fait peur).
+    p.retouche('sourire', [(coin(s), 0.05 * k, V(s * 0.004, 0.013, -0.003) * k) for s in deux] + [(g.joue(s), 0.075, V(0, 0.018, 0.006)) for s in deux])
+    p.retouche('moue', [(coin(s), 0.055 * k, V(-s * 0.004, -0.032, 0.0) * k) for s in deux] + [(milieu, 0.045 * k, V(0, 0.007, 0.003) * k)]
+               + [(g.joue(s), 0.06, V(0, -0.012, -0.002)) for s in deux])
+    p.retouche('dents', [(milieu, 0.07 * k, V(0, -0.012, 0) * k, 'bas'), (milieu, 0.07 * k, V(0, 0.008, 0) * k, 'haut')])
+    p.retouche('oh', [(coin(s), 0.07 * k, V(-s * 0.02, -0.012, 0.006) * k) for s in deux])
+    regards(p, content=dict(retouches=dict(sourire=1.0), machoire=content), ravi=dict(retouches=dict(sourire=0.8, oh=0.35), machoire=ravi),
+            surpris=dict(retouches=dict(oh=1.0), machoire=0.7), triste=dict(retouches=dict(moue=1.0)), fache=dict(retouches=dict(moue=1.0, dents=0.3)),
+            peur=dict(retouches=dict(moue=0.7, dents=0.6), machoire=0.35))
+
+
+def bouche_vraie(g, MU, r, couleur, *, large=0.68, courbe=0.2, **kw):
+    """Une vraie bouche (fabrique/bouche.py) sous un museau rond posé en MU, de rayons r : elle remplace le sourire peint."""
+    p, K, (rx, ry, rz) = g.p, g.K, r
+    J = MU + V(0, -0.70 * ry, 0.004)
+    p.forme(E('machoire', 'head', J, V(0.62 * rx, 0.42 * ry, 0.72 * rz), couleur=couleur), 'tete')
+    p.depliage = 50.0         # à 60, l'intérieur de la bouche se replie sur les lèvres dans l'image : des taches
+    y = -0.55
+    B = p.bouche(['tete', 'masqueL', 'masqueR', 'masqueM', 'babineL', 'babineR', 'museau', 'machoire'], J + V(0, 0.008, -0.06), MU + V(0, y * ry, rz * math.sqrt(1 - y * y)),
+                 largeur=large * rx, **{**dict(ouverture=0.5, parle=0.42, courbe=courbe, profondeur=0.06, pointu=0.85, portee=0.6, retrait=0.003, arrondi=0.003, tris=14000,
+                                               dents=None, langue=dict(large=0.5, recul=0.02, hauteur=0.012),
+                                               couleurs=dict(bouche=np.array([0.42, 0.13, 0.15]), levre=K['bouche'] * 0.6)), **kw})
+    return B
 
 
 def finir(g):
@@ -165,7 +201,7 @@ def tete(g, couleur, masque, tour, joue, fond=None, comble=False):
     return visage
 
 
-def museau(g, couleur, trait, r=(0.092, 0.056, 0.07), y=-0.24, narine=None, sourire=True):
+def museau(g, couleur, trait, r=(0.092, 0.056, 0.07), y=-0.24, narine=None, sourire=True, bouche=None):
     """Un museau rond, son sourire peint, et la mâchoire juste dessous (sinon on voit deux bouches)."""
     p = g.p
     MU, (rx, ry, rz) = g.on(0, y, 0.93), r
@@ -177,11 +213,14 @@ def museau(g, couleur, trait, r=(0.092, 0.056, 0.07), y=-0.24, narine=None, sour
         if narine is not None:
             for s in (1, -1):
                 col[devant & (np.hypot((q[:, 0] - s * 0.34 * rx) / 1.35, q[:, 1] - 0.43 * ry) < 0.0085)] = narine
-        if sourire:
+        if sourire and not g.vrai:
             arc = np.abs(q[:, 1] - ry * (-0.71 + 0.54 * (q[:, 0] / (0.63 * rx)) ** 2)) < 0.0036
             col[devant & arc & (np.abs(q[:, 0]) < 0.63 * rx)] = trait
         return col
     p.forme(E('museau', 'head', MU, V(*r), paint=peau, proxy='corps'), 'tete')
+    if g.vrai:
+        expressions_vraies(g, bouche_vraie(g, MU, r, couleur, **(bouche or {})), 0.63 * rx / 0.06)
+        return MU
     J = MU + V(0, -0.70 * ry, 0.004)
     p.machoire(J + V(0, 0.004, -0.71 * rz), J + V(0, -0.008, 0.71 * rz), 0.42,
                [E('machoire', 'jaw', J, V(0.587 * rx, 0.357 * ry, 0.67 * rz), couleur=couleur, proxy='corps', partie='head')], tris=900)
@@ -189,13 +228,24 @@ def museau(g, couleur, trait, r=(0.092, 0.056, 0.07), y=-0.24, narine=None, sour
     return MU
 
 
+def os_queue(g, pts):
+    """Les os d'une queue ; rend celui de chaque boudin. Un seul dans l'aventure ; au jeu, un par boudin (tail, queue2, queue3), pour qu'elle ondule."""
+    if not g.jeu:
+        g.p.os('tail', pts[0], pts[-2] if len(pts) > 2 else pts[-1], 'hips')
+        return ['tail'] * (len(pts) - 1)
+    noms = ['tail', 'queue2', 'queue3'][:len(pts) - 1]
+    for i, n in enumerate(noms):
+        g.p.os(n, pts[i], pts[i + 1], 'hips' if i == 0 else noms[i - 1])
+    return noms
+
+
 def queue(g, pts, rayons, couleur, **kw):
     """Une queue en boudins bout à bout ; les points se comptent depuis le bas du dos."""
     T0 = g.HIPS + V(0, -0.05, -0.15)
     pts = [T0 + V(*q) for q in pts]
-    g.p.os('tail', pts[0], pts[-2] if len(pts) > 2 else pts[-1], 'hips')
+    noms = os_queue(g, pts)
     for i in range(len(pts) - 1):
-        g.p.forme(C(f'queue{i}', 'tail', pts[i], pts[i + 1], rayons[i], rayons[i + 1], couleur=couleur, proxy='corps', partie='hips', **kw))
+        g.p.forme(C(f'queue{i}', noms[i], pts[i], pts[i + 1], rayons[i], rayons[i + 1], couleur=couleur, proxy='corps', partie='hips', **kw))
     return pts
 
 

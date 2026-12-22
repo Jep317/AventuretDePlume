@@ -1,7 +1,7 @@
 {
  "personnage": "berenice",
  "pieces": [],
- "points": 26757,
+ "points": 31291,
  "jointes": [],
  "lignes": [
   {
@@ -26,7 +26,7 @@
    "quoi": "mouvement « oui »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.006389820669866817
+   "pliure": 0.005714559668170441
   },
   {
    "quoi": "mouvement « non »",
@@ -44,13 +44,13 @@
    "quoi": "mouvement « triste »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.00690898622054232
+   "pliure": 0.006374541782762577
   },
   {
    "quoi": "mouvement « hausser »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.005737398364716876
+   "pliure": 0.003563830837776907
   },
   {
    "quoi": "mouvement « etirer »",
@@ -131,6 +131,12 @@
    "pliure": 0
   },
   {
+   "quoi": "expression « ravi »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
    "quoi": "expression « surpris »",
    "propre": true,
    "endroits": [],
@@ -149,6 +155,12 @@
    "pliure": 0
   },
   {
+   "quoi": "expression « peur »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
    "quoi": "expression « endormi »",
    "propre": true,
    "endroits": [],
@@ -158,7 +170,7 @@
    "quoi": "bouche grande ouverte, tête baissée",
    "propre": true,
    "endroits": [],
-   "pliure": 0.030640871145340465
+   "pliure": 0.026993697670664972
   },
   {
    "quoi": "regard au bout de sa course",

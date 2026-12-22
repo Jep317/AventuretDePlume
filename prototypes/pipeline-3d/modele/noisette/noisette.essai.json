@@ -1,7 +1,7 @@
 {
  "personnage": "noisette",
  "pieces": [],
- "points": 27723,
+ "points": 29016,
  "jointes": [],
  "lignes": [
   {
@@ -50,7 +50,7 @@
    "quoi": "mouvement « hausser »",
    "propre": true,
    "endroits": [],
-   "pliure": 0.005387841480037784
+   "pliure": 0.0039081596656608784
   },
   {
    "quoi": "mouvement « etirer »",
@@ -137,6 +137,12 @@
    "pliure": 0
   },
   {
+   "quoi": "expression « ravi »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
    "quoi": "expression « surpris »",
    "propre": true,
    "endroits": [],
@@ -150,6 +156,12 @@
   },
   {
    "quoi": "expression « fache »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
+   "quoi": "expression « peur »",
    "propre": true,
    "endroits": [],
    "pliure": 0

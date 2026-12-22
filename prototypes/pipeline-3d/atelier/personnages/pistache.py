@@ -5,14 +5,14 @@ import math
 
 import numpy as np
 
-from fabrique.base import SIDES, C, E, Rx, Ry, V, Xl, Yu, Zf, ecailles, ellipse, euler, unit
-from personnages.mascotte import VISIBLE, expressions, finir, gabarit, pattes, tronc, yeux
+from fabrique.base import SIDES, C, E, Rx, Ry, Rz, V, Xl, Yu, Zf, ecailles, ellipse, euler, unit
+from personnages.mascotte import VISIBLE, bouche_vraie, expressions, expressions_vraies, finir, gabarit, os_queue, pattes, tronc, yeux
 
 MAIN = dict(xs=[-0.037, 0, 0.037], y=0.055, len=[0.042, 0.036], r=0.016, open=[0.06, 0.05], closed=[0.85, 0.9], splay=0.16, thumb=dict(x=0.05, y=0.01, z=0.002, len=0.044))
 
 
-def decrire():
-    g = gabarit('pistache', 'Pistache', body='#7CC35A', light='#97D476', dark='#5A9E43', face='#C4E8A6', snout='#D8F0C2', nostril='#4E8A3A',
+def decrire(vrai=True, jeu=None):
+    g = gabarit('pistache', 'Pistache', vrai, jeu, body='#7CC35A', light='#97D476', dark='#5A9E43', face='#C4E8A6', snout='#D8F0C2', nostril='#4E8A3A',
                 belly='#FBE29A', bellyLight='#FFF0BE', stripe='#E7B85C', horn='#FFF1CC', hornDark='#E6CF95', spike='#F4956A', spikeDark='#DB7448',
                 blanc='#FFFDF6', iris='#C77D1A', irisLight='#EDAE4A', pupil='#22160F', rim='#4E8A3A', cheek='#F7A4A0', bouche='#8A3B2A')
     p, K, on = g.p, g.K, g.on
@@ -41,11 +41,11 @@ def decrire():
     # La queue : épaisse, elle descend derrière puis remonte sur le côté, une pointe orange au bout.
     T0 = g.HIPS + V(0, -0.05, -0.15)
     pts = [T0, T0 + V(0.07, -0.075, -0.075), T0 + V(0.18, -0.075, -0.1), T0 + V(0.25, 0.0, -0.1)]
-    p.os('tail', T0, pts[2], 'hips')
+    os_q = os_queue(g, pts)
     bout = unit(pts[3] - pts[2])
     for i, (ra, rb) in enumerate([(0.08, 0.055), (0.055, 0.042), (0.042, 0.028)]):
-        p.forme(C(f'queue{i}', 'tail', pts[i], pts[i + 1], ra, rb, couleur=K['body'], proxy='corps', partie='hips'))
-    p.forme(C('queuePointe', 'tail', pts[3] + bout * 0.035, pts[3] + bout * 0.105, 0.055, 0.008, plat=0.64, face=unit(np.cross(bout, Yu)), couleur=K['spike']), 'cornes')
+        p.forme(C(f'queue{i}', os_q[i], pts[i], pts[i + 1], ra, rb, couleur=K['body'], proxy='corps', partie='hips'))
+    p.forme(C('queuePointe', os_q[-1], pts[3] + bout * 0.035, pts[3] + bout * 0.105, 0.055, 0.008, plat=0.64, face=unit(np.cross(bout, Yu)), couleur=K['spike']), 'cornes')
 
     # Les ailes : un bras vert, une membrane festonnée derrière, une main à trois doigts ------
     for nom, s in SIDES:
@@ -58,10 +58,22 @@ def decrire():
         p.forme(C('bras' + nom, 'upperArm' + nom, sh, el, 0.05, 0.046, plat=0.62, face=Zp, paint=bras, proxy='membre'))
         p.forme(C('avantbras' + nom, 'foreArm' + nom, el, wr - 0.02 * d, 0.046, 0.04, plat=0.62, face=Zp, paint=bras, proxy='membre'))
         for j, (os_, o, y, l, w, tilt, key) in enumerate([('upperArm', sh, 0.03, 0.09, 0.044, 0.75, 'dark'), ('upperArm', sh, 0.1, 0.085, 0.042, 0.65, 'dark'),
-                                                          ('foreArm', el, 0.0, 0.11, 0.044, 0.7, 'dark'), ('foreArm', el, 0.065, 0.1, 0.038, 0.6, 'spike')]):
+                                                          ('foreArm', el, 0.0, 0.11, 0.044, 0.7, 'dark'), ('foreArm', el, 0.065, 0.1, 0.038, 0.6, 'spike')] if not g.jeu else []):
             a = o + y * d - Zf * 0.018 - Zp * 0.003 * j
             p.forme(C(f'membrane{j}{nom}', os_ + nom, a, a + l * (d * math.cos(tilt) - Zf * math.sin(tilt)), w, w * 0.4, plat=0.26, face=Zp, **(dict(paint=bras) if key == 'dark' else dict(couleur=K[key]))))
         p.main(nom, MAIN, paume=dict(r=(0.046, 0.038, 0.017), y=0.03, couleur=K['dark']), doigts=dict(couleur=K['dark'], bout=K['horn']), centre=0.05, demi=0.017)
+    if g.jeu:
+        # Au jeu des exercices, ses ailes sont dans son dos (elles battent, os aile<L|R>) et ses bras restent nus.
+        p.morceau('ailes', tris=3600, planche=0, plusieurs=True)
+        for nom, s in SIDES:
+            a0, R = g.CHESTC + V(s * 0.12, 0.05, -0.15), Ry(-s * 0.3)
+            haut = a0 + V(s * 0.22, 0.19, -0.06)
+            p.os('aile' + nom, a0, a0 + V(s * 0.17, 0.13, -0.05), 'chest')
+            p.forme(C('ailedoigt' + nom, 'aile' + nom, a0, haut, 0.02, 0.014, couleur=K['dark']), 'ailes')
+            for i, (dx, dy, r) in enumerate(((0.225, 0.075, 0.052), (0.16, 0.0, 0.056), (0.075, -0.045, 0.052))):     # trois festons
+                p.forme(E(f'ailecuir{i}{nom}', 'aile' + nom, a0 + V(s * dx, dy, -0.05), V(r, r * 1.15, 0.011), R=R, couleur=K['spike']), 'ailes')
+            p.forme(E('aileplat' + nom, 'aile' + nom, a0 + V(s * 0.125, 0.07, -0.045), V(0.125, 0.085, 0.012), R=R @ Rz(s * 0.45), couleur=K['spike']), 'ailes')
+            p.forme(E('ailebout' + nom, 'aile' + nom, haut + V(s * 0.004, 0.006, 0), V(0.018, 0.024, 0.016), couleur=K['horn']), 'ailes')
     pattes(g, cuisse=K['body'], pied=K['dark'], griffe=K['horn'])
 
     # La tête : le masque clair, le museau rond, les cornes et la crête ------------------------
@@ -95,7 +107,7 @@ def decrire():
                                 ('N1', g.HEADC + V(0, 0.155, -0.15), V(0, 0.75, -0.65), 0.07, 0.036), ('N2', g.HEADC + V(0, 0.06, -0.21), V(0, 0.35, -0.95), 0.055, 0.03)]:
         ax = unit(ax)
         p.forme(C('crete' + nom, 'head', base, base + ax * l, w, 0.006, plat=0.5, face=(Zf if nom in 'MLR' else Xl), couleur=K['spike']), 'cornes')
-    yeux(g, sourcil=K['dark'], paupiere=K['body'])
+    yeux(g, sourcil=K['dark'], paupiere=K['body'], joue=K['face'], tour=K['rim'])
 
     # Le museau : un œuf clair, deux narines, un sourire peint ; la mâchoire s'ouvre dessous.
     MU = on(0, -0.24, 0.93)
@@ -107,13 +119,18 @@ def decrire():
         devant = q[:, 2] > 0.0
         for s in (1, -1):
             col[devant & (np.hypot((q[:, 0] - s * 0.031) / 1.35, q[:, 1] - 0.024) < 0.0085)] = K['nostril']
-        arc = np.abs(q[:, 1] - (-0.040 + 9.0 * q[:, 0] ** 2)) < 0.0036
-        col[devant & arc & (np.abs(q[:, 0]) < 0.058)] = K['bouche']
+        if not vrai:
+            arc = np.abs(q[:, 1] - (-0.040 + 9.0 * q[:, 0] ** 2)) < 0.0036
+            col[devant & arc & (np.abs(q[:, 0]) < 0.058)] = K['bouche']
         return col
     p.forme(E('museau', 'head', MU, MR, paint=paint_museau, proxy='corps'), T_)
+    p.parole['rythme'] = 1.1
+    if vrai:
+        p.forme(E('menton', 'head', on(0, -0.42, 0.85), V(0.1, 0.06, 0.04), R=Rx(0.45), couleur=K['face']), T_)     # entre les deux disques
+        expressions_vraies(g, bouche_vraie(g, MU, MR, K['snout']))
+        return finir(g)
     J = MU + V(0, -0.039, 0.004)
     p.machoire(J + V(0, 0.004, -0.05), J + V(0, -0.008, 0.05), 0.42,
                [E('machoire', 'jaw', J, V(0.054, 0.02, 0.047), couleur=K['snout'], proxy='corps', partie='head')], tris=900)
     expressions(g, lambda s: MU + V(s * 0.052, -0.012, 0.052))
-    p.parole['rythme'] = 1.1
     return finir(g)

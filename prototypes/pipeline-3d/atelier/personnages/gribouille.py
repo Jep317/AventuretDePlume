@@ -9,8 +9,8 @@ from fabrique.base import SIDES, C, E, Rx, V, unit
 from personnages.mascotte import bras, finir, gabarit, museau, pattes, queue, tete, ventre_clair, yeux
 
 
-def decrire():
-    g = gabarit('gribouille', 'Gribouille', body='#9C8BE0', dark='#7A68C7', frill='#F6B183', edge='#EE9A68', dot='#FBE29A', snout='#B9ADEE', belly='#D9D0F7', horn='#FFF1CC',
+def decrire(vrai=True, jeu=None):
+    g = gabarit('gribouille', 'Gribouille', vrai, jeu, body='#9C8BE0', dark='#7A68C7', frill='#F6B183', edge='#EE9A68', dot='#FBE29A', snout='#B9ADEE', belly='#D9D0F7', horn='#FFF1CC',
                 blanc='#FFFDF6', iris='#3E9A47', irisLight='#79C96F', pupil='#1C2A16', cheek='#F4A6C0', bouche='#8A3B2A')
     p, K, on = g.p, g.K, g.on
     corps = lambda P: np.tile(K['body'], (len(P), 1))
@@ -43,7 +43,7 @@ def decrire():
         b = a + V(s * 0.012, 0.075, 0.03)
         p.forme(C('corne0' + nom, 'head', a, b, 0.032, 0.021, couleur=K['horn'], proxy='corps', partie='head'), 'cornes')
         p.forme(C('corne1' + nom, 'head', b, b + V(-s * 0.004, 0.07, 0.012), 0.021, 0.006, couleur=K['horn']), 'cornes')
-    yeux(g, sourcil=K['dark'], paupiere=K['body'])
+    yeux(g, sourcil=K['dark'], paupiere=K['body'], joue=K['body'], tour=K['dark'])
     MU = museau(g, K['snout'], K['bouche'], r=(0.096, 0.056, 0.074))
     n = MU + V(0, 0.034, 0.05)
     p.forme(C('corneNez', 'head', n, n + unit(V(0, 1, 0.35)) * 0.055, 0.021, 0.006, couleur=K['horn']), 'cornes')

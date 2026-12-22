@@ -1,7 +1,7 @@
 {
  "personnage": "gisele",
  "pieces": [],
- "points": 22616,
+ "points": 22466,
  "jointes": [],
  "lignes": [
   {
@@ -137,6 +137,12 @@
    "pliure": 0
   },
   {
+   "quoi": "expression « ravi »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
    "quoi": "expression « surpris »",
    "propre": true,
    "endroits": [],
@@ -155,6 +161,12 @@
    "pliure": 0
   },
   {
+   "quoi": "expression « peur »",
+   "propre": true,
+   "endroits": [],
+   "pliure": 0
+  },
+  {
    "quoi": "expression « endormi »",
    "propre": true,
    "endroits": [],
@@ -164,7 +176,7 @@
    "quoi": "bouche grande ouverte, tête baissée",
    "propre": true,
    "endroits": [],
-   "pliure": 0.05350744333040497
+   "pliure": 0.04639823117884024
   },
   {
    "quoi": "regard au bout de sa course",
