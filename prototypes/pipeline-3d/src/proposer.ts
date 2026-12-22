@@ -2,17 +2,15 @@
 // (« Je t'aide » / « Une autre fois »). Dire non ne coûte rien : on le retrouve en allant lui parler. Un habitant ne
 // propose DE LUI-MÊME qu'une fois par jeu (le registre s'en souvient d'une page à l'autre) : l'histoire n'est pas
 // coupée deux fois par la même question.
-import { annexes, jeuDe, SANS_ANNEXES } from './annexes'
+import { annexes, jeuDe, REPIT, SANS_ANNEXES } from './annexes'
 import { montrerBoutons } from './boutons'
 import type { Dire } from './panneau'
 import { DELAIS, relancer } from './relance'
 
 export const OUI = 'Je t’aide !', NON = 'Une autre fois'
 
-/** Entre deux jeux proposés, l'histoire respire : on ne passe pas d'un habitant qui demande à un autre (secondes). */
-const REPIT = 180
 let derniere = -Infinity
-/** Un jeu annexe vient de finir (joué ou refusé) : le répit commence. */
+/** Un jeu annexe vient de finir (joué ou refusé) : le répit commence (on ne passe pas d'un habitant qui demande à un autre). */
 export const respirer = () => { derniere = performance.now() / 1000 }
 
 /** L'habitant peut-il proposer ce jeu de lui-même, maintenant ? (jamais réussi, jamais proposé, pas juste après un autre

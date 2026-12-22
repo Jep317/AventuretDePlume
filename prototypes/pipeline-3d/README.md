@@ -3207,3 +3207,22 @@ Demande de Jérémie : prendre le train d'une gare à l'autre à n'importe quel 
   plafond : mieux vaut la caméra dehors, le long du train, puis la fenêtre par ses yeux (Plume hors de l'image).
 - *Limites* : de la rive est et de la montagne, Mirabou et Le Moulin ne sont que des escales (ces pages ne savent pas montrer la
   suite) ; les répliques neuves n'ont pas de voix enregistrée.
+
+### Planer d'un courant d'air à l'autre (22/12, Jérémie : « Fait les toutes »)
+
+Entre l'alpage et l'observatoire, dans les deux sens, l'enfant choisit par deux boutons : « Planer avec le vent » ou « Prendre le
+sentier » (moments `par-la-crete.alpage` et `par-la-crete.observatoire`, répliques MO30 et MO31 PROPOSÉES). On arrive pareil.
+Seul : `montagne-alpage.html#planer` (ou `#planer=retour`), qui enchaîne l'aller et le retour ; `&pause` et `window.alpage` pour les captures.
+
+- **Trois fichiers** : `planer-vol.ts` (le vol, sans dessin, donc testé : `npx vitest run --root . src/planer-vol.test.ts`) ;
+  `planer-trajets.ts` (où sont les courants, étape par étape : des données) ; `planer.ts` (`Tourbillon`, la pose de Plume, les
+  filets de vent, la caméra, le toucher). Un autre lieu n'a qu'à écrire son `Trajet` et donner `L.mener` (lieu-pilote.ts).
+- **Le jeu** : on touche un courant (le plus près du doigt), Plume y va et monte en tournant ; d'en haut on voit les deux suivants.
+  Aucun n'est mauvais. Ailleurs, un toucher fait une vrille. Sans toucher : consigne redite à 14 s et 30 s, et à 45 s le vent l'emporte.
+- **Le ciel est celui de la page de l'alpage dans les deux sens** : le retour charge l'alpage, vole, et Plume se pose dans la cour.
+  L'observatoire se voit au loin (objet de la halte). Plume ne va pas jusqu'à la Grande Lanterne : elle la verra au télescope.
+- *Leçons* : un virage limité en vitesse (elle vise, elle ne glisse pas sur une courbe) donne un vol souple sans réglage de courbes ;
+  ce qui vole s'efface à moins de 4 m de la caméra ; un filet se mesure en secondes, pas en images ; le vol
+  attend que Plume regarde du bon côté avant la dernière glissade. Le robot attend que `pret` revienne avant de toucher encore.
+- *Limites* : l'alpage n'a pas de soir (déjà vrai à pied) : partir de l'observatoire au couchant fait arriver en plein jour. La pose
+  en l'air est la commune (`Vivant.vol`, celle de l'envolée) : ailes, pattes repliées, regard devant.

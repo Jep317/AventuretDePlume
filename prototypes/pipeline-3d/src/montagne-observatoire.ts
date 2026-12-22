@@ -142,6 +142,7 @@ L.piloter({
     if (e.reveille && !debout) seLever()
     if (!e.reveille && !debout) W.couche(true)
   },
+  partir: (vers: string) => L.partir(vers),
   async arriver(depuis) {
     void L.voir(depuis === 'riviere.rive-est' ? 'escalier' : 'large', 0.1)
     await L.arriver(depuis)
@@ -186,7 +187,8 @@ L.piloter({
     // Ce qu'il y a à faire sur la terrasse, sinon le plan large (les deux chemins : l'escalier, le sentier de crête).
     const terrasse = ['reveil', 'telescope', 'attendre:soir'].some((x) => ids.includes(x))
     void L.voir(ids.includes('anatole') || ids.join() === 'annexe:etoiles' ? 'porte' : terrasse ? 'terrasse' : 'large', 1.4)
-    return L.toucher(ids)
+    // vers l'alpage, la page du moteur demande d'abord comment (planer, ou le sentier)
+    return L.toucher(ids, (id) => id !== 'montagne.alpage')
   },
   // ─── Le jeu annexe des étoiles (src/etoiles.ts ; la page de la montée le joue) ───
   /** Plume rejoint Anatole. */

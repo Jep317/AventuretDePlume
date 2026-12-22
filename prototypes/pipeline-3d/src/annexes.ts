@@ -189,6 +189,8 @@ export const annexes = new Annexes(stockDuNavigateur())
 const adresse = typeof location === 'undefined' ? new URLSearchParams() : new URLSearchParams(location.hash.slice(1))
 /** Aucun habitant ne propose un jeu de lui-même (les robots qui jouent l'histoire) ; on peut toujours aller le voir. */
 export const SANS_ANNEXES = adresse.has('sans-annexes')
+/** Entre deux jeux proposés, l'histoire respire (secondes) ; `#repit=0` : un robot qui veut les voir tous à la suite. */
+export const REPIT = Number(adresse.get('repit') ?? 180)
 if (adresse.get('annexes') === 'neuf') {
   annexes.vider()
   // On enlève seulement ce mot : le reste de l'adresse (des clés sans valeur) doit rester écrit pareil.
