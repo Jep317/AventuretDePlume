@@ -10,7 +10,7 @@ import { ajouter, lire, montrer, placer, type Pose } from './decor'
 import { nature as details } from './details'
 import { Eau, coulerTout } from './eau'
 import { hexton } from './matieres'
-import { varier } from './arbres'
+import { separerArbres, varier } from './arbres'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
 import { ABREUVOIR, CHEMIN, MER_Y, ROCHERS, RUISSEAU_BAS, RUISSEAU_HAUT, SENTIER, TERRASSE, hauteur, pres, teinte } from './alpage-relief'
 import type { Rendu } from './rendu'
@@ -218,6 +218,7 @@ export async function monterAlpage(R: Rendu, res: Ressources, png: (c: string) =
   // ─── Les papillons autour des fleurs ; l'état du matin ────────────────────────────────────────────────
   const papillons = ['papillon.1', 'papillon.2', 'papillon.3'].map((id) => M(id))
   const PAP: [number, number][] = [[-7.6, 1.2], [3.2, 2.0], [-1.0, -4.4]]
+  separerArbres(groupe)          // tout est planté : aucun arbre dans un autre
   return {
     T, poses, M,
     etat(e) { montrer(poses.filter((p) => p.d.etats), e) },

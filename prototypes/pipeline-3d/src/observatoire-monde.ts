@@ -12,7 +12,7 @@ import { Eau, coulerTout } from './eau'
 import { HaloLanterne, lueur } from './grande-lanterne'
 import { hexton, ton } from './matieres'
 import { CHEMIN, distLigne, hauteur, HALTE, LARGEUR_CHEMIN, LARGEUR_SOURCE, MER, niveauChemin, niveauSource, riviereLargeur, riviereNiveau, riviereX, SOURCE, sommet, surChemin, teinte, TERRASSE } from './observatoire-relief'
-import { varier } from './arbres'
+import { separerArbres, varier } from './arbres'
 import { bosquet, rochers, semer, surMaillage, terrain, touffes } from './relief'
 import type { Rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
@@ -273,6 +273,7 @@ export async function monterObservatoire(R: Rendu, res: Ressources, png: (c: str
   const CIBLES: Record<Cible, () => { p: Vector3; champ: number }> = {
     lanterne: () => ({ p: grande.cristal.clone().add(new Vector3(0, -0.3, 0)), champ: 6 }),
   }
+  separerArbres(R.monde)          // tout est planté : aucun arbre dans un autre
 
   return {
     T, poses, M, ciel, tube,

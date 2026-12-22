@@ -31,6 +31,7 @@ import { monterIle, monterMer } from './ile-monde'
 import { octets, rendu } from './rendu'
 import { avantLaCasquette } from './vestiaire'
 import { SortirMontrer, T as SORTIR } from './sortir'
+import { separerArbres } from './arbres'
 import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, placer as placerDecor } from './decor'
 import { farcesOuvertes, lireFarces, monterFarces, UTILES } from './farces'
 import { ANIMS_PORT } from './port-farces'
@@ -100,6 +101,7 @@ const EAU = -0.32
 
 // Le décor : au quai, ou en mer (le quai disparaît, le bateau est au large, l'île au loin).
 const decors = placerDecor(T, DECOR)
+separerArbres(R.monde)          // aucun arbre dans un autre
 const decorQuai: Object3D[] = [T.meubles.get('decor')!.racine, caisses.racine, ...decors.filter((x) => x.d.scene !== 'mer').map((x) => x.o.racine)]
 const decorMer: Object3D[] = decors.filter((x) => x.d.scene === 'mer' && x.d.objet !== 'quai_mer').map((x) => x.o.racine)
 for (const x of decors) if (x.d.scene === 'mer') x.o.racine.visible = false

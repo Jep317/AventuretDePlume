@@ -116,6 +116,7 @@ export function bosquet(liste: [number, number, number][], h: Hauteur, couleur =
     return c
   }))
   const m = new InstancedMesh(g, new MeshStandardMaterial({ color: '#FFFFFF', flatShading: true, roughness: 0.9 }), liste.length)
+  m.userData.arbre = 'lointain'          // un arbre pour separerArbres (src/arbres.ts)
   const M = new Matrix4(), q = new Quaternion()
   liste.forEach(([x, z, t], i) => {
     M.compose(new Vector3(x, h(x, z) - 0.2 * t, z), q, new Vector3(t, t * (1.8 + h2(i, 2) * 0.8), t))

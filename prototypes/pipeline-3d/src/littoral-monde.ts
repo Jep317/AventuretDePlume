@@ -3,7 +3,7 @@
 // la page du décor (ponton.ts) les montre l'un ou l'autre ; la page jouable (lot JE) les reprendra telle quelle.
 // Ce qui est commun aux deux : le relief (littoral-relief.ts), la mer qui monte et descend (eau.ts : Maree, flotter),
 // le bateau des loutres et ce qui flotte (posés sur le sable à marée basse), ce qui est posé sur le terrain, les arbres.
-import { varier } from './arbres'
+import { separerArbres, varier } from './arbres'
 import { Group, Vector3, type Object3D } from 'three'
 import { Aiguilles } from './aiguilles'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
@@ -172,6 +172,7 @@ export async function monterPonton(R: Rendu, res: Ressources, png: (c: string) =
   const pave = (x: number, z: number) => x > PONTON.quai[0] - 5 && x < PONTON.x0 + 0.5 && Math.abs(z) < 9.5
   const herbe = (x: number, z: number) => x < cotePonton(z) - 1.2 && !pave(x, z) && h(x, z) > EAU_HAUTE + 0.5
   semerSol(groupe, h, [-26, 22, -24, 22], herbe, (x, z) => herbe(x, z) && x < cotePonton(z) - 2.5, (x, z) => x < cotePonton(z) - 2, 41)
+  separerArbres(groupe)          // tout est planté : aucun arbre dans un autre
 
   const suitBateau = bateauSuit(M('bateau'), h)
   const suitFlotteurs = flotteurs(poses, h)
@@ -224,6 +225,7 @@ export async function monterPlage(R: Rendu, res: Ressources, png: (c: string) =>
   // le sol : la lisière au-dessus de la plage ; rien de haut près du chemin ni du haut de plage, où l'on passe
   const herbe = (x: number, z: number) => z < cotePlage(x) - 2.4 && !surCheminPlage(x, z, 0.25) && Math.abs(x) < 4.6 + Math.max(0, cotePlage(x) - z - 3)
   semerSol(groupe, h, [-24, 24, -30, 20], herbe, (x, z) => herbe(x, z) && z < cotePlage(x) - 3.5 && !surCheminPlage(x, z, 1.2), (x, z) => z < cotePlage(x) - 3, 51)
+  separerArbres(groupe)          // tout est planté : aucun arbre dans un autre
 
   // le ressac : une bande d'écume au bord de l'eau, qui suit la marée et va et vient
   const ressac = new Eau([new Vector3(), new Vector3(0, 0, 1)], { genre: 'ecume', largeur: 0.55, vitesse: 0.12, motif: 0.5, opacite: 0.8 })

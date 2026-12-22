@@ -5,6 +5,7 @@
 // Le nom de la boutique n'est pas peint : le bandeau est une étiquette vierge (« enseigne ») que le jeu remplira.
 import { CircleGeometry, Color, Fog, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three'
 import { Camera } from './camera'
+import { separerArbres } from './arbres'
 import { ajouter, animer, lire, placer } from './decor'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
@@ -29,6 +30,7 @@ R.orbit.maxDistance = 25
 const T = await Tableau.monter(DEF, res)
 const poses = placer(T, DECOR)
 await R.habiller(T, (c) => PNG['../modele/' + c])
+separerArbres(R.monde)          // aucun arbre dans un autre
 const cam = new Camera(R)
 const maison = T.meubles.get('boulangerie')!
 const plume = T.persos.get('plume')!
