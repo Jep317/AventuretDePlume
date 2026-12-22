@@ -191,3 +191,21 @@ export class AdviceBook {
 export function bubbleOnSuccess(s: { speaking: boolean; advising: boolean; aboutItem: boolean }): 'cheer' | 'keep' {
   return s.speaking || s.advising || s.aboutItem ? 'cheer' : 'keep'
 }
+
+/** Petits mots qui précèdent le mot redit (demande de Jérémie, 21/12 : pas de fioriture). */
+export const CONFIRM_WORDS = ['Oui', 'Bien', 'Super', 'Voilà'] as const
+/** Part des fois où Plume redit le mot seul, sans petit mot devant. */
+export const CONFIRM_ALONE = 0.25
+
+/**
+ * Ce que Plume dit quand l'élément vient d'être bien lu, pour que l'enfant soit sûr :
+ * « Oui, chat. », « Bien, chat. »… ou parfois « chat. » tout seul. Phrase : on ne la relit pas
+ * (trop long, ça ralentirait le jeu ; les mots déjà verts suffisent), seulement « Oui ! », « Bien ! »…
+ * Jamais deux fois de suite le même petit mot. `prev` : le petit mot d'avant (ou '' : mot seul).
+ */
+export function confirmLine(word: string | null, prev: string | null, rnd: () => number = Math.random): { text: string; lead: string } {
+  if (word && rnd() < CONFIRM_ALONE && prev !== '') return { text: `${word}.`, lead: '' }
+  const pool = CONFIRM_WORDS.filter((w) => w !== prev)
+  const lead = pool[Math.floor(rnd() * pool.length) % pool.length]
+  return { text: word ? `${lead}, ${word}.` : `${lead} !`, lead }
+}

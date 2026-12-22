@@ -130,6 +130,18 @@ export const plumeScenarios = [
     check: (r) => [0, 1].filter((i) => r.validatedAt(i) === undefined).map((i) => `mot ${i + 1} lu après la consigne : pas validé`),
   },
   {
+    name: 'écho, mots : Plume redit « loup » bien lu : sa voix ne valide pas le mot suivant',
+    lecture: 'l26-1b',
+    plume: ECHO,
+    tail: 6,
+    audio: [s(14), good('loup'), s(12)],
+    check: (r) => [
+      ...(r.validatedAt(0) === undefined ? ['« loup » bien lu : pas validé'] : []),
+      ...(r.voice.some((v) => /^((Oui|Bien|Super|Voilà), )?loup\.$/.test(v.dit ?? '')) ? [] : ['Plume n’a pas redit « loup »']),
+      ...(r.validatedAt(1) !== undefined ? ['le mot suivant a été validé par la voix de Plume'] : []),
+    ],
+  },
+  {
     name: 'casque, mots : l’enfant lit pendant la consigne : validé sans attendre, et Plume se tait',
     lecture: 'l26-1b',
     plume: CASQUE,
@@ -226,6 +238,27 @@ export const scenarios = [
       if (v0 === undefined) out.push('« gros » bien lu après « grosse » : jamais validé')
       else if (v0 < tGood + 0.5) out.push('« grosse » accepté pour « gros »')
       ;[1, 2].forEach((i) => r.validatedAt(i) === undefined && out.push(`mot ${i + 1} lu ensuite : pas validé`))
+      return out
+    },
+  },
+  {
+    // Demandes de Jérémie (21/12) : bouton « J'ai lu » seulement après deux vrais essais ratés ; au
+    // bout de quatre, Plume dit le mot et on passe. Une bonne lecture : Plume redit le mot.
+    name: 'quatre essais ratés (« grosse » pour « gros ») : bouton après deux, puis Plume dit le mot et on passe',
+    lecture: 'l26-2',
+    tail: 10,
+    audio: [s(3), bad('gros', 'grosse'), s(4), bad('gros', 'grosse'), s(4), bad('gros', 'grosse'), s(4), bad('gros', 'grosse'), s(6), good('bravo'), s(5)],
+    check: (r) => {
+      const out = []
+      const t2 = at(r, 'grosse') // premier
+      const before = r.events.filter((e) => e.t < t2 + 6)
+      if (before.some((e) => e.skip)) out.push('bouton « J’ai lu » visible avant deux essais ratés')
+      if (!r.events.some((e) => e.skip)) out.push('bouton « J’ai lu » jamais apparu')
+      const v0 = r.validatedAt(0)
+      if (v0 === undefined) out.push('pas passé au mot suivant après quatre essais ratés')
+      if (!r.events.some((e) => /C’est « gros »/.test(e.bubble))) out.push('Plume n’a pas dit le mot raté')
+      if (r.validatedAt(1) === undefined) out.push('« bravo » lu ensuite : pas validé')
+      if (!r.events.some((e) => /^(Oui|Bien|Super|Voilà), bravo\.$|^bravo\.$/.test(e.bubble))) out.push('Plume n’a pas redit « bravo »')
       return out
     },
   },

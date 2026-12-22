@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ADVICE_GAP_MS, AdviceBook, adviceFor, bubbleOnSuccess } from './advice'
+import { ADVICE_GAP_MS, AdviceBook, adviceFor, bubbleOnSuccess, confirmLine } from './advice'
 
 describe('adviceFor', () => {
   it('lettre muette prononcée', () => {
@@ -81,5 +81,23 @@ describe('bubbleOnSuccess (bulle quand le mot est bien lu)', () => {
   })
   it('bulle neutre (consigne déjà dite) : rien ne change', () => {
     expect(bubbleOnSuccess({ speaking: false, advising: false, aboutItem: false })).toBe('keep')
+  })
+})
+
+describe('confirmLine', () => {
+  const seq = (...v: number[]) => () => v.shift() ?? 0
+  it('petit mot puis le mot', () => {
+    expect(confirmLine('chat', null, seq(0.9, 0))).toEqual({ text: 'Oui, chat.', lead: 'Oui' })
+  })
+  it('parfois le mot seul, jamais deux fois de suite', () => {
+    expect(confirmLine('chat', 'Oui', seq(0.1))).toEqual({ text: 'chat.', lead: '' })
+    expect(confirmLine('chat', '', seq(0.1, 0)).lead).not.toBe('')
+  })
+  it('jamais deux fois le même petit mot', () => {
+    for (let i = 0; i < 50; i++) expect(confirmLine('chat', 'Super').lead).not.toBe('Super')
+  })
+  it('phrase : seulement le petit mot', () => {
+    const c = confirmLine(null, null, seq(0.1, 0.99))
+    expect(c.text).toMatch(/^(Oui|Bien|Super|Voilà) !$/)
   })
 })

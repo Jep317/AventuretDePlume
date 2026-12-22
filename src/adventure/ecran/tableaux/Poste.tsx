@@ -761,7 +761,7 @@ export function Poste({ actifs, onTouch, cases, rangees, enVrac, riche = true, v
         </g>
       ) : (
         <g transform="translate(1054 548)">
-          <Plume size={224} accessories={tenue} />
+          <Plume flat size={224} accessories={tenue} />
         </g>
       )}
 

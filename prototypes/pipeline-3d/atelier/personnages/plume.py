@@ -13,12 +13,13 @@ from fabrique.ouvrage import Personnage
 MAIN = dict(xs=[-0.037, 0, 0.037], y=0.055, len=[0.05, 0.042], r=0.0145, open=[0.06, 0.05], closed=[0.85, 0.9], splay=0.16, thumb=dict(x=0.05, y=0.01, z=0.002, len=0.048))
 
 
-def decrire(vrai=True, essai=False):
-    """vrai : l'essai du 22/12, un bec qui s'ouvre et sourit pour de bon (fabrique/bouche.py) ; le modèle s'appelle alors plumevrai."""
-    p = Personnage('plumevrai' if essai else 'plume', 'Plume')
-    K = p.couleurs(body='#2FB3C2', light='#63D0DA', dark='#1E8FA3', deep='#17788A', tuft='#2A6FB0', tuftLight='#4C93D6', face='#FDF1D6', belly='#FBE29A',
+def decrire(ident=None, teinte=None, vrai=True, essai=False):
+    """`teinte` : d'autres couleurs que les siennes (plume_jeu.py, la Plume des exercices et du vestiaire).
+    vrai : l'essai du 22/12, un bec qui s'ouvre et sourit pour de bon (fabrique/bouche.py) ; avec essai, le modèle s'appelle plumevrai."""
+    p = Personnage(ident or ('plumevrai' if essai else 'plume'), 'Plume')
+    K = p.couleurs(**{**dict(body='#2FB3C2', light='#63D0DA', dark='#1E8FA3', deep='#17788A', tuft='#2A6FB0', tuftLight='#4C93D6', face='#FDF1D6', belly='#FBE29A',
                    bellyLight='#FFF2C2', scallop='#E7B85C', tip='#8BCF4E', beak='#F59A2A', beakLight='#FFC366', beakDark='#D97B12', bouche='#8A3B2A',
-                   feet='#F2A33A', feetDark='#D4862A', iris='#8A5426', irisLight='#B97A3E', pupil='#1B1410', cheek='#F7A4A0', rim='#17788A')
+                   feet='#F2A33A', feetDark='#D4862A', iris='#8A5426', irisLight='#B97A3E', pupil='#1B1410', cheek='#F7A4A0', rim='#17788A'), **(teinte or {})})
     M = p.bipede(cheville=0.03, hanche=(0.075, 0.085), cuisse=0.09, jambe=0.1, taille=0.13, cou=0.165, epaule=(0.205, 0.05), bras=0.16, avantbras=0.15,
                  main=0.09, pied=(0, -0.009, 0.08))
     HIPS, WAIST, NECK = p.HIPS, p.WAIST, p.NECK

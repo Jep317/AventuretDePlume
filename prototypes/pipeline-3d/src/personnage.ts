@@ -154,7 +154,6 @@ interface Chaine {
   fa0: Quaternion
   fb0: Quaternion
 }
-interface Piste { repos?: Interpolant; depart?: Quaternion }
 interface Clip { duree: number; genre: string; libres: boolean; os: Map<string, { val: Interpolant; depart: Quaternion }>; bassin?: { val: Interpolant; depart: Vector3 } }
 export interface Volume { v: FicheVolume; os: Bone; local: Matrix4; a: Vector3; b: Vector3; f?: Vector3; piece?: string }
 
