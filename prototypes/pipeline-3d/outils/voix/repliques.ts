@@ -17,6 +17,8 @@ import * as POTEAU from '../../src/poteau.textes'
 import * as THEATRE from '../../src/theatre.textes'
 import * as GOUTER from '../../src/gouter.textes'
 import * as ARDOISE from '../../src/ardoise.textes'
+import * as FACADES from '../../src/facades.textes'
+import * as SOUHAITS from '../../src/souhaits.textes'
 import * as TROUVES from '../../src/objets-trouves.textes'
 import * as CARTE from '../../src/carte-postale.textes'
 import * as DROLE from '../../src/drole.textes'
@@ -43,7 +45,7 @@ import { reglageVoix, type Emotion } from '../../../../src/adventure/noyau/emoti
   // Les répliques dites hors des moments (arrivées dans un lieu, indices) : tout ce que les fiches exportent.
   for (const m of [PROLOGUE, PONT, RIVE, TEMPETE]) fouiller(Object.values(m))
   // Les jeux annexes (hors du moteur) : le socle, puis un fichier de textes par jeu.
-  for (const m of [SOCLE_ANNEXES, FIN_JOURNEE, MOT_DOUX, ETOILES, PANNEAUX, PELOTES, THEATRE, ATTENTE, GOUTER, ARDOISE, TROUVES, CARTE, POTEAU, DROLE, PASSAGES, COURRIER, JARDIN, REVES, BATEAU_PAPIER]) fouiller(Object.values(m))
+  for (const m of [SOCLE_ANNEXES, FIN_JOURNEE, MOT_DOUX, ETOILES, PANNEAUX, PELOTES, THEATRE, ATTENTE, GOUTER, ARDOISE, TROUVES, CARTE, FACADES, SOUHAITS, POTEAU, DROLE, PASSAGES, COURRIER, JARDIN, REVES, BATEAU_PAPIER]) fouiller(Object.values(m))
   const lignes = [...vu.values()].map((l) => ({ ...l, reglage: reglageVoix(car.get(l.qui), l.emotion), timbre: car.get(l.qui)?.voix.timbre }))
   writeFileSync(sortie, JSON.stringify({ lignes, caracteres: CARACTERES.map((c) => ({ id: c.id, nom: (c as { nom?: string }).nom, voix: c.voix })) }, null, 1))
 }

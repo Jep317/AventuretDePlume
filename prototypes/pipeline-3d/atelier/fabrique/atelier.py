@@ -590,6 +590,8 @@ def renseignements(o):
             r['etiquettes'] = i['etiquettes']
         if i.get('decor'):
             r['decor'] = True
+        if i.get('teintes'):
+            r['teintes'] = i['teintes']            # ce que le jeu peut repeindre (l'image « masque ») : la couleur de chaque rôle
         if i.get('places'):
             r['places'] = i['places']
         for k in ('zones', 'accroches'):

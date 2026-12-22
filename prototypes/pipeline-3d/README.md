@@ -44,6 +44,7 @@ sont donc faites par three.js dans Chromium (`outils/vues.cjs`).
 | construire la page d'aperçu | `npx vite build` (un seul fichier, `dist/index.html`) | 3 s |
 | jouer un tableau avec le robot | `CHROMIUM=… node outils/jouer-arrivee.cjs` (ou `jouer-tri.cjs`) | 30 s |
 | construire la page d'un tableau | `PAGE=poste npx vite build` (`dist-poste/poste.html`, seulement les fichiers du tableau) | 3 s |
+| voir toute l'île du dessus, avec les écarts entre décors | `PAGE=survol npx vite build` (`dist-survol/survol.html`) | 5 s |
 | prendre des images de la page | `node outils/vues.cjs dist/index.html /tmp/vues face 1.5` (voir l'en-tête du fichier) | 10 s |
 
 Chaque fabrication finit par un **contrôle de fabrication** et sort avec le code 1 s'il trouve une
@@ -274,6 +275,10 @@ toucher invisibles, lueurs) n'est pas jugé.
 | moins de 5 mm | rien (un pied posé, une main qui touche) |
 | 5 mm à 1,5 cm | **frôlement** : listé, toléré |
 | 1,5 cm et plus | **grosse traversée** : la page est à reprendre |
+
+Une paroi mince cache une grosse traversée derrière un petit chiffre : la profondeur ne dépasse jamais la moitié de
+son épaisseur. À la halte, « 2 cm dans l'abri » était Plume passant à travers le mur (4 cm) pour aller au banc. Sur un
+mur, une porte, une barrière, regarder le trajet, pas la profondeur.
 
 ```sh
 PAGE=tournee npx vite build                                    # comme d'habitude
@@ -2879,6 +2884,9 @@ abime] [--pomme 0] [--erreur] [--taille 915x412 --doigt]`. Aperçus hors app : `
 - Ensemble (22/12) : `"cache": "<nom>"` au lieu de `true` fait s'effacer d'un coup tous les objets qui portent ce nom
   (`Masque.preparer` : une liste dans la liste). La rue : une seule maison d'en face s'effaçait, sa voisine bouchait
   encore un tiers de l'image ; toute la rangée s'efface maintenant dès que l'une gêne.
+- Ce qui reste (22/12) : `"bas": 0.36` laisse voir le bas de la maison effacée, coupée à hauteur de genou avec son
+  plancher (src/bas.ts, `Masque.laisser`) ; sans lui, la rangée effacée laissait une pelouse vide. Effacer une maison
+  montre aussi ce qui était caché DEDANS : un arbre de la place y était planté, on l'a sorti.
 - On n'ajoute un objet à la liste que s'il gêne VRAIMENT à une vue qu'on joue (on le voit en jouant, pas en
   théorie) ; jamais le sujet du tableau, ce sur quoi on marche, ni ce qui se touche. Si un objet gêne une seule vue,
   préférer d'abord déplacer la caméra de cette vue.
@@ -4032,3 +4040,44 @@ change se refait donc deux fois : `fabriquer.py personnage <nom>`, puis `<nom>_j
 - Une forêt trop claire après coup : semer plus d'arbres ou de plus petits, jamais enlever l'appel.
 - Une nouvelle forêt répétée (InstancedMesh) porte `userData.arbre`, sinon elle n'est ni séparée ni contrôlée.
 - CONTRÔLE : `node outils/arbres-croises.cjs dist-halte/halte.html [--liste]` coupe les vrais triangles, sans rien partager avec la règle. Restent : les saules de la berge entre eux (posés à la main, on y joue) et quelques effleurements au loin (luge, alpage).
+
+### Mirabou en couleurs et la boîte à souhaits (lot JA6, 22/12) : jeux annexes 4 et 13
+
+- **Ce que c'est.** Après la tempête, les façades sont sales ; Lili (la timide) demande qu'on vienne avec elle voir les
+  voisins. Chacun a écrit ce qu'il aime (jamais une couleur) ; l'enfant lit, puis choisit un pot pour le mur, les volets,
+  la porte. Toute couleur est acceptée ; celle que l'habitant redoute le fait rire. Deux enseignes attendent un mot des
+  dictées (« Chez Rosalie », « Au beau bateau »). Sur la place, la boîte rouge de Lucie : trois souhaits à lire, un seul à
+  réaliser, et trois images pour dire ce que c'est (balançoire, kiosque, grande table).
+- **Où.** `src/facades.ts` + `facades.textes.ts`, `src/souhaits.ts` + `souhaits.textes.ts` + `souhaits-place.ts`,
+  `src/peindre.ts` (la peinture elle-même). Le village après la tempête n'existait pas : c'est la page de la tournée
+  avec `#apres-tempete` (rien n'y est gardé de l'histoire), ouverte par « 🎨 Se promener au village » dans jouer.html
+  (à la fin de l'histoire, et sur l'écran de reprise une fois la tempête passée).
+- **Repeindre un objet de l'atelier.** `repeignable(o, teintes, règles)` (`atelier/objets/_village.py`) fabrique, à côté
+  de l'image, un masque (`<id>.masque.png` : rouge = mur, vert = volets, bleu = porte) et note dans la fiche la teinte
+  d'origine de chaque rôle. Le jeu multiplie l'image par le rapport des deux teintes : les planches, les pierres et les ombres peintes
+  restent. Un nouveau lieu qui montre ces maisons appelle `new Facades()`, `monter`, `remettre` : il relit la trace
+  `facades` du registre. C'est fait pour la rue, la place, la boulangerie et le village vu de la luge. La carte de l'île
+  et l'arrivée restent d'origine exprès : on les voit avant la tempête.
+- **Vérifier.** `node outils/jouer-couleurs.cjs facades|enseigne|rosalie|souhaits|kiosque|table [--pixel7]` ;
+  `node outils/jouer-reprise.cjs --lien <dossier> --seulement village` ; `src/couleurs.test.ts`.
+- **Leçons.** (1) Un panneau de choix ne doit pas cacher ce qu'il change : il se met à droite (en bas, debout) et la caméra
+  décale la maison de l'autre côté. (2) Une petite habitante se cadre de près, et Plume se place à côté d'elle, pas devant.
+  (3) Une devanture peut être cachée par le décor d'un autre jeu (le rideau du théâtre cachait l'auberge) : regarder du
+  point de vue large avant d'y mettre du texte à lire. (4) Un jeu annexe de plus sur la place peut se proposer au rechargement et
+  bloquer le robot d'un autre jeu : chaque robot marque les propositions voisines comme entendues.
+- **Bilan.** Devenu commun : le masque de peinture, `renommer` un écriteau, la promenade d'après la tempête. Propre à la
+  scène : la planche de l'auberge, les trois constructions. Le plus coûteux : les cadrages au téléphone. (5) Assis sur une planche
+  (`souhaits-place.ts`, `jambe`) : la cheville se calcule depuis la hanche (cuisse à plat devant, mollet qui pend en avant), jamais
+  depuis le pied au repos, sinon les petits corps ronds ont l'air debout ; les mains se posent après `vivre` (`tenir`).
+
+## L'île vue du dessus, à survoler (22/12) : contrôler que les décors se raccordent
+
+Outil pour Jérémie, pas un écran du jeu. Chaque décor du jeu est posé à sa vraie place et à sa vraie taille sur l'île de `ile-plan.ts`.
+
+- **Construire** : `PAGE=survol npx vite build` (`dist-survol/survol.html`, un seul fichier). Les places viennent des fichiers `*.decor.json` : un objet déplacé dans un décor bouge sur la carte à la construction suivante.
+- **Un objet nouveau ou refait** : `npx tsx outils/miniatures.ts decors` d'abord (il refait `modele/ile/decors.glb`, les objets allégés).
+- **Un lieu nouveau** : une ligne dans `DECORS` (`src/survol-lieux.ts`) : son décor, un point du décor et le même point sur l'île, son orientation. `sur` dit d'où vient cette place : `exact` (le même objet existe des deux côtés), `cale` (lue sur le plan), `suite` (le bout du chemin du voisin).
+- **Les écarts sont calculés, pas écrits** (`src/survol-raccords.ts`) : direction des sorties, repères vus au loin (phare, Grande Lanterne), mêmes objets vus de deux décors. Un décor corrigé fait disparaître son écart. Contrôle : `npx vitest run survol`.
+- **Leçon** : chaque décor était juste seul, les erreurs sont entre les décors (la place envoie au moulin par l'ouest, l'île le met au nord-est). Avant de poser une sortie ou un repère au loin, regarder sa direction sur cette carte.
+- **Les ruisseaux des décors** sont dans `RUISSEAUX` (`src/ile-plan.ts`) : le sol se creuse et l'eau se dessine seuls. Un ruisseau nouveau dans un décor s'y ajoute, prolongé jusqu'à la rivière ou la mer.
+- **Leçon** : un décor fait pour une seule vue triche sur les distances du fond. La carte n'affiche pas ces fonds, elle compare seulement leur direction et leur distance.

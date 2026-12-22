@@ -28,6 +28,8 @@ export interface FicheObjet {
   etiquettes?: { nom: string; centre: [number, number, number]; largeur: number; hauteur: number; normale: [number, number, number]; haut?: [number, number, number] }[]
   /** Un décor (un lieu entier) : il reçoit les ombres sans en porter. */
   decor?: boolean
+  /** Ce que le jeu peut repeindre (l'image « masque », src/peindre.ts) : la couleur d'origine de chaque rôle. */
+  teintes?: Record<string, string>
   /** Une matière mouillée (la boue) : sa rugosité à l'écran, sinon celle de tous les objets. */
   luisant?: number
   /** Les places où un personnage se tient sur ce meuble (la barreuse du bateau) : repère du meuble. */
