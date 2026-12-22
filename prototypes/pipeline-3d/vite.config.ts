@@ -85,10 +85,11 @@ function fichiersAnnonces(): Plugin {
         }
         voir(ctx.chunk.fileName)
         parPage[ctx.filename.split('/').pop()!] = [...programmes, ...fichiers]
+        // `crossorigin` comme la demande de src/rendu.ts (`image`) : sinon l'image serait lue deux fois.
         // (Une image d'attente ne se demande que quand elle sert : elle ne retarde pas le tableau.)
         return [...fichiers].filter((f) => !f.includes('attente-')).map((f) => ({
           tag: 'link', injectTo: 'head' as const,
-          attrs: f.endsWith('.webp') ? { rel: 'preload', as: 'image', href: `./${f}` } : { rel: 'preload', as: 'fetch', crossorigin: '', href: `./${f}` },
+          attrs: f.endsWith('.webp') ? { rel: 'preload', as: 'image', crossorigin: '', href: `./${f}` } : { rel: 'preload', as: 'fetch', crossorigin: '', href: `./${f}` },
         }))
       },
     },

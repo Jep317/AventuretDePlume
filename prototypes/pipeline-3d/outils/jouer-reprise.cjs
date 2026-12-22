@@ -30,6 +30,7 @@ const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
     const p = await c.newPage()
     p.fautes = []
     p.on('pageerror', (e) => p.fautes.push(String(e)))
+    require('./serveur.cjs').surveiller(p, p.fautes)
     await p.goto(s.base + 'lien.json')
     await p.evaluate((x) => { for (const [k, v] of Object.entries(x)) localStorage.setItem(k, v) }, { 'plume.save': VRAI, ...stockage })
     await p.goto(s.base + 'jouer.html#vite=6&muet&sans-annexes')
