@@ -2,9 +2,9 @@
 # revers, une semelle. Le pied du personnage est tassé dedans tant que la botte est portée.
 import numpy as np
 
-from fabrique.base import SIDES, C, E, T, V, Zf, frame_y
+from fabrique.base import SIDES, C, T, V, Zf, frame_y
 from fabrique.ouvrage import Piece
-from pieces.vestiaire._jeu import nuance
+from pieces.vestiaire._jeu import nuance, pied_chausse
 
 COULEURS = ['jaune', 'rouge', 'vert', 'bleu', 'rose']
 
@@ -22,10 +22,7 @@ def decrire(p, c):
             col[(((q[:, 0] - 0.4 * w) / 0.012) ** 2 + ((q[:, 2] - 0.62 * long) / 0.02) ** 2 < 1) & (q[:, 1] > 0)] = nuance(c, 0.6)   # un reflet
             col[P[:, 1] < 0.016] = nuance(c, -0.4)
             return col
-        av = an + V(0, 0.5 * h - an[1], 0)
-        pied = [a.forme(E('pointe' + nom, 'foot' + nom, av + Zf * 0.55 * long, V(w, 0.5 * h, 0.5 * long), paint=cuir, couleur=c, proxy='corps')),
-                a.forme(E('talon' + nom, 'foot' + nom, av + Zf * 0.08 * long, V(0.82 * w, 0.5 * h, 0.45 * long), paint=cuir, couleur=c, proxy='corps'))]
-        a.forme(E('semelle' + nom, 'foot' + nom, V(an[0], 0.009, an[2] + 0.36 * long), V(1.02 * w, 0.0085, 0.72 * long), couleur=nuance(c, -0.4)))
+        pied = pied_chausse(a, p, nom, cuir, c, nuance(c, -0.4))
         rt = 0.8 * w
         bas, haut = an + V(0, 0.92 * rt + 0.005 - an[1], 0.1 * long), an + V(0, pd['tige'] - an[1], 0.1 * long)
         tige = a.forme(C('tige' + nom, 'shin' + nom, bas, haut, 0.92 * rt, rt, paint=cuir, couleur=c, proxy='membre'))

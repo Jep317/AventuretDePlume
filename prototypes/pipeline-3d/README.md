@@ -2884,3 +2884,29 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Leçon, mesurer avant d'alléger* : la page du pont mettait 4 à 6 min à charger sous robot. Ce n'était pas ses 26 Mo mais une recherche du moteur (`search`) qui épuisait 50 000 parties à chaque ouverture pour ne rien trouver, avant une seconde qui répond en 22 ms. Retirée (aussi dans les grottes) : 274 s → 30 s. Une `search` appelée dans une page doit toujours aboutir ; sinon la remplacer par une suite de gestes écrite.
 - *Un seul ordre pour le toucher* (`tournee.ts`) : la bête elle-même, puis ce qui est utile, puis une farce, puis la zone large de la bête. Une farce rend la main (`ouFarce` → null) dès que la navigation prend le doigt.
 - *Relances* : une seule façon (`relance.ts`), le grenier y est passé.
+
+### Le vrai vestiaire du jeu, en 3D (22/12, demande de Jérémie) : un objet du jeu = une pièce de l'atelier
+
+Ce qu'on équipe dans le vestiaire du jeu se voit dans l'aventure 3D. La page lit la sauvegarde sans jamais l'écrire
+(`src/vestiaire.ts`) et charge les modèles à côté d'elle (`vestiaire/<perso>/`). Un objet pas encore fait en 3D est ignoré.
+
+**Ajouter un objet** : `atelier/pieces/vestiaire/<id du jeu>.py`, avec `COULEURS` (celles du jeu, dans l'ordre : la première est
+celle de départ) et `decrire(p, c)`. Regarder d'abord son dessin dans `src/data/wardrobe.tsx` (ou `src/data/items/`) : c'est lui
+qu'on refait en volume. Puis `outils/essai-vestiaire.sh fabriquer`, `planche`, `mouvements`. `outils/vestiaire.ts` vérifie ids,
+couleurs, teintes et emplacements contre le jeu.
+
+**La règle de Jérémie** : un objet ne change jamais une partie du corps. Il est posé dessus. Quand le corps dépasserait :
+`plie` couche un os tant que la pièce est portée (`coucher` : les aigrettes sous un chapeau) ; `tasser` ramène la peau couverte
+sous la pièce (plumes sous un pull, doigts dans une botte). Tout revient quand on l'ôte.
+
+**Ce qui sert à tous** (`pieces/vestiaire/_jeu.py`) : `assise` (où se pose un chapeau), `coucher`, `anneau`, `bretelle`,
+`pied_chausse`, `etoile`, `nuance` ; `lunettes.decrire(…, verre=…)`, `sacoche.sangle(…)`, `sac_dos.decrire(…)`.
+
+**Leçons** :
+- Des bouts qui ne se touchent pas : `plusieurs=True`, sinon la fabrique ne garde que le plus gros.
+- Un drap (cape) se fait en lés : des boudins plats (`plat`, `face`) plus larges que l'écart entre eux. Un quadrillage de boudins ronds
+  donne un grillage et coûte quatre fois plus cher.
+- La tige d'une chaussure va sur l'os `shin`, pas sur `foot` : sinon elle entre dans la cuisse dès que Plume plie les genoux.
+- Une sangle en travers du dos ne doit pas lire la tête (`tete=False`), sinon elle s'écarte du corps.
+- Toléré, vu à l'image : basket contre cuisse au plus bas de « accroupir » (0,6 cm), pan d'écharpe contre le ventre dans « incliner » (0,4 cm).
+- Le contrôle d'une pièce n'a pas besoin de la mesure des articulations : `outils/personnage.ts … --bref` (40 s au lieu de 2 min).

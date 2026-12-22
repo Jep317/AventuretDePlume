@@ -63,3 +63,27 @@ def anneau(a, nom, os_, c, rx, rz, m, n=40, **kw):
     pts = [c + V(rx * np.sin(t), 0, rz * np.cos(t)) for t in np.linspace(0, 2 * np.pi, n + 1)]
     for i in range(n):
         a.forme(C(f'{nom}{i}', os_, pts[i], pts[i + 1], m, epouse=True, **kw))
+
+
+def pied_chausse(a, p, nom, peinture, c, semelle, epais=0.0085):
+    """Le bas d'une chaussure : la pointe et le talon, qui contiennent toute la patte, et la semelle. Rend les formes
+    où tasser le pied."""
+    from fabrique.base import E, Zf
+    pd = p.info['ancres']['pieds']
+    an, w, long, h = pd['cheville' + nom], pd['largeur'], pd['longueur'], pd['hauteur']
+    av = an + V(0, 0.5 * h - an[1], 0)
+    pied = [a.forme(E('pointe' + nom, 'foot' + nom, av + Zf * 0.55 * long, V(w, 0.5 * h, 0.5 * long), paint=peinture, couleur=c, proxy='corps')),
+            a.forme(E('talon' + nom, 'foot' + nom, av + Zf * 0.08 * long, V(0.82 * w, 0.5 * h, 0.45 * long), paint=peinture, couleur=c, proxy='corps'))]
+    a.forme(E('semelle' + nom, 'foot' + nom, V(an[0], epais + 0.0005, an[2] + 0.36 * long), V(1.02 * w, epais, 0.72 * long), couleur=semelle))
+    return pied
+
+
+def bretelle(p, x, de, a, marge, n=14, hauteur=0.2):
+    """Les points d'une bretelle dans le plan vertical x : du dos (de = 0) par-dessus l'épaule (0,5) jusqu'au devant (1),
+    posés sur la peau du tronc et de l'épaule à `marge`."""
+    from pieces._outils import peau, sortir
+    dos = p.info['ancres']['dos']
+    m, by = unit(dos['normale']), dos['rayons'][1]
+    centre = dos['centre'] - m * dos['rayons'][2] + V(x, hauteur * by, 0)
+    tout = peau(p, os_=('chest', 'hips', 'upperArmL', 'upperArmR'))
+    return [sortir(tout, centre, m * np.cos(k * np.pi) + V(0, 1, 0) * np.sin(k * np.pi), marge) for k in np.linspace(de, a, n)]

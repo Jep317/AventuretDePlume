@@ -5,12 +5,13 @@ import math
 
 import numpy as np
 
-from fabrique.base import SIDES, C, T, frame_y
+from fabrique.base import SIDES, C, E, T, frame_y
 from fabrique.ouvrage import Piece
 from pieces._outils import peau, poser
 
 
-def decrire(p, ident='lunettes', monture='#3A2A22', epais=0.09, lacets=(0.95, 1.25, 1.55)):
+def decrire(p, ident='lunettes', monture='#3A2A22', epais=0.09, lacets=(0.95, 1.25, 1.55), verre=None):
+    """verre : None, une monture ronde vide ; une peinture, des verres pleins dans une monture presque carrée (soleil)."""
     a = Piece(ident, p, 'yeux', 'Lunettes rondes', image=128, tris=2500, plusieurs=True)
     K = a.couleurs(monture=monture)
     y = p.info['ancres']['yeux']
@@ -23,7 +24,19 @@ def decrire(p, ident='lunettes', monture='#3A2A22', epais=0.09, lacets=(0.95, 1.
         c = y['sommet' + nom] + ecart * y['regard' + nom]
         R = 1.18 * y['rayon' + nom]
         F = frame_y(y['regard' + nom], y['haut' + nom])          # l'axe de l'anneau suit le regard
-        a.forme(T('cerclage' + nom, 'head', c, R, fil, R=F, couleur=K['monture']))
+        if verre is None:
+            a.forme(T('cerclage' + nom, 'head', c, R, fil, R=F, couleur=K['monture']))
+        else:
+            large, haut_ = 1.06 * R, 0.86 * R
+            x, h = np.cross(y['haut' + nom], y['regard' + nom]), y['haut' + nom]
+            tour = [c + large * np.sign(math.cos(t)) * abs(math.cos(t)) ** 0.6 * x + haut_ * np.sign(math.sin(t)) * abs(math.sin(t)) ** 0.6 * h for t in np.linspace(0, 2 * math.pi, 25)]
+            for i in range(24):
+                a.forme(C(f'cerclage{i}{nom}', 'head', tour[i], tour[i + 1], fil, couleur=K['monture']))
+            G = np.stack([x, h, y['regard' + nom]], axis=1)
+            for j, (kx, ky) in enumerate(((1.0, 0.8), (0.82, 0.98))):          # deux œufs plats en croix…
+                a.forme(E(f'verre{j}{nom}', 'head', c, np.array([kx * large, ky * haut_, 0.75 * fil]), R=G, paint=verre(c, G, R)))
+            for j, (kx, ky) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):      # … et un petit dans chaque coin
+                a.forme(E(f'coin{j}{nom}', 'head', c + 0.6 * kx * large * x + 0.6 * ky * haut_ * h, np.array([0.33 * large, 0.33 * haut_, 0.75 * fil]), R=G, paint=verre(c, G, R)))
         cote = np.cross(y['haut' + nom], y['regard' + nom])     # vers l'extérieur du visage
         cote = cote * (1 if cote[0] * s > 0 else -1)
         bords[nom] = dict(dedans=c - R * cote, dehors=c + R * cote, c=c)
