@@ -57,7 +57,7 @@ def composantes(n, faces):
         lab = new
 
 
-def fondre(scene, parts, nom, tris, voxel, notes, plusieurs=False):
+def fondre(scene, parts, nom, tris, voxel, notes, plusieurs=False, garder=None):
     """Fond des formes en une seule peau. Ce qui ne touche pas le reste est signalé, jamais jeté en silence."""
     vs, fs, n = [], [], 0
     for p in parts:
@@ -74,11 +74,28 @@ def fondre(scene, parts, nom, tris, voxel, notes, plusieurs=False):
     m = ob.modifiers.new('lisse', 'SMOOTH')
     m.factor, m.iterations = 0.5, 4
     bpy.ops.object.modifier_apply(modifier='lisse')
-    m = ob.modifiers.new('leger', 'DECIMATE')
-    m.ratio = min(1.0, tris / (2 * n0))
-    bpy.ops.object.modifier_apply(modifier='leger')
-    m = ob.modifiers.new('tri', 'TRIANGULATE')
-    bpy.ops.object.modifier_apply(modifier='tri')
+    if garder is not None:
+        # Autour d'une vraie bouche, la peau garde tous ses points (c'est là qu'elle se déforme) ; le reste est allégé.
+        m = ob.modifiers.new('tri0', 'TRIANGULATE')
+        bpy.ops.object.modifier_apply(modifier='tri0')
+        co = np.zeros(len(ob.data.vertices) * 3)
+        ob.data.vertices.foreach_get('co', co)
+        fin = garder(G3(co.reshape(-1, 3)))
+        vg = ob.vertex_groups.new(name='leger')
+        vg.add(np.where(~fin)[0].tolist(), 1.0, 'REPLACE')
+        vg.add(np.where(fin)[0].tolist(), 0.0, 'REPLACE')
+        nfin = int(fin.sum()) * 2
+        m = ob.modifiers.new('leger', 'DECIMATE')
+        m.vertex_group = 'leger'
+        m.vertex_group_factor = 50.0
+        m.ratio = min(1.0, max(tris, nfin * 1.3) / len(ob.data.polygons))
+        bpy.ops.object.modifier_apply(modifier='leger')
+    else:
+        m = ob.modifiers.new('leger', 'DECIMATE')
+        m.ratio = min(1.0, tris / (2 * n0))
+        bpy.ops.object.modifier_apply(modifier='leger')
+        m = ob.modifiers.new('tri', 'TRIANGULATE')
+        bpy.ops.object.modifier_apply(modifier='tri')
     me = ob.data
     v = np.zeros(len(me.vertices) * 3)
     me.vertices.foreach_get('co', v)
@@ -182,6 +199,11 @@ def cache_bouche(o, pc, Pm, cm):
         return
     d = np.min(np.stack([p.sdf(Pm) for p in autres], axis=1), axis=1)
     cm[d < -0.002] = o.K['bouche']
+    if pc['nom'] == 'machoire':                  # la langue (forme « langue » de la mâchoire) garde sa couleur
+        for p in o.parts('machoire'):
+            if p.nom == 'langue':
+                k = p.sdf(Pm) < 0.003
+                cm[k] = p.color(Pm[k])
 
 
 def peindre(o, geo, tenue=None, fond=None):
@@ -307,8 +329,13 @@ def fabriquer(o, out, base=None, mouvements=None):
         if not m['parts']:
             continue
         if m['mode'] == 'fondu':
-            v, f = fondre(scene, m['parts'], m['nom'], m['tris'], o.voxel, notes, m['plusieurs'])
-            pieces.append(dict(nom=m['nom'], verts=v, faces=f, parts=m['parts'], planche=m['planche'], lisse=m['lisse']))
+            parts, garder = m['parts'], None
+            b = m.get('bouche')
+            if b is not None:                                 # les formes de la bouche sont remplacées par leur fonte, bouche ouverte
+                parts = [p for p in parts if p not in b.formes] + [b]
+                garder = b.fin
+            v, f = fondre(scene, parts, m['nom'], m['tris'], m.get('voxel', o.voxel), notes, m['plusieurs'], garder)
+            pieces.append(dict(nom=m['nom'], verts=v, faces=f, parts=parts, planche=m['planche'], lisse=m['lisse'], bouche=b))
         else:
             v, f, qui = assembler(m['parts'])
             pieces.append(dict(nom=m['nom'], verts=v, faces=f, parts=m['parts'], planche=m['planche'], lisse=m['lisse'], qui=qui))
@@ -367,6 +394,7 @@ def fabriquer(o, out, base=None, mouvements=None):
     log(f'image peinte : {W} × {H}, {couvert * 100:.0f} % de la surface utilisée' + (f', tenues : {", ".join(o.tenues)}' if o.tenues else ''))
 
     # 4. Le squelette et les poids.
+    FERME, COTE = VERTS.copy(), np.zeros(len(VERTS))          # la peau bouche fermée ; +1 lèvre du haut, -1 lèvre du bas, 0 ailleurs
     ao = None
     WEIGHTS = {}
     if o.bones:
@@ -385,6 +413,20 @@ def fabriquer(o, out, base=None, mouvements=None):
                 arm.edit_bones[nom].parent = arm.edit_bones[b['parent']]
         bpy.ops.object.mode_set(mode='OBJECT')
         WEIGHTS = poids(o, pieces, base)
+        for pc in pieces:
+            if pc.get('bouche') is None:
+                continue
+            # La bouche se referme : les points prennent leur place fermée, et suivent l'os de la mâchoire d'autant.
+            C, wj, bas, milieu = pc['bouche'].souder(pc['verts'])
+            idx = np.arange(pc['v0'], pc['v1'])
+            for nom in list(WEIGHTS):
+                WEIGHTS[nom] = [(i, w * (1 - wj[i - pc['v0']])) if len(i) and i[0] >= pc['v0'] and i[-1] < pc['v1'] else (i, w) for i, w in WEIGHTS[nom]]
+            k = wj > 0
+            WEIGHTS.setdefault('jaw', []).append((idx[k], wj[k]))
+            FERME[idx] = C
+            COTE[idx] = np.where(bas, -1.0, 1.0) * milieu
+        me.vertices.foreach_set('co', B3(FERME).reshape(-1))
+        me.update()
         for nom, lots in WEIGHTS.items():
             vg = ob.vertex_groups.new(name=nom)
             for idx, w in lots:
@@ -411,12 +453,14 @@ def fabriquer(o, out, base=None, mouvements=None):
     if o.retouches:
         ob.shape_key_add(name='Basis')
         for nom, touches in o.retouches.items():
-            D = np.zeros_like(VERTS)
-            for c, r, d in touches:
-                k = np.clip(1 - (np.linalg.norm(VERTS - c, axis=1) / r) ** 2, 0, 1) ** 2
+            D = np.zeros_like(FERME)
+            for c, r, d, cote in touches:
+                k = np.clip(1 - (np.linalg.norm(FERME - c, axis=1) / r) ** 2, 0, 1) ** 2
+                if cote:
+                    k = k * np.clip(COTE if cote == 'haut' else -COTE, 0, 1)
                 D += k[:, None] * d
             sk = ob.shape_key_add(name=nom)
-            sk.data.foreach_set('co', B3(VERTS + D).reshape(-1))
+            sk.data.foreach_set('co', B3(FERME + D).reshape(-1))
             sk.value = 0.0
 
     # 5b. Les mouvements du corps.
