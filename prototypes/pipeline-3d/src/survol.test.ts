@@ -1,0 +1,60 @@
+// La carte à survoler (src/survol.ts) : le passage du repère d'un décor à celui de l'île, et le calcul des raccords.
+import { describe, expect, it } from 'vitest'
+import VILLAGE from '../scene/village.json'
+import { DECORS, EN_PLUS, parId, RUE_DANS_PLACE, surIle } from './survol-lieux'
+import { memesObjets, sortiesVues, vent, vus } from './survol-raccords'
+import { BATIMENTS } from './ile-plan'
+import { BOITE } from './souhaits-place'
+import { entrees } from './survol-raccords'
+
+describe('la carte à survoler', () => {
+  it('pose la rue là où scene/village.json la met', () => {
+    const r = VILLAGE.lieux['village.rue-de-mirabou']
+    expect(RUE_DANS_PLACE.en).toEqual(r.en)
+    expect(RUE_DANS_PLACE.lacet).toBeCloseTo(r.lacet, 3)
+  })
+  it('tourne comme three : la jetée du ponton (+x) avance vers la mer (+z), le quai regarde la mer', () => {
+    const p = parId('ponton'), q = parId('quai')
+    expect(surIle(p, [5, 0])[1] - p.en[1]).toBeCloseTo(5)
+    expect(surIle(q, [0, -5])[1] - q.en[1]).toBeCloseTo(5)
+  })
+  it('dit les vents : le nord est vers -z', () => {
+    expect(vent([0, -1])).toBe('au nord')
+    expect(vent([1, 1])).toBe('au sud-est')
+    expect(vent([-1, 0])).toBe("à l'ouest")
+  })
+  it('la halte voit la Grande Lanterne et l\'observatoire à leur place', () => {
+    for (const v of vus().filter((x) => x.decor === 'halte')) expect(v.grave, v.quoi).toBe(false)
+  })
+  it('le quai et le ponton voient le phare à sa place', () => {
+    const l = vus().filter((x) => x.quoi === 'le phare')
+    expect(l.map((x) => x.decor).sort()).toEqual(['ponton', 'quai'])
+    for (const v of l) expect(v.grave, v.decor).toBe(false)
+  })
+  it('le quai de bois vu du ponton est celui du quai : mêmes objets, mêmes places sur l\'île', () => {
+    const poses = (id: string, o: string) => entrees(parId(id).fichiers).filter((e) => e.objet === o && !(e as { scene?: string }).scene).map((e) => [...surIle(parId(id), e.en!), (e.lacet ?? 0) + parId(id).lacet])
+    const bois = entrees(parId('ponton').fichiers).filter((e) => e.en && e.en[1] > 4.2 && e.en[0] < -1.2 && e.objet !== 'quai_nuage')
+    expect(bois.map((e) => e.objet)).toContain('quai_bout')
+    for (const e of bois) {
+      const [x, z] = surIle(parId('ponton'), e.en!), l = (e.lacet ?? 0) + parId('ponton').lacet
+      const ecart = Math.min(...poses('quai', e.objet).map(([a, b, c]) => Math.hypot(a - x, b - z) + Math.abs(Math.sin((c - l) / 2))))
+      expect(ecart, e.objet).toBeLessThan(0.05)
+    }
+  })
+  it('la boîte à souhaits est là où le jeu la pose', () => {
+    const [b] = EN_PLUS.place
+    expect([...b.en!, b.lacet]).toEqual(BOITE)
+  })
+  it('chaque lieu a des sorties ou des objets lus dans les fichiers, et des distances vraies', () => {
+    expect(sortiesVues().length).toBeGreaterThan(20)
+    for (const o of memesObjets(BATIMENTS)) expect(Number.isFinite(o.ecart)).toBe(true)
+    expect(new Set(DECORS.map((d) => d.id)).size).toBe(DECORS.length)
+  })
+  it('la gare, les quais et la voie du bout de la rue sont ceux du petit train', () => {
+    const poses = (id: string, o: string) => entrees(parId(id).fichiers).filter((e) => e.objet === o).map((e) => surIle(parId(id), e.en!))
+    for (const o of ['train_gare', 'train_quai', 'voie_ferree']) {
+      const vraies = poses('train', o)
+      for (const p of poses('rue', o)) expect(Math.min(...vraies.map((v) => Math.hypot(v[0] - p[0], v[1] - p[1]))), `${o} ${p}`).toBeLessThan(0.05)
+    }
+  })
+})

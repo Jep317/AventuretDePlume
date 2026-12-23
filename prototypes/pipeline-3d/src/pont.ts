@@ -854,11 +854,14 @@ async function temps(m: Moment, montre: string): Promise<void> {
     await attendre(1.1)
     regardPlume = null
   } else if (montre.startsWith('Plume s’approche du poteau')) {
-    await sautiller(plume, [auSol(-6.1, 1.5)])
+    await sautiller(plume, [auSol(-6.25, 1.6)])                 // plus loin du bout du garde-corps : son aile y entrait
     tourner(plume, M('poteau').racine.position)
     await attendre(0.3)
   } else if (m.id === 'pont-repare' && montre.startsWith('Augustin saute')) {
-    await sautiller(augustin, [new Vector3(-0.6, 0.07, 0.2), new Vector3(-0.3, PASSE_Y, 0.8), new Vector3(0.2, PASSE_Y, 0.85)], 0.3)
+    // De la poutre au passage, d'un seul grand saut : en petits sauts, son pied traversait le bord du passage (sonde, 22/12).
+    await sautiller(augustin, [new Vector3(-0.6, 0.07, 0.2)], 0.3)
+    await bondir(augustin, new Vector3(-0.3, PASSE_Y, 0.8))
+    await sautiller(augustin, [new Vector3(0.2, PASSE_Y, 0.85)], 0.3)
     tourner(augustin, plume.racine.position)
     void gens.get('augustin')!.vie.jouer('joie')
     humeurs.set('augustin', { content: 1 })
@@ -1100,7 +1103,7 @@ async function planche(id: string): Promise<void> {
   const o = T.objets.get(`planche.${id}`)!
   const fente = places.suivant()!
   // Devant la planche, face au râtelier (vers l'aval).
-  await sautiller(plume, [devantPlanche(o)], 0.25)
+  await sautiller(plume, [new Vector3(o.position.x, PASSE_Y, 0.82), devantPlanche(o)], 0.25)      // par le milieu : son aile entrait dans le garde-corps
   const g = porterPlanche(id, fente)
   noter(`Plume porte la planche de ${NOMS[id]} (${g.choix.sauts} sauts, chute ${g.choix.chute} m)`)
   // Pendant qu'elle porte, Augustin va déjà à la place suivante sur sa poutre (raccourci, 21/12).
@@ -1210,9 +1213,12 @@ async function solutionA(reprise = false): Promise<void> {
   await traverserLePont()
 }
 /** Plume traverse le pont réparé ; le petit train passe derrière elle. */
+/** Le passage a un garde-corps de chaque côté (z 0,40 et 1,31) : Plume, ailes ouvertes à chaque saut, tient juste entre les
+ *  deux (sonde, 22/12 : une aile dedans dès z 0,72 ou 0,98). */
+const MILIEU_DU_PASSAGE = () => [new Vector3(-0.3, PASSE_Y, 0.85), new Vector3(2.5, PASSE_Y, 0.85), new Vector3(5.6, PASSE_Y, 0.83), auSol(6.6, 0.95)]
 async function traverserLePont(): Promise<void> {
   void voir('traverse', 2.4)
-  await sautiller(plume, [new Vector3(-0.3, PASSE_Y, 0.72), new Vector3(2.5, PASSE_Y, 0.8), new Vector3(5.2, PASSE_Y, 0.86), auSol(6.6, 0.95)], 0.4)
+  await sautiller(plume, MILIEU_DU_PASSAGE(), 0.4)
   monde.train.roule = true
   monde.train.depart = horloge
   void gens.get('plume')!.vie.jouer('joie')
@@ -1611,7 +1617,7 @@ async function proposerLaPasse(): Promise<void> {
 /** « Passe la première ! » : Plume traverse le pont des piétons (pas de train : les rails pendent toujours). */
 async function traverserLesPietons(): Promise<void> {
   void voir('traverse', 2.4)
-  await sautiller(plume, [new Vector3(-0.3, PASSE_Y, 0.8), new Vector3(2.5, PASSE_Y, 0.85), new Vector3(5.2, PASSE_Y, 0.86), auSol(6.6, 0.95)], 0.4)
+  await sautiller(plume, MILIEU_DU_PASSAGE(), 0.4)
   void gens.get('plume')!.vie.jouer('joie')
   jouerTous(ENFANTS.filter((id) => ICI(B(id))), 'applaudir')
   await attendre(2)
@@ -1855,7 +1861,7 @@ function etatDuRadeau(): EtatRadeau {
   return n ? (`troncs-${Math.min(4, n)}` as EtatRadeau) : 'vide'
 }
 /** Un grand saut droit jusqu'à un point (monter sur la balançoire). */
-const bondir = (b: Personnage, a: Vector3) => new Promise<void>((tenir) => trajets.set(b, { s: new Sautiller([b.racine.position.clone(), a], GRAND, 0), t: 0, tenir }))
+const bondir = (b: Personnage, a: Vector3) => new Promise<void>((tenir) => trajets.set(b, { s: new Sautiller([b.racine.position.clone(), a], GRAND, 0, [...gens.values()].find((g) => g.b === b)?.vie), t: 0, tenir }))
 /** Une glissade : chacun saute sur sa balançoire, on lâche, et tout le monde finit dans les feuilles. */
 async function glissade(premiere: boolean): Promise<void> {
   await Promise.all(RANGS.map(async ([id, i]) => {

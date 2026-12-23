@@ -1,0 +1,1 @@
+{"id":"rue_gare_sol","nom":"Sol de la place de la gare","genre":"objet","images":{"":"rue_gare_sol.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":48,"triangles":72,"os":0,"image":[2048,2048],"formes":6,"blender":"5.3.1","glb":6268,"png":226205,"secondes":10.8},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.672}}

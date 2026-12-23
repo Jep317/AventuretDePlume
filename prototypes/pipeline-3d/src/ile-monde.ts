@@ -4,17 +4,18 @@
 // y = 0 au niveau de la mer. Vivant : la rivière et ses cascades coulent, l'écume respire au bord, le petit train
 // va et vient entre le village de la côte et la gare, les cheminées fument, la Grande Lanterne brille mal.
 import {
-  BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial,
+  CatmullRomCurve3,
+  BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, DoubleSide, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial,
   NormalBlending, Quaternion, RingGeometry, Sprite, SpriteMaterial, Vector3,
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { chargeur } from './chargeur'
 import { Eau, coulerTout } from './eau'
 import { lueur } from './grande-lanterne'
-import { hexton, ton } from './matieres'
+import { hexton, nappe, ton } from './matieres'
 import { bosquet, bruit, rochers, semer } from './relief'
-import { BARQUES, BATIMENTS, GROS, PHARE, VOIE, type Pose3 } from './ile-plan'
-import { bois, centre, EMBOUCHURE, hauteur, largeur, LITTORAL, niveau, penteEn, SOMMET, SOURCE_Z, surChemin, teinte, terre, voie, ZONE } from './ile-relief'
+import { BARQUES, BATIMENTS, CHEMINS, DIGUE, GROS, PAVES_CHEMINS, PHARE, RUISSEAUX, VOIE, type Pose3 } from './ile-plan'
+import { auPort, bois, centre, EMBOUCHURE, hauteur, largeur, LITTORAL, niveau, penteEn, ruisseau, SOMMET, SOURCE_Z, surChemin, teinte, terre, voie, ZONE } from './ile-relief'
 import { RAPIDES } from './riviere-relief'
 
 export const ECHELLE = 0.2
@@ -42,6 +43,30 @@ function terreSeule(): Mesh {
   const g = new BufferGeometry()
   g.setAttribute('position', new BufferAttribute(pos, 3)).setAttribute('color', new BufferAttribute(col, 3)).setIndex(index)
   return new Mesh(g, new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95 }))
+}
+
+/** Un chemin : un ruban posé sur le sol, aux virages ronds (peint sur la grille du terrain, tous les 1,5 m, il aurait des dents). */
+function chemin(points: readonly (readonly [number, number])[], pave: boolean): Mesh {
+  const c = new CatmullRomCurve3(points.map(([x, z]) => new Vector3(x, 0, z)), false, 'centripetal'), n = Math.round(c.getLength() / 0.5)
+  // (sur le quai, déjà pavé, le ruban s'enfonce en trois mètres : la route s'y fond sans bout coupé)
+  // en travers : le bord, trois points de sol, l'autre bord ; un chemin pavé a deux bordures claires
+  const large = pave ? 0.9 : 0.95, U = [-1, -0.82, 0, 0.82, 1], pos: number[] = [], col: number[] = [], index: number[] = []
+  let i0 = 0      // le premier pas hors du quai
+  while (i0 < n && auPort(c.getPointAt(i0 / n).x, c.getPointAt(i0 / n).z) === 1) i0++
+  for (let i = 0; i <= n; i++) {
+    const p = c.getPointAt(i / n), t = c.getTangentAt(i / n)
+    for (const [k, u] of U.entries()) {
+      const d = u * large * (pave ? 1 : 0.88 + 0.24 * bruit(p.x + u * 9, p.z, 2)), x = p.x - t.z * d, z = p.z + t.x * d, b = bruit(x, z, 1.4)
+      pos.push(x, hauteur(x, z) + (k === 0 || k === 4 ? 0.03 : 0.14) - (auPort(p.x, p.z) === 1 ? 0.2 * Math.min(1, Math.max(0, i0 - i) / 6) : 0), z)
+      const q = pave ? (Math.abs(u) > 0.9 ? ton('pierre', 2.6) : nappe('pave', b, 1.9, 2.8)) : nappe('terre', b, 2.2, 2.8)
+      col.push(q.r, q.g, q.b)
+      if (i < n && k < 4) { const a = i * 5 + k; index.push(a, a + 1, a + 5, a + 1, a + 6, a + 5) }
+    }
+  }
+  const g = new BufferGeometry()
+  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)).setAttribute('color', new BufferAttribute(new Float32Array(col), 3)).setIndex(index)
+  g.computeVertexNormals()
+  return new Mesh(g, new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: DoubleSide }))
 }
 
 /** L'eau claire autour de l'île : turquoise au bord, elle se fond dans le bleu du large. */
@@ -120,14 +145,8 @@ class Fumee {
   }
 }
 
-/** Monte l'île. `glb` : modele/ile/miniatures.glb. */
-export async function monterIle(glb: ArrayBuffer): Promise<Ile> {
-  const groupe = new Group()
-  groupe.name = 'ile'
-  groupe.scale.setScalar(ECHELLE)
-  groupe.add(terreSeule(), hautsFonds())
-
-  // ─── Les bâtiments ───
+/** Les formes d'un fichier de miniatures (outils/miniatures.ts), par nom d'objet ; `userData` : ses accroches. */
+export async function lireFormes(glb: ArrayBuffer): Promise<Map<string, BufferGeometry>> {
   const formes = new Map<string, BufferGeometry>()
   const mini = await chargeur().parseAsync(glb, '')
   mini.scene.updateMatrixWorld(true)
@@ -139,8 +158,22 @@ export async function monterIle(glb: ArrayBuffer): Promise<Ile> {
     const p = new Float32Array(P.count * 3), c = new Float32Array(P.count * 3)
     for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld).toArray(p, i * 3); c.set([C.getX(i), C.getY(i), C.getZ(i)], i * 3) }
     g.setAttribute('position', new BufferAttribute(p, 3)).setAttribute('color', new BufferAttribute(c, 3)).setIndex(m.geometry.index)
+    g.userData = { ...o.userData }
     formes.set(o.name, g)
   })
+  return formes
+}
+
+/** Monte l'île. `glb` : modele/ile/miniatures.glb. `nu` : là où aucun arbre ne pousse, en plus (la carte à survoler).
+ *  Chaque bâtiment du plan porte dans `userData.plan` sa ligne du plan. */
+export async function monterIle(glb: ArrayBuffer, nu: (x: number, z: number) => boolean = () => false): Promise<Ile> {
+  const groupe = new Group()
+  groupe.name = 'ile'
+  groupe.scale.setScalar(ECHELLE)
+  groupe.add(terreSeule(), hautsFonds(), ...Object.entries(CHEMINS).map(([nom, l]) => chemin(l, PAVES_CHEMINS.has(nom))))
+
+  // ─── Les bâtiments ───
+  const formes = await lireFormes(glb)
   const matiere = new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9 })
   const poser = (b: Pose3, y?: number): Mesh => {
     const g = formes.get(b.o)
@@ -153,6 +186,7 @@ export async function monterIle(glb: ArrayBuffer): Promise<Ile> {
     m.position.set(b.en[0], y ?? b.y ?? sol, b.en[1])
     m.rotation.y = l
     m.scale.setScalar(k)
+    m.userData.plan = b
     groupe.add(m)
     return m
   }
@@ -160,8 +194,11 @@ export async function monterIle(glb: ArrayBuffer): Promise<Ile> {
   const fumees: Fumee[] = []
   for (const b of BATIMENTS) {
     const m = poser(b, AU_BORD[b.o])
-    if (/maison_[ac]|auberge|boulangerie/.test(b.o) && fumees.length < 7 && Math.abs(b.en[0] * 7 + b.en[1]) % 3 < 1.9)
-      fumees.push(new Fumee(new Vector3(b.en[0] + 0.6, m.position.y + formes.get(b.o)!.boundingBox!.max.y * m.scale.x, b.en[1] - 1), 1.1, fumees.length * 0.37))
+    if (/maison_[ac]|auberge|boulangerie/.test(b.o) && fumees.length < 7 && Math.abs(b.en[0] * 7 + b.en[1]) % 3 < 1.9) {
+      const f = new Fumee(new Vector3(b.en[0] + 0.6, m.position.y + formes.get(b.o)!.boundingBox!.max.y * m.scale.x, b.en[1] - 1), 1.1, fumees.length * 0.37)
+      f.groupe.userData.plan = b
+      fumees.push(f)
+    }
   }
   for (const f of fumees) groupe.add(f.groupe)
   const roue = poser({ o: 'moulin_roue', en: [-8 + 2.8 * 1.2 * GROS, -3.6 - 1.3 * 1.2 * GROS], k: 1.2 }, niveau(-4) + 0.7)
@@ -217,6 +254,16 @@ export async function monterIle(glb: ArrayBuffer): Promise<Ile> {
     const pied = fil(zr + 1 + h * 0.3, zr + 2.6 + h * 0.8, 0.3, 0.16)
     eaux.push(new Eau(pied, { genre: 'ecume', largeur: pied.map((p) => largeur(p.z) * 1.1), vitesse: 1, motif: 1.4 }))
   }
+  // les ruisseaux : ils suivent le sol creusé pour eux ; sous la voie (le ponceau), rien ne se voit
+  for (const l of Object.values(RUISSEAUX)) {
+    const courbe = new CatmullRomCurve3(l.map(([x, z]) => new Vector3(x, 0, z)), false, 'centripetal')
+    const bouts: Vector3[][] = [[]]
+    for (const q of courbe.getSpacedPoints(Math.round(courbe.getLength() / 0.7))) {
+      if (voie(q.x, q.z)[0] < 1.6 || Math.abs(q.x - centre(q.z)) < largeur(q.z) / 2) { if (bouts[bouts.length - 1].length) bouts.push([]); continue }
+      bouts[bouts.length - 1].push(q.setY(hauteur(q.x, q.z) + 0.3))
+    }
+    for (const b of bouts) if (b.length > 2) eaux.push(new Eau(b, { largeur: 1.5, vitesse: 0.9, motif: 1.4, couleur: hexton('eau', 2.2), clair: '#D3EEF4' }))
+  }
   // l'écume le long de la côte : une ligne blanche qui avance et recule
   const cote = [...LITTORAL, LITTORAL[0]].filter(([x, z]) => !(Math.abs(x - centre(62)) < 12 && z > 50)).map(([x, z]) => new Vector3(x, 0.2, z))
   const morceaux: Vector3[][] = [[]]
@@ -228,12 +275,12 @@ export async function monterIle(glb: ArrayBuffer): Promise<Ile> {
   for (const e of eaux) groupe.add(e.mesh)
 
   // ─── La digue du phare : à demi sous l'eau, à marée haute on ne voit que des pierres ───
-  const digue: T3[] = Array.from({ length: 13 }, (_, i) => { const u = i / 12; return [PHARE.x + 6 + (-92 - PHARE.x - 6) * u, PHARE.z - 2 + (52 - PHARE.z + 2) * u + Math.sin(i * 2.1) * 0.7, 0.85 + (i % 3) * 0.2] })
+  const digue: T3[] = Array.from({ length: 19 }, (_, i) => { const u = i / 18, [a, b] = DIGUE; return [a[0] + (b[0] - a[0]) * u + Math.sin(i * 2.1) * 0.7, a[1] + (b[1] - a[1]) * u, 0.85 + (i % 3) * 0.2] })
 
   // ─── Les arbres et les rochers : rien sur l'eau, les chemins, la voie, ni dans les murs ───
   const occupe = (x: number, z: number, m: number) => BATIMENTS.some((b) => Math.hypot(b.en[0] - x, b.en[1] - z) < m + (b.o === 'quai' ? 9 : b.o === 'pont' ? 6 : b.o === 'alpage_ferme' ? 7 : 1.8))
   const devant = (x: number, z: number) => BATIMENTS.some((b) => z > b.en[1] && z < b.en[1] + 7 && Math.abs(x - b.en[0]) < 3)          // un arbre ne cache pas une façade
-  const libre = (x: number, z: number, m = 1.6) => { const y = hauteur(x, z); return y > 2 && Math.abs(x - centre(z)) > largeur(z) / 2 + (z > SOURCE_Z ? 2 : 0) && voie(x, z)[0] > 3.2 && !surChemin(x, z, 1.1) && !occupe(x, z, m) && !devant(x, z) }
+  const libre = (x: number, z: number, m = 1.6) => { const y = hauteur(x, z); return y > 2 && Math.abs(x - centre(z)) > largeur(z) / 2 + (z > SOURCE_Z ? 2 : 0) && voie(x, z)[0] > 3.2 && !surChemin(x, z, 1.1) && ruisseau(x, z) > 2.4 && !occupe(x, z, m) && !devant(x, z) && !nu(x, z) }
   const taille = (l: [number, number][], a: number, b: number): T3[] => l.map(([x, z], i) => [x, z, a + (((i * 37) % 11) / 11) * (b - a)])
   const est = (x: number, z: number) => x > 12 || z < -58
   const sapins = semer(1500, ZONE.x0, ZONE.x1, -170, 60, (x, z) => bois(x, z) > 0.35 + ((x * 13 + z * 7) % 1) * 0.3 && (est(x, z) || (x * 3 + z) % 5 < 1.5) && penteEn(x, z) < 1.25 && libre(x, z), 9)

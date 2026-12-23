@@ -41,5 +41,175 @@
    "nom": "peur",
    "force": 2
   }
+ },
+ "3d92bad9": {
+  "qui": "paillette",
+  "texte": "Oh, des cristaux partout ! Mais ils sont tout éteints.",
+  "fichier": "3d92bad9.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, des cristaux partout ! Mais ils sont tout éteints !",
+  "duree": 3.3,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6a332f96": {
+  "qui": "paillette",
+  "texte": "Je touche un cristal avec ma corne ? Ou on va vers la sortie ?",
+  "fichier": "6a332f96.mp3",
+  "sim": 0.92,
+  "entendu": "Je touche un cristal avec ma corde où on va vers la sortie.",
+  "duree": 3.24,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d747973b": {
+  "qui": "paillette",
+  "texte": "Tout doucement, avec le bout de ma corne… Tadam !",
+  "fichier": "d747973b.mp3",
+  "sim": 0.84,
+  "entendu": "tout doucement avec le bout de ma corne, ta dame.",
+  "duree": 3.53,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "9b3ca150": {
+  "qui": "paillette",
+  "texte": "Un arc-en-ciel ! Ça fait des paillettes partout !",
+  "fichier": "9b3ca150.mp3",
+  "sim": 0.89,
+  "entendu": "Un arc-on-ciel, ça fait des paillettes partout.",
+  "duree": 2.62,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "f86b4b53": {
+  "qui": "paillette",
+  "texte": "Oh, un dessin sur la roche ! C’est une licorne, comme moi !",
+  "fichier": "f86b4b53.mp3",
+  "sim": 0.92,
+  "entendu": "Oh ! Un dessin sur la roche ! C'est une icône comme moi !",
+  "duree": 4.1,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "d28b6429": {
+  "qui": "paillette",
+  "texte": "Et là, il y a des mots. Je les lis.",
+  "fichier": "d28b6429.mp3",
+  "sim": 0.86,
+  "entendu": "Et là, il y a des mots. Je l'ai lis.",
+  "duree": 2.75,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6ce93223": {
+  "qui": "paillette",
+  "texte": "Voilà trois petits cristaux. Je touche celui que les mots demandent.",
+  "fichier": "6ce93223.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà trois petits cristaux. Je touche celui que les mots demandent.",
+  "duree": 3.84,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "7c29ae8f": {
+  "qui": "paillette",
+  "texte": "Bonjour ! Je m’appelle Paillette.",
+  "fichier": "7c29ae8f.mp3",
+  "sim": 0.8,
+  "entendu": "Bonjour, je m'appelle Payette.",
+  "duree": 3.12,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "polie, un peu intimidée"
+  }
+ },
+ "336d71a2": {
+  "qui": "paillette",
+  "texte": "Oh ! Une lettre tout en haut de l’arbre. Je saute !",
+  "fichier": "336d71a2.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, une lettre tout en haut de l'arbre ! Je saute !",
+  "duree": 4.96,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "54f8bb3e": {
+  "qui": "paillette",
+  "texte": "Ma sacoche est trop lourde pour sauter par-dessus l’eau.",
+  "fichier": "54f8bb3e.mp3",
+  "sim": 1.0,
+  "entendu": "Ma sacoche est trop lourde pour sauter par dessus l'eau.",
+  "duree": 2.66,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "déçue"
+  }
+ },
+ "2341d281": {
+  "qui": "paillette",
+  "texte": "Mmh… J’ai des miettes partout !",
+  "fichier": "2341d281.mp3",
+  "sim": 0.83,
+  "entendu": "Mages, j'ai des miettes partout.",
+  "duree": 4.46,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "bc91b665": {
+  "qui": "paillette",
+  "texte": "Je le range dans l’album de Barnabé !",
+  "fichier": "bc91b665.mp3",
+  "sim": 1.0,
+  "entendu": "Je le range dans l'album de Barnabé.",
+  "duree": 3.41,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }

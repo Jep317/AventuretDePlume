@@ -50,9 +50,9 @@ import './tri.css'
 import './arrivee.css'
 import './gestes-pont.css'
 
-const GLB = import.meta.glob(['../modele/{plume,ondine,perle}/{plume,ondine,perle}.glb', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.glb', '../modele/objets/{ponton,plage,port}_*.glb', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.glb', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/{plume,ondine,perle}/{plume,ondine,perle}.png', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.png', '../modele/objets/{ponton,plage,port}_*.png', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.png', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{plume,ondine,perle}/{plume,ondine,perle}.json', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.json', '../modele/objets/{ponton,plage,port}_*.json', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin}.json', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{plume,ondine,perle}/{plume,ondine,perle}.glb', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.glb', '../modele/objets/{ponton,plage,port}_*.glb', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin,bout,banc_capitaine}.glb', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/{plume,ondine,perle}/{plume,ondine,perle}.png', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.png', '../modele/objets/{ponton,plage,port}_*.png', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin,bout,banc_capitaine}.png', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{plume,ondine,perle}/{plume,ondine,perle}.json', '../modele/objets/{bateau_loutres,village_arbre,hutte_sapin,hutte_bouleau,hutte_fougere,hutte_buisson,hutte_fleurs}.json', '../modele/objets/{ponton,plage,port}_*.json', '../modele/objets/quai_{bitte,reverbere,casier_homard,tonneau,filet,bouee,seau_canne,banc,pot_fleurs,corde,barque,bouee_eau,voilier,phare,ilot,nuage,mouette_loin,bout,banc_capitaine}.json', '../modele/objets/nature_{crabe,algues,coquillage,coquillage_valve}.json'], { import: 'default', eager: true }) as Record<string, unknown>
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const png = (c: string) => PNG['../modele/' + c]
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
@@ -246,14 +246,17 @@ const pendant = (d: number, f: (u: number) => void) => new Promise<void>((tenir)
 
 // ─── Les vues ──────────────────────────────────────────────────────────────────────────────────────────
 const VUES: Record<string, number[]> = {
-  // Le ponton (lot RP) : on arrive par le quai, à gauche.
-  large: [6.2, 2.5, 6.4, 0.7, -0.35, -1.0],
+  // Le ponton (lot RP) : on arrive par le quai de bois, à gauche (`venue` le montre avec Plume qui en vient).
+  large: [6.3, 2.7, 7.6, -0.1, -0.38, -0.1],
+  venue: [4.6, 2.0, 6.8, -1.6, 0, 2.0],
   arrivee: [3.6, 1.9, 5.6, -0.4, 0.1, 0.4],
   // Plus de côté (contrôle des cadrages, 22/12) : de face, Ondine et Perle cachaient Plume venue près d'elles.
   loutres: [4.0, 1.6, 2.6, 2.0, 0.35, 0.5],
   echelle: [4.3, 0.55, 3.1, 2.7, -0.75, 0.4],
   // Le bateau qui part, la marée haute (le large à droite).
   depart: [-0.6, 2.4, 6.2, 4.0, -0.2, 0.4],
+  // … puis on se tourne avec lui vers le large : le phare sur son îlot, à droite.
+  large_phare: [-0.6, 2.4, 6.2, 7.3, 1.4, 7.6],
   // La crique (lot RP).
   'c-mer': [1.2, 2.6, 9.5, -0.6, -0.2, -3.2],
   'c-debarcadere': [1.0, 1.15, 2.2, -1.9, -0.05, -0.9],
@@ -379,8 +382,9 @@ async function auPonton(): Promise<void> {
   const ch = LIEUX['port.ponton'].decl.touchables.find((t) => t.vers === 'port.quai')!.chemin!
   plume.racine.position.copy(auSol(...ch[ch.length - 1]))
   plume.racine.visible = true
-  cam.poser(VUES.arrivee, true)
+  cam.poser(VUES.venue, true)
   await fondu(0)
+  void voir('arrivee', 3.2)
   await sautiller(plume, [...ch].reverse().slice(1).map(([x, z]) => auSol(x, z)).concat([auSol(0.35, 0.25)]), 0.4)
   lacets.set(plume, 0.9)
   await arriver('port.ponton')
@@ -485,8 +489,10 @@ async function traversee(vite: boolean): Promise<void> {
   void voir('depart', 1.2)
   auPort.retirer()
   auLarge = true
+  let tourne = false
   await pendant(d / VITE, (u) => {
     const k = lisse(u)
+    if (u > 0.45 && !tourne) { tourne = true; void voir('large_phare', d * 0.35) }
     // s'écarte du ponton (z +), puis file vers le large (x +), en virant
     bateau.position.set(p0.x + 14 * k * k, p0.y, p0.z + 2.2 * Math.sin(Math.min(1, u * 2) * Math.PI / 2) + 1.5 * k)
     bateau.racine.rotation.y = l0 - 0.35 * Math.sin(Math.min(1, u * 1.5) * Math.PI / 2)

@@ -137,6 +137,13 @@
    ]
   },
   {
+   "objet": "quai_route",
+   "en": [
+    0,
+    0
+   ]
+  },
+  {
    "objet": "quai_barque",
    "en": [
     1.95,
@@ -255,10 +262,11 @@
   {
    "objet": "quai_phare",
    "en": [
-    7.5,
-    -19
+    15,
+    -30.5
    ],
-   "lacet": -0.4
+   "lacet": -0.4,
+   "echelle": 1.5
   },
   {
    "objet": "quai_ilot",
@@ -270,8 +278,8 @@
   {
    "objet": "quai_ilot",
    "en": [
-    14,
-    -32
+    8,
+    -40
    ],
    "lacet": 2.5,
    "echelle": 1.4

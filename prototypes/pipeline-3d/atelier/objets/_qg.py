@@ -128,12 +128,12 @@ def peindre_carte(P, K):
     for x, y in MAISONS:
         col[(np.abs(u - x) < 11) & (v < y) & (v > y - 13)] = K['maison']
         col[(v <= y - 13) & (v > y - 24 + np.abs(u - x) * 0.9)] = K['toit']
-    # le phare sur son îlot, et la digue de marée basse
-    ilot = ((u - 60) / 34) ** 2 + ((v - 606) / 12) ** 2 < 1
+    # le phare sur son îlot, au large devant le port (src/ile-plan.ts), et la digue de marée basse
+    ilot = ((u - 90) / 34) ** 2 + ((v - 698) / 12) ** 2 < 1
     col[ilot] = K['herbe']
-    col[(np.abs(u - 60) < 5) & (v < 606) & (v > 572)] = K['phare']
-    col[(np.abs(u - 60) < 5) & (v < 590) & (v > 582)] = K['toit']
-    col[(distance(u, v, np.array([(85, 605), (185, 585)], float)) < 3.5) & (np.sin(u * 0.5) > -0.2)] = K['digue']
+    col[(np.abs(u - 90) < 5) & (v < 698) & (v > 664)] = K['phare']
+    col[(np.abs(u - 90) < 5) & (v < 682) & (v > 674)] = K['toit']
+    col[(distance(u, v, np.array([(118, 692), (165, 652)], float)) < 3.5) & (np.sin(u * 0.5) > -0.2)] = K['digue']
     # les lieux : un rond crème cerclé de brun (où l'on pose les portraits) ; la poste : un rond rouge
     for x, y in LIEUX.values():
         r = np.hypot(u - x, v - y)

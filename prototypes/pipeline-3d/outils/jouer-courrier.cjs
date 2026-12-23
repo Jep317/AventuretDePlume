@@ -52,7 +52,8 @@ const route = (de, a) => {
   const pret = () => attendre((e) => e.pret && e.noir === 0, 'la main à l’enfant')
   const cadre = async () => { for (let i = 0; i < 400; i++) { f = p.frames().find((y) => y.url().includes('/tournee.html')); if (f && (await f.evaluate(() => !!window.tournee).catch(() => false))) return; await p.waitForTimeout(150) } throw new Error('la page du courrier ne vient pas') }
   const toucher = async (vers) => {
-    const dedans = (o) => o && o.x > 70 && o.x < width - 110 && o.y > 0 && o.y < height - 50
+    // (La sortie de la rue est tout au bord, juste au-dessus de la flèche de gauche : elle se touche quand même.)
+    const dedans = (o) => o && o.x > 40 && !(o.x < 70 && o.y > height / 2 - 30 && o.y < height / 2 + 30) && o.x < width - 110 && o.y > 0 && o.y < height - 50
     let o
     // Hors de l'image (la rue) : longer avec les flèches, comme l'enfant ; d'abord à droite, puis à gauche.
     for (const sens of ['', ...Array(6).fill('d'), ...Array(8).fill('g')]) {

@@ -4,10 +4,10 @@
 import { Color } from 'three'
 import { nappe, pente, ton } from './matieres'
 import { bruit, doux } from './relief'
-import { CHEMINS, COLLINES, COTE, PAVES, PHARE, PONT_Y, REPLATS, VOIE, type P2 } from './ile-plan'
+import { CHEMINS, COLLINES, COTE, PAVES, PHARE, PORT, PONT_Y, REPLATS, RUISSEAUX, VOIE, type P2 } from './ile-plan'
 import { centre, largeur as largeurVraie, montagnes, niveau as niveauVrai, SOURCE_Z, SOMMET } from './riviere-relief'
 
-export const ZONE = { x0: -156, x1: 166, z0: -190, z1: 84, pas: 1.5 }
+export const ZONE = { x0: -156, x1: 166, z0: -190, z1: 120, pas: 1.5 }
 
 // ─── La côte : la ligne du plan, arrondie et un peu dentelée ─────────────────────────────────────
 export const LITTORAL: P2[] = (() => {
@@ -47,6 +47,10 @@ const chemins = Object.values(CHEMINS)
 export const SOMMET_Y = 84
 export const surChemin = (x: number, z: number, marge = 0): boolean => chemins.some((l) => distLigne(x, z, l) < 0.9 + marge)
 
+const ruisseaux = Object.values(RUISSEAUX)
+/** La distance au ruisseau le plus proche. */
+export const ruisseau = (x: number, z: number): number => Math.min(...ruisseaux.map((l) => distLigne(x, z, l)))
+
 // ─── La rivière : la ligne vraie ; elle s'ouvre en estuaire et finit au niveau de la mer ─────────
 export const EMBOUCHURE = 64
 export { centre, SOURCE_Z }
@@ -84,6 +88,8 @@ function sol(x: number, z: number): number {
   for (const [cx, cz, r, h] of REPLATS) { const k = 1 - doux(r, r + 1.1 * h, Math.hypot(x - cx, z - cz)); y = y * (1 - k) + h * k }
   return y
 }
+/** Dans quelle mesure on est sur le front de mer (1 : dessus ; 0 : à plus de 7 m). */
+export const auPort = (x: number, z: number): number => Math.max(...PORT.plats.map(([x0, x1, z0, z1]) => z > z1 ? 0 : 1 - doux(0, 7, Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0)))))
 export function hauteurVraie(x: number, z: number): number {
   const d = terre(x, z)
   const dp = PHARE.r - Math.hypot(x - PHARE.x, z - PHARE.z)
@@ -93,6 +99,8 @@ export function hauteurVraie(x: number, z: number): number {
   const falaise = doux(0.35, 0.6, bruit(x + 9, z + 31, 26)) * (1 - doux(20, 50, z) * doux(-95, -78, x) * (1 - doux(62, 80, x)))
   const rampe = 0.16 * d + 0.4 * Math.max(0, d - 5) + 1.6 * Math.max(0, d - 22) + falaise * (6 * doux(-0.5, 3.5, d) + 0.7 * Math.max(0, d - 3))
   let y = Math.min(sol(x, z), rampe + 0.1)
+  const port = auPort(x, z)
+  if (port) y += (PORT.h - y) * port
   // la rivière dans son vallon, plus ouvert vers la mer (du large, on voit le pont)
   if (z > SOURCE_Z - 2 && z < 90) {
     const dr = Math.abs(x - centre(z)), demi = largeur(z) / 2, n = niveau(z)
@@ -101,6 +109,7 @@ export function hauteurVraie(x: number, z: number): number {
     const creuse = Math.min(y, dr < demi ? n - 0.7 : haut + 0.35 + (dr - demi) * (0.95 + 0.5 * doux(-20, -70, z) - 0.68 * doux(2, 30, z)) + (bruit(x, z, 11) - 0.5) * 0.35 * Math.min(20, dr - demi))
     y += (creuse - y) * (dr < demi ? 1 : doux(SOURCE_Z - 2, SOURCE_Z + 12, z))
   }
+  y -= 0.75 * (1 - doux(0.5, 2.6, ruisseau(x, z)))
   const [dv, hv] = voie(x, z)
   if (dv < 7 && Math.abs(x) > 5.6) { const k = 1 - doux(1.8, 7, dv); y = y * (1 - k) + (hv - 0.05) * k }
   return y
@@ -149,9 +158,9 @@ export function teinte(x: number, y: number, z: number, p: number, b: number): C
     c = pente(large * 0.7 + b * 0.3, p, [1.15, 1.5, 1.35, 1.7])
     c.lerp(nappe('pierre', large * 0.6 + b * 0.4, 1, 2.2), doux(34, 42, y + bord))
     c.lerp(nappe('neige', large, 2.2, 3).lerp(ton('pierre', 2.6), 0.45 * doux(1.75, 2.3, p)), doux(50, 56, y + bord))
-    if (p < 0.9) c.lerp(nappe('sable', b, 2, 3), 1 - doux(1.3, 2.1, y))                   // la plage, bord fondu
-    if (PAVES.some(([a, k, r]) => Math.hypot(x - a, z - k) < r + (b - 0.5) * 2)) c = nappe('pave', b, 1.6, 2.6)
-    else if (surChemin(x, z)) c = nappe('terre', b, 2.3, 2.8)
+    if (p < 0.9) c.lerp(nappe('sable', b, 2, 3), (1 - doux(1.3, 2.1, y)) * (1 - Math.min(1, 5 * auPort(x, z))))                   // la plage, bord fondu
+    if (PAVES.some(([a, k, r]) => Math.hypot(x - a, z - k) < r + (b - 0.5) * 2) || auPort(x, z) > 0.98) c = nappe('pave', b, 1.6, 2.6)
+    else if (ruisseau(x, z) < 1.3) c = nappe('pierre', b, 1.5, 2.3)
     else if (voie(x, z)[0] < 1.4) c = nappe('pierre', b, 1.8, 2.3)
     else c.lerp(ton('sapin', 1.1), 0.62 * bois(x, z) * (1 - doux(0.9, 1.4, p)))        // le sol des bois est sombre
   }

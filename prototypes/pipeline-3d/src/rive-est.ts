@@ -158,6 +158,9 @@ const PLACES = {
 const ACCES = (LIEU_HALTE as unknown as DeclLieu).acces ?? {}
 /** Les points de passage pour monter sur le quai (la rampe) ou en descendre. */
 const surQuai = (p: Vector3) => p.x >= QUAI.x0 && p.x <= QUAI.x1 + 0.1 && p.z >= QUAI.z0 && p.z <= QUAI.z1
+/** Sous l'abri, elle entre et sort par le côté ouvert (vers la station), entre ses deux poteaux. */
+const sousLAbri = (p: Vector3) => p.x > -4.8 && p.x < -2.6 && p.z > -2.4 && p.z < -1.15
+const COTE_ABRI: [number, number] = [-2.6, -1.78]
 const VUES: Record<string, number[]> = {
   large: (LIEU_HALTE as unknown as DeclLieu).vue,
   // Le carrefour : toute la clairière, du chemin de la passerelle (ouest) au sentier de la lisière (est), le débarcadère en bas.
@@ -227,7 +230,9 @@ const tourner = (vers: Vector3) => (lacet = Math.atan2(vers.x - plume.racine.pos
 async function allerA([x, z, l]: [number, number, number], par: [number, number][] = []): Promise<void> {
   const ici = plume.racine.position, la = auSol(x, z)
   const rampe = surQuai(ici) !== surQuai(la) ? (surQuai(la) ? ACCES['station'] : [...ACCES['station']].reverse()) : []
-  await sautiller([...par.map(([a, b]) => auSol(a, b)), ...rampe.map(([a, b]) => auSol(a, b)), la])
+  const abri = sousLAbri(ici) !== sousLAbri(la) ? [COTE_ABRI] : []
+  const pas = sousLAbri(ici) ? [...abri, ...rampe] : [...rampe, ...abri]
+  await sautiller([...par, ...pas].map(([a, b]) => auSol(a, b)).concat(la))
   lacet = l
 }
 function poserPlume([x, z, l]: [number, number, number]): void {

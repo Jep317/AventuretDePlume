@@ -100,6 +100,10 @@ export interface FichePiece {
 }
 
 /** Une couche de mouvement posée sur le repos : un geste à son instant t, ou une pose dosée par u (0 à 1). */
+/** Les mouvements naturels du lot 2 (22/12) : le banc mouvements.html les éteint pour montrer « avant » ; `BUSTE=0` devant
+ *  outils/controle.ts rejoue un tableau sans le buste qui accompagne, pour comparer. */
+export const NATUREL = { buste: (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.BUSTE !== '0', vol: true, demiTour: true }
+
 export interface Couche { nom: string; t?: number; u?: number; poids?: number }
 
 const v3 = (a: V3) => new Vector3(a[0], a[1], a[2])
@@ -172,6 +176,9 @@ export class Piece {
   }
 }
 
+/** La part du chemin de la main que fait l'épaule, et le plus que le buste tourne pour ça (radians). */
+const PART_BUSTE = 0.2, TOUR_BUSTE = 0.22, TETE_DROITE = 0.6, PENCHE_BUSTE = 0.5
+
 export class Personnage {
   /** À placer dans la scène : sa position et son orientation sont celles du personnage. */
   readonly racine = new Group()
@@ -216,6 +223,7 @@ export class Personnage {
     this.id = fiche.id
     this.racine.name = 'perso:' + fiche.id
     this.racine.userData.sonde = { nom: fiche.id, genre: 'perso' }          // src/sonde.ts
+    this.racine.userData.personnage = () => this                              // src/ecart.ts (une fonction : une copie de la racine ne la garde pas)
     this.racine.add(scene)
     scene.updateMatrixWorld(true)
     let peau: SkinnedMesh | undefined
@@ -478,6 +486,9 @@ export class Personnage {
     const f = this.clips.get(fond)
     if (!f) throw new Error(`${this.fiche.nom} n'a pas le mouvement « ${fond} ».`)
     this.piedsLibres = f.libres
+    this.posees = {}
+    this.busteLibre = null
+    this.suivis = []
     const tr = ((t % f.duree) + f.duree) % f.duree
     for (const k of this.pistes) {
       const p = f.os.get(k.nom)
@@ -489,6 +500,9 @@ export class Personnage {
     const h = this.os.hips.position
     if (f.bassin) h.fromArray(f.bassin.val.evaluate(tr) as unknown as number[])
     else h.copy(this.bassinBase)
+    this.brasSans.clear()
+    const libre = !!this.obstacles && couches.some((c) => GESTES_LIBRES.has(c.nom))
+    if (libre) for (const c of ['L', 'R'] as const) for (const nom of this.fiche.bras[c].os) this.brasSans.set(nom, this.os[nom].quaternion.clone())
     for (const c of couches) {
       const clip = this.clips.get(c.nom)
       if (!clip) throw new Error(`${this.fiche.nom} n'a pas le mouvement « ${c.nom} ».`)
@@ -503,6 +517,7 @@ export class Personnage {
         _q.copy(p.depart).multiply(_q2.fromArray(p.val.evaluate(tc) as unknown as number[]))
         if (poids < 1) _q.copy(_q2.copy(UN).slerp(_q, poids))
         os.quaternion.multiply(_q)
+        if (libre && !GESTES_LIBRES.has(c.nom)) this.brasSans.get(nom)?.multiply(_q)
       }
       // Assis, le bassin reste sur l'assise : on garde les tours du mouvement, pas son déplacement.
       if (clip.bassin && !this.assise) h.addScaledVector(_v.fromArray(clip.bassin.val.evaluate(tc) as unknown as number[]).sub(clip.bassin.depart), poids)
@@ -632,16 +647,93 @@ export class Personnage {
     return centre.clone().sub(v3(m.centre).sub(v3(m.poignet)).applyQuaternion(tour))
   }
 
+  /** Les mains posées depuis le dernier mouvoir(), et le buste tel qu'il était avant de les accompagner. */
+  private posees: Partial<Record<Cote, { centre: Vector3; repere: Quaternion; pole: Vector3 }>> = {}
+  private busteLibre: Quaternion | null = null
+  /** Le buste tel qu'on l'a laissé : s'il a changé depuis, le corps a été reposé (une autre image) et on repart de rien. */
+  private readonly busteSuivi = new Quaternion()
+  /** Ce que la tête et un bras libre ont tourné pour ne pas suivre le buste (à défaire avant de recommencer). */
+  private suivis: { os: Bone; q: Quaternion; tour?: boolean }[] = []
+
   /**
    * Pose une main : le milieu de sa paume vient en `centre`, tournée selon `repere` (voir
    * repereMain). Le coude part du côté de `pole`. Tout est dans le repère du personnage.
+   * Le buste accompagne la main (22/12) : plus elle s'éloigne de sa place de repos, plus l'épaule la suit ; une main déjà
+   * posée à cette image est reposée, pour rester où elle était. `suivre` faux : le buste ne bouge pas (un geste réglé
+   * au millimètre sur la place des épaules : porter à deux mains, donner de la main à la main). Assis, il ne bouge pas
+   * non plus (le dos est contre le dossier).
    */
-  poserMain(cote: Cote, centre: Vector3, repere: Quaternion, pole: Vector3): void {
-    const m = this.fiche.mains[cote]
-    const tour = repere.clone().multiply(this.mainRepos[cote])
-    const poignet = centre.clone().sub(v3(m.centre).sub(v3(m.poignet)).applyQuaternion(tour))
-    this.manque[cote] = this.ik(this.bras[cote], poignet, pole)
-    this.orienter(this.os[m.os], tour.multiply(this.repos[m.os]))
+  poserMain(cote: Cote, centre: Vector3, repere: Quaternion, pole: Vector3, suivre = true): void {
+    const suit = suivre && NATUREL.buste && !!this.os.chest && !this.assise
+    if (suit) {
+      if (this.busteLibre && !this.os.chest.quaternion.equals(this.busteSuivi)) { this.posees = {}; this.busteLibre = null; this.suivis = [] }
+      this.posees[cote] = { centre: centre.clone(), repere: repere.clone(), pole: pole.clone() }
+      this.accompagner()
+    }
+    for (const c of ['L', 'R'] as const) {
+      const p = c === cote ? { centre, repere, pole } : suit ? this.posees[c] : undefined
+      if (!p) continue
+      const m = this.fiche.mains[c]
+      const tour = p.repere.clone().multiply(this.mainRepos[c])
+      const poignet = p.centre.clone().sub(v3(m.centre).sub(v3(m.poignet)).applyQuaternion(tour))
+      this.manque[c] = this.ik(this.bras[c], poignet, p.pole)
+      this.orienter(this.os[m.os], tour.multiply(this.repos[m.os]))
+    }
+  }
+
+  /**
+   * Le buste suit les mains posées : chaque épaule fait une part du chemin de sa main (de sa place de repos, portée par
+   * le buste, à là où on la pose). Une main en avant tourne le buste, deux mains en avant le penchent, une main basse
+   * baisse l'épaule. Rien quand la main est à sa place : un geste commence et finit sans à-coup. La tête n'en suit
+   * qu'une part (les yeux restent droits) ; un bras libre garde sa direction (il entrerait dans le ventre).
+   */
+  private accompagner(): void {
+    const buste = this.os.chest
+    if (this.busteLibre) buste.quaternion.copy(this.busteLibre)
+    else this.busteLibre = buste.quaternion.clone()
+    for (const x of this.suivis) { if (x.tour) x.os.quaternion.premultiply(x.q.invert()); else x.os.quaternion.copy(x.q) }
+    this.suivis = []
+    this.busteSuivi.copy(buste.quaternion)
+    buste.updateWorldMatrix(true, true)
+    // Une main libre reste où elle était (un bras qui suivrait le buste entrerait dans le ventre).
+    const libres = (['L', 'R'] as const).filter((c) => !this.posees[c]).map((c) => ({ c, ...this.mainLibre(c) }))
+    const pivot = this.position('chest')
+    const w = new Vector3()
+    for (const c of ['L', 'R'] as const) {
+      const p = this.posees[c]
+      if (!p) continue
+      const br = this.fiche.bras[c]
+      const r = this.position(br.os[0]).sub(pivot)
+      const va = this.poignetPour(c, p.centre, p.repere).sub(this.pointPorte('chest', v3(br.poignet)))
+      w.addScaledVector(r.clone().cross(va), PART_BUSTE / Math.max(1e-6, r.lengthSq()))
+    }
+    // Surtout tourner : pencher et baisser l'épaule comptent moitié moins (la tête et le ventre sont tout près).
+    w.x *= PENCHE_BUSTE
+    w.z *= PENCHE_BUSTE
+    const angle = w.length()
+    if (angle < 1e-4) return
+    // Jamais plus que ce que le buste peut tourner : la part diminue en approchant de la limite.
+    const q = new Quaternion().setFromAxisAngle(w.normalize(), TOUR_BUSTE * Math.tanh(angle / TOUR_BUSTE))
+    const inverse = q.clone().invert()
+    this.orienter(buste, q.multiply(this.orientation('chest')))
+    this.busteSuivi.copy(buste.quaternion)
+    const W = this.orientation('chest'), Wi = W.clone().invert()
+    const defaire = (nom: string, part: number) => {
+      const os = this.os[nom]
+      if (!os) return
+      const d = Wi.clone().multiply(new Quaternion().slerp(inverse, part)).multiply(W)
+      os.quaternion.premultiply(d)
+      this.suivis.push({ os, q: d, tour: true })
+    }
+    defaire('head', TETE_DROITE)
+    buste.updateWorldMatrix(true, true)
+    for (const l of libres) {
+      const m = this.fiche.mains[l.c]
+      for (const nom of [...this.fiche.bras[l.c].os]) this.suivis.push({ os: this.os[nom], q: this.os[nom].quaternion.clone() })
+      const tour = l.repere.clone().multiply(this.mainRepos[l.c])
+      this.ik(this.bras[l.c], l.centre.clone().sub(v3(m.centre).sub(v3(m.poignet)).applyQuaternion(tour)), l.coude)
+      this.orienter(this.os[m.os], tour.multiply(this.repos[m.os]))
+    }
   }
 
   /** Le repère à donner à `poserMain` pour que la main ait tourné de `tour` depuis le repos (repère du personnage). */
@@ -672,19 +764,33 @@ export class Personnage {
   }
 
   /** Garde les pieds posés là où ils étaient au repos : la jambe suit le bassin. */
-  poserPieds(): void {
+  poserPieds(pas?: Partial<Record<Cote, { ou: Vector3; pointe: number }>>): void {
     if (this.piedsLibres) return                 // dans l'eau : les jambes jouent le mouvement
     const A = this.assise
     for (const c of ['L', 'R'] as const) {
       const p = this.fiche.pieds[c]
       // Assis, une jambe tendue vers un appui plie à peine : son genou regarde vers le haut.
       const pole = A ? new Vector3(0, A.pieds[c].y > p.cheville[1] + 0.05 ? 1 : 0.3, 1).normalize() : new Vector3(0, 0, 1)
-      const r = this.ik(this.jambes[c], A ? A.pieds[c] : v3(p.cheville), pole)
+      // `pas` : la marche, un saut (src/marche.ts) : le pied quitte sa place de repos, sa pointe baisse ou se lève.
+      const m = A ? undefined : pas?.[c]
+      const r = this.ik(this.jambes[c], A ? A.pieds[c] : m ? v3(p.cheville).add(m.ou) : v3(p.cheville), pole)
       if (c === 'L') this.manque.piedL = r
       else this.manque.piedR = r
       if (A?.suivre.includes(c)) continue          // la plante suit la jambe (posée sur le talon)
       this.orienter(this.os[p.os[2]], this.repos[p.os[2]])
+      if (m && m.pointe) this.tourner(p.os[2], _v.set(1, 0, 0), m.pointe, false)
     }
+  }
+
+  /** Déplace le bassin (repère du personnage) par-dessus le mouvement : la marche le fait monter, descendre, passer d'un
+   *  pied sur l'autre. Assis, il reste sur l'assise. */
+  decalerBassin(d: Vector3): void {
+    if (this.assise) return
+    const par = this.os.hips.parent!
+    par.updateWorldMatrix(true, false)
+    _m.copy(par.matrixWorld).invert().multiply(this.racine.matrixWorld)
+    const o = _v2.set(0, 0, 0).applyMatrix4(_m)
+    this.os.hips.position.add(_v.copy(d).applyMatrix4(_m).sub(o))
   }
 
   /** Tourne un os autour d'un axe donné au repos, à partir de sa pose de repos ou de sa pose du moment. */
@@ -973,6 +1079,7 @@ export class Personnage {
       })
     }
     this.rangerQueue()
+    this.rangerBras()
   }
 
   // ─── La queue qui se range (22/12, règle des traversées) ─────────────────────────────────────────────────────
@@ -1042,7 +1149,79 @@ export class Personnage {
     if (choix[1]) this.ajouter('tail', _v.set(0, 1, 0), choix[1])
     os.updateMatrixWorld(true)
   }
+
+  // ─── Le bras qui se retient (22/12, collisions de Barnabé au casier, d'Hector à sa boîte, de Milo à la table) ───
+
+  /** Les bras sans les gestes libres du moment (mouvoir le tient à jour ; vide s'il n'y en a pas). */
+  private readonly brasSans = new Map<string, Quaternion>()
+  private pointsBras?: Record<Cote, number[]>
+
+  /**
+   * Un geste libre (joie, hausser les épaules, s'étirer…) ne sait pas ce qu'il y a autour : la main entrait dans le meuble
+   * d'à côté. Si la peau de l'avant-bras ou de la main entre de plus de 5 mm dans un solide proche, ce bras-là, et lui
+   * seul, revient vers sa pose sans le geste, du moins qu'il faut pour en sortir. Appelé par pendre() ; les gestes qui
+   * visent quelque chose (donner, montrer, poser) ne sont pas touchés.
+   */
+  rangerBras(): void {
+    if (!this.brasSans.size || !this.obstacles) return
+    const solides = this.obstacles()
+    if (!solides.length) return
+    const peau = this.peau
+    this.pointsBras ??= { L: this.peauDuBras('L'), R: this.peauDuBras('R') }
+    const inv = solides.map((s) => new Matrix4().copy(s.mesh.matrixWorld).invert())
+    const loc = new Vector3(), w = new Vector3()
+    for (const c of ['L', 'R'] as const) {
+      const noms = this.fiche.bras[c].os
+      const geste = noms.map((n) => this.os[n].quaternion.clone())
+      const poser = (k: number) => {
+        noms.forEach((n, i) => this.os[n].quaternion.slerpQuaternions(geste[i], this.brasSans.get(n)!, k))
+        this.os[noms[0]].updateMatrixWorld(true)
+      }
+      const pire = (k: number): number => {
+        if (k > 0) poser(k)
+        let d = 0
+        for (const i of this.pointsBras![c]) {
+          peau.getVertexPosition(i, w).applyMatrix4(peau.matrixWorld)
+          solides.forEach((s, j) => {
+            loc.copy(w).applyMatrix4(inv[j])
+            for (const m of s.morceaux) d = Math.max(d, profondeur(loc, m) * s.mesh.matrixWorld.getMaxScaleOnAxis())
+          })
+        }
+        return d
+      }
+      let mieux = pire(0)
+      if (mieux < FROLEMENT) continue
+      let k = 0
+      for (let e = 1; e <= 8; e++) {
+        const d = pire(e / 8)
+        if (d < mieux) { mieux = d; k = e / 8 }
+        if (d < FROLEMENT) break
+      }
+      // Au plus juste entre le dernier essai qui touche et le premier qui ne touche plus : le bras glisse sans saccade.
+      if (mieux < FROLEMENT) for (let bas = k - 1 / 8, n = 0; n < 4; n++) { const milieu = (bas + k) / 2; if (pire(milieu) < FROLEMENT) k = milieu; else bas = milieu }
+      poser(k)
+    }
+  }
+
+  /** Des points de la peau de l'avant-bras et de la main (150 au plus). */
+  private peauDuBras(c: Cote): number[] {
+    const { skinIndex: si, skinWeight: sw } = this.peau.geometry.attributes
+    const dans = new Set<number>()
+    this.os[this.fiche.bras[c].os[1]].traverse((o) => { const k = this.peau.skeleton.bones.indexOf(o as Bone); if (k >= 0) dans.add(k) })
+    const l: number[] = []
+    for (let i = 0; i < si.count; i++) {
+      let poids = 0
+      for (let j = 0; j < 4; j++) if (dans.has(si.getComponent(i, j))) poids += sw.getComponent(i, j)
+      if (poids > 0.5) l.push(i)
+    }
+    const pas = Math.max(1, Math.ceil(l.length / 150))
+    return l.filter((_, i) => i % pas === 0)
+  }
 }
+
+/** Les gestes de la bibliothèque que l'on fait en l'air, sans rien viser (et l'accroupi de chaque petit saut) : leurs bras
+ *  évitent les meubles (rangerBras). */
+const GESTES_LIBRES = new Set(['saluer', 'joie', 'hausser', 'etirer', 'sursauter', 'incliner', 'trepigner', 'balancer', 'accroupir'])
 
 /** Les tours essayés pour sortir une queue d'un solide (levée autour de x, négatif = vers le haut ; côté autour de y),
  *  du plus petit au plus grand. */

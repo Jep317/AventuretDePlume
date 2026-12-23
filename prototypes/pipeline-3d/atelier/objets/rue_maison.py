@@ -3,7 +3,7 @@
 # le placement les alterne. Chaque maison déclare sa porte (zone), le seuil (place de l'habitant devant sa porte) et une
 # fenêtre du rez (place de l'habitant à sa fenêtre). Origine au pied du milieu du mur ; elle regarde +z.
 from fabrique.ouvrage import Objet
-from objets._village import facade
+from objets._village import FACADE_REPEINTE, facade, repeignable
 
 FACONS = {
     'a': dict(lx=1.0, h=2.75, mur='#F3E3C3', toit='#C0533A', porte='#3E7DB8', volet='#3E7DB8', porte_x=-0.35, fenetres=((0.4, 0), (-0.35, 1), (0.4, 1)), fleurs=('#E0414B',)),
@@ -18,6 +18,8 @@ def faire(f):
     o = Objet(f'rue_maison_{f}', f'Maison de la rue ({f})', image=1024, mode='assemble', lisse=False)
     o.decor()
     i = facade(o, 0, 0.0, **{'lz': 0.8, **FACONS[f]})
+    if f != 'fond':                              # le jeu « Mirabou en couleurs » les repeint ; la maison sans nom, non
+        repeignable(o, {r: FACONS[f][r] for r in ('mur', 'volet', 'porte')}, FACADE_REPEINTE)
     o.zone('porte', i['porte']['centre'], i['porte']['demi'])
     o.place('seuil', i['porte']['seuil'][[0, 2]], 0.0)
     fen = next(x for x in i['fenetres'] if x['etage'] == 0)

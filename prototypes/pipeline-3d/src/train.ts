@@ -50,10 +50,11 @@ const journal: string[] = []
 const noter = (s: string) => { journal.push(s) }
 
 // ─── Le monde : la rive ouest, trois quais, le train ──────────────────────────────────────────────
-/** Le milieu de chaque quai (x), le long de la voie. */
-const X: Record<Gare, number> = { mirabou: -35, moulin: -12.5, 'rive-est': 26 }
-REPLATS.push([-46, -24, -5, 26], [18, 37, -5, 9])
-for (const x of Object.values(X)) NUS.push([x - 6, x + 6, -1.6, 2.4])
+/** Où s'arrête le train (x), le long de la voie : le milieu du quai ; à Mirabou, le bout est du long quai qui passe derrière la
+ *  gare (elle est entre la voie et la place : la caméra regarde à côté d'elle). */
+const X: Record<Gare, number> = { mirabou: -34, moulin: -12.5, 'rive-est': 26 }
+REPLATS.push([-52, -24, -5, 26], [-84, -52, -3.5, 4], [18, 37, -5, 9])
+for (const x of [...Object.values(X), -43.2]) NUS.push([x - 6, x + 6, -1.6, 2.4])
 const VOIE_Z = -0.45, RAIL = 0.16, QUAI = 0.3, SOL_WAGON = 0.4
 const R = rendu($<HTMLCanvasElement>('#vue'), true)
 R.monde.background = new Color('#CFE7F3')
@@ -200,7 +201,8 @@ function image(t: number, dt: number): void {
 
 // ─── Les vues ────────────────────────────────────────────────────────────────────────────────────
 const vueQuai = (g: Gare) => [X[g] + 0.45, 2.1, 7.8, X[g] + 0.15, 1.56, -0.4]
-const vueLarge = (g: Gare) => [X[g] - 3.4, 4.0, 13.4, X[g] - 0.1, 2.5, -1.4]
+// À Mirabou, le long du quai : la gare à gauche, le train à droite (de face, elle serait devant l'image).
+const vueLarge = (g: Gare) => g === 'mirabou' ? [X[g] + 9.5, 3.6, 1.9, X[g] - 4, 1.7, 0.7] : [X[g] - 3.4, 4.0, 13.4, X[g] - 0.1, 2.5, -1.4]
 const place = (g: Gare): Place => [X[g] - 2.75, 1.2, 0.5]
 const placeHector = (g: Gare): Place => [X[g] + 2.75, 1.25, -0.5]
 const noms = GARES.map((g) => g.id)

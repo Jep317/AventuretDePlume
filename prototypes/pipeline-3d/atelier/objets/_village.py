@@ -308,3 +308,39 @@ def bandeau(o, n, largeur, fond, filet='#D9B44A', y=REZ + 0.1, x=0.0, z=0.0, hau
     for i, dy in enumerate((-1, 1)):
         o.forme(Bo(f'filet_bandeau{n}_{i}', None, V(x, y + dy * (hauteur / 2 + 0.01), z + 0.05), V(largeur / 2 + 0.03, 0.014, 0.014), couleur=hexa(filet)))
     o.etiquette('enseigne', [x, y, z + 0.062], largeur - 0.12, hauteur - 0.06)
+
+
+# ─── Le masque des couleurs (jeu annexe 4, « Mirabou en couleurs ») : ce que le jeu peut repeindre ───────────────────
+ROLES = {'mur': (1, 0, 0), 'volet': (0, 1, 0), 'porte': (0, 0, 1)}
+
+
+def repeignable(o, teintes, regles, tol=0.035):
+    """Une image de plus (`<objet>.masque.png`, même dépliage) qui dit où sont le mur (rouge), les volets (vert) et la
+    porte (bleu) ; le jeu repeint avec elle (src/peindre.ts). `teintes` : la couleur peinte de chaque rôle, écrite dans la
+    fiche ; `regles` : (début du nom de la forme, rôle), une forme peut en avoir plusieurs (un étage : son mur et les
+    cadres de ses fenêtres). Une forme ne prend un rôle que là où elle est vraiment de cette couleur, plus ou moins
+    foncée (`tol`) : ni les pierres, ni les vitres."""
+    ref = {r: col_(c) for r, c in teintes.items()}
+
+    def masque(p, roles):
+        def f(P):
+            col = p.color(P)
+            out = np.zeros((len(P), 3))
+            for role in roles:
+                c = ref[role]
+                s = (col @ c) / (c @ c)
+                out[(np.abs(col - s[:, None] * c).max(axis=1) < tol) & (s > 0.62) & (s < 1.12)] = ROLES[role]
+            return out
+        return f
+
+    def noir(P):
+        return np.zeros((len(P), 3))
+    t = {}
+    for p in o.parts():
+        roles = [r for debut, r in regles if p.nom.startswith(debut)]
+        t[p.nom] = masque(p, roles) if roles else noir
+    o.tenues['masque'] = t
+    o.info['teintes'] = {r: '#%02X%02X%02X' % tuple(int(round(x * 255)) for x in c) for r, c in ref.items()}
+
+
+FACADE_REPEINTE = [('murs', 'mur'), ('toit', 'mur'), ('lucarne0', 'mur'), ('porte0', 'porte')] + [(f'f0_{k}_volet', 'volet') for k in range(8)]

@@ -46,12 +46,12 @@ export interface JeuAnnexe {
 }
 export const JEUX: readonly JeuAnnexe[] = [
   { id: 'boulangerie', numero: 1, titre: 'Le goûter', page: 'rue', ou: 'Va voir Rosalie, à la boulangerie.', pret: true },
-  { id: 'facades', numero: 4, titre: 'Les couleurs', page: 'rue', ou: 'Cherche Lili et ses pinceaux.' },
+  { id: 'facades', numero: 4, titre: 'Les couleurs', page: 'rue', ou: 'Cherche Lili et ses pinceaux.', pret: true },
   { id: 'reves', numero: 19, titre: 'Le rêve', page: 'rue', ou: 'Lucien dort. À quoi rêve-t-il ?', pret: true },
   { id: 'mot-doux', numero: 27, titre: 'Le mot doux', page: 'rue', ou: 'Va parler à Mila, dans la rue.', pret: true },
-  { id: 'theatre', numero: 2, titre: 'Le théâtre', page: 'place', ou: 'Regarde l’estrade, sur la place.', pret: true },
+  { id: 'theatre', numero: 2, titre: 'Le théâtre', page: 'place', ou: 'Pousse la porte du théâtre, sur la place.', pret: true },
   { id: 'gazette', numero: 5, titre: 'La gazette', page: 'place', ou: 'Margot cherche un reporter.' },
-  { id: 'souhaits', numero: 13, titre: 'Les souhaits', page: 'place', ou: 'Il y a une boîte sur la place.' },
+  { id: 'souhaits', numero: 13, titre: 'Les souhaits', page: 'place', ou: 'Il y a une boîte sur la place.', pret: true },
   { id: 'marelle', numero: 20, titre: 'La marelle', page: 'place', ou: 'Les petits mulots sautent sur la place.' },
   { id: 'siestes', numero: 21, titre: 'Les siestes', page: 'place', ou: 'Où dort le chat ?' },
   { id: 'ardoise', numero: 28, titre: 'L’ardoise', page: 'place', ou: 'Lis l’ardoise de l’auberge.', pret: true },

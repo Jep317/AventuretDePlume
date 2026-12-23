@@ -421,12 +421,12 @@ let jeunes: BufferGeometry[] | undefined
 /** De jeunes arbres semés en [x, z, taille] (≈ 2 m pour une taille 1) : deux feuillus, un sapin, un bouleau. */
 export function jeunesArbres(liste: [number, number, number][], h: Hauteur): Group {
   jeunes ??= [jeune('feuillu', 5), jeune('feuillu', 23), jeune('sapin', 41), jeune('bouleau', 59)].map((g) => { g.computeVertexNormals(); return g })
-  partagee ??= matiere()
+  repetee ??= matiere()
   const g = new Group(), M = new Matrix4(), q = new Quaternion()
   jeunes.forEach((geo, k) => {
     const ici = liste.filter(([x, z]) => Math.floor(hasard(x, z, 13) * 4) === k)
     if (!ici.length) return
-    const m = new InstancedMesh(geo, partagee, ici.length)
+    const m = new InstancedMesh(geo, repetee, ici.length)
     ici.forEach(([x, z, t], i) => {
       const v = t * (0.85 + hasard(x, z, 7) * 0.35)
       m.setMatrixAt(i, M.compose(new Vector3(x, h(x, z) - 0.05, z), q.setFromAxisAngle(Y, hasard(x, z, 1) * 6.283), new Vector3(v, t * (0.85 + hasard(x, z, 8) * 0.4), v)))
@@ -473,6 +473,9 @@ const PLANTES: Record<string, [number, number, number, number][]> = {
   boulangerie_rue: [[-6.6, 0, 1.6, 2.9]],
 }
 let partagee: MeshStandardMaterial | undefined
+/** La matière des arbres RÉPÉTÉS (InstancedMesh), à part de celle des arbres seuls : partagée par les deux, une forêt se
+ *  dessinait parfois comme un arbre seul, à l'origine du lieu (un arbre au milieu du ponton, 22/12). */
+let repetee: MeshStandardMaterial | undefined
 const hauteurDe = (g: BufferGeometry) => { g.computeBoundingBox(); return g.boundingBox!.max.y }
 /** Remplace le contenu d'un modèle d'arbre de l'atelier (glb chargé) par un arbre du style retenu, à la même
  *  hauteur, ou y plante les siens (PLANTES) ; rend faux si `nom` n'est pas un arbre. Appelé par Tableau.monter pour chaque meuble. */

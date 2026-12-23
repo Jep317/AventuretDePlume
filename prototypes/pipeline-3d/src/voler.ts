@@ -75,6 +75,7 @@ export class EnVol {
       const d = this.b.racine.position.distanceTo(p.centre)
       k = Math.min(k, Math.min(1, Math.max(0, (d - p.rayon) / 0.35)))
     }
+    this.vie.porte = this.enLair ? k : 0
     if (k < 1) this.vie.retenue.set('battre', k)
     else this.vie.retenue.delete('battre')
     this.b.racine.rotation.set(this.pente, this.lacet, 0)

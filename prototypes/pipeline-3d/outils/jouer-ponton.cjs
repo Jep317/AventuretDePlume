@@ -17,7 +17,7 @@ const fs = require('fs')
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))
   p.on('console', (m) => { if ((m.type() === 'warning' || m.type() === 'error') && !m.text().includes('GL Driver')) erreurs.push(m.text()) })
-  await p.goto('file://' + path.resolve('dist-ponton/ponton.html') + '#vite')
+  await p.goto(require('./heros.cjs').adresse('ponton', path.resolve('dist-ponton/ponton.html')) + '#vite')
   await p.waitForFunction(() => window.essai, null, { timeout: 120000 })
   const etat = () => p.evaluate(() => window.essai.etat())
   let n = 0
