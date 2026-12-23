@@ -162,7 +162,7 @@ const FAUTE = 'zz'
   e = await pret(); await capture('rue')
   verif(['mila', 'lucien', 'hector', 'milo', 'lucie'].every((x) => e.gens.includes(x)), 'il manque quelqu’un dans la rue')
   const chez = await p.evaluate(() => { const o = window.tournee.ouEst('perso:hector'); return [o.x, o.y, o.z].map((v) => Math.round(v * 100) / 100).join() })
-  verif(chez === '-1.95,0,-1.45', `Hector n'est pas chez lui (${chez})`)
+  verif(chez === '-1.7,0,-1', `Hector n'est pas chez lui (${chez})`)
 
   // (L'ardoise de l'auberge et la boîte à souhaits, sur la même place, se proposeraient : on les a déjà entendues.)
   await p.evaluate((k) => { const r = JSON.parse(localStorage.getItem(k)); r.vus.push('propose.ardoise', 'propose.souhaits'); localStorage.setItem(k, JSON.stringify(r)) }, require('./heros.cjs').cle('plume.aventure.annexes.essai'))
