@@ -34,7 +34,10 @@ export interface Zone { centre: [number, number, number]; taille: [number, numbe
  */
 export interface Touchable { vers: string; zones?: Zone[]; objets?: string[]; chemin?: [number, number][]; picto?: string; devant?: boolean
   /** Un chemin que son `vers` ne dit pas (l'entrée des grottes, la passerelle) : il a son rond doré. */
-  repere?: boolean }
+  repere?: boolean
+  /** Où poser son rond doré [x, y, z], quand sa porte est derrière autre chose (un panneau à lire) ; sinon : sur elle. Sa flèche
+   *  montre alors la porte. */
+  rond?: [number, number, number] }
 
 /** Est-ce une façon de SE DÉPLACER (un lieu des fiches, « aller:… », « chemin:… », le train) ? Pas « dormir » : la porte de
  *  l'auberge finit la journée, elle ne mène nulle part. */
@@ -425,7 +428,8 @@ export class Navigation {
           // La flèche suit la fin du chemin ; sans chemin déclaré, elle s'éloigne de la place de Plume.
           const f = ch?.length ? sol(ch[ch.length - 1]) : null, a = ch && ch.length > 1 ? sol(ch[ch.length - 2]) : null
           const sens = f && a ? f.clone().sub(a) : p.clone().sub(new Vector3(lieu.plume[0], 0, lieu.plume[1])).setY(0)
-          this.reperes.poser(t.vers, () => this.centre(z)!, sens.length() ? p.clone().add(this.groupe.localToWorld(sens.normalize().multiplyScalar(0.4)).sub(this.groupe.localToWorld(new Vector3()))) : null)
+          const rond = t.rond && this.groupe.localToWorld(new Vector3(...t.rond))
+          this.reperes.poser(t.vers, () => rond ?? this.centre(z)!, rond ? p.clone() : sens.length() ? p.clone().add(this.groupe.localToWorld(sens.normalize().multiplyScalar(0.4)).sub(this.groupe.localToWorld(new Vector3()))) : null)
         }
       }
     }
