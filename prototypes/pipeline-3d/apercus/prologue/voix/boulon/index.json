@@ -5856,5 +5856,145 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "a8e8078e": {
+  "qui": "boulon",
+  "texte": "Tiens, quelque chose bouge avec le vent…",
+  "fichier": "a8e8078e.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, quelque chose bouge avec le vent.",
+  "duree": 2.21,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "9e35c8b7": {
+  "qui": "boulon",
+  "texte": "Et là-bas, au bout du quai, je crois voir autre chose…",
+  "fichier": "9e35c8b7.mp3",
+  "sim": 1.0,
+  "entendu": "Et là-bas, au bout du quai, je crois voir autre chose.",
+  "duree": 3.05,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c25a38fa": {
+  "qui": "boulon",
+  "texte": "Tiens, le filet a attrapé quelque chose…",
+  "fichier": "c25a38fa.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, le filet a attrapé quelque chose.",
+  "duree": 2.73,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0275198b": {
+  "qui": "boulon",
+  "texte": "J’ai encore du courrier pour la rue de Mirabou. Touche la rue pour y aller !",
+  "fichier": "0275198b.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore du courrier pour la rue de Mirabeau.  Touche la rue pour y aller.",
+  "duree": 3.17,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "0e2f6302": {
+  "qui": "boulon",
+  "texte": "J’ai encore du courrier pour la rue de Mirabou. On retourne au village ?",
+  "fichier": "0e2f6302.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore du courrier pour la rue de Mirabou.  On retourne au village.",
+  "duree": 3.61,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "8b6cba7e": {
+  "qui": "boulon",
+  "texte": "Regarde le mot de Margot : il me semble qu’on n’a pas encore tout trouvé.",
+  "fichier": "8b6cba7e.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde le mot de Margot. Il me semble qu'on n'a pas encore tout trouvé.",
+  "duree": 3.48,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e729fe67": {
+  "qui": "boulon",
+  "texte": "Nos lettres sont dans leur boîte ! Mais relis le mot de Margot : on n’a pas encore tout trouvé. On retourne sur la place ?",
+  "fichier": "e729fe67.mp3",
+  "sim": 1.0,
+  "entendu": "Nos lettres sont dans leur boîte.  Mais relis le mot de Margot, on n'a pas encore tout trouvé.  On retourne sur la place ?",
+  "duree": 6.26,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "cad54549": {
+  "qui": "boulon",
+  "texte": "On n’a pas encore tout trouvé. Relis le mot de Margot, puis touche la porte.",
+  "fichier": "cad54549.mp3",
+  "sim": 1.0,
+  "entendu": "On n'a pas encore tout trouvé.  Relis le mot de Margot, puis touche la porte.",
+  "duree": 3.88,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b79a1e5b": {
+  "qui": "boulon",
+  "texte": "Relis le mot de Margot : on n’a pas encore tout trouvé. On retourne au village ?",
+  "fichier": "b79a1e5b.mp3",
+  "sim": 1.0,
+  "entendu": "Relis le mot de Margot, on n'a pas encore tout trouvé.  On retourne au village ?",
+  "duree": 4.12,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "3bf95214": {
+  "qui": "boulon",
+  "texte": "J’ai encore du courrier à donner. Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "3bf95214.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore du courrier à donner.  LIS, l'enveloppe, c'est écrit où il faut aller.",
+  "duree": 4.1,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }
