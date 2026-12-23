@@ -557,7 +557,7 @@ export const MOMENTS_PONT: Moment[] = [
           { id: 'trois', montre: 'un écho, puis des petits pas ; Mamie Bérénice apparaît', effets: [{ accompagne: 'mamie-berenice' }, { evenement: 'mamie.venue' }] },
           // Elle ne vient qu'au bon compte (Jérémie, 23/12) : sinon on réussit en sonnant au hasard, sans lire.
           { id: 'trop', aide: true, montre: 'Mamie rit de loin, dans le noir', dit: { qui: 'mamie-berenice', texte: 'Hi hi, quel vacarme ! Relis bien la pierre, puis recommence depuis le début !', emotion: { nom: 'malice', force: 2, nuance: 'en riant, de loin' } } },
-          { id: 'trop-peu', aide: true, montre: 'seul l’écho répond', dit: { qui: 'plume', texte: 'Hmm, seul l’écho répond. On relit la pierre ?', emotion: { nom: 'surprise', force: 1 } } },
+          { id: 'trop-peu', aide: true, montre: 'seul l’écho répond', dit: { qui: 'plume', texte: 'Hmm, seul l’écho répond. On relit la pierre, et on recommence depuis le début !', emotion: { nom: 'surprise', force: 1 } } },
         ],
       },
       { t: 'temps', montre: 'à l’entrée, un rouleau de corde pend à un crochet : c’est la corde-guide, à dérouler en avançant' },
