@@ -6,7 +6,8 @@ import type { Condition, Defi, Effet, Element, FaitDef, Moment, Pas, Personnage,
  * - l'alerte vient du baromètre (rive-est.ts, `tempete.annoncee`) ; le retour à la poste est une courte cinématique,
  *   quelle que soit la traversée ; la nuit se joue depuis la poste (quartier général, Barnabé plâtré, grand plan de l'île) ;
  * - Plume pose les portraits des aides sur le plan ; trois veilles ; à chacune, Margot apporte une nouvelle (à lire),
- *   Plume va à UN lieu proche et y fait sa tâche, puis revient ; entre deux veilles, on peut déplacer les portraits ;
+ *   repart, et Plume va au lieu que le message dit (23/12), y fait sa tâche, puis revient ; entre deux veilles, on
+ *   propose de changer l'équipe seulement si un lieu où elle est allée n'a pas assez d'aide ;
  * - voie A : le danger à la rivière, c'est la hutte inondée ; voie B : le grand barrage tient ou cède (le lac baisse) ;
  * - au matin, chaque poste est protégé ou abîmé, jamais puni : deux suites de même valeur, figées pour toujours.
  *
@@ -126,6 +127,8 @@ function auMoins(n: number, cs: Condition[]): Condition {
   return { un: combis(n, 0).map((t) => ({ tous: t })) }
 }
 const plumeVenue = (p: PosteDePlume): Condition => ({ fait: plumeAAide(p) })
+/** L'équipe posée là suffit, une fois Plume venue. */
+const equipeBonne = (p: PosteDePlume): Condition => ({ tous: [sait(p), auMoins(MAINS[p] - 1, Object.keys(AIDES).map((a) => ici(a, p)))] })
 /** Ceux qui comptent à un lieu : les aides posés là, et Plume si elle y est venue. */
 const mains = (p: PosteDePlume): Condition[] => [...Object.keys(AIDES).map((a) => ici(a, p)), plumeVenue(p)]
 
@@ -138,17 +141,16 @@ const reglesDuLieu = (p: PosteDePlume): VueDef['regles'] => [
   { si: { tous: [sait(p), auMoins(MAINS[p], mains(p))] }, vaut: 'protege' },
 ]
 const LIEU_DU_POSTE: Partial<Record<Poste, PosteDePlume>> = { port: 'port', remise: 'port', boulangerie: 'boulangerie', riviere: 'riviere' }
-/** Les nouvelles de Margot (n° 10 à 17), à LIRE : une seule à la fois. */
-const NOUVELLES: Record<string, string> = {
-  dispute: 'À la rivière, c’est la dispute !',
-  'riviere.1': 'À la rivière, l’eau monte !',
-  'riviere.2': 'À la rivière, la branche tape encore !',
-  'port.1': 'Au port, la corde glisse !',
-  'port.2': 'Au port, le bateau bouge trop !',
-  'boulangerie.1': 'À la boulangerie, le volet claque !',
-  'boulangerie.2': 'À la boulangerie, le volet va tomber !',
+/** Les messages de Margot, à LIRE : une seule phrase, le lieu fait la réponse (Jérémie, 23/12 : « besoin de toi », pas
+ *  « ça va mal » ; remplacent les textes n° 10 à 17). */
+const NOUVELLES: Record<PosteDePlume | 'tout-tient', string> = {
+  riviere: 'On a besoin de toi à la rivière !',
+  port: 'On a besoin de toi au port !',
+  boulangerie: 'On a besoin de toi à la boulangerie !',
   'tout-tient': 'Tout tient bon ! Va où tu veux.',
 }
+/** Où un message envoie Plume (null : partout tient bon, elle va où elle veut). La page s'en sert pour faire relire. */
+export const lieuDeLaNouvelle = (n: string): PosteDePlume | null => LIEUX.find((p) => p === n) ?? null
 /** Dans cet ordre : la rivière, le port, la boulangerie. */
 const ORDRE_DU_PIRE: PosteDePlume[] = ['riviere', 'port', 'boulangerie']
 
@@ -166,17 +168,22 @@ export const VUES_TEMPETE: VueDef[] = [
     regles: ORDRE_DU_PIRE.map((p) => ({ si: { vue: resultat(p), vaut: 'abime' }, vaut: p })),
     defaut: 'aucun',
   },
-  // La nouvelle que Margot apporte : la dispute d'abord (les deux fâchés ensemble, sans Plume), puis le pire ; là où
-  // Plume est déjà venue, une autre phrase (ça va encore mal : il manque quelqu'un, ou quelqu'un qui sait faire).
+  // Là où Plume est déjà venue sans que cela suffise : l'équipe ne convient pas (Barnabé propose d'en changer).
+  {
+    id: 'tempete.manque',
+    valeurs: ['aucun', ...LIEUX],
+    regles: ORDRE_DU_PIRE.map((p) => ({ si: { tous: [plumeVenue(p), { vue: resultat(p), vaut: 'abime' }] }, vaut: p })),
+    defaut: 'aucun',
+  },
+  // Où Margot envoie Plume : d'abord là où même avec elle l'équipe ne suffira pas (on s'en aperçoit tant qu'il reste une
+  // veille pour en changer), puis là où il ne manque qu'elle ; y retourner n'ajoute personne : en dernier.
   {
     id: 'tempete.nouvelle',
     valeurs: Object.keys(NOUVELLES),
     regles: [
-      { si: { tous: [dispute('riviere'), { non: plumeVenue('riviere') }] }, vaut: 'dispute' },
-      ...ORDRE_DU_PIRE.flatMap((p) => [
-        { si: { tous: [{ vue: resultat(p), vaut: 'abime' }, { non: plumeVenue(p) }] }, vaut: `${p}.1` },
-        { si: { vue: resultat(p), vaut: 'abime' }, vaut: `${p}.2` },
-      ]),
+      ...ORDRE_DU_PIRE.map((p) => ({ si: { tous: [{ non: plumeVenue(p) }, { non: equipeBonne(p) }] }, vaut: p })),
+      ...ORDRE_DU_PIRE.map((p) => ({ si: { tous: [{ non: plumeVenue(p) }, { vue: resultat(p), vaut: 'abime' }] }, vaut: p })),
+      ...ORDRE_DU_PIRE.map((p) => ({ si: { vue: resultat(p), vaut: 'abime' }, vaut: p })),
     ],
     defaut: 'tout-tient',
   },
@@ -206,6 +213,7 @@ const enCours: Condition = { tous: [{ fait: 'tempete.commencee' }, { non: { fait
 
 // ─── Les éléments ───────────────────────────────────────────────────
 const ETIQUETTES: Record<Poste, string> = { port: 'port', remise: 'remise', boulangerie: 'boulangerie', riviere: 'rivière', alpage: 'alpage', observatoire: 'observatoire' }
+const A_CE_LIEU: Record<PosteDePlume, string> = { port: 'Au port', boulangerie: 'À la boulangerie', riviere: 'À la rivière' }
 const bilanVaut = (p: Poste, v: string): Condition => ({ fait: bilan(p), vaut: v })
 
 export const ELEMENTS_TEMPETE: Element[] = [
@@ -618,7 +626,22 @@ export const MOMENTS_TEMPETE: Moment[] = [
   },
   ...Object.entries(AIDES).map(placer),
 
-  // ─── Les veilles : Margot apporte une nouvelle (à lire), Plume choisit où elle va ───
+  // Entre deux veilles, le plan ne se rouvre plus tout seul (Jérémie, 23/12 : « c'était pas déjà fait ? ») : Barnabé propose
+  // de changer l'équipe seulement si Plume est allée à un lieu et que cela n'a pas suffi. Répliques PROPOSÉES, à relire.
+  {
+    id: 'changer-l-equipe',
+    tranche: A,
+    lieu: 'village.poste',
+    fois: 'repetable',
+    ancre: 'plan-de-l-ile',
+    si: { tous: [auQG, { fait: 'tempete.veilles', min: 1, max: 2 }, { non: { vue: 'tempete.manque', vaut: 'aucun' } }] },
+    pas: [
+      ...LIEUX.map((p): Pas => ({ t: 'dit', qui: 'barnabe', si: { vue: 'tempete.manque', vaut: p }, texte: `${A_CE_LIEU[p]}, il faut encore de l’aide. Tu veux changer l’équipe ?`, emotion: { nom: 'inquietude', force: 1, nuance: 'bourru, sans reproche' }, consigne: true, cle: `N63.${p}` })),
+      { t: 'choix', options: [{ id: 'changer', bouton: 'Changer l’équipe' }, { id: 'garder', bouton: 'Garder l’équipe' }] },
+    ],
+  },
+
+  // ─── Les veilles : Margot apporte un message (à lire), Plume va où il le dit ───
   {
     id: 'partir-en-veille',
     tranche: A,
@@ -627,13 +650,17 @@ export const MOMENTS_TEMPETE: Moment[] = [
     ancre: 'porte-de-la-poste',
     si: { tous: [auQG, { fait: 'tempete.veilles', max: 2 }] },
     pas: [
+      // Sans le plan entre deux veilles, Margot revient aussitôt : un petit temps passe.
+      { t: 'temps', si: { fait: 'tempete.veilles', min: 1 }, montre: 'un peu plus tard, dans la nuit' },
+      // C'est Plume qui part, pas Margot : elle laisse son message, dit pourquoi elle repart, et s'en va avant qu'on lise
+      // (Jérémie, 23/12). « Je te laisse mon message… » : sa phrase validée ; le reste PROPOSÉ, à relire avant les voix.
       { t: 'temps', montre: 'Margot entre par la fenêtre, trempée, un petit papier dans le bec' },
-      { t: 'dit', qui: 'margot', si: veillesFaites(0), texte: 'Une nouvelle ! Une nouvelle ! Lis vite, je repars !', emotion: { nom: 'inquietude', force: 2, nuance: 'essoufflée' }, cle: 'N25' },
-      { t: 'dit', qui: 'margot', si: veillesFaites(1), texte: 'Encore une nouvelle ! Elle est toute mouillée. Moi aussi !', emotion: { nom: 'inquietude', force: 2, nuance: 'essoufflée, drôle' }, cle: 'N26' },
-      { t: 'dit', qui: 'margot', si: veillesFaites(2), texte: 'Dernière nouvelle ! Dernière nouvelle ! … Atchoum !', emotion: { nom: 'inquietude', force: 1, nuance: 'enrhumée, drôle' }, cle: 'N27' },
+      { t: 'dit', qui: 'margot', si: veillesFaites(0), texte: 'Quelqu’un a besoin de ton aide ! Je te laisse mon message ! Moi, je repars vite surveiller l’île !', emotion: { nom: 'inquietude', force: 2, nuance: 'essoufflée' }, cle: 'N25' },
+      { t: 'dit', qui: 'margot', si: veillesFaites(1), texte: 'Encore un message pour toi ! Il est tout mouillé. Moi aussi ! Je repars surveiller l’île !', emotion: { nom: 'inquietude', force: 2, nuance: 'essoufflée, drôle' }, cle: 'N26' },
+      { t: 'dit', qui: 'margot', si: veillesFaites(2), texte: 'Dernier message pour toi ! … Atchoum ! Allez, je repars !', emotion: { nom: 'inquietude', force: 1, nuance: 'enrhumée, drôle' }, cle: 'N27' },
+      { t: 'temps', montre: 'Margot laisse son message et repart par la fenêtre' },
       ...Object.keys(NOUVELLES).map((n): Pas => ({ t: 'defi', defi: `nouvelle.${n}`, si: { vue: 'tempete.nouvelle', vaut: n } })),
-      // N3 : proposée au lot TM, à relire en jeu.
-      { t: 'dit', qui: 'plume', texte: 'Où est-ce que je vais, maintenant ?', emotion: { nom: 'determination', force: 1 }, consigne: true, cle: 'N3' },
+      { t: 'dit', qui: 'plume', texte: 'C’est à moi d’y aller ! Où est-ce qu’on a besoin de moi ?', emotion: { nom: 'determination', force: 1 }, consigne: true, cle: 'N3' },
       {
         t: 'choix',
         options: LIEUX.map((p) => ({

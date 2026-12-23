@@ -3957,6 +3957,13 @@ très court par aide ; Bérénice s'abrite à la poste et aide.
   lire sous 28 points ou hors de l'écran, et un portrait sous 48 points. À reprendre dans tout robot de page à lire.
 - **Un défi sous condition dans un moment** (`{ t: 'defi', defi, si? }`, noyau) : la nouvelle de Margot dépend du plan choisi.
   La voix ne la lit pas : la page l'écrit sur un papier (`#ecrit-nuit`) et les boutons du choix se posent dessous.
+- **Un message a un destinataire et une réponse** (Jérémie, 23/12 : « ce n'est pas clair que c'est à Plume d'y aller ») : le
+  porteur dit pour qui est le message et pourquoi il repart, il sort AVANT qu'on lise, puis le héros dit « C'est à moi ».
+  Le lieu à toucher est celui qu'on a lu (`lieuDeLaNouvelle`) ; un autre lieu fait relire, sans rien perdre ni désigner la
+  réponse. Une seule phrase (« On a besoin de toi au port ! ») : le lieu est ce qu'il y a à lire.
+- **Ne pas redemander ce qui est fait** (« c'était pas déjà fait ? ») : le plan ne se rouvre plus après chaque veille. Barnabé
+  propose de changer l'équipe seulement quand Plume est allée au lieu sans que cela suffise (`tempete.manque`), et Margot
+  envoie d'abord là où l'équipe ne convient pas, pour qu'il reste une veille où la corriger.
 - **L'équipe à l'image** (`src/equipe.ts`, commun aux trois lieux dès le départ : le besoin était triple) : les aides
   placées se chargent à la demande, se posent sur des places données par le lieu, sous une lumière chaude ; chaque lieu
   a une vue `equipe` où on les voit avec Plume. `src/equipe-nuit.ts` ne tient que la liste des modèles de la nuit.

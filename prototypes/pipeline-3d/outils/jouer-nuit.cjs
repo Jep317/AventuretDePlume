@@ -11,12 +11,12 @@
 // le choix du lieu (Margot parle, on part en veille).
 // --plan mieux : les cinq aides posés d'après leur mot, Plume va partout : les trois lieux et la remise sont protégés,
 // Margot prévient Gisèle (l'alpage) : cinq postes sur six (on ne peut pas tout sauver) ;
-// --plan abime : personne n'est posé, Plume va trois fois au port toute seule : tout est abîmé, sauf l'alpage prévenu.
+// --plan abime : personne n'est posé, Plume va toute seule aux trois lieux que Margot dit : tout est abîmé, sauf l'alpage prévenu.
 // Au matin (lot JL0) : la 2e lettre violette à la poste (attendre la relance, la ramasser, la lire, « J'ai lu »), le
 // tableau d'enquête (une mauvaise case d'abord : Barnabé pose la question, puis la bonne), le but dit.
 // --matin : commencer au dernier geste de la nuit (nuit.html#matin), pour n'essayer que le matin.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-nuit.cjs [dossier des pages] --voie A|B|passe|aucune
-//         --plan mieux|abime [--taille 915x412] [--doigt] [--captures /tmp/nuit]
+//         --plan mieux|abime|rattrape [--taille 915x412] [--doigt] [--captures /tmp/nuit]
 const { passerLaFin } = require('./fin-journee-robot.cjs')
 const { chromium } = require('playwright')
 const http = require('http')
@@ -26,7 +26,7 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
 ;(async () => {
   const args = process.argv.slice(2)
   const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d)
-  const AVEC = ['--voie', '--plan', '--taille', '--captures', '--veilles']
+  const AVEC = ['--voie', '--plan', '--taille', '--captures']
   const dossier = path.resolve(args.find((a, i) => !a.startsWith('--') && !AVEC.includes(args[i - 1])) ?? 'apercus/tempete')
   const voie = opt('--voie', 'A'), plan = opt('--plan', 'mieux')
   const taille = opt('--taille', '1280x720').split('x').map(Number)
@@ -187,7 +187,9 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   // 2. Les portraits sur le plan : toucher le portrait (son mot s'écrit en grand), puis le lieu que le mot désigne
   const PLAN = [['capitaine', 'port'], ['hector', 'boulangerie'], ['berenice', 'boulangerie'], ['augustin', 'riviere'], ['firmin', 'riviere']]
   const tap = async (sel) => { const r = await p.locator(sel).first().boundingBox(); await toucher([r.x + r.width / 2, r.y + r.height / 2]) }
-  if (plan === 'mieux') {
+  // --plan rattrape : le Capitaine et Hector échangés au départ, puis remis à leur place quand Barnabé le propose.
+  if (plan === 'rattrape') { PLAN[0][1] = 'boulangerie'; PLAN[1][1] = 'port' }
+  if (plan !== 'abime') {
     for (const [aide, lieu] of PLAN) {
       await tap(`#plan-nuit .pn-aide[data-aide="${aide}"]`)
       e = await attendre((x) => x.tenu === aide, `${aide} tenu`, 5000)
@@ -212,29 +214,43 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   }
 
   // 3. Trois veilles : « Partir » (ou la porte), la nouvelle de Margot à lire, le choix, la tâche de Plume
-  const veilles = opt('--veilles', plan === 'mieux' ? 'port,boulangerie,riviere' : 'port,port,port').split(',')
+  // Le lieu est celui que le message dit (Jérémie, 23/12) : le robot le lit, comme l'enfant.
+  const LU = [[/rivière/, 'riviere'], [/port/, 'port'], [/boulangerie/, 'boulangerie']]
+  const allees = []
   const PAGE = { port: 'ponton.html', boulangerie: 'boulangerie-nuit.html', riviere: 'tempete-barrage.html' }
   const MODELE = { berenice: 'berenice' }
-  for (const [i, v] of veilles.entries()) {
-    if (i === 1) {
-      // Par la porte de la poste, pour changer : 👀, la vue de la porte, la porte.
-      await p.click('#pn-voir')
-      await cadre('qg.html').click('.vues-pilote [data-v="porte"]')
-      await p.waitForTimeout(700)
-      await toucher(await ecran('qg.html', 'porte'))
-    } else await tap('#pn-partir')
-    e = await attendre((x) => x.attente === 'choix', 'le choix du lieu', 60000)
+  for (const i of [0, 1, 2]) {
+    // Entre deux veilles, le plan ne se rouvre pas : Margot revient d'elle-même avec son message (Jérémie, 23/12).
+    if (i === 0) await tap('#pn-partir')
+    e = await attendre((x) => x.attente === 'choix' && x.choix.includes('riviere'), 'le choix du lieu', 60000)
+    verifier(!e.plan, 'le plan est rangé', e)
     verifier(e.choix.join() === 'port,boulangerie,riviere', 'trois lieux proches au choix', e)
     // La nouvelle de Margot : un écrit à lire (jamais dit par la voix), encore à l'écran quand on choisit.
     verifier(e.ecrit && e.ecrit.texte.length > 8 && !e.journal.some((l) => l === `Margot : ${e.ecrit.texte}`), 'la nouvelle de Margot est à lire, pas dite', e.ecrit)
     lisible(await mesure('#ecrit-nuit .en-papier'), 'la nouvelle de Margot')
     if (i === 0) await photo('margot-nouvelle')
     verifier((await farcesPoste()).ouvertes === false, 'pas de farce pendant le choix et la veille', await farcesPoste())
+    // Margot est déjà repartie : le message est pour Plume.
+    verifier((await cadre('qg.html').evaluate(() => window.scene.etat())).margot === false, 'Margot repart avant qu’on lise', e.journal.slice(-6))
+    verifier(e.journal.some((l) => /^Plume : C’est à moi d’y aller/.test(l)), 'Plume dit que c’est elle qui part', e.journal.slice(-6))
+    const v = LU.find(([m]) => m.test(e.ecrit.texte))?.[1]
+    verifier(v && !allees.includes(v), 'le message nomme un lieu où Plume n’est pas encore allée', { ecrit: e.ecrit, allees })
+    allees.push(v)
+    if (i === 0) {
+      // Un autre lieu d'abord : on ne part pas, le message reste, Plume le relit ; aucune veille n'est perdue.
+      const message = e.ecrit.texte
+      await tap(`#ecrit-nuit button[data-id="${LU.map(([, l]) => l).find((l) => l !== v)}"]`)
+      e = await attendre((x) => x.journal.some((l) => /^Plume : Je relis le message/.test(l)), 'Plume relit le message', 10000)
+      verifier(e.attente === 'choix' && e.ecrit?.texte === message && e.page === 'qg.html' && e.veilles === 0, 'un autre lieu : le message reste à lire', e)
+      lisible(await mesure('#ecrit-nuit .en-papier'), 'le message relu')
+      await photo('message-relu')
+    }
     await tap(`#ecrit-nuit button[data-id="${v}"]`)
     e = await attendre((x) => x.attente === 'geste' && x.page === PAGE[v], `la veille ${v}`)
     await p.waitForTimeout(800)
     // L'équipe posée là est à l'image (lot CR3) : les mêmes que sur le plan.
-    const la = (plan === 'mieux' ? PLAN.filter(([, l]) => l === v).map(([a]) => MODELE[a] ?? a) : []).sort()
+    if (plan === 'rattrape' && i === 1) { PLAN[0][1] = 'port'; PLAN[1][1] = 'boulangerie' }
+    const la = (plan !== 'abime' ? PLAN.filter(([, l]) => l === v).map(([a]) => MODELE[a] ?? a) : []).sort()
     const vus = (await cadre(PAGE[v]).evaluate(() => window.scene.etat().equipe)).sort()
     verifier(vus.join() === la.join(), `l'équipe à l'image (${v})`, { vus, la })
     if (i < 3 && (plan === 'mieux' || i === 0)) await photo(`veille-${v}`)
@@ -277,8 +293,30 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
       await tap('#choix button[data-id="alpage"]')
     }
     if (i < 2) {
-      e = await attendre((x) => x.attente === 'poste', 'le retour à la poste')
-      verifier(e.veilles === i + 1 && e.plan && e.prevenu === (MOT ? 'les-deux' : 'alpage'), 'une veille de plus, le plan rouvert, là-haut prévenu', e)
+      e = await attendre((x) => x.veilles === i + 1 && x.attente === 'choix' && x.choix.join() !== 'alpage,observatoire', 'la suite de la nuit', 60000)
+      verifier(e.prevenu === (MOT ? 'les-deux' : 'alpage'), 'là-haut prévenu', e)
+      // Changer l'équipe : proposé seulement si Plume est allée au lieu et que cela n'a pas suffi.
+      const manque = plan === 'abime' || (plan === 'rattrape' && i === 0)
+      verifier((e.choix.join() === 'changer,garder') === manque, `changer l'équipe ${manque ? 'devrait' : 'ne devrait pas'} être proposé`, e)
+      if (manque) {
+        for (const b of ['changer', 'garder']) { const m = await mesure(`#choix button[data-id="${b}"]`); verifier(m && m.dedans && (!TEL || m.police >= 27.9), `le bouton (${b}) : écrit, dans l'écran`, m) }
+        if (i === 0) await photo('changer-l-equipe')
+        await tap(`#choix button[data-id="${plan === 'rattrape' ? 'changer' : 'garder'}"]`)
+      }
+      if (plan === 'rattrape' && i === 0) {
+        e = await attendre((x) => x.attente === 'poste' && x.plan, 'le plan rouvert')
+        for (const [aide, lieu] of [['capitaine', 'port'], ['hector', 'boulangerie']]) {
+          await tap(`#plan-nuit .pn-pose[data-aide="${aide}"]`)
+          e = await attendre((x) => x.tenu === aide, `${aide} repris`, 5000)
+          await tap(`#plan-nuit [data-lieu="${lieu}"] .pn-tete`)
+          e = await attendre((x) => x.lieux[aide] === lieu, `${aide} déplacé vers ${lieu}`, 15000)
+        }
+        // On repart par la porte de la poste, pour changer : 👀, la vue de la porte, la porte.
+        await p.click('#pn-voir')
+        await cadre('qg.html').click('.vues-pilote [data-v="porte"]')
+        await p.waitForTimeout(700)
+        await toucher(await ecran('qg.html', 'porte'))
+      }
     }
   }
 
@@ -326,13 +364,13 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
     await b.close(); serveur.close(); return
   }
   const bilans = Object.values(e.bilans)
-  if (plan === 'mieux' && MOT) verifier(bilans.every((x) => x === 'protege'), 'le mot bien envoyé : tout est protégé', e.bilans)
-  else if (plan === 'mieux') verifier(bilans.filter((x) => x === 'protege').length === 5 && e.bilans.observatoire === 'abime', 'cinq postes protégés sur six', e.bilans)
+  if (plan !== 'abime' && MOT) verifier(bilans.every((x) => x === 'protege'), 'le mot bien envoyé : tout est protégé', e.bilans)
+  else if (plan !== 'abime') verifier(bilans.filter((x) => x === 'protege').length === 5 && e.bilans.observatoire === 'abime', 'cinq postes protégés sur six', e.bilans)
   else verifier(bilans.filter((x) => x === 'abime').length === 5 && e.bilans.alpage === 'protege', 'tout est abîmé, sauf l’alpage que Margot a prévenu', e.bilans)
-  const SUITES = plan === 'mieux' ? ['bateau.au-ponton', 'piste.lentille-du-capitaine', 'gateau.habituel', 'riviere.a-tenu', 'chevres.a-l-abri', MOT ? 'lumiere.rose' : 'eclats.guirlande']
+  const SUITES = plan !== 'abime' ? ['bateau.au-ponton', 'piste.lentille-du-capitaine', 'gateau.habituel', 'riviere.a-tenu', 'chevres.a-l-abri', MOT ? 'lumiere.rose' : 'eclats.guirlande']
     : ['piste.bateau-a-la-crique', 'lentille.trouvee', 'recette.a-inventer', 'riviere.a-deborde', 'chevres.a-l-abri', MOT ? 'lumiere.rose' : 'eclats.guirlande']
   verifier(SUITES.every((s) => e.sait.includes(s)), 'une suite apprise par poste', e.sait)
-  if (plan === 'mieux') verifier(e.portesDites >= 1, `guidage : Barnabé dit d'aller à la porte quand tout le monde est posé (${e.portesDites} fois)`, e.journal)
+  if (plan !== 'abime') verifier(e.portesDites >= 1, `guidage : Barnabé dit d'aller à la porte quand tout le monde est posé (${e.portesDites} fois)`, e.journal)
   const dits = e.journal.filter((l) => /parce qu/.test(l))
   verifier(dits.length >= 5, 'les répliques « parce que » du matin', e.journal)
   if (voie === 'A' && plan === 'abime') verifier(e.journal.some((l) => l.startsWith('Brindille : Augustin')), 'voie A, hutte inondée : le germe de la hutte perchée', e.journal)
