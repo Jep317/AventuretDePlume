@@ -4913,15 +4913,16 @@
   "texte": "Gribouille ! Ici, en haut !",
   "fichier": "c1f91ae3.mp3",
   "sim": 0.75,
-  "entendu": "Grébrouille ici en haut.",
-  "duree": 2.3,
+  "entendu": "Tribouille, ici en haut.",
+  "duree": 2.52,
   "exag": 0.95,
   "cfg": 0.5,
   "emotion": {
    "nom": "enthousiasme",
    "force": 3,
    "nuance": "crie de la lucarne"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "9d8c7d35": {
   "qui": "gribouille",

@@ -302,16 +302,17 @@
   "qui": "lola",
   "texte": "Pistache ! Ici, en haut !",
   "fichier": "8aef68ca.mp3",
-  "sim": 0.75,
-  "entendu": "Pistache, ici, à haut.",
-  "duree": 2.78,
+  "sim": 0.5,
+  "entendu": "Pistage, ici, au haut.",
+  "duree": 2.33,
   "exag": 0.95,
   "cfg": 0.5,
   "emotion": {
    "nom": "enthousiasme",
    "force": 3,
    "nuance": "crie de la lucarne"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "bcb01399": {
   "qui": "augustin",

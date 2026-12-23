@@ -1020,16 +1020,17 @@
   "qui": "lola",
   "texte": "Roussette ! Ici, en haut !",
   "fichier": "7c9e57d7.mp3",
-  "sim": 0.67,
-  "entendu": "Crosse 7. Ici en haut.",
-  "duree": 2.37,
+  "sim": 0.5,
+  "entendu": "Rosette, ici, au haut.",
+  "duree": 2.47,
   "exag": 0.95,
   "cfg": 0.5,
   "emotion": {
    "nom": "enthousiasme",
    "force": 3,
    "nuance": "crie de la lucarne"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "f58c7acf": {
   "qui": "mamie-berenice",

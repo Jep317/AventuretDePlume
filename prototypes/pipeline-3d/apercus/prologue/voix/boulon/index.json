@@ -3628,16 +3628,17 @@
   "qui": "lola",
   "texte": "Boulon ! Ici, en haut !",
   "fichier": "6ccf3bce.mp3",
-  "sim": 1,
-  "entendu": "Boulon, ici, en haut.",
-  "duree": 2.46,
+  "sim": 0.57,
+  "entendu": "Boulon, ici, au...",
+  "duree": 2.02,
   "exag": 0.95,
   "cfg": 0.5,
   "emotion": {
    "nom": "enthousiasme",
    "force": 3,
    "nuance": "crie de la lucarne"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "efd90d30": {
   "qui": "hector",

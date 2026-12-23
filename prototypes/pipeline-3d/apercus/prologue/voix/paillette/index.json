@@ -2638,16 +2638,17 @@
   "qui": "lola",
   "texte": "Paillette ! Ici, en haut !",
   "fichier": "c9cc6fcd.mp3",
-  "sim": 0.75,
-  "entendu": "Payet ici en haut.",
-  "duree": 1.98,
+  "sim": 0.67,
+  "entendu": "Aïeute, ici et en haut.",
+  "duree": 1.87,
   "exag": 0.95,
   "cfg": 0.5,
   "emotion": {
    "nom": "enthousiasme",
    "force": 3,
    "nuance": "crie de la lucarne"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "1943cf81": {
   "qui": "rosalie",
