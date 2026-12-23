@@ -1287,6 +1287,16 @@ de lire l'enveloppe ou de toucher quelqu'un (`LIS_L_ENVELOPPE`, `QUI_EST_QUI`, b
 - Pas de bouton entre le tri et la tournée (`enchaine` dans jouer.ts) : on est toujours à la poste, il n'y a rien à valider.
 - Ce que l'histoire attend passe devant un jeu annexe qui en cache un coin (`devant` : le filet et la vieille machine de Boulon).
 
+### Les maisons de pêcheurs du port (23/12)
+Jérémie, devant les trois maisons du quai du ponton : « maisons trop mal dessinées », « avec un aspect pêcheur en plus ». Elles
+venaient de `_quai.maison`, une boîte à façade peinte faite pour être vue de LOIN, posée à cinq mètres de la caméra.
+- **Une maison vue de près vient de `_village.facade`** (porte à la taille des personnages, volets et fenêtres en relief) ;
+  `_quai.maison` ne sert plus que pour le lointain. Il en reste de près autour de la boulangerie (`boulangerie_rue`).
+- *Commun* : `facade(bardage=(couleur, joint, y0))`, des planches à clins au-dessus de y0, pignons compris ; `_pecheur.py`, ce
+  qu'on accroche aux murs d'un port (filet, flotteurs, rames, bouées de casier, poissons, enseigne, girouette, hublot).
+- *Propre au port* : `port_maison_a`, `_b`, `_c`, posées par `scene/ponton.decor.json` (ponton, bateau, nuit, courrier).
+- *Largeur à prévoir* : une fenêtre à volets prend 1,15 m, une porte 1 m. Plus étroit, les volets passent sur la porte.
+
 ### Le toit des maisons (23/12)
 - Un toit fait d'une boîte tournée d'un huitième de tour est juste de face, faux de côté : son bout est un losange dont la moitié basse
   couvre le mur. Un décor se regarde aussi DE CÔTÉ avant d'être livré.

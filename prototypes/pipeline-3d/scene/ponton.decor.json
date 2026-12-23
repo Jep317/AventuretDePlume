@@ -1,6 +1,6 @@
 {
  "nom": "Décor du ponton du port (lot RP)",
- "regle": "meubles de décor jamais surveillés ; terrain : posé sur le relief (littoral-relief.ts) ; flotte : suit la marée (eau.ts, flotter) ; les modele.* sont plantés par la page ; port de nuit (lot TQ) : remise, sa porte, sa barre, son toit, la lentille et sa bâche accrochées à la remise ; bitte du nœud (port_bitte) ; farces au toucher (lot F4, 22/12) : crabe sur le sable qui file de côté (glisser), algues qui ondulent sur l'estran (balancer) ; à gauche, le quai de bois du port (quai_bout) et ce qu'il porte, aux places de quai.decor.json vues d'ici : x = -2,2 - z du quai, z = 11 + x du quai, lacet - 1,5708 (src/survol.test.ts le vérifie)",
+ "regle": "meubles de décor jamais surveillés ; terrain : posé sur le relief (littoral-relief.ts) ; flotte : suit la marée (eau.ts, flotter) ; les modele.* sont plantés par la page ; maisons de pêcheurs (port_maison_a, _b, _c) au fond du quai ; port de nuit (lot TQ) : remise, sa porte, sa barre, son toit, la lentille et sa bâche accrochées à la remise ; bitte du nœud (port_bitte) ; farces au toucher (lot F4, 22/12) : crabe sur le sable qui file de côté (glisser), algues qui ondulent sur l'estran (balancer) ; à gauche, le quai de bois du port (quai_bout) et ce qu'il porte, aux places de quai.decor.json vues d'ici : x = -2,2 - z du quai, z = 11 + x du quai, lacet - 1,5708 (src/survol.test.ts le vérifie)",
  "decor": [
   {
    "id": "aiguille.heures",
@@ -308,6 +308,33 @@
     4
    ],
    "y": 3.2
+  },
+  {
+   "id": "maison.a",
+   "objet": "port_maison_a",
+   "en": [
+    -5.4,
+    0.6
+   ],
+   "lacet": 1.5708
+  },
+  {
+   "id": "maison.b",
+   "objet": "port_maison_b",
+   "en": [
+    -5.4,
+    -2.3
+   ],
+   "lacet": 1.5708
+  },
+  {
+   "id": "maison.c",
+   "objet": "port_maison_c",
+   "en": [
+    -5.4,
+    -4.7
+   ],
+   "lacet": 1.5708
   },
   {
    "id": "remise",
