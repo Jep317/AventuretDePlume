@@ -3776,6 +3776,8 @@ const vieOuverte = () => noir < 0.5 && $('#lecture').hidden && !panneauOuvert()
 /** Les personnages du lieu, à toucher pour rire (src/drole.ts). */
 const droles = new Droles(() => decor?.gens ?? [], true)
 const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: !$('#lecture').hidden || !$('#lecture-pres').hidden || panneauOuvert(), geste: !!trajet || !!vol, noir })
+/** Quelqu'un qu'on touche répond, même si une réplique se dit encore : la sienne vient juste après. */
+const gensLibres = () => farcesOuvertes({ parle: false, defi: !$('#lecture').hidden || !$('#lecture-pres').hidden || panneauOuvert(), geste: !!trajet || !!vol, noir })
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
@@ -3798,11 +3800,26 @@ canvas.addEventListener('pointerup', (e) => {
   // la boîte se touche à côté de lui. Seulement une boîte à lire, jamais un chemin ni ce que l'histoire attend d'autre.
   if (t && t.vers.startsWith('lire:') && farcesLibres()) {
     const s = droles.sousLoin(rayon)
-    if (s && s.loin < nav.distance(rayon, t) - 0.05) {
+    // Son habitant dépasse DERRIÈRE la boîte (la zone de la boîte, large, le couvre) : le doigt plus près de sa tête que de la
+    // boîte, et pas sur la boîte elle-même, lui parle (Jérémie, 23/12 : chacun dit son nom).
+    const g = s && decor?.gens.get(s.id)?.b, b0 = nav.ecran(t.vers, R.camera, canvas), boite = objetIci(t.objets![0])?.racine
+    const loinDe = (x: number, y: number) => Math.hypot(e.clientX - x, e.clientY - y)
+    let plusPres = false
+    if (g && b0 && boite && !rayon.intersectObject(boite, true).length) {
+      const q = g.versMonde(g.position('head')).project(R.camera), r = canvas.getBoundingClientRect()
+      plusPres = loinDe(r.left + ((q.x + 1) / 2) * r.width, r.top + ((1 - q.y) / 2) * r.height) < loinDe(b0.x, b0.y)
+    }
+    if (s && (plusPres || s.loin < nav.distance(rayon, t) - 0.05)) {
       const r = droles.toucher(rayon, s.id)
       if (r) { dire(partie, r.qui, r.texte).catch(() => {}); return }
       t = null
     }
+  }
+  // Quelqu'un devant un chemin (Mila au bord de la rue, de près) : le doigt sur lui lui parle, il ne fait pas quitter le lieu.
+  // Le rond doré du chemin garde le doigt.
+  if (t && !t.vers.includes(':') && t.vers !== 'dormir' && gensLibres() && !nav.sousLeRond(rayon)) {
+    const r = droles.toucher(rayon)
+    if (r) { dire(partie, r.qui, r.texte).catch(() => {}); return }
   }
   // L'utile d'abord (ce que l'histoire attend) ; la farce, puis la boîte d'une bête, si le doigt n'a rien trouvé.
   if (!t) {

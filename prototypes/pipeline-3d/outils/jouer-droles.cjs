@@ -26,7 +26,13 @@ const args915 = () => process.argv.includes('--telephone')
     // que personne ne parle (l'arrivée dans le lieu dit parfois une réplique)
     await p.waitForFunction(() => !window.tournee.etat().bulle, null, { timeout: 60000, polling: 500 }).catch(() => {})
     for (const id of ids) {
-      const o = await p.evaluate((id) => window.tournee.ouPerso(id, 0.9), id)   // vers la tête : plus bas, une boîte aux lettres peut être devant (l'utile d'abord)
+      // Hors de l'image dans la rue (Lucie) : longer avec les flèches.
+      for (let k = 0; k < 10 && !(await p.evaluate((id) => window.tournee.ouPerso(id, 1), id)); k++) {
+        const fl = k < 4 ? '#longer-g' : '#longer-d'
+        if (await p.$eval(fl, (x) => !x.hidden && !x.disabled).catch(() => false)) await p.click(fl, { force: true })
+        await p.waitForTimeout(1300)
+      }
+      const o = await p.evaluate((id) => window.tournee.ouPerso(id, 1), id)   // vers la tête : plus bas, une boîte aux lettres peut être devant (l'utile d'abord)
       if (!o) { echecs.push(`${lieu} ${id} : hors de l'écran`); continue }
       await p.mouse.click(o.x, o.y)
       await p.waitForTimeout(300)
@@ -38,6 +44,7 @@ const args915 = () => process.argv.includes('--telephone')
       if (process.env.CAPTURES) await p.screenshot({ path: `${process.env.CAPTURES}/${id}.jpg`, type: 'jpeg', quality: 80 })
       if (!bulle) echecs.push(`${lieu} ${id} : pas de réplique`)
       await p.waitForFunction(() => !window.tournee.etat().bulle, null, { timeout: 60000, polling: 500 }).catch(() => {})
+      if (await p.evaluate(() => !!window.tournee.etat().boite)) { await p.click('#boite-revenir'); await p.waitForTimeout(2500) }
     }
   }
   await b.close()
