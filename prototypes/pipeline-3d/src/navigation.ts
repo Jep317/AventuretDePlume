@@ -15,7 +15,7 @@
 // tableaux de la tournée s'en servent).
 import { AdditiveBlending, Box3, BoxGeometry, CylinderGeometry, CanvasTexture, Group, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Camera, type PerspectiveCamera, type Object3D, type Raycaster } from 'three'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
-import { Reperes, type FlecheAuSol } from './reperes'
+import { Reperes, type RondAuSol } from './reperes'
 import type { Morceau } from './solides'
 
 /** Une boîte du lieu (repère du lieu, mètres) : centre et taille. */
@@ -37,8 +37,8 @@ export interface Touchable { vers: string; zones?: Zone[]; objets?: string[]; ch
   repere?: boolean
   /** Où poser son rond doré [x, y, z], quand sa porte est derrière autre chose (un panneau à lire) ; sinon : sur elle. */
   rond?: [number, number, number]
-  /** À la place du rond, une flèche peinte à plat sur le sol, de `de` à `a` [x, z] (devant une porte qu'un panneau cache). */
-  auSol?: FlecheAuSol }
+  /** À la place du rond debout, le même couché à plat sur le sol (devant une porte qu'un panneau cache). */
+  auSol?: RondAuSol }
 
 /** Est-ce une façon de SE DÉPLACER (un lieu des fiches, « aller:… », « chemin:… », le train) ? Pas « dormir » : la porte de
  *  l'auberge finit la journée, elle ne mène nulle part. */
