@@ -1849,7 +1849,7 @@ function maintenir(duree: number, avance: (p: number) => void, dire: () => void)
 }
 /** Le nœud à la corde : un poteau couché, le bout du tronc du bord (côté rive), la corde vient de l'autre bord. Plume le
  *  fait toute seule (Jérémie, 23/12 : la manœuvre au doigt était « très compliquée à faire et à comprendre »). */
-const ETAPES_RADEAU: Etape[] = [{ genre: 'tour', sens: 1 }, { genre: 'tour', sens: 1 }, { genre: 'tirer' }]
+const ETAPES_RADEAU: Etape[] = [{ genre: 'tour' }, { genre: 'tour' }, { genre: 'tirer' }]
 let noeud: { corde: Corde; nouer: Nouer } | null = null
 function poteauDuRadeau(): Poteau {
   radeau.groupe.updateMatrixWorld(true)
