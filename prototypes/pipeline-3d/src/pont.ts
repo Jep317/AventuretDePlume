@@ -1887,7 +1887,7 @@ const BERGE_VUES: Record<string, number[]> = {
   sentier: [-9.6, 2.9, 3.6, -5.0, -0.9, 9.6],
   haut: [-2.7, 1.25, 9.1, -5.45, 0.55, 5.8],
   // tout ce qui se touche dans la même image : le plan, le tas de troncs, le radeau, la corde, les lianes
-  chantier: [-6.3, 0.35, 15.9, -3.75, -1.55, 11.6],
+  chantier: [-6.2, 0.3, 14.6, -3.8, -1.5, 11.5],
   traversee: [-4.2, -0.6, 15.6, 3.0, -1.8, 11.4],
   debarcadere: [3.4, -0.6, 16.4, 6.6, -1.5, 12.7],
 }
@@ -1990,6 +1990,8 @@ async function solutionC(reprise = false): Promise<void> {
 /** Le radeau, d'après le plan : tout se touche dès le début, le moteur dit ce qui est juste, et rien ne dit la suite. */
 async function construire(): Promise<void> {
   const avecCorde = etat.sacoche.includes('corde')
+  M('corde').racine.visible = avecCorde && propose('poser-un-tronc') || propose('attacher-avec-la-corde')
+  M('lianes').racine.visible = !avecCorde          // une seule chose pour attacher : la corde du Capitaine, sinon les lianes
   const chantierLibre = async () => {
     // Le tas est vide : Noisette revient au bout du chantier.
     void sautiller(B('noisette'), [placeChantier('noisette').p], 0.4).then(() => lacets.set(B('noisette'), placeChantier('noisette').lacet))
@@ -2012,7 +2014,10 @@ async function construire(): Promise<void> {
   // Une seule fois : tout ce qui sert, d'un coup et de la même façon (la lumière et les mots, dans le désordre).
   if (propose('poser-un-tronc')) {
     const d = avecCorde ? PAROLES_RADEAU.toutCorde : PAROLES_RADEAU.toutLianes
-    voix.libre((async () => { nav.toutEclairer(4); await dire(d.qui, d.texte, true, 'expliquer'); await dire(PAROLES_RADEAU.ordre.qui, PAROLES_RADEAU.ordre.texte, true, 'expliquer') })())
+    nav.toutEclairer(4)
+    // Deux répliques libres : la seconde attend la première (dans la même promesse, elle s'attendrait elle-même).
+    voix.libre(dire(d.qui, d.texte, true, d.qui === 'noisette' ? 'expliquer' : undefined))
+    voix.libre(dire(PAROLES_RADEAU.ordre.qui, PAROLES_RADEAU.ordre.texte, true, 'applaudir'))
   }
   let trop = 0
   while (!etat.faits['radeau.attache'] || propose('pousser-le-radeau')) {
@@ -2027,7 +2032,7 @@ async function construire(): Promise<void> {
     } else if (v === 'attache' && propose(avecCorde ? 'attacher-avec-la-corde' : 'attacher-avec-des-lianes')) {
       await (avecCorde ? prendreLaCorde() : chercherLesLianes())
       const d = avecCorde ? PAROLES_RADEAU.corde : PAROLES_RADEAU.lianes
-      voix.libre(dire(d.qui, d.texte, true, 'expliquer'))
+      voix.libre(dire(d.qui, d.texte, true, d.qui === 'noisette' ? 'expliquer' : undefined))
       await choisir([LE_RADEAU()])
       await attacher(avecCorde)
     } else if (v === 'radeau' && attache) {
@@ -2062,9 +2067,9 @@ async function chercherLesLianes(): Promise<void> {
   jouer('attacher-avec-des-lianes')
   await derouler()
   const lianes = M('lianes').racine.position
-  // Noisette fait le tour par-derrière Plume, sans passer sur le chantier.
-  const tour = (id: string) => (id === 'noisette' ? [auSol(-3.95, 10.95), auSol(-4.6, 11.45), auSol(-4.75, 12.2)] : [])
-  await Promise.all(ECUREUILS.map((id, i) => sautiller(B(id), [...tour(id), auSol(lianes.x + 0.35, lianes.z - 0.3 + i * 0.6)], 0.4)))
+  // Ils font le tour par-derrière Plume, chacun de son côté, sans passer sur le chantier.
+  const tour = (id: string) => (id === 'noisette' ? [auSol(-3.95, 10.95), auSol(-4.7, 11.3)] : [auSol(-4.0, 12.75), auSol(-4.75, 12.4)])
+  await Promise.all(ECUREUILS.map((id, i) => sautiller(B(id), [...tour(id), auSol(lianes.x + 0.5, lianes.z - 0.3 + i * 0.6)], 0.4)))
   await Promise.all(ECUREUILS.map((id) => sautiller(B(id), [...tour(id).reverse(), placeChantier(id).p], 0.4)))
   for (const id of ECUREUILS) lacets.set(B(id), placeChantier(id).lacet)
 }
@@ -3071,7 +3076,7 @@ window.pont = {
   ouFarce: (nom: string) => { const p = FARCES[ici].milieu(nom).project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; rayon.setFromCamera(new Vector2(p.x, p.y), R.camera); if (nav.toucher(rayon)) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
   places: () => ({ ...PONT_TROIS_VOIES.PLACES_DU_BARRAGE }),
   /** Lot JC : où est le radeau à l'écran (pour y garder le doigt)  (et le plan se touche par `ou('plan')`). */
-  ouRadeau, _vue: (v: number[]) => cam.poser(v, true),
+  ouRadeau,
   /** Le milieu du plan des écureuils à l'écran (il se touche même quand rien d'autre n'est ouvert). */
   ouPlan: () => { const v = new Box3().setFromObject(PLAN_RADEAU.objet.racine).getCenter(new Vector3()).project(R.camera); const r = canvas.getBoundingClientRect(); return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height } },
   bons: () => [...(ix.defis.get('liste-des-fagots')!.attendu as { bons: string[] }).bons],
