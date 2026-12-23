@@ -6125,5 +6125,33 @@
   "exag": 0.85,
   "cfg": 0.3,
   "emotion": null
+ },
+ "ae39bb27": {
+  "qui": "boulon",
+  "texte": "Il fait trop noir ! On ne voit plus la branche.",
+  "fichier": "ae39bb27.mp3",
+  "sim": 1.0,
+  "entendu": "Il fait trop noir. On ne voit plus la branche.",
+  "duree": 3.12,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "peur",
+   "force": 1
+  }
+ },
+ "fce5cd57": {
+  "qui": "boulon",
+  "texte": "Touche ma lanterne : je la lève bien haut !",
+  "fichier": "fce5cd57.mp3",
+  "sim": 1.0,
+  "entendu": "touche ma lanterne, je la lève bien haut.",
+  "duree": 3.31,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
  }
 }

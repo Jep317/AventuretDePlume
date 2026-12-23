@@ -6158,5 +6158,33 @@
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": null
+ },
+ "cd0873db": {
+  "qui": "caramel",
+  "texte": "Touche ma lanterne : je la lève bien haut !",
+  "fichier": "cd0873db.mp3",
+  "sim": 0.94,
+  "entendu": "touche, mal interne, je la lève bien haut.",
+  "duree": 3.05,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "cc253bbb": {
+  "qui": "caramel",
+  "texte": "Il fait trop noir ! On ne voit plus la branche.",
+  "fichier": "cc253bbb.mp3",
+  "sim": 1.0,
+  "entendu": "Il fait trop noir ! On ne voit plus la branche !",
+  "duree": 3.34,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "peur",
+   "force": 1
+  }
  }
 }

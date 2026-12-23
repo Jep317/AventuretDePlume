@@ -6189,5 +6189,33 @@
   "exag": 0.71,
   "cfg": 0.45,
   "emotion": null
+ },
+ "8d779bc4": {
+  "qui": "gribouille",
+  "texte": "Touche ma lanterne : je la lève bien haut !",
+  "fichier": "8d779bc4.mp3",
+  "sim": 1.0,
+  "entendu": "touche ma lanterne, je la lève bien haut.",
+  "duree": 3.62,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "03808a5c": {
+  "qui": "gribouille",
+  "texte": "Il fait trop noir ! On ne voit plus la branche.",
+  "fichier": "03808a5c.mp3",
+  "sim": 1.0,
+  "entendu": "Il fait trop noir. On ne voit plus la branche.",
+  "duree": 2.88,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "peur",
+   "force": 1
+  }
  }
 }

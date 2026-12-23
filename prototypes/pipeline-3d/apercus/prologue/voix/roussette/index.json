@@ -6108,5 +6108,33 @@
   "exag": 0.8,
   "cfg": 0.3,
   "emotion": null
+ },
+ "93623a08": {
+  "qui": "roussette",
+  "texte": "Il fait trop noir ! On ne voit plus la branche.",
+  "fichier": "93623a08.mp3",
+  "sim": 1.0,
+  "entendu": "Il fait trop noir. On ne voit plus la branche.",
+  "duree": 3.36,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "peur",
+   "force": 1
+  }
+ },
+ "b2b79390": {
+  "qui": "roussette",
+  "texte": "Touche ma lanterne : je la lève bien haut !",
+  "fichier": "b2b79390.mp3",
+  "sim": 1.0,
+  "entendu": "touche ma lanterne, je la lève bien haut.",
+  "duree": 2.98,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
  }
 }

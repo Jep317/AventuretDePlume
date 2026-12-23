@@ -5996,5 +5996,33 @@
   "exag": 0.7,
   "cfg": 0.45,
   "emotion": null
+ },
+ "db3da5be": {
+  "qui": "paillette",
+  "texte": "Il fait trop noir ! On ne voit plus la branche.",
+  "fichier": "db3da5be.mp3",
+  "sim": 1.0,
+  "entendu": "Il fait trop noir. On ne voit plus la branche.",
+  "duree": 2.78,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "peur",
+   "force": 1
+  }
+ },
+ "308aafc2": {
+  "qui": "paillette",
+  "texte": "Touche ma lanterne : je la lève bien haut !",
+  "fichier": "308aafc2.mp3",
+  "sim": 1.0,
+  "entendu": "Touche ma lanterne, je la lève bien haut.",
+  "duree": 3.05,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
  }
 }

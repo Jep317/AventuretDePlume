@@ -6070,5 +6070,33 @@
   "exag": 0.81,
   "cfg": 0.35,
   "emotion": null
+ },
+ "6766ac2b": {
+  "qui": "pistache",
+  "texte": "Touche ma lanterne : je la lève bien haut !",
+  "fichier": "6766ac2b.mp3",
+  "sim": 1.0,
+  "entendu": "touche ma lanterne, je la lève bien haut.",
+  "duree": 1.8,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "23482f6b": {
+  "qui": "pistache",
+  "texte": "Il fait trop noir ! On ne voit plus la branche.",
+  "fichier": "23482f6b.mp3",
+  "sim": 1.0,
+  "entendu": "Il fait trop noir. On ne voit plus la branche.",
+  "duree": 2.64,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "peur",
+   "force": 1
+  }
  }
 }
