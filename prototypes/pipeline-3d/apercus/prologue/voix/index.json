@@ -15800,5 +15800,239 @@
    "force": 1,
    "nuance": "bougon, sans méchanceté"
   }
+ },
+ "9467ed8d": {
+  "qui": "suzette",
+  "texte": "Bonsoir ! Entre vite, il fait bon ici. Ton lit est prêt.",
+  "fichier": "9467ed8d.mp3",
+  "sim": 0.86,
+  "entendu": "Bonsoir. Entrevite, il fait bon ici.  Ton lit est prêt.",
+  "duree": 4.14,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2,
+   "nuance": "chaleureuse, voix du soir"
+  }
+ },
+ "5b6921cf": {
+  "qui": "suzette",
+  "texte": "Notre chambre est à l’étage. Avec sa jambe, Barnabé ne peut pas monter : il dort à la poste.",
+  "fichier": "5b6921cf.mp3",
+  "sim": 1.0,
+  "entendu": "Notre chambre est à l'étage, avec sa jambe, Barnabé ne peut pas monter, il dort à la poste.",
+  "duree": 6.41,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "eb1b1af5": {
+  "qui": "suzette",
+  "texte": "Sans ses ronflements, c’est trop calme ici !",
+  "fichier": "eb1b1af5.mp3",
+  "sim": 0.8,
+  "entendu": "sans serronflement. C'est trop calme ici.",
+  "duree": 2.54,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "taquine, tendre"
+  }
+ },
+ "ce1d75ee": {
+  "qui": "suzette",
+  "texte": "Oh, que c’est bien écrit ! Et… ça dit quoi ?",
+  "fichier": "ce1d75ee.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, que c'est bien écrit ! Et ça dit quoi ?",
+  "duree": 2.77,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "8713c7c0": {
+  "qui": "suzette",
+  "texte": "Ah bon ? Eh bien, je sors ma plus grande marmite !",
+  "fichier": "8713c7c0.mp3",
+  "sim": 1.0,
+  "entendu": "Ah bon, eh bien, je sors ma plus grande marmite !",
+  "duree": 4.1,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "puis ravie"
+  }
+ },
+ "a7b50748": {
+  "qui": "suzette",
+  "texte": "Merci ! Barnabé n’écrit pas mieux. Mais ne le lui dis pas !",
+  "fichier": "a7b50748.mp3",
+  "sim": 0.92,
+  "entendu": "Merci ! Barnabé n'écrit pas mieux, mais ne le lui dit pas !",
+  "duree": 3.5,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "taquine, tendre"
+  }
+ },
+ "9a32e7ad": {
+  "qui": "suzette",
+  "texte": "C’est Barnabé, mon mari, qui écrit le menu. Avec sa jambe, il ne peut plus venir.",
+  "fichier": "9a32e7ad.mp3",
+  "sim": 1.0,
+  "entendu": "C'est Barnabé, mon mari, qui écrit le menu.  Avec sa jambe, il ne peut plus venir.",
+  "duree": 5.18,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "7e03cdcc": {
+  "qui": "suzette",
+  "texte": "Et moi… je n’ai jamais appris à lire. Ni à écrire.",
+  "fichier": "7e03cdcc.mp3",
+  "sim": 1.0,
+  "entendu": "Et moi, je n'ai jamais appris à lire, ni à écrire.",
+  "duree": 3.89,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "gene",
+   "force": 2,
+   "nuance": "tout bas, un secret"
+  }
+ },
+ "6652ddfc": {
+  "qui": "suzette",
+  "texte": "Tu veux bien écrire le menu à sa place ?",
+  "fichier": "6652ddfc.mp3",
+  "sim": 1.0,
+  "entendu": "Tu veux bien écrire le menu à sa place ?",
+  "duree": 2.65,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "ec6b84d3": {
+  "qui": "suzette",
+  "texte": "L’ardoise est encore vide ! Tu m’écris un autre menu ?",
+  "fichier": "ec6b84d3.mp3",
+  "sim": 1.0,
+  "entendu": "L'ardoise est encore vide.  Tu m'écris un autre menu ?",
+  "duree": 3.62,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "169346cd": {
+  "qui": "suzette",
+  "texte": "Ma cuillère ! Qui a pris ma cuillère ?",
+  "fichier": "169346cd.mp3",
+  "sim": 1.0,
+  "entendu": "Ma cuillère, qui a pris ma cuillère.",
+  "duree": 2.44,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "elle est dans son chignon"
+  }
+ },
+ "7d0919cb": {
+  "qui": "suzette",
+  "texte": "Comment va mon grognon préféré ? Fais-lui un bisou sur le nez de ma part !",
+  "fichier": "7d0919cb.mp3",
+  "sim": 1.0,
+  "entendu": "Comment va mon grognon préféré ?  Fais-lui un bisou sur le nez de ma part.",
+  "duree": 4.29,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "taquine, tendre"
+  }
+ },
+ "a254ed9b": {
+  "qui": "suzette",
+  "texte": "Bonjour ! Moi, c’est Suzette. L’auberge, c’est chez moi.",
+  "fichier": "a254ed9b.mp3",
+  "sim": 1.0,
+  "entendu": "Bonjour ! Moi, c'est Suzette, l'auberge, c'est chez moi !",
+  "duree": 3.82,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "accueillante"
+  }
+ },
+ "ec20373e": {
+  "qui": "milo",
+  "texte": "Viens, je te le lis tout bas.",
+  "fichier": "ec20373e.mp3",
+  "sim": 0.86,
+  "entendu": "Viens, je te le dis tout bas.",
+  "duree": 1.85,
+  "exag": 0.64,
+  "cfg": 0.59,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "9b0cf2ef": {
+  "qui": "barnabe",
+  "texte": "Hmpf. L’ardoise de Suzette, c’est toi ? … Pas mal.",
+  "fichier": "9b0cf2ef.mp3",
+  "sim": 0.9,
+  "entendu": "Hum, l'ardoise de Suzette, c'est toi ? Pas mal ?",
+  "duree": 2.97,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "bougon, un compliment caché"
+  }
+ },
+ "10875d73": {
+  "qui": "barnabe",
+  "texte": "Dis à Suzette que je vais très bien. … Et que sa soupe me manque.",
+  "fichier": "10875d73.mp3",
+  "sim": 1.0,
+  "entendu": "Dis à Suzette que je vais très bien et que sa soupe me manque.",
+  "duree": 2.84,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "gene",
+   "force": 2,
+   "nuance": "ému, regarde ailleurs"
+  }
  }
 }
