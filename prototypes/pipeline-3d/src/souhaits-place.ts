@@ -19,7 +19,7 @@ const OBJETS: Record<Construction, string> = { balancoire: 'place_balancoire', k
 export const MODELES = ['place_souhaits', ...Object.values(OBJETS), 'rue_jeux_siege']
 /** Où chacun se met (repère de l'objet) ; sur la balançoire : le numéro du siège. */
 const INSTALLES: Record<Construction, Place[]> = { balancoire: [], kiosque: [[-0.28, 0.2, 0.25], [0.36, 0.25, -0.3]], table: [[-0.52, -0.6, 0], [0.55, -0.6, 0]] }
-const PLANCHER_KIOSQUE = 0.16, ASSISE = -0.822, BANC = 0.282
+const PLANCHER_KIOSQUE = 0.16, ASSISE = -0.808, BANC = 0.282
 
 /** Assis sur une planche : la cuisse part droit devant, le mollet pend, `ouvert` en avant de la verticale (radians). */
 const TENDUE = 0.75, EN_AVANT = 0.03

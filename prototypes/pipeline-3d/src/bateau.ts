@@ -335,7 +335,7 @@ async function temps(m: Moment, montre: string): Promise<void> {
   if (montre.startsWith('Ondine veut partir')) {
     // Ondine court au bord du ponton, devant le bateau posé sur le sable, et trépigne ; Perle la retient.
     void voir('loutres', 1.6)
-    await sautiller(B('ondine'), [auSol(2.3, 0.62)], 0.35)
+    await sautiller(B('ondine'), [auSol(2.3, 0.5)], 0.35)
     tourner(B('ondine'), bateau.racine.position)
     void gens.get('ondine')!.vie.jouer('trepigner')
     await attendre(1.4)

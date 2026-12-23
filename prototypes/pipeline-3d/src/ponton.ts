@@ -246,7 +246,7 @@ $('#mesures').innerHTML = `
 // ─── L'équipe de la veille (lot CR3) : ceux que l'enfant a posés au port, sur le ponton, sous une lanterne ───────────
 const PLACE_DE_NUIT: [number, number, number] = [3.05, 0.2, 0.9]           // Plume, près de la bitte (x, z, lacet)
 const PONT = plume[0].racine.position.y                                   // le plancher du ponton, là où Plume se tient
-const equipe = equipeDeNuit(R, [{ en: [2.45, 0.62], lacet: 1.2 }, { en: [2.0, 0.18], lacet: 1.5 }, { en: [1.55, 0.6], lacet: 1.4 }, { en: [1.1, 0.2], lacet: 1.5 }, { en: [0.7, 0.6], lacet: 1.5 }],
+const equipe = equipeDeNuit(R, [{ en: [2.45, 0.36], lacet: 1.45 }, { en: [2.0, -0.1], lacet: 1.5 }, { en: [1.55, 0.6], lacet: 1.4 }, { en: [1.1, 0.2], lacet: 1.5 }, { en: [0.7, 0.6], lacet: 1.5 }],
   { lampe: [2.6, 1.5, 0.75], force: 3.2, portee: 7, sol: () => PONT, regard: () => plume[0].versMonde(plume[0].position('head')) })
 function placerPlume(nuit: boolean): void {
   const [x, z, lacet] = nuit ? PLACE_DE_NUIT : [...ponton.places.plume.en, ponton.places.plume.lacet]

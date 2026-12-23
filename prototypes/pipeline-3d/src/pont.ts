@@ -1507,10 +1507,10 @@ function attendreToucherRelance(touchables: Touchable[], relances: Relance[]): P
   return attente
 }
 /** Où Plume se tient pendant le puzzle : au bout de la table, côté droit (elle ne cache ni le cadre ni les morceaux). */
-const PLUME_G: [number, number] = [0.96, -0.15]
+const PLUME_G: [number, number] = [0.99, -0.15]
 /** Le grenier est étroit : ses chemins autour de la table sont posés un par un, mesurés contre la table, le toit et le
  *  bric-à-brac (sonde, 22/12). De sa place : le couloir du bout de la table, puis devant, puis là où elle ramasse. */
-const COULOIR_G: [number, number][] = [[0.97, 0.27], [0.74, 0.55]]
+const COULOIR_G: [number, number][] = [[1.0, 0.27], [0.78, 0.62]]
 const CHEMINS_G: Record<string, [number, number][]> = {
   trappe: [...COULOIR_G, GR.trappe.en],
   'morceau.1': [...COULOIR_G, [-0.6, 0.6], [-0.68, 0.51]],

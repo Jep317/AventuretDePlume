@@ -79,8 +79,9 @@ export function rejoindre(lieu: DeclLieu, sorties: { vers?: string; choix?: stri
   return { ...lieu, touchables }
 }
 
-/** Les empreintes au sol, gonflées de `rayon`, de ce qui se dresse à hauteur du corps ; `dedans` : de combien un point y entre. */
-function empreintes(solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon: number) {
+/** Les empreintes au sol, gonflées de `rayon`, de ce qui se dresse à hauteur du corps ; `dedans` : de combien un point y entre.
+ *  `sol` : la hauteur du terrain, là où il n'est pas plat (les lieux de « Là-haut »). */
+function empreintes(solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon: number, sol?: (x: number, z: number) => number) {
   // Les empreintes : chaque morceau, dans le repère de son maillage, s'il se dresse à hauteur du corps.
   const inv = new Matrix4(), coin = new Vector3()
   const emp: { inv: Matrix4; m: Matrix4; box: Box3; r: number }[] = []
@@ -93,6 +94,13 @@ function empreintes(solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon: n
         coin.set(k & 1 ? m.box.max.x : m.box.min.x, k & 2 ? m.box.max.y : m.box.min.y, k & 4 ? m.box.max.z : m.box.min.z).applyMatrix4(s.mesh.matrixWorld)
         bas = Math.min(bas, coin.y); haut = Math.max(haut, coin.y)
       }
+      if (sol) {
+        // Un relief d'un seul morceau n'est pas un obstacle (comme pour voler, envolee.ts).
+        if ((m.box.max.x - m.box.min.x) * e > 9 && (m.box.max.z - m.box.min.z) * e > 9) continue
+        m.box.getCenter(coin).applyMatrix4(s.mesh.matrixWorld)
+        const y = sol(coin.x, coin.z)
+        bas -= y; haut -= y
+      }
       if (haut < 0.08 || bas > 1) continue
       emp.push({ inv: inv.copy(s.mesh.matrixWorld).invert().clone(), m: s.mesh.matrixWorld, box: m.box, r: rayon / e })
     }
@@ -102,7 +110,7 @@ function empreintes(solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon: n
   const dedans = (p: Vector3): number => {
     let pire = 0
     for (const E of emp) {
-      l.copy(p).setY(0.4).applyMatrix4(E.inv)
+      l.copy(p).setY(sol ? p.y + 0.4 : 0.4).applyMatrix4(E.inv)
       const b = E.box
       const m = Math.min(l.x - (b.min.x - E.r), b.max.x + E.r - l.x, l.z - (b.min.z - E.r), b.max.z + E.r - l.z)
       if (m > pire) pire = m
@@ -137,15 +145,15 @@ export function placeLibre(but: Vector3, centre: Vector3, solides: { mesh: Objec
  * hauteur du corps (du dessus du sol, 8 cm, à 1 m), gonflée de `rayon` (la demi-largeur du personnage). Le chemin
  * est relu finement, poussé, puis rejalonné au même pas : les petits sauts gardent leur rythme.
  * `solides` : src/solides.ts (solidesSous). Ce qu'on touche au bout (une porte, une boîte) reste atteignable : le but
- * ne bouge pas.
+ * ne bouge pas. `sol` : la hauteur du terrain quand il n'est pas plat (les points sont alors déjà posés dessus).
  */
-export function contourner(points: Vector3[], solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon = 0.22): Vector3[] {
+export function contourner(points: Vector3[], solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon = 0.22, sol?: (x: number, z: number) => number): Vector3[] {
   if (points.length < 2 || !solides.length) return points
   let long = 0
   for (let i = 1; i < points.length; i++) long += points[i].distanceTo(points[i - 1])
   const pas = long / (points.length - 1)
   const fin = jalonner(points, 0.08)
-  const { emp, dedans } = empreintes(solides, rayon)
+  const { emp, dedans } = empreintes(solides, rayon, sol)
   const l = new Vector3()
   for (let i = 1; i < fin.length - 1; i++) {
     const p = fin[i]
@@ -155,7 +163,7 @@ export function contourner(points: Vector3[], solides: { mesh: Object3D; morceau
       let bouge = false
       for (const E of emp) {
         // Dans le repère du maillage ; on suppose son « haut » vertical (meubles et décor sont posés droits).
-        l.copy(p).setY(0.4).applyMatrix4(E.inv)
+        l.copy(p).setY(sol ? p.y + 0.4 : 0.4).applyMatrix4(E.inv)
         const b = E.box
         if (l.y < b.min.y - E.r || l.y > b.max.y + E.r) l.y = (b.min.y + b.max.y) / 2
         const dx0 = l.x - (b.min.x - E.r), dx1 = b.max.x + E.r - l.x, dz0 = l.z - (b.min.z - E.r), dz1 = b.max.z + E.r - l.z

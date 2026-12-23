@@ -43,8 +43,9 @@ export class EnVol {
   private horloge = 0
   lacet = 0
   pente = 0
-  /** Les passages étroits (le milieu d'une porte) : à moins de `rayon` m de l'un d'eux, les ailes se replient. */
-  passages: { centre: Vector3; rayon: number }[] = []
+  /** Les passages étroits (le milieu d'une porte) : à moins de `rayon` m de l'un d'eux, les ailes se replient ; `couche`
+   *  (radians) : elle s'y allonge aussi, la tête devant (une fenêtre plus basse qu'elle). */
+  passages: { centre: Vector3; rayon: number; couche?: number }[] = []
   constructor(readonly b: Personnage, readonly vie: Vivant) { b.racine.rotation.order = 'YXZ' }
   get enLair(): boolean { return !!this.chemin || !!this.sur }
   vers(points: Vector3[], vitesse = 1.6): Promise<void> {
@@ -70,15 +71,17 @@ export class EnVol {
     }
     if (this.enLair && !this.vie.occupe()) void this.vie.jouer('battre')
     // Près d'un passage, les ailes se replient (le battement s'efface) ; elles se rouvrent en s'éloignant.
-    let k = 1
+    let k = 1, couche = 0
     for (const p of this.passages) {
       const d = this.b.racine.position.distanceTo(p.centre)
-      k = Math.min(k, Math.min(1, Math.max(0, (d - p.rayon) / 0.35)))
+      const kp = Math.min(1, Math.max(0, (d - p.rayon) / 0.35))
+      k = Math.min(k, kp)
+      if (p.couche && this.enLair) couche = Math.max(couche, p.couche * lisse(1 - kp))
     }
     this.vie.porte = this.enLair ? k : 0
     if (k < 1) this.vie.retenue.set('battre', k)
     else this.vie.retenue.delete('battre')
-    this.b.racine.rotation.set(this.pente, this.lacet, 0)
+    this.b.racine.rotation.set(this.pente + couche, this.lacet, 0)
   }
 }
 
