@@ -26,7 +26,7 @@ let rater          // ce que la page montrait quand ça a raté
   const ctx = await b.newContext(args.includes('--pixel7') ? { ...devices['Pixel 7 landscape'] } : { viewport: { width: w, height: h } })
   const p = await ctx.newPage()
   await require('./heros.cjs').choisir(p)
-  p.setDefaultTimeout(40000)
+  p.setDefaultTimeout(90000)   // la rue met plus de 40 s à venir quand trois robots jouent
   await require('./sonde.cjs')(p, 'couleurs-' + partie)
   const fautes = []
   p.on('pageerror', (e) => fautes.push(String(e)))

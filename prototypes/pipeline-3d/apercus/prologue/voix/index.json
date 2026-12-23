@@ -1027,14 +1027,15 @@
   "texte": "Toi, tu vas encore boucher ma rivière avec ton barrage !",
   "fichier": "2e9020f0.mp3",
   "sim": 1.0,
-  "entendu": "toi, tu vas encore boucher ma rivière avec ton barrage.",
-  "duree": 2.65,
+  "entendu": "Toi, tu vas encore boucher ma rivière avec ton barrage.",
+  "duree": 2.57,
   "exag": 0.75,
   "cfg": 0.51,
   "emotion": {
    "nom": "colere",
    "force": 2
-  }
+  },
+  "finition": "dispute-forte"
  },
  "120f2fd2": {
   "qui": "augustin",
@@ -1042,29 +1043,31 @@
   "fichier": "120f2fd2.mp3",
   "sim": 1.0,
   "entendu": "Ces poutres sont à mon pont.",
-  "duree": 1.84,
+  "duree": 1.54,
   "exag": 0.87,
   "cfg": 0.47,
   "emotion": {
    "nom": "colere",
    "force": 3,
    "nuance": "tire sur la poutre"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "75a3dfe1": {
   "qui": "firmin",
   "texte": "Non, il me les faut pour mon barrage !",
   "fichier": "75a3dfe1.mp3",
   "sim": 0.71,
-  "entendu": "Non, il me l'est faux pour mon barrage.",
-  "duree": 2.25,
+  "entendu": "Non, il me l'est faux pour mon barrage !",
+  "duree": 1.87,
   "exag": 0.95,
   "cfg": 0.3,
   "emotion": {
    "nom": "colere",
    "force": 3,
    "nuance": "tire sur la poutre"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "4ad7fa84": {
   "qui": "plume",
@@ -2497,45 +2500,48 @@
   "qui": "lola",
   "texte": "Plume ! Ici, en haut !",
   "fichier": "2f203826.mp3",
-  "sim": 0.75,
-  "entendu": "Plume, ici, au haut.",
-  "duree": 4.22,
+  "sim": 0.5,
+  "entendu": "Plume, ici on va.",
+  "duree": 2.88,
   "exag": 0.95,
   "cfg": 0.5,
   "emotion": {
    "nom": "enthousiasme",
    "force": 3,
    "nuance": "crie de la lucarne"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "2a793634": {
   "qui": "lola",
   "texte": "Laisse-les. Ce sont deux grognons, ils se disputent tout le temps.",
   "fichier": "2a793634.mp3",
-  "sim": 0.92,
-  "entendu": "Laisse-les, ce sont deux cronions, ils se disputent tout le temps.",
-  "duree": 3.94,
+  "sim": 0.83,
+  "entendu": "Laisse-les, ce sont deux grognons. Ils se disputent tous les temps.",
+  "duree": 3.82,
   "exag": 0.83,
   "cfg": 0.53,
   "emotion": {
    "nom": "malice",
    "force": 2
-  }
+  },
+  "finition": "dispute-forte"
  },
  "534f477d": {
   "qui": "lola",
   "texte": "Moi, j’ai plus important : il y a une lueur bizarre au grenier !",
   "fichier": "534f477d.mp3",
-  "sim": 0.81,
-  "entendu": "Moi, j'ai plus un portom, il y a une lueur bizarre au gogné.",
-  "duree": 5.42,
+  "sim": 0.85,
+  "entendu": "Moi, j'ai plus important. Il y a une lure bizarre au cogné.",
+  "duree": 4.08,
   "exag": 0.83,
   "cfg": 0.53,
   "emotion": {
    "nom": "enthousiasme",
    "force": 2,
    "nuance": "mystérieuse"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "3d4af748": {
   "qui": "lili",
@@ -5716,30 +5722,32 @@
   "texte": "Non, Firmin ! Ce sont mes poutres !",
   "fichier": "ead44f46.mp3",
   "sim": 1.0,
-  "entendu": "Non, Firmin, ce sont mes poutres.",
-  "duree": 2.72,
+  "entendu": "Non, Firmin, ce sont mes poutres !",
+  "duree": 1.9,
   "exag": 0.75,
   "cfg": 0.51,
   "emotion": {
    "nom": "colere",
    "force": 2,
    "nuance": "fâché, il tire sur la poutre"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "5f17264e": {
   "qui": "augustin",
   "texte": "Non ! Tu ne les prends pas !",
   "fichier": "5f17264e.mp3",
   "sim": 1.0,
-  "entendu": "Non. Tu ne les prends pas.",
-  "duree": 2.32,
+  "entendu": "Non, tu ne les prends pas !",
+  "duree": 1.13,
   "exag": 0.87,
   "cfg": 0.47,
   "emotion": {
    "nom": "colere",
    "force": 3,
    "nuance": "à bout, il trépigne"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "fc08e5b2": {
   "qui": "plume",
@@ -5760,16 +5768,17 @@
   "qui": "firmin",
   "texte": "Si, Augustin ! Je les prends !",
   "fichier": "e008e61f.mp3",
-  "sim": 1.0,
-  "entendu": "Si, Augustin, je les prends.",
-  "duree": 2.2,
+  "sim": 0.55,
+  "entendu": "Si ! Augustin ! Je l'ai pas !",
+  "duree": 1.82,
   "exag": 0.95,
   "cfg": 0.3,
   "emotion": {
    "nom": "colere",
    "force": 2,
    "nuance": "têtu, il tire sur la poutre"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "13a99aac": {
   "qui": "plume",
@@ -15829,5 +15838,478 @@
    "force": 2,
    "nuance": "bourru, étonné puis tendre"
   }
+ },
+ "b63138de": {
+  "qui": "plume",
+  "texte": "Oh ! Il y a un journal tout neuf sur le panneau.",
+  "fichier": "b63138de.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, il y a un journal tout neuf sur le panneau.",
+  "duree": 2.93,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "cd669658": {
+  "qui": "plume",
+  "texte": "On va le lire ? Ou on part tout de suite vers le moulin, avec mes deux lettres ?",
+  "fichier": "cd669658.mp3",
+  "sim": 1.0,
+  "entendu": "On va le lire, ou on part tout de suite vers le moulin avec mes deux lettres.",
+  "duree": 3.62,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "c8273db3": {
+  "qui": "plume",
+  "texte": "Le journal est sur le panneau, à côté de la poste. Le chemin du moulin est à droite.",
+  "fichier": "c8273db3.mp3",
+  "sim": 1.0,
+  "entendu": "Le journal est sur le panneau, à côté de la poste.  Le chemin du moulin est à droite.",
+  "duree": 4.32,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "9467ed8d": {
+  "qui": "suzette",
+  "texte": "Bonsoir ! Entre vite, il fait bon ici. Ton lit est prêt.",
+  "fichier": "9467ed8d.mp3",
+  "sim": 0.86,
+  "entendu": "Bonsoir. Entrevite, il fait bon ici.  Ton lit est prêt.",
+  "duree": 4.14,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2,
+   "nuance": "chaleureuse, voix du soir"
+  }
+ },
+ "5b6921cf": {
+  "qui": "suzette",
+  "texte": "Notre chambre est à l’étage. Avec sa jambe, Barnabé ne peut pas monter : il dort à la poste.",
+  "fichier": "5b6921cf.mp3",
+  "sim": 1.0,
+  "entendu": "Notre chambre est à l'étage, avec sa jambe, Barnabé ne peut pas monter, il dort à la poste.",
+  "duree": 6.41,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "eb1b1af5": {
+  "qui": "suzette",
+  "texte": "Sans ses ronflements, c’est trop calme ici !",
+  "fichier": "eb1b1af5.mp3",
+  "sim": 0.8,
+  "entendu": "sans serronflement. C'est trop calme ici.",
+  "duree": 2.54,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "taquine, tendre"
+  }
+ },
+ "ce1d75ee": {
+  "qui": "suzette",
+  "texte": "Oh, que c’est bien écrit ! Et… ça dit quoi ?",
+  "fichier": "ce1d75ee.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, que c'est bien écrit ! Et ça dit quoi ?",
+  "duree": 2.77,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "8713c7c0": {
+  "qui": "suzette",
+  "texte": "Ah bon ? Eh bien, je sors ma plus grande marmite !",
+  "fichier": "8713c7c0.mp3",
+  "sim": 1.0,
+  "entendu": "Ah bon, eh bien, je sors ma plus grande marmite !",
+  "duree": 4.1,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "puis ravie"
+  }
+ },
+ "a7b50748": {
+  "qui": "suzette",
+  "texte": "Merci ! Barnabé n’écrit pas mieux. Mais ne le lui dis pas !",
+  "fichier": "a7b50748.mp3",
+  "sim": 0.92,
+  "entendu": "Merci ! Barnabé n'écrit pas mieux, mais ne le lui dit pas !",
+  "duree": 3.5,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "taquine, tendre"
+  }
+ },
+ "9a32e7ad": {
+  "qui": "suzette",
+  "texte": "C’est Barnabé, mon mari, qui écrit le menu. Avec sa jambe, il ne peut plus venir.",
+  "fichier": "9a32e7ad.mp3",
+  "sim": 1.0,
+  "entendu": "C'est Barnabé, mon mari, qui écrit le menu.  Avec sa jambe, il ne peut plus venir.",
+  "duree": 5.18,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "7e03cdcc": {
+  "qui": "suzette",
+  "texte": "Et moi… je n’ai jamais appris à lire. Ni à écrire.",
+  "fichier": "7e03cdcc.mp3",
+  "sim": 1.0,
+  "entendu": "Et moi, je n'ai jamais appris à lire, ni à écrire.",
+  "duree": 3.89,
+  "exag": 0.69,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "gene",
+   "force": 2,
+   "nuance": "tout bas, un secret"
+  }
+ },
+ "6652ddfc": {
+  "qui": "suzette",
+  "texte": "Tu veux bien écrire le menu à sa place ?",
+  "fichier": "6652ddfc.mp3",
+  "sim": 1.0,
+  "entendu": "Tu veux bien écrire le menu à sa place ?",
+  "duree": 2.65,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "ec6b84d3": {
+  "qui": "suzette",
+  "texte": "L’ardoise est encore vide ! Tu m’écris un autre menu ?",
+  "fichier": "ec6b84d3.mp3",
+  "sim": 1.0,
+  "entendu": "L'ardoise est encore vide.  Tu m'écris un autre menu ?",
+  "duree": 3.62,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "169346cd": {
+  "qui": "suzette",
+  "texte": "Ma cuillère ! Qui a pris ma cuillère ?",
+  "fichier": "169346cd.mp3",
+  "sim": 1.0,
+  "entendu": "Ma cuillère, qui a pris ma cuillère.",
+  "duree": 2.44,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "elle est dans son chignon"
+  }
+ },
+ "7d0919cb": {
+  "qui": "suzette",
+  "texte": "Comment va mon grognon préféré ? Fais-lui un bisou sur le nez de ma part !",
+  "fichier": "7d0919cb.mp3",
+  "sim": 1.0,
+  "entendu": "Comment va mon grognon préféré ?  Fais-lui un bisou sur le nez de ma part.",
+  "duree": 4.29,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "malice",
+   "force": 2,
+   "nuance": "taquine, tendre"
+  }
+ },
+ "a254ed9b": {
+  "qui": "suzette",
+  "texte": "Bonjour ! Moi, c’est Suzette. L’auberge, c’est chez moi.",
+  "fichier": "a254ed9b.mp3",
+  "sim": 1.0,
+  "entendu": "Bonjour ! Moi, c'est Suzette, l'auberge, c'est chez moi !",
+  "duree": 3.82,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "accueillante"
+  }
+ },
+ "ec20373e": {
+  "qui": "milo",
+  "texte": "Viens, je te le lis tout bas.",
+  "fichier": "ec20373e.mp3",
+  "sim": 0.86,
+  "entendu": "Viens, je te le dis tout bas.",
+  "duree": 1.85,
+  "exag": 0.64,
+  "cfg": 0.59,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "9b0cf2ef": {
+  "qui": "barnabe",
+  "texte": "Hmpf. L’ardoise de Suzette, c’est toi ? … Pas mal.",
+  "fichier": "9b0cf2ef.mp3",
+  "sim": 0.9,
+  "entendu": "Hum, l'ardoise de Suzette, c'est toi ? Pas mal ?",
+  "duree": 2.97,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "bougon, un compliment caché"
+  }
+ },
+ "10875d73": {
+  "qui": "barnabe",
+  "texte": "Dis à Suzette que je vais très bien. … Et que sa soupe me manque.",
+  "fichier": "10875d73.mp3",
+  "sim": 1.0,
+  "entendu": "Dis à Suzette que je vais très bien et que sa soupe me manque.",
+  "duree": 2.84,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "gene",
+   "force": 2,
+   "nuance": "ému, regarde ailleurs"
+  }
+ },
+ "fdf00ae6": {
+  "qui": "plume",
+  "texte": "Tiens, quelque chose bouge avec le vent…",
+  "fichier": "fdf00ae6.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, quelque chose bouge avec le vent.",
+  "duree": 1.9,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "293b268f": {
+  "qui": "plume",
+  "texte": "Et là-bas, au bout du quai, je crois voir autre chose…",
+  "fichier": "293b268f.mp3",
+  "sim": 1.0,
+  "entendu": "Et là-bas, au bout du quai, je crois voir autre chose.",
+  "duree": 2.81,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "92ec09c2": {
+  "qui": "plume",
+  "texte": "Tiens, le filet a attrapé quelque chose…",
+  "fichier": "92ec09c2.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, le filet a attrapé quelque chose.",
+  "duree": 1.97,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "fcb6ef73": {
+  "qui": "plume",
+  "texte": "J’ai encore du courrier pour la rue de Mirabou. Touche la rue pour y aller !",
+  "fichier": "fcb6ef73.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore du courrier pour la rue de Mirabou, touche la rue pour y aller.",
+  "duree": 3.31,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "f39ad67a": {
+  "qui": "plume",
+  "texte": "J’ai encore du courrier pour la rue de Mirabou. On retourne au village ?",
+  "fichier": "f39ad67a.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore du courrier pour la rue de Mirabou.  On retourne au village.",
+  "duree": 3.35,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "ca3f1616": {
+  "qui": "plume",
+  "texte": "Regarde le mot de Margot : il me semble qu’on n’a pas encore tout trouvé.",
+  "fichier": "ca3f1616.mp3",
+  "sim": 0.94,
+  "entendu": "Regarde le mot de Nargo, il me semble qu'on n'a pas encore tout trouvé.",
+  "duree": 3.53,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5e2a8d8f": {
+  "qui": "plume",
+  "texte": "Nos lettres sont dans leur boîte ! Mais relis le mot de Margot : on n’a pas encore tout trouvé. On retourne sur la place ?",
+  "fichier": "5e2a8d8f.mp3",
+  "sim": 0.96,
+  "entendu": "Nos lettres sont dans leurs boîtes, mais relis le mot de Margot, on n'a pas encore tout trouvé, on retourne sur la place.",
+  "duree": 5.46,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0483f4f1": {
+  "qui": "plume",
+  "texte": "On n’a pas encore tout trouvé. Relis le mot de Margot, puis touche la porte.",
+  "fichier": "0483f4f1.mp3",
+  "sim": 1.0,
+  "entendu": "On n'a pas encore tout trouvé.  Relis le mot de Margot, puis touche la porte.",
+  "duree": 3.77,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8d37f763": {
+  "qui": "plume",
+  "texte": "Relis le mot de Margot : on n’a pas encore tout trouvé. On retourne au village ?",
+  "fichier": "8d37f763.mp3",
+  "sim": 1.0,
+  "entendu": "Relis le mot de Margot, on n'a pas encore tout trouvé.  On retourne au village ?",
+  "duree": 3.92,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "80c9d5fc": {
+  "qui": "plume",
+  "texte": "J’ai encore du courrier à donner. Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "80c9d5fc.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore du courrier à donner.  L'île enveloppe, c'est écrit où il faut aller.",
+  "duree": 3.77,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b5f216e4": {
+  "qui": "plume",
+  "texte": "Quelle journée ! Il est l’heure de dormir.",
+  "fichier": "b5f216e4.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle journée ? Il est l'heure de dormir.",
+  "duree": 1.97,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": null
+ },
+ "d2018533": {
+  "qui": "plume",
+  "texte": "On va dormir à l’auberge, sur la place. Touche la porte !",
+  "fichier": "d2018533.mp3",
+  "sim": 1.0,
+  "entendu": "On va dormir à l'auberge, sur la place.  Touche la porte.",
+  "duree": 3.2,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "0b648501": {
+  "qui": "plume",
+  "texte": "L’auberge est au fond de la place, juste à côté du théâtre. Touche sa porte !",
+  "fichier": "0b648501.mp3",
+  "sim": 1.0,
+  "entendu": "L'auberge est au fond de la place juste à côté du théâtre.  Touche sa porte.",
+  "duree": 3.91,
+  "exag": 0.35,
+  "cfg": 0.5,
+  "emotion": null
+ },
+ "14285d23": {
+  "qui": "plume",
+  "texte": "Cherche le mot AUBERGE, écrit au-dessus de la porte.",
+  "fichier": "14285d23.mp3",
+  "sim": 1.0,
+  "entendu": "cherche le mot au berge et crie au-dessus de la porte.",
+  "duree": 2.64,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "f2786117": {
+  "qui": "plume",
+  "texte": "Il est tard. On ira demain ! Ce soir, on dort à l’auberge.",
+  "fichier": "f2786117.mp3",
+  "sim": 1.0,
+  "entendu": "Il est tard. On ira demain. Ce soir, on dort à l'auberge.",
+  "duree": 3.29,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "88650b74": {
+  "qui": "plume",
+  "texte": "Merci ! Je dors déjà debout…",
+  "fichier": "88650b74.mp3",
+  "sim": 1.0,
+  "entendu": "Merci, je dors déjà debout.",
+  "duree": 1.79,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": null
  }
 }

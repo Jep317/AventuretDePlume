@@ -96,7 +96,10 @@ const PROLOGUE: Action[] = [
   j('lettre-des-caisses', 'trouvee'),
   ...va('village.place', 'village.poste'),
   j('tournee-finie', 'fini'),
-  j('fin-du-prologue', 'ouvert', 'dormir'),
+  j('fin-du-prologue', 'ouvert'),
+  // Le soir, l'enfant trouve l'auberge sur la place (Jérémie, 23/12).
+  ...va('village.place'),
+  j('a-l-auberge', 'trouvee'),
 ]
 
 describe('parties types, jouées par le moteur', () => {
@@ -116,7 +119,7 @@ describe('parties types, jouées par le moteur', () => {
   })
 
   it('solution A : le pont réparé, puis la traversée', () => {
-    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place'), j('gazette-1', 'pont'), ...va('riviere.rive-ouest'), j('la-dispute'), j('lire-la-notice')])
+    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, j('gazette-1', 'pont'), ...va('riviere.rive-ouest'), j('la-dispute'), j('lire-la-notice')])
     expect(e.journal.some((x) => x.source === 'le-pont-emporte')).toBe(true)
     for (let i = 0; i < 5; i++) e = suivre(e, [j('prendre-une-planche', 'prise'), j('poser-une-planche', 'bonne')])
     expect(e.faits['pont.etat']).toBe('repare')
@@ -129,14 +132,14 @@ describe('parties types, jouées par le moteur', () => {
 
   it('Gribouille porte deux planches à la fois, sans que ce soit nécessaire', () => {
     const dino: Contexte = { compagnon: 'dino', portes: [], outils: [] }
-    let e = suivre(start(h, newGame(h, 'dino', 1), dino), [...PROLOGUE, ...va('village.place', 'riviere.rive-ouest'), j('la-dispute'), j('lire-la-notice'), j('prendre-une-planche', 'prise'), j('prendre-une-planche', 'prise')], dino)
+    let e = suivre(start(h, newGame(h, 'dino', 1), dino), [...PROLOGUE, ...va('riviere.rive-ouest'), j('la-dispute'), j('lire-la-notice'), j('prendre-une-planche', 'prise'), j('prendre-une-planche', 'prise')], dino)
     expect(e.mains).toEqual(['planche', 'planche'])
     e = suivre(e, [j('poser-une-planche', 'bonne'), j('poser-une-planche', 'bonne')], dino)
     expect(e.faits['pont.planches']).toBe(2)
   })
 
   it('solution B : les fagots, le barrage d’après le plan, la passerelle, le moulin qui ralentit ; le pont est fermé', () => {
-    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place', 'riviere.rive-ouest'), j('la-dispute'), ...va('riviere.hutte'), j('chez-firmin')])
+    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('riviere.rive-ouest'), j('la-dispute'), ...va('riviere.hutte'), j('chez-firmin')])
     e = suivre(e, [j('poser-un-fagot', 'sureau'), j('poser-un-fagot', 'saule'), j('poser-un-fagot', 'saule'), j('poser-un-fagot', 'saule'), j('le-plan-du-barrage')])
     e = suivre(e, ['poutre', 'fagots', 'boue', 'pierres'].map((x) => j(`monter.${x}`, 'bien-place')))
     expect([e.faits.passerelle, e.faits.barrage, e.faits['riviere.voie']]).toEqual([true, 'ferme', 'firmin'])
@@ -149,7 +152,7 @@ describe('parties types, jouées par le moteur', () => {
   })
 
   it('la passe : le grenier d’abord, le plan recollé, puis le pont partagé', () => {
-    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place', 'riviere.rive-ouest', 'riviere.grenier'), j('au-grenier')])
+    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('riviere.rive-ouest', 'riviere.grenier'), j('au-grenier')])
     for (const fin of ['lin', 'viere', 'se', 'rage', 'tes', 'min']) e = suivre(e, [j(`recoller.${fin}`, 'recolle')])
     expect(e.sait).toEqual(expect.arrayContaining(['passe-a-eau', 'indice.passages-sous-le-moulin']))
     e = suivre(e, [...va('riviere.rive-ouest'), j('la-dispute'), j('proposer-la-passe', 'une-passe'), ...CHANTIER_A_TROIS.flatMap((p) => [...va(p.lieu), j(p.plan), ...p.etapes.map((x) => j(`chantier.${x.bon}`, x.bon))])])
@@ -161,7 +164,7 @@ describe('parties types, jouées par le moteur', () => {
   })
 
   it('solution E : le bateau à la marée haute, puis la navette dans les deux sens', () => {
-    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place', 'port.quai', 'port.ponton'), j('au-ponton', 'quatre-heures')])
+    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('port.quai', 'port.ponton'), j('au-ponton', 'quatre-heures')])
     expect(e.moment).toBe('apres-midi')
     e = suivre(e, [j('choisir-qui-conduit', 'perle'), j('larguer-l-amarre', 'larguee')])
     // Lot RM : la première fois, le sentier de la crique mène à la halte ; on redescend ensuite à la crique.
@@ -184,7 +187,7 @@ describe('parties types, jouées par le moteur', () => {
   })
 
   it('solution D : les grottes avec Mamie Bérénice, puis le retour sans elle ni lumière', () => {
-    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('village.place', 'riviere.rive-ouest', 'grottes.entree'), j('entree-des-grottes', 'trois')])
+    let e = suivre(start(h, newGame(h, 'owl', 1), ctx), [...PROLOGUE, ...va('riviere.rive-ouest', 'grottes.entree'), j('entree-des-grottes', 'trois')])
     expect(e.avec).toBe('mamie-berenice')
     e = suivre(e, [...va('grottes.galerie'), j('la-galerie', 'sortie')])
     // Lot RM : la première fois, de la lisière, Plume rejoint la halte.
@@ -194,11 +197,15 @@ describe('parties types, jouées par le moteur', () => {
   })
 
   it('solution C : le radeau avec la corde du capitaine, puis le pont réparé quand même', () => {
-    const avecCorde: Action[] = [...PROLOGUE.slice(0, -2), ...va('village.place', 'port.quai', 'port.bout-du-quai'), j('lettre-du-filet', 'trouvee'), j('remettre.l8', 'donnee'), ...va('port.quai', 'village.place', 'village.poste'), j('tournee-finie', 'fini'), j('fin-du-prologue', 'ouvert', 'dormir')]
+    const avecCorde: Action[] = [...PROLOGUE.slice(0, -4), ...va('village.place', 'port.quai', 'port.bout-du-quai'), j('lettre-du-filet', 'trouvee'), j('remettre.l8', 'donnee'), ...va('port.quai', 'village.place', 'village.poste'), j('tournee-finie', 'fini'), j('fin-du-prologue', 'ouvert'), ...va('village.place'), j('a-l-auberge', 'trouvee')]
     let e = suivre(start(h, newGame(h, 'owl', 1), ctx), avecCorde)
     expect(e.sacoche).toContain('corde')
-    e = suivre(e, [...va('village.place', 'riviere.rive-ouest', 'riviere.berge-aux-saules'), j('berge-aux-saules')])
-    for (let i = 0; i < 4; i++) e = suivre(e, [j('poser-un-tronc', 'pose')])
+    e = suivre(e, [...va('riviere.rive-ouest', 'riviere.berge-aux-saules'), j('berge-aux-saules')])
+    const peut = (m: string) => listActions(h, e, ctx).some((a) => a.type === 'jouer' && a.moment === m)
+    // Le plan demande trois troncs : ni deux, ni quatre (on en reprend un).
+    for (const n of [1, 2, 3, 4]) { e = suivre(e, [j('poser-un-tronc', 'pose')]); expect(peut('attacher-avec-la-corde'), `${n} troncs`).toBe(n === 3) }
+    expect(peut('poser-un-tronc')).toBe(false)
+    e = suivre(e, [j('reprendre-un-tronc', 'repris')])
     expect(listActions(h, e, ctx).some((a) => a.type === 'jouer' && a.moment === 'attacher-avec-des-lianes')).toBe(false)
     e = suivre(e, [j('attacher-avec-la-corde', 'serre'), j('pousser-le-radeau', 'a-l-eau'), ...va('riviere.rive-est', 'riviere.berge-aux-saules', 'riviere.rive-ouest'), j('la-dispute'), j('lire-la-notice')])
     for (let i = 0; i < 5; i++) e = suivre(e, [j('prendre-une-planche', 'prise'), j('poser-une-planche', 'bonne')])

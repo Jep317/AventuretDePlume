@@ -73,7 +73,11 @@ describe('le courrier d’essai dans le vrai village', () => {
 
   it('avec le courrier en plus, le prologue se finit toujours', () => {
     const depart = start(h, newGame(h, 'owl', 1), ctx)
-    expect(search(h, ctx, { depuis: depart, jourMax: 2, but: (e) => e.faits.prologue === 'fini' })).not.toBeNull()
+    // Le deuxième soir, puis l'auberge, qui fait dormir : la fin s'ouvre sur le troisième matin.
+    const chemin = search(h, ctx, { depuis: depart, jourMax: 2, but: (e) => !!e.joues['fin-du-prologue'] })
+    expect(chemin).not.toBeNull()
+    const soir = (chemin ?? []).reduce((e, a) => play(h, e, ctx, a), depart)
+    expect(search(h, ctx, { depuis: soir, jourMax: 3, but: (e) => e.faits.prologue === 'fini' })).not.toBeNull()
   })
 
   it('un enfant qui a deux étoiles aux trois premières dictées reçoit tout ; avec une étoile, pas les colis', () => {

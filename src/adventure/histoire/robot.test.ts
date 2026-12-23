@@ -21,6 +21,9 @@ const h = upToTranche(AVENTURE, 1)
 const COMPAGNONS = COMPANIONS.map((c) => c.id)
 const ctxOf = (compagnon: string): Contexte => ({ compagnon, portes: [], outils: [] })
 const fini = (e: Etat) => e.faits.prologue === 'fini'
+/** Au soir du prologue, il ne reste qu'à trouver l'auberge : y dormir mène au lendemain, que le parcours n'explore pas quand
+ *  c'est déjà son dernier jour. Un test à part vérifie que de là, la porte de l'auberge s'ouvre toujours. */
+const auSoir = (e: Etat) => fini(e) || !!e.joues['fin-du-prologue']
 const LES_HUIT = [...Object.keys(LETTRES), 'lettre-recette', 'lettre.l7', 'lettre.l8'].filter((x, i, a) => a.indexOf(x) === i).sort()
 const livrees = (e: Etat) => [...new Set(e.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').map((x) => x.avec?.lettre ?? ''))].sort()
 
@@ -66,7 +69,15 @@ describe('robot-joueur : parcours complet du prologue, deux jours, mauvaises ré
   })
 
   it('aucune impasse : de partout, même après une nuit, le prologue peut encore se finir', () => {
-    expect(deadEnds(parcours, fini, JOURS)).toEqual([])
+    expect(deadEnds(parcours, auSoir, JOURS)).toHaveLength(0)
+  })
+
+  it('le soir, sur la place, la porte de l’auberge finit toujours le prologue', () => {
+    const ctx = ctxOf(temoin)
+    const soirs = [...parcours.etats.values()].filter((e) => auSoir(e) && !fini(e) && !e.enCours && e.lieu === 'village.place')
+    expect(soirs.length).toBeGreaterThan(0)
+    expect(soirs.filter((e) => !listActions(h, e, ctx).some((a) => a.type === 'jouer' && a.moment === 'a-l-auberge'))).toHaveLength(0)
+    expect(fini(play(h, soirs[0], ctx, { type: 'jouer', moment: 'a-l-auberge', branches: ['trouvee'] }))).toBe(true)
   })
 
   it('le prologue se finit avec chaque choix de 5 lettres parmi 8, et aussi avec 6, 7 ou 8 lettres', () => {
@@ -113,7 +124,7 @@ describe('robot-joueur : chaque compagnon, chaque choix de 5 lettres, joué comm
 
 describe('robot-joueur : au hasard, comme un enfant qui touche à tout', () => {
   const resume = summaryOf(h)
-  const encoreFinissable = canReach(parcours, fini)
+  const encoreFinissable = canReach(parcours, auSoir)
 
   it('jamais coincé, toujours une partie saine, et le prologue reste finissable après chaque coup', () => {
     let momentsQuittes = 0

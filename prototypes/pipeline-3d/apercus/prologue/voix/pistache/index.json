@@ -302,16 +302,17 @@
   "qui": "lola",
   "texte": "Pistache ! Ici, en haut !",
   "fichier": "8aef68ca.mp3",
-  "sim": 0.75,
-  "entendu": "Pistache, ici, à haut.",
-  "duree": 2.78,
+  "sim": 0.5,
+  "entendu": "Pistage, ici, au haut.",
+  "duree": 2.33,
   "exag": 0.95,
   "cfg": 0.5,
   "emotion": {
    "nom": "enthousiasme",
    "force": 3,
    "nuance": "crie de la lucarne"
-  }
+  },
+  "finition": "dispute-forte"
  },
  "bcb01399": {
   "qui": "augustin",
@@ -5830,5 +5831,244 @@
    "force": 2,
    "nuance": "bourru, étonné puis tendre"
   }
+ },
+ "f9926fe2": {
+  "qui": "pistache",
+  "texte": "Oh ! Il y a un journal tout neuf sur le panneau.",
+  "fichier": "f9926fe2.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, il y a un journal tout neuf sur le panneau.",
+  "duree": 3.29,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "f861fe14": {
+  "qui": "pistache",
+  "texte": "On va le lire ? Ou on part tout de suite vers le moulin, avec mes deux lettres ?",
+  "fichier": "f861fe14.mp3",
+  "sim": 1.0,
+  "entendu": "On va le lire, ou on part tout de suite vers le moulin avec mes deux lettres.",
+  "duree": 3.5,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "f76b8397": {
+  "qui": "pistache",
+  "texte": "Le journal est sur le panneau, à côté de la poste. Le chemin du moulin est à droite.",
+  "fichier": "f76b8397.mp3",
+  "sim": 1.0,
+  "entendu": "Le journal est sur le panneau, à côté de la poste.  Le chemin du moulin est à droite.",
+  "duree": 4.18,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "e6cf4e9a": {
+  "qui": "pistache",
+  "texte": "Tiens, quelque chose bouge avec le vent…",
+  "fichier": "e6cf4e9a.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, quelque chose bouge avec le vent.",
+  "duree": 2.17,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "2f082f6b": {
+  "qui": "pistache",
+  "texte": "Et là-bas, au bout du quai, je crois voir autre chose…",
+  "fichier": "2f082f6b.mp3",
+  "sim": 1.0,
+  "entendu": "Et là-bas, au bout du quai, je crois voir autre chose.",
+  "duree": 3.39,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "f8917da6": {
+  "qui": "pistache",
+  "texte": "Tiens, le filet a attrapé quelque chose…",
+  "fichier": "f8917da6.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, le filet a attrapé quelque chose.",
+  "duree": 2.09,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "1679f0c7": {
+  "qui": "pistache",
+  "texte": "J’ai encore du courrier pour la rue de Mirabou. Touche la rue pour y aller !",
+  "fichier": "1679f0c7.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore du courrier pour la rue de Mirabou.  Touche la rue pour y aller.",
+  "duree": 3.45,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "261d2cb6": {
+  "qui": "pistache",
+  "texte": "J’ai encore du courrier pour la rue de Mirabou. On retourne au village ?",
+  "fichier": "261d2cb6.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore du courrier pour la rue de Mirabou. On retourne au village ?",
+  "duree": 3.04,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "d727e62a": {
+  "qui": "pistache",
+  "texte": "Regarde le mot de Margot : il me semble qu’on n’a pas encore tout trouvé.",
+  "fichier": "d727e62a.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde le mot de Margot, il me semble qu'on n'a pas encore tout trouvé.",
+  "duree": 3.04,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "05e137b3": {
+  "qui": "pistache",
+  "texte": "Nos lettres sont dans leur boîte ! Mais relis le mot de Margot : on n’a pas encore tout trouvé. On retourne sur la place ?",
+  "fichier": "05e137b3.mp3",
+  "sim": 1.0,
+  "entendu": "Nos lettres sont dans leur boîte.  Mais relis le mot de Margot, on n'a pas encore tout trouvé.  On retourne sur la place ?",
+  "duree": 5.25,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "916042e5": {
+  "qui": "pistache",
+  "texte": "On n’a pas encore tout trouvé. Relis le mot de Margot, puis touche la porte.",
+  "fichier": "916042e5.mp3",
+  "sim": 1.0,
+  "entendu": "On n'a pas encore tout trouvé. Relis le mot de Margot, puis touche la porte.",
+  "duree": 3.58,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "18101a47": {
+  "qui": "pistache",
+  "texte": "Relis le mot de Margot : on n’a pas encore tout trouvé. On retourne au village ?",
+  "fichier": "18101a47.mp3",
+  "sim": 1.0,
+  "entendu": "Relis le mot de Margot, on n'a pas encore tout trouvé.  On retourne au village ?",
+  "duree": 4.13,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "7dd9a218": {
+  "qui": "pistache",
+  "texte": "J’ai encore du courrier à donner. Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "7dd9a218.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore du courrier à donner.  L'île enveloppe. C'est écrit où il faut aller.",
+  "duree": 3.41,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "9dd14c68": {
+  "qui": "pistache",
+  "texte": "Quelle journée ! Il est l’heure de dormir.",
+  "fichier": "9dd14c68.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle journée ! Il est l'heure de dormir !",
+  "duree": 2.83,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "2830fd27": {
+  "qui": "pistache",
+  "texte": "On va dormir à l’auberge, sur la place. Touche la porte !",
+  "fichier": "2830fd27.mp3",
+  "sim": 1.0,
+  "entendu": "On va dormir à l'auberge sur la place.  Touche la porte.",
+  "duree": 2.72,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "22b6132d": {
+  "qui": "pistache",
+  "texte": "L’auberge est au fond de la place, juste à côté du théâtre. Touche sa porte !",
+  "fichier": "22b6132d.mp3",
+  "sim": 1.0,
+  "entendu": "l'auberge est au fond de la place, juste à côté du théâtre, touche sa porte.",
+  "duree": 4.14,
+  "exag": 0.42,
+  "cfg": 0.5,
+  "emotion": null
+ },
+ "55fa6c2f": {
+  "qui": "pistache",
+  "texte": "Cherche le mot AUBERGE, écrit au-dessus de la porte.",
+  "fichier": "55fa6c2f.mp3",
+  "sim": 0.73,
+  "entendu": "Cherche le mot au berge et crie au-dessus de la porte.",
+  "duree": 2.8,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "3aa9e47b": {
+  "qui": "pistache",
+  "texte": "Il est tard. On ira demain ! Ce soir, on dort à l’auberge.",
+  "fichier": "3aa9e47b.mp3",
+  "sim": 1.0,
+  "entendu": "Il est tard. On ira demain. Ce soir, on dort à l'auberge.",
+  "duree": 3.68,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "dfda81e8": {
+  "qui": "pistache",
+  "texte": "Merci ! Je dors déjà debout…",
+  "fichier": "dfda81e8.mp3",
+  "sim": 1.0,
+  "entendu": "Merci. Je dors déjà debout.",
+  "duree": 1.75,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": null
  }
 }
