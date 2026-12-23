@@ -3539,9 +3539,13 @@ const TOURNEE_FAITE: (string | [moment: string, issue?: string])[] = [
   'village.place', 'port.quai', ['lettre-des-caisses', 'trouvee'],
   'village.place', 'village.poste', ['remettre.l7', 'donnee'],
 ]
+function mener(ctx: Seance['ctx'], coups: typeof TOURNEE_FAITE): Etat {
+  return coups.reduce((e, x) => play(H, e, ctx, typeof x === 'string' ? { type: 'aller', vers: x } : { type: 'jouer', moment: x[0], branches: x[1] ? [x[1]] : [] }), start(H, newGame(H, ctx.compagnon, 7), ctx))
+}
+/** `#livrer` : dans la rue de Mirabou, les trois lettres triées chez Barnabé en main, aucune livrée (un essai : rien n'est gardé). */
+const A_LIVRER: typeof TOURNEE_FAITE = [...TOURNEE_FAITE.slice(0, TOURNEE_FAITE.findIndex((x) => x[0] === 'fin-du-tri') + 1), 'village.place', 'village.rue-de-mirabou']
 function tourneeFaite(ctx: Seance['ctx'], finie: boolean): Etat {
-  let e = start(H, newGame(H, ctx.compagnon, 7), ctx)
-  for (const x of TOURNEE_FAITE) e = play(H, e, ctx, typeof x === 'string' ? { type: 'aller', vers: x } : { type: 'jouer', moment: x[0], branches: x[1] ? [x[1]] : [] })
+  let e = mener(ctx, TOURNEE_FAITE)
   const commence = (m: string) => begin(H, e, ctx, listActions(H, e, ctx).find((a) => a.type === 'jouer' && a.moment === m)!)
   e = commence('tournee-finie')
   if (!finie) return e
@@ -3566,7 +3570,7 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   const annexe = !choix && (params.has('annexe') || APRES)
   // `#horloge` : à la poste, devant l'horloge à oiseau, avant la tournée.
   const direct = !choix && !annexe && !reprise && params.has('horloge')
-  seance = COURRIER ? s0 : choix || annexe ? { ...s0, etat: tourneeFaite(s0.ctx, choix) } : lieu || direct ? jumpTo(stock, s0, 7, lieu ?? 'village.poste') : jumpToMoment(stock, s0, 7, 'fin-du-tri', 200000)
+  seance = COURRIER ? s0 : params.has('livrer') ? { ...s0, etat: mener(s0.ctx, A_LIVRER) } : choix || annexe ? { ...s0, etat: tourneeFaite(s0.ctx, choix) } : lieu || direct ? jumpTo(stock, s0, 7, lieu ?? 'village.poste') : jumpToMoment(stock, s0, 7, 'fin-du-tri', 200000)
   if (COURRIER) {
     const graine = 7
     seance = { ...s0, ctx: { ...s0.ctx, arrivages: MOTS_CHOISIS ?? courrierPour(sauvegardeDuJeu(), graine) }, etat: newGame(H, s0.ctx.compagnon, graine) }

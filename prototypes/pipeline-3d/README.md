@@ -3778,6 +3778,8 @@ Critique du jeu : les grottes, le bateau des loutres et les deux lettres de la r
   y sont signalées à tort : regarder l'image. Un CHEMIN hors du cadre garde son rond au bord de l'écran (navigation.ts).
 - Trouvé ainsi : deux des cinq boîtes de la rue étaient hors du plan large, sans flèche tant qu'aucune lettre n'était
   choisie ; et, une lettre en main, rien ne ramenait au plan large, d'où l'on repart vers la place (« ◀ Voir toute la rue »).
+- Essayer la livraison tout de suite : `jouer.html#tableau=tournee&seulement&livrer` (rue de Mirabou, les trois lettres de
+  Barnabé en main ; rien n'est gardé, ni la partie ni le registre des jeux). Robot : `node outils/jouer-livrer.cjs`.
 - Robot : `node outils/jouer-camera-fixe.cjs [--doigt]` (tirée, elle ne bouge pas ; libre, elle bouge).
 
 ### L'ambiance sonore et la musique (22/12, Jérémie : « des scènes avec des grands silences »)

@@ -190,8 +190,9 @@ function verifier(n: number): number {
 function stockDuNavigateur(): Stock | null {
   try { return typeof localStorage === 'undefined' ? null : localStorage } catch { return null }
 }
-export const annexes = new Annexes(stockDuNavigateur())
 const adresse = typeof location === 'undefined' ? new URLSearchParams() : new URLSearchParams(location.hash.slice(1))
+/** `#livrer` est un essai (src/tournee.ts) : son registre vit le temps de la page, celui de l'enfant ne bouge pas. */
+export const annexes = new Annexes(adresse.has('livrer') ? null : stockDuNavigateur())
 /** Aucun habitant ne propose un jeu de lui-même (les robots qui jouent l'histoire) ; on peut toujours aller le voir. */
 export const SANS_ANNEXES = adresse.has('sans-annexes')
 /** Entre deux jeux proposés, l'histoire respire (secondes) ; `#repit=0` : un robot qui veut les voir tous à la suite. */
