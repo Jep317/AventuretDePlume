@@ -1779,6 +1779,9 @@ le plan), tous deux partis du moteur M. Ce que la réunion a appris :
 - *Ce que les robots ont trouvé* : deux choses que ni J1 ni J2 ne pouvaient voir seuls. Firmin restait au bout de sa
   poutre après l'arrivée (J1) et le tas de poutres le cachait dans la vue du carrefour (où J2 le fait toucher) : il
   revient nager à sa place quand la lucarne s'ouvre. La trappe du grenier tombait sous le bord bas de l'écran : avancée.
+- *La lucarne vue de dehors* (Jérémie, 23/12 : « montre les tuiles par la fenêtre ») : une lucarne CREUSE posée sur un toit
+  plein est traversée par lui (le pan, et le bloc du comble dessous). `facade(…, trou_toit=(x0, x1, z0, z1))`
+  (`toit_deux_pans(…, trou=…)`, `_toits.py`) ouvre les deux ; à donner à toute lucarne dont on voit le dedans.
 - *La lucarne du grenier vue de dedans* (retour de Jérémie : découpe bizarre, trous) : les joues étaient des boîtes
   droites qui entraient dans la pièce sous le pan du toit. Une joue de lucarne, de dedans, est un TRIANGLE (pan, fenêtre,
   plafond) : on la fait d'une boîte posée à plat contre le pan, côté dehors, penchée comme lui (ce qui dépasse est caché

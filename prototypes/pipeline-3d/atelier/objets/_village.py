@@ -130,7 +130,7 @@ def planches(bois, joint, axe=0, pas=0.09, part=0.1):
 def facade(o, n, x0, *, lx, lz=0.7, h, mur, toit='#C0533A', toit2='#943C2A', porte='#3E7DB8', cadre='#F4F0E6',
            volet='#5E8F45', vitre='#7FA9C6', pierre='#B5AC9C', joint='#8F887B', porte_x=0.0, fenetres=(),
            vitrine=None, store=None, cheminee=True, fleurs=('#E0414B', '#F4C542'), balcon=False, lucarne=False,
-           enseigne=None, z0=0.0, lacet=0.0, socle=0.32, porte_double=False, volet_mobile=None):
+           enseigne=None, z0=0.0, lacet=0.0, socle=0.32, porte_double=False, volet_mobile=None, trou_toit=None):
     """Une façade de maison vue de près, au pied (x0, z0) du milieu du mur de devant, tournée de `lacet`.
 
     `lx` : demi-largeur ; `lz` : profondeur (le mur part vers -z) ; `h` : hauteur des murs ;
@@ -142,6 +142,7 @@ def facade(o, n, x0, *, lx, lz=0.7, h, mur, toit='#C0533A', toit2='#943C2A', por
     pictogramme, couleur du fond, couleur du dessin) d'une enseigne pendue à une potence.
     `volet_mobile` : (k, j) le volet j (0 : gauche, 1 : droite) de la fenêtre k est laissé de côté (un objet à part, que
     le jeu fait bouger : la farce du volet de l'auberge) ; sa charnière est rendue dans info['volet'].
+    `trou_toit` : (x0, x1, z0, z1) une ouverture dans le pan de devant (repère de la façade), pour une lucarne creuse.
     Rend les points utiles (repère de l'objet) : la porte, le seuil, les fenêtres, l'enseigne."""
     c, s = np.cos(lacet), np.sin(lacet)
     Ry_ = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
@@ -167,7 +168,8 @@ def facade(o, n, x0, *, lx, lz=0.7, h, mur, toit='#C0533A', toit2='#943C2A', por
     def toit_(Q):
         return tt(Q - np.array([0, h, -lz]))
     lisse = enduit(K['mur'], K['pierre'], K['joint'], lx, socle=0.0, chaine=False)
-    toit_deux_pans(o, n, P_(0, h, -lz), lx, lz, d, R=Ry_, tuile=local(toit_), dessous=K['toit2'], pignon=local(lisse))
+    toit_deux_pans(o, n, P_(0, h, -lz), lx, lz, d, R=Ry_, tuile=local(toit_), dessous=K['toit2'], pignon=local(lisse),
+                   trou=None if trou_toit is None else (trou_toit[0], trou_toit[1], trou_toit[2] + lz, trou_toit[3] + lz))
     # La génoise : une corniche sous le bord du toit.
     o.forme(Bo(f'corniche{n}', None, P_(0, h - 0.03, 0.04), V(lx + 0.06, 0.04, 0.05), R=Ry_, couleur=K['cadre']))
     if cheminee:
