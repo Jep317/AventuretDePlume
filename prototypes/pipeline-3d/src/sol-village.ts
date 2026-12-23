@@ -71,16 +71,7 @@ function rue(): Object3D {
   return garnir(touf, [...T(long(14, -8.0, -2.24, 10.0, -2.24, 0.04, 94), (i) => 0.5 + (i % 3) * 0.1), ...T(long(7, -8.0, 2.36, 3.4, 2.36, 0.04, 95), (i) => 0.5 + (i % 3) * 0.1)])
 }
 
-/** La rue de la boulangerie : un peu d'herbe au pied des façades (z = 0) et autour du muret du bout. */
-function boulangerie(): Object3D {
-  return garnir(
-    [...T(long(80, -8, 0.04, 8, 0.04, 0.04, 101), (i) => 0.4 + (i % 3) * 0.1), ...T(semer(50, -7.8, -4.6, 2.0, 3.0, (x, z) => Math.abs(z - 2.2) > 0.15, 102), (i) => 0.6 + (i % 4) * 0.12)],
-    T(semer(10, -7.8, -4.6, 2.0, 3.0, (x, z) => Math.abs(z - 2.2) > 0.15, 103), (i) => 0.7 + (i % 3) * 0.12),
-    T(semer(3, -7.8, -4.6, 2.4, 3.0, () => true, 104), (i) => 0.25 + (i % 3) * 0.08),
-  )
-}
-
 /** Les détails du sol d'un lieu du village (null : rien à ajouter). */
 export function detailsDuSol(lieu: string): Object3D | null {
-  return lieu === 'place' ? place() : lieu === 'rue' ? rue() : lieu === 'boulangerie' ? boulangerie() : null
+  return lieu === 'place' ? place() : lieu === 'rue' ? rue() : null
 }

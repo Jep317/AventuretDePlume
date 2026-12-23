@@ -16,6 +16,7 @@ export const DROLES: Record<string, Replique[]> = {
   ],
   capitaine: [d('capitaine', 'Il y a si longtemps… quand j’étais jeune… J’avais déjà cette casquette.', 'tendresse', 1, 'se perd dans ses souvenirs')],
   rosalie: [d('rosalie', 'Je goûte, c’est pour vérifier. Encore une, pour bien vérifier.', 'malice', 1)],
+  suzette: [d('suzette', 'Ma cuillère ! Qui a pris ma cuillère ?', 'surprise', 2, 'elle est dans son chignon'), d('suzette', 'Comment va mon grognon préféré ? Fais-lui un bisou sur le nez de ma part !', 'malice', 2, 'taquine, tendre')],
   augustin: [d('augustin', 'Un, deux, trois, quatre… Lino ! Où est Lino ?', 'inquietude', 2, 'compte ses enfants sur ses doigts')],
   lino: [d('lino', 'Ce n’est pas moi. C’est la confiture.', 'malice', 2, 'les doigts collants')],
   firmin: [d('firmin', 'Ce barrage, je le fais tout seul en une heure ! … Copeau ? Brindille ? Vous venez ?', 'fierte', 3, 'se vante, puis appelle son équipe')],
@@ -34,8 +35,17 @@ export const PRESENTATIONS: Record<string, Replique[]> = {
   lucien: [d('lucien', 'Hmm… Bonjour. Moi, c’est Lucien.', 'calme', 1, 'bâille, ensommeillé')],
   hector: [d('hector', 'Bonjour. Je m’appelle Hector.', 'calme', 1, 'digne')],
   rosalie: [d('rosalie', 'Bonjour ! Moi, c’est Rosalie, la boulangère.', 'joie', 2, 'chaleureuse')],
+  suzette: [d('suzette', 'Bonjour ! Moi, c’est Suzette. L’auberge, c’est chez moi.', 'joie', 2, 'accueillante')],
   capitaine: [d('capitaine', 'Bonjour… Je suis le Capitaine Écaille.', 'tendresse', 1, 'lent')],
   barnabe: [d('barnabe', 'Hmpf. Moi, c’est Barnabé.', 'colere', 1, 'bougon, sans méchanceté')],
+}
+
+/** Dites d'abord, une fois chacune, quand la page dit que c'est arrivé : Barnabé, quand l'enfant a écrit l'ardoise de sa femme. */
+export const SUITES: Record<string, { si: 'ardoise'; r: Replique }[]> = {
+  barnabe: [
+    { si: 'ardoise', r: d('barnabe', 'Hmpf. L’ardoise de Suzette, c’est toi ? … Pas mal.', 'tendresse', 1, 'bougon, un compliment caché') },
+    { si: 'ardoise', r: d('barnabe', 'Dis à Suzette que je vais très bien. … Et que sa soupe me manque.', 'gene', 2, 'ému, regarde ailleurs') },
+  ],
 }
 
 /** Juste après avoir piqué du nez (le gag « pique-du-nez », src/gags.ts), on le touche : il se défend. */

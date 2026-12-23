@@ -1,0 +1,122 @@
+{
+ "nom": "Suzette prend la pomme sur la table, la regarde, la repose",
+ "images": 696,
+ "points": 26059,
+ "traversees": 0,
+ "endroits": [],
+ "pliures": [
+  {
+   "quoi": "pliure (upperArmR) × foreArmR.avantbrasR",
+   "max": 0.04426204800959217,
+   "duree": 2.3166666666666664,
+   "quand": 9.883333333333333
+  },
+  {
+   "quoi": "pliure (foreArmR) × upperArmR.brasR",
+   "max": 0.033495324265291074,
+   "duree": 1.3833333333333333,
+   "quand": 9.883333333333333
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.paumeR",
+   "max": 0.017534019167005782,
+   "duree": 6.833333333333334,
+   "quand": 9.6
+  },
+  {
+   "quoi": "pliure (head) × chest.buste",
+   "max": 0.015782774514777068,
+   "duree": 8.733333333333333,
+   "quand": 6.033333333333333
+  },
+  {
+   "quoi": "pliure (handR) × foreArmR.avantbrasR",
+   "max": 0.01034117724690519,
+   "duree": 4.716666666666667,
+   "quand": 9.666666666666666
+  },
+  {
+   "quoi": "pliure (chest) × upperArmR.brasR",
+   "max": 0.009871188409096461,
+   "duree": 4.4,
+   "quand": 4.6
+  },
+  {
+   "quoi": "pliure (upperArmR) × chest.buste",
+   "max": 0.00858089875501047,
+   "duree": 2.866666666666667,
+   "quand": 1.55
+  },
+  {
+   "quoi": "pliure (chest) × head.tete",
+   "max": 0.007419084376967541,
+   "duree": 8.416666666666666,
+   "quand": 1.3
+  },
+  {
+   "quoi": "pliure (hips) × chest.buste",
+   "max": 0.007065639657571275,
+   "duree": 8.816666666666666,
+   "quand": 9.283333333333333
+  },
+  {
+   "quoi": "pliure (upperArmL) × chest.buste",
+   "max": 0.003013555441015906,
+   "duree": 0.08333333333333333,
+   "quand": 1.9166666666666667
+  }
+ ],
+ "prise": 0.000008711907245023853,
+ "glisse": 3.08843427000211e-7,
+ "horsPortee": 0,
+ "poignet": 0.7762835357837378,
+ "choix": {
+  "plan": {
+   "elev": 1.15,
+   "azim": 0,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "penche": 0.2,
+  "fermeture": {
+   "doigts": [
+    0.8600000000000005,
+    0.7100000000000004,
+    0.8600000000000005
+   ],
+   "pouce": 1.0000000000000007
+  },
+  "ecartPaume": 0.069,
+  "portee": 0.9283101034753196
+ },
+ "recherche": {
+  "plan": {
+   "elev": 1.15,
+   "azim": 0,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "trouve": true,
+  "essayes": 2,
+  "tours": 0,
+  "secondes": 12.8,
+  "reste": []
+ },
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.017586377787410436,
+ "secondes": 24.3,
+ "propre": true
+}
