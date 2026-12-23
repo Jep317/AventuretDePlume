@@ -95,6 +95,17 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   }
 
   await p.goto(url)
+  // Une lettre ramassée ne se voit plus nulle part, à aucune image (Jérémie, 23/12) : suivi pendant toute la partie.
+  await p.evaluate(() => {
+    const DE = { 'lettre.l5': 'lettre-du-tilleul', 'lettre.l7': 'lettre-des-caisses', 'lettre.l8': 'lettre-du-filet', lettre: 'lettre-de-la-fenetre' }
+    window.__revues = []; window.__vues = []
+    const f = () => {
+      const e = window.tournee?.etat()
+      if (e && e.noir < 0.95) for (const l of e.lettresVues) { if (!window.__vues.includes(l)) window.__vues.push(l); if (e.sacoche.includes(l === 'lettre' ? 'lettre-recette' : l) && e.pret) window.__revues.push(`${l} (${e.lieu})`) ; else if (e.joues.includes(DE[l]) && e.pret) window.__revues.push(`${l} (${e.lieu})`) }
+      setTimeout(f, 100)
+    }
+    f()
+  })
   // T1 : la fin du tri, le mot de Margot à lire.
   await p.waitForFunction(() => window.tournee && window.tournee.etat().lecture, null, { timeout: 240000 })
   let e = await etat()
@@ -198,7 +209,15 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   e = await toucher('jouer:lettre-des-caisses', 't5-caisses')
   verif(e.sacoche.includes('lettre.l7'), 'T5 : pas de lettre entre les caisses')
   await toucher('port.bout-du-quai')
-  e = await toucher('jouer:lettre-du-filet', 't5-filet')
+  // La vieille machine de Boulon cache un coin du filet : le doigt posé là prend quand même la lettre (Jérémie, 23/12).
+  await pret()
+  await p.waitForTimeout(1500)
+  await capture('t5-filet')
+  const coin = await p.evaluate(() => { const m = window.tournee.ou('annexe:machine'), f = window.tournee.ou('jouer:lettre-du-filet'); return m && f && { x: m.x + (f.x - m.x) * 0.25, y: m.y + (f.y - m.y) * 0.25 } })
+  verif(coin, 'T5 : la machine ou le filet ne sont pas dans l’écran')
+  await p.mouse.click(coin.x, coin.y)
+  await p.waitForFunction(() => !window.tournee.etat().pret, null, { timeout: 5000 })
+  e = await pret()
   verif(e.sacoche.includes('lettre.l8'), 'T5 : pas de lettre dans le filet')
   e = await toucher('jouer:remettre.l8', 't5-capitaine')
   verif(e.sacoche.includes('corde'), 'T5 : pas de corde')
@@ -234,6 +253,10 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   const j = (await etat()).journal.join('\n')
   for (const x of ['Je range les lettres dans ma sacoche', 'Quelque chose bouge, là-haut', 'Une lettre est tombée par ici', 'Cinq lettres remises', 'je vois des boîtes aux lettres', 'quelque chose dans l’arbre', 'sur le rebord de la fenêtre de la boulangerie', 'Quand tu as fini, va voir Barnabé', 'J’ai une lettre pour quelqu’un, ici'])
     verif(j.includes(x), `indice jamais dit : « ${x} »`)
+  const suiviLettres = await p.evaluate(() => ({ revues: [...new Set(window.__revues)], vues: window.__vues }))
+  verif(suiviLettres.vues.length === 4, `lettres du décor vues avant d’être prises : ${suiviLettres.vues}`)
+  verif(!suiviLettres.revues.length, `lettres ramassées encore visibles : ${suiviLettres.revues}`)
+  console.log('lettres ramassées : plus jamais visibles : OK')
   console.log('indices oraux dits : OK')
   console.log(`OK, ${n} captures dans ${dossier}`)
   await b.close()

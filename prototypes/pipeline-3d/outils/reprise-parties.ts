@@ -47,6 +47,28 @@ garder('tri-2-lettres', 'tri.html', e, { lettres: 2, sacochePortee: true, pret: 
 // La tournée : dans la rue, une lettre livrée ; puis le matin, avant de partir au moulin.
 e = mener(H1, neuve, (x) => x.lieu === 'village.rue-de-mirabou' && x.journal.some((j) => j.evenements.some((v) => v.id === 'lettre.livree')))
 garder('tournee-rue', 'tournee.html', e, { lieu: 'village.rue-de-mirabou', livrees: e.journal.flatMap((j) => j.evenements).filter((v) => v.id === 'lettre.livree').length, pret: true }, { dits: ['V3', 'V5'] })
+// Toutes les lettres ramassées : aucune ne se revoit, d'où qu'on reprenne (Jérémie, 23/12).
+const LETTRES_A_TROUVER: [string, string, ...string[]][] = [
+  ['lettre-sous-le-banc', 'dessous', 'village.place'], ['lettre-du-tilleul', 'trouvee', 'village.rue-de-mirabou'], ['lettre-de-la-fenetre', 'trouvee', 'village.place', 'village.boulangerie'],
+  ['lettre-des-caisses', 'trouvee', 'village.place', 'port.quai'], ['lettre-du-filet', 'trouvee', 'port.bout-du-quai'],
+]
+const ramasser = (sauf?: string) => {
+  let x = mener(H1, neuve, (y) => !!y.joues['fin-du-tri'] && y.lieu === 'village.poste')
+  for (const [m, issue, ...lieux] of LETTRES_A_TROUVER) { for (const l of lieux) if (x.lieu !== l) x = aller(H1, x, l); if (m !== sauf && !x.joues[m]) x = faire(H1, x, m, issue) }
+  return x
+}
+e = ramasser()
+for (const lieux of [[], ['port.quai'], ['village.place'], ['village.boulangerie'], ['village.place', 'village.rue-de-mirabou']]) {
+  e = aller(H1, e, ...lieux)
+  garder(`tournee-lettres-${e.lieu.split('.')[1]}`, 'tournee.html', e, { lieu: e.lieu, lettresVues: [], pret: true })
+}
+// Une seule qui manque : elle seule se voit (celle de la fenêtre faisait revenir celles du tilleul et du filet, ou les cachait).
+e = ramasser('lettre-de-la-fenetre')
+garder('tournee-lettres-sauf-fenetre-quai', 'tournee.html', e, { lieu: e.lieu, lettresVues: [], pret: true })
+e = aller(H1, e, 'port.quai', 'village.place', 'village.rue-de-mirabou')
+garder('tournee-lettres-sauf-fenetre-rue', 'tournee.html', e, { lieu: e.lieu, lettresVues: ['lettre'], pret: true })
+e = ramasser('lettre-du-filet')
+garder('tournee-lettres-sauf-filet', 'tournee.html', e, { lieu: e.lieu, lettresVues: ['lettre.l8'], pret: true })
 e = mener(H1, neuve, (x) => x.faits.prologue === 'fini', 3)
 if (e.lieu !== 'village.place') e = play(H1, e, c, { type: 'aller', vers: 'village.place' })
 while (e.moment !== 'matin') e = play(H1, e, c, { type: 'dormir' })
