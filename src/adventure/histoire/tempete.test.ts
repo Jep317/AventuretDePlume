@@ -6,7 +6,7 @@ import { search } from '../noyau/explorer'
 import type { Action, Contexte, Etat } from '../noyau/types'
 import { CHANTIER_A_TROIS } from './chantier'
 import { AVENTURE as h } from './index'
-import { SUITES, TEMPETE } from './tempete'
+import { lieuDeLaNouvelle, SUITES, TEMPETE } from './tempete'
 
 /**
  * La nuit de tempête (lot TM, 21/12) : l'alerte ramène Plume à la poste ; les portraits sur le plan ; trois veilles ;
@@ -209,22 +209,36 @@ describe('la règle : trois lieux qu’on peut tous sauver, et là-haut un seul'
     expect(resultats(avec(NUITS.partagee, { ...riviere, 'tempete.place.hector': 'riviere' })).riviere).toBe('protege')
   })
 
-  it('les nouvelles de Margot : la dispute d’abord, puis le pire ; une autre phrase là où Plume est déjà venue', () => {
-    // Personne n'est posé : la rivière d'abord.
-    expect(nouvelle(NUIT_A)).toBe('riviere.1')
-    // Les deux voisins ensemble à la rivière, sans Plume : la dispute.
-    expect(nouvelle(avec(NUIT_A, BIEN_PLACES))).toBe('dispute')
-    // Plume y est allée : la rivière tient ; le port ensuite, puis la boulangerie ; enfin tout tient.
-    const r = avec(NUIT_A, { ...BIEN_PLACES, 'tempete.plume-a-aide.riviere': true })
-    expect(nouvelle(r)).toBe('port.1')
-    expect(nouvelle(avec(r, { 'tempete.plume-a-aide.port': true }))).toBe('boulangerie.1')
-    expect(nouvelle(avec(r, { 'tempete.plume-a-aide.port': true, 'tempete.plume-a-aide.boulangerie': true }))).toBe('tout-tient')
-    // Plume est venue au port, mais personne n'y sait faire les nœuds : ça va encore mal.
-    expect(nouvelle(avec(NUITS.partagee, { ...BIEN_PLACES, 'tempete.place.capitaine': 'riviere', 'tempete.plume-a-aide.riviere': true, 'tempete.plume-a-aide.port': true }))).toBe('port.2')
-    // Une seule nouvelle est montrée à la fois, celle de la vue.
+  it('les messages de Margot : là où il manque Plume, ou l’équipe d’abord ; jamais deux fois le même lieu', () => {
+    const allee = (...ps: string[]) => Object.fromEntries(ps.map((p) => [`tempete.plume-a-aide.${p}`, true]))
+    const suite = (faits: Etat['faits']) => [0, 1, 2].reduce<string[]>((l) => [...l, String(nouvelle(avec(NUIT_A, { ...faits, ...allee(...l) })))], [])
+    // Bien placés (les deux voisins fâchés ensemble à la rivière) ou personne : les trois lieux, chacun une fois.
+    expect(suite(BIEN_PLACES)).toEqual(['riviere', 'port', 'boulangerie'])
+    expect(suite({})).toEqual(['riviere', 'port', 'boulangerie'])
+    expect(nouvelle(avec(NUIT_A, { ...BIEN_PLACES, ...allee('riviere', 'port', 'boulangerie') }))).toBe('tout-tient')
+    // Une équipe qui ne convient pas : ce lieu passe d'abord, il reste une veille pour en changer.
+    expect(suite({ ...BIEN_PLACES, 'tempete.place.berenice': 'port' })[0]).toBe('boulangerie')
+    expect(suite({ ...BIEN_PLACES, 'tempete.place.capitaine': 'boulangerie', 'tempete.place.hector': 'port' })[0]).toBe('port')
+    // Un seul message est montré à la fois, celui de la vue ; il dit où aller.
     const w = jouer(avec(NUIT_A, BIEN_PLACES), 'partir-en-veille')
-    expect(w.textes['nouvelle.dispute']).toBeDefined()
-    expect(Object.keys(w.textes).filter((t) => t.startsWith('nouvelle.'))).toEqual(['nouvelle.dispute'])
+    expect(Object.keys(w.textes).filter((t) => t.startsWith('nouvelle.'))).toEqual(['nouvelle.riviere'])
+    expect(['riviere', 'port', 'boulangerie', 'tout-tient'].map(lieuDeLaNouvelle)).toEqual(['riviere', 'port', 'boulangerie', null])
+  })
+
+  it('changer l’équipe : proposé seulement là où Plume est allée sans que cela suffise ; un mauvais départ se rattrape', () => {
+    let e = NUIT_A
+    for (const [a, p] of [['capitaine', 'boulangerie'], ['hector', 'port'], ['berenice', 'boulangerie'], ['augustin', 'riviere'], ['firmin', 'riviere']]) e = placer(e, a, p)
+    expect(propose(e, 'changer-l-equipe')).toBe(false)
+    e = veille(e, 'port')
+    expect(viewValue(h, e, ctx, 'tempete.manque')).toBe('port')
+    e = geste(jouer(e, 'changer-l-equipe'), 'changer')
+    e = placer(placer(e, 'capitaine', 'port'), 'hector', 'boulangerie')
+    expect(propose(e, 'changer-l-equipe')).toBe(false)
+    e = veille(veille(e, 'riviere'), 'boulangerie')
+    expect(bilans(e)).toMatchObject({ port: 'protege', boulangerie: 'protege', riviere: 'protege' })
+    // Bien placés dès le départ : jamais proposé.
+    let b = avec(NUIT_A, BIEN_PLACES)
+    for (const p of ['riviere', 'port']) { b = veille(b, p); expect(propose(b, 'changer-l-equipe'), p).toBe(false) }
   })
 
   it('sur place : chacun à sa place dit sa réplique ; ailleurs, une seule réplique pour tous ; seule, Plume le dit', () => {
@@ -252,7 +266,7 @@ describe('la règle : trois lieux qu’on peut tous sauver, et là-haut un seul'
 
   it('les textes à lire ne sont jamais dits : appels, mots des aides, nouvelles, nœud, gazette', () => {
     const ids = h.defis.map((d) => d.id)
-    for (const id of ['appel.port', 'appel.boulangerie', 'appel.riviere', 'mot.capitaine', 'mot.berenice', 'noeud-d-ondine', 'nouvelle.dispute', 'nouvelle.tout-tient', 'gazette-2']) expect(ids, id).toContain(id)
+    for (const id of ['appel.port', 'appel.boulangerie', 'appel.riviere', 'mot.capitaine', 'mot.berenice', 'noeud-d-ondine', 'nouvelle.riviere', 'nouvelle.tout-tient', 'gazette-2']) expect(ids, id).toContain(id)
     // Les appels sont montrés dès le quartier général ; le mot d'un aide, quand on prend son portrait.
     expect(Object.keys(NUIT_A.textes)).toEqual(expect.arrayContaining(['appel.port', 'appel.boulangerie', 'appel.riviere']))
     expect(jouer(NUIT_A, 'placer.firmin').textes['mot.firmin']).toBeDefined()

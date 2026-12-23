@@ -5,7 +5,7 @@
 //   - la boulangerie de nuit (boulangerie-nuit.html, lot TB) : maintenir un volet contre le vent ;
 //   - le barrage et la hutte de nuit (tempete-barrage.html, lot TH) : tenir la lanterne levée pendant qu'on tire la branche.
 // Déroulé (moteur) : retour à la poste → quartier général (on pose les portraits, librement) → la porte : Margot apporte
-// une nouvelle à LIRE, Plume choisit où aller (trois boutons, les étiquettes des fiches) → la veille dans ce lieu → retour ;
+// un message à LIRE et repart ; Plume va où il le dit (trois boutons ; un autre lieu : on relit) → la veille dans ce lieu → retour ;
 // trois fois → la nuit finit → le matin : la gazette de Margot sur la place, puis la remise et le ponton, la boulangerie,
 // la rivière, chacun protégé ou abîmé, avec sa réplique « parce que ».
 // Nuit simplifiée (lot CR3, 22/12, critique du jeu) : cinq aides et trois lieux ; le plan est une grande table à lire
@@ -27,7 +27,8 @@ import { indexOf } from '../../../src/adventure/noyau/etat'
 import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Etat } from '../../../src/adventure/noyau/types'
 import { peutSeDire } from './permis'
-import { TEMPETE } from '../../../src/adventure/histoire/tempete'
+import { TEMPETE, lieuDeLaNouvelle } from '../../../src/adventure/histoire/tempete'
+import { viewValue } from '../../../src/adventure/noyau/etat'
 import { planNuit, portrait, type AideDuPlan } from './plan-nuit'
 import TEXTES from '../scene/qg.textes.json'
 import { auDernierGeste, cheminVers, ctx, filer, H, partieDeNuit, VOIES, type VoieNuit } from './nuit-partie'
@@ -372,6 +373,8 @@ const GUIDE = {
   // Le départ dit où l'on va et pourquoi (Jérémie, 22/12 : « je ne sais pas où je vais ») : Margot apporte la nouvelle, l'enfant la lit et choisit.
   porte: { qui: 'barnabe', texte: 'L’équipe est prête ! À toi de partir, Plume. Margot te dira où on a besoin de toi.' },
   poser: { qui: 'plume', texte: 'Je pose chaque portrait sur un lieu. Puis je pars aider, moi aussi.' },
+  changer: { qui: 'plume', texte: 'Je déplace les portraits. Puis je touche « Partir ».' },
+  relire: { qui: 'plume', texte: 'Je relis le message de Margot… Où est-ce qu’on a besoin de moi ?' },
   vite: { qui: 'barnabe', texte: 'Il faut partir, Plume ! Touche la porte.' },
 }
 let porteDite = false
@@ -404,7 +407,18 @@ async function veille(): Promise<void> {
   const w = waiting(H, etat, ctx)!
   if (w.pas.t !== 'choix') throw new Error('partir-en-veille : un choix était attendu')
   attente = 'choix'
-  const id = await choisir(w.pas.options.map((o) => ({ id: o.id, bouton: o.bouton ?? o.id })))
+  // Le message dit où aller (Jérémie, 23/12) : un autre lieu, rien n'est perdu, le papier reste et Plume le relit.
+  const nouvelle = String(viewValue(H, etat, ctx, 'tempete.nouvelle')), but = lieuDeLaNouvelle(nouvelle)
+  const boutons = w.pas.options.map((o) => ({ id: o.id, bouton: o.bouton ?? o.id }))
+  let id = await avecRelance(choisir(boutons))
+  while (but && id !== but) {
+    noter(`(à relire : ${id})`)
+    voix.couper()
+    montrerEcrit(lire(`nouvelle.${nouvelle}`))
+    const suivant = choisir(boutons)
+    void dire(GUIDE.relire.qui, GUIDE.relire.texte, true)
+    id = await avecRelance(suivant)
+  }
   attente = 'occupe'
   noter(`Plume va : ${id}`)
   etat = step(H, etat, ctx, id)
@@ -432,11 +446,31 @@ async function auPoste(): Promise<void> {
   // … sauf si le mot de l'hirondelle lui est arrivé tout droit : les deux sont déjà prévenus.
   else if (propose('tous-prevenus-la-haut')) { jouer('tous-prevenus-la-haut'); await derouler(); await scene?.regler({ margot: 'part' }) }
   garder(etat)
+  // Entre deux veilles, l'équipe est déjà posée (Jérémie, 23/12) : le message suivant arrive tout de suite. Le plan ne se
+  // rouvre que si l'enfant le veut, quand un lieu où Plume est allée n'a pas assez d'aide.
+  if (etat.faits['tempete.veilles']) {
+    if (!propose('changer-l-equipe') || (await changerLEquipe()) !== 'changer') return veille()
+  }
   attente = 'poste'
   ouvrirPlan()
+  if (etat.faits['tempete.veilles']) void dire(GUIDE.changer.qui, GUIDE.changer.texte, true)
   relancerALaPoste()
   // L'enfant a la main : les farces de la poste s'ouvrent (lot F5) ; elles se ferment dès qu'on part en veille.
   scene?.farces?.(true)
+}
+async function changerLEquipe(): Promise<string> {
+  jouer('changer-l-equipe')
+  await derouler()
+  const w = waiting(H, etat, ctx)!
+  if (w.pas.t !== 'choix') throw new Error('changer-l-equipe : un choix était attendu')
+  attente = 'choix'
+  const id = await avecRelance(choisir(w.pas.options.map((o) => ({ id: o.id, bouton: o.bouton ?? o.id }))))
+  attente = 'occupe'
+  voix.couper()
+  noter(`L'équipe : ${id}`)
+  etat = step(H, etat, ctx, id)
+  await derouler()
+  return id
 }
 async function prevenirLaHaut(): Promise<void> {
   jouer('prevenir-la-haut')
