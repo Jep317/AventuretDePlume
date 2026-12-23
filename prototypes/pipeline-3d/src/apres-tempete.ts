@@ -71,7 +71,7 @@ export function construireATrois(h: Histoire, ctx: Contexte, depart: Etat, jusqu
 export function reconcilier(h: Histoire, ctx: Contexte, depart: Etat, crans?: number): Etat {
   let e = depart
   const jusqua = () => { while (waiting(h, e, ctx) && !['geste', 'choix'].includes(waiting(h, e, ctx)!.pas.t)) e = step(h, e, ctx) }
-  e = begin(h, e, ctx, { type: 'aller', vers: 'riviere.rive-ouest' }); jusqua()
+  if (e.lieu !== 'riviere.rive-ouest') { e = begin(h, e, ctx, { type: 'aller', vers: 'riviere.rive-ouest' }); jusqua() }
   const a = listActions(h, e, ctx).find((x) => x.type === 'jouer' && x.moment === 'proposer-la-passe')
   if (!a) throw new Error('réconcilier : le moteur ne propose pas la passe')
   e = begin(h, e, ctx, a); jusqua()

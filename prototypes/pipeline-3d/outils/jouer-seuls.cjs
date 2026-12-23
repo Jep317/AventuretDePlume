@@ -12,7 +12,7 @@ fs.mkdirSync(dossier, { recursive: true })
 const jeux = JSON.parse(fs.readFileSync(args[0], 'utf8')).jeux.flatMap((g) => g.l).filter((d) => !filtre.length || filtre.some((f) => d.essai.includes(f)))
 /** Tout ce que les pages exposent aux robots, d'où qu'elles soient dans les cadres. */
 const lire = (p) => Promise.all(p.frames().slice(1).map((f) => f.evaluate(() => {
-  for (const k of ['tournee', 'pont', 'tri', 'rive', 'nuit', 'montagne', 'grottes', 'bateau', 'arrivee']) if (window[k]?.etat) { const e = window[k].etat(); return { k, pret: e.pret === true || (typeof e.attente === 'string' && !['occupe', 'depart'].includes(e.attente)) || !!document.querySelector('.annexe, [data-choix]')?.getClientRects().length, lieu: e.lieu ?? e.ici, erreurs: e.erreurs ?? [] } }
+  for (const k of ['tournee', 'pont', 'tri', 'rive', 'nuit', 'montagne', 'grottes', 'bateau', 'arrivee']) if (window[k]?.etat) { const e = window[k].etat(); return { k, pret: e.pret === true || e.lecture === true || (typeof e.attente === 'string' && !['occupe', 'depart'].includes(e.attente)) || !!document.querySelector('.annexe, [data-choix]')?.getClientRects().length, lieu: e.lieu ?? e.ici, erreurs: e.erreurs ?? [] } }
   return null
 }).catch(() => null))).then((l) => l.find(Boolean))
 ;(async () => {
