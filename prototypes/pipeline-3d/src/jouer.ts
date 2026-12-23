@@ -4,6 +4,7 @@
 // Le tableau suivant se charge pendant que l'écran est noir ; il ne part qu'au toucher de l'enfant sur cette page :
 // ce toucher rend la voix permise dans le cadre (même origine) et garde le plein écran.
 // Sans plein écran possible (iPhone), la page s'ajoute à l'écran d'accueil pour être jouée sans barre.
+import './andika'
 import './jouer.css'
 import { attendreLieu, patienter, plusAttendre, selonLeHeros } from './attente'
 import plumeHalte from './attente/halte.webp'
