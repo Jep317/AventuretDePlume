@@ -5229,5 +5229,47 @@
   "exag": 0.59,
   "cfg": 0.45,
   "emotion": null
+ },
+ "6df5050f": {
+  "qui": "ondine",
+  "texte": "Bonjour, Paillette ! Regarde comme il danse sur les vagues !",
+  "fichier": "6df5050f.mp3",
+  "sim": 0.67,
+  "entendu": "Bonjour, paillettes, regarde comme ils dansent sur les vagues.",
+  "duree": 3.36,
+  "exag": 0.9,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "2c3ba65f": {
+  "qui": "paillette",
+  "texte": "Je tourne la grande aiguille pour mettre l’heure de mon petit mot.",
+  "fichier": "2c3ba65f.mp3",
+  "sim": 1.0,
+  "entendu": "Je tourne la grande aiguille pour mettre l'heure de mon petit mot.",
+  "duree": 3.72,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0fae3c78": {
+  "qui": "paillette",
+  "texte": "La corde est bien serrée. Il ne partira pas tout seul !",
+  "fichier": "0fae3c78.mp3",
+  "sim": 1.0,
+  "entendu": "La corde est bien serrée. Il ne partira pas tout seul.",
+  "duree": 3.42,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }
