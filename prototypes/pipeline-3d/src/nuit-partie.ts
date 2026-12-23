@@ -61,6 +61,12 @@ export function partieDeNuit(voie: VoieNuit, mot: MotEnvoye = 'ondine'): Etat {
   return e
 }
 
+/** La partie comme si Plume avait passé la rivière par le bateau des loutres, conduit par `qui` (mêmes faits que le geste
+ *  `larguer-l-amarre` du pont) : au matin, au ponton, les deux loutres en reparlent. */
+export function avecLeBateau(e: Etat, qui: 'ondine' | 'perle'): Etat {
+  return { ...e, faits: { ...e.faits, 'bateau.conductrice': qui, 'bateau.navette': true, [qui === 'ondine' ? 'perle.a-vu-ondine-naviguer' : 'perle.a-conduit-plume']: true } }
+}
+
 /** Le chemin du moteur jusqu'à un lieu (les lieux traversés ne sont pas montrés). */
 export function cheminVers(e: Etat, lieu: string): Action[] {
   if (e.lieu === lieu) return []

@@ -4586,3 +4586,19 @@ son : corrélation mesurée de 0,03 sur 1 135 répliques.
   vitesse vraie malgré le rendu lent d'ici (deux secondes de machine par image : filmer court).
 - *Resté à part* : les mascottes des exercices (`src/trois/acteur.ts`, voix du navigateur), les pages d'essai des visages et
   le chant de Rubis (passage de l’horloge) gardent un rythme inventé.
+
+## La suite du choix de la conductrice (23/12)
+
+Accord de Jérémie : « Ondine conduit » ou « Perle conduit » change quelque chose, sans bon ni mauvais choix.
+
+- *En mer* (`larguer-l-amarre`, pont.ts ; `traversee`, bateau.ts) : Ondine file au large et chantonne, Perle la voit filer du
+  ponton ; Perle va doucement, la côte derrière, et un dauphin saute (`src/dauphin.ts`, fait dans le code, rien à lire).
+- *Au matin, au ponton* (`matin.loutres.*`, tempete.ts) : les deux loutres, maintenant à l'image, en reparlent. Rien si Plume
+  est passée ailleurs que par le bateau. *Au courrier* (tour en bateau, m-7-1) : une phrase de Perle avant de partir.
+- *Transmettre un choix d'un tableau à l'autre* : chaque page fabrique sa partie, un fait du moteur n'y passe donc pas seul.
+  La page finit par `signalerFin({ conduit })`, jouer.ts le garde (et le sauve avec la partie), puis le donne par l'adresse
+  (`&conduit=perle`) ; `avecLeBateau` (nuit-partie.ts) repose les faits.
+- *Se parler pendant qu'une chose avance* : `traversee` ne fait pas attendre ; la suite attend `auBout`. Avant, tout ce qui se
+  disait après la traversée tombait dans le noir du fondu.
+- *Essayer* : `bateau.html#abord` commence à la marée haute ; `nuit.html#matin&conduit=perle`. Robots : `jouer-bateau.cjs
+  --conduit`, `jouer-nuit.cjs --conduit`, `jouer-suite.cjs`.

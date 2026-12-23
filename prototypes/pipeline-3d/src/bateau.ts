@@ -31,7 +31,7 @@ import { Camera } from './camera'
 import { depart as departDonne, ENCHAINE, signalerFin } from './enchaine'
 import { lisse } from './gestes'
 import { Lecture, ecrire, vueDePres, type Style } from './lire'
-import { farcesOuvertes, pourLeRobot } from './farces'
+import { farcesOuvertes, jouerSon, pourLeRobot, type Son } from './farces'
 import { maree, monterPlage, monterPonton } from './littoral-monde'
 import { hauteurPlage } from './littoral-relief'
 import { Navigation, jalonner, lireLieu, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
@@ -45,6 +45,7 @@ import { Voix } from './voix'
 import LIEU_PONTON from '../scene/ponton.lieu.json'
 import LIEU_PLAGE from '../scene/plage.lieu.json'
 import { Passage } from './bateau-papier'
+import { Sauts } from './dauphin'
 import './page.css'
 import './tri.css'
 import './arrivee.css'
@@ -256,7 +257,9 @@ const VUES: Record<string, number[]> = {
   // Le bateau qui part, la marée haute (le large à droite).
   depart: [-0.6, 2.4, 6.2, 4.0, -0.2, 0.4],
   // … puis on se tourne avec lui vers le large : le phare sur son îlot, à droite.
-  large_phare: [-0.6, 2.4, 6.2, 7.3, 1.4, 7.6],
+  large_phare: [6.0, 1.7, 8.3, 13.6, 0.75, 7.9],
+  // Perle, restée au bout du ponton, regarde le bateau filer.
+  perle: [5.3, 1.15, 2.3, 3.45, 0.45, 0.0],
   // La crique (lot RP).
   'c-mer': [1.2, 2.6, 9.5, -0.6, -0.2, -3.2],
   'c-debarcadere': [1.0, 1.15, 2.2, -1.9, -0.05, -0.9],
@@ -341,7 +344,12 @@ async function temps(m: Moment, montre: string): Promise<void> {
     await attendre(1.4)
     tourner(B('ondine'), B('perle').racine.position)
   } else if (montre.startsWith('traversée')) {
-    await traversee(montre.includes('rapide'))
+    traversee(montre.includes('rapide'))
+    await attendre(1.6)
+  } else if (montre.startsWith('du ponton, Perle regarde')) {
+    await perleRegarde()
+  } else if (montre.startsWith('un dauphin saute')) {
+    await unDauphin()
   } else if (montre.startsWith('le bateau accoste')) {
     await accostage()
   } else if (montre.startsWith('de la crique, un sentier monte')) {
@@ -403,6 +411,21 @@ async function auPonton(): Promise<void> {
   noter(`(le temps passe) jour ${etat.jour}, ${etat.moment}`)
   await laMerMonte()
   await derouler()
+}
+/** `#abord` (essai) : tout de suite à la marée haute, l'heure déjà trouvée ; il reste à choisir qui conduit. */
+async function aLaMareeHaute(): Promise<void> {
+  ambiance('port.ponton')
+  etat = play(H, etat, ctx, { type: 'aller', vers: 'port.ponton' })
+  jouer('au-ponton')
+  while (etat.enCours && waiting(H, etat, ctx)!.pas.t !== 'geste') etat = step(H, etat, ctx)
+  etat = step(H, etat, ctx, 'quatre-heures')
+  while (etat.enCours) etat = step(H, etat, ctx)
+  mettreHeure(16)
+  A.regler(16 * 60)
+  plume.racine.position.copy(auSol(0.2, 0.15))
+  plume.racine.visible = true
+  cam.poser(VUES.loutres, true)
+  await fondu(0)
 }
 /** Le temps passe jusqu'à la marée haute : les aiguilles tournent, la mer monte, le bateau se met à flot. */
 async function laMerMonte(): Promise<void> {
@@ -483,31 +506,57 @@ const enMer = new Passage({
   libre: () => auLarge && !voix.parle && noir < 0.1,
   dire: (qui, texte) => dire(qui, texte),
 })
-/** Le bateau quitte le port : il recule du ponton, vire vers le large et s'éloigne ; Ondine vite, Perle doucement. */
-async function traversee(vite: boolean): Promise<void> {
+const bruit = (s: Son) => { if (!params.has('muet')) jouerSon(s) }
+/** Le bateau quitte le port : il recule du ponton, vire vers le large et s'éloigne ; Ondine vite, Perle doucement, plus près
+ *  de la côte. On se parle pendant qu'il avance : `accostage` attend qu'il soit au bout (`auBout`). */
+let auBout: Promise<void> = Promise.resolve()
+function traversee(vite: boolean): void {
   const autre = barre?.b.racine === B('ondine').racine ? 'perle' : 'ondine'
   void gens.get(autre)!.vie.jouer('saluer')
   const p0 = bateau.position.clone(), l0 = bateau.racine.rotation.y
-  const d = vite ? 7 : 10
+  const d = vite ? 14 : 16, loin = vite ? 24 : 9
   void voir('depart', 1.2)
   auPort.retirer()
   auLarge = true
   let tourne = false
-  await pendant(d / VITE, (u) => {
+  auBout = pendant(d / VITE, (u) => {
     const k = lisse(u)
-    if (u > 0.45 && !tourne) { tourne = true; void voir('large_phare', d * 0.35) }
+    if (vite && u > 0.36 && !tourne) { tourne = true; void voir('large_phare', d * 0.2) }
     // s'écarte du ponton (z +), puis file vers le large (x +), en virant
-    bateau.position.set(p0.x + 14 * k * k, p0.y, p0.z + 2.2 * Math.sin(Math.min(1, u * 2) * Math.PI / 2) + 1.5 * k)
+    bateau.position.set(p0.x + loin * (vite ? k * k : k), p0.y, p0.z + 2.2 * Math.sin(Math.min(1, u * 2) * Math.PI / 2) + 1.5 * k)
     bateau.racine.rotation.y = l0 - 0.35 * Math.sin(Math.min(1, u * 1.5) * Math.PI / 2)
     roulis = vite ? 0.06 : 0.02
   })
-  await fondu(1)
-  roulis = 0
+}
+/** Ondine conduit : du bout du ponton, Perle la voit filer. */
+async function perleRegarde(): Promise<void> {
+  tourner(B('perle'), bateau.position)
+  humeurs.set('perle', { content: 1 })
+  void voir('perle', 1.0)
+  await attendre(1.0)
+}
+/** Perle conduit : sans bruit, un dauphin vient sauter à côté du bateau, trois fois ; la côte derrière. */
+let sauts: Sauts | null = null
+async function unDauphin(): Promise<void> {
+  const b = bateau.position
+  void voir([b.x + 3.4, 1.7, b.z + 6.2, b.x + 2.3, 0.1, b.z], 1.6)
+  await attendre(0.8)
+  sauts ??= new Sauts({
+    chemins: [1.4, 3.0, 4.6].map((x, i) => [new Vector3(b.x + x, 0, b.z + 1.5 - 0.1 * i), new Vector3(b.x + x + 1.7, 0, b.z + 1.4 - 0.1 * i)]),
+    niveau: () => ponton.niveau, haut: 1.05, duree: 1.25, pause: 0.7, eclabousse: () => bruit('plouf'),
+  })
+  ponton.groupe.add(sauts.groupe)
+  void sauts.jouer()
+  void gens.get('plume')!.vie.jouer('joie')
+  await attendre(0.9)
 }
 let roulis = 0
 
 // ─── E5 : la crique de la plage est ──────────────────────────────────────────────────────────────────────
 async function accostage(): Promise<void> {
+  await auBout
+  await fondu(1)
+  roulis = 0
   ambiance('foret.plage-est')
   amener(bateau.racine, 'foret.plage-est')
   for (const b of aBord.keys()) amener(b.racine, 'foret.plage-est')
@@ -541,7 +590,8 @@ let dansLaCrique = false
 
 // ─── La partie ──────────────────────────────────────────────────────────────────────────────────────────
 async function partie(): Promise<void> {
-  await auPonton()
+  if (params.has('abord')) await aLaMareeHaute()
+  else await auPonton()
   const conductrice = await quiConduit()
   await embarquer(conductrice)
   await larguer()
@@ -549,7 +599,7 @@ async function partie(): Promise<void> {
 }
 async function finir(): Promise<void> {
   await attendre(0.8)
-  if (ENCHAINE) { await fondu(1); return signalerFin() }
+  if (ENCHAINE) { await fondu(1); return signalerFin({ conduit: String(etat.faits['bateau.conductrice']) }) }
   $('#fin p').textContent = etat.faits['bateau.conductrice'] === 'perle' ? 'Perle a conduit Plume jusqu’à la crique !' : 'Ondine a conduit Plume jusqu’à la crique !'
   $('#fin').hidden = false
 }
@@ -605,7 +655,7 @@ function image(dt: number): void {
   taches = taches.filter((k) => k.t < k.d)
   for (const k of finies) k.tenir()
   // Le lieu (la mer, la marée, ce qui flotte) ; à la crique, le bateau suit la courbe d'accostage du lot RP.
-  if (ici === 'port.ponton') { ponton.image(horloge); auPort.image(dt); if (auLarge) enMer.image(dt) }
+  if (ici === 'port.ponton') { ponton.image(horloge); auPort.image(dt); if (auLarge) enMer.image(dt); sauts?.image(dt) }
   else {
     plage.image(horloge)
     if (dansLaCrique) { bateau.racine.position.copy(bateauCrique.racine.position); bateau.racine.rotation.set(bateauCrique.racine.rotation.x, bateauCrique.racine.rotation.y, bateauCrique.racine.rotation.z) }

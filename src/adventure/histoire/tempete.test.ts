@@ -123,6 +123,18 @@ describe('la nuit de tempête : de l’alerte au matin', () => {
     expect(port.joues['matin.remise.protege']).toBe(1)
   })
 
+  it('au matin, les loutres reparlent de la traversée selon celle qui a conduit ; rien sans le bateau', () => {
+    const matin = (faits: Etat['faits']) => {
+      let e: Etat = { ...NUIT_A, faits: { ...NUIT_A.faits, ...faits } }
+      for (const p of ['port', 'boulangerie', 'riviere']) e = veille(e, p)
+      const { joues } = aller(e, 'village.place', 'port.quai', 'port.ponton')
+      return Object.keys(joues).filter((m) => m.startsWith('matin.loutres'))
+    }
+    expect(matin({ 'perle.a-vu-ondine-naviguer': true })).toEqual(['matin.loutres.ondine'])
+    expect(matin({ 'perle.a-conduit-plume': true })).toEqual(['matin.loutres.perle'])
+    expect(matin({})).toEqual([])
+  })
+
   it('le mot de l’hirondelle arrivé tout droit chez Margot : elle a prévenu l’alpage ET l’observatoire, et le dit au matin', () => {
     let e = laNuit(parLePont, 'margot')
     e = veille(e, 'port')

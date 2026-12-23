@@ -30,7 +30,7 @@ import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { TEMPETE } from '../../../src/adventure/histoire/tempete'
 import { planNuit, portrait, type AideDuPlan } from './plan-nuit'
 import TEXTES from '../scene/qg.textes.json'
-import { auDernierGeste, cheminVers, ctx, filer, H, partieDeNuit, VOIES, type VoieNuit } from './nuit-partie'
+import { avecLeBateau, auDernierGeste, cheminVers, ctx, filer, H, partieDeNuit, VOIES, type VoieNuit } from './nuit-partie'
 import type { Scene } from './pilote'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { Voix } from './voix'
@@ -72,6 +72,9 @@ const ix = indexOf(H)
 /** `#mot=margot` : l'hirondelle a porté le mot tout droit à Margot (la page qui enchaîne le dit, d'après la rive est). */
 const MOT_ENVOYE = params.get('mot') === 'margot' ? 'margot' : 'ondine'
 let etat: Etat = MATIN ? auDernierGeste(VOIE, MOT_ENVOYE) : partieDeNuit(VOIE, MOT_ENVOYE)
+/** `#conduit=ondine|perle` : Plume est passée par le bateau, et c'est elle qui a conduit (la page qui enchaîne le dit). */
+const CONDUIT = (['ondine', 'perle'] as const).find((q) => q === params.get('conduit'))
+if (CONDUIT) etat = avecLeBateau(etat, CONDUIT)
 // Bérénice vient s'abriter : la connaît-on déjà (les grottes) ? Dans le lien depuis le début, la page qui enchaîne le dit
 // (#berenice=1 ; sans rien : jamais vue) ; essayée seule, la page suit la partie qu'elle fabrique (ou #berenice=0|1).
 const DEJA_VUE = params.has('berenice') ? params.get('berenice') === '1' : ENCHAINE ? false : null

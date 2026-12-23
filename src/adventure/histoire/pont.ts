@@ -37,6 +37,9 @@ const ELEMENTS_DU_BARRAGE = Object.keys(PLACES_DU_BARRAGE)
 const apresUneVoie: Condition = { non: { fait: 'riviere.voie', vaut: 'aucune' } }
 export const PONT_TROIS_VOIES = { MORCEAUX, PLACES_DU_BARRAGE }
 
+const ONDINE_CONDUIT: Condition = { fait: 'bateau.conductrice', vaut: 'ondine' }
+const PERLE_CONDUIT: Condition = { fait: 'bateau.conductrice', vaut: 'perle' }
+
 export const MOMENTS_PONT: Moment[] = [
   // ─── Le matin, sur la place : une raison d'aller au moulin (revu le 21/12, validé par Jérémie à 0 h 11) ───
   // Au loin, des cris qu'on ne comprend pas ; Margot les a entendus ; le courrier de Plume est pour l'autre rive.
@@ -656,8 +659,18 @@ export const MOMENTS_PONT: Moment[] = [
           },
         ],
       },
-      { t: 'temps', si: { fait: 'bateau.conductrice', vaut: 'ondine' }, montre: 'traversée rapide et joyeuse' },
-      { t: 'temps', si: { fait: 'bateau.conductrice', vaut: 'perle' }, montre: 'traversée prudente le long de la côte' },
+      // Les deux routes ne montrent pas la même chose ; ni bon ni mauvais choix (Jérémie, 23/12). Les loutres en
+      // reparlent au port, le matin après la tempête (tempete.ts, `matin.loutres.*`). Répliques PROPOSÉES, à relire en jeu.
+      { t: 'temps', si: ONDINE_CONDUIT, montre: 'traversée rapide et joyeuse' },
+      { t: 'dit', qui: 'ondine', si: ONDINE_CONDUIT, texte: 'Accroche-toi, Plume ! On file vers le large !', emotion: { nom: 'enthousiasme', force: 3, nuance: 'crie par-dessus le vent' }, cle: 'BO1' },
+      { t: 'dit', qui: 'ondine', si: ONDINE_CONDUIT, texte: 'Vogue, vogue, mon bateau, tout là-bas, au bout de l’eau !', emotion: { nom: 'joie', force: 3, nuance: 'chantonne' }, cle: 'BO2' },
+      { t: 'temps', si: ONDINE_CONDUIT, montre: 'du ponton, Perle regarde le bateau filer' },
+      { t: 'dit', qui: 'perle', si: ONDINE_CONDUIT, texte: 'Oh ! Elle file tout droit. Elle sait vraiment naviguer !', emotion: { nom: 'surprise', force: 2, nuance: 'impressionnée' }, cle: 'BO3' },
+      { t: 'temps', si: PERLE_CONDUIT, montre: 'traversée prudente le long de la côte' },
+      { t: 'dit', qui: 'perle', si: PERLE_CONDUIT, texte: 'Doucement… Quand on va doucement, on voit plus de choses.', emotion: { nom: 'calme', force: 1, nuance: 'à voix basse' }, cle: 'BP1' },
+      { t: 'temps', si: PERLE_CONDUIT, montre: 'un dauphin saute à côté du bateau' },
+      { t: 'dit', qui: 'plume', si: PERLE_CONDUIT, texte: 'Oh ! Un dauphin !', emotion: { nom: 'surprise', force: 3, nuance: 'émerveillée' }, cle: 'BP2' },
+      { t: 'dit', qui: 'perle', si: PERLE_CONDUIT, texte: 'Il vient me dire bonjour quand je ne fais pas de bruit.', emotion: { nom: 'fierte', force: 1, nuance: 'sourit en coin' }, cle: 'BP3' },
       { t: 'temps', montre: 'le bateau accoste à la crique de la plage est' },
     ],
   },
