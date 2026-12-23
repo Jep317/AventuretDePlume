@@ -3,16 +3,19 @@
 // Chaque lieu déclare ce qui s'y touche (scene/<lieu>.lieu.json) : la porte pour sortir de la poste, les bras du
 // poteau indicateur et les chemins sur la place… Le moteur de l'histoire dit ce qui est ouvert (monde.ts : sorties,
 // et les options d'un choix en cours) ; seul ce qui est ouvert brille.
+//   - Les CHEMINS se voient (Jérémie, 23/12) : un rond doré sur chacun, src/reperes.ts ; toujours au doigt, par moments à
+//     la souris. Ce qui suit ne vaut plus que pour le reste (les lettres, les boîtes, les défis) :
 //   - Ce qui se touche se devine SANS être désigné (Jérémie, 21/12 13 h 55 : « une main indique le banc, c'est un trop
 //     gros indice […] on doit voir ce qui est cliquable mais sans jouer à la place de l'enfant ») : rien ne brille au
 //     repos, pas de doigt ; à la souris, la chose survolée s'éclaire légèrement (`survoler`, la page met aussi le
-//     curseur main). Au doigt sur un écran tactile : rien pour l'instant (à décider avec Jérémie).
+//     curseur main). Au doigt : rien.
 //   - Partir : Plume va en petits sauts (src/vie.ts, Sautiller) par le chemin déclaré ; la page fait le fondu, change
 //     de lieu, et Plume arrive par le chemin qui mène, dans le nouveau lieu, au lieu d'où elle vient (`arrivee`).
 // Rien de propre à un lieu : tout est dans les fichiers de lieu. Ne dépend pas d'une page (le robot, la tournée, les
 // tableaux de la tournée s'en servent).
-import { AdditiveBlending, Box3, BoxGeometry, CylinderGeometry, CanvasTexture, Group, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Camera, type Object3D, type Raycaster } from 'three'
+import { AdditiveBlending, Box3, BoxGeometry, CylinderGeometry, CanvasTexture, Group, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Camera, type PerspectiveCamera, type Object3D, type Raycaster } from 'three'
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
+import { Reperes } from './reperes'
 import type { Morceau } from './solides'
 
 /** Une boîte du lieu (repère du lieu, mètres) : centre et taille. */
@@ -29,7 +32,14 @@ export interface Zone { centre: [number, number, number]; taille: [number, numbe
  * Plume s'en va, du lieu où elle attend jusqu'à la sortie (le dernier point est hors de l'image ou sur le seuil).
  * `picto` : un petit signe au-dessus de la zone, seulement quand il faut distinguer deux choix au même endroit.
  */
-export interface Touchable { vers: string; zones?: Zone[]; objets?: string[]; chemin?: [number, number][]; picto?: string; devant?: boolean }
+export interface Touchable { vers: string; zones?: Zone[]; objets?: string[]; chemin?: [number, number][]; picto?: string; devant?: boolean
+  /** Un chemin que son `vers` ne dit pas (l'entrée des grottes, la passerelle) : il a son rond doré. */
+  repere?: boolean }
+
+/** Est-ce une façon de SE DÉPLACER (un lieu des fiches, « aller:… », « chemin:… », le train) ? Pas « dormir » : la porte de
+ *  l'auberge finit la journée, elle ne mène nulle part. */
+const CHEMIN = /^((aller:|chemin:)?[a-z-]+\.[a-z-]+|chemin:[a-z-]+|train)$/
+export const estChemin = (t: Touchable) => t.repere ?? CHEMIN.test(t.vers)
 
 /** Un lieu tel que la tournée le montre. */
 export interface DeclLieu {
@@ -261,10 +271,13 @@ function bulle(picto: string): Sprite {
   return s
 }
 
-interface Cible { t: Touchable; zones: Mesh[]; lueurs: Mesh[]; mats: MeshStandardMaterial[]; bulles: Sprite[] }
+interface Cible { t: Touchable; zones: Mesh[]; lueurs: Mesh[]; mats: MeshStandardMaterial[]; bulles: Sprite[]; plats: Mesh[] }
 
 /** Le doigt ou la souris : le dernier pointeur posé (la marge du doigt, `aCote`). */
-let dernierPointeur = 'mouse'
+let dernierPointeur = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse'
+const auDoigt = () => dernierPointeur !== 'mouse'
+/** Le volume (m³) sous lequel une chose touchée tout juste passe avant un rond doré : une lettre, pas un tas de poutres. */
+const PETITE = 0.05
 if (typeof addEventListener === 'function') addEventListener('pointerdown', (e) => { dernierPointeur = (e as PointerEvent).pointerType }, true)
 
 /** Ce qui se touche dans le lieu montré : le survol, le toucher. */
@@ -273,11 +286,13 @@ export class Navigation {
   readonly groupe = new Group()
   private cibles: Cible[] = []
   private static toutes = new Set<Navigation>()
-  constructor() { if (!Navigation.toutes.size) preterOuverture(() => [...Navigation.toutes].some((n) => n.cibles.length > 0)); Navigation.toutes.add(this) }
+  constructor() { this.groupe.add(this.reperes.groupe); if (!Navigation.toutes.size) preterOuverture(() => [...Navigation.toutes].some((n) => n.cibles.length > 0)); Navigation.toutes.add(this) }
   /** Tout ce qui se touche en ce moment dans la page, la première zone de chaque chose (contrôle des cadrages). */
   static montrees(): { vers: string; zone: Mesh }[] {
     return [...Navigation.toutes].flatMap((n) => n.cibles.flatMap((c) => (c.zones[0] ? [{ vers: c.t.vers, zone: c.zones[0] }] : [])))
   }
+  /** Les ronds dorés des chemins ouverts (src/reperes.ts). */
+  readonly reperes = new Reperes()
   private survolee: Cible | null = null
   private teinte = new MeshBasicMaterial({ color: '#FFD873', transparent: true, opacity: 0.22, blending: AdditiveBlending, depthWrite: false })
   private invisible = new MeshBasicMaterial({ visible: false })
@@ -290,7 +305,7 @@ export class Navigation {
     this.ranger()
     for (const t of lieu.touchables) {
       if (!ouverts.has(t.vers)) continue
-      const c: Cible = { t, zones: [], lueurs: [], mats: [], bulles: [] }
+      const c: Cible = { t, zones: [], lueurs: [], mats: [], bulles: [], plats: [] }
       const boites: Mesh[] = []
       for (const z of t.zones ?? []) {
         const zone = new Mesh(new BoxGeometry(...z.taille), this.invisible)
@@ -304,6 +319,7 @@ export class Navigation {
         l.renderOrder = 5
         this.groupe.add(zone, l)
         c.zones.push(zone)
+        if (plat) c.plats.push(zone)
         l.visible = false
         c.lueurs.push(l)
         if (t.picto) {
@@ -341,6 +357,7 @@ export class Navigation {
           l.renderOrder = 5
           o.add(l)
           boites.push(zone)
+          if (sol) c.plats.push(zone)
           l.visible = false
           c.lueurs.push(l)
           continue
@@ -358,6 +375,17 @@ export class Navigation {
       }
       c.zones = [...c.zones, ...boites]          // le doigt et le robot visent la première chose déclarée (les zones du lieu d'abord)
       this.cibles.push(c)
+      if (estChemin(t)) {
+        // Le rond est au sol du chemin quand il y en a un, sinon sur la première chose (une porte).
+        const z = c.plats[0] ?? c.zones[0], ch = t.chemin
+        const p = this.centre(z)
+        if (p) {
+          // La flèche suit la fin du chemin ; sans chemin déclaré, elle s'éloigne de la place de Plume.
+          const f = ch?.length ? sol(ch[ch.length - 1]) : null, a = ch && ch.length > 1 ? sol(ch[ch.length - 2]) : null
+          const sens = f && a ? f.clone().sub(a) : p.clone().sub(new Vector3(lieu.plume[0], 0, lieu.plume[1])).setY(0)
+          this.reperes.poser(t.vers, () => this.centre(z)!, sens.length() ? p.clone().add(this.groupe.localToWorld(sens.normalize().multiplyScalar(0.4)).sub(this.groupe.localToWorld(new Vector3()))) : null)
+        }
+      }
     }
     if (this.cibles.length) donnerLaMain((r) => this.refaire(r as Raycaster))
   }
@@ -383,6 +411,7 @@ export class Navigation {
       for (const m of c.mats) m.emissive.set('#000000')
       for (const x of [...c.zones, ...c.lueurs, ...c.bulles]) x.removeFromParent()
     }
+    this.reperes.retirer(garder)
     this.cibles = this.cibles.filter((c) => c.t.vers === garder)
     if (this.survolee && !this.cibles.includes(this.survolee)) this.survolee = null
   }
@@ -410,8 +439,20 @@ export class Navigation {
       const d = c.t.devant ? z.localToWorld(z.geometry.boundingBox!.getCenter(m)).sub(rayon.ray.origin).angleTo(rayon.ray.direction) : h.distance
       if (!mieux || v < mieux.v - 1e-6 || (Math.abs(v - mieux.v) <= 1e-6 && d < mieux.d)) mieux = { v, d, t: c.t }
     }
-    return mieux?.t ?? null
+    // Un rond doré sous le doigt : on voulait ce chemin, même si une grande chose est derrière lui. Une petite chose (une
+    // lettre) ou une personne touchée tout juste garde le sien.
+    if (mieux && mieux.v < PETITE && !estChemin(mieux.t)) return mieux.t
+    return this.sousLeRond(rayon) ?? mieux?.t ?? null
   }
+
+  private sousLeRond(rayon: Raycaster): Touchable | null {
+    if (!rayon.camera) return null
+    const p = rayon.ray.at(1, new Vector3()).project(rayon.camera)
+    const vers = this.reperes.sous(((p.x + 1) / 2) * innerWidth, ((1 - p.y) / 2) * innerHeight, auDoigt())
+    return vers === null ? null : this.cibles.find((c) => c.t.vers === vers)?.t ?? null
+  }
+  /** Plume parle de ce chemin : son rond sautille (null : elle a fini). Rien si le chemin n'est pas ouvert. */
+  parler(vers: string | null): void { this.reperes.parler(vers) }
 
   /**
    * Un DOIGT à côté : la chose dont le cadre à l'écran est à moins de 24 points (22/12, critique CR5 : au téléphone une
@@ -479,8 +520,10 @@ export class Navigation {
     return t
   }
 
-  /** Ce qui est survolé s'éclaire, légèrement et sans pulser ; le reste est tel quel (t : l'horloge, inutilisée). */
-  image(_t?: number): void {
+  /** Ce qui est survolé s'éclaire, légèrement et sans pulser ; les ronds des chemins, eux, battent (`t` : l'horloge ;
+   *  `camera` : celle de la page, sans elle pas de ronds). */
+  image(t = 0, camera?: Camera): void {
+    if (camera) this.reperes.image(t, camera as PerspectiveCamera, auDoigt())
     for (const c of this.cibles) {
       const on = c === this.survolee
       for (const l of c.lueurs) l.visible = on
