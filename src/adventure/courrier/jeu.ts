@@ -13,12 +13,13 @@ import { LETTRES_DU_JOUR } from './lettres'
  * Le courrier du jour tel que l'enfant le joue : des journées à part dans le village, sans les moments de l'histoire.
  * L'histoire n'est donc jamais bloquée ni avancée par le courrier, et sa partie n'est pas touchée.
  *
- * Lot 1 : les lettres à porter dont le destinataire se trouve dans les lieux de la tournée. Attendent un prochain lot :
- * d8-2 (Perle) et d9-2 (Margot), qui n'y sont pas encore posées, et les colis.
+ * Lot 1 : les lettres à porter dont le destinataire se trouve dans les lieux de la tournée ; puis celles de Perle (au ponton)
+ * et de Margot (au quai). Attendent un prochain lot : les colis.
  */
 const BUREAU_LIEU = 'village.poste'
 const POUR: Record<string, string> = {
   'd1-2': 'barnabe', 'd2-2': 'capitaine', 'd3-2': 'milo', 'd4-2': 'hector', 'd5-2': 'mila', 'd6-2': 'barnabe', 'd7-2': 'capitaine', 'd7p-2': 'milo', 'd10-2': 'capitaine',
+  'd8-2': 'perle', 'd9-2': 'margot',
 }
 /**
  * Lot 2a : les petits mots qui ne disent ni jour ni heure. Ils sont pour Plume : où aller, et ce qui s'y touche.
@@ -64,9 +65,9 @@ const OU: Record<string, { ou: string; sur: string; sauf?: string[]; quand?: Qua
   'd7p-3': { ou: PONTON, sur: 'bateau-des-loutres', sauf: LOUTRES },
   'm-7-1': { ou: PONTON, sur: 'bateau-des-loutres', sauf: LOUTRES, quand: 'matin' },
 }
-/** Le soir, dans les journées de courrier, Milo rejoint Rosalie sur la place (elle y est déjà dans les fiches) ; les loutres
- *  sont rentrées chez elles : le quai du soir ne les montre pas. */
-const LE_SOIR_AILLEURS: Record<string, string | null> = { milo: 'village.place', ondine: null, perle: null }
+/** Dans les journées de courrier : le soir, Milo rejoint Rosalie sur la place (elle y est déjà dans les fiches) et les loutres
+ *  sont rentrées chez elles ; Margot guette les nouvelles au quai toute la journée. */
+const AILLEURS: Record<string, Record<string, string | null>> = { milo: { soir: 'village.place' }, ondine: { soir: null }, perle: { soir: null }, margot: { 'apres-midi': 'port.quai' } }
 /** Ce que les petits mots ajoutent au village. */
 const EN_PLUS = [
   { id: 'moineaux', lieu: 'village.rue-de-mirabou', etats: [{ id: 'en-choeur' }] },
@@ -95,7 +96,7 @@ export const BUREAU: Bureau = { lieu: BUREAU_LIEU, ancre: 'barnabe', parJour: 3,
 const village = upToTranche(AVENTURE, 1)
 export const HISTOIRE_DU_COURRIER: Histoire = withMail(
   { ...village, depart: { ...village.depart, lieu: BUREAU.lieu }, elements: [...village.elements, ...EN_PLUS],
-    personnages: village.personnages.map((p) => (p.id in LE_SOIR_AILLEURS && p.ou ? { ...p, ou: { ...p.ou, soir: LE_SOIR_AILLEURS[p.id] } } : p)), moments: [], garanties: [] },
+    personnages: village.personnages.map((p) => (p.id in AILLEURS && p.ou ? { ...p, ou: { ...p.ou, ...AILLEURS[p.id] } } : p)), moments: [], garanties: [] },
   COURRIER_DU_JEU, BUREAU, DEFAULT_DICTEES as readonly DicteeDuJeu[],
   { duJour: { avant: DU_JOUR_AVANT, apres: DU_JOUR_APRES }, merci: MERCI, refus: REFUS, fait: FAIT, rienIci: RIEN_ICI, tropTot: { mots: TROP_TOT, sinon: TROP_TOT_ICI } },
 )

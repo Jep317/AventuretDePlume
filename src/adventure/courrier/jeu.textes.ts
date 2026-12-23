@@ -22,6 +22,8 @@ export const MERCI: Record<string, Replique> = {
   'd7-2': dit('capitaine', 'Moi, je me souviens de tout. Quel beau voyage c’était !', 'joie'),
   'd7p-2': dit('milo', 'Mamie a rangé mes tableaux ! Je ferai bien attention.', 'joie', 2),
   'd10-2': dit('capitaine', 'Mes histoires dans un cahier ? Quel beau cadeau !', 'joie', 2),
+  'd8-2': dit('perle', 'Un chapeau à l’eau ? Je regarde bien le courant… et je plonge !', 'joie'),
+  'd9-2': dit('margot', 'Des nouvelles du port ? J’en ai plein le bec ! Je file tout raconter !', 'enthousiasme', 2),
 }
 
 export const REFUS: Record<string, Replique> = {
@@ -35,6 +37,7 @@ export const REFUS: Record<string, Replique> = {
   lucien: dit('lucien', 'Hmm… non… pas pour moi. Je peux me rendormir ?', 'calme'),
   ondine: dit('ondine', 'Ce n’est pas pour moi… Dommage, j’aime tant recevoir des lettres !', 'calme'),
   perle: dit('perle', 'Attends, je vérifie… Non, ce n’est pas pour moi.', 'calme'),
+  margot: dit('margot', 'Non, non, non ! Ce n’est pas pour moi ! Relis vite !', 'malice'),
 }
 
 /** Les petits mots : ce qui se dit quand c'est fait (la chose elle-même se voit : prototypes/pipeline-3d/src/petits-mots.ts). */

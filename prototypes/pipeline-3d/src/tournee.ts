@@ -714,7 +714,9 @@ function touchablesDe(id: string, g: Geste, lettre?: string): Touchable[] {
   faires.set(vers, { moment: id, issue: bonne, lettre })
   // Le filet passe devant la vieille machine de Boulon, qui en cache un coin (Jérémie, 23/12) : tant que sa lettre y est,
   // c'est elle que le doigt prend. Ensuite le filet ne se touche plus, et la machine a tout son dessin.
-  const devant = g.sur === 'filet-de-peche' || (COURRIER && objets[0].startsWith('perso:'))
+  // (Dans une journée de courrier, le filet n'a pas de lettre : il prenait le doigt posé sur les lunettes de d8-1.)
+  // (Margot est perchée sur les caisses : le téléphone, sous son aile, garde le doigt.)
+  const devant = COURRIER ? objets[0].startsWith('perso:') && g.sur !== 'margot' : g.sur === 'filet-de-peche'
   out.push({ vers, objets, ...(devant ? { devant } : {}) })
   if (aide) for (const l of LEURRES[g.sur] ?? []) {
     faires.set(`${vers}:${l}`, { moment: id, issue: aide, lettre })
@@ -3257,7 +3259,10 @@ async function course(n: number): Promise<void> {
 }
 // ─── Les visiteurs du port (petits mots d1-3 et d6-1) : l'âne un mardi, le cheval et le chien ─────────────────────
 /** Le mot qui les fait venir, son jour, et où ils se tiennent (repère du quai : hors des chemins, sans cacher Plume ni les caisses, qui se touchent aussi : le chien assez en avant). */
-const VISITEURS: Record<string, { mot: string; jour?: string; en: [number, number]; lacet: number }> = {
+const VISITEURS: Record<string, { mot?: string; jour?: string; en: [number, number]; y?: number; lacet: number }> = {
+  // Margot guette les nouvelles, perchée sur la plus haute caisse, toute la journée (sa lettre : d9-2) ; le soir, elle n'y est plus.
+  // (Sur le banc ou les tonneaux, elle cachait un chemin ; ici, on touche encore les caisses et le téléphone sous elle.)
+  margot: { en: [0.694, -0.618], y: 0.56, lacet: 0.1 },
   ane: { mot: 'courrier.d1-3', jour: 'mardi', en: [-0.92, -0.25], lacet: 0.3 },
   cheval: { mot: 'courrier.d6-1', en: [1.5, 1.0], lacet: -0.35 },
   chien: { mot: 'courrier.d6-1', en: [0.85, 1.42], lacet: -0.2 },
@@ -3268,7 +3273,7 @@ async function faireVenir(): Promise<void> {
   if (!etat.lieu.startsWith('port.') || etat.lieu === PONTON) return
   const la = new Set([...lettresEnMain(etat), ...motsFaitsAujourdhui(etat)]), quai = await decorDe('port.quai')
   for (const [id, v] of Object.entries(VISITEURS)) {
-    if (venus.has(id) || !la.has(v.mot)) continue
+    if (venus.has(id) || (v.mot && !la.has(v.mot))) continue
     const T = await Tableau.monter({ nom: id, meubles: [], objets: [], personnages: [{ id, modele: id, en: v.en, lacet: v.lacet }], jeu: 0.002 }, res)
     await R.habiller(T, (c) => PNG['../modele/' + c])
     const b = T.persos.get(id)!, pres = obstaclesDes(() => [...quai.T.meubles.values()].map((m) => m.racine))
@@ -3283,11 +3288,11 @@ function majVisiteurs(): void {
   if (!quai) return
   const enMain = lettresEnMain(etat), faits = motsFaitsAujourdhui(etat)
   for (const [id, g] of venus) {
-    const v = VISITEURS[id], la = faits.includes(v.mot) || (enMain.includes(v.mot) && (!v.jour || jourDeLaSemaine(etat) === v.jour))
+    const v = VISITEURS[id], la = !v.mot ? etat.moment !== 'soir' : faits.includes(v.mot) || (enMain.includes(v.mot) && (!v.jour || jourDeLaSemaine(etat) === v.jour))
     g.b.racine.visible = la
     if (la === quai.gens.has(id)) continue
     if (la) quai.gens.set(id, g); else quai.gens.delete(id)
-    g.b.racine.position.set(v.en[0], 0, v.en[1])
+    g.b.racine.position.set(v.en[0], v.y ?? 0, v.en[1])
     g.b.racine.rotation.y = v.lacet
   }
 }

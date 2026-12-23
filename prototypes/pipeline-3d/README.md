@@ -4151,7 +4151,7 @@ change se refait donc deux fois : `fabriquer.py personnage <nom>`, puis `<nom>_j
   écrit, « 🌙 Attendre le soir », puis « ☀️ Attendre demain matin » (`passerLHeure`, tournee.ts). Le bouton est là dès qu'UN
   petit mot est lu, quoi qu'il dise : il ne donne pas la réponse. Les lettres à porter passent d'abord, le soir finit la journée.
   Au mauvais moment, la bonne personne renvoie au mot sans dire l'heure (`tropTot`), même si elle est ailleurs ; une chose, elle,
-  n'est pas encore là. Le soir, Milo et Rosalie sont sur la place : fiches (`LE_SOIR_AILLEURS`) et image (`SUR_LA_PLACE`)
+  n'est pas encore là. Le soir, Milo et Rosalie sont sur la place : fiches (`AILLEURS`) et image (`SUR_LA_PLACE`)
   vont ensemble. Le ciel : `Crepuscule` (attendre.ts), troisième usage, avec un soleil plus doré.
 - **Un petit mot qui dit un jour (lot 2c, 23/12 : d1-1, m-123-1)** : `jour` dans jeu.ts. Il arrive la veille, jamais la première
   journée (`motsDatesDes`). Le jour se LIT : une feuille de calendrier en bas à gauche (`#jour`), et « Mardi matin… » sur le noir.
@@ -4175,6 +4175,10 @@ change se refait donc deux fois : `fabriquer.py personnage <nom>`, puis `<nom>_j
   doudoune du vestiaire (`anorak`), ôtée en quittant le ponton. Leçons : monter à bord et descendre sont des bonds de la classe du ponton
   (`embarquer`, `debarquer`), pas des sauts de `sautiller`, qui contourne le bateau ; une sortie loin du sujet fait reculer toute
   l'image (`voirTout`) : la rapprocher plutôt ; `mettreTenue` ôte tout ce qui n'est pas dans sa liste, casquette comprise.
+- **Perle et Margot (d8-2, d9-2)** : Perle est au ponton ; Margot guette, perchée sur la plus haute caisse du quai (`VISITEURS`, sans
+  mot : là toute la journée). Les 38 courriers se jouent. Leçon : quelqu'un d'ajouté dans un lieu ne doit couvrir ni un rond doré, ni le
+  milieu d'un chemin, ni une chose à toucher (le banc cachait la route, les tonneaux le bout du quai) : le robot le trouve en
+  repassant les AUTRES mots du même lieu. `devant` (navigation.ts) prend tout le doigt : seulement pour ce qui en a besoin.
 - **Essayer un seul mot** : `jouer.html#courrier&mots=d2-3,d3-3` (rien n'en est relu ni gardé).
 - Robot : `node outils/jouer-courrier.cjs [--etoiles] [--demain] [--matin]` (sur le lien construit). Répliques : courrier/jeu.textes.ts.
 

@@ -14,7 +14,7 @@ import { LETTRES_DU_JOUR } from './lettres'
 const brouillon = import.meta.glob<string>('../../../outils/aventure/lettres-brouillon.json', { query: '?raw', import: 'default', eager: true })
 const chemin: Record<string, string[]> = {
   barnabe: [], mila: ['village.place', 'village.rue-de-mirabou'], milo: ['village.place', 'village.rue-de-mirabou'], hector: ['village.place', 'village.rue-de-mirabou'],
-  capitaine: ['village.place', 'port.quai', 'port.bout-du-quai'],
+  capitaine: ['village.place', 'port.quai', 'port.bout-du-quai'], perle: ['village.place', 'port.quai', 'port.ponton'], margot: ['village.place', 'port.quai'],
 }
 const routes: Record<string, string[]> = { 'village.poste': [], 'village.place': ['village.place'], 'village.rue-de-mirabou': ['village.place', 'village.rue-de-mirabou'], 'village.boulangerie': ['village.place', 'village.boulangerie'], 'port.quai': ['village.place', 'port.quai'], 'port.bout-du-quai': ['village.place', 'port.quai', 'port.bout-du-quai'], 'port.ponton': ['village.place', 'port.quai', 'port.ponton'] }
 const parId = (id: string) => COURRIER_DU_JEU.find((c) => mailId(c) === id)!
@@ -69,7 +69,7 @@ describe('le courrier du jour joué dans le village', () => {
     let e: Etat = open(H, start(H, newGame(H, 'owl', 1), ctx), ctx)
     const jouer = (moment: string) => { const a = listActions(H, e, ctx).find((x) => x.type === 'jouer' && x.moment === moment); expect(a, moment).toBeDefined(); e = play(H, e, ctx, a!) }
     const enTout = COURRIER_DU_JEU.length
-    for (let tour = 1; tour <= 12 && mailStatus(COURRIER_DU_JEU, e.journal).faits.length < enTout; tour++) {
+    for (let tour = 1; tour <= 14 && mailStatus(COURRIER_DU_JEU, e.journal).faits.length < enTout; tour++) {
       expect(e.lieu).toBe('village.poste')
       expect(journeeFinie(e)).toBe(false)
       jouer('courrier.du-jour')

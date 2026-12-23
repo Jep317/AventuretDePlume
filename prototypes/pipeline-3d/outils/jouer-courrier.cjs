@@ -17,10 +17,10 @@ const captures = val('--captures', '/tmp/courrier')
 const [width, height] = val('--taille', '915x412').split('x').map(Number)
 const ETOILES = args.includes('--etoiles'), DEMAIN = args.includes('--demain'), MATIN = args.includes('--matin')
 const CHOISIS = val('--mots', MATIN ? 'd3-3' : '')          // ces courriers-là seulement (pour partager `--etoiles`, long, en morceaux)
-const TOTAL = CHOISIS ? CHOISIS.split(',').length : ETOILES ? 36 : 10
+const TOTAL = CHOISIS ? CHOISIS.split(',').length : ETOILES ? 38 : 10
 fs.mkdirSync(captures, { recursive: true })
-const POUR = { 'd1-2': 'barnabe', 'd2-2': 'capitaine', 'd3-2': 'milo', 'd4-2': 'hector', 'd5-2': 'mila', 'd6-2': 'barnabe', 'd7-2': 'capitaine', 'd7p-2': 'milo', 'd10-2': 'capitaine' }
-const LIEU = { barnabe: 'village.poste', capitaine: 'port.bout-du-quai', milo: 'village.rue-de-mirabou', hector: 'village.rue-de-mirabou', mila: 'village.rue-de-mirabou' }
+const POUR = { 'd1-2': 'barnabe', 'd2-2': 'capitaine', 'd3-2': 'milo', 'd4-2': 'hector', 'd5-2': 'mila', 'd6-2': 'barnabe', 'd7-2': 'capitaine', 'd7p-2': 'milo', 'd10-2': 'capitaine', 'd8-2': 'perle', 'd9-2': 'margot' }
+const LIEU = { barnabe: 'village.poste', capitaine: 'port.bout-du-quai', milo: 'village.rue-de-mirabou', hector: 'village.rue-de-mirabou', mila: 'village.rue-de-mirabou', perle: 'port.ponton', margot: 'port.quai' }
 // Les petits mots : où, ce qui s'y touche, et une chose du même lieu où il n'y a rien.
 const MOTS = { 'd2-1': ['village.rue-de-mirabou', 'moineaux', 'tilleul'], 'd3-1': ['village.place', 'fontaine', 'banc'], 'd7-3': ['village.poste', 'sac-de-lettres', 'barnabe'], 'd8-3': ['village.place', 'dent', 'panneau-d-affichage'],
   'd3-3': ['port.quai', 'voilier', 'caisses'], 'd5-1': ['village.boulangerie', 'rosalie', 'fenetre'], 'd7p-1': ['village.rue-de-mirabou', 'cadeau', 'tilleul'], 'd8-1': ['port.bout-du-quai', 'lunettes', 'capitaine'],
