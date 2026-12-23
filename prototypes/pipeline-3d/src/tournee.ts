@@ -288,6 +288,15 @@ const decors = new Map<string, Decor>()
 // la place de la gare au bout), et depuis la rue la place. Le lieu où l'on est reste à l'origine (ses vues, ses chemins, la
 // place de Plume sont dans son repère) ; ses voisins du village sont posés autour, pour le regard seulement.
 const VILLAGE = (await import('../scene/village.json')).default as unknown as { lieux: Record<string, { decor: string; en: [number, number]; lacet: number }> }
+// La boulangerie est une façade de la place : on la voit de trois quarts, avec la vraie place autour (Jérémie, 23/12 : « Bizarre de
+// sortir par le côté alors que c'est derrière »). Son repère est celui de la façade (scene/place.decor.json, facade.boulangerie).
+const BOULANGERIE = 'village.boulangerie'
+const VOISINS: typeof VILLAGE.lieux = { ...VILLAGE.lieux, [BOULANGERIE]: { decor: 'boulangerie', en: [6.2, -2.0], lacet: -Math.PI / 2 } }
+/** Ce que la place montre en double quand on est à la boulangerie (qui a sa propre façade et sa lettre). */
+const DOUBLONS = ['facade.boulangerie', 'lettre']
+const enDouble = (d: Decor, id: string) => ici.lieu === BOULANGERIE && d === decors.get('place') && DOUBLONS.includes(id)
+/** Les bêtes et les farces qu'on touche : à la boulangerie, celles de la place. */
+const autourDeNous = () => (ici.lieu === BOULANGERIE ? decors.get('place') : decor)
 const repere = (l: { en: [number, number]; lacet: number }) => new Matrix4().makeRotationY(l.lacet).setPosition(l.en[0], 0, l.en[1])
 /** Le jardin, sur le chemin du moulin : un lieu que le moteur ne connaît pas (comme la boutique de Rosalie). */
 const JARDIN = 'village.jardin'
@@ -425,7 +434,7 @@ async function monterDecor(cle: string): Promise<Decor> {
   const poses = placerDecor(T, DECOR)
   await R.habiller(T, (c) => PNG['../modele/' + c])
   // Les noms des boîtes, les enseignes, les bras du poteau (fiches).
-  ecrire(R.renderer, (id) => T.meubles.get(id))
+  ecrire(R.renderer, (id) => T.meubles.get(cle === 'boulangerie' && id === 'facade.boulangerie' ? 'boulangerie' : id))
   ranger(T, g)
   await facades.monter(T, CHEZ, async (f) => R.image(PNG['../modele/objets/' + f]), APRES)
   if (cle === 'place') g.add((coinSouhaits = await monterSouhaits()).groupe)
@@ -438,7 +447,7 @@ async function monterDecor(cle: string): Promise<Decor> {
   // Vue de la place, c'est la façade de la place qui la porte (scene/place.decor.json, déjà agrandie).
   const rebord = cle === 'boulangerie' || cle === 'place' ? parNom(T, poses)('lettre')?.racine : undefined
   if (rebord) {
-    if (cle === 'boulangerie') rebord.scale.multiplyScalar(2.2)
+    if (cle === 'boulangerie') rebord.scale.multiplyScalar(2.7)          // comme sur la façade de la place
     // Appuyée debout contre la fenêtre (à plat, on ne la voyait que par la tranche depuis la place).
     // (debout, elle tourne autour de son milieu : on la remonte pour que son bas repose sur le rebord).
     g.updateMatrixWorld(true)
@@ -597,7 +606,7 @@ function ambiance(d: Decor, decl: DeclLieu): void {
   R.orbit.maxDistance = d.interieur ? 7 : 30
   Object.assign(soleil.shadow.camera, d.interieur ? OMBRE_DEDANS : OMBRE_DEHORS)
   soleil.shadow.camera.far = d.interieur ? 10 : 30
-  soleil.position.set(...((d.interieur ? [-2.6, 3.2, 1.8] : [-5, 8, 4]) as [number, number, number]))
+  soleil.position.set(...((d.interieur ? [-2.6, 3.2, 1.8] : decl.soleil ?? [-5, 8, 4]) as [number, number, number]))
   soleil.shadow.camera.updateProjectionMatrix()
   cam.ouvrir(decl.angle ?? null)
   if (decl.angle === undefined) R.camera.fov = decl.fov ?? 32
@@ -1910,7 +1919,7 @@ async function jouerLArdoise(n: number): Promise<void> {
 const facadesOuvert = () => APRES && !etat.enCours && !!decor?.gens.has('lili') && (etat.lieu !== 'village.place' || liliSuit)
 /** Lili nous suit d'un lieu à l'autre pendant qu'on repeint ; où elle se met en arrivant. */
 let liliSuit = false
-const LILI: Record<string, [number, number, number]> = { 'village.boulangerie': [0.35, 1.05, 0], 'village.place': [-0.75, 0.75, 0.6] }
+const LILI: Record<string, [number, number, number]> = { 'village.boulangerie': [-0.7, 1.7, 0.7], 'village.place': [-0.75, 0.75, 0.6] }
 /** Aller dans un autre lieu du village sans le toucher (le jeu y mène) : le moteur suit les vrais chemins. */
 async function allerPourLeJeu(n: number, lieu: string): Promise<void> {
   if (etat.lieu === lieu) return
@@ -1928,7 +1937,7 @@ async function devantLaMaison(n: number, h: Habitant): Promise<void> {
   await allerPourLeJeu(n, h === 'rosalie' ? 'village.boulangerie' : 'village.rue-de-mirabou')
   const p = facades.ou(h)!
   const k = cotePots()
-  if (h === 'rosalie') return cam.aller([2.2 * k.x, 1.6, 6.3, 2.2 * k.x, 1.5 + k.y, -0.2], 1.2)
+  if (h === 'rosalie') return cam.aller([1.7 * k.x, 1.6, 4.6, 1.7 * k.x, 1.5 + k.y, -0.2], 1.2)          // devant la fontaine, pas derrière
   const z = p.z + 1.62
   presX = null
   void cam.aller([p.x + 2 * k.x, 1.75, 2.0, p.x + 2 * k.x, 1.7 + k.y, p.z], 1.6)
@@ -2266,7 +2275,7 @@ async function arriver(n: number, lieu: string, depuis: string | null): Promise<
   for (const x of decors.values()) x.groupe.visible = x === d
   d.groupe.position.set(0, 0, 0)
   d.groupe.rotation.set(0, 0, 0)
-  const moi = Object.values(VILLAGE.lieux).find((l) => l.decor === cleDe(lieu))
+  const moi = Object.values(VOISINS).find((l) => l.decor === cleDe(lieu))
   if (moi) {
     const dans = repere(moi).invert()
     for (const [nom, l] of Object.entries(VILLAGE.lieux)) {
@@ -2277,6 +2286,8 @@ async function arriver(n: number, lieu: string, depuis: string | null): Promise<
       v.groupe.visible = true
     }
   }
+  const facade = decors.get('place')?.T.meubles.get('facade.boulangerie')
+  if (facade) facade.racine.visible = lieu !== BOULANGERIE
   await dresserTheatre(lieu, d)
   encore(n)
   decor = d
@@ -2507,7 +2518,7 @@ const drapeaux = new Map<Pose, number>()
 function majDecor(): void {
   if (!decor) return
   // Les lettres et drapeaux de tous les décors montés : un voisin du village se voit aussi (la rue depuis la place).
-  for (const dd of decors.values()) for (const [id, m] of Object.entries(LETTRES_VUES)) { const o = dd.objet(id); if (o) o.racine.visible = !COURRIER && !APRES && !etat.joues[m] && !prises.has(m) }
+  for (const dd of decors.values()) for (const [id, m] of Object.entries(LETTRES_VUES)) { const o = dd.objet(id); if (o) o.racine.visible = !COURRIER && !APRES && !etat.joues[m] && !prises.has(m) && !enDouble(dd, id) }
   for (const p of [...decors.values()].flatMap((dd) => dd.poses)) if (p.d.id?.startsWith('drapeau.')) {
     const c = p.d.id.slice(8)
     const lettre = Object.keys(LETTRES).find((l) => LETTRES[l] === c)
@@ -3472,7 +3483,9 @@ async function leSoirDuCourrier(): Promise<void> {
   const place = await decorDe('village.place')
   for (const [id, chez, x, z, l] of SUR_LA_PLACE) {
     if (etat.lieu !== 'village.place' && cleDe(etat.lieu) !== chez) continue
-    inviter(id, await decorDe(chez === 'rue' ? 'village.rue-de-mirabou' : 'village.boulangerie'), place, new Vector3(x, 0, z), l)
+    // De la boulangerie, on ne la voit pas (elle est sur la place, derrière la caméra) : sinon elle remplit l'image.
+    const loin = etat.lieu === BOULANGERIE ? 4 : 0
+    inviter(id, await decorDe(chez === 'rue' ? 'village.rue-de-mirabou' : 'village.boulangerie'), place, new Vector3(x, 0, z + loin), l)
   }
 }
 /** La course de Milo (d5-3), sur le devant de la place : aller et retour côte à côte ; Plume reste à sa droite. */
@@ -4015,14 +4028,14 @@ const gensLibres = () => farcesOuvertes({ parle: false, defi: !$('#lecture').hid
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
-  const v = vieOuverte() && !!decor?.vie.survoler(rayon, true)
+  const v = vieOuverte() && !!autourDeNous()?.vie.survoler(rayon, true)
   const n = nav.survoler(!v && pret && touche ? rayon : null)
-  const f = !!decor?.farces.survoler(!v && !n && farcesLibres() ? rayon : null)
-  const b = !v && !n && !!decor?.vie.survoler(vieOuverte() && !f ? rayon : null)
+  const f = !!autourDeNous()?.farces.survoler(!v && !n && farcesLibres() ? rayon : null)
+  const b = !v && !n && !!autourDeNous()?.vie.survoler(vieOuverte() && !f ? rayon : null)
   const d = !v && !n && !f && !b && farcesLibres() && droles.survoler(rayon)
   canvas.style.cursor = v || n || f || b || d ? 'pointer' : ''
 })
-canvas.addEventListener('pointerleave', () => { nav.survoler(null); decor?.vie.survoler(null); decor?.farces.survoler(null); canvas.style.cursor = '' })
+canvas.addEventListener('pointerleave', () => { nav.survoler(null); autourDeNous()?.vie.survoler(null); autourDeNous()?.farces.survoler(null); canvas.style.cursor = '' })
 function cheminFerme(): { qui: string; texte: string } | null {
   if (COURRIER || APRES || auMatin) return null
   // Le soir, les autres chemins de la place attendent demain.
@@ -4035,7 +4048,7 @@ nav.prendre = (t) => { if (pret && touche) { const f = touche; touche = null; pr
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)
-  const bete = vieOuverte() ? decor?.vie.toucher(rayon, true) : null
+  const bete = vieOuverte() ? autourDeNous()?.vie.toucher(rayon, true) : null
   if (bete) { noter(`pour le plaisir : ${bete}`); return }
   let t = pret && touche ? nav.toucher(rayon) : null
   // Une boîte aux lettres à lire CACHÉE par son habitant (Hector devant la sienne) : le doigt sur l'habitant lui parle ;
@@ -4068,9 +4081,9 @@ canvas.addEventListener('pointerup', (e) => {
     // Quelqu'un d'abord : une farce derrière lui (Hector devant la balançoire) attend qu'on la touche à côté.
     const r0 = farcesLibres() ? droles.toucher(rayon) : null
     if (r0) { dire(partie, r0.qui, r0.texte).catch(() => {}); return }
-    const fa = farcesLibres() ? decor?.farces.toucher(rayon) : null
+    const fa = farcesLibres() ? autourDeNous()?.farces.toucher(rayon) : null
     if (fa) { noter(`farce : ${fa}`); return }
-    const b = vieOuverte() ? decor?.vie.toucher(rayon) : null; if (b) { noter(`pour le plaisir : ${b}`); return }
+    const b = vieOuverte() ? autourDeNous()?.vie.toucher(rayon) : null; if (b) { noter(`pour le plaisir : ${b}`); return }
     // Le panneau d'un chemin encore fermé (le moulin, avant la fin de la tournée) : Plume dit pourquoi elle n'y va pas.
     const ferme = pret && farcesLibres() ? cheminFerme() : null
     if (ferme) { dire(partie, ferme.qui, ferme.texte).catch(() => {}); return }
@@ -4163,6 +4176,7 @@ function image(dt: number): void {
   const dormeur = bulleReve.groupe.parent && decors.get('rue')?.gens.get('lucien')
   if (dormeur) { const p = dormeur.b.racine, v = new Vector3(0, 0.98 * dormeur.b.fiche.taille, 0.02).applyQuaternion(p.quaternion).add(p.position); bulleReve.image(dt, horloge, v, R.camera) }
   if (decor) animerDecor(decor.poses, horloge)
+  if (ici.lieu === BOULANGERIE) animerDecor(decors.get('place')!.poses, horloge)
   if (machine && decors.get('quai')?.groupe.visible) machine.image(horloge, dt)
   coin?.image(horloge, dt)
   if (decors.get('rue')?.groupe.visible) trainDeLaGare?.image(horloge, dt)
@@ -4255,13 +4269,13 @@ window.tournee = {
   // Pour juger un lieu à l'œil (vue de haut, de côté) : la caméra posée ailleurs, une image (la page figée d'abord).
   regarder: (px: number, py: number, pz: number, tx: number, ty: number, tz: number) => { R.camera.position.set(px, py, pz); R.camera.lookAt(tx, ty, tz); R.camera.updateMatrixWorld(); R.renderer.render(R.monde, R.camera) },
   /** La vie de la place ou de la rue : ce qui se touche, où le toucher à l'écran, ce qui a été touché, où est un objet. */
-  vie: () => ({ noms: [...(decor?.vie.noms ?? [])], jouees: decor?.vie.jouees() ?? [] }),
+  vie: () => ({ noms: [...(autourDeNous()?.vie.noms ?? [])], jouees: autourDeNous()?.vie.jouees() ?? [] }),
   ouVie: (nom: string) => { const v = decor?.vie; if (!v?.noms.includes(nom)) return null; const p = v.milieu(nom).project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
   ouObjetVie: (id: string) => { const o = decor?.objet(id)?.racine; return o ? { p: o.getWorldPosition(new Vector3()).toArray(), s: o.scale.x, r: [o.rotation.x, o.rotation.y, o.rotation.z] } : null },
   /** Les farces du lieu (lot F0) : leurs noms, celles qui ont été jouées, où toucher chacune à l'écran. */
-  farces: () => ({ noms: [...(decor?.farces.noms ?? [])], jouees: decor?.farces.jouees() ?? [], ouvertes: farcesLibres() }),
+  farces: () => ({ noms: [...(autourDeNous()?.farces.noms ?? [])], jouees: autourDeNous()?.farces.jouees() ?? [], ouvertes: farcesLibres() }),
   // Hors de l'écran, ou là où ce qui est utile prend le doigt d'abord (une farce vue derrière un chemin) : null.
-  ouFarce: (nom: string) => { const m = decor?.farces.milieu(nom); if (!m) return null; const p = m.project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; rayon.setFromCamera(new Vector2(p.x, p.y), R.camera); if (nav.toucher(rayon)) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
+  ouFarce: (nom: string) => { const m = autourDeNous()?.farces.milieu(nom); if (!m) return null; const p = m.project(R.camera); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return null; rayon.setFromCamera(new Vector2(p.x, p.y), R.camera); if (nav.toucher(rayon)) return null; const r = canvas.getBoundingClientRect(); return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height } },
   /** Les objets utiles du lieu (UTILES : lettres, boîtes, poteau…) et leur place, pour vérifier qu'une farce n'en déplace aucun. */
   poses: () => Object.fromEntries([...(decor?.T.meubles ?? []), ...(decor?.T.objets ?? [])].filter(([id]) => UTILES.test(id)).map(([id, o]) => { const p = o.racine.getWorldPosition(new Vector3()); return [id, [p.x, p.y, p.z].map((v) => Math.round(v * 1000) / 1000).join(',')] })),
   /** Où toucher un personnage pour rire (src/drole.ts) à l'écran, à `haut` de ses pieds à sa tête ; null hors de l'écran. */
