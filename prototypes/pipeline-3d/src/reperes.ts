@@ -50,8 +50,12 @@ const lesImages = () => (images ??= {
   couche: Object.assign(dessin((g) => { unRond(g); g.translate(64 * (1 - FLECHE), 64 * (1 - FLECHE)); g.scale(FLECHE, FLECHE); uneFleche(g) }, 512), { anisotropy: 8 }),
 })
 
-/** Un rond couché à plat sur le sol : son milieu `au` [x, z], ce que sa flèche montre `vers` [x, z], son `rayon` en mètres. */
-export interface RondAuSol { au: [number, number]; vers: [number, number]; rayon: number }
+/** Un rond couché à plat sur le sol : son milieu `au` [x, z], ce que sa flèche montre `vers` [x, z]. */
+export interface RondAuSol { au: [number, number]; vers: [number, number] }
+/** Couché, il s'écrase : un peu plus large que les ronds debout, il paraît de la même taille. */
+const COUCHE = 1.25
+/** Et étiré dans la profondeur, comme les flèches peintes sur les routes : sa flèche se lit mieux de biais. */
+const ETIRE = 1.4
 
 /** Un rond : où il va (`vers`), le point du chemin (monde), un second point plus loin dans le même sens (la flèche). */
 interface Repere { vers: string; lieu: () => Vector3; loin: Vector3 | null; o: Group; rond: Sprite; fleche: Sprite; onde: Sprite; regle: boolean; sol: { m: Mesh<PlaneGeometry, MeshBasicMaterial>; bouts: { x: number; y: number }[] } | null; x: number; y: number }
@@ -85,7 +89,7 @@ export class Reperes {
   }
   /** Le rond couché : posé sur le sol, dans le décor (un panneau ou quelqu'un devant lui le cache un peu, comme un vrai). */
   private coucher(f: RondAuSol): NonNullable<Repere['sol']> {
-    const m = new Mesh(new PlaneGeometry(2 * f.rayon, 2 * f.rayon).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: lesImages().couche, transparent: true, depthWrite: false, fog: false, toneMapped: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }))
+    const m = new Mesh(new PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: lesImages().couche, transparent: true, depthWrite: false, fog: false, toneMapped: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }))
     m.position.set(f.au[0], 0.03, f.au[1])
     m.rotation.y = Math.atan2(f.au[1] - f.vers[1], f.vers[0] - f.au[0])
     m.renderOrder = 4
@@ -107,10 +111,10 @@ export class Reperes {
     const marge = (doigt ? RAYON_DOIGT : RAYON_SOURIS) + 4
     let mieux: { d: number; vers: string } | null = null
     if (this.force > 0.05) for (const r of this.liste) if (r.o.visible || r.sol?.m.visible) {
-      // Un rond couché se touche d'un bord à l'autre.
+      // Un rond couché se touche d'un bord à l'autre, et peu au-delà : des panneaux à toucher sont tout près.
       const [a, b] = r.sol?.m.visible ? r.sol.bouts : [r, r], vx = b.x - a.x, vy = b.y - a.y
       const u = Math.min(1, Math.max(0, ((x - a.x) * vx + (y - a.y) * vy) / (vx * vx + vy * vy || 1))), d = Math.hypot(a.x + u * vx - x, a.y + u * vy - y)
-      if (d <= marge && (!mieux || d < mieux.d)) mieux = { d, vers: r.vers } }
+      if (d <= (r.sol?.m.visible ? 16 : marge) && (!mieux || d < mieux.d)) mieux = { d, vers: r.vers } }
     return mieux?.vers ?? null
   }
 
@@ -130,10 +134,16 @@ export class Reperes {
     const px = (v: Vector3) => { v.project(camera); return { x: ((v.x + 1) / 2) * L, y: ((1 - v.y) / 2) * l } }
     // Un rond couché qui sort de l'image laisse la place au rond debout, au bord.
     for (const r of this.liste) if (r.sol) {
-      const { m } = r.sol, dit = this.parle === r.vers, bord = m.geometry.parameters.width / 2
-      m.scale.setScalar(dit ? 1.08 + 0.06 * Math.sin(t * 10) : 1 + 0.04 * Math.sin(t * 3.2))
+      const { m } = r.sol, dit = this.parle === r.vers
+      // La même taille à l'écran que les autres, si loin et si tourné qu'il soit : sa largeur mesurée à 1 cm, puis mis à l'échelle.
+      m.scale.setScalar(0.01)
       m.updateWorldMatrix(true, false)
-      r.sol.bouts = [-bord, bord].map((x) => px(m.localToWorld(new Vector3(x, 0, 0))))
+      const p = (x: number, z: number) => px(m.localToWorld(new Vector3(x, 0, z)))
+      const milieu = p(0, 0), large = 2 * COUCHE * (doigt ? RAYON_DOIGT : RAYON_SOURIS) * (dit ? 1.2 + 0.08 * Math.sin(t * 10) : 1.04 + 0.04 * Math.sin(t * 3.2))
+      const ax = Math.abs(p(1, 0).x - p(-1, 0).x), az = Math.abs(p(0, 1).x - p(0, -1).x)
+      const k = Math.min(2, (0.01 * large) / Math.max(1e-6, Math.hypot(ax, az)))
+      m.scale.set(ax < az ? k * ETIRE : k, 1, ax < az ? k : k * ETIRE)
+      r.sol.bouts = [-1, 1].map((cote) => ({ x: milieu.x + (cote * large) / 2, y: milieu.y }))
       m.visible = this.force > 0.01 && r.sol.bouts.every((b) => b.x > 0 && b.x < L && b.y > 0 && b.y < l)
       m.material.opacity = this.force * (dit ? 1 : 0.93 + 0.07 * Math.sin(t * 3.2))
       if (m.visible) { r.x = (r.sol.bouts[0].x + r.sol.bouts[1].x) / 2; r.y = (r.sol.bouts[0].y + r.sol.bouts[1].y) / 2; r.o.visible = false }
