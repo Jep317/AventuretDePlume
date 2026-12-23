@@ -328,6 +328,8 @@ document.body.append(relire)
 
 // ─── E2 : tourner les aiguilles ; le moteur juge l'heure ────────────────────────────────────────────────
 let lacher: (() => void) | null = null
+/** L'heure de la pancarte quand le geste s'est ouvert : dès que l'enfant l'a changée (juste ou non), le bouton bat. */
+let heureDeDepart = ''
 let voila: (() => void) | null = null
 $('#voila').onclick = () => { const f = voila; voila = null; f?.() }
 async function mettreLHeure(w: { moment: Moment; pas: Geste }): Promise<void> {
@@ -335,6 +337,7 @@ async function mettreLHeure(w: { moment: Moment; pas: Geste }): Promise<void> {
   for (let essai = 1; ; essai++) {
     await voir(vueHorloge(), 1.4)
     lacher = A.saisir(canvas, R.camera as PerspectiveCamera, R.orbit)
+    heureDeDepart = A.valeur(true)
     $('#voila').hidden = false
     relire.hidden = false
     relire.onclick = () => { if (!aLu && voila) { const v = voila; voila = null; lacher?.(); $('#voila').hidden = true; void lirePanneau().then(() => { void voir(vueHorloge(), 1.0); lacher = A.saisir(canvas, R.camera as PerspectiveCamera, R.orbit); $('#voila').hidden = false; voila = v }) } }
@@ -741,6 +744,7 @@ const tete = (b: Personnage) => b.versMonde(b.position('head'))
 // Ce qu'on entend ici (src/ambiance-lieux.ts).
 const son = new SonDesLieux({ muet: params.has('muet'), parle: () => !!voix.parle, lieu: () => `${ici}${etat.moment === 'soir' ? '@soir' : ''}`, defi: () => !$('#lecture-pres').hidden || !$('#choix').hidden })
 function image(dt: number): void {
+  $('#voila').classList.toggle('bat', !!voila && A.valeur(true) !== heureDeDepart)
   son.image(dt)
   horloge += dt
   const prets = attentes.filter((a) => horloge >= a.fin)

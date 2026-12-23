@@ -96,6 +96,10 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
   }
   e = await etat()
   if (e.horloge !== '16:00') throw new Error('l\'horloge devrait montrer 4 h : ' + e.horloge)
+  await p.waitForTimeout(300)
+  // Le bouton se voit : grand, à côté du cadran sans le couvrir, hors du coin de la pause, et il bat une fois l'heure changée.
+  const bouton = await p.evaluate(() => { const v = document.querySelector('#voila'), r = v.getBoundingClientRect(); return { x: r.left, bas: innerHeight - r.bottom, droite: innerWidth - r.right, h: r.height, bat: v.classList.contains('bat') } })
+  if (!bouton.bat || bouton.h < 64 || bouton.x < ecran.x + ecran.r || bouton.bas < 70 || bouton.droite < 0) throw new Error('le bouton de la pancarte : ' + JSON.stringify(bouton))
   await photo('pancarte-4h')
   await cliquer('#voila')
   e = await attendre('Plume assise', (x) => x.assise && x.heure > 13)
