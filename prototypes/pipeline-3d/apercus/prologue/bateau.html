@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Le bateau des loutres en 3D (jouable)</title>
-    <meta name="claude:search" content="Le bateau des loutres de l'aventure de Plume en 3D, jouable et branché sur le moteur : le ponton du port à marée basse, Perle qui refuse de partir, le panneau des marées à lire, l'horloge à aiguilles à mettre à 4 heures, la mer qui monte, Ondine ou Perle à la barre, la traversée, la crique de la plage est.">
+    <meta name="claude:search" content="Le bateau des loutres de l'aventure de Plume en 3D, jouable et branché sur le moteur : le ponton du port à marée basse, Perle qui refuse de partir, le panneau des marées à lire, la pancarte « Prochain départ » à régler, la mer qui monte, Ondine ou Perle à la barre, la traversée, la crique de la plage est.">
     <script>(()=>{const A=window,o={now:performance.now.bind(performance),image:requestAnimationFrame.bind(window),sansImage:cancelAnimationFrame.bind(window),delai:setTimeout.bind(window),sansDelai:clearTimeout.bind(window),tic:setInterval.bind(window),sansTic:clearInterval.bind(window),jouer:HTMLMediaElement.prototype.play,taire:HTMLMediaElement.prototype.pause};let r=!1,h=0,T=0;const w=()=>r?h:o.now()-T;performance.now=w;const c=new Map,I=(e,t)=>{const n=o.image(u=>{r||(c.delete(i),t(Math.max(h,u-T)))}),i=e??n;return c.set(i,{f:t,vrai:n}),i};window.requestAnimationFrame=e=>I(null,e);window.cancelAnimationFrame=e=>{const t=c.get(e);c.delete(e),o.sansImage(t?.vrai??e)};const B=()=>{if(!r)return;const e=[...c.values()];c.clear();for(const t of e){o.sansImage(t.vrai);try{t.f(h)}catch(n){reportError(n)}}};addEventListener("resize",()=>{r&&o.delai(B,60)});const d=new Map,C=(e,t)=>{const n=e.repete?o.tic(e.f,e.ms):o.delai(()=>{d.delete(i),e.f()},Math.max(0,e.fin-w())),i=t??n;return e.vrai=n,d.set(i,e),i},F=e=>(t,n=0,...i)=>{const u={f:()=>{typeof t=="function"&&t(...i)},ms:n,fin:w()+n,vrai:0,repete:e};if(!r)return C(u);const k=o.delai(()=>{});return d.set(k,u),k},R=e=>{const t=d.get(e);d.delete(e),o.sansDelai(t?.vrai??e)};window.setTimeout=F(!1);window.setInterval=F(!0);window.clearTimeout=window.clearInterval=R;const b=new Set,v=new Map,q=e=>{let t=v.get(e);return t||v.set(e,t={el:e,suites:[]}),t},S=e=>new Promise((t,n)=>q(e).suites.push({ok:t,ko:n}));HTMLMediaElement.prototype.play=function(){if(r)return S(this);for(const e of b)(e.paused||e.ended)&&b.delete(e);return b.add(this),o.jouer.call(this).catch(e=>{if(v.has(this))return S(this);throw e})};HTMLMediaElement.prototype.pause=function(){v.delete(this),o.taire.call(this)};const D=new Set;let M=[];window.AudioContext&&(window.AudioContext=class extends window.AudioContext{constructor(e){super(e),D.add(this)}});const a="speechSynthesis"in window?speechSynthesis:null;let p=null,m=null;if(a){const e=a.speak.bind(a),t=a.cancel.bind(a);a.speak=n=>{if(r){m=n;return}const i=p={u:n,ou:0};n.addEventListener("boundary",u=>{i.ou=u.charIndex}),n.addEventListener("end",()=>{p===i&&(p=null)}),e(n)},a.cancel=()=>{p=null,m=null,t()}}const U=()=>{if(!a||!p)return;const{u:e,ou:t}=p,n=new SpeechSynthesisUtterance(e.text.slice(t));n.lang=e.lang,n.pitch=e.pitch,n.rate=e.rate,n.volume=e.volume,n.voice=e.voice,n.onend=e.onend,n.onerror=e.onerror,e.onend=e.onerror=null,a.cancel(),m=n};let E=[];function z(){if(!r){h=w(),r=!0;for(const e of d.values())o.sansDelai(e.vrai);for(const e of b)!e.paused&&!e.ended&&(q(e),o.taire.call(e));M=[...D].filter(e=>e.state==="running");for(const e of M)e.suspend();U(),E=document.getAnimations().filter(e=>e.playState==="running"&&!s?.contains(e.effect?.target??null));for(const e of E)e.pause()}}function K(){if(!r)return;T=o.now()-h,r=!1;for(const[t,n]of[...d])C(n,t);for(const[t,n]of[...c])o.sansImage(n.vrai),I(t,n.f);const e=[...v.values()];v.clear();for(const{el:t,suites:n}of e){if(t.duration&&t.currentTime>=t.duration-.03){t.dispatchEvent(new Event("ended"));for(const i of n)i.ok();continue}t.play().then(()=>{for(const i of n)i.ok()},i=>{for(const u of n)u.ko(i)})}for(const t of M)t.resume();if(m){const t=m;m=null,a.speak(t)}for(const t of E)t.play()}const H=e=>{for(let t=0;t<frames.length;t++)try{const n=frames[t].plumePause;n&&e(n)}catch{}};let s=null,f,g,y,x=0,P=null;function N(){s=document.createElement("div"),s.id="pause",s.innerHTML=`<style>
     #pause button { position: fixed; padding: 0; border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; background: rgba(255, 250, 240, 0.78); box-shadow: 0 2px 8px rgba(40, 25, 10, 0.25); }
     #pause svg { display: block; margin: auto; fill: #4a3210; }
@@ -19,7 +19,7 @@
   <button id="pause-ii" title="Pause" aria-label="Pause"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
   <div id="pause-voile" hidden><button id="pause-reprise" title="Continuer" aria-label="Continuer"><svg width="56" height="56" viewBox="0 0 20 20"><path d="M6 3.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.8L7.5 2.3A1 1 0 0 0 6 3.2z"/></svg></button></div>`,(document.querySelector("#tout")??document.body).append(s),f=s.querySelector("#pause-ii"),g=s.querySelector("#pause-voile"),y=s.querySelector("#pause-reprise");for(const e of["pointerdown","pointerup","pointermove","mousedown","click"])s.addEventListener(e,t=>{t.stopPropagation(),e==="mousedown"&&t.preventDefault()});f.onclick=()=>{P=document.activeElement,L.figer(),f.classList.remove("vu"),g.hidden=!1,document.documentElement.classList.add("en-pause"),y.focus({preventScroll:!0})},y.onclick=()=>{g.hidden=!0,document.documentElement.classList.remove("en-pause"),P?.focus({preventScroll:!0}),L.repartir()}}const O=e=>e.getClientRects().length>0,W=()=>Array.from(document.querySelectorAll("#carte button, #barre")).some(O),L={get fige(){return r},figer(){z(),H(e=>e.figer())},repartir(){K(),H(e=>e.repartir())},montrer(){if(r||W())return;s||N(),f.classList.add("vu"),o.sansDelai(x);const e=()=>{f.matches(":hover")&&matchMedia("(hover: hover)").matches?x=o.delai(e,1e3):f.classList.remove("vu")};x=o.delai(e,2800)}};A.plumePause=L;let l=A;try{for(;l.parent!==l&&l.parent.plumePause;)l=l.parent}catch{}l.plumePause.fige&&z();const j=e=>{(e.type==="pointerdown"||e.pointerType==="mouse")&&l.plumePause.montrer()};addEventListener("pointerdown",j,!0);addEventListener("pointermove",j,!0);for(const e of["keydown","keyup"])addEventListener(e,t=>{r&&!s?.contains(t.target)&&!t.target.closest?.("#maison, #plein")&&(t.stopImmediatePropagation(),t.preventDefault())},!0);})();
 </script>
-    <script type="module" crossorigin src="./assets/bateau-CJ9xKdWK.js"></script>
+    <script type="module" crossorigin src="./assets/bateau-Bo_egKgs.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
     <link rel="modulepreload" crossorigin href="./assets/quai_voilier-BxojS8HZ.js">
     <link rel="modulepreload" crossorigin href="./assets/hutte_bouleau-8Bt44gAw.js">
@@ -28,49 +28,50 @@
     <link rel="modulepreload" crossorigin href="./assets/hutte_sapin-C7_pM8O1.js">
     <link rel="modulepreload" crossorigin href="./assets/nature_crabe-BTVrqxF8.js">
     <link rel="modulepreload" crossorigin href="./assets/nature_coquillage_valve-CJcgedu9.js">
-    <link rel="modulepreload" crossorigin href="./assets/plage_marches-x-CMYunz.js">
+    <link rel="modulepreload" crossorigin href="./assets/plage_marches-DxlpiMjF.js">
     <link rel="modulepreload" crossorigin href="./assets/panneau-DGRBKnbD.js">
     <link rel="modulepreload" crossorigin href="./assets/etiquette-eQ6kWim5.js">
     <link rel="modulepreload" crossorigin href="./assets/aiguilles-DlSRl3G_.js">
     <link rel="modulepreload" crossorigin href="./assets/preload-helper-PPVm8Dsz.js">
     <link rel="modulepreload" crossorigin href="./assets/relance-v1yrlYJt.js">
-    <link rel="modulepreload" crossorigin href="./assets/proposer-BWeh7k1k.js">
-    <link rel="modulepreload" crossorigin href="./assets/tableau-CQlF-OIj.js">
+    <link rel="modulepreload" crossorigin href="./assets/proposer-CT9gVtH1.js">
+    <link rel="modulepreload" crossorigin href="./assets/tableau-1GQnJntJ.js">
     <link rel="modulepreload" crossorigin href="./assets/decor-CcFbuXpH.js">
     <link rel="modulepreload" crossorigin href="./assets/farces-DGsRRHjb.js">
     <link rel="modulepreload" crossorigin href="./assets/eau-3_vqLIKH.js">
     <link rel="modulepreload" crossorigin href="./assets/relief-B_wCs5rf.js">
-    <link rel="modulepreload" crossorigin href="./assets/details-C9UFnQ_0.js">
-    <link rel="modulepreload" crossorigin href="./assets/littoral-monde-nReNd7iB.js">
+    <link rel="modulepreload" crossorigin href="./assets/details-CFi1f5BC.js">
+    <link rel="modulepreload" crossorigin href="./assets/littoral-monde-B51yUeeJ.js">
     <link rel="modulepreload" crossorigin href="./assets/quai_tonneau-DqchU7Sb.js">
     <link rel="modulepreload" crossorigin href="./assets/quai_pot_fleurs-TEa44Y20.js">
     <link rel="modulepreload" crossorigin href="./assets/quai_nuage-BqyQTaI0.js">
     <link rel="modulepreload" crossorigin href="./assets/quai_reverbere-DiQ2ckfV.js">
     <link rel="modulepreload" crossorigin href="./assets/village_arbre-BrTEI-zk.js">
-    <link rel="modulepreload" crossorigin href="./assets/tenir-Dm3lFJQN.js">
+    <link rel="modulepreload" crossorigin href="./assets/tenir-C4Ql8r1Q.js">
     <link rel="modulepreload" crossorigin href="./assets/perle-BhxmIGKo.js">
-    <link rel="modulepreload" crossorigin href="./assets/marche-BL7fUaSA.js">
-    <link rel="modulepreload" crossorigin href="./assets/index-BPyJKNT9.js">
-    <link rel="modulepreload" crossorigin href="./assets/explorer-bGhNdmq4.js">
-    <link rel="modulepreload" crossorigin href="./assets/la-main-w7m92r6L.js">
+    <link rel="modulepreload" crossorigin href="./assets/marche-BbTN_xMe.js">
+    <link rel="modulepreload" crossorigin href="./assets/index-DU_2P4zx.js">
+    <link rel="modulepreload" crossorigin href="./assets/explorer-BU-Yjqgz.js">
+    <link rel="modulepreload" crossorigin href="./assets/la-main-lDu5_9VW.js">
     <link rel="modulepreload" crossorigin href="./assets/ambiance-BSjpntHu.js">
     <link rel="modulepreload" crossorigin href="./assets/ambiance-lieux-B_q51y2b.js">
-    <link rel="modulepreload" crossorigin href="./assets/gestes-aHq_qtfY.js">
+    <link rel="modulepreload" crossorigin href="./assets/gestes-1wct-pj-.js">
     <link rel="modulepreload" crossorigin href="./assets/tranche-C9pfzHtv.js">
     <link rel="modulepreload" crossorigin href="./assets/voix-CLk-iQ_M.js">
     <link rel="modulepreload" crossorigin href="./assets/andika-latin-400-normal-IK954c-2.js">
-    <link rel="modulepreload" crossorigin href="./assets/camera-pHrppoOF.js">
+    <link rel="modulepreload" crossorigin href="./assets/camera-DFBU1ZZ3.js">
     <link rel="modulepreload" crossorigin href="./assets/reprise-DX6ZePOr.js">
-    <link rel="modulepreload" crossorigin href="./assets/enchaine-Bgy_YgF5.js">
+    <link rel="modulepreload" crossorigin href="./assets/enchaine-B4-WMoNM.js">
     <link rel="modulepreload" crossorigin href="./assets/lire-TqYd9uyz.js">
-    <link rel="modulepreload" crossorigin href="./assets/envolee-D6CTFM_V.js">
+    <link rel="modulepreload" crossorigin href="./assets/envolee-Cj2Dsb3Q.js">
     <link rel="modulepreload" crossorigin href="./assets/bouche-CTxGBdZo.js">
     <link rel="modulepreload" crossorigin href="./assets/voix-CFG2kkBB.js">
     <link rel="modulepreload" crossorigin href="./assets/ponton.lieu-CexUqbxw.js">
-    <link rel="modulepreload" crossorigin href="./assets/plage.lieu-AH--hwFw.js">
+    <link rel="modulepreload" crossorigin href="./assets/plage.lieu-Cg1WDcy8.js">
     <link rel="modulepreload" crossorigin href="./assets/dictees-CM93WY0W.js">
     <link rel="modulepreload" crossorigin href="./assets/ecrire-wjaNXuUi.js">
-    <link rel="modulepreload" crossorigin href="./assets/bateau-papier-YVVnnN3P.js">
+    <link rel="modulepreload" crossorigin href="./assets/bateau-papier-CL0YTP55.js">
+    <link rel="modulepreload" crossorigin href="./assets/corde-BLYlMO8b.js">
     <link rel="stylesheet" crossorigin href="./assets/panneau-CFAj1_1d.css">
     <link rel="stylesheet" crossorigin href="./assets/page-CwUHV8yl.css">
     <link rel="stylesheet" crossorigin href="./assets/arrivee-BeiCO4-D.css">
@@ -89,18 +90,18 @@
     <link rel="preload" as="fetch" crossorigin="" href="./assets/hutte_fleurs-DCOwWK9h.glbz">
     <link rel="preload" as="fetch" crossorigin="" href="./assets/nature_algues-DWen0IGW.glbz">
     <link rel="preload" as="fetch" crossorigin="" href="./assets/nature_crabe-Ch9NSS2D.glbz">
-    <link rel="preload" as="fetch" crossorigin="" href="./assets/plage_debarcadere-pGE4GGUk.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/plage_debarcadere-jF_RTCU9.glbz">
     <link rel="preload" as="fetch" crossorigin="" href="./assets/ponton_algues-DmcdJgOM.glbz">
     <link rel="preload" as="fetch" crossorigin="" href="./assets/ponton_horloge-VzTwxbQE.glbz">
     <link rel="preload" as="fetch" crossorigin="" href="./assets/ponton_jetee-BU0GZYXA.glbz">
     <link rel="preload" as="fetch" crossorigin="" href="./assets/port_bache-tKBEvPOQ.glbz">
     <link rel="preload" as="fetch" crossorigin="" href="./assets/port_lentille-D5-55HbN.glbz">
-    <link rel="preload" as="fetch" crossorigin="" href="./assets/port_maison_a-DOjwxfjy.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/port_maison_a-CADDoPV_.glbz">
     <link rel="preload" as="fetch" crossorigin="" href="./assets/port_maison_b-CiCYwn8U.glbz">
     <link rel="preload" as="fetch" crossorigin="" href="./assets/port_maison_c-Bgzo2TC3.glbz">
     <link rel="preload" as="image" crossorigin="" href="./assets/ponton_jetee-qc-2TApp.webp">
     <link rel="preload" as="image" crossorigin="" href="./assets/ponton_quai-CWAd-9kf.webp">
-    <link rel="preload" as="image" crossorigin="" href="./assets/port_maison_a-CzJ7rD-M.webp">
+    <link rel="preload" as="image" crossorigin="" href="./assets/port_maison_a-A01nIDl2.webp">
     <link rel="preload" as="image" crossorigin="" href="./assets/port_maison_b-BbwCR22r.webp">
     <link rel="preload" as="image" crossorigin="" href="./assets/port_maison_c-BV-JO0sW.webp">
     <link rel="preload" as="image" crossorigin="" href="./assets/port_remise-DYkRZbYu.webp">
@@ -123,7 +124,7 @@
     </div>
     <div id="lecture-pres" class="lecture-pres" hidden><p id="ecrit"></p><div class="boutons"><button id="lire-ensemble">Lire avec Plume</button><button id="j-ai-lu" class="vert">J'ai lu</button></div></div>
     <div id="choix" hidden></div>
-    <button id="voila" class="vert" hidden>⏰ Voilà l'heure !</button>
+    <button id="voila" class="vert" hidden>⏰ On part à cette heure !</button>
     <div id="fin" hidden><p>Plume a traversé la mer !</p><button id="rejouer">↻ Rejouer</button></div>
     <div id="barre">
       <span id="quoi"></span>
@@ -142,6 +143,7 @@
       #choix { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); display: flex; gap: 14px; z-index: 7; }
       #choix[hidden], #voila[hidden] { display: none; }
       #choix button, #voila { font-size: 20px; padding: 10px 18px; border-radius: 12px; }
+      #choix button.montre { background: #FFE9A8; border-color: #E0A030; }
       #voila { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: 64px; z-index: 7; background: #5c9a4a; border-color: #4b8239; color: #fff; }
       #tourner { display: none; position: fixed; inset: 0; z-index: 20; background: rgba(40, 28, 16, 0.82); color: #fff; font-size: 64px; align-items: center; justify-content: center; }
       @media (orientation: portrait) and (max-width: 600px) { #tourner { display: flex; } }
