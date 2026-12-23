@@ -5358,5 +5358,47 @@
   "exag": 0.85,
   "cfg": 0.3,
   "emotion": null
+ },
+ "d5b2729a": {
+  "qui": "ondine",
+  "texte": "Bonjour, Boulon ! Regarde comme il danse sur les vagues !",
+  "fichier": "d5b2729a.mp3",
+  "sim": 0.67,
+  "entendu": "Bonjour, boulons. Regarde comme ils dansent sur les vagues.",
+  "duree": 3.72,
+  "exag": 0.9,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "c4399a05": {
+  "qui": "boulon",
+  "texte": "La corde est bien serrée. Il ne partira pas tout seul !",
+  "fichier": "c4399a05.mp3",
+  "sim": 1.0,
+  "entendu": "La corde est bien serrée. Il ne partira pas tout seul.",
+  "duree": 3.18,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "92d08fdc": {
+  "qui": "boulon",
+  "texte": "Je tourne la grande aiguille pour mettre l’heure de mon petit mot.",
+  "fichier": "92d08fdc.mp3",
+  "sim": 1.0,
+  "entendu": "Je tourne la grande aiguille pour mettre l'heure de mon petit mot.",
+  "duree": 3.22,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

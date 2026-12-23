@@ -13044,5 +13044,173 @@
   "exag": 0.59,
   "cfg": 0.55,
   "emotion": null
+ },
+ "446b8edd": {
+  "qui": "plume",
+  "texte": "La corde est bien serrée. Il ne partira pas tout seul !",
+  "fichier": "446b8edd.mp3",
+  "sim": 1.0,
+  "entendu": "La corde est bien serrée, il ne partira pas tout seul.",
+  "duree": 3.22,
+  "exag": 0.79,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "7471b034": {
+  "qui": "plume",
+  "texte": "Je tourne la grande aiguille pour mettre l’heure de mon petit mot.",
+  "fichier": "7471b034.mp3",
+  "sim": 1.0,
+  "entendu": "Je tourne la grande aiguille pour mettre l'heure de mon petit mot.",
+  "duree": 2.8,
+  "exag": 0.72,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "095abf27": {
+  "qui": "perle",
+  "texte": "L’après-midi, on continue de compter après midi : à treize heures, la petite aiguille est sur le un.",
+  "fichier": "095abf27.mp3",
+  "sim": 0.7,
+  "entendu": "L'après-midi, on continue de compter après-midi, à 13h, la petite aiguille est sur le 1.",
+  "duree": 6.37,
+  "exag": 0.51,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "0665cae2": {
+  "qui": "ondine",
+  "texte": "Bonjour, Plume ! Regarde comme il danse sur les vagues !",
+  "fichier": "0665cae2.mp3",
+  "sim": 1.0,
+  "entendu": "Bonjour Plume, regarde comme il danse sur les vagues.",
+  "duree": 3.34,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "d9d4586c": {
+  "qui": "ondine",
+  "texte": "Et voilà, un grand tour ! Tu reviens quand tu veux.",
+  "fichier": "d9d4586c.mp3",
+  "sim": 1.0,
+  "entendu": "Et voilà, un grand tour, tu reviens quand tu veux.",
+  "duree": 2.53,
+  "exag": 0.9,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "8902f9c2": {
+  "qui": "perle",
+  "texte": "Un chapeau à l’eau ? Je regarde bien le courant… et je plonge !",
+  "fichier": "8902f9c2.mp3",
+  "sim": 1.0,
+  "entendu": "Un chapeau à l'eau, je regarde bien le courant et je plonge.",
+  "duree": 3.38,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "a3e3be49": {
+  "qui": "ondine",
+  "texte": "Ce n’est pas pour moi… Dommage, j’aime tant recevoir des lettres !",
+  "fichier": "a3e3be49.mp3",
+  "sim": 0.92,
+  "entendu": "Ce n'est pas pour moi, dommage. J'aime temps recevoir des lettres.",
+  "duree": 3.52,
+  "exag": 0.51,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "28e1cf02": {
+  "qui": "perle",
+  "texte": "Attends, je vérifie… Non, ce n’est pas pour moi.",
+  "fichier": "28e1cf02.mp3",
+  "sim": 1.0,
+  "entendu": "Attends, je vérifie, non, ce n'est pas pour moi.",
+  "duree": 3.24,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "fdfa9de1": {
+  "qui": "perle",
+  "texte": "Pile à l’heure ! Et bien au chaud. J’aime les gens prudents.",
+  "fichier": "fdfa9de1.mp3",
+  "sim": 1.0,
+  "entendu": "Pile à l'heure et bien au chaud. J'aime les gens prudents.",
+  "duree": 3.69,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "127e285d": {
+  "qui": "perle",
+  "texte": "Pas encore ! La petite aiguille montre l’heure. La grande doit être tout en haut.",
+  "fichier": "127e285d.mp3",
+  "sim": 1.0,
+  "entendu": "Pas encore. La petite aiguille montre l'heure. La grande doit être tout en haut.",
+  "duree": 5.14,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "7fcdd24b": {
+  "qui": "margot",
+  "texte": "Des nouvelles du port ? J’en ai plein le bec ! Je file tout raconter !",
+  "fichier": "7fcdd24b.mp3",
+  "sim": 1.0,
+  "entendu": "Des nouvelles du port, j'en ai plein le bec, je file tout raconter.",
+  "duree": 3.6,
+  "exag": 0.95,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "6424a5a2": {
+  "qui": "margot",
+  "texte": "Non, non, non ! Ce n’est pas pour moi ! Relis vite !",
+  "fichier": "6424a5a2.mp3",
+  "sim": 1.0,
+  "entendu": "Non, non, non. Ce n'est pas pour moi. Relis, vite !",
+  "duree": 3.01,
+  "exag": 0.83,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
  }
 }
