@@ -851,6 +851,7 @@ async function lireBoite(n: number, c: string): Promise<Touchable | null> {
   const texte = CASES.find((x) => x.id === c)?.etiquette ?? ''
   noter(`lit de près la boîte « ${c} »`)
   lue = c
+  boiteLue = true
   boutonLarge.hidden = true                 // de près, c'est « Revenir » qui ramène
   $('#ecrit').hidden = !texte
   await lecture.approcher(decor!.T.meubles.get(`boite.${c}`)!, 'nom', texte, STYLE_BOITE)
@@ -2066,12 +2067,20 @@ nav.reperes.caches = () => presX !== null || lue !== null
 let largeVoulu = false
 function longer(x: number): void {
   const p = ici.pres!
+  if (presX === null) queueMicrotask(rappelerLesBoites)
   largeVoulu = false
   presX = Math.min(p.a, Math.max(p.de, x))
   const v = p.vue
   void cam.aller([presX + v[0], v[1], v[2], presX + v[3], v[4], v[5]], 0.8)
   $<HTMLButtonElement>('#longer-g').disabled = presX <= p.de + 0.01
   $<HTMLButtonElement>('#longer-d').disabled = presX >= p.a - 0.01
+}
+/** Une boîte déjà lue de près dans cette partie : l'enfant sait que cela se fait. */
+let boiteLue = false
+/** Devant les boîtes, de près : tant qu'aucune n'a été touchée, Plume redit qu'il faut le faire (Jérémie, 23/12). */
+function rappelerLesBoites(): void {
+  const b = !boiteLue && pret && presX !== null ? butIci() : null
+  if (b?.dit.cle === 'V5' && !voix.parle) voix.libre(direBut(partie, b))
 }
 // Une gourmandise à offrir : du plan large, les flèches mènent aussi près des habitants (sur un téléphone, ils sont
 // petits, et deux sont hors de l'image) ; un bouton ramène au plan large. Pareil dès qu'une boîte peut se lire : deux des
@@ -2953,7 +2962,14 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
   await arriver(n, etat.lieu, depart0)
   majDecor()
   await derouler(n)
-  await direArrivee(n)
+  // Ce qui se présente tout seul (l'horloge à oiseau, l'album, un jeu) passe d'abord ; le but se dit en dernier, juste
+  // avant de rendre la main : « Touche la porte » coupé par le coucou, on ne savait plus quoi faire (Jérémie, 23/12).
+  let aDire: 'arrivee' | 'geste' | null = null
+  const direEnsuite = async (quoi: 'arrivee' | 'geste') => {
+    if (COURRIER || APRES) return direArrivee(n, quoi === 'geste')
+    if (aDire !== 'arrivee') aDire = quoi
+  }
+  await direEnsuite('arrivee')
   for (;;) {
     encore(n)
     garderPartie()
@@ -2973,7 +2989,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       etat = begin(H, etat, seance.ctx, seul)
       await derouler(n)
       if (COURRIER) colisAnnonce = !lettresEnMain(etat).length
-      await direArrivee(n)                                     // le mot de Margot lu : par où commencer
+      await direEnsuite('arrivee')                             // le mot de Margot lu : par où commencer
       continue
     }
     if (!COURRIER && machineAPresenter()) { await jouerAnnexe(n, 'machine'); respirer(); continue }
@@ -2991,6 +3007,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     if (annexe) { await jouerAnnexe(n, annexe); if (annexe !== 'album') respirer(); continue }
     // La question de Barnabé attend de près : le plan large revient, pour que Milo et le mur de cartes restent à portée de doigt.
     if (etat.enCours && jeuxDeLaPoste()) void cam.aller(planLarge(), 0.9)
+    if (aDire) { const quoi = aDire as 'arrivee' | 'geste'; aDire = null; await direArrivee(n, quoi === 'geste') }
     const toucheIci = attendreToucher()
     if (COURRIER && lettresEnMain(etat).length) {
       // (Un petit mot en main : la deuxième fois, Plume rappelle qu'on peut attendre l'heure.)
@@ -3070,7 +3087,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       if (COURRIER && (ici.lieu === 'village.rue-de-mirabou' || ici.lieu === 'village.boulangerie' || vuDePres)) { vuDePres = false; await revenirEnVue(n) }
       // Ce que Plume se dit quand une tâche du lieu est finie (V20 : toutes les lettres de la rue) : elle revient
       // d'abord à sa place dans la rue, pour qu'on la voie.
-      await direArrivee(n, true)
+      await direEnsuite('geste')
       continue
     }
     const de = etat.lieu
@@ -3109,7 +3126,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     await arriver(n, etat.lieu, depuis)
     majDecor()
     await derouler(n)
-    await direArrivee(n)
+    await direEnsuite('arrivee')
   }
 }
 // ─── La fin d'une journée de courrier ────────────────────────────────────────────────────────────────────────
@@ -3693,6 +3710,7 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   attendues.clear()
   prises.clear()
   dernierBut = null
+  boiteLue = false
   choisie = null
   vol = null
   margot.effacer()

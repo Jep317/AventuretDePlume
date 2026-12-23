@@ -1251,6 +1251,8 @@ Jérémie : « on a des lettres, mais on sait pas du tout où aller […] que l'
 
 - Une lettre se cherche par son `id` (`lettre.l5`, `lettre`), jamais par son modèle : elles ont toutes le même. `parNom` rendait la lettre du tilleul ou du filet quand on demandait celle de la boulangerie ; l'une revenait, ou disparaissait, selon l'autre.
 - `majDecor` passe avant l'image, pour toutes les parties : en reprenant, rien de déjà ramassé ne se voit pendant l'arrivée. Contrôlé par `etat().lettresVues` (jouer-tournee-lettres, jouer-reprise).
+- Rue de Mirabou : la sacoche (V2a) se dit avant « Touche une boîte pour lire son nom… » (V5), le geste à faire venant en dernier.
+- Le but se dit en dernier (`aDire` dans `promenade`) : ce qui se présente tout seul (horloge à oiseau, album, jeu) passe avant, puis « Touche la porte ». Devant les boîtes de près, V5 se redit jusqu’à la première boîte lue. Robot : jouer-tournee-ordre (avec les jeux annexes).
 - Ce que l'histoire attend passe devant un jeu annexe qui en cache un coin (`devant` : le filet et la vieille machine de Boulon).
 
 ## Ce qui est commun, ce qui est propre à un personnage
