@@ -1,15 +1,16 @@
 // La fin d'une journée de l'aventure (critique du jeu, lot CR4 ; Jérémie, 22/12 : « une belle récompense ») : un vrai
 // moment, posé sur une image du jeu. Plume dit la journée (textes validés) → un coffre que l'enfant ouvre d'un toucher,
 // les gemmes volent une à une dans la bourse → ce que la journée donne de particulier (la casquette de Barnabé) → le
-// carnet de la fête s'ouvre et ce qu'on a trouvé se range dans ses cases, sous les yeux de l'enfant.
+// carnet de la fête s'ouvre, Plume rappelle ce qu'il faut, et ce qu'on a trouvé se range dans ses cases ; à chacune elle dit
+// POURQUOI elle se remplit (Jérémie, 23/12 : « Pourquoi on a trouvé ça ? »), et le redit quand on touche la case.
 //   await finDeJournee({ jour: 'nuit', etat, dire, vite, muet })
 // À appeler par la page du moteur, à la fin de la journée et avant `signalerFin`. Les gemmes ne se donnent qu'une fois par
 // partie (registre, `fin:<jour>`), dans la bourse d'ESSAI de l'aventure (src/annexes.ts) : jamais dans la sauvegarde du jeu.
 import './fin-journee.css'
 import { musiqueIci } from './ambiance'
 import { annexes, type Trace } from './annexes'
-import { CASES, estTrouvaille, ranger, TROUVAILLES, trouvaillesDe, type Trouvaille } from './carnet'
-import { FIN_DE, GEMMES_POUR_TOI, LA_CASQUETTE, LE_CARNET, type Journee } from './fin-journee.textes'
+import { CASES, desJoursDAvant, estTrouvaille, ranger, TROUVAILLES, trouvaillesDe, type Trouvaille } from './carnet'
+import { ET_AUJOURDHUI, FIN_DE, GEMMES_POUR_TOI, LA_CASQUETTE, LE_CARNET, POURQUOI, type Journee } from './fin-journee.textes'
 import type { Etat } from '../../../src/adventure/noyau/types'
 import { selonLeHeros } from './attente'
 import { HEROS } from './heros'
@@ -146,15 +147,15 @@ export async function finDeJournee(o: OptionsFin): Promise<void> {
     await dit
   }
 
-  /** Le carnet : ce qui y était déjà est là ; ce qu'on a trouvé aujourd'hui s'y pose, case après case. */
+  /** Le carnet : ce qui y était déjà est là ; ce qu'on a trouvé aujourd'hui s'y pose, case après case, et Plume dit pourquoi. */
   async function ouvrirLeCarnet(): Promise<void> {
-    const deja = annexes.trace('carnet', estCarnet) ?? []
-    const tout = ranger([...deja, ...trouvaillesDe(o.jour, o.etat)])
     const neuves = trouvaillesDe(o.jour, o.etat)
+    const tout = ranger([...desJoursDAvant(o.jour, annexes.trace('carnet', estCarnet) ?? []), ...neuves])
     annexes.noter('carnet', tout)
     const carnet = element('div', 'fj-carnet')
     const cases = CASES.map((c) => {
-      const k = element('div', 'fj-case')
+      const k = bouton('', () => void redire(c.id), 'fj-case')
+      k.disabled = true
       k.dataset.case = c.id
       const place = element('div', 'fj-place')
       k.append(place, element('p', '', c.nom))
@@ -168,11 +169,19 @@ export async function finDeJournee(o: OptionsFin): Promise<void> {
       return { id: c.id, k, poser }
     })
     const posees = new Set<Trouvaille>()
+    /** L'enfant touche une case remplie : Plume redit pourquoi elle l'est (rien d'autre ne se touche pendant ce temps). */
+    const redire = async (id: string) => {
+      ouvrir(false)
+      for (const t of tout.filter((x) => TROUVAILLES[x].case === id)) await dire('carnet-rempli', POURQUOI[t])
+      ouvrir(true)
+    }
+    const ouvrir = (oui: boolean) => { for (const c of cases) c.k.disabled = !oui || !tout.some((t) => TROUVAILLES[t].case === c.id) }
     for (const c of cases) c.poser()
     carnet.append(...cases.map((c) => c.k))
     scene.replaceChildren(carnet)
     son(392, 0)
     await dire('carnet', LE_CARNET)
+    await dire('carnet', ET_AUJOURDHUI)
     for (const c of cases) {
       const l = tout.filter((t) => neuves.includes(t) && TROUVAILLES[t].case === c.id)
       if (!l.length) continue
@@ -180,8 +189,10 @@ export async function finDeJournee(o: OptionsFin): Promise<void> {
       c.poser()
       c.k.classList.add('neuve')
       son(659, 0); son(988, 0.1)
-      await attendre(1.1)
+      // Écrit au moins un instant, même quand l'enfant passe la voix.
+      for (const t of l) await Promise.all([dire('carnet', POURQUOI[t]), attendre(1.1)])
     }
+    ouvrir(true)
     ecran.dataset.etape = 'carnet-rempli'
   }
 }

@@ -3752,7 +3752,10 @@ Demande de Jérémie : « une belle récompense » à chaque fin de journée, un
   (10, 15, 20), le cadeau s'il y en a un, puis les quatre cases du carnet. Chaque écran attend « Continuer ».
   Payé UNE fois par partie (`fin:<jour>` dans les `vus` des annexes) ; `oublierLesJournees()` au départ d'une partie neuve.
   Une journée de plus = une entrée dans `GEMMES_DE`, une image dans `src/attente/`, un texte dans `fin-journee.textes.ts`.
-- **Le carnet** (`src/carnet.ts`) se CALCULE depuis l'état du moteur, il ne se garde pas : seul ce qui est neuf brille.
+- **Le carnet** (`src/carnet.ts`) : ce que la journée apporte se CALCULE depuis l'état du moteur ; les journées d'avant sont
+  une trace du registre, et tout ce qui n'est pas d'une journée d'avant y est ignoré (reste d'une autre partie). Plume dit
+  ce qu'il faut pour la fête, puis à chaque case POURQUOI elle se remplit (`POURQUOI`, fin-journee.textes.ts) ; toucher
+  la case le redit. Une trouvaille de plus = une entrée dans `TROUVAILLES` et sa phrase (le compilateur la réclame).
 - **La casquette** : `recu:casquette` dans les `vus`. `tenueDeLHistoire` (src/vestiaire.ts) la pose dans toutes les pages
   d'après, à la place du chapeau du jeu ; un chapeau choisi depuis au vestiaire l'emporte. `avantLaCasquette()` dans les
   pages d'avant (arrivée, tri, tournée). Le vestiaire du JEU la reçoit en s'ouvrant (`src/state/adventureGifts.ts`) :
