@@ -43,6 +43,17 @@ export interface Touchable { vers: string; zones?: Zone[]; objets?: string[]; ch
 const CHEMIN = /^((aller:|chemin:)?[a-z-]+\.[a-z-]+|chemin:[a-z-]+|train)$/
 export const estChemin = (t: Touchable) => t.repere ?? CHEMIN.test(t.vers)
 
+/** Le rayon touche-t-il une des zones de cette chose (« objet#zone »), même fermée ? Pour dire pourquoi un chemin attend. */
+export function surZone(rayon: Raycaster, t: Touchable, objet: (nom: string) => ObjetLieu | undefined, marge = 0.05): boolean {
+  return (t.objets ?? []).some((ref) => {
+    const [nom, zn] = ref.split('#'), o = objet(nom), z = zn ? o?.zones?.[zn] : undefined
+    if (!o || !z) return false
+    o.racine.updateWorldMatrix(true, false)
+    const ray = rayon.ray.clone().applyMatrix4(o.racine.matrixWorld.clone().invert())
+    return ray.intersectsBox(new Box3().setFromCenterAndSize(new Vector3(...z.centre), new Vector3(...z.demi).multiplyScalar(2)).expandByScalar(marge))
+  })
+}
+
 /** Un lieu tel que la tournée le montre. */
 export interface DeclLieu {
   lieu: string

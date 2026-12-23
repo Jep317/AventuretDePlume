@@ -4416,6 +4416,8 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
 - **Placer un rond doré à la main** (23/12, la boulangerie de la place) : `rond: [x, y, z]` sur la chose touchable du fichier de lieu,
   quand sa porte est derrière un panneau. Un rond placé ainsi ne s'écarte que du bouton de pause, pas de tout le coin bas droit.
   Sous un panneau, le rond mène où dit le panneau : celui du moulin est sous « MOULIN », la boulangerie a le sien, plus à gauche.
+- **Un chemin fermé dit pourquoi** (`FERMES`, chemins-dits.textes.ts ; `surZone`, navigation.ts) : toucher le panneau « MOULIN » pendant la
+  tournée fait dire à Plume qu'elle la finit d'abord ; le soir, qu'elle ira demain. Un chemin fermé de plus = une ligne.
 
 ## Rappeler qu'un texte se relit (23/12)
 

@@ -6,6 +6,12 @@
 const plume = (texte: string) => ({ qui: 'plume', texte })
 const PLACE = plume('Par là, je retourne sur la place.'), QUAI = plume('Par là, je reviens au quai.'), GROTTE = plume('Je pourrais entrer dans la grotte.')
 
+/** Un chemin encore fermé, quand on touche son panneau (Jérémie, 23/12 : « Comment justifier la fermeture temporaire ? ») :
+ *  pendant la tournée, puis le soir. PROPOSÉS, à relire en jeu. */
+export const FERMES: Record<string, Record<string, { tournee: { qui: string; texte: string }; soir: { qui: string; texte: string } }>> = {
+  'village.place': { 'riviere.rive-ouest': { tournee: plume('Le moulin, c’est loin. Je finis d’abord ma tournée !'), soir: plume('Il se fait tard. J’irai voir le moulin demain.') } },
+}
+
 export const PAR_OU = plume('Voyons, par où je pourrais aller ?')
 export const CHEMINS: Record<string, Record<string, { qui: string; texte: string }>> = {
   'village.place': {
