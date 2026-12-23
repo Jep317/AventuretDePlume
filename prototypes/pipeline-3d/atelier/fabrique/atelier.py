@@ -356,6 +356,12 @@ def fabriquer(o, out, base=None, mouvements=None):
     lisse = np.zeros(len(FACES), bool)
     for pc in pieces:
         lisse[pc['f0']:pc['f1']] = pc['lisse']
+        if pc.get('qui') is not None and not pc['lisse']:      # formes assemblées : une forme `doux` est ronde, ses fonds plats restent plats
+            qf = np.asarray(pc['qui'])[pc['faces'][:, 0]]
+            for i, p in enumerate(pc['parts']):
+                if getattr(p, 'doux', False):
+                    k = pc['f0'] + np.flatnonzero(qf == i)
+                    lisse[k if p.k != 'y' else k[np.arange(len(k)) % 4 < 2]] = True
     me.polygons.foreach_set('use_smooth', lisse.tolist())
     log(f'peau : {len(VERTS)} points, {len(FACES)} triangles')
 
