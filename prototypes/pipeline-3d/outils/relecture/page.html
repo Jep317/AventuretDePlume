@@ -31,6 +31,12 @@ header p{margin-top:6px;max-width:60ch}
 main{padding-block:20px 120px}
 .chapitre{margin-top:34px}
 .chapitre>h2{margin-bottom:12px}
+.onglets{display:flex;gap:8px;margin-bottom:14px}
+.onglets a{flex:1;min-height:48px;display:grid;place-items:center;text-align:center;border-radius:12px;background:var(--case);color:inherit;text-decoration:none;font-weight:700}
+.onglets [aria-current]{background:var(--mer);color:#fff}
+.jeu .ligne{grid-template-columns:minmax(0,1fr) auto}
+.jouer{min-height:44px;display:inline-flex;align-items:center;padding-inline:18px;border-radius:22px;background:var(--mer);color:#fff;font-weight:700;text-decoration:none}
+.jeu .bas{display:flex;gap:14px;align-items:center;font-size:14px}.jeu .bas a{color:inherit;min-height:44px;display:inline-flex;align-items:center}
 #cherche{width:100%;min-height:48px;border:2px solid var(--trait);border-radius:14px;background:var(--bg);padding:8px 14px;font-size:16px}
 /* le chemin */
 .fleche{width:0;margin:0 auto;border-left:3px dashed var(--trait);height:22px;position:relative}
@@ -304,7 +310,7 @@ function vueChemin() {
   const q = el('input', { id: 'cherche', type: 'search', placeholder: 'Chercher une phrase, un nom, un mot…', ariaLabel: 'Chercher dans toute l’histoire', oninput: () => { chercher(q.value, res); suite.hidden = !!q.value.trim() } })
   const suite = el('div', {}, D.chapitres.map((ch) => el('section', { className: 'chapitre' }, el('h2', {}, ch.titre), ch.aCote ? el('div', { className: 'grille' }, D.cases.filter((c) => c.ch === ch.id && (!c.heros || heros === 'plume' || c.heros === heros)).map((c) => tuile(c))) : chemin(ch))))
   const v = Object.values(D.voix).length
-  return [q, el('p', { className: 'note', style: 'margin-top:10px' }, `${D.cases.length} tableaux, ${v} répliques, ${Object.keys(D.docs).length} écrits. Page mise à jour le ${new Date(D.fait).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. `, el('a', { href: '#demandes', style: 'color:inherit' }, 'Mes demandes')), res, suite]
+  return [onglets(''), q, el('p', { className: 'note', style: 'margin-top:10px' }, `${D.cases.length} tableaux, ${v} répliques, ${Object.keys(D.docs).length} écrits. Page mise à jour le ${new Date(D.fait).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. `, el('a', { href: '#demandes', style: 'color:inherit' }, 'Mes demandes')), res, suite]
 }
 const nu = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'").toLowerCase()
 function chercher(q, res) {
@@ -316,6 +322,21 @@ function chercher(q, res) {
     if (l.length < 60 && nu(t).includes(q)) l.push(ligne(x, c, true))
   }
   res.replaceChildren(el('p', { className: 'note', style: 'margin-top:14px' }, l.length ? `${l.length === 60 ? 'Les 60 premières' : l.length} trouvées` : 'Rien trouvé. Essaie un mot plus court.'), ...l)
+}
+
+// ─── Les jeux et défis, chacun joué seul ───
+const onglets = (la) => el('nav', { className: 'onglets', ariaLabel: 'Vues de la page' }, [['', 'L’histoire'], ['jeux', 'Jeux et défis']].map(([h, t]) => el('a', { href: '#' + h, 'aria-current': h === la ? 'page' : null }, t)))
+const enJeu = (essai, h) => `https://raw.githack.com/Jep317/AventuretDePlume/${D.etoile}/prototypes/pipeline-3d/apercus/prologue/jouer.html#${essai}${h === 'plume' ? '' : '&heros=' + h}`
+const boutonJouer = (d) => el('a', { className: 'jouer', href: enJeu(d.essai, d.heros ?? heros), target: '_blank', rel: 'noopener', ariaLabel: 'Jouer : ' + d.titre }, 'Jouer')
+function vueJeux() {
+  return [onglets('jeux'), el('p', { className: 'note' }, `Chaque bouton lance le jeu tout de suite, avec ${nomDe('plume', heros)}. Rien n’est gardé dans la partie de l’enfant.`),
+    el('div', { className: 'sauts', style: 'margin-top:10px' }, D.jeux.map((g, i) => el('a', { href: '#jeux', onclick: (e) => { e.preventDefault(); $('#groupe-' + i).scrollIntoView() } }, g.titre.replace(/^Courrier : les /, '')))),
+    ...D.jeux.map((g, i) => el('section', { className: 'bloc', id: 'groupe-' + i, style: 'scroll-margin-top:80px' }, el('h3', {}, g.titre, g.si ? el('small', {}, g.si) : ''), g.l.map((d) => {
+      const e = el('div', { className: 'el jeu' }), c = laCase(d.tableau)
+      e.append(el('div', { className: 'ligne' }, el('div', {}, el('span', { className: 'qui' }, d.titre), el('br'), d.fait), boutonJouer(d)),
+        el('div', { className: 'bas' }, el('a', { href: lien(c.id) }, 'Relire le tableau'), modifier({ genre: 'c', case: c, titre: `Le jeu « ${d.titre} »`, repere: `défi ${d.essai.replace(/&(sans-annexes|seulement|annexes=neuf|jeu)(?=&|$)/g, '')}, tableau ${c.id}` }, e)))
+      return e
+    })))]
 }
 
 // ─── Un tableau ───
@@ -407,15 +428,16 @@ function vueTableau(c) {
     e.append(el('div', { className: 'ligne' }, boutonSon((b) => jouer(`sons/${s.f}.mp3`, 1, b)), el('div', {}, el('span', { className: 'qui' }, s.n), el('br'), el('small', {}, `${s.g}, volume ${Math.round(s.v * 100)} % dans le jeu`)), modifier({ genre: 's', case: c, titre: `Son : ${s.n} (${s.g.toLowerCase()})`, repere: `son ${s.f}, tableau ${c.id}` }, e)))
     return e
   })))
-  const essai = c.essai ? `https://raw.githack.com/Jep317/AventuretDePlume/${D.etoile}/prototypes/pipeline-3d/apercus/prologue/jouer.html#${c.essai}${h === 'plume' ? '' : '&heros=' + h}` : null
-  const outils = el('div', { className: 'rang' }, el('label', {}, fond, 'Avec le fond sonore'), essai ? el('a', { href: essai, target: '_blank', rel: 'noopener', style: 'color:inherit' }, 'Voir en jeu') : null)
+  const essai = c.essai ? enJeu(c.essai, h) : null, aJouer = c.id === 'courrier' ? [] : D.jeux.flatMap((g) => g.l).filter((d) => d.tableau === c.id)
+  const outils = el('div', { className: 'rang' }, el('label', {}, fond, 'Avec le fond sonore'), essai ? el('a', { href: essai, target: '_blank', rel: 'noopener', style: 'color:inherit' }, 'Voir en jeu') : null, aJouer.length || c.id === 'courrier' ? el('a', { href: '#jeux', style: 'color:inherit' }, 'Jeux et défis') : null),
+    seuls = aJouer.length ? el('div', { className: 'rang', style: 'margin-top:8px' }, aJouer.map((d) => { const b = boutonJouer(d); b.textContent = 'Jouer : ' + d.titre; return b })) : null
   const sauts = el('div', { className: 'sauts' }, c.farces.length ? el('a', { href: '#', onclick: (e) => { e.preventDefault(); $('#bloc-farces').scrollIntoView() } }, 'Animations') : null, c.sons.length ? el('a', { href: '#', onclick: (e) => { e.preventDefault(); $('#bloc-sons').scrollIntoView() } }, 'Musiques et bruitages') : null)
   rep.append(el('div', { className: 'rang' }, vueLa ? el('span', {}, el('span', {}, 'Cette vue '), modifier({ genre: 'i', case: c, titre: 'Vue de la caméra', get repere() { return `image de la caméra, tableau ${c.id}` } }, rep)) : null))
   const tete = el('div', { className: 'tete' }, el('h1', {}, c.titre), el('p', { style: 'margin:6px 0' }, c.resume), h !== heros ? el('p', { className: 'note' }, `Ce passage se joue seulement avec ${nomDe('plume', h)}.`) : h !== 'plume' && c.ch !== 'passages' && !c.vuesDe[h] && lesVues.length ? el('p', { className: 'note' }, `Textes et voix de ${nomDe('plume', h)}. Les images montrent Plume.`) : null)
   const surTableau = el('div', { className: 'rang' }, el('span', {}, 'Tout ce tableau'))
   surTableau.append(modifier({ genre: 'c', case: c, titre: 'Le tableau entier', repere: `tableau ${c.id}` }, tete))
   tete.append(surTableau)
-  return [el('div', { id: 'tableau' }, tete, el('div', { className: 'cote' }, ecran, el('div', {}, lesVues.length > 1 ? vues : null, rep, outils, sauts, lesLiens)), corps)]
+  return [el('div', { id: 'tableau' }, tete, el('div', { className: 'cote' }, ecran, el('div', {}, lesVues.length > 1 ? vues : null, rep, outils, seuls, sauts, lesLiens)), corps)]
 }
 
 // ─── Mes demandes ───
@@ -437,12 +459,12 @@ function afficher(memeEndroit) {
   if (!memeEndroit && ici != null) places[ici] = scrollY
   arreter(); couperFonds()
   const c = veut.startsWith('t-') && laCase(veut.slice(2))
-  ici = c ? veut : veut === 'demandes' ? veut : ''
+  ici = c ? veut : ['demandes', 'jeux'].includes(veut) ? veut : ''
   $('#titre').hidden = !!ici
   $('#retour').hidden = !ici
-  vue.replaceChildren(...(c ? vueTableau(c) : ici ? vueDemandes() : vueChemin()))
+  vue.replaceChildren(...(c ? vueTableau(c) : ici === 'jeux' ? vueJeux() : ici ? vueDemandes() : vueChemin()))
   dessinerPanier()
-  if (!memeEndroit) scrollTo(0, ici ? 0 : places[''] ?? 0)
+  if (!memeEndroit) scrollTo(0, ici && ici !== 'jeux' ? 0 : places[ici] ?? 0)
 }
 $('#retour').onclick = () => { location.hash = '' }
 $('#voir-panier').onclick = () => { location.hash = 'demandes' }

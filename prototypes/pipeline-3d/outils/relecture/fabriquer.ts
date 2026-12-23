@@ -11,6 +11,8 @@ import path from 'node:path'
 import { AVENTURE } from '../../../../src/adventure/histoire'
 import { CARACTERES } from '../../../../src/adventure/histoire/caracteres'
 import { ECRITEAUX } from '../../../../src/adventure/histoire/monde'
+import { DEFAULT_DICTEES } from '../../../../src/data/dictees'
+import { groupes } from './defis'
 import { COURRIER_DU_JEU } from '../../../../src/adventure/courrier/jeu'
 import { LIEUX_SONORES } from '../../src/ambiance-lieux'
 import { MASCOTTES } from '../../src/heros'
@@ -287,7 +289,7 @@ blocs.get('chemins')!.push({ titre: 'Écrit sur les enseignes et le poteau de la
 blocs.get('noms')!.push({ titre: 'Tous les personnages', l: CARACTERES.map((c) => ({ k: 'n', id: c.id, t: `${c.traits.join(', ')}. ${c.parle}.` })) })
 
 // ─── Ce que les robots ont vu ───
-interface Releve { voie: string; n: number; t: number; genre: string; page: string; lieu: string; etape: string; qui?: string; texte: string; images: string[]; case?: string; heros: string }
+interface Releve { voie: string; n: number; t: number; genre: string; page: string; lieu: string; etape: string; moment?: string; qui?: string; texte: string; images: string[]; case?: string; heros: string }
 const voies = readFileSync(path.join(ICI, 'outils/relecture/voies.txt'), 'utf8').trim().split('\n').map((l) => l.split('|'))
 const releves: Releve[] = []
 for (const [v, , h] of voies) {
@@ -394,7 +396,7 @@ for (const c of sansImage) if (!c.vu) {           // un tableau que les robots n
 /** L'image du chemin : une réplique dite sur place plutôt qu'un papier lu de près, et pas la toute première (la caméra arrive). */
 const affiche = new Map(CASES.map((c) => {
   const l = cameras.get(c.id)!, bonnes = l.filter((g) => releves.some((r) => r.images[0] === g.f && r.genre === 'dit' && seJoue(c, r)))
-  const heure = (g?: { f: string }) => releves.find((r) => r.images[0] === g?.f)?.moment, deux = heure(bonnes[1]) === heure(bonnes[0]) ? bonnes[1] : undefined
+  const heure = (g?: O) => releves.find((r) => r.images[0] === g?.f)?.moment, deux = heure(bonnes[1]) === heure(bonnes[0]) ? bonnes[1] : undefined
   return [c.id, (deux ?? bonnes[0] ?? l[1] ?? l[0])?.f as string | undefined]
 }))
 const vignettes = demander([...affiche.values()].filter((f): f is string => !!f).map((f) => [abs(f), 'vignette']))
@@ -449,8 +451,10 @@ const donnees = {
     vues: cameras.get(c.id)!.map(({ i }) => i), vuesDe: Object.fromEntries(HEROS.filter((h) => h !== c.heros && cameras.get(`${c.id}|${h}`)?.length).map((h) => [h, cameras.get(`${c.id}|${h}`)!.map(({ i }) => i)])), vignette: vignettes[abs(affiche.get(c.id) ?? '')]?.vignette,
     blocs: blocs.get(c.id)!.filter((b) => b.l.length).map(({ titre, si, l }) => ({ titre, si, l })), sons: sonsDe(c), farces: farces.get(c.id),
   })),
+  jeux: groupes((id) => AVENTURE.personnages.find((p) => p.id === id)?.nom ?? lisible(id), (d, m) => DEFAULT_DICTEES.find((x) => x.id === d)?.words.find((w) => w.id === m)?.text ?? m),
   voix, docs, bruits,
 }
+for (const g of donnees.jeux) for (const d of g.l) if (!CASES.some((c) => c.id === d.tableau)) oublies.push(`défi « ${d.titre} » → tableau « ${d.tableau} »`)
 for (const c of CASES) for (const s of c.suites ?? []) if (!CASES.some((x) => x.id === s.vers)) oublies.push(`flèche ${c.id} → ${s.vers}`)
 if (oublies.length) { console.error('Rien n’est écrit : à ranger dans outils/relecture/histoire.ts\n  ' + oublies.join('\n  ')); process.exit(1) }
 paquets.finir()
