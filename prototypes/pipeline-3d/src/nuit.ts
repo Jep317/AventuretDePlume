@@ -18,6 +18,8 @@
 // La voix et les bulles sont ici (le premier toucher de l'enfant sur cette page permet la voix) ; les lieux ne parlent pas.
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont ; défaut A), #muet, #vite (temps courts, pour le robot).
 // Les répliques, étiquettes et récits viennent des fiches (PROPOSÉS, à relire) ; ce qui manque est « à écrire ».
+import './andika'
+import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { DELAIS, relancer } from './relance'
 import { begin, listActions, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -30,6 +32,7 @@ import { planNuit, portrait, type AideDuPlan } from './plan-nuit'
 import TEXTES from '../scene/qg.textes.json'
 import { auDernierGeste, cheminVers, ctx, filer, H, partieDeNuit, VOIES, type VoieNuit } from './nuit-partie'
 import type { Scene } from './pilote'
+import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { Voix } from './voix'
 import { attendreLieu, plusAttendre, selonLeHeros } from './attente'
 import plumeBarrage from './attente/barrage-nuit.webp'
@@ -215,14 +218,19 @@ const REGLAGES: Record<string, { pitch: number; rate: number }> = {
 const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(H, t, ens) })
 const NOMS: Record<string, string> = { plume: 'Plume', brindille: 'Brindille' }
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? NOMS[id] ?? id
+let bulles = 0
 async function dire(qui: string, texte: string, consigne = false): Promise<void> {
+  if (voix.occupee && !(await voix.place())) return
+  const moi = ++bulles
   $('#bulle').hidden = false
   $('#qui').textContent = nomDe(qui) + ' : '
   $('#dit').textContent = texte
   noter(`${nomDe(qui)} : ${texte}`)
+  if (voix.saute(qui, texte, consigne)) { $('#bulle').hidden = true; return }      // l'enfant est passé à la suite
   scene?.parle?.(MODELE[qui] ?? qui)
   await voix.dire(qui, texte, { consigne })
   await attendre(0.3)
+  if (moi !== bulles) return           // coupée par une réplique suivante : la bulle est à elle
   scene?.parle?.(null)
   $('#bulle').hidden = true
 }
@@ -236,6 +244,7 @@ async function temps(montre: string): Promise<void> {
   $('#recit').hidden = true
 }
 const phrase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/\s*;\s*/g, '. ').replace(/[.!…]?$/, (m) => m || '.')
+preterOuverture(() => !$('#choix').hidden)
 function choisir(options: { id: string; bouton: string }[]): Promise<string> {
   return new Promise((ok) => {
     // Une nouvelle de Margot est à l'écran : les boutons viennent dessous (on choisit en la relisant).
@@ -247,14 +256,17 @@ function choisir(options: { id: string; bouton: string }[]): Promise<string> {
       b.textContent = o.bouton.charAt(0).toUpperCase() + o.bouton.slice(1)
       b.dataset.id = o.id
       b.dataset.choix = '1'
-      b.onclick = () => { if (sousLEcrit) fermerEcrit(); else boite.hidden = true; ok(o.id) }
+      b.onclick = () => { signalerAgi(); if (sousLEcrit) fermerEcrit(); else boite.hidden = true; ok(o.id) }
       boite.append(b)
     }
     boite.hidden = false
+    donnerLaMain()
   })
 }
 
 /** Joue ce que le moteur déroule tout seul, jusqu'à ce qu'il attende l'enfant (un geste, un choix) ou plus rien. */
+/** Plus que des paroles avant que le moteur attende l'enfant ? Elles se disent pendant qu'il a la main (src/la-main.ts). */
+const laMain = () => mainApres(H, etat, ctx)
 async function derouler(): Promise<void> {
   // Le moteur a pu changer de lieu sur le pas d'avant (un choix, un geste) : le montrer d'abord.
   if (pageDe(etat.lieu) && etat.lieu !== lieuMontre) await montrerLieu(etat.lieu)
@@ -264,7 +276,7 @@ async function derouler(): Promise<void> {
     // La 2e lettre violette commence : la poste devient la page du tableau d'enquête.
     if (pageDe(etat.lieu) && pageDe(etat.lieu).page !== pageCourante) await montrerLieu(etat.lieu)
     const p = w.pas
-    if (p.t === 'dit') await dire(p.qui, p.texte, !!p.consigne)
+    if (p.t === 'dit') { const d = dire(p.qui, p.texte, !!p.consigne); if (laMain()) voix.libre(d); else await d }
     else if (p.t === 'temps') await temps(p.montre)
     else if (p.t === 'a-ecrire') noter(`(à écrire : ${p.quoi})`)
     else if (p.t === 'defi') await aLire(p.defi)
@@ -371,8 +383,8 @@ function relancerALaPoste(): void {
   const p = new Promise<void>((ok) => (quitterLaPoste = ok))
   const occupe = () => attente !== 'poste' || !$('#bulle').hidden
   remettreAZero = relancer(p, [
-    { apres: DELAIS[0], dire: () => { if (!tousPoses()) return dire(GUIDE.poser.qui, GUIDE.poser.texte); montrerLaSortie(); return dire(GUIDE.porte.qui, GUIDE.porte.texte) } },
-    { apres: DELAIS[1], dire: () => { montrerLaSortie(); return dire(GUIDE.vite.qui, GUIDE.vite.texte) } },
+    { apres: DELAIS[0], dire: () => { if (!tousPoses()) return dire(GUIDE.poser.qui, GUIDE.poser.texte, true); montrerLaSortie(); return dire(GUIDE.porte.qui, GUIDE.porte.texte, true) } },
+    { apres: DELAIS[1], dire: () => { montrerLaSortie(); return dire(GUIDE.vite.qui, GUIDE.vite.texte, true) } },
   ], occupe)
 }
 

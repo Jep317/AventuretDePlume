@@ -1,6 +1,7 @@
 // Des boutons écrits pour un vrai choix (règle de Jérémie, 22/12) : quitter un tableau, sauter du temps, choisir
 // entre deux suites. Une rangée de gros boutons en bas de l'image, au-dessus de tout ; le texte vient des fiches
 // quand il y en a (option.bouton). Premier usage : le bateau (qui conduit) ; commun depuis le pont et la poste.
+import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 
 const STYLE = `
 #choix-ecrit { position: fixed; left: 50%; bottom: max(64px, env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -35,6 +36,7 @@ function monter(): HTMLDivElement {
   boite.id = 'choix-ecrit'
   boite.hidden = true
   document.body.append(boite)
+  preterOuverture(boutonsVisibles)
   return boite
 }
 
@@ -55,10 +57,11 @@ export function montrerBoutons(options: Option[]): Promise<string | null> {
       e.type = 'button'
       e.dataset.choix = o.id
       e.textContent = o.texte
-      e.onclick = (ev) => { ev.stopPropagation(); fermer?.(o.id) }
+      e.onclick = (ev) => { ev.stopPropagation(); signalerAgi(); fermer?.(o.id) }
       b.append(e)
     }
     b.hidden = false
+    donnerLaMain()
   })
 }
 export function cacherBoutons(): void { fermer?.(null) }

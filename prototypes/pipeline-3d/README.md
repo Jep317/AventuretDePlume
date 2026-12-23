@@ -300,6 +300,13 @@ nombre d'images, le moment de la page (lieu, moment du moteur) et l'endroit (mon
   et le but, est poussé hors de l'empreinte au sol de ce qui se dresse entre 8 cm et 1 m, gonflée de 22 cm (la
   demi-largeur de Plume). La tournée s'en sert pour tous les trajets de Plume ; une page qui fait marcher quelqu'un
   le passe à son `Sautiller` (`contourner(points, solidesSous(meubles))`).
+- *Le bras se retient* (`Personnage.rangerBras`, appelé par `pendre()`) : pendant un geste libre de la bibliothèque (joie,
+  hausser, s'étirer, saluer, sursauter…), si la main ou l'avant-bras entre de plus de 5 mm dans un meuble proche, ce bras
+  seul revient vers sa pose sans le geste, du moins qu'il faut. Barnabé dans le casier (8 cm) et Hector dans sa boîte
+  (11 cm) : sous 1,2 cm. Un geste qui vise (donner, montrer, poser) n'est pas touché ; un geste libre nouveau s'ajoute à
+  `GESTES_LIBRES`.
+- *La place où l'on s'arrête est libre* (`placeLibre` de `navigation.ts`) : devant une chose touchée, dehors, Plume recule
+  jusqu'à ce que son corps, ailes au repos (36 cm), ne touche plus rien de solide.
 
 **Les règles, pour qu'elles arrivent moins** (chaque fil 3D, à chaque nouveauté) :
 1. *Une page jouable n'est finie que quand son robot, joué avec `SONDE=`, ne relève aucune grosse traversée « vue »
@@ -325,10 +332,28 @@ nombre d'images, le moment de la page (lieu, moment du moteur) et l'endroit (mon
   peint : sinon la main qui y entre est (justement) une grosse traversée.
 - *Un personnage assis* : la cuisse s'enfonce dans le coussin si l'assise est mal placée ; la place (`o.place`) se
   règle sur le dessus réel du siège, pas sur son volume.
-- *Ce que la sonde ne voit pas* : un personnage contre un autre personnage, ses propres parties (c'est
+- *Ce que la sonde ne voit pas* : deux bras qui se croisent, les propres parties d'un personnage (c'est
   `outils/controle.ts`) ; un terrain ouvert (Plume qui entrerait dans une colline) ; ce qui passe entre deux points
   de la peau (un doigt fin à travers une planche très mince) ; ce que le robot ne joue pas (chaque chemin pas joué
   n'est pas jugé : un robot qui joue tout ce qui se touche juge tout).
+
+**Un personnage contre un autre** (Jérémie, 22/12, Plume collée à Rosalie : « ils sont trop près » ; `src/ecart.ts`) :
+- *Le contrôle.* La sonde relève aussi, quatre fois par seconde, deux personnages qui se TRAVERSENT (un point de l'un entré
+  de 2,5 cm ou plus dans le tronc ou la tête de l'autre) et deux personnages ARRÊTÉS TROP PRÈS (moins de 12 cm entre les
+  corps, bras et queue non comptés). `sonde-bilan.cjs` en fait deux listes, avec les images `images/*--pres--*`.
+  `ECARTS=1 SONDE=dossier node outils/jouer-X.cjs` ne fait que cela : presque gratuit, il suit même la nuit et Là-haut.
+- *La cause.* Un recul écrit à la main (0,5 m) valait pour une souris comme pour une ourse, et la place « devant la boîte »
+  ignorait qui se tenait à côté. `recul(a, b)` donne la distance pour se parler d'après la carrure des deux (fiches) ;
+  `ecarter(points, moi, gens)` pousse un trajet, but compris, hors du tour de ceux qui sont là. La tournée s'en sert pour
+  tous les trajets de Plume ; une page qui fait marcher quelqu'un vers quelqu'un fait de même.
+- *Ce qui reste voulu* : assis côte à côte, un câlin, un objet porté à deux. Regarder l'image avant de corriger.
+- quand l'un monte à bord (ou passe une porte) là où un autre attend, l'autre s'écarte D'ABORD, puis l'on passe (`embarquer`,
+  src/bateau.ts) ; deux places voisines d'une fiche (`o.place`) se comptent avec `recul` aussi (carrefour des grottes).
+  Les passages des mascottes se mesurent : `SONDE=dossier ECARTS=1 HEROS=rubis node outils/jouer-passages.cjs horloge`.
+- *Le pont et le radeau (23/12).* Les trajets de Plume sur la rive passent par `ecarter`. Là où la place manque, on règle
+  la scène, pas la distance : sur le passage du pont, une personne descend pour laisser passer l'autre, et Plume garde ses
+  ailes (`vie.retenue`, 0 pour « battre » : le petit saut la lit aussi) ; un porteur choisit son côté par `par` (dernier
+  point : de ce côté-là il pose), et un tas qu'on remplit depuis la berge commence par le bord le plus loin.
 
 **Bilan de la nuit du 22/12** (base ★ w4beqs 3a3bf2a, 17 robots ; grottes et bateau exclus, leurs robots échouent déjà
 sans la sonde). Avant : 118 grosses dont 93 vues. Après : 112 grosses dont 32 vues (la nuit compte désormais ses
@@ -1985,6 +2010,11 @@ Jérémie voyait Plume et Margot cogner la porte de la poste, et la main de Plum
 - `src/deux-mains.ts` : tenir un objet léger qui passe de main en main. L'objet suit SON chemin ; après `vivre()`, chaque main va à lui (`mainVers` : un point, une paume, des doigts ; `mainAuCote` : le côté d'un objet rond). Une main ne lâche une prise qu'une fois arrivée à la suivante. Lourd et à deux prises : porter.ts.
 - Leçons : (1) un objet qu'on sort sort DROIT, le corps se redresse d'abord, puis l'objet vient devant lui, loin du visage ; (2) coiffer quelqu'un : lever plus haut que la tête au large de son propre museau, l'autre vient dessous, puis descendre ; (3) ces passages se MESURENT : `tournee.casquette()` dit de combien elle entre dans une tête, jouer-tournee.cjs refuse plus d'1 cm ; (4) pendant une scène à deux, `ecoute` vrai pour qu'aucun coup d'œil ne parte ailleurs ; (5) échanger deux modèles (tenu, porté) : charger le second AVANT d'ôter le premier, sinon il disparaît un instant.
 - Un objet porté (pièce du vestiaire, peau) se montre seul en reprenant sa géométrie ; dans la page, les modèles sont allégés (quantifiés), et la mise à l'échelle des sommets passe dans l'os qui les porte : appliquer os.matrixWorld × boneInverse × bindMatrix, sinon l'objet sort cinq fois trop grand (src/tournee.ts, casquetteLibre).
+
+Sa place devant le tiroir (`placeDuTiroir`) est mesurée, pas devinée : avec le coin du casier d'un côté et le comptoir
+de l'autre, on a posé Plume en 16 endroits et 3 directions et lu la sonde à chaque fois (une minute), au lieu de corriger
+la scène à tâtons. À refaire ainsi dès qu'un personnage agit entre deux meubles. Et un trajet de longueur nulle lui fait
+faire un tour sur elle-même : ne pas le jouer si elle est déjà à sa place.
 
 ### Relances au grenier et morceau tenu lisible (22/12)
 - `attendreToucherRelance(touchables, relances)` (pont.ts) : tant que rien n'est touché, chaque relance est dite après son délai de silence ; tout toucher (une farce comprise) remet le compte à zéro ; jamais sur une parole ; rien qui brille. Premier usage : grenier (Lola puis Plume avant de ramasser, Lola quand un morceau est tenu). À rendre commun (navigation.ts) le jour où un deuxième tableau en a besoin.
@@ -4043,12 +4073,19 @@ change se refait donc deux fois : `fabriquer.py personnage <nom>`, puis `<nom>_j
   se touchent pareil (rien ne désigne le bon) ; la boîte de quelqu'un vaut sa main ; un refus ne coûte rien.
 - **De près sans se perdre.** Avec une lettre qui reste en main, la vue rapprochée de la rue ne doit pas s'imposer : on n'y voit
   plus le chemin de la place. Plan large d'abord, flèches pour s'approcher, « Voir toute la rue » pour en sortir.
-- **Reste** : Perle et Margot (d8-2, d9-2 : pas posées dans ces lieux), les petits mots qui disent une heure ou un jour, les colis.
+- **Reste** : Perle et Margot (d8-2, d9-2 : pas posées dans ces lieux), les petits mots qui disent un jour, ceux du ponton, le cheval et le chien (d6-1 : pas de modèle), les colis.
 - **Un petit mot (lot 2a : d2-1, d3-1, d7-3, d8-3)** est pour Plume : il dit où aller et ce qui s'y touche. En main, TOUT ce qui
   se touche dans le village répond (`leurres` : les choses et les gens), sinon la seule chose qui s'éclaire serait la réponse.
   Ce qu'il fait apparaître et son petit résultat : `src/petits-mots.ts` (les modèles du décor, clonés ; un objet déplacé, le
   ballon, quitte sa place d'origine). Il peut attendre le lendemain ; une lettre à porter, non.
-- Robot : `node outils/jouer-courrier.cjs [--etoiles]` (sur le lien construit). Répliques : courrier/jeu.textes.ts.
+- **Un petit mot qui dit le matin ou le soir (lot 2b, 23/12)** : `quand` dans jeu.ts. L'enfant fait venir l'heure d'un bouton
+  écrit, « 🌙 Attendre le soir », puis « ☀️ Attendre demain matin » (`passerLHeure`, tournee.ts). Le bouton est là dès qu'UN
+  petit mot est lu, quoi qu'il dise : il ne donne pas la réponse. Les lettres à porter passent d'abord, le soir finit la journée.
+  Au mauvais moment, la bonne personne renvoie au mot sans dire l'heure (`tropTot`), même si elle est ailleurs ; une chose, elle,
+  n'est pas encore là. Le soir, Milo et Rosalie sont sur la place : fiches (`LE_SOIR_AILLEURS`) et image (`SUR_LA_PLACE`)
+  vont ensemble. Le ciel : `Crepuscule` (attendre.ts), troisième usage, avec un soleil plus doré.
+- **Essayer un seul mot** : `jouer.html#courrier&mots=d2-3,d3-3` (rien n'en est relu ni gardé).
+- Robot : `node outils/jouer-courrier.cjs [--etoiles] [--demain] [--matin]` (sur le lien construit). Répliques : courrier/jeu.textes.ts.
 
 ### Aucun arbre dans un autre (22/12, « collision des arbres »)
 - CAUSE : les forêts sont semées au hasard, sorte par sorte (`semer`, puis `varier`), sans regarder les voisins ; passer aux arbres noueux, plus larges, l'a rendu visible partout (de 59 à 218 paires d'arbres croisés par décor, 670 à la luge).
@@ -4185,3 +4222,33 @@ corps la pose `accroupir` ; les pieds restaient collés sous le bassin et le per
 - `quai_rive` : trois cabanes de pêcheurs au lieu de trois maisons de 1 m de large. *Une chose trop petite pour ce qu'elle dit être change de nature, pas de taille* : la grossir aurait mangé le quai.
 - Rendus communs à la deuxième fois : `cabane()` et `pave()` (`atelier/objets/_quai.py`). Une surface qui tourne et qui monte se fait avec `o.coque` et une grille de points (`ruban`, dans `quai_route.py`) ; à l'envers, elle est invisible d'un côté : la regarder d'en haut.
 - *Une sortie se cadre* : la route n'entrait pas dans l'image ; les vues `quai.lieu.json` et `chemin` (`arrivee.ts`) regardent un peu plus à droite.
+
+## Couper une réplique et passer à la suite (22/12)
+
+Demande de Jérémie : « Les répliques bloquent trop le jeu […] débloque les autres pour permettre au joueur de couper les
+dialogues ». Tout est dans le commun (`src/passer.ts`, branché par `src/voix.ts`) ; une page n'a rien à appeler.
+
+- *Toucher l'image* (souris ou doigt) finit la réplique en cours, la suivante part. Dans un cadre piloté, le toucher est
+  transmis à la page du moteur (`src/pilote.ts`). Le coin bas droit ne coupe rien (il fait paraître la pause).
+- *Ce qui tient* : une `consigne` tient 1,5 s, pour qu'on ne la saute pas en tapotant ; « Lire avec Plume » ne se coupe
+  que par ses boutons ; un jeu où toucher, c'est jouer, le dit par `jeuEnCours` (planer, luge, liane, sifflet du train).
+- *Une consigne coupée n'est pas perdue* : elle reste écrite à la place de la bulle avec 🔊 (`#rappel`), jusqu'à ce que
+  l'enfant agisse (`signalerAgi` : `Navigation.cacher`, `montrerBoutons`, `choisir`), 20 s au plus ; puis les relances.
+- *Une réplique suivie de la main de l'enfant ne le fait plus attendre* : `voix.libre(dire(…))` au lieu de `await dire(…)`.
+  Les boucles `derouler` le font seules quand le pas suivant est un geste ou un choix (`laMain`). Le `dire` d'une page
+  commence par `if (voix.occupee && !(await voix.place())) return` : ce qui suit attend son tour, ou s'oublie si
+  l'enfant a déjà agi.
+- *Règle* : toute réplique qui dit quoi faire porte `consigne`, sinon elle se perd quand on la coupe.
+- *Robot* : `node outils/jouer-couper.cjs <page> [--doigt]` (dans le lien, avec les voix enregistrées).
+
+*Un seul toucher coupe ET agit* (Jérémie, 23/12 : « je peux directement cliquer sur la clé, ça coupe le dialogue et ça passe à la suite »).
+
+- *L'élan* : couper une réplique saute aussi celles qui la suivent de près (`ELAN`, 1,2 s de la page), jusqu'à ce que l'enfant ait la
+  main. Une mise en scène plus longue entre deux répliques, et c'est une autre scène : elle se dit. Le `dire` d'une page demande
+  `voix.saute(…)` juste après avoir écrit sa bulle.
+- *Le toucher gardé* : ce que visait ce toucher (son rayon, pris de là où était la caméra) est refait dès que la page ouvre ce qui se touche.
+  `Navigation.montrer` le fait seule, si la page a donné `nav.prendre` ; une page sans Navigation appelle `donnerLaMain(essai)` (le tri).
+  Un chemin qui s'en va ne compte que s'il est seul ouvert : on touche souvent le sol pour couper, sans vouloir partir.
+- *Rien de perdu* : s'il ne visait rien d'utile, la dernière réplique sautée (elle dit quoi faire) se dit pendant qu'il a déjà la main.
+- *Le moteur n'a plus que des paroles avant un geste* : elles se disent toutes pendant que l'enfant a la main (`src/la-main.ts`).
+- *Robots* : `jouer-passages.cjs … --pendant` (le bon objet touché pendant « relis bien ») ; `jouer-sauter.cjs` (un toucher, puis ce qui se dit).

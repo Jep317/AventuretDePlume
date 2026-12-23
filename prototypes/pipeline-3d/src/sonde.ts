@@ -15,11 +15,16 @@
 // toléré : une main qui effleure, un pied posé) ; 1,5 cm et plus, GROSSE traversée, même une seule image : la page
 // est À REPRENDRE.
 //
+// Et l'ÉCART entre deux personnages arrêtés (src/ecart.ts) : trop près l'un de l'autre, la paire est listée aussi.
+// `window.__SONDE = 'ecarts'` (ECARTS=1 pour un robot) : l'écart seul, sans les traversées ; presque gratuit, il suit
+// même les pages trop lourdes pour la sonde entière.
+//
 // Mise en route : `#sonde` dans l'adresse, ou `window.__SONDE = true` avant le chargement (outils/sonde.cjs le fait
 // pour les robots). `window.sonde.rapport()` rend le relevé ; si la page a `window.__sondeEcrire` (le robot), le
 // relevé lui est envoyé à chaque nouveauté.
-import { Box3, Matrix4, Mesh, MeshBasicMaterial, Raycaster, SphereGeometry, Vector3, type Object3D, type Scene, type SkinnedMesh, type WebGLRenderer, type Camera } from 'three'
+import { BackSide, Box3, Matrix4, Mesh, MeshBasicMaterial, Raycaster, SphereGeometry, Vector3, type Object3D, type Scene, type SkinnedMesh, type WebGLRenderer, type Camera } from 'three'
 import { FROLEMENT, GROSSE, morceaux, opaque, profondeur, type Morceau } from './solides'
+import { Ecarts, type Proximite } from './ecart'
 export { FROLEMENT, GROSSE, morceaux, profondeur }
 
 /** Le rond rouge posé sur le pire point d'une grosse traversée, le temps que le robot prenne l'image. */
@@ -43,7 +48,7 @@ const nomDe = (o: Object3D | null): { nom: string; genre: string } | null => {
 }
 const visible = (o: Object3D | null): boolean => { for (; o; o = o.parent) if (!o.visible) return false; return true }
 
-function relire(monde: Scene): { peaux: { mesh: SkinnedMesh; qui: string }[]; solides: Solide[] } {
+function relire(monde: Scene, peauxSeules = false): { peaux: { mesh: SkinnedMesh; qui: string }[]; solides: Solide[] } {
   const peaux: { mesh: SkinnedMesh; qui: string }[] = []
   const solides: Solide[] = []
   monde.traverse((o) => {
@@ -51,8 +56,9 @@ function relire(monde: Scene): { peaux: { mesh: SkinnedMesh; qui: string }[]; so
     if (!m.isMesh || !visible(m)) return
     const n = nomDe(m)
     if ((m as SkinnedMesh).isSkinnedMesh) { peaux.push({ mesh: m as SkinnedMesh, qui: n?.genre === 'perso' ? n.nom : m.name || '?' }); return }
-    if (n?.genre === 'perso') return          // ce que porte un personnage (béret, moustaches) bouge avec lui
+    if (peauxSeules || n?.genre === 'perso') return          // ce que porte un personnage (béret, moustaches) bouge avec lui
     if (!opaque(m.material)) return           // zones à toucher, lueurs, reflets
+    if ([m.material].flat().every((x) => x.side === BackSide)) return          // la voûte du ciel, vue du dedans : on y est, on ne la traverse pas
     if ((m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return
     const mc = morceaux(m.geometry)
     if (mc.length) solides.push({ mesh: m, nom: n?.nom ?? (m.name || 'forme de la page'), genre: n?.genre ?? 'page', morceaux: mc })
@@ -71,7 +77,7 @@ function moment(): string {
   return location.pathname.split('/').pop() ?? ''
 }
 
-export interface Sonde { rapport(): { page: string; id: number; images: number; points: number; secondes: number; traversees: Traversee[] }; arreter(): void }
+export interface Sonde { rapport(): { page: string; id: number; images: number; points: number; secondes: number; traversees: Traversee[]; proximites: Proximite[] }; arreter(): void }
 
 /** Branche la sonde sur une scène : elle relit la peau à chaque image (pas : une image sur `pas`). */
 export function sonder(monde: Scene, vue?: { renderer: WebGLRenderer; camera: Camera }, pas = 1): Sonde {
@@ -121,19 +127,43 @@ export function sonder(monde: Scene, vue?: { renderer: WebGLRenderer; camera: Ca
     r.removeFromParent()
     voir(cle, image)
   }
+  // L'image d'une paire trop proche, telle que l'enfant la voit (sans rond : le défaut est le voisinage entier).
+  const montrerPaire = (cle: string) => {
+    if (!voir || !vue) return
+    vue.renderer.render(monde, vue.camera)
+    voir(cle, vue.renderer.domElement.toDataURL('image/jpeg', 0.7))
+  }
+  const ecarts = new Ecarts()
+  const ecartsSeuls = (window as unknown as { __SONDE?: unknown }).__SONDE === 'ecarts'
+  let dernierEcart = -1
+  const dansLeChamp = (ou: Vector3) => { if (!vue) return true; ndc.copy(ou).project(vue.camera); return ndc.z > -1 && ndc.z < 1 && Math.abs(ndc.x) < 1 && Math.abs(ndc.y) < 1 }
   const id = Date.now()
-  const rapport = () => ({ page: location.pathname.split('/').pop() ?? '', id, images, points, secondes: Math.round((performance.now() - debut) / 100) / 10, traversees: [...liste.values()].sort((a, b) => b.max - a.max) })
+  const rapport = () => ({ page: location.pathname.split('/').pop() ?? '', id, images, points, secondes: Math.round((performance.now() - debut) / 100) / 10, traversees: [...liste.values()].sort((a, b) => b.max - a.max), proximites: [...ecarts.liste.values()].sort((a, b) => b.dedans - a.dedans || (a.vide ?? 1) - (b.vide ?? 1)) })
+  // SONDE_PART=0.3 (outils/sonde.cjs) : la sonde ne prend que cette part du temps. Moins d'images relues, mais les longs
+  // robots (la nuit, « Là-haut ») gardent leur allure au lieu de dépasser leurs délais.
+  const part = (window as unknown as { __SONDE_PART?: number }).__SONDE_PART || 1
+  let reprendre = 0
   const image = () => {
     if (!vivant) return
     requestAnimationFrame(image)
-    if (++tour % pas) return
+    if (++tour % pas || performance.now() < reprendre) return
+    const t0 = performance.now()
+    relever()
+    if (part < 1) reprendre = performance.now() + (performance.now() - t0) * (1 / part - 1)
+  }
+  const relever = () => {
     const t = (performance.now() - debut) / 1000
     monde.updateMatrixWorld()
-    const { peaux, solides } = relire(monde)
+    if (ecartsSeuls && t - dernierEcart < 0.25) return
+    const { peaux, solides } = relire(monde, ecartsSeuls)
     if (!peaux.length) return
     images++
+    if (t - dernierEcart >= 0.25) {
+      dernierEcart = t
+      if (ecarts.relever(peaux, t, moment, dansLeChamp, montrerPaire)) change = true
+    }
     let ici = ''
-    for (const { mesh, qui } of peaux) {
+    if (!ecartsSeuls) for (const { mesh, qui } of peaux) {
       const pos = mesh.geometry.attributes.position
       const si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight
       // Les points de la peau, replacés (os et formes) : une fois pour tous les solides.

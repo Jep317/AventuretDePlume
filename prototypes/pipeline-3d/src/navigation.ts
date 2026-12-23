@@ -12,6 +12,7 @@
 // Rien de propre à un lieu : tout est dans les fichiers de lieu. Ne dépend pas d'une page (le robot, la tournée, les
 // tableaux de la tournée s'en servent).
 import { AdditiveBlending, Box3, BoxGeometry, CylinderGeometry, CanvasTexture, Group, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Camera, type Object3D, type Raycaster } from 'three'
+import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import type { Morceau } from './solides'
 
 /** Une boîte du lieu (repère du lieu, mètres) : centre et taille. */
@@ -78,21 +79,8 @@ export function rejoindre(lieu: DeclLieu, sorties: { vers?: string; choix?: stri
   return { ...lieu, touchables }
 }
 
-/**
- * Un chemin qui CONTOURNE ce qui est solide (22/12, règle des traversées : Plume passait dans la cabane du quai, le
- * réverbère de la boulangerie, la margelle de la fontaine en suivant un chemin tracé à la main). Chaque point du
- * chemin, sauf le départ et le but, est poussé hors de l'empreinte au sol de chaque morceau solide qui se dresse à
- * hauteur du corps (du dessus du sol, 8 cm, à 1 m), gonflée de `rayon` (la demi-largeur du personnage). Le chemin
- * est relu finement, poussé, puis rejalonné au même pas : les petits sauts gardent leur rythme.
- * `solides` : src/solides.ts (solidesSous). Ce qu'on touche au bout (une porte, une boîte) reste atteignable : le but
- * ne bouge pas.
- */
-export function contourner(points: Vector3[], solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon = 0.22): Vector3[] {
-  if (points.length < 2 || !solides.length) return points
-  let long = 0
-  for (let i = 1; i < points.length; i++) long += points[i].distanceTo(points[i - 1])
-  const pas = long / (points.length - 1)
-  const fin = jalonner(points, 0.08)
+/** Les empreintes au sol, gonflées de `rayon`, de ce qui se dresse à hauteur du corps ; `dedans` : de combien un point y entre. */
+function empreintes(solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon: number) {
   // Les empreintes : chaque morceau, dans le repère de son maillage, s'il se dresse à hauteur du corps.
   const inv = new Matrix4(), coin = new Vector3()
   const emp: { inv: Matrix4; m: Matrix4; box: Box3; r: number }[] = []
@@ -121,6 +109,44 @@ export function contourner(points: Vector3[], solides: { mesh: Object3D; morceau
     }
     return pire
   }
+  return { emp, dedans }
+}
+
+/**
+ * La place où l'on s'arrête devant une chose, hors de tout ce qui est solide (22/12, sonde : Plume cherchait sous la
+ * fontaine une jambe dans la margelle). Si le corps y touche quelque chose, elle recule en s'éloignant de `centre`, par
+ * pas de 4 cm, 80 cm au plus ; si rien n'est libre, la place demandée est rendue telle quelle. `rayon` : le corps avec
+ * ses ailes au repos (plus large que pour un chemin : là, elle reste).
+ */
+export function placeLibre(but: Vector3, centre: Vector3, solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon = 0.36): Vector3 {
+  const { dedans } = empreintes(solides, rayon)
+  const dir = but.clone().sub(centre).setY(0)
+  if (!dedans(but) || dir.length() < 0.01) return but
+  dir.normalize()
+  for (let e = 0.04; e < 0.82; e += 0.04) {
+    const p = but.clone().addScaledVector(dir, e)
+    if (!dedans(p)) return p
+  }
+  return but
+}
+
+/**
+ * Un chemin qui CONTOURNE ce qui est solide (22/12, règle des traversées : Plume passait dans la cabane du quai, le
+ * réverbère de la boulangerie, la margelle de la fontaine en suivant un chemin tracé à la main). Chaque point du
+ * chemin, sauf le départ et le but, est poussé hors de l'empreinte au sol de chaque morceau solide qui se dresse à
+ * hauteur du corps (du dessus du sol, 8 cm, à 1 m), gonflée de `rayon` (la demi-largeur du personnage). Le chemin
+ * est relu finement, poussé, puis rejalonné au même pas : les petits sauts gardent leur rythme.
+ * `solides` : src/solides.ts (solidesSous). Ce qu'on touche au bout (une porte, une boîte) reste atteignable : le but
+ * ne bouge pas.
+ */
+export function contourner(points: Vector3[], solides: { mesh: Object3D; morceaux: Morceau[] }[], rayon = 0.22): Vector3[] {
+  if (points.length < 2 || !solides.length) return points
+  let long = 0
+  for (let i = 1; i < points.length; i++) long += points[i].distanceTo(points[i - 1])
+  const pas = long / (points.length - 1)
+  const fin = jalonner(points, 0.08)
+  const { emp, dedans } = empreintes(solides, rayon)
+  const l = new Vector3()
   for (let i = 1; i < fin.length - 1; i++) {
     const p = fin[i]
     const avant = p.clone(), gene = dedans(p)
@@ -239,7 +265,7 @@ export class Navigation {
   readonly groupe = new Group()
   private cibles: Cible[] = []
   private static toutes = new Set<Navigation>()
-  constructor() { Navigation.toutes.add(this) }
+  constructor() { if (!Navigation.toutes.size) preterOuverture(() => [...Navigation.toutes].some((n) => n.cibles.length > 0)); Navigation.toutes.add(this) }
   /** Tout ce qui se touche en ce moment dans la page, la première zone de chaque chose (contrôle des cadrages). */
   static montrees(): { vers: string; zone: Mesh }[] {
     return [...Navigation.toutes].flatMap((n) => n.cibles.flatMap((c) => (c.zones[0] ? [{ vers: c.t.vers, zone: c.zones[0] }] : [])))
@@ -253,7 +279,7 @@ export class Navigation {
    * `objet(nom)` : l'objet du lieu qui porte ce nom (pour l'éclairer et le toucher).
    */
   montrer(lieu: DeclLieu, ouverts: Set<string>, objet: (nom: string) => ObjetLieu | undefined): void {
-    this.cacher()
+    this.ranger()
     for (const t of lieu.touchables) {
       if (!ouverts.has(t.vers)) continue
       const c: Cible = { t, zones: [], lueurs: [], mats: [], bulles: [] }
@@ -325,10 +351,25 @@ export class Navigation {
       c.zones = [...c.zones, ...boites]          // le doigt et le robot visent la première chose déclarée (les zones du lieu d'abord)
       this.cibles.push(c)
     }
+    if (this.cibles.length) donnerLaMain((r) => this.refaire(r as Raycaster))
+  }
+  /** Ce que fait la page d'une chose touchée : pour le toucher gardé (chaque page le donne une fois). */
+  prendre: ((t: Touchable) => void) | null = null
+  /** Le toucher gardé (src/passer.ts) visait-il une de ces choses ? Un chemin qui s'en va ne compte que s'il est la seule
+   *  chose ouverte : on touche souvent le sol pour couper une réplique, sans vouloir partir. */
+  private refaire(garde: Raycaster): (() => void) | null {
+    for (const c of this.cibles) for (const z of c.zones) z.updateWorldMatrix(true, false)
+    const t = this.toucher(garde)
+    if (!t || !this.prendre || (t.chemin && this.cibles.length > 1)) return null
+    return () => { if (this.cibles.some((c) => c.t === t)) this.prendre!(t) }
   }
 
   /** Plus rien ne brille ni ne se touche (pendant un trajet, une parole). `garder` : ce qui reste allumé (le choix fait). */
   cacher(garder?: string): void {
+    if (this.cibles.length) signalerAgi()
+    this.ranger(garder)
+  }
+  private ranger(garder?: string): void {
     for (const c of this.cibles) {
       if (c.t.vers === garder) continue
       for (const m of c.mats) m.emissive.set('#000000')
@@ -345,10 +386,12 @@ export class Navigation {
    * Ce que touche le rayon. Sous le doigt, la plus PETITE chose gagne (une boîte aux lettres posée sur le chemin
    * qui ramène à la place : on veut la boîte) ; à taille égale, la plus proche. Né dans la page du village (lot H),
    * commun depuis la tournée jouable (lot J). Une chose `devant` gagne toujours : une personne derrière sa boîte aux
-   * lettres, qu'on touche pour lui parler (lot JA0).
+   * lettres, qu'on touche pour lui parler (lot JA0). Entre deux personnes `devant` (Mila, au loin, dépasse derrière
+   * Hector), celle dont le milieu est le plus près du doigt : sinon la plus proche de l'œil prend tout.
    */
   toucher(rayon: Raycaster): Touchable | null {
     let mieux: { v: number; d: number; t: Touchable } | null = null
+    const m = new Vector3()
     for (const c of this.cibles) {
       const h = rayon.intersectObjects(c.zones, false)[0]
       if (!h) continue
@@ -356,7 +399,8 @@ export class Navigation {
       z.geometry.computeBoundingBox()
       const t = z.geometry.boundingBox!.getSize(new Vector3()).multiply(z.getWorldScale(new Vector3()))
       const v = c.t.devant ? 0 : Math.max(t.x, 0.05) * Math.max(t.y, 0.05) * Math.max(t.z, 0.05)
-      if (!mieux || v < mieux.v - 1e-6 || (Math.abs(v - mieux.v) <= 1e-6 && h.distance < mieux.d)) mieux = { v, d: h.distance, t: c.t }
+      const d = c.t.devant ? z.localToWorld(z.geometry.boundingBox!.getCenter(m)).sub(rayon.ray.origin).angleTo(rayon.ray.direction) : h.distance
+      if (!mieux || v < mieux.v - 1e-6 || (Math.abs(v - mieux.v) <= 1e-6 && d < mieux.d)) mieux = { v, d, t: c.t }
     }
     return mieux?.t ?? null
   }

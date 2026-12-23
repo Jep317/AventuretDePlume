@@ -8,7 +8,7 @@ import { Box3, Vector3, type BufferGeometry, type Material, type Mesh, type Obje
 export const FROLEMENT = 0.005
 export const GROSSE = 0.015
 
-export interface Morceau { box: Box3; tri: Float32Array; n: number }
+export interface Morceau { box: Box3; tri: Float32Array; n: number; grilles?: [Grille, Grille] }
 const morceauxDe = new WeakMap<BufferGeometry, Morceau[]>()
 
 /** Les morceaux fermés d'une géométrie, dans son propre repère. */
@@ -98,10 +98,46 @@ function coupe(o: Vector3, d: Vector3, t: Float32Array, i: number): boolean {
 // Deux directions sans rapport avec les axes du décor (pas de rayon qui file le long d'une arête).
 const D1 = new Vector3(0.2113, 0.9201, 0.3297).normalize()
 const D2 = new Vector3(-0.7071, -0.3536, 0.6124).normalize()
+/** Un gros morceau (un terrain : des milliers de faces) se range par cases, vu le long du rayon : un rayon ne relit que
+ *  les faces de sa case. Sans cela, la sonde ne tenait pas la nuit ni « Là-haut ». Le résultat est le même. */
+interface Grille { u: Vector3; v: Vector3; u0: number; v0: number; pas: number; nu: number; cases: Map<number, number[]> }
+function grille(m: Morceau, d: Vector3): Grille {
+  const u = new Vector3(1, 0, 0).cross(d).normalize(), v = new Vector3().crossVectors(d, u)
+  const n = m.n * 3, pu = new Float32Array(n), pv2 = new Float32Array(n)
+  let u0 = Infinity, v0 = Infinity, u1 = -Infinity, v1 = -Infinity
+  for (let i = 0; i < n; i++) {
+    const x = m.tri[3 * i], y = m.tri[3 * i + 1], z = m.tri[3 * i + 2]
+    pu[i] = x * u.x + y * u.y + z * u.z; pv2[i] = x * v.x + y * v.y + z * v.z
+    u0 = Math.min(u0, pu[i]); u1 = Math.max(u1, pu[i]); v0 = Math.min(v0, pv2[i]); v1 = Math.max(v1, pv2[i])
+  }
+  const pas = Math.max(u1 - u0, v1 - v0, 1e-6) / Math.min(128, Math.ceil(Math.sqrt(m.n))), nu = Math.floor((u1 - u0) / pas) + 1
+  const cases = new Map<number, number[]>()
+  // Un cheveu de marge : un rayon au bord d'une case y retrouve toujours sa face.
+  const c = (x: number, x0: number, marge: number) => Math.floor((x - x0 + marge * pas) / pas)
+  for (let t = 0; t < m.n; t++) {
+    const i = 3 * t
+    const a = Math.min(pu[i], pu[i + 1], pu[i + 2]), b = Math.max(pu[i], pu[i + 1], pu[i + 2])
+    const e = Math.min(pv2[i], pv2[i + 1], pv2[i + 2]), f = Math.max(pv2[i], pv2[i + 1], pv2[i + 2])
+    for (let y = c(e, v0, -1e-3); y <= c(f, v0, 1e-3); y++) for (let x = c(a, u0, -1e-3); x <= c(b, u0, 1e-3); x++) {
+      const k = y * (nu + 2) + x
+      const l = cases.get(k)
+      if (l) l.push(9 * t)
+      else cases.set(k, [9 * t])
+    }
+  }
+  return { u, v, u0, v0, pas, nu, cases }
+}
+function impair(p: Vector3, d: Vector3, m: Morceau, g?: Grille): boolean {
+  let a = 0
+  if (g) {
+    const l = g.cases.get(Math.floor((p.dot(g.v) - g.v0) / g.pas) * (g.nu + 2) + Math.floor((p.dot(g.u) - g.u0) / g.pas))
+    if (l) for (const i of l) if (coupe(p, d, m.tri, i)) a++
+  } else for (let i = 0; i < m.n * 9; i += 9) if (coupe(p, d, m.tri, i)) a++
+  return (a & 1) === 1
+}
 function dedans(p: Vector3, m: Morceau): boolean {
-  let a = 0, b = 0
-  for (let i = 0; i < m.n * 9; i += 9) { if (coupe(p, D1, m.tri, i)) a++; if (coupe(p, D2, m.tri, i)) b++ }
-  return (a & 1) === 1 && (b & 1) === 1
+  if (m.n > 60) m.grilles ??= [grille(m, D1), grille(m, D2)]
+  return impair(p, D1, m, m.grilles?.[0]) && impair(p, D2, m, m.grilles?.[1])
 }
 const A = new Vector3(), B = new Vector3(), C = new Vector3(), ab = new Vector3(), ac = new Vector3(), ap = new Vector3(), bp = new Vector3(), cp = new Vector3(), pr = new Vector3()
 function distTri(p: Vector3, t: Float32Array, i: number): number {

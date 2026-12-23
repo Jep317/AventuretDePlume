@@ -13,6 +13,7 @@
 //   les chemins : la lisière (dans cette page), le pont, le débarcadère, la passerelle (ils quittent la page).
 // La page ne décide rien et n'écrit aucun texte de l'histoire : étiquettes, adresses, mot du professeur et répliques
 // viennent des fiches (tous PROPOSÉS par le lot RM, à relire en jeu). Les intertitres des arrivées sont proposés ici.
+import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { cacherBoutons, montrerBoutons } from './boutons'
 import { ecrireMot } from './ecrire'
@@ -198,9 +199,11 @@ function bulle(qui: string | null, texte = ''): void {
 }
 let bulles = 0
 async function dire(qui: string, texte: string, consigne = false, geste?: string): Promise<void> {
+  if (voix.occupee && !(await voix.place())) return
   const n = ++bulles
   bulle(qui, texte)
   noter(`${nomDe(qui)} : ${texte}`)
+  if (voix.saute(qui, texte, consigne)) return bulle(null)          // l'enfant est passé à la suite
   const v = vies.get(qui === 'margot' ? margotB : plume)!
   if (qui === 'plume' && !v.occupe()) void v.jouer(geste ?? 'oui', 0.7)
   await voix.dire(qui, texte, { consigne })
@@ -430,6 +433,8 @@ function barometreVu(): EtatBarometre {
 const annoncee = () => evalSi({ evenement: 'tempete.annoncee' })
 const evalSi = (c: Parameters<typeof evalCondition>[3]) => evalCondition(H, etat, ctx, c)
 
+/** Plus que des paroles avant que le moteur attende l'enfant ? Elles se disent pendant qu'il a la main (src/la-main.ts). */
+const laMain = () => mainApres(H, etat, ctx)
 async function derouler(): Promise<void> {
   for (;;) {
     const w = waiting(H, etat, ctx)
@@ -438,7 +443,7 @@ async function derouler(): Promise<void> {
     // dans nuit.html, à la poste. Ici, Barnabé parlait sur l'image de la halte (Jérémie, 22/12).
     if (w.moment.id === 'retour-a-la-poste') break
     const p = w.pas
-    if (p.t === 'dit') await dire(p.qui, p.texte, !!p.consigne)
+    if (p.t === 'dit') { const d = dire(p.qui, p.texte, !!p.consigne); if (laMain()) voix.libre(d); else await d }
     else if (p.t === 'temps') await temps(w.moment, p.montre)
     else if (p.t === 'defi' && p.defi === 'barometre') await lireDePres('station', 'mot', texteDe('barometre'), MOT, 'le mot du professeur')
     else if (p.t === 'defi' && p.defi === 'mot-de-l-hirondelle') await ecrireLeMot()
@@ -614,7 +619,7 @@ async function versLeChemin(c: string): Promise<void> {
 }
 /** Un chemin qui quitte la page : Plume dit où il mène, deux boutons écrits. */
 async function confirmerDepart(vers: string): Promise<boolean> {
-  await dire('plume', QUITTER[vers] ?? 'Je m’en vais d’ici ?', true)
+  voix.libre(dire('plume', QUITTER[vers] ?? 'Je m’en vais d’ici ?', true))
   const id = await montrerBoutons([{ id: 'partir', texte: 'Y aller' }, { id: 'rester', texte: montre === 'foret.lisiere' ? 'Rester ici' : 'Rester à la halte' }])
   noter(`quitter vers ${vers} : ${id}`)
   return id === 'partir'
@@ -659,7 +664,7 @@ async function carrefour(): Promise<void> {
     // Margot prévenue : la tempête arrive (la nuit de tempête est le chapitre suivant).
     if (annoncee()) return finir('La nuit de tempête… à suivre !')
     const g = guide()
-    if (g.but && !dits.has(g.but)) { dits.add(g.but); await dire('plume', g.but, true) }
+    if (g.but && !dits.has(g.but)) { dits.add(g.but); voix.libre(dire('plume', g.but, true)) }
     const attente = attendreToucher()
     const choix = choixIci()
     // Une lettre en main : la relance parle de son adresse, quoi que l'on ait dit avant.
@@ -817,6 +822,7 @@ canvas.addEventListener('pointermove', (e) => {
   canvas.style.cursor = n || f ? 'pointer' : ''
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); W.farces.survoler(null); canvas.style.cursor = '' })
+nav.prendre = (t) => { if (pret && touche) touche(t) }      // touchée pendant qu'on parlait encore (src/passer.ts)
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)

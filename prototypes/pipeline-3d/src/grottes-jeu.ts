@@ -222,12 +222,14 @@ function bulle(qui: string | null, texte = ''): void {
   $('#qui').textContent = nomDe(qui) + ' : '
   $('#dit').textContent = texte
 }
-async function dire(qui: string, texte: string, geste?: string): Promise<void> {
+async function dire(qui: string, texte: string, geste?: string, consigne = false): Promise<void> {
+  if (voix.occupee && !(await voix.place())) return
   bulle(qui, texte)
   noter(`${nomDe(qui)} : ${texte}`)
+  if (voix.saute(qui, texte, consigne)) return bulle(null)          // l'enfant est passé à la suite
   const g = gens.get(qui)
   if (g && !g.vie.occupe()) void g.vie.jouer(geste ?? (qui === 'plume' ? 'oui' : 'saluer'), 0.7)
-  await voix.dire(qui, texte, {})
+  await voix.dire(qui, texte, { consigne })
   await attendre(0.25)
   bulle(null)
 }
@@ -473,13 +475,13 @@ function coteTouche(e: { clientX: number }): number {
 /** On attend que l'enfant touche un côté ; la clochette retinte d'elle-même, et Mamie appelle s'il ne fait rien. */
 function choisirCote(): Promise<number> {
   const a = new Promise<number>((r) => (ecouter = (c) => { ecouter = null; r(c) }))
-  relancer(a, [PAROLES_ECHO.parIci, PAROLES_ECHO.brille].map((p, i) => ({ apres: DELAIS[i], dire: async () => { if (ecouter) { carillon(); await dire(p.qui, p.texte, 'saluer') } } })), () => !!voix.parle)
+  relancer(a, [PAROLES_ECHO.parIci, PAROLES_ECHO.brille].map((p, i) => ({ apres: DELAIS[i], dire: async () => { if (ecouter) { carillon(); await dire(p.qui, p.texte, 'saluer', true) } } })), () => !!voix.parle)
   let ouvert = true
   void a.then(() => (ouvert = false))
   void (async () => { while (ouvert) { await attendre(4.8); if (ouvert && !voix.parle) carillon() } })()
   return a
 }
-async function parler(p: { qui: string; texte: string }, geste?: string): Promise<void> { await dire(p.qui, p.texte, geste) }
+async function parler(p: { qui: string; texte: string }, geste?: string, consigne = false): Promise<void> { await dire(p.qui, p.texte, geste, consigne) }
 /** Plume à petits pas ; chaque pas s'entend à peine. */
 async function petitsPas(pts: Vector3[]): Promise<void> {
   let marche = true
@@ -516,7 +518,7 @@ async function aLEcho(): Promise<void> {
     await attendre(0.25)
     carillon()
     await attendre(0.7)
-    if (i === 0) await parler(PAROLES_ECHO.consigne)
+    if (i === 0) await parler(PAROLES_ECHO.consigne, undefined, true)
     if (i === 2) { await parler(PAROLES_ECHO.yeux, 'sursauter'); await parler(PAROLES_ECHO.voisines) }
     for (let rates = 0; ; rates++) {
       let c = await choisirCote()
@@ -555,7 +557,7 @@ async function finDeLEcho(): Promise<void> {
   if (!CRISTAUX_DIRECT) await leBrasero()
   sensCam = null
   const fin = aZ(-10.2)
-  await Promise.all([sautiller(mamie, leLong('entree', 0.83, fin + 0.01, -0.1, 6), 0.3), sautiller(plume, leLong('entree', 0.77, fin - 0.05, 0.05, 6), 0.3)])
+  await Promise.all([sautiller(mamie, leLong('entree', 0.83, fin + 0.01, -0.4, 6), 0.3), sautiller(plume, leLong('entree', 0.77, fin - 0.05, 0.2, 6), 0.3)])
   suivre = false
 }
 // ─── D2 bis : le brasero froid et la salle peinte (le passage de Pistache) ───────────────────────────────────────
@@ -626,7 +628,7 @@ async function laSallePeinte(): Promise<void> {
   const lireMots = () => lirePres(SALLE.stele, 'mots', MOTS, PEINTURE, 'les mots peints')
   await voirSalle('pierres', 1.2)
   await lireMots()
-  await dire(BRASERO.consigne.qui, BRASERO.consigne.texte)
+  await dire(BRASERO.consigne.qui, BRASERO.consigne.texte, undefined, true)
   await choisirEnLisant(pageJeu, {
     objets: SALLE.pierres.map((id) => ({ id, objet: `pierre.${id}#tout` })), bon: BONNE_PIERRE,
     lire: lireMots, relis: BRASERO.relis, relance: BRASERO.relancePierres, bouton: '📜 Les mots',
@@ -730,7 +732,7 @@ async function derouler(): Promise<void> {
     const w = waiting(H, etat, ctx)
     if (!w || w.pas.t === 'choix' || w.pas.t === 'geste' || !MOMENTS.has(w.moment.id)) return
     const p = w.pas
-    if (p.t === 'dit') await dire(p.qui, p.texte, p.qui === 'plume' ? 'triste' : undefined)
+    if (p.t === 'dit') await dire(p.qui, p.texte, p.qui === 'plume' ? 'triste' : undefined, !!p.consigne)
     else if (p.t === 'temps') await temps(w.moment, p.montre)
     else if (p.t === 'defi' && p.defi === 'inscription-de-la-cloche') await lireInscription()
     else if (p.t === 'defi') { await voir('plaques', 1.4); await attendre(0.4) }
@@ -793,7 +795,7 @@ async function laGalerie(): Promise<void> {
   // On entre ensemble dans la bouche, puis le noir.
   const pl = place('bouche', 'plume')
   void voir('bouche', 1.4)
-  await Promise.all([sautiller(plume, [pl.p, auSol(0.12, -1.8), auSol(0.08, -2.1), auSol(0.05, -2.7)], 0.3), sautiller(mamie, [auSol(-0.25, -1.8), auSol(-0.2, -2.1), auSol(-0.1, -3.1)], 0.3)])
+  await Promise.all([sautiller(plume, [pl.p, auSol(0.12, -1.8), auSol(0.1, -2.1), auSol(0.15, -2.6)], 0.3), sautiller(mamie, [auSol(-0.25, -1.8), auSol(-0.2, -2.1), auSol(-0.2, -3.25)], 0.3)])
   await fondu(1)
   arriver('grottes.galerie')
   ambiance('grottes.galerie')
@@ -821,7 +823,7 @@ async function laGalerie(): Promise<void> {
     etat = step(H, etat, ctx, issue)
     if (pas.issues.find((o) => o.id === issue)?.aide) {
       void gens.get(MAMIE)!.vie.jouer('non')
-      await dire(MAMIE, VERSION === 'P5' ? PROPOSE.salleLongue : PROPOSE.salle, 'non')
+      await dire(MAMIE, VERSION === 'P5' ? PROPOSE.salleLongue : PROPOSE.salle, 'non', true)
       continue
     }
     await lesCristaux()
@@ -881,7 +883,7 @@ async function partie(): Promise<void> {
     void voir('large', 1.4)
     noter(`l'entrée : ${t.map((x) => x.vers).join(', ')}`)
     const attente = attendreToucher(t)
-    relancer(attente, [{ apres: DELAIS[0], dire: () => dire('plume', t[0].vers.startsWith('jouer:') ? PROPOSE.ouverture : PROPOSE.mamieAttend) }], () => !$('#bulle').hidden || trajets.size > 0 || noir > 0.05)
+    relancer(attente, [{ apres: DELAIS[0], dire: () => dire('plume', t[0].vers.startsWith('jouer:') ? PROPOSE.ouverture : PROPOSE.mamieAttend, undefined, true) }], () => !$('#bulle').hidden || trajets.size > 0 || noir > 0.05)
     const v = (await attente).vers
     if (v === 'jouer:entree-des-grottes') await laCloche()
     else if (v === 'aller:grottes.galerie') return laGalerie()
@@ -914,6 +916,7 @@ canvas.addEventListener('pointermove', (e) => {
   canvas.style.cursor = n || f || d || ecouter ? 'pointer' : c ? 'grab' : ''
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); entree.farces.survoler(null); canvas.style.cursor = '' })
+nav.prendre = (t) => { if (pret && touche) touche(t) }      // touchée pendant qu'on parlait encore (src/passer.ts)
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)

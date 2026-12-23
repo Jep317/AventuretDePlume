@@ -5,6 +5,7 @@
 // issue (`geste`), anime celui qui parle (`parle`). Les deux pages sont de la même origine : la page du moteur appelle
 // directement `window.scene` du cadre (pas de messages à traduire), et les promesses passent telles quelles.
 // Première scène pilotée : la poste quartier général, le ponton, la boulangerie de nuit, le barrage de nuit.
+import { ecouterTouchers } from './passer'
 import { Raycaster, Vector2, Vector3, type Camera, type Object3D } from 'three'
 
 export const PILOTEE = new URLSearchParams(location.hash.slice(1)).has('pilote')
@@ -14,6 +15,7 @@ if (PILOTEE) {
   const st = document.createElement('style')
   st.textContent = '.pilote #barre, .pilote #journal, .pilote #mesures, .pilote #haut, .pilote #quoi, .pilote #fin { display: none !important; }'
   document.head.append(st)
+  ecouterTouchers()                 // la voix est à la page du moteur : un toucher ici coupe sa réplique (src/passer.ts)
 }
 
 /** La voix de la page du moteur, prêtée à la page du lieu : tenue quand c'est dit. */

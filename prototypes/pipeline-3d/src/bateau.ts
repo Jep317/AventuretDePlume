@@ -14,6 +14,7 @@
 //      est la page du lot JR).
 // La page ne décide rien : ce qui se touche est ce que le moteur propose ; rien ne désigne la réponse (au doigt rien ne
 // brille ; à la souris, ce qu'on survole s'éclaire un peu ; le cadran de l'horloge à peine).
+import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { Color, Fog, Group, Raycaster, Vector2, Vector3, type DirectionalLight, type Object3D, type PerspectiveCamera } from 'three'
 import { begin, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
@@ -200,14 +201,18 @@ function bulle(qui: string | null, texte = ''): void {
   $('#qui').textContent = nomDe(qui) + ' : '
   $('#dit').textContent = texte
 }
+let bulles = 0
 async function dire(qui: string, texte: string, consigne = false, geste?: string): Promise<void> {
+  if (voix.occupee && !(await voix.place())) return
+  const moi = ++bulles
   bulle(qui, texte)
   noter(`${nomDe(qui)} : ${texte}`)
+  if (voix.saute(qui, texte, consigne)) return bulle(null)          // l'enfant est passé à la suite
   const g = gens.get(qui)
   if (g && !g.vie.occupe()) void g.vie.jouer(geste ?? 'saluer', 0.7)
   await voix.dire(qui, texte, { consigne })
   await attendre(0.25)
-  bulle(null)
+  if (moi === bulles) bulle(null)      // coupée par une réplique suivante : la bulle est à elle
 }
 
 // ─── Le temps de la page, les sauts, le fondu ────────────────────────────────────────────────────────────
@@ -320,7 +325,7 @@ async function mettreLHeure(w: { moment: Moment; pas: Geste }): Promise<void> {
     humeurs.set('perle', { content: 0.3 })
     await attendre(2.4)
     // L'aide de lecture de l'heure (lot CR7) : la méthode, jamais l'heure à mettre. PROPOSÉE, à relire en jeu.
-    await dire('perle', AIDE_HEURE)
+    await dire('perle', AIDE_HEURE, true)
   }
 }
 
@@ -346,6 +351,8 @@ async function temps(m: Moment, montre: string): Promise<void> {
     await sautiller(plume, ch.map(([x, z]) => auSol(x, z)), 0.4)
   } else await attendre(1.2)
 }
+/** Plus que des paroles avant que le moteur attende l'enfant ? Elles se disent pendant qu'il a la main (src/la-main.ts). */
+const laMain = () => mainApres(H, etat, ctx)
 async function derouler(): Promise<void> {
   for (;;) {
     const w = waiting(H, etat, ctx)
@@ -353,7 +360,7 @@ async function derouler(): Promise<void> {
     // La halte (rive est) est la page du lot JR : on s'arrête à son seuil.
     if (w.moment.lieu === 'riviere.rive-est') return
     const p = w.pas
-    if (p.t === 'dit') await dire(p.qui, p.texte, !!p.consigne, p.qui === 'perle' ? 'non' : undefined)
+    if (p.t === 'dit') { const d = dire(p.qui, p.texte, !!p.consigne, p.qui === 'perle' ? 'non' : undefined); if (laMain()) voix.libre(d); else await d }
     else if (p.t === 'temps') await temps(w.moment, p.montre)
     else if (p.t === 'defi') await lirePanneau()
     else if (p.t === 'effets') noter(`(effets) ${w.moment.id}`)
@@ -435,16 +442,19 @@ async function quiConduit(): Promise<string> {
 async function embarquer(conductrice: string): Promise<void> {
   const autre = conductrice === 'ondine' ? 'perle' : 'ondine'
   void voir('loutres', 1.2)
-  // La conductrice saute à bord et prend la barre ; Plume la suit à l'avant ; l'autre reste sur le ponton.
+  // L'autre loutre fait d'abord de la place (Ondine vers le quai, Perle vers le large) : on montait à travers elle
+  // (sonde, 23/12 : 14 cm). Par le milieu des planches : ni le poteau, ni le rouleau de corde.
+  const ranger = sautiller(B(autre), autre === 'perle' ? [auSol(3.45, 0.0)] : [auSol(1.9, 0.0), auSol(1.45, -0.32)], 0.35)
+  if (autre === 'ondine') await ranger
+  // La conductrice saute à bord et prend la barre ; Plume la suit à l'avant.
   // Loin du grand poteau du ponton (x 1,85 ; z 0,71) : elle le traversait en montant.
   await sautiller(B(conductrice), [auSol(2.35, 0.42)], 0.35)
   prendreLaBarre(conductrice)
   void gens.get(conductrice)!.vie.jouer('joie')
-  await sautiller(plume, [auSol(2.6, 0.3)], 0.35)
+  await ranger
+  await sautiller(plume, [auSol(1.45, 0.36), auSol(2.6, 0.3)], 0.35)
   // À l'avant et du côté du large : ses mains restent hors des planches du quai et de la cabine.
   monterABord(plume, [0.74, 0.15], -1.0)
-  // Par le milieu des planches : ni le poteau, ni le rouleau de corde.
-  await sautiller(B(autre), [auSol(autre === 'perle' ? 2.8 : 1.9, 0.0), auSol(1.6, 0.0)], 0.35)
   tourner(B(autre), bateau.racine.position)
   humeurs.set(conductrice, { content: 1 })
   await attendre(0.6)
@@ -564,6 +574,7 @@ canvas.addEventListener('pointermove', (e) => {
   canvas.style.cursor = n || f ? 'pointer' : ''
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); ponton.farces.survoler(null); plage.farces.survoler(null); canvas.style.cursor = '' })
+nav.prendre = (t) => { if (pret && touche) touche(t) }      // touchée pendant qu'on parlait encore (src/passer.ts)
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
   versRayon(e)
