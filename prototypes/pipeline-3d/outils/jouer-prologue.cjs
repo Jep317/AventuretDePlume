@@ -213,8 +213,11 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
   e = await pret()
   verif(e.ouverts.includes('jouer:fin-du-prologue'), 'pas de tiroir à ouvrir (casquette)')
   e = await toucher('jouer:fin-du-prologue', 'tournee-casquette')
-  verif(e.ouverts.includes('option:dormir'), 'pas de choix du soir')
-  await toucher('option:dormir', 'tournee-choix-du-soir', true)
+  // L'heure de dormir (23/12) : l'enfant sort, et trouve l'auberge sur la place ; Rosalie l'accueille.
+  verif(e.ouverts.join() === 'village.place', `le soir, à la poste : ${e.ouverts}`)
+  e = await toucher('village.place', 'tournee-soir')
+  verif(e.ouverts.includes('jouer:a-l-auberge'), `le soir, l'auberge ne s'ouvre pas : ${e.ouverts}`)
+  await toucher('jouer:a-l-auberge', 'tournee-auberge', true)
   // La fin de la première journée, puis la gazette de Margot au panneau de la place (lot CR4).
   await passerLaFin(f, 'tournee', capture)
   await lireLaGazette(f, capture)

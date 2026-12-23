@@ -206,6 +206,7 @@ export const ELEMENTS: Element[] = [
   { id: 'tilleul', lieu: 'village.rue-de-mirabou', etats: [{ id: 'sans-lettre', si: { joue: 'lettre-du-tilleul' } }, { id: 'lettre-coincee' }], gestes: 'toucher : Plume fait un petit vol' },
   { id: 'banc', lieu: 'village.place', etats: [{ id: 'sans-lettre', si: { joue: 'lettre-sous-le-banc' } }, { id: 'lettre-cachee' }], gestes: 'toucher pour regarder dessous, derrière, devant' },
   { id: 'fontaine', lieu: 'village.place', etats: [{ id: 'fontaine' }] },
+  { id: 'auberge', lieu: 'village.place', etats: [{ id: 'auberge' }], gestes: 'le soir, toucher la porte pour aller dormir' },
   { id: 'fenetre', lieu: 'village.boulangerie', etats: [{ id: 'sans-lettre', si: { joue: 'lettre-de-la-fenetre' } }, { id: 'lettre-sur-le-rebord' }] },
   { id: 'comptoir', lieu: 'village.boulangerie', etats: [{ id: 'comptoir' }] },
   { id: 'caisses', lieu: 'port.quai', etats: [{ id: 'sans-lettre', si: { joue: 'lettre-des-caisses' } }, { id: 'lettre-entre-les-caisses' }] },
