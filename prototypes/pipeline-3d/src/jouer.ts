@@ -48,12 +48,13 @@ const imageRiveEst = selonLeHeros(plumeRiveEst, sansRiveEst)
 // `enchaine` : le tableau d'avant finit par un toucher de l'enfant DANS L'IMAGE (l'arrivée : il touche le panneau ou la
 // rue de la poste, navigation commune) ; pas de bouton entre les deux, l'écran reste noir le temps que celui-ci se
 // charge, puis il part seul (la voix y est permise : le cadre a `allow="autoplay"` et la page a déjà été touchée).
+// La tournée aussi (Jérémie, 23/12) : le tri fini, on est toujours à la poste et Margot arrive ; rien à valider.
 // Son `bouton` ne sert que si l'on commence par lui (`#tableau=tri`).
 type Tableau = TableauGarde
 /** Ce qu'on voit en attendant un tableau (src/attente.ts) : l'image du lieu, et son nom si le tableau n'a pas de titre. */
 const LIEUX: Record<string, { image: string; nom: string }> = {
   'tri.html': { image: imagePosteDehors, nom: 'La poste' },
-  'tournee.html': { image: imagePoste, nom: 'La tournée du village' },
+  'tournee.html': { image: imagePoste, nom: 'La poste' },          // elle s'ouvre à la poste : Margot arrive, on ne sort qu'après
   'pont.html': { image: imagePont, nom: 'Le pont du moulin' },
   'rive-est.html': { image: imageRiveEst, nom: 'Sur la rive est…' },
   'nuit.html': { image: imagePosteNuit, nom: 'La nuit de tempête' },
@@ -65,7 +66,7 @@ const lieuDe = (t: Tableau) => LIEUX[t.page.split('#')[0]]
 const TABLEAUX: Tableau[] = [
   { page: 'arrivee.html', bouton: '⛵ Monter à bord' },
   { page: 'tri.html', bouton: 'Aller à la poste ▶', enchaine: true },
-  { page: 'tournee.html', bouton: 'Continuer ▶' },
+  { page: 'tournee.html', bouton: 'Continuer ▶', enchaine: true },
   { page: 'pont.html', bouton: 'Aller voir le pont ▶', enchaine: true },
 ]
 // Après le pont, la suite dépend de la partie (lot TR, 22/12) : chaque tableau dit en finissant comment il a fini
