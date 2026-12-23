@@ -490,7 +490,8 @@ export class Navigation {
     return this.sousLeRond(rayon) ?? mieux?.t ?? null
   }
 
-  private sousLeRond(rayon: Raycaster): Touchable | null {
+  /** Le chemin dont le rond doré est sous le doigt. */
+  sousLeRond(rayon: Raycaster): Touchable | null {
     if (!rayon.camera) return null
     const p = rayon.ray.at(1, new Vector3()).project(rayon.camera)
     const vers = this.reperes.sous(((p.x + 1) / 2) * innerWidth, ((1 - p.y) / 2) * innerHeight, auDoigt())

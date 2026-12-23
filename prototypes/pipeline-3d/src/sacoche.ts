@@ -15,16 +15,19 @@ function suivre(el: HTMLElement): void {
   new ResizeObserver(() => document.documentElement.style.setProperty('--sacoche', el.offsetWidth ? `${el.offsetWidth + 16}px` : '0px')).observe(el)
 }
 
-/** Remplit `el` (caché s'il n'y a rien) ; `choisir(l)` est appelé au toucher d'une enveloppe. */
-export function remplirSacoche(el: HTMLElement, lettres: string[], choisie: string | null, ecrit: (l: string) => string | undefined, choisir: (l: string) => void): void {
+/** Remplit `el` (caché s'il n'y a rien) ; `adresse(l)` : une petite ligne d'imprimerie sous le nom (où l'apporter) ; `choisir(l)` est appelé au toucher d'une enveloppe. */
+export function remplirSacoche(el: HTMLElement, lettres: string[], choisie: string | null, ecrit: (l: string) => string | undefined, choisir: (l: string) => void, adresse?: (l: string) => string | undefined): void {
   suivre(el)
   el.hidden = !lettres.length
   el.replaceChildren(...lettres.map((l) => {
     const b = document.createElement('button')
     b.className = 'enveloppe' + (l === choisie ? ' choisie' : '')
     b.dataset.lettre = l
-    const t = ecrit(l)
+    const t = ecrit(l), ou = t && adresse?.(l)
     b.innerHTML = t ? `<span class="attachee">${t.replace(/</g, '&lt;')}</span>` : '<span>✉️</span>'
+    // Une lettre qui descend (p, g) ou un accent sur une capitale : plus de place, pour ne pas toucher l'adresse.
+    if (ou && /[gjpqyÀÉÈ]/.test(t)) b.firstElementChild!.classList.add('haute')
+    if (ou) { const a = document.createElement('small'); a.className = 'adresse'; a.textContent = ou; b.append(a) }
     b.onclick = () => choisir(l)
     return b
   }))

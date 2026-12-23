@@ -103,7 +103,7 @@ import { casesOf, issueAt, type Geste } from '../../../src/adventure/noyau/geste
 import { dictatedWord, textToShow } from '../../../src/adventure/noyau/textes'
 import { QUI_CASE, type Action, type Etat, type Issue, type Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
-import { ARRIVEES_PROLOGUE, BUTS_PROLOGUE, CHOIX_DE_LA_PLACE, RAPPEL_DU_MOT, RELANCES_PROLOGUE, type But, type Relance } from '../../../src/adventure/histoire/prologue'
+import { ADRESSES_DES_LETTRES, ARRIVEES_PROLOGUE, BUTS_PROLOGUE, CHOIX_DE_LA_PLACE, LIS_L_ENVELOPPE, QUI_EST_QUI, RAPPEL_DU_MOT, RELANCES_PROLOGUE, type But, type Relance } from '../../../src/adventure/histoire/prologue'
 import { ELEMENTS, LETTRES } from '../../../src/adventure/histoire/monde'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import { RIVE_EST } from '../../../src/adventure/histoire/rive-est'
@@ -2130,7 +2130,7 @@ function sacoche(): void {
     if (pret) montrerTout()
     else sacoche()
     if (lue) majGlisser()
-  })
+  }, VERSION === 'P1' ? (l) => ADRESSES_DES_LETTRES[l] : undefined)
 }
 
 // ─── Le mot de Margot (et toute lecture) : l'enfant lit, puis touche le bouton vert ───────────────────────────
@@ -3028,8 +3028,11 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     // Pendant la tournée, l'enfant qui hésite : le but redit ; puis, sur la place, les choix qu'il a.
     const but = params.has('calme') ? null : butIci()
     if (but) {
-      const choix = CHOIX_DE_LA_PLACE
-      relancer(attente, DELAIS.map((apres, i) => ({ apres, dire: () => suspendre(i && etat.lieu === 'village.place' ? dire(n, choix.qui, choix.texte, true) : direBut(n, but)) })), () => !!voix.parle || !!aLu || !!lue)
+      // Une lettre en main : l'enveloppe dit où aller ; ou, si son destinataire est ici, les gens disent leur nom.
+      const ici1 = aDonnerIci().length > 0, enMain = etat.sacoche.some((o) => o in ADRESSES_DES_LETTRES)
+      const aide = !enMain || but.dit.cle.startsWith('G6') ? null : ici1 ? QUI_EST_QUI : LIS_L_ENVELOPPE
+      const suite = [aide, etat.lieu === 'village.place' ? CHOIX_DE_LA_PLACE : null].filter((x) => x !== null)
+      relancer(attente, [{ apres: DELAIS[0], dire: () => suspendre(direBut(n, but)) }, ...(suite.length ? suite.map((x) => ({ apres: DELAIS[1], dire: () => suspendre(dire(n, x.qui, x.texte, true)) })) : [{ apres: DELAIS[1], dire: () => suspendre(direBut(n, but)) }])], () => !!voix.parle || !!aLu || !!lue)
     }
     let t: Touchable | Relance = await attente
     encore(n)
@@ -3797,8 +3800,10 @@ const vieOuverte = () => noir < 0.5 && $('#lecture').hidden && !panneauOuvert()
 // Les farces (lot F0, src/farces.ts) : ce que la navigation ne prend pas peut faire une farce, pour le plaisir ; le
 // verrou commun : jamais pendant une réplique, un défi (la lecture), quand Plume part ou vole, ni dans le noir.
 /** Les personnages du lieu, à toucher pour rire (src/drole.ts). */
-const droles = new Droles(() => decor?.gens ?? [])
+const droles = new Droles(() => decor?.gens ?? [], true)
 const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: !$('#lecture').hidden || !$('#lecture-pres').hidden || panneauOuvert(), geste: !!trajet || !!vol, noir })
+/** Quelqu'un qu'on touche répond, même si une réplique se dit encore : la sienne vient juste après. */
+const gensLibres = () => farcesOuvertes({ parle: false, defi: !$('#lecture').hidden || !$('#lecture-pres').hidden || panneauOuvert(), geste: !!trajet || !!vol, noir })
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
@@ -3821,24 +3826,37 @@ canvas.addEventListener('pointerup', (e) => {
   // la boîte se touche à côté de lui. Seulement une boîte à lire, jamais un chemin ni ce que l'histoire attend d'autre.
   if (t && t.vers.startsWith('lire:') && farcesLibres()) {
     const s = droles.sousLoin(rayon)
-    if (s && s.loin < nav.distance(rayon, t) - 0.05) {
+    // Son habitant dépasse DERRIÈRE la boîte (la zone de la boîte, large, le couvre) : le doigt plus près de sa tête que de la
+    // boîte, et pas sur la boîte elle-même, lui parle (Jérémie, 23/12 : chacun dit son nom).
+    const g = s && decor?.gens.get(s.id)?.b, b0 = nav.ecran(t.vers, R.camera, canvas), boite = objetIci(t.objets![0])?.racine
+    const loinDe = (x: number, y: number) => Math.hypot(e.clientX - x, e.clientY - y)
+    let plusPres = false
+    if (g && b0 && boite && !rayon.intersectObject(boite, true).length) {
+      const q = g.versMonde(g.position('head')).project(R.camera), r = canvas.getBoundingClientRect()
+      plusPres = loinDe(r.left + ((q.x + 1) / 2) * r.width, r.top + ((1 - q.y) / 2) * r.height) < loinDe(b0.x, b0.y)
+    }
+    if (s && (plusPres || s.loin < nav.distance(rayon, t) - 0.05)) {
       const r = droles.toucher(rayon, s.id)
       if (r) { dire(partie, r.qui, r.texte).catch(() => {}); return }
       t = null
     }
   }
+  // Quelqu'un devant un chemin (Mila au bord de la rue, de près) : le doigt sur lui lui parle, il ne fait pas quitter le lieu.
+  // Le rond doré du chemin garde le doigt.
+  if (t && !t.vers.includes(':') && t.vers !== 'dormir' && gensLibres() && !nav.sousLeRond(rayon)) {
+    const r = droles.toucher(rayon)
+    if (r) { dire(partie, r.qui, r.texte).catch(() => {}); return }
+  }
   // L'utile d'abord (ce que l'histoire attend) ; la farce, puis la boîte d'une bête, si le doigt n'a rien trouvé.
   if (!t) {
+    // Quelqu'un d'abord : une farce derrière lui (Hector devant la balançoire) attend qu'on la touche à côté.
+    const r0 = farcesLibres() ? droles.toucher(rayon) : null
+    if (r0) { dire(partie, r0.qui, r0.texte).catch(() => {}); return }
     const fa = farcesLibres() ? decor?.farces.toucher(rayon) : null
     if (fa) { noter(`farce : ${fa}`); return }
     const b = vieOuverte() ? decor?.vie.toucher(rayon) : null; if (b) { noter(`pour le plaisir : ${b}`); return }
     t = pret && touche ? nav.aCote(rayon) : null   // le doigt juste à côté de ce que l'histoire attend
-    if (!t) {
-      // Un personnage touché pour rire (src/drole.ts) : sa réplique drôle, en dernier.
-      const r = farcesLibres() ? droles.toucher(rayon) : null
-      if (r) dire(partie, r.qui, r.texte).catch(() => {})
-      return
-    }
+    if (!t) return
   }
   const f = touche!
   touche = null
