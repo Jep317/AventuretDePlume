@@ -1234,6 +1234,12 @@ Jérémie : « on a des lettres, mais on sait pas du tout où aller […] que l'
   aussi. À refaire pour un autre chapitre qui reçoit des buts.
 - `search` ne rend pas le chemin le plus court : une partie menée à un point précis s'écrit coup par coup (`TOURNEE_FAITE`).
 
+### Les lettres du décor (23/12)
+
+- Une lettre se cherche par son `id` (`lettre.l5`, `lettre`), jamais par son modèle : elles ont toutes le même. `parNom` rendait la lettre du tilleul ou du filet quand on demandait celle de la boulangerie ; l'une revenait, ou disparaissait, selon l'autre.
+- `majDecor` passe avant l'image, pour toutes les parties : en reprenant, rien de déjà ramassé ne se voit pendant l'arrivée. Contrôlé par `etat().lettresVues` (jouer-tournee-lettres, jouer-reprise).
+- Ce que l'histoire attend passe devant un jeu annexe qui en cache un coin (`devant` : le filet et la vieille machine de Boulon).
+
 ## Ce qui est commun, ce qui est propre à un personnage
 
 - **Commun** (aucun nom de personnage dedans) : toute la fabrique, la bibliothèque de mouvements,
