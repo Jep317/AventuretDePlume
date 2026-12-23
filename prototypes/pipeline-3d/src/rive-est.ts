@@ -198,6 +198,7 @@ function bulle(qui: string | null, texte = ''): void {
 }
 let bulles = 0
 async function dire(qui: string, texte: string, consigne = false, geste?: string): Promise<void> {
+  if (voix.occupee && !(await voix.place())) return
   const n = ++bulles
   bulle(qui, texte)
   noter(`${nomDe(qui)} : ${texte}`)
@@ -430,6 +431,8 @@ function barometreVu(): EtatBarometre {
 const annoncee = () => evalSi({ evenement: 'tempete.annoncee' })
 const evalSi = (c: Parameters<typeof evalCondition>[3]) => evalCondition(H, etat, ctx, c)
 
+/** Après ce pas, le moteur attend-il l'enfant (un geste, un choix) ? La réplique se dit alors pendant qu'il a la main. */
+const laMain = () => { const t = waiting(H, step(H, etat, ctx), ctx)?.pas.t; return t === 'geste' || t === 'choix' }
 async function derouler(): Promise<void> {
   for (;;) {
     const w = waiting(H, etat, ctx)
@@ -438,7 +441,7 @@ async function derouler(): Promise<void> {
     // dans nuit.html, à la poste. Ici, Barnabé parlait sur l'image de la halte (Jérémie, 22/12).
     if (w.moment.id === 'retour-a-la-poste') break
     const p = w.pas
-    if (p.t === 'dit') await dire(p.qui, p.texte, !!p.consigne)
+    if (p.t === 'dit') { const d = dire(p.qui, p.texte, !!p.consigne); if (laMain()) voix.libre(d); else await d }
     else if (p.t === 'temps') await temps(w.moment, p.montre)
     else if (p.t === 'defi' && p.defi === 'barometre') await lireDePres('station', 'mot', texteDe('barometre'), MOT, 'le mot du professeur')
     else if (p.t === 'defi' && p.defi === 'mot-de-l-hirondelle') await ecrireLeMot()
@@ -614,7 +617,7 @@ async function versLeChemin(c: string): Promise<void> {
 }
 /** Un chemin qui quitte la page : Plume dit où il mène, deux boutons écrits. */
 async function confirmerDepart(vers: string): Promise<boolean> {
-  await dire('plume', QUITTER[vers] ?? 'Je m’en vais d’ici ?', true)
+  voix.libre(dire('plume', QUITTER[vers] ?? 'Je m’en vais d’ici ?', true))
   const id = await montrerBoutons([{ id: 'partir', texte: 'Y aller' }, { id: 'rester', texte: montre === 'foret.lisiere' ? 'Rester ici' : 'Rester à la halte' }])
   noter(`quitter vers ${vers} : ${id}`)
   return id === 'partir'
@@ -659,7 +662,7 @@ async function carrefour(): Promise<void> {
     // Margot prévenue : la tempête arrive (la nuit de tempête est le chapitre suivant).
     if (annoncee()) return finir('La nuit de tempête… à suivre !')
     const g = guide()
-    if (g.but && !dits.has(g.but)) { dits.add(g.but); await dire('plume', g.but, true) }
+    if (g.but && !dits.has(g.but)) { dits.add(g.but); voix.libre(dire('plume', g.but, true)) }
     const attente = attendreToucher()
     const choix = choixIci()
     // Une lettre en main : la relance parle de son adresse, quoi que l'on ait dit avant.

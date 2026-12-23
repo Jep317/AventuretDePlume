@@ -39,29 +39,38 @@ export function teinteLittoral(x: number, y: number, z: number, p: number, b: nu
 }
 
 // ─── Le ponton du port ──────────────────────────────────────────────────────────────────────────────────────
-// Le quai de pierre (ponton_quai) est à gauche, de x = -7 à -1,2 et de z = -6,5 à 6,5 ; le ponton part vers +x. La côte
+// Le quai de pierre (ponton_quai) est à gauche, de x = -7 à -1,2 et de z = -6,5 à 4,2 ; il continue par le quai de bois du
+// port (quai_bout, `BOIS`), avec le pavé derrière jusqu'à z = 8,4 ; le ponton part vers +x. La côte
 // fait une baie : au-delà du quai, elle s'avance dans la mer de chaque côté. La terre monte derrière en collines.
-export const PONTON = { x0: -1.2, quai: [-7.0, -1.2, -6.5, 6.5] as const }
+export const PONTON = { x0: -1.2, quai: [-7.0, -1.2, -6.5, 8.4] as const }
+/** Le quai de bois : de z0 à z1, le mur de pierre est derrière lui, à x = `mur`. */
+export const BOIS = { z0: 4.2, z1: 8.4, mur: -3.17 }
 /** La côte : pour chaque z, le x où commence l'estran. */
-export const cotePonton = (z: number): number => PONTON.x0 + 0.22 * Math.pow(Math.max(0, Math.abs(z) - 6.5), 1.35)
+export const cotePonton = (z: number): number => (z > BOIS.z0 ? BOIS.mur : PONTON.x0) + 0.22 * Math.pow(Math.max(0, z > 0 ? z - PONTON.quai[3] : PONTON.quai[2] - z), 1.35)
 /** La hauteur du fond (sable, roche) sous la mer ou sur la côte. */
 export function hauteurPonton(x: number, z: number): number {
   const [qx0, qx1, qz0, qz1] = PONTON.quai
-  if (x > qx0 - 0.01 && x < qx1 + 0.01 && z > qz0 - 0.01 && z < qz1 + 0.01) return -0.05     // sous le quai
-  const s = x - cotePonton(z)
+  const mur = z > BOIS.z0 ? BOIS.mur : qx1
+  if (x > qx0 - 0.01 && x < mur + 0.01 && z > qz0 - 0.01 && z < qz1 + 0.01) {
+    // sous le quai ; le long du mur (une maille du terrain) le sable, sinon le terrain dépasse du mur et cache la marée
+    return x > mur - 0.45 || (x > BOIS.mur - 0.45 && z > BOIS.z0 - 0.45) ? -0.75 : -0.05
+  }
+  let s = x - cotePonton(z)
   if (s > 0) {
     // l'estran, en pente douce, puis le fond qui descend au large ; quelques creux et bancs de sable
+    if (z > BOIS.z0) s = Math.max(0, s - (qx1 - BOIS.mur) * (1 - doux(BOIS.z0, BOIS.z1, z)))   // la plage passe sans marche devant le quai de bois
     const y = -0.6 - 0.12 * s - 0.6 * doux(9, 20, s) + (bruit(x, z, 3) - 0.5) * 0.25 * doux(0.5, 2, s)
-    return Math.max(-3.2, y)
+    return Math.max(-3.2, z > BOIS.z0 - 0.4 && z < BOIS.z1 + 0.4 && x < qx1 ? Math.max(y, -0.56) : y)      // (le sable au pied des pieux du quai de bois)
   }
   // à terre : un haut de plage, puis la pente qui monte en collines, et la montagne au loin
-  const d = -s
+  // (derrière le quai, la côte passe sans marche du mur de pierre au mur reculé)
+  const d = -s + (z > BOIS.z0 ? (qx1 - BOIS.mur) * (1 - doux(BOIS.z0, BOIS.z1, z)) : 0)
   let y = -0.6 + 0.95 * doux(0, 2.5, d)
   y += 5.5 * doux(3, 22, d) * (0.6 + 0.8 * bruit(x, z, 9))
   y += 9 * doux(20, 70, Math.hypot(x + 10, z)) * bruit(x * 0.7, z, 20)
   y += pics(x, z, [[-95, -55, 70, 0.9], [-70, 40, 38, 0.75], [-120, -5, 45, 0.7], [-40, -110, 30, 0.6]])
   // derrière le quai, le sol se raccorde au pavé
-  const pres = Math.min(doux(qx0 - 3, qx0, x), doux(qz0 - 3, qz0, z), 1 - doux(qz1, qz1 + 3, z))
+  const pres = Math.min(doux(qx0 - 3, qx0, x), doux(qz0 - 3, qz0, z)) * (1 - doux(qz1, qz1 + 8, z))
   return y * (1 - pres) + 0.02 * pres
 }
 export const teintePonton = (x: number, y: number, z: number, pente: number, b: number): Color => teinteLittoral(x, y, z, pente, b)

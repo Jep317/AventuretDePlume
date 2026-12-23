@@ -326,5 +326,3727 @@
    "nom": "joie",
    "force": 2
   }
+ },
+ "4bc56da7": {
+  "qui": "pistache",
+  "texte": "Bonjour ! Je m’appelle Pistache. Grrr… non, je rigole !",
+  "fichier": "4bc56da7.mp3",
+  "sim": 0.89,
+  "entendu": "Bonjour, je m'appelle Pistache. Grrrr... Non, je rigole.",
+  "duree": 4.58,
+  "exag": 1,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "polie, un peu intimidée"
+  }
+ },
+ "2cbbe76a": {
+  "qui": "pistache",
+  "texte": "Je prends une planche.",
+  "fichier": "2cbbe76a.mp3",
+  "sim": 1.0,
+  "entendu": "Je prends une planche.",
+  "duree": 1.25,
+  "exag": 0.84,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "6561fb1a": {
+  "qui": "pistache",
+  "texte": "Il reste la lettre de Gisèle.",
+  "fichier": "6561fb1a.mp3",
+  "sim": 1.0,
+  "entendu": "Il reste la lettre de Gisèle.",
+  "duree": 1.44,
+  "exag": 0.84,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "c6cdcb51": {
+  "qui": "pistache",
+  "texte": "Firmin ? Où es-tu ?",
+  "fichier": "c6cdcb51.mp3",
+  "sim": 1.0,
+  "entendu": "Firmin, où es-tu ?",
+  "duree": 1.63,
+  "exag": 1,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "74c9944d": {
+  "qui": "pistache",
+  "texte": "Firmin nage là, tout près. Il veut bien me porter !",
+  "fichier": "74c9944d.mp3",
+  "sim": 0.67,
+  "entendu": "Firme un âge là, tout prêt, il veut bien me porter.",
+  "duree": 3.58,
+  "exag": 0.8,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "65269eff": {
+  "qui": "pistache",
+  "texte": "Je n’ai pas assez de gemmes. Ce sera pour une autre fois !",
+  "fichier": "65269eff.mp3",
+  "sim": 0.89,
+  "entendu": "Je n'ai pas assez de j'aime. Ce sera pour une autre fois.",
+  "duree": 2.64,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "14fec878": {
+  "qui": "pistache",
+  "texte": "Les quatre pancartes sont mal placées. Relis-les.",
+  "fichier": "14fec878.mp3",
+  "sim": 0.88,
+  "entendu": "Les quatre pancartes sont mal placées.  Roller les.",
+  "duree": 2.62,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "b4628d55": {
+  "qui": "pistache",
+  "texte": "Chut ! Les brebis dorment ici la nuit.",
+  "fichier": "b4628d55.mp3",
+  "sim": 0.86,
+  "entendu": "Chut ! Les probites dorment ici la nuit.",
+  "duree": 1.75,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "a04bdcd4": {
+  "qui": "pistache",
+  "texte": "Ici, on boit de l’eau fraîche.",
+  "fichier": "a04bdcd4.mp3",
+  "sim": 1.0,
+  "entendu": "Ici, on boit de l'eau fraîche.",
+  "duree": 2.02,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "94412ff8": {
+  "qui": "pistache",
+  "texte": "Regarde les étoiles avec un seul œil.",
+  "fichier": "94412ff8.mp3",
+  "sim": 0.86,
+  "entendu": "Regarde les étoiles avec un seul oeil.",
+  "duree": 2.21,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "c2fad696": {
+  "qui": "pistache",
+  "texte": "Avec quoi regarde-t-on les étoiles ?",
+  "fichier": "c2fad696.mp3",
+  "sim": 1.0,
+  "entendu": "Avec quoi, regarde-t-on les étoiles ?",
+  "duree": 2.11,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "205fa6a6": {
+  "qui": "pistache",
+  "texte": "Regarde ! Des gemmes, pour toi !",
+  "fichier": "205fa6a6.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde ! Des gemmes pour toi !",
+  "duree": 1.85,
+  "exag": 1,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "7d9f216c": {
+  "qui": "pistache",
+  "texte": "C’est le bon nombre !",
+  "fichier": "7d9f216c.mp3",
+  "sim": 1.0,
+  "entendu": "C'est le bon nombre.",
+  "duree": 0.65,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "d1e00f4b": {
+  "qui": "pistache",
+  "texte": "Je peux regarder dans la longue-vue.",
+  "fichier": "d1e00f4b.mp3",
+  "sim": 1.0,
+  "entendu": "Je peux regarder dans la longue vue.",
+  "duree": 1.65,
+  "exag": 0.84,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "a71e4802": {
+  "qui": "pistache",
+  "texte": "Margot est au village, elle ne m’entend pas. Et si l’hirondelle de l’abri allait la chercher ?",
+  "fichier": "a71e4802.mp3",
+  "sim": 0.85,
+  "entendu": "Margot est au village, elle ne m'entend pas, et si l'iront d'elle de l'abri aller la chercher ?",
+  "duree": 4.32,
+  "exag": 0.84,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e058fe78": {
+  "qui": "pistache",
+  "texte": "Là-bas ! La voilà !",
+  "fichier": "e058fe78.mp3",
+  "sim": 1.0,
+  "entendu": "Là-bas, la voilà !",
+  "duree": 1.7,
+  "exag": 1,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "32fbacba": {
+  "qui": "pistache",
+  "texte": "Margot ! Le baromètre annonce une tempête !",
+  "fichier": "32fbacba.mp3",
+  "sim": 1.0,
+  "entendu": "Margot, le baromètre annonce une tempête.",
+  "duree": 2.23,
+  "exag": 1,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ },
+ "f77338b2": {
+  "qui": "pistache",
+  "texte": "Vole, petite hirondelle ! Ramène Margot !",
+  "fichier": "f77338b2.mp3",
+  "sim": 0.67,
+  "entendu": "Vole, Petitirondel, Ramène Margot",
+  "duree": 2.38,
+  "exag": 1,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "f7a94fa9": {
+  "qui": "pistache",
+  "texte": "Hector est dans la forêt.",
+  "fichier": "f7a94fa9.mp3",
+  "sim": 1.0,
+  "entendu": "Hector est dans la forêt.",
+  "duree": 1.1,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "a5617a6d": {
+  "qui": "ondine",
+  "texte": "Terre en vue ! Regarde, Pistache : voilà mon île !",
+  "fichier": "a5617a6d.mp3",
+  "sim": 0.71,
+  "entendu": "Terrandu.  Regarde, pistache, voilà mon île.",
+  "duree": 3.6,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie par-dessus le vent"
+  }
+ },
+ "e51c0f3a": {
+  "qui": "mamie-berenice",
+  "texte": "Ding, ding ! Je suis par ici, Pistache !",
+  "fichier": "e51c0f3a.mp3",
+  "sim": 1.0,
+  "entendu": "Ding, ding, je suis par ici, pistache.",
+  "duree": 3.0,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "22943f08": {
+  "qui": "lucie",
+  "texte": "Merci, petit dragon. J’en garde un bout pour Lucien.",
+  "fichier": "22943f08.mp3",
+  "sim": 1.0,
+  "entendu": "Merci petit dragon, j'en garde un bout pour Lucien.",
+  "duree": 2.47,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "20601891": {
+  "qui": "pistache",
+  "texte": "Je suis tout mouillé !",
+  "fichier": "20601891.mp3",
+  "sim": 0.75,
+  "entendu": "Je suis tout mouillée.",
+  "duree": 1.2,
+  "exag": 1,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "elle rit"
+  }
+ },
+ "735cf37e": {
+  "qui": "firmin",
+  "texte": "Voilà mon plan ! Lis-le, Pistache, et dis-nous où va chaque chose.",
+  "fichier": "735cf37e.mp3",
+  "sim": 0.85,
+  "entendu": "Voilà mon plan, l'île, pistache et dis-nous où va chaque chose.",
+  "duree": 4.44,
+  "exag": 0.84,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "déroule son plan"
+  }
+ },
+ "3fe62694": {
+  "qui": "augustin",
+  "texte": "Qu’est-ce que tu proposes, Pistache ?",
+  "fichier": "3fe62694.mp3",
+  "sim": 0.93,
+  "entendu": "Qu'est-ce que tu proposes ? Pistache. Pistache.",
+  "duree": 2.16,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "afacbce2": {
+  "qui": "augustin",
+  "texte": "Passe le premier, Pistache !",
+  "fichier": "afacbce2.mp3",
+  "sim": 1.0,
+  "entendu": "passe le premier pistache.",
+  "duree": 1.63,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "59d952ef": {
+  "qui": "mamie-berenice",
+  "texte": "C’est moi, petit dragon. Il pleut jusque dans ma maison… Je peux m’abriter ici ?",
+  "fichier": "59d952ef.mp3",
+  "sim": 1.0,
+  "entendu": "C'est moi, petit dragon. Il pleut jusque dans ma maison. Je peux m'abriter ici.",
+  "duree": 4.54,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "douce, trempée"
+  }
+ },
+ "8df2746a": {
+  "qui": "barnabe",
+  "texte": "Choisis bien, Pistache. Lis ce qu’il faut à chaque lieu, et ce que chacun sait faire. Sinon, le lieu sera abîmé.",
+  "fichier": "8df2746a.mp3",
+  "sim": 0.95,
+  "entendu": "Choisis bien, pistache, lis ce qu'il faut à chaque lieu et ce que chacun sait faire, sinon le lieu sera abumé.",
+  "duree": 6.41,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "sérieux, appuyé"
+  }
+ },
+ "1c790fbb": {
+  "qui": "capitaine",
+  "texte": "Doucement, petit… Une corde, ça se respecte.",
+  "fichier": "1c790fbb.mp3",
+  "sim": 1.0,
+  "entendu": "Doucement, petit, une corde, ça se respecte ?",
+  "duree": 3.82,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "lent, sûr de lui"
+  }
+ },
+ "8e50308a": {
+  "qui": "barnabe",
+  "texte": "Tout le monde est parti ? Ferme la porte à clé, Pistache. Et au lit.",
+  "fichier": "8e50308a.mp3",
+  "sim": 0.93,
+  "entendu": "Tout le monde est parti, ferme la porte à clés, pistache et au lit.",
+  "duree": 3.31,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "bougon, fatigué"
+  }
+ },
+ "209e4301": {
+  "qui": "barnabe",
+  "texte": "Et ces deux lettres-là attendent là-haut. Va, Pistache !",
+  "fichier": "209e4301.mp3",
+  "sim": 0.86,
+  "entendu": "Et ces deux lettres-là, à tombe là-haut. Va, pistache !",
+  "duree": 4.73,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "1c9029e2": {
+  "qui": "gisele",
+  "texte": "Mes bêtes ont dormi au sec. Merci, Pistache !",
+  "fichier": "1c9029e2.mp3",
+  "sim": 1.0,
+  "entendu": "Mes bêtes ont dormi au sec, merci pistache !",
+  "duree": 2.98,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "80c8937e": {
+  "qui": "firmin",
+  "texte": "Hé, Pistache ! Monte sur mon dos, je fais le bateau !",
+  "fichier": "80c8937e.mp3",
+  "sim": 1.0,
+  "entendu": "Hé, pistache, monte sur mon dos, je fais le bateau !",
+  "duree": 3.17,
+  "exag": 0.95,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "4f46df2e": {
+  "qui": "mila",
+  "texte": "Psst, petit dragon ! J’ai écrit des mots doux, mais je n’ose pas les donner.",
+  "fichier": "4f46df2e.mp3",
+  "sim": 0.97,
+  "entendu": "Petit dragon, j'ai écrit des mots doux, mais je n'ose pas les donner.",
+  "duree": 5.68,
+  "exag": 0.56,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "gene",
+   "force": 1,
+   "nuance": "chuchoté"
+  }
+ },
+ "e30c17f1": {
+  "qui": "mila",
+  "texte": "J’ai encore des mots doux, petit dragon. On en donne un ?",
+  "fichier": "e30c17f1.mp3",
+  "sim": 0.88,
+  "entendu": "J'ai encore des mots d'où Petit Dragon, on en donne un ?",
+  "duree": 3.16,
+  "exag": 0.63,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "4bde091c": {
+  "qui": "anatole",
+  "texte": "Tu m’aides à retrouver mes étoiles, petit dragon ?",
+  "fichier": "4bde091c.mp3",
+  "sim": 1.0,
+  "entendu": "Tu m'aides à retrouver mes étoiles, petit dragon.",
+  "duree": 2.9,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "1007d518": {
+  "qui": "mila",
+  "texte": "Bravo ! C’est Pistache qui a tout écrit !",
+  "fichier": "1007d518.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo, c'est Pistache qui a tout écrit.",
+  "duree": 2.64,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3
+  }
+ },
+ "9991e405": {
+  "qui": "hector",
+  "texte": "Petit dragon ! Nous avons une scène et un rideau rouge. Mais nous n’avons pas d’histoire !",
+  "fichier": "9991e405.mp3",
+  "sim": 0.94,
+  "entendu": "Petit dragon, nous avons une scène et un rideau rouge, mais nous n'avons pas l'histoire.",
+  "duree": 4.22,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "solennel"
+  }
+ },
+ "5dea6dca": {
+  "qui": "hector",
+  "texte": "Ton histoire n’est pas finie, petit dragon. On continue ?",
+  "fichier": "5dea6dca.mp3",
+  "sim": 1.0,
+  "entendu": "Ton histoire n'est pas finie, petit dragon. On continue.",
+  "duree": 2.62,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "078c6a09": {
+  "qui": "hector",
+  "texte": "Le rideau est prêt, petit dragon. On joue encore ?",
+  "fichier": "078c6a09.mp3",
+  "sim": 0.89,
+  "entendu": "Le vidéo est prêt ! Petit dragon, on joue encore ?",
+  "duree": 2.38,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "d032ce11": {
+  "qui": "rosalie",
+  "texte": "Que veux-tu, petit dragon ? Les prix sont sur les étiquettes.",
+  "fichier": "d032ce11.mp3",
+  "sim": 0.91,
+  "entendu": "que veut-tu, petit dragon, les prix sont sur les étiquettes.",
+  "duree": 3.14,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f28b7062": {
+  "qui": "rosalie",
+  "texte": "À bientôt, petit dragon !",
+  "fichier": "f28b7062.mp3",
+  "sim": 1.0,
+  "entendu": "A bientôt petit dragon !",
+  "duree": 1.51,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "8f770522": {
+  "qui": "capitaine",
+  "texte": "Merci, petit. Je vais la manger… tout doucement.",
+  "fichier": "8f770522.mp3",
+  "sim": 1.0,
+  "entendu": "Merci. Petit, je vais la manger tout doucement.",
+  "duree": 4.03,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "f3db9741": {
+  "qui": "rosalie",
+  "texte": "D’accord, petit dragon. La porte est toujours ouverte !",
+  "fichier": "f3db9741.mp3",
+  "sim": 1.0,
+  "entendu": "D'accord, petit dragon, la porte est toujours ouverte.",
+  "duree": 2.98,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "6a8f08c1": {
+  "qui": "rosalie",
+  "texte": "Petit dragon ! C’est l’heure du goûter, et j’ai les pattes dans la pâte !",
+  "fichier": "6a8f08c1.mp3",
+  "sim": 0.94,
+  "entendu": "Petit dragon, c'est l'heure du goûter et j'ai les pâtes dans la pâte.",
+  "duree": 3.6,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1,
+   "nuance": "pressée"
+  }
+ },
+ "a5c32b69": {
+  "qui": "rosalie",
+  "texte": "Te revoilà, petit dragon ! Tu viens m’aider, ou choisir une gourmandise ?",
+  "fichier": "a5c32b69.mp3",
+  "sim": 1.0,
+  "entendu": "Te revoilà petit dragon, tu viens m'aider ou choisir une gourmandise.",
+  "duree": 4.32,
+  "exag": 0.71,
+  "cfg": 0.42,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "b5243780": {
+  "qui": "mila",
+  "texte": "Tu as bien lu, petit dragon. Merci !",
+  "fichier": "b5243780.mp3",
+  "sim": 0.35,
+  "entendu": "Tu es bien lue, des chevaux à l'eau, merci.",
+  "duree": 2.6,
+  "exag": 0.63,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "c3079053": {
+  "qui": "pistache",
+  "texte": "Je rentre au village pour ce soir ?",
+  "fichier": "c3079053.mp3",
+  "sim": 1.0,
+  "entendu": "Je rentre au village pour ce soir.",
+  "duree": 1.75,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "42d4f7dc": {
+  "qui": "pistache",
+  "texte": "Chut ! Tu entends ? Ça vient de dessous !",
+  "fichier": "42d4f7dc.mp3",
+  "sim": 1.0,
+  "entendu": "Chut, tu entends ? Ça vient de dessous.",
+  "duree": 2.81,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "à voix basse"
+  }
+ },
+ "6a793d87": {
+  "qui": "pistache",
+  "texte": "Je les ai vues voler ! Margot les a suivies !",
+  "fichier": "6a793d87.mp3",
+  "sim": 0.78,
+  "entendu": "Je les ai vus voler. Margot les a suivis.",
+  "duree": 2.18,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "575e5ede": {
+  "qui": "pistache",
+  "texte": "Il y a une chose que le billet ne demande pas.",
+  "fichier": "575e5ede.mp3",
+  "sim": 0.91,
+  "entendu": "Il y a une chose que le bien ne demande pas.",
+  "duree": 1.82,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "842a75b1": {
+  "qui": "pistache",
+  "texte": "Oh, qu’elle est jolie ! Je vois un phare… et des petites maisons !",
+  "fichier": "842a75b1.mp3",
+  "sim": 0.88,
+  "entendu": "Oh, quelle est jolie ! Je vois un phare et des petites maisons !",
+  "duree": 3.2,
+  "exag": 1,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "émerveillée"
+  }
+ },
+ "6f179f36": {
+  "qui": "pistache",
+  "texte": "J’ai reçu une lettre. Une lettre toute violette !",
+  "fichier": "6f179f36.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai reçu une lettre. Une lettre toute violette.",
+  "duree": 2.76,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "7f9e0848": {
+  "qui": "pistache",
+  "texte": "Je ne sais pas. C’est un mystère !",
+  "fichier": "7f9e0848.mp3",
+  "sim": 1.0,
+  "entendu": "Je ne sais pas. C'est un mystère.",
+  "duree": 1.7,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "mystérieuse"
+  }
+ },
+ "0d63450d": {
+  "qui": "pistache",
+  "texte": "Et toi, tu m’aides à le découvrir ?",
+  "fichier": "0d63450d.mp3",
+  "sim": 0.89,
+  "entendu": "Et toi, tu m'aides à le découvrir ?  De couvrir !",
+  "duree": 2.02,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "3525e033": {
+  "qui": "pistache",
+  "texte": "Merci, Ondine ! À bientôt !",
+  "fichier": "3525e033.mp3",
+  "sim": 0.67,
+  "entendu": "Merci, on dine, à bientôt.",
+  "duree": 1.97,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "0a66bf1f": {
+  "qui": "pistache",
+  "texte": "Regarde, j’ai reçu cette lettre.",
+  "fichier": "0a66bf1f.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde, j'ai reçu cette lettre.",
+  "duree": 1.87,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4254fab8": {
+  "qui": "pistache",
+  "texte": "Lis la lettre avec moi. Quand tu as fini, touche le bouton vert.",
+  "fichier": "4254fab8.mp3",
+  "sim": 0.92,
+  "entendu": "Lille la lettre avec moi. Quand tu as fini, touche-le bouton vert.",
+  "duree": 4.5,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "0e6051b2": {
+  "qui": "pistache",
+  "texte": "Merci ! En route pour la poste !",
+  "fichier": "0e6051b2.mp3",
+  "sim": 1.0,
+  "entendu": "Merci. En route pour la poste.",
+  "duree": 1.78,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "1bb0d80a": {
+  "qui": "pistache",
+  "texte": "Margot, attends !",
+  "fichier": "1bb0d80a.mp3",
+  "sim": 1.0,
+  "entendu": "Margot, attends.",
+  "duree": 2.38,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  }
+ },
+ "55a6cf65": {
+  "qui": "pistache",
+  "texte": "Bonjour ! Il y a quelqu’un ?",
+  "fichier": "55a6cf65.mp3",
+  "sim": 1.0,
+  "entendu": "Bonjour, il y a quelqu'un ?",
+  "duree": 1.6,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "hésitante, dans la pénombre"
+  }
+ },
+ "d405fffe": {
+  "qui": "pistache",
+  "texte": "Oh ! Qu’est-ce qui t’est arrivé ?",
+  "fichier": "d405fffe.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, qu'est-ce qui t'est arrivé ?",
+  "duree": 2.04,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  }
+ },
+ "1d0f3847": {
+  "qui": "pistache",
+  "texte": "Oh non… Ça fait mal ?",
+  "fichier": "1d0f3847.mp3",
+  "sim": 1.0,
+  "entendu": "Oh non, ça fait mal !",
+  "duree": 1.61,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  }
+ },
+ "1092b6ca": {
+  "qui": "pistache",
+  "texte": "On peut l’aider, toi et moi ! Je porte les lettres, et tu m’aides à les lire.",
+  "fichier": "1092b6ca.mp3",
+  "sim": 1.0,
+  "entendu": "On peut l'aider, toi et moi, je porte les lettres et tu m'aides à les lire.",
+  "duree": 3.41,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 2,
+   "nuance": "chaleureuse"
+  }
+ },
+ "23b7491c": {
+  "qui": "pistache",
+  "texte": "Dis, Barnabé, c’est toi qui m’as écrit ?",
+  "fichier": "23b7491c.mp3",
+  "sim": 1.0,
+  "entendu": "Dis, Barnabé, c'est toi qui m'as écrit.",
+  "duree": 3.53,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "04c7b514": {
+  "qui": "pistache",
+  "texte": "Il me tend sa sacoche. Touche-la pour la prendre !",
+  "fichier": "04c7b514.mp3",
+  "sim": 0.8,
+  "entendu": "Il me tend sa sacoche.  Touche-la pour l'apprendre.",
+  "duree": 4.06,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "f4092414": {
+  "qui": "pistache",
+  "texte": "Lis les prénoms sur le casier. Touche la bonne case !",
+  "fichier": "f4092414.mp3",
+  "sim": 0.9,
+  "entendu": "Lille les prénoms sur le casier.  Touche la bonne case.",
+  "duree": 2.85,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "09816af1": {
+  "qui": "pistache",
+  "texte": "Bravo ! Oui, c’est là !",
+  "fichier": "09816af1.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo ! Oui c'est là !",
+  "duree": 1.25,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "41a3ca04": {
+  "qui": "pistache",
+  "texte": "Un mot de Margot ! Lis-le : où sont les lettres envolées ?",
+  "fichier": "41a3ca04.mp3",
+  "sim": 0.87,
+  "entendu": "Un mot de Margot, y est-le ou sont les lettres envolées ?",
+  "duree": 2.81,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "d268993b": {
+  "qui": "pistache",
+  "texte": "Une lettre ! Elle était bien cachée.",
+  "fichier": "d268993b.mp3",
+  "sim": 1.0,
+  "entendu": "Une lettre, elle était bien cachée.",
+  "duree": 3.7,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "551082df": {
+  "qui": "pistache",
+  "texte": "Relis le mot de Margot.",
+  "fichier": "551082df.mp3",
+  "sim": 1.0,
+  "entendu": "Relis le mot de Margot.",
+  "duree": 1.42,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "2cf0a7d6": {
+  "qui": "pistache",
+  "texte": "Oh ! Une lettre tout en haut de l’arbre. Je m’envole !",
+  "fichier": "2cf0a7d6.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, une lettre tout en haut de l'arbre, je m'envole !",
+  "duree": 4.56,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "19426122": {
+  "qui": "pistache",
+  "texte": "Une lettre sur le rebord de la fenêtre !",
+  "fichier": "19426122.mp3",
+  "sim": 1.0,
+  "entendu": "Une lettre sur le rebord de la fenêtre ?",
+  "duree": 2.15,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "02b48214": {
+  "qui": "pistache",
+  "texte": "Une lettre, coincée entre les caisses !",
+  "fichier": "02b48214.mp3",
+  "sim": 1.0,
+  "entendu": "une lettre coincée entre les caisses.",
+  "duree": 2.21,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "658f7a75": {
+  "qui": "pistache",
+  "texte": "Une lettre prise dans le filet ! Doucement…",
+  "fichier": "658f7a75.mp3",
+  "sim": 1.0,
+  "entendu": "une lettre prise dans le filet doucement.",
+  "duree": 3.14,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1,
+   "nuance": "concentrée, à mi-voix"
+  }
+ },
+ "61bc6ca1": {
+  "qui": "pistache",
+  "texte": "Quelle journée ! On va dormir à l’auberge, ou on se promène encore ?",
+  "fichier": "61bc6ca1.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle journée ! On va dormir à l'auberge ou on se promène encore ?",
+  "duree": 3.86,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "un peu fatiguée"
+  }
+ },
+ "b2f93070": {
+  "qui": "pistache",
+  "texte": "Ils ont besoin d’aide, tous les deux…",
+  "fichier": "b2f93070.mp3",
+  "sim": 1.0,
+  "entendu": "Ils ont besoin d'aide ! Tous les deux !",
+  "duree": 1.49,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  }
+ },
+ "5fcb25b1": {
+  "qui": "pistache",
+  "texte": "Je recolle chaque moitié de mot avec son autre moitié.",
+  "fichier": "5fcb25b1.mp3",
+  "sim": 0.9,
+  "entendu": "Je recole chaque moitié de mot avec son autre moitié.",
+  "duree": 3.5,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "b5b7875d": {
+  "qui": "pistache",
+  "texte": "Je propose…",
+  "fichier": "b5b7875d.mp3",
+  "sim": 1.0,
+  "entendu": "Je propose...",
+  "duree": 1.02,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "f46f40af": {
+  "qui": "pistache",
+  "texte": "On voit toute la montagne d’ici !",
+  "fichier": "f46f40af.mp3",
+  "sim": 1.0,
+  "entendu": "On voit toute la montagne d'ici.",
+  "duree": 1.7,
+  "exag": 1,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "émerveillée"
+  }
+ },
+ "6e8f2f56": {
+  "qui": "pistache",
+  "texte": "Qu’est-ce qu’il y a à voir, ici ?",
+  "fichier": "6e8f2f56.mp3",
+  "sim": 1.0,
+  "entendu": "Qu'est-ce qu'il y a à voir ici ?",
+  "duree": 1.46,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ed21a7d8": {
+  "qui": "pistache",
+  "texte": "La Grande Lanterne ! Son cristal est fendu…",
+  "fichier": "ed21a7d8.mp3",
+  "sim": 0.86,
+  "entendu": "La grande lanterne, son cristal est fondu.",
+  "duree": 2.57,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "puis triste"
+  }
+ },
+ "919d92c3": {
+  "qui": "pistache",
+  "texte": "Je lis l’adresse, et je cherche le bon chemin.",
+  "fichier": "919d92c3.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis l'adresse et je cherche le bon chemin.",
+  "duree": 2.5,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "5ac214a2": {
+  "qui": "pistache",
+  "texte": "C’est loin, là-haut… Je les porterai un autre jour.",
+  "fichier": "5ac214a2.mp3",
+  "sim": 1.0,
+  "entendu": "C'est loin là-haut. Je les porterai un autre jour.",
+  "duree": 2.5,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  }
+ },
+ "43f4f8fd": {
+  "qui": "pistache",
+  "texte": "Une tempête ! Il faut prévenir Margot !",
+  "fichier": "43f4f8fd.mp3",
+  "sim": 0.92,
+  "entendu": "Une tempête. Il faut prévenir Margot.  Margot.",
+  "duree": 2.52,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ },
+ "a0f46f53": {
+  "qui": "pistache",
+  "texte": "Qui va où ? Je lis leurs mots, et je pose les portraits sur le plan.",
+  "fichier": "a0f46f53.mp3",
+  "sim": 1.0,
+  "entendu": "qui va où, je lis leurs mots et je pose les portraits sur le plan.",
+  "duree": 3.7,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "b5e821b2": {
+  "qui": "pistache",
+  "texte": "Où est-ce que je vais, maintenant ?",
+  "fichier": "b5e821b2.mp3",
+  "sim": 1.0,
+  "entendu": "Où est-ce que je vais maintenant ?",
+  "duree": 1.25,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "f1bfe26d": {
+  "qui": "pistache",
+  "texte": "J’ai une idée : le vieux plan du grenier !",
+  "fichier": "f1bfe26d.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai une idée, le vieux plan du grenier.",
+  "duree": 3.6,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "b02273c0": {
+  "qui": "pistache",
+  "texte": "Écrivez-moi ce que vous voulez, chacun. Je vais trouver.",
+  "fichier": "b02273c0.mp3",
+  "sim": 1.0,
+  "entendu": "Écrivez-moi ce que vous voulez chacun, je vais trouver.",
+  "duree": 2.66,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "9c1448de": {
+  "qui": "pistache",
+  "texte": "Allons voir le pont !",
+  "fichier": "9c1448de.mp3",
+  "sim": 1.0,
+  "entendu": "Allons voir le pont.",
+  "duree": 0.89,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "8fa1823e": {
+  "qui": "pistache",
+  "texte": "La place du village ! Relis le mot de Margot : où faut-il chercher ?",
+  "fichier": "8fa1823e.mp3",
+  "sim": 0.96,
+  "entendu": "La place du village. Relis le mot de Margot, faut-il chercher ?",
+  "duree": 3.96,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "bf83b23c": {
+  "qui": "pistache",
+  "texte": "Lis les noms sur les boîtes, et mets chaque lettre dans la bonne.",
+  "fichier": "bf83b23c.mp3",
+  "sim": 0.92,
+  "entendu": "Lie les noms sur les boîtes et mets chaque lettre dans la bonne.",
+  "duree": 3.1,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "bb6f5ebc": {
+  "qui": "pistache",
+  "texte": "Il en reste encore à trouver…",
+  "fichier": "bb6f5ebc.mp3",
+  "sim": 0.92,
+  "entendu": "Il n'en reste encore à trouver.",
+  "duree": 1.44,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "c1142821": {
+  "qui": "pistache",
+  "texte": "Merci, Barnabé. J’en prendrai soin.",
+  "fichier": "c1142821.mp3",
+  "sim": 1.0,
+  "entendu": "Merci, Barnabé. J'en prendrai soin.",
+  "duree": 2.26,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 2,
+   "nuance": "émue"
+  }
+ },
+ "389c78d4": {
+  "qui": "pistache",
+  "texte": "Margot a dit : il y en a une qui file vers le port !",
+  "fichier": "389c78d4.mp3",
+  "sim": 0.88,
+  "entendu": "Margot a dit, il y en a une qui filvert le port.",
+  "duree": 2.66,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "0d236782": {
+  "qui": "pistache",
+  "texte": "Quelque chose bouge, là-haut, avec le vent…",
+  "fichier": "0d236782.mp3",
+  "sim": 1.0,
+  "entendu": "Quelque chose bouge là-haut avec le vent.",
+  "duree": 2.3,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ecc2b799": {
+  "qui": "pistache",
+  "texte": "Une lettre est tombée par ici… Elle est peut-être coincée quelque part.",
+  "fichier": "ecc2b799.mp3",
+  "sim": 0.92,
+  "entendu": "Une lettre est tombée par ici, elle est peut-être coincie quelque part.",
+  "duree": 3.94,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "cdf41148": {
+  "qui": "pistache",
+  "texte": "J’ai une lettre pour quelqu’un, ici !",
+  "fichier": "cdf41148.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai une lettre pour quelqu'un, ici.",
+  "duree": 2.11,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "ee5ca9e4": {
+  "qui": "pistache",
+  "texte": "Je range les lettres dans ma sacoche. Touche une lettre, puis touche à qui la donner.",
+  "fichier": "ee5ca9e4.mp3",
+  "sim": 1.0,
+  "entendu": "Je range les lettres dans ma sacoche.  Touche une lettre, puis touche à qui la donner.",
+  "duree": 4.34,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "b986ff3b": {
+  "qui": "pistache",
+  "texte": "Et mon courrier est pour l’autre rive… Je vais voir !",
+  "fichier": "b986ff3b.mp3",
+  "sim": 1.0,
+  "entendu": "Et mon courrier est pour l'autre rive. Je vais voir.",
+  "duree": 2.45,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "68aaf191": {
+  "qui": "pistache",
+  "texte": "Oh non… Le pont est vraiment tombé.",
+  "fichier": "68aaf191.mp3",
+  "sim": 1.0,
+  "entendu": "Oh non, le pont est vraiment tombé.",
+  "duree": 2.26,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "consternée"
+  }
+ },
+ "ea70060b": {
+  "qui": "pistache",
+  "texte": "Les poutres, c’est pour le pont ou pour le barrage. Pas les deux… Qui est-ce que j’aide ?",
+  "fichier": "ea70060b.mp3",
+  "sim": 0.95,
+  "entendu": "Les poutres, c'est pour le pont ou pour le barrage.  Pas les deux, qu'est-ce que j'aide ?",
+  "duree": 5.3,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1,
+   "nuance": "elle hésite"
+  }
+ },
+ "0732683a": {
+  "qui": "pistache",
+  "texte": "Regarde, Lola ! Une passe, sur le côté du barrage !",
+  "fichier": "0732683a.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde, Lola, une passe sur le côté du barrage.",
+  "duree": 3.12,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "df396f43": {
+  "qui": "pistache",
+  "texte": "Je garde le plan. Il nous servira !",
+  "fichier": "df396f43.mp3",
+  "sim": 1.0,
+  "entendu": "Je garde le plan, il nous servira.",
+  "duree": 1.85,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "abff5d8b": {
+  "qui": "pistache",
+  "texte": "Je la ramasse, et je la lis.",
+  "fichier": "abff5d8b.mp3",
+  "sim": 1.0,
+  "entendu": "Je la ramasse et je la lis.",
+  "duree": 2.5,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "139b5d9b": {
+  "qui": "pistache",
+  "texte": "L’alpage ou l’observatoire ? Je choisis mon chemin.",
+  "fichier": "139b5d9b.mp3",
+  "sim": 1.0,
+  "entendu": "L'alpage ou l'observatoire, je choisis mon chemin.",
+  "duree": 2.78,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d851b3fb": {
+  "qui": "pistache",
+  "texte": "Tu entends ? Quelqu’un joue de la flûte.",
+  "fichier": "d851b3fb.mp3",
+  "sim": 1.0,
+  "entendu": "Tu entends ? Quelqu'un joue de la flûte.",
+  "duree": 1.95,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2,
+   "nuance": "chuchoté"
+  }
+ },
+ "7cb844ab": {
+  "qui": "pistache",
+  "texte": "Pas de nom… Juste une petite note de musique.",
+  "fichier": "7cb844ab.mp3",
+  "sim": 1.0,
+  "entendu": "pas de nom, juste une petite note de musique.",
+  "duree": 3.78,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "2db3b544": {
+  "qui": "pistache",
+  "texte": "Bonjour, Gisèle ! J’ai une lettre pour vous.",
+  "fichier": "2db3b544.mp3",
+  "sim": 0.88,
+  "entendu": "Bonjour Fiselle, j'ai une lettre pour vous.",
+  "duree": 2.45,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "9120906f": {
+  "qui": "pistache",
+  "texte": "Je lis votre mot, et je le porte à Rosalie.",
+  "fichier": "9120906f.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis votre mot et je le porte à Rosalie.",
+  "duree": 2.81,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "946520ce": {
+  "qui": "pistache",
+  "texte": "Il reste la lettre du professeur.",
+  "fichier": "946520ce.mp3",
+  "sim": 1.0,
+  "entendu": "Il reste la lettre du professeur.",
+  "duree": 2.06,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "70f6db4f": {
+  "qui": "pistache",
+  "texte": "Il dort jusqu’au soir. On va voir Gisèle en attendant ?",
+  "fichier": "70f6db4f.mp3",
+  "sim": 0.91,
+  "entendu": "Il dort, jusqu'au soir.  On va voir Giselle en attendant.",
+  "duree": 3.19,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "chuchoté"
+  }
+ },
+ "ecfa0d41": {
+  "qui": "pistache",
+  "texte": "Il dort jusqu’au soir. On attend sur le banc ?",
+  "fichier": "ecfa0d41.mp3",
+  "sim": 0.8,
+  "entendu": "Ils dorent jusqu'au soir, on attend sur le banc ?",
+  "duree": 3.14,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "chuchoté"
+  }
+ },
+ "5fa5d4d1": {
+  "qui": "pistache",
+  "texte": "C’est le soir. Il faut le réveiller !",
+  "fichier": "5fa5d4d1.mp3",
+  "sim": 1.0,
+  "entendu": "C'est le soir, il faut le réveiller.",
+  "duree": 2.06,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "a7d3ea4f": {
+  "qui": "pistache",
+  "texte": "Bonsoir, professeur ! J’ai une lettre pour vous.",
+  "fichier": "a7d3ea4f.mp3",
+  "sim": 1.0,
+  "entendu": "Bonsoir, professeur. J'ai une lettre pour vous.",
+  "duree": 2.64,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "678ef8d8": {
+  "qui": "pistache",
+  "texte": "Qui écrit ces lettres violettes ? Je vais trouver !",
+  "fichier": "678ef8d8.mp3",
+  "sim": 1.0,
+  "entendu": "qui écrit ces lettres violettes, je vais trouver.",
+  "duree": 2.4,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 2,
+   "nuance": "intriguée"
+  }
+ },
+ "0abd6e86": {
+  "qui": "pistache",
+  "texte": "Toutes les lettres de la rue sont dans leur boîte !",
+  "fichier": "0abd6e86.mp3",
+  "sim": 1.0,
+  "entendu": "Toutes les lettres de la rue sont dans leur boîte.",
+  "duree": 2.0,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "1fda24e6": {
+  "qui": "pistache",
+  "texte": "Attends ! J’ai encore la pomme de Lucie. Je la pose sur la pierre plate, pour Chevrette.",
+  "fichier": "1fda24e6.mp3",
+  "sim": 1.0,
+  "entendu": "Attends ! J'ai encore la pomme de Lucie. Je la pose sur la pierre plate pour chevrette.",
+  "duree": 4.68,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "se souvient"
+  }
+ },
+ "54c61581": {
+  "qui": "pistache",
+  "texte": "Attends ! J’ai encore la pomme de Lucie. Je retourne à l’alpage, pour Chevrette.",
+  "fichier": "54c61581.mp3",
+  "sim": 1.0,
+  "entendu": "Attends, j'ai encore la pomme de Lucie, je retourne à l'alpage pour chevrette.",
+  "duree": 5.42,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "se souvient"
+  }
+ },
+ "0bfa992b": {
+  "qui": "pistache",
+  "texte": "Une luge ! On redescend au village ?",
+  "fichier": "0bfa992b.mp3",
+  "sim": 0.91,
+  "entendu": "Une luge ! On redescend village ?",
+  "duree": 2.21,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "96ee0e80": {
+  "qui": "pistache",
+  "texte": "Touche à gauche ou à droite pour éviter les bosses.",
+  "fichier": "96ee0e80.mp3",
+  "sim": 1.0,
+  "entendu": "Touche à gauche ou à droite pour éviter les bosses.",
+  "duree": 2.33,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "963bade1": {
+  "qui": "pistache",
+  "texte": "Tu ne plonges pas, hein ?",
+  "fichier": "963bade1.mp3",
+  "sim": 1.0,
+  "entendu": "Tu ne plonges pas, hein ?",
+  "duree": 2.42,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  }
+ },
+ "5dbbf9f5": {
+  "qui": "pistache",
+  "texte": "Ma sacoche est trop lourde pour voler au-dessus de l’eau.",
+  "fichier": "5dbbf9f5.mp3",
+  "sim": 1.0,
+  "entendu": "Ma sacoche est trop lourde pour voler au-dessus de l'eau.",
+  "duree": 2.4,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "déçue"
+  }
+ },
+ "45a5a427": {
+  "qui": "pistache",
+  "texte": "Encore un timbre pour l’album de Barnabé !",
+  "fichier": "45a5a427.mp3",
+  "sim": 1.0,
+  "entendu": "Encore un timbre pour l'album de Barnabé.",
+  "duree": 1.94,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "aea8eab2": {
+  "qui": "pistache",
+  "texte": "Touche les lettres pour écrire le mot.",
+  "fichier": "aea8eab2.mp3",
+  "sim": 1.0,
+  "entendu": "touche les lettres pour écrire le mot.",
+  "duree": 1.85,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "8ed3a368": {
+  "qui": "pistache",
+  "texte": "Bravo ! Tu as trouvé !",
+  "fichier": "8ed3a368.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo, tu as trouvé.",
+  "duree": 1.08,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "a7c09842": {
+  "qui": "pistache",
+  "texte": "Bravo ! Tu as réussi !",
+  "fichier": "a7c09842.mp3",
+  "sim": 1.0,
+  "entendu": "Bravo, tu as réussi.",
+  "duree": 1.42,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "c0892ea3": {
+  "qui": "pistache",
+  "texte": "Voilà le mot ! On le retrouvera plus tard pour s’entraîner.",
+  "fichier": "c0892ea3.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà le mot, on le retrouvera plus tard pour s'entraîner.",
+  "duree": 3.05,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "d024b303": {
+  "qui": "pistache",
+  "texte": "Presque ! Tu peux essayer encore.",
+  "fichier": "d024b303.mp3",
+  "sim": 1.0,
+  "entendu": "Presque. Tu peux essayer encore.",
+  "duree": 3.5,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "16c6c9fe": {
+  "qui": "pistache",
+  "texte": "Le début est juste ! Regarde la case orange : c’est là qu’il faut changer.",
+  "fichier": "16c6c9fe.mp3",
+  "sim": 1.0,
+  "entendu": "Le début est juste. Regarde la case orange. C'est là qu'il faut changer.",
+  "duree": 3.53,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "a66886be": {
+  "qui": "pistache",
+  "texte": "Regarde la case orange : la première lettre n’est pas la bonne.",
+  "fichier": "a66886be.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde la case orange, la première lettre n'est pas la bonne.",
+  "duree": 3.34,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "825bdf48": {
+  "qui": "pistache",
+  "texte": "Le début est juste ! Il manque des lettres à la fin.",
+  "fichier": "825bdf48.mp3",
+  "sim": 1.0,
+  "entendu": "Le début est juste, il manque des lettres à la fin.",
+  "duree": 2.76,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "bd6ed1d9": {
+  "qui": "pistache",
+  "texte": "Tout est juste, mais il y a trop de lettres à la fin.",
+  "fichier": "bd6ed1d9.mp3",
+  "sim": 1.0,
+  "entendu": "Tout est juste, mais il y a trop de lettres à la fin.",
+  "duree": 4.02,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "f3fd84b6": {
+  "qui": "pistache",
+  "texte": "Je t’aide un peu.",
+  "fichier": "f3fd84b6.mp3",
+  "sim": 1.0,
+  "entendu": "Je t'aide un peu.",
+  "duree": 0.79,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "5d0ac41e": {
+  "qui": "pistache",
+  "texte": "Écoute bien chaque son.",
+  "fichier": "5d0ac41e.mp3",
+  "sim": 1.0,
+  "entendu": "Écoute bien chaque son.",
+  "duree": 0.98,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "13486948": {
+  "qui": "pistache",
+  "texte": "Je te montre une lettre. À toi de continuer !",
+  "fichier": "13486948.mp3",
+  "sim": 1.0,
+  "entendu": "Je te montre une lettre, à toi de continuer.",
+  "duree": 2.25,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "965977aa": {
+  "qui": "pistache",
+  "texte": "Regarde bien comment on l’écrit, puis touche Valider.",
+  "fichier": "965977aa.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde bien comment on l'écrit puis touche valider.",
+  "duree": 2.45,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "a464df05": {
+  "qui": "pistache",
+  "texte": "Il reste des places vides.",
+  "fichier": "a464df05.mp3",
+  "sim": 1.0,
+  "entendu": "Il reste des places vides.",
+  "duree": 1.51,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "e79f0ee1": {
+  "qui": "pistache",
+  "texte": "Relis ta phrase. Quelque chose n’est pas à sa place.",
+  "fichier": "e79f0ee1.mp3",
+  "sim": 1.0,
+  "entendu": "Relis ta phrase, quelque chose n'est pas à sa place.",
+  "duree": 3.38,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "9b55db1d": {
+  "qui": "pistache",
+  "texte": "Le début est juste ! Continue à partir de là.",
+  "fichier": "9b55db1d.mp3",
+  "sim": 0.89,
+  "entendu": "Le début est juste.  Continuez à partir de là.",
+  "duree": 2.71,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "7554137f": {
+  "qui": "pistache",
+  "texte": "Je te pose une étiquette. À toi pour la suite !",
+  "fichier": "7554137f.mp3",
+  "sim": 1.0,
+  "entendu": "Je te pose une étiquette, à toi pour la suite.",
+  "duree": 3.58,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "5633a8d1": {
+  "qui": "pistache",
+  "texte": "Oui ! C’est une belle phrase.",
+  "fichier": "5633a8d1.mp3",
+  "sim": 1.0,
+  "entendu": "Oui, c'est une belle phrase.",
+  "duree": 2.11,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "878c0d37": {
+  "qui": "pistache",
+  "texte": "Pose des petits sacs de gemmes sur le comptoir.",
+  "fichier": "878c0d37.mp3",
+  "sim": 0.84,
+  "entendu": "Pose des petits sacs de j'aime sur le comptoir.",
+  "duree": 2.16,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "68bd8484": {
+  "qui": "pistache",
+  "texte": "C’est un peu trop. Tu peux reprendre un sac.",
+  "fichier": "68bd8484.mp3",
+  "sim": 1.0,
+  "entendu": "C'est un peu trop. Tu peux reprendre un sac.",
+  "duree": 1.97,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "77e8f7fc": {
+  "qui": "pistache",
+  "texte": "Il manque encore des gemmes.",
+  "fichier": "77e8f7fc.mp3",
+  "sim": 0.0,
+  "entendu": "Ils m'ont concordé, j'aime !",
+  "duree": 1.55,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "3ae0d02c": {
+  "qui": "pistache",
+  "texte": "Comptons ensemble. Regarde le total, et finis !",
+  "fichier": "3ae0d02c.mp3",
+  "sim": 1.0,
+  "entendu": "Comptons ensemble. Regarde le total et finis.",
+  "duree": 3.25,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "fb33c547": {
+  "qui": "pistache",
+  "texte": "Le compte est bon !",
+  "fichier": "fb33c547.mp3",
+  "sim": 1.0,
+  "entendu": "Le compte est bon.",
+  "duree": 0.82,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "79ad85c9": {
+  "qui": "pistache",
+  "texte": "Un timbre ! C’est pour l’album de Barnabé, à la poste.",
+  "fichier": "79ad85c9.mp3",
+  "sim": 0.92,
+  "entendu": "Un timbre ! C'est pour l'album de Barnaby, à la poste !",
+  "duree": 3.94,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "22808953": {
+  "qui": "pistache",
+  "texte": "À qui va-t-il faire plaisir ? Lis les noms sur les boîtes.",
+  "fichier": "22808953.mp3",
+  "sim": 1.0,
+  "entendu": "À qui va-t-il faire plaisir ?  Lis les noms sur les boîtes.",
+  "duree": 2.93,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "2ee64c63": {
+  "qui": "pistache",
+  "texte": "Oh là là… On ne voit plus rien du tout !",
+  "fichier": "2ee64c63.mp3",
+  "sim": 1.0,
+  "entendu": "Oh là là, on ne voit plus rien du tout.",
+  "duree": 2.35,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ },
+ "bbb98fec": {
+  "qui": "pistache",
+  "texte": "Touche du côté où la clochette a sonné : j’irai à petits pas.",
+  "fichier": "bbb98fec.mp3",
+  "sim": 0.85,
+  "entendu": "touche du côté où la clochette a sonné, j'irai un petit pas.",
+  "duree": 3.05,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "peur",
+   "force": 1
+  }
+ },
+ "d495e534": {
+  "qui": "pistache",
+  "texte": "Brrr ! Une flaque !",
+  "fichier": "d495e534.mp3",
+  "sim": 0.33,
+  "entendu": "Bruuuur ! Une flac !",
+  "duree": 2.16,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "e93a03ce": {
+  "qui": "pistache",
+  "texte": "Oups… Encore les pattes mouillées !",
+  "fichier": "e93a03ce.mp3",
+  "sim": 1.0,
+  "entendu": "Oups ! Encore les pattes mouillées !",
+  "duree": 1.95,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "ab88a0e4": {
+  "qui": "pistache",
+  "texte": "Il y a des yeux… partout !",
+  "fichier": "ab88a0e4.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a des yeux, partout !",
+  "duree": 1.46,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ },
+ "c536f7de": {
+  "qui": "pistache",
+  "texte": "Tiens… J’ai un peu moins peur !",
+  "fichier": "c536f7de.mp3",
+  "sim": 1.0,
+  "entendu": "Tiens, j'ai un peu moins peur.",
+  "duree": 2.23,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "1e50bb3f": {
+  "qui": "pistache",
+  "texte": "Je relis mon billet, puis je lis les wagons.",
+  "fichier": "1e50bb3f.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis mon billet, puis je lis les wagons.",
+  "duree": 2.47,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "0a51b78e": {
+  "qui": "pistache",
+  "texte": "Si je touche l’image, le train siffle !",
+  "fichier": "0a51b78e.mp3",
+  "sim": 1.0,
+  "entendu": "Si je touche l'image, le train siffle.",
+  "duree": 1.75,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "14db4483": {
+  "qui": "pistache",
+  "texte": "Oh pardon, monsieur le mouton !",
+  "fichier": "14db4483.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, pardon, monsieur le mouton.",
+  "duree": 1.27,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "0a7c7e2d": {
+  "qui": "pistache",
+  "texte": "Des journaux partout ! Il n’y a pas de place pour moi.",
+  "fichier": "0a7c7e2d.mp3",
+  "sim": 1.0,
+  "entendu": "des journaux partout, il n'y a pas de place pour moi.",
+  "duree": 3.82,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "c0f3190b": {
+  "qui": "pistache",
+  "texte": "Miam, des petites prunes ! Mais ce n’est pas mon wagon.",
+  "fichier": "c0f3190b.mp3",
+  "sim": 0.91,
+  "entendu": "Maïam, des petites prunes, mais ce n'est pas mon wagon.",
+  "duree": 3.05,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "e3438473": {
+  "qui": "pistache",
+  "texte": "Tiens, je me vois ! Mais ce n’est pas mon wagon.",
+  "fichier": "e3438473.mp3",
+  "sim": 0.91,
+  "entendu": "Tiens, je me vois, mais ce n'est pas mon vagon.",
+  "duree": 2.5,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "fbd39c5a": {
+  "qui": "pistache",
+  "texte": "Chut… Ici, on dort. Ce n’est pas mon wagon.",
+  "fichier": "fbd39c5a.mp3",
+  "sim": 1.0,
+  "entendu": "Chut, ici, on dort, ce n'est pas mon wagon.",
+  "duree": 2.33,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "c1aca802": {
+  "qui": "pistache",
+  "texte": "Aïe, c’est dur ! Ce n’est pas mon wagon.",
+  "fichier": "c1aca802.mp3",
+  "sim": 1.0,
+  "entendu": "Aïe, c'est dur. Ce n'est pas mon wagon.",
+  "duree": 2.38,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "61cd2b8c": {
+  "qui": "pistache",
+  "texte": "Le vent souffle fort, ici ! On plane, ou on marche ?",
+  "fichier": "61cd2b8c.mp3",
+  "sim": 1.0,
+  "entendu": "Le vent souffle fort, ici, on plane ou on marche.",
+  "duree": 4.15,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "65343f84": {
+  "qui": "pistache",
+  "texte": "Touche un courant d’air : il me porte plus haut !",
+  "fichier": "65343f84.mp3",
+  "sim": 1.0,
+  "entendu": "Touche un courant d'air, il me porte plus haut.",
+  "duree": 2.23,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "bccbac12": {
+  "qui": "pistache",
+  "texte": "Oh ! Chevrette a aussi mélangé les pancartes d’ici. Je peux les ranger.",
+  "fichier": "bccbac12.mp3",
+  "sim": 1.0,
+  "entendu": "Oh ! Chevrette a aussi mélangé les pancartes d'ici. Je peux les ranger.",
+  "duree": 4.2,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "6e9359aa": {
+  "qui": "pistache",
+  "texte": "Voilà ! Tout est rangé. Quelle farceuse, cette Chevrette !",
+  "fichier": "6e9359aa.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà, tout est rangé, quelle farceuse cette chevrette.",
+  "duree": 3.05,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "0897d845": {
+  "qui": "pistache",
+  "texte": "Chaque pancarte est à sa place !",
+  "fichier": "0897d845.mp3",
+  "sim": 1.0,
+  "entendu": "Chaque pancarte est à sa place.",
+  "duree": 1.66,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "e76a1f2e": {
+  "qui": "pistache",
+  "texte": "Il reste deux pancartes mal placées. Relis-les.",
+  "fichier": "e76a1f2e.mp3",
+  "sim": 0.8,
+  "entendu": "Il reste deux pancartes mal placées, relilées.",
+  "duree": 3.65,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "1a1feb35": {
+  "qui": "pistache",
+  "texte": "Les pancartes vertes sont à leur place. Cherche les autres.",
+  "fichier": "1a1feb35.mp3",
+  "sim": 0.9,
+  "entendu": "Les pancartes vertes sont à leur place, cherchent les autres.",
+  "duree": 3.4,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "609c2ab1": {
+  "qui": "pistache",
+  "texte": "J’en ai remis une à sa place. À toi pour la suite !",
+  "fichier": "609c2ab1.mp3",
+  "sim": 1.0,
+  "entendu": "J'en ai remis une à sa place. A toi pour la suite.",
+  "duree": 2.88,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "d671217e": {
+  "qui": "pistache",
+  "texte": "Il n’en reste que deux. Échange-les !",
+  "fichier": "d671217e.mp3",
+  "sim": 1.0,
+  "entendu": "Il n'en reste que deux.  Échange-les.",
+  "duree": 2.15,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "eb5b5d03": {
+  "qui": "pistache",
+  "texte": "Où dorment les brebis ?",
+  "fichier": "eb5b5d03.mp3",
+  "sim": 1.0,
+  "entendu": "Où dorment les brebis ?",
+  "duree": 1.1,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "28a4b2cd": {
+  "qui": "pistache",
+  "texte": "Frappe à la porte de Gisèle avant d’entrer.",
+  "fichier": "28a4b2cd.mp3",
+  "sim": 0.89,
+  "entendu": "Frappe à la porte de Giselle avant d'entrer.",
+  "duree": 2.52,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "967e48cf": {
+  "qui": "pistache",
+  "texte": "Où y a-t-il de l’eau ?",
+  "fichier": "967e48cf.mp3",
+  "sim": 1.0,
+  "entendu": "Où y a-t-il de l'eau ?",
+  "duree": 1.2,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "fa21747a": {
+  "qui": "pistache",
+  "texte": "Ferme bien la barrière !",
+  "fichier": "fa21747a.mp3",
+  "sim": 1.0,
+  "entendu": "ferme bien la barrière",
+  "duree": 1.7,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "365e730b": {
+  "qui": "pistache",
+  "texte": "Où y a-t-il une barrière ?",
+  "fichier": "365e730b.mp3",
+  "sim": 1.0,
+  "entendu": "Où y a-t-il une barrière ?",
+  "duree": 1.32,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "36d29229": {
+  "qui": "pistache",
+  "texte": "Assieds-toi et repose tes pattes.",
+  "fichier": "36d29229.mp3",
+  "sim": 1.0,
+  "entendu": "Assieds-toi et repose tes pattes.",
+  "duree": 1.85,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "4e163db1": {
+  "qui": "pistache",
+  "texte": "Où peut-on s’asseoir ?",
+  "fichier": "4e163db1.mp3",
+  "sim": 1.0,
+  "entendu": "Ou peut-on s'asseoir ?",
+  "duree": 1.2,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "b55ea7f9": {
+  "qui": "pistache",
+  "texte": "Ne touche pas les miroirs avec tes doigts.",
+  "fichier": "b55ea7f9.mp3",
+  "sim": 1.0,
+  "entendu": "Ne touche pas les miroirs avec tes doigts.",
+  "duree": 1.54,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "9a6ab863": {
+  "qui": "pistache",
+  "texte": "Où sont les grands miroirs ?",
+  "fichier": "9a6ab863.mp3",
+  "sim": 1.0,
+  "entendu": "Où sont les grands miroirs ?",
+  "duree": 1.85,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "d8bbb342": {
+  "qui": "pistache",
+  "texte": "Attention, l’escalier descend !",
+  "fichier": "d8bbb342.mp3",
+  "sim": 1.0,
+  "entendu": "Attention, l'escalier descend.",
+  "duree": 3.54,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "771e62e8": {
+  "qui": "pistache",
+  "texte": "On remet ces pancartes à leur place ?",
+  "fichier": "771e62e8.mp3",
+  "sim": 0.86,
+  "entendu": "On remet ses pancartes à leur place.",
+  "duree": 1.73,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "06425924": {
+  "qui": "pistache",
+  "texte": "Je lis les pancartes. J’en touche deux, et elles changent de place.",
+  "fichier": "06425924.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis les pancartes, j'en touche deux et elles changent de place.",
+  "duree": 3.24,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "66bf1a2b": {
+  "qui": "pistache",
+  "texte": "Le pont est tombé… Viens, on va voir !",
+  "fichier": "66bf1a2b.mp3",
+  "sim": 1.0,
+  "entendu": "Le pont est tombé, viens ! On va voir !",
+  "duree": 2.04,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "inquiète"
+  }
+ },
+ "e2b5bf11": {
+  "qui": "pistache",
+  "texte": "Demain, toi et moi, on mène l’enquête !",
+  "fichier": "e2b5bf11.mp3",
+  "sim": 1.0,
+  "entendu": "Demain, toi et moi, on mène l'enquête.",
+  "duree": 2.5,
+  "exag": 0.84,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 3
+  }
+ },
+ "02776ea5": {
+  "qui": "pistache",
+  "texte": "Quelle première journée ! On fait une belle équipe, toi et moi.",
+  "fichier": "02776ea5.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle première journée ! On fait une belle équipe, toi et moi.",
+  "duree": 3.48,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "b31d90b0": {
+  "qui": "pistache",
+  "texte": "Quelle nuit ! Toute l’île a travaillé ensemble.",
+  "fichier": "b31d90b0.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle nuit ! Toute l'île a travaillé ensemble.",
+  "duree": 2.38,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "1fb27b73": {
+  "qui": "pistache",
+  "texte": "J’ai vu la Grande Lanterne de tout près ! Quelle belle journée !",
+  "fichier": "1fb27b73.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai vu la grande lanterne de tout près.  Quelle belle journée.",
+  "duree": 3.2,
+  "exag": 1,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "dc732f1c": {
+  "qui": "pistache",
+  "texte": "La casquette de Barnabé ! Elle t’attend aussi dans le vestiaire.",
+  "fichier": "dc732f1c.mp3",
+  "sim": 1.0,
+  "entendu": "La casquette de Barnabé. Elle t'attend aussi dans le vestiaire.",
+  "duree": 3.94,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "d94d15e7": {
+  "qui": "pistache",
+  "texte": "J’ouvre le carnet de la fête. Qu’est-ce qu’on a trouvé, aujourd’hui ?",
+  "fichier": "d94d15e7.mp3",
+  "sim": 1.0,
+  "entendu": "J'ouvre le carnet de la fête.  Qu'est-ce qu'on a trouvé aujourd'hui ?",
+  "duree": 2.93,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "0f7ef61b": {
+  "qui": "pistache",
+  "texte": "Je les rangerai plus tard.",
+  "fichier": "0f7ef61b.mp3",
+  "sim": 1.0,
+  "entendu": "Je les rangerai plus tard.",
+  "duree": 1.32,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "ac692122": {
+  "qui": "pistache",
+  "texte": "De quelle couleur ? Et pour qui ?",
+  "fichier": "ac692122.mp3",
+  "sim": 1.0,
+  "entendu": "De quelle couleur ? Et pour qui ?",
+  "duree": 1.87,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e38b5348": {
+  "qui": "pistache",
+  "texte": "J’emporte la laine chez Gisèle, à l’alpage.",
+  "fichier": "e38b5348.mp3",
+  "sim": 0.89,
+  "entendu": "J'emporte la laine chez Giselle à l'alpage.",
+  "duree": 2.54,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "0057c568": {
+  "qui": "pistache",
+  "texte": "Prends des pelotes : un panier en contient dix.",
+  "fichier": "0057c568.mp3",
+  "sim": 0.7,
+  "entendu": "Prends des pelottes.  Un panier en contient 10.",
+  "duree": 2.66,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "f37b1517": {
+  "qui": "pistache",
+  "texte": "Il y a trop de pelotes. Tu peux en reposer.",
+  "fichier": "f37b1517.mp3",
+  "sim": 0.9,
+  "entendu": "Il y a trop de pelottes. Tu peux en reposer.",
+  "duree": 2.66,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "abf44820": {
+  "qui": "pistache",
+  "texte": "Il manque encore des pelotes.",
+  "fichier": "abf44820.mp3",
+  "sim": 0.4,
+  "entendu": "Ils manquent encore des pelottes.",
+  "duree": 1.34,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "bada58f4": {
+  "qui": "pistache",
+  "texte": "La laine peut attendre. Elle est bien au chaud.",
+  "fichier": "bada58f4.mp3",
+  "sim": 1.0,
+  "entendu": "La laine peut attendre. Elle est bien au chaud.",
+  "duree": 3.46,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "80329098": {
+  "qui": "pistache",
+  "texte": "La commande est prête ! Il reste un peu de laine pour une écharpe.",
+  "fichier": "80329098.mp3",
+  "sim": 0.92,
+  "entendu": "La commande est prête. Il reste un peu de laine pour une écha.",
+  "duree": 3.25,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "262c57b7": {
+  "qui": "pistache",
+  "texte": "Oh ! Une caisse de laine, avec un mot de Gisèle.",
+  "fichier": "262c57b7.mp3",
+  "sim": 0.9,
+  "entendu": "Oh, une caisse de laine avec un mot de Giselle.",
+  "duree": 4.34,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "2e225979": {
+  "qui": "pistache",
+  "texte": "C’est sa commande de pelotes. On la prépare ?",
+  "fichier": "2e225979.mp3",
+  "sim": 0.89,
+  "entendu": "C'est sa commande de pelote. On la prépare ?",
+  "duree": 2.35,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ce51d766": {
+  "qui": "pistache",
+  "texte": "Je lis le mot, puis je prends le bon nombre de pelotes.",
+  "fichier": "ce51d766.mp3",
+  "sim": 0.92,
+  "entendu": "Je lis le mot, puis je prends le bon nombre de pelottes.",
+  "duree": 2.74,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "49b8b009": {
+  "qui": "pistache",
+  "texte": "La laine de Gisèle est toujours là. On prépare sa commande ?",
+  "fichier": "49b8b009.mp3",
+  "sim": 0.91,
+  "entendu": "La laine de Giselle est toujours là.  On prépare sa commande ?",
+  "duree": 3.02,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ac9fbe00": {
+  "qui": "pistache",
+  "texte": "Hector est au bord de la mer.",
+  "fichier": "ac9fbe00.mp3",
+  "sim": 1.0,
+  "entendu": "Héctor est au bord de la mer.",
+  "duree": 1.56,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "0fecd7a8": {
+  "qui": "pistache",
+  "texte": "Il cherche son cheval.",
+  "fichier": "0fecd7a8.mp3",
+  "sim": 1.0,
+  "entendu": "Il cherche son cheval.",
+  "duree": 1.7,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "24200725": {
+  "qui": "pistache",
+  "texte": "Tout à coup, le cheval arrive avec un anorak !",
+  "fichier": "24200725.mp3",
+  "sim": 1.0,
+  "entendu": "Tout à coup, le cheval arrive avec un anorak.",
+  "duree": 2.7,
+  "exag": 1,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "conteuse"
+  }
+ },
+ "9259b8db": {
+  "qui": "pistache",
+  "texte": "Alors, ils vont chanter.",
+  "fichier": "9259b8db.mp3",
+  "sim": 1.0,
+  "entendu": "Alors, ils vont chanter.",
+  "duree": 1.44,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "e332f5fb": {
+  "qui": "pistache",
+  "texte": "Alors, tout le monde va au lit.",
+  "fichier": "e332f5fb.mp3",
+  "sim": 0.86,
+  "entendu": "Alors, tout le monde a au lit.",
+  "duree": 2.16,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "ddea6f06": {
+  "qui": "pistache",
+  "texte": "Alors, ils partent en bateau.",
+  "fichier": "ddea6f06.mp3",
+  "sim": 0.6,
+  "entendu": "Alors, il part en bateau.",
+  "duree": 2.06,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "80739ffe": {
+  "qui": "pistache",
+  "texte": "Il a très chaud.",
+  "fichier": "80739ffe.mp3",
+  "sim": 1.0,
+  "entendu": "Il a très chaud.",
+  "duree": 0.84,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "049b9fb0": {
+  "qui": "pistache",
+  "texte": "Tout à coup, il tombe beaucoup d’eau !",
+  "fichier": "049b9fb0.mp3",
+  "sim": 1.0,
+  "entendu": "Tout à coup, il tombe beaucoup d'eau.",
+  "duree": 1.9,
+  "exag": 1,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "conteuse"
+  }
+ },
+ "879f1c36": {
+  "qui": "pistache",
+  "texte": "Oh là là… Augustin et Firmin se disputent. Mais pourquoi ?",
+  "fichier": "879f1c36.mp3",
+  "sim": 0.91,
+  "entendu": "Oh là là, Augustin et Firmin se disputent.  Mais pourquoi ? Mais pourquoi ?",
+  "duree": 3.36,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2,
+   "nuance": "étonnée, à mi-voix"
+  }
+ },
+ "7a7a1460": {
+  "qui": "pistache",
+  "texte": "Il trouve un cadeau.",
+  "fichier": "7a7a1460.mp3",
+  "sim": 1.0,
+  "entendu": "Il trouve un cadeau.",
+  "duree": 0.91,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "d53290f0": {
+  "qui": "pistache",
+  "texte": "Tout à coup, un gros ballon sort de la boîte !",
+  "fichier": "d53290f0.mp3",
+  "sim": 1.0,
+  "entendu": "Tout à coup, un gros ballon sort de la boîte.",
+  "duree": 2.21,
+  "exag": 1,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 3,
+   "nuance": "conteuse"
+  }
+ },
+ "4016c44b": {
+  "qui": "pistache",
+  "texte": "Lucien est au bord de la mer.",
+  "fichier": "4016c44b.mp3",
+  "sim": 1.0,
+  "entendu": "Lucien est au bord de la mer.",
+  "duree": 2.06,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "5b4b8386": {
+  "qui": "pistache",
+  "texte": "Lucien est dans la forêt.",
+  "fichier": "5b4b8386.mp3",
+  "sim": 1.0,
+  "entendu": "Lucien est dans la forêt.",
+  "duree": 1.35,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "2fda4b9d": {
+  "qui": "pistache",
+  "texte": "Margot est au bord de la mer.",
+  "fichier": "2fda4b9d.mp3",
+  "sim": 1.0,
+  "entendu": "Margot est au bord de la mer.",
+  "duree": 1.27,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "b0359cdf": {
+  "qui": "pistache",
+  "texte": "Elle cherche son cheval.",
+  "fichier": "b0359cdf.mp3",
+  "sim": 1.0,
+  "entendu": "Elle cherche son cheval.",
+  "duree": 1.25,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "53dff21d": {
+  "qui": "pistache",
+  "texte": "Elle a très chaud.",
+  "fichier": "53dff21d.mp3",
+  "sim": 1.0,
+  "entendu": "Elle a très chaud.",
+  "duree": 0.72,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "fc5b553b": {
+  "qui": "pistache",
+  "texte": "Elle trouve un cadeau.",
+  "fichier": "fc5b553b.mp3",
+  "sim": 1.0,
+  "entendu": "Elle trouve un cadeau.",
+  "duree": 2.4,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "f8099620": {
+  "qui": "pistache",
+  "texte": "D’abord, je choisis une lettre dans ma sacoche.",
+  "fichier": "f8099620.mp3",
+  "sim": 1.0,
+  "entendu": "D'abord, je choisis une lettre dans ma sacoche.",
+  "duree": 2.83,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "73c53e54": {
+  "qui": "pistache",
+  "texte": "Je lis l’adresse, puis je touche le même mot sur le poteau.",
+  "fichier": "73c53e54.mp3",
+  "sim": 1.0,
+  "entendu": "Je lis l'adresse, puis je touche le même mot sur le poteau.",
+  "duree": 3.05,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "49ab5f91": {
+  "qui": "pistache",
+  "texte": "Ce n’est pas le même mot. Je relis l’adresse.",
+  "fichier": "49ab5f91.mp3",
+  "sim": 1.0,
+  "entendu": "Ce n'est pas le même mot. Je relis l'adresse.",
+  "duree": 2.78,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "2cfd6515": {
+  "qui": "pistache",
+  "texte": "C’est par là ! Je retiens ce chemin.",
+  "fichier": "2cfd6515.mp3",
+  "sim": 1.0,
+  "entendu": "C'est par là. Je retiens ce chemin.",
+  "duree": 2.21,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "93a2c175": {
+  "qui": "pistache",
+  "texte": "Et mon autre lettre ? Je cherche son chemin aussi.",
+  "fichier": "93a2c175.mp3",
+  "sim": 1.0,
+  "entendu": "Et mon autre lettre, je cherche son chemin aussi.",
+  "duree": 3.02,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c89fdaee": {
+  "qui": "pistache",
+  "texte": "C’est trop loin pour ce soir. J’irai un autre jour.",
+  "fichier": "c89fdaee.mp3",
+  "sim": 1.0,
+  "entendu": "C'est trop loin pour ce soir. J'irai un autre jour.",
+  "duree": 2.23,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "dfcfd1e1": {
+  "qui": "pistache",
+  "texte": "Et maintenant, je fais quoi ?",
+  "fichier": "dfcfd1e1.mp3",
+  "sim": 1.0,
+  "entendu": "Et maintenant, je fais quoi ?",
+  "duree": 1.25,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "fe527d6c": {
+  "qui": "pistache",
+  "texte": "Je peux faire un tour de petit train.",
+  "fichier": "fe527d6c.mp3",
+  "sim": 1.0,
+  "entendu": "Je peux faire un tour de petit train ?",
+  "duree": 1.54,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ad4a9d0c": {
+  "qui": "pistache",
+  "texte": "Je peux me promener sous les arbres.",
+  "fichier": "ad4a9d0c.mp3",
+  "sim": 1.0,
+  "entendu": "Je peux me promener sous les arbres.",
+  "duree": 1.51,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "2521c0fa": {
+  "qui": "pistache",
+  "texte": "Je peux m’asseoir sur le banc, jusqu’au soir.",
+  "fichier": "2521c0fa.mp3",
+  "sim": 1.0,
+  "entendu": "Je peux m'asseoir sur le banc jusqu'au soir.",
+  "duree": 2.05,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "124eacc6": {
+  "qui": "pistache",
+  "texte": "Là-bas, ma lettre est déjà donnée. Je prends l’autre chemin.",
+  "fichier": "124eacc6.mp3",
+  "sim": 1.0,
+  "entendu": "Là-bas, ma lettre est déjà donnée. Je prends l'autre chemin.",
+  "duree": 3.46,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "1cc633e0": {
+  "qui": "pistache",
+  "texte": "Ce chemin monte tout en haut. D’abord, mes lettres !",
+  "fichier": "1cc633e0.mp3",
+  "sim": 1.0,
+  "entendu": "Ce chemin monte tout en haut.  D'abord, mes lettres !",
+  "duree": 3.4,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6842559a": {
+  "qui": "pistache",
+  "texte": "Je pars vers le barrage des castors ?",
+  "fichier": "6842559a.mp3",
+  "sim": 0.86,
+  "entendu": "Je pars vers le barrage des castaux ?",
+  "duree": 1.68,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4c36a6ab": {
+  "qui": "pistache",
+  "texte": "L’hirondelle est dans son nid, sur le toit de l’abri.",
+  "fichier": "4c36a6ab.mp3",
+  "sim": 0.92,
+  "entendu": "l'irondelle est dans son nid sur le toit de l'abri.",
+  "duree": 2.71,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "067a459d": {
+  "qui": "pistache",
+  "texte": "Elle vole vite ! Il faut l’envoyer chercher Margot.",
+  "fichier": "067a459d.mp3",
+  "sim": 1.0,
+  "entendu": "Elle vole vite ! Il faut l'envoyer chercher Margot !",
+  "duree": 2.66,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "89820ac3": {
+  "qui": "pistache",
+  "texte": "La poste n’est pas loin. On y va !",
+  "fichier": "89820ac3.mp3",
+  "sim": 1.0,
+  "entendu": "La poste n'est pas loin ! On y va !",
+  "duree": 1.8,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "41916551": {
+  "qui": "pistache",
+  "texte": "Ma sacoche est prête. Et toi ?",
+  "fichier": "41916551.mp3",
+  "sim": 1.0,
+  "entendu": "Ma sacoche est prête. Et toi ?",
+  "duree": 2.0,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "4c5f1f8f": {
+  "qui": "pistache",
+  "texte": "J’entends la rivière. On arrive bientôt !",
+  "fichier": "4c5f1f8f.mp3",
+  "sim": 1.0,
+  "entendu": "J'entends la rivière. On arrive bientôt.",
+  "duree": 2.16,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "30890755": {
+  "qui": "pistache",
+  "texte": "Ça souffle ! Vite, à l’abri !",
+  "fichier": "30890755.mp3",
+  "sim": 1.0,
+  "entendu": "Ça souffle ! Vite à l'abri !",
+  "duree": 2.06,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "b432f067": {
+  "qui": "pistache",
+  "texte": "Le vent est parti. On va voir la rivière ?",
+  "fichier": "b432f067.mp3",
+  "sim": 0.89,
+  "entendu": "Le zon est parti. On va voir la rivière.",
+  "duree": 2.64,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "38f24a55": {
+  "qui": "pistache",
+  "texte": "On monte, on monte… Ouf, ça grimpe !",
+  "fichier": "38f24a55.mp3",
+  "sim": 1.0,
+  "entendu": "On monte, on monte, ouf, ça grimpe!",
+  "duree": 2.4,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "d40bdb82": {
+  "qui": "pistache",
+  "texte": "Un pas, puis un autre… Reste près de moi.",
+  "fichier": "d40bdb82.mp3",
+  "sim": 1.0,
+  "entendu": "Un pas, puis un autre, reste près de moi.",
+  "duree": 2.71,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "b56a01fd": {
+  "qui": "pistache",
+  "texte": "Ça balance un peu… J’aime bien !",
+  "fichier": "b56a01fd.mp3",
+  "sim": 1.0,
+  "entendu": "Ça balance un peu, j'aime bien.",
+  "duree": 1.25,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "24a65188": {
+  "qui": "pistache",
+  "texte": "Encore un tout petit instant…",
+  "fichier": "24a65188.mp3",
+  "sim": 1.0,
+  "entendu": "Encore un tout petit instant.",
+  "duree": 1.44,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "84843b1f": {
+  "qui": "pistache",
+  "texte": "Mon courrier est pour l’autre rive. Je prends le chemin de la forêt !",
+  "fichier": "84843b1f.mp3",
+  "sim": 1.0,
+  "entendu": "Mon courrier est pour l'autre rive. Je prends le chemin de la forêt.",
+  "duree": 3.53,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "d6e7d174": {
+  "qui": "pistache",
+  "texte": "Le chemin de la forêt monte, là-bas, au bout du pont.",
+  "fichier": "d6e7d174.mp3",
+  "sim": 0.92,
+  "entendu": "Le chemin de la fourrée monte là-bas au bout du pont.",
+  "duree": 3.29,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "be20bb64": {
+  "qui": "pistache",
+  "texte": "Mon courrier m’attend de l’autre côté du pont.",
+  "fichier": "be20bb64.mp3",
+  "sim": 1.0,
+  "entendu": "Mon courrier m'attend de l'autre côté du pont.",
+  "duree": 1.92,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "e3212284": {
+  "qui": "pistache",
+  "texte": "Ils crient toujours, près des poutres. Je vais les voir !",
+  "fichier": "e3212284.mp3",
+  "sim": 0.8,
+  "entendu": "Il crie toujours, près des poutres. Je vais les voir.",
+  "duree": 3.82,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "fbf9f4df": {
+  "qui": "pistache",
+  "texte": "Augustin veut son pont, Firmin veut son barrage… Lequel j’aide ?",
+  "fichier": "fbf9f4df.mp3",
+  "sim": 0.91,
+  "entendu": "Augustin veut son pont, firma veut son barrage, lequel j'aide ?",
+  "duree": 4.45,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "92d08b21": {
+  "qui": "pistache",
+  "texte": "Et si je montrais le vieux plan aux deux voisins, près des grosses poutres ?",
+  "fichier": "92d08b21.mp3",
+  "sim": 1.0,
+  "entendu": "Et si je montrais le vieux plan aux deux voisins, près des grosses poutres ?",
+  "duree": 3.53,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "34e55554": {
+  "qui": "pistache",
+  "texte": "À qui va-t-elle plaire ? Rosalie m’a prêté son carnet.",
+  "fichier": "34e55554.mp3",
+  "sim": 1.0,
+  "entendu": "A qui va-t-elle plaire ? Rosalie m'a prêté son carnet.",
+  "duree": 2.81,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "021276cd": {
+  "qui": "pistache",
+  "texte": "Voilà l’autre rive ! Où habitent les gens de mes deux lettres ?",
+  "fichier": "021276cd.mp3",
+  "sim": 0.92,
+  "entendu": "Voilà l'autre rive. Où habite les gens de mes deux lettres ?",
+  "duree": 3.1,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "682599c6": {
+  "qui": "pistache",
+  "texte": "C’est loin, là-haut, et le soir va tomber. J’irai un autre jour.",
+  "fichier": "682599c6.mp3",
+  "sim": 1.0,
+  "entendu": "C'est loin, là-haut, et le soir va tomber. J'irai un autre jour.",
+  "duree": 3.79,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  }
+ },
+ "5ea36c62": {
+  "qui": "pistache",
+  "texte": "La petite aiguille montre l’heure. La grande, tout en haut, dit que c’est l’heure pile.",
+  "fichier": "5ea36c62.mp3",
+  "sim": 0.91,
+  "entendu": "La petite aiguille montre l'heure.  La grande, tout en haut, dit que c'est leur pile.",
+  "duree": 4.56,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "cdceb48f": {
+  "qui": "pistache",
+  "texte": "Miam ! C’est tout chaud !",
+  "fichier": "cdceb48f.mp3",
+  "sim": 1.0,
+  "entendu": "Miam, c'est tout chaud !",
+  "duree": 1.61,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "7e12ac76": {
+  "qui": "pistache",
+  "texte": "C’est trop bon ! Je mange même les miettes.",
+  "fichier": "7e12ac76.mp3",
+  "sim": 1.0,
+  "entendu": "C'est trop bon ! Je mange même les miettes !",
+  "duree": 2.9,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "2f1639f7": {
+  "qui": "pistache",
+  "texte": "Le plateau est vide. Que dit le billet ?",
+  "fichier": "2f1639f7.mp3",
+  "sim": 1.0,
+  "entendu": "Le plateau est vide.  Que dit le billet ?",
+  "duree": 2.21,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0dfa183c": {
+  "qui": "pistache",
+  "texte": "Ce n’est pas tout à fait ça. Je relis le billet.",
+  "fichier": "0dfa183c.mp3",
+  "sim": 1.0,
+  "entendu": "Ce n'est pas tout à fait ça. Je relis le billet.",
+  "duree": 2.35,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "57278a2e": {
+  "qui": "pistache",
+  "texte": "Il y a quelque chose en trop. Je compte encore.",
+  "fichier": "57278a2e.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a quelque chose en trop. Je compte encore.",
+  "duree": 2.95,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "5c6b82df": {
+  "qui": "pistache",
+  "texte": "Il manque quelque chose. Je compte encore.",
+  "fichier": "5c6b82df.mp3",
+  "sim": 1.0,
+  "entendu": "Il manque quelque chose. Je compte encore.",
+  "duree": 2.1,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "c31479ba": {
+  "qui": "pistache",
+  "texte": "Je garde ce qui est bon. Que dit encore le billet ?",
+  "fichier": "c31479ba.mp3",
+  "sim": 1.0,
+  "entendu": "Je garde ce qui est bon, que dit encore le billet.",
+  "duree": 2.9,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "928e1ae4": {
+  "qui": "pistache",
+  "texte": "Le plateau est plein. Touche une gourmandise pour la reposer.",
+  "fichier": "928e1ae4.mp3",
+  "sim": 1.0,
+  "entendu": "Le plateau est plein, touche une gourmandise pour la reposer.",
+  "duree": 2.88,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "27123610": {
+  "qui": "pistache",
+  "texte": "Mon panier est plein. Je vais d’abord offrir ce que j’ai.",
+  "fichier": "27123610.mp3",
+  "sim": 1.0,
+  "entendu": "Mon panier est plein, je vais d'abord offrir ce que j'ai.",
+  "duree": 2.81,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "276fdcd0": {
+  "qui": "pistache",
+  "texte": "Je touche une assiette pour choisir.",
+  "fichier": "276fdcd0.mp3",
+  "sim": 1.0,
+  "entendu": "Je touche une assiette pour choisir.",
+  "duree": 1.61,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "1a067332": {
+  "qui": "pistache",
+  "texte": "Je relis le billet, puis je touche les assiettes.",
+  "fichier": "1a067332.mp3",
+  "sim": 1.0,
+  "entendu": "Je relis le billet, puis je touche les assiettes.",
+  "duree": 3.67,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "a9ae96e1": {
+  "qui": "pistache",
+  "texte": "Il n’y a personne… Alors je fais de mon mieux !",
+  "fichier": "a9ae96e1.mp3",
+  "sim": 0.88,
+  "entendu": "Il n'y a personne. Alors je fais de mon mieux.  Si d'eau...",
+  "duree": 2.35,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 2,
+   "nuance": "un peu seule"
+  }
+ },
+ "3721d7f6": {
+  "qui": "pistache",
+  "texte": "Qu’est-ce qui est arrêté ?",
+  "fichier": "3721d7f6.mp3",
+  "sim": 1.0,
+  "entendu": "Qu'est-ce qui est arrêté ?",
+  "duree": 1.06,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "curieuse"
+  }
+ },
+ "a1005985": {
+  "qui": "pistache",
+  "texte": "Qu’est-ce qui est tombé ?",
+  "fichier": "a1005985.mp3",
+  "sim": 1.0,
+  "entendu": "Qu'est-ce qui est tombé ?",
+  "duree": 0.8,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "39d53064": {
+  "qui": "pistache",
+  "texte": "Où habite Gisèle ?",
+  "fichier": "39d53064.mp3",
+  "sim": 0.86,
+  "entendu": "ou habite au Gisèle.",
+  "duree": 2.7,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "3a5e59a0": {
+  "qui": "pistache",
+  "texte": "Margot est dans la forêt.",
+  "fichier": "3a5e59a0.mp3",
+  "sim": 0.8,
+  "entendu": "Margaux est dans la forêt.",
+  "duree": 1.1,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "ec5d9958": {
+  "qui": "pistache",
+  "texte": "Une tempête ! Il faut prévenir tout le village !",
+  "fichier": "ec5d9958.mp3",
+  "sim": 1.0,
+  "entendu": "Une tempête. Il faut prévenir tout le village.",
+  "duree": 2.3,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "peur",
+   "force": 2
+  }
+ },
+ "88867bb7": {
+  "qui": "pistache",
+  "texte": "Elle ne peut aller que chez une personne. À qui j’envoie mon mot ?",
+  "fichier": "88867bb7.mp3",
+  "sim": 1.0,
+  "entendu": "Elle ne peut aller que chez une personne, à qui j'envoie mon mot.",
+  "duree": 2.95,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5190ee15": {
+  "qui": "pistache",
+  "texte": "Vole, petite hirondelle ! Porte vite mon mot !",
+  "fichier": "5190ee15.mp3",
+  "sim": 0.62,
+  "entendu": "vol petitirondel porte vite mon mot",
+  "duree": 3.46,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "ed026c1d": {
+  "qui": "pistache",
+  "texte": "Elle vole vite ! Elle peut porter mon mot au village.",
+  "fichier": "ed026c1d.mp3",
+  "sim": 1.0,
+  "entendu": "Elle vole vite. Elle peut porter mon mot au village.",
+  "duree": 2.66,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "fc494cd1": {
+  "qui": "pistache",
+  "texte": "Qui faut-il prévenir ? Je peux relire le mot du professeur.",
+  "fichier": "fc494cd1.mp3",
+  "sim": 0.91,
+  "entendu": "Il faut-il prévenir ? Je peux relire le mot du professeur.",
+  "duree": 3.9,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "047969e4": {
+  "qui": "pistache",
+  "texte": "Je touche une lettre dans ma sacoche, pour la lire.",
+  "fichier": "047969e4.mp3",
+  "sim": 1.0,
+  "entendu": "Je touche une lettre dans ma sacoche pour la lire.",
+  "duree": 2.5,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "b2cd5756": {
+  "qui": "pistache",
+  "texte": "À qui est cette lettre ? Je la relis, puis je vais voir la bonne personne.",
+  "fichier": "b2cd5756.mp3",
+  "sim": 0.93,
+  "entendu": "À qui est cette lettre ? Je la relie, puis je vais voir la bonne personne.",
+  "duree": 4.27,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "889a6112": {
+  "qui": "pistache",
+  "texte": "Toutes les lettres sont données ! Je retourne voir Barnabé à la poste.",
+  "fichier": "889a6112.mp3",
+  "sim": 1.0,
+  "entendu": "Toutes les lettres sont données. Je retourne voir Barnabé à la poste.",
+  "duree": 3.84,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
  }
 }

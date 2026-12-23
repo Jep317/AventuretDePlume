@@ -2000,10 +2000,13 @@ Jérémie voyait Plume et Margot cogner la porte de la poste, et la main de Plum
 - *Contrôle* : `npx tsx outils/montrer-tas.ts` (Barnabé assis, plâtré, au tas ; compare avec la même scène sans le geste) :
   propre. Les cases 0, 2 et 5 du tri rejouées avec le tas : mêmes comptes qu'avant.
 
-### La casquette de Barnabé (fin du prologue, 21/12)
-- Barnabé, plâtré, ne se lève pas : il demande à Plume d'ouvrir le tiroir (C1, consigne). Le tiroir est sous le casier de tri (le bureau est caché derrière son fauteuil) ; l'enfant le touche (`tiroir-du-casier`, monde.ts). Plume l'ouvre, lève la casquette, la lui apporte ; il la tourne, souffle la poussière (C2, C3), puis la lui pose sur la tête (C4) ; Plume répond (C5). Plan rapproché pendant la scène, plan large à « Demain… le pont est tombé ».
-- Leçon : un objet porté (pièce du vestiaire, peau) se montre seul en reprenant sa géométrie ; dans la page, les modèles sont allégés (quantifiés), et la mise à l'échelle des sommets passe dans l'os qui les porte : appliquer os.matrixWorld × boneInverse × bindMatrix, sinon l'objet sort cinq fois trop grand (src/tournee.ts, casquetteLibre). À rendre commun si un deuxième objet passe de main en main.
-- Leçon : un geste montré doit se voir de la caméra ; mettre Plume de côté (pas entre la caméra et la chose) et rapprocher la caméra (cam.aller) le temps de la scène.
+### La casquette de Barnabé (fin du prologue, 21/12, refaite le 22/12)
+- Barnabé, plâtré, ne se lève pas : il demande à Plume d'ouvrir le tiroir (C1, consigne). Le tiroir est sous le casier de tri ; l'enfant le touche (`tiroir-du-casier`, monde.ts). Dès C1, la caméra montre le tiroir de face et Plume s'écarte. Elle tire la poignée, prend la casquette par la visière, se redresse, la tient à deux mains, l'apporte ; Barnabé la prend, la tourne, souffle la poussière (C2, C3), la lève, Plume vient dessous, il la pose (C4). Plan large à « Demain… le pont est tombé ».
+- Refaite après Jérémie (« le tiroir est peu visible », « la casquette passe dans la tête ») : le tiroir (20 cm, plein, de la couleur du meuble) ne pouvait pas contenir la casquette (38 cm), et elle flottait d'un point à l'autre, sans main ni chemin.
+- `src/tiroir.ts` : un vrai tiroir (cadre sombre, façade claire, creux). Le meuble est moins profond que ce qu'il contient : la caisse s'allonge en s'ouvrant, et le contenu ne se montre qu'une fois sorti du meuble. Fermé, il est aussi dans tri.ts.
+- `src/deux-mains.ts` : tenir un objet léger qui passe de main en main. L'objet suit SON chemin ; après `vivre()`, chaque main va à lui (`mainVers` : un point, une paume, des doigts ; `mainAuCote` : le côté d'un objet rond). Une main ne lâche une prise qu'une fois arrivée à la suivante. Lourd et à deux prises : porter.ts.
+- Leçons : (1) un objet qu'on sort sort DROIT, le corps se redresse d'abord, puis l'objet vient devant lui, loin du visage ; (2) coiffer quelqu'un : lever plus haut que la tête au large de son propre museau, l'autre vient dessous, puis descendre ; (3) ces passages se MESURENT : `tournee.casquette()` dit de combien elle entre dans une tête, jouer-tournee.cjs refuse plus d'1 cm ; (4) pendant une scène à deux, `ecoute` vrai pour qu'aucun coup d'œil ne parte ailleurs ; (5) échanger deux modèles (tenu, porté) : charger le second AVANT d'ôter le premier, sinon il disparaît un instant.
+- Un objet porté (pièce du vestiaire, peau) se montre seul en reprenant sa géométrie ; dans la page, les modèles sont allégés (quantifiés), et la mise à l'échelle des sommets passe dans l'os qui les porte : appliquer os.matrixWorld × boneInverse × bindMatrix, sinon l'objet sort cinq fois trop grand (src/tournee.ts, casquetteLibre).
 
 ### Relances au grenier et morceau tenu lisible (22/12)
 - `attendreToucherRelance(touchables, relances)` (pont.ts) : tant que rien n'est touché, chaque relance est dite après son délai de silence ; tout toucher (une farce comprise) remet le compte à zéro ; jamais sur une parole ; rien qui brille. Premier usage : grenier (Lola puis Plume avant de ramasser, Lola quand un morceau est tenu). À rendre commun (navigation.ts) le jour où un deuxième tableau en a besoin.
@@ -3545,6 +3548,10 @@ l'essai (`graines()`, `jardin.ts`) ; dans le vrai jeu, une dictée gagnée en do
 Bilan. Généralisé : `rentrer(id)` (un seul invité s'en va), `toucherZones` (boulangerie et poste), `planLarge`. Propre à la
 scène : l'étagère, le mur, les cinq objets. Le plus cher : cadrer Plume, Milo et celui qui entre sans que l'un cache
 l'autre. Méthode : placer d'abord les trois personnes en angle vu de la caméra, puis les meubles.
+- *Montrer celui qui parle, dégager la sortie* (Jérémie, 22/12) : Milo était déjà là, planté devant la porte. Celui qui se
+  présente la première fois ENTRE sous nos yeux (`miloArrive`), puis se tient hors de la ligne entre la caméra et la
+  sortie (contre le comptoir). Une porte qu'on voit reste touchable même quand un choix attend en boutons : elle vaut
+  « Pas encore » (`option:pas-encore` dans scene/poste.lieu.json).
 
 ### La bulle, la sacoche et la notice : un seul modèle (lot CR8 de la critique, 22/12)
 
@@ -4058,12 +4065,19 @@ change se refait donc deux fois : `fabriquer.py personnage <nom>`, puis `<nom>_j
   se touchent pareil (rien ne désigne le bon) ; la boîte de quelqu'un vaut sa main ; un refus ne coûte rien.
 - **De près sans se perdre.** Avec une lettre qui reste en main, la vue rapprochée de la rue ne doit pas s'imposer : on n'y voit
   plus le chemin de la place. Plan large d'abord, flèches pour s'approcher, « Voir toute la rue » pour en sortir.
-- **Reste** : Perle et Margot (d8-2, d9-2 : pas posées dans ces lieux), les petits mots qui disent une heure ou un jour, les colis.
+- **Reste** : Perle et Margot (d8-2, d9-2 : pas posées dans ces lieux), les petits mots qui disent un jour, ceux du ponton, le cheval et le chien (d6-1 : pas de modèle), les colis.
 - **Un petit mot (lot 2a : d2-1, d3-1, d7-3, d8-3)** est pour Plume : il dit où aller et ce qui s'y touche. En main, TOUT ce qui
   se touche dans le village répond (`leurres` : les choses et les gens), sinon la seule chose qui s'éclaire serait la réponse.
   Ce qu'il fait apparaître et son petit résultat : `src/petits-mots.ts` (les modèles du décor, clonés ; un objet déplacé, le
   ballon, quitte sa place d'origine). Il peut attendre le lendemain ; une lettre à porter, non.
-- Robot : `node outils/jouer-courrier.cjs [--etoiles]` (sur le lien construit). Répliques : courrier/jeu.textes.ts.
+- **Un petit mot qui dit le matin ou le soir (lot 2b, 23/12)** : `quand` dans jeu.ts. L'enfant fait venir l'heure d'un bouton
+  écrit, « 🌙 Attendre le soir », puis « ☀️ Attendre demain matin » (`passerLHeure`, tournee.ts). Le bouton est là dès qu'UN
+  petit mot est lu, quoi qu'il dise : il ne donne pas la réponse. Les lettres à porter passent d'abord, le soir finit la journée.
+  Au mauvais moment, la bonne personne renvoie au mot sans dire l'heure (`tropTot`), même si elle est ailleurs ; une chose, elle,
+  n'est pas encore là. Le soir, Milo et Rosalie sont sur la place : fiches (`LE_SOIR_AILLEURS`) et image (`SUR_LA_PLACE`)
+  vont ensemble. Le ciel : `Crepuscule` (attendre.ts), troisième usage, avec un soleil plus doré.
+- **Essayer un seul mot** : `jouer.html#courrier&mots=d2-3,d3-3` (rien n'en est relu ni gardé).
+- Robot : `node outils/jouer-courrier.cjs [--etoiles] [--demain] [--matin]` (sur le lien construit). Répliques : courrier/jeu.textes.ts.
 
 ### Aucun arbre dans un autre (22/12, « collision des arbres »)
 - CAUSE : les forêts sont semées au hasard, sorte par sorte (`semer`, puis `varier`), sans regarder les voisins ; passer aux arbres noueux, plus larges, l'a rendu visible partout (de 59 à 218 paires d'arbres croisés par décor, 670 à la luge).
@@ -4116,6 +4130,8 @@ Outil pour Jérémie, pas un écran du jeu. Chaque décor du jeu est posé à sa
 - **Le sol d'un décor cache les chemins du plan** : le carré d'herbe de la place fait 28 m sur 14. Un chemin de `ile-plan.ts` doit arriver au bord de ce carré, là où le décor peint le sien, jamais passer dessous.
 - **Leçon** : un décor fait pour une seule vue triche sur les distances du fond. La carte n'affiche pas ces fonds, elle compare seulement leur direction et leur distance.
 
+
+
 ### La place de la gare (22/12)
 
 Jérémie : « gare devant avec le train qui passe derrière. Comme ça on a une vraie place un peu plus grande avec la gare d'un côté ».
@@ -4152,8 +4168,6 @@ corps la pose `accroupir` ; les pieds restaient collés sous le bassin et le per
   tend vers le sol, bascule le corps, écarte un peu les ailes, et le lacet tourne peu à peu. Sans `vie`, comme avant.
 - `Personnage.poserPieds(pas?)` (un pied quitte sa place de repos, sa pointe tourne) et `decalerBassin(d)` : communs.
 - Banc : `mouvements.html` (`PAGE=mouvements npx vite build`), boutons Avant / Après, Plume vole, ralenti.
-- Reste à faire : les `new Sautiller` directs d'oiseaux sans `vie` (arrivée, tri, porter, forêt), le vol, les prises
-  d'objets (le buste n'accompagne pas la main), les demi-tours sur place.
 
 ### Le port, un seul front de mer (22/12, Jérémie : « quai et ponton manquent un peu de cohérence »)
 - D'ouest en est, au même bord et à la même hauteur : la rive et ses petites maisons, le quai de bois, le quai de pierre d'où part le ponton, la plage. Derrière, une esplanade pavée, puis une rangée de maisons tournées vers la mer. La route de la place descend par l'ouest en un virage et arrive sur l'esplanade : c'est la sortie du quai « vers la droite » du jeu.
@@ -4161,3 +4175,60 @@ corps la pose `accroupir` ; les pieds restaient collés sous le bassin et le per
 - Les chemins sont des rubans posés sur le sol (`chemin`, `src/ile-monde.ts`), plus une peinture sur la grille de 1,5 m, qui faisait des dents. Pavés : `PAVES_CHEMINS`.
 - *Un grand sol plat ne se réduit pas comme un objet* : `ponton_quai` était bosselé et ses maisons avaient fondu (`PLAT`, `outils/miniatures.ts`).
 - *Un lieu qu'on aborde par une route se compare au début de la route*, pas au centre du lieu suivant (`quai` vers la place, `src/survol-raccords.ts`).
+
+- Lot 2 : voir la section suivante.
+### Le vol, la main qui prend, les demi-tours (22/12, lot 2 des mouvements)
+
+- **Le vol lié aux ailes** (`porter`, src/marche.ts, appelé par `vivre()`) : le corps monte quand les ailes s'abaissent
+  et retombe quand elles remontent, la queue et les pattes suivent en retard. Tout se LIT sur les ailes que « battre »
+  vient de poser (hauteur du poignet sous l'épaule, moins sa moyenne) : rien à régler si le battement change, rien ne
+  bouge en planant. Margot (`EnVol`, voler.ts) en profite par `Vivant.porte`.
+- **Se poser** (`PoseVol.pose`, envolee.ts) : les pattes passent devant, le corps se redresse, les ailes restent grandes
+  ouvertes jusqu'au sol puis se referment une fois posée (`Vivant.ailes`). Au départ, elle se tourne en prenant son élan
+  au lieu de pivoter d'un coup.
+- **Le buste accompagne la main** (`Personnage.poserMain`, donc tous les gestes) : chaque épaule fait une part du chemin
+  de sa main. Surtout en tournant ; pencher compte moitié moins, la tête n'en suit qu'une part, et une main libre reste
+  où elle était. Leçon : chez un personnage rond (Plume), un bras qui suit le buste entre aussitôt dans le ventre.
+  Éteint assis, et pour les gestes réglés sur la place des épaules (`poserMain(…, false)` : porter à deux mains,
+  donner de la main à la main), où il faisait toucher les doigts de l'un et de l'autre.
+- **Se tourner sur place** : `Marche` pivote d'abord à petits pas quand le but est derrière (plus de 50°), puis part ;
+  `pivoter` (appelé par `vivre()`) fait lever les pieds de tout personnage debout qu'une page fait tourner.
+- `NATUREL` (personnage.ts) éteint ces trois choses : le banc s'en sert pour « Avant » ; `BUSTE=0` devant le contrôle.
+- **Faiblesse de la chaîne trouvée** : `outils/controle.ts` ne démarrait plus (tableau.ts tire une feuille de style par
+  les objets trouvés). `npx tsx --import ./outils/sans-css.mjs outils/controle.ts …`. Et `porter-planche*` n'est plus
+  propre, avec ou sans ce lot (paume à 22 cm de la prise) : à reprendre à part.
+- Contrôlé : 15 tableaux rejoués avec et sans (`BUSTE=0`), aucun défaut nouveau ; robots tri, arrivée, tournée, pont.
+- Reste : `porter.ts` et le banc gestes-pont gardent les petits sauts sans corps ; allure par caractère si demandée.
+
+### Le ponton dans le prolongement du quai (22/12, suite de « quai et ponton manquent un peu de cohérence »)
+- Du ponton, on voit à gauche le quai de bois du port : le vrai objet (`quai_bout`), à sa vraie place sur l'île, avec son réverbère, son banc et son casier. Le quai de pierre commence à son bout ; le pavé passe derrière lui. Le ponton est rapproché de 3 m vers l'ouest sur l'île (x = -41) pour que les deux se touchent. `src/survol.test.ts` échoue si le quai bouge d'un côté seulement.
+- Pavés, pierres, planches et poutres : la charte, comme `quai_rive` et `quai_bout` (avant : des gris et des bruns à part).
+- Sortie vers le quai : par le quai de bois. Au début du bateau des loutres, la vue `venue` montre le quai de bois avec Plume qui en vient, puis glisse vers le ponton.
+- *Un terrain en grille contre un mur* : si le sol sous le quai s'arrête au ras du mur, la maille suivante remonte en biais devant lui et le cache (la marée ne se lisait plus sur le mur). Le sol descend une maille AVANT le mur (`hauteurPonton`).
+- *Une côte qui fait une marche* (un mur en retrait) se lisse sur le sable et derrière le quai, sinon la marche traverse toute la colline.
+- *Une matière ne sert pas à la fois à des arbres seuls et à des arbres répétés* (`src/arbres.ts`) : la forêt répétée se dessinait à l'origine du lieu, un arbre au milieu du ponton.
+
+
+### Le quai du jeu, une vraie rive (22/12, Jérémie : « quelque chose de plus logique »)
+- `quai_route` (origine du quai) : l'esplanade pavée devant le quai (il flottait au milieu de l'eau, visible en bas de l'image) et le début de la route qui tourne, monte, avec son muret et son talus. Elle se touche pour aller au village (zone `route`). La carte à survoler ne la pose pas (`TOILE`) : l'île a déjà sa route.
+- `quai_rive` : trois cabanes de pêcheurs au lieu de trois maisons de 1 m de large. *Une chose trop petite pour ce qu'elle dit être change de nature, pas de taille* : la grossir aurait mangé le quai.
+- Rendus communs à la deuxième fois : `cabane()` et `pave()` (`atelier/objets/_quai.py`). Une surface qui tourne et qui monte se fait avec `o.coque` et une grille de points (`ruban`, dans `quai_route.py`) ; à l'envers, elle est invisible d'un côté : la regarder d'en haut.
+- *Une sortie se cadre* : la route n'entrait pas dans l'image ; les vues `quai.lieu.json` et `chemin` (`arrivee.ts`) regardent un peu plus à droite.
+
+## Couper une réplique et passer à la suite (22/12)
+
+Demande de Jérémie : « Les répliques bloquent trop le jeu […] débloque les autres pour permettre au joueur de couper les
+dialogues ». Tout est dans le commun (`src/passer.ts`, branché par `src/voix.ts`) ; une page n'a rien à appeler.
+
+- *Toucher l'image* (souris ou doigt) finit la réplique en cours, la suivante part. Dans un cadre piloté, le toucher est
+  transmis à la page du moteur (`src/pilote.ts`). Le coin bas droit ne coupe rien (il fait paraître la pause).
+- *Ce qui tient* : une `consigne` tient 1,5 s, pour qu'on ne la saute pas en tapotant ; « Lire avec Plume » ne se coupe
+  que par ses boutons ; un jeu où toucher, c'est jouer, le dit par `jeuEnCours` (planer, luge, liane, sifflet du train).
+- *Une consigne coupée n'est pas perdue* : elle reste écrite à la place de la bulle avec 🔊 (`#rappel`), jusqu'à ce que
+  l'enfant agisse (`signalerAgi` : `Navigation.cacher`, `montrerBoutons`, `choisir`), 20 s au plus ; puis les relances.
+- *Une réplique suivie de la main de l'enfant ne le fait plus attendre* : `voix.libre(dire(…))` au lieu de `await dire(…)`.
+  Les boucles `derouler` le font seules quand le pas suivant est un geste ou un choix (`laMain`). Le `dire` d'une page
+  commence par `if (voix.occupee && !(await voix.place())) return` : ce qui suit attend son tour, ou s'oublie si
+  l'enfant a déjà agi.
+- *Règle* : toute réplique qui dit quoi faire porte `consigne`, sinon elle se perd quand on la coupe.
+- *Robot* : `node outils/jouer-couper.cjs <page> [--doigt]` (dans le lien, avec les voix enregistrées).

@@ -4,7 +4,7 @@ import { upToTranche } from '../noyau/tranche'
 import type { Etat, Histoire } from '../noyau/types'
 import type { DicteeDuJeu, Surete } from '../socle/dictables'
 import { DISTRIBUE, FAIT as FAIT_ID, mailId, mailKey, waitingIds, withMail, type Bureau, type Courrier } from './fiches'
-import { BILAN, DU_JOUR_APRES, DU_JOUR_AVANT, FAIT, LIRE, MERCI, MOT_RESTE, PLUS_RIEN, PORTER, REFUS, RENTRER, RIEN_ICI, SUIVRE } from './jeu.textes'
+import { BILAN, DU_JOUR_APRES, DU_JOUR_AVANT, FAIT, LIRE, MERCI, MOT_RESTE, PLUS_RIEN, PORTER, REFUS, RENTRER, RIEN_ICI, SUIVRE, HEURE, LETTRES_DABORD, LE_SOIR, MOT_RESTE_JOUR, NOUVEAU_JOUR, TROP_TOT, TROP_TOT_ICI } from './jeu.textes'
 import { LETTRES_DU_JOUR } from './lettres'
 
 /**
@@ -22,37 +22,52 @@ const POUR: Record<string, string> = {
  * Lot 2a : les petits mots qui ne disent ni jour ni heure. Ils sont pour Plume : où aller, et ce qui s'y touche.
  * Tout le reste de ce qui se touche dans le village est un leurre : la bonne réponse ne se devine pas à ce qui s'allume.
  */
-const OU: Record<string, { ou: string; sur: string; sauf?: string[] }> = {
+const OU: Record<string, { ou: string; sur: string; sauf?: string[]; quand?: 'matin' | 'soir' }> = {
   'd2-1': { ou: 'village.rue-de-mirabou', sur: 'moineaux' },
   'd3-1': { ou: 'village.place', sur: 'fontaine' },
   'd7-3': { ou: 'village.poste', sur: 'sac-de-lettres' },
   // La dent est PRÈS de la fontaine : toucher la fontaine n'est pas une erreur, l'eau gicle et c'est tout.
   'd8-3': { ou: 'village.place', sur: 'dent', sauf: ['fontaine'] },
+  // Lot 2b : ceux qui disent le matin ou le soir. L'enfant fait venir le soir d'un bouton écrit (tournee.ts, passerLHeure).
+  'd3-3': { ou: 'port.quai', sur: 'voilier', quand: 'matin' },
+  'd5-1': { ou: 'village.boulangerie', sur: 'rosalie', quand: 'matin' },
+  'd7p-1': { ou: 'village.rue-de-mirabou', sur: 'cadeau', quand: 'matin' },
+  'd8-1': { ou: 'port.bout-du-quai', sur: 'lunettes', quand: 'matin' },
+  'd2-3': { ou: 'village.rue-de-mirabou', sur: 'lucien', quand: 'soir' },
+  'd4-3': { ou: 'port.bout-du-quai', sur: 'capitaine', quand: 'soir' },
+  'd5-3': { ou: 'village.place', sur: 'milo', quand: 'soir' },
+  'd6-3': { ou: 'village.place', sur: 'rosalie', quand: 'soir' },
 }
+/** Le soir, dans les journées de courrier, Milo rejoint Rosalie sur la place (elle y est déjà dans les fiches). */
+const LE_SOIR_AILLEURS: Record<string, string> = { milo: 'village.place' }
 /** Ce que les petits mots ajoutent au village. */
 const EN_PLUS = [
   { id: 'moineaux', lieu: 'village.rue-de-mirabou', etats: [{ id: 'en-choeur' }] },
   { id: 'dent', lieu: 'village.place', etats: [{ id: 'par-terre' }] },
   { id: 'sac-de-lettres', lieu: BUREAU_LIEU, etats: [{ id: 'plein' }] },
+  { id: 'voilier', lieu: 'port.quai', etats: [{ id: 'au-large' }] },
+  { id: 'cadeau', lieu: 'village.rue-de-mirabou', etats: [{ id: 'devant-la-porte' }] },
+  { id: 'lunettes', lieu: 'port.bout-du-quai', etats: [{ id: 'par-terre' }] },
 ]
-const CHOSES = ['fontaine', 'banc', 'panneau-d-affichage', 'tilleul', 'caisses', 'filet-de-peche', 'sac-de-lettres']
+const CHOSES = ['fontaine', 'banc', 'panneau-d-affichage', 'tilleul', 'caisses', 'filet-de-peche', 'sac-de-lettres', 'fenetre']
 
 export const COURRIER_DU_JEU: Courrier[] = LETTRES_DU_JOUR.flatMap((lettre): Courrier[] => {
   if (POUR[lettre.id]) return [{ sorte: 'a-porter', pour: POUR[lettre.id], lettre }]
   const mot = OU[lettre.id]
   if (!mot) return []
   const leurres = [...CHOSES, ...Object.keys(REFUS)].filter((x) => x !== mot.sur && !mot.sauf?.includes(x))
-  return [{ sorte: 'petit-mot', ou: mot.ou, sur: mot.sur, leurres, lettre }]
+  return [{ sorte: 'petit-mot', ou: mot.ou, sur: mot.sur, ...(mot.quand ? { quand: [mot.quand] } : {}), leurres, lettre }]
 })
 export const BUREAU: Bureau = { lieu: BUREAU_LIEU, ancre: 'barnabe', parJour: 3, tranche: 1 }
 
 const village = upToTranche(AVENTURE, 1)
 export const HISTOIRE_DU_COURRIER: Histoire = withMail(
-  { ...village, depart: { ...village.depart, lieu: BUREAU.lieu }, elements: [...village.elements, ...EN_PLUS], moments: [], garanties: [] },
+  { ...village, depart: { ...village.depart, lieu: BUREAU.lieu }, elements: [...village.elements, ...EN_PLUS],
+    personnages: village.personnages.map((p) => (LE_SOIR_AILLEURS[p.id] && p.ou ? { ...p, ou: { ...p.ou, soir: LE_SOIR_AILLEURS[p.id] } } : p)), moments: [], garanties: [] },
   COURRIER_DU_JEU, BUREAU, DEFAULT_DICTEES as readonly DicteeDuJeu[],
-  { duJour: { avant: DU_JOUR_AVANT, apres: DU_JOUR_APRES }, merci: MERCI, refus: REFUS, fait: FAIT, rienIci: RIEN_ICI },
+  { duJour: { avant: DU_JOUR_AVANT, apres: DU_JOUR_APRES }, merci: MERCI, refus: REFUS, fait: FAIT, rienIci: RIEN_ICI, tropTot: { mots: TROP_TOT, sinon: TROP_TOT_ICI } },
 )
-export const PAROLES_DU_COURRIER = { LIRE, PORTER, SUIVRE, RENTRER, BILAN, MOT_RESTE, PLUS_RIEN }
+export const PAROLES_DU_COURRIER = { LIRE, PORTER, SUIVRE, RENTRER, BILAN, MOT_RESTE, MOT_RESTE_JOUR, PLUS_RIEN, HEURE, LETTRES_DABORD, LE_SOIR, NOUVEAU_JOUR }
 
 /** Les trois premières dictées donnent toujours leur courrier : la première journée est pleine pour tout le monde. */
 const TOUJOURS = ['d1', 'd2', 'd3']
@@ -75,7 +90,8 @@ const PETITS_MOTS = new Set(COURRIER_DU_JEU.flatMap((c) => (c.sorte === 'petit-m
 export const estPetitMot = (cle: string): boolean => PETITS_MOTS.has(cle)
 /** Les petits mots déjà faits aujourd'hui (leur résultat se voit jusqu'au soir). */
 export const motsFaitsAujourdhui = (e: Etat): string[] =>
-  e.journal.filter((x) => x.jour === e.jour).flatMap((x) => x.evenements).flatMap((v) => (v.id === FAIT_ID && v.avec?.courrier ? [mailKey(v.avec.courrier)] : [])).filter(estPetitMot)
+  // (Le moment en cours compte aussi : il n'entre au journal qu'après sa dernière réplique.)
+  [...e.journal.filter((x) => x.jour === e.jour), ...(e.enCours ? [e.enCours.entree] : [])].flatMap((x) => x.evenements).flatMap((v) => (v.id === FAIT_ID && v.avec?.courrier ? [mailKey(v.avec.courrier)] : [])).filter(estPetitMot)
 /** Le courrier de ce jour a-t-il été donné ? */
 export const donneAujourdhui = (e: Etat): boolean => e.journal.some((x) => x.jour === e.jour && x.evenements.some((v) => v.id === DISTRIBUE))
 /** La journée est finie : le courrier a été donné, et tout est remis. */
