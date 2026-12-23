@@ -556,7 +556,7 @@ async function finDeLEcho(): Promise<void> {
   if (!CRISTAUX_DIRECT) await leBrasero()
   sensCam = null
   const fin = aZ(-10.2)
-  await Promise.all([sautiller(mamie, leLong('entree', 0.83, fin + 0.01, -0.1, 6), 0.3), sautiller(plume, leLong('entree', 0.77, fin - 0.05, 0.05, 6), 0.3)])
+  await Promise.all([sautiller(mamie, leLong('entree', 0.83, fin + 0.01, -0.4, 6), 0.3), sautiller(plume, leLong('entree', 0.77, fin - 0.05, 0.2, 6), 0.3)])
   suivre = false
 }
 // ─── D2 bis : le brasero froid et la salle peinte (le passage de Pistache) ───────────────────────────────────────
@@ -794,7 +794,7 @@ async function laGalerie(): Promise<void> {
   // On entre ensemble dans la bouche, puis le noir.
   const pl = place('bouche', 'plume')
   void voir('bouche', 1.4)
-  await Promise.all([sautiller(plume, [pl.p, auSol(0.12, -1.8), auSol(0.08, -2.1), auSol(0.05, -2.7)], 0.3), sautiller(mamie, [auSol(-0.25, -1.8), auSol(-0.2, -2.1), auSol(-0.1, -3.1)], 0.3)])
+  await Promise.all([sautiller(plume, [pl.p, auSol(0.12, -1.8), auSol(0.1, -2.1), auSol(0.15, -2.6)], 0.3), sautiller(mamie, [auSol(-0.25, -1.8), auSol(-0.2, -2.1), auSol(-0.2, -3.25)], 0.3)])
   await fondu(1)
   arriver('grottes.galerie')
   ambiance('grottes.galerie')
