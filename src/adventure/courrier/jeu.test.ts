@@ -61,8 +61,8 @@ describe('le courrier du jour joué dans le village', () => {
   })
 
   it('sans étoile, une journée pleine ; avec toutes les étoiles, tout le courrier arrive et se remet', () => {
-    expect(courrierPour({}, 1).sort()).toEqual(['d1-1', 'd1-2', 'd2-1', 'd2-2', 'd2-3', 'd3-1', 'd3-2', 'd3-3', 'm-123-1'])
-    for (const faux of [null, 'x', { progress: 3 }, { progress: { d1: null, d2: { bestStars: 'a', words: null } } }]) expect(courrierPour(faux, 1)).toHaveLength(9)
+    expect(courrierPour({}, 1).sort()).toEqual(['d1-1', 'd1-2', 'd1-3', 'd2-1', 'd2-2', 'd2-3', 'd3-1', 'd3-2', 'd3-3', 'm-123-1'])
+    for (const faux of [null, 'x', { progress: 3 }, { progress: { d1: null, d2: { bestStars: 'a', words: null } } }]) expect(courrierPour(faux, 1)).toHaveLength(10)
     const progress = Object.fromEntries(DEFAULT_DICTEES.map((d) => [d.id, { bestStars: 3, words: {} }]))
     const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [], arrivages: courrierPour({ progress }, 1) }
     expect(ctx.arrivages).toHaveLength(COURRIER_DU_JEU.length)

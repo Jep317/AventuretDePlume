@@ -53,6 +53,9 @@ const OU: Record<string, { ou: string; sur: string; sauf?: string[]; quand?: Qua
   // Ceux d'un jour : ils arrivent la veille, le lundi ; le jour se lit à l'écran (tournee.ts, la feuille du calendrier).
   'd1-1': { ou: 'village.place', sur: 'fontaine', sauf: ['rosalie', 'milo'], quand: 'soir', jour: 'mardi' },
   'm-123-1': { ou: BUREAU_LIEU, sur: 'barnabe', sauf: ['sac-de-lettres'], quand: 'matin', jour: 'mardi' },
+  // Lot des animaux : des visiteurs au port, là seulement ces jours-là (tournee.ts, VISITEURS). Toucher le chien vaut le cheval.
+  'd1-3': { ou: 'port.quai', sur: 'ane', jour: 'mardi' },
+  'd6-1': { ou: 'port.quai', sur: 'cheval' },
 }
 /** Le soir, dans les journées de courrier, Milo rejoint Rosalie sur la place (elle y est déjà dans les fiches). */
 const LE_SOIR_AILLEURS: Record<string, string> = { milo: 'village.place' }
@@ -67,6 +70,8 @@ const EN_PLUS = [
   { id: 'branche', lieu: 'village.rue-de-mirabou', etats: [{ id: 'devant-la-porte' }] },
   { id: 'gros-colis', lieu: BUREAU_LIEU, etats: [{ id: 'par-terre' }] },
   { id: 'telephone', lieu: 'port.quai', etats: [{ id: 'sur-les-caisses' }] },
+  { id: 'ane', lieu: 'port.quai', etats: [{ id: 'arrive' }] },
+  { id: 'cheval', lieu: 'port.quai', etats: [{ id: 'arrive-avec-le-chien' }] },
 ]
 const CHOSES = ['fontaine', 'banc', 'panneau-d-affichage', 'tilleul', 'caisses', 'filet-de-peche', 'sac-de-lettres', 'fenetre']
 

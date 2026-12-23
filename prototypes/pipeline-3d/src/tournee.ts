@@ -149,9 +149,9 @@ import './arrivee.css'
 import './gestes-pont.css'
 
 // Les habitants de la tournée (lots F et G) : ceux qui sont fabriqués entrent dans la page.
-const GLB = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili}/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili}.glb', '../modele/barnabe/{barnabe,platre}.glb', '../modele/plume/{plume,sacoche,casquette}.glb', '../modele/margot/margot.glb', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,train_quai,petit_train,voie_ferree,colis,tempete_branche}.glb', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/objets/boulangerie.masque.png', '../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili}/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili}.png', '../modele/barnabe/{barnabe,platre}.png', '../modele/plume/{plume,sacoche,casquette}.png', '../modele/margot/margot.png', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,train_quai,petit_train,voie_ferree,colis,tempete_branche}.png', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili}/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili}.json', '../modele/barnabe/{barnabe,platre}.json', '../modele/plume/{plume,sacoche,casquette}.json', '../modele/margot/margot.json', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,train_quai,petit_train,voie_ferree,colis,tempete_branche}.json', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}.glb', '../modele/barnabe/{barnabe,platre}.glb', '../modele/plume/{plume,sacoche,casquette}.glb', '../modele/margot/margot.glb', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,train_quai,petit_train,voie_ferree,colis,tempete_branche,pomme}.glb', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/objets/boulangerie.masque.png', '../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}.png', '../modele/barnabe/{barnabe,platre}.png', '../modele/plume/{plume,sacoche,casquette}.png', '../modele/margot/margot.png', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,train_quai,petit_train,voie_ferree,colis,tempete_branche,pomme}.png', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}.json', '../modele/barnabe/{barnabe,platre}.json', '../modele/plume/{plume,sacoche,casquette}.json', '../modele/margot/margot.json', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,train_quai,petit_train,voie_ferree,colis,tempete_branche,pomme}.json', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 // Le ponton du port : la tournée garde son ponton provisoire, dans le décor du quai (scene/tournee/ponton.lieu.json) ;
 // le vrai ponton du lot RP (scene/ponton.lieu.json) est monté par la page du bateau (bateau.html, lot JE).
 const DECLS = import.meta.glob(['../scene/*.lieu.json', '!../scene/ponton.lieu.json', '../scene/tournee/*.lieu.json'], { import: 'default', eager: true }) as Record<string, unknown>
@@ -294,6 +294,9 @@ const REPERTOIRES: Record<string, { nom: string; poids: number }[]> = {
   hector: [{ nom: 'etirer', poids: 0.3 }, { nom: 'incliner', poids: 0.3 }],
   mila: [{ nom: 'balancer', poids: 0.4 }, { nom: 'saluer', poids: 0.3 }],
   lucie: [{ nom: 'hausser', poids: 0.3 }, { nom: 'pencher', poids: 0.4 }],
+  ane: [{ nom: 'balancer', poids: 0.4 }, { nom: 'hausser', poids: 0.3 }],
+  cheval: [{ nom: 'balancer', poids: 0.4 }, { nom: 'etirer', poids: 0.3 }],
+  chien: [{ nom: 'trepigner', poids: 0.6 }, { nom: 'joie', poids: 0.4 }],
 }
 /** Chacun vit un peu (Barnabé, assis, surtout du haut du corps). */
 function gensDe(T: Tableau): Map<string, Gens> {
@@ -682,7 +685,7 @@ function touchablesDe(id: string, g: Geste, lettre?: string): Touchable[] {
   // Le courrier du jour se remet en main propre : à qui est vraiment dans l'image.
   // Un petit mot : la chose qu'il dit, ou un leurre (les personnes comprises), si elle est dans l'image.
   const chose = CIBLES_COURRIER[g.sur]
-  const objets = !COURRIER ? CIBLES[g.sur] : decor?.gens.has(g.sur) ? [`perso:${g.sur}`] : chose && decor?.objet(chose[0].split('#')[0]) ? chose : null
+  const objets = !COURRIER ? CIBLES[g.sur] : decor?.gens.has(g.sur) ? [`perso:${g.sur}`, ...(g.sur === 'cheval' ? ['perso:chien'] : [])] : chose && decor?.objet(chose[0].split('#')[0]) ? chose : null
   if (!objets) return out
   faires.set(vers, { moment: id, issue: bonne, lettre })
   out.push({ vers, objets, ...(COURRIER && objets[0].startsWith('perso:') ? { devant: true } : {}) })
@@ -2175,6 +2178,7 @@ async function arriver(n: number, lieu: string, depuis: string | null): Promise<
   if (COURRIER) {
     petitsMots.neuf ??= await chargerObjets(R, res, (c) => PNG['../modele/' + c], GATEAUX)
     await leSoirDuCourrier()
+    await faireVenir()
     majDecor()                                                // ce que les petits mots ajoutent est là avant l'image
   }
   reponseLa = lieu === 'village.poste' && !!courrierPourMoi()
@@ -2348,6 +2352,7 @@ function majDecor(): void {
     drapeaux.set(p, lettre && etat.joues[`livrer.${lettre.slice(-2)}`] ? 1 : drapeaux.get(p) ?? 0)
   }
   const b = decor.gens.get('barnabe')
+  majVisiteurs()
   if (COURRIER) petitsMots.maj(decors, new Set(lettresEnMain(etat)), new Set(motsFaitsAujourdhui(etat)), etat.lieu, etat.moment === 'soir', jourDeLaSemaine(etat))
   if (nezRouge) nezRouge.visible = etat.moment === 'soir' && motsFaitsAujourdhui(etat).includes(RONDE)
   // Barnabé sourit quand il a lu la lettre de sa sœur.
@@ -2708,7 +2713,12 @@ async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promis
   // Plume va à ce qu'elle a touché.
   if (COURRIER) {
     const nom = t.objets![0].split('#')[0]
-    if (nom.startsWith('perso:')) await allerVoir(n, nom.slice(6))
+    if (nom === 'perso:cheval') await saluerLesVisiteurs(n)
+    else if (nom === 'perso:ane') {
+      vuDePres = true
+      void cam.aller([-0.35, 1.55, 3.5, -0.62, 0.5, -0.1], 1.4)
+      await allerVoir(n, 'ane')
+    } else if (nom.startsWith('perso:')) await allerVoir(n, nom.slice(6))
     else if (nom === 'voilier') lacet = versLeLarge()         // il est sur l'eau : Plume reste au bord
     else if (nom === 'sac') {
       await sautiller(jalonner([plume.racine.position.clone().setY(0), DEVANT_LE_SAC], 0.36))
@@ -2728,6 +2738,7 @@ async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promis
       const g = decor!.gens.get(nom.slice(6))
       if (choisie === 'courrier.d5-3') await course(n)
       else if (choisie === RONDE) await laRonde(n)
+      else if (choisie === 'courrier.d6-1') await galop(n)
       else await petitsMots.jouer(choisie!, decor!, () => tete(plume), g && (() => tete(g.b)))
       encore(n)
       if (g) void g.vie.jouer('joie')
@@ -3179,6 +3190,62 @@ async function course(n: number): Promise<void> {
   ])
   encore(n)
   lacet = 0.6
+}
+// ─── Les visiteurs du port (petits mots d1-3 et d6-1) : l'âne un mardi, le cheval et le chien ─────────────────────
+/** Le mot qui les fait venir, son jour, et où ils se tiennent (repère du quai : hors des chemins, sans cacher Plume ni les caisses, qui se touchent aussi : le chien assez en avant). */
+const VISITEURS: Record<string, { mot: string; jour?: string; en: [number, number]; lacet: number }> = {
+  ane: { mot: 'courrier.d1-3', jour: 'mardi', en: [-0.92, -0.25], lacet: 0.3 },
+  cheval: { mot: 'courrier.d6-1', en: [1.5, 1.0], lacet: -0.35 },
+  chien: { mot: 'courrier.d6-1', en: [0.85, 1.42], lacet: -0.2 },
+}
+const venus = new Map<string, Gens>()
+/** Ils ne sont fabriqués dans la page que si leur mot est là : les autres journées ne les attendent pas. */
+async function faireVenir(): Promise<void> {
+  if (!etat.lieu.startsWith('port.')) return
+  const la = new Set([...lettresEnMain(etat), ...motsFaitsAujourdhui(etat)]), quai = await decorDe('port.quai')
+  for (const [id, v] of Object.entries(VISITEURS)) {
+    if (venus.has(id) || !la.has(v.mot)) continue
+    const T = await Tableau.monter({ nom: id, meubles: [], objets: [], personnages: [{ id, modele: id, en: v.en, lacet: v.lacet }], jeu: 0.002 }, res)
+    await R.habiller(T, (c) => PNG['../modele/' + c])
+    const b = T.persos.get(id)!, pres = obstaclesDes(() => [...quai.T.meubles.values()].map((m) => m.racine))
+    quai.groupe.add(b.racine)
+    b.obstacles = () => pres(b)
+    venus.set(id, { b, vie: new Vivant(b, { graine: 40 + venus.size, repertoire: REPERTOIRES[id], calme: id === 'chien' ? 4 : 8 }) })
+  }
+}
+/** Là, ou pas là : parmi les gens du quai seulement quand on doit les voir. */
+function majVisiteurs(): void {
+  const quai = decors.get('quai')
+  if (!quai) return
+  const enMain = lettresEnMain(etat), faits = motsFaitsAujourdhui(etat)
+  for (const [id, g] of venus) {
+    const v = VISITEURS[id], la = faits.includes(v.mot) || (enMain.includes(v.mot) && (!v.jour || jourDeLaSemaine(etat) === v.jour))
+    g.b.racine.visible = la
+    if (la === quai.gens.has(id)) continue
+    if (la) quai.gens.set(id, g); else quai.gens.delete(id)
+    g.b.racine.position.set(v.en[0], 0, v.en[1])
+    g.b.racine.rotation.y = v.lacet
+  }
+}
+/** Le cheval et le chien sont devant elle : Plume reste derrière leur piste, tournée vers eux (près d'eux, le chien la cachait). */
+async function saluerLesVisiteurs(n: number): Promise<void> {
+  vuDePres = true
+  void cam.aller([0.3, 1.75, 5.0, 0.4, 0.5, 0.75], 1.4)
+  await sautiller(jalonner([plume.racine.position.clone().setY(0), new Vector3(0.25, 0, 0.3)], 0.45))
+  encore(n)
+  lacet = 0.95
+}
+/** Le cheval et le chien (d6-1) : un aller et retour au galop sur le devant du quai, l'un derrière l'autre, sans se croiser. */
+async function galop(n: number): Promise<void> {
+  const p = (x: number, z: number) => new Vector3(x, 0, z), son = (s: 'ouaf' | 'hennit') => { if (!params.has('muet')) jouerSon(s) }
+  son('hennit')
+  await Promise.all([faireMarcher('chien', [p(-0.95, 1.42)], 1.2), faireMarcher('cheval', [p(-0.35, 1.05)], 1.2)])
+  encore(n)
+  son('ouaf')
+  await Promise.all(['cheval', 'chien'].map((id) => faireMarcher(id, [p(...VISITEURS[id].en)], VISITEURS[id].lacet)))
+  encore(n)
+  void venus.get('chien')?.vie.jouer('joie')
+  son('ouaf')
 }
 /** Plume, au bord du quai, tournée vers le bateau qui arrive. */
 const versLeLarge = () => { const o = decor!.objet('voilier')!.racine.position, p = plume.racine.position; return Math.atan2(o.x - p.x, o.z - p.z) }
