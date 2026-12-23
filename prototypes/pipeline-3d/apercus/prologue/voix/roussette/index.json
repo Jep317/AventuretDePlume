@@ -4967,5 +4967,47 @@
    "nom": "joie",
    "force": 2
   }
+ },
+ "66f44ed9": {
+  "qui": "ondine",
+  "texte": "Bonjour, Roussette ! Regarde comme il danse sur les vagues !",
+  "fichier": "66f44ed9.mp3",
+  "sim": 0.78,
+  "entendu": "Bonjour, Roussette. Regarde comme ils dansent sur les vagues.",
+  "duree": 3.41,
+  "exag": 0.9,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "a458e536": {
+  "qui": "roussette",
+  "texte": "La corde est bien serrée. Il ne partira pas tout seul !",
+  "fichier": "a458e536.mp3",
+  "sim": 0.91,
+  "entendu": "La corde est bien scellée. Il ne partira pas tout seul.",
+  "duree": 3.1,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "46492e31": {
+  "qui": "roussette",
+  "texte": "Je tourne la grande aiguille pour mettre l’heure de mon petit mot.",
+  "fichier": "46492e31.mp3",
+  "sim": 1.0,
+  "entendu": "Je tourne la grande aiguille pour mettre l'heure de mon petit mot.",
+  "duree": 4.2,
+  "exag": 0.81,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

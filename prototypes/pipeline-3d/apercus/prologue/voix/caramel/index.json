@@ -5027,5 +5027,33 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "066c0c16": {
+  "qui": "ondine",
+  "texte": "Bonjour, Caramel ! Regarde comme il danse sur les vagues !",
+  "fichier": "066c0c16.mp3",
+  "sim": 0.67,
+  "entendu": "Bonjour, Caramelle.  Regarde comme ils dansent sur les vagues.",
+  "duree": 3.42,
+  "exag": 0.9,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "79a008e9": {
+  "qui": "caramel",
+  "texte": "La corde est bien serrée. Il ne partira pas tout seul !",
+  "fichier": "79a008e9.mp3",
+  "sim": 1.0,
+  "entendu": "La corde est bien serrée, il ne partira pas tout seul !",
+  "duree": 3.1,
+  "exag": 0.81,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
  }
 }

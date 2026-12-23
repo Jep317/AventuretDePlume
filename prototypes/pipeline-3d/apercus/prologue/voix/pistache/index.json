@@ -4929,5 +4929,47 @@
    "nom": "joie",
    "force": 2
   }
+ },
+ "1aea2286": {
+  "qui": "ondine",
+  "texte": "Bonjour, Pistache ! Regarde comme il danse sur les vagues !",
+  "fichier": "1aea2286.mp3",
+  "sim": 0.89,
+  "entendu": "Bonjour pistache, regarde comme il danse sur les vagues.",
+  "duree": 3.52,
+  "exag": 0.95,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "fde3f419": {
+  "qui": "pistache",
+  "texte": "La corde est bien serrée. Il ne partira pas tout seul !",
+  "fichier": "fde3f419.mp3",
+  "sim": 1.0,
+  "entendu": "La corde est bien serrée. Il ne partira pas tout seul.",
+  "duree": 2.69,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "1e228b40": {
+  "qui": "pistache",
+  "texte": "Je tourne la grande aiguille pour mettre l’heure de mon petit mot.",
+  "fichier": "1e228b40.mp3",
+  "sim": 1.0,
+  "entendu": "Je tourne la grande aiguille pour mettre l'heure de mon petit mot.",
+  "duree": 2.96,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

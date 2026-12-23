@@ -5048,5 +5048,47 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "54dbc09a": {
+  "qui": "gribouille",
+  "texte": "La corde est bien serrée. Il ne partira pas tout seul !",
+  "fichier": "54dbc09a.mp3",
+  "sim": 1.0,
+  "entendu": "La corde est bien serrée, il ne partira pas tout seul.",
+  "duree": 3.36,
+  "exag": 0.71,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "0fc18885": {
+  "qui": "gribouille",
+  "texte": "Je tourne la grande aiguille pour mettre l’heure de mon petit mot.",
+  "fichier": "0fc18885.mp3",
+  "sim": 0.92,
+  "entendu": "Je tourne la grande aiguille pour mettre l'heur de mon petit mot.",
+  "duree": 3.67,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e017c455": {
+  "qui": "ondine",
+  "texte": "Bonjour, Gribouille ! Regarde comme il danse sur les vagues !",
+  "fichier": "e017c455.mp3",
+  "sim": 1.0,
+  "entendu": "Bonjour, Gribouille. Regarde comme il danse sur les vagues.",
+  "duree": 3.77,
+  "exag": 0.9,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
  }
 }
