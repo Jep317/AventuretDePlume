@@ -63,6 +63,7 @@ import { chargerObjets, teinter, Volants } from './objets-volants'
 import { plaque, poser as poserPlaque } from './etiquette'
 import { A_QUI } from './mot-doux.textes'
 import { ARelire } from './a-relire'
+import { ButDit } from './but-dit'
 import { DELAIS, relancer } from './relance'
 import { dernierMot, JEU as MOT_DOUX, jouerMotDoux, tenirMot } from './mot-doux'
 import { fermerPanneau, panneauOuvert } from './panneau'
@@ -104,7 +105,7 @@ import { casesOf, issueAt, type Geste } from '../../../src/adventure/noyau/geste
 import { dictatedWord, textToShow } from '../../../src/adventure/noyau/textes'
 import { QUI_CASE, type Action, type Etat, type Issue, type Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
-import { ADRESSES_DES_LETTRES, ARRIVEES_PROLOGUE, BUTS_PROLOGUE, CHOIX_DE_LA_PLACE, LIS_L_ENVELOPPE, QUI_EST_QUI, RAPPEL_DU_MOT, RELANCES_PROLOGUE, type But, type Relance } from '../../../src/adventure/histoire/prologue'
+import { ADRESSES_DES_LETTRES, ARRIVEES_PROLOGUE, BUTS_PROLOGUE, CHOIX_DE_LA_PLACE, LIS_L_ENVELOPPE, QUI_EST_QUI, RAPPEL_DU_MOT, RELANCES_PROLOGUE, etapeDuBut, type But, type Relance } from '../../../src/adventure/histoire/prologue'
 import { ELEMENTS, LETTRES } from '../../../src/adventure/histoire/monde'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import { RIVE_EST } from '../../../src/adventure/histoire/rive-est'
@@ -2922,7 +2923,9 @@ async function direArrivee(n: number, revenir = false): Promise<void> {
     voix.libre(dire(n, a.dit.qui, a.dit.texte, true))     // l'enfant a la main tout de suite
   }
   const b = butIci()
-  if (!b || seul || b.dit.cle === dernierBut) return
+  if (!b || seul) return
+  // Déjà dit : on laisse l'enfant montrer qu'il sait où aller (la relance attend).
+  if (!butDit.aDire(etapeDuBut(b), revenir)) return
   // Après un geste : Plume revient au milieu de l'image pour le dire (à la poste, le plan montre déjà tout).
   if (revenir && etat.lieu !== 'village.poste') await revenirEnVue(n)
   voix.libre(direBut(n, b))
@@ -2931,11 +2934,11 @@ async function direArrivee(n: number, revenir = false): Promise<void> {
 const butIci = (): But | null => (COURRIER || APRES || etat.enCours ? null : BUTS_PROLOGUE.find((b) => b.lieu === etat.lieu && evalCondition(H, etat, seance.ctx, b.si)) ?? null)
 /** Montrer le chemin dont Plume parle (navigation.ts), quand la navigation sait le faire. */
 const montrerChemin = (vers: string | null): void => nav.parler(vers)
-/** Le dernier but dit : un autre se dit toujours, même déjà entendu, pour que rien (la bulle, le 🔊) ne parle encore d'une lettre déjà prise. */
-let dernierBut: string | null = null
+/** Quand le but se dit et se redit (src/but-dit.ts). */
+const butDit = new ButDit()
 /** Dire le but : le chemin dont Plume parle se montre pendant ce temps ; le bouton du mot de Margot, si c'est lui qu'il faut relire. */
 async function direBut(n: number, b: But): Promise<void> {
-  dernierBut = b.dit.cle
+  butDit.dit(etapeDuBut(b))
   if (b.mot) motARelire.allumer()
   if (b.vers) montrerChemin(b.vers)
   try { await dire(n, b.dit.qui, b.dit.texte, true) } finally { montrerChemin(null) }
@@ -3034,7 +3037,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       const ici1 = aDonnerIci().length > 0, enMain = etat.sacoche.some((o) => o in ADRESSES_DES_LETTRES)
       const aide = !enMain || but.dit.cle.startsWith('G6') ? null : ici1 ? QUI_EST_QUI : LIS_L_ENVELOPPE
       const suite = [aide, etat.lieu === 'village.place' ? CHOIX_DE_LA_PLACE : null].filter((x) => x !== null)
-      relancer(attente, [{ apres: DELAIS[0], dire: () => suspendre(direBut(n, but)) }, ...(suite.length ? suite.map((x) => ({ apres: DELAIS[1], dire: () => suspendre(dire(n, x.qui, x.texte, true)) })) : [{ apres: DELAIS[1], dire: () => suspendre(direBut(n, but)) }])], () => !!voix.parle || !!aLu || !!lue)
+      relancer(attente, butDit.relances(() => suspendre(direBut(n, but)), suite.map((x) => () => suspendre(dire(n, x.qui, x.texte, true)))), () => !!voix.parle || !!aLu || !!lue)
     }
     let t: Touchable | Relance = await attente
     encore(n)
@@ -3114,6 +3117,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       encore(n)
       continue
     }
+    const attendu = butIci()?.vers
     // « Pas encore » : Plume ressort par la porte de la poste.
     await partir(n, t.vers === 'option:pas-encore' ? (ici.touchables.find((x) => x.vers === 'village.place') ?? t) : t)
     let depuis: string | null = de
@@ -3135,7 +3139,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     } else etat = aller(etat, { type: 'aller', vers: t.vers })
     encore(n)
     if (COURRIER) arriveeCourrier++
-    else choisie = null
+    else { choisie = null; butDit.deplacer(etat.lieu, attendu) }
     await arriver(n, etat.lieu, depuis)
     majDecor()
     await derouler(n)
@@ -3722,7 +3726,7 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   if (repris) for (const d of mots(reprise!.plus.dits)) ditsArrivee.add(d)
   attendues.clear()
   prises.clear()
-  dernierBut = null
+  butDit.vider()
   boiteLue = false
   choisie = null
   vol = null

@@ -140,20 +140,23 @@ export const ARRIVEES_PROLOGUE: { lieu: string; si: Condition; seul?: true; dit:
 /**
  * Le but suivant de la tournée, pas à pas (Jérémie, 23/12 : « que l'enfant soit vraiment un peu guidé pas à pas pour le
  * début »). Le premier de la liste qui tient, dans ce lieu, est LE but : dit quand il devient nouveau (en arrivant, ou
- * après un geste), redit si l'enfant ne touche à rien. Il dit où aller, jamais où est cachée une lettre.
+ * après un geste), redit si l'enfant ne touche à rien ou prend un autre chemin. Il dit où aller, jamais où est cachée une
+ * lettre. `etape` : la même d'un lieu à l'autre ; dite une fois, elle ne se redit pas à chaque lieu traversé (Jérémie, 23/12).
  * Ordre : la lettre pour quelqu'un d'ici ; distribuer dans la rue ; le mot de Margot (le banc) ; le port ; la poste.
  */
-export interface But { lieu: string; si: Condition; vers?: string; mot?: true; dit: DitPrologue }
+export interface But { lieu: string; si: Condition; vers?: string; mot?: true; etape?: string; dit: DitPrologue }
+/** L'étape d'un but (sans `etape` : il est seul de la sienne). */
+export const etapeDuBut = (b: But): string => b.etape ?? b.dit.cle
 const LETTRES_DE_LA_RUE: Condition = { un: ['lettre.l1', 'lettre.l2', 'lettre.l3', 'lettre.l4', 'lettre.l5'].map((l) => ({ possede: l })) }
 const EN_TOURNEE: Condition[] = [{ sait: 'indices-de-margot.lus' }, { non: { sait: 'tournee.finie' } }, { non: { joue: 'fin-du-prologue' } }]
 /** Le chemin qui ramène vers la place, de chaque lieu. */
 const VERS_LA_PLACE: Record<string, string> = { 'village.poste': 'village.place', 'village.rue-de-mirabou': 'village.place', 'village.boulangerie': 'village.place', 'port.quai': 'village.place', 'port.bout-du-quai': 'port.quai' }
 /** Une étape : sa condition, et ce que Plume dit selon le lieu : [lieux, texte, chemin à prendre s'il y en a un autre que
- *  celui de la place, condition en plus]. */
-type Dire = [lieux: string[], texte: string, vers?: string, si?: Condition]
+ *  celui de la place, condition en plus, `neuf` : elle apprend quelque chose de plus, à dire même si l'étape est dite]. */
+type Dire = [lieux: string[], texte: string, vers?: string, si?: Condition, neuf?: true]
 const etape = (cle: string, si: Condition, emotion: Emotion, dires: Dire[], mot?: true): But[] =>
-  dires.flatMap(([lieux, texte, vers, plus], i) => lieux.map((lieu): But => ({
-    lieu, si: { tous: [...EN_TOURNEE, si, ...(plus ? [plus] : [])] }, vers: vers ?? VERS_LA_PLACE[lieu], ...(mot ? { mot } : {}), dit: { qui: 'plume', texte, emotion, consigne: true, cle: `${cle}.${i}.${lieu}` },
+  dires.flatMap(([lieux, texte, vers, plus, neuf], i) => lieux.map((lieu): But => ({
+    lieu, si: { tous: [...EN_TOURNEE, si, ...(plus ? [plus] : [])] }, vers: vers ?? VERS_LA_PLACE[lieu], ...(mot ? { mot } : {}), etape: neuf ? `${cle}.${i}` : cle, dit: { qui: 'plume', texte, emotion, consigne: true, cle: `${cle}.${i}.${lieu}` },
   })))
 const DECIDEE: Emotion = { nom: 'determination', force: 1 }, CURIEUSE: Emotion = { nom: 'curiosite', force: 1 }
 
@@ -174,7 +177,7 @@ export const BUTS_PROLOGUE: But[] = [
   },
   ...etape('G1', LETTRES_DE_LA_RUE, { nom: 'enthousiasme', force: 1 }, [
     [['village.poste'], 'Nos lettres sont prêtes ! Touche la porte, on sort sur la place.'],
-    [['village.place'], 'Oh, je vois des boîtes aux lettres, dans cette rue ! Touche la rue de Mirabou : on va distribuer nos lettres.', 'village.rue-de-mirabou', { non: { evenement: 'lettre.livree' } }],
+    [['village.place'], 'Oh, je vois des boîtes aux lettres, dans cette rue ! Touche la rue de Mirabou : on va distribuer nos lettres.', 'village.rue-de-mirabou', { non: { evenement: 'lettre.livree' } }, true],
     [['village.place'], 'J’ai encore une lettre pour la rue de Mirabou. Touche la rue pour y aller !', 'village.rue-de-mirabou'],
     [['village.boulangerie', 'port.quai', 'port.bout-du-quai'], 'J’ai encore une lettre pour la rue de Mirabou. On retourne au village ?'],
   ]),
