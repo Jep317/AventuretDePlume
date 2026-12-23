@@ -9,9 +9,10 @@ pontGR|jouer-pont.cjs --voie GR --taille 915x412
 pontPO|jouer-pont.cjs --voie PO --taille 915x412
 grottes|jouer-grottes.cjs --voie D --patience --pixel7
 bateau|jouer-bateau.cjs --taille 915x412
+bateauO|jouer-bateau.cjs --conduit ondine --taille 915x412
 rivetout|jouer-rive-est.cjs --tout --taille 915x412
-nuitN|jouer-nuit.cjs apercus/prologue --voie aucune --taille 915x412
-nuitA|jouer-nuit.cjs apercus/prologue --voie A --plan abime --taille 915x412
+nuitN|jouer-nuit.cjs apercus/prologue --voie aucune --conduit perle --taille 915x412
+nuitA|jouer-nuit.cjs apercus/prologue --voie A --plan abime --conduit ondine --taille 915x412
 montagne|jouer-montagne.cjs apercus/prologue --ordre observatoire --voie B --crete sentier --annexes --taille 915x412 --doigt
 montagneA|jouer-montagne.cjs apercus/prologue --ordre alpage --taille 915x412 --doigt
 pontTS|jouer-pont.cjs --voie TS --taille 915x412

@@ -405,6 +405,18 @@ const scene = (id: string, lieu: string | undefined, si: Condition, qui: string,
   pas: [{ t: 'dit', qui, texte, emotion, parceQue: true }, { t: 'effets', effets: [{ evenement: 'tempete.trace', avec: { poste, etat } }] }],
 })
 
+/** Au matin, au ponton : ce que la conductrice du bateau a changé entre les deux loutres (`fait` : posé en larguant). */
+const loutres = (id: string, fait: string, paroles: { qui: string; texte: string; emotion: Emotion; cle: string }[]): Moment => ({
+  id: `matin.loutres.${id}`,
+  tranche: A,
+  lieu: 'port.ponton',
+  fois: 'une',
+  auto: true,
+  scene: true,
+  si: { tous: [passee, { fait }] },
+  pas: [{ t: 'temps', montre: 'les deux loutres se tournent vers Plume' }, ...paroles.map((p, i) => ({ t: 'dit' as const, ...p, ...(i ? {} : { parceQue: true }) })), { t: 'effets', effets: [{ evenement: 'loutres.reparlent', avec: { conductrice: id } }] }],
+})
+
 // ─── Les réconciliations, personnalisées selon les choix d'avant (Q4, validée le 21/12 à 22 h 37) ───
 // - dispute encore ouverte (C, D, E : `riviere.voie` vaut « aucune ») et Augustin et Firmin ont travaillé ensemble cette
 //   nuit avec Plume : AVEC le vieux plan (Plume sait « passe à eau »), elle leur montre la passe (le moment
@@ -819,6 +831,16 @@ export const MOMENTS_TEMPETE: Moment[] = [
   ...SCENES.flatMap((s) =>
     (['protege', 'abime'] as const).map((v) => scene(`matin.${s.poste}.${v}`, s.lieu, bilanVaut(s.poste, v), s.qui, s[v], s.ressenti[v], s.poste, v)),
   ),
+  // Les loutres reparlent de la traversée (Jérémie, 23/12) : la phrase dépend de celle qui a conduit ; rien si l'on est
+  // passé ailleurs que par le bateau. Le bateau perdu dans la tempête ou non, elles vont. Répliques PROPOSÉES.
+  loutres('ondine', 'perle.a-vu-ondine-naviguer', [
+    { qui: 'perle', texte: 'Ondine, la prochaine fois, tu conduiras toute seule, parce que tu as filé tout droit jusqu’à la crique !', emotion: { nom: 'fierte', force: 2, nuance: 'solennelle, puis un sourire' }, cle: 'BO4' },
+    { qui: 'ondine', texte: 'Toute seule ? Oh, merci, Perle ! J’irai loin, très loin… et je reviendrai à l’heure !', emotion: { nom: 'enthousiasme', force: 3 }, cle: 'BO5' },
+  ]),
+  loutres('perle', 'perle.a-conduit-plume', [
+    { qui: 'perle', texte: 'Avec Plume, on a vu un dauphin, parce qu’on allait tout doucement. Je l’ai raconté à tout le village !', emotion: { nom: 'fierte', force: 3 }, cle: 'BP4' },
+    { qui: 'ondine', texte: 'Un dauphin ? Moi, je vais trop vite, je n’en vois jamais ! La prochaine fois, j’irai doucement.', emotion: { nom: 'surprise', force: 2, nuance: 'rit d’elle-même' }, cle: 'BP5' },
+  ]),
   // Le mot de l'hirondelle bien envoyé (rive-est.ts) : ce qu'il a changé, dit au matin.
   {
     id: 'matin.mot-bien-envoye',

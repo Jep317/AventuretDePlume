@@ -83,6 +83,10 @@ let avecPlan = false
 let laHaut = ''
 /** Mamie Bérénice a déjà guidé Plume dans les grottes : la nuit de tempête le sait (`&berenice=1`). */
 let berenice = false
+/** Celle qui a conduit le bateau des loutres (« ondine », « perle », ou « » : passé ailleurs) : elles en reparlent au port, le
+ *  matin après la tempête, puis au tour en bateau du courrier (`&conduit=…`). */
+let conductrice = ''
+const estConductrice = (v: string | undefined) => (v === 'ondine' || v === 'perle' ? v : '')
 /** Le pont quitté pour les grottes : sa page et son point de reprise, pour y revenir sans rien perdre. */
 let pontQuitte: { page: string; point: Point | null } | null = null
 /** Le point avec lequel part le tableau que `suite` vient de choisir (null : il commence à son début). */
@@ -112,8 +116,9 @@ function suite(page: string, s: Record<string, string> | undefined): Tableau | n
   }
   if (s?.berenice === '1') berenice = true
   if (nom === 'grottes-jeu.html') return { page: 'rive-est.html#arrivee=grottes', bouton: 'Continuer ▶' }
+  if (nom === 'bateau.html') conductrice = estConductrice(s?.conduit)
   if (nom === 'bateau.html') return { page: 'rive-est.html#arrivee=crique', bouton: 'Continuer ▶' }
-  if (s?.vers === 'nuit') return { page: `nuit.html#voie=${VOIE_NUIT[voieRiviere] ?? 'aucune'}${berenice ? '&berenice=1' : ''}${s.mot === 'margot' ? '&mot=margot' : ''}`, bouton: '▶ Rentrer à la poste', titre: 'La nuit de tempête' }
+  if (s?.vers === 'nuit') return { page: `nuit.html#voie=${VOIE_NUIT[voieRiviere] ?? 'aucune'}${berenice ? '&berenice=1' : ''}${s.mot === 'margot' ? '&mot=margot' : ''}${conductrice ? `&conduit=${conductrice}` : ''}`, bouton: '▶ Rentrer à la poste', titre: 'La nuit de tempête' }
   if (nom === 'nuit.html' && s?.ensemble === '1' && voieRiviere === 'aucune')
     return { page: `pont.html#apres-tempete${avecPlan ? '=plan' : ''}`, bouton: 'Aller à la rivière ▶', titre: 'Le lendemain matin…' }
   if (nom === 'nuit.html') return montagne()
@@ -129,7 +134,7 @@ const PAGES = ['arrivee.html', 'tri.html', 'tournee.html', 'pont.html', 'rive-es
 let point: Point | null = null
 /** Le navigateur peut refuser tout stockage (réglages, cadre d'un autre site) : on joue alors sans reprise. */
 const stockage = (() => { try { return localStorage } catch { return null } })()
-const garderPartie = () => { if (village) return; if (courrier) { if (stockage) ecrireReprise(stockage, { tableau: COURRIER, transmis: {}, point }, CLE_COURRIER) } else if (!demande && stockage) ecrireReprise(stockage, { tableau: liste[rang], transmis: { voie: voieRiviere, plan: avecPlan ? '1' : '', laHaut, berenice: berenice ? '1' : '', pontQuitte: pontQuitte ? JSON.stringify(pontQuitte) : '' }, point }) }
+const garderPartie = () => { if (village) return; if (courrier) { if (stockage) ecrireReprise(stockage, { tableau: COURRIER, transmis: {}, point }, CLE_COURRIER) } else if (!demande && stockage) ecrireReprise(stockage, { tableau: liste[rang], transmis: { voie: voieRiviere, plan: avecPlan ? '1' : '', laHaut, berenice: berenice ? '1' : '', conduit: conductrice, pontQuitte: pontQuitte ? JSON.stringify(pontQuitte) : '' }, point }) }
 
 // ─── Le courrier du jour : des journées à part, dans la page de la tournée ────────────────────────────────────
 // Proposé quand la tournée du village est faite (l'enfant connaît les habitants) ; `#courrier` l'ouvre tout de suite.
@@ -175,6 +180,7 @@ function neuve(): void {
   avecPlan = false
   laHaut = ''
   berenice = false
+  conductrice = ''
   pontQuitte = null
   ecran(TITRE)
   charger(0)
@@ -235,7 +241,7 @@ function charger(i: number, depuis: Point | null = null): void {
   cadre.allow = 'autoplay; fullscreen; microphone'
   cadre.title = 'Le prologue'
   const [fichier, propre] = liste[i].page.split('#')
-  cadre.src = `${fichier}#partie&attendre${propre ? '&' + propre : ''}${location.hash.length > 1 ? '&' + location.hash.slice(1) : ''}`
+  cadre.src = `${fichier}#partie&attendre${propre ? '&' + propre : ''}${courrier && conductrice ? '&conduit=' + conductrice : ''}${location.hash.length > 1 ? '&' + location.hash.slice(1) : ''}`
   $('#scene').append(cadre)
   const b = $<HTMLButtonElement>('#aller')
   b.disabled = true
@@ -380,6 +386,7 @@ function proposerDeReprendre(g: NonNullable<ReturnType<typeof lireReprise>>): vo
   avecPlan = g.transmis.plan === '1'
   laHaut = g.transmis.laHaut ?? ''
   berenice = g.transmis.berenice === '1'
+  conductrice = estConductrice(g.transmis.conduit)
   pontQuitte = relirePont(g.transmis.pontQuitte)
   const i = TABLEAUX.findIndex((t) => t.page === g.tableau.page)
   if (i < 0) liste = [...TABLEAUX, g.tableau]
@@ -403,6 +410,7 @@ function boutonsDuBas(l: [string, () => void][]): void {
   $('.boite').append(p)
 }
 const gardee = demande || !stockage ? null : lireReprise(stockage, PAGES)
+conductrice = estConductrice(gardee?.transmis.conduit)     // le courrier la lit, même ouvert tout droit
 if (params.has('depart')) void ouvrirDefi(params.get('depart')!)
 else if (params.has('courrier')) ouvrirCourrier(false)
 else if (params.has('apres-tempete') && !demande) ouvrirVillage(false)

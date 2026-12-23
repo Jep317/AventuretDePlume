@@ -17,6 +17,7 @@ import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { ETAPES_NOEUD, PortNuit, type EtatsPort } from './port-nuit'
 import { aLEcran, aideDuGeste, legende, legendeSousLaBulle, PILOTEE, piloter } from './pilote'
 import { equipeDeNuit } from './equipe-nuit'
+import { Equipe } from './equipe'
 import { maree, monterPlage, monterPonton, type MondeLittoral } from './littoral-monde'
 import { octets, rendu } from './rendu'
 import type { Ressources } from './tableau'
@@ -112,6 +113,7 @@ const VUES: Record<string, Vues> = {
     remise: [fixe([-0.55, 1.05, -2.55, -2.6, 0.45, -4.3]), 'Remise', 'La vieille remise du port : sa porte, sa barre sur deux crochets, son toit de tôle', 50],
     dedans: [fixe([-1.7, 2.3, -3.2, -2.8, 0.15, -4.25]), 'Dedans', 'Dans la remise, vu d\'en haut (toit parti) : la lentille du vieux phare et sa bâche', 50],
     bitte: [fixe([4.75, 0.85, 1.55, 3.8, 0.02, 0.45]), 'Bitte', 'La bitte du bout du ponton, où l\'on fait le nœud d\'amarrage', 50],
+    loutres: [fixe([2.75, 1.25, 3.0, 2.3, 0.5, 0.2]), 'Les loutres', 'Le matin après la tempête : Ondine et Perle sur le ponton, avec Plume', 46],
     noeud: [fixe([4.75, 1.35, 2.35, 3.4, 0.42, 0.35]), 'Nœud', 'Plume, la corde et la bitte : le nœud d\'Ondine', 46],
     equipe: [fixe([2.2, 2.5, 3.5, 1.95, 0.5, 0.3]), 'Équipe', 'La nuit de tempête : Plume et son équipe sur le ponton, sous la lanterne', 46],
   },
@@ -358,8 +360,22 @@ const PLACE_DE_NUIT: [number, number, number] = [3.05, 0.2, 0.9]           // Pl
 const PONT = plume[0].racine.position.y                                   // le plancher du ponton, là où Plume se tient
 const equipe = equipeDeNuit(R, [{ en: [2.45, 0.36], lacet: 1.45 }, { en: [2.0, -0.1], lacet: 1.5 }, { en: [1.55, 0.6], lacet: 1.4 }, { en: [1.1, 0.2], lacet: 1.5 }, { en: [0.7, 0.6], lacet: 1.5 }],
   { lampe: [2.6, 1.5, 0.75], force: 3.2, portee: 7, sol: () => PONT, regard: () => plume[0].versMonde(plume[0].position('head')) })
-function placerPlume(nuit: boolean): void {
-  const [x, z, lacet] = nuit ? PLACE_DE_NUIT : [...ponton.places.plume.en, ponton.places.plume.lacet]
+// Au matin, Ondine et Perle sont sur leur ponton (lues seulement là) : l'une dit ce qu'est devenu le bateau, et toutes les
+// deux reparlent de la traversée si Plume a pris le bateau (tempete.ts, `matin.loutres.*`).
+const LOUTRES = import.meta.glob('../modele/{ondine,perle}/{ondine,perle}.{glb,png}', { query: '?inline', import: 'default' }) as Record<string, () => Promise<string>>
+const FICHES_LOUTRES = import.meta.glob('../modele/{ondine,perle}/{ondine,perle}.json', { import: 'default', eager: true }) as Record<string, unknown>
+const imagesDesLoutres = new Map<string, string>()
+const loutres = new Equipe(R, { glb: async (c) => octets(await LOUTRES['../modele/' + c]()), fiche: async (c) => FICHES_LOUTRES['../modele/' + c] }, (c) => imagesDesLoutres.get(c) ?? '',
+  [{ en: [1.95, 0.35], lacet: 0.15 }, { en: [2.75, 0.3], lacet: -0.2 }], { lampe: [2.3, 1.5, 0.9], sol: () => PONT, regard: () => plume[0].versMonde(plume[0].position('head')) })
+async function montrerLesLoutres(la: boolean): Promise<void> {
+  loutres.regler(false)
+  if (!la) return
+  for (const id of ['ondine', 'perle']) if (!imagesDesLoutres.has(`${id}/${id}.png`)) imagesDesLoutres.set(`${id}/${id}.png`, await LOUTRES[`../modele/${id}/${id}.png`]())
+  await loutres.montrer(['ondine', 'perle'])
+}
+const PLACE_DU_MATIN: [number, number, number] = [1.12, -0.1, 1.2]          // Plume, à côté des loutres
+function placerPlume(nuit: boolean, avecLoutres = false): void {
+  const [x, z, lacet] = nuit ? PLACE_DE_NUIT : avecLoutres ? PLACE_DU_MATIN : [...ponton.places.plume.en, ponton.places.plume.lacet]
   plume[0].racine.position.set(x, PONT, z)
   plume[0].racine.rotation.y = lacet
   plume[0].racine.updateMatrixWorld(true)
@@ -368,6 +384,7 @@ function placerPlume(nuit: boolean): void {
 let horloge = 0
 function poser(t: number): void {
   equipe.image(t, Math.max(0, Math.min(0.2, t - horloge)))
+  loutres.image(t, Math.max(0, Math.min(0.2, t - horloge)))
   horloge = t
   if (montee) {
     if (montee.t0 < 0) montee.t0 = t
@@ -437,7 +454,9 @@ if (PILOTEE) {
     async regler(e) {
       if (lieu !== 'ponton') aller('ponton')
       equipe.regler(e.moment === 'nuit')
-      placerPlume(e.moment === 'nuit')
+      const auPonton = e.moment !== 'nuit' && e.lieu === 'port.ponton'
+      placerPlume(e.moment === 'nuit', auPonton)
+      await montrerLesLoutres(auPonton)
       if (e.moment === 'nuit') {
         mettreHeure(16)
         temps('tempete', true)
@@ -456,9 +475,9 @@ if (PILOTEE) {
     },
     async temps(montre) {
       // Le lieu dans la tempête, puis Plume et son équipe de près : on voit qui est venu.
-      if (montre.startsWith('dans la nuit')) { cadrer('large'); await pauseP(2.2); cadrer('equipe'); await pauseP(1.2) } else await pauseP(1.4)
+      if (montre.startsWith('dans la nuit')) { cadrer('large'); await pauseP(2.2); cadrer('equipe'); await pauseP(1.2) } else { if (montre.startsWith('les deux loutres')) cadrer('loutres'); await pauseP(1.4) }
     },
-    parle(qui) { equipe.parle(qui) },
+    parle(qui) { equipe.parle(qui); loutres.parle(qui) },
     async geste(_sur, texte) {
       // Le dessin d'Ondine se LIT (texte relu, n° 9), en grand ; la phrase qui se fait est en couleur, pour relire en
       // regardant. Sans texte : les étapes.
@@ -474,7 +493,7 @@ if (PILOTEE) {
       await pauseP(1.6)
       return 'fait'
     },
-    etat: () => ({ ...port.etats, etape: port.nouer.etape, tours: port.corde.noeud.tours, cordeTenue, vue, lieu, equipe: equipe.presents }),
+    etat: () => ({ ...port.etats, etape: port.nouer.etape, tours: port.corde.noeud.tours, cordeTenue, vue, lieu, equipe: equipe.presents, loutres: loutres.presents }),
     ecran: () => ecranDe(cordeTenue ? hautBitte() : pointCorde()),
   })
 }

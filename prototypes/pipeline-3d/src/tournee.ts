@@ -113,7 +113,7 @@ import { RIVE_EST } from '../../../src/adventure/histoire/rive-est'
 import { HISTOIRE, jumpTo, jumpToMoment, openSession, type Seance } from '../../../src/adventure/ecran/partie'
 import { colisDuJour, colisSansEtiquette, courrierPour, courrierRecu, dictablesPour, estPetitMot, jourDeLaSemaine, jourPasse, jusquAuCourrier, premierCourrier, semaineProchaine, motsFaitsAujourdhui, HISTOIRE_DU_COURRIER, journeeFinie, lettresEnMain, PAROLES_DU_COURRIER as PAROLES } from '../../../src/adventure/courrier/jeu'
 import { DU_JOUR } from '../../../src/adventure/courrier/fiches'
-import { HORLOGE as HORLOGE_DU_MOT, HORLOGE_AIDE } from '../../../src/adventure/courrier/jeu.textes'
+import { DEPART_DU_TOUR, HORLOGE as HORLOGE_DU_MOT, HORLOGE_AIDE } from '../../../src/adventure/courrier/jeu.textes'
 import type { PontonDuCourrier } from './courrier-ponton'
 import { GATEAUX, PetitsMots } from './petits-mots'
 import { ColisDuCourrier, type GrosColis } from './colis'
@@ -3712,6 +3712,9 @@ async function tourEnBateau(n: number): Promise<void> {
   await sautiller([plume.racine.position.clone().setY(0), p(1.45, 0.36), p(2.6, 0.3)])
   await P.embarquer(plume, 'avant')
   encore(n)
+  // Ce que Perle a retenu de la traversée de l'histoire (jouer.ts, `&conduit=…`) : Ondine conduit seule, ou va doucement.
+  const mot = params.get('conduit')
+  if (mot === 'ondine' || mot === 'perle') { await dire(n, 'perle', DEPART_DU_TOUR[mot].texte); encore(n) }
   if (!params.has('muet')) jouerSon('plouf')
   void decor!.gens.get('perle')?.vie.jouer('saluer')
   void cam.aller([3.4, 2.9, 9.4, 5.6, -0.1, 2.4], 2.5)
