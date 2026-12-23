@@ -2914,18 +2914,18 @@ function compterRelances(dt: number): void {
 async function direArrivee(n: number, revenir = false): Promise<void> {
   if (APRES && !ditsArrivee.has(ARRIVEE.texte)) { ditsArrivee.add(ARRIVEE.texte); await dire(n, ARRIVEE.qui, ARRIVEE.texte) }
   if (COURRIER || APRES) return
-  // Un petit indice de lettre cachée (en arrivant seulement), puis le but suivant, s'il est nouveau ici.
+  // Un petit indice de lettre cachée (en arrivant ; `geste` : aussi après un geste), puis le but suivant, s'il est nouveau ici.
   let seul = false
-  if (!revenir) for (const a of ARRIVEES_PROLOGUE) {
-    if (a.lieu !== etat.lieu || ditsArrivee.has(a.dit.cle) || !evalCondition(H, etat, seance.ctx, a.si)) continue
+  for (const a of ARRIVEES_PROLOGUE) {
+    if ((revenir && !a.geste) || a.lieu !== etat.lieu || ditsArrivee.has(a.dit.cle) || !evalCondition(H, etat, seance.ctx, a.si)) continue
     ditsArrivee.add(a.dit.cle)
     seul ||= !!a.seul
+    if (revenir) await revenirEnVue(n)
     voix.libre(dire(n, a.dit.qui, a.dit.texte, true))     // l'enfant a la main tout de suite
   }
   const b = butIci()
-  if (!b || seul) return
   // Déjà dit : on laisse l'enfant montrer qu'il sait où aller (la relance attend).
-  if (!butDit.aDire(etapeDuBut(b), revenir)) return
+  if (!b || !butDit.aDire(etapeDuBut(b), revenir) || seul) return
   // Après un geste : Plume revient au milieu de l'image pour le dire (à la poste, le plan montre déjà tout).
   if (revenir && etat.lieu !== 'village.poste') await revenirEnVue(n)
   voix.libre(direBut(n, b))
