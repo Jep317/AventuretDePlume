@@ -63,7 +63,7 @@ atelier/personnages/   une description par personnage (barnabe, plume, margot, o
                        rongeur.py est une base commune appelée par mila.py, milo.py, lucie.py, lucien.py, augustin.py,
                        leo.py, lola.py, lili.py, lino.py, lulu.py, noisette.py, moka.py (écureuils), berenice.py (taupe),
                        anatole.py (marmotte), gisele.py, chevrette.py (chèvres : la base sert aussi hors rongeurs),
-                       pepin.py (hérisson) ;
+                       pepin.py (hérisson), ane.py, cheval.py, chien.py (les visiteurs du port) ;
                        mascotte.py est le gabarit des mascottes du vestiaire, par pistache.py, boulon.py, gribouille.py,
                        roussette.py, rubis.py, caramel.py, paillette.py ;
                        castor.py, par firmin.py, brindille.py, copeau.py ; perle.py est partie d'ondine.py)
@@ -784,6 +784,15 @@ le plan est réglé pour la main droite ; d'où la flûte à gauche. En boule, l
 le personnage regarde vers -z) sinon il s'assoit sur ses mollets. *Limites* : la flûte arrive au coin de la
 bouche, pas au milieu ; l'autre main ne la tient pas ; le « file » n'est qu'un élan (le déplacement est au tableau) ;
 look à valider.
+
+**Personnages de passage : l'âne, le cheval et le chien (23 décembre, lot « animaux » du courrier)**. `ane.py`,
+`cheval.py`, `chien.py` sur la base `rongeur.py` (espèces `ane`, `cheval`, `chien`). Essais 29/29 chacun ;
+`scene/pomme-{ane,cheval,chien}.json` propres. *Généralisé* : dans la base, le museau long à deux naseaux, le sabot d'une
+pièce, la crinière en touffes (morceau `criniere`), l'oreille tombante, la tache sur l'œil, la couleur du tour de l'œil
+(`TOUR`) ; l'espèce décide, sans nom de personnage. *Propre à eux* : couleurs et habits ; le chien a `ventre` 0,86, `main` 0,82,
+`pencher_ecart` 0,22, `timide_pli` 0,8, `timide_ecart` 0,27, et pas de geste `hourra` (les bras entraient dans la tête).
+*Ce qui a coûté* : les quatre mouvements du chien, plus petit que la base. *Limites* : les autres habitants de la base ne sont pas
+refabriqués ; cris jamais écoutés ; looks à valider.
 
 **Personnage 26, Pistache le petit dragon, et le gabarit des mascottes (22 décembre)**. Les mascottes du vestiaire
 vivent l'aventure à la place de Plume (une aventure par mascotte, choix de Jérémie). `mascotte.py` est leur gabarit
@@ -4100,7 +4109,7 @@ change se refait donc deux fois : `fabriquer.py personnage <nom>`, puis `<nom>_j
   se touchent pareil (rien ne désigne le bon) ; la boîte de quelqu'un vaut sa main ; un refus ne coûte rien.
 - **De près sans se perdre.** Avec une lettre qui reste en main, la vue rapprochée de la rue ne doit pas s'imposer : on n'y voit
   plus le chemin de la place. Plan large d'abord, flèches pour s'approcher, « Voir toute la rue » pour en sortir.
-- **Reste** : Perle et Margot (d8-2, d9-2 : pas posées dans ces lieux), les petits mots du ponton (d4-1, d7-1, d7p-3, m-7-1), l'âne (d1-3), le cheval et le chien (d6-1) : pas de modèle ; les colis.
+- **Reste** : Perle et Margot (d8-2, d9-2 : pas posées dans ces lieux), les petits mots du ponton (d4-1, d7-1, d7p-3, m-7-1), les colis.
 - **Un petit mot (lot 2a : d2-1, d3-1, d7-3, d8-3)** est pour Plume : il dit où aller et ce qui s'y touche. En main, TOUT ce qui
   se touche dans le village répond (`leurres` : les choses et les gens), sinon la seule chose qui s'éclaire serait la réponse.
   Ce qu'il fait apparaître et son petit résultat : `src/petits-mots.ts` (les modèles du décor, clonés ; un objet déplacé, le
@@ -4120,6 +4129,11 @@ change se refait donc deux fois : `fabriquer.py personnage <nom>`, puis `<nom>_j
   m-456-1, m-8910-1, m-3610-1. Leçons : une chose à toucher ne va ni derrière une boîte aux lettres ni sous le bouton de l'heure
   (Milo, reculé) ; une petite chose derrière Plume se joue de côté et de près (le téléphone) ; `allerVers` trouve aussi les
   invités (avant, Plume n'allait pas jusqu'à Rosalie le soir sur la place).
+- **Les visiteurs du port (lot « animaux », 23/12 : d1-3 le mardi, d6-1)** : l'âne et son sac, le cheval et le chien
+  (`VISITEURS`, `faireVenir`, tournee.ts). Leur modèle n'est lu que si leur mot est en main ; sans lui, le quai ne change pas.
+  Toucher le chien vaut le cheval (le mot les nomme tous les deux). Leçons : un visiteur ne se met pas devant une autre chose
+  à toucher (le chien prenait le doigt des caisses) ; un sac posé à plat ne se voit pas au téléphone, il est refait debout et
+  ouvert (`faireSac`, petits-mots.ts). 32 courriers sur 38 se jouent. Cris synthétisés (`hihan`, `hennit`, `ouaf`, farces.ts).
 - **Essayer un seul mot** : `jouer.html#courrier&mots=d2-3,d3-3` (rien n'en est relu ni gardé).
 - Robot : `node outils/jouer-courrier.cjs [--etoiles] [--demain] [--matin]` (sur le lien construit). Répliques : courrier/jeu.textes.ts.
 

@@ -58,6 +58,8 @@ export const FAIT: Record<string, Replique> = {
   'm-456-1': dit('barnabe', 'Bois doucement, elle est bien froide. Hmpf… À ta santé !', 'tendresse'),
   'm-8910-1': dit('hector', 'Voyons, voyons… Trois beaux poissons ! Ils sont pour toi.', 'joie', 2),
   'm-3610-1': dit('rosalie', 'Bonne année, mon petit chou ! Tous en chœur !', 'joie', 3),
+  'd1-3': dit('plume', 'Bonjour, l’âne ! Oh, des pommes et des carottes pour tout le village !', 'joie', 2),
+  'd6-1': dit('plume', 'Ils galopent déjà partout ! Bienvenue à Mirabou, vous deux !', 'enthousiasme', 2),
 }
 /** La bonne personne, mais pas au moment que dit le mot : elle renvoie au mot, sans dire l'heure (c'est à lire). */
 export const TROP_TOT: Record<string, Replique> = {

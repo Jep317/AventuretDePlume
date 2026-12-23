@@ -11,10 +11,12 @@
 // Lot 2c : d1-1 le repas du mardi soir, servi sur la margelle ;  m-123-1 Barnabé remplit la sacoche ;
 //   d9-1  une branche devant chez Lucien, qui s'envole ;  d9-3 un gros colis, porté à deux ;  d10-1 un téléphone sur les caisses ;
 //   m-456-1 un verre d'eau ;  m-8910-1 les poissons d'Hector ;  m-3610-1 la guirlande et la chanson ;  d10-3 la ronde (tournee.ts).
+// Les animaux du port (tournee.ts, VISITEURS) : d1-3 l'âne et son sac, d'où sortent pommes et carottes ;  d6-1 le cheval et le
+//   chien galopent sur le quai (tournee.ts, `galop`).
 //   d7-3  le sac de la poste : ses lettres s'envolent une à une vers le casier.
 // Une chose n'est là que si son mot est dans la sacoche (ou fait aujourd'hui) ; rien ne brille, rien ne la désigne.
 // Les modèles sont ceux du décor (clonés) ; la dent et les enveloppes, quelques formes simples.
-import { BoxGeometry, CanvasTexture, CatmullRomCurve3, CylinderGeometry, Group, Mesh, MeshStandardMaterial, Raycaster, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
+import { DoubleSide, SplineCurve, BoxGeometry, CanvasTexture, CatmullRomCurve3, ConeGeometry, CylinderGeometry, Group, Mesh, MeshStandardMaterial, Raycaster, SphereGeometry, LatheGeometry, Vector2, Sprite, SpriteMaterial, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
 import { jouerSon, type Son } from './farces'
 import type { ObjetLieu } from './navigation'
 
@@ -26,13 +28,14 @@ const EAU = new Vector3(0.28, 0.2, 0.4)              // où flotte le ballon (re
 const SEC = new Vector3(1.75, 0, 0.75)               // où il s'arrête (repère de la place)
 const PAR_TERRE = new Vector3(1.45, 0.01, 0.1)       // la dent (repère de la place)
 const VOILIER = 'courrier.d3-3', GATEAU = 'courrier.d5-1', CADEAU = 'courrier.d7p-1', LUNETTES = 'courrier.d8-1', HISTOIRE = 'courrier.d4-3', TARTE = 'courrier.d6-3'
-const FESTIN = 'courrier.d1-1', REMPLIR = 'courrier.m-123-1', BRANCHE = 'courrier.d9-1', COLIS = 'courrier.d9-3', TELEPHONE = 'courrier.d10-1', VERRE = 'courrier.m-456-1', POISSONS = 'courrier.m-8910-1', ANNEE = 'courrier.m-3610-1'
+const FESTIN = 'courrier.d1-1', REMPLIR = 'courrier.m-123-1', BRANCHE = 'courrier.d9-1', COLIS = 'courrier.d9-3', TELEPHONE = 'courrier.d10-1', VERRE = 'courrier.m-456-1', POISSONS = 'courrier.m-8910-1', ANNEE = 'courrier.m-3610-1', ANE = 'courrier.d1-3'
 /** Les modèles de l'atelier à charger (tournee.ts, `chargerObjets`) : la tarte, le voilier, puis les gâteaux. */
-export const GATEAUX = ['gourmandise_tarte', 'quai_voilier', 'gourmandise_chou', 'gourmandise_brioche', 'gourmandise_sable', 'tempete_branche', 'colis', 'quai_poisson']
+export const GATEAUX = ['gourmandise_tarte', 'quai_voilier', 'gourmandise_chou', 'gourmandise_brioche', 'gourmandise_sable', 'tempete_branche', 'colis', 'quai_poisson', 'pomme']
 const MARGELLE = { r: 0.69, y: 0.4 }                  // le bord de la fontaine (son repère)
 const DEVANT_LUCIEN = new Vector3(-5.0, 0.12, -0.95)  // la branche (repère de la rue)
 const COLIS_ICI = new Vector3(0.95, 0, 0.55), COLIS_RANGE = new Vector3(0.98, 0, -0.39)   // le gros colis (repère de la poste)
 const SUR_LES_CAISSES = new Vector3(1.03, 0.28, -0.485)   // le téléphone (repère du quai)
+const SAC_DE_L_ANE = new Vector3(-1.32, 0, 0.02)       // contre lui (repère du quai ; lui : tournee.ts, VISITEURS)
 const AU_LARGE = new Vector3(2.6, 0, -6.5), A_QUAI = new Vector3(2.9, 0, -2.9)      // le voilier (repère du quai)
 const DEVANT_LA_PORTE = new Vector3(2.35, 0, -1.6)  // le cadeau (repère de la rue)
 const AU_BOUT = new Vector3(-4.12, 0.02, 0.72)        // les lunettes (repère du quai)
@@ -61,6 +64,7 @@ export class PetitsMots {
   private colis: Object3D | null = null
   private telephone: { g: Group; combine: Group } | null = null
   private guirlande: Group | null = null
+  private sacDeLAne: Object3D | null = null
   constructor(private muet: boolean) {}
   private son(s: Son): void { if (!this.muet) jouerSon(s) }
 
@@ -121,6 +125,8 @@ export class PetitsMots {
     if (this.colis) { this.colis.visible = enMain.has(COLIS) || faits.has(COLIS); this.colis.position.copy(faits.has(COLIS) ? COLIS_RANGE : COLIS_ICI); this.colis.rotation.set(0, -0.3, 0); this.colis.scale.setScalar(1.7) }
     if (quai && !this.telephone && enMain.has(TELEPHONE)) quai.groupe.add((this.telephone = faireTelephone()).g)
     if (this.telephone) this.telephone.g.visible = (enMain.has(TELEPHONE) && !soir) || faits.has(TELEPHONE)
+    if (quai && !this.sacDeLAne && enMain.has(ANE)) quai.groupe.add((this.sacDeLAne = faireSac()))
+    if (this.sacDeLAne) { this.sacDeLAne.visible = (enMain.has(ANE) && jour === 'mardi') || faits.has(ANE); this.sacDeLAne.position.copy(SAC_DE_L_ANE); this.sacDeLAne.rotation.set(0, 0.4, 0) }
     if (place && !this.guirlande && enMain.has(ANNEE)) place.groupe.add((this.guirlande = faireGuirlande()))
     if (this.guirlande) this.guirlande.visible = soir && (enMain.has(ANNEE) || faits.has(ANNEE))
     const moineau = rue?.objet('moineau.0')?.racine
@@ -250,6 +256,11 @@ export class PetitsMots {
         combine.position.lerpVectors(de, but, k).y += t < 1.2 ? 0.012 * Math.abs(Math.sin(t * 40)) : 0.15 * Math.sin(Math.PI * k)
         combine.rotation.z = 1.2 * k
       }).then(() => { combine.position.copy(de); combine.rotation.z = 0 })
+    }
+    if (cle === ANE && this.sacDeLAne && this.neuf) {
+      const sac = this.sacDeLAne, haut = () => sac.getWorldPosition(new Vector3()).add(new Vector3(0, 0.45, 0))
+      this.son('hihan')
+      return this.passer(d, haut, plume, Array.from({ length: 8 }, (_, i) => (i % 2 ? faireCarotte() : this.neuf!('pomme'))), 1.5, 3.2, (t) => { sac.rotation.z = 0.05 * Math.sin(t * 16) * Math.max(0, 1 - t / 2.4) }).then(() => { sac.rotation.z = 0 })
     }
     if (cle === VERRE && lui) return this.passer(d, lui, plume, [faireVerre()], 1.5, 2)
     if (cle === POISSONS && lui && this.neuf) return this.passer(d, lui, plume, [0, 1, 2].map(() => this.neuf!('quai_poisson')), 2.2, 2.4)
@@ -403,6 +414,31 @@ function faireDent(): Group {
   }
   corps.rotation.z = 0.25
   g.add(corps)
+  return g
+}
+
+/** Un gros sac de jute, debout, ouvert, une corde au col ; une pomme et deux carottes en dépassent. */
+function faireSac(): Group {
+  const g = new Group(), jute = new MeshStandardMaterial({ color: '#C9A56B', roughness: 0.95, side: DoubleSide }), corde = new MeshStandardMaterial({ color: '#7A5630', roughness: 0.9 })
+  g.name = 'sac-de-l-ane'
+  const profil = [[0, 0], [0.13, 0], [0.175, 0.04], [0.19, 0.14], [0.175, 0.25], [0.125, 0.33], [0.12, 0.35], [0.155, 0.42]].map(([x, y]) => new Vector2(x, y))
+  const toile = new Mesh(new LatheGeometry(new SplineCurve(profil).getPoints(28), 28), jute), lien = new Mesh(new TorusGeometry(0.123, 0.012, 8, 28), corde)
+  lien.rotation.x = Math.PI / 2
+  lien.position.y = 0.342
+  const pomme = new Mesh(new SphereGeometry(0.06, 18, 14), new MeshStandardMaterial({ color: '#D8392F', roughness: 0.4 }))
+  pomme.position.set(0.04, 0.4, 0.05)
+  g.add(toile, lien, pomme)
+  for (const [x, z, a] of [[-0.05, 0.03, 0.3], [-0.01, -0.06, -0.15]]) { const c = faireCarotte(); c.scale.setScalar(1.3); c.position.set(x, 0.4, z); c.rotation.z = a; g.add(c) }
+  for (const o of [toile, lien, pomme]) o.castShadow = o.receiveShadow = true
+  return g
+}
+/** Une carotte et ses fanes. */
+function faireCarotte(): Group {
+  const g = new Group(), racine = new Mesh(new ConeGeometry(0.03, 0.17, 14), new MeshStandardMaterial({ color: '#EE8A2F', roughness: 0.7 })), vert = new MeshStandardMaterial({ color: '#5E9A3C', roughness: 0.8 })
+  racine.rotation.x = Math.PI
+  racine.castShadow = true
+  g.add(racine)
+  for (const a of [-0.45, 0, 0.45]) { const f = new Mesh(new ConeGeometry(0.009, 0.08, 6), vert); f.position.set(0.03 * a, 0.115, 0); f.rotation.z = -a; g.add(f) }
   return g
 }
 

@@ -1,0 +1,98 @@
+{
+ "nom": "Le chien prend la pomme sur la table basse, la regarde, la repose",
+ "images": 696,
+ "points": 21055,
+ "traversees": 0,
+ "endroits": [],
+ "pliures": [
+  {
+   "quoi": "pliure (upperArmR) × foreArmR.avantbrasR",
+   "max": 0.026431890524798878,
+   "duree": 1.6166666666666667,
+   "quand": 9.883333333333333
+  },
+  {
+   "quoi": "pliure (foreArmR) × upperArmR.brasR",
+   "max": 0.01744601528391847,
+   "duree": 1.0666666666666667,
+   "quand": 9.883333333333333
+  },
+  {
+   "quoi": "pliure (foreArmR) × handR.paumeR",
+   "max": 0.01510967637302309,
+   "duree": 5.716666666666667,
+   "quand": 9.483333333333333
+  },
+  {
+   "quoi": "pliure (chest) × head.tete",
+   "max": 0.014511461082697744,
+   "duree": 9.1,
+   "quand": 6.033333333333333
+  },
+  {
+   "quoi": "pliure (handR) × foreArmR.avantbrasR",
+   "max": 0.012024759017703869,
+   "duree": 5.266666666666667,
+   "quand": 9.016666666666667
+  },
+  {
+   "quoi": "pliure (head) × chest.buste",
+   "max": 0.005062729895473625,
+   "duree": 4.6000000000000005,
+   "quand": 6.05
+  }
+ ],
+ "prise": 0.00000123518583384639,
+ "glisse": 2.920426936271118e-7,
+ "horsPortee": 0,
+ "poignet": 1.1428725218268723,
+ "choix": {
+  "plan": {
+   "elev": 0.87,
+   "azim": 1,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0.03,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "penche": 0.2,
+  "fermeture": {
+   "doigts": [
+    0.8200000000000005,
+    0.6700000000000004,
+    0.8200000000000005
+   ],
+   "pouce": 1.0000000000000007
+  },
+  "ecartPaume": 0.05004,
+  "portee": 0.9246077591675034
+ },
+ "recherche": {
+  "plan": {
+   "elev": 0.87,
+   "azim": 1,
+   "vrille": 0,
+   "pole": 0,
+   "penchePlus": 0,
+   "avance": 0.03,
+   "tete": 0.6,
+   "montre": 0
+  },
+  "trouve": true,
+  "essayes": 3,
+  "tours": 0,
+  "secondes": 9.5,
+  "reste": []
+ },
+ "volumes": {
+  "figes": 0,
+  "endroitsFiges": 0,
+  "stricts": 0,
+  "endroitsStricts": 0
+ },
+ "saut": 0.012885247347183213,
+ "secondes": 17.5,
+ "propre": true
+}

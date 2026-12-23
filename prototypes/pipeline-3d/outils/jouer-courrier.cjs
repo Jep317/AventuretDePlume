@@ -17,7 +17,7 @@ const captures = val('--captures', '/tmp/courrier')
 const [width, height] = val('--taille', '915x412').split('x').map(Number)
 const ETOILES = args.includes('--etoiles'), DEMAIN = args.includes('--demain'), MATIN = args.includes('--matin')
 const CHOISIS = val('--mots', MATIN ? 'd3-3' : '')          // ces courriers-là seulement (pour partager `--etoiles`, long, en morceaux)
-const TOTAL = CHOISIS ? CHOISIS.split(',').length : ETOILES ? 30 : 9
+const TOTAL = CHOISIS ? CHOISIS.split(',').length : ETOILES ? 32 : 10
 fs.mkdirSync(captures, { recursive: true })
 const POUR = { 'd1-2': 'barnabe', 'd2-2': 'capitaine', 'd3-2': 'milo', 'd4-2': 'hector', 'd5-2': 'mila', 'd6-2': 'barnabe', 'd7-2': 'capitaine', 'd7p-2': 'milo', 'd10-2': 'capitaine' }
 const LIEU = { barnabe: 'village.poste', capitaine: 'port.bout-du-quai', milo: 'village.rue-de-mirabou', hector: 'village.rue-de-mirabou', mila: 'village.rue-de-mirabou' }
@@ -25,11 +25,12 @@ const LIEU = { barnabe: 'village.poste', capitaine: 'port.bout-du-quai', milo: '
 const MOTS = { 'd2-1': ['village.rue-de-mirabou', 'moineaux', 'tilleul'], 'd3-1': ['village.place', 'fontaine', 'banc'], 'd7-3': ['village.poste', 'sac-de-lettres', 'barnabe'], 'd8-3': ['village.place', 'dent', 'panneau-d-affichage'],
   'd3-3': ['port.quai', 'voilier', 'caisses'], 'd5-1': ['village.boulangerie', 'rosalie', 'fenetre'], 'd7p-1': ['village.rue-de-mirabou', 'cadeau', 'tilleul'], 'd8-1': ['port.bout-du-quai', 'lunettes', 'capitaine'],
   'd2-3': ['village.rue-de-mirabou', 'lucien', 'hector'], 'd4-3': ['port.bout-du-quai', 'capitaine', 'filet-de-peche'], 'd5-3': ['village.place', 'milo', 'banc'], 'd6-3': ['village.place', 'rosalie', 'milo'],
+  'd1-3': ['port.quai', 'ane', 'caisses'], 'd6-1': ['port.quai', 'cheval', 'caisses'],
   'd9-1': ['village.rue-de-mirabou', 'branche', 'tilleul'], 'd9-3': ['village.poste', 'gros-colis', 'sac-de-lettres'], 'd10-1': ['port.quai', 'telephone', null], 'd10-3': ['village.place', 'rosalie', 'banc'],
   'm-456-1': ['village.poste', 'barnabe', 'sac-de-lettres'], 'm-8910-1': ['village.rue-de-mirabou', 'hector', 'tilleul'], 'm-3610-1': ['village.place', 'rosalie', 'banc'], 'd1-1': ['village.place', 'fontaine', 'banc'], 'm-123-1': ['village.poste', 'barnabe', null] }
 const SOIR = ['d2-3', 'd4-3', 'd5-3', 'd6-3', 'd9-1', 'd9-3', 'd10-3', 'm-456-1', 'm-8910-1', 'm-3610-1', 'd1-1']
 /** Ceux d'un jour : reçus le lundi, faits le mardi (en dernier : avec le nouveau courrier de ce matin-là). */
-const MARDI = ['m-123-1', 'd1-1']
+const MARDI = ['m-123-1', 'd1-1', 'd1-3']
 /** L'ordre de l'enfant : les lettres, les petits mots du jour, puis ceux du soir. */
 const rang = (id, semaine = '') => (MARDI.includes(id) && !semaine.startsWith('mardi') ? 3 : id === 'm-123-1' ? -1 : SOIR.includes(id) ? 2 : MOTS[id] ? 1 : 0)
 // (`#mots=` : une partie d'essai avec ce courrier-là seulement ; elle n'est pas gardée.)
@@ -122,8 +123,9 @@ const route = (de, a) => {
     if (MARDI.includes(id) && !(await etat()).semaine?.startsWith('mardi')) {
       // La veille : au bon endroit, matin et soir, rien ne se passe ; puis on attend le lendemain.
       verif((await etat()).semaine?.startsWith('lundi'), `reçu un autre jour que lundi : ${(await etat()).semaine}`)
-      await toucher(`jouer:suivre.${id}`)
-      await attendre((x) => x.bulle, 'pas le bon jour, dit')
+      // (L'âne, lui, n'est pas encore au port la veille : rien à toucher.)
+      if (id === 'd1-3') verif(!(await pret()).ouverts.includes(`jouer:suivre.${id}`), 'l’âne est déjà là le lundi')
+      else { await toucher(`jouer:suivre.${id}`); await attendre((x) => x.bulle, 'pas le bon jour, dit') }
       verif((await pret()).sacoche.includes(l), 'le mot du mardi s’est fait un lundi')
       await vue(`jour${jour}-${id}-la-veille`)
       for (const m of ['soir', 'matin']) { await f.click('#heure'); await attendre((x) => x.moment === m && x.pret && x.noir === 0, m) }
@@ -188,7 +190,8 @@ const route = (de, a) => {
     // À chaque tour, le courrier qui vient d'abord, comme l'enfant ; le lundi, un mot du mardi se garde pour le lendemain.
     for (;;) {
       await cadre()
-      let e = await attendre((x) => x.pret && x.noir === 0, 'la main à l’enfant')
+      // (Rentré à la poste par un petit mot fait là : la question « Encore du courrier ? » est déjà posée.)
+      let e = await attendre((x) => (x.pret || x.boutons.includes('fini')) && x.noir === 0, 'la main à l’enfant')
       const jour = e.jour, lettres = e.sacoche.filter((o) => o.startsWith('courrier.')).map((o) => o.slice(9)).sort((x, y) => rang(x, e.semaine) - rang(y, e.semaine))
       if (jour !== dernier) {
         dernier = jour
