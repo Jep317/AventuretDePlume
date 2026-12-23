@@ -18,6 +18,7 @@
 // La voix et les bulles sont ici (le premier toucher de l'enfant sur cette page permet la voix) ; les lieux ne parlent pas.
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont ; défaut A), #muet, #vite (temps courts, pour le robot).
 // Les répliques, étiquettes et récits viennent des fiches (PROPOSÉS, à relire) ; ce qui manque est « à écrire ».
+import './andika'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { DELAIS, relancer } from './relance'

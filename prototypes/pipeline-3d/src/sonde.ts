@@ -22,7 +22,7 @@
 // Mise en route : `#sonde` dans l'adresse, ou `window.__SONDE = true` avant le chargement (outils/sonde.cjs le fait
 // pour les robots). `window.sonde.rapport()` rend le relevé ; si la page a `window.__sondeEcrire` (le robot), le
 // relevé lui est envoyé à chaque nouveauté.
-import { Box3, Matrix4, Mesh, MeshBasicMaterial, Raycaster, SphereGeometry, Vector3, type Object3D, type Scene, type SkinnedMesh, type WebGLRenderer, type Camera } from 'three'
+import { BackSide, Box3, Matrix4, Mesh, MeshBasicMaterial, Raycaster, SphereGeometry, Vector3, type Object3D, type Scene, type SkinnedMesh, type WebGLRenderer, type Camera } from 'three'
 import { FROLEMENT, GROSSE, morceaux, opaque, profondeur, type Morceau } from './solides'
 import { Ecarts, type Proximite } from './ecart'
 export { FROLEMENT, GROSSE, morceaux, profondeur }
@@ -58,6 +58,7 @@ function relire(monde: Scene, peauxSeules = false): { peaux: { mesh: SkinnedMesh
     if ((m as SkinnedMesh).isSkinnedMesh) { peaux.push({ mesh: m as SkinnedMesh, qui: n?.genre === 'perso' ? n.nom : m.name || '?' }); return }
     if (peauxSeules || n?.genre === 'perso') return          // ce que porte un personnage (béret, moustaches) bouge avec lui
     if (!opaque(m.material)) return           // zones à toucher, lueurs, reflets
+    if ([m.material].flat().every((x) => x.side === BackSide)) return          // la voûte du ciel, vue du dedans : on y est, on ne la traverse pas
     if ((m as unknown as { isInstancedMesh?: boolean }).isInstancedMesh) return
     const mc = morceaux(m.geometry)
     if (mc.length) solides.push({ mesh: m, nom: n?.nom ?? (m.name || 'forme de la page'), genre: n?.genre ?? 'page', morceaux: mc })
@@ -138,10 +139,19 @@ export function sonder(monde: Scene, vue?: { renderer: WebGLRenderer; camera: Ca
   const dansLeChamp = (ou: Vector3) => { if (!vue) return true; ndc.copy(ou).project(vue.camera); return ndc.z > -1 && ndc.z < 1 && Math.abs(ndc.x) < 1 && Math.abs(ndc.y) < 1 }
   const id = Date.now()
   const rapport = () => ({ page: location.pathname.split('/').pop() ?? '', id, images, points, secondes: Math.round((performance.now() - debut) / 100) / 10, traversees: [...liste.values()].sort((a, b) => b.max - a.max), proximites: [...ecarts.liste.values()].sort((a, b) => b.dedans - a.dedans || (a.vide ?? 1) - (b.vide ?? 1)) })
+  // SONDE_PART=0.3 (outils/sonde.cjs) : la sonde ne prend que cette part du temps. Moins d'images relues, mais les longs
+  // robots (la nuit, « Là-haut ») gardent leur allure au lieu de dépasser leurs délais.
+  const part = (window as unknown as { __SONDE_PART?: number }).__SONDE_PART || 1
+  let reprendre = 0
   const image = () => {
     if (!vivant) return
     requestAnimationFrame(image)
-    if (++tour % pas) return
+    if (++tour % pas || performance.now() < reprendre) return
+    const t0 = performance.now()
+    relever()
+    if (part < 1) reprendre = performance.now() + (performance.now() - t0) * (1 / part - 1)
+  }
+  const relever = () => {
     const t = (performance.now() - debut) / 1000
     monde.updateMatrixWorld()
     if (ecartsSeuls && t - dernierEcart < 0.25) return

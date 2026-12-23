@@ -8,6 +8,9 @@
 // Rien ici ne connaît le moteur : la page qui l'ouvre donne les lieux, les aides, les textes, et dit oui ou non à chaque pose.
 import './plan-nuit.css'
 
+/** « Il fait tout noir ici ! » : le point d'exclamation ne passe pas seul à la ligne. */
+const coller = (t: string) => t.replace(/ ([!?])/g, '\u00a0$1')
+
 const IMAGES = import.meta.glob('../modele/portraits/*.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 /** L'image d'un portrait (modele/portraits, outils/portraits.cjs). */
 export const portrait = (nom: string): string => IMAGES[`../modele/portraits/${nom}.png`] ?? ''
@@ -57,7 +60,7 @@ export function planNuit(o: { placer(aide: string, lieu: string | null): boolean
     tenu = id
     const a = aides.find((x) => x.id === id)
     mot.classList.toggle('vide', !a)
-    mot.textContent = a?.mot ?? ''
+    mot.textContent = coller(a?.mot ?? '')
     fond.querySelectorAll<HTMLElement>('[data-aide]').forEach((b) => b.classList.toggle('tenu', b.dataset.aide === id))
     fond.classList.toggle('tient', !!a)
   }
@@ -116,7 +119,7 @@ export function planNuit(o: { placer(aide: string, lieu: string | null): boolean
         c.setAttribute('role', 'button')
         c.innerHTML = `<div class="pn-tete"><img src="${l.portrait}" alt="${l.de}" draggable="false"><b></b></div><p class="pn-appel"></p><div class="pn-poses"></div>`
         c.querySelector('b')!.textContent = l.nom
-        c.querySelector('.pn-appel')!.textContent = l.appel
+        c.querySelector('.pn-appel')!.textContent = coller(l.appel)
         c.onclick = () => { o.touche?.(); poser(l.id) }
         boiteLieux.append(c)
       }
