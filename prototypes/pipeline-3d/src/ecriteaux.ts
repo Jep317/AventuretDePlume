@@ -2,7 +2,7 @@
 // Né dans la page du village (lot H : noms des boîtes, enseignes, bras du poteau), commun depuis la tournée jouable
 // (lot J, deuxième usage). Les mots viennent des fiches : les cases de l'élément « boites-aux-lettres » (les noms des
 // habitants) et ECRITEAUX (monde.ts : enseignes et bras du poteau), en lettres d'imprimerie.
-import type { WebGLRenderer } from 'three'
+import { BoxGeometry, Mesh, MeshStandardMaterial, type WebGLRenderer } from 'three'
 import { ECRITEAUX, ELEMENTS } from '../../../src/adventure/histoire/monde'
 import { plaque, poser } from './etiquette'
 import type { Objet } from './tableau'
@@ -30,11 +30,22 @@ export function renommer(renderer: WebGLRenderer, id: string, o: Objet | undefin
   if (o) nommer(renderer, o, texte, FACADES[id][2], FACADES[id][1])
 }
 
+/** La planchette derrière le nom d'une boîte : un écriteau cloué sur sa face, qui la dépasse un peu. */
+const BOIS = new MeshStandardMaterial({ color: '#7A5A3A', roughness: 0.85 })
+function planchette(l: number, h: number, [x, y, z]: number[]): Mesh {
+  const m = new Mesh(new BoxGeometry(l + 0.016, h + 0.016, 0.014), BOIS)
+  m.position.set(x, y, z - 0.007)
+  m.castShadow = m.receiveShadow = true
+  return m
+}
+
 /** Écrit sur les meubles d'un lieu ce que les fiches disent (`meuble(id)` : le meuble de ce nom dans le lieu). */
 export function ecrire(renderer: WebGLRenderer, meuble: (id: string) => Objet | undefined): void {
-  for (const c of ELEMENTS.find((e) => e.id === 'boites-aux-lettres')?.cases ?? []) {
+  const cases = ELEMENTS.find((e) => e.id === 'boites-aux-lettres')?.cases ?? [], noms = cases.flatMap((c) => c.etiquette ?? [])
+  for (const c of cases) {
     const b = meuble(`boite.${c.id}`), e = b?.fiche.etiquettes?.find((x) => x.nom === 'nom')
-    if (b && e) b.racine.add(poser(plaque(renderer, c.etiquette ?? '', 'Andika', e.largeur, e.hauteur, '#2A1E14', '#F3E6C8'), e))
+    if (!b || !e || !c.etiquette) continue          // la sixième boîte n'a pas de nom : pas d'écriteau vide
+    b.racine.add(poser(plaque(renderer, c.etiquette, 'Andika', e.largeur, e.hauteur, '#2A1E14', '#F3E6C8', 1, undefined, noms), e), planchette(e.largeur, e.hauteur, e.centre))
   }
   for (const [id, [lieu, fond, encre]] of Object.entries(FACADES)) {
     const o = meuble(id), e = o?.fiche.etiquettes?.find((x) => x.nom === 'enseigne')

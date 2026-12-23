@@ -188,8 +188,11 @@ export function rendu(canvas: HTMLCanvasElement, sansSol = false): Rendu {
   addEventListener('keydown', (e) => { if (e.key === 'f' || e.key === 'F') compteur.hidden = !compteur.hidden })
   const debut = performance.now()
   let ecarts: number[] = [], avant = 0, depuis = 0, ombresDouces = true
+  // Sur un écran très dense (téléphone), 0,75 pixel par point rend tout flou, et l'image est déjà petite (à 1, bien
+  // moins de pixels qu'une page de PC à 0,75) : la finesse s'arrête à 1, les ombres s'allègent ensuite (Jérémie, 23/12).
+  const plancher = (): number => (devicePixelRatio >= 2 && innerWidth * innerHeight < 500_000 ? 1 : 0.75)
   const cran = (): boolean => {
-    if (finesse > 0.76) { finesse = Math.max(0.75, Math.round((finesse - 0.25) * 4) / 4); renderer.setPixelRatio(finesse); taille(); return true }
+    if (finesse > plancher() + 0.01) { finesse = Math.max(plancher(), Math.round((finesse - 0.25) * 4) / 4); renderer.setPixelRatio(finesse); taille(); return true }
     if (ombresDouces) {
       ombresDouces = false
       renderer.shadowMap.type = PCFShadowMap
