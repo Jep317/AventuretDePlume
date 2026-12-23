@@ -3544,6 +3544,14 @@ Demande de Jérémie : prendre le train d'une gare à l'autre à n'importe quel 
 - *Propre à la scène* : wagons, volets roulants, surprises, fumée, plans du voyage.
 - *Ce qui a coûté* : les cadrages. Une vue de l'intérieur du wagon par-dessus l'épaule de Plume ne montrait que son dos et le
   plafond : mieux vaut la caméra dehors, le long du train, puis la fenêtre par ses yeux (Plume hors de l'image).
+- *Redessiné le 23/12* (Jérémie : « Tu peux améliorer le design du train ») : `petit_train.py` tient la locomotive, les roues, le
+  toit bombé, les fenêtres et le bas des voitures ; `train_loco`, `train_wagon` et `petit_train` s'en servent. Les trois wagons
+  restent pareils au clou près : seul le mot les distingue, et la planche du mot n'a pas changé de taille ni de place.
+- *Ce qui bouge* (`src/train-vif.ts`, commun à la page du train, au pont, à la halte et à la gare du village) : `Roues` (rayons et
+  bielle, d'après les accroches `roue.*` et `motrice.*` ; la hauteur de l'accroche est le rayon), `Fumee` (bouffées et vapeur),
+  `TrainVivant` (l'objet petit_train d'un seul tenant : il suffit de lui donner l'image). Sans lui, les roues sont pleines.
+- *Devenu commun à l'atelier* : `doux=True` sur une forme d'un morceau assemblé la rend ronde à la lumière (chaudière, dôme),
+  ses fonds plats restant plats, sans arrondir les planches d'à côté.
 - *Limites* : de la rive est et de la montagne, Mirabou et Le Moulin ne sont que des escales (ces pages ne savent pas montrer la
   suite) ; les répliques neuves n'ont pas de voix enregistrée.
 
@@ -4458,6 +4466,16 @@ accueilli. Bien sûr on lui dit où aller précisément à l'oral. » Remplace l
 - *Qui accueille* : `AUBERGISTE` (prologue.ts), Rosalie en attendant le vrai aubergiste ; `CHEZ_L_AUBERGISTE` (tournee.ts) dit d'où il vient.
 - *Robots* : jouer-tournee (`--soir` : cette fin seule), jouer-tournee-lettres, jouer-prologue, jouer-fin-journee. Un parcours borné à N jours ne voit pas une
   fin qui fait dormir : voir `auSoir` dans robot.test.ts.
+
+## Remarquer, puis choisir d'y aller (23/12, le matin sur la place)
+
+Jérémie : la mascotte partait seule lire le journal, « on ne sait pas pourquoi il y va » ; et elle traversait le banc.
+- **Une chose à voir se remarque** : la mascotte se tourne vers elle, la caméra la montre un instant (si un arbre la cache), une
+  réplique la nomme, puis deux boutons écrits ; la chose et l'autre chemin se touchent aussi dans l'image (`remarquerLeJournal`).
+- **`contourner` ne pousse un point que de 40 cm** : il ne fait pas le tour d'un banc. Une chose derrière un gros meuble a ses
+  points de passage (`acces` du lieu), repris à l'envers en repartant (`quitter`).
+- **Qui arrive pour parler trouve la mascotte tournée vers lui**, où qu'elle ait été avant (`rejoindreMargot`).
+- Essai direct : `tournee.html#partie&matin`. Robot : `outils/jouer-matin.cjs` (`--choix journal|moulin`, `--image`, HEROS, SONDE).
 
 ## Rappeler qu'un texte se relit (23/12)
 

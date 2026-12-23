@@ -8,7 +8,7 @@
 // Ouverte par une autre page (src/prendre-train.ts, `#cadre`) : elle lui rend la gare où l'on descend. Seule : la page d'essai.
 // Dans l'adresse : #depuis=, #ouvertes=a,b, #descendre=a,b, #pont=emporte|repare|pietons|sans, #vite, #muet.
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
-import { Color, DirectionalLight, Fog, Mesh, MeshBasicMaterial, SphereGeometry, Vector3 } from 'three'
+import { Color, DirectionalLight, Fog, Mesh, Vector3 } from 'three'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import { GARES, REPLIQUES, wagonsPour, type Gare, type Wagon } from '../../../src/adventure/histoire/train'
@@ -24,6 +24,7 @@ import { octets, rendu } from './rendu'
 import { hauteur, NUS, REPLATS } from './riviere-relief'
 import { monterRiviere } from './riviere-monde'
 import { Tableau, type DefTableau, type Ressources } from './tableau'
+import { accrocheMonde, Fumee, Roues } from './train-vif'
 import { Voix } from './voix'
 import './page.css'
 import './train.css'
@@ -115,23 +116,14 @@ function atteler(w: Wagon[]): void {
     v.o.racine.add(v.mot)
   })
 }
-// La fumée : des bouffées rondes qui montent de la cheminée, plus serrées quand le train va vite.
-const bouffees = Array.from({ length: 26 }, () => {
-  const m = new Mesh(new SphereGeometry(0.16, 12, 9), new MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0, depthWrite: false }))
-  m.visible = false
-  R.monde.add(m)
-  return { m, t: 9, vx: 0 }
-})
-let prochaine = 0, dernierTchou = 0
-function fumer(fort = 1): void {
-  const b = bouffees.reduce((a, x) => (x.t > a.t ? x : a))
-  const c = M('loco').fiche.accroches!.find((a) => a.nom === 'cheminee')!.centre
-  b.m.position.set(train.x + train.sens * (PAS + 2.05) + train.sens * c[0], RAIL + c[1], VOIE_Z)
-  b.t = 0
-  b.vx = train.sens * train.vitesse * 0.35
-  b.m.userData.fort = fort
-}
-function siffler(): void { jouerSon('sifflet'); for (let k = 0; k < 4; k++) setTimeout(() => fumer(1.5), k * 90) }
+// Les roues tournent, la cheminée fume (plus serré quand le train va vite), les cylindres crachent leur vapeur.
+const roues = [...wagons.map((v) => v.o), M('loco')].map((o) => new Roues(o.racine, o.fiche.accroches))
+const fumee = new Fumee(R.monde)
+let prochaine = 0, dernierTchou = 0, avantX = train.x
+const surLaLoco = (nom: string) => accrocheMonde(M('loco').racine, M('loco').fiche.accroches, nom)
+function fumer(fort = 1): void { fumee.cheminee(surLaLoco('cheminee'), train.sens * train.vitesse * 0.35, fort) }
+function vapeur(): void { for (const [n, c] of [['purge.g', -1], ['purge.d', 1]] as const) fumee.vapeur(surLaLoco(n), c * train.sens) }
+function siffler(): void { jouerSon('sifflet'); for (let k = 0; k < 4; k++) setTimeout(() => fumer(1.4), k * 90) }
 
 let aBord: number | null = null          // le wagon où est Plume
 let parSesYeux = false                   // la fenêtre vue par ses yeux : Plume (et sa sacoche) hors de l'image
@@ -178,16 +170,10 @@ function image(t: number, dt: number): void {
     if (aBord === i) { plume.racine.position.set(p.x, p.y + SOL_WAGON - (parSesYeux ? 6 : 0), VOIE_Z + 0.06) }
   })
   for (const c of CHARGES) M(`charge.${c}`).racine.visible = montrees.has(c)
-  for (const b of bouffees) {
-    b.t += dt
-    b.m.visible = b.t < 2.6
-    if (!b.m.visible) continue
-    const u = b.t / 2.6
-    b.m.position.x += b.vx * dt * (1 - u)
-    b.m.position.y += dt * (0.75 - 0.3 * u)
-    b.m.scale.setScalar((0.7 + 2.6 * u) * (b.m.userData.fort as number))
-    ;(b.m.material as MeshBasicMaterial).opacity = 0.75 * (1 - u) ** 1.5
-  }
+  const d = train.x - avantX
+  avantX = train.x
+  if (train.visible && Math.abs(d) < 2) roues.forEach((r, i) => r.avancer(i < wagons.length ? d : d * train.sens))
+  fumee.image(dt)
   // Le soleil suit la scène (l'ombre n'est nette que près de lui), par pas entiers pour qu'elle ne tremble pas.
   const cx = Math.round(R.orbit.target.x)
   soleil.target.position.set(cx, 0, 0)
@@ -312,6 +298,7 @@ async function voyager(w: number, vers: Gare): Promise<void> {
   void L.vies.get(plume)!.jouer('joie')
   await dire(REPLIQUES.depart)
   siffler()
+  vapeur()
   await L.attendre(0.7)
   attente = 'voyage'
   const dist = Math.abs(X[vers] - X[ici]), duree = 8 + 0.31 * dist, s = train.sens
@@ -383,6 +370,7 @@ async function faireVenirLeTrain(vers: Gare): Promise<void> {
   siffler()
   await rouler(X[ici], 4.2)
   jouerSon('pschit')
+  vapeur()
 }
 async function partie(): Promise<void> {
   L.poser(place(ici))
@@ -422,7 +410,7 @@ window.train = {
   ou: (i: number) => L.ou(`wagon.${i}`),
   plumeVue: () => R.voirPlume(),
   /** Figer la page et regarder une chose : cadrer à la main, pour juger le décor. */
-  regarder: (v: number[], o: { train?: Gare; mots?: Gare; ouvert?: number; fov?: number; bord?: number; yeux?: boolean } = {}) => {
+  regarder: (v: number[], o: { train?: Gare; mots?: Gare; ouvert?: number; fov?: number; bord?: number; yeux?: boolean; fumee?: number } = {}) => {
     R.renderer.setAnimationLoop(null)
     noir = noirVise = 0
     if (o.train) { train.visible = true; train.x = X[o.train]; atteler(wagonsPour(o.mots ?? 'moulin', () => 0.5)); poserHector(o.train); L.poser(place(o.train)) }
@@ -430,7 +418,9 @@ window.train = {
     aBord = o.bord ?? null
     parSesYeux = !!o.yeux
     if (o.fov) { R.camera.fov = o.fov; R.camera.updateProjectionMatrix() }
-    cam.arreter(); R.cadrer(v); L.image(0.02); R.cadrer(v); R.renderer.render(R.monde, R.camera)
+    cam.arreter(); R.cadrer(v); L.image(0.02)
+    for (let k = 0; k < (o.fumee ?? 0); k++) { train.vitesse = 1.5; fumer(); for (let j = 0; j < 8; j++) fumee.image(0.04) }
+    R.cadrer(v); R.renderer.render(R.monde, R.camera)
   },
 }
 L.demarrer()
