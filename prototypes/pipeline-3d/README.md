@@ -3123,6 +3123,13 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
   de ses propres répliques les plus chantantes (hauteur × 1,1, mélodie × 1,3), son timbre d'origine, exag 0,95, cfg 0,3 ;
   puis pauses à 0,2 s, Praat (hauteur × 1,06, mélodie × 1,25) et `atempo` 1,05. Hauteur 288 → 335 Hz, mélodie 3,0 → 4,7
   demi-tons. Exag 1,2 mange les mots. Scripts : `aventure/voix/caramel-joyeux/` du dossier partagé.
+- *Tout un personnage trop triste* (Caramel, 23/12, 291 répliques) : mesurer la mélodie de chaque son, puis trois sorts. Très plat
+  (sous 2,75 demi-tons) : redire avec un modèle d'intonation fait de ses propres phrases les plus gaies (hauteur × 1,1, mélodie
+  × 1,3), son timbre d'origine, exag 0,95, cfg 0,3, puis Praat (hauteur × 1,06, mélodie × 1,25, débit × 1,05). Un peu terne :
+  garder la prise et la relever dans Praat seulement (hauteur jusqu'à × 1,1, mélodie jusqu'à × 1,4) : 45 s pour 186 sons. Grave
+  dans l'histoire (peur, blessure, nuit, chuchoté) : ne pas toucher. Médianes 299 Hz et 3,1 → environ 325 Hz et 3,7. Relever
+  brouille une prise déjà mal articulée : réécouter après, et redire celles-là. Réduire le modèle en int8 pour aller plus vite
+  abîme les mots. Scripts : `aventure/voix/caramel-joyeux/lot/` du dossier partagé.
 - *Prendre l'intonation d'une voix et le timbre d'une autre* : `"timbre": "<référence>"` dans `reglages.json`.
   L'intonation vient de `references/<qui>.flac`, le timbre de la référence nommée. `exag_plus`, `exag_mini`, `exag_maxi`
   et `cfg_fixe` poussent un personnage sans toucher aux émotions des répliques. Ne pas convertir un son déjà fabriqué
