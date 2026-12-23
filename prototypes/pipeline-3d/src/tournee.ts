@@ -3362,7 +3362,9 @@ async function leSoirDuCourrier(): Promise<void> {
   const place = await decorDe('village.place')
   for (const [id, chez, x, z, l] of SUR_LA_PLACE) {
     if (etat.lieu !== 'village.place' && cleDe(etat.lieu) !== chez) continue
-    inviter(id, await decorDe(chez === 'rue' ? 'village.rue-de-mirabou' : 'village.boulangerie'), place, new Vector3(x, 0, z), l)
+    // De la boulangerie, on ne la voit pas (elle est sur la place, derrière la caméra) : sinon elle remplit l'image.
+    const loin = etat.lieu === BOULANGERIE ? 4 : 0
+    inviter(id, await decorDe(chez === 'rue' ? 'village.rue-de-mirabou' : 'village.boulangerie'), place, new Vector3(x, 0, z + loin), l)
   }
 }
 /** La course de Milo (d5-3), sur le devant de la place : aller et retour côte à côte ; Plume reste à sa droite. */
