@@ -139,12 +139,12 @@ function appliquer(): void {
   if (voie === 'A') b.montrer('ouvert')
   else if (voie === 'B') b.chantier(cede ? ['en-bas'] : CHANTIER.PLACES)
   else if (voie === 'passe') b.montrer(cede ? 'cran-1' : 'avec-passe')
-  else b.montrer(cede ? 'ouvert' : 'bas-avec-passe')
+  else b.montrer('bas-avec-passe')      // il reste, même si la hutte est inondée : c'est elle que dit Firmin, pas le barrage
   b.inonder(nuit ? 1 : 0.15)
   // Voie B : le chemin de poutres est sur le barrage (22/12), tant que le barrage tient.
   M('passerelle').racine.visible = voie === 'B' && !cede
-  M('eboulis').racine.visible = cede && voie === 'A'
-  M('epaves').racine.visible = cede && voie !== 'A'
+  M('eboulis').racine.visible = cede && (voie === 'A' || voie === 'CDE')
+  M('epaves').racine.visible = cede && (voie === 'B' || voie === 'passe')
   M('laisse').racine.visible = !nuit
   for (let i = 0; i < DEBRIS; i++) M(`debris.${i}`).racine.visible = nuit
   // les pierres : au tas la nuit (ou déjà calées) ; au matin, calées si ça a tenu, emportées sinon

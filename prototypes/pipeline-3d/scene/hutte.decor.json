@@ -87,6 +87,15 @@
    ]
   },
   {
+   "id": "poutre.basse",
+   "objet": "hutte_poutre_basse",
+   "en": [
+    0,
+    -2.6
+   ],
+   "y": -0.55
+  },
+  {
    "id": "passe.basse",
    "objet": "hutte_passe_basse",
    "en": [

@@ -76,10 +76,10 @@ export function depart(h: Histoire, c: Contexte, d: Arrivee): Depart {
       return { etat: e, dernier: { aller: 'riviere.rive-est' }, depuis: 'riviere.hutte' }
     }
     case 'radeau': {
-      // Solution C (histoire.test.ts) : quatre troncs, attachés (la corde du capitaine si Plume l'a, sinon des lianes), à l'eau.
+      // Solution C (histoire.test.ts) : trois troncs, attachés (la corde du capitaine si Plume l'a, sinon des lianes), à l'eau.
       e = aller(h, c, e, 'riviere.berge-aux-saules')
       f('berge-aux-saules')
-      for (let i = 0; i < 4; i++) f('poser-un-tronc', 'pose')
+      for (let i = 0; i < 3; i++) f('poser-un-tronc', 'pose')
       if (e.sacoche.includes('corde')) f('attacher-avec-la-corde', 'serre')
       else f('attacher-avec-des-lianes', 'tresse')
       f('pousser-le-radeau', 'a-l-eau')

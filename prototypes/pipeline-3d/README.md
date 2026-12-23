@@ -1287,6 +1287,16 @@ de lire l'enveloppe ou de toucher quelqu'un (`LIS_L_ENVELOPPE`, `QUI_EST_QUI`, b
 - Pas de bouton entre le tri et la tournée (`enchaine` dans jouer.ts) : on est toujours à la poste, il n'y a rien à valider.
 - Ce que l'histoire attend passe devant un jeu annexe qui en cache un coin (`devant` : le filet et la vieille machine de Boulon).
 
+### Les maisons de pêcheurs du port (23/12)
+Jérémie, devant les trois maisons du quai du ponton : « maisons trop mal dessinées », « avec un aspect pêcheur en plus ». Elles
+venaient de `_quai.maison`, une boîte à façade peinte faite pour être vue de LOIN, posée à cinq mètres de la caméra.
+- **Une maison vue de près vient de `_village.facade`** (porte à la taille des personnages, volets et fenêtres en relief) ;
+  `_quai.maison` ne sert plus que pour le lointain. Il en reste de près autour de la boulangerie (`boulangerie_rue`).
+- *Commun* : `facade(bardage=(couleur, joint, y0))`, des planches à clins au-dessus de y0, pignons compris ; `_pecheur.py`, ce
+  qu'on accroche aux murs d'un port (filet, flotteurs, rames, bouées de casier, poissons, enseigne, girouette, hublot).
+- *Propre au port* : `port_maison_a`, `_b`, `_c`, posées par `scene/ponton.decor.json` (ponton, bateau, nuit, courrier).
+- *Largeur à prévoir* : une fenêtre à volets prend 1,15 m, une porte 1 m. Plus étroit, les volets passent sur la porte.
+
 ### Le toit des maisons (23/12)
 - Un toit fait d'une boîte tournée d'un huitième de tour est juste de face, faux de côté : son bout est un losange dont la moitié basse
   couvre le mur. Un décor se regarde aussi DE CÔTÉ avant d'être livré.
@@ -2275,7 +2285,8 @@ Page `grottes-jeu.html` (`src/grottes-jeu.ts`), branchée sur le moteur (`entree
 - **Revu le 23/12 (Jérémie : « c'est à l'enfant de lire pour connaître l'ordre »)** : lire l'ORDRE du plan est le défi. Troncs, corde (ou lianes) et radeau se touchent tous dès le début, dans une seule image, éclairés une fois tous ensemble (`Navigation.toutEclairer`) ; aucune réplique, aucune caméra ne montre la suite ; trop tôt, un écureuil renvoie au plan. Attacher : deux touchers (la corde, puis les troncs), Plume noue toute seule (`Nouer.faire`) ; le nœud au doigt était incompréhensible.
 - **Relire un papier en le TOUCHANT** (commun à la page du pont : notice, liste, plans) : `relirePapier` ; au radeau, même pendant que Plume porte (le jeu se fige, `gel`, puis reprend).
 - *Leçons* : (1) un défi de lecture se vérifie en se demandant ce qu'on saurait faire SANS lire : une caméra, un objet qui apparaît ou une consigne suffisent à donner la réponse (les attaches vides flottaient au-dessus du chantier dès le début) ; (2) le geste, lui, s'explique, mais seulement une fois la bonne chose choisie ; (3) deux répliques libres ne se mettent pas dans la même promesse : la seconde s'attendrait elle-même.
-- Répliques JC1-JC10 et le rappel du plan PROPOSÉS dans la page (`PAROLES_RADEAU`), à relire par Jérémie, puis voix à fabriquer. Un geste au doigt qui dure se teste en attendant l'état, pas une durée.
+- **Le NOMBRE aussi est à lire (Jérémie, 23/12 : « un certain nombre de troncs à mettre, inférieur au stock »)** : « Mets trois troncs », cinq au tas, quatre places au chantier. Rien ne dit que le compte est bon : l'enfant passe à la corde quand il pense avoir fini, et le moteur n'accepte que trois. Faux : on renvoie au plan sans dire trop ou pas assez. Un tronc se rend (`reprendre-un-tronc`) : toucher le radeau demande « Enlever un tronc » ou « Pousser le radeau ». *Leçon* : si le nombre de places égale la réponse, les places la donnent ; en laisser une de trop. L'attache se resserre sur les troncs présents (`Radeau.nombre`).
+- Répliques JC1-JC12 et le rappel du plan PROPOSÉS dans la page (`PAROLES_RADEAU`), à relire par Jérémie, puis voix à fabriquer. Un geste au doigt qui dure se teste en attendant l'état, pas une durée.
 ### Le moteur de la nuit de tempête (lot TM, 21/12) : ce que la page jouable (lot TJ) y trouve
 
 Fiches : `src/adventure/histoire/tempete.ts` (règle, faits, vues, éléments, moments, défi). Tests : `tempete.test.ts`.
@@ -2552,6 +2563,21 @@ hutte_bouleau dans les lieux (un commit par lieu), et décider si le lointain (`
 - Leçon : chaque tableau refabrique sa partie (le pont, la rive est, la nuit) ; ce qui passe d'un tableau à l'autre est seulement ce que `suite` dit. À enrichir quand un tableau dépendra vraiment d'un choix fait plus tôt (la sacoche, les aides).
 - Robots : `outils/jouer-prologue.cjs` va maintenant jusqu'au départ de la rive est ; `outils/jouer-suite.cjs` vérifie les enchaînements après le pont sans rejouer chaque tableau. `apercus/prologue/` pèse ~90 Mo (le pont 25 Mo, la tournée 18 Mo).
 
+
+### Le chantier à trois : le barrage et le pont montent sous les yeux de l'enfant (23/12)
+
+Jérémie : « Si on choisit la passe, elle se construit tout seul, et le pont se répare tout seul ? » Avant, un écran noir faisait le travail. Maintenant l'enfant lit le plan de Firmin (deux morceaux), puis celui d'Augustin (trois), et touche les bons morceaux dans l'ordre ; Brindille, Copeau et Augustin les posent. Le même chantier sert à la passe et au matin après la tempête.
+
+- **Où** : l'histoire et les textes dans `src/adventure/histoire/chantier.ts` ; les morceaux et leurs mouvements dans `src/chantier-a-trois.ts` ; la mise en scène dans `src/pont.ts` (`chantierATrois`). Essai direct : `pont.html#chantier` (ou `#chantier=3` pour reprendre après trois morceaux). Robots : `jouer-pont --voie CH`, `CH3` ; TS et TP y passent aussi.
+- **Ce que l'enfant doit lire** : les morceaux vont par paires qui ne diffèrent que par la taille (grosse ou petite poutre, longue ou courte corde). Aucune réplique ne nomme le morceau. Deux refus différents : « pas encore » (bon morceau, trop tôt) et « pas sur mon plan » (mauvaise taille).
+- **Reprendre au milieu** : un seul nombre dans l'état (`chantier.crans`, 0 à 5) dit ce qui est posé ; la page dessine le barrage et le pont d'après lui. Une partie quittée reprend au bon morceau.
+- **Généralisé** : une construction par étapes découpe l'objet FINI en morceaux dans l'atelier (`pont_pietons.py`, une fonction par partie), pour que le dernier morceau posé redonne exactement l'objet entier. Contrôle : le glb entier est identique avant et après le découpage.
+- **Pièges** : un nouveau mot à lire se découpe dans `histoire/mots.ts` et prend sa ligne dans le tableau de `socle.test.ts` ; `ecrire` ajoute un texte sans retirer l'ancien (enlever d'abord les objets `userData.ecrit`) ; les objets d'une autre voie (piquets, poutres de la dispute) se cachent selon l'état, pas selon la page.
+- **Lire sur le papier** : sur ordinateur, la fiche qui recopie le texte cachait la première ligne d'un plan de trois lignes. `surLePapier: true` sur l'écrit (`src/pont.ts`) ne garde que les boutons. Toujours regarder un papier à lire aux deux formats.
+- **Un objet hors de son contexte ne se reconnaît pas** (Jérémie : « C'est ça une passe ? ») : posée sèche sur l'herbe, la passe était une table. Elle attend maintenant dans la rivière, l'eau y coule : montrer un objet pendant qu'il SERT.
+- **Nommer avant de faire lire** : avant le plan, le voisin nomme chaque SORTE et dit à quoi elle sert (`SORTES`), et toute la sorte clignote (`eclairer`), les deux tailles ensemble. Jamais une taille, jamais l'ordre du plan : c'est ce qui se lit. Une erreur renvoie au texte : le bouton du plan s'allume.
+- **L'apparence choisie au pont reste partout** : trois pages redessinent la rivière (`pont.ts`, `tempete-barrage.ts` par `VOIE_BARRAGE` de `nuit.ts`, `train.ts` par `#pont=`). Changer un état du barrage ou du pont dans l'une, c'est vérifier les deux autres.
+- **Propre à la scène** : les places des morceaux dans l'eau et les deux vues (`trois`, `h-trois`).
 
 ### L'arrivée au pont revue : une raison d'y aller, deux appels, un choix annoncé (21/12)
 
@@ -3122,6 +3148,10 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
   L'intonation vient de `references/<qui>.flac`, le timbre de la référence nommée. `exag_plus`, `exag_mini`, `exag_maxi`
   et `cfg_fixe` poussent un personnage sans toucher aux émotions des répliques. Ne pas convertir un son déjà fabriqué
   (ChatterboxVC) : l'intonation reste, mais les mots deviennent moins nets.
+- Une phrase de direction trop vive (« Touche sa porte ! » criée, jugé par Jérémie le 23/12) : la refaire avec un `dit` sans
+  point d'exclamation, une exagération basse (0,35 à 0,6) et une copie de reglages.json SANS `exag_plus`, `exag_mini` ni
+  `cfg_fixe`, qui la remontent. Garder la prise dont la fin ne monte pas et n'est pas plus forte que le début, pas la plus
+  chantante.
 - *Une voix par mascotte* (22/12, choisies par Jérémie) : ses sons sont dans `apercus/prologue/voix/<mascotte>/` avec leur
   propre `index.json`, chargé seulement quand elle joue. On y met ses phrases (clé « <mascotte>|texte ») et ce que les
   autres lui disent autrement qu'à Plume (clé « <qui>|texte ») ; `src/voix.ts` cherche là d'abord, puis dans `voix/`

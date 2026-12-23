@@ -114,7 +114,9 @@ const PAGES: Record<string, { page: string; titre: string; matin: string; image:
   'village.boulangerie': { page: 'boulangerie-nuit.html', titre: 'À la boulangerie', matin: 'Le matin, à la boulangerie', image: imageBoulangerie },
   'riviere.hutte': { page: 'tempete-barrage.html', titre: 'À la rivière', matin: 'Le matin, à la rivière', image: imageBarrage },
 }
-const VOIE_BARRAGE: Record<VoieNuit, string> = { A: 'A', B: 'B', passe: 'CDE', aucune: 'passe' }
+// La rivière de la nuit est celle qu'on a laissée au pont : personne n'a rien construit (« aucune »), le barrage y est encore
+// crevé, comme en voie A ; la passe, c'est le barrage bas du chantier à trois (« CDE »).
+const VOIE_BARRAGE: Record<VoieNuit, string> = { A: 'A', B: 'B', passe: 'CDE', aucune: 'A' }
 /** Ce que la page d'un lieu doit montrer, d'après le moteur. */
 function reglage(lieu: string): Record<string, unknown> {
   const moment = passee() ? 'matin' : 'nuit'

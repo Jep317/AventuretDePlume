@@ -280,7 +280,7 @@ const PIERRE: Style = { matiere: 'pierre', ecriture: 'gravee' }
 const BOIS: Style = { matiere: 'bois', ecriture: 'gravee' }
 const texteDe = (defi: string) => (textToShow(H, etat, defi, VERSION) ?? textToShow(H, etat, defi, 'P3'))?.texte ?? ''
 const INSCRIPTION = texteDe('inscription-de-la-cloche')
-ecrire(R.renderer, M('cloche-des-grottes'), 'inscription', INSCRIPTION, PIERRE, INSCRIPTION.length <= 14 ? 1 : 4)   // « Tire 3 fois. » sur une seule ligne
+ecrire(R.renderer, M('cloche-des-grottes'), 'inscription', INSCRIPTION, PIERRE, INSCRIPTION.length <= 18 ? 1 : 4)   // « Tire vite 3 fois. » sur une seule ligne
 const PLAQUES = ix.defis.get('plaques-du-carrefour')!.versions[VERSION]!.parObjet!
 for (const nom of ['sortie', 'salle']) ecrire(R.renderer, M('carrefour'), nom, PLAQUES[nom], BOIS, 2)
 $('#j-ai-lu').onclick = () => { voix.couper(); const f = aLu; aLu = null; f?.() }

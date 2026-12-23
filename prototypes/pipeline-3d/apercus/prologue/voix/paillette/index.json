@@ -5958,10 +5958,10 @@
   "texte": "L’auberge est au fond de la place, juste à côté du théâtre. Touche sa porte !",
   "fichier": "8945bc24.mp3",
   "sim": 1.0,
-  "entendu": "L'auberge est au fond de la place, juste à côté du théâtre, touche sa porte",
-  "duree": 4.5,
-  "exag": 0.59,
-  "cfg": 0.45,
+  "entendu": "l'auberge est au fond de la place, juste à côté du théâtre, touche sa porte.",
+  "duree": 4.22,
+  "exag": 0.35,
+  "cfg": 0.5,
   "emotion": null
  },
  "4e908cb8": {
