@@ -6189,5 +6189,145 @@
   "exag": 0.71,
   "cfg": 0.45,
   "emotion": null
+ },
+ "ef0dce45": {
+  "qui": "gribouille",
+  "texte": "Qu’est-ce qu’on a trouvé, aujourd’hui ?",
+  "fichier": "ef0dce45.mp3",
+  "sim": 1.0,
+  "entendu": "Qu'est-ce qu'on a trouvé aujourd'hui ?",
+  "duree": 1.77,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "5caaee27": {
+  "qui": "gribouille",
+  "texte": "Pour la fête, il faut une lumière, un gâteau, de la musique et des invités.",
+  "fichier": "5caaee27.mp3",
+  "sim": 1.0,
+  "entendu": "Pour la fête, il faut une lumière, un gâteau, de la musique et des invités.",
+  "duree": 4.62,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "fcab03cd": {
+  "qui": "gribouille",
+  "texte": "Dans la lettre de Rosalie, il y avait sa recette : elle fera un gâteau pour la fête !",
+  "fichier": "fcab03cd.mp3",
+  "sim": 1.0,
+  "entendu": "Dans la lettre de Rosalie, il y avait sa recette, elle fera un gâteau pour la fête.",
+  "duree": 4.16,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "575341e9": {
+  "qui": "gribouille",
+  "texte": "On a porté leurs lettres aux habitants : ils viendront à la fête !",
+  "fichier": "575341e9.mp3",
+  "sim": 1.0,
+  "entendu": "On a porté leurs lettres aux habitants, ils viendront à la fête.",
+  "duree": 3.34,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "350e4a6e": {
+  "qui": "gribouille",
+  "texte": "Cette nuit, on s’est tous aidés. On aura encore plus d’invités à la fête !",
+  "fichier": "350e4a6e.mp3",
+  "sim": 1.0,
+  "entendu": "Cette nuit, on s'est tous aidés. On aura encore plus d'invités à la fête.",
+  "duree": 3.91,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "8ee6f162": {
+  "qui": "gribouille",
+  "texte": "Les miroirs d’Anatole font une lumière rose : elle éclairera la fête !",
+  "fichier": "8ee6f162.mp3",
+  "sim": 1.0,
+  "entendu": "Les miroirs d'Anatole font une lumière rose, elle éclairera la fête.",
+  "duree": 4.43,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "c54462eb": {
+  "qui": "gribouille",
+  "texte": "Avec les éclats des miroirs, on fera une guirlande de lumière pour la fête !",
+  "fichier": "c54462eb.mp3",
+  "sim": 1.0,
+  "entendu": "Avec les éclats des miroirs, on fera une guirlande de lumière pour la fête.",
+  "duree": 4.11,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "e1d88934": {
+  "qui": "gribouille",
+  "texte": "Gisèle donnera son lait pour faire le gâteau de la fête !",
+  "fichier": "e1d88934.mp3",
+  "sim": 0.91,
+  "entendu": "Giselle donnera son lait pour faire le gâteau de la fête.",
+  "duree": 3.3,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "2c298534": {
+  "qui": "gribouille",
+  "texte": "Un poème signé d’une note de musique : c’est une piste pour la fête !",
+  "fichier": "2c298534.mp3",
+  "sim": 1.0,
+  "entendu": "Un poème signé d'une note de musique, c'est une piste pour la fête.",
+  "duree": 3.62,
+  "exag": 0.69,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "0c92364f": {
+  "qui": "gribouille",
+  "texte": "Gisèle a reçu sa lettre : elle viendra à la fête !",
+  "fichier": "0c92364f.mp3",
+  "sim": 1.0,
+  "entendu": "Gisèle a reçu sa lettre. Elle viendra à la fête.",
+  "duree": 2.61,
+  "exag": 0.75,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
  }
 }
