@@ -50,6 +50,8 @@ export class Penombre {
 export class Accompagne {
   readonly lumiere: PointLight
   allumee = true
+  /** Combien de fois plus forte (1 : comme d'habitude) ; la lanterne qu'on lève éclaire plus et plus loin. */
+  gain = 1
   private force = 1
   private premier = true
   private readonly p = new Vector3()
@@ -71,6 +73,7 @@ export class Accompagne {
       this.premier = false
     }
     const v = 0.9 + 0.06 * Math.sin(t * 11.3) + 0.04 * Math.sin(t * 23.7 + 1.3)
-    this.lumiere.intensity = (this.o.force ?? 16) * this.force * v
+    this.lumiere.intensity = (this.o.force ?? 16) * this.force * v * this.gain
+    this.lumiere.distance = (this.o.portee ?? 6.5) * (1 + (this.gain - 1) * 0.35)
   }
 }
