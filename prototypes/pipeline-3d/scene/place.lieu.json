@@ -43,9 +43,8 @@
   },
   {
    "vers": "village.boulangerie",
-   "rond": [6.05, 1.64, -0.84],
-   "versLeBas": true,
-   "rondSinon": [4.4, 0, -2.4],
+   "rond": [4.4, 0, -2.4],
+   "auSol": { "de": [3.5, -2.75], "a": [5.3, -1.55], "large": 1.6 },
    "chemin": [
     [
      1.4,
