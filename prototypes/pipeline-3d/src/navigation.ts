@@ -579,14 +579,20 @@ export class Navigation {
     return t
   }
 
+  /** Montrer d'un coup TOUT ce qui se touche, de la même façon, pendant `s` secondes : on voit ce qui sert, sans que rien ne
+   *  dise par quoi commencer (Jérémie, 23/12, le radeau : « on indique tout d'un coup »). */
+  toutEclairer(s: number): void { this.tout = performance.now() + s * 1000 }
+  private tout = 0
+
   /** Ce qui est survolé s'éclaire, légèrement et sans pulser ; les ronds des chemins, eux, battent (`t` : l'horloge ;
    *  `camera` : celle de la page, sans elle pas de ronds). */
   image(t = 0, camera?: Camera): void {
     if (camera) this.reperes.image(t, camera as PerspectiveCamera, auDoigt())
+    const tout = performance.now() < this.tout ? 0.2 + 0.12 * Math.sin(performance.now() / 160) : 0
     for (const c of this.cibles) {
       const on = c === this.survolee
       for (const l of c.lueurs) l.visible = on
-      const k = on ? 0.16 : 0
+      const k = Math.max(on ? 0.16 : 0, tout)
       for (const m of c.mats) m.emissive.setRGB(k, k * 0.8, k * 0.2)
     }
   }
