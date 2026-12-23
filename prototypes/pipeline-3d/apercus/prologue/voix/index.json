@@ -15800,5 +15800,20 @@
    "force": 1,
    "nuance": "bougon, sans méchanceté"
   }
+ },
+ "c8d503ce": {
+  "qui": "barnabe",
+  "texte": "Toutes les lettres ? Toutes ? Hmpf. Même moi, j’en oubliais toujours une. Bravo, Plume.",
+  "fichier": "c8d503ce.mp3",
+  "sim": 0.95,
+  "entendu": "Toutes les lettres, toutes, mff. Même moi, j'en oubliais toujours une. Bravo Plume !",
+  "duree": 5.95,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "bourru, étonné puis tendre"
+  }
  }
 }
