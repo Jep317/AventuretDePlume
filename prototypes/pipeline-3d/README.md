@@ -4687,3 +4687,6 @@ Jérémie : « Le volet n'est pas en haut. Pas cohérent. […] Le héron doit �
 - Le long cou : l'os `head` est porté au volet après `vivre()`, un tube dessine le cou entre le buste et la tête. Propre à la scène.
 - Leçon : quand un mot à lire dit une chose (« tout en haut »), l'image et le geste doivent la montrer, et le personnage que
   le mot désigne doit être celui sans qui rien ne se fait.
+- **Sur la vraie place** (24/12) : `src/autour-place.ts` remet le décor de la place (le même fichier que la tournée) dans
+  le repère de la façade ; rien n'est recopié. L'ancienne rue peinte (`boulangerie_rue`) ne sert plus au jeu. La pluie, la nuit et les
+  éclairs viennent de `meteo.ts`, comme au port et au barrage. Le théâtre touche la boulangerie à gauche (x < -1,9) : personne là.

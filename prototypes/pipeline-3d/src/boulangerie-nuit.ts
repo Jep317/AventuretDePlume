@@ -3,17 +3,20 @@
 // l'étage, gouttière), la rue, la charrette du meunier et ses six sacs de farine, la palette sous la poulie.
 // Les états viennent du fichier de décor (scene/boulangerie-nuit.decor.json, « etats ») : chaque battant ouvert,
 // fermé, qui claque, qui pend ou tombé ; combien de sacs restent sur la charrette, secs ou mouillés ; nuit ou matin.
-// La pluie, le vent sur les arbres et la lanterne de Plume viendront de la météo commune (lot TA) : ici, le vent
-// n'est que ce qu'il fait aux volets et à la bâche, et l'eau celle du caniveau et de la gouttière (eau.ts).
+// Autour : la vraie place du village, celle de la tournée (src/autour-place.ts, 24/12). La nuit, la pluie, le vent dans les
+// arbres et les éclairs viennent de la météo commune (meteo.ts) ; le vent aux volets et à la bâche, d'ici.
 // « Monter un sac » montre la poulie : le sac va de la charrette à la palette (à la place du geste porter-poser,
 // que le lot TJ jouera avec Plume), le crochet le prend, il monte jusqu'à la fenêtre et entre.
 import './andika'
 import { BoxGeometry, CatmullRomCurve3, Color, CylinderGeometry, EdgesGeometry, Fog, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Quaternion, TorusGeometry, TubeGeometry, Vector3, type AmbientLight, type DirectionalLight, type HemisphereLight } from 'three'
+import { autourDeLaBoulangerie, solDeLaPlace } from './autour-place'
 import { Camera } from './camera'
 import { separerArbres } from './arbres'
 import { ajouter, animer, lire, placer, type Pose } from './decor'
 import { Eau } from './eau'
+import { ecrire } from './ecriteaux'
 import { lisse } from './gestes'
+import { Meteo } from './meteo'
 import { octets, rendu } from './rendu'
 import { Tableau, type DefTableau, type Objet, type Ressources } from './tableau'
 import { mainVers } from './deux-mains'
@@ -21,11 +24,11 @@ import { aideDuGeste, aLEcran, PILOTEE, piloter, surObjets } from './pilote'
 import { equipeDeNuit } from './equipe-nuit'
 import './page.css'
 
-const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/boulangerie_*.glb', '../modele/objets/ile_reliefs.glb', '../modele/objets/quai_{reverbere,banc,tonneau}.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/boulangerie_*.png', '../modele/objets/ile_reliefs.png', '../modele/objets/quai_{reverbere,banc,tonneau}.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/boulangerie_*.json', '../modele/objets/ile_reliefs.json', '../modele/objets/quai_{reverbere,banc,tonneau}.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/plume/plume.glb', '../modele/objets/boulangerie_{nuit,volet,volet_bas,charrette,bache,palette,sac,sac_mouille,flaque,debris}.glb', '../modele/objets/{place,village}_*.glb', '../modele/objets/{ile_reliefs,rue_maison_a,rue_maison_c,auberge_table,auberge_ardoise,quai_reverbere,quai_tonneau,quai_pot_fleurs}.glb', '!../modele/objets/place_{chat,moineau,papillon,abeille}*'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/plume/plume.png', '../modele/objets/boulangerie_{nuit,volet,volet_bas,charrette,bache,palette,sac,sac_mouille,flaque,debris}.png', '../modele/objets/{place,village}_*.png', '../modele/objets/{ile_reliefs,rue_maison_a,rue_maison_c,auberge_table,auberge_ardoise,quai_reverbere,quai_tonneau,quai_pot_fleurs}.png', '!../modele/objets/place_{chat,moineau,papillon,abeille}*'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/plume/plume.json', '../modele/objets/boulangerie_{nuit,volet,volet_bas,charrette,bache,palette,sac,sac_mouille,flaque,debris}.json', '../modele/objets/{place,village}_*.json', '../modele/objets/{ile_reliefs,rue_maison_a,rue_maison_c,auberge_table,auberge_ardoise,quai_reverbere,quai_tonneau,quai_pot_fleurs}.json', '!../modele/objets/place_{chat,moineau,papillon,abeille}*'], { import: 'default', eager: true }) as Record<string, unknown>
 const BRUT = (await import('../scene/boulangerie-nuit.decor.json')).default
-const DECOR = lire(BRUT)
+const DECOR = [...lire(BRUT), ...autourDeLaBoulangerie()]
 const DEF = ajouter((await import('../scene/boulangerie-nuit.json')).default as unknown as DefTableau, DECOR)
 const res: Ressources = { glb: async (c) => octets(GLB['../modele/' + c]), fiche: async (c) => FICHES['../modele/' + c] }
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
@@ -43,6 +46,9 @@ R.orbit.maxDistance = 22
 const T = await Tableau.monter(DEF, res)
 const poses = placer(T, DECOR)
 await R.habiller(T, (c) => PNG['../modele/' + c])
+ecrire(R.renderer, (id) => T.meubles.get(id === 'facade.boulangerie' ? 'boulangerie' : `place.${id}`))
+const solPlace = solDeLaPlace()
+if (solPlace) R.monde.add(solPlace)
 separerArbres(R.monde)          // aucun arbre dans un autre
 const cam = new Camera(R)
 const plume = T.persos.get('plume')!
@@ -65,7 +71,7 @@ lumieres.soleil!.position.set(-4, 7, 6)
 Object.assign(lumieres.soleil!.shadow.camera, { left: -6, right: 6, top: 5, bottom: -2, near: 1, far: 25 })
 lumieres.soleil!.shadow.camera.updateProjectionMatrix()
 // Les fenêtres allumées (derrière les volets : fermés, on ne voit qu'un filet de lumière entre les battants),
-// le réverbère, la lumière chaude qui sort de la fenêtre de la poulie (Rosalie y est).
+// la lumière chaude qui sort de la fenêtre de la poulie (Rosalie y est).
 const CHAUD = '#FFC870'
 const RDC = 2.1
 const lueurs = new Group()
@@ -74,37 +80,34 @@ for (const [x, y, z, l, h] of [[-0.85, RDC + 0.68, 0.004, 0.48, 0.6], [0.85, RDC
   m.position.set(x, y, z)
   lueurs.add(m)
 }
-const lanterne = new Mesh(new BoxGeometry(0.07, 0.1, 0.07), new MeshBasicMaterial({ color: CHAUD }))
-lanterne.position.set(-2.35, 1.36, 0.9)
-lueurs.add(lanterne)
 R.monde.add(lueurs)
-const feux = [new PointLight(CHAUD, 3.5, 6, 1.6), new PointLight(CHAUD, 2.2, 4, 1.6), new PointLight(CHAUD, 1.2, 3, 1.8)]
-feux[0].position.set(-2.35, 1.3, 1.0)
-feux[1].position.set(0.85, RDC + 0.6, 0.5)
-feux[2].position.set(-1.21, 1.1, 0.35)
+const feux = [new PointLight(CHAUD, 2.2, 4, 1.6), new PointLight(CHAUD, 1.2, 3, 1.8)]
+feux[0].position.set(0.85, RDC + 0.6, 0.5)
+feux[1].position.set(-1.21, 1.1, 0.35)
 R.monde.add(...feux)
 
+// Le jour blanc du matin sert de « temps clair » à la météo commune, qui fait la nuit, la pluie, le vent et les éclairs.
+R.monde.background = new Color('#B9C7CF')
+R.monde.fog = new Fog('#B9C7CF', 18, 70)
+lumieres.hemi!.color.set('#E8EEF2')
+lumieres.hemi!.groundColor.set('#8A8478')
+lumieres.hemi!.intensity = 1.0
+lumieres.amb!.intensity = 0.25
+lumieres.soleil!.color.set('#F2EEE6')
+lumieres.soleil!.intensity = 1.5
+lumieres.lampe!.intensity = 0.4
+const meteo = new Meteo(R, { cap: -0.6, lueur: 0.14 })
+meteo.plierDecor(poses)
 function ambiance(matin: boolean): void {
-  const ciel = matin ? '#B9C7CF' : '#1E2A44'
-  R.monde.background = new Color(ciel)
-  R.monde.fog = new Fog(matin ? ciel : '#2A3756', matin ? 18 : 16, matin ? 70 : 85)
-  lumieres.hemi!.color.set(matin ? '#E8EEF2' : '#6F83B0')
-  lumieres.hemi!.groundColor.set(matin ? '#8A8478' : '#2A2730')
-  // (lot CR3 : la nuit un peu moins noire, 0,38 → 0,52 et 0,12 → 0,2)
-  const noire = !matin && etatCourant === 'claquent'                // la tempête : les lampes sont soufflées
-  lumieres.hemi!.intensity = matin ? 1.0 : noire ? 0.3 : 0.52
-  lumieres.amb!.intensity = matin ? 0.25 : noire ? 0.12 : 0.2
-  lumieres.soleil!.color.set(matin ? '#F2EEE6' : '#9FB4E0')          // la lune, voilée, ou le jour blanc du matin
-  lumieres.soleil!.intensity = matin ? 1.5 : noire ? 0.35 : 0.6
-  lumieres.lampe!.intensity = matin ? 0.4 : 0.12
   // « Il fait tout noir ici ! » : pendant la tempête, le vent a soufflé les lampes ; seule éclaire celle de l'équipe.
   const allume = !matin && etatCourant !== 'claquent'
+  meteo.regler(matin ? 'matin' : allume ? 'nuit' : 'tempete', true)
   lueurs.visible = allume
   for (const f of feux) f.visible = allume
 }
 
-// ─── L'eau : le caniveau qui déborde, la gouttière qui crache ───────────────────────────────────
-const caniveau = new Eau([new Vector3(-9, 0.012, 0.87), new Vector3(9, 0.012, 0.87)], { largeur: 0.22, vitesse: 0.9, motif: 0.5 })
+// ─── L'eau : la gouttière qui crache, et le filet d'eau de pluie qui s'en va sur les pavés de la place ──────────────
+const caniveau = new Eau([new Vector3(1.62, 0.012, 0.8), new Vector3(1.5, 0.012, 1.5), new Vector3(0.9, 0.012, 2.1), new Vector3(0.7, 0.012, 3.0), new Vector3(-0.1, 0.012, 3.7)], { largeur: 0.15, vitesse: 0.9, motif: 0.4 })
 const gouttiere = new Eau([new Vector3()], { genre: 'chute', largeur: 0.06, vitesse: 1.6, motif: 0.25 })
 const ecume = new Eau([new Vector3()], { genre: 'ecume', largeur: 0.25 })
 {
@@ -270,13 +273,13 @@ function etat(nom: string): void {
 
 // ─── Les caméras ─────────────────────────────────────────────────────────────
 const VUES: Record<string, [number[], string, number?]> = {
-  // Le volet de l'étage et ceux d'en bas, ensemble : on touche le volet en haut, puis le crochet au mur.
-  volet: [[-0.35, 1.75, 5.3, -0.5, 1.5, 0], 'Le volet de l\'étage qui claque ; dessous, Plume, Hector et le crochet', 40],
-  large: [[0.6, 1.7, 6.6, 0.3, 1.5, -0.2], 'La boulangerie dans la tempête', 50],
+  // La vraie place se voit à gauche (l'auberge, le théâtre), comme dans la tournée. « volet » : on touche le volet de
+  // l'étage, puis le crochet au mur ; la bulle, en haut à gauche, laisse la fenêtre libre.
+  volet: [[2.6, 1.75, 5.2, -0.4, 1.6, 0], 'Le volet de l\'étage qui claque ; dessous, Plume, Hector et le crochet', 42],
+  large: [[3.9, 2.1, 5.4, -0.9, 1.45, 0.4], 'La boulangerie et la place dans la tempête', 52],
   poulie: [[2.9, 1.7, 4.8, 0.6, 1.55, 0.3], 'La poulie de l\'étage et la palette où l\'on pose les sacs', 50],
   charrette: [[3.6, 1.5, 2.6, 2.6, 0.5, 0.8], 'La charrette du meunier, six sacs de farine sous la bâche', 45],
-  rue: [[4.4, 2.0, 5.6, -1.2, 1.5, -1.5], 'La rue : le caniveau qui déborde, la gouttière, le réverbère', 55],
-  equipe: [[-0.75, 1.35, 4.5, -0.75, 0.8, 0.5], 'La nuit de tempête : Plume et son équipe devant la boulangerie', 45],
+  equipe: [[1.5, 1.35, 4.3, -0.65, 0.85, 0.6], 'La nuit de tempête : Plume et son équipe devant la boulangerie', 42],
 }
 function cadrer(nom: string): void {
   const [v, , fov] = VUES[nom] ?? VUES.large
@@ -286,7 +289,7 @@ function cadrer(nom: string): void {
 }
 
 // ─── L'équipe de la veille (lot CR3) : ceux que l'enfant a posés à la boulangerie, sur le trottoir, de part et d'autre de Plume ──
-const equipe = equipeDeNuit(R, [{ en: [-0.12, 0.72], lacet: -1.0 }, { en: [-1.9, 0.8], lacet: 1.0 }, { en: [0.55, 1.0], lacet: -1.0 }, { en: [-2.85, 1.1], lacet: 1.1 }, { en: [1.3, 1.0], lacet: -1.1 }],
+const equipe = equipeDeNuit(R, [{ en: [-0.02, 0.72], lacet: -1.0 }, { en: [-1.62, 1.45], lacet: 1.9 }, { en: [0.55, 1.0], lacet: -1.0 }, { en: [-1.0, 2.0], lacet: 2.4 }, { en: [1.2, 1.35], lacet: -1.3 }],
   { lampe: [-0.7, 1.9, 1.9], force: 3, portee: 7, regard: () => plume.versMonde(plume.position('head')) })
 
 // ─── Le volet de l'étage (Jérémie, 23/12) : Hector déplie son cou et le ferme, Plume accroche sa corde au mur ──────────
@@ -386,6 +389,7 @@ function poser(t: number): void {
   plume.racine.position.y = essai > 0.7 && essai < 2.1 ? 0.16 * Math.abs(Math.sin(((essai - 0.7) / 0.7) * Math.PI)) : 0
   plume.racine.updateMatrixWorld(true)
   animer(poses as Pose[], t)
+  meteo.avancer(t)
   volets(t, vent)
   leVolet(t, dt)
   const b = pose('bache').o
@@ -411,7 +415,7 @@ $('#mesures').innerHTML = `
   <p><b>La boulangerie, la nuit de la tempête</b> (décor du lot TB)</p>
   <table><tr><th>Objet</th><th>Triangles</th><th>Poids</th><th>Fabrication</th></tr>
   ${lignes.map(([fi, o]) => `<tr><td>${fi.nom}</td><td>${fi.mesures.triangles}</td><td>${Math.round(o / 1024)} ko</td><td>${fi.controle.erreurs.length ? 'à reprendre' : 'propre'}</td></tr>`).join('')}</table>
-  <p>La pluie, le vent dans les arbres et la lanterne viendront de la météo commune (lot TA).</p>`
+  <p>Le temps (nuit, tempête, matin) : la météo commune (meteo.ts).</p>`
 
 etat(params.get('etat') ?? 'nuit')
 cadrer(params.get('vue') ?? 'large')
@@ -486,6 +490,8 @@ if (PILOTEE) {
       equipe.regler(e.moment === 'nuit')
       // Hector d'abord : sa place est sous le volet.
       if (e.moment === 'nuit') await equipe.montrer([...((e.aides as string[] | undefined) ?? [])].sort((a, b) => Number(b === 'hector') - Number(a === 'hector')))
+      // Seule, Plume a tout de même sa lumière : on doit voir le volet.
+      if (e.moment === 'nuit' && !equipe.presents.length) equipe.lampe.intensity = 2.4
     },
     async temps(montre) {
       // Le lieu dans la tempête, puis Plume et son équipe de près : on voit qui est venu ; puis le volet là-haut et eux dessous.
