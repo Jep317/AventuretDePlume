@@ -5741,5 +5741,20 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "63d75711": {
+  "qui": "barnabe",
+  "texte": "Toutes les lettres ? Toutes ? Hmpf. Même moi, j’en oubliais toujours une. Bravo, Paillette.",
+  "fichier": "63d75711.mp3",
+  "sim": 0.95,
+  "entendu": "Toutes les lettres, toutes, mff. Même moi, j'en oubliais toujours une. Bravo Paillette !",
+  "duree": 6.02,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "bourru, étonné puis tendre"
+  }
  }
 }

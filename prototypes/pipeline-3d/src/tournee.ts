@@ -2309,6 +2309,12 @@ async function partir(n: number, t: Touchable): Promise<void> {
 /** Les choix dits par des boutons écrits, pas dans l'image (la fin de la tournée : Jérémie, 21/12). Les options
  *  viennent du moteur ; un bouton touché vaut un toucher « option:<id> ». */
 const CHOIX_EN_BOUTONS = new Set(['tournee-finie'])
+/** La question que posent ces boutons (la dernière réplique du moment) ; null s'ils ne sont pas là. */
+function questionDuChoix(): { qui: string; texte: string } | null {
+  const w = waiting(H, etat, seance.ctx)
+  if (w?.pas.t !== 'choix' || !CHOIX_EN_BOUTONS.has(w.moment.id)) return null
+  return w.moment.pas.filter((p) => p.t === 'dit').at(-1) ?? null
+}
 function boutonsDuChoix(w: ReturnType<typeof waiting>): void {
   const el = $('#fin-tournee')
   const choix = w?.pas.t === 'choix' && CHOIX_EN_BOUTONS.has(w.moment.id) ? w.pas : null
@@ -2336,6 +2342,7 @@ function boutonsDuChoix(w: ReturnType<typeof waiting>): void {
 
 // ─── Dire, montrer ───────────────────────────────────────────────────────────
 let bullesDites = 0
+let dernierDit = ''          // la dernière réplique dite, pas sautée
 /** Une réplique : la bulle, la voix, la bouche de celui qui parle ; il fait un petit geste. */
 async function dire(n: number, qui: string, texte: string, consigne = false): Promise<void> {
   if (voix.occupee && !(await voix.place())) return encore(n)
@@ -2344,6 +2351,7 @@ async function dire(n: number, qui: string, texte: string, consigne = false): Pr
   const moi = ++bullesDites
   noter(`${nomDe(qui)} : ${texte}`)
   if (voix.saute(qui, texte, consigne)) return bulle(null)          // l'enfant est passé à la suite
+  dernierDit = texte
   const g = decor?.gens.get(qui)
   // (Sur scène, c'est la pièce qui dit les gestes.)
   if (g && !g.vie.occupe() && !theatre?.enScene && !(qui === 'lucien' && lucienDort)) void g.vie.jouer(qui === 'barnabe' || qui === 'capitaine' ? 'oui' : 'saluer', 0.7)
@@ -2911,7 +2919,7 @@ async function allerVoir(n: number, qui: string): Promise<void> {
 }
 
 /** Plus que des paroles avant que le moteur attende l'enfant ? Elles se disent pendant qu'il a la main (src/la-main.ts). */
-const laMain = () => mainApres(H, etat, seance.ctx, (t, cle) => cle === 'C6' || t.startsWith('Demain'))
+const laMain = () => mainApres(H, etat, seance.ctx, (t, cle) => cle === 'C6' || cle === 'V18c' || t.startsWith('Demain'))
 /** Le moment en cours, pas à pas, jusqu'à ce qu'il attende un geste ou un choix dans l'image (ou qu'il finisse). */
 async function derouler(n: number): Promise<void> {
   for (;;) {
@@ -2953,7 +2961,7 @@ function aJouerSeul(): Action | null {
   return listActions(H, etat, seance.ctx).find((a) => a.type === 'jouer' && SEULS.has(a.moment)) ?? null
 }
 /** Ceux de la tournée (l'arrivée, la sacoche et le tri ont leurs pages). */
-const SEULS = new Set(['fin-du-tri', 'tournee-finie', 'fin-du-prologue', DU_JOUR])
+const SEULS = new Set(['fin-du-tri', 'tournee-finie', 'tournee-complete', 'fin-du-prologue', DU_JOUR])
 const ditsArrivee = new Set<string>()
 /** Les relances (RELANCES_PROLOGUE) : le temps passé à pouvoir toucher pendant que leur condition tient, compté
  *  chacune ; la première arrivée à son temps est dite (Margot passe au-dessus pour la sienne). */
@@ -3064,6 +3072,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       noter(`le moment « ${(seul as { moment: string }).moment} » commence`)
       etat = begin(H, etat, seance.ctx, seul)
       await derouler(n)
+      if ((seul as { moment: string }).moment === 'tournee-complete') { await miloRentre(); encore(n) }     // la casquette est à Barnabé et Plume
       if (COURRIER) colisAnnonce = !lettresEnMain(etat).length
       await direEnsuite('arrivee')                             // le mot de Margot lu : par où commencer
       continue
@@ -3084,6 +3093,10 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     // La question de Barnabé attend de près : le plan large revient, pour que Milo et le mur de cartes restent à portée de doigt.
     if (etat.enCours && jeuxDeLaPoste()) void cam.aller(planLarge(), 0.9)
     if (aDire) { const quoi = aDire as 'arrivee' | 'geste'; aDire = null; await direArrivee(n, quoi === 'geste') }
+    // Les boutons ne viennent jamais sans la voix : la question avait pu être sautée avec la réplique d'avant, ou l'enfant
+    // revient d'un jeu, ou il reprend sa partie (Jérémie, 23/12 : « n'est pas dit par Barnabé »).
+    const question = questionDuChoix()
+    if (question && dernierDit !== question.texte) { voix.couper(); voix.libre(dire(n, question.qui, question.texte, true)) }
     const toucheIci = attendreToucher()
     if (COURRIER && lettresEnMain(etat).length) {
       // (Un petit mot en main : la deuxième fois, Plume rappelle qu'on peut attendre l'heure.)
@@ -3093,6 +3106,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     if ((COURRIER || APRES) && !etat.enCours) void chemins(n)
     if (APRES) relancer(toucheIci, [...DELAIS.map((apres) => ({ apres, dire: () => { const r = OU_ALLER[!annexes.aReussi(FACADES) ? 'facades' : !annexes.aReussi(SOUHAITS) ? 'souhaits' : 'promenade']; return suspendre(dire(n, r.qui, r.texte, true)) } })), { apres: DELAIS[1], dire: () => chemins(n, true) }], () => !!voix.parle)
     const attente = Promise.race([toucheIci, guetterRelance()])
+    if (question && !params.has('calme')) relancer(attente, [{ apres: DELAIS[0], dire: () => suspendre(dire(n, question.qui, question.texte, true)) }], () => !!voix.parle)
     // Pendant la tournée, l'enfant qui hésite : le but redit ; puis, sur la place, les choix qu'il a.
     const but = params.has('calme') ? null : butIci()
     if (but) {

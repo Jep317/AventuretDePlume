@@ -105,6 +105,9 @@ const DEUX_LETTRES: Effet[] = [{ donner: 'lettre.gisele' }, { donner: 'lettre.an
  *  « Faudrait quand même qu'il trouve celle du port et sous le banc ») ; l'arbre, la fenêtre et le filet sont en plus. */
 const TOURNEE_PRETE: Condition = { tous: [{ evenement: 'lettre.livree', min: 5 }, { joue: 'lettre-sous-le-banc' }, { joue: 'lettre-des-caisses' }] }
 
+/** Toutes les lettres trouvées ET remises, celles qu'on peut manquer comprises (l'arbre, la fenêtre, le filet). */
+const TOUT_REMIS: Condition = { tous: ['livrer.l1', 'livrer.l2', 'livrer.l3', 'livrer.l4', 'livrer.l5', 'remettre.l7', 'remettre.l8', 'remettre.recette'].map((m) => ({ joue: m })) }
+
 type DitPrologue = { qui: string; texte: string; consigne: true; cle: string; emotion?: Emotion }
 
 /** Comment remettre une lettre : une seule fois, là où l'on peut en remettre une. */
@@ -499,10 +502,11 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     tranche: T,
     lieu: 'village.poste',
     fois: 'repetable',
-    si: { tous: [TOURNEE_PRETE, { non: { sait: 'tournee.finie' } }] },
+    si: { tous: [TOURNEE_PRETE, { non: TOUT_REMIS }, { non: { sait: 'tournee.finie' } }] },
     pas: [
-      { t: 'dit', qui: 'barnabe', texte: 'Alors, ta tournée est finie ?', emotion: { nom: 'curiosite', force: 1, nuance: 'bourru' }, cle: 'V18c' },
+      // La question en dernier : c'est elle que l'enfant doit entendre en voyant les boutons.
       { t: 'dit', qui: 'plume', texte: 'Il en reste encore à trouver…', emotion: { nom: 'determination', force: 1 }, si: { un: ['lettre-sous-le-banc', 'lettre-du-tilleul', 'lettre-de-la-fenetre', 'lettre-des-caisses', 'lettre-du-filet'].map((m) => ({ non: { joue: m } })) }, cle: 'V18d' },
+      { t: 'dit', qui: 'barnabe', texte: 'Alors, ta tournée est finie ?', emotion: { nom: 'curiosite', force: 1, nuance: 'bourru' }, consigne: true, cle: 'V18c' },
       {
         t: 'choix',
         options: [
@@ -510,6 +514,19 @@ export const MOMENTS_PROLOGUE: Moment[] = [
           { id: 'pas-encore', bouton: 'Pas encore' },
         ],
       },
+    ],
+  },
+  {
+    // Plus rien à donner (Jérémie, 23/12 : « pas la peine de demander, mais félicite différemment ») : ni question ni
+    // boutons, la casquette suit.
+    id: 'tournee-complete',
+    tranche: T,
+    lieu: 'village.poste',
+    fois: 'une',
+    si: { tous: [TOURNEE_PRETE, TOUT_REMIS, { non: { sait: 'tournee.finie' } }] },
+    pas: [
+      { t: 'dit', qui: 'barnabe', texte: 'Toutes les lettres ? Toutes ? Hmpf. Même moi, j’en oubliais toujours une. Bravo, Plume.', emotion: { nom: 'fierte', force: 2, nuance: 'bourru, étonné puis tendre' }, cle: 'V18e' },
+      { t: 'effets', effets: [{ apprendre: 'tournee.finie' }] },
     ],
   },
   {

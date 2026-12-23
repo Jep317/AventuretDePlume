@@ -4546,3 +4546,11 @@ Ce que ce travail apprend :
 - **Contrôles** : `outils/lettre-mascottes.cjs <pages> <sortie> [--noms]` (les huit mascottes, deux lettres, part cachée) ;
   `outils/lettre-tenues.cjs` (les objets du vestiaire). Une mesure à 0 % ne vaut que si la mascotte est dans l'image : regarder.
 - **Reste** : pour les cases du bas du casier, l'avant-bras frôle le ventre (1 à 2 cm, moins d'une seconde).
+## Une question écrite se dit toujours (23/12)
+
+Jérémie : « Ta tournée est finie, n'est pas dit par Barnabé ». La question était sautée avec la réplique d'avant (un toucher
+saute celles qui suivent de près), et muette au retour d'un petit jeu ou d'une partie reprise.
+
+- *Règle* : une réplique qui pose un choix se marque `consigne` et vient EN DERNIER dans son moment. Avant de rendre la main,
+  la page regarde si elle a vraiment été dite (`dernierDit`, tournee.ts) ; sinon elle la redit.
+- *Ne pas demander ce que le jeu sait* : tout est remis, `tournee-complete` félicite et enchaîne. La question reste s'il manque une lettre.
