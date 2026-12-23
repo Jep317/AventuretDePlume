@@ -1,4 +1,4 @@
-// Le robot des fins de journée (lot CR4), sans rejouer toute l'histoire : la première (la tournée au choix du soir → la
+// Le robot des fins de journée (lot CR4), sans rejouer toute l'histoire : la première (la casquette → l'auberge sur la place → la
 // récompense → la gazette → les cris → le chemin du moulin), et la casquette dans la suite de l'histoire et au vestiaire du jeu.
 // La nuit et « Là-haut » finissent dans leurs robots (jouer-nuit.cjs --matin, jouer-montagne.cjs).
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-fin-journee.cjs [dossier des pages] [--captures dossier] [--taille 915x412]
@@ -30,8 +30,8 @@ const verifier = (ok, quoi, plus) => { if (!ok) throw new Error(`${quoi} : ${JSO
   await p.evaluate((s) => localStorage.setItem('plume.save', s), SAUVEGARDE)
   await p.goto(url('tournee.html#partie&choix&muet&vite=8&calme&sans-annexes'))
   const etat = () => p.evaluate(() => window.tournee.etat())
-  // Le tiroir de la casquette, puis le choix du soir.
-  for (const quoi of ['jouer:fin-du-prologue', 'option:dormir']) {
+  // Le tiroir de la casquette, puis la porte, et l'auberge sur la place.
+  for (const quoi of ['jouer:fin-du-prologue', 'village.place', 'jouer:a-l-auberge']) {
     await p.waitForFunction((x) => window.tournee?.etat().pret && window.tournee.etat().ouverts.includes(x), quoi, { timeout: 120000 })
     await p.waitForTimeout(600)
     const o = await p.evaluate((x) => window.tournee.ou(x), quoi)

@@ -33,7 +33,8 @@ import { ajouter as ajouterDecor, animer as animerDecor, lire as lireDecor, plac
 import { farcesOuvertes, lireFarces, monterFarces, UTILES } from './farces'
 import { ChoixDePres } from './choix-de-pres'
 import { DonnerGlisser, T as TEMPS } from './donner'
-import { plaque } from './etiquette'
+import { plaque, poser } from './etiquette'
+import { vueDePres } from './lire'
 import { octets, rendu } from './rendu'
 import { avantLaCasquette } from './vestiaire'
 import { Tiroir } from './tiroir'
@@ -90,7 +91,8 @@ const casier = T.meubles.get(DEF.geste!.dans!)!
 const lettre = T.objets.get(DEF.geste!.objet)!
 const fentes = casier.fiche.prises.filter((p) => p.genre === 'fente').map((p) => p.nom)
 // Un geste par case : le même début (tendre, prendre, regarder), une fin par case.
-const gestes = fentes.map((f) => new DonnerGlisser(T, { fente: f }))
+const premier = new DonnerGlisser(T, { fente: fentes[0] }, { toutes: fentes })
+const gestes = fentes.map((f, i) => (i ? new DonnerGlisser(T, { fente: f }, { comme: premier }) : premier))
 // La sacoche : Barnabé la tend, Plume la prend et la garde devant elle (pas de meuble à fente).
 const sacoche = T.objets.get(DEF_SACOCHE.geste!.objet)!
 const donnerSacoche = new DonnerGlisser(T, { ...DEF_SACOCHE.geste!, dans: undefined, fente: undefined })
@@ -168,9 +170,9 @@ function teinter(c: CaseVue, couleur: string): void {
 let nomSurLettre: Mesh | null = null
 function ecrireLettre(texte: string): void {
   if (nomSurLettre) lettre.racine.remove(nomSurLettre)
-  nomSurLettre = plaque(R.renderer, texte, 'Playwrite FR Trad', 0.11, 0.04, '#2B3A8C', null)
-  nomSurLettre.rotation.x = -Math.PI / 2
-  nomSurLettre.position.set(0, 0.0046, 0.022)
+  const e = lettre.fiche.etiquettes!.find((x) => x.nom === 'nom')!
+  // Un nom sur une ligne ; une adresse, ou un nom long, passe à la ligne au lieu de devenir minuscule.
+  nomSurLettre = poser(plaque(R.renderer, texte, 'Playwrite FR Trad', e.largeur, e.hauteur, '#2B3A8C', null, texte.length > 12 ? 2 : 1), e)
   lettre.racine.add(nomSurLettre)
 }
 const rangees: Object3D[] = []
@@ -281,9 +283,9 @@ const repos = {
     plume.racine.rotation.y = lacet
     plume.racine.updateMatrixWorld(true)
     const parle = !!voix.parle
-    vivre(plume, viePlume, { t: horloge, plus: accroupi > 0.001 ? [{ nom: 'accroupir', u: accroupi }] : [], regard: regard.plume(), ecoute: parle, humeur: humeur.plume, bouche: voix.bouche('plume', plume.fiche.parole?.rythme, Personnage.parole) })
+    vivre(plume, viePlume, { t: horloge, plus: accroupi > 0.001 ? [{ nom: 'accroupir', u: accroupi }] : [], regard: regard.plume(), ecoute: parle, humeur: humeur.plume, bouche: voix.bouche('plume') })
     vieBarnabe.libre = !parle
-    vivre(barnabe, vieBarnabe, { t: horloge, regard: regard.barnabe(), ecoute: parle, humeur: humeur.barnabe, bouche: voix.bouche('barnabe', barnabe.fiche.parole?.rythme, Personnage.parole) })
+    vivre(barnabe, vieBarnabe, { t: horloge, regard: regard.barnabe(), ecoute: parle, humeur: humeur.barnabe, bouche: voix.bouche('barnabe') })
     montrerVers(barnabe, 'R', milieuTas(), vieBarnabe.dose('montrerR') / MONTRER_TAS)
   },
 }
@@ -822,8 +824,8 @@ function image(dt: number): void {
   anim.g.jouer(anim.t)
   if (anim.g !== repos) {
     // Pendant un geste, le geste mène le corps ; la bouche suit la voix.
-    plume.machoire(voix.bouche('plume', plume.fiche.parole?.rythme, Personnage.parole))
-    barnabe.machoire(voix.bouche('barnabe', barnabe.fiche.parole?.rythme, Personnage.parole))
+    plume.machoire(voix.bouche('plume'))
+    barnabe.machoire(voix.bouche('barnabe'))
   }
   // Ce qui brille pulse doucement.
   const k = 0.18 + 0.16 * Math.sin(horloge * 4)
@@ -862,6 +864,8 @@ window.tri = {
     return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height }
   },
   camera: (v: number[]) => R.cadrer(v),
+  /** La lettre tenue tout de suite, avec ce nom, vue de près (outils/lettre-mascottes.cjs) : la part du nom que la main cache. */
+  lettreDePres: (texte: string) => { R.renderer.setAnimationLoop(null); plume.racine.position.copy(placePlume); plume.racine.rotation.y = lacetPlume; ecrireLettre(texte); const cache = premier.cache(); lettre.racine.visible = true; R.cadrer(vueDePres(lettre, 'nom', R.camera, 1.9)); R.renderer.render(R.monde, R.camera); return { cache } },
   vue: () => [...cam.vue(), R.camera.fov],
   vues: VUES,
   bonne: () => (attente?.pas.t === 'geste' ? expectedCase(H, attente.pas) : null),

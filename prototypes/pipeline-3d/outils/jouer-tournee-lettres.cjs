@@ -204,6 +204,21 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   verif(Math.abs(vue.x) < 0.95 && Math.abs(vue.y) < 0.95, `T3 : Plume hors de l'image après la dernière lettre (${vue.x.toFixed(2)}, ${vue.y.toFixed(2)})`)
   await capture('t3-et-maintenant')
   console.log('T3 : Plume devant les boîtes sans les traverser, une réplique, Plume dans l’image : OK')
+  // « Ta tournée est finie ? » : la question se dit, deux boutons écrits (21/12) ; « Pas encore » ramène sur la place.
+  const questionDeBarnabe = async () => {
+    await toucher('village.place')
+    await toucher('village.poste')
+    e = await toucher('jouer:remettre.l7', 't6-barnabe')
+    verif(e.enCours === 'tournee-finie' && e.fiches.includes('option:pas-encore') && e.fiches.includes('option:fini'), `T6 : pas de question (${JSON.stringify(e)})`)
+    verif(e.journal.some((x) => x.includes('Barnabé : Alors, ta tournée est finie ?')), 'T6 : la question n’est pas dite')
+    await p.waitForSelector('#fin-tournee button[data-option="pas-encore"]', { state: 'visible', timeout: 5000 })
+    await capture('t6-tournee-pas-encore')
+    await p.click('#fin-tournee button[data-option="pas-encore"]')
+    // (La demande de Barnabé se dit pendant que l'enfant a déjà la main, src/passer.ts : `pret` peut revenir aussitôt.)
+    await p.waitForFunction(() => !window.tournee.etat().pret || window.tournee.etat().enCours !== 'tournee-finie', null, { timeout: 5000 })
+    e = await pret()
+    verif(e.lieu === 'village.place' && !e.joues.includes('fin-du-prologue'), 'T6 : « pas encore » ne ramène pas sur la place')
+  }
   // T4 : la boulangerie.
   await toucher('village.place')
   await toucher('village.boulangerie')
@@ -216,6 +231,9 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   await toucher('port.quai')
   e = await toucher('jouer:lettre-des-caisses', 't5-caisses')
   verif(e.sacoche.includes('lettre.l7'), 'T5 : pas de lettre entre les caisses')
+  // La poste avant le filet : il manque une lettre, Barnabé demande (T6, plus bas) ; « Pas encore », et on repart au port.
+  await questionDeBarnabe()
+  await toucher('port.quai')
   await toucher('port.bout-du-quai')
   // La vieille machine de Boulon cache un coin du filet : le doigt posé là prend quand même la lettre (Jérémie, 23/12).
   await pret()
@@ -229,38 +247,31 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   verif(e.sacoche.includes('lettre.l8'), 'T5 : pas de lettre dans le filet')
   e = await toucher('jouer:remettre.l8', 't5-capitaine')
   verif(e.sacoche.includes('corde'), 'T5 : pas de corde')
-  // T6 : la poste ; la lettre de sa sœur à Barnabé, puis la fin du prologue (le choix du soir dans l'image).
+  // T6 : la poste ; tout est remis : Barnabé félicite, sans question ni boutons, et la casquette suit (Jérémie, 23/12).
   await toucher('port.quai')
   await toucher('village.place')
-  await toucher('village.poste')
-  e = await toucher('jouer:remettre.l7', 't6-barnabe')
-  // « Ta tournée est finie ? » : deux boutons écrits (21/12). D'abord « Pas encore » (on ressort), puis on revient et « Oui ».
-  const bouton = async (id, nom) => {
-    e = await pret()
-    verif(e.enCours === 'tournee-finie' && e.fiches.includes('option:' + id), `T6 : pas de bouton « ${id} » (${JSON.stringify(e)})`)
-    await p.waitForSelector(`#fin-tournee button[data-option="${id}"]`, { state: 'visible', timeout: 5000 })
-    await capture(nom)
-    await p.click(`#fin-tournee button[data-option="${id}"]`)
-    // (La demande de Barnabé se dit pendant que l'enfant a déjà la main, src/passer.ts : `pret` peut revenir aussitôt.)
-    await p.waitForFunction(() => !window.tournee.etat().pret || window.tournee.etat().enCours !== 'tournee-finie', null, { timeout: 5000 })
-    return pret()
-  }
-  e = await bouton('pas-encore', 't6-tournee-pas-encore')
-  verif(e.lieu === 'village.place' && !e.joues.includes('fin-du-prologue'), 'T6 : « pas encore » ne ramène pas sur la place')
-  await toucher('village.poste')
-  e = await bouton('fini', 't6-tournee-finie')
+  e = await toucher('village.poste')
+  verif(e.journal.some((x) => x.startsWith('Barnabé : Toutes les lettres ?')), 'T6 : pas de félicitations')
+  verif(e.enCours === 'fin-du-prologue' || e.ouverts.includes('jouer:fin-du-prologue'), `T6 : la suite ne vient pas (${e.enCours})`)
+  verif(e.gens.join() === 'barnabe', 'T6 : Milo est resté pour la casquette : ' + e.gens)
+  verif(await p.$eval('#fin-tournee', (x) => x.hidden), 'T6 : la question est encore là')
+  verif(e.journal.filter((x) => x.includes('ta tournée est finie ?')).length === 1, 'T6 : Barnabé a redemandé')
   // La casquette : Barnabé demande d'ouvrir le tiroir du casier.
   verif(e.ouverts.includes('jouer:fin-du-prologue'), `T6 : pas de tiroir à ouvrir (brille : ${e.ouverts})`)
   e = await toucher('jouer:fin-du-prologue', 't6-casquette')
-  verif(e.ouverts.includes('option:se-promener') && e.ouverts.includes('option:dormir'), `T6 : pas de choix du soir (brille : ${e.ouverts})`)
-  await capture('t6-choix-du-soir')
-  e = await toucher('option:se-promener', 't6-se-promener')
-  verif(e.lieu === 'village.place' && e.joues.includes('fin-du-prologue'), 'T6 : le prologue n’est pas fini')
+  verif(e.ouverts.join() === 'village.place', `T6 : le soir, on ne sort pas par la porte (brille : ${e.ouverts})`)
+  await capture('t6-heure-de-dormir')
+  e = await toucher('village.place', 't6-soir-place')
+  verif(e.ouverts.includes('jouer:a-l-auberge'), `T6 : l’auberge ne s’ouvre pas (brille : ${e.ouverts})`)
+  e = await toucher('jouer:a-l-auberge', 't6-auberge')
+  verif(e.lieu === 'village.place' && e.joues.includes('a-l-auberge') && e.jour === 2, 'T6 : le prologue n’est pas fini')
   await capture('fin')
   // Les indices oraux (21/12) : comment donner une lettre, la boulangerie, le quai, le retour à la poste, une lettre pour quelqu'un d'ici.
   const j = (await etat()).journal.join('\n')
-  for (const x of ['Je range les lettres dans ma sacoche', 'Quelque chose bouge, là-haut', 'Une lettre est tombée par ici', 'Cinq lettres remises', 'je vois des boîtes aux lettres', 'quelque chose dans l’arbre', 'sur le rebord de la fenêtre de la boulangerie', 'Quand tu as fini, va voir Barnabé', 'J’ai une lettre pour quelqu’un, ici'])
+  for (const x of ['Je range les lettres dans ma sacoche', 'quelque chose bouge avec le vent', 'Une lettre est tombée par ici', 'au bout du quai, je crois voir autre chose', 'le filet a attrapé quelque chose', 'Cinq lettres remises', 'je vois des boîtes aux lettres', 'sur le rebord de la fenêtre de la boulangerie', 'Quand tu as fini, va voir Barnabé', 'J’ai une lettre pour quelqu’un, ici'])
     verif(j.includes(x), `indice jamais dit : « ${x} »`)
+  // La lettre de l'arbre trouvée avant d'avoir tout distribué : son indice ne se dit plus (Jérémie, 23/12).
+  verif(!j.includes('quelque chose dans l’arbre'), 'l’indice de l’arbre est dit alors que sa lettre est déjà trouvée')
   const suiviLettres = await p.evaluate(() => ({ revues: [...new Set(window.__revues)], vues: window.__vues }))
   verif(suiviLettres.vues.length === 4, `lettres du décor vues avant d’être prises : ${suiviLettres.vues}`)
   verif(!suiviLettres.revues.length, `lettres ramassées encore visibles : ${suiviLettres.revues}`)

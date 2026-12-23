@@ -6,7 +6,7 @@
 //      désigne le bon (ni voix, ni lueur, ni place) ; se tromper ouvre une surprise, on relit, jamais de punition ;
 //   3. le voyage : d'abord le train vu de la berge, puis la fenêtre du wagon, puis l'arrivée ; toucher l'image le fait siffler.
 // Ouverte par une autre page (src/prendre-train.ts, `#cadre`) : elle lui rend la gare où l'on descend. Seule : la page d'essai.
-// Dans l'adresse : #depuis=, #ouvertes=a,b, #descendre=a,b, #pont=emporte|repare|pietons|sans, #vite, #muet.
+// Dans l'adresse : #depuis=, #ouvertes=a,b, #descendre=a,b, #pont=emporte|repare|pietons|au-barrage (les poutres sont chez Firmin)|sans, #vite, #muet.
 import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { Color, DirectionalLight, Fog, Mesh, Vector3 } from 'three'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
@@ -82,7 +82,7 @@ M('train').racine.visible = false
 M('casse').racine.visible = PONT !== 'repare'
 M('repare').racine.visible = PONT === 'repare'
 for (let i = 1; i <= 5; i++) M(`planche.${i}`).racine.visible = PONT === 'repare'
-for (const id of ['poutres', 'poutre.augustin', 'poutre.firmin']) if (PONT !== 'emporte' && T.meubles.has(id)) M(id).racine.visible = false
+for (const id of ['poutres', 'poutre.augustin', 'poutre.firmin']) if (PONT !== 'emporte' && !(PONT === 'pietons' && id === 'poutres') && T.meubles.has(id)) M(id).racine.visible = false   // (comme dans pont.ts, etatDuPont)
 for (const g of GARES) {
   const o = M(`panneau.${g.id}`), e = o.fiche.etiquettes!.find((x) => x.nom === 'nom')!
   o.racine.add(poser(plaque(R.renderer, g.nom, 'Andika', e.largeur, e.hauteur, '#FBF6EC', null), e))

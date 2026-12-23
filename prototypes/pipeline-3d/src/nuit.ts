@@ -26,7 +26,7 @@ import { begin, listActions, step, waiting } from '../../../src/adventure/noyau/
 import { indexOf } from '../../../src/adventure/noyau/etat'
 import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Etat } from '../../../src/adventure/noyau/types'
-import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
+import { peutSeDire } from './permis'
 import { TEMPETE } from '../../../src/adventure/histoire/tempete'
 import { planNuit, portrait, type AideDuPlan } from './plan-nuit'
 import TEXTES from '../scene/qg.textes.json'
@@ -113,7 +113,9 @@ const PAGES: Record<string, { page: string; titre: string; matin: string; image:
   'village.boulangerie': { page: 'boulangerie-nuit.html', titre: 'À la boulangerie', matin: 'Le matin, à la boulangerie', image: imageBoulangerie },
   'riviere.hutte': { page: 'tempete-barrage.html', titre: 'À la rivière', matin: 'Le matin, à la rivière', image: imageBarrage },
 }
-const VOIE_BARRAGE: Record<VoieNuit, string> = { A: 'A', B: 'B', passe: 'CDE', aucune: 'passe' }
+// La rivière de la nuit est celle qu'on a laissée au pont : personne n'a rien construit (« aucune »), le barrage y est encore
+// crevé, comme en voie A ; la passe, c'est le barrage bas du chantier à trois (« CDE »).
+const VOIE_BARRAGE: Record<VoieNuit, string> = { A: 'A', B: 'B', passe: 'CDE', aucune: 'A' }
 /** Ce que la page d'un lieu doit montrer, d'après le moteur. */
 function reglage(lieu: string): Record<string, unknown> {
   const moment = passee() ? 'matin' : 'nuit'
@@ -215,7 +217,7 @@ const REGLAGES: Record<string, { pitch: number; rate: number }> = {
   capitaine: { pitch: 0.55, rate: 0.75 }, augustin: { pitch: 0.9, rate: 1.05 }, firmin: { pitch: 0.75, rate: 1.15 }, brindille: { pitch: 1.0, rate: 1.1 },
   perle: { pitch: 1.3, rate: 1.05 }, ondine: { pitch: 1.15, rate: 1 },
 }
-const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(H, t, ens) })
+const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => peutSeDire(H, t, ens) })
 const NOMS: Record<string, string> = { plume: 'Plume', brindille: 'Brindille' }
 const nomDe = (id: string) => ix.personnages.get(id)?.nom ?? NOMS[id] ?? id
 let bulles = 0

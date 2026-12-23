@@ -435,7 +435,6 @@ export const MOMENTS_PONT: Moment[] = [
             id: 'une-passe',
             effets: [
               { mettre: 'riviere.voie', a: 'partagee' },
-              { mettre: 'barrage', a: 'avec-passe' },
               { mettre: 'voisins.reconcilies', a: true },
               { evenement: 'reconciliation.plan', public: true },
             ],
@@ -448,15 +447,7 @@ export const MOMENTS_PONT: Moment[] = [
       { t: 'dit', qui: 'firmin', texte: 'Une passe ! Génial !', emotion: { nom: 'enthousiasme', force: 3 } },
       // À relire en jeu (trois voies).
       { t: 'dit', qui: 'augustin', texte: 'Alors on partage les poutres.', emotion: { nom: 'joie', force: 1, nuance: 'apaisé' } },
-      { t: 'temps', montre: 'Brindille pose les piles, Copeau taille, Firmin et Augustin comparent leurs plans : un pont pour les piétons, et un barrage bas avec sa passe' },
-      { t: 'dit', qui: 'augustin', texte: 'Ce pont est solide parce que nous l’avons construit ensemble.', emotion: { nom: 'fierte', force: 2 }, parceQue: true },
-      { t: 'dit', qui: 'augustin', texte: 'Passe la première, Plume !', emotion: { nom: 'joie', force: 2 } },
-      {
-        t: 'effets',
-        effets: [{ mettre: 'pont.etat', a: 'repare' }, { mettre: 'pont.solidite', a: 'legere' }, { evenement: 'pont.partage', public: true }],
-      },
-      // ACCROCHES (la passe, hors de ce lot) : un petit lac sans île, pas de train ; le CHENAL en barque vers la forêt ;
-      // réconciliation tôt : les deux familles aident Plume ensuite (la nuit de tempête).
+      // La suite : le chantier à trois (chantier.ts), morceau par morceau, jusqu'à « pont-partage ».
     ],
   },
 
@@ -479,7 +470,8 @@ export const MOMENTS_PONT: Moment[] = [
     tranche: C,
     lieu: 'riviere.berge-aux-saules',
     fois: 'repetable',
-    si: { tous: [{ joue: 'berge-aux-saules' }, { fait: 'radeau.troncs', max: 3 }] },
+    // Le plan demande trois troncs ; il y a de la place pour quatre et cinq au tas : l'enfant lit le nombre et s'arrête seul.
+    si: { tous: [{ joue: 'berge-aux-saules' }, { fait: 'radeau.troncs', max: 3 }, { non: { fait: 'radeau.attache' } }] },
     pas: [
       {
         t: 'geste',
@@ -494,11 +486,19 @@ export const MOMENTS_PONT: Moment[] = [
     ],
   },
   {
+    id: 'reprendre-un-tronc',
+    tranche: C,
+    lieu: 'riviere.berge-aux-saules',
+    fois: 'repetable',
+    si: { tous: [{ joue: 'berge-aux-saules' }, { fait: 'radeau.troncs', min: 1 }, { non: { fait: 'radeau.attache' } }] },
+    pas: [{ t: 'geste', geste: 'toucher', sur: 'chantier-du-radeau', issues: [{ id: 'repris', montre: 'un tronc retourne au tas', effets: [{ ajouter: 'radeau.troncs', de: -1 }] }] }],
+  },
+  {
     id: 'attacher-avec-la-corde',
     tranche: C,
     lieu: 'riviere.berge-aux-saules',
     fois: 'une',
-    si: { tous: [{ fait: 'radeau.troncs', min: 4 }, { possede: 'corde' }, { non: { fait: 'radeau.attache' } }] },
+    si: { tous: [{ fait: 'radeau.troncs', min: 3, max: 3 }, { possede: 'corde' }, { non: { fait: 'radeau.attache' } }] },
     pas: [{ t: 'geste', geste: 'tourner', sur: 'chantier-du-radeau', objet: 'corde', defi: 'plan-du-radeau', issues: [{ id: 'serre', montre: 'Plume glisse la corde, puis la fait tourner pour serrer', effets: [{ mettre: 'radeau.attache', a: true }] }, { id: 'pas-assez', aide: true }] }],
   },
   {
@@ -506,7 +506,7 @@ export const MOMENTS_PONT: Moment[] = [
     tranche: C,
     lieu: 'riviere.berge-aux-saules',
     fois: 'une',
-    si: { tous: [{ fait: 'radeau.troncs', min: 4 }, { non: { possede: 'corde' } }, { non: { fait: 'radeau.attache' } }] },
+    si: { tous: [{ fait: 'radeau.troncs', min: 3, max: 3 }, { non: { possede: 'corde' } }, { non: { fait: 'radeau.attache' } }] },
     pas: [{ t: 'geste', geste: 'maintenir', sur: 'chantier-du-radeau', defi: 'plan-du-radeau', issues: [{ id: 'tresse', montre: 'les écureuils tressent des lianes pendant que Plume maintient', effets: [{ mettre: 'radeau.attache', a: true }] }] }],
   },
   {
@@ -545,16 +545,19 @@ export const MOMENTS_PONT: Moment[] = [
       // Lot RM (Jérémie, 21/12 21 h 56) : sans Mamie, Plume et sa mascotte n'osent pas entrer. À relire en jeu (RM).
       { t: 'dit', qui: 'plume', texte: 'Il fait trop noir… Je n’ose pas y aller toute seule.', emotion: { nom: 'peur', force: 2 }, cle: 'RD1' },
       { t: 'temps', montre: 'une inscription gravée à côté d’une vieille cloche' },
+      // La mascotte dit de lire, jamais le nombre (Jérémie, 23/12 : « pas d'indication pour dire de lire la consigne »).
+      { t: 'dit', qui: 'plume', texte: 'Oh, une cloche ! Il y a un mot écrit sur la pierre. Lis-le, il dit quoi faire !', emotion: { nom: 'surprise', force: 1 } },
       { t: 'defi', defi: 'inscription-de-la-cloche' },
       {
         t: 'geste',
-        geste: 'maintenir',
+        geste: 'toucher',
         sur: 'cloche-des-grottes',
         defi: 'inscription-de-la-cloche',
         issues: [
           { id: 'trois', montre: 'un écho, puis des petits pas ; Mamie Bérénice apparaît', effets: [{ accompagne: 'mamie-berenice' }, { evenement: 'mamie.venue' }] },
-          { id: 'trop', montre: 'Mamie arrive quand même, en riant', dit: { qui: 'mamie-berenice', texte: 'Trois, pas quatre !', emotion: { nom: 'malice', force: 2, nuance: 'en riant' } }, effets: [{ accompagne: 'mamie-berenice' }, { evenement: 'mamie.venue' }] },
-          { id: 'trop-peu', aide: true, montre: 'seul l’écho répond' },
+          // Elle ne vient qu'au bon compte (Jérémie, 23/12) : sinon on réussit en sonnant au hasard, sans lire.
+          { id: 'trop', aide: true, montre: 'Mamie rit de loin, dans le noir', dit: { qui: 'mamie-berenice', texte: 'Hi hi, quel vacarme ! Relis bien la pierre, puis recommence depuis le début !', emotion: { nom: 'malice', force: 2, nuance: 'en riant, de loin' } } },
+          { id: 'trop-peu', aide: true, montre: 'seul l’écho répond', dit: { qui: 'plume', texte: 'Hmm, seul l’écho répond. On relit la pierre, et on recommence depuis le début !', emotion: { nom: 'surprise', force: 1 } } },
         ],
       },
       { t: 'temps', montre: 'à l’entrée, un rouleau de corde pend à un crochet : c’est la corde-guide, à dérouler en avançant' },
@@ -731,7 +734,7 @@ export const PAROLES_FIRMIN = {
   terminus: { qui: 'firmin', texte: 'Terminus ! Tout le monde descend !', emotion: { nom: 'joie', force: 2 } },
 } satisfies Record<string, { qui: string; texte: string; emotion: Emotion }>
 
-const P3_RADEAU = 'Mets les quatre troncs côte à côte. Attache-les avec deux tours de corde. Quand c’est solide, pousse le radeau dans l’eau.'
+const P3_RADEAU = 'Mets trois troncs côte à côte. Attache-les avec deux tours de corde. Quand c’est solide, pousse le radeau dans l’eau.'
 const P3_PLAN = 'Un barrage arrête l’eau. Mais si on laisse un passage sur le côté, une passe, l’eau continue de couler. La roue du moulin peut tourner, et le lac reste plein.'
 
 export const DEFIS_PONT: Defi[] = [
@@ -820,15 +823,15 @@ export const DEFIS_PONT: Defi[] = [
   {
     id: 'plan-du-radeau',
     tranche: C,
-    but: 'construire le radeau dans le bon ordre',
+    but: 'construire le radeau avec le bon nombre de troncs, dans le bon ordre',
     attendu: { type: 'ordre', elements: ['troncs', 'attacher', 'pousser'] },
     consigne: 'imprimerie',
     reponse: 'geste',
     mots: ['Mets', 'troncs', 'Attache', 'corde', 'Pousse', 'radeau'],
-    constantes: ['troncs', 'attache', 'pousse'],
-    erreurs: ['ordre', 'quantité (deux tours)', 'condition (version longue)'],
+    constantes: ['trois', 'troncs', 'attache', 'pousse'],
+    erreurs: ['ordre', 'quantité (trois troncs, deux tours)', 'condition (version longue)'],
     versions: {
-      P1: { texte: '1. Mets les troncs. 2. Attache-les. 3. Pousse le radeau.' },
+      P1: { texte: '1. Mets trois troncs. 2. Attache-les. 3. Pousse le radeau.' },
       P3: { texte: P3_RADEAU },
       P5: { texte: `${P3_RADEAU} Si tu n’as pas de corde, demande-nous des lianes. Ne pousse pas le radeau avant d’avoir serré les nœuds, sinon il se défait !` },
     },
@@ -843,9 +846,9 @@ export const DEFIS_PONT: Defi[] = [
     mots: ['Tire', 'FEU'],
     constantes: ['tire'],
     versions: {
-      P1: { texte: 'Tire 3 fois.' },
-      P3: { texte: 'Pour appeler de l’aide, tire 3 fois la corde.' },
-      P5: { texte: 'Voyageur, pour appeler de l’aide, tire la corde autant de fois qu’il y a de lettres dans le mot FEU.' },
+      P1: { texte: 'Tire vite 3 fois.' },
+      P3: { texte: 'Pour appeler de l’aide, tire vite 3 fois la corde.' },
+      P5: { texte: 'Voyageur, pour appeler de l’aide, tire vite la corde autant de fois qu’il y a de lettres dans le mot FEU.' },
     },
   },
   {
@@ -879,6 +882,12 @@ export const DEFIS_PONT: Defi[] = [
     },
   },
 ]
+
+/** À la cloche des grottes (23/12) : le geste expliqué, puis la relance. Jamais le nombre de coups. À relire en jeu. */
+export const PAROLES_CLOCHE = {
+  geste: { qui: 'plume', texte: 'Touche la corde pour tirer !', emotion: { nom: 'joie', force: 1 } },
+  relance: { qui: 'plume', texte: 'Lis bien la pierre, puis tire sur la corde !', emotion: { nom: 'tendresse', force: 1 } },
+} as const
 
 /** Avancer à l'écho dans la galerie (22/12) : ce qui se dit pendant le déplacement. PROPOSÉ, à relire en jeu. */
 export const PAROLES_ECHO = {

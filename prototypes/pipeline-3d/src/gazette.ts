@@ -7,7 +7,7 @@ import { bouton, element, ouvrirPanneau } from './panneau'
 export function lireGazette(o: { texte: string; titre?: string; lireAvec: (texte: string) => void; taire: () => void }): Promise<void> {
   return new Promise((ok) => {
     const p = ouvrirPanneau({ titre: o.titre ?? 'La gazette de Margot', classe: 'gazette' })
-    const page = element('p', 'gazette-texte', o.texte), b = element('div', 'annexe-boutons')
+    const page = element('p', 'gazette-texte', o.texte.replace(/ ([!?:;»])/g, '\u00a0$1')), b = element('div', 'annexe-boutons')
     b.append(bouton('Lire avec Plume', () => { o.taire(); o.lireAvec(o.texte) }), bouton('J’ai lu', () => { o.taire(); p.fermer(); ok() }, 'vert'))
     p.corps.append(page, b)
   })

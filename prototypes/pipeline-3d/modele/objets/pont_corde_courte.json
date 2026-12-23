@@ -1,0 +1,1 @@
+{"id":"pont_corde_courte","nom":"Une courte corde","genre":"objet","images":{"":"pont_corde_courte.png"},"volumes":[],"prises":[],"appuis":[],"pose":{"hauteur":0.0},"decor":true,"mesures":{"points":448,"triangles":832,"os":0,"image":[256,256],"formes":16,"blender":"5.3.1","glb":68092,"png":1537,"secondes":0.3},"controle":{"erreurs":[],"avis":[],"imageRemplie":0.454}}

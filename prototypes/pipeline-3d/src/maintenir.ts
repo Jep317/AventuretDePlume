@@ -5,6 +5,9 @@
 //     qu'il ne la cache pas) ; rien ne brille sur la chose, rien ne désigne quoi toucher (règle de Jérémie, 21/12) ;
 //   - si l'on lâche avant la fin, l'avance redescend doucement (on peut reprendre), sans gronder ;
 //   - la page dit ce qui se touche (`touche`) et ce que fait l'avance (`avance(p)`, p de 0 à 1) ; `fini()` à 1.
+//   - rester appuyé ne va pas de soi (Jérémie, 23/12 : « c'est bien, mais pas instinctif ») : qui a touché puis lâché trop
+//     tôt voit l'anneau rester là, à demi rempli, qui se resserre et s'élargit comme un doigt qui appuie ; `aide` le montre
+//     dès que le geste est armé (à n'armer qu'une fois la chose choisie par l'enfant) et fait dire la consigne du geste.
 // Pendant l'appui, la caméra ne tourne pas (OrbitControls coupé), puis elle est rendue telle qu'elle était.
 export interface OptionsMaintenir {
   /** Le temps qu'il faut garder appuyé (s). */
@@ -17,6 +20,9 @@ export interface OptionsMaintenir {
   avance?(p: number): void
   /** Quand l'avance arrive à 1 (une fois). */
   fini?(): void
+  /** Montrer le geste dès qu'il est armé : `ou` (points de l'écran) porte l'anneau ; `dire` : la consigne, en commençant,
+   *  puis quand l'enfant a lâché trop tôt (pas plus d'une fois toutes les 5 s). */
+  aide?: { ou(): { x: number; y: number }; dire(): void }
   /** Ce qui empêche la caméra de tourner pendant l'appui (OrbitControls). */
   orbite?: { enabled: boolean }
 }
@@ -29,6 +35,9 @@ export class Maintenir {
   private avant = 0
   private boucle = 0
   private finie = false
+  /** L'anneau reste à l'écran sans doigt : il montre qu'on appuie. */
+  private invite = false
+  private dit = -Infinity
   private readonly jauge: HTMLDivElement
   private readonly arc: SVGCircleElement
   private readonly orbiteAvant: boolean
@@ -50,9 +59,16 @@ export class Maintenir {
   /** On peut maintenir (ou plus). Remet l'avance à 0 quand on arme. */
   armer(oui = true): void {
     this.actif = oui
-    if (oui) { this.p = 0; this.finie = false; this.dessiner() }
-    else { this.lacher(); this.jauge.style.opacity = '0' }
+    if (oui) {
+      this.p = 0
+      this.finie = false
+      this.dessiner()
+      if (this.o.aide) { this.inviter(); this.consigne() }
+    } else { this.lacher(); this.invite = false; this.jauge.style.opacity = '0' }
   }
+
+  /** Le doigt déjà posé quand on arme : le même appui choisit la chose et commence à la pousser. */
+  reprendre(e: PointerEvent): void { this.bas(e) }
 
   /** Retire le geste de la page. */
   defaire(): void {
@@ -65,11 +81,26 @@ export class Maintenir {
     this.jauge.remove()
   }
 
+  private consigne(): void {
+    if (!this.o.aide || performance.now() - this.dit < 5000) return
+    this.dit = performance.now()
+    this.o.aide.dire()
+  }
+  private inviter(): void {
+    this.invite = true
+    this.jauge.style.opacity = '1'
+    this.avant = performance.now()
+    cancelAnimationFrame(this.boucle)
+    this.boucle = requestAnimationFrame(this.image)
+  }
+
   private readonly bas = (e: PointerEvent): void => {
     if (!this.actif || this.finie) return
     const r = this.canvas.getBoundingClientRect()
     if (!this.o.touche(e.clientX - r.left, e.clientY - r.top)) return
     this.appui = e.pointerId
+    this.invite = false
+    this.jauge.style.transform = ''
     if (this.o.orbite) this.o.orbite.enabled = false
     this.placer(e)
     this.jauge.style.opacity = '1'
@@ -84,6 +115,7 @@ export class Maintenir {
     if (this.appui === null) return
     this.appui = null
     if (this.o.orbite) this.o.orbite.enabled = this.orbiteAvant
+    if (this.actif && !this.finie && this.p < 1) { this.inviter(); this.consigne() }
   }
 
   private placer(e: PointerEvent): void {
@@ -98,6 +130,13 @@ export class Maintenir {
     if (this.appui !== null) this.p = Math.min(1, this.p + dt / this.o.duree)
     else if (this.o.retour) this.p = Math.max(0, this.p - dt / this.o.retour)
     this.dessiner()
+    if (this.invite) {
+      const q = this.o.aide?.ou()
+      if (q) { this.jauge.style.left = `${q.x}px`; this.jauge.style.top = `${q.y}px` }
+      // Un doigt qui appuie : l'anneau se resserre d'un coup, tient, puis se rouvre.
+      const u = (t / 1600) % 1
+      this.jauge.style.transform = `scale(${(1.35 - 0.45 * Math.min(1, u < 0.75 ? u / 0.15 : (1 - u) / 0.25)).toFixed(3)})`
+    }
     this.o.avance?.(this.p)
     if (this.p >= 1 && !this.finie) {
       this.finie = true
@@ -106,7 +145,7 @@ export class Maintenir {
       setTimeout(() => (this.jauge.style.opacity = '0'), 250)
       return
     }
-    if (this.appui === null && (this.p <= 0 || !this.o.retour)) { this.jauge.style.opacity = '0'; return }
+    if (this.appui === null && !this.invite && (this.p <= 0 || !this.o.retour)) { this.jauge.style.opacity = '0'; return }
     this.boucle = requestAnimationFrame(this.image)
   }
 

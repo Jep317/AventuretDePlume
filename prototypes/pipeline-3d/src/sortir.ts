@@ -3,9 +3,11 @@
 // vers le spectateur (pour qu'on la lise ensemble), et la garde là.
 // Premier usage : Plume sort la lettre violette au quai (moment « arrivee »). Rien de propre à la scène :
 // la prise est celle de l'objet qui tombe du côté de la main, la pince est la pince commune (src/gestes.ts),
-// le tour dans la main et le sens du pouce sont choisis par le poignet le moins plié, comme dans donner.ts.
+// le tour dans la main et le sens du pouce sont choisis par le poignet le moins plié, comme dans donner.ts, parmi les
+// tenues où la main ne cache rien de l'écrit (src/cache-ecrit.ts).
 import { Quaternion, Vector3 } from 'three'
 import { Pince, amener, chemin, entre, lisse, mix, type Geste, type ImageGeste } from './gestes'
+import { GLISSES, TOURS_ECRIT, brasDansLeCorps, coutTenue, glisser, partCachee } from './cache-ecrit'
 import type { Cote, Personnage } from './personnage'
 import type { FichePrise, Objet, Tableau } from './tableau'
 
@@ -23,13 +25,14 @@ export class SortirMontrer implements Geste {
   readonly b: Personnage
   readonly c: Cote
   readonly objet: Objet
-  readonly prise: FichePrise
+  prise: FichePrise
+  private glisse = 0            // de combien la main tient plus bas que le milieu du bord (m)
   private pince!: Pince
   private centre!: Vector3      // le point serré sur l'objet (son repère)
   private signe = 1
   private poche!: Pose          // repère du personnage
   private montre!: Pose
-  choix!: { prise: string; tourne: number; fond: number; poignet: number; gene?: string; avance?: number; pivot?: number }
+  choix!: { prise: string; tourne: number; fond: number; poignet: number; gene?: string; glisse?: number; cache?: number; avance?: number; pivot?: number }
 
   /** `qui` sort `objet` de sa `main`. La chose est cachée avant d'arriver dans la main. */
   constructor(readonly tableau: Tableau) {
@@ -43,10 +46,14 @@ export class SortirMontrer implements Geste {
     const cote = Math.sign(this.b.fiche.bras[this.c].epaule[0])
     const pinces = this.objet.fiche.prises.filter((p) => p.genre === 'pince')
     this.prise = pinces.reduce((a, p) => (new Vector3(...p.centre).applyQuaternion(q).x * cote > new Vector3(...a.centre).applyQuaternion(q).x * cote ? p : a))
-    // Le tour dans la main et le sens du pouce : le poignet le moins plié, à la poche et levée.
-    let mieux = { a: Infinity, k: 0, s: 1 }
-    for (const k of TOURS) {
-      this.pincer(k)
+    // Le tour dans la main et le sens du pouce : le poignet le moins plié, à la poche et levée. Un écrit : aussi de combien
+    // la main descend le long du bord, et d'abord qu'elle n'en cache rien (src/cache-ecrit.ts).
+    const ecrit = !!this.objet.fiche.etiquettes?.length
+    const milieu = this.prise
+    let mieux = { cout: Infinity, a: 0, k: 0, s: 1, glisse: 0, cache: 0 }
+    const regler = (k: number, glisse: number) => { this.glisse = glisse; this.prise = glisser(milieu, this.objet, glisse); this.pincer(k) }
+    for (const k of ecrit ? TOURS_ECRIT : TOURS) for (const glisse of ecrit ? GLISSES : [0]) {
+      regler(k, glisse)
       for (const s of [1, -1]) {
         this.signe = s
         this.poser()
@@ -56,13 +63,16 @@ export class SortirMontrer implements Geste {
           this.tenir(p, 1)
           a = Math.max(a, this.b.poignet(this.c))
         }
-        if (a < mieux.a - 1e-3) mieux = { a, k, s }
+        if (a >= mieux.cout - 1e-3) continue
+        const vu = ecrit ? this.essayer() : { cache: 0, corps: -1, manque: 0 }
+        const cout = ecrit ? coutTenue({ ...vu, poignet: a, fond: this.pince.fond }) : a
+        if (cout < mieux.cout - 1e-3) mieux = { cout, a, k, s, glisse, cache: vu.cache }
       }
     }
-    this.pincer(mieux.k)
+    regler(mieux.k, mieux.glisse)
     this.signe = mieux.s
     this.poser()
-    this.choix = { prise: this.prise.nom, tourne: mieux.k, fond: this.pince.fond, poignet: Math.round(mieux.a), ...(this.pince.gene ? { gene: this.pince.gene } : {}) }
+    this.choix = { prise: this.prise.nom, tourne: mieux.k, fond: this.pince.fond, poignet: Math.round(mieux.a), ...(this.pince.gene ? { gene: this.pince.gene } : {}), ...(ecrit ? { glisse: mieux.glisse, cache: mieux.cache } : {}) }
     this.degager()
   }
 
@@ -106,7 +116,7 @@ export class SortirMontrer implements Geste {
 
   private pincer(tourne: number): void {
     const prof = this.prise.profondeur ?? 0.015
-    this.pince = new Pince(this.b, this.c, this.prise.epaisseur ?? 0.004, this.tableau.def.jeu, prof, tourne)
+    this.pince = Pince.pour(this.b, this.c, this.prise.epaisseur ?? 0.004, this.tableau.def.jeu, prof, tourne)
     this.centre = new Vector3(...this.prise.centre).addScaledVector(new Vector3(...this.prise.approche!), prof - this.pince.fond)
   }
 
@@ -135,7 +145,8 @@ export class SortirMontrer implements Geste {
     b.mouvoir(0)
     const epaule = b.position(b.fiche.bras[this.c].os[0])
     for (let avance = 0.18; avance >= -0.04; avance -= 0.01) {
-      this.montre = placer(q, new Vector3(E[0] * 0.45, E[1] - 0.12 * L, devant + avance))
+      // Tenue plus bas, la chose reste à la même hauteur : c'est la main qui descend.
+      this.montre = placer(q, new Vector3(E[0] * 0.45, E[1] - 0.12 * L, devant + avance).addScaledVector(new Vector3(0, 1, 0).applyQuaternion(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.35)), -this.glisse))
       const m = this.main(this.montre)
       if (epaule.distanceTo(b.poignetPour(this.c, m.centre, m.repere)) / L <= 0.9) break
     }
@@ -164,6 +175,27 @@ export class SortirMontrer implements Geste {
     } else b.poserMain(this.c, m.centre, m.repere, pole)
     const f = this.pince.fermeture
     b.fermer(this.c, { doigts: f.doigts, pouce: mix(0.02, f.pouce, serre) })
+  }
+
+  /** La part de l'écrit que la main ou une manche cache, la chose levée (0 : tout se lit). */
+  cache(): number { return this.essayer([T.montre]).cache }
+
+  /** Joue quelques instants du geste : ce que la main cache à la fin, de combien elle entre dans le corps, ce qui manque au bras. */
+  private essayer(instants = [T.serre, 1.9, 2.1, 2.4, T.montre]): { cache: number; corps: number; manque: number } {
+    const { visible } = this.objet.racine
+    const pos = this.objet.position.clone(), tour = this.objet.tour.clone()
+    let corps = -1, manque = 0
+    for (const t of instants) {
+      this.jouer(t)
+      corps = Math.max(corps, brasDansLeCorps(this.b, this.c))
+      manque = Math.max(manque, this.b.manque[this.c])
+    }
+    const cache = partCachee(this.b, this.objet)
+    this.objet.racine.visible = visible
+    this.objet.position.copy(pos)
+    this.objet.tour.copy(tour)
+    this.objet.racine.updateMatrixWorld(true)
+    return { cache, corps, manque }
   }
 
   /** De combien les pièces portées dépassent devant la face de la chose montrée, à sa verticale (m ; ≤ 0 : rien devant).

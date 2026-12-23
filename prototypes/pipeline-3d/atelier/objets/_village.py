@@ -117,6 +117,24 @@ def tuiles(toit, ombre):
     return f
 
 
+def clins(dessous, bois, joint, y0, pas=0.115):
+    """Des planches couchées qui se recouvrent, comme le bord d'un bateau, au-dessus de `y0` ; plus bas, `dessous`."""
+    bois, joint = col_(bois), col_(joint)
+
+    def f(P):
+        col = dessous(P)
+        haut = P[:, 1] > y0
+        r = (P[:, 1] - y0) / pas
+        rang = np.floor(r)
+        ton_ = 1 + 0.035 * np.sin(rang * 2.4)                                             # chaque planche a pris le soleil à sa façon
+        ici = bois * ton_[:, None]
+        ici[(r % 1) < 0.16] = joint
+        ici[(((P[:, 0] + P[:, 2]) / 1.15 + (rang * 0.37) % 1) % 1) < 0.012] = joint        # les bouts de planche
+        col[haut] = ici[haut]
+        return np.clip(col, 0, 1)
+    return f
+
+
 def planches(bois, joint, axe=0, pas=0.09, part=0.1):
     bois, joint = col_(bois), col_(joint)
 
@@ -130,7 +148,7 @@ def planches(bois, joint, axe=0, pas=0.09, part=0.1):
 def facade(o, n, x0, *, lx, lz=0.7, h, mur, toit='#C0533A', toit2='#943C2A', porte='#3E7DB8', cadre='#F4F0E6',
            volet='#5E8F45', vitre='#7FA9C6', pierre='#B5AC9C', joint='#8F887B', porte_x=0.0, fenetres=(),
            vitrine=None, store=None, cheminee=True, fleurs=('#E0414B', '#F4C542'), balcon=False, lucarne=False,
-           enseigne=None, z0=0.0, lacet=0.0, socle=0.32, porte_double=False, volet_mobile=None):
+           enseigne=None, z0=0.0, lacet=0.0, socle=0.32, porte_double=False, volet_mobile=None, trou_toit=None, bardage=None):
     """Une façade de maison vue de près, au pied (x0, z0) du milieu du mur de devant, tournée de `lacet`.
 
     `lx` : demi-largeur ; `lz` : profondeur (le mur part vers -z) ; `h` : hauteur des murs ;
@@ -142,6 +160,8 @@ def facade(o, n, x0, *, lx, lz=0.7, h, mur, toit='#C0533A', toit2='#943C2A', por
     pictogramme, couleur du fond, couleur du dessin) d'une enseigne pendue à une potence.
     `volet_mobile` : (k, j) le volet j (0 : gauche, 1 : droite) de la fenêtre k est laissé de côté (un objet à part, que
     le jeu fait bouger : la farce du volet de l'auberge) ; sa charnière est rendue dans info['volet'].
+    `trou_toit` : (x0, x1, z0, z1) une ouverture dans le pan de devant (repère de la façade), pour une lucarne creuse.
+    `bardage` : (couleur, joint, y0) des planches peintes posées à clins au-dessus de y0, pignons compris (port).
     Rend les points utiles (repère de l'objet) : la porte, le seuil, les fenêtres, l'enseigne."""
     c, s = np.cos(lacet), np.sin(lacet)
     Ry_ = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
@@ -159,6 +179,8 @@ def facade(o, n, x0, *, lx, lz=0.7, h, mur, toit='#C0533A', toit2='#943C2A', por
         return f
 
     murs = enduit(K['mur'], K['pierre'], K['joint'], lx, socle=socle)
+    if bardage:
+        murs = clins(murs, *bardage)
     o.forme(Bo(f'murs{n}', None, P_(0, h / 2, -lz), V(lx, h / 2, lz), R=Ry_, paint=local(murs)))
     # Le toit : deux pans (faîtage le long de x) sur les pignons, qui prolongent l'enduit des murs.
     d = lz + 0.22
@@ -167,7 +189,10 @@ def facade(o, n, x0, *, lx, lz=0.7, h, mur, toit='#C0533A', toit2='#943C2A', por
     def toit_(Q):
         return tt(Q - np.array([0, h, -lz]))
     lisse = enduit(K['mur'], K['pierre'], K['joint'], lx, socle=0.0, chaine=False)
-    toit_deux_pans(o, n, P_(0, h, -lz), lx, lz, d, R=Ry_, tuile=local(toit_), dessous=K['toit2'], pignon=local(lisse))
+    if bardage:
+        lisse = clins(lisse, *bardage)
+    toit_deux_pans(o, n, P_(0, h, -lz), lx, lz, d, R=Ry_, tuile=local(toit_), dessous=K['toit2'], pignon=local(lisse),
+                   trou=None if trou_toit is None else (trou_toit[0], trou_toit[1], trou_toit[2] + lz, trou_toit[3] + lz))
     # La génoise : une corniche sous le bord du toit.
     o.forme(Bo(f'corniche{n}', None, P_(0, h - 0.03, 0.04), V(lx + 0.06, 0.04, 0.05), R=Ry_, couleur=K['cadre']))
     if cheminee:

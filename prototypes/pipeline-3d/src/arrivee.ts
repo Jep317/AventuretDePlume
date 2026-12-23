@@ -179,7 +179,7 @@ class OndineALaBarre {
   image(dt: number): void {
     this.vie.image(dt)
     this.vie.libre = !voix.parle
-    vivre(this.b, this.vie, { t: horloge, regard: this.regard(), ecoute: !!voix.parle && voix.parle.qui !== 'ondine', humeur: { content: 0.6 }, bouche: voix.bouche('ondine', this.b.fiche.parole?.rythme, Personnage.parole) })
+    vivre(this.b, this.vie, { t: horloge, regard: this.regard(), ecoute: !!voix.parle && voix.parle.qui !== 'ondine', humeur: { content: 0.6 }, bouche: voix.bouche('ondine') })
     this.tenir.poserMain()
   }
 }
@@ -371,14 +371,14 @@ function jouerPlume(dt: number): void {
     sortirT += Math.sign(sortirVers - sortirT) * Math.min(Math.abs(sortirVers - sortirT), dt)
     sortir.jouer(Math.min(sortirT, SORTIR.montre))
     if (sortirT <= 0.001 && sortirVers <= 0) { sortirT = -1; lettre.racine.visible = false }
-    plume.machoire(voix.bouche('plume', plume.fiche.parole?.rythme, Personnage.parole))
+    plume.machoire(voix.bouche('plume'))
     plume.racine.updateMatrixWorld(true)
     return
   }
   const ecoute = voix.depuis('plume') >= 0 || voix.parle !== null
   vivre(plume, viePlume, {
     t: horloge, plus: accroupi > 0.001 ? [{ nom: 'accroupir', u: accroupi }] : [], regard: P.regard(), ecoute,
-    humeur: P.humeur, bouche: voix.bouche('plume', plume.fiche.parole?.rythme, Personnage.parole),
+    humeur: P.humeur, bouche: voix.bouche('plume'),
   })
 }
 
@@ -389,7 +389,7 @@ function jouerMargot(dt: number): void {
     vieMargot.libre = false
     volMargot.image(dt)
     margot.racine.updateMatrixWorld(true)
-    vivre(margot, vieMargot, { t: horloge, regard: M.regard(), humeur: M.humeur, bouche: voix.bouche('margot', margot.fiche.parole?.rythme, Personnage.parole) })
+    vivre(margot, vieMargot, { t: horloge, regard: M.regard(), humeur: M.humeur, bouche: voix.bouche('margot') })
     return
   }
   let accroupi = 0
@@ -411,7 +411,7 @@ function jouerMargot(dt: number): void {
   const plus: Couche[] = tp >= 0 && tp % (battre + 0.6) < battre ? [{ nom: 'battre', t: tp % (battre + 0.6) }] : []
   if (accroupi > 0.001) plus.push({ nom: 'accroupir', u: accroupi })
   vieMargot.libre = tp < 0 && !tr
-  vivre(margot, vieMargot, { t: horloge, plus, regard: M.regard(), ecoute: !!voix.parle, humeur: M.humeur, bouche: voix.bouche('margot', margot.fiche.parole?.rythme, Personnage.parole) })
+  vivre(margot, vieMargot, { t: horloge, plus, regard: M.regard(), ecoute: !!voix.parle, humeur: M.humeur, bouche: voix.bouche('margot') })
 }
 
 // Le texte de la lettre, écrit par le jeu sur l'étiquette « texte » de la lettre violette.
@@ -973,7 +973,7 @@ window.arrivee = {
   etat: () => ({ etape, scene, moment: attente?.moment.id ?? null, rang: attente?.rang ?? null, pas: attente?.pas.t ?? null, lecture, joues: { ...(etat?.joues ?? {}) }, fin: !$('#fin').hidden, lettreVisible: lettre.racine.visible, texte: $('#texte-lettre').textContent, parle: voix.parle?.qui ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, temps: horloge }),
   camera: (v: number[]) => R.cadrer(v),
   /** La lettre montrée tout de suite, vue de près (outils/lettre-tenues.cjs) : ce qui dépasse devant, le geste choisi. */
-  lettreDePres: (texte: string) => { R.renderer.setAnimationLoop(null); scene = 'quai'; montrerScene('quai'); accoste = 1; placerBateau(); plume.racine.position.copy(quai); plume.racine.rotation.set(0, lacetQuai, 0); margot.racine.position.copy(placeMargot); margot.racine.rotation.set(0, lacetMargot, 0); ecrireLettre(texte); const v = vueLettre(); lettre.racine.visible = true; R.cadrer(v); R.renderer.render(R.monde, R.camera); return { ...sortir.devant(), ...sortir.choix, manque: plume.manque.R } },
+  lettreDePres: (texte: string) => { R.renderer.setAnimationLoop(null); scene = 'quai'; montrerScene('quai'); accoste = 1; placerBateau(); plume.racine.position.copy(quai); plume.racine.rotation.set(0, lacetQuai, 0); margot.racine.position.copy(placeMargot); margot.racine.rotation.set(0, lacetMargot, 0); ecrireLettre(texte); const v = vueLettre(); lettre.racine.visible = true; R.cadrer(v); R.renderer.render(R.monde, R.camera); return { ...sortir.devant(), ...sortir.choix, cache: sortir.cache(), manque: plume.manque.R } },
   // Ce qui se touche maintenant, et où le toucher à l'écran (le robot touche le chemin de la poste comme l'enfant).
   ouverts: () => (touche ? nav.ouverts.map((t) => t.vers) : []),
   ecran: (vers: string) => nav.ecran(vers, R.camera, canvas),

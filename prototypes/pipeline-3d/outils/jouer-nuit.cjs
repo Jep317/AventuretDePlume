@@ -242,18 +242,15 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
       // Le dessin d'Ondine se lit en grand pendant le nœud (texte relu).
       const leg = await cadre('ponton.html').evaluate(() => { const b = [...document.body.children].find((x) => x.tagName === 'DIV' && /deux tours/.test(x.textContent)); if (!b) return null; const r = b.getBoundingClientRect(); return { police: parseFloat(getComputedStyle(b).fontSize), texte: b.textContent, dedans: r.left >= 0 && r.right <= innerWidth && r.top >= 0 } })
       verifier(leg && leg.texte === 'Fais deux tours autour du poteau. Passe la corde dessous. Tire fort !' && leg.dedans && (!TEL || leg.police >= 27.9), 'le nœud d’Ondine, à lire en grand', leg)
-      // Le nœud d'Ondine : deux tours autour de la bitte, croiser, tirer (comme outils/jouer-port.cjs)
-      const ec = await cadre('ponton.html').evaluate(() => window.essai.ecranNoeud())
-      const L = Math.hypot(...ec.versBout), ux = ec.versBout[0] / L, uy = ec.versBout[1] / L, r = 1.6 * L
-      const cercle = (part, sens) => Array.from({ length: Math.round(24 * part) + 1 }, (_, k) => { const a = sens * (k / 24) * 2 * Math.PI; return [ec.x + (ux * Math.cos(a) - uy * Math.sin(a)) * r, ec.y + (uy * Math.cos(a) + ux * Math.sin(a)) * r] })
-      const etape = () => cadre('ponton.html').evaluate(() => window.scene.etat().etape)
-      let sens = 1
-      await trace(cercle(1.1, sens)); await p.waitForTimeout(300)
-      if ((await etape()) === 0) { sens = -1; await trace(cercle(1.1, sens)); await p.waitForTimeout(300) }
-      await trace(cercle(1.1, sens)); await p.waitForTimeout(300)
-      await trace(Array.from({ length: 12 }, (_, k) => [ec.x + ux * L * (0.4 + 2.6 * k / 11), ec.y + uy * L * (0.4 + 2.6 * k / 11)])); await p.waitForTimeout(300)
-      await trace(Array.from({ length: 12 }, (_, k) => [ec.x - ux * L * (0.4 + 3.6 * k / 11), ec.y - uy * L * (0.4 + 3.6 * k / 11)])); await p.waitForTimeout(300)
-      verifier((await etape()) === 4, 'le nœud devrait être fait en quatre étapes', await cadre('ponton.html').evaluate(() => window.scene.etat()))
+      // Le nœud d'Ondine en deux touchers (comme outils/jouer-port.cjs) : la corde, puis la bitte ; Plume fait le reste
+      const dansLePort = () => cadre('ponton.html').evaluate(() => window.scene.etat())
+      const toucher = async (quoi) => { const q = (await cadre('ponton.html').evaluate(() => window.essai.ecranNoeud()))[quoi]; await trace([q, q]) }
+      await toucher('corde'); await p.waitForTimeout(300)
+      verifier((await dansLePort()).cordeTenue, 'Plume devrait tenir la corde', await dansLePort())
+      if (plan === 'mieux') await photo('corde-tenue')
+      await toucher('bitte')
+      for (let k = 0; k < 200 && !(await dansLePort()).fini; k++) await p.waitForTimeout(200)
+      verifier((await dansLePort()).etape === 4, 'le nœud devrait se faire tout seul', await dansLePort())
     } else if (v === 'boulangerie') {
       // Lâcher trop tôt : l'avance redescend ; puis tenir jusqu'au bout
       const ou = await ecran(PAGE[v])

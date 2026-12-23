@@ -235,11 +235,17 @@ describe('socle : le tableau des seuils du document, mot par mot', () => {
     [['reste'], 'd7', undefined],
     // Chapitre « Là-haut » (lot MM, 22/12) : le mot de la porte d'Anatole (oi, comme observatoire).
     [['soir'], null, undefined],
+    // Le chantier à trois (23/12) : la taille et le morceau, lus sur les deux plans.
+    [['petite', 'petits'], 'd2', 'l26-1a'],
+    [['poutre'], 'd2', 'l26-1b'],
+    [['longue'], 'd3', 'l26-1b'],
+    [['rondins'], 'd7', 'l26-1b'],
+    [['grosse'], 'd7-plus', 'l27-3'],
   ]
 
-  it('le tableau couvre les 76 mots du lexique (73 mots d’action et 3 prénoms particuliers)', () => {
+  it('le tableau couvre les 82 mots du lexique (79 mots d’action et 3 prénoms particuliers)', () => {
     expect(tri(tableau.flatMap(([mots]) => mots))).toEqual(tri(Object.keys(MOTS_D_ACTION)))
-    expect(Object.keys(MOTS_D_ACTION)).toHaveLength(76)
+    expect(Object.keys(MOTS_D_ACTION)).toHaveLength(82)
   })
 
   for (const [mots, dictee, lecture] of tableau) {

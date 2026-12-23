@@ -104,7 +104,10 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
   await capture('poste-trie')
 
   // 3. La tournée, jusqu'au choix du soir.
-  f = await partir(2, 'tournee')
+  // Elle part seule : on est toujours à la poste, Margot arrive (Jérémie, 23/12 : pas de bouton ici).
+  await p.waitForFunction(() => { const e = window.prologue.etat(); return e.rang === 2 && e.pret && !e.carte }, null, { timeout: 600000 })
+  sansFautes()
+  f = cadre('tournee')
   const etat = () => f.evaluate(() => window.tournee.etat())
   const pret = async () => {
     await f.waitForFunction(() => window.tournee && (window.tournee.etat().pret || window.tournee.etat().lecture), null, { timeout: 240000 })
@@ -204,17 +207,16 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
   await toucher('village.place')
   await toucher('village.poste')
   let e = await toucher('jouer:remettre.l7')
-  // « Ta tournée est finie ? » : le bouton écrit « Oui, c'est fini ! » (21/12).
-  verif(e.enCours === 'tournee-finie', `pas de question « tournée finie ? » (${e.enCours})`)
-  await f.waitForSelector('#fin-tournee button[data-option="fini"]', { state: 'visible', timeout: 5000 })
-  await capture('tournee-finie')
-  await f.$eval('#fin-tournee button[data-option="fini"]', (b) => b.click())
-  await f.waitForFunction(() => !window.tournee.etat().pret, null, { timeout: 5000 })
-  e = await pret()
+  // Toutes les lettres sont remises : Barnabé félicite, sans demander « Ta tournée est finie ? » (Jérémie, 23/12).
+  verif(e.journal.some((x) => x.startsWith('Barnabé : Toutes les lettres ?')), 'pas de félicitations')
+  verif(await f.$eval('#fin-tournee', (x) => x.hidden), 'la question « tournée finie ? » est encore posée')
   verif(e.ouverts.includes('jouer:fin-du-prologue'), 'pas de tiroir à ouvrir (casquette)')
   e = await toucher('jouer:fin-du-prologue', 'tournee-casquette')
-  verif(e.ouverts.includes('option:dormir'), 'pas de choix du soir')
-  await toucher('option:dormir', 'tournee-choix-du-soir', true)
+  // L'heure de dormir (23/12) : l'enfant sort, et trouve l'auberge sur la place ; Rosalie l'accueille.
+  verif(e.ouverts.join() === 'village.place', `le soir, à la poste : ${e.ouverts}`)
+  e = await toucher('village.place', 'tournee-soir')
+  verif(e.ouverts.includes('jouer:a-l-auberge'), `le soir, l'auberge ne s'ouvre pas : ${e.ouverts}`)
+  await toucher('jouer:a-l-auberge', 'tournee-auberge', true)
   // La fin de la première journée, puis la gazette de Margot au panneau de la place (lot CR4).
   await passerLaFin(f, 'tournee', capture)
   await lireLaGazette(f, capture)

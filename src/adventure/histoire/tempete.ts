@@ -409,19 +409,14 @@ const RECONCILIATIONS: Moment[] = [
       },
       { t: 'dit', qui: 'firmin', texte: 'L’eau reste, et elle coule… C’est ça !', emotion: { nom: 'enthousiasme', force: 2, nuance: 'comprend tout à coup' }, cle: 'NR5' },
       { t: 'dit', qui: 'augustin', texte: 'Alors on partage les poutres.', emotion: { nom: 'joie', force: 1, nuance: 'apaisé' }, cle: 'NR6' },
-      { t: 'temps', montre: 'les deux familles construisent ensemble un pont pour les piétons et un barrage bas, avec sa passe' },
-      { t: 'dit', qui: 'augustin', texte: 'Ce pont est solide parce que nous l’avons construit ensemble.', emotion: { nom: 'fierte', force: 2 }, parceQue: true },
+      // La suite : le chantier à trois (chantier.ts), comme pour la passe.
       {
         t: 'effets',
         effets: [
           { mettre: 'riviere.voie', a: 'partagee' },
-          { mettre: 'barrage', a: 'avec-passe' },
           { mettre: 'voisins.reconcilies', a: true },
           { mettre: 'riviere.sans-chenal', a: true },
-          { mettre: 'pont.etat', a: 'repare' },
-          { si: { fait: 'pont.solidite', vaut: 'aucune' }, alors: [{ mettre: 'pont.solidite', a: 'legere' }] },
           { evenement: 'reconciliation.tempete', public: true },
-          { evenement: 'pont.partage', public: true },
         ],
       },
     ],
@@ -502,8 +497,8 @@ export const DEFIS_TEMPETE: Defi[] = [
   {
     id: 'noeud-d-ondine',
     tranche: A,
-    but: 'lire les étapes du nœud dessinées par Ondine, et les faire dans l’ordre',
-    attendu: { type: 'ordre', elements: ['deux-tours', 'dessous', 'tirer'] },
+    but: 'lire les étapes du nœud dessinées par Ondine, toucher la corde puis le poteau ; Plume fait les étapes',
+    attendu: { type: 'ordre', elements: ['corde', 'poteau'] },
     consigne: 'imprimerie',
     reponse: 'geste',
     versions: partout('Fais deux tours autour du poteau. Passe la corde dessous. Tire fort !'),
