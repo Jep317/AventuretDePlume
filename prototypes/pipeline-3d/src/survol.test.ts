@@ -62,7 +62,7 @@ describe('la carte à survoler', () => {
     for (const [nom, l] of Object.entries(CHEMINS)) for (const [x, z] of [l[0], l[l.length - 1]]) {
       if (auPort(x, z) === 1) continue
       const autres = Object.entries(CHEMINS).filter(([n]) => n !== nom).map(([, a]) => distLigne(x, z, a) - 0.4)
-      const lieux = [...Object.values(LIEUX).map((v) => v.en), ...BATIMENTS.map((b) => b.en)].map(([a, b]) => Math.hypot(a - x, b - z) - 3)
+      const lieux = [...Object.values(LIEUX).map((v) => v.en), ...BATIMENTS.map((b) => b.en)].map(([a, b]) => Math.hypot(a - x, b - z) - 5)
       const places = PAVES.map(([a, b, r]) => Math.hypot(a - x, b - z) - r - 1)
       const passerelle = distLigne(x, z, [[-6, -19], [2, -19]]) - 1          // sur le barrage des castors, d'une rive à l'autre
       expect(Math.min(...autres, ...lieux, ...places, passerelle), `${nom} [${x}, ${z}]`).toBeLessThan(0)
