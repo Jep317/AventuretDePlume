@@ -215,7 +215,7 @@ export const ELEMENTS: Element[] = [
   { id: 'horloge-du-ponton', lieu: 'port.ponton', etats: [{ id: 'horloge' }] },
   { id: 'bateau-des-loutres', lieu: 'port.ponton', etats: [{ id: 'navette', si: { fait: 'bateau.navette' } }, { id: 'amarre' }], gestes: 'toucher l’amarre pour la larguer' },
   { id: 'petite-crique', lieu: 'foret.plage-est', etats: [{ id: 'bateau-echoue', si: { fait: 'tempete.bilan.port', vaut: 'abime' } }, { id: 'bateau-arrive', si: { fait: 'bateau.navette' } }, { id: 'vide' }] },
-  { id: 'cloche-des-grottes', lieu: 'grottes.entree', etats: [{ id: 'immobile' }], gestes: 'maintenir pour tirer la corde, autant de fois que l’inscription le dit' },
+  { id: 'cloche-des-grottes', lieu: 'grottes.entree', etats: [{ id: 'immobile' }], gestes: 'toucher la corde (ou la tirer vers le bas), autant de fois que l’inscription le dit' },
   { id: 'carrefour', lieu: 'grottes.galerie', etats: [{ id: 'deux-plaques' }] },
   { id: 'porte-en-bois', lieu: 'grottes.galerie', etats: [{ id: 'fermee' }] },
   // ─── La halte de la rive est (lot RM) : étiquettes PROPOSÉES, à relire en jeu ───

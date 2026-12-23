@@ -30,6 +30,8 @@ export interface MondeEntree {
   farces: Farces
   /** Montre ce lieu (sa lumière, son ciel) ; `false` : le cache. */
   entrer(oui: boolean): void
+  /** Tirer la corde vers le bas : 0 lâchée, 1 tirée à fond (elle suit en douceur). */
+  tirer(k: number): void
   /** La cloche : elle se balance et le battant frappe, une fois par appel (la page compte les coups). */
   sonner(): void
   /** Le rouleau de la corde-guide pend au crochet (vrai) ou a été pris (faux). */
@@ -81,6 +83,7 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
   const surRuisseau = (x: number, z: number, m: number) => x > 2 && pres(RUISSEAU, x, z)[0] < m
   const surChemin = (x: number, z: number, m: number) => pres(CHEMIN, x, z)[0] < m
   const terrasse = (x: number, z: number) => Math.abs(x) < 4.2 && z > BOUCHE_Z - 0.6 && z < 3.2
+  const devantPierre = (x: number, z: number) => Math.hypot(x + 2.05, z + 0.5) < 0.7      // l'inscription de la cloche se lit sans herbe devant
   const devant = (x: number, z: number) => x > -4.5 && x < 7 && z > -3 && z < 16          // entre la caméra et la bouche
   groupe.add(rochers([
     [sx - 0.45, sz - 0.45, 0.5], [sx + 0.35, sz - 0.6, 0.45], [sx - 0.1, sz - 0.95, 0.6], [-3.9, -1.5, 0.55], [-4.3, 0.6, 0.4], [4.1, 1.6, 0.35],
@@ -116,7 +119,7 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
   planter(M('modele.souche').racine, [[-4.6, 1.2], [5.2, -0.6]], 0.8, 0.9)
   planter(M('modele.roseaux').racine, RUISSEAU.slice(3, 10).map(([x, z], i) => [x + (i % 2 ? 0.35 : -0.35), z + 0.2] as [number, number]), 0.5, 0.7)
   for (const id of ['modele.sapin', 'modele.arbre', 'modele.buisson', 'modele.fougere', 'modele.fleurs', 'modele.bouleau', 'modele.souche', 'modele.roseaux']) M(id).racine.visible = false
-  groupe.add(touffes(semer(700, -14, 16, -10, 16, (x, z) => !surChemin(x, z, 0.4) && !surRuisseau(x, z, 0.3) && hauteur(x, z) < 3 && !(Math.abs(x) < 1.6 && z > BOUCHE_Z && z < 0.6), 33).map(([x, z], i) => [x, z, 0.7 + (i % 5) * 0.15]), hauteur, [hexton('herbe', 1.6), hexton('herbe', 2.1), hexton('herbe', 1.3), hexton('herbe', 2.5)]))
+  groupe.add(touffes(semer(700, -14, 16, -10, 16, (x, z) => !surChemin(x, z, 0.4) && !surRuisseau(x, z, 0.3) && hauteur(x, z) < 3 && !(Math.abs(x) < 1.6 && z > BOUCHE_Z && z < 0.6) && !devantPierre(x, z), 33).map(([x, z], i) => [x, z, 0.7 + (i % 5) * 0.15]), hauteur, [hexton('herbe', 1.6), hexton('herbe', 2.1), hexton('herbe', 1.3), hexton('herbe', 2.5)]))
   // les cailloux : sur la terrasse, le long du chemin et dans le lit du ruisseau
   groupe.add(rochers([
     ...semer(18, -3.4, 3.4, BOUCHE_Z, 2.6, (x, z) => !(Math.abs(x) < 1.2 && z < 0.2), 34).map(([x, z], i) => [x, z, 0.03 + (i % 4) * 0.01] as [number, number, number]),
@@ -184,7 +187,7 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
   const farces = monterFarces(peutEtre, groupe, decl)
   const cloche = M('cloche').racine
   const rouleau = M('rouleau').racine
-  let coup = -10, balance = 0
+  let coup = -10, balance = 0, tire = 0, tireVise = 0
   separerArbres(groupe)          // tout est planté : aucun arbre dans un autre
 
   const ciel = new Color('#CFE7F3'), brume = new Fog('#CFE7F3', 40, 260)
@@ -194,6 +197,7 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
       groupe.visible = oui
       if (oui) { R.monde.background = ciel; R.monde.fog = brume; R.camera.far = 400; R.camera.updateProjectionMatrix() }
     },
+    tirer(k) { tireVise = k },
     sonner() { coup = performance.now() / 1000; balance = Math.min(1, balance + 0.6) },
     rouleau(oui) { rouleau.visible = oui },
     image(t, dt = 1 / 60) {
@@ -208,6 +212,9 @@ export function monterEntree(R: Rendu, M: (id: string) => Objet): MondeEntree {
       const s = performance.now() / 1000 - coup
       balance *= Math.exp(-dt * 0.8)
       cloche.rotation.x = s < 6 ? Math.sin(s * 5.2) * 0.32 * balance : 0
+      // la corde tirée : la cloche s'étire à peine depuis son crochet, le bout de la corde descend de 8 cm
+      tire += (tireVise - tire) * Math.min(1, dt * 18)
+      cloche.scale.y = 1 + 0.07 * tire
       farces.image(t, dt)
     },
   }

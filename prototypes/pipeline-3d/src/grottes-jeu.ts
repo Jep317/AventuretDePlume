@@ -1,9 +1,10 @@
 // Les grottes, JOUABLES (lot JD, solution D du pont), branchées sur le moteur (src/adventure/histoire/pont.ts :
 // entree-des-grottes, la-galerie ; rive-est.ts : RD1). Le décor est celui du lot RG (grottes-monde.ts), inchangé.
 //   D1 l'entrée : Plume monte le chemin ; on touche la bouche noire : elle s'approche, recule, n'ose pas (RD1) ;
-//      l'inscription gravée se lit de près ; on MAINTIENT la corde de la cloche (geste commun maintenir.ts) : un appui
-//      tenu = un coup de cloche ; quand l'enfant s'arrête, le moteur reçoit le nombre de coups (trois / trop / trop-peu) ;
-//      trop peu : seul l'écho répond, on recommence ; trois (ou trop : « Trois, pas quatre ! ») : Mamie Bérénice sort de
+//      Plume dit de lire la pierre, l'inscription gravée se lit de près ; on touche la corde, ou on la tire vers le bas :
+//      un geste = un coup de cloche (23/12 ; avant : rester appuyé, que rien n'expliquait) ;
+//      quand l'enfant s'arrête, le moteur reçoit le nombre de coups (trois / trop / trop-peu) ;
+//      trop peu : seul l'écho répond ; trop : Mamie rit de loin ; on relit et on recommence ; trois : Mamie Bérénice sort de
 //      l'ombre, prend le rouleau de la corde-guide ; la bouche se touche de nouveau : on entre avec elle ;
 //   D2 la galerie : dans le noir, à l'écho (22/12) : Mamie passe devant, déroule la corde et sonne sa clochette ; l'onde
 //      de lumière dessine un instant la grotte ; l'enfant touche du côté où elle a sonné et Plume, qui tremble, y va à
@@ -22,7 +23,7 @@
 // galerie) : la bouche ne mène qu'à la cloche.
 import { direLesChemins } from './chemins-dits'
 import { SonDesLieux } from './ambiance-lieux'
-import { Box3, BoxGeometry, CircleGeometry, Color, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Raycaster, SphereGeometry, TorusGeometry, Vector2, Vector3, type Object3D } from 'three'
+import { Box3, BoxGeometry, CircleGeometry, Color, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, Raycaster, SphereGeometry, TorusGeometry, Vector2, Vector3, type Object3D } from 'three'
 import { begin, leave, listActions, play, start, step, waiting } from '../../../src/adventure/noyau/actions'
 import { indexOf, newGame } from '../../../src/adventure/noyau/etat'
 import { search } from '../../../src/adventure/noyau/explorer'
@@ -31,7 +32,7 @@ import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Contexte, Etat, Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
 import { AVENTURE } from '../../../src/adventure/histoire'
-import { PAROLES_ECHO } from '../../../src/adventure/histoire/pont'
+import { PAROLES_CLOCHE, PAROLES_ECHO } from '../../../src/adventure/histoire/pont'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
 import { Camera } from './camera'
 import { ajouter, lire as lireDecor, placer } from './decor'
@@ -41,9 +42,9 @@ import { monterEntree, monterGalerie } from './grottes-monde'
 import { CHEMINS, cheminCorde, hauteur, le_long, surParoi } from './grottes-relief'
 import { Lecture, ecrire, type Style } from './lire'
 import { farcesOuvertes, jouerSon, pourLeRobot } from './farces'
-import { Maintenir } from './maintenir'
 import { Navigation, jalonner, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { Personnage } from './personnage'
+import { donnerLaMain, preterOuverture, signalerAgi } from './passer'
 import { DELAIS, relancer } from './relance'
 import { choisirEnLisant, veutOuvrir, type PageJeu } from './passage-jeu'
 import { panneauOuvert, type Dire } from './panneau'
@@ -65,6 +66,7 @@ import './page.css'
 import './tri.css'
 import './arrivee.css'
 import './gestes-pont.css'
+import './a-relire.css'
 
 const GLB = import.meta.glob(['../modele/{plume,berenice}/{plume,berenice}.glb', '../modele/objets/{arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,hutte_roseaux,place_papillon}.glb', '../modele/objets/grottes_*.glb', '../modele/objets/nature_{stalagmites,flaque,goutte,champignon_luisant}.glb', '../modele/objets/grenier_chauve_souris*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
 const PNG = import.meta.glob(['../modele/{plume,berenice}/{plume,berenice}.png', '../modele/objets/{arbre_sapin,village_arbre,hutte_buisson,hutte_fougere,hutte_fleurs,hutte_bouleau,hutte_souche,hutte_roseaux,place_papillon}.png', '../modele/objets/grottes_*.png', '../modele/objets/nature_{stalagmites,flaque,goutte,champignon_luisant}.png', '../modele/objets/grenier_chauve_souris*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
@@ -278,7 +280,7 @@ const PIERRE: Style = { matiere: 'pierre', ecriture: 'gravee' }
 const BOIS: Style = { matiere: 'bois', ecriture: 'gravee' }
 const texteDe = (defi: string) => (textToShow(H, etat, defi, VERSION) ?? textToShow(H, etat, defi, 'P3'))?.texte ?? ''
 const INSCRIPTION = texteDe('inscription-de-la-cloche')
-ecrire(R.renderer, M('cloche-des-grottes'), 'inscription', INSCRIPTION, PIERRE, 4)
+ecrire(R.renderer, M('cloche-des-grottes'), 'inscription', INSCRIPTION, PIERRE, INSCRIPTION.length <= 14 ? 1 : 4)   // « Tire 3 fois. » sur une seule ligne
 const PLAQUES = ix.defis.get('plaques-du-carrefour')!.versions[VERSION]!.parObjet!
 for (const nom of ['sortie', 'salle']) ecrire(R.renderer, M('carrefour'), nom, PLAQUES[nom], BOIS, 2)
 $('#j-ai-lu').onclick = () => { voix.couper(); const f = aLu; aLu = null; f?.() }
@@ -296,47 +298,110 @@ const lireInscription = () => lirePres(M('cloche-des-grottes'), 'inscription', I
 const relire = $<HTMLButtonElement>('#relire')
 relire.onclick = () => { if (!aLu) sonnerie?.relire() }
 
-// ─── La cloche : maintenir la corde, un appui tenu = un coup ─────────────────────────────────────
-const zoneCorde = (() => {
-  const z = M('cloche-des-grottes').fiche.zones!.corde
-  const m = new Mesh(new BoxGeometry(z.demi[0] * 2 + 0.16, z.demi[1] * 2 + 0.1, z.demi[2] * 2 + 0.16), new MeshBasicMaterial({ visible: false }))
+// ─── La cloche : toucher la corde ou la tirer vers le bas, un geste = un coup ─────────────────────
+const zoneDe = (nom: 'corde' | 'inscription', marge: number) => {
+  const z = M('cloche-des-grottes').fiche.zones![nom]
+  const m = new Mesh(new BoxGeometry(z.demi[0] * 2 + marge, z.demi[1] * 2 + 0.1, z.demi[2] * 2 + marge), new MeshBasicMaterial({ visible: false }))
   m.position.set(...z.centre)
   M('cloche-des-grottes').racine.add(m)
   return m
-})()
+}
+const zoneCorde = zoneDe('corde', 0.16), zonePierre = zoneDe('inscription', 0)
+/** La pierre s'éclaire pendant qu'on en parle (elle dit de lire, jamais combien de coups). */
+// (une vraie lumière, sans halo : il cachait les mots)
+const lueurPierre = { o: new PointLight('#FFD27A', 0, 1.8, 1.5), allumee: false, force: 0 }
+{
+  const e = M('cloche-des-grottes').fiche.etiquettes!.find((x) => x.nom === 'inscription')!
+  lueurPierre.o.position.set(...e.centre).addScaledVector(new Vector3(...e.normale), 0.4).add(new Vector3(0, 0.22, 0))
+  M('cloche-des-grottes').racine.add(lueurPierre.o)
+}
+async function enParlantDeLaPierre(dit: Promise<void>): Promise<void> {
+  lueurPierre.allumee = true
+  relire.classList.add('a-relire')
+  await dit
+  await attendre(0.6)
+  lueurPierre.allumee = false
+  relire.classList.remove('a-relire')
+}
 const rayon = new Raycaster()
-const viser = (x: number, y: number) => { rayon.setFromCamera(new Vector2((x / canvas.clientWidth) * 2 - 1, -(y / canvas.clientHeight) * 2 + 1), R.camera); return rayon }
-let coups = 0, dernierCoup = 0
-const corde = new Maintenir(canvas, {
-  duree: 0.55, retour: 0.5, orbite: R.orbit,
-  touche: (x, y) => viser(x, y).intersectObject(zoneCorde, false).length > 0,
-  fini: () => {
-    coups++
-    dernierCoup = performance.now()
-    entree.sonner()
-    if (!params.has('muet')) tinter(330, -0.3, 1, 3)
-    noter(`la cloche : ${coups} coup${coups > 1 ? 's' : ''}`)
-    void gens.get('plume')!.vie.jouer('pencher', 0.6)
-    setTimeout(() => sonnerie && corde.armer(true), 250)
-  },
-})
+const surCorde = (r: Raycaster) => r.intersectObject(zoneCorde, false).length > 0
+const surPierre = (r: Raycaster) => !surCorde(r) && r.intersectObject(zonePierre, false).length > 0
+/** `silence` : le temps depuis le dernier coup, compté image par image (0,1 s au plus) : une machine lente laisse plus de temps. */
+let coups = 0, dernierCoup = 0, silence = 0
 /** Le geste en cours à la cloche : il attend que l'enfant s'arrête de sonner, puis rend le nombre de coups. */
 let sonnerie: { relire(): void } | null = null
+/** Le doigt sur la corde : un coup dès qu'il l'a tirée de TIRE points, qu'il la lâche, ou qu'il la tient un instant. */
+let prise: { id: number; y: number; sonne: boolean; tenue: ReturnType<typeof setTimeout> } | null = null
+const TIRE = 26, TENUE_CORDE = 450, REBOND = 220, SILENCE_CLOCHE = 2.4     // points ; millisecondes ; millisecondes ; secondes
+function coupDeCloche(): void {
+  if (!sonnerie || !$('#lecture-pres').hidden) return
+  if (performance.now() - dernierCoup < REBOND) return         // le rebond d'un doigt n'est pas un deuxième coup (il ne sonne pas)
+  signalerAgi()
+  coups++
+  dernierCoup = performance.now()
+  silence = 0
+  entree.tirer(1)
+  if (!prise) setTimeout(() => prise || entree.tirer(0), 160)
+  entree.sonner()
+  if (!params.has('muet')) tinter(330, -0.3, 1, 3)
+  noter(`la cloche : ${coups} coup${coups > 1 ? 's' : ''}`)
+  void gens.get('plume')!.vie.jouer('pencher', 0.6)
+}
+function lacherCorde(sonner: boolean): void {
+  const p = prise
+  if (!p) return
+  clearTimeout(p.tenue)
+  R.orbit.enabled = orbiteAvant
+  prise = null
+  if (sonner && !p.sonne) coupDeCloche()
+  else entree.tirer(0)
+}
+let orbiteAvant = R.orbit.enabled
+canvas.addEventListener('pointerdown', (e) => {
+  if (!sonnerie || prise || !$('#lecture-pres').hidden) return
+  versRayon(e)
+  if (!surCorde(rayon)) return
+  orbiteAvant = R.orbit.enabled
+  R.orbit.enabled = false
+  const p = { id: e.pointerId, y: e.clientY, sonne: false, tenue: setTimeout(() => { if (prise === p && !p.sonne) { p.sonne = true; coupDeCloche() } }, TENUE_CORDE) }
+  prise = p
+  entree.tirer(0.3)
+})
+addEventListener('pointermove', (e) => {
+  if (!prise || e.pointerId !== prise.id || prise.sonne) return
+  const k = (e.clientY - prise.y) / TIRE
+  entree.tirer(Math.min(1, Math.max(0.3, k)))
+  if (k >= 1) { prise.sonne = true; coupDeCloche() }
+})
+addEventListener('pointerup', (e) => { if (e.pointerId === prise?.id) lacherCorde(true) })
+addEventListener('pointercancel', (e) => { if (e.pointerId === prise?.id) lacherCorde(false) })
+preterOuverture(() => !!sonnerie)
+let gesteDit = false
 function sonner(): Promise<number> {
   coups = 0
-  corde.armer(true)
+  let lit = false
   relire.hidden = false
-  return new Promise((rendre) => {
+  const compte = new Promise<number>((rendre) => {
     sonnerie = {
-      relire: () => void (async () => { corde.armer(false); await lireInscription(); corde.armer(true) })(),
+      // Relu en cours de route : on recompte depuis le début, comme la pierre le demande.
+      relire: () => { if (!lit) { lit = true; signalerAgi(); void lireInscription().then(() => { lit = false; coups = 0 }) } },
     }
     const guetter = () => {
-      // le temps de l'enfant (le geste se tient en temps réel, même quand la page va plus vite)
-      if (coups > 0 && performance.now() - dernierCoup > 2200 && corde.p === 0) { corde.armer(false); sonnerie = null; relire.hidden = true; rendre(coups) }
+      // le temps de l'enfant (temps réel, même quand la page va plus vite)
+      if (!lit && !prise && coups > 0 && silence > SILENCE_CLOCHE) { sonnerie = null; relire.hidden = true; rendre(coups) }
       else void attendre(0.2).then(guetter)
     }
     guetter()
   })
+  const { geste, relance } = PAROLES_CLOCHE
+  relancer(compte, [
+    { apres: DELAIS[0], dire: () => enParlantDeLaPierre(dire(relance.qui, relance.texte, undefined, true)) },
+    { apres: DELAIS[1], dire: () => dire(geste.qui, geste.texte, undefined, true) },
+  ], () => lit || coups > 0 || !$('#bulle').hidden)
+  donnerLaMain((r) => (surCorde(r as Raycaster) ? coupDeCloche : surPierre(r as Raycaster) ? () => sonnerie?.relire() : null))
+  // Le geste s'explique une fois, l'inscription lue ; l'enfant peut déjà sonner.
+  if (!gesteDit) { gesteDit = true; voix.libre(dire(geste.qui, geste.texte, undefined, true)) }
+  return compte
 }
 
 // ─── Les moments des fiches, pas à pas ───────────────────────────────────────────────────────────
@@ -734,7 +799,8 @@ async function derouler(): Promise<void> {
     const w = waiting(H, etat, ctx)
     if (!w || w.pas.t === 'choix' || w.pas.t === 'geste' || !MOMENTS.has(w.moment.id)) return
     const p = w.pas
-    if (p.t === 'dit') await dire(p.qui, p.texte, p.qui === 'plume' ? 'triste' : undefined, !!p.consigne)
+    if (p.t === 'dit' && w.moment.id === 'entree-des-grottes' && p.texte.includes('sur la pierre')) await enParlantDeLaPierre(dire(p.qui, p.texte, 'pencher'))
+    else if (p.t === 'dit') await dire(p.qui, p.texte, p.qui === 'plume' ? 'triste' : undefined, !!p.consigne)
     else if (p.t === 'temps') await temps(w.moment, p.montre)
     else if (p.t === 'defi' && p.defi === 'inscription-de-la-cloche') await lireInscription()
     else if (p.t === 'defi') { await voir('plaques', 1.4); await attendre(0.4) }
@@ -766,11 +832,13 @@ async function laCloche(): Promise<void> {
     etat = step(H, etat, ctx, issue)
     const o = pas.issues.find((x) => x.id === issue)!
     if (o.aide) {
-      // Seul l'écho répond : on attend un peu (la cloche se tait), Plume hausse les épaules ; on recommence.
+      // Pas le bon compte : l'écho seul (trop peu), ou Mamie qui rit de loin dans le noir (trop) ; on relit, on recommence.
       noter(`(issue) ${o.montre ?? ''}`)
-      await attendre(1.6)
-      void gens.get('plume')!.vie.jouer('hausser')
-      await attendre(0.8)
+      await attendre(1)
+      const loin = o.dit?.qui === MAMIE
+      if (loin) { void voir('bouche', 1.2); tourner(plume, new Vector3(-0.1, 0, -3)); await attendre(0.8) }
+      if (o.dit) await enParlantDeLaPierre(dire(o.dit.qui, o.dit.texte, loin ? undefined : 'hausser'))
+      if (loin) { tourner(plume, M('cloche-des-grottes').racine.position); await voir('cloche', 1.2) }
       continue
     }
     // Un écho, puis des petits pas : Mamie sort de l'ombre de la bouche.
@@ -915,10 +983,10 @@ canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
   const n = !!nav.survoler(pret && touche ? rayon : null)
-  const c = !!sonnerie && rayon.intersectObject(zoneCorde, false).length > 0
+  const c = !!sonnerie && surCorde(rayon), ins = !!sonnerie && surPierre(rayon)
   const f = entree.farces.survoler(!n && !c && farcesLibres() ? rayon : null)
   const d = !n && !c && !f && drolesOuverts() && droles.survoler(rayon)
-  canvas.style.cursor = n || f || d || ecouter ? 'pointer' : c ? 'grab' : ''
+  canvas.style.cursor = n || f || d || ins || ecouter ? 'pointer' : c ? 'grab' : ''
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); entree.farces.survoler(null); canvas.style.cursor = '' })
 nav.prendre = (t) => { if (pret && touche) touche(t) }      // touchée pendant qu'on parlait encore (src/passer.ts)
@@ -927,6 +995,7 @@ canvas.addEventListener('pointerup', (e) => {
   versRayon(e)
   // L'utile d'abord (ce que l'histoire attend) ; la farce seulement si le doigt n'a rien trouvé.
   if (ecouter) return ecouter(coteTouche(e))
+  if (sonnerie) { if (surPierre(rayon) && $('#lecture-pres').hidden) sonnerie.relire(); return }
   const t = pret && touche ? nav.toucher(rayon) : null
   if (t) return touche!(t)
   const fa = farcesLibres() ? entree.farces.toucher(rayon) : null
@@ -974,6 +1043,8 @@ function image(dt: number): void {
   const prets = attentes.filter((a) => horloge >= a.fin)
   attentes = attentes.filter((a) => horloge < a.fin)
   for (const a of prets) a.tenir()
+  lueurPierre.force += ((lueurPierre.allumee ? 1 : 0) - lueurPierre.force) * Math.min(1, dt * 4)
+  lueurPierre.o.intensity = lueurPierre.force * (1.5 + 0.5 * Math.sin(horloge * 4))
   voix.image(dt)
   cam.image(dt)
   for (const [b, tr] of trajets) {
@@ -1037,6 +1108,7 @@ R.renderer.setAnimationLoop(() => {
   const now = performance.now()
   const dt = Math.min(Math.max((now - avant) / 1000, 0), 0.2)
   avant = now
+  silence += Math.min(dt, 0.1)
   image(dt * VITE)
   R.renderer.render(R.monde, R.camera)
 })
@@ -1045,6 +1117,10 @@ void partie()
 
 // Pour le robot (outils/jouer-grottes.cjs) : ce que la page montre, et où toucher à l'écran.
 declare global { interface Window { grottes: unknown } }
+const ecranDe = (o: Object3D) => {
+  const p = new Box3().setFromObject(o).getCenter(new Vector3()).project(R.camera), r = canvas.getBoundingClientRect()
+  return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height, dedans: Math.abs(p.x) < 1 && Math.abs(p.y) < 1 && p.z < 1 }
+}
 window.grottes = {
   etat: () => ({
     ici, lieu: etat.lieu, jour: etat.jour, moment: etat.moment, pret, ouverts: nav.ouverts.map((t) => t.vers), avec: etat.avec ?? null,
@@ -1056,12 +1132,9 @@ window.grottes = {
     evenements: etat.journal.flatMap((j) => j.evenements.map((v) => v.id)),
   }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
-  /** Où est la corde de la cloche à l'écran (pour l'appui tenu du robot). */
-  ouCorde: () => {
-    const p = new Box3().setFromObject(zoneCorde).getCenter(new Vector3()).project(R.camera)
-    const r = canvas.getBoundingClientRect()
-    return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height, dedans: Math.abs(p.x) < 1 && Math.abs(p.y) < 1 && p.z < 1 }
-  },
+  /** Où sont la corde de la cloche et sa pierre à l'écran (pour le robot). */
+  ouCorde: () => ecranDe(zoneCorde),
+  ouPierre: () => ecranDe(zonePierre),
   /** À l'écho : où toucher pour aller vers la clochette, ou dans la flaque. */
   ouEcho: (bon: boolean) => {
     const p = (bon ? ouMamie() : eaux[halte].g.position.clone()).project(R.camera), r = canvas.getBoundingClientRect()

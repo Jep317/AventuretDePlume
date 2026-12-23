@@ -4477,6 +4477,21 @@ Demande de Jérémie : « il regarde les planches, mais il ne sait pas forcémen
 - *Robot* : `outils/jouer-a-relire.cjs mot|notice|liste|plan` (le bouton allumé n'est couvert par rien, se touche pendant la
   parole, et on rejoue après). `#rappel=8` : le premier rappel au bout de 8 s.
 
+## La cloche des grottes : dire de lire, et un geste qui va de soi (23/12)
+
+Jérémie : « Pas d'indication pour dire de lire la consigne », puis « Pas évident qu'il faut rester appuyé, le mot dit tire ».
+
+- *Un écrit du décor s'annonce* : la mascotte dit qu'il y a un mot, où il est et qu'il dit quoi faire ; jamais ce qu'il dit.
+  L'objet qui porte l'écrit s'éclaire pendant la phrase (une vraie lumière : un halo posé devant cachait les mots).
+- *Le geste suit le verbe écrit* : « tire » = toucher la corde ou la tirer vers le bas, un coup par geste (sur `pointerup`, dès
+  26 points de tirage, ou après 0,45 s si l'on tient). Le geste s'explique une fois, après la lecture (« Touche la corde pour
+  tirer ! ») ; le nombre, jamais. `maintenir.ts` reste pour ce qui dure (lianes, radeau).
+- *Se tromper renvoie au texte* : trop peu, l'écho seul ; trop, Mamie rit de loin et ne vient pas (avant, elle venait quand
+  même : on réussissait sans lire). La pierre se touche pour la relire ; relire remet le compte à zéro.
+- *Compter le silence en images* : la page rend le compte après 2,4 s sans coup, mesurées image par image (0,1 s au plus) ;
+  en temps réel, une machine lente coupait l'enfant entre deux coups.
+- *Robot* : `outils/jouer-grottes.cjs --voie trop --patience` (touche et tire, trop peu, trop, pierre relue, relance).
+
 ## Le passage complet du 23/12 (au téléphone) : ce qu'il apprend
 - **Un bouton flottant et un choix écrit ne se partagent pas le bas de l'écran** : « Le mot de Margot » passait sous « Oui, c'est
   fini ! ». Quand `#fin-tournee` ou `#choix-ecrit` est là, `#flottants` monte au-dessus de la maison (tri.css). Une question
