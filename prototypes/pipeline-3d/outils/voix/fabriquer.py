@@ -98,7 +98,7 @@ for i, l in enumerate(lignes):
     best = None; t0 = time.time()
     preparer(qui, ex)
     for essai in range(int(os.environ.get('ESSAIS', '3'))):
-        torch.manual_seed(1000 + essai * 7 + i + passe * 5000)
+        torch.manual_seed(int(os.environ.get('GRAINE', '1000')) + essai * 7 + i + passe * 5000)
         for c in tts.t3.tfmr.layers: c.self_attn._forward_hooks.clear()   # Chatterbox en laisse trois par phrase : tout ralentit et la mémoire monte
         try:
             wav = tts.generate(pourtts(l.get('dit') or texte), language_id='fr', exaggeration=ex, cfg_weight=cfg)
