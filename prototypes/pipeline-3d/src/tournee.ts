@@ -293,7 +293,7 @@ const decors = new Map<string, Decor>()
 const VILLAGE = (await import('../scene/village.json')).default as unknown as { lieux: Record<string, { decor: string; en: [number, number]; lacet: number }> }
 // La boulangerie est une façade de la place : on la voit de trois quarts, avec la vraie place autour (Jérémie, 23/12 : « Bizarre de
 // sortir par le côté alors que c'est derrière »). Son repère est celui de la façade (scene/place.decor.json, facade.boulangerie).
-const BOULANGERIE = 'village.boulangerie'
+const PLACE = 'village.place', BOULANGERIE = 'village.boulangerie'
 const VOISINS: typeof VILLAGE.lieux = { ...VILLAGE.lieux, [BOULANGERIE]: { decor: 'boulangerie', en: [6.2, -2.0], lacet: -Math.PI / 2 } }
 /** Ce que la place montre en double quand on est à la boulangerie (qui a sa propre façade et sa lettre). */
 const DOUBLONS = ['facade.boulangerie', 'lettre']
@@ -918,7 +918,8 @@ let auMatin = false
 const auDodo = () => !COURRIER && !APRES && evalCondition(H, etat, seance.ctx, HEURE_DE_DORMIR)
 /** L'enfant a cherché un moment : la porte de l'auberge montre son rond doré. */
 let rondDeLAuberge = false
-const ardoiseOuverte = () => etat.lieu === 'village.place' && !etat.enCours && !auMatin && !auDodo() && !!etat.joues['livrer.l3'] && !!etat.joues['livrer.l4']
+const attendentLeMenu = () => !auMatin && !auDodo() && !!etat.joues['livrer.l3'] && !!etat.joues['livrer.l4']
+const ardoiseOuverte = () => etat.lieu === 'village.place' && !etat.enCours && attendentLeMenu()
 /** Le Capitaine parle de ses graines quand il a eu sa lettre ; ensuite, un petit panneau y mène aussi, de la place. */
 const jardinConnu = () => !etat.enCours && !auMatin && !auDodo() && !!etat.joues['remettre.l8']
 const grainesOuvertes = () => etat.lieu === 'port.bout-du-quai' && jardinConnu() && !!decor?.gens.has('capitaine')
@@ -1363,7 +1364,8 @@ const theatreOuvert = () => etat.lieu === 'village.place' && !etat.enCours && !a
 const THEATRE_DEDANS = 'village.theatre'
 let affiches: AffichesDehors | null = null
 /** En arrivant quelque part : quand la rue a eu ses lettres, la troupe vient de la rue attendre devant son théâtre (les mêmes
- *  habitants, pas des copies), ou dans sa salle si l'on y entre ; ailleurs, chacun est rentré chez soi. */
+ *  habitants, pas des copies), ou dans sa salle si l'on y entre ; ailleurs, chacun est rentré chez soi. De la boulangerie on voit la
+ *  place et son théâtre : la troupe y reste (Jérémie, 23/12 : « le héron a bougé »). */
 async function dresserTheatre(lieu: string, d: Decor): Promise<void> {
   theatre?.congedier()
   const place = decors.get('place'), rue = decors.get('rue'), salle = decors.get('theatre')
@@ -1377,13 +1379,13 @@ async function dresserTheatre(lieu: string, d: Decor): Promise<void> {
     }
     affiches.afficher(derniere)
   }
-  if (!place || !lettresDeLaRue() || (lieu !== 'village.place' && lieu !== THEATRE_DEDANS)) return
+  if (!place || !lettresDeLaRue() || ![PLACE, BOULANGERIE, THEATRE_DEDANS].includes(lieu)) return
   if (!theatre) place.groupe.add((theatre = new Theatre()).devant)
   if (lieu === THEATRE_DEDANS) theatre.monter(R.renderer, d.groupe)
   theatre.afficher(derniere)
   if (auMatin || auDodo() || !rue) return
   theatre.accueillir(new Map(['hector', 'lucien', 'mila', 'milo'].flatMap((id) => { const g = rue.gens.get(id); return g ? [[id, g] as const] : [] })), lieu === THEATRE_DEDANS)
-  for (const [id, g] of theatre.visibles()) d.gens.set(id, g)
+  for (const [id, g] of theatre.visibles()) (lieu === BOULANGERIE ? place : d).gens.set(id, g)
 }
 /** La lumière du théâtre, posée sur l'image (l'éclair, la nuit). */
 const lumiere = document.createElement('div')
@@ -1520,6 +1522,9 @@ async function entrerBoutique(n: number, clients: string[]): Promise<Boutique> {
   encore(n)
   const o = d.T.meubles.get('dedans')!
   if (!garnie) { garnie = true; garnir(R.renderer, o.racine, o.fiche, neuf) }
+  // Ceux qui attendaient sur la place, vus de la boulangerie, sont d'abord rendus à la rue : ils peuvent être clients.
+  rentrer()
+  theatre?.congedier()
   const placer = (id: string, de: Decor, nom: string) => { const p = o.fiche.places![nom]; return inviter(id, de, d, new Vector3(p.en[0], p.y ?? 0, p.en[1]), p.lacet) }
   placer('rosalie', dehors, 'rosalie')
   clients.forEach((c, i) => placer(c, rue, ['client', 'attend1', 'attend2'][i]))
@@ -1799,12 +1804,13 @@ const emprunte = (id: string) => invites.has(id) || !!theatre?.a(id)
  *  table, Hector reste devant son théâtre et ne rejoint Milo que le temps du menu (jouerLArdoise). */
 async function mettreATable(): Promise<void> {
   aTable.clear()
-  if (!ardoiseOuverte() || !decor || ici.lieu !== 'village.place') return
-  const rue = await decorDe('village.rue-de-mirabou')
+  // (De la boulangerie aussi : la table se voit au fond.)
+  if (!attendentLeMenu() || (ici.lieu === PLACE ? etat.enCours : ici.lieu !== BOULANGERIE)) return
+  const rue = await decorDe('village.rue-de-mirabou'), place = await decorDe(PLACE)
   for (const [id, [x, z, l]] of Object.entries(A_TABLE)) {
     const ou = new Vector3(x, 0, z)
-    if (!theatre?.a(id)) { if (!inviter(id, rue, decor, ou, l)) continue } else if (id === 'hector') continue
-    else preter(id, ou, l)
+    if (!theatre?.a(id)) { if (!inviter(id, rue, place, ou, l)) continue } else if (id === 'hector') continue
+    else preter(id, ou, l, place)
     aTable.add(id)
   }
 }
@@ -1822,8 +1828,8 @@ async function allerALAuberge(n: number): Promise<void> {
   lacet = Math.atan2(r.x - plume.racine.position.x, r.z - plume.racine.position.z)
 }
 /** Quelqu'un de la troupe, prêté à la place (repère de la place). */
-function preter(id: string, ou?: Vector3, l?: number): void {
-  const d = decor!, g = theatre!.preter(id, d.groupe)
+function preter(id: string, ou?: Vector3, l?: number, d = decor!): void {
+  const g = theatre!.preter(id, d.groupe)
   if (ou) g.b.racine.position.copy(ou)
   if (l !== undefined) g.b.racine.rotation.y = l
   const pres = obstaclesDes(() => [...d.T.meubles.values()].map((m) => m.racine))
@@ -4168,7 +4174,8 @@ function image(dt: number): void {
   const surElle = cq && regardeCasquette ? cq.m.position : null
   const regardPlume = surElle ?? (chante !== null && regardChant ? regardChant : trajet ? devant0 : theatre?.enScene ? theatre.milieu() : margot.b.racine.visible ? tete(margot.b) : parleur ? tete(parleur.b) : premier ? tete(premier.b) : R.camera.position)
   vivre(plume, viePlume, { t: horloge, plus: accroupi > 0.001 ? [{ nom: 'accroupir', u: accroupi }] : [], regard: regardPlume, ecoute: !!voix.parle || sceneCasquette, humeur: { content: 0.6 }, bouche: chante !== null ? 0.35 + 0.35 * Math.sin((horloge - chante) * 15) : voix.bouche('plume') })
-  for (const [id, g] of decor?.gens ?? []) {
+  // (À la boulangerie, ceux de la place, derrière, vivent aussi.)
+  for (const [id, g] of [...(decor?.gens ?? []), ...(ici.lieu === BOULANGERIE ? decors.get('place')!.gens : [])]) {
     g.vie.image(dt)
     const bas = marcher(id, g.b, dt)
     vivre(g.b, g.vie, { t: horloge, plus: bas > 0.001 ? [{ nom: 'accroupir', u: bas }] : [], regard: (id === 'barnabe' ? surElle : null) ?? theatre?.regard(id) ?? tete(plume), ecoute: !!voix.parle || sceneCasquette, humeur: theatre?.humeur(id) ?? humeurs.get(id) ?? { content: 0.4 }, bouche: voix.bouche(id) })
@@ -4213,6 +4220,7 @@ const boucle = () => {
 R.renderer.setAnimationLoop(boucle)
 void commencer(params.has('choix'), await departDonne(true))
 
+const dansLeGroupe = (o: Object3D, g: Group) => { for (let x: Object3D | null = o; x; x = x.parent) if (x === g) return true; return false }
 // Pour le robot (outils/jouer-tournee.cjs) : ce que la page montre, et où toucher à l'écran.
 declare global { interface Window { tournee: unknown } }
 window.tournee = {
@@ -4248,6 +4256,13 @@ window.tournee = {
   jouerPiece: (p: Histoire) => representer(partie, p),
   /** Mirabou en couleurs, la boîte à souhaits : ce qui est construit. */
   souhait: () => coinSouhaits?.montre ?? null,
+  /** Où se tient quelqu'un du village (robots) : le décor qui le montre, sa place dans ce décor, et s'il est dans l'image. */
+  ouSeTient: (id: string) => [...decors].flatMap(([cle, d]) => {
+    const o = d.groupe.visible ? d.gens.get(id)?.b.racine : undefined
+    if (!o?.visible || !dansLeGroupe(o, d.groupe)) return []
+    const q = tete(d.gens.get(id)!.b).project(R.camera), p = d.groupe.worldToLocal(o.getWorldPosition(new Vector3()))
+    return [{ cle, x: +p.x.toFixed(2), z: +p.z.toFixed(2), vu: Math.abs(q.x) < 1 && Math.abs(q.y) < 1 && q.z < 1 }]
+  }),
   theatre: () => ({ dresse: !!theatre, dedans: ici.lieu === THEATRE_DEDANS, enScene: !!theatre?.enScene }),
   /** Le jardin des mots, pour le juger à l'œil : y aller tout de suite, et y planter ce qu'on veut. */
   visiter: (lieu: string) => arriver(partie, lieu, null),

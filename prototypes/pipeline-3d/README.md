@@ -3541,6 +3541,9 @@ rideau ; le cahier garde neuf pièces à revoir et la préférée (`trace('theat
   lieu `village.theatre`). Ce qui se voit de loin (masques, rideaux de l'entrée) est en relief, pas peint : peint, il
   pixellise. Les cadres `affiche` et `affiche.2` reçoivent l'affiche de la dernière pièce. Avant de juger une façade, vérifier ce qui
   la cache dans le plan large (un réverbère cachait la porte).
+- *Une vue qui montre un autre lieu montre aussi ses gens* (23/12, Jérémie : « le héron a bougé ») : la boulangerie se joue sur la
+  vraie place ; Hector, Lucien et Milo, prêtés à la place, y restent donc quand on y va (`dresserTheatre`, `mettreATable`).
+  Avant, ils rentraient rue de Mirabou, et le théâtre restait vide dans l'image. `tournee.ouSeTient(id)` le vérifie.
 - « Passer ⏭ » est toujours là pendant la pièce.
 - *Essayer* : `tournee.html#annexe=theatre&annexes=neuf`. Robot : `outils/jouer-theatre.cjs` (`--pixel7`, `--piece
   hector,foret,boite,dodo`, `--spectacle` : la représentation seule, une image par réplique, avec `SONDE=`). Sans carte
