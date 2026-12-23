@@ -106,4 +106,11 @@ export const MOTS_D_ACTION: Record<string, Decoupage> = {
   reste: 'r e-ouvert s t muet-e',
   // Chapitre « Là-haut » (lot MM, 22/12) : le mot de la porte d'Anatole.
   soir: 's oi r',
+  // Le chantier à trois (23/12) : la taille se lit sur les deux plans.
+  grosse: 'g-dur r o ss muet-e',
+  petite: 'p e t i t muet-e',
+  petits: 'p e t i muet-t muet-s',
+  poutre: 'p ou t r muet-e',
+  longue: 'l on g-dur (u) muet-e',
+  rondins: 'r on d in muet-s',
 }

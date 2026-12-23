@@ -4,6 +4,7 @@ import { newGame, viewValue } from '../noyau/etat'
 import { randomOf } from '../noyau/hasard'
 import { search } from '../noyau/explorer'
 import type { Action, Contexte, Etat } from '../noyau/types'
+import { CHANTIER_A_TROIS } from './chantier'
 import { AVENTURE as h } from './index'
 import { SUITES, TEMPETE } from './tempete'
 
@@ -23,6 +24,14 @@ const jouer = (e: Etat, moment: string) => {
 }
 const aller = (e: Etat, ...vers: string[]) => { for (const v of vers) e = jusqua(begin(h, e, ctx, { type: 'aller', vers: v })); return e }
 const geste = (e: Etat, issue: string) => jusqua(step(h, e, ctx, issue))
+const construire = (e: Etat): Etat => {
+  for (const p of CHANTIER_A_TROIS) {
+    if (e.lieu !== p.lieu) e = aller(e, p.lieu)
+    e = jouer(e, p.plan)
+    for (const { bon } of p.etapes) e = jusqua(step(h, jouer(e, `chantier.${bon}`), ctx, bon))
+  }
+  return e
+}
 const placer = (e: Etat, aide: string, poste: string) => geste(jouer(e, `placer.${aide}`), poste)
 const veille = (e: Etat, poste: string) => geste(jouer(geste(jouer(e, 'partir-en-veille'), poste), `veille.${poste}`), 'fait')
 const avec = (e: Etat, faits: Etat['faits'], sait: string[] = []): Etat => ({ ...structuredClone(e), faits: { ...e.faits, ...faits }, sait: [...e.sait, ...sait] })
@@ -297,7 +306,7 @@ describe('les réconciliations, selon les choix d’avant (Q4)', () => {
     e = jouer(e, 'les-deux-mots')
     e = geste(e, 'grand-barrage')
     expect(e.faits['riviere.voie']).toBe('aucune')
-    e = geste(e, 'barrage-bas-avec-passe')
+    e = construire(geste(e, 'barrage-bas-avec-passe'))
     expect([e.faits['riviere.voie'], e.faits['voisins.reconcilies'], e.faits['riviere.sans-chenal'], e.faits['pont.etat']]).toEqual(['partagee', true, true, 'repare'])
   })
 
