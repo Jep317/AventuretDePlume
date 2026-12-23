@@ -5,7 +5,7 @@
   "fichier": "d284116c.mp3",
   "sim": 0.92,
   "entendu": "On y va, je vois un phare et des petites maisons.",
-  "duree": 3.65,
+  "duree": 3.14,
   "exag": 1,
   "cfg": 0.3,
   "emotion": {
@@ -34,7 +34,7 @@
   "fichier": "8204d374.mp3",
   "sim": 0.94,
   "entendu": "Cinq lettres remises. Je fais trois bons de joie. Allons-le dire à Barnabé à la poste.",
-  "duree": 5.35,
+  "duree": 4.8,
   "exag": 0.99,
   "cfg": 0.3,
   "emotion": {
@@ -48,7 +48,7 @@
   "fichier": "1ce6d633.mp3",
   "sim": 0.87,
   "entendu": "Bon, un vieux jardin de l'autre côté du ravin, mais le pont est caché.",
-  "duree": 4.94,
+  "duree": 4.7,
   "exag": 0.84,
   "cfg": 0.3,
   "emotion": {
@@ -62,7 +62,7 @@
   "fichier": "66bfe77b.mp3",
   "sim": 1.0,
   "entendu": "J'y suis, un jardin caché, avec des carottes.",
-  "duree": 4.2,
+  "duree": 3.5,
   "exag": 1,
   "cfg": 0.3,
   "emotion": {
@@ -76,7 +76,7 @@
   "fichier": "ecd7cfc8.mp3",
   "sim": 1.0,
   "entendu": "Je lis encore la pancarte puis je touche une carotte.",
-  "duree": 2.98,
+  "duree": 2.83,
   "exag": 0.84,
   "cfg": 0.3,
   "emotion": {
@@ -118,7 +118,7 @@
   "fichier": "8af4b273.mp3",
   "sim": 0.87,
   "entendu": "Un grand saut de la peau? Ça, je sais faire, je saute!",
-  "duree": 3.36,
+  "duree": 3.14,
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": {
@@ -132,7 +132,7 @@
   "fichier": "804277f2.mp3",
   "sim": 1.0,
   "entendu": "Je saute par-dessus le ravin, où je continue sur le sentier.",
-  "duree": 5.68,
+  "duree": 4.1,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -146,7 +146,7 @@
   "fichier": "e35f5b6b.mp3",
   "sim": 0.57,
   "entendu": "Et notre foi, le jardin m'attendra.",
-  "duree": 2.75,
+  "duree": 2.35,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -216,7 +216,7 @@
   "fichier": "4ccc6fab.mp3",
   "sim": 1.0,
   "entendu": "Et hop, je retourne sur le sentier !",
-  "duree": 3.53,
+  "duree": 2.38,
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": {
@@ -230,7 +230,7 @@
   "fichier": "97af2ddf.mp3",
   "sim": 1.0,
   "entendu": "Mon jardin caché, c'est là que j'ai trouvé ma carotte dorée.",
-  "duree": 4.52,
+  "duree": 3.55,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -259,7 +259,7 @@
   "fichier": "53d1ad37.mp3",
   "sim": 0.78,
   "entendu": "— Oh ! je l'être tout en haut de l'arbre ! Je saute !",
-  "duree": 5.05,
+  "duree": 4.82,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -284,7 +284,7 @@
   "fichier": "89efe498.mp3",
   "sim": 0.77,
   "entendu": "mign mign j'ai des miettes partout",
-  "duree": 3.82,
+  "duree": 2.95,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -385,7 +385,7 @@
   "fichier": "c3ee0706.mp3",
   "sim": 1.0,
   "entendu": "J'ai reçu une lettre, une lettre toute violette.",
-  "duree": 3.05,
+  "duree": 2.81,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -399,7 +399,7 @@
   "fichier": "114b46a8.mp3",
   "sim": 0.92,
   "entendu": "Dites la lettre avec moi, quand tu as fini, touche le bouton vert.",
-  "duree": 4.2,
+  "duree": 3.48,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": {
@@ -427,7 +427,7 @@
   "fichier": "0ae1ceb4.mp3",
   "sim": 1.0,
   "entendu": "Un mot de Margot, lis-le ! Où sont les lettres envolées ?",
-  "duree": 3.98,
+  "duree": 3.5,
   "exag": 0.79,
   "cfg": 0.3,
   "emotion": {
@@ -498,7 +498,7 @@
   "fichier": "217296fd.mp3",
   "sim": 0.78,
   "entendu": "C'est une idée ! Le vieux plan du grenier !",
-  "duree": 3.96,
+  "duree": 3.07,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -584,7 +584,7 @@
   "fichier": "6874b954.mp3",
   "sim": 0.78,
   "entendu": "Bonjour, j'ai celle. J'ai une lettre pour vous.",
-  "duree": 3.2,
+  "duree": 2.57,
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": {
@@ -642,7 +642,7 @@
   "fichier": "21b72029.mp3",
   "sim": 1.0,
   "entendu": "Tout est juste, mais il y a trop de lettres à la fin.",
-  "duree": 2.45,
+  "duree": 2.3,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -653,7 +653,7 @@
   "fichier": "f7bb6a7a.mp3",
   "sim": 1.0,
   "entendu": "Regarde bien comment on l'écrit puis touche valider.",
-  "duree": 3.6,
+  "duree": 3.43,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -675,7 +675,7 @@
   "fichier": "7f6f7e54.mp3",
   "sim": 1.0,
   "entendu": "C'est un peu trop. Tu peux reprendre un sac.",
-  "duree": 2.55,
+  "duree": 2.16,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -697,7 +697,7 @@
   "fichier": "43f8f923.mp3",
   "sim": 0.8,
   "entendu": "A qui va-t-il faire plaisir, lilez-nous sur les boîtes.",
-  "duree": 3.12,
+  "duree": 2.93,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -747,7 +747,7 @@
   "fichier": "92807d35.mp3",
   "sim": 1.0,
   "entendu": "Chaque pancarte est à sa place !",
-  "duree": 3.4,
+  "duree": 3.1,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -758,7 +758,7 @@
   "fichier": "b1ffc225.mp3",
   "sim": 0.8,
   "entendu": "Des pancartes vertes sont dans leur place.  Cherche les autres.",
-  "duree": 4.6,
+  "duree": 3.6,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -769,7 +769,7 @@
   "fichier": "d607dd9d.mp3",
   "sim": 1.0,
   "entendu": "Frappe à la porte de Gisèle avant d'entrer.",
-  "duree": 2.45,
+  "duree": 2.33,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -817,7 +817,7 @@
   "fichier": "56249337.mp3",
   "sim": 1.0,
   "entendu": "J'ouvre le carnet de la fête. Qu'est-ce qu'on a trouvé aujourd'hui ?",
-  "duree": 4.84,
+  "duree": 3.79,
   "exag": 0.79,
   "cfg": 0.3,
   "emotion": {
@@ -930,7 +930,7 @@
   "fichier": "2b138d41.mp3",
   "sim": 0.91,
   "entendu": "Ce n'est pas le même mot. Je reviens l'adresse.",
-  "duree": 2.8,
+  "duree": 2.35,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -958,7 +958,7 @@
   "fichier": "97b52faa.mp3",
   "sim": 0.9,
   "entendu": "Je peux m'affaire sur le banc, jusqu'au soir.",
-  "duree": 2.69,
+  "duree": 2.52,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -997,7 +997,7 @@
   "fichier": "d4b3334f.mp3",
   "sim": 0.9,
   "entendu": "Ah mon courrier est pour l'autre riz, je prends le chemin de la forêt !",
-  "duree": 4.2,
+  "duree": 3.91,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -1194,7 +1194,7 @@
   "fichier": "f998ba03.mp3",
   "sim": 0.87,
   "entendu": "Qui va où ? Je lis leur mot et je pose les portraits sur le plan.",
-  "duree": 5.85,
+  "duree": 5.16,
   "exag": 0.79,
   "cfg": 0.3,
   "emotion": {
@@ -1281,7 +1281,7 @@
   "fichier": "1f492bdb.mp3",
   "sim": 0.89,
   "entendu": "Pas de nous, juste une petite note de musique.",
-  "duree": 4.37,
+  "duree": 3.53,
   "exag": 0.79,
   "cfg": 0.3,
   "emotion": {
@@ -1309,7 +1309,7 @@
   "fichier": "1ce80868.mp3",
   "sim": 0.88,
   "entendu": "qui écrit ses lettres violettes. Je vais trouver.",
-  "duree": 2.62,
+  "duree": 2.59,
   "exag": 0.79,
   "cfg": 0.3,
   "emotion": {
@@ -1366,7 +1366,7 @@
   "fichier": "7d304218.mp3",
   "sim": 0.89,
   "entendu": "Ah, bravo ! Tu as trouvé !",
-  "duree": 2.59,
+  "duree": 2.47,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -1388,7 +1388,7 @@
   "fichier": "c1256998.mp3",
   "sim": 0.95,
   "entendu": "Oh, je te montre une lettre. A toi de continuer.",
-  "duree": 4.15,
+  "duree": 3.65,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -1446,7 +1446,7 @@
   "fichier": "25a76cc1.mp3",
   "sim": 1.0,
   "entendu": "Où peut-on s'asseoir ?",
-  "duree": 1.25,
+  "duree": 1.08,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -1457,7 +1457,7 @@
   "fichier": "0ba159e6.mp3",
   "sim": 0.77,
   "entendu": "Avec quoi regardent-on les étoiles ?",
-  "duree": 2.15,
+  "duree": 1.99,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -1468,7 +1468,7 @@
   "fichier": "c66268f6.mp3",
   "sim": 0.8,
   "entendu": "Regarde, des jeunes, pour toi !",
-  "duree": 2.06,
+  "duree": 1.97,
   "exag": 1,
   "cfg": 0.3,
   "emotion": {
@@ -1482,7 +1482,7 @@
   "fichier": "99dfd170.mp3",
   "sim": 0.8,
   "entendu": "Il manque encore des pelottes",
-  "duree": 1.63,
+  "duree": 1.61,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -1493,7 +1493,7 @@
   "fichier": "64bb92a9.mp3",
   "sim": 0.89,
   "entendu": "C'est sa commande de pelote, on la prépare",
-  "duree": 2.86,
+  "duree": 2.59,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -1567,7 +1567,7 @@
   "fichier": "20c344e5.mp3",
   "sim": 1.0,
   "entendu": "C'est par là. Je retiens ce chemin.",
-  "duree": 2.05,
+  "duree": 1.8,
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": {
@@ -1609,7 +1609,7 @@
   "fichier": "e7abbd8d.mp3",
   "sim": 0.86,
   "entendu": "Sans balance un peu, j'aime bien !",
-  "duree": 1.94,
+  "duree": 1.85,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -1631,7 +1631,7 @@
   "fichier": "dc5dbc74.mp3",
   "sim": 1.0,
   "entendu": "Mon courrier m'attend de l'autre côté du pont.",
-  "duree": 2.28,
+  "duree": 2.26,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -1695,7 +1695,7 @@
   "fichier": "886f3474.mp3",
   "sim": 1.0,
   "entendu": "Le plateau est plein, touche une gourmandise pour la reposer.",
-  "duree": 3.15,
+  "duree": 2.88,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": {
@@ -1766,7 +1766,7 @@
   "fichier": "207dc123.mp3",
   "sim": 1.0,
   "entendu": "Je rentre au village pour ce soir.",
-  "duree": 2.45,
+  "duree": 2.3,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -1805,7 +1805,7 @@
   "fichier": "dc09b3c2.mp3",
   "sim": 1.0,
   "entendu": "Merci, en route pour la poste.",
-  "duree": 2.05,
+  "duree": 1.94,
   "exag": 0.79,
   "cfg": 0.3,
   "emotion": {
@@ -1834,7 +1834,7 @@
   "fichier": "469df0cb.mp3",
   "sim": 1.0,
   "entendu": "Une lettre. Elle était bien cachée.",
-  "duree": 2.26,
+  "duree": 1.99,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -1947,7 +1947,7 @@
   "fichier": "cda58f2a.mp3",
   "sim": 1.0,
   "entendu": "Regarde Lola, une passe sur le côté du barrage.",
-  "duree": 3.3,
+  "duree": 2.86,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -1961,7 +1961,7 @@
   "fichier": "33627dde.mp3",
   "sim": 1.0,
   "entendu": "Il reste la lettre du professeur.",
-  "duree": 2.0,
+  "duree": 1.87,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -1975,7 +1975,7 @@
   "fichier": "496793ff.mp3",
   "sim": 1.0,
   "entendu": "Bonsoir, professeur. J'ai une lettre pour vous.",
-  "duree": 3.76,
+  "duree": 3.14,
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": {
@@ -2045,7 +2045,7 @@
   "fichier": "62395cb2.mp3",
   "sim": 0.89,
   "entendu": "Oh, bravo ! Tu as réussi !",
-  "duree": 3.72,
+  "duree": 3.05,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -2056,7 +2056,7 @@
   "fichier": "0b5fe86e.mp3",
   "sim": 1.0,
   "entendu": "Regarde la case orange, la première lettre n'est pas la bonne.",
-  "duree": 3.86,
+  "duree": 3.7,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -2078,7 +2078,7 @@
   "fichier": "29058f15.mp3",
   "sim": 1.0,
   "entendu": "Il reste des places vides ?",
-  "duree": 2.26,
+  "duree": 2.09,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -2089,7 +2089,7 @@
   "fichier": "df15a02f.mp3",
   "sim": 1.0,
   "entendu": "Je te pose une étiquette, à toi pour la suite.",
-  "duree": 2.5,
+  "duree": 2.35,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -2111,7 +2111,7 @@
   "fichier": "d737af6f.mp3",
   "sim": 0.89,
   "entendu": "Je n'ai pas assez de j'aime.  Ce sera pour une autre fois ?",
-  "duree": 3.65,
+  "duree": 3.17,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -2137,7 +2137,7 @@
   "fichier": "2d06770e.mp3",
   "sim": 1.0,
   "entendu": "Tiens, j'ai un peu moins peur.",
-  "duree": 2.23,
+  "duree": 1.8,
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": {
@@ -2151,7 +2151,7 @@
   "fichier": "ce1a938f.mp3",
   "sim": 0.78,
   "entendu": "Je reline mon billet puis je lis les ragots.",
-  "duree": 3.38,
+  "duree": 2.42,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -2184,7 +2184,7 @@
   "fichier": "07ff89ba.mp3",
   "sim": 0.75,
   "entendu": "Voilà. Tout est rangé. Quelle forceuse cette chourette.",
-  "duree": 2.98,
+  "duree": 2.83,
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": {
@@ -2198,7 +2198,7 @@
   "fichier": "7b00b168.mp3",
   "sim": 0.88,
   "entendu": "Les 4 pancartes sont mal placées, relis les.",
-  "duree": 4.24,
+  "duree": 3.22,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -2209,7 +2209,7 @@
   "fichier": "da7dc2d9.mp3",
   "sim": 0.83,
   "entendu": "Assez-toi et repose tes pattes.",
-  "duree": 3.12,
+  "duree": 1.8,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -2231,7 +2231,7 @@
   "fichier": "0f744338.mp3",
   "sim": 0.86,
   "entendu": "On remet ses pancartes à leur place",
-  "duree": 1.9,
+  "duree": 1.75,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -2245,7 +2245,7 @@
   "fichier": "1efa8255.mp3",
   "sim": 0.8,
   "entendu": "Ah, tu es la première journée, on fait une belle équipe toi et moi.",
-  "duree": 4.15,
+  "duree": 3.94,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -2273,7 +2273,7 @@
   "fichier": "5980c232.mp3",
   "sim": 1.0,
   "entendu": "De quelle couleur ? Et pour qui ?",
-  "duree": 2.38,
+  "duree": 1.99,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -2400,7 +2400,7 @@
   "fichier": "9223e6bc.mp3",
   "sim": 1.0,
   "entendu": "Je peux me promener sous les arbres ?",
-  "duree": 3.12,
+  "duree": 2.28,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -2442,7 +2442,7 @@
   "fichier": "3242ff01.mp3",
   "sim": 1.0,
   "entendu": "Ma sacoche est prête, et toi ?",
-  "duree": 2.4,
+  "duree": 2.21,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -2546,7 +2546,7 @@
   "fichier": "f9cd212f.mp3",
   "sim": 1.0,
   "entendu": "Regarde, j'ai reçu cette lettre.",
-  "duree": 3.05,
+  "duree": 2.93,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -2560,7 +2560,7 @@
   "fichier": "16595421.mp3",
   "sim": 1.0,
   "entendu": "Bravo ! Oui, c'est là !",
-  "duree": 1.95,
+  "duree": 1.78,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -2647,7 +2647,7 @@
   "fichier": "43778b62.mp3",
   "sim": 1.0,
   "entendu": "Où est-ce que je vais maintenant ?",
-  "duree": 3.2,
+  "duree": 1.94,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -2661,7 +2661,7 @@
   "fichier": "4906a28c.mp3",
   "sim": 1.0,
   "entendu": "Il en reste encore à trouver.",
-  "duree": 1.78,
+  "duree": 1.68,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -2717,7 +2717,7 @@
   "fichier": "933cd4bf.mp3",
   "sim": 1.0,
   "entendu": "Je lis votre mot et je le porte à Rosalie.",
-  "duree": 2.9,
+  "duree": 2.42,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -2746,7 +2746,7 @@
   "fichier": "995d2862.mp3",
   "sim": 0.93,
   "entendu": "Pau, touche les lettres pour écrire le mot.",
-  "duree": 2.93,
+  "duree": 2.71,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -2768,7 +2768,7 @@
   "fichier": "5945f36e.mp3",
   "sim": 1.0,
   "entendu": "Le début est juste, regarde la case orange, c'est là qu'il faut changer.",
-  "duree": 4.05,
+  "duree": 3.72,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -2779,7 +2779,7 @@
   "fichier": "b1db4fb1.mp3",
   "sim": 0.91,
   "entendu": "Réunis ta phrase, quelque chose n'est pas à sa place.",
-  "duree": 3.1,
+  "duree": 2.83,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -2801,7 +2801,7 @@
   "fichier": "c84dc4f9.mp3",
   "sim": 1.0,
   "entendu": "Un timbre, c'est pour l'album de Barnabé à La Poste.",
-  "duree": 3.45,
+  "duree": 3.24,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -2854,7 +2854,7 @@
   "fichier": "acb52f1e.mp3",
   "sim": 0.88,
   "entendu": "Si je touche l'image, le tronc siffle.",
-  "duree": 3.07,
+  "duree": 2.76,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -2876,7 +2876,7 @@
   "fichier": "363932a3.mp3",
   "sim": 1.0,
   "entendu": "Tiens, je me vois, mais ce n'est pas mon wagon !",
-  "duree": 2.57,
+  "duree": 2.4,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -2887,7 +2887,7 @@
   "fichier": "6a31e49c.mp3",
   "sim": 0.9,
   "entendu": "Le vent souffle fort, ici, on pleine ou on marche.",
-  "duree": 3.7,
+  "duree": 3.41,
   "exag": 0.79,
   "cfg": 0.3,
   "emotion": {
@@ -2901,7 +2901,7 @@
   "fichier": "3bda43e2.mp3",
   "sim": 0.92,
   "entendu": "Oh ! Chevret a aussi mélangé les pancartes d'ici. Je peux les ranger.",
-  "duree": 5.44,
+  "duree": 4.25,
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": {
@@ -2937,7 +2937,7 @@
   "fichier": "cb706e24.mp3",
   "sim": 1.0,
   "entendu": "Ici, on boit de l'eau fraîche.",
-  "duree": 2.69,
+  "duree": 2.02,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -2959,7 +2959,7 @@
   "fichier": "518caff3.mp3",
   "sim": 1.0,
   "entendu": "Où sont les grands miroirs ?",
-  "duree": 1.49,
+  "duree": 1.46,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -2970,7 +2970,7 @@
   "fichier": "d2e743f4.mp3",
   "sim": 0.85,
   "entendu": "Je lis les pancartes, j'en touche deux et je change de place.",
-  "duree": 3.26,
+  "duree": 3.22,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -3026,7 +3026,7 @@
   "fichier": "a5a39c67.mp3",
   "sim": 0.9,
   "entendu": "Oh, une caisse de laine avec un mot de giselle !",
-  "duree": 3.76,
+  "duree": 2.47,
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": {
@@ -3069,7 +3069,7 @@
   "fichier": "cc00c490.mp3",
   "sim": 1.0,
   "entendu": "D'abord, je choisis une lettre dans ma sacoche.",
-  "duree": 2.5,
+  "duree": 2.35,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -3282,7 +3282,7 @@
   "fichier": "41f50123.mp3",
   "sim": 0.67,
   "entendu": "Merci, on dine, à bientôt !",
-  "duree": 3.76,
+  "duree": 3.29,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -3296,7 +3296,7 @@
   "fichier": "aa699add.mp3",
   "sim": 0.71,
   "entendu": "Oh, une chorale de moineau ! Quelle concert !",
-  "duree": 2.85,
+  "duree": 2.59,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -3310,7 +3310,7 @@
   "fichier": "be448fd6.mp3",
   "sim": 0.6,
   "entendu": "Alors, il part en bateau.",
-  "duree": 2.33,
+  "duree": 1.99,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": {
@@ -3381,7 +3381,7 @@
   "fichier": "21212d91.mp3",
   "sim": 0.93,
   "entendu": "Attends, j'ai encore la pomme de Lucie, je retourne à l'alpache pour chevrette.",
-  "duree": 4.8,
+  "duree": 4.44,
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": {
@@ -3396,7 +3396,7 @@
   "fichier": "2e2ae09b.mp3",
   "sim": 0.86,
   "entendu": "Lélie a sorti ses pinceaux, on va la voir dans la rue de Nérabou.",
-  "duree": 4.7,
+  "duree": 4.32,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -3410,7 +3410,7 @@
   "fichier": "bcd801f0.mp3",
   "sim": 1.0,
   "entendu": "Margot est dans la forêt",
-  "duree": 1.49,
+  "duree": 1.46,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": {
@@ -3510,7 +3510,7 @@
   "fichier": "072f6e54.mp3",
   "sim": 1.0,
   "entendu": "Je touche une lettre dans ma sacoche pour la lire.",
-  "duree": 3.32,
+  "duree": 2.54,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": {
@@ -3524,7 +3524,7 @@
   "fichier": "d1a704e6.mp3",
   "sim": 0.77,
   "entendu": "Ah, qui est cette lettre? Je l'ai arrêté, puis je vais voir la bonne personne!",
-  "duree": 4.3,
+  "duree": 4.1,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -3538,7 +3538,7 @@
   "fichier": "59481e1d.mp3",
   "sim": 1.0,
   "entendu": "Une réponse ! Ça fait chaud au cœur !",
-  "duree": 2.57,
+  "duree": 2.16,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -3552,7 +3552,7 @@
   "fichier": "67c5a373.mp3",
   "sim": 1.0,
   "entendu": "Non, pas celui-là. Je relis l'annonce.",
-  "duree": 2.9,
+  "duree": 2.57,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": {
@@ -3566,7 +3566,7 @@
   "fichier": "d73ff7f7.mp3",
   "sim": 1.0,
   "entendu": "Il faut que toute l'annonce soit vraie du début à la fin.",
-  "duree": 5.35,
+  "duree": 5.06,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -3595,7 +3595,7 @@
   "fichier": "532fde6b.mp3",
   "sim": 0.8,
   "entendu": "Et en sortie de l'eau, il est tout mouillé.",
-  "duree": 2.7,
+  "duree": 2.28,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -3609,7 +3609,7 @@
   "fichier": "5019c4f3.mp3",
   "sim": 0.82,
   "entendu": "Non, rien d'ici. Je reviens le petit mot.",
-  "duree": 2.75,
+  "duree": 2.47,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -3667,7 +3667,7 @@
   "fichier": "632866d2.mp3",
   "sim": 1.0,
   "entendu": "Attention, l'escalier descend.",
-  "duree": 2.78,
+  "duree": 2.52,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -3703,7 +3703,7 @@
   "fichier": "df507f5a.mp3",
   "sim": 0.88,
   "entendu": "Le voilà au mer. Bon vent, petit bateau.",
-  "duree": 2.74,
+  "duree": 2.57,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -3717,7 +3717,7 @@
   "fichier": "be8b69f2.mp3",
   "sim": 0.86,
   "entendu": "On se promène tout sur l'endroit où tu veux aller.",
-  "duree": 3.92,
+  "duree": 3.05,
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": {
@@ -3745,7 +3745,7 @@
   "fichier": "ef9aedac.mp3",
   "sim": 0.86,
   "entendu": "Je vais mettre de côté ce que j'ai déjà essayé.",
-  "duree": 3.19,
+  "duree": 2.47,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": {
@@ -3759,7 +3759,7 @@
   "fichier": "24bb6cfd.mp3",
   "sim": 1.0,
   "entendu": "Je relis l'annonce, puis je touche un objet sur l'étagère.",
-  "duree": 3.19,
+  "duree": 2.88,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": {
@@ -3801,7 +3801,7 @@
   "fichier": "f48ea46a.mp3",
   "sim": 0.9,
   "entendu": "Ce mot est pour moi. Je le relis, tu fais ce qu'il demande.",
-  "duree": 4.08,
+  "duree": 3.6,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -3815,7 +3815,7 @@
   "fichier": "0c9f31ff.mp3",
   "sim": 0.91,
   "entendu": "Oh, va petit bateau, bon voyage !",
-  "duree": 3.38,
+  "duree": 3.24,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -3871,7 +3871,7 @@
   "fichier": "f711d47a.mp3",
   "sim": 0.94,
   "entendu": "On peut l'aider toi et moi, je pense les lettres et tu m'aides à les lire.",
-  "duree": 3.6,
+  "duree": 3.48,
   "exag": 0.79,
   "cfg": 0.3,
   "emotion": {
@@ -3941,7 +3941,7 @@
   "fichier": "aeb89a25.mp3",
   "sim": 1.0,
   "entendu": "Je pose chaque portrait sur un lieu, puis je pars aider moi aussi.",
-  "duree": 4.42,
+  "duree": 4.22,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": {
@@ -3955,7 +3955,7 @@
   "fichier": "66e42199.mp3",
   "sim": 1.0,
   "entendu": "Je vais voir le baromètre du professeur sous l'abri.",
-  "duree": 3.24,
+  "duree": 3.1,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": {
@@ -3983,7 +3983,7 @@
   "fichier": "81219e74.mp3",
   "sim": 0.92,
   "entendu": "Il y a une longue jupe et un poteau plein de chemins.",
-  "duree": 2.74,
+  "duree": 2.62,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -3997,7 +3997,7 @@
   "fichier": "95bcc146.mp3",
   "sim": 1.0,
   "entendu": "Ce n'est pas le bon moment. Je relis le petit mot.",
-  "duree": 3.4,
+  "duree": 2.9,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -4025,7 +4025,7 @@
   "fichier": "48508404.mp3",
   "sim": 0.93,
   "entendu": "Le bon à côté de l'abri, je pourrais m'y reposer jusqu'au soir.",
-  "duree": 4.52,
+  "duree": 3.41,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": {
@@ -4039,7 +4039,7 @@
   "fichier": "110bfb0b.mp3",
   "sim": 0.86,
   "entendu": "Et on dit, son bateau passe peut-être par la mer.",
-  "duree": 3.84,
+  "duree": 3.1,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -4067,7 +4067,7 @@
   "fichier": "b8ec4f74.mp3",
   "sim": 0.91,
   "entendu": "Un petit mot dit parfois qu'en venir, si ce n'est pas l'heure, je peux attendre.",
-  "duree": 4.3,
+  "duree": 3.94,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -4081,7 +4081,7 @@
   "fichier": "d1397a06.mp3",
   "sim": 0.82,
   "entendu": "Mais voilà, elles ne sont même pas cassées.",
-  "duree": 3.4,
+  "duree": 3.12,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -4095,7 +4095,7 @@
   "fichier": "328ae0ad.mp3",
   "sim": 1.0,
   "entendu": "Elle vole vite. Elle peut porter mon mot au village.",
-  "duree": 3.24,
+  "duree": 2.83,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -4109,7 +4109,7 @@
   "fichier": "d1c80469.mp3",
   "sim": 0.87,
   "entendu": "Je rentre au village où je vais voir on dîne au port.",
-  "duree": 4.24,
+  "duree": 3.65,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -4123,7 +4123,7 @@
   "fichier": "6d63dfd4.mp3",
   "sim": 0.8,
   "entendu": "Oh ! Manny Bérénice m'attend devant l'ouverture !",
-  "duree": 4.63,
+  "duree": 3.86,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": {
@@ -4137,7 +4137,7 @@
   "fichier": "e7aac908.mp3",
   "sim": 0.89,
   "entendu": "ce sentier monte vers la have du petit train",
-  "duree": 3.05,
+  "duree": 2.83,
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": {
@@ -4151,7 +4151,7 @@
   "fichier": "358d5e7e.mp3",
   "sim": 1.0,
   "entendu": "Un cadeau pour moi ? Oh, merci, merci !",
-  "duree": 3.0,
+  "duree": 2.86,
   "exag": 1,
   "cfg": 0.3,
   "emotion": {
@@ -4221,7 +4221,7 @@
   "fichier": "b5abe21a.mp3",
   "sim": 1.0,
   "entendu": "Je rentre dans les grottes",
-  "duree": 1.9,
+  "duree": 1.7,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -4249,7 +4249,7 @@
   "fichier": "0c648033.mp3",
   "sim": 0.78,
   "entendu": "C'est le matin, je relis mon petit mot, puis j'ai le vent par navet à la poste.",
-  "duree": 4.85,
+  "duree": 4.44,
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": {
@@ -4277,7 +4277,7 @@
   "fichier": "48322d4c.mp3",
   "sim": 0.89,
   "entendu": "Dis Barnabé, c'est toi qui m'a écrit.",
-  "duree": 2.95,
+  "duree": 2.76,
   "exag": 0.79,
   "cfg": 0.3,
   "emotion": {
@@ -4291,7 +4291,7 @@
   "fichier": "dd68f97d.mp3",
   "sim": 0.8,
   "entendu": "et ménage là tout près, il veut bien me porter.",
-  "duree": 3.95,
+  "duree": 3.22,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -4302,7 +4302,7 @@
   "fichier": "8b8c8193.mp3",
   "sim": 1.0,
   "entendu": "Presque ! Tu peux essayer encore !",
-  "duree": 2.62,
+  "duree": 2.16,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -4377,7 +4377,7 @@
   "fichier": "9cd2f126.mp3",
   "sim": 0.92,
   "entendu": "Euh... Qu'est-ce qui est arrêté ?",
-  "duree": 2.15,
+  "duree": 1.92,
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": {
@@ -4392,7 +4392,7 @@
   "fichier": "7edc37d2.mp3",
   "sim": 0.89,
   "entendu": "Margot est au village, elle ne l'entend pas, et si l'irondin de l'abri allait la chercher ?",
-  "duree": 5.4,
+  "duree": 4.7,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -4421,7 +4421,7 @@
   "fichier": "eda6e124.mp3",
   "sim": 0.9,
   "entendu": "Ligne les prénoms sur le casier, touche la bonne case.",
-  "duree": 3.65,
+  "duree": 3.38,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -4446,7 +4446,7 @@
   "fichier": "31262014.mp3",
   "sim": 0.9,
   "entendu": "touche un courant d'air et me porte plus haut.",
-  "duree": 2.3,
+  "duree": 2.14,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -4525,7 +4525,7 @@
   "fichier": "b32926ee.mp3",
   "sim": 1.0,
   "entendu": "C'est ça, j'appelle le propriétaire.",
-  "duree": 1.99,
+  "duree": 1.73,
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": {
@@ -4596,7 +4596,7 @@
   "fichier": "c79f61cb.mp3",
   "sim": 1.0,
   "entendu": "L'alpage ou l'observatoire, je choisis mon chemin.",
-  "duree": 4.27,
+  "duree": 3.74,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -4610,7 +4610,7 @@
   "fichier": "46cfad68.mp3",
   "sim": 1.0,
   "entendu": "Là-bas ! Là-voilà !",
-  "duree": 1.99,
+  "duree": 1.66,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -4624,7 +4624,7 @@
   "fichier": "1d17194f.mp3",
   "sim": 0.91,
   "entendu": "Augustin veut son pont, Firna veut son barrage, lequel j'aide ?",
-  "duree": 3.91,
+  "duree": 3.72,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -4720,7 +4720,7 @@
   "fichier": "558f48eb.mp3",
   "sim": 0.8,
   "entendu": "Il reste trois pancartes mal placées, relilées.",
-  "duree": 3.67,
+  "duree": 3.5,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -4742,7 +4742,7 @@
   "fichier": "ff2a52b2.mp3",
   "sim": 0.86,
   "entendu": "La petite aiguille montre l'honneur, la grande tout en haut dit que c'est leur pile.",
-  "duree": 3.85,
+  "duree": 3.67,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -4756,7 +4756,7 @@
   "fichier": "a64e24c1.mp3",
   "sim": 0.92,
   "entendu": "L'iron de l'abri vole vite, et si elle portait un mot ?",
-  "duree": 3.41,
+  "duree": 3.24,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -4798,7 +4798,7 @@
   "fichier": "08d0af79.mp3",
   "sim": 1.0,
   "entendu": "Héctor est dans la forêt.",
-  "duree": 1.73,
+  "duree": 1.66,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": {
@@ -4813,7 +4813,7 @@
   "fichier": "c73ed778.mp3",
   "sim": 0.78,
   "entendu": "J'opporte la laine chez Giselle à l'alpage.",
-  "duree": 3.72,
+  "duree": 3.53,
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": {
@@ -4908,7 +4908,7 @@
   "fichier": "15688901.mp3",
   "sim": 1.0,
   "entendu": "Je suis tout mouillé.",
-  "duree": 1.37,
+  "duree": 1.3,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -4952,7 +4952,7 @@
   "fichier": "76877460.mp3",
   "sim": 0.88,
   "entendu": "Que nuit toute l'île a travaillé ensemble ?",
-  "duree": 2.9,
+  "duree": 2.76,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -4992,7 +4992,7 @@
   "fichier": "e1332b8e.mp3",
   "sim": 1.0,
   "entendu": "Allô ? Allô ? Oh, on entend la mer.",
-  "duree": 3.56,
+  "duree": 2.95,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -5034,7 +5034,7 @@
   "fichier": "f46f5326.mp3",
   "sim": 1.0,
   "entendu": "Je pourrais prendre cette rue, c'est la rue de Mirabou.",
-  "duree": 2.24,
+  "duree": 2.28,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5045,7 +5045,7 @@
   "fichier": "3c5ac0cf.mp3",
   "sim": 0.75,
   "entendu": "Je pourrai entrer à la poste, voire Barnabé.",
-  "duree": 2.58,
+  "duree": 2.47,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5067,7 +5067,7 @@
   "fichier": "11b1aad3.mp3",
   "sim": 1.0,
   "entendu": "Par ici, je descends au port.",
-  "duree": 1.72,
+  "duree": 1.66,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5078,7 +5078,7 @@
   "fichier": "2386b19b.mp3",
   "sim": 1.0,
   "entendu": "Par là je vais au moulin",
-  "duree": 2.22,
+  "duree": 1.92,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5100,7 +5100,7 @@
   "fichier": "a8f28568.mp3",
   "sim": 1.0,
   "entendu": "Par là je retourne sur la place.",
-  "duree": 1.8,
+  "duree": 1.78,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5144,7 +5144,7 @@
   "fichier": "da08dfee.mp3",
   "sim": 1.0,
   "entendu": "Par là, je reviens au quai.",
-  "duree": 1.8,
+  "duree": 1.78,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5155,7 +5155,7 @@
   "fichier": "de7da687.mp3",
   "sim": 1.0,
   "entendu": "De l'autre côté du pont, un chemin va vers la forêt.",
-  "duree": 3.69,
+  "duree": 3.43,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5166,7 +5166,7 @@
   "fichier": "0e7210b4.mp3",
   "sim": 1.0,
   "entendu": "Je pourrais monter au grenier du moulin",
-  "duree": 1.83,
+  "duree": 1.85,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5177,7 +5177,7 @@
   "fichier": "e392e8c3.mp3",
   "sim": 1.0,
   "entendu": "Ce sentier descend à la berge au sol.",
-  "duree": 2.4,
+  "duree": 2.33,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5188,7 +5188,7 @@
   "fichier": "f44ce2ac.mp3",
   "sim": 1.0,
   "entendu": "Par ce chemin je rentre au village.",
-  "duree": 1.78,
+  "duree": 1.85,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5199,7 +5199,7 @@
   "fichier": "8b9533a6.mp3",
   "sim": 1.0,
   "entendu": "ce chemin va sous les arbres",
-  "duree": 1.69,
+  "duree": 1.68,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5210,7 +5210,7 @@
   "fichier": "e7e2eb22.mp3",
   "sim": 1.0,
   "entendu": "Par là, je redescends vers le pont.",
-  "duree": 2.04,
+  "duree": 1.97,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5232,7 +5232,7 @@
   "fichier": "12afc0ed.mp3",
   "sim": 1.0,
   "entendu": "Par ici, je vais au barrage des castors.",
-  "duree": 2.69,
+  "duree": 2.47,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5243,7 +5243,7 @@
   "fichier": "3446f2b5.mp3",
   "sim": 1.0,
   "entendu": "Je pourrais prendre le petit train.",
-  "duree": 2.29,
+  "duree": 2.11,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5254,7 +5254,7 @@
   "fichier": "1430eff5.mp3",
   "sim": 1.0,
   "entendu": "Par là, je monte à la halte du petit train.",
-  "duree": 3.15,
+  "duree": 2.95,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5265,7 +5265,7 @@
   "fichier": "aad4b38c.mp3",
   "sim": 0.86,
   "entendu": "Par ici, je descends à la cric.",
-  "duree": 2.9,
+  "duree": 2.06,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5276,7 +5276,7 @@
   "fichier": "ded32546.mp3",
   "sim": 1.0,
   "entendu": "je pourrais retourner dans les grottes",
-  "duree": 1.6,
+  "duree": 1.66,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5309,7 +5309,7 @@
   "fichier": "6b661f28.mp3",
   "sim": 1.0,
   "entendu": "Par là, je redescends à la rivière.",
-  "duree": 2.72,
+  "duree": 2.35,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5320,7 +5320,7 @@
   "fichier": "8766c738.mp3",
   "sim": 1.0,
   "entendu": "En haut, le sentier monte à l'alpage.",
-  "duree": 2.67,
+  "duree": 2.4,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5364,7 +5364,7 @@
   "fichier": "6cedc3ef.mp3",
   "sim": 1.0,
   "entendu": "l'escalier redescend vers la HALTE.",
-  "duree": 2.72,
+  "duree": 2.52,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5375,7 +5375,7 @@
   "fichier": "75644184.mp3",
   "sim": 0.83,
   "entendu": "ce senti va à l'alpage",
-  "duree": 1.63,
+  "duree": 1.56,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5386,7 +5386,7 @@
   "fichier": "a4418e7e.mp3",
   "sim": 1.0,
   "entendu": "Voyons, par où je pourrais aller ?",
-  "duree": 2.21,
+  "duree": 2.16,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5425,7 +5425,7 @@
   "fichier": "7165edaa.mp3",
   "sim": 1.0,
   "entendu": "Touche une boîte pour lire son nom, puis mets chaque lettre dans la bonne.",
-  "duree": 3.15,
+  "duree": 3.17,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -5439,7 +5439,7 @@
   "fichier": "f1457bc0.mp3",
   "sim": 1.0,
   "entendu": "Bonjour, Lan ! Oh, des pommes et des carottes pour tout le village !",
-  "duree": 4.52,
+  "duree": 4.1,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -5495,7 +5495,7 @@
   "fichier": "fb576a3c.mp3",
   "sim": 1.0,
   "entendu": "Nos lettres sont prêtes, touche la porte, on sort sur la place.",
-  "duree": 3.72,
+  "duree": 3.6,
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": {
@@ -5523,7 +5523,7 @@
   "fichier": "73bec157.mp3",
   "sim": 1.0,
   "entendu": "J'ai encore une lettre pour la rue de Mirabou, touche la rue pour y aller.",
-  "duree": 4.32,
+  "duree": 3.91,
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": {
@@ -5551,7 +5551,7 @@
   "fichier": "50f9c23e.mp3",
   "sim": 1.0,
   "entendu": "Regarde le mot de Margot, il me semble qu'il y a une lettre qu'on n'a pas encore prise.",
-  "duree": 5.72,
+  "duree": 5.14,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -5579,7 +5579,7 @@
   "fichier": "28575f44.mp3",
   "sim": 0.9,
   "entendu": "Il reste une d'être à trouver. Relis le mot de Margot puis touche la porte.",
-  "duree": 4.34,
+  "duree": 3.94,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -5607,7 +5607,7 @@
   "fichier": "0f412e6c.mp3",
   "sim": 0.94,
   "entendu": "Morgo a dit qu'une lettre file vers le port.  «Touche le chemin du port, on y va.»",
-  "duree": 4.62,
+  "duree": 4.39,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -5635,7 +5635,7 @@
   "fichier": "22046cd2.mp3",
   "sim": 1.0,
   "entendu": "Margot a vu une lettre filée vers le port.  On retourne sur la place.",
-  "duree": 4.52,
+  "duree": 4.18,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -5649,7 +5649,7 @@
   "fichier": "40901a7f.mp3",
   "sim": 1.0,
   "entendu": "Margot a vu une lettre filée vers le port.  Touche la porte, on y va !",
-  "duree": 4.11,
+  "duree": 3.84,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -5663,7 +5663,7 @@
   "fichier": "9de2df5f.mp3",
   "sim": 1.0,
   "entendu": "Margot a vu une lettre filée vers le port, on cherche sur le quai.",
-  "duree": 3.72,
+  "duree": 3.48,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -5677,7 +5677,7 @@
   "fichier": "38ff16fa.mp3",
   "sim": 1.0,
   "entendu": "J'ai une lettre pour quelqu'un de la poste, touche la poste, on y retourne.",
-  "duree": 4.12,
+  "duree": 3.67,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -5691,7 +5691,7 @@
   "fichier": "a45c06bd.mp3",
   "sim": 1.0,
   "entendu": "J'ai une lettre pour quelqu'un de la poste.  On retourne au village.",
-  "duree": 3.7,
+  "duree": 3.48,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -5842,7 +5842,7 @@
   "fichier": "e6835b25.mp3",
   "sim": 1.0,
   "entendu": "Il se fait tard. J'irai voir le moulin demain.",
-  "duree": 2.79,
+  "duree": 2.66,
   "exag": 0.7,
   "cfg": 0.3,
   "emotion": null
@@ -5853,7 +5853,7 @@
   "fichier": "d4313988.mp3",
   "sim": 1.0,
   "entendu": "J'ai encore une lettre à donner.  LIS, l'enveloppe, c'est écrit où il faut aller.",
-  "duree": 4.52,
+  "duree": 4.2,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -5881,7 +5881,7 @@
   "fichier": "f50b2f22.mp3",
   "sim": 0.96,
   "entendu": "Tu cherches qui est qui ?  Touche quelqu'un et il te dira son nom.",
-  "duree": 3.87,
+  "duree": 3.31,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
