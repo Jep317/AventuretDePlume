@@ -1944,7 +1944,7 @@ Repère et peinture de roche communs : `atelier/objets/_grottes.py`.
 
 - **Entrée** (`grottes.entree`) : terrasse plate devant la bouche (y = 0), la colline qui monte derrière et à gauche, la
   pente qui s'ouvre à droite sur la vallée (la rivière en bas, la montagne du Grand Sapin et sa lanterne au loin), un
-  ruisseau qui sort des rochers à droite de la bouche et dévale par petites chutes (`src/grottes-relief.ts`). Objets :
+  ruisseau qui sort des rochers à droite de la bouche et descend vers le jardin des mots (`src/ruisseau.ts`). Objets :
   `grottes_bouche` (façade de roches en arc, gorge noire, linteau, racines ; zone `entree`, places `plume`, `mamie`),
   `grottes_cloche` (portique, pierre gravée : étiquette `inscription` penchée en arrière ; prise et zone `corde` pour
   « maintenir »), `grottes_cloche_bronze` accrochée sous la traverse (`sonner()` la balance), `grottes_crochet` +
@@ -3061,6 +3061,10 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
   personnage lui-même, mélodie × 1,5 (`vivre`) puis débit × 1,22 (ffmpeg `atempo`), et garder son timbre d'origine ; des
   « ! » à la place des virgules dans `dit` ; pauses coupées à 0,13 s ; enfin Praat (hauteur × 1,1, mélodie × 1,4, débit × 1,1).
   4,0 s → 2,95 s, mélodie 1,9 → 3,3 demi-tons. Au-delà de × 1,2, le début se comprend mal. Scripts : `aventure/voix/margot-pressee/` du dossier partagé.
+- *Une réplique joyeuse qui sonne triste* (Caramel, 23/12, « on dirait qu'elle est déprimée ») : référence d'intonation faite
+  de ses propres répliques les plus chantantes (hauteur × 1,1, mélodie × 1,3), son timbre d'origine, exag 0,95, cfg 0,3 ;
+  puis pauses à 0,2 s, Praat (hauteur × 1,06, mélodie × 1,25) et `atempo` 1,05. Hauteur 288 → 335 Hz, mélodie 3,0 → 4,7
+  demi-tons. Exag 1,2 mange les mots. Scripts : `aventure/voix/caramel-joyeux/` du dossier partagé.
 - *Prendre l'intonation d'une voix et le timbre d'une autre* : `"timbre": "<référence>"` dans `reglages.json`.
   L'intonation vient de `references/<qui>.flac`, le timbre de la référence nommée. `exag_plus`, `exag_mini`, `exag_maxi`
   et `cfg_fixe` poussent un personnage sans toucher aux émotions des répliques. Ne pas convertir un son déjà fabriqué
@@ -4278,6 +4282,7 @@ Outil pour Jérémie, pas un écran du jeu. Chaque décor du jeu est posé à sa
 - **Les écarts sont calculés, pas écrits** (`src/survol-raccords.ts`) : direction des sorties, repères vus au loin (phare, Grande Lanterne), mêmes objets vus de deux décors. Un décor corrigé fait disparaître son écart. Contrôle : `npx vitest run survol`.
 - **Leçon** : chaque décor était juste seul, les erreurs sont entre les décors (la place envoie au moulin par l'ouest, l'île le met au nord-est). Avant de poser une sortie ou un repère au loin, regarder sa direction sur cette carte.
 - **Les ruisseaux des décors** sont dans `RUISSEAUX` (`src/ile-plan.ts`) : le sol se creuse et l'eau se dessine seuls. Un ruisseau nouveau dans un décor s'y ajoute, prolongé jusqu'à la rivière ou la mer.
+- **Le ruisseau du jardin des mots a une source** (Jérémie, 23/12 : « il sort d'où ce ruisseau ? », puis son choix : la colline des grottes). Un seul tracé, `TRACE` (`src/ruisseau.ts`), lu par l'entrée des grottes, la rive du moulin, le jardin et l'île : le changer là change tout. Commun : `lit()` creuse le terrain sous l'eau et relève la rive du bas à flanc de colline (sinon l'eau flotte au-dessus de la pente) ; `petitPont()` passe un chemin. *Leçon* : un ruisseau, un chemin ou une rivière qui se voit de plusieurs décors se décrit une fois, avec son début et sa fin.
 - **Ce que le jeu construit dans son code** (la remise du jardin, le gros rocher du moulin, la piste de la forêt…) n'est dans aucun fichier de décor, donc la carte ne le voit pas seule : une ligne dans `FAITS` (`src/survol-code.ts`), qui appelle la même fonction que le jeu ; un objet de l'atelier posé par le code : `EN_PLUS` (`src/survol-lieux.ts`).
 - **Le sol d'un décor cache les chemins du plan** : le carré d'herbe de la place fait 28 m sur 14. Un chemin de `ile-plan.ts` doit arriver au bord de ce carré, là où le décor peint le sien, jamais passer dessous.
 - **Les chemins du plan suivent ceux des décors** (Jérémie, 23/12 : « c'est bizarre vu de haut ») : `CHEMINS` reprend les tracés des reliefs du jeu (rive ouest, berge, halte, hutte, grottes, observatoire). Un chemin part d'un autre chemin ou d'un lieu et arrive à un lieu ; `src/survol.test.ts` refuse un bout dans l'herbe et une rue qui passe sous les maisons. Les petits sentiers sont plus étroits (`SENTIERS`). Là où un chemin passe la voie ou un ruisseau, des planches se posent seules (`planches`, src/ile-monde.ts).
@@ -4479,11 +4484,19 @@ animations au toucher ; « Modifier » ouvre un fil. RÈGLE : elle est toujours 
   les boutons et les farces, et photographie à chaque changement. Aucun robot n'a été modifié. `voies.txt` : quel robot, avec
   quelles options ; `jouer.sh <dossier> <voie…>` en joue quelques-uns.
 
+- JOUER UN SEUL DÉFI (onglet « Jeux et défis », demande de Jérémie du 23/12) : `jouer.html#depart=<id>` ouvre un défi de l'histoire
+  sans ce qui le précède. `src/departs.ts` en fabrique la partie par le moteur, comme une partie reprise ; rien n'est gardé, et
+  « C'est fini ! » propose de rejouer. `&jeu` : un jeu du village joué à part, sur un registre à lui. La liste :
+  `outils/relecture/defis.ts`. Un défi ajouté = son départ, son premier moment dans `departs.test.ts`, sa ligne dans la liste.
+  Robot : `node outils/jouer-seuls.cjs <donnees.json de la page>` ouvre chaque bouton et en garde une image.
+
 Ce que ce travail apprend :
 - Un robot qui ouvre `dist-<page>/` se contente du lien (`apercus/prologue`) : `jouer.sh` pose un raccourci et l'enlève. En
   `file://`, il faut `--allow-file-access-from-files`, car les pages du lien partagent leurs fichiers.
 - La barre d'essai (Quai, Recommencer…) est rendue transparente, pas retirée : des robots la touchent.
 - Une page claude.ai ne joue bien que des fichiers à elle. Des milliers de petits sons vont donc bout à bout dans quelques
   paquets, chacun lu d'un coup ; la page y découpe le son voulu.
+- La reprise d'une partie (src/reprise.ts) sert à tout : une page qui sait se remonter d'après le moteur sait aussi s'ouvrir sur
+  n'importe quel défi, sans code de plus dans le tableau.
 - Un départ de tâche lancé depuis une page ne transporte pas de texte : la demande est d'abord écrite dans la base de la page,
   et le fil qui s'ouvre l'y lit.
