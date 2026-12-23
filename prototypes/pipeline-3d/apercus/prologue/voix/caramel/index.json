@@ -5888,5 +5888,19 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "a2e43c62": {
+  "qui": "caramel",
+  "texte": "Choisis à qui tu veux le donner !",
+  "fichier": "a2e43c62.mp3",
+  "sim": 1.0,
+  "entendu": "Choisis à qui tu veux le donner.",
+  "duree": 1.8,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

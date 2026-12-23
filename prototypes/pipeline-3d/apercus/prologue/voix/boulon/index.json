@@ -5856,5 +5856,19 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "7719fa2e": {
+  "qui": "boulon",
+  "texte": "Choisis à qui tu veux le donner !",
+  "fichier": "7719fa2e.mp3",
+  "sim": 1.0,
+  "entendu": "Choisis à qui tu veux le donner.",
+  "duree": 1.97,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

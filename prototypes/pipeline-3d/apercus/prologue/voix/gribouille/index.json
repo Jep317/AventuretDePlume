@@ -5920,5 +5920,19 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "34a93825": {
+  "qui": "gribouille",
+  "texte": "Choisis à qui tu veux le donner !",
+  "fichier": "34a93825.mp3",
+  "sim": 1.0,
+  "entendu": "Choisis à qui tu veux le donner.",
+  "duree": 1.61,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

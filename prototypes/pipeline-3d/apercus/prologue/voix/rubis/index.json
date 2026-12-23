@@ -5839,5 +5839,19 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "a1126d26": {
+  "qui": "rubis",
+  "texte": "Choisis à qui tu veux le donner !",
+  "fichier": "a1126d26.mp3",
+  "sim": 1.0,
+  "entendu": "Choisis à qui tu veux le donner !",
+  "duree": 1.58,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

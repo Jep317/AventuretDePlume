@@ -90,7 +90,8 @@ let laPage
   await p.click('[data-mot="heure"]'); await p.click('.annexe >> text=Lire avec Plume')
   await capture('mots')
   await prendreMot('heure')
-  await dit('Lis les noms sur les boîtes')
+  await dit('Choisis à qui tu veux le donner')
+  verif((await p.textContent('.mot-tenu')).includes('Choisis à qui tu veux le donner'), 'la consigne ne reste pas écrite avec le mot')
   await pret(); await capture('mot-en-main')
   await boite('mila', 'boite-mila'); await dit('c’est ma boîte')
   // Changer de mot, puis le glisser à Milo.
