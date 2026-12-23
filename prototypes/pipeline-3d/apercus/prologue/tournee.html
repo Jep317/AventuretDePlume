@@ -19,7 +19,7 @@
   <button id="pause-ii" title="Pause" aria-label="Pause"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
   <div id="pause-voile" hidden><button id="pause-reprise" title="Continuer" aria-label="Continuer"><svg width="56" height="56" viewBox="0 0 20 20"><path d="M6 3.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.8L7.5 2.3A1 1 0 0 0 6 3.2z"/></svg></button></div>`,(document.querySelector("#tout")??document.body).append(s),f=s.querySelector("#pause-ii"),g=s.querySelector("#pause-voile"),y=s.querySelector("#pause-reprise");for(const e of["pointerdown","pointerup","pointermove","mousedown","click"])s.addEventListener(e,t=>{t.stopPropagation(),e==="mousedown"&&t.preventDefault()});f.onclick=()=>{P=document.activeElement,L.figer(),f.classList.remove("vu"),g.hidden=!1,document.documentElement.classList.add("en-pause"),y.focus({preventScroll:!0})},y.onclick=()=>{g.hidden=!0,document.documentElement.classList.remove("en-pause"),P?.focus({preventScroll:!0}),L.repartir()}}const O=e=>e.getClientRects().length>0,W=()=>Array.from(document.querySelectorAll("#carte button, #barre")).some(O),L={get fige(){return r},figer(){z(),H(e=>e.figer())},repartir(){K(),H(e=>e.repartir())},montrer(){if(r||W())return;s||N(),f.classList.add("vu"),o.sansDelai(x);const e=()=>{f.matches(":hover")&&matchMedia("(hover: hover)").matches?x=o.delai(e,1e3):f.classList.remove("vu")};x=o.delai(e,2800)}};A.plumePause=L;let l=A;try{for(;l.parent!==l&&l.parent.plumePause;)l=l.parent}catch{}l.plumePause.fige&&z();const j=e=>{(e.type==="pointerdown"||e.pointerType==="mouse")&&l.plumePause.montrer()};addEventListener("pointerdown",j,!0);addEventListener("pointermove",j,!0);for(const e of["keydown","keyup"])addEventListener(e,t=>{r&&!s?.contains(t.target)&&!t.target.closest?.("#maison, #plein")&&(t.stopImmediatePropagation(),t.preventDefault())},!0);})();
 </script>
-    <script type="module" crossorigin src="./assets/tournee-M-E8knmR.js"></script>
+    <script type="module" crossorigin src="./assets/tournee-DgVNBH11.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/panneau-CjF7x6yt.js">
     <link rel="modulepreload" crossorigin href="./assets/relance-v1yrlYJt.js">
     <link rel="modulepreload" crossorigin href="./assets/proposer-qUiF9rOI.js">
@@ -44,6 +44,7 @@
     <link rel="modulepreload" crossorigin href="./assets/quai_nuage-BqyQTaI0.js">
     <link rel="modulepreload" crossorigin href="./assets/quai_panier_poissons-CN51pC5C.js">
     <link rel="modulepreload" crossorigin href="./assets/quai_reverbere-DiQ2ckfV.js">
+    <link rel="modulepreload" crossorigin href="./assets/tempete_branche-eEz_pD7y.js">
     <link rel="modulepreload" crossorigin href="./assets/train_quai-D1RppdjF.js">
     <link rel="modulepreload" crossorigin href="./assets/village_arbre-BrTEI-zk.js">
     <link rel="modulepreload" crossorigin href="./assets/marche-CcbWOTe1.js">
@@ -57,11 +58,11 @@
     <link rel="modulepreload" crossorigin href="./assets/boulangerie.decor-BNUgYuVa.js">
     <link rel="modulepreload" crossorigin href="./assets/poste.decor-BpycjirG.js">
     <link rel="modulepreload" crossorigin href="./assets/quai.decor-CujWaQVx.js">
-    <link rel="modulepreload" crossorigin href="./assets/index-D6ZAYmjN.js">
+    <link rel="modulepreload" crossorigin href="./assets/index-BRuUA2Zd.js">
     <link rel="modulepreload" crossorigin href="./assets/ambiance-BSjpntHu.js">
     <link rel="modulepreload" crossorigin href="./assets/reprise-CaQuD1F0.js">
-    <link rel="modulepreload" crossorigin href="./assets/enchaine-BmwTrzRR.js">
-    <link rel="modulepreload" crossorigin href="./assets/la-main-WJ8p8CJo.js">
+    <link rel="modulepreload" crossorigin href="./assets/enchaine-C9Y3GJeY.js">
+    <link rel="modulepreload" crossorigin href="./assets/la-main-D0-lweDt.js">
     <link rel="modulepreload" crossorigin href="./assets/ambiance-lieux-B_q51y2b.js">
     <link rel="modulepreload" crossorigin href="./assets/dictees-CM93WY0W.js">
     <link rel="modulepreload" crossorigin href="./assets/ecrire-D-vPsezc.js">
@@ -75,10 +76,10 @@
     <link rel="modulepreload" crossorigin href="./assets/gazette-CBlrh7YB.js">
     <link rel="modulepreload" crossorigin href="./assets/coin-formes-DwImQDwT.js">
     <link rel="modulepreload" crossorigin href="./assets/lueur-D4q2L1mC.js">
-    <link rel="modulepreload" crossorigin href="./assets/gestes-WubFfWu6.js">
+    <link rel="modulepreload" crossorigin href="./assets/gestes-C31y5MoA.js">
     <link rel="modulepreload" crossorigin href="./assets/voix-CLk-iQ_M.js">
     <link rel="modulepreload" crossorigin href="./assets/tranche-C9pfzHtv.js">
-    <link rel="modulepreload" crossorigin href="./assets/partie-BSwEBlQi.js">
+    <link rel="modulepreload" crossorigin href="./assets/partie-Bf-_2fm1.js">
     <link rel="modulepreload" crossorigin href="./assets/andika-latin-400-normal-IK954c-2.js">
     <link rel="modulepreload" crossorigin href="./assets/playwrite-fr-trad-latin-400-normal-DTT_pn7t.js">
     <link rel="modulepreload" crossorigin href="./assets/decor-Dl1pGUU5.js">
@@ -233,6 +234,7 @@
     <link rel="preload" as="fetch" crossorigin="" href="./assets/quai_corde-DQy0Xndz.glbz">
     <link rel="preload" as="fetch" crossorigin="" href="./assets/quai_pot_fleurs-Blz_kjUN.glbz">
     <link rel="preload" as="fetch" crossorigin="" href="./assets/quai_panier_poissons-DeTZx2JM.glbz">
+    <link rel="preload" as="fetch" crossorigin="" href="./assets/tempete_branche-DtBUw27I.glbz">
     <link rel="preload" as="fetch" crossorigin="" href="./assets/train_gare-CDqhjMy1.glbz">
     <link rel="preload" as="fetch" crossorigin="" href="./assets/train_quai-0WmlV0Sb.glbz">
     <link rel="preload" as="image" crossorigin="" href="./assets/train_gare-G7hozPQ5.webp">
@@ -258,6 +260,8 @@
     <div id="sacoche" hidden></div>
     <!-- Les gourmandises à offrir (jeu annexe 1) : ouvre le carnet de Rosalie. -->
     <button id="panier" hidden></button>
+    <!-- Le courrier du jour : la feuille du calendrier (le jour et l'heure, à lire). -->
+    <div id="jour" hidden></div>
     <button id="large" hidden>◀ Voir toute la rue</button>
     <!-- Une boîte lue de près (son nom en grand) : revenir, ou y glisser la lettre choisie. -->
     <div id="lecture-pres" class="lecture-pres" hidden><p id="ecrit"></p><div class="boutons"><button id="boite-revenir">◀ Revenir</button><button id="boite-glisser" class="vert" hidden>✉️ Glisser la lettre</button><button id="passage-ensemble" hidden>Lire avec Plume</button><button id="passage-lu" class="vert" hidden>J'ai lu</button></div></div>
@@ -279,6 +283,11 @@
       #heure { position: fixed; left: 50%; bottom: max(64px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4; font: 600 20px Andika, sans-serif; padding: 10px 18px; border-radius: 12px; border: 2px solid #7A5230; background: #FFF6E5; color: #3B2A1A; box-shadow: 0 3px 0 #7A5230; cursor: pointer; white-space: nowrap; }
       #heure[hidden] { display: none; }
       @media (max-height: 480px) { #heure { bottom: 50px; font-size: 17px; padding: 8px 14px; } .enchaine #heure { bottom: max(10px, env(safe-area-inset-bottom)); } }
+      #jour { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: 72px; z-index: 3; pointer-events: none; min-width: 74px; padding: 14px 10px 5px; border-radius: 8px; background: linear-gradient(#C8483A 0 9px, #FFFDF6 9px); box-shadow: 0 2px 8px rgba(40, 25, 10, 0.3); color: #3B2A1A; font-family: Andika, sans-serif; text-align: center; line-height: 1.15; }
+      #jour[hidden] { display: none; }
+      #jour b, #jour span { display: block; }
+      #jour b { font-size: 21px; }
+      #jour span { font-size: 15px; }
       .longer { position: fixed; top: 50%; transform: translateY(-50%); width: 56px; height: 56px; border-radius: 28px; border: 0; background: rgba(255, 250, 240, 0.85); box-shadow: 0 2px 8px rgba(40, 25, 10, 0.25); font-size: 24px; z-index: 4; }
       #longer-g { left: max(12px, env(safe-area-inset-left)); }
       #longer-d { right: calc(max(12px, env(safe-area-inset-right)) + var(--sacoche, 0px)); }
