@@ -95,6 +95,17 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   }
 
   await p.goto(url)
+  // Une lettre ramassée ne se voit plus nulle part, à aucune image (Jérémie, 23/12) : suivi pendant toute la partie.
+  await p.evaluate(() => {
+    const DE = { 'lettre.l5': 'lettre-du-tilleul', 'lettre.l7': 'lettre-des-caisses', 'lettre.l8': 'lettre-du-filet', lettre: 'lettre-de-la-fenetre' }
+    window.__revues = []; window.__vues = []
+    const f = () => {
+      const e = window.tournee?.etat()
+      if (e && e.noir < 0.95) for (const l of e.lettresVues) { if (!window.__vues.includes(l)) window.__vues.push(l); if (e.sacoche.includes(l === 'lettre' ? 'lettre-recette' : l) && e.pret) window.__revues.push(`${l} (${e.lieu})`) ; else if (e.joues.includes(DE[l]) && e.pret) window.__revues.push(`${l} (${e.lieu})`) }
+      setTimeout(f, 100)
+    }
+    f()
+  })
   // T1 : la fin du tri, le mot de Margot à lire.
   await p.waitForFunction(() => window.tournee && window.tournee.etat().lecture, null, { timeout: 240000 })
   let e = await etat()
@@ -139,7 +150,25 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   verif(!e.choisie, 'T3 : une lettre est déjà choisie')
   // La boîte sans nom (personne n'habite au fond) ne propose pas de se lire (Jérémie, 22/12).
   verif(e.ouverts.includes('lire:mila') && !e.ouverts.includes('lire:sixieme'), 'T3 : la boîte sans nom se touche')
+  // Caméra fixe (23/12) : sans lettre choisie, les flèches mènent déjà aux boîtes hors de l'image ; « Voir toute la rue »
+  // ramène au plan large même une lettre en main : le chemin de la place y est.
+  verif(await p.$eval('#longer-d', (b) => !b.hidden), 'T3 : pas de flèche pour longer la rue')
   e = await lireBoite('mila', false, 't3-boite-lue-sans-lettre')
+  {
+    const l = e.sacoche.find((x) => /^lettre\.l\d+$/.test(x))
+    await choisir(l)
+    await p.waitForSelector('#large:not([hidden])', { timeout: 15000 })
+    await p.waitForTimeout(1200)
+    await p.click('#large')
+    let vu = null
+    for (let k = 0; !vu && k < 20; k++) { await p.waitForTimeout(400); vu = await p.evaluate(() => window.tournee.ou('village.place')) }
+    verif(vu, 'T3 : « Voir toute la rue » ne ramène pas le chemin de la place dans l’image')
+    verif((await etat()).choisie === l, 'T3 : « Voir toute la rue » a posé la lettre')
+    await capture('t3-toute-la-rue')
+    const o = await p.evaluate((x) => window.tournee.lettre(x), l)      // on la repose : la suite part sans lettre
+    await p.mouse.click(o.x, o.y)
+    e = await pret()
+  }
   verif(e.livrees === livrees, 'T3 : lire une boîte a livré une lettre')
   for (const [l, c] of Object.entries(BOITES)) {
     if (l === 'lettre.l1') {
@@ -180,7 +209,15 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   e = await toucher('jouer:lettre-des-caisses', 't5-caisses')
   verif(e.sacoche.includes('lettre.l7'), 'T5 : pas de lettre entre les caisses')
   await toucher('port.bout-du-quai')
-  e = await toucher('jouer:lettre-du-filet', 't5-filet')
+  // La vieille machine de Boulon cache un coin du filet : le doigt posé là prend quand même la lettre (Jérémie, 23/12).
+  await pret()
+  await p.waitForTimeout(1500)
+  await capture('t5-filet')
+  const coin = await p.evaluate(() => { const m = window.tournee.ou('annexe:machine'), f = window.tournee.ou('jouer:lettre-du-filet'); return m && f && { x: m.x + (f.x - m.x) * 0.25, y: m.y + (f.y - m.y) * 0.25 } })
+  verif(coin, 'T5 : la machine ou le filet ne sont pas dans l’écran')
+  await p.mouse.click(coin.x, coin.y)
+  await p.waitForFunction(() => !window.tournee.etat().pret, null, { timeout: 5000 })
+  e = await pret()
   verif(e.sacoche.includes('lettre.l8'), 'T5 : pas de lettre dans le filet')
   e = await toucher('jouer:remettre.l8', 't5-capitaine')
   verif(e.sacoche.includes('corde'), 'T5 : pas de corde')
@@ -216,6 +253,10 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   const j = (await etat()).journal.join('\n')
   for (const x of ['Je range les lettres dans ma sacoche', 'Quelque chose bouge, là-haut', 'Une lettre est tombée par ici', 'Cinq lettres remises', 'je vois des boîtes aux lettres', 'quelque chose dans l’arbre', 'sur le rebord de la fenêtre de la boulangerie', 'Quand tu as fini, va voir Barnabé', 'J’ai une lettre pour quelqu’un, ici'])
     verif(j.includes(x), `indice jamais dit : « ${x} »`)
+  const suiviLettres = await p.evaluate(() => ({ revues: [...new Set(window.__revues)], vues: window.__vues }))
+  verif(suiviLettres.vues.length === 4, `lettres du décor vues avant d’être prises : ${suiviLettres.vues}`)
+  verif(!suiviLettres.revues.length, `lettres ramassées encore visibles : ${suiviLettres.revues}`)
+  console.log('lettres ramassées : plus jamais visibles : OK')
   console.log('indices oraux dits : OK')
   console.log(`OK, ${n} captures dans ${dossier}`)
   await b.close()

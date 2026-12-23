@@ -32,6 +32,8 @@ const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
   const rates = []
   const page = async (stockage = {}) => {
     const c = await b.newContext({ viewport: { width: 915, height: 412 } })
+    // Une lettre ramassée ne doit pas se voir, même un instant, pendant que l'image arrive.
+    await c.addInitScript(() => { window.__lettres = []; const f = () => { const e = window.tournee?.etat?.(); if (e && e.noir < 0.95) window.__lettres.push(...e.lettresVues); requestAnimationFrame(f) }; requestAnimationFrame(f) })
     const p = await c.newPage()
     p.fautes = []
     p.on('pageerror', (e) => p.fautes.push(String(e)))
@@ -93,6 +95,7 @@ const pareil = (a, b) => JSON.stringify(a) === JSON.stringify(b)
     await p.waitForTimeout(1200)
     await p.screenshot({ path: `${captures}/${x.nom}.jpg`, type: 'jpeg', quality: 75 })
     verif(e && !bon().length, 'attendu ' + JSON.stringify(Object.fromEntries(bon())) + ', vu ' + JSON.stringify(Object.fromEntries(bon().map(([k]) => [k, e?.[k] ?? e?.ouverts]))) + ' ; ' + p.fautes.join(' | ') + ' ' + (e?.journal ?? []).slice(-3).join(' / '))
+    if (x.attendu.lettresVues) { const vues = await f.evaluate(() => [...new Set(window.__lettres)]).then((v) => v.filter((l) => !x.attendu.lettresVues.includes(l))); verif(!vues.length, 'lettres ramassées vues en arrivant : ' + vues) }
     return p
   })
 

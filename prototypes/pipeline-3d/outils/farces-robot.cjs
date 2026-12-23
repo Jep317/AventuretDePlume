@@ -8,7 +8,13 @@
 async function toucherLesFarces(p, api, { mobile = false, capture = null, minimum = 1, lieu = '', attente = 250 } = {}) {
   // Une relance peut être en train de se dire (les farces attendent la fin d'une réplique) : on la laisse finir (longtemps sur une
   // machine chargée : le temps du jeu y passe plus lentement).
-  const ouvertes = async () => { for (let i = 0; i < 320 && (await p.evaluate((a) => window[a].farces().ouvertes, api)) === false; i++) await p.waitForTimeout(250) }
+  // Entre deux répliques d'une même liste (les chemins que Plume dit), elles s'ouvrent un instant : on attend qu'elles le restent.
+  const ouvertes = async () => {
+    for (let i = 0, de_suite = 0; i < 320 && de_suite < 3; i++) {
+      de_suite = (await p.evaluate((a) => window[a].farces().ouvertes, api)) === false ? 0 : de_suite + 1
+      if (de_suite < 3) await p.waitForTimeout(250)
+    }
+  }
   await ouvertes()
   const f0 = await p.evaluate((a) => window[a].farces(), api)
   if (f0.ouvertes === false) throw new Error(`${lieu} : les farces sont fermées (une réplique, un défi, le noir ?)`)

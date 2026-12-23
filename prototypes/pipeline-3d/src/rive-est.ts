@@ -13,6 +13,7 @@
 //   les chemins : la lisière (dans cette page), le pont, le débarcadère, la passerelle (ils quittent la page).
 // La page ne décide rien et n'écrit aucun texte de l'histoire : étiquettes, adresses, mot du professeur et répliques
 // viennent des fiches (tous PROPOSÉS par le lot RM, à relire en jeu). Les intertitres des arrivées sont proposés ici.
+import { direLesChemins } from './chemins-dits'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { cacherBoutons, montrerBoutons } from './boutons'
@@ -548,6 +549,7 @@ async function montrerLisiere(par: 'sortie' | 'plage' | 'halte'): Promise<void> 
 }
 /** Lire de près pour choisir (lot CR1, 22/12) : les bras du poteau, ou les mots du baromètre et son aiguille, de face. */
 const pres = new ChoixDePres(cam)
+nav.reperes.caches = () => pres.ouvert
 function lireLesMots(sur: 'poteau' | 'station', enCours: string | null): Promise<void> {
   // Le poteau est écrit sur ses deux côtés : on lit celui qui regarde vers nous (le même pour tous les bras).
   const oeil = new Vector3().fromArray(VUES.poteau)
@@ -655,6 +657,8 @@ async function choisirAQui(): Promise<void> {
     return derouler()
   }
 }
+/** Plume dit les chemins ouverts ici, chacun son rond qui sautille (src/chemins-dits.ts). */
+const chemins = (relance = false) => direLesChemins({ lieu: montre, ouverts: () => (pret && !pres.ouvert ? nav.ouverts.map((t) => t.vers) : []), parler: (v) => nav.parler(v), dire: (qui, texte) => dire(qui, texte) }, relance)
 /** Le carrefour de la halte (et de la lisière) : on touche, la page fait ce que le moteur dit. */
 async function carrefour(): Promise<void> {
   for (;;) {
@@ -674,6 +678,8 @@ async function carrefour(): Promise<void> {
       if (!dits.has(ET_MAINTENANT.texte)) { dits.add(ET_MAINTENANT.texte); void direEnsuite(liste) }
       relances.splice(0, 9, () => direEnsuite(liste), ...(choix.some((c) => c.vers === 'attendre:soir') ? [plumeDit(GUIDE.banc2)] : []))
     }
+    // Les chemins : quand rien d'autre ne presse (pas une lettre en main, ni les choix du poteau déjà dits).
+    if (!choix.length && !choisie && !waiting(H, etat, ctx) && !lettresIci().length) { void chemins(); relances.push(() => chemins(true)) }
     relancerEnfant(attente, relances.map((dire, k) => ({ apres: DELAIS[Math.min(k, DELAIS.length - 1)], dire })), occupe)
     const boutons = choix.length ? choix.map((c) => ({ id: c.vers, texte: c.bouton ?? BOUTON_TRAIN })) : ouverts().some((x) => x.vers === 'train') ? [{ id: 'train', texte: BOUTON_TRAIN }] : []
     if (boutons.length) {
@@ -876,7 +882,7 @@ function image(dt: number): void {
     vivre(margotB, vies.get(margotB)!, { t: horloge, regard: tete(plume), humeur: { content: 0.8 }, bouche: voix.bouche('margot', margotB.fiche.parole?.rythme, Personnage.parole) })
   }
   vies.get(plume)!.image(dt)
-  nav.image(horloge)
+  nav.image(horloge, R.camera)
   noir += Math.sign(noirVise - noir) * Math.min(Math.abs(noirVise - noir), dt / 0.7)
   $('#fondu').style.opacity = String(noir)
   if (noirTenir && noir === noirVise) { const t = noirTenir; noirTenir = null; t() }

@@ -29,9 +29,13 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   const capture = (nom) => p.screenshot({ path: `${dossier}/${String(++n).padStart(2, '0')}-${nom}.jpg`, quality: 80, type: 'jpeg' })
   const dit = (x) => p.waitForFunction((t) => window.tournee.etat().journal.some((l) => l.includes(t)), x, { timeout: 60000 }).catch(() => { throw new Error(`jamais dit : « ${x} »`) })
   const ou = async (vers) => {
-    for (let k = 0; k < 24; k++) {
+    for (let k = 0; k < 40; k++) {
+      // (Une lettre choisie rapproche la caméra : on touche quand l'image ne bouge plus, comme l'enfant.)
       const o = await p.evaluate((x) => window.tournee.ou(x), vers)
-      if (o) return o
+      await p.waitForTimeout(250)
+      const o2 = await p.evaluate((x) => window.tournee.ou(x), vers)
+      if (o && o2 && Math.hypot(o.x - o2.x, o.y - o2.y) < 1) return o2
+      if (o || o2) continue
       const fl = k % 12 < 6 ? '#longer-d' : '#longer-g'
       if (await p.$eval(fl, (x) => !x.hidden && !x.disabled).catch(() => false)) await p.click(fl)
       await p.waitForTimeout(700)

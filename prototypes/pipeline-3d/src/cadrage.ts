@@ -54,7 +54,7 @@ export const PLUME_MIN = 1 / 6
 /** … et ce qui se touche au moins 48 points dans sa plus grande dimension (le doigt a en plus sa marge : navigation.ts). */
 export const CIBLE_MIN = 48
 
-export interface Repos { plume: number; dedans: boolean; cibles: { vers: string; large: number; haut: number; dedans: boolean }[] }
+export interface Repos { plume: number; dedans: boolean; cibles: { vers: string; large: number; haut: number; dedans: boolean; cadre?: number[] }[] }
 
 /** Le cadre (pixels) d'une boîte vue de la caméra ; null si elle passe derrière l'œil. */
 function cadreDe(b: Box3, m: Object3D | null, camera: Camera, w: number, h: number) {
@@ -89,7 +89,7 @@ export function mesurerRepos(monde: Scene, camera: Camera, w = innerWidth, h = i
       zone.updateWorldMatrix(true, false)
       zone.geometry.computeBoundingBox()
       const r = cadreDe(zone.geometry.boundingBox!, zone, camera, w, h)
-      return r ? { vers, large: Math.round(r.x1 - r.x0), haut: Math.round(r.y1 - r.y0), dedans: dans(r) } : { vers, large: 0, haut: 0, dedans: false }
+      return r ? { vers, large: Math.round(r.x1 - r.x0), haut: Math.round(r.y1 - r.y0), dedans: dans(r), cadre: [r.x0, r.y0, r.x1, r.y1].map(Math.round) } : { vers, large: 0, haut: 0, dedans: false }
     }),
   }
 }

@@ -137,12 +137,23 @@ const racine = path.resolve(val('--lien', path.join(__dirname, '../apercus/prolo
     let e = await pret()
     verif(e.ouverts.includes(`lire:${c}`), `${e.lieu} : la boîte ${c} ne se touche pas (${e.ouverts.join(', ')})`)
     await f.waitForTimeout(300)
-    let o = await f.evaluate((x) => window.tournee.ou(x), `lire:${c}`)
+    // (Une lettre choisie rapproche la caméra : on touche quand l'image ne bouge plus, comme l'enfant.)
+    const ouEst = async () => {
+      let avant = null
+      for (let k = 0; k < 20; k++) {
+        const ici = await f.evaluate((x) => window.tournee.ou(x), `lire:${c}`)
+        if (k && (ici ? avant && Math.hypot(ici.x - avant.x, ici.y - avant.y) < 1 : !avant)) return ici
+        avant = ici
+        await p.waitForTimeout(250)
+      }
+      return avant
+    }
+    let o = await ouEst()
     for (let k = 0; !o && k < 12; k++) {
       const fl = k < 5 ? '#longer-d' : '#longer-g'
       if (!(await f.$eval(fl, (b) => !b.hidden && !b.disabled).catch(() => false))) continue
-      await f.click(fl); await p.waitForTimeout(1000)
-      o = await f.evaluate((x) => window.tournee.ou(x), `lire:${c}`)
+      await f.click(fl); await p.waitForTimeout(400)
+      o = await ouEst()
     }
     verif(o, `la boîte ${c} n'est pas dans l'écran`)
     await p.mouse.click(o.x, o.y)

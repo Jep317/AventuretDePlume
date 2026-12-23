@@ -17,6 +17,7 @@
 // Dans l'adresse : #voie=A|B|passe|aucune (la voie du pont), #alpage=protege|abime, #observatoire=protege|abime (la
 // nuit là-haut), #pomme=0 (sans la pomme de Lucie), #version=P1|P3|P5, #muet, #vite (robot),
 // #annexe=etoiles|panneaux|panneaux-observatoire|pelotes (un jeu annexe tout de suite), #ravin, #piste (les passages de Caramel et de Roussette), #sans-annexes (aucun habitant ne propose de jeu).
+import { direLesChemins } from './chemins-dits'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
@@ -390,6 +391,8 @@ async function attendreToucher(ids: string[]): Promise<string | null> {
   attente = 'toucher'
   noter(`ouvert : ${ids.join(', ')}`)
   const relance = setInterval(() => { const c = voix.consigne; if (c && !voix.parle) void voix.dire(c.qui, c.texte) }, (VITE ? 4 : 30) * 1000)
+  const la = scene
+  if (!etat.enCours) void direLesChemins({ lieu: etat.lieu, ouverts: () => (attente === 'toucher' && ouvertsIci === ids ? ids : []), parler: (v) => la?.parlerChemin?.(v), dire: (qui, texte) => dire(qui, texte) })
   try {
     return await Promise.race([scene!.toucher!(ids), new Promise<null>((ok) => (relancerToucher = () => ok(null)))])
   } finally {

@@ -1243,6 +1243,12 @@ Jérémie : « on a des lettres, mais on sait pas du tout où aller […] que l'
   aussi. À refaire pour un autre chapitre qui reçoit des buts.
 - `search` ne rend pas le chemin le plus court : une partie menée à un point précis s'écrit coup par coup (`TOURNEE_FAITE`).
 
+### Les lettres du décor (23/12)
+
+- Une lettre se cherche par son `id` (`lettre.l5`, `lettre`), jamais par son modèle : elles ont toutes le même. `parNom` rendait la lettre du tilleul ou du filet quand on demandait celle de la boulangerie ; l'une revenait, ou disparaissait, selon l'autre.
+- `majDecor` passe avant l'image, pour toutes les parties : en reprenant, rien de déjà ramassé ne se voit pendant l'arrivée. Contrôlé par `etat().lettresVues` (jouer-tournee-lettres, jouer-reprise).
+- Ce que l'histoire attend passe devant un jeu annexe qui en cache un coin (`devant` : le filet et la vieille machine de Boulon).
+
 ## Ce qui est commun, ce qui est propre à un personnage
 
 - **Commun** (aucun nom de personnage dedans) : toute la fabrique, la bibliothèque de mouvements,
@@ -1409,6 +1415,7 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
 
 ### Ne jamais désigner la réponse ; un seul village dans la tournée (21/12, retour de Jérémie sur téléphone)
 
+- (Depuis le 23/12, les CHEMINS ont un rond doré : « Montrer où toucher pour se déplacer ». Ceci vaut pour tout le reste.)
 - **RÈGLE (Jérémie, 21/12 13 h 55)** : « une main indique le banc, c'est un trop gros indice […] on doit voir ce qui
   est cliquable mais sans jouer à la place de l'enfant. Sur ordi un léger changement quand le curseur passe dessus
   suffit. » Donc : **pas de doigt, pas de lueur au repos** sur ce qui se touche. À la souris, la chose survolée
@@ -3760,6 +3767,19 @@ Critique du jeu : les grottes, le bateau des loutres et les deux lettres de la r
 - *Pour un nouveau lieu* : régler la vue sur ordinateur, poser les sorties et les farces dans cette vue, puis lancer son
   robot en `--taille 915x412` avec l'espion. Les mots à lire de près : lot CR1 (`choix-de-pres.ts`).
 
+### La caméra fixe (23/12, Jérémie : « trop compliqué pour un enfant […] verrouiller la caméra pour l'instant »)
+- L'enfant ne tourne plus la vue, ni au doigt, ni à la souris, ni à la molette. Le jeu la déplace toujours lui-même (suivre
+  Plume, s'approcher, changer de vue), et les flèches écrites (◀ ▶ dans la rue) restent.
+- **Pour la rendre** : `CAMERA_FIXE = false` dans `src/rendu.ts`. Pour un seul essai : `#camera=libre` dans l'adresse. Une
+  page d'atelier ou de décor, et le vestiaire (on y tourne la mascotte pour voir son dos), l'écrit : `<html data-camera="libre">`.
+  On coupe `enableRotate` et `enableZoom`, pas `enabled` : les gestes tenus (corde, aiguilles) s'en servent.
+- **Ce que cela impose** : tout ce qui se touche doit être dans l'image, ou à un bouton écrit de là. L'espion des cadrages
+  (`ESPION_REPOS=1`) le dit maintenant à toutes les tailles d'écran, avec ce qu'un bouton cache. Les vues de près (« ◀ Revenir »)
+  y sont signalées à tort : regarder l'image. Un CHEMIN hors du cadre garde son rond au bord de l'écran (navigation.ts).
+- Trouvé ainsi : deux des cinq boîtes de la rue étaient hors du plan large, sans flèche tant qu'aucune lettre n'était
+  choisie ; et, une lettre en main, rien ne ramenait au plan large, d'où l'on repart vers la place (« ◀ Voir toute la rue »).
+- Robot : `node outils/jouer-camera-fixe.cjs [--doigt]` (tirée, elle ne bouge pas ; libre, elle bouge).
+
 ### L'ambiance sonore et la musique (22/12, Jérémie : « des scènes avec des grands silences »)
 
 Né sur la traversée et le port ; étendu le même jour à tous les lieux après son avis (« la musique du port c'est bien aussi »). Le mélangeur est dans `src/ambiance.ts`, une page n'écrit que ce qu'elle veut entendre :
@@ -4329,3 +4349,22 @@ dialogues ». Tout est dans le commun (`src/passer.ts`, branché par `src/voix.t
   consigne se montre avant de demander `voix.saute`*, sinon il manque quand elle est coupée ; *ce qui ne répondrait pas ne
   prend pas le toucher* (un moineau déjà en vol cachait le chat). *Un simple toucher n'arrête pas la caméra*
   (`src/camera.ts` : seul un doigt qui glisse la prend ; elle restait à mi-chemin, la porte à toucher hors de l'écran). La nuit et la montagne : `VITE=0` ; leur `#vite` va 8 fois plus vite.
+
+## Montrer où toucher pour se déplacer (23/12)
+
+Demande de Jérémie (essai au téléphone) : « on ne sait vraiment pas où cliquer pour naviguer […] laisse en surbrillance, ou que
+parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace, pour les CHEMINS seulement, « rien ne brille au repos ».
+
+- *Un rond doré par chemin ouvert* (`src/reperes.ts`, posé par `Navigation.montrer`) : toujours là au doigt ; à la souris, 6 s à
+  l'arrivée puis 3 s toutes les 12 s. Même taille à l'écran partout ; hors du cadre, collé au bord, où il se touche. Il évite la
+  bulle, les boutons du bas, la pause et les ronds de la page. Une page donne seulement sa caméra : `nav.image(horloge, R.camera)`.
+- *Ce qui est un chemin* : `estChemin` (un lieu des fiches, `aller:…`, `chemin:…`, le train) ; sinon `repere: true` sur la chose (l'entrée
+  des grottes, la passerelle). Jamais une lettre, une boîte, un bras de poteau à lire, ni « dormir » (essai : `src/chemins.test.ts`).
+- *Plume dit ses chemins* (`src/chemins-dits.ts`, textes dans `src/chemins-dits.textes.ts`) : à l'arrivée s'il y en a deux au moins, une
+  fois par lieu, et en dernière relance ; le rond du chemin nommé sautille (`nav.parler(vers)`). Un toucher arrête la liste. Un
+  nouveau lieu = ses phrases dans ce fichier. Rien pendant le prologue (son but est dit par `prologue.ts`), ni avant la dispute du pont.
+- *Leçon robot* : à la souris les ronds vont et viennent ; les lire dans le même `waitForFunction` qui les attend.
+
+- **Des boutons sur l'image ne couvrent rien de touchable** (`#choix.en-bas`, `src/nuit.css`). À la halte, au téléphone, les
+  grands boutons couvraient Plume et le poteau : toucher le bras de l'alpage choisissait l'observatoire. Sous 480 points de
+  haut, ils tiennent en bas, entre les ronds du coin et la pause. Un robot au format téléphone doit jouer CHAQUE ordre.

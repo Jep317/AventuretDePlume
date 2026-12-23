@@ -40,6 +40,7 @@
 // À la poste (lot JA4) : l'étagère des objets trouvés, que Milo vient tenir quand la rue a eu ses lettres
 // (src/objets-trouves.ts), et les cartes postales de Barnabé (src/carte-postale.ts), avec leur mur.
 // `#annexe=objets-trouves`, `carte-postale`, `mot-doux`, `boulangerie`, `ardoise`, `theatre`, `facades`, `souhaits` : la page s'ouvre au bon endroit, la tournée déjà faite.
+import { direLesChemins } from './chemins-dits'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { cacherBoutons, montrerBoutons } from './boutons'
@@ -290,9 +291,11 @@ function ranger(T: Tableau, g: Group): void {
   for (const o of [...T.meubles.values(), ...T.objets.values()]) if (!o.racine.parent || o.racine.parent === R.monde) g.add(o.racine)
   for (const p of T.persos.values()) g.add(p.racine)
 }
+// (Par modèle seulement pour ce qui n'est pas une lettre : les lettres ont toutes le même modèle, et « lettre » (celle de la
+// boulangerie) rendait celle du tilleul ou du filet ; l'une revenait ou disparaissait selon l'autre. Jérémie, 23/12.)
 const parNom = (T: Tableau, poses: Pose[]) => (nom: string): ObjetLieu | undefined => {
   if (nom.startsWith('perso:')) { const p = T.persos.get(nom.slice(6)); return p && { racine: p.racine } }
-  const o = T.meubles.get(nom) ?? T.objets.get(nom) ?? poses.find((p) => p.d.objet === nom)?.o
+  const o = T.meubles.get(nom) ?? T.objets.get(nom) ?? poses.find((p) => p.d.objet === nom && !p.d.id?.startsWith('lettre'))?.o
   return o && { racine: o.racine, zones: o.fiche.zones, places: o.fiche.places }
 }
 /** Les farces d'un lieu (lot F0) : celles que déclare son fichier de décor, montées dans son groupe (et celles propres au port, lot F1). */
@@ -666,6 +669,8 @@ function bulle(qui: string | null, texte = ''): void {
 
 // ─── Ce qui se touche ────────────────────────────────────────────────────────
 const nav = new Navigation()
+/** Plume dit les chemins qu'elle peut prendre ici (src/chemins-dits.ts). Pas pendant le prologue : là, elle dit son but. */
+const chemins = (n: number, relance = false): Promise<void> => suspendre(direLesChemins({ lieu: etat.lieu, ouverts: () => (pret ? nav.ouverts.map((t) => t.vers) : []), parler: (v) => nav.parler(v), dire: (qui, texte) => dire(n, qui, texte) }, relance))
 R.monde.add(nav.groupe)
 let ici: DeclLieu = LIEUX.get('village.poste')!
 let decor: Decor | null = null
@@ -707,7 +712,10 @@ function touchablesDe(id: string, g: Geste, lettre?: string): Touchable[] {
   const objets = !COURRIER ? CIBLES[g.sur] : decor?.gens.has(g.sur) ? [`perso:${g.sur}`, ...(g.sur === 'cheval' ? ['perso:chien'] : [])] : chose && decor?.objet(chose[0].split('#')[0]) ? chose : null
   if (!objets) return out
   faires.set(vers, { moment: id, issue: bonne, lettre })
-  out.push({ vers, objets, ...(COURRIER && objets[0].startsWith('perso:') ? { devant: true } : {}) })
+  // Le filet passe devant la vieille machine de Boulon, qui en cache un coin (Jérémie, 23/12) : tant que sa lettre y est,
+  // c'est elle que le doigt prend. Ensuite le filet ne se touche plus, et la machine a tout son dessin.
+  const devant = g.sur === 'filet-de-peche' || (COURRIER && objets[0].startsWith('perso:'))
+  out.push({ vers, objets, ...(devant ? { devant } : {}) })
   if (aide) for (const l of LEURRES[g.sur] ?? []) {
     faires.set(`${vers}:${l}`, { moment: id, issue: aide, lettre })
     out.push({ vers: `${vers}:${l}`, objets: [l] })
@@ -792,7 +800,8 @@ function montrerTout(): void {
   nav.montrer({ ...ici0, touchables: [...o.plus, ...ici0.touchables] }, o.vers, objetIci)
   // Une lettre en main dans la rue : on voit les boîtes de près pour lire les noms ; sinon le plan large.
   // (Le courrier : le plan large d'abord, on peut repartir vers la place ; les flèches mènent près des gens.)
-  if (ici0.pres && choisie && !COURRIER) longer(presX ?? plume.racine.position.x)
+  // « Voir toute la rue » le demande aussi, une lettre en main : c'est de là qu'on repart vers la place.
+  if (ici0.pres && choisie && !COURRIER && !largeVoulu) longer(presX ?? plume.racine.position.x)
   else if (presX !== null) { presX = null; void cam.aller(ici0.vue, 0.9).then(() => { if (presX === null && pret) voirTout() }) }
   else voirTout()
   flechesDuPanier()
@@ -829,6 +838,7 @@ async function lireBoite(n: number, c: string): Promise<Touchable | null> {
   const texte = CASES.find((x) => x.id === c)?.etiquette ?? ''
   noter(`lit de près la boîte « ${c} »`)
   lue = c
+  boutonLarge.hidden = true                 // de près, c'est « Revenir » qui ramène
   $('#ecrit').hidden = !texte
   await lecture.approcher(decor!.T.meubles.get(`boite.${c}`)!, 'nom', texte, STYLE_BOITE)
   encore(n)
@@ -2036,8 +2046,11 @@ function majMotDoux(): void {
 
 // ─── Voir de près en longeant le lieu (la rue : lire les noms des boîtes aux lettres) ──────────────────────────
 let presX: number | null = null
+/** « Voir toute la rue » touché : le plan large reste jusqu'à une flèche, une autre lettre ou un autre lieu. */
+let largeVoulu = false
 function longer(x: number): void {
   const p = ici.pres!
+  largeVoulu = false
   presX = Math.min(p.a, Math.max(p.de, x))
   const v = p.vue
   void cam.aller([presX + v[0], v[1], v[2], presX + v[3], v[4], v[5]], 0.8)
@@ -2045,10 +2058,11 @@ function longer(x: number): void {
   $<HTMLButtonElement>('#longer-d').disabled = presX >= p.a - 0.01
 }
 // Une gourmandise à offrir : du plan large, les flèches mènent aussi près des habitants (sur un téléphone, ils sont
-// petits, et deux sont hors de l'image) ; un bouton ramène au plan large.
+// petits, et deux sont hors de l'image) ; un bouton ramène au plan large. Pareil dès qu'une boîte peut se lire : deux des
+// cinq sont hors du plan large, et l'enfant ne peut plus tourner la caméra pour les trouver (caméra fixe, 23/12).
 const boutonLarge = $<HTMLButtonElement>('#large')
 function flechesDuPanier(): void {
-  const offre = !!ici.pres && (COURRIER ? !!choisie : !choisie && panier().length > 0)
+  const offre = !!ici.pres && (nav.ouverts.some((t) => t.vers.startsWith('lire:')) || (COURRIER ? !!choisie : !choisie && panier().length > 0))
   $('#longer-g').hidden = $('#longer-d').hidden = presX === null && !offre
   if (presX === null) $<HTMLButtonElement>('#longer-g').disabled = $<HTMLButtonElement>('#longer-d').disabled = false
   boutonLarge.hidden = !(offre && presX !== null)
@@ -2056,7 +2070,7 @@ function flechesDuPanier(): void {
 const glisser = (sens: number) => { if (presX !== null) longer(presX + sens * 2.3); else if (pret && ici.pres) { longer(plume.racine.position.x); flechesDuPanier() } }
 $('#longer-g').onclick = () => glisser(-1)
 $('#longer-d').onclick = () => glisser(1)
-boutonLarge.onclick = () => { if (pret) montrerTout() }
+boutonLarge.onclick = () => { if (pret) { largeVoulu = true; montrerTout() } }
 
 // ─── La sacoche (en haut à droite) : les lettres à donner ; on en choisit une, puis on touche à qui la donner ───────────
 const AUTRE_RIVE = Object.keys(RIVE_EST.ADRESSES)
@@ -2086,6 +2100,7 @@ function sacoche(): void {
   // Le nom sur l'enveloppe, en lettres attachées (les fiches ne l'écrivent que pour les lettres de la rue).
   remplirSacoche($('#sacoche'), etat.sacoche.filter((o) => o.startsWith('lettre') && !AUTRE_RIVE.includes(o)), choisie, (l) => textToShow(H, etat, 'nom-sur-enveloppe', VERSION, l)?.texte, (l) => {
     choisie = choisie === l ? null : l
+    largeVoulu = false
     if (pret) montrerTout()
     else sacoche()
     if (lue) majGlisser()
@@ -2192,11 +2207,14 @@ async function arriver(n: number, lieu: string, depuis: string | null): Promise<
     petitsMots.neuf ??= await chargerObjets(R, res, (c) => PNG['../modele/' + c], GATEAUX)
     await leSoirDuCourrier()
     await faireVenir()
-    majDecor()                                                // ce que les petits mots ajoutent est là avant l'image
   }
+  // Avant l'image : ce que les petits mots ajoutent est là, et les lettres déjà ramassées n'y sont plus (Jérémie, 23/12 ;
+  // en reprenant une partie, elles se voyaient le temps que Plume arrive).
+  majDecor()
   reponseLa = lieu === 'village.poste' && !!courrierPourMoi()
   encore(n)
   presX = null
+  largeVoulu = false
   $('#longer-g').hidden = $('#longer-d').hidden = $('#large').hidden = true
   ambiance(d, decl)
   cam.libre = false
@@ -2357,7 +2375,7 @@ const drapeaux = new Map<Pose, number>()
 function majDecor(): void {
   if (!decor) return
   // Les lettres et drapeaux de tous les décors montés : un voisin du village se voit aussi (la rue depuis la place).
-  for (const dd of decors.values()) for (const [id, m] of Object.entries(LETTRES_VUES)) { const o = dd.objet(id); if (o) o.racine.visible = !COURRIER && !etat.joues[m] && !prises.has(m) }
+  for (const dd of decors.values()) for (const [id, m] of Object.entries(LETTRES_VUES)) { const o = dd.objet(id); if (o) o.racine.visible = !COURRIER && !APRES && !etat.joues[m] && !prises.has(m) }
   for (const p of [...decors.values()].flatMap((dd) => dd.poses)) if (p.d.id?.startsWith('drapeau.')) {
     const c = p.d.id.slice(8)
     const lettre = Object.keys(LETTRES).find((l) => LETTRES[l] === c)
@@ -2865,8 +2883,7 @@ async function direArrivee(n: number, revenir = false): Promise<void> {
     voix.libre(dire(n, a.dit.qui, a.dit.texte, true))     // l'enfant a la main tout de suite
   }
   const b = butIci()
-  if (!b || seul || ditsArrivee.has(b.dit.cle)) return
-  ditsArrivee.add(b.dit.cle)
+  if (!b || seul || b.dit.cle === dernierBut) return
   // Après un geste : Plume revient au milieu de l'image pour le dire (à la poste, le plan montre déjà tout).
   if (revenir && etat.lieu !== 'village.poste') await revenirEnVue(n)
   voix.libre(direBut(n, b))
@@ -2874,9 +2891,12 @@ async function direArrivee(n: number, revenir = false): Promise<void> {
 /** Le but suivant de la tournée, ici (BUTS_PROLOGUE) ; aucun pendant un moment en cours (un choix, un geste). */
 const butIci = (): But | null => (COURRIER || APRES || etat.enCours ? null : BUTS_PROLOGUE.find((b) => b.lieu === etat.lieu && evalCondition(H, etat, seance.ctx, b.si)) ?? null)
 /** Montrer le chemin dont Plume parle (navigation.ts), quand la navigation sait le faire. */
-const montrerChemin = (vers: string | null): void => (nav as { parler?: (vers: string | null) => void }).parler?.(vers)
+const montrerChemin = (vers: string | null): void => nav.parler(vers)
+/** Le dernier but dit : un autre se dit toujours, même déjà entendu, pour que rien (la bulle, le 🔊) ne parle encore d'une lettre déjà prise. */
+let dernierBut: string | null = null
 /** Dire le but : le chemin dont Plume parle se montre pendant ce temps ; le bouton du mot de Margot, si c'est lui qu'il faut relire. */
 async function direBut(n: number, b: But): Promise<void> {
+  dernierBut = b.dit.cle
   if (b.mot) $('#mot-btn').classList.add('attend')
   if (b.vers) montrerChemin(b.vers)
   try { await dire(n, b.dit.qui, b.dit.texte, true) } finally { montrerChemin(null) }
@@ -2954,9 +2974,10 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     if (COURRIER && lettresEnMain(etat).length) {
       // (Un petit mot en main : la deuxième fois, Plume rappelle qu'on peut attendre l'heure.)
       const direLa = (i: number) => { const r = !choisie ? PAROLES.LIRE : !estPetitMot(choisie) ? PAROLES.PORTER : i ? PAROLES.HEURE : PAROLES.SUIVRE; return suspendre(dire(n, r.qui, r.texte, true)) }
-      relancer(toucheIci, DELAIS.map((apres, i) => ({ apres, dire: () => direLa(i) })), () => !!voix.parle || !!aLu)
+      relancer(toucheIci, [...DELAIS.map((apres, i) => ({ apres, dire: () => direLa(i) })), { apres: DELAIS[1], dire: () => chemins(n, true) }], () => !!voix.parle || !!aLu)
     }
-    if (APRES) relancer(toucheIci, DELAIS.map((apres) => ({ apres, dire: () => { const r = OU_ALLER[!annexes.aReussi(FACADES) ? 'facades' : !annexes.aReussi(SOUHAITS) ? 'souhaits' : 'promenade']; return suspendre(dire(n, r.qui, r.texte, true)) } })), () => !!voix.parle)
+    if ((COURRIER || APRES) && !etat.enCours) void chemins(n)
+    if (APRES) relancer(toucheIci, [...DELAIS.map((apres) => ({ apres, dire: () => { const r = OU_ALLER[!annexes.aReussi(FACADES) ? 'facades' : !annexes.aReussi(SOUHAITS) ? 'souhaits' : 'promenade']; return suspendre(dire(n, r.qui, r.texte, true)) } })), { apres: DELAIS[1], dire: () => chemins(n, true) }], () => !!voix.parle)
     const attente = Promise.race([toucheIci, guetterRelance()])
     // Pendant la tournée, l'enfant qui hésite : le but redit ; puis, sur la place, les choix qu'il a.
     const but = params.has('calme') ? null : butIci()
@@ -3579,6 +3600,7 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   if (repris) for (const d of mots(reprise!.plus.dits)) ditsArrivee.add(d)
   attendues.clear()
   prises.clear()
+  dernierBut = null
   choisie = null
   vol = null
   margot.effacer()
@@ -3795,7 +3817,7 @@ function image(dt: number): void {
     ;(p as unknown as { k?: number }).k = u
     lever(p, u)
   }
-  nav.image(horloge)
+  nav.image(horloge, R.camera)
   noir += Math.sign(noirVise - noir) * Math.min(Math.abs(noirVise - noir), dt / 0.7)
   $('#fondu').style.opacity = String(noir)
   if (!vu && noir < 1) { vu = true; signalerVu() }
@@ -3816,7 +3838,7 @@ void commencer(params.has('choix'), await departDonne(true))
 // Pour le robot (outils/jouer-tournee.cjs) : ce que la page montre, et où toucher à l'écran.
 declare global { interface Window { tournee: unknown } }
 window.tournee = {
-  etat: () => ({ semaine: $('#jour').hidden ? null : $('#jour').textContent, heure: boutonHeure.hidden ? null : boutonHeure.textContent, lieu: etat.lieu, decor: ici.lieu, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit:not([hidden]) button')).map((b) => b.dataset.choix), fiches: ouvertsVus, sacoche: [...etat.sacoche], choisie, lues: [...lues], lecture: !$('#lecture').hidden, boite: lue && !$('#lecture-pres').hidden ? { lue, nom: $('#ecrit').textContent, glisser: !$('#boite-glisser').hidden } : null, annexes: annexes.lire(), panneau: panneauOuvert(), livrees: etat.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').length, joues: Object.keys(etat.joues), gens: [...(decor?.gens.keys() ?? [])], noir, moment: etat.moment, jour: etat.jour, enCours: etat.enCours?.moment ?? null, but: (() => { const b = butIci(); return b && { cle: b.dit.cle, texte: b.dit.texte, vers: b.vers || null, mot: !!b.mot } })(), bulle: $('#bulle').hidden ? null : $('#dit').textContent, journal: [...journal] }),
+  etat: () => ({ semaine: $('#jour').hidden ? null : $('#jour').textContent, heure: boutonHeure.hidden ? null : boutonHeure.textContent, lieu: etat.lieu, decor: ici.lieu, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit:not([hidden]) button')).map((b) => b.dataset.choix), fiches: ouvertsVus, sacoche: [...etat.sacoche], choisie, lues: [...lues], lecture: !$('#lecture').hidden, boite: lue && !$('#lecture-pres').hidden ? { lue, nom: $('#ecrit').textContent, glisser: !$('#boite-glisser').hidden } : null, annexes: annexes.lire(), panneau: panneauOuvert(), lettresVues: Object.keys(LETTRES_VUES).filter((id) => [...decors.values()].some((d) => { let v = !!d.objet(id); for (let x: Object3D | null = d.objet(id)?.racine ?? null; x; x = x.parent) v &&= x.visible; return v })), livrees: etat.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').length, joues: Object.keys(etat.joues), gens: [...(decor?.gens.keys() ?? [])], noir, moment: etat.moment, jour: etat.jour, enCours: etat.enCours?.moment ?? null, but: (() => { const b = butIci(); return b && { cle: b.dit.cle, texte: b.dit.texte, vers: b.vers || null, mot: !!b.mot } })(), bulle: $('#bulle').hidden ? null : $('#dit').textContent, journal: [...journal] }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
   // La lettre du rebord de la boulangerie (robots) : vue ou non, et où à l'écran.
   lettreRebord: () => auVent.map(({ o, ou }) => {
@@ -3850,6 +3872,8 @@ window.tournee = {
   },
   figer: () => R.renderer.setAnimationLoop(null),
   reprendre: () => { avant = performance.now(); R.renderer.setAnimationLoop(boucle) },
+  /** Les ronds dorés des chemins, en ce moment (src/reperes.ts). */
+  reperes: () => nav.reperes.vus,
   lueurs: () => { let n = 0, v = 0; R.monde.traverse((o) => { const m = (o as Mesh).material as { blending?: number; opacity?: number } | undefined; if (m?.blending === 2) { n++; let p: typeof o | null = o, vis = true; while (p) { vis &&= p.visible; p = p.parent } if (vis) v++ } }); return { n, v } },
   avancer: (s: number, pas = 1 / 30) => { for (let t = 0; t < s; t += pas) image(pas); R.renderer.render(R.monde, R.camera) },
   rendre: () => R.renderer.render(R.monde, R.camera),
