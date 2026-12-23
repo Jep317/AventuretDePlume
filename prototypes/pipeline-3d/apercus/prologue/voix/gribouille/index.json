@@ -5920,5 +5920,38 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "7622d897": {
+  "qui": "gribouille",
+  "texte": "Oh ! Il y a un journal tout neuf sur le panneau.",
+  "fichier": "7622d897.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, il y a un journal tout neuf sur le panneau.",
+  "duree": 2.74,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "0e5f81f5": {
+  "qui": "gribouille",
+  "texte": "On va le lire ? Ou on part tout de suite vers le moulin, avec mes deux lettres ?",
+  "fichier": "0e5f81f5.mp3",
+  "sim": 1.0,
+  "entendu": "On va le lire ou on part tout de suite vers le moulin avec mes deux lettres.",
+  "duree": 4.56,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "1f969a1a": {
+  "qui": "gribouille",
+  "texte": "Le journal est sur le panneau, à côté de la poste. Le chemin du moulin est à droite.",
+  "fichier": "1f969a1a.mp3",
+  "sim": 1.0,
+  "entendu": "Le journal est sur le panneau à côté de la poste.  Le chemin du moulin est à droite.",
+  "duree": 4.06,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
  }
 }
