@@ -418,6 +418,8 @@ fs.mkdirSync(dossier, { recursive: true })
       await capture('chantier-' + P.qui)
       for (const faux of [etapes[0].jumeau, etapes[1].bon]) {
         await toucher('piece:' + faux)
+        await p.waitForFunction(() => document.querySelector('#relire').classList.contains('a-relire'), null, { timeout: 15000, polling: 50 })   // une erreur renvoie au plan
+        if (faux === etapes[0].jumeau) await capture('plan-allume')
         await pret()
         e = await etat()
         if (e.chantierATrois !== crans) throw new Error(`« ${faux} » s'est construit`)
