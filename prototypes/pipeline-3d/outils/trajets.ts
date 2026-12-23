@@ -83,7 +83,8 @@ function rester(duree: number, etape: string, lacet = lacetPlace, regard?: Vecto
 }
 
 // 1. L'entrée (src/tri.ts, entrer).
-if (veut('entree')) sautiller([new Vector3(2.25, 0, 0.02), new Vector3(1.85, 0, 0.04), new Vector3(1.45, 0, 0.06), new Vector3(1.05, 0, 0.05), new Vector3(0.7, 0, 0.03), place.clone()], 'entrée')
+if (veut('entree')) sautiller([new Vector3(2.25, 0, 0.02), new Vector3(1.85, 0, 0.04), new Vector3(1.6, 0, 0.05)], 'entrée, jusqu\'au seuil')
+if (veut('entree')) sautiller([new Vector3(1.6, 0, 0.05), new Vector3(1.05, 0, 0.05), new Vector3(0.7, 0, 0.03), place.clone()], 'entrée, du seuil à Barnabé')
 // 2. Margot passe (Plume à sa place, qui la regarde).
 plume.racine.position.copy(place)
 const voler = async (p: Promise<void>, etape: string) => {

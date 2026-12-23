@@ -1029,7 +1029,7 @@ main gauche, montre, acquiesce, salue ; Plume sur le pont avant sursaute, se ré
 ### La poste vivante et le prologue réuni (lot D du prologue vivant, 21/12) : bilan du prologue vivant
 
 Réunit A (quai), B (poste), C (mer et quai), E (Ondine). Page `tri.html` : plan large de la pièce (grand angle),
-Plume entre par la porte en sautillant, R9, Barnabé grogne et hausse les épaules, la caméra s'approche, la
+Plume s'arrête sur le seuil et appelle (R9, Barnabé hors de l'image ; Jérémie, 23/12), il répond « Par ici » et elle le rejoint, Barnabé grogne et hausse les épaules, la caméra s'approche, la
 sacoche tendue brille, Plume dit quoi faire (R10, 🔊 pour réentendre), un doigt tapote la cible après 6 s ; au tri,
 R11 à la première lettre, les six cases brillent, R12 à chaque bonne case, Plume triste puis consolée à une
 mauvaise ; retour au plan large à la fin. Les textes « temps » ne vont plus qu'au journal. Robot `jouer-tri.cjs`

@@ -1,6 +1,6 @@
 // Le robot du tableau jouable de la sacoche et du tri : il ouvre la page construite (dist-tri/tri.html) dans un vrai
 // navigateur, attend que la page laisse toucher, et TOUCHE L'ÉCRAN là où la case est dessinée (pas
-// d'appel direct au moteur). D'abord l'entrée de Plume (plan large, R9 dit par le moteur), puis la sacoche tendue : il la touche et attend qu'elle soit portée. Pour chaque lettre : d'abord une mauvaise case (pour voir l'aide), puis
+// d'appel direct au moteur). D'abord l'entrée de Plume (R9 dit depuis le seuil), puis la sacoche tendue : il la touche et attend qu'elle soit portée. Pour chaque lettre : d'abord une mauvaise case (pour voir l'aide), puis
 // la bonne. Il vérifie que le moteur avance comme prévu et prend des captures.
 // Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-tri.cjs [--captures dossier] [--taille 1280x720] [--erreurs N] [--vite 3]
 // HEROS=pistache devant la commande : une mascotte à la place de Plume (outils/heros.cjs).
