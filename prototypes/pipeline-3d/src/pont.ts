@@ -1609,7 +1609,7 @@ async function proposerLaPasse(): Promise<void> {
   M('plan-ouest').position.set(PLACES.plan[0] + 0.2, hauteur(PLACES.plan[0] + 0.2, PLACES.plan[1] + 0.3) + 0.01, PLACES.plan[1] + 0.3)
   jouer('proposer-la-passe')
   await derouler()
-  planterEtiquettes({ groupe: ouest, sol: (x, z) => Math.max(0, hauteur(x, z)), en: [-7.25, 4.35], pas: [0.38, 0.02], regard: [-6.87, 2.1, 9] })   // de face : on les lit de près, sans que l'une cache l'autre
+  planterEtiquettes({ groupe: ouest, sol: (x, z) => Math.max(0, hauteur(x, z)), en: [-7.25, 3.95], pas: [0.38, 0.02], regard: [-6.87, 2.1, 9] })   // de face : on les lit de près, sans que l'une cache l'autre
   const plan = PLAN(M('plan-ouest'))
   montrerRelire(plan)
   await lireDePres(plan)
