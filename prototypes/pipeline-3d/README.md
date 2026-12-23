@@ -59,7 +59,7 @@ atelier/fabrique/      la fabrique commune (ne dépend d'aucun personnage)
   atelier.py             la fabrication : peau, dépliage, peinture, squelette, poids, export
   mouvements.py          la bibliothèque de mouvements, écrite une fois pour tous
   verifier.py            le contrôle de fabrication
-atelier/personnages/   une description par personnage (barnabe, plume, margot, ondine, rosalie, hector, capitaine ;
+atelier/personnages/   une description par personnage (barnabe, plume, margot, ondine, rosalie, hector, capitaine, suzette ;
                        rongeur.py est une base commune appelée par mila.py, milo.py, lucie.py, lucien.py, augustin.py,
                        leo.py, lola.py, lili.py, lino.py, lulu.py, noisette.py, moka.py (écureuils), berenice.py (taupe),
                        anatole.py (marmotte), gisele.py, chevrette.py (chèvres : la base sert aussi hors rongeurs),
@@ -798,6 +798,16 @@ pièce, la crinière en touffes (morceau `criniere`), l'oreille tombante, la tac
 `pencher_ecart` 0,22, `timide_pli` 0,8, `timide_ecart` 0,27, et pas de geste `hourra` (les bras entraient dans la tête).
 *Ce qui a coûté* : les quatre mouvements du chien, plus petit que la base. *Limites* : les autres habitants de la base ne sont pas
 refabriqués ; cris jamais écoutés ; looks à valider.
+
+**Suzette la blairelle, qui tient l'auberge (23 décembre)**. Femme de Barnabé ; elle n'a jamais appris à lire, donc aucune
+réplique ne doit la faire lire ni écrire. `suzette.py` : le corps de `rosalie.py`, la tête de `barnabe.py`, un chignon tenu
+par une cuillère, une robe à pois, un tablier à la clé. Essais 28/28, `scene/pomme-suzette.json` propre. *Propre à elle* :
+`accroupi = 0.22` (sinon la cuisse rentre de 1,8 cm dans le tablier), parole 1,1. Dans le jeu (`tournee.ts`) : `AUBERGISTE`
+habite la place, devant la porte (`SEUIL_AUBERGE`) ; elle vient près de l'ardoise pendant le jeu du menu, accueille Plume
+le soir, et Barnabé a deux répliques de plus (`SUITES`, drole.textes.ts) une fois le menu écrit. *Leçon : un personnage de
+plus dans un plan serré.* À sa place habituelle, elle était cachée par Hector puis coupée au bord ; près de l'ardoise, sa
+main passait devant le menu quand elle parlait. On la fait venir, et la caméra recule avant qu'elle parle.
+*Voix* : référence en deux temps (Piper, puis Chatterbox dit trois phrases vives). *Limites* : pas essayée sur un vrai téléphone.
 
 **Personnage 26, Pistache le petit dragon, et le gabarit des mascottes (22 décembre)**. Les mascottes du vestiaire
 vivent l'aventure à la place de Plume (une aventure par mascotte, choix de Jérémie). `mascotte.py` est leur gabarit

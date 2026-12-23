@@ -257,6 +257,8 @@ const partout = (lieu: string) => ({ matin: lieu, 'apres-midi': lieu, soir: lieu
 export const PERSONNAGES: Personnage[] = [
   { id: 'barnabe', nom: 'Barnabé', espece: 'blaireau', ou: partout('village.poste'), veut: 'que son courrier soit livré ; ne pas paraître vieux', parle: 'bougon, phrases courtes, « Hmpf. » puis un compliment caché' },
   { id: 'rosalie', nom: 'Rosalie', espece: 'ourse', ou: { matin: 'village.boulangerie', 'apres-midi': 'village.boulangerie', soir: 'village.place' }, veut: 'retrouver la recette de sa grand-mère', parle: 'chaleureuse, parle de nourriture' },
+  // La femme de Barnabé (Jérémie, 23/12) : elle n'a jamais appris à lire. AUCUNE réplique ne doit la faire lire ou écrire.
+  { id: 'suzette', nom: 'Suzette', espece: 'blaireau', ou: partout('village.place'), veut: 'que chacun mange et dorme bien chez elle ; que Barnabé guérisse', parle: 'vive, tendre, taquine Barnabé' },
   { id: 'margot', nom: 'Margot', espece: 'mouette', ou: { matin: 'port.quai', 'apres-midi': 'village.place', soir: null }, veut: 'savoir ce qui se passe', parle: 'rapide, exclamations, répète les nouvelles' },
   { id: 'augustin', nom: 'Augustin', espece: 'mulot', ou: partout('riviere.rive-ouest'), veut: 'réparer son pont ; que la roue tourne', parle: 'inquiet, précis, parle de ses cinq enfants' },
   // Lola, une des cinq enfants d'Augustin (lot PA) : elle appelle Plume au grenier.
