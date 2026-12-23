@@ -58,6 +58,12 @@ const TOUR = args.includes('--soir') ? [] : [
       // Une zone s'éclaire (lueur) ; un objet nommé (le poteau du quai) s'éclaire par sa matière : le curseur dit les deux.
       const s = await p.evaluate(() => document.querySelector('#vue').style.cursor)
       if (s !== 'pointer') throw new Error(`${e.lieu} : le survol de « ${e.ouverts[0]} » ne l'éclaire pas`)
+      // Un chemin survolé montre son rond, et le sol ne s'éclaire pas en plus (Jérémie, 23/12 : « Bizarre les doubles cercles »).
+      if (chemins.includes(e.ouverts[0])) {
+        await p.waitForFunction((v) => window.tournee.reperes().some((r) => r.vers === v), e.ouverts[0], { timeout: 5000 }).catch(() => { throw new Error(`${e.lieu} : « ${e.ouverts[0]} » survolé n'a pas son rond`) })
+        const sol = await p.evaluate(() => window.tournee.lueurs())
+        if (e.lieu === 'village.rue-de-mirabou' && sol.v) throw new Error(`${e.lieu} : le sol s'éclaire en plus du rond (${sol.v})`)
+      }
       await p.mouse.move(2, 2)
     }
     return e

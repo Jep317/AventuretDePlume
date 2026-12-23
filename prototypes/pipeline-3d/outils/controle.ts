@@ -56,7 +56,7 @@ export async function controler(def: DefTableau, o: { plan?: Plan; dir?: string;
   const fait = def.geste?.fait
   const deux = fait === 'donner-glisser' || fait === 'sortir-montrer' || fait === 'tenir' || fait === 'porter-poser'
   // Ces gestes n'ont pas encore de plan à chercher : tout s'y déduit des fiches (voir src/donner.ts, src/sortir.ts, src/tenir.ts, src/porter.ts).
-  const geste: PrendreMontrer | DonnerGlisser | SortirMontrer | Tenir | PorterPoser = fait === 'porter-poser' ? new PorterPoser(T) : fait === 'donner-glisser' ? new DonnerGlisser(T) : fait === 'sortir-montrer' ? new SortirMontrer(T) : fait === 'tenir' ? new Tenir(T) : new PrendreMontrer(T)
+  const geste: PrendreMontrer | DonnerGlisser | SortirMontrer | Tenir | PorterPoser = fait === 'porter-poser' ? new PorterPoser(T) : fait === 'donner-glisser' ? new DonnerGlisser(T, {}, { toutes: T.meubles.get(def.geste!.dans ?? '')?.fiche.prises.filter((p) => p.genre === 'fente').map((p) => p.nom) }) : fait === 'sortir-montrer' ? new SortirMontrer(T) : fait === 'tenir' ? new Tenir(T) : new PrendreMontrer(T)
   let recherche: Recherche | null = null
   let plan = o.plan ?? (deux ? PLAN : undefined)
   if (!plan && geste instanceof PrendreMontrer) {

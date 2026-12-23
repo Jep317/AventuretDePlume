@@ -128,6 +128,15 @@ export class Voix {
     if (a && this.horloge >= a.fin) { this.attente = null; a.tenir() }
   }
 
+  /** Ce qu'il reste à dire de la réplique en cours (secondes) : pour qu'un autre arrive sur ses derniers mots. */
+  get reste(): number {
+    const p = this.parle
+    if (!p) return this.ligne ? Infinity : 0          // pas encore partie, ou plus rien
+    const s = this.son
+    if (s && Number.isFinite(s.duration)) return (s.duration - s.currentTime) / s.playbackRate
+    return Math.max(0, this.estimer(p.qui, p.texte) - (this.horloge - p.debut))
+  }
+
   /** La bouche de `qui` (0 à 1) à cet instant, s'il parle. */
   bouche(qui: string, rythme = 1, parole: (t: number, r: number) => number): number {
     const p = this.parle

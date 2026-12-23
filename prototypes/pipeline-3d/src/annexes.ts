@@ -191,8 +191,16 @@ function stockDuNavigateur(): Stock | null {
   try { return typeof localStorage === 'undefined' ? null : localStorage } catch { return null }
 }
 const adresse = typeof location === 'undefined' ? new URLSearchParams() : new URLSearchParams(location.hash.slice(1))
+/** `#jeu` (la liste « Jeux et défis » de la page de relecture) : ce jeu se joue à part, sur un registre à lui. Lu aussi dans
+ *  l'adresse des pages qui enchaînent celle-ci, comme la mascotte (src/heros.ts) : les cadres partagent le même registre. */
+function aPart(): boolean {
+  if (typeof window === 'undefined') return false
+  try { for (let w: Window = window; ; w = w.parent) { if (new URLSearchParams(w.location.hash.slice(1)).has('jeu')) return true; if (w === w.parent) return false } } catch { return false }
+}
+const range = stockDuNavigateur(), aLui = (k: string) => k + '.jeu'
+const stock: Stock | null = range && aPart() ? { getItem: (k) => range.getItem(aLui(k)), setItem: (k, v) => range.setItem(aLui(k), v), removeItem: (k) => range.removeItem(aLui(k)) } : range
 /** `#livrer` est un essai (src/tournee.ts) : son registre vit le temps de la page, celui de l'enfant ne bouge pas. */
-export const annexes = new Annexes(adresse.has('livrer') ? null : stockDuNavigateur())
+export const annexes = new Annexes(adresse.has('livrer') ? null : stock)
 /** Aucun habitant ne propose un jeu de lui-même (les robots qui jouent l'histoire) ; on peut toujours aller le voir. */
 export const SANS_ANNEXES = adresse.has('sans-annexes')
 /** Entre deux jeux proposés, l'histoire respire (secondes) ; `#repit=0` : un robot qui veut les voir tous à la suite. */

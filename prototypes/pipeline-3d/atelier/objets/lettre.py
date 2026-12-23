@@ -30,6 +30,8 @@ def decrire():
     o.prise('bord', 'pince', centre=[0, e, lz - 0.015], axe=[0, 1, 0], epaisseur=EPAISSEUR, profondeur=0.015,
             approche=[0, 0, 1], largeur=LARGEUR, hauteur=HAUTEUR)
     prises_cotes(o)
+    # Le nom, sous le cachet, écrit par le jeu ; la main qui montre la lettre le laisse libre (src/cache-ecrit.ts).
+    o.etiquette('nom', [0, 2 * e + 0.0004, 0.028], 0.11, 0.044, normale=[0, 1, 0], haut=[0, 0, -1])
     o.info['pose'] = dict(hauteur=0.0)
     return o
 

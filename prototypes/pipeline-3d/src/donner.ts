@@ -12,6 +12,7 @@
 // posées dessus à chaque image. Rien ici ne parle d'une scène ni d'un personnage en particulier.
 import { Quaternion, Vector3 } from 'three'
 import { Pince, atteindre, chemin, entre, lisse, mix, type Geste, type ImageGeste } from './gestes'
+import { GLISSES, TOURS_ECRIT, brasDansLeCorps, coutTenue, glisser, partCachee } from './cache-ecrit'
 import type { Cote, Personnage } from './personnage'
 import type { FichePrise, Objet, Tableau } from './tableau'
 
@@ -46,6 +47,8 @@ export class DonnerGlisser implements Geste {
   /** Ce que le geste a décidé, pour le compte rendu. */
   choix!: { pencheDonneur: number; pencheReceveur: { prendre: number; fente: number }; portee: Record<string, number>; fermeture: Record<string, { doigts: number[]; pouce: number }>; pince: Record<string, { fond: number; tourne: number; gene?: string }> }
   private readonly ids: { donneur: string; receveur: string; objet: string; meuble: string; fente: string }
+  /** La façon de tenir un écrit que le receveur a trouvée. */
+  private tenue = { s: 1, cout: Infinity, k: 0, glisse: 0 }
   private depart!: Pose
   private remise!: Pose
   private vu!: Pose
@@ -54,8 +57,10 @@ export class DonnerGlisser implements Geste {
   private dedans!: Pose
   private penche = { d: 0, rPrendre: 0, rFente: 0 }
 
-  /** `autre` : ce qui change du geste du tableau (la case visée, un autre objet) quand une page en joue plusieurs. */
-  constructor(readonly tableau: Tableau, autre: Partial<NonNullable<Tableau['def']['geste']>> = {}) {
+  /** `autre` : ce qui change du geste du tableau (la case visée, un autre objet) quand une page en joue plusieurs.
+   *  Un écrit est tenu pareil d'une case à l'autre, sinon la main sauterait quand l'enfant choisit : le premier geste cherche
+   *  la tenue qui va à toutes (`toutes`), les suivants la reprennent (`comme`). */
+  constructor(readonly tableau: Tableau, autre: Partial<NonNullable<Tableau['def']['geste']>> = {}, private readonly pour: { toutes?: string[]; comme?: DonnerGlisser } = {}) {
     const g = { ...tableau.def.geste!, ...autre }
     if (!g.a) throw new Error('donner-glisser : il faut « a » (qui reçoit).')
     this.sansFente = !g.dans
@@ -84,7 +89,7 @@ export class DonnerGlisser implements Geste {
   /** La pince d'une main pour une prise, la chose tournée de `tourne` dans la main, et le point serré qui en découle. */
   private pincer(b: Personnage, c: Cote, p: FichePrise, tourne: number): { pince: Pince; centre: [number, number, number] } {
     const prof = p.profondeur ?? 0.015
-    const pince = new Pince(b, c, p.epaisseur ?? 0.004, this.tableau.def.jeu, prof, tourne)
+    const pince = Pince.pour(b, c, p.epaisseur ?? 0.004, this.tableau.def.jeu, prof, tourne)
     return { pince, centre: new Vector3(...p.centre).addScaledVector(new Vector3(...p.approche!), prof - pince.fond).toArray() }
   }
 
@@ -155,22 +160,28 @@ export class DonnerGlisser implements Geste {
         // Et de quel tour la chose est tournée dans la main (autour de la mâchoire) : la pince seule ne le dit
         // pas, et un mauvais tour tord le bras (le receveur aussi à la fente : son avant-bras passait dans la lettre).
         const f = this.objet.fiche.prises.find((x) => x.nom === t.prise)!
-        let mieux = { s: 1, a: Infinity, k: 0 }
-        for (const k of TOURS) {
-          Object.assign(t, this.pincer(t.b, t.c, f, k))
+        // Le receveur montre la chose à l'enfant : si elle porte un écrit, sa main ne doit rien en cacher (src/cache-ecrit.ts).
+        const ecrit = t === R && !!this.objet.fiche.etiquettes?.length
+        let mieux = { s: 1, cout: Infinity, k: 0, glisse: 0 }
+        if (ecrit && this.pour.comme) mieux = this.pour.comme.tenue
+        else for (const k of ecrit ? TOURS_ECRIT : TOURS) for (const glisse of ecrit ? GLISSES : [0]) {
+          Object.assign(t, this.pincer(t.b, t.c, glisser(f, this.objet, glisse), k))
           for (const s of [1, -1]) {
             t.signe = s
+            // Un écrit : chaque tenue est jouée, le corps penché comme il le sera ; `essayer` s'arrête dès qu'elle coûte trop.
             let a = 0
-            for (const p of t === R ? [this.remise, this.poussee] : [this.remise]) {
+            if (!ecrit) for (const p of t === R ? [this.remise, this.poussee] : [this.remise]) {
               t.b.mouvoir(0)
               this.tenir(t, p, 1)
               a = Math.max(a, t.b.poignet(t.c))
             }
-            if (a < mieux.a - 1e-3) mieux = { s, a, k }
+            const cout = ecrit ? this.essayer(mieux.cout) : a
+            if (cout < mieux.cout - 1e-3) mieux = { s, cout, k, glisse }
           }
         }
-        Object.assign(t, this.pincer(t.b, t.c, f, mieux.k))
+        Object.assign(t, this.pincer(t.b, t.c, glisser(f, this.objet, mieux.glisse), mieux.k))
         t.signe = mieux.s
+        if (ecrit) this.tenue = mieux
       }
       // le point serré a pu bouger avec le tour choisi : on refait les poses
       return this.regler(false)
@@ -184,11 +195,60 @@ export class DonnerGlisser implements Geste {
       return r.penche
     }
     this.penche = { d: pencher(D, this.remise, 'donneur à la remise'), rPrendre: pencher(R, this.remise, 'receveur à la remise'), rFente: this.sansFente ? 0 : pencher(R, this.poussee, 'receveur à la fente') }
+    if (this.objet.fiche.etiquettes?.length) this.rapprocher()
     this.choix = {
       pencheDonneur: this.penche.d, pencheReceveur: { prendre: this.penche.rPrendre, fente: this.penche.rFente }, portee,
       fermeture: { [this.ids.donneur]: D.pince.fermeture, [this.ids.receveur]: R.pince.fermeture },
       pince: Object.fromEntries([[this.ids.donneur, D], [this.ids.receveur, R]].map(([id, t]) => [id, { fond: (t as Tenue).pince.fond, tourne: (t as Tenue).pince.tourne, ...((t as Tenue).pince.gene ? { gene: (t as Tenue).pince.gene } : {}) }])),
     }
+  }
+
+  /** Le receveur tient un écrit par le coin du bas : son bras peut manquer de quelques millimètres. Il le regarde alors un
+   *  peu plus près de lui, et le pousse un peu moins loin dans la fente (l'objet finit seul, comme toujours). */
+  private rapprocher(): void {
+    const R = this.receveur, b = R.b
+    const reste = (t: number) => { this.jouer(t); return b.manque[R.c] }
+    for (let i = 0, m = 0; i < 12 && (m = reste(T.vu)) > 0.001 && m < 0.06; i++) {
+      const epaule = b.versMonde(b.position(b.fiche.bras[R.c].os[0]))
+      this.vu.pos.addScaledVector(epaule.sub(this.vu.pos).normalize(), m + 0.002)
+    }
+    if (this.sansFente) return
+    const recule = this.devantFente.pos.clone().sub(this.poussee.pos)
+    for (let i = 0, m = 0; i < 12 && (m = reste(T.glisse2)) > 0.001 && m < 0.06; i++) this.poussee.pos.addScaledVector(recule.clone().normalize(), m + 0.002)
+  }
+
+  /** La part de l'écrit que la main du receveur cache quand il regarde la chose (T.vu), 0 : tout se lit. */
+  cache(): number { this.jouer(T.vu); return partCachee(this.receveur.b, this.objet) }
+
+  /** Ce que coûte la tenue essayée du receveur, sur quelques instants joués (la main tient, il regarde, il glisse).
+   *  `mieux` : ce que coûte la meilleure ; au-delà, on s'arrête là. */
+  private essayer(mieux: number): number {
+    const R = this.receveur, pos = this.objet.position.clone(), tour = this.objet.tour.clone()
+    let corps = -1, manque = 0, poignet = 0, cout = 0
+    const noter = (cache = 0) => { cout = coutTenue({ poignet, corps, manque, cache, fond: R.pince.fond }) }
+    const voir = (instants: number[]) => {
+      for (const t of instants) {
+        if (cout >= mieux) return
+        this.jouer(t)
+        corps = Math.max(corps, brasDansLeCorps(R.b, R.c))
+        manque = Math.max(manque, R.b.manque[R.c])
+        poignet = Math.max(poignet, R.b.poignet(R.c))
+        noter()
+      }
+    }
+    const { fente } = this.ids
+    for (const f of this.pour.toutes ?? [fente]) {
+      if (cout >= mieux) break
+      this.ids.fente = f
+      this.regler(false)                          // le point serré a changé : les poses et les penchés aussi
+      voir(this.sansFente ? [T.vu, T.serre, 4] : [T.vu, T.glisse2, 8, T.serre, 4, 5.8, 6.2, T.face, 7])
+    }
+    this.ids.fente = fente
+    if (cout < mieux) noter(this.cache())
+    this.objet.position.copy(pos)
+    this.objet.tour.copy(tour)
+    this.objet.racine.updateMatrixWorld(true)
+    return cout
   }
 
   /** Où poser la main d'un personnage pour tenir l'objet dans la pose p (repère du personnage). */
