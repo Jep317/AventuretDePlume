@@ -5775,5 +5775,27 @@
    "nom": "tendresse",
    "force": 1
   }
+ },
+ "c617a32c": {
+  "qui": "roussette",
+  "texte": "Le moulin, c’est loin. Je finis d’abord ma tournée !",
+  "fichier": "c617a32c.mp3",
+  "sim": 1.0,
+  "entendu": "Le moulin, c'est loin. Je finis d'abord ma tournée.",
+  "duree": 2.78,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "02a37138": {
+  "qui": "roussette",
+  "texte": "Il se fait tard. J’irai voir le moulin demain.",
+  "fichier": "02a37138.mp3",
+  "sim": 1.0,
+  "entendu": "Il se fait tard. J'irai voir le moulin demain.",
+  "duree": 2.9,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": null
  }
 }

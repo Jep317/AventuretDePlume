@@ -5737,5 +5737,27 @@
    "nom": "tendresse",
    "force": 1
   }
+ },
+ "0976e64d": {
+  "qui": "pistache",
+  "texte": "Le moulin, c’est loin. Je finis d’abord ma tournée !",
+  "fichier": "0976e64d.mp3",
+  "sim": 1.0,
+  "entendu": "Le moulin, c'est loin. Je finis d'abord ma tournée.",
+  "duree": 2.6,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "f768e5f5": {
+  "qui": "pistache",
+  "texte": "Il se fait tard. J’irai voir le moulin demain.",
+  "fichier": "f768e5f5.mp3",
+  "sim": 1.0,
+  "entendu": "Il se fait tard. J'irai voir le moulin demain.",
+  "duree": 2.62,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
  }
 }

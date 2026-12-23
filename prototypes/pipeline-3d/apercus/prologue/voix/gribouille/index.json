@@ -5679,9 +5679,9 @@
   "qui": "gribouille",
   "texte": "Cinq lettres remises ! Mes trois cornes sont contentes ! Et Margot en a vu une filer vers le port. On retourne sur la place ?",
   "fichier": "e4bf1992.mp3",
-  "sim": 0.87,
-  "entendu": "Sainte lettre remise.  Mes trois cornes sont contentes.  Et Margot en a vu une chiller vers le port.  On retourne sur la place ?",
-  "duree": 7.17,
+  "sim": 0.96,
+  "entendu": "Cinq lettres remises, mes trois cornes sont contentes.  Et Margot, on a vu une filée vers le port.  On retourne sur la place ?",
+  "duree": 6.67,
   "exag": 0.64,
   "cfg": 0.45,
   "emotion": {
@@ -5856,5 +5856,27 @@
    "nom": "tendresse",
    "force": 1
   }
+ },
+ "cbe489a8": {
+  "qui": "gribouille",
+  "texte": "Le moulin, c’est loin. Je finis d’abord ma tournée !",
+  "fichier": "cbe489a8.mp3",
+  "sim": 1.0,
+  "entendu": "Le moulin, c'est loin, je finis d'abord ma tournée.",
+  "duree": 3.09,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "44ffac2c": {
+  "qui": "gribouille",
+  "texte": "Il se fait tard. J’irai voir le moulin demain.",
+  "fichier": "44ffac2c.mp3",
+  "sim": 1.0,
+  "entendu": "Il se fait tard. J'irai voir le moulin demain.",
+  "duree": 2.95,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
  }
 }
