@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import VILLAGE from '../scene/village.json'
 import { DECORS, EN_PLUS, parId, RUE_DANS_PLACE, surIle } from './survol-lieux'
 import { memesObjets, sortiesVues, vent, vus } from './survol-raccords'
-import { BATIMENTS } from './ile-plan'
+import { BATIMENTS, CHEMINS, LIEUX, PAVES } from './ile-plan'
+import { auPort, distLigne } from './ile-relief'
 import { BOITE } from './souhaits-place'
 import { entrees } from './survol-raccords'
 
@@ -56,5 +57,19 @@ describe('la carte à survoler', () => {
       const vraies = poses('train', o)
       for (const p of poses('rue', o)) expect(Math.min(...vraies.map((v) => Math.hypot(v[0] - p[0], v[1] - p[1]))), `${o} ${p}`).toBeLessThan(0.05)
     }
+  })
+  it('aucun chemin ne finit dans l\'herbe : chaque bout touche un autre chemin, un lieu ou un bâtiment', () => {
+    for (const [nom, l] of Object.entries(CHEMINS)) for (const [x, z] of [l[0], l[l.length - 1]]) {
+      if (auPort(x, z) === 1) continue
+      const autres = Object.entries(CHEMINS).filter(([n]) => n !== nom).map(([, a]) => distLigne(x, z, a) - 0.4)
+      const lieux = [...Object.values(LIEUX).map((v) => v.en), ...BATIMENTS.map((b) => b.en)].map(([a, b]) => Math.hypot(a - x, b - z) - 5)
+      const places = PAVES.map(([a, b, r]) => Math.hypot(a - x, b - z) - r - 1)
+      const passerelle = distLigne(x, z, [[-6, -19], [2, -19]]) - 1          // sur le barrage des castors, d'une rive à l'autre
+      expect(Math.min(...autres, ...lieux, ...places, passerelle), `${nom} [${x}, ${z}]`).toBeLessThan(0)
+    }
+  })
+  it('la rue du plan passe entre les deux rangées de maisons du décor', () => {
+    const d = parId('rue'), maisons = entrees(d.fichiers).filter((e) => /maison/.test(e.objet) && e.en).map((e) => surIle(d, e.en!))
+    for (const [x, z] of maisons) expect(distLigne(x, z, CHEMINS.rue)).toBeGreaterThan(1.9)
   })
 })
