@@ -2,7 +2,7 @@
 #   python3 outils/voix/extraire.py /tmp/lignes.json   (répliques des histoires ; puis compléter, voir README « Les voix »)
 #   HF_HUB_DISABLE_XET=1 python outils/voix/fabriquer.py lignes.json outils/voix/references apercus/prologue/voix outils/voix/reglages.json
 # Fabrique une réplique par fichier (Chatterbox), contrôlée par transcription (Whisper small) ; reprend où il s'est arrêté.
-import sys, json, os, re, time, subprocess, unicodedata, difflib, random, gc, ctypes
+import sys, json, os, re, time, subprocess, unicodedata, difflib, random, gc, ctypes, glob, shutil
 import numpy as np, torch, torchaudio as ta
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 from faster_whisper import WhisperModel
@@ -50,28 +50,46 @@ def norm(t):
     return re.sub(r"[^a-z0-9 ]", ' ', t.replace('’', ' ').replace("'", ' ')).split()
 def pourtts(t): return t.replace('’', "'").replace('…', '...').replace('«', '').replace('»', '').strip()
 # OUVRIERS=4 : quatre répliques à la fois, un cœur chacune. La machine à parler n'est chargée qu'une fois (les ouvriers la
-# partagent : fork) ; chacun écrit dans <dossier>-0, <dossier>-1…, à réunir ensuite.
-N = int(os.environ.get('OUVRIERS', '1')); moi = 0
+# partagent : fork) ; chacun écrit dans <dossier>-0, <dossier>-1…, à réunir ensuite. Ils se servent dans la même liste.
+# Un ouvrier grossit peu à peu : il s'arrête après 25 répliques et un neuf prend sa place, comme s'il est tué faute de mémoire.
+N = int(os.environ.get('OUVRIERS', '1')); moi = 0; PRISES = f'{OUT}-prises'; RELAIS = 25
 if N > 1: torch.set_num_threads(1)   # avant tout calcul : un fork après un calcul à plusieurs fils se bloque
 tts = ChatterboxMultilingualTTS.from_pretrained(device='cpu')
+def prendre(k):
+    # Une réplique va à un seul ouvrier : le premier qui crée son jeton.
+    try: os.close(os.open(os.path.join(PRISES, k), os.O_CREAT | os.O_EXCL)); return True
+    except FileExistsError: return False
 if N > 1:
-    enfants = []
-    for moi in range(N):
-        pid = os.fork()
-        if not pid: break
-        enfants.append(pid)
+    shutil.rmtree(PRISES, ignore_errors=True); os.makedirs(PRISES)
+    for f in glob.glob(f'{OUT}-[0-9]/index.json'):   # reprise : ce qui est déjà fait, par n'importe quel ouvrier
+        for k in json.load(open(f)): prendre(k)
+    enfants, tues = {}, 0; a_lancer = list(range(N))
+    while a_lancer or enfants:
+        while a_lancer:
+            moi = a_lancer.pop(); pid = os.fork()
+            if not pid: break
+            enfants[pid] = moi
+        else:
+            pid, etat = os.wait(); qui = enfants.pop(pid)
+            if etat: tues += os.waitstatus_to_exitcode(etat) != 3
+            if etat and tues < 20: a_lancer.append(qui)
+            continue
+        break
     else:
-        echecs = [p for p in enfants if os.waitpid(p, 0)[1]]
-        print(f'TOUS FINIS, {len(echecs)} ouvrier(s) arrêté(s) en erreur', flush=True); sys.exit(bool(echecs))
+        print(f'TOUS FINIS, {tues} ouvrier(s) remplacé(s) après un arrêt', flush=True); sys.exit(bool(tues))   # tués : relancer refait leur dernière réplique
     OUT = f'{OUT}-{moi}'; os.makedirs(OUT, exist_ok=True)
 man_p = os.path.join(OUT, 'index.json')
 man = json.load(open(man_p)) if os.path.exists(man_p) else {}
 asr = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=1 if N > 1 else 0)
-lignes = json.load(open(LIGNES))[moi::N]   # `dit` : écriture que la machine prononce mieux (« Grrr », « Bzzt ») ; la clé reste celle de `texte`
+lignes = json.load(open(LIGNES))   # `dit` : écriture que la machine prononce mieux (« Grrr », « Bzzt ») ; la clé reste celle de `texte`
 libc = ctypes.CDLL('libc.so.6')
 for i, l in enumerate(lignes):
-    gc.collect(); libc.malloc_trim(0)   # rend la mémoire de la réplique d'avant : sinon un ouvrier grossit
     qui, texte = l['qui'], l['texte']; k = cle(qui, texte)
+    if N > 1:
+        if RELAIS == 0: sys.exit(3)
+        if not prendre(k): continue
+        RELAIS -= 1
+    gc.collect(); libc.malloc_trim(0)   # rend la mémoire de la réplique d'avant : sinon un ouvrier grossit jusqu'à être arrêté
     ex, cfg = reglage(qui, l)
     deja = man.get(k)
     refaire = float(os.environ.get('REFAIRE_SOUS', '0'))  # 2e passe : refait les répliques douteuses, garde la meilleure
