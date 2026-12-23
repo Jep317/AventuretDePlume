@@ -4382,3 +4382,9 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
 - **Des boutons sur l'image ne couvrent rien de touchable** (`#choix.en-bas`, `src/nuit.css`). À la halte, au téléphone, les
   grands boutons couvraient Plume et le poteau : toucher le bras de l'alpage choisissait l'observatoire. Sous 480 points de
   haut, ils tiennent en bas, entre les ronds du coin et la pause. Un robot au format téléphone doit jouer CHAQUE ordre.
+
+- **Une clôture se passe par son portillon** (23/12, la lettre du tilleul : Plume entrait par le portillon et ressortait à travers la
+  barrière vers une boîte ou vers la place). `acces` ne valait que pour les trajets qui le lisaient. Désormais un lieu déclare ses
+  `clotures` (une ligne au sol, un point de chaque côté de l'ouverture), et `sautiller` y fait passer TOUS les trajets
+  (`parLesPortillons`, navigation.ts). Une clôture nouvelle = une ligne dans le fichier du lieu. Robot : `outils/jouer-barriere.cjs`
+  (`--heros plume,pistache,…`) ; il suit Plume jusqu'au bout de la SUITE, pas seulement jusqu'à la chose touchée.

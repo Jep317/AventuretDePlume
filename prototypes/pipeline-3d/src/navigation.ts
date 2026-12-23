@@ -63,6 +63,9 @@ export interface DeclLieu {
   /** Pour aller jusqu'à un objet du décor (son nom) sans traverser une clôture : les points de passage [x, z] (un
    *  portillon), dans l'ordre de l'aller ; le retour les reprend à l'envers quand Plume part d'auprès de l'objet. */
   acces?: Record<string, [number, number][]>
+  /** Les clôtures du lieu, chacune une ligne au sol (`de`, `a`) et son portillon : un point de chaque côté, au milieu de
+   *  l'ouverture. Aucun trajet ne la coupe ailleurs (`parLesPortillons`), d'où qu'il vienne et où qu'il aille. */
+  clotures?: { de: [number, number]; a: [number, number]; passage: [[number, number], [number, number]] }[]
   /** Voir de près en longeant le lieu (la rue : lire les noms des boîtes quand on tient une lettre) : la caméra va
    *  de x = `de` à `a` (flèches sur l'image) ; `vue` est le plan au point x (positions relatives en x). */
   pres?: { de: number; a: number; vue: number[] }
@@ -223,6 +226,45 @@ export function jalonner(points: Vector3[], pas = 0.4): Vector3[] {
   return out
 }
 const sol = (p: [number, number]) => new Vector3(p[0], 0, p[1])
+/** Où ab coupe cd au sol (0 en a, 1 en b), ou null ; `v` : de même le long de cd. */
+function croise(a: Vector3, b: Vector3, c: Vector3, d: Vector3): { u: number; v: number } | null {
+  const rx = b.x - a.x, rz = b.z - a.z, sx = d.x - c.x, sz = d.z - c.z, det = rx * sz - rz * sx
+  if (Math.abs(det) < 1e-9) return null
+  const u = ((c.x - a.x) * sz - (c.z - a.z) * sx) / det, v = ((c.x - a.x) * rz - (c.z - a.z) * rx) / det
+  return u >= 0 && u <= 1 && v >= 0 && v <= 1 ? { u, v } : null
+}
+/**
+ * Un trajet passe les clôtures du lieu par leur portillon (Jérémie, 23/12 : la lettre du tilleul prise, Plume repartait à
+ * travers la barrière). Une clôture est trop mince et trop longue pour `contourner`, qui ne pousse un point que de
+ * 40 cm ; ici, une ligne droite du trajet qui la coupe hors de l'ouverture est refaite par les deux points du portillon.
+ */
+export function parLesPortillons(points: Vector3[], clotures: NonNullable<DeclLieu['clotures']>, pas = 0.45): Vector3[] {
+  /** À moins de ça du milieu du portillon, on est dans l'ouverture. */
+  const OUVERT = 0.2
+  let refait = false
+  // Les coins seulement : les points d'une même ligne droite ne disent rien de plus.
+  const coins = points.filter((p, i) => {
+    if (!i || i === points.length - 1) return true
+    const a = p.clone().sub(points[i - 1]).setY(0), b = points[i + 1].clone().sub(p).setY(0)
+    return a.length() < 1e-6 || b.length() < 1e-6 ? false : a.angleTo(b) > 0.02
+  })
+  let out = coins
+  for (const k of clotures) {
+    const c = sol(k.de), d = sol(k.a), [p, q] = k.passage.map(sol), porte = croise(p, q, c, d)
+    const cote = (x: Vector3) => Math.sign((d.x - c.x) * (x.z - c.z) - (d.z - c.z) * (x.x - c.x))
+    const suite = [out[0]]
+    for (let i = 1; i < out.length; i++) {
+      const a = out[i - 1], b = out[i], x = croise(a, b, c, d)
+      if (x && cote(a) !== cote(b) && (!porte || Math.abs(x.v - porte.v) * c.distanceTo(d) > OUVERT)) {
+        refait = true
+        suite.push(...(cote(p) === cote(a) ? [p, q] : [q, p]))
+      }
+      suite.push(b)
+    }
+    out = suite
+  }
+  return refait ? jalonner(out, pas) : points
+}
 /** La fin d'un chemin, longue de `long` m au plus (on n'arrive pas de très loin : le reste est dans le noir). */
 function fin(points: Vector3[], long: number): Vector3[] {
   let reste = long
