@@ -221,6 +221,15 @@ export const RELANCES_PROLOGUE: Relance[] = [
   { lieux: ['port.quai'], si: { tous: [{ evenement: 'sacoche.recue' }, { non: { joue: 'lettre-des-caisses' } }] }, apres: 45, survol: true, dit: { qui: 'margot', texte: 'Elle est cachée entre deux choses en bois, bien rangées !', emotion: { nom: 'malice', force: 1, nuance: 'passe en volant, donne un indice' }, cle: 'V14b' } },
 ]
 
+/**
+ * De temps en temps, tant qu'une lettre du mot de Margot (le banc, le port) manque et que celles de la rue sont remises :
+ * Plume rappelle que le mot se relit, et son bouton s'allume (src/a-relire.ts de pipeline-3d). PROPOSÉ (23/12).
+ */
+export const RAPPEL_DU_MOT: { si: Condition; dit: { qui: string; texte: string; emotion: Emotion } } = {
+  si: { tous: [...EN_TOURNEE, { non: LETTRES_DE_LA_RUE }, { un: [{ non: { joue: 'lettre-sous-le-banc' } }, { non: { joue: 'lettre-des-caisses' } }] }] },
+  dit: { qui: 'plume', texte: 'Si tu ne te souviens plus du mot de Margot, touche ici : on peut le relire !', emotion: { nom: 'tendresse', force: 1 } },
+}
+
 export const MOMENTS_PROLOGUE: Moment[] = [
   {
     id: 'arrivee',

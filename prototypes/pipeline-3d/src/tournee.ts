@@ -61,6 +61,7 @@ import { LISTE } from './gouter.textes'
 import { chargerObjets, teinter, Volants } from './objets-volants'
 import { plaque, poser as poserPlaque } from './etiquette'
 import { A_QUI } from './mot-doux.textes'
+import { ARelire } from './a-relire'
 import { DELAIS, relancer } from './relance'
 import { dernierMot, JEU as MOT_DOUX, jouerMotDoux, tenirMot } from './mot-doux'
 import { fermerPanneau, panneauOuvert } from './panneau'
@@ -102,7 +103,7 @@ import { casesOf, issueAt, type Geste } from '../../../src/adventure/noyau/geste
 import { dictatedWord, textToShow } from '../../../src/adventure/noyau/textes'
 import { QUI_CASE, type Action, type Etat, type Issue, type Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
-import { ARRIVEES_PROLOGUE, BUTS_PROLOGUE, CHOIX_DE_LA_PLACE, RELANCES_PROLOGUE, type But, type Relance } from '../../../src/adventure/histoire/prologue'
+import { ARRIVEES_PROLOGUE, BUTS_PROLOGUE, CHOIX_DE_LA_PLACE, RAPPEL_DU_MOT, RELANCES_PROLOGUE, type But, type Relance } from '../../../src/adventure/histoire/prologue'
 import { ELEMENTS, LETTRES } from '../../../src/adventure/histoire/monde'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import { RIVE_EST } from '../../../src/adventure/histoire/rive-est'
@@ -2157,7 +2158,14 @@ $('#continuer').onclick = () => {
   f?.()
 }
 // Relire le mot de Margot, quand on veut (« Relis le mot de Margot »).
-$('#mot-btn').onclick = () => { if (!aLu) void montrerLecture('indices-de-margot', 'Le mot de Margot :') }
+const motARelire = new ARelire($('#mot-btn'))
+$('#mot-btn').onclick = () => { if (aLu) return; voix.couper(); motARelire.lu(); void montrerLecture('indices-de-margot', 'Le mot de Margot :') }
+/** De temps en temps, tant qu'une lettre du mot manque : Plume rappelle qu'il se relit, le bouton s'allume. */
+function rappelerLeMot(): void {
+  const cherche = pret && !COURRIER && !APRES && !etat.enCours && evalCondition(H, etat, seance.ctx, RAPPEL_DU_MOT.si)
+  const { qui, texte } = RAPPEL_DU_MOT.dit
+  motARelire.image(cherche, !voix.parle && !voix.occupee && !aLu && !lue && noir < 0.05, () => { const d = dire(partie, qui, texte).catch((e) => { if (!(e instanceof Abandon)) throw e }); voix.libre(d); return d })
+}
 // Enchaîné (jouer.html) : pas de barre ; le mot de Margot se relit d'un bouton posé sur l'image.
 if (ENCHAINE) { const f = document.createElement('div'); f.id = 'flottants'; f.append($('#mot-btn')); document.body.append(f) }
 
@@ -2820,7 +2828,7 @@ async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promis
       const qui = o.dit.qui === QUI_CASE ? f.case! : o.dit.qui
       if (o.dit.qui !== QUI_CASE || decor!.gens.has(qui)) await dire(n, qui, o.dit.texte, true)      // une aide : coupée, elle reste écrite
     }
-    if (f.moment === 'lettre-sous-le-banc') $('#mot-btn').classList.add('attend')
+    if (f.moment === 'lettre-sous-le-banc') motARelire.allumer()
     return
   }
   majDecor()
@@ -2926,7 +2934,7 @@ let dernierBut: string | null = null
 /** Dire le but : le chemin dont Plume parle se montre pendant ce temps ; le bouton du mot de Margot, si c'est lui qu'il faut relire. */
 async function direBut(n: number, b: But): Promise<void> {
   dernierBut = b.dit.cle
-  if (b.mot) $('#mot-btn').classList.add('attend')
+  if (b.mot) motARelire.allumer()
   if (b.vers) montrerChemin(b.vers)
   try { await dire(n, b.dit.qui, b.dit.texte, true) } finally { montrerChemin(null) }
 }
@@ -3048,7 +3056,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       t = suite
     }
     if (t.vers.startsWith('annexe:')) { nav.cacher(); await jouerAnnexe(n, t.vers.slice(7)); respirer(); continue }
-    $('#mot-btn').classList.remove('attend')
+    motARelire.eteindre()
     let f = faires.get(t.vers)
     if (f?.moment === 'suivre.d7-1' && etat.moment !== 'soir') {
       // Quinze heures : l'enfant met l'horloge du ponton à l'heure de son petit mot ; alors seulement, le mot est fait.
@@ -3891,6 +3899,7 @@ function image(dt: number): void {
   facades.image(dt)
   coinSouhaits?.image(horloge)
   compterRelances(dt)
+  rappelerLeMot()
   plume.racine.rotation.y = lacet
   // Le courrier, en longeant la rue de près : la caméra passe juste au-dessus de Plume, dont la casquette remplissait
   // l'image. Elle ne se montre pas tant qu'elle est sous la caméra ; dès qu'elle part, on la voit.

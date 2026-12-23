@@ -1,0 +1,3 @@
+/* Le bouton d'un texte à relire (src/a-relire.ts), allumé pendant que Plume en parle : un halo doré qui respire. */
+.a-relire { background: #ffe58a !important; animation: a-relire 1.1s ease-in-out infinite; }
+@keyframes a-relire { 0%, 100% { box-shadow: 0 0 0 3px #e0a526, 0 0 8px 4px rgba(255, 205, 70, 0.7); } 50% { box-shadow: 0 0 0 5px #e0a526, 0 0 20px 12px rgba(255, 205, 70, 0.75); } }
