@@ -5737,5 +5737,69 @@
    "nom": "tendresse",
    "force": 1
   }
+ },
+ "0976e64d": {
+  "qui": "pistache",
+  "texte": "Le moulin, c’est loin. Je finis d’abord ma tournée !",
+  "fichier": "0976e64d.mp3",
+  "sim": 1.0,
+  "entendu": "Le moulin, c'est loin. Je finis d'abord ma tournée.",
+  "duree": 2.6,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "f768e5f5": {
+  "qui": "pistache",
+  "texte": "Il se fait tard. J’irai voir le moulin demain.",
+  "fichier": "f768e5f5.mp3",
+  "sim": 1.0,
+  "entendu": "Il se fait tard. J'irai voir le moulin demain.",
+  "duree": 2.62,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "b3e31db8": {
+  "qui": "pistache",
+  "texte": "J’ai encore une lettre à donner. Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "b3e31db8.mp3",
+  "sim": 0.94,
+  "entendu": "J'ai encore une lettre à donner, l'île enveloppe, c'est écrit où il faut aller.",
+  "duree": 3.33,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6711f523": {
+  "qui": "pistache",
+  "texte": "Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "6711f523.mp3",
+  "sim": 0.9,
+  "entendu": "Li, l'enveloppe, c'est écrit où il faut aller.",
+  "duree": 2.36,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "43843a72": {
+  "qui": "pistache",
+  "texte": "Tu cherches qui est qui ? Touche quelqu’un : il te dira son nom.",
+  "fichier": "43843a72.mp3",
+  "sim": 1.0,
+  "entendu": "Tu cherches qui est qui, touche quelqu'un, il te dira son nom.",
+  "duree": 3.45,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

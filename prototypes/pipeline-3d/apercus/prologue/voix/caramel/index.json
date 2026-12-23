@@ -5824,5 +5824,69 @@
    "nom": "tendresse",
    "force": 1
   }
+ },
+ "edf60c1d": {
+  "qui": "caramel",
+  "texte": "Le moulin, c’est loin. Je finis d’abord ma tournée !",
+  "fichier": "edf60c1d.mp3",
+  "sim": 1.0,
+  "entendu": "Le moulin, c'est loin. Je finis d'abord ma tournée.",
+  "duree": 3.4,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "e6835b25": {
+  "qui": "caramel",
+  "texte": "Il se fait tard. J’irai voir le moulin demain.",
+  "fichier": "e6835b25.mp3",
+  "sim": 1.0,
+  "entendu": "Il se fait tard. J'irai voir le moulin demain.",
+  "duree": 2.79,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "d4313988": {
+  "qui": "caramel",
+  "texte": "J’ai encore une lettre à donner. Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "d4313988.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore une lettre à donner.  LIS, l'enveloppe, c'est écrit où il faut aller.",
+  "duree": 4.52,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "f06c0033": {
+  "qui": "caramel",
+  "texte": "Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "f06c0033.mp3",
+  "sim": 0.8,
+  "entendu": "Lui, l'enveloppe s'est écrit où il faut aller.",
+  "duree": 3.06,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "f50b2f22": {
+  "qui": "caramel",
+  "texte": "Tu cherches qui est qui ? Touche quelqu’un : il te dira son nom.",
+  "fichier": "f50b2f22.mp3",
+  "sim": 0.96,
+  "entendu": "Tu cherches qui est qui ?  Touche quelqu'un et il te dira son nom.",
+  "duree": 3.87,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

@@ -5334,7 +5334,7 @@
   "fichier": "4236d30b.mp3",
   "sim": 1.0,
   "entendu": "Oh, je crois que j'ai vu quelque chose dans l'arbre.",
-  "duree": 2.42,
+  "duree": 3.22,
   "exag": 0.64,
   "cfg": 0.45,
   "emotion": {
@@ -5472,9 +5472,9 @@
   "qui": "paillette",
   "texte": "Margot a dit qu’une lettre file vers le port. Touche le chemin du port, on y va !",
   "fichier": "f2241c11.mp3",
-  "sim": 0.94,
-  "entendu": "Margot a dit qu'une naître file vers le port.  «Touche le chemin du port, on y va !»",
-  "duree": 4.47,
+  "sim": 1.0,
+  "entendu": "Margot a dit qu'une lettre file vers le port.  Touche le chemin du port, on y va.",
+  "duree": 4.39,
   "exag": 0.64,
   "cfg": 0.45,
   "emotion": {
@@ -5661,6 +5661,70 @@
   "cfg": 0.45,
   "emotion": {
    "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "d69b4e2e": {
+  "qui": "paillette",
+  "texte": "Le moulin, c’est loin. Je finis d’abord ma tournée !",
+  "fichier": "d69b4e2e.mp3",
+  "sim": 0.91,
+  "entendu": "Le moulin s'est loin. Je finis d'abord ma tournée.",
+  "duree": 3.22,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "41670e42": {
+  "qui": "paillette",
+  "texte": "Il se fait tard. J’irai voir le moulin demain.",
+  "fichier": "41670e42.mp3",
+  "sim": 1.0,
+  "entendu": "Il se fait tard. J'irai voir le moulin demain.",
+  "duree": 2.87,
+  "exag": 0.59,
+  "cfg": 0.45,
+  "emotion": null
+ },
+ "91dd5f5f": {
+  "qui": "paillette",
+  "texte": "J’ai encore une lettre à donner. Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "91dd5f5f.mp3",
+  "sim": 0.91,
+  "entendu": "J'ai encore une lettre à donner.  J'ai l'enveloppe, c'est écrit où il faut aller.",
+  "duree": 3.63,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "31dbc04a": {
+  "qui": "paillette",
+  "texte": "Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "31dbc04a.mp3",
+  "sim": 1.0,
+  "entendu": "LIS. L'Enveloppe. C'est écrit où il faut aller.",
+  "duree": 2.67,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "943c9cdd": {
+  "qui": "paillette",
+  "texte": "Tu cherches qui est qui ? Touche quelqu’un : il te dira son nom.",
+  "fichier": "943c9cdd.mp3",
+  "sim": 1.0,
+  "entendu": "Tu cherches qui est qui ?  Touche quelqu'un, il te dira son nom.",
+  "duree": 3.42,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
    "force": 1
   }
  }

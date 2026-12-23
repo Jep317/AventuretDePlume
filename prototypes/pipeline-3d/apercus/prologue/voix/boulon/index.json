@@ -5792,5 +5792,69 @@
    "nom": "tendresse",
    "force": 1
   }
+ },
+ "d0702931": {
+  "qui": "boulon",
+  "texte": "Le moulin, c’est loin. Je finis d’abord ma tournée !",
+  "fichier": "d0702931.mp3",
+  "sim": 0.91,
+  "entendu": "Le moulin s'est loin, je finis d'abord ma tournée.",
+  "duree": 3.45,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "830e0eb1": {
+  "qui": "boulon",
+  "texte": "Il se fait tard. J’irai voir le moulin demain.",
+  "fichier": "830e0eb1.mp3",
+  "sim": 1.0,
+  "entendu": "Il se fait tard. J'irai voir le moulin demain.",
+  "duree": 2.64,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "f9ce95f4": {
+  "qui": "boulon",
+  "texte": "J’ai encore une lettre à donner. Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "f9ce95f4.mp3",
+  "sim": 0.94,
+  "entendu": "J'ai encore une lettre à donner.  L'Ill-Enveloppe, c'est écrit où il faut aller.",
+  "duree": 3.79,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4bff9037": {
+  "qui": "boulon",
+  "texte": "Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "4bff9037.mp3",
+  "sim": 0.9,
+  "entendu": "ni l'enveloppe, c'est écrit où il faut aller.",
+  "duree": 2.5,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d2f1bc1e": {
+  "qui": "boulon",
+  "texte": "Tu cherches qui est qui ? Touche quelqu’un : il te dira son nom.",
+  "fichier": "d2f1bc1e.mp3",
+  "sim": 1.0,
+  "entendu": "Tu cherches qui est qui, touche quelqu'un, il te dira son nom.",
+  "duree": 3.65,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

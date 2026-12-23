@@ -15617,5 +15617,188 @@
    "nom": "tendresse",
    "force": 1
   }
+ },
+ "dbe71dc9": {
+  "qui": "plume",
+  "texte": "Le moulin, c’est loin. Je finis d’abord ma tournée !",
+  "fichier": "dbe71dc9.mp3",
+  "sim": 1.0,
+  "entendu": "Le moulin, c'est loin. Je finis d'abord ma tournée.",
+  "duree": 2.72,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "c2595959": {
+  "qui": "plume",
+  "texte": "Il se fait tard. J’irai voir le moulin demain.",
+  "fichier": "c2595959.mp3",
+  "sim": 1.0,
+  "entendu": "Il se fait tard. J'irai voir le moulin demain.",
+  "duree": 2.62,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "5e81a30c": {
+  "qui": "plume",
+  "texte": "J’ai encore une lettre à donner. Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "5e81a30c.mp3",
+  "sim": 0.91,
+  "entendu": "J'ai encore une lettre à donner.  Lille enveloppe.  C'est écrit où il faut aller.",
+  "duree": 3.27,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "21e2f2cf": {
+  "qui": "plume",
+  "texte": "Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "21e2f2cf.mp3",
+  "sim": 0.9,
+  "entendu": "L'île enveloppe, c'est écrit où il faut aller.",
+  "duree": 2.57,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "570d1726": {
+  "qui": "plume",
+  "texte": "Tu cherches qui est qui ? Touche quelqu’un : il te dira son nom.",
+  "fichier": "570d1726.mp3",
+  "sim": 1.0,
+  "entendu": "Tu cherches qui est qui ?  Touche quelqu'un, il te dira son nom.",
+  "duree": 3.36,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b61a0980": {
+  "qui": "mila",
+  "texte": "Bonjour ! Moi, c’est Mila.",
+  "fichier": "b61a0980.mp3",
+  "sim": 1.0,
+  "entendu": "Bonjour, moi c'est Mila.",
+  "duree": 1.86,
+  "exag": 0.63,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "polie"
+  }
+ },
+ "bfd05fdb": {
+  "qui": "milo",
+  "texte": "Salut ! Moi, c’est Milo !",
+  "fichier": "bfd05fdb.mp3",
+  "sim": 1.0,
+  "entendu": "Salut, moi, c'est Milo.",
+  "duree": 1.9,
+  "exag": 0.83,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "20eb09ad": {
+  "qui": "lucie",
+  "texte": "Bonjour, moi, c’est Lucie.",
+  "fichier": "20eb09ad.mp3",
+  "sim": 1.0,
+  "entendu": "Bonjour, moi, c'est Lucie.",
+  "duree": 1.94,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "douce"
+  }
+ },
+ "f9685b75": {
+  "qui": "lucien",
+  "texte": "Hmm… Bonjour. Moi, c’est Lucien.",
+  "fichier": "f9685b75.mp3",
+  "sim": 1.0,
+  "entendu": "Hmm bonjour, moi c'est Lucien.",
+  "duree": 3.72,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "bâille, ensommeillé"
+  }
+ },
+ "0a982af6": {
+  "qui": "hector",
+  "texte": "Bonjour. Je m’appelle Hector.",
+  "fichier": "0a982af6.mp3",
+  "sim": 1.0,
+  "entendu": "Bonjour, je m'appelle Héctor.",
+  "duree": 1.76,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "digne"
+  }
+ },
+ "7b6c86b6": {
+  "qui": "rosalie",
+  "texte": "Bonjour ! Moi, c’est Rosalie, la boulangère.",
+  "fichier": "7b6c86b6.mp3",
+  "sim": 1.0,
+  "entendu": "Bonjour, moi c'est Rosalie, la boulangère.",
+  "duree": 3.37,
+  "exag": 0.83,
+  "cfg": 0.38,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "chaleureuse"
+  }
+ },
+ "735719f5": {
+  "qui": "capitaine",
+  "texte": "Bonjour… Je suis le Capitaine Écaille.",
+  "fichier": "735719f5.mp3",
+  "sim": 1.0,
+  "entendu": "Bonjour, je suis le capitaine Ecaille.",
+  "duree": 2.65,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "lent"
+  }
+ },
+ "795520b9": {
+  "qui": "barnabe",
+  "texte": "Hmpf. Moi, c’est Barnabé.",
+  "fichier": "795520b9.mp3",
+  "sim": 0.89,
+  "entendu": "Moi, c'est Barnabé.",
+  "duree": 1.42,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "colere",
+   "force": 1,
+   "nuance": "bougon, sans méchanceté"
+  }
  }
 }
