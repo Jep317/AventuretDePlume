@@ -4280,6 +4280,8 @@ Outil pour Jérémie, pas un écran du jeu. Chaque décor du jeu est posé à sa
 - **Les ruisseaux des décors** sont dans `RUISSEAUX` (`src/ile-plan.ts`) : le sol se creuse et l'eau se dessine seuls. Un ruisseau nouveau dans un décor s'y ajoute, prolongé jusqu'à la rivière ou la mer.
 - **Ce que le jeu construit dans son code** (la remise du jardin, le gros rocher du moulin, la piste de la forêt…) n'est dans aucun fichier de décor, donc la carte ne le voit pas seule : une ligne dans `FAITS` (`src/survol-code.ts`), qui appelle la même fonction que le jeu ; un objet de l'atelier posé par le code : `EN_PLUS` (`src/survol-lieux.ts`).
 - **Le sol d'un décor cache les chemins du plan** : le carré d'herbe de la place fait 28 m sur 14. Un chemin de `ile-plan.ts` doit arriver au bord de ce carré, là où le décor peint le sien, jamais passer dessous.
+- **Les chemins du plan suivent ceux des décors** (Jérémie, 23/12 : « c'est bizarre vu de haut ») : `CHEMINS` reprend les tracés des reliefs du jeu (rive ouest, berge, halte, hutte, grottes, observatoire). Un chemin part d'un autre chemin ou d'un lieu et arrive à un lieu ; `src/survol.test.ts` refuse un bout dans l'herbe et une rue qui passe sous les maisons. Les petits sentiers sont plus étroits (`SENTIERS`). Là où un chemin passe la voie ou un ruisseau, des planches se posent seules (`planches`, src/ile-monde.ts).
+- **Leçon** : quand un décor déplace une rue, le plan (chemin ET maisons de `BATIMENTS`) la suit ; sinon l'ancien tracé reste derrière les maisons.
 - **Leçon** : un décor fait pour une seule vue triche sur les distances du fond. La carte n'affiche pas ces fonds, elle compare seulement leur direction et leur distance.
 
 

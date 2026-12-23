@@ -36,29 +36,41 @@ export const REPLATS: [number, number, number, number][] = [
 export const VOIE: [number, number, number][] = [
   [-106, -5, 6], [-92, -4, 6], [-76, -6, 6.6], [-63, -1.8, 7], [-54, -0.45, 7], [-35, -0.45, 7], [-24, -0.45, 6.4], [-12, -0.45, PONT_Y], [0, -0.45, PONT_Y], [12, -0.45, PONT_Y], [24, -0.45, PONT_Y + 0.6], [29.5, -0.45, PONT_Y + 0.6],
 ]
-/** Les chemins (polylignes). */
+/** Les chemins (polylignes), aux places que montrent les décors du jeu : chacun part d'un autre chemin ou d'un lieu, et
+ *  arrive à un lieu ; jamais un bout dans l'herbe (src/survol.test.ts). Là où l'un passe la voie ou un ruisseau, des
+ *  planches se posent seules (ile-monde.ts). */
 export const CHEMINS: Record<string, P2[]> = {
   port: [[-56, 49], [-62.4, 48.4], [-65, 45.8], [-64.6, 42.8], [-61.4, 39.5], [-56.8, 37.1], [-49, 34.4]],
-  rue: [[-40, 29], [-39, 22], [-38, 14], [-39, 9.5]],
-  pont: [[-36, 33], [-28.8, 34.2], [-24.5, 30], [-22.5, 19], [-20.5, 10.5], [-14, 5], [-6, 1.2], [6, 1.2]],
-  saules: [[-8, 2], [-10, 8], [-9, 15]],
-  grottes: [[-13, 2], [-15, -8], [-19, -18], [-20, -26.5]],
-  hutte: [[-6, 0], [-8, -9], [-9, -17], [-5.8, -19]],
-  halte: [[6, 1.2], [16, 1.6], [28, 1.4], [36, 0], [42.5, -4]],
-  debarcadere: [[27, 2], [20, 7], [13, 12], [8.5, 13]],
-  berge: [[27, -2], [18, -8], [10, -16], [5, -19.4], [1.8, -19]],
-  plage: [[43, -2], [46, 10], [48, 26], [47, 42], [47, 52]],
-  foret: [[43, -5], [48.9, -9.0], [49.4, -18.9], [43.4, -24.8], [57.2, -30.3], [47.3, -40.9], [62.5, -47.4], [69.6, -50.3], [74, -51], [80, -47]],
-  jardin: [[-22.6, 20.4], [-18, 21]],
-  observatoire: [[34, -4], [32, -14], [28, -24], [27, -34], [24, -42]],
+  // la rue de Mirabou, entre ses deux rangées de maisons (scene/rue.decor.json), de la place à la place de la gare
+  rue: [[-43.9, 31], [-43.9, 24], [-43.9, 17], [-43.5, 9.6]],
+  // du village au pont (cheminOuest, riviere-relief.ts) : il longe le quai du petit train, côté rivière
+  pont: [[-36, 33], [-28.8, 34.2], [-24.5, 30], [-22.5, 19], [-21, 10.5], [-18, 5.6], [-14.5, 3.6], [-10.5, 3.05], [-7.6, 2.3], [-5.6, 0.95], [5.6, 0.95]],
+  // le sentier de la grève aux saules (surSentierBerge, berge-relief.ts)
+  saules: [[-9.6, 2.95], [-7.4, 4.4], [-5.9, 6.2], [-5.5, 8.5], [-5, 10.4], [-3.9, 11.6]],
+  // du quai, par-dessus la voie, à la bouche des grottes (SENTIER_GROTTES, puis scene/grottes-entree.lieu.json)
+  grottes: [[-12.6, 3.2], [-12.5, -1.8], [-11.6, -5], [-11.2, -9], [-12.4, -13], [-15.4, -16.4], [-16.6, -19.6], [-18.4, -22.4], [-19.6, -24.4], [-20, -26.4]],
+  // derrière le moulin, puis le long de l'eau jusqu'aux castors (scene/hutte.lieu.json)
+  hutte: [[-12.1, -3.2], [-9.6, -4.3], [-7.6, -6], [-7.1, -8.4], [-6.9, -11], [-7, -13.8], [-7.5, -16.2], [-6.4, -18.7]],
+  // la rive est : les chemins de la halte (CHEMINS, halte-relief.ts), à x + 28
+  halte: [[5.6, 0.95], [11, 1], [18, 1], [24, 0.95], [29.8, 0.9], [31.6, -0.3], [34.5, -1.6], [37.5, -2.6], [42.2, -3.2]],
+  debarcadere: [[21, 1], [18.5, 3.2], [15.4, 6.4], [12.2, 9.6], [10.6, 11.8], [8.4, 12.8], [5.9, 12.9]],
+  berge: [[12.6, 1], [12.3, -1.5], [10.4, -3.8], [7.5, -6.5], [5, -10.5], [3.2, -15], [2.4, -18.8]],
+  plage: [[41.4, -3.1], [43.5, -2], [45, 2], [46.5, 7], [48, 13], [49.6, 22], [48.6, 34], [47, 44], [47, 52]],
+  foret: [[42.2, -3.2], [45, -4.2], [46.4, -6.2], [48.9, -9.0], [49.4, -18.9], [43.4, -24.8], [57.2, -30.3], [47.3, -40.9], [62.5, -47.4], [69.6, -50.3], [74, -51], [80, -47]],
+  // au bord des parcelles (jardin-monde.ts)
+  jardin: [[-22.6, 20.6], [-19.5, 21.4], [-16, 21.4], [-11.3, 21.2]],
+  // de la halte à la terrasse (scene/halte.lieu.json, puis CHEMIN d'observatoire-relief.ts)
+  observatoire: [[30.4, 0.8], [30.9, -2.8], [29.2, -5], [28.2, -7.2], [27.8, -12], [27.4, -18], [26.4, -22], [26.6, -25.6], [25, -28.6], [25.2, -31.6], [23.9, -34.4], [25, -37], [23.8, -39.4], [23.4, -41.4]],
   sommet: [[80, -52], [74, -62], [66, -70], [70, -80], [58, -86], [62, -95], [51, -102], [47, -111]],
 }
+/** Les petits sentiers, plus étroits que les chemins : leur demi-largeur (m). */
+export const SENTIERS: Record<string, number> = { saules: 0.6, grottes: 0.6, hutte: 0.6, berge: 0.6, debarcadere: 0.65, observatoire: 0.65, jardin: 0.42 }
 
 /** Le port : un seul front de mer, à une seule hauteur, d'ouest en est : la rive et ses maisons, le quai de bois, le quai de pierre
  *  d'où part le ponton. Le terrain y est plat ; [x0, x1, z0, z1]. */
 export const PORT: { h: number; plats: [number, number, number, number][] } = { h: 1.0, plats: [[-62.4, -31.6, 45.8, 52.8], [-62.4, -55.8, 45.8, 54.8]] }
 /** Les chemins pavés (les autres sont en terre). */
-export const PAVES_CHEMINS = new Set(['port'])
+export const PAVES_CHEMINS = new Set(['port', 'rue'])
 /** Les ruisseaux des décors, de la source au bout : celui du jardin des mots (src/jardin-monde.ts) ; celui de la forêt des
  *  Murmures (src/murmures-relief.ts), qui devient celui de la halte (src/halte-relief.ts) et passe la voie au ponceau. */
 export const RUISSEAUX: Record<string, P2[]> = {
@@ -80,12 +92,12 @@ export const LIEUX: Record<string, Lieu> = {
   poste: { nom: 'Poste', en: [-47.5, 29], genre: 'jeu', nomEn: [-74, 4] },
   boulangerie: { nom: 'Boulangerie', en: [-34.5, 30], genre: 'jeu', nomEn: [92, 22] },
   auberge: { nom: 'Auberge', en: [-41.5, 25], genre: 'plus-tard', nomEn: [-104, -22] },
-  rue: { nom: 'Rue de la Gare', en: [-38, 13], genre: 'jeu', nomEn: [-128, -8] },
+  rue: { nom: 'Rue de la Gare', en: [-43.9, 16], genre: 'jeu', nomEn: [-128, -8] },
   gare: { nom: 'Gare', en: [-42, 4], genre: 'jeu', nomEn: [-64, -20] },
   cote: { nom: 'Village de la côte', en: [-102, 6], genre: 'plus-tard', nomEn: [0, 50] },
   jardin: { nom: 'Jardin des mots', en: [-14, 20], genre: 'jeu', nomEn: [96, 34] },
   moulin: { nom: 'Moulin et pont', en: [-7, -3], genre: 'jeu', nomEn: [96, 24] },
-  saules: { nom: 'Berge aux saules', en: [-9, 15], genre: 'jeu', nomEn: [44, 32] },
+  saules: { nom: 'Berge aux saules', en: [-5, 12.5], genre: 'jeu', nomEn: [44, 32] },
   hutte: { nom: 'Hutte des castors, passerelle', en: [0.7, -21.5], genre: 'jeu', nomEn: [136, -6] },
   grottes: { nom: 'Entrée des grottes', en: [-20, -26], genre: 'jeu', nomEn: [-60, -44] },
   debarcadere: { nom: 'Débarcadère', en: [13, 12], genre: 'jeu', nomEn: [86, 40] },
@@ -128,9 +140,11 @@ export const BATIMENTS: Pose3[] = [
   // la place : la poste, l'auberge, la boulangerie, la fontaine
   { o: 'place_poste', en: [-47.5, 28] }, { o: 'place_auberge', en: [-41.5, 26.6] }, { o: 'boulangerie', en: [-34.5, 31], lacet: -0.7 },
   { o: 'place_maison', en: [-52.6, 30.5], lacet: 0.5 }, { o: 'place_fontaine', en: [-42.6, 33.6], k: 1.2 }, { o: 'rue_maison_c', en: [-31, 26.4], lacet: -0.3 },
-  // la rue de la Gare, en montant
-  { o: 'rue_maison_a', en: [-44, 20.6], lacet: 0.25 }, { o: 'rue_maison_b', en: [-34, 19.6], lacet: -0.25 }, { o: 'rue_maison_c', en: [-43, 14.4], lacet: 0.25 }, { o: 'rue_maison_a', en: [-32.6, 13], lacet: -0.2 },
-  { o: 'rue_maison_b', en: [-50.4, 6], lacet: 0.3 }, { o: 'place_maison', en: [-31.6, 6.8], lacet: -0.25 }, { o: 'rue_maison_a', en: [-49.4, 11.6], lacet: 0.2 }, { o: 'rue_maison_c', en: [-50.6, 18.8], lacet: 0.1 }, { o: 'rue_maison_b', en: [-26.4, 16.2], lacet: -0.3 },
+  // la rue de la Gare, en montant : deux rangées qui se regardent, comme dans le jeu, puis la place de la gare et les maisons de derrière
+  { o: 'rue_maison_a', en: [-47.4, 21.4], lacet: E }, { o: 'rue_maison_b', en: [-47.4, 17.9], lacet: E }, { o: 'rue_maison_c', en: [-47.4, 14.4], lacet: E }, { o: 'rue_maison_a', en: [-47.4, 10.9], lacet: E },
+  { o: 'rue_maison_b', en: [-40.4, 20.8], lacet: O }, { o: 'rue_maison_c', en: [-40.4, 17.3], lacet: O }, { o: 'place_maison', en: [-36.4, 16.2] },
+  { o: 'rue_maison_a', en: [-32.4, 12.4], lacet: O }, { o: 'rue_maison_b', en: [-32.4, 8.6], lacet: O },
+  { o: 'rue_maison_c', en: [-52.4, 18.6], lacet: 0.1 }, { o: 'rue_maison_a', en: [-52.2, 12.2], lacet: 0.2 }, { o: 'rue_maison_b', en: [-29, 19.6], lacet: -0.3 },
   { o: 'train_gare', en: [-42, 5.2] },
   // le village de la côte (plus tard)
   { o: 'rue_maison_c', en: [-108, 3], lacet: 0.3 }, { o: 'rue_maison_a', en: [-102, 5.4], lacet: 0.1 }, { o: 'place_maison', en: [-96, 3.4], lacet: -0.1 }, { o: 'rue_maison_b', en: [-104.6, 11.4], lacet: 0.2 }, { o: 'rue_maison_c', en: [-97.6, 11], lacet: -0.15 },

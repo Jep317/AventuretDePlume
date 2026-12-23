@@ -93,6 +93,7 @@ ile.groupe.add(vrais)
 const nomsPoses = new Set(posees.map((p) => p.e.objet)), rue = parId('rue')
 const remplaces: Object3D[] = [], restes: Object3D[] = []
 ile.groupe.traverse((o) => {
+  if (o.userData.chemin === 'rue') remplaces.push(o)      // le décor de la rue a son propre pavé
   const b = o.userData.plan as (typeof BATIMENTS)[number] | undefined
   if (!b || !(BATIMENTS.includes(b) || /^(moulin_roue|hutte_barrage)$/.test(b.o))) return
   const auVillage = Math.abs(b.en[0] - rue.en[0]) < 19 && b.en[1] > 3 && b.en[1] < 38

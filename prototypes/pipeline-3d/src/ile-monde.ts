@@ -5,7 +5,7 @@
 // va et vient entre le village de la côte et la gare, les cheminées fument, la Grande Lanterne brille mal.
 import {
   CatmullRomCurve3,
-  BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, DoubleSide, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial,
+  BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, DoubleSide, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial,
   NormalBlending, Quaternion, RingGeometry, Sprite, SpriteMaterial, Vector3,
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -14,7 +14,7 @@ import { Eau, coulerTout } from './eau'
 import { lueur } from './grande-lanterne'
 import { hexton, nappe, ton } from './matieres'
 import { bosquet, bruit, rochers, semer } from './relief'
-import { BARQUES, BATIMENTS, CHEMINS, DIGUE, GROS, PAVES_CHEMINS, PHARE, RUISSEAUX, VOIE, type Pose3 } from './ile-plan'
+import { BARQUES, BATIMENTS, CHEMINS, DIGUE, GROS, PAVES_CHEMINS, PHARE, RUISSEAUX, SENTIERS, VOIE, type Pose3 } from './ile-plan'
 import { auPort, bois, centre, EMBOUCHURE, hauteur, largeur, LITTORAL, niveau, penteEn, ruisseau, SOMMET, SOURCE_Z, surChemin, teinte, terre, voie, ZONE } from './ile-relief'
 import { RAPIDES } from './riviere-relief'
 
@@ -46,17 +46,17 @@ function terreSeule(): Mesh {
 }
 
 /** Un chemin : un ruban posé sur le sol, aux virages ronds (peint sur la grille du terrain, tous les 1,5 m, il aurait des dents). */
-function chemin(points: readonly (readonly [number, number])[], pave: boolean): Mesh {
+function chemin(points: readonly (readonly [number, number])[], pave: boolean, demi = pave ? 0.9 : 0.95): Mesh {
   const c = new CatmullRomCurve3(points.map(([x, z]) => new Vector3(x, 0, z)), false, 'centripetal'), n = Math.round(c.getLength() / 0.5)
   // (sur le quai, déjà pavé, le ruban s'enfonce en trois mètres : la route s'y fond sans bout coupé)
   // en travers : le bord, trois points de sol, l'autre bord ; un chemin pavé a deux bordures claires
-  const large = pave ? 0.9 : 0.95, U = [-1, -0.82, 0, 0.82, 1], pos: number[] = [], col: number[] = [], index: number[] = []
+  const U = [-1, -0.82, 0, 0.82, 1], pos: number[] = [], col: number[] = [], index: number[] = []
   let i0 = 0      // le premier pas hors du quai
   while (i0 < n && auPort(c.getPointAt(i0 / n).x, c.getPointAt(i0 / n).z) === 1) i0++
   for (let i = 0; i <= n; i++) {
     const p = c.getPointAt(i / n), t = c.getTangentAt(i / n)
     for (const [k, u] of U.entries()) {
-      const d = u * large * (pave ? 1 : 0.88 + 0.24 * bruit(p.x + u * 9, p.z, 2)), x = p.x - t.z * d, z = p.z + t.x * d, b = bruit(x, z, 1.4)
+      const d = u * demi * (pave ? 1 : 0.88 + 0.24 * bruit(p.x + u * 9, p.z, 2)), x = p.x - t.z * d, z = p.z + t.x * d, b = bruit(x, z, 1.4)
       pos.push(x, hauteur(x, z) + (k === 0 || k === 4 ? 0.03 : 0.14) - (auPort(p.x, p.z) === 1 ? 0.2 * Math.min(1, Math.max(0, i0 - i) / 6) : 0), z)
       const q = pave ? (Math.abs(u) > 0.9 ? ton('pierre', 2.6) : nappe('pave', b, 1.9, 2.8)) : nappe('terre', b, 2.2, 2.8)
       col.push(q.r, q.g, q.b)
@@ -67,6 +67,34 @@ function chemin(points: readonly (readonly [number, number])[], pave: boolean): 
   g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)).setAttribute('color', new BufferAttribute(new Float32Array(col), 3)).setIndex(index)
   g.computeVertexNormals()
   return new Mesh(g, new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: DoubleSide }))
+}
+
+/** Là où un chemin passe la voie ou un ruisseau : des planches en travers, d'un bord à l'autre (un passage à niveau, un petit pont). */
+function planches(): InstancedMesh {
+  const poses: Matrix4[] = [], q = new Quaternion(), UN = new Vector3(1, 1, 1)
+  for (const [nom, l] of Object.entries(CHEMINS)) {
+    const c = new CatmullRomCurve3(l.map(([x, z]) => new Vector3(x, 0, z)), false, 'centripetal'), demi = SENTIERS[nom] ?? 0.95, n = Math.round(c.getLength() / 0.26)
+    const rails = (p: Vector3) => Math.abs(p.x) > 6.5 && voie(p.x, p.z)[0] < 0.95, eau = (p: Vector3) => ruisseau(p.x, p.z) < 1.45
+    const pts = c.getSpacedPoints(n)
+    for (let i = 0; i <= n; ) {
+      let j = i
+      while (j <= n && (rails(pts[j]) || eau(pts[j]))) j++
+      if (j - i > 2) {
+        // le tablier va droit d'une rive à l'autre, au-dessus des rails ou de l'eau
+        const surVoie = pts.slice(i, j).some(rails), bout = (k: number) => hauteur(pts[k].x, pts[k].z)
+        const a = bout(Math.max(0, i - 2)), b = bout(Math.min(n, j + 1)), plancher = Math.max(...pts.slice(i, j).map((p) => hauteur(p.x, p.z))) + (surVoie ? 0.3 : 0.42)
+        for (let k = i; k < j; k++) {
+          const t = c.getTangentAt(k / n)
+          q.setFromAxisAngle(Y, Math.atan2(t.x, t.z))
+          poses.push(new Matrix4().compose(new Vector3(pts[k].x, Math.max(plancher, a + (b - a) * ((k - i) / (j - i)) + 0.16), pts[k].z), q, UN.clone().setX(demi * 2 + 0.3)))
+        }
+      }
+      i = Math.max(j, i + 1)
+    }
+  }
+  const m = new InstancedMesh(new BoxGeometry(1, 0.09, 0.22), new MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.9 }), poses.length)
+  poses.forEach((M, i) => { m.setMatrixAt(i, M); m.setColorAt(i, ton('planche', 1.5 + (i % 3) * 0.35)) })
+  return m
 }
 
 /** L'eau claire autour de l'île : turquoise au bord, elle se fond dans le bleu du large. */
@@ -170,7 +198,7 @@ export async function monterIle(glb: ArrayBuffer, nu: (x: number, z: number) => 
   const groupe = new Group()
   groupe.name = 'ile'
   groupe.scale.setScalar(ECHELLE)
-  groupe.add(terreSeule(), hautsFonds(), ...Object.entries(CHEMINS).map(([nom, l]) => chemin(l, PAVES_CHEMINS.has(nom))))
+  groupe.add(terreSeule(), hautsFonds(), ...Object.entries(CHEMINS).map(([nom, l]) => { const m = chemin(l, PAVES_CHEMINS.has(nom), SENTIERS[nom]); m.userData.chemin = nom; return m }), planches())
 
   // ─── Les bâtiments ───
   const formes = await lireFormes(glb)
