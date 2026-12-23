@@ -70,7 +70,7 @@ asr = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=1 if 
 lignes = json.load(open(LIGNES))[moi::N]   # `dit` : écriture que la machine prononce mieux (« Grrr », « Bzzt ») ; la clé reste celle de `texte`
 libc = ctypes.CDLL('libc.so.6')
 for i, l in enumerate(lignes):
-    gc.collect(); libc.malloc_trim(0)   # rend la mémoire de la réplique d'avant : sinon un ouvrier grossit jusqu'à être arrêté
+    gc.collect(); libc.malloc_trim(0)   # rend la mémoire de la réplique d'avant : sinon un ouvrier grossit
     qui, texte = l['qui'], l['texte']; k = cle(qui, texte)
     ex, cfg = reglage(qui, l)
     deja = man.get(k)
@@ -81,6 +81,7 @@ for i, l in enumerate(lignes):
     preparer(qui, ex)
     for essai in range(int(os.environ.get('ESSAIS', '3'))):
         torch.manual_seed(1000 + essai * 7 + i + passe * 5000)
+        for c in tts.t3.tfmr.layers: c.self_attn._forward_hooks.clear()   # Chatterbox en laisse trois par phrase : tout ralentit et la mémoire monte
         try:
             wav = tts.generate(pourtts(l.get('dit') or texte), language_id='fr', exaggeration=ex, cfg_weight=cfg)
         except (IndexError, RuntimeError) as err:  # rare : la génération déborde ; on tente un autre tirage
