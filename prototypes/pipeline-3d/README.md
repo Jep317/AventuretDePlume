@@ -4468,3 +4468,23 @@ Demande de Jérémie : « il regarde les planches, mais il ne sait pas forcémen
 - **Un chemin passe à 60 cm du milieu d'un mur** : les ailes s'ouvrent à chaque petit saut (cabane du quai, 13 cm). Une chose
   qui vient au-dessus de la tête monte d'abord, puis se déplace : tout droit, elle traverse le visage (la dent de d8-3).
 - **Lancer le passage** : la partie entière du courrier dure plus d'une heure sous la sonde ; la partager avec `--mots`.
+
+## La bouche suit la voix (23/12)
+
+Demande de Jérémie : caler les bouches sur la vitesse et les moments de parole, « ça sonne faux souvent ». Avant, une bouche
+suivait un rythme inventé (`Personnage.parole`, ou un simple balancement dans les lieux pilotés), sans aucun lien avec le
+son : corrélation mesurée de 0,03 sur 1 135 répliques.
+
+- **Mesurer** : `python3 outils/voix/bouches.py` écrit `bouches.json` à côté de chaque `index.json` des voix : l'ouverture 30
+  fois par seconde (force de la voix, part des voyelles ouvertes, consonnes sifflées, creux entre deux syllabes). **À
+  relancer après tout son ajouté, refait ou coupé** ; il ne remesure que ce qui a changé. Tout refaire : une minute et demie.
+  Conflit de fusion : garder un côté et relancer. Oubli : `npx vitest run --root . src/bouche.test.ts` le dit.
+- **Jouer** (`src/bouche.ts`, par `src/voix.ts`) : une page demande `voix.bouche(qui)`, rien d'autre. L'ouverture se lit à
+  l'instant du son (`currentTime`), donc un départ retardé, une voix coupée, une pause ou une voix de mascotte jouée plus
+  vite restent calés. Un lieu dans un cadre (nuit, montagne) : `boucheEnCours()` lit celle de la page du moteur.
+- **Sans mesure** (son tout neuf, voix du navigateur) : les syllabes du texte et les pauses de la ponctuation, recalées à
+  chaque mot quand le navigateur le dit ; la bouche attend que la voix parte.
+- **Regarder et écouter** : `node outils/filmer-parole.cjs <page> <sortie.mp4>` filme une page du lien avec ses voix, à
+  vitesse vraie malgré le rendu lent d'ici (deux secondes de machine par image : filmer court).
+- *Resté à part* : les mascottes des exercices (`src/trois/acteur.ts`, voix du navigateur), les pages d'essai des visages et
+  le chant de Rubis (passage de l’horloge) gardent un rythme inventé.

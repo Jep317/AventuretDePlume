@@ -4,6 +4,7 @@
 //   - Planeur : la pose de Plume (couchée sur l'air, ailes ouvertes, penchée dans les virages), deux filets de vent au bout
 //     des ailes, la caméra qui la suit, et le toucher : le courant le plus près du doigt ; ailleurs, elle fait une vrille.
 // Les courants proposés sont pareils : aucun n'est montré du doigt, aucun n'est mauvais.
+import { boucheEnCours } from './bouche'
 import {
   BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh,
   MeshBasicMaterial, Quaternion, RepeatWrapping, Vector3, type PerspectiveCamera,
@@ -315,7 +316,7 @@ export class Planeur {
     // la pose en l'air est la commune (vie.ts) : l'orientation d'ici, relue en lacet, pente et roulis
     if (enLair) vie.vol = { air: h, ailes: 1, pente: r.rotation.x, roulis: r.rotation.z, phase: bat ? this.horloge : null, coup: 0 }
     const regard = enLair ? new Vector3(V.x, V.y + 0.6, V.z).addScaledVector(file, 9) : this.o.R.camera.position
-    vivre(plume, vie, { t: this.horloge, regard, humeur: this.joie >= 0 || this.vrille >= 0 ? { content: 1, surpris: 0.35 } : { content: 1 }, bouche: this.parle ? 0.5 + 0.5 * Math.sin(this.horloge * 18) : 0 })
+    vivre(plume, vie, { t: this.horloge, regard, humeur: this.joie >= 0 || this.vrille >= 0 ? { content: 1, surpris: 0.35 } : { content: 1 }, bouche: this.parle ? boucheEnCours() : 0 })
     vie.image(dt)
     this.camera(dt)
     const cam = this.o.R.camera as PerspectiveCamera

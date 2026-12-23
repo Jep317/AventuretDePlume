@@ -1004,7 +1004,7 @@ function image(dt: number): void {
     const peureuse = id === 'plume' ? peur : 0
     g.b.racine.rotation.z = peureuse * 0.014 * Math.sin(horloge * 41)
     if (id === 'plume' && (enEcho || g.vie.dose('accroupir') > 0)) g.vie.tenir('accroupir', enEcho ? 0.22 * peur : 0)
-    vivre(g.b, g.vie, { t: horloge, regard, ecoute: !!parle, humeur: peureuse ? { surpris: 0.7 * peureuse, triste: 0.35 * peureuse, content: 0.5 * (1 - peureuse) } : { content: id === MAMIE ? 0.8 : 0.5 }, bouche: voix.bouche(id, g.b.fiche.parole?.rythme, Personnage.parole), plus: tr ? [{ nom: 'accroupir', u: tr.s.a(tr.t).accroupi }] : [] })
+    vivre(g.b, g.vie, { t: horloge, regard, ecoute: !!parle, humeur: peureuse ? { surpris: 0.7 * peureuse, triste: 0.35 * peureuse, content: 0.5 * (1 - peureuse) } : { content: id === MAMIE ? 0.8 : 0.5 }, bouche: voix.bouche(id), plus: tr ? [{ nom: 'accroupir', u: tr.s.a(tr.t).accroupi }] : [] })
   }
   if (cloche2.visible) {
     // dans sa main droite, la jupe en bas ; elle balance avec le geste

@@ -5,6 +5,7 @@
 // Les modèles ne sont lus qu'à la demande (seulement ceux qui sont posés là) : une page ne paie pas cinq personnages
 // pour rien, et un téléphone ne garde pas quinze peaux en mémoire.
 // Rien ici ne connaît l'histoire : la page donne des noms de modèles et des places.
+import { boucheEnCours } from './bouche'
 import { MeshStandardMaterial, PointLight, Vector3 } from 'three'
 import { Personnage, type Fiche } from './personnage'
 import type { Rendu } from './rendu'
@@ -90,7 +91,7 @@ export class Equipe {
       const g = this.gens.get(nom)!
       g.vie.image(dt)
       const parle = nom === this.parleur
-      vivre(g.b, g.vie, { t, regard: parle || !vers ? this.o.regard() : vers, ecoute: !parle && !!vers, humeur: { content: 0.25 }, bouche: parle ? 0.25 + 0.25 * Math.sin(t * 11) : 0 })
+      vivre(g.b, g.vie, { t, regard: parle || !vers ? this.o.regard() : vers, ecoute: !parle && !!vers, humeur: { content: 0.25 }, bouche: parle ? boucheEnCours() : 0 })
     }
   }
 }
