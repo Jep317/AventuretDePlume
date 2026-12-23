@@ -1,0 +1,57 @@
+arrivee|jouer-arrivee.cjs --taille 915x412
+tri|jouer-tri.cjs --taille 915x412
+guidee|jouer-tournee-guidee.cjs --pixel7
+pontA|jouer-pont.cjs --voie A --taille 915x412
+pontB|jouer-pont.cjs --voie B --taille 915x412
+pontG|jouer-pont.cjs --voie G --taille 915x412
+pontC|jouer-pont.cjs --voie C --taille 915x412
+pontGR|jouer-pont.cjs --voie GR --taille 915x412
+pontPO|jouer-pont.cjs --voie PO --taille 915x412
+grottes|jouer-grottes.cjs --voie D --patience --pixel7
+bateau|jouer-bateau.cjs --taille 915x412
+rivetout|jouer-rive-est.cjs --tout --taille 915x412
+nuitN|jouer-nuit.cjs apercus/prologue --voie aucune --taille 915x412
+nuitA|jouer-nuit.cjs apercus/prologue --voie A --plan abime --taille 915x412
+montagne|jouer-montagne.cjs apercus/prologue --ordre observatoire --voie B --crete sentier --annexes --taille 915x412 --doigt
+montagneA|jouer-montagne.cjs apercus/prologue --ordre alpage --taille 915x412 --doigt
+pontTS|jouer-pont.cjs --voie TS --taille 915x412
+pontTP|jouer-pont.cjs --voie TP --taille 915x412
+tournee|jouer-tournee.cjs --pixel7
+nuitB|jouer-nuit.cjs apercus/prologue --voie B --taille 915x412
+nuitP|jouer-nuit.cjs apercus/prologue --voie passe --taille 915x412
+pontPG|jouer-pont.cjs --voie PG --taille 915x412
+pontTR|jouer-pont.cjs --voie TR --taille 915x412
+pontTRA|jouer-pont.cjs --voie TRA --taille 915x412
+train|jouer-train.cjs --taille 915x412
+lettres|jouer-tournee-lettres.cjs --pixel7
+droles|jouer-droles.cjs
+motdoux|jouer-mot-doux.cjs --lien --pixel7
+fin|jouer-fin-journee.cjs --taille 915x412
+theatre|jouer-theatre.cjs --pixel7
+jeuxTrouves|jouer-poste-jeux.cjs trouves --taille 915x412
+jeuxCarte|jouer-poste-jeux.cjs carte --taille 915x412
+jeuxSoir|jouer-poste-jeux.cjs soir --taille 915x412
+ardoise|jouer-boulangerie.cjs ardoise --pixel7
+gouter|jouer-boulangerie.cjs gouter --pixel7
+offrir|jouer-boulangerie.cjs offrir
+annMont|jouer-annexes-montagne.cjs --dossier apercus/prologue --jeu etoiles --taille 915x412
+jardin|jouer-jardin.cjs jardin --pixel7
+reves|jouer-jardin.cjs reves --pixel7
+bateauPapier|jouer-jardin.cjs bateau --pixel7
+recroiser|jouer-jardin.cjs recroiser --pixel7
+facades|jouer-couleurs.cjs facades --pixel7
+enseigne|jouer-couleurs.cjs enseigne --pixel7
+rosalie|jouer-couleurs.cjs rosalie --pixel7
+souhaits|jouer-couleurs.cjs souhaits --pixel7
+kiosque|jouer-couleurs.cjs kiosque --pixel7
+table|jouer-couleurs.cjs table --pixel7
+horloge|jouer-passages.cjs horloge|rubis
+ravin|jouer-passages.cjs ravin|caramel
+cristaux|jouer-passages.cjs cristaux|paillette
+machine|jouer-passages.cjs machine|boulon
+rocher|jouer-passages.cjs rocher|gribouille
+piste|jouer-passages.cjs piste|roussette
+brasero|jouer-grottes.cjs --voie D --pixel7|pistache
+courrierM|jouer-courrier.cjs --matin
+courrierD|jouer-courrier.cjs --demain
+courrierE|jouer-courrier.cjs --etoiles
