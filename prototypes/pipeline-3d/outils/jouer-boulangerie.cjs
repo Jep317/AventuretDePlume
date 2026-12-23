@@ -5,7 +5,7 @@
 //   offrir  : (registre préparé) le carnet, un cadeau gentil et un péché mignon dans la rue, Mila et ses deux boutons,
 //             Barnabé à la poste ;
 //   acheter : chez Rosalie avec ses gemmes, manger ; pas assez pour la suite ; sortir ;
-//   ardoise : Hector et Milo proposent ; la phrase dans le désordre, l'aide, le menu écrit, le plat, le timbre ; il est
+//   ardoise : Hector a faim, Suzette demande ; la phrase dans le désordre, l'aide, le menu écrit, le plat, le timbre ; il est
 //             encore là après un rechargement ; Hector et Milo sont rentrés dans la rue.
 // Partout : l'histoire n'a pas bougé d'un pas, et Plume se voit à la fin.
 // Usage : [CHROMIUM=…] [SONDE=dossier] node outils/jouer-boulangerie.cjs gouter|offrir|acheter|ardoise [--captures dossier] [--taille 960x540 | --pixel7] [--vite 8]

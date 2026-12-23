@@ -157,9 +157,9 @@ import './arrivee.css'
 import './gestes-pont.css'
 
 // Les habitants de la tournée (lots F et G) : ceux qui sont fabriqués entrent dans la page.
-const GLB = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}.glb', '../modele/barnabe/{barnabe,platre}.glb', '../modele/plume/{plume,sacoche,casquette}.glb', '../modele/margot/margot.glb', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,train_quai,petit_train,voie_ferree,colis,tempete_branche,pomme}.glb', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/objets/boulangerie.masque.png', '../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}.png', '../modele/barnabe/{barnabe,platre}.png', '../modele/plume/{plume,sacoche,casquette}.png', '../modele/margot/margot.png', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,train_quai,petit_train,voie_ferree,colis,tempete_branche,pomme}.png', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}.json', '../modele/barnabe/{barnabe,platre}.json', '../modele/plume/{plume,sacoche,casquette}.json', '../modele/margot/margot.json', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,train_quai,petit_train,voie_ferree,colis,tempete_branche,pomme}.json', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{hector,rosalie,suzette,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}/{hector,rosalie,suzette,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}.glb', '../modele/barnabe/{barnabe,platre}.glb', '../modele/plume/{plume,sacoche,casquette}.glb', '../modele/margot/margot.glb', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,train_quai,petit_train,voie_ferree,colis,tempete_branche,pomme}.glb', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/objets/boulangerie.masque.png', '../modele/{hector,rosalie,suzette,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}/{hector,rosalie,suzette,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}.png', '../modele/barnabe/{barnabe,platre}.png', '../modele/plume/{plume,sacoche,casquette}.png', '../modele/margot/margot.png', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,train_quai,petit_train,voie_ferree,colis,tempete_branche,pomme}.png', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{hector,rosalie,suzette,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}/{hector,rosalie,suzette,capitaine,mila,milo,lucie,lucien,lili,ane,cheval,chien}.json', '../modele/barnabe/{barnabe,platre}.json', '../modele/plume/{plume,sacoche,casquette}.json', '../modele/margot/margot.json', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,train_quai,petit_train,voie_ferree,colis,tempete_branche,pomme}.json', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 // Le ponton du port : la tournée garde son ponton provisoire, dans le décor du quai (scene/tournee/ponton.lieu.json) ;
 // le vrai ponton du lot RP (scene/ponton.lieu.json) est monté par la page du bateau (bateau.html, lot JE) et, ici, par les
 // journées de courrier (src/courrier-ponton.ts).
@@ -232,6 +232,8 @@ const PRES_DU_TELEPHONE = new Vector3(1.6, 0, -0.3)
 /** Où l'on peut chercher à tort (l'issue d'aide d'un geste) : la fontaine, le panneau, quand c'est sous le banc. */
 const LEURRES: Record<string, string[]> = { banc: ['fontaine', 'panneau'] }
 /** Les habitants, chacun à la place que l'atelier a déclarée sur un meuble du décor. */
+/** Suzette devant l'auberge, entre la porte et les tonneaux ; pendant le menu, entre l'ardoise et Hector. */
+const SEUIL_AUBERGE: [number, number] = [3.05, -3.3], PRES_DE_L_ARDOISE: [number, number] = [1.95, -3.5]
 const HABITANTS: Record<string, { id: string; sur?: string; place?: string; en?: [number, number]; lacet?: number }[]> = {
   // Chacun à sa façon (Jérémie, 21/12 : « tous même position devant leur maison est bizarre ») : Mila sur son seuil,
   // Lucien sur le sien, à moitié endormi (à sa fenêtre, il était dans la maison : invisible), Hector sur le trottoir près du réverbère, Milo dans l'aire de jeux, Lucie sur son seuil,
@@ -244,6 +246,7 @@ const HABITANTS: Record<string, { id: string; sur?: string; place?: string; en?:
     { id: 'lucie', sur: 'maison.lucie', place: 'seuil', lacet: 0.55 },
   ],
   boulangerie: [{ id: 'rosalie', sur: 'boulangerie', place: 'seuil' }],
+  place: [{ id: AUBERGISTE, en: SEUIL_AUBERGE, lacet: -0.35 }],          // devant l'auberge, entre la porte et les tonneaux
   quai: [{ id: 'capitaine', sur: 'banc-capitaine', place: 'assis' }],
 }
 if (APRES) {
@@ -254,7 +257,7 @@ const fabrique = (id: string) => !!GLB[`../modele/${id}/${id}.glb`]
 const LETTRES_VUES: Record<string, string> = { 'lettre.l5': 'lettre-du-tilleul', 'lettre.l7': 'lettre-des-caisses', 'lettre.l8': 'lettre-du-filet', lettre: 'lettre-de-la-fenetre' }
 /** Les voix : hauteur et débit (le navigateur parle). */
 const REGLAGES: Record<string, { pitch: number; rate: number }> = {
-  plume: { pitch: 1.1, rate: 1 }, barnabe: { pitch: 0.6, rate: 0.9 }, margot: { pitch: 1.35, rate: 1.15 }, rosalie: { pitch: 0.85, rate: 0.95 },
+  plume: { pitch: 1.1, rate: 1 }, barnabe: { pitch: 0.6, rate: 0.9 }, margot: { pitch: 1.35, rate: 1.15 }, rosalie: { pitch: 0.85, rate: 0.95 }, suzette: { pitch: 1.0, rate: 1.05 },
   hector: { pitch: 0.75, rate: 0.9 }, capitaine: { pitch: 0.55, rate: 0.75 }, mila: { pitch: 1.45, rate: 1.1 }, milo: { pitch: 1.3, rate: 1.1 },
   ondine: { pitch: 0.85, rate: 0.95 }, perle: { pitch: 1.0, rate: 0.88 }, lucie: { pitch: 1.2, rate: 0.95 }, lucien: { pitch: 1.0, rate: 0.8 }, lili: { pitch: 1.55, rate: 0.9 },
 }
@@ -769,8 +772,6 @@ function ouverts(): { vers: Set<string>; plus: Touchable[] } {
   }
   const auberge = plus.find((t) => t.vers === 'jouer:a-l-auberge')
   if (auberge) {
-    // Une lettre encore en main pour elle (la recette de Rosalie) : la toucher la lui donne ; la porte mène toujours dedans.
-    if (plus.some((t) => t !== auberge && t.objets?.includes(`perso:${AUBERGISTE}`))) auberge.objets = [auberge.objets![0]]
     auberge.repere = rondDeLAuberge
   }
   return { vers, plus }
@@ -1781,11 +1782,10 @@ async function mettreATable(): Promise<void> {
     aTable.add(id)
   }
 }
-/** Le soir du prologue, AUBERGISTE (prologue.ts) attend Plume à la porte de l'auberge ; il vient de `CHEZ_L_AUBERGISTE`. */
-const CHEZ_L_AUBERGISTE = 'village.boulangerie'
-async function aubergisteALaPorte(): Promise<void> {
-  if (!auDodo() || !decor || ici.lieu !== 'village.place') return
-  inviter(AUBERGISTE, await decorDe(CHEZ_L_AUBERGISTE), decor, new Vector3(3.05, 0, -3.3), -0.35)
+/** Le soir du prologue, Rosalie est sur la place (fiches) : on peut encore lui rendre sa recette si on ne l'a pas fait. */
+async function rosalieLeSoir(): Promise<void> {
+  if (!auDodo() || !decor || ici.lieu !== 'village.place' || !etat.sacoche.includes('lettre-recette')) return
+  inviter('rosalie', await decorDe('village.boulangerie'), decor, new Vector3(4.3, 0, -2.7), -0.5)
 }
 /** Plume va jusqu'à elle ; l'image s'approche de la porte. */
 async function allerALAuberge(n: number): Promise<void> {
@@ -1855,6 +1855,8 @@ async function jouerLArdoise(n: number): Promise<void> {
   const venu = !aTable.has('hector') && !!theatre?.a('hector')
   const [x, z, l] = A_TABLE.hector
   if (venu) { preter('hector'); void faireMarcher('hector', [...HECTOR_A_TABLE, new Vector3(x, 0, z)], l) }
+  const auPas = ([x, z]: [number, number], l: number) => suspendre(faireMarcher(AUBERGISTE, [new Vector3(x, 0, z)], l))
+  const pres = auPas(PRES_DE_L_ARDOISE, 0.05)
   const fait = await suspendre(jouerArdoise({
     dire: Object.assign((qui: string, texte: string) => direAnnexe(n, qui, texte), { couper: () => voix.couper() }),
     taire: () => voix.couper(),
@@ -1866,6 +1868,7 @@ async function jouerLArdoise(n: number): Promise<void> {
       await cam.aller([1.2, 1.25, -2.0, 1.25, 0.68, -3.65], 1.0)
       ecrireMenu(m)
       await attendre(2.6)
+      await cam.aller([1.25, 1.35, -0.35, 1.5, 0.66, -2.8], 1.0)   // Suzette parle : la main ne passe pas devant le menu
     },
     servir: async (m) => {
       const g = await dresser(m), y = g.position.y
@@ -1883,8 +1886,10 @@ async function jouerLArdoise(n: number): Promise<void> {
   encore(n)
   noter(fait ? 'le menu du jour est écrit' : 'l’ardoise : une autre fois')
   const retour = venu ? suspendre(faireMarcher('hector', [...HECTOR_A_TABLE.toReversed(), theatre!.devantLaPorte()], 0.12).then(() => { encore(n); marches.delete('hector'); theatre!.reprendre('hector') })) : null
+  const chezElle = pres.then(() => auPas(SEUIL_AUBERGE, -0.35)).then(() => { marches.delete(AUBERGISTE) })
   await quitterLaTable(n)
   await retour
+  await chezElle
 }
 
 // ─── Mirabou en couleurs (jeu 4) ─────────────────────────────────────────────────────────────────────────────────
@@ -2265,7 +2270,7 @@ async function arriver(n: number, lieu: string, depuis: string | null): Promise<
   decor = d
   ici = decl
   await mettreATable()
-  await aubergisteALaPorte()
+  await rosalieLeSoir()
   await installerAnnexes(lieu)
   await installerMilo()
   if (COURRIER) {
@@ -3836,7 +3841,7 @@ const vieOuverte = () => noir < 0.5 && $('#lecture').hidden && !panneauOuvert()
 // Les farces (lot F0, src/farces.ts) : ce que la navigation ne prend pas peut faire une farce, pour le plaisir ; le
 // verrou commun : jamais pendant une réplique, un défi (la lecture), quand Plume part ou vole, ni dans le noir.
 /** Les personnages du lieu, à toucher pour rire (src/drole.ts). */
-const droles = new Droles(() => decor?.gens ?? [], true)
+const droles = new Droles(() => decor?.gens ?? [], true, () => !!menuDuJour())
 const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: !$('#lecture').hidden || !$('#lecture-pres').hidden || panneauOuvert(), geste: !!trajet || !!vol, noir })
 /** Quelqu'un qu'on touche répond, même si une réplique se dit encore : la sienne vient juste après. */
 const gensLibres = () => farcesOuvertes({ parle: false, defi: !$('#lecture').hidden || !$('#lecture-pres').hidden || panneauOuvert(), geste: !!trajet || !!vol, noir })

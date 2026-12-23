@@ -106,9 +106,8 @@ const TOURNEE_PRETE: Condition = { tous: [{ evenement: 'lettre.livree', min: 5 }
 /** Barnabé a tout dit, le soir est tombé : il ne reste qu'à trouver l'auberge, sur la place (moment « a-l-auberge »). */
 export const HEURE_DE_DORMIR: Condition = { tous: [{ joue: 'fin-du-prologue' }, { non: { evenement: 'prologue.fini' } }] }
 
-/** Qui accueille à l'auberge : Rosalie en attendant l'aubergiste (Jérémie, 23/12 : un personnage à part, qui tiendra aussi le
- *  jeu de l'ardoise). Le remplacer = ce nom ; la page le fait venir (tournee.ts, `aubergisteALaPorte`). */
-export const AUBERGISTE = 'rosalie'
+/** Qui accueille à l'auberge : Suzette, la femme de Barnabé (Jérémie, 23/12) ; la même tient le jeu de l'ardoise. */
+export const AUBERGISTE = 'suzette'
 
 type DitPrologue = { qui: string; texte: string; consigne: true; cle: string; emotion?: Emotion }
 
@@ -539,7 +538,9 @@ export const MOMENTS_PROLOGUE: Moment[] = [
     si: HEURE_DE_DORMIR,
     pas: [
       { t: 'geste', geste: 'toucher', sur: 'auberge', issues: [{ id: 'trouvee', montre: 'Plume va à la porte de l’auberge ; on l’attend sur le seuil' }] },
-      { t: 'dit', qui: AUBERGISTE, texte: 'Bonsoir, Plume ! Entre vite, il fait bon ici. Ton lit est prêt.', emotion: { nom: 'tendresse', force: 2, nuance: 'chaleureuse, voix du soir' }, cle: 'AU1' },
+      { t: 'dit', qui: AUBERGISTE, texte: 'Bonsoir ! Entre vite, il fait bon ici. Ton lit est prêt.', emotion: { nom: 'tendresse', force: 2, nuance: 'chaleureuse, voix du soir' }, cle: 'AU1' },
+      { t: 'dit', qui: AUBERGISTE, texte: 'Notre chambre est à l’étage. Avec sa jambe, Barnabé ne peut pas monter : il dort à la poste.', emotion: { nom: 'tendresse', force: 1 }, cle: 'AU1b' },
+      { t: 'dit', qui: AUBERGISTE, texte: 'Sans ses ronflements, c’est trop calme ici !', emotion: { nom: 'malice', force: 2, nuance: 'taquine, tendre' }, cle: 'AU1c' },
       { t: 'dit', qui: 'plume', texte: 'Merci ! Je dors déjà debout…', emotion: { nom: 'joie', force: 1, nuance: 'bâille' }, cle: 'AU2' },
       { t: 'temps', montre: 'Plume entre à l’auberge' },
       { t: 'effets', effets: [{ recompense: 'fin-du-prologue' }, { mettre: 'prologue', a: 'fini' }, { evenement: 'prologue.fini', public: true }, { dormir: true }] },

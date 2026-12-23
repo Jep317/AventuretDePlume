@@ -103,7 +103,7 @@ describe('tournée du village : les répliques V1 à V19', () => {
     const p = moment('fin-du-prologue').pas
     expect(p.some((x) => x.t === 'choix')).toBe(false)
     expect(p.at(-2)).toMatchObject({ t: 'dit', qui: 'plume', cle: 'V19' })
-    expect(dits('a-l-auberge')).toEqual([['AU1', 'rosalie'], ['AU2', 'plume']])
+    expect(dits('a-l-auberge')).toEqual([['AU1', 'suzette'], ['AU1b', 'suzette'], ['AU1c', 'suzette'], ['AU2', 'plume']])
   })
   it('la voix peut toutes les dire ; aucune ne dit où est une lettre avant que le mot de Margot soit lu', () => {
     for (const m of AVENTURE.moments) for (const p of m.pas) if (p.t === 'dit' && /^V\d+$/.test(p.cle ?? '')) expect(speechOf(AVENTURE, p)).not.toBeNull()
