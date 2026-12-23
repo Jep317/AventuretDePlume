@@ -30,7 +30,7 @@ import { search } from '../../../src/adventure/noyau/explorer'
 import { issueAt, type Geste } from '../../../src/adventure/noyau/gestes'
 import { textToShow } from '../../../src/adventure/noyau/textes'
 import type { Contexte, Etat, Moment } from '../../../src/adventure/noyau/types'
-import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
+import { peutSeDire } from './permis'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import { PAROLES_CLOCHE, PAROLES_ECHO } from '../../../src/adventure/histoire/pont'
 import andika from '../../../node_modules/@fontsource/andika/files/andika-latin-400-normal.woff2?inline'
@@ -218,7 +218,7 @@ function leLong(ch: keyof typeof CHEMINS, u0: number, u1: number, d = 0, n = 24)
 }
 
 const REGLAGES: Record<string, { pitch: number; rate: number }> = { plume: { pitch: 1.1, rate: 1 }, [MAMIE]: { pitch: 0.8, rate: 0.85 } }
-const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => mayBeSpoken(H, t, ens), rythme: (qui) => gens.get(qui)?.b.fiche.parole?.rythme ?? 1 })
+const voix = new Voix({ reglages: REGLAGES, muet: params.has('muet'), permis: (t, ens) => peutSeDire(H, t, ens), rythme: (qui) => gens.get(qui)?.b.fiche.parole?.rythme ?? 1 })
 function bulle(qui: string | null, texte = ''): void {
   $('#bulle').hidden = !qui
   if (!qui) return

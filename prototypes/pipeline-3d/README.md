@@ -3068,6 +3068,9 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Dans la page* : `src/voix.ts` calcule la clé (FNV-1a de « qui|texte ») et joue le fichier s'il existe ; sinon,
   ou si le fichier ne se joue pas, ou pour « lire ensemble », la synthèse du navigateur comme avant. `#synthese` dans
   l'adresse force la synthèse (pour comparer). Un seul lecteur par page, débloqué au premier toucher (iPhone).
+- *Écrite dans la bulle mais muette* : la règle du moteur (`mayBeSpoken`) refuse toute réplique qui contient un texte à
+  lire (« salle des cristaux »). Si l'enfant l'a déjà lu, ajouter la réplique à `src/permis.ts` ; `src/permis.test.ts`
+  signale les oubliées dans toutes les pages.
 - *Pièges* : la voix Piper MLS invente du texte dès la deuxième phrase : une phrase par appel. Hugging Face sert les
   modèles par `cas-server.xethub.hf.co`, bloqué ici : `HF_HUB_DISABLE_XET=1`. Le module de filigrane de Chatterbox
   veut `setuptools<81`.
