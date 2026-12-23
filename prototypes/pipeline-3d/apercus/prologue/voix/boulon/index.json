@@ -4942,5 +4942,47 @@
    "nom": "surprise",
    "force": 2
   }
+ },
+ "4fbd829a": {
+  "qui": "boulon",
+  "texte": "Allô ? Allô ? Oh, on entend la mer !",
+  "fichier": "4fbd829a.mp3",
+  "sim": 1.0,
+  "entendu": "Allô ? Allô ? Oh, on entend la mer ?",
+  "duree": 3.16,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "3f29eb5c": {
+  "qui": "boulon",
+  "texte": "Oh, le jour de mon petit mot est passé ! Je peux attendre la semaine prochaine.",
+  "fichier": "3f29eb5c.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, le jour de mon petit mot est passé. Je peux attendre la semaine prochaine.",
+  "duree": 4.8,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8570368e": {
+  "qui": "lucien",
+  "texte": "Ah, ma porte s’ouvre ! Merci, Boulon !",
+  "fichier": "8570368e.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, ma porte s'ouvre. Merci Boulon.",
+  "duree": 4.44,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
  }
 }

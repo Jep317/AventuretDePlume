@@ -4887,5 +4887,47 @@
    "nom": "calme",
    "force": 1
   }
+ },
+ "d30c9098": {
+  "qui": "pistache",
+  "texte": "Oh, le jour de mon petit mot est passé ! Je peux attendre la semaine prochaine.",
+  "fichier": "d30c9098.mp3",
+  "sim": 1.0,
+  "entendu": "Oh ! le jour de mon petit mot est passé ! Je peux attendre la semaine prochaine !",
+  "duree": 4.2,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "ba673bce": {
+  "qui": "lucien",
+  "texte": "Ah, ma porte s’ouvre ! Merci, Pistache !",
+  "fichier": "ba673bce.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, ma porte s'ouvre. Merci, pistache !",
+  "duree": 5.16,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "d258773e": {
+  "qui": "pistache",
+  "texte": "Allô ? Allô ? Oh, on entend la mer !",
+  "fichier": "d258773e.mp3",
+  "sim": 1.0,
+  "entendu": "Allô ? Allô ? Oh, on entend la mer !",
+  "duree": 3.46,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
  }
 }

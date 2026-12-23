@@ -4925,5 +4925,47 @@
    "nom": "enthousiasme",
    "force": 2
   }
+ },
+ "e584287f": {
+  "qui": "roussette",
+  "texte": "Oh, le jour de mon petit mot est passé ! Je peux attendre la semaine prochaine.",
+  "fichier": "e584287f.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, le jour de mon petit mot est passé, je peux attendre la semaine prochaine.",
+  "duree": 5.96,
+  "exag": 1.0,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d943d76f": {
+  "qui": "roussette",
+  "texte": "Allô ? Allô ? Oh, on entend la mer !",
+  "fichier": "d943d76f.mp3",
+  "sim": 1.0,
+  "entendu": "Allô. Allô. Oh, on entend la mer.",
+  "duree": 3.82,
+  "exag": 0.83,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "c3a29e3b": {
+  "qui": "lucien",
+  "texte": "Ah, ma porte s’ouvre ! Merci, Roussette !",
+  "fichier": "c3a29e3b.mp3",
+  "sim": 0.86,
+  "entendu": "Ah, ma porte s'ouvre ! Merci, Rousset !",
+  "duree": 4.25,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
  }
 }
