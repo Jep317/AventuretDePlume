@@ -5060,7 +5060,7 @@
   "fichier": "c1f5c750.mp3",
   "sim": 1.0,
   "entendu": "Ce chemin descend au débarcadère.",
-  "duree": 1.96,
+  "duree": 2.12,
   "exag": 0.59,
   "cfg": 0.45,
   "emotion": null
@@ -5605,6 +5605,62 @@
   "cfg": 0.45,
   "emotion": {
    "nom": "calme",
+   "force": 1
+  }
+ },
+ "aa72aedb": {
+  "qui": "paillette",
+  "texte": "Si tu ne te souviens plus du mot de Margot, touche ici : on peut le relire !",
+  "fichier": "aa72aedb.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du mot de Margot, touche ici, on peut le relire.",
+  "duree": 4.52,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "05369343": {
+  "qui": "paillette",
+  "texte": "Si tu ne te souviens plus de l’ordre des planches, touche ici : on peut relire la notice !",
+  "fichier": "05369343.mp3",
+  "sim": 0.94,
+  "entendu": "Si tu ne te souviens plus de l'ordre des planches, touche ici, on peut relier la notice.",
+  "duree": 6.22,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "c4f33c48": {
+  "qui": "paillette",
+  "texte": "Si tu ne te souviens plus de la liste de Firmin, touche ici : on peut la relire !",
+  "fichier": "c4f33c48.mp3",
+  "sim": 0.94,
+  "entendu": "Si tu ne te souviens plus de la liste de firmain, touche ici, on peut la relire.",
+  "duree": 5.32,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "ba3c6e1e": {
+  "qui": "paillette",
+  "texte": "Si tu ne te souviens plus du plan du barrage, touche ici : on peut le relire !",
+  "fichier": "ba3c6e1e.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du plan du barrage, touche ici, on peut le relire.",
+  "duree": 4.44,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
    "force": 1
   }
  }

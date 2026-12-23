@@ -12831,7 +12831,7 @@
   "fichier": "092123b5.mp3",
   "sim": 1.0,
   "entendu": "Ce sentier monte aux grottes.",
-  "duree": 1.48,
+  "duree": 1.58,
   "exag": 0.59,
   "cfg": 0.55,
   "emotion": null
@@ -12896,8 +12896,8 @@
   "texte": "Je pourrais prendre le petit train.",
   "fichier": "857aca51.mp3",
   "sim": 1.0,
-  "entendu": "Je pourrais prendre le petit train.",
-  "duree": 1.44,
+  "entendu": "Je pourrai prendre le petit train.",
+  "duree": 1.41,
   "exag": 0.59,
   "cfg": 0.55,
   "emotion": null
@@ -13273,9 +13273,9 @@
   "qui": "plume",
   "texte": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie…",
   "fichier": "8227f794.mp3",
-  "sim": 0.93,
-  "entendu": "Ah, je crois voir quelque chose sur le redor de la fenêtre de la boulangerie.",
-  "duree": 3.4,
+  "sim": 1.0,
+  "entendu": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie.",
+  "duree": 3.69,
   "exag": 0.64,
   "cfg": 0.54,
   "emotion": {
@@ -15560,6 +15560,62 @@
    "nom": "calme",
    "force": 1,
    "nuance": "lentement"
+  }
+ },
+ "669a9a5c": {
+  "qui": "plume",
+  "texte": "Si tu ne te souviens plus du mot de Margot, touche ici : on peut le relire !",
+  "fichier": "669a9a5c.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du mot de Margot, touche ici, on peut le relire.",
+  "duree": 3.42,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "5c13bae8": {
+  "qui": "plume",
+  "texte": "Si tu ne te souviens plus de l’ordre des planches, touche ici : on peut relire la notice !",
+  "fichier": "5c13bae8.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus de l'ordre des planches, touche ici, on peut relire la notice.",
+  "duree": 3.97,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "d52f4d19": {
+  "qui": "plume",
+  "texte": "Si tu ne te souviens plus de la liste de Firmin, touche ici : on peut la relire !",
+  "fichier": "d52f4d19.mp3",
+  "sim": 0.94,
+  "entendu": "Si tu ne te souviens plus de la liste de firmains, touche ici, on peut la relire.",
+  "duree": 3.77,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "38036bed": {
+  "qui": "plume",
+  "texte": "Si tu ne te souviens plus du plan du barrage, touche ici : on peut le relire !",
+  "fichier": "38036bed.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du plan du barrage, touche ici, on peut le relire.",
+  "duree": 3.94,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
   }
  }
 }
