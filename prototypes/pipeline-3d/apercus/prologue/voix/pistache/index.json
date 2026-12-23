@@ -4048,5 +4048,41 @@
    "nom": "joie",
    "force": 2
   }
+ },
+ "19c41024": {
+  "qui": "pistache",
+  "texte": "Par où descend-on ?",
+  "fichier": "19c41024.mp3",
+  "sim": 0.89,
+  "entendu": "Par où descend-t-on ?",
+  "duree": 2.7,
+  "exag": 0.69,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "964c4951": {
+  "qui": "pistache",
+  "texte": "L’hirondelle de l’abri vole vite. Et si elle portait un mot ?",
+  "fichier": "964c4951.mp3",
+  "sim": 0.92,
+  "entendu": "L'irondelle de l'abri vole vite et si elle portait un mot",
+  "duree": 3.78,
+  "exag": 0.84,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "06da7cfb": {
+  "qui": "pistache",
+  "texte": "Il reste trois pancartes mal placées. Relis-les.",
+  "fichier": "06da7cfb.mp3",
+  "sim": 1.0,
+  "entendu": "Il reste trois pancartes mal placées, relis les.",
+  "duree": 4.62,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": null
  }
 }

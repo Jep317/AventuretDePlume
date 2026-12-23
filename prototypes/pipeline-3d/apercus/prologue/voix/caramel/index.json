@@ -305,5 +305,20 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "15688901": {
+  "qui": "caramel",
+  "texte": "Je suis tout mouillé !",
+  "fichier": "15688901.mp3",
+  "sim": 0.5,
+  "entendu": "Ah ! Je suis tombé !",
+  "duree": 3.76,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "elle rit"
+  }
  }
 }
