@@ -4403,6 +4403,7 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
   (`--heros plume,pistache,…`) ; il suit Plume jusqu'au bout de la SUITE, pas seulement jusqu'à la chose touchée.
 - **Placer un rond doré à la main** (23/12, la boulangerie de la place) : `rond: [x, y, z]` sur la chose touchable du fichier de lieu,
   quand sa porte est derrière un panneau. Un rond placé ainsi ne s'écarte que du bouton de pause, pas de tout le coin bas droit.
+  `signe` y ajoute un petit dessin (le pain : le rond est sous le panneau du moulin mais mène à la boulangerie) ; `src/reperes.ts`.
 
 ## Rappeler qu'un texte se relit (23/12)
 

@@ -24,7 +24,7 @@ const dessin = (peindre: (g: CanvasRenderingContext2D) => void): CanvasTexture =
   t.colorSpace = SRGBColorSpace
   return t
 }
-let images: { rond: CanvasTexture; fleche: CanvasTexture; onde: CanvasTexture } | null = null
+let images: { rond: CanvasTexture; fleche: CanvasTexture; onde: CanvasTexture; pain: CanvasTexture } | null = null
 const lesImages = () => (images ??= {
   rond: dessin((g) => {
     g.beginPath(); g.arc(64, 64, 58, 0, Math.PI * 2)
@@ -39,10 +39,20 @@ const lesImages = () => (images ??= {
     g.lineWidth = 15; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#5A3714'; g.stroke()
   }),
   onde: dessin((g) => { g.beginPath(); g.arc(64, 64, 56, 0, Math.PI * 2); g.lineWidth = 9; g.strokeStyle = '#FFE08A'; g.stroke() }),
+  // Une miche dorée, trois entailles.
+  pain: dessin((g) => {
+    g.beginPath(); g.ellipse(64, 66, 56, 34, -0.18, 0, Math.PI * 2)
+    g.fillStyle = '#C9772B'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#5A3714'; g.stroke()
+    g.lineWidth = 9; g.lineCap = 'round'; g.strokeStyle = '#FFE7B8'
+    for (const x of [36, 62, 88]) { g.beginPath(); g.moveTo(x - 5, 84 - x * 0.12); g.lineTo(x + 9, 54 - x * 0.12); g.stroke() }
+  }),
 })
 
+/** Un petit dessin sur le rond, quand sa place ne dit pas assez où il mène. */
+export type Signe = 'pain'
+
 /** Un rond : où il va (`vers`), le point du chemin (monde), un second point plus loin dans le même sens (la flèche). */
-interface Repere { vers: string; lieu: () => Vector3; loin: Vector3 | null; o: Group; rond: Sprite; fleche: Sprite; onde: Sprite; regle: boolean; x: number; y: number }
+interface Repere { vers: string; lieu: () => Vector3; loin: Vector3 | null; o: Group; rond: Sprite; fleche: Sprite; onde: Sprite; signe: Sprite | null; regle: boolean; x: number; y: number }
 
 export class Reperes {
   readonly groupe = new Group()
@@ -56,7 +66,7 @@ export class Reperes {
 
   /** `lieu` : le point du chemin dans le monde ; `loin` : plus avant sur ce chemin ; `regle` : la place est réglée à la main
    *  (`rond` du fichier de lieu), on ne l'écarte que de la pause elle-même, pas de tout le coin. */
-  poser(vers: string, lieu: () => Vector3, loin: Vector3 | null, regle = false): void {
+  poser(vers: string, lieu: () => Vector3, loin: Vector3 | null, regle = false, signe?: Signe): void {
     const { rond, fleche, onde } = lesImages()
     const s = (map: CanvasTexture, ordre: number) => {
       const x = new Sprite(new SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, opacity: 0 }))
@@ -64,16 +74,17 @@ export class Reperes {
       x.frustumCulled = false
       return x
     }
-    const r: Repere = { vers, lieu, loin, o: new Group(), rond: s(rond, 21), fleche: s(fleche, 22), onde: s(onde, 20), regle, x: NaN, y: NaN }
+    const r: Repere = { vers, lieu, loin, o: new Group(), rond: s(rond, 21), fleche: s(fleche, 22), onde: s(onde, 20), signe: signe ? s(lesImages()[signe], 22) : null, regle, x: NaN, y: NaN }
     r.o.visible = false
     r.o.add(r.onde, r.rond, r.fleche)
+    if (r.signe) r.o.add(r.signe)
     this.groupe.add(r.o)
     this.liste.push(r)
     this.debut = null
   }
   /** Enlève les ronds, sauf celui de `garder` (le chemin que Plume prend). */
   retirer(garder?: string): void {
-    for (const r of this.liste) if (r.vers !== garder) { r.o.removeFromParent(); for (const s of [r.rond, r.fleche, r.onde]) s.material.dispose() }
+    for (const r of this.liste) if (r.vers !== garder) { r.o.removeFromParent(); for (const s of [r.rond, r.fleche, r.onde, r.signe]) s?.material.dispose() }
     this.liste = this.liste.filter((r) => r.vers === garder)
     if (!this.liste.length) this.force = 0
   }
@@ -129,6 +140,7 @@ export class Reperes {
     }
     const distance = Math.max(0.5, camera.near * 4)
     const parPoint = (2 * distance * Math.tan((camera.fov * Math.PI) / 360)) / camera.zoom / l
+    const haut = new Vector3()
     const bat = 0.5 + 0.5 * Math.sin(t * 3.2)
     for (const { r, x, y, a } of points) {
       const dit = this.parle === r.vers
@@ -139,7 +151,14 @@ export class Reperes {
       r.o.position.set((x - L / 2) * parPoint, (l / 2 - y + saut) * parPoint, -distance).applyMatrix4(camera.matrixWorld)
       const d = 2 * (doigt ? RAYON_DOIGT : RAYON_SOURIS) * parPoint * (dit ? 1.25 : 1 + 0.08 * bat)
       r.rond.scale.setScalar(d)
-      r.fleche.scale.setScalar(d * 0.8)
+      r.fleche.scale.setScalar(d * (r.signe ? 0.56 : 0.8))
+      if (r.signe) {                                  // le dessin en haut, la flèche dessous
+        haut.setFromMatrixColumn(camera.matrixWorld, 1)
+        r.signe.scale.setScalar(d * 0.56)
+        r.signe.position.copy(haut).multiplyScalar(d * 0.17)
+        r.fleche.position.copy(haut).multiplyScalar(-d * 0.21)
+        r.signe.material.opacity = this.force
+      }
       r.fleche.material.rotation = -a
       const u = (t / (dit ? 0.9 : 2.4)) % 1
       r.onde.scale.setScalar(d * (1 + 0.9 * u))
