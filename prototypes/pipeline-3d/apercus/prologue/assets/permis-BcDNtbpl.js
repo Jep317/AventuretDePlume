@@ -1,0 +1,1 @@
+import{m as s}from"./voix-CLk-iQ_M.js";const i=new Set(["Oui, la sortie est par là ! Mais viens d’abord voir la salle des cristaux.","L’équipe est prête ! À toi de partir, Plume. Margot te dira où on a besoin de toi."]),t=(a,e,o=!1)=>i.has(e)||s(a,e,o);export{t as p};
