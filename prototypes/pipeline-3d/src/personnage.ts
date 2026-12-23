@@ -223,6 +223,7 @@ export class Personnage {
     this.id = fiche.id
     this.racine.name = 'perso:' + fiche.id
     this.racine.userData.sonde = { nom: fiche.id, genre: 'perso' }          // src/sonde.ts
+    this.racine.userData.personnage = () => this                              // src/ecart.ts (une fonction : une copie de la racine ne la garde pas)
     this.racine.add(scene)
     scene.updateMatrixWorld(true)
     let peau: SkinnedMesh | undefined
@@ -499,6 +500,9 @@ export class Personnage {
     const h = this.os.hips.position
     if (f.bassin) h.fromArray(f.bassin.val.evaluate(tr) as unknown as number[])
     else h.copy(this.bassinBase)
+    this.brasSans.clear()
+    const libre = !!this.obstacles && couches.some((c) => GESTES_LIBRES.has(c.nom))
+    if (libre) for (const c of ['L', 'R'] as const) for (const nom of this.fiche.bras[c].os) this.brasSans.set(nom, this.os[nom].quaternion.clone())
     for (const c of couches) {
       const clip = this.clips.get(c.nom)
       if (!clip) throw new Error(`${this.fiche.nom} n'a pas le mouvement « ${c.nom} ».`)
@@ -513,6 +517,7 @@ export class Personnage {
         _q.copy(p.depart).multiply(_q2.fromArray(p.val.evaluate(tc) as unknown as number[]))
         if (poids < 1) _q.copy(_q2.copy(UN).slerp(_q, poids))
         os.quaternion.multiply(_q)
+        if (libre && !GESTES_LIBRES.has(c.nom)) this.brasSans.get(nom)?.multiply(_q)
       }
       // Assis, le bassin reste sur l'assise : on garde les tours du mouvement, pas son déplacement.
       if (clip.bassin && !this.assise) h.addScaledVector(_v.fromArray(clip.bassin.val.evaluate(tc) as unknown as number[]).sub(clip.bassin.depart), poids)
@@ -1074,6 +1079,7 @@ export class Personnage {
       })
     }
     this.rangerQueue()
+    this.rangerBras()
   }
 
   // ─── La queue qui se range (22/12, règle des traversées) ─────────────────────────────────────────────────────
@@ -1143,7 +1149,79 @@ export class Personnage {
     if (choix[1]) this.ajouter('tail', _v.set(0, 1, 0), choix[1])
     os.updateMatrixWorld(true)
   }
+
+  // ─── Le bras qui se retient (22/12, collisions de Barnabé au casier, d'Hector à sa boîte, de Milo à la table) ───
+
+  /** Les bras sans les gestes libres du moment (mouvoir le tient à jour ; vide s'il n'y en a pas). */
+  private readonly brasSans = new Map<string, Quaternion>()
+  private pointsBras?: Record<Cote, number[]>
+
+  /**
+   * Un geste libre (joie, hausser les épaules, s'étirer…) ne sait pas ce qu'il y a autour : la main entrait dans le meuble
+   * d'à côté. Si la peau de l'avant-bras ou de la main entre de plus de 5 mm dans un solide proche, ce bras-là, et lui
+   * seul, revient vers sa pose sans le geste, du moins qu'il faut pour en sortir. Appelé par pendre() ; les gestes qui
+   * visent quelque chose (donner, montrer, poser) ne sont pas touchés.
+   */
+  rangerBras(): void {
+    if (!this.brasSans.size || !this.obstacles) return
+    const solides = this.obstacles()
+    if (!solides.length) return
+    const peau = this.peau
+    this.pointsBras ??= { L: this.peauDuBras('L'), R: this.peauDuBras('R') }
+    const inv = solides.map((s) => new Matrix4().copy(s.mesh.matrixWorld).invert())
+    const loc = new Vector3(), w = new Vector3()
+    for (const c of ['L', 'R'] as const) {
+      const noms = this.fiche.bras[c].os
+      const geste = noms.map((n) => this.os[n].quaternion.clone())
+      const poser = (k: number) => {
+        noms.forEach((n, i) => this.os[n].quaternion.slerpQuaternions(geste[i], this.brasSans.get(n)!, k))
+        this.os[noms[0]].updateMatrixWorld(true)
+      }
+      const pire = (k: number): number => {
+        if (k > 0) poser(k)
+        let d = 0
+        for (const i of this.pointsBras![c]) {
+          peau.getVertexPosition(i, w).applyMatrix4(peau.matrixWorld)
+          solides.forEach((s, j) => {
+            loc.copy(w).applyMatrix4(inv[j])
+            for (const m of s.morceaux) d = Math.max(d, profondeur(loc, m) * s.mesh.matrixWorld.getMaxScaleOnAxis())
+          })
+        }
+        return d
+      }
+      let mieux = pire(0)
+      if (mieux < FROLEMENT) continue
+      let k = 0
+      for (let e = 1; e <= 8; e++) {
+        const d = pire(e / 8)
+        if (d < mieux) { mieux = d; k = e / 8 }
+        if (d < FROLEMENT) break
+      }
+      // Au plus juste entre le dernier essai qui touche et le premier qui ne touche plus : le bras glisse sans saccade.
+      if (mieux < FROLEMENT) for (let bas = k - 1 / 8, n = 0; n < 4; n++) { const milieu = (bas + k) / 2; if (pire(milieu) < FROLEMENT) k = milieu; else bas = milieu }
+      poser(k)
+    }
+  }
+
+  /** Des points de la peau de l'avant-bras et de la main (150 au plus). */
+  private peauDuBras(c: Cote): number[] {
+    const { skinIndex: si, skinWeight: sw } = this.peau.geometry.attributes
+    const dans = new Set<number>()
+    this.os[this.fiche.bras[c].os[1]].traverse((o) => { const k = this.peau.skeleton.bones.indexOf(o as Bone); if (k >= 0) dans.add(k) })
+    const l: number[] = []
+    for (let i = 0; i < si.count; i++) {
+      let poids = 0
+      for (let j = 0; j < 4; j++) if (dans.has(si.getComponent(i, j))) poids += sw.getComponent(i, j)
+      if (poids > 0.5) l.push(i)
+    }
+    const pas = Math.max(1, Math.ceil(l.length / 150))
+    return l.filter((_, i) => i % pas === 0)
+  }
 }
+
+/** Les gestes de la bibliothèque que l'on fait en l'air, sans rien viser (et l'accroupi de chaque petit saut) : leurs bras
+ *  évitent les meubles (rangerBras). */
+const GESTES_LIBRES = new Set(['saluer', 'joie', 'hausser', 'etirer', 'sursauter', 'incliner', 'trepigner', 'balancer', 'accroupir'])
 
 /** Les tours essayés pour sortir une queue d'un solide (levée autour de x, négatif = vers le haut ; côté autour de y),
  *  du plus petit au plus grand. */
