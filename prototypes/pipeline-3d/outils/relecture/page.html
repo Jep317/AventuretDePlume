@@ -49,7 +49,7 @@ main{padding-block:20px 120px}
 .puis{font-size:14px;color:var(--doux);margin-top:6px}
 .puis a,.liens a{color:inherit}
 .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
-@media(min-width:900px){.voies{grid-template-columns:repeat(2,minmax(0,1fr));margin-left:0}.grille{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
+@media(min-width:900px){.voies{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin:0;border-left:0;border-top:3px dashed var(--trait);padding:26px 0 0}.voie>em::before{left:16px;top:-26px;height:20px;width:0;border-top:0;border-left:3px dashed var(--trait)}.grille{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
 /* un tableau */
 #tableau{display:grid;gap:16px}
 .ecran{position:sticky;top:62px;z-index:4;background:var(--bg);padding-bottom:8px}
@@ -359,10 +359,11 @@ function ligne(x, c, ailleurs) {
 function vueTableau(c) {
   const h = herosDe(c), img = el('img', { alt: 'Vue de la caméra' }), leg = el('figcaption'), rep = el('div')
   const vues = el('div', { className: 'vues' })
-  let vueLa = c.vues[0]?.i
+  const lesVues = c.vuesDe[h] ?? c.vues
+  let vueLa = lesVues[0]
   const cadrer = (ref, t) => { if (ref) { vueLa = ref; poser(img, ref) } leg.textContent = t ?? ''; vues.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.ref === ref?.join()))) }
-  regarder = (x, r) => cadrer(x.i, r ? `${r.nom} : ${r.texte}` : '')
-  vues.append(...c.vues.map((v, i) => { const b = el('button', { type: 'button', ariaLabel: `Vue ${i + 1}`, ariaPressed: String(!i), onclick: () => cadrer(v.i, '') }, imageLente(v.i)); b.ref = v.i.join(); return b }))
+  regarder = (x, r) => cadrer(x.ih?.[h] ?? x.i, r ? `${r.nom} : ${r.texte}` : '')
+  vues.append(...lesVues.map((v, i) => { const b = el('button', { type: 'button', ariaLabel: `Vue ${i + 1}`, ariaPressed: String(!i), onclick: () => cadrer(v, '') }, imageLente(v)); b.ref = v.join(); return b }))
   if (vueLa) poser(img, vueLa)
   const suite = el('button', { type: 'button', className: 'oui' }, 'Tout écouter')
   let enchaine = 0, rangEl = -1
@@ -409,11 +410,11 @@ function vueTableau(c) {
   const outils = el('div', { className: 'rang' }, el('label', {}, fond, 'Avec le fond sonore'), essai ? el('a', { href: essai, target: '_blank', rel: 'noopener', style: 'color:inherit' }, 'Voir en jeu') : null)
   const sauts = el('div', { className: 'sauts' }, c.farces.length ? el('a', { href: '#', onclick: (e) => { e.preventDefault(); $('#bloc-farces').scrollIntoView() } }, 'Animations') : null, c.sons.length ? el('a', { href: '#', onclick: (e) => { e.preventDefault(); $('#bloc-sons').scrollIntoView() } }, 'Musiques et bruitages') : null)
   rep.append(el('div', { className: 'rang' }, vueLa ? el('span', {}, el('span', {}, 'Cette vue '), modifier({ genre: 'i', case: c, titre: 'Vue de la caméra', get repere() { return `image de la caméra, tableau ${c.id}` } }, rep)) : null))
-  const tete = el('div', { className: 'tete' }, el('h1', {}, c.titre), el('p', { style: 'margin:6px 0' }, c.resume), h !== heros ? el('p', { className: 'note' }, `Ce passage se joue seulement avec ${nomDe('plume', h)}.`) : h !== 'plume' && c.ch !== 'passages' ? el('p', { className: 'note' }, `Textes et voix de ${nomDe('plume', h)}. Les images montrent encore Plume.`) : null)
+  const tete = el('div', { className: 'tete' }, el('h1', {}, c.titre), el('p', { style: 'margin:6px 0' }, c.resume), h !== heros ? el('p', { className: 'note' }, `Ce passage se joue seulement avec ${nomDe('plume', h)}.`) : h !== 'plume' && c.ch !== 'passages' && !c.vuesDe[h] && lesVues.length ? el('p', { className: 'note' }, `Textes et voix de ${nomDe('plume', h)}. Les images montrent Plume.`) : null)
   const surTableau = el('div', { className: 'rang' }, el('span', {}, 'Tout ce tableau'))
   surTableau.append(modifier({ genre: 'c', case: c, titre: 'Le tableau entier', repere: `tableau ${c.id}` }, tete))
   tete.append(surTableau)
-  return [el('div', { id: 'tableau' }, tete, el('div', { className: 'cote' }, ecran, el('div', {}, c.vues.length > 1 ? vues : null, rep, outils, sauts, lesLiens)), corps)]
+  return [el('div', { id: 'tableau' }, tete, el('div', { className: 'cote' }, ecran, el('div', {}, lesVues.length > 1 ? vues : null, rep, outils, sauts, lesLiens)), corps)]
 }
 
 // ─── Mes demandes ───

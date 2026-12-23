@@ -4,7 +4,7 @@
 # PAREIL=n : n robots à la fois. SUITE=1 : saute les voies déjà jouées jusqu'au bout.
 D=$(realpath -m "$1"); shift; mkdir -p "$D/journaux"; ICI=$(cd "$(dirname "$0")" && pwd)
 # Les robots ouvrent dist-<page>/, une page construite d'un seul tenant : ici, celles du lien (apercus/prologue) suffisent.
-for d in $(grep -oh "dist-[a-z-]*" outils/jouer-*.cjs | sort -u); do [ -e "$d" ] || { ln -s apercus/prologue "$d"; LIENS="$LIENS $d"; }; done
+for d in $(grep -oh "dist-[a-z][a-z-]*" outils/jouer-*.cjs | sort -u); do [ -e "$d" ] || { ln -s apercus/prologue "$d"; LIENS="$LIENS $d"; }; done
 trap '[ -n "$LIENS" ] && rm -f $LIENS' EXIT
 export RELECTURE=$D CHROMIUM=${CHROMIUM:-/opt/pw-browsers/chromium} ICI
 une() {
