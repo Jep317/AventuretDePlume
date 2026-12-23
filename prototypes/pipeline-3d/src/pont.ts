@@ -2070,6 +2070,7 @@ async function chercherLesLianes(): Promise<void> {
   // Ils font le tour par-derrière Plume, chacun de son côté, sans passer sur le chantier.
   const tour = (id: string) => (id === 'noisette' ? [auSol(-3.95, 10.95), auSol(-4.7, 11.3)] : [auSol(-4.0, 12.75), auSol(-4.75, 12.4)])
   await Promise.all(ECUREUILS.map((id, i) => sautiller(B(id), [...tour(id), auSol(lianes.x + 0.5, lianes.z - 0.3 + i * 0.6)], 0.4)))
+  M('lianes').racine.visible = false          // ils ont tout pris
   await Promise.all(ECUREUILS.map((id) => sautiller(B(id), [...tour(id).reverse(), placeChantier(id).p], 0.4)))
   for (const id of ECUREUILS) lacets.set(B(id), placeChantier(id).lacet)
 }
@@ -3028,7 +3029,7 @@ function image(dt: number): void {
     radeau.placer(horloge)
     if (passagers) A_BORD.forEach(([id, d]) => { const b = B(id); b.racine.position.copy(radeau.dessus()).add(d.clone().applyQuaternion(radeau.groupe.quaternion)); lacets.set(b, radeau.groupe.rotation.y + Math.PI / 2) })
     if (noeud) { noeud.nouer.image(horloge); noeud.corde.image(horloge) }
-    if (cordeTenue) M('corde').position.lerp(dansLesAiles().add(new Vector3(0, -0.12, 0)), Math.min(1, dt * 12))
+    if (cordeTenue) M('corde').position.lerp(dansLesAiles().add(R.camera.position.clone().sub(plume.racine.position).setY(0).setLength(0.3)).add(new Vector3(0, -0.08, 0)), Math.min(1, dt * 12))
   }
   else if (ici === 'riviere.cascade') coin?.image(horloge, dt)
   else if (ici === 'riviere.hutte') HU.image(horloge)
