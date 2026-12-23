@@ -139,7 +139,25 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   verif(!e.choisie, 'T3 : une lettre est déjà choisie')
   // La boîte sans nom (personne n'habite au fond) ne propose pas de se lire (Jérémie, 22/12).
   verif(e.ouverts.includes('lire:mila') && !e.ouverts.includes('lire:sixieme'), 'T3 : la boîte sans nom se touche')
+  // Caméra fixe (23/12) : sans lettre choisie, les flèches mènent déjà aux boîtes hors de l'image ; « Voir toute la rue »
+  // ramène au plan large même une lettre en main : le chemin de la place y est.
+  verif(await p.$eval('#longer-d', (b) => !b.hidden), 'T3 : pas de flèche pour longer la rue')
   e = await lireBoite('mila', false, 't3-boite-lue-sans-lettre')
+  {
+    const l = e.sacoche.find((x) => /^lettre\.l\d+$/.test(x))
+    await choisir(l)
+    await p.waitForSelector('#large:not([hidden])', { timeout: 15000 })
+    await p.waitForTimeout(1200)
+    await p.click('#large')
+    let vu = null
+    for (let k = 0; !vu && k < 20; k++) { await p.waitForTimeout(400); vu = await p.evaluate(() => window.tournee.ou('village.place')) }
+    verif(vu, 'T3 : « Voir toute la rue » ne ramène pas le chemin de la place dans l’image')
+    verif((await etat()).choisie === l, 'T3 : « Voir toute la rue » a posé la lettre')
+    await capture('t3-toute-la-rue')
+    const o = await p.evaluate((x) => window.tournee.lettre(x), l)      // on la repose : la suite part sans lettre
+    await p.mouse.click(o.x, o.y)
+    e = await pret()
+  }
   verif(e.livrees === livrees, 'T3 : lire une boîte a livré une lettre')
   for (const [l, c] of Object.entries(BOITES)) {
     if (l === 'lettre.l1') {

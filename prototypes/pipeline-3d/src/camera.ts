@@ -3,7 +3,8 @@
 // Une vue : [x, y, z, visé x, visé y, visé z] (comme Rendu.cadrer), plus, dans une pièce (`ouvrir`), l'angle en
 // 7e nombre s'il change d'une vue à l'autre (le plan large de la poste est en grand angle). Le temps est celui
 // de la page (`image(dt)`).
-// Si l'on tourne la caméra au doigt, le travelling en cours s'arrête là (l'adulte garde la main).
+// L'enfant ne la tourne pas (rendu.ts, CAMERA_FIXE, 23/12). Là où elle est libre, la tourner au doigt arrête le travelling
+// en cours (l'adulte garde la main).
 // Au téléphone couché (22/12, critique CR5), elle se rapproche d'elle-même quand l'enfant peut toucher (`repos`, le
 // calcul est dans serrer.ts), et suit Plume qui traverse un lieu trop large pour l'écran (`suivre`).
 import { Box3, Raycaster, Vector3, type Mesh, type Object3D } from 'three'
