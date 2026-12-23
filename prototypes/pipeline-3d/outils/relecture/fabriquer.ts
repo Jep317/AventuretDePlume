@@ -217,7 +217,7 @@ function ecritures(x: unknown, l: [string, string][] = [], nom = ''): [string, s
 }
 const MODULES: Record<string, string> = {
   passages: 'Le passage', poteau: 'Au poteau et à la longue-vue', 'objets-trouves': 'Les objets trouvés', 'carte-postale': 'La carte postale', pelotes: 'Les pelotes', 'bateau-papier': 'Le bateau en papier', bateau: 'Au ponton',
-  'mot-doux': 'Les mots doux', ardoise: 'L’ardoise de Rosalie', gouter: 'Le goûter', theatre: 'Le théâtre', jardin: 'Le jardin des mots', reves: 'Les rêves de Lucien', facades: 'Les façades', souhaits: 'Les souhaits',
+  'mot-doux': 'Les mots doux', ardoise: 'L’ardoise de Suzette', gouter: 'Le goûter', theatre: 'Le théâtre', jardin: 'Le jardin des mots', reves: 'Les rêves de Lucien', facades: 'Les façades', souhaits: 'Les souhaits',
   etoiles: 'Les étoiles', panneaux: 'Les pancartes', 'chemins-dits': 'Les chemins', drole: 'Répliques drôles et présentations', attente: 'Pendant l’attente', 'fin-journee': 'La fin de journée', annexes: 'L’album de timbres',
 }
 for (const c of CASES) {
@@ -322,10 +322,10 @@ const imageDe = new Map<string, [string, number, number]>()
 const image = (f: string, c: string) => { let i = imageDe.get(f); if (!i) imageDe.set(f, i = paquets.poser(`images/${c}.webp`, path.join(RELEVES, 'images', f))); return i }
 const existe = (f?: string) => !!f && existsSync(path.join(RELEVES, 'images', f))
 
-// L'image de chaque réplique : prise dans la case, sinon ailleurs.
-for (const [c, l] of blocs) for (const b of l) for (const x of b.l) {
+// L'image de chaque réplique : prise dans la case, sinon ailleurs ; avec Plume, ou la mascotte dont c'est le passage.
+for (const [c, l] of blocs) for (const qui of [CASES.find((x) => x.id === c)!.heros ?? 'plume']) for (const b of l) for (const x of b.l) {
   const memes = releves.filter((r) => existe(r.images[0]) && (x.k === 'v' ? r.genre === 'dit' && (parTexte.get(plat(r.texte)) ?? []).includes(x.id) : x.k === 'd' ? r.genre === 'ecrit' && docs[x.id].l.some(([, t]: [string, string]) => plat(t) === plat(r.texte)) : x.k === 'b' ? r.genre === 'choix' && x.t.every((t: string) => r.texte.split(' | ').some((y) => plat(y) === plat(t))) : false))
-  const r = memes.find((y) => y.case === c && y.heros === 'plume') ?? memes.find((y) => y.case === c) ?? memes[0]
+  const r = memes.find((y) => y.case === c && y.heros === qui) ?? memes.find((y) => y.case === c) ?? memes.find((y) => y.heros === qui) ?? memes[0]
   if (r) x.i = image(r.images[0], c)
   // La même réplique vue avec une autre mascotte.
   for (const h of HEROS) { const y = memes.find((z) => z.heros === h && z.case === c); if (y && y !== r) (x.ih ??= {})[h] = image(y.images[0], `${c}-${h}`) }
@@ -389,9 +389,9 @@ for (const c of CASES) {
   if (ici.length) cameras.set(c.id, ici)
 }
 const sansImage = CASES.filter((c) => !cameras.get(c.id)!.length)
-for (const c of sansImage) if (!c.vu) {           // un tableau que les robots ne montrent pas à part : l'image d'une de ses répliques
-  const i = blocs.get(c.id)!.flatMap((b) => b.l).find((x) => x.i)?.i
-  if (i) cameras.set(c.id, [{ i, f: [...imageDe].find(([, x]) => x === i)![0] }])
+for (const c of sansImage) {           // un tableau que les robots ne montrent pas à part : les images de ses propres répliques
+  const l = [...new Set(blocs.get(c.id)!.flatMap((b) => b.l).filter((x) => x.i).map((x) => x.i as [string, number, number]))].slice(0, 8)
+  cameras.set(c.id, l.map((i) => ({ i, f: [...imageDe].find(([, x]) => x === i)![0] })))
 }
 /** L'image du chemin : une réplique dite sur place plutôt qu'un papier lu de près, et pas la toute première (la caméra arrive). */
 const affiche = new Map(CASES.map((c) => {

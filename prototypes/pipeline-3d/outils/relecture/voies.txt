@@ -24,6 +24,8 @@ pontPG|jouer-pont.cjs --voie PG --taille 915x412
 pontTR|jouer-pont.cjs --voie TR --taille 915x412
 pontTRA|jouer-pont.cjs --voie TRA --taille 915x412
 train|jouer-train.cjs --taille 915x412
+soir|jouer-tournee.cjs --soir --pixel7
+matin|jouer-matin.cjs --image --taille 915x412
 lettres|jouer-tournee-lettres.cjs --pixel7
 droles|jouer-droles.cjs
 motdoux|jouer-mot-doux.cjs --lien --pixel7

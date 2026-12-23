@@ -548,16 +548,19 @@ export const MOMENTS_PONT: Moment[] = [
       // Lot RM (Jérémie, 21/12 21 h 56) : sans Mamie, Plume et sa mascotte n'osent pas entrer. À relire en jeu (RM).
       { t: 'dit', qui: 'plume', texte: 'Il fait trop noir… Je n’ose pas y aller toute seule.', emotion: { nom: 'peur', force: 2 }, cle: 'RD1' },
       { t: 'temps', montre: 'une inscription gravée à côté d’une vieille cloche' },
+      // La mascotte dit de lire, jamais le nombre (Jérémie, 23/12 : « pas d'indication pour dire de lire la consigne »).
+      { t: 'dit', qui: 'plume', texte: 'Oh, une cloche ! Il y a un mot écrit sur la pierre. Lis-le, il dit quoi faire !', emotion: { nom: 'surprise', force: 1 } },
       { t: 'defi', defi: 'inscription-de-la-cloche' },
       {
         t: 'geste',
-        geste: 'maintenir',
+        geste: 'toucher',
         sur: 'cloche-des-grottes',
         defi: 'inscription-de-la-cloche',
         issues: [
           { id: 'trois', montre: 'un écho, puis des petits pas ; Mamie Bérénice apparaît', effets: [{ accompagne: 'mamie-berenice' }, { evenement: 'mamie.venue' }] },
-          { id: 'trop', montre: 'Mamie arrive quand même, en riant', dit: { qui: 'mamie-berenice', texte: 'Trois, pas quatre !', emotion: { nom: 'malice', force: 2, nuance: 'en riant' } }, effets: [{ accompagne: 'mamie-berenice' }, { evenement: 'mamie.venue' }] },
-          { id: 'trop-peu', aide: true, montre: 'seul l’écho répond' },
+          // Elle ne vient qu'au bon compte (Jérémie, 23/12) : sinon on réussit en sonnant au hasard, sans lire.
+          { id: 'trop', aide: true, montre: 'Mamie rit de loin, dans le noir', dit: { qui: 'mamie-berenice', texte: 'Hi hi, quel vacarme ! Relis bien la pierre, puis recommence depuis le début !', emotion: { nom: 'malice', force: 2, nuance: 'en riant, de loin' } } },
+          { id: 'trop-peu', aide: true, montre: 'seul l’écho répond', dit: { qui: 'plume', texte: 'Hmm, seul l’écho répond. On relit la pierre ?', emotion: { nom: 'surprise', force: 1 } } },
         ],
       },
       { t: 'temps', montre: 'à l’entrée, un rouleau de corde pend à un crochet : c’est la corde-guide, à dérouler en avançant' },
@@ -896,6 +899,12 @@ export const DEFIS_PONT: Defi[] = [
     },
   },
 ]
+
+/** À la cloche des grottes (23/12) : le geste expliqué, puis la relance. Jamais le nombre de coups. À relire en jeu. */
+export const PAROLES_CLOCHE = {
+  geste: { qui: 'plume', texte: 'Touche la corde pour tirer !', emotion: { nom: 'joie', force: 1 } },
+  relance: { qui: 'plume', texte: 'Lis bien la pierre, puis tire sur la corde !', emotion: { nom: 'tendresse', force: 1 } },
+} as const
 
 /** Avancer à l'écho dans la galerie (22/12) : ce qui se dit pendant le déplacement. PROPOSÉ, à relire en jeu. */
 export const PAROLES_ECHO = {

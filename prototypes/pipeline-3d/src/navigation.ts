@@ -68,6 +68,8 @@ export interface DeclLieu {
   fov?: number
   /** Dehors : jusqu'où l'on voit avant la brume (m), 80 si rien n'est dit (plus loin, pour des montagnes). */
   brume?: number
+  /** Dehors : d'où vient le soleil (repère du lieu), si le lieu est tourné par rapport à celui dont on voit le décor autour. */
+  soleil?: [number, number, number]
   /** Le fichier de décor du lieu (scene/<decor>.decor.json) : ses sorties rejoignent les touchables (`rejoindre`). */
   decor?: string
   /** Sur un écran debout (téléphone), si le plan large ne montre pas tout ce qui se touche : un autre plan. */
@@ -585,16 +587,22 @@ export class Navigation {
   /** La chose dont un bouton écrit parle s'éclaire, franchement, tant qu'on survole le bouton (« Ondine conduit ») ; null : plus rien. */
   eclairer(vers: string | null): void { this.eclairee = vers }
 
+  /** Montrer d'un coup TOUT ce qui se touche, de la même façon, pendant `s` secondes : on voit ce qui sert, sans que rien ne
+   *  dise par quoi commencer (Jérémie, 23/12, le radeau : « on indique tout d'un coup »). */
+  toutEclairer(s: number): void { this.tout = performance.now() + s * 1000 }
+  private tout = 0
+
   /** Ce qui est survolé s'éclaire, légèrement et sans pulser (d'un chemin au sol, c'est le rond qui grossit) ; les ronds des chemins, eux, battent (`t` : l'horloge ;
    *  `camera` : celle de la page, sans elle pas de ronds). */
   image(t = 0, camera?: Camera): void {
     this.reperes.survole = this.survolee?.t.vers ?? null
     if (camera) this.reperes.image(t, camera as PerspectiveCamera, auDoigt())
+    const tout = performance.now() < this.tout ? 0.2 + 0.12 * Math.sin(performance.now() / 160) : 0
     for (const c of this.cibles) {
       const on = c === this.survolee
       // Un chemin a son rond : le sol ne s'éclaire pas en plus (Jérémie, 23/12 : « Bizarre les doubles cercles »).
       for (const l of c.lueurs) l.visible = on && !(estChemin(c.t) && l.geometry instanceof CylinderGeometry)
-      const k = c.t.vers === this.eclairee ? 0.22 : on ? 0.16 : 0
+      const k = Math.max(c.t.vers === this.eclairee ? 0.22 : on ? 0.16 : 0, tout)
       for (const m of c.mats) m.emissive.setRGB(k, k * 0.8, k * 0.2)
     }
   }

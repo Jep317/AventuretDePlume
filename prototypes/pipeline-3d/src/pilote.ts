@@ -85,8 +85,9 @@ let boite: HTMLDivElement | null = null
 /** Une petite légende posée en bas de l'image, entre les boutons, pendant un geste (les étapes d'Ondine…) ; null : l'enlever.
  *  En haut, c'est la place de la bulle (bulle.css).
  *  `aLire` : c'est un écrit que l'enfant doit lire pendant le geste (le nœud d'Ondine, lot CR3) : en grand (28 points au
- *  moins sur un téléphone couché, règle du carnet), en haut et au milieu : personne ne parle pendant un geste. */
-export function legende(texte: string | null, aLire = false): void {
+ *  moins sur un téléphone couché, règle du carnet), en haut et au milieu : personne ne parle pendant un geste.
+ *  `phrase` : celle qui se fait en ce moment (0, la première), en couleur, pour relire en regardant. */
+export function legende(texte: string | null, aLire = false, phrase = -1): void {
   if (!boite) {
     boite = document.createElement('div')
     Object.assign(boite.style, { position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 'max(16px, env(safe-area-inset-bottom))', zIndex: '6', width: 'max-content', maxWidth: 'min(620px, calc(100% - 380px))', pointerEvents: 'none',
@@ -94,10 +95,28 @@ export function legende(texte: string | null, aLire = false): void {
     document.body.append(boite)
   }
   boite.hidden = !texte
-  boite.textContent = texte ?? ''
+  boite.replaceChildren(...(texte ?? '').split(/(?<=[.!?] )/).map((t, i) => {
+    const s = document.createElement('span')
+    s.textContent = t
+    if (i === phrase) s.style.color = '#B5483A'
+    return s
+  }))
   Object.assign(boite.style, aLire
     ? { font: '600 clamp(20px, 6.8vh, 34px)/1.2 Andika, system-ui, sans-serif', maxWidth: 'min(880px, calc(100% - 24px))', top: 'max(8px, env(safe-area-inset-top))', bottom: 'auto', textWrap: 'balance' }
     : { font: '600 clamp(14px, 2.4vmin, 18px) Andika, system-ui, sans-serif', maxWidth: 'min(620px, calc(100% - 380px))', top: 'auto', bottom: 'max(16px, env(safe-area-inset-bottom))', textWrap: 'wrap' })
+}
+let aide: HTMLDivElement | null = null
+/** Une aide courte pour le GESTE, en bas de l'image, sous un écrit à lire (« Touche la corde. ») ; null : l'enlever. */
+export function aideDuGeste(texte: string | null): void {
+  if (!aide) {
+    aide = document.createElement('div')
+    aide.id = 'aide-geste'
+    Object.assign(aide.style, { position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 'max(12px, env(safe-area-inset-bottom))', zIndex: '6', width: 'max-content', maxWidth: 'calc(100% - 200px)', pointerEvents: 'none',
+      padding: '5px 16px', borderRadius: '999px', background: 'rgba(58,42,26,.88)', color: '#fffaf0', font: '600 clamp(20px, 6.8vh, 30px)/1.2 Andika, system-ui, sans-serif', textAlign: 'center' })
+    document.body.append(aide)
+  }
+  aide.hidden = !texte
+  aide.textContent = texte ?? ''
 }
 /** Où est un point du monde à l'écran (pixels de la page), pour le robot. */
 export function aLEcran(p: Vector3, camera: Camera, canvas: HTMLElement): [number, number] {

@@ -1,10 +1,10 @@
 // Le robot des déplacements (lot N) : il ouvre la page construite (dist-tournee/tournee.html) dans un vrai navigateur
 // et se promène EN TOUCHANT L'ÉCRAN là où la porte, le bras du poteau, le chemin ou le bateau sont dessinés (aucun
 // appel direct au moteur). Il vérifie à chaque pas : ce qui se touche est ce que le moteur ouvre (monde.ts), un rond doré sur
-// chaque chemin et rien d'autre, le survol de la souris éclaire, Plume arrive dans le bon lieu, aucune erreur. Puis « le choix du soir » : les deux options dans
-// l'image, « se promener » touché, arrivée sur la place. Dans chaque lieu qui a des farces (lot F0), il les touche toutes
+// chaque chemin et rien d'autre, le survol de la souris éclaire, Plume arrive dans le bon lieu, aucune erreur. Puis le soir : l'heure de dormir,
+// l'auberge trouvée sur la place, Rosalie qui accueille, le matin. Dans chaque lieu qui a des farces (lot F0), il les touche toutes
 // (outils/farces-robot.cjs). Captures dans le dossier donné.
-// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-tournee.cjs [--captures dossier] [--taille 1280x720 | --pixel7 (couché)] [--vite 4]
+// Usage : [CHROMIUM=/opt/pw-browsers/chromium] node outils/jouer-tournee.cjs [--captures dossier] [--taille 1280x720 | --pixel7 (couché)] [--vite 4] [--soir]
 const { chromium, devices } = require('playwright')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -16,7 +16,8 @@ const dossier = val('--captures', '/tmp/tournee-captures')
 const mobile = args.includes('--pixel7')
 const [w, h] = val('--taille', '1280x720').split('x').map(Number)
 fs.mkdirSync(dossier, { recursive: true })
-const TOUR = [
+// `--soir` : seulement la fin du prologue (la casquette, l'auberge).
+const TOUR = args.includes('--soir') ? [] : [
   'village.place', 'port.quai', 'port.bout-du-quai', 'port.quai', 'port.ponton', 'port.quai', 'village.place',
   'village.rue-de-mirabou', 'village.place', 'village.boulangerie', 'village.place', 'dormir', 'village.poste',
 ]
@@ -158,12 +159,12 @@ const TOUR = [
     }
   }
 
-  // Le choix du soir : à la poste, les deux options dans l'image.
+  // La fin du prologue : la casquette, puis l'auberge.
   await p.goto(url + '&choix')
   await p.reload()
   await pret()
   e = await etat()
-  // Barnabé demande d'ouvrir le tiroir (la casquette) : on le touche, puis viennent ses mots et le choix.
+  // Barnabé demande d'ouvrir le tiroir (la casquette) : on le touche, puis viennent ses mots.
   if (e.enCours !== 'fin-du-prologue' || !e.ouverts.includes('jouer:fin-du-prologue')) throw new Error(`tiroir de la casquette : ${JSON.stringify(e)}`)
   await capture('tiroir-de-la-casquette')
   // La casquette passe de main en main sans jamais entrer dans une tête (Jérémie, 22/12), jusqu'à ce que Barnabé la pose.
@@ -175,16 +176,32 @@ const TOUR = [
   if (!tete.vues || tete.cm > 1) throw new Error(`casquette : elle entre de ${tete.cm} cm dans ${tete.qui} (${tete.vues} images vues)`)
   bilan.push(`casquette : jamais dans une tête (au pire ${tete.cm} cm, ${tete.vues} images)`)
   bilan.push(`casquette : tiroir touché, ${e.journal.filter((l) => l.startsWith('Barnabé')).length} répliques de Barnabé`)
-  if (e.enCours !== 'fin-du-prologue' || !e.ouverts.includes('option:dormir') || !e.ouverts.includes('option:se-promener')) throw new Error(`choix du soir : ${JSON.stringify(e)}`)
-  await capture('choix-du-soir')
-  if (!(e.boutons ?? []).includes('dormir') || !e.boutons.includes('se-promener')) throw new Error(`choix du soir : les boutons écrits manquent (${e.boutons})`)
-  bilan.push(`choix du soir : ${e.ouverts.join(', ')}`)
-  // Par le bouton écrit (le prologue, lui, touche la porte dans l'image).
-  await p.click('#choix-ecrit button[data-choix="se-promener"]')
+  // Plus de choix (Jérémie, 23/12) : il est l'heure de dormir. On sort par la porte ; sur la place, seule l'auberge s'ouvre.
+  if (e.ouverts.join() !== 'village.place' || (e.boutons ?? []).length) throw new Error(`le soir, à la poste : ${JSON.stringify(e)}`)
+  await capture('heure-de-dormir')
+  await toucher('village.place')
   await pret()
+  e = await etat()
+  if (e.lieu !== 'village.place' || e.moment !== 'soir' || e.ouverts.join() !== 'jouer:a-l-auberge') throw new Error(`le soir, sur la place : ${JSON.stringify(e)}`)
+  await capture('soir-sur-la-place')
+  // Un autre chemin : Plume dit qu'il est tard, et l'on reste là.
+  for (const vers of ['port.quai', 'village.rue-de-mirabou']) {
+    await p.waitForFunction(() => window.tournee.etat().pret && !window.tournee.parle(), null, { timeout: 30000 })
+    const x = await p.evaluate((v) => window.tournee.ouFerme(v), vers)
+    const avant = (await etat()).journal.filter((l) => l.includes('Il est tard')).length
+    await p.mouse.click(x.x, x.y)
+    await p.waitForTimeout(500)
+    e = await etat()
+    if (e.lieu !== 'village.place' || e.journal.filter((l) => l.includes('Il est tard')).length <= avant) throw new Error(`le soir, toucher ${vers} : ${e.journal.slice(-3)}`)
+  }
+  await toucher('jouer:a-l-auberge')
+  await p.waitForFunction(() => window.tournee.etat().journal.some((l) => l.includes(' : Bonsoir !')), null, { timeout: 60000 })
+  await capture('suzette-accueille')
+  await p.waitForFunction(() => window.tournee.etat().jour === 2 && window.tournee.etat().pret, null, { timeout: 60000 })
   e = await verifier('village.place')
-  await capture('apres-le-choix')
-  bilan.push(`se promener : ${e.lieu} ; le moteur dit le prologue ${e.journal.some((l) => l.includes('choix : se-promener')) ? 'fini' : '??'}`)
+  if (e.moment !== 'matin') throw new Error(`après l'auberge : ${e.moment}`)
+  await capture('le-lendemain')
+  bilan.push('le soir : la porte, la place (seule l\'auberge s\'ouvre, les autres chemins attendent demain), Suzette accueille, puis le matin')
   if (fautes.length) throw new Error('erreurs dans la page : ' + fautes.join(' | '))
   console.log(bilan.join('\n'))
   console.log(`OK, ${n} captures dans ${dossier}`)

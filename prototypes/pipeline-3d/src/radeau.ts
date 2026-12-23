@@ -42,6 +42,8 @@ export class Radeau {
     this.qChantier = chantier.tour.clone()
     for (const t of troncs) this.tas.set(t, { p: t.position.clone(), q: t.tour.clone(), parent: t.racine.parent as Group })
     for (const a of Object.values(attaches)) { this.groupe.add(a.racine); a.position.set(0, RAIL_H, 0); a.tour.identity() }
+    // Pas d'attaches tant que rien n'est attaché : elles flottaient au-dessus du chantier vide, et disaient la suite (23/12).
+    for (const a of Object.values(attaches)) a.racine.visible = false
     // Le départ sur l'eau : 1,1 m plus loin que le milieu du chantier (vers l'eau, +x du chantier).
     const devant = new Vector3(1, 0, 0).applyQuaternion(this.qChantier)
     this.depart = chantier.position.clone().addScaledVector(devant, 1.25)
