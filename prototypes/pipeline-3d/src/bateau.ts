@@ -484,7 +484,7 @@ async function laMerMonte(): Promise<void> {
   await attendre(1.0)
 }
 /** Où Plume attend : à droite de la pancarte, qui reste visible de près comme de loin. */
-const DEVANT: [number, number] = [0.95, -0.2]
+const DEVANT: [number, number] = [1.2, -0.2]
 /** Où Plume s'assoit : au bord des planches, entre le panneau et la corde enroulée. */
 const ASSISE: [number, number] = [-0.1, 0.42]
 
