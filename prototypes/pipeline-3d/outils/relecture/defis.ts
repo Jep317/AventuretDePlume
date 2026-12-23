@@ -42,7 +42,7 @@ const HISTOIRE: Groupe[] = [
     E('tableau=grottes-jeu&seulement&sans-annexes', 'La cloche des grottes', 'Lire l’inscription et sonner le bon nombre de fois.', 'grottes'),
     E('tableau=grottes-jeu&seulement&echo&sans-annexes', 'L’écho dans le noir', 'Suivre la clochette de Mamie Bérénice.', 'galerie'),
     E('tableau=grottes-jeu&seulement&carrefour&sans-annexes', 'Les plaques du carrefour', 'Lire les deux plaques et choisir la sortie.', 'galerie'),
-    E('tableau=bateau&seulement&sans-annexes', 'L’horloge des marées', 'Lire l’heure du départ, régler l’horloge et larguer l’amarre.', 'bateau'),
+    E('tableau=bateau&seulement&sans-annexes', 'La pancarte « Prochain départ »', 'Lire l’heure de la marée haute, puis régler l’heure du départ.', 'bateau'),
     D('passe', 'Toucher Augustin ou Firmin et leur montrer le vieux plan pour les réconcilier.', 'reconciliation'),
     D('deux-mots', 'Toucher Augustin ou Firmin, le lendemain de la tempête, et lire leurs deux mots.', 'reconciliation'),
     E('tableau=pont&seulement&firmin&sans-annexes', 'Le dos de Firmin', 'Traverser la rivière sur le dos du castor.', 'passe'),
