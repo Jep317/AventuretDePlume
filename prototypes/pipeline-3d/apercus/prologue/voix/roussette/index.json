@@ -5839,5 +5839,19 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "ed201d71": {
+  "qui": "roussette",
+  "texte": "Choisis à qui tu veux le donner !",
+  "fichier": "ed201d71.mp3",
+  "sim": 1.0,
+  "entendu": "Choisis à qui tu veux le donner.",
+  "duree": 2.14,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

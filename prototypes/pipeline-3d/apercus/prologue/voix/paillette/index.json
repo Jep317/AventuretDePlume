@@ -5727,5 +5727,19 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "e8fbd4b7": {
+  "qui": "paillette",
+  "texte": "Choisis à qui tu veux le donner !",
+  "fichier": "e8fbd4b7.mp3",
+  "sim": 1.0,
+  "entendu": "Choisis à qui tu veux le donner.",
+  "duree": 1.9,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }
