@@ -2993,6 +2993,8 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Du silence ou du bruit à la fin* (jeux annexes et Paillette, 23/12) : jusqu’à 2 s que Whisper n’écrit pas, donc que
   `couper-bouts.py` ne voit pas, et qui retardent la réplique d’après. `couper-apres.py <dossier> <clé…>` coupe au premier
   silence après le dernier mot entendu. Un mot mal dit se corrige mieux par `dit` (« Li les », une virgule avant le mot).
+- **Phrase trop plate** : monter `exag` ne suffit pas. Donner pour modèle d'intonation les phrases les plus chantantes déjà dites par le personnage
+  (son timbre restant celui de sa référence), puis élargir un peu la mélodie (× 1,4, Praat). Scripts : `aventure/voix/mascottes/vif/` du dossier partagé.
 - *Une voix plate* (Firmin, 22/12) : la cause est la référence, pas le réglage. Chatterbox recopie la mélodie de
   l'extrait ; monter `exaggeration` sur un extrait plat ne change presque rien. `references-vives.py` fabrique un extrait
   vivant (phrases exclamatives, mélodie élargie) : l'écart de mélodie passe de 2 à 4 ou 5 demi-tons.
@@ -3008,6 +3010,11 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
   puis trois phrases très expressives dites par Chatterbox, et c'est ce son qui sert de référence.
 - *Une fin inventée* (« Je suis tout mouillé ! Mofa ! ») est refaite d'elle-même : le dernier mot entendu est comparé.
   `dit` dans la liste donne une écriture mieux prononcée (« Grrr… »). Deux fabrications à la fois au plus (15 Go).
+- *Plus vite* : `OUVRIERS=4 FILS=1` fait quatre répliques à la fois avec un seul modèle chargé (12 Go, 20 à 30 s chacune) ;
+  les sons sortent dans `<dossier>-0` à `-3`, à réunir. Un raté sur six chez Caramel, presque aucun chez Pistache : une
+  seconde passe avec `ESSAIS=6` en récupère presque tous.
+- *Après chaque lot qui ajoute des répliques* : `npx tsx outils/voix/couverture.ts <mascotte>` dit ce qui manque à chacune
+  (la phrase manquante garde la voix de Plume transformée) ; `--copier` reprend ce qu'une autre mascotte a déjà.
 - *Ajouter des répliques* : `npx tsx prototypes/pipeline-3d/outils/voix/repliques.ts /tmp/l.json` (racine), réunir avec
   `lignes.json`, relancer `fabriquer.py` ; un personnage neuf demande sa référence (`references.py`) et une ligne de
   `reglages.json`. Une réplique écrite autrement que dans les fiches (texte calculé) garde la synthèse.

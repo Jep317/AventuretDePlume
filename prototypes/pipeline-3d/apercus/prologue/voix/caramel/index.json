@@ -1,19 +1,4 @@
 {
- "15688901": {
-  "qui": "caramel",
-  "texte": "Je suis tout mouillé !",
-  "fichier": "15688901.mp3",
-  "sim": 0.5,
-  "entendu": "Ah ! Je suis tombé !",
-  "duree": 3.76,
-  "exag": 0.93,
-  "cfg": 0.3,
-  "emotion": {
-   "nom": "joie",
-   "force": 2,
-   "nuance": "elle rit"
-  }
- },
  "d284116c": {
   "qui": "caramel",
   "texte": "Hop hop ! On y va ? Je vois un phare… et des petites maisons !",
@@ -871,7 +856,7 @@
   "fichier": "de97d219.mp3",
   "sim": 0.91,
   "entendu": "La laine de Giselle est toujours là, on prépare sa commande.",
-  "duree": 7.2,
+  "duree": 5.35,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -1962,7 +1947,7 @@
   "fichier": "cda58f2a.mp3",
   "sim": 1.0,
   "entendu": "Regarde Lola, une passe sur le côté du barrage.",
-  "duree": 4.56,
+  "duree": 3.3,
   "exag": 0.93,
   "cfg": 0.3,
   "emotion": {
@@ -2387,7 +2372,7 @@
   "fichier": "651400a4.mp3",
   "sim": 0.89,
   "entendu": "Ah, je dis l'adresse, puis je touche le même mot sur le poteau.",
-  "duree": 4.55,
+  "duree": 3.8,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -2588,8 +2573,8 @@
   "texte": "Une lettre sur le rebord de la fenêtre !",
   "fichier": "c1cb1512.mp3",
   "sim": 1.0,
-  "entendu": "Une lettre sur le rebord de la fenêtre !",
-  "duree": 3.96,
+  "entendu": "Une lettre sur le rebord de la fenêtre.",
+  "duree": 2.5,
   "exag": 0.81,
   "cfg": 0.3,
   "emotion": {
@@ -2732,7 +2717,7 @@
   "fichier": "933cd4bf.mp3",
   "sim": 1.0,
   "entendu": "Je lis votre mot et je le porte à Rosalie.",
-  "duree": 3.55,
+  "duree": 2.9,
   "exag": 0.74,
   "cfg": 0.3,
   "emotion": {
@@ -3948,6 +3933,1057 @@
   "emotion": {
    "nom": "inquietude",
    "force": 2
+  }
+ },
+ "aeb89a25": {
+  "qui": "caramel",
+  "texte": "Je pose chaque portrait sur un lieu. Puis je pars aider, moi aussi.",
+  "fichier": "aeb89a25.mp3",
+  "sim": 1.0,
+  "entendu": "Je pose chaque portrait sur un lieu, puis je pars aider moi aussi.",
+  "duree": 4.42,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "66e42199": {
+  "qui": "caramel",
+  "texte": "Je vais voir le baromètre du professeur, sous l’abri.",
+  "fichier": "66e42199.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais voir le baromètre du professeur sous l'abri.",
+  "duree": 3.24,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "caec590e": {
+  "qui": "caramel",
+  "texte": "Je ramasse un bout de papier, et je cherche son autre moitié.",
+  "fichier": "caec590e.mp3",
+  "sim": 1.0,
+  "entendu": "Je ramasse un bout de papier et je cherche son autre moitié.",
+  "duree": 3.77,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "81219e74": {
+  "qui": "caramel",
+  "texte": "Il y a une longue-vue, et un poteau plein de chemins…",
+  "fichier": "81219e74.mp3",
+  "sim": 0.92,
+  "entendu": "Il y a une longue jupe et un poteau plein de chemins.",
+  "duree": 2.74,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "95bcc146": {
+  "qui": "caramel",
+  "texte": "Ce n’est pas le bon moment. Je relis le petit mot.",
+  "fichier": "95bcc146.mp3",
+  "sim": 1.0,
+  "entendu": "Ce n'est pas le bon moment. Je relis le petit mot.",
+  "duree": 3.4,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "510d3a4b": {
+  "qui": "caramel",
+  "texte": "Ohé, le bateau ! Bienvenue à Mirabou !",
+  "fichier": "510d3a4b.mp3",
+  "sim": 0.77,
+  "entendu": "Oh ! Oh ! Le bateau ! Bienvenue à Mirabou !",
+  "duree": 4.75,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "48508404": {
+  "qui": "caramel",
+  "texte": "Le banc, à côté de l’abri : je pourrais m’y reposer jusqu’au soir.",
+  "fichier": "48508404.mp3",
+  "sim": 0.93,
+  "entendu": "Le bon à côté de l'abri, je pourrais m'y reposer jusqu'au soir.",
+  "duree": 4.52,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "110bfb0b": {
+  "qui": "caramel",
+  "texte": "Et Ondine ? Son bateau passe peut-être par la mer…",
+  "fichier": "110bfb0b.mp3",
+  "sim": 0.86,
+  "entendu": "Et on dit, son bateau passe peut-être par la mer.",
+  "duree": 3.84,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e0ecd130": {
+  "qui": "caramel",
+  "texte": "Je redescends vers le pont ?",
+  "fichier": "e0ecd130.mp3",
+  "sim": 0.8,
+  "entendu": "Je redescends vers le pot",
+  "duree": 1.56,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b8ec4f74": {
+  "qui": "caramel",
+  "texte": "Un petit mot dit parfois quand venir. Si ce n’est pas l’heure, je peux attendre.",
+  "fichier": "b8ec4f74.mp3",
+  "sim": 0.91,
+  "entendu": "Un petit mot dit parfois qu'en venir, si ce n'est pas l'heure, je peux attendre.",
+  "duree": 4.3,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d1397a06": {
+  "qui": "caramel",
+  "texte": "Les voilà ! Et elles ne sont même pas cassées.",
+  "fichier": "d1397a06.mp3",
+  "sim": 0.82,
+  "entendu": "Mais voilà, elles ne sont même pas cassées.",
+  "duree": 3.4,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "328ae0ad": {
+  "qui": "caramel",
+  "texte": "Elle vole vite ! Elle peut porter mon mot au village.",
+  "fichier": "328ae0ad.mp3",
+  "sim": 1.0,
+  "entendu": "Elle vole vite. Elle peut porter mon mot au village.",
+  "duree": 3.24,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d1c80469": {
+  "qui": "caramel",
+  "texte": "Je rentre au village ? Ou je vais voir Ondine, au port ?",
+  "fichier": "d1c80469.mp3",
+  "sim": 0.87,
+  "entendu": "Je rentre au village où je vais voir on dîne au port.",
+  "duree": 4.24,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "6d63dfd4": {
+  "qui": "caramel",
+  "texte": "Mamie Bérénice m’attend devant l’ouverture.",
+  "fichier": "6d63dfd4.mp3",
+  "sim": 0.8,
+  "entendu": "Oh ! Manny Bérénice m'attend devant l'ouverture !",
+  "duree": 4.63,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "e7aac908": {
+  "qui": "caramel",
+  "texte": "Ce sentier monte vers la halte du petit train !",
+  "fichier": "e7aac908.mp3",
+  "sim": 0.89,
+  "entendu": "ce sentier monte vers la have du petit train",
+  "duree": 3.05,
+  "exag": 0.81,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "358d5e7e": {
+  "qui": "caramel",
+  "texte": "Un cadeau pour moi ? Oh, merci, merci !",
+  "fichier": "358d5e7e.mp3",
+  "sim": 1.0,
+  "entendu": "Un cadeau pour moi ? Oh, merci, merci !",
+  "duree": 3.0,
+  "exag": 1,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "0dc0fdba": {
+  "qui": "caramel",
+  "texte": "Voilà le soir ! Je relis mon petit mot : où faut-il aller ?",
+  "fichier": "0dc0fdba.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà le soir. Je relis mon petit mot. Où faut-il aller ?",
+  "duree": 4.2,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "bf0e1892": {
+  "qui": "caramel",
+  "texte": "Je porte d’abord toutes mes lettres. Après, je pourrai attendre le soir.",
+  "fichier": "bf0e1892.mp3",
+  "sim": 0.92,
+  "entendu": "Je porte d'abord toutes mes lettres, après je pourrais attendre le soir.",
+  "duree": 4.72,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "2840b256": {
+  "qui": "mamie-berenice",
+  "texte": "Voilà le jour ! Moi, je retourne dans mon noir. À bientôt, Caramel !",
+  "fichier": "2840b256.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà le jour. Moi, je retourne dans mon noir. À bientôt, Caramel.",
+  "duree": 3.94,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "8d05eb59": {
+  "qui": "caramel",
+  "texte": "Le vent se lève… L’aiguille du baromètre a bougé !",
+  "fichier": "8d05eb59.mp3",
+  "sim": 0.86,
+  "entendu": "Ah, le vent se lève. L'aiguille du baronmètre a bougé.",
+  "duree": 4.35,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  }
+ },
+ "b5abe21a": {
+  "qui": "caramel",
+  "texte": "Je rentre dans les grottes ?",
+  "fichier": "b5abe21a.mp3",
+  "sim": 1.0,
+  "entendu": "Je rentre dans les grottes",
+  "duree": 1.9,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "69b01aa2": {
+  "qui": "lucien",
+  "texte": "Bonsoir, Caramel ! Tu vois, le soir, je ne dors plus du tout.",
+  "fichier": "69b01aa2.mp3",
+  "sim": 1.0,
+  "entendu": "Bonsoir, Caramel, tu vois, le soir je ne dors plus du tout.",
+  "duree": 5.98,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "0c648033": {
+  "qui": "caramel",
+  "texte": "C’est le matin ! Je relis mon petit mot, puis j’irai voir Barnabé à la poste.",
+  "fichier": "0c648033.mp3",
+  "sim": 0.78,
+  "entendu": "C'est le matin, je relis mon petit mot, puis j'ai le vent par navet à la poste.",
+  "duree": 4.85,
+  "exag": 0.81,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "766fa6d7": {
+  "qui": "caramel",
+  "texte": "Je les ai vues voler ! Margot les a suivies !",
+  "fichier": "766fa6d7.mp3",
+  "sim": 0.78,
+  "entendu": "Je les ai vu voler. Margot les a suivi.",
+  "duree": 3.19,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "48322d4c": {
+  "qui": "caramel",
+  "texte": "Dis, Barnabé, c’est toi qui m’as écrit ?",
+  "fichier": "48322d4c.mp3",
+  "sim": 0.89,
+  "entendu": "Dis Barnabé, c'est toi qui m'a écrit.",
+  "duree": 2.95,
+  "exag": 0.79,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 2
+  }
+ },
+ "dd68f97d": {
+  "qui": "caramel",
+  "texte": "Firmin nage là, tout près. Il veut bien me porter !",
+  "fichier": "dd68f97d.mp3",
+  "sim": 0.8,
+  "entendu": "et ménage là tout près, il veut bien me porter.",
+  "duree": 3.95,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "8b8c8193": {
+  "qui": "caramel",
+  "texte": "Presque ! Tu peux essayer encore.",
+  "fichier": "8b8c8193.mp3",
+  "sim": 1.0,
+  "entendu": "Presque ! Tu peux essayer encore !",
+  "duree": 2.62,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "757d41f4": {
+  "qui": "mamie-berenice",
+  "texte": "Ding, ding ! Je suis par ici, Caramel !",
+  "fichier": "757d41f4.mp3",
+  "sim": 1.0,
+  "entendu": "Ding ding, je suis par ici Caramel.",
+  "duree": 2.38,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "2fd70e8a": {
+  "qui": "caramel",
+  "texte": "Je pars vers le barrage des castors ?",
+  "fichier": "2fd70e8a.mp3",
+  "sim": 0.86,
+  "entendu": "Je pars vers le barrage des gastorches !",
+  "duree": 2.06,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e14f14bb": {
+  "qui": "caramel",
+  "texte": "L’hirondelle est dans son nid, sur le toit de l’abri.",
+  "fichier": "e14f14bb.mp3",
+  "sim": 0.77,
+  "entendu": "L'iron d'âle est dans son lit sur le toit de l'abri.",
+  "duree": 2.65,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "d9b6d498": {
+  "qui": "caramel",
+  "texte": "Encore un tout petit instant…",
+  "fichier": "d9b6d498.mp3",
+  "sim": 1.0,
+  "entendu": "encore un tout petit instant",
+  "duree": 2.24,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "7ec45541": {
+  "qui": "lola",
+  "texte": "Caramel ! Viens voir au grenier !",
+  "fichier": "7ec45541.mp3",
+  "sim": 0.8,
+  "entendu": "Caramel, disons voir au grenier.",
+  "duree": 1.94,
+  "exag": 0.75,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "9cd2f126": {
+  "qui": "caramel",
+  "texte": "Qu’est-ce qui est arrêté ?",
+  "fichier": "9cd2f126.mp3",
+  "sim": 0.92,
+  "entendu": "Euh... Qu'est-ce qui est arrêté ?",
+  "duree": 2.15,
+  "exag": 0.81,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1,
+   "nuance": "curieuse"
+  }
+ },
+ "7edc37d2": {
+  "qui": "caramel",
+  "texte": "Margot est au village, elle ne m’entend pas. Et si l’hirondelle de l’abri allait la chercher ?",
+  "fichier": "7edc37d2.mp3",
+  "sim": 0.89,
+  "entendu": "Margot est au village, elle ne l'entend pas, et si l'irondin de l'abri allait la chercher ?",
+  "duree": 5.4,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e5a89237": {
+  "qui": "ondine",
+  "texte": "Terre en vue ! Regarde, Caramel : voilà mon île !",
+  "fichier": "e5a89237.mp3",
+  "sim": 1.0,
+  "entendu": "Terre en vue. Regarde Caramel. Voilà mon île.",
+  "duree": 3.0,
+  "exag": 0.87,
+  "cfg": 0.47,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie par-dessus le vent"
+  }
+ },
+ "eda6e124": {
+  "qui": "caramel",
+  "texte": "Lis les prénoms sur le casier. Touche la bonne case !",
+  "fichier": "eda6e124.mp3",
+  "sim": 0.9,
+  "entendu": "Ligne les prénoms sur le casier, touche la bonne case.",
+  "duree": 3.65,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "4cd2545c": {
+  "qui": "caramel",
+  "texte": "Comptons ensemble. Regarde le total, et finis !",
+  "fichier": "4cd2545c.mp3",
+  "sim": 0.86,
+  "entendu": "Contour ensemble. Regarde le total et finis.",
+  "duree": 3.79,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "31262014": {
+  "qui": "caramel",
+  "texte": "Touche un courant d’air : il me porte plus haut !",
+  "fichier": "31262014.mp3",
+  "sim": 0.9,
+  "entendu": "touche un courant d'air et me porte plus haut.",
+  "duree": 2.3,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "e7562e1e": {
+  "qui": "caramel",
+  "texte": "Il reste deux pancartes mal placées. Relis-les.",
+  "fichier": "e7562e1e.mp3",
+  "sim": 0.88,
+  "entendu": "Il reste deux bancares mal placées, relis-les.",
+  "duree": 3.65,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "cc772601": {
+  "qui": "caramel",
+  "texte": "Demain, toi et moi, on mène l’enquête !",
+  "fichier": "cc772601.mp3",
+  "sim": 0.94,
+  "entendu": "À demain, toi et moi, on mène l'enquête.",
+  "duree": 3.6,
+  "exag": 0.84,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 3
+  }
+ },
+ "aa0d78eb": {
+  "qui": "caramel",
+  "texte": "Alors, tout le monde va au lit.",
+  "fichier": "aa0d78eb.mp3",
+  "sim": 1.0,
+  "entendu": "Alors, tout le monde va au lit.",
+  "duree": 2.93,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "4df28d9b": {
+  "qui": "caramel",
+  "texte": "Je peux regarder dans la longue-vue.",
+  "fichier": "4df28d9b.mp3",
+  "sim": 0.93,
+  "entendu": "Oh, je peux regarder dans la longue vue.",
+  "duree": 4.4,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b335feff": {
+  "qui": "caramel",
+  "texte": "J’entends la rivière. On arrive bientôt !",
+  "fichier": "b335feff.mp3",
+  "sim": 1.0,
+  "entendu": "J'entends la rivière, on arrive bientôt !",
+  "duree": 3.72,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "b32926ee": {
+  "qui": "caramel",
+  "texte": "C’est ça ! J’appelle le propriétaire.",
+  "fichier": "b32926ee.mp3",
+  "sim": 1.0,
+  "entendu": "C'est ça, j'appelle le propriétaire.",
+  "duree": 1.99,
+  "exag": 0.81,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "6dc6fbe1": {
+  "qui": "caramel",
+  "texte": "Ce sentier monte vers les grottes. J’y vais ?",
+  "fichier": "6dc6fbe1.mp3",
+  "sim": 0.78,
+  "entendu": "se sortir monte vers les grottes.  J'y vais.",
+  "duree": 3.17,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "126ea49e": {
+  "qui": "caramel",
+  "texte": "Il y a une grande ouverture toute noire, dans la colline…",
+  "fichier": "126ea49e.mp3",
+  "sim": 0.91,
+  "entendu": "Il y a une grande ouverture toute noire dans la cordine.",
+  "duree": 3.19,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "b77e7f04": {
+  "qui": "caramel",
+  "texte": "Il me tend sa sacoche. Touche-la pour la prendre !",
+  "fichier": "b77e7f04.mp3",
+  "sim": 0.9,
+  "entendu": "Il me tend sa sacoche.  Touche-la pour le prendre.",
+  "duree": 4.8,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "0abf727f": {
+  "qui": "caramel",
+  "texte": "On voit toute la montagne d’ici !",
+  "fichier": "0abf727f.mp3",
+  "sim": 0.86,
+  "entendu": "On voit tout la montagne d'ici.",
+  "duree": 1.92,
+  "exag": 1,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 3,
+   "nuance": "émerveillée"
+  }
+ },
+ "c79f61cb": {
+  "qui": "caramel",
+  "texte": "L’alpage ou l’observatoire ? Je choisis mon chemin.",
+  "fichier": "c79f61cb.mp3",
+  "sim": 1.0,
+  "entendu": "L'alpage ou l'observatoire, je choisis mon chemin.",
+  "duree": 4.27,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "46cfad68": {
+  "qui": "caramel",
+  "texte": "Là-bas ! La voilà !",
+  "fichier": "46cfad68.mp3",
+  "sim": 1.0,
+  "entendu": "Là-bas ! Là-voilà !",
+  "duree": 1.99,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "1d17194f": {
+  "qui": "caramel",
+  "texte": "Augustin veut son pont, Firmin veut son barrage… Lequel j’aide ?",
+  "fichier": "1d17194f.mp3",
+  "sim": 0.91,
+  "entendu": "Augustin veut son pont, Firna veut son barrage, lequel j'aide ?",
+  "duree": 3.91,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "88a13e8a": {
+  "qui": "caramel",
+  "texte": "Je garde ce qui est bon. Que dit encore le billet ?",
+  "fichier": "88a13e8a.mp3",
+  "sim": 0.96,
+  "entendu": "Oh, je garde ce qui est bon. Que dit encore le billet ?",
+  "duree": 4.51,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "3bf035e9": {
+  "qui": "caramel",
+  "texte": "Je descends vers la crique ?",
+  "fichier": "3bf035e9.mp3",
+  "sim": 1.0,
+  "entendu": "Je descends vers la crique",
+  "duree": 1.51,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d29b4096": {
+  "qui": "caramel",
+  "texte": "La halte du petit train, c’est en haut du sentier.",
+  "fichier": "d29b4096.mp3",
+  "sim": 0.91,
+  "entendu": "La hâte du petit train, c'est en haut du sentier.",
+  "duree": 3.19,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "f8ec119a": {
+  "qui": "caramel",
+  "texte": "Margot, attends !",
+  "fichier": "f8ec119a.mp3",
+  "sim": 1.0,
+  "entendu": "Margot, attends !",
+  "duree": 1.32,
+  "exag": 0.79,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  }
+ },
+ "3557f57b": {
+  "qui": "caramel",
+  "texte": "Je la ramasse, et je la lis.",
+  "fichier": "3557f57b.mp3",
+  "sim": 1.0,
+  "entendu": "Je la ramasse et je la lis.",
+  "duree": 2.06,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4e6c29ff": {
+  "qui": "caramel",
+  "texte": "Il dort jusqu’au soir. On va voir Gisèle en attendant ?",
+  "fichier": "4e6c29ff.mp3",
+  "sim": 0.91,
+  "entendu": "Il dort jusqu'au soir, ou va voir Gisèle en attendant ?",
+  "duree": 3.02,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1,
+   "nuance": "chuchoté"
+  }
+ },
+ "558f48eb": {
+  "qui": "caramel",
+  "texte": "Il reste trois pancartes mal placées. Relis-les.",
+  "fichier": "558f48eb.mp3",
+  "sim": 0.8,
+  "entendu": "Il reste trois pancartes mal placées, relilées.",
+  "duree": 3.67,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "f9fe4732": {
+  "qui": "caramel",
+  "texte": "Un pas, puis un autre… Reste près de moi.",
+  "fichier": "f9fe4732.mp3",
+  "sim": 0.89,
+  "entendu": "Un pape puis un autre reste près de moi.",
+  "duree": 3.86,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "ff2a52b2": {
+  "qui": "caramel",
+  "texte": "La petite aiguille montre l’heure. La grande, tout en haut, dit que c’est l’heure pile.",
+  "fichier": "ff2a52b2.mp3",
+  "sim": 0.86,
+  "entendu": "La petite aiguille montre l'honneur, la grande tout en haut dit que c'est leur pile.",
+  "duree": 3.85,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "a64e24c1": {
+  "qui": "caramel",
+  "texte": "L’hirondelle de l’abri vole vite. Et si elle portait un mot ?",
+  "fichier": "a64e24c1.mp3",
+  "sim": 0.92,
+  "entendu": "L'iron de l'abri vole vite, et si elle portait un mot ?",
+  "duree": 3.41,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "42e5f3c1": {
+  "qui": "caramel",
+  "texte": "Qui faut-il prévenir ? Je peux relire le mot du professeur.",
+  "fichier": "42e5f3c1.mp3",
+  "sim": 0.87,
+  "entendu": "Qu'il faut-il prévenir ? Je peux relire le mot du professeur.",
+  "duree": 3.35,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "94c43e7c": {
+  "qui": "caramel",
+  "texte": "Je descends au débarcadère ?",
+  "fichier": "94c43e7c.mp3",
+  "sim": 1.0,
+  "entendu": "Je descends au débarcadère ?",
+  "duree": 1.8,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "08d0af79": {
+  "qui": "caramel",
+  "texte": "Hector est dans la forêt.",
+  "fichier": "08d0af79.mp3",
+  "sim": 1.0,
+  "entendu": "Héctor est dans la forêt.",
+  "duree": 1.73,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
+  }
+ },
+ "c73ed778": {
+  "qui": "caramel",
+  "texte": "J’emporte la laine chez Gisèle, à l’alpage.",
+  "fichier": "c73ed778.mp3",
+  "sim": 0.78,
+  "entendu": "J'opporte la laine chez Giselle à l'alpage.",
+  "duree": 3.72,
+  "exag": 0.81,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "f86a2a45": {
+  "qui": "caramel",
+  "texte": "Chut ! Les brebis dorment ici la nuit.",
+  "fichier": "f86a2a45.mp3",
+  "sim": 0.86,
+  "entendu": "Chut, les bremilles dorment ici la nuit.",
+  "duree": 3.29,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "eba7a920": {
+  "qui": "caramel",
+  "texte": "Oh ! Il en rêve !",
+  "fichier": "eba7a920.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, il en rêve !",
+  "duree": 3.28,
+  "exag": 0.81,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 1,
+   "nuance": "chuchoté"
+  }
+ },
+ "0bc1d9ea": {
+  "qui": "lola",
+  "texte": "Caramel ! Ici, en haut !",
+  "fichier": "0bc1d9ea.mp3",
+  "sim": 1.0,
+  "entendu": "Caramel. Ici, en haut.",
+  "duree": 2.45,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie de la lucarne"
+  }
+ },
+ "de37c0f4": {
+  "qui": "caramel",
+  "texte": "Où habite Gisèle ?",
+  "fichier": "de37c0f4.mp3",
+  "sim": 0.33,
+  "entendu": "Oh, habite Giselle.",
+  "duree": 1.51,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "a617f296": {
+  "qui": "lola",
+  "texte": "Rubis ! Ici, en haut !",
+  "fichier": "a617f296.mp3",
+  "sim": 0.75,
+  "entendu": "Hebi, ici, en haut.",
+  "duree": 2.59,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie de la lucarne"
+  }
+ },
+ "ae8c3c05": {
+  "qui": "caramel",
+  "texte": "Vole, petite hirondelle ! Porte vite mon mot !",
+  "fichier": "ae8c3c05.mp3",
+  "sim": 0.86,
+  "entendu": "Vole, petite irondelle, porte vite mon mot.",
+  "duree": 2.88,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "15688901": {
+  "qui": "caramel",
+  "texte": "Je suis tout mouillé !",
+  "fichier": "15688901.mp3",
+  "sim": 1.0,
+  "entendu": "Je suis tout mouillé.",
+  "duree": 1.37,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "elle rit"
+  }
+ },
+ "33eb18a4": {
+  "qui": "caramel",
+  "texte": "Brrr ! Une flaque !",
+  "fichier": "33eb18a4.mp3",
+  "sim": 0.33,
+  "entendu": "Cours ! Une flac !",
+  "duree": 3.02,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2
+  }
+ },
+ "4547fa88": {
+  "qui": "caramel",
+  "texte": "La Grande Lanterne ! Son cristal est fendu…",
+  "fichier": "4547fa88.mp3",
+  "sim": 0.86,
+  "entendu": "La grande lanterne son cristal est fondue.",
+  "duree": 2.71,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "surprise",
+   "force": 2,
+   "nuance": "puis triste"
+  }
+ },
+ "76877460": {
+  "qui": "caramel",
+  "texte": "Quelle nuit ! Toute l’île a travaillé ensemble.",
+  "fichier": "76877460.mp3",
+  "sim": 0.88,
+  "entendu": "Que nuit toute l'île a travaillé ensemble ?",
+  "duree": 2.9,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "e5260486": {
+  "qui": "caramel",
+  "texte": "Je t’aide un peu.",
+  "fichier": "e5260486.mp3",
+  "sim": 1.0,
+  "entendu": "Je t'aide un peu.",
+  "duree": 1.08,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": null
+ },
+ "283113f6": {
+  "qui": "caramel",
+  "texte": "Lucien est dans la forêt.",
+  "fichier": "283113f6.mp3",
+  "sim": 0.8,
+  "entendu": "Lucia est dans la forêt.",
+  "duree": 2.76,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 2,
+   "nuance": "conteuse"
   }
  }
 }

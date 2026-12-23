@@ -4874,5 +4874,56 @@
    "nom": "joie",
    "force": 2
   }
+ },
+ "a617f296": {
+  "qui": "lola",
+  "texte": "Rubis ! Ici, en haut !",
+  "fichier": "a617f296.mp3",
+  "sim": 0.75,
+  "entendu": "Hebi, ici, en haut.",
+  "duree": 2.59,
+  "exag": 0.95,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 3,
+   "nuance": "crie de la lucarne"
+  }
+ },
+ "0d171d5e": {
+  "qui": "rubis",
+  "texte": "Vole, petite hirondelle ! Ramène Margot !",
+  "fichier": "0d171d5e.mp3",
+  "sim": 0.8,
+  "entendu": "Vole, petit hirondelle, ramène Margot!",
+  "duree": 3.53,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "304a6c6c": {
+  "qui": "rubis",
+  "texte": "Il manque encore des pelotes.",
+  "fichier": "304a6c6c.mp3",
+  "sim": 0.8,
+  "entendu": "Il manque encore des pelottes.",
+  "duree": 1.55,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": null
+ },
+ "9092d18d": {
+  "qui": "lola",
+  "texte": "Rubis ! Viens voir au grenier !",
+  "fichier": "9092d18d.mp3",
+  "sim": 0.6,
+  "entendu": "Ruby, bien voir au grenier.",
+  "duree": 2.57,
+  "exag": 0.75,
+  "cfg": 0.35,
+  "emotion": null
  }
 }
