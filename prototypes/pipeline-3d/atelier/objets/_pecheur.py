@@ -1,10 +1,9 @@
-# Ce qu'on voit sur les maisons de pêcheurs du port (port_maison.py) : filet pendu, flotteurs, bouées de casier, rames, poissons
+# Ce qu'on voit sur les maisons de pêcheurs du port (port_maison.py) : barques fleuries, flotteurs, bouées de casier, rames, poissons
 # qui sèchent, enseigne et girouette en poisson, hublot, planches d'angle. Repère d'une façade (_village.facade) : z = 0
 # le nu du mur, +z la rue. Aucun texte. Le préfixe « _ » : ce n'est pas un objet.
 import numpy as np
 
 from fabrique.base import Bo, Cy, E, Prisme, Rx, Rz, T, V, hexa
-from objets._quai import mailles
 
 BOIS, CORDE, BLANC, ROUGE, METAL = '#8E6A42', '#D8BE86', '#F4F0E6', '#D9443A', '#3D4148'
 JAUNE, BLEU, VERT = '#F0B93E', '#3E7DB8', '#4F9A7C'
@@ -28,19 +27,17 @@ def angles(o, lx, lz, y0, h, couleur=BLANC):
     o.forme(Bo('bande', None, V(0, y0, -lz), V(lx + 0.035, 0.04, lz + 0.035), couleur=couleur))
 
 
-def filet(o, x, y, larg, haut, z=0.07, couleur='#4F8FA0', fil='#2E5966', pans=11):
-    """Un filet pendu à une perche contre le mur : des pans qui ondulent, plus longs sur les bords, des lièges en haut."""
-    o.forme(Cy('perche', None, V(x - larg - 0.1, y, z), V(x + larg + 0.1, y, z), 0.018, couleur=BOIS, cotes=8))
-    for s in (-1, 1):
-        o.forme(Bo(f'perche_patte{s}', None, V(x + s * larg * 0.8, y, z / 2), V(0.014, 0.014, z / 2), couleur=METAL))
-    peint = mailles(hexa(couleur), hexa(fil), pas=0.055, part=0.2)
-    bas = lambda u: -haut * (0.7 + 0.3 * u * u)
-    for i in range(pans):
-        t = -1 + (2 * i + 1) / pans
-        g, d = t - 1.15 / pans, t + 1.15 / pans           # les bords du pan, un peu sous ses voisins (pas de jour) ; le bas suit la courbe
-        o.forme(Prisme(f'filet{i}', None, V(x, y, z + 0.003 * (-1) ** i), [(g * larg, 0), (d * larg, 0), (d * larg, bas(d)), (g * larg, bas(g))], 0.005, R=FACE, paint=peint))
-        if i % 2 == 0:
-            o.forme(E(f'liege{i}', None, V(x + t * larg, y - 0.03, z + 0.03), V(0.034, 0.024, 0.024), couleur='#E6B24A', maille=0.35))
+def barque(o, nom, x, y, couleur, l=0.34, fleurs=(ROUGE, BLANC, JAUNE)):
+    """Une jardinière en forme de petite barque, sous une fenêtre (`y` : son bord), pleine de fleurs."""
+    z = 0.13
+    coque = [(-l, 0.02), (l, 0.02), (l * 0.72, -0.13), (-l * 0.72, -0.13)]
+    o.forme(Prisme(f'{nom}_coque', None, V(x, y, z), coque, 0.085, R=FACE, couleur=couleur))
+    o.forme(Bo(f'{nom}_bord', None, V(x, y + 0.02, z), V(l + 0.025, 0.018, 0.1), couleur=BLANC))
+    for i in range(7):
+        t = -1 + i / 3
+        c = V(x + t * l * 0.82, y + 0.075 + 0.02 * (i % 2), z + 0.015 * (-1) ** i)
+        o.forme(E(f'{nom}_feuille{i}', None, c, V(0.062, 0.055, 0.065), couleur='#4F8A3C' if i % 2 else '#6AA64A', maille=0.35))
+        o.forme(E(f'{nom}_fleur{i}', None, c + V(0.01, 0.045, 0.045), V(0.036, 0.032, 0.032), couleur=fleurs[i % len(fleurs)], maille=0.35))
 
 
 def flotteurs(o, nom, a, b, creux=0.12, n=7, r=0.05):
