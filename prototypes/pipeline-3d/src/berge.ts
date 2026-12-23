@@ -15,7 +15,7 @@ import { ajouter, animer, lire, placer, type Pose } from './decor'
 import { ecrire, vueDePres } from './lire'
 import { Maintenir } from './maintenir'
 import { Emplacements } from './poser'
-import { Radeau, ETATS_RADEAU, type Attache, type EtatRadeau } from './radeau'
+import { placeDuRang, Radeau, ETATS_RADEAU, type Attache, type EtatRadeau } from './radeau'
 import { garderAuDessus, semer } from './relief'
 import { monterRiviere } from './riviere-monde'
 import { hauteur, niveau } from './riviere-relief'
@@ -131,7 +131,7 @@ function mettre(e: EtatRadeau, a: Attache = radeau.attache): void {
   radeau.montrer(e, a)
   if (e === 'a-l-eau') traversee = { debut: horloge, sens: 'est' }
   emplacements.occupes.clear()
-  for (let k = 1; k <= Math.min(4, ETATS_RADEAU.indexOf(e)); k++) emplacements.occupes.add(`place.${k}`)
+  for (let k = 1; k <= Math.min(4, ETATS_RADEAU.indexOf(e)); k++) emplacements.occupes.add(`place.${placeDuRang(k)}`)
   emplacements.allumer(ETATS_RADEAU.indexOf(e) < 4 ? emplacements.places.map((p) => p.nom).filter((n) => !emplacements.occupes.has(n)) : [])
   M('corde').racine.visible = a === 'corde' && ETATS_RADEAU.indexOf(e) < 5
   placerPlume()

@@ -350,6 +350,10 @@ nombre d'images, le moment de la page (lieu, moment du moteur) et l'endroit (mon
 - quand l'un monte à bord (ou passe une porte) là où un autre attend, l'autre s'écarte D'ABORD, puis l'on passe (`embarquer`,
   src/bateau.ts) ; deux places voisines d'une fiche (`o.place`) se comptent avec `recul` aussi (carrefour des grottes).
   Les passages des mascottes se mesurent : `SONDE=dossier ECARTS=1 HEROS=rubis node outils/jouer-passages.cjs horloge`.
+- *Le pont et le radeau (23/12).* Les trajets de Plume sur la rive passent par `ecarter`. Là où la place manque, on règle
+  la scène, pas la distance : sur le passage du pont, une personne descend pour laisser passer l'autre, et Plume garde ses
+  ailes (`vie.retenue`, 0 pour « battre » : le petit saut la lit aussi) ; un porteur choisit son côté par `par` (dernier
+  point : de ce côté-là il pose), et un tas qu'on remplit depuis la berge commence par le bord le plus loin.
 
 **Bilan de la nuit du 22/12** (base ★ w4beqs 3a3bf2a, 17 robots ; grottes et bateau exclus, leurs robots échouent déjà
 sans la sonde). Avant : 118 grosses dont 93 vues. Après : 112 grosses dont 32 vues (la nuit compte désormais ses
