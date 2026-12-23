@@ -1,10 +1,12 @@
 import { DEFAULT_DICTEES } from '../../data/dictees'
 import { AVENTURE } from '../histoire'
+import { play } from '../noyau/actions'
+import { dayName, pendingArrivals } from '../noyau/etat'
 import { upToTranche } from '../noyau/tranche'
-import type { Etat, Histoire } from '../noyau/types'
+import type { Contexte, Etat, Histoire } from '../noyau/types'
 import type { DicteeDuJeu, Surete } from '../socle/dictables'
 import { DISTRIBUE, FAIT as FAIT_ID, mailId, mailKey, waitingIds, withMail, type Bureau, type Courrier } from './fiches'
-import { BILAN, DU_JOUR_APRES, DU_JOUR_AVANT, FAIT, LIRE, MERCI, MOT_RESTE, PLUS_RIEN, PORTER, REFUS, RENTRER, RIEN_ICI, SUIVRE, HEURE, LETTRES_DABORD, LE_SOIR, MOT_RESTE_JOUR, NOUVEAU_JOUR, TROP_TOT, TROP_TOT_ICI } from './jeu.textes'
+import { BILAN, DU_JOUR_APRES, DU_JOUR_AVANT, FAIT, LIRE, MERCI, MOT_RESTE, PLUS_RIEN, PORTER, REFUS, RENTRER, RIEN_ICI, SUIVRE, HEURE, LETTRES_DABORD, LE_SOIR, MOT_RESTE_JOUR, NOUVEAU_JOUR, JOUR_PASSE, TROP_TOT, TROP_TOT_ICI } from './jeu.textes'
 import { LETTRES_DU_JOUR } from './lettres'
 
 /**
@@ -22,7 +24,9 @@ const POUR: Record<string, string> = {
  * Lot 2a : les petits mots qui ne disent ni jour ni heure. Ils sont pour Plume : où aller, et ce qui s'y touche.
  * Tout le reste de ce qui se touche dans le village est un leurre : la bonne réponse ne se devine pas à ce qui s'allume.
  */
-const OU: Record<string, { ou: string; sur: string; sauf?: string[]; quand?: 'matin' | 'soir' }> = {
+type Quand = 'matin' | 'soir' | 'apres-le-repas'
+const HEURES: Record<Quand, string[]> = { matin: ['matin'], soir: ['soir'], 'apres-le-repas': ['apres-midi', 'soir'] }
+const OU: Record<string, { ou: string; sur: string; sauf?: string[]; quand?: Quand; jour?: string }> = {
   'd2-1': { ou: 'village.rue-de-mirabou', sur: 'moineaux' },
   'd3-1': { ou: 'village.place', sur: 'fontaine' },
   'd7-3': { ou: 'village.poste', sur: 'sac-de-lettres' },
@@ -37,6 +41,18 @@ const OU: Record<string, { ou: string; sur: string; sauf?: string[]; quand?: 'ma
   'd4-3': { ou: 'port.bout-du-quai', sur: 'capitaine', quand: 'soir' },
   'd5-3': { ou: 'village.place', sur: 'milo', quand: 'soir' },
   'd6-3': { ou: 'village.place', sur: 'rosalie', quand: 'soir' },
+  // Lot 2c : les derniers du matin et du soir. « Après le repas » : l'après-midi ou le soir (l'enfant n'a que « Attendre le soir »).
+  'd9-1': { ou: 'village.rue-de-mirabou', sur: 'branche', quand: 'soir' },
+  'd9-3': { ou: BUREAU_LIEU, sur: 'gros-colis', quand: 'apres-le-repas' },
+  // Le téléphone est SUR les caisses : les toucher, c'est le toucher (tournee.ts, CIBLES_COURRIER).
+  'd10-1': { ou: 'port.quai', sur: 'telephone', sauf: ['caisses'], quand: 'matin' },
+  'd10-3': { ou: 'village.place', sur: 'rosalie', sauf: ['milo'], quand: 'soir' },
+  'm-456-1': { ou: BUREAU_LIEU, sur: 'barnabe', quand: 'apres-le-repas' },
+  'm-8910-1': { ou: 'village.rue-de-mirabou', sur: 'hector', quand: 'soir' },
+  'm-3610-1': { ou: 'village.place', sur: 'rosalie', sauf: ['milo'], quand: 'soir' },
+  // Ceux d'un jour : ils arrivent la veille, le lundi ; le jour se lit à l'écran (tournee.ts, la feuille du calendrier).
+  'd1-1': { ou: 'village.place', sur: 'fontaine', sauf: ['rosalie', 'milo'], quand: 'soir', jour: 'mardi' },
+  'm-123-1': { ou: BUREAU_LIEU, sur: 'barnabe', sauf: ['sac-de-lettres'], quand: 'matin', jour: 'mardi' },
 }
 /** Le soir, dans les journées de courrier, Milo rejoint Rosalie sur la place (elle y est déjà dans les fiches). */
 const LE_SOIR_AILLEURS: Record<string, string> = { milo: 'village.place' }
@@ -48,6 +64,9 @@ const EN_PLUS = [
   { id: 'voilier', lieu: 'port.quai', etats: [{ id: 'au-large' }] },
   { id: 'cadeau', lieu: 'village.rue-de-mirabou', etats: [{ id: 'devant-la-porte' }] },
   { id: 'lunettes', lieu: 'port.bout-du-quai', etats: [{ id: 'par-terre' }] },
+  { id: 'branche', lieu: 'village.rue-de-mirabou', etats: [{ id: 'devant-la-porte' }] },
+  { id: 'gros-colis', lieu: BUREAU_LIEU, etats: [{ id: 'par-terre' }] },
+  { id: 'telephone', lieu: 'port.quai', etats: [{ id: 'sur-les-caisses' }] },
 ]
 const CHOSES = ['fontaine', 'banc', 'panneau-d-affichage', 'tilleul', 'caisses', 'filet-de-peche', 'sac-de-lettres', 'fenetre']
 
@@ -56,9 +75,9 @@ export const COURRIER_DU_JEU: Courrier[] = LETTRES_DU_JOUR.flatMap((lettre): Cou
   const mot = OU[lettre.id]
   if (!mot) return []
   const leurres = [...CHOSES, ...Object.keys(REFUS)].filter((x) => x !== mot.sur && !mot.sauf?.includes(x))
-  return [{ sorte: 'petit-mot', ou: mot.ou, sur: mot.sur, ...(mot.quand ? { quand: [mot.quand] } : {}), leurres, lettre }]
+  return [{ sorte: 'petit-mot', ou: mot.ou, sur: mot.sur, ...(mot.quand ? { quand: HEURES[mot.quand] } : {}), ...(mot.jour ? { jour: mot.jour } : {}), leurres, lettre }]
 })
-export const BUREAU: Bureau = { lieu: BUREAU_LIEU, ancre: 'barnabe', parJour: 3, tranche: 1 }
+export const BUREAU: Bureau = { lieu: BUREAU_LIEU, ancre: 'barnabe', parJour: 3, tranche: 1, motsDatesDes: 2 }
 
 const village = upToTranche(AVENTURE, 1)
 export const HISTOIRE_DU_COURRIER: Histoire = withMail(
@@ -67,7 +86,7 @@ export const HISTOIRE_DU_COURRIER: Histoire = withMail(
   COURRIER_DU_JEU, BUREAU, DEFAULT_DICTEES as readonly DicteeDuJeu[],
   { duJour: { avant: DU_JOUR_AVANT, apres: DU_JOUR_APRES }, merci: MERCI, refus: REFUS, fait: FAIT, rienIci: RIEN_ICI, tropTot: { mots: TROP_TOT, sinon: TROP_TOT_ICI } },
 )
-export const PAROLES_DU_COURRIER = { LIRE, PORTER, SUIVRE, RENTRER, BILAN, MOT_RESTE, MOT_RESTE_JOUR, PLUS_RIEN, HEURE, LETTRES_DABORD, LE_SOIR, NOUVEAU_JOUR }
+export const PAROLES_DU_COURRIER = { LIRE, PORTER, SUIVRE, RENTRER, BILAN, MOT_RESTE, MOT_RESTE_JOUR, PLUS_RIEN, HEURE, LETTRES_DABORD, LE_SOIR, NOUVEAU_JOUR, JOUR_PASSE }
 
 /** Les trois premières dictées donnent toujours leur courrier : la première journée est pleine pour tout le monde. */
 const TOUJOURS = ['d1', 'd2', 'd3']
@@ -96,3 +115,27 @@ export const motsFaitsAujourdhui = (e: Etat): string[] =>
 export const donneAujourdhui = (e: Etat): boolean => e.journal.some((x) => x.jour === e.jour && x.evenements.some((v) => v.id === DISTRIBUE))
 /** La journée est finie : le courrier a été donné, et tout est remis. */
 export const journeeFinie = (e: Etat): boolean => donneAujourdhui(e) && !lettresEnMain(e).length
+
+// ─── Les jours de la semaine ─────────────────────────────────────────
+const JOUR_DU_MOT = new Map(COURRIER_DU_JEU.flatMap((c) => (c.sorte === 'petit-mot' && c.jour ? [[mailKey(mailId(c)), c.jour] as const] : [])))
+const dormir = (e: Etat, ctx: Contexte): Etat => play(HISTOIRE_DU_COURRIER, e, ctx, { type: 'dormir' })
+export const jourDeLaSemaine = (e: Etat): string => dayName(HISTOIRE_DU_COURRIER, e.jour)
+/** Il ne reste en main que des petits mots dont le jour est passé : ni aujourd'hui ni demain. */
+export function jourPasse(e: Etat): boolean {
+  const mots = lettresEnMain(e), demain = dayName(HISTOIRE_DU_COURRIER, e.jour + 1)
+  return mots.length > 0 && mots.every((m) => JOUR_DU_MOT.has(m) && ![jourDeLaSemaine(e), demain].includes(JOUR_DU_MOT.get(m)!))
+}
+/** La nuit passe ; et les jours aussi, s'ils n'apporteraient rien : aucun courrier à recevoir, aucun mot en main à faire bientôt. */
+export function jusquAuCourrier(e: Etat, ctx: Contexte): Etat {
+  let x = dormir(e, ctx)
+  for (let i = 0; i < 7 && !pendingArrivals(HISTOIRE_DU_COURRIER, x, ctx).length && (!lettresEnMain(x).length || jourPasse(x)); i++) x = dormir(x, ctx)
+  return x
+}
+/** Un mot daté manqué : les jours passent jusqu'à sa veille, comme au jour où il est arrivé (l'enfant le relit et choisit). */
+export function semaineProchaine(e: Etat, ctx: Contexte): Etat {
+  let x = dormir(e, ctx)
+  for (let i = 0; i < 7 && jourPasse(x); i++) x = dormir(x, ctx)
+  return x
+}
+/** Le premier jour d'une partie d'essai qui n'a que des mots d'un jour (`#mots=d1-1`) : celui où l'un arrive. */
+export const premierCourrier = (e: Etat, ctx: Contexte): Etat => (pendingArrivals(HISTOIRE_DU_COURRIER, e, ctx).length ? e : jusquAuCourrier(e, ctx))

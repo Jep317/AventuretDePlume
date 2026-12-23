@@ -47,6 +47,8 @@ export interface Bureau {
   ancre: string
   parJour: number
   tranche: number
+  /** Les mots qui disent un jour n'arrivent qu'à partir de ce jour de l'histoire (absent : dès le premier) : ils passent devant les autres, et prendraient la première journée. */
+  motsDatesDes?: number
   /** Le courrier ne commence qu'à partir de là (absent : dès le début). */
   si?: Condition
 }
@@ -178,7 +180,7 @@ export function mailCards(h: Histoire, courrier: readonly Courrier[], bureau: Bu
       // Un mot qui dit un jour arrive la veille : l'enfant n'a qu'une nuit à attendre.
       const jours = h.temps.jours
       const veille = c.jour !== undefined && jours.includes(c.jour) ? jours[(jours.indexOf(c.jour) - 1 + jours.length) % jours.length] : undefined
-      out.arrivages.push(letterArrival(id, veille ? { jour: [veille] } : undefined))
+      out.arrivages.push(letterArrival(id, veille ? all([{ jour: [veille] }, ...(bureau.motsDatesDes ? [{ jourMin: bureau.motsDatesDes }] : [])]) : undefined))
       const cible = whereIs(h, c.sur, T)
       const bonMoment = all([...(c.jour !== undefined ? [{ jour: [c.jour] }] : []), ...(c.quand ? [{ moment: c.quand }] : [])])
       const fait: Issue = { id: 'fait', ...(bonMoment ? { si: bonMoment } : {}), effets: [{ retirer: cle }, { evenement: FAIT, avec: { courrier: id } }] }

@@ -106,7 +106,7 @@ import { ELEMENTS, LETTRES } from '../../../src/adventure/histoire/monde'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import { RIVE_EST } from '../../../src/adventure/histoire/rive-est'
 import { HISTOIRE, jumpTo, jumpToMoment, openSession, type Seance } from '../../../src/adventure/ecran/partie'
-import { courrierPour, estPetitMot, motsFaitsAujourdhui, HISTOIRE_DU_COURRIER, journeeFinie, lettresEnMain, PAROLES_DU_COURRIER as PAROLES } from '../../../src/adventure/courrier/jeu'
+import { courrierPour, estPetitMot, jourDeLaSemaine, jourPasse, jusquAuCourrier, premierCourrier, semaineProchaine, motsFaitsAujourdhui, HISTOIRE_DU_COURRIER, journeeFinie, lettresEnMain, PAROLES_DU_COURRIER as PAROLES } from '../../../src/adventure/courrier/jeu'
 import { DU_JOUR } from '../../../src/adventure/courrier/fiches'
 import { GATEAUX, PetitsMots } from './petits-mots'
 import { newGame } from '../../../src/adventure/noyau/etat'
@@ -149,9 +149,9 @@ import './arrivee.css'
 import './gestes-pont.css'
 
 // Les habitants de la tournée (lots F et G) : ceux qui sont fabriqués entrent dans la page.
-const GLB = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili}/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili}.glb', '../modele/barnabe/{barnabe,platre}.glb', '../modele/plume/{plume,sacoche,casquette}.glb', '../modele/margot/margot.glb', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,train_quai,petit_train,voie_ferree}.glb', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const PNG = import.meta.glob(['../modele/objets/boulangerie.masque.png', '../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili}/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili}.png', '../modele/barnabe/{barnabe,platre}.png', '../modele/plume/{plume,sacoche,casquette}.png', '../modele/margot/margot.png', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,train_quai,petit_train,voie_ferree}.png', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
-const FICHES = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili}/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili}.json', '../modele/barnabe/{barnabe,platre}.json', '../modele/plume/{plume,sacoche,casquette}.json', '../modele/margot/margot.json', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,train_quai,petit_train,voie_ferree}.json', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
+const GLB = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili}/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili}.glb', '../modele/barnabe/{barnabe,platre}.glb', '../modele/plume/{plume,sacoche,casquette}.glb', '../modele/margot/margot.glb', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,train_quai,petit_train,voie_ferree,colis,tempete_branche}.glb', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.glb'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const PNG = import.meta.glob(['../modele/objets/boulangerie.masque.png', '../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili}/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili}.png', '../modele/barnabe/{barnabe,platre}.png', '../modele/plume/{plume,sacoche,casquette}.png', '../modele/margot/margot.png', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,train_quai,petit_train,voie_ferree,colis,tempete_branche}.png', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.png'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>
+const FICHES = import.meta.glob(['../modele/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili}/{hector,rosalie,capitaine,mila,milo,lucie,lucien,lili}.json', '../modele/barnabe/{barnabe,platre}.json', '../modele/plume/{plume,sacoche,casquette}.json', '../modele/margot/margot.json', '../modele/objets/{casier_tri,poste,quai,caisses,bateau_loutres,boulangerie,lettre,train_gare,train_quai,petit_train,voie_ferree,colis,tempete_branche}.json', '../modele/objets/{poste,quai,place,rue,village,boulangerie,ile,auberge,theatre,gourmandise,plat}_*.json'], { import: 'default', eager: true }) as Record<string, unknown>
 // Le ponton du port : la tournée garde son ponton provisoire, dans le décor du quai (scene/tournee/ponton.lieu.json) ;
 // le vrai ponton du lot RP (scene/ponton.lieu.json) est monté par la page du bateau (bateau.html, lot JE).
 const DECLS = import.meta.glob(['../scene/*.lieu.json', '!../scene/ponton.lieu.json', '../scene/tournee/*.lieu.json'], { import: 'default', eager: true }) as Record<string, unknown>
@@ -203,12 +203,14 @@ const CIBLES: Record<string, string[]> = {
 /** Le courrier du jour : ce qui se touche avec un petit mot en main (la bonne chose et les autres, de la même façon). */
 const CIBLES_COURRIER: Record<string, string[]> = {
   fontaine: ['fontaine'], banc: ['banc'], 'panneau-d-affichage': ['panneau'], tilleul: ['tilleul'], caisses: ['caisses'], 'filet-de-peche': ['filet'], 'sac-de-lettres': ['sac'], dent: ['dent'], moineaux: ['moineaux'],
-  fenetre: ['boulangerie#fenetre'], voilier: ['voilier'], cadeau: ['cadeau'], lunettes: ['lunettes'],
+  fenetre: ['boulangerie#fenetre'], voilier: ['voilier'], cadeau: ['cadeau'], lunettes: ['lunettes'], branche: ['branche'], 'gros-colis': ['gros-colis'], telephone: ['telephone', 'caisses'],
 }
 /** À quelle distance Plume s'en tient (le milieu de la chose ; le tilleul se regarde de la rue, hors de l'aire de jeux). */
-const RECUL_COURRIER: Record<string, number> = { fontaine: 1.25, banc: 0.85, panneau: 0.75, tilleul: 2.3, caisses: 0.8, filet: 0.8, sac: 0.5, dent: 0.5, moineaux: 1.1, cadeau: 0.75, lunettes: 0.6 }
+const RECUL_COURRIER: Record<string, number> = { fontaine: 1.25, banc: 0.85, panneau: 0.75, tilleul: 2.3, caisses: 0.8, filet: 0.8, sac: 0.5, dent: 0.5, moineaux: 1.1, cadeau: 0.75, lunettes: 0.6, branche: 0.85, 'gros-colis': 0.6, telephone: 0.7 }
 /** Le sac de la poste est coincé entre le mur et la béquille : Plume reste au milieu de la pièce, sans cacher ni lui ni Barnabé. */
 const DEVANT_LE_SAC = new Vector3(0.5, 0, 0.5)
+/** À côté des caisses, pas devant : sinon Plume cache le téléphone. */
+const PRES_DU_TELEPHONE = new Vector3(1.6, 0, -0.3)
 /** Où l'on peut chercher à tort (l'issue d'aide d'un geste) : la fontaine, le panneau, quand c'est sous le banc. */
 const LEURRES: Record<string, string[]> = { banc: ['fontaine', 'panneau'] }
 /** Les habitants, chacun à la place que l'atelier a déclarée sur un meuble du décor. */
@@ -2280,7 +2282,8 @@ async function allerVers(n: number, t: Touchable, recul = 0.45): Promise<void> {
   // Une place « plume » que l'atelier a déclarée sur l'objet (devant la fenêtre de la boulangerie) : Plume s'y tient,
   // au sol, tournée comme la place le dit. Sans elle, devant le centre de l'objet : sur une façade, ce centre est dans
   // la maison, et Plume entrait dans la vitrine (Jérémie, 21/12).
-  const ol = nom ? decor!.objet(nom) : undefined
+  // (Un invité, Rosalie le soir sur la place, n'est pas dans les objets du décor : on le trouve parmi les gens.)
+  const ol = nom ? decor!.objet(nom) ?? objetIci(nom) : undefined
   const pl = ol?.places?.plume
   let but = pl ? ol!.racine.localToWorld(new Vector3(pl.en[0], 0, pl.en[1])).setY(0) : nom ? devant(ol, recul, aller.at(-1)) : null
   if (!but) return
@@ -2337,7 +2340,8 @@ function majDecor(): void {
     drapeaux.set(p, lettre && etat.joues[`livrer.${lettre.slice(-2)}`] ? 1 : drapeaux.get(p) ?? 0)
   }
   const b = decor.gens.get('barnabe')
-  if (COURRIER) petitsMots.maj(decors, new Set(lettresEnMain(etat)), new Set(motsFaitsAujourdhui(etat)), etat.lieu, etat.moment === 'soir')
+  if (COURRIER) petitsMots.maj(decors, new Set(lettresEnMain(etat)), new Set(motsFaitsAujourdhui(etat)), etat.lieu, etat.moment === 'soir', jourDeLaSemaine(etat))
+  if (nezRouge) nezRouge.visible = etat.moment === 'soir' && motsFaitsAujourdhui(etat).includes(RONDE)
   // Barnabé sourit quand il a lu la lettre de sa sœur.
   majMotDoux()
   majReves()
@@ -2702,12 +2706,20 @@ async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promis
       await sautiller(jalonner([plume.racine.position.clone().setY(0), DEVANT_LE_SAC], 0.36))
       encore(n)
       lacet = -0.9
-    } else await allerVers(n, t, RECUL_COURRIER[nom] ?? 0.6)
+    } else if (nom === 'telephone') {
+      vuDePres = true
+      void cam.aller([0.9, 1.25, 2.5, 1.25, 0.42, -0.4], 1.4)
+      await sautiller(jalonner([plume.racine.position.clone().setY(0), PRES_DU_TELEPHONE], 0.45))
+      encore(n)
+      lacet = -1.5
+    } else if (nom === 'branche') await approcherDe(n, 'lucien', 0.8)
+    else await allerVers(n, t, RECUL_COURRIER[nom] ?? 0.6)
     encore(n)
     sacoche()                                                 // la lettre remise quitte la sacoche
     if (!o.aide && (!nom.startsWith('perso:') || (choisie && estPetitMot(choisie)))) {
       const g = decor!.gens.get(nom.slice(6))
       if (choisie === 'courrier.d5-3') await course(n)
+      else if (choisie === RONDE) await laRonde(n)
       else await petitsMots.jouer(choisie!, decor!, () => tete(plume), g && (() => tete(g.b)))
       encore(n)
       if (g) void g.vie.jouer('joie')
@@ -2943,7 +2955,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       await derouler(n)
       sacoche()
       // Le courrier : on revient au plan large de la rue ou de la boulangerie (on s'était approché).
-      if (COURRIER && (ici.lieu === 'village.rue-de-mirabou' || ici.lieu === 'village.boulangerie')) await revenirEnVue(n)
+      if (COURRIER && (ici.lieu === 'village.rue-de-mirabou' || ici.lieu === 'village.boulangerie' || vuDePres)) { vuDePres = false; await revenirEnVue(n) }
       // Ce que Plume se dit quand une tâche du lieu est finie (V20 : toutes les lettres de la rue) : elle revient
       // d'abord à sa place dans la rue, pour qu'on la voie.
       await direArrivee(n, true)
@@ -3031,8 +3043,7 @@ async function finDuCourrier(n: number): Promise<'encore' | 'fini' | null> {
   encore(n)
   arriveeCourrier = 0
   motDemande = -1
-  etat = aller(etat, { type: 'dormir' })
-  await leLendemain(n)
+  await passerLesJours(n, jusquAuCourrier(etat, seance.ctx))
   await arriver(n, etat.lieu, 'village.place')
   majDecor()
   return 'encore'
@@ -3052,26 +3063,95 @@ boutonHeure.onclick = () => { if (!pret || !touche || aLu) return; const f = tou
 function majHeure(): void {
   const la = pret && !!touche && !aLu && !lue && lettresEnMain(etat).some((l) => estPetitMot(l) && lues.has(l))
   if (boutonHeure.hidden === la) boutonHeure.hidden = !la
-  const texte = etat.moment === 'soir' ? '☀️ Attendre demain matin' : '🌙 Attendre le soir'
+  const jour = $('#jour'), feuille = `${jourDeLaSemaine(etat)}|${etat.moment === 'soir' ? 'soir 🌙' : 'matin ☀️'}`
+  if (jour.dataset.jour !== feuille) { jour.dataset.jour = feuille; jour.replaceChildren(...feuille.split('|').map((x, i) => Object.assign(document.createElement(i ? 'span' : 'b'), { textContent: x }))) }
+  jour.hidden = noir > 0.5 || !!aLu || !!lue
+  const texte = jourPasse(etat) ? '📅 Attendre la semaine prochaine' : etat.moment === 'soir' ? '☀️ Attendre demain matin' : '🌙 Attendre le soir'
   if (boutonHeure.textContent !== texte) boutonHeure.textContent = texte
 }
 async function passerLHeure(n: number): Promise<void> {
   const parler = (r: { qui: string; texte: string }) => dire(n, r.qui, r.texte, true)
-  const demain = etat.moment === 'soir'
+  const semaine = jourPasse(etat), demain = semaine || etat.moment === 'soir'
   if (!demain && lettresEnMain(etat).some((l) => !estPetitMot(l))) return parler(PAROLES.LETTRES_DABORD)
   await fondu(1)
   encore(n)
-  etat = aller(etat, demain ? { type: 'dormir' } : { type: 'attendre', jusqua: 'soir' })
-  noter(`(l'heure passe) jour ${etat.jour}, ${etat.moment}`)
+  const apres = semaine ? semaineProchaine(etat, seance.ctx) : aller(etat, demain ? { type: 'dormir' } : { type: 'attendre', jusqua: 'soir' })
   motDemande = arriveeCourrier                                // Barnabé ne redemande pas ce que l'enfant vient de choisir
-  await leLendemain(n, demain ? undefined : 'Le soir…')
+  await passerLesJours(n, apres)
   await arriver(n, etat.lieu, null)
   majDecor()
   if (!demain) await parler(PAROLES.LE_SOIR)
+  else if (jourPasse(etat)) await parler(PAROLES.JOUR_PASSE)
   else if (etat.lieu !== 'village.poste') await parler(PAROLES.NOUVEAU_JOUR)
 }
-/** Le soir, Rosalie et Milo sont sur la place (jeu.ts), pas chez eux. */
-const SUR_LA_PLACE: [string, string, number, number, number][] = [['rosalie', 'boulangerie', 3.3, 0.45, -0.35], ['milo', 'rue', 1.9, 1.35, -0.3]]
+/** Sur le noir, le jour et l'heure où l'on arrive : « Mardi matin… » (l'enfant le lit, la voix ne le dit pas). */
+async function passerLesJours(n: number, apres: Etat): Promise<void> {
+  const nuits = apres.jour - etat.jour
+  etat = apres
+  noter(`(l'heure passe) jour ${etat.jour}, ${etat.moment}`)
+  const j = jourDeLaSemaine(etat), quand = `${j} ${etat.moment === 'soir' ? 'soir' : 'matin'}…`
+  await leLendemain(n, nuits > 1 ? `Quelques jours plus tard, ${quand}` : quand[0].toUpperCase() + quand.slice(1))
+}
+// ─── La ronde (d10-3) : Rosalie, Milo et Plume, un nez rouge sur le bec, tournent en se faisant face ─────────────────
+const RONDE = 'courrier.d10-3'
+const MILIEU_RONDE = new Vector3(1.1, 0, 1.7), RAYON_RONDE = 1.15, TOUR = 5.5
+let nezRouge: Mesh | null = null
+/** La caméra s'est approchée pour un petit mot : elle revient au plan large quand il est fini. */
+let vuDePres = false
+/** Au bout du bec ou du museau, quel que soit le héros : là où un rayon tiré de face touche le plus en avant. */
+function mettreLeNez(): void {
+  if (!nezRouge) {
+    const y = plume.fiche.ancres.yeux, haut = y && 'sommetL' in y ? (y.sommetL as number[])[1] : plume.position('head').y + 0.1
+    const r = new Raycaster(), vers = new Vector3(0, 0, -1).transformDirection(plume.racine.matrixWorld)
+    let bout: Vector3 | null = null
+    for (let i = 0; i < 8; i++) {
+      const de = new Vector3(0, haut - 0.018 * i, 1)
+      r.set(plume.versMonde(de), vers)
+      const p = r.intersectObject(plume.peau, false)[0]?.point
+      const q = p && plume.duMonde(p.clone())
+      if (q && (!bout || q.z > bout.z)) bout = q
+    }
+    if (!bout) return
+    nezRouge = new Mesh(new SphereGeometry(0.052, 20, 14), new MeshStandardMaterial({ color: '#E2342B', roughness: 0.35 }))
+    nezRouge.name = 'nez-rouge'
+    nezRouge.castShadow = true
+    nezRouge.position.copy(plume.versMonde(bout))
+    R.monde.add(nezRouge)
+    plume.os.head.attach(nezRouge)
+  }
+  nezRouge.visible = true
+}
+async function laRonde(n: number): Promise<void> {
+  const place = (a: number) => MILIEU_RONDE.clone().add(new Vector3(RAYON_RONDE * Math.cos(a), 0, RAYON_RONDE * Math.sin(a)))
+  const versLeMilieu = (p: Vector3) => Math.atan2(MILIEU_RONDE.x - p.x, MILIEU_RONDE.z - p.z)
+  const [A, B, C] = [0, 1, 2].map((i) => (i * Math.PI * 2) / 3)
+  vuDePres = true
+  void cam.aller([1.3, 2.5, 7.4, 1.2, 0.55, 1.4], 1.2)       // plus près : le plan large coupe le devant de la ronde
+  mettreLeNez()
+  await Promise.all([faireMarcher('rosalie', [place(A)], versLeMilieu(place(A))), faireMarcher('milo', [place(C)], versLeMilieu(place(C)))])
+  encore(n)
+  await sautiller(jalonner([plume.racine.position.clone().setY(0), place(B)], 0.45))
+  encore(n)
+  if (!params.has('muet')) jouerSon('chanson')
+  // Un tour entier, tous au même pas : personne ne se rattrape.
+  const tour = (a0: number, dephase: number): Trajet => ({ duree: TOUR, a: (t) => {
+    const u = Math.min(1, t / TOUR), pos = place(a0 + Math.PI * 2 * u * u * (3 - 2 * u)), saut = u < 1 ? Math.abs(Math.sin((t + dephase) * 6)) : 0
+    const l = versLeMilieu(pos)
+    pos.y = 0.09 * saut * Math.min(1, t, (TOUR - t) * 2 + 0.001)
+    return { pos, accroupi: 0, enLair: pos.y > 0.02, lacet: l, fini: u >= 1 }
+  } })
+  await Promise.all([
+    ...([['rosalie', A], ['milo', C]] as const).map(([id, a]) => new Promise<void>((tenir) => { marches.set(id, { s: tour(a, 0), t: 0, lacet: versLeMilieu(place(a)), tenir }) })),
+    new Promise<void>((tenir) => { trajet = { s: tour(B, 0), t: 0, tenir } }),
+  ])
+  encore(n)
+  // Chacun reprend sa place de la soirée.
+  await Promise.all(SUR_LA_PLACE.map(([id, , x, z, l]) => faireMarcher(id, [new Vector3(x, 0, z)], l)))
+  encore(n)
+  versLacet = 0.3
+}
+/** Le soir, Rosalie et Milo sont sur la place (jeu.ts), pas chez eux ; Milo assez au fond pour ne pas être sous le bouton « Attendre ». */
+const SUR_LA_PLACE: [string, string, number, number, number][] = [['rosalie', 'boulangerie', 3.5, 0.45, -0.35], ['milo', 'rue', 1.75, 0.3, -0.3]]
 async function leSoirDuCourrier(): Promise<void> {
   if (etat.moment !== 'soir' || !etat.lieu.startsWith('village.') || etat.lieu === 'village.poste') return
   const place = await decorDe('village.place')
@@ -3086,7 +3166,7 @@ async function course(n: number): Promise<void> {
   if (!params.has('muet')) jouerSon('sifflet')
   void cam.aller(planLarge(), 0.8)
   await Promise.all([
-    faireMarcher('milo', [p(1.5, 1.9), p(-3.0, 2.0), p(1.5, 1.9), p(1.9, 1.35)], -0.3),
+    faireMarcher('milo', [p(1.5, 1.9), p(-3.0, 2.0), p(1.5, 1.9), p(1.75, 0.3)], -0.3),
     sautiller(jalonner([plume.racine.position.clone().setY(0), p(-2.8, 1.1), p(0.9, 1.2)], 0.45)),
   ])
   encore(n)
@@ -3212,6 +3292,7 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   if (COURRIER) {
     const graine = 7
     seance = { ...s0, ctx: { ...s0.ctx, arrivages: MOTS_CHOISIS ?? courrierPour(sauvegardeDuJeu(), graine) }, etat: newGame(H, s0.ctx.compagnon, graine) }
+    seance.etat = premierCourrier(seance.etat, seance.ctx)
   }
   etat = seance.etat
   if (annexe) {
@@ -3240,7 +3321,7 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   if (COURRIER && repris) {
     ditHeure = mots(reprise!.plus.heure).length > 0
     for (const l of mots(reprise!.plus.lues)) lues.add(l)
-    if (mots(reprise!.plus.fini).length) etat = aller(etat, { type: 'dormir' })
+    if (mots(reprise!.plus.fini).length) etat = jusquAuCourrier(etat, seance.ctx)
   }
   ditsArrivee.clear()
   if (repris) for (const d of mots(reprise!.plus.dits)) ditsArrivee.add(d)
@@ -3478,7 +3559,7 @@ void commencer(params.has('choix'), await departDonne(true))
 // Pour le robot (outils/jouer-tournee.cjs) : ce que la page montre, et où toucher à l'écran.
 declare global { interface Window { tournee: unknown } }
 window.tournee = {
-  etat: () => ({ heure: boutonHeure.hidden ? null : boutonHeure.textContent, lieu: etat.lieu, decor: ici.lieu, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit:not([hidden]) button')).map((b) => b.dataset.choix), fiches: ouvertsVus, sacoche: [...etat.sacoche], choisie, lues: [...lues], lecture: !$('#lecture').hidden, boite: lue && !$('#lecture-pres').hidden ? { lue, nom: $('#ecrit').textContent, glisser: !$('#boite-glisser').hidden } : null, annexes: annexes.lire(), panneau: panneauOuvert(), livrees: etat.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').length, joues: Object.keys(etat.joues), gens: [...(decor?.gens.keys() ?? [])], noir, moment: etat.moment, jour: etat.jour, enCours: etat.enCours?.moment ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, journal: [...journal] }),
+  etat: () => ({ semaine: $('#jour').hidden ? null : $('#jour').textContent, heure: boutonHeure.hidden ? null : boutonHeure.textContent, lieu: etat.lieu, decor: ici.lieu, pret, ouverts: nav.ouverts.map((t) => t.vers), boutons: Array.from(document.querySelectorAll<HTMLButtonElement>('#choix-ecrit:not([hidden]) button')).map((b) => b.dataset.choix), fiches: ouvertsVus, sacoche: [...etat.sacoche], choisie, lues: [...lues], lecture: !$('#lecture').hidden, boite: lue && !$('#lecture-pres').hidden ? { lue, nom: $('#ecrit').textContent, glisser: !$('#boite-glisser').hidden } : null, annexes: annexes.lire(), panneau: panneauOuvert(), livrees: etat.journal.flatMap((x) => x.evenements).filter((x) => x.id === 'lettre.livree').length, joues: Object.keys(etat.joues), gens: [...(decor?.gens.keys() ?? [])], noir, moment: etat.moment, jour: etat.jour, enCours: etat.enCours?.moment ?? null, bulle: $('#bulle').hidden ? null : $('#dit').textContent, journal: [...journal] }),
   ou: (vers: string) => nav.ecran(vers, R.camera, canvas),
   // La lettre du rebord de la boulangerie (robots) : vue ou non, et où à l'écran.
   lettreRebord: () => auVent.map(({ o, ou }) => {

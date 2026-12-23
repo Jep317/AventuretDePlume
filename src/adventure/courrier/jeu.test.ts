@@ -6,7 +6,7 @@ import { screenProblems } from '../noyau/scene'
 import type { Contexte, Etat } from '../noyau/types'
 import { mayBeSpoken } from '../noyau/voix'
 import { verifyMail } from '../socle/courrier'
-import { BUREAU, COURRIER_DU_JEU, courrierPour, HISTOIRE_DU_COURRIER as H, estPetitMot, journeeFinie, lettresEnMain, motsFaitsAujourdhui } from './jeu'
+import { BUREAU, COURRIER_DU_JEU, courrierPour, jourDeLaSemaine, jourPasse, jusquAuCourrier, premierCourrier, semaineProchaine, HISTOIRE_DU_COURRIER as H, estPetitMot, journeeFinie, lettresEnMain, motsFaitsAujourdhui } from './jeu'
 import * as TEXTES from './jeu.textes'
 import { envoiOf, mailId, mailProblems, mailStatus } from './fiches'
 import { LETTRES_DU_JOUR } from './lettres'
@@ -45,39 +45,55 @@ describe('le courrier du jour joué dans le village', () => {
 
   it('un petit mot qui dit une heure ne se fait qu’à cette heure, et la bonne personne répond aussi le reste du temps', () => {
     const avecHeure = PETITS_MOTS.filter((c) => c.quand)
-    expect(avecHeure).toHaveLength(8)
+    expect(avecHeure).toHaveLength(17)
     for (const c of avecHeure) {
       // Le mot lui-même dit l'heure : l'enfant la lit, personne ne la lui dit.
-      expect(c.lettre.texte).toMatch(c.quand![0] === 'soir' ? /\bsoir\b/ : /\bmatin\b/)
+      expect(c.lettre.texte).toMatch({ soir: /\bsoir\b/, matin: /\bmatin\b/, 'apres-midi': /près le repas/ }[c.quand![0]]!)
+      if (c.jour) expect(c.lettre.texte.toLowerCase()).toContain(c.jour)
       const p = H.personnages.find((x) => x.id === c.sur)
       if (!p) continue
       expect(p.ou?.[c.quand![0]]).toBe(c.ou)
       expect(TEXTES.TROP_TOT[mailId(c)].qui).toBe(c.sur)
-      expect(TEXTES.TROP_TOT[mailId(c)].texte).not.toMatch(/soir|matin/)
+      expect(TEXTES.TROP_TOT[mailId(c)].texte).not.toMatch(/soir|matin|mardi|repas/)
       const la = H.moments.filter((m) => m.pas.some((x) => x.t === 'geste' && x.sur === c.sur && x.defi === `courrier.${mailId(c)}`)).flatMap((m) => m.lieu)
       for (const l of Object.values(p.ou ?? {})) expect(la).toContain(l)
     }
   })
 
   it('sans étoile, une journée pleine ; avec toutes les étoiles, tout le courrier arrive et se remet', () => {
-    expect(courrierPour({}, 1).sort()).toEqual(['d1-2', 'd2-1', 'd2-2', 'd2-3', 'd3-1', 'd3-2', 'd3-3'])
-    for (const faux of [null, 'x', { progress: 3 }, { progress: { d1: null, d2: { bestStars: 'a', words: null } } }]) expect(courrierPour(faux, 1)).toHaveLength(7)
+    expect(courrierPour({}, 1).sort()).toEqual(['d1-1', 'd1-2', 'd2-1', 'd2-2', 'd2-3', 'd3-1', 'd3-2', 'd3-3', 'm-123-1'])
+    for (const faux of [null, 'x', { progress: 3 }, { progress: { d1: null, d2: { bestStars: 'a', words: null } } }]) expect(courrierPour(faux, 1)).toHaveLength(9)
     const progress = Object.fromEntries(DEFAULT_DICTEES.map((d) => [d.id, { bestStars: 3, words: {} }]))
     const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [], arrivages: courrierPour({ progress }, 1) }
     expect(ctx.arrivages).toHaveLength(COURRIER_DU_JEU.length)
     let e: Etat = open(H, start(H, newGame(H, 'owl', 1), ctx), ctx)
     const jouer = (moment: string) => { const a = listActions(H, e, ctx).find((x) => x.type === 'jouer' && x.moment === moment); expect(a, moment).toBeDefined(); e = play(H, e, ctx, a!) }
-    for (let jour = 1; jour <= 7; jour++) {
+    const enTout = COURRIER_DU_JEU.length
+    for (let tour = 1; tour <= 12 && mailStatus(COURRIER_DU_JEU, e.journal).faits.length < enTout; tour++) {
       expect(e.lieu).toBe('village.poste')
       expect(journeeFinie(e)).toBe(false)
       jouer('courrier.du-jour')
-      expect(lettresEnMain(e)).toHaveLength(3)
+      const recus = lettresEnMain(e), dates = recus.filter((l) => (parId(l.slice(9)) as { jour?: string }).jour)
+      expect(recus.length).toBeLessThanOrEqual(3)
+      // La première journée se finit le jour même ; un mot du mardi arrive un lundi.
+      if (e.jour === 1) { expect(recus).toHaveLength(3); expect(dates).toEqual([]) }
+      if (dates.length) expect(jourDeLaSemaine(e)).toBe('lundi')
       // Comme l'enfant : les lettres et les mots du matin d'abord, puis il attend le soir.
       const duSoir = (cle: string) => { const c = parId(cle.slice('courrier.'.length)); return c.sorte === 'petit-mot' && !!c.quand?.includes('soir') }
-      for (const cle of lettresEnMain(e).sort((a, b) => +duSoir(a) - +duSoir(b))) {
+      const jourDit = (cle: string) => (parId(cle.slice(9)) as { jour?: string }).jour
+      for (const cle of lettresEnMain(e).sort((a, b) => +!!jourDit(a) - +!!jourDit(b) || +duSoir(a) - +duSoir(b))) {
         const id = cle.slice('courrier.'.length), c = parId(id), mot = c.sorte === 'petit-mot', route = mot ? routes[c.ou] : chemin[(c as { pour: string }).pour]
         expect(estPetitMot(cle)).toBe(mot)
         for (const vers of route) e = play(H, e, ctx, { type: 'aller', vers })
+        if (jourDit(cle) && jourDeLaSemaine(e) !== jourDit(cle)) {
+          // Le bon endroit, mais la veille : rien ne se passe, même le soir venu.
+          if (e.moment !== 'soir') e = play(H, e, ctx, { type: 'attendre', jusqua: 'soir' })
+          jouer(`suivre.${id}`)
+          expect(e.sacoche).toContain(cle)
+          expect(jourPasse(e)).toBe(false)
+          e = play(H, e, ctx, { type: 'dormir' })
+          expect(jourDeLaSemaine(e)).toBe('mardi')
+        }
         if (duSoir(cle) && e.moment !== 'soir') {
           // En plein jour, le mot reste : la bonne personne (ici ou là où elle est) renvoie au mot.
           expect(H.moments.filter((m) => [`suivre.${id}`, `chercher.${id}.${(c as { sur: string }).sur}`].includes(m.id)).flatMap((m) => m.pas).every((p) => p.t !== 'a-ecrire')).toBe(true)
@@ -89,17 +105,31 @@ describe('le courrier du jour joué dans le village', () => {
         }
         // La mauvaise personne ne change rien.
         const refus = listActions(H, e, ctx).find((x) => x.type === 'jouer' && x.moment.startsWith(`${mot ? 'chercher' : 'refuser'}.${id}.`))
-        if (mot) expect(refus, `un leurre au même endroit : ${id}`).toBeDefined()
+        // (À la poste pour Barnabé, sur les caisses du quai : il n'y a là rien d'autre à toucher ; ce qui se lit, c'est où et quand.)
+        if (mot && !['m-123-1', 'd10-1'].includes(id)) expect(refus, `un leurre au même endroit : ${id}`).toBeDefined()
         if (refus) { e = play(H, e, ctx, refus); expect(e.sacoche).toContain(cle) }
         jouer(`${mot ? 'suivre' : 'porter'}.${id}`)
         if (mot) expect(motsFaitsAujourdhui(e)).toContain(cle)
         expect(e.sacoche).not.toContain(cle)
         for (const vers of [...route.slice(0, -1).reverse(), 'village.poste']) if (route.length) e = play(H, e, ctx, { type: 'aller', vers })
       }
-      expect(journeeFinie(e)).toBe(true)
-      e = play(H, e, ctx, { type: 'dormir' })
+      expect(lettresEnMain(e)).toEqual([])
+      e = jusquAuCourrier(e, ctx)
     }
     expect(mailStatus(COURRIER_DU_JEU, e.journal).faits.sort()).toEqual(COURRIER_DU_JEU.map((c) => envoiOf(c).id).sort())
     expect(listActions(H, e, ctx).some((a) => a.type === 'jouer')).toBe(false)
+  })
+
+  it('un mot du mardi manqué revient à sa veille, et les jours sans courrier passent d’un coup', () => {
+    const ctx: Contexte = { compagnon: 'owl', portes: [], outils: [], arrivages: ['d1-1'] }
+    let e = premierCourrier(open(H, start(H, newGame(H, 'owl', 1), ctx), ctx), ctx)
+    expect([e.jour, jourDeLaSemaine(e)]).toEqual([8, 'lundi'])
+    e = play(H, e, ctx, listActions(H, e, ctx).find((x) => x.type === 'jouer' && x.moment === 'courrier.du-jour')!)
+    expect(lettresEnMain(e)).toEqual(['courrier.d1-1'])
+    e = play(H, play(H, e, ctx, { type: 'dormir' }), ctx, { type: 'dormir' })
+    expect([jourDeLaSemaine(e), jourPasse(e)]).toEqual(['mercredi', true])
+    e = semaineProchaine(e, ctx)
+    expect([e.jour, jourDeLaSemaine(e), jourPasse(e), e.moment]).toEqual([15, 'lundi', false, 'matin'])
+    expect(lettresEnMain(e)).toEqual(['courrier.d1-1'])
   })
 })

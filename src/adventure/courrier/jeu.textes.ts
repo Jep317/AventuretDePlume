@@ -49,6 +49,15 @@ export const FAIT: Record<string, Replique> = {
   'd4-3': dit('capitaine', 'Il était une fois un petit bateau qui suivait la lune… Elle l’a ramené au port.', 'tendresse', 2),
   'd5-3': dit('milo', 'J’ai gagné ! Non, c’est toi ! On a gagné tous les deux !', 'enthousiasme', 3),
   'd6-3': dit('rosalie', 'Goûte ma tarte, mon petit chou… et maintenant, on chante !', 'joie', 2),
+  'd1-1': dit('rosalie', 'À table, mon petit chou ! Il y en a pour tout le monde.', 'joie', 2),
+  'm-123-1': dit('barnabe', 'Hmpf. Juste à l’heure ! Voilà de quoi remplir ta sacoche.', 'joie'),
+  'd9-1': dit('lucien', 'Ah, ma porte s’ouvre ! Merci, Plume !', 'joie', 2),
+  'd9-3': dit('barnabe', 'Hmpf. À deux, il est bien moins lourd !', 'joie'),
+  'd10-1': dit('plume', 'Allô ? Allô ? Oh, on entend la mer !', 'joie', 2),
+  'd10-3': dit('rosalie', 'Et on tourne, et on tourne ! Quel joli nez, mon petit chou !', 'joie', 3),
+  'm-456-1': dit('barnabe', 'Bois doucement, elle est bien froide. Hmpf… À ta santé !', 'tendresse'),
+  'm-8910-1': dit('hector', 'Voyons, voyons… Trois beaux poissons ! Ils sont pour toi.', 'joie', 2),
+  'm-3610-1': dit('rosalie', 'Bonne année, mon petit chou ! Tous en chœur !', 'joie', 3),
 }
 /** La bonne personne, mais pas au moment que dit le mot : elle renvoie au mot, sans dire l'heure (c'est à lire). */
 export const TROP_TOT: Record<string, Replique> = {
@@ -57,6 +66,11 @@ export const TROP_TOT: Record<string, Replique> = {
   'd4-3': dit('capitaine', 'Pas maintenant, moussaillon. Relis bien mon mot.', 'calme'),
   'd5-3': dit('milo', 'Pas tout de suite ! Relis bien mon mot !', 'malice'),
   'd6-3': dit('rosalie', 'Ma tarte n’est pas prête, mon petit chou. Relis bien mon mot.', 'tendresse'),
+  'm-123-1': dit('barnabe', 'Hmpf. Pas maintenant. Relis bien mon mot.', 'calme'),
+  'm-456-1': dit('barnabe', 'Hmpf. Pas maintenant. Relis bien mon mot.', 'calme'),
+  'm-8910-1': dit('hector', 'Voyons, voyons… Pas maintenant. Relis bien mon mot.', 'calme'),
+  'd10-3': dit('rosalie', 'Pas maintenant, mon petit chou. Relis bien mon mot.', 'tendresse'),
+  'm-3610-1': dit('rosalie', 'Pas maintenant, mon petit chou. Relis bien mon mot.', 'tendresse'),
 }
 export const TROP_TOT_ICI = dit('plume', 'Ce n’est pas le bon moment. Je relis le petit mot.', 'curiosite')
 export const RIEN_ICI = dit('plume', 'Non, rien ici. Je relis le petit mot.', 'curiosite')
@@ -77,4 +91,6 @@ export const HEURE = dit('plume', 'Un petit mot dit parfois quand venir. Si ce n
 export const LETTRES_DABORD = dit('plume', 'Je porte d’abord toutes mes lettres. Après, je pourrai attendre le soir.', 'calme')
 export const LE_SOIR = dit('plume', 'Voilà le soir ! Je relis mon petit mot : où faut-il aller ?', 'curiosite')
 export const NOUVEAU_JOUR = dit('plume', 'C’est le matin ! Je relis mon petit mot, puis j’irai voir Barnabé à la poste.', 'joie')
+/** Un mot qui dit un jour, et ce jour est passé : le bouton de l'heure devient « Attendre la semaine prochaine ». */
+export const JOUR_PASSE = dit('plume', 'Oh, le jour de mon petit mot est passé ! Je peux attendre la semaine prochaine.', 'curiosite')
 export const PLUS_RIEN = dit('barnabe', 'Plus de courrier pour l’instant. Il y en aura après tes prochaines dictées !', 'calme')
