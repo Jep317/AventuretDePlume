@@ -2028,10 +2028,11 @@ async function descendreALaBerge(): Promise<void> {
     void voirB('sentier', 2.0)
     const bas = SENTIER_BERGE.slice(2).map(([x, z]) => auSol(x, z))
     const courses = ECUREUILS.map(async (id) => {
+      if (id === 'noisette') await attendre(0.7)          // l'un derrière l'autre : le sentier n'a la place que pour un
       await sautiller(B(id), id === 'moka' ? [...bas, auSol(-4.05, 11.2), auSol(-4.0, 12.4), placeChantier(id).p] : [bas[0], auSol(...PRES_DU_TAS)], 0.55)
       lacets.set(B(id), placeChantier(id).lacet)
     })
-    await attendre(0.8)
+    await attendre(1.6)
     await sautiller(plume, [...bas, auSol(...QUAI_BERGE)], 0.4)
     await Promise.all(courses)
     passer('riviere.berge-aux-saules')
