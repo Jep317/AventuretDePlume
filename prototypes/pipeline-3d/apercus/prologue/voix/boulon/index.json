@@ -6087,10 +6087,10 @@
   "texte": "L’auberge est au fond de la place, juste à côté du théâtre. Touche sa porte !",
   "fichier": "ab69fbb9.mp3",
   "sim": 1.0,
-  "entendu": "l'auberge est au fond de la place, juste à côté du théâtre, touche sa porte.",
-  "duree": 3.87,
-  "exag": 0.85,
-  "cfg": 0.3,
+  "entendu": "L'auberge est au fond de la place, juste à côté du théâtre.  Touche sa porte.",
+  "duree": 3.95,
+  "exag": 0.6,
+  "cfg": 0.5,
   "emotion": null
  },
  "d5fea65b": {

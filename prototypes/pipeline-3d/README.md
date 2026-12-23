@@ -3134,6 +3134,10 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
   L'intonation vient de `references/<qui>.flac`, le timbre de la référence nommée. `exag_plus`, `exag_mini`, `exag_maxi`
   et `cfg_fixe` poussent un personnage sans toucher aux émotions des répliques. Ne pas convertir un son déjà fabriqué
   (ChatterboxVC) : l'intonation reste, mais les mots deviennent moins nets.
+- Une phrase de direction trop vive (« Touche sa porte ! » criée, jugé par Jérémie le 23/12) : la refaire avec un `dit` sans
+  point d'exclamation, une exagération basse (0,35 à 0,6) et une copie de reglages.json SANS `exag_plus`, `exag_mini` ni
+  `cfg_fixe`, qui la remontent. Garder la prise dont la fin ne monte pas et n'est pas plus forte que le début, pas la plus
+  chantante.
 - *Une voix par mascotte* (22/12, choisies par Jérémie) : ses sons sont dans `apercus/prologue/voix/<mascotte>/` avec leur
   propre `index.json`, chargé seulement quand elle joue. On y met ses phrases (clé « <mascotte>|texte ») et ce que les
   autres lui disent autrement qu'à Plume (clé « <qui>|texte ») ; `src/voix.ts` cherche là d'abord, puis dans `voix/`
