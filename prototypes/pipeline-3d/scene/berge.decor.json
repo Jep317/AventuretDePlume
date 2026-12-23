@@ -1,12 +1,13 @@
 {
- "nom": "Le décor de la berge aux saules (solution C du pont, le radeau des écureuils) et du débarcadère de la rive est : grève de galets, chantier, quatre troncs, attaches, corde, lianes, plan des écureuils, saules, roseaux",
- "regle": "Décor jamais jugé par le contrôle. Le lieu est dans le monde de la rivière (src/riviere-relief.ts, src/berge-relief.ts : BERGE) : en aval du pont, rive ouest ; le débarcadère en face, rive est. Une entrée SANS « y » est posée sur le terrain (hauteur(x, z)) ; avec « y », c'est sa hauteur dans le monde. Zone de jeu à laisser libre sur la grève : x de -4,4 à -2,4 pour z de 9,8 à 13,6 (chantier, tas de troncs, Plume, Noisette, Moka). Les troncs tronc.1-4 sont au tas ; src/radeau.ts les pose sur le chantier (états du moteur). La corde n'est montrée que si Plume l'a (fiches : possede corde).",
+ "nom": "Le décor de la berge aux saules (solution C du pont, le radeau des écureuils) et du débarcadère de la rive est : grève de galets, chantier, cinq troncs (le plan en demande trois), attaches, corde, lianes, plan des écureuils, saules, roseaux",
+ "regle": "Décor jamais jugé par le contrôle. Le lieu est dans le monde de la rivière (src/riviere-relief.ts, src/berge-relief.ts : BERGE) : en aval du pont, rive ouest ; le débarcadère en face, rive est. Une entrée SANS « y » est posée sur le terrain (hauteur(x, z)) ; avec « y », c'est sa hauteur dans le monde. Zone de jeu à laisser libre sur la grève : x de -4,4 à -2,4 pour z de 9,8 à 13,6 (chantier, tas de troncs, Plume, Noisette, Moka). Les troncs tronc.1-5 sont au tas ; src/radeau.ts les pose sur le chantier (états du moteur). La corde n'est montrée que si Plume l'a (fiches : possede corde).",
  "decor": [
   { "id": "chantier", "objet": "berge_chantier", "en": [-3.3, 11.8] },
   { "id": "tronc.1", "objet": "berge_tronc", "en": [-3.45, 10.08], "lacet": 0.05 },
   { "id": "tronc.2", "objet": "berge_tronc", "en": [-3.4, 10.26], "lacet": -0.03 },
   { "id": "tronc.3", "objet": "berge_tronc", "en": [-3.48, 10.44], "lacet": 0.02 },
   { "id": "tronc.4", "objet": "berge_tronc", "en": [-3.42, 10.35], "lacet": 0.04, "dessus": 0.15 },
+  { "id": "tronc.5", "objet": "berge_tronc", "en": [-3.47, 10.17], "lacet": -0.02, "dessus": 0.15 },
   { "id": "attache.corde", "objet": "berge_attache", "en": [0, 0] },
   { "id": "attache.lianes", "objet": "berge_attache_lianes", "en": [0, 0] },
   { "id": "plan", "objet": "berge_plan", "en": [-4.6, 10.85], "lacet": 0.35 },

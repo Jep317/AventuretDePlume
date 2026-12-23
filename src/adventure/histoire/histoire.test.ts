@@ -197,7 +197,11 @@ describe('parties types, jouées par le moteur', () => {
     let e = suivre(start(h, newGame(h, 'owl', 1), ctx), avecCorde)
     expect(e.sacoche).toContain('corde')
     e = suivre(e, [...va('village.place', 'riviere.rive-ouest', 'riviere.berge-aux-saules'), j('berge-aux-saules')])
-    for (let i = 0; i < 4; i++) e = suivre(e, [j('poser-un-tronc', 'pose')])
+    const peut = (m: string) => listActions(h, e, ctx).some((a) => a.type === 'jouer' && a.moment === m)
+    // Le plan demande trois troncs : ni deux, ni quatre (on en reprend un).
+    for (const n of [1, 2, 3, 4]) { e = suivre(e, [j('poser-un-tronc', 'pose')]); expect(peut('attacher-avec-la-corde'), `${n} troncs`).toBe(n === 3) }
+    expect(peut('poser-un-tronc')).toBe(false)
+    e = suivre(e, [j('reprendre-un-tronc', 'repris')])
     expect(listActions(h, e, ctx).some((a) => a.type === 'jouer' && a.moment === 'attacher-avec-des-lianes')).toBe(false)
     e = suivre(e, [j('attacher-avec-la-corde', 'serre'), j('pousser-le-radeau', 'a-l-eau'), ...va('riviere.rive-est', 'riviere.berge-aux-saules', 'riviere.rive-ouest'), j('la-dispute'), j('lire-la-notice')])
     for (let i = 0; i < 5; i++) e = suivre(e, [j('prendre-une-planche', 'prise'), j('poser-une-planche', 'bonne')])

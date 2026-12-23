@@ -55,7 +55,7 @@ import { Lecture, ecrire, POLICES, type Style } from './lire'
 import { Maintenir } from './maintenir'
 import { Masque } from './masque'
 import { Corde, Nouer, type Etape, type Poteau } from './corde'
-import { placeDuRang, Radeau, type EtatRadeau } from './radeau'
+import { placeDuRang, Radeau, type EtatRadeau, PLACES_CHANTIER } from './radeau'
 import { ecarter, PLACE } from './ecart'
 import { Liane } from './liane'
 import { DosDeFirmin, DUREE as DUREE_DOS, PLONGEON, type Bord } from './dos-firmin'
@@ -234,8 +234,9 @@ for (const o of [...R.monde.children]) if (!lumieres.has(o)) ouest.add(o)
 R.monde.add(ouest)
 // Le radeau (lot RS) : ses états suivent le moteur (radeau.troncs, radeau.attache, radeau) ; monté après le groupe de la
 // rive pour vivre dedans. Les troncs sont aussi des « objets » du tableau (le geste porter-poser les prend).
-const radeau = new Radeau(M('chantier'), M('debarcadere'), [1, 2, 3, 4].map((k) => M(`tronc.${k}`)), { corde: M('attache.corde'), lianes: M('attache.lianes') }, niveau)
-for (const k of [1, 2, 3, 4]) T.objets.set(`tronc.${k}`, M(`tronc.${k}`))
+const TRONCS = [1, 2, 3, 4, 5]          // au tas ; le plan en demande trois, le chantier a quatre places
+const radeau = new Radeau(M('chantier'), M('debarcadere'), TRONCS.map((k) => M(`tronc.${k}`)), { corde: M('attache.corde'), lianes: M('attache.lianes') }, niveau)
+for (const k of TRONCS) T.objets.set(`tronc.${k}`, M(`tronc.${k}`))
 
 // ─── La hutte des castors (lot PD) : Firmin y vient de la rive, ses deux aides nagent devant le barrage ─────
 const AIDES = { brindille: new Vector3(-1.25, 0, -1.75), copeau: new Vector3(1.15, 0, -1.55) }
@@ -791,7 +792,10 @@ async function relirePapier(): Promise<void> {
   const t = touche, avant = pret
   touche = null
   pret = false
+  const choix = document.querySelector<HTMLElement>('#choix-ecrit')
+  if (choix) choix.style.visibility = 'hidden'
   await lireDePres(aRelire)
+  if (choix) choix.style.visibility = ''
   relecture = false
   pret = avant
   touche = t
@@ -1757,10 +1761,12 @@ async function lesDeuxMots(): Promise<void> {
 
 // ─── C : le radeau des écureuils (lot JC), sur la berge aux saules en aval du pont ─────────────────────────────
 // Le sentier descend du carrefour jusqu'à la grève ; Noisette et Moka y montrent leur plan farfelu (le défi
-// plan-du-radeau, lu de près). Lire l'ORDRE est le défi (Jérémie, 23/12 : « on indique tout d'un coup, et c'est à l'enfant
+// plan-du-radeau, lu de près). Lire le NOMBRE de troncs et l'ORDRE est le défi (Jérémie, 23/12 : « on indique tout d'un coup, et c'est à l'enfant
 // de lire pour connaître l'ordre ») : troncs, corde (ou lianes) et radeau se touchent tous dès le début, montrés une fois
 // tous ensemble ; aucune réplique ne dit la suite ; trop tôt, un écureuil renvoie au plan, qui s'ouvre au toucher à tout
-// moment (`relirePapier`). Les gestes, eux, sont simples et expliqués : Plume porte les quatre troncs du tas au chantier (porter-poser), les
+// moment (`relirePapier`). Les gestes, eux, sont simples et expliqués : Plume porte les troncs un par un du tas au chantier (porter-poser).
+// Il y en a plus que le plan n'en demande (Jérémie, 23/12) : l'enfant s'arrête seul en passant à la corde, et il peut en
+// rendre un (toucher le radeau : deux boutons écrits, enlever un tronc ou pousser). Le compte faux renvoie au plan. Plume les
 // attache (la corde du Capitaine, sinon les lianes : on la touche, puis on touche les troncs, et le nœud se fait tout
 // seul), puis pousse le radeau à l'eau en gardant le doigt dessus (maintenir.ts, qui montre comment faire). Le moteur juge
 // chaque pas. Puis la traversée : le radeau dérive un peu, accoste au
@@ -1772,12 +1778,16 @@ const PAROLES_RADEAU = {
   ordre: { qui: 'moka', texte: 'Pour l’ordre, lis bien notre plan !', cle: 'JC3' },
   // Trop tôt : tour à tour. Rien ne dit ce qu'il fallait faire.
   tropTot: [{ qui: 'moka', texte: 'Oh là, pas encore ! Que dit le plan ?', cle: 'JC4' }, { qui: 'noisette', texte: 'Hi hi, trop tôt ! On relit le plan ?', cle: 'JC5' }],
+  // Le compte est faux (trop ou pas assez, on ne le dit pas) ; le chantier est plein.
+  compte: { qui: 'noisette', texte: 'On recompte les troncs ? Regarde bien le plan !', cle: 'JC11' },
+  plein: { qui: 'moka', texte: 'Il n’y a plus de place ! Pour enlever un tronc, touche le radeau.', cle: 'JC12' },
   // Comment faire, une fois la bonne chose choisie.
   corde: { qui: 'plume', texte: 'J’ai la corde ! Touche les troncs, et je fais le nœud.', cle: 'JC8' },
   lianes: { qui: 'moka', texte: 'On a les lianes ! Touche les troncs, et on les attache.', cle: 'JC9' },
   pousser: { qui: 'plume', texte: 'Reste appuyé, on pousse !', cle: 'JC10' },
   essayer: [{ qui: 'noisette', texte: 'Il flotte ! On l’essaie ?', cle: 'JC6' }, { qui: 'moka', texte: 'Tout le monde à bord !', cle: 'JC7' }],
 }
+const BOUTONS_RADEAU = [{ id: 'reprendre', texte: '🪵 Enlever un tronc' }, { id: 'pousser', texte: '🌊 Pousser le radeau' }]
 const ECUREUILS = ['noisette', 'moka'] as const
 const GESTES_ECUREUILS: Record<string, string[]> = { noisette: ['expliquer', 'hourra'], moka: ['applaudir', 'rire'] }
 /** Le sentier de la berge (scene/berge.lieu.json), du carrefour jusqu'à la grève. */
@@ -1817,7 +1827,7 @@ let suivreLiane = false
 }
 const PLAN_RADEAU: Ecrit = { objet: M('plan'), nom: 'texte', texte: texteDe('plan-du-radeau').replace(/ (?=\d\. )/g, '\n'), style: { matiere: 'papier', ecriture: 'imprimerie' }, titre: '📜 Le plan des écureuils',
   rappel: { qui: 'plume', texte: 'Si tu ne te souviens plus de l’ordre, touche ici : on peut relire le plan !' } }
-ecrire(R.renderer, PLAN_RADEAU.objet, PLAN_RADEAU.nom, PLAN_RADEAU.texte, PLAN_RADEAU.style, 6)
+ecrire(R.renderer, PLAN_RADEAU.objet, PLAN_RADEAU.nom, PLAN_RADEAU.texte, PLAN_RADEAU.style, 3)          // une ligne par étape, sans coupure
 /** La zone du radeau (berge_chantier : radeau), qui suit le radeau : on y garde le doigt pour tenir et pour pousser. */
 const zoneRadeau = (() => {
   const z = M('chantier').fiche.zones!.radeau
@@ -1854,9 +1864,9 @@ let noeud: { corde: Corde; nouer: Nouer } | null = null
 function poteauDuRadeau(): Poteau {
   radeau.groupe.updateMatrixWorld(true)
   const M4 = radeau.groupe.matrixWorld
-  const p1 = M('chantier').fiche.prises.find((x) => x.nom === 'place.1')!
-  // le tronc 1 (côté berge), à 0,42 m de son milieu vers la grève (+z local : vers l'aval, du côté d'où l'on regarde)
-  const centre = new Vector3(p1.centre[0], p1.centre[1] + 0.085, p1.centre[2] + 0.42).applyMatrix4(M4)
+  const p1 = radeau.place(PLACES_CHANTIER + 1 - Number(etat.faits['radeau.troncs']))
+  // le dernier tronc (côté berge), à 0,42 m de son milieu vers la grève (+z local : vers l'aval, du côté d'où l'on regarde)
+  const centre = new Vector3(p1.x, p1.y + 0.085, p1.z + 0.42).applyMatrix4(M4)
   return { centre, axe: new Vector3(0, 0, 1).transformDirection(M4).normalize(), rayon: 0.085, bas: -0.06, haut: 0.08 }
 }
 async function nouerLaCorde(): Promise<void> {
@@ -1878,6 +1888,8 @@ let cordeTenue = false
 let passagers = false
 /** Noisette attend près du tas, côté amont, tant qu'on porte les troncs : sa place du chantier est sur le chemin de Plume. */
 const PRES_DU_TAS: [number, number] = [-3.75, 9.1]
+/** Moka s'écarte pendant ce temps : de sa place, on ne verrait pas les bouts des troncs, et l'enfant doit pouvoir les compter. */
+const A_COTE_DU_CHANTIER: [number, number] = [-2.6, 12.6]
 /** Du chantier au tas, le long de la grève : ni dans les troncs, ni dans le plan. */
 const AU_TAS: [number, number][] = [[-4.2, 10.6], [-4.2, 9.9], PRES_DU_TAS]
 /** Où Plume porte les troncs : elle les prend côté aval, puis va se mettre côté berge (jamais dans l'eau ni dans le tas). */
@@ -1918,12 +1930,24 @@ async function tronc(k: number): Promise<void> {
   jouer('poser-un-tronc')
   etat = step(H, etat, ctx, 'pose')
   noter(`le moteur : ${etat.faits['radeau.troncs']} tronc(s) au chantier`)
-  radeau.montrer(`troncs-${Math.min(4, Number(etat.faits['radeau.troncs']))}` as EtatRadeau)
+  radeau.montrer(etatDuRadeau())
   void gens.get(ECUREUILS[n % 2])!.vie.jouer(GESTES_ECUREUILS[ECUREUILS[n % 2]][1])
+  await derouler()
+}
+/** Le dernier tronc posé retourne au tas, d'un bond. */
+async function reprendreUnTronc(): Promise<void> {
+  jouer('reprendre-un-tronc')
+  void gens.get('moka')!.vie.jouer('applaudir')
+  const aller = radeau.rendre()
+  await jouerAnim({ duree: 1.1, jouer: (t) => aller(Math.min(1, t / 1.1)) })
+  etat = step(H, etat, ctx, 'repris')
+  radeau.montrer(etatDuRadeau())
+  noter(`un tronc rendu : ${etat.faits['radeau.troncs']} au chantier`)
   await derouler()
 }
 /** Le radeau d'après le moteur. */
 function etatDuRadeau(): EtatRadeau {
+  radeau.nombre = Number(etat.faits['radeau.troncs'] ?? 0) || PLACES_CHANTIER
   if (etat.faits.radeau === 'au-ponton') return 'au-ponton'
   if (etat.faits['radeau.attache']) return 'attache'
   const n = Number(etat.faits['radeau.troncs'] ?? 0)
@@ -1963,11 +1987,13 @@ async function glissade(premiere: boolean): Promise<void> {
   for (const id of ['plume', 'noisette']) lacets.set(B(id), 1.75)
   void gens.get('plume')!.vie.jouer('joie')
 }
+/** Les troncs ne sont pas encore attachés : on peut en mettre ou en enlever. */
+const aBatir = () => propose('poser-un-tronc') || propose('reprendre-un-tronc')
 /** `reprise` : le radeau est commencé (partie reprise) ; les écureuils sont au chantier, Plume descend, sans la liane. */
 async function solutionC(reprise = false): Promise<void> {
   if (reprise) {
     for (const id of ECUREUILS) { const { p, lacet } = placeChantier(id); B(id).racine.position.copy(p); lacets.set(B(id), lacet) }
-    if (propose('poser-un-tronc')) B('noisette').racine.position.copy(auSol(...PRES_DU_TAS))
+    if (aBatir()) B('noisette').racine.position.copy(auSol(...PRES_DU_TAS))
     void voirB('chantier', 2.0)
     await sautiller(plume, [...SENTIER_BERGE.map(([x, z]) => auSol(x, z)), auSol(...QUAI_BERGE), placeChantier('plume').p], 0.4)
   } else await descendreALaBerge()
@@ -1992,46 +2018,59 @@ async function solutionC(reprise = false): Promise<void> {
 /** Le radeau, d'après le plan : tout se touche dès le début, le moteur dit ce qui est juste, et rien ne dit la suite. */
 async function construire(): Promise<void> {
   const avecCorde = etat.sacoche.includes('corde')
-  M('corde').racine.visible = avecCorde && propose('poser-un-tronc') || propose('attacher-avec-la-corde')
+  M('corde').racine.visible = avecCorde && aBatir()
   M('lianes').racine.visible = !avecCorde          // une seule chose pour attacher : la corde du Capitaine, sinon les lianes
   const chantierLibre = async () => {
-    // Le tas est vide : Noisette revient au bout du chantier.
+    // On ne porte plus de troncs : Noisette revient au bout du chantier.
     void sautiller(B('noisette'), [placeChantier('noisette').p], 0.4).then(() => lacets.set(B('noisette'), placeChantier('noisette').lacet))
+    void sautiller(B('moka'), [placeChantier('moka').p], 0.4).then(() => lacets.set(B('moka'), placeChantier('moka').lacet))
     await sautiller(plume, [placeChantier('plume').p], 0.35)
     lacets.set(plume, placeChantier('plume').lacet)
   }
-  const libres = () => [1, 2, 3, 4].filter((k) => M(`tronc.${k}`).racine.parent !== radeau.groupe)
-  const LE_RADEAU = () => ({ vers: 'radeau', objets: ['radeau', 'chantier', ...[1, 2, 3, 4].filter((k) => !libres().includes(k)).map((k) => `tronc.${k}`)] })
+  const libres = () => TRONCS.filter((k) => M(`tronc.${k}`).racine.parent !== radeau.groupe)
+  const LE_RADEAU = () => ({ vers: 'radeau', objets: ['radeau', 'chantier', ...TRONCS.filter((k) => !libres().includes(k)).map((k) => `tronc.${k}`)] })
   const LE_PLAN = { vers: 'plan', objets: ['plan'] }
   /** Ce que touche l'enfant ; le plan se relit, et l'on attend encore. */
-  const choisir = async (l: Touchable[]): Promise<string> => {
+  const choisir = async (l: Touchable[], boutons: typeof BOUTONS_RADEAU = []): Promise<string> => {
     for (;;) {
-      const { vers } = await attendreToucher([...l, LE_PLAN])
+      const vers = await attendreGuide([...l, LE_PLAN], [], boutons)
       if (vers !== 'plan') return vers
       await relirePapier()
     }
   }
   void voirB('chantier', 1.2)
-  if (!propose('poser-un-tronc')) await chantierLibre()
+  if (!aBatir()) await chantierLibre()
   // Une seule fois : tout ce qui sert, d'un coup et de la même façon (la lumière et les mots, dans le désordre).
-  if (propose('poser-un-tronc')) {
+  if (aBatir()) {
     const d = avecCorde ? PAROLES_RADEAU.toutCorde : PAROLES_RADEAU.toutLianes
+    void sautiller(B('moka'), [auSol(...A_COTE_DU_CHANTIER)], 0.4).then(() => lacets.set(B('moka'), -1.9))
     nav.toutEclairer(4)
     // Deux répliques libres : la seconde attend la première (dans la même promesse, elle s'attendrait elle-même).
     voix.libre(dire(d.qui, d.texte, true, d.qui === 'noisette' ? 'expliquer' : undefined))
     voix.libre(dire(PAROLES_RADEAU.ordre.qui, PAROLES_RADEAU.ordre.texte, true, 'applaudir'))
   }
-  let trop = 0
+  let trop = 0, faux = 0, surLeRadeau = false
+  const renvoyer = (d: { qui: string; texte: string }) => {
+    noter(`trop tôt : on renvoie au plan (« ${d.texte} »)`)
+    papierARelire.allumer()
+    voix.libre(dire(d.qui, d.texte, true, 'non').finally(() => setTimeout(() => papierARelire.eteindre(), 4000)))
+  }
   while (!etat.faits['radeau.attache'] || propose('pousser-le-radeau')) {
     garderIci('C')
     const attache = !!etat.faits['radeau.attache']
-    const attente = choisir([...libres().map((k) => ({ vers: `tronc:${k}`, objets: [`tronc.${k}`] })), ...(attache ? [] : [{ vers: 'attache', objets: [avecCorde ? 'corde' : 'lianes'] }]), LE_RADEAU()])
-    const v = await attente
+    const poses = Number(etat.faits['radeau.troncs'] ?? 0)
+    const v = await choisir([...libres().map((k) => ({ vers: `tronc:${k}`, objets: [`tronc.${k}`] })), ...(attache ? [] : [{ vers: 'attache', objets: [avecCorde ? 'corde' : 'lianes'] }]), LE_RADEAU()], surLeRadeau ? BOUTONS_RADEAU : [])
+    surLeRadeau = false
     noter(`touché : ${v}`)
     if (v.startsWith('tronc:')) {
-      await tronc(Number(v.slice(6)))
-      if (!propose('poser-un-tronc')) await chantierLibre()
+      if (propose('poser-un-tronc')) await tronc(Number(v.slice(6)))
+      else renvoyer(PAROLES_RADEAU.plein)
+    } else if (v === 'reprendre') await reprendreUnTronc()
+    else if (v === 'radeau' && !attache && poses) {
+      // Des troncs sont posés : en enlever un, ou pousser ? L'enfant le dit par un bouton écrit.
+      surLeRadeau = true
     } else if (v === 'attache' && propose(avecCorde ? 'attacher-avec-la-corde' : 'attacher-avec-des-lianes')) {
+      await chantierLibre()
       await (avecCorde ? prendreLaCorde() : chercherLesLianes())
       const d = avecCorde ? PAROLES_RADEAU.corde : PAROLES_RADEAU.lianes
       voix.libre(dire(d.qui, d.texte, true, d.qui === 'noisette' ? 'expliquer' : undefined))
@@ -2042,12 +2081,8 @@ async function construire(): Promise<void> {
       await derouler()
       await maintenir(2.6, (p) => radeau.pousser(p), () => void dire(PAROLES_RADEAU.pousser.qui, PAROLES_RADEAU.pousser.texte, true, 'oui'))
       return
-    } else {
-      const d = PAROLES_RADEAU.tropTot[trop++ % 2]
-      noter('trop tôt : on renvoie au plan')
-      papierARelire.allumer()
-      voix.libre(dire(d.qui, d.texte, true, 'non').finally(() => setTimeout(() => papierARelire.eteindre(), 4000)))
-    }
+    } else if (v === 'attache' && poses && faux++) renvoyer(faux > 2 && !propose('poser-un-tronc') ? PAROLES_RADEAU.plein : PAROLES_RADEAU.compte)
+    else renvoyer(PAROLES_RADEAU.tropTot[v === 'attache' && poses ? 0 : trop++ % 2])
   }
 }
 /** Plume va prendre la corde lovée sur la grève et la rapporte au chantier, dans ses ailes. */

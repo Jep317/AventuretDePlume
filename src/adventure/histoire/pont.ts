@@ -479,7 +479,8 @@ export const MOMENTS_PONT: Moment[] = [
     tranche: C,
     lieu: 'riviere.berge-aux-saules',
     fois: 'repetable',
-    si: { tous: [{ joue: 'berge-aux-saules' }, { fait: 'radeau.troncs', max: 3 }] },
+    // Le plan demande trois troncs ; il y a de la place pour quatre et cinq au tas : l'enfant lit le nombre et s'arrête seul.
+    si: { tous: [{ joue: 'berge-aux-saules' }, { fait: 'radeau.troncs', max: 3 }, { non: { fait: 'radeau.attache' } }] },
     pas: [
       {
         t: 'geste',
@@ -494,11 +495,19 @@ export const MOMENTS_PONT: Moment[] = [
     ],
   },
   {
+    id: 'reprendre-un-tronc',
+    tranche: C,
+    lieu: 'riviere.berge-aux-saules',
+    fois: 'repetable',
+    si: { tous: [{ joue: 'berge-aux-saules' }, { fait: 'radeau.troncs', min: 1 }, { non: { fait: 'radeau.attache' } }] },
+    pas: [{ t: 'geste', geste: 'toucher', sur: 'chantier-du-radeau', issues: [{ id: 'repris', montre: 'un tronc retourne au tas', effets: [{ ajouter: 'radeau.troncs', de: -1 }] }] }],
+  },
+  {
     id: 'attacher-avec-la-corde',
     tranche: C,
     lieu: 'riviere.berge-aux-saules',
     fois: 'une',
-    si: { tous: [{ fait: 'radeau.troncs', min: 4 }, { possede: 'corde' }, { non: { fait: 'radeau.attache' } }] },
+    si: { tous: [{ fait: 'radeau.troncs', min: 3, max: 3 }, { possede: 'corde' }, { non: { fait: 'radeau.attache' } }] },
     pas: [{ t: 'geste', geste: 'tourner', sur: 'chantier-du-radeau', objet: 'corde', defi: 'plan-du-radeau', issues: [{ id: 'serre', montre: 'Plume glisse la corde, puis la fait tourner pour serrer', effets: [{ mettre: 'radeau.attache', a: true }] }, { id: 'pas-assez', aide: true }] }],
   },
   {
@@ -506,7 +515,7 @@ export const MOMENTS_PONT: Moment[] = [
     tranche: C,
     lieu: 'riviere.berge-aux-saules',
     fois: 'une',
-    si: { tous: [{ fait: 'radeau.troncs', min: 4 }, { non: { possede: 'corde' } }, { non: { fait: 'radeau.attache' } }] },
+    si: { tous: [{ fait: 'radeau.troncs', min: 3, max: 3 }, { non: { possede: 'corde' } }, { non: { fait: 'radeau.attache' } }] },
     pas: [{ t: 'geste', geste: 'maintenir', sur: 'chantier-du-radeau', defi: 'plan-du-radeau', issues: [{ id: 'tresse', montre: 'les écureuils tressent des lianes pendant que Plume maintient', effets: [{ mettre: 'radeau.attache', a: true }] }] }],
   },
   {
@@ -731,7 +740,7 @@ export const PAROLES_FIRMIN = {
   terminus: { qui: 'firmin', texte: 'Terminus ! Tout le monde descend !', emotion: { nom: 'joie', force: 2 } },
 } satisfies Record<string, { qui: string; texte: string; emotion: Emotion }>
 
-const P3_RADEAU = 'Mets les quatre troncs côte à côte. Attache-les avec deux tours de corde. Quand c’est solide, pousse le radeau dans l’eau.'
+const P3_RADEAU = 'Mets trois troncs côte à côte. Attache-les avec deux tours de corde. Quand c’est solide, pousse le radeau dans l’eau.'
 const P3_PLAN = 'Un barrage arrête l’eau. Mais si on laisse un passage sur le côté, une passe, l’eau continue de couler. La roue du moulin peut tourner, et le lac reste plein.'
 
 export const DEFIS_PONT: Defi[] = [
@@ -820,15 +829,15 @@ export const DEFIS_PONT: Defi[] = [
   {
     id: 'plan-du-radeau',
     tranche: C,
-    but: 'construire le radeau dans le bon ordre',
+    but: 'construire le radeau avec le bon nombre de troncs, dans le bon ordre',
     attendu: { type: 'ordre', elements: ['troncs', 'attacher', 'pousser'] },
     consigne: 'imprimerie',
     reponse: 'geste',
     mots: ['Mets', 'troncs', 'Attache', 'corde', 'Pousse', 'radeau'],
-    constantes: ['troncs', 'attache', 'pousse'],
-    erreurs: ['ordre', 'quantité (deux tours)', 'condition (version longue)'],
+    constantes: ['trois', 'troncs', 'attache', 'pousse'],
+    erreurs: ['ordre', 'quantité (trois troncs, deux tours)', 'condition (version longue)'],
     versions: {
-      P1: { texte: '1. Mets les troncs. 2. Attache-les. 3. Pousse le radeau.' },
+      P1: { texte: '1. Mets trois troncs. 2. Attache-les. 3. Pousse le radeau.' },
       P3: { texte: P3_RADEAU },
       P5: { texte: `${P3_RADEAU} Si tu n’as pas de corde, demande-nous des lianes. Ne pousse pas le radeau avant d’avoir serré les nœuds, sinon il se défait !` },
     },
