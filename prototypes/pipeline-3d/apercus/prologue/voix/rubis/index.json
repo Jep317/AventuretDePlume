@@ -6108,5 +6108,33 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "bd327b8f": {
+  "qui": "rubis",
+  "texte": "Touche ma lanterne : je la lève bien haut !",
+  "fichier": "bd327b8f.mp3",
+  "sim": 0.94,
+  "entendu": "touche ma lanterne, je la lève bien haut !",
+  "duree": 2.26,
+  "exag": 0.79,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 2
+  }
+ },
+ "1ec90bcf": {
+  "qui": "rubis",
+  "texte": "Il fait trop noir ! On ne voit plus la branche.",
+  "fichier": "1ec90bcf.mp3",
+  "sim": 1.0,
+  "entendu": "Il fait trop noir ! On ne voit plus la branche !",
+  "duree": 3.6,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "peur",
+   "force": 1
+  }
  }
 }
