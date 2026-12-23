@@ -34,14 +34,14 @@ function anneau(x: number, z: number, r: number, n: number, graine: number): [nu
 /** Une couronne de touffes au pied de chaque [x, z, rayon]. */
 const autour = (pieds: L, graine: number): L => pieds.flatMap(([x, z, r], k) => T(anneau(x, z, r, Math.round(10 + r * 20), graine + k), (i) => 0.4 + (i % 4) * 0.1))
 // Les pieds de la place (scene/place.decor.json) : arbres, panneau, réverbères, poteau.
-const PIEDS: L = [[-5.4, -0.9, 0.35], [-5.4, 2.2, 0.35], [6.6, 3.6, 0.35], [-5.6, -3.6, 0.3], [-2.05, -3.55, 0.12], [4.3, 1.0, 0.12], [-4.9, 0.6, 0.12], [3.0, 0.9, 0.12]]
+const PIEDS: L = [[-5.4, -0.9, 0.35], [-7.0, 0.7, 0.35], [8.4, 4.2, 0.35], [-5.6, -3.6, 0.3], [-2.05, -3.55, 0.12], [5.6, 1.05, 0.12], [-4.9, 0.6, 0.12], [4.2, 2.3, 0.12]]
 
 /** La place : l'herbe autour du pavé (place_sol.py), le bord du chemin du moulin ; buissons au loin seulement. */
 function place(): Object3D {
-  const pave = (x: number, z: number) => (Math.abs(x) < 6.3 && z > -5.1 && z < 3.5) || (x > 3.4 && Math.abs(z - 1.6 - (x - 3.5) * 0.35) < 0.85) || (x > -3.5 && x < 0.6 && z < -3.9)
-  const moulin = (x: number, z: number) => x < -5 && Math.abs(z + 0.8 + (x + 5) * 0.12) < 0.75
+  const pave = (x: number, z: number) => (Math.abs(x) < 6.3 && z > -5.1 && z < 3.5) || (x < -3.4 && Math.abs(z - 1.6 - (-x - 3.5) * 0.35) < 0.85) || (x > -3.5 && x < 0.6 && z < -3.9)
+  const moulin = (x: number, z: number) => x > 5 && Math.abs(z - 2.0 + (x - 5) * 0.05) < 0.75
   const herbe = (x: number, z: number) => !pave(x, z) && !moulin(x, z) && z > -3.2 && Math.abs(x) < 13.8 && z < 7.8
-  const loin = (x: number, z: number) => herbe(x, z) && (Math.abs(x) > 8.5 || z > 5.5) && !(x > 6 && z < 5)
+  const loin = (x: number, z: number) => herbe(x, z) && (Math.abs(x) > 8.5 || z > 5.5) && !(x > 6 && z < 5) && !(x < -6 && z > 0.5 && z < 5)
   return garnir(
     [...T(semer(1400, -14, 14, -3.2, 7.8, herbe, 81), (i) => 0.7 + (i % 5) * 0.14),
       // quelques brins entre les pavés, le long de la bordure (z = 3,4) et au pied des façades
@@ -60,10 +60,13 @@ function place(): Object3D {
 function rue(): Object3D {
   const touf = [
     ...T(long(90, -8.2, -2.24, 10.0, -2.24, 0.05, 91), (i) => 0.4 + (i % 3) * 0.1),     // pied des maisons des habitants
-    ...T(long(90, -8.2, 2.36, 8.2, 2.36, 0.05, 92), (i) => 0.4 + (i % 3) * 0.1),       // pied des maisons d'en face
+    ...T(long(60, -8.2, 2.36, 3.4, 2.36, 0.05, 92), (i) => 0.4 + (i % 3) * 0.1),       // pied des maisons d'en face
     ...T(long(30, -2.0, -2.36, 2.0, -2.36, 0.05, 93), (i) => 0.55 + (i % 3) * 0.12),   // le bord de l'aire de jeux
+    // la place de la gare : au pied des maisons du sud et de l'est, au pied de l'arbre du milieu
+    ...T(long(45, 2.95, 4.5, 2.95, 10.8, 0.05, 96), (i) => 0.4 + (i % 3) * 0.1), ...T(long(60, 3.3, 11.24, 12.6, 11.24, 0.05, 97), (i) => 0.4 + (i % 3) * 0.1),
+    ...autour([[7.6, 6.9, 0.45]], 98),
   ]
-  return garnir(touf, [...T(long(14, -8.0, -2.24, 10.0, -2.24, 0.04, 94), (i) => 0.5 + (i % 3) * 0.1), ...T(long(10, -8.0, 2.36, 8.0, 2.36, 0.04, 95), (i) => 0.5 + (i % 3) * 0.1)])
+  return garnir(touf, [...T(long(14, -8.0, -2.24, 10.0, -2.24, 0.04, 94), (i) => 0.5 + (i % 3) * 0.1), ...T(long(7, -8.0, 2.36, 3.4, 2.36, 0.04, 95), (i) => 0.5 + (i % 3) * 0.1)])
 }
 
 /** La rue de la boulangerie : un peu d'herbe au pied des façades (z = 0) et autour du muret du bout. */

@@ -1,6 +1,6 @@
 {
  "nom": "Décor du ponton du port (lot RP)",
- "regle": "meubles de décor jamais surveillés ; terrain : posé sur le relief (littoral-relief.ts) ; flotte : suit la marée (eau.ts, flotter) ; les modele.* sont plantés par la page ; port de nuit (lot TQ) : remise, sa porte, sa barre, son toit, la lentille et sa bâche accrochées à la remise ; bitte du nœud (port_bitte) ; farces au toucher (lot F4, 22/12) : crabe sur le sable qui file de côté (glisser), algues qui ondulent sur l'estran (balancer)",
+ "regle": "meubles de décor jamais surveillés ; terrain : posé sur le relief (littoral-relief.ts) ; flotte : suit la marée (eau.ts, flotter) ; les modele.* sont plantés par la page ; port de nuit (lot TQ) : remise, sa porte, sa barre, son toit, la lentille et sa bâche accrochées à la remise ; bitte du nœud (port_bitte) ; farces au toucher (lot F4, 22/12) : crabe sur le sable qui file de côté (glisser), algues qui ondulent sur l'estran (balancer) ; à gauche, le quai de bois du port (quai_bout) et ce qu'il porte, aux places de quai.decor.json vues d'ici : x = -2,2 - z du quai, z = 11 + x du quai, lacet - 1,5708 (src/survol.test.ts le vérifie)",
  "decor": [
   {
    "id": "aiguille.heures",
@@ -61,6 +61,40 @@
     0.8
    ],
    "lacet": 0.4
+  },
+  {
+   "id": "quai-de-bois",
+   "objet": "quai_bout",
+   "en": [
+    -2.2,
+    8.4
+   ],
+   "lacet": -1.5708
+  },
+  {
+   "id": "reverbere.bois",
+   "objet": "quai_reverbere",
+   "en": [
+    -1.58,
+    4.38
+   ],
+   "lacet": -1.5708
+  },
+  {
+   "objet": "quai_banc_capitaine",
+   "en": [
+    -1.8,
+    5.35
+   ],
+   "lacet": -1.2208
+  },
+  {
+   "objet": "quai_casier_homard",
+   "en": [
+    -3.0,
+    6.35
+   ],
+   "lacet": -1.8708
   },
   {
    "objet": "quai_reverbere",
@@ -199,7 +233,7 @@
     30,
     12
    ],
-   "lacet": 2.9,
+   "lacet": 1.7,
    "echelle": 1.2,
    "flotte": true,
    "tirant": 0.2
@@ -207,8 +241,8 @@
   {
    "objet": "quai_phare",
    "en": [
-    34,
-    -22
+    28,
+    24.8
    ],
    "lacet": -0.4,
    "socle": 3.2

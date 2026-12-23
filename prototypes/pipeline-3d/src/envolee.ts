@@ -11,9 +11,10 @@
 import { Box3, BoxGeometry, CatmullRomCurve3, Matrix4, Mesh, MeshBasicMaterial, SphereGeometry, Vector3, type BufferGeometry, type Object3D } from 'three'
 import { equipementPorte } from './equipement-vol'
 import { AILES } from './heros'
-import type { Personnage } from './personnage'
+import { aPied, Marche } from './marche'
+import { NATUREL, type Personnage } from './personnage'
 import { solidesSous } from './solides'
-import { Sautiller, VIF, type FormeSaut, type ImageSaut, type Vivant } from './vie'
+import { tourner, VIF, type FormeSaut, type ImageSaut, type Vivant } from './vie'
 
 /** Ce qu'une page fait avancer : des petits sauts ou une envolée. `temps` : le temps du trajet (un coup d'ailes le presse). */
 export interface Trajet {
@@ -46,14 +47,16 @@ export class Envolee implements Trajet {
   private readonly centre: number     // la hauteur du milieu du corps : c'est autour de lui qu'on se penche et qu'on tourne
   private coup = 0
   private pose = false
-  private lacet = 0
+  private lacet: number
   private vu = 0
+  private tVu = -1
   constructor(points: Vector3[], readonly maniere: Maniere, readonly b: Personnage, readonly vie: Vivant, readonly haut = FORMES[maniere].haut, private readonly serres: Vector3[] = []) {
     this.c = new CatmullRomCurve3(points.map((p) => p.clone()), false, 'centripetal')
     this.f = FORMES[maniere]
     this.d = Math.max(0.55, this.c.getLength() / this.f.vitesse)
     this.duree = this.f.elan + this.d + this.f.recue
     this.centre = b.fiche.taille * 0.45
+    this.lacet = b.racine.rotation.y
   }
 
   /** Un coup d'ailes : tout va plus vite un instant ; plusieurs touches s'ajoutent. */
@@ -77,13 +80,17 @@ export class Envolee implements Trajet {
     const k = this.maniere === 'filer' ? lisse(u ** 0.85) : 0.35 * lisse(u) + 0.65 * u
     const pos = this.c.getPointAt(Math.min(1, Math.max(0, k)))
     const tan = this.c.getTangentAt(Math.min(0.999, Math.max(0.001, k)))
-    if (Math.hypot(tan.x, tan.z) > 1e-3) this.lacet = Math.atan2(tan.x, tan.z)
+    // Elle se tourne vers où elle va en prenant son élan, au lieu de pivoter d'un coup au départ.
+    const dt = this.tVu < 0 ? 0 : Math.max(0, Math.min(0.1, t - this.tVu))
+    this.tVu = t
+    if (Math.hypot(tan.x, tan.z) > 1e-3) this.lacet = NATUREL.vol ? tourner(this.lacet, Math.atan2(tan.x, tan.z), dt, 13) : Math.atan2(tan.x, tan.z)
     // Elle monte en quittant le sol, redescend avant le but.
     const monte = lisse(s / Math.min(0.5, d * 0.4)), descend = lisse((d - s) / Math.min(0.6, d * 0.45))
     const air = t < f.elan ? 0 : monte * descend
     let h = this.haut * air, pente = f.pente * Math.sin(Math.PI * u ** 0.8), roulis = 0
     // Le freinage : le corps se redresse, les ailes devant.
-    pente -= 0.3 * lisse((u - 0.72) / 0.14) * lisse((1 - u) / 0.14)
+    const pose = lisse((u - 0.7) / 0.18)
+    pente -= NATUREL.vol ? 0.42 * pose * lisse((1 - u) / 0.09) : 0.3 * lisse((u - 0.72) / 0.14) * lisse((1 - u) / 0.14)
     if (this.maniere === 'voleter') {
       const z = Math.sin(s * 7.5)
       pos.x += Math.cos(this.lacet) * 0.07 * z * air
@@ -107,9 +114,11 @@ export class Envolee implements Trajet {
     // Près d'un mur ou d'un réverbère, elle les replie et file sur son élan (comme Margot à la porte : voler.ts).
     let replie = 1
     for (const p of this.serres) replie = Math.min(replie, lisse((Math.hypot(p.x - pos.x, p.z - pos.z) - 0.15) / 0.35))
-    const ailes = replie * (this.maniere === 'filer' ? Math.max(air, 0.7 * lisse(t / f.elan) * (t < f.elan ? 1 : 0)) : air)
-    const plane = this.maniere === 'planer' && u > 0.25 && u < 0.78
-    this.vie.vol = fini ? null : { air, ailes, pente, roulis, phase: plane ? null : t, coup: this.coup }
+    // Pour se poser, elles restent grandes ouvertes jusqu'au sol (elles freinent), puis se referment une fois posée.
+    const frein = !NATUREL.vol || t < f.elan ? 0 : r > 0 ? 1 - 0.4 * lisse(r / f.recue) : pose
+    const ailes = replie * Math.max(frein, this.maniere === 'filer' ? Math.max(air, 0.7 * lisse(t / f.elan) * (t < f.elan ? 1 : 0)) : air)
+    const plane = (this.maniere === 'planer' && u > 0.25 && u < 0.78) || (NATUREL.vol && r > 0)
+    this.vie.vol = fini ? null : { air, ailes, pente, roulis, phase: plane ? null : t, coup: this.coup, pose: r > 0 ? 1 : pose }
     return { pos, accroupi: Math.max(0, accroupi), enLair: air > 0, lacet: this.lacet, fini }
   }
 }
@@ -244,7 +253,8 @@ export function sEnvole(b: Personnage, vie: Vivant): boolean {
  * page dit si ce personnage vole ici (dehors, les ailes libres) ; `bas` : sans monter plus haut (en mètres), pour un cadre serré ; `#maniere=sauts` ou `#maniere=vrille` force, pour comparer.
  */
 export function enRoute(points: Vector3[], b: Personnage, vie: Vivant, o: { vole: boolean; f?: FormeSaut; pause?: number; maniere?: Maniere; bas?: number }): Trajet {
-  const sauts = () => noter(new Sautiller(points, o.f ?? VIF, o.pause ?? 0.03))
+  // Sans voler : les petits oiseaux sautillent, tous les autres marchent (src/marche.ts).
+  const sauts = () => noter(aPied(points, b, vie, o.f ?? VIF, o.pause ?? 0.03))
   if (!sEnvole(b, vie) || !o.vole || FORCE === 'sauts' || points.length < 2 || !b.racine.parent) return sauts()
   let long = 0
   for (let i = 1; i < points.length; i++) long += points[i].distanceTo(points[i - 1])
@@ -267,4 +277,4 @@ export function enRoute(points: Vector3[], b: Personnage, vie: Vivant, o: { vole
 /** Pour les robots : combien de trajets de chaque manière depuis l'ouverture de la page. */
 const compte: Record<string, number> = {}
 if (typeof window !== 'undefined') Object.assign(window, { envolees: compte, genes })
-function noter<T extends Trajet>(s: T): T { const m = s instanceof Envolee ? s.maniere : 'sauts'; compte[m] = (compte[m] ?? 0) + 1; return s }
+function noter<T extends Trajet>(s: T): T { const m = s instanceof Envolee ? s.maniere : s instanceof Marche ? 'marche' : 'sauts'; compte[m] = (compte[m] ?? 0) + 1; return s }

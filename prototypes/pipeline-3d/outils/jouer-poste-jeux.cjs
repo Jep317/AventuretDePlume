@@ -2,7 +2,7 @@
 // (dist-tournee/tournee.html), EN TOUCHANT L'ÉCRAN. Trois parties, une page chacune :
 //   trouves : Milo propose, on refuse (il ne redemande pas), on le touche ; une annonce avec toutes les aides, « Arrêter »
 //             au milieu, puis Mila et Milo ; le timbre ; on recharge : le deuxième tour ; on recharge : tout est reperdu ;
-//             Mila porte ses lunettes dans la rue ;
+//             Mila porte ses lunettes dans la rue ; on voit Milo entrer la première fois, et on sort par la porte ;
 //   carte   : Barnabé propose ; l'ami, l'image, la phrase dans le désordre, les deux mots ; la carte au mur, le timbre ;
 //             on recharge : la réponse ; on relit le mur ;
 //   soir    : « Oui, c'est fini » : Milo rentre avant la casquette.
@@ -76,6 +76,7 @@ let rater          // ce que la page montrait quand ça a raté
 
   if (partie === 'trouves') {
     await p.goto(adresse('objets-trouves', '&annexes=neuf'))
+    await dit('Milo arrive à la poste'); await p.waitForTimeout(300); await capture('milo-entre')
     await p.waitForSelector('[data-choix="annexe-non"]'); await p.waitForTimeout(400); await capture('proposition')
     const joues = (await etat()).joues.filter((j) => j !== 'tournee-finie').join()
     await choix('annexe-non'); await dit('j’essaie'); await pret(); await p.waitForTimeout(1000)
@@ -111,6 +112,8 @@ let rater          // ce que la page montrait quand ça a raté
     e = await pret(); verif(e.ouverts.length === 8 && e.annexes.traces['objets-trouves'].tour === 1, 'tout est revenu sur l’étagère'); await capture('reperdu')
     verif((await p.locator('.billet-texte').textContent()).includes('deux amies'), 'une autre annonce')
     await p.click('.billet >> text=Arrêter'); await vueFin(joues)
+    // La porte se touche aussi pendant la question de Barnabé, et Milo n'est pas devant : c'est « Pas encore ».
+    await toucher('option:pas-encore'); await p.waitForFunction(() => window.tournee.etat().lieu === 'village.place')
   }
 
   if (partie === 'carte') {
