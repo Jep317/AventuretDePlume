@@ -388,6 +388,8 @@ solide qui se cache lui-même) et faire rejouer à chaque robot un état où les
 - *Une ouverture plus basse que l'oiseau se passe allongé* : `couche` d'un passage (voler.ts), la fenêtre de la poste.
 - *Celui qui se tourne vers quelqu'un tend les mains de ce côté-là* : Copeau, posé derrière les fagots et tourné vers
   Plume, avait les mains dedans. Regarder ce qu'il y a DEVANT lui une fois tourné, pas seulement sous ses pieds.
+- *Un robot n'attend pas une étape qui passe toute seule* : le coffre de la fin de journée s'ouvre seul (1,2 s en accéléré) ;
+  sous la sonde, le robot le manquait et s'arrêtait à la fin de la nuit. Il accepte maintenant le coffre déjà ouvert.
 
 ## 7. Mettre un personnage dans un tableau du jeu
 
