@@ -1144,7 +1144,7 @@ async function planche(id: string): Promise<void> {
     o.position.copy(dansLEau)
     o.racine.visible = true
     o.racine.updateMatrixWorld(true)
-    if (o2.dit) void dire(o2.dit.qui, o2.dit.texte)
+    if (o2.dit) void dire(o2.dit.qui, o2.dit.texte, true)      // une aide : coupée, elle reste écrite
     if (ICI(brindille)) {
       // Brindille nage jusqu'à la planche, plonge le nez dessous et la renvoie d'un coup de queue sur le passage.
       tenirBouder(false)

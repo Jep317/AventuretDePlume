@@ -541,7 +541,7 @@ async function laLettreEtLeTableau(): Promise<void> {
     const issue = g.pas.issues.find((o) => o.id === c)
     etat = step(H, etat, ctx, c)
     if (issue && 'aide' in issue && issue.aide) {
-      if (issue.dit) await dire(issue.dit.qui, issue.dit.texte)
+      if (issue.dit) await dire(issue.dit.qui, issue.dit.texte, !!issue.aide)      // une aide coupée reste écrite
       await scene?.regler({ ...reglage(etat.lieu), rendre: true })
       continue
     }

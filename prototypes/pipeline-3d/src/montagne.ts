@@ -296,7 +296,7 @@ async function geste(m: Moment, g: Geste): Promise<void> {
       etat = step(H, etat, ctx, issue)
       if (o.montre) await temps(o.montre)
       if (!o.aide) return
-      if (o.dit) await dire(o.dit.qui, o.dit.texte)
+      if (o.dit) await dire(o.dit.qui, o.dit.texte, !!o.aide)      // une aide coupée reste écrite
       // Pas la bonne heure : le réveil reste muet ; Plume dit comment on lit l'heure (lot CR7), relit le mot de la porte, puis on retourne aux aiguilles.
       await scene?.lire?.('mot-de-la-porte', texteDe('mot-de-la-porte'))
       const w = waiting(H, etat, ctx)
@@ -520,7 +520,7 @@ async function auSoir(): Promise<void> {
     if (w?.pas.t !== 'geste') throw new Error(`${m} : un geste était attendu`)
     const o = w.pas.issues.find((x) => x.id === c)!
     etat = step(H, etat, ctx, c)
-    if (o.dit) await dire(o.dit.qui, o.dit.texte)
+    if (o.dit) await dire(o.dit.qui, o.dit.texte, !!o.aide)      // une aide coupée reste écrite
     await scene!.regler({ papiers: auTableau(), ...(o.aide && { rendre: id }) })
     if (!o.aide) { await attendre(0.9); await derouler(); garder(etat) }
   }
