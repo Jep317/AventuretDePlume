@@ -304,10 +304,11 @@ const parNom = new Map<string, string>([['plume', 'plume'], ...AVENTURE.personna
 const casesDuTexte = new Map<string, string[]>()
 for (const [c, l] of blocs) for (const b of l) if (b.moment || !/^(prologue|pont|rive|nuit|lahaut)$/.test(CASES.find((x) => x.id === c)!.chapitre)) for (const x of b.l) if (x.k === 'v') casesDuTexte.set(x.id, [...(casesDuTexte.get(x.id) ?? []), c])
 const PARTOUT = new Set(['chemins', 'toucher', 'attente'])
+const seJoue = (c: (typeof CASES)[number], r: Releve): boolean => !!c.vu?.some((v) => v.page.test(r.page) && (!v.lieu || v.lieu.test(r.lieu)) && (!v.voie || v.voie.test(r.voie)) && (!v.etape || v.etape.test(r.etape ?? '')))
 /** La case d'un relevé : d'après la page et le lieu, sauf si sa phrase n'est dite que dans une autre case de l'histoire. */
 const derniere: Record<string, string> = {}
 for (const r of releves) {
-  const ids = r.genre === 'dit' ? parTexte.get(plat(r.texte)) ?? [] : [], ici = CASES.find((c) => c.vu?.some((v) => v.page.test(r.page) && (!v.lieu || v.lieu.test(r.lieu)) && (!v.voie || v.voie.test(r.voie)) && (!v.etape || v.etape.test(r.etape ?? ''))))
+  const ids = r.genre === 'dit' ? parTexte.get(plat(r.texte)) ?? [] : [], ici = CASES.find((c) => seJoue(c, r))
   const dites = [...new Set(ids.flatMap((i) => casesDuTexte.get(i) ?? []))].filter((c) => !PARTOUT.has(c) && CASES.find((x) => x.id === c)!.vu?.some((v) => v.page.test(r.page)))
   const exacte = dites.length === 1 ? dites[0] : dites.includes(ici?.id ?? '') ? ici!.id : undefined
   // Un écrit, un choix, une phrase sans fiche : là où l'on était juste avant, dans la même page et le même lieu.
@@ -387,7 +388,12 @@ for (const c of sansImage) {           // un tableau que les robots ne montrent 
   const i = blocs.get(c.id)!.flatMap((b) => b.l).find((x) => x.i)?.i
   if (i) cameras.set(c.id, [{ i, f: [...imageDe].find(([, x]) => x === i)![0] }])
 }
-const vignettes = demander([...cameras.values()].filter((l) => l.length).map((l) => [abs(l[Math.min(1, l.length - 1)].f), 'vignette']))
+/** L'image du chemin : une réplique dite sur place plutôt qu'un papier lu de près, et pas la toute première (la caméra arrive). */
+const affiche = new Map(CASES.map((c) => {
+  const l = cameras.get(c.id)!, bonnes = l.filter((g) => releves.some((r) => r.images[0] === g.f && r.genre === 'dit' && seJoue(c, r)))
+  return [c.id, (bonnes[1] ?? bonnes[0] ?? l[1] ?? l[0])?.f as string | undefined]
+}))
+const vignettes = demander([...affiche.values()].filter((f): f is string => !!f).map((f) => [abs(f), 'vignette']))
 
 // ─── Les animations au toucher ───
 const FARCES_DITES: Record<string, string> = { ricochet: 'fait des ricochets', filer: 'file se cacher', balancer: 'se balance', nuage: 'fait un nuage', glisser: 'glisse', clignoter: 'clignote', gicler: 'gicle', bourdonner: 'bourdonne', battant: 's’ouvre et se ferme', refermer: 'se referme', basculer: 'bascule', plouf: 'plonge', trou: 'sort et rentre', tourner: 'tourne', sautiller: 'sautille', culbute: 'fait une culbute', envoler: 's’envole', vaciller: 'vacille', retourner: 'se retourne', emporter: 's’envole au vent', claquer: 'claque', fuite: 'fuit', peche: 'pêche', piquer: 'pique du bec', sautEau: 'saute hors de l’eau', tomber: 'tombe', rebondir: 'rebondit', rentrer: 'rentre dans sa coquille', secouer: 'se secoue', ploc: 'fait ploc', luire: 's’allume', culEnLair: 'plonge la tête', cubes: 's’empilent', toupie: 'tourne', diable: 'sort comme un diable', araignee: 'descend de son fil', 'chauve-souris': 's’envole' }
@@ -436,7 +442,7 @@ const donnees = {
   chapitres: CHAPITRES,
   cases: CASES.map((c) => ({
     id: c.id, ch: c.chapitre, titre: c.titre, resume: c.resume, essai: c.essai, heros: c.heros, tronc: c.tronc, suites: c.suites ?? [],
-    vues: cameras.get(c.id)!.map(({ i }) => i), vuesDe: Object.fromEntries(HEROS.filter((h) => h !== c.heros && cameras.get(`${c.id}|${h}`)?.length).map((h) => [h, cameras.get(`${c.id}|${h}`)!.map(({ i }) => i)])), vignette: vignettes[abs(cameras.get(c.id)!.at(Math.min(1, cameras.get(c.id)!.length - 1))?.f ?? '')]?.vignette,
+    vues: cameras.get(c.id)!.map(({ i }) => i), vuesDe: Object.fromEntries(HEROS.filter((h) => h !== c.heros && cameras.get(`${c.id}|${h}`)?.length).map((h) => [h, cameras.get(`${c.id}|${h}`)!.map(({ i }) => i)])), vignette: vignettes[abs(affiche.get(c.id) ?? '')]?.vignette,
     blocs: blocs.get(c.id)!.filter((b) => b.l.length).map(({ titre, si, l }) => ({ titre, si, l })), sons: sonsDe(c), farces: farces.get(c.id),
   })),
   voix, docs, bruits,

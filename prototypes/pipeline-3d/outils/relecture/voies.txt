@@ -54,4 +54,4 @@ piste|jouer-passages.cjs piste|roussette
 brasero|jouer-grottes.cjs --voie D --pixel7|pistache
 courrierM|jouer-courrier.cjs --matin
 courrierD|jouer-courrier.cjs --demain
-courrierE|jouer-courrier.cjs --etoiles
+courrierE|jouer-courrier.cjs --mots colis-d1,colis-d6,colis-d10,d1-1,d9-3
