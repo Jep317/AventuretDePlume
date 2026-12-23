@@ -4433,6 +4433,9 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
 - *Plume dit ses chemins* (`src/chemins-dits.ts`, textes dans `src/chemins-dits.textes.ts`) : à l'arrivée s'il y en a deux au moins, une
   fois par lieu, et en dernière relance ; le rond du chemin nommé sautille (`nav.parler(vers)`). Un toucher arrête la liste. Un
   nouveau lieu = ses phrases dans ce fichier. Rien pendant le prologue (son but est dit par `prologue.ts`), ni avant la dispute du pont.
+- *À la souris, un seul rond* (Jérémie, 23/12 : « Bizarre les doubles cercles ») : survoler un chemin fait grossir son rond (`survole`,
+  reperes.ts), qui se montre même entre deux battements. Le sol ne s'éclaire plus : dans la rue, le fichier de lieu et le décor déclarent
+  chacun leur bout de chemin, d'où deux flaques claires. Les deux se touchent toujours ; une porte ou un panneau s'éclaire encore.
 - *Leçon robot* : à la souris les ronds vont et viennent ; les lire dans le même `waitForFunction` qui les attend.
 
 - **Des boutons sur l'image ne couvrent rien de touchable** (`#choix.en-bas`, `src/nuit.css`). À la halte, au téléphone, les
