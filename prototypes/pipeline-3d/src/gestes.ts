@@ -72,6 +72,15 @@ export class Pince {
   readonly depasse: number
   private readonly bouts: { doigt: { os: string; bout: Vector3; r: number }; pouce: { os: string; bout: Vector3; r: number } }
 
+  private static readonly faites = new WeakMap<Personnage, Map<string, Pince>>()
+  /** La même pince déjà calculée pour ce personnage (15 ms chacune ; une page en essaie des dizaines), sinon une neuve. */
+  static pour(b: Personnage, ...suite: [cote: Cote, epaisseur: number, jeu: number, profondeur?: number, tourne?: number]): Pince {
+    const l = Pince.faites.get(b) ?? new Map<string, Pince>(), cle = suite.join('|')
+    Pince.faites.set(b, l)
+    if (!l.has(cle)) l.set(cle, new Pince(b, ...suite))
+    return l.get(cle)!
+  }
+
   /** `profondeur` : de combien la chose entre dans la main, derrière le point serré (le bord de la lettre).
    *  `tourne` : de combien la chose est tournée dans la main autour de la mâchoire (0 : elle entre dans le sens du
    *  doigt qui serre). C'est au geste de le choisir, avec le poignet le moins plié (src/donner.ts). */
