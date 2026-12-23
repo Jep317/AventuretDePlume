@@ -4985,5 +4985,47 @@
    "force": 2,
    "nuance": "conteuse"
   }
+ },
+ "e1332b8e": {
+  "qui": "caramel",
+  "texte": "Allô ? Allô ? Oh, on entend la mer !",
+  "fichier": "e1332b8e.mp3",
+  "sim": 1.0,
+  "entendu": "Allô ? Allô ? Oh, on entend la mer.",
+  "duree": 3.56,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "54fe77f8": {
+  "qui": "lucien",
+  "texte": "Ah, ma porte s’ouvre ! Merci, Caramel !",
+  "fichier": "54fe77f8.mp3",
+  "sim": 0.86,
+  "entendu": "Ah, ma porte s'ouvre. Merci, Caramelle.",
+  "duree": 4.08,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "74672a08": {
+  "qui": "caramel",
+  "texte": "Oh, le jour de mon petit mot est passé ! Je peux attendre la semaine prochaine.",
+  "fichier": "74672a08.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, le jour de mon petit mot est passé. Je peux attendre la semaine prochaine.",
+  "duree": 4.68,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

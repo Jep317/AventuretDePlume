@@ -12488,5 +12488,187 @@
    "nom": "malice",
    "force": 1
   }
+ },
+ "ed9465ee": {
+  "qui": "barnabe",
+  "texte": "Hmpf. Juste à l’heure ! Voilà de quoi remplir ta sacoche.",
+  "fichier": "ed9465ee.mp3",
+  "sim": 0.95,
+  "entendu": "Juste à l'heure, voilà de quoi remplir ta sacoche.",
+  "duree": 4.4,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "536a60a4": {
+  "qui": "plume",
+  "texte": "Oh, le jour de mon petit mot est passé ! Je peux attendre la semaine prochaine.",
+  "fichier": "536a60a4.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, le jour de mon petit mot est passé. Je peux attendre la semaine prochaine.",
+  "duree": 4.4,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "205e78eb": {
+  "qui": "rosalie",
+  "texte": "Pas maintenant, mon petit chou. Relis bien mon mot.",
+  "fichier": "205e78eb.mp3",
+  "sim": 1.0,
+  "entendu": "Pas maintenant, mon petit chou. Relis bien mon mot.",
+  "duree": 3.06,
+  "exag": 0.74,
+  "cfg": 0.44,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "381788ac": {
+  "qui": "lucien",
+  "texte": "Ah, ma porte s’ouvre ! Merci, Plume !",
+  "fichier": "381788ac.mp3",
+  "sim": 0.86,
+  "entendu": "À ma porte s'ouvre. Merci, Plume.",
+  "duree": 3.8,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "10ad5cde": {
+  "qui": "barnabe",
+  "texte": "Bois doucement, elle est bien froide. Hmpf… À ta santé !",
+  "fichier": "10ad5cde.mp3",
+  "sim": 0.9,
+  "entendu": "Bois doucement, elle est bien froide.  Amp, à ta santé.",
+  "duree": 5.76,
+  "exag": 0.48,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "151052a5": {
+  "qui": "rosalie",
+  "texte": "Bonne année, mon petit chou ! Tous en chœur !",
+  "fichier": "151052a5.mp3",
+  "sim": 0.89,
+  "entendu": "Bonne année, mon petit chou, tous en cœur !",
+  "duree": 2.94,
+  "exag": 0.95,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "379bddd6": {
+  "qui": "rosalie",
+  "texte": "À table, mon petit chou ! Il y en a pour tout le monde.",
+  "fichier": "379bddd6.mp3",
+  "sim": 1.0,
+  "entendu": "À table, mon petit chou, il y en a pour tout le monde.",
+  "duree": 3.7,
+  "exag": 0.93,
+  "cfg": 0.38,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "c18b57f2": {
+  "qui": "plume",
+  "texte": "Allô ? Allô ? Oh, on entend la mer !",
+  "fichier": "c18b57f2.mp3",
+  "sim": 0.86,
+  "entendu": "Allô ? Allô ? Oh, on entend la mère !",
+  "duree": 3.24,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "6068f9b3": {
+  "qui": "hector",
+  "texte": "Voyons, voyons… Trois beaux poissons ! Ils sont pour toi.",
+  "fichier": "6068f9b3.mp3",
+  "sim": 1.0,
+  "entendu": "Voyons, voyons, trois beaux poissons, ils sont pour toi.",
+  "duree": 3.76,
+  "exag": 0.67,
+  "cfg": 0.43,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "8c25b5ee": {
+  "qui": "hector",
+  "texte": "Voyons, voyons… Pas maintenant. Relis bien mon mot.",
+  "fichier": "8c25b5ee.mp3",
+  "sim": 1.0,
+  "entendu": "Voyons, voyons, pas maintenant, relis bien mon mot.",
+  "duree": 4.44,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "ab962d39": {
+  "qui": "barnabe",
+  "texte": "Hmpf. À deux, il est bien moins lourd !",
+  "fichier": "ab962d39.mp3",
+  "sim": 0.88,
+  "entendu": "Hum, à deux, il est bien moins lourd.",
+  "duree": 2.68,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "e985affd": {
+  "qui": "rosalie",
+  "texte": "Et on tourne, et on tourne ! Quel joli nez, mon petit chou !",
+  "fichier": "e985affd.mp3",
+  "sim": 1.0,
+  "entendu": "Et on tourne, et on tourne, quel joli nez, mon petit chou.",
+  "duree": 3.85,
+  "exag": 0.95,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 3
+  }
+ },
+ "11ca822f": {
+  "qui": "barnabe",
+  "texte": "Hmpf. Pas maintenant. Relis bien mon mot.",
+  "fichier": "11ca822f.mp3",
+  "sim": 0.86,
+  "entendu": "Hum, pas maintenant. Relis bien mon mot.",
+  "duree": 2.44,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }

@@ -4813,5 +4813,47 @@
    "force": 2,
    "nuance": "ému, voix qui tremble"
   }
+ },
+ "f3163f6d": {
+  "qui": "paillette",
+  "texte": "Allô ? Allô ? Oh, on entend la mer !",
+  "fichier": "f3163f6d.mp3",
+  "sim": 0.86,
+  "entendu": "Allô ? Allô ? Oh, on entend la mère !",
+  "duree": 3.88,
+  "exag": 0.7,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "0c1af891": {
+  "qui": "lucien",
+  "texte": "Ah, ma porte s’ouvre ! Merci, Paillette !",
+  "fichier": "0c1af891.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, ma porte s'ouvre. Merci, paillette.",
+  "duree": 4.24,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "da9a1961": {
+  "qui": "paillette",
+  "texte": "Oh, le jour de mon petit mot est passé ! Je peux attendre la semaine prochaine.",
+  "fichier": "da9a1961.mp3",
+  "sim": 1.0,
+  "entendu": "Oh ! Le jour de mon petit mot est passé. Je peux attendre la semaine prochaine.",
+  "duree": 4.6,
+  "exag": 0.76,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

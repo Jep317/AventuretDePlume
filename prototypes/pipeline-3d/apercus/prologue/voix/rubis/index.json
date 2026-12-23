@@ -4925,5 +4925,47 @@
   "exag": 0.75,
   "cfg": 0.35,
   "emotion": null
+ },
+ "08561c4c": {
+  "qui": "lucien",
+  "texte": "Ah, ma porte s’ouvre ! Merci, Rubis !",
+  "fichier": "08561c4c.mp3",
+  "sim": 0.86,
+  "entendu": "Ah, ma porte s'ouvre, merci Rubi.",
+  "duree": 3.6,
+  "exag": 0.67,
+  "cfg": 0.28,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "ad60e8d2": {
+  "qui": "rubis",
+  "texte": "Allô ? Allô ? Oh, on entend la mer !",
+  "fichier": "ad60e8d2.mp3",
+  "sim": 1.0,
+  "entendu": "Allô ? Allô ? Oh ! On entend la mer !",
+  "duree": 2.65,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "f6659ec4": {
+  "qui": "rubis",
+  "texte": "Oh, le jour de mon petit mot est passé ! Je peux attendre la semaine prochaine.",
+  "fichier": "f6659ec4.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, le jour de mon petit mot est passé. Je peux attendre la semaine prochaine.",
+  "duree": 4.98,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }
