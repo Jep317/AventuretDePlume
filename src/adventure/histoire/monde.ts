@@ -206,6 +206,7 @@ export const ELEMENTS: Element[] = [
   { id: 'tilleul', lieu: 'village.rue-de-mirabou', etats: [{ id: 'sans-lettre', si: { joue: 'lettre-du-tilleul' } }, { id: 'lettre-coincee' }], gestes: 'toucher : Plume fait un petit vol' },
   { id: 'banc', lieu: 'village.place', etats: [{ id: 'sans-lettre', si: { joue: 'lettre-sous-le-banc' } }, { id: 'lettre-cachee' }], gestes: 'toucher pour regarder dessous, derrière, devant' },
   { id: 'fontaine', lieu: 'village.place', etats: [{ id: 'fontaine' }] },
+  { id: 'auberge', lieu: 'village.place', etats: [{ id: 'auberge' }], gestes: 'le soir, toucher la porte pour aller dormir' },
   { id: 'fenetre', lieu: 'village.boulangerie', etats: [{ id: 'sans-lettre', si: { joue: 'lettre-de-la-fenetre' } }, { id: 'lettre-sur-le-rebord' }] },
   { id: 'comptoir', lieu: 'village.boulangerie', etats: [{ id: 'comptoir' }] },
   { id: 'caisses', lieu: 'port.quai', etats: [{ id: 'sans-lettre', si: { joue: 'lettre-des-caisses' } }, { id: 'lettre-entre-les-caisses' }] },
@@ -215,7 +216,7 @@ export const ELEMENTS: Element[] = [
   { id: 'horloge-du-ponton', lieu: 'port.ponton', etats: [{ id: 'horloge' }] },
   { id: 'bateau-des-loutres', lieu: 'port.ponton', etats: [{ id: 'navette', si: { fait: 'bateau.navette' } }, { id: 'amarre' }], gestes: 'toucher l’amarre pour la larguer' },
   { id: 'petite-crique', lieu: 'foret.plage-est', etats: [{ id: 'bateau-echoue', si: { fait: 'tempete.bilan.port', vaut: 'abime' } }, { id: 'bateau-arrive', si: { fait: 'bateau.navette' } }, { id: 'vide' }] },
-  { id: 'cloche-des-grottes', lieu: 'grottes.entree', etats: [{ id: 'immobile' }], gestes: 'maintenir pour tirer la corde, autant de fois que l’inscription le dit' },
+  { id: 'cloche-des-grottes', lieu: 'grottes.entree', etats: [{ id: 'immobile' }], gestes: 'toucher la corde (ou la tirer vers le bas), autant de fois que l’inscription le dit' },
   { id: 'carrefour', lieu: 'grottes.galerie', etats: [{ id: 'deux-plaques' }] },
   { id: 'porte-en-bois', lieu: 'grottes.galerie', etats: [{ id: 'fermee' }] },
   // ─── La halte de la rive est (lot RM) : étiquettes PROPOSÉES, à relire en jeu ───
@@ -256,6 +257,8 @@ const partout = (lieu: string) => ({ matin: lieu, 'apres-midi': lieu, soir: lieu
 export const PERSONNAGES: Personnage[] = [
   { id: 'barnabe', nom: 'Barnabé', espece: 'blaireau', ou: partout('village.poste'), veut: 'que son courrier soit livré ; ne pas paraître vieux', parle: 'bougon, phrases courtes, « Hmpf. » puis un compliment caché' },
   { id: 'rosalie', nom: 'Rosalie', espece: 'ourse', ou: { matin: 'village.boulangerie', 'apres-midi': 'village.boulangerie', soir: 'village.place' }, veut: 'retrouver la recette de sa grand-mère', parle: 'chaleureuse, parle de nourriture' },
+  // La femme de Barnabé (Jérémie, 23/12) : elle n'a jamais appris à lire. AUCUNE réplique ne doit la faire lire ou écrire.
+  { id: 'suzette', nom: 'Suzette', espece: 'blaireau', ou: partout('village.place'), veut: 'que chacun mange et dorme bien chez elle ; que Barnabé guérisse', parle: 'vive, tendre, taquine Barnabé' },
   { id: 'margot', nom: 'Margot', espece: 'mouette', ou: { matin: 'port.quai', 'apres-midi': 'village.place', soir: null }, veut: 'savoir ce qui se passe', parle: 'rapide, exclamations, répète les nouvelles' },
   { id: 'augustin', nom: 'Augustin', espece: 'mulot', ou: partout('riviere.rive-ouest'), veut: 'réparer son pont ; que la roue tourne', parle: 'inquiet, précis, parle de ses cinq enfants' },
   // Lola, une des cinq enfants d'Augustin (lot PA) : elle appelle Plume au grenier.

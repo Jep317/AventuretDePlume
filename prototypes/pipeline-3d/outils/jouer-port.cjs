@@ -44,61 +44,31 @@ const fs = require('fs')
   await voir('ponton:remise'); await photo('barre-mise')
   e = await etat()
   verifier(e.toitVisible && e.barre, 'la remise fermée devrait avoir son toit et sa barre', e)
-  // 4. Le nœud au doigt ou à la souris, d'après les étapes d'Ondine
+  // 4. Le nœud d'Ondine en deux touchers : la corde, puis la bitte
   await p.evaluate(() => window.essai.faireNoeud())
   await voir('')
   await photo('noeud-avant')
-  const ec = await p.evaluate(() => window.essai.ecranNoeud())
-  const L = Math.hypot(...ec.versBout)                       // 10 cm à l'écran, vers le bateau
-  const ux = ec.versBout[0] / L, uy = ec.versBout[1] / L
-  const r = 1.6 * L
   const cdp = doigt ? await p.context().newCDPSession(p) : null
-  const touche = async (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
-  const trace = async (pts) => {
+  const toucher = async (quoi) => {
+    const [x, y] = (await p.evaluate(() => window.essai.ecranNoeud()))[quoi]
     if (doigt) {
-      await touche('touchStart', ...pts[0])
-      for (const q of pts.slice(1)) { await touche('touchMove', ...q); await p.waitForTimeout(12) }
-      await touche('touchEnd', ...pts[pts.length - 1])
-    } else {
-      await p.mouse.move(...pts[0]); await p.mouse.down()
-      for (const q of pts.slice(1)) await p.mouse.move(...q, { steps: 2 })
-      await p.mouse.up()
-    }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    } else await p.mouse.click(x, y)
+    await voir('')
   }
-  // un tour à l'écran, dans le sens des aiguilles (vu d'en haut), partant du côté du bateau ; `part` : la fraction faite
-  const cercle = (part, sens = 1) => Array.from({ length: Math.round(40 * part) + 1 }, (_, k) => { const a = sens * (k / 40) * 2 * Math.PI; return [ec.x + (ux * Math.cos(a) - uy * Math.sin(a)) * r, ec.y + (uy * Math.cos(a) + ux * Math.sin(a)) * r] })
-  // un demi-tour, lâché : il revient doucement en arrière
-  await trace(cercle(0.5))
-  await voir('', 0.05)
+  // la bitte d'abord : rien ne se noue, une aide dit de prendre la corde
+  await toucher('bitte')
   e = await etat()
-  let sens = 1
-  if (e.noeud.tours < 0.2) {
-    // le sens de l'écran dépend de la caméra : on essaie l'autre (le geste n'a rien fait, c'est le but)
-    sens = -1
-    await trace(cercle(0.5, -1))
-    await voir('', 0.05)
-    e = await etat()
-  }
-  verifier(e.noeud.tours > 0.3 && e.etape === 0, 'un demi-tour devrait enrouler la corde à moitié', e)
-  await photo('demi-tour')
-  for (let k = 0; k < 10; k++) await voir('', 0.1)
+  verifier(!e.cordeTenue && e.etape === 0 && (await p.textContent('#aide-geste')) === 'Touche la corde.', 'la bitte sans la corde : une aide', e)
+  await toucher('corde')
   e = await etat()
-  verifier(e.noeud.tours < 0.05 && e.etape === 0, 'un tour lâché trop tôt devrait revenir en arrière', e)
-  // deux tours entiers
-  await trace(cercle(1.1, sens)); await voir('')
-  await trace(cercle(1.1, sens)); await voir('')
+  verifier(e.cordeTenue && e.etape === 0, 'Plume devrait tenir la corde', e)
+  await photo('corde-tenue')
+  await toucher('bitte')
+  for (let k = 0; k < 80 && (await etat()).etape < 4; k++) { if (k === 14) await photo('noeud-en-cours'); await voir('', 0.1) }
   e = await etat()
-  verifier(e.etape === 2 && e.noeud.tours >= 2, 'deux tours devraient faire les deux premières étapes', e)
-  await photo('deux-tours')
-  // croiser : du poteau vers le bateau ; tirer : loin du bateau
-  await trace(Array.from({ length: 12 }, (_, k) => [ec.x + ux * L * 0.4 + ux * L * 2.6 * k / 11, ec.y + uy * L * 0.4 + uy * L * 2.6 * k / 11]))
-  await voir('')
-  e = await etat()
-  verifier(e.etape === 3, 'croiser le bout par-dessus devrait faire la troisième étape', e)
-  await trace(Array.from({ length: 12 }, (_, k) => [ec.x - ux * L * 0.4 - ux * L * 3.6 * k / 11, ec.y - uy * L * 0.4 - uy * L * 3.6 * k / 11]))
-  await voir('')
-  e = await etat()
-  verifier(e.etape === 4 && e.noeud.serre === 1 && e.noeud.croise === 1, 'tirer devrait finir le nœud', e)
+  verifier(e.etape === 4 && e.noeud.serre === 1 && e.noeud.croise === 1 && e.noeud.tours === 2, 'le nœud devrait se faire tout seul', e)
   await photo('noeud-fait')
   await voir('ponton:large'); await photo('amarre-tempete')
   // 5. L'autre suite : mal amarré, il tire ; la corde lâche, il dérive et s'en va
@@ -117,6 +87,6 @@ const fs = require('fs')
   const ep = await p.evaluate(() => window.essai.etat())
   verifier(ep.bateauPose, 'au matin, le bateau devrait être échoué (posé) dans la crique', ep)
   if (erreurs.length) throw new Error(erreurs.join(' ; '))
-  console.log(`Port de nuit : OK (${doigt ? 'au doigt' : 'à la souris'}, ${taille.join('x')} : porte qui claque, toit envolé, barre mise ; nœud en 4 étapes, demi-tour lâché revenu ; bateau qui dérive ; matin).`)
+  console.log(`Port de nuit : OK (${doigt ? 'au doigt' : 'à la souris'}, ${taille.join('x')} : porte qui claque, toit envolé, barre mise ; nœud en deux touchers, fait par Plume ; bateau qui dérive ; matin).`)
   await b.close()
 })().catch((e) => { console.error(e); process.exit(1) })

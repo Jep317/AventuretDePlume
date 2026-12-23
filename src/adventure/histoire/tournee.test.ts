@@ -145,12 +145,14 @@ describe('tournée du village : les répliques V1 à V19', () => {
     expect(['l1', 'l2', 'l3', 'l4', 'l5'].map((l) => dits(`livrer.${l}`)[0])).toEqual([['V7', 'mila'], ['V8', 'lucien'], ['V9', 'hector'], ['V10', 'milo'], ['V11', 'lucie']])
     for (const l of ['l1', 'l2', 'l3', 'l4', 'l5']) expect(geste(`livrer.${l}`).issues.find((o) => o.aide)?.dit).toMatchObject({ qui: QUI_CASE, cle: 'V12' })
   })
-  it('en main propre : Rosalie (V14), le capitaine (V17), Barnabé (V18) ; puis Plume au choix du soir (V19)', () => {
+  it('en main propre : Rosalie (V14), le capitaine (V17), Barnabé (V18) ; puis Plume, le soir (V19)', () => {
     expect(dits('remettre.recette')).toEqual([['V14', 'rosalie']])
     expect(dits('remettre.l8')).toEqual([['V17', 'capitaine']])
     expect(dits('remettre.l7')).toEqual([['V18', 'barnabe']])
     const p = moment('fin-du-prologue').pas
-    expect(p[p.findIndex((x) => x.t === 'choix') - 1]).toMatchObject({ t: 'dit', qui: 'plume', cle: 'V19' })
+    expect(p.some((x) => x.t === 'choix')).toBe(false)
+    expect(p.at(-2)).toMatchObject({ t: 'dit', qui: 'plume', cle: 'V19' })
+    expect(dits('a-l-auberge')).toEqual([['AU1', 'suzette'], ['AU1b', 'suzette'], ['AU1c', 'suzette'], ['AU2', 'plume']])
   })
   it('la voix peut toutes les dire ; aucune ne dit où est une lettre avant que le mot de Margot soit lu', () => {
     for (const m of AVENTURE.moments) for (const p of m.pas) if (p.t === 'dit' && /^V\d+$/.test(p.cle ?? '')) expect(speechOf(AVENTURE, p)).not.toBeNull()

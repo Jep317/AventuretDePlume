@@ -5,12 +5,10 @@
 //   - `Corde` : la corde dessinée par le jeu (un tube qui suit un chemin) : pendante et lovée sur le sol tant qu'elle
 //     n'est pas tournée, puis enroulée tour après tour autour du poteau, croisée par-dessus (la clé), serrée (le mou
 //     disparaît) ; ou bien lâchée, qui traîne derrière le bateau qui dérive. Elle bouge un peu dans le vent.
-//   - `Nouer` : l'enfant fait le nœud au doigt ou à la souris, en suivant des ÉTAPES (celles qu'Ondine a dessinées :
-//     `tour`, `croiser`, `tirer`). Un tour : tourner autour du poteau, dans le sens de l'étape ; croiser : glisser le
-//     bout par-dessus, vers le bateau ; tirer : glisser le bout loin du bateau. Seule l'étape en cours répond ; un geste
-//     lâché avant la fin revient doucement en arrière (rien ne gronde, rien ne désigne). Ce qui est juste ou faux pour
-//     l'histoire (le nœud tient-il la nuit ?) est décidé par le moteur, pas ici.
-import { CatmullRomCurve3, Mesh, MeshStandardMaterial, Plane, Raycaster, TubeGeometry, Vector2, Vector3, type PerspectiveCamera } from 'three'
+//   - `Nouer` : le nœud se fait tout seul, ÉTAPE par étape (celles qu'Ondine a dessinées : `tour`, `croiser`, `tirer`),
+//     quand l'enfant a touché la corde, puis le poteau (23/12). Avant, il le faisait au doigt (tourner, croiser, tirer) :
+//     Jérémie lui-même restait bloqué. Ce qui est juste ou faux pour l'histoire est décidé par le moteur, pas ici.
+import { CatmullRomCurve3, Mesh, MeshStandardMaterial, TubeGeometry, Vector3 } from 'three'
 import type { Objet } from './tableau'
 
 /** Un poteau où la corde s'enroule, en coordonnées du monde. */
@@ -31,7 +29,7 @@ export function poteauDe(o: Objet, nom = 'poteau'): Poteau {
 
 /** Où en est le nœud : tours faits (peut être fractionnaire pendant le geste), clé croisée (0 à 1), corde serrée (0 à 1). */
 export interface Noeud { tours: number; croise: number; serre: number }
-export type Etape = { genre: 'tour'; sens?: 1 | -1 } | { genre: 'croiser' } | { genre: 'tirer' }
+export type Etape = { genre: 'tour' } | { genre: 'croiser' } | { genre: 'tirer' }
 
 export interface OptionsCorde {
   /** Le rayon de la corde (m). */
@@ -50,6 +48,8 @@ export class Corde {
   noeud: Noeud = { tours: 0, croise: 0, serre: 0 }
   /** `lachee` : la corde ne tient plus au poteau ; elle suit le bout (le bateau qui part) et traîne dans l'eau. */
   lachee = false
+  /** Où quelqu'un tient la corde lovée (monde), avant de la tourner ; null : elle est sur le sol, à sa place. */
+  tenue: Vector3 | null = null
   private readonly r: number
   private readonly sol: number
   private readonly rouleau: Vector3
@@ -67,6 +67,9 @@ export class Corde {
     this.mesh.name = 'corde'
     this.refaire()
   }
+
+  /** Où elle est lovée sur le sol (monde). */
+  get pied(): Vector3 { return this.rouleau.clone() }
 
   /** Le chemin de la corde (monde), du bout fixé (le bateau) à son bout libre. */
   chemin(t = 0): Vector3[] {
@@ -98,6 +101,17 @@ export class Corde {
     const arrivee = tour0(0, 0.15)
     const mou = tours > 0.05 ? 0.22 * (1 - serre) * (1 - Math.min(1, tours) * 0.3) : 0
     if (tours <= 0.05) {
+      if (this.tenue) {
+        // prise en main : elle pend du bateau jusqu'à la main, et le rouleau pend sous elle
+        const H = this.tenue, creux = B.clone().lerp(H, 0.5)
+        creux.y += -0.05 + ondule(1)
+        pts.push(B.clone(), creux)
+        for (let i = 0; i <= 16; i++) {
+          const a = (i / 16) * Math.PI * 4, rr = 0.07 - i * 0.0015
+          pts.push(H.clone().addScaledVector(this.u, Math.sin(a) * rr).addScaledVector(this.w, (i / 16 - 0.5) * 2 * this.r).add(new Vector3(0, Math.cos(a) * rr - 0.07, 0)))
+        }
+        return pts
+      }
       // pas encore tournée : de la pince du bateau, elle pend jusqu'aux planches et finit lovée près du poteau
       const pied = this.rouleau.clone().lerp(C.clone().setY(this.sol), 0.35)
       const milieu = B.clone().lerp(pied, 0.5)
@@ -156,15 +170,11 @@ export class Corde {
   }
 }
 
-/** L'enfant fait le nœud en suivant les étapes : à brancher sur la toile de la page. */
+/** Fait le nœud, une étape après l'autre. */
 export class Nouer {
   /** L'étape en cours (index dans `etapes`) ; égale à leur nombre quand le nœud est fini. */
   etape = 0
-  private progres = 0                       // de 0 à 1 dans l'étape en cours
-  private retour: { de: number; t0: number } | null = null
-  private demo: { t0: number; duree: number; fin: () => void } | null = null
-  /** Appelé quand une étape est faite (`i`), et à chaque mouvement de l'étape en cours. */
-  quandEtape: ((i: number, faite: boolean) => void) | null = null
+  private enCours: { t0: number; duree: number; fin: () => void } | null = null
 
   constructor(readonly corde: Corde, readonly etapes: Etape[]) {}
 
@@ -183,121 +193,21 @@ export class Nouer {
   }
 
   /** Recommence (corde lovée). */
-  defaire(): void { this.etape = 0; this.progres = 0; this.retour = null; this.montrer(0) }
+  defaire(): void { this.etape = 0; this.enCours = null; this.montrer(0) }
 
-  /** Fait l'étape en cours d'un coup, animée (une démonstration, ou le robot) ; `duree` en s, horloge de la page. */
+  /** Fait l'étape en cours, animée ; `duree` en s, horloge de la page. */
   faire(duree = 1.6): Promise<void> {
     if (this.fini) return Promise.resolve()
-    return new Promise((fin) => { this.demo = { t0: -1, duree, fin } })
+    return new Promise((fin) => { this.enCours = { t0: -1, duree, fin } })
   }
 
-  /** À chaque image : la démonstration, ou le geste lâché trop tôt qui revient doucement. */
+  /** À chaque image : l'étape en cours avance. */
   image(t: number): void {
-    if (this.demo) {
-      if (this.demo.t0 < 0) this.demo.t0 = t
-      const k = Math.min(1, (t - this.demo.t0) / this.demo.duree)
-      this.progres = k * k * (3 - 2 * k)
-      this.montrer(this.progres)
-      if (k >= 1) { const f = this.demo.fin; this.demo = null; this.avancer(); f() }
-    } else if (this.retour) {
-      if (this.retour.t0 < 0) this.retour.t0 = t
-      const k = Math.min(1, (t - this.retour.t0) / 0.6)
-      this.progres = this.retour.de * (1 - k * k * (3 - 2 * k))
-      this.montrer(this.progres)
-      if (k >= 1) this.retour = null
-    }
-  }
-
-  private avancer(): void {
-    const i = this.etape
-    this.etape++
-    this.progres = 0
-    this.montrer(0)
-    this.quandEtape?.(i, true)
-  }
-
-  /** Le geste au doigt ou à la souris sur `toile` : on pose le doigt près du poteau, puis on tourne, on croise ou on
-   *  tire selon l'étape. Pendant le geste, la caméra ne bouge pas. Rend de quoi arrêter. */
-  saisir(toile: HTMLElement, camera: PerspectiveCamera, orbite?: { enabled: boolean }, marge = 0.4): () => void {
-    const rayon = new Raycaster(), ndc = new Vector2()
-    const P = this.corde.poteau
-    const plan = new Plane().setFromNormalAndCoplanarPoint(P.axe, P.centre.clone().addScaledVector(P.axe, P.haut))
-    const surPlan = (e: PointerEvent): Vector3 | null => {
-      const b = toile.getBoundingClientRect()
-      ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1)
-      rayon.setFromCamera(ndc, camera)
-      return rayon.ray.intersectPlane(plan, new Vector3())
-    }
-    const base = () => {
-      // u : du poteau vers le bateau ; w : à côté (dans le plan du poteau)
-      const B = this.corde.bout().sub(P.centre)
-      const u = B.addScaledVector(P.axe, -B.dot(P.axe)).normalize()
-      return { u, w: new Vector3().crossVectors(P.axe, u) }
-    }
-    const angle = (p: Vector3) => { const { u, w } = base(); const d = p.clone().sub(P.centre); return Math.atan2(d.dot(w), d.dot(u)) }
-    let prise: { id: number; a: number; cumul: number; depart: Vector3 } | null = null
-    const bas = (e: PointerEvent) => {
-      if (this.fini || this.demo) return
-      const p = surPlan(e)
-      if (!p || p.distanceTo(P.centre.clone().addScaledVector(P.axe, P.haut)) > marge) return
-      this.retour = null
-      prise = { id: e.pointerId, a: angle(p), cumul: 0, depart: p }
-      if (orbite) orbite.enabled = false
-      toile.setPointerCapture?.(e.pointerId)
-      e.stopPropagation()
-    }
-    const bouge = (e: PointerEvent) => {
-      if (!prise || e.pointerId !== prise.id) return
-      const p = surPlan(e)
-      if (!p) return
-      const et = this.etapes[this.etape]
-      if (et.genre === 'tour') {
-        const a = angle(p)
-        let d = a - prise.a
-        if (d > Math.PI) d -= Math.PI * 2
-        if (d < -Math.PI) d += Math.PI * 2
-        prise.a = a
-        // sens 1 : dans le sens des aiguilles d'une montre vu d'en haut (axe vers le haut : angle qui diminue)
-        prise.cumul += -d * (et.sens ?? 1)
-        this.progres = Math.min(1, Math.max(0, prise.cumul / (Math.PI * 2)))
-      } else {
-        const { u } = base()
-        const glisse = p.clone().sub(prise.depart).dot(u) * (et.genre === 'croiser' ? 1 : -1)
-        this.progres = Math.min(1, Math.max(0, glisse / (et.genre === 'croiser' ? 0.18 : 0.28)))
-      }
-      this.montrer(this.progres)
-      this.quandEtape?.(this.etape, false)
-      if (this.progres >= 1) { this.avancer(); prise = null; if (orbite) orbite.enabled = true }
-    }
-    const haut = (e: PointerEvent) => {
-      if (!prise || e.pointerId !== prise.id) return
-      prise = null
-      if (orbite) orbite.enabled = true
-      if (this.progres > 0) this.retour = { de: this.progres, t0: -1 }
-    }
-    toile.addEventListener('pointerdown', bas, true)
-    toile.addEventListener('pointermove', bouge)
-    toile.addEventListener('pointerup', haut)
-    toile.addEventListener('pointercancel', haut)
-    return () => {
-      toile.removeEventListener('pointerdown', bas, true)
-      toile.removeEventListener('pointermove', bouge)
-      toile.removeEventListener('pointerup', haut)
-      toile.removeEventListener('pointercancel', haut)
-      if (orbite) orbite.enabled = true
-    }
-  }
-
-  /** Le centre du poteau à l'écran et son rayon de prise (px) : pour le robot qui fait le nœud comme un doigt. */
-  ecran(camera: PerspectiveCamera, toile: HTMLElement): { x: number; y: number; versBout: [number, number] } {
-    const P = this.corde.poteau
-    const c = P.centre.clone().addScaledVector(P.axe, P.haut)
-    const w = toile.clientWidth, h = toile.clientHeight
-    const px = (v: Vector3) => { const q = v.clone().project(camera); return [(q.x + 1) / 2 * w, (1 - q.y) / 2 * h] }
-    const [x, y] = px(c)
-    const B = this.corde.bout().sub(P.centre)
-    const u = B.addScaledVector(P.axe, -B.dot(P.axe)).normalize()
-    const [bx, by] = px(c.clone().addScaledVector(u, 0.1))
-    return { x, y, versBout: [bx - x, by - y] }
+    const e = this.enCours
+    if (!e) return
+    if (e.t0 < 0) e.t0 = t
+    const k = Math.min(1, (t - e.t0) / e.duree)
+    this.montrer(k * k * (3 - 2 * k))
+    if (k >= 1) { this.enCours = null; this.etape++; this.montrer(0); e.fin() }
   }
 }
