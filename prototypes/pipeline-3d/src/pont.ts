@@ -494,9 +494,8 @@ let horloge = 0
 let attentes: { fin: number; tenir: () => void }[] = []
 const attendre = (s: number) => new Promise<void>((tenir) => attentes.push({ fin: horloge + s, tenir }))
 type Anim = { jouer(t: number): unknown; duree: number }
-let anim: { g: Anim; t: number; jusqua: number; puis: () => void; v: number } | null = null
-/** `v` : la vitesse (Jérémie, 21/12 : les planches étaient bien longues, on les porte 1,6 fois plus vite). */
-const jouerAnim = (g: Anim, de = 0, jusqua = g.duree, v = 1) => new Promise<void>((puis) => { anim = { g, t: de, jusqua, puis, v } })
+let anim: { g: Anim; t: number; jusqua: number; puis: () => void } | null = null
+const jouerAnim = (g: Anim) => new Promise<void>((puis) => { anim = { g, t: 0, jusqua: g.duree, puis } })
 const lisse = (u: number) => u * u * (3 - 2 * u)
 /** Joue f(u), u de 0 à 1, en d secondes de l'horloge de la page. */
 let taches: { t: number; d: number; f: (u: number) => void; tenir: () => void }[] = []
@@ -1133,7 +1132,7 @@ async function planche(id: string): Promise<void> {
   // Pendant qu'elle porte, Augustin va déjà à la place suivante sur sa poutre (raccourci, 21/12).
   const xFente = pont.emplacement(fente).pos.x
   void sautiller(augustin, [new Vector3(xFente - 0.05, 0.07, 0.12)], 0.25).then(() => tourner(augustin, new Vector3(xFente, 0, 2)))
-  await jouerAnim(g, 0, g.duree, 1.6)
+  await jouerAnim(g)
   // Le moteur juge : la planche apportée, au rang suivant (l'ordre de la notice).
   jouer('poser-une-planche')
   const w = waiting(H, etat, ctx)!
@@ -1847,7 +1846,7 @@ const PRES_DU_TAS: [number, number] = [-3.75, 9.1]
 /** Du chantier au tas, le long de la grève : ni dans les troncs, ni dans le plan. */
 const AU_TAS: [number, number][] = [[-4.2, 10.6], [-4.2, 9.9], PRES_DU_TAS]
 /** Où Plume porte les troncs : elle les prend côté aval, puis va se mettre côté berge (jamais dans l'eau ni dans le tas). */
-const PORTER_TRONC: [number, number][] = [[-3.9, 11.3], [-4.05, 11.8]]
+const PORTER_TRONC: [number, number][] = [[-4.1, 11.2], [-4.2, 11.7]]
 /** Qui se tient où sur le radeau (m : vers l'avant, le long des troncs) : Plume devant, un écureuil à chaque coin derrière. */
 const A_BORD: [string, Vector3][] = [['plume', new Vector3(0.17, 0, 0)], ['noisette', new Vector3(-0.13, 0, -0.48)], ['moka', new Vector3(-0.13, 0, 0.48)]]
 const QUAI_BERGE: [number, number] = [-4.75, 10.0]
@@ -2921,7 +2920,7 @@ function image(dt: number): void {
   }
   if (ici === 'riviere.rive-ouest') liane.apres()
   if (anim) {
-    anim.t = Math.min(anim.t + dt * anim.v, anim.jusqua)
+    anim.t = Math.min(anim.t + dt, anim.jusqua)
     anim.g.jouer(anim.t)
     if (anim.t >= anim.jusqua) { const p = anim.puis; anim = null; p() }
   }
