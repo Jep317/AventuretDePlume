@@ -6272,7 +6272,7 @@
   "fichier": "4b538ece.mp3",
   "sim": 1.0,
   "entendu": "Je pars vers le barrage des castors.",
-  "duree": 2.4,
+  "duree": 1.78,
   "exag": 0.64,
   "cfg": 0.54,
   "emotion": {
@@ -11010,9 +11010,9 @@
   "qui": "capitaine",
   "texte": "Une petite mare… Enfin un peu de mer dans ce jardin.",
   "fichier": "339fb50f.mp3",
-  "sim": 0.86,
-  "entendu": "Une Pekikmar, enfin un peu de mer dans ce jardin.",
-  "duree": 3.64,
+  "sim": 1.0,
+  "entendu": "Une petite mare, enfin, un peu de mer dans ce jardin.",
+  "duree": 4.02,
   "exag": 0.48,
   "cfg": 0.3,
   "emotion": {
@@ -11112,9 +11112,9 @@
   "qui": "capitaine",
   "texte": "Plante une graine, ou touche une plante pour l’arroser.",
   "fichier": "97862c88.mp3",
-  "sim": 0.8,
-  "entendu": "Plante une graine ou touche une plante pour la rosée.",
-  "duree": 3.92,
+  "sim": 1.0,
+  "entendu": "Plante une graine, ou touche une plante pour l'arroser.",
+  "duree": 4.15,
   "exag": 0.43,
   "cfg": 0.3,
   "emotion": {
@@ -11268,9 +11268,9 @@
   "qui": "lucie",
   "texte": "Ha ha ! Il raconte toujours tout de travers.",
   "fichier": "75f803c4.mp3",
-  "sim": 0.86,
-  "entendu": "Il raconte toujours tout de travers.",
-  "duree": 2.82,
+  "sim": 1.0,
+  "entendu": "Ha ! Ha ! Il raconte toujours tout de travers.",
+  "duree": 2.98,
   "exag": 0.67,
   "cfg": 0.28,
   "emotion": {
@@ -11297,9 +11297,9 @@
   "qui": "lucie",
   "texte": "Debout, Lucien ! Alors, de quoi as-tu rêvé ?",
   "fichier": "6ad8a8c9.mp3",
-  "sim": 0.88,
-  "entendu": "Dubou, Lucien, alors, de quoi as-tu rêvé ?",
-  "duree": 3.3,
+  "sim": 1.0,
+  "entendu": "Debout Lucien ! Alors, de quoi as-tu rêvé ?",
+  "duree": 3.16,
   "exag": 0.55,
   "cfg": 0.3,
   "emotion": {
@@ -11339,9 +11339,9 @@
   "qui": "lucie",
   "texte": "Lis les trois souhaits. Un seul tient sur la place.",
   "fichier": "41524dec.mp3",
-  "sim": 0.84,
-  "entendu": "Les litrois souhaits, un seul tient sur la place.",
-  "duree": 2.89,
+  "sim": 0.8,
+  "entendu": "Lies les trois souhaits. Un seul tien sur la place.",
+  "duree": 3.35,
   "exag": 0.43,
   "cfg": 0.3,
   "emotion": {
@@ -11382,8 +11382,8 @@
   "texte": "Hum, je ne crois pas. On relit le souhait ?",
   "fichier": "876c3201.mp3",
   "sim": 0.94,
-  "entendu": "Je ne crois pas, on relit le souhait.",
-  "duree": 2.1,
+  "entendu": "Je ne crois pas, on relit le souhait ?",
+  "duree": 2.91,
   "exag": 0.43,
   "cfg": 0.3,
   "emotion": {
@@ -11660,6 +11660,398 @@
   "cfg": 0.42,
   "emotion": {
    "nom": "surprise",
+   "force": 1
+  }
+ },
+ "40f7b4df": {
+  "qui": "firmin",
+  "texte": "Je boude encore. Mais ma queue, elle, veut bien aider !",
+  "fichier": "40f7b4df.mp3",
+  "sim": 1.0,
+  "entendu": "Je boude encore, mais ma queue, elle veut bien aider.",
+  "duree": 3.51,
+  "exag": 0.86,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "colere",
+   "force": 1
+  }
+ },
+ "4cdd8170": {
+  "qui": "barnabe",
+  "texte": "Il faut partir, Plume ! Touche la porte.",
+  "fichier": "4cdd8170.mp3",
+  "sim": 1.0,
+  "entendu": "Il faut partir, plume, touche la porte.",
+  "duree": 2.35,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 2
+  }
+ },
+ "75e39de4": {
+  "qui": "lola",
+  "texte": "Regarde tous ces bouts de papier par terre !",
+  "fichier": "75e39de4.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde tous ces bouts de papier par terre.",
+  "duree": 2.62,
+  "exag": 0.71,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "surprise",
+   "force": 1
+  }
+ },
+ "fac74ba1": {
+  "qui": "lola",
+  "texte": "Tu cherches une autre idée ? Viens au grenier, j’ai trouvé un vieux papier !",
+  "fichier": "fac74ba1.mp3",
+  "sim": 0.96,
+  "entendu": "Tu cherches une autre idée ?  Viens au grenier, j'ai trouvé un vieux papier.",
+  "duree": 4.62,
+  "exag": 0.71,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "db3d3f45": {
+  "qui": "plume",
+  "texte": "Ce sentier monte vers les grottes. J’y vais ?",
+  "fichier": "db3d3f45.mp3",
+  "sim": 1.0,
+  "entendu": "Ce sentier monte vers les grottes, j'y vais.",
+  "duree": 1.93,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d9162cd9": {
+  "qui": "plume",
+  "texte": "Je pose chaque portrait sur un lieu. Puis je pars aider, moi aussi.",
+  "fichier": "d9162cd9.mp3",
+  "sim": 1.0,
+  "entendu": "Je pose chaque portrait sur un lieu, puis je pars aider moi aussi.",
+  "duree": 3.02,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "3a7e3ae5": {
+  "qui": "plume",
+  "texte": "Je rentre au village ? Ou je vais voir Ondine, au port ?",
+  "fichier": "3a7e3ae5.mp3",
+  "sim": 1.0,
+  "entendu": "Je rentre au village où je vais voir ondine au port.",
+  "duree": 2.57,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "e8f1efbc": {
+  "qui": "mamie-berenice",
+  "texte": "Hum… par là, ça descend. Moi, je veux sortir ! Relis bien.",
+  "fichier": "e8f1efbc.mp3",
+  "sim": 0.91,
+  "entendu": "Un par là, ça descend.  Moi je veux sortir. Relis bien.",
+  "duree": 3.45,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "b0d326ca": {
+  "qui": "mamie-berenice",
+  "texte": "Voilà le jour ! Moi, je retourne dans mon noir. À bientôt, Plume !",
+  "fichier": "b0d326ca.mp3",
+  "sim": 1.0,
+  "entendu": "Voilà le jour. Moi, je retourne dans mon noir. À bientôt, plume !",
+  "duree": 3.72,
+  "exag": 0.56,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "cd232220": {
+  "qui": "plume",
+  "texte": "Mamie Bérénice m’attend devant l’ouverture.",
+  "fichier": "cd232220.mp3",
+  "sim": 0.86,
+  "entendu": "Mamy Berenice m'attend devant l'ouverture.",
+  "duree": 2.12,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "c730a09a": {
+  "qui": "plume",
+  "texte": "La halte du petit train, c’est en haut du sentier.",
+  "fichier": "c730a09a.mp3",
+  "sim": 1.0,
+  "entendu": "La halte du petit train, c'est en haut du sentier.",
+  "duree": 2.5,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "8c8f95d8": {
+  "qui": "plume",
+  "texte": "Le banc, à côté de l’abri : je pourrais m’y reposer jusqu’au soir.",
+  "fichier": "8c8f95d8.mp3",
+  "sim": 0.93,
+  "entendu": "Le banc à côté de l'abri, je pourrai m'y reposer jusqu'au soir.",
+  "duree": 3.52,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "33e4a04d": {
+  "qui": "plume",
+  "texte": "Je vais voir le baromètre du professeur, sous l’abri.",
+  "fichier": "33e4a04d.mp3",
+  "sim": 1.0,
+  "entendu": "Je vais voir le baromètre du professeur sous l'abri.",
+  "duree": 2.68,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "9bf54bb0": {
+  "qui": "plume",
+  "texte": "Je descends au débarcadère ?",
+  "fichier": "9bf54bb0.mp3",
+  "sim": 1.0,
+  "entendu": "Je descends au débarcadère.",
+  "duree": 1.27,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "c7bc3d55": {
+  "qui": "plume",
+  "texte": "Je descends vers la crique ?",
+  "fichier": "c7bc3d55.mp3",
+  "sim": 0.8,
+  "entendu": "Je descends vers la cric.",
+  "duree": 1.43,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "069789d6": {
+  "qui": "firmin",
+  "texte": "Cette branche ? En une minute, c’est réglé !",
+  "fichier": "069789d6.mp3",
+  "sim": 1.0,
+  "entendu": "Cette branche, en une minute, c'est réglé ?",
+  "duree": 2.2,
+  "exag": 0.84,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2
+  }
+ },
+ "65dceafa": {
+  "qui": "lola",
+  "texte": "Derrière le moulin, il y a un sentier qui va aux grottes !",
+  "fichier": "65dceafa.mp3",
+  "sim": 1.0,
+  "entendu": "Derrière le moulin, il y a un sentier qui va aux grottes.",
+  "duree": 3.32,
+  "exag": 0.71,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "2d82e8f6": {
+  "qui": "lola",
+  "texte": "Sur quel début de mot il va ?",
+  "fichier": "2d82e8f6.mp3",
+  "sim": 1.0,
+  "entendu": "Sur quel début de mot il va ?",
+  "duree": 1.57,
+  "exag": 0.64,
+  "cfg": 0.59,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8b056807": {
+  "qui": "plume",
+  "texte": "Et Ondine ? Son bateau passe peut-être par la mer…",
+  "fichier": "8b056807.mp3",
+  "sim": 0.9,
+  "entendu": "Et, Undine, son bateau passe peut-être par la mer ?",
+  "duree": 3.23,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "4609dc92": {
+  "qui": "plume",
+  "texte": "Je ramasse un bout de papier, et je cherche son autre moitié.",
+  "fichier": "4609dc92.mp3",
+  "sim": 1.0,
+  "entendu": "Je ramasse un bout de papier et je cherche son autre moitié.",
+  "duree": 2.75,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "82fc845b": {
+  "qui": "perle",
+  "texte": "Regarde bien : la petite aiguille montre l’heure. La grande, tout en haut, dit que c’est l’heure pile.",
+  "fichier": "82fc845b.mp3",
+  "sim": 0.92,
+  "entendu": "Regarde bien, la petite aiguille montre l'heure, la grande, tout en haut, dit que c'est leur pile.",
+  "duree": 6.12,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "05fcf6ae": {
+  "qui": "mamie-berenice",
+  "texte": "Hum… par là, ça descend vers l’eau. Moi, je veux voir des arbres ! Relis bien.",
+  "fichier": "05fcf6ae.mp3",
+  "sim": 0.94,
+  "entendu": "Hume. Par là, ça descend vers l'eau.  Moi, je veux voir des arbres.  Relis bien.",
+  "duree": 4.62,
+  "exag": 0.51,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "4718369a": {
+  "qui": "plume",
+  "texte": "Il y a une grande ouverture toute noire, dans la colline…",
+  "fichier": "4718369a.mp3",
+  "sim": 1.0,
+  "entendu": "Il y a une grande ouverture toute noire dans la colline.",
+  "duree": 2.91,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "d4cec424": {
+  "qui": "plume",
+  "texte": "Ce sentier monte vers la halte du petit train !",
+  "fichier": "d4cec424.mp3",
+  "sim": 1.0,
+  "entendu": "ce sentier monte vers la halte du petit train.",
+  "duree": 2.48,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "69e2c5d8": {
+  "qui": "plume",
+  "texte": "Il y a une longue-vue, et un poteau plein de chemins…",
+  "fichier": "69e2c5d8.mp3",
+  "sim": 0.92,
+  "entendu": "Il y a une longue vue et un poteau plein de chemin.",
+  "duree": 2.54,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "cb556e35": {
+  "qui": "plume",
+  "texte": "Le vent se lève… L’aiguille du baromètre a bougé !",
+  "fichier": "cb556e35.mp3",
+  "sim": 0.9,
+  "entendu": "Le vent se laise. L'aiguille du baromètre a bougé.",
+  "duree": 2.56,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "inquietude",
+   "force": 1
+  }
+ },
+ "cfc575e4": {
+  "qui": "plume",
+  "texte": "Je redescends vers le pont ?",
+  "fichier": "cfc575e4.mp3",
+  "sim": 1.0,
+  "entendu": "Je redescends vers le pont.",
+  "duree": 1.13,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "dd22d7ce": {
+  "qui": "plume",
+  "texte": "Je rentre dans les grottes ?",
+  "fichier": "dd22d7ce.mp3",
+  "sim": 1.0,
+  "entendu": "Je rentre dans les grottes.",
+  "duree": 1.29,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
    "force": 1
   }
  }
