@@ -5,7 +5,7 @@
 //   - à la voix (src/voix.ts) : la phrase dite est traduite ; sa version de Plume garde la règle du moteur (mayBeSpoken)
 //     et, si rien n'a changé, l'enregistrement de Plume.
 // Phrases et caractères : proposés dans « Une aventure par mascotte », validés par Jérémie le 22/12 (« Ça me plaît, fini tout »).
-// Avec Plume, rien n'est touché. Une phrase nouvelle qui dit « une chouette », « toute seule »… s'ajoute à `phrases`.
+// Avec Plume, rien n'est touché. Une phrase nouvelle qui dit de lui « une chouette », « toute seule »… s'ajoute à `phrases`.
 import { AILES, HEROS, MASCOTTES } from './heros'
 
 interface Parler {
@@ -47,7 +47,7 @@ function phrases(h: string): [string, string][] {
   if (!f) l.push(
     ['tu es arrivée', 'tu es arrivé'], ['une vraie factrice', 'un vrai facteur'], ['Tiens, petite.', 'Tiens, petit.'], ['Merci, petite.', 'Merci, petit.'], ['Doucement, petite', 'Doucement, petit'], ['jamais allée', 'jamais allé'],
     ['passe la première', 'passe le premier'], ['Passe la première', 'Passe le premier'],
-    ['toute seule', 'tout seul'], ['Je suis toute mouillée', 'Je suis tout mouillé'], ['Plume est sortie', 'Plume est sorti'],
+    ['aller toute seule', 'aller tout seul'], ['Je suis toute mouillée', 'Je suis tout mouillé'], ['Plume est sortie', 'Plume est sorti'],
   )
   return l
 }
