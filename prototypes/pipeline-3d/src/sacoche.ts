@@ -25,6 +25,8 @@ export function remplirSacoche(el: HTMLElement, lettres: string[], choisie: stri
     b.dataset.lettre = l
     const t = ecrit(l), ou = t && adresse?.(l)
     b.innerHTML = t ? `<span class="attachee">${t.replace(/</g, '&lt;')}</span>` : '<span>✉️</span>'
+    // Une lettre qui descend (p, g) ou un accent sur une capitale : plus de place, pour ne pas toucher l'adresse.
+    if (ou && /[gjpqyÀÉÈ]/.test(t)) b.firstElementChild!.classList.add('haute')
     if (ou) { const a = document.createElement('small'); a.className = 'adresse'; a.textContent = ou; b.append(a) }
     b.onclick = () => choisir(l)
     return b

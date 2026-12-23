@@ -3841,16 +3841,14 @@ canvas.addEventListener('pointerup', (e) => {
   }
   // L'utile d'abord (ce que l'histoire attend) ; la farce, puis la boîte d'une bête, si le doigt n'a rien trouvé.
   if (!t) {
+    // Quelqu'un d'abord : une farce derrière lui (Hector devant la balançoire) attend qu'on la touche à côté.
+    const r0 = farcesLibres() ? droles.toucher(rayon) : null
+    if (r0) { dire(partie, r0.qui, r0.texte).catch(() => {}); return }
     const fa = farcesLibres() ? decor?.farces.toucher(rayon) : null
     if (fa) { noter(`farce : ${fa}`); return }
     const b = vieOuverte() ? decor?.vie.toucher(rayon) : null; if (b) { noter(`pour le plaisir : ${b}`); return }
     t = pret && touche ? nav.aCote(rayon) : null   // le doigt juste à côté de ce que l'histoire attend
-    if (!t) {
-      // Un personnage touché pour rire (src/drole.ts) : sa réplique drôle, en dernier.
-      const r = farcesLibres() ? droles.toucher(rayon) : null
-      if (r) dire(partie, r.qui, r.texte).catch(() => {})
-      return
-    }
+    if (!t) return
   }
   const f = touche!
   touche = null

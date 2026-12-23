@@ -1243,6 +1243,18 @@ Jérémie : « on a des lettres, mais on sait pas du tout où aller […] que l'
   aussi. À refaire pour un autre chapitre qui reçoit des buts.
 - `search` ne rend pas le chemin le plus court : une partie menée à un point précis s'écrit coup par coup (`TOURNEE_FAITE`).
 
+### À qui est cette lettre ? (23/12)
+
+Jérémie : « j'ai aucun moyen de savoir quel personnage s'appelle comment ». Trois aides, dans la tournée :
+l'enveloppe porte une petite adresse sous le nom (`ADRESSES_DES_LETTRES`, `adresse` de `remplirSacoche`) ; le premier
+toucher sur un habitant lui fait dire son nom (`PRESENTATIONS`, `new Droles(gens, true)`) ; Plume, si l'enfant hésite, dit
+de lire l'enveloppe ou de toucher quelqu'un (`LIS_L_ENVELOPPE`, `QUI_EST_QUI`, but `G6`).
+
+- Une personne touchée répond avant une farce et avant un chemin (sauf sous le rond doré) : de près dans la rue, la zone
+  du chemin de la place couvrait Mila, et la toucher faisait quitter la rue. Derrière une boîte : la tête la plus près du doigt.
+- La sacoche ne doit pas descendre : cinq enveloppes plus hautes cachaient une boîte, et le doigt touchait l'enveloppe.
+- Robot : `jouer-droles.cjs [--telephone]` touche les sept et vérifie qu'ils disent leur nom.
+
 ### Les lettres du décor (23/12)
 
 - Une lettre se cherche par son `id` (`lettre.l5`, `lettre`), jamais par son modèle : elles ont toutes le même. `parNom` rendait la lettre du tilleul ou du filet quand on demandait celle de la boulangerie ; l'une revenait, ou disparaissait, selon l'autre.
