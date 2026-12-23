@@ -286,6 +286,12 @@ SONDE=/tmp/sonde CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-tournee.cj
 node outils/sonde-bilan.cjs /tmp/sonde --md /tmp/sonde.md        # la liste ; code 1 s'il reste une grosse traversée
 npx tsx outils/sonde-essai.ts                                  # l'essai de la géométrie de la sonde (sans navigateur)
 ```
+
+`SONDE_PART=0.4` : la sonde ne prend que 40 % du temps. Elle relit moins d'images, mais les longs robots (la nuit,
+« Là-haut », le courrier) gardent leur allure et vont au bout. Une traversée d'une seule image peut alors lui échapper.
+
+Un robot ne mesure un écran qu'une fois ses animations finies (`getAnimations`, outils/fin-journee-robot.cjs) : un dessin
+agrandi un instant pendant qu'il se colle faisait dire, de temps en temps, que le carnet débordait.
 À la main : `#sonde` dans l'adresse d'une page, puis `sonde.rapport()` dans la console. Chaque ligne dit qui (et
 l'os le plus enfoncé : la main, la cuisse), dans quoi (l'id du meuble, ou `decor` pour la pièce), la profondeur, le
 nombre d'images, le moment de la page (lieu, moment du moteur) et l'endroit (monde).

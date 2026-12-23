@@ -51,8 +51,8 @@ def norm(t):
 def pourtts(t): return t.replace('’', "'").replace('…', '...').replace('«', '').replace('»', '').strip()
 # OUVRIERS=4 : quatre répliques à la fois, un cœur chacune. La machine à parler n'est chargée qu'une fois (les ouvriers la
 # partagent : fork) ; chacun écrit dans <dossier>-0, <dossier>-1…, à réunir ensuite. Ils se servent dans la même liste.
-# Un ouvrier grossit peu à peu : il s'arrête après 25 répliques et un neuf prend sa place, comme s'il est tué faute de mémoire.
-N = int(os.environ.get('OUVRIERS', '1')); moi = 0; PRISES = f'{OUT}-prises'; RELAIS = 25
+# Un ouvrier grossit peu à peu : il s'arrête après 12 répliques et un neuf prend sa place, comme s'il est tué faute de mémoire.
+N = int(os.environ.get('OUVRIERS', '1')); moi = 0; PRISES = f'{OUT}-prises'; RELAIS = 12
 if N > 1: torch.set_num_threads(1)   # avant tout calcul : un fork après un calcul à plusieurs fils se bloque
 tts = ChatterboxMultilingualTTS.from_pretrained(device='cpu')
 def prendre(k):
@@ -99,6 +99,7 @@ for i, l in enumerate(lignes):
     preparer(qui, ex)
     for essai in range(int(os.environ.get('ESSAIS', '3'))):
         torch.manual_seed(1000 + essai * 7 + i + passe * 5000)
+        for c in tts.t3.tfmr.layers: c.self_attn._forward_hooks.clear()   # Chatterbox en laisse trois par phrase : tout ralentit et la mémoire monte
         try:
             wav = tts.generate(pourtts(l.get('dit') or texte), language_id='fr', exaggeration=ex, cfg_weight=cfg)
         except (IndexError, RuntimeError) as err:  # rare : la génération déborde ; on tente un autre tirage
