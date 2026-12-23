@@ -5681,5 +5681,61 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "04a784e8": {
+  "qui": "pistache",
+  "texte": "Si tu ne te souviens plus du mot de Margot, touche ici : on peut le relire !",
+  "fichier": "04a784e8.mp3",
+  "sim": 0.94,
+  "entendu": "Si tu ne te souviens plus du mot de Nargo, touche ici, on peut le relire.",
+  "duree": 3.5,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "eecafa0c": {
+  "qui": "pistache",
+  "texte": "Si tu ne te souviens plus de l’ordre des planches, touche ici : on peut relire la notice !",
+  "fichier": "eecafa0c.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus de l'ordre des planches, touche ici, on peut relire la notice.",
+  "duree": 4.5,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "a524eee5": {
+  "qui": "pistache",
+  "texte": "Si tu ne te souviens plus de la liste de Firmin, touche ici : on peut la relire !",
+  "fichier": "a524eee5.mp3",
+  "sim": 0.94,
+  "entendu": "Si tu ne te souviens plus de la liste de firmains, touche ici, on peut la relire.",
+  "duree": 4.05,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "9da13471": {
+  "qui": "pistache",
+  "texte": "Si tu ne te souviens plus du plan du barrage, touche ici : on peut le relire !",
+  "fichier": "9da13471.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du plan du barrage, touche ici, on peut le relire.",
+  "duree": 4.0,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }

@@ -5172,7 +5172,7 @@
   "fichier": "1f4160f9.mp3",
   "sim": 1.0,
   "entendu": "Ce chemin descend au débarcadère.",
-  "duree": 2.06,
+  "duree": 1.75,
   "exag": 0.7,
   "cfg": 0.35,
   "emotion": null
@@ -5238,7 +5238,7 @@
   "fichier": "cd117778.mp3",
   "sim": 1.0,
   "entendu": "ce sentier monte dans la grande forêt.",
-  "duree": 2.06,
+  "duree": 1.76,
   "exag": 0.7,
   "cfg": 0.35,
   "emotion": null
@@ -5717,6 +5717,62 @@
   "cfg": 0.45,
   "emotion": {
    "nom": "joie",
+   "force": 1
+  }
+ },
+ "2fcf007c": {
+  "qui": "rubis",
+  "texte": "Si tu ne te souviens plus du mot de Margot, touche ici : on peut le relire !",
+  "fichier": "2fcf007c.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du mot de Margot, touche ici, on peut le relire.",
+  "duree": 3.98,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "d961ca08": {
+  "qui": "rubis",
+  "texte": "Si tu ne te souviens plus de l’ordre des planches, touche ici : on peut relire la notice !",
+  "fichier": "d961ca08.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus de l'ordre des planches, touche ici, on peut relire la notice.",
+  "duree": 4.47,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "881c46b9": {
+  "qui": "rubis",
+  "texte": "Si tu ne te souviens plus de la liste de Firmin, touche ici : on peut la relire !",
+  "fichier": "881c46b9.mp3",
+  "sim": 0.94,
+  "entendu": "Si tu ne te souviens plus de la liste de ferments, touche ici, on peut la relire.",
+  "duree": 3.77,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "210449cd": {
+  "qui": "rubis",
+  "texte": "Si tu ne te souviens plus du plan du barrage, touche ici : on peut le relire !",
+  "fichier": "210449cd.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du plan du barrage, touche ici, on peut le relire.",
+  "duree": 3.47,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "tendresse",
    "force": 1
   }
  }

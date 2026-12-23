@@ -5800,5 +5800,61 @@
    "nom": "calme",
    "force": 1
   }
+ },
+ "bff6ae59": {
+  "qui": "gribouille",
+  "texte": "Si tu ne te souviens plus du mot de Margot, touche ici : on peut le relire !",
+  "fichier": "bff6ae59.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du mot de Margot, touche ici, on peut le relire.",
+  "duree": 4.18,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "458e87e9": {
+  "qui": "gribouille",
+  "texte": "Si tu ne te souviens plus de l’ordre des planches, touche ici : on peut relire la notice !",
+  "fichier": "458e87e9.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus de l'ordre des planches, touche ici, on peut relire la notice.",
+  "duree": 4.95,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "39f17222": {
+  "qui": "gribouille",
+  "texte": "Si tu ne te souviens plus de la liste de Firmin, touche ici : on peut la relire !",
+  "fichier": "39f17222.mp3",
+  "sim": 0.94,
+  "entendu": "Si tu ne te souviens plus de la liste de firmains, touche ici, on peut la relire.",
+  "duree": 4.37,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "736ea6c8": {
+  "qui": "gribouille",
+  "texte": "Si tu ne te souviens plus du plan du barrage, touche ici : on peut le relire !",
+  "fichier": "736ea6c8.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du plan du barrage, touche ici, on peut le relire.",
+  "duree": 4.07,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
  }
 }

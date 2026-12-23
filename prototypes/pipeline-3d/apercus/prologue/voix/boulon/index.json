@@ -5000,9 +5000,9 @@
   "qui": "boulon",
   "texte": "Je pourrais entrer à la poste, voir Barnabé.",
   "fichier": "a45ef1b3.mp3",
-  "sim": 0.75,
-  "entendu": "je pourrais entrer à la poste, voire Barnabey.",
-  "duree": 2.36,
+  "sim": 1.0,
+  "entendu": "Je pourrai entrer à la poste, voir Barnabé.",
+  "duree": 3.17,
   "exag": 0.85,
   "cfg": 0.3,
   "emotion": null
@@ -5277,7 +5277,7 @@
   "fichier": "d95c18cc.mp3",
   "sim": 1.0,
   "entendu": "Par là, je redescends à la rivière.",
-  "duree": 2.04,
+  "duree": 2.14,
   "exag": 0.85,
   "cfg": 0.3,
   "emotion": null
@@ -5299,7 +5299,7 @@
   "fichier": "84d02bd3.mp3",
   "sim": 1.0,
   "entendu": "En bas, le sentier retourne vers la halte.",
-  "duree": 2.2,
+  "duree": 2.29,
   "exag": 0.85,
   "cfg": 0.3,
   "emotion": null
@@ -5734,6 +5734,62 @@
   "cfg": 0.3,
   "emotion": {
    "nom": "calme",
+   "force": 1
+  }
+ },
+ "0eb631c4": {
+  "qui": "boulon",
+  "texte": "Si tu ne te souviens plus du mot de Margot, touche ici : on peut le relire !",
+  "fichier": "0eb631c4.mp3",
+  "sim": 0.94,
+  "entendu": "Si tu ne te souviens plus du mot de Nargo, touche ici, on peut le relire.",
+  "duree": 4.04,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "8d250a60": {
+  "qui": "boulon",
+  "texte": "Si tu ne te souviens plus de l’ordre des planches, touche ici : on peut relire la notice !",
+  "fichier": "8d250a60.mp3",
+  "sim": 0.94,
+  "entendu": "Si tu ne te souviens plus de l'ordre des branches, touche ici, on peut relire la notice.",
+  "duree": 5.1,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "b152b261": {
+  "qui": "boulon",
+  "texte": "Si tu ne te souviens plus de la liste de Firmin, touche ici : on peut la relire !",
+  "fichier": "b152b261.mp3",
+  "sim": 0.94,
+  "entendu": "Si tu ne te souviens plus de la liste de firmes, touche ici, on peut la relire.",
+  "duree": 4.36,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1
+  }
+ },
+ "242bc2d5": {
+  "qui": "boulon",
+  "texte": "Si tu ne te souviens plus du plan du barrage, touche ici : on peut le relire !",
+  "fichier": "242bc2d5.mp3",
+  "sim": 1.0,
+  "entendu": "Si tu ne te souviens plus du plan du barrage, touche ici, on peut le relire.",
+  "duree": 4.42,
+  "exag": 0.85,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
    "force": 1
   }
  }
