@@ -5685,5 +5685,47 @@
   "exag": 0.59,
   "cfg": 0.45,
   "emotion": null
+ },
+ "91dd5f5f": {
+  "qui": "paillette",
+  "texte": "J’ai encore une lettre à donner. Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "91dd5f5f.mp3",
+  "sim": 0.91,
+  "entendu": "J'ai encore une lettre à donner.  J'ai l'enveloppe, c'est écrit où il faut aller.",
+  "duree": 3.63,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "31dbc04a": {
+  "qui": "paillette",
+  "texte": "Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "31dbc04a.mp3",
+  "sim": 1.0,
+  "entendu": "LIS. L'Enveloppe. C'est écrit où il faut aller.",
+  "duree": 2.67,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "943c9cdd": {
+  "qui": "paillette",
+  "texte": "Tu cherches qui est qui ? Touche quelqu’un : il te dira son nom.",
+  "fichier": "943c9cdd.mp3",
+  "sim": 1.0,
+  "entendu": "Tu cherches qui est qui ?  Touche quelqu'un, il te dira son nom.",
+  "duree": 3.42,
+  "exag": 0.64,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }

@@ -5797,5 +5797,47 @@
   "exag": 0.8,
   "cfg": 0.3,
   "emotion": null
+ },
+ "cbf791b5": {
+  "qui": "roussette",
+  "texte": "J’ai encore une lettre à donner. Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "cbf791b5.mp3",
+  "sim": 0.94,
+  "entendu": "J'ai encore une lettre à donner, ni l'enveloppe, c'est écrit où il faut aller.",
+  "duree": 3.82,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "929d9bb4": {
+  "qui": "roussette",
+  "texte": "Lis l’enveloppe : c’est écrit où il faut aller.",
+  "fichier": "929d9bb4.mp3",
+  "sim": 1.0,
+  "entendu": "L'île enveloppe. C'est écrit où il faut aller.",
+  "duree": 2.39,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "2a6246e3": {
+  "qui": "roussette",
+  "texte": "Tu cherches qui est qui ? Touche quelqu’un : il te dira son nom.",
+  "fichier": "2a6246e3.mp3",
+  "sim": 1.0,
+  "entendu": "Tu cherches, qui est qui, touche quelqu'un, il te dira son nom.",
+  "duree": 3.95,
+  "exag": 0.8,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
  }
 }
