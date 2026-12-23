@@ -3010,6 +3010,11 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
   puis trois phrases très expressives dites par Chatterbox, et c'est ce son qui sert de référence.
 - *Une fin inventée* (« Je suis tout mouillé ! Mofa ! ») est refaite d'elle-même : le dernier mot entendu est comparé.
   `dit` dans la liste donne une écriture mieux prononcée (« Grrr… »). Deux fabrications à la fois au plus (15 Go).
+- *Plus vite* : `OUVRIERS=4 FILS=1` fait quatre répliques à la fois avec un seul modèle chargé (12 Go, 20 à 30 s chacune) ;
+  les sons sortent dans `<dossier>-0` à `-3`, à réunir. Un raté sur six chez Caramel, presque aucun chez Pistache : une
+  seconde passe avec `ESSAIS=6` en récupère presque tous.
+- *Après chaque lot qui ajoute des répliques* : `npx tsx outils/voix/couverture.ts <mascotte>` dit ce qui manque à chacune
+  (la phrase manquante garde la voix de Plume transformée) ; `--copier` reprend ce qu'une autre mascotte a déjà.
 - *Ajouter des répliques* : `npx tsx prototypes/pipeline-3d/outils/voix/repliques.ts /tmp/l.json` (racine), réunir avec
   `lignes.json`, relancer `fabriquer.py` ; un personnage neuf demande sa référence (`references.py`) et une ligne de
   `reglages.json`. Une réplique écrite autrement que dans les fiches (texte calculé) garde la synthèse.
