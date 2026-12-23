@@ -54,7 +54,7 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   await p.waitForFunction(() => window.tournee && window.tournee.etat().lecture, null, { timeout: 240000 })
   await p.click('#continuer', { force: true })
   const etapes = []
-  let attendu = false
+  let attendu = false, attenduRue = false
   for (let k = 0; k < 40; k++) {
     let e = await pret()
     if (e.enCours === 'tournee-finie') break
@@ -73,6 +73,16 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
       e = await pret()
     }
     if (lieu === 'village.rue-de-mirabou' && but.cle === 'V5') {
+      // La première fois dans la rue : il ne touche à rien ; Plume redit de toucher une boîte pour lire son nom.
+      if (!attenduRue) {
+        attenduRue = true
+        await p.waitForFunction(() => window.tournee.etat().journal.filter((l) => l.includes('Touche une boîte pour lire son nom')).length > 1, null, { timeout: 90000 }).catch(() => { throw new Error('la rue : « Touche une boîte pour lire son nom » pas redit') })
+        // Le geste à faire est la dernière chose dite en arrivant (la sacoche avant).
+        const j = (await etat()).journal, rang = (t) => j.findIndex((l) => l.includes(t))
+        verif(rang('dans ma sacoche. Touche une lettre') >= 0 && rang('dans ma sacoche. Touche une lettre') < rang('Touche une boîte'), 'la rue : « Touche une boîte » recouvert par la phrase de la sacoche')
+        await capture('rue-toucher-une-boite')
+        e = await pret()
+      }
       const l = Object.keys(BOITES).find((x) => e.sacoche.includes(x))
       const s = await p.evaluate((x) => window.tournee.lettre(x), l)
       await p.mouse.click(s.x, s.y)
