@@ -4479,6 +4479,21 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
 - **Un chemin fermé dit pourquoi** (`FERMES`, chemins-dits.textes.ts ; `surZone`, navigation.ts) : toucher le panneau « MOULIN » pendant la
   tournée fait dire à Plume qu'elle la finit d'abord ; le soir, qu'elle ira demain. Un chemin fermé de plus = une ligne.
 
+## L'heure de dormir : l'auberge sur la place (23/12)
+
+Demande de Jérémie : « Plus le choix, il est l'heure de dormir, mais c'est l'enfant qui va trouver l'auberge sur la place, où il est
+accueilli. Bien sûr on lui dit où aller précisément à l'oral. » Remplace le choix du soir (dormir ou se promener).
+
+- *Le moteur* : `fin-du-prologue` donne les deux lettres et fait tomber le soir ; le moment `a-l-auberge` (place) porte la
+  récompense, `prologue.fini` et la nuit. Entre les deux, `HEURE_DE_DORMIR` (prologue.ts) tient ; la page la lit par `auDodo()`.
+- *Ce soir-là, une seule chose à faire* : sur la place, seule la porte de l'auberge (ou Rosalie) s'ouvre ; un autre chemin fait
+  dire « Il est tard » ; ni jeu annexe, ni troupe, ni indice de lettre. La lumière du soir est celle du courrier (`lumiereDuSoir`).
+- *Guider sans faire à sa place* : le but dit où est l'auberge ; après 20 s il se redit et la porte montre son rond doré ; puis
+  « Cherche le mot AUBERGE ».
+- *Qui accueille* : `AUBERGISTE` (prologue.ts), Rosalie en attendant le vrai aubergiste ; `CHEZ_L_AUBERGISTE` (tournee.ts) dit d'où il vient.
+- *Robots* : jouer-tournee (`--soir` : cette fin seule), jouer-tournee-lettres, jouer-prologue, jouer-fin-journee. Un parcours borné à N jours ne voit pas une
+  fin qui fait dormir : voir `auSoir` dans robot.test.ts.
+
 ## Remarquer, puis choisir d'y aller (23/12, le matin sur la place)
 
 Jérémie : la mascotte partait seule lire le journal, « on ne sait pas pourquoi il y va » ; et elle traversait le banc.

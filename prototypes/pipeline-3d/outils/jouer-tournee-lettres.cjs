@@ -259,10 +259,12 @@ const BOITES = { 'lettre.l1': 'mila', 'lettre.l2': 'lucien', 'lettre.l3': 'hecto
   // La casquette : Barnabé demande d'ouvrir le tiroir du casier.
   verif(e.ouverts.includes('jouer:fin-du-prologue'), `T6 : pas de tiroir à ouvrir (brille : ${e.ouverts})`)
   e = await toucher('jouer:fin-du-prologue', 't6-casquette')
-  verif(e.ouverts.includes('option:se-promener') && e.ouverts.includes('option:dormir'), `T6 : pas de choix du soir (brille : ${e.ouverts})`)
-  await capture('t6-choix-du-soir')
-  e = await toucher('option:se-promener', 't6-se-promener')
-  verif(e.lieu === 'village.place' && e.joues.includes('fin-du-prologue'), 'T6 : le prologue n’est pas fini')
+  verif(e.ouverts.join() === 'village.place', `T6 : le soir, on ne sort pas par la porte (brille : ${e.ouverts})`)
+  await capture('t6-heure-de-dormir')
+  e = await toucher('village.place', 't6-soir-place')
+  verif(e.ouverts.includes('jouer:a-l-auberge'), `T6 : l’auberge ne s’ouvre pas (brille : ${e.ouverts})`)
+  e = await toucher('jouer:a-l-auberge', 't6-auberge')
+  verif(e.lieu === 'village.place' && e.joues.includes('a-l-auberge') && e.jour === 2, 'T6 : le prologue n’est pas fini')
   await capture('fin')
   // Les indices oraux (21/12) : comment donner une lettre, la boulangerie, le quai, le retour à la poste, une lettre pour quelqu'un d'ici.
   const j = (await etat()).journal.join('\n')

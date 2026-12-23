@@ -97,7 +97,7 @@ const trouver = (id: string, lieu: string, sur: string, lettre: string, montre: 
 const LETTRES_DU_PROLOGUE = ['lettre.l1', 'lettre.l2', 'lettre.l3', 'lettre.l4', 'lettre.l5', 'lettre.l7', 'lettre.l8', 'lettre-recette']
 /** Une lettre pour la rue de Mirabou dans la sacoche. */
 const LETTRES_DE_LA_RUE: Condition = { un: ['lettre.l1', 'lettre.l2', 'lettre.l3', 'lettre.l4', 'lettre.l5'].map((l) => ({ possede: l })) }
-/** Les deux lettres de la rive est, que Barnabé donne à la fin du prologue (données avec le choix du soir : un effet ne
+/** Les deux lettres de la rive est, que Barnabé donne à la fin du prologue (données quand elle a tout dit : un effet ne
  *  passe jamais avant un geste). */
 const DEUX_LETTRES: Effet[] = [{ donner: 'lettre.gisele' }, { donner: 'lettre.anatole' }]
 
@@ -107,6 +107,13 @@ const TOURNEE_PRETE: Condition = { tous: [{ evenement: 'lettre.livree', min: 5 }
 
 /** Toutes les lettres trouvées ET remises, celles qu'on peut manquer comprises (l'arbre, la fenêtre, le filet). */
 const TOUT_REMIS: Condition = { tous: ['livrer.l1', 'livrer.l2', 'livrer.l3', 'livrer.l4', 'livrer.l5', 'remettre.l7', 'remettre.l8', 'remettre.recette'].map((m) => ({ joue: m })) }
+
+/** Barnabé a tout dit, le soir est tombé : il ne reste qu'à trouver l'auberge, sur la place (moment « a-l-auberge »). */
+export const HEURE_DE_DORMIR: Condition = { tous: [{ joue: 'fin-du-prologue' }, { non: { evenement: 'prologue.fini' } }] }
+
+/** Qui accueille à l'auberge : Rosalie en attendant l'aubergiste (Jérémie, 23/12 : un personnage à part, qui tiendra aussi le
+ *  jeu de l'ardoise). Le remplacer = ce nom ; la page le fait venir (tournee.ts, `aubergisteALaPorte`). */
+export const AUBERGISTE = 'rosalie'
 
 type DitPrologue = { qui: string; texte: string; consigne: true; cle: string; emotion?: Emotion }
 
@@ -238,10 +245,17 @@ export const BUTS_PROLOGUE: But[] = [
     [['village.place'], 'On peut encore se promener. Quand tu as fini, va voir Barnabé à la poste !', 'village.poste'],
     [['village.rue-de-mirabou', 'village.boulangerie', 'port.quai', 'port.bout-du-quai'], 'Quand tu as fini, on retourne voir Barnabé, à la poste.'],
   ]),
+  // 6. Le soir : l'auberge (Jérémie, 23/12 : « on lui dit où aller précisément à l'oral »).
+  { lieu: 'village.poste', si: HEURE_DE_DORMIR, vers: 'village.place', dit: { qui: 'plume', texte: 'On va dormir à l’auberge, sur la place. Touche la porte !', emotion: { nom: 'calme', force: 1 }, consigne: true, cle: 'G7.poste' } },
+  { lieu: 'village.place', si: HEURE_DE_DORMIR, vers: 'jouer:a-l-auberge', dit: { qui: 'plume', texte: 'L’auberge est au fond de la place, juste à côté du théâtre. Touche sa porte !', emotion: { nom: 'calme', force: 1 }, consigne: true, cle: 'G7.place' } },
 ]
 
 /** Sur la place, si l'enfant hésite encore après le but redit : les choix qu'il a (Jérémie, 23/12). */
 export const CHOIX_DE_LA_PLACE: DitPrologue = { qui: 'plume', texte: 'D’ici, je peux aller à la poste, à la boulangerie, au port, ou dans la rue de Mirabou.', emotion: { nom: 'calme', force: 1 }, consigne: true, cle: 'G0' }
+
+/** Le soir, si l'enfant cherche encore l'auberge ; puis s'il touche un autre chemin. */
+export const CHERCHE_L_AUBERGE: DitPrologue = { qui: 'plume', texte: 'Cherche le mot AUBERGE, écrit au-dessus de la porte.', emotion: CURIEUSE, consigne: true, cle: 'G7a' }
+export const TROP_TARD: DitPrologue = { qui: 'plume', texte: 'Il est tard. On ira demain ! Ce soir, on dort à l’auberge.', emotion: { nom: 'calme', force: 1 }, consigne: true, cle: 'G7b' }
 
 /** L'enfant hésite, une lettre en main : pour quelqu'un d'ailleurs, puis pour quelqu'un d'ici (Jérémie, 23/12 : « il sait pas
  *  du tout à qui les donner »). PROPOSÉES, à relire en jeu. */
@@ -554,14 +568,25 @@ export const MOMENTS_PROLOGUE: Moment[] = [
       // Les deux lettres de la rive est, données ici (critique du jeu, lot CR7) : la raison de traverser. Texte validé par
       // Jérémie le 22/12 (texte 49).
       { t: 'dit', qui: 'barnabe', texte: 'Deux lettres pour l’autre rive. Garde-les bien au sec.', emotion: { nom: 'calme', force: 1, nuance: 'bourru, tend les deux lettres' }, cle: 'C6' },
-      { t: 'dit', qui: 'plume', texte: 'Quelle journée ! On va dormir à l’auberge, ou on se promène encore ?', emotion: { nom: 'joie', force: 1, nuance: 'un peu fatiguée' }, consigne: true, cle: 'V19' },
-      {
-        t: 'choix',
-        options: [
-          { id: 'dormir', bouton: 'Aller dormir à l’auberge', effets: [...DEUX_LETTRES, { recompense: 'fin-du-prologue' }, { mettre: 'prologue', a: 'fini' }, { evenement: 'prologue.fini', public: true }, { dormir: true }] },
-          { id: 'se-promener', bouton: 'Continuer à se promener', effets: [...DEUX_LETTRES, { recompense: 'fin-du-prologue' }, { mettre: 'prologue', a: 'fini' }, { evenement: 'prologue.fini', public: true }] },
-        ],
-      },
+      // Plus de choix (Jérémie, 23/12 : « Plus le choix, il est l'heure de dormir, mais c'est l'enfant qui va trouver
+      // l'auberge sur la place, où il est accueilli »). Le soir tombe ; le but suivant (BUTS_PROLOGUE, G7) dit où aller.
+      { t: 'dit', qui: 'plume', texte: 'Quelle journée ! Il est l’heure de dormir.', emotion: { nom: 'joie', force: 1, nuance: 'un peu fatiguée' }, cle: 'V19' },
+      { t: 'effets', effets: [...DEUX_LETTRES, { attendre: 'soir' }] },
+    ],
+  },
+  {
+    // L'enfant a trouvé l'auberge : AUBERGISTE l'accueille. C'est ici que le prologue finit et que la nuit passe.
+    id: 'a-l-auberge',
+    tranche: T,
+    lieu: 'village.place',
+    fois: 'une',
+    si: HEURE_DE_DORMIR,
+    pas: [
+      { t: 'geste', geste: 'toucher', sur: 'auberge', issues: [{ id: 'trouvee', montre: 'Plume va à la porte de l’auberge ; on l’attend sur le seuil' }] },
+      { t: 'dit', qui: AUBERGISTE, texte: 'Bonsoir, Plume ! Entre vite, il fait bon ici. Ton lit est prêt.', emotion: { nom: 'tendresse', force: 2, nuance: 'chaleureuse, voix du soir' }, cle: 'AU1' },
+      { t: 'dit', qui: 'plume', texte: 'Merci ! Je dors déjà debout…', emotion: { nom: 'joie', force: 1, nuance: 'bâille' }, cle: 'AU2' },
+      { t: 'temps', montre: 'Plume entre à l’auberge' },
+      { t: 'effets', effets: [{ recompense: 'fin-du-prologue' }, { mettre: 'prologue', a: 'fini' }, { evenement: 'prologue.fini', public: true }, { dormir: true }] },
     ],
   },
   {
