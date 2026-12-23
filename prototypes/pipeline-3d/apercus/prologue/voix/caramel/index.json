@@ -1,4 +1,19 @@
 {
+ "15688901": {
+  "qui": "caramel",
+  "texte": "Je suis tout mouillé !",
+  "fichier": "15688901.mp3",
+  "sim": 0.5,
+  "entendu": "Ah ! Je suis tombé !",
+  "duree": 3.76,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2,
+   "nuance": "elle rit"
+  }
+ },
  "d284116c": {
   "qui": "caramel",
   "texte": "Hop hop ! On y va ? Je vois un phare… et des petites maisons !",
@@ -304,6 +319,79 @@
   "emotion": {
    "nom": "joie",
    "force": 1
+  }
+ },
+ "bcb01399": {
+  "qui": "augustin",
+  "texte": "À toi l’honneur, passe le premier !",
+  "fichier": "bcb01399.mp3",
+  "sim": 1,
+  "entendu": "À toi, l'honneur passe le premier.",
+  "duree": 2.47,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "e2b4eb7a": {
+  "qui": "capitaine",
+  "texte": "Des nouvelles… de mon vieil ami. On a navigué ensemble… il y a si longtemps. Tiens, petit. Une bonne corde, ça sert toujours.",
+  "fichier": "e2b4eb7a.mp3",
+  "sim": 0.91,
+  "entendu": "Des nouvelles, de mon vieil ami, on a navigué ensemble il y a si longtemps.  Tiens petit, une bonne corde s'assert toujours.",
+  "duree": 10.54,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tristesse",
+   "force": 1,
+   "nuance": "nostalgique, lent, puis tendre"
+  }
+ },
+ "ae4a10aa": {
+  "qui": "barnabe",
+  "texte": "Avec ma jambe, je ne peux plus faire la tournée. Toi, tu l’as faite comme un vrai facteur. Hmpf. Elle est à toi.",
+  "fichier": "ae4a10aa.mp3",
+  "sim": 1,
+  "entendu": "Avec ma jambe, je ne peux plus faire la tournée.  Toi, tu l'as faite comme un vrai facteur.  Hmpf, elle est à toi.",
+  "duree": 5.81,
+  "exag": 0.53,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "fierte",
+   "force": 2,
+   "nuance": "bourru, ému, cache son émotion"
+  }
+ },
+ "8f770522": {
+  "qui": "capitaine",
+  "texte": "Merci, petit. Je vais la manger… tout doucement.",
+  "fichier": "8f770522.mp3",
+  "sim": 1,
+  "entendu": "Merci. Petit, je vais la manger tout doucement.",
+  "duree": 4.03,
+  "exag": 0.43,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "1c790fbb": {
+  "qui": "capitaine",
+  "texte": "Doucement, petit… Une corde, ça se respecte.",
+  "fichier": "1c790fbb.mp3",
+  "sim": 1,
+  "entendu": "Doucement, petit, une corde, ça se respecte ?",
+  "duree": 3.82,
+  "exag": 0.48,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "tendresse",
+   "force": 1,
+   "nuance": "lent, sûr de lui"
   }
  }
 }
