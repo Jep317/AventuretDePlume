@@ -5383,5 +5383,327 @@
    "nom": "curiosite",
    "force": 1
   }
+ },
+ "171099b6": {
+  "qui": "rubis",
+  "texte": "Touche une boîte pour lire son nom, puis mets chaque lettre dans la bonne.",
+  "fichier": "171099b6.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une boîte pour lire son nom, puis mets chaque lettre dans la bonne.",
+  "duree": 3.24,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "18343544": {
+  "qui": "rubis",
+  "texte": "Bonjour, l’âne ! Oh, des pommes et des carottes pour tout le village !",
+  "fichier": "18343544.mp3",
+  "sim": 1.0,
+  "entendu": "Bonjour Lan ! Oh, des pommes et des carottes pour tout le village !",
+  "duree": 3.29,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "6112df95": {
+  "qui": "rubis",
+  "texte": "Ils galopent déjà partout ! Bienvenue à Mirabou, vous deux !",
+  "fichier": "6112df95.mp3",
+  "sim": 1.0,
+  "entendu": "Ils galopent déjà partout! Bienvenue à Mirabou, vous deux!",
+  "duree": 4.43,
+  "exag": 0.93,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "49d08224": {
+  "qui": "rubis",
+  "texte": "Oh, je crois que j’ai vu quelque chose dans l’arbre…",
+  "fichier": "49d08224.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, je crois que j'ai vu quelque chose dans l'arbre.",
+  "duree": 2.52,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "a4175df4": {
+  "qui": "rubis",
+  "texte": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie…",
+  "fichier": "a4175df4.mp3",
+  "sim": 1.0,
+  "entendu": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie.",
+  "duree": 3.79,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "7db29768": {
+  "qui": "rubis",
+  "texte": "Nos lettres sont prêtes ! Touche la porte, on sort sur la place.",
+  "fichier": "7db29768.mp3",
+  "sim": 1.0,
+  "entendu": "Nos lettres sont prêtes.  Touche la porte, on sort sur la place.",
+  "duree": 3.62,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "9bc3b7ce": {
+  "qui": "rubis",
+  "texte": "Oh, je vois des boîtes aux lettres, dans cette rue ! Touche la rue de Mirabou : on va distribuer nos lettres.",
+  "fichier": "9bc3b7ce.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, je vois des boîtes aux lettres dans cette rue.  Touche la rue de Mirabou, on va distribuer nos lettres.",
+  "duree": 5.82,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "d08efc03": {
+  "qui": "rubis",
+  "texte": "J’ai encore une lettre pour la rue de Mirabou. Touche la rue pour y aller !",
+  "fichier": "d08efc03.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore une lettre pour la rue de Mirabou, touche la rue pour y aller.",
+  "duree": 3.53,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "9a6f78ca": {
+  "qui": "rubis",
+  "texte": "J’ai encore une lettre pour la rue de Mirabou. On retourne au village ?",
+  "fichier": "9a6f78ca.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore une lettre pour la rue de Mirabeau.  On retourne au village ?",
+  "duree": 3.1,
+  "exag": 0.81,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "def1d0da": {
+  "qui": "rubis",
+  "texte": "Regarde le mot de Margot : il me semble qu’il y a une lettre qu’on n’a pas encore prise.",
+  "fichier": "def1d0da.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde le mot de Margot. Il me semble qu'il y a une lettre qu'on n'a pas encore prise.",
+  "duree": 3.64,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0da89851": {
+  "qui": "rubis",
+  "texte": "Nos lettres sont dans leur boîte ! Relis le mot de Margot : il en reste une à trouver. On retourne sur la place ?",
+  "fichier": "0da89851.mp3",
+  "sim": 0.95,
+  "entendu": "Nos lettres sont dans leur boîte. Relis le mot de Nargo, il en reste une à trouver.  On retourne sur la place.",
+  "duree": 6.35,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "7282cd90": {
+  "qui": "rubis",
+  "texte": "Il reste une lettre à trouver. Relis le mot de Margot, puis touche la porte.",
+  "fichier": "7282cd90.mp3",
+  "sim": 1.0,
+  "entendu": "Il reste une lettre à trouver. Relis le mot de Margot, puis touche la porte.",
+  "duree": 4.32,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "871f9de0": {
+  "qui": "rubis",
+  "texte": "Relis le mot de Margot : il reste une lettre à trouver. On retourne au village ?",
+  "fichier": "871f9de0.mp3",
+  "sim": 0.93,
+  "entendu": "Roli, le mot de Margot, il reste une lettre à trouver.  On retourne au village ?",
+  "duree": 4.42,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "58ede600": {
+  "qui": "rubis",
+  "texte": "Margot a dit qu’une lettre file vers le port. Touche le chemin du port, on y va !",
+  "fichier": "58ede600.mp3",
+  "sim": 1.0,
+  "entendu": "Margot a dit qu'une lettre file vers le port.  Touche le chemin du port, on y va !",
+  "duree": 4.28,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "d8648c8e": {
+  "qui": "rubis",
+  "texte": "Cinq lettres remises ! Ça mérite une chanson ! Et Margot en a vu une filer vers le port. On retourne sur la place ?",
+  "fichier": "d8648c8e.mp3",
+  "sim": 0.95,
+  "entendu": "Cinq lettres remises. Ça mêlait une chanson et Margot en a vu une filée vers le port.  On retourne sur la place ?",
+  "duree": 6.39,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "eac3eeee": {
+  "qui": "rubis",
+  "texte": "Margot a vu une lettre filer vers le port. On retourne sur la place ?",
+  "fichier": "eac3eeee.mp3",
+  "sim": 1.0,
+  "entendu": "Margot a vu une lettre filée vers le port, on retourne sur la place ?",
+  "duree": 3.77,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "8e1e05d3": {
+  "qui": "rubis",
+  "texte": "Margot a vu une lettre filer vers le port. Touche la porte, on y va !",
+  "fichier": "8e1e05d3.mp3",
+  "sim": 0.93,
+  "entendu": "Margot a vu une lettre filée vers le porte.  Touche la porte, on y va !",
+  "duree": 3.84,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "2b72e9cb": {
+  "qui": "rubis",
+  "texte": "Margot a vu une lettre filer vers le port. On cherche sur le quai ?",
+  "fichier": "2b72e9cb.mp3",
+  "sim": 1.0,
+  "entendu": "Margot a vu une lettre filée vers le port.  On cherche sur le quai ?",
+  "duree": 3.34,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "1b7dc706": {
+  "qui": "rubis",
+  "texte": "J’ai une lettre pour quelqu’un de la poste. Touche la poste, on y retourne !",
+  "fichier": "1b7dc706.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai une lettre pour quelqu'un de la poste.  Touche la poste, on y retourne !",
+  "duree": 3.62,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "e09e27c9": {
+  "qui": "rubis",
+  "texte": "J’ai une lettre pour quelqu’un de la poste. On retourne au village ?",
+  "fichier": "e09e27c9.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai une lettre pour quelqu'un de la poste. On retourne au village ?",
+  "duree": 2.97,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "c66d1b88": {
+  "qui": "rubis",
+  "texte": "On peut encore se promener. Quand tu as fini, va voir Barnabé à la poste !",
+  "fichier": "c66d1b88.mp3",
+  "sim": 1.0,
+  "entendu": "On peut encore se promener.  Quand tu as fini, va voir Barnaby à la poste.",
+  "duree": 3.51,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "af0b21fe": {
+  "qui": "rubis",
+  "texte": "Quand tu as fini, on retourne voir Barnabé, à la poste.",
+  "fichier": "af0b21fe.mp3",
+  "sim": 0.96,
+  "entendu": "Quand tu as fini, on retourne le voir Barnabé à la poste.",
+  "duree": 2.67,
+  "exag": 0.74,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "429da947": {
+  "qui": "rubis",
+  "texte": "D’ici, je peux aller à la poste, à la boulangerie, au port, ou dans la rue de Mirabou.",
+  "fichier": "429da947.mp3",
+  "sim": 0.95,
+  "entendu": "D'ici, je peux aller à la poste, à la boulangerie, au port ou dans la rue de Mirabon.",
+  "duree": 4.84,
+  "exag": 0.7,
+  "cfg": 0.35,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }

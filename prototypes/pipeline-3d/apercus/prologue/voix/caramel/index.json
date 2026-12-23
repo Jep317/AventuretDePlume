@@ -5418,5 +5418,327 @@
    "nom": "joie",
    "force": 1
   }
+ },
+ "7165edaa": {
+  "qui": "caramel",
+  "texte": "Touche une boîte pour lire son nom, puis mets chaque lettre dans la bonne.",
+  "fichier": "7165edaa.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une boîte pour lire son nom, puis mets chaque lettre dans la bonne.",
+  "duree": 3.15,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "f1457bc0": {
+  "qui": "caramel",
+  "texte": "Bonjour, l’âne ! Oh, des pommes et des carottes pour tout le village !",
+  "fichier": "f1457bc0.mp3",
+  "sim": 1.0,
+  "entendu": "Bonjour, Lan ! Oh, des pommes et des carottes pour tout le village !",
+  "duree": 4.52,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "4adc90c1": {
+  "qui": "caramel",
+  "texte": "Ils galopent déjà partout ! Bienvenue à Mirabou, vous deux !",
+  "fichier": "4adc90c1.mp3",
+  "sim": 0.89,
+  "entendu": "Ils galopent déjà partout !  Bienvenue à Miramoo vous deux !",
+  "duree": 3.69,
+  "exag": 0.93,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "864d2758": {
+  "qui": "caramel",
+  "texte": "Oh, je crois que j’ai vu quelque chose dans l’arbre…",
+  "fichier": "864d2758.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, je crois que j'ai vu quelque chose dans l'arbre.",
+  "duree": 2.47,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "eafc6be0": {
+  "qui": "caramel",
+  "texte": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie…",
+  "fichier": "eafc6be0.mp3",
+  "sim": 0.93,
+  "entendu": "Ah, je crois voir quelque chose sur le bord de la fenêtre, de la boulangerie.",
+  "duree": 4.29,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "fb576a3c": {
+  "qui": "caramel",
+  "texte": "Nos lettres sont prêtes ! Touche la porte, on sort sur la place.",
+  "fichier": "fb576a3c.mp3",
+  "sim": 1.0,
+  "entendu": "Nos lettres sont prêtes, touche la porte, on sort sur la place.",
+  "duree": 3.72,
+  "exag": 0.81,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "f6f7fec2": {
+  "qui": "caramel",
+  "texte": "Oh, je vois des boîtes aux lettres, dans cette rue ! Touche la rue de Mirabou : on va distribuer nos lettres.",
+  "fichier": "f6f7fec2.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, je vois des boîtes aux lettres. Dans cette rue, touche la rue de Mirabeau, on va distribuer nos lettres.",
+  "duree": 6.37,
+  "exag": 0.81,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "73bec157": {
+  "qui": "caramel",
+  "texte": "J’ai encore une lettre pour la rue de Mirabou. Touche la rue pour y aller !",
+  "fichier": "73bec157.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore une lettre pour la rue de Mirabou, touche la rue pour y aller.",
+  "duree": 4.32,
+  "exag": 0.81,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "85dd1646": {
+  "qui": "caramel",
+  "texte": "J’ai encore une lettre pour la rue de Mirabou. On retourne au village ?",
+  "fichier": "85dd1646.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore une lettre pour la rue de Mirabou.  On retourne au village.",
+  "duree": 3.82,
+  "exag": 0.81,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "50f9c23e": {
+  "qui": "caramel",
+  "texte": "Regarde le mot de Margot : il me semble qu’il y a une lettre qu’on n’a pas encore prise.",
+  "fichier": "50f9c23e.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde le mot de Margot, il me semble qu'il y a une lettre qu'on n'a pas encore prise.",
+  "duree": 5.72,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0f1b43ad": {
+  "qui": "caramel",
+  "texte": "Nos lettres sont dans leur boîte ! Relis le mot de Margot : il en reste une à trouver. On retourne sur la place ?",
+  "fichier": "0f1b43ad.mp3",
+  "sim": 1.0,
+  "entendu": "Nos lettres sont dans leur boîte. Relis le mot de Margot, il en reste une à trouver. On retourne sur la place.",
+  "duree": 7.02,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "28575f44": {
+  "qui": "caramel",
+  "texte": "Il reste une lettre à trouver. Relis le mot de Margot, puis touche la porte.",
+  "fichier": "28575f44.mp3",
+  "sim": 0.9,
+  "entendu": "Il reste une d'être à trouver. Relis le mot de Margot puis touche la porte.",
+  "duree": 4.34,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "2bf39ce4": {
+  "qui": "caramel",
+  "texte": "Relis le mot de Margot : il reste une lettre à trouver. On retourne au village ?",
+  "fichier": "2bf39ce4.mp3",
+  "sim": 0.93,
+  "entendu": "Relis le mot de Narko, il reste une lettre à trouver.  On retourne au village.",
+  "duree": 4.23,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "0f412e6c": {
+  "qui": "caramel",
+  "texte": "Margot a dit qu’une lettre file vers le port. Touche le chemin du port, on y va !",
+  "fichier": "0f412e6c.mp3",
+  "sim": 0.94,
+  "entendu": "Morgo a dit qu'une lettre file vers le port.  «Touche le chemin du port, on y va.»",
+  "duree": 4.62,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "d9d049f1": {
+  "qui": "caramel",
+  "texte": "Cinq lettres remises ! Je fais trois bonds de joie ! Et Margot en a vu une filer vers le port. On retourne sur la place ?",
+  "fichier": "d9d049f1.mp3",
+  "sim": 0.88,
+  "entendu": "Cinq lettres remises, Dieu fait trois bons de joie, et Margot en a vu une filée vers le port.  On retourne sur la place ?",
+  "duree": 8.72,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "22046cd2": {
+  "qui": "caramel",
+  "texte": "Margot a vu une lettre filer vers le port. On retourne sur la place ?",
+  "fichier": "22046cd2.mp3",
+  "sim": 1.0,
+  "entendu": "Margot a vu une lettre filée vers le port.  On retourne sur la place.",
+  "duree": 4.52,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "40901a7f": {
+  "qui": "caramel",
+  "texte": "Margot a vu une lettre filer vers le port. Touche la porte, on y va !",
+  "fichier": "40901a7f.mp3",
+  "sim": 0.9,
+  "entendu": "Margot a vu une d'être filée vers le port.  Touche la porte, on y va.",
+  "duree": 3.82,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "9de2df5f": {
+  "qui": "caramel",
+  "texte": "Margot a vu une lettre filer vers le port. On cherche sur le quai ?",
+  "fichier": "9de2df5f.mp3",
+  "sim": 1.0,
+  "entendu": "Margot a vu une lettre filée vers le port, on cherche sur le quai.",
+  "duree": 3.72,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "38ff16fa": {
+  "qui": "caramel",
+  "texte": "J’ai une lettre pour quelqu’un de la poste. Touche la poste, on y retourne !",
+  "fichier": "38ff16fa.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai une lettre pour quelqu'un de la poste, touche la poste, on y retourne.",
+  "duree": 4.12,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "a45c06bd": {
+  "qui": "caramel",
+  "texte": "J’ai une lettre pour quelqu’un de la poste. On retourne au village ?",
+  "fichier": "a45c06bd.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai une lettre pour quelqu'un de la poste.  On retourne au village.",
+  "duree": 3.7,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "7ec2d0ac": {
+  "qui": "caramel",
+  "texte": "On peut encore se promener. Quand tu as fini, va voir Barnabé à la poste !",
+  "fichier": "7ec2d0ac.mp3",
+  "sim": 0.97,
+  "entendu": "On peut encore se promener, quand tu as fini, il va voir Barnabé à la poste.",
+  "duree": 3.67,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "c91505f2": {
+  "qui": "caramel",
+  "texte": "Quand tu as fini, on retourne voir Barnabé, à la poste.",
+  "fichier": "c91505f2.mp3",
+  "sim": 1.0,
+  "entendu": "Quand tu as fini, on retourne voir Barnabé à la poste.",
+  "duree": 3.52,
+  "exag": 0.74,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "d9597953": {
+  "qui": "caramel",
+  "texte": "D’ici, je peux aller à la poste, à la boulangerie, au port, ou dans la rue de Mirabou.",
+  "fichier": "d9597953.mp3",
+  "sim": 1.0,
+  "entendu": "D'ici je peux aller à la poste, à la boulangerie, au port ou dans la rue de Mirabou.",
+  "duree": 4.49,
+  "exag": 0.7,
+  "cfg": 0.3,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
  }
 }
