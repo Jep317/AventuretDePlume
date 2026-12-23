@@ -846,9 +846,9 @@ export const DEFIS_PONT: Defi[] = [
     mots: ['Tire', 'FEU'],
     constantes: ['tire'],
     versions: {
-      P1: { texte: 'Tire 3 fois.' },
-      P3: { texte: 'Pour appeler de l’aide, tire 3 fois la corde.' },
-      P5: { texte: 'Voyageur, pour appeler de l’aide, tire la corde autant de fois qu’il y a de lettres dans le mot FEU.' },
+      P1: { texte: 'Tire vite 3 fois.' },
+      P3: { texte: 'Pour appeler de l’aide, tire vite 3 fois la corde.' },
+      P5: { texte: 'Voyageur, pour appeler de l’aide, tire vite la corde autant de fois qu’il y a de lettres dans le mot FEU.' },
     },
   },
   {
