@@ -133,7 +133,8 @@ let envoyees = garde.lire('envoyees', [])
 // ─── Les fichiers : plusieurs sons ou images dans un même paquet ───
 const paquets = new Map(), adresses = new Map()
 function paquet(nom) {
-  if (!paquets.has(nom)) paquets.set(nom, fetch(nom).then((r) => { if (!r.ok) throw new Error(nom); return r.arrayBuffer() }).catch((e) => { paquets.delete(nom); throw e }))
+// Un paquet de voix refait garde son nom : on revérifie toujours, sinon l'ancien paquet du téléphone serait lu aux nouvelles places.
+  if (!paquets.has(nom)) paquets.set(nom, fetch(nom, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(nom); return r.arrayBuffer() }).catch((e) => { paquets.delete(nom); throw e }))
   return paquets.get(nom)
 }
 async function adresse([nom, debut, long]) {
@@ -446,7 +447,7 @@ function afficher(memeEndroit) {
 $('#retour').onclick = () => { location.hash = '' }
 $('#voir-panier').onclick = () => { location.hash = 'demandes' }
 addEventListener('hashchange', () => { if (D) afficher() })
-fetch('donnees.json').then((r) => r.json()).then((d) => {
+fetch('donnees.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
   D = d
   if (!D.mascottes.some((m) => m.id === heros)) heros = 'plume'
   $('#etat').remove()
