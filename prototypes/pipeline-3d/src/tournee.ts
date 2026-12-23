@@ -124,7 +124,7 @@ import { ecrire, renommer } from './ecriteaux'
 import { ecrire as ecrireSur, Lecture, vueDePres } from './lire'
 import { ajouter as ajouterDecor, animer as animerDecor, cachables as cachablesDecor, lever, lire as lireDecor, placer as placerDecor, sorties as sortiesDecor, type Decor as DecorDecl, type Pose } from './decor'
 import { solidesSous } from './solides'
-import { arrivee, contourner, depart, jalonner, lireLieu, Navigation, placeLibre, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
+import { arrivee, contourner, depart, jalonner, lireLieu, Navigation, parLesPortillons, placeLibre, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { ecarter, recul as pourParler } from './ecart'
 import { octets, rendu } from './rendu'
 import { Crepuscule } from './attendre'
@@ -638,7 +638,7 @@ const obstacles = () => [...decors.values()].filter((x) => x.groupe.visible).fla
 /** Ceux qui sont là, sauf Plume : aucun trajet ne finit contre eux (src/ecart.ts), sauf dans la scène de la casquette,
  *  de la main à la main, où ses places sont réglées tout près de Barnabé. */
 const autour = () => [...(decor?.gens.values() ?? [])].map((g) => g.b).filter((b) => b !== plume && b.racine.visible)
-const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: enRoute(contourner(sceneCasquette ? points : ecarter(points, plume, autour()), obstacles()), plume, viePlume, { vole: !decor?.interieur }), t: 0, tenir } })
+const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: enRoute(contourner(sceneCasquette ? points : ecarter(parLesPortillons(points, ici.clotures ?? []), plume, autour()), obstacles()), plume, viePlume, { vole: !decor?.interieur }), t: 0, tenir } })
 function poserPlume(p: Vector3, l: number): void {
   plume.racine.position.copy(p)
   lacet = l

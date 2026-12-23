@@ -13,6 +13,8 @@ import { CanvasTexture, Group, PerspectiveCamera, Sprite, SpriteMaterial, SRGBCo
 export const MONTRE = 6, RAPPEL = 3, CYCLE = 12
 /** Le rayon à l'écran (points), au doigt et à la souris ; la marge gardée au bord. */
 const RAYON_DOIGT = 22, RAYON_SOURIS = 19, BORD = 34, COIN = 240
+/** Le bouton de pause (src/pause.ts) : son milieu, depuis les deux bords ; son rayon. */
+const PAUSE = { coin: 36, rayon: 24 }
 
 const dessin = (peindre: (g: CanvasRenderingContext2D) => void): CanvasTexture => {
   const c = document.createElement('canvas')
@@ -40,7 +42,7 @@ const lesImages = () => (images ??= {
 })
 
 /** Un rond : où il va (`vers`), le point du chemin (monde), un second point plus loin dans le même sens (la flèche). */
-interface Repere { vers: string; lieu: () => Vector3; loin: Vector3 | null; o: Group; rond: Sprite; fleche: Sprite; onde: Sprite; x: number; y: number }
+interface Repere { vers: string; lieu: () => Vector3; loin: Vector3 | null; o: Group; rond: Sprite; fleche: Sprite; onde: Sprite; regle: boolean; x: number; y: number }
 
 export class Reperes {
   readonly groupe = new Group()
@@ -52,8 +54,9 @@ export class Reperes {
   /** Rien ne se montre (on lit de près : la page est pleine de mots). */
   caches: () => boolean = () => false
 
-  /** `lieu` : le point du chemin dans le monde ; `loin` : plus avant sur ce chemin. */
-  poser(vers: string, lieu: () => Vector3, loin: Vector3 | null): void {
+  /** `lieu` : le point du chemin dans le monde ; `loin` : plus avant sur ce chemin ; `regle` : la place est réglée à la main
+   *  (`rond` du fichier de lieu), on ne l'écarte que de la pause elle-même, pas de tout le coin. */
+  poser(vers: string, lieu: () => Vector3, loin: Vector3 | null, regle = false): void {
     const { rond, fleche, onde } = lesImages()
     const s = (map: CanvasTexture, ordre: number) => {
       const x = new Sprite(new SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, opacity: 0 }))
@@ -61,7 +64,7 @@ export class Reperes {
       x.frustumCulled = false
       return x
     }
-    const r: Repere = { vers, lieu, loin, o: new Group(), rond: s(rond, 21), fleche: s(fleche, 22), onde: s(onde, 20), x: NaN, y: NaN }
+    const r: Repere = { vers, lieu, loin, o: new Group(), rond: s(rond, 21), fleche: s(fleche, 22), onde: s(onde, 20), regle, x: NaN, y: NaN }
     r.o.visible = false
     r.o.add(r.onde, r.rond, r.fleche)
     this.groupe.add(r.o)
@@ -109,7 +112,8 @@ export class Reperes {
       // Les boutons du bas ne le couvrent pas ; le coin bas droit est à la pause, le bas gauche aux ronds de la page (maison…).
       s.y = Math.min(s.y, l - bas)
       if (bulle && s.x > bulle.left - RAYON_DOIGT && s.x < bulle.right + RAYON_DOIGT && s.y < bulle.bottom + RAYON_DOIGT && s.y > bulle.top - RAYON_DOIGT) s.y = bulle.bottom + RAYON_DOIGT + 4
-      if ((s.x > L - 100 || s.x < COIN) && s.y > l - 100) s.y = l - 100
+      const dy = Math.abs(s.y - (l - PAUSE.coin)), libre = PAUSE.rayon + RAYON_DOIGT + 3
+      if (r.regle && s.x > L / 2) { if (dy < libre) s.x = Math.min(s.x, L - PAUSE.coin - Math.sqrt(libre * libre - dy * dy)) } else if ((s.x > L - 100 || s.x < COIN) && s.y > l - 100) s.y = l - 100
       if (Math.hypot(s.x - x, s.y - y) > 60 || !devant) s.a = Math.atan2(y - s.y, x - s.x)               // hors du cadre : vers le bord
       else if (r.loin) { const f = r.loin.clone().project(camera); s.a = Math.atan2((-(f.y - q.y) / 2) * l, ((f.x - q.x) / 2) * L) }
       else s.a = Math.atan2(y - l / 2, x - L / 2)                                                       // vers l'extérieur de l'image

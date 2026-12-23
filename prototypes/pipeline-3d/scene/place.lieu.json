@@ -43,6 +43,7 @@
   },
   {
    "vers": "village.boulangerie",
+   "rond": [5.75, 0, 0.08],
    "chemin": [
     [
      1.4,
