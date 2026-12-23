@@ -1,5 +1,5 @@
 import type { Emotion } from '../noyau/emotions'
-import type { Condition, Defi, Effet, Element, FaitDef, Moment, Pas, Personnage, VueDef } from '../noyau/types'
+import type { Condition, Defi, Effet, Element, FaitDef, Issue, Moment, Pas, Personnage, VueDef } from '../noyau/types'
 
 /**
  * La nuit de tempête (lot TM, 21/12 ; simplifiée au lot CR3, 22/12). Préparation validée par Jérémie le 21/12 (Q1-Q3, Q5-Q7) :
@@ -267,6 +267,20 @@ const surPlace = (p: PosteDePlume): Pas[] => {
   ]
 }
 
+/** Le nœud d'Ondine (Jérémie, 23/12 : « oui avec des répliques quand on loupe comme dans les autres exos »). Le nombre de
+ *  tours n'est jamais dit : on renvoie au mot. PROPOSÉ, à relire en jeu. */
+export const PAROLES_NOEUD = {
+  annonce: { qui: 'plume', texte: 'Ondine a écrit comment faire le nœud. Lis bien, dans l’ordre !', emotion: { nom: 'determination', force: 1 } },
+  geste: { qui: 'plume', texte: 'Je tiens la corde ! Touche le poteau pour faire un tour, et la corde pour tirer.', emotion: { nom: 'determination', force: 1 } },
+  relance: { qui: 'plume', texte: 'Relis bien le mot d’Ondine : il dit comment faire le nœud !', emotion: { nom: 'tendresse', force: 1 } },
+  trop: { qui: 'plume', texte: 'Oh là là, quel sac de nœuds ! Relis le mot d’Ondine, puis on recommence depuis le début !', emotion: { nom: 'malice', force: 2 } },
+  tropPeu: { qui: 'plume', texte: 'Oups, le nœud a glissé ! On relit le mot d’Ondine, et on recommence depuis le début.', emotion: { nom: 'surprise', force: 1 } },
+} satisfies Record<string, { qui: string; texte: string; emotion: Emotion }>
+const RATES_DU_NOEUD: Issue[] = [
+  { id: 'trop', aide: true, montre: 'trop de tours : le nœud glisse, la corde retombe', dit: PAROLES_NOEUD.trop },
+  { id: 'trop-peu', aide: true, montre: 'pas assez de tours : le nœud glisse, la corde retombe', dit: PAROLES_NOEUD.tropPeu },
+]
+
 const tache = (p: PosteDePlume): Moment => {
   const { lieu, sur, geste } = POSTES_DE_PLUME[p]
   const v = VIGNETTES[p]
@@ -282,9 +296,9 @@ const tache = (p: PosteDePlume): Moment => {
       // Deux fâchés au même poste : avec Plume, ils tirent ensemble (la suite au matin).
       { t: 'temps', si: dispute(p), montre: 'les deux fâchés se regardent de travers ; Plume se met entre eux, et ils tirent ensemble' },
       ...surPlace(p),
-      // Le nœud du bateau, dessiné par Ondine : à lire (n° 9), puis à faire.
-      ...(p === 'port' ? [{ t: 'defi' as const, defi: 'noeud-d-ondine' }] : []),
-      { t: 'geste', geste, sur, issues: [{ id: 'fait', montre: `${v.tache} ; ${v.fait}` }] },
+      // Le nœud du bateau, écrit par Ondine : à lire (n° 9), puis à faire ; la mascotte dit de le lire, jamais ce qu'il dit.
+      ...(p === 'port' ? [{ t: 'defi' as const, defi: 'noeud-d-ondine' }, { t: 'dit' as const, ...PAROLES_NOEUD.annonce, consigne: true, cle: 'NO1' }] : []),
+      { t: 'geste', geste, sur, issues: [{ id: 'fait', montre: `${v.tache} ; ${v.fait}` }, ...(p === 'port' ? RATES_DU_NOEUD : [])] },
       { t: 'temps', montre: 'Plume rentre à la poste, ruisselante' },
       {
         t: 'effets',
@@ -502,8 +516,8 @@ export const DEFIS_TEMPETE: Defi[] = [
   {
     id: 'noeud-d-ondine',
     tranche: A,
-    but: 'lire les étapes du nœud dessinées par Ondine, toucher la corde puis le poteau ; Plume fait les étapes',
-    attendu: { type: 'ordre', elements: ['corde', 'poteau'] },
+    but: 'lire le mot d’Ondine : prendre la corde, toucher le poteau autant de fois qu’il y a de tours, puis tirer la corde',
+    attendu: { type: 'nombre', valeur: 2 },
     consigne: 'imprimerie',
     reponse: 'geste',
     versions: partout('Fais deux tours autour du poteau. Passe la corde dessous. Tire fort !'),

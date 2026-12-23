@@ -1,6 +1,6 @@
 // Robot du port dans la nuit de tempête (lot TQ) : la nuit et le vent, la porte qui claque, le toit qui s'envole, la
 // barre mise ; le NŒUD D'AMARRAGE fait À LA SOURIS (ou au doigt) en suivant les quatre étapes d'Ondine (deux tours
-// autour de la bitte, croiser, tirer), avec un premier tour lâché à mi-chemin qui revient doucement ; le bateau qui
+// autour de la bitte, croiser, tirer), après un essai à un seul tour et un à trois, qui glissent ; le bateau qui
 // dérive ; le matin (toit tombé sur le quai, bateau échoué dans la crique). Captures dans le dossier donné.
 // Usage : CHROMIUM=/opt/pw-browsers/chromium node outils/jouer-port.cjs [dossier] [--taille 915x412] [--doigt]
 const { chromium } = require('playwright')
@@ -44,7 +44,7 @@ const fs = require('fs')
   await voir('ponton:remise'); await photo('barre-mise')
   e = await etat()
   verifier(e.toitVisible && e.barre, 'la remise fermée devrait avoir son toit et sa barre', e)
-  // 4. Le nœud d'Ondine en deux touchers : la corde, puis la bitte
+  // 4. Le nœud d'Ondine : la corde, un toucher sur la bitte par tour, puis la corde pour tirer
   await p.evaluate(() => window.essai.faireNoeud())
   await voir('')
   await photo('noeud-avant')
@@ -55,6 +55,7 @@ const fs = require('fs')
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     } else await p.mouse.click(x, y)
+    await p.waitForTimeout(260)       // un vrai toucher après l'autre (le rebond d'un double toucher ne compte pas)
     await voir('')
   }
   // la bitte d'abord : rien ne se noue, une aide dit de prendre la corde
@@ -65,10 +66,21 @@ const fs = require('fs')
   e = await etat()
   verifier(e.cordeTenue && e.etape === 0, 'Plume devrait tenir la corde', e)
   await photo('corde-tenue')
-  await toucher('bitte')
-  for (let k = 0; k < 80 && (await etat()).etape < 4; k++) { if (k === 14) await photo('noeud-en-cours'); await voir('', 0.1) }
-  e = await etat()
-  verifier(e.etape === 4 && e.noeud.serre === 1 && e.noeud.croise === 1 && e.noeud.tours === 2, 'le nœud devrait se faire tout seul', e)
+  // laisser le nœud se faire (l'horloge de la page est à la main du robot)
+  const tourner = async (n) => { for (let i = 0; i < n; i++) await toucher('bitte'); for (let k = 0; k < 12 * n; k++) await voir('', 0.1) }
+  const tirer = async () => { await toucher('corde'); for (let k = 0; k < 90 && !(await etat()).issue; k++) await voir('', 0.1); return etat() }
+  await tourner(1); await photo('un-tour')
+  e = await tirer()
+  verifier(e.issue === 'trop-peu' && e.noeud.tours === 0 && !e.cordeTenue, 'un seul tour : le nœud glisse, la corde retombe', e)
+  await photo('glisse')
+  await p.evaluate(() => window.essai.faireNoeud())
+  await toucher('corde'); await tourner(3); await photo('trois-tours')
+  e = await tirer()
+  verifier(e.issue === 'trop' && e.noeud.tours === 0, 'trois tours : le nœud glisse aussi', e)
+  await p.evaluate(() => window.essai.faireNoeud())
+  await toucher('corde'); await tourner(2); await photo('deux-tours')
+  e = await tirer()
+  verifier(e.etape === 4 && e.noeud.serre === 1 && e.noeud.croise === 1 && e.noeud.tours === 2, 'deux tours, puis tirer : le nœud tient', e)
   await photo('noeud-fait')
   await voir('ponton:large'); await photo('amarre-tempete')
   // 5. L'autre suite : mal amarré, il tire ; la corde lâche, il dérive et s'en va
@@ -87,6 +99,6 @@ const fs = require('fs')
   const ep = await p.evaluate(() => window.essai.etat())
   verifier(ep.bateauPose, 'au matin, le bateau devrait être échoué (posé) dans la crique', ep)
   if (erreurs.length) throw new Error(erreurs.join(' ; '))
-  console.log(`Port de nuit : OK (${doigt ? 'au doigt' : 'à la souris'}, ${taille.join('x')} : porte qui claque, toit envolé, barre mise ; nœud en deux touchers, fait par Plume ; bateau qui dérive ; matin).`)
+  console.log(`Port de nuit : OK (${doigt ? 'au doigt' : 'à la souris'}, ${taille.join('x')} : porte qui claque, toit envolé, barre mise ; nœud : un tour et trois tours glissent, deux tiennent ; bateau qui dérive ; matin).`)
   await b.close()
 })().catch((e) => { console.error(e); process.exit(1) })

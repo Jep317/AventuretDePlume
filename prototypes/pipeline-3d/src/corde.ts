@@ -5,9 +5,9 @@
 //   - `Corde` : la corde dessinée par le jeu (un tube qui suit un chemin) : pendante et lovée sur le sol tant qu'elle
 //     n'est pas tournée, puis enroulée tour après tour autour du poteau, croisée par-dessus (la clé), serrée (le mou
 //     disparaît) ; ou bien lâchée, qui traîne derrière le bateau qui dérive. Elle bouge un peu dans le vent.
-//   - `Nouer` : le nœud se fait tout seul, ÉTAPE par étape (celles qu'Ondine a dessinées : `tour`, `croiser`, `tirer`),
-//     quand l'enfant a touché la corde, puis le poteau (23/12). Avant, il le faisait au doigt (tourner, croiser, tirer) :
-//     Jérémie lui-même restait bloqué. Ce qui est juste ou faux pour l'histoire est décidé par le moteur, pas ici.
+//   - `Nouer` : le nœud se fait ÉTAPE par étape (`tour`, `croiser`, `tirer`), chacune animée ; on les ajoute à mesure que
+//     l'enfant les demande (`ajouter`), et un nœud mal fait `glisse`. Jamais de geste à dessiner au doigt : Jérémie
+//     lui-même restait bloqué (23/12). Ce qui est juste ou faux est dit par les fiches, pas ici.
 import { CatmullRomCurve3, Mesh, MeshStandardMaterial, TubeGeometry, Vector3 } from 'three'
 import type { Objet } from './tableau'
 
@@ -48,7 +48,7 @@ export class Corde {
   noeud: Noeud = { tours: 0, croise: 0, serre: 0 }
   /** `lachee` : la corde ne tient plus au poteau ; elle suit le bout (le bateau qui part) et traîne dans l'eau. */
   lachee = false
-  /** Où quelqu'un tient la corde lovée (monde), avant de la tourner ; null : elle est sur le sol, à sa place. */
+  /** Où quelqu'un tient la corde (monde) : lovée avant de la tourner, puis par son bout libre ; null : elle est au sol. */
   tenue: Vector3 | null = null
   private readonly r: number
   private readonly sol: number
@@ -143,6 +143,13 @@ export class Corde {
       pts.push(dessus.clone().addScaledVector(this.u, (R + 0.03) * croise).addScaledVector(A, -0.01))
       pts.push(tour0(n + 0.5 * croise, 0.55))
     }
+    // le bout libre, tenu : il va droit à la main, un peu mou tant qu'on ne tire pas
+    if (this.tenue) {
+      const d = pts[pts.length - 1], creux = d.clone().lerp(this.tenue, 0.5)
+      creux.y -= 0.07 * (1 - serre) + ondule(3) * 0.3
+      pts.push(creux, this.tenue.clone())
+      return pts
+    }
     // le bout libre : il retombe sur les planches, de plus en plus tendu quand on tire
     const dernier = pts[pts.length - 1]
     const loin = this.u.clone().negate().addScaledVector(this.w, 0.4).normalize()
@@ -174,9 +181,9 @@ export class Corde {
 export class Nouer {
   /** L'étape en cours (index dans `etapes`) ; égale à leur nombre quand le nœud est fini. */
   etape = 0
-  private enCours: { t0: number; duree: number; fin: () => void } | null = null
+  private enCours: { t0: number; duree: number; fin: () => void; glisse?: Noeud } | null = null
 
-  constructor(readonly corde: Corde, readonly etapes: Etape[]) {}
+  constructor(readonly corde: Corde, private etapes: Etape[]) {}
 
   get fini(): boolean { return this.etape >= this.etapes.length }
 
@@ -192,8 +199,16 @@ export class Nouer {
     this.corde.noeud = n
   }
 
-  /** Recommence (corde lovée). */
-  defaire(): void { this.etape = 0; this.enCours = null; this.montrer(0) }
+  /** Recommence (corde lovée), avec ces étapes à faire ; aucune : on les ajoute une à une. */
+  defaire(etapes: Etape[] = []): void { this.etapes = [...etapes]; this.etape = 0; this.enCours = null; this.montrer(0) }
+
+  /** Ajoute une étape et la fait. */
+  ajouter(e: Etape, duree?: number): Promise<void> { this.etapes.push(e); return this.faire(duree) }
+
+  /** Le nœud ne tient pas : la corde se déroule du poteau ; tenu quand il n'en reste rien. */
+  glisser(duree = 1.1): Promise<void> {
+    return new Promise((fin) => { this.enCours = { t0: -1, duree, fin, glisse: { ...this.corde.noeud } } })
+  }
 
   /** Fait l'étape en cours, animée ; `duree` en s, horloge de la page. */
   faire(duree = 1.6): Promise<void> {
@@ -207,6 +222,12 @@ export class Nouer {
     if (!e) return
     if (e.t0 < 0) e.t0 = t
     const k = Math.min(1, (t - e.t0) / e.duree)
+    if (e.glisse) {
+      const reste = 1 - k * k
+      this.corde.noeud = { tours: e.glisse.tours * reste, croise: 0, serre: 0 }
+      if (k >= 1) { this.defaire(); e.fin() }
+      return
+    }
     this.montrer(k * k * (3 - 2 * k))
     if (k >= 1) { this.enCours = null; this.etape++; this.montrer(0); e.fin() }
   }

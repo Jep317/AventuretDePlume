@@ -242,15 +242,32 @@ const { toucherLesFarces } = require('./farces-robot.cjs')
       // Le dessin d'Ondine se lit en grand pendant le nœud (texte relu).
       const leg = await cadre('ponton.html').evaluate(() => { const b = [...document.body.children].find((x) => x.tagName === 'DIV' && /deux tours/.test(x.textContent)); if (!b) return null; const r = b.getBoundingClientRect(); return { police: parseFloat(getComputedStyle(b).fontSize), texte: b.textContent, dedans: r.left >= 0 && r.right <= innerWidth && r.top >= 0 } })
       verifier(leg && leg.texte === 'Fais deux tours autour du poteau. Passe la corde dessous. Tire fort !' && leg.dedans && (!TEL || leg.police >= 27.9), 'le nœud d’Ondine, à lire en grand', leg)
-      // Le nœud d'Ondine en deux touchers (comme outils/jouer-port.cjs) : la corde, puis la bitte ; Plume fait le reste
+      // Le nœud d'Ondine (comme outils/jouer-port.cjs) : la corde, un toucher sur la bitte par tour, la corde pour tirer
       const dansLePort = () => cadre('ponton.html').evaluate(() => window.scene.etat())
       const toucher = async (quoi) => { const q = (await cadre('ponton.html').evaluate(() => window.essai.ecranNoeud()))[quoi]; await trace([q, q]) }
-      await toucher('corde'); await p.waitForTimeout(300)
-      verifier((await dansLePort()).cordeTenue, 'Plume devrait tenir la corde', await dansLePort())
-      if (plan === 'mieux') await photo('corde-tenue')
-      await toucher('bitte')
-      for (let k = 0; k < 200 && !(await dansLePort()).fini; k++) await p.waitForTimeout(200)
-      verifier((await dansLePort()).etape === 4, 'le nœud devrait se faire tout seul', await dansLePort())
+      const quandLePort = async (f, quoi) => { for (let k = 0; k < 200; k++) { if (f(await dansLePort())) return; await p.waitForTimeout(200) } throw new Error(quoi + ' : ' + JSON.stringify(await dansLePort())) }
+      const nouer = async (tours, nom) => {
+        await toucher('corde'); await quandLePort((x) => x.cordeTenue, 'Plume devrait tenir la corde')
+        if (nom) await photo('corde-tenue-' + nom)
+        for (let k = 1; k <= tours; k++) { await toucher('bitte'); await quandLePort((x) => x.tours > k - 0.01, `le tour ${k}`) }
+        if (nom) await photo('tours-' + nom)
+        await toucher('corde')
+      }
+      const compte = async (re) => (await etat()).journal.filter((l) => re.test(l)).length
+      if (plan === 'mieux') {
+        verifier(await compte(/^Plume : Ondine a écrit comment faire le nœud/) === 1, 'la mascotte dit de lire le mot', (await etat()).journal)
+        // Un tour, puis trois : le nœud glisse, une réplique renvoie au mot sans dire combien, tout repart du début.
+        for (const [tours, re, nom] of [[1, /^Plume : Oups, le nœud a glissé/, 'un'], [3, /^Plume : Oh là là, quel sac de nœuds/, 'trois']]) {
+          await nouer(tours, nom)
+          await attendre((x) => x.journal.some((l) => re.test(l)), `la réplique (${tours} tour)`, 30000)
+          await photo('rate-' + nom)
+          const x = await dansLePort()
+          verifier(x.tours === 0 && !x.cordeTenue && (await etat()).attente === 'geste', 'tout repart du début', x)
+        }
+        verifier(await compte(/^Plume : Je tiens la corde/) === 1, 'le geste s’explique une seule fois', (await etat()).journal)
+      }
+      await nouer(2, plan === 'mieux' ? 'deux' : null)
+      await quandLePort((x) => x.etape === 4, 'deux tours : le nœud tient')
     } else if (v === 'boulangerie') {
       // Lâcher trop tôt : l'avance redescend ; puis tenir jusqu'au bout
       const ou = await ecran(PAGE[v])

@@ -228,7 +228,21 @@ describe('la règle : trois lieux qu’on peut tous sauver, et là-haut un seul'
     expect(surPlace(BIEN_PLACES, 'boulangerie')).toEqual(['hector : D’ici, j’attrape le volet. Et je reste très digne.', 'mamie-berenice : Écoute… Le volet grince. Il est juste là.'])
     const melange = surPlace({ ...BIEN_PLACES, 'tempete.place.capitaine': 'riviere', 'tempete.place.hector': 'riviere' }, 'riviere')
     expect(melange).toEqual(['augustin : Un, deux, trois… Tirez !', 'firmin : Cette branche ? En une minute, c’est réglé !', 'capitaine : Je ne sais pas trop faire ça… Mais je reste avec toi.'])
-    expect(surPlace({}, 'port')).toEqual(['plume : Il n’y a personne… Alors je fais de mon mieux !'])
+    expect(surPlace({}, 'port')).toEqual(['plume : Il n’y a personne… Alors je fais de mon mieux !', 'plume : Ondine a écrit comment faire le nœud. Lis bien, dans l’ordre !'])
+  })
+
+  it('le nœud d’Ondine se lit : trop ou pas assez de tours, une réplique renvoie au mot sans dire combien, et l’on reste au port', () => {
+    let e = jouer(geste(jouer(NUIT_A, 'partir-en-veille'), 'port'), 'veille.port')
+    const pas = waiting(h, e, ctx)!.pas
+    if (pas.t !== 'geste') throw new Error('un geste était attendu')
+    for (const id of ['trop', 'trop-peu', 'trop']) {
+      const texte = pas.issues.find((o) => o.id === id)!.dit!.texte
+      expect(texte).toMatch(/mot d’Ondine.*depuis le début/)
+      expect(texte).not.toMatch(/deux|\b2\b|trop|assez/)
+      e = geste(e, id)
+      expect([e.lieu, waiting(h, e, ctx)?.pas.t, e.faits['tempete.veilles']]).toEqual(['port.ponton', 'geste', 0])
+    }
+    expect(geste(e, 'fait').lieu).toBe('village.poste')
   })
 
   it('chaque poste a deux suites différentes, apprises au matin', () => {

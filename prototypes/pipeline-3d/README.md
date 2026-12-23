@@ -4574,6 +4574,20 @@ Jérémie : « Pas d'indication pour dire de lire la consigne », puis « Pas é
   en temps réel, une machine lente coupait l'enfant entre deux coups.
 - *Robot* : `outils/jouer-grottes.cjs --voie trop --patience` (touche et tire, trop peu, trop, pierre relue, relance).
 
+## Le nœud d'Ondine : le nombre se lit (23/12)
+
+Jérémie : « Les 2 tours sont importants ? Il faut le lire ? ». Depuis que Plume nouait toute seule, on réussissait sans lire.
+
+- *Un geste simple peut rester un défi de lecture* : la corde (Plume la prend), un toucher sur le poteau par tour, la corde pour
+  passer le bout et tirer. Le geste s'explique (une fois, la corde prise) ; le compte n'est que dans le mot d'Ondine.
+- *Rien ne trahit le moment de s'arrêter* : corde et poteau s'éclairent toujours ensemble, on peut faire un tour de trop, et l'on ne
+  juge qu'une fois la corde tirée (ou au quatrième tour). Raté : le nœud glisse, la corde retombe, une réplique renvoie au mot et dit
+  « depuis le début » ; ni combien, ni trop ou pas assez. Issues `trop` et `trop-peu` de `veille.port`, `PAROLES_NOEUD`.
+- *Aucun toucher perdu* : les tours demandés vite se font l'un après l'autre (`Nouer.ajouter`), le rebond d'un double toucher
+  (220 ms) ne compte pas. `Nouer.glisser` défait un nœud ; `Corde.tenue` tient aussi le bout libre.
+- *Un écrit à lire et une bulle à la fois* : l'écrit se range sous la bulle (`legendeSousLaBulle`, src/pilote.ts).
+- *Robots* : `jouer-port.cjs`, et `jouer-nuit.cjs --plan mieux` (un tour, trois tours, puis deux).
+
 ## Le passage complet du 23/12 (au téléphone) : ce qu'il apprend
 - **Un bouton flottant et un choix écrit ne se partagent pas le bas de l'écran** : « Le mot de Margot » passait sous « Oui, c'est
   fini ! ». Quand `#fin-tournee` ou `#choix-ecrit` est là, `#flottants` monte au-dessus de la maison (tri.css). Une question
