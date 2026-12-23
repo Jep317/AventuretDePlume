@@ -7,8 +7,13 @@
 /* La petite adresse sous le nom : en imprimerie ; le nom prend alors moins de hauteur, pour que cinq lettres tiennent. */
 #sacoche .enveloppe:has(.adresse) .attachee { display: block; line-height: 1.9; }
 #sacoche .enveloppe:has(.adresse) .attachee.haute { line-height: 2.3; }
+/* Le nom glisse dans sa ligne, sans agrandir l'enveloppe : vers le bas, la boucle du M ou du R ne touche plus le bord ; vers
+   le haut s'il descend (g, p) sans accent sur sa capitale, pour ne pas mordre sur l'adresse. */
+#sacoche .enveloppe:has(.adresse) .attachee { position: relative; top: 2px; }
+#sacoche .enveloppe:has(.adresse) .attachee.haute { top: 0; }
+#sacoche .enveloppe:has(.adresse) .attachee.basse { top: -4px; }
 #sacoche .adresse { display: block; font-size: 16px; line-height: 1.15; padding-bottom: 3px; color: #5a4a35; }
 #sacoche .enveloppe.choisie { border-color: #e0a526; background: #fff1c4; transform: translateX(-8px); box-shadow: 0 6px 14px rgba(200, 140, 20, 0.35); }
 @media (max-height: 500px) { #sacoche { gap: 5px; } #sacoche .enveloppe { min-width: 76px; min-height: 44px; padding: 2px 12px; } #sacoche .attachee { font-size: 17px; } #sacoche .adresse { font-size: 15px; line-height: 1.05; padding-bottom: 2px; }
   /* Cinq lettres avec leur adresse ne descendent pas plus bas qu'avant : dessous, il y a des boîtes à toucher. */
-  #sacoche:has(.adresse) { gap: 3px; } #sacoche .enveloppe:has(.adresse) { padding: 0 12px; } #sacoche .enveloppe:has(.adresse) .attachee { line-height: 1.75; } #sacoche .enveloppe:has(.adresse) .attachee.haute { line-height: 2.3; } }
+  #sacoche:has(.adresse) { gap: 3px; } #sacoche .enveloppe:has(.adresse) { padding: 0 12px; } #sacoche .enveloppe:has(.adresse) .attachee { line-height: 1.75; } #sacoche .enveloppe:has(.adresse) .attachee.haute { line-height: 2.3; } #sacoche .enveloppe:has(.adresse) .attachee.basse { top: -2px; } }

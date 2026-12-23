@@ -4513,3 +4513,17 @@ Ce que ce travail apprend :
   n'importe quel défi, sans code de plus dans le tableau.
 - Un départ de tâche lancé depuis une page ne transporte pas de texte : la demande est d'abord écrite dans la base de la page,
   et le fil qui s'ouvre l'y lit.
+
+## Une main ne cache jamais ce qui est écrit (23/12, Jérémie : « chaque main de mascotte ne cache pas l'écriture »)
+- **L'étiquette de la fiche dit où l'on écrit** (`etiquettes`, `nom` pour la lettre). Dès qu'un objet en a une, `sortir.ts` et
+  `donner.ts` choisissent la tenue : tour dans la main, côté du pouce, glissement le long du bord. Chaque tenue coûte ce
+  qu'elle cache (`partCachee`), le bras qui entre dans le corps, le bras trop court, le poignet plié (`src/cache-ecrit.ts`).
+  Un objet nouveau à lire en main : lui donner son étiquette, rien d'autre.
+- **Ne regarder que l'écrit ne suffit pas** : la première tenue trouvée ne cachait rien, mais la main entrait de 6 cm dans le
+  ventre. Pour un meuble à plusieurs cases, la même tenue se juge sur TOUTES les cases.
+- **L'encre dépasse la ligne** : la boucle du M en lettres attachées sort de la hauteur annoncée par la police. `plaque`
+  (`etiquette.ts`) mesure l'encre et décale ou rapetisse seulement si elle serait coupée. Sur la sacoche (HTML), le nom glisse
+  dans sa ligne (`.basse`, `.haute`).
+- **Contrôles** : `outils/lettre-mascottes.cjs <pages> <sortie> [--noms]` (les huit mascottes, deux lettres, part cachée) ;
+  `outils/lettre-tenues.cjs` (les objets du vestiaire). Une mesure à 0 % ne vaut que si la mascotte est dans l'image : regarder.
+- **Reste** : pour les cases du bas du casier, l'avant-bras frôle le ventre (1 à 2 cm, moins d'une seconde).
