@@ -15800,5 +15800,71 @@
    "force": 1,
    "nuance": "bougon, sans méchanceté"
   }
+ },
+ "b5f216e4": {
+  "qui": "plume",
+  "texte": "Quelle journée ! Il est l’heure de dormir.",
+  "fichier": "b5f216e4.mp3",
+  "sim": 1.0,
+  "entendu": "Quelle journée ? Il est l'heure de dormir.",
+  "duree": 1.97,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": null
+ },
+ "d2018533": {
+  "qui": "plume",
+  "texte": "On va dormir à l’auberge, sur la place. Touche la porte !",
+  "fichier": "d2018533.mp3",
+  "sim": 1.0,
+  "entendu": "On va dormir à l'auberge, sur la place.  Touche la porte.",
+  "duree": 3.2,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "0b648501": {
+  "qui": "plume",
+  "texte": "L’auberge est au fond de la place, juste à côté du théâtre. Touche sa porte !",
+  "fichier": "0b648501.mp3",
+  "sim": 1.0,
+  "entendu": "L'auberge est au fond de la place, juste à côté du théâtre, touche sa porte.",
+  "duree": 4.24,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "14285d23": {
+  "qui": "plume",
+  "texte": "Cherche le mot AUBERGE, écrit au-dessus de la porte.",
+  "fichier": "14285d23.mp3",
+  "sim": 1.0,
+  "entendu": "cherche le mot au berge et crie au-dessus de la porte.",
+  "duree": 2.64,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": null
+ },
+ "f2786117": {
+  "qui": "plume",
+  "texte": "Il est tard. On ira demain ! Ce soir, on dort à l’auberge.",
+  "fichier": "f2786117.mp3",
+  "sim": 1.0,
+  "entendu": "Il est tard. On ira demain. Ce soir, on dort à l'auberge.",
+  "duree": 3.29,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "88650b74": {
+  "qui": "plume",
+  "texte": "Merci ! Je dors déjà debout…",
+  "fichier": "88650b74.mp3",
+  "sim": 1.0,
+  "entendu": "Merci, je dors déjà debout.",
+  "duree": 1.79,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": null
  }
 }
