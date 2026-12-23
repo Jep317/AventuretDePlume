@@ -2230,6 +2230,21 @@ choisir-qui-conduit, larguer-l-amarre) et l'arrivée de la crique du lot RM (ver
   l'horloge, la grande aiguille se cale à la demi-heure, rien ne dit « petite/grande » à l'enfant (l'aide de lecture de l'heure
   du moteur reste à faire) ; Plume se tient au bout du débarcadère.
 - *Mesures* : page de 5,7 Mo (2,6 Mo gzip). Robot vert en 1280x720 (Perle, souris) et 915x412 au doigt (Ondine).
+
+**La pancarte « Prochain départ » (Jérémie, 23/12 : « on ne dit rien […] en quoi bouger les aiguilles change le temps ? »).**
+- *Leçon commune* : une horloge dit l'heure qu'il est. Si l'enfant règle un cadran, ce cadran doit être l'objet qu'on règle
+  dans la vraie vie : une annonce, un réveil. Il ne fait jamais passer le temps ; le temps passe ensuite, et ça se voit.
+- `ponton_pancarte` a les mêmes accroches que `ponton_horloge` : `Aiguilles` sert sans changement. `monterPonton({ pancarte: true })`
+  la pose à la place de l'horloge ; le courrier garde l'horloge.
+- La scène commence seule ; Perle dit le problème, puis quoi lire, puis quoi régler (pas des fiches, `BL1`, `BL2`). Relances :
+  `src/bateau.textes.ts`. L'enfant touche le panneau, il ne s'ouvre plus tout seul.
+- L'attente : Plume assise au bord des planches, `mettreSoleil` et `mettreHeure` avancent ensemble, la pancarte ne bouge pas.
+- `Navigation.eclairer(vers)` (commun) : un bouton écrit survolé éclaire la chose dont il parle ; au doigt, l'une après l'autre.
+- Pas de toucher pour un geste sans choix : l'autre loutre détache la corde (`Corde`, option `bord` : elle passe par-dessus
+  les planches quand le bateau est plus bas) et le bateau part.
+- La crique : le débarcadère va jusqu'au sable sec à marée haute (`LX`), `solPlage` connaît ses planches ; le robot échoue si
+  Plume a les pieds sous l'eau.
+
 ### Les grottes jouables (lot JD, 21/12) : la solution D, de la cloche à la sortie du haut
 
 Page `grottes-jeu.html` (`src/grottes-jeu.ts`), branchée sur le moteur (`entree-des-grottes`, `la-galerie` de

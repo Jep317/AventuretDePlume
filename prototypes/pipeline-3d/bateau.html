@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Le bateau des loutres en 3D (jouable)</title>
-    <meta name="claude:search" content="Le bateau des loutres de l'aventure de Plume en 3D, jouable et branché sur le moteur : le ponton du port à marée basse, Perle qui refuse de partir, le panneau des marées à lire, l'horloge à aiguilles à mettre à 4 heures, la mer qui monte, Ondine ou Perle à la barre, la traversée, la crique de la plage est.">
+    <meta name="claude:search" content="Le bateau des loutres de l'aventure de Plume en 3D, jouable et branché sur le moteur : le ponton du port à marée basse, Perle qui refuse de partir, le panneau des marées à lire, la pancarte « Prochain départ » à régler, la mer qui monte, Ondine ou Perle à la barre, la traversée, la crique de la plage est.">
   </head>
   <body>
     <canvas id="vue"></canvas>
@@ -16,7 +16,7 @@
     </div>
     <div id="lecture-pres" class="lecture-pres" hidden><p id="ecrit"></p><div class="boutons"><button id="lire-ensemble">Lire avec Plume</button><button id="j-ai-lu" class="vert">J'ai lu</button></div></div>
     <div id="choix" hidden></div>
-    <button id="voila" class="vert" hidden>⏰ Voilà l'heure !</button>
+    <button id="voila" class="vert" hidden>⏰ On part à cette heure !</button>
     <div id="fin" hidden><p>Plume a traversé la mer !</p><button id="rejouer">↻ Rejouer</button></div>
     <div id="barre">
       <span id="quoi"></span>
@@ -35,6 +35,7 @@
       #choix { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); display: flex; gap: 14px; z-index: 7; }
       #choix[hidden], #voila[hidden] { display: none; }
       #choix button, #voila { font-size: 20px; padding: 10px 18px; border-radius: 12px; }
+      #choix button.montre { background: #FFE9A8; border-color: #E0A030; }
       #voila { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: 64px; z-index: 7; background: #5c9a4a; border-color: #4b8239; color: #fff; }
       #tourner { display: none; position: fixed; inset: 0; z-index: 20; background: rgba(40, 28, 16, 0.82); color: #fff; font-size: 64px; align-items: center; justify-content: center; }
       @media (orientation: portrait) and (max-width: 600px) { #tourner { display: flex; } }

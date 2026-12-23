@@ -41,6 +41,8 @@ export interface OptionsCorde {
   sol?: number
   /** Où la corde est lovée sur le sol avant d'être tournée (x, z) ; par défaut, à côté du poteau. */
   rouleau?: [number, number]
+  /** Le bord des planches (z) : quand le bateau est plus bas qu'elles, la corde passe par-dessus au lieu de les traverser. */
+  bord?: number
   /** La hauteur de l'eau (pour une corde lâchée qui traîne derrière le bateau). */
   eau?: number
 }
@@ -113,7 +115,12 @@ export class Corde {
     const milieu = B.clone().lerp(arrivee, 0.5)
     milieu.y -= mou
     milieu.addScaledVector(this.w, ondule(2) * (1 - serre))
-    pts.push(B.clone(), milieu)
+    const zb = this.o.bord
+    if (zb !== undefined && B.y < this.sol && (B.z - zb) * (arrivee.z - zb) < 0) {
+      const k = (B.z - zb) / (B.z - arrivee.z), x = B.x + (arrivee.x - B.x) * k, y = this.sol + this.r
+      const dehors = Math.sign(B.z - zb)
+      pts.push(B.clone(), B.clone().lerp(new Vector3(x, y, zb + dehors * 0.03), 0.5), new Vector3(x, y - 0.03, zb + dehors * 0.03), new Vector3(x, y, zb - dehors * 0.03))
+    } else pts.push(B.clone(), milieu)
     // les tours autour du fût, en montant
     const n = Math.max(0.05, tours)
     const pas = Math.max(3, Math.round(n * 10))
