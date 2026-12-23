@@ -4914,5 +4914,16 @@
   "exag": 0.7,
   "cfg": 0.35,
   "emotion": null
+ },
+ "9092d18d": {
+  "qui": "lola",
+  "texte": "Rubis ! Viens voir au grenier !",
+  "fichier": "9092d18d.mp3",
+  "sim": 0.6,
+  "entendu": "Ruby, bien voir au grenier.",
+  "duree": 2.57,
+  "exag": 0.75,
+  "cfg": 0.35,
+  "emotion": null
  }
 }
