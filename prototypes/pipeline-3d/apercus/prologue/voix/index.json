@@ -631,9 +631,9 @@
   "fichier": "d623f40a.mp3",
   "sim": 1.0,
   "entendu": "Je ne peux pas m'arrêter. Il y en a une qui file vers le port. Tout est dans mon mot.",
-  "duree": 4.96,
-  "exag": 0.83,
-  "cfg": 0.53,
+  "duree": 2.95,
+  "exag": 1.1,
+  "cfg": 0.35,
   "emotion": {
    "nom": "enthousiasme",
    "force": 2,
@@ -12669,6 +12669,2897 @@
   "emotion": {
    "nom": "calme",
    "force": 1
+  }
+ },
+ "64b036a2": {
+  "qui": "plume",
+  "texte": "Je pourrais prendre cette rue : c’est la rue de Mirabou.",
+  "fichier": "64b036a2.mp3",
+  "sim": 1.0,
+  "entendu": "Je pourrais prendre cette rue. C'est la rue de Mirabou.",
+  "duree": 2.53,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "6a88819b": {
+  "qui": "plume",
+  "texte": "Je pourrais entrer à la poste, voir Barnabé.",
+  "fichier": "6a88819b.mp3",
+  "sim": 0.88,
+  "entendu": "Je pourrai entrer à la poste, voir Barnabé.",
+  "duree": 2.26,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "1309c688": {
+  "qui": "plume",
+  "texte": "Je pourrais passer à la boulangerie. Ça sent bon !",
+  "fichier": "1309c688.mp3",
+  "sim": 1.0,
+  "entendu": "Je pourrais passer à la boulangerie. Ça sent bon.",
+  "duree": 2.26,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "6c8f4a2f": {
+  "qui": "plume",
+  "texte": "Par ici, je descends au port.",
+  "fichier": "6c8f4a2f.mp3",
+  "sim": 1.0,
+  "entendu": "Par ici, je descends au port.",
+  "duree": 1.72,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "c0818faf": {
+  "qui": "plume",
+  "texte": "Par là, je vais au moulin.",
+  "fichier": "c0818faf.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, je vais au moulin.",
+  "duree": 1.52,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "6a5ff840": {
+  "qui": "plume",
+  "texte": "Par la porte, je sors sur la place.",
+  "fichier": "6a5ff840.mp3",
+  "sim": 1.0,
+  "entendu": "Par la porte, je sors sur la place.",
+  "duree": 2.15,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "a6d293dc": {
+  "qui": "plume",
+  "texte": "Par là, je retourne sur la place.",
+  "fichier": "a6d293dc.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, je retourne sur la place.",
+  "duree": 1.94,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "cdd5a131": {
+  "qui": "plume",
+  "texte": "Par cette rue, je remonte au village.",
+  "fichier": "cdd5a131.mp3",
+  "sim": 1.0,
+  "entendu": "Par cette rue, je remonte au village.",
+  "duree": 2.13,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "5aaf9545": {
+  "qui": "plume",
+  "texte": "Par ici, je vais au bout du quai.",
+  "fichier": "5aaf9545.mp3",
+  "sim": 1.0,
+  "entendu": "Par ici, je vais au bout du quai.",
+  "duree": 1.96,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "4ca4a179": {
+  "qui": "plume",
+  "texte": "Je pourrais aller voir le bateau d’Ondine.",
+  "fichier": "4ca4a179.mp3",
+  "sim": 1.0,
+  "entendu": "Je pourrais aller voir le bateau d'ondine.",
+  "duree": 1.82,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "3d9a31a2": {
+  "qui": "plume",
+  "texte": "Par là, je reviens au quai.",
+  "fichier": "3d9a31a2.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, je reviens au quai.",
+  "duree": 1.73,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "a805b4fb": {
+  "qui": "plume",
+  "texte": "De l’autre côté du pont, un chemin va vers la forêt.",
+  "fichier": "a805b4fb.mp3",
+  "sim": 1.0,
+  "entendu": "De l'autre côté du pont, un chemin va vers la forêt.",
+  "duree": 2.71,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "fc6f7998": {
+  "qui": "plume",
+  "texte": "Je pourrais monter au grenier du moulin.",
+  "fichier": "fc6f7998.mp3",
+  "sim": 0.86,
+  "entendu": "Je pourrai monter au grenier du moulin.",
+  "duree": 1.69,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "f84bcc2f": {
+  "qui": "plume",
+  "texte": "Ce sentier descend à la berge aux saules.",
+  "fichier": "f84bcc2f.mp3",
+  "sim": 1.0,
+  "entendu": "Ce sentier descend à la berge au sol.",
+  "duree": 1.81,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "092123b5": {
+  "qui": "plume",
+  "texte": "Ce sentier monte aux grottes.",
+  "fichier": "092123b5.mp3",
+  "sim": 1.0,
+  "entendu": "Ce sentier monte aux grottes.",
+  "duree": 1.48,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "b231a940": {
+  "qui": "plume",
+  "texte": "Par ce chemin, je rentre au village.",
+  "fichier": "b231a940.mp3",
+  "sim": 1.0,
+  "entendu": "Par ce chemin, je rentre au village.",
+  "duree": 2.17,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "46062c62": {
+  "qui": "plume",
+  "texte": "Ce chemin va sous les arbres.",
+  "fichier": "46062c62.mp3",
+  "sim": 1.0,
+  "entendu": "Ce chemin va sous les arbres.",
+  "duree": 1.89,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "9424664e": {
+  "qui": "plume",
+  "texte": "Par là, je redescends vers le pont.",
+  "fichier": "9424664e.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, je redescends vers le pont.",
+  "duree": 2.12,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "deea4d19": {
+  "qui": "plume",
+  "texte": "Ce chemin descend au débarcadère.",
+  "fichier": "deea4d19.mp3",
+  "sim": 1.0,
+  "entendu": "Ce chemin descend au débarcadère.",
+  "duree": 1.69,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "95053e31": {
+  "qui": "plume",
+  "texte": "Par ici, je vais au barrage des castors.",
+  "fichier": "95053e31.mp3",
+  "sim": 1.0,
+  "entendu": "Par ici, je vais au barrage des castors.",
+  "duree": 2.25,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "857aca51": {
+  "qui": "plume",
+  "texte": "Je pourrais prendre le petit train.",
+  "fichier": "857aca51.mp3",
+  "sim": 1.0,
+  "entendu": "Je pourrais prendre le petit train.",
+  "duree": 1.44,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "088fe989": {
+  "qui": "plume",
+  "texte": "Par là, je monte à la halte du petit train.",
+  "fichier": "088fe989.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, je monte à la halte du petit train.",
+  "duree": 2.42,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "28c1bcc8": {
+  "qui": "plume",
+  "texte": "Par ici, je descends à la crique.",
+  "fichier": "28c1bcc8.mp3",
+  "sim": 0.86,
+  "entendu": "Par ici, je descends à la cric.",
+  "duree": 2.15,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "cd781d02": {
+  "qui": "plume",
+  "texte": "Je pourrais retourner dans les grottes.",
+  "fichier": "cd781d02.mp3",
+  "sim": 0.83,
+  "entendu": "Je pourrai retourner dans les grottes.",
+  "duree": 1.53,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "4ef6cc18": {
+  "qui": "plume",
+  "texte": "Ce sentier monte dans la grande forêt.",
+  "fichier": "4ef6cc18.mp3",
+  "sim": 1.0,
+  "entendu": "Ce sentier monte dans la grande forêt.",
+  "duree": 2.04,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "7db4a61a": {
+  "qui": "plume",
+  "texte": "Je pourrais entrer dans la grotte.",
+  "fichier": "7db4a61a.mp3",
+  "sim": 1.0,
+  "entendu": "Je pourrais entrer dans la grotte.",
+  "duree": 1.41,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "f3740314": {
+  "qui": "plume",
+  "texte": "Par là, je redescends à la rivière.",
+  "fichier": "f3740314.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, je redescends à la rivière.",
+  "duree": 2.28,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "a4c1f434": {
+  "qui": "plume",
+  "texte": "En haut, le sentier monte à l’alpage.",
+  "fichier": "a4c1f434.mp3",
+  "sim": 1.0,
+  "entendu": "En haut, le sentier monte à l'alpage.",
+  "duree": 2.18,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "791b7e4b": {
+  "qui": "plume",
+  "texte": "En bas, le sentier retourne vers la halte.",
+  "fichier": "791b7e4b.mp3",
+  "sim": 1.0,
+  "entendu": "En bas, le sentier retourne vers la halte.",
+  "duree": 2.36,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "6cb74124": {
+  "qui": "plume",
+  "texte": "Par là, je redescends dans la forêt.",
+  "fichier": "6cb74124.mp3",
+  "sim": 1.0,
+  "entendu": "Par là, je redescends dans la forêt.",
+  "duree": 2.2,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "78ffc258": {
+  "qui": "plume",
+  "texte": "Par ici, je vais à l’observatoire.",
+  "fichier": "78ffc258.mp3",
+  "sim": 1.0,
+  "entendu": "Par ici, je vais à l'observatoire.",
+  "duree": 2.05,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "b9b6a26b": {
+  "qui": "plume",
+  "texte": "L’escalier redescend vers la halte.",
+  "fichier": "b9b6a26b.mp3",
+  "sim": 1.0,
+  "entendu": "L'escalier redescend vers la halte.",
+  "duree": 1.76,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "31f11670": {
+  "qui": "plume",
+  "texte": "Ce sentier va à l’alpage.",
+  "fichier": "31f11670.mp3",
+  "sim": 1.0,
+  "entendu": "Ce sentier va à l'alpage.",
+  "duree": 1.53,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "087eb862": {
+  "qui": "plume",
+  "texte": "Voyons, par où je pourrais aller ?",
+  "fichier": "087eb862.mp3",
+  "sim": 0.83,
+  "entendu": "Voyons, par où je pourrai aller.",
+  "duree": 1.9,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": null
+ },
+ "446b8edd": {
+  "qui": "plume",
+  "texte": "La corde est bien serrée. Il ne partira pas tout seul !",
+  "fichier": "446b8edd.mp3",
+  "sim": 1.0,
+  "entendu": "La corde est bien serrée, il ne partira pas tout seul.",
+  "duree": 3.22,
+  "exag": 0.79,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "7471b034": {
+  "qui": "plume",
+  "texte": "Je tourne la grande aiguille pour mettre l’heure de mon petit mot.",
+  "fichier": "7471b034.mp3",
+  "sim": 1.0,
+  "entendu": "Je tourne la grande aiguille pour mettre l'heure de mon petit mot.",
+  "duree": 2.8,
+  "exag": 0.72,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "095abf27": {
+  "qui": "perle",
+  "texte": "L’après-midi, on continue de compter après midi : à treize heures, la petite aiguille est sur le un.",
+  "fichier": "095abf27.mp3",
+  "sim": 0.7,
+  "entendu": "L'après-midi, on continue de compter après-midi, à 13h, la petite aiguille est sur le 1.",
+  "duree": 6.37,
+  "exag": 0.51,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "0665cae2": {
+  "qui": "ondine",
+  "texte": "Bonjour, Plume ! Regarde comme il danse sur les vagues !",
+  "fichier": "0665cae2.mp3",
+  "sim": 1.0,
+  "entendu": "Bonjour Plume, regarde comme il danse sur les vagues.",
+  "duree": 3.34,
+  "exag": 0.75,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "d9d4586c": {
+  "qui": "ondine",
+  "texte": "Et voilà, un grand tour ! Tu reviens quand tu veux.",
+  "fichier": "d9d4586c.mp3",
+  "sim": 1.0,
+  "entendu": "Et voilà, un grand tour, tu reviens quand tu veux.",
+  "duree": 2.53,
+  "exag": 0.9,
+  "cfg": 0.51,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "8902f9c2": {
+  "qui": "perle",
+  "texte": "Un chapeau à l’eau ? Je regarde bien le courant… et je plonge !",
+  "fichier": "8902f9c2.mp3",
+  "sim": 1.0,
+  "entendu": "Un chapeau à l'eau, je regarde bien le courant et je plonge.",
+  "duree": 3.38,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "a3e3be49": {
+  "qui": "ondine",
+  "texte": "Ce n’est pas pour moi… Dommage, j’aime tant recevoir des lettres !",
+  "fichier": "a3e3be49.mp3",
+  "sim": 0.92,
+  "entendu": "Ce n'est pas pour moi, dommage. J'aime temps recevoir des lettres.",
+  "duree": 3.52,
+  "exag": 0.51,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "28e1cf02": {
+  "qui": "perle",
+  "texte": "Attends, je vérifie… Non, ce n’est pas pour moi.",
+  "fichier": "28e1cf02.mp3",
+  "sim": 1.0,
+  "entendu": "Attends, je vérifie, non, ce n'est pas pour moi.",
+  "duree": 3.24,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "fdfa9de1": {
+  "qui": "perle",
+  "texte": "Pile à l’heure ! Et bien au chaud. J’aime les gens prudents.",
+  "fichier": "fdfa9de1.mp3",
+  "sim": 1.0,
+  "entendu": "Pile à l'heure et bien au chaud. J'aime les gens prudents.",
+  "duree": 3.69,
+  "exag": 0.55,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "127e285d": {
+  "qui": "perle",
+  "texte": "Pas encore ! La petite aiguille montre l’heure. La grande doit être tout en haut.",
+  "fichier": "127e285d.mp3",
+  "sim": 1.0,
+  "entendu": "Pas encore. La petite aiguille montre l'heure. La grande doit être tout en haut.",
+  "duree": 5.14,
+  "exag": 0.43,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "7fcdd24b": {
+  "qui": "margot",
+  "texte": "Des nouvelles du port ? J’en ai plein le bec ! Je file tout raconter !",
+  "fichier": "7fcdd24b.mp3",
+  "sim": 1.0,
+  "entendu": "Des nouvelles du port, j'en ai plein le bec, je file tout raconter.",
+  "duree": 3.6,
+  "exag": 0.95,
+  "cfg": 0.53,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "6424a5a2": {
+  "qui": "margot",
+  "texte": "Non, non, non ! Ce n’est pas pour moi ! Relis vite !",
+  "fichier": "6424a5a2.mp3",
+  "sim": 1.0,
+  "entendu": "Non, non, non. Ce n'est pas pour moi. Relis, vite !",
+  "duree": 3.01,
+  "exag": 0.83,
+  "cfg": 0.57,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "231cd956": {
+  "qui": "plume",
+  "texte": "Touche une boîte pour lire son nom, puis mets chaque lettre dans la bonne.",
+  "fichier": "231cd956.mp3",
+  "sim": 1.0,
+  "entendu": "Touche une boîte pour lire son nom, puis mets chaque lettre dans la bonne.",
+  "duree": 3.12,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "6b59e564": {
+  "qui": "plume",
+  "texte": "Bonjour, l’âne ! Oh, des pommes et des carottes pour tout le village !",
+  "fichier": "6b59e564.mp3",
+  "sim": 0.88,
+  "entendu": "Bonjour. Lan. Oh, des pommes et des carottes pour tout le village.",
+  "duree": 4.0,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "joie",
+   "force": 2
+  }
+ },
+ "4d0a8ab5": {
+  "qui": "plume",
+  "texte": "Ils galopent déjà partout ! Bienvenue à Mirabou, vous deux !",
+  "fichier": "4d0a8ab5.mp3",
+  "sim": 0.89,
+  "entendu": "Ils galopent déjà partout.  Bienvenue à Mirabouf, vous deux.",
+  "duree": 2.93,
+  "exag": 0.83,
+  "cfg": 0.48,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 2
+  }
+ },
+ "ec844644": {
+  "qui": "plume",
+  "texte": "Oh, je crois que j’ai vu quelque chose dans l’arbre…",
+  "fichier": "ec844644.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, je crois que j'ai vu quelque chose dans l'arbre.",
+  "duree": 2.42,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "8227f794": {
+  "qui": "plume",
+  "texte": "Ah, je crois voir quelque chose sur le rebord de la fenêtre de la boulangerie…",
+  "fichier": "8227f794.mp3",
+  "sim": 0.93,
+  "entendu": "Ah, je crois voir quelque chose sur le redor de la fenêtre de la boulangerie.",
+  "duree": 3.4,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "764e6c48": {
+  "qui": "plume",
+  "texte": "Nos lettres sont prêtes ! Touche la porte, on sort sur la place.",
+  "fichier": "764e6c48.mp3",
+  "sim": 1.0,
+  "entendu": "Nos lettres sont prêtes, touche la porte, on sort sur la place.",
+  "duree": 3.34,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "de2713ee": {
+  "qui": "plume",
+  "texte": "Oh, je vois des boîtes aux lettres, dans cette rue ! Touche la rue de Mirabou : on va distribuer nos lettres.",
+  "fichier": "de2713ee.mp3",
+  "sim": 1.0,
+  "entendu": "Oh, je vois des boîtes aux lettres dans cette rue.  Touche la rue de Mirabou, on va distribuer nos lettres.",
+  "duree": 4.91,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "2b8418e3": {
+  "qui": "plume",
+  "texte": "J’ai encore une lettre pour la rue de Mirabou. Touche la rue pour y aller !",
+  "fichier": "2b8418e3.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore une lettre pour la rue de Mirabou, touche la rue pour y aller.",
+  "duree": 3.28,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "0474632a": {
+  "qui": "plume",
+  "texte": "J’ai encore une lettre pour la rue de Mirabou. On retourne au village ?",
+  "fichier": "0474632a.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai encore une lettre pour la rue de Mirabou. On retourne au village ?",
+  "duree": 3.05,
+  "exag": 0.71,
+  "cfg": 0.52,
+  "emotion": {
+   "nom": "enthousiasme",
+   "force": 1
+  }
+ },
+ "a88fb37a": {
+  "qui": "plume",
+  "texte": "Regarde le mot de Margot : il me semble qu’il y a une lettre qu’on n’a pas encore prise.",
+  "fichier": "a88fb37a.mp3",
+  "sim": 1.0,
+  "entendu": "Regarde le mot de Margot. Il me semble qu'il y a une lettre qu'on n'a pas encore prise.",
+  "duree": 4.18,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "26d4b931": {
+  "qui": "plume",
+  "texte": "Nos lettres sont dans leur boîte ! Relis le mot de Margot : il en reste une à trouver. On retourne sur la place ?",
+  "fichier": "26d4b931.mp3",
+  "sim": 1.0,
+  "entendu": "Nos lettres sont dans leur boîte. Relis le mot de Margot.  Il en reste une à trouver. On retourne sur la place ?",
+  "duree": 5.01,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "3f9d5e30": {
+  "qui": "plume",
+  "texte": "Il reste une lettre à trouver. Relis le mot de Margot, puis touche la porte.",
+  "fichier": "3f9d5e30.mp3",
+  "sim": 1.0,
+  "entendu": "Il reste une lettre à trouver. Relis le mot de Margot, puis touche la porte.",
+  "duree": 4.17,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "5fdf4100": {
+  "qui": "plume",
+  "texte": "Relis le mot de Margot : il reste une lettre à trouver. On retourne au village ?",
+  "fichier": "5fdf4100.mp3",
+  "sim": 1.0,
+  "entendu": "Relis le mot de Margot, il reste une lettre à trouver.  On retourne au village ?",
+  "duree": 4.47,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "curiosite",
+   "force": 1
+  }
+ },
+ "2f0d3e20": {
+  "qui": "plume",
+  "texte": "Margot a dit qu’une lettre file vers le port. Touche le chemin du port, on y va !",
+  "fichier": "2f0d3e20.mp3",
+  "sim": 1.0,
+  "entendu": "Margot a dit qu'une lettre file vers le port.  Touche le chemin du port, on y va.",
+  "duree": 4.17,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "3d54782d": {
+  "qui": "plume",
+  "texte": "Cinq lettres remises ! Et Margot en a vu une filer vers le port. On retourne sur la place ?",
+  "fichier": "3d54782d.mp3",
+  "sim": 0.94,
+  "entendu": "Cinq lettres remises, et Margot en a vu une filet vers le port.  On retourne sur la place ?",
+  "duree": 4.92,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "6dff89ce": {
+  "qui": "plume",
+  "texte": "Margot a vu une lettre filer vers le port. On retourne sur la place ?",
+  "fichier": "6dff89ce.mp3",
+  "sim": 0.93,
+  "entendu": "Margot a vu une lettre filée vers le port.  On retourne sur la place.",
+  "duree": 3.64,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "20ebbbb3": {
+  "qui": "plume",
+  "texte": "Margot a vu une lettre filer vers le port. Touche la porte, on y va !",
+  "fichier": "20ebbbb3.mp3",
+  "sim": 0.93,
+  "entendu": "Margot a vu une lettre filée vers le port.  Touche la porte, on y va.",
+  "duree": 3.56,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "4a50baab": {
+  "qui": "plume",
+  "texte": "Margot a vu une lettre filer vers le port. On cherche sur le quai ?",
+  "fichier": "4a50baab.mp3",
+  "sim": 0.89,
+  "entendu": "Margot a une lettre filée vers le port. On cherche sur le quai.",
+  "duree": 3.24,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "2aaf6f66": {
+  "qui": "plume",
+  "texte": "J’ai une lettre pour quelqu’un de la poste. Touche la poste, on y retourne !",
+  "fichier": "2aaf6f66.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai une lettre pour quelqu'un de la poste, touche la poste, on y retourne.",
+  "duree": 3.62,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "d0c5cb29": {
+  "qui": "plume",
+  "texte": "J’ai une lettre pour quelqu’un de la poste. On retourne au village ?",
+  "fichier": "d0c5cb29.mp3",
+  "sim": 1.0,
+  "entendu": "J'ai une lettre pour quelqu'un de la poste.  On retourne au village ?",
+  "duree": 3.05,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "f9c50aa8": {
+  "qui": "plume",
+  "texte": "On peut encore se promener. Quand tu as fini, va voir Barnabé à la poste !",
+  "fichier": "f9c50aa8.mp3",
+  "sim": 0.87,
+  "entendu": "On peut encore se promener.  Quand tu as fini, vas voir Barnaby à la poste.",
+  "duree": 3.72,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "22d11a5e": {
+  "qui": "plume",
+  "texte": "Quand tu as fini, on retourne voir Barnabé, à la poste.",
+  "fichier": "22d11a5e.mp3",
+  "sim": 1.0,
+  "entendu": "Quand tu as fini, on retourne voir Barnabé à la poste.",
+  "duree": 2.87,
+  "exag": 0.64,
+  "cfg": 0.54,
+  "emotion": {
+   "nom": "determination",
+   "force": 1
+  }
+ },
+ "101c7867": {
+  "qui": "plume",
+  "texte": "D’ici, je peux aller à la poste, à la boulangerie, au port, ou dans la rue de Mirabou.",
+  "fichier": "101c7867.mp3",
+  "sim": 1.0,
+  "entendu": "D'ici, je peux aller à la poste, à la boulangerie, au port ou dans la rue de Mirabeau.",
+  "duree": 4.99,
+  "exag": 0.59,
+  "cfg": 0.55,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "4f4cbf46": {
+  "qui": "barnabe",
+  "texte": "Hmpf. J’ai aussi un colis. Il lui manque une étiquette : tu m’aideras à l’écrire ?",
+  "fichier": "4f4cbf46.mp3",
+  "sim": 0.97,
+  "entendu": "J'ai aussi un colis. Il lui manque une étiquette, tu m'aideras à l'écrire.",
+  "duree": 3.9,
+  "exag": 0.5,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "eff68580": {
+  "qui": "barnabe",
+  "texte": "Hmpf. Belle étiquette ! Ce colis peut partir.",
+  "fichier": "eff68580.mp3",
+  "sim": 0.86,
+  "entendu": "Hmm, belle étiquette, ce colis peut partir.",
+  "duree": 2.73,
+  "exag": 0.62,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "a29b57b9": {
+  "qui": "barnabe",
+  "texte": "Il reste un colis sans étiquette. On l’écrit maintenant ?",
+  "fichier": "a29b57b9.mp3",
+  "sim": 0.91,
+  "entendu": "Il y a reste un colis sans étiquette. On l'écrit maintenant.",
+  "duree": 2.76,
+  "exag": 0.5,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "4dddbfee": {
+  "qui": "barnabe",
+  "texte": "Un mot secret bien gardé. Hmpf… Moi, je n’ai rien vu !",
+  "fichier": "4dddbfee.mp3",
+  "sim": 0.96,
+  "entendu": "Un mot secret bien gardé, moi je n'ai rien vu.",
+  "duree": 2.59,
+  "exag": 0.62,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "9156b7c8": {
+  "qui": "barnabe",
+  "texte": "Sur chaque colis, je mets un mot secret. Pour l’avoir, il faudra me le dire !",
+  "fichier": "9156b7c8.mp3",
+  "sim": 1.0,
+  "entendu": "Sur chaque colis, je mets un mot secret.  Pour l'avoir, il faudra me le dire.",
+  "duree": 4.18,
+  "exag": 0.62,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "malice",
+   "force": 1
+  }
+ },
+ "67f6766f": {
+  "qui": "barnabe",
+  "texte": "Et un colis de moins dans mes pattes ! Merci, Plume.",
+  "fichier": "67f6766f.mp3",
+  "sim": 0.9,
+  "entendu": "Et un colis de moins dans mes pâtes.  Merci, Plume.",
+  "duree": 2.56,
+  "exag": 0.62,
+  "cfg": 0.45,
+  "emotion": {
+   "nom": "joie",
+   "force": 1
+  }
+ },
+ "030dd29c": {
+  "qui": "barnabe",
+  "texte": "Écris : bateau.",
+  "fichier": "030dd29c.mp3",
+  "sim": 1.0,
+  "entendu": "Écris bateau.",
+  "duree": 1.3,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "92d55e70": {
+  "qui": "barnabe",
+  "texte": "bateau.",
+  "fichier": "92d55e70.mp3",
+  "sim": 1.0,
+  "entendu": "Bateaux.",
+  "duree": 0.72,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "76a3285e": {
+  "qui": "barnabe",
+  "texte": "Écris : vacances.",
+  "fichier": "76a3285e.mp3",
+  "sim": 1.0,
+  "entendu": "Écris vacances.",
+  "duree": 1.54,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "19789f62": {
+  "qui": "barnabe",
+  "texte": "vacances.",
+  "fichier": "19789f62.mp3",
+  "sim": 1.0,
+  "entendu": "Vacances.",
+  "duree": 0.65,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "8081b798": {
+  "qui": "barnabe",
+  "texte": "Écris : rue.",
+  "fichier": "8081b798.mp3",
+  "sim": 1.0,
+  "entendu": "Écris rue.",
+  "duree": 1.15,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "5a7066dc": {
+  "qui": "barnabe",
+  "texte": "rue.",
+  "fichier": "5a7066dc.mp3",
+  "sim": 1.0,
+  "entendu": "Rues.",
+  "duree": 0.65,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "d0a397ac": {
+  "qui": "barnabe",
+  "texte": "Écris : chez.",
+  "fichier": "d0a397ac.mp3",
+  "sim": 1.0,
+  "entendu": "Écris chez.",
+  "duree": 1.1,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "08684240": {
+  "qui": "barnabe",
+  "texte": "chez.",
+  "fichier": "08684240.mp3",
+  "sim": 1.0,
+  "entendu": "Chez.",
+  "duree": 0.53,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "0221ac5b": {
+  "qui": "barnabe",
+  "texte": "Écris : sac.",
+  "fichier": "0221ac5b.mp3",
+  "sim": 1.0,
+  "entendu": "Écris sac.",
+  "duree": 1.3,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "2293886f": {
+  "qui": "barnabe",
+  "texte": "sac.",
+  "fichier": "2293886f.mp3",
+  "sim": 1.0,
+  "entendu": "Sac.",
+  "duree": 0.7,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "482929d4": {
+  "qui": "barnabe",
+  "texte": "Écris : beaucoup.",
+  "fichier": "482929d4.mp3",
+  "sim": 1.0,
+  "entendu": "Écris beaucoup.",
+  "duree": 1.06,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "256a4b10": {
+  "qui": "barnabe",
+  "texte": "beaucoup.",
+  "fichier": "256a4b10.mp3",
+  "sim": 1.0,
+  "entendu": "Beaucoup.",
+  "duree": 0.84,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "f3a9e631": {
+  "qui": "barnabe",
+  "texte": "Écris : chanter.",
+  "fichier": "f3a9e631.mp3",
+  "sim": 1.0,
+  "entendu": "Écris chanter.",
+  "duree": 1.46,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "119524dd": {
+  "qui": "barnabe",
+  "texte": "chanter.",
+  "fichier": "119524dd.mp3",
+  "sim": 1.0,
+  "entendu": "Chanter.",
+  "duree": 0.86,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "497f9ba7": {
+  "qui": "barnabe",
+  "texte": "Écris : eau.",
+  "fichier": "497f9ba7.mp3",
+  "sim": 0.96,
+  "entendu": "Écris, haut.",
+  "duree": 1.3,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "fdec535b": {
+  "qui": "barnabe",
+  "texte": "eau.",
+  "fichier": "fdec535b.mp3",
+  "sim": 1.0,
+  "entendu": "Haut.",
+  "duree": 0.48,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "00faea13": {
+  "qui": "barnabe",
+  "texte": "Écris : année.",
+  "fichier": "00faea13.mp3",
+  "sim": 1.0,
+  "entendu": "Écris années.",
+  "duree": 1.22,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "2dd3ab4f": {
+  "qui": "barnabe",
+  "texte": "année.",
+  "fichier": "2dd3ab4f.mp3",
+  "sim": 1.0,
+  "entendu": "Année.",
+  "duree": 0.7,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "f7d2b51c": {
+  "qui": "barnabe",
+  "texte": "Écris : journée.",
+  "fichier": "f7d2b51c.mp3",
+  "sim": 1.0,
+  "entendu": "Écris journée.",
+  "duree": 1.34,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "718f5900": {
+  "qui": "barnabe",
+  "texte": "journée.",
+  "fichier": "718f5900.mp3",
+  "sim": 1.0,
+  "entendu": "Journée.",
+  "duree": 0.84,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "795c16ac": {
+  "qui": "barnabe",
+  "texte": "Écris : cahier.",
+  "fichier": "795c16ac.mp3",
+  "sim": 1.0,
+  "entendu": "Écris cahier.",
+  "duree": 1.1,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "f65c78e0": {
+  "qui": "barnabe",
+  "texte": "cahier.",
+  "fichier": "f65c78e0.mp3",
+  "sim": 1.0,
+  "entendu": "Cahiers.",
+  "duree": 0.55,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "4187af17": {
+  "qui": "barnabe",
+  "texte": "Écris : nez.",
+  "fichier": "4187af17.mp3",
+  "sim": 0.93,
+  "entendu": "Écris nez.",
+  "duree": 1.01,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "fff0901b": {
+  "qui": "barnabe",
+  "texte": "nez.",
+  "fichier": "fff0901b.mp3",
+  "sim": 1.0,
+  "entendu": "Nez.",
+  "duree": 0.53,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "e26d221e": {
+  "qui": "barnabe",
+  "texte": "Écris : entrer.",
+  "fichier": "e26d221e.mp3",
+  "sim": 1.0,
+  "entendu": "Écris entrée.",
+  "duree": 1.42,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "2c41a7ea": {
+  "qui": "barnabe",
+  "texte": "entrer.",
+  "fichier": "2c41a7ea.mp3",
+  "sim": 1.0,
+  "entendu": "Entrer.",
+  "duree": 0.77,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "030b6e84": {
+  "qui": "barnabe",
+  "texte": "Écris : téléphone.",
+  "fichier": "030b6e84.mp3",
+  "sim": 1.0,
+  "entendu": "Écris Téléphone.",
+  "duree": 1.37,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "d8a552e0": {
+  "qui": "barnabe",
+  "texte": "téléphone.",
+  "fichier": "d8a552e0.mp3",
+  "sim": 1.0,
+  "entendu": "Téléphone.",
+  "duree": 0.79,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "0d9d6fe1": {
+  "qui": "barnabe",
+  "texte": "Écris : branche.",
+  "fichier": "0d9d6fe1.mp3",
+  "sim": 1.0,
+  "entendu": "Écris branche.",
+  "duree": 1.37,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "bff32015": {
+  "qui": "barnabe",
+  "texte": "branche.",
+  "fichier": "bff32015.mp3",
+  "sim": 1.0,
+  "entendu": "Branche.",
+  "duree": 0.77,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "58521db0": {
+  "qui": "barnabe",
+  "texte": "Écris : chambre.",
+  "fichier": "58521db0.mp3",
+  "sim": 1.0,
+  "entendu": "Écris chambre.",
+  "duree": 1.18,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "5da94ff4": {
+  "qui": "barnabe",
+  "texte": "chambre.",
+  "fichier": "5da94ff4.mp3",
+  "sim": 1.0,
+  "entendu": "Chambre.",
+  "duree": 0.65,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "ef2ff8a6": {
+  "qui": "barnabe",
+  "texte": "Écris : pendant.",
+  "fichier": "ef2ff8a6.mp3",
+  "sim": 1.0,
+  "entendu": "Écris pendant.",
+  "duree": 1.13,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "c2be6822": {
+  "qui": "barnabe",
+  "texte": "pendant.",
+  "fichier": "c2be6822.mp3",
+  "sim": 1.0,
+  "entendu": "Pendant.",
+  "duree": 0.62,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "54553688": {
+  "qui": "barnabe",
+  "texte": "Écris : après.",
+  "fichier": "54553688.mp3",
+  "sim": 1.0,
+  "entendu": "Écris après.",
+  "duree": 1.13,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "d7e2311c": {
+  "qui": "barnabe",
+  "texte": "après.",
+  "fichier": "d7e2311c.mp3",
+  "sim": 1.0,
+  "entendu": "Après.",
+  "duree": 0.7,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "061450ef": {
+  "qui": "barnabe",
+  "texte": "Écris : apporter.",
+  "fichier": "061450ef.mp3",
+  "sim": 1.0,
+  "entendu": "Écris apporter.",
+  "duree": 1.22,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "36e998e3": {
+  "qui": "barnabe",
+  "texte": "apporter.",
+  "fichier": "36e998e3.mp3",
+  "sim": 1.0,
+  "entendu": "Apporté.",
+  "duree": 0.89,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "afb7c31c": {
+  "qui": "barnabe",
+  "texte": "Écris : bras.",
+  "fichier": "afb7c31c.mp3",
+  "sim": 1.0,
+  "entendu": "Écris bras.",
+  "duree": 1.2,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "da52fcb8": {
+  "qui": "barnabe",
+  "texte": "bras.",
+  "fichier": "da52fcb8.mp3",
+  "sim": 1.0,
+  "entendu": "Bras.",
+  "duree": 0.6,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "4a98c624": {
+  "qui": "barnabe",
+  "texte": "Écris : demander.",
+  "fichier": "4a98c624.mp3",
+  "sim": 1.0,
+  "entendu": "Écris demander.",
+  "duree": 1.37,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "3f341ff0": {
+  "qui": "barnabe",
+  "texte": "demander.",
+  "fichier": "3f341ff0.mp3",
+  "sim": 1.0,
+  "entendu": "Demandé.",
+  "duree": 0.79,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "dd65fd23": {
+  "qui": "barnabe",
+  "texte": "Écris : dehors.",
+  "fichier": "dd65fd23.mp3",
+  "sim": 1.0,
+  "entendu": "Écris dehors.",
+  "duree": 1.39,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "bad10647": {
+  "qui": "barnabe",
+  "texte": "dehors.",
+  "fichier": "bad10647.mp3",
+  "sim": 1.0,
+  "entendu": "Dehors.",
+  "duree": 0.74,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "f1ebf942": {
+  "qui": "barnabe",
+  "texte": "Écris : terre.",
+  "fichier": "f1ebf942.mp3",
+  "sim": 1.0,
+  "entendu": "Écris terre.",
+  "duree": 1.13,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "167f9d8e": {
+  "qui": "barnabe",
+  "texte": "terre.",
+  "fichier": "167f9d8e.mp3",
+  "sim": 1.0,
+  "entendu": "Terre.",
+  "duree": 0.53,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "cab6ba4b": {
+  "qui": "barnabe",
+  "texte": "Écris : dent.",
+  "fichier": "cab6ba4b.mp3",
+  "sim": 1.0,
+  "entendu": "Écris dans.",
+  "duree": 1.27,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "37f0a7b7": {
+  "qui": "barnabe",
+  "texte": "dent.",
+  "fichier": "37f0a7b7.mp3",
+  "sim": 1.0,
+  "entendu": "Dents.",
+  "duree": 0.65,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "ee23ea8a": {
+  "qui": "barnabe",
+  "texte": "Écris : lunettes.",
+  "fichier": "ee23ea8a.mp3",
+  "sim": 1.0,
+  "entendu": "Écris lunette.",
+  "duree": 1.37,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "bb4963de": {
+  "qui": "barnabe",
+  "texte": "lunettes.",
+  "fichier": "bb4963de.mp3",
+  "sim": 1.0,
+  "entendu": "Lunettes.",
+  "duree": 0.82,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "354be2e3": {
+  "qui": "barnabe",
+  "texte": "Écris : attraper.",
+  "fichier": "354be2e3.mp3",
+  "sim": 1.0,
+  "entendu": "Écris attrapé.",
+  "duree": 1.34,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "2f8ee987": {
+  "qui": "barnabe",
+  "texte": "attraper.",
+  "fichier": "2f8ee987.mp3",
+  "sim": 1.0,
+  "entendu": "Attraper.",
+  "duree": 0.84,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "ea0a5bac": {
+  "qui": "barnabe",
+  "texte": "Écris : devant.",
+  "fichier": "ea0a5bac.mp3",
+  "sim": 1.0,
+  "entendu": "Écris devant.",
+  "duree": 1.03,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "f181a450": {
+  "qui": "barnabe",
+  "texte": "devant.",
+  "fichier": "f181a450.mp3",
+  "sim": 1.0,
+  "entendu": "Devant.",
+  "duree": 0.72,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "f1bbb3ef": {
+  "qui": "barnabe",
+  "texte": "Écris : dessus.",
+  "fichier": "f1bbb3ef.mp3",
+  "sim": 1.0,
+  "entendu": "Écris dessus.",
+  "duree": 1.32,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "ae26c803": {
+  "qui": "barnabe",
+  "texte": "dessus.",
+  "fichier": "ae26c803.mp3",
+  "sim": 1.0,
+  "entendu": "Dessus.",
+  "duree": 0.86,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "9d8cf363": {
+  "qui": "barnabe",
+  "texte": "Écris : cadeau.",
+  "fichier": "9d8cf363.mp3",
+  "sim": 1.0,
+  "entendu": "Écris cadeau.",
+  "duree": 1.1,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "b2a10747": {
+  "qui": "barnabe",
+  "texte": "cadeau.",
+  "fichier": "b2a10747.mp3",
+  "sim": 1.0,
+  "entendu": "Cadeaux.",
+  "duree": 0.79,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "bd63fae0": {
+  "qui": "barnabe",
+  "texte": "Écris : jardin.",
+  "fichier": "bd63fae0.mp3",
+  "sim": 1.0,
+  "entendu": "Écris jardin.",
+  "duree": 1.13,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "182d6d9c": {
+  "qui": "barnabe",
+  "texte": "jardin.",
+  "fichier": "182d6d9c.mp3",
+  "sim": 1.0,
+  "entendu": "Jardin.",
+  "duree": 1.01,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "65bf312e": {
+  "qui": "barnabe",
+  "texte": "Écris : bien.",
+  "fichier": "65bf312e.mp3",
+  "sim": 0.98,
+  "entendu": "Écris bien.",
+  "duree": 1.06,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "0246dc3a": {
+  "qui": "barnabe",
+  "texte": "bien.",
+  "fichier": "0246dc3a.mp3",
+  "sim": 1.0,
+  "entendu": "Bien.",
+  "duree": 0.48,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "d77d78f6": {
+  "qui": "barnabe",
+  "texte": "Écris : les tableaux.",
+  "fichier": "d77d78f6.mp3",
+  "sim": 1.0,
+  "entendu": "Écris les tableaux.",
+  "duree": 1.66,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "3c747ac2": {
+  "qui": "barnabe",
+  "texte": "les tableaux.",
+  "fichier": "3c747ac2.mp3",
+  "sim": 1.0,
+  "entendu": "Les tableaux.",
+  "duree": 0.84,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "884f1ff1": {
+  "qui": "barnabe",
+  "texte": "Écris : beau.",
+  "fichier": "884f1ff1.mp3",
+  "sim": 1.0,
+  "entendu": "Écris beau.",
+  "duree": 1.15,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "0d7c4dfd": {
+  "qui": "barnabe",
+  "texte": "beau.",
+  "fichier": "0d7c4dfd.mp3",
+  "sim": 1.0,
+  "entendu": "Beau.",
+  "duree": 0.65,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "b5f3dfdb": {
+  "qui": "barnabe",
+  "texte": "Écris : quarante.",
+  "fichier": "b5f3dfdb.mp3",
+  "sim": 1.0,
+  "entendu": "Écris quarante.",
+  "duree": 1.18,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "49438da7": {
+  "qui": "barnabe",
+  "texte": "quarante.",
+  "fichier": "49438da7.mp3",
+  "sim": 1.0,
+  "entendu": "Quarante.",
+  "duree": 0.62,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "ce425d2c": {
+  "qui": "barnabe",
+  "texte": "Écris : quinze.",
+  "fichier": "ce425d2c.mp3",
+  "sim": 1.0,
+  "entendu": "Écris quinze.",
+  "duree": 1.03,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "02a2aad0": {
+  "qui": "barnabe",
+  "texte": "quinze.",
+  "fichier": "02a2aad0.mp3",
+  "sim": 1.0,
+  "entendu": "Quinze.",
+  "duree": 0.62,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "63dabf73": {
+  "qui": "barnabe",
+  "texte": "Écris : qui.",
+  "fichier": "63dabf73.mp3",
+  "sim": 1.0,
+  "entendu": "Écris qui.",
+  "duree": 1.08,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "a3f1a72f": {
+  "qui": "barnabe",
+  "texte": "qui.",
+  "fichier": "a3f1a72f.mp3",
+  "sim": 1.0,
+  "entendu": "Qui.",
+  "duree": 0.38,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "a1c4a649": {
+  "qui": "barnabe",
+  "texte": "Écris : quand.",
+  "fichier": "a1c4a649.mp3",
+  "sim": 1.0,
+  "entendu": "Écris quand.",
+  "duree": 1.15,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "292b5a25": {
+  "qui": "barnabe",
+  "texte": "quand.",
+  "fichier": "292b5a25.mp3",
+  "sim": 1.0,
+  "entendu": "Quand.",
+  "duree": 0.46,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "2be87a9e": {
+  "qui": "barnabe",
+  "texte": "Écris : anorak.",
+  "fichier": "2be87a9e.mp3",
+  "sim": 0.94,
+  "entendu": "Écris anorak.",
+  "duree": 1.3,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "35cf6c2a": {
+  "qui": "barnabe",
+  "texte": "anorak.",
+  "fichier": "35cf6c2a.mp3",
+  "sim": 1.0,
+  "entendu": "Anorak.",
+  "duree": 0.91,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "28afe53f": {
+  "qui": "barnabe",
+  "texte": "Écris : cheval.",
+  "fichier": "28afe53f.mp3",
+  "sim": 1.0,
+  "entendu": "Écris cheval.",
+  "duree": 1.25,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "885e4f73": {
+  "qui": "barnabe",
+  "texte": "cheval.",
+  "fichier": "885e4f73.mp3",
+  "sim": 1.0,
+  "entendu": "Cheval.",
+  "duree": 0.96,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "5dcd5338": {
+  "qui": "barnabe",
+  "texte": "Écris : chienne.",
+  "fichier": "5dcd5338.mp3",
+  "sim": 1.0,
+  "entendu": "Écris chienne.",
+  "duree": 1.18,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "fe183e2c": {
+  "qui": "barnabe",
+  "texte": "chienne.",
+  "fichier": "fe183e2c.mp3",
+  "sim": 1.0,
+  "entendu": "Chienne.",
+  "duree": 0.67,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "36516a47": {
+  "qui": "barnabe",
+  "texte": "Écris : chien.",
+  "fichier": "36516a47.mp3",
+  "sim": 1.0,
+  "entendu": "Écris chien.",
+  "duree": 1.06,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "c95a732b": {
+  "qui": "barnabe",
+  "texte": "chien.",
+  "fichier": "c95a732b.mp3",
+  "sim": 1.0,
+  "entendu": "Chien.",
+  "duree": 0.65,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "13b0f70e": {
+  "qui": "barnabe",
+  "texte": "Écris : chaude.",
+  "fichier": "13b0f70e.mp3",
+  "sim": 1.0,
+  "entendu": "Écris chaude.",
+  "duree": 1.34,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "43eb4482": {
+  "qui": "barnabe",
+  "texte": "chaude.",
+  "fichier": "43eb4482.mp3",
+  "sim": 1.0,
+  "entendu": "Chaude.",
+  "duree": 1.01,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "1b4ce0b5": {
+  "qui": "barnabe",
+  "texte": "Écris : chaud.",
+  "fichier": "1b4ce0b5.mp3",
+  "sim": 1.0,
+  "entendu": "Écris chaud.",
+  "duree": 1.06,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "81dd5f79": {
+  "qui": "barnabe",
+  "texte": "chaud.",
+  "fichier": "81dd5f79.mp3",
+  "sim": 1.0,
+  "entendu": "Chaud.",
+  "duree": 0.58,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "f54289ec": {
+  "qui": "barnabe",
+  "texte": "Écris : chercher.",
+  "fichier": "f54289ec.mp3",
+  "sim": 1.0,
+  "entendu": "Écris chercher.",
+  "duree": 1.37,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "a68d4628": {
+  "qui": "barnabe",
+  "texte": "chercher.",
+  "fichier": "a68d4628.mp3",
+  "sim": 1.0,
+  "entendu": "Chercher.",
+  "duree": 0.77,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "c05b7a07": {
+  "qui": "barnabe",
+  "texte": "Écris : parents.",
+  "fichier": "c05b7a07.mp3",
+  "sim": 1.0,
+  "entendu": "Écris parents.",
+  "duree": 1.03,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "604297a3": {
+  "qui": "barnabe",
+  "texte": "parents.",
+  "fichier": "604297a3.mp3",
+  "sim": 1.0,
+  "entendu": "Parents.",
+  "duree": 0.55,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "2d301aa2": {
+  "qui": "barnabe",
+  "texte": "Écris : trente.",
+  "fichier": "2d301aa2.mp3",
+  "sim": 1.0,
+  "entendu": "Écris trente.",
+  "duree": 1.15,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "26d32cc6": {
+  "qui": "barnabe",
+  "texte": "trente.",
+  "fichier": "26d32cc6.mp3",
+  "sim": 1.0,
+  "entendu": "Trente.",
+  "duree": 0.7,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "6b010880": {
+  "qui": "barnabe",
+  "texte": "Écris : enfant.",
+  "fichier": "6b010880.mp3",
+  "sim": 1.0,
+  "entendu": "Écris enfant.",
+  "duree": 1.25,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "5b2d8134": {
+  "qui": "barnabe",
+  "texte": "enfant.",
+  "fichier": "5b2d8134.mp3",
+  "sim": 1.0,
+  "entendu": "Enfant.",
+  "duree": 0.74,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "816a2795": {
+  "qui": "barnabe",
+  "texte": "Écris : temps.",
+  "fichier": "816a2795.mp3",
+  "sim": 1.0,
+  "entendu": "Écris temps.",
+  "duree": 1.2,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "780d27a1": {
+  "qui": "barnabe",
+  "texte": "temps.",
+  "fichier": "780d27a1.mp3",
+  "sim": 1.0,
+  "entendu": "Temps.",
+  "duree": 0.43,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "ae28f954": {
+  "qui": "barnabe",
+  "texte": "Écris : encore.",
+  "fichier": "ae28f954.mp3",
+  "sim": 1.0,
+  "entendu": "Écris encore.",
+  "duree": 1.08,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "2f629f50": {
+  "qui": "barnabe",
+  "texte": "encore.",
+  "fichier": "2f629f50.mp3",
+  "sim": 1.0,
+  "entendu": "Encore.",
+  "duree": 0.65,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "48b4f79b": {
+  "qui": "barnabe",
+  "texte": "Écris : corps.",
+  "fichier": "48b4f79b.mp3",
+  "sim": 1.0,
+  "entendu": "Écris corps.",
+  "duree": 1.34,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "1b9ea747": {
+  "qui": "barnabe",
+  "texte": "corps.",
+  "fichier": "1b9ea747.mp3",
+  "sim": 1.0,
+  "entendu": "Corps.",
+  "duree": 0.53,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "b49b34e3": {
+  "qui": "barnabe",
+  "texte": "Écris : trop.",
+  "fichier": "b49b34e3.mp3",
+  "sim": 1.0,
+  "entendu": "Écris trop.",
+  "duree": 1.13,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "b3a6a78f": {
+  "qui": "barnabe",
+  "texte": "trop.",
+  "fichier": "b3a6a78f.mp3",
+  "sim": 1.0,
+  "entendu": "Trop.",
+  "duree": 0.53,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "358791b1": {
+  "qui": "barnabe",
+  "texte": "Écris : auto.",
+  "fichier": "358791b1.mp3",
+  "sim": 1.0,
+  "entendu": "Écris auto.",
+  "duree": 1.27,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "bcebdfc5": {
+  "qui": "barnabe",
+  "texte": "auto.",
+  "fichier": "bcebdfc5.mp3",
+  "sim": 1.0,
+  "entendu": "Auto.",
+  "duree": 0.62,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "b9d1738a": {
+  "qui": "barnabe",
+  "texte": "Écris : garçon.",
+  "fichier": "b9d1738a.mp3",
+  "sim": 1.0,
+  "entendu": "Écris garçon.",
+  "duree": 1.37,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "4406f7c6": {
+  "qui": "barnabe",
+  "texte": "garçon.",
+  "fichier": "4406f7c6.mp3",
+  "sim": 1.0,
+  "entendu": "Garçon.",
+  "duree": 0.7,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "6ebd5b39": {
+  "qui": "barnabe",
+  "texte": "Écris : arriver.",
+  "fichier": "6ebd5b39.mp3",
+  "sim": 1.0,
+  "entendu": "Écris, arrivée.",
+  "duree": 1.56,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "2bea5c4d": {
+  "qui": "barnabe",
+  "texte": "arriver.",
+  "fichier": "2bea5c4d.mp3",
+  "sim": 1.0,
+  "entendu": "Arriver.",
+  "duree": 0.82,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "3acdf171": {
+  "qui": "barnabe",
+  "texte": "Écris : nature.",
+  "fichier": "3acdf171.mp3",
+  "sim": 1.0,
+  "entendu": "Écris nature.",
+  "duree": 1.34,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "14d3946d": {
+  "qui": "barnabe",
+  "texte": "nature.",
+  "fichier": "14d3946d.mp3",
+  "sim": 1.0,
+  "entendu": "Nature.",
+  "duree": 0.84,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "d33209e6": {
+  "qui": "barnabe",
+  "texte": "Écris : fleur.",
+  "fichier": "d33209e6.mp3",
+  "sim": 1.0,
+  "entendu": "Écris fleurs.",
+  "duree": 1.42,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "57dba35a": {
+  "qui": "barnabe",
+  "texte": "fleur.",
+  "fichier": "57dba35a.mp3",
+  "sim": 1.0,
+  "entendu": "Fleur.",
+  "duree": 0.74,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "7619caf8": {
+  "qui": "barnabe",
+  "texte": "Écris : belle.",
+  "fichier": "7619caf8.mp3",
+  "sim": 1.0,
+  "entendu": "Écris belle.",
+  "duree": 1.13,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "7ceae09c": {
+  "qui": "barnabe",
+  "texte": "belle.",
+  "fichier": "7ceae09c.mp3",
+  "sim": 1.0,
+  "entendu": "Belle.",
+  "duree": 0.55,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "7b22527b": {
+  "qui": "barnabe",
+  "texte": "Écris : alors.",
+  "fichier": "7b22527b.mp3",
+  "sim": 1.0,
+  "entendu": "Écris alors.",
+  "duree": 1.06,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "4d1e310f": {
+  "qui": "barnabe",
+  "texte": "alors.",
+  "fichier": "4d1e310f.mp3",
+  "sim": 1.0,
+  "entendu": "Alors.",
+  "duree": 0.62,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "b1ff87e8": {
+  "qui": "barnabe",
+  "texte": "Écris : ballon.",
+  "fichier": "b1ff87e8.mp3",
+  "sim": 1.0,
+  "entendu": "Écris ballon.",
+  "duree": 1.34,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "2b5a8404": {
+  "qui": "barnabe",
+  "texte": "ballon.",
+  "fichier": "2b5a8404.mp3",
+  "sim": 1.0,
+  "entendu": "Ballon.",
+  "duree": 0.79,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "7e6e35f0": {
+  "qui": "barnabe",
+  "texte": "Écris : jour.",
+  "fichier": "7e6e35f0.mp3",
+  "sim": 1.0,
+  "entendu": "Écris jours.",
+  "duree": 1.2,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "276f400c": {
+  "qui": "barnabe",
+  "texte": "jour.",
+  "fichier": "276f400c.mp3",
+  "sim": 1.0,
+  "entendu": "Jour.",
+  "duree": 0.62,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "98d5c831": {
+  "qui": "barnabe",
+  "texte": "Écris : écouter.",
+  "fichier": "98d5c831.mp3",
+  "sim": 1.0,
+  "entendu": "Écris, écouter.",
+  "duree": 1.25,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "17fd8c65": {
+  "qui": "barnabe",
+  "texte": "écouter.",
+  "fichier": "17fd8c65.mp3",
+  "sim": 1.0,
+  "entendu": "Écoutez.",
+  "duree": 0.79,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "f7603ee0": {
+  "qui": "barnabe",
+  "texte": "Écris : plus.",
+  "fichier": "f7603ee0.mp3",
+  "sim": 1.0,
+  "entendu": "Écris plus.",
+  "duree": 1.32,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "eb52622c": {
+  "qui": "barnabe",
+  "texte": "plus.",
+  "fichier": "eb52622c.mp3",
+  "sim": 1.0,
+  "entendu": "Plus.",
+  "duree": 0.65,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "d56a39b5": {
+  "qui": "barnabe",
+  "texte": "Écris : avec.",
+  "fichier": "d56a39b5.mp3",
+  "sim": 1.0,
+  "entendu": "Écris, avec.",
+  "duree": 1.32,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "7e802b41": {
+  "qui": "barnabe",
+  "texte": "avec.",
+  "fichier": "7e802b41.mp3",
+  "sim": 1.0,
+  "entendu": "Avec.",
+  "duree": 0.74,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "3b1ff571": {
+  "qui": "barnabe",
+  "texte": "Écris : âne.",
+  "fichier": "3b1ff571.mp3",
+  "sim": 0.97,
+  "entendu": "Écris âne.",
+  "duree": 1.37,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "2cb354c5": {
+  "qui": "barnabe",
+  "texte": "âne.",
+  "fichier": "2cb354c5.mp3",
+  "sim": 1.0,
+  "entendu": "Anne.",
+  "duree": 0.82,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "17264df3": {
+  "qui": "barnabe",
+  "texte": "Écris : lit.",
+  "fichier": "17264df3.mp3",
+  "sim": 1.0,
+  "entendu": "Écris lit.",
+  "duree": 1.08,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "67f349d7": {
+  "qui": "barnabe",
+  "texte": "lit.",
+  "fichier": "67f349d7.mp3",
+  "sim": 0.96,
+  "entendu": "Lits.",
+  "duree": 0.62,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "e1f93da5": {
+  "qui": "barnabe",
+  "texte": "Écris : mardi.",
+  "fichier": "e1f93da5.mp3",
+  "sim": 1.0,
+  "entendu": "Écris mardi.",
+  "duree": 1.25,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "de774ff9": {
+  "qui": "barnabe",
+  "texte": "mardi.",
+  "fichier": "de774ff9.mp3",
+  "sim": 1.0,
+  "entendu": "Mardi.",
+  "duree": 0.77,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
+  }
+ },
+ "ab717f99": {
+  "qui": "barnabe",
+  "texte": "Écris : repas.",
+  "fichier": "ab717f99.mp3",
+  "sim": 1.0,
+  "entendu": "Écris repas.",
+  "duree": 1.3,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1
+  }
+ },
+ "c1c72ac5": {
+  "qui": "barnabe",
+  "texte": "repas.",
+  "fichier": "c1c72ac5.mp3",
+  "sim": 1.0,
+  "entendu": "Repas.",
+  "duree": 0.62,
+  "exag": 0.5,
+  "cfg": 0.5,
+  "emotion": {
+   "nom": "calme",
+   "force": 1,
+   "nuance": "lentement"
   }
  }
 }

@@ -32,9 +32,10 @@ export function renommer(renderer: WebGLRenderer, id: string, o: Objet | undefin
 
 /** Écrit sur les meubles d'un lieu ce que les fiches disent (`meuble(id)` : le meuble de ce nom dans le lieu). */
 export function ecrire(renderer: WebGLRenderer, meuble: (id: string) => Objet | undefined): void {
-  for (const c of ELEMENTS.find((e) => e.id === 'boites-aux-lettres')?.cases ?? []) {
+  const cases = ELEMENTS.find((e) => e.id === 'boites-aux-lettres')?.cases ?? [], noms = cases.flatMap((c) => c.etiquette ?? [])
+  for (const c of cases) {
     const b = meuble(`boite.${c.id}`), e = b?.fiche.etiquettes?.find((x) => x.nom === 'nom')
-    if (b && e) b.racine.add(poser(plaque(renderer, c.etiquette ?? '', 'Andika', e.largeur, e.hauteur, '#2A1E14', '#F3E6C8'), e))
+    if (b && e) b.racine.add(poser(plaque(renderer, c.etiquette ?? '', 'Andika', e.largeur, e.hauteur, '#1E140C', '#FFF6DF', 1, undefined, noms, true), e))
   }
   for (const [id, [lieu, fond, encre]] of Object.entries(FACADES)) {
     const o = meuble(id), e = o?.fiche.etiquettes?.find((x) => x.nom === 'enseigne')

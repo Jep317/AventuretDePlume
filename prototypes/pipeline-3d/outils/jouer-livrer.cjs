@@ -24,7 +24,7 @@ fs.mkdirSync(dossier, { recursive: true })
   const f = p.frames().find((x) => x.url().includes('tournee.html'))
   const etat = () => f.evaluate(() => window.tournee.etat())
   const pret = async () => { await f.waitForFunction(() => window.tournee?.etat().pret, null, { timeout: 120000 }); verif(!fautes.length, fautes.join(' | ')); return etat() }
-  let n = 0
+  let n = 0, boites = 0
   const capture = (nom) => p.screenshot({ path: `${dossier}/${++n}-${nom}.jpg`, quality: 85, type: 'jpeg' })
   let e = await pret()
   await p.waitForTimeout(2500)
@@ -43,6 +43,19 @@ fs.mkdirSync(dossier, { recursive: true })
       await p.waitForTimeout(1100)
     }
     verif(o, `la boîte de ${c} n'est pas dans l'image`)
+    if (!boites++) {
+      // De près, aucun rond doré (Jérémie, 23/12) ; « Voir toute la rue » le ramène ; puis de nouveau de près.
+      const ronds = (k) => f.waitForFunction((k) => window.tournee.reperes().length === k, k, { timeout: 15000 }).catch(() => { throw new Error(`il fallait ${k} rond doré`) })
+      await ronds(0)
+      await f.tap('#large', { force: true })
+      await ronds(1)
+      await p.waitForTimeout(1200)
+      await capture('toute-la-rue')
+      await f.tap('#longer-g', { force: true })
+      await ronds(0)
+      await p.waitForTimeout(1200)
+      for (o = null; !o;) { o = await f.evaluate((x) => window.tournee.ou(x), `lire:${c}`); if (!o) { await f.tap('#longer-g', { force: true }); await p.waitForTimeout(1200) } }
+    }
     await capture('avant-' + c)
     await p.touchscreen.tap(o.x, o.y)
     await f.waitForFunction((x) => window.tournee.etat().boite?.lue === x, c, { timeout: 20000 })

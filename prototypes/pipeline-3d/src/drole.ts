@@ -6,7 +6,7 @@
 // Le doigt « touche » un personnage s'il passe près de l'axe de son corps (des pieds à la tête), à moins d'un rayon
 // tiré de sa taille : plus sûr qu'un maillage déformé, et assez large pour un doigt sur un téléphone.
 import { Raycaster, Vector3 } from 'three'
-import { APRES_SOMME, DROLES, type Replique } from './drole.textes'
+import { APRES_SOMME, DROLES, PRESENTATIONS, type Replique } from './drole.textes'
 import type { Personnage } from './personnage'
 import type { Vivant } from './vie'
 
@@ -20,7 +20,10 @@ const visible = (b: Personnage): boolean => {
 
 export class Droles {
   private rang = new Map<string, number>()
-  constructor(private readonly gens: () => Iterable<[string, Gens]>) {}
+  /** `presentent` : chacun dit d'abord son nom (la tournée : à qui est cette lettre ?), puis ses répliques drôles. */
+  constructor(private readonly gens: () => Iterable<[string, Gens]>, private readonly presentent = false) {}
+
+  private liste(id: string): Replique[] { return [...((this.presentent && PRESENTATIONS[id]) || []), ...(DROLES[id] ?? [])] }
 
   /** Le personnage sous le rayon (le plus proche) qui a des répliques drôles, ou null. */
   sous(rayon: Raycaster): string | null { return this.sousLoin(rayon)?.id ?? null }
@@ -30,7 +33,7 @@ export class Droles {
     let meilleur: string | null = null, d0 = Infinity
     const pied = new Vector3(), tete = new Vector3(), sur = new Vector3()
     for (const [id, g] of this.gens()) {
-      if (!DROLES[id] || !visible(g.b)) continue
+      if (!this.liste(id).length || !visible(g.b)) continue
       g.b.racine.getWorldPosition(pied)
       tete.copy(g.b.versMonde(g.b.position('head')))
       const echelle = g.b.racine.getWorldScale(new Vector3()).y
@@ -54,7 +57,7 @@ export class Droles {
     // Pris en train de somnoler, ou juste après : il se défend.
     const somme = APRES_SOMME[id]
     if (somme && g && (g.vie.gagEnCours() === 'pique-du-nez' || g.vie.depuisGag('pique-du-nez') < 8)) return somme
-    const liste = DROLES[id]
+    const liste = this.liste(id)
     const i = this.rang.get(id) ?? 0
     this.rang.set(id, (i + 1) % liste.length)
     return liste[i]

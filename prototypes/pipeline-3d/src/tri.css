@@ -27,10 +27,10 @@
 .enchaine #barre, .enchaine #journal, .enchaine #fin { display: none !important; }
 .enchaine #tri-bas { bottom: max(12px, env(safe-area-inset-bottom)) !important; }
 .enchaine body { background: #000; }
-#flottants { position: fixed; left: calc(max(12px, env(safe-area-inset-left)) + 168px); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; gap: 8px; z-index: 5; }
+#flottants { position: fixed; left: var(--coin, calc(max(12px, env(safe-area-inset-left)) + 168px)); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; gap: 8px; z-index: 5; }
 /* Quand des boutons écrits demandent un choix en bas, « Le mot de Margot » monte au-dessus de la maison : au téléphone,
    « Oui, c'est fini ! » et « Aller dormir à l'auberge » le couvraient. */
 @media (max-height: 480px) {
-  body:has(#fin-tournee:not([hidden]), #choix-ecrit:not([hidden])) #flottants { left: max(12px, env(safe-area-inset-left)); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 58px); }
+  body:has(#fin-tournee:not([hidden]), #choix-ecrit:not([hidden])) #flottants { left: max(12px, env(safe-area-inset-left)); bottom: var(--coin-haut, calc(max(12px, env(safe-area-inset-bottom)) + 58px)); }
 }
 #flottants button { width: auto; min-width: 48px; height: 48px; border-radius: 24px; background: rgba(255, 250, 240, 0.9); box-shadow: 0 2px 8px rgba(40, 25, 10, 0.25); font-size: 18px; }

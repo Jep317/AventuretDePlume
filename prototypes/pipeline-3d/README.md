@@ -1070,6 +1070,10 @@ mauvaise ; retour au plan large à la fin. Les textes « temps » ne vont plus q
 - **Mesure sans carte graphique** (médiane entre deux images) : arrivée 153 → 111 ms, poste 405 → 190 ms,
   par la seule cadence. Les vraies millisecondes d'un PC sont à lire avec la touche F.
 
+- **Au téléphone, la finesse s'arrête à 1** (23/12, Jérémie : « c'est complètement flou ») : `cadence` descendait à 0,75
+  pixel par point sur un écran qui en a 2,6. Écran dense (2 et plus) et petit : 1,5 → 1,25 → 1, puis les ombres simples, et
+  c'est tout. Coût mesuré sans carte graphique, dans la rue, ombres simples : une image à 1 coûte 20 % de plus qu'à 0,75.
+
 ### Barnabé assis, la patte plâtrée (21/12, « il doit avoir un plâtre et être assis »)
 
 - **Commun, le geste s'asseoir** (`Personnage.asseoir`) : le bassin descend jusqu'à ce que le bas des volumes
@@ -1243,10 +1247,24 @@ Jérémie : « on a des lettres, mais on sait pas du tout où aller […] que l'
   aussi. À refaire pour un autre chapitre qui reçoit des buts.
 - `search` ne rend pas le chemin le plus court : une partie menée à un point précis s'écrit coup par coup (`TOURNEE_FAITE`).
 
+### À qui est cette lettre ? (23/12)
+
+Jérémie : « j'ai aucun moyen de savoir quel personnage s'appelle comment ». Trois aides, dans la tournée :
+l'enveloppe porte une petite adresse sous le nom (`ADRESSES_DES_LETTRES`, `adresse` de `remplirSacoche`) ; le premier
+toucher sur un habitant lui fait dire son nom (`PRESENTATIONS`, `new Droles(gens, true)`) ; Plume, si l'enfant hésite, dit
+de lire l'enveloppe ou de toucher quelqu'un (`LIS_L_ENVELOPPE`, `QUI_EST_QUI`, but `G6`).
+
+- Une personne touchée répond avant une farce et avant un chemin (sauf sous le rond doré) : de près dans la rue, la zone
+  du chemin de la place couvrait Mila, et la toucher faisait quitter la rue. Derrière une boîte : la tête la plus près du doigt.
+- La sacoche ne doit pas descendre : cinq enveloppes plus hautes cachaient une boîte, et le doigt touchait l'enveloppe.
+- Robot : `jouer-droles.cjs [--telephone]` touche les sept et vérifie qu'ils disent leur nom.
+
 ### Les lettres du décor (23/12)
 
 - Une lettre se cherche par son `id` (`lettre.l5`, `lettre`), jamais par son modèle : elles ont toutes le même. `parNom` rendait la lettre du tilleul ou du filet quand on demandait celle de la boulangerie ; l'une revenait, ou disparaissait, selon l'autre.
 - `majDecor` passe avant l'image, pour toutes les parties : en reprenant, rien de déjà ramassé ne se voit pendant l'arrivée. Contrôlé par `etat().lettresVues` (jouer-tournee-lettres, jouer-reprise).
+- Rue de Mirabou : la sacoche (V2a) se dit avant « Touche une boîte pour lire son nom… » (V5), le geste à faire venant en dernier.
+- Le but se dit en dernier (`aDire` dans `promenade`) : ce qui se présente tout seul (horloge à oiseau, album, jeu) passe avant, puis « Touche la porte ». Devant les boîtes de près, V5 se redit jusqu’à la première boîte lue. Robot : jouer-tournee-ordre (avec les jeux annexes).
 - Ce que l'histoire attend passe devant un jeu annexe qui en cache un coin (`devant` : le filet et la vieille machine de Boulon).
 
 ## Ce qui est commun, ce qui est propre à un personnage
@@ -1379,6 +1397,9 @@ Page `tournee.html` (`PAGE=tournee npx vite build`) : de la fin du tri (mot de M
   s'écrit aussi en grand en haut ; « ◀ Revenir », ou, si une lettre de la sacoche est choisie, « ✉️ Glisser la
   lettre » dans CETTE boîte (le moteur juge la case). Toutes les boîtes se lisent, avec ou sans lettre : rien ne
   désigne la bonne. La voix ne lit pas le nom. Les boîtes à lire ne forcent pas le cadrage du plan large (voirTout).
+- **Les noms se déchiffrent aussi en longeant la rue** (23/12), sans toucher à la taille de la boîte ni de l'étiquette
+  (Jérémie a refusé un écriteau plus grand, « mal intégré », et une boîte plus grosse) : `plaque(…, plein)` remplit la
+  hauteur de l'étiquette avec l'encre et épaissit le trait, tous les noms à la même taille.
 - Pour une boîte (ou tout objet posé contre un mur), Plume vient **devant**, sur la normale de son étiquette, en
   s'écartant d'abord dans la rue : `allerDevantBoite`. Le robot vérifie qu'elle ne passe jamais à moins de 0,3 m
   du pied d'une boîte.
@@ -3027,6 +3048,10 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
 - *Une voix plate* (Firmin, 22/12) : la cause est la référence, pas le réglage. Chatterbox recopie la mélodie de
   l'extrait ; monter `exaggeration` sur un extrait plat ne change presque rien. `references-vives.py` fabrique un extrait
   vivant (phrases exclamatives, mélodie élargie) : l'écart de mélodie passe de 2 à 4 ou 5 demi-tons.
+- *Une réplique trop calme pour la scène* (Margot pressée à la poste, 23/12) : donner pour intonation la référence du
+  personnage lui-même, mélodie × 1,5 (`vivre`) puis débit × 1,22 (ffmpeg `atempo`), et garder son timbre d'origine ; des
+  « ! » à la place des virgules dans `dit` ; pauses coupées à 0,13 s ; enfin Praat (hauteur × 1,1, mélodie × 1,4, débit × 1,1).
+  4,0 s → 2,95 s, mélodie 1,9 → 3,3 demi-tons. Au-delà de × 1,2, le début se comprend mal. Scripts : `aventure/voix/margot-pressee/` du dossier partagé.
 - *Prendre l'intonation d'une voix et le timbre d'une autre* : `"timbre": "<référence>"` dans `reglages.json`.
   L'intonation vient de `references/<qui>.flac`, le timbre de la référence nommée. `exag_plus`, `exag_mini`, `exag_maxi`
   et `cfg_fixe` poussent un personnage sans toucher aux émotions des répliques. Ne pas convertir un son déjà fabriqué
@@ -3044,6 +3069,11 @@ Chaque réplique connue est dite par une voix fabriquée à l'avance, une par pe
   seconde passe avec `ESSAIS=6` en récupère presque tous.
 - *Après chaque lot qui ajoute des répliques* : `npx tsx outils/voix/couverture.ts <mascotte>` dit ce qui manque à chacune
   (la phrase manquante garde la voix de Plume transformée) ; `--copier` reprend ce qu'une autre mascotte a déjà.
+- *Un mot seul, une dictée* (Barnabé, les colis, 23/12) : demandé seul, un mot de deux syllabes sort mal. Faire dire
+  « Écris : mot. Je répète. mot ! » d'une traite, puis couper aux blancs : on a la demande et le mot redit (ralenti × 0,85).
+  Une transcription se trompe sur un son de 0,4 s : réécouter les mots mélangés, une dizaine à la suite séparés par un blanc,
+  avec le grand modèle (`large-v3-turbo`), et comparer les phonèmes (espeak), pas les lettres. 134 sons sur 134 après deux
+  à cinq prises. Scripts : `aventure/voix/outils/mots-dictes/` du dossier partagé.
 - *Ajouter des répliques* : `npx tsx prototypes/pipeline-3d/outils/voix/repliques.ts /tmp/l.json` (racine), réunir avec
   `lignes.json`, relancer `fabriquer.py` ; un personnage neuf demande sa référence (`references.py`) et une ligne de
   `reglages.json`. Une réplique écrite autrement que dans les fiches (texte calculé) garde la synthèse.
@@ -3778,6 +3808,8 @@ Critique du jeu : les grottes, le bateau des loutres et les deux lettres de la r
   y sont signalées à tort : regarder l'image. Un CHEMIN hors du cadre garde son rond au bord de l'écran (navigation.ts).
 - Trouvé ainsi : deux des cinq boîtes de la rue étaient hors du plan large, sans flèche tant qu'aucune lettre n'était
   choisie ; et, une lettre en main, rien ne ramenait au plan large, d'où l'on repart vers la place (« ◀ Voir toute la rue »).
+- De près devant les boîtes de la rue, les ronds dorés des chemins se cachent (`nav.reperes.caches`, comme quand on lit un écrit
+  de près) : ils passaient sous les flèches ◀ ▶ ; ils reviennent au plan large.
 - Essayer la livraison tout de suite : `jouer.html#tableau=tournee&seulement&livrer` (rue de Mirabou, les trois lettres de
   Barnabé en main ; rien n'est gardé, ni la partie ni le registre des jeux). Robot : `node outils/jouer-livrer.cjs`.
 - Robot : `node outils/jouer-camera-fixe.cjs [--doigt]` (tirée, elle ne bouge pas ; libre, elle bouge).
@@ -4380,6 +4412,36 @@ parfois ça clignote » ; et la mascotte dit « les choix qu'elle a ». Remplace
 - **Des boutons sur l'image ne couvrent rien de touchable** (`#choix.en-bas`, `src/nuit.css`). À la halte, au téléphone, les
   grands boutons couvraient Plume et le poteau : toucher le bras de l'alpage choisissait l'observatoire. Sous 480 points de
   haut, ils tiennent en bas, entre les ronds du coin et la pause. Un robot au format téléphone doit jouer CHAQUE ordre.
+
+- **Une clôture se passe par son portillon** (23/12, la lettre du tilleul : Plume entrait par le portillon et ressortait à travers la
+  barrière vers une boîte ou vers la place). `acces` ne valait que pour les trajets qui le lisaient. Désormais un lieu déclare ses
+  `clotures` (une ligne au sol, un point de chaque côté de l'ouverture), et `sautiller` y fait passer TOUS les trajets
+  (`parLesPortillons`, navigation.ts). Une clôture nouvelle = une ligne dans le fichier du lieu. Robot : `outils/jouer-barriere.cjs`
+  (`--heros plume,pistache,…`) ; il suit Plume jusqu'au bout de la SUITE, pas seulement jusqu'à la chose touchée.
+- **Placer un rond doré à la main** (23/12, la boulangerie de la place) : `rond: [x, y, z]` sur la chose touchable du fichier de lieu,
+  quand sa porte est derrière un panneau. Un rond placé ainsi ne s'écarte que du bouton de pause, pas de tout le coin bas droit.
+- Un rond couché à plat sur le sol (boulangerie et rue de Mirabou, sur la place) : `auSol` dans le fichier du lieu, `au` (son milieu) et
+  `vers` (ce que sa flèche montre), en [x, z]. Il garde à l'écran la taille des autres ronds (Jérémie, 23/12 : pas plus gros) et s'étire un peu
+  dans la profondeur, comme une flèche peinte sur la route, pour se lire de biais. Le poser là où ni panneau, ni boîte, ni lettres ne le
+  couvrent. Il se touche à 16 points près seulement, pour laisser leur place aux panneaux voisins. Hors de l'image, le rond debout revient.
+  Sous un panneau, le rond mène où dit le panneau : celui du moulin est sous « MOULIN », la boulangerie a le sien, plus à gauche.
+- **Un chemin fermé dit pourquoi** (`FERMES`, chemins-dits.textes.ts ; `surZone`, navigation.ts) : toucher le panneau « MOULIN » pendant la
+  tournée fait dire à Plume qu'elle la finit d'abord ; le soir, qu'elle ira demain. Un chemin fermé de plus = une ligne.
+
+## Rappeler qu'un texte se relit (23/12)
+
+Demande de Jérémie : « il regarde les planches, mais il ne sait pas forcément qu'il y a un bouton pour revenir à la notice ».
+
+- *Un seul rappel pour tous* (`src/a-relire.ts`) : tant que l'enfant cherche, Plume dit qu'on peut relire et le bouton du texte
+  s'allume (halo doré, `.a-relire`). Après 25 s de recherche, puis toutes les 70 s ; relire remet à zéro. On désigne le BOUTON,
+  jamais la réponse. Le temps court même s'il touche (celui qui se trompe sans relire est celui qu'on aide) ; il ne coupe
+  aucune parole (6 s de silence d'abord). Phrases : `RAPPEL_DU_MOT` (prologue.ts), `RAPPELS_DU_PONT` (pont.ts).
+- *Au pont*, un papier reçoit son rappel par le champ `rappel` de l'`Ecrit` ; notice, liste et plan du barrage l'ont. Un autre
+  papier : une phrase dans les fiches et ce champ.
+- *Les ronds du coin se mesurent* (`src/coin.ts`) : l'encoche d'un téléphone n'est connue que de la page qui enchaîne, pas du
+  cadre du tableau. Un bouton rangé à droite des ronds prend `--coin` ; au-dessus, `--coin-haut`. Jamais 168 ou 180 points.
+- *Robot* : `outils/jouer-a-relire.cjs mot|notice|liste|plan` (le bouton allumé n'est couvert par rien, se touche pendant la
+  parole, et on rejoue après). `#rappel=8` : le premier rappel au bout de 8 s.
 
 ## Le passage complet du 23/12 (au téléphone) : ce qu'il apprend
 - **Un bouton flottant et un choix écrit ne se partagent pas le bas de l'écran** : « Le mot de Margot » passait sous « Oui, c'est

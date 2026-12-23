@@ -41,6 +41,7 @@
 // (src/objets-trouves.ts), et les cartes postales de Barnabé (src/carte-postale.ts), avec leur mur.
 // `#annexe=objets-trouves`, `carte-postale`, `mot-doux`, `boulangerie`, `ardoise`, `theatre`, `facades`, `souhaits` : la page s'ouvre au bon endroit, la tournée déjà faite.
 import { direLesChemins } from './chemins-dits'
+import { FERMES } from './chemins-dits.textes'
 import { mainApres } from './la-main'
 import { SonDesLieux } from './ambiance-lieux'
 import { cacherBoutons, montrerBoutons } from './boutons'
@@ -61,6 +62,7 @@ import { LISTE } from './gouter.textes'
 import { chargerObjets, teinter, Volants } from './objets-volants'
 import { plaque, poser as poserPlaque } from './etiquette'
 import { A_QUI } from './mot-doux.textes'
+import { ARelire } from './a-relire'
 import { DELAIS, relancer } from './relance'
 import { dernierMot, JEU as MOT_DOUX, jouerMotDoux, tenirMot } from './mot-doux'
 import { fermerPanneau, panneauOuvert } from './panneau'
@@ -102,7 +104,7 @@ import { casesOf, issueAt, type Geste } from '../../../src/adventure/noyau/geste
 import { dictatedWord, textToShow } from '../../../src/adventure/noyau/textes'
 import { QUI_CASE, type Action, type Etat, type Issue, type Moment } from '../../../src/adventure/noyau/types'
 import { mayBeSpoken } from '../../../src/adventure/noyau/voix'
-import { ARRIVEES_PROLOGUE, BUTS_PROLOGUE, CHOIX_DE_LA_PLACE, RELANCES_PROLOGUE, type But, type Relance } from '../../../src/adventure/histoire/prologue'
+import { ADRESSES_DES_LETTRES, ARRIVEES_PROLOGUE, BUTS_PROLOGUE, CHOIX_DE_LA_PLACE, LIS_L_ENVELOPPE, QUI_EST_QUI, RAPPEL_DU_MOT, RELANCES_PROLOGUE, type But, type Relance } from '../../../src/adventure/histoire/prologue'
 import { ELEMENTS, LETTRES } from '../../../src/adventure/histoire/monde'
 import { AVENTURE } from '../../../src/adventure/histoire'
 import { RIVE_EST } from '../../../src/adventure/histoire/rive-est'
@@ -123,7 +125,7 @@ import { ecrire, renommer } from './ecriteaux'
 import { ecrire as ecrireSur, Lecture, vueDePres } from './lire'
 import { ajouter as ajouterDecor, animer as animerDecor, cachables as cachablesDecor, lever, lire as lireDecor, placer as placerDecor, sorties as sortiesDecor, type Decor as DecorDecl, type Pose } from './decor'
 import { solidesSous } from './solides'
-import { arrivee, contourner, depart, jalonner, lireLieu, Navigation, placeLibre, rejoindre, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
+import { arrivee, contourner, depart, jalonner, lireLieu, Navigation, parLesPortillons, placeLibre, rejoindre, surZone, type DeclLieu, type ObjetLieu, type Touchable } from './navigation'
 import { ecarter, recul as pourParler } from './ecart'
 import { octets, rendu } from './rendu'
 import { Crepuscule } from './attendre'
@@ -637,7 +639,7 @@ const obstacles = () => [...decors.values()].filter((x) => x.groupe.visible).fla
 /** Ceux qui sont là, sauf Plume : aucun trajet ne finit contre eux (src/ecart.ts), sauf dans la scène de la casquette,
  *  de la main à la main, où ses places sont réglées tout près de Barnabé. */
 const autour = () => [...(decor?.gens.values() ?? [])].map((g) => g.b).filter((b) => b !== plume && b.racine.visible)
-const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: enRoute(contourner(sceneCasquette ? points : ecarter(points, plume, autour()), obstacles()), plume, viePlume, { vole: !decor?.interieur }), t: 0, tenir } })
+const sautiller = (points: Vector3[]) => new Promise<void>((tenir) => { trajet = { s: enRoute(contourner(sceneCasquette ? points : ecarter(parLesPortillons(points, ici.clotures ?? []), plume, autour()), obstacles()), plume, viePlume, { vole: !decor?.interieur }), t: 0, tenir } })
 function poserPlume(p: Vector3, l: number): void {
   plume.racine.position.copy(p)
   lacet = l
@@ -851,6 +853,7 @@ async function lireBoite(n: number, c: string): Promise<Touchable | null> {
   const texte = CASES.find((x) => x.id === c)?.etiquette ?? ''
   noter(`lit de près la boîte « ${c} »`)
   lue = c
+  boiteLue = true
   boutonLarge.hidden = true                 // de près, c'est « Revenir » qui ramène
   $('#ecrit').hidden = !texte
   await lecture.approcher(decor!.T.meubles.get(`boite.${c}`)!, 'nom', texte, STYLE_BOITE)
@@ -2059,16 +2062,27 @@ function majMotDoux(): void {
 
 // ─── Voir de près en longeant le lieu (la rue : lire les noms des boîtes aux lettres) ──────────────────────────
 let presX: number | null = null
+// De près devant les boîtes, pas de rond doré (Jérémie, 23/12) : il se posait sous la flèche ◀ de la rue. « Voir toute la
+// rue » ramène au plan large, où il revient.
+nav.reperes.caches = () => presX !== null || lue !== null
 /** « Voir toute la rue » touché : le plan large reste jusqu'à une flèche, une autre lettre ou un autre lieu. */
 let largeVoulu = false
 function longer(x: number): void {
   const p = ici.pres!
+  if (presX === null) queueMicrotask(rappelerLesBoites)
   largeVoulu = false
   presX = Math.min(p.a, Math.max(p.de, x))
   const v = p.vue
   void cam.aller([presX + v[0], v[1], v[2], presX + v[3], v[4], v[5]], 0.8)
   $<HTMLButtonElement>('#longer-g').disabled = presX <= p.de + 0.01
   $<HTMLButtonElement>('#longer-d').disabled = presX >= p.a - 0.01
+}
+/** Une boîte déjà lue de près dans cette partie : l'enfant sait que cela se fait. */
+let boiteLue = false
+/** Devant les boîtes, de près : tant qu'aucune n'a été touchée, Plume redit qu'il faut le faire (Jérémie, 23/12). */
+function rappelerLesBoites(): void {
+  const b = !boiteLue && pret && presX !== null ? butIci() : null
+  if (b?.dit.cle === 'V5' && !voix.parle) voix.libre(direBut(partie, b))
 }
 // Une gourmandise à offrir : du plan large, les flèches mènent aussi près des habitants (sur un téléphone, ils sont
 // petits, et deux sont hors de l'image) ; un bouton ramène au plan large. Pareil dès qu'une boîte peut se lire : deux des
@@ -2117,7 +2131,7 @@ function sacoche(): void {
     if (pret) montrerTout()
     else sacoche()
     if (lue) majGlisser()
-  })
+  }, VERSION === 'P1' ? (l) => ADRESSES_DES_LETTRES[l] : undefined)
 }
 
 // ─── Le mot de Margot (et toute lecture) : l'enfant lit, puis touche le bouton vert ───────────────────────────
@@ -2145,7 +2159,14 @@ $('#continuer').onclick = () => {
   f?.()
 }
 // Relire le mot de Margot, quand on veut (« Relis le mot de Margot »).
-$('#mot-btn').onclick = () => { if (!aLu) void montrerLecture('indices-de-margot', 'Le mot de Margot :') }
+const motARelire = new ARelire($('#mot-btn'))
+$('#mot-btn').onclick = () => { if (aLu) return; voix.couper(); motARelire.lu(); void montrerLecture('indices-de-margot', 'Le mot de Margot :') }
+/** De temps en temps, tant qu'une lettre du mot manque : Plume rappelle qu'il se relit, le bouton s'allume. */
+function rappelerLeMot(): void {
+  const cherche = pret && !COURRIER && !APRES && !etat.enCours && evalCondition(H, etat, seance.ctx, RAPPEL_DU_MOT.si)
+  const { qui, texte } = RAPPEL_DU_MOT.dit
+  motARelire.image(cherche, !voix.parle && !voix.occupee && !aLu && !lue && noir < 0.05, () => { const d = dire(partie, qui, texte).catch((e) => { if (!(e instanceof Abandon)) throw e }); voix.libre(d); return d })
+}
 // Enchaîné (jouer.html) : pas de barre ; le mot de Margot se relit d'un bouton posé sur l'image.
 if (ENCHAINE) { const f = document.createElement('div'); f.id = 'flottants'; f.append($('#mot-btn')); document.body.append(f) }
 
@@ -2809,7 +2830,7 @@ async function issueMontree(n: number, f: Faire, t: Touchable, o: Issue): Promis
       const qui = o.dit.qui === QUI_CASE ? f.case! : o.dit.qui
       if (o.dit.qui !== QUI_CASE || decor!.gens.has(qui)) await dire(n, qui, o.dit.texte, true)      // une aide : coupée, elle reste écrite
     }
-    if (f.moment === 'lettre-sous-le-banc') $('#mot-btn').classList.add('attend')
+    if (f.moment === 'lettre-sous-le-banc') motARelire.allumer()
     return
   }
   majDecor()
@@ -2915,7 +2936,7 @@ let dernierBut: string | null = null
 /** Dire le but : le chemin dont Plume parle se montre pendant ce temps ; le bouton du mot de Margot, si c'est lui qu'il faut relire. */
 async function direBut(n: number, b: But): Promise<void> {
   dernierBut = b.dit.cle
-  if (b.mot) $('#mot-btn').classList.add('attend')
+  if (b.mot) motARelire.allumer()
   if (b.vers) montrerChemin(b.vers)
   try { await dire(n, b.dit.qui, b.dit.texte, true) } finally { montrerChemin(null) }
 }
@@ -2951,7 +2972,14 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
   await arriver(n, etat.lieu, depart0)
   majDecor()
   await derouler(n)
-  await direArrivee(n)
+  // Ce qui se présente tout seul (l'horloge à oiseau, l'album, un jeu) passe d'abord ; le but se dit en dernier, juste
+  // avant de rendre la main : « Touche la porte » coupé par le coucou, on ne savait plus quoi faire (Jérémie, 23/12).
+  let aDire: 'arrivee' | 'geste' | null = null
+  const direEnsuite = async (quoi: 'arrivee' | 'geste') => {
+    if (COURRIER || APRES) return direArrivee(n, quoi === 'geste')
+    if (aDire !== 'arrivee') aDire = quoi
+  }
+  await direEnsuite('arrivee')
   for (;;) {
     encore(n)
     garderPartie()
@@ -2971,7 +2999,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       etat = begin(H, etat, seance.ctx, seul)
       await derouler(n)
       if (COURRIER) colisAnnonce = !lettresEnMain(etat).length
-      await direArrivee(n)                                     // le mot de Margot lu : par où commencer
+      await direEnsuite('arrivee')                             // le mot de Margot lu : par où commencer
       continue
     }
     if (!COURRIER && machineAPresenter()) { await jouerAnnexe(n, 'machine'); respirer(); continue }
@@ -2989,6 +3017,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     if (annexe) { await jouerAnnexe(n, annexe); if (annexe !== 'album') respirer(); continue }
     // La question de Barnabé attend de près : le plan large revient, pour que Milo et le mur de cartes restent à portée de doigt.
     if (etat.enCours && jeuxDeLaPoste()) void cam.aller(planLarge(), 0.9)
+    if (aDire) { const quoi = aDire as 'arrivee' | 'geste'; aDire = null; await direArrivee(n, quoi === 'geste') }
     const toucheIci = attendreToucher()
     if (COURRIER && lettresEnMain(etat).length) {
       // (Un petit mot en main : la deuxième fois, Plume rappelle qu'on peut attendre l'heure.)
@@ -3001,8 +3030,11 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     // Pendant la tournée, l'enfant qui hésite : le but redit ; puis, sur la place, les choix qu'il a.
     const but = params.has('calme') ? null : butIci()
     if (but) {
-      const choix = CHOIX_DE_LA_PLACE
-      relancer(attente, DELAIS.map((apres, i) => ({ apres, dire: () => suspendre(i && etat.lieu === 'village.place' ? dire(n, choix.qui, choix.texte, true) : direBut(n, but)) })), () => !!voix.parle || !!aLu || !!lue)
+      // Une lettre en main : l'enveloppe dit où aller ; ou, si son destinataire est ici, les gens disent leur nom.
+      const ici1 = aDonnerIci().length > 0, enMain = etat.sacoche.some((o) => o in ADRESSES_DES_LETTRES)
+      const aide = !enMain || but.dit.cle.startsWith('G6') ? null : ici1 ? QUI_EST_QUI : LIS_L_ENVELOPPE
+      const suite = [aide, etat.lieu === 'village.place' ? CHOIX_DE_LA_PLACE : null].filter((x) => x !== null)
+      relancer(attente, [{ apres: DELAIS[0], dire: () => suspendre(direBut(n, but)) }, ...(suite.length ? suite.map((x) => ({ apres: DELAIS[1], dire: () => suspendre(dire(n, x.qui, x.texte, true)) })) : [{ apres: DELAIS[1], dire: () => suspendre(direBut(n, but)) }])], () => !!voix.parle || !!aLu || !!lue)
     }
     let t: Touchable | Relance = await attente
     encore(n)
@@ -3029,7 +3061,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       t = suite
     }
     if (t.vers.startsWith('annexe:')) { nav.cacher(); await jouerAnnexe(n, t.vers.slice(7)); respirer(); continue }
-    $('#mot-btn').classList.remove('attend')
+    motARelire.eteindre()
     let f = faires.get(t.vers)
     if (f?.moment === 'suivre.d7-1' && etat.moment !== 'soir') {
       // Quinze heures : l'enfant met l'horloge du ponton à l'heure de son petit mot ; alors seulement, le mot est fait.
@@ -3068,7 +3100,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
       if (COURRIER && (ici.lieu === 'village.rue-de-mirabou' || ici.lieu === 'village.boulangerie' || vuDePres)) { vuDePres = false; await revenirEnVue(n) }
       // Ce que Plume se dit quand une tâche du lieu est finie (V20 : toutes les lettres de la rue) : elle revient
       // d'abord à sa place dans la rue, pour qu'on la voie.
-      await direArrivee(n, true)
+      await direEnsuite('geste')
       continue
     }
     const de = etat.lieu
@@ -3107,7 +3139,7 @@ async function promenade(n: number, depart0: string | null): Promise<void> {
     await arriver(n, etat.lieu, depuis)
     majDecor()
     await derouler(n)
-    await direArrivee(n)
+    await direEnsuite('arrivee')
   }
 }
 // ─── La fin d'une journée de courrier ────────────────────────────────────────────────────────────────────────
@@ -3691,6 +3723,7 @@ async function commencer(choix = false, reprise: Point | null = null): Promise<v
   attendues.clear()
   prises.clear()
   dernierBut = null
+  boiteLue = false
   choisie = null
   vol = null
   margot.effacer()
@@ -3769,8 +3802,10 @@ const vieOuverte = () => noir < 0.5 && $('#lecture').hidden && !panneauOuvert()
 // Les farces (lot F0, src/farces.ts) : ce que la navigation ne prend pas peut faire une farce, pour le plaisir ; le
 // verrou commun : jamais pendant une réplique, un défi (la lecture), quand Plume part ou vole, ni dans le noir.
 /** Les personnages du lieu, à toucher pour rire (src/drole.ts). */
-const droles = new Droles(() => decor?.gens ?? [])
+const droles = new Droles(() => decor?.gens ?? [], true)
 const farcesLibres = () => farcesOuvertes({ parle: !!voix.parle, defi: !$('#lecture').hidden || !$('#lecture-pres').hidden || panneauOuvert(), geste: !!trajet || !!vol, noir })
+/** Quelqu'un qu'on touche répond, même si une réplique se dit encore : la sienne vient juste après. */
+const gensLibres = () => farcesOuvertes({ parle: false, defi: !$('#lecture').hidden || !$('#lecture-pres').hidden || panneauOuvert(), geste: !!trajet || !!vol, noir })
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerType !== 'mouse') return
   versRayon(e)
@@ -3782,6 +3817,12 @@ canvas.addEventListener('pointermove', (e) => {
   canvas.style.cursor = v || n || f || b || d ? 'pointer' : ''
 })
 canvas.addEventListener('pointerleave', () => { nav.survoler(null); decor?.vie.survoler(null); decor?.farces.survoler(null); canvas.style.cursor = '' })
+function cheminFerme(): { qui: string; texte: string } | null {
+  if (COURRIER || APRES || auMatin) return null
+  const F = FERMES[ici.lieu] ?? {}
+  const t = ici.touchables.find((x) => F[x.vers] && !nav.ouverts.some((o) => o.vers === x.vers) && surZone(rayon, x, objetIci))
+  return t ? F[t.vers][etat.joues['fin-du-prologue'] ? 'soir' : 'tournee'] : null
+}
 nav.prendre = (t) => { if (pret && touche) { const f = touche; touche = null; pret = false; f(t) } }      // touchée pendant qu'on parlait encore (src/passer.ts)
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 8) return
@@ -3793,24 +3834,40 @@ canvas.addEventListener('pointerup', (e) => {
   // la boîte se touche à côté de lui. Seulement une boîte à lire, jamais un chemin ni ce que l'histoire attend d'autre.
   if (t && t.vers.startsWith('lire:') && farcesLibres()) {
     const s = droles.sousLoin(rayon)
-    if (s && s.loin < nav.distance(rayon, t) - 0.05) {
+    // Son habitant dépasse DERRIÈRE la boîte (la zone de la boîte, large, le couvre) : le doigt plus près de sa tête que de la
+    // boîte, et pas sur la boîte elle-même, lui parle (Jérémie, 23/12 : chacun dit son nom).
+    const g = s && decor?.gens.get(s.id)?.b, b0 = nav.ecran(t.vers, R.camera, canvas), boite = objetIci(t.objets![0])?.racine
+    const loinDe = (x: number, y: number) => Math.hypot(e.clientX - x, e.clientY - y)
+    let plusPres = false
+    if (g && b0 && boite && !rayon.intersectObject(boite, true).length) {
+      const q = g.versMonde(g.position('head')).project(R.camera), r = canvas.getBoundingClientRect()
+      plusPres = loinDe(r.left + ((q.x + 1) / 2) * r.width, r.top + ((1 - q.y) / 2) * r.height) < loinDe(b0.x, b0.y)
+    }
+    if (s && (plusPres || s.loin < nav.distance(rayon, t) - 0.05)) {
       const r = droles.toucher(rayon, s.id)
       if (r) { dire(partie, r.qui, r.texte).catch(() => {}); return }
       t = null
     }
   }
+  // Quelqu'un devant un chemin (Mila au bord de la rue, de près) : le doigt sur lui lui parle, il ne fait pas quitter le lieu.
+  // Le rond doré du chemin garde le doigt.
+  if (t && !t.vers.includes(':') && t.vers !== 'dormir' && gensLibres() && !nav.sousLeRond(rayon)) {
+    const r = droles.toucher(rayon)
+    if (r) { dire(partie, r.qui, r.texte).catch(() => {}); return }
+  }
   // L'utile d'abord (ce que l'histoire attend) ; la farce, puis la boîte d'une bête, si le doigt n'a rien trouvé.
   if (!t) {
+    // Quelqu'un d'abord : une farce derrière lui (Hector devant la balançoire) attend qu'on la touche à côté.
+    const r0 = farcesLibres() ? droles.toucher(rayon) : null
+    if (r0) { dire(partie, r0.qui, r0.texte).catch(() => {}); return }
     const fa = farcesLibres() ? decor?.farces.toucher(rayon) : null
     if (fa) { noter(`farce : ${fa}`); return }
     const b = vieOuverte() ? decor?.vie.toucher(rayon) : null; if (b) { noter(`pour le plaisir : ${b}`); return }
+    // Le panneau d'un chemin encore fermé (le moulin, avant la fin de la tournée) : Plume dit pourquoi elle n'y va pas.
+    const ferme = pret && farcesLibres() ? cheminFerme() : null
+    if (ferme) { dire(partie, ferme.qui, ferme.texte).catch(() => {}); return }
     t = pret && touche ? nav.aCote(rayon) : null   // le doigt juste à côté de ce que l'histoire attend
-    if (!t) {
-      // Un personnage touché pour rire (src/drole.ts) : sa réplique drôle, en dernier.
-      const r = farcesLibres() ? droles.toucher(rayon) : null
-      if (r) dire(partie, r.qui, r.texte).catch(() => {})
-      return
-    }
+    if (!t) return
   }
   const f = touche!
   touche = null
@@ -3871,6 +3928,7 @@ function image(dt: number): void {
   facades.image(dt)
   coinSouhaits?.image(horloge)
   compterRelances(dt)
+  rappelerLeMot()
   plume.racine.rotation.y = lacet
   // Le courrier, en longeant la rue de près : la caméra passe juste au-dessus de Plume, dont la casquette remplissait
   // l'image. Elle ne se montre pas tant qu'elle est sous la caméra ; dès qu'elle part, on la voit.

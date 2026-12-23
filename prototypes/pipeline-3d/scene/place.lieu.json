@@ -43,6 +43,8 @@
   },
   {
    "vers": "village.boulangerie",
+   "rond": [4.4, 0, -2.4],
+   "auSol": { "au": [4.9, -2.05], "vers": [6.2, -2.05] },
    "chemin": [
     [
      1.4,
@@ -68,6 +70,7 @@
   },
   {
    "vers": "village.rue-de-mirabou",
+   "auSol": { "au": [-1.05, -4.7], "vers": [-1.0, -9] },
    "chemin": [
     [
      -0.4,
@@ -106,6 +109,7 @@
   },
   {
    "vers": "riviere.rive-ouest",
+   "rond": [5.75, 0, 0.08],
    "chemin": [
     [
      1.8,

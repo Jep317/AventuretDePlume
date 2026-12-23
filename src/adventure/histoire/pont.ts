@@ -702,6 +702,14 @@ export const PAROLES_PONT = {
   ],
 } as const
 
+/** De temps en temps, pendant qu'on choisit : Plume rappelle que le papier se relit, et son bouton s'allume (src/a-relire.ts
+ *  de pipeline-3d). Jamais quelle planche, quel fagot ni quelle place. PROPOSÉES (23/12). */
+export const RAPPELS_DU_PONT = {
+  notice: { qui: 'plume', texte: 'Si tu ne te souviens plus de l’ordre des planches, touche ici : on peut relire la notice !', emotion: { nom: 'tendresse', force: 1 } },
+  liste: { qui: 'plume', texte: 'Si tu ne te souviens plus de la liste de Firmin, touche ici : on peut la relire !', emotion: { nom: 'tendresse', force: 1 } },
+  plan: { qui: 'plume', texte: 'Si tu ne te souviens plus du plan du barrage, touche ici : on peut le relire !', emotion: { nom: 'tendresse', force: 1 } },
+} satisfies Record<string, { qui: string; texte: string; emotion: Emotion }>
+
 /** Traverser sur le dos de Firmin, une fois les voisins réconciliés (22/12, pour le plaisir). PROPOSÉES, à relire en jeu. */
 /** Voie B : Firmin nomme ce que les castors apportent (Jérémie, 22/12) : l'enfant sait ce que c'est, le plan dit où ça va. */
 export const PAROLES_BARRAGE = {
